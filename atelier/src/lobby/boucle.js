@@ -179,6 +179,11 @@ function lobbyTick(dt, now) {
             const a = vilMonde(B, q[0], q[1]);
             see({ k: 'piece', p: P.k, id: 'piece' + P.k, B }, a[0], a[1], P.et !== undefined ? 0.95 : 1.15);
           }
+        // à la Taverne : devant une affiche du tableau des défis (k = 'defi', i = son numéro) ou devant le mur des records (k = 'record')
+        for (const V of u.voir || []) {
+          const a = vilMonde(B, V.a[0], V.a[1]);
+          see({ k: V.k, i: V.i, id: V.k + (V.i === undefined ? '' : V.i), B }, a[0], a[1], V.r);
+        }
       } else if (C.act) see({ k: C.act, id: B.t + lvOf(B), B }, B.x, B.z, rOf(B) + 3.6);
     }
   } else if (LB.tool === 'marteau') {
@@ -262,6 +267,7 @@ function lobbyTick(dt, now) {
     (near && near.e ? elH(near.e) : '') +
     (near && near.w ? wEl(near.w) + wLevel(near.w) : '') +
     (near && near.p ? (save.loot[near.p] || 0) + elH(musK(near.p) || 'feu') : '') +
+    (near && near.k === 'record' ? tavTro().join('') : '') +
     '|' +
     save.vil.length +
     '|' +
@@ -348,6 +354,14 @@ function lobbyTick(dt, now) {
                                   ? 'Verger céleste · provisions ' +
                                     ((save.hv.s.verger || 0) >= 1 ? 'prêtes' : 'en préparation')
                                   : 'Entrer chez toi';
+        // à la Taverne : l'affiche du tableau des défis, le mur des records (Action : « Voir »)
+        if (near.k === 'defi' || near.k === 'record') {
+          w = 'Voir';
+          t1 =
+            near.k === 'defi'
+              ? tavLab(near.i)
+              : 'Mur des records · ' + tavTro().reduce((a, v) => a + v, 0) + ' / 4 trophées';
+        }
         alt = near.k === 'portal' && !near.G.open;
         if (
           near.B &&
@@ -356,7 +370,9 @@ function lobbyTick(dt, now) {
           near.k !== 'verger' &&
           near.k !== 'heros' &&
           near.k !== 'vitrine' &&
-          near.k !== 'piece'
+          near.k !== 'piece' &&
+          near.k !== 'defi' &&
+          near.k !== 'record'
         )
           t2 = lvOf(near.B) < (CAT[near.B.t].mx || 3) ? 'Améliorer · niv. ' + (lvOf(near.B) + 1) : 'Niveau maximum';
       }
@@ -468,6 +484,8 @@ function lobbyTick(dt, now) {
         o.glow.material.opacity = 0.5 * o.k;
       } else o.glow.visible = false;
     }
+    // à la Taverne : le tableau des défis, le mur des records et les trophées suivent l'état du joueur ; de loin, l'intérieur n'est pas dessiné
+    if (u.tav) tavTick(u, g);
   }
   for (const G of LGAMES) {
     G.u.t.value = t;
