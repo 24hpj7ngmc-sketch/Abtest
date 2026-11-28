@@ -1,7 +1,7 @@
 // L'ÎLE CÉLESTE — le lobby : une île qui flotte au-dessus des nuages, où chaque joueur bâtit son village et sculpte son relief.
-// vil.dessous (roche sous l'île), vil.maison, vil.fontaine (bâtiments), lob.astre (astrolabe),
+// vil.dessous (roche sous l'île), vil.fontaine (bâtiments), lob.astre (astrolabe),
 // lob.butin (les artefacts du musée), lob.banniere, lob.ilot (îlots à la dérive), lob.sceau (chaînes du portail fermé). Le Hall des héros (vil.hall) est dans cathedrale.js,
-// la salle d'armes (vil.armes, l'Arsenal) dans arsenal.js, le Musée (vil.musee, et mus.pieces : le butin exposé, les étoiles des héros) dans musee.js.
+// la salle d'armes (vil.armes, l'Arsenal) dans arsenal.js, le Musée (vil.musee, et mus.pieces : le butin exposé, les étoiles des héros) dans musee.js, la Maison (vil.maison, chez toi) dans maison.js.
 {
 const {PAL,TAU}=K,PI=Math.PI;
 const MARB=0xe9e4d8,MARBD=0xcfc8ba,NUIT=0x2c3a78,NUITD=0x1c2553,NUITL=0x4a5aa8,ORC=PAL.gold,ROSE=0xe7c7d8;
@@ -113,30 +113,6 @@ MODELS['vil.dessous']=ctx=>{const b=K.make(401),R=38;
   return{parts:[{name:'body',b}],bake:{jit:.02}};};
 
 
-// ---------------------------------------------------------------- vil.maison : la maison du joueur — soubassement de pierre, colombages, toit bleu, cheminée, lanterne (porte côté +Z)
-const maison1=ctx=>{const b=K.make(421);
-  SH.blockWall(b,{p:[0,0,2.2],w:6,h:.9,d:.4,rows:2,cols:6});SH.blockWall(b,{p:[0,0,-2.2],w:6,h:.9,d:.4,rows:2,cols:6});
-  SH.blockWall(b,{p:[3,0,0],r:[0,PI/2,0],w:4.4,h:.9,d:.4,rows:2,cols:5});SH.blockWall(b,{p:[-3,0,0],r:[0,PI/2,0],w:4.4,h:.9,d:.4,rows:2,cols:5});
-  b.add(K.box(5.9,2.5,4.3),{p:[0,2.1,0],c:CREPID,c2:CREPI});
-  // colombages : poteaux, sablières et croix
-  for(const x of[-2.95,-1,1,2.95])for(const z of[2.17,-2.17])b.add(K.box(.2,2.5,.1),{p:[x,2.1,z],c:PAL.woodD});
-  for(const z of[2.17,-2.17]){b.add(K.box(6.1,.2,.12),{p:[0,.95,z],c:PAL.woodD});b.add(K.box(6.1,.2,.12),{p:[0,3.3,z],c:PAL.woodD});}
-  for(const x of[2.97,-2.97]){for(const z of[-2.1,0,2.1])b.add(K.box(.1,2.5,.2),{p:[x,2.1,z],c:PAL.woodD});b.add(K.box(.12,.2,4.5),{p:[x,3.3,0],c:PAL.woodD});b.add(K.box(.1,.16,2.9),{p:[x,2.1,1.05],r:[.86,0,0],c:PAL.wood});b.add(K.box(.1,.16,2.9),{p:[x,2.1,-1.05],r:[-.86,0,0],c:PAL.wood});}
-  // toit à deux pans (faîte le long de X), pignons, rives d'or
-  b.add(K.box(6.9,2.5,5.4,1,0),{p:[0,4.6,0],c:TOIT,c2:TOITL,jit:.05});b.add(K.box(7,.14,.2),{p:[0,5.87,0],c:ORC,ch:'s'});
-  for(const sd of[1,-1]){b.add(K.box(7,.12,.22),{p:[0,3.42,sd*2.72],c:PAL.woodD});for(let i=0;i<7;i++)b.add(K.box(.9,.05,.95),{p:[-2.85+i*.95,4.25+((i%2)*.02),sd*1.75],r:[sd*.745,0,0],c:i%2?TOITL:TOIT,jit:.04});}
-  // porte ronde, marche, heurtoir
-  b.add(K.box(1.5,.25,1),{p:[0,.12,2.75],c:PAL.stone,c2:PAL.stoneL});b.add(K.box(1.2,2.1,.14),{p:[0,1.95,2.2],c:PAL.wood,c2:PAL.woodL});b.add(K.cyl(.6,.6,.14,10,{arc:PI}),{p:[0,3,2.2],r:[PI/2,0,0],c:PAL.woodL});
-  for(const x of[-.35,0,.35])b.add(K.box(.04,2,.03),{p:[x,1.95,2.28],c:PAL.woodD,jit:0});b.add(K.torus(.09,.025,4,8),{p:[.35,2,2.3],c:ORC,ch:'s',jit:0});
-  // fenêtres éclairées, volets, jardinières
-  for(const q of[[-2,2.2,0],[2,2.2,0],[-1.6,-2.2,PI],[1.6,-2.2,PI]])b.group({p:[q[0],2.2,q[1]],r:[0,q[2],0]},b=>{b.add(K.box(.95,1.05,.1),{c:0xffd98a,ch:'g',jit:0});b.add(K.box(1.1,.1,.14),{p:[0,.56,0],c:PAL.woodD});b.add(K.box(1.1,.1,.14),{p:[0,-.56,0],c:PAL.woodD});
-    b.add(K.box(.07,1.05,.13),{c:PAL.woodD});b.add(K.box(.95,.07,.13),{c:PAL.woodD});b.sym(sd=>b.add(K.box(.36,1.05,.06),{p:[sd*.68,0,.03],c:TOITL}));
-    b.add(K.box(1.05,.2,.28),{p:[0,-.72,.16],c:PAL.wood});for(let i=0;i<4;i++)b.add(K.ico(.11,0),{p:[-.36+i*.24,-.56,.18],c:[0xff8fb0,0xffe27a,0xffffff,0xb7a0ff][i],jit:.05});});
-  // cheminée et sa braise, lanterne de porte
-  b.add(K.box(.8,2.6,.8,.9,.9),{p:[1.9,5.1,-.9],c:PAL.stone,c2:PAL.stoneL});b.add(K.box(.95,.16,.95),{p:[1.9,6.45,-.9],c:PAL.stoneD});b.add(K.ico(.2,0),{p:[1.9,6.6,-.9],c:0xffb347,ch:'g',jit:0});
-  b.add(K.box(.08,.08,.5),{p:[.95,3.05,2.45],c:PAL.iron});b.add(K.box(.22,.3,.22),{p:[.95,2.82,2.66],c:0xffd27a,ch:'g',jit:0});b.add(K.box(.28,.06,.28),{p:[.95,3,2.66],c:PAL.iron});
-  return{parts:[{name:'body',b}],bake:{ground:.18,groundH:.7},rad:4.6,lamp:[.95,2.82,2.66]};};
-
 // ---------------------------------------------------------------- vil.fontaine : fontaine d'étoiles — bassin rond, vasque, eau claire, étoile qui tourne
 MODELS['vil.fontaine']=ctx=>{const b=K.make(451),st=K.make(452);
   SH.bricks(b,{r:2.1,h:.6,rows:1,n:14,y:0,d:.45,c:MARBD});b.add(K.cyl(2.2,2.2,.1,18),{p:[0,.63,0],c:MARB,c2:0xffffff});b.add(K.cyl(1.72,1.72,.06,18),{p:[0,.67,0],c:NUITD,jit:0});
@@ -178,7 +154,6 @@ const taverne1=ctx=>{const b=K.make(471);
   b.add(K.cyl(.1,.09,.2,6),{p:[1.8,1,4.5],c:ORC,ch:'s'});b.add(K.cyl(.1,.09,.2,6),{p:[2.6,1,4.75],c:ORC,ch:'s'});
   return{parts:[{name:'body',b}],bake:{ground:.18,groundH:.7},rad:5.6};};
 
-MODELS['vil.maison']=maison1;
 
 
 MODELS['vil.marchand']=ctx=>MODELS['set.etal'](ctx);

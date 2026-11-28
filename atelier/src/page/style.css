@@ -1171,8 +1171,9 @@ button:focus-visible {
 .lcell:not(.has) em {
   color: var(--mute);
 }
-/* au Musée : la pièce devant laquelle on a ouvert le panneau */
+/* au Musée : la pièce devant laquelle on a ouvert le panneau ; à la Maison : la ligne de l'objet */
 .lcell.vu,
+#homeB .srow.vu,
 #lootS .tchip.vu {
   opacity: 1;
   box-shadow:

@@ -1,11 +1,11 @@
-// [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick) ; devant une pièce du Musée, son étiquette.
+// [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick) ; devant une pièce du Musée ou un objet de la Maison, son étiquette.
 // ---- la boucle du lobby
 function lobTurn(dx, dy) {
   LB.yaw -= dx * 0.0055;
   LB.pitch = Math.max(-1.3, Math.min(1.3, LB.pitch - dy * 0.0055));
 }
 // les obstacles pleins au sol, en cercles [x, z, rayon] : les poteaux et arbres fixes, ceux du parvis, les bâtiments (les chemins se traversent) ;
-// le Hall (une cathédrale), la salle d'armes (l'Arsenal) et le Musée, où l'on entre, donnent les leurs : murs, piliers, socles, présentoirs, forge, vitrines, cordons (cols, calculés à la pose)
+// le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée et la Maison, où l'on entre, donnent les leurs : murs, piliers, socles, présentoirs, forge, vitrines, cordons, meubles, clôture (cols, calculés à la pose)
 function lobCercles() {
   const L = LOBS.slice();
   if (PAY) for (const o of PAY.obs) L.push(o);
@@ -179,6 +179,12 @@ function lobbyTick(dt, now) {
             const a = vilMonde(B, q[0], q[1]);
             see({ k: 'piece', p: P.k, id: 'piece' + P.k, B }, a[0], a[1], P.et !== undefined ? 0.95 : 1.15);
           }
+        // à la Maison, chaque objet du panneau (lit, coffre, phonographe, établi, maquette de l'île) se regarde de près
+        for (const O of u.chez ? u.chez.C : [])
+          for (const q of O.a) {
+            const a = vilMonde(B, q[0], q[1]);
+            see({ k: 'chez', ch: O.k, id: 'chez' + O.k, B }, a[0], a[1], 1.15);
+          }
       } else if (C.act) see({ k: C.act, id: B.t + lvOf(B), B }, B.x, B.z, rOf(B) + 3.6);
     }
   } else if (LB.tool === 'marteau') {
@@ -262,6 +268,7 @@ function lobbyTick(dt, now) {
     (near && near.e ? elH(near.e) : '') +
     (near && near.w ? wEl(near.w) + wLevel(near.w) : '') +
     (near && near.p ? (save.loot[near.p] || 0) + elH(musK(near.p) || 'feu') : '') +
+    (near && near.ch ? chezLab(near.ch) : '') +
     '|' +
     save.vil.length +
     '|' +
@@ -302,7 +309,7 @@ function lobbyTick(dt, now) {
             ? 'Parler'
             : near.k === 'portal' || near.k === 'maison'
               ? 'Entrer'
-              : near.k === 'heros' || near.k === 'vitrine' || near.k === 'piece'
+              : near.k === 'heros' || near.k === 'vitrine' || near.k === 'piece' || near.k === 'chez'
                 ? 'Voir'
                 : 'Ouvrir';
         t1 =
@@ -313,8 +320,10 @@ function lobbyTick(dt, now) {
               ' · ' +
               EL[elH(near.e)].n +
               (near.e === tHero ? ' · incarné' : '')
-            : near.k === 'piece'
-              ? musLab(near.p)
+            : near.k === 'piece' || near.k === 'chez'
+              ? near.k === 'chez'
+                ? chezLab(near.ch)
+                : musLab(near.p)
               : near.k === 'vitrine'
                 ? WT[near.w].title +
                   ' · niv. ' +
@@ -350,7 +359,8 @@ function lobbyTick(dt, now) {
           near.k !== 'mine' &&
           near.k !== 'heros' &&
           near.k !== 'vitrine' &&
-          near.k !== 'piece'
+          near.k !== 'piece' &&
+          near.k !== 'chez'
         )
           t2 = lvOf(near.B) < (CAT[near.B.t].mx || 3) ? 'Améliorer · niv. ' + (lvOf(near.B) + 1) : 'Niveau maximum';
       }
@@ -439,6 +449,8 @@ function lobbyTick(dt, now) {
         A.glow.material.opacity = 0.22 + 0.4 * A.k;
       }
     }
+    // à la Maison : le feu, le phonographe, la lampe de l'établi, la maquette, les portraits, la lueur de l'objet regardé ; de loin, l'intérieur n'est pas dessiné
+    if (u.chez) chezTick(u, t, dt);
     // au Musée, ce qui est exposé suit le butin et l'élément de chaque héros (refait quand ils changent) ; la pièce qu'on regarde prend une lueur de sa couleur.
     // De loin (plus de 60 m), l'intérieur n'est pas dessiné (galerie, vitrines, pièces, plaques)
     if (u.mus) {
