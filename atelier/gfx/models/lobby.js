@@ -1,7 +1,8 @@
 // L'ÎLE CÉLESTE — le lobby : une île qui flotte au-dessus des nuages, où chaque joueur bâtit son village et sculpte son relief.
 // vil.dessous (roche sous l'île), vil.maison, vil.fontaine (bâtiments), lob.astre (astrolabe),
 // lob.butin (les artefacts du musée), lob.banniere, lob.ilot (îlots à la dérive), lob.sceau (chaînes du portail fermé). Le Hall des héros (vil.hall) est dans cathedrale.js,
-// la salle d'armes (vil.armes, l'Arsenal) dans arsenal.js, le Musée (vil.musee, et mus.pieces : le butin exposé, les étoiles des héros) dans musee.js.
+// la salle d'armes (vil.armes, l'Arsenal) dans arsenal.js, le Musée (vil.musee, et mus.pieces : le butin exposé, les étoiles des héros) dans musee.js,
+// la boutique du Marchand (vil.marchand, et mar.articles : les marchandises exposées) dans marchand.js.
 {
 const {PAL,TAU}=K,PI=Math.PI;
 const MARB=0xe9e4d8,MARBD=0xcfc8ba,NUIT=0x2c3a78,NUITD=0x1c2553,NUITL=0x4a5aa8,ORC=PAL.gold,ROSE=0xe7c7d8;
@@ -181,7 +182,6 @@ const taverne1=ctx=>{const b=K.make(471);
 MODELS['vil.maison']=maison1;
 
 
-MODELS['vil.marchand']=ctx=>MODELS['set.etal'](ctx);
 
 // ---------------------------------------------------------------- vil.verger : le verger céleste — trois arbres à fruits d'or, enclos de bois, appentis à toit bleu nuit, charrette et paniers (entrée côté +Z). Il prépare des provisions pour la prochaine partie.
 const verger1=ctx=>{const b=K.make(487),FR=0xffd27a,FRL=0xfff0b8,LF=K.mix(PAL.leaf,PAL.leafL,.45),LFD=K.mix(PAL.leafD,PAL.leaf,.35),LFU=K.mix(PAL.leafL,PAL.grassL,.5);

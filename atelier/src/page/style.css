@@ -1179,6 +1179,11 @@ button:focus-visible {
     0 0 0 2px var(--gold),
     0 0 14px rgba(255, 207, 90, 0.45);
 }
+/* au Marchand : la marchandise devant laquelle on a ouvert le panneau */
+#shopB .srow.vu {
+  border-color: var(--gold);
+  box-shadow: 0 0 14px rgba(255, 207, 90, 0.45);
+}
 #lootS {
   display: flex;
   gap: 6px;

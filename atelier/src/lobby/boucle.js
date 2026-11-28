@@ -1,11 +1,11 @@
-// [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick) ; devant une pièce du Musée, son étiquette.
+// [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick) ; devant une pièce du Musée, une marchandise du Marchand, son étiquette.
 // ---- la boucle du lobby
 function lobTurn(dx, dy) {
   LB.yaw -= dx * 0.0055;
   LB.pitch = Math.max(-1.3, Math.min(1.3, LB.pitch - dy * 0.0055));
 }
 // les obstacles pleins au sol, en cercles [x, z, rayon] : les poteaux et arbres fixes, ceux du parvis, les bâtiments (les chemins se traversent) ;
-// le Hall (une cathédrale), la salle d'armes (l'Arsenal) et le Musée, où l'on entre, donnent les leurs : murs, piliers, socles, présentoirs, forge, vitrines, cordons (cols, calculés à la pose)
+// le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée et le Marchand, où l'on entre, donnent les leurs : murs, piliers, socles, présentoirs, forge, vitrines, cordons, étals, comptoir (cols, calculés à la pose)
 function lobCercles() {
   const L = LOBS.slice();
   if (PAY) for (const o of PAY.obs) L.push(o);
@@ -179,6 +179,11 @@ function lobbyTick(dt, now) {
             const a = vilMonde(B, q[0], q[1]);
             see({ k: 'piece', p: P.k, id: 'piece' + P.k, B }, a[0], a[1], P.et !== undefined ? 0.95 : 1.15);
           }
+        for (const A of u.articles || [])
+          for (const q of A.a) {
+            const a = vilMonde(B, q[0], q[1]);
+            see({ k: 'article', a: A.k, id: 'article' + A.k, B }, a[0], a[1], 1.15);
+          }
       } else if (C.act) see({ k: C.act, id: B.t + lvOf(B), B }, B.x, B.z, rOf(B) + 3.6);
     }
   } else if (LB.tool === 'marteau') {
@@ -262,6 +267,7 @@ function lobbyTick(dt, now) {
     (near && near.e ? elH(near.e) : '') +
     (near && near.w ? wEl(near.w) + wLevel(near.w) : '') +
     (near && near.p ? (save.loot[near.p] || 0) + elH(musK(near.p) || 'feu') : '') +
+    (near && near.a ? marLab(near.a) : '') +
     '|' +
     save.vil.length +
     '|' +
@@ -304,7 +310,7 @@ function lobbyTick(dt, now) {
             ? 'Parler'
             : near.k === 'portal' || near.k === 'maison'
               ? 'Entrer'
-              : near.k === 'heros' || near.k === 'vitrine' || near.k === 'piece'
+              : near.k === 'heros' || near.k === 'vitrine' || near.k === 'piece' || near.k === 'article'
                 ? 'Voir'
                 : 'Ouvrir';
         t1 =
@@ -317,37 +323,39 @@ function lobbyTick(dt, now) {
               (near.e === tHero ? ' · incarné' : '')
             : near.k === 'piece'
               ? musLab(near.p)
-              : near.k === 'vitrine'
-                ? WT[near.w].title +
-                  ' · niv. ' +
-                  wLevel(near.w) +
-                  ' · ' +
-                  EL[wEl(near.w)].n +
-                  (near.w === tWeap ? ' · en main' : '')
-                : near.k === 'guide'
-                  ? GD
-                    ? 'Le Guide · la visite continue'
-                    : 'Le Guide · pose-lui une question'
-                  : near.k === 'portal'
-                    ? near.G.open
-                      ? 'Entrer · ' + near.G.t
-                      : 'Portail scellé'
-                    : near.k === 'hall'
-                      ? 'Hall des héros · ' + EL[tHero].hero
-                      : near.k === 'armes'
-                        ? "Salle d'armes · " + WT[tWeap].title.toLowerCase() + ' niv. ' + wLevel(tWeap)
-                        : near.k === 'musee'
-                          ? 'Musée · ' + lootN() + ' / ' + LOOT.length
-                          : near.k === 'shop'
-                            ? 'Marchand · ' + save.gold + ' or'
-                            : near.k === 'mine'
-                              ? "Mine d'étoiles · +" + mineG() + ' or par partie'
-                              : near.k === 'taverne'
-                                ? 'Taverne · ' + save.q.filter(q => q.p >= q.n).length + ' défi(s) à réclamer'
-                                : near.k === 'verger'
-                                  ? 'Verger céleste · provisions ' +
-                                    ((save.hv.s.verger || 0) >= 1 ? 'prêtes' : 'en préparation')
-                                  : 'Entrer chez toi';
+              : near.k === 'article'
+                ? marLab(near.a)
+                : near.k === 'vitrine'
+                  ? WT[near.w].title +
+                    ' · niv. ' +
+                    wLevel(near.w) +
+                    ' · ' +
+                    EL[wEl(near.w)].n +
+                    (near.w === tWeap ? ' · en main' : '')
+                  : near.k === 'guide'
+                    ? GD
+                      ? 'Le Guide · la visite continue'
+                      : 'Le Guide · pose-lui une question'
+                    : near.k === 'portal'
+                      ? near.G.open
+                        ? 'Entrer · ' + near.G.t
+                        : 'Portail scellé'
+                      : near.k === 'hall'
+                        ? 'Hall des héros · ' + EL[tHero].hero
+                        : near.k === 'armes'
+                          ? "Salle d'armes · " + WT[tWeap].title.toLowerCase() + ' niv. ' + wLevel(tWeap)
+                          : near.k === 'musee'
+                            ? 'Musée · ' + lootN() + ' / ' + LOOT.length
+                            : near.k === 'shop'
+                              ? 'Marchand · ' + save.gold + ' or'
+                              : near.k === 'mine'
+                                ? "Mine d'étoiles · +" + mineG() + ' or par partie'
+                                : near.k === 'taverne'
+                                  ? 'Taverne · ' + save.q.filter(q => q.p >= q.n).length + ' défi(s) à réclamer'
+                                  : near.k === 'verger'
+                                    ? 'Verger céleste · provisions ' +
+                                      ((save.hv.s.verger || 0) >= 1 ? 'prêtes' : 'en préparation')
+                                    : 'Entrer chez toi';
         alt = near.k === 'portal' && !near.G.open;
         if (
           near.B &&
@@ -356,7 +364,8 @@ function lobbyTick(dt, now) {
           near.k !== 'verger' &&
           near.k !== 'heros' &&
           near.k !== 'vitrine' &&
-          near.k !== 'piece'
+          near.k !== 'piece' &&
+          near.k !== 'article'
         )
           t2 = lvOf(near.B) < (CAT[near.B.t].mx || 3) ? 'Améliorer · niv. ' + (lvOf(near.B) + 1) : 'Niveau maximum';
       }
@@ -463,6 +472,30 @@ function lobbyTick(dt, now) {
           o.glow.position.set(P.x, P.y + 0.35, P.z);
         }
         o.k += ((P ? 1 : 0) - o.k) * Math.min(1, dt * 5);
+        o.glow.visible = o.k > 0.02;
+        o.glow.scale.setScalar(1.4 + 0.5 * o.k + Math.sin(t * 2.2) * 0.08);
+        o.glow.material.opacity = 0.5 * o.k;
+      } else o.glow.visible = false;
+    }
+    // au Marchand, ses marchandises suivent l'élément de chaque héros et la bourse (modèle refait quand ils changent), les plaques suivent les prix et les éclats ;
+    // celle qu'on regarde prend une lueur de sa couleur. De loin (plus de 60 m), l'intérieur n'est pas dessiné (boutique, marchandises, plaques, le Marchand)
+    if (u.mar) {
+      const o = u.mar,
+        vu = Math.hypot(LB.x - g.position.x, LB.z - g.position.z) < 60,
+        nd = u.m.userData.nodes,
+        A = LB.near && LB.near.k === 'article' && LB.near.B === u.B && o.P.find(q => q.k === LB.near.a);
+      nd.dedans.visible = o.plm.visible = vu;
+      if (u.npc) u.npc.visible = vu;
+      if (o.m) o.m.visible = vu;
+      if (vu) {
+        marExpo(o);
+        K.pose(o.m, t, 0, 1);
+        if (A && o.vu !== A.k) {
+          o.vu = A.k;
+          o.glow.material = glowM(new THREE.Color(marE(A.k) ? hc(marE(A.k)) : '#ffcf5a').getHex(), 0.5);
+          o.glow.position.set(A.x, A.y + (marE(A.k) ? 0.75 : 0.4), A.z);
+        }
+        o.k += ((A ? 1 : 0) - o.k) * Math.min(1, dt * 5);
         o.glow.visible = o.k > 0.02;
         o.glow.scale.setScalar(1.4 + 0.5 * o.k + Math.sin(t * 2.2) * 0.08);
         o.glow.material.opacity = 0.5 * o.k;
