@@ -1171,6 +1171,14 @@ button:focus-visible {
 .lcell:not(.has) em {
   color: var(--mute);
 }
+/* au Musée : la pièce devant laquelle on a ouvert le panneau */
+.lcell.vu,
+#lootS .tchip.vu {
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 14px rgba(255, 207, 90, 0.45);
+}
 #lootS {
   display: flex;
   gap: 6px;

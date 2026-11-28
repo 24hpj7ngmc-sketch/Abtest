@@ -1,11 +1,11 @@
-// [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick).
+// [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick) ; devant une pièce du Musée, son étiquette.
 // ---- la boucle du lobby
 function lobTurn(dx, dy) {
   LB.yaw -= dx * 0.0055;
   LB.pitch = Math.max(-1.3, Math.min(1.3, LB.pitch - dy * 0.0055));
 }
 // les obstacles pleins au sol, en cercles [x, z, rayon] : les poteaux et arbres fixes, ceux du parvis, les bâtiments (les chemins se traversent) ;
-// le Hall (une cathédrale) et la salle d'armes (l'Arsenal), où l'on entre, donnent les leurs : murs, piliers, socles, présentoirs, forge (cols, calculés à la pose)
+// le Hall (une cathédrale), la salle d'armes (l'Arsenal) et le Musée, où l'on entre, donnent les leurs : murs, piliers, socles, présentoirs, forge, vitrines, cordons (cols, calculés à la pose)
 function lobCercles() {
   const L = LOBS.slice();
   if (PAY) for (const o of PAY.obs) L.push(o);
@@ -162,7 +162,7 @@ function lobbyTick(dt, now) {
     for (const B of save.vil) {
       const C = CAT[B.t],
         u = C.fix && vilV.get(B.id) && vilV.get(B.id).userData;
-      // au Hall et à l'Arsenal : la porte ouvre le panneau, comme avant ; dedans, chaque héros, chaque arme exposée se regarde de l'allée (Action ouvre le panneau sur lui, sur elle)
+      // au Hall, à l'Arsenal et au Musée : la porte ouvre le panneau, comme avant ; dedans, chaque héros, chaque arme, chaque pièce exposée se regarde de l'allée (Action ouvre le panneau sur lui, sur elle)
       if (u && u.porte) {
         const q = vilMonde(B, u.porte[0], u.porte[1]);
         see({ k: C.act, id: B.t + lvOf(B), B }, q[0], q[1], 4.4);
@@ -174,6 +174,11 @@ function lobbyTick(dt, now) {
           const a = vilMonde(B, A.x - A.sd * 1.55, A.z);
           see({ k: 'vitrine', w: A.w, id: 'vitrine' + A.w, B }, a[0], a[1], 1.9);
         }
+        for (const P of u.pieces || [])
+          for (const q of P.a) {
+            const a = vilMonde(B, q[0], q[1]);
+            see({ k: 'piece', p: P.k, id: 'piece' + P.k, B }, a[0], a[1], P.et !== undefined ? 0.95 : 1.15);
+          }
       } else if (C.act) see({ k: C.act, id: B.t + lvOf(B), B }, B.x, B.z, rOf(B) + 3.6);
     }
   } else if (LB.tool === 'marteau') {
@@ -256,6 +261,7 @@ function lobbyTick(dt, now) {
     (LB.takeB ? LB.takeB.id : '') +
     (near && near.e ? elH(near.e) : '') +
     (near && near.w ? wEl(near.w) + wLevel(near.w) : '') +
+    (near && near.p ? (save.loot[near.p] || 0) + elH(musK(near.p) || 'feu') : '') +
     '|' +
     save.vil.length +
     '|' +
@@ -298,7 +304,7 @@ function lobbyTick(dt, now) {
             ? 'Parler'
             : near.k === 'portal' || near.k === 'maison'
               ? 'Entrer'
-              : near.k === 'heros' || near.k === 'vitrine'
+              : near.k === 'heros' || near.k === 'vitrine' || near.k === 'piece'
                 ? 'Voir'
                 : 'Ouvrir';
         t1 =
@@ -309,37 +315,39 @@ function lobbyTick(dt, now) {
               ' · ' +
               EL[elH(near.e)].n +
               (near.e === tHero ? ' · incarné' : '')
-            : near.k === 'vitrine'
-              ? WT[near.w].title +
-                ' · niv. ' +
-                wLevel(near.w) +
-                ' · ' +
-                EL[wEl(near.w)].n +
-                (near.w === tWeap ? ' · en main' : '')
-              : near.k === 'guide'
-                ? GD
-                  ? 'Le Guide · la visite continue'
-                  : 'Le Guide · pose-lui une question'
-                : near.k === 'portal'
-                  ? near.G.open
-                    ? 'Entrer · ' + near.G.t
-                    : 'Portail scellé'
-                  : near.k === 'hall'
-                    ? 'Hall des héros · ' + EL[tHero].hero
-                    : near.k === 'armes'
-                      ? "Salle d'armes · " + WT[tWeap].title.toLowerCase() + ' niv. ' + wLevel(tWeap)
-                      : near.k === 'musee'
-                        ? 'Musée · ' + lootN() + ' / ' + LOOT.length
-                        : near.k === 'shop'
-                          ? 'Marchand · ' + save.gold + ' or'
-                          : near.k === 'mine'
-                            ? "Mine d'étoiles · +" + mineG() + ' or par partie'
-                            : near.k === 'taverne'
-                              ? 'Taverne · ' + save.q.filter(q => q.p >= q.n).length + ' défi(s) à réclamer'
-                              : near.k === 'verger'
-                                ? 'Verger céleste · provisions ' +
-                                  ((save.hv.s.verger || 0) >= 1 ? 'prêtes' : 'en préparation')
-                                : 'Entrer chez toi';
+            : near.k === 'piece'
+              ? musLab(near.p)
+              : near.k === 'vitrine'
+                ? WT[near.w].title +
+                  ' · niv. ' +
+                  wLevel(near.w) +
+                  ' · ' +
+                  EL[wEl(near.w)].n +
+                  (near.w === tWeap ? ' · en main' : '')
+                : near.k === 'guide'
+                  ? GD
+                    ? 'Le Guide · la visite continue'
+                    : 'Le Guide · pose-lui une question'
+                  : near.k === 'portal'
+                    ? near.G.open
+                      ? 'Entrer · ' + near.G.t
+                      : 'Portail scellé'
+                    : near.k === 'hall'
+                      ? 'Hall des héros · ' + EL[tHero].hero
+                      : near.k === 'armes'
+                        ? "Salle d'armes · " + WT[tWeap].title.toLowerCase() + ' niv. ' + wLevel(tWeap)
+                        : near.k === 'musee'
+                          ? 'Musée · ' + lootN() + ' / ' + LOOT.length
+                          : near.k === 'shop'
+                            ? 'Marchand · ' + save.gold + ' or'
+                            : near.k === 'mine'
+                              ? "Mine d'étoiles · +" + mineG() + ' or par partie'
+                              : near.k === 'taverne'
+                                ? 'Taverne · ' + save.q.filter(q => q.p >= q.n).length + ' défi(s) à réclamer'
+                                : near.k === 'verger'
+                                  ? 'Verger céleste · provisions ' +
+                                    ((save.hv.s.verger || 0) >= 1 ? 'prêtes' : 'en préparation')
+                                  : 'Entrer chez toi';
         alt = near.k === 'portal' && !near.G.open;
         if (
           near.B &&
@@ -347,7 +355,8 @@ function lobbyTick(dt, now) {
           near.k !== 'mine' &&
           near.k !== 'verger' &&
           near.k !== 'heros' &&
-          near.k !== 'vitrine'
+          near.k !== 'vitrine' &&
+          near.k !== 'piece'
         )
           t2 = lvOf(near.B) < (CAT[near.B.t].mx || 3) ? 'Améliorer · niv. ' + (lvOf(near.B) + 1) : 'Niveau maximum';
       }
@@ -436,12 +445,29 @@ function lobbyTick(dt, now) {
         A.glow.material.opacity = 0.22 + 0.4 * A.k;
       }
     }
-    if (u.loot)
-      for (const V of u.loot)
-        if (V.it.visible) {
-          V.it.position.y = V.y + 0.1 + Math.sin(t * 1.4 + V.it.position.x) * 0.05;
-          V.it.rotation.y += dt * 0.5;
+    // au Musée, ce qui est exposé suit le butin et l'élément de chaque héros (refait quand ils changent) ; la pièce qu'on regarde prend une lueur de sa couleur.
+    // De loin (plus de 60 m), l'intérieur n'est pas dessiné (galerie, vitrines, pièces, plaques)
+    if (u.mus) {
+      const o = u.mus,
+        vu = Math.hypot(LB.x - g.position.x, LB.z - g.position.z) < 60,
+        nd = u.m.userData.nodes,
+        P = LB.near && LB.near.k === 'piece' && LB.near.B === u.B && o.P.find(q => q.k === LB.near.p);
+      nd.dedans.visible = o.plm.visible = vu;
+      if (o.m) o.m.visible = vu;
+      if (vu) {
+        musExpo(o);
+        if (o.m) K.pose(o.m, t, 0, 1);
+        if (P && o.vu !== P.k) {
+          o.vu = P.k;
+          o.glow.material = glowM(new THREE.Color(save.loot[P.k] ? musCol(P.k) : '#8a8478').getHex(), 0.5);
+          o.glow.position.set(P.x, P.y + 0.35, P.z);
         }
+        o.k += ((P ? 1 : 0) - o.k) * Math.min(1, dt * 5);
+        o.glow.visible = o.k > 0.02;
+        o.glow.scale.setScalar(1.4 + 0.5 * o.k + Math.sin(t * 2.2) * 0.08);
+        o.glow.material.opacity = 0.5 * o.k;
+      } else o.glow.visible = false;
+    }
   }
   for (const G of LGAMES) {
     G.u.t.value = t;

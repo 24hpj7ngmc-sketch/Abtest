@@ -1,4 +1,4 @@
-// [lobby/village.js] Le village : catalogue des bâtiments (CAT), poser, ranger, améliorer, recaler sur le sol, village de départ.
+// [lobby/village.js] Le village : catalogue des bâtiments (CAT), poser, ranger, améliorer, recaler sur le sol, village de départ ; les pièces exposées au Musée (musExpo, musPlaques).
 // ---- le village : tout ce que le joueur pose sur son île. Les cinq bâtiments à rôle sont uniques et gratuits ; les décors coûtent de l'or céleste (rendu si on les range).
 const LOOT = [
   ['feu', 'Corne de braise', 'Sur un boss de Feu.'],
@@ -40,10 +40,11 @@ const CAT = {
   musee: {
     n: 'Musée',
     m: 'vil.musee',
-    r: 6.9,
+    r: 9.4,
     u: 1,
     up: 1,
     mx: 6,
+    fix: 1,
     act: 'musee',
     ly: 8.4,
     col: '#ffcf5a',
@@ -146,7 +147,7 @@ let vilId = 1,
   museeV = null;
 const mdlFor = (C, B) => C.ms[Math.abs(Math.round(B.x * 7 + B.z * 13)) % C.ms.length];
 // un bâtiment améliorable monte jusqu'au niveau `mx` (6) : chaque niveau l'agrandit de 6 % et augmente son bonus
-// fix : le Hall (la cathédrale) et la salle d'armes (l'Arsenal) gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
+// fix : le Hall (la cathédrale), la salle d'armes (l'Arsenal) et le Musée gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
 const lvOf = B => Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1)),
   kOf = B => (!CAT[B.t].up || CAT[B.t].fix ? 1 : 1 + 0.06 * (lvOf(B) - 1)),
   rOf = B => CAT[B.t].r * kOf(B),
@@ -218,7 +219,118 @@ function armExpo(o) {
   o.glow.material = glowM(col, 0.5);
   armPlaque(o);
 }
-// un point du repère d'un bâtiment (x, z) dans le monde (sans échelle : sert au Hall et à l'Arsenal, qui ne grandissent pas)
+// ---- le Musée : le butin du joueur exposé (artefacts dans leurs vitrines, Couronne au centre, étoiles des héros au fond), dans le musée de l'hôte en visite.
+// Ce qui est exposé est un seul modèle (mus.pieces), refait quand le butin ou l'élément d'un héros change ; les quinze plaques sont peintes sur une seule toile
+// (le butin peut manquer dans une vieille sauvegarde : le village est posé avant que l'état du lobby ne le crée)
+const musLo = () => save.loot || {},
+  musK = k => (k.startsWith('etoile_') ? k.slice(7) : ''),
+  musCol = k => (musK(k) ? hc(musK(k)) : EL[k] ? elc(k) : k === 'sceau' ? '#ff9d5c' : '#ffcf5a'),
+  musNom = k => (musK(k) ? 'Étoile de ' + EL[musK(k)].hero : (LOOT.find(q => q[0] === k) || ['', ''])[1]);
+// le nom de la pièce et ce qu'on en sait : « × 2 », sa provenance, ou comment la trouver
+function musLab(k) {
+  const n = musLo()[k] || 0,
+    e = musK(k);
+  return musNom(k) + ' · ' + (e ? (n ? 'gagnée' : 'pas encore gagnée') : n ? '× ' + n : 'pas encore trouvé');
+}
+// une ligne trop longue pour la plaque est coupée entre deux mots
+function musLignes(g, t, w) {
+  const L = [''];
+  for (const m of t.split(' ')) {
+    const s = (L[L.length - 1] + ' ' + m).trim();
+    if (g.measureText(s).width > w && L[L.length - 1]) L.push(m);
+    else L[L.length - 1] = s;
+  }
+  return L;
+}
+function musPlaques(o) {
+  const g = o.cv.getContext('2d');
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  o.P.forEach((P, i) => {
+    const x = (i % 4) * 256,
+      y = Math.floor(i / 4) * 128,
+      n = musLo()[P.k] || 0,
+      e = musK(P.k),
+      L = LOOT.find(q => q[0] === P.k);
+    g.fillStyle = n ? '#3b2a16' : '#2a2630';
+    g.fillRect(x, y, 256, 128);
+    g.strokeStyle = n ? musCol(P.k) : '#7a7484';
+    g.lineWidth = 7;
+    g.strokeRect(x + 6, y + 6, 244, 116);
+    g.fillStyle = n ? '#ffe6a6' : '#d8d0e4';
+    g.font = n ? "700 30px 'Chakra Petch',sans-serif" : "700 46px 'Chakra Petch',sans-serif";
+    g.fillText(n ? musNom(P.k).toUpperCase() : '?', x + 128, y + (n ? 44 : 42), 228);
+    g.fillStyle = n ? '#e8d6b0' : '#b8b0c4';
+    g.font = n && !e ? "700 30px 'Barlow',sans-serif" : "600 21px 'Barlow',sans-serif";
+    const t = e
+        ? n
+          ? 'Première victoire · ' + EL[elH(e)].n
+          : 'Première victoire de ' + EL[e].hero
+        : n
+          ? '× ' + n
+          : L
+            ? L[2]
+            : '',
+      ls = musLignes(g, t, 228).slice(0, 2);
+    ls.forEach((l, j) => g.fillText(l, x + 128, y + (ls.length > 1 ? 80 + j * 24 : 90), 232));
+  });
+  o.tex.needsUpdate = true;
+}
+// les quinze plaques en un seul maillage : chacune prend sa case de la toile, à sa place (repère du Musée), inclinée vers celui qui regarde
+function musPlaqueG(P) {
+  const pos = [],
+    nor = [],
+    uv = [],
+    ix = [];
+  P.forEach((S, i) => {
+    const [px, py, pz, ry, t] = S.plaque,
+      c = Math.cos(ry),
+      s = Math.sin(ry),
+      ct = Math.cos(t),
+      st = Math.sin(t),
+      u0 = (i % 4) / 4,
+      v1 = 1 - Math.floor(i / 4) / 4;
+    for (const [qx, qy] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1]
+    ]) {
+      const x = qx * 0.26,
+        y = qy * 0.13,
+        z = -y * st;
+      pos.push(px + x * c + z * s, py + y * ct, pz - x * s + z * c);
+      nor.push(s * ct, st, c * ct);
+      uv.push(u0 + (qx > 0 ? 0.25 : 0), v1 - (qy > 0 ? 0 : 0.25));
+    }
+    ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(ix);
+  return g;
+}
+// ce qui est exposé dépend du butin et de l'élément de chaque héros : refait seulement quand cela change (la plaque aussi suit le nombre trouvé)
+function musExpo(o) {
+  const f = o.P.filter(P => !musK(P.k) && musLo()[P.k] > 0).map(P => P.k),
+    st = HEROS.map(e => [elH(e), musLo()['etoile_' + e] ? 1 : 0]),
+    h = lvOf(o.B) >= 4 ? 1 : 0,
+    key = f.join() + '|' + st.join(';') + '|' + h,
+    sp = o.P.map(P => musLo()[P.k] || 0).join() + st.join(';');
+  if (key !== o.key) {
+    if (o.m) o.inn.remove(o.m);
+    o.m = mdlOf('mus.pieces', { f, st, h }, key, { cast: false });
+    o.inn.add(o.m);
+    o.key = key;
+  }
+  if (sp !== o.sp) {
+    o.sp = sp;
+    musPlaques(o);
+  }
+}
+// un point du repère d'un bâtiment (x, z) dans le monde (sans échelle : sert au Hall, à l'Arsenal et au Musée, qui ne grandissent pas)
 function vilMonde(B, x, z) {
   const c = Math.cos(B.r),
     s = Math.sin(B.r);
@@ -264,6 +376,7 @@ function vilView(B) {
     const pr = m.userData.prep;
     g.userData.cols = pr.col.map(o => vilMonde(B, o[0], o[1]).concat(o[2]));
     g.userData.porte = pr.porte || [0, rOf(B)];
+    g.userData.marche = pr.marche || null;
   }
   // l'Arsenal : les six armes du joueur exposées comme des pièces de collection, chacune sur son présentoir, dans l'élément choisi pour elle :
   // elle tourne lentement sous un cône de lumière de sa couleur, avec son halo et sa plaque ; la forge du fond rougeoie (halo qui palpite)
@@ -371,16 +484,24 @@ function vilView(B) {
       return { el: S.el, ee, av, beam, glow, pl, x: S.x, y: S.y, z: S.z, w: 0 };
     });
   }
+  // le Musée : les quinze places de sa recette reçoivent le butin du joueur (une clé de LOOT, ou l'étoile du n-ième héros), les plaques, la lueur de la pièce regardée
   if (B.t === 'musee') {
-    const sl = m.userData.prep.slots || [];
-    g.userData.loot = LOOT.map((L, i) => {
-      const S = sl[i] || [0, 1.2, 4],
-        it = mdlOf('lob.butin', { kind: L[0] }, L[0], { cast: false });
-      it.position.set(S[0], S[1], S[2]);
-      it.scale.multiplyScalar(1.1);
-      inn.add(it);
-      return { k: L[0], it, y: S[1] };
-    });
+    const P = (m.userData.prep.pieces || [])
+        .map(S => Object.assign({}, S, { k: S.et !== undefined ? 'etoile_' + HEROS[S.et] : S.k }))
+        .filter(S => musNom(S.k)),
+      cv = document.createElement('canvas');
+    cv.width = 1024;
+    cv.height = 512;
+    const tex = new THREE.CanvasTexture(cv),
+      plm = new THREE.Mesh(musPlaqueG(P), new THREE.MeshBasicMaterial({ map: tex })),
+      glow = new THREE.Sprite(glowM(0xffffff, 0.5));
+    inn.add(plm);
+    glow.visible = false;
+    inn.add(glow);
+    const o = { B, inn, P, cv, tex, plm, glow, m: null, key: '', sp: '', k: 0, vu: '' };
+    musExpo(o);
+    g.userData.mus = o;
+    g.userData.pieces = P;
   }
   if (B.t === 'marchand') {
     const q = m.userData.prep.npc || [0, -0.3],
@@ -554,6 +675,18 @@ function vilGround() {
     vilSup(B, g);
     if (g.userData.deck) LWALK.push(g.userData.deck);
     if (g.userData.ramp) LWALK.push(g.userData.ramp);
+    // le Musée est posé sur un soubassement : on marche sur son sol et on monte ses marches (rectangles de son repère, hauteur de z0 à z1)
+    if (g.userData.marche)
+      for (const q of g.userData.marche)
+        LWALK.push({
+          q: [B.x, B.z, Math.cos(B.r), Math.sin(B.r)],
+          x0: q[0],
+          x1: q[1],
+          z0: q[2],
+          z1: q[3],
+          ya: B.y + q[4],
+          yb: B.y + q[5]
+        });
   }
   payMark();
 }
@@ -564,6 +697,12 @@ function walkAt(x, z, y) {
     let h = -1e9;
     if (W.R) {
       if (Math.hypot(x - W.x, z - W.z) < W.R) h = W.y;
+    } else if (W.q) {
+      const dx = x - W.q[0],
+        dz = z - W.q[1],
+        lx = dx * W.q[2] - dz * W.q[3],
+        lz = dx * W.q[3] + dz * W.q[2];
+      if (lx > W.x0 && lx < W.x1 && lz > W.z0 && lz < W.z1) h = W.ya + ((W.yb - W.ya) * (lz - W.z0)) / (W.z1 - W.z0);
     } else {
       const vx = W.bx - W.ax,
         vz = W.bz - W.az,
@@ -635,11 +774,11 @@ function terrLocks() {
     }
   }
 }
-// la salle d'armes est devenue l'Arsenal (V13.5), plus grand que l'ancienne forge : un décor resté dans son emprise est rangé aussi, et son or rendu
-{
-  const A = save.vil.find(B => B.t === 'armes');
+// la salle d'armes est devenue l'Arsenal (V13.5), le Musée un grand musée (V13.6), plus grands qu'avant : un décor resté dans leur emprise est rangé aussi, et son or rendu
+for (const t of ['armes', 'musee']) {
+  const A = save.vil.find(B => B.t === t);
   if (A) {
-    const R = CAT.armes.r + 0.4,
+    const R = CAT[t].r + 0.4,
       hors = save.vil.filter(
         B => B !== A && !CAT[B.t].up && Math.hypot(B.x - A.x, B.z - A.z) < R + (CAT[B.t].r || 0) * 0.5
       );

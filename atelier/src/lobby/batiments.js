@@ -1,4 +1,4 @@
-// [lobby/batiments.js] Les panneaux des bâtiments : hall des héros, maison, marchand céleste, musée ; armesVoir (une arme exposée à l'Arsenal ouvre le panneau de la salle d'armes sur elle).
+// [lobby/batiments.js] Les panneaux des bâtiments : hall des héros, maison, marchand céleste, musée (lootOpen(k) : sur une pièce exposée) ; armesVoir (une arme exposée à l'Arsenal ouvre le panneau de la salle d'armes sur elle).
 // ---- hall des héros : on y choisit qui l'on incarne. Ouvert devant un héros exposé dans la cathédrale, le panneau montre CE héros (hallVu) :
 // son élément, sa voie, son arbre, et le bouton pour l'incarner ; ouvert par la porte, il montre le héros incarné
 let hallVu = null;
@@ -223,18 +223,23 @@ function shopOpen() {
 $('shopX').onclick = () => {
   $('shopV').hidden = true;
 };
-// ---- musée : le butin rapporté des parties
-function lootOpen() {
+// ---- musée : le butin rapporté des parties. Ouvert devant une pièce exposée (k : sa clé), le panneau la met en valeur (case surlignée, amenée sous les yeux)
+let lootVu = null;
+function lootOpen(k) {
+  lootVu = k || null;
   $('lootV').hidden = false;
   SND.play('tick');
   $('lootB').innerHTML = LOOT.map(L => {
     const n = save.loot[L[0]] || 0;
-    return `<div class="lcell${n ? ' has' : ''}"><b>${L[1]}</b><small>${L[2]}</small><em>${n ? '× ' + n : 'pas encore trouvé'}</em></div>`;
+    return `<div class="lcell${n ? ' has' : ''}${L[0] === lootVu ? ' vu' : ''}" data-k="${L[0]}"><b>${L[1]}</b><small>${L[2]}</small><em>${n ? '× ' + n : 'pas encore trouvé'}</em></div>`;
   }).join('');
-  $('lootS').innerHTML = HEROS.map(
-    e =>
-      `<span class="tchip${save.loot['etoile_' + e] ? ' sel' : ''}" style="${save.loot['etoile_' + e] ? 'border-color:' + hc(e) + ';color:' + hc(e) : ''}">Étoile de ${EL[e].hero}</span>`
-  ).join('');
+  $('lootS').innerHTML = HEROS.map(e => {
+    const k = 'etoile_' + e,
+      n = save.loot[k];
+    return `<span class="tchip${n ? ' sel' : ''}${k === lootVu ? ' vu' : ''}" data-k="${k}" style="${n ? 'border-color:' + hc(e) + ';color:' + hc(e) : ''}">Étoile de ${EL[e].hero}</span>`;
+  }).join('');
+  const c = lootVu && $('lootV').querySelector('[data-k="' + lootVu + '"]');
+  if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' });
 }
 $('lootX').onclick = () => {
   $('lootV').hidden = true;

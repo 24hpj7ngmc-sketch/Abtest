@@ -49,7 +49,6 @@ function lobSync() {
   setTxt('lGold', '', String(save.gold));
   setTxt('lSh', '', String(save.sh[cur]));
   if (museeV) {
-    for (const V of museeV.userData.loot) V.it.visible = save.loot[V.k] > 0;
     lobText(
       museeV.userData.lab,
       'MUSÉE',

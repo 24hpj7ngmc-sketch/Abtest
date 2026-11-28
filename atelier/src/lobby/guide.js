@@ -102,7 +102,7 @@ const GSTEPS = [
   {
     b: 'musee',
     t: () =>
-      "Le Musée garde le butin de tes parties : couronnes, étoiles, reliques. Plus tu as d'artefacts, plus il rapporte d'or. Ouvre, puis referme.",
+      "Le Musée : le butin de tes parties y est exposé comme dans un vrai musée, chaque artefact dans sa vitrine, la Couronne au centre, les étoiles de tes héros au fond. Monte les marches, approche-toi d'une pièce et touche Action. Plus tu as d'artefacts, plus il rapporte d'or. Ouvre, puis referme.",
     ok: () => gSeen('lootV')
   },
   {
@@ -175,7 +175,7 @@ function guideAt(S) {
   if (!S.b) return null;
   const B = gB(S.b),
     u = CAT[B.t].fix && vilV.get(B.id) && vilV.get(B.id).userData;
-  // le Hall (une cathédrale) et la salle d'armes (l'Arsenal) : la colonne de lumière se pose devant leur grande porte
+  // le Hall (une cathédrale), la salle d'armes (l'Arsenal) et le Musée : la colonne de lumière se pose devant leur grande porte (au Musée, au pied des marches)
   return u && u.porte ? vilMonde(B, u.porte[0], u.porte[1] + 0.6) : gDoor(B, S.side);
 }
 function guideStep() {
@@ -311,7 +311,12 @@ function guideTopics() {
             UPD.verger[1](1).replace('+', '') +
             ' au niveau 1.'
         ),
-        B('musee', "Ton butin. Produit de l'or selon tes artefacts. " + up('musee') + '.'),
+        B(
+          'musee',
+          "Ton butin, exposé : entre, approche-toi d'une vitrine ou d'une étoile et touche Action pour voir la pièce au panneau (une forme voilée, une étoile éteinte : pas encore trouvée). Produit de l'or selon tes artefacts. " +
+            up('musee') +
+            '.'
+        ),
         B(
           'mine',
           "Produit de l'or céleste à chaque partie finie : " + MINEG[1] + ' au niveau 1, ' + MINEG[6] + ' au niveau 6.'

@@ -1,6 +1,7 @@
 // L'ÎLE CÉLESTE — le lobby : une île qui flotte au-dessus des nuages, où chaque joueur bâtit son village et sculpte son relief.
-// vil.dessous (roche sous l'île), vil.maison, vil.musee, vil.fontaine (bâtiments), lob.astre (astrolabe),
-// lob.socle + lob.butin (trophées du musée), lob.etoile, lob.banniere, lob.ilot (îlots à la dérive), lob.sceau (chaînes du portail fermé). Le Hall des héros (vil.hall) est dans cathedrale.js, la salle d'armes (vil.armes, l'Arsenal) dans arsenal.js.
+// vil.dessous (roche sous l'île), vil.maison, vil.fontaine (bâtiments), lob.astre (astrolabe),
+// lob.butin (les artefacts du musée), lob.banniere, lob.ilot (îlots à la dérive), lob.sceau (chaînes du portail fermé). Le Hall des héros (vil.hall) est dans cathedrale.js,
+// la salle d'armes (vil.armes, l'Arsenal) dans arsenal.js, le Musée (vil.musee, et mus.pieces : le butin exposé, les étoiles des héros) dans musee.js.
 {
 const {PAL,TAU}=K,PI=Math.PI;
 const MARB=0xe9e4d8,MARBD=0xcfc8ba,NUIT=0x2c3a78,NUITD=0x1c2553,NUITL=0x4a5aa8,ORC=PAL.gold,ROSE=0xe7c7d8;
@@ -67,6 +68,10 @@ MODELS['lob.butin']=ctx=>{const k=String(ctx.kind||'feu'),b=K.make(341),E=K.EL[k
     b.add(K.cyl(.36,.36,.09,14),{p:[0,.48,0],r:[PI/2,0,0],c:PAL.stone,c2:PAL.stoneL});b.add(K.torus(.36,.035,5,16),{p:[0,.48,0],c:ORC,ch:'s',jit:0});
     const S=[];for(let i=0;i<10;i++){const a=i*TAU/10,r=i%2?.11:.27;S.push([Math.sin(a)*r,Math.cos(a)*r]);}
     b.add(K.prism(S,.04),{p:[0,.48,.03],r:[PI/2,0,0],c:0xff9d5c,c2:0xffe2a0,ch:'g',jit:0});}
+  else if(k==='vent'){   // Plume des rafales : longue plume turquoise dressée, tourbillon de vent autour
+    b.add(K.cyl(.2,.24,.1,8),{p:[0,.05,0],c:PAL.stone,c2:PAL.stoneL});b.add(K.cyl(.025,.03,.8,5),{p:[0,.48,0],r:[0,0,.12],c:PAL.white});
+    b.add(K.prism([[0,0],[.1,.12],[.13,.36],[.1,.6],[.03,.78],[-.05,.66],[-.09,.4],[-.08,.16]],.03),{p:[-.02,.14,0],r:[-PI/2,0,.12],c:E.dark,c2:E.light,ch:'s',jit:.03});
+    for(let i=0;i<3;i++)b.add(K.torus(.2+i*.04,.012,3,10,PI*1.3),{p:[0,.3+i*.2,0],r:[PI/2,0,i*2],c:E.glow,ch:'g',jit:0});}
   else{   // Relique oubliée : idole d'or sur son coussin
     b.add(K.box(.5,.12,.5),{p:[0,.06,0],c:PAL.clothD,c2:PAL.cloth});
     b.add(K.lathe([[.0,.12],[.17,.14],[.2,.26],[.1,.36],[.08,.46],[.16,.56],[.15,.66],[.06,.74],[0,.76]],8),{c:PAL.goldD,c2:ORC,ch:'s',jit:.03});
@@ -132,27 +137,6 @@ const maison1=ctx=>{const b=K.make(421);
   b.add(K.box(.08,.08,.5),{p:[.95,3.05,2.45],c:PAL.iron});b.add(K.box(.22,.3,.22),{p:[.95,2.82,2.66],c:0xffd27a,ch:'g',jit:0});b.add(K.box(.28,.06,.28),{p:[.95,3,2.66],c:PAL.iron});
   return{parts:[{name:'body',b}],bake:{ground:.18,groundH:.7},rad:4.6,lamp:[.95,2.82,2.66]};};
 
-// ---------------------------------------------------------------- vil.musee : le musée des artefacts — temple à fronton, terrasse devant avec huit socles (slots) pour le butin (façade côté +Z)
-const musee1=ctx=>{const b=K.make(431),slots=[];
-  b.add(K.box(11,.3,9.6),{p:[0,.15,.6],c:PAL.stone,c2:MARBD});b.add(K.box(10.2,.3,6.2),{p:[0,.45,-1],c:MARBD,c2:MARB});
-  // murs du fond et des côtés, salle bleu nuit, colonnade de façade
-  b.add(K.box(9.2,4.2,.4),{p:[0,2.7,-3.7],c:MARBD,c2:MARB});for(const sd of[1,-1])b.add(K.box(.4,4.2,4.6),{p:[sd*4.4,2.7,-1.6],c:MARBD,c2:MARB});
-  b.add(K.box(8.4,3.9,.1),{p:[0,2.6,-3.45],c:NUITD,c2:NUIT});
-  for(let i=0;i<6;i++){const x=-4.4+i*1.76;b.add(K.box(.74,.2,.74),{p:[x,.7,1.7],c:MARBD});b.add(K.cyl(.25,.3,3.8,8),{p:[x,2.7,1.7],c:MARBD,c2:MARB});b.add(K.box(.74,.2,.74),{p:[x,4.7,1.7],c:MARB,c2:0xffffff});}
-  // entablement, fronton triangulaire avec l'étoile, toit
-  b.add(K.box(10,.5,6.2),{p:[0,5.05,-.9],c:MARB,c2:0xffffff});b.add(K.box(10.1,.1,6.3),{p:[0,5.34,-.9],c:ORC,ch:'s',jit:0});
-  b.add(K.box(10.2,1.9,6.4,0,1),{p:[0,6.34,-.9],c:TOIT,c2:TOITL,jit:.04});
-  b.add(K.prism([[-4.7,0],[4.7,0],[0,1.6]],.16),{p:[0,5.42,2.18],r:[PI/2,0,0],s:[1,1,-1],c:MARB,c2:0xffffff});
-  {const S=[];for(let i=0;i<10;i++){const a=i*TAU/10,r=i%2?.2:.5;S.push([Math.sin(a)*r,Math.cos(a)*r]);}b.add(K.prism(S,.08),{p:[0,6,2.3],r:[PI/2,0,0],c:ORC,ch:'g',jit:0});}
-  // dans la salle : une grande urne et deux tentures
-  b.add(K.lathe([[.0,.6],[.5,.62],[.62,1.2],[.4,1.9],[.3,2.2],[.44,2.4],[0,2.42]],10),{p:[0,0,-2.3],c:PAL.bronze,c2:PAL.bronzeL,ch:'s'});
-  for(const sd of[1,-1])b.add(K.box(1.3,3,.06),{p:[sd*2.6,2.9,-3.38],c:PAL.purpleD,c2:PAL.purple});
-  // terrasse : huit socles en deux volées de quatre, de part et d'autre de l'allée
-  for(let i=0;i<8;i++){const x=(i<4?-4.75+i*1.15:1.3+(i-4)*1.15),z=3.9;slots.push([x,1.25,z]);
-    b.add(K.box(.8,.14,.8),{p:[x,.37,z],c:PAL.stone});b.add(K.cyl(.26,.31,.72,8),{p:[x,.8,z],c:MARBD,c2:MARB});b.add(K.box(.7,.1,.7),{p:[x,1.2,z],c:MARB,c2:0xffffff});}
-  b.add(K.box(1.6,.04,3.6),{p:[0,.32,3.4],c:PAL.purple,c2:PAL.purpleD,jit:0});
-  return{parts:[{name:'body',b}],bake:{ground:.15,groundH:.6},slots,rad:6.9};};
-
 // ---------------------------------------------------------------- vil.fontaine : fontaine d'étoiles — bassin rond, vasque, eau claire, étoile qui tourne
 MODELS['vil.fontaine']=ctx=>{const b=K.make(451),st=K.make(452);
   SH.bricks(b,{r:2.1,h:.6,rows:1,n:14,y:0,d:.45,c:MARBD});b.add(K.cyl(2.2,2.2,.1,18),{p:[0,.63,0],c:MARB,c2:0xffffff});b.add(K.cyl(1.72,1.72,.06,18),{p:[0,.67,0],c:NUITD,jit:0});
@@ -196,7 +180,6 @@ const taverne1=ctx=>{const b=K.make(471);
 
 MODELS['vil.maison']=maison1;
 
-MODELS['vil.musee']=musee1;
 
 MODELS['vil.marchand']=ctx=>MODELS['set.etal'](ctx);
 
