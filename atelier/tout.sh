@@ -6,10 +6,10 @@ prettier --check "src/**/*.js" src/page/style.css >/dev/null 2>&1 && echo "mise 
 outils/communs.sh --verifie | tail -3   # les modèles communs (héros, armes) n'ont qu'un original : une copie qui diffère donne « RATÉ » (outils/communs.sh recopie)
 python3 outils/lintcom.py | tail -3   # un « // » ajouté en milieu de ligne avale le code qui suit : zéro ligne suspecte attendue
 L="runtables runpanneau runroles runhel runcath runarsenal runmusee runmaison runtaverne runmarchand runarm runarme runcamp runtoit runsync runguide runile"
-for t in $L; do (node tests/$t.js > /tmp/tout-$t.log 2>&1; echo "$t : $(grep -c '^RATÉ' /tmp/tout-$t.log) raté(s) · $(grep -i 'erreurs' /tmp/tout-$t.log | tail -1 | cut -c1-90)") & done
+for t in $L; do (node tests/$t.js > /tmp/tout-$t.log 2>&1; echo "$t : $(grep -c '^RATÉ' /tmp/tout-$t.log) raté(s) · $(grep -i 'erreurs' /tmp/tout-$t.log | tail -1 | cut -c1-90)$(grep -q triggerUncaughtException /tmp/tout-$t.log && echo ' · PLANTÉ, voir /tmp/tout-'$t'.log')") & done
 wait
 # les tests à plusieurs téléphones simulés tournent ensuite, à trois seulement : leurs délais de réseau ratent quand la machine est chargée
-for t in runmq runmulti runtoitm runilem; do (node tests/$t.js > /tmp/tout-$t.log 2>&1; echo "$t : $(grep -c '^RATÉ' /tmp/tout-$t.log) raté(s) · $(grep -i 'erreurs' /tmp/tout-$t.log | tail -1 | cut -c1-90)") & done
+for t in runmq runmulti runtoitm runilem; do (node tests/$t.js > /tmp/tout-$t.log 2>&1; echo "$t : $(grep -c '^RATÉ' /tmp/tout-$t.log) raté(s) · $(grep -i 'erreurs' /tmp/tout-$t.log | tail -1 | cut -c1-90)$(grep -q triggerUncaughtException /tmp/tout-$t.log && echo ' · PLANTÉ, voir /tmp/tout-'$t'.log')") & done
 wait
 # le test du lobby tourne seul, après les autres : ses appuis sont chronométrés et ratent quand la machine est chargée
-node tests/runlob.js > /tmp/tout-runlob.log 2>&1; echo "runlob : $(grep -c '^RATÉ' /tmp/tout-runlob.log) raté(s) · $(grep -i 'erreurs' /tmp/tout-runlob.log | tail -1 | cut -c1-90)"
+node tests/runlob.js > /tmp/tout-runlob.log 2>&1; echo "runlob : $(grep -c '^RATÉ' /tmp/tout-runlob.log) raté(s) · $(grep -i 'erreurs' /tmp/tout-runlob.log | tail -1 | cut -c1-90)$(grep -q triggerUncaughtException /tmp/tout-runlob.log && echo ' · PLANTÉ, voir /tmp/tout-runlob.log')"
