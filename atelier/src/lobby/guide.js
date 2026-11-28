@@ -85,7 +85,7 @@ const GSTEPS = [
   {
     b: 'marchand',
     t: () =>
-      "Le Marchand : contre de l'or céleste, une bourse pour ta prochaine partie ou des éclats pour ton héros. Ouvre, puis referme.",
+      "La boutique du Marchand : ce qu'il vend est exposé dedans, les éclats de chaque héros sur leur étal, la bourse de départ sur le comptoir. Entre, approche-toi d'une marchandise et touche Action : son prix, de quoi l'acheter. Ouvre, puis referme.",
     ok: () => gSeen('shopV')
   },
   {
@@ -164,7 +164,7 @@ function guideAt(S) {
   if (!S.b) return null;
   const B = gB(S.b),
     u = CAT[B.t].fix && vilV.get(B.id) && vilV.get(B.id).userData;
-  // le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison et la Taverne : la colonne de lumière se pose devant leur grande porte (au Musée, au pied des marches)
+  // le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison, la Taverne et le Marchand : la colonne de lumière se pose devant leur grande porte (au Musée et au Marchand, au pied des marches)
   return u && u.porte ? vilMonde(B, u.porte[0], u.porte[1] + 0.6) : gDoor(B, S.side);
 }
 function guideStep() {
@@ -298,7 +298,12 @@ function guideTopics() {
             up('armes') +
             '.'
         ),
-        B('marchand', "Bourse de départ et éclats, contre de l'or céleste. " + up('marchand') + '.'),
+        B(
+          'marchand',
+          "La boutique : entre, approche-toi d'une marchandise exposée et touche Action pour l'acheter contre de l'or céleste (les éclats d'un héros sur son étal : ce sont les siens ; la bourse de départ sur le comptoir). Il prépare aussi une bourse, qu'on ramasse en passant. " +
+            up('marchand') +
+            '.'
+        ),
         B(
           'musee',
           "Ton butin, exposé : entre, approche-toi d'une vitrine ou d'une étoile et touche Action pour voir la pièce au panneau (une forme voilée, une étoile éteinte : pas encore trouvée). Produit de l'or selon tes artefacts. " +

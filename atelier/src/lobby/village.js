@@ -1,4 +1,4 @@
-// [lobby/village.js] Le village : catalogue des bâtiments (CAT), poser, ranger, améliorer, recaler sur le sol, village de départ ; les pièces exposées au Musée (musExpo, musPlaques) ; chez toi, à la Maison (chezLab, chezIle : la maquette de l'île, chezToiles : les portraits, chezTick).
+// [lobby/village.js] Le village : catalogue des bâtiments (CAT), poser, ranger, améliorer, recaler sur le sol, village de départ ; les pièces exposées au Musée (musExpo, musPlaques) ; chez toi, à la Maison (chezLab, chezIle : la maquette de l'île, chezToiles : les portraits, chezTick) ; les marchandises du Marchand (marExpo, marPlaques).
 // ---- le village : tout ce que le joueur pose sur son île. Les cinq bâtiments à rôle sont uniques et gratuits ; les décors coûtent de l'or céleste (rendu si on les range).
 const LOOT = [
   ['feu', 'Corne de braise', 'Sur un boss de Feu.'],
@@ -67,10 +67,11 @@ const CAT = {
   marchand: {
     n: 'Marchand',
     m: 'vil.marchand',
-    r: 2.7,
+    r: 8.4,
     u: 1,
     up: 1,
     mx: 6,
+    fix: 1,
     act: 'shop',
     ly: 4.7,
     col: '#ffcf5a',
@@ -151,7 +152,7 @@ let vilId = 1,
   museeV = null;
 const mdlFor = (C, B) => C.ms[Math.abs(Math.round(B.x * 7 + B.z * 13)) % C.ms.length];
 // un bâtiment améliorable monte jusqu'au niveau `mx` (6) : chaque niveau l'agrandit de 6 % et augmente son bonus
-// fix : le Hall (la cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison et la Taverne gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
+// fix : le Hall (la cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison, la Taverne et le Marchand gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
 const lvOf = B => Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1)),
   kOf = B => (!CAT[B.t].up || CAT[B.t].fix ? 1 : 1 + 0.06 * (lvOf(B) - 1)),
   rOf = B => CAT[B.t].r * kOf(B),
@@ -591,7 +592,72 @@ function chezTick(u, t, dt) {
   o.glow.scale.setScalar(1.3 + 0.5 * o.k + Math.sin(t * 2.2) * 0.08);
   o.glow.material.opacity = 0.42 * o.k;
 }
-// un point du repère d'un bâtiment (x, z) dans le monde (sans échelle : sert au Hall, à l'Arsenal et au Musée, qui ne grandissent pas)
+// ---- le Marchand : ses marchandises exposées dans sa boutique (les éclats de chaque héros sur leur étal, à la couleur de son élément ; la bourse de départ sur le comptoir),
+// chacune avec sa plaque (nom, prix, ce qu'on en a). Ce qui est exposé est un seul modèle (mar.articles), refait quand l'élément d'un héros ou la bourse change ;
+// les plaques (sur une seule toile, comme au Musée) suivent aussi les prix et les éclats de chacun
+const marE = k => (k.startsWith('sh_') ? k.slice(3) : ''),
+  marNom = k => (marE(k) ? 'Éclats de ' + EL[marE(k)].hero : 'Bourse de départ');
+// l'étiquette d'une marchandise : son nom, son prix, ce qu'on en a
+function marLab(k) {
+  const e = marE(k);
+  return e
+    ? marNom(k) + ' · ' + shopP(SHARD_C) + ' or · ' + save.sh[e] + ' éclats'
+    : marNom(k) + ' · ' + (save.boost ? 'prête pour ta partie' : shopP(BOOST_C) + ' or');
+}
+function marPlaques(o) {
+  const g = o.cv.getContext('2d');
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  o.P.forEach((P, i) => {
+    const x = (i % 4) * 256,
+      y = Math.floor(i / 4) * 128,
+      e = marE(P.k);
+    g.fillStyle = '#3b2a16';
+    g.fillRect(x, y, 256, 128);
+    g.strokeStyle = e ? hc(e) : '#ffcf5a';
+    g.lineWidth = 7;
+    g.strokeRect(x + 6, y + 6, 244, 116);
+    g.fillStyle = '#ffe6a6';
+    g.font = "700 27px 'Chakra Petch',sans-serif";
+    g.fillText(marNom(P.k).toUpperCase(), x + 128, y + 40, 228);
+    g.fillStyle = '#ffcf5a';
+    g.font = "700 30px 'Barlow',sans-serif";
+    g.fillText(e ? shopP(SHARD_C) + ' or' : save.boost ? 'PRÊTE' : shopP(BOOST_C) + ' or', x + 128, y + 76, 228);
+    g.fillStyle = '#e8d6b0';
+    g.font = "600 19px 'Barlow',sans-serif";
+    g.fillText(
+      e
+        ? '+100 éclats · ' + EL[e].hero + ' en a ' + save.sh[e]
+        : save.boost
+          ? "tu l'emportes à ta partie"
+          : '+' + BOOST_G + ' or au départ de ta partie',
+      x + 128,
+      y + 106,
+      232
+    );
+  });
+  o.tex.needsUpdate = true;
+}
+// le modèle exposé (dès la pose) ; les plaques, qui disent les prix, à chaque image où la boutique est assez près (marExpo)
+function marModele(o) {
+  const st = HEROS.map(e => elH(e)),
+    key = st.join() + '|' + (save.boost ? 1 : 0);
+  if (key !== o.key) {
+    if (o.m) o.inn.remove(o.m);
+    o.m = mdlOf('mar.articles', { st, bo: save.boost ? 1 : 0 }, key, { cast: false });
+    o.inn.add(o.m);
+    o.key = key;
+  }
+  return key;
+}
+function marExpo(o) {
+  const sp = marModele(o) + '|' + shopP(SHARD_C) + ',' + shopP(BOOST_C) + '|' + HEROS.map(e => save.sh[e]).join();
+  if (sp !== o.sp) {
+    o.sp = sp;
+    marPlaques(o);
+  }
+}
+// un point du repère d'un bâtiment (x, z) dans le monde (sans échelle : sert au Hall, à l'Arsenal, au Musée et au Marchand, qui ne grandissent pas)
 function vilMonde(B, x, z) {
   const c = Math.cos(B.r),
     s = Math.sin(B.r);
@@ -809,12 +875,30 @@ function vilView(B) {
     };
     g.userData.chez = o;
   }
+  // le Marchand derrière son comptoir (q[2] : la hauteur de son plancher) ; ses marchandises exposées (sept places de la recette : les éclats de chaque héros, la bourse),
+  // leurs plaques, la lueur de celle qu'on regarde. Les plaques sont peintes à la première image (marExpo : les prix ne sont connus qu'après le chargement)
   if (B.t === 'marchand') {
-    const q = m.userData.prep.npc || [0, -0.3],
+    const pr = m.userData.prep,
+      q = pr.npc || [0, -0.3],
       n = mdlOf('set.marchand', undefined, undefined, { cast: false });
-    n.position.set(q[0], 0, q[1]);
+    n.position.set(q[0], q[2] || 0, q[1]);
     inn.add(n);
     g.userData.npc = n;
+    if (pr.articles) {
+      const P = pr.articles.map(S => Object.assign({}, S, { k: S.k || 'sh_' + HEROS[S.h] })),
+        cv = document.createElement('canvas');
+      cv.width = 1024;
+      cv.height = 512;
+      const tex = new THREE.CanvasTexture(cv),
+        plm = new THREE.Mesh(musPlaqueG(P), new THREE.MeshBasicMaterial({ map: tex })),
+        glow = new THREE.Sprite(glowM(0xffffff, 0.5));
+      inn.add(plm);
+      glow.visible = false;
+      inn.add(glow);
+      g.userData.mar = { B, inn, P, cv, tex, plm, glow, m: null, key: '', sp: '', k: 0, vu: '' };
+      g.userData.articles = P;
+      marModele(g.userData.mar);
+    }
   }
   if (B.t === 'lanterne' || B.t === 'maison') {
     const lp = m.userData.prep.lamp;
@@ -1080,8 +1164,8 @@ function terrLocks() {
     }
   }
 }
-// la salle d'armes est devenue l'Arsenal (V13.5), le Musée un grand musée (V13.6), la Maison un chez-soi, la Taverne une auberge où l'on entre, plus grands qu'avant : un décor resté dans leur emprise est rangé aussi, et son or rendu
-for (const t of ['armes', 'musee', 'maison', 'taverne']) {
+// la salle d'armes est devenue l'Arsenal (V13.5), le Musée un grand musée (V13.6), la Maison un chez-soi, la Taverne une auberge, le Marchand une boutique où l'on entre, plus grands qu'avant : un décor resté dans leur emprise est rangé aussi, et son or rendu
+for (const t of ['armes', 'musee', 'maison', 'taverne', 'marchand']) {
   const A = save.vil.find(B => B.t === t);
   if (A) {
     const R = CAT[t].r + 0.4,

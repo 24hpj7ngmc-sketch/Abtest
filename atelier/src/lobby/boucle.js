@@ -1,11 +1,11 @@
-// [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick) ; devant une pièce du Musée ou un objet de la Maison, son étiquette.
+// [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick) ; devant une pièce du Musée, un objet de la Maison, une marchandise du Marchand, son étiquette.
 // ---- la boucle du lobby
 function lobTurn(dx, dy) {
   LB.yaw -= dx * 0.0055;
   LB.pitch = Math.max(-1.3, Math.min(1.3, LB.pitch - dy * 0.0055));
 }
 // les obstacles pleins au sol, en cercles [x, z, rayon] : les poteaux et arbres fixes, ceux du parvis, les bâtiments (les chemins se traversent) ;
-// le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée et la Maison, où l'on entre, donnent les leurs : murs, piliers, socles, présentoirs, forge, vitrines, cordons, meubles, clôture (cols, calculés à la pose)
+// le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison et le Marchand, où l'on entre, donnent les leurs : murs, piliers, socles, présentoirs, forge, vitrines, cordons, meubles, clôture, étals, comptoir (cols, calculés à la pose)
 function lobCercles() {
   const L = LOBS.slice();
   if (PAY) for (const o of PAY.obs) L.push(o);
@@ -190,6 +190,11 @@ function lobbyTick(dt, now) {
           const a = vilMonde(B, V.a[0], V.a[1]);
           see({ k: V.k, i: V.i, id: V.k + (V.i === undefined ? '' : V.i), B }, a[0], a[1], V.r);
         }
+        for (const A of u.articles || [])
+          for (const q of A.a) {
+            const a = vilMonde(B, q[0], q[1]);
+            see({ k: 'article', a: A.k, id: 'article' + A.k, B }, a[0], a[1], 1.15);
+          }
       } else if (C.act) see({ k: C.act, id: B.t + lvOf(B), B }, B.x, B.z, rOf(B) + 3.6);
     }
   } else if (LB.tool === 'marteau') {
@@ -275,6 +280,7 @@ function lobbyTick(dt, now) {
     (near && near.p ? (save.loot[near.p] || 0) + elH(musK(near.p) || 'feu') : '') +
     (near && near.ch ? chezLab(near.ch) : '') +
     (near && near.k === 'record' ? tavTro().join('') : '') +
+    (near && near.a ? marLab(near.a) : '') +
     '|' +
     save.vil.length +
     '|' +
@@ -315,7 +321,11 @@ function lobbyTick(dt, now) {
             ? 'Parler'
             : near.k === 'portal' || near.k === 'maison'
               ? 'Entrer'
-              : near.k === 'heros' || near.k === 'vitrine' || near.k === 'piece' || near.k === 'chez'
+              : near.k === 'heros' ||
+                  near.k === 'vitrine' ||
+                  near.k === 'piece' ||
+                  near.k === 'chez' ||
+                  near.k === 'article'
                 ? 'Voir'
                 : 'Ouvrir';
         t1 =
@@ -326,10 +336,12 @@ function lobbyTick(dt, now) {
               ' · ' +
               EL[elH(near.e)].n +
               (near.e === tHero ? ' · incarné' : '')
-            : near.k === 'piece' || near.k === 'chez'
+            : near.k === 'piece' || near.k === 'chez' || near.k === 'article'
               ? near.k === 'chez'
                 ? chezLab(near.ch)
-                : musLab(near.p)
+                : near.k === 'article'
+                  ? marLab(near.a)
+                  : musLab(near.p)
               : near.k === 'vitrine'
                 ? WT[near.w].title +
                   ' · niv. ' +
@@ -376,7 +388,8 @@ function lobbyTick(dt, now) {
           near.k !== 'piece' &&
           near.k !== 'chez' &&
           near.k !== 'defi' &&
-          near.k !== 'record'
+          near.k !== 'record' &&
+          near.k !== 'article'
         )
           t2 = lvOf(near.B) < (CAT[near.B.t].mx || 3) ? 'Améliorer · niv. ' + (lvOf(near.B) + 1) : 'Niveau maximum';
       }
@@ -492,6 +505,30 @@ function lobbyTick(dt, now) {
     }
     // à la Taverne : le tableau des défis, le mur des records et les trophées suivent l'état du joueur ; de loin, l'intérieur n'est pas dessiné
     if (u.tav) tavTick(u, g);
+    // au Marchand, ses marchandises suivent l'élément de chaque héros et la bourse (modèle refait quand ils changent), les plaques suivent les prix et les éclats ;
+    // celle qu'on regarde prend une lueur de sa couleur. De loin (plus de 60 m), l'intérieur n'est pas dessiné (boutique, marchandises, plaques, le Marchand)
+    if (u.mar) {
+      const o = u.mar,
+        vu = Math.hypot(LB.x - g.position.x, LB.z - g.position.z) < 60,
+        nd = u.m.userData.nodes,
+        A = LB.near && LB.near.k === 'article' && LB.near.B === u.B && o.P.find(q => q.k === LB.near.a);
+      nd.dedans.visible = o.plm.visible = vu;
+      if (u.npc) u.npc.visible = vu;
+      if (o.m) o.m.visible = vu;
+      if (vu) {
+        marExpo(o);
+        K.pose(o.m, t, 0, 1);
+        if (A && o.vu !== A.k) {
+          o.vu = A.k;
+          o.glow.material = glowM(new THREE.Color(marE(A.k) ? hc(marE(A.k)) : '#ffcf5a').getHex(), 0.5);
+          o.glow.position.set(A.x, A.y + (marE(A.k) ? 0.75 : 0.4), A.z);
+        }
+        o.k += ((A ? 1 : 0) - o.k) * Math.min(1, dt * 5);
+        o.glow.visible = o.k > 0.02;
+        o.glow.scale.setScalar(1.4 + 0.5 * o.k + Math.sin(t * 2.2) * 0.08);
+        o.glow.material.opacity = 0.5 * o.k;
+      } else o.glow.visible = false;
+    }
   }
   for (const G of LGAMES) {
     G.u.t.value = t;

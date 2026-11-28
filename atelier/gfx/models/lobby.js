@@ -2,7 +2,8 @@
 // vil.dessous (roche sous l'île), vil.fontaine (bâtiments), lob.astre (astrolabe),
 // lob.butin (les artefacts du musée), lob.banniere, lob.ilot (îlots à la dérive), lob.sceau (chaînes du portail fermé). Le Hall des héros (vil.hall) est dans cathedrale.js,
 // la salle d'armes (vil.armes, l'Arsenal) dans arsenal.js, le Musée (vil.musee, et mus.pieces : le butin exposé, les étoiles des héros) dans musee.js, la Maison (vil.maison, chez toi) dans maison.js,
-// la Taverne (vil.taverne, et tav.trophees : les trophées du manteau) dans taverne.js.
+// la Taverne (vil.taverne, et tav.trophees : les trophées du manteau) dans taverne.js,
+// la boutique du Marchand (vil.marchand, et mar.articles : les marchandises exposées) dans marchand.js.
 {
 const {PAL,TAU}=K,PI=Math.PI;
 const MARB=0xe9e4d8,MARBD=0xcfc8ba,NUIT=0x2c3a78,NUITD=0x1c2553,NUITL=0x4a5aa8,ORC=PAL.gold,ROSE=0xe7c7d8;
@@ -139,7 +140,6 @@ const mine1=ctx=>{const b=K.make(461),CR=0x8fd6ff,CRL=0xe6f6ff;
 
 
 
-MODELS['vil.marchand']=ctx=>MODELS['set.etal'](ctx);
 
 
 MODELS['vil.mine']=mine1;

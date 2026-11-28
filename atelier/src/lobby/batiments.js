@@ -1,4 +1,4 @@
-// [lobby/batiments.js] Les panneaux des bâtiments : hall des héros, maison (homeOpen(k) : sur un objet de la Maison), marchand céleste, musée (lootOpen(k) : sur une pièce exposée) ; armesVoir (une arme exposée à l'Arsenal ouvre le panneau de la salle d'armes sur elle).
+// [lobby/batiments.js] Les panneaux des bâtiments : hall des héros, maison (homeOpen(k) : sur un objet de la Maison), marchand céleste (shopOpen(k) : sur une marchandise exposée), musée (lootOpen(k) : sur une pièce exposée) ; armesVoir (une arme exposée à l'Arsenal ouvre le panneau de la salle d'armes sur elle).
 // ---- hall des héros : on y choisit qui l'on incarne. Ouvert devant un héros exposé dans la cathédrale, le panneau montre CE héros (hallVu) :
 // son élément, sa voie, son arbre, et le bouton pour l'incarner ; ouvert par la porte, il montre le héros incarné
 let hallVu = null;
@@ -174,15 +174,18 @@ $('homeX').onclick = () => {
   LB.flatArm = false;
   homeVu = null;
 };
-// ---- marchand céleste : l'or rapporté des parties s'y dépense
+// ---- marchand céleste : l'or rapporté des parties s'y dépense. Ouvert devant une marchandise exposée dans la boutique (k : 'boost', ou 'sh_' + le héros),
+// le panneau la met en valeur (ligne surlignée) ; devant les éclats d'un héros, ce sont SES éclats qu'on achète (par la porte : ceux du héros incarné, comme avant)
 const SHARD_C = 120,
   BOOST_C = 100,
   BOOST_G = 150,
   shopP = c => Math.round((c * shopK()) / 5) * 5;
+let shopVu = null;
+const shopH = () => (shopVu && shopVu.startsWith('sh_') && EL[shopVu.slice(3)] ? shopVu.slice(3) : tHero);
 function shopDraw() {
-  const cur = tHero,
+  const cur = shopH(),
     row = (id, n, d, c, st) =>
-      `<div class="srow"><span><b>${n}</b><small>${d}</small></span><button class="${st ? 'ghost' : 'solid'}" data-a="${id}"${st || save.gold < c ? ' disabled' : ''}>${st || c + ' or'}</button></div>`;
+      `<div class="srow${(id === 'boost' ? 'boost' : 'sh_' + cur) === shopVu ? ' vu' : ''}" data-k="${id}"><span><b>${n}</b><small>${d}</small></span><button class="${st ? 'ghost' : 'solid'}" data-a="${id}"${st || save.gold < c ? ' disabled' : ''}>${st || c + ' or'}</button></div>`;
   $('shopB').innerHTML =
     row(
       'boost',
@@ -214,19 +217,23 @@ function shopBuy(a) {
     save.boost = 1;
     toast('Bourse de départ prête');
   } else if (a === 'shard') {
+    const h = shopH();
     if (!pay(shopP(SHARD_C))) return;
-    save.sh[tHero] += 100;
-    toast('+100 éclats pour ' + EL[tHero].hero);
+    save.sh[h] += 100;
+    toast('+100 éclats pour ' + EL[h].hero);
   } else return;
   SND.play('coin');
   persist();
   lobSync();
   shopDraw();
 }
-function shopOpen() {
+function shopOpen(k) {
+  shopVu = k || null;
   $('shopV').hidden = false;
   shopDraw();
   SND.play('tick');
+  const c = shopVu && $('shopB').querySelector('.srow.vu');
+  if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' });
 }
 $('shopX').onclick = () => {
   $('shopV').hidden = true;
