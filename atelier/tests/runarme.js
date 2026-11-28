@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const path=require('path');const broker=require('./mqbroker.js');
 (async()=>{const PORT=19140+Math.floor(Math.random()*100),B=await broker.start(PORT),b=await chromium.launch();const errs=[];let bad=0;const ok=(n,c,d)=>{if(!c)bad++;console.log((c?'ok  ':'RATÉ ')+n+(c||d===undefined?'':' — '+JSON.stringify(d)));};
  const mk=async name=>{const ctx=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(name+' ERREUR '+e.message.slice(0,300)));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load/.test(m.text()))errs.push(name+' console '+m.text().slice(0,300));});
-   await p.addInitScript(port=>{window.__mq=['ws://127.0.0.1:'+port+'/mqtt','ws://127.0.0.1:1/mqtt'];window.__nohv=true;window.__autoPanel=false;},PORT);await p.goto('file://'+path.resolve('construit/test.html'));await p.waitForTimeout(700);return p;};
+   await p.addInitScript(port=>{window.__mq=['ws://127.0.0.1:'+port+'/mqtt','ws://127.0.0.1:1/mqtt'];window.__nohv=true;window.__autoPanel=false;if(!localStorage.getItem('ile5-save'))localStorage.setItem('ile5-save','{"shards":300,"lv":{},"elAll":1}');},PORT);await p.goto('file://'+path.resolve('construit/test.html'));await p.waitForTimeout(700);return p;};
  const G=(p,f,a)=>p.evaluate(f,a),join=async(p,w)=>{await G(p,w=>{__g().netOpen();document.getElementById('mq2').value=w;document.getElementById('mq2Go').click();document.getElementById('netV').hidden=true;},w);};
  const A=await mk('A');
  // ---------- l'outil dans la barre ----------

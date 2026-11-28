@@ -11,20 +11,24 @@ let TR = null;
 // ce que le lobby apporte à une partie de Dernier Toit : l'arbre Général et l'arbre « Dernier Toit » de l'arme (dégâts, cadence, critique), l'arbre du héros (force et recharge de la compétence, vie),
 // l'affûtage et les provisions. Tout l'arbre du héros (heros), ses balles d'élément (balles) et les niveaux (niveaux) partent aussi, pour que le héros vaille pareil aux deux portails.
 const r3 = v => Math.round(v * 1000) / 1000;
+// V14.0 : la maîtrise des éléments (Hall des éléments, +3 % par niveau) : celle de l'élément de l'arme s'ajoute aux dégâts des balles, celle de l'élément choisi
+// du héros à la force de sa compétence et de son ultime (heroDegats), à côté des arbres (Dernier Toit ne laisse pas changer d'élément en partie)
 function toitBonus(el, w) {
   const a = armMods('toit', w, {}),
     B = WT[w].base || {},
     b = k => B[k] || 0,
+    mb = maK(wEl(w, el)),
+    mh = maK(elH(el)),
     hm = {};
   for (const n of HT[el].nodes) hm[n.key] = r3((hm[n.key] || 0) + (save.hl[el][n.id] || 0) * n.inc);
   const CD =
     { feu: BAL.fbCd, eau: BAL.tideCd, bois: BAL.ronceCd, terre: BAL.rempartCd, elec: BAL.dashCd, vent: 14 }[el] || 20;
   return {
-    degats: r3(((1 + (a.hDmg || 0)) / (1 + b('hDmg'))) * (1 + (a.tDmg || 0)) * (1 + (save.prep.aff || 0) / 100)),
+    degats: r3(((1 + (a.hDmg || 0)) / (1 + b('hDmg')) + mb) * (1 + (a.tDmg || 0)) * (1 + (save.prep.aff || 0) / 100)),
     cadence: r3(((1 - b('hCd')) / Math.max(0.05, 1 - (a.hCd || 0))) * (1 + (a.tCd || 0))),
     critique: r3((a.hCrit || 0) - b('hCrit') + (a.tCrit || 0)),
     vie: Math.round((hm.hHp || 0) + (save.prep.prov || 0)),
-    heroDegats: r3(1 + (hm.abDmg || 0)),
+    heroDegats: r3(1 + (hm.abDmg || 0) + mh),
     recharge: r3(Math.max(0.4, (CD - (hm.abCd || 0)) / CD)),
     heros: hm,
     // la branche d'élément envoyée : celle de l'arme en main

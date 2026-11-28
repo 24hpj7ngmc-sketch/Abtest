@@ -70,13 +70,13 @@ const GSTEPS = [
   {
     b: 'hall',
     t: () =>
-      "Le Hall des héros, notre cathédrale : tes six héros y sont exposés, chacun sur son socle. Entre par la grande porte, approche-toi d'un héros et touche Action : son élément, sa voie, son arbre (payé avec les éclats qu'il gagne aux portails), et de quoi l'incarner. Regarde, puis referme.",
+      "Le Hall des héros, notre cathédrale : tes six héros y sont exposés, chacun sur son socle. Entre par la grande porte, approche-toi d'un héros et touche Action : son élément (le sien, ou un élément débloqué au Hall des éléments), sa voie, son arbre (payé avec les éclats qu'il gagne aux portails), et de quoi l'incarner. Regarde, puis referme.",
     ok: () => gSeen('hallV')
   },
   {
     b: 'armes',
     t: () =>
-      "La Salle d'armes, notre arsenal : tes six armes y sont exposées, la forge est au fond. Entre, approche-toi d'une arme et touche Action : ses arbres (payés en or céleste), son élément, et elle passe en main. Regarde les onglets, puis referme.",
+      "La Salle d'armes, notre arsenal : tes six armes y sont exposées, la forge est au fond. Entre, approche-toi d'une arme et touche Action : ses arbres (payés en or céleste), son élément (parmi ceux que tu as débloqués), et elle passe en main. Regarde les onglets, puis referme.",
     ok: () => {
       if (!$('tree').hidden) GD.op = 'tree';
       return GD.op === 'tree' && $('tree').hidden;
@@ -93,6 +93,12 @@ const GSTEPS = [
     t: () =>
       "Le Musée : le butin de tes parties y est exposé comme dans un vrai musée, chaque artefact dans sa vitrine, la Couronne au centre, les étoiles de tes héros au fond. Monte les marches, approche-toi d'une pièce et touche Action. Plus tu as d'artefacts, plus il rapporte d'or. Ouvre, puis referme.",
     ok: () => gSeen('lootV')
+  },
+  {
+    b: 'elem',
+    t: () =>
+      "Le Hall des éléments : six autels autour d'un cœur de cristal, un par élément. Au début, chaque héros n'a que son élément d'origine : ici tu débloques les autres (ils s'ouvrent alors à tous tes héros et à toutes tes armes), puis tu les maîtrises, +3 % de dégâts par niveau. Entre, approche-toi d'un autel et touche Action. Ouvre, puis referme.",
+    ok: () => gSeen('elemV')
   },
   {
     b: 'mine',
@@ -282,7 +288,7 @@ function guideTopics() {
       [
         B(
           'hall',
-          "La cathédrale de tes six héros : entre, approche-toi d'un héros exposé et touche Action pour choisir son élément, sa voie, ouvrir son arbre ou l'incarner (la porte ouvre le panneau du héros incarné). Produit des éclats pour le héros incarné. " +
+          "La cathédrale de tes six héros : entre, approche-toi d'un héros exposé et touche Action pour choisir son élément (le sien, ou un élément débloqué au Hall des éléments), sa voie, ouvrir son arbre ou l'incarner (la porte ouvre le panneau du héros incarné). Produit des éclats pour le héros incarné. " +
             up('hall') +
             '.'
         ),
@@ -294,7 +300,7 @@ function guideTopics() {
         ),
         B(
           'armes',
-          "L'arsenal de tes six armes : entre, approche-toi d'une arme exposée et touche Action pour ouvrir ses arbres, choisir son élément et la prendre en main (la porte ouvre l'arme en main). La forge du fond prépare un affûtage (dégâts en plus à la prochaine partie). " +
+          "L'arsenal de tes six armes : entre, approche-toi d'une arme exposée et touche Action pour ouvrir ses arbres, choisir son élément (un élément débloqué, ou celui de ton héros) et la prendre en main (la porte ouvre l'arme en main). La forge du fond prépare un affûtage (dégâts en plus à la prochaine partie). " +
             up('armes') +
             '.'
         ),
@@ -309,6 +315,14 @@ function guideTopics() {
           "Ton butin, exposé : entre, approche-toi d'une vitrine ou d'une étoile et touche Action pour voir la pièce au panneau (une forme voilée, une étoile éteinte : pas encore trouvée). Produit de l'or selon tes artefacts. " +
             up('musee') +
             '.'
+        ),
+        B(
+          'elem',
+          "Le sanctuaire des six éléments : un autel par élément autour du cœur. Au début, chaque héros n'a que son élément d'origine ; débloquer un élément (" +
+            MAPX[1] +
+            " or céleste) l'ouvre à tous tes héros et à toutes tes armes, puis chaque niveau de maîtrise (jusqu'à 10) ajoute +3 % aux dégâts de cet élément : balles d'une arme de cet élément, compétence et ultime d'un héros de cet élément, sur les deux portails. Approche-toi d'un autel et touche Action. " +
+            up('elem') +
+            '. À chaque niveau il s’embellit : temple, coupole, six tours, jardins et bassins, dorures et couronne d’énergie.'
         ),
         B(
           'mine',
@@ -332,7 +346,7 @@ function guideTopics() {
         [
           'Six héros, six rôles',
           HEROS.map(e => EL[e].hero + ' (' + ROLE[e] + ')').join(', ') +
-            ". Le rôle, c'est qui tu es : le kit d'un héros est le même dans tous les jeux. L'élément, c'est comment tu frappes : chaque héros a le sien, que tu choisis au Hall (Braise est mage, mais pas forcément de feu), et chaque arme garde aussi le sien. Quand les deux sont pareils, l'arme frappe 10 % plus fort. Tu changes de héros au Hall ou au portail."
+            ". Le rôle, c'est qui tu es : le kit d'un héros est le même dans tous les jeux. L'élément, c'est comment tu frappes : chaque héros a le sien, que tu choisis au Hall (Braise est mage, mais pas forcément de feu) parmi son élément d'origine et ceux que tu as débloqués au Hall des éléments, et chaque arme garde aussi le sien. Quand les deux sont pareils, l'arme frappe 10 % plus fort. Tu changes de héros au Hall ou au portail."
         ],
         [
           'Son arbre',
@@ -357,7 +371,7 @@ function guideTopics() {
         ],
         [
           'Quatre arbres chacune',
-          "Général (partout), L'Île des Cinq, Dernier Toit, et Élément : tes balles prennent l'élément de ton arme (par défaut, celui de ton héros). Tout se paie en or céleste."
+          "Général (partout), L'Île des Cinq, Dernier Toit, et Élément : tes balles prennent l'élément de ton arme (par défaut, celui de ton héros ; les autres se débloquent au Hall des éléments, dont la maîtrise ajoute +3 % par niveau). Tout se paie en or céleste."
         ],
         ["Changer d'arme", "À la salle d'armes, au panneau d'un portail, ou en partie dans la barre d'outils."],
         [

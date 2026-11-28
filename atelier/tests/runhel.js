@@ -32,6 +32,8 @@ const broker = require('./mqbroker.js');
         window.__autoPanel = false;
         if (old && !localStorage.getItem('ile5-save'))
           localStorage.setItem('ile5-save', JSON.stringify({ last: 'feu', weap: 'pistolet' }));
+        // V14.0 : une page neuve a tous les éléments ouverts (comme une sauvegarde d'avant le Hall des éléments)
+        else if (!localStorage.getItem('ile5-save')) localStorage.setItem('ile5-save', '{"shards":300,"lv":{},"elAll":1}');
       },
       [PORT, old]
     );

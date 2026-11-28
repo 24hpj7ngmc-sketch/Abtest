@@ -308,6 +308,8 @@ function lobAct(n) {
   else if (N.k === 'record') renOpen('rec');
   else if (N.k === 'article') shopOpen(N.a);
   else if (N.k === 'wagon' || N.k === 'filon') mineVoir(N);
+  else if (N.k === 'autel') elemOpen(N.i);
+  else if (N.k === 'elem') elemOpen();
   else if (N.k === 'musee') lootOpen();
   else if (N.k === 'shop') shopOpen();
   else if (N.k === 'maison') homeOpen();

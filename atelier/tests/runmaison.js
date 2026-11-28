@@ -17,6 +17,8 @@ const path = require('path');
     if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) errs.push('console ' + m.text().slice(0, 200));
   });
   await p.addInitScript(() => {
+    // V14.0 : tous les éléments ouverts (comme une sauvegarde d'avant le Hall des éléments), sans maîtrise
+    if (!localStorage.getItem('ile5-save')) localStorage.setItem('ile5-save', '{"shards":300,"lv":{},"elAll":1}');
     window.__autoPanel = false;
     window.__nodemo = true;
     window.__nohv = true;

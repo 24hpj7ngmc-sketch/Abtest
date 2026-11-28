@@ -511,32 +511,40 @@ if (!save.wel || typeof save.wel !== 'object') save.wel = {};
 // l'ÉLÉMENT CHOISI D'UN HÉROS (save.hel[héros], vide = sa clé, donc une ancienne sauvegarde ne change rien). La clé reste son identité (kit, voies, rôle, nom, modèle, records) ;
 // l'élément choisi sert partout où elle servait d'élément : couleurs, prédilection, élément par défaut des armes, branche d'élément. Gratuit, réversible.
 if (!save.hel || typeof save.hel !== 'object') save.hel = {};
-const elH = h => (HEROS.includes(save.hel[h]) ? save.hel[h] : HEROS.includes(h) ? h : 'feu');
+// V14.0 : un héros ne prend que son élément d'origine ou un élément ouvert au Hall des éléments (elOk, lobby/elements.js) ; un choix qui ne l'est pas retombe sur l'origine
+const elH = h =>
+  HEROS.includes(save.hel[h]) && (save.hel[h] === h || elOk(save.hel[h])) ? save.hel[h] : HEROS.includes(h) ? h : 'feu';
 function setHEl(h, e) {
-  if (!HEROS.includes(h) || !HEROS.includes(e)) return;
+  if (!HEROS.includes(h) || !HEROS.includes(e) || !(e === h || elOk(e))) return;
   if (e === h) delete save.hel[h];
   else save.hel[h] = e;
   persist();
 }
 // la couleur d'un héros : celle de son élément choisi
 const hc = h => elc(elH(h));
-const wEl = (w, h) => (HEROS.includes(save.wel[w]) ? save.wel[w] : elH(h || tHero));
+// V14.0 : une arme ne prend qu'un élément ouvert, sinon son défaut (l'élément choisi du héros joué)
+const wEl = (w, h) => (HEROS.includes(save.wel[w]) && elOk(save.wel[w]) ? save.wel[w] : elH(h || tHero));
 function setWEl(w, e) {
-  if (!WT[w] || !HEROS.includes(e)) return;
+  if (!WT[w] || !HEROS.includes(e) || !(elOk(e) || e === elH(tHero))) return;
   save.wel[w] = e;
   persist();
 }
-// la rangée de choix de l'élément d'une arme (salle d'armes et portails) : six pastilles, l'élément choisi du héros marqué d'une étoile
+// la rangée de choix de l'élément d'une arme (salle d'armes et portails) : six pastilles, l'élément choisi du héros marqué d'une étoile ;
+// un élément ni ouvert ni celui du héros est grisé, avec son cadenas (il se débloque au Hall des éléments)
 function welRow(id, w, redraw) {
-  const cur = wEl(w);
+  const cur = wEl(w),
+    ok = e => elOk(e) || e === elH(tHero);
   $(id).innerHTML =
     '<span>Son élément</span>' +
-    HEROS.map(
-      e =>
-        `<button class="tchip${e === cur ? ' sel' : ''}" data-wel="${e}" style="border-color:${elc(e)};color:${elc(e)}">${EL[e].n}${e === elH(tHero) ? ' ★' : ''}</button>`
-    ).join('');
+    HEROS.map(e =>
+      ok(e)
+        ? `<button class="tchip${e === cur ? ' sel' : ''}" data-wel="${e}" style="border-color:${elc(e)};color:${elc(e)}">${EL[e].n}${e === elH(tHero) ? ' ★' : ''}</button>`
+        : elLockChip(e)
+    ).join('') +
+    (HEROS.some(e => !ok(e)) ? '<small class="elk">les autres : Hall des éléments</small>' : '');
+  elLockHook($(id));
   $(id)
-    .querySelectorAll('.tchip')
+    .querySelectorAll('.tchip[data-wel]')
     .forEach(
       b =>
         (b.onclick = () => {
@@ -545,17 +553,22 @@ function welRow(id, w, redraw) {
         })
     );
 }
-// la rangée « Son élément » d'un héros, au Hall : les six éléments en pastilles, le sien (sa clé) marqué d'une étoile
+// la rangée « Son élément » d'un héros, au Hall : les six éléments en pastilles, le sien (sa clé) marqué d'une étoile ;
+// seuls son élément d'origine et les éléments ouverts se choisissent (les autres : grisés, cadenas, « Hall des éléments »)
 function helRow(id, h, redraw) {
-  const cur = elH(h);
+  const cur = elH(h),
+    ok = e => e === h || elOk(e);
   $(id).innerHTML =
     '<span>Son élément</span>' +
-    HEROS.map(
-      e =>
-        `<button class="tchip${e === cur ? ' sel' : ''}" data-hel="${e}" style="border-color:${elc(e)};color:${elc(e)}">${EL[e].n}${e === h ? ' ★' : ''}</button>`
-    ).join('');
+    HEROS.map(e =>
+      ok(e)
+        ? `<button class="tchip${e === cur ? ' sel' : ''}" data-hel="${e}" style="border-color:${elc(e)};color:${elc(e)}">${EL[e].n}${e === h ? ' ★' : ''}</button>`
+        : elLockChip(e)
+    ).join('') +
+    (HEROS.some(e => !ok(e)) ? '<small class="elk">les autres : Hall des éléments</small>' : '');
+  elLockHook($(id));
   $(id)
-    .querySelectorAll('.tchip')
+    .querySelectorAll('.tchip[data-hel]')
     .forEach(
       b =>
         (b.onclick = () => {
@@ -764,7 +777,7 @@ function drawTree() {
       (tTab === 'el' ? '<div class="ray" id="tWel"></div>' : ''); // les trois arbres de l'arme, et sous l'arbre d'élément le choix de l'élément de cette arme
     if (tTab === 'el') welRow('tWel', tWeap, drawTree);
     $('tArms')
-      .querySelectorAll('.tchip:not([data-wel])')
+      .querySelectorAll('.tchip:not([data-wel]):not([data-lock])')
       .forEach(
         b =>
           (b.onclick = () => {
@@ -821,7 +834,7 @@ function drawTree() {
       (tMode !== 'arme'
         ? ''
         : tTab === 'el'
-          ? `<div class="ti-n">Élément des balles · ${WT[tWeap].short} : ${EL[wEl(tWeap)].n}</div><div class="ti-h">Chaque arme a son élément : tu le choisis ici (« Son élément ») ou au portail. En partie, seule la branche de cet élément agit. L'étoile marque l'élément choisi de ${EL[tHero].hero} (${EL[elH(tHero)].n}), qui donne +10 % aux armes du même élément.</div><div class="ti-h">Ce que tu montes ici vaut pour toutes tes armes. Tant qu'un jeu n'a pas été mis à jour, ses balles suivent encore l'élément du héros.</div>`
+          ? `<div class="ti-n">Élément des balles · ${WT[tWeap].short} : ${EL[wEl(tWeap)].n}</div><div class="ti-h">Chaque arme a son élément : tu le choisis ici (« Son élément ») ou au portail, parmi les éléments ouverts (les autres se débloquent au Hall des éléments) et celui de ${EL[tHero].hero}. En partie, seule la branche de cet élément agit. L'étoile marque l'élément choisi de ${EL[tHero].hero} (${EL[elH(tHero)].n}), qui donne +10 % aux armes du même élément.</div><div class="ti-h">Ce que tu montes ici vaut pour toutes tes armes. La maîtrise de l'élément (Hall des éléments) ajoute encore +3 % par niveau aux balles de cet élément${maL(wEl(tWeap)) ? ' (' + EL[wEl(tWeap)].n + ' : +' + Math.round(maK(wEl(tWeap)) * 100) + ' %)' : ''}.</div>`
           : tTab !== 'gen'
             ? `<div class="ti-n">${WT[tWeap].title} · ${gameN(tTab)}</div><div class="ti-h">Ces améliorations ne servent que dans ${gameN(tTab)}.</div>`
             : `<div class="ti-n">${tr.title} · en main</div><div class="ti-h">${tr.about}</div><div class="ti-h">Cette arme sert dans : ${tr.games.map(gameN).join(', ')}. L'arbre général vaut partout où elle sert.</div>`);

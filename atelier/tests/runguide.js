@@ -10,8 +10,8 @@ const {chromium}=require('playwright');const path=require('path');
  // ---------- l'accueil
  const s0=await st(),g0=await G(()=>{const g=__g(),U=g.GUIDE,H=g.save.vil.find(B=>B.t==='maison');return{has:!!U.g,dH:Math.hypot(U.x-H.x,U.z-H.z),dP:Math.hypot(U.x-g.LB.x,U.z-g.LB.z),free:!g.save.vil.some(B=>Math.hypot(U.x-B.x,U.z-B.z)<5&&Math.hypot(U.x-B.x,U.z-B.z)<({hall:6.6,maison:4.6}[B.t]||0)),vil:g.save.vil.filter(B=>['hall','maison','armes','marchand','verger','musee','mine','taverne'].includes(B.t)).map(B=>B.t).sort().join(),gold:g.save.gold,guide:g.save.guide||0};});
  ok('première venue : le Guide est là, près de la maison et du joueur, hors des bâtiments',g0.has&&g0.dH<14&&g0.dP<9&&g0.free,g0);
- ok('il prend la parole tout seul : bulle « LE GUIDE · 1 / 10 », bouton « C\'est parti », bouton « Passer »',s0.i===0&&s0.n===10&&s0.bub&&s0.head==='LE GUIDE · 1 / 10'&&/Bienvenue/.test(s0.txt)&&/parti/.test(s0.btn)&&await p.locator('#gSkip').isVisible(),s0);
- ok('village de départ : pas encore de mine ni de taverne, donc pas d\'arrêt pour elles',g0.vil==='armes,hall,maison,marchand,musee',g0.vil);
+ ok('il prend la parole tout seul : bulle « LE GUIDE · 1 / 11 », bouton « C\'est parti », bouton « Passer »',s0.i===0&&s0.n===11&&s0.bub&&s0.head==='LE GUIDE · 1 / 11'&&/Bienvenue/.test(s0.txt)&&/parti/.test(s0.btn)&&await p.locator('#gSkip').isVisible(),s0);
+ ok('village de départ : pas encore de mine ni de taverne, donc pas d\'arrêt pour elles ; le Hall des éléments (V14.0) est là',g0.vil==='armes,hall,maison,marchand,musee'&&await G(()=>__g().save.vil.some(B=>B.t==='elem')),g0.vil);
  await p.locator('#gNext').evaluate(e=>e.click());await W(700);
  // ---------- la visite : chaque étape ne passe que lorsque le geste est fait
  let s=await st();ok('arrêt 2, le Hall : la colonne de lumière est devant lui, le Guide s\'y est rendu',s.i===1&&s.pil===true&&/Hall des héros/.test(s.txt)&&!s.btn&&await G(()=>{const g=__g(),H=g.save.vil.find(B=>B.t==='hall'),D=g.getGD();return Math.hypot(D.p[0]-H.x,D.p[1]-H.z)<12&&Math.hypot(g.GUIDE.x-D.p[0],g.GUIDE.z-D.p[1])<4;}),s);
@@ -25,11 +25,12 @@ const {chromium}=require('playwright');const path=require('path');
  await G(()=>__g().openTree('arme'));await W(200);await G(()=>{document.getElementById('tree').hidden=true;});await W(300);
  s=await st();ok('arrêt 4, le Marchand',s.i===3&&/Marchand/.test(s.txt),s);await seen('shopV');await W(300);
  s=await st();ok('arrêt 5, le Musée (le Verger est retiré)',s.i===4&&/Musée/.test(s.txt),s);await seen('lootV');await W(300);
- s=await st();ok('arrêt 6, améliorer la Maison',s.i===5&&/Améliorer/.test(s.txt),s);await seen('upV');await W(300);
- s=await st();ok('arrêt 7, l\'évolution, puis le Marteau',s.i===6&&/évolution/.test(s.txt)&&/Marteau/.test(s.txt),s);await G(()=>__g().lobTool('marteau'));await W(300);
- s=await st();ok('arrêt 8 : reprendre la Main',s.i===7&&/Main/.test(s.txt),s);await G(()=>__g().lobTool('main'));await W(300);
- s=await st();ok('arrêt 9, les portails',s.i===8&&/portails/.test(s.txt),s);await G(()=>{const g=__g(),P=g.LGAMES[1],L=g.LB;L.x=P.x+Math.sin(P.ry)*7;L.z=P.z+Math.cos(P.ry)*7;L.y=g.hAt(L.x,L.z);});await W(400);
- s=await st();ok('dernier arrêt : le bilan, bouton « Terminer »',s.i===9&&s.btn==='Terminer'&&/or céleste/.test(s.txt),s);
+ s=await st();ok('arrêt 6, le Hall des éléments (V14.0) : débloquer, maîtriser',s.i===5&&/Hall des éléments/.test(s.txt)&&/autel/.test(s.txt),s);await seen('elemV');await W(300);
+ s=await st();ok('arrêt 7, améliorer la Maison',s.i===6&&/Améliorer/.test(s.txt),s);await seen('upV');await W(300);
+ s=await st();ok('arrêt 8, l\'évolution, puis le Marteau',s.i===7&&/évolution/.test(s.txt)&&/Marteau/.test(s.txt),s);await G(()=>__g().lobTool('marteau'));await W(300);
+ s=await st();ok('arrêt 9 : reprendre la Main',s.i===8&&/Main/.test(s.txt),s);await G(()=>__g().lobTool('main'));await W(300);
+ s=await st();ok('arrêt 10, les portails',s.i===9&&/portails/.test(s.txt),s);await G(()=>{const g=__g(),P=g.LGAMES[1],L=g.LB;L.x=P.x+Math.sin(P.ry)*7;L.z=P.z+Math.cos(P.ry)*7;L.y=g.hAt(L.x,L.z);});await W(400);
+ s=await st();ok('dernier arrêt : le bilan, bouton « Terminer »',s.i===10&&s.btn==='Terminer'&&/or céleste/.test(s.txt),s);
  await p.locator('#gNext').evaluate(e=>e.click());await W(800);
  const e1=await G(()=>{const g=__g(),U=g.GUIDE,H=g.save.vil.find(B=>B.t==='maison');return{gd:g.getGD(),gold:g.save.gold,guide:g.save.guide,bub:!document.getElementById('gBub').hidden,pil:U.pil.visible,home:Math.hypot(U.x-H.x,U.z-H.z)};});
  ok('visite finie : +100 or céleste, bulle et colonne éteintes, le Guide est rentré près de la maison',e1.gd===null&&e1.gold-g0.gold===100&&e1.guide===2&&!e1.bub&&!e1.pil&&e1.home<14,e1);
@@ -40,7 +41,7 @@ const {chromium}=require('playwright');const path=require('path');
  const t1=await G(()=>({vis:!document.getElementById('guideV').hidden,tabs:[...document.querySelectorAll('#guTabs .tchip')].map(b=>b.textContent).join('|'),rows:document.querySelectorAll('#guB .srow').length,act:document.getElementById('guA').hidden?'':document.getElementById('guA').textContent}));
  ok('Action lui parle : cinq sujets, et « Refaire la visite »',t1.vis&&t1.tabs==="L'île|Bâtiments|Héros|Armes|Portails"&&t1.rows>=5&&t1.act==='Refaire la visite',t1);
  await p.locator('#guTabs .tchip[data-k="1"]').evaluate(e=>e.click());await W(150);
- const t2=await G(()=>[...document.querySelectorAll('#guB .srow b')].map(b=>b.textContent).join(' | '));ok('sujet Bâtiments : les sept bâtiments, avec leur niveau ou l\'évolution qui les ouvre',/Hall des héros · niveau 1/.test(t2)&&/Mine d.étoiles · à l.évolution 2/.test(t2)&&/Taverne · à l.évolution 3/.test(t2)&&t2.split('|').length===7,t2);
+ const t2=await G(()=>[...document.querySelectorAll('#guB .srow b')].map(b=>b.textContent).join(' | '));ok('sujet Bâtiments : les huit bâtiments, avec leur niveau ou l\'évolution qui les ouvre (le Hall des éléments compris)',/Hall des héros · niveau 1/.test(t2)&&/Hall des éléments · niveau 1/.test(t2)&&/Mine d.étoiles · à l.évolution 2/.test(t2)&&/Taverne · à l.évolution 3/.test(t2)&&t2.split('|').length===8,t2);
  const und=await G(()=>{const g=__g();return JSON.stringify(g.guideTopics());});ok('aucun texte cassé (undefined, NaN) dans les sujets',!/undefined|NaN|\[object/.test(und));
  // ---------- refaire, puis passer : pas de second cadeau
  await p.locator('#guA').evaluate(e=>e.click());await W(400);s=await st();ok('« Refaire la visite » la relance à l\'arrêt 1',s.i===0&&s.bub&&await G(()=>document.getElementById('guideV').hidden),s);

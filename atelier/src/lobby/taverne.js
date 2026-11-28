@@ -170,6 +170,7 @@ function renOpen(vu) {
     row('Bâtiments', r.bat, '10 par bâtiment à rôle, 20 par niveau en plus.') +
     row('Héros et armes', r.her, "1 par niveau de héros, 2 par niveau d'arme.") +
     row('Défis de la taverne', r.def, '10 par défi réussi.', 1) +
+    row('Maîtrise des éléments', r.ma, '5 par niveau de maîtrise, au Hall des éléments.') +
     '<p>Le renom est ton score : il ne débloque rien.</p>';
   const v = $('renB').querySelector('.vu');
   if (v && v.scrollIntoView) v.scrollIntoView({ block: 'center' });

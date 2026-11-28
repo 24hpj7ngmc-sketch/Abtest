@@ -2,11 +2,13 @@
 #   @ouvre … @ferme : la fonction qui enferme tout le script de la page
 #   @gfx : l'atelier 3D (gfx/kit.js, gfx/models/*.js, puis dt/photos.js, les photos des armes venues de Dernier Toit)
 # L'ordre compte : un fichier peut se servir de ce qui est déclaré au-dessus de lui dès son chargement.
+# lobby/elements.js (V14.0, le Hall des éléments) vient juste après interface/armes.js : il pose save.ma et save.elAll avant que quoi que ce soit ne demande l'élément d'un héros (elH, elOk).
 @ouvre
 interface/tables.js
 interface/roles.js
 interface/progression.js
 interface/armes.js
+lobby/elements.js
 interface/modes.js
 @gfx
 sons/sound.js

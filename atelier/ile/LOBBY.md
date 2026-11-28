@@ -7,6 +7,12 @@ Le jeu arrive en **un seul fichier**, `ile-pour-lobby.js`, à coller tel quel da
 
 Le jeu **n'écrit aucune sauvegarde**. Tout ce qui dure reste au lobby : or céleste, éclats, arbres des héros et des armes, campagne, défis, butin, réglages.
 
+## V3.0 (28/11/2026) — le Hall des éléments du lobby : éléments à débloquer, maîtrise
+- **Nouveau** `opts.ouverts` : la liste des éléments que les armes peuvent prendre (ceux que le joueur a débloqués au Hall des éléments du lobby, plus l'élément de son héros). L'écran du choix des 3 armes ne propose qu'eux (les autres boutons sont grisés ; les toucher affiche « … : scellé. Il se débloque au Hall des éléments, sur ton île. ») ; les éléments donnés par défaut (`opts.elements`, puis l'élément du héros, puis les suivants) ne sont pris que parmi eux ; s'ils sont moins de trois, deux armes peuvent avoir le même. Absent, vide ou sans clé connue : les six éléments, comme avant.
+- **Nouveau** `opts.maitrise` : `{ feu: 0.15, … }`, la maîtrise de chaque élément (fraction, bornée à 0 … 0,3). Elle s'ajoute aux dégâts des balles du héros du joueur quand l'arme en main est de cet élément (dans `sim.m.hDmg`, donc envoyée à l'hôte en multi comme le reste) ; elle suit l'arme en main et l'élément choisi pour elle en partie. Absent : rien.
+- **Règle** : tous les ultimes lisent maintenant `uDmg` (avant : le Tir perçant de Zéphyr seulement) : Onde de choc, Déchaînement, Gardiens (leurs flèches), Météores, Sanctuaire (ses dégâts au sol). Le lobby y met la maîtrise de l'élément choisi du héros joué (et `abDmg` pour la compétence). Avec `uDmg` à 0 (bots, esclaves, page seule), rien ne change : la simulation de référence est identique.
+- `IleDesCinq.accepte` gagne `'ouverts'` et `'maitrise'` ; `IleDesCinq.version` vaut `'V3.0'`. Test : `tests/runmaitrise.js`.
+
 ## V2.9 (28/11/2026) — sorts des coéquipiers et sons à la couleur de l'élément, nettoyage
 Rien ne change dans le contrat (`opts`, `rappels`, tables). `IleDesCinq.version` vaut `'V2.9'`. Multi : l'état du monde que l'hôte envoie porte maintenant l'élément du lanceur du nuage du Déchaînement (4e valeur de chaque entrée de `sm`) ; un invité d'une version antérieure l'ignore, et une valeur absente ou douteuse donne Élec comme avant. Les sons des sorts suivent l'élément choisi (`opts.elHeros`). Le reste est du nettoyage (code mort, règles de style, commentaires) sans effet en jeu.
 
@@ -33,9 +39,9 @@ Rien ne change dans le contrat (`opts`, `rappels`, tables). `IleDesCinq.version`
 
 | | |
 |---|---|
-| `IleDesCinq.version` | `'V2.9'` |
+| `IleDesCinq.version` | `'V3.0'` |
 | `IleDesCinq.HEROS`, `.ARMES` | les clés acceptées |
-| `IleDesCinq.accepte` | ce que le jeu sait lire : `mode, campagne, tuto, bonus, gains, reglages, multi, paie, elements, voie` |
+| `IleDesCinq.accepte` | ce que le jeu sait lire : `mode, campagne, tuto, bonus, gains, reglages, multi, paie, elements, voie, elHeros, ouverts, maitrise` |
 | `IleDesCinq.tables` | des tables du jeu en lecture seule (voir plus bas) |
 | `IleDesCinq.ouvrir(opts, rappels)` | lance le jeu par-dessus le lobby |
 | `IleDesCinq.ouvert` | vrai tant que le cadre est là : le lobby met en pause sa boucle, son rendu, ses sons |
@@ -51,6 +57,8 @@ Tout est facultatif. Une valeur absente ou abîmée est remplacée par le régla
 - `heros` : `'feu' | 'eau' | 'bois' | 'terre' | 'elec' | 'vent'` (défaut `feu`). **Depuis la V2.1**, `'vent'` (Zéphyr, le Tireur) est jouable : `IleDesCinq.HEROS` le contient.
 - `elHeros` (**V2.5**) : l'élément choisi du héros joué, une des six clés ; voir « V2.5 ». Absent ou inconnu : la clé du héros.
 - `elements` (**V2.1**) : `{ pistolet: 'feu', fusil: 'vent', … }`, l'élément choisi au lobby pour chaque arme. Il préremplit l'écran du choix des 3 armes (le joueur peut encore changer). Une clé inconnue ou un élément inconnu est ignoré : l'arme prend alors l'élément du héros pour la n° 1, un autre élément libre pour les suivantes.
+- `ouverts` (**V3.0**) : `['feu', 'eau', …]`, les éléments que les armes peuvent prendre à l'écran du choix ; voir « V3.0 ». Absent : les six.
+- `maitrise` (**V3.0**) : `{ <élément>: fraction }`, en plus aux dégâts des balles de cet élément ; voir « V3.0 ».
 - `voie` (**V2.2**) : `null` ou `{ id: 'a' | 'b', nom }`, la voie du héros joué. Elle modifie son kit (voir « Les voies » plus bas) ; seules les cases de sa branche (`spA1`, `spA2` ou `spB1`, `spB2`, dans `bonus.mods[héros][arme]`) comptent. Le nom s'affiche à l'entrée (« Roc · Tank · Avant-garde entre en jeu »).
 - `role` : pas lu ; le jeu affiche le rôle depuis ses propres tables (`EL[x].role`).
 - `arme` : `'pistolet' | 'assaut' | 'sniper' | 'fusil' | 'pompe' | 'lance'` (défaut `pistolet`). **Depuis la V2.0**, c'est la première des 3 armes proposées sur l'écran de choix que le jeu montre lui-même au début de chaque partie (jusqu'à 3 armes, un élément par arme). Le tutoriel n'a pas cet écran (armes par défaut).

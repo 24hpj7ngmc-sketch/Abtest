@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');const path=require('path');
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:966,height:366},hasTouch:true,isMobile:true});const p=await ctx.newPage();const errs=[];let bad=0;const ok=(n,c,x)=>{if(!c)bad++;console.log((c?'ok  ':'RATÉ ')+n+(c||x===undefined?'':' '+JSON.stringify(x)));};p.on('pageerror',e=>errs.push(e.message));
  const G=(f,a)=>p.evaluate(f,a),tap=async s=>{await p.locator(s).first().evaluate(el=>el.click());await p.waitForTimeout(120);},sv=()=>G(()=>JSON.parse(localStorage.getItem('ile5-save')||'{}')),hide=()=>G(()=>{for(const v of document.querySelectorAll('.veil'))v.hidden=true;});
- await p.goto('file://'+path.resolve('construit/test.html'));await p.waitForTimeout(2000);await G(tl=>{IleDesCinq.troisJs=tl;DernierToit.troisJs=tl;},'file://'+path.resolve('gfx/three-lite.js'));
+ await p.addInitScript(()=>{if(!localStorage.getItem('ile5-save'))localStorage.setItem('ile5-save','{"shards":300,"lv":{},"elAll":1}');});await p.goto('file://'+path.resolve('construit/test.html'));await p.waitForTimeout(2000);await G(tl=>{IleDesCinq.troisJs=tl;DernierToit.troisJs=tl;},'file://'+path.resolve('gfx/three-lite.js'));
  let r=await G(()=>{const g=__g();return{h:g.HEROS,r:g.HEROS.map(e=>g.ROLE[e]),sh:g.save.sh.vent,hl:typeof g.save.hl.vent};});
  ok('six héros, six rôles, Zéphyr a ses éclats et son arbre',r.h.join()==='feu,eau,bois,terre,elec,vent'&&r.r.join()==='Mage,Support,Combattant,Tank,Assassin,Tireur'&&Number.isFinite(r.sh)&&r.hl==='object',r);
  await hide();await G(()=>{__g().hallDraw();document.getElementById('hallV').hidden=false;});

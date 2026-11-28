@@ -105,7 +105,7 @@ function lobHero(el) {
   }
   lobSync();
 }
-const LPAN = ['start', 'shopV', 'lootV', 'hallV', 'homeV', 'upV', 'tavV', 'renV', 'toitV', 'guideV', 'netV'],
+const LPAN = ['start', 'shopV', 'lootV', 'hallV', 'homeV', 'upV', 'tavV', 'renV', 'toitV', 'guideV', 'netV', 'elemV'],
   lobOv = () => LPAN.some(id => !$(id).hidden) || !$('tree').hidden || !$('mapV').hidden || !$('end').hidden;
 function lobSpawn(from) {
   if (from === 'game' || from === 'toit') {
@@ -145,6 +145,26 @@ function lobbyEnter(from) {
     save.demo = 1;
     if (!save.vil.length && !window.__nodemo) vilDemo();
     else persist();
+  }
+  // V14.0 : un village déjà installé reçoit le Hall des éléments sur la parcelle de l'ancien Verger, une seule fois (sinon, à poser au Marteau)
+  if (!save.ve) {
+    save.ve = 1;
+    if (save.vil.length && CAT.elem && !hasB('elem') && !window.__nodemo) {
+      const p = PLOTS[TPLOT.elem],
+        d0 = save.dev;
+      save.dev = true;
+      const ok = !vilWhy('elem', p.x, p.z) && vilPlace('elem', p.x, p.z, -p.a);
+      save.dev = d0;
+      setTimeout(() => {
+        toast(
+          ok
+            ? "Nouveau bâtiment : le Hall des éléments, à l'est du village"
+            : 'Nouveau bâtiment : le Hall des éléments, à poser avec le Marteau'
+        );
+        toastT = 6;
+      }, 900);
+    }
+    persist();
   }
   hvGrow();
   ilCheck();

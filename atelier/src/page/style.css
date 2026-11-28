@@ -1548,3 +1548,73 @@ button:focus-visible {
   background: rgba(255, 255, 255, 0.12);
   box-shadow: 0 0 0 2px var(--c) inset;
 }
+
+/* V14.0 : le Hall des éléments — une ligne par élément (sa couleur à gauche), dix pastilles de maîtrise ; la ligne de l'autel devant lequel on a ouvert le panneau */
+#elemB {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+#elemB .erow {
+  border-left: 4px solid var(--c);
+}
+#elemB .erow b {
+  color: var(--c);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#elemB .erow b em {
+  font-style: normal;
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+}
+#elemB .erow.lock b {
+  color: var(--mute);
+}
+#elemB .erow svg,
+.tchip.lock svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  flex: none;
+}
+.mdots {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 4px;
+  margin: 4px 0 3px;
+}
+.mdots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--c) 60%, transparent);
+}
+.mdots i.on {
+  background: var(--c);
+  box-shadow: 0 0 6px var(--c);
+}
+#elemB .srow.vu {
+  box-shadow:
+    0 0 0 2px var(--c),
+    0 0 14px color-mix(in srgb, var(--c) 55%, transparent);
+}
+/* une pastille d'élément scellé (Hall des héros, salle d'armes, portails) : grisée, son cadenas */
+.tchip.lock {
+  opacity: 0.55;
+  border-style: dashed;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.row.wel .elk,
+#tWel .elk {
+  color: var(--mute);
+  font-size: 11px;
+  align-self: center;
+}

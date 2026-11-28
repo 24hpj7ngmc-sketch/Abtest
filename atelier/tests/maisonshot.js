@@ -59,6 +59,8 @@ const VUES = {
     g.vilRe(B);
     g.save.dev = true;
     g.save.snd = true;
+    // V14.0 : tous les éléments ouverts (Hall des éléments)
+    g.save.elAll = 1;
     g.setHEl('feu', 'elec');
     g.lobSync();
     const v = g.vilV.get(B.id);

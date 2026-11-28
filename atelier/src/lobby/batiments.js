@@ -1,4 +1,4 @@
-// [lobby/batiments.js] Les panneaux des bâtiments : hall des héros, maison (homeOpen(k) : sur un objet de la Maison), marchand céleste (shopOpen(k) : sur une marchandise exposée), musée (lootOpen(k) : sur une pièce exposée) ; armesVoir (une arme exposée à l'Arsenal ouvre le panneau de la salle d'armes sur elle).
+// [lobby/batiments.js] Les panneaux des bâtiments (celui du Hall des éléments est dans lobby/elements.js) : hall des héros, maison (homeOpen(k) : sur un objet de la Maison), marchand céleste (shopOpen(k) : sur une marchandise exposée), musée (lootOpen(k) : sur une pièce exposée) ; armesVoir (une arme exposée à l'Arsenal ouvre le panneau de la salle d'armes sur elle).
 // ---- hall des héros : on y choisit qui l'on incarne. Ouvert devant un héros exposé dans la cathédrale, le panneau montre CE héros (hallVu) :
 // son élément, sa voie, son arbre, et le bouton pour l'incarner ; ouvert par la porte, il montre le héros incarné
 let hallVu = null;
@@ -53,7 +53,11 @@ function hallDraw() {
       PASSIF[e] +
       '. Son kit est le même dans tous les jeux ; son élément se choisit ci-dessous (' +
       EL[elH(e)].n +
-      "), et ses armes du même élément frappent 10 % plus fort. Touche un héros pour l'incarner."
+      ') : le sien, ou un élément débloqué au Hall des éléments. Ses armes du même élément frappent 10 % plus fort' +
+      (maL(elH(e))
+        ? ', et la maîtrise ' + elDe(elH(e)) + ' ajoute +' + Math.round(maK(elH(e)) * 100) + ' % à ses sorts'
+        : '') +
+      ". Touche un héros pour l'incarner."
     : 'Devant toi : ' +
       EL[e].hero +
       ', ' +
@@ -62,7 +66,7 @@ function hallDraw() {
       PASSIF[e] +
       '. Son élément : ' +
       EL[elH(e)].n +
-      ' (il se choisit ci-dessous). Tu incarnes ' +
+      ' (il se choisit ci-dessous : le sien, ou un élément débloqué au Hall des éléments). Tu incarnes ' +
       EL[tHero].hero +
       ' : touche « Incarner » ou sa carte pour jouer avec ' +
       EL[e].hero +

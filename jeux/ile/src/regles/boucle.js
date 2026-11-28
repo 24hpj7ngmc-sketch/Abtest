@@ -45,7 +45,7 @@ function step(s, dt, inp) {
       let tg = null;
       for (const e of s.enemies) if (e.hp > 0 && !e.bur && (!tg || e.rem < tg.rem)) tg = e;
       if (!tg) continue;
-      const d = BAL.metDmg * (1 + 0.08 * (lvl(s, s.wave) - 1)),
+      const d = BAL.metDmg * (1 + 0.08 * (lvl(s, s.wave) - 1)) * (r.uk || 1),
         x = tg.x,
         z = tg.z;
       const hit = [],
@@ -79,7 +79,10 @@ function step(s, dt, inp) {
           SE = st.el || 'elec'; // l'élément choisi du héros
         hurtE(
           e,
-          BAL.stormDmg * (1 + 0.08 * (lvl(s, s.wave) - 1)) * mult(SE, e.el, e.boss, BAL.strong + s.m.strong),
+          BAL.stormDmg *
+            (1 + 0.08 * (lvl(s, s.wave) - 1)) *
+            (st.uk || 1) *
+            mult(SE, e.el, e.boss, BAL.strong + s.m.strong),
           false,
           true
         );
@@ -206,7 +209,8 @@ function step(s, dt, inp) {
       if (FE === 'feu') e.burn = Math.max(e.burn, 0.6);
       else if (FE === 'bois') e.poi = Math.max(e.poi || 0, 0.6);
       else if (FE === 'vent' && liftable(e)) lift(e, 0.6);
-      if (!s.client) e.hp -= BAL.floodDps * (1 + 0.08 * (lvl(s, s.wave) - 1)) * mult(FE, e.el, e.boss) * dt;
+      if (!s.client)
+        e.hp -= BAL.floodDps * (1 + 0.08 * (lvl(s, s.wave) - 1)) * (s.floodK || 1) * mult(FE, e.el, e.boss) * dt;
     } // Sanctuaire
     let sg = null;
     if (SG.length && e.hp > 0 && !e.sea && !e.bur && e.k !== 'air' && e.k !== 'gra')
@@ -626,7 +630,8 @@ function step(s, dt, inp) {
         tx,
         tz,
         u: -delay,
-        els: t.els.slice()
+        els: t.els.slice(),
+        uk: t.uk // V3.0 : flèche d'un Gardien (la force de l'ultime de Sylve)
       });
     };
     shot(tg, 0, 0);

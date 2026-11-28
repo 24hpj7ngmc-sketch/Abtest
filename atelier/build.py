@@ -3,13 +3,14 @@ import re,sys,os,subprocess,shutil
 # maison.js = la Maison où l'on entre (MODELS['vil.maison'] : chez toi, le lit, le coffre, le phonographe, l'établi, la maquette de l'île), après musee.js
 # taverne.js = la Taverne où l'on entre (MODELS['vil.taverne'], MODELS['tav.trophees'] : les trophées du manteau), après musee.js
 # V13.7 : marchand.js = la boutique du Marchand où l'on entre (MODELS['vil.marchand'], MODELS['mar.articles'] : les marchandises exposées), après musee.js
+# V14.0 : elements.js = le Hall des éléments où l'on entre (MODELS['vil.elem'], MODELS['elem.autels'] : ce que montrent les six autels selon la maîtrise), après mine.js
 # V13.7 : mine.js = la Mine d'étoiles où l'on entre (MODELS['vil.mine'], MODELS['mine.charge'] : la charge du wagonnet de la réserve), après musee.js
 # V13.6 : musee.js = le Musée où l'on entre (MODELS['vil.musee'], MODELS['mus.pieces'] : le butin exposé), après arsenal.js
 # V13.5 : arsenal.js = l'Arsenal, la salle d'armes où l'on entre (MODELS['vil.armes'], MODELS['arm.expo'] : les armes exposées), après lobby.js
 # V13.2 : roc, sylve, volt, ondine, zephyr = les cinq autres héros (MODELS['hero.roc'] …), communs aux trois jeux ; hero.avatar aiguille vers les six modèles par identité
 # V12.8 : braise.js = Braise, le Mage de feu (MODELS['hero.braise']), fichier commun aux trois jeux ; hero.avatar (mains.js) le rend quand el = 'feu'
 # V12.7 : armes.js = copie de jeux/dt/gfx/models/mains.js (les armes en main vm.*) ; il passe AVANT mains.js pour que le hero.avatar du lobby l'emporte sur le sien
-ORDER=['shared.js','nature.js','monde.js','armes.js','braise.js','roc.js','sylve.js','volt.js','ondine.js','zephyr.js','mains.js','lobby.js','cathedrale.js','arsenal.js','musee.js','maison.js','taverne.js','marchand.js','mine.js','pay_a.js','pnj.js']   # V11.1 : les modèles de l'ancienne partie intégrée (ennemis, boss, défenses, navire) sont retirés ; ils vivent dans l'atelier de L'Île des Cinq
+ORDER=['shared.js','nature.js','monde.js','armes.js','braise.js','roc.js','sylve.js','volt.js','ondine.js','zephyr.js','mains.js','lobby.js','cathedrale.js','arsenal.js','musee.js','maison.js','taverne.js','marchand.js','mine.js','elements.js','pay_a.js','pnj.js']   # V11.1 : les modèles de l'ancienne partie intégrée (ennemis, boss, défenses, navire) sont retirés ; ils vivent dans l'atelier de L'Île des Cinq
 def strip(js):   # retire les lignes de commentaire entières (les commentaires en fin de ligne restent)
     return '\n'.join(l for l in js.split('\n') if not l.strip().startswith('//'))
 kit=open('gfx/kit.js').read().replace("if(typeof module!=='undefined')module.exports=K;","")

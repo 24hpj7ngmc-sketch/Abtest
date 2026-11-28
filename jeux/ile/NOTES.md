@@ -1,5 +1,12 @@
 # Notes de travail — L'Île des Cinq (le mini-jeu, dans son propre atelier)
 
+## V3.0 (28 nov. 2026) — le Hall des éléments du lobby (V14.0) : éléments à débloquer, maîtrise
+- Demande venue du lobby (le joueur : « un Hall des éléments, pour les améliorer, débloquer »). Au lobby, chaque héros n'a d'abord que son élément d'origine ; les autres se débloquent et se maîtrisent (+3 % par niveau, 10 niveaux) au Hall des éléments.
+- **`opts.ouverts`** (`interface/arsenal.js`) : `ELOK` (les éléments permis, les six si absent), `elLibre`. `armNextEl` ne prend qu'un élément permis (s'ils sont tous pris : le premier permis), `lobbyEl` ignore un élément non permis, `armBegin` refait l'arsenal s'il contient un élément non permis ; l'écran du choix grise les autres (`.ech.lock`) et les refuse avec un mot (`arsMsg`).
+- **`opts.maitrise`** : `maiOf(e)` (borné 0 … 0,3). `armApply` ajoute à `sim.m.hDmg` la maîtrise de l'élément de l'arme en main et retire celle d'avant (`sim.maiB`) : changer d'arme ou d'élément ne cumule rien ; en multi, `hDmg` part déjà à l'hôte (`HK`).
+- **Ultimes** (`regles/heros.js`, `boucle.js`, `defenses.js`) : tous lisent `uDmg` : Onde de choc (dégâts × (1 + uDmg)), Déchaînement (`st.uk`), Météores (`r.uk`), Sanctuaire (`s.floodK`), Gardiens (`t.uk` de la tour, recopié sur la flèche `b.uk`, lu par `impact`). Avant, seul le Tir perçant le lisait ; le lobby ne donne `uDmg` qu'au héros joué (maîtrise) et à Zéphyr (son arbre). À uDmg = 0 : facteur 1, simulation de référence identique.
+- Test : `tests/runmaitrise.js` (dans `tout.sh`). `outils/mk3d.py` exporte `ELOK`, `elLibre`, `maiOf`.
+
 ## V2.9 (28 nov. 2026) — bugs des sorts (multi, sons) et nettoyage, comportement identique
 - **Multi** : le snap (`regles/reseau.js`) met l'élément du nuage du Déchaînement en 4e valeur de `sm` (`ELS.indexOf(st.el)`) ; `applySnap` le relit (entier, vérifié contre `ELS`, sinon Élec : un ancien téléphone n'envoie que trois valeurs). Les autres sorts d'un coéquipier vus par un invité (zones au sol `hz`, tours des Gardiens `tw`) portaient déjà leur élément ; les événements (météores, déluge, séisme) ne passent pas par le réseau.
 - **Sons** (`sons/sound.js`) : `sortSon(ev, défaut, grand)` choisit le son d'après `ev.el` (feu fire, eau water, nature wood, terre stone ou quake pour les grands sorts, élec thunder, vent shift, tous des sons existants) ; l'Élan d'Élec garde zap. Sans `el` : le son d'avant. Le Tir perçant porte l'élément de l'arme quand aucun élément n'est choisi : son son suit donc l'arme.

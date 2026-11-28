@@ -5,7 +5,7 @@ const el=process.argv[2]||'eau',arme=process.argv[3]||'assaut',out=process.argv[
  const ctx=await b.newContext({viewport:{width:966,height:366},hasTouch:true,isMobile:true,deviceScaleFactor:1});const p=await ctx.newPage();
  p.on('pageerror',e=>errs.push('ERR '+e.message.slice(0,300)));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load/.test(m.text()))errs.push('console '+m.text().slice(0,400));});
  await p.addInitScript(()=>{window.__keep=true;window.__autoPanel=false;window.__nodemo=true;window.__nohv=true;});await p.goto('file://'+path.resolve('construit/test3d.html'));await p.waitForTimeout(2500);
- await p.evaluate(([el,arme])=>{const g=__g();g.save.wel={};g.save.wel[arme]=el;g.setWeap(arme);g.lobTool('arme');const L=g.LB;L.x=0;L.z=-26;L.yaw=Math.PI;L.pitch=.02;L.y=g.hAt(L.x,L.z);
+ await p.evaluate(([el,arme])=>{const g=__g();g.save.elAll=1;g.save.wel={};g.save.wel[arme]=el;g.setWeap(arme);g.lobTool('arme');const L=g.LB;L.x=0;L.z=-26;L.yaw=Math.PI;L.pitch=.02;L.y=g.hAt(L.x,L.z);
    window.__run=setInterval(()=>{g.joy.f=1;g.joy.r=0;},8);},[el,arme]);
  await p.waitForTimeout(1700);
  await p.screenshot({path:out});

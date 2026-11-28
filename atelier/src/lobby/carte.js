@@ -10,7 +10,8 @@ const LMC = {
   armes: '#ff8a6a',
   shop: '#6fc8ff',
   mine: '#ffe9a8',
-  taverne: '#ffb26b'
+  taverne: '#ffb26b',
+  elem: '#ff8fd0'
 };
 function lobView() {
   let r = 50;

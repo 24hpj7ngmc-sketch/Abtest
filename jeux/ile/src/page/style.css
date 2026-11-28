@@ -1991,6 +1991,11 @@ button:focus-visible {
   border-color: var(--c);
   color: #10202a;
 }
+/* V3.0 : un élément que le joueur n'a pas encore débloqué au Hall des éléments du lobby */
+.ech.lock {
+  opacity: 0.4;
+  border-style: dashed;
+}
 #arsM {
   color: #ffb15a;
 }

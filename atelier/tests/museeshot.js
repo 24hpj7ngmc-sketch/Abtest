@@ -59,6 +59,8 @@ const VUES = {
     delete g.save.loot.sceau;
     delete g.save.loot.bois;
     delete g.save.loot.etoile_vent;
+    // V14.0 : tous les éléments ouverts (Hall des éléments)
+    g.save.elAll = 1;
     g.setHEl('feu', 'elec');
     g.lobSync();
     const v = g.vilV.get(B.id);

@@ -1,4 +1,4 @@
-// [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick) ; devant une pièce du Musée, un objet de la Maison, une marchandise du Marchand, son étiquette ; le wagonnet de la Mine.
+// [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick) ; devant une pièce du Musée, un objet de la Maison, une marchandise du Marchand, un autel du Hall des éléments, son étiquette ; le wagonnet de la Mine.
 // ---- la boucle du lobby
 function lobTurn(dx, dy) {
   LB.yaw -= dx * 0.0055;
@@ -6,7 +6,7 @@ function lobTurn(dx, dy) {
 }
 // les obstacles pleins au sol, en cercles [x, z, rayon] : les poteaux et arbres fixes, ceux du parvis, les bâtiments (les chemins se traversent) ;
 // le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison et le Marchand, où l'on entre, donnent les leurs : murs, piliers, socles, présentoirs, forge, vitrines, cordons, meubles, clôture, étals, comptoir (cols, calculés à la pose)
-// la Mine d'étoiles aussi : la butte, les parois de la galerie et de la salle, les wagonnets
+// la Mine d'étoiles aussi : la butte, les parois de la galerie et de la salle, les wagonnets ; le Hall des éléments : ses pierres levées ou ses colonnes et leur balustrade, les autels, le bassin du cœur
 function lobCercles() {
   const L = LOBS.slice();
   if (PAY) for (const o of PAY.obs) L.push(o);
@@ -289,6 +289,7 @@ function lobbyTick(dt, now) {
     (near && near.k === 'record' ? tavTro().join('') : '') +
     (near && near.a ? marLab(near.a) : '') +
     (near && (near.k === 'wagon' || near.k === 'filon') ? Math.floor(save.hv.s.mine || 0) : '') +
+    (near && near.k === 'autel' ? elemLab(near.i) : '') +
     '|' +
     save.vil.length +
     '|' +
@@ -377,7 +378,9 @@ function lobbyTick(dt, now) {
                               ? "Mine d'étoiles · +" + mineG() + ' or par partie'
                               : near.k === 'taverne'
                                 ? 'Taverne · ' + save.q.filter(q => q.p >= q.n).length + ' défi(s) à réclamer'
-                                : 'Entrer chez toi';
+                                : near.k === 'elem'
+                                  ? 'Hall des éléments · ' + HEROS.filter(elOk).length + ' / 6 ouverts'
+                                  : 'Entrer chez toi';
         // à la Taverne : l'affiche du tableau des défis, le mur des records (Action : « Voir »)
         if (near.k === 'defi' || near.k === 'record') {
           w = 'Voir';
@@ -385,6 +388,11 @@ function lobbyTick(dt, now) {
             near.k === 'defi'
               ? tavLab(near.i)
               : 'Mur des records · ' + tavTro().reduce((a, v) => a + v, 0) + ' / 4 trophées';
+        }
+        // au Hall des éléments : l'autel d'un élément (son étiquette : sa maîtrise ; Action ouvre le panneau sur lui)
+        if (near.k === 'autel') {
+          w = 'Voir';
+          t1 = elemLab(near.i);
         }
         // à la Mine d'étoiles : le wagonnet et le grand filon se regardent (voir mineLab, mineVoir)
         if (near.k === 'wagon' || near.k === 'filon') {
@@ -404,7 +412,8 @@ function lobbyTick(dt, now) {
           near.k !== 'record' &&
           near.k !== 'article' &&
           near.k !== 'wagon' &&
-          near.k !== 'filon'
+          near.k !== 'filon' &&
+          near.k !== 'autel'
         )
           t2 = lvOf(near.B) < (CAT[near.B.t].mx || 3) ? 'Améliorer · niv. ' + (lvOf(near.B) + 1) : 'Niveau maximum';
       }
@@ -544,6 +553,8 @@ function lobbyTick(dt, now) {
         o.glow.material.opacity = 0.5 * o.k;
       } else o.glow.visible = false;
     }
+    // au Hall des éléments, les six autels suivent les maîtrises, l'autel regardé prend une lueur de sa couleur, le cœur palpite ; de loin, l'intérieur n'est pas dessiné
+    if (u.elem) elemTick(u, g, t, dt);
     // à la Mine d'étoiles, le wagonnet suit la réserve d'or (sa charge et la plaque du heurtoir), le grand filon palpite ;
     // de loin (plus de 60 m), la galerie et la salle ne sont pas dessinées
     if (u.mineW) {

@@ -120,7 +120,8 @@ function storm(s, h) {
       r: BAL.stormR + h.m.uRad,
       zap: 0,
       tn: tintEl(h),
-      el: elOf(h)
+      el: elOf(h),
+      uk: 1 + (h.m.uDmg || 0) // V3.0 : la maîtrise de l'élément (lobby) et l'arbre renforcent l'ultime
     });
   s.events.push({ k: 'storm', x: h.x, z: h.z, el: elOf(h) });
   return true;
@@ -188,6 +189,7 @@ function guardians(s, h) {
           x,
           z,
           els: tintEl(h) ? [elOf(h), tintEl(h), tintEl(h)] : [elOf(h), elOf(h), elOf(h)], // ultime teinté : les flèches gagnent l'élément de l'arme
+          uk: 1 + (h.m.uDmg || 0), // V3.0 : les flèches des Gardiens prennent la force de l'ultime
           cd: 0.3,
           aim: 0,
           wy: 0,
@@ -242,7 +244,8 @@ function meteors(s, h) {
       r: BAL.metR + h.m.uRad,
       fz: h.m.voA && h.m.spA2 ? BAL.fireStay : 0, // Artilleur : chaque météore laisse des flammes au sol
       tn: tintEl(h),
-      el: elOf(h)
+      el: elOf(h),
+      uk: 1 + (h.m.uDmg || 0)
     });
   s.events.push({ k: 'rain', el: elOf(h) });
   return true;
@@ -297,6 +300,7 @@ function deluge(s, h) {
   if (!s.client) {
     s.flood = BAL.floodT + h.m.uDur;
     s.floodEl = elOf(h);
+    s.floodK = 1 + (h.m.uDmg || 0);
     s.core = Math.min(s.coreMax, s.core + BAL.floodCore + h.m.uExtra);
     const gr = s.enemies.filter(e => e.hp > 0 && e.k !== 'air' && !e.sea);
     if (h.m.voB && h.m.spB2)
@@ -453,7 +457,7 @@ function rempart(s, h) {
 // Onde de choc : blesse et étourdit tout ce qui marche autour de lui (les boss sont seulement ralentis), déterre les foreurs, révèle les furtifs. Les aériens y échappent.
 function quake(s, h) {
   if (s.over) return false;
-  const d = BAL.quakeDmg * (1 + 0.08 * (lvl(s, s.wave) - 1)),
+  const d = BAL.quakeDmg * (1 + 0.08 * (lvl(s, s.wave) - 1)) * (1 + (h.m.uDmg || 0)),
     QR = BAL.quakeR + h.m.uRad,
     QT = BAL.quakeT + h.m.uDur,
     E = elOf(h),

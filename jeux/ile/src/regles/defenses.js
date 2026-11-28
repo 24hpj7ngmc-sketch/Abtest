@@ -147,7 +147,7 @@ function impact(s, b) {
     arch = b.type === 'archer';
   const P = {};
   for (const e in cnt) if (cnt[e] >= MAXLV) P[e] = 1; // chaque élément monté au niveau 3 apporte son effet, et ils se cumulent
-  const base = T.dmg * (1 + m[TK[b.type] + 'Dmg']),
+  const base = T.dmg * (1 + m[TK[b.type] + 'Dmg']) * (b.uk || 1),
     fxd = 1 + m.fxDur,
     sp = T.splash * (mort ? 1 + m.mRad : 1);
   const R = P.terre ? (sp ? sp * 1.6 : 2.4) : sp,

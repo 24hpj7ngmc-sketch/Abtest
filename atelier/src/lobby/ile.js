@@ -8,7 +8,9 @@
 let IR = null, // la visite en cours : { el, n : parties finies, pret, gold, sh }
   ileT = 0;
 // ce qu'un héros emporte avec une arme : son arbre, les cases de l'arme (générales et celles de ce jeu), la branche de son élément. Le profil de base de l'arme, lui, appartient au jeu.
-function ileMods(el, w) {
+// moi : c'est le héros joué ; la maîtrise de son élément choisi (Hall des éléments, +3 % par niveau) s'ajoute à sa compétence (abDmg) et à son ultime (uDmg).
+// Celle des balles part à côté (opts.maitrise) : le jeu l'applique selon l'élément de l'arme en main, qui se choisit encore en partie.
+function ileMods(el, w, moi) {
   const m = {};
   for (const n of HT[el].nodes) m[n.key] = (save.hl[el][n.id] || 0) * n.inc;
   if (WT[w] && WT[w].games.includes('ile'))
@@ -16,13 +18,17 @@ function ileMods(el, w) {
       m[n.key] = (m[n.key] || 0) + (save.wl[w][n.id] || 0) * n.inc;
   // l'arbre « Élément des balles » : les six branches partent, le jeu n'applique que celle de l'arme en main
   for (const e of HEROS) elMods(e, m);
+  if (moi && maK(elH(el))) {
+    m.abDmg = (m.abDmg || 0) + maK(elH(el));
+    m.uDmg = (m.uDmg || 0) + maK(elH(el));
+  }
   return m;
 }
 function ileOpts(el, x) {
   const mods = {};
   for (const e of HEROS) {
     mods[e] = {};
-    for (const w of armsOf('ile')) mods[e][w] = ileMods(e, w);
+    for (const w of armsOf('ile')) mods[e][w] = ileMods(e, w, e === el);
   }
   const prep = { mods: {}, noms: [] };
   if (save.prep.aff) {
@@ -45,6 +51,10 @@ function ileOpts(el, x) {
       role: ROLE[el],
       voie: voieOf(el) ? { id: voieOf(el), nom: VOIES[el][voieOf(el)].n } : null,
       elements: A.reduce((o, w) => ((o[w] = wEl(w, el)), o), {}),
+      // V14.0 (L'Île des Cinq V3.0) : les éléments que ses armes peuvent prendre sur l'écran du choix des armes (les ouverts, et celui du héros),
+      // et la maîtrise de chaque élément pour les balles ({ élément : fraction }, le jeu l'ajoute selon l'élément de l'arme en main)
+      ouverts: elOuverts(el),
+      maitrise: maTable(),
       mode: gameMode(),
       campagne: cp ? { el: cp.el, l: cp.l } : null,
       tuto: false,

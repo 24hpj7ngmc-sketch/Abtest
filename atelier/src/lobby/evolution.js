@@ -13,9 +13,11 @@ function renom() {
       Math.min(save.rec.toit || 0, 10) * 7,
     bat: myVil().reduce((a, B) => a + (CAT[B.t].up ? 10 + 20 * (lvOf(B) - 1) : 0), 0),
     her: HEROS.reduce((a, e) => a + hLevel(e), 0) + 2 * Object.keys(WT).reduce((a, w) => a + wLevel(w), 0),
-    def: save.qd * 10
+    def: save.qd * 10,
+    // V14.0 : la maîtrise des éléments (Hall des éléments), 5 par niveau
+    ma: HEROS.reduce((a, e) => a + maL(e), 0) * 5
   };
-  r.tot = r.art + r.star + r.rec + r.bat + r.her + r.def;
+  r.tot = r.art + r.star + r.rec + r.bat + r.her + r.def + r.ma;
   return r;
 }
 // ---- UNE SEULE PROGRESSION : l'évolution, c'est-à-dire le niveau du Hall des héros (1 à 6). Elle fixe la taille de l'île, l'ampleur du relief,
@@ -60,5 +62,6 @@ const UPD = {
   armes: ["Prix dans l'arbre des armes", l => '−' + 10 * (l - 1) + ' %'],
   marchand: ['Prix du marchand', l => '−' + 10 * (l - 1) + ' %'],
   mine: ['Or céleste produit à chaque partie terminée', l => '+' + MINEG[l] + ' or'],
-  taverne: ['Récompense des défis', l => '+' + 25 * (l - 1) + ' %']
+  taverne: ['Récompense des défis', l => '+' + 25 * (l - 1) + ' %'],
+  elem: ['Prix de la maîtrise des éléments', l => '−' + 10 * (l - 1) + ' %']
 };

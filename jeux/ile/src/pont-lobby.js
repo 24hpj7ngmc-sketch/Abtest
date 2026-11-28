@@ -9,7 +9,9 @@
 //              mode: 'normal'|'hard', campagne: { el, l } ou null, tuto: vrai = la partie guidée, dev: vrai = le mode développeur est permis,
 //              bonus: { mods: { <héros>: { <arme>: { hDmg: 0.2, … } } }, prep: { mods: { hDmg, hHp }, noms: ['…'] }, or: 0 },
 //              gains: le barème du lobby (pour le Guide du jeu), reglages: { snd, fire, aj, devOpt },
-//              multi: { nom, depuis, max } (facultatif : la partie à plusieurs), encoche: { haut, bas, gauche, droite } (sinon mesurée ici) }
+//              multi: { nom, depuis, max } (facultatif : la partie à plusieurs), encoche: { haut, bas, gauche, droite } (sinon mesurée ici),
+//              ouverts: ['feu', …] (V3.0 : les éléments que les armes peuvent prendre à l'écran du choix ; absent : les six),
+//              maitrise: { feu: 0.15, … } (V3.0 : en plus aux dégâts des balles de cet élément, pour le héros du joueur) }
 //     rappels : { pret(m), fin(m), retour(), etat(d), reglages(m), arme(m) } — voir LOBBY.md pour le contenu de chaque message
 //   IleDesCinq.paie(lignes)         après fin(m) : ce que le lobby vient de payer, affiché par le jeu sur son écran de fin [{ t: 'texte', fort: vrai }]
 //   IleDesCinq.pairs(liste, moi)    (multi, 10 fois par seconde) les AUTRES joueurs dans le jeu [{ id, nom, heros, rang, depuis, etat }] et moi = { id, nom, depuis }
@@ -121,7 +123,21 @@ const IleDesCinq = (() => {
     version: VERSION,
     ARMES: ['fusil', 'pistolet', 'assaut', 'sniper', 'pompe', 'lance'],
     HEROS: ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'], // Zéphyr ('vent') compris
-    accepte: ['mode', 'campagne', 'tuto', 'bonus', 'gains', 'reglages', 'multi', 'paie', 'elements', 'voie', 'elHeros'], // 'elements' : opts.elements, et les six branches « Élément des balles » dans bonus.mods ; 'voie' : opts.voie et ses cases spA1…spB2
+    accepte: [
+      'mode',
+      'campagne',
+      'tuto',
+      'bonus',
+      'gains',
+      'reglages',
+      'multi',
+      'paie',
+      'elements',
+      'voie',
+      'elHeros',
+      'ouverts',
+      'maitrise'
+    ], // 'elements' : opts.elements, et les six branches « Élément des balles » dans bonus.mods ; 'voie' : opts.voie et ses cases spA1…spB2 ; 'ouverts', 'maitrise' : V3.0 (Hall des éléments)
     tables: TABLES,
     ouvrir,
     fermer,

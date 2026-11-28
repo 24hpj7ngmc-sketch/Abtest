@@ -27,22 +27,36 @@ let arsenal = [], // [{ w: arme, el: élément }] : 1 à 3 armes, choisies au d�
   armNear = false,
   armEfT = 0;
 const armOf = w => arsenal.find(o => o.w === w);
-// le premier élément pas encore pris, en partant de celui du héros
+// V3.0 : les éléments que les armes peuvent prendre (opts.ouverts : ceux que le joueur a débloqués au Hall des éléments du lobby, et celui de son héros) ;
+// absent ou vide : les six, comme avant
+const ELOK = (() => {
+    const l = Array.isArray(LOBBY.ouverts) ? ELS.filter(e => LOBBY.ouverts.includes(e)) : [];
+    return l.length ? l : ELS.slice();
+  })(),
+  elLibre = e => ELOK.includes(e),
+  // V3.0 : la maîtrise de chaque élément (opts.maitrise, { élément : fraction, 0 à 0,3 }) : en plus aux dégâts des balles de cet élément, pour le héros du joueur
+  maiOf = e => {
+    const m = LOBBY.maitrise && typeof LOBBY.maitrise === 'object' ? +LOBBY.maitrise[e] : 0;
+    return Number.isFinite(m) ? Math.max(0, Math.min(0.3, m)) : 0;
+  };
+// le premier élément pas encore pris (et permis), en partant de celui du héros ; s'ils sont tous pris, le premier permis
 function armNextEl(list, el) {
   const i0 = Math.max(0, ELS.indexOf(el));
   for (let k = 0; k < ELS.length; k++) {
     const e = ELS[(i0 + k) % ELS.length];
-    if (!list.some(o => o.el === e)) return e;
+    if (elLibre(e) && !list.some(o => o.el === e)) return e;
   }
-  return el;
+  return elLibre(el) ? el : ELOK[0];
 }
 // l'élément que le joueur a choisi au lobby pour cette arme (opts.elements, V2.1 : salle d'armes ou portail), sinon rien
 const lobbyEl = w =>
-  LOBBY.elements && typeof LOBBY.elements === 'object' && ELS.includes(LOBBY.elements[w]) ? LOBBY.elements[w] : null;
+  LOBBY.elements && typeof LOBBY.elements === 'object' && ELS.includes(LOBBY.elements[w]) && elLibre(LOBBY.elements[w])
+    ? LOBBY.elements[w]
+    : null;
 // sans choix (tutoriel, tests) : l'arme du lobby, puis deux autres ; chacune avec l'élément choisi au lobby, sinon celui du héros pour la première et des éléments différents pour les autres
 function armDefault(el) {
   const w0 = WT[tWeap] ? tWeap : 'pistolet',
-    out = [{ w: w0, el: lobbyEl(w0) || el }];
+    out = [{ w: w0, el: lobbyEl(w0) || (elLibre(el) ? el : ELOK[0]) }];
   for (const w of ['fusil', 'assaut', 'sniper', 'pompe', 'pistolet'])
     if (out.length < 3 && !out.some(o => o.w === w)) out.push({ w, el: lobbyEl(w) || armNextEl(out, el) });
   return out;
@@ -55,6 +69,10 @@ function armApply() {
   h.wk = tWeap;
   h.wEl = a ? a.el : elOf(h);
   h.wu = Object.assign({}, armUp[tWeap] || {});
+  // V3.0 : la maîtrise de l'élément de l'arme en main s'ajoute aux dégâts des balles (sim.m, envoyé tel quel à l'hôte en multi) ; on retire celle de l'arme d'avant
+  const mb = maiOf(h.wEl);
+  sim.m.hDmg = (sim.m.hDmg || 0) + mb - (sim.maiB || 0);
+  sim.maiB = mb;
   $('bFire').style.setProperty('--hero', elc(h.wEl));
   setGun(h.wEl); // le cristal de l'arme en main prend la couleur de son élément
 }
@@ -62,7 +80,8 @@ function armApply() {
 function armBegin(el) {
   armUp = {};
   arsHero = el; // l'élément de prédilection du héros : une étoile sur l'écran du choix
-  const ok = arsenal.length > 0 && arsenal.length <= 3 && arsenal.every(o => WT[o.w] && ELS.includes(o.el));
+  const ok =
+    arsenal.length > 0 && arsenal.length <= 3 && arsenal.every(o => WT[o.w] && ELS.includes(o.el) && elLibre(o.el));
   if (!ok) arsenal = armDefault(el);
   if (!armOf(tWeap)) gameWeap(arsenal[0].w);
   armApply();
@@ -88,7 +107,7 @@ function arsDraw() {
   $('arsE').innerHTML = arsenal
     .map(
       (a, i) =>
-        `<div class="erow"><span class="en"><i>${i + 1}</i>${WT[a.w].short}</span><span class="ebs">${ELS.map(e => `<button class="ech${a.el === e ? ' on' : ''}" style="--c:${EL[e].c}" data-i="${i}" data-e="${e}">${EL[e].n}${e === arsHero ? '★' : ''}</button>`).join('')}</span></div>`
+        `<div class="erow"><span class="en"><i>${i + 1}</i>${WT[a.w].short}</span><span class="ebs">${ELS.map(e => `<button class="ech${a.el === e ? ' on' : ''}${elLibre(e) ? '' : ' lock'}" style="--c:${EL[e].c}" data-i="${i}" data-e="${e}">${EL[e].n}${e === arsHero ? '★' : ''}</button>`).join('')}</span></div>`
     )
     .join('');
   arsTeam();
@@ -128,7 +147,10 @@ $('arsE').addEventListener('click', ev => {
   const b = ev.target.closest('.ech');
   if (!b) return;
   const a = arsenal[+b.dataset.i];
+  if (!elLibre(b.dataset.e))
+    return arsMsg(EL[b.dataset.e].n + ' : scellé. Il se débloque au Hall des éléments, sur ton île.');
   if (a && ELS.includes(b.dataset.e)) a.el = b.dataset.e;
+  $('arsM').hidden = true;
   arsDraw();
 });
 $('arsGo').onclick = () => {

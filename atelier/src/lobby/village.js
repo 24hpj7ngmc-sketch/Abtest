@@ -106,6 +106,21 @@ const CAT = {
     col: '#ffb14a',
     d: 'Défis'
   },
+  // V14.0 : le Hall des éléments, un sanctuaire rond où l'on entre ; on y débloque et on y maîtrise les six éléments (lobby/elements.js)
+  elem: {
+    n: 'Hall des éléments',
+    m: 'vil.elem',
+    r: 8.5,
+    u: 1,
+    up: 1,
+    mx: 6,
+    fix: 1,
+    par: 8.45,
+    act: 'elem',
+    ly: 6,
+    col: '#f0a8ff',
+    d: 'Maîtrise des éléments'
+  },
   fontaine: { n: 'Fontaine', lv: 2, m: 'vil.fontaine', r: 2.4, c: 60 },
   astre: { n: 'Astrolabe', lv: 4, m: 'lob.astre', r: 3.7, c: 120 },
   statue: { n: 'Statue', lv: 3, m: 'set.statue', r: 1, c: 40 },
@@ -154,7 +169,7 @@ let vilId = 1,
   museeV = null;
 const mdlFor = (C, B) => C.ms[Math.abs(Math.round(B.x * 7 + B.z * 13)) % C.ms.length];
 // un bâtiment améliorable monte jusqu'au niveau `mx` (6) : chaque niveau l'agrandit de 6 % et augmente son bonus
-// fix : le Hall (la cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison, la Taverne, le Marchand et la Mine d'étoiles gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
+// fix : le Hall (la cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison, la Taverne, le Marchand, la Mine d'étoiles et le Hall des éléments gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
 const lvOf = B => Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1)),
   kOf = B => (!CAT[B.t].up || CAT[B.t].fix ? 1 : 1 + 0.06 * (lvOf(B) - 1)),
   rOf = B => CAT[B.t].r * kOf(B),
@@ -892,6 +907,8 @@ function vilView(B) {
     g.userData.mineW = { B, inn, w: pr.wagon, m: null, n: -1, sig: '', cv, tex, pl, f };
     g.userData.mineV = pr.voir || [];
   }
+  // le Hall des éléments : les six autels suivent l'état de chaque élément (elem.autels), leurs plaques, la lueur de l'autel regardé, le halo du cœur (lobby/elements.js)
+  if (B.t === 'elem' && m.userData.prep.autels) g.userData.elem = elemVue(B, inn, m.userData.prep);
   // la Maison : la maquette de l'île sur la table, les portraits, le halo du foyer, la lampe de l'établi, la lueur de l'objet regardé
   if (B.t === 'maison' && m.userData.prep.chez) {
     const pr = m.userData.prep,
@@ -1222,8 +1239,8 @@ function terrLocks() {
     }
   }
 }
-// la salle d'armes est devenue l'Arsenal (V13.5), le Musée un grand musée (V13.6), la Maison un chez-soi, la Taverne une auberge, le Marchand une boutique, la Mine d'étoiles une galerie sous sa butte, plus grands qu'avant : un décor resté dans leur emprise est rangé aussi, et son or rendu
-for (const t of ['armes', 'musee', 'maison', 'taverne', 'marchand', 'mine']) {
+// la salle d'armes est devenue l'Arsenal (V13.5), le Musée un grand musée (V13.6), la Maison un chez-soi, la Taverne une auberge, le Marchand une boutique, la Mine d'étoiles une galerie sous sa butte, plus grands qu'avant ; le Hall des éléments arrive (V14.0) : un décor resté dans leur emprise est rangé aussi, et son or rendu
+for (const t of ['armes', 'musee', 'maison', 'taverne', 'marchand', 'mine', 'elem']) {
   const A = save.vil.find(B => B.t === t);
   if (A) {
     const R = CAT[t].r + 0.4,
@@ -1304,7 +1321,7 @@ function vilPlace(k, x, z, ry) {
 }
 // village d'exemple : un relief (colline à l'est, mare à l'ouest, butte au sud) et tous les bâtiments posés, pour voir ce que donne une île aménagée
 let lQuiet = false;
-const TPLOT = { maison: 0, armes: 1, taverne: 2, mine: 3, marchand: 4, musee: 5 }; // parcelle du premier anneau réservée à chaque bâtiment du plan de départ
+const TPLOT = { maison: 0, armes: 1, taverne: 2, mine: 3, marchand: 4, musee: 5, elem: 7 }; // parcelle réservée à chaque bâtiment du plan de départ (le Hall des éléments : la parcelle 7, sur l'anneau 2, celle de l'ancien Verger)
 function vilDemo(keep) {
   for (const B of save.vil.slice()) vilDel(B);
   TH.fill(0);
