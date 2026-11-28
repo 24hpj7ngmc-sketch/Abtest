@@ -195,6 +195,7 @@ function lobbyTick(dt, now) {
           for (const q of A.a) {
             const a = vilMonde(B, q[0], q[1]);
             see({ k: 'article', a: A.k, id: 'article' + A.k, B }, a[0], a[1], 1.15);
+          }
         // à la Mine d'étoiles : le wagonnet de la réserve, devant la galerie, et le grand filon, au fond de la salle
         for (const V of u.mineV || [])
           for (const q of V.a) {
@@ -384,6 +385,7 @@ function lobbyTick(dt, now) {
             near.k === 'defi'
               ? tavLab(near.i)
               : 'Mur des records · ' + tavTro().reduce((a, v) => a + v, 0) + ' / 4 trophées';
+        }
         // à la Mine d'étoiles : le wagonnet et le grand filon se regardent (voir mineLab, mineVoir)
         if (near.k === 'wagon' || near.k === 'filon') {
           w = 'Voir';
@@ -541,6 +543,7 @@ function lobbyTick(dt, now) {
         o.glow.scale.setScalar(1.4 + 0.5 * o.k + Math.sin(t * 2.2) * 0.08);
         o.glow.material.opacity = 0.5 * o.k;
       } else o.glow.visible = false;
+    }
     // à la Mine d'étoiles, le wagonnet suit la réserve d'or (sa charge et la plaque du heurtoir), le grand filon palpite ;
     // de loin (plus de 60 m), la galerie et la salle ne sont pas dessinées
     if (u.mineW) {
