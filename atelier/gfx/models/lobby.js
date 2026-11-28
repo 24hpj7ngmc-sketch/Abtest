@@ -1,7 +1,8 @@
 // L'ÎLE CÉLESTE — le lobby : une île qui flotte au-dessus des nuages, où chaque joueur bâtit son village et sculpte son relief.
 // vil.dessous (roche sous l'île), vil.maison, vil.fontaine (bâtiments), lob.astre (astrolabe),
 // lob.butin (les artefacts du musée), lob.banniere, lob.ilot (îlots à la dérive), lob.sceau (chaînes du portail fermé). Le Hall des héros (vil.hall) est dans cathedrale.js,
-// la salle d'armes (vil.armes, l'Arsenal) dans arsenal.js, le Musée (vil.musee, et mus.pieces : le butin exposé, les étoiles des héros) dans musee.js.
+// la salle d'armes (vil.armes, l'Arsenal) dans arsenal.js, le Musée (vil.musee, et mus.pieces : le butin exposé, les étoiles des héros) dans musee.js,
+// la Mine d'étoiles (vil.mine, et mine.charge : le wagonnet de la réserve) dans mine.js.
 {
 const {PAL,TAU}=K,PI=Math.PI;
 const MARB=0xe9e4d8,MARBD=0xcfc8ba,NUIT=0x2c3a78,NUITD=0x1c2553,NUITL=0x4a5aa8,ORC=PAL.gold,ROSE=0xe7c7d8;
@@ -146,20 +147,6 @@ MODELS['vil.fontaine']=ctx=>{const b=K.make(451),st=K.make(452);
   st.add(K.oct(.26),{p:[0,2.75,0],s:[1,1.7,1],c:0xfff2c4,c2:0xffffff,ch:'g',jit:0});for(let i=0;i<4;i++){const a=i*TAU/4;st.add(K.cone(.08,.36,4),{p:[Math.sin(a)*.3,2.75,Math.cos(a)*.3],r:[PI/2*Math.cos(a),0,-PI/2*Math.sin(a)],c:ORC,ch:'s',jit:0});}
   return{parts:[{name:'body',b},{name:'star',b:st,parent:'body',pivot:[0,2.75,0],anim:[{k:'rot',axis:'y',spin:true,sp:.9},{k:'pos',axis:'y',amp:.1,sp:1.6}]}],bake:{ground:.15,groundH:.5},rad:2.4};};
 
-// ---------------------------------------------------------------- vil.mine : la mine d'étoiles — butte de roche, galerie étayée, wagonnet de cristaux (entrée côté +Z). Elle rapporte de l'or céleste à chaque partie.
-const mine1=ctx=>{const b=K.make(461),CR=0x8fd6ff,CRL=0xe6f6ff;
-  b.add(K.rock(3.6,81,1,.26),{p:[0,1.5,-1.2],s:[1.25,.85,1.05],c:0x6d6a86,c2:0x9c97b0});b.add(K.rock(2.2,82,1,.3),{p:[-2.9,.9,-.2],c:0x5d5a78,c2:0x8f8aa3});b.add(K.rock(2,83,1,.3),{p:[3,.8,-.4],c:0x5d5a78,c2:0x8f8aa3});
-  // galerie : cadre de poutres, fond noir, lanterne
-  b.add(K.box(2.3,2.5,.5),{p:[0,1.25,2.05],c:0x15131f,jit:0});for(const sd of[1,-1])b.add(K.box(.34,2.9,.4),{p:[sd*1.3,1.45,2.3],r:[0,0,-sd*.07],c:PAL.woodD,c2:PAL.wood});b.add(K.box(3.3,.36,.44),{p:[0,2.95,2.3],c:PAL.wood,c2:PAL.woodL});
-  b.add(K.box(.2,.3,.2),{p:[1.05,2.5,2.6],c:0xffd27a,ch:'g',jit:0});
-  // rails, wagonnet plein de cristaux
-  for(const sd of[1,-1])b.add(K.box(.09,.08,3.6),{p:[sd*.5,.06,3.7],c:PAL.iron,ch:'s'});for(let i=0;i<5;i++)b.add(K.box(1.5,.07,.2),{p:[0,.03,2.3+i*.75],c:PAL.woodD});
-  b.add(K.box(1.3,.7,1.7,1.15,1.1),{p:[0,.68,4.3],c:PAL.wood,c2:PAL.woodL});b.sym(sd=>{for(const z of[3.75,4.85])b.add(K.cyl(.22,.22,.1,8),{p:[sd*.62,.26,z],r:[0,0,PI/2],c:PAL.iron,ch:'s'});});
-  for(let i=0;i<6;i++)b.add(K.oct(.2+b.rnd()*.14),{p:[-.35+b.rnd()*.7,1.12+b.rnd()*.2,3.8+b.rnd()*1],s:[1,1.5,1],r:[b.rnd(),b.rnd()*3,b.rnd()],c:CR,c2:CRL,ch:'g',jit:.05});
-  // veines de cristal dans la roche : plus il y a de niveaux, plus il y en a
-  const N=5;for(let i=0;i<N;i++){const a=-1.9+i*3.8/Math.max(1,N-1),l=.7+b.rnd()*1.1+(i%3===0?.6:0);b.add(K.oct(.3),{p:[Math.sin(a)*3.9,1.5+b.rnd()*1.9,-1+Math.cos(a)*2.3],s:[.8,l*1.5,.8],r:[.5*Math.cos(a),0,-.5*Math.sin(a)],c:CR,c2:CRL,ch:'g',jit:.05});}
-  return{parts:[{name:'body',b}],bake:{ground:.18,groundH:.7},rad:5};};
-
 // ---------------------------------------------------------------- vil.taverne : la taverne des défis — auberge à étage en encorbellement, enseigne, tonneaux, table dehors (porte côté +Z)
 const taverne1=ctx=>{const b=K.make(471);
   SH.blockWall(b,{p:[0,0,2.6],w:7.4,h:2.7,d:.45,rows:5,cols:7});SH.blockWall(b,{p:[0,0,-2.6],w:7.4,h:2.7,d:.45,rows:5,cols:7});for(const sd of[1,-1])SH.blockWall(b,{p:[sd*3.7,0,0],r:[0,PI/2,0],w:5.2,h:2.7,d:.45,rows:5,cols:5});
@@ -210,8 +197,6 @@ const verger1=ctx=>{const b=K.make(487),FR=0xffd27a,FRL=0xfff0b8,LF=K.mix(PAL.le
   // fruits tombés dans l'herbe
   for(let i=0;i<6;i++){const a=b.rnd()*TAU,r=1+b.rnd()*2.6;b.add(K.oct(.11),{p:[Math.sin(a)*r,.1,Math.cos(a)*r-.6],c:FR,c2:FRL,ch:'g',jit:0});}
   return{parts:[{name:'body',b}],bake:{ground:.18,groundH:.7},rad:5};};
-
-MODELS['vil.mine']=mine1;
 
 MODELS['vil.verger']=verger1;
 

@@ -79,9 +79,11 @@ function payRoads() {
       );
     }
   };
+  // (par : un bâtiment qui pave lui-même son sol, la Mine d'étoiles et son carreau, n'a son parvis qu'au-delà de ce rayon : sinon, vu de biais,
+  // le dallage, tiré vers l'œil, passait par-dessus le sol de la galerie)
   for (const n of ROADS.nodes) {
     if (n.gate) continue;
-    const r0 = Math.max(1, (n.R - (n.hall ? 7 : 3)) * 0.55);
+    const r0 = n.b && CAT[n.b.t].par ? CAT[n.b.t].par : Math.max(1, (n.R - (n.hall ? 7 : 3)) * 0.55);
     ring(n.x, n.z, r0, n.R - 0.7, mid, mid, 0.1);
     ring(n.x, n.z, n.R - 0.7, n.R, edge, edge, 0.1);
     if (n.hall) {
