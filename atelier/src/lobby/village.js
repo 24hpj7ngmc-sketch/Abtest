@@ -1,4 +1,4 @@
-// [lobby/village.js] Le village : catalogue des bâtiments (CAT), poser, ranger, améliorer, recaler sur le sol, village de départ ; les pièces exposées au Musée (musExpo, musPlaques) ; chez toi, à la Maison (chezLab, chezIle : la maquette de l'île, chezToiles : les portraits, chezTick) ; les marchandises du Marchand (marExpo, marPlaques).
+// [lobby/village.js] Le village : catalogue des bâtiments (CAT), poser, ranger, améliorer, recaler sur le sol, village de départ ; les pièces exposées au Musée (musExpo, musPlaques) ; chez toi, à la Maison (chezLab, chezIle : la maquette de l'île, chezToiles : les portraits, chezTick) ; les marchandises du Marchand (marExpo, marPlaques) ; le wagonnet de la Mine d'étoiles (mineCharge).
 // ---- le village : tout ce que le joueur pose sur son île. Les cinq bâtiments à rôle sont uniques et gratuits ; les décors coûtent de l'or céleste (rendu si on les range).
 const LOOT = [
   ['feu', 'Corne de braise', 'Sur un boss de Feu.'],
@@ -80,10 +80,12 @@ const CAT = {
   mine: {
     n: "Mine d'étoiles",
     m: 'vil.mine',
-    r: 5,
+    r: 8.5,
     u: 1,
     up: 1,
     mx: 6,
+    fix: 1,
+    par: 8.4,
     lv: 2,
     act: 'mine',
     ly: 6.6,
@@ -152,7 +154,7 @@ let vilId = 1,
   museeV = null;
 const mdlFor = (C, B) => C.ms[Math.abs(Math.round(B.x * 7 + B.z * 13)) % C.ms.length];
 // un bâtiment améliorable monte jusqu'au niveau `mx` (6) : chaque niveau l'agrandit de 6 % et augmente son bonus
-// fix : le Hall (la cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison, la Taverne et le Marchand gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
+// fix : le Hall (la cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison, la Taverne, le Marchand et la Mine d'étoiles gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
 const lvOf = B => Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1)),
   kOf = B => (!CAT[B.t].up || CAT[B.t].fix ? 1 : 1 + 0.06 * (lvOf(B) - 1)),
   rOf = B => CAT[B.t].r * kOf(B),
@@ -164,7 +166,8 @@ const lvOf = B => Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1)),
   };
 // au Hall, chaque héros exposé a son cône de lumière qui tombe de la voûte et sa plaque (une seule géométrie pour tous)
 const hallConeG = new THREE.ConeGeometry(1.05, 6.2, 16, 1, true),
-  hallPlG = new THREE.PlaneGeometry(0.56, 0.21);
+  hallPlG = new THREE.PlaneGeometry(0.56, 0.21),
+  minePlG = new THREE.PlaneGeometry(0.92, 0.46);
 // la plaque au pied d'un héros exposé : son nom et son rôle, gravés en or sur le bronze
 function hallPlaque(e) {
   const c = document.createElement('canvas');
@@ -657,7 +660,44 @@ function marExpo(o) {
     marPlaques(o);
   }
 }
-// un point du repère d'un bâtiment (x, z) dans le monde (sans échelle : sert au Hall, à l'Arsenal, au Musée et au Marchand, qui ne grandissent pas)
+// ---- la Mine d'étoiles : le wagonnet de la réserve, devant la galerie, se remplit de l'or qui attend d'être ramassé (en visite : celui de sa propre mine).
+// Sa charge (mine.charge, sept crans) n'est refaite que quand le cran change ; la plaque du heurtoir dit la réserve et ce que rapporte une partie.
+// (appelé à chaque image par la boucle : les récoltes et le barème de la mine sont déclarés après le village)
+function mineCharge(o) {
+  const Bm = myB(o.B),
+    l = Bm ? lvOf(Bm) : 0,
+    s = l ? save.hv.s.mine || 0 : 0,
+    cap = l ? hvCap('mine', l) : 1,
+    n = Math.max(0, Math.min(6, Math.ceil((6 * s) / cap - 0.05))),
+    sig = Math.floor(s) + '|' + l;
+  if (n !== o.n) {
+    if (o.m) o.inn.remove(o.m);
+    o.m = mdlOf('mine.charge', { n }, n, { cast: false });
+    o.m.position.set(o.w[0], o.w[1], o.w[2]);
+    o.inn.add(o.m);
+    o.n = n;
+  }
+  if (sig === o.sig) return;
+  o.sig = sig;
+  const g = o.cv.getContext('2d');
+  g.fillStyle = '#3b2a16';
+  g.fillRect(0, 0, 256, 128);
+  g.strokeStyle = '#8fd6ff';
+  g.lineWidth = 7;
+  g.strokeRect(6, 6, 244, 116);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = '#ffe6a6';
+  g.font = "700 28px 'Chakra Petch',sans-serif";
+  g.fillText('RÉSERVE', 128, 30, 228);
+  g.font = "700 34px 'Barlow',sans-serif";
+  g.fillText(l ? Math.floor(s) + ' / ' + cap + ' or' : '—', 128, 66, 228);
+  g.fillStyle = '#e8d6b0';
+  g.font = "600 21px 'Barlow',sans-serif";
+  g.fillText(l ? '+' + MINEG[l] + ' or par partie' : 'pas de mine sur ton île', 128, 100, 228);
+  o.tex.needsUpdate = true;
+}
+// un point du repère d'un bâtiment (x, z) dans le monde (sans échelle : sert au Hall, à l'Arsenal, au Musée, au Marchand et à la Mine, qui ne grandissent pas)
 function vilMonde(B, x, z) {
   const c = Math.cos(B.r),
     s = Math.sin(B.r);
@@ -833,6 +873,24 @@ function vilView(B) {
     musExpo(o);
     g.userData.mus = o;
     g.userData.pieces = P;
+  }
+  // la Mine d'étoiles : le wagonnet de la réserve (sa charge suit l'or qui attend : mineCharge), la plaque du heurtoir, la lueur du grand filon ; ce qu'on y regarde (voir)
+  if (B.t === 'mine' && m.userData.prep.wagon) {
+    const pr = m.userData.prep,
+      cv = document.createElement('canvas');
+    cv.width = 256;
+    cv.height = 128;
+    const tex = new THREE.CanvasTexture(cv),
+      pl = new THREE.Mesh(minePlG, new THREE.MeshBasicMaterial({ map: tex })),
+      f = new THREE.Sprite(glowM(0x8fd6ff, 0.5));
+    pl.position.set(pr.plaque[0], pr.plaque[1], pr.plaque[2]);
+    pl.rotation.y = pr.plaque[3];
+    inn.add(pl);
+    f.position.set(pr.filon[0], pr.filon[1], pr.filon[2]);
+    f.scale.setScalar(3.4);
+    inn.add(f);
+    g.userData.mineW = { B, inn, w: pr.wagon, m: null, n: -1, sig: '', cv, tex, pl, f };
+    g.userData.mineV = pr.voir || [];
   }
   // la Maison : la maquette de l'île sur la table, les portraits, le halo du foyer, la lampe de l'établi, la lueur de l'objet regardé
   if (B.t === 'maison' && m.userData.prep.chez) {
@@ -1065,7 +1123,7 @@ function vilGround() {
     vilSup(B, g);
     if (g.userData.deck) LWALK.push(g.userData.deck);
     if (g.userData.ramp) LWALK.push(g.userData.ramp);
-    // le Musée est posé sur un soubassement : on marche sur son sol et on monte ses marches (rectangles de son repère, hauteur de z0 à z1)
+    // le Musée est posé sur un soubassement : on marche sur son sol et on monte ses marches (rectangles de son repère, hauteur de z0 à z1) ; la Mine, sur le sol de sa galerie
     if (g.userData.marche)
       for (const q of g.userData.marche)
         LWALK.push({
@@ -1164,8 +1222,8 @@ function terrLocks() {
     }
   }
 }
-// la salle d'armes est devenue l'Arsenal (V13.5), le Musée un grand musée (V13.6), la Maison un chez-soi, la Taverne une auberge, le Marchand une boutique où l'on entre, plus grands qu'avant : un décor resté dans leur emprise est rangé aussi, et son or rendu
-for (const t of ['armes', 'musee', 'maison', 'taverne', 'marchand']) {
+// la salle d'armes est devenue l'Arsenal (V13.5), le Musée un grand musée (V13.6), la Maison un chez-soi, la Taverne une auberge, le Marchand une boutique, la Mine d'étoiles une galerie sous sa butte, plus grands qu'avant : un décor resté dans leur emprise est rangé aussi, et son or rendu
+for (const t of ['armes', 'musee', 'maison', 'taverne', 'marchand', 'mine']) {
   const A = save.vil.find(B => B.t === t);
   if (A) {
     const R = CAT[t].r + 0.4,

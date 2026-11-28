@@ -70,6 +70,28 @@ function hvTake(B) {
   lobSync();
   return true;
 }
+// à la Mine d'étoiles : « Voir » sur le wagonnet ramasse ce qu'il y a dedans s'il y a de quoi ; sinon (et sur le grand filon) la fiche de la mine s'ouvre.
+// En visite, on ne ramasse que ce que sa propre mine a produit, et la fiche ne s'ouvre pas (on n'améliore rien chez l'hôte)
+function mineVoir(N) {
+  const Bm = myB(N.B);
+  if (N.k === 'wagon' && Bm && hvTake(Bm)) return;
+  if (VISIT.on) {
+    toast(VISITNO);
+    toastT = 3.5;
+  } else upOpen(N.B);
+}
+// l'étiquette du wagonnet (ce qu'il contient : sa propre réserve) et du grand filon (le niveau de la mine, ce qu'elle rapporte)
+function mineLab(N) {
+  const Bm = myB(N.B),
+    s = Math.floor(save.hv.s.mine || 0),
+    R = Bm && hvReady(Bm);
+  if (N.k === 'filon') return 'Grand filon · niv. ' + lvOf(N.B) + ' · +' + MINEG[lvOf(N.B)] + ' or par partie';
+  return !Bm
+    ? 'Wagonnet · pas de mine sur ton île'
+    : R
+      ? 'Wagonnet · +' + R.n + ' or à ramasser'
+      : 'Wagonnet · ' + s + ' or · se remplit à chaque partie';
+}
 // l'étiquette qui flotte au-dessus d'un bâtiment quand il a quelque chose pour le joueur (visible de loin, reprise sur la carte)
 function hvLabel(B) {
   if (B.t === 'taverne') return save.q.some(q => q && q.p >= q.n) ? ['DÉFI RÉUSSI', 'récompense à réclamer'] : null;
@@ -145,7 +167,7 @@ function upDraw() {
         ? `<div class="srow"><span><b>${H.n}</b><small>${H.t(H.v(l))} à ta prochaine partie. Prête toutes les deux parties, ou en ${HVI} h. ${s >= 1 ? (hvHeld(B.t) ? 'Prête, mais tu en emportes déjà une.' : 'Prête : passe devant le bâtiment.') : 'En préparation : ' + Math.round(s * 100) + ' %.'}</small></span></div>`
         : `<div class="srow"><span><b>Récolte</b><small>+${H.per(l)} ${H.u} à chaque partie terminée, et un peu avec le temps. En réserve : ${Math.floor(s)} sur ${hvCap(B.t, l)}. On ramasse en passant devant.</small></span></div>`;
     })() +
-    `<p>${mx ? 'Ce bâtiment est à son niveau maximum.' : why || (B.t === 'hall' ? "La cathédrale s'embellit" : B.t === 'armes' ? "L'Arsenal s'embellit" : B.t === 'musee' ? "Le Musée s'embellit" : B.t === 'maison' ? "La Maison s'embellit" : B.t === 'taverne' ? "La Taverne s'embellit" : B.t === 'marchand' ? "La boutique du Marchand s'embellit" : "Le bâtiment s'agrandit") + '. +20 renom.'}</p>`;
+    `<p>${mx ? 'Ce bâtiment est à son niveau maximum.' : why || (B.t === 'hall' ? "La cathédrale s'embellit" : B.t === 'armes' ? "L'Arsenal s'embellit" : B.t === 'musee' ? "Le Musée s'embellit" : B.t === 'maison' ? "La Maison s'embellit" : B.t === 'taverne' ? "La Taverne s'embellit" : B.t === 'marchand' ? "La boutique du Marchand s'embellit" : B.t === 'mine' ? "La Mine d'étoiles s'embellit" : "Le bâtiment s'agrandit") + '. +20 renom.'}</p>`;
   if (!mx && !why)
     $('upGo').onclick = () => {
       if (!save.dev) save.gold -= c;

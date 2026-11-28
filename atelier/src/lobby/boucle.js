@@ -1,4 +1,4 @@
-// [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick) ; devant une pièce du Musée, un objet de la Maison, une marchandise du Marchand, son étiquette.
+// [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick) ; devant une pièce du Musée, un objet de la Maison, une marchandise du Marchand, son étiquette ; le wagonnet de la Mine.
 // ---- la boucle du lobby
 function lobTurn(dx, dy) {
   LB.yaw -= dx * 0.0055;
@@ -6,6 +6,7 @@ function lobTurn(dx, dy) {
 }
 // les obstacles pleins au sol, en cercles [x, z, rayon] : les poteaux et arbres fixes, ceux du parvis, les bâtiments (les chemins se traversent) ;
 // le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison et le Marchand, où l'on entre, donnent les leurs : murs, piliers, socles, présentoirs, forge, vitrines, cordons, meubles, clôture, étals, comptoir (cols, calculés à la pose)
+// la Mine d'étoiles aussi : la butte, les parois de la galerie et de la salle, les wagonnets
 function lobCercles() {
   const L = LOBS.slice();
   if (PAY) for (const o of PAY.obs) L.push(o);
@@ -194,6 +195,11 @@ function lobbyTick(dt, now) {
           for (const q of A.a) {
             const a = vilMonde(B, q[0], q[1]);
             see({ k: 'article', a: A.k, id: 'article' + A.k, B }, a[0], a[1], 1.15);
+        // à la Mine d'étoiles : le wagonnet de la réserve, devant la galerie, et le grand filon, au fond de la salle
+        for (const V of u.mineV || [])
+          for (const q of V.a) {
+            const a = vilMonde(B, q[0], q[1]);
+            see({ k: V.k, id: V.k, B }, a[0], a[1], V.r);
           }
       } else if (C.act) see({ k: C.act, id: B.t + lvOf(B), B }, B.x, B.z, rOf(B) + 3.6);
     }
@@ -281,6 +287,7 @@ function lobbyTick(dt, now) {
     (near && near.ch ? chezLab(near.ch) : '') +
     (near && near.k === 'record' ? tavTro().join('') : '') +
     (near && near.a ? marLab(near.a) : '') +
+    (near && (near.k === 'wagon' || near.k === 'filon') ? Math.floor(save.hv.s.mine || 0) : '') +
     '|' +
     save.vil.length +
     '|' +
@@ -377,6 +384,10 @@ function lobbyTick(dt, now) {
             near.k === 'defi'
               ? tavLab(near.i)
               : 'Mur des records · ' + tavTro().reduce((a, v) => a + v, 0) + ' / 4 trophées';
+        // à la Mine d'étoiles : le wagonnet et le grand filon se regardent (voir mineLab, mineVoir)
+        if (near.k === 'wagon' || near.k === 'filon') {
+          w = 'Voir';
+          t1 = mineLab(near);
         }
         alt = near.k === 'portal' && !near.G.open;
         if (
@@ -389,7 +400,9 @@ function lobbyTick(dt, now) {
           near.k !== 'chez' &&
           near.k !== 'defi' &&
           near.k !== 'record' &&
-          near.k !== 'article'
+          near.k !== 'article' &&
+          near.k !== 'wagon' &&
+          near.k !== 'filon'
         )
           t2 = lvOf(near.B) < (CAT[near.B.t].mx || 3) ? 'Améliorer · niv. ' + (lvOf(near.B) + 1) : 'Niveau maximum';
       }
@@ -528,6 +541,14 @@ function lobbyTick(dt, now) {
         o.glow.scale.setScalar(1.4 + 0.5 * o.k + Math.sin(t * 2.2) * 0.08);
         o.glow.material.opacity = 0.5 * o.k;
       } else o.glow.visible = false;
+    // à la Mine d'étoiles, le wagonnet suit la réserve d'or (sa charge et la plaque du heurtoir), le grand filon palpite ;
+    // de loin (plus de 60 m), la galerie et la salle ne sont pas dessinées
+    if (u.mineW) {
+      const o = u.mineW,
+        vu = Math.hypot(LB.x - g.position.x, LB.z - g.position.z) < 60;
+      u.m.userData.nodes.dedans.visible = o.f.visible = vu;
+      mineCharge(o);
+      if (vu) o.f.material.opacity = 0.42 + 0.1 * Math.sin(t * 1.7) + 0.05 * Math.sin(t * 4.1);
     }
   }
   for (const G of LGAMES) {

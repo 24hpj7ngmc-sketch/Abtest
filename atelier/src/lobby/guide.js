@@ -97,7 +97,7 @@ const GSTEPS = [
   {
     b: 'mine',
     t: () =>
-      "La Mine d'étoiles produit de l'or céleste à chaque partie finie. Passe devant quand son étiquette est dorée. Ouvre-la pour voir, puis referme.",
+      "La Mine d'étoiles : une galerie creusée sous la butte, étayée de poutres, où brillent des filons de cristaux. Elle produit de l'or céleste à chaque partie finie : le wagonnet devant l'entrée se remplit, et tu le ramasses en passant. Entre jusqu'au grand filon, au fond, et touche Action pour voir sa fiche, puis referme.",
     ok: () => gSeen('upV')
   },
   {
@@ -164,7 +164,7 @@ function guideAt(S) {
   if (!S.b) return null;
   const B = gB(S.b),
     u = CAT[B.t].fix && vilV.get(B.id) && vilV.get(B.id).userData;
-  // le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison, la Taverne et le Marchand : la colonne de lumière se pose devant leur grande porte (au Musée et au Marchand, au pied des marches)
+  // le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison, la Taverne, le Marchand et la Mine : la colonne de lumière se pose devant leur grande porte (au Musée et au Marchand, au pied des marches ; à la Mine, à l'entrée du carreau)
   return u && u.porte ? vilMonde(B, u.porte[0], u.porte[1] + 0.6) : gDoor(B, S.side);
 }
 function guideStep() {
@@ -312,7 +312,11 @@ function guideTopics() {
         ),
         B(
           'mine',
-          "Produit de l'or céleste à chaque partie finie : " + MINEG[1] + ' au niveau 1, ' + MINEG[6] + ' au niveau 6.'
+          "Produit de l'or céleste à chaque partie finie : " +
+            MINEG[1] +
+            ' au niveau 1, ' +
+            MINEG[6] +
+            " au niveau 6. Le wagonnet devant la galerie montre ce qui t'attend ; entre jusqu'au grand filon et touche Action pour sa fiche. À chaque niveau elle s'embellit : chevalement, rails, machine à vapeur, cristaux géants, dorures."
         ),
         B(
           'taverne',
