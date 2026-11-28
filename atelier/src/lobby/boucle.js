@@ -272,9 +272,7 @@ function lobbyTick(dt, now) {
     '|' +
     (save.evo || 1) +
     '|' +
-    save.q.map(q => q.p).join() +
-    '|' +
-    ((save.hv.s.verger || 0) >= 1);
+    save.q.map(q => q.p).join();
   // les boutons ne sont jamais cachés puis remontrés d'un coup : sur téléphone, cela couperait l'appui en cours (pose à la chaîne)
   if (sig !== LB.sig) {
     LB.sig = sig;
@@ -344,16 +342,12 @@ function lobbyTick(dt, now) {
                               ? "Mine d'étoiles · +" + mineG() + ' or par partie'
                               : near.k === 'taverne'
                                 ? 'Taverne · ' + save.q.filter(q => q.p >= q.n).length + ' défi(s) à réclamer'
-                                : near.k === 'verger'
-                                  ? 'Verger céleste · provisions ' +
-                                    ((save.hv.s.verger || 0) >= 1 ? 'prêtes' : 'en préparation')
-                                  : 'Entrer chez toi';
+                                : 'Entrer chez toi';
         alt = near.k === 'portal' && !near.G.open;
         if (
           near.B &&
           CAT[near.B.t].up &&
           near.k !== 'mine' &&
-          near.k !== 'verger' &&
           near.k !== 'heros' &&
           near.k !== 'vitrine' &&
           near.k !== 'piece'

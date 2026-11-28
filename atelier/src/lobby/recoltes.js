@@ -1,7 +1,7 @@
 // [lobby/recoltes.js] Les récoltes : chaque bâtiment qui produit a une réserve, qu'on ramasse en passant ; préparatifs pour la prochaine partie.
 // ---- LES RÉCOLTES : le village travaille pour le joueur. Chaque bâtiment qui produit a une réserve, qui se remplit à chaque partie terminée et, plus lentement, avec le temps.
 // On ramasse en passant devant le bâtiment : rien à toucher. Trois réserves de ressources (mine et musée : or céleste ; hall : éclats du héros incarné)
-// et trois préparatifs pour la prochaine partie, un seul d'avance chacun (marchand : bourse de départ ; salle d'armes : affûtage ; verger : provisions).
+// et deux préparatifs pour la prochaine partie, un seul d'avance chacun (marchand : bourse de départ ; salle d'armes : affûtage).
 const HVH = 6,
   HVI = 8; // heures pour remplir une réserve de ressources vide sans jouer ; heures pour qu'un préparatif soit prêt sans jouer (sinon : deux parties)
 const artN = () => LOOT.filter(A => save.loot[A[0]] > 0).length;
@@ -10,8 +10,7 @@ const HV = {
   musee: { u: 'or', per: l => 5 * l + 5 * artN() },
   hall: { u: 'éclats', per: l => 20 + 10 * l },
   marchand: { it: 'boost', n: 'Bourse de départ', v: () => BOOST_G, t: v => '+' + v + ' or au départ' },
-  armes: { it: 'aff', n: 'Affûtage', v: l => 8 + 2 * l, t: v => '+' + v + ' % de dégâts' },
-  verger: { it: 'prov', n: 'Provisions', v: l => 10 + 5 * l, t: v => '+' + v + ' PV' }
+  armes: { it: 'aff', n: 'Affûtage', v: l => 8 + 2 * l, t: v => '+' + v + ' % de dégâts' }
 };
 if (!save.hv || typeof save.hv !== 'object' || !save.hv.s || typeof save.hv.s !== 'object')
   save.hv = { t: Date.now(), s: {} };

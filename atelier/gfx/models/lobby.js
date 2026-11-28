@@ -183,38 +183,8 @@ MODELS['vil.maison']=maison1;
 
 MODELS['vil.marchand']=ctx=>MODELS['set.etal'](ctx);
 
-// ---------------------------------------------------------------- vil.verger : le verger céleste — trois arbres à fruits d'or, enclos de bois, appentis à toit bleu nuit, charrette et paniers (entrée côté +Z). Il prépare des provisions pour la prochaine partie.
-const verger1=ctx=>{const b=K.make(487),FR=0xffd27a,FRL=0xfff0b8,LF=K.mix(PAL.leaf,PAL.leafL,.45),LFD=K.mix(PAL.leafD,PAL.leaf,.35),LFU=K.mix(PAL.leafL,PAL.grassL,.5);
-  // un arbre fruitier : tronc tordu, deux charpentières, ramure en quatre masses, fruits d'or qui luisent
-  const arbre=(x,z,h,ry,sd)=>b.group({p:[x,0,z],r:[0,ry,0],s:h},g=>{
-    g.add(K.tube(K.curve([[0,-.1,0],[.12,.8,.05],[-.1,1.6,0],[.05,2.3,.05]],4),[.3,.22,.18,.15,.12],5,{open:true}),{c:PAL.barkD,c2:PAL.bark,jit:.09});
-    g.add(K.tube([[-.05,1.5,0],[-.7,2.1,.2],[-1.05,2.5,.3]],[.13,.09,.06],4,{open:true}),{c:PAL.bark,jit:.08});g.add(K.tube([[.02,1.7,0],[.65,2.3,-.3],[.95,2.7,-.4]],[.12,.09,.06],4,{open:true}),{c:PAL.bark,jit:.08});
-    for(const q of[[0,3.05,0,1.35,.95],[-1.05,2.75,.3,1.0,.8],[.95,2.95,-.4,1.05,.8],[.1,2.6,.75,.9,.7],[-.2,2.7,-.85,.95,.7]])g.add(K.ico(q[3],1),{p:[q[0],q[1],q[2]],s:[1,q[4],1],r:[g.rnd(),g.rnd()*3,g.rnd()],c:LFD,c2:q[1]>2.9?LFU:LF,jit:.08});
-    for(let i=0;i<12;i++){const a=sd+i*2.4,y=2.2+((i*5)%7)*.2,r=(y>3.2?.75:1.25)+((i*7)%5)*.09;g.add(K.oct(.19),{p:[Math.sin(a)*r,y,Math.cos(a)*r],s:[1,1.2,1],c:FR,c2:FRL,ch:'g',jit:0});}});
-  arbre(-2.6,-1.3,1.4,.4,.3);arbre(2.5,-2.0,1.55,2.1,1.1);arbre(-.2,-3.3,1.3,4,2.2);
-  // enclos : piquets et deux lisses, ouvert devant (+Z)
-  const N=18;for(let i=0;i<N;i++){const a=i*TAU/N+TAU/36;if(Math.abs(a-TAU)<.5||a<.5)continue;const x=Math.sin(a)*4.6,z=Math.cos(a)*4.6;b.add(K.box(.16,.95+b.rnd()*.12,.16,.7,.7),{p:[x,.48,z],r:[0,a,0],c:PAL.woodD,c2:PAL.wood,jit:.06});
-    const a2=a+TAU/N;if(Math.abs(a2-TAU)<.5||a2<.5||i===N-1)continue;const x2=Math.sin(a2)*4.6,z2=Math.cos(a2)*4.6,l=Math.hypot(x2-x,z2-z);for(const y of[.38,.74])b.add(K.box(l,.08,.07),{p:[(x+x2)/2,y,(z+z2)/2],r:[0,Math.atan2(-(z2-z),x2-x),0],c:PAL.wood,c2:PAL.woodL,jit:.05});}
-  // portillon : deux poteaux, traverse, lanterne
-  for(const sd of[1,-1])b.add(K.box(.24,2.3,.24),{p:[sd*1.15,1.15,4.55],c:PAL.woodD,c2:PAL.wood});b.add(K.box(2.8,.2,.26),{p:[0,2.35,4.55],c:PAL.wood,c2:PAL.woodL});b.add(K.box(.2,.28,.2),{p:[0,2.08,4.55],c:0xffd27a,ch:'g',jit:0});
-  // appentis : quatre poteaux, toit bleu nuit à deux pans, étagère de paniers
-  b.group({p:[2.7,0,1.5],r:[0,-.5,0]},g=>{for(const sx of[1,-1])for(const sz of[1,-1])g.add(K.box(.16,1.9,.16),{p:[sx*.95,.95,sz*.7],c:PAL.woodD,c2:PAL.wood});
-    g.add(K.box(2.5,.6,1.9,.05,1),{p:[0,2.2,0],c:NUITD,c2:NUIT,jit:.05});g.add(K.box(2.3,.09,1.7),{p:[0,1.88,0],c:PAL.wood});g.add(K.box(1.9,.08,1.1),{p:[0,.7,0],c:PAL.plank,c2:PAL.woodL});
-    for(const q of[[-.6,.92,.1],[.05,.92,-.15],[.65,.92,.15]]){g.add(K.cyl(.26,.2,.36,8),{p:q,c:PAL.rope,c2:PAL.cream,jit:.05});for(let i=0;i<4;i++)g.add(K.oct(.11),{p:[q[0]-.1+g.rnd()*.2,1.12+g.rnd()*.06,q[2]-.1+g.rnd()*.2],c:FR,c2:FRL,ch:'g',jit:0});}});
-  // charrette : caisse, deux roues, timon, récolte
-  b.group({p:[-2.2,0,2.3],r:[0,.7,0]},g=>{g.add(K.box(1.5,.5,.95,1.12,1.08),{p:[0,.72,0],c:PAL.wood,c2:PAL.woodL});for(const sd of[1,-1])g.add(K.cyl(.36,.36,.09,10),{p:[0,.36,sd*.55],r:[PI/2,0,0],c:PAL.woodD,c2:PAL.iron});
-    g.add(K.box(1.3,.07,.07),{p:[1.35,.5,0],r:[0,0,-.18],c:PAL.woodD});for(let i=0;i<7;i++)g.add(K.oct(.13),{p:[-.5+g.rnd()*1,1.02+g.rnd()*.1,-.3+g.rnd()*.6],c:FR,c2:FRL,ch:'g',jit:0});});
-  // échelle contre le premier arbre, panier au pied
-  b.group({p:[-1.75,0,-.75],r:[.28,.9,0]},g=>{for(const sd of[1,-1])g.add(K.box(.07,2.5,.07),{p:[sd*.24,1.25,0],c:PAL.wood});for(let i=0;i<5;i++)g.add(K.box(.5,.05,.06),{p:[0,.4+i*.45,0],c:PAL.woodL});});
-  b.add(K.cyl(.3,.23,.4,8),{p:[.9,.2,2.6],c:PAL.rope,c2:PAL.cream,jit:.05});for(let i=0;i<5;i++)b.add(K.oct(.12),{p:[.8+b.rnd()*.2,.44+b.rnd()*.06,2.5+b.rnd()*.2],c:FR,c2:FRL,ch:'g',jit:0});
-  // fruits tombés dans l'herbe
-  for(let i=0;i<6;i++){const a=b.rnd()*TAU,r=1+b.rnd()*2.6;b.add(K.oct(.11),{p:[Math.sin(a)*r,.1,Math.cos(a)*r-.6],c:FR,c2:FRL,ch:'g',jit:0});}
-  return{parts:[{name:'body',b}],bake:{ground:.18,groundH:.7},rad:5};};
 
 MODELS['vil.mine']=mine1;
-
-MODELS['vil.verger']=verger1;
-
 MODELS['vil.taverne']=taverne1;
 
 }

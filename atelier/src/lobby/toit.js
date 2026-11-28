@@ -98,7 +98,7 @@ function toitDraw() {
   $('dtPrep').textContent =
     (L.length
       ? 'Tu emportes : ' + L.join(' · ') + '.'
-      : "Rien à emporter pour l'instant : monte ton arme à la salle d'armes et ton héros au hall, le verger et la salle d'armes préparent le reste.") +
+      : "Rien à emporter pour l'instant : monte ton arme à la salle d'armes et ton héros au hall, la salle d'armes et le marchand préparent le reste.") +
     " L'arbre de " +
     EL[tHero].hero +
     " et l'élément de ses balles comptent aussi ; seule la portée de l'arme ne change pas sur le toit.";

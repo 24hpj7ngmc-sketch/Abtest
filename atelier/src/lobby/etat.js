@@ -85,7 +85,7 @@ function lobSync() {
     const P = prepText();
     $('sPrep').textContent = P.length
       ? 'Tu emportes : ' + P.join(' · ') + '.'
-      : "Rien à emporter pour l'instant : le marchand, la salle d'armes et le verger te préparent de quoi partir mieux armé.";
+      : "Rien à emporter pour l'instant : le marchand et la salle d'armes te préparent de quoi partir mieux armé.";
   }
   LB.sig = '';
   LB.hm = null;
@@ -145,23 +145,6 @@ function lobbyEnter(from) {
     save.demo = 1;
     if (!save.vil.length && !window.__nodemo) vilDemo();
     else persist();
-  }
-  // un village déjà installé reçoit le Verger céleste sur sa parcelle, une seule fois
-  if (!save.vg) {
-    save.vg = 1;
-    if (save.vil.length && CAT.verger && !hasB('verger') && !window.__nodemo) {
-      const p = PLOTS[TPLOT.verger],
-        d0 = save.dev;
-      save.dev = true;
-      const ok = !vilWhy('verger', p.x, p.z) && vilPlace('verger', p.x, p.z, -p.a);
-      save.dev = d0;
-      if (ok)
-        setTimeout(() => {
-          toast("Nouveau bâtiment : le Verger céleste, à l'est du village");
-          toastT = 6;
-        }, 900);
-    }
-    persist();
   }
   hvGrow();
   ilCheck();

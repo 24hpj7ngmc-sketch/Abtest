@@ -60,6 +60,5 @@ const UPD = {
   armes: ["Prix dans l'arbre des armes", l => '−' + 10 * (l - 1) + ' %'],
   marchand: ['Prix du marchand', l => '−' + 10 * (l - 1) + ' %'],
   mine: ['Or céleste produit à chaque partie terminée', l => '+' + MINEG[l] + ' or'],
-  taverne: ['Récompense des défis', l => '+' + 25 * (l - 1) + ' %'],
-  verger: ['Provisions pour la prochaine partie', l => '+' + (10 + 5 * l) + ' PV']
+  taverne: ['Récompense des défis', l => '+' + 25 * (l - 1) + ' %']
 };

@@ -101,18 +101,6 @@ const CAT = {
     col: '#ffb14a',
     d: 'Défis'
   },
-  verger: {
-    n: 'Verger céleste',
-    m: 'vil.verger',
-    r: 5.2,
-    u: 1,
-    up: 1,
-    mx: 6,
-    act: 'verger',
-    ly: 8,
-    col: '#9be27a',
-    d: 'Provisions'
-  },
   fontaine: { n: 'Fontaine', lv: 2, m: 'vil.fontaine', r: 2.4, c: 60 },
   astre: { n: 'Astrolabe', lv: 4, m: 'lob.astre', r: 3.7, c: 120 },
   statue: { n: 'Statue', lv: 3, m: 'set.statue', r: 1, c: 40 },
@@ -138,8 +126,22 @@ for (const k in CAT) {
 }
 const CATK = Object.keys(CAT),
   VMAX = 140,
-  HVK = ['mine', 'musee', 'hall', 'marchand', 'armes', 'verger', 'taverne']; // HVK : les bâtiments qui peuvent avoir quelque chose pour le joueur (voir « LES RÉCOLTES »)
+  HVK = ['mine', 'musee', 'hall', 'marchand', 'armes', 'taverne']; // HVK : les bâtiments qui peuvent avoir quelque chose pour le joueur (voir « LES RÉCOLTES »)
 if (!Array.isArray(save.vil)) save.vil = [];
+// V13.7 : le Verger céleste est retiré du jeu (« je comprends pas le principe du verger, enlève-le »). L'or payé pour ses niveaux est rendu (UPC, cumulé)
+{
+  let vgOr = 0;
+  for (const B of save.vil)
+    if (B && B.t === 'verger') vgOr += [0, 0, 400, 1400, 3900, 8900, 18900][Math.max(1, Math.min(6, B.l || 1))];
+  if (save.hv && save.hv.s) delete save.hv.s.verger;
+  if (vgOr && !save.dev) {
+    save.gold = (save.gold || 0) + vgOr;
+    setTimeout(() => {
+      toast('Le Verger céleste a été retiré : ' + vgOr + ' or rendu');
+      toastT = 6;
+    }, 1500);
+  }
+}
 save.vil = save.vil.filter(B => B && CAT[B.t] && Number.isFinite(B.x + B.z + B.r)).slice(0, VMAX);
 const vilV = new Map();
 let vilId = 1,
@@ -856,7 +858,7 @@ function vilPlace(k, x, z, ry) {
 }
 // village d'exemple : un relief (colline à l'est, mare à l'ouest, butte au sud) et tous les bâtiments posés, pour voir ce que donne une île aménagée
 let lQuiet = false;
-const TPLOT = { maison: 0, armes: 1, taverne: 2, mine: 3, marchand: 4, musee: 5, verger: 7 }; // parcelle du premier anneau réservée à chaque bâtiment du plan de départ
+const TPLOT = { maison: 0, armes: 1, taverne: 2, mine: 3, marchand: 4, musee: 5 }; // parcelle du premier anneau réservée à chaque bâtiment du plan de départ
 function vilDemo(keep) {
   for (const B of save.vil.slice()) vilDel(B);
   TH.fill(0);

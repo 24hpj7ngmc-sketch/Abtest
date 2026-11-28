@@ -89,17 +89,6 @@ const GSTEPS = [
     ok: () => gSeen('shopV')
   },
   {
-    b: 'verger',
-    in: () => {
-      save.hv.s.verger = Math.max(1, save.hv.s.verger || 0);
-      delete save.prep.prov;
-      hvSync();
-    },
-    t: () =>
-      "Tes bâtiments travaillent pendant tes parties. Une étiquette dorée au-dessus = c'est prêt. Passe devant le Verger : tu ramasses tes provisions, des points de vie pour ta prochaine partie.",
-    ok: () => !!save.prep.prov
-  },
-  {
     b: 'musee',
     t: () =>
       "Le Musée : le butin de tes parties y est exposé comme dans un vrai musée, chaque artefact dans sa vitrine, la Couronne au centre, les étoiles de tes héros au fond. Monte les marches, approche-toi d'une pièce et touche Action. Plus tu as d'artefacts, plus il rapporte d'or. Ouvre, puis referme.",
@@ -306,12 +295,6 @@ function guideTopics() {
         ),
         B('marchand', "Bourse de départ et éclats, contre de l'or céleste. " + up('marchand') + '.'),
         B(
-          'verger',
-          'Prépare des provisions : des points de vie en plus à la prochaine partie, ' +
-            UPD.verger[1](1).replace('+', '') +
-            ' au niveau 1.'
-        ),
-        B(
           'musee',
           "Ton butin, exposé : entre, approche-toi d'une vitrine ou d'une étoile et touche Action pour voir la pièce au panneau (une forme voilée, une étoile éteinte : pas encore trouvée). Produit de l'or selon tes artefacts. " +
             up('musee') +
@@ -360,7 +343,7 @@ function guideTopics() {
         ["Changer d'arme", "À la salle d'armes, au panneau d'un portail, ou en partie dans la barre d'outils."],
         [
           'Préparatifs',
-          "Un seul d'avance chacun : affûtage (salle d'armes), provisions (verger), bourse (marchand). Ils partent avec toi à la prochaine partie."
+          "Un seul d'avance chacun : affûtage (salle d'armes) et bourse (marchand). Ils partent avec toi à la prochaine partie."
         ]
       ]
     ],

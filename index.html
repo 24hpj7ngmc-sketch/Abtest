@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V13.6</title>
+<title>Abtest. V13.7</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -1578,7 +1578,7 @@ button:focus-visible {
 </div>
 
 <div id="start" class="veil" hidden><div class="card">
-  <div class="row head"><h1>L'Île des Cinq <span class="ver">Abtest. V13.6</span></h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sTuto">Tutoriel · 3 min</button><button class="ghost" id="sTree">Arbres des héros</button><button class="ghost fx" id="sBack" aria-label="Fermer">✕</button></span></div>
+  <div class="row head"><h1>L'Île des Cinq <span class="ver">Abtest. V13.7</span></h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sTuto">Tutoriel · 3 min</button><button class="ghost" id="sTree">Arbres des héros</button><button class="ghost fx" id="sBack" aria-label="Fermer">✕</button></span></div>
   <p>Défends le cœur au centre de l'île. Les ennemis sortent de la mer tout autour, un par un, éléments mélangés. Au début de la partie tu choisis jusqu'à trois armes (celle d'ici est la première). Entre deux vagues, tu passes en vue du ciel pour poser, améliorer, murer et creuser, puis « Prêt ».</p>
   <div class="cycle" id="sCycle"></div>
   <div class="row" id="sArms"></div>
@@ -7671,27 +7671,7 @@ b.add(K.cyl(.1,.09,.2,6),{p:[1.8,1,4.5],c:ORC,ch:'s'});b.add(K.cyl(.1,.09,.2,6),
 return{parts:[{name:'body',b}],bake:{ground:.18,groundH:.7},rad:5.6};};
 MODELS['vil.maison']=maison1;
 MODELS['vil.marchand']=ctx=>MODELS['set.etal'](ctx);
-const verger1=ctx=>{const b=K.make(487),FR=0xffd27a,FRL=0xfff0b8,LF=K.mix(PAL.leaf,PAL.leafL,.45),LFD=K.mix(PAL.leafD,PAL.leaf,.35),LFU=K.mix(PAL.leafL,PAL.grassL,.5);
-const arbre=(x,z,h,ry,sd)=>b.group({p:[x,0,z],r:[0,ry,0],s:h},g=>{
-g.add(K.tube(K.curve([[0,-.1,0],[.12,.8,.05],[-.1,1.6,0],[.05,2.3,.05]],4),[.3,.22,.18,.15,.12],5,{open:true}),{c:PAL.barkD,c2:PAL.bark,jit:.09});
-g.add(K.tube([[-.05,1.5,0],[-.7,2.1,.2],[-1.05,2.5,.3]],[.13,.09,.06],4,{open:true}),{c:PAL.bark,jit:.08});g.add(K.tube([[.02,1.7,0],[.65,2.3,-.3],[.95,2.7,-.4]],[.12,.09,.06],4,{open:true}),{c:PAL.bark,jit:.08});
-for(const q of[[0,3.05,0,1.35,.95],[-1.05,2.75,.3,1.0,.8],[.95,2.95,-.4,1.05,.8],[.1,2.6,.75,.9,.7],[-.2,2.7,-.85,.95,.7]])g.add(K.ico(q[3],1),{p:[q[0],q[1],q[2]],s:[1,q[4],1],r:[g.rnd(),g.rnd()*3,g.rnd()],c:LFD,c2:q[1]>2.9?LFU:LF,jit:.08});
-for(let i=0;i<12;i++){const a=sd+i*2.4,y=2.2+((i*5)%7)*.2,r=(y>3.2?.75:1.25)+((i*7)%5)*.09;g.add(K.oct(.19),{p:[Math.sin(a)*r,y,Math.cos(a)*r],s:[1,1.2,1],c:FR,c2:FRL,ch:'g',jit:0});}});
-arbre(-2.6,-1.3,1.4,.4,.3);arbre(2.5,-2.0,1.55,2.1,1.1);arbre(-.2,-3.3,1.3,4,2.2);
-const N=18;for(let i=0;i<N;i++){const a=i*TAU/N+TAU/36;if(Math.abs(a-TAU)<.5||a<.5)continue;const x=Math.sin(a)*4.6,z=Math.cos(a)*4.6;b.add(K.box(.16,.95+b.rnd()*.12,.16,.7,.7),{p:[x,.48,z],r:[0,a,0],c:PAL.woodD,c2:PAL.wood,jit:.06});
-const a2=a+TAU/N;if(Math.abs(a2-TAU)<.5||a2<.5||i===N-1)continue;const x2=Math.sin(a2)*4.6,z2=Math.cos(a2)*4.6,l=Math.hypot(x2-x,z2-z);for(const y of[.38,.74])b.add(K.box(l,.08,.07),{p:[(x+x2)/2,y,(z+z2)/2],r:[0,Math.atan2(-(z2-z),x2-x),0],c:PAL.wood,c2:PAL.woodL,jit:.05});}
-for(const sd of[1,-1])b.add(K.box(.24,2.3,.24),{p:[sd*1.15,1.15,4.55],c:PAL.woodD,c2:PAL.wood});b.add(K.box(2.8,.2,.26),{p:[0,2.35,4.55],c:PAL.wood,c2:PAL.woodL});b.add(K.box(.2,.28,.2),{p:[0,2.08,4.55],c:0xffd27a,ch:'g',jit:0});
-b.group({p:[2.7,0,1.5],r:[0,-.5,0]},g=>{for(const sx of[1,-1])for(const sz of[1,-1])g.add(K.box(.16,1.9,.16),{p:[sx*.95,.95,sz*.7],c:PAL.woodD,c2:PAL.wood});
-g.add(K.box(2.5,.6,1.9,.05,1),{p:[0,2.2,0],c:NUITD,c2:NUIT,jit:.05});g.add(K.box(2.3,.09,1.7),{p:[0,1.88,0],c:PAL.wood});g.add(K.box(1.9,.08,1.1),{p:[0,.7,0],c:PAL.plank,c2:PAL.woodL});
-for(const q of[[-.6,.92,.1],[.05,.92,-.15],[.65,.92,.15]]){g.add(K.cyl(.26,.2,.36,8),{p:q,c:PAL.rope,c2:PAL.cream,jit:.05});for(let i=0;i<4;i++)g.add(K.oct(.11),{p:[q[0]-.1+g.rnd()*.2,1.12+g.rnd()*.06,q[2]-.1+g.rnd()*.2],c:FR,c2:FRL,ch:'g',jit:0});}});
-b.group({p:[-2.2,0,2.3],r:[0,.7,0]},g=>{g.add(K.box(1.5,.5,.95,1.12,1.08),{p:[0,.72,0],c:PAL.wood,c2:PAL.woodL});for(const sd of[1,-1])g.add(K.cyl(.36,.36,.09,10),{p:[0,.36,sd*.55],r:[PI/2,0,0],c:PAL.woodD,c2:PAL.iron});
-g.add(K.box(1.3,.07,.07),{p:[1.35,.5,0],r:[0,0,-.18],c:PAL.woodD});for(let i=0;i<7;i++)g.add(K.oct(.13),{p:[-.5+g.rnd()*1,1.02+g.rnd()*.1,-.3+g.rnd()*.6],c:FR,c2:FRL,ch:'g',jit:0});});
-b.group({p:[-1.75,0,-.75],r:[.28,.9,0]},g=>{for(const sd of[1,-1])g.add(K.box(.07,2.5,.07),{p:[sd*.24,1.25,0],c:PAL.wood});for(let i=0;i<5;i++)g.add(K.box(.5,.05,.06),{p:[0,.4+i*.45,0],c:PAL.woodL});});
-b.add(K.cyl(.3,.23,.4,8),{p:[.9,.2,2.6],c:PAL.rope,c2:PAL.cream,jit:.05});for(let i=0;i<5;i++)b.add(K.oct(.12),{p:[.8+b.rnd()*.2,.44+b.rnd()*.06,2.5+b.rnd()*.2],c:FR,c2:FRL,ch:'g',jit:0});
-for(let i=0;i<6;i++){const a=b.rnd()*TAU,r=1+b.rnd()*2.6;b.add(K.oct(.11),{p:[Math.sin(a)*r,.1,Math.cos(a)*r-.6],c:FR,c2:FRL,ch:'g',jit:0});}
-return{parts:[{name:'body',b}],bake:{ground:.18,groundH:.7},rad:5};};
 MODELS['vil.mine']=mine1;
-MODELS['vil.verger']=verger1;
 MODELS['vil.taverne']=taverne1;
 }
 {
@@ -12555,18 +12535,6 @@ ly: 10.6,
 col: '#ffb14a',
 d: 'Défis'
 },
-verger: {
-n: 'Verger céleste',
-m: 'vil.verger',
-r: 5.2,
-u: 1,
-up: 1,
-mx: 6,
-act: 'verger',
-ly: 8,
-col: '#9be27a',
-d: 'Provisions'
-},
 fontaine: { n: 'Fontaine', lv: 2, m: 'vil.fontaine', r: 2.4, c: 60 },
 astre: { n: 'Astrolabe', lv: 4, m: 'lob.astre', r: 3.7, c: 120 },
 statue: { n: 'Statue', lv: 3, m: 'set.statue', r: 1, c: 40 },
@@ -12592,8 +12560,21 @@ if (!C.ms.length) delete CAT[k];
 }
 const CATK = Object.keys(CAT),
 VMAX = 140,
-HVK = ['mine', 'musee', 'hall', 'marchand', 'armes', 'verger', 'taverne'];
+HVK = ['mine', 'musee', 'hall', 'marchand', 'armes', 'taverne'];
 if (!Array.isArray(save.vil)) save.vil = [];
+{
+let vgOr = 0;
+for (const B of save.vil)
+if (B && B.t === 'verger') vgOr += [0, 0, 400, 1400, 3900, 8900, 18900][Math.max(1, Math.min(6, B.l || 1))];
+if (save.hv && save.hv.s) delete save.hv.s.verger;
+if (vgOr && !save.dev) {
+save.gold = (save.gold || 0) + vgOr;
+setTimeout(() => {
+toast('Le Verger céleste a été retiré : ' + vgOr + ' or rendu');
+toastT = 6;
+}, 1500);
+}
+}
 save.vil = save.vil.filter(B => B && CAT[B.t] && Number.isFinite(B.x + B.z + B.r)).slice(0, VMAX);
 const vilV = new Map();
 let vilId = 1,
@@ -13279,7 +13260,7 @@ SND.play('place');
 return true;
 }
 let lQuiet = false;
-const TPLOT = { maison: 0, armes: 1, taverne: 2, mine: 3, marchand: 4, musee: 5, verger: 7 };
+const TPLOT = { maison: 0, armes: 1, taverne: 2, mine: 3, marchand: 4, musee: 5 };
 function vilDemo(keep) {
 for (const B of save.vil.slice()) vilDel(B);
 TH.fill(0);
@@ -13436,8 +13417,7 @@ musee: ['Chance de trouver du butin', l => '+' + 10 * (l - 1) + ' points'],
 armes: ["Prix dans l'arbre des armes", l => '−' + 10 * (l - 1) + ' %'],
 marchand: ['Prix du marchand', l => '−' + 10 * (l - 1) + ' %'],
 mine: ['Or céleste produit à chaque partie terminée', l => '+' + MINEG[l] + ' or'],
-taverne: ['Récompense des défis', l => '+' + 25 * (l - 1) + ' %'],
-verger: ['Provisions pour la prochaine partie', l => '+' + (10 + 5 * l) + ' PV']
+taverne: ['Récompense des défis', l => '+' + 25 * (l - 1) + ' %']
 };
 const HVH = 6,
 HVI = 8;
@@ -13447,8 +13427,7 @@ mine: { u: 'or', per: l => MINEG[l] },
 musee: { u: 'or', per: l => 5 * l + 5 * artN() },
 hall: { u: 'éclats', per: l => 20 + 10 * l },
 marchand: { it: 'boost', n: 'Bourse de départ', v: () => BOOST_G, t: v => '+' + v + ' or au départ' },
-armes: { it: 'aff', n: 'Affûtage', v: l => 8 + 2 * l, t: v => '+' + v + ' % de dégâts' },
-verger: { it: 'prov', n: 'Provisions', v: l => 10 + 5 * l, t: v => '+' + v + ' PV' }
+armes: { it: 'aff', n: 'Affûtage', v: l => 8 + 2 * l, t: v => '+' + v + ' % de dégâts' }
 };
 if (!save.hv || typeof save.hv !== 'object' || !save.hv.s || typeof save.hv.s !== 'object')
 save.hv = { t: Date.now(), s: {} };
@@ -13855,7 +13834,7 @@ hasB = t => myVil().some(B => B.t === t);
 function lobSync() {
 ilCheck();
 envSet(1);
-setTxt('lVer', '', 'V13.6');
+setTxt('lVer', '', 'V13.7');
 const cur = tHero;
 {
 const L = save.evo || 1;
@@ -13901,7 +13880,7 @@ welRow('sWel', tWeap, lobSync);
 const P = prepText();
 $('sPrep').textContent = P.length
 ? 'Tu emportes : ' + P.join(' · ') + '.'
-: "Rien à emporter pour l'instant : le marchand, la salle d'armes et le verger te préparent de quoi partir mieux armé.";
+: "Rien à emporter pour l'instant : le marchand et la salle d'armes te préparent de quoi partir mieux armé.";
 }
 LB.sig = '';
 LB.hm = null;
@@ -13960,22 +13939,6 @@ if (!save.demo) {
 save.demo = 1;
 if (!save.vil.length && !window.__nodemo) vilDemo();
 else persist();
-}
-if (!save.vg) {
-save.vg = 1;
-if (save.vil.length && CAT.verger && !hasB('verger') && !window.__nodemo) {
-const p = PLOTS[TPLOT.verger],
-d0 = save.dev;
-save.dev = true;
-const ok = !vilWhy('verger', p.x, p.z) && vilPlace('verger', p.x, p.z, -p.a);
-save.dev = d0;
-if (ok)
-setTimeout(() => {
-toast("Nouveau bâtiment : le Verger céleste, à l'est du village");
-toastT = 6;
-}, 900);
-}
-persist();
 }
 hvGrow();
 ilCheck();
@@ -14077,17 +14040,6 @@ b: 'marchand',
 t: () =>
 "Le Marchand : contre de l'or céleste, une bourse pour ta prochaine partie ou des éclats pour ton héros. Ouvre, puis referme.",
 ok: () => gSeen('shopV')
-},
-{
-b: 'verger',
-in: () => {
-save.hv.s.verger = Math.max(1, save.hv.s.verger || 0);
-delete save.prep.prov;
-hvSync();
-},
-t: () =>
-"Tes bâtiments travaillent pendant tes parties. Une étiquette dorée au-dessus = c'est prêt. Passe devant le Verger : tu ramasses tes provisions, des points de vie pour ta prochaine partie.",
-ok: () => !!save.prep.prov
 },
 {
 b: 'musee',
@@ -14292,12 +14244,6 @@ up('armes') +
 ),
 B('marchand', "Bourse de départ et éclats, contre de l'or céleste. " + up('marchand') + '.'),
 B(
-'verger',
-'Prépare des provisions : des points de vie en plus à la prochaine partie, ' +
-UPD.verger[1](1).replace('+', '') +
-' au niveau 1.'
-),
-B(
 'musee',
 "Ton butin, exposé : entre, approche-toi d'une vitrine ou d'une étoile et touche Action pour voir la pièce au panneau (une forme voilée, une étoile éteinte : pas encore trouvée). Produit de l'or selon tes artefacts. " +
 up('musee') +
@@ -14346,7 +14292,7 @@ HEROS.map(e => EL[e].hero + ' (' + ROLE[e] + ')').join(', ') +
 ["Changer d'arme", "À la salle d'armes, au panneau d'un portail, ou en partie dans la barre d'outils."],
 [
 'Préparatifs',
-"Un seul d'avance chacun : affûtage (salle d'armes), provisions (verger), bourse (marchand). Ils partent avec toi à la prochaine partie."
+"Un seul d'avance chacun : affûtage (salle d'armes) et bourse (marchand). Ils partent avec toi à la prochaine partie."
 ]
 ]
 ],
@@ -14527,7 +14473,7 @@ if (save.boost) L.push('bourse +' + BOOST_G + ' $');
 $('dtPrep').textContent =
 (L.length
 ? 'Tu emportes : ' + L.join(' · ') + '.'
-: "Rien à emporter pour l'instant : monte ton arme à la salle d'armes et ton héros au hall, le verger et la salle d'armes préparent le reste.") +
+: "Rien à emporter pour l'instant : monte ton arme à la salle d'armes et ton héros au hall, la salle d'armes et le marchand préparent le reste.") +
 " L'arbre de " +
 EL[tHero].hero +
 " et l'élément de ses balles comptent aussi ; seule la portée de l'arme ne change pas sur le toit.";
@@ -15066,7 +15012,7 @@ else if (N.k === 'musee') lootOpen();
 else if (N.k === 'shop') shopOpen();
 else if (N.k === 'maison') homeOpen();
 else if (N.k === 'taverne') tavOpen();
-else if (N.k === 'mine' || N.k === 'verger') {
+else if (N.k === 'mine') {
 if (VISIT.on) {
 toast(VISITNO);
 toastT = 3.5;
@@ -15325,8 +15271,7 @@ musee: '#c9a2ff',
 armes: '#ff8a6a',
 shop: '#6fc8ff',
 mine: '#ffe9a8',
-taverne: '#ffb26b',
-verger: '#9be27a'
+taverne: '#ffb26b'
 };
 function lobView() {
 let r = 50;
@@ -16110,9 +16055,7 @@ wEl(tWeap) +
 '|' +
 (save.evo || 1) +
 '|' +
-save.q.map(q => q.p).join() +
-'|' +
-((save.hv.s.verger || 0) >= 1);
+save.q.map(q => q.p).join();
 if (sig !== LB.sig) {
 LB.sig = sig;
 let t1 = '',
@@ -16181,16 +16124,12 @@ EL[wEl(near.w)].n +
 ? "Mine d'étoiles · +" + mineG() + ' or par partie'
 : near.k === 'taverne'
 ? 'Taverne · ' + save.q.filter(q => q.p >= q.n).length + ' défi(s) à réclamer'
-: near.k === 'verger'
-? 'Verger céleste · provisions ' +
-((save.hv.s.verger || 0) >= 1 ? 'prêtes' : 'en préparation')
 : 'Entrer chez toi';
 alt = near.k === 'portal' && !near.G.open;
 if (
 near.B &&
 CAT[near.B.t].up &&
 near.k !== 'mine' &&
-near.k !== 'verger' &&
 near.k !== 'heros' &&
 near.k !== 'vitrine' &&
 near.k !== 'piece'

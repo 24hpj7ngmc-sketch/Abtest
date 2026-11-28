@@ -307,7 +307,7 @@ function lobAct(n) {
   else if (N.k === 'shop') shopOpen();
   else if (N.k === 'maison') homeOpen();
   else if (N.k === 'taverne') tavOpen();
-  else if (N.k === 'mine' || N.k === 'verger') {
+  else if (N.k === 'mine') {
     if (VISIT.on) {
       toast(VISITNO);
       toastT = 3.5;
