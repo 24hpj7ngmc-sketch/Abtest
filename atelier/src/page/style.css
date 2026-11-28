@@ -1180,6 +1180,13 @@ button:focus-visible {
     0 0 0 2px var(--gold),
     0 0 14px rgba(255, 207, 90, 0.45);
 }
+/* à la Taverne : le défi (ou les lignes du renom) devant lequel on a ouvert le panneau */
+#tavB .srow.vu,
+#renB .srow.vu {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 14px rgba(255, 207, 90, 0.45);
+}
 #lootS {
   display: flex;
   gap: 6px;

@@ -304,6 +304,8 @@ function lobAct(n) {
   else if (N.k === 'vitrine') armesVoir(N.w);
   else if (N.k === 'piece') lootOpen(N.p);
   else if (N.k === 'chez') homeOpen(N.ch);
+  else if (N.k === 'defi') tavOpen(N.i);
+  else if (N.k === 'record') renOpen('rec');
   else if (N.k === 'musee') lootOpen();
   else if (N.k === 'shop') shopOpen();
   else if (N.k === 'maison') homeOpen();

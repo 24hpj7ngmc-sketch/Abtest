@@ -92,10 +92,11 @@ const CAT = {
   taverne: {
     n: 'Taverne',
     m: 'vil.taverne',
-    r: 5.6,
+    r: 8.5,
     u: 1,
     up: 1,
     mx: 6,
+    fix: 1,
     lv: 3,
     act: 'taverne',
     ly: 10.6,
@@ -150,7 +151,7 @@ let vilId = 1,
   museeV = null;
 const mdlFor = (C, B) => C.ms[Math.abs(Math.round(B.x * 7 + B.z * 13)) % C.ms.length];
 // un bâtiment améliorable monte jusqu'au niveau `mx` (6) : chaque niveau l'agrandit de 6 % et augmente son bonus
-// fix : le Hall (la cathédrale), la salle d'armes (l'Arsenal), le Musée et la Maison gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
+// fix : le Hall (la cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison et la Taverne gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
 const lvOf = B => Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1)),
   kOf = B => (!CAT[B.t].up || CAT[B.t].fix ? 1 : 1 + 0.06 * (lvOf(B) - 1)),
   rOf = B => CAT[B.t].r * kOf(B),
@@ -637,7 +638,11 @@ function vilView(B) {
     g.userData.cols = pr.col.map(o => vilMonde(B, o[0], o[1]).concat(o[2]));
     g.userData.porte = pr.porte || [0, rOf(B)];
     g.userData.marche = pr.marche || null;
+    // voir : les places d'où l'on regarde quelque chose dedans (à la Taverne : chaque affiche du tableau des défis, le mur des records)
+    g.userData.voir = pr.voir || null;
   }
+  // la Taverne : ses deux toiles peintes (le tableau des défis, le mur des records) et les trophées du manteau (lobby/taverne.js)
+  if (B.t === 'taverne') g.userData.tav = tavVue(B, inn, m.userData.prep);
   // l'Arsenal : les six armes du joueur exposées comme des pièces de collection, chacune sur son présentoir, dans l'élément choisi pour elle :
   // elle tourne lentement sous un cône de lumière de sa couleur, avec son halo et sa plaque ; la forge du fond rougeoie (halo qui palpite)
   if (B.t === 'armes') {
@@ -1075,8 +1080,8 @@ function terrLocks() {
     }
   }
 }
-// la salle d'armes est devenue l'Arsenal (V13.5), le Musée un grand musée (V13.6), la Maison un chez-soi où l'on entre, plus grands qu'avant : un décor resté dans leur emprise est rangé aussi, et son or rendu
-for (const t of ['armes', 'musee', 'maison']) {
+// la salle d'armes est devenue l'Arsenal (V13.5), le Musée un grand musée (V13.6), la Maison un chez-soi, la Taverne une auberge où l'on entre, plus grands qu'avant : un décor resté dans leur emprise est rangé aussi, et son or rendu
+for (const t of ['armes', 'musee', 'maison', 'taverne']) {
   const A = save.vil.find(B => B.t === t);
   if (A) {
     const R = CAT[t].r + 0.4,

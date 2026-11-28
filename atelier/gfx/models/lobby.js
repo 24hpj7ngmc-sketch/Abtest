@@ -1,7 +1,8 @@
 // L'ÎLE CÉLESTE — le lobby : une île qui flotte au-dessus des nuages, où chaque joueur bâtit son village et sculpte son relief.
 // vil.dessous (roche sous l'île), vil.fontaine (bâtiments), lob.astre (astrolabe),
 // lob.butin (les artefacts du musée), lob.banniere, lob.ilot (îlots à la dérive), lob.sceau (chaînes du portail fermé). Le Hall des héros (vil.hall) est dans cathedrale.js,
-// la salle d'armes (vil.armes, l'Arsenal) dans arsenal.js, le Musée (vil.musee, et mus.pieces : le butin exposé, les étoiles des héros) dans musee.js, la Maison (vil.maison, chez toi) dans maison.js.
+// la salle d'armes (vil.armes, l'Arsenal) dans arsenal.js, le Musée (vil.musee, et mus.pieces : le butin exposé, les étoiles des héros) dans musee.js, la Maison (vil.maison, chez toi) dans maison.js,
+// la Taverne (vil.taverne, et tav.trophees : les trophées du manteau) dans taverne.js.
 {
 const {PAL,TAU}=K,PI=Math.PI;
 const MARB=0xe9e4d8,MARBD=0xcfc8ba,NUIT=0x2c3a78,NUITD=0x1c2553,NUITL=0x4a5aa8,ORC=PAL.gold,ROSE=0xe7c7d8;
@@ -136,30 +137,11 @@ const mine1=ctx=>{const b=K.make(461),CR=0x8fd6ff,CRL=0xe6f6ff;
   const N=5;for(let i=0;i<N;i++){const a=-1.9+i*3.8/Math.max(1,N-1),l=.7+b.rnd()*1.1+(i%3===0?.6:0);b.add(K.oct(.3),{p:[Math.sin(a)*3.9,1.5+b.rnd()*1.9,-1+Math.cos(a)*2.3],s:[.8,l*1.5,.8],r:[.5*Math.cos(a),0,-.5*Math.sin(a)],c:CR,c2:CRL,ch:'g',jit:.05});}
   return{parts:[{name:'body',b}],bake:{ground:.18,groundH:.7},rad:5};};
 
-// ---------------------------------------------------------------- vil.taverne : la taverne des défis — auberge à étage en encorbellement, enseigne, tonneaux, table dehors (porte côté +Z)
-const taverne1=ctx=>{const b=K.make(471);
-  SH.blockWall(b,{p:[0,0,2.6],w:7.4,h:2.7,d:.45,rows:5,cols:7});SH.blockWall(b,{p:[0,0,-2.6],w:7.4,h:2.7,d:.45,rows:5,cols:7});for(const sd of[1,-1])SH.blockWall(b,{p:[sd*3.7,0,0],r:[0,PI/2,0],w:5.2,h:2.7,d:.45,rows:5,cols:5});
-  // étage en bois qui déborde, colombages, toit rouge sombre
-  b.add(K.box(8.2,.3,6.4),{p:[0,2.85,0],c:PAL.woodD});b.add(K.box(7.9,2.5,6.1),{p:[0,4.25,0],c:CREPID,c2:CREPI});
-  for(const x of[-3.95,-1.4,1.4,3.95])for(const z of[3.07,-3.07])b.add(K.box(.22,2.5,.1),{p:[x,4.25,z],c:PAL.woodD});for(const z of[3.07,-3.07]){b.add(K.box(8.1,.2,.12),{p:[0,5.45,z],c:PAL.woodD});b.add(K.box(2.6,.14,.1),{p:[-2.7,4.25,z],r:[0,0,.75],c:PAL.wood});b.add(K.box(2.6,.14,.1),{p:[2.7,4.25,z],r:[0,0,-.75],c:PAL.wood});}
-  b.add(K.box(9,2.9,7.2,1,0),{p:[0,6.95,0],c:0x7a2f2a,c2:0xa8473c,jit:.05});b.add(K.box(9.1,.14,.2),{p:[0,8.42,0],c:PAL.woodD});
-  // porte, fenêtres éclairées, cheminée
-  b.add(K.box(1.5,2.2,.16),{p:[0,1.1,2.85],c:PAL.wood,c2:PAL.woodL});b.add(K.box(1.8,.2,.22),{p:[0,2.3,2.85],c:PAL.woodD});b.add(K.box(2,.2,1.1),{p:[0,.1,3.4],c:PAL.stone});
-  for(const q of[[-2.4,1.5,2.86],[2.4,1.5,2.86],[-2.2,4.3,3.1],[0,4.3,3.1],[2.2,4.3,3.1]]){b.add(K.box(1,1,.1),{p:q,c:0xffc56b,ch:'g',jit:0});b.add(K.box(.07,1,.13),{p:q,c:PAL.woodD});b.add(K.box(1,.07,.13),{p:q,c:PAL.woodD});}
-  b.add(K.box(1,3.4,1,.9,.9),{p:[-2.8,8,-1.2],c:PAL.stone,c2:PAL.stoneL});b.add(K.ico(.22,0),{p:[-2.8,9.8,-1.2],c:0xffb347,ch:'g',jit:0});
-  // enseigne à la chope, tonneaux, table et bancs
-  b.add(K.box(.1,.1,1.5),{p:[3.2,3.6,3.6],c:PAL.iron});b.add(K.box(.08,.9,1),{p:[3.2,3,3.9],c:PAL.wood,c2:PAL.woodL});b.add(K.cyl(.2,.17,.4,7),{p:[3.27,3,3.9],c:ORC,ch:'s'});b.add(K.cyl(.2,.2,.08,7),{p:[3.27,3.24,3.9],c:PAL.cream});
-  for(const q of[[-3.2,3.6],[-2.3,3.9],[-2.8,3.75,1]])b.add(K.cyl(.42,.38,.95,9),{p:[q[0],q[2]?1.42:.48,q[1]],c:PAL.wood,c2:PAL.woodL});
-  b.add(K.box(2.2,.12,1),{p:[2.2,.85,4.6],c:PAL.woodL});for(const sd of[1,-1]){b.add(K.box(.14,.85,.9),{p:[2.2+sd*.9,.42,4.6],c:PAL.woodD});b.add(K.box(2.2,.1,.36),{p:[2.2,.48,4.6+sd*.9],c:PAL.wood});}
-  b.add(K.cyl(.1,.09,.2,6),{p:[1.8,1,4.5],c:ORC,ch:'s'});b.add(K.cyl(.1,.09,.2,6),{p:[2.6,1,4.75],c:ORC,ch:'s'});
-  return{parts:[{name:'body',b}],bake:{ground:.18,groundH:.7},rad:5.6};};
-
 
 
 MODELS['vil.marchand']=ctx=>MODELS['set.etal'](ctx);
 
 
 MODELS['vil.mine']=mine1;
-MODELS['vil.taverne']=taverne1;
 
 }

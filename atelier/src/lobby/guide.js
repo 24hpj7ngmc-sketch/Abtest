@@ -103,7 +103,7 @@ const GSTEPS = [
   {
     b: 'taverne',
     t: () =>
-      "La Taverne propose trois défis à la fois, sur l'île ou sur le toit. Un défi réussi se réclame ici, contre de l'or céleste. Ouvre, puis referme.",
+      "La Taverne : entre, les trois défis en cours sont affichés au tableau, sur le mur de droite, et cochés quand ils sont réussis. Approche-toi d'une affiche et touche Action : un défi réussi se réclame là, contre de l'or céleste. Au-dessus de la cheminée, le mur des records et ses trophées. Ouvre, puis referme.",
     ok: () => gSeen('tavV')
   },
   {
@@ -164,7 +164,7 @@ function guideAt(S) {
   if (!S.b) return null;
   const B = gB(S.b),
     u = CAT[B.t].fix && vilV.get(B.id) && vilV.get(B.id).userData;
-  // le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée et la Maison : la colonne de lumière se pose devant leur grande porte (au Musée, au pied des marches)
+  // le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison et la Taverne : la colonne de lumière se pose devant leur grande porte (au Musée, au pied des marches)
   return u && u.porte ? vilMonde(B, u.porte[0], u.porte[1] + 0.6) : gDoor(B, S.side);
 }
 function guideStep() {
@@ -309,7 +309,12 @@ function guideTopics() {
           'mine',
           "Produit de l'or céleste à chaque partie finie : " + MINEG[1] + ' au niveau 1, ' + MINEG[6] + ' au niveau 6.'
         ),
-        B('taverne', "Trois défis à la fois, sur l'île ou sur le toit. " + up('taverne') + '.')
+        B(
+          'taverne',
+          "Trois défis à la fois, sur l'île ou sur le toit : leurs affiches sont au tableau, dans la taverne, cochées quand ils sont réussis. Approche-toi d'une affiche et touche Action pour la réclamer ; devant la cheminée, le mur des records (et ses trophées) ouvre ton renom. " +
+            up('taverne') +
+            '.'
+        )
       ]
     ],
     [

@@ -1,4 +1,4 @@
-// [lobby/taverne.js] La taverne et ses défis ; le panneau du renom.
+// [lobby/taverne.js] La taverne et ses défis ; le panneau du renom ; dans la Taverne où l'on entre, le tableau des défis, le mur des records et les trophées (tavVue, tavTick).
 // ---- taverne : trois défis en cours, qui avancent à chaque partie. On vient y chercher la récompense ; un nouveau défi prend la place.
 // LES DÉFIS COMPTENT LES DEUX PORTAILS : kills, boss, waves, hard, obj se font sur l'île ; zomb, jours, secours sur le toit ; win et hero partout.
 const QT = {
@@ -84,7 +84,10 @@ function qGame(o) {
     q.p = Math.min(q.n, q.p + Math.round(d || 0));
   }
 }
-function tavOpen() {
+// ouvert devant une affiche du tableau (i : son numéro), le panneau met ce défi en valeur ; ouvert par la porte, il ne surligne rien
+let tavVu = null;
+function tavOpen(i) {
+  tavVu = Number.isInteger(i) ? i : null;
   qFill();
   persist();
   $('tavV').hidden = false;
@@ -96,9 +99,11 @@ function tavDraw() {
     .map((q, i) => {
       const done = q.p >= q.n,
         g = Math.round((q.g * tavK()) / 5) * 5;
-      return `<div class="srow"><span><b>${QT[q.k].t(q.n, q.el)}</b><small>${q.p} / ${q.n} · récompense : ${g} or et 10 renom</small></span><button class="${done ? 'solid' : 'ghost'}" data-i="${i}"${done ? '' : ' disabled'}>${done ? 'Réclamer' : 'En cours'}</button></div>`;
+      return `<div class="srow${i === tavVu ? ' vu' : ''}"><span><b>${QT[q.k].t(q.n, q.el)}</b><small>${q.p} / ${q.n} · récompense : ${g} or et 10 renom</small></span><button class="${done ? 'solid' : 'ghost'}" data-i="${i}"${done ? '' : ' disabled'}>${done ? 'Réclamer' : 'En cours'}</button></div>`;
     })
     .join('');
+  const v = $('tavB').querySelector('.vu');
+  if (v && v.scrollIntoView) v.scrollIntoView({ block: 'center' });
   $('tavB')
     .querySelectorAll('button')
     .forEach(
@@ -110,6 +115,7 @@ function tavDraw() {
           save.gold += g;
           save.qd++;
           save.q.splice(+b.dataset.i, 1);
+          tavVu = null;
           qFill();
           persist();
           SND.play('coin');
@@ -125,12 +131,13 @@ $('tavX').onclick = () => {
 $('upX').onclick = () => {
   $('upV').hidden = true;
 };
-// ---- panneau du renom : d'où il vient, et ce que débloque le prochain niveau
-function renOpen() {
+// ---- panneau du renom : d'où il vient, et ce que débloque le prochain niveau. Ouvert devant le mur des records de la Taverne (vu = 'rec'),
+// il met en valeur les records et les défis réussis
+function renOpen(vu) {
   const r = renom(),
     L = save.evo || 1,
-    row = (n, v, d) =>
-      `<div class="srow"><span><b>${n}</b><small>${d}</small></span><span class="gold">${v}</span></div>`;
+    row = (n, v, d, hi) =>
+      `<div class="srow${hi && vu === 'rec' ? ' vu' : ''}"><span><b>${n}</b><small>${d}</small></span><span class="gold">${v}</span></div>`;
   $('renV').hidden = false;
   SND.play('tick');
   const lag = [...new Set(save.vil.filter(o => o.t !== 'hall' && CAT[o.t].up && lvOf(o) < L).map(o => CAT[o.t].n))],
@@ -157,12 +164,281 @@ function renOpen() {
     row(
       'Records',
       r.rec,
-      "Sur l'île, meilleure vague : 3,5 par vague en Normal, 4 en Difficile. Sur le toit : 7 par jour tenu."
+      "Sur l'île, meilleure vague : 3,5 par vague en Normal, 4 en Difficile. Sur le toit : 7 par jour tenu.",
+      1
     ) +
     row('Bâtiments', r.bat, '10 par bâtiment à rôle, 20 par niveau en plus.') +
     row('Héros et armes', r.her, "1 par niveau de héros, 2 par niveau d'arme.") +
-    row('Défis de la taverne', r.def, '10 par défi réussi.') +
+    row('Défis de la taverne', r.def, '10 par défi réussi.', 1) +
     '<p>Le renom est ton score : il ne débloque rien.</p>';
+  const v = $('renB').querySelector('.vu');
+  if (v && v.scrollIntoView) v.scrollIntoView({ block: 'center' });
+}
+// ---- la Taverne où l'on entre : le tableau des défis (trois affiches peintes sur une toile, cochées quand le défi est réussi), le mur des records
+// au-dessus de la cheminée (une seconde toile), les trophées du manteau (tav.trophees : gagnés en métal, sinon en pierre grise). En visite, chacun y voit
+// ses propres défis et records. Les toiles sont peintes au premier coup d'œil (de près), puis refaites seulement quand ce qu'elles montrent change ;
+// celle qu'on regarde (affiche, mur) prend un cadre doré. Appelée à la pose du bâtiment (avant que l'état des défis ne soit chargé) : rien n'y est lu.
+function tavVue(B, inn, pr) {
+  const toile = S => {
+    const cv = document.createElement('canvas');
+    cv.width = 1024;
+    cv.height = 512;
+    const tex = new THREE.CanvasTexture(cv),
+      me = new THREE.Mesh(new THREE.PlaneGeometry(S.w, S.h), new THREE.MeshBasicMaterial({ map: tex }));
+    me.position.set(S.x, S.y, S.z);
+    me.rotation.y = S.ry;
+    inn.add(me);
+    return { cv, tex, me, sig: '' };
+  };
+  return { B, inn, D: pr.defis ? toile(pr.defis) : null, R: pr.records ? toile(pr.records) : null, tro: null, tk: '' };
+}
+// les trophées gagnés : l'île en Normal, l'île en Difficile, le toit, les défis
+function tavTro() {
+  const r = save.rec || {};
+  return [r.normal > 0, r.hard > 0, r.toit > 0, save.qd > 0].map(v => (v ? 1 : 0));
+}
+// ce que dit une affiche du tableau (l'étiquette, devant elle)
+function tavLab(i) {
+  const q = (save.q || [])[i];
+  if (!q || !QT[q.k])
+    return 'Tableau des défis · ' + (hasB('taverne') ? 'un nouveau défi arrive' : 'pose ta propre taverne');
+  return QT[q.k].t(q.n, q.el) + (q.p >= q.n ? ' · réussi !' : ' · ' + q.p + ' / ' + q.n);
+}
+const tavLieu = k =>
+  k === 'zomb' || k === 'jours' || k === 'secours'
+    ? 'SUR LE TOIT'
+    : k === 'win' || k === 'hero'
+      ? 'PARTOUT'
+      : "SUR L'ÎLE";
+// le tableau : le liège, l'en-tête, trois affiches de parchemin (lieu, défi, barre d'avancement, récompense ; tampon vert « RÉUSSI » et coche quand il l'est)
+function tavDefis(T, vu) {
+  const g = T.cv.getContext('2d');
+  let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = '#8e6238';
+  g.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 900; i++) {
+    g.fillStyle = rnd() < 0.5 ? 'rgba(70,42,20,.35)' : 'rgba(210,165,112,.3)';
+    g.fillRect(rnd() * 1024, rnd() * 512, 3 + rnd() * 5, 2 + rnd() * 3);
+  }
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = '#3e2818';
+  g.fillRect(0, 0, 1024, 66);
+  g.fillStyle = '#ffcf5a';
+  g.font = "700 42px 'Chakra Petch',sans-serif";
+  g.fillText('DÉFIS DE LA TAVERNE', 512, 35);
+  for (let i = 0; i < 3; i++) {
+    const q = (save.q || [])[i],
+      on = q && QT[q.k],
+      ok = on && q.p >= q.n,
+      w = 296,
+      h = 372,
+      top = -h / 2;
+    g.save();
+    g.translate(30 + i * 333 + w / 2, 84 + h / 2);
+    g.rotate([-0.022, 0.016, -0.012][i]);
+    if (vu === i) {
+      g.shadowColor = '#ffd27a';
+      g.shadowBlur = 34;
+      g.fillStyle = '#ffd27a';
+      g.fillRect(-w / 2 - 9, top - 9, w + 18, h + 18);
+      g.shadowBlur = 0;
+    }
+    g.fillStyle = on ? (ok ? '#f4ecd0' : '#f1e3c2') : '#c9bb98';
+    g.fillRect(-w / 2, top, w, h);
+    g.strokeStyle = 'rgba(122,74,38,.55)';
+    g.lineWidth = 3;
+    g.strokeRect(-w / 2 + 9, top + 9, w - 18, h - 18);
+    g.fillStyle = '#b8322a';
+    g.beginPath();
+    g.arc(0, top + 18, 11, 0, 7);
+    g.fill();
+    if (on) {
+      g.fillStyle = '#8a5a2e';
+      g.font = "700 22px 'Barlow',sans-serif";
+      g.fillText(tavLieu(q.k), 0, top + 52);
+      g.fillStyle = '#33210f';
+      g.font = "700 33px 'Barlow',sans-serif";
+      const ls = musLignes(g, QT[q.k].t(q.n, q.el), w - 44).slice(0, 4),
+        y0 = top + 138 - (ls.length - 1) * 19;
+      ls.forEach((l, j) => g.fillText(l, 0, y0 + j * 38));
+      const by = h / 2 - 116,
+        bw = w - 64,
+        rec = Math.round((q.g * tavK()) / 5) * 5 + ' or · 10 renom';
+      if (!ok) {
+        // en cours : la barre d'avancement, le compte, la récompense
+        g.fillStyle = 'rgba(60,40,20,.22)';
+        g.fillRect(-bw / 2, by, bw, 24);
+        g.fillStyle = '#e0962e';
+        g.fillRect(-bw / 2, by, bw * Math.min(1, q.p / q.n), 24);
+        g.strokeStyle = '#33210f';
+        g.lineWidth = 2;
+        g.strokeRect(-bw / 2, by, bw, 24);
+        g.fillStyle = '#33210f';
+        g.font = "700 30px 'Barlow',sans-serif";
+        g.fillText(q.p + ' / ' + q.n, 0, by + 52);
+        g.fillStyle = '#8a5a2e';
+        g.font = "600 23px 'Barlow',sans-serif";
+        g.fillText(rec, 0, by + 86);
+      } else {
+        // réussi : la coche verte dans le coin, le tampon « RÉUSSI » à la place de la barre, « à réclamer »
+        g.save();
+        g.translate(w / 2 - 40, top + 40);
+        g.strokeStyle = 'rgba(46,140,62,.95)';
+        g.fillStyle = 'rgba(46,140,62,.16)';
+        g.lineWidth = 5;
+        g.beginPath();
+        g.arc(0, 0, 26, 0, 7);
+        g.fill();
+        g.stroke();
+        g.lineWidth = 8;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(-12, 1);
+        g.lineTo(-3, 11);
+        g.lineTo(14, -11);
+        g.stroke();
+        g.restore();
+        g.save();
+        g.translate(0, by + 18);
+        g.rotate(-0.12);
+        g.strokeStyle = 'rgba(46,140,62,.9)';
+        g.lineWidth = 5;
+        g.strokeRect(-112, -30, 224, 60);
+        g.fillStyle = 'rgba(46,140,62,.95)';
+        g.font = "700 42px 'Chakra Petch',sans-serif";
+        g.fillText('RÉUSSI', 0, 2);
+        g.restore();
+        g.fillStyle = '#2e7a3a';
+        g.font = "700 25px 'Barlow',sans-serif";
+        g.fillText('à réclamer : ' + rec.replace(' · 10 renom', ''), 0, by + 76);
+      }
+    } else {
+      g.fillStyle = '#6a5a40';
+      g.font = "700 34px 'Barlow',sans-serif";
+      g.fillText('PAS DE DÉFI', 0, -20);
+      g.font = "600 24px 'Barlow',sans-serif";
+      musLignes(g, hasB('taverne') ? 'Un nouveau défi arrive' : 'Pose ta propre taverne pour en recevoir', w - 50)
+        .slice(0, 2)
+        .forEach((l, j) => g.fillText(l, 0, 24 + j * 30));
+    }
+    g.restore();
+  }
+  g.fillStyle = '#3e2818';
+  g.fillRect(0, 474, 1024, 38);
+  g.fillStyle = '#f1e3c2';
+  g.font = "600 25px 'Barlow',sans-serif";
+  g.fillText(
+    'Défis réussis : ' + (save.qd || 0) + ' · un défi réussi se réclame ici, un nouveau prend sa place',
+    512,
+    494,
+    990
+  );
+  T.tex.needsUpdate = true;
+}
+// une étoile à cinq branches (le mur des records)
+function tavEtoile(g, x, y, r) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = (i * Math.PI) / 5,
+      q = i % 2 ? r * 0.45 : r;
+    g.lineTo(x + Math.sin(a) * q, y - Math.cos(a) * q);
+  }
+  g.closePath();
+  g.fill();
+}
+// le mur des records : bois sombre veiné, cadre d'or, les records de l'île et du toit, les défis réussis
+function tavRecords(T, vu) {
+  const g = T.cv.getContext('2d'),
+    r = save.rec || {},
+    L = [
+      ["L'Île des Cinq · Normal", r.normal ? 'vague ' + r.normal + ' / ' + BALN.waves : '—'],
+      ["L'Île des Cinq · Difficile", r.hard ? 'vague ' + r.hard : '—'],
+      ['Dernier Toit', r.toit ? r.toit + (r.toit > 1 ? ' jours' : ' jour') : '—'],
+      ['Défis réussis', String(save.qd || 0)]
+    ];
+  g.fillStyle = '#3a2414';
+  g.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 26; i++) {
+    g.strokeStyle = i % 2 ? 'rgba(90,58,34,.5)' : 'rgba(30,18,10,.45)';
+    g.lineWidth = 2 + (i % 3);
+    g.beginPath();
+    g.moveTo(0, 10 + i * 19.5);
+    g.bezierCurveTo(300, i * 19.5 + 14 * Math.sin(i), 700, i * 19.5 - 12 * Math.cos(i * 1.7), 1024, 12 + i * 19.5);
+    g.stroke();
+  }
+  if (vu) {
+    g.shadowColor = '#ffd27a';
+    g.shadowBlur = 30;
+  }
+  g.strokeStyle = vu ? '#ffe08a' : '#c9952a';
+  g.lineWidth = vu ? 14 : 10;
+  g.strokeRect(12, 12, 1000, 488);
+  g.shadowBlur = 0;
+  g.textBaseline = 'middle';
+  g.textAlign = 'center';
+  g.fillStyle = '#ffcf5a';
+  g.font = "700 72px 'Chakra Petch',sans-serif";
+  g.fillText('RECORDS', 512, 78);
+  for (const sd of [1, -1]) tavEtoile(g, 512 + sd * 215, 76, 24);
+  L.forEach((q, i) => {
+    const y = 180 + i * 86;
+    g.fillStyle = 'rgba(255,207,90,.18)';
+    g.fillRect(50, y + 38, 924, 2);
+    g.textAlign = 'left';
+    g.fillStyle = '#efe2c6';
+    g.font = "600 46px 'Barlow',sans-serif";
+    g.fillText(q[0], 56, y);
+    g.textAlign = 'right';
+    g.fillStyle = q[1] === '—' ? '#9a8a70' : '#ffcf5a';
+    g.font = "700 50px 'Chakra Petch',sans-serif";
+    g.fillText(q[1], 968, y);
+  });
+  T.tex.needsUpdate = true;
+}
+// chaque image, de près (moins de 60 m) : l'intérieur est dessiné, les toiles et les trophées suivent ; de loin, rien de l'intérieur n'est dessiné
+function tavTick(u, g) {
+  const o = u.tav,
+    vu = Math.hypot(LB.x - g.position.x, LB.z - g.position.z) < 60,
+    nd = u.m.userData.nodes,
+    N = LB.near && LB.near.B === o.B ? LB.near : null,
+    vd = N && N.k === 'defi' ? N.i : -1,
+    vr = N && N.k === 'record' ? 1 : 0;
+  for (const k of ['dedans', 'feu', 'patron']) if (nd[k]) nd[k].visible = vu;
+  if (o.D) o.D.me.visible = vu;
+  if (o.R) o.R.me.visible = vu;
+  if (o.tro) o.tro.visible = vu;
+  if (!vu) return;
+  const q = save.q || [],
+    r = save.rec || {},
+    sd =
+      q.map(x => (x ? x.k + x.n + '/' + x.p + (x.el || '') : '')).join() +
+      '|' +
+      (save.qd || 0) +
+      '|' +
+      tavK() +
+      '|' +
+      hasB('taverne') +
+      '|' +
+      vd,
+    sr = [r.normal || 0, r.hard || 0, r.toit || 0, save.qd || 0, vr].join(),
+    t = tavTro(),
+    tk = t.join('');
+  if (o.D && sd !== o.D.sig) {
+    o.D.sig = sd;
+    tavDefis(o.D, vd);
+  }
+  if (o.R && sr !== o.R.sig) {
+    o.R.sig = sr;
+    tavRecords(o.R, vr);
+  }
+  if (tk !== o.tk) {
+    if (o.tro) o.inn.remove(o.tro);
+    o.tro = mdlOf('tav.trophees', { t }, tk, { cast: false });
+    o.inn.add(o.tro);
+    o.tk = tk;
+  }
 }
 $('renX').onclick = () => {
   $('renV').hidden = true;
