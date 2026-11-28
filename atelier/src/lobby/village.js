@@ -1,4 +1,4 @@
-// [lobby/village.js] Le village : catalogue des bâtiments (CAT), poser, ranger, améliorer, recaler sur le sol, village de départ ; les pièces exposées au Musée (musExpo, musPlaques).
+// [lobby/village.js] Le village : catalogue des bâtiments (CAT), poser, ranger, améliorer, recaler sur le sol, village de départ ; les pièces exposées au Musée (musExpo, musPlaques) ; chez toi, à la Maison (chezLab, chezIle : la maquette de l'île, chezToiles : les portraits, chezTick).
 // ---- le village : tout ce que le joueur pose sur son île. Les cinq bâtiments à rôle sont uniques et gratuits ; les décors coûtent de l'or céleste (rendu si on les range).
 const LOOT = [
   ['feu', 'Corne de braise', 'Sur un boss de Feu.'],
@@ -28,10 +28,11 @@ const CAT = {
   maison: {
     n: 'Maison',
     m: 'vil.maison',
-    r: 4.6,
+    r: 8.2,
     u: 1,
     up: 1,
     mx: 6,
+    fix: 1,
     act: 'maison',
     ly: 7.6,
     col: '#ffd9a0',
@@ -147,7 +148,7 @@ let vilId = 1,
   museeV = null;
 const mdlFor = (C, B) => C.ms[Math.abs(Math.round(B.x * 7 + B.z * 13)) % C.ms.length];
 // un bâtiment améliorable monte jusqu'au niveau `mx` (6) : chaque niveau l'agrandit de 6 % et augmente son bonus
-// fix : le Hall (la cathédrale), la salle d'armes (l'Arsenal) et le Musée gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
+// fix : le Hall (la cathédrale), la salle d'armes (l'Arsenal), le Musée et la Maison gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
 const lvOf = B => Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1)),
   kOf = B => (!CAT[B.t].up || CAT[B.t].fix ? 1 : 1 + 0.06 * (lvOf(B) - 1)),
   rOf = B => CAT[B.t].r * kOf(B),
@@ -330,6 +331,263 @@ function musExpo(o) {
     musPlaques(o);
   }
 }
+// ---- la Maison, chez toi : les cinq objets du panneau (le lit, le coffre, le phonographe, l'établi, la maquette de l'île) se regardent et ouvrent le panneau
+// sur leur ligne ; le feu crépite, le disque tourne quand le son est activé, la lampe de l'établi s'allume en mode dev, la maquette suit le relief de l'île
+// et ses bâtiments, les portraits suivent tes héros (celui que tu incarnes au-dessus de la cheminée). En visite, chacun voit ses réglages et ses héros.
+const CHEZN = {
+    lit: 'Ton lit',
+    or: 'Ton coffre',
+    snd: 'Le phonographe',
+    dev: "L'établi",
+    flat: "La maquette de l'île"
+  },
+  chezM = new THREE.MeshLambertMaterial({ vertexColors: true }),
+  chezImg = new Map();
+function chezLab(k) {
+  const b = bonus('maison');
+  return (
+    CHEZN[k] +
+    ' · ' +
+    (k === 'lit'
+      ? "c'est ici que tu te réveilles"
+      : k === 'or'
+        ? b
+          ? '+' + 10 * b + " % d'or céleste en partie"
+          : "l'or céleste de tes parties"
+        : k === 'snd'
+          ? save.snd === false
+            ? 'son coupé'
+            : 'son activé'
+          : k === 'dev'
+            ? save.dev
+              ? 'mode dev activé'
+              : 'mode dev désactivé'
+            : 'son relief, ses bâtiments')
+  );
+}
+// la maquette : toute l'île sur une grille de 24 × 24, en couleurs (eau, herbe, roche, neige), la montagne comprise,
+// et un petit bloc à la couleur de chaque bâtiment (la flèche du Hall au milieu) et des portails ;
+// refaite seulement quand le relief, le rayon de l'île ou les bâtiments changent (regardé une fois par seconde)
+function chezIle(o) {
+  const N = 24,
+    R = RI,
+    s = o.mq[3] / R,
+    H = [],
+    pt = (i, j) => {
+      let x = -R + (2 * R * i) / N,
+        z = -R + (2 * R * j) / N;
+      const r = Math.hypot(x, z);
+      if (r > R) {
+        x *= R / r;
+        z *= R / r;
+      }
+      return [x, z];
+    };
+  let hm = 0;
+  for (let j = 0; j <= N; j++)
+    for (let i = 0; i <= N; i++) {
+      const [x, z] = pt(i, j),
+        h = hAt(x, z) * Math.min(1, (R - Math.hypot(x, z)) / (0.06 * R));
+      H.push(h);
+      hm = Math.max(hm, h);
+    }
+  const Bs = save.vil.filter(B => CAT[B.t].up),
+    key =
+      R +
+      '|' +
+      H.map(h => Math.round(h * 4)).join() +
+      '|' +
+      Bs.map(B => B.t + Math.round(B.x) + ',' + Math.round(B.z)).join();
+  if (key === o.ik) return;
+  o.ik = key;
+  const vs = Math.min(s * 1.6, 0.3 / Math.max(1, hm)),
+    pos = [],
+    nor = [],
+    cl = [],
+    c = new THREE.Color(),
+    tri = (A, B, C, col) => {
+      const ux = B[0] - A[0],
+        uy = B[1] - A[1],
+        uz = B[2] - A[2],
+        vx = C[0] - A[0],
+        vy = C[1] - A[1],
+        vz = C[2] - A[2];
+      let nx = uy * vz - uz * vy,
+        ny = uz * vx - ux * vz,
+        nz = ux * vy - uy * vx;
+      const l = Math.hypot(nx, ny, nz) || 1,
+        Q = ny < 0 ? [A, C, B] : [A, B, C],
+        k = ny < 0 ? -1 / l : 1 / l;
+      for (const P of Q) {
+        pos.push(P[0], P[1], P[2]);
+        nor.push(nx * k, ny * k, nz * k);
+        cl.push(col.r, col.g, col.b);
+      }
+    },
+    teinte = h =>
+      c.setHex(
+        h < -0.4 ? 0x3f8fd0 : h < 3 ? 0x6fb257 : h < 9 ? 0x4f8f45 : h < 17 ? 0x8a7a5a : h < 24 ? 0xa59d8a : 0xf4f4f8
+      ),
+    V = (i, j) => {
+      const [x, z] = pt(i, j);
+      return [x * s, H[i + j * (N + 1)] * vs, z * s];
+    },
+    bloc = (x, y, z, w, h, col) => {
+      c.set(col);
+      const C = { r: c.r, g: c.g, b: c.b },
+        q = [
+          [x - w, z - w],
+          [x + w, z - w],
+          [x + w, z + w],
+          [x - w, z + w]
+        ];
+      tri([q[0][0], y + h, q[0][1]], [q[2][0], y + h, q[2][1]], [q[1][0], y + h, q[1][1]], C);
+      tri([q[0][0], y + h, q[0][1]], [q[3][0], y + h, q[3][1]], [q[2][0], y + h, q[2][1]], C);
+      for (let k = 0; k < 4; k++) {
+        const a = q[k],
+          b = q[(k + 1) % 4],
+          A = [a[0], y, a[1]],
+          B = [b[0], y, b[1]],
+          Bt = [b[0], y + h, b[1]],
+          At = [a[0], y + h, a[1]];
+        // les faces de côté regardent dehors
+        pos.push(...A, ...Bt, ...B, ...A, ...At, ...Bt);
+        const nx = b[1] - a[1],
+          nz = a[0] - b[0],
+          l = Math.hypot(nx, nz) || 1;
+        for (let m = 0; m < 6; m++) {
+          nor.push(nx / l, 0, nz / l);
+          cl.push(C.r * 0.8, C.g * 0.8, C.b * 0.8);
+        }
+      }
+    };
+  for (let j = 0; j < N; j++)
+    for (let i = 0; i < N; i++) {
+      const cx = -R + (2 * R * (i + 0.5)) / N,
+        cz = -R + (2 * R * (j + 0.5)) / N;
+      if (Math.hypot(cx, cz) > R) continue;
+      const a = V(i, j),
+        b = V(i + 1, j),
+        e = V(i + 1, j + 1),
+        f = V(i, j + 1),
+        col = teinte((a[1] + b[1] + e[1] + f[1]) / 4 / vs);
+      tri(a, b, e, col);
+      tri(a, e, f, col);
+    }
+  for (const B of Bs)
+    bloc(
+      B.x * s,
+      hAt(B.x, B.z) * vs,
+      B.z * s,
+      Math.max(0.026, rOf(B) * s * 0.6),
+      B.t === 'hall' ? 0.12 : 0.04,
+      B.t === 'maison' ? '#ffcf5a' : CAT[B.t].col || '#ffffff'
+    );
+  for (const G of LGAMES) bloc(G.x * s, 0, G.z * s, 0.022, 0.07, '#8a5cff');
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3));
+  if (o.ile.geometry) o.ile.geometry.dispose();
+  o.ile.geometry = g;
+  o.tris = pos.length / 9;
+}
+// les portraits : une seule toile (sept cases : ton héros, puis les six), repeinte quand le héros incarné ou l'élément d'un héros change,
+// ou quand un portrait finit de se charger
+function chezToiles(o) {
+  const hs = [tHero].concat(HEROS),
+    key = hs.map(e => hPicK(e)).join() + '|' + o.ok;
+  if (key === o.pk) return;
+  o.pk = key;
+  const g = o.cv.getContext('2d');
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  hs.forEach((e, i) => {
+    const x = i * 128,
+      k = hPicK(e),
+      src = typeof HPHOTO === 'object' ? HPHOTO[k] : '';
+    let im = chezImg.get(k);
+    if (!im && src) {
+      im = new Image();
+      im.onload = () => o.ok++;
+      im.src = src;
+      chezImg.set(k, im);
+    }
+    g.fillStyle = '#2a1e14';
+    g.fillRect(x, 0, 128, 160);
+    g.fillStyle = hc(e);
+    g.globalAlpha = 0.35;
+    g.fillRect(x + 4, 4, 120, 120);
+    g.globalAlpha = 1;
+    if (im && im.complete && im.naturalWidth) g.drawImage(im, x + 4, 4, 120, 120);
+    g.fillStyle = '#3b2a16';
+    g.fillRect(x, 126, 128, 34);
+    g.fillStyle = i ? '#ffe6a6' : hc(e);
+    g.font = "700 22px 'Chakra Petch',sans-serif";
+    g.fillText(EL[e].hero, x + 64, 144, 120);
+  });
+  o.tex.needsUpdate = true;
+}
+// les sept portraits en un seul maillage : chacun prend sa case de la toile, à sa place (repère de la Maison)
+function chezToileG(L) {
+  const pos = [],
+    nor = [],
+    uv = [],
+    ix = [];
+  L.forEach((S, i) => {
+    const [px, py, pz, ry, w, h] = S,
+      c = Math.cos(ry),
+      s = Math.sin(ry);
+    for (const [qx, qy] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1]
+    ]) {
+      pos.push(px + ((qx * w) / 2) * c, py + (qy * h) / 2, pz - ((qx * w) / 2) * s);
+      nor.push(s, 0, c);
+      uv.push((i + (qx > 0 ? 1 : 0)) / 8, qy > 0 ? 1 : 0);
+    }
+    ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(ix);
+  return g;
+}
+// à chaque image : de loin (plus de 60 m) l'intérieur n'est pas dessiné ; près, le feu palpite, le disque tourne, la lampe de l'établi suit le mode dev,
+// la maquette et les portraits suivent l'île et les héros, l'objet regardé prend une lueur
+function chezTick(u, t, dt) {
+  const o = u.chez,
+    g = vilV.get(o.B.id),
+    vu = !!g && Math.hypot(LB.x - g.position.x, LB.z - g.position.z) < 60,
+    nd = u.m.userData.nodes;
+  nd.dedans.visible = nd.feu.visible = nd.disque.visible = o.ile.visible = o.tl.visible = o.feu.visible = vu;
+  if (!vu) {
+    o.glow.visible = o.dl.visible = false;
+    return;
+  }
+  o.feu.material.opacity = 0.5 + 0.14 * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 13.1);
+  o.feu.scale.setScalar(2.5 + 0.25 * Math.sin(t * 5.3));
+  if (save.snd !== false) nd.disque.rotation.y -= dt * 3.4;
+  o.dl.visible = !!save.dev;
+  if (!(t - o.tq < 1)) {
+    o.tq = t;
+    chezIle(o);
+  }
+  chezToiles(o);
+  const P = LB.near && LB.near.k === 'chez' && LB.near.B === o.B && o.C.find(q => q.k === LB.near.ch);
+  if (P && o.vu !== P.k) {
+    o.vu = P.k;
+    o.glow.position.set(P.x, P.y, P.z);
+  }
+  o.k += ((P ? 1 : 0) - o.k) * Math.min(1, dt * 5);
+  o.glow.visible = o.k > 0.02;
+  o.glow.scale.setScalar(1.3 + 0.5 * o.k + Math.sin(t * 2.2) * 0.08);
+  o.glow.material.opacity = 0.42 * o.k;
+}
 // un point du repère d'un bâtiment (x, z) dans le monde (sans échelle : sert au Hall, à l'Arsenal et au Musée, qui ne grandissent pas)
 function vilMonde(B, x, z) {
   const c = Math.cos(B.r),
@@ -502,6 +760,47 @@ function vilView(B) {
     musExpo(o);
     g.userData.mus = o;
     g.userData.pieces = P;
+  }
+  // la Maison : la maquette de l'île sur la table, les portraits, le halo du foyer, la lampe de l'établi, la lueur de l'objet regardé
+  if (B.t === 'maison' && m.userData.prep.chez) {
+    const pr = m.userData.prep,
+      cv = document.createElement('canvas');
+    cv.width = 1024;
+    cv.height = 160;
+    const tex = new THREE.CanvasTexture(cv),
+      tl = new THREE.Mesh(chezToileG(pr.toiles), new THREE.MeshBasicMaterial({ map: tex })),
+      ile = new THREE.Mesh(new THREE.BufferGeometry(), chezM),
+      feu = new THREE.Sprite(glowM(0xff8a3c, 0.6)),
+      dl = new THREE.Sprite(glowM(0xffd27a, 0.7)),
+      glow = new THREE.Sprite(glowM(0xffd27a, 0.45));
+    ile.position.set(pr.mq[0], pr.mq[1], pr.mq[2]);
+    // la maquette garde le nord de l'île, quelle que soit l'orientation de la maison
+    ile.rotation.y = -B.r;
+    feu.position.set(pr.feu[0], pr.feu[1], pr.feu[2]);
+    dl.position.set(pr.devl[0], pr.devl[1], pr.devl[2]);
+    dl.scale.setScalar(1.1);
+    glow.visible = dl.visible = false;
+    for (const q of [tl, ile, feu, dl, glow]) inn.add(q);
+    const o = {
+      B,
+      C: pr.chez,
+      mq: pr.mq,
+      cv,
+      tex,
+      tl,
+      ile,
+      feu,
+      dl,
+      glow,
+      ik: '',
+      pk: '',
+      ok: 0,
+      tq: -9,
+      k: 0,
+      vu: '',
+      tris: 0
+    };
+    g.userData.chez = o;
   }
   if (B.t === 'marchand') {
     const q = m.userData.prep.npc || [0, -0.3],
@@ -774,8 +1073,8 @@ function terrLocks() {
     }
   }
 }
-// la salle d'armes est devenue l'Arsenal (V13.5), le Musée un grand musée (V13.6), plus grands qu'avant : un décor resté dans leur emprise est rangé aussi, et son or rendu
-for (const t of ['armes', 'musee']) {
+// la salle d'armes est devenue l'Arsenal (V13.5), le Musée un grand musée (V13.6), la Maison un chez-soi où l'on entre, plus grands qu'avant : un décor resté dans leur emprise est rangé aussi, et son or rendu
+for (const t of ['armes', 'musee', 'maison']) {
   const A = save.vil.find(B => B.t === t);
   if (A) {
     const R = CAT[t].r + 0.4,

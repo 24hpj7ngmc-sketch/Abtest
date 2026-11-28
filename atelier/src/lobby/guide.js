@@ -120,7 +120,7 @@ const GSTEPS = [
   {
     b: 'maison',
     t: () =>
-      "Améliorer : devant la Maison, deux appuis sur le petit bouton « Améliorer ». Chaque niveau de la Maison augmente l'or céleste gagné. Regarde le prix, puis referme.",
+      "Améliorer : devant la porte de la Maison, deux appuis sur le petit bouton « Améliorer ». Chaque niveau de la Maison augmente l'or céleste gagné, et elle s'embellit : colombages, étage et balcon, tourelle, jardin, manoir. Regarde le prix, puis referme.",
     ok: () => gSeen('upV')
   },
   {
@@ -175,7 +175,7 @@ function guideAt(S) {
   if (!S.b) return null;
   const B = gB(S.b),
     u = CAT[B.t].fix && vilV.get(B.id) && vilV.get(B.id).userData;
-  // le Hall (une cathédrale), la salle d'armes (l'Arsenal) et le Musée : la colonne de lumière se pose devant leur grande porte (au Musée, au pied des marches)
+  // le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée et la Maison : la colonne de lumière se pose devant leur grande porte (au Musée, au pied des marches)
   return u && u.porte ? vilMonde(B, u.porte[0], u.porte[1] + 0.6) : gDoor(B, S.side);
 }
 function guideStep() {
@@ -297,7 +297,12 @@ function guideTopics() {
             up('hall') +
             '.'
         ),
-        B('maison', 'Là où tu te réveilles ; réglages. ' + up('maison') + '.'),
+        B(
+          'maison',
+          "Chez toi, là où tu te réveilles. Entre : ton lit, ton coffre (l'or céleste en plus), le phonographe (le son), l'établi (le mode dev) et la maquette de ton île (la remettre à plat) ; approche-toi de l'un d'eux et touche Action. " +
+            up('maison') +
+            '.'
+        ),
         B(
           'armes',
           "L'arsenal de tes six armes : entre, approche-toi d'une arme exposée et touche Action pour ouvrir ses arbres, choisir son élément et la prendre en main (la porte ouvre l'arme en main). La forge du fond prépare un affûtage (dégâts en plus à la prochaine partie). " +
