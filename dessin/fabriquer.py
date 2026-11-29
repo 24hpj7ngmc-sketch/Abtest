@@ -2,6 +2,7 @@
 # Fabrique la visionneuse 3D du dessinateur : dessin/index.html (Île céleste, le lobby), dessin/toit.html (Dernier Toit), dessin/ile.html (L'Île des Cinq).
 # Chaque page est autonome (un seul fichier) : moteur d'aperçu three-lite + kit K + les modèles du jeu + le code de la visionneuse (dessin/src/).
 # Sources de la visionneuse : src/page.html (squelette), src/style.css, src/js/*.js (dans l'ordre des numéros), src/catalogue.py (la liste des modèles).
+# Les retouches envoyées par le dessinateur (dessin/retouches/*.json) sont injectées dans les trois pages (voir retouches()).
 # Elle fabrique aussi dessin/planche.html, Planche (l'appli de dessin 2D) : src/planche/page.html, style.css, js/*.js (voir planche()).
 # Les modèles viennent des mêmes fichiers, dans le même ordre que pour le jeu (atelier/build.py, jeux/dt/build.py, jeux/ile/build.py).
 # usage : python3 dessin/fabriquer.py        (depuis n'importe où ; rien n'est modifié hors de dessin/)
@@ -32,7 +33,26 @@ def ordre(build_py):
 
 
 def kit_de(dossier):
-    return strip(lire(os.path.join(dossier, 'gfx', 'kit.js')).replace("if(typeof module!=='undefined')module.exports=K;", '')).strip()
+    # le kit du jeu, tel quel ; puis K.make retient sa graine (b.seed) : le mode « Retoucher » de l'Atelier recuit les pièces avec la même graine
+    k = strip(lire(os.path.join(dossier, 'gfx', 'kit.js')).replace("if(typeof module!=='undefined')module.exports=K;", '')).strip()
+    return k + "\nK.make=(m0=>seed=>{const b=m0(seed);b.seed=seed===undefined?1:seed;return b;})(K.make);"
+
+
+def retouches():
+    # les retouches envoyées par le dessinateur (dessin/retouches/*.json, faites dans le mode « Retoucher » de l'Atelier) : l'Atelier les montre à tous
+    # tant que son Claude ne les a pas intégrées au modèle. Un fichier illisible est sauté (avec un avertissement) : il ne doit jamais casser la publication.
+    tout = {}
+    for f in sorted(glob.glob(os.path.join(ICI, 'retouches', '*.json'))):
+        try:
+            d = json.loads(lire(f))
+            cle = d['cle']
+            assert isinstance(cle, str) and isinstance(d.get('variantes'), dict)
+        except Exception as e:
+            print('retouches : fichier sauté, illisible : %s (%s)' % (os.path.relpath(f, ICI), e))
+            continue
+        t = tout.setdefault(cle, {'cle': cle, 'variantes': {}})
+        t['variantes'].update(d['variantes'])
+    return tout
 
 
 def modele(dossier, nom):
@@ -128,6 +148,9 @@ def planche():
 def main():
     tpl = lire(os.path.join(ICI, 'src', 'page.html')).replace('/*@STYLE@*/', lire(os.path.join(ICI, 'src', 'style.css')))
     tpl = tpl.replace('/*@VISIONNEUSE@*/', visionneuse())
+    assert tpl.count('/*@RETOUCHES@*/') == 1
+    ret = retouches()
+    tpl = tpl.replace('/*@RETOUCHES@*/', json.dumps(ret, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
     moteur = lire(os.path.join(A, 'gfx', 'three-lite.js'))
     assert '</script' not in moteur
     for f, cat, gfx, nom in PAGES:
@@ -147,6 +170,8 @@ def main():
             o.write(h)
         n = sum(len(x['items']) for x in c['groupes'])
         print('%s : %d octets · %d entrées dans %d groupes' % (f, len(h.encode('utf-8')), n, len(c['groupes'])))
+    if ret:
+        print('retouches envoyées : ' + ', '.join('%s (%d)' % (k, len(v['variantes'])) for k, v in sorted(ret.items())))
     planche()
 
 

@@ -1,4 +1,5 @@
 // L'état de la visionneuse (S : modèle, niveau, élément, armé…) et la fabrication d'un modèle (fabrique, ctxPour).
+// fabrique() applique les retouches du dessinateur (mode Retoucher, 12-retouche.js), sauf pour la version du jeu.
 const S={jeu:false,it:null,lvl:1,el:'feu',arme:0,cote:false,sel:{},anim:true,ref:true,emp:false,t:0};
 const vue={az:25,el:18,d:10,tx:0,ty:0,tz:0,R:5,cx:0,cy:0,cz:0};
 let courant=[],cache=new Map(),dirty=true,sceneInfo=null;
@@ -10,10 +11,10 @@ function fabrique(k,ctx){
   if(cache.size>40){for(const v of cache.values())dispose(v.o);cache.clear();}
   const f=versionJeu||MODELS[k];if(!f)throw new Error('modèle inconnu : '+k);
   const c2=Object.assign({},ctx);c2.P=K.EL[c2.el]||K.EL.feu;
-  const rec=f(c2),pr=K.prep(rec,rec.bake||{}),o=K.inst(pr),sc=+rec.scale||1;
+  const rec0=f(c2),q=versionJeu?{rec:rec0,etat:null}:retoucherRecette(k,c2,rec0),pr=K.prep(q.rec,rec0.bake||{}),o=K.inst(pr),sc=+rec0.scale||1;
   if(!(pr.tris>0))throw new Error('modèle vide (0 triangle) avec ces réglages');
   if(sc!==1)o.scale.setScalar(sc);
-  r={o,pr,sc,tris:pr.tris,min:pr.min.map(v=>v*sc),max:pr.max.map(v=>v*sc)};
+  r={o,pr,sc,tris:pr.tris,min:pr.min.map(v=>v*sc),max:pr.max.map(v=>v*sc),ret:q.etat};
   cache.set(c,r);return r;
 }
 function dispose(o){o.traverse&&o.traverse(n=>{if(n.geometry&&n.geometry.dispose)n.geometry.dispose();});}

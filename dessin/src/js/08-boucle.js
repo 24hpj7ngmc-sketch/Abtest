@@ -6,5 +6,6 @@ function boucle(now){
   if(S.anim){S.t+=dt;for(const o of courant)K.pose(o,S.t,0,1);dirty=true;}
   if(!dirty||!renderer)return;
   dirty=false;majCam();renderer.render(scene3,cam);placeEtiqs();
+  if(R.on)dessinerCalqueR();
 }
 

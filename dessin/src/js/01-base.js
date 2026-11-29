@@ -1,5 +1,7 @@
 // Constantes et petits outils (formats français, détection iPhone, liste des erreurs). CAT = le catalogue injecté par fabriquer.py.
 const CAT=/*@CAT@*/;
+// les retouches envoyées par le dessinateur (dessin/retouches/*.json), injectées par fabriquer.py : voir 12-retouche.js
+const RETOUCHES_DEPOT=/*@RETOUCHES@*/;
 const $=s=>document.querySelector(s);
 const ELS=['feu','eau','bois','terre','elec','vent'];
 const NOMEL={feu:'Feu',eau:'Eau',bois:'Bois',terre:'Terre',elec:'Élec',vent:'Vent'};

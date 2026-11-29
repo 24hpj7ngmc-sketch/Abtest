@@ -9,6 +9,7 @@ button:active{background:#3a4553}
 button.on{background:var(--or);color:#1a1405;border-color:var(--or);font-weight:700}
 button.gros{font-weight:700}
 #app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+#haut,#edhaut{grid-row:1}#scene{grid-row:2}#bas,#edbas{grid-row:3}
 .barre{display:flex;align-items:center;gap:6px;min-width:0;background:var(--pan);padding:3px 8px}
 #haut{padding-top:calc(3px + env(safe-area-inset-top));padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right));border-bottom:1px solid var(--bord)}
 #bas{padding-bottom:calc(3px + env(safe-area-inset-bottom));padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right));border-top:1px solid var(--bord)}
@@ -38,7 +39,7 @@ button.gros{font-weight:700}
 #fixes button{padding:0;width:var(--bt);display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1}
 /* la liste des modèles : plein écran, elle défile au doigt */
 #liste{position:fixed;inset:0;z-index:20;background:var(--fond);display:flex;flex-direction:column}
-#liste[hidden],#plus[hidden],#phmenu[hidden]{display:none}
+#liste[hidden],#plus[hidden],#phmenu[hidden],#edsheet[hidden]{display:none}
 #lhaut{display:flex;align-items:center;gap:6px;background:var(--pan);border-bottom:1px solid var(--bord);padding:calc(4px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left))}
 #onglets{flex:1;min-width:0;display:flex;gap:4px}
 #onglets a{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;min-height:var(--bt);padding:0 4px;border-radius:10px;color:var(--dim);text-decoration:none;font-weight:600;font-size:14px;text-align:center;line-height:1.1}
@@ -52,19 +53,19 @@ button.gros{font-weight:700}
 #lcorps .items button{text-align:left;min-height:52px;font-size:16px;justify-content:flex-start;display:flex;align-items:center}
 #lcorps .vide{color:var(--dim);padding:24px 4px}
 /* le panneau « Plus » : monte du bas, 70 % de la hauteur au plus, défile */
-#plus,#phmenu{position:fixed;inset:0;z-index:30}
-#pfond,#phfond{position:absolute;inset:0;background:rgba(0,0,0,.45)}
-#pfeuille,#phfeuille{position:absolute;left:0;right:0;bottom:0;max-height:70vh;max-height:70dvh;display:flex;flex-direction:column;background:var(--pan);border-top:1px solid var(--bord);border-radius:16px 16px 0 0}
-#pent,#phent{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 4px 16px}
-#pent b,#phent b{font-size:17px}
-#pferme,#phferme{padding:0;width:var(--bt);font-size:20px}
-#pcorps,#phcorps{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:4px calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px}
-#pcorps button,#pcorps a.lien,#phcorps button{display:flex;align-items:center;justify-content:space-between;min-height:50px;text-align:left;width:100%}
-#pcorps a.lien{padding:0 12px;border-radius:10px;background:var(--pan2);border:1px solid var(--bord);text-decoration:none}
-#pcorps .infos,#pcorps .mode{background:var(--fond);border:1px solid var(--bord);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--dim)}
-#pcorps .infos b,#pcorps .mode b{color:var(--txt)}
+#plus,#phmenu,#edsheet{position:fixed;inset:0;z-index:30}
+#pfond,#phfond,#edsfond{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#pfeuille,#phfeuille,#edsfeuille{position:absolute;left:0;right:0;bottom:0;max-height:70vh;max-height:70dvh;display:flex;flex-direction:column;background:var(--pan);border-top:1px solid var(--bord);border-radius:16px 16px 0 0}
+#pent,#phent,#edsent{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 4px 16px}
+#pent b,#phent b,#edsent b{font-size:17px}
+#pferme,#phferme,#edsferme{padding:0;width:var(--bt);font-size:20px}
+#pcorps,#phcorps,#edscorps{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:4px calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px}
+#pcorps button,#pcorps a.lien,#phcorps button,#edscorps>button,#edscorps a.lien{display:flex;align-items:center;justify-content:space-between;min-height:50px;text-align:left;width:100%}
+#pcorps a.lien,#edscorps a.lien{padding:0 12px;border-radius:10px;background:var(--pan2);border:1px solid var(--bord);text-decoration:none}
+#pcorps .infos,#pcorps .mode,#edscorps .infos,#edscorps .mode{background:var(--fond);border:1px solid var(--bord);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--dim)}
+#pcorps .infos b,#pcorps .mode b,#edscorps .mode b{color:var(--txt)}
 #pcorps .infos div{white-space:pre-line}
-#pcorps .mode ol{margin:6px 0 0;padding-left:20px}
+#pcorps .mode ol,#edscorps .mode ol{margin:6px 0 0;padding-left:20px}
 #phcorps p{margin:2px 4px;color:var(--dim);font-size:14px;line-height:1.45}
 #phcorps button span+span,#pcorps button span+span{color:var(--dim);font-size:14px}
 @media (max-height:520px){
@@ -76,3 +77,35 @@ button.gros{font-weight:700}
 }
 /* téléphone en portrait : la rangée du bas d'un bâtiment (1 à 6, Tous, Photo, Plus) doit tenir sans défiler sur 390 px */
 @media (max-width:430px){#bdessin{width:var(--bt);padding:0;justify-content:center}#bdessin .txt{display:none}#opts{gap:4px}#opts button{min-width:0;padding:0 7px}#opts button.pas{width:33px}#opts .sep{margin:6px 0}#fixes{gap:4px}#fixes button{width:40px}}
+/* le mode Retoucher (12-retouche.js) : ses deux barres remplacent celles de la visionneuse ; un calque dessine les arêtes, les points et les axes */
+#edhaut,#edbas,#edcv,#edinfo{display:none}
+body.retouche #haut,body.retouche #bas{display:none}
+body.retouche #edhaut,body.retouche #edbas{display:flex}
+body.retouche #edcv,body.retouche #edinfo{display:block}
+#edhaut{padding-top:calc(3px + env(safe-area-inset-top));padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right));border-bottom:1px solid var(--bord)}
+#edfini{flex:none;font-weight:700;background:var(--or);color:#1a1405;border-color:var(--or)}
+#edmode{flex:1;min-width:0;display:flex;justify-content:center}
+#edmode button{flex:0 1 96px;min-width:0;padding:0 8px;border-radius:0}
+#edmode button:first-child{border-radius:10px 0 0 10px}#edmode button:last-child{border-radius:0 10px 10px 0;border-left:0}
+#edannule,#edrefait,#edplus{flex:none;padding:0;width:var(--bt);display:flex;align-items:center;justify-content:center;font-size:22px}
+#edhaut svg{width:22px;height:22px}
+button:disabled{opacity:.38}
+#edbas{flex-direction:column;align-items:stretch;gap:4px;padding:4px calc(6px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));border-top:1px solid var(--bord)}
+#edbas .rang{display:flex;gap:4px;min-width:0}
+#edbas .rang button{flex:1 1 0;min-width:0;min-height:48px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:1.1}
+#edbas .rang button[hidden]{display:none}
+#edbas .rang button svg{width:22px;height:22px;flex:none}
+#edbas .rang button.axe{flex:0 0 40px;font-size:18px;font-weight:800}
+.axe.x{color:#ff7373}.axe.y{color:#72d872}.axe.z{color:#74adff}
+.axe.x.on{background:#e5484d;border-color:#e5484d;color:#fff}.axe.y.on{background:#3e9b4f;border-color:#3e9b4f;color:#fff}.axe.z.on{background:#3a7ee8;border-color:#3a7ee8;color:#fff}
+#edcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#edinfo{position:absolute;left:8px;right:8px;top:8px;padding:6px 10px;border-radius:10px;background:rgba(20,23,28,.8);color:#fff;font-size:13px;line-height:1.35;text-align:center;pointer-events:none}
+#edscorps .titreN{display:block;margin:6px 2px 0;font-size:14px}
+#edscorps .nuancier{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+#edscorps .nuancier button{min-width:0;min-height:42px;padding:0;border-radius:10px;border:2px solid rgba(255,255,255,.28)}
+#edscorps label.autre{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 12px;border-radius:10px;background:var(--pan2);border:1px solid var(--bord)}
+#edscorps label.autre input{width:64px;height:36px;border:0;padding:0;background:none}
+#edscorps .infos div{white-space:normal}
+/* en paysage, les deux rangées de l'éditeur tiennent sur une seule ligne */
+@media (orientation:landscape) and (min-width:700px){#edbas{flex-direction:row}#edbas .rang{flex:1 1 auto}#edoutils{flex-grow:1.4}}
+body.retouche #aide{display:none}

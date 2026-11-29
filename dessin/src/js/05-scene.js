@@ -31,6 +31,8 @@ function construireScene(recentrer){
     if(PROP.has(k)&&!S.jeu)$('#nom').textContent='✏️ '+it.n;
     const niveaux=S.cote&&it.t==='bat'?[1,2,3,4,5,6]:[S.lvl];
     recs=niveaux.map(l=>({l,r:fabrique(k,ctxPour(it,l))}));
+    // 🛠 devant le nom : le modèle est montré avec les retouches du dessinateur (mode Retoucher)
+    if(recs.some(q=>q.r.ret==='local'||q.r.ret==='depot'))$('#nom').textContent='🛠 '+$('#nom').textContent;
   }catch(e){
     erreurs.push(it.id+' : '+(e&&e.message||e));
     msg.textContent='Ce modèle ne s’affiche pas : '+(e&&e.message||e);msg.style.display='block';
@@ -75,7 +77,7 @@ function construireScene(recentrer){
   const etqs=recs.length>1?recs.map((q,i)=>({x:q.x,y:q.r.max[1]+.4,z:0,t:'Niv. '+(i+1)})):[];
   if(S.ref)etqs.push({x:repere.position.x,y:1.95,z:0,t:'1,70 m'});
   window.__etq=etqs;buildEtiqs(etqs);
-  sceneInfo={tris:tris[0],trisNiveaux:tris,taille:dim,groupe:it.groupe,cle:cleModele(it)};
+  sceneInfo={tris:tris[0],trisNiveaux:tris,taille:dim,groupe:it.groupe,cle:cleModele(it),retouche:recs[0].r.ret||null};
   markDirty();
 }
 let sceneInfoPrev=0;

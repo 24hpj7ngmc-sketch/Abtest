@@ -24,8 +24,17 @@
     <button id="suiv" aria-label="Modèle suivant">&#9654;</button>
     <button id="bdessin" aria-label="Dessiner"><span aria-hidden="true">&#9999;&#65038;</span><span class="txt">Dessiner</span></button>
   </header>
+  <header id="edhaut" class="barre">
+    <button id="edfini">&#10003; Fini</button>
+    <div id="edmode" role="group" aria-label="Ce que tu touches"><button data-m="objet" class="on">Pièces</button><button data-m="points">Points</button></div>
+    <button id="edannule" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+    <button id="edrefait" aria-label="Rétablir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+    <button id="edplus" aria-label="Plus (envoyer, tout remettre, aide)">&#8943;</button>
+  </header>
   <main id="scene">
     <canvas id="cv"></canvas>
+    <canvas id="edcv"></canvas>
+    <div id="edinfo"></div>
     <div id="etiqs"></div>
     <div id="msg"></div>
     <div id="aide">Un doigt : tourner · deux doigts : zoom</div>
@@ -35,6 +44,24 @@
     <div id="fixes">
       <button id="bphoto" aria-label="Photo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13.5" r="3.4"/></svg></button>
       <button id="bplus" aria-label="Plus d’options">&#8943;</button>
+    </div>
+  </footer>
+  <footer id="edbas" class="barre">
+    <div class="rang" id="edoutils">
+      <button data-o="vue" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Vue</span></button>
+      <button data-o="bouge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3L9 6M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span>Déplacer</span></button>
+      <button data-o="tourne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span>Tourner</span></button>
+      <button data-o="taille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg><span>Taille</span></button>
+      <button data-a="x" class="axe x" aria-label="Axe X (gauche-droite)">X</button><button data-a="y" class="axe y" aria-label="Axe Y (la hauteur)">Y</button><button data-a="z" class="axe z" aria-label="Axe Z (avant-arrière)">Z</button>
+    </div>
+    <div class="rang" id="edactions">
+      <button id="edcoul" class="objet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg><span>Couleur</span></button>
+      <button id="edcopie" class="objet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg><span>Copier</span></button>
+      <button id="edsuppr" class="objet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/></svg><span>Suppr.</span></button>
+      <button id="edforme" class="objet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Forme</span></button>
+      <button id="edtout" class="points" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Tous</span></button>
+      <button id="edaucun" class="points" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/></svg><span>Aucun</span></button>
+      <button id="edmiroir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M9 7L3 17h6zM15 7l6 10h-6z"/></svg><span>Miroir</span></button>
     </div>
   </footer>
 </div>
@@ -62,6 +89,13 @@
       <button id="phsave"><span>Enregistrer la photo</span><span>PNG</span></button>
       <p>« Dessiner par-dessus » ouvre Planche avec cette vue comme calque de référence, prête à placer.</p>
     </div>
+  </div>
+</div>
+<div id="edsheet" hidden>
+  <div id="edsfond"></div>
+  <div id="edsfeuille">
+    <div id="edsent"><b id="edstitre"></b><button id="edsferme" aria-label="Fermer">&#10005;</button></div>
+    <div id="edscorps"></div>
   </div>
 </div>
 <script>/*@MOTEUR@*/</script>

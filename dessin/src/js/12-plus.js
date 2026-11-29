@@ -1,4 +1,4 @@
-// Le panneau « Plus » (monte du bas) : recentrer, animation, repère, emprise, infos, dessiner (Planche), envoyer un dessin, comment ça marche.
+// Le panneau « Plus » (monte du bas) : recentrer, retoucher le modèle (12-retouche.js), animation, repère, emprise, infos, dessiner (Planche), envoyer un dessin, comment ça marche.
 // LIEN_DESSIN est aussi recopié dans Planche (bouton « Envoyer à Frédéric ») par fabriquer.py : garder cette ligne telle quelle.
 const LIEN_DESSIN='https://github.com/24hpj7ngmc-sketch/Abtest/upload/main/dessin/images';
 function ouvrirPlus(){$('#plus').hidden=false;majPlus();}
@@ -9,6 +9,7 @@ function majPlus(){
   const c=$('#pcorps');if(!c||$('#plus').hidden||!S.it)return;
   const st=c.scrollTop;c.innerHTML='';const it=S.it;
   c.appendChild(bouton('Recentrer la vue',false,()=>{recentrerVue();fermerPlus();}));
+  {const b=bouton('🛠 Retoucher ce modèle (pièces et points)',false,()=>entrerRetouche());b.id='bretouche';b.disabled=!renderer||!!(sceneInfo&&sceneInfo.erreur);c.appendChild(b);}
   // un modèle que le dessinateur propose de changer : comparer avec la version du jeu
   let kp=null;try{kp=cleModele(it);}catch(e){}
   if(kp&&PROP.has(kp)&&typeof MODELS_JEU!=='undefined'&&MODELS_JEU[kp])
@@ -18,7 +19,7 @@ function majPlus(){
   if(it.r)c.appendChild(bouton('Emprise au sol : '+(S.emp?'oui':'non'),S.emp,()=>{S.emp=!S.emp;afficher(it,{recentrer:false,nohash:true});}));
   const inf=document.createElement('div');inf.className='infos';
   inf.innerHTML='<b>Infos</b>';
-  const l=document.createElement('div');l.textContent=(S.stats||'')+(it.info?'\n'+it.info:'')+'\nSens : '+sens(it)+'\nGroupe : '+it.groupe+(typeof PROPOS_ERR!=='undefined'&&PROPOS_ERR.length?'\nPropositions en erreur : '+PROPOS_ERR.join(' · '):'');inf.appendChild(l);
+  const l=document.createElement('div');l.textContent=(S.stats||'')+(it.info?'\n'+it.info:'')+'\nSens : '+sens(it)+'\nGroupe : '+it.groupe+(typeof PROPOS_ERR!=='undefined'&&PROPOS_ERR.length?'\nPropositions en erreur : '+PROPOS_ERR.join(' · '):'')+(sceneInfo&&sceneInfo.retouche?'\nRetouches : '+{local:'les tiennes, gardées sur ce téléphone (🛠)',depot:'celles que tu as envoyées (🛠)',ancien:'anciennes, plus appliquées (le modèle a changé)'}[sceneInfo.retouche]:'');inf.appendChild(l);
   c.appendChild(inf);
   c.appendChild(bouton('✏︎ Dessiner (Planche, dessin 2D)',false,()=>versPlanche()));
   const a=document.createElement('a');a.className='lien';a.href=LIEN_DESSIN;a.target='_blank';a.rel='noopener';a.innerHTML='<span>Envoyer un dessin</span><span>&#8599;</span>';

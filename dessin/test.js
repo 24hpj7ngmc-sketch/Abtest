@@ -2,7 +2,7 @@
 // Test de la visionneuse : charge chaque page, affiche chaque modèle de la liste (bâtiments : niveaux 1 et 6 et les six côte à côte ;
 // héros : deux éléments, nus et armés ; armes et créatures élémentaires : deux éléments ; choix supplémentaires : toutes les combinaisons),
 // vérifie qu'il n'y a aucune erreur de page ni de shader, essaie l'interface comme sur un iPhone 13, puis Planche (dessin/planche.html)
-// comme sur un Pixel 7 (dessin/test-planche.js), et finit par « N OK, M ratés ».
+// comme sur un Pixel 7 (dessin/test-planche.js), le mode Retoucher comme sur un Pixel 7 (dessin/test-retouche.js), et finit par « N OK, M ratés ».
 //   export NODE_PATH=/opt/npm-tools/node_modules ; python3 dessin/fabriquer.py ; node dessin/test.js
 const { chromium, devices } = require('playwright');
 const path = require('path');
@@ -251,6 +251,17 @@ function cas(it) {
     }
   });
   console.log('Planche : ' + (ok + rates - avantPlanche) + ' vérifications');
+  // le mode Retoucher de l'Atelier (pièces, points, miroir, envoi) comme sur un téléphone Android : dessin/test-retouche.js
+  console.log('Retoucher : Chromium avec le profil Pixel 7 (portrait et paysage)');
+  const avantRetouche = ok + rates;
+  await require('./test-retouche.js')(chromium, ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], (nom, cond, detail) => {
+    if (cond) ok++;
+    else {
+      rates++;
+      console.log('RATÉ ' + nom + (detail ? ' (' + detail + ')' : ''));
+    }
+  });
+  console.log('Retoucher : ' + (ok + rates - avantRetouche) + ' vérifications');
   await b.close();
   console.log(ok + ' OK, ' + rates + ' ratés (' + Math.round((Date.now() - t0) / 1000) + ' s)');
   process.exit(rates ? 1 : 0);
