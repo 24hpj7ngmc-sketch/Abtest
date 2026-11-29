@@ -134,9 +134,9 @@ function cas(it) {
     await p.waitForFunction(() => window.VIS && window.VIS.info);
     const vp = p.viewportSize();
     verifie('la page ne défile pas', await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1));
-    // les deux barres : boutons d'au moins 44 px
-    const petits = await p.evaluate(() => [...document.querySelectorAll('#haut button,#bas button')].filter(b => b.offsetParent && (b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5)).map(b => b.id || b.textContent));
-    verifie('boutons des barres >= 44 px', petits.length === 0, petits.join(','));
+    // les deux barres : boutons d'au moins 44 px de haut et 32 px de large (les niveaux 1 à 6 sont serrés en portrait pour tenir sur 390 px)
+    const petits = await p.evaluate(() => [...document.querySelectorAll('#haut button,#bas button')].filter(b => b.offsetParent && (b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 32)).map(b => b.id || b.textContent));
+    verifie('boutons des barres : 44 px de haut, 32 de large au moins', petits.length === 0, petits.join(','));
     // la liste : s'ouvre, défile jusqu'au dernier groupe
     await tape('#bmod');
     verifie('la liste s\'ouvre', await p.locator('#liste').isVisible());
