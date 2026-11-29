@@ -4,10 +4,11 @@ window.addEventListener('resize',()=>{taille();});
 window.addEventListener('orientationchange',()=>setTimeout(()=>{taille();recentrerVue();},250));
 window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');}};
 taille();
-const h0=lireHash();
+const h0=lireHash()||lireHash(dernierSauve());
 const premier=h0?h0.it:TOUS[0];
 try{afficher(premier,h0?Object.assign({},h0.opts):{recentrer:true,nohash:true});}catch(e){erreurs.push(String(e.message));}
 if(!h0){S.anim=true;}
 taille();recentrerVue();
-setTimeout(()=>{$('#aide').style.opacity=0;},5000);
+// l'aide : 3 secondes au tout premier lancement seulement
+try{if(!localStorage.getItem('atelier.aide')){localStorage.setItem('atelier.aide','1');const a=$('#aide');a.style.opacity=1;setTimeout(()=>{a.style.opacity=0;},3000);}}catch(_){}
 requestAnimationFrame(boucle);

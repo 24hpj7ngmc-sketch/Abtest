@@ -1,29 +1,30 @@
-// Les boutons de réglage (niveau, élément, armé, animation, repère, choix en liste).
+// La rangée du bas : seulement ce qui sert au modèle affiché (niveaux, éléments, armé, choix en liste) ; Photo et « Plus » à droite.
 function bouton(txt,on,fn,cls){const b=document.createElement('button');b.textContent=txt;if(on)b.classList.add('on');if(cls)b.className+=' '+cls;b.addEventListener('click',fn);return b;}
-function groupe(titre,...els){const g=document.createElement('div');g.className='grp';const s=document.createElement('span');s.textContent=titre;g.appendChild(s);const r=document.createElement('div');r.className='rang';els.flat().forEach(e=>r.appendChild(e));g.appendChild(r);return g;}
+function sep(){const s=document.createElement('span');s.className='sep';return s;}
 function construireDock(){
-  const d=$('#dock');d.innerHTML='';const it=S.it;
-  d.appendChild(groupe('Modèles et vue',bouton('Liste des modèles',false,ouvrirListe,'gros'),bouton('Recentrer',false,recentrerVue),bouton('Photo',false,photo,'gros')));
+  const d=$('#opts');d.innerHTML='';const it=S.it;
   if(it.t==='bat'||it.t==='niv'){
-    const mx=it.nmax||6,bs=[];
-    for(let i=1;i<=mx;i++)bs.push(bouton(String(i),!S.cote&&S.lvl===i,()=>afficher(it,{lvl:i,cote:false})));
-    d.appendChild(groupe('Niveau',bs));
-    if(it.t==='bat')d.appendChild(groupe('Comparer',bouton('Les 6 niveaux côte à côte',S.cote,()=>afficher(it,{cote:!S.cote,recentrer:true}))));
+    const mx=it.nmax||6;
+    for(let i=1;i<=mx;i++)d.appendChild(bouton(String(i),!S.cote&&S.lvl===i,()=>afficher(it,{lvl:i,cote:false}),'pas'));
+    if(it.t==='bat')d.appendChild(bouton('Tous',S.cote,()=>afficher(it,{cote:!S.cote,recentrer:true})));
   }
   if(it.t==='hero'||it.t==='arme'||it.t==='el'){
-    d.appendChild(groupe('Élément',ELS.map(e=>{const b=bouton(NOMEL[e],S.el===e,()=>afficher(it,{el:e}),'dot');const i=document.createElement('i');i.style.background=hexc(K.EL[e].main);b.prepend(i);return b;})));
+    for(const e of ELS){
+      const b=bouton('',S.el===e,()=>afficher(it,{el:e}),'dot');b.setAttribute('aria-label',NOMEL[e]);b.title=NOMEL[e];
+      const i=document.createElement('i');i.style.background=hexc(K.EL[e].main);b.appendChild(i);d.appendChild(b);
+    }
   }
-  if(it.t==='hero')d.appendChild(groupe('Équipement',bouton(S.arme?'Armé : oui':'Armé : non',S.arme,()=>afficher(it,{arme:!S.arme}))));
+  if(it.t==='hero'){d.appendChild(sep());d.appendChild(bouton('Armé',!!S.arme,()=>afficher(it,{arme:!S.arme})));}
   for(const s of it.sel||[]){
     const sel=document.createElement('select');sel.setAttribute('aria-label',s.nom);
     for(const v of s.vals){const o=document.createElement('option');o.value=v[0];o.textContent=v[1];if(String(S.sel[s.id])===String(v[0]))o.selected=true;sel.appendChild(o);}
     sel.addEventListener('change',()=>{S.sel[s.id]=sel.value;afficher(it,{sel:{[s.id]:sel.value},recentrer:true});});
-    d.appendChild(groupe(s.nom,sel));
+    d.appendChild(sel);
   }
-  const g=[bouton(S.anim?'Animation : oui':'Animation : non',S.anim,()=>{S.anim=!S.anim;construireDock();markDirty();}),
-    bouton('Repère 1,70 m',S.ref,()=>{S.ref=!S.ref;afficher(it,{recentrer:false});})];
-  if(it.r)g.push(bouton('Emprise',S.emp,()=>{S.emp=!S.emp;afficher(it,{recentrer:false});}));
-  d.appendChild(groupe('Affichage',g));
+  d.style.display=d.children.length?'flex':'none';
+  // la rangée défile si elle déborde : on amène le réglage actif en vue
+  const on=d.querySelector('button.on');if(on)d.scrollLeft=Math.max(0,on.offsetLeft-d.clientWidth/2+on.offsetWidth/2);
+  $('#bas').style.justifyContent='flex-end';
   taille();
 }
-
+$('#bphoto').addEventListener('click',()=>photo());

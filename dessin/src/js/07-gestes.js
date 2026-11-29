@@ -3,7 +3,7 @@ const ptrs=new Map();let dernier=null;
 cv.addEventListener('pointerdown',e=>{
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,sh:e.shiftKey});
-  dernier=mesure();$('#aide').style.opacity=0;
+  dernier=mesure();
 });
 function mesure(){
   const p=[...ptrs.values()];if(!p.length)return null;
@@ -36,5 +36,6 @@ cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();vue.d=Math.max(vue.R*.08,Math.min(vue.R*30,vue.d*Math.exp(e.deltaY*(e.ctrlKey?.01:.0015))));markDirty();},{passive:false});
 cv.addEventListener('dblclick',()=>recentrerVue());
-for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault());
+// pas de zoom de la page sur iPhone : seulement sur le canvas (aucun écouteur global)
+for(const ev of['gesturestart','gesturechange','gestureend'])cv.addEventListener(ev,e=>e.preventDefault());
 

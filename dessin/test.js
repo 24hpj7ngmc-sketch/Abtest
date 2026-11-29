@@ -3,7 +3,7 @@
 // héros : deux éléments, nus et armés ; armes et créatures élémentaires : deux éléments ; choix supplémentaires : toutes les combinaisons),
 // vérifie qu'il n'y a aucune erreur de page ni de shader, et finit par « N OK, M ratés ».
 //   export NODE_PATH=/opt/npm-tools/node_modules ; python3 dessin/fabriquer.py ; node dessin/test.js
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 const path = require('path');
 const PAGES = ['index.html', 'toit.html', 'ile.html'];
 
@@ -83,6 +83,153 @@ function cas(it) {
     if (errs.length) console.log('ERREURS de ' + f + ' :\n' + [...new Set(errs)].join('\n'));
     await p.close();
   }
+  // l'interface comme sur un iPhone 13 (WebKit s'il est installé, sinon Chromium avec le profil iPhone), en portrait puis en paysage
+  let moteur = chromium,
+    nomMoteur = 'Chromium';
+  try {
+    const w = await require('playwright').webkit.launch();
+    await w.close();
+    moteur = require('playwright').webkit;
+    nomMoteur = 'WebKit';
+  } catch (_) {}
+  console.log('interface : ' + nomMoteur + ' avec le profil iPhone 13');
+  const bi = await moteur.launch(nomMoteur === 'Chromium' ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {});
+  for (const profil of ['iPhone 13', 'iPhone 13 landscape']) {
+    const ctx = await bi.newContext(devices[profil]);
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    const verifie = (nom, cond, detail) => {
+      if (cond) ok++;
+      else {
+        rates++;
+        console.log('RATÉ interface ' + profil + ' : ' + nom + (detail ? ' (' + detail + ')' : ''));
+      }
+    };
+    const cdp = nomMoteur === 'Chromium' ? await ctx.newCDPSession(p) : null;
+    // un vrai geste tactile : le doigt glisse vers le haut (événements tactiles envoyés au navigateur) ; sans CDP (WebKit), la molette
+    const glisse = async (x, y, dy, h) => {
+      dy = Math.min(dy, 220, (h || 400) * 0.6);
+      if (cdp) {
+        const y0 = y + dy / 2,
+          y1 = y - dy / 2;
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] });
+        for (let i = 1; i <= 8; i++) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y0 + ((y1 - y0) * i) / 8 }] });
+          await p.waitForTimeout(16);
+        }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      } else {
+        await p.mouse.move(x, y);
+        await p.mouse.wheel(0, dy);
+      }
+      await p.waitForTimeout(120);
+    };
+    const tape = async sel => {
+      const e = p.locator(sel).first();
+      await e.tap();
+      await p.waitForTimeout(250);
+    };
+    await p.goto('file://' + path.join(__dirname, 'index.html'));
+    await p.waitForFunction(() => window.VIS && window.VIS.info);
+    const vp = p.viewportSize();
+    verifie('la page ne défile pas', await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1));
+    // les deux barres : boutons d'au moins 44 px
+    const petits = await p.evaluate(() => [...document.querySelectorAll('#haut button,#bas button')].filter(b => b.offsetParent && (b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5)).map(b => b.id || b.textContent));
+    verifie('boutons des barres >= 44 px', petits.length === 0, petits.join(','));
+    // la liste : s'ouvre, défile jusqu'au dernier groupe
+    await tape('#bmod');
+    verifie('la liste s\'ouvre', await p.locator('#liste').isVisible());
+    const nbG = await p.locator('#lcorps h3').count();
+    const r = await p.evaluate(() => {
+      const r = document.querySelector('#lcorps').getBoundingClientRect();
+      return [r.left + r.width / 2, r.top + r.height / 2, r.height];
+    });
+    for (let i = 0; i < 60; i++) {
+      const avantSt = await p.evaluate(() => document.querySelector('#lcorps').scrollTop);
+      await glisse(r[0], r[1], 400, r[2]);
+      await p.waitForTimeout(150);
+      if (i > 3 && avantSt === (await p.evaluate(() => document.querySelector('#lcorps').scrollTop))) break;
+    }
+    const bas = await p.evaluate(() => {
+      const c = document.querySelector('#lcorps'),h = [...c.querySelectorAll('h3')].pop(),a = h.getBoundingClientRect(),b = c.getBoundingClientRect();
+      return { st: c.scrollTop, vu: a.bottom <= b.bottom + 1 && a.top >= b.top - 1 };
+    });
+    verifie('la liste défile jusqu\'au dernier groupe (' + nbG + ' groupes)', bas.st > 100 && bas.vu, JSON.stringify(bas));
+    await p.locator('#chercher').fill('taverne');
+    await p.waitForTimeout(100);
+    await p.locator('#lcorps button', { hasText: 'Taverne' }).first().tap();
+    await p.waitForTimeout(400);
+    verifie('on choisit un modèle (Taverne)', !(await p.locator('#liste').isVisible()) && (await p.evaluate(() => window.VIS.etat.it.id)) === 'vil.taverne');
+    // les niveaux, « Tous », le modèle suivant
+    await tape('#opts button.pas >> text="3"');
+    verifie('on change de niveau', (await p.evaluate(() => window.VIS.etat.lvl)) === 3);
+    await tape('#opts button >> text="Tous"');
+    verifie('« Tous » : six niveaux côte à côte', await p.evaluate(() => window.VIS.etat.cote && window.VIS.info.trisNiveaux.length === 6));
+    const avant = await p.evaluate(() => window.VIS.etat.it.id);
+    await tape('#suiv');
+    verifie('modèle suivant', (await p.evaluate(() => window.VIS.etat.it.id)) !== avant);
+    await tape('#prec');
+    verifie('modèle précédent', (await p.evaluate(() => window.VIS.etat.it.id)) === avant);
+    // un geste tactile sur la vue : un doigt qui tourne
+    const az0 = await p.evaluate(() => window.VIS.vue.az);
+    if (cdp) {
+      const cx = vp.width / 2,
+        cy = vp.height / 2 - 40;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx + 60, y: cy }] });
+      for (let i = 1; i <= 8; i++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx + 60 - i * 15, y: cy }] });
+        await p.waitForTimeout(16);
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await p.waitForTimeout(300);
+      verifie('un doigt sur la vue fait tourner', (await p.evaluate(() => window.VIS.vue.az)) !== az0);
+      verifie('la page ne défile toujours pas', await p.evaluate(() => document.documentElement.scrollTop === 0 && document.body.scrollTop === 0));
+    }
+    // le panneau « Plus » : s'ouvre, défile, a le lien pour envoyer un dessin
+    await tape('#bplus');
+    verifie('le panneau Plus s\'ouvre', await p.locator('#pfeuille').isVisible());
+    const dim = await p.evaluate(() => {
+      const f = document.querySelector('#pfeuille').getBoundingClientRect(),c = document.querySelector('#pcorps');
+      return { h: f.height, vh: innerHeight, sh: c.scrollHeight, ch: c.clientHeight };
+    });
+    verifie('le panneau Plus fait 70 % de la hauteur au plus', dim.h <= dim.vh * 0.7 + 2, JSON.stringify(dim));
+    const pr = await p.evaluate(() => {
+      const r = document.querySelector('#pcorps').getBoundingClientRect();
+      return [r.left + r.width / 2, r.top + r.height / 2, r.height];
+    });
+    for (let i = 0; i < 4; i++) await glisse(pr[0], pr[1], 600, pr[2]);
+    const stp = await p.evaluate(() => document.querySelector('#pcorps').scrollTop);
+    verifie('le panneau Plus défile', dim.sh > dim.ch && stp > 0, JSON.stringify(Object.assign({ st: stp }, dim)));
+    const lien = await p.evaluate(() => {
+      const a = document.querySelector('#pcorps a.lien');
+      return a && a.href + ' ' + a.target;
+    });
+    verifie('lien « Envoyer un dessin »', lien === 'https://github.com/24hpj7ngmc-sketch/Abtest/upload/dessin/dessin/images _blank', lien);
+    verifie('« Comment ça marche »', (await p.locator('#pcorps .mode li').count()) === 3);
+    await tape('#pferme');
+    verifie('le panneau Plus se ferme', !(await p.locator('#plus').isVisible()));
+    // la photo : sur iPhone, un nouvel onglet avec l'image ; ailleurs un téléchargement
+    const ios = await p.evaluate(() => /iP(hone|ad|od)/.test(navigator.userAgent));
+    if (ios) {
+      const [pop] = await Promise.all([ctx.waitForEvent('page', { timeout: 5000 }).catch(() => null), p.locator('#bphoto').tap()]);
+      let okPhoto = false;
+      if (pop) {
+        await pop.waitForTimeout(300);
+        okPhoto = await pop.evaluate(() => !!document.querySelector('img') && document.querySelector('img').src.startsWith('data:image/png'));
+        await pop.close();
+      }
+      verifie('Photo : nouvel onglet avec l\'image PNG', okPhoto);
+    }
+    // le dernier modèle vu est retenu
+    await p.reload();
+    await p.waitForFunction(() => window.VIS && window.VIS.info);
+    verifie('on rouvre sur le dernier modèle vu', (await p.evaluate(() => window.VIS.etat.it.id)) === avant);
+    verifie('aucune erreur de page (interface)', errs.length === 0, errs.join('|'));
+    await p.screenshot({ path: path.join(process.env.CAPTURES || '/tmp', 'ui-' + profil.replace(/ /g, '-') + '.png') });
+    await ctx.close();
+  }
+  await bi.close();
   await b.close();
   console.log(ok + ' OK, ' + rates + ' ratés (' + Math.round((Date.now() - t0) / 1000) + ' s)');
   process.exit(rates ? 1 : 0);

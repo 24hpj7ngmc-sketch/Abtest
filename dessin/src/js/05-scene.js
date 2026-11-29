@@ -24,7 +24,6 @@ function construireScene(recentrer){
   courant=[];$('#etiqs').innerHTML='';sceneInfo=null;
   const msg=$('#msg');msg.style.display='none';
   $('#nom').textContent=it.n;
-  $('#info').textContent=it.info||it.groupe;
   let recs=[];
   try{
     const k=cleModele(it);
@@ -33,7 +32,7 @@ function construireScene(recentrer){
   }catch(e){
     erreurs.push(it.id+' : '+(e&&e.message||e));
     msg.textContent='Ce modèle ne s’affiche pas : '+(e&&e.message||e);msg.style.display='block';
-    $('#stats').textContent='';sceneInfo={erreur:String(e&&e.message||e)};markDirty();return;
+    S.stats='';sceneInfo={erreur:String(e&&e.message||e)};markDirty();return;
   }
   // écart entre les modèles côte à côte : la plus grande largeur
   let larg=0,prof=0,haut=0;
@@ -69,9 +68,8 @@ function construireScene(recentrer){
   const dim=recs.length>1?null:[recs[0].r.max[0]-recs[0].r.min[0],recs[0].r.max[1]-recs[0].r.min[1],recs[0].r.max[2]-recs[0].r.min[2]];
   let txt;
   if(recs.length>1){txt='Triangles par niveau : '+recs.map((q,i)=>(i+1)+' : '+nb(tris[i])).join(' · ')+'\nTaille (niv. 6) : '+fr(recs[5].r.max[0]-recs[5].r.min[0])+' × '+fr(recs[5].r.max[1]-recs[5].r.min[1])+' × '+fr(recs[5].r.max[2]-recs[5].r.min[2])+' m';}
-  else txt=nb(tris[0])+' triangles · '+fr(dim[0])+' × '+fr(dim[1])+' × '+fr(dim[2])+' m (l × h × p : '+fr(dim[0])+' × '+fr(dim[1])+' × '+fr(dim[2])+')';
   if(recs.length===1)txt=nb(tris[0])+' triangles\nlargeur '+fr(dim[0])+' m · hauteur '+fr(dim[1])+' m · profondeur '+fr(dim[2])+' m';
-  $('#stats').textContent=txt;$('#stats').style.whiteSpace='pre-line';
+  S.stats=txt;majPlus();
   const etqs=recs.length>1?recs.map((q,i)=>({x:q.x,y:q.r.max[1]+.4,z:0,t:'Niv. '+(i+1)})):[];
   if(S.ref)etqs.push({x:repere.position.x,y:1.95,z:0,t:'1,70 m'});
   window.__etq=etqs;buildEtiqs(etqs);

@@ -6,12 +6,15 @@ function ecrireHash(){
   if(S.arme)p.push('arme=1');
   for(const s of S.it.sel||[])p.push(encodeURIComponent(s.id)+'='+encodeURIComponent(S.sel[s.id]));
   try{history.replaceState(null,'','#'+p.join('&'));}catch(_){}
+  // on rouvre sur le dernier modèle vu
+  try{localStorage.setItem('atelier.dernier',p.join('&'));}catch(_){}
 }
-function lireHash(){
-  const h=location.hash.slice(1);if(!h)return null;
+function lireHash(chaine){
+  const h=chaine===undefined?location.hash.slice(1):chaine;if(!h)return null;
   const o={};h.split('&').forEach(x=>{const i=x.indexOf('=');if(i>0)o[decodeURIComponent(x.slice(0,i))]=decodeURIComponent(x.slice(i+1));});
   const it=o.m&&parCle(o.m);if(!it)return null;
   const sel={};for(const s of it.sel||[])if(o[s.id]!==undefined)sel[s.id]=o[s.id];
   return{it,opts:{lvl:o.lvl,el:o.el,arme:o.arme==='1',cote:o.cote==='1',sel,recentrer:true,nohash:true}};
 }
 
+function dernierSauve(){try{return localStorage.getItem('atelier.dernier')||'';}catch(_){return '';}}

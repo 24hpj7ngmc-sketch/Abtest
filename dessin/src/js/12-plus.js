@@ -1,0 +1,27 @@
+// Le panneau « Plus » (monte du bas) : recentrer, animation, repère, emprise, infos, envoyer un dessin, comment ça marche.
+const LIEN_DESSIN='https://github.com/24hpj7ngmc-sketch/Abtest/upload/dessin/dessin/images';
+function ouvrirPlus(){$('#plus').hidden=false;majPlus();}
+function fermerPlus(){$('#plus').hidden=true;}
+// le sens du modèle : de quel côté est sa façade ou son avant
+function sens(it){return it.t==='bat'?'porte et façade côté +Z':(it.az===205||it.az===60)?'l’avant regarde vers −Z':'l’avant regarde vers +Z';}
+function majPlus(){
+  const c=$('#pcorps');if(!c||$('#plus').hidden||!S.it)return;
+  const st=c.scrollTop;c.innerHTML='';const it=S.it;
+  c.appendChild(bouton('Recentrer la vue',false,()=>{recentrerVue();fermerPlus();}));
+  c.appendChild(bouton('Animation : '+(S.anim?'oui':'non'),S.anim,()=>{S.anim=!S.anim;markDirty();majPlus();}));
+  c.appendChild(bouton('Repère 1,70 m : '+(S.ref?'oui':'non'),S.ref,()=>{S.ref=!S.ref;afficher(it,{recentrer:false,nohash:true});}));
+  if(it.r)c.appendChild(bouton('Emprise au sol : '+(S.emp?'oui':'non'),S.emp,()=>{S.emp=!S.emp;afficher(it,{recentrer:false,nohash:true});}));
+  const inf=document.createElement('div');inf.className='infos';
+  inf.innerHTML='<b>Infos</b>';
+  const l=document.createElement('div');l.textContent=(S.stats||'')+(it.info?'\n'+it.info:'')+'\nSens : '+sens(it)+'\nGroupe : '+it.groupe;inf.appendChild(l);
+  c.appendChild(inf);
+  const a=document.createElement('a');a.className='lien';a.href=LIEN_DESSIN;a.target='_blank';a.rel='noopener';a.innerHTML='<span>Envoyer un dessin</span><span>&#8599;</span>';
+  c.appendChild(a);
+  const m=document.createElement('div');m.className='mode';
+  m.innerHTML='<b>Comment ça marche</b><ol><li>Dessine sur papier ou sur tablette.</li><li>Envoie la photo (bouton Envoyer un dessin) et dis à ton Claude quoi en faire.</li><li>Il fabrique le modèle 3D en code. Tu le vois ici une fois validé par Frédéric.</li></ol>';
+  c.appendChild(m);
+  c.scrollTop=st;
+}
+$('#bplus').addEventListener('click',ouvrirPlus);
+$('#pferme').addEventListener('click',fermerPlus);
+$('#pfond').addEventListener('click',fermerPlus);

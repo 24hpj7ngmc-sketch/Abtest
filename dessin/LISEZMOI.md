@@ -100,6 +100,13 @@ Dans `dessin/images/` :
 
 Noms : minuscules, sans accent, sans espace, tirets (`ondine-victoire.png`). Format **PNG ou JPG**, **≤ 1 Mo** chacun (réduis-les sinon), **portraits carrés d'au moins 512 × 512 px**, fond uni ou transparent. **Elles n'entrent dans le jeu qu'après branchement par le Claude de Frédéric** : les déposer ici ne change rien au jeu. Note chaque lot dans `JOURNAL.md`.
 
+**Comment les vrais dessins arrivent.** Le dessinateur prend son dessin en photo avec son téléphone et le dépose lui-même par le bouton **« Envoyer un dessin »** de l'Atelier (panneau « ⋯ Plus »). Ce bouton ouvre la page d'envoi de fichiers de GitHub sur la branche `dessin`, dossier `dessin/images/` : il choisit le sous-dossier (`heros/`, `batiments/`, `cartes/` ou `divers/`) et valide. Toi :
+1. `git fetch origin && git checkout dessin && git pull origin dessin` pour récupérer ce qu'il a envoyé (il n'y a pas de notification : il te dit « j'ai envoyé un dessin », ou tu regardes `git log origin/dessin`) ;
+2. **regarde l'image avec l'outil Read** et sers-t'en comme modèle pour la 3D (formes, couleurs, proportions) ; renomme-la selon les règles ci-dessus (`git mv`) si le nom d'envoi est quelconque ;
+3. note-la dans `JOURNAL.md`, commite, pousse `dessin`.
+**La branche `dessin` doit exister avant son tout premier envoi** : dès ta première séance, crée-la et pousse-la, même sans modification (un commit du journal suffit) : `git checkout -b dessin origin/main`, ajoute une entrée dans `dessin/JOURNAL.md`, commite, `git push -u origin dessin`.
+Une photo jointe **directement dans la conversation** te sert aussi à voir, mais elle ne se range pas forcément dans le dépôt : si elle doit y entrer (portrait, carte…), demande au dessinateur de l'envoyer par le bouton, ou range-la toi-même dans `dessin/images/` (≤ 1 Mo).
+
 ## 6. Comment voir ton travail
 
 Tout se fait dans le dépôt, à la racine. Dans cet ordre :
@@ -114,7 +121,7 @@ Tout se fait dans le dépôt, à la racine. Dans cet ordre :
    ```
    Il affiche aussi les triangles par pièce et la boîte englobante. Options : `views=hero,back,side,close|turn|top|large`, `t=0.3` (instant de l'animation), `el=all` (les cinq éléments), `zoom=`, `ref=0`. Le détail est dans `atelier/gfx/GUIDE.md`. Pour les autres jeux : `jeux/dt/gfx/preview.js`, `jeux/ile/gfx/preview.js` (même usage ; ajoute les fichiers dont le modèle a besoin).
 3. **Planche de héros** : `cd atelier && node outils/planche-heros.js /tmp/roc.png modele=hero.roc el=eau fichiers=gfx/models/shared.js,gfx/models/roc.js arme=1` (face, trois-quarts, profil, dos, visage, de loin, silhouette).
-4. **La visionneuse complète** : `python3 dessin/fabriquer.py` refabrique les trois pages à partir des fichiers de modèles, puis `node dessin/test.js` affiche tous les modèles (≈ 30 s) et finit par « N OK, M ratés » : **zéro raté attendu**. Ouvre `dessin/index.html` dans un navigateur (ou prends des captures Playwright) ; on peut montrer un modèle précis par l'adresse : `dessin/index.html#m=vil.taverne&lvl=3`, `#m=hero.roc&el=eau&arme=1`, `#m=vil.taverne&cote=1`.
+4. **La visionneuse complète** : `python3 dessin/fabriquer.py` refabrique les trois pages à partir des fichiers de modèles, puis `node dessin/test.js` affiche tous les modèles (environ 2 minutes : les modèles, puis l'interface comme sur un iPhone 13) et finit par « N OK, M ratés » : **zéro raté attendu**. Ouvre `dessin/index.html` dans un navigateur (ou prends des captures Playwright) ; on peut montrer un modèle précis par l'adresse : `dessin/index.html#m=vil.taverne&lvl=3`, `#m=hero.roc&el=eau&arme=1`, `#m=vil.taverne&cote=1`.
 5. Avant de commiter : `bash atelier/outils/communs.sh --verifie` si tu as touché un héros ou une arme, et remets les pages fabriquées à leur état (§ 2, point 5).
 
 **Si Playwright ou Chromium manquent** dans ton environnement : `npm i playwright` puis `npx playwright install chromium` (et `export NODE_PATH=$(npm root)` si besoin). Si l'installation est impossible : modifie quand même, vérifie avec `node --check` et `prettier`, pousse sur `dessin`, et **dis à Frédéric que tu n'as pas pu faire les captures** : son Claude les fera avant de fusionner.
@@ -143,10 +150,10 @@ L'Atelier t'appartient : interface, outils, nouvelles vues, nouveaux réglages�
 | `dessin/src/catalogue.py` | **la liste des modèles** : groupes, noms français, type de réglage (niveaux, élément, armé, choix en liste), emprise, angle de départ. C'est ici qu'on ajoute ou renomme un modèle |
 | `dessin/src/page.html` | le squelette HTML (titre, balises d'appli, zones de la page) |
 | `dessin/src/style.css` | l'apparence (téléphone d'abord ; la colonne de droite en paysage) |
-| `dessin/src/js/01…13-*.js` | le code, un fichier par sujet, assemblés dans l'ordre des numéros dans une même fonction : `03-moteur` (scène 3D), `05-scene` (afficher un modèle), `06-camera`, `07-gestes`, `09-dock` (boutons), `10-photo`, `11-liste`, `12-adresse`, `13-demarrage` |
-| `dessin/test.js` | le test : affiche chaque entrée du catalogue (niveaux 1 et 6, deux éléments, toutes les combinaisons de choix) |
+| `dessin/src/js/01…13-*.js` | le code, un fichier par sujet, assemblés dans l'ordre des numéros dans une même fonction : `03-moteur` (scène 3D), `05-scene` (afficher un modèle), `06-camera`, `07-gestes` (un doigt, deux doigts), `09-dock` (la rangée du bas : niveaux, éléments, armé), `10-photo`, `11-liste` (liste plein écran, précédent / suivant), `12-plus` (panneau « ⋯ Plus » : infos, envoyer un dessin, comment ça marche), `12-adresse` (adresse et dernier modèle vu), `13-demarrage` |
+| `dessin/test.js` | le test : affiche chaque entrée du catalogue (niveaux 1 et 6, deux éléments, toutes les combinaisons de choix), puis essaie l'interface comme sur un iPhone 13 (portrait et paysage : liste qui défile, niveaux, suivant, panneau Plus, photo). Il utilise WebKit s'il est installé, sinon Chromium |
 | `dessin/manifest.webmanifest`, `icon-*.png`, `icones.py` | l'appli installable sur l'écran d'accueil (nom « Abtest Atelier ») ; `python3 dessin/icones.py` redessine les icônes |
 
-Pour changer quelque chose : modifie les fichiers de `dessin/src/` (jamais les pages fabriquées), puis `python3 dessin/fabriquer.py` et `node dessin/test.js` (≈ 30 s), regarde le résultat avec une capture Playwright (téléphone : 844 × 390 en paysage, 390 × 844 en portrait) et commite les **sources** seulement (§ 2, point 5). Les pages restent des fichiers autonomes (pas de réseau, pas de service worker). Le style de code du § 7 vaut aussi ici.
+Pour changer quelque chose : modifie les fichiers de `dessin/src/` (jamais les pages fabriquées), puis `python3 dessin/fabriquer.py` et `node dessin/test.js` (environ 2 minutes : les modèles, puis l'interface comme sur un iPhone 13), regarde le résultat avec une capture Playwright (profil `iPhone 13` de Playwright, portrait et paysage) et commite les **sources** seulement (§ 2, point 5). Les pages restent des fichiers autonomes (pas de réseau, pas de service worker). Le style de code du § 7 vaut aussi ici.
 
 **Une seule règle : ne casse ni `node dessin/test.js` ni `atelier/publier.sh`** (qui appelle `dessin/fabriquer.py` à chaque publication ; il doit toujours finir sans erreur). Le jeu publié (`index.html` à la racine) ne doit pas changer à cause de l'Atelier.

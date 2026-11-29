@@ -17,22 +17,40 @@
 </head>
 <body>
 <div id="app">
-  <header id="haut">
-    <nav id="onglets">/*@ONGLETS@*/</nav>
-    <div id="titre"><b id="nom">…</b><span id="info"></span></div>
+  <header id="haut" class="barre">
+    <button id="bmod" class="gros" aria-label="Ouvrir la liste des modèles">&#9776; Modèles</button>
+    <button id="nom" aria-label="Choisir un modèle">…</button>
+    <button id="prec" aria-label="Modèle précédent">&#9664;</button>
+    <button id="suiv" aria-label="Modèle suivant">&#9654;</button>
   </header>
   <main id="scene">
     <canvas id="cv"></canvas>
     <div id="etiqs"></div>
-    <div id="stats"></div>
     <div id="msg"></div>
-    <div id="aide">Un doigt : tourner · deux doigts : zoom et déplacement</div>
+    <div id="aide">Un doigt : tourner · deux doigts : zoom</div>
   </main>
-  <section id="dock"></section>
+  <footer id="bas" class="barre">
+    <div id="opts"></div>
+    <div id="fixes">
+      <button id="bphoto" aria-label="Photo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13.5" r="3.4"/></svg></button>
+      <button id="bplus" aria-label="Plus d’options">&#8943;</button>
+    </div>
+  </footer>
 </div>
 <div id="liste" hidden>
-  <div id="lhaut"><button id="lferme" class="gros">Fermer</button><input id="chercher" type="search" placeholder="Chercher un modèle" autocomplete="off" autocapitalize="off"></div>
+  <div id="lhaut">
+    <nav id="onglets">/*@ONGLETS@*/</nav>
+    <button id="lferme" aria-label="Fermer la liste">&#10005;</button>
+  </div>
+  <div id="lcherche"><input id="chercher" type="search" placeholder="Chercher un modèle" autocomplete="off" autocapitalize="off"></div>
   <div id="lcorps"></div>
+</div>
+<div id="plus" hidden>
+  <div id="pfond"></div>
+  <div id="pfeuille">
+    <div id="pent"><b>Plus</b><button id="pferme" aria-label="Fermer">&#10005;</button></div>
+    <div id="pcorps"></div>
+  </div>
 </div>
 <script>/*@MOTEUR@*/</script>
 <script>
