@@ -9,7 +9,7 @@
 //              elementArme: 'feu'|'eau'|'bois'|'terre'|'elec'|'vent' (facultatif, V4.8 : l'élément de l'arme ; sinon celui du héros),
 //              elHeros: 'feu'|'eau'|'bois'|'terre'|'elec'|'vent' (facultatif, V5.2 : l'élément choisi du héros, dont la clé reste l'identité ; sinon sa clé),
 //              voie: { id: 'a'|'b', nom } ou null (facultatif, V4.9 : la voie du héros ; ses cases spA1, spA2, spB1, spB2 dans bonus.heros),
-//              jour: 1 (facultatif : sinon le jour le plus loin permis par la case « Raccourci » de l'immeuble),
+//              jour: 1 (n'est plus lu depuis la V5.9 : la partie reprend au jour où la dernière partie de ce rang s'est arrêtée),
 //              rang: 1 à 4 (facultatif : vie des zombies ×1 · ×1,35 · ×1,8 · ×2,4),
 //              armes: ['pistolet', …] (facultatif, V5.7 : les armes que le joueur possède, les seules de la barre des armes en partie ; sinon les six),
 //              bonus: { degats, cadence, critique, vie, heroDegats, recharge, argent, heros, balles, niveaux } (facultatif, voir LOBBY.md),

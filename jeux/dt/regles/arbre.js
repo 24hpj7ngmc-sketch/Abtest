@@ -1,7 +1,7 @@
 // ===================== L'ARBRE D'AMÉLIORATIONS =====================
 // NODES : les cases de l'arbre (on garde l'argent et les niveaux d'une partie à l'autre, dans save.lv) ; derive(save.lv) calcule une fois
 // tout ce qu'elles changent (S.P : dégâts, cadences, portées, capacités…), au début d'une partie et à chaque achat.
-// Fournit aux autres dossiers : NODES, NODE, nodeCost, START_DAYS, derive (interface : la carte de l'arbre, la boutique, le menu) ; bonusLobby (posé par interface/lobby.js).
+// Fournit aux autres dossiers : NODES, NODE, nodeCost, derive (interface : la carte de l'arbre, la boutique, le menu) ; bonusLobby (posé par interface/lobby.js).
 
 // Une case : id (clé dans save.lv), n : nom, d : description, max : niveau maximum ; x, y : place sur la carte de l'arbre (1 = une case) ;
 // req : la case qu'il faut avoir pour voir celle-ci ; c, g : prix du niveau 1, puis ×g à chaque niveau (nodeCost) ;
@@ -359,18 +359,6 @@ const NODES = [
   { id: 'e_cash', n: 'Prime', d: 'Argent gagné par zombie', max: 15, c: 30, g: 1.5, req: 'root', x: -1.15, y: 0.6, b: 'eco' },
   { id: 'e_day', n: 'Butin du jour', d: 'Prime de fin de journée', max: 5, c: 80, g: 1.9, req: 'e_cash', x: -2.15, y: 0.75, b: 'eco' },
   {
-    id: 'e_start',
-    n: 'Raccourci',
-    d: "Commencer une partie plus loin (jour 3, puis 5, puis 7), si tu l'as déjà atteint",
-    max: 3,
-    c: 500,
-    g: 5,
-    req: 'e_day',
-    x: -3.15,
-    y: 0.75,
-    b: 'eco'
-  },
-  {
     id: 'b_mur',
     n: 'Murs',
     d: "Ferme le bout des avenues par un mur : ils doivent l'escalader. 8 emplacements de tourelle dessus",
@@ -411,8 +399,6 @@ const NODE = {};
 for (const n of NODES) NODE[n.id] = n;
 // prix du niveau suivant d'une case n quand on en a déjà lv
 const nodeCost = (n, lv) => (n.g ? Math.round(n.c * Math.pow(n.g, lv)) : n.c);
-// jours de départ possibles (case Raccourci : 0 → jour 1 seulement, 1 → jour 3, 2 → jour 5, 3 → jour 7, si on l'a déjà atteint)
-const START_DAYS = [1, 3, 5, 7];
 
 // S.P : tout ce que l'arbre change, calculé une fois (au début d'une partie et à chaque achat) d'après les niveaux L (save.lv). Champs : r… le fusil (dégâts, cadence, critique,
 // perforation, explosion) ; turrets : nombre de tourelles ; mg, la, mo, fl : les tourelles (on : débloquée) ; hp, regen, armor : survie
@@ -441,7 +427,6 @@ function derive(L) {
     armor: 1 - 0.07 * g('s_arm'),
     cash: Math.pow(1.12, g('e_cash')),
     dayB: 1 + 0.5 * g('e_day'),
-    startLv: g('e_start'),
     grimpe: { on: 1, v: 5.5 }, // V4.7 : l'escalade est offerte
     tyro: { on: g('m_tyro') }, // V4.7 : la tyrolienne se débloque
     // V4.7 : le grappin (portée r, vitesse v de la traction, recharge cd)

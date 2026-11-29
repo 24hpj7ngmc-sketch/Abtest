@@ -6,7 +6,7 @@
 // (pont-lobby.js) : la tenir à jour.
 // Fournit : LOBBY (les options reçues, ou null), lobbyPret (appelé par boucle.js au lancement), lobbyPartie (newGame), lobbyFin (showEnd),
 // lobbyLigne (l'écran de fin).
-// Utilise des règles : HEROS, WEAP, bonusLobby (regles/arbre.js) ; de l'interface : save, newGame, startDays, store.
+// Utilise des règles : HEROS, WEAP, bonusLobby (regles/arbre.js) ; de l'interface : save, newGame, jourReprise, store.
 
 const LOBBY = (() => {
   const o = window.DT_LOBBY;
@@ -53,9 +53,8 @@ function lobbyPret() {
   rangLobby = Math.max(1, Math.min(4, Math.round(+LOBBY.rang) || 1));
   lobbyEncoche(LOBBY.encoche);
   $('eMenu').textContent = 'Retour au lobby';
-  // le jour de départ : celui demandé s'il est permis (case « Raccourci » de l'arbre), sinon le plus loin permis
-  const jours = startDays();
-  newGame(jours.includes(LOBBY.jour) ? LOBBY.jour : Math.max(...jours));
+  // V5.9 : le jour de départ est celui où la dernière partie de ce rang s'est arrêtée (jourReprise, menu.js) ; opts.jour n'est plus lu
+  newGame(jourReprise());
   return true;
 }
 // chaque nouvelle partie (la première, « Rejouer », « Continuer sans fin ») : la bourse du marchand à la première seulement, puis « pret »

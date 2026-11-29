@@ -227,7 +227,7 @@ function toitSos(on) {
 // une partie finie (une fois par partie, « Rejouer » compris) : le barème commun (payOut), sur les journées tenues dans cette partie (12 au plus).
 // QUELLES JOURNÉES : en remontant depuis le dernier jour tenu, tant que les zombies tués couvrent 70 % des hordes de ces journées (DAYZ : les hordes de Dernier Toit, 70 au jour 1 sans tourelle).
 // Depuis Dernier Toit V4.2, « fin » donne le jour de départ (depart) et dit si le mode dev a servi (dev) : le lobby s'en sert, et garde le compte des tués comme garde-fou.
-// Pourquoi ce garde-fou : la V4.1 ne disait son jour de départ qu'à l'ouverture (pret) ; « Rejouer » peut repartir du jour 3, 5 ou 7 (case Raccourci) sans le dire, et l'audit de la V10.2 a montré qu'on
+// Pourquoi ce garde-fou : la V4.1 ne disait son jour de départ qu'à l'ouverture (pret) ; « Rejouer » pouvait repartir du jour 3, 5 ou 7 (case Raccourci ; depuis la V5.9 : le jour où la partie s'est arrêtée) sans le dire, et l'audit de la V10.2 a montré qu'on
 // touchait alors des jours jamais joués en abandonnant aussitôt. Le compte des tués ferme aussi la porte aux jours sautés par le mode dev. Le jour de départ connu (première partie de la visite) borne le compte.
 // Puis : record, étoile du héros et relique si secouru, rang suivant ouvert (prime la première fois, comme un niveau de campagne), défis de la taverne, réserves du village.
 const DAYZ = [0, 70, 240, 420, 700, 1100, 1700, 2600, 3900, 5800, 8500],
@@ -302,6 +302,9 @@ function toitFin(m) {
     if (!m.sansFin && (save.toit.r || 0) < rg) {
       save.toit.r = rg;
       TR.up = rg;
+      // Dernier Toit V5.9 (sa demande du 30/11 : « quand on a fini les jours on a fini le niveau, retour au lobby pour lancer le suivant ») :
+      // le portail propose tout de suite le rang qui vient de s'ouvrir
+      if (rg < PAYK.length) save.toit.sel = rg + 1;
       TR.prime += 100 * rg;
       save.gold += 100 * rg;
     }

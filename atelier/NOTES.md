@@ -17,6 +17,10 @@
   Pour revenir à un seul lien : soit Frédéric réactive l'accès réseau dans ses réglages et ouvre une nouvelle conversation (elle pourra republier sur la page de son choix, `get_artifact` puis `publish_files` avec slug et `base_version`), soit on garde la nouvelle page comme page du jeu. À lui de choisir ; tant qu'il n'a rien dit, publier la suite sur la page V8.1 si la conversation le permet, sinon sur une page neuve, et le lui dire en une phrase.
 - L'historique de toutes les versions (ce qui a été demandé, fait, mesuré) est dans `docs/HISTORIQUE.md`. La fiche du projet `claude/ile-des-cinq-fabrication.md` (copie locale : `FICHE.md`) résume le tout.
 
+### V14.4 — Dernier Toit V5.9 recollé : on reprend au jour perdu (30/11)
+- Dernier Toit V5.9 (`dt/dt-pour-lobby.js`, `dt/LOBBY.md`) : une partie reprend au jour où la dernière partie du même rang s'est arrêtée ; jour 10 tenu = niveau fini (écran de victoire : seulement « Retour au lobby ») ; case Raccourci retirée, argent rendu.
+- `src/lobby/toit.js` (`toitFin`) : au premier sauvetage d'un rang, le portail choisit le rang suivant (`save.toit.sel`).
+
 ### V14.1 — tout se débloque de manière cohérente (29/11)
 - **Règle unique** (`src/lobby/deblocage.js`) : places = 1 + évolution (héros, armes), évolution (éléments, hors élément d'origine des héros). Prix par nombre possédé : héros 400, 900, 1600, 2500, 3600 ; armes 300, 700, 1200, 1900, 2800 ; éléments inchangés (prix de maîtrise). Le premier héros est gratuit (choix à la première arrivée, écran « Choisis ton premier héros »), le pistolet est offert.
 - Sauvegardes : drapeaux `hwAll`, `hown`, `wown`, `ve2`. Une vieille sauvegarde (même marque que `elAll`) possède tout. Le Hall des éléments est monté une fois au niveau de l'évolution sur les îles existantes (sans or déplacé) et arrive à ce niveau quand on le pose sur une île évoluée.

@@ -92,6 +92,8 @@ function events() {
       bigMsg('JOUR ' + ev.d + ' TENU', '+' + fmt(ev.bonus) + ' $ de prime', 'gold', 3000);
       store();
     } else if (k === 'prep') {
+      // V5.9 : le jour où reprendre si la partie s'arrête (menu.js)
+      noteReprise();
       prepUI();
       if (S.day === 2 && save.runs <= 2)
         toast(
@@ -105,6 +107,8 @@ function events() {
     } else if (k === 'won') {
       // victoire : le niveau de campagne choisi est marqué fini (mode fuite, hors partie sans fin)
       SND.play('win');
+      // V5.9 : niveau fini, la prochaine partie de ce rang repart du jour 1
+      finReprise();
       if (S.mode === 'out' && !S.endless) {
         const niveau = campOf();
         save.camp[niveau.el] = Math.max(save.camp[niveau.el] || 0, niveau.l);

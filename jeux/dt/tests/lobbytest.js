@@ -48,7 +48,7 @@ const fs = require('fs');
   await p.goto('file://' + hote);
   T(
     'le lobby charge le pont',
-    await p.evaluate(() => typeof DernierToit === 'object' && DernierToit.version === 'V5.8' && !DernierToit.ouvert)
+    await p.evaluate(() => typeof DernierToit === 'object' && DernierToit.version === 'V5.9' && !DernierToit.ouvert)
   );
 
   // une partie : Roc (terre, +50 vie), fusil à pompe, dégâts ×2, +20 vie, recharge ×0,5, encoche à gauche
@@ -96,7 +96,7 @@ const fs = require('fs');
     etat.hero === 'terre' && etat.weap === 'pompe' && etat.mode === 'out',
     etat.hero + ' ' + etat.weap + ' ' + etat.mode
   );
-  T('jour 7 refusé sans « Raccourci » : jour 1', etat.day === 1, etat.day);
+  T('jour 7 demandé, rien à reprendre : jour 1', etat.day === 1, etat.day);
   T('bonus de dégâts ×2', Math.abs(etat.rDmg - 2) < 1e-9, etat.rDmg);
   T('bonus de critique +0,1', Math.abs(etat.crit - 0.1) < 1e-9, etat.crit);
   T('recharge ×0,5', Math.abs(etat.cd - 0.5) < 1e-9, etat.cd);

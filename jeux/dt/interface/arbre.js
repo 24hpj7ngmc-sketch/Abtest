@@ -2,7 +2,7 @@
 // « Boutique » en mode fuite) : la carte des cases qu'on fait glisser, la case choisie et sa fiche (valeur actuelle → suivante, prix,
 // Acheter). La partie est en pause tant qu'il est ouvert.
 // Utilise des règles : NODES / NODE (les cases : position, branche, niveau max, prérequis), nodeCost, derive (améliorations dérivées P),
-// buildTurrets, START_DAYS, PANELS ; des sons : SND.
+// buildTurrets, PANELS ; des sons : SND.
 // Les tests appellent openTree (aussi par __dt.openTree), __dt.treeSel (choisir une case) et lisent #tInfo.
 
 // ---------------------------------------------------------------- l'arbre d'améliorations
@@ -107,8 +107,6 @@ function nodeVal(id, niveaux) {
       return '×' + P.cash.toFixed(2);
     case 'e_day':
       return '×' + P.dayB.toFixed(1);
-    case 'e_start':
-      return 'jour ' + START_DAYS[niv(id)];
     case 'b_murh':
       return P.murH.toFixed(1) + ' m';
     case 'b_barb':
@@ -200,9 +198,6 @@ function tInfo() {
   const valeur = nodeVal(n.id, save.lv),
     suivante = niv < n.max ? nodeVal(n.id, apres) : '';
   const prix = nodeCost(n, niv);
-  // « Raccourci » (e_start) : chaque niveau demande d'avoir déjà atteint son jour de départ
-  let verrou = '';
-  if (n.id === 'e_start' && niv < n.max && bestOf() < START_DAYS[niv + 1]) verrou = "Atteins d'abord le jour " + START_DAYS[niv + 1] + '.';
   fiche.innerHTML =
     `<h2 style="color:${BR[n.b]}">${n.n}</h2><p>${n.d}</p>` +
     (n.id === 'root'
@@ -212,9 +207,7 @@ function tInfo() {
       ? ''
       : niv >= n.max
         ? '<button class="solid" disabled>Au maximum</button>'
-        : verrou
-          ? `<p style="color:var(--danger)">${verrou}</p>`
-          : `<button class="solid" id="tBuy"${save.cash < prix ? ' disabled' : ''}>Acheter · ${fmt(prix)} $</button>`);
+        : `<button class="solid" id="tBuy"${save.cash < prix ? ' disabled' : ''}>Acheter · ${fmt(prix)} $</button>`);
   const btnAcheter = $('tBuy');
   if (btnAcheter)
     btnAcheter.onclick = () => {

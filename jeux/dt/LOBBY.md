@@ -1,4 +1,4 @@
-# Dernier Toit dans le lobby — le contrat (V4.1, complété en V4.2, V4.3, V4.8, V4.9, V5.7 et V5.8)
+# Dernier Toit dans le lobby — le contrat (V4.1, complété en V4.2, V4.3, V4.8, V4.9, V5.7, V5.8 et V5.9)
 
 Dernier Toit se branche au lobby **sans mélanger son code à celui du lobby** : le lobby colle un seul fichier, `dt-pour-lobby.js`
 (fait par `build.py`), et le jeu tourne dans une iframe par-dessus l'île. Ainsi :
@@ -49,6 +49,13 @@ DernierToit.fermer(); // retirer le jeu sans attendre le joueur (aucun « fin »
   propre à Dernier Toit, gardée par le jeu pour l'arbre de l'immeuble) ;
 - `sansFin` : partie sans fin (après une victoire, « Continuer sans fin » lance une nouvelle partie, qui enverra son propre `fin`) ;
 - « Rejouer » à l'écran de fin relance une partie dans l'iframe : un `fin` par partie, à récompenser chacun.
+
+## V5.9 : on reprend au jour perdu ; le jour 10 tenu finit le niveau
+- **Sa demande (30/11)** : « Si on meurt au jour 4, on relance au jour 4, jusqu'à ce qu'on ait pu assez s'améliorer pour finir le jour. » Une partie démarre au jour où la dernière partie **du même rang** s'est arrêtée (`save.reprise`, clé mode + rang : `out2`), noté à chaque nouveau jour ; « Repartir plus fort (jour N) » aussi. Pas de bouton « jour 1 » (son choix).
+- **Jour 10 tenu = niveau fini** : au lobby, l'écran de victoire n'a plus « Continuer sans fin » ni « Rejouer », seulement « Retour au lobby » (et l'arbre) ; le jour du rang est effacé (le rang refait repart du jour 1). Côté lobby (`src/lobby/toit.js`), le portail choisit tout de suite le rang qui vient de s'ouvrir.
+- **`opts.jour` n'est plus lu.** La case « Raccourci » de l'arbre est retirée, son argent rendu (500 / 2 500 / 12 500 $, message au départ).
+- « fin » ne change pas : `depart` dit toujours le vrai jour de départ (le lobby ne paie que les jours joués).
+- Test : `node tests/reprisetest.js`.
 
 ## V5.8 : l'avenue géante, les attaquants, les fuyards qui chargent (mode fuite)
 Rien ne change dans le contrat : `DernierToit.version` vaut `'V5.8'`, mêmes `opts`, même `pret` / `fin`. Ce que le lobby verra dans la partie : une seule avenue nord-sud de 24 m, ouverte par ses deux bouts dès le jour 1 (l'Est, l'Ouest et les ruelles restent barricadés), 25 % de zombies qui attaquent au jour 1 (50 % au jour 10) et des fuyards qui chargent le joueur qu'ils croisent à moins de 5 m. La partie est donc plus dure à camper au rez-de-chaussée ; les gains et le barème du lobby ne changent pas. Multi : l'hôte mène attaquants et chargeurs vers l'invité le plus proche ; la morsure est calculée chez l'invité (`stepInvite`), comme celle des zombies de l'immeuble. Détails : `NOTES.md` (V5.8), `regles/fuite.js`.

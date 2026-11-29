@@ -1,5 +1,5 @@
 // menu.js — lancer une partie (newGame), le menu de départ (showStart : mode, héros, campagne, armes, jours) et l'écran de fin (showEnd).
-// Utilise des règles : newRun, HEROS / HKEYS (héros), WEAP / WKEYS (armes), START_DAYS, dayCount, J1, turOff, ROADS, INV_DAY ;
+// Utilise des règles : newRun, HEROS / HKEYS (héros), WEAP / WKEYS (armes), dayCount, J1, turOff, ROADS, INV_DAY ;
 // de l'affichage : gfxGuns (couleur des manches et des gants) ; des sons : SND ; de gfx/photos.js : WPHOTO (photos des armes).
 // Les tests appellent showStart, newGame (aussi par __dt.newGame) et lisent running.
 
@@ -7,17 +7,27 @@
 // mode « Ils s'échappent » choisi ; meilleur jour du mode choisi
 const OUT = () => save.mode === 'out',
   bestOf = () => (OUT() ? save.bestF || 0 : save.best || 0);
-// les jours de départ possibles : 1, puis 3, 5, 7 avec la case « Raccourci » (si ce jour a déjà été atteint)
-function startDays() {
-  const jours = [1];
-  const niv = save.lv.e_start || 0;
-  for (let k = 1; k <= niv; k++) {
-    const jour = START_DAYS[k];
-    if (bestOf() >= jour) jours.push(jour);
-  }
-  return jours;
+// V5.9 (sa demande du 30/11 : « si on meurt au jour 4, on relance au jour 4, jusqu'à ce qu'on ait pu assez s'améliorer pour finir le jour ») :
+// une partie reprend au jour où la précédente s'est arrêtée (noté à chaque nouveau jour, evenements.js) ; le jour 10 tenu finit le niveau
+// et remet au jour 1. Un jour par mode et par rang du lobby (save.reprise : { out1: 4 }). Remplace la case « Raccourci ».
+const repriseCle = () => (save.mode || 'in') + (rangLobby || 1);
+function jourReprise() {
+  const j = save.reprise && +save.reprise[repriseCle()];
+  return Number.isFinite(j) && j >= 1 && j <= 10 ? Math.round(j) : 1;
 }
-let pickDay = 1;
+// noter le jour de la partie en cours (pas chez l'invité du multi : la partie est celle de l'hôte ; pas en partie sans fin)
+function noteReprise() {
+  if (!S || S.invite || S.endless) return;
+  save.reprise = save.reprise || {};
+  save.reprise[repriseCle()] = S.day;
+  store();
+}
+// le niveau fini (jour 10 tenu) : la prochaine partie de ce mode et de ce rang repart du jour 1
+function finReprise() {
+  if (!S || S.invite || S.endless || !save.reprise) return;
+  delete save.reprise[repriseCle()];
+  store();
+}
 // mélange de deux couleurs 0xRRVVBB (t = 0 : a, t = 1 : b)
 const mixC = (a, b, t) => {
   const rvb = x => [(x >> 16) & 255, (x >> 8) & 255, x & 255],
@@ -72,6 +82,13 @@ function newGame(day, endless) {
   store();
   prepUI();
   bigMsg('JOUR ' + S.day, dayLine(S.day), '');
+  // V5.9 : l'argent de l'ancienne case « Raccourci », rendu une fois (sauvegarde.js)
+  if (save.raccourciRendu) {
+    const rendu = save.raccourciRendu;
+    delete save.raccourciRendu;
+    store();
+    setTimeout(() => toast('Raccourci retiré : ' + fmt(rendu) + ' $ rendus. Tu reprends désormais au jour où tu as perdu.', 4200), 3000);
+  }
   SND.play('click');
   lobbyPartie();
 }
@@ -118,7 +135,6 @@ function showStart() {
   running = false;
   hideAll();
   $('start').hidden = false;
-  pickDay = Math.min(pickDay, Math.max(...startDays()));
   $('sMode').innerHTML =
     '<small style="color:var(--mute)">Mode :</small>' +
     [
@@ -266,23 +282,10 @@ function showStart() {
   $('sKpi').innerHTML =
     `<span><small>Argent</small><b style="color:var(--gold)">${fmt(save.cash)} $</b></span><span><small>Meilleur jour</small><b>${bestOf()} / 10</b></span><span><small>Parties</small><b>${save.runs}</b></span><span><small>Sauvetages</small><b>${save.won || 0}</b></span>` +
     (save.bestEnd ? `<span><small>Sans fin</small><b>jour ${save.bestEnd}</b></span>` : '');
-  const jours = startDays();
-  $('sDays').innerHTML =
-    jours.length > 1
-      ? '<small style="color:var(--mute)">Départ :</small>' +
-        jours.map(jour => `<button class="ghost${jour === pickDay ? ' sel' : ''}" data-d="${jour}">Jour ${jour}</button>`).join('')
-      : '';
-  $('sDays')
-    .querySelectorAll('button')
-    .forEach(
-      b =>
-        (b.onclick = () => {
-          pickDay = +b.dataset.d;
-          showStart();
-        })
-    );
+  const reprise = jourReprise();
+  $('sDays').innerHTML = reprise > 1 ? '<small style="color:var(--mute)">Tu reprends au jour ' + reprise + '</small>' : '';
 }
-$('sGo').onclick = () => newGame(pickDay);
+$('sGo').onclick = () => newGame(jourReprise());
 $('sTree').onclick = () => openTree('start');
 // l'écran de fin (won : secouru au jour 10 ; sinon submergé, échappés ou envahi)
 // V4.8 : « Zéphyr, Tireur · balles de Vent » (écran de fin, hors lobby ; mode fuite seulement)
@@ -316,18 +319,22 @@ function showEnd(won) {
     ? (S.abandon ? 'Partie arrêtée au jour ' : S.endless ? "Partie sans fin tenue jusqu'au jour " : "Tu as tenu jusqu'au jour ") +
       jour +
       (S.abandon ? '.' : ', puis la ville a cédé.') +
-      " Ton argent est gardé : dépense-le dans l'arbre de l'immeuble et repars plus fort."
+      (S.endless
+        ? " Ton argent est gardé : dépense-le dans l'arbre de l'immeuble et repars plus fort."
+        : ' Ton argent est gardé : améliore-toi et reprends au jour ' + jourReprise() + '.')
     : !won && S.why === 'joueur' && S.mode === 'out'
       ? "Ceux qui envahissaient l'immeuble t'ont eu au jour " + jour + '. Ton argent est gardé : améliore-toi et repars.'
       : !won && !S.endless && S.mode === 'out'
         ? 'Trop de zombies ont fui par les rues au jour ' +
           jour +
           ' : la ville est contaminée. Ton argent est gardé : améliore-toi et repars.'
-        : won
-          ? "L'hélicoptère t'a sorti de là après 10 jours. La ville, elle, n'a pas fini de grouiller : tente la partie sans fin."
-          : S.endless
-            ? "Tu as tenu jusqu'au jour " + jour + '. Améliore-toi et recommence.'
-            : "La horde t'a eu au jour " + jour + '. Ton argent est gardé : améliore-toi et repars.';
+        : won && LOBBY
+          ? "L'hélicoptère t'a sorti de là après 10 jours : niveau fini. Retourne au lobby pour lancer le rang suivant."
+          : won
+            ? "L'hélicoptère t'a sorti de là après 10 jours. La ville, elle, n'a pas fini de grouiller : tente la partie sans fin."
+            : S.endless
+              ? "Tu as tenu jusqu'au jour " + jour + '. Améliore-toi et recommence.'
+              : "La horde t'a eu au jour " + jour + '. Ton argent est gardé : améliore-toi et repars.';
   $('eKpi').innerHTML = paie
     ? `<span><small>Jour atteint</small><b>${jour}</b></span><span><small>Zombies tués</small><b>${fmt(S.runKills)}</b></span><span><small>Mastodontes</small><b>${S.boss}</b></span><span><small>Ton argent</small><b style="color:var(--gold)">${fmt(save.cash)} $</b></span>`
     : `<span><small>Jour atteint</small><b>${jour}</b></span><span><small>Zombies tués</small><b>${fmt(S.runKills)}</b></span><span><small>Gagné</small><b style="color:var(--gold)">${fmt(S.runCash)} $</b></span><span><small>Argent</small><b style="color:var(--gold)">${fmt(save.cash)} $</b></span>`;
@@ -345,7 +352,8 @@ function showEnd(won) {
     el.onclick = action;
     $('eBtns').appendChild(el);
   };
-  if (won)
+  // V5.9 : au lobby, le jour 10 tenu finit le niveau : seulement « Retour au lobby » (et l'arbre), pas de partie sans fin ni de « Rejouer »
+  if (won && !LOBBY)
     bouton(
       'Continuer sans fin',
       () => {
@@ -353,13 +361,11 @@ function showEnd(won) {
       },
       'ghost'
     );
-  const jours = startDays();
+  // V5.9 : « Rejouer » reprend au jour où la partie s'est arrêtée (jourReprise)
+  const reprise = jourReprise();
   const rejouer = paie ? 'Repartir plus fort' : 'Rejouer';
-  bouton(
-    jours.length > 1 ? rejouer + ' (jour ' + Math.max(...jours) + ')' : rejouer,
-    () => newGame(Math.max(...jours)),
-    paie ? 'ghost' : 'solid'
-  );
+  if (!(won && LOBBY))
+    bouton(reprise > 1 ? rejouer + ' (jour ' + reprise + ')' : rejouer, () => newGame(reprise), paie ? 'ghost' : 'solid');
   if (S.endless) save.bestEnd = Math.max(save.bestEnd || 0, jour);
   store();
 }

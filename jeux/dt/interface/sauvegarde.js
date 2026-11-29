@@ -15,7 +15,8 @@ const $ = id => document.getElementById(id);
 //   runs / runsOut (parties lancées, dont en mode fuite), kills, won (sauvetages), endlessRun (la partie en cours est sans fin),
 //   mode ('in' | 'out'), hero, weap (arme), stage ('eau1'…, niveau de campagne choisi), camp (plus haut niveau fini par type),
 //   réglages : snd (son), auto (tir auto sur cible), sens (vitesse de la caméra), dev (mode dev), fps (images/s affichées),
-//   devOpt (options du panneau DEV : vol libre, invincible, vitesse, jours auto).
+//   devOpt (options du panneau DEV : vol libre, invincible, vitesse, jours auto) ;
+//   reprise (V5.9 : le jour où reprendre, par mode et rang du lobby : { out1: 4 }), raccourciRendu (V5.9 : l'argent du Raccourci rendu, à annoncer une fois).
 const SAVEK = 'dernier-toit-v1';
 let save;
 try {
@@ -49,6 +50,15 @@ if (save.lv.m_grimpe) {
   save.lv.m_tyro = Math.max(save.lv.m_tyro || 0, 1);
   if (save.lv.m_grimpe >= 2) save.cash += 264;
   delete save.lv.m_grimpe;
+}
+// V5.9 : la case « Raccourci » (e_start : partir au jour 3, 5 ou 7) est retirée, la partie reprend au jour perdu (save.reprise, menu.js) ;
+// l'argent de ses niveaux est rendu (500, 2 500, 12 500 $)
+if (save.lv.e_start) {
+  let rendu = 0;
+  for (let k = 0; k < Math.min(3, save.lv.e_start); k++) rendu += Math.round(500 * Math.pow(5, k));
+  save.cash += rendu;
+  save.raccourciRendu = (save.raccourciRendu || 0) + rendu;
+  delete save.lv.e_start;
 }
 function store() {
   try {
