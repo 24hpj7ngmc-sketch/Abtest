@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+# Fabrique la visionneuse 3D du dessinateur : dessin/index.html (Île céleste, le lobby), dessin/toit.html (Dernier Toit), dessin/ile.html (L'Île des Cinq).
+# Chaque page est autonome (un seul fichier) : moteur d'aperçu three-lite + kit K + les modèles du jeu + le code de la visionneuse (dessin/src/).
+# Sources de la visionneuse : src/page.html (squelette), src/style.css, src/js/*.js (dans l'ordre des numéros), src/catalogue.py (la liste des modèles).
+# Les modèles viennent des mêmes fichiers, dans le même ordre que pour le jeu (atelier/build.py, jeux/dt/build.py, jeux/ile/build.py).
+# usage : python3 dessin/fabriquer.py        (depuis n'importe où ; rien n'est modifié hors de dessin/)
+import glob, json, os, re, sys
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(ICI, 'src'))
+RACINE = os.path.dirname(ICI)
+A = os.path.join(RACINE, 'atelier')
+DT = os.path.join(RACINE, 'jeux', 'dt')
+IL = os.path.join(RACINE, 'jeux', 'ile')
+
+
+def lire(p):
+    with open(p, encoding='utf-8') as f:
+        return f.read()
+
+
+def strip(js):
+    # retire les lignes de commentaire entières (comme le fait build.py du jeu)
+    return '\n'.join(l for l in js.split('\n') if not l.strip().startswith('//'))
+
+
+def ordre(build_py):
+    # la liste ORDER = [...] écrite dans le build.py du jeu : la visionneuse suit donc le jeu sans qu'on la remette à jour
+    m = re.search(r"^ORDER=\[([^\]]*)\]", lire(build_py), re.M)
+    return re.findall(r"'([^']+)'", m.group(1))
+
+
+def kit_de(dossier):
+    return strip(lire(os.path.join(dossier, 'gfx', 'kit.js')).replace("if(typeof module!=='undefined')module.exports=K;", '')).strip()
+
+
+def modele(dossier, nom):
+    s = strip(lire(os.path.join(dossier, 'gfx', 'models', nom))).strip()
+    if nom == 'shared.js':
+        s = s.replace('var SH=', 'const SH=', 1)
+    return s
+
+
+# ---------------------------------------------------------------- ce que chaque jeu charge (même ordre que le jeu)
+def gfx_lobby():
+    parts = [kit_de(A), 'const MODELS={};']
+    for f in ordre(os.path.join(A, 'build.py')):
+        if os.path.exists(os.path.join(A, 'gfx', 'models', f)):
+            parts.append(modele(A, f))
+    return '\n'.join(parts)
+
+
+def gfx_toit():
+    parts = [kit_de(DT), 'const MODELS={};']
+    # les règles dont les modèles ont besoin : l'immeuble (BOX, FLOORS, OPEN, ZIPS…), collisions (levelOf), tables (HELI)
+    for f in ('immeuble.js', 'collisions.js', 'tables.js'):
+        parts.append(strip(lire(os.path.join(DT, 'regles', f))).strip())
+    for f in ('shared', 'mains', 'braise', 'roc', 'sylve', 'volt', 'ondine', 'zephyr', 'toit', 'pnj'):
+        parts.append(modele(DT, f + '.js'))
+    return '\n'.join(parts)
+
+
+def gfx_ile():
+    parts = [kit_de(IL), 'const MODELS={};']
+    for f in ordre(os.path.join(IL, 'build.py')):
+        if os.path.exists(os.path.join(IL, 'gfx', 'models', f)):
+            parts.append(modele(IL, f))
+    # les six armes communes (jeux/ile/gfx/armes/mains.js) : le jeu garde la pelle, le marteau et l'avatar de L'Île et retire la masse, le leurre et la radio
+    dtm = strip(lire(os.path.join(IL, 'gfx', 'armes', 'mains.js'))).strip()
+    parts.append("{const GARDE=['vm.pelle','vm.marteau','hero.avatar'].map(k=>[k,MODELS[k]]);\n" + dtm +
+                 "\nGARDE.forEach(q=>{MODELS[q[0]]=q[1];});for(const k of['vm.masse','vm.leurre','vm.radio'])delete MODELS[k];}")
+    return '\n'.join(parts)
+
+
+from catalogue import cat_lobby, cat_toit, cat_ile
+
+
+PAGES = [('index.html', cat_lobby, gfx_lobby, 'Île céleste'), ('toit.html', cat_toit, gfx_toit, 'Dernier Toit'), ('ile.html', cat_ile, gfx_ile, 'L’Île des Cinq')]
+
+
+def onglets(actif):
+    h = ''
+    for f, _, _, nom in PAGES:
+        lien = './' if f == 'index.html' else f
+        h += '<a href="%s"%s>%s</a>' % (lien, ' class="on"' if f == actif else '', nom)
+    return h
+
+
+def visionneuse():
+    # le code de la visionneuse : les fichiers src/js/*.js dans l'ordre des numéros, dans une même fonction (ils partagent leurs variables)
+    js = '\n'.join(lire(f).rstrip('\n') for f in sorted(glob.glob(os.path.join(ICI, 'src', 'js', '*.js'))))
+    return '(()=>{\n' + js + '\n})();\n'
+
+
+def main():
+    tpl = lire(os.path.join(ICI, 'src', 'page.html')).replace('/*@STYLE@*/', lire(os.path.join(ICI, 'src', 'style.css')))
+    tpl = tpl.replace('/*@VISIONNEUSE@*/', visionneuse())
+    moteur = lire(os.path.join(A, 'gfx', 'three-lite.js'))
+    assert '</script' not in moteur
+    for f, cat, gfx, nom in PAGES:
+        c = cat()
+        for g in c['groupes']:
+            for it in g['items']:
+                if it.get('tpl'):
+                    it.pop('k', None)
+        g = gfx()
+        assert '</script' not in g, 'une chaîne « </script » dans les modèles de ' + f
+        j = json.dumps(c, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+        h = tpl.replace('/*@ONGLETS@*/', onglets(f)).replace('/*@TITRE@*/', nom)
+        for tag, val in (('/*@MOTEUR@*/', moteur), ('/*@GFX@*/', g), ('/*@CAT@*/', j)):
+            assert h.count(tag) == 1, tag
+            h = h.replace(tag, val)
+        with open(os.path.join(ICI, f), 'w', encoding='utf-8') as o:
+            o.write(h)
+        n = sum(len(x['items']) for x in c['groupes'])
+        print('%s : %d octets · %d entrées dans %d groupes' % (f, len(h.encode('utf-8')), n, len(c['groupes'])))
+
+
+if __name__ == '__main__':
+    main()

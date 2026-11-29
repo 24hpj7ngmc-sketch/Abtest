@@ -1,0 +1,152 @@
+# Atelier du dessinateur — mode d'emploi pour toi, le Claude du dessinateur
+
+Tu démarres à froid : lis ce fichier en entier avant de toucher à quoi que ce soit. Tu travailles pour **le dessinateur**, un ami de Frédéric (le propriétaire du jeu). Réponds-lui en français, simplement.
+
+## 1. Qui fait quoi
+
+- **Le dessinateur et toi** : il dessine (à la main ou sur tablette), tu transformes ses dessins en **modèles 3D écrits en code** (le « kit » `K`, pas de fichiers 3D, pas de textures) et tu ranges ses dessins **tels quels** dans `dessin/images/` (portraits, cartes, affiches pour plus tard).
+- **Frédéric et son Claude** : ils font le jeu (règles, interface, branchements), vérifient ton travail, le fusionnent dans `main` et le mettent en ligne. Rien n'est en ligne tant qu'ils n'ont pas fusionné.
+- Le jeu est joué sur téléphone (iPhone surtout) : tout ce que tu fais doit rester léger et lisible de loin.
+
+## 2. Règles Git (obligatoires)
+
+1. **Tu travailles sur la branche `dessin`, jamais sur `main`.** Au début de chaque session :
+   ```bash
+   git fetch origin
+   git checkout dessin 2>/dev/null || git checkout -b dessin origin/main   # la créer si elle n'existe pas
+   git merge origin/main                                                    # la remettre à jour AVANT chaque nouvelle tâche
+   ```
+2. **Ne pousse jamais sur `main`**, ne fusionne jamais dans `main`, ne fais pas de `push --force`. Tu ne pousses que `git push origin dessin`.
+3. **Un commit par chose faite** (un bâtiment, un héros, un lot d'images), message en français, court et clair.
+4. Après chaque livraison : **ajoute une entrée dans `dessin/JOURNAL.md`** (date, ce qui a changé, fichiers touchés, captures), commite-la avec le reste, pousse `dessin`, puis **dis à Frédéric** ce que tu as livré. Le journal sert à l'autre Claude : il sait ainsi quoi vérifier.
+5. **Ne commite pas** les pages fabriquées `dessin/index.html`, `dessin/toit.html`, `dessin/ile.html` (elles se refont toutes seules chez Frédéric ; sinon, conflits garantis). Après avoir lancé `fabriquer.py` pour tes essais : `git checkout -- dessin/index.html dessin/toit.html dessin/ile.html` (ou `git restore`). Ne commite pas non plus de captures lourdes en dehors de `dessin/images/`.
+6. **La visionneuse en ligne ne montre que `main`** : tes changements n'y apparaissent qu'une fois fusionnés par Frédéric. En attendant, regarde-les en local (§ 6).
+
+## 3. Ce que tu peux modifier, et ce que tu ne touches pas
+
+Tu peux modifier :
+- les **fichiers de modèles** : `atelier/gfx/models/*.js` (lobby), `jeux/dt/gfx/models/*.js` (Dernier Toit), `jeux/ile/gfx/models/*.js` (L'Île des Cinq), **sauf** `shared.js` ;
+- **tout le dossier `dessin/`** : l'Atelier (la visionneuse) est à vous, au dessinateur et à toi (§ 9). Seule exception : `dessin/images/` est **réservé à ses dessins** (pas de code, pas de fichiers techniques) ; `dessin/JOURNAL.md` est à tenir à jour.
+
+Tu ne touches pas à :
+- les règles et l'interface du jeu : `atelier/src/`, `jeux/*/regles/`, `jeux/ile/src/`, `jeux/dt/interface/`, `jeux/dt/affichage/`… ;
+- `index.html` à la racine du dépôt (c'est le jeu publié) ;
+- les tests du jeu (`atelier/tests/`, `jeux/*/tests/`), les `build.py`, les scripts `*.sh` (sauf pour y garder la ligne qui fabrique l'Atelier, § 9) ;
+- `kit.js` et `shared.js` (dans chacun des trois dossiers `gfx/`) : si tu y vois un défaut, contourne-le dans ton fichier et signale-le à Frédéric ;
+
+Si un changement de forme t'oblige à toucher une de ces choses (par exemple une nouvelle porte à un autre endroit), **arrête-toi et préviens Frédéric** : ne contourne pas.
+
+## 4. Les modèles 3D
+
+Lis d'abord **`atelier/gfx/GUIDE.md`** : il explique le kit `K` (formes, constructeur `K.make`, couleurs, palette, recette), les règles de code et la direction artistique. Les modèles sont en code, un fichier par famille. Les unités sont des **mètres**, +Y en haut, le modèle est posé sur y = 0 et centré en x = z = 0.
+
+### 4.1 Les bâtiments du village (lobby)
+
+Fichiers dans `atelier/gfx/models/` : `cathedrale.js` (`vil.hall`), `arsenal.js` (`vil.armes`), `musee.js` (`vil.musee`), `maison.js` (`vil.maison`), `taverne.js` (`vil.taverne`), `marchand.js` (`vil.marchand`), `mine.js` (`vil.mine`), `elements.js` (`vil.elem`) ; la fontaine et le dessous de l'île sont dans `lobby.js`. Chaque fichier commence par un long commentaire qui décrit le modèle niveau par niveau : **lis-le avant de modifier**.
+
+Contraintes communes à tous (elles viennent de `atelier/NOTES.md`, `atelier/src/LISEZMOI.md` et du code du lobby, `atelier/src/lobby/`) :
+- **Six niveaux** : `ctx.lvl` de 1 à 6. Le bâtiment **s'embellit à chaque niveau** (le niveau 6 est le plus riche) mais **ne change ni de taille d'emprise ni de place** : il reste à l'échelle du joueur (qui y entre). Chaque niveau est un modèle à part, « cuit » séparément.
+- **Rayon d'emprise** (`r`, en mètres, dans `CAT` de `atelier/src/lobby/village.js`) : tout le bâtiment, jardin et marches compris, doit tenir dans ce disque autour de l'origine. Cathédrale **10,6** · Arsenal **8,7** · Musée **9,4** · Maison **8,2** · Taverne **8,5** · Marchand **8,4** · Mine **8,5** · Hall des éléments **8,5**. Au-delà, il écrase le voisin. Le bouton « Emprise » de la visionneuse dessine ce cercle.
+- **Porte côté +Z** : on entre en venant de +Z. La recette donne `porte: [x, z]` (le point devant la porte, où le guide pose sa colonne de lumière) : garde-la à peu près à la même place.
+- **Intérieur praticable, avec des collisions définies dans le code du lobby** : on entre à pied. La recette renvoie `col` (une liste de cercles `[x, z, rayon]` au sol : murs, comptoir, meubles, colonnes… de 104 à 223 cercles selon le bâtiment) que `lobCercles()` (`atelier/src/lobby/boucle.js`) utilise pour arrêter le joueur. **Garde les murs, la porte et le sol aux mêmes endroits** ; si tu déplaces un mur, un meuble ou une marche, il faut refaire `col` : préviens Frédéric, ne le fais pas dans ton coin. Les marches (`marche`) donnent la hauteur du plancher.
+- **Ce qui est « exposé »** et se regarde avec le bouton « Voir » : les six socles de héros de la cathédrale (`spots`), les présentoirs de l'Arsenal (`spots`) et les pièces du Musée (`pieces`), les objets de la Maison (`chez`), les affiches et le mur des records de la Taverne (`voir`, `records`, `trophees`), les marchandises (`articles`), le wagonnet et le grand filon de la Mine (`wagon`, `filon`, `voir`), les six autels du Hall des éléments (`autels`, `voir`). Ces points (positions dans le repère du modèle) sont lus par le jeu : **ne les déplace pas**, et garde un objet bien visible à chaque endroit.
+- **Plus bas que la cathédrale** : la cathédrale (flèche à 28 m au niveau 5) est le plus haut bâtiment de l'île ; les autres restent nettement plus bas (aujourd'hui de 12 à 19,5 m).
+- Pièces animées (`dedans`, `feu`, `fumee`, `soufflet`, `patron`, `molette`, `coeur`…) : le jeu les retrouve **par leur nom**. Ne les renomme pas. `dedans` est la pièce de l'intérieur : elle n'est pas dessinée à plus de 60 m.
+
+**Budget de triangles** (mesuré aujourd'hui, niveau 1 → niveau 6, la visionneuse les affiche aussi) ; le jeu tourne sur téléphone, **ne dépasse pas le niveau 6 actuel de plus de ~10 %** sans prévenir :
+
+| bâtiment | niv. 1 | 2 | 3 | 4 | 5 | 6 | hauteur niv. 6 |
+|---|---|---|---|---|---|---|---|
+| Cathédrale | 9 523 | 9 523 | 10 435 | 11 203 | 11 791 | 12 519 | 29,0 m |
+| Arsenal | 7 446 | 10 214 | 10 966 | 11 458 | 12 098 | 12 686 | 19,5 m |
+| Musée | 6 228 | 8 468 | 9 812 | 11 712 | 13 448 | 14 692 | 19,3 m |
+| Maison | 9 360 | 9 146 | 12 142 | 12 778 | 17 224 | 18 292 | 12,0 m |
+| Taverne | 9 853 | 10 851 | 14 079 | 16 417 | 17 674 | 19 006 | 17,4 m |
+| Marchand | 6 872 | 8 020 | 11 248 | 12 606 | 15 512 | 17 764 | 13,8 m |
+| Mine d'étoiles | 5 455 | 7 859 | 10 431 | 11 143 | 11 888 | 12 936 | 17,0 m |
+| Hall des éléments | 4 144 | 6 916 | 9 696 | 11 472 | 14 436 | 15 084 | 14,5 m |
+
+(Cathédrale : même nombre de triangles aux niveaux 1 et 2.) Héros : 2 000 à 3 100 triangles (voir § 4.2). Pour comparer les six niveaux d'un coup : visionneuse, « Les 6 niveaux côte à côte », ou `node atelier/gfx/preview.js … lvl=N` (§ 6).
+
+### 4.2 Les héros
+
+Six héros : **Braise** (feu, `braise.js`), **Roc** (terre), **Sylve** (bois), **Volt** (élec), **Ondine** (eau), **Zéphyr** (vent). Les **originaux** sont dans `atelier/gfx/models/<héros>.js` (clé `hero.<héros>`). Chacun :
+- prend toute sa palette de `ctx.el` (`K.EL[ctx.el]` : le joueur peut jouer chaque héros dans n'importe quel élément ; la visionneuse a le réglage « Élément ») ;
+- a une variante **armée** `ctx.arme` : bras le long du corps, sans la magie du poing, bouclier dans le dos (réglage « Armé ») ;
+- renvoie la **recette** que le jeu lit : `jambes` (nombre de premiers objets de `body` qui sont les jambes, la droite d'abord), `mainD` (nombre d'objets du bras droit à garder quand il tient une arme : ce qui suit est tenu en main), `labelY` (hauteur de l'étiquette du nom), `pas` (amplitude de marche, 1 par défaut ; une longue robe en veut moins). Ne change pas leur sens ; si tu changes le nombre d'objets, **recompte-les**.
+- regarde vers **−Z**, mesure environ 1,85 à 2,3 m (le joueur : 1,70 m), origine aux pieds.
+
+Les copies dans les autres jeux (`jeux/dt/gfx/models/` et `jeux/ile/gfx/models/`) sont **identiques** à l'original. **Tu ne modifies que l'original**, puis tu lances :
+```bash
+bash atelier/outils/communs.sh            # recopie les originaux sur les copies
+bash atelier/outils/communs.sh --verifie  # contrôle : « copies identiques »
+```
+Les armes en main (`vm.*`) ont aussi un original unique : `jeux/dt/gfx/models/mains.js`, recopié par le même script vers `jeux/ile/gfx/armes/mains.js` et `atelier/gfx/models/armes.js`.
+Budget de triangles actuel (nu / armé) : Braise 2 704 / 2 516 · Roc 2 507 / 2 367 · Sylve 2 318 / 2 134 · Volt 2 192 / 1 888 · Ondine 2 850 / 2 506 · Zéphyr 3 069 / 2 561. Vise le même ordre de grandeur.
+
+### 4.3 Les autres modèles
+
+- **Dernier Toit** (`jeux/dt/gfx/models/toit.js`) : l'immeuble (`imm`), la ville, les tourelles, les zombies (8 tenues × 6 poses), l'hélicoptère… L'immeuble est dessiné **à partir de la description des règles** (`jeux/dt/regles/immeuble.js` : `BOX`, `FLOORS`, `OPEN`…) : ce qu'on voit est exactement ce qui arrête le joueur et les balles. Ne change pas la position des murs, sols et ouvertures. Le fichier dit aussi : « ne changer ni l'ordre des ajouts, ni les graines, ni les nombres » (les graines `K.make(n)` fixent la forme) : n'ajoute des pièces qu'à la fin.
+- **L'Île des Cinq** (`jeux/ile/gfx/models/`) : bestiaire (`bestiaire1.js`, `bestiaire2.js`, `enemy_b.js`), défenses (`defenses.js`), navire (`navire.js`), décors (`monde.js`, `nature.js`), habitants (`pnj.js`).
+- Les **dimensions** comptent : une créature qui grandit change la jouabilité. Garde la hauteur et l'emprise, sauf accord de Frédéric.
+
+## 5. Les images 2D (tes dessins tels quels)
+
+Dans `dessin/images/` :
+- `heros/` : `roc-portrait.png` (le portrait), `roc-<pose>.png` (par exemple `roc-assis.png`, `roc-victoire.png`) ; même règle pour `braise`, `sylve`, `volt`, `ondine`, `zephyr` ;
+- `batiments/` : `taverne-niveau3.png`, `cathedrale-niveau6.png`… (nom du bâtiment, `-niveau` et le chiffre) ;
+- `cartes/` : cartes et affiches (`carte-<nom>.png`) ;
+- `divers/` : le reste.
+
+Noms : minuscules, sans accent, sans espace, tirets (`ondine-victoire.png`). Format **PNG ou JPG**, **≤ 1 Mo** chacun (réduis-les sinon), **portraits carrés d'au moins 512 × 512 px**, fond uni ou transparent. **Elles n'entrent dans le jeu qu'après branchement par le Claude de Frédéric** : les déposer ici ne change rien au jeu. Note chaque lot dans `JOURNAL.md`.
+
+## 6. Comment voir ton travail
+
+Tout se fait dans le dépôt, à la racine. Dans cet ordre :
+
+1. **Syntaxe** : `node --check <ton fichier>.js` (et `prettier --write <ton fichier>.js`).
+2. **Planche d'aperçu** (images PNG, que **tu regardes vraiment avec l'outil Read** : modèle → aperçu → regarder → corriger, 3 à 6 allers-retours) :
+   ```bash
+   export NODE_PATH=/opt/npm-tools/node_modules      # si Playwright est installé là (sinon voir plus bas)
+   cd atelier/gfx
+   node preview.js /tmp/essai.png models/shared.js,models/taverne.js vil.taverne lvl=3
+   node preview.js /tmp/essai.png models/shared.js,models/roc.js hero.roc el=eau arme=1
+   ```
+   Il affiche aussi les triangles par pièce et la boîte englobante. Options : `views=hero,back,side,close|turn|top|large`, `t=0.3` (instant de l'animation), `el=all` (les cinq éléments), `zoom=`, `ref=0`. Le détail est dans `atelier/gfx/GUIDE.md`. Pour les autres jeux : `jeux/dt/gfx/preview.js`, `jeux/ile/gfx/preview.js` (même usage ; ajoute les fichiers dont le modèle a besoin).
+3. **Planche de héros** : `cd atelier && node outils/planche-heros.js /tmp/roc.png modele=hero.roc el=eau fichiers=gfx/models/shared.js,gfx/models/roc.js arme=1` (face, trois-quarts, profil, dos, visage, de loin, silhouette).
+4. **La visionneuse complète** : `python3 dessin/fabriquer.py` refabrique les trois pages à partir des fichiers de modèles, puis `node dessin/test.js` affiche tous les modèles (≈ 30 s) et finit par « N OK, M ratés » : **zéro raté attendu**. Ouvre `dessin/index.html` dans un navigateur (ou prends des captures Playwright) ; on peut montrer un modèle précis par l'adresse : `dessin/index.html#m=vil.taverne&lvl=3`, `#m=hero.roc&el=eau&arme=1`, `#m=vil.taverne&cote=1`.
+5. Avant de commiter : `bash atelier/outils/communs.sh --verifie` si tu as touché un héros ou une arme, et remets les pages fabriquées à leur état (§ 2, point 5).
+
+**Si Playwright ou Chromium manquent** dans ton environnement : `npm i playwright` puis `npx playwright install chromium` (et `export NODE_PATH=$(npm root)` si besoin). Si l'installation est impossible : modifie quand même, vérifie avec `node --check` et `prettier`, pousse sur `dessin`, et **dis à Frédéric que tu n'as pas pu faire les captures** : son Claude les fera avant de fusionner.
+
+Pour montrer un résultat au dessinateur : donne-lui les captures (planches PNG) ; il peut aussi, une fois fusionné, tout regarder sur téléphone dans la visionneuse en ligne, https://24hpj7ngmc-sketch.github.io/Abtest/dessin/ (bouton « Photo » pour dessiner par-dessus).
+
+## 7. Style du code
+
+- Commentaires `//` **en français, sur leur propre ligne**, brefs (une ligne par groupe de pièces). **Jamais de `//` en fin de ligne de code collé à autre chose, ni au milieu d'une ligne** : `build.py` supprime les lignes qui commencent par `//` et un `//` ajouté en milieu de ligne avale le code qui suit (`python3 atelier/outils/lintcom.py` le vérifie).
+- **Piège des apostrophes** : dans une chaîne entre apostrophes, une apostrophe française coupe la chaîne. Écris `"l'île"` (guillemets) ou `'l\'île'`, ou évite l'apostrophe.
+- `prettier --write <fichier>` puis `node --check <fichier>` avant chaque commit.
+- Dans un fichier de modèle : tout tient dans un bloc `{ … }`, seulement `const` / `let` et des fonctions fléchées, rien que `K`, `SH`, `MODELS`, `Math` (jamais `THREE`, `document`, `Math.random()`), voir `GUIDE.md` § 3.
+- Pas de nouvelle dépendance, pas de fichier 3D, pas de texture.
+
+## 8. En cas de doute
+
+Un doute sur une règle du jeu, une collision, un branchement, un budget : **demande à Frédéric** (il demandera à son Claude). Mieux vaut une question qu'un bâtiment dont la porte ne s'ouvre plus.
+
+## 9. Faire évoluer l'Atelier (la visionneuse)
+
+L'Atelier t'appartient : interface, outils, nouvelles vues, nouveaux réglages… tu peux tout changer dans `dessin/`. Où est chaque morceau (tout est en sources lisibles et commentées ; les pages `dessin/index.html`, `toit.html`, `ile.html` sont **fabriquées**, on ne les écrit jamais à la main) :
+
+| fichier | rôle |
+|---|---|
+| `dessin/fabriquer.py` | assemble chaque page : moteur `three-lite` + kit `K` + modèles du jeu (dans le même ordre que le jeu) + code de la visionneuse + catalogue |
+| `dessin/src/catalogue.py` | **la liste des modèles** : groupes, noms français, type de réglage (niveaux, élément, armé, choix en liste), emprise, angle de départ. C'est ici qu'on ajoute ou renomme un modèle |
+| `dessin/src/page.html` | le squelette HTML (titre, balises d'appli, zones de la page) |
+| `dessin/src/style.css` | l'apparence (téléphone d'abord ; la colonne de droite en paysage) |
+| `dessin/src/js/01…13-*.js` | le code, un fichier par sujet, assemblés dans l'ordre des numéros dans une même fonction : `03-moteur` (scène 3D), `05-scene` (afficher un modèle), `06-camera`, `07-gestes`, `09-dock` (boutons), `10-photo`, `11-liste`, `12-adresse`, `13-demarrage` |
+| `dessin/test.js` | le test : affiche chaque entrée du catalogue (niveaux 1 et 6, deux éléments, toutes les combinaisons de choix) |
+| `dessin/manifest.webmanifest`, `icon-*.png`, `icones.py` | l'appli installable sur l'écran d'accueil (nom « Abtest Atelier ») ; `python3 dessin/icones.py` redessine les icônes |
+
+Pour changer quelque chose : modifie les fichiers de `dessin/src/` (jamais les pages fabriquées), puis `python3 dessin/fabriquer.py` et `node dessin/test.js` (≈ 30 s), regarde le résultat avec une capture Playwright (téléphone : 844 × 390 en paysage, 390 × 844 en portrait) et commite les **sources** seulement (§ 2, point 5). Les pages restent des fichiers autonomes (pas de réseau, pas de service worker). Le style de code du § 7 vaut aussi ici.
+
+**Une seule règle : ne casse ni `node dessin/test.js` ni `atelier/publier.sh`** (qui appelle `dessin/fabriquer.py` à chaque publication ; il doit toujours finir sans erreur). Le jeu publié (`index.html` à la racine) ne doit pas changer à cause de l'Atelier.
