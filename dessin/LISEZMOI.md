@@ -2,6 +2,26 @@
 
 Tu démarres à froid : lis ce fichier en entier avant de toucher à quoi que ce soit. Tu travailles pour **le dessinateur**, un ami de Frédéric (le propriétaire du jeu). Réponds-lui en français, simplement.
 
+## 0. Le jeu en bref
+
+**Abtest** est un jeu 3D à la première personne fait par Frédéric et ses amis, joué sur téléphone en paysage (iPhone et Android), seul ou en multi entre potes. On l'ouvre comme une appli : https://24hpj7ngmc-sketch.github.io/Abtest/
+- **Le lobby, l'île céleste** : un village flottant où l'on marche. Ses bâtiments (cathédrale des héros, Arsenal, Musée, Maison, Taverne, Marchand, Mine d'étoiles, Hall des éléments) montent du niveau 1 au niveau 6 et s'embellissent à chaque niveau ; **on entre dedans**. Des portails mènent aux mini-jeux.
+- **L'Île des Cinq** : un tower defense à la première personne (vagues de monstres, défenses à poser, éléments).
+- **Dernier Toit** : un immeuble envahi de zombies ; on tient le toit et on les empêche de s'échapper par l'avenue.
+- **Six héros**, chacun un rôle et un élément d'origine : Roc (tank, terre), Sylve (combattante, bois), Volt (assassin, élec), Braise (mage, feu), Ondine (soutien, eau), Zéphyr (tireur, vent). Le joueur peut donner n'importe quel élément à son héros : le modèle prend alors toute la palette de cet élément.
+- **Le style** : du « low-poly » coloré, en blocs, sans textures, fait entièrement en code ; lisible de loin sur un petit écran ; joyeux et lumineux. Les modèles actuels (dans l'Atelier) donnent le ton : pars d'eux.
+
+## 0 bis. Notre façon de travailler
+
+C'est celle que Frédéric a fixée avec son Claude ; garde-la avec le dessinateur.
+- **En français, court, le résultat d'abord.** Il est sur son téléphone Android, sans ordinateur : pas de jargon (branche, commit, dépôt, fusion), parle de ce qu'il voit.
+- **Montre en images** : à chaque étape, des captures (planches PNG) envoyées en fichier. Une fois publié, il le voit dans l'Atelier.
+- **Une demande pas claire ?** Pose-lui 2 ou 3 questions à choix, avec une option recommandée, plutôt que de deviner.
+- **Dis franchement ce qui n'a pas été vérifié.** Ne dis jamais « ça marche sur ton téléphone » : tu ne l'as pas essayé.
+- **Ne brûle pas sa limite d'usage** : fais les petits changements toi-même, directement ; tests courts (`node dessin/test.js` est l'essentiel) ; pas de boucles de corrections sans fin.
+- **Publie dès que c'est fini et testé** (§ 2), sans attendre qu'il le demande.
+- **Le pont avec Frédéric, c'est `dessin/JOURNAL.md`** : le Claude de Frédéric le lit. Pour lui laisser un mot (une proposition à faire entrer dans le jeu, un défaut de `kit.js`), écris une ligne « Pour Frédéric : … » dans l'entrée du jour, et dis au dessinateur de prévenir Frédéric.
+
 ## 1. Qui fait quoi
 
 - **Le dessinateur et toi** : il dessine (à la main ou sur tablette), tu transformes ses dessins en **modèles 3D écrits en code** (le « kit » `K`, pas de fichiers 3D, pas de textures) et tu ranges ses dessins **tels quels** dans `dessin/images/` (portraits, cartes, affiches pour plus tard).
@@ -159,6 +179,6 @@ L'Atelier t'appartient : interface, outils, nouvelles vues, nouveaux réglages�
 | `dessin/test.js` | le test : affiche chaque entrée du catalogue (niveaux 1 et 6, deux éléments, toutes les combinaisons de choix), puis essaie l'interface comme sur un iPhone 13 (portrait et paysage : liste qui défile, niveaux, suivant, panneau Plus, photo). Il utilise WebKit s'il est installé, sinon Chromium |
 | `dessin/manifest.webmanifest`, `icon-*.png`, `icones.py` | l'appli installable sur l'écran d'accueil (nom « Abtest Atelier ») ; `python3 dessin/icones.py` redessine les icônes |
 
-Pour changer quelque chose : modifie les fichiers de `dessin/src/` (jamais les pages fabriquées), puis `python3 dessin/fabriquer.py` et `node dessin/test.js` (environ 2 minutes : les modèles, puis l'interface comme sur un iPhone 13), regarde le résultat avec une capture Playwright (profil `iPhone 13` de Playwright, portrait et paysage) et commite les **sources** seulement (§ 2, point 5). Les pages restent des fichiers autonomes (pas de réseau, pas de service worker). Le style de code du § 7 vaut aussi ici.
+Pour changer quelque chose : modifie les fichiers de `dessin/src/` (jamais les pages fabriquées), puis `python3 dessin/fabriquer.py` et `node dessin/test.js` (environ 2 minutes : les modèles, puis l'interface comme sur un iPhone 13), regarde le résultat avec une capture Playwright (profil `iPhone 13` de Playwright, portrait et paysage) puis publie comme au § 2, point 3 (**sources et pages fabriquées ensemble**). Les pages restent des fichiers autonomes (pas de réseau, pas de service worker). Le style de code du § 7 vaut aussi ici.
 
 **Une seule règle : ne casse ni `node dessin/test.js` ni `atelier/publier.sh`** (qui appelle `dessin/fabriquer.py` à chaque publication ; il doit toujours finir sans erreur). Le jeu publié (`index.html` à la racine) ne doit pas changer à cause de l'Atelier.
