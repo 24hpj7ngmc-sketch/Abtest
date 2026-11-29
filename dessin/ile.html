@@ -30,6 +30,8 @@ button.gros{font-weight:700}
 #bmod{flex:none}
 #nom{flex:1;min-width:0;background:transparent;border:0;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 #prec,#suiv{flex:none;padding:0;width:var(--bt);font-size:15px}
+#bdessin{flex:none;display:flex;align-items:center;gap:6px;font-weight:700;font-size:18px;padding:0 12px}
+#bdessin .txt{font-size:15px}
 #scene{position:relative;min-height:0;background:#9fcdea;overflow:hidden;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #etiqs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -51,7 +53,7 @@ button.gros{font-weight:700}
 #fixes button{padding:0;width:var(--bt);display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1}
 /* la liste des modèles : plein écran, elle défile au doigt */
 #liste{position:fixed;inset:0;z-index:20;background:var(--fond);display:flex;flex-direction:column}
-#liste[hidden],#plus[hidden]{display:none}
+#liste[hidden],#plus[hidden],#phmenu[hidden]{display:none}
 #lhaut{display:flex;align-items:center;gap:6px;background:var(--pan);border-bottom:1px solid var(--bord);padding:calc(4px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left))}
 #onglets{flex:1;min-width:0;display:flex;gap:4px}
 #onglets a{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;min-height:var(--bt);padding:0 4px;border-radius:10px;color:var(--dim);text-decoration:none;font-weight:600;font-size:14px;text-align:center;line-height:1.1}
@@ -65,19 +67,21 @@ button.gros{font-weight:700}
 #lcorps .items button{text-align:left;min-height:52px;font-size:16px;justify-content:flex-start;display:flex;align-items:center}
 #lcorps .vide{color:var(--dim);padding:24px 4px}
 /* le panneau « Plus » : monte du bas, 70 % de la hauteur au plus, défile */
-#plus{position:fixed;inset:0;z-index:30}
-#pfond{position:absolute;inset:0;background:rgba(0,0,0,.45)}
-#pfeuille{position:absolute;left:0;right:0;bottom:0;max-height:70vh;max-height:70dvh;display:flex;flex-direction:column;background:var(--pan);border-top:1px solid var(--bord);border-radius:16px 16px 0 0}
-#pent{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 4px 16px}
-#pent b{font-size:17px}
-#pferme{padding:0;width:var(--bt);font-size:20px}
-#pcorps{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:4px calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px}
-#pcorps button,#pcorps a.lien{display:flex;align-items:center;justify-content:space-between;min-height:50px;text-align:left;width:100%}
+#plus,#phmenu{position:fixed;inset:0;z-index:30}
+#pfond,#phfond{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#pfeuille,#phfeuille{position:absolute;left:0;right:0;bottom:0;max-height:70vh;max-height:70dvh;display:flex;flex-direction:column;background:var(--pan);border-top:1px solid var(--bord);border-radius:16px 16px 0 0}
+#pent,#phent{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 4px 16px}
+#pent b,#phent b{font-size:17px}
+#pferme,#phferme{padding:0;width:var(--bt);font-size:20px}
+#pcorps,#phcorps{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:4px calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px}
+#pcorps button,#pcorps a.lien,#phcorps button{display:flex;align-items:center;justify-content:space-between;min-height:50px;text-align:left;width:100%}
 #pcorps a.lien{padding:0 12px;border-radius:10px;background:var(--pan2);border:1px solid var(--bord);text-decoration:none}
 #pcorps .infos,#pcorps .mode{background:var(--fond);border:1px solid var(--bord);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--dim)}
 #pcorps .infos b,#pcorps .mode b{color:var(--txt)}
 #pcorps .infos div{white-space:pre-line}
 #pcorps .mode ol{margin:6px 0 0;padding-left:20px}
+#phcorps p{margin:2px 4px;color:var(--dim);font-size:14px;line-height:1.45}
+#phcorps button span+span,#pcorps button span+span{color:var(--dim);font-size:14px}
 @media (max-height:520px){
   #pcorps button,#pcorps a.lien{min-height:44px}
   #pcorps{gap:6px}
@@ -86,7 +90,7 @@ button.gros{font-weight:700}
   #lcorps .items button{min-height:46px}
 }
 /* téléphone en portrait : la rangée du bas d'un bâtiment (1 à 6, Tous, Photo, Plus) doit tenir sans défiler sur 390 px */
-@media (max-width:430px){#opts{gap:4px}#opts button{min-width:0;padding:0 7px}#opts button.pas{width:33px}#opts .sep{margin:6px 0}#fixes{gap:4px}#fixes button{width:40px}}
+@media (max-width:430px){#bdessin{width:var(--bt);padding:0;justify-content:center}#bdessin .txt{display:none}#opts{gap:4px}#opts button{min-width:0;padding:0 7px}#opts button.pas{width:33px}#opts .sep{margin:6px 0}#fixes{gap:4px}#fixes button{width:40px}}
 </style>
 </head>
 <body>
@@ -96,6 +100,7 @@ button.gros{font-weight:700}
     <button id="nom" aria-label="Choisir un modèle">…</button>
     <button id="prec" aria-label="Modèle précédent">&#9664;</button>
     <button id="suiv" aria-label="Modèle suivant">&#9654;</button>
+    <button id="bdessin" aria-label="Dessiner"><span aria-hidden="true">&#9999;&#65038;</span><span class="txt">Dessiner</span></button>
   </header>
   <main id="scene">
     <canvas id="cv"></canvas>
@@ -124,6 +129,17 @@ button.gros{font-weight:700}
   <div id="pfeuille">
     <div id="pent"><b>Plus</b><button id="pferme" aria-label="Fermer">&#10005;</button></div>
     <div id="pcorps"></div>
+  </div>
+</div>
+<div id="phmenu" hidden>
+  <div id="phfond"></div>
+  <div id="phfeuille">
+    <div id="phent"><b>Photo</b><button id="phferme" aria-label="Fermer">&#10005;</button></div>
+    <div id="phcorps">
+      <button id="phdessus"><span>&#9999;&#65038; Dessiner par-dessus</span><span>Planche</span></button>
+      <button id="phsave"><span>Enregistrer la photo</span><span>PNG</span></button>
+      <p>« Dessiner par-dessus » ouvre Planche avec cette vue comme calque de référence, prête à placer.</p>
+    </div>
   </div>
 </div>
 <script>// three-lite : un sous-ensemble de l'API three.js r128, écrit pour l'APERÇU LOCAL uniquement (WebGL2).
@@ -5865,7 +5881,7 @@ function construireDock(){
   // le fondu à droite seulement quand la rangée déborde vraiment
   requestAnimationFrame(()=>d.classList.toggle('deborde',d.scrollWidth>d.clientWidth+1));
 }
-$('#bphoto').addEventListener('click',()=>photo());
+$('#bphoto').addEventListener('click',()=>ouvrirPhoto());
 // Le bouton Photo : capture PNG de la vue (iPhone : nouvel onglet ; ailleurs : téléchargement).
 function nomFichier(){return (S.it.id+(S.cote?'-6niveaux':S.it.t==='bat'?'-niveau'+S.lvl:'')+(S.it.t==='hero'||S.it.t==='arme'?'-'+S.el:'')).replace(/[^a-z0-9._-]+/gi,'-').toLowerCase()+'.png';}
 function photo(){
@@ -5881,6 +5897,31 @@ function photo(){
     const a=document.createElement('a');a.href=url;a.download=nomFichier();document.body.appendChild(a);a.click();a.remove();
   }
 }
+
+// Le menu du 📷 : enregistrer la photo, ou « Dessiner par-dessus » dans Planche (dessin/planche.html).
+function ouvrirPhoto(){$('#phmenu').hidden=false;}
+function fermerPhoto(){$('#phmenu').hidden=true;}
+// ouvrir Planche en gardant la page d'où l'on vient (son bouton « Atelier » y ramène)
+function versPlanche(suite){const de=location.pathname.split('/').pop()||'index.html';location.href='planche.html?de='+encodeURIComponent(de)+(suite||'');}
+// « Dessiner par-dessus » : la vue passe à Planche par IndexedDB (base atelier-passage, la même que dans dessin/src/planche/js/03-stockage.js)
+const PASSAGE={db:'atelier-passage',st:'images',k:'capture'};
+function passageDeposer(v){return new Promise((res,rej)=>{const r=indexedDB.open(PASSAGE.db,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(PASSAGE.st))r.result.createObjectStore(PASSAGE.st);};r.onerror=()=>rej(r.error);
+  r.onsuccess=()=>{const d=r.result;try{const tx=d.transaction(PASSAGE.st,'readwrite');tx.objectStore(PASSAGE.st).put(v,PASSAGE.k);tx.oncomplete=()=>{d.close();res();};tx.onerror=tx.onabort=()=>{d.close();rej(tx.error);};}catch(e){d.close();rej(e);}};});}
+async function dessinerDessus(){
+  if(!renderer)return;
+  majCam();renderer.render(scene3,cam);
+  const bin=atob(cv.toDataURL('image/png').split(',')[1]),u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  // le héros ou le bâtiment (sans la précision entre parenthèses) et, pour un bâtiment, son niveau : Planche en fait le nom du fichier envoyé
+  const it=S.it,dossier=String(it.n).replace(/\s*\(.*?\)\s*/g,' ').trim()||it.id,posture=it.t==='bat'?(S.cote?'6-niveaux':'niveau'+S.lvl):'';
+  try{await passageDeposer({blob:new Blob([u],{type:'image/png'}),nom:it.n,dossier,posture,cle:it.id,quand:Date.now()});}
+  catch(e){erreurs.push('Dessiner par-dessus : '+(e&&e.message||e));fermerPhoto();const m=$('#msg');m.textContent='Impossible de passer la vue à Planche sur ce navigateur.';m.style.display='block';setTimeout(()=>{m.style.display='none';},3000);return;}
+  versPlanche('&calque=1');
+}
+$('#phferme').addEventListener('click',fermerPhoto);
+$('#phfond').addEventListener('click',fermerPhoto);
+$('#phsave').addEventListener('click',()=>{fermerPhoto();photo();});
+$('#phdessus').addEventListener('click',()=>dessinerDessus());
 // La liste des modèles (plein écran, défile au doigt) et le passage au modèle précédent / suivant.
 function ouvrirListe(){$('#liste').hidden=false;remplirListe($('#chercher').value);const c=$('#lcorps'),on=c.querySelector('button.on');if(on)c.scrollTop+=on.getBoundingClientRect().top-c.getBoundingClientRect().top-90;}
 function fermerListe(){$('#liste').hidden=true;}
@@ -5923,7 +5964,8 @@ function lireHash(chaine){
 }
 
 function dernierSauve(){try{return localStorage.getItem('atelier.dernier')||'';}catch(_){return '';}}
-// Le panneau « Plus » (monte du bas) : recentrer, animation, repère, emprise, infos, envoyer un dessin, comment ça marche.
+// Le panneau « Plus » (monte du bas) : recentrer, animation, repère, emprise, infos, dessiner (Planche), envoyer un dessin, comment ça marche.
+// LIEN_DESSIN est aussi recopié dans Planche (bouton « Envoyer à Frédéric ») par fabriquer.py : garder cette ligne telle quelle.
 const LIEN_DESSIN='https://github.com/24hpj7ngmc-sketch/Abtest/upload/main/dessin/images';
 function ouvrirPlus(){$('#plus').hidden=false;majPlus();}
 function fermerPlus(){$('#plus').hidden=true;}
@@ -5944,14 +5986,16 @@ function majPlus(){
   inf.innerHTML='<b>Infos</b>';
   const l=document.createElement('div');l.textContent=(S.stats||'')+(it.info?'\n'+it.info:'')+'\nSens : '+sens(it)+'\nGroupe : '+it.groupe+(typeof PROPOS_ERR!=='undefined'&&PROPOS_ERR.length?'\nPropositions en erreur : '+PROPOS_ERR.join(' · '):'');inf.appendChild(l);
   c.appendChild(inf);
+  c.appendChild(bouton('✏︎ Dessiner (Planche, dessin 2D)',false,()=>versPlanche()));
   const a=document.createElement('a');a.className='lien';a.href=LIEN_DESSIN;a.target='_blank';a.rel='noopener';a.innerHTML='<span>Envoyer un dessin</span><span>&#8599;</span>';
   c.appendChild(a);
   const m=document.createElement('div');m.className='mode';
-  m.innerHTML='<b>Comment ça marche</b><ol><li>Dessine sur papier ou sur tablette.</li><li>Envoie la photo (bouton Envoyer un dessin) et dis à ton Claude quoi en faire.</li><li>Il fabrique le modèle 3D en code. Tu le vois ici dès qu’il l’a publié. Il n’entre dans le jeu que si Frédéric le décide.</li></ol>';
+  m.innerHTML='<b>Comment ça marche</b><ol><li>Dessine sur papier, ou dans Planche (bouton ✏︎ : tes dessins restent sur le téléphone).</li><li>Envoie la photo (Envoyer un dessin) ou, dans Planche, « Envoyer à Frédéric », et dis à ton Claude quoi en faire.</li><li>Il fabrique le modèle 3D en code. Tu le vois ici dès qu’il l’a publié. Il n’entre dans le jeu que si Frédéric le décide.</li></ol>';
   c.appendChild(m);
   c.scrollTop=st;
 }
 $('#bplus').addEventListener('click',ouvrirPlus);
+$('#bdessin').addEventListener('click',()=>versPlanche());
 $('#pferme').addEventListener('click',fermerPlus);
 $('#pfond').addEventListener('click',fermerPlus);
 // Démarrage : événements de fenêtre, l'interface de test window.VIS, premier modèle, boucle de dessin.

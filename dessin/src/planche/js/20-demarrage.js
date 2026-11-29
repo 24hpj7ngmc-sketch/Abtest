@@ -1,0 +1,25 @@
+// Démarrage : événements de la galerie, ouverture du stockage, premier affichage.
+$('#bNew').addEventListener('click',()=>newDrawing());
+$('#q').addEventListener('input',e=>{APP.filter.q=e.target.value;renderGallery()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b){APP.filter.st=b.dataset.st;renderGallery()}});
+$('#galBody').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){openDrawing(o.dataset.open);return}
+  const m=e.target.closest('[data-menu]');if(m){cardMenu(m.dataset.menu,m);return}
+  const n=e.target.closest('[data-newin]');if(n){newDrawing(n.dataset.newin);return}
+  const z=e.target.closest('[data-zip]');if(z)zipGroup(z.dataset.zip)});
+window.addEventListener('beforeunload',e=>{if(D&&E.unsaved){e.preventDefault();e.returnValue=''}});
+
+// Démarrage
+// le bouton « Atelier » ramène à la page de l'Atelier d'où l'on vient (?de=toit.html…), sinon à l'Île céleste
+{const de=new URLSearchParams(location.search).get('de');$('#bAtelier').href=['index.html','toit.html','ile.html'].includes(de)?de:'index.html';$('#icAtelier').innerHTML=icon('back',19)}
+async function boot(){
+  renderGallery();
+  APP.kv=await makeKV();
+  APP.store=LocalStore(APP.kv);
+  renderBadge();protegerStockage();
+  APP.store.subscribe(items=>{APP.err='';APP.items=items.map(normMeta);APP.loaded=true;renderGallery();if(D)refreshOnionList()});
+  loadPalette();
+  // venu du 📷 de l'Atelier : « Dessiner par-dessus »
+  const q=new URLSearchParams(location.search);
+  if(q.has('calque')){q.delete('calque');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''));parDessus()}
+}
+boot();

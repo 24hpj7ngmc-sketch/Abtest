@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atelier">
+<meta name="theme-color" content="#14171c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Planche — Atelier du dessinateur</title>
+<style>
+/*@STYLE@*/</style>
+</head>
+<body>
+
+
+<main id="gal" class="view">
+  <header class="ghead">
+    <div class="logo">
+      <span class="mark"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20c3.5-.8 5.6-3 7-6.2C12 10.4 14 7 20.5 4"/><path d="M16 3.5l4.5 4.5"/></svg></span>
+      <div><b>Planche</b><small>Atelier du dessinateur · dessin 2D</small></div>
+    </div>
+    <div class="grow"></div>
+    <a id="bAtelier" class="btn" href="index.html" title="Revenir à l’Atelier 3D"><span id="icAtelier"></span>Atelier</a>
+    <span id="storeBadge" class="badge" hidden></span>
+    <button id="bNew" class="btn primary" type="button">+ Nouveau dessin</button>
+  </header>
+  <p id="stockNote" class="stock"></p>
+  <div class="gtools">
+    <label class="search"><span id="icSearch"></span><input id="q" type="search" placeholder="Chercher un héros, une posture…" autocomplete="off" aria-label="Chercher"></label>
+    <div id="chips" class="chips" role="group" aria-label="Filtrer par statut"></div>
+  </div>
+  <div id="galBody" class="gbody"></div>
+</main>
+
+<section id="ed" class="view" hidden>
+  <header class="ebar">
+    <button class="ib" id="bBack" type="button" aria-label="Retour à la galerie" title="Galerie"></button>
+    <button id="bInfo" class="etitle" type="button" title="Infos et statut"><span id="eTitle"></span><span id="eSub"></span></button>
+    <span id="eState" class="estate"></span>
+    <div class="grow"></div>
+    <button class="ib" id="bUndo" type="button" aria-label="Annuler" title="Annuler (Ctrl+Z, ou tape à deux doigts)"></button>
+    <button class="ib" id="bRedo" type="button" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z, ou tape à trois doigts)"></button>
+    <button class="zchip hide-sm" id="bZoom" type="button" title="Ajuster à l'écran (0)">100 %</button>
+    <button class="ib hide-sm" id="bFlip" type="button" aria-label="Vue miroir" title="Vue miroir (M)"></button>
+    <button class="ib" id="bMore" type="button" aria-label="Plus d'actions" title="Plus"></button>
+    <button class="btn primary" id="bSave" type="button" title="Enregistrer (Ctrl+S)"><span id="icSave"></span><span class="hide-sm">Enregistrer</span></button>
+    <button class="ib" id="bPanel" type="button" aria-label="Afficher le panneau" title="Panneau (Tab)"></button>
+  </header>
+  <div class="ebody">
+    <nav class="rail" aria-label="Outils">
+      <div id="tools" class="tools"></div>
+      <div class="sep"></div>
+      <div class="vs-wrap" id="vsSizeW"><div class="vs" id="vsSize" role="slider" aria-label="Taille" tabindex="0"><i></i><b></b></div><span id="vsSizeL"></span></div>
+      <div class="vs-wrap" id="vsOpW"><div class="vs" id="vsOp" role="slider" aria-label="Opacité" tabindex="0"><i></i><b></b></div><span id="vsOpL"></span></div>
+      <button id="bSwatch" class="swatch" type="button" aria-label="Couleur"></button>
+    </nav>
+    <div id="stage" class="t-brush">
+      <canvas id="view"></canvas>
+      <canvas id="ov"></canvas>
+      <div id="cbar" class="cbar" hidden></div>
+      <div id="busy" class="busy" hidden>Ouverture…</div>
+    </div>
+    <aside id="panel" class="panel" aria-label="Réglages">
+      <div class="tabs" role="tablist">
+        <button type="button" data-tab="outil" class="on" role="tab">Outil</button>
+        <button type="button" data-tab="couleur" role="tab">Couleur</button>
+        <button type="button" data-tab="calques" role="tab">Calques</button>
+      </div>
+      <div class="pbody" id="pOutil"></div>
+      <div class="pbody" id="pCouleur" hidden>
+        <div class="sv" id="sv"><i class="knob" id="svK"></i></div>
+        <div class="hue" id="hue"><i class="knob" id="hueK"></i></div>
+        <div class="crow">
+          <div class="cnow"><span id="cNow"></span><button type="button" id="cPrev" title="Revenir à la couleur précédente" aria-label="Couleur précédente"></button></div>
+          <label class="hex">#<input id="hexIn" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Code couleur"></label>
+        </div>
+        <h3>Récentes</h3>
+        <div id="recent" class="sws"></div>
+        <h3><span id="palTitle">Palette partagée</span><button type="button" id="palEdit" class="lnk">Modifier</button></h3>
+        <div id="pal" class="sws"></div>
+      </div>
+      <div class="pbody" id="pCalques" hidden>
+        <div class="lytools">
+          <button class="ib sm" type="button" data-lt="add" title="Nouveau calque" aria-label="Nouveau calque"></button>
+          <button class="ib sm" type="button" data-lt="dup" title="Dupliquer le calque" aria-label="Dupliquer le calque"></button>
+          <button class="ib sm" type="button" data-lt="merge" title="Fusionner avec le calque du dessous" aria-label="Fusionner vers le bas"></button>
+          <button class="ib sm" type="button" data-lt="import" title="Importer une image (référence, croquis…)" aria-label="Importer une image"></button>
+          <button class="ib sm" type="button" data-lt="del" title="Supprimer le calque" aria-label="Supprimer le calque"></button>
+        </div>
+        <div id="lyList" class="lylist"></div>
+        <div id="lyProps" class="lyprops"></div>
+        <h3>Fond de la feuille</h3>
+        <div class="seg" data-seg="bg" id="bgSeg"><button type="button" data-v="none">Transparent</button><button type="button" data-v="#ffffff">Blanc</button><button type="button" data-v="cur">Couleur actuelle</button></div>
+        <h3>Pelure d'oignon</h3>
+        <p class="hint" style="margin-top:0">Affiche un autre dessin en transparence pour caler une nouvelle posture dessus. Il n'est jamais enregistré dans ce dessin.</p>
+        <div class="row2"><select id="onSel" aria-label="Dessin à afficher en pelure d'oignon"></select></div>
+        <div class="sl"><label for="onOp">Opacité du guide</label><output id="onOpO">30 %</output><input type="range" id="onOp" min="5" max="80" value="30"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileIn" accept="image/*" hidden>
+
+<script>
+/*@CODE@*/</script>
+</body>
+</html>

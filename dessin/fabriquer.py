@@ -2,6 +2,7 @@
 # Fabrique la visionneuse 3D du dessinateur : dessin/index.html (Île céleste, le lobby), dessin/toit.html (Dernier Toit), dessin/ile.html (L'Île des Cinq).
 # Chaque page est autonome (un seul fichier) : moteur d'aperçu three-lite + kit K + les modèles du jeu + le code de la visionneuse (dessin/src/).
 # Sources de la visionneuse : src/page.html (squelette), src/style.css, src/js/*.js (dans l'ordre des numéros), src/catalogue.py (la liste des modèles).
+# Elle fabrique aussi dessin/planche.html, Planche (l'appli de dessin 2D) : src/planche/page.html, style.css, js/*.js (voir planche()).
 # Les modèles viennent des mêmes fichiers, dans le même ordre que pour le jeu (atelier/build.py, jeux/dt/build.py, jeux/ile/build.py).
 # usage : python3 dessin/fabriquer.py        (depuis n'importe où ; rien n'est modifié hors de dessin/)
 import glob, json, os, re, sys
@@ -106,6 +107,24 @@ def visionneuse():
     return '(()=>{\n' + js + '\n})();\n'
 
 
+def planche():
+    # Planche : une page à part dans le même dossier (donc dans le périmètre de l'appli Atelier installée), autonome (pas de réseau)
+    src = os.path.join(ICI, 'src', 'planche')
+    js = '\n'.join(lire(f).rstrip('\n') for f in sorted(glob.glob(os.path.join(src, 'js', '*.js'))))
+    # l'adresse de la page d'envoi de GitHub : la même que le bouton « Envoyer un dessin » de l'Atelier
+    lien = re.search(r"^const LIEN_DESSIN='([^']+)';", lire(os.path.join(ICI, 'src', 'js', '12-plus.js')), re.M).group(1)
+    assert js.count('/*@LIEN_DESSIN@*/') == 1
+    js = js.replace('/*@LIEN_DESSIN@*/', json.dumps(lien))
+    assert '</script' not in js, 'une chaîne « </script » dans Planche'
+    h = lire(os.path.join(src, 'page.html'))
+    for tag, val in (('/*@STYLE@*/', lire(os.path.join(src, 'style.css'))), ('/*@CODE@*/', "{\n'use strict';\n" + js + '\n}\n')):
+        assert h.count(tag) == 1, tag
+        h = h.replace(tag, val)
+    with open(os.path.join(ICI, 'planche.html'), 'w', encoding='utf-8') as o:
+        o.write(h)
+    print('planche.html : %d octets · Planche, dessin 2D' % len(h.encode('utf-8')))
+
+
 def main():
     tpl = lire(os.path.join(ICI, 'src', 'page.html')).replace('/*@STYLE@*/', lire(os.path.join(ICI, 'src', 'style.css')))
     tpl = tpl.replace('/*@VISIONNEUSE@*/', visionneuse())
@@ -128,6 +147,7 @@ def main():
             o.write(h)
         n = sum(len(x['items']) for x in c['groupes'])
         print('%s : %d octets · %d entrées dans %d groupes' % (f, len(h.encode('utf-8')), n, len(c['groupes'])))
+    planche()
 
 
 if __name__ == '__main__':

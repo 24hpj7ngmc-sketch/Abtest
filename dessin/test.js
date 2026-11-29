@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Test de la visionneuse : charge chaque page, affiche chaque modèle de la liste (bâtiments : niveaux 1 et 6 et les six côte à côte ;
 // héros : deux éléments, nus et armés ; armes et créatures élémentaires : deux éléments ; choix supplémentaires : toutes les combinaisons),
-// vérifie qu'il n'y a aucune erreur de page ni de shader, et finit par « N OK, M ratés ».
+// vérifie qu'il n'y a aucune erreur de page ni de shader, essaie l'interface comme sur un iPhone 13, puis Planche (dessin/planche.html)
+// comme sur un Pixel 7 (dessin/test-planche.js), et finit par « N OK, M ratés ».
 //   export NODE_PATH=/opt/npm-tools/node_modules ; python3 dessin/fabriquer.py ; node dessin/test.js
 const { chromium, devices } = require('playwright');
 const path = require('path');
@@ -215,10 +216,12 @@ function cas(it) {
     verifie('« Comment ça marche »', (await p.locator('#pcorps .mode li').count()) === 3);
     await tape('#pferme');
     verifie('le panneau Plus se ferme', !(await p.locator('#plus').isVisible()));
-    // la photo : sur iPhone, un nouvel onglet avec l'image ; ailleurs un téléchargement
+    // la photo : le 📷 ouvre son menu (Dessiner par-dessus, Enregistrer la photo) ; sur iPhone, un nouvel onglet avec l'image ; ailleurs un téléchargement
+    await tape('#bphoto');
+    verifie('le 📷 ouvre son menu (Dessiner par-dessus, Enregistrer la photo)', (await p.locator('#phmenu').isVisible()) && (await p.locator('#phdessus').isVisible()) && (await p.locator('#phsave').isVisible()));
     const ios = await p.evaluate(() => /iP(hone|ad|od)/.test(navigator.userAgent));
     if (ios) {
-      const [pop] = await Promise.all([ctx.waitForEvent('page', { timeout: 5000 }).catch(() => null), p.locator('#bphoto').tap()]);
+      const [pop] = await Promise.all([ctx.waitForEvent('page', { timeout: 5000 }).catch(() => null), p.locator('#phsave').tap()]);
       let okPhoto = false;
       if (pop) {
         await pop.waitForTimeout(300);
@@ -226,7 +229,8 @@ function cas(it) {
         await pop.close();
       }
       verifie('Photo : nouvel onglet avec l\'image PNG', okPhoto);
-    }
+    } else await tape('#phferme');
+    verifie('le menu du 📷 se ferme', !(await p.locator('#phmenu').isVisible()));
     // le dernier modèle vu est retenu
     await p.reload();
     await p.waitForFunction(() => window.VIS && window.VIS.info);
@@ -236,6 +240,17 @@ function cas(it) {
     await ctx.close();
   }
   await bi.close();
+  // Planche (dessin 2D) comme sur un téléphone Android : dessin/test-planche.js
+  console.log('Planche : Chromium avec le profil Pixel 7 (portrait et paysage)');
+  const avantPlanche = ok + rates;
+  await require('./test-planche.js')(chromium, ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], (nom, cond, detail) => {
+    if (cond) ok++;
+    else {
+      rates++;
+      console.log('RATÉ ' + nom + (detail ? ' (' + detail + ')' : ''));
+    }
+  });
+  console.log('Planche : ' + (ok + rates - avantPlanche) + ' vérifications');
   await b.close();
   console.log(ok + ' OK, ' + rates + ' ratés (' + Math.round((Date.now() - t0) / 1000) + ' s)');
   process.exit(rates ? 1 : 0);

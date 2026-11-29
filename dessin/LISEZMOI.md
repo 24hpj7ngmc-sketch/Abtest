@@ -37,7 +37,7 @@ C'est celle que Frédéric a fixée avec son Claude ; garde-la avec le dessinate
 2. Ne touche qu'à ce que permet le § 3. **Ne lance jamais `atelier/publier.sh`** et ne modifie jamais `index.html` à la racine : c'est le jeu publié.
 3. **Avant chaque push**, dans cet ordre :
    ```bash
-   python3 dessin/fabriquer.py            # refait dessin/index.html, toit.html, ile.html
+   python3 dessin/fabriquer.py            # refait dessin/index.html, toit.html, ile.html et planche.html
    node dessin/test.js                    # doit finir par « … OK, 0 ratés »
    ```
    Si le test rate : corrige, ne pousse pas. Puis ajoute une entrée dans `dessin/JOURNAL.md` (date, ce qui a changé, fichiers touchés), commite **les sources et les pages fabriquées** ensemble (un commit par chose faite, message en français), et :
@@ -130,6 +130,7 @@ Noms : minuscules, sans accent, sans espace, tirets (`ondine-victoire.png`). For
 1. `git pull --rebase origin main` pour récupérer ce qu'il a envoyé (il n'y a pas de notification : il te dit « j'ai envoyé un dessin ») ;
 2. **regarde l'image avec l'outil Read** et sers-t'en comme modèle pour la 3D (formes, couleurs, proportions) ; renomme-la selon les règles ci-dessus (`git mv`) si le nom d'envoi est quelconque ;
 3. note-la dans `JOURNAL.md`, commite, pousse (§ 2).
+**Depuis Planche** (§ 10), le bouton « Envoyer à Frédéric » fait la même chose avec un dessin fait sur le téléphone : un PNG transparent, recadré, nommé `<héros>_<posture>.png` (par exemple `roc_attaque.png` ; c'est le choix du dessinateur, garde ce nom), dans le sous-dossier qu'il a choisi. Si Android a ajouté « (1) » au nom, enlève-le avec `git mv`.
 Une photo jointe **directement dans la conversation** te sert aussi à voir, mais elle ne se range pas forcément dans le dépôt : si elle doit y entrer (portrait, carte…), demande au dessinateur de l'envoyer par le bouton, ou range-la toi-même dans `dessin/images/` (≤ 1 Mo).
 
 ## 6. Comment voir ton travail
@@ -167,18 +168,32 @@ Un doute sur une règle du jeu, une collision, un branchement, un budget : **dem
 
 ## 9. Faire évoluer l'Atelier (la visionneuse)
 
-L'Atelier t'appartient : interface, outils, nouvelles vues, nouveaux réglages… tu peux tout changer dans `dessin/`. Où est chaque morceau (tout est en sources lisibles et commentées ; les pages `dessin/index.html`, `toit.html`, `ile.html` sont **fabriquées**, on ne les écrit jamais à la main) :
+L'Atelier t'appartient : interface, outils, nouvelles vues, nouveaux réglages… tu peux tout changer dans `dessin/`. Où est chaque morceau (tout est en sources lisibles et commentées ; les pages `dessin/index.html`, `toit.html`, `ile.html` et `planche.html` sont **fabriquées**, on ne les écrit jamais à la main) :
 
 | fichier | rôle |
 |---|---|
-| `dessin/fabriquer.py` | assemble chaque page : moteur `three-lite` + kit `K` + modèles du jeu (dans le même ordre que le jeu) + code de la visionneuse + catalogue |
+| `dessin/fabriquer.py` | assemble chaque page : moteur `three-lite` + kit `K` + modèles du jeu (dans le même ordre que le jeu) + code de la visionneuse + catalogue ; puis Planche (`planche.html`, § 10) |
 | `dessin/src/catalogue.py` | **la liste des modèles** : groupes, noms français, type de réglage (niveaux, élément, armé, choix en liste), emprise, angle de départ. C'est ici qu'on ajoute ou renomme un modèle |
 | `dessin/src/page.html` | le squelette HTML (titre, balises d'appli, zones de la page) |
 | `dessin/src/style.css` | l'apparence (téléphone d'abord ; la colonne de droite en paysage) |
-| `dessin/src/js/01…13-*.js` | le code, un fichier par sujet, assemblés dans l'ordre des numéros dans une même fonction : `03-moteur` (scène 3D), `05-scene` (afficher un modèle), `06-camera`, `07-gestes` (un doigt, deux doigts), `09-dock` (la rangée du bas : niveaux, éléments, armé), `10-photo`, `11-liste` (liste plein écran, précédent / suivant), `12-plus` (panneau « ⋯ Plus » : infos, envoyer un dessin, comment ça marche), `12-adresse` (adresse et dernier modèle vu), `13-demarrage` |
-| `dessin/test.js` | le test : affiche chaque entrée du catalogue (niveaux 1 et 6, deux éléments, toutes les combinaisons de choix), puis essaie l'interface comme sur un iPhone 13 (portrait et paysage : liste qui défile, niveaux, suivant, panneau Plus, photo). Il utilise WebKit s'il est installé, sinon Chromium |
+| `dessin/src/js/01…13-*.js` | le code, un fichier par sujet, assemblés dans l'ordre des numéros dans une même fonction : `03-moteur` (scène 3D), `05-scene` (afficher un modèle), `06-camera`, `07-gestes` (un doigt, deux doigts), `09-dock` (la rangée du bas : niveaux, éléments, armé), `10-photo` (le menu du 📷 : enregistrer la photo, « Dessiner par-dessus » ; le passage vers Planche), `11-liste` (liste plein écran, précédent / suivant), `12-plus` (panneau « ⋯ Plus » : infos, Dessiner, envoyer un dessin, comment ça marche ; le bouton ✏︎ Dessiner de la barre du haut), `12-adresse` (adresse et dernier modèle vu), `13-demarrage` |
+| `dessin/test.js` | le test : affiche chaque entrée du catalogue (niveaux 1 et 6, deux éléments, toutes les combinaisons de choix), puis essaie l'interface comme sur un iPhone 13 (portrait et paysage : liste qui défile, niveaux, suivant, panneau Plus, menu du 📷). Il utilise WebKit s'il est installé, sinon Chromium. Il lance ensuite `dessin/test-planche.js` |
+| `dessin/src/planche/`, `dessin/test-planche.js` | Planche, l'appli de dessin 2D, et son test (§ 10) |
 | `dessin/manifest.webmanifest`, `icon-*.png`, `icones.py` | l'appli installable sur l'écran d'accueil (nom « Abtest Atelier ») ; `python3 dessin/icones.py` redessine les icônes |
 
 Pour changer quelque chose : modifie les fichiers de `dessin/src/` (jamais les pages fabriquées), puis `python3 dessin/fabriquer.py` et `node dessin/test.js` (environ 2 minutes : les modèles, puis l'interface comme sur un iPhone 13), regarde le résultat avec une capture Playwright (profil `iPhone 13` de Playwright, portrait et paysage) puis publie comme au § 2, point 3 (**sources et pages fabriquées ensemble**). Les pages restent des fichiers autonomes (pas de réseau, pas de service worker). Le style de code du § 7 vaut aussi ici.
 
 **Une seule règle : ne casse ni `node dessin/test.js` ni `atelier/publier.sh`** (qui appelle `dessin/fabriquer.py` à chaque publication ; il doit toujours finir sans erreur). Le jeu publié (`index.html` à la racine) ne doit pas changer à cause de l'Atelier.
+
+## 10. Planche, l'appli de dessin 2D (`dessin/planche.html`)
+
+Planche est l'appli de dessin du dessinateur (faite le 24/11 comme une page claude.ai, entrée dans l'Atelier le 29/11). C'est une page à part, dans le même dossier que l'Atelier : elle reste dans le périmètre de l'appli Atelier installée (même `manifest.webmanifest`) et s'ouvre donc dedans, sur Android aussi.
+- **L'ouvrir** : bouton ✏︎ « Dessiner » de la barre du haut de l'Atelier (en portrait, juste le crayon), ou ⋯ Plus → « Dessiner ». Le bouton « ‹ Atelier » de sa galerie ramène à la page d'où l'on vient (`planche.html?de=toit.html`…).
+- **Ce qu'on y fait** : une galerie rangée par héros (le « dossier ») et par posture ; un éditeur avec pinceaux, gomme, remplissage, pipette, formes, lasso, Transformer, calques (opacité, fusion, calque de référence), pelure d'oignon, vue miroir. Gestes : deux doigts pour zoomer et tourner, **tape à deux doigts = annuler**, trois doigts = rétablir. Un stylet est reconnu tout seul (les doigts servent alors à naviguer).
+- **Stockage : tout reste sur le téléphone** (IndexedDB, base `planche` : `dessins`, `blobs`, `brouillons` de secours), avec `navigator.storage.persist()` au démarrage ; la galerie l'écrit en clair. Rien ne part sur internet tant qu'il n'envoie pas : **tu ne vois ses dessins que quand il les envoie**.
+- **Exporter** (menu ⋯ d'un dessin) : PNG, JPEG ou ZIP des calques, par de vrais téléchargements (`<a download>`, dans « Téléchargements »). Le ZIP est fabriqué sur place (`zipBlob`, sans bibliothèque).
+- **« Envoyer à Frédéric »** (menu ⋯ d'un dessin) : un PNG transparent, sans les calques masqués ni les calques de référence, recadré au plus près, nommé `<héros>_<posture>.png` ; il choisit `heros`, `batiments`, `cartes` ou `divers`. Planche télécharge le PNG sur le téléphone, puis donne le lien de la page d'envoi de GitHub sur `dessin/images/<sous-dossier>` (la même adresse que « Envoyer un dessin » : `LIEN_DESSIN` dans `src/js/12-plus.js`, recopiée par `fabriquer.py`). Le dessin passe « À valider ». Ensuite, tu le récupères comme au § 5.
+- **« Dessiner par-dessus »** (📷 de l'Atelier) : la vue 3D passe à Planche par IndexedDB (base `atelier-passage`, clé `capture` : déposée par `src/js/10-photo.js`, reprise et effacée par `src/planche/js/03-stockage.js`). Planche crée un dessin « Par-dessus : <modèle> » (dossier : le héros ou le bâtiment ; posture : `par-dessus`, ou `niveauN` pour un bâtiment) avec la capture en calque de référence à 50 %, en mode Transformer ; après « Valider », on dessine sur « Calque 1 ».
+- **Sources** : `dessin/src/planche/page.html` (squelette), `style.css`, `js/01…20-*.js` (assemblés dans l'ordre des numéros, dans un seul bloc `'use strict'`). `python3 dessin/fabriquer.py` fabrique `dessin/planche.html` : ne l'écris jamais à la main. Le code, hérité de l'appli d'origine, est dense : garde ce style, avec des commentaires `//` en français sur leur propre ligne. Pas de réseau : l'original chargeait des polices Google et JSZip, ils ont été retirés ; n'en remets pas.
+- **Test** : `dessin/test-planche.js`, lancé par `node dessin/test.js` : comme sur un Pixel 7 (portrait et paysage, vrais gestes tactiles, petit serveur local) : tracer, annuler à deux doigts, calques, enregistrer, rouvrir, exporter, envoyer, « Dessiner par-dessus », retour à l'Atelier, aucune requête vers internet. `window.PLANCHE.etat()` lui donne l'état de Planche (calques, pixels dessinés…).
+

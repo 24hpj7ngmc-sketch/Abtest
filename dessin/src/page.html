@@ -22,6 +22,7 @@
     <button id="nom" aria-label="Choisir un modèle">…</button>
     <button id="prec" aria-label="Modèle précédent">&#9664;</button>
     <button id="suiv" aria-label="Modèle suivant">&#9654;</button>
+    <button id="bdessin" aria-label="Dessiner"><span aria-hidden="true">&#9999;&#65038;</span><span class="txt">Dessiner</span></button>
   </header>
   <main id="scene">
     <canvas id="cv"></canvas>
@@ -50,6 +51,17 @@
   <div id="pfeuille">
     <div id="pent"><b>Plus</b><button id="pferme" aria-label="Fermer">&#10005;</button></div>
     <div id="pcorps"></div>
+  </div>
+</div>
+<div id="phmenu" hidden>
+  <div id="phfond"></div>
+  <div id="phfeuille">
+    <div id="phent"><b>Photo</b><button id="phferme" aria-label="Fermer">&#10005;</button></div>
+    <div id="phcorps">
+      <button id="phdessus"><span>&#9999;&#65038; Dessiner par-dessus</span><span>Planche</span></button>
+      <button id="phsave"><span>Enregistrer la photo</span><span>PNG</span></button>
+      <p>« Dessiner par-dessus » ouvre Planche avec cette vue comme calque de référence, prête à placer.</p>
+    </div>
   </div>
 </div>
 <script>/*@MOTEUR@*/</script>

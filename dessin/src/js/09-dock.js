@@ -29,4 +29,4 @@ function construireDock(){
   // le fondu à droite seulement quand la rangée déborde vraiment
   requestAnimationFrame(()=>d.classList.toggle('deborde',d.scrollWidth>d.clientWidth+1));
 }
-$('#bphoto').addEventListener('click',()=>photo());
+$('#bphoto').addEventListener('click',()=>ouvrirPhoto());

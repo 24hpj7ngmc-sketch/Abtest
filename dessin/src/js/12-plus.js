@@ -1,4 +1,5 @@
-// Le panneau « Plus » (monte du bas) : recentrer, animation, repère, emprise, infos, envoyer un dessin, comment ça marche.
+// Le panneau « Plus » (monte du bas) : recentrer, animation, repère, emprise, infos, dessiner (Planche), envoyer un dessin, comment ça marche.
+// LIEN_DESSIN est aussi recopié dans Planche (bouton « Envoyer à Frédéric ») par fabriquer.py : garder cette ligne telle quelle.
 const LIEN_DESSIN='https://github.com/24hpj7ngmc-sketch/Abtest/upload/main/dessin/images';
 function ouvrirPlus(){$('#plus').hidden=false;majPlus();}
 function fermerPlus(){$('#plus').hidden=true;}
@@ -19,13 +20,15 @@ function majPlus(){
   inf.innerHTML='<b>Infos</b>';
   const l=document.createElement('div');l.textContent=(S.stats||'')+(it.info?'\n'+it.info:'')+'\nSens : '+sens(it)+'\nGroupe : '+it.groupe+(typeof PROPOS_ERR!=='undefined'&&PROPOS_ERR.length?'\nPropositions en erreur : '+PROPOS_ERR.join(' · '):'');inf.appendChild(l);
   c.appendChild(inf);
+  c.appendChild(bouton('✏︎ Dessiner (Planche, dessin 2D)',false,()=>versPlanche()));
   const a=document.createElement('a');a.className='lien';a.href=LIEN_DESSIN;a.target='_blank';a.rel='noopener';a.innerHTML='<span>Envoyer un dessin</span><span>&#8599;</span>';
   c.appendChild(a);
   const m=document.createElement('div');m.className='mode';
-  m.innerHTML='<b>Comment ça marche</b><ol><li>Dessine sur papier ou sur tablette.</li><li>Envoie la photo (bouton Envoyer un dessin) et dis à ton Claude quoi en faire.</li><li>Il fabrique le modèle 3D en code. Tu le vois ici dès qu’il l’a publié. Il n’entre dans le jeu que si Frédéric le décide.</li></ol>';
+  m.innerHTML='<b>Comment ça marche</b><ol><li>Dessine sur papier, ou dans Planche (bouton ✏︎ : tes dessins restent sur le téléphone).</li><li>Envoie la photo (Envoyer un dessin) ou, dans Planche, « Envoyer à Frédéric », et dis à ton Claude quoi en faire.</li><li>Il fabrique le modèle 3D en code. Tu le vois ici dès qu’il l’a publié. Il n’entre dans le jeu que si Frédéric le décide.</li></ol>';
   c.appendChild(m);
   c.scrollTop=st;
 }
 $('#bplus').addEventListener('click',ouvrirPlus);
+$('#bdessin').addEventListener('click',()=>versPlanche());
 $('#pferme').addEventListener('click',fermerPlus);
 $('#pfond').addEventListener('click',fermerPlus);

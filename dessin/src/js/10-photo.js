@@ -14,3 +14,27 @@ function photo(){
   }
 }
 
+// Le menu du 📷 : enregistrer la photo, ou « Dessiner par-dessus » dans Planche (dessin/planche.html).
+function ouvrirPhoto(){$('#phmenu').hidden=false;}
+function fermerPhoto(){$('#phmenu').hidden=true;}
+// ouvrir Planche en gardant la page d'où l'on vient (son bouton « Atelier » y ramène)
+function versPlanche(suite){const de=location.pathname.split('/').pop()||'index.html';location.href='planche.html?de='+encodeURIComponent(de)+(suite||'');}
+// « Dessiner par-dessus » : la vue passe à Planche par IndexedDB (base atelier-passage, la même que dans dessin/src/planche/js/03-stockage.js)
+const PASSAGE={db:'atelier-passage',st:'images',k:'capture'};
+function passageDeposer(v){return new Promise((res,rej)=>{const r=indexedDB.open(PASSAGE.db,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(PASSAGE.st))r.result.createObjectStore(PASSAGE.st);};r.onerror=()=>rej(r.error);
+  r.onsuccess=()=>{const d=r.result;try{const tx=d.transaction(PASSAGE.st,'readwrite');tx.objectStore(PASSAGE.st).put(v,PASSAGE.k);tx.oncomplete=()=>{d.close();res();};tx.onerror=tx.onabort=()=>{d.close();rej(tx.error);};}catch(e){d.close();rej(e);}};});}
+async function dessinerDessus(){
+  if(!renderer)return;
+  majCam();renderer.render(scene3,cam);
+  const bin=atob(cv.toDataURL('image/png').split(',')[1]),u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  // le héros ou le bâtiment (sans la précision entre parenthèses) et, pour un bâtiment, son niveau : Planche en fait le nom du fichier envoyé
+  const it=S.it,dossier=String(it.n).replace(/\s*\(.*?\)\s*/g,' ').trim()||it.id,posture=it.t==='bat'?(S.cote?'6-niveaux':'niveau'+S.lvl):'';
+  try{await passageDeposer({blob:new Blob([u],{type:'image/png'}),nom:it.n,dossier,posture,cle:it.id,quand:Date.now()});}
+  catch(e){erreurs.push('Dessiner par-dessus : '+(e&&e.message||e));fermerPhoto();const m=$('#msg');m.textContent='Impossible de passer la vue à Planche sur ce navigateur.';m.style.display='block';setTimeout(()=>{m.style.display='none';},3000);return;}
+  versPlanche('&calque=1');
+}
+$('#phferme').addEventListener('click',fermerPhoto);
+$('#phfond').addEventListener('click',fermerPhoto);
+$('#phsave').addEventListener('click',()=>{fermerPhoto();photo();});
+$('#phdessus').addEventListener('click',()=>dessinerDessus());
