@@ -73,7 +73,7 @@ function setTool(k) {
 const WCOL = { fusil: '#d8dde2', pistolet: '#ffcf5a', assaut: '#ff8a3d', sniper: '#7fd8ff', pompe: '#b9d66a', lance: '#ff5a36' };
 // changer d'arme (mode fuite) : gardée dans la sauvegarde ; un court délai avant le premier tir
 function setWeap(k) {
-  if (!S || S.mode !== 'out' || !WEAP[k] || S.weap === k) return;
+  if (!S || S.mode !== 'out' || !WEAP[k] || S.weap === k || !armesLobby().includes(k)) return;
   S.weap = k;
   save.weap = k;
   store();
@@ -89,8 +89,10 @@ function setWeap(k) {
 function subBuild() {
   const sous = $('sub');
   if (tool === 'fusil' && S && S.mode === 'out') {
-    sous.hidden = false;
-    sous.innerHTML = WKEYS.map(
+    // V5.7 : seulement les armes que le joueur possède (lobby) ; une seule : pas de barre à choisir
+    const L = armesLobby();
+    sous.hidden = L.length < 2;
+    sous.innerHTML = L.map(
       k => `<button class="tchip${k === S.weap ? ' sel' : ''}" data-w="${k}" style="--c:${WCOL[k]}">${WEAP[k].short}</button>`
     ).join('');
     sous.querySelectorAll('button').forEach(btn =>

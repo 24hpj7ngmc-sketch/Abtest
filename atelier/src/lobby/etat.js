@@ -62,8 +62,9 @@ function lobSync() {
     .forEach(b => b.classList.toggle('cur', b.dataset.el === cur));
   goTxt('sGo', cur);
   {
-    const A = armsOf('ile');
-    if (!A.includes(tWeap) && A.length) setWeap(A[0]); // ce jeu n'accepte pas l'arme en main : on prend la première qu'il accepte
+    // les armes que ce jeu accepte et que tu possèdes (V14.1) ; si l'arme en main n'en est pas, on prend la première
+    const A = armsOk('ile');
+    if (!A.includes(tWeap) && A.length) setWeap(A[0]);
     $('sArms').innerHTML =
       '<span>Ton arme</span>' +
       A.map(
@@ -96,6 +97,12 @@ function goTxt(id, el) {
   $(id).textContent = 'Lancer la partie avec ' + EL[el].hero;
 }
 function lobHero(el) {
+  // V14.1 : seuls les héros possédés s'incarnent
+  if (!hOk(el)) {
+    toast(EL[el].hero + ' : pas encore à toi. Débloque-le au Hall des héros');
+    toastT = 3;
+    return;
+  }
   if (tHero !== el) {
     tHero = el;
     save.last = el;
@@ -105,7 +112,21 @@ function lobHero(el) {
   }
   lobSync();
 }
-const LPAN = ['start', 'shopV', 'lootV', 'hallV', 'homeV', 'upV', 'tavV', 'renV', 'toitV', 'guideV', 'netV', 'elemV'],
+const LPAN = [
+    'start',
+    'shopV',
+    'lootV',
+    'hallV',
+    'homeV',
+    'upV',
+    'tavV',
+    'renV',
+    'toitV',
+    'guideV',
+    'netV',
+    'elemV',
+    'premV'
+  ],
   lobOv = () => LPAN.some(id => !$(id).hidden) || !$('tree').hidden || !$('mapV').hidden || !$('end').hidden;
 function lobSpawn(from) {
   if (from === 'game' || from === 'toit') {
@@ -166,6 +187,17 @@ function lobbyEnter(from) {
     }
     persist();
   }
+  // V14.1 : le Hall des éléments, posé au niveau 1 dans les îles existantes en V14.0, arrive au niveau du village (une seule fois, sans or retiré ni rendu)
+  if (!save.ve2) {
+    save.ve2 = 1;
+    const E = save.vil.find(B => B.t === 'elem'),
+      L = Math.max(save.evo || 1, bLv('hall'));
+    if (E && CAT.elem && lvOf(E) < Math.min(CAT.elem.mx || 3, L)) {
+      E.l = Math.min(CAT.elem.mx || 3, L);
+      vilRe(E);
+    }
+    persist();
+  }
   hvGrow();
   ilCheck();
   LB.on = true;
@@ -182,7 +214,9 @@ function lobbyEnter(from) {
   $('knob').style.transform = '';
   $('joy').classList.remove('sprint');
   lobSync();
-  if (window.__autoPanel) $('start').hidden = false;
+  // V14.1 : une sauvegarde neuve choisit son premier héros avant tout (le Guide attend que le panneau soit refermé)
+  if (premNeeded()) premOpen();
+  else if (window.__autoPanel) $('start').hidden = false;
   else if (!LB.seen && from !== 'game')
     toast(save.vil.length ? 'Bienvenue sur ton île' : 'Ton île est vide : prends le marteau pour bâtir');
   LB.seen = true;

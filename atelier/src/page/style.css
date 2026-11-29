@@ -1618,3 +1618,111 @@ button:focus-visible {
   font-size: 11px;
   align-self: center;
 }
+
+/* V14.1 : la règle des places. Un héros ou une arme pas encore à soi : carte grisée au cadenas ; la ligne « Places : 2 / 3 » de chaque bâtiment ; le choix du premier héros */
+.pick.lock {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.02);
+}
+.pick.lock .hpic {
+  filter: grayscale(1) brightness(0.55);
+}
+.pick.lock b,
+.pick.lock em {
+  color: var(--mute);
+}
+.pick.lock b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.pick.lock b svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  flex: none;
+}
+.pick.lock:disabled {
+  opacity: 0.7;
+}
+.dbl {
+  color: var(--gold);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#hallBuy {
+  justify-content: flex-start;
+  gap: 10px;
+}
+#hallBuy[hidden],
+#hallEl[hidden],
+#hallVoie[hidden],
+#hallU[hidden] {
+  display: none;
+}
+#hallBuy small {
+  color: var(--mute);
+  font-size: 13px;
+}
+#premB .pick {
+  padding: 8px 5px;
+}
+#premB .pick.cur {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 0 0 2px var(--c),
+    0 0 14px var(--c);
+}
+/* à la salle d'armes : une arme pas encore à soi, et son bloc « Débloquer » */
+#tArms .tchip.lock {
+  opacity: 0.6;
+  border-style: dashed;
+}
+#tArms .tchip.lock.sel {
+  opacity: 1;
+}
+#tArms .tchip.lock svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  margin-right: 3px;
+  vertical-align: -1px;
+}
+#tMap.lockd {
+  opacity: 0.5;
+}
+#tArms .ray.dbr {
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 12px;
+}
+.ti-d {
+  border: 1px dashed var(--gold);
+  border-radius: 8px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* V14.1 : le choix du premier héros tient dans un téléphone en paysage (366 px de haut) : portraits plus petits, sans la ligne du passif */
+#premB .pick {
+  padding: 6px 4px;
+  gap: 2px;
+}
+@media (max-height: 520px) {
+  #premB .hpic {
+    max-width: 54px;
+  }
+  #premB .pts {
+    display: none;
+  }
+  #premV p {
+    margin: 4px 0 8px;
+  }
+}

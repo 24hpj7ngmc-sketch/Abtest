@@ -1931,6 +1931,11 @@ button:focus-visible {
   fill: var(--c);
   opacity: 1;
 }
+/* V3.1 : une arme que le joueur n'a pas encore débloquée à l'Arsenal du lobby */
+.wcard.lock {
+  opacity: 0.4;
+  border-style: dashed;
+}
 .wcard i {
   position: absolute;
   top: -7px;

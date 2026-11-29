@@ -48,7 +48,7 @@ const fs = require('fs');
     await p.evaluate(
       () =>
         JSON.stringify(DernierToit.accepte) ===
-        JSON.stringify(['rang', 'argent', 'heros', 'balles', 'niveaux', 'multi', 'elementArme', 'voie', 'elHeros'])
+        JSON.stringify(['rang', 'argent', 'heros', 'balles', 'niveaux', 'multi', 'elementArme', 'voie', 'elHeros', 'armes'])
     )
   );
 

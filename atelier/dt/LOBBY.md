@@ -1,4 +1,4 @@
-# Dernier Toit dans le lobby — le contrat (V4.1, complété en V4.2, V4.3, V4.8 et V4.9)
+# Dernier Toit dans le lobby — le contrat (V4.1, complété en V4.2, V4.3, V4.8, V4.9 et V5.7)
 
 Dernier Toit se branche au lobby **sans mélanger son code à celui du lobby** : le lobby colle un seul fichier, `dt-pour-lobby.js`
 (fait par `build.py`), et le jeu tourne dans une iframe par-dessus l'île. Ainsi :
@@ -49,6 +49,10 @@ DernierToit.fermer(); // retirer le jeu sans attendre le joueur (aucun « fin »
   propre à Dernier Toit, gardée par le jeu pour l'arbre de l'immeuble) ;
 - `sansFin` : partie sans fin (après une victoire, « Continuer sans fin » lance une nouvelle partie, qui enverra son propre `fin`) ;
 - « Rejouer » à l'écran de fin relance une partie dans l'iframe : un `fin` par partie, à récompenser chacun.
+
+## V5.7 : la règle des places du lobby (V14.1) : les armes se débloquent
+- **Nouveau** `opts.armes` : `['pistolet', 'pompe', …]`, les armes que le joueur possède (au lobby : le pistolet au début, les autres achetées à l'Arsenal). La barre des armes en partie (mode fuite, fusil en main) ne montre qu'elles, et `setWeap` refuse une autre ; avec une seule arme possédée, pas de barre à choisir. L'arme `opts.arme` hors de la liste est remplacée par la première de la liste. Absent, vide ou sans clé connue : les six, comme avant. Le menu de la page seule ne change pas.
+- `DernierToit.accepte` gagne `'armes'` ; `DernierToit.version` vaut `'V5.7'`. Le lobby passe aussi, comme avant, le seul héros que le joueur choisit lui-même (`opts.heros`) : le jeu n'a pas d'écran de choix de héros en partie, les autres joueurs (« Ils arrivent ») gardent le leur. Test : `tests/armesposs.js`.
 
 ## V5.6 : corrections du multi et des sorts, nettoyage
 Rien ne change dans le contrat (`DernierToit.version` vaut `'V5.6'`) ; l'état publié `d.p` gagne un champ facultatif `B` (voir plus bas), et l'instantané `d.g` une fin facultative.

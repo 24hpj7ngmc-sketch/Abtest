@@ -954,4 +954,26 @@
     };
   };
   MODELS['vil.hall'] = cathedrale;
+
+  // un héros pas encore à toi : une silhouette de drap sur son socle (V14.1), sans lumière, ficelée à la taille ; elle prend la place du héros exposé
+  MODELS['hall.voile'] = () => {
+    const b = K.make(641),
+      prof = [
+        [0.6, 0],
+        [0.58, 0.05],
+        [0.5, 0.45],
+        [0.4, 0.95],
+        [0.35, 1.2],
+        [0.3, 1.45],
+        [0.27, 1.58],
+        [0.3, 1.7],
+        [0.28, 1.82],
+        [0.2, 1.95],
+        [0.08, 2.02],
+        [0, 2.04]
+      ];
+    b.add(K.lathe(prof, 10), { p: [0, 0, 0], c: 0x45365e, c2: 0x7d6c9e, jit: 0.04 });
+    b.add(K.torus(0.4, 0.025, 3, 10), { p: [0, 1.15, 0], r: [PI / 2, 0, 0], c: 0xa88a2c, c2: 0xd9b84a, ch: 's', jit: 0 });
+    return { parts: [{ name: 'body', b }], bake: {} };
+  };
 }

@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const path=require('path');
  const ok=(n,c,d)=>{if(!c)bad++;console.log((c?'ok  ':'RATÉ ')+n+(c||d===undefined?'':' — '+JSON.stringify(d)));};
  const ctx=await b.newContext({viewport:{width:966,height:366},hasTouch:true,isMobile:true});const p=await ctx.newPage();
  p.on('pageerror',e=>errs.push('ERREUR '+e.message.slice(0,300)));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load/.test(m.text()))errs.push('console '+m.text().slice(0,300));});
- await p.addInitScript(()=>{window.__nohv=true;window.__autoPanel=false;});await p.goto('file://'+path.resolve('construit/test.html'));await p.waitForTimeout(700);
+ await p.addInitScript(()=>{if(!localStorage.getItem('ile5-save'))localStorage.setItem('ile5-save','{"shards":300,"lv":{},"hwAll":1}');});await p.addInitScript(()=>{window.__nohv=true;window.__autoPanel=false;});await p.goto('file://'+path.resolve('construit/test.html'));await p.waitForTimeout(700);
  const G=(f,a)=>p.evaluate(f,a),fr=()=>p.frames().find(f=>f!==p.mainFrame());
  await G(tl=>{IleDesCinq.troisJs=tl;},'file://'+path.resolve('gfx/three-lite.js'));
  const pret=async()=>{for(let i=0;i<60;i++){if(await G(()=>{const T=__g().getIR();return!!(T&&T.pret);}))return true;await p.waitForTimeout(250);}return false;};

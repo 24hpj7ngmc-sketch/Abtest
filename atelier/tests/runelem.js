@@ -18,6 +18,10 @@ const path = require('path');
     p.on('console', m => {
       if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) errs.push('console ' + m.text().slice(0, 200));
     });
+    // V14.1 : la page neuve possède tous les héros et toutes les armes (la règle des places a son propre test : rundeblocage.js), mais pas tous les éléments
+    await p.addInitScript(() => {
+      if (!localStorage.getItem('ile5-save')) localStorage.setItem('ile5-save', '{"shards":300,"lv":{},"hwAll":1}');
+    });
     await p.addInitScript(init || (() => {}));
     await p.addInitScript(demo => {
       window.__autoPanel = false;
@@ -160,6 +164,8 @@ const path = require('path');
     B.l = 1;
     g.save.ma.eau = 10;
     g.save.gold = 99999;
+    // V14.1 : débloquer un élément demande une place, une par évolution de l'île : ici l'île est à l'évolution 6 (la règle des places a son test : rundeblocage.js)
+    g.save.evo = 6;
     o.max = g.elemBuy('eau');
     g.elemOpen('eau');
     const V = document.getElementById('elemV');

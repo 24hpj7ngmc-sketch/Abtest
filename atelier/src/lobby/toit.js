@@ -39,7 +39,8 @@ function toitBonus(el, w) {
 // le rang joué : celui choisi, sans dépasser le premier rang pas encore fini
 const toitRang = () => Math.max(1, Math.min(PAYK.length, save.toit.sel || 1, (save.toit.r || 0) + 1));
 function toitDraw() {
-  const A = armsOf('toit');
+  // V14.1 : seules les armes que tu possèdes
+  const A = armsOk('toit');
   if (!A.includes(tWeap) && A.length) setWeap(A[0]);
   $('dtVer').textContent = 'version ' + DernierToit.version;
   $('dtArms').innerHTML =
@@ -124,7 +125,11 @@ function toitOpen() {
   SND.play('tick');
 }
 function toitGo(el) {
-  if (!HEROS.includes(el)) el = tHero;
+  if (premNeeded()) {
+    premOpen();
+    return;
+  }
+  if (!hOk(el)) el = tHero;
   {
     let mx = 0;
     if (net.room)
@@ -138,7 +143,7 @@ function toitGo(el) {
     lobNetSt('toit', { tt: LN.tt, tr: toitRang(), nm: LN.nm, el, dn: null });
   }
   if (DernierToit.ouvert) return;
-  const A = armsOf('toit'),
+  const A = armsOk('toit'),
     w = A.includes(tWeap) ? tWeap : A[0],
     bonus = toitBonus(el, w),
     rg = toitRang(),
@@ -171,6 +176,8 @@ function toitGo(el) {
         bonus,
         role: ROLE[el],
         elementArme: wEl(w, el),
+        // V14.1 (Dernier Toit V5.x) : les armes que le joueur possède, les seules qu'il peut prendre en main sur le toit
+        armes: A.slice(),
         voie: voieOf(el) ? { id: voieOf(el), nom: VOIES[el][voieOf(el)].n } : null
       },
       net.room ? { multi: { nom: LN.nm, depuis: LN.tt, max: dnMax() } } : {}

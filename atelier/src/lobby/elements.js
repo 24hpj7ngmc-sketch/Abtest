@@ -13,21 +13,25 @@ if (!save.ma || typeof save.ma !== 'object') save.ma = {};
 for (const e of HEROS) save.ma[e] = Math.max(0, Math.min(MAMAX, Math.floor(+save.ma[e] || 0)));
 for (const k in save.ma) if (!HEROS.includes(k)) delete save.ma[k];
 // le repère d'une sauvegarde qui existait déjà : un village, une évolution, la visite du Guide, de l'or, des arbres montés, un élément déjà choisi
+// (V14.1 : lobby/deblocage.js s'en sert aussi, pour les héros et les armes)
+function saveVieille() {
+  const vide = o => !o || typeof o !== 'object' || !Object.keys(o).length;
+  return (
+    !!save.demo ||
+    !!save.big ||
+    (Array.isArray(save.vil) && save.vil.length > 0) ||
+    (save.evo || 0) > 1 ||
+    !!save.guide ||
+    (save.gold || 0) > 0 ||
+    HEROS.some(e => !vide(save.hl[e])) ||
+    Object.values(save.wl || {}).some(o => !vide(o)) ||
+    !vide(save.we) ||
+    !vide(save.hel) ||
+    !vide(save.wel)
+  );
+}
 if (save.elAll !== 0 && save.elAll !== 1) {
-  const vide = o => !o || typeof o !== 'object' || !Object.keys(o).length,
-    vieille =
-      !!save.demo ||
-      !!save.big ||
-      (Array.isArray(save.vil) && save.vil.length > 0) ||
-      (save.evo || 0) > 1 ||
-      !!save.guide ||
-      (save.gold || 0) > 0 ||
-      HEROS.some(e => !vide(save.hl[e])) ||
-      Object.values(save.wl || {}).some(o => !vide(o)) ||
-      !vide(save.we) ||
-      !vide(save.hel) ||
-      !vide(save.wel);
-  save.elAll = vieille ? 1 : 0;
+  save.elAll = saveVieille() ? 1 : 0;
   persist();
 }
 // un élément est ouvert (à tous les héros, à toutes les armes) dès son niveau 1 de maîtrise, ou dans une vieille sauvegarde
@@ -69,6 +73,15 @@ function elemBuy(e) {
   const L = maL(e),
     ouv = elOk(e);
   if (L >= MAMAX) return false;
+  // V14.1 : débloquer demande une place (une par évolution de l'île, lobby/deblocage.js) ; monter la maîtrise d'un élément ouvert n'en demande pas
+  if (!ouv) {
+    const why = dbWhy(dbEtat('e'));
+    if (why && !why.startsWith('Il te manque')) {
+      toast(why);
+      toastT = 3.5;
+      return false;
+    }
+  }
   const c = maPrix(L + 1);
   if ((save.gold || 0) < c) {
     toast('Il te manque ' + (c - (save.gold || 0)) + ' or céleste');
@@ -109,6 +122,9 @@ function elemDraw() {
       ? 'Ton île est ancienne : tous les éléments y sont déjà ouverts, il reste à les maîtriser.'
       : 'Au début, chaque héros n’a que son élément d’origine.') +
     (lv > 1 ? ' Hall niveau ' + lv + ' : prix −' + 10 * (lv - 1) + ' %.' : '');
+  $('elemDb').textContent = dbLigne('e');
+  const PL = dbEtat('e'),
+    plWhy = PL.nb >= PL.pl && !PL.tout ? 'Pas de place : la prochaine s’ouvre à l’évolution ' + PL.evoNext : '';
   $('elemB').innerHTML = ELORD.map(e => {
     const L = maL(e),
       ok = elOk(e),
@@ -118,7 +134,8 @@ function elemDraw() {
       d = !ok
         ? 'Scellé : seul ' +
           EL[e].hero +
-          ' le porte (son élément d’origine). Débloqué, il s’ouvre à tous tes héros et à toutes tes armes.'
+          ' le porte (son élément d’origine). Débloqué, il s’ouvre à tous tes héros et à toutes tes armes.' +
+          (plWhy ? ' ' + plWhy + '.' : '')
         : (L
             ? pc(L) +
               ' aux dégâts ' +
@@ -130,8 +147,9 @@ function elemDraw() {
               '.'
             : 'Ouvert à tous tes héros et à toutes tes armes.') +
           (L < MAMAX ? ' Niveau ' + (L + 1) + ' : ' + pc(L + 1) + '.' : ''),
-      bt = L >= MAMAX ? 'Maximum' : (ok ? (L ? 'Améliorer' : 'Maîtrise 1') : 'Débloquer') + ' · ' + c + ' or';
-    return `<div class="srow erow${e === elemVu ? ' vu' : ''}${ok ? '' : ' lock'}" data-k="${e}" style="--c:${elc(e)}"><span><b>${ok ? '' : ico('lock')}${EL[e].n} <em>${ok ? 'maîtrise ' + L + ' / ' + MAMAX : 'scellé'}</em></b><span class="mdots">${dots}</span><small>${d}</small></span><button class="solid" data-e="${e}"${L >= MAMAX || (save.gold || 0) < c ? ' disabled' : ''}>${bt}</button></div>`;
+      bt = L >= MAMAX ? 'Maximum' : (ok ? (L ? 'Améliorer' : 'Maîtrise 1') : 'Débloquer') + ' · ' + c + ' or',
+      sansPlace = !ok && !!plWhy;
+    return `<div class="srow erow${e === elemVu ? ' vu' : ''}${ok ? '' : ' lock'}" data-k="${e}" style="--c:${elc(e)}"><span><b>${ok ? '' : ico('lock')}${EL[e].n} <em>${ok ? 'maîtrise ' + L + ' / ' + MAMAX : 'scellé'}</em></b><span class="mdots">${dots}</span><small>${d}</small></span><button class="solid" data-e="${e}"${L >= MAMAX || (save.gold || 0) < c || sansPlace ? ' disabled' : ''}>${bt}</button></div>`;
   }).join('');
   $('elemB')
     .querySelectorAll('button[data-e]')

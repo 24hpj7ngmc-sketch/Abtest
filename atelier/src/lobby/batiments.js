@@ -16,16 +16,23 @@ const hPicK = e =>
     const p = typeof HPHOTO === 'object' ? HPHOTO[hPicK(e)] : '';
     return p ? `<img class="hpic" src="${p}" alt="">` : '';
   };
-function heroCards(id, redraw) {
-  $(id).innerHTML = HEROS.map(
-    e =>
-      `<button class="pick${e === tHero ? ' cur' : ''}" style="--c:${hc(e)}" data-el="${e}">${hPic(e)}<b>${EL[e].hero}</b><em>${ROLE[e]} · niv. ${hLevel(e)}</em><small class="kit">${heroTag(e)}</small><small class="pts">${EL[elH(e)].n} · ${save.sh[e]} éclats${save.loot['etoile_' + e] ? ' · étoile' : ''}</small></button>`
-  ).join('');
+// V14.1 : un héros pas encore à toi est une carte grisée au cadenas ; au Hall (onLock donné) on la touche pour la voir et la débloquer, aux portails elle ne se choisit pas
+function heroCards(id, redraw, onLock) {
+  $(id).innerHTML = HEROS.map(e => {
+    if (hOk(e))
+      return `<button class="pick${e === tHero ? ' cur' : ''}" style="--c:${hc(e)}" data-el="${e}">${hPic(e)}<b>${EL[e].hero}</b><em>${ROLE[e]} · niv. ${hLevel(e)}</em><small class="kit">${heroTag(e)}</small><small class="pts">${EL[elH(e)].n} · ${save.sh[e]} éclats${save.loot['etoile_' + e] ? ' · étoile' : ''}</small></button>`;
+    const E = dbEtat('h');
+    return `<button class="pick lock" style="--c:${hc(e)}" data-el="${e}"${onLock ? '' : ' disabled'}>${hPic(e)}<b>${ico('lock')}${EL[e].hero}</b><em>${ROLE[e]}</em><small class="kit">${heroTag(e)}</small><small class="pts">${onLock ? 'À débloquer · ' + (E.nb < E.pl ? E.prix + ' or' : 'évolution ' + E.evoNext) : 'À débloquer au Hall des héros'}</small></button>`;
+  }).join('');
   $(id)
     .querySelectorAll('.pick')
     .forEach(
       b =>
         (b.onclick = () => {
+          if (!hOk(b.dataset.el)) {
+            if (onLock) onLock(b.dataset.el);
+            return;
+          }
           lobHero(b.dataset.el);
           if (redraw) redraw();
         })
@@ -35,14 +42,54 @@ function hallDraw() {
   // panneau fermé : il montrera le héros incarné (le héros vu ne vaut que le temps d'une ouverture)
   if ($('hallV').hidden) hallVu = null;
   const e = HEROS.includes(hallVu) ? hallVu : tHero,
-    me = e === tHero;
-  heroCards('hallB', () => {
-    hallVu = tHero;
-    hallDraw();
-  });
+    own = hOk(e),
+    me = e === tHero && own,
+    HE = dbEtat('h');
+  heroCards(
+    'hallB',
+    () => {
+      hallVu = tHero;
+      hallDraw();
+    },
+    h => {
+      hallVu = h;
+      SND.play('tick');
+      hallDraw();
+    }
+  );
   if (!me) {
     const c = $('hallB').querySelector('.pick[data-el="' + e + '"]');
     if (c) c.classList.add('vu');
+  }
+  $('hallDb').textContent = dbLigne('h');
+  // le héros montré n'est pas encore à toi : sa fiche, le bouton qui le débloque (ou pourquoi on ne peut pas), rien d'autre
+  $('hallBuy').hidden = own;
+  for (const id of ['hallEl', 'hallVoie', 'hallU']) $(id).hidden = !own;
+  $('hallA').hidden = !own;
+  if (!own) {
+    const why = dbWhy(HE);
+    $('hallT').textContent =
+      'Devant toi : ' +
+      EL[e].hero +
+      ', ' +
+      ROLE[e] +
+      ' : ' +
+      PASSIF[e] +
+      '. ' +
+      heroTag(e) +
+      '. Il n’est pas encore à toi : ' +
+      dbRegle();
+    $('hallI').hidden = true;
+    $('hallBy').textContent = dbBtn(HE);
+    $('hallBy').disabled = !!why;
+    $('hallBy').onclick = () => {
+      if (hBuy(e)) {
+        hallVu = e;
+        hallDraw();
+      }
+    };
+    $('hallWhy').textContent = why;
+    return;
   }
   $('hallT').textContent = me
     ? 'Tu incarnes ' +
@@ -265,9 +312,10 @@ $('lootX').onclick = () => {
 };
 // ---- l'Arsenal (la salle d'armes) : devant une arme exposée, Action ouvre le panneau de la salle d'armes sur CETTE arme. Comme au panneau,
 // l'arme qu'on regarde devient l'arme en main (prochaine partie, outil Arme) : sa vitrine prend la lumière la plus forte
+// V14.1 : une arme pas encore à toi (sous sa housse) ne devient pas l'arme en main : le panneau s'ouvre sur elle, avec le bouton Débloquer
 function armesVoir(w) {
   if (!WT[w]) return;
   setWeap(w);
-  openTree('arme');
+  openTree('arme', w);
   SND.play('tick');
 }

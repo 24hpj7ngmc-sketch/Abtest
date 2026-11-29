@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const path=require('path');
 (async()=>{const b=await chromium.launch();const errs=[];let bad=0;const ctx=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});const p=await ctx.newPage();
  p.on('pageerror',e=>errs.push('ERREUR '+e.message.slice(0,220)));p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load/.test(m.text()))errs.push('console '+m.text().slice(0,200));});
- await p.goto('file://'+path.resolve('construit/test.html'));await p.waitForTimeout(600);
+ await p.addInitScript(()=>{if(!localStorage.getItem('ile5-save'))localStorage.setItem('ile5-save','{"shards":300,"lv":{},"hwAll":1}');});await p.goto('file://'+path.resolve('construit/test.html'));await p.waitForTimeout(600);
  const G=(f,a)=>p.evaluate(f,a),ok=(n,c)=>{if(!c)bad++;console.log((c?'ok  ':'RATÉ ')+n);},tap=async s=>{await p.locator(s).first().evaluate(el=>el.click());await p.waitForTimeout(60);};
  // ---------- l'écran : quatre onglets ----------
  await G(()=>{const g=__g();g.save.we={};g.save.wl.pistolet={m1:1};g.save.gold=5000;g.openTree('arme');});await p.waitForTimeout(150);

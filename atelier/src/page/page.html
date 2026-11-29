@@ -91,6 +91,8 @@
 <div id="hallV" class="veil" hidden><div class="card">
   <div class="row"><h1>Hall des héros</h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="solid" id="hallI" hidden></button><button class="ghost" id="hallA"></button><button class="solid" id="hallX">Retour</button></span></div>
   <p id="hallT"></p>
+  <p id="hallDb" class="dbl"></p>
+  <div class="row" id="hallBuy" hidden><button class="solid" id="hallBy"></button><small id="hallWhy"></small></div>
   <div class="grid5 g6" id="hallB"></div>
   <div class="row wel" id="hallEl"></div>
   <div class="row" id="hallVoie"></div>
@@ -127,9 +129,17 @@
   <div id="renB" style="display:flex;flex-direction:column;gap:6px"></div>
 </div></div>
 
+<div id="premV" class="veil" hidden><div class="card">
+  <div class="row"><h1>Choisis ton premier héros</h1></div>
+  <p>Chaque héros a son rôle, sa compétence et son ultime. Celui-ci est gratuit et reste à toi : tu l’incarnes, avec le pistolet en main. Les autres s’achètent au Hall des héros, une place de plus à chaque évolution de l’île.</p>
+  <div class="grid5 g6" id="premB"></div>
+  <div class="row go"><button class="solid" id="premGo" disabled>Touche un héros</button></div>
+</div></div>
+
 <div id="elemV" class="veil" hidden><div class="card">
   <div class="row"><h1>Hall des éléments</h1><span style="display:flex;gap:10px;align-items:center"><span class="gold"><span id="elemG">0</span> or</span><button class="solid" id="elemX">Retour</button></span></div>
   <p id="elemT"></p>
+  <p id="elemDb" class="dbl"></p>
   <div id="elemB"></div>
 </div></div>
 

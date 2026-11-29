@@ -586,7 +586,8 @@ const elMods = (el, m) => {
 const armNodes = w => Object.values(WT[w].gt || {}).reduce((a, t) => a.concat(t.nodes), WT[w].nodes.slice()); // toutes les cases d'une arme : générales + celles de chaque mini-jeu
 let tWeap = WT[save.weap] ? save.weap : 'pistolet'; // l'arme en main : choisie au portail ou à la salle d'armes, gardée dans la sauvegarde
 function setWeap(w) {
-  if (!WT[w] || w === tWeap) return;
+  // V14.1 : seule une arme possédée se prend en main (lobby/deblocage.js)
+  if (!WT[w] || w === tWeap || !wOk(w)) return;
   tWeap = w;
   save.weap = w;
   persist();
@@ -708,8 +709,11 @@ function heroMods(el) {
 let tMode = 'hero',
   tSel = null;
 let tTab = 'gen'; // l'arbre affiché à la salle d'armes : 'gen' (général), l'identifiant d'un mini-jeu, ou 'el' (élément)
-const armTree = () => {
-    const W = WT[tWeap],
+// V14.1 : l'arme dont la salle d'armes montre l'arbre : l'arme en main, ou une arme pas encore à toi qu'on regarde (tWv, vide sinon)
+let tWv = '';
+const wView = () => (tWv && WT[tWv] ? tWv : tWeap),
+  armTree = () => {
+    const W = WT[wView()],
       G = W.gt && W.gt[tTab];
     return tTab === 'el'
       ? ET
@@ -717,7 +721,7 @@ const armTree = () => {
         ? Object.assign({ title: W.title, unit: W.unit, close: W.close, grow: true, lab: 2.9 }, G)
         : W;
   },
-  armSave = () => (tTab === 'el' ? save.we : save.wl[tWeap]);
+  armSave = () => (tTab === 'el' ? save.we : save.wl[wView()]);
 const tTree = () => (tMode === 'hero' ? HT[tHero] : armTree()),
   tLv = id => (tMode === 'hero' ? save.hl[tHero][id] : armSave()[id]) || 0,
   tCur = () => (tMode === 'hero' ? save.sh[tHero] : save.gold);
@@ -740,12 +744,11 @@ function drawTree() {
     by = {};
   if (tMode === 'hero') {
     $('tTitle').textContent = tr.title + ' · niv. ' + hLevel(tHero);
-    $('tHeroes')
-      .querySelectorAll('.tchip')
-      .forEach(b => b.classList.toggle('sel', b.dataset.e === tHero));
+    treeHeroes();
   }
   if (tMode === 'arme') {
-    $('tTitle').textContent = tTab === 'el' ? tr.title + ' · niv. ' + eLevel() : tr.title + ' · niv. ' + wLevel(tWeap);
+    $('tTitle').textContent =
+      tTab === 'el' ? tr.title + ' · niv. ' + eLevel() : tr.title + ' · niv. ' + wLevel(wView());
     // un rayon par portail : les armes que ce jeu accepte (une arme qui sert dans deux jeux est dans les deux rayons, avec le même arbre)
     const RY = [];
     for (const G of LGAMES) {
@@ -764,18 +767,22 @@ function drawTree() {
     $('tArms').innerHTML =
       RY.map(q =>
         q.A.length
-          ? `<div class="ray"><span>${q.n > 1 && q.n === NG ? 'Partout' : q.t}</span>${q.A.map(w => `<button class="tchip${w === tWeap ? ' sel' : ''}" data-w="${w}">${wPic(w)}${WT[w].short} · ${q.A.length > 4 ? '' : 'niv. '}${wLevel(w)}</button>`).join('')}</div>`
+          ? `<div class="ray"><span>${q.n > 1 && q.n === NG ? 'Partout' : q.t}</span>${q.A.map(w => `<button class="tchip${w === wView() ? ' sel' : ''}${wOk(w) ? '' : ' lock'}" data-w="${w}">${wOk(w) ? wPic(w) : ico('lock')}${WT[w].short} · ${wOk(w) ? (q.A.length > 4 ? '' : 'niv. ') + wLevel(w) : 'à débloquer'}</button>`).join('')}</div>`
           : `<div class="ray off"><span>${q.t}</span><em>aucune arme</em></div>`
       ).join('') +
+      `<div class="ray dbr">${dbLigne('w')}</div>` +
       `<div class="ray tabs"><span>Arbre</span>${[['gen', 'Général']]
         .concat(
-          WT[tWeap].games.filter(g => WT[tWeap].gt && WT[tWeap].gt[g]).map(g => [g, gameN(g)]),
+          WT[wView()].games.filter(g => WT[wView()].gt && WT[wView()].gt[g]).map(g => [g, gameN(g)]),
           [['el', 'Élément · niv. ' + eLevel()]]
         )
         .map(a => `<button class="tchip${a[0] === tTab ? ' sel' : ''}" data-tab="${a[0]}">${a[1]}</button>`)
         .join('')}</div>` +
       (tTab === 'el' ? '<div class="ray" id="tWel"></div>' : ''); // les trois arbres de l'arme, et sous l'arbre d'élément le choix de l'élément de cette arme
-    if (tTab === 'el') welRow('tWel', tWeap, drawTree);
+    if (tTab === 'el') {
+      if (wOk(wView())) welRow('tWel', wView(), drawTree);
+      else $('tWel').innerHTML = '';
+    }
     $('tArms')
       .querySelectorAll('.tchip:not([data-wel]):not([data-lock])')
       .forEach(
@@ -788,9 +795,13 @@ function drawTree() {
               drawTree();
               return;
             }
-            if (tWeap === b.dataset.w) return;
-            setWeap(b.dataset.w);
-            if (tTab !== 'el' && !(WT[tWeap].gt && WT[tWeap].gt[tTab])) tTab = 'gen';
+            if (wView() === b.dataset.w) return;
+            // une arme à soi devient l'arme en main ; une autre se regarde seulement (son bloc « Débloquer » est dans le panneau)
+            if (wOk(b.dataset.w)) {
+              setWeap(b.dataset.w);
+              tWv = '';
+            } else tWv = b.dataset.w;
+            if (tTab !== 'el' && !(WT[wView()].gt && WT[wView()].gt[tTab])) tTab = 'gen';
             tSel = null;
             $('tUnit').textContent = tTree().unit;
             drawTree();
@@ -798,6 +809,8 @@ function drawTree() {
       );
   } // l'arme qu'on regarde devient l'arme en main
   tr.nodes.forEach(n => (by[n.id] = n));
+  const lockW = tMode === 'arme' && !wOk(wView());
+  $('tMap').classList.toggle('lockd', lockW);
   let svg = '',
     html = `<div class="tn root" style="left:470px;top:320px;--c:#7ff3ff">${ico('core')}</div>`;
   for (const n of tr.nodes) {
@@ -828,16 +841,36 @@ function drawTree() {
   $('tSh').textContent = tCur();
   const n = by[tSel],
     el = $('tInfo');
+  // V14.1 : une arme pas encore à toi : le bloc qui la débloque, au-dessus de ce que dit le panneau
+  const dbk = !lockW
+    ? ''
+    : (E => {
+        const why = dbWhy(E);
+        return `<div class="ti-d"><div class="ti-n">${WT[wView()].title} · pas encore à toi</div><div class="ti-h">${dbLigne('w')}</div><button class="solid" id="tUnlock"${why ? ' disabled' : ''}>${dbBtn(E)}</button>${why ? `<div class="ti-h">${why}</div>` : ''}</div>`;
+      })(dbEtat('w'));
+  const dbkHook = () => {
+    if (lockW)
+      $('tUnlock').onclick = () => {
+        const w = wView();
+        if (wBuy(w)) {
+          setWeap(w);
+          tWv = '';
+          drawTree();
+        }
+      };
+  };
   if (!n) {
     el.innerHTML =
+      dbk +
       `<div class="ti-h">Touche une case pour voir son effet. Fais glisser pour parcourir la grille.</div>` +
       (tMode !== 'arme'
         ? ''
         : tTab === 'el'
-          ? `<div class="ti-n">Élément des balles · ${WT[tWeap].short} : ${EL[wEl(tWeap)].n}</div><div class="ti-h">Chaque arme a son élément : tu le choisis ici (« Son élément ») ou au portail, parmi les éléments ouverts (les autres se débloquent au Hall des éléments) et celui de ${EL[tHero].hero}. En partie, seule la branche de cet élément agit. L'étoile marque l'élément choisi de ${EL[tHero].hero} (${EL[elH(tHero)].n}), qui donne +10 % aux armes du même élément.</div><div class="ti-h">Ce que tu montes ici vaut pour toutes tes armes. La maîtrise de l'élément (Hall des éléments) ajoute encore +3 % par niveau aux balles de cet élément${maL(wEl(tWeap)) ? ' (' + EL[wEl(tWeap)].n + ' : +' + Math.round(maK(wEl(tWeap)) * 100) + ' %)' : ''}.</div>`
+          ? `<div class="ti-n">Élément des balles · ${WT[wView()].short} : ${EL[wEl(wView())].n}</div><div class="ti-h">Chaque arme a son élément : tu le choisis ici (« Son élément ») ou au portail, parmi les éléments ouverts (les autres se débloquent au Hall des éléments) et celui de ${EL[tHero].hero}. En partie, seule la branche de cet élément agit. L'étoile marque l'élément choisi de ${EL[tHero].hero} (${EL[elH(tHero)].n}), qui donne +10 % aux armes du même élément.</div><div class="ti-h">Ce que tu montes ici vaut pour toutes tes armes. La maîtrise de l'élément (Hall des éléments) ajoute encore +3 % par niveau aux balles de cet élément${maL(wEl(wView())) ? ' (' + EL[wEl(wView())].n + ' : +' + Math.round(maK(wEl(wView())) * 100) + ' %)' : ''}.</div>`
           : tTab !== 'gen'
-            ? `<div class="ti-n">${WT[tWeap].title} · ${gameN(tTab)}</div><div class="ti-h">Ces améliorations ne servent que dans ${gameN(tTab)}.</div>`
-            : `<div class="ti-n">${tr.title} · en main</div><div class="ti-h">${tr.about}</div><div class="ti-h">Cette arme sert dans : ${tr.games.map(gameN).join(', ')}. L'arbre général vaut partout où elle sert.</div>`);
+            ? `<div class="ti-n">${WT[wView()].title} · ${gameN(tTab)}</div><div class="ti-h">Ces améliorations ne servent que dans ${gameN(tTab)}.</div>`
+            : `<div class="ti-n">${tr.title}${lockW ? '' : ' · en main'}</div><div class="ti-h">${tr.about}</div><div class="ti-h">Cette arme sert dans : ${tr.games.map(gameN).join(', ')}. L'arbre général vaut partout où elle sert.</div>`);
+    dbkHook();
     return;
   }
   const L = tLv(n.id),
@@ -847,15 +880,19 @@ function drawTree() {
     cur = tCur();
   const why = mx
     ? 'Niveau maximum atteint.'
-    : !open
-      ? "Débloque d'abord : " + by[n.p].n + '.'
-      : cur < cost
-        ? 'Il te manque ' + (cost - cur) + ' ' + tr.unit + '.'
-        : '';
+    : lockW
+      ? "Débloque d'abord cette arme."
+      : !open
+        ? "Débloque d'abord : " + by[n.p].n + '.'
+        : cur < cost
+          ? 'Il te manque ' + (cost - cur) + ' ' + tr.unit + '.'
+          : '';
   el.innerHTML =
+    dbk +
     `<div class="ti-n">${n.n}</div><div class="ti-v">${mx ? n.v(L) : n.v(L) + ' > ' + n.v(L + 1)}</div><div class="ti-r"><span>${mx ? '' : cost + ' ' + tr.unit}</span><span>${L} / ${n.max}</span></div>` +
     (n.only ? `<div class="ti-h">Ne sert que dans ${gameN(n.only)}.</div>` : '') +
     (why ? `<div class="ti-h">${why}</div>` : `<button class="solid" id="tBuy">Acheter · définitif</button>`);
+  dbkHook();
   if (!why)
     $('tBuy').onclick = () => {
       if (tMode === 'hero') {
@@ -872,10 +909,14 @@ function drawTree() {
       drawTree();
     };
 }
-function openTree(mode) {
+function openTree(mode, voir) {
   tMode = mode;
   tSel = null;
-  if (mode === 'arme') tTab = 'gen';
+  if (mode === 'arme') {
+    tTab = 'gen';
+    // une arme qu'on vient regarder sans la posséder (« Voir » devant sa vitrine voilée) : le panneau s'ouvre sur elle
+    tWv = voir && WT[voir] && !wOk(voir) ? voir : '';
+  }
   $('tree').classList.toggle('arme', mode === 'arme'); // à la salle d'armes le titre est caché : l'arme et l'arbre choisis se lisent sur les pastilles
   const tr = tTree();
   $('tHeroes').hidden = mode !== 'hero';
@@ -900,20 +941,24 @@ $('tClose').onclick = () => {
   if (treeBack === 'toitV') toitDraw();
   if (treeBack) $(treeBack).hidden = false;
 };
-$('tHeroes').innerHTML = HEROS.map(
-  e =>
-    `<button class="tchip" data-e="${e}" style="border-color:${elc(elH(e))};color:${elc(elH(e))}">${EL[e].hero}</button>`
-).join('');
-$('tHeroes')
-  .querySelectorAll('.tchip')
-  .forEach(
-    b =>
-      (b.onclick = () => {
-        tHero = b.dataset.e;
-        save.last = tHero;
-        persist();
-        tSel = null;
-        drawTree();
-      })
-  );
+// les onglets des héros de l'arbre : seuls ceux qui sont à toi se choisissent (V14.1), les autres sont au cadenas
+function treeHeroes() {
+  $('tHeroes').innerHTML = HEROS.map(e =>
+    hOk(e)
+      ? `<button class="tchip${e === tHero ? ' sel' : ''}" data-e="${e}" style="border-color:${elc(elH(e))};color:${elc(elH(e))}">${EL[e].hero}</button>`
+      : `<button class="tchip lock" disabled style="border-color:${elc(elH(e))};color:${elc(elH(e))}">${ico('lock')}${EL[e].hero}</button>`
+  ).join('');
+  $('tHeroes')
+    .querySelectorAll('.tchip[data-e]')
+    .forEach(
+      b =>
+        (b.onclick = () => {
+          tHero = b.dataset.e;
+          save.last = tHero;
+          persist();
+          tSel = null;
+          drawTree();
+        })
+    );
+}
 $('sTree').onclick = $('dtTree').onclick = () => openTree('hero');

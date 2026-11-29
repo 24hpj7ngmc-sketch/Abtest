@@ -151,7 +151,7 @@ const fs = require('fs');
     __part('feu', 'eau', 'eau');
     return { id: ELKEYS.includes(S.elHeros) };
   });
-  T('lobby : DernierToit.accepte annonce elHeros', /accepte: \[[^\]]*'elHeros'/.test(fs.readFileSync('interface/pont-lobby.js', 'utf8')) && /'elHeros'\]/.test(fs.readFileSync('dt-pour-lobby.js', 'utf8').slice(0, 1e9)) && pub.id);
+  T('lobby : DernierToit.accepte annonce elHeros', /accepte: \[[^\]]*'elHeros'/.test(fs.readFileSync('interface/pont-lobby.js', 'utf8')) && /'elHeros'[,\]]/.test(fs.readFileSync('dt-pour-lobby.js', 'utf8').slice(0, 1e9)) && pub.id);
   console.log(errs.length ? errs.join('\n') : 'erreurs 0');
   T('aucune erreur de page', errs.length === 0);
   console.log(ok + ' OK, ' + ko + ' ratés');

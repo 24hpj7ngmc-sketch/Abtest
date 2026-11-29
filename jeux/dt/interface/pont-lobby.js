@@ -11,6 +11,7 @@
 //              voie: { id: 'a'|'b', nom } ou null (facultatif, V4.9 : la voie du héros ; ses cases spA1, spA2, spB1, spB2 dans bonus.heros),
 //              jour: 1 (facultatif : sinon le jour le plus loin permis par la case « Raccourci » de l'immeuble),
 //              rang: 1 à 4 (facultatif : vie des zombies ×1 · ×1,35 · ×1,8 · ×2,4),
+//              armes: ['pistolet', …] (facultatif, V5.7 : les armes que le joueur possède, les seules de la barre des armes en partie ; sinon les six),
 //              bonus: { degats, cadence, critique, vie, heroDegats, recharge, argent, heros, balles, niveaux } (facultatif, voir LOBBY.md),
 //              encoche: { haut, bas, gauche, droite } (facultatif : sinon mesurée ici, en pixels),
 //              multi: { nom, depuis, max } (facultatif, V4.3 : le multi sur le toit, voir LOBBY.md ; max : taille de l'état, défaut 3000) }
@@ -130,7 +131,7 @@ const DernierToit = (() => {
     ARMES: ['fusil', 'pistolet', 'assaut', 'sniper', 'pompe', 'lance'],
     HEROS: ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'],
     // les options et bonus que le jeu sait lire (le lobby règle sa conduite sur cette liste)
-    accepte: ['rang', 'argent', 'heros', 'balles', 'niveaux', 'multi', 'elementArme', 'voie', 'elHeros'],
+    accepte: ['rang', 'argent', 'heros', 'balles', 'niveaux', 'multi', 'elementArme', 'voie', 'elHeros', 'armes'],
     ouvrir,
     fermer,
     pairs,

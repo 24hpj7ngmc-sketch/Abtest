@@ -1074,6 +1074,15 @@
   const OD = k => (k ? 0x7a8452 : 0x56603f);
   MODELS['vil.armes'] = arsenal;
 
+  // une arme pas encore à toi (V14.1) : une housse de drap jetée sur la pièce, ficelée en deux endroits ; elle est dessinée à la place de l'arme exposée
+  MODELS['arm.housse'] = () => {
+    const b = K.make(642);
+    b.add(K.ico(0.5, 1), { p: [0, 0, 0], s: [1.2, 0.5, 0.52], c: 0x45365e, c2: 0x7d6c9e, jit: 0.07 });
+    for (const x of [-0.3, 0.3])
+      b.add(K.torus(0.3, 0.02, 3, 8), { p: [x, 0, 0], r: [0, PI / 2, 0], c: 0xa88a2c, c2: 0xd9b84a, ch: 's', jit: 0 });
+    return { parts: [{ name: 'body', b }], bake: {} };
+  };
+
   // une arme exposée : le modèle en main sans les gants ni les manches (couleur témoin, comme les photos du menu), teinté par son élément
   MODELS['arm.expo'] = ctx => {
     const S0 = 0x010203,

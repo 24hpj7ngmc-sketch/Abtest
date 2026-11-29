@@ -70,13 +70,13 @@ const GSTEPS = [
   {
     b: 'hall',
     t: () =>
-      "Le Hall des héros, notre cathédrale : tes six héros y sont exposés, chacun sur son socle. Entre par la grande porte, approche-toi d'un héros et touche Action : son élément (le sien, ou un élément débloqué au Hall des éléments), sa voie, son arbre (payé avec les éclats qu'il gagne aux portails), et de quoi l'incarner. Regarde, puis referme.",
+      "Le Hall des héros, notre cathédrale : les six héros y sont exposés, chacun sur son socle (celui qui n'est pas encore à toi est sous un drap : on le débloque ici, une place de plus à chaque évolution de l'île). Entre par la grande porte, approche-toi d'un héros et touche Action : son élément (le sien, ou un élément débloqué au Hall des éléments), sa voie, son arbre (payé avec les éclats qu'il gagne aux portails), et de quoi l'incarner. Regarde, puis referme.",
     ok: () => gSeen('hallV')
   },
   {
     b: 'armes',
     t: () =>
-      "La Salle d'armes, notre arsenal : tes six armes y sont exposées, la forge est au fond. Entre, approche-toi d'une arme et touche Action : ses arbres (payés en or céleste), son élément (parmi ceux que tu as débloqués), et elle passe en main. Regarde les onglets, puis referme.",
+      "La Salle d'armes, notre arsenal : les six armes y sont exposées, la forge est au fond (une arme sous sa housse n'est pas encore à toi : on la débloque ici). Entre, approche-toi d'une arme et touche Action : ses arbres (payés en or céleste), son élément (parmi ceux que tu as débloqués), et elle passe en main. Regarde les onglets, puis referme.",
     ok: () => {
       if (!$('tree').hidden) GD.op = 'tree';
       return GD.op === 'tree' && $('tree').hidden;
@@ -97,7 +97,7 @@ const GSTEPS = [
   {
     b: 'elem',
     t: () =>
-      "Le Hall des éléments : six autels autour d'un cœur de cristal, un par élément. Au début, chaque héros n'a que son élément d'origine : ici tu débloques les autres (ils s'ouvrent alors à tous tes héros et à toutes tes armes), puis tu les maîtrises, +3 % de dégâts par niveau. Entre, approche-toi d'un autel et touche Action. Ouvre, puis referme.",
+      "Le Hall des éléments : six autels autour d'un cœur de cristal, un par élément. Au début, chaque héros n'a que son élément d'origine : ici tu débloques les autres, un de plus à chaque évolution (ils s'ouvrent alors à tous tes héros et à toutes tes armes), puis tu les maîtrises, +3 % de dégâts par niveau. Entre, approche-toi d'un autel et touche Action. Ouvre, puis referme.",
     ok: () => gSeen('elemV')
   },
   {
@@ -277,6 +277,7 @@ function guideTopics() {
           "L'évolution",
           "Un bâtiment ne dépasse jamais le Hall, et le Hall ne monte que si tout le village est à son niveau. Le niveau du Hall est l'évolution de l'île (1 à 6) : elle agrandit l'île et ouvre de nouveaux bâtiments."
         ],
+        ['Débloquer', dbRegle()],
         [
           'Bâtir',
           'Le Marteau pose des décors et déplace tes bâtiments (le bouton libre range ou tourne). La Pelle monte, creuse et aplanit le terrain. L’outil Arme sort ton arme, à la couleur de son élément : Action la montre, et les autres joueurs la voient dans la main de ton avatar.'
@@ -288,7 +289,7 @@ function guideTopics() {
       [
         B(
           'hall',
-          "La cathédrale de tes six héros : entre, approche-toi d'un héros exposé et touche Action pour choisir son élément (le sien, ou un élément débloqué au Hall des éléments), sa voie, ouvrir son arbre ou l'incarner (la porte ouvre le panneau du héros incarné). Produit des éclats pour le héros incarné. " +
+          "La cathédrale des six héros (ceux qui ne sont pas encore à toi sont sous un drap : touche Action devant, puis Débloquer) : entre, approche-toi d'un héros exposé et touche Action pour choisir son élément (le sien, ou un élément débloqué au Hall des éléments), sa voie, ouvrir son arbre ou l'incarner (la porte ouvre le panneau du héros incarné). Produit des éclats pour le héros incarné. " +
             up('hall') +
             '.'
         ),
@@ -300,7 +301,7 @@ function guideTopics() {
         ),
         B(
           'armes',
-          "L'arsenal de tes six armes : entre, approche-toi d'une arme exposée et touche Action pour ouvrir ses arbres, choisir son élément (un élément débloqué, ou celui de ton héros) et la prendre en main (la porte ouvre l'arme en main). La forge du fond prépare un affûtage (dégâts en plus à la prochaine partie). " +
+          "L'arsenal des six armes (celles qui ne sont pas encore à toi sont sous une housse : touche Action devant, puis Débloquer) : entre, approche-toi d'une arme exposée et touche Action pour ouvrir ses arbres, choisir son élément (un élément débloqué, ou celui de ton héros) et la prendre en main (la porte ouvre l'arme en main). La forge du fond prépare un affûtage (dégâts en plus à la prochaine partie). " +
             up('armes') +
             '.'
         ),
@@ -346,7 +347,11 @@ function guideTopics() {
         [
           'Six héros, six rôles',
           HEROS.map(e => EL[e].hero + ' (' + ROLE[e] + ')').join(', ') +
-            ". Le rôle, c'est qui tu es : le kit d'un héros est le même dans tous les jeux. L'élément, c'est comment tu frappes : chaque héros a le sien, que tu choisis au Hall (Braise est mage, mais pas forcément de feu) parmi son élément d'origine et ceux que tu as débloqués au Hall des éléments, et chaque arme garde aussi le sien. Quand les deux sont pareils, l'arme frappe 10 % plus fort. Tu changes de héros au Hall ou au portail."
+            '. Tu en possèdes ' +
+            dbEtat('h').nb +
+            ' sur ' +
+            dbEtat('h').tot +
+            " : les autres s'achètent au Hall des héros. Le rôle, c'est qui tu es : le kit d'un héros est le même dans tous les jeux. L'élément, c'est comment tu frappes : chaque héros a le sien, que tu choisis au Hall (Braise est mage, mais pas forcément de feu) parmi son élément d'origine et ceux que tu as débloqués au Hall des éléments, et chaque arme garde aussi le sien. Quand les deux sont pareils, l'arme frappe 10 % plus fort. Tu changes de héros au Hall ou au portail."
         ],
         [
           'Son arbre',
@@ -367,7 +372,11 @@ function guideTopics() {
       [
         [
           'Six armes',
-          "Pistolet, fusil d'assaut, fusil de sniper, fusil, fusil à pompe, lance-flammes. Toutes disponibles, aux deux portails."
+          "Pistolet, fusil d'assaut, fusil de sniper, fusil, fusil à pompe, lance-flammes, aux deux portails. Le pistolet est à toi dès le début, tu en possèdes " +
+            dbEtat('w').nb +
+            ' sur ' +
+            dbEtat('w').tot +
+            " : les autres s'achètent à l'Arsenal."
         ],
         [
           'Quatre arbres chacune',

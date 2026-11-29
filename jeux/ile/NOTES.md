@@ -1,5 +1,11 @@
 # Notes de travail — L'Île des Cinq (le mini-jeu, dans son propre atelier)
 
+## V3.1 (29 nov. 2026) — la règle des places du lobby (V14.1) : les armes se débloquent
+- Demande venue du lobby (le joueur : « tout rendre débloquable de manière cohérente ») : au lobby, on commence avec le pistolet, les autres armes s'achètent à l'Arsenal, une place de plus à chaque évolution de l'île. Le jeu a un écran à lui où l'on choisit jusqu'à trois armes parmi les six au début de chaque partie : il fallait lui dire lesquelles sont à soi.
+- **`opts.armes`** (`interface/arsenal.js`) : `WOK` (les armes possédées, les six si absent, vide ou sans clé connue), `wLibre`. L'écran du choix grise les autres (`.wcard.lock`, « à débloquer ») et les toucher dit « pas encore à toi, elle s'achète à l'Arsenal, sur ton île » ; `armDefault` (tutoriel, tests) ne prend que des armes possédées ; `armBegin` refait l'arsenal s'il en contient une qui ne l'est pas. Avec une seule arme possédée l'écran se joue (« Garde au moins une arme ») et la sous-barre des armes reste cachée (déjà le cas avec moins de deux armes). Les alliés (bots, coéquipiers) gardent leurs propres armes : rien n'est verrouillé pour eux.
+- Rien d'autre ne change : `opts.heros` est le seul héros que le joueur choisit lui-même (le lobby ne passe que les siens) ; le jeu n'a pas d'écran de choix de héros.
+- Test : `tests/runarmesposs.js` (dans `tout.sh`). `outils/mk3d.py` exporte `WOK`, `wLibre`. `runelheros` attend la V3.1.
+
 ## V3.0 (28 nov. 2026) — le Hall des éléments du lobby (V14.0) : éléments à débloquer, maîtrise
 - Demande venue du lobby (le joueur : « un Hall des éléments, pour les améliorer, débloquer »). Au lobby, chaque héros n'a d'abord que son élément d'origine ; les autres se débloquent et se maîtrisent (+3 % par niveau, 10 niveaux) au Hall des éléments.
 - **`opts.ouverts`** (`interface/arsenal.js`) : `ELOK` (les éléments permis, les six si absent), `elLibre`. `armNextEl` ne prend qu'un élément permis (s'ils sont tous pris : le premier permis), `lobbyEl` ignore un élément non permis, `armBegin` refait l'arsenal s'il contient un élément non permis ; l'écran du choix grise les autres (`.ech.lock`) et les refuse avec un mot (`arsMsg`).

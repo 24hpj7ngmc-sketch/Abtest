@@ -7,6 +7,11 @@ Le jeu arrive en **un seul fichier**, `ile-pour-lobby.js`, à coller tel quel da
 
 Le jeu **n'écrit aucune sauvegarde**. Tout ce qui dure reste au lobby : or céleste, éclats, arbres des héros et des armes, campagne, défis, butin, réglages.
 
+## V3.1 (29/11/2026) — la règle des places du lobby : les armes se débloquent
+- **Nouveau** `opts.armes` : la liste des armes que le joueur possède (`['pistolet', 'fusil', …]` ; au lobby : le pistolet au début, les autres achetées à l'Arsenal). L'écran du choix des 3 armes ne propose qu'elles (les autres cartes sont grisées, « à débloquer » ; les toucher affiche « … : pas encore à toi. Elle s'achète à l'Arsenal, sur ton île. ») ; les armes données par défaut (tutoriel) n'en sortent pas. Une seule arme possédée : l'écran se joue (une arme au moins), pas de barre de choix en partie. Absent, vide ou sans clé connue : les six armes, comme avant.
+- `IleDesCinq.accepte` gagne `'armes'` ; `IleDesCinq.version` vaut `'V3.1'`. Test : `tests/runarmesposs.js`.
+- Les héros : le jeu n'a pas d'écran de choix de héros (`opts.heros` suffit). Les coéquipiers, bots et esclaves gardent leur héros et leurs armes.
+
 ## V3.0 (28/11/2026) — le Hall des éléments du lobby : éléments à débloquer, maîtrise
 - **Nouveau** `opts.ouverts` : la liste des éléments que les armes peuvent prendre (ceux que le joueur a débloqués au Hall des éléments du lobby, plus l'élément de son héros). L'écran du choix des 3 armes ne propose qu'eux (les autres boutons sont grisés ; les toucher affiche « … : scellé. Il se débloque au Hall des éléments, sur ton île. ») ; les éléments donnés par défaut (`opts.elements`, puis l'élément du héros, puis les suivants) ne sont pris que parmi eux ; s'ils sont moins de trois, deux armes peuvent avoir le même. Absent, vide ou sans clé connue : les six éléments, comme avant.
 - **Nouveau** `opts.maitrise` : `{ feu: 0.15, … }`, la maîtrise de chaque élément (fraction, bornée à 0 … 0,3). Elle s'ajoute aux dégâts des balles du héros du joueur quand l'arme en main est de cet élément (dans `sim.m.hDmg`, donc envoyée à l'hôte en multi comme le reste) ; elle suit l'arme en main et l'élément choisi pour elle en partie. Absent : rien.
@@ -39,9 +44,9 @@ Rien ne change dans le contrat (`opts`, `rappels`, tables). `IleDesCinq.version`
 
 | | |
 |---|---|
-| `IleDesCinq.version` | `'V3.0'` |
+| `IleDesCinq.version` | `'V3.1'` |
 | `IleDesCinq.HEROS`, `.ARMES` | les clés acceptées |
-| `IleDesCinq.accepte` | ce que le jeu sait lire : `mode, campagne, tuto, bonus, gains, reglages, multi, paie, elements, voie, elHeros, ouverts, maitrise` |
+| `IleDesCinq.accepte` | ce que le jeu sait lire : `mode, campagne, tuto, bonus, gains, reglages, multi, paie, elements, voie, elHeros, ouverts, maitrise, armes` |
 | `IleDesCinq.tables` | des tables du jeu en lecture seule (voir plus bas) |
 | `IleDesCinq.ouvrir(opts, rappels)` | lance le jeu par-dessus le lobby |
 | `IleDesCinq.ouvert` | vrai tant que le cadre est là : le lobby met en pause sa boucle, son rendu, ses sons |
@@ -57,6 +62,7 @@ Tout est facultatif. Une valeur absente ou abîmée est remplacée par le régla
 - `heros` : `'feu' | 'eau' | 'bois' | 'terre' | 'elec' | 'vent'` (défaut `feu`). **Depuis la V2.1**, `'vent'` (Zéphyr, le Tireur) est jouable : `IleDesCinq.HEROS` le contient.
 - `elHeros` (**V2.5**) : l'élément choisi du héros joué, une des six clés ; voir « V2.5 ». Absent ou inconnu : la clé du héros.
 - `elements` (**V2.1**) : `{ pistolet: 'feu', fusil: 'vent', … }`, l'élément choisi au lobby pour chaque arme. Il préremplit l'écran du choix des 3 armes (le joueur peut encore changer). Une clé inconnue ou un élément inconnu est ignoré : l'arme prend alors l'élément du héros pour la n° 1, un autre élément libre pour les suivantes.
+- `armes` (**V3.1**) : `['pistolet', …]`, les armes que le joueur possède ; voir « V3.1 ». Absent : les six.
 - `ouverts` (**V3.0**) : `['feu', 'eau', …]`, les éléments que les armes peuvent prendre à l'écran du choix ; voir « V3.0 ». Absent : les six.
 - `maitrise` (**V3.0**) : `{ <élément>: fraction }`, en plus aux dégâts des balles de cet élément ; voir « V3.0 ».
 - `voie` (**V2.2**) : `null` ou `{ id: 'a' | 'b', nom }`, la voie du héros joué. Elle modifie son kit (voir « Les voies » plus bas) ; seules les cases de sa branche (`spA1`, `spA2` ou `spB1`, `spB2`, dans `bonus.mods[héros][arme]`) comptent. Le nom s'affiche à l'entrée (« Roc · Tank · Avant-garde entre en jeu »).

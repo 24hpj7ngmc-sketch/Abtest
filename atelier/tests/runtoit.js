@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const path=require('path');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']});const errs=[];let bad=0,step='';
  const ctx=await b.newContext({viewport:{width:966,height:366},hasTouch:true,isMobile:true});const p=await ctx.newPage();
  p.on('pageerror',e=>{if(step!=='secours')errs.push(step+' : ERREUR '+e.message.slice(0,220));});p.on('console',m=>{if(step!=='secours'&&m.type()==='error'&&!/ERR_|Failed to load/.test(m.text()))errs.push(step+' : console '+m.text().slice(0,200));});
- await p.addInitScript(()=>{window.__autoPanel=false;window.__nodemo=true;window.__nomount=true;window.__flat=true;window.__nohv=true;});await p.goto('file://'+path.resolve('construit/test.html'));await p.waitForTimeout(700);
+ await p.addInitScript(()=>{if(!localStorage.getItem('ile5-save'))localStorage.setItem('ile5-save','{"shards":300,"lv":{},"hwAll":1}');});await p.addInitScript(()=>{window.__autoPanel=false;window.__nodemo=true;window.__nomount=true;window.__flat=true;window.__nohv=true;});await p.goto('file://'+path.resolve('construit/test.html'));await p.waitForTimeout(700);
  const G=(f,a)=>p.evaluate(f,a),ok=(n,c,x)=>{if(!c)bad++;console.log((c?'ok  ':'RATÉ ')+n+(x!==undefined&&!c?' — '+JSON.stringify(x):''));},vis=s=>p.locator(s).isVisible(),txt=s=>p.locator(s).innerText();
  await G(tl=>{DernierToit.troisJs=tl;},'file://'+path.resolve('gfx/three-lite.js'));
  // ---------- les armes

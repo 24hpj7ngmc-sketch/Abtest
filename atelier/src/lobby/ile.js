@@ -28,7 +28,7 @@ function ileOpts(el, x) {
   const mods = {};
   for (const e of HEROS) {
     mods[e] = {};
-    for (const w of armsOf('ile')) mods[e][w] = ileMods(e, w, e === el);
+    for (const w of armsOk('ile')) mods[e][w] = ileMods(e, w, e === el);
   }
   const prep = { mods: {}, noms: [] };
   if (save.prep.aff) {
@@ -40,13 +40,15 @@ function ileOpts(el, x) {
     prep.noms.push('provisions +' + save.prep.prov + ' PV');
   }
   const cp = campOf(),
-    A = armsOf('ile');
+    A = armsOk('ile');
   return Object.assign(
     {
       heros: el,
       // l'élément choisi du héros (sa clé tant qu'il n'a rien choisi)
       elHeros: elH(el),
       arme: A.includes(tWeap) ? tWeap : A[0],
+      // V14.1 (L'Île des Cinq V3.1) : les armes que le joueur possède, les seules proposées à l'écran du choix des armes
+      armes: A.slice(),
       // le rôle du héros, sa voie, l'élément choisi pour chaque arme
       role: ROLE[el],
       voie: voieOf(el) ? { id: voieOf(el), nom: VOIES[el][voieOf(el)].n } : null,
@@ -69,7 +71,11 @@ function ileOpts(el, x) {
 }
 // passer le premier portail : x = { tuto: true } pour la partie guidée
 function ileGo(el, x) {
-  if (!HEROS.includes(el)) el = tHero;
+  if (premNeeded()) {
+    premOpen();
+    return;
+  }
+  if (!hOk(el)) el = tHero;
   if (IleDesCinq.ouvert || DernierToit.ouvert) return;
   {
     let mx = 0;
@@ -116,7 +122,7 @@ function ileGo(el, x) {
     retour: ileBack,
     reglages: ileRegl,
     arme: m => {
-      if (m && typeof m.arme === 'string' && armsOf('ile').includes(m.arme)) setWeap(m.arme);
+      if (m && typeof m.arme === 'string' && armsOk('ile').includes(m.arme)) setWeap(m.arme);
     }
   });
   clearTimeout(ileT);
@@ -127,7 +133,7 @@ function ileGo(el, x) {
 // la partie guidée (bouton « Tuto » du portail, et depuis le Guide) : une vraie partie, cœur invincible, avec le dernier héros joué
 function ileTuto() {
   $('guideV').hidden = true;
-  ileGo(ELS.includes(save.last) ? save.last : 'terre', { tuto: true });
+  ileGo(hOk(save.last) ? save.last : tHero, { tuto: true });
 }
 // issue de secours : si le jeu n'a pas dit « prêt » au bout de 12 s (cadre resté vide, réseau coupé…), un bouton du lobby passe par-dessus le cadre pour revenir sur l'île
 function ileSos(on) {

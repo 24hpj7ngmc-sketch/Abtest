@@ -183,47 +183,73 @@ const lvOf = B => Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1)),
 const hallConeG = new THREE.ConeGeometry(1.05, 6.2, 16, 1, true),
   hallPlG = new THREE.PlaneGeometry(0.56, 0.21),
   minePlG = new THREE.PlaneGeometry(0.92, 0.46);
-// la plaque au pied d'un héros exposé : son nom et son rôle, gravés en or sur le bronze
+// la plaque au pied d'un héros exposé : son nom et son rôle, gravés en or sur le bronze ; pas encore à toi : « À débloquer » et son prix, ou l'évolution qui lui ouvre une place (V14.1)
 function hallPlaque(e) {
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = 96;
-  const g = c.getContext('2d');
-  g.fillStyle = '#3b2a16';
+  const pl = new THREE.Mesh(hallPlG, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) }));
+  pl.userData.cv = c;
+  pl.userData.sg = '';
+  hallPlPaint(pl, e, dbEtat('h'));
+  return pl;
+}
+// repeinte seulement quand ce qu'elle dit change (E : l'état des places du Hall, calculé une fois par image)
+function hallPlPaint(pl, e, E) {
+  const own = hOk(e),
+    t2 = own ? ROLE[e] : 'À débloquer · ' + (E.nb < E.pl ? E.prix + ' or' : 'évolution ' + E.evoNext),
+    sg = own + '|' + t2;
+  if (pl.userData.sg === sg) return;
+  pl.userData.sg = sg;
+  const g = pl.userData.cv.getContext('2d');
+  g.fillStyle = own ? '#3b2a16' : '#2a2630';
   g.fillRect(0, 0, 256, 96);
-  g.strokeStyle = '#ffcf5a';
+  g.strokeStyle = own ? '#ffcf5a' : '#7a7484';
   g.lineWidth = 6;
   g.strokeRect(5, 5, 246, 86);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillStyle = '#ffe6a6';
+  g.fillStyle = own ? '#ffe6a6' : '#d8d0e4';
   g.font = "700 40px 'Chakra Petch',sans-serif";
   g.fillText(EL[e].hero.toUpperCase(), 128, 38, 228);
-  g.fillStyle = '#e8d6b0';
+  g.fillStyle = own ? '#e8d6b0' : '#b8b0c4';
   g.font = "600 25px 'Barlow',sans-serif";
-  g.fillText(ROLE[e], 128, 72, 228);
-  return new THREE.Mesh(hallPlG, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) }));
+  g.fillText(t2, 128, 72, 228);
+  pl.material.map.needsUpdate = true;
 }
 // à l'Arsenal, chaque arme exposée a sa plaque : son nom, son niveau et son élément, gravés en or sur le bronze (redessinée quand ils changent)
-function armPlaque(o) {
+function armPlaque(o, E) {
   const g = o.cv.getContext('2d'),
-    el = wEl(o.w);
-  g.fillStyle = '#3b2a16';
+    el = wEl(o.w),
+    own = wOk(o.w);
+  E = E || dbEtat('w');
+  g.fillStyle = own ? '#3b2a16' : '#2a2630';
   g.fillRect(0, 0, 256, 96);
-  g.strokeStyle = elc(el);
+  g.strokeStyle = own ? elc(el) : '#7a7484';
   g.lineWidth = 6;
   g.strokeRect(5, 5, 246, 86);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillStyle = '#ffe6a6';
+  g.fillStyle = own ? '#ffe6a6' : '#d8d0e4';
   g.font = "700 34px 'Chakra Petch',sans-serif";
   g.fillText(WT[o.w].short.toUpperCase(), 128, 36, 228);
-  g.fillStyle = '#e8d6b0';
+  g.fillStyle = own ? '#e8d6b0' : '#b8b0c4';
   g.font = "600 25px 'Barlow',sans-serif";
-  g.fillText('niv. ' + wLevel(o.w) + ' · ' + EL[el].n, 128, 71, 228);
+  // V14.1 : une arme pas encore à toi dit son prix, ou l'évolution qui lui ouvre une place
+  g.fillText(
+    own
+      ? 'niv. ' + wLevel(o.w) + ' · ' + EL[el].n
+      : 'À débloquer · ' + (E.nb < E.pl ? E.prix + ' or' : 'évolution ' + E.evoNext),
+    128,
+    71,
+    228
+  );
   o.tex.needsUpdate = true;
+  o.sg = armSig(o.w, E);
   o.lv = wLevel(o.w);
 }
+// ce que la plaque d'une arme dit : à elle (niveau, élément) ou pas (prix, évolution)
+const armSig = (w, E) => (wOk(w) ? 'o' + wLevel(w) + wEl(w) : 'l' + (E.nb < E.pl ? E.prix : 'e' + E.evoNext));
 // l'arme d'un présentoir, dans l'élément choisi pour elle : un exemplaire neuf, centré sur l'axe du présentoir (elle y tourne), à une taille qui tient dans la vitrine
 function armExpo(o) {
   const el = wEl(o.w),
@@ -804,6 +830,11 @@ function vilView(B) {
         pl.rotation.set(-(S.plaque[4] || 0.16), S.plaque[3], 0);
         pl.position.set(S.plaque[0], S.plaque[1], S.plaque[2]);
         inn.add(pl);
+        // V14.1 : une arme pas encore à toi est sous une housse de drap, sans lumière
+        const vo = mdlOf('arm.housse', {}, 'h', { cast: false });
+        vo.position.set(S.x, S.y, S.z);
+        vo.rotation.y = S.sd * 0.35;
+        inn.add(vo);
         const o = {
           w: S.w,
           sd: S.sd,
@@ -817,8 +848,10 @@ function vilView(B) {
           beam,
           glow,
           pl,
+          vo,
           cv,
           tex,
+          sg: '',
           lv: -1,
           k: 0
         };
@@ -867,7 +900,12 @@ function vilView(B) {
       pl.rotation.set(-0.19, S.plaque[3], 0);
       pl.position.set(S.plaque[0], S.plaque[1], S.plaque[2]);
       inn.add(pl);
-      return { el: S.el, ee, av, beam, glow, pl, x: S.x, y: S.y, z: S.z, w: 0 };
+      // V14.1 : un héros pas encore à toi est une silhouette de drap sur son socle, sans lumière
+      const vo = mdlOf('hall.voile', {}, 'v', { cast: false });
+      vo.position.set(S.x, S.y, S.z);
+      vo.rotation.y = S.ry;
+      inn.add(vo);
+      return { el: S.el, ee, av, beam, glow, pl, vo, x: S.x, y: S.y, z: S.z, w: 0 };
     });
   }
   // le Musée : les quinze places de sa recette reçoivent le butin du joueur (une clé de LOOT, ou l'étoile du n-ième héros), les plaques, la lueur de la pièce regardée
@@ -1307,6 +1345,8 @@ function vilPlace(k, x, z, ry) {
   const B = { t: k, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, r: Math.round(ry * 100) / 100 };
   if (C.el) B.el = elH(tHero);
   if (C.c && !save.dev) B.c = C.c;
+  // V14.1 : le Hall des éléments arrive au niveau du Hall des héros (l'évolution de l'île), dans une île évoluée comme sur un village de départ (niveau 1)
+  if (k === 'elem' && bLv('hall') > 1) B.l = Math.min(C.mx || 3, bLv('hall'));
   save.vil.push(B);
   const g = vilAdd(B);
   g.userData.pop = 0;

@@ -342,9 +342,10 @@ function lobbyTick(dt, now) {
             ? EL[near.e].hero +
               ' · ' +
               ROLE[near.e] +
-              ' · ' +
-              EL[elH(near.e)].n +
-              (near.e === tHero ? ' · incarné' : '')
+              (hOk(near.e)
+                ? ' · ' + EL[elH(near.e)].n + (near.e === tHero ? ' · incarné' : '')
+                : ' · à débloquer · ' +
+                  (dbEtat('h').nb < dbEtat('h').pl ? dbEtat('h').prix + ' or' : 'évolution ' + dbEtat('h').evoNext))
             : near.k === 'piece' || near.k === 'chez' || near.k === 'article'
               ? near.k === 'chez'
                 ? chezLab(near.ch)
@@ -353,11 +354,10 @@ function lobbyTick(dt, now) {
                   : musLab(near.p)
               : near.k === 'vitrine'
                 ? WT[near.w].title +
-                  ' · niv. ' +
-                  wLevel(near.w) +
-                  ' · ' +
-                  EL[wEl(near.w)].n +
-                  (near.w === tWeap ? ' · en main' : '')
+                  (wOk(near.w)
+                    ? ' · niv. ' + wLevel(near.w) + ' · ' + EL[wEl(near.w)].n + (near.w === tWeap ? ' · en main' : '')
+                    : ' · à débloquer · ' +
+                      (dbEtat('w').nb < dbEtat('w').pl ? dbEtat('w').prix + ' or' : 'évolution ' + dbEtat('w').evoNext))
                 : near.k === 'guide'
                   ? GD
                     ? 'Le Guide · la visite continue'
@@ -464,11 +464,18 @@ function lobbyTick(dt, now) {
     // au Hall, les héros exposés ne bougent pas (figures de cire ; seule la magie de leurs mains tourne) ; celui qu'on incarne a la lumière la plus forte.
     // De loin (plus de 60 m), l'intérieur n'est pas dessiné.
     if (u.heroes) {
-      const vu = Math.hypot(LB.x - g.position.x, LB.z - g.position.z) < 60;
+      const vu = Math.hypot(LB.x - g.position.x, LB.z - g.position.z) < 60,
+        HE = vu ? dbEtat('h') : null;
       for (const H of u.heroes) {
-        const me = H.el === tHero;
-        H.av.visible = H.beam.visible = H.glow.visible = H.pl.visible = vu;
+        const own = hOk(H.el),
+          me = own && H.el === tHero;
+        // V14.1 : un héros pas encore à toi est une silhouette de drap, sans lumière ni halo, et sa plaque dit son prix
+        H.av.visible = H.beam.visible = H.glow.visible = vu && own;
+        H.vo.visible = vu && !own;
+        H.pl.visible = vu;
         if (!vu) continue;
+        hallPlPaint(H.pl, H.el, HE);
+        if (!own) continue;
         if (H.ee !== elH(H.el)) hallAv(H);
         H.w += ((me ? 1 : 0) - H.w) * Math.min(1, dt * 5);
         K.pose(H.av, t, H.x, 0);
@@ -487,11 +494,19 @@ function lobbyTick(dt, now) {
         u.forge.visible = vu;
         u.forge.material.opacity = 0.5 + 0.12 * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 13.1);
       }
+      const WE = vu ? dbEtat('w') : null;
       for (const A of u.expo) {
-        A.piv.visible = A.beam.visible = A.glow.visible = A.pl.visible = vu;
+        const own = wOk(A.w);
+        // V14.1 : une arme pas encore à toi est sous sa housse, sans lumière ; sa plaque dit son prix
+        A.piv.visible = A.beam.visible = A.glow.visible = vu && own;
+        A.vo.visible = vu && !own;
+        A.pl.visible = vu;
         if (!vu) continue;
-        if (A.el !== wEl(A.w)) armExpo(A);
-        else if (A.lv !== wLevel(A.w)) armPlaque(A);
+        if (A.sg !== armSig(A.w, WE)) {
+          if (A.el !== wEl(A.w)) armExpo(A);
+          else armPlaque(A, WE);
+        }
+        if (!own) continue;
         A.k += ((A.w === tWeap ? 1 : 0) - A.k) * Math.min(1, dt * 5);
         // le pistolet tourne sur lui-même ; les armes longues se balancent de trois quarts, sans jamais montrer leur bout
         if (A.w === 'pistolet') A.piv.rotation.y += dt * 0.45;

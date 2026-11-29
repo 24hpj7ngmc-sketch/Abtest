@@ -215,7 +215,11 @@ try {
       voie: r.voie,
       ma: r.ma,
       elAll: r.elAll,
-      ve: r.ve
+      ve: r.ve,
+      hwAll: r.hwAll,
+      hown: r.hown,
+      wown: r.wown,
+      ve2: r.ve2
     };
 } catch (_) {}
 // chaque héros a sa propre progression ; une ancienne sauvegarde commune est recopiée sur les cinq pour les cases Tir et Corps

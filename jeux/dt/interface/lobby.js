@@ -12,6 +12,11 @@ const LOBBY = (() => {
   const o = window.DT_LOBBY;
   return o && typeof o === 'object' ? o : null;
 })();
+// V5.7 : les armes que le joueur possède (opts.armes, la règle des places du lobby V14.1) : les seules de la barre des armes en partie ; absent, vide ou sans clé connue : les six, comme avant
+function armesLobby() {
+  const a = LOBBY && Array.isArray(LOBBY.armes) ? WKEYS.filter(k => LOBBY.armes.includes(k)) : [];
+  return a.length ? a : WKEYS.slice();
+}
 // un message au lobby : { dt: 'pret' | 'fin' | 'retour', … } (rien hors lobby)
 function versLobby(m) {
   if (!LOBBY || window.parent === window) return;
@@ -37,7 +42,7 @@ function lobbyPret() {
   if (!LOBBY) return false;
   save.mode = 'out';
   if (HEROS[LOBBY.heros]) save.hero = LOBBY.heros;
-  if (WEAP[LOBBY.arme]) save.weap = LOBBY.arme;
+  if (WEAP[LOBBY.arme]) save.weap = armesLobby().includes(LOBBY.arme) ? LOBBY.arme : armesLobby()[0];
   // V4.8 : l'élément de l'arme emportée (sinon celui du héros : newRun)
   elementArmeLobby = ELKEYS.includes(LOBBY.elementArme) ? LOBBY.elementArme : null;
   // V5.2 : l'élément choisi du héros (sinon sa clé)

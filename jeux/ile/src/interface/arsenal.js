@@ -34,6 +34,12 @@ const ELOK = (() => {
     return l.length ? l : ELS.slice();
   })(),
   elLibre = e => ELOK.includes(e),
+  // V3.1 : les armes que le joueur possède (opts.armes : acheter une arme se fait à l'Arsenal du lobby) ; absent ou vide : les six, comme avant
+  WOK = (() => {
+    const l = Array.isArray(LOBBY.armes) ? Object.keys(WT).filter(w => LOBBY.armes.includes(w)) : [];
+    return l.length ? l : Object.keys(WT);
+  })(),
+  wLibre = w => WOK.includes(w),
   // V3.0 : la maîtrise de chaque élément (opts.maitrise, { élément : fraction, 0 à 0,3 }) : en plus aux dégâts des balles de cet élément, pour le héros du joueur
   maiOf = e => {
     const m = LOBBY.maitrise && typeof LOBBY.maitrise === 'object' ? +LOBBY.maitrise[e] : 0;
@@ -55,10 +61,10 @@ const lobbyEl = w =>
     : null;
 // sans choix (tutoriel, tests) : l'arme du lobby, puis deux autres ; chacune avec l'élément choisi au lobby, sinon celui du héros pour la première et des éléments différents pour les autres
 function armDefault(el) {
-  const w0 = WT[tWeap] ? tWeap : 'pistolet',
+  const w0 = WT[tWeap] && wLibre(tWeap) ? tWeap : WOK[0],
     out = [{ w: w0, el: lobbyEl(w0) || (elLibre(el) ? el : ELOK[0]) }];
   for (const w of ['fusil', 'assaut', 'sniper', 'pompe', 'pistolet'])
-    if (out.length < 3 && !out.some(o => o.w === w)) out.push({ w, el: lobbyEl(w) || armNextEl(out, el) });
+    if (wLibre(w) && out.length < 3 && !out.some(o => o.w === w)) out.push({ w, el: lobbyEl(w) || armNextEl(out, el) });
   return out;
 }
 // le héros porte l'élément et les améliorations de l'arme en main (les règles les lisent à chaque tir)
@@ -81,7 +87,9 @@ function armBegin(el) {
   armUp = {};
   arsHero = el; // l'élément de prédilection du héros : une étoile sur l'écran du choix
   const ok =
-    arsenal.length > 0 && arsenal.length <= 3 && arsenal.every(o => WT[o.w] && ELS.includes(o.el) && elLibre(o.el));
+    arsenal.length > 0 &&
+    arsenal.length <= 3 &&
+    arsenal.every(o => WT[o.w] && wLibre(o.w) && ELS.includes(o.el) && elLibre(o.el));
   if (!ok) arsenal = armDefault(el);
   if (!armOf(tWeap)) gameWeap(arsenal[0].w);
   armApply();
@@ -102,7 +110,7 @@ function arsDraw() {
   $('arsW').innerHTML = WTK.map(w => {
     const i = arsenal.findIndex(o => o.w === w),
       a = arsenal[i];
-    return `<button class="wcard${a ? ' on' : ''}" data-w="${w}"${a ? ` style="--c:${EL[a.el].c}"` : ''}><svg viewBox="0 0 48 20">${WSVG[w]}</svg><b>${WT[w].short}</b><small>${WDESC[w]}</small>${a ? `<i>${i + 1}</i>` : ''}</button>`;
+    return `<button class="wcard${a ? ' on' : ''}${wLibre(w) ? '' : ' lock'}" data-w="${w}"${a ? ` style="--c:${EL[a.el].c}"` : ''}><svg viewBox="0 0 48 20">${WSVG[w]}</svg><b>${WT[w].short}</b><small>${wLibre(w) ? WDESC[w] : 'à débloquer'}</small>${a ? `<i>${i + 1}</i>` : ''}</button>`;
   }).join('');
   $('arsE').innerHTML = arsenal
     .map(
@@ -133,6 +141,7 @@ $('arsW').addEventListener('click', ev => {
   if (!b) return;
   const w = b.dataset.w,
     i = arsenal.findIndex(o => o.w === w);
+  if (!wLibre(w)) return arsMsg(WT[w].short + " : pas encore à toi. Elle s'achète à l'Arsenal, sur ton île.");
   if (i >= 0) {
     if (arsenal.length < 2) return arsMsg('Garde au moins une arme.');
     arsenal.splice(i, 1);
