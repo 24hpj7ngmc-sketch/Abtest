@@ -1,13 +1,13 @@
 # Journal des livraisons du dessinateur
 
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de fusionner `dessin` dans `main`.
-Modèle d'entrée :
+Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
-## 2026-01-01 — Exemple : la Taverne, niveau 3 (à supprimer à la première vraie entrée)
-- **Ce qui a changé** : les volets de la façade sont plus larges, une enseigne en fer forgé remplace l'enseigne en bois.
-- **Fichiers** : `atelier/gfx/models/taverne.js`
-- **Triangles** : niveau 3 : 14 079 → 14 310.
-- **Collisions / porte / emprise** : inchangées (rayon 8,5 m respecté).
-- **Captures** : `dessin/images/divers/taverne-niveau3-avant.png`, `taverne-niveau3-apres.png`
-- **À vérifier** : l'enseigne ne touche pas le toit du porche ; `node dessin/test.js` : 0 raté.
-- **Commit(s)** : (hash)
+## 2026-11-29 — Création de la branche `dessin`
+- **Ce qui a changé** : rien dans le jeu ni dans les modèles. La branche `dessin` est créée à partir de `main` (62a85d9) pour que le bouton « Envoyer un dessin » de l'Atelier ait une branche où déposer les photos. L'exemple d'entrée du journal est retiré, comme demandé.
+- **Fichiers** : `dessin/JOURNAL.md`
+- **Triangles** : inchangés.
+- **Collisions / porte / emprise** : inchangées.
+- **Captures** : aucune.
+- **À vérifier** : rien à fusionner pour le jeu ; seul le journal change.
+- **Commit(s)** : celui qui crée cette entrée.
