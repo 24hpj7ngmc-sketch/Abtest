@@ -5,36 +5,47 @@ Tu démarres à froid : lis ce fichier en entier avant de toucher à quoi que ce
 ## 1. Qui fait quoi
 
 - **Le dessinateur et toi** : il dessine (à la main ou sur tablette), tu transformes ses dessins en **modèles 3D écrits en code** (le « kit » `K`, pas de fichiers 3D, pas de textures) et tu ranges ses dessins **tels quels** dans `dessin/images/` (portraits, cartes, affiches pour plus tard).
-- **Frédéric et son Claude** : ils font le jeu (règles, interface, branchements), vérifient ton travail, le fusionnent dans `main` et le mettent en ligne. Rien n'est en ligne tant qu'ils n'ont pas fusionné.
+- **L'Atelier est au dessinateur** : il y fait ce qu'il veut, et tu le publies directement (§ 2), sans demander à personne. Frédéric peut aussi y ajouter des choses de son côté.
+- **Le jeu passe par Frédéric** : tes modèles sont des **propositions** (§ 3 bis) que l'Atelier affiche ; ils n'entrent dans le jeu que quand Frédéric le décide (son Claude les y recopie).
 - Le jeu est joué sur téléphone (iPhone surtout) : tout ce que tu fais doit rester léger et lisible de loin.
 
 ## 2. Règles Git (obligatoires)
 
-1. **Tu travailles sur la branche `dessin`, jamais sur `main`.** Au début de chaque session :
+**Tu publies toi-même, sans demander à personne.** Tu travailles directement sur `main` : ce que tu pousses apparaît dans l'Atelier en ligne (https://24hpj7ngmc-sketch.github.io/Abtest/dessin/) en quelques minutes. Le jeu lui-même ne change pas : tu ne touches à aucun de ses fichiers (§ 3).
+
+1. Au début de chaque tâche : `git checkout main && git pull --rebase origin main` (Frédéric et son Claude poussent aussi sur `main`).
+2. Ne touche qu'à ce que permet le § 3. **Ne lance jamais `atelier/publier.sh`** et ne modifie jamais `index.html` à la racine : c'est le jeu publié.
+3. **Avant chaque push**, dans cet ordre :
    ```bash
-   git fetch origin
-   git checkout dessin 2>/dev/null || git checkout -b dessin origin/main   # la créer si elle n'existe pas
-   git merge origin/main                                                    # la remettre à jour AVANT chaque nouvelle tâche
+   python3 dessin/fabriquer.py            # refait dessin/index.html, toit.html, ile.html
+   node dessin/test.js                    # doit finir par « … OK, 0 ratés »
    ```
-2. **Ne pousse jamais sur `main`**, ne fusionne jamais dans `main`, ne fais pas de `push --force`. Tu ne pousses que `git push origin dessin`.
-3. **Un commit par chose faite** (un bâtiment, un héros, un lot d'images), message en français, court et clair.
-4. Après chaque livraison : **ajoute une entrée dans `dessin/JOURNAL.md`** (date, ce qui a changé, fichiers touchés, captures), commite-la avec le reste, pousse `dessin`, puis **dis à Frédéric** ce que tu as livré. Le journal sert à l'autre Claude : il sait ainsi quoi vérifier.
-5. **Ne commite pas** les pages fabriquées `dessin/index.html`, `dessin/toit.html`, `dessin/ile.html` (elles se refont toutes seules chez Frédéric ; sinon, conflits garantis). Après avoir lancé `fabriquer.py` pour tes essais : `git checkout -- dessin/index.html dessin/toit.html dessin/ile.html` (ou `git restore`). Ne commite pas non plus de captures lourdes en dehors de `dessin/images/`.
-6. **La visionneuse en ligne ne montre que `main`** : tes changements n'y apparaissent qu'une fois fusionnés par Frédéric. En attendant, regarde-les en local (§ 6).
+   Si le test rate : corrige, ne pousse pas. Puis ajoute une entrée dans `dessin/JOURNAL.md` (date, ce qui a changé, fichiers touchés), commite **les sources et les pages fabriquées** ensemble (un commit par chose faite, message en français), et :
+   ```bash
+   git pull --rebase origin main
+   # conflit sur dessin/index.html, toit.html ou ile.html ? refais-les : python3 dessin/fabriquer.py && git add dessin/*.html && git rebase --continue
+   git push origin main
+   ```
+4. Jamais de `push --force`, jamais de réécriture de l'historique. Si le push est refusé ou qu'un conflit touche autre chose que les pages fabriquées : arrête-toi et dis-le au dessinateur (il demandera à Frédéric).
+5. Ne commite pas de captures lourdes en dehors de `dessin/images/`.
 
 ## 3. Ce que tu peux modifier, et ce que tu ne touches pas
 
-Tu peux modifier :
-- les **fichiers de modèles** : `atelier/gfx/models/*.js` (lobby), `jeux/dt/gfx/models/*.js` (Dernier Toit), `jeux/ile/gfx/models/*.js` (L'Île des Cinq), **sauf** `shared.js` ;
-- **tout le dossier `dessin/`** : l'Atelier (la visionneuse) est à vous, au dessinateur et à toi (§ 9). Seule exception : `dessin/images/` est **réservé à ses dessins** (pas de code, pas de fichiers techniques) ; `dessin/JOURNAL.md` est à tenir à jour.
+Tu peux modifier **tout le dossier `dessin/`**, et rien d'autre :
+- l'Atelier (la visionneuse) : interface, outils, réglages (§ 9) ;
+- **`dessin/modeles/`** : tes modèles 3D (§ 3 bis) ;
+- `dessin/images/` : **réservé à ses dessins** (pas de code, pas de fichiers techniques) ; `dessin/JOURNAL.md` : à tenir à jour.
 
-Tu ne touches pas à :
-- les règles et l'interface du jeu : `atelier/src/`, `jeux/*/regles/`, `jeux/ile/src/`, `jeux/dt/interface/`, `jeux/dt/affichage/`… ;
-- `index.html` à la racine du dépôt (c'est le jeu publié) ;
-- les tests du jeu (`atelier/tests/`, `jeux/*/tests/`), les `build.py`, les scripts `*.sh` (sauf pour y garder la ligne qui fabrique l'Atelier, § 9) ;
-- `kit.js` et `shared.js` (dans chacun des trois dossiers `gfx/`) : si tu y vois un défaut, contourne-le dans ton fichier et signale-le à Frédéric ;
+Tu ne touches à **aucun fichier du jeu** : ni les modèles du jeu (`atelier/gfx/models/`, `jeux/dt/gfx/models/`, `jeux/ile/gfx/models/`, y compris `kit.js` et `shared.js`), ni les règles et l'interface (`atelier/src/`, `jeux/*/regles/`, `jeux/*/interface/`…), ni `index.html` à la racine, ni les tests du jeu, les `build.py` et les scripts `*.sh` (sauf `atelier/publier.sh`, pour y garder la ligne qui fabrique l'Atelier, § 9). Ces fichiers, tu peux les **lire** autant que tu veux.
 
-Si un changement de forme t'oblige à toucher une de ces choses (par exemple une nouvelle porte à un autre endroit), **arrête-toi et préviens Frédéric** : ne contourne pas.
+## 3 bis. Tes modèles : des propositions, dans `dessin/modeles/`
+
+Un modèle que tu fais ou changes vit dans **`dessin/modeles/<jeu>/`** : `lobby/` (l'île céleste : bâtiments, héros, armes, décors), `toit/` (Dernier Toit), `ile/` (L'Île des Cinq). L'Atelier les charge **après** les modèles du jeu :
+- **changer un modèle du jeu** : copie son fichier d'origine dans ton dossier (`cp atelier/gfx/models/taverne.js dessin/modeles/lobby/taverne.js`) et modifie la copie. Elle redéfinit la même clé (`MODELS['vil.taverne']`) : l'Atelier montre ta version, avec ✏️ devant le nom, et le panneau ⋯ a un bouton pour comparer avec la version du jeu ;
+- **un nouveau modèle** : un nouveau fichier avec une nouvelle clé (`MODELS['vil.forge'] = ctx => { … }`) ; il apparaît en tête de la liste, groupe « Propositions : nouveaux modèles » ;
+- chaque fichier est chargé seul, dans sa propre fonction : il voit `K`, `SH` et `MODELS`, mais ses `const` ne gênent pas ceux du jeu ; une faute de syntaxe ne casse que lui (et fait rater `dessin/test.js`).
+- **Pour qu'un modèle entre dans le jeu**, le dessinateur le dit à Frédéric ; le Claude de Frédéric le recopie dans le jeu, adapte ce qu'il faut (collisions, autres jeux) et publie. Tu n'as rien à faire de plus ; garde quand même les contraintes du § 4 (emprise, porte, hauteur), sinon le modèle ne pourra pas entrer tel quel.
+- Une fois un modèle entré dans le jeu, ta copie devient inutile : supprime-la (ou le Claude de Frédéric le fera).
 
 ## 4. Les modèles 3D
 
@@ -76,12 +87,7 @@ Six héros : **Braise** (feu, `braise.js`), **Roc** (terre), **Sylve** (bois), *
 - renvoie la **recette** que le jeu lit : `jambes` (nombre de premiers objets de `body` qui sont les jambes, la droite d'abord), `mainD` (nombre d'objets du bras droit à garder quand il tient une arme : ce qui suit est tenu en main), `labelY` (hauteur de l'étiquette du nom), `pas` (amplitude de marche, 1 par défaut ; une longue robe en veut moins). Ne change pas leur sens ; si tu changes le nombre d'objets, **recompte-les**.
 - regarde vers **−Z**, mesure environ 1,85 à 2,3 m (le joueur : 1,70 m), origine aux pieds.
 
-Les copies dans les autres jeux (`jeux/dt/gfx/models/` et `jeux/ile/gfx/models/`) sont **identiques** à l'original. **Tu ne modifies que l'original**, puis tu lances :
-```bash
-bash atelier/outils/communs.sh            # recopie les originaux sur les copies
-bash atelier/outils/communs.sh --verifie  # contrôle : « copies identiques »
-```
-Les armes en main (`vm.*`) ont aussi un original unique : `jeux/dt/gfx/models/mains.js`, recopié par le même script vers `jeux/ile/gfx/armes/mains.js` et `atelier/gfx/models/armes.js`.
+Les copies dans les autres jeux (`jeux/dt/gfx/models/`, `jeux/ile/gfx/models/`) sont identiques à l'original et recopiées par le Claude de Frédéric (`atelier/outils/communs.sh`). **Toi, tu proposes un héros dans `dessin/modeles/lobby/`** (copie de `atelier/gfx/models/<héros>.js`) : il se voit dans l'onglet Île céleste ; s'il entre dans le jeu, il sera recopié partout. Pareil pour les armes en main (`vm.*`, original `jeux/dt/gfx/models/mains.js`) : propose-les dans `dessin/modeles/toit/`.
 Budget de triangles actuel (nu / armé) : Braise 2 704 / 2 516 · Roc 2 507 / 2 367 · Sylve 2 318 / 2 134 · Volt 2 192 / 1 888 · Ondine 2 850 / 2 506 · Zéphyr 3 069 / 2 561. Vise le même ordre de grandeur.
 
 ### 4.3 Les autres modèles
@@ -100,11 +106,10 @@ Dans `dessin/images/` :
 
 Noms : minuscules, sans accent, sans espace, tirets (`ondine-victoire.png`). Format **PNG ou JPG**, **≤ 1 Mo** chacun (réduis-les sinon), **portraits carrés d'au moins 512 × 512 px**, fond uni ou transparent. **Elles n'entrent dans le jeu qu'après branchement par le Claude de Frédéric** : les déposer ici ne change rien au jeu. Note chaque lot dans `JOURNAL.md`.
 
-**Comment les vrais dessins arrivent.** Le dessinateur prend son dessin en photo avec son téléphone et le dépose lui-même par le bouton **« Envoyer un dessin »** de l'Atelier (panneau « ⋯ Plus »). Ce bouton ouvre la page d'envoi de fichiers de GitHub sur la branche `dessin`, dossier `dessin/images/` : il choisit le sous-dossier (`heros/`, `batiments/`, `cartes/` ou `divers/`) et valide. Toi :
-1. `git fetch origin && git checkout dessin && git pull origin dessin` pour récupérer ce qu'il a envoyé (il n'y a pas de notification : il te dit « j'ai envoyé un dessin », ou tu regardes `git log origin/dessin`) ;
+**Comment les vrais dessins arrivent.** Le dessinateur prend son dessin en photo avec son téléphone et le dépose lui-même par le bouton **« Envoyer un dessin »** de l'Atelier (panneau « ⋯ Plus »). Ce bouton ouvre la page d'envoi de fichiers de GitHub, dossier `dessin/images/` sur `main` : il choisit le sous-dossier (`heros/`, `batiments/`, `cartes/` ou `divers/`) et valide. Toi :
+1. `git pull --rebase origin main` pour récupérer ce qu'il a envoyé (il n'y a pas de notification : il te dit « j'ai envoyé un dessin ») ;
 2. **regarde l'image avec l'outil Read** et sers-t'en comme modèle pour la 3D (formes, couleurs, proportions) ; renomme-la selon les règles ci-dessus (`git mv`) si le nom d'envoi est quelconque ;
-3. note-la dans `JOURNAL.md`, commite, pousse `dessin`.
-**La branche `dessin` doit exister avant son tout premier envoi** : dès ta première séance, crée-la et pousse-la, même sans modification (un commit du journal suffit) : `git checkout -b dessin origin/main`, ajoute une entrée dans `dessin/JOURNAL.md`, commite, `git push -u origin dessin`.
+3. note-la dans `JOURNAL.md`, commite, pousse (§ 2).
 Une photo jointe **directement dans la conversation** te sert aussi à voir, mais elle ne se range pas forcément dans le dépôt : si elle doit y entrer (portrait, carte…), demande au dessinateur de l'envoyer par le bouton, ou range-la toi-même dans `dessin/images/` (≤ 1 Mo).
 
 ## 6. Comment voir ton travail
@@ -116,17 +121,17 @@ Tout se fait dans le dépôt, à la racine. Dans cet ordre :
    ```bash
    export NODE_PATH=/opt/npm-tools/node_modules      # si Playwright est installé là (sinon voir plus bas)
    cd atelier/gfx
-   node preview.js /tmp/essai.png models/shared.js,models/taverne.js vil.taverne lvl=3
-   node preview.js /tmp/essai.png models/shared.js,models/roc.js hero.roc el=eau arme=1
+   node preview.js /tmp/essai.png models/shared.js,../../dessin/modeles/lobby/taverne.js vil.taverne lvl=3
+   node preview.js /tmp/essai.png models/shared.js,../../dessin/modeles/lobby/roc.js hero.roc el=eau arme=1
    ```
    Il affiche aussi les triangles par pièce et la boîte englobante. Options : `views=hero,back,side,close|turn|top|large`, `t=0.3` (instant de l'animation), `el=all` (les cinq éléments), `zoom=`, `ref=0`. Le détail est dans `atelier/gfx/GUIDE.md`. Pour les autres jeux : `jeux/dt/gfx/preview.js`, `jeux/ile/gfx/preview.js` (même usage ; ajoute les fichiers dont le modèle a besoin).
-3. **Planche de héros** : `cd atelier && node outils/planche-heros.js /tmp/roc.png modele=hero.roc el=eau fichiers=gfx/models/shared.js,gfx/models/roc.js arme=1` (face, trois-quarts, profil, dos, visage, de loin, silhouette).
-4. **La visionneuse complète** : `python3 dessin/fabriquer.py` refabrique les trois pages à partir des fichiers de modèles, puis `node dessin/test.js` affiche tous les modèles (environ 2 minutes : les modèles, puis l'interface comme sur un iPhone 13) et finit par « N OK, M ratés » : **zéro raté attendu**. Ouvre `dessin/index.html` dans un navigateur (ou prends des captures Playwright) ; on peut montrer un modèle précis par l'adresse : `dessin/index.html#m=vil.taverne&lvl=3`, `#m=hero.roc&el=eau&arme=1`, `#m=vil.taverne&cote=1`.
-5. Avant de commiter : `bash atelier/outils/communs.sh --verifie` si tu as touché un héros ou une arme, et remets les pages fabriquées à leur état (§ 2, point 5).
+3. **Planche de héros** : `cd atelier && node outils/planche-heros.js /tmp/roc.png modele=hero.roc el=eau fichiers=gfx/models/shared.js,../dessin/modeles/lobby/roc.js arme=1` (face, trois-quarts, profil, dos, visage, de loin, silhouette).
+4. **La visionneuse complète** : `python3 dessin/fabriquer.py` refabrique les trois pages à partir des modèles du jeu et de tes propositions, puis `node dessin/test.js` affiche tous les modèles (environ 2 minutes : les modèles, puis l'interface comme sur un iPhone 13) et finit par « N OK, M ratés » : **zéro raté attendu**. Ouvre `dessin/index.html` dans un navigateur (ou prends des captures Playwright) ; on peut montrer un modèle précis par l'adresse : `dessin/index.html#m=vil.taverne&lvl=3`, `#m=hero.roc&el=eau&arme=1`, `#m=vil.taverne&cote=1`.
+5. Puis publie (§ 2, point 3).
 
-**Si Playwright ou Chromium manquent** dans ton environnement : `npm i playwright` puis `npx playwright install chromium` (et `export NODE_PATH=$(npm root)` si besoin). Si l'installation est impossible : modifie quand même, vérifie avec `node --check` et `prettier`, pousse sur `dessin`, et **dis à Frédéric que tu n'as pas pu faire les captures** : son Claude les fera avant de fusionner.
+**Si Playwright ou Chromium manquent** dans ton environnement : `npm i playwright` puis `npx playwright install chromium` (et `export NODE_PATH=$(npm root)` si besoin). Si l'installation est impossible, tu ne peux pas lancer `dessin/test.js` : **ne pousse pas**. Dis-le au dessinateur ; il demandera à Frédéric de faire passer ton travail.
 
-Pour montrer un résultat au dessinateur : donne-lui les captures (planches PNG) ; il peut aussi, une fois fusionné, tout regarder sur téléphone dans la visionneuse en ligne, https://24hpj7ngmc-sketch.github.io/Abtest/dessin/ (bouton « Photo » pour dessiner par-dessus).
+Pour montrer un résultat au dessinateur : donne-lui les captures (planches PNG) ; il peut aussi, une fois poussé, tout regarder sur téléphone dans la visionneuse en ligne, https://24hpj7ngmc-sketch.github.io/Abtest/dessin/ (bouton « Photo » pour dessiner par-dessus).
 
 ## 7. Style du code
 

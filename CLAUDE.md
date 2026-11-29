@@ -6,5 +6,5 @@ Jeu mobile en 3D (une seule page HTML, servie par GitHub Pages) : un lobby « î
 - `jeux/dt/` : Dernier Toit. `jeux/ile/` : L'Île des Cinq (chacun avec ses règles, ses modèles `gfx/models/` et ses tests).
 - `dessin/` : la visionneuse 3D des modèles (en ligne : `/dessin/`), le journal et les images de l'ami dessinateur.
 
-**Si tu travailles pour le dessinateur : lis `dessin/LISEZMOI.md`, branche `dessin` uniquement, jamais `main`.**
-Sinon (le Claude de Frédéric) : sa fiche de reprise dans le projet Claude « Jv » fait foi ; lis `atelier/NOTES.md` avant de changer quoi que ce soit ; règle de Frédéric : pousser sur `main` chaque changement fini et testé, sauf s'il a dit « attends ». Avant de fusionner la branche `dessin` : lire `dessin/JOURNAL.md`, lancer `node dessin/test.js` et la série des jeux touchés.
+**Si tu travailles pour le dessinateur : lis `dessin/LISEZMOI.md`. Tu publies l'Atelier toi-même sur `main`, mais tu ne touches qu'au dossier `dessin/` (tes modèles vont dans `dessin/modeles/`), jamais aux fichiers du jeu.**
+Sinon (le Claude de Frédéric) : sa fiche de reprise dans le projet Claude « Jv » fait foi ; lis `atelier/NOTES.md` avant de changer quoi que ce soit ; règle de Frédéric : pousser sur `main` chaque changement fini et testé, sauf s'il a dit « attends ». L'Atelier (`dessin/`) appartient au dessinateur, qui le publie lui-même ; un modèle de `dessin/modeles/` n'entre dans le jeu que sur demande de Frédéric (le recopier dans le jeu, collisions, `communs.sh`, séries, puis supprimer la proposition).

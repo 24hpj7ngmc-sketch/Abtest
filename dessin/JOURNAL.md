@@ -1,6 +1,6 @@
 # Journal des livraisons du dessinateur
 
-Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de fusionner `dessin` dans `main`.
+Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Modèle d'entrée :
 
 ## 2026-01-01 — Exemple : la Taverne, niveau 3 (à supprimer à la première vraie entrée)
