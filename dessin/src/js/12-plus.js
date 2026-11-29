@@ -1,5 +1,5 @@
 // Le panneau « Plus » (monte du bas) : recentrer, animation, repère, emprise, infos, envoyer un dessin, comment ça marche.
-const LIEN_DESSIN='https://github.com/24hpj7ngmc-sketch/Abtest/upload/dessin/dessin/images';
+const LIEN_DESSIN='https://github.com/24hpj7ngmc-sketch/Abtest/upload/main/dessin/images';
 function ouvrirPlus(){$('#plus').hidden=false;majPlus();}
 function fermerPlus(){$('#plus').hidden=true;}
 // le sens du modèle : de quel côté est sa façade ou son avant
@@ -8,17 +8,21 @@ function majPlus(){
   const c=$('#pcorps');if(!c||$('#plus').hidden||!S.it)return;
   const st=c.scrollTop;c.innerHTML='';const it=S.it;
   c.appendChild(bouton('Recentrer la vue',false,()=>{recentrerVue();fermerPlus();}));
+  // un modèle que le dessinateur propose de changer : comparer avec la version du jeu
+  let kp=null;try{kp=cleModele(it);}catch(e){}
+  if(kp&&PROP.has(kp)&&typeof MODELS_JEU!=='undefined'&&MODELS_JEU[kp])
+    c.appendChild(bouton(S.jeu?'Voir : la version du jeu (toucher pour la proposition ✏️)':'Voir : la proposition ✏️ (toucher pour la version du jeu)',!S.jeu,()=>{S.jeu=!S.jeu;afficher(it,{recentrer:false,nohash:true});majPlus();}));
   c.appendChild(bouton('Animation : '+(S.anim?'oui':'non'),S.anim,()=>{S.anim=!S.anim;markDirty();majPlus();}));
   c.appendChild(bouton('Repère 1,70 m : '+(S.ref?'oui':'non'),S.ref,()=>{S.ref=!S.ref;afficher(it,{recentrer:false,nohash:true});}));
   if(it.r)c.appendChild(bouton('Emprise au sol : '+(S.emp?'oui':'non'),S.emp,()=>{S.emp=!S.emp;afficher(it,{recentrer:false,nohash:true});}));
   const inf=document.createElement('div');inf.className='infos';
   inf.innerHTML='<b>Infos</b>';
-  const l=document.createElement('div');l.textContent=(S.stats||'')+(it.info?'\n'+it.info:'')+'\nSens : '+sens(it)+'\nGroupe : '+it.groupe;inf.appendChild(l);
+  const l=document.createElement('div');l.textContent=(S.stats||'')+(it.info?'\n'+it.info:'')+'\nSens : '+sens(it)+'\nGroupe : '+it.groupe+(typeof PROPOS_ERR!=='undefined'&&PROPOS_ERR.length?'\nPropositions en erreur : '+PROPOS_ERR.join(' · '):'');inf.appendChild(l);
   c.appendChild(inf);
   const a=document.createElement('a');a.className='lien';a.href=LIEN_DESSIN;a.target='_blank';a.rel='noopener';a.innerHTML='<span>Envoyer un dessin</span><span>&#8599;</span>';
   c.appendChild(a);
   const m=document.createElement('div');m.className='mode';
-  m.innerHTML='<b>Comment ça marche</b><ol><li>Dessine sur papier ou sur tablette.</li><li>Envoie la photo (bouton Envoyer un dessin) et dis à ton Claude quoi en faire.</li><li>Il fabrique le modèle 3D en code. Tu le vois ici une fois validé par Frédéric.</li></ol>';
+  m.innerHTML='<b>Comment ça marche</b><ol><li>Dessine sur papier ou sur tablette.</li><li>Envoie la photo (bouton Envoyer un dessin) et dis à ton Claude quoi en faire.</li><li>Il fabrique le modèle 3D en code. Tu le vois ici dès qu’il l’a publié. Il n’entre dans le jeu que si Frédéric le décide.</li></ol>';
   c.appendChild(m);
   c.scrollTop=st;
 }

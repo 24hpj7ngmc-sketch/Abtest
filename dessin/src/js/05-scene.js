@@ -27,6 +27,8 @@ function construireScene(recentrer){
   let recs=[];
   try{
     const k=cleModele(it);
+    // ✏️ devant le nom : on voit la proposition du dessinateur, pas la version du jeu
+    if(PROP.has(k)&&!S.jeu)$('#nom').textContent='✏️ '+it.n;
     const niveaux=S.cote&&it.t==='bat'?[1,2,3,4,5,6]:[S.lvl];
     recs=niveaux.map(l=>({l,r:fabrique(k,ctxPour(it,l))}));
   }catch(e){

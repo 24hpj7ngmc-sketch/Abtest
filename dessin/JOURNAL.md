@@ -1,6 +1,6 @@
 # Journal des livraisons du dessinateur
 
-Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de fusionner `dessin` dans `main`.
+Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
 ## 2026-11-29 — Création de la branche `dessin`

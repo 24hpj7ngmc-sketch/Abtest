@@ -76,6 +76,20 @@ from catalogue import cat_lobby, cat_toit, cat_ile
 
 
 PAGES = [('index.html', cat_lobby, gfx_lobby, 'Île céleste'), ('toit.html', cat_toit, gfx_toit, 'Dernier Toit'), ('ile.html', cat_ile, gfx_ile, 'L’Île des Cinq')]
+# les propositions du dessinateur : dessin/modeles/<dossier>/*.js, chargées APRÈS les modèles du jeu (le jeu ne les lit jamais)
+DOSSIER_PROPOS = {'index.html': 'lobby', 'toit.html': 'toit', 'ile.html': 'ile'}
+
+
+def propositions(page):
+    # chaque fichier dans son propre <script> (une faute de syntaxe ne casse que lui) et sa propre fonction (ses const ne heurtent pas ceux du jeu) ;
+    # MODELS_JEU garde la version du jeu de chaque modèle, PROPOS liste les clés que les propositions ont changées ou ajoutées
+    h = '\n</script>\n<script>const MODELS_JEU=Object.assign({},MODELS);const PROPOS_ERR=[];</script>\n'
+    for f in sorted(glob.glob(os.path.join(ICI, 'modeles', DOSSIER_PROPOS[page], '*.js'))):
+        nom = os.path.relpath(f, ICI).replace(os.sep, '/')
+        js = strip(lire(f)).strip()
+        assert '</script' not in js, 'une chaîne « </script » dans ' + nom
+        h += '<script>try{(()=>{\n' + js + '\n})();}catch(e){PROPOS_ERR.push(' + json.dumps(nom) + "+' : '+e.message);}</script>\n"
+    return h + '<script>const PROPOS=Object.keys(MODELS).filter(k=>MODELS[k]!==MODELS_JEU[k]);'
 
 
 def onglets(actif):
@@ -107,7 +121,7 @@ def main():
         assert '</script' not in g, 'une chaîne « </script » dans les modèles de ' + f
         j = json.dumps(c, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
         h = tpl.replace('/*@ONGLETS@*/', onglets(f)).replace('/*@TITRE@*/', nom)
-        for tag, val in (('/*@MOTEUR@*/', moteur), ('/*@GFX@*/', g), ('/*@CAT@*/', j)):
+        for tag, val in (('/*@MOTEUR@*/', moteur), ('/*@GFX@*/', g + propositions(f)), ('/*@CAT@*/', j)):
             assert h.count(tag) == 1, tag
             h = h.replace(tag, val)
         with open(os.path.join(ICI, f), 'w', encoding='utf-8') as o:

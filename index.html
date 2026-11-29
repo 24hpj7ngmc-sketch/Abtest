@@ -1,6 +1,6 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V14.2</title>
+<title>Abtest. V14.3</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -1769,7 +1769,7 @@ button:focus-visible {
 </div>
 
 <div id="start" class="veil" hidden><div class="card">
-  <div class="row head"><h1>L'Île des Cinq <span class="ver">Abtest. V14.2</span></h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sTuto">Tutoriel · 3 min</button><button class="ghost" id="sTree">Arbres des héros</button><button class="ghost fx" id="sBack" aria-label="Fermer">✕</button></span></div>
+  <div class="row head"><h1>L'Île des Cinq <span class="ver">Abtest. V14.3</span></h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sTuto">Tutoriel · 3 min</button><button class="ghost" id="sTree">Arbres des héros</button><button class="ghost fx" id="sBack" aria-label="Fermer">✕</button></span></div>
   <p>Défends le cœur au centre de l'île. Les ennemis sortent de la mer tout autour, un par un, éléments mélangés. Au début de la partie tu choisis jusqu'à trois armes (celle d'ici est la première). Entre deux vagues, tu passes en vue du ciel pour poser, améliorer, murer et creuser, puis « Prêt ».</p>
   <div class="cycle" id="sCycle"></div>
   <div class="row" id="sArms"></div>
@@ -20268,7 +20268,7 @@ hasB = t => myVil().some(B => B.t === t);
 function lobSync() {
 ilCheck();
 envSet(1);
-setTxt('lVer', '', 'V14.2');
+setTxt('lVer', '', 'V14.3');
 const cur = tHero;
 {
 const L = save.evo || 1;

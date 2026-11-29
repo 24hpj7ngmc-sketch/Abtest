@@ -49,6 +49,12 @@ function cas(it) {
     });
     await p.goto('file://' + path.join(__dirname, f));
     await p.waitForFunction(() => window.VIS && window.VIS.tous);
+    // les propositions du dessinateur (dessin/modeles/) se chargent sans erreur
+    const perr = await p.evaluate(() => (typeof PROPOS_ERR !== 'undefined' ? PROPOS_ERR : ['PROPOS_ERR absent']));
+    if (perr.length || errs.length) {
+      rates++;
+      console.log('RATÉ ' + f + ' : propositions ou page en erreur : ' + perr.concat(errs).join(' · '));
+    } else ok++;
     const tous = await p.evaluate(() => window.VIS.tous.map(i => JSON.parse(JSON.stringify(i))));
     let nPage = 0,
       rPage = 0;
@@ -205,7 +211,7 @@ function cas(it) {
       const a = document.querySelector('#pcorps a.lien');
       return a && a.href + ' ' + a.target;
     });
-    verifie('lien « Envoyer un dessin »', lien === 'https://github.com/24hpj7ngmc-sketch/Abtest/upload/dessin/dessin/images _blank', lien);
+    verifie('lien « Envoyer un dessin »', lien === 'https://github.com/24hpj7ngmc-sketch/Abtest/upload/main/dessin/images _blank', lien);
     verifie('« Comment ça marche »', (await p.locator('#pcorps .mode li').count()) === 3);
     await tape('#pferme');
     verifie('le panneau Plus se ferme', !(await p.locator('#plus').isVisible()));
