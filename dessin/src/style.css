@@ -24,7 +24,7 @@ button.gros{font-weight:700}
 #opts{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none}
 #opts::-webkit-scrollbar{display:none}
 /* un fondu à droite montre que la rangée continue */
-#opts{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}
+#opts.deborde{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}
 #opts>*{flex:none}
 #opts .sep{width:1px;align-self:stretch;margin:6px 2px;background:var(--bord)}
 #opts button.pas{width:var(--bt);padding:0}
@@ -70,3 +70,5 @@ button.gros{font-weight:700}
   #lcorps h3{padding:8px 4px 4px}
   #lcorps .items button{min-height:46px}
 }
+/* téléphone en portrait : la rangée du bas d'un bâtiment (1 à 6, Tous, Photo, Plus) doit tenir sans défiler sur 390 px */
+@media (max-width:430px){#opts{gap:4px}#opts button{min-width:0;padding:0 7px}#opts button.pas{width:33px}#opts .sep{margin:6px 0}#fixes{gap:4px}#fixes button{width:40px}}

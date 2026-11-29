@@ -26,5 +26,7 @@ function construireDock(){
   const on=d.querySelector('button.on');if(on)d.scrollLeft=Math.max(0,on.offsetLeft-d.clientWidth/2+on.offsetWidth/2);
   $('#bas').style.justifyContent='flex-end';
   taille();
+  // le fondu à droite seulement quand la rangée déborde vraiment
+  requestAnimationFrame(()=>d.classList.toggle('deborde',d.scrollWidth>d.clientWidth+1));
 }
 $('#bphoto').addEventListener('click',()=>photo());
