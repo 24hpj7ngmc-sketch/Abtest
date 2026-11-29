@@ -5,6 +5,7 @@ Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, co
 
 ## 2026-11-29 — Test de connexion
 - **Ce qui a changé** : rien dans le jeu ni dans l'Atelier. Le dessinateur a relié son compte GitHub ; cette entrée vérifie que son Claude peut récupérer la dernière version (`main` f68fabf, fusionnée dans `dessin`) et pousser.
+- **Où l'on publie** : le dessinateur a choisi de publier l'Atelier directement sur `main`, comme le dit le mode d'emploi (§ 2). Le journal de la branche `dessin` est donc publié ici ; cette branche ne sert plus.
 - **Fichiers** : `dessin/JOURNAL.md`
 - **À vérifier** : rien.
 
