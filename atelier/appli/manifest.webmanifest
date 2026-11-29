@@ -1,9 +1,10 @@
 {
+ "id": "./",
  "name": "Abtest",
  "short_name": "Abtest",
  "lang": "fr",
- "start_url": "./",
- "scope": "./",
+ "start_url": "./index.html",
+ "scope": "./index.html",
  "display": "fullscreen",
  "display_override": [
   "fullscreen",
