@@ -130,6 +130,11 @@ function insideStep(S, i, dt, pace) {
   }
   let tx, tz;
   Z.tr[i] = 0;
+  // V5.8 : un attaquant du rez-de-chaussée dont la cible est dehors, au sol, sort par un rideau de fer (fuite.js)
+  if (Z.atk[i] && lv === 0 && S.mode === 'out' && cibleDehors(playerLv, p.x, p.z)) {
+    atkSort(S, i, dt, pace);
+    return;
+  }
   // un envahisseur arrivé sur le toit devient un chasseur
   if (Z.inv[i] && lv === NLV && playerLv < NLV) Z.inv[i] = 0;
   if (Z.inv[i] && lv !== playerLv && lv < NLV) {

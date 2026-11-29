@@ -57,6 +57,9 @@ function mkZ() {
     // niveau (st 3) ; dans l'escalier : la volée du niveau lv à lv + 1 ; inv : envahisseur, étage visé (0 : pas un envahisseur)
     lv: U(),
     inv: U(),
+    // V5.8, mode fuite (fuite.js) : atk : attaquant (1 : il vise le joueur au lieu de fuir) ; chg : fuyard qui charge, numéro du joueur visé (0 : non)
+    atk: U(),
+    chg: U(),
     // génération de la place (+1 à chaque apparition : une tourelle reconnaît sa cible, l'hôte reconnaît le zombie touché par un invité)
     gen: new Uint16Array(MAXZ),
     // V4.3, le multi (multi.js), chez l'invité seulement : place donnée par l'hôte (le zombie y glisse) ; kt : éteint ici jusqu'à ce moment
@@ -73,6 +76,8 @@ function mkZ() {
 // (au hasard si absente). L'immeuble est remis à neuf (resetBuilding) : il n'y a qu'une partie à la fois.
 function newRun(save, startDay, seed) {
   const P = derive(save.lv || {});
+  // V5.8 : les routes et les nids des murs du mode de la partie (fuite.js)
+  applyMode(save.mode);
   const S = {
     // S.P : tout ce que l'arbre change (derive) ; day : jour ; phase : 'prep' (avant le jour), 'day', 'clear' (jour tenu), 'rescue' (hélico),
     // 'won', 'dead' ; t : temps de jeu (s) ; rnd : le hasard de la partie
@@ -226,7 +231,7 @@ function newRun(save, startDay, seed) {
     // grille de voisinage (gridBuild) ; nombre de grimpeurs par tranche de façade et par tranche de mur d'avenue (zombiesStep)
     grid: { start: new Int32Array(GN * GN + 1), items: new Int32Array(MAXZ), cell: new Int32Array(MAXZ) },
     faceBin: new Float32Array(4 * NFB),
-    wallBin: new Float32Array(40)
+    wallBin: new Float32Array(128)
   };
   for (let i = MAXZ - 1; i >= 0; i--) S.free.push(i);
   resetBuilding();
@@ -268,7 +273,8 @@ function startDay(S) {
   const nb = S.endless ? Math.max(1, Math.floor(d / 3)) : bossN(d);
   S.bossAt = [];
   for (let k = 0; k < nb; k++) S.bossAt.push(Math.floor(N * (0.55 + (0.4 * k) / Math.max(1, nb))));
-  for (let r = 0; r < ROADS.length; r++) if (ROADS[r].day === d) S.ev.push({ k: 'road', r });
+  // (mode fuite : une seule avenue, ouverte dès le premier jour ; les autres restent barricadées : pas d'annonce de route)
+  if (S.mode !== 'out') for (let r = 0; r < ROADS.length; r++) if (ROADS[r].day === d) S.ev.push({ k: 'road', r });
   S.ev.push({ k: 'dawn', d });
 }
 

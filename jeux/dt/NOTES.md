@@ -1,5 +1,14 @@
 # Dernier Toit — notes de fabrication (V1.0, 19/11/2026)
 
+## V5.8 (29/11/2026) : « Ils s'échappent », une seule grande avenue, des assaillants et des charges (lobby V14.2)
+Demande : en mode 'out', une avenue nord-sud géante (24 m) ouverte dès le jour 1 par le Nord et le Sud ; Est, Ouest et les 4 ruelles restent barricadées toute la partie (barricades visibles, plus de message NOUVELLE ROUTE). Murs et nids aux deux bouts, même nombre de nids. Le mode 'in' est inchangé (empreinte et images identiques).
+- `regles/fuite.js` (nouveau) : `applyMode` (ROADS et SLOTS selon le mode, `ROADS_MODE`/`MURS_MODE`), `atkShare` (25 % des naissances au jour 1, linéaire jusqu'à 50 % au jour 10), assaillants (`Z.atk`) : nés dans le hall, escalier jusqu'à l'étage du joueur vivant le plus proche (aussi en multi), planches arrachées, morsures ; dehors ils marchent vers le joueur ; jamais de mastodonte, jamais comptés fuyards. Charge (`Z.chg`) : un fuyard à moins de 5 m d'un joueur vivant (|dy|<2, pas de mur selon `rayWall`) fonce et mord ; au-delà de 12 m, changement d'étage, mort ou chute il lâche et recalcule sa route (`outRoute`). Hall et rue.
+- Passerelles et tyrolienne : largeur par zone (`hw`), 15,5 m pour l'avenue géante ; ville et mur en deux versions masquées par `S.mode` (`G.ville.i/o`, `G.mursO`).
+- Multi : l'hôte simule, les invités sont mordus par les assaillants et les chargeurs dehors (`stepInvite`).
+- Banc d'équilibre `tests/banc.js` (joueur simulé sur le toit, argent gardé d'une partie à l'autre) : avant, victoire à la partie 3 (graines 1 à 3) ; après, partie 4 (graines 1 à 3). Pas de réglage touché : le jeu reste jouable.
+- Tests : `tests/fuitetest.js` (30), références empreinte/images/écrans refaites pour 'out' seulement. `herofx` (foudre Volt) échoue parfois sous charge, passe seul.
+- Non vérifié : sensation de jeu en vrai, au clavier, à plusieurs joueurs sur le réseau ; la carte du lobby avec joueurs réels.
+
 ## V5.7 (29/11/2026) : la règle des places du lobby (V14.1), les armes se débloquent
 Demande du lobby (le joueur : « tout rendre débloquable de manière cohérente ») : on commence avec le pistolet, les autres armes s'achètent à l'Arsenal du lobby, une place de plus à chaque évolution de l'île. `opts.armes` (`interface/lobby.js`, `armesLobby()`) : la barre des armes en partie (`subBuild`, `interface/outils.js`) ne montre que les armes possédées, `setWeap` refuse les autres, une seule arme : pas de barre ; `lobbyPret` remplace une arme hors liste par la première. Rien dans les règles (empreinte inchangée). Test : `tests/armesposs.js`. Non vérifié : le vrai three.js r128, le téléphone.
 

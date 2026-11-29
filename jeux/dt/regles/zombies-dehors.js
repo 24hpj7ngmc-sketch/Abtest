@@ -79,10 +79,15 @@ function spawnOne(S) {
   Z.ty[i] = ty;
   Z.va[i] = S.rnd() < 0.5 ? 1 : 0;
   Z.inv[i] = 0;
+  Z.atk[i] = 0;
+  Z.chg[i] = 0;
   if (S.mode === 'out') {
+    // V5.8 : une part (atkShare : 25 % au jour 1, 50 % au jour 10) n'est pas faite pour fuir : elle attaque (jamais un mastodonte) ;
+    // elle naît dans le hall, jamais par une fenêtre
+    const atk = !S.devInv && ty !== 3 && S.rnd() < atkShare(d);
     // ils sortent par les rideaux de fer du rez-de-chaussée, ou sautent d'une fenêtre ; la plupart fuient par la rue la plus proche
     const face = Math.floor(S.rnd() * 4),
-      fromWin = !S.devInv && S.rnd() < 0.3,
+      fromWin = !S.devInv && !atk && S.rnd() < 0.3,
       jumpLv = 1 + Math.floor(S.rnd() * (NLV - 1)),
       u = fromWin
         ? WU[Math.floor(S.rnd() * WU.length)] + (S.rnd() - 0.5) * 0.6
@@ -117,8 +122,15 @@ function spawnOne(S) {
       Z.cx[i] = outPt[0];
       Z.cz[i] = outPt[1];
       Z.wp[i] = 4;
+      // un attaquant reste dans le hall : il y chasse le joueur (insideStep), sans compter comme envahisseur
+      if (atk) {
+        Z.atk[i] = 1;
+        Z.st[i] = 3;
+        Z.lv[i] = 0;
+        Z.u[i] = -1;
+      }
       // à partir du jour 6, une part de ceux du hall envahissent les étages (jamais les mastodontes)
-      if (S.devInv || (d >= INV_DAY && ty !== 3 && S.rnd() < invShare(d))) {
+      else if (S.devInv || (d >= INV_DAY && ty !== 3 && S.rnd() < invShare(d))) {
         Z.inv[i] = 1;
         Z.st[i] = 3;
         Z.lv[i] = 0;
@@ -148,6 +160,7 @@ function spawnOne(S) {
     return true;
   }
   Z.yaw[i] = S.mode === 'out' ? Math.atan2(FACES[Z.f[i]][0], FACES[Z.f[i]][1]) : Math.atan2(R.dx, R.dz);
+  if (Z.atk[i]) Z.yaw[i] = Math.atan2(-FACES[Z.f[i]][0], -FACES[Z.f[i]][1]);
   S.act[S.nAct++] = i;
   S.spawned++;
   S.toSpawn--;
@@ -519,7 +532,7 @@ function wallClimbStep(S, i, dt, pace) {
     wallBin = S.wallBin,
     wallH = P.murH;
   const R = ROADS[Z.road[i]],
-    pile = Math.min(1.6, wallBin[Z.road[i] * 10 + clamp(Math.floor((Z.off[i] + WALLHALF) / 1.5), 0, 9)] * 0.07);
+    pile = Math.min(1.6, wallBin[wallBinI(Z, i)] * 0.07);
   if (P.barb && Z.y[i] > wallH - 1.2) {
     pace *= 0.5;
     if (hurtZ(S, i, P.barb * hpMul(S.day) * dt * 0.35, 't')) return;

@@ -139,7 +139,7 @@ function showStart() {
         })
     );
   $('sP1').innerHTML = OUT()
-    ? "La horde <b>sort de l'immeuble</b> et fuit par les rues. Depuis le toit, <b>abats-les avant qu'ils ne s'échappent</b> : chaque fuyard abîme la ville. Tiens <b>10 jours</b>."
+    ? "La horde <b>sort de l'immeuble</b> et fuit par les deux bouts de la <b>grande avenue</b>. Depuis le toit, <b>abats-les avant qu'ils ne s'échappent</b> : chaque fuyard abîme la ville. Mais <b>certains t'attaquent</b>, et un fuyard qui te croise te charge. Tiens <b>10 jours</b>."
     : "Tu es seul sur le toit d'un immeuble, au milieu de la ville, et des milliers de zombies arrivent par les rues. <b>Ils grimpent.</b> Pose tes tourelles au Marteau, prends ton fusil, et tiens <b>10 jours</b> : l'hélicoptère viendra te chercher.";
   // armes avec leur photo (mode fuite) ; toucher une carte la choisit, sans lancer la partie
   const out = OUT();

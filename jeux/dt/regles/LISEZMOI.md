@@ -12,7 +12,7 @@ Tout ce qui décide de la partie : l'immeuble, les zombies, le joueur, les armes
 
 ## La carte des fichiers
 
-Dans l'ordre de `ordre.txt` (lignes après mise en forme prettier ; 18 fichiers depuis la V4.3, 19 depuis la V4.9) :
+Dans l'ordre de `ordre.txt` (lignes après mise en forme prettier ; 18 fichiers depuis la V4.3, 19 depuis la V4.9, 20 depuis la V5.8) :
 
 | Fichier | Lignes | Ce qu'il contient | Ce qu'il fournit aux autres dossiers |
 |---|---|---|---|
@@ -28,6 +28,7 @@ Dans l'ordre de `ordre.txt` (lignes après mise en forme prettier ; 18 fichiers 
 | `partie.js` | 343 | L'état d'une partie (`mkZ`, `newRun`), les journées (`startDay`, `dayEndStep`), la grille de voisinage (`gridBuild`, `gridEach`) | `newRun`, `startDay`, `MAXZ`, `J1` |
 | `degats.js` | 172 | Dégâts : zombies (`hurtZ`, `killZ`), explosions (`boom`), joueur (`hurtP`), ville (`hurtCity`), cloisons (`wallDmg`, `boomWalls`) | `killZ` (outil dev), `hurtZ` (tests) |
 | `zombies.js` | 135 | Le pas des zombies (`zombiesStep` : effets, hurleur, casseur, puis le pas selon l'état), feux au sol, `compact`, cadavres | — |
+| `fuite.js` | 250 | V5.8, « Ils s'échappent » : `applyMode` (les routes et les nids de mur du mode de la partie : une avenue géante), les attaquants (`atkShare`, `atkWalk`, `atkSort`), les fuyards qui chargent (`chargeStep`, `chargeLache`), `fuiteCibles` (les joueurs visés), les rideaux du hall (`MOUTHS`, `FOUT`) | `atkShare`, `CHG_ON`, `CHG_OFF` (fiche « Règles ») |
 | `zombies-dehors.js` | 541 | Apparition (`spawnOne`), fuite (`outRoute`, `outWalk`, `escapeZ`), arrivée (`inWalk`, `aimFacade`, `facadeStep`), murs d'avenue (`wallClimbStep`) | `spawnOne`, `inPlaza` |
 | `zombies-dedans.js` | 351 | Dans l'immeuble : chasse (`insideStep`), invasion (`invadeStep`), escalier (`stairStep`), morsure (`zBite`), portes et planches (`doorPick`, `plankStep`, `tearDoor`, `doorGate`) | `doorPick`, `plankStep` |
 | `joueur.js` | 343 | Le pas du joueur (`playerStep`, `finishP`), le regard (`viewDir`, `eyeP`, `aimPoint`), l'escalier qui porte (`SP`, `glideStep`), les boutiques (`shopNear`) | `viewDir`, `eyeP`, `shopNear` |
@@ -88,7 +89,7 @@ Coordonnées en mètres (repère de l'immeuble). Colonne « Sert à » : « aff 
 | `over` | `x, z` | `facadeStep` (un grimpeur passe le parapet) | aff, int (grognement) |
 | `win` | `x, y, z, lv`, `inv` | `facadeStep` (un grimpeur entre par une fenêtre) | int (grognement, toast « Ils entrent par les fenêtres ! ») |
 | `inv` | `lv` | `stairStep` (un envahisseur arrive à un étage) | int (toast « Ils envahissent le 2e étage ! », son) |
-| `road` | `r` | `startDay` (une route s'ouvre) | aff (la barricade saute), int (son, grand message) |
+| `road` | `r` | `startDay` (une route s'ouvre ; jamais en mode fuite depuis la V5.8) | aff (la barricade saute), int (son, grand message) |
 | `dawn` | `d` | `startDay` | aff (mode fuite), int (sirène, grand message) |
 | `clear` | `d`, `bonus` | `dayEndStep` (jour tenu) | int (son, « Jour tenu », sauvegarde) |
 | `prep` | `d` | `dayEndStep` (jour suivant) | int (panneau de préparation, conseils) |
@@ -162,10 +163,11 @@ Coordonnées en mètres (repère de l'immeuble). Colonne « Sert à » : « aff 
   de la façade, puis grimper.
 - Mode fuite : `4` sortir du hall par un rideau de fer → `1` passer par un coin → `2` aller au débouché de sa rue → `0` courir jusqu'au bout
   de la rue, où il s'échappe.
+- V5.8, mode fuite : un attaquant dehors (`Z.atk`) n'utilise pas ces étapes (`atkWalk` : droit vers le joueur, ou vers un rideau pour rentrer) ; un fuyard à `Z.chg` non nul charge (`chargeStep`) et, relâché, reprend ses étapes (`chargeLache` : `4` dans le hall, `mSurRoute` dehors).
 
 **Colonnes qui changent de sens selon l'état** : `Z.u` (place le long de la façade en grimpant ; distance le long de l'escalier ;
 temps restant dans sa pièce pour un envahisseur, −1 : à choisir) ; `Z.f` (façade ; dans l'escalier : 0 monte, 1 descend) ;
-`Z.road` (route ; pour un envahisseur : numéro de sa pièce dans `ROOMS`) ; `Z.inv` (envahisseur : étage visé ; 0 sinon).
+`Z.road` (route ; pour un envahisseur : numéro de sa pièce dans `ROOMS`) ; `Z.inv` (envahisseur : étage visé ; 0 sinon). V5.8 (mode fuite) : `Z.atk` (1 : attaquant, il vise le joueur au lieu de fuir ; né dans le hall en `Z.st` 3, niveau 0, `Z.inv` 0 ; dehors `Z.st` 1) ; `Z.chg` (fuyard qui charge : numéro du joueur visé, 1 = l'hôte, 2… = les invités de `S.mCibles` ; 0 sinon).
 
 **Types et tables**
 - `ZT` : types de zombies, `Z.ty` = indice : `0` rôdeur, `1` coureur, `2` colosse, `3` mastodonte ; variantes (mode fuite) : `4` sprinteur,
@@ -178,6 +180,7 @@ temps restant dans sa pièce pour un envahisseur, −1 : à choisir) ; `Z.f` (fa
 - `SLOTS` : les emplacements de tourelle (`k` : `toit`, `balcon`, `mur`, `int` couloir). Leur numéro est gardé dans `save.layout` : n'en
   changer jamais l'ordre, ajouter à la fin.
 - `ROADS` : les routes (`a` bout, `b` débouché sur la place, `dx/dz` direction vers la place, `px/pz` en travers, `w` largeur, `wall` avenue).
+  V5.8 : **ROADS et les nids de mur (`SLOTS` 16 à 23) sont ceux de la partie en cours** : `newRun` appelle `applyMode(mode)` (fuite.js), qui recopie `ROADS_MODE[mode]` (tables.js : `day`, `w`, `wh`, `wb`, `wl`) et `MURS_MODE[mode]` (tourelles.js). Mode fuite : Nord et Sud ouvertes dès le jour 1, larges de 24 m ; les six autres à `day` 99 (jamais ouvertes) ; huit nids répartis sur les deux murs. « Ils arrivent » : valeurs d'origine. Il n'y a qu'une partie à la fois : ne pas lancer deux modes dans la même page sans rappeler `newRun`.
 - `src` d'un dégât : `'p'` joueur (argent ×2), `'t'` tourelle, `'o'` onde de choc.
 
 **L'immeuble**

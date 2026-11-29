@@ -201,7 +201,8 @@ function porteeFrame(S, V) {
       actif = V.hammer && slotOn(S.P, s, S.mode);
     m.visible = actif;
     if (!actif) return;
-    m.position.y = (s.k === 'mur' ? hauteurMur : s.y) + 0.06;
+    // les nids de mur changent de place selon le mode (V5.8)
+    m.position.set(s.x, (s.k === 'mur' ? hauteurMur : s.y) + 0.06, s.z);
     const ty = (save.layout || {})[i],
       vise = V.aim === i;
     m.material.color.setHex(vise ? 0xffcf5a : ty ? parseInt(TT[ty].c.slice(1), 16) : 0xffffff);

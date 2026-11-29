@@ -22,7 +22,7 @@ Dans l'ordre de `ordre.txt` (lignes après mise en forme prettier) :
 |---|---|---|
 | `outils.js` | 133 | `renderer`, `scene`, `camera`, `hemi`, `sun`, l'état `G` ; courbes `lerp`, `ease`, `easeO`, `easeB` ; `matAdd` (matière additive) ; `prepM` / `instM` (modèles de `MODELS` préparés par le kit, en cache) ; `setM` / `setMR` (matrices) ; `IPool` (réserve instanciée) |
 | `boucle.js` | 153 | `gfxInit` (crée tout), `gfxResize`, `gfxFrame` (une image : appelle les `…Frame` de chaque fichier dans l'ordre), le ciel (`SKY`, `skyMix`, `cielFrame`), la caméra (`cameraFrame` : suivi de l'œil, secousses, recul, sprint, champ de vision) |
-| `decor.js` | 126 | Ville, immeuble, volets, barricades, murs d'avenue et nids ; hélicoptère, leurre, tyroliennes, boutiques ; anneau de l'onde de choc |
+| `decor.js` | 150 | Deux villes (V5.8 : l'une cachée selon `S.mode`, celle du mode fuite a l'avenue nord-sud géante de 24 m), immeuble, volets, barricades (mode fuite : toutes sauf l'avenue géante, toute la partie), murs d'avenue (quatre ; deux longs en mode fuite) et nids (ils suivent `SLOTS` 16 à 23) ; hélicoptère, leurre, tyroliennes, boutiques ; anneau de l'onde de choc |
 | `cloisons.js` | 497 | Cloisons cassables (entières, abîmées, tombées → gravats), trous de balles, planches clouées, planche fantôme du marteau, planches arrachées qui volent ; `cloisonsEvent` (wallhit, wallbreak, plank, tear) |
 | `zombies.js` | 95 | Les 48 réserves de zombies (8 tenues × 6 poses), `zSet` (tenue d'un type), dessin des vivants et des corps |
 | `particules.js` | 251 | Particules (`mkPart`, `emit`, `partStep`), sang (`bloodBurst`, `splatAt`, `wallSplat`), éclairs (`flashAt`), traçantes, feux au sol, `floorY` |

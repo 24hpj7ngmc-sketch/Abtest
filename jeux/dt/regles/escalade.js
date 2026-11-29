@@ -97,7 +97,7 @@ function passSpot(S) {
       dz = p.z - zl.c[2],
       dn = dx * n[0] + dz * n[1],
       du = dx * t[0] + dz * t[1];
-    if (Math.abs(du) > PASSW - 0.3) continue;
+    if (Math.abs(du) > zl.hw - 0.3) continue;
     const at = (d, y) => [zl.c[0] + n[0] * d + t[0] * du, y, zl.c[2] + n[1] * d + t[1] * du];
     if (p.y < 0.3 && Math.abs(dn) < 4 && p.pitch > 0.45) {
       const s = dn >= 0 ? 1 : -1;
@@ -128,7 +128,7 @@ for (const zl of ZIPS)
     for (const e of [-1, 1]) {
       const n = zl.n,
         t = zl.t,
-        P = (d, y) => [zl.c[0] + n[0] * d + t[0] * e * (PASSW - 0.15), y, zl.c[2] + n[1] * d + t[1] * e * (PASSW - 0.15)];
+        P = (d, y) => [zl.c[0] + n[0] * d + t[0] * e * (zl.hw - 0.15), y, zl.c[2] + n[1] * d + t[1] * e * (zl.hw - 0.15)];
       LADDERS.push({
         s,
         ox: n[0] * s,

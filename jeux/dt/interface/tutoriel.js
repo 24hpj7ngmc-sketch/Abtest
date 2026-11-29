@@ -20,9 +20,15 @@ const TUTO = [
 ];
 // « Ils s'échappent »
 const TUTO_OUT = [
-  { t: "Mode fuite : la horde va sortir de l'immeuble sous tes pieds et filer par les rues.", ok: () => S.t - tutoT0() > 5 },
+  {
+    t: "Mode fuite : la horde va sortir de l'immeuble sous tes pieds et filer par la grande avenue, nord et sud. Certains zombies te montent dessus.",
+    ok: () => S.t - tutoT0() > 5
+  },
   { t: 'Le premier jour, pas de tourelle : ton héros et ton arme. Touche « Lancer le jour ».', ok: () => S.phase !== 'prep' },
-  { t: 'Abats-les avant le bout de la rue : chaque fuyard abîme la ville (jauge « Ville » en haut).', ok: () => S.runKills > 25 }
+  {
+    t: 'Abats-les avant le bout de l’avenue : chaque fuyard abîme la ville (jauge « Ville » en haut). Un fuyard qui te croise te charge : ne descends pas au milieu d’eux.',
+    ok: () => S.runKills > 25
+  }
 ];
 // tutoI : l'étape en cours (remise à 0 par newGame) ; tutoT : temps avant de répéter l'astuce
 let tutoI = 0,

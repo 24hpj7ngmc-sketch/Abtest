@@ -186,7 +186,7 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
     'Commandes : les 5 lignes communes, puis « Sur le toit »',
     textes[2].length === 7 && textes[2][5].startsWith('Sur le toit') && textes[2][6].startsWith('Sur le toit')
   );
-  T('Ce jeu : 6 à 9 lignes', textes[3].length >= 6 && textes[3].length <= 9, textes[3].length);
+  T('Ce jeu : 6 à 11 lignes', textes[3].length >= 6 && textes[3].length <= 11, textes[3].length);
   T(
     "Perdre : la ville, toi (relevé en 8 s), rien n'est perdu",
     /^La ville/.test(textes[1][0]) && /8 secondes/.test(textes[1][1]) && /^Rien n'est perdu/.test(textes[1][2])

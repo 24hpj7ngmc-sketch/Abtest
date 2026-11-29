@@ -514,11 +514,18 @@ function useHeroUlt(S) {
       if (outside(Z, i)) perRoad[Z.road[i]][0]++;
     }
     perRoad.sort((a, b) => b[0] - a[0]);
-    for (const q of perRoad.slice(0, 3 + Math.round(m.uExtra))) {
-      const R = ROADS[q[1]];
+    // les gardiens : une route à la fois, du côté + de sa chaussée ; V5.8 (mode fuite : une seule avenue, deux bouts ouverts) : un de chaque
+    // côté de chaque bout ouvert, les plus chargés d'abord
+    let lieux = perRoad.map(q => [q[1], 1]);
+    if (S.mode === 'out') {
+      const ouvertes = perRoad.filter(q => roadOpen(q[1], S.day));
+      lieux = ouvertes.map(q => [q[1], 1]).concat(ouvertes.map(q => [q[1], -1]));
+    }
+    for (const q of lieux.slice(0, 3 + Math.round(m.uExtra))) {
+      const R = ROADS[q[0]];
       S.guards.push({
-        x: R.b[0] - R.dx * 3 + R.px * (R.w / 2 + 1.5),
-        z: R.b[1] - R.dz * 3 + R.pz * (R.w / 2 + 1.5),
+        x: R.b[0] - R.dx * 3 + R.px * q[1] * (R.w / 2 + 1.5),
+        z: R.b[1] - R.dz * 3 + R.pz * q[1] * (R.w / 2 + 1.5),
         t: 15 * Math.sqrt(pw) + m.uDur,
         cd: S.rnd() * 0.4,
         pw,

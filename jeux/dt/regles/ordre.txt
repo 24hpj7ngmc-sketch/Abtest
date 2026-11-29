@@ -10,6 +10,7 @@ voies.js
 partie.js
 degats.js
 zombies.js
+fuite.js
 zombies-dehors.js
 zombies-dedans.js
 joueur.js

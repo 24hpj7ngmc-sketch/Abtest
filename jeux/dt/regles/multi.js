@@ -604,7 +604,7 @@ function mApplique(S, D) {
   if (S.phase !== old) {
     const d = S.day;
     if (S.phase === 'day') {
-      if (!premier) for (let r = 0; r < ROADS.length; r++) if (ROADS[r].day === d) S.ev.push({ k: 'road', r });
+      if (!premier && S.mode !== 'out') for (let r = 0; r < ROADS.length; r++) if (ROADS[r].day === d) S.ev.push({ k: 'road', r });
       S.ev.push({ k: 'dawn', d });
     } else if (S.phase === 'clear' && old === 'day') {
       const bonus = Math.round(15 * d * S.P.dayB);
@@ -818,7 +818,9 @@ function stepInvite(S, dt, inp) {
     Z.z[i] += dz * k;
     if (dx * dx + dz * dz > 0.0025) Z.yaw[i] = Math.atan2(dx, dz);
     Z.ph[i] += st === 2 || st === 5 ? dt * 3.2 : mv * 2.2;
-    if (!Z.fant[i] && (st === 3 || st === 7)) zBite(S, i, dt);
+    // V5.8 : dehors, un fuyard qui charge et un attaquant mordent aussi (l'hôte les a menés jusqu'à lui : la morsure est calculée chez l'invité) ;
+    // un fuyard qui ne charge pas ne s'approche jamais assez pour mordre
+    if (!Z.fant[i] && (st === 3 || st === 7 || (st === 1 && S.mode === 'out' && Z.y[i] < 0.5))) zBite(S, i, dt);
   }
   // les effets de l'hôte s'éteignent ici aussi (l'instantané suivant les remet)
   if (S.decoy && (S.decoy.t -= dt) <= 0) S.decoy = null;
@@ -1291,6 +1293,9 @@ function reprendHote(S) {
     Z.hcd[i] = 2;
     Z.dw[i] = 0.8;
     Z.inv[i] = 0;
+    // V5.8 : les attaquants et les chargeurs de l'ancien hôte reprennent leur fuite (ou leur envahissement) : l'instantané ne les distinguait pas
+    Z.atk[i] = 0;
+    Z.chg[i] = 0;
     if (Z.st[i] === 2) Z.st[i] = 1;
     const st = Z.st[i];
     if (st === 1 || st === 5) mSurRoute(S, i);

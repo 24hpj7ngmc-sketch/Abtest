@@ -1,7 +1,9 @@
 // ===================== DERNIER TOIT — l'affichage : le décor et les objets du monde =====================
-// La ville et l'immeuble (dessinés une fois : leur forme vient de gfx/models/toit.js, d'après regles/immeuble.js), les volets du
-// rez-de-chaussée (baissés « Ils arrivent », relevés « Ils s'échappent »), les barricades des routes pas encore ouvertes, les murs
-// d'avenue et leurs nids (améliorations « Murs »), puis les objets : leurre, hélicoptère des secours, tyroliennes et passerelles,
+// La ville et l'immeuble (dessinés une fois : leur forme vient de gfx/models/toit.js, d'après regles/immeuble.js ; V5.8 : deux villes, l'une
+// cachée selon S.mode, celle de « Ils s'échappent » a l'avenue nord-sud géante), les volets du rez-de-chaussée (baissés « Ils arrivent »,
+// relevés « Ils s'échappent »), les barricades des routes pas encore ouvertes (en mode fuite : tout sauf l'avenue géante, toute la partie),
+// les murs d'avenue et leurs nids (améliorations « Murs » ; en mode fuite : deux murs longs, aux deux bouts de l'avenue géante), puis
+// les objets : leurre, hélicoptère des secours, tyroliennes et passerelles,
 // boutiques (mode fuite seulement), et l'anneau de l'onde de choc.
 // Attend des règles : ROADS, roadOpen, SLOTS, SHOPS, HELI, H ; S.mode, S.phase, S.day, S.P.mur / S.P.murH, S.decoy, S.heliT, S.t.
 // Fournit : decorInit, objetsInit, ondeInit (appelés par gfxInit), objetsFrame, decorFrame, ondeFrame (appelés par gfxFrame).
@@ -9,8 +11,9 @@
 
 // la ville, l'immeuble, les volets (deux versions, l'une cachée), une barricade par route, les murs des 4 avenues, les nids de tourelle sur les murs
 function decorInit() {
-  G.ville = instM('ville');
-  scene.add(G.ville);
+  G.ville = { i: instM('ville'), o: instM('ville', { geante: '1' }) };
+  scene.add(G.ville.i);
+  scene.add(G.ville.o);
   G.imm = instM('imm');
   scene.add(G.imm);
   G.vol = { o: instM('volets', { open: '1' }), c: instM('volets', { open: '0' }) };
@@ -27,6 +30,16 @@ function decorInit() {
     const o = instM('mur');
     o.position.set(r.b[0] - r.dx * 0.1, 0, r.b[1] - r.dz * 0.1);
     o.rotation.y = Math.atan2(r.dx, r.dz);
+    o.visible = false;
+    scene.add(o);
+    return o;
+  });
+  // V5.8 : les deux murs longs du mode fuite (routes Nord et Sud)
+  G.mursO = [0, 2].map(r => {
+    const R = ROADS[r],
+      o = instM('mur', { long: '1' });
+    o.position.set(R.b[0] - R.dx * 0.1, 0, R.b[1] - R.dz * 0.1);
+    o.rotation.y = Math.atan2(R.dx, R.dz);
     o.visible = false;
     scene.add(o);
     return o;
@@ -98,19 +111,29 @@ function objetsFrame(S) {
 // volets selon le mode ; une barricade disparaît quand sa route est ouverte (dès le jour de son ouverture, une fois le jour lancé) ;
 // murs d'avenue et nids à la hauteur achetée
 function decorFrame(S) {
-  G.vol.o.visible = S.mode === 'out';
-  G.vol.c.visible = S.mode !== 'out';
+  const fuite = S.mode === 'out';
+  G.ville.i.visible = !fuite;
+  G.ville.o.visible = fuite;
+  G.vol.o.visible = fuite;
+  G.vol.c.visible = !fuite;
+  // en mode fuite, l'avenue géante (Nord et Sud) est ouverte dès le jour 1, toutes les autres routes restent barricadées toute la partie
   G.barr.forEach((o, r) => {
-    o.visible = !(roadOpen(r, S.day) && (S.phase !== 'prep' || ROADS[r].day < S.day));
+    o.visible = fuite ? !roadOpen(r, S.day) : !(roadOpen(r, S.day) && (S.phase !== 'prep' || ROADS[r].day < S.day));
   });
   const hauteurMur = S.P.murH;
   G.murs.forEach(o => {
-    o.visible = !!S.P.mur;
+    o.visible = !fuite && !!S.P.mur;
     o.scale.set(1, hauteurMur, 1);
   });
-  G.nids.forEach(o => {
+  G.mursO.forEach(o => {
+    o.visible = fuite && !!S.P.mur;
+    o.scale.set(1, hauteurMur, 1);
+  });
+  // les nids suivent les huit emplacements de mur de la partie (SLOTS 16 à 23 : deux murs en mode fuite, quatre sinon)
+  G.nids.forEach((o, k) => {
+    const s = SLOTS[16 + k];
     o.visible = !!S.P.mur;
-    o.position.y = hauteurMur;
+    o.position.set(s.x, hauteurMur, s.z);
   });
 }
 // l'onde de choc : 0,8 s, de 2 à 42 m, en s'effaçant

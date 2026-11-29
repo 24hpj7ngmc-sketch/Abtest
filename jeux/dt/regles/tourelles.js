@@ -57,6 +57,22 @@ for (let r = 0; r < 4; r++)
       n: 'Mur ' + R.n.toLowerCase() + (s < 0 ? ' (gauche)' : ' (droite)')
     });
   }
+// V5.8 : en mode fuite, il n'y a que deux murs (aux deux bouts de l'avenue géante) : les huit nids (mêmes numéros) s'y répartissent,
+// quatre par mur, au milieu (± 4,6 m) et vers les bords (± 10,2 m). MURS_MODE[mode][k] : r, décalage en travers (m), nom ;
+// applyMode (fuite.js) recopie le jeu du mode de la partie dans les huit emplacements de mur
+const MURS_MODE = { in: [], out: [] };
+for (let k = 0; k < 8; k++) {
+  const r = Math.floor(k / 2),
+    s = k % 2 ? 1 : -1;
+  MURS_MODE.in.push({ r, off: 4.6 * s, n: SLOTS[16 + k].n });
+  const rf = k < 4 ? 0 : 2,
+    bord = k % 4 >= 2;
+  MURS_MODE.out.push({
+    r: rf,
+    off: (bord ? 10.2 : 4.6) * s,
+    n: 'Mur ' + ROADS[rf].n.toLowerCase() + (bord ? (s < 0 ? ' (bord gauche)' : ' (bord droit)') : s < 0 ? ' (gauche)' : ' (droite)')
+  });
+}
 // les couloirs, mode fuite seulement
 for (let lv = 1; lv < NLV; lv++)
   for (const q of INTSL)

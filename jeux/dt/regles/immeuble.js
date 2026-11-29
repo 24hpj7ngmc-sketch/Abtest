@@ -402,10 +402,13 @@ for (const s of SHOPS) {
 // les tyroliennes (comme dans Warzone) : du bord du toit jusqu'à une passerelle qui enjambe chaque avenue, à 57 m de l'immeuble (mode fuite)
 // ZIPS[i] : f façade, n normale, t direction le long de la façade ; a = pied du poteau sur le toit, b = pied du poteau sur la passerelle,
 // c = milieu de la passerelle ; le câble passe ZIPH au-dessus des pieds de poteau ; on y glisse dans les deux sens.
-// PASSD : distance du milieu des passerelles au centre ; PASSY : hauteur du tablier ; PASSW : demi-longueur du tablier ; ZIPU : décalage des poteaux
+// PASSD : distance du milieu des passerelles au centre ; PASSY : hauteur du tablier ; PASSW : demi-longueur du tablier (avenues Est et Ouest) ;
+// PASSWN : celle des passerelles de l'avenue géante nord-sud, large de 24 m (V5.8 : le tablier enjambe la chaussée et ses trottoirs, 15,1 m) ;
+// ZIPU : décalage des poteaux ; ZIPS[i].hw : la demi-longueur du tablier de cette passerelle
 const PASSD = 57.25,
   PASSY = 7,
   PASSW = 7.5,
+  PASSWN = 15.5,
   ZIPU = 3.5,
   ZIPH = 2.4,
   ZIPS = [];
@@ -414,13 +417,14 @@ for (let f = 0; f < 4; f++) {
   const n = FACES[f],
     t = [-n[1], n[0]],
     at = (d, u) => [n[0] * d + t[0] * u, n[1] * d + t[1] * u],
-    ax = Math.abs(n[0]) > 0.5;
+    ax = Math.abs(n[0]) > 0.5,
+    pw = ax ? PASSW : PASSWN;
   const a = at(B - 1.1, ZIPU),
     b = at(PASSD - 0.6, ZIPU),
     c = at(PASSD, 0),
-    hx = ax ? 1.25 : PASSW,
-    hz = ax ? PASSW : 1.25;
-  ZIPS.push({ f, n, t, a: [a[0], H, a[1]], b: [b[0], PASSY, b[1]], c: [c[0], PASSY, c[1]] });
+    hx = ax ? 1.25 : pw,
+    hz = ax ? pw : 1.25;
+  ZIPS.push({ f, n, t, hw: pw, a: [a[0], H, a[1]], b: [b[0], PASSY, b[1]], c: [c[0], PASSY, c[1]] });
   FLOORS.push({ x0: c[0] - hx, x1: c[0] + hx, z0: c[1] - hz, z1: c[1] + hz, y: PASSY, lv: -1, pass: f, off: 0 });
   addBox(c[0] - hx, c[0] + hx, PASSY - 0.3, PASSY, c[1] - hz, c[1] + hz, 0, 0, 'pass');
   // garde-corps des deux grands côtés (on peut sauter par-dessus, ou descendre / grimper par les échelles des pieds)
@@ -440,7 +444,7 @@ for (let f = 0; f < 4; f++) {
   }
   for (const s of [-1, 1])
     for (const e of [-1, 1]) {
-      const q = at(PASSD + s * 1.05, e * (PASSW - 0.15));
+      const q = at(PASSD + s * 1.05, e * (pw - 0.15));
       addBox(q[0] - 0.15, q[0] + 0.15, 0, PASSY, q[1] - 0.15, q[1] + 0.15, 1, 1, 'pass');
     }
 }

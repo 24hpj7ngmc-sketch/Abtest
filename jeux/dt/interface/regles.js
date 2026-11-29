@@ -6,7 +6,7 @@
 // Le bouton à gauche de « Retour » relance le tuto pas à pas (tutoriel.js) quand il peut partir (jour 1, avant de lancer le jour).
 // Fournit : GUIDEP, GUIDER (où il se tient, à quelle distance le bouton apparaît : lus aussi par affichage/guide.js et la mini-carte),
 //   guideNear, rulesBtn (appelé par uiTick), rulesOpen (bouton, grande carte), guideShow, CMDS, RULES_TOIT.
-// Utilise des règles : H, ROADS, J1, dayCount, bossN, INV_DAY, invCap, NLV, HEROS, ELKEYS, ELNOM, ELFX, WKEYS, PLANKS_MAX, ZIPS, NODES, RELEVE (s'il existe) ;
+// Utilise des règles : H, ROADS, J1, dayCount, bossN, INV_DAY, invCap, NLV, HEROS, ELKEYS, ELNOM, ELFX, WKEYS, PLANKS_MAX, ZIPS, NODES, RELEVE (s'il existe), atkShare, CHG_ON, CHG_OFF ;
 // de l'interface : LOBBY (lobby.js), tutoPossible et tutoStart (tutoriel.js), openMap (carte.js) ; des sons : SND.
 // Tout est lu dans des fonctions (les constantes des autres dossiers n'existent pas encore au chargement de l'interface).
 // Les tests (tests/guidetest.js) appellent rulesOpen, guideNear, RULES_TOIT et lisent #bRules, #guideV, #guTabs, #guB, #guA, #guX.
@@ -146,23 +146,21 @@ function RULES_TOIT() {
     releve = typeof RELEVE === 'number' ? RELEVE : 8,
     hero = HEROS[S && S.hero] || HEROS.feu,
     besoin = Math.round(S ? S.P.onde.need : 150),
-    avenues = ROADS.filter(r => r.wall),
-    ruelles = ROADS.filter(r => !r.wall),
-    jourDe = l => [Math.min(...l.map(r => r.day)), Math.max(...l.map(r => r.day))];
+    // V5.8 : l'avenue géante (les routes ouvertes du mode fuite) et la part des attaquants
+    ouvertes = ROADS.filter(r => r.day === 1),
+    pct = v => Math.round(v * 100);
   let jBoss = 1,
     jToit = INV_DAY;
   while (jBoss < JOURS && !bossN(jBoss)) jBoss++;
   while (jToit < 30 && invCap(jToit) < NLV) jToit++;
-  const [a0, a1] = jourDe(avenues),
-    [r0, r1] = jourDe(ruelles),
-    G = GAINS_LOBBY;
+  const G = GAINS_LOBBY;
   return [
     [
       'Le but',
       [
         [
           'Arrête la horde',
-          "Chaque jour, la horde sort de l'immeuble sous tes pieds et fuit par les rues. Depuis le toit, abats-les avant qu'ils ne s'échappent."
+          "Chaque jour, la horde sort de l'immeuble sous tes pieds et fuit par l'avenue. Depuis le toit, abats-les avant qu'ils ne s'échappent ; certains, eux, te montent dessus."
         ],
         [
           'Tiens ' + JOURS + ' jours',
@@ -204,18 +202,28 @@ function RULES_TOIT() {
       'Ce jeu',
       [
         [
-          "Les rues s'ouvrent",
-          'Une avenue de plus chaque jour (' +
-            avenues.map(r => r.n).join(', ') +
-            ', jours ' +
-            a0 +
-            ' à ' +
-            a1 +
-            '), puis une ruelle par jour, du jour ' +
-            r0 +
-            ' au jour ' +
-            r1 +
-            '.'
+          'Une seule avenue',
+          'Une avenue géante de ' +
+            ouvertes[0].w +
+            ' m traverse la ville du nord au sud : ils fuient par ses deux bouts (' +
+            ouvertes.map(r => r.n).join(' et ') +
+            '), ouverts dès le jour 1. Les avenues Est et Ouest et les quatre ruelles sont barricadées toute la partie. La case Murs ferme chaque bout.'
+        ],
+        [
+          "Ils t'attaquent",
+          'Une part de la horde ne fuit pas : ' +
+            pct(atkShare(1)) +
+            ' % au jour 1, puis de plus en plus, jusqu’à ' +
+            pct(atkShare(10)) +
+            ' % au jour 10. Ces attaquants montent par l’escalier jusqu’à ton étage (ils arrachent les planches des portes), ou, si tu es dans la rue, marchent vers toi. Jamais de mastodonte parmi eux.'
+        ],
+        [
+          'Ils chargent',
+          'Un fuyard qui passe à moins de ' +
+            CHG_ON +
+            ' m de toi, à peu près à ta hauteur et sans mur entre vous, fonce sur toi et te mord, dans la rue comme dans le hall. Si tu t’éloignes de plus de ' +
+            CHG_OFF +
+            ' m, si tu changes d’étage ou si tu tombes, il te lâche et reprend sa fuite.'
         ],
         [
           'Tes tourelles',

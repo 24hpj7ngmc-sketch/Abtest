@@ -17,8 +17,10 @@ function zombiesStep(S, dt) {
   for (let k = 0; k < S.nAct; k++) {
     const i = S.act[k];
     if (Z.st[i] === 2) faceBin[Z.f[i] * NFB + clamp(Math.floor((Z.u[i] + B) / 1.5), 0, NFB - 1)]++;
-    else if (Z.st[i] === 5) wallBin[Z.road[i] * 10 + clamp(Math.floor((Z.off[i] + WALLHALF) / 1.5), 0, 9)]++;
+    else if (Z.st[i] === 5) wallBin[wallBinI(Z, i)]++;
   }
+  // V5.8 (mode fuite) : les joueurs que les fuyards peuvent charger et les attaquants viser
+  if (S.mode === 'out') fuiteCibles(S);
   for (let k = 0; k < S.nAct; k++) {
     const i = S.act[k],
       st = Z.st[i];
@@ -78,7 +80,9 @@ function zombiesStep(S, dt) {
     if (st === 1 && S.mode === 'out') {
       const px = Z.x[i],
         pz = Z.z[i];
-      outWalk(S, i, dt, pace);
+      // V5.8 : un attaquant marche vers le joueur ; un fuyard qui croise un joueur le charge (chargeStep), sinon il fuit
+      if (Z.atk[i]) atkWalk(S, i, dt, pace);
+      else if (Z.y[i] >= 0.5 || !chargeStep(S, i, dt, pace)) outWalk(S, i, dt, pace);
       if (S.ramparts.length && Z.y[i] < 0.5) rampartBlock(S, i, px, pz, dt);
     } else if (st === 1) inWalk(S, i, dt, pace);
     else if (st === 5) wallClimbStep(S, i, dt, pace);

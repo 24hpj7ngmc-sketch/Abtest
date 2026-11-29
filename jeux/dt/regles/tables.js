@@ -37,6 +37,21 @@ const ROADS = [
   { n: 'ruelle sud-est', day: 8, w: 5, a: [68, 68], b: [PLAZA, PLAZA] },
   { n: 'ruelle nord-ouest', day: 9, w: 5, a: [-68, -68], b: [-PLAZA, -PLAZA] }
 ];
+// V5.8 : en mode fuite (« Ils s'échappent »), une seule avenue géante nord-sud de 24 m, ouverte dès le jour 1 par ses deux bouts (Nord et Sud) ;
+// l'Est, l'Ouest et les quatre ruelles restent barricadés toute la partie (day 99 : jamais ouverts). wh : demi-largeur des tranches de 1,5 m
+// pour compter ceux qui escaladent le mur de cette avenue (wb tranches) ; wl : demi-longueur du mur dessiné. newRun applique le jeu de
+// valeurs du mode de la partie (applyMode, fuite.js) : ROADS est donc toujours « les routes de la partie en cours ».
+for (const r of ROADS) {
+  r.wh = WALLHALF;
+  r.wb = 10;
+  r.wl = 7.6;
+}
+const ROADS_MODE = {
+  in: ROADS.map(r => ({ day: r.day, w: r.w, wh: r.wh, wb: r.wb, wl: r.wl })),
+  out: ROADS.map((r, k) =>
+    k === 0 || k === 2 ? { day: 1, w: 24, wh: 12, wb: 16, wl: 16 } : { day: 99, w: r.w, wh: r.wh, wb: r.wb, wl: r.wl }
+  )
+};
 for (const r of ROADS) {
   const dx = r.b[0] - r.a[0],
     dz = r.b[1] - r.a[1],

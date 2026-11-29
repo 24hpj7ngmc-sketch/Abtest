@@ -1,6 +1,6 @@
 // carte.js — la mini-carte (en haut à gauche, redessinée 8 fois par seconde par la boucle) et la grande carte (mini-carte touchée)
 // avec ses réglages : Son, Tir auto sur cible, Caméra, Mode dev, Règles (V4.2, mode fuite), Abandonner, Reprendre.
-// Utilise des règles : PLAZA, ROADS, roadOpen, B, SLOTS, TT, turretReach, ZIPS, PASSW, SHOPS ; de l'interface : GUIDEP, rulesOpen (regles.js) ;
+// Utilise des règles : PLAZA, ROADS, roadOpen, B, SLOTS, TT, turretReach, ZIPS, SHOPS ; de l'interface : GUIDEP, rulesOpen (regles.js) ;
 // des sons : SND.
 // Les tests appellent openMap.
 
@@ -98,10 +98,10 @@ function drawMap(g, partie, taille, rayon, full) {
         const axeX = Math.abs(tyro.n[0]) > 0.5;
         g.fillStyle = '#d9b24a';
         g.fillRect(
-          X(tyro.c[0] - (axeX ? 1.25 : PASSW)),
-          Y(tyro.c[2] - (axeX ? PASSW : 1.25)),
-          (axeX ? 2.5 : PASSW * 2) * echelle,
-          (axeX ? PASSW * 2 : 2.5) * echelle
+          X(tyro.c[0] - (axeX ? 1.25 : tyro.hw)),
+          Y(tyro.c[2] - (axeX ? tyro.hw : 1.25)),
+          (axeX ? 2.5 : tyro.hw * 2) * echelle,
+          (axeX ? tyro.hw * 2 : 2.5) * echelle
         );
       }
     }

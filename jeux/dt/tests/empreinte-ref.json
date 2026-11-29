@@ -2,11 +2,11 @@
  "fuite j1 Braise fusil": {
   "jour": 1,
   "phase": "day",
-  "act": 13,
-  "tues": 26,
+  "act": 20,
+  "tues": 19,
   "fuyards": 0,
   "ville": 100,
-  "argent": 52,
+  "argent": 38,
   "p": [
    1.659,
    19.4,
@@ -15,17 +15,17 @@
   ],
   "tur": "",
   "ult": 0.0467,
-  "zombies": "373e3279",
-  "evenements": "boom:46 brasier0:14 dawn:1 hult:4 land:26 meteor:32 pkill:26 road:1 shot:172"
+  "zombies": "c5df8a12",
+  "evenements": "boom:46 brasier0:14 dawn:1 hult:4 land:19 meteor:32 pkill:19 shot:172"
  },
  "fuite j4 Roc pompe": {
   "jour": 4,
   "phase": "day",
-  "act": 82,
-  "tues": 337,
-  "fuyards": 18,
+  "act": 175,
+  "tues": 253,
+  "fuyards": 9,
   "ville": 100,
-  "argent": 845,
+  "argent": 738,
   "p": [
    1.659,
    19.4,
@@ -33,18 +33,18 @@
    150
   ],
   "tur": "0,0",
-  "ult": 0.62,
-  "zombies": "58631c7b",
-  "evenements": "dawn:1 escape:18 hult:4 land:337 pellet:117 pkill:313 rempart:14 rempart_fin:9 road:1 shot:39 tracer:399 variant:3"
+  "ult": 0.5067,
+  "zombies": "970107c6",
+  "evenements": "dawn:1 escape:9 hult:4 land:253 pellet:117 pkill:230 rempart:14 rempart_fin:9 shot:39 tracer:399 variant:3"
  },
  "fuite j6 Sylve lance-flammes": {
   "jour": 6,
   "phase": "day",
-  "act": 622,
-  "tues": 117,
-  "fuyards": 90,
+  "act": 668,
+  "tues": 116,
+  "fuyards": 45,
   "ville": 100,
-  "argent": 406,
+  "argent": 323,
   "p": [
    1.659,
    19.4,
@@ -52,18 +52,18 @@
    100
   ],
   "tur": "0,0",
-  "ult": 0.0933,
-  "zombies": "ca6068cd",
-  "evenements": "dawn:1 escape:90 fleche:266 hult:4 hurle:20 inv:30 land:117 pkill:109 road:1 ronces:14 shot:400 tracer:399 variant:4"
+  "ult": 0.1533,
+  "zombies": "b03d050b",
+  "evenements": "dawn:1 escape:45 fleche:268 hult:4 hurle:15 inv:16 land:116 pkill:98 ronces:14 shot:400 tracer:399 variant:4"
  },
  "fuite j7 Volt sniper arbre max": {
   "jour": 7,
   "phase": "day",
-  "act": 63,
-  "tues": 1079,
+  "act": 343,
+  "tues": 799,
   "fuyards": 0,
   "ville": 100,
-  "argent": 12912.1416,
+  "argent": 9283.1675,
   "p": [
    1.4038,
    19.4,
@@ -72,17 +72,17 @@
   ],
   "tur": "0,0",
   "ult": 1,
-  "zombies": "ccec0113",
-  "evenements": "dawn:1 eclair:14 hult:4 hurle:2 inv:62 land:1070 road:1 shot:100 tracer:1342 variant:4"
+  "zombies": "8af6a948",
+  "evenements": "dawn:1 eclair:14 hult:4 hurle:6 inv:46 land:792 shot:100 tracer:937 variant:4"
  },
  "fuite j9 Ondine assaut": {
   "jour": 9,
   "phase": "day",
-  "act": 1452,
-  "tues": 237,
-  "fuyards": 145,
+  "act": 1551,
+  "tues": 134,
+  "fuyards": 71,
   "ville": 100,
-  "argent": 1155,
+  "argent": 551,
   "p": [
    1.659,
    19.4,
@@ -90,9 +90,9 @@
    100
   ],
   "tur": "0,0",
-  "ult": 1,
-  "zombies": "e3d1efcc",
-  "evenements": "dawn:1 escape:145 hult:4 hurle:81 inv:189 land:237 maree:14 pkill:233 road:1 shot:300 tracer:399 variant:4"
+  "ult": 0.7067,
+  "zombies": "14429dd6",
+  "evenements": "dawn:1 escape:71 hult:4 hurle:57 inv:112 land:134 maree:14 pkill:128 shot:300 tracer:399 variant:4"
  },
  "arrivent j2": {
   "jour": 2,

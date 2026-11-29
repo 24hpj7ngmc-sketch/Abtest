@@ -51,12 +51,19 @@ function events() {
       floater(ev.x, ev.y, ev.z, '+' + fmt(ev.c) + ' $');
     } else if (k === 'road') {
       SND.play('road');
-      bigMsg('NOUVELLE ROUTE', (ROADS[ev.r].w > 6 ? "L'avenue " + ROADS[ev.r].n : 'La ' + ROADS[ev.r].n) + ' est ouverte', 'red');
+      if (S.mode !== 'out')
+        bigMsg('NOUVELLE ROUTE', (ROADS[ev.r].w > 6 ? "L'avenue " + ROADS[ev.r].n : 'La ' + ROADS[ev.r].n) + ' est ouverte', 'red');
     } else if (k === 'dawn') {
       SND.play('siren');
       bigMsg(
         'JOUR ' + ev.d,
-        S.mode === 'out' ? (ev.d === INV_DAY ? 'Ils sortent… et certains montent dans les étages !' : 'Ils sortent !') : dayLine(ev.d),
+        S.mode === 'out'
+          ? ev.d === INV_DAY
+            ? 'Ils sortent… certains t’attaquent, d’autres montent dans les étages !'
+            : ev.d === 1
+              ? 'Ils sortent… et certains foncent sur toi !'
+              : 'Ils sortent !'
+          : dayLine(ev.d),
         'red',
         S.mode === 'out' && ev.d === INV_DAY ? 3500 : 2200
       );
@@ -64,7 +71,12 @@ function events() {
       SND.play('esc');
       if (performance.now() - escT > 2500) {
         escT = performance.now();
-        toast("Un zombie s'échappe par " + (ROADS[ev.r].w > 8 ? "l'avenue " : 'la ') + ROADS[ev.r].n.toLowerCase() + ' !', 1800);
+        toast(
+          S.mode === 'out'
+            ? "Un zombie s'échappe par le bout " + ROADS[ev.r].n.toLowerCase() + " de l'avenue !"
+            : "Un zombie s'échappe par " + (ROADS[ev.r].w > 8 ? "l'avenue " : 'la ') + ROADS[ev.r].n.toLowerCase() + ' !',
+          1800
+        );
       }
     } else if (k === 'boss') {
       SND.play('boss');

@@ -732,9 +732,12 @@
         b.add(K.box(0.5, 0.4, 0.5), { p: [0.4, 0.9, 1.6], r: [0.3, 0.4, 0.2], c: K.shade(col, 0.4) });
       }
     });
-  MODELS['ville'] = () => {
+  // ctx.geante = '1' (V5.8, mode fuite) : l'avenue nord-sud est géante (24 m de chaussée, trottoirs et réverbères reculés de 6 m) ; sinon, la ville
+  // d'origine (« Ils arrivent »)
+  MODELS['ville'] = ctx => {
     const b = K.make(201),
-      R = K.rng(23);
+      R = K.rng(23),
+      geante = ctx.geante === '1';
     // sol : asphalte, place pavée, trottoirs, marquages
     b.add(K.box(280, 0.1, 280), { p: [0, -0.06, 0], c: 0x3a3d42, jit: 0 });
     b.add(K.box(60, 0.06, 60), { p: [0, 0.0, 0], c: 0x8f8b84, c2: 0x8f8b84, jit: 0.02 });
@@ -744,22 +747,24 @@
       }
     for (const a of [0, PI / 2, PI, -PI / 2])
       b.group({ r: [0, a, 0] }, b => {
-        for (const s of [-1, 1]) b.add(K.box(3, 0.16, 58), { p: [s * 7.6, 0.05, -60], c: 0x9a958d }); // trottoirs de l'avenue
+        // l'avenue géante est celle qui va du nord au sud (a = 0 et π) : tout ce qui est en travers s'écarte de 6 m, l'axe reste le même
+        const ec = geante && (a === 0 || a === PI) ? 6 : 0;
+        for (const s of [-1, 1]) b.add(K.box(3, 0.16, 58), { p: [s * (7.6 + ec), 0.05, -60], c: 0x9a958d }); // trottoirs de l'avenue
         for (let z = -36; z > -120; z -= 6) b.add(K.box(0.18, 0.01, 3), { p: [0, 0.005, z], c: 0xe8e4d8, jit: 0 }); // pointillés
-        for (let k = -5; k <= 5; k++) b.add(K.box(0.7, 0.01, 3), { p: [k * 1.2, 0.006, -31.8], c: 0xe8e4d8, jit: 0 }); // passage piéton
+        for (let k = -5 - ec; k <= 5 + ec; k++) b.add(K.box(0.7, 0.01, 3), { p: [k * 1.2, 0.006, -31.8], c: 0xe8e4d8, jit: 0 }); // passage piéton
         // réverbères le long de l'avenue
         for (const z of [-40, -62, -84])
           for (const s of [-1, 1]) {
-            b.add(K.cyl(0.08, 0.1, 6, 6), { p: [s * 8.4, 3, z], c: 0x4a4f55, ch: 's' });
-            b.add(K.box(1.2, 0.1, 0.18), { p: [s * 7.9, 6, z], c: 0x4a4f55, ch: 's' });
-            b.add(K.box(0.4, 0.1, 0.3), { p: [s * 7.4, 5.92, z], c: 0xfff0c0, ch: 'g' });
+            b.add(K.cyl(0.08, 0.1, 6, 6), { p: [s * (8.4 + ec), 3, z], c: 0x4a4f55, ch: 's' });
+            b.add(K.box(1.2, 0.1, 0.18), { p: [s * (7.9 + ec), 6, z], c: 0x4a4f55, ch: 's' });
+            b.add(K.box(0.4, 0.1, 0.3), { p: [s * (7.4 + ec), 5.92, z], c: 0xfff0c0, ch: 'g' });
           }
         // voitures garées ou accidentées
         for (const z of [-44, -70, -96])
           if (R() < 0.85)
             car(
               b,
-              { p: [(R() < 0.5 ? -1 : 1) * 5, 0, z + R() * 6], r: [0, (R() - 0.5) * 0.5 + (R() < 0.5 ? PI : 0), 0] },
+              { p: [(R() < 0.5 ? -1 : 1) * (5 + ec), 0, z + R() * 6], r: [0, (R() - 0.5) * 0.5 + (R() < 0.5 ? PI : 0), 0] },
               [0x9a2f2a, 0x2d4f7a, 0xd8d4c8, 0x3b5a3f, 0xc49a3a, 0x5c5f66][Math.floor(R() * 6)],
               R() < 0.5
             );
@@ -876,14 +881,16 @@
       b.add(K.box(0.7, 0.5, 0.5), { p: [(R() - 0.5) * w, 0.25, (R() - 0.5) * 2], r: [R(), R(), R()], c: 0x6a4a30 });
     return b;
   };
-  // mur d'avenue (hauteur 1 : le jeu l'étire à la hauteur voulue). 15 m de long, regarde vers +Z (vers la place)
-  MODELS['mur'] = () => {
-    const b = K.make(221);
-    for (let k = -3; k <= 3; k++) {
+  // mur d'avenue (hauteur 1 : le jeu l'étire à la hauteur voulue). 15 m de long, regarde vers +Z (vers la place) ;
+  // ctx.long = '1' (V5.8, mode fuite) : 32 m, pour fermer l'avenue géante de 24 m et ses trottoirs
+  MODELS['mur'] = ctx => {
+    const b = K.make(221),
+      N = ctx.long === '1' ? 7 : 3;
+    for (let k = -N; k <= N; k++) {
       b.add(K.box(2.1, 1, 1, 1, 0.92), { p: [k * 2.14, 0.5, 0], c: 0x9d988e, c2: 0xb8b3a8, jit: 0.05 });
       b.add(K.box(0.08, 1, 0.06), { p: [k * 2.14 + 1.07, 0.5, 0.52], c: 0x6f6a62, jit: 0 });
     }
-    b.add(K.box(15.2, 0.06, 1.1), { p: [0, 1.01, 0], c: 0x7a756c });
+    b.add(K.box(N === 7 ? 32.3 : 15.2, 0.06, 1.1), { p: [0, 1.01, 0], c: 0x7a756c });
     return b;
   };
   // nid de sacs de sable posé sur le mur, sous une tourelle
@@ -1090,6 +1097,7 @@
     for (const Z of ZIPS) {
       const n = Z.n,
         t = Z.t,
+        PW = Z.hw,
         P = (d, u, y) => [Z.c[0] + n[0] * (d - PASSD) + t[0] * u, y, Z.c[2] + n[1] * (d - PASSD) + t[1] * u],
         ry = Math.atan2(n[0], n[1]);
       // poteaux (toit et passerelle) avec bras et poulie
@@ -1113,19 +1121,20 @@
       );
       // la passerelle : tablier, poutres, garde-corps jaunes, quatre pieds avec échelons
       b.group({ p: [Z.c[0], PASSY, Z.c[2]], r: [0, ry, 0] }, b => {
-        b.add(K.box(PASSW * 2, 0.3, 2.5), { p: [0, -0.15, 0], c: 0x6f757c, c2: 0x8c929a });
+        b.add(K.box(PW * 2, 0.3, 2.5), { p: [0, -0.15, 0], c: 0x6f757c, c2: 0x8c929a });
         for (const s of [-1, 1]) {
-          b.add(K.box(PASSW * 2, 0.45, 0.18), { p: [0, -0.45, s * 1.15], c: ACD, ch: 's' });
-          b.add(K.box(PASSW * 2, 0.07, 0.07), { p: [0, 1.05, s * 1.2], c: JA, ch: 's' });
-          b.add(K.box(PASSW * 2, 0.05, 0.05), { p: [0, 0.55, s * 1.2], c: JA, ch: 's' });
-          for (let i = -6; i <= 6; i++) b.add(K.box(0.06, 1.05, 0.06), { p: [i * 1.2, 0.52, s * 1.2], c: JA, ch: 's', jit: 0 });
+          b.add(K.box(PW * 2, 0.45, 0.18), { p: [0, -0.45, s * 1.15], c: ACD, ch: 's' });
+          b.add(K.box(PW * 2, 0.07, 0.07), { p: [0, 1.05, s * 1.2], c: JA, ch: 's' });
+          b.add(K.box(PW * 2, 0.05, 0.05), { p: [0, 0.55, s * 1.2], c: JA, ch: 's' });
+          for (let i = -Math.floor(PW / 1.2); i <= Math.floor(PW / 1.2); i++)
+            b.add(K.box(0.06, 1.05, 0.06), { p: [i * 1.2, 0.52, s * 1.2], c: JA, ch: 's', jit: 0 });
           for (const e of [-1, 1]) {
-            b.add(K.box(0.3, PASSY, 0.3), { p: [e * (PASSW - 0.15), -PASSY / 2, s * 1.05], c: ACD, c2: AC, ch: 's' });
+            b.add(K.box(0.3, PASSY, 0.3), { p: [e * (PW - 0.15), -PASSY / 2, s * 1.05], c: ACD, c2: AC, ch: 's' });
             for (let y = 0.5; y < PASSY; y += 0.45)
-              b.add(K.box(0.5, 0.04, 0.04), { p: [e * (PASSW - 0.15), -PASSY + y, s * 1.32], c: AC, ch: 's', jit: 0 });
+              b.add(K.box(0.5, 0.04, 0.04), { p: [e * (PW - 0.15), -PASSY + y, s * 1.32], c: AC, ch: 's', jit: 0 });
           }
         }
-        for (let i = -5; i <= 5; i++)
+        for (let i = -Math.floor(PW / 1.35); i <= Math.floor(PW / 1.35); i++)
           b.add(K.box(0.04, 0.4, 2.3), { p: [i * 1.35, -0.5, 0], r: [i % 2 ? 0.6 : -0.6, 0, 0], c: ACD, ch: 's', jit: 0 });
       });
     }
