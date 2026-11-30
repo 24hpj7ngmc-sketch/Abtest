@@ -3,6 +3,13 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-11-30 — L'œil redessiné, plus triangulaire
+- **Ce qui a changé** : le dessinateur a trouvé l'œil du mode Retoucher trop rond (« c'est un peu plus triangulaire »). Contour relevé de nouveau sur sa photo : un triangle (coin du haut, pointe vers l'extérieur, coin du bas) aux côtés du haut et de la pointe droits, le côté intérieur un peu bombé, les coins arrondis sur une petite longueur (la pointe reste vive) ; le cadre est plus fin en haut et à gauche, plus épais vers la pointe et en bas, comme sur la photo. Le verre suit le nouveau creux. Même façon de s'en servir (Forme → « Œil », puis « Verre d'œil »).
+- **Fichiers** : `dessin/src/js/12-retouche.js` (`formeOeil`), mots « œil en goutte » remplacés par « œil triangulaire » dans `dessin/LISEZMOI.md` § 11 et `dessin/test-retouche.js`, pages fabriquées `dessin/index.html`, `toit.html`, `ile.html`.
+- **Triangles** : 492 l’œil, 246 le verre (avant : 360 et 180) ; forme d’environ 0,88 × 0,96 × 0,09 avant la taille. Le bord intérieur du cadre est pris sur le contour encore pointu, puis les deux contours sont arrondis de la même façon (sinon le bord intérieur se repliait dans les coins).
+- **Jeu** : rien de touché.
+- **Tests** : `node dessin/test.js` : 0 raté. Non vérifié sur un vrai téléphone.
+
 ## 2026-11-30 — L'œil en goutte, nouvelle forme du mode Retoucher
 - **Ce qui a changé** : d'après une photo envoyée par le dessinateur (un œil de masque en forme de goutte, cadre en relief), deux nouvelles formes dans le bouton « Forme » du mode Retoucher : **Œil** (contour en goutte arrondi, pointe vers l'extérieur, cadre en relief autour d'un creux, gris foncé au départ) et **Verre d'œil** (la lentille, gris clair, qui se pose toute seule dans le creux de l'œil choisi, et dans sa jumelle si le miroir est mis). Un œil posé à gauche (x < 0) est retourné pour garder la pointe vers l'extérieur ; avec le miroir, sa jumelle est son image en miroir (taille X négative). Ombrage lisse. 360 triangles l’œil, 180 le verre (forme d’environ 0,84 × 0,99 × 0,09 avant la taille).
 - **Fichiers** : `dessin/src/js/12-retouche.js` (`formeOeil`, `FORMES` avec options, `formeO`, `ajouterForme`), `dessin/test-retouche.js` (œil puis verre), `dessin/LISEZMOI.md` (§ 11 : les formes `oeil` et `verre`, comment les recopier), pages fabriquées `dessin/index.html`, `toit.html`, `ile.html`.

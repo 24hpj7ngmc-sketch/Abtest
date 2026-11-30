@@ -182,7 +182,7 @@ module.exports = async function testRetouche(chromium, args, note) {
       await tape('#edsuppr');
       e = await et();
       v('Suppr. enlève la forme ajoutée', e.v.ajouts.length < nAj && !e.sel, e.v.ajouts.length + ' ajouts');
-      // l'œil en goutte, puis son verre, qui se pose dans le creux de l'œil choisi (même matrice)
+      // l'œil triangulaire, puis son verre, qui se pose dans le creux de l'œil choisi (même matrice)
       await tape('#edforme');
       await tape('#edscorps button:has-text("Œil")');
       e = await et();

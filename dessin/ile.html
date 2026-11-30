@@ -6128,18 +6128,25 @@ function soudure(s){let r=SOUDE.get(s);if(r)return r;const v=s.v,n=v.length/3,id
   for(let t=0;t+2<n;t+=3)for(let q=0;q<3;q++){const a=idx[t+q],b=idx[t+(q+1)%3];if(a===b)continue;const lo=Math.min(a,b),hi=Math.max(a,b),key=lo+'.'+hi;if(!E.has(key)){E.add(key);A.push(lo,hi);}}
   r={idx,U,A};SOUDE.set(s,r);return r;}
 function formeBougee(s,pts){const w=soudure(s),v=Array.from(s.v);for(let i=0;i<w.idx.length;i++){const d=pts[w.idx[i]];if(d){v[i*3]+=d[0];v[i*3+1]+=d[1];v[i*3+2]+=d[2];}}return{v,n:s.n};}
-// l'œil en goutte (d'après la photo envoyée par le dessinateur le 30/11) : un cadre en relief autour d'un creux, regard vers +Z, pointe vers +X
+// l'œil triangulaire (d'après la photo envoyée par le dessinateur le 30/11) : un cadre en relief autour d'un creux, regard vers +Z, pointe vers +X
 // (l'extérieur d'un œil placé à droite de l'écran ; à gauche, ajouterForme le retourne). verre=true : le verre seul, qui se pose dans le creux.
-// Contour relevé sur la photo, arrondi deux fois (la pointe et le coin du haut restent vifs), bord intérieur du cadre poussé vers le dedans, anneaux du dos vers l'avant ; ombrage lisse sous 60°.
+// Contour relevé sur la photo : un triangle (coin du haut, pointe, coin du bas) au côté intérieur un peu bombé, coins arrondis sur une petite longueur (la pointe reste vive) ;
+// cadre plus fin en haut et à gauche, plus épais vers la pointe et en bas ; bord intérieur poussé vers le dedans, anneaux du dos vers l'avant ; ombrage lisse sous 60°.
 // Pour le recopier dans un modèle (LISEZMOI § 11) : copier cette fonction dans le fichier du modèle.
 function formeOeil(verre){
-  const C0=[[-.378,.5,1],[.009,.23,0],[.414,-.063,1],[.189,-.32,0],[-.014,-.468,0],[-.207,-.5,0],[-.374,-.365,0],[-.432,-.04,0],[-.423,.275,0]];
-  const mel=(a,b,t)=>a.map((x,k)=>x+(b[k]-x)*t),coupe=L=>L.flatMap((p,i)=>p[2]===1?[p]:[mel(p,L[(i+L.length-1)%L.length],.22),mel(p,L[(i+1)%L.length],.22)]);
-  const O=coupe(coupe(C0)).map(p=>[p[0],p[1]]),n=O.length,sens=O.reduce((t,p,i)=>{const q=O[(i+1)%n];return t+p[0]*q[1]-q[0]*p[1];},0)>0?1:-1;
-  // le bord intérieur du cadre : chaque point poussé vers le dedans (bissectrice), à w des deux bords
-  const w=.075,nIn=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[-dy/l*sens,dx/l*sens];};
-  const I=O.map((p,i)=>{const a=nIn(O[(i+n-1)%n],p),b=nIn(p,O[(i+1)%n]),m=[a[0]+b[0],a[1]+b[1]],l=Math.hypot(m[0],m[1])||1,u=[m[0]/l,m[1]/l],d=w/Math.max(.35,u[0]*a[0]+u[1]*a[1]);return[p[0]+u[0]*d,p[1]+u[1]*d];});
-  const c=I.reduce((t,p)=>[t[0]+p[0]/n,t[1]+p[1]/n],[0,0]),at=(L,z,t=0)=>L.map(p=>[p[0]+(c[0]-p[0])*t,p[1]+(c[1]-p[1])*t,z]),pt=z=>O.map(()=>[c[0],c[1],z]);
+  // [x, y, arrondi, largeur du cadre] : coin du haut, pointe, coin du bas, puis le côté intérieur bombé qui remonte
+  const C0=[[-.43,.491,.02,.045],[.439,-.052,0,.065],[-.036,-.5,.06,.07],[-.148,-.464,.04,.06],[-.224,-.397,.04,.055],[-.296,-.285,.04,.05],[-.35,-.173,.04,.05],
+    [-.395,-.061,.04,.05],[-.422,.074,.04,.05],[-.439,.209,.04,.05],[-.439,.343,.04,.05]];
+  // le bord intérieur du cadre, pris sur le contour encore pointu : chaque coin poussé vers le dedans (bissectrice), à sa largeur des deux bords
+  const n0=C0.length,sens=C0.reduce((t,p,i)=>{const q=C0[(i+1)%n0];return t+p[0]*q[1]-q[0]*p[1];},0)>0?1:-1;
+  const nIn=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[-dy/l*sens,dx/l*sens];};
+  const I0=C0.map((p,i)=>{const a=nIn(C0[(i+n0-1)%n0],p),b=nIn(p,C0[(i+1)%n0]),m=[a[0]+b[0],a[1]+b[1]],l=Math.hypot(m[0],m[1])||1,u=[m[0]/l,m[1]/l],d=p[3]/Math.max(.35,u[0]*a[0]+u[1]*a[1]);return[p[0]+u[0]*d,p[1]+u[1]*d,p[2]];});
+  // puis les deux contours arrondis de la même façon (mêmes points) : un coin est remplacé par deux points, à « arrondi » de lui sur ses deux côtés (deux passes)
+  const mel=(a,b,t)=>a.map((x,k)=>x+(b[k]-x)*t),coupe=L=>L.flatMap((p,i)=>{if(!p[2])return[p];
+    const vers=q=>{const m=mel(p,q,Math.min(.4,p[2]/Math.hypot(q[0]-p[0],q[1]-p[1])));m[2]=p[2]/2;return m;};return[vers(L[(i+L.length-1)%L.length]),vers(L[(i+1)%L.length])];});
+  const O=coupe(coupe(C0)),I=coupe(coupe(I0)),n=O.length;
+  // le centre du creux : celui de la surface (les points sont plus serrés sur le côté bombé)
+  const air=I.reduce((t,p,i)=>{const q=I[(i+1)%n],x=p[0]*q[1]-q[0]*p[1];return[t[0]+x,t[1]+(p[0]+q[0])*x,t[2]+(p[1]+q[1])*x];},[0,0,0]),c=[air[1]/(3*air[0]),air[2]/(3*air[0])],at=(L,z,t=0)=>L.map(p=>[p[0]+(c[0]-p[0])*t,p[1]+(c[1]-p[1])*t,z]),pt=z=>O.map(()=>[c[0],c[1],z]);
   // les anneaux, du dos vers l'avant : dos, tour, arête du cadre, bord intérieur, fond du creux (un peu bombé) ; le verre : une lentille mince
   const R=verre?[pt(.028),at(I,.028,.03),at(I,.042,.03),at(I,.05,.5),pt(.054)]
     :[pt(0),at(O,0),at(O,.05),O.map((p,i)=>[(p[0]+I[i][0])/2,(p[1]+I[i][1])/2,.09]),at(I,.065),at(I,.025),at(I,.032,.5),pt(.036)];
