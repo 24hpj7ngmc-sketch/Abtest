@@ -319,9 +319,11 @@ function showEnd(won) {
     ? (S.abandon ? 'Partie arrêtée au jour ' : S.endless ? "Partie sans fin tenue jusqu'au jour " : "Tu as tenu jusqu'au jour ") +
       jour +
       (S.abandon ? '.' : ', puis la ville a cédé.') +
-      (S.endless
-        ? " Ton argent est gardé : dépense-le dans l'arbre de l'immeuble et repars plus fort."
-        : ' Ton argent est gardé : améliore-toi et reprends au jour ' + jourReprise() + '.')
+      (arbreDeLHote()
+        ? " Ton argent est allé dans la caisse de l'hôte : c'est son arbre qui monte."
+        : S.endless
+          ? " Ton argent est gardé : dépense-le dans l'arbre de l'immeuble et repars plus fort."
+          : ' Ton argent est gardé : améliore-toi et reprends au jour ' + jourReprise() + '.')
     : !won && S.why === 'joueur' && S.mode === 'out'
       ? "Ceux qui envahissaient l'immeuble t'ont eu au jour " + jour + '. Ton argent est gardé : améliore-toi et repars.'
       : !won && !S.endless && S.mode === 'out'
@@ -336,8 +338,8 @@ function showEnd(won) {
               ? "Tu as tenu jusqu'au jour " + jour + '. Améliore-toi et recommence.'
               : "La horde t'a eu au jour " + jour + '. Ton argent est gardé : améliore-toi et repars.';
   $('eKpi').innerHTML = paie
-    ? `<span><small>Jour atteint</small><b>${jour}</b></span><span><small>Zombies tués</small><b>${fmt(S.runKills)}</b></span><span><small>Mastodontes</small><b>${S.boss}</b></span><span><small>Ton argent</small><b style="color:var(--gold)">${fmt(save.cash)} $</b></span>`
-    : `<span><small>Jour atteint</small><b>${jour}</b></span><span><small>Zombies tués</small><b>${fmt(S.runKills)}</b></span><span><small>Gagné</small><b style="color:var(--gold)">${fmt(S.runCash)} $</b></span><span><small>Argent</small><b style="color:var(--gold)">${fmt(save.cash)} $</b></span>`;
+    ? `<span><small>Jour atteint</small><b>${jour}</b></span><span><small>Zombies tués</small><b>${fmt(S.runKills)}</b></span><span><small>Mastodontes</small><b>${S.boss}</b></span><span><small>${arbreDeLHote() ? "Caisse de l'hôte" : 'Ton argent'}</small><b style="color:var(--gold)">${fmt(caisseAffichee())} $</b></span>`
+    : `<span><small>Jour atteint</small><b>${jour}</b></span><span><small>Zombies tués</small><b>${fmt(S.runKills)}</b></span><span><small>Gagné</small><b style="color:var(--gold)">${fmt(S.runCash)} $</b></span><span><small>${arbreDeLHote() ? "Caisse de l'hôte" : 'Argent'}</small><b style="color:var(--gold)">${fmt(caisseAffichee())} $</b></span>`;
   // V4.2 : depuis le lobby, le rang et les niveaux du héros et de l'arme (lobbyLigne, lobby.js) ; V4.8 : le héros par son rôle, ses balles
   const ligne = lobbyLigne() || heroLigne();
   if (ligne) $('eP').insertAdjacentHTML('beforeend', '<small>' + ligne + '</small>');

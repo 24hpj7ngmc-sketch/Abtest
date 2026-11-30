@@ -88,6 +88,9 @@ Types d'actions (règles, `appliqueActions`) : `['h', seq, slot, gen, degats]` c
 - Les zombies fantômes (`Z.fant[i] = 1`) sont dessinés comme les autres : rien à faire si l'affichage lit déjà `Z`.
 - Test : `tests/joueurstest.js` (page, `joueursDistants` remplacée par une liste factice) + une capture `shots/joueurs.png` regardée.
 
+## V6.1 — l'arbre de l'hôte vaut pour tous (sa demande du 30/11)
+- L'hôte publie `d.lv` (`arbreCode(save.lv)`) et `d.ca` (sa caisse) ; l'invité : `S.P = derive(arbre de l'hôte)` (`arbreInvite`), son argent gagné va dans `MULTI.verse` (publié `p.V`, cumulé), que l'hôte ajoute à `save.cash`. Les tourelles des invités tirent avec les chiffres de l'arbre de l'hôte. Seul l'hôte achète. Détail : NOTES.md, V6.1.
+
 ## V4.6 — chacun ses tourelles (retour de Frédéric du 25/11, à deux sur itch.io : « les mortiers et tout sont invisibles, voire inactifs »)
 - Avant : seul le plan de l'hôte était posé. L'invité voyait ses emplacements (« 10 / 10 tourelles », « Mortier → Laser ») mais aucune
   de ses tourelles n'existait dans la partie : ni dessinée, ni simulée.

@@ -123,9 +123,12 @@ function nodeVal(id, niveaux) {
   }
   return '';
 }
+// V6.1 : les niveaux et l'argent montrés : ceux de l'hôte pour l'invité d'une partie à plusieurs (lecture seule), sinon les miens
+const TL = () => arbreDeLHote() || save.lv,
+  TC = () => caisseAffichee();
 // une case est visible si sa case d'avant est achetée ; « teaser » (cercle « ? ») si c'est celle d'encore avant qui l'est
-const visible = n => !n.req || (save.lv[n.req] || 0) > 0,
-  teaser = n => n.req && !visible(n) && (!NODE[n.req].req || (save.lv[NODE[n.req].req] || 0) > 0);
+const visible = n => !n.req || (TL()[n.req] || 0) > 0,
+  teaser = n => n.req && !visible(n) && (!NODE[n.req].req || (TL()[NODE[n.req].req] || 0) > 0);
 // ouvrir l'arbre depuis 'start' (menu), 'end' (écran de fin) ou 'run' (en partie : pause) ; la racine est centrée,
 // +6 : le contour de sélection de la branche masse (x = −4,15) ne touche pas la légende
 function openTree(from) {
@@ -151,17 +154,17 @@ function treeDraw() {
   for (const n of NODES) {
     if (!n.req || (!visible(n) && !teaser(n))) continue;
     const parent = NODE[n.req];
-    traits += `<line x1="${TOX + parent.x * TU}" y1="${TOY + parent.y * TU}" x2="${TOX + n.x * TU}" y2="${TOY + n.y * TU}" stroke="${(save.lv[n.id] || 0) > 0 ? BR[n.b] : 'rgba(255,255,255,.18)'}" stroke-width="${(save.lv[n.id] || 0) > 0 ? 3 : 2}"/>`;
+    traits += `<line x1="${TOX + parent.x * TU}" y1="${TOY + parent.y * TU}" x2="${TOX + n.x * TU}" y2="${TOY + n.y * TU}" stroke="${(TL()[n.id] || 0) > 0 ? BR[n.b] : 'rgba(255,255,255,.18)'}" stroke-width="${(TL()[n.id] || 0) > 0 ? 3 : 2}"/>`;
   }
   $('tSvg').innerHTML = traits;
   carte.querySelectorAll('.tn').forEach(e => e.remove());
   for (const n of NODES) {
-    const niv = save.lv[n.id] || 0,
+    const niv = TL()[n.id] || 0,
       vis = visible(n),
       te = teaser(n);
     if (!vis && !te) continue;
     const btn = document.createElement('button');
-    const achetable = vis && niv < n.max && save.cash >= nodeCost(n, niv);
+    const achetable = vis && niv < n.max && !arbreDeLHote() && TC() >= nodeCost(n, niv);
     btn.className =
       'tn' +
       (n.b === 'spec' ? ' spec' : '') +
@@ -178,7 +181,7 @@ function treeDraw() {
     btn.dataset.id = n.id;
     carte.appendChild(btn);
   }
-  $('tCash').textContent = fmt(save.cash) + ' $';
+  $('tCash').textContent = fmt(TC()) + ' $';
   $('tLeg').innerHTML = Object.keys(BRN)
     .map(k => `<span style="--c:${BR[k]}"><i></i>${BRN[k]}</span>`)
     .join('');
@@ -187,15 +190,15 @@ function treeDraw() {
 // la fiche de la case choisie ; « Acheter » prend l'argent, monte le niveau et applique tout de suite à la partie en cours
 function tInfo() {
   const n = NODE[tSel],
-    niv = save.lv[n.id] || 0,
+    niv = TL()[n.id] || 0,
     fiche = $('tInfo');
   if (!visible(n)) {
     fiche.innerHTML = "<h2>?</h2><p>Achète la case d'avant pour découvrir celle-ci.</p>";
     return;
   }
-  const apres = Object.assign({}, save.lv);
+  const apres = Object.assign({}, TL());
   apres[n.id] = niv + 1;
-  const valeur = nodeVal(n.id, save.lv),
+  const valeur = nodeVal(n.id, TL()),
     suivante = niv < n.max ? nodeVal(n.id, apres) : '';
   const prix = nodeCost(n, niv);
   fiche.innerHTML =
@@ -207,7 +210,9 @@ function tInfo() {
       ? ''
       : niv >= n.max
         ? '<button class="solid" disabled>Au maximum</button>'
-        : `<button class="solid" id="tBuy"${save.cash < prix ? ' disabled' : ''}>Acheter · ${fmt(prix)} $</button>`);
+        : arbreDeLHote()
+          ? "<p style=\"color:var(--mute)\">À plusieurs, c'est l'arbre de l'hôte : lui seul achète. Ton argent va dans sa caisse.</p>"
+          : `<button class="solid" id="tBuy"${save.cash < prix ? ' disabled' : ''}>Acheter · ${fmt(prix)} $</button>`);
   const btnAcheter = $('tBuy');
   if (btnAcheter)
     btnAcheter.onclick = () => {

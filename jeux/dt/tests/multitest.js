@@ -188,10 +188,15 @@ const fs = require('fs');
     );
     await fb.evaluate(c => {
       save.layout = { [c[0]]: 'mo', [c[1]]: 'la', [c[2]]: 'mg' };
+    }, choix);
+    // V6.1 : les tourelles de l'invité ont le nombre, les types et les niveaux de l'arbre de l'HÔTE
+    const lvA0 = await fa.evaluate(() => JSON.stringify(save.lv));
+    await fa.evaluate(() => {
       save.lv.mo_unl = 1;
       save.lv.la_unl = 1;
       save.lv.t_slot = 1; // 3 tourelles (2 de base + 1)
-    }, choix);
+      S.P = derive(save.lv);
+    });
     await p.waitForTimeout(1500);
     const tA = await fa.evaluate(() => S.tur.filter(t => t.own === 'b').map(t => t.slot + t.ty));
     const tB = await fb.evaluate(c => {
@@ -205,10 +210,12 @@ const fs = require('fs');
       tB.tur.sort().join(' ') === attendu && tB.modeles === 3,
       JSON.stringify(tB)
     );
-    await fa.evaluate(() => {
+    await fa.evaluate(lv => {
       S.day = 1;
+      save.lv = JSON.parse(lv);
+      S.P = derive(save.lv);
       S.mTurSig = null;
-    });
+    }, lvA0);
     await p.waitForTimeout(400);
   }
 
@@ -356,14 +363,80 @@ const fs = require('fs');
   {
     const idB = await fb.evaluate(() => MULTI.moi.id),
       kB = await fb.evaluate(() => S.runKills),
-      cB = await fb.evaluate(() => save.cash);
+      cB = await fb.evaluate(() => save.cash),
+      vB = await fb.evaluate(() => MULTI.verse || 0),
+      cA = await fa.evaluate(() => save.cash);
     await fa.evaluate(id => {
       S.mCredits = S.mCredits || {};
       S.mCredits[String(id)] = { k: 3, c: 50 };
     }, idB);
     const recu = await attend(async () => (await fb.evaluate(() => S.runKills)) >= kB + 3, 2500);
-    const apres = { k: await fb.evaluate(() => S.runKills), c: await fb.evaluate(() => save.cash) };
-    T("les tués de l'invité faits chez l'hôte lui reviennent", recu && apres.k === kB + 3 && apres.c === cB + 50, JSON.stringify(apres));
+    await p.waitForTimeout(600);
+    const apres = {
+      k: await fb.evaluate(() => S.runKills),
+      c: await fb.evaluate(() => save.cash),
+      v: await fb.evaluate(() => MULTI.verse || 0),
+      cA: await fa.evaluate(() => save.cash)
+    };
+    // V6.1 : les tués lui reviennent, l'argent part dans la caisse de l'hôte (son argent à lui ne bouge pas)
+    T(
+      "les tués de l'invité faits chez l'hôte lui reviennent, leur argent va à la caisse de l'hôte",
+      recu && apres.k === kB + 3 && apres.c === cB && apres.v === vB + 50 && apres.cA >= cA + 50,
+      JSON.stringify(apres)
+    );
+  }
+
+  // ---- V6.1 : l'arbre de l'hôte vaut pour tous ; l'invité voit la caisse de l'hôte et n'achète pas ; son arbre à lui ne bouge pas
+  {
+    const lvA1 = await fa.evaluate(() => JSON.stringify(save.lv)),
+      lvB1 = await fb.evaluate(() => JSON.stringify(save.lv));
+    await fa.evaluate(() => {
+      save.lv.f_dmg = 7;
+      save.lv.s_hp = 3;
+      S.P = derive(save.lv);
+      save.cash += 1234;
+    });
+    const recuArbre = await attend(async () => await fb.evaluate(() => !!MULTI.lvHote && MULTI.lvHote.f_dmg === 7), 2500);
+    await p.waitForTimeout(400);
+    const caA = await fa.evaluate(() => Math.floor(save.cash));
+    const vu = await fb.evaluate(() => ({
+      rDmg: S.P.rDmg,
+      attendu: derive(MULTI.lvHote).rDmg,
+      hp: S.P.hp,
+      hpMax: S.p.hpMax,
+      heroHp: heroHp(S),
+      propre: JSON.stringify(save.lv),
+      caHote: MULTI.caHote,
+      hud: document.querySelector('#sCash b').textContent
+    }));
+    T(
+      "V6.1 : l'invité joue avec l'arbre de l'hôte (dégâts, vie), le sien ne bouge pas",
+      recuArbre && Math.abs(vu.rDmg - vu.attendu) < 1e-9 && vu.hp === 175 && vu.hpMax === vu.heroHp && vu.propre === lvB1,
+      JSON.stringify(vu)
+    );
+    T("V6.1 : l'invité voit la caisse de l'hôte", vu.caHote === caA && vu.hud === (await fb.evaluate(c => fmt(c), caA)), vu.hud + ' / ' + caA);
+    const fiche = await fb.evaluate(() => {
+      openTree('run');
+      tSel = 'f_dmg';
+      tInfo();
+      const r = {
+        achat: !!document.getElementById('tBuy'),
+        texte: document.getElementById('tInfo').textContent,
+        niveau: (document.querySelector('#tree .tn[data-id="f_dmg"] em') || {}).textContent,
+        caisse: document.getElementById('tCash').textContent
+      };
+      document.getElementById('tClose').click();
+      return r;
+    });
+    T(
+      "V6.1 : à la boutique, l'invité voit l'arbre de l'hôte sans pouvoir acheter",
+      !fiche.achat && /lui seul achète/.test(fiche.texte) && fiche.niveau === '7/20',
+      JSON.stringify(fiche)
+    );
+    await fa.evaluate(lv => {
+      save.lv = JSON.parse(lv);
+      S.P = derive(save.lv);
+    }, lvA1);
   }
 
   // ---- la ville : la même chez les deux

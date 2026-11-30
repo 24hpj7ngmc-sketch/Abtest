@@ -112,10 +112,15 @@ function etatPropre(d) {
       dn: p.dn === 1 ? 1 : 0,
       hp: mNb(p.hp, 0, 100, 100),
       k: Math.round(mNb(p.k, 0, 1e7, 0)),
+      // V6.1 : l'argent qu'il a versé à la caisse de l'hôte depuis l'ouverture du jeu (cumulé, invité)
+      V: Math.round(mNb(p.V, 0, 1e12, 0)),
       B,
       A
     },
     g: typeof d.g === 'string' && d.g.length <= MULTI.max ? d.g : null,
+    // V6.1 : l'arbre de l'hôte (arbreCode) et sa caisse
+    lv: typeof d.lv === 'string' && d.lv.length <= 80 ? d.lv : null,
+    ca: Number.isFinite(d.ca) && d.ca >= 0 && d.ca < 1e12 ? Math.floor(d.ca) : null,
     // V4.4 : ce que l'hôte me doit (tués et argent de mes compétences, ultimes, frappes…) : [tués, argent], cumulés depuis qu'il est hôte
     cr: (() => {
       const c = d.cr && typeof d.cr === 'object' ? d.cr[MULTI.moi.id] : null;
@@ -188,6 +193,15 @@ function multiPairs(liste, moi) {
       MULTI.crVu = null;
     }
     if (g && g !== MULTI.gDernier) MULTI.gDernier = MULTI.gNeuf = g;
+    // V6.1 : l'arbre et la caisse de l'hôte (appliqués par multiAvant)
+    if (h && h.etat && h.etat.lv && h.etat.lv !== MULTI.lvHoteS) {
+      const lv = arbreLit(h.etat.lv);
+      if (lv) {
+        MULTI.lvHoteS = h.etat.lv;
+        MULTI.lvHote = lv;
+      }
+    }
+    if (h && h.etat && h.etat.ca !== null) MULTI.caHote = h.etat.ca;
     // V4.4 : mes tués faits chez l'hôte (compétence, ultime, frappe…) : ajoutés à mes tués et à mon argent
     const cr = h && h.etat ? h.etat.cr : null;
     if (cr) {
@@ -242,6 +256,33 @@ function multiBoucliers() {
   }
 }
 
+// ---------------------------------------------------------------- V6.1 : l'arbre et la caisse de l'hôte
+// la partie se joue avec les niveaux lv (S.P) ; la vie max suit, en gardant la part de vie qui reste
+function arbreApplique(lv) {
+  const part = S.p.hpMax > 0 ? S.p.hp / S.p.hpMax : 1;
+  S.P = derive(lv);
+  S.p.hpMax = heroHp(S);
+  S.p.hp = Math.max(S.p.hp > 0 ? 1 : 0, Math.round(part * S.p.hpMax));
+}
+// l'invité, à chaque image : l'arbre de l'hôte remplace le sien pour la partie ; l'argent qu'il gagne (tués, primes, planches,
+// tués faits chez l'hôte) part dans la caisse de l'hôte (MULTI.verse, publié en p.V) : le sien (save.cash) ne bouge pas
+function arbreInvite() {
+  if (MULTI.lvHote && S.mLvSig !== MULTI.lvHoteS) {
+    S.mLvSig = MULTI.lvHoteS;
+    arbreApplique(MULTI.lvHote);
+  }
+  if (MULTI.cashBase === undefined) MULTI.cashBase = save.cash || 0;
+  const d = (save.cash || 0) - MULTI.cashBase;
+  if (d > 0) {
+    MULTI.verse = (MULTI.verse || 0) + d;
+    save.cash = MULTI.cashBase;
+    store();
+  } else if (d < 0) MULTI.cashBase = save.cash || 0;
+}
+// l'invité d'une partie à plusieurs : l'arbre et la caisse affichés sont ceux de l'hôte, il ne peut pas acheter
+const arbreDeLHote = () => (multiInvite() && MULTI.lvHote ? MULTI.lvHote : null);
+const caisseAffichee = () => (multiInvite() && Number.isFinite(MULTI.caHote) ? MULTI.caHote : save.cash);
+
 // ---------------------------------------------------------------- à chaque image, avant le pas des règles (boucle.js)
 // l'invité : marqué S.invite, il applique le dernier instantané reçu ; l'hôte : S.nJoueurs, reprise de la partie s'il vient d'être
 // invité (reprendHote), et les actions nouvelles des invités (appliqueActions). Rien sans multi.
@@ -254,6 +295,7 @@ function multiAvant() {
       if (!Array.isArray(S.mActions)) S.mActions = [];
       if (!Number.isFinite(S.mSeq)) S.mSeq = 0;
     }
+    arbreInvite();
     if (MULTI.gNeuf && running && !ov()) {
       const g = MULTI.gNeuf;
       MULTI.gNeuf = null;
@@ -270,16 +312,35 @@ function multiAvant() {
     }
     S.invite = false;
     S.mTurSig = null; // ses tourelles et celles des autres seront reposées d'après les plans (plus d'après l'instantané)
+    // V6.1 : je deviens l'hôte : la partie se joue avec mon arbre, et mon argent reste à moi
+    if (S.mLvSig) {
+      S.mLvSig = null;
+      arbreApplique(save.lv);
+    }
+    MULTI.cashBase = undefined;
   }
   S.nJoueurs = 1 + MULTI.pairs.size;
+  // V6.1 : l'argent versé par chaque invité à ma caisse (son compteur V, cumulé ; vu la première fois : rien à ajouter)
+  for (const j of MULTI.pairs.values()) {
+    if (!j.etat) continue;
+    const V = j.etat.p.V;
+    if (j.vVu === undefined || V < j.vVu) j.vVu = V;
+    else if (V > j.vVu) {
+      save.cash = (save.cash || 0) + (V - j.vVu);
+      j.vVu = V;
+    }
+  }
   // V4.6 : les tourelles des invités (leur plan, leurs niveaux), reposées seulement quand quelque chose change (S.mTurSig)
   const invT = [...MULTI.pairs.values()]
     .filter(j => j.etat && j.etat.p.T)
     .sort((a, b) => a.depuis - b.depuis || (String(a.id) < String(b.id) ? -1 : 1));
-  const sig = invT.map(j => j.id + ':' + j.etat.p.Ts + ':' + j.etat.p.Ls).join(';');
+  // V6.1 : avec les chiffres de MON arbre (l'arbre de l'hôte vaut pour tous) ; leurs niveaux publiés (p.L) ne servent plus
+  const monArbre = arbreCode(save.lv),
+    sig = monArbre + '|' + invT.map(j => j.id + ':' + j.etat.p.Ts).join(';');
   if (sig !== S.mTurSig) {
     S.mTurSig = sig;
-    S.mTurInv = invT.map(j => ({ id: String(j.id).slice(0, 64), plan: j.etat.p.T, P: statsTourelles(j.etat.p.L) }));
+    const stats = statsTourelles(save.lv);
+    S.mTurInv = invT.map(j => ({ id: String(j.id).slice(0, 64), plan: j.etat.p.T, P: stats }));
     buildTurrets(S);
   }
   // V4.4 : les places des invités, pour que les zombies de l'immeuble les chassent aussi (majCibles, regles/multi.js)
@@ -434,11 +495,18 @@ function multiPublie() {
   // ma Répulsion de Soigneuse, 3 s après son lancement (regles/voies.js : bouclierMaree)
   if (S.mBouc && S.t - S.mBoucT < 3) P.B = S.mBouc;
   // V4.6 : l'invité publie son plan de tourelles et ses niveaux de tourelles : l'hôte pose ses tourelles et les fait tirer pour lui
+  // (V6.1 : avec les niveaux de l'hôte) ; V6.1 : et l'argent qu'il verse à la caisse de l'hôte
   if (!MULTI.hote) {
     P.T = planCode(save.layout);
     P.L = niveauxCode(save.lv || {});
+    P.V = Math.round(MULTI.verse || 0);
   }
   let d = { v: 1, p: P };
+  // V6.1 : l'hôte publie son arbre et sa caisse (tout le monde joue avec son arbre)
+  if (MULTI.hote) {
+    d.lv = arbreCode(save.lv);
+    d.ca = Math.floor(save.cash || 0);
+  }
   // V4.4 : l'hôte publie ce qu'il doit à chaque invité présent : { id: [tués, argent] } (S.mCredits, regles/degats.js killZ)
   if (MULTI.hote && S.mCredits) {
     const cr = {};

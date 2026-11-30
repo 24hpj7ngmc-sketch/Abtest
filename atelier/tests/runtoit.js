@@ -56,6 +56,14 @@ const {chromium}=require('playwright');const path=require('path');
  await f2.evaluate(()=>parent.postMessage({dt:'retour'},'*'));await p.waitForTimeout(500);
  ok('la sauvegarde du lobby garde le record ; celle de Dernier Toit n\'est pas touchée par le lobby',await G(()=>{const r=JSON.parse(localStorage.getItem('ile5-save'));return r.rec.toit===10&&!/dernier-toit/.test(JSON.stringify(Object.keys(r)));}));
  await p.locator('#eAgain').evaluate(el=>el.click());
+ // Dernier Toit V6.1 : invité d'une partie à plusieurs, secouru au rang 2 : relique et or, mais le rang 3 ne s'ouvre pas (seul l'hôte avance)
+ step='multi-invite';
+ const g3a=await G(()=>({rel:__g().save.loot.relique||0,gold:__g().save.gold,r:__g().save.toit.r}));await G(()=>__g().toitGo('feu'));await p.waitForFunction(()=>{const T=__g().getTR();return T&&T.pret;},null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(300);const f3=p.frames().find(fr=>fr!==p.mainFrame());
+ const rg3=await G(()=>__g().getTR().r);
+ await f3.evaluate(()=>parent.postMessage({dt:'fin',victoire:true,jour:10,tues:30000,fuyards:3,argent:500,sansFin:false,raison:'secouru',heros:'feu',arme:'pompe',joueurs:2,hote:false,duree:36000},'*'));await p.waitForTimeout(400);
+ const g3=await G(()=>({rel:__g().save.loot.relique||0,gold:__g().save.gold,r:__g().save.toit.r}));
+ ok('V6.1 : invité secouru au rang 2 : relique et or gagnés, rang 3 pas ouvert',rg3===2&&g3.rel===g3a.rel+1&&g3.gold>g3a.gold&&g3.r===g3a.r,[rg3,g3a,g3]);
+ await f3.evaluate(()=>parent.postMessage({dt:'retour'},'*'));await p.waitForTimeout(500);await p.locator('#eAgain').evaluate(el=>el.click());
  // l'issue de secours : un cadre qui ne démarre pas (three.js introuvable) laisse un bouton du lobby pour revenir
  step='secours';await G(()=>{DernierToit.troisJs='file:///introuvable.js';const st=window.setTimeout;window.setTimeout=(f,ms)=>st(f,ms===12000?900:ms);__g().save.prep={aff:10};__g().toitGo('eau');window.setTimeout=st;});await p.waitForSelector('#dtSos',{timeout:15000}).catch(()=>{});
  ok('si Dernier Toit ne démarre pas, un bouton du lobby permet de revenir sur l\'île',await vis('#dtSos'));await p.locator('#dtSos').evaluate(el=>el.click());await p.waitForTimeout(300);

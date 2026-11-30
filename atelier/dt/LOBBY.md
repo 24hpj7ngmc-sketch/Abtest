@@ -50,6 +50,9 @@ DernierToit.fermer(); // retirer le jeu sans attendre le joueur (aucun « fin »
 - `sansFin` : partie sans fin (après une victoire, « Continuer sans fin » lance une nouvelle partie, qui enverra son propre `fin`) ;
 - « Rejouer » à l'écran de fin relance une partie dans l'iframe : un `fin` par partie, à récompenser chacun.
 
+## V6.1 : à plusieurs, l'arbre de l'hôte vaut pour tous
+- L'invité joue avec l'arbre et la caisse de l'hôte ; son argent gagné part chez l'hôte ; seul l'hôte achète. « fin » ne change pas (`hote` y était déjà). Côté lobby : `toitFin` n'ouvre le rang suivant qu'à l'hôte (`m.hote === false` à plusieurs : pas de rang).
+
 ## V6.0 : l'immeuble rectangle et la seule grande route (rien ne change pour le lobby)
 L'immeuble fait 52 × 26 m (au lieu de 26 × 26) et, en « Ils s'échappent », la seule route est la grande avenue nord-sud, aussi large que lui (52 m) ; les rues Est, Ouest et les quatre ruelles n'existent plus. Contrat inchangé : mêmes options (`opts`), mêmes événements, mêmes champs de `fin`, même sauvegarde (`save.layout` : mêmes numéros d'emplacements). `DernierToit.version` vaut `'V6.0'`. Voir `NOTES.md`.
 

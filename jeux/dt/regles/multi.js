@@ -1426,3 +1426,21 @@ function statsTourelles(lv) {
   const P = derive(lv || {});
   return { turrets: P.turrets, mg: P.mg, la: P.la, mo: P.mo, fl: P.fl };
 }
+// V6.1 (sa demande du 30/11 : « la progression doit être rattachée à l'hôte, pas personnelle ; on garde l'arbre de l'hôte ») :
+// l'arbre entier de l'hôte, un chiffre en base 36 par case de NODES (dans leur ordre), publié par l'hôte (d.lv) ; l'invité joue avec
+// (S.P = derive), sans toucher au sien (save.lv, pour ses parties seul) ; ses tourelles aussi ont les chiffres de l'hôte
+function arbreCode(lv) {
+  return NODES.map(n => Math.min(n.max, Math.max(0, Math.round((lv && lv[n.id]) || 0))).toString(36)).join('');
+}
+// le contraire ; null si mal formé ou d'une autre version (pas le même nombre de cases)
+function arbreLit(s) {
+  if (typeof s !== 'string' || s.length !== NODES.length) return null;
+  const lv = {};
+  for (let k = 0; k < s.length; k++) {
+    const v = parseInt(s[k], 36);
+    if (!Number.isInteger(v) || v < 0) return null;
+    if (v) lv[NODES[k].id] = Math.min(v, NODES[k].max);
+  }
+  lv.root = 1;
+  return lv;
+}

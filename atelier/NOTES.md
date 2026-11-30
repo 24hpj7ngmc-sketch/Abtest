@@ -17,6 +17,9 @@
   Pour revenir à un seul lien : soit Frédéric réactive l'accès réseau dans ses réglages et ouvre une nouvelle conversation (elle pourra republier sur la page de son choix, `get_artifact` puis `publish_files` avec slug et `base_version`), soit on garde la nouvelle page comme page du jeu. À lui de choisir ; tant qu'il n'a rien dit, publier la suite sur la page V8.1 si la conversation le permet, sinon sur une page neuve, et le lui dire en une phrase.
 - L'historique de toutes les versions (ce qui a été demandé, fait, mesuré) est dans `docs/HISTORIQUE.md`. La fiche du projet `claude/ile-des-cinq-fabrication.md` (copie locale : `FICHE.md`) résume le tout.
 
+### V14.6 — Dernier Toit V6.1 recollé : à plusieurs, l'arbre de l'hôte vaut pour tous (30/11)
+- L'invité joue avec l'arbre et la caisse de l'hôte, son argent part chez l'hôte, seul l'hôte achète (`jeux/dt/NOTES.md`, V6.1). `src/lobby/toit.js` (`toitFin`) : à plusieurs, seul l'hôte ouvre le rang suivant ; test `runtoit` (+1).
+
 ### V14.5 — Dernier Toit V6.0 recollé : l'immeuble rectangle et une seule route (30/11)
 - Sa demande (dessin du 30/11) : immeuble rectangle 52 × 26 m (escalier au centre), une seule route nord-sud aussi large que lui, plus aucune autre rue (mode fuite). Fait par un agent dans `jeux/dt` (détail : `jeux/dt/NOTES.md`, V6.0). Rien ne change pour le lobby.
 

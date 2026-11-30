@@ -299,7 +299,9 @@ function toitFin(m) {
       save.loot['etoile_' + el] = 1;
       TR.loot.push(LOOTN['etoile_' + el]);
     }
-    if (!m.sansFin && (save.toit.r || 0) < rg) {
+    // Dernier Toit V6.1 (sa demande du 30/11 : « on avance dans les niveaux de l'hôte, mais on gagne quand même les points de fin de
+    // partie et de l'amélioration d'île ») : à plusieurs, seul l'hôte ouvre le rang suivant ; l'invité garde or, éclats, relique, étoile
+    if (!m.sansFin && (save.toit.r || 0) < rg && !(multi && m.hote === false)) {
       save.toit.r = rg;
       TR.up = rg;
       // Dernier Toit V5.9 (sa demande du 30/11 : « quand on a fini les jours on a fini le niveau, retour au lobby pour lancer le suivant ») :

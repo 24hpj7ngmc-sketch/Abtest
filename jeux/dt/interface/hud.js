@@ -101,7 +101,9 @@ function treeBtn() {
   }
   // (comme le Marchand de L'Île des Cinq) : le bouton pâlit quand rien n'est achetable, et se dore sinon.
   // Recalculé seulement quand l'argent ou l'arbre changent.
-  if (!btn.hidden) {
+  // V6.1 : l'invité d'une partie à plusieurs n'achète pas (l'arbre est celui de l'hôte) : le bouton ne se dore jamais
+  if (!btn.hidden && arbreDeLHote()) btn.classList.remove('has');
+  else if (!btn.hidden) {
     let niveaux = 0;
     for (const id in save.lv) niveaux += save.lv[id] || 0;
     const cle = save.cash + ':' + niveaux;
@@ -138,7 +140,8 @@ function uiTick(dt) {
   $('sHp').hidden = S.mode === 'out';
   setTxt('sHp', 'b', String(Math.ceil(p.hp)));
   $('sHp').classList.toggle('low', p.hp < p.hpMax * 0.3);
-  setTxt('sCash', 'b', fmt(save.cash));
+  // V6.1 : l'invité d'une partie à plusieurs voit la caisse de l'hôte (son argent y part)
+  setTxt('sCash', 'b', fmt(caisseAffichee()));
   setTxt('sDay', 'b', S.day + (S.endless ? '' : '/10'));
   $('hpF').style.width = (p.hp / p.hpMax) * 100 + '%';
   // V4.9 : le bouclier (Soigneuse)
