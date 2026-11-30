@@ -7,44 +7,13 @@ Le jeu arrive en **un seul fichier**, `ile-pour-lobby.js`, à coller tel quel da
 
 Le jeu **n'écrit aucune sauvegarde**. Tout ce qui dure reste au lobby : or céleste, éclats, arbres des héros et des armes, campagne, défis, butin, réglages.
 
-## V3.1 (29/11/2026) — la règle des places du lobby : les armes se débloquent
-- **Nouveau** `opts.armes` : la liste des armes que le joueur possède (`['pistolet', 'fusil', …]` ; au lobby : le pistolet au début, les autres achetées à l'Arsenal). L'écran du choix des 3 armes ne propose qu'elles (les autres cartes sont grisées, « à débloquer » ; les toucher affiche « … : pas encore à toi. Elle s'achète à l'Arsenal, sur ton île. ») ; les armes données par défaut (tutoriel) n'en sortent pas. Une seule arme possédée : l'écran se joue (une arme au moins), pas de barre de choix en partie. Absent, vide ou sans clé connue : les six armes, comme avant.
-- `IleDesCinq.accepte` gagne `'armes'` ; `IleDesCinq.version` vaut `'V3.1'`. Test : `tests/runarmesposs.js`.
-- Les héros : le jeu n'a pas d'écran de choix de héros (`opts.heros` suffit). Les coéquipiers, bots et esclaves gardent leur héros et leurs armes.
-
-## V3.0 (28/11/2026) — le Hall des éléments du lobby : éléments à débloquer, maîtrise
-- **Nouveau** `opts.ouverts` : la liste des éléments que les armes peuvent prendre (ceux que le joueur a débloqués au Hall des éléments du lobby, plus l'élément de son héros). L'écran du choix des 3 armes ne propose qu'eux (les autres boutons sont grisés ; les toucher affiche « … : scellé. Il se débloque au Hall des éléments, sur ton île. ») ; les éléments donnés par défaut (`opts.elements`, puis l'élément du héros, puis les suivants) ne sont pris que parmi eux ; s'ils sont moins de trois, deux armes peuvent avoir le même. Absent, vide ou sans clé connue : les six éléments, comme avant.
-- **Nouveau** `opts.maitrise` : `{ feu: 0.15, … }`, la maîtrise de chaque élément (fraction, bornée à 0 … 0,3). Elle s'ajoute aux dégâts des balles du héros du joueur quand l'arme en main est de cet élément (dans `sim.m.hDmg`, donc envoyée à l'hôte en multi comme le reste) ; elle suit l'arme en main et l'élément choisi pour elle en partie. Absent : rien.
-- **Règle** : tous les ultimes lisent maintenant `uDmg` (avant : le Tir perçant de Zéphyr seulement) : Onde de choc, Déchaînement, Gardiens (leurs flèches), Météores, Sanctuaire (ses dégâts au sol). Le lobby y met la maîtrise de l'élément choisi du héros joué (et `abDmg` pour la compétence). Avec `uDmg` à 0 (bots, esclaves, page seule), rien ne change : la simulation de référence est identique.
-- `IleDesCinq.accepte` gagne `'ouverts'` et `'maitrise'` ; `IleDesCinq.version` vaut `'V3.0'`. Test : `tests/runmaitrise.js`.
-
-## V2.9 (28/11/2026) — sorts des coéquipiers et sons à la couleur de l'élément, nettoyage
-Rien ne change dans le contrat (`opts`, `rappels`, tables). `IleDesCinq.version` vaut `'V2.9'`. Multi : l'état du monde que l'hôte envoie porte maintenant l'élément du lanceur du nuage du Déchaînement (4e valeur de chaque entrée de `sm`) ; un invité d'une version antérieure l'ignore, et une valeur absente ou douteuse donne Élec comme avant. Les sons des sorts suivent l'élément choisi (`opts.elHeros`). Le reste est du nettoyage (code mort, règles de style, commentaires) sans effet en jeu.
-
-## V2.8 (28/11/2026) — les six héros ont chacun leur modèle 3D
-Rien ne change dans le contrat (`opts`, `rappels`, tables). `IleDesCinq.version` vaut `'V2.8'`. Les coéquipiers ont le modèle de leur héros (identité `hero`), à la couleur de leur élément choisi, avec ses pièces animées.
-
-## V2.6 (28/11/2026) — les sorts suivent l'élément choisi du héros
-Rien ne change dans le contrat (`opts`, `rappels`, tables). `IleDesCinq.version` vaut `'V2.6'`. Avec `opts.elHeros`, la compétence et l'ultime des six héros gardent leur mécanique et leurs chiffres, mais leurs dégâts prennent l'élément choisi (boucle des faiblesses, effet d'état de cet élément : le Feu brûle, l'Eau ralentit, la Nature empoisonne, la Terre étourdit, l'Élec rebondit, le Vent soulève les petits) et leurs animations, zones au sol comprises, sa couleur. Les noms des sorts ne changent pas. L'ultime teinté par l'arme s'ajoute comme avant. Sans `elHeros`, bots et esclaves : rien ne change (simulation à graine fixe identique).
-
-## V2.5 (28/11/2026) — l'élément du héros se choisit (contrat V12.9)
-- **Nouveau** : `opts.elHeros`, une des six clés (`feu eau bois terre elec vent`). Absent ou inconnu : la clé du héros, comme avant. Annoncé dans `IleDesCinq.accepte` (`'elHeros'`). `IleDesCinq.version` vaut `'V2.5'`.
-- La clé `opts.heros` reste l'identité (kit, voies, rôle, nom, modèle, butin, records). L'élément choisi remplace la clé là où elle servait d'élément pour le héros du joueur : couleurs de l'avatar, de l'arme et de l'interface, bonus de prédilection (+10 % si l'élément de l'arme = l'élément choisi), élément d'une arme sans choix (écran des 3 armes, `opts.elements`), effets propres du héros (ralenti, poison, soulèvement, chaîne, éclats), Renfort, teinte de l'ultime. Les armes gardent leur élément choisi.
-- Pas changé : les dégâts de la compétence et de l'ultime (le Feu de Braise reste du Feu), les bots et esclaves (leur clé est leur élément).
-- Multi : chaque joueur met `ce` (l'élément choisi, vérifié contre les six clés) dans sa présence ; absent ou douteux, la clé du héros (un vieux téléphone garde son apparence). Modèle : `hero.avatar` reçoit `{ P, el: élément choisi, hero: clé }`.
-- Sans `elHeros`, les règles sont inchangées (même simulation à graine fixe, comparée avec la V2.4).
-
-## V2.4 (28/11/2026)
-Rien ne change dans le contrat. `IleDesCinq.version` vaut `'V2.4'`. Les coéquipiers, bots et esclaves qui incarnent Braise (feu) sont dessinés avec son propre modèle 3D, `MODELS['hero.braise']` (`gfx/models/braise.js`, le même fichier que celui du lobby et de Dernier Toit).
-
-## V2.3 (28/11/2026)
-Rien ne change dans le contrat (`opts`, `rappels`, tables). `IleDesCinq.version` vaut `'V2.3'`. Côté joueur : la course est celle de Dernier Toit (balancement, roulis, champ de vision, arme baissée en sprint) et chaque arme en main prend la couleur de son élément (`opts.elements` ou le choix du début de partie ; sans élément : celui du héros).
+Les changements du contrat version par version (V2.3 à V3.1) sont dans `HISTORIQUE.md`. Depuis : V3.2 (chacun sa bourse en multi, rien de nouveau à donner au lobby) et V3.3 (l'écran de jeu commun ; la présence du multi porte en plus la vie du joueur en % dans le champ `vp`).
 
 ## L'interface
 
 | | |
 |---|---|
-| `IleDesCinq.version` | `'V3.1'` |
+| `IleDesCinq.version` | `'V3.3'` |
 | `IleDesCinq.HEROS`, `.ARMES` | les clés acceptées |
 | `IleDesCinq.accepte` | ce que le jeu sait lire : `mode, campagne, tuto, bonus, gains, reglages, multi, paie, elements, voie, elHeros, ouverts, maitrise, armes` |
 | `IleDesCinq.tables` | des tables du jeu en lecture seule (voir plus bas) |
