@@ -3,6 +3,12 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-11-30 — L'œil en goutte, nouvelle forme du mode Retoucher
+- **Ce qui a changé** : d'après une photo envoyée par le dessinateur (un œil de masque en forme de goutte, cadre en relief), deux nouvelles formes dans le bouton « Forme » du mode Retoucher : **Œil** (contour en goutte arrondi, pointe vers l'extérieur, cadre en relief autour d'un creux, gris foncé au départ) et **Verre d'œil** (la lentille, gris clair, qui se pose toute seule dans le creux de l'œil choisi, et dans sa jumelle si le miroir est mis). Un œil posé à gauche (x < 0) est retourné pour garder la pointe vers l'extérieur ; avec le miroir, sa jumelle est son image en miroir (taille X négative). Ombrage lisse. 360 triangles l’œil, 180 le verre (forme d’environ 0,84 × 0,99 × 0,09 avant la taille).
+- **Fichiers** : `dessin/src/js/12-retouche.js` (`formeOeil`, `FORMES` avec options, `formeO`, `ajouterForme`), `dessin/test-retouche.js` (œil puis verre), `dessin/LISEZMOI.md` (§ 11 : les formes `oeil` et `verre`, comment les recopier), pages fabriquées `dessin/index.html`, `toit.html`, `ile.html`.
+- **Jeu** : rien de touché.
+- **Tests** : `node dessin/test.js` : 0 raté. Essayé aussi dans l'Atelier comme sur un Pixel 7, sur le requin : paire d'yeux en miroir, puis verres posés dedans. Non vérifié sur un vrai téléphone.
+
 ## 2026-11-30 — Le requin d'eau lissé
 - **Ce qui a changé** : à la demande du dessinateur (« lisser un peu toutes les arêtes »), le requin d'essai `requin.eau` est arrondi : coins des anneaux de la tête, de la mâchoire, du corps et du ventre coupés et recoupés (`couper`, `adoucir`), bords des bouts arrondis, contours des nageoires, des yeux et des paupières arrondis (les pointes gardées), et ombrage lisse avec arêtes vives au-delà de 60° (comme le lissage automatique de Blender). Les dents, la cicatrice et le fond de la gueule restent en facettes franches. Forme, taille et place des pièces inchangées.
 - **Fichiers** : `dessin/modeles/lobby/requin.js`, pages fabriquées `dessin/index.html`, `toit.html`, `ile.html`.

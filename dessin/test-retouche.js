@@ -182,6 +182,17 @@ module.exports = async function testRetouche(chromium, args, note) {
       await tape('#edsuppr');
       e = await et();
       v('Suppr. enlève la forme ajoutée', e.v.ajouts.length < nAj && !e.sel, e.v.ajouts.length + ' ajouts');
+      // l'œil en goutte, puis son verre, qui se pose dans le creux de l'œil choisi (même matrice)
+      await tape('#edforme');
+      await tape('#edscorps button:has-text("Œil")');
+      e = await et();
+      const oeil = e.v.ajouts.find(a => a.forme === 'oeil' && a.id === e.sel);
+      v('Forme : un œil est ajouté, choisi', !!oeil, JSON.stringify(e.v.ajouts.map(a => a.forme)));
+      await tape('#edforme');
+      await tape('#edscorps button:has-text("Verre")');
+      e = await et();
+      const verre = e.v.ajouts.find(a => a.forme === 'verre' && a.id === e.sel);
+      v('Forme : le verre se pose dans le creux de l’œil choisi', !!verre && !!oeil && verre.m.join() === ((e.v.pieces[oeil.id] || {}).M || oeil.m).join(), JSON.stringify(verre && verre.m));
       // l'envoi à son Claude
       await tape('#edplus');
       const att = p.waitForEvent('download', { timeout: 10000 }).catch(() => null);

@@ -13905,10 +13905,40 @@ function soudure(s){let r=SOUDE.get(s);if(r)return r;const v=s.v,n=v.length/3,id
   for(let t=0;t+2<n;t+=3)for(let q=0;q<3;q++){const a=idx[t+q],b=idx[t+(q+1)%3];if(a===b)continue;const lo=Math.min(a,b),hi=Math.max(a,b),key=lo+'.'+hi;if(!E.has(key)){E.add(key);A.push(lo,hi);}}
   r={idx,U,A};SOUDE.set(s,r);return r;}
 function formeBougee(s,pts){const w=soudure(s),v=Array.from(s.v);for(let i=0;i<w.idx.length;i++){const d=pts[w.idx[i]];if(d){v[i*3]+=d[0];v[i*3+1]+=d[1];v[i*3+2]+=d[2];}}return{v,n:s.n};}
+// l'œil en goutte (d'après la photo envoyée par le dessinateur le 30/11) : un cadre en relief autour d'un creux, regard vers +Z, pointe vers +X
+// (l'extérieur d'un œil placé à droite de l'écran ; à gauche, ajouterForme le retourne). verre=true : le verre seul, qui se pose dans le creux.
+// Contour relevé sur la photo, arrondi deux fois (la pointe et le coin du haut restent vifs), bord intérieur du cadre poussé vers le dedans, anneaux du dos vers l'avant ; ombrage lisse sous 60°.
+// Pour le recopier dans un modèle (LISEZMOI § 11) : copier cette fonction dans le fichier du modèle.
+function formeOeil(verre){
+  const C0=[[-.378,.5,1],[.009,.23,0],[.414,-.063,1],[.189,-.32,0],[-.014,-.468,0],[-.207,-.5,0],[-.374,-.365,0],[-.432,-.04,0],[-.423,.275,0]];
+  const mel=(a,b,t)=>a.map((x,k)=>x+(b[k]-x)*t),coupe=L=>L.flatMap((p,i)=>p[2]===1?[p]:[mel(p,L[(i+L.length-1)%L.length],.22),mel(p,L[(i+1)%L.length],.22)]);
+  const O=coupe(coupe(C0)).map(p=>[p[0],p[1]]),n=O.length,sens=O.reduce((t,p,i)=>{const q=O[(i+1)%n];return t+p[0]*q[1]-q[0]*p[1];},0)>0?1:-1;
+  // le bord intérieur du cadre : chaque point poussé vers le dedans (bissectrice), à w des deux bords
+  const w=.075,nIn=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[-dy/l*sens,dx/l*sens];};
+  const I=O.map((p,i)=>{const a=nIn(O[(i+n-1)%n],p),b=nIn(p,O[(i+1)%n]),m=[a[0]+b[0],a[1]+b[1]],l=Math.hypot(m[0],m[1])||1,u=[m[0]/l,m[1]/l],d=w/Math.max(.35,u[0]*a[0]+u[1]*a[1]);return[p[0]+u[0]*d,p[1]+u[1]*d];});
+  const c=I.reduce((t,p)=>[t[0]+p[0]/n,t[1]+p[1]/n],[0,0]),at=(L,z,t=0)=>L.map(p=>[p[0]+(c[0]-p[0])*t,p[1]+(c[1]-p[1])*t,z]),pt=z=>O.map(()=>[c[0],c[1],z]);
+  // les anneaux, du dos vers l'avant : dos, tour, arête du cadre, bord intérieur, fond du creux (un peu bombé) ; le verre : une lentille mince
+  const R=verre?[pt(.028),at(I,.028,.03),at(I,.042,.03),at(I,.05,.5),pt(.054)]
+    :[pt(0),at(O,0),at(O,.05),O.map((p,i)=>[(p[0]+I[i][0])/2,(p[1]+I[i][1])/2,.09]),at(I,.065),at(I,.025),at(I,.032,.5),pt(.036)];
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  let F=[];
+  for(let r=0;r+1<R.length;r++)for(let k=0;k<n;k++){const a=R[r][k],b=R[r][(k+1)%n],d=R[r+1][(k+1)%n],e=R[r+1][k];F.push([a,b,d],[a,d,e]);}
+  F=F.filter(t=>Math.hypot(...cr(sub(t[1],t[0]),sub(t[2],t[0])))>1e-10);
+  // tournés vers dehors : volume positif
+  if(F.reduce((t,f)=>t+dt(f[0],cr(f[1],f[2])),0)<0)F=F.map(f=>[f[0],f[2],f[1]]);
+  // normales lisses : moyenne des faces voisines qui font moins de 60° avec la face
+  const fn=F.map(f=>cr(sub(f[1],f[0]),sub(f[2],f[0]))),un=fn.map(q=>{const l=Math.hypot(...q)||1;return[q[0]/l,q[1]/l,q[2]/l];}),cle=p=>p.map(x=>Math.round(x*1e4)).join(','),vois=new Map(),v=[],nn=[];
+  F.forEach((f,i)=>f.forEach(p=>{const k=cle(p);if(!vois.has(k))vois.set(k,[]);vois.get(k).push(i);}));
+  F.forEach((f,i)=>f.forEach(p=>{let m=[0,0,0];for(const j of vois.get(cle(p)))if(dt(un[i],un[j])>.5)m=[m[0]+fn[j][0],m[1]+fn[j][1],m[2]+fn[j][2]];const l=Math.hypot(...m)||1;v.push(p[0],p[1],p[2]);nn.push(m[0]/l,m[1]/l,m[2]/l);}));
+  return{v,n:nn};}
+// les formes du bouton « Forme » : [nom, fabrication, options] ; asym : pointe vers l'extérieur (retournée à gauche, jumelle en miroir) ;
+// doux : ombrage lisse ; c : sa couleur de départ (sinon celle de la pièce choisie)
 const FORMES={cube:['Cube',()=>K.box(1,1,1)],cyl:['Cylindre',()=>K.cyl(.5,.5,1,12)],cone:['Cône',()=>K.cone(.5,1,12)],boule:['Boule',()=>K.sph(.5,12,8)],
-  pierre:['Pierre',()=>K.ico(.5,1)],pyramide:['Pyramide',()=>K.box(1,1,1,0,0)],toit:['Toit',()=>K.box(1,1,1,0,1)]};
+  pierre:['Pierre',()=>K.ico(.5,1)],pyramide:['Pyramide',()=>K.box(1,1,1,0,0)],toit:['Toit',()=>K.box(1,1,1,0,1)],
+  oeil:['Œil',()=>formeOeil(false),{asym:1,doux:1,c:'#3a4249'}],verre:['Verre d’œil',()=>formeOeil(true),{asym:1,doux:1,c:'#e6ebef'}]};
 const FORMES_C={};
 const formeAjout=f=>FORMES_C[f]||(FORMES_C[f]=(FORMES[f]||FORMES.cube)[1]());
+const formeO=f=>((FORMES[f]||FORMES.cube)[2]||{}).doux?{c:0xcfd5dc,flat:false}:{c:0xcfd5dc};
 // une couleur de retouche : '#rrggbb', ou 'el:main' (une couleur de l'élément du héros, qui suit l'élément choisi)
 function couleurDe(c,ctx){if(typeof c==='number')return c;if(typeof c==='string'&&c.startsWith('el:')){const P=ctx&&K.EL[ctx.el]||K.EL.feu,q=P[c.slice(3)];return q===undefined?0xffffff:q;}return parseInt(String(c).replace('#',''),16)||0;}
 
@@ -13922,7 +13952,7 @@ function appliquer(parts,v,ctx){
       items.push({shape,m,o});ids.push(id);bases.push(base);};
     p.b.items.forEach((it,i)=>pousse(p.name+':'+i,it));
     for(const a of v.ajouts||[]){if(a.part!==p.name)continue;const src=a.de?orig.get(a.de):null;if(a.de&&!src)continue;
-      pousse(a.id,{shape:src?src.shape:formeAjout(a.forme),m:a.m,o:src?src.o:{c:0xcfd5dc}});}
+      pousse(a.id,{shape:src?src.shape:formeAjout(a.forme),m:a.m,o:src?src.o:formeO(a.forme)});}
     out.push({p,items,ids,bases});}
   return out;
 }
@@ -14149,13 +14179,18 @@ function copierR(){const A=R.sel;if(!A)return;const o=R.objets.get(A),e=R.v.piec
 function supprimerR(){const ids=idsVivants();if(!ids.length)return;R.sel=null;R.pts.clear();
   changer(()=>{for(const id of ids){if(id[0]==='+'){R.v.ajouts=R.v.ajouts.filter(a=>a.id!==id);delete R.v.pieces[id];}else(R.v.pieces[id]||(R.v.pieces[id]={})).x=1;}});
   message(ids.length>1?'Les deux pièces sont supprimées (miroir).':'Pièce supprimée. ↶ pour la retrouver.',2500);}
-function ajouterForme(f){const B=camBase(),o=R.sel&&R.objets.get(R.sel),T=Math.max(.12,R.taille*.06);
+function ajouterForme(f){const B=camBase(),o=R.sel&&R.objets.get(R.sel),T=Math.max(.12,R.taille*.06),q=FORMES[f][2]||{};
   let c=o?centreDe(o):[vue.tx/R.base.sc,vue.ty/R.base.sc,vue.tz/R.base.sc];if(o)c=v3.add(c,v3.sc(B.r,Math.hypot(o.mx[0]-o.mn[0],o.mx[1]-o.mn[1],o.mx[2]-o.mn[2])*.5+T));
-  const col=o?couleurActuelle(R.sel):'#cfd5dc',part=o?o.part:R.base.parts[0].name,partM=o&&R.selM&&R.selM!==R.sel?R.objets.get(R.selM).part:part,id=nouvelId(),id2='+'+(+id.slice(1)+1);
+  const col=q.c||(o?couleurActuelle(R.sel):'#cfd5dc'),part=o?o.part:R.base.parts[0].name,partM=o&&R.selM&&R.selM!==R.sel?R.objets.get(R.selM).part:part,id=nouvelId(),id2='+'+(+id.slice(1)+1);
+  // le verre d'œil se pose dans le creux de l'œil choisi (et de sa jumelle, miroir mis), à la même place
+  const mOeil=k=>{const a=k&&k[0]==='+'&&R.v.ajouts.find(z=>z.id===k);return a&&a.forme==='oeil'?((R.v.pieces[k]||{}).M||a.m).slice():null;},dans=f==='verre'?mOeil(R.sel):null;
+  // une forme asymétrique (l'œil) a sa pointe vers l'extérieur : retournée si elle est à gauche (x < 0), sa jumelle en miroir
+  const sx=q.asym&&c[0]<0?-1:1,m1=dans||arrM(K.mul(mT(c),mS([sx*T,T,T]))),
+    m2=dans?(R.miroir&&R.selM&&R.selM!==R.sel?mOeil(R.selM):null):R.miroir&&Math.abs(c[0])>T*.6?arrM(K.mul(mT([-c[0],c[1],c[2]]),mS([(q.asym?-sx:1)*T,T,T]))):null;
   R.sel=id;R.pts.clear();
-  changer(()=>{R.v.ajouts.push({id,part,forme:f,m:arrM(K.mul(mT(c),mS([T,T,T])))});R.v.pieces[id]={c:col};
-    if(R.miroir&&Math.abs(c[0])>T*.6){R.v.ajouts.push({id:id2,part:partM,forme:f,m:arrM(K.mul(mT([-c[0],c[1],c[2]]),mS([T,T,T])))});R.v.pieces[id2]={c:col};}});
-  fermerFeuilleR();R.outil='bouge';majBarresR();message(FORMES[f][0]+' ajouté'+(f==='boule'||f==='pierre'||f==='pyramide'?'e':'')+'. Glisse un doigt pour le placer.',3000);}
+  changer(()=>{R.v.ajouts.push({id,part,forme:f,m:m1});R.v.pieces[id]={c:col};if(m2){R.v.ajouts.push({id:id2,part:partM,forme:f,m:m2});R.v.pieces[id2]={c:col};}});
+  fermerFeuilleR();R.outil=dans?'vue':'bouge';majBarresR();
+  message(dans?'Verre posé dans l’œil'+(m2?' et dans sa jumelle':'')+'. Couleur pour le changer.':FORMES[f][0]+' ajouté'+(f==='boule'||f==='pierre'||f==='pyramide'?'e':'')+'. Glisse un doigt pour le placer.'+(f==='oeil'?' Ensuite : Forme → Verre d’œil, pour son verre.':''),f==='oeil'?4500:3000);}
 function toutRemettreR(){if(videR(R.v)){fermerFeuilleR();return;}R.sel=null;R.pts.clear();changer(()=>{R.v={pieces:{},ajouts:[]};});fermerFeuilleR();message('Le modèle est revenu comme avant (↶ pour annuler).',3000);}
 
 // ---------------------------------------------------------------- l'interface : barres, messages, feuilles (couleur, forme, plus, envoi)
@@ -14192,7 +14227,8 @@ function ouvrirCouleur(){if(!R.sel)return;feuilleR('Couleur de la pièce',c=>{
   const l=document.createElement('label');l.className='autre';l.innerHTML='<span>Autre couleur…</span>';const i=document.createElement('input');i.type='color';i.value=couleurActuelle(R.sel);
   i.addEventListener('change',()=>colorerR(i.value));l.appendChild(i);c.appendChild(l);});}
 function ouvrirFormes(){feuilleR('Ajouter une forme',c=>{for(const f in FORMES)c.appendChild(bouton(FORMES[f][0],false,()=>ajouterForme(f)));
-  texteR(c,'Elle apparaît à côté de la pièce choisie (ou au centre de la vue), de la couleur de cette pièce. Ensuite : Déplacer, Tourner, Taille.'+(R.miroir?' Miroir mis : une deuxième forme apparaît de l’autre côté.':''));});}
+  texteR(c,'Elle apparaît à côté de la pièce choisie (ou au centre de la vue), de la couleur de cette pièce. Ensuite : Déplacer, Tourner, Taille.'+(R.miroir?' Miroir mis : une deuxième forme apparaît de l’autre côté.':'')+
+    ' L’œil a sa pointe vers l’extérieur ; place-le, puis, l’œil choisi, « Verre d’œil » pose son verre dans le creux.');});}
 function ouvrirPlusR(){feuilleR('Retouches',c=>{
   c.appendChild(bouton('Envoyer mes retouches à mon Claude',false,envoyerR));
   c.appendChild(bouton('Recentrer la vue',false,()=>{recentrerVue();fermerFeuilleR();}));
