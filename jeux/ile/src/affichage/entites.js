@@ -14,7 +14,8 @@ const views = {
   w: new Map(),
   st: new Map(),
   pu: new Map(),
-  ru: new Map()
+  ru: new Map(),
+  ep: new Map()
 };
 let HPTEX = null;
 function hpTex() {
@@ -55,6 +56,59 @@ function ruinView(q) {
   m.userData.kill = () => m.geometry.dispose();
   scene.add(m);
   return m;
+}
+// V3.2 : le muret offert autour d'une défense : un anneau bas de pierres à la couleur de son élément ; abîmé, il baisse et se troue (deux maillages par élément, partagés)
+const murGeos = {};
+function murGeo(el, hurt) {
+  const key = el + (hurt ? 'x' : ''),
+    P = K.EL[el] || K.EL.terre;
+  if (murGeos[key]) return murGeos[key];
+  const b = K.make(77 + ELS.indexOf(el) * 3 + (hurt ? 1 : 0)),
+    rnd = K.rng(31 + ELS.indexOf(el)),
+    n = 12;
+  for (let i = 0; i < n; i++) {
+    if (hurt && i % 3 === 1) continue; // un muret abîmé a des trous
+    const a = (i / n) * 6.2832,
+      h = hurt ? 0.3 + rnd() * 0.25 : 0.55 + rnd() * 0.1;
+    b.add(K.box(1.25, h, 0.5), {
+      p: [Math.cos(a) * 2.1, h / 2, Math.sin(a) * 2.1],
+      r: [0, -a + 1.5708, 0],
+      c: hurt ? 0x4f4a44 : 0x7a746a,
+      c2: 0x3a3632
+    });
+    if (!hurt && i % 2 === 0)
+      b.add(K.box(0.9, 0.12, 0.4), {
+        p: [Math.cos(a) * 2.1, h + 0.06, Math.sin(a) * 2.1],
+        r: [0, -a + 1.5708, 0],
+        c: P.main
+      });
+  }
+  return (murGeos[key] = K.geo(b.bake({ jit: 0.04, ground: 0.2, groundH: 1 }).ch.m));
+}
+function murView(el, hurt) {
+  const m = new THREE.Mesh(murGeo(el, hurt), K.MAT.m);
+  m.castShadow = false;
+  m.receiveShadow = true;
+  return m;
+}
+// l'orbe d'un mage en vol : une boule lumineuse de la couleur de l'élément avec son halo ; partagée par élément
+const orbMs = {};
+function orbView(p) {
+  const g = new THREE.Group(),
+    c = new THREE.Color(elc(p.el)).getHex();
+  if (!orbMs[p.el])
+    orbMs[p.el] = {
+      core: new THREE.MeshBasicMaterial({ color: c }),
+      glow: glowM(c, 0.85)
+    };
+  const o = orbMs[p.el];
+  g.add(new THREE.Mesh(shotG, o.core));
+  const gl = new THREE.Sprite(o.glow);
+  gl.scale.setScalar(2.2);
+  g.add(gl);
+  g.scale.setScalar(1.6);
+  scene.add(g);
+  return g;
 }
 // un bonus au sol : une pastille qui flotte et tourne, un halo, un anneau et une colonne de lumière pour le repérer de loin. Tout est partagé par type : rien à libérer.
 const PUPV = {},
@@ -235,6 +289,24 @@ function enemyView(e) {
     g.add(bm);
     g.userData.bomb = gl;
     bg.position.y = fg.position.y = barY + 1.5;
+  }
+  // V3.2 : le signe d'une capacité (une lueur de la couleur de l'élément) et, pour le tank, son bouclier de face
+  const tg = new THREE.Sprite(glowM(new THREE.Color(elc(e.el)).getHex(), 0.9));
+  tg.scale.setScalar(0.1);
+  tg.position.y = barY * 0.55;
+  tg.visible = false;
+  g.add(tg);
+  g.userData.tg = tg;
+  if (kind === 'tank') {
+    const sh = new THREE.Mesh(
+      new THREE.BoxGeometry(2.1, 1.9, 0.14),
+      new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.38, depthWrite: false })
+    );
+    sh.position.set(0, barY * 0.5, 1.15);
+    sh.visible = false;
+    g.add(sh);
+    g.userData.shield = sh;
+    g.userData.kill = () => sh.geometry.dispose();
   }
   scene.add(g);
   return g;

@@ -119,7 +119,36 @@ function frame(now) {
         } else if (ev.k === 'ruin') {
           burst(ev.x, 1.2, ev.z, ev.el, 14, 1.6);
           ringFx(ev.x, ev.z, RUINR, 'terre', 0.5);
-          toast("Une défense de renfort est tombée : des ruines bloquent l'endroit");
+          toast('Une défense est tombée : reconstruis-la à moitié prix depuis la vue du ciel');
+        } else if (ev.k === 'murbreak') {
+          burst(ev.x, 0.6, ev.z, 'terre', 10, 1);
+          ringFx(ev.x, ev.z, 2.4, ev.el, 0.3);
+        } else if (ev.k === 'repair') toast('Défenses et murets réparés');
+        else if (ev.k === 'rebuilt') {
+          ringFx(ev.x, ev.z, 4, ev.el, 0.5);
+          burst(ev.x, 0.8, ev.z, ev.el, 12, 1.2);
+        } else if (ev.k === 'erupt') {
+          burst(ev.x, 0.5, ev.z, 'terre', 18, 1.5);
+          ringFx(ev.x, ev.z, 4.5, 'terre', 0.45);
+        } else if (ev.k === 'orb') ringFx(ev.x, ev.z, 1.2, ev.el, 0.2);
+        else if (ev.k === 'orbhit') {
+          ringFx(ev.x, ev.z, CAP.orbR, ev.el, 0.35);
+          burst(ev.x, 0.6, ev.z, ev.el, 8, 1);
+        } else if (ev.k === 'slam') {
+          ringFx(ev.x, ev.z, ev.r, ev.el, 0.5);
+          burst(ev.x, 0.5, ev.z, 'terre', 16, 1.4);
+          shake = Math.max(shake, 0.3);
+        } else if (ev.k === 'burst') {
+          ringFx(ev.x, ev.z, CAP.burstR, ev.el, 0.3);
+          burst(ev.x, 0.8, ev.z, ev.el, 10, 1.2);
+        } else if (ev.k === 'sow') ringFx(ev.x, ev.z, 1.8, 'bois', 0.4);
+        else if (ev.k === 'ricochet') {
+          if (fx.length < 40) burst(ev.x, ev.y, ev.z, 'vent', 3, 0.5);
+        } else if (ev.k === 'charged') {
+          if (fx.length < 40) ringFx(ev.x, ev.z, 2.4, ev.el, 0.2);
+        } else if (ev.k === 'backstab') {
+          toast('Dans le dos !');
+          toastT = 1.6;
         } else if (ev.k === 'heal') {
           if (fx.length < 40) ringFx(ev.x, ev.z, ev.r, 'eau', 0.5);
         } else if (ev.k === 'jam') {
@@ -262,7 +291,7 @@ function frame(now) {
         else if (ev.k === 'up') toast('De retour au combat');
         else if (ev.k === 'smash') {
           ringFx(ev.x, ev.z, 5, 'terre', 0.5);
-          toast('Un tank a mis une défense hors service');
+          toast('Un tank a écrasé une défense');
         } else if (ev.k === 'cannon') {
           cannonFx(ev);
           if (canToastW !== sim.wave) {

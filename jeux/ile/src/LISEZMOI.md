@@ -13,12 +13,13 @@ Le jeu est une seule page, assemblée par `build.py` à partir des fichiers ci-d
 - `regles/carte.js` : La carte : arrivées tout autour de l'île, navires qui croisent au large, grille du terrain et chemins des ennemis (champs de distance), murs et relief vus par les règles.
 - `regles/terrassement.js` : Murs et fosses : vérifier puis poser une ligne de murs, creuser, et ce que ça change pour les ennemis et le héros.
 - `regles/ennemis.js` : Les ennemis : types, boss, composition des vagues, apparition, attaquants spéciaux de la campagne.
-- `regles/defenses.js` : Les défenses : Renfort et ses ruines, pose libre, amélioration, spécialisation, zones d'effet, impact d'un tir.
+- `regles/defenses.js` : Les défenses : points de vie, muret offert, réparation, ruines et reconstruction ; Renfort, pose libre, amélioration, spécialisation, zones d'effet, impact d'un tir.
 - `regles/armes.js` : Les armes du joueur dans la partie : l'élément de chaque arme, et les améliorations du marchand d'armes (tirs multiples, explosions, ricochets, chaînes…).
 - `regles/heros.js` : Les six héros : passif, compétence et ultime de chacun (le même kit dans tous les jeux du projet).
 - `regles/joueur.js` : Le joueur dans la partie : objectifs de vague, héros blessé ou à terre, lance-flammes, déplacement et tir (heroStep).
 - `regles/bots-chantier.js` : Les bots joueurs (mode dev, esclaves) — ce qu'ils bâtissent : avant-poste, couloirs, choix du prochain chantier.
 - `regles/bots.js` : Les bots joueurs — le chef de chantier, et ce que fait un bot à chaque instant (botTick).
+- `regles/capacites.js` : Les capacités des ennemis (une par sorte, annoncée par un signe), leur agressivité envers les joueurs et les défenses, les orbes des mages, le contact.
 - `regles/boucle.js` : step() : un pas de la partie (vague, ennemis, défenses, effets, bonus, fin). C'est le cœur des règles.
 - `regles/ciel.js` : La vue du ciel vue par les règles : le chrono de 30 s entre deux vagues et les joueurs « Prêts ». L'affichage est dans interface/ciel.js.
 - `regles/auto.js` : Mode normal : des défenses se gèrent seules avec le pot commun ; conseiller d'élément ; tir auto sur cible.

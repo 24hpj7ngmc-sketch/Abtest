@@ -498,7 +498,14 @@ function feel(ev) {
     slowT = 0.35;
   } else if (k === 'pup') SND.play(ev.t === 'bombe' ? 'pupboom' : 'pup');
   else if (k === 'horn' || k === 'raid') SND.play('horn');
-  else if (k === 'wallup' || k === 'smash') A('stone');
+  else if (k === 'wallup' || k === 'smash' || k === 'murbreak' || k === 'slam') A('stone');
+  else if (k === 'erupt' || k === 'rebuilt') A('stone');
+  else if (k === 'repair') SND.play('rise');
+  else if (k === 'orb') A('zap');
+  else if (k === 'orbhit' || k === 'burst') A('boom');
+  else if (k === 'ricochet') A('crit');
+  else if (k === 'charged' || k === 'backstab') A('hit');
+  else if (k === 'sow') A('wood');
   else if (k === 'stomp') {
     SND.play('quake');
   } else if (k === 'shift') SND.play('shift');

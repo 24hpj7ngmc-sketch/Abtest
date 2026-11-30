@@ -79,7 +79,8 @@ function snap(s) {
             (e.mark > 0 ? 256 : 0),
           KK.indexOf(e.k || 'b')
         ]
-          .concat([Math.round(e.x).toString(36), Math.round(e.z).toString(36)]) // la position de tous (les aériens et les foreurs ne suivent plus un chemin connu de l'invité)
+          .concat([Math.round(e.x).toString(36), Math.round(e.z).toString(36)])
+          .concat([capFlags(e)]) // la position de tous (les aériens et les foreurs ne suivent plus un chemin connu de l'invité)
           .join(',')
       )
       .join(';'),
@@ -104,15 +105,41 @@ function snap(s) {
           Math.round(t.x * 10),
           Math.round(t.z * 10),
           t.els.map(e => ELS.indexOf(e)).join(''),
-          (t.auto ? 1 : 0) | (Math.round((t.wy || 0) / WALLH) << 1) | (t.tmpT !== undefined ? 8 : 0),
-          t.maxHp ? Math.max(1, Math.round((100 * t.hp) / t.maxHp)) : ''
+          (t.auto ? 1 : 0) | (Math.round((t.wy || 0) / WALLH) << 1) | (t.tmpT !== undefined ? 8 : 0) | (t.sum ? 16 : 0),
+          t.maxHp ? Math.max(1, Math.round((100 * t.hp) / t.maxHp)) : '',
+          t.mm ? Math.round((100 * t.mh) / t.mm) : ''
         ].join(',')
       )
       .join(';'),
     vA: s.phase === 'prep' && s.varc ? [Math.round(s.varc[0] * 100), Math.round(s.varc[1] * 100)] : 0, // d'où viendra la prochaine vague (centre, largeur de l'arc, en centièmes de radian)
     ru: (s.ruins || [])
       .slice(-60)
-      .map(q => Math.round(q.x * 10) + ',' + Math.round(q.z * 10))
+      .map(q =>
+        [
+          q.id,
+          Math.round(q.x * 10),
+          Math.round(q.z * 10),
+          TKEYS.indexOf(q.type),
+          q.els.map(e => ELS.indexOf(e)).join(''),
+          Math.round((q.wy || 0) / WALLH),
+          q.auto ? 1 : 0
+        ].join(',')
+      )
+      .join(';'),
+    ep: (s.eproj || [])
+      .slice(0, 12)
+      .map(p =>
+        [
+          p.id.toString(36),
+          Math.round(p.sx * 10),
+          Math.round(p.sz * 10),
+          Math.round(p.tx * 10),
+          Math.round(p.tz * 10),
+          ELS.indexOf(p.el),
+          Math.round(p.t * 100),
+          Math.round(p.T * 100)
+        ].join(',')
+      )
       .join(';')
   };
 }
@@ -310,6 +337,7 @@ function applySnap(s, o) {
       e.burn = fl & 8 ? Math.max(e.burn, 0.4) : 0;
       e.rev = fl & 16 ? Math.max(e.rev, 0.4) : 0;
       e.mark = fl & 256 ? Math.max(e.mark || 0, 0.4) : 0;
+      readCapFlags(s, e, +r[9] | 0);
       if (e.fm || Number.isFinite(+r[7] + +r[8])) {
         const X = +r[7],
           Z = +r[8];
@@ -386,19 +414,55 @@ function applySnap(s, o) {
       t.auto = !!(+r[5] & 1);
       t.wy = ((+r[5] >> 1) & 3) * WALLH;
       t.tmpT = +r[5] & 8 ? 1 : undefined;
+      t.sum = +r[5] & 16 ? 1 : undefined;
       if (+r[6] > 0) {
         t.maxHp = 100;
         t.hp = +r[6];
-        t.sum = 1;
-      }
+      } else t.maxHp = t.hp = undefined;
+      if (r[7] !== undefined && r[7] !== '' && Number.isFinite(+r[7])) {
+        t.mm = 100;
+        t.mh = Math.max(0, Math.min(100, +r[7]));
+      } else t.mm = t.mh = undefined;
       return t;
     });
   if (Array.isArray(o.vA) && o.vA.length === 2 && Number.isFinite(+o.vA[0] + +o.vA[1]))
     s.varc = [Math.max(-7, Math.min(7, +o.vA[0] / 100)), Math.max(0, Math.min(6.2832, +o.vA[1] / 100))];
   s.ruins = rows(o.ru)
-    .filter(r => Number.isFinite(+r[0]) && Number.isFinite(+r[1]))
+    .filter(r => Number.isFinite(+r[0] + +r[1] + +r[2]) && TKEYS[+r[3]])
     .slice(0, 200)
-    .map(r => ({ id: 'ru' + r[0] + '_' + r[1], x: +r[0] / 10, z: +r[1] / 10 }));
+    .map(r => ({
+      id: +r[0],
+      x: +r[1] / 10,
+      z: +r[2] / 10,
+      type: TKEYS[+r[3]],
+      els: String(r[4] || '')
+        .split('')
+        .map(c => ELS[+c])
+        .filter(Boolean)
+        .slice(0, MAXEL * MAXLV),
+      wy: (+r[5] | 0) * WALLH,
+      auto: r[6] === '1'
+    }))
+    .filter(q => q.els.length);
+  {
+    // les orbes des mages : on garde le temps déjà écoulé chez nous s'il est proche de celui de l'hôte (le vol reste fluide)
+    const had = {};
+    for (const p of s.eproj || []) had[p.id] = p;
+    s.eproj = rows(o.ep)
+      .slice(0, 12)
+      .map(r => {
+        const id = parseInt(r[0], 36),
+          v = r.slice(1, 5).map(x => +x / 10),
+          el = ELS[+r[5]],
+          t = +r[6] / 100,
+          T = +r[7] / 100,
+          q = had[id];
+        if (!el || !Number.isFinite(id + t + T + v[0] + v[1] + v[2] + v[3]) || T <= 0) return null;
+        if (q && Math.abs(q.t - t) < 0.3) return q;
+        return { id, sx: v[0], sz: v[1], tx: v[2], tz: v[3], x: v[0], z: v[1], t, T, el, done: q ? q.done : 0 };
+      })
+      .filter(Boolean);
+  }
 }
 // l'état envoyé doit tenir dans la limite du salon :
 // 1) la file d'attente est résumée par groupes au lieu d'être jetée (le reste de la vague arrive toujours si l'hôte change) ;

@@ -29,7 +29,8 @@ function step(s, dt, inp) {
     for (const t of s.towers) if (t.hp <= 0) ruinOf(s, t);
     s.towers = s.towers.filter(t => !(t.hp <= 0));
   } // une défense de renfort détruite laisse une ruine à sa place
-  const SG = s.client ? [] : s.towers.filter(t => t.hp !== undefined);
+  const SG = s.client ? [] : s.towers.filter(t => t.hp !== undefined && t.tmpT === undefined);
+  for (const t of s.towers) if (t.hurt > 0) t.hurt -= dt;
   for (const t of SG) t.sgN = 0; // les défenses de renfort, seules à pouvoir être attaquées
   if (!s.client && s.towers.some(t => t.tmpT !== undefined)) {
     for (const t of s.towers) if (t.tmpT !== undefined) t.tmpT -= dt;
@@ -213,22 +214,28 @@ function step(s, dt, inp) {
         e.hp -= BAL.floodDps * (1 + 0.08 * (lvl(s, s.wave) - 1)) * (s.floodK || 1) * mult(FE, e.el, e.boss) * dt;
     } // Sanctuaire
     let sg = null;
-    if (SG.length && e.hp > 0 && !e.sea && !e.bur && e.k !== 'air' && e.k !== 'gra')
-      for (const t of SG)
-        if (t.hp > 0 && t.sgN < SIEGEN && Math.hypot(t.x - e.x, t.z - e.z) < SIEGER + (e.boss ? 1.5 : 0)) {
+    const sk = SIEGEK[e.boss ? 'b' : e.k];
+    if (SG.length && sk && e.hp > 0 && !e.sea && !e.bur && !(e.dsh > 0) && !(e.dvs > 0)) {
+      let bd = SIEGER + (e.boss ? 1.5 : 0);
+      for (const t of SG) {
+        const d = Math.hypot(t.x - e.x, t.z - e.z);
+        if (t.hp > 0 && t.sgN < SIEGEN && d < bd) {
           sg = t;
-          t.sgN++;
-          break;
+          bd = d;
         }
-    if (sg && !(e.stun > 0)) {
-      sg.hp -= SIEGED * (e.boss ? 4 : 1) * dt;
+      }
+      if (sg) sg.sgN++;
+    }
+    if (sg && !(e.stun > 0) && !(e.frz > 0)) {
+      hitTower(s, sg, SIEGED * sk * (e.boss ? 4 : 1) * dt);
       e.ang = Math.atan2(sg.x - e.x, sg.z - e.z);
-    } // il s'arrête et frappe la défense de renfort
+      if (Math.hypot(sg.x - e.x, sg.z - e.z) > 3.4) stepTo(s, e, sg.x, sg.z, e.sp * 0.7 * dt, 3.2); // il s'approche du muret
+    } // il s'arrête et frappe la défense (son muret d'abord)
     if (e.imm > 0) e.imm -= dt;
     let mv = 0;
     if (e.lift > 0) e.lift -= dt; // soulevé par le Vent (il est aussi étourdi le même temps : lift() le fait)
     if (e.stun > 0) e.stun -= dt;
-    else if (!hold && !sg) mv = e.sp * (e.slow > 0 ? 0.6 : 1) * dt;
+    else if (!hold && !sg && !(e.frz > 0)) mv = e.sp * (e.slow > 0 ? 0.6 : 1) * dt;
     if (e.slow > 0) e.slow -= dt;
     if (hold && e.hp > 0 && !(e.stun > 0)) {
       e.atk = (e.atk || 0) + dt;
@@ -275,7 +282,7 @@ function step(s, dt, inp) {
       e.gy = Math.hypot(e.x, e.z) > R_ISLE - 5 ? seaY(e.x, e.z, null) : -pd * WALLH;
       if (mv > 0) {
         const m2 = mv * BAL.fmK * (1 - BAL.pitSlow * pd),
-          ch = AH && !e.boss && ASSN[e.k] ? assTarget(s, e, AH, dt) : null;
+          ch = AH && !e.boss && (ASSN[e.k] || AGGR[e.k] || BRK[e.k]) ? aggTarget(s, e, AH, dt) : null;
         if (!(ch && chaseMove(s, e, ch, m2 * BAL.assSp))) {
           if (e.wp) wpMove(s, e, m2);
           else fieldMove(s, e, m2);
@@ -304,8 +311,9 @@ function step(s, dt, inp) {
       e.dz = q[3];
       e.rem = p.len - e.d;
     } // aérien ou foreur : en ligne droite de sa plage au cœur (V2.0 ; avant, le tracé d'un chemin)
-    e.bur = !e.sea && e.k === 'dig' && (e.d + e.id * 7) % 30 < 18 && e.rem > 10; // le foreur avance sous terre 18 m, ressort 12 m
+    e.bur = !e.sea && e.k === 'dig' && (e.d + e.id * 7) % 30 < 18 && e.rem > 10 && !(e.up > 0); // le foreur avance sous terre 18 m, ressort 12 m
     if (e.dx || e.dz) e.ang = Math.atan2(e.dx, e.dz);
+    if (!s.client) capStep(s, e, dt, AH); // la capacité de sa sorte (regles/capacites.js)
     if (e.k === 'ste' && !(e.rev > 0.4)) {
       if (Math.hypot(e.x - h0.x, e.z - h0.z) < (h0.el === 'bois' ? BAL.sylveSee : 9)) e.rev = 0.5;
       else
@@ -318,51 +326,7 @@ function step(s, dt, inp) {
         }
     }
     const ht = s.client ? h0 : heroNear(s, e, HS);
-    if (ht && !ht.down && e.hp > 0 && !e.bur && !(e.stun > 0)) {
-      e.ha = (e.ha || 0) - dt; // les ennemis s'en prennent au héros : tir pour le tireur et l'aérien, coup au contact pour les autres
-      if (e.ha <= 0) {
-        const dh = Math.hypot(e.x - ht.x, e.z - ht.z);
-        if (e.k === 'rng' && dh < BAL.mageR) {
-          e.ha = 2;
-          hurtHero(s, ht, 6);
-          s.events.push({ k: 'zap', x: e.x, z: e.z, el: e.el });
-        } else if (e.k === 'air' && dh < BAL.tirR) {
-          e.ha = 1.5;
-          hurtHero(s, ht, 3);
-          s.events.push({ k: 'zap', x: e.x, z: e.z, el: e.el });
-        } else if (e.k !== 'air' && dh < (e.boss ? rOf(e) + 2.5 : 4) && ht.y - (e.gy || 0) < 1.2) {
-          e.ha = e.boss ? 1.2 : 0.9;
-          const hd = (e.boss ? HBOSS[e.bt || 1] : HDMG[e.k] || 6) * (ht.el === 'terre' ? BAL.rocArmor - ht.m.pA : 1);
-          hurtHero(s, ht, hd);
-          if (ht.el === 'terre' && ht.m.voA && ht.m.spA2) {
-            // Roc Gardien (spA2) : il renvoie les coups. Chez un invité, l'interface le dit à l'hôte (action 'rf')
-            const rd = hd * BAL.gardRef * (1 + BAL.hDmgG * (lvl(s, s.wave) - 1));
-            if (s.client) s.events.push({ k: 'reflect', id: e.id, d: Math.round(rd) });
-            else hurtE(e, rd, true, true);
-            s.events.push({ k: 'refl', x: e.x, z: e.z });
-          }
-        }
-      }
-    } // perché sur un mur, on est hors de portée des coups
-    if (e.k === 'tank' && !s.client && e.hp > 0 && !(e.stun > 0)) {
-      e.sm = (e.sm === undefined ? BAL.smashCd * 0.6 : e.sm) - dt; // le tank met hors service la défense la plus proche
-      if (e.sm <= 0) {
-        let bt = null,
-          bd = BAL.smashR;
-        for (const t of s.towers) {
-          const d = Math.hypot(t.x - e.x, t.z - e.z);
-          if (d < bd && !(t.off > 0)) {
-            bd = d;
-            bt = t;
-          }
-        }
-        if (bt) {
-          e.sm = BAL.smashCd;
-          bt.off = BAL.smashT;
-          s.events.push({ k: 'smash', x: bt.x, z: bt.z });
-        } else e.sm = 0;
-      }
-    } // prêt dès qu'une défense passe à portée
+    if (ht && !ht.down && e.hp > 0 && !e.bur && !(e.stun > 0)) contactHit(s, e, ht, dt); // perché sur un mur, on est hors de portée des coups
     if ((e.fm || !e.tk ? e.rem <= 0.5 : e.d >= p.len - 0.5) && e.hp > 0) {
       e.hp = -1e9;
       e.leak = true;
@@ -371,6 +335,7 @@ function step(s, dt, inp) {
       if (e.bomb && !s.client) objEnd(s, false, 0);
     }
   }
+  projStep(s, dt); // les orbes des mages en vol
   // boss moyens et Big Boss (l'hôte décide, les invités recopient)
   if (!s.client)
     for (const e of s.enemies.slice()) {
@@ -439,7 +404,11 @@ function step(s, dt, inp) {
         z.zap = 0.5;
         const h = s.hero;
         if (Math.hypot(h.x - z.x, h.z - z.z) < z.r && h.y - (z.y || 0) < 1.2) hurtHero(s, h, FIREH);
-        for (const t of s.towers) if (Math.hypot(t.x - z.x, t.z - z.z) < z.r + 0.6) t.off = Math.max(t.off || 0, 0.7);
+        for (const t of s.towers)
+          if (Math.hypot(t.x - z.x, t.z - z.z) < z.r + 0.6) {
+            t.off = Math.max(t.off || 0, 0.7);
+            hitTower(s, t, 4); // les flammes rongent le muret, puis la défense
+          }
       }
       continue;
     } // flammes d'un Incendiaire
@@ -499,9 +468,11 @@ function step(s, dt, inp) {
             (b.zf && od > BAL.zephFar ? 1 + b.zf : 1) * // Zéphyr : plus fort de loin
             (b.sf && od > BAL.snipFar ? 1 + b.sf : 1) * // … et encore plus en Sniper
             (b.iso && isolated(s, e) ? 1 + b.iso : 1); // Volt Lame : une cible seule
+        const shk = shieldK(e, b.ox, b.oz); // le bouclier d'un tank : de face, le tir rebondit
+        if (shk < 1) s.events.push({ k: 'ricochet', x: e.x, y: cy, z: e.z });
         hurtE(
           e,
-          b.dmg * fallK(b) * (cr ? b.ck || BAL.critK : 1) * ef * far * (e.boss ? 1 + (b.bb || 0) : 1),
+          b.dmg * fallK(b) * (cr ? b.ck || BAL.critK : 1) * ef * far * (e.boss ? 1 + (b.bb || 0) : 1) * shk,
           !!b.ap,
           true
         );
@@ -688,7 +659,7 @@ function step(s, dt, inp) {
         g: gm,
         pot: pk > 0
       });
-      if (!s.client && (e.k === 'gol' || e.k === 'sem')) campDeath(s, e);
+      if (!s.client && (e.k === 'gol' || e.k === 'sem' || e.k === 'ecl')) campDeath(s, e);
       if (!s.client && e.psp && e.poi > 0) {
         let n = 0;
         for (const o of s.enemies)
@@ -721,19 +692,20 @@ function step(s, dt, inp) {
       return;
     }
     s.phase = 'prep';
+    repairAll(s); // défenses et murets réparés gratuitement au début de la vue du ciel
     s.next = genWave(s, s.wave + 1);
   }
 }
 // LES RÔLES DES ENNEMIS. L'assassin (le Furtif, l'Éclat) : un héros debout et au sol à BAL.assR m ou moins, il quitte sa route et fonce sur lui
 // pendant BAL.assT s, puis souffle BAL.assRest s. Il va tout droit et reprend sa route si un mur ou une colline le bloque.
 const ASSN = { ste: 1, ecl: 1 };
-function assTarget(s, e, hs, dt) {
+function assTarget(s, e, hs, dt, R0, T0, rest0) {
   if (e.crT > 0) {
     e.crT -= dt;
     return null;
   }
   let b = null,
-    bd = e.chT > 0 ? BAL.assR * 1.5 : BAL.assR;
+    bd = (R0 || BAL.assR) * (e.chT > 0 ? 1.5 : 1);
   for (const h of hs) {
     if (h.down > 0 || (h.y || 0) > 1.5) continue;
     const d = Math.hypot(h.x - e.x, h.z - e.z);
@@ -743,14 +715,14 @@ function assTarget(s, e, hs, dt) {
     }
   }
   if (!b) {
-    if (e.chT > 0) e.crT = BAL.assRest;
+    if (e.chT > 0) e.crT = rest0 || BAL.assRest;
     e.chT = 0;
     return null;
   }
-  if (!(e.chT > 0)) e.chT = BAL.assT;
+  if (!(e.chT > 0)) e.chT = T0 || BAL.assT;
   e.chT -= dt;
   if (e.chT <= 0) {
-    e.crT = BAL.assRest;
+    e.crT = rest0 || BAL.assRest;
     return null;
   }
   return b;

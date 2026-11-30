@@ -121,7 +121,7 @@ const RULES = {
         ],
         [
           'Les ennemis',
-          "Chacun a un rôle et un élément. Le rôle fait ce qu'il fait : le Combattant marche et frappe, le Tank encaisse et attire les tirs des défenses, l'Assassin (Furtif, Éclat) fonce sur un héros proche, le Tireur (Aérien) et le Mage tirent de loin, le Support aide les autres. L'élément ne fait que sa faiblesse."
+          'Chacun a un rôle, un élément et une capacité, toujours annoncée par une lueur et un temps d’arrêt : réagis. Combattant : se ramasse puis charge sur toi. Tank : bouclier de face (les tirs rebondissent, contourne-le) et écrasement d’une défense. Aérien : pique sur toi. Foreur : s’enfouit, puis surgit sous une défense. Furtif : invisible au-delà de 12 m, frappe dans le dos. Mage : lance une orbe lente, esquive-la. Incendiaire : ses flammes rongent les défenses. Soigneur : soigne les autres, vise-le en premier. Brouilleur : éteint les défenses voisines. Golem : écrase les défenses. Éclat : explose à sa mort. Semeur : plante des graines. Tourbillon : te repousse. Un ennemi qui passe près de toi s’en prend à toi avant de reprendre sa route. L’élément, lui, ne fait que sa faiblesse.'
         ],
         [
           'Voie et ultime',
@@ -169,7 +169,11 @@ const RULES = {
           'Renfort',
           "Deux appuis sur le bouton Renfort, en haut de l'arc : trois défenses gratuites de ton élément, toutes les " +
             SUMCD +
-            ' secondes. Elles seules peuvent être détruites, et laissent une ruine.'
+            ' secondes. Elles ont des points de vie (260) et laissent une ruine si elles tombent.'
+        ],
+        [
+          'Défenses attaquables et murets',
+          'Toute défense a des points de vie (selon son type et son niveau) et vient avec un muret offert, à la couleur de son élément : les ennemis qui l’attaquent doivent d’abord le casser. Le muret ne gêne ni toi ni leur chemin. Entre deux vagues, défenses et murets abîmés sont réparés gratuitement. Une défense détruite laisse une ruine : dans la vue du ciel, touche-la pour la reconstruire à moitié prix (même type, même niveau, même élément).'
         ],
         [
           'Les bonus',

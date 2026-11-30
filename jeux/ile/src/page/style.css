@@ -2278,3 +2278,23 @@ button:focus-visible {
   background: rgba(5, 18, 25, 0.88);
   font-size: 16px;
 }
+
+/* V3.2 : reconstruire une ruine, depuis la vue du ciel */
+#cRebuild {
+  position: absolute;
+  left: 50%;
+  bottom: 74px;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 2px solid #ffcf5a;
+  background: rgba(8, 28, 38, 0.92);
+  color: #ffe9a8;
+  font: 700 15px sans-serif;
+  pointer-events: auto;
+}
+#cRebuild.poor {
+  border-color: #ff6b5a;
+  color: #ffb3a8;
+}

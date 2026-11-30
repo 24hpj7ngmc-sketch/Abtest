@@ -67,21 +67,44 @@ const SHOTM = { mortier: 'shot.bomb', canon: 'shot.ball', archer: 'shot.arrow' }
 function viewsTick(dt, now, h) {
   if (ghost.visible) ghostSet(placeType, elOf(h));
   sync(views.ru, sim.ruins || [], ruinView, () => {});
+  sync(views.ep, sim.eproj || [], orbView, (p, v) => {
+    v.position.set(p.x, 1.8 + Math.sin((p.t / p.T) * 3.14) * 2.2, p.z);
+  }); // les orbes des mages
   sync(views.t, sim.towers, towerGroup, (t, v) => {
     const u = v.userData;
-    if (t.maxHp) {
+    // le muret offert : à la hauteur de ce qui lui reste ; cassé, il disparaît
+    if (t.mm) {
+      const mk = t.mh > 0 ? (t.mh < t.mm * 0.5 ? 2 : 1) : 0;
+      if (u.mk !== mk) {
+        u.mk = mk;
+        if (u.mur) {
+          v.remove(u.mur);
+          u.mur = null;
+        }
+        if (mk) {
+          u.mur = murView(t.els[0], mk === 2);
+          v.add(u.mur);
+        }
+      }
+      if (u.mur) u.mur.scale.y = 0.55 + 0.45 * Math.max(0, Math.min(1, t.mh / t.mm));
+    } else if (u.mur) {
+      v.remove(u.mur);
+      u.mur = null;
+      u.mk = undefined;
+    }
+    const dmg = t.maxHp && (t.hp < t.maxHp - 0.5 || (t.mm && t.mh < t.mm - 0.5));
+    if (t.maxHp && dmg) {
       if (!u.hpB) {
-        u.hpB = new THREE.Sprite(
-          new THREE.SpriteMaterial({ map: hpTex(), color: 0x7ddc8a, depthTest: false, transparent: true })
-        );
-        u.hpB.position.y = u.signY ? u.signY - 9.9 : 3.4;
+        u.hpB = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x7ddc8a, depthTest: false, transparent: true }));
+        u.hpB.position.y = 3.8;
         u.hpB.renderOrder = 5;
         v.add(u.hpB);
       }
-      const k = Math.max(0.03, Math.min(1, t.hp / t.maxHp));
-      u.hpB.scale.set(3 * k, 0.34, 1);
+      const k = Math.max(0.03, Math.min(1, (t.hp + (t.mh || 0)) / (t.maxHp + (t.mm || 0))));
+      u.hpB.scale.set(3.4 * k, 0.42, 1);
       u.hpB.material.color.setHex(k < 0.35 ? 0xff5a4a : k < 0.7 ? 0xffcf5a : 0x7ddc8a);
-    } // barre de vie d'une défense de renfort
+    } else if (u.hpB) u.hpB.visible = false; // barre de vie : seulement quand la défense (ou son muret) est abîmée
+    if (u.hpB && dmg) u.hpB.visible = true;
     if (u.lvl !== t.els.length) {
       const n = towerGroup(t);
       scene.remove(v);
