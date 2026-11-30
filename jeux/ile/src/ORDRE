@@ -16,6 +16,7 @@ regles/bots-chantier.js
 regles/bots.js
 regles/boucle.js
 regles/ciel.js
+regles/bourses.js
 regles/auto.js
 regles/reseau.js
 @/sim

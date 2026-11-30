@@ -2278,3 +2278,87 @@ button:focus-visible {
   background: rgba(5, 18, 25, 0.88);
   font-size: 16px;
 }
+
+/* V3.2 : « Retour en jeu » et l'or des coéquipiers dans le ciel ; en jeu, le compte à rebours de la préparation avec « Vue du ciel » et « Prêt » */
+#cBack {
+  position: absolute;
+  right: 0;
+  top: 72px;
+  min-height: 32px;
+  padding: 3px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--gold);
+  border-color: var(--gold);
+  pointer-events: auto;
+}
+#cMates {
+  position: absolute;
+  right: 0;
+  top: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+  pointer-events: none;
+}
+#cMates[hidden],
+#cDown[hidden] {
+  display: none;
+}
+#cMates i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+#cMates b {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+#cDown {
+  position: absolute;
+  right: 0;
+  top: 76px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 6px 8px;
+  font: 700 13px var(--display);
+  color: var(--gold);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+}
+#cDown.hurry {
+  border-color: #ff6b5a;
+  color: #ff8b7a;
+}
+#cDown .cdb {
+  display: flex;
+  gap: 6px;
+}
+#cDown button {
+  flex: 1;
+  min-height: 34px;
+  padding: 0 10px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--fg);
+  font: 700 13px var(--display);
+}
+#cDown #cdRdy {
+  background: var(--gold);
+  color: #10202a;
+}
+#cDown #cdRdy.on {
+  background: #7cf07a;
+}
