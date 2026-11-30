@@ -1,4 +1,4 @@
-# Dernier Toit dans le lobby — le contrat (V4.1, complété en V4.2, V4.3, V4.8, V4.9, V5.7, V5.8, V5.9 et V6.0)
+# Dernier Toit dans le lobby — le contrat (V4.1, complété en V4.2, V4.3, V4.8, V4.9, V5.7, V5.8, V5.9, V6.0 et V6.4)
 
 Dernier Toit se branche au lobby **sans mélanger son code à celui du lobby** : le lobby colle un seul fichier, `dt-pour-lobby.js`
 (fait par `build.py`), et le jeu tourne dans une iframe par-dessus l'île. Ainsi :
@@ -51,6 +51,11 @@ DernierToit.fermer(); // retirer le jeu sans attendre le joueur (aucun « fin »
   propre à Dernier Toit, gardée par le jeu pour l'arbre de l'immeuble) ;
 - `sansFin` : toujours faux depuis la V6.3 (plus de « Continuer sans fin » ; le champ reste pour ne pas casser le contrat) ;
 - « Rejouer » à l'écran de fin relance une partie dans l'iframe : un `fin` par partie, à récompenser chacun.
+
+## V6.4 : saut auto, pings (deux ajouts facultatifs)
+- `opts.sautAuto` (booléen, V15.1) : lu par le jeu ; **absent = vrai** (la page seule aussi) ; seul `false` coupe le saut auto. Annoncé dans `DernierToit.accepte` (`'sautAuto'`). Le jeu ne le change pas en cours de partie.
+- Les pings passent par l'état publié `etat(d)` : champ **facultatif** `d.p.pg = { n, t, x, y, z }` (même forme que la présence du lobby : `n` entier qui monte à chaque ping, `t` parmi `ici`, `arrive`, `aide`, `danger`, `attaque`, `repli`, `x, y, z` le point du monde du toit en mètres, une décimale), gardé 7 s dans l'état puis absent. À la réception (`pairs[i].etat.p.pg`) tout est vérifié (type connu, nombres finis de moins de 2000, 12 pings au plus). Une version plus ancienne l'ignore. Rien à faire pour le lobby : le facteur transporte déjà `etat`.
+- Le déplacement est celui de `MARCHE` (voir `NOTES.md`) : accroupi 2,1, marche 4,3, sprint 7,2 m/s, saut d'environ 1 m ; ni élan ni coup d'accélération.
 
 ## V6.2 : l'écran de jeu sur le modèle commun ATH (le contrat ne change pas)
 Rien de nouveau dans `opts` ni dans les messages. Pour le lobby : `opts.armes` remplit maintenant le **sélecteur d'armes** (toutes les armes possédées, changeables en pleine partie, plus la Masse) ; `opts.arme` reste l'arme de départ. `opts.bonus.balles` / `bonus.heros` valent pour toute arme tenue (pas seulement celle du portail) ; seul `bonus.niveaux.arme` n'est lié qu'à l'arme du portail (écran de fin). Présence du multi : le champ facultatif `p.hp` (vie en pour cent, déjà publié) alimente la liste des alliés.
