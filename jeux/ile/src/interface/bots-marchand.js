@@ -234,6 +234,8 @@ function netTick(dt) {
         o.pitch = Math.max(-1.3, Math.min(1.3, q[4]));
         o.inp.fire = !!pr.f;
         o.down = !!pr.d;
+        o.nm = typeof p.nom === 'string' ? p.nom : ''; // V3.5 : son pseudo (étiquette), et son ping éventuel
+        pgRecu(p.peer, pr.pg, o);
         if (Array.isArray(pr.hl) && pr.hl.slice(0, 5).every(Number.isFinite)) {
           const first = net.hlSeen[p.peer] === undefined,
             nw = net.hlSeen[p.peer] !== pr.hl[0];
@@ -270,7 +272,11 @@ function netTick(dt) {
           net.seen[p.peer] = mx;
         }
       }
-      for (const k in sim.others) if (!here[k] && !sim.others[k].bot) delete sim.others[k];
+      for (const k in sim.others)
+        if (!here[k] && !sim.others[k].bot) {
+          delete sim.others[k];
+          delete PG.last[k];
+        }
       net.pubT += dt;
       if (net.pubT > 0.08) {
         net.pubT = 0;
@@ -289,6 +295,7 @@ function netTick(dt) {
             hm: HK.map(k => sim.m[k]),
             rd: sim.phase === 'prep' && ciel.me ? ciel.rw || 0 : 0
           };
+        pa.pg = PG.cur; // V3.5 : mon ping en cours (7 s), sinon null
         armPres(pa);
         if (net.host && play.length) {
           pa.rl = TREES.run.nodes.map(n => sim.run[n.id] || 0).join('');

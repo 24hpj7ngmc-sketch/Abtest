@@ -33,6 +33,7 @@ Le jeu est une seule page, assemblée par `build.py` à partir des fichiers ci-d
 - `interface/arsenal.js` : Tes armes dans la partie : le choix de 3 armes et de leur élément au début, le marchand d'armes, les effets des améliorations à l'écran, et ce que le multi en dit.
 - `interface/modes.js` : Le mode de tir (bouton, auto, auto sur cible), le mode de jeu reçu du lobby, et le mode dev de la partie.
 - `interface/ath.js` : le modèle commun de l'écran de jeu (copie de `atelier/ath/ath.js`, on ne la modifie pas ici : voir `atelier/ath/LISEZMOI.md`). Il tient mini-carte, bandeau, alertes, barre d'outils, sélecteur d'armes, joystick, vie, coin de commandes, visée et caméra au doigt.
+- `interface/marche.js` : le déplacement commun (copie de `atelier/commun/marche.js`, `MARCHE`, on ne la modifie pas ici) ; assemblé en tête du bloc `@sim` car `heroStep` s'en sert (vitesse, direction, saut, gravité, œil) ; `interface/boucle.js` lui demande le sprint et le saut auto.
 - `interface/hud.js` : l'état de la partie côté page (sim, outil en main), la création de l'ATH (`ath`), ce que la partie écrit dans ses cases (bandeau, boutons, alliés), la roulette des éléments, les entrées.
 - `interface/commandes.js` : ce que la partie fait des commandes du coin : Tir (la visée glissée, le coup du sniper au relâcher), Sneak, Compétence, Ultime, Renfort, bouton libre.
 - `interface/tutoriel.js` : Le tutoriel pas à pas de L'Île des Cinq : une vraie partie guidée, cœur invincible.
@@ -45,6 +46,7 @@ Le jeu est une seule page, assemblée par `build.py` à partir des fichiers ci-d
 - `interface/guide.js` : Le Guide partout : le panneau commun (#guideV), la fiche « Règles » de L'Île des Cinq et ses cinq onglets, le Guide près du cœur.
 - `interface/reperes.js` : Repères à l'écran : nombres qui s'envolent, triangles et flèches vers les ennemis hors du champ.
 - `interface/ciel.js` : La vue du ciel entre deux vagues : la caméra monte façon Clash of Clans, on pose, on améliore, on mure et on creuse au doigt, puis « Prêt ».
+- `interface/pings.js` : le multi agréable (V3.5) : pings (`pingEnvoi`, `pgRecu`, champ `pg` de l'état multi), pseudos et pings projetés à l'écran (`multiAth`, `projMonde`), joueurs de la mini-carte et de la grande carte (`carteJoueurs`, `joueursListe`).
 - `interface/boucle.js` : La boucle de la page : resize, frame() (une image : entrées, règles, affichage, HUD), démarrage.
 
 ## Les sons (`src/sons/`)

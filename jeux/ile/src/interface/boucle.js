@@ -31,12 +31,10 @@ function frame(now) {
     if (tuto && running && !ov()) tutoTick(h);
     if (running && (!ov() || net.n > 1)) {
       const mag = Math.hypot(joy.f, joy.r);
-      // sprint : joystick tenu à fond vers l'avant
-      if (mag > 0.96 && joy.f > 0.5) joy.full += dt;
-      else joy.full = 0;
+      // sprint : joystick tenu à fond vers l'avant (déplacement commun, MARCHE)
       inp.f = joy.f;
       inp.r = joy.r;
-      inp.sprint = joy.full > 0.3;
+      inp.sprint = MARCHE.sprint(joy, dt, !!inp.sneak);
       const fm = fireMode();
       if (fireQ && now - fireQT > 900) {
         fireQ = false;
@@ -52,22 +50,26 @@ function frame(now) {
       const cdB = sim.hero.cd;
       inp.jump = jumpQ;
       jumpQ = false; // arme à lunette : le coup part au relâcher de Tir
-      // saut auto (réglage « Saut auto » dans la carte) : en avançant contre une marche d'un bloc (mur, colline), le héros saute tout seul. Deux blocs : il grimpe déjà en poussant. Pas accroupi, pas en vol.
-      if (save.aj && !inp.jump && !inp.sneak && !flying() && mag > 0.3) {
-        const hh = sim.hero;
-        if (!(hh.down > 0) && hh.y <= topAt(sim, hh.x, hh.z) + 0.01) {
-          const cy = Math.cos(hh.yaw),
-            sy = Math.sin(hh.yaw),
-            dx = (-sy * joy.f + cy * joy.r) / mag,
-            dz = (-cy * joy.f - sy * joy.r) / mag;
-          for (const d of [1, 1.9]) {
-            const r = topAt(sim, hh.x + dx * d, hh.z + dz * d) - hh.y;
-            if (r > 0.3 && r <= WALLH + 0.05) {
-              inp.jump = true;
-              break;
-            }
-          }
-        }
+      // saut auto (réglage « Saut auto » dans la carte, oui au départ) : MARCHE.sautAuto. En avançant contre un bloc (mur, colline) d'une marche à 1,65 m, le héros saute tout seul. Deux blocs : il grimpe déjà en poussant. Pas accroupi, pas en vol.
+      if (!inp.jump && !(sim.hero.down > 0)) {
+        const hh = sim.hero,
+          mag2 = Math.hypot(joy.f, joy.r),
+          cy = Math.cos(hh.yaw),
+          sy = Math.sin(hh.yaw),
+          dx = mag2 ? (-sy * joy.f + cy * joy.r) / mag2 : 0,
+          dz = mag2 ? (-cy * joy.f - sy * joy.r) / mag2 : 0,
+          ici = topAt(sim, hh.x, hh.z);
+        if (
+          MARCHE.sautAuto({
+            actif: save.aj,
+            accroupi: !!inp.sneak,
+            vol: flying(),
+            auSol: hh.y <= ici + 0.01,
+            mag: mag2,
+            haut: d => topAt(sim, hh.x + dx * d, hh.z + dz * d) - ici
+          })
+        )
+          inp.jump = true;
       }
       inp.fly = flying();
       inp.up = inp.fly && jumpHeld;
@@ -620,6 +622,7 @@ function frame(now) {
     ath.pad('comp', { cd: h.ab > 0, sous: h.ab > 0 ? Math.ceil(h.ab) + ' s' : 'prête' });
     ath.pad('extra', { cd: h.sm > 0, sous: h.sm > 0 ? Math.ceil(h.sm) + ' s' : 'prêt' });
     ath.tic();
+    multiAth(now); // V3.5 : bouton Ping, pseudos et pings
     cielTick(dt, now); // la vue du ciel entre deux vagues (interface/ciel.js) : après la vue normale, avant le rendu
     if (toastT > 0) {
       toastT -= dt;

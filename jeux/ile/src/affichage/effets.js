@@ -231,10 +231,13 @@ function mateView(o) {
     m = mdlOf('hero.avatar', Object.assign(elCtx(ce), { hero: o.el }), o.el + '|' + ce),
     pr = m.userData.prep;
   g.add(m);
-  const l = label(EL[o.el].hero + (o.bot ? ' · bot' : ''), elc(ce));
-  l.scale.set(3.4, 0.85, 1);
-  l.position.y = (pr.labelY || pr.max[1] * (pr.scale || 1)) + 0.55;
-  g.add(l);
+  if (o.bot) {
+    // V3.5 : un vrai joueur a son pseudo HTML (ATH.pseudos, visible partout) ; seule l'étiquette 3D d'un bot reste
+    const l = label(EL[o.el].hero + ' · bot', elc(ce));
+    l.scale.set(3.4, 0.85, 1);
+    l.position.y = (pr.labelY || pr.max[1] * (pr.scale || 1)) + 0.55;
+    g.add(l);
+  }
   g.userData = { mdl: m, px: o.x, pz: o.z, w: 0 };
   scene.add(g);
   return g;

@@ -63,6 +63,7 @@ const ath = ATH.creer($('stage'), {
     libre: padFree,
     arme: gameWeap,
     outil: id => setTool(id || 'pistolet'),
+    ping: pingEnvoi,
     minicarte: () => {
       if (!running) return;
       quitArm = false;

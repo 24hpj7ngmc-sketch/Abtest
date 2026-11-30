@@ -1,7 +1,7 @@
 #!/bin/sh
 # SÉRIE RAPIDE de L'Île des Cinq (≈ 1 à 2 min) : ./vite.sh — à lancer après chaque petit changement.
 # Couvre : syntaxe et assemblage, mise en forme, commentaires avalés, noms manquants, règles identiques (simulation de référence),
-# le jeu seul (démarrage), le contrat avec le lobby (runpartie + le fichier à coller runpont), le multi de base (runmulti), les armes et l'ATH en partie (runjeu).
+# le jeu seul (démarrage), le contrat avec le lobby (runpartie + le fichier à coller runpont), le multi de base (runmulti), le multi agréable (runmultiping : pseudos, pings, saut auto), les armes et l'ATH en partie (runjeu).
 # La série complète (tous les chantiers) : ./tout.sh
 T=/tmp/ile-$(basename "$(dirname "$(dirname "$PWD")")")-vite; mkdir -p "$T"; export ILE_TMP="$T"
 ./mktest.sh | tail -1
@@ -12,4 +12,4 @@ for t in run1 runpartie runjeu; do (node tests/$t.js > $T/$t.log 2>&1; echo "$t 
 (rm -f $T/sim.txt; python3 outils/simbal.py >/dev/null && node $T/sim_new.js > $T/sim.txt 2>&1; cmp -s $T/sim.txt tests/sim-ref.out && echo "règles : simulation identique à la référence" || echo "règles : LA SIMULATION A CHANGÉ (diff $T/sim.txt tests/sim-ref.out)") &
 wait
 # le fichier à coller et le multi (deux téléphones simulés) : l'un après l'autre, leurs délais ratent quand la machine est chargée
-for t in runpont runmulti; do node tests/$t.js > $T/$t.log 2>&1; echo "$t : $(grep -c '^RATÉ' $T/$t.log) raté(s) · $(grep -i 'erreurs' $T/$t.log | tail -1 | cut -c1-90)"; done
+for t in runpont runmulti runmultiping; do node tests/$t.js > $T/$t.log 2>&1; echo "$t : $(grep -c '^RATÉ' $T/$t.log) raté(s) · $(grep -i 'erreurs' $T/$t.log | tail -1 | cut -c1-90)"; done

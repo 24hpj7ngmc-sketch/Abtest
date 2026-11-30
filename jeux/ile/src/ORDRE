@@ -4,6 +4,7 @@
 #   @gfx : l'atelier 3D (gfx/kit.js, gfx/models/*.js, puis dt/mains.js et dt/photos.js venus de Dernier Toit)
 # L'ordre compte : un fichier peut se servir de ce qui est déclaré au-dessus de lui dès son chargement.
 @sim
+interface/marche.js
 regles/tables.js
 regles/carte.js
 regles/terrassement.js
@@ -51,5 +52,6 @@ interface/carte.js
 interface/guide.js
 interface/reperes.js
 interface/ciel.js
+interface/pings.js
 interface/boucle.js
 @ferme

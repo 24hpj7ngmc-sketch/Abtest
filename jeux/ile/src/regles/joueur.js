@@ -209,14 +209,21 @@ function heroStep(s, h, inp, dt, move) {
     fz = -Math.cos(h.yaw);
   if (move) {
     h.sprint = !!inp.sprint && !inp.sneak;
-    const sp =
-        (inp.sneak ? 4 : h.sprint ? 14.5 * (1 + m.hSprint) * (h.el === 'elec' ? BAL.voltSprint : 1) : 9) * (1 + m.hSpd),
-      rx = Math.cos(h.yaw),
-      rz = -Math.sin(h.yaw);
-    const fl = inp.fly ? 2.2 : 1,
-      fc = 1;
-    const mx = (fx * inp.f * fc + rx * inp.r) * sp * fl * dt,
-      mz = (fz * inp.f * fc + rz * inp.r) * sp * fl * dt,
+    // V3.5 : la vitesse, la direction, le saut, la gravité et l'œil sont ceux du déplacement commun (interface/marche.js, MARCHE) : mêmes chiffres qu'avant pour l'Île
+    const vw = MARCHE.voulu(
+        h.yaw,
+        inp.f,
+        inp.r,
+        MARCHE.vitesse({
+          sprint: h.sprint,
+          accroupi: !!inp.sneak,
+          vol: !!inp.fly,
+          bonus: m,
+          multSprint: h.el === 'elec' ? BAL.voltSprint : 1
+        })
+      ),
+      mx = vw.x * dt,
+      mz = vw.z * dt,
       hit = (x, z) =>
         !inp.fly && (topAt(s, x, z) > h.y + 0.3 || (SOLID !== null && SOLID(x, z, h.y) && !SOLID(h.x, h.z, h.y)));
     if (!hit(h.x + mx, h.z + mz)) {
@@ -245,20 +252,20 @@ function heroStep(s, h, inp, dt, move) {
       h.y = Math.max(0, Math.min(160, h.y + ((inp.up ? 1 : 0) - (inp.down ? 1 : 0)) * 16 * dt));
     } else {
       const gr = topAt(s, h.x, h.z);
-      if (inp.jump && h.y <= gr + 0.01) h.vy = 9.2 * Math.sqrt(1 + m.hJump);
       if (climb) {
         h.vy = 0;
         h.y += BAL.climbSp * dt;
       } else {
-        h.vy -= 22 * dt;
-        h.y += h.vy * dt;
+        const w = MARCHE.vertical({ y: h.y, vy: h.vy }, gr, dt, inp.jump, m.hJump);
+        h.y = w.y;
+        h.vy = w.vy;
       }
       if (h.y <= gr) {
         h.y = gr;
         h.vy = 0;
       }
     } // le dessus d'un mur est un sol
-    h.eye += ((inp.sneak ? 1.1 : 1.7) - h.eye) * Math.min(1, dt * 12);
+    h.eye = MARCHE.oeil(h.eye, !!inp.sneak, dt);
   }
   h.cd -= dt;
   h.ab = Math.max(0, h.ab - dt);

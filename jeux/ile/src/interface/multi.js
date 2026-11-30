@@ -110,6 +110,7 @@ if (MULTI.actif) {
           sameTab: false,
           kind: 'viewer',
           guest: true,
+          nom: o.nom,
           presence: o.etat
         }))
       )
@@ -120,7 +121,17 @@ if (MULTI.actif) {
     const out = [];
     for (const o of Array.isArray(m.liste) ? m.liste.slice(0, 8) : []) {
       if (!o || typeof o !== 'object' || typeof o.id !== 'string' || !o.id || o.id.length > 80) continue;
-      out.push({ id: o.id, etat: o.etat && typeof o.etat === 'object' && !Array.isArray(o.etat) ? o.etat : {} });
+      out.push({
+        id: o.id,
+        nom:
+          typeof o.nom === 'string'
+            ? o.nom
+                .replace(/[\u0000-\u001f<>]/g, '')
+                .trim()
+                .slice(0, 16)
+            : '', // V3.5 : le pseudo, pour les étiquettes
+        etat: o.etat && typeof o.etat === 'object' && !Array.isArray(o.etat) ? o.etat : {}
+      });
     }
     MULTI.liste = out;
     if (m.moi && typeof m.moi === 'object' && typeof m.moi.id === 'string' && m.moi.id)

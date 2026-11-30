@@ -45,6 +45,7 @@ Tout est facultatif. Une valeur absente ou abîmée est remplacée par le régla
 - `bonus.prep` : `{ mods: { hDmg, hHp }, noms: ['affûtage +10 %'] }`. Les préparatifs du village. Appliqués à la **première partie** seulement.
 - `bonus.or` : une bourse d'or de départ (5 000 au plus), première partie seulement.
 - `gains` : le barème du lobby, `{ or, ecl, orBoss, eclBoss, orWin, eclWin, rangs: [1, 1.25, 1.5, 2] }`. Le jeu ne paie rien : il s'en sert pour l'onglet « Ce que ça rapporte » de sa fiche de règles.
+- `sautAuto` : vrai ou faux (V3.5), le réglage « Saut auto » du lobby ; **absent : oui**. Il l'emporte sur `reglages.aj` (qui reste lu seul pour un lobby plus ancien).
 - `reglages` : `{ snd, fire, aj, devOpt }`. Son coupé (`snd: false`), mode de tir (`'btn' | 'auto' | 'cible'`), saut auto, options du mode dev.
 - `multi` : `{ nom, depuis, max }`. Présent, il allume la partie à plusieurs. `max` est la taille permise de l'état, en caractères de JSON (défaut 3 000).
 - `encoche` : `{ haut, bas, gauche, droite }` en pixels. Si elle manque, le pont la mesure dans la page du lobby.
@@ -73,6 +74,7 @@ Le jeu ne voit pas le réseau : le lobby fait le facteur, comme pour Dernier Toi
 - Jeu → lobby : `etat(d)`, à publier tel quel dans le salon.
 - Lobby → jeu : `IleDesCinq.pairs(liste, moi)`, dix fois par seconde, avec les **autres** joueurs qui sont dans ce jeu : `[{ id, nom, heros, rang, depuis, etat }]`, et `moi = { id, nom, depuis }`.
 - Le jeu choisit seul son hôte (la partie la plus ancienne), recopie son état, lui envoie ses actions, et reprend la partie si l'hôte s'en va.
+- **V3.5, pings** : l'état que le jeu envoie (message `etat`) porte un champ facultatif `pg` = `{ n, t, x, y, z }` (même forme qu'au lobby : `n` entier qui monte à chaque ping, `t` ∈ `ici arrive aide danger attaque repli`, point du monde en mètres) pendant 7 s, puis `null`. Le jeu lit celui des autres dans l'`etat` de `pairs` (contrôles : `n` entier, `t` connu, nombres finis de moins de 2000, 12 pings au plus). Le lobby n'a rien à faire d'autre que de passer l'état tel quel ; le jeu lit aussi `nom` de chaque pair de `pairs` pour son pseudo. Une version plus ancienne ignore `pg`.
 - Tout ce qui vient de `pairs` vient d'autres téléphones : le jeu vérifie chaque valeur et n'en écrit aucune comme du HTML.
 
 ## Les tables

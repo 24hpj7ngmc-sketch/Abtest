@@ -223,24 +223,9 @@ function drawMini(mg, px, big) {
     mg.arc(X(sim.obj.x), Z(sim.obj.z), sim.obj.k === 'zone' ? 7 : 4, 0, 7);
     mg.stroke();
   }
-  const h = sim.hero;
-  mg.save();
-  mg.translate(X(h.x), Z(h.z));
-  mg.rotate(-h.yaw);
-  mg.fillStyle = '#fff';
-  mg.strokeStyle = '#10202a';
-  mg.lineWidth = 2;
-  mg.beginPath();
-  mg.moveTo(0, -10);
-  mg.lineTo(7, 8);
-  mg.lineTo(0, 4);
-  mg.lineTo(-7, 8);
-  mg.closePath();
-  mg.fill();
-  mg.stroke();
-  mg.restore();
   for (const k in sim.others) {
     const o = sim.others[k];
+    if (!o.bot) continue; // les vrais joueurs sont dessinés par ATH.dessineJoueurs (plus bas) ; les bots restent de simples ronds
     mg.fillStyle = elc(elOf(o));
     mg.strokeStyle = '#fff';
     mg.lineWidth = 1.5;
@@ -248,7 +233,8 @@ function drawMini(mg, px, big) {
     mg.arc(X(o.x), Z(o.z), 4.5, 0, 7);
     mg.fill();
     mg.stroke();
-  } // coéquipiers
+  }
+  carteJoueurs(mg, X, Z, big); // moi (flèche blanche), les autres joueurs (leur couleur, leur initiale) et les pings
   if (big) {
     mg.font = '700 7px sans-serif';
     mg.textAlign = 'center';

@@ -13,11 +13,12 @@ const {chromium}=require('playwright');const path=require('path');
    let top=0;for(let t=0;t<ms;t+=60){await p.waitForTimeout(60);top=Math.max(top,await G(()=>__g().sim.hero.y));}
    await p.evaluate(()=>{document.getElementById('game').dispatchEvent(new PointerEvent('pointerup',{pointerId:7,bubbles:true}));});await p.waitForTimeout(200);return top;};
  const reset=()=>G(()=>{const h=__g().sim.hero;h.x=20;h.z=10;h.yaw=0;h.pitch=0;h.y=0;h.vy=0;});
- ok('saut auto coupé par défaut',await G(()=>!__g().save.aj));
- let top=await push(1500),z=await G(()=>__g().sim.hero.z);ok('sans saut auto : le héros bute contre le mur (z = '+z.toFixed(1)+', hauteur max '+top.toFixed(2)+' m)',z>3&&top<.3);
- await reset();await tap('#mini');ok('option « Saut auto » dans la carte',(await p.locator('#mapOpt [data-a=aj]').innerText()).replace(/\s+/g,' ')==='Saut auto non');await tap('#mapOpt [data-a=aj]');
- ok('option passée à oui et gardée en mémoire',(await p.locator('#mapOpt [data-a=aj]').innerText()).includes('oui')&&await G(()=>__g().save.aj===true&&window.__msgs.some(m=>m.ile==='reglages'&&m.aj===true)));await tap('#mapOpt [data-a=close]');
- top=await push(1500);z=await G(()=>__g().sim.hero.z);ok('avec saut auto : le héros saute le mur tout seul (z = '+z.toFixed(1)+', hauteur max '+top.toFixed(2)+' m)',z<1.5&&top>1.5);
+ ok('saut auto activé par défaut (V3.5)',await G(()=>__g().save.aj===true));
+ let top=await push(1500),z=await G(()=>__g().sim.hero.z);ok('par défaut : le héros saute le mur tout seul (z = '+z.toFixed(1)+', hauteur max '+top.toFixed(2)+' m)',z<1.5&&top>1.5);
+ await reset();await tap('#mini');ok('option « Saut auto » dans la carte',(await p.locator('#mapOpt [data-a=aj]').innerText()).replace(/\s+/g,' ')==='Saut auto oui');await tap('#mapOpt [data-a=aj]');
+ ok('option passée à non et gardée en mémoire',(await p.locator('#mapOpt [data-a=aj]').innerText()).includes('non')&&await G(()=>__g().save.aj===false&&window.__msgs.some(m=>m.ile==='reglages'&&m.aj===false)));await tap('#mapOpt [data-a=close]');
+ top=await push(1500);z=await G(()=>__g().sim.hero.z);ok('sans saut auto : le héros bute contre le mur (z = '+z.toFixed(1)+', hauteur max '+top.toFixed(2)+' m)',z>3&&top<.3);
+ await reset();await tap('#mini');await tap('#mapOpt [data-a=aj]');await tap('#mapOpt [data-a=close]');
  // accroupi : pas de saut auto
  await reset();await G(()=>{__g().inp.sneak=true;});top=await push(1500);z=await G(()=>__g().sim.hero.z);ok('accroupi : pas de saut auto (z = '+z.toFixed(1)+')',z>3&&top<.3);await G(()=>{__g().inp.sneak=false;});
  // ---- petits boutons : deux appuis
