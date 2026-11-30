@@ -224,6 +224,7 @@ function avMake(el, ee, aw) {
     vis,
     gun,
     ix: 0,
+    top: (pr.labelY || (pr.max ? pr.max[1] * (pr.scale || 1) : 2)) + 0.25,
     exT: -1,
     x: 0,
     y: 0,
@@ -499,6 +500,7 @@ function lobNet(dt) {
         q.slice(0, 4).every(Number.isFinite);
     const nm = nmClean(pr.nm);
     LN.list.push({ nm, el, ee, st: pr.st, here: on, host: !mineFirst && p === host });
+    if (on) lobPgRecu(p, pr, nm || EL[el].hero, now);
     if (!on || !LB.on) continue;
     here[p.peer] = 1;
     let o = LN.av[p.peer];
@@ -518,6 +520,10 @@ function lobNet(dt) {
       o.yaw = old ? old.yaw : q[3];
       if (old) o.w = old.w;
     }
+    o.nm = nm || EL[el].hero;
+    o.id = p.peer;
+    // le nom flotte maintenant en HTML (pseudos de l'ATH, vus de partout) : l'étiquette 3D se tait
+    o.l.visible = false;
     lobText(
       o.l,
       (nm || EL[el].hero).toUpperCase(),
@@ -560,6 +566,7 @@ function lobNet(dt) {
       lob.remove(LN.av[k].g);
       delete LN.av[k];
     }
+  lobPgMaj(now);
   // passer le portail en groupe : quelqu'un du salon est en partie → un bouton pour le rejoindre avec son héros du moment
   if (LB.on) {
     const pi = oth.filter(p => p.presence.st === 'play'),
@@ -579,4 +586,148 @@ function lobNet(dt) {
       netDraw();
     }
   } else LN.grpShow = false;
+}
+
+// ---- V15.1 : les pings (Ici, J'arrive, Aide, Danger, Attaque, Repli) ----
+// Le contrat (atelier/ath/LISEZMOI.md) : la présence de celui qui ping porte `pg` = { n, t, x, y, z, io } : n le numéro (il monte à chaque ping), t le type, (x, y, z) le point du monde en mètres,
+// io l'île où il se trouve (comme pour `lp`). Elle reste 7 s puis part (pg: null). Un téléphone plus ancien ignore le champ.
+const PGDUR = 7000;
+LN.pgN = 0;
+LN.pgL = [];
+LN.pgOut = 0;
+// le point que vise le viseur : le sol ou un bâtiment (rayon de 60 m), sinon un point à 40 m devant ; « Aide » : ma position
+function lobPingPoint(type) {
+  if (type === 'aide') return [LB.x, LB.y, LB.z];
+  const c = Math.cos(LB.pitch),
+    d = [-Math.sin(LB.yaw) * c, Math.sin(LB.pitch), -Math.cos(LB.yaw) * c],
+    e = [LB.x, LB.eye + LB.y, LB.z],
+    cerc = lobCercles().filter(o => Math.hypot(e[0] - o[0], e[2] - o[1]) >= o[2]);
+  for (let t = 0.5; t <= 60; t += 0.5) {
+    const x = e[0] + d[0] * t,
+      y = e[1] + d[1] * t,
+      z = e[2] + d[2] * t;
+    if (Math.hypot(x, z) > RI) break;
+    const g = hAt(x, z);
+    if (y <= g) return [x, g, z];
+    if (y < 9 && cerc.some(o => Math.hypot(x - o[0], z - o[1]) < o[2])) return [x, y, z];
+  }
+  const x = e[0] + d[0] * 40,
+    z = e[2] + d[2] * 40,
+    k = Math.hypot(x, z) > RI - 1 ? (RI - 1) / Math.hypot(x, z) : 1;
+  return [x * k, hAt(x * k, z * k), z * k];
+}
+// l'ATH a décidé d'envoyer un ping (toucher : Ici ; roue : les autres)
+function lobPing(type) {
+  if (!LB.on || !net.room || !LN.up || LN.n < 2 || !ATH.PINGS[type]) return;
+  const p = lobPingPoint(type).map(r1),
+    io = VISIT.on ? VISIT.peer : LN.me;
+  LN.pgN++;
+  LN.pgOut = performance.now();
+  npub({ pg: { n: LN.pgN, t: type, x: p[0], y: p[1], z: p[2], io } });
+  LN.pgL.push({
+    id: 'moi:' + LN.pgN,
+    auteur: 'moi',
+    nom: LN.nm || EL[tHero].hero,
+    type,
+    x: p[0],
+    y: p[1],
+    z: p[2],
+    t0: performance.now()
+  });
+}
+// un ping d'un autre joueur de ma île (champs vérifiés : rien de la présence n'est de confiance)
+function lobPgRecu(p, pr, nom, now) {
+  const g = pr.pg;
+  if (!g || typeof g !== 'object' || !Number.isInteger(g.n) || typeof g.t !== 'string' || !ATH.PINGS[g.t]) return;
+  if (![g.x, g.y, g.z].every(v => Number.isFinite(v) && Math.abs(v) < 2000)) return;
+  const id = p.peer + ':' + g.n;
+  if (LN.pgL.some(o => o.id === id)) return;
+  LN.pgL.push({ id, auteur: String(p.peer), nom, type: g.t, x: g.x, y: g.y, z: g.z, t0: now });
+  while (LN.pgL.length > 12) LN.pgL.shift();
+}
+// les pings trop vieux s'effacent ; mon ping part de la présence au bout de 7 s
+function lobPgMaj(now) {
+  LN.pgL = LN.pgL.filter(o => now - o.t0 < PGDUR + 500);
+  if (LN.pgOut && now - LN.pgOut > PGDUR) {
+    LN.pgOut = 0;
+    npub({ pg: null });
+  }
+}
+// la couleur de chacun : celle de son héros, ou une couleur à lui quand deux joueurs ont le même héros
+const PGCOL = ['#ff6a3d', '#3fa9ff', '#5fd068', '#ffd93b', '#c58aff', '#ff7ac6'];
+function lobJoueurs() {
+  const L = [
+      {
+        id: 'moi',
+        nom: LN.nm || EL[tHero].hero,
+        moi: true,
+        couleur: elc(elH(tHero)),
+        x: LB.x,
+        y: LB.y,
+        z: LB.z,
+        cap: -LB.yaw - Math.PI / 2
+      }
+    ],
+    ks = Object.keys(LN.av).sort();
+  for (const k of ks) {
+    const o = LN.av[k];
+    L.push({
+      id: k,
+      nom: o.nm || EL[o.el].hero,
+      couleur: elc(o.ee || o.el),
+      x: o.x,
+      y: o.y,
+      z: o.z,
+      top: o.top,
+      cap: -o.yaw - Math.PI / 2
+    });
+  }
+  const n = {};
+  for (const q of L) n[q.couleur] = (n[q.couleur] || 0) + 1;
+  L.forEach((q, i) => {
+    if (n[q.couleur] > 1 && !q.moi) q.couleur = PGCOL[i % PGCOL.length];
+  });
+  return L;
+}
+// un point du monde sur l'écran (repère de l'ATH : w × h) : { sx, sy, dist, derriere } ; derrière la caméra, la projection est donnée en miroir (l'ATH la remet à l'endroit)
+function lobProj(x, y, z, w, h) {
+  const sy_ = Math.sin(LB.yaw),
+    cy = Math.cos(LB.yaw),
+    sp = Math.sin(LB.pitch),
+    cp = Math.cos(LB.pitch),
+    ex = LB.x,
+    ey = LB.eye + LB.y,
+    ez = LB.z,
+    rx = x - ex,
+    ry = y - ey,
+    rz = z - ez,
+    zc = rx * -sy_ * cp + ry * sp + rz * -cy * cp,
+    xc = rx * cy + rz * -sy_,
+    yc = rx * sy_ * sp + ry * cp + rz * cy * sp,
+    k = Math.tan((LB.fov * Math.PI) / 360),
+    dist = Math.hypot(rx, ry, rz);
+  if (zc > 0.1)
+    return { sx: (w / 2) * (1 + xc / (zc * k * (w / h))), sy: (h / 2) * (1 - yc / (zc * k)), dist, derriere: false };
+  return { sx: w / 2 - xc * 100, sy: h / 2 + yc * 100, dist, derriere: true };
+}
+// à chaque image : le bouton Ping (seulement à plusieurs), les pseudos et les pings
+function lobMulti() {
+  const on = LB.on && !!net.room && LN.up && LN.n > 1;
+  ath.multi(on);
+  if (!on) {
+    ath.pseudos([]);
+    ath.pings([]);
+    return;
+  }
+  const T = ath.taille();
+  ath.pseudos(
+    lobJoueurs()
+      .filter(q => !q.moi)
+      .map(q => Object.assign({ id: q.id, nom: q.nom, couleur: q.couleur }, lobProj(q.x, q.y + q.top, q.z, T.w, T.h)))
+  );
+  ath.pings(
+    LN.pgL.map(o =>
+      Object.assign({ id: o.id, auteur: o.auteur, nom: o.nom, type: o.type }, lobProj(o.x, o.y + 0.6, o.z, T.w, T.h))
+    )
+  );
 }

@@ -3,10 +3,12 @@
 #   @gfx : l'atelier 3D (gfx/kit.js, gfx/models/*.js, puis dt/photos.js, les photos des armes venues de Dernier Toit)
 # L'ordre compte : un fichier peut se servir de ce qui est déclaré au-dessus de lui dès son chargement.
 # ../ath/ath.js (l'écran de jeu commun, ATH) : l'original, lu tel quel, en tête : interface/commandes.js crée `ath` avec lui.
+# ../commun/marche.js (V15.1, le déplacement commun : MARCHE) : l'original, lu tel quel, juste après l'ATH ; lobby/boucle.js s'en sert.
 # lobby/deblocage.js (V14.1, la règle des places : héros, armes, éléments) vient juste après lobby/elements.js : il pose save.hown, save.wown et save.hwAll au chargement, avant l'état du lobby.
 # lobby/elements.js (V14.0, le Hall des éléments) vient juste après interface/armes.js : il pose save.ma et save.elAll avant que quoi que ce soit ne demande l'élément d'un héros (elH, elOk).
 @ouvre
 ../ath/ath.js
+../commun/marche.js
 interface/tables.js
 interface/roles.js
 interface/progression.js

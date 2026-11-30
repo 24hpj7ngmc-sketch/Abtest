@@ -170,7 +170,8 @@ const TREES = {
     ]
   }
 };
-let save = { shards: 300, lv: {}, hl: null };
+// V15.1 : le saut auto est activé par défaut (aj) ; `aj2` dit que cette décision a été prise une fois pour toutes (les anciennes sauvegardes passent à oui, une seule fois)
+let save = { shards: 300, lv: {}, hl: null, aj: true, aj2: 1 };
 try {
   const r = JSON.parse(localStorage.getItem('ile5-save'));
   if (r && typeof r.shards === 'number')
@@ -200,7 +201,8 @@ try {
       qd: r.qd,
       evo: r.evo,
       big: r.big,
-      aj: !!r.aj,
+      aj: r.aj2 ? !!r.aj : true,
+      aj2: 1,
       hv: r.hv,
       prep: r.prep,
       vg: r.vg,

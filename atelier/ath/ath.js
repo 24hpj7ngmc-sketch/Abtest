@@ -19,6 +19,34 @@ const ATH = (() => {
 .ath-mm{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 #mini{width:104px;height:104px;border-radius:50%;border:1px solid var(--a-line);background:rgba(8,28,38,.55);pointer-events:auto;touch-action:none}
 .ath-dev{padding:3px 8px;border:1px solid var(--a-line);border-radius:8px;background:var(--a-solid);color:var(--elec,#ffd93b);font:700 11px var(--a-disp);letter-spacing:.06em}
+.ath-mmb{display:flex;align-items:center;gap:6px}
+.ath-ping{width:32px;height:30px;padding:0;border:1px solid var(--a-line);border-radius:15px;background:var(--a-solid);display:grid;place-items:center}
+.ath-ping svg{width:18px;height:18px}
+.ath-ping.on{border-color:var(--a-gold);background:rgba(255,207,90,.2)}
+.ath-couche{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ath-roue{position:absolute;width:0;height:0}
+.ath-roue::before{content:'';position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:2px dashed rgba(255,255,255,.4);background:rgba(8,28,38,.5)}
+.ath-roue::after{content:'x';position:absolute;left:-26px;top:-26px;width:52px;line-height:52px;text-align:center;font:700 14px var(--a-disp);color:rgba(255,255,255,.55)}
+.ath-roue.rien::before{border-color:#fff}
+.ath-rc{position:absolute;left:0;top:0;width:0;height:0}
+.ath-rc i{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;background:rgba(8,28,38,.82);border:2px solid var(--c);display:grid;place-items:center;transition:transform .08s}
+.ath-rc svg{width:26px;height:26px}
+.ath-rc small{position:absolute;left:-40px;top:25px;width:80px;text-align:center;font:700 11px var(--a-disp);color:var(--c);text-shadow:0 1px 3px #000,0 0 5px #000;white-space:nowrap}
+.ath-rc.sel i{transform:scale(1.25);background:var(--c)}
+.ath-rc.sel svg{stroke:#10202a!important}
+.ath-mk{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.ath-mk .ic{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;background:rgba(8,28,38,.8);border:2px solid var(--c);display:grid;place-items:center;box-shadow:0 0 10px var(--c)}
+.ath-mk .ic svg{width:20px;height:20px}
+.ath-mk .tx{position:absolute;left:-70px;top:19px;width:140px;text-align:center;font:700 11px var(--a-disp);color:#fff;text-shadow:0 1px 3px #000,0 0 5px #000;white-space:nowrap}
+.ath-mk .fl,.ath-ps .fl{position:absolute;left:-7px;top:-6px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid var(--c);filter:drop-shadow(0 0 2px #000)}
+.ath-mk.bord .ic{opacity:.92}
+.ath-ps{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.ath-ps .nm{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;align-items:baseline;gap:4px;padding:1px 7px;border-radius:9px;background:rgba(8,28,38,.62);border:1px solid var(--c);font:700 11px var(--a-disp);color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000}
+.ath-ps .nm small{font:600 10px var(--body,'Barlow',sans-serif);color:var(--a-mute)}
+.ath-ps .nm b{font-weight:700;max-width:80px;overflow:hidden;text-overflow:ellipsis}
+.ath-ps .nm::after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-4px;border:4px solid transparent;border-top-color:var(--c);border-bottom:0}
+.ath-ps.bord .nm{transform:translate(-50%,-50%)}
+.ath-ps.bord .nm::after{display:none}
 .ath-allies{display:flex;flex-direction:column;gap:4px}
 .ath-al{display:flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border-radius:14px;background:var(--a-panel);border:1px solid var(--a-line);font-size:11px;font-weight:600;white-space:nowrap}
 .ath-al i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--a-disp);font-style:normal;color:#10202a;background:var(--c,#fff) center/cover;flex:none}
@@ -145,6 +173,184 @@ const ATH = (() => {
     HYST = 12; // et ne s'éteint qu'en revenant de cette distance en deçà
   const SEUIL = 30; // pixels de glissé pour passer à l'arme suivante
 
+  // ---------- les pings (J'arrive, Aide, Danger… comme dans Wild Rift) : table commune ----------
+  // d : tracé SVG (viewBox 24 × 24, trait seul), utilisé par l'écran et par la mini-carte (Path2D)
+  const PINGS = {
+    ici: { nom: 'Ici', couleur: '#ffe27a', d: 'M12 3a9 9 0 1 0 0.01 0M12 10v4', son: [660] },
+    arrive: { nom: 'J’arrive', couleur: '#5fd068', d: 'M5 13l7-7 7 7M5 20l7-7 7 7', son: [520, 700] },
+    aide: { nom: 'Aide', couleur: '#4fb3ff', d: 'M12 4v16M4 12h16', son: [600, 600] },
+    danger: { nom: 'Danger', couleur: '#ff5a4a', d: 'M12 3L22 20H2ZM12 9v5M12 17v1', son: [440, 330, 440] },
+    attaque: { nom: 'Attaque', couleur: '#ff9a2e', d: 'M5 19L17 7M12 5h7v7M7 17l-3 3', son: [500, 750] },
+    repli: { nom: 'Repli', couleur: '#b78cff', d: 'M12 4v14M6 12l6 6 6-6', son: [700, 480] }
+  };
+  // l'ordre de la roue : un cran tous les 72°, Danger en haut
+  const ROUE = ['danger', 'attaque', 'repli', 'aide', 'arrive'];
+  const PING_MS = 6000, // un ping dure ~6 s
+    SPAM_N = 3, // au plus 3 pings
+    SPAM_MS = 4000; // par fenêtre de 4 s et par joueur
+  const HOLD = 260; // garder le doigt cette durée ouvre la roue
+  const svgPing = (t, w) => {
+    const q = PINGS[t] || PINGS.ici;
+    return (
+      '<svg viewBox="0 0 24 24" fill="none" stroke="' +
+      q.couleur +
+      '" stroke-width="' +
+      (w || 2.4) +
+      '" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+      q.d +
+      '"/></svg>'
+    );
+  };
+  // un petit son bref (WebAudio), créé au premier besoin
+  let actx = null;
+  function bip(t) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended') actx.resume();
+      const q = PINGS[t] || PINGS.ici;
+      q.son.forEach((f, i) => {
+        const o = actx.createOscillator(),
+          g = actx.createGain(),
+          t0 = actx.currentTime + i * 0.09;
+        o.type = 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
+        o.connect(g);
+        g.connect(actx.destination);
+        o.start(t0);
+        o.stop(t0 + 0.14);
+      });
+    } catch (_) {}
+  }
+  // un point de l'écran du jeu : tel quel s'il est visible ; sinon rabattu sur le bord (derriere : la projection est miroir, on l'inverse)
+  function placer(sx, sy, derriere, W, H, mx, my) {
+    const cx = W / 2,
+      cy = H / 2;
+    if (!derriere && sx >= mx && sx <= W - mx && sy >= my && sy <= H - my) return { x: sx, y: sy, bord: false };
+    let dx = sx - cx,
+      dy = sy - cy;
+    if (derriere) {
+      dx = -dx;
+      dy = -dy;
+    }
+    if (Math.hypot(dx, dy) < 1) {
+      dx = 0;
+      dy = 1;
+    }
+    const t = Math.min((cx - mx) / Math.max(Math.abs(dx), 1e-6), (cy - my) / Math.max(Math.abs(dy), 1e-6));
+    return { x: cx + dx * t, y: cy + dy * t, bord: true, ang: (Math.atan2(dy, dx) * 180) / Math.PI };
+  }
+
+  // Aide commune pour la mini-carte (et la grande carte) : à appeler en dessinant, après les ennemis et le reste.
+  //   joueurs : [{ id, nom, couleur, x, y, cap, moi }] ; (x, y) : le point sur le plan de la carte (pour un monde en 3D : x et z), cap = sens du regard dans le repère du canevas (0 : vers la droite, sens horaire)
+  //   versCarte(x, y) : { x, y } en pixels du canevas (ou null) ; pings : [{ type, x, y }] (même repère que les joueurs)
+  // Moi : grande flèche blanche (le regard) ; les autres : un rond à leur couleur avec leur initiale, contour sombre, et une pointe de regard ; hors de la carte : collés au bord, plus pâles.
+  //   opt (facultatif) : { taille (côté du repère de dessin, 208 par défaut), echelle (taille des signes, 1 ; 0,6 sur la grande carte) }
+  function dessineJoueurs(ctx, joueurs, versCarte, pings, opt) {
+    const W = (opt && opt.taille) || 208,
+      H = W,
+      ec = (opt && opt.echelle) || 1,
+      R = W / 2 - 9 * ec;
+    const bord = q => {
+      const dx = q.x - W / 2,
+        dy = q.y - H / 2,
+        l = Math.hypot(dx, dy);
+      return l <= R ? [q.x, q.y, false] : [W / 2 + (dx / l) * R, H / 2 + (dy / l) * R, true];
+    };
+    ctx.save();
+    ctx.lineJoin = 'round';
+    for (const g of pings || []) {
+      const q = versCarte(g.x, g.y);
+      if (!q) continue;
+      const [x, y, hors] = bord(q),
+        c = (PINGS[g.type] || PINGS.ici).couleur;
+      ctx.globalAlpha = hors ? 0.7 : 1;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(ec, ec);
+      ctx.fillStyle = 'rgba(8,28,38,.85)';
+      ctx.strokeStyle = c;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, 6.2832);
+      ctx.fill();
+      ctx.stroke();
+      ctx.translate(-7, -7);
+      ctx.scale(14 / 24, 14 / 24);
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.stroke(new Path2D((PINGS[g.type] || PINGS.ici).d));
+      ctx.restore();
+    }
+    const L = (joueurs || []).slice().sort((a, b) => (a.moi ? 1 : 0) - (b.moi ? 1 : 0));
+    for (const g of L) {
+      const q = versCarte(g.x, g.y);
+      if (!q) continue;
+      const [x, y, hors] = bord(q),
+        cap = typeof g.cap === 'number' ? g.cap : null;
+      ctx.globalAlpha = hors ? 0.7 : 1;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(ec, ec);
+      if (g.moi) {
+        // la flèche blanche : pointe vers le regard
+        ctx.rotate(cap === null ? -1.5708 : cap);
+        ctx.beginPath();
+        ctx.moveTo(17, 0);
+        ctx.lineTo(-11, -11);
+        ctx.lineTo(-5, 0);
+        ctx.lineTo(-11, 11);
+        ctx.closePath();
+        ctx.fillStyle = '#fff';
+        ctx.strokeStyle = 'rgba(8,20,28,.95)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fill();
+      } else {
+        const c = g.couleur || '#cfe';
+        if (cap !== null) {
+          ctx.save();
+          ctx.rotate(cap);
+          ctx.beginPath();
+          ctx.moveTo(21, 0);
+          ctx.lineTo(10, -8);
+          ctx.lineTo(10, 8);
+          ctx.closePath();
+          ctx.fillStyle = c;
+          ctx.strokeStyle = 'rgba(8,20,28,.95)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, 6.2832);
+        ctx.fillStyle = c;
+        ctx.strokeStyle = 'rgba(8,20,28,.95)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fill();
+        ctx.fillStyle = '#10202a';
+        ctx.font = '700 15px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          String(g.nom || '?')
+            .slice(0, 1)
+            .toUpperCase(),
+          0,
+          1
+        );
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   // Mise en page : la classe `rot` (page tournée) et `sm` (moins de 800 px de large) sur <html>. À appeler au démarrage et à chaque changement d'écran ; rend vrai si la page est tournée.
   function fit(scene) {
     const rot = innerHeight > innerWidth,
@@ -173,11 +379,16 @@ const ATH = (() => {
     const hg = mk('div', 'ath-hg', IN),
       mm = mk('div', 'ath-mm', hg),
       mini = (A.minicarte = mk('canvas', '', mm, 'mini')),
-      bdev = mk('button', 'ath-dev', mm, 'bDev'),
+      mmb = mk('div', 'ath-mmb', mm),
+      bping = mk('button', 'ath-ping', mmb, 'bPing'),
+      bdev = mk('button', 'ath-dev', mmb, 'bDev'),
       al = mk('div', 'ath-allies', hg);
     mini.width = mini.height = 208;
     bdev.textContent = 'DEV';
     bdev.hidden = true;
+    bping.hidden = true; // montré par ath.multi(true)
+    bping.innerHTML = svgPing('ici', 2.4);
+    bping.setAttribute('aria-label', 'Ping');
     mini.addEventListener('pointerdown', () => sur.minicarte && sur.minicarte());
     bdev.addEventListener('pointerdown', e => {
       e.preventDefault();
@@ -567,7 +778,10 @@ const ATH = (() => {
     function remplit(c, a) {
       c.classList.toggle('vide', !a);
       c.style.setProperty('--c', (a && a.couleur) || '');
-      c.innerHTML = a ? `<b>${esc(a.nom)}</b><small>${esc(a.reste || a.sous || '')}</small>` + (a.charge > 0 ? `<i class="ath-ch" style="height:${Math.min(100, a.charge * 100).toFixed(0)}%"></i>` : '') : '';
+      c.innerHTML = a
+        ? `<b>${esc(a.nom)}</b><small>${esc(a.reste || a.sous || '')}</small>` +
+          (a.charge > 0 ? `<i class="ath-ch" style="height:${Math.min(100, a.charge * 100).toFixed(0)}%"></i>` : '')
+        : '';
       c.dataset.w = a ? a.id : '';
     }
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -589,7 +803,11 @@ const ATH = (() => {
     // Le jeu donne les armes de la partie [{ id, nom, sous (ex. l'élément), couleur, relache (arme à lunette : le coup part au relâcher), charge (0 à 1, la part qui reste à recharger : voile), reste (petit texte à la place de `sous`) }] et celle en main.
     A.armes = (liste, id) => {
       // la charge est arrondie à 5 % près : le sélecteur ne se redessine pas à chaque image
-      const k = JSON.stringify([(liste || []).map(a => ({ ...a, charge: Math.round((a.charge || 0) * 20) })), id, A.main]);
+      const k = JSON.stringify([
+        (liste || []).map(a => ({ ...a, charge: Math.round((a.charge || 0) * 20) })),
+        id,
+        A.main
+      ]);
       if (A._ak === k) return;
       A._ak = k;
       armes = liste || [];
@@ -647,6 +865,223 @@ const ATH = (() => {
     };
     sel.addEventListener('pointerup', sFin);
     sel.addEventListener('pointercancel', sFin);
+
+    // ---------- pings et pseudos : une couche plein écran, sans doigt ----------
+    const couche = mk('div', 'ath-couche', B),
+      cPs = mk('div', '', couche),
+      cMk = mk('div', '', couche);
+    let roue = null; // { id, el, cx, cy, sel, ouvert, t }
+    const envois = []; // mes pings récents (anti-spam)
+    // la taille de l'écran du jeu (son repère : celui de sx, sy), pour projeter les points du monde
+    A.taille = () => ({ w: couche.offsetWidth, h: couche.offsetHeight });
+    A.multi = oui => {
+      bping.hidden = !oui;
+      if (!oui) fermeRoue(false);
+    };
+    // choisir un ping : l'envoie au jeu (3 au plus par 4 s)
+    function envoie(type) {
+      const now = performance.now();
+      while (envois.length && now - envois[0] > SPAM_MS) envois.shift();
+      if (envois.length >= SPAM_N) {
+        A.toast('Doucement avec les pings');
+        return;
+      }
+      envois.push(now);
+      if (sur.ping) sur.ping(type);
+    }
+    function fermeRoue(envoyer) {
+      if (!roue) return;
+      const r = roue;
+      roue = null;
+      clearTimeout(r.t);
+      bping.classList.remove('on');
+      if (r.el) r.el.remove();
+      const t = r.ouvert ? r.sel : 'ici';
+      if (envoyer && t) envoie(t);
+    }
+    const slotPos = i => {
+      const a = ((-90 + i * 72) * Math.PI) / 180;
+      return [Math.cos(a) * 66, Math.sin(a) * 66];
+    };
+    function ouvreRoue() {
+      if (!roue || roue.ouvert) return;
+      roue.ouvert = true;
+      const W = couche.offsetWidth,
+        H = couche.offsetHeight,
+        R = 100,
+        rc = bping.getBoundingClientRect(),
+        c = { clientX: rc.left + rc.width / 2, clientY: rc.top + rc.height / 2 };
+      // centrée sur le bouton, mais gardée dans l'écran
+      roue.cx = Math.max(R, Math.min(W - R, gx(c) + 36));
+      roue.cy = Math.max(R, Math.min(H - R, gy(c) + 30));
+      const el = (roue.el = mk('div', 'ath-roue', couche));
+      el.style.transform = 'translate(' + roue.cx + 'px,' + roue.cy + 'px)';
+      ROUE.forEach((t, i) => {
+        const [x, y] = slotPos(i),
+          q = PINGS[t],
+          s = mk('div', 'ath-rc', el);
+        s.dataset.p = t;
+        s.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+        s.style.setProperty('--c', q.couleur);
+        mk('i', '', s).innerHTML = svgPing(t, 2.4);
+        mk('small', '', s).textContent = q.nom;
+      });
+      el.classList.add('rien');
+    }
+    bping.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      try {
+        bping.setPointerCapture(e.pointerId);
+      } catch (_) {}
+      if (roue) return;
+      bping.classList.add('on');
+      roue = { id: e.pointerId, el: null, cx: 0, cy: 0, sel: null, ouvert: false, t: setTimeout(ouvreRoue, HOLD) };
+    });
+    bping.addEventListener('pointermove', e => {
+      if (!roue || !roue.ouvert || e.pointerId !== roue.id) return;
+      const dx = gx(e) - roue.cx,
+        dy = gy(e) - roue.cy;
+      let sel = null;
+      if (Math.hypot(dx, dy) > 36) {
+        const a = (Math.atan2(dy, dx) * 180) / Math.PI + 90,
+          i = Math.round((((a % 360) + 360) % 360) / 72) % 5;
+        sel = ROUE[i];
+      }
+      roue.sel = sel;
+      roue.el.classList.toggle('rien', !sel);
+      for (const s of roue.el.querySelectorAll('.ath-rc')) s.classList.toggle('sel', s.dataset.p === sel);
+    });
+    bping.addEventListener('pointerup', e => {
+      if (roue && e.pointerId === roue.id) fermeRoue(true);
+    });
+    bping.addEventListener('pointercancel', e => {
+      if (roue && e.pointerId === roue.id) fermeRoue(false);
+    });
+    // pings reçus ou envoyés : [{ id, auteur, nom, type, couleur, sx, sy, dist, derriere }] à chaque image ; le module garde ~6 s, prévient (alerte + son) et rabat au bord ce qui est hors champ
+    const vusP = new Map(),
+      recus = {};
+    A.pings = liste => {
+      const now = performance.now(),
+        W = couche.offsetWidth,
+        H = couche.offsetHeight,
+        garde = new Set();
+      for (const p of liste || []) {
+        if (!p || p.id === undefined || p.id === null) continue;
+        const id = String(p.id),
+          type = PINGS[p.type] ? p.type : 'ici',
+          q = PINGS[type];
+        garde.add(id);
+        let r = vusP.get(id);
+        if (!r) {
+          r = { t0: now, ok: true, el: null, cle: '' };
+          const a = String(p.auteur === undefined ? p.nom : p.auteur),
+            h = (recus[a] = (recus[a] || []).filter(t => now - t < SPAM_MS));
+          if (h.length >= SPAM_N) r.ok = false;
+          else {
+            h.push(now);
+            A.alerte(String(p.nom || '?').slice(0, 14) + ' : ' + q.nom, {
+              niveau: type === 'danger' ? 'rouge' : 'orange',
+              duree: 4,
+              cle: 'ping-' + a
+            });
+            bip(type);
+          }
+          vusP.set(id, r);
+        }
+        const age = now - r.t0;
+        if (!r.ok || age > PING_MS) {
+          if (r.el) {
+            r.el.remove();
+            r.el = null;
+          }
+          continue;
+        }
+        if (!r.el) {
+          const e = (r.el = mk('div', 'ath-mk', cMk));
+          e.style.setProperty('--c', q.couleur);
+          mk('div', 'ic', e).innerHTML = svgPing(type, 2.4);
+          mk('div', 'tx', e);
+          mk('i', 'fl', e);
+        }
+        const e = r.el,
+          pl = placer(+p.sx || 0, +p.sy || 0, !!p.derriere, W, H, 34, 34),
+          tx = String(p.nom || '').slice(0, 14) + ' · ' + Math.round(+p.dist || 0) + ' m';
+        const k = Math.round(pl.x) + ',' + Math.round(pl.y) + tx + pl.bord;
+        if (r.cle !== k) {
+          r.cle = k;
+          e.style.transform = 'translate(' + pl.x.toFixed(1) + 'px,' + pl.y.toFixed(1) + 'px)';
+          e.classList.toggle('bord', pl.bord);
+          e.lastChild.hidden = !pl.bord;
+          if (pl.bord) {
+            const a = (pl.ang * Math.PI) / 180;
+            e.lastChild.style.transform =
+              'translate(' + Math.cos(a) * 30 + 'px,' + Math.sin(a) * 30 + 'px) rotate(' + (pl.ang + 90) + 'deg)';
+          }
+          e.children[1].textContent = tx;
+        }
+        e.style.opacity = age > PING_MS - 1000 ? Math.max(0, (PING_MS - age) / 1000).toFixed(2) : '1';
+      }
+      for (const [id, r] of vusP)
+        if (!garde.has(id)) {
+          if (r.el) r.el.remove();
+          vusP.delete(id);
+        }
+    };
+    // pseudos toujours affichés, à travers les murs et à toute distance : [{ id, nom, couleur, sx, sy, dist, derriere }] à chaque image (sx, sy : juste au-dessus de la tête)
+    const vusN = new Map();
+    A.pseudos = liste => {
+      const W = couche.offsetWidth,
+        H = couche.offsetHeight,
+        garde = new Set(),
+        L = (liste || [])
+          .filter(p => p && p.id !== undefined && p.id !== null)
+          .sort((a, b) => (+a.dist || 0) - (+b.dist || 0)),
+        poses = [];
+      for (const p of L) {
+        const id = String(p.id);
+        garde.add(id);
+        let r = vusN.get(id);
+        if (!r) {
+          const e = mk('div', 'ath-ps', cPs);
+          mk('div', 'nm', e).innerHTML = '<b></b><small></small>';
+          mk('i', 'fl', e);
+          r = { el: e, cle: '' };
+          vusN.set(id, r);
+        }
+        const e = r.el,
+          pl = placer(+p.sx || 0, +p.sy || 0, !!p.derriere, W, H, 14, 14),
+          ca = pl.bord ? Math.cos((pl.ang * Math.PI) / 180) : 0,
+          sa = pl.bord ? Math.sin((pl.ang * Math.PI) / 180) : 0,
+          // sur le bord, la flèche est collée à l'écran et le nom se tient en retrait, de son côté intérieur
+          x = pl.bord ? Math.max(52, Math.min(W - 52, pl.x - ca * 52)) : pl.x,
+          y = pl.bord ? Math.max(16, Math.min(H - 16, pl.y - sa * 18)) : pl.y;
+        // les étiquettes plus loin qui en recouvrent une plus proche pâlissent
+        let n = 0;
+        for (const q of poses) if (Math.abs(q[0] - x) < 70 && Math.abs(q[1] - y) < 18) n++;
+        poses.push([x, y]);
+        const k = [Math.round(x), Math.round(y), pl.bord, n, p.nom, p.couleur, Math.round(+p.dist || 0)].join('|');
+        if (r.cle === k) continue;
+        r.cle = k;
+        e.style.setProperty('--c', p.couleur || '#cfe');
+        e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+        e.style.opacity = n === 0 ? '1' : n === 1 ? '0.55' : '0.3';
+        e.classList.toggle('bord', pl.bord);
+        const nm = e.firstChild;
+        nm.firstChild.textContent = String(p.nom || '?').slice(0, 14);
+        nm.lastChild.textContent = Math.round(+p.dist || 0) + ' m';
+        e.lastChild.hidden = !pl.bord;
+        if (pl.bord) {
+          const fx = pl.x - x,
+            fy = pl.y - y;
+          e.lastChild.style.transform = 'translate(' + fx + 'px,' + fy + 'px) rotate(' + (pl.ang + 90) + 'deg)';
+        }
+      }
+      for (const [id, r] of vusN)
+        if (!garde.has(id)) {
+          r.el.remove();
+          vusN.delete(id);
+        }
+    };
 
     // ---------- ce que le jeu écrit dans les cases ----------
     const cle = {};
@@ -845,6 +1280,7 @@ const ATH = (() => {
       bFire.classList.remove('on');
       sg = null;
       A.viser(false);
+      fermeRoue(false);
     };
     // à appeler à chaque image : referme la lunette qui n'a pas servi
     A.tic = () => {
@@ -852,5 +1288,5 @@ const ATH = (() => {
     };
     return A;
   }
-  return { creer, fit };
+  return { creer, fit, dessineJoueurs, PINGS };
 })();

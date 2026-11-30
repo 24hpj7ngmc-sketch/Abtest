@@ -9,7 +9,7 @@ Décision de Frédéric (30 nov. 2026) : un seul écran de jeu pour tout le mond
 
 | Place | Ce qu'il y a | Qui le remplit |
 |---|---|---|
-| Haut gauche | mini-carte (la toucher ouvre la carte et les réglages du jeu), bouton DEV, dessous les alliés du multi (portrait, nom, vie) | le jeu dessine dans le canvas `ath.minicarte` |
+| Haut gauche | mini-carte (la toucher ouvre la carte et les réglages du jeu), dessous le **bouton Ping** (seulement à plusieurs) et le bouton DEV, dessous les alliés du multi (portrait, nom, vie) | le jeu dessine dans le canvas `ath.minicarte` (aide : `ATH.dessineJoueurs`) |
 | Haut centre | bandeau « objectif · stat · stat… », puis les alertes, puis la case des panneaux du jeu | `bandeau`, `alerte`, `zones.panneaux` |
 | Haut droite | barre d'outils, dessous le sous-menu de l'outil en main, dessous les boutons du jeu | `outils`, `sousMenu`, `boutons` |
 | Droite, vers le tiers de la hauteur | sélecteur d'armes horizontal (arme en main au centre, précédente à gauche, suivante à droite) | `armes` |
@@ -73,6 +73,30 @@ Tout est facultatif.
 - `ath.zones.panneaux`, `ath.zones.gauche` (sous les alliés), `ath.zones.droite` (sous les boutons du jeu) : des conteneurs où ranger vos propres panneaux.
 - `ath.mode('ciel')` ou `ath.mode('jeu')` : en mode `ciel`, joystick, coin, sélecteur, barre d'outils, vie et viseur sont cachés (il reste mini-carte, bandeau, alertes, panneaux). `ath.cacher('outils' | 'armes', oui)` cache une case. `ath.raz()` : plus aucun doigt posé (changement d'écran).
 
+## Le multi agréable (V15.1) : pings, pseudos, joueurs sur la mini-carte
+
+Trois aides communes, pour que tous les jeux fassent pareil. Rien ne s'affiche tant que le jeu n'a pas appelé `ath.multi(true)`, `ath.pseudos(…)` ou `ath.pings(…)`.
+
+- `ath.multi(oui)` : montre ou cache le bouton Ping (à appeler à chaque image ou quand ça change ; **vrai seulement s'il y a au moins un autre joueur** : pas de ping envoyé dans le vide).
+- **Le bouton Ping** (sous la mini-carte, à côté de DEV) : **toucher = ping « Ici »** ; **garder le doigt 0,26 s ouvre une roue** de cinq cases (Danger en haut, puis Attaque, Repli, Aide, J'arrive) : glisser vers une case puis lâcher l'envoie ; revenir au centre (pastille pointillée) et lâcher annule. Le module appelle `sur.ping(type)` avec `type` parmi `ici`, `arrive`, `aide`, `danger`, `attaque`, `repli` (table `ATH.PINGS` : nom, couleur, tracé). **Au plus 3 pings par 4 s** (le 4e dit « Doucement avec les pings » et ne part pas). C'est au jeu de choisir le point du monde (rayon du viseur : le sol ou un mur touché ; rien touché : un point à ~40 m devant ; **Aide = ma position**), de l'envoyer aux autres et de s'ajouter le ping à soi-même (voir `ath.pings`).
+- `ath.pings(liste)` **à chaque image** : `[{ id, auteur, nom, type, sx, sy, dist, derriere }]`. `id` : unique par ping (le module le reconnaît d'une image à l'autre) ; `auteur` : l'id du joueur (l'anti-spam à la réception compte 3 pings par 4 s et par auteur : le reste est ignoré) ; `sx, sy` : le point du monde projeté à l'écran **dans le repère du jeu** (celui de `ath.taille()`), `dist` en mètres, `derriere` vrai si le point est derrière la caméra (donnez alors la projection brute, en miroir : le module l'inverse). Le module montre l'icône colorée, « Nom · 42 m » dessous, **rabat le marqueur au bord de l'écran avec une flèche quand il est hors champ ou derrière**, ajoute une alerte « Fred : Danger » (rouge pour Danger, orange sinon), joue un petit son WebAudio, et efface le ping après ~6 s (il pâlit pendant la dernière seconde).
+- `ath.pseudos(liste)` **à chaque image** : `[{ id, nom, couleur, sx, sy, dist, derriere }]`, un par **autre** joueur ; `sx, sy` juste au-dessus de sa tête. Étiquette à taille constante (nom + distance), **visible à travers les murs et à toute distance** ; hors champ ou derrière : rabattue au bord avec une flèche. Quand des étiquettes se recouvrent, les plus loin pâlissent. Liste vide : rien.
+- `ATH.dessineJoueurs(ctx, joueurs, versCarte, pings, opt)` : à appeler en dessinant la mini-carte (et la grande carte), **après** le reste (les ennemis restent au jeu). `joueurs` : `[{ id, nom, couleur, x, y, cap, moi }]` où `(x, y)` est le point sur le plan de la carte (dans un monde en 3D : `x` et `z`) et `cap` le sens du regard **dans le repère du canevas** (0 : vers la droite, sens horaire ; dans le lobby : `-yaw - π/2`) ; `versCarte(x, y)` rend `{ x, y }` en pixels du repère de dessin (208 par défaut ; `opt.taille` pour un autre, `opt.echelle` : 0,6 pour la grande carte) ; `pings` : `[{ type, x, y }]`. Moi : grande flèche blanche (le regard) ; les autres : un rond à leur couleur avec leur initiale, contour sombre, et une pointe de regard ; **hors de la carte : collés au bord, plus pâles**. Couleur : celle du héros ; **si deux joueurs ont le même héros, une couleur par joueur** (le lobby le fait dans `lobJoueurs`, `src/lobby/multi.js` ; à recopier).
+- `ath.taille()` : `{ w, h }`, l'écran du jeu dans son repère (pour projeter les points du monde).
+
+### Le contrat du message de ping (entre les téléphones)
+
+Le jeu, dans son cadre, ne voit pas le réseau : **le lobby fait le facteur** (voir `docs/CONTRAT-MINI-JEU.md`). Dans le lobby, le ping part dans **la présence** du joueur, en un champ court `pg`, qu'un téléphone plus ancien ignore sans erreur :
+
+```
+pg: { n: 7, t: 'danger', x: 12.3, y: 0.4, z: -40.1, io: '<id de l'île où je suis>' }
+```
+
+- `n` : entier qui monte à chaque ping de ce joueur (avec l'id du joueur, il identifie le ping : le même `n` n'est jamais montré deux fois) ; `t` : un des six types ; `x, y, z` : le point du monde, en mètres, une décimale (le monde du jeu où l'on est : lobby, Île, Toit) ; `io` : l'île du lobby (comme `lp`) pour ne montrer que les pings de ceux qui sont sur la même île.
+- Le ping reste dans la présence **7 s**, puis l'émetteur met `pg: null`. Un seul ping à la fois par joueur (le dernier remplace l'autre ; avec la limite de 3 par 4 s c'est suffisant).
+- À la réception : **rien n'est de confiance** : `n` entier, `t` connu dans `ATH.PINGS`, `x, y, z` nombres finis de moins de 2000 en valeur absolue, nom nettoyé (`nmClean`) ; au plus 12 pings gardés. Le nom de l'auteur est celui de sa présence (`nm`, sinon le nom de son héros).
+- Un jeu branché sur le facteur (`Jeu.pairs`) recevra les pings de la même façon dans une phase suivante : le champ `pg` est celui de la présence, le lobby le projette ou le passe au jeu (à décider en phase 2 : voir la note de fin de `NOTES.md`).
+
 ## La visée (pour tous les jeux)
 
 Plus de bouton « Viser ». On appuie sur Tir et on **glisse le doigt hors du coin de commandes** (au-delà de l'arc, plus 10 px) : `ath.visee` passe à vrai. On revient dans le coin (12 px d'hystérésis) : elle s'enlève. On lâche : elle s'enlève aussi. Pendant la visée le doigt dehors tourne la caméra (`camera(dx, dy, true)`) et `ath.tir` reste vrai (une arme automatique continue de tirer). Seulement avec une arme en main : avec un outil, le doigt posé sur Tir tourne simplement la caméra.
@@ -84,6 +108,6 @@ Plus de bouton « Viser ». On appuie sur Tir et on **glisse le doigt hors du co
 - Le bandeau (haut centre) s'arrête avant le bloc de droite : le module mesure sa vraie largeur (variable CSS `--ath-hd`), quel que soit le nombre d'outils.
 - Écran tourné : les gestes sont déjà lus dans le repère du jeu (`rot`). Ne lisez jamais `clientX` vous-même sur la scène ; `ath.coin()` rend le coin de commandes `{ x, y, ray }` dans ce repère.
 - Les petits boutons sont ~19 % plus gros qu'avant et disposés sur un arc de 172 px de rayon ; en classe `sm` tout le coin est à l'échelle 0,88.
-- Ids de la page créés par le module : `mini joy knob hp hpF cross wheelL toast downV pads padMain bFire bJump bFree bSneak bAb bUlt` (+ l'id de `extra`), `band outils sous btns armes`. Ne les réutilisez pas.
+- Ids de la page créés par le module : `mini joy knob hp hpF cross wheelL toast downV pads padMain bFire bJump bFree bSneak bAb bUlt bPing bDev` (+ l'id de `extra`), `band outils sous btns armes`. Ne les réutilisez pas.
 - Le clavier et la souris d'ordinateur (DEV) restent au jeu ; la souris marche comme un doigt (événements `pointer*`).
 - Chaque jeu tourne dans sa propre iframe : un seul `ATH` par page.

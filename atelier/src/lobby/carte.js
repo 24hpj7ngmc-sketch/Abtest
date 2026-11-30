@@ -125,31 +125,14 @@ function lobMini(g, px, big) {
     g.fill();
     g.stroke();
   }
-  for (const k in LN.av) {
-    const o = LN.av[k];
-    g.fillStyle = elc(o.ee || o.el);
-    g.strokeStyle = '#fff';
-    g.lineWidth = big ? 1 : 2;
-    g.beginPath();
-    g.arc(X(o.x), Z(o.z), big ? 3 : 5.5, 0, 6.283);
-    g.fill();
-    g.stroke();
-  }
-  g.save();
-  g.translate(X(LB.x), Z(LB.z));
-  g.rotate(-LB.yaw);
-  if (big) g.scale(0.6, 0.6);
-  g.fillStyle = '#fff';
-  g.lineWidth = 2;
-  g.beginPath();
-  g.moveTo(0, -10);
-  g.lineTo(7, 8);
-  g.lineTo(0, 4);
-  g.lineTo(-7, 8);
-  g.closePath();
-  g.fill();
-  g.stroke();
-  g.restore();
+  // les joueurs démarqués (aide commune de l'ATH) : moi, flèche blanche qui montre où je regarde ; les autres, un rond à leur couleur avec leur initiale ; les pings en cours
+  ATH.dessineJoueurs(
+    g,
+    lobJoueurs().map(q => Object.assign({}, q, { y: q.z })),
+    (x, z) => ({ x: X(x), y: Z(z) }),
+    LN.pgL.filter(o => performance.now() - o.t0 < 6000).map(o => ({ type: o.type, x: o.x, y: o.z })),
+    { taille: S, echelle: big ? 0.6 : 1 }
+  );
   if (big) {
     g.font = '700 6px sans-serif';
     g.textAlign = 'center';

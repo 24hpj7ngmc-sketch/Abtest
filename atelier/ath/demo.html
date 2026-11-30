@@ -1,15 +1,56 @@
 <!doctype html>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <title>ATH commun · page d'essai</title>
 <!-- Page d'essai du modèle commun : un faux jeu qui remplit toutes les cases. Ouvre-la dans un navigateur (téléphone ou fenêtre de 844 × 390) ; atelier/ath/test.js la pilote. -->
 <style>
-  :root { color-scheme: dark; --fg: #ecf7f8; }
-  html, body { height: 100%; margin: 0; background: #1d4a63; color: var(--fg); font-family: system-ui, sans-serif; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
-  #stage { position: fixed; inset: 0; overflow: hidden; }
-  .rot #stage { inset: auto; top: 0; left: 0; transform-origin: top left; transform: rotate(90deg) translateY(-100%); }
-  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; background: linear-gradient(#5aa4d6, #9ed0a0 60%, #6c8f55); }
-  #pan { width: 270px; height: 64px; padding: 6px; box-sizing: border-box; font: 600 13px sans-serif; background: rgba(8,28,38,.8); border: 1px solid rgba(170,225,235,.24); border-radius: 10px; }
+  :root {
+    color-scheme: dark;
+    --fg: #ecf7f8;
+  }
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    background: #1d4a63;
+    color: var(--fg);
+    font-family: system-ui, sans-serif;
+    overflow: hidden;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+  .rot #stage {
+    inset: auto;
+    top: 0;
+    left: 0;
+    transform-origin: top left;
+    transform: rotate(90deg) translateY(-100%);
+  }
+  #game {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    background: linear-gradient(#5aa4d6, #9ed0a0 60%, #6c8f55);
+  }
+  #pan {
+    width: 270px;
+    height: 64px;
+    padding: 6px;
+    box-sizing: border-box;
+    font: 600 13px sans-serif;
+    background: rgba(8, 28, 38, 0.8);
+    border: 1px solid rgba(170, 225, 235, 0.24);
+    border-radius: 10px;
+  }
 </style>
 <div id="stage"><canvas id="game"></canvas></div>
 <script src="ath.js"></script>
@@ -22,6 +63,10 @@
   ];
   const E = (window.EV = []);
   const J = (window.JEU = { arme: 'pistolet', outil: null, cam: [0, 0], camVisee: [0, 0], tirs: 0 });
+  // multi : deux faux alliés (Léa passe devant, Tom est hors champ à gauche, Noa derrière la caméra) et les pings affichés
+  const PGL = (window.PGL = []);
+  let pn = 0;
+  window.ANIM = true;
   const stage = document.getElementById('stage');
   const rot = () => ATH.fit(stage);
   addEventListener('resize', rot);
@@ -61,7 +106,22 @@
       },
       minicarte: () => E.push(['minicarte']),
       dev: () => E.push(['dev']),
-      verrou: id => E.push(['verrou', id])
+      verrou: id => E.push(['verrou', id]),
+      // le jeu reçoit le ping choisi et le pose au point qu'il vise (ici : au centre de l'écran, à 40 m)
+      ping: type => {
+        E.push(['ping', type]);
+        const T = ath.taille();
+        PGL.push({
+          id: 'moi' + ++pn,
+          auteur: 'moi',
+          nom: 'Moi',
+          type,
+          sx: T.w / 2,
+          sy: T.h * 0.4,
+          dist: 40,
+          derriere: false
+        });
+      }
     }
   }));
   const pan = document.createElement('div');
@@ -69,9 +129,33 @@
   pan.textContent = 'Un panneau du jeu (entre deux vagues…)';
   ath.zones.panneaux.appendChild(pan);
   ath.outils([
-    { id: 'marteau', nom: 'Marteau', icone: g => { g.fillStyle = '#fff'; g.fillRect(7, 6, 34, 15); g.fillRect(21, 21, 6, 23); } },
-    { id: 'pelle', nom: 'Pelle', icone: g => { g.fillStyle = '#fff'; g.fillRect(14, 4, 20, 36); } },
-    { id: 'leurre', nom: 'Leurre', charge: 0.5, reste: '12 s', icone: g => { g.fillStyle = '#fff'; g.fillRect(9, 18, 30, 22); } },
+    {
+      id: 'marteau',
+      nom: 'Marteau',
+      icone: g => {
+        g.fillStyle = '#fff';
+        g.fillRect(7, 6, 34, 15);
+        g.fillRect(21, 21, 6, 23);
+      }
+    },
+    {
+      id: 'pelle',
+      nom: 'Pelle',
+      icone: g => {
+        g.fillStyle = '#fff';
+        g.fillRect(14, 4, 20, 36);
+      }
+    },
+    {
+      id: 'leurre',
+      nom: 'Leurre',
+      charge: 0.5,
+      reste: '12 s',
+      icone: g => {
+        g.fillStyle = '#fff';
+        g.fillRect(9, 18, 30, 22);
+      }
+    },
     { id: 'grappin', nom: 'Grappin', verrou: true, msg: 'Grappin : niveau 5 requis' }
   ]);
   ath.armes(ARMES, J.arme);
@@ -92,6 +176,7 @@
     { id: 'bReg', nom: 'Règles', visible: true, sur: () => E.push(['bouton', 'bReg']) }
   ]);
   ath.dev(true, null);
+  ath.multi(true);
   ath.vie(70, 100);
   ath.pad('comp', { sous: 'prête' });
   ath.pad('ult', { sous: '40 %' });
@@ -102,6 +187,41 @@
   function tic() {
     requestAnimationFrame(tic);
     ath.tic();
+    // les faux alliés : Léa se promène devant, Tom est hors champ (à gauche), Noa est derrière la caméra
+    const T = ath.taille(),
+      t = performance.now() / 1000;
+    window.ALL = [
+      {
+        id: 'a',
+        nom: 'Léa',
+        couleur: '#ff6a3d',
+        sx: T.w * 0.5 + (window.ANIM ? Math.sin(t) * T.w * 0.2 : 0),
+        sy: T.h * 0.42,
+        dist: 34,
+        derriere: false
+      },
+      { id: 'b', nom: 'Tom', couleur: '#3fa9ff', sx: -250, sy: T.h * 0.5, dist: 180, derriere: false },
+      { id: 'c', nom: 'Noa', couleur: '#5fd068', sx: T.w * 0.6, sy: T.h * 0.4, dist: 12, derriere: true }
+    ];
+    ath.pseudos(window.ALL);
+    ath.pings(PGL);
+    // la mini-carte : l'aide commune dessine moi (flèche blanche) et les alliés (leur couleur, leur initiale), plus les pings
+    const g = ath.minicarte.getContext('2d');
+    g.clearRect(0, 0, 208, 208);
+    g.fillStyle = 'rgba(111,181,101,.85)';
+    g.beginPath();
+    g.arc(104, 104, 104, 0, 7);
+    g.fill();
+    ATH.dessineJoueurs(
+      g,
+      [
+        { id: 'moi', nom: 'Moi', moi: true, x: 104, y: 104, cap: -0.8 },
+        { id: 'a', nom: 'Léa', couleur: '#ff6a3d', x: 150, y: 70, cap: 2 },
+        { id: 'b', nom: 'Tom', couleur: '#3fa9ff', x: 400, y: 104, cap: 0 }
+      ],
+      (x, y) => ({ x, y }),
+      PGL.filter(p => p.auteur !== 'moi').map(p => ({ type: p.type, x: 60, y: 150 }))
+    );
     window.LECTURE = { f: ath.joy.f, r: ath.joy.r, tir: ath.tir, visee: ath.visee, main: ath.main };
   }
   tic();
@@ -111,5 +231,6 @@
     ath.enMain(J.outil);
   };
   // la position d'un point du jeu (repère du jeu) à l'écran, pour les tests (la page peut être tournée)
-  window.versEcran = (x, y) => (document.documentElement.classList.contains('rot') ? { x: innerWidth - y, y: x } : { x, y });
+  window.versEcran = (x, y) =>
+    document.documentElement.classList.contains('rot') ? { x: innerWidth - y, y: x } : { x, y };
 </script>

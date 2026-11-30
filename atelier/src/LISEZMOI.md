@@ -40,7 +40,7 @@ Ce que le lobby garde du rendu commun : moteur, shaders partagés, modèles pré
 
 La page : tables, base, arbres des héros et des armes, réglages du portail, commandes, multi, boucle.
 
-- `commandes.js` (~110 lignes) : L'écran de jeu du lobby : crée le module commun ATH (`ath`, original `atelier/ath/ath.js`, assemblé en tête de `ORDRE`) et dit ce que le lobby fait de ses commandes (Tir = Action, Saut, Sneak, bouton libre, outil, arme, visée) ; l'état des commandes (saut, sneak).
+- `commandes.js` (~110 lignes) : L'écran de jeu du lobby : crée le module commun ATH (`ath`, original `atelier/ath/ath.js`, assemblé en tête de `ORDRE`, avec le déplacement commun `atelier/commun/marche.js`) et dit ce que le lobby fait de ses commandes (Tir = Action, Saut, Sneak, bouton libre, outil, arme, visée) ; l'état des commandes (saut, sneak).
 - `multi.js` (331 lignes) : Le multi : le salon de la page (dans Claude) ou un mot de salon relayé par MQTT (ailleurs) — net, mqRoom, mqJoin ; netTick à chaque image.
 - `tactile.js` (~20 lignes) : La caméra (sensibilité, plus fine en visée) et la rotation de l'écran (`ATH.fit`) ; joystick et doigts sont dans le module ATH.
 
@@ -67,7 +67,7 @@ L'Île céleste : le lobby, son village, ses bâtiments, le Guide, les deux port
 - `batiments.js` : Les panneaux des bâtiments : hall des héros, maison (homeOpen(k) : le panneau surligne la ligne de l'objet devant lequel on l'ouvre), marchand céleste (shopOpen(k) : la marchandise devant laquelle on l'ouvre est surlignée ; devant les éclats d'un héros, ce sont les siens qu'on achète), musée (lootOpen(k) : le panneau surligne la pièce devant laquelle on l'ouvre) ; armesVoir (une arme exposée à l'Arsenal ouvre le panneau de la salle d'armes sur elle).
 - `gains.js` (41 lignes) : Le barème commun aux deux portails (GAINS, payOut), les noms du butin.
 - `boucle.js` : La boucle du lobby : se déplacer (obstacles : lobCercles, dont les murs du Hall, de l'Arsenal, du Musée, de la Maison, de la Taverne et du Marchand, la roche de la Mine, la colonnade du Hall des éléments), tourner, ramasser les récoltes, ce qu'on a devant soi (héros, armes, pièces du Musée, objets de la Maison, marchandises du Marchand, wagonnet et grand filon de la Mine, affiches et mur des records de la Taverne, autels du Hall des éléments), dessiner (lobbyTick).
-- `multi.js` (595 lignes) : Le lobby à plusieurs : tous ceux du salon sur l'île de l'hôte (islVisit, islHome), les autres joueurs affichés, le bouton Rejoindre (lobNet).
+- `multi.js` (595 lignes) : Le lobby à plusieurs : tous ceux du salon sur l'île de l'hôte (islVisit, islHome), les autres joueurs affichés, le bouton Rejoindre (lobNet) ; V15.1 : les pings (`lobPing`, `lobPgRecu`), les pseudos et la mini-carte des joueurs (`lobJoueurs`, `lobProj`, `lobMulti`).
 - `toit-multi.js` (66 lignes) : Le relais du multi pour Dernier Toit : le lobby fait le facteur entre les téléphones (toitEtat, toitNet).
 - `ile.js` : L'Île des Cinq derrière le premier portail : le jeu tourne dans son cadre (ile/ile-pour-lobby.js) ; le lobby l'ouvre, lui donne ses bonus (dont la maîtrise des éléments et les éléments ouverts, V14.0), paie au message « fin », fait le facteur du multi.
 - `paysage.js` (303 lignes) : Le paysage de l'île : végétation, rochers, rivières et cascades, semés selon le relief.

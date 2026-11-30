@@ -52,25 +52,24 @@ function lobbyTick(dt, now) {
   LB.mg = 0;
   // déplacement : mêmes commandes qu'en partie (joystick, sprint à fond, saut) ; on suit le relief
   if (free) {
-    const mag = Math.hypot(joy.f, joy.r);
-    if (mag > 0.96 && joy.f > 0.5) joy.full += dt;
-    else joy.full = 0;
-    const dv = !!save.dev,
+    const mag = Math.hypot(joy.f, joy.r),
+      dv = !!save.dev,
       fly = flying(),
       hm = LB.hm || (LB.hm = heroMods(tHero)),
       snk = inp.sneak && !fly,
-      spr = joy.full > 0.3 && !snk,
-      sp =
-        (snk ? 4 : spr ? 14.5 * (1 + (hm.hSprint || 0)) * (tHero === 'elec' ? BAL.voltSprint : 1) : 9) *
-        (1 + (hm.hSpd || 0)) *
-        (dv && ldev.fast ? 3 : 1) *
-        (fly ? 2.2 : 1),
-      fx = -Math.sin(LB.yaw),
-      fz = -Math.cos(LB.yaw),
-      rx = Math.cos(LB.yaw),
-      rz = -Math.sin(LB.yaw);
-    const mx = (fx * joy.f + rx * joy.r) * sp * dt,
-      mz = (fz * joy.f + rz * joy.r) * sp * dt,
+      // le déplacement commun (commun/marche.js) : sprint au joystick tenu à fond, vitesses, saut, gravité, saut auto
+      spr = MARCHE.sprint(joy, dt, snk),
+      sp = MARCHE.vitesse({
+        sprint: spr,
+        accroupi: snk,
+        vol: fly,
+        bonus: hm,
+        multSprint: tHero === 'elec' ? BAL.voltSprint : 1,
+        mult: dv && ldev.fast ? 3 : 1
+      }),
+      vo = MARCHE.voulu(LB.yaw, joy.f, joy.r, sp);
+    const mx = vo.x * dt,
+      mz = vo.z * dt,
       cercles = lobCercles(),
       hit = (x, z) => {
         if (fly || (dv && ldev.clip)) return Math.hypot(x, z) > RI + 150;
@@ -89,15 +88,22 @@ function lobbyTick(dt, now) {
       LB.vy = 0;
       LB.y = Math.max(gy, Math.min(160, LB.y + ((jumpHeld ? 1 : 0) - (sneakHeld ? 1 : 0)) * 16 * dt));
     } else {
-      if (jumpQ && LB.y <= gy + 0.05) LB.vy = 9.2 * Math.sqrt(1 + (hm.hJump || 0));
-      LB.vy -= 22 * dt;
-      LB.y += LB.vy * dt;
-      if (LB.y <= gy) {
-        LB.y = gy;
-        LB.vy = Math.max(0, LB.vy);
-      }
+      // saut auto : en avançant contre une marche ou un talus qu’un saut franchit, on saute tout seul (réglage « Saut auto », oui au départ)
+      const vl = Math.hypot(vo.x, vo.z) || 1,
+        solA = (x, z) => (Math.hypot(x, z) < RI ? walkAt(x, z, LB.y) : -30),
+        auto = MARCHE.sautAuto({
+          actif: save.aj,
+          accroupi: snk,
+          vol: fly,
+          auSol: LB.y <= gy + MARCHE.C.posee,
+          mag,
+          haut: d => solA(LB.x + (vo.x / vl) * d, LB.z + (vo.z / vl) * d) - gy
+        }),
+        v = MARCHE.vertical({ y: LB.y, vy: LB.vy }, gy, dt, jumpQ || auto, hm.hJump);
+      LB.y = v.y;
+      LB.vy = v.vy;
     }
-    LB.eye += ((snk ? 1.1 : 1.7) - LB.eye) * Math.min(1, dt * 12);
+    LB.eye = MARCHE.oeil(LB.eye, snk, dt);
     LB.spr = spr;
     LB.mg = mag;
     if (mag > 0.1 && !fly && LB.y <= gy + 0.05) {

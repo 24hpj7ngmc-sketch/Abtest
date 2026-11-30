@@ -332,6 +332,7 @@ async function recouvrement(b, w, h) {
   const r = await t.p.evaluate(() => {
     const cases = {
       mini: '#mini',
+      ping: '#bPing',
       dev: '#bDev',
       alliés: '.ath-allies',
       bandeau: '#band',
@@ -440,6 +441,224 @@ async function recouvrement(b, w, h) {
     );
   await t.ctx.close();
 }
+
+// ----- le multi agréable (V15.1) : pings, roue, pseudos au bord, mini-carte, anti-spam -----
+async function multi(b, nom, opt) {
+  const t = await ouvre(b, opt);
+  const { p } = t;
+  const L = m => nom + ' : ' + m;
+  await p.evaluate(() => (window.ANIM = false));
+  const W = await p.evaluate(() => ath.taille());
+  const ecran = r => r.left >= -1 && r.top >= -1 && r.right <= (W.w || 0) + 1 && r.bottom <= (W.h || 0) + 1;
+  // le bouton est là, visible, et seulement si le jeu dit « à plusieurs »
+  const vis = () => p.evaluate(() => !document.getElementById('bPing').hidden);
+  ok(await vis(), L('bouton Ping visible à plusieurs'));
+  await p.evaluate(() => ath.multi(false));
+  ok(!(await vis()), L('bouton Ping caché en solo'));
+  await p.evaluate(() => ath.multi(true));
+  // toucher : « Ici »
+  await t.raz();
+  await t.tap('#bPing');
+  let e = (await t.ev()).filter(x => x[0] === 'ping');
+  ok(e.length === 1 && e[0][1] === 'ici', L('toucher le bouton : Ping « Ici » (' + JSON.stringify(e) + ')'));
+  ok(
+    (await p.evaluate(() => document.querySelectorAll('.ath-roue').length)) === 0,
+    L('pas de roue après un simple toucher')
+  );
+  await wait(4300); // la fenêtre anti-spam se vide
+  // garder et glisser vers une case, puis lâcher : la roue
+  const roue = async (cible, retour) => {
+    await t.raz();
+    const c = await t.centre('#bPing'),
+      d = t.doigt();
+    await d.down(c.x, c.y);
+    await wait(420);
+    const ouverte = await p.evaluate(() => document.querySelectorAll('.ath-roue .ath-rc').length);
+    let q = null;
+    if (cible) {
+      q = await t.centre('.ath-rc[data-p="' + cible + '"]');
+      await d.move(q.x, q.y);
+    }
+    const sel = await p.evaluate(() => {
+      const s = document.querySelector('.ath-rc.sel');
+      return s ? s.dataset.p : null;
+    });
+    if (retour) {
+      const r = await p.evaluate(() => {
+        const q = document.querySelector('.ath-roue').getBoundingClientRect();
+        return { x: q.left, y: q.top };
+      });
+      // le centre de la roue : la pastille « annuler »
+      const m = await p.evaluate(() => {
+        const rs = [...document.querySelectorAll('.ath-rc')].map(e => e.getBoundingClientRect());
+        return {
+          x: rs.reduce((a, c) => a + c.left + c.width / 2, 0) / rs.length,
+          y: rs.reduce((a, c) => a + c.top + c.height / 2, 0) / rs.length
+        };
+      });
+      await d.move(m.x, m.y);
+    }
+    const r = await p.evaluate(() => {
+      const rs = [...document.querySelectorAll('.ath-rc')].map(e => e.getBoundingClientRect());
+      return rs.map(q => [q.left, q.top, q.right, q.bottom]);
+    });
+    await d.up();
+    const evs = (await t.ev()).filter(x => x[0] === 'ping');
+    const reste = await p.evaluate(() => document.querySelectorAll('.ath-roue').length);
+    return { ouverte, sel, evs, reste, rects: r };
+  };
+  let r1 = await roue('danger', false);
+  ok(r1.ouverte === 5, L('garder le doigt ouvre la roue à cinq cases (' + r1.ouverte + ')'));
+  ok(r1.sel === 'danger', L('glisser vers Danger le met en avant'));
+  ok(
+    r1.evs.length === 1 && r1.evs[0][1] === 'danger',
+    L('lâcher sur Danger envoie Danger (' + JSON.stringify(r1.evs) + ')')
+  );
+  ok(r1.reste === 0, L('la roue se referme'));
+  const iw = await p.evaluate(() => [innerWidth, innerHeight]);
+  ok(
+    r1.rects.every(q => q[0] >= -1 && q[2] <= iw[0] + 1 && q[1] >= -1 && q[3] <= iw[1] + 1),
+    L('la roue reste dans l’écran : ' + JSON.stringify(r1.rects.map(q => q.map(Math.round))))
+  );
+  await wait(4300);
+  let r2 = await roue('aide', true);
+  ok(r2.evs.length === 0, L('revenir au centre annule : rien envoyé (' + JSON.stringify(r2.evs) + ')'));
+  ok(r2.reste === 0, L('la roue se referme après annulation'));
+  await wait(4300);
+  for (const cible of ['arrive', 'attaque', 'repli']) {
+    const r = await roue(cible, false);
+    ok(r.evs.length === 1 && r.evs[0][1] === cible, L('roue : ' + cible + ' (' + JSON.stringify(r.evs) + ')'));
+    await wait(1400);
+  }
+  await wait(4300);
+  // anti-spam à l'envoi : 3 pings au plus par 4 s
+  await t.raz();
+  for (let i = 0; i < 5; i++) await t.tap('#bPing');
+  e = (await t.ev()).filter(x => x[0] === 'ping');
+  ok(e.length === 3, L('anti-spam : 3 pings partis sur 5 touchers (' + e.length + ')'));
+  // le ping envoyé s'affiche, avec son auteur et sa distance, et une ligne d'alerte
+  const mk = await p.evaluate(() => [...document.querySelectorAll('.ath-mk')].map(e => e.textContent));
+  ok(mk.length >= 1 && /Moi · 40 m/.test(mk[0]), L('le ping envoyé s’affiche avec auteur et distance (' + mk[0] + ')'));
+  const al = await p.evaluate(() => [...document.querySelectorAll('.ath-alertes div')].map(e => e.textContent));
+  ok(
+    al.some(x => /Moi : Ici/.test(x)),
+    L('une ligne d’alerte « Moi : Ici » (' + al.join(' | ') + ')')
+  );
+  // pseudos : Léa est devant (au bon endroit), Tom hors champ à gauche (rabattu au bord, flèche), Noa derrière (rabattue aussi)
+  const ps = await p.evaluate(() =>
+    [...document.querySelectorAll('.ath-ps')].map(e => {
+      const n = e.querySelector('.nm').getBoundingClientRect(),
+        f = e.querySelector('.fl');
+      return {
+        txt: e.querySelector('.nm').textContent,
+        bord: e.classList.contains('bord'),
+        n: [n.left, n.top, n.right, n.bottom],
+        fl: !!f && !f.hidden
+      };
+    })
+  );
+  const pl = ps.find(x => /Léa/.test(x.txt)),
+    pt = ps.find(x => /Tom/.test(x.txt)),
+    pn = ps.find(x => /Noa/.test(x.txt));
+  ok(
+    pl && !pl.bord && /34 m/.test(pl.txt),
+    L('pseudo de Léa au-dessus d’elle avec la distance (' + (pl && pl.txt) + ')')
+  );
+  ok(pt && pt.bord && pt.fl, L('Tom hors champ : rabattu au bord avec une flèche'));
+  ok(pn && pn.bord && pn.fl, L('Noa derrière la caméra : rabattue au bord avec une flèche'));
+  ok(
+    pt && ecran({ left: pt.n[0], top: pt.n[1], right: pt.n[2], bottom: pt.n[3] }),
+    L('l’étiquette de Tom reste dans l’écran')
+  );
+  // Tom est à gauche de l'écran (dans le repère du jeu) : l'étiquette est collée au bord gauche, et pas au bord opposé
+  const pos = await p.evaluate(() => {
+    const T = ath.taille();
+    const q = [...document.querySelectorAll('.ath-ps')].map(e => [
+      e.querySelector('.nm').textContent,
+      e.style.transform
+    ]);
+    return { T, q };
+  });
+  const tx = pos.q.find(x => /Tom/.test(x[0]));
+  const m = tx && /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(tx[1]);
+  ok(m && +m[1] < pos.T.w * 0.2, L('Tom (à gauche) est au bord gauche (x = ' + (m && m[1]) + ')'));
+  const noa = pos.q.find(x => /Noa/.test(x[0])),
+    mn = noa && /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(noa[1]);
+  ok(
+    mn && +mn[1] < pos.T.w * 0.5 && +mn[2] > pos.T.h * 0.5,
+    L(
+      'Noa (derrière : projection en miroir remise à l’endroit) : en bas à gauche (' + (mn && mn[1] + ',' + mn[2]) + ')'
+    )
+  );
+  // la mini-carte : moi en blanc, Léa en rouge-orangé, Tom (hors carte) collé au bord, bleu
+  const px = await p.evaluate(() => {
+    const g = ath.minicarte.getContext('2d'),
+      c = (x, y) => [...g.getImageData(x, y, 1, 1).data];
+    return { moi: c(104, 104), lea: c(150, 62), tom: c(197, 104) };
+  });
+  ok(px.moi[0] > 230 && px.moi[1] > 230 && px.moi[2] > 230, L('mini-carte : moi en flèche blanche (' + px.moi + ')'));
+  ok(px.lea[0] > 200 && px.lea[1] < 160 && px.lea[2] < 120, L('mini-carte : Léa à sa couleur (' + px.lea + ')'));
+  ok(px.tom[2] > 200 && px.tom[0] < 120, L('mini-carte : Tom hors carte, collé au bord, bleu (' + px.tom + ')'));
+  // les pings reçus : Danger de Tom, hors champ : marqueur au bord avec flèche, ligne d'alerte ; anti-spam à la réception
+  await p.evaluate(() => {
+    window.PGL.length = 0;
+    const T = ath.taille();
+    window.PGL.push({
+      id: 'r1',
+      auteur: 'tom',
+      nom: 'Tom',
+      type: 'danger',
+      sx: -400,
+      sy: T.h * 0.5,
+      dist: 55,
+      derriere: false
+    });
+  });
+  await wait(200);
+  const rc = await p.evaluate(() => {
+    const e = document.querySelector('.ath-mk'),
+      q = e.querySelector('.ic').getBoundingClientRect(),
+      T = ath.taille();
+    return {
+      bord: e.classList.contains('bord'),
+      fl: !e.querySelector('.fl').hidden,
+      x: q.left,
+      w: q.width,
+      txt: e.textContent,
+      T,
+      al: [...document.querySelectorAll('.ath-alertes div')].map(x => x.textContent)
+    };
+  });
+  ok(rc.bord && rc.fl, L('ping Danger hors champ : rabattu au bord avec une flèche'));
+  ok(/Tom · 55 m/.test(rc.txt), L('ping reçu : nom de l’auteur et distance (' + rc.txt + ')'));
+  ok(
+    rc.al.some(x => /Tom : Danger/.test(x)),
+    L('ping reçu : ligne « Tom : Danger » (' + rc.al.join(' | ') + ')')
+  );
+  ok(rc.x >= -1 && rc.x + rc.w <= iw[0] + 1, L('le marqueur de bord reste dans l’écran'));
+  await p.evaluate(() => {
+    const T = ath.taille();
+    for (let i = 2; i <= 5; i++)
+      window.PGL.push({
+        id: 'r' + i,
+        auteur: 'tom',
+        nom: 'Tom',
+        type: 'aide',
+        sx: T.w * 0.3,
+        sy: T.h * 0.4,
+        dist: 20,
+        derriere: false
+      });
+  });
+  await wait(200);
+  const nbr = await p.evaluate(() => document.querySelectorAll('.ath-mk').length);
+  ok(nbr === 3, L('anti-spam à la réception : 3 marqueurs au plus pour un joueur (' + nbr + ')'));
+  // un ping dure ~6 s
+  await wait(6300);
+  ok((await p.evaluate(() => document.querySelectorAll('.ath-mk').length)) === 0, L('le ping s’efface après ~6 s'));
+  ok(t.errs.length === 0, L('aucune erreur de page : ' + t.errs.join(' ; ')));
+  await t.ctx.close();
+}
 (async () => {
   const b = await chromium.launch();
   for (const [nom, d] of [
@@ -449,6 +668,8 @@ async function recouvrement(b, w, h) {
     ['Pixel 7 portrait', devices['Pixel 7']]
   ])
     await essai(b, nom, d);
+  await multi(b, 'iPhone 13 paysage', devices['iPhone 13 landscape']);
+  await multi(b, 'Pixel 7 portrait', devices['Pixel 7']);
   await recouvrement(b, 844, 390);
   await recouvrement(b, 667, 375);
   console.log(nok + ' vérifications bonnes, ' + bad + ' ratée(s)');

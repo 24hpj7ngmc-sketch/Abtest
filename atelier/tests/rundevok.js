@@ -44,7 +44,7 @@ const path = require('path');
       dev: !!document.querySelector('#mapOpt [data-a=dev]'),
       ok: __g().save.devOk === true,
       on: __g().save.dev === true,
-      ver: /V15\.0/.test(document.getElementById('mapVer').textContent),
+      ver: /V\d+\.\d+/.test(document.getElementById('mapVer').textContent),
       toast: document.querySelector('.ath-toast, #toast')
         ? document.querySelector('.ath-toast, #toast').textContent
         : ''
@@ -61,7 +61,7 @@ const path = require('path');
   await ouvre();
   r = await vu();
   ok(
-    'réglages de la carte : ni « Mode dev » ni « Outils dev » ; le numéro de version est là (V15.0)',
+    'réglages de la carte : ni « Mode dev » ni « Outils dev » ; le numéro de version est là',
     !r.devm && !r.dev && r.ver,
     r
   );

@@ -66,6 +66,7 @@ function lobEcran() {
   lobArmes();
   lobAllies();
   lobBoutons();
+  lobMulti();
   ath.dev(!!save.dev && !VISIT.on, null);
   ath.tic();
 }

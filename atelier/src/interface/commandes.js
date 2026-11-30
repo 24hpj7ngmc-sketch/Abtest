@@ -66,6 +66,7 @@ const ath = ATH.creer($('stage'), {
     accroupi: athAccroupi,
     libre: athLibre,
     arme: athArme,
+    ping: type => lobPing(type),
     outil: athOutil,
     outilMeme: () => {
       // retoucher la pelle efface le point A

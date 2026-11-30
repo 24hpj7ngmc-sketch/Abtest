@@ -1,0 +1,40 @@
+# Le déplacement commun (`marche.js`, variable `MARCHE`)
+
+Décision de Frédéric (V15.1) : « le système de marche / déplacement / saut doit être identique partout », avec **le lobby pour modèle**. Les extras propres à un jeu (grappin, tyrolienne, escalade du toit, échelles) restent au jeu.
+
+- L'original est `atelier/commun/marche.js`. **On ne le modifie jamais dans un jeu** : les copies (`jeux/ile/src/interface/marche.js`, `jeux/dt/interface/marche.js`) sont refaites par `atelier/outils/communs.sh`. Le lobby lit l'original (`src/ORDRE`).
+- Le module est **pur** : il ne sait rien du monde, ne garde rien. Chaque jeu garde ses collisions et lui passe ce qu'il faut. Les valeurs sont dans `MARCHE.C` (à lire, pas à recopier).
+
+## Ce qu'il contient
+
+| Appel | Rôle |
+|---|---|
+| `MARCHE.C` | marche 9, sprint 14,5, accroupi 4 (m/s) ; vol libre ×2,2 ; gravité 22 ; saut 9,2 (× √(1 + hJump)) ; marche franchie en marchant 0,3 m ; saut auto jusqu'à 1,65 m ; sprint = joystick à plus de 0,96 et plus de 0,5 vers l'avant pendant 0,3 s ; œil 1,7 / 1,1 (accroupi). **Pas d'élan** : la vitesse suit le joystick d'un coup. |
+| `MARCHE.sprint(joy, dt, accroupi)` | à appeler à chaque image avec `ath.joy` : tient `joy.full` à jour, rend vrai si l'on sprinte |
+| `MARCHE.vitesse({ sprint, accroupi, vol, bonus: {hSpd, hSprint}, multSprint, mult })` | la vitesse voulue en m/s (`multSprint` : le facteur de sprint d'un héros, ex. Volt ; `mult` : un facteur de plus, ex. le mode dev) |
+| `MARCHE.voulu(yaw, f, r, v)` | `{ x, z }` : le déplacement voulu dans le monde, en m/s (à multiplier par `dt`) |
+| `MARCHE.vertical({ y, vy }, sol, dt, saut, hJump)` | un pas vertical (saut s'il est demandé et que l'on est au sol, gravité, pose) : `{ y, vy, saute, auSol }` |
+| `MARCHE.oeil(actuelle, accroupi, dt)` | la hauteur de l'œil, qui descend et remonte doucement |
+| `MARCHE.sautAuto({ actif, accroupi, vol, auSol, mag, haut })` | vrai s'il faut sauter tout seul : `haut(d)` rend de combien le sol est plus haut que sous nos pieds à `d` mètres devant, dans le sens de la marche (le module regarde à 1 m et à 1,9 m) |
+
+## Comment un jeu le branche (à chaque image, au pas du joueur)
+
+```js
+const snk = accroupi && !vol;
+const spr = MARCHE.sprint(ath.joy, dt, snk);
+const v = MARCHE.vitesse({ sprint: spr, accroupi: snk, vol, bonus: heroMods, multSprint: voltOuPas });
+const d = MARCHE.voulu(yaw, ath.joy.f, ath.joy.r, v);
+// ... le jeu avance de d.x * dt, d.z * dt avec SES collisions (murs, glissement) ...
+const auto = MARCHE.sautAuto({
+  actif: opts.sautAuto,                    // le réglage du lobby (contrat : opts.sautAuto) ; l'Île le garde aussi dans ses réglages
+  accroupi: snk, vol, auSol, mag: Math.hypot(ath.joy.f, ath.joy.r),
+  haut: dist => solA(x + dirX * dist, z + dirZ * dist) - solIci   // la hauteur du sol (ou du dessus d'un mur) devant, moins celle d'ici
+});
+const w = MARCHE.vertical({ y, vy }, solIci, dt, sautDemande || auto, heroMods.hJump);
+y = w.y; vy = w.vy;
+eye = MARCHE.oeil(eye, snk, dt);
+```
+
+- Les marches de moins de `C.marcheH` se montent en marchant : c'est au jeu de ne pas les traiter comme un mur.
+- Au lobby, le sol suit la marche d'un seul pas (rien ne bloque vers le haut) : le saut auto n'y fait qu'un petit saut avant une marche ou un talus raide ; **c'est dans les jeux, où un bloc arrête, qu'il sert**.
+- Ce que les phases suivantes doivent aligner (aujourd'hui différent du lobby) : Dernier Toit marche à 2,1 / 4,3 / 7,2 m/s, gravité 15, saut 5,4, avec un élan (`follow`) et un coup d'accélération au départ du sprint ; L'Île des Cinq a déjà les mêmes chiffres que le lobby (marche 9, sprint 14,5, accroupi 4, gravité 22, saut 9,2) et son propre saut auto (`save.aj`, bloc de 1,6 m) : à remplacer par `MARCHE.sautAuto`. L'échelle de Dernier Toit étant plus petite (un toit), voir avec Frédéric si ses distances suivent.

@@ -3,6 +3,7 @@
 #   - les six héros : atelier/gfx/models/{braise,roc,sylve,volt,ondine,zephyr}.js -> jeux/dt/gfx/models/ et jeux/ile/gfx/models/
 #   - les armes en main : jeux/dt/gfx/models/mains.js -> jeux/ile/gfx/armes/mains.js et atelier/gfx/models/armes.js
 #   - l'ATH commun (l'écran de jeu) : atelier/ath/ath.js -> jeux/ile/src/interface/ath.js et jeux/dt/interface/ath.js (le lobby lit l'original ; Dernier Toit ne le branche qu'en phase 2)
+#   - le déplacement commun (V15.1) : atelier/commun/marche.js -> jeux/ile/src/interface/marche.js et jeux/dt/interface/marche.js (le lobby le lit à l'original ; les jeux le branchent en phase 2)
 # usage (depuis atelier/ ou n'importe où) :  outils/communs.sh            recopie les originaux sur les copies
 #                                            outils/communs.sh --verifie   ne copie rien ; code de sortie 1 si une copie diffère (appelé par tout.sh)
 cd "$(dirname "$0")/.." || exit 1
@@ -13,6 +14,7 @@ for h in braise roc sylve volt ondine zephyr; do
 done
 PAIRES="$PAIRES $J/dt/gfx/models/mains.js:$J/ile/gfx/armes/mains.js $J/dt/gfx/models/mains.js:gfx/models/armes.js"
 PAIRES="$PAIRES ath/ath.js:$J/ile/src/interface/ath.js ath/ath.js:$J/dt/interface/ath.js"
+PAIRES="$PAIRES commun/marche.js:$J/ile/src/interface/marche.js commun/marche.js:$J/dt/interface/marche.js"
 bad=0
 for p in $PAIRES; do
   o=${p%%:*}

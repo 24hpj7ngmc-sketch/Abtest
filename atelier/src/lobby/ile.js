@@ -58,6 +58,8 @@ function ileOpts(el, x) {
       ouverts: elOuverts(el),
       maitrise: maTable(),
       mode: gameMode(),
+      // V15.1 : le saut auto (réglage de la carte, oui au départ), pour tous les jeux ; l'Île le lit aussi dans reglages.aj
+      sautAuto: save.aj === true,
       campagne: cp ? { el: cp.el, l: cp.l } : null,
       tuto: false,
       dev: save.dev === true && save.devOk === true,

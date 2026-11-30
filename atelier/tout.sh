@@ -8,7 +8,7 @@ python3 outils/lintcom.py | tail -3   # un « // » ajouté en milieu de ligne a
 L="runath runtables runpanneau runroles runhel runcath runarsenal runmusee runmaison runtaverne runmarchand runmine runelem runarm runarme runcamp runtoit runsync runguide runile rundeblocage rundevok"
 printf "%s\n" $L | xargs -P 4 -n 1 sh outils/un-test.sh
 # les tests à plusieurs téléphones simulés tournent ensuite, à trois seulement : leurs délais de réseau ratent quand la machine est chargée
-printf "%s\n" runmq runmulti runtoitm runilem | xargs -P 3 -n 1 sh outils/un-test.sh
+printf "%s\n" runmq runmulti runmultiok runtoitm runilem | xargs -P 3 -n 1 sh outils/un-test.sh
 # le test du lobby tourne seul, après les autres : ses appuis sont chronométrés et ratent quand la machine est chargée
 node ath/test.js > /tmp/tout-ath.log 2>&1; echo "ath : $(grep -c '^RATÉ' /tmp/tout-ath.log) raté(s) · $(tail -1 /tmp/tout-ath.log)"   # l'ATH commun (atelier/ath/), sur sa page d'essai
 node tests/runlob.js > /tmp/tout-runlob.log 2>&1; echo "runlob : $(grep -c '^RATÉ' /tmp/tout-runlob.log) raté(s) · $(grep -i 'erreurs' /tmp/tout-runlob.log | tail -1 | cut -c1-90)$(grep -q triggerUncaughtException /tmp/tout-runlob.log && echo ' · PLANTÉ, voir /tmp/tout-runlob.log')"
