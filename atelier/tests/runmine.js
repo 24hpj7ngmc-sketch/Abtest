@@ -1,7 +1,7 @@
 // test de la Mine d'étoiles (V13.7) : on entre à pied dans la galerie jusqu'à la salle du grand filon, la roche arrête (dedans comme dehors),
 // le wagonnet de la réserve se remplit selon l'or qui attend et « Voir » le ramasse (sinon ouvre la fiche), le grand filon ouvre la fiche de la mine,
 // la porte l'ouvre toujours, l'or se ramasse en passant, l'intérieur n'est pas dessiné de loin, chaque niveau tient à sa place, la visite chez un autre joueur.
-//   usage : ./mktest.sh puis node tests/runmine.js (≈ 40 s) ; captures : node tests/mineshot.js
+//   usage : ./mktest.sh puis node tests/runmine.js (≈ 40 s)
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {

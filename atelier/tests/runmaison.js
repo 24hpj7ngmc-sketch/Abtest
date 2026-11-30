@@ -2,7 +2,7 @@
 // (lit, coffre, phonographe, établi, maquette de l'île) a son étiquette et ouvre le panneau de la Maison sur sa ligne, l'état est suivi (son, mode dev, relief,
 // portraits des héros), la porte ouvre toujours le panneau, on se réveille devant la porte, l'intérieur n'est pas dessiné de loin, chaque niveau tient à sa place,
 // la visite chez un autre joueur.
-//   usage : ./mktest.sh puis node tests/runmaison.js (≈ 40 s) ; captures : node tests/maisonshot.js
+//   usage : ./mktest.sh puis node tests/runmaison.js (≈ 40 s)
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {

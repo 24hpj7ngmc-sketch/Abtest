@@ -1,7 +1,7 @@
 // test de la règle des places (V14.1) : une sauvegarde neuve choisit son premier héros (un héros, le pistolet), les places suivent l'évolution (héros et armes : 1 + évolution,
 // éléments : l'évolution), les achats dans les trois bâtiments (or retiré, place prise, refus sans place ou sans or), les choix verrouillés partout (Hall, arbre, salle d'armes, portails,
 // ce qui part dans les deux jeux), une vieille sauvegarde possède tout, le Hall des éléments arrive au niveau du village, « Voir » sur un héros et une arme verrouillés (cathédrale, Arsenal), le Guide.
-//   usage : ./mktest.sh puis node tests/rundeblocage.js (≈ 60 s) ; captures : node tests/deblocshot.js
+//   usage : ./mktest.sh puis node tests/rundeblocage.js (≈ 60 s)
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {

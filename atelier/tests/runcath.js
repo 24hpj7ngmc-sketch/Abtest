@@ -1,6 +1,6 @@
 // test de la cathédrale des héros (le Hall, V13.4) : on y entre à pied, ses murs arrêtent, les six héros exposés s'ouvrent au panneau du Hall,
 // l'élément choisi et le héros incarné se voient, la porte ouvre toujours le panneau, chaque niveau tient à sa place, la visite chez un autre joueur.
-//   usage : node tests/cathshot.js n'est pas nécessaire ; ./mktest.sh puis node tests/runcath.js (≈ 40 s)
+//   usage : ./mktest.sh puis node tests/runcath.js (≈ 40 s)
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {

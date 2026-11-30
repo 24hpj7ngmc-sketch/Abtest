@@ -1,5 +1,5 @@
 #!/bin/sh
-# les tests du lobby, quatre à la fois (≈ 6 min) : ./tout.sh      (les tests des règles et de la partie de chaque mini-jeu vivent dans l'atelier du mini-jeu)
+# la série COMPLÈTE du lobby, quatre à la fois (≈ 9 min ; la rapide : ./vite.sh) : ./tout.sh      (les tests des règles et de la partie de chaque mini-jeu vivent dans l'atelier du mini-jeu)
 # À lancer une seule fois, à la fin d'un changement. Pendant le travail : ./mktest.sh && node tests/runarm.js (3 s) ou le test du sujet touché.
 ./mktest.sh | tail -1
 prettier --check "src/**/*.js" src/page/style.css >/dev/null 2>&1 && echo "mise en forme : bonne" || echo "mise en forme : À REFAIRE (prettier --write \"src/**/*.js\" src/page/style.css)"

@@ -1,5 +1,5 @@
 # assemble le jeu : src/page (enveloppe, style) + les fichiers de src/ORDRE + gfx/kit.js + gfx/models/*.js + dt/ et ile/ (Dernier Toit et L'Île des Cinq, tels quels)  →  construit/ile-des-cinq.html (le jeu), construit/publie.html (la page à publier), construit/all.js (le script seul)
-import re,sys,os,subprocess,shutil
+import re,sys,os,subprocess
 # maison.js = la Maison où l'on entre (MODELS['vil.maison'] : chez toi, le lit, le coffre, le phonographe, l'établi, la maquette de l'île), après musee.js
 # taverne.js = la Taverne où l'on entre (MODELS['vil.taverne'], MODELS['tav.trophees'] : les trophées du manteau), après musee.js
 # V13.7 : marchand.js = la boutique du Marchand où l'on entre (MODELS['vil.marchand'], MODELS['mar.articles'] : les marchandises exposées), après musee.js
@@ -19,11 +19,8 @@ used=[]
 for f in ORDER:
     p='gfx/models/'+f
     if not os.path.exists(p):continue
-    os.makedirs('gfx/good',exist_ok=True);g='gfx/good/'+f
-    if subprocess.run(['node','--check',p],capture_output=True).returncode==0:shutil.copy(p,g)
-    elif os.path.exists(g):print('  !',f,': erreur de syntaxe, dernière bonne copie utilisée')
-    else:print('  !',f,': erreur de syntaxe, fichier ignoré');continue
-    src=strip(open(g).read()).strip()
+    if subprocess.run(['node','--check',p],capture_output=True).returncode!=0:sys.exit('  ! '+p+' : erreur de syntaxe (node --check '+p+')')
+    src=strip(open(p).read()).strip()
     if f=='shared.js':src=src.replace('var SH=','const SH=',1)
     parts.append(src);used.append(f)
 # V10.1 : les photos des six armes viennent telles quelles de l'atelier de Dernier Toit (dt/photos.js). V11.1 : leurs modèles en main (dt/mains.js) ne sont plus collés ici : seuls les mini-jeux les montrent.

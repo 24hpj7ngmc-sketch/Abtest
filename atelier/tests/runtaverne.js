@@ -2,7 +2,7 @@
 // et Action ouvre le panneau des défis sur lui (un défi réussi est coché, il se réclame) ; devant le mur des records, Action ouvre le renom ; les trophées
 // suivent les records ; la porte ouvre toujours le panneau ; l'intérieur n'est pas dessiné de loin ; chaque niveau tient à sa place (voisins de l'anneau
 // supposés à 8,5 m) et reste sous la cathédrale ; la visite chez un autre joueur.
-//   usage : ./mktest.sh puis node tests/runtaverne.js (≈ 40 s) ; captures : node tests/taverneshot.js
+//   usage : ./mktest.sh puis node tests/runtaverne.js (≈ 40 s)
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {

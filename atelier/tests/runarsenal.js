@@ -1,7 +1,7 @@
 // test de l'Arsenal (la salle d'armes, V13.5) : on y entre à pied, ses murs arrêtent, les six armes exposées s'ouvrent au panneau de la salle d'armes,
 // l'élément et le niveau de chaque arme se voient, l'arme en main a la lumière la plus forte, la porte ouvre toujours le panneau, l'affûtage se ramasse,
 // chaque niveau tient à sa place, l'intérieur n'est pas dessiné de loin, la visite chez un autre joueur.
-//   usage : ./mktest.sh puis node tests/runarsenal.js (≈ 40 s) ; captures : node tests/arsenalshot.js
+//   usage : ./mktest.sh puis node tests/runarsenal.js (≈ 40 s)
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {

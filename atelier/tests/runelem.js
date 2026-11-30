@@ -2,7 +2,7 @@
 // débloquer (or retiré, élément ouvert partout), améliorer (prix, maximum, réduction du bâtiment), ce qui part dans les deux jeux avec et sans maîtrise,
 // une vieille sauvegarde garde tout ouvert sans maîtrise offerte, le bâtiment (entrer, collisions, autel → « Voir » → panneau, autels qui suivent la maîtrise,
 // intérieur caché de loin, six niveaux à leur place, la visite chez un autre joueur avec ses propres maîtrises).
-//   usage : ./mktest.sh puis node tests/runelem.js (≈ 40 s) ; captures : node tests/elemshot.js
+//   usage : ./mktest.sh puis node tests/runelem.js (≈ 40 s)
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {

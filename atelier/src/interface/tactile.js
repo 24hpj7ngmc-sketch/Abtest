@@ -5,10 +5,9 @@ function turn(dx, dy) {
   if (LB.on && !lobOv()) lobTurn(dx, dy);
 }
 // en paysage forcé (téléphone tenu droit), la scène est tournée d'un quart de tour : ATH.fit pose les classes `rot` et `sm` sur <html>
-let rot = false;
 const stage = $('stage');
 function fit() {
-  rot = ATH.fit(stage);
+  ATH.fit(stage);
 }
 addEventListener('resize', fit);
 addEventListener('orientationchange', () => setTimeout(fit, 200));

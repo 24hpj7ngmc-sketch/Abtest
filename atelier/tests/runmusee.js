@@ -1,7 +1,7 @@
 // test du Musée (V13.6) : on monte ses marches et on y entre à pied, ses murs arrêtent, chaque pièce exposée a son étiquette et ouvre le panneau du musée sur elle,
 // une pièce trouvée apparaît (une pas encore trouvée reste voilée), l'étoile d'un héros prend la couleur de son élément, la porte ouvre toujours le panneau,
 // l'or se ramasse, l'intérieur n'est pas dessiné de loin, chaque niveau tient à sa place, la visite chez un autre joueur.
-//   usage : ./mktest.sh puis node tests/runmusee.js (≈ 40 s) ; captures : node tests/museeshot.js
+//   usage : ./mktest.sh puis node tests/runmusee.js (≈ 40 s)
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {

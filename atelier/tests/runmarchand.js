@@ -2,7 +2,7 @@
 // a son étiquette et ouvre le panneau du marchand sur elle (les éclats d'un héros : ce sont les siens qu'on achète), la bourse achetée se ferme sur le comptoir,
 // les éclats prennent la couleur de l'élément du héros, la porte ouvre toujours le panneau, la bourse se ramasse en passant, l'intérieur n'est pas dessiné de loin,
 // chaque niveau tient à sa place (voisins de l'anneau supposés à 8,5 m), la visite chez un autre joueur.
-//   usage : ./mktest.sh puis node tests/runmarchand.js (≈ 40 s) ; captures : node tests/marchandshot.js
+//   usage : ./mktest.sh puis node tests/runmarchand.js (≈ 40 s)
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
