@@ -38,17 +38,20 @@ function frame(now) {
       inp.r = joy.r;
       inp.sprint = joy.full > 0.3;
       const fm = fireMode();
-      if (fireQ && now - fireQT > 900) fireQ = false;
+      if (fireQ && now - fireQT > 900) {
+        fireQ = false;
+        ath.finVisee();
+      }
       const scp = !!WT[tWeap].scope;
       if (aimOn()) inp.sprint = false;
       inp.fire =
         !ov() &&
         tool === 'pistolet' &&
         !(sim.hero.down > 0) &&
-        ((scp ? fireQ : fireTouch) || (fm !== 'btn' && !aimHold && (fm === 'auto' || hasTarget(sim, sim.hero))));
+        ((scp ? fireQ : ath.tir) || (fm !== 'btn' && (fm === 'auto' || hasTarget(sim, sim.hero))));
       const cdB = sim.hero.cd;
       inp.jump = jumpQ;
-      jumpQ = false; // arme à lunette : rien ne part tant qu'on tient Tir
+      jumpQ = false; // arme à lunette : le coup part au relâcher de Tir
       // saut auto (réglage « Saut auto » dans la carte) : en avançant contre une marche d'un bloc (mur, colline), le héros saute tout seul. Deux blocs : il grimpe déjà en poussant. Pas accroupi, pas en vol.
       if (save.aj && !inp.jump && !inp.sneak && !flying() && mag > 0.3) {
         const hh = sim.hero;
@@ -75,7 +78,10 @@ function frame(now) {
         step(sim, dt, inp);
         inp.jump = false;
       }
-      if (fireQ && sim.hero.cd > cdB + 1e-6) fireQ = false; // le coup demandé au relâcher est parti
+      if (fireQ && sim.hero.cd > cdB + 1e-6) {
+        fireQ = false; // le coup demandé au relâcher est parti : la lunette se referme
+        ath.finVisee();
+      }
       if (save.dev && dev.auto && sim.phase === 'prep' && !sim.over) {
         devT += dt;
         if (devT > 2 && startWave(sim)) {
@@ -361,7 +367,7 @@ function frame(now) {
         finish();
       }
     }
-    $('joy').classList.toggle('sprint', h.sprint);
+    ath.joyEtat(h.sprint);
     const mv = Math.hypot(inp.f, inp.r) * (h.y > 0 ? 0 : 1);
     // la course de Dernier Toit : balancement 9 (marche) ou 13 (sprint) par seconde, facteur de sprint lissé (spk), roulis et champ de vision
     if (mv > 0.1) bob += dt * (h.sprint ? 13 : 9) * mv;
@@ -453,17 +459,7 @@ function frame(now) {
           : '';
       }
     }
-    setTxt('sCore', 'b', String(sim.core));
-    $('sCore').classList.toggle('low', sim.core <= 6);
-    setTxt('sGold', 'b', String(sim.gold));
-    $('sPot').hidden = sim.mode !== 'normal' || !running;
-    setTxt('sPot', 'b', String(Math.round(sim.pot)));
-    setTxt('sWave', 'b', sim.wave + '/' + sim.maxW);
-    $('sNet').hidden = net.n < 2;
-    setTxt('sNet', 'b', net.n + (net.host ? ' · hôte' : ' · invité'));
-    setTxt('bGrid', 'b', String(sim.pts));
-    $('bGrid').classList.toggle('has', sim.pts > 0);
-    $('bGrid').hidden = !running;
+    athEcran(now);
     if (!running || !save.dev) $('devP').hidden = true;
     if (wavePhase !== sim.phase + sim.wave) {
       const was = wavePhase;
@@ -474,37 +470,9 @@ function frame(now) {
         SND.play('wave');
       } else if (was === 'wave' + sim.wave && net.host && !sim.over) botShop();
     }
-    {
-      // les ennemis qui restent : un chiffre de plus en haut à droite, pendant la vague (V1.2 : avant, un grand bandeau au milieu en haut)
-      const inW = sim.phase === 'wave';
-      if ($('sLeft').hidden === inW) $('sLeft').hidden = !inW;
-      if (inW) setTxt('sLeft', 'b', String(sim.enemies.length + sim.queue.length));
-    }
-    if (sim.phase === 'wave' && $('objL')) {
+    if (sim.phase === 'wave' && $('bossL')) {
       let bo = null;
       for (const e of sim.enemies) if (e.boss && (!bo || (e.bt || 1) > (bo.bt || 1))) bo = e;
-      const ob = sim.obj;
-      $('objL').hidden = !ob;
-      if (ob)
-        setTxt(
-          'objL',
-          '',
-          ob.k === 'bomb'
-            ? 'Objectif : abats le porteur de bombe · côté ' + PATHS[ob.path].name
-            : ob.k === 'zone'
-              ? 'Objectif : tiens la zone ' +
-                Math.floor(ob.got) +
-                ' / ' +
-                BAL.zoneNeed +
-                ' s · reste ' +
-                Math.ceil(ob.t) +
-                ' s'
-              : 'Objectif : ' +
-                (ob.car ? 'ramène la relique au cœur' : 'va chercher la relique sur la route') +
-                ' · reste ' +
-                Math.ceil(ob.t) +
-                ' s'
-        );
       const bl = $('bossL');
       bl.hidden = !bo;
       if (bo) {
@@ -518,8 +486,7 @@ function frame(now) {
       // pendant la vague, le panneau du haut ne s'affiche que s'il a quelque chose à dire : un objectif, un boss
       const wv = $('wave'),
         vide =
-          (sim.phase === 'wave' && !!$('objL') && $('objL').hidden && $('bossL').hidden) ||
-          (sim.phase === 'prep' && !!tuto && tuto.i < 2); // les deux premières étapes du tuto n'ont pas d'aperçu
+          (sim.phase === 'wave' && !!$('bossL') && $('bossL').hidden) || (sim.phase === 'prep' && !!tuto && tuto.i < 2); // les deux premières étapes du tuto n'ont pas d'aperçu
       if (wv._v !== vide) {
         wv._v = vide;
         wv.classList.toggle('vide', vide);
@@ -543,31 +510,19 @@ function frame(now) {
     }
     if (!placing && tool !== 'pistolet') setTool('pistolet'); // on reprend le pistolet dès que la pose s'arrête (fin de partie, carte ouverte…)
     const show = running && !ov();
-    $('act').hidden = !show;
+    ath.cacher('outils', !show);
+    ath.cacher('armes', !show || !!wheelCtx);
     let wc = null;
-    $('act').classList.toggle('quiet', tool === 'pistolet' && now - barT > 2600);
     shopNear = running && Math.hypot(h.x - SHOP[0], h.z - SHOP[1]) < 6.5 && !(h.down > 0);
     hireNear = running && Math.hypot(h.x - HIREP[0], h.z - HIREP[1]) < 6.5 && !(h.down > 0);
     rulesNear = running && Math.hypot(h.x - RULEP[0], h.z - RULEP[1]) < 6.5 && !(h.down > 0);
     armNear = running && Math.hypot(h.x - ARMP[0], h.z - ARMP[1]) < 6.5 && !(h.down > 0);
-    {
-      const ba = $('bArmes');
-      if (ba.hidden === armNear) ba.hidden = !armNear;
-      if (!running && !$('armV').hidden) $('armV').hidden = true;
-      if (!$('armV').hidden && $('armG').textContent !== String(sim.gold)) armDraw();
-      if (!running && !$('arsV').hidden) $('arsV').hidden = true;
-    }
-    {
-      const br = $('bRules');
-      if (br.hidden === rulesNear) br.hidden = !rulesNear;
-      if (!running && !$('guideV').hidden) $('guideV').hidden = true;
-    }
-    {
-      const bh = $('bHire');
-      if (bh.hidden === hireNear) bh.hidden = !hireNear;
-      if (hireNear) setTxt('bHire', 'b', String(hireCost(sim)));
-      if (!running && !$('hireV').hidden) $('hireV').hidden = true;
-    }
+    athBoutons();
+    if (!running && !$('armV').hidden) $('armV').hidden = true;
+    if (!$('armV').hidden && $('armG').textContent !== String(sim.gold)) armDraw();
+    if (!running && !$('arsV').hidden) $('arsV').hidden = true;
+    if (!running && !$('guideV').hidden) $('guideV').hidden = true;
+    if (!running && !$('hireV').hidden) $('hireV').hidden = true;
     if (running && sim.pts > lastPts && sim.wave > 0)
       toast(
         '+' +
@@ -579,33 +534,20 @@ function frame(now) {
     if (show) {
       const wm = placing && isLine(placeType);
       const crouch = inp.sneak || (flying() && sneakHeld);
-      for (const b of hotSlots) b.classList.toggle('sel', tool === b.dataset.t);
-      if (tool !== 'pistolet')
-        for (const b of $('sub').children) {
-          const k = b.dataset.k,
-            v = k === 'mur' ? BAL.wall + '/bloc' : k === 'pelle' ? BAL.dig + '/bloc' : String(placeCost(sim, k)),
-            p = b.lastChild;
-          if (p.textContent !== v) p.textContent = v;
-        }
+      athArmes();
+      athSous();
       if (nearT && crouch && tool !== 'pelle')
         wc = { t: nearT, type: nearT.type, els: nearT.els, cost: costOf(nearT.type, nearT.els.length), why: '' }; // accroupi près d'une défense : on l'améliore
       else if (placing && !wm)
         wc = { place: true, type: placeType, els: [], cost: placeCost(sim, placeType), why: gWhy };
       wheelCtx = wc;
       $('wheel').hidden = !wc;
-      $('wheelL').hidden = !wc;
       if (wc) drawWheel(wc);
-      // bouton libre : Auto (accroupi près d'une défense, mode normal), sinon Viser (l'arme en main) ; bouton Action : selon l'outil en main.
-      // Renfort n'y est plus depuis la V1.2 : il a son propre bouton sur l'arc (voir plus bas).
+      // bouton libre : Auto (accroupi près d'une défense, mode normal), sinon Boutique près du marchand ; Tir : selon l'outil en main (arme : « Tir »).
+      // Renfort a son propre bouton sur l'arc (V1.2). Plus de bouton Viser (V3.3) : la visée se fait en glissant le doigt hors du coin.
       freeK =
-        nearA && crouch && tool !== 'pelle' && sim.mode === 'normal'
-          ? 'auto'
-          : tool === 'pistolet'
-            ? 'aim'
-            : shopNear && !placing
-              ? 'shop'
-              : ''; // l'arme en main : le bouton libre vise (la boutique reste sur « Marchand », en haut à droite, et dans la carte)
-      const fw = freeK === 'auto' ? 'Auto' : freeK === 'aim' ? 'Viser' : freeK ? 'Boutique' : '',
+        nearA && crouch && tool !== 'pelle' && sim.mode === 'normal' ? 'auto' : shopNear && !placing ? 'shop' : '';
+      const fw = freeK === 'auto' ? 'Auto' : freeK ? 'Boutique' : '',
         fs =
           freeK === 'auto'
             ? nearA.auto
@@ -613,8 +555,8 @@ function frame(now) {
               : 'non'
             : freeK === 'shop'
               ? sim.pts + (sim.pts > 1 ? ' pts' : ' pt')
-              : '',
-        fon = freeK === 'auto' ? !!nearA.auto : freeK === 'aim' && aimOn();
+              : '';
+      ath.pad('libre', { texte: fw, sous: fs, visible: !!freeK, on: freeK === 'auto' && !!nearA.auto });
       {
         const sc = aimOn() && !!WT[tWeap].scope,
           so = $('scope');
@@ -622,11 +564,7 @@ function frame(now) {
           so.hidden = !sc;
           $('hud').classList.toggle('scoped', sc);
         }
-        const cr = $('cross');
-        if (cr._a !== aimOn()) {
-          cr._a = aimOn();
-          cr.classList.toggle('ads', cr._a);
-        }
+        const cr = ath.el.viseur;
         if (cr._h !== sc) {
           cr._h = sc;
           cr.style.visibility = sc ? 'hidden' : '';
@@ -634,80 +572,54 @@ function frame(now) {
       }
       if (wm) {
         const poor = !!gWhy || (wallA >= 0 && sim.gold < gChk.cost);
-        padSet(
-          wallA < 0 ? 'Point A' : 'Point B',
-          '',
-          poor ? 'poor' : 'go',
-          fw,
-          fs,
-          fon,
-          gWhy || (wallA < 0 ? 'Point A ici' : 'Point B · ' + gold(gChk.cost)),
-          '',
-          poor
-        );
+        ath.pad('tir', { texte: wallA < 0 ? 'Point A' : 'Point B', sous: '', go: !poor, poor, idle: false });
+        ath.etiquette(gWhy || (wallA < 0 ? 'Point A ici' : 'Point B · ' + gold(gChk.cost)), poor);
       } else if (wc && tool !== 'pistolet') {
         const off = !!wc.why || wheelAdv < 0 || sim.gold < wc.cost;
-        padSet(
-          wc.place ? 'Poser' : 'Améliorer',
-          wheelAdv < 0 ? '' : EL[ELS[wheelAdv]].n,
-          off ? 'poor' : 'go',
-          fw,
-          fs,
-          fon,
-          '',
-          '',
-          false
-        );
-      } else padSet('Tir', '', '', fw, fs, fon, '', '', false);
+        ath.pad('tir', {
+          texte: wc.place ? 'Poser' : 'Améliorer',
+          sous: wheelAdv < 0 ? '' : EL[ELS[wheelAdv]].n,
+          go: !off,
+          poor: off,
+          idle: false
+        });
+      } else ath.pad('tir', { texte: 'Tir', sous: '', go: false, poor: false, idle: false });
+      if (!wc && !wm) ath.etiquette('', false);
     } else {
       wheelCtx = null;
       $('wheel').hidden = true;
-      $('wheelL').hidden = true;
+      ath.etiquette('', false);
       freeK = '';
       if (!$('scope').hidden) {
         $('scope').hidden = true;
         $('hud').classList.remove('scoped');
       }
-      if (!running) aimSet(false);
-      padSet('Tir', '', 'idle', '', '', false, '', '', false);
+      if (!running) ath.viser(false);
+      ath.pad('libre', { visible: false });
+      ath.pad('tir', { texte: 'Tir', sous: '', go: false, poor: false, idle: true });
     }
     {
       // vie du héros
-      const hp = Math.max(0, h.hp),
-        hv = Math.ceil(hp) + ' / ' + Math.round(h.maxHp);
-      $('hpF').style.width = ((100 * hp) / h.maxHp).toFixed(0) + '%';
-      setTxt('hpT', '', hv);
-      $('hp').classList.toggle('low', hp < h.maxHp * 0.35);
+      const hp = Math.max(0, h.hp);
+      ath.vie(hp, h.maxHp);
       hurtF = Math.max(h.down > 0 ? 0.8 : hp < h.maxHp * 0.3 ? 0.35 : 0, hurtF - dt * 2.5);
       $('hurt').style.opacity = hurtF.toFixed(2);
-      const dv = $('downV');
-      dv.hidden = !(h.down > 0) || !running;
-      if (!dv.hidden)
-        setTxt(
-          'downV',
-          '',
-          'À TERRE\nretour dans ' +
-            Math.ceil(h.down) +
-            ' s' +
-            (net.n > 1 ? '\nun coéquipier à côté de toi te relève' : '')
-        );
+      ath.gros(
+        h.down > 0 && running
+          ? 'À TERRE\nretour dans ' +
+              Math.ceil(h.down) +
+              ' s' +
+              (net.n > 1 ? '\nun coéquipier à côté de toi te relève' : '')
+          : ''
+      );
     }
     {
-      $('ult').hidden = false;
-      $('ultF').style.width = Math.round(h.ult) + '%';
-      const rd = h.ult >= 100 && running && !ov() && !(h.down > 0),
-        bu = $('bUlt');
-      if (bu._r !== rd) {
-        bu._r = rd;
-        bu.classList.toggle('rdy', rd);
-      }
-      setTxt('bUlt', 'small', rd ? 'prêt' : Math.floor(h.ult) + ' %');
+      const rd = h.ult >= 100 && running && !ov() && !(h.down > 0);
+      ath.pad('ult', { rdy: rd, sous: rd ? 'prêt' : Math.floor(h.ult) + ' %' });
     }
-    const ab = $('bAb');
-    ab.classList.toggle('cd', h.ab > 0);
-    setTxt('bAb', 'small', h.ab > 0 ? Math.ceil(h.ab) + ' s' : 'prête');
-    $('bRenf').classList.toggle('cd', h.sm > 0);
-    setTxt('bRenf', 'small', h.sm > 0 ? Math.ceil(h.sm) + ' s' : 'prêt');
+    ath.pad('comp', { cd: h.ab > 0, sous: h.ab > 0 ? Math.ceil(h.ab) + ' s' : 'prête' });
+    ath.pad('extra', { cd: h.sm > 0, sous: h.sm > 0 ? Math.ceil(h.sm) + ' s' : 'prêt' });
+    ath.tic();
     cielTick(dt, now); // la vue du ciel entre deux vagues (interface/ciel.js) : après la vue normale, avant le rendu
     if (toastT > 0) {
       toastT -= dt;

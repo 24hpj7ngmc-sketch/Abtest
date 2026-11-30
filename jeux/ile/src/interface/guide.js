@@ -47,9 +47,12 @@ const CMDS = [
   ],
   [
     'Les petits boutons',
-    "Le long de l'arc : Sneak (un appui), puis Compétence, Ultime et Renfort (deux appuis rapprochés). Le bouton libre, en bas, change selon la situation : Viser, Auto, Boutique…"
+    "Le long de l'arc : Sneak (un appui), puis Compétence, Ultime et Renfort (deux appuis rapprochés). Le bouton libre, en bas, change selon la situation : Auto, Boutique… Pour viser : appuie sur Tir et glisse le doigt hors du coin, au-delà de l’arc ; reviens dans le coin ou lâche pour arrêter. Au sniper, le coup part quand tu lâches."
   ],
-  ["La barre d'outils", "En bas au milieu : elle s'efface quand tu ne t'en sers pas et revient au toucher."],
+  [
+    "La barre d'outils",
+    'En haut à droite : Pelle et Marteau (touche-en un pour le prendre, touche-le encore pour reprendre ton arme). Ses choix (défense, fosse ou mur) sont juste dessous. Tes armes défilent dans le sélecteur à droite : glisse dessus ou touche la précédente ou la suivante.'
+  ],
   [
     'La carte',
     'En haut à gauche. Touche-la pour la grande carte et les options (mode de tir, saut auto, boutiques, règles, abandon).'
@@ -143,7 +146,7 @@ const RULES = {
         ],
         [
           'Tes armes',
-          "Au début de la partie, tu choisis jusqu'à 3 armes et un élément pour chacune : c'est l'élément de tes balles. Tu passes de l'une à l'autre dans la barre du bas. Ton tir marque aussi sa cible : tes défenses lui font " +
+          "Au début de la partie, tu choisis jusqu'à 3 armes et un élément pour chacune : c'est l'élément de tes balles. Tu passes de l'une à l'autre dans le sélecteur, à droite. Ton tir marque aussi sa cible : tes défenses lui font " +
             Math.round(BAL.markK * 100) +
             ' % de dégâts en plus pendant ' +
             BAL.markT +
@@ -253,7 +256,6 @@ function rulesShow() {
       : null
   );
 }
-$('bRules').onpointerdown = rulesOpen;
 // le marchand d'esclaves : son étal est près du cœur (HIREP, dans affichage/decor.js). On s'approche, le bouton « Esclaves » apparaît en haut à droite, sous « Marchand ».
 let hireNear = false;
 function hireDraw() {
@@ -307,7 +309,6 @@ function hireOpen() {
   $('hireV').hidden = false;
   hireDraw();
 }
-$('bHire').onpointerdown = hireOpen;
 $('hireX').onclick = () => {
   $('hireV').hidden = true;
 };

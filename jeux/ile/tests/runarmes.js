@@ -14,10 +14,10 @@ const {chromium}=require('playwright');const path=require('path');
  await tap('#arsW .wcard[data-w=assaut]');await tap('#arsW .wcard[data-w=pompe]');await tap('#arsE .ech[data-i="2"][data-e=terre]');
  A=await G(()=>__g().getArs().map(o=>o.w+':'+o.el).join(','));ok('retirer une arme, en prendre une autre, changer son élément ('+A+')',/pompe:terre$/.test(A)&&!A.includes('assaut')&&A.split(',').length===3);
  await tap('#arsGo');await p.waitForTimeout(150);
- A=await G(()=>{const g=__g(),h=g.sim.hero;return{hid:document.getElementById('arsV').hidden,chips:[...document.querySelectorAll('#sub .tchip')].map(b=>b.dataset.w).join(','),ars:g.getArs().map(o=>o.w).join(','),w:g.getWeap(),wEl:h.wEl,fire:getComputedStyle(document.getElementById('bFire')).getPropertyValue('--hero').trim()};});
- ok('« C\'est parti » : la barre du bas ne propose que ces 3 armes ('+A.chips+'), le sniper en main porte le Feu',A.hid&&A.chips===A.ars&&A.w==='sniper'&&A.wEl==='feu',A);
+ A=await G(()=>{const g=__g(),h=g.sim.hero;return{hid:document.getElementById('arsV').hidden,chips:[...document.querySelectorAll('.ath-armes .ath-a')].filter(b=>b.dataset.w).map(b=>b.dataset.w).sort().join(','),ars:g.getArs().map(o=>o.w).sort().join(','),w:g.getWeap(),wEl:h.wEl,fire:getComputedStyle(document.getElementById('bFire')).getPropertyValue('--hero').trim()};});
+ ok('« C\'est parti » : le sélecteur ne propose que ces 3 armes ('+A.chips+'), le sniper en main porte le Feu',A.hid&&A.chips===A.ars&&A.w==='sniper'&&A.wEl==='feu',A);
  await G(()=>__g().gameWeap('lance'));ok('une arme non choisie ne se prend pas',await G(()=>__g().getWeap()==='sniper'));
- const sec=await G(()=>__g().getArs()[1]);await down('#sub .tchip[data-w='+sec.w+']');await p.waitForTimeout(100);
+ const sec=await G(()=>__g().getArs()[1]);await p.locator('.ath-a[data-w='+sec.w+']').evaluate(el=>{const o={bubbles:true,cancelable:true,pointerId:9};el.dispatchEvent(new PointerEvent('pointerdown',o));el.dispatchEvent(new PointerEvent('pointerup',o));});await p.waitForTimeout(100);
  A=await G(()=>({w:__g().getWeap(),el:__g().sim.hero.wEl}));ok('changer d\'arme change l\'élément des balles ('+A.w+' : '+A.el+')',A.w===sec.w&&A.el===sec.el);
  // ---------- les règles, dans une partie à part : l'élément de la balle contre celui de l'ennemi, et les améliorations
  const R=await G(()=>{const g=__g(),I={f:0,r:0},R={};

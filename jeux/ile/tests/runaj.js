@@ -30,24 +30,31 @@ const {chromium}=require('playwright');const path=require('path');
  // un doigt posé sur un petit bouton puis glissé tourne la caméra
  const y0=await G(()=>__g().sim.hero.yaw);await p.evaluate(()=>{const e=document.getElementById('bAb'),r=e.getBoundingClientRect(),o={pointerId:9,clientX:r.left+20,clientY:r.top+20,bubbles:true,cancelable:true};e.dispatchEvent(new PointerEvent('pointerdown',o));e.dispatchEvent(new PointerEvent('pointermove',Object.assign({},o,{clientX:o.clientX-80})));e.dispatchEvent(new PointerEvent('pointerup',Object.assign({},o,{clientX:o.clientX-80})));});
  await p.waitForTimeout(700);ok('glisser depuis un petit bouton tourne la caméra',Math.abs(await G(()=>__g().sim.hero.yaw)-y0)>.2);
- // ---- la visée (V8.9) : bouton libre « Viser » à un seul appui, zoom, caméra plus lente ; au sniper, tenir Tir ouvre la lunette et relâcher tire
+ // ---- la visée (V3.3) : plus de bouton « Viser » ; Tir tenu + doigt glissé hors du coin de commandes = visée (zoom, caméra plus lente) ; au sniper, le coup part au relâcher et la lunette se referme
  const A=()=>G(()=>{const g=__g(),a=g.getAim();a.on=g.aimOn();a.zoom=g.aimZoom();a.cd=g.sim.hero.cd;a.nb=g.sim.bullets?g.sim.bullets.length:-1;a.tool=g.tool;return a;}),drag=async()=>{const y=await G(()=>__g().sim.hero.yaw);
    await p.evaluate(()=>{const c=document.getElementById('game'),o={pointerId:11,clientX:600,clientY:150,bubbles:true};c.dispatchEvent(new PointerEvent('pointerdown',o));c.dispatchEvent(new PointerEvent('pointermove',Object.assign({},o,{clientX:540})));c.dispatchEvent(new PointerEvent('pointerup',Object.assign({},o,{clientX:540})));});await p.waitForTimeout(150);return Math.abs(await G(()=>__g().sim.hero.yaw)-y);};
+ // un doigt sur Tir : à `dx, dy` du coin bas droit de la commande (le coin est lu dans le module) ; ray = le rayon de l'arc
+ const doigt=(type,dx,dy)=>p.evaluate(([t,dx,dy])=>{const e=document.getElementById('bFire'),c=__g().ath.coin(),o={pointerId:13,pointerType:'touch',clientX:c.x+dx,clientY:c.y+dy,bubbles:true,cancelable:true};e.dispatchEvent(new PointerEvent(t,o));},[type,dx,dy]);
+ const ray=await G(()=>__g().ath.coin().ray);
  await reset();await G(()=>{const g=__g();g.setTool('pistolet');g.sim.enemies.length=0;});await p.waitForTimeout(400);let a=await A();
- ok('l\'arme en main : le bouton libre propose « Viser »',a.freeK==='aim'&&await p.locator('#bFree').isVisible()&&(await p.locator('#bFree').innerText()).trim().startsWith('Viser'));
- const f0=a.fov,d0=await drag();await tap('#bFree');await p.waitForTimeout(500);a=await A();const d1=await drag();
- ok('un seul appui : on vise, la vue zoome (champ '+f0.toFixed(0)+'° → '+a.fov.toFixed(0)+'°)',a.aim&&a.on&&a.fov<f0-12&&await p.locator('#bFree').evaluate(e=>e.classList.contains('on'))&&await p.locator('#cross').evaluate(e=>e.classList.contains('ads')));
- ok('en visée la caméra tourne moins vite ('+d0.toFixed(3)+' → '+d1.toFixed(3)+')',d1<d0*.9&&d1>d0*.5);ok('pas de lunette au pistolet',await p.locator('#scope').isHidden());
- await tap('#bFree');await p.waitForTimeout(500);a=await A();ok('un deuxième appui arrête la visée, le champ revient ('+a.fov.toFixed(0)+'°)',!a.aim&&!a.on&&Math.abs(a.fov-f0)<1.5);
- await tap('#bFree');await G(()=>__g().setTool('marteau'));await p.waitForTimeout(300);a=await A();ok('changer d\'outil arrête la visée, le bouton Viser disparaît',!a.aim&&a.freeK!=='aim');
- await G(()=>{const g=__g();g.setTool('pistolet');g.setWeap('sniper');g.sim.hero.cd=0;});await p.waitForTimeout(300);await tap('#bFree');await p.waitForTimeout(500);a=await A();const d2=await drag();
- ok('sniper : Viser ouvre la lunette (champ '+a.fov.toFixed(0)+'°), la caméra tourne bien moins vite ('+d2.toFixed(3)+')',a.on&&a.zoom===4&&a.fov<26&&await p.locator('#scope').isVisible()&&d2<d0*.45);await p.screenshot({path:'shots/90-lunette-test.png'});
- await tap('#bFree');await p.waitForTimeout(400);ok('lunette refermée',await p.locator('#scope').isHidden());
- // tenir Tir : lunette, pas de coup ; relâcher : un coup
- const hold=down=>p.evaluate(d=>{const e=document.getElementById('bFire'),r=e.getBoundingClientRect(),o={pointerId:13,pointerType:'touch',clientX:r.left+r.width*.28,clientY:r.top+r.height*.74,bubbles:true,cancelable:true};e.dispatchEvent(new PointerEvent(d?'pointerdown':'pointerup',o));},down);
- await G(()=>{__g().sim.hero.cd=0;});const n0=(await A()).nb;await hold(true);await p.waitForTimeout(700);a=await A();
- ok('sniper : tenir Tir ouvre la lunette sans tirer',a.aimHold&&a.on&&a.cd<=0&&a.nb===n0&&await p.locator('#scope').isVisible());
- await hold(false);await p.waitForTimeout(120);a=await A();ok('relâcher : le coup part (un seul), la lunette se referme',!a.aimHold&&!a.on&&a.cd>0&&!a.fireQ&&await p.locator('#scope').isHidden());
- await p.waitForTimeout(900);const n1=(await A()).cd;await G(()=>{__g().sim.hero.cd=0;});await p.waitForTimeout(500);ok('pas de deuxième coup sans nouvel appui',(await A()).cd<=0);
- await G(()=>{__g().setWeap('pistolet');__g().sim.hero.cd=0;});await hold(true);await p.waitForTimeout(300);a=await A();ok('pistolet : tenir Tir tire tout de suite, sans lunette',a.cd>0&&!a.aimHold&&await p.locator('#scope').isHidden());await hold(false);
+ ok('l\'arme en main : plus de bouton « Viser » (rayon de l\'arc '+Math.round(ray)+' px)',a.freeK!=='aim'&&!(await p.locator('#bFree').innerText()).includes('Viser'));
+ const f0=a.fov,d0=await drag();
+ await doigt('pointerdown',-85,-25);await p.waitForTimeout(300);a=await A();ok('Tir tenu dans le coin : pas de visée',!a.aim&&!a.on);
+ await doigt('pointermove',-ray-40,-20);await p.waitForTimeout(500);a=await A();const yA=await G(()=>__g().sim.hero.yaw);
+ ok('Tir tenu puis doigt hors du coin : on vise, la vue zoome (champ '+f0.toFixed(0)+'° → '+a.fov.toFixed(0)+'°)',a.aim&&a.on&&a.fov<f0-12&&await p.locator('#cross').evaluate(e=>e.classList.contains('ads')));
+ await doigt('pointermove',-ray-100,-20);const d1=Math.abs(await G(()=>__g().sim.hero.yaw)-yA);
+ ok('pendant la visée le doigt dehors tourne la caméra, moins vite qu\'à l\'ordinaire ('+d1.toFixed(3)+' pour 60 px, contre '+d0.toFixed(3)+' pour 60 px)',d1>0&&d1<d0*.9&&d1>d0*.5);ok('pas de lunette au pistolet',await p.locator('#scope').isHidden());
+ await doigt('pointermove',-ray+30,-20);await p.waitForTimeout(500);a=await A();ok('retour dans le coin : la visée s\'enlève, le champ revient ('+a.fov.toFixed(0)+'°)',!a.aim&&!a.on&&Math.abs(a.fov-f0)<1.5);
+ await doigt('pointermove',-ray-60,-20);await doigt('pointerup',-ray-60,-20);await p.waitForTimeout(300);a=await A();ok('lâcher : la visée s\'enlève',!a.aim&&!a.on);
+ await doigt('pointerdown',-85,-25);await doigt('pointermove',-ray-60,-20);await G(()=>__g().setTool('marteau'));await p.waitForTimeout(300);a=await A();ok('changer d\'outil arrête la visée',!a.aim);await doigt('pointerup',-ray-60,-20);
+ // le sniper : tenir Tir n'ouvre rien ; dehors, la lunette ; le coup part au relâcher, puis la lunette se referme
+ await G(()=>{const g=__g();g.setTool('pistolet');g.setArs([{w:'pistolet',el:'feu'},{w:'sniper',el:'eau'}]);g.setWeap('sniper');g.sim.hero.cd=0;});await p.waitForTimeout(300);
+ let n0=(await A()).nb;await doigt('pointerdown',-85,-25);await p.waitForTimeout(700);a=await A();
+ ok('sniper : tenir Tir dans le coin n\'ouvre pas la lunette et ne tire pas',!a.on&&a.cd<=0&&a.nb===n0&&await p.locator('#scope').isHidden());
+ await doigt('pointermove',-ray-40,-20);await p.waitForTimeout(500);a=await A();const y1=await G(()=>__g().sim.hero.yaw);await doigt('pointermove',-ray-100,-20);const d2=Math.abs(await G(()=>__g().sim.hero.yaw)-y1);
+ ok('sniper : glisser dehors ouvre la lunette (champ '+a.fov.toFixed(0)+'°), la caméra tourne bien moins vite ('+d2.toFixed(3)+')',a.on&&a.zoom===4&&a.fov<26&&await p.locator('#scope').isVisible()&&d2<d0*.45&&a.cd<=0);await p.screenshot({path:'shots/90-lunette-test.png'});
+ await doigt('pointerup',-ray-100,-20);await p.waitForTimeout(120);a=await A();ok('relâcher : le coup part (un seul), la lunette se referme',!a.aim&&!a.on&&a.cd>0&&!a.fireQ&&await p.locator('#scope').isHidden());
+ await p.waitForTimeout(900);await G(()=>{__g().sim.hero.cd=0;});await p.waitForTimeout(500);ok('pas de deuxième coup sans nouvel appui',(await A()).cd<=0);
+ await G(()=>{__g().setWeap('sniper');__g().sim.hero.cd=0;});await doigt('pointerdown',-85,-25);await p.waitForTimeout(200);await doigt('pointerup',-85,-25);await p.waitForTimeout(120);a=await A();ok('sniper non visé : le coup part aussi au relâcher',a.cd>0&&!a.on);
+ await G(()=>{__g().setWeap('pistolet');__g().sim.hero.cd=0;});await doigt('pointerdown',-85,-25);await p.waitForTimeout(300);a=await A();ok('pistolet : tenir Tir tire tout de suite, sans lunette',a.cd>0&&!a.on&&await p.locator('#scope').isHidden());await doigt('pointerup',-85,-25);
  console.log('ratés',bad,'· erreurs',errs.length);console.log(errs.slice(0,8).join('\n'));await b.close();})();

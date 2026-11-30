@@ -82,13 +82,12 @@ function begin(el, mode) {
   $('bSneak').classList.remove('on');
   $('end').hidden = true;
   setTheme(sim.camp ? sim.camp.el : '');
-  aimSet(false);
+  ath.viser(false);
   fireQ = false;
-  $('hot').querySelector('.slot[data-t=pistolet] small').textContent = WT[tWeap].short;
-  drawSub();
+  athArmes();
+  athSous();
   $('bAb').firstChild.textContent = el === 'terre' && sim.m.voB ? 'Charge' : KIT[el].skill; // l'Avant-garde charge au lieu de dresser le Rempart
   $('bUlt').firstChild.textContent = KIT[el].ult;
-  barT = performance.now();
   $('bFire').style.setProperty('--hero', elc(elOf(sim.hero)));
   armBegin(elOf(sim.hero)); // le choix des 3 armes et de leurs éléments (pas au tutoriel), puis l'élément de l'arme en main
   {

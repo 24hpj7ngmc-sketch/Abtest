@@ -1,77 +1,50 @@
-// [interface/commandes.js] Les commandes universelles : Action et Saut dans le coin, Sneak, Compétence, Ultime, Renfort et le bouton libre le long de l'arc.
-// ---------- commandes universelles : Action (l'outil en main) et Saut côte à côte, quatre boutons au-dessus (libre, Sneak, Compétence, Ultime) ----------
-// Les mêmes boutons servent au lobby et dans chaque mini-jeu. `padSet` écrit le bouton Action, le bouton libre et l'étiquette posée à gauche d'Action.
-let freeK = '',
-  barT = 0;
-// LA VISÉE, comme sur les jeux de tir mobiles : le bouton libre devient « Viser » quand on a l'arme en main (un appui pour viser, un autre pour arrêter).
-// En visée : zoom (WT[arme].zoom), caméra qui tourne moins vite, pas de sprint, arme ramenée au centre. Une arme à lunette (scope, le sniper) affiche la lunette plein écran ;
-// avec elle, tenir Tir vise aussi, et le coup part quand on relâche (fireQ). `aim` : bascule du bouton ; `aimHold` : visée tenue par Tir ; aimOn() : on vise.
-let aim = false,
-  aimHold = false,
-  fireQ = false,
+// [interface/commandes.js] Les commandes du coin de droite vues par le jeu : ce que font Tir, Sneak, Compétence, Ultime, Renfort et le bouton libre (les gestes eux-mêmes sont dans le modèle commun ATH).
+// ---------- commandes universelles : le module ATH (interface/ath.js) tient le coin et les gestes ; ici, ce que le jeu en fait ----------
+let freeK = '';
+// LA VISÉE (V3.3) : plus de bouton « Viser ». On appuie sur Tir et on glisse le doigt hors du coin de commandes : la visée s'active (zoom, caméra plus fine, pas de sprint, arme ramenée au centre) ;
+// on revient dans le coin ou on lâche : elle s'enlève. Une arme à lunette (scope, le sniper) affiche la lunette plein écran ; son coup part au relâcher (fireQ), puis la lunette se referme.
+let fireQ = false,
   fireQT = 0;
-const aimOn = () => (aim || aimHold) && running && tool === 'pistolet' && !ov() && !(sim.hero.down > 0),
+const aimOn = () => ath.visee && running && tool === 'pistolet' && !ov() && !(sim.hero.down > 0),
   aimZoom = () => (aimOn() ? WT[tWeap].zoom || 1.35 : 1);
-function aimSet(v) {
-  aim = !!v;
-  if (!aim) aimHold = false;
+// Tir : au pistolet le tir est tenu (ath.tir) ; à la pelle ou au marteau, l'appui est l'action (voir padAct)
+function athTir(bas, info) {
+  if (bas) {
+    if (tool !== 'pistolet') padAct();
+    return;
+  }
+  if (info && info.relache) {
+    fireQ = true;
+    fireQT = performance.now();
+  }
 }
-// Petits boutons (libre, Compétence, Ultime) : il faut deux appuis rapprochés pour activer. Sneak, lui, répond au premier appui. Un appui seul arme le bouton (liseré blanc) et ne fait rien :
-// le pouce qui tourne la caméra ne déclenche plus rien par accident. Un doigt posé sur un petit bouton puis glissé tourne d'ailleurs la caméra, comme partout.
-const DBL = 420;
-let dblId = '',
-  dblT = 0;
-function dbl(e) {
-  const b = e.currentTarget,
-    now = performance.now();
-  if (dblId === b.id && now - dblT < DBL) {
-    dblId = '';
-    clearTimeout(b._at);
-    b.classList.remove('arm');
-    return true;
-  }
-  if (dblId && dblId !== b.id) $(dblId).classList.remove('arm');
-  dblId = b.id;
-  dblT = now;
-  b.classList.add('arm');
-  clearTimeout(b._at);
-  b._at = setTimeout(() => b.classList.remove('arm'), DBL);
-  return false;
+function athAccroupi(v) {
+  sneakHeld = v;
+  if (!v || flying()) return;
+  inp.sneak = !inp.sneak;
+  ath.accroupiOn(inp.sneak);
 }
-function padSet(a, as, cls, f, fs, fon, lab, ls, lpoor) {
-  const A = $('bFire'),
-    F = $('bFree'),
-    L = $('aLab');
-  setTxt('bFire', 'b', a);
-  setTxt('bFire', 'small', as || '');
-  if (A._c !== cls) {
-    A._c = cls;
-    A.classList.toggle('go', cls === 'go');
-    A.classList.toggle('poor', cls === 'poor');
-    A.classList.toggle('idle', cls === 'idle');
-  }
-  if (F._v !== !f) {
-    F._v = !f;
-    F.classList.toggle('vh', !f);
-  }
-  if (f) {
-    setTxt('bFree', 'b', f);
-    setTxt('bFree', 'small', fs || '');
-  }
-  if (F._o !== !!fon) {
-    F._o = !!fon;
-    F.classList.toggle('on', !!fon);
-  }
-  const hl = !lab && !ls;
-  if (L.hidden !== hl) L.hidden = hl;
-  if (!hl) {
-    setTxt('aLab', 'b', lab || '');
-    setTxt('aLab', 'small', ls || '');
-  }
-  if (L._p !== !!lpoor) {
-    L._p = !!lpoor;
-    L.classList.toggle('poor', !!lpoor);
-  }
+function athComp() {
+  if (!running) return;
+  const hh = sim.hero,
+    sy = Math.sin(hh.pitch),
+    far = hh.el === 'feu' && hh.m.voA ? BAL.artiFb + hh.m.spA1 : 0, // V2.2, Artilleur : l'Orbe part plus loin
+    dd = Math.max(4, Math.min(22 + far, sy < -0.05 ? ((hh.y + hh.eye) / -sy) * Math.cos(hh.pitch) : 22 + far)); // point visé au sol, pour les compétences qui se lancent à distance
+  send([
+    'ab',
+    r1(hh.x),
+    r1(hh.z),
+    Math.round(hh.yaw * 100) / 100,
+    r1(hh.x - Math.sin(hh.yaw) * dd),
+    r1(hh.z - Math.cos(hh.yaw) * dd)
+  ]);
+}
+function athUlt() {
+  const hh = sim && sim.hero;
+  if (!running || !hh || !KIT[hh.el] || hh.ult < 100 || hh.down > 0) return;
+  hh.ult = 0;
+  send(['ul']);
+  if (!net.host) ULT[hh.el](sim, hh);
 }
 function autoAct() {
   if (!nearA || !running) return;
@@ -116,61 +89,17 @@ function padAct(e) {
   }
   wheelGo(wheelAdv);
 }
-function padFree(e) {
-  e.preventDefault();
-  if (running && freeK === 'aim') {
-    if (!ov()) aimSet(!aim);
-    return;
-  } // Viser : un seul appui
-  if (!dbl(e)) return;
+function padFree() {
   if (!running || ov()) return;
   if (freeK === 'auto') autoAct();
   else if (freeK === 'shop' && shopNear) openTree();
 }
 // RENFORT (V1.2, demande de Frédéric du 24/11 : « comme compétence normale, pas dans le marteau ») : son propre bouton sur l'arc, au-dessus de l'Ultime,
-// toujours là quel que soit l'outil en main ; deux appuis rapprochés, comme Compétence et Ultime. Avant : le bouton libre, marteau en main seulement.
-function padRenf(e) {
-  e.preventDefault();
-  if (!dbl(e) || !running || ov()) return;
+// toujours là quel que soit l'outil en main ; deux appuis rapprochés (le module ATH les compte), comme Compétence et Ultime.
+function padRenf() {
+  if (!running || ov()) return;
   const h = sim.hero;
   if (h.down > 0) return;
   if (h.sm > 0) toast('Renfort : encore ' + Math.ceil(h.sm) + ' s');
   else send(['sm']);
 }
-$('bFire').addEventListener('pointerdown', padAct);
-$('bFree').addEventListener('pointerdown', padFree);
-$('bRenf').addEventListener('pointerdown', padRenf);
-// Le gros bouton est coupé en diagonale par un découpage CSS (clip-path), qui décide aussi de la moitié touchée. Par sécurité, si un téléphone n'en tient pas compte pour le toucher,
-// on calcule la moitié nous-mêmes (sous la diagonale : Action ; au-dessus : Saut) et on renvoie l'appui au bon bouton. Les appuis fabriqués par les tests passent sans détour.
-$('padMain').addEventListener(
-  'pointerdown',
-  e => {
-    if (!e.isTrusted) return;
-    const r = e.currentTarget.getBoundingClientRect(),
-      u = rot ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width,
-      v = rot ? (r.right - e.clientX) / r.width : (e.clientY - r.top) / r.height,
-      t = $(v > u ? 'bFire' : 'bJump'); // u, v : la position dans le bouton, de 0 à 1 (l'écran peut être tourné)
-    if (Math.abs(v - u) < 0.06 || e.target === t || t.contains(e.target)) return;
-    e.stopPropagation();
-    e.preventDefault();
-    t.dispatchEvent(
-      new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: e.pointerId,
-        pointerType: e.pointerType,
-        isPrimary: e.isPrimary,
-        clientX: e.clientX,
-        clientY: e.clientY
-      })
-    );
-  },
-  true
-);
-$('act').addEventListener(
-  'pointerdown',
-  () => {
-    barT = performance.now();
-  },
-  true
-); // la barre d'outils se réveille dès qu'on la touche

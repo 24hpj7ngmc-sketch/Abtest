@@ -6,10 +6,10 @@ const {chromium}=require('playwright');const path=require('path');
  await st('départ');await p.screenshot({path:'shots/31-tuto1.png'});
  await p.evaluate(()=>{const s=__g().sim;s.hero.x+=2;});await p.waitForTimeout(100);for(let i=0;i<8;i++){await p.evaluate(()=>{__g().sim.hero.x+=2;});await p.waitForTimeout(60);}await st('bouger');
  for(let i=0;i<8;i++){await p.evaluate(()=>{__g().sim.hero.yaw+=.25;});await p.waitForTimeout(60);}await st('regarder');await p.screenshot({path:'shots/32-tuto3.png'});
- await fire('#hot .slot[data-t=marteau]');await st('marteau');
+ await fire('.ath-o[data-o=marteau]');await st('marteau');
  await p.evaluate(()=>{const s=__g().sim,q=posAt(PATHS[0],.5*PATHS[0].len);s.hero.x=q[0]+7;s.hero.z=q[1];s.hero.pitch=-.5;});await p.waitForTimeout(300);
  for(let k=0;k<5&&(await p.evaluate(()=>__g().tuto.i))===3;k++){await p.evaluate(()=>{__g().sim.hero.yaw+=1.2;});await p.waitForTimeout(200);await fire('#wheel .wb >> nth=0');}await st('poser');await p.screenshot({path:'shots/33-tuto5.png'});
- await fire('#go');await st('lancer');await fire('#hot .slot[data-t=pistolet]');
+ await fire('#go');await st('lancer');await fire('.ath-o[data-o=marteau]');
  await p.waitForTimeout(6000);await p.evaluate(()=>{const s=__g().sim;if(s.enemies[0])s.enemies[0].mark=4;});await p.waitForTimeout(300);await st('marquer');
  await p.evaluate(()=>{const s=__g().sim;for(const e of s.enemies)e.hp=0;s.queue.length=0;});await p.waitForTimeout(1500);await st('fin de vague');
  // V2.0 : deux étapes dans la vue du ciel (sans chrono) : poser au doigt, puis « Prêt »

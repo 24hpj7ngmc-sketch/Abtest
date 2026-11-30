@@ -230,7 +230,7 @@ function cielShopsDraw() {
 function cielPretOk(ev, game) {
   if (!game && (ciel.k < 1 || performance.now() - ciel.t0 < 1500)) return false;
   if (ciel.me || (sim.cR || 0) < (sim.cN || 1) - 1) return true;
-  return dbl(ev);
+  return ath.dbl(ev.currentTarget);
 }
 $('cRules').addEventListener('pointerdown', ev => {
   ev.preventDefault();
@@ -345,18 +345,12 @@ function cielEnter() {
   ciel.fz = h.z;
   ciel.h = CIELH[2];
   // plus de mouvement ni de tir : le héros attend en bas
-  joy.id = null;
-  joy.f = joy.r = 0;
-  joy.full = 0;
-  $('knob').style.transform = '';
-  $('joy').classList.remove('on');
-  for (const k in looks) delete looks[k];
-  fireTouch = false;
-  aimSet(false);
+  ath.raz();
   if (tool !== 'pistolet') setTool('pistolet');
   cielShopsDraw();
   cielSubDraw();
   $('hud').classList.add('ciel');
+  ath.mode('ciel');
   $('cielH').hidden = false;
 }
 function cielLeave() {
@@ -366,6 +360,7 @@ function cielLeave() {
   ciel.pts = {};
   ciel.g = null;
   $('hud').classList.remove('ciel');
+  ath.mode('jeu');
   $('cielH').hidden = true;
   $('cTime').hidden = true;
   $('cRebuild').hidden = true;
@@ -661,7 +656,6 @@ function cielHud(now) {
   } else hideGW();
   wheelCtx = wc;
   $('wheel').hidden = !wc;
-  $('wheelL').hidden = true;
   if (wc) {
     drawWheel(wc);
     cielWheelAt(T ? [T.x, (T.wy || 0) + 1, T.z] : [ghost.position.x, ghost.position.y, ghost.position.z]);

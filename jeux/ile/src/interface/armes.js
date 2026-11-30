@@ -168,8 +168,3 @@ function openTree() {
 $('tClose').onclick = () => {
   $('tree').hidden = true;
 };
-$('bGrid').onpointerdown = () => {
-  if (!running) return;
-  if (shopNear) openTree();
-  else toast("Le marchand t'attend près du cœur");
-};

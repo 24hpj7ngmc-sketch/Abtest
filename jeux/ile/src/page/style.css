@@ -107,56 +107,10 @@ button:focus-visible {
   -webkit-backdrop-filter: blur(6px);
 }
 
-#stats {
-  position: absolute;
-  right: 0;
-  top: 0;
-  display: flex;
-  gap: 9px;
-  padding: 4px 9px;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-#stats span {
-  display: flex;
-  gap: 5px;
-  align-items: baseline;
-}
-#stats small {
-  font-family: var(--body);
-  font-weight: 600;
-  color: var(--mute);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-#sGold b {
-  color: var(--gold);
-}
-#sCore.low b {
-  color: var(--danger);
-}
-#mini {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 104px;
-  height: 104px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: rgba(8, 28, 38, 0.55);
-}
-
 #wave {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  transform: translateX(-50%);
   pointer-events: auto;
   padding: 6px 9px 7px;
-  width: min(290px, calc(100% - 250px));
+  width: min(270px, 100%);
   min-width: 200px;
   display: flex;
   flex-direction: column;
@@ -271,189 +225,9 @@ button:focus-visible {
   width: calc(100vmin - 30px);
   transform: translate(-50%, -50%);
 }
-#hud.scoped #wave {
-  opacity: 0.1;
-  pointer-events: none;
-} /* l'aperçu de la vague s'efface derrière la lunette */
-#cross.ads {
-  width: 10px;
-  height: 10px;
-  margin: -7px 0 0 -7px;
-}
-#cross,
+
 #scope {
   position: fixed !important;
-} /* au centre exact de la vue (le centre de l'écran), pas au centre de la zone utile : c'est là que partent les balles */
-#cross {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  margin: -11px 0 0 -11px;
-  border: 2px solid rgba(255, 255, 255, 0.75);
-  border-radius: 50%;
-}
-#cross::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 3px;
-  height: 3px;
-  margin: -1.5px;
-  border-radius: 50%;
-  background: #fff;
-}
-#cross {
-  transition:
-    transform 0.07s,
-    border-color 0.07s;
-}
-#cross.hit {
-  transform: scale(1.35);
-  border-color: #fff;
-}
-#cross.crit {
-  transform: scale(1.6);
-  border-color: var(--gold);
-}
-#cross.kill {
-  transform: scale(1.9) rotate(45deg);
-  border-color: var(--danger);
-  border-radius: 3px;
-}
-#toast {
-  position: absolute;
-  left: 50%;
-  top: 38%;
-  transform: translateX(-50%);
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 18px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-  opacity: 0;
-  transition: opacity 0.3s;
-  text-align: center;
-  white-space: nowrap;
-}
-#toast.on {
-  opacity: 1;
-}
-
-#joy {
-  position: absolute;
-  left: 4px;
-  bottom: 4px;
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.28);
-  background: rgba(8, 28, 38, 0.3);
-}
-#joy {
-  opacity: 0.32;
-  transition: opacity 0.25s;
-}
-#joy.on {
-  opacity: 1;
-}
-#joy.sprint {
-  border-color: var(--gold);
-}
-#knob {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 46px;
-  height: 46px;
-  margin: -23px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
-}
-#joy.sprint #knob {
-  background: var(--gold);
-}
-#pads {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  pointer-events: none;
-}
-#pads .pad {
-  pointer-events: auto;
-}
-.pad {
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.45);
-  background: rgba(8, 28, 38, 0.5);
-  font-family: var(--display);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  line-height: 1.1;
-  padding: 0;
-}
-.pad.on {
-  background: rgba(255, 255, 255, 0.3);
-}
-#bFire {
-  width: 62px;
-  height: 62px;
-  font-size: 13px;
-  border-color: var(--hero, #fff);
-}
-#bJump {
-  width: 84px;
-  height: 84px;
-  font-size: 15px;
-}
-#bAb {
-  width: 60px;
-  height: 60px;
-  font-size: 12px;
-}
-#bSneak {
-  width: 54px;
-  height: 54px;
-  font-size: 12px;
-}
-#bSneak.on {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-#bAb.cd {
-  opacity: 0.55;
-}
-#bAb small,
-#bRenf small {
-  font-family: var(--body);
-  font-size: 11px;
-  color: var(--mute);
-}
-#act {
-  position: absolute;
-  left: 50%;
-  bottom: 6px;
-  transform: translateX(-50%);
-  pointer-events: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  align-items: center;
-}
-#types {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-#types {
-  gap: 6px;
 }
 .tchip {
   border: 1px solid var(--line);
@@ -570,37 +344,6 @@ button:focus-visible {
   font-size: 15px;
   touch-action: manipulation;
 }
-
-#bGrid {
-  position: absolute;
-  right: 0;
-  top: 34px;
-  pointer-events: auto;
-  padding: 3px 9px;
-  font-weight: 600;
-  font-size: 12px;
-  color: var(--fg);
-}
-#bGrid:not(.has) {
-  opacity: 0.55;
-} /* rien à dépenser : le bouton s'efface */
-#bGrid b {
-  font-family: var(--display);
-}
-#bHire {
-  position: absolute;
-  right: 0;
-  top: 64px;
-  pointer-events: auto;
-  padding: 6px 10px;
-  font-weight: 600;
-  font-size: 13px;
-  color: #c79bff;
-  border-color: #c79bff;
-}
-#bHire b {
-  font-family: var(--display);
-}
 #hireB {
   display: flex;
   flex-direction: column;
@@ -622,10 +365,6 @@ button:focus-visible {
 }
 #hireB .hr b {
   color: var(--c);
-}
-#bGrid.has {
-  border-color: var(--gold);
-  color: var(--gold);
 }
 #devP {
   position: absolute;
@@ -853,26 +592,6 @@ button:focus-visible {
   right: 0;
   bottom: 0;
 }
-#sPot {
-  position: absolute;
-  left: 0;
-  top: 112px;
-  width: 104px;
-  text-align: center;
-  padding: 5px 6px;
-  font-weight: 600;
-  font-size: 12px;
-  color: var(--mute);
-}
-#sPot b {
-  font-family: var(--display);
-  color: var(--bois);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-#mini {
-  pointer-events: auto;
-}
 /* carte en grand à droite, options de la partie à gauche */
 #mapV {
   justify-content: flex-start;
@@ -976,45 +695,6 @@ button:focus-visible {
   width: 100%;
   background: var(--c, var(--danger));
 }
-/* barre d'outils façon Minecraft : un appui prend l'outil, un second le range */
-#hot {
-  display: flex;
-  gap: 6px;
-  padding: 5px;
-  border-radius: 12px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-}
-.slot {
-  width: 66px;
-  height: 56px;
-  border-radius: 8px;
-  border: 2px solid transparent;
-  background: rgba(255, 255, 255, 0.06);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 0;
-}
-.slot canvas {
-  width: 24px;
-  height: 24px;
-}
-.slot small {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--mute);
-  font-variant-numeric: tabular-nums;
-}
-.slot.sel {
-  border-color: var(--gold);
-  background: rgba(255, 207, 90, 0.16);
-}
-.slot.sel small {
-  color: var(--gold);
-}
 /* roulette des éléments, en arc au-dessus du pouce droit */
 #wheel {
   position: absolute;
@@ -1099,17 +779,6 @@ button:focus-visible {
   opacity: 0;
   pointer-events: none;
 }
-#bRules {
-  position: absolute;
-  right: 0;
-  top: 94px;
-  pointer-events: auto;
-  padding: 6px 10px;
-  font-weight: 600;
-  font-size: 13px;
-  color: var(--gold);
-  border-color: var(--gold);
-}
 #guTabs {
   justify-content: flex-start;
   gap: 6px;
@@ -1127,120 +796,12 @@ button:focus-visible {
   font-size: 12.5px;
   color: #cfe0e6;
 }
-#leftCol {
-  position: absolute;
-  left: 0;
-  top: 124px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  width: 246px;
-  pointer-events: none;
-}
-/* l'étiquette de pose : une ligne sous le viseur, sans cadre, là où l'on regarde ; en orange quand la pose est refusée (avant : un pavé sous la mini-carte) */
-#wheelL {
-  position: fixed;
-  left: 50%;
-  top: calc(50% + 16px);
-  transform: translateX(-50%);
-  max-width: min(440px, 72vw);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.25;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-shadow:
-    0 1px 3px #000,
-    0 0 6px #000;
-  pointer-events: none;
-}
-#wheelL.warn {
-  color: #ffb15a;
-}
-#sPot {
-  top: 100px;
-  background: none;
-  border: 0;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  color: var(--fg);
-  text-shadow:
-    0 1px 3px #000,
-    0 0 6px #000;
-  pointer-events: none;
-}
-#sub {
-  display: flex;
-  gap: 6px;
-}
-#sub .tchip b {
-  font-family: var(--display);
-  font-variant-numeric: tabular-nums;
-}
-/* vie du héros : barre au-dessus de la barre d'outils, voile rouge quand il encaisse, message quand il est à terre */
-#hp {
-  order: 3; /* tout en bas, sous la barre d'outils, plutôt qu'au milieu de la vue */
-  position: relative;
-  width: 180px;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(8, 28, 38, 0.8);
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-#hp i {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 100%;
-  background: var(--bois);
-}
-#hp.low i {
-  background: var(--danger);
-}
-#hp span {
-  display: none !important; /* plus de « 100 / 100 » au milieu de l'écran */
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 2px #000;
-}
 #hurt {
   position: absolute;
   inset: -40px;
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(ellipse at center, rgba(255, 60, 40, 0) 45%, rgba(255, 60, 40, 0.6) 100%);
-}
-#downV {
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 22px;
-  text-shadow: 0 2px 8px #000;
-  white-space: pre-line;
-  line-height: 1.3;
-}
-#objL {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--gold);
-  text-align: center;
-  line-height: 1.25;
 }
 .wb.adv {
   z-index: 2;
@@ -1303,46 +864,12 @@ button:focus-visible {
     animation: none;
   }
 }
-#ult {
-  display: none !important; /* la charge de l'ultime se lit sur le bouton Ultime */
-  width: 206px;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(8, 28, 38, 0.8);
-  border: 1px solid var(--line);
-  overflow: hidden;
-  margin-top: -4px;
-}
-#ult i {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: var(--gold);
-}
-#bUlt {
-  border-color: rgba(255, 207, 90, 0.55);
-  color: var(--mute);
-}
 .pick .pts {
   color: var(--fg);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.sm #wave {
-  left: 114px;
-  right: auto;
-  transform: none;
-  width: auto;
-  min-width: 0;
-  max-width: calc(100% - 372px);
-}
-.sm #act {
-  left: 43%;
-}
-.sm #sub .tchip {
-  padding: 4px 8px;
-  font-size: 11.5px;
-}
+
 .ghost {
   background: transparent;
   border: 1px solid var(--line);
@@ -1400,10 +927,7 @@ button:focus-visible {
   font-weight: 700;
   font-size: 13px;
 }
-.sm.tu #wave {
-  left: 254px;
-  max-width: calc(100% - 512px);
-}
+
 .srow {
   display: flex;
   gap: 12px;
@@ -1472,251 +996,18 @@ button:focus-visible {
   --edge: 0px;
   --low: 0px;
 }
-#pads {
-  display: block;
-  width: 0;
-  height: 0;
-  right: var(--edge);
-  bottom: var(--low);
-}
 #wheel {
   right: var(--edge);
   bottom: var(--low);
-}
-#padMain {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 124px;
-  height: 124px;
-  box-sizing: border-box;
-  border: solid rgba(255, 255, 255, 0.42);
-  border-width: 2px 0 0 2px;
-  border-radius: 100% 0 0 0;
-  overflow: hidden;
-  pointer-events: auto;
-}
-#padMain::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to top right,
-    transparent calc(50% - 1px),
-    rgba(255, 255, 255, 0.42) calc(50% - 1px),
-    rgba(255, 255, 255, 0.42) calc(50% + 1px),
-    transparent calc(50% + 1px)
-  );
-}
-#padMain .pad {
-  position: absolute;
-  inset: 0;
-  width: auto;
-  height: auto;
-  border: 0;
-  border-radius: 0;
-  background: rgba(8, 28, 38, 0.36);
-}
-#padMain .pad.on {
-  background: rgba(255, 255, 255, 0.3);
-}
-#bFire {
-  clip-path: polygon(0 0, 100% 100%, 0 100%);
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0 34px 14px 16px;
-  text-align: center;
-  font-size: 13px;
-}
-#bJump {
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding: 45px 14px 0 0;
-  font-size: 14px;
-}
-#bFire b {
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: -0.01em;
-}
-#bFree,
-#bSneak,
-#bAb,
-#bUlt,
-#bRenf {
-  position: absolute;
-  width: 48px;
-  height: 48px;
-  font-size: 9.5px;
-  background: rgba(8, 28, 38, 0.36);
-}
-#bSneak,
-#bAb,
-#bRenf {
-  border-color: rgba(255, 255, 255, 0.4);
-}
-#bFree {
-  right: 181px;
-  bottom: 0;
-}
-#bSneak {
-  right: 128px;
-  bottom: 0;
-}
-#bAb {
-  right: 111px;
-  bottom: 50px;
-}
-#bUlt {
-  right: 78px;
-  bottom: 92px;
-}
-#bRenf {
-  right: 32px;
-  bottom: 119px;
-  font-size: 9px;
-} /* même rayon que les trois autres (≈ 154 px du coin), 20° plus haut que l'Ultime */
-#bRenf.cd {
-  opacity: 0.55;
-}
-#bFree b {
-  font-size: 9px;
-  letter-spacing: -0.03em;
-}
-#bFree b {
-  font-weight: 700;
-}
-.pad small {
-  display: block;
-  font-family: var(--body);
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--mute);
-  white-space: nowrap;
-}
-.pad small:empty {
-  display: none;
-}
-.pad.vh {
-  visibility: hidden;
-}
-.pad.arm {
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.2);
-}
-.pad.idle {
-  opacity: 0.5;
-}
-#bFire.go {
-  color: var(--gold);
-  background: rgba(74, 54, 8, 0.68);
-}
-#bFire.poor {
-  color: var(--mute);
-}
-#bFree {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-#bFree.on {
-  border-color: var(--bois);
-  color: var(--bois);
-}
-#bUlt.rdy {
-  border-color: var(--gold);
-  color: #1b1505;
-  background: var(--gold);
-  animation: advPulse 0.9s ease-in-out infinite;
-}
-#bUlt.rdy small {
-  color: #1b1505;
-}
-#aLab {
-  position: absolute;
-  right: 237px;
-  bottom: 2px;
-  width: max-content;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  max-width: 150px;
-  padding: 5px 9px;
-  font-weight: 600;
-  font-size: 12px;
-  line-height: 1.2;
-  text-align: right;
-}
-#aLab b {
-  font-family: var(--display);
-  font-weight: 700;
-}
-#aLab small {
-  color: var(--mute);
-  font-size: 11px;
-}
-#aLab small:empty,
-#aLab b:empty {
-  display: none;
-}
-#aLab.poor b {
-  color: var(--danger);
-}
-#act {
-  bottom: 0;
-}
-.slot {
-  width: 54px;
-  height: 40px;
-}
-.slot canvas {
-  width: 18px;
-  height: 18px;
-}
-#hot .slot small {
-  font-size: 9.5px;
-}
-#hot {
-  padding: 4px;
-  gap: 5px;
-}
-#sub .tchip {
-  padding: 4px 9px;
-  font-size: 12px;
-}
-#hot {
-  transition:
-    opacity 0.35s,
-    background-color 0.35s,
-    border-color 0.35s;
-}
-#act.quiet #hot {
-  opacity: 0.3;
-  background-color: transparent;
-  border-color: transparent;
-}
-#sub {
-  transition: opacity 0.25s;
-}
-#act.quiet #sub {
-  opacity: 0;
-  pointer-events: none;
 } /* le choix d'arme n'apparaît que barre d'outils réveillée */
 #devP {
   top: 112px;
 }
 /* petits écrans (moins de 800 px de large) : boutons du haut un peu plus petits, étiquette au-dessus d'eux */
-.sm #pads,
+
 .sm #wheel {
   transform: scale(0.88);
   transform-origin: 100% 100%;
-}
-.sm #aLab {
-  right: 0;
-  bottom: 150px;
 }
 
 /* ===== la vue du ciel entre deux vagues (interface/ciel.js) =====
@@ -1730,16 +1021,8 @@ button:focus-visible {
 #cielH[hidden] {
   display: none;
 }
-.ciel #joy,
-.ciel #pads,
-.ciel #act,
-.ciel #cross,
-.ciel #scope,
-.ciel #bGrid,
-.ciel #bHire,
-.ciel #bRules,
-.ciel #wheelL,
-.ciel #aLab {
+
+.ciel #scope {
   display: none !important;
 }
 #cReady {
@@ -2082,13 +1365,6 @@ button:focus-visible {
   min-height: 34px;
   white-space: nowrap;
 }
-#sub .wch {
-  border-color: color-mix(in srgb, var(--c, #ecf7f8) 55%, transparent);
-}
-#sub .wch.sel {
-  border-color: var(--c, var(--gold));
-  color: var(--c, var(--gold));
-}
 .sm #arsW {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -2127,24 +1403,14 @@ button:focus-visible {
   color: #ff8b7a;
 }
 /* n° 2 : sous 900 px, le panneau du haut part de la mini-carte au lieu du milieu, pour ne plus cacher CŒUR */
-@media (max-width: 899px) {
-  #wave {
-    left: 114px;
-    transform: none;
-    width: min(290px, calc(100% - 114px - 360px));
-    min-width: 200px;
-  }
-}
+
 /* n° 7 : « Partout », « Nord-Ouest »… sur une ligne ; dans le ciel, une seule rangée de pastilles (le reste en « +N ») */
 .wr .wp {
   width: auto;
   min-width: 44px;
   white-space: nowrap;
 }
-.ciel #wave {
-  width: auto;
-  max-width: min(420px, calc(100% - 114px - 330px));
-}
+
 .ciel #wave .wc {
   flex-wrap: nowrap;
   overflow: hidden;
@@ -2321,9 +1587,6 @@ button:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 #cDown {
-  position: absolute;
-  right: 0;
-  top: 76px;
   z-index: 5;
   display: flex;
   flex-direction: column;
@@ -2380,4 +1643,44 @@ button:focus-visible {
 #cRebuild.poor {
   border-color: #ff6b5a;
   color: #ffb3a8;
+}
+
+/* les cases de la rangée d'outils de la vue du ciel (la barre d'outils de la vue normale est celle du modèle commun ATH) */
+.slot {
+  width: 66px;
+  height: 56px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+}
+.slot canvas {
+  width: 24px;
+  height: 24px;
+}
+.slot small {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.slot.sel {
+  border-color: var(--gold);
+  background: rgba(255, 207, 90, 0.16);
+}
+.slot.sel small {
+  color: var(--gold);
+}
+.slot {
+  width: 54px;
+  height: 40px;
+}
+.slot canvas {
+  width: 18px;
+  height: 18px;
 }

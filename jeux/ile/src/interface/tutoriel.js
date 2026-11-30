@@ -25,7 +25,7 @@ const TUTO = [
         EL[g.el].n +
         ' débarquent ' +
         tutoCote() +
-        ' et rejoignent la route vers le cœur. Prends le Marteau dans la barre du bas.'
+        ' et rejoignent la route vers le cœur. Prends le Marteau dans la barre d’outils, en haut à droite.'
       );
     },
     ok: () => tool === 'marteau'
@@ -54,7 +54,7 @@ const TUTO = [
   { t: () => 'Défense posée. Touche « Lancer la vague » : ça marche même en courant.', ok: () => sim.phase === 'wave' },
   {
     t: () =>
-      "Reprends le Pistolet et tire sur les ennemis. Ton tir les marque d'un cercle blanc : tes défenses leur font alors 60 % de dégâts en plus.",
+      "Reprends ton arme (touche le Marteau une seconde fois, ou l’arme au milieu du sélecteur à droite) et tire sur les ennemis. Ton tir les marque d'un cercle blanc : tes défenses leur font alors 60 % de dégâts en plus.",
     ok: () => tuto.mark || (sim.phase === 'prep' && sim.wave > 0)
   },
   {

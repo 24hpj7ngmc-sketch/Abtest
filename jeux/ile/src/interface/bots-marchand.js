@@ -216,6 +216,7 @@ function netTick(dt) {
             const v = +pr.hm[i];
             o.m[k] = Number.isFinite(v) ? Math.max(-3, Math.min(k[0] === 's' && k[1] === 'p' ? 100 : 12, v)) : 0; // les cases des voies (spA1…) peuvent valoir 25 ou 15
           });
+        o.vp = Number.isFinite(+pr.vp) ? Math.max(0, Math.min(100, +pr.vp)) : 100;
         o.ce = ELS.includes(pr.ce) ? pr.ce : undefined; // son élément choisi (un vieux téléphone ne l'envoie pas : sa clé)
         armPeer(o, pr, p.peer); // son arme en main, son élément, ses améliorations
         if (net.host && sim.phase === 'prep') {
@@ -282,6 +283,7 @@ function netTick(dt) {
             p: [r1(h.x), r1(h.y), r1(h.z), Math.round(h.yaw * 100) / 100, Math.round(h.pitch * 100) / 100],
             f: inp.fire ? 1 : 0,
             d: h.down > 0 ? 1 : 0,
+            vp: Math.max(0, Math.min(100, Math.round((100 * h.hp) / h.maxHp))), // sa vie en pour cent, pour la liste des alliés de l'ATH
             hl: net.hl && (Date.now() % 1e9) - net.hl[0] < 2500 ? net.hl : null, // un soin ne reste annoncé que 2,5 s
             a: net.acts.slice(),
             hm: HK.map(k => sim.m[k]),

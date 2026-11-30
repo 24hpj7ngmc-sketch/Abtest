@@ -15,92 +15,17 @@ let sim = null,
   wallA = -1;
 const isLine = k => k === 'mur' || k === 'pelle',
   gold = c => (c < 0 ? '+' + -c : c) + ' or';
-// ---------- barre d'outils : trois objets, toujours un en main ----------
-// Pistolet : on tire. Pelle : creuser ou monter un mur. Marteau : construire une défense. On ne tire qu'avec le pistolet.
-const TOOLS = { pistolet: 'Pistolet', pelle: 'Pelle', marteau: 'Marteau' },
-  hotSlots = [];
+// ---------- l'écran de jeu : le modèle commun ATH (interface/ath.js) ----------
+// Barre d'outils : Pelle et Marteau. Le pistolet n'y est plus : les armes de la partie sont dans le sélecteur à droite, et « aucun outil en main » veut dire l'arme en main.
+// Pelle : creuser ou monter un mur. Marteau : construire une défense. On ne tire qu'avec l'arme en main.
+const TOOLS = { pelle: 'Pelle', marteau: 'Marteau' };
 let tool = 'pistolet',
   hamType = 'mortier',
   shMode = 'pelle',
   swing = 0;
-// Changer d'arme en partie : l'outil Arme en main, la sous-barre propose les armes de ce mini-jeu. Le profil et l'arbre de l'ancienne arme sortent des réglages du héros, ceux de la nouvelle y entrent.
-function gameWeap(w) {
-  if (!running || !sim || !WT[w] || w === tWeap || (arsenal.length && !armOf(w))) return;
-  const el = sim.hero.el,
-    o = heroMods(el);
-  setWeap(w);
-  const n = heroMods(el);
-  for (const k of new Set(Object.keys(o).concat(Object.keys(n))))
-    sim.m[k] = (sim.m[k] || 0) + (n[k] || 0) - (o[k] || 0);
-  aimSet(false);
-  fireQ = false;
-  $('hot').querySelector('.slot[data-t=pistolet] small').textContent = WT[w].short;
-  armApply();
-  drawSub();
-  if (!$('armV').hidden) armDraw();
-}
-function drawSub() {
-  const el = $('sub');
-  if (tool === 'pistolet') {
-    const L = arsenal.length ? arsenal : Object.keys(WT).map(w => ({ w, el: '' })); // seulement les armes choisies au début, à la couleur de leur élément
-    el.hidden = L.length < 2;
-    el.innerHTML = L.map(
-      o =>
-        `<button class="tchip wch${o.w === tWeap ? ' sel' : ''}" data-w="${o.w}"${o.el ? ` style="--c:${EL[o.el].c}"` : ''}>${WT[o.w].short}${o.el ? ' · ' + EL[o.el].n : ''}</button>`
-    ).join('');
-    el.querySelectorAll('.tchip').forEach(b =>
-      b.addEventListener('pointerdown', ev => {
-        ev.preventDefault();
-        gameWeap(b.dataset.w);
-      })
-    );
-    return;
-  }
-  el.hidden = false;
-  const opts =
-    tool === 'marteau'
-      ? TKEYS.map(k => [k, TYPES[k].s])
-      : [
-          ['pelle', 'Fosse'], // le même mot que dans le ciel
-          ['mur', 'Mur']
-        ];
-  el.innerHTML = opts
-    .map(o => `<button class="tchip${o[0] === placeType ? ' sel' : ''}" data-k="${o[0]}">${o[1]} · <b></b></button>`)
-    .join('');
-  el.querySelectorAll('.tchip').forEach(b =>
-    b.addEventListener('pointerdown', ev => {
-      ev.preventDefault();
-      const k = b.dataset.k;
-      if (tool === 'marteau') hamType = k;
-      else shMode = k;
-      placeType = k;
-      wallA = -1;
-      gKey = '';
-      drawSub();
-    })
-  );
-}
-function setTool(k) {
-  if (k !== tool) aimSet(false);
-  tool = k;
-  placing = k !== 'pistolet';
-  wallA = -1;
-  gKey = '';
-  if (placing) placeType = k === 'marteau' ? hamType : shMode;
-  drawSub();
-}
-$('hot').innerHTML = Object.keys(TOOLS)
-  .map(
-    k =>
-      `<button class="slot" data-t="${k}"><canvas width="48" height="48"></canvas><small>${TOOLS[k]}</small></button>`
-  )
-  .join('');
-$('hot')
-  .querySelectorAll('.slot')
-  .forEach(b => {
-    const k = b.dataset.t,
-      g = b.querySelector('canvas').getContext('2d');
-    hotSlots.push(b);
+// icônes de la barre d'outils, dessinées sur une case de 48 px
+function iconeOutil(k) {
+  return g => {
     g.fillStyle = '#ecf7f8';
     g.beginPath();
     if (k === 'pelle') {
@@ -111,25 +36,109 @@ $('hot')
       g.lineTo(24, 45);
       g.lineTo(14, 38);
       g.closePath();
-    } else if (k === 'marteau') {
+    } else {
       g.rect(7, 6, 34, 15);
       g.rect(21, 21, 6, 23);
-    } else {
-      g.rect(5, 13, 38, 11);
-      g.rect(9, 24, 11, 17);
     }
     g.fill();
-    b.addEventListener('pointerdown', ev => {
-      ev.preventDefault();
+  };
+}
+const ath = ATH.creer($('stage'), {
+  surface: canvas,
+  actif: () => running,
+  cede: () => cielOn(),
+  peutViser: () => running && tool === 'pistolet' && !ov() && !(sim.hero.down > 0),
+  extra: { id: 'bRenf', nom: 'Renfort' },
+  sur: {
+    camera: (dx, dy, visee) => turn(dx, dy),
+    tir: athTir,
+    saut: v => {
+      if (v) jumpQ = true;
+      jumpHeld = v;
+    },
+    accroupi: athAccroupi,
+    comp: athComp,
+    ult: athUlt,
+    extra: padRenf,
+    libre: padFree,
+    arme: gameWeap,
+    outil: id => setTool(id || 'pistolet'),
+    minicarte: () => {
       if (!running) return;
-      if (tool === k) {
-        wallA = -1;
-        gKey = '';
-        return;
-      }
-      setTool(k);
-    });
-  }); // retoucher la pelle efface le point A
+      quitArm = false;
+      placing = false;
+      $('mapV').hidden = false;
+      drawOpt(true);
+    },
+    dev: () => {
+      if (!running || !save.dev) return;
+      $('devP').hidden = !$('devP').hidden;
+      if (!$('devP').hidden) drawDev();
+    }
+  }
+});
+$('stage').insertBefore(ath.racine, $('hud')); // sous les panneaux du jeu (la roulette des éléments passe par-dessus)
+ath.zones.panneaux.append($('wave'), $('cDown'));
+ath.zones.gauche.append($('buffs'), $('tutoB'));
+ath.outils(Object.keys(TOOLS).map(k => ({ id: k, nom: TOOLS[k], icone: iconeOutil(k) })));
+// Changer d'arme en partie : le profil et l'arbre de l'ancienne arme sortent des réglages du héros, ceux de la nouvelle y entrent. Les armes proposées sont celles choisies au début.
+function gameWeap(w) {
+  if (!running || !sim || !WT[w] || w === tWeap || (arsenal.length && !armOf(w))) return;
+  const el = sim.hero.el,
+    o = heroMods(el);
+  setWeap(w);
+  const n = heroMods(el);
+  for (const k of new Set(Object.keys(o).concat(Object.keys(n))))
+    sim.m[k] = (sim.m[k] || 0) + (n[k] || 0) - (o[k] || 0);
+  ath.viser(false);
+  fireQ = false;
+  armApply();
+  if (!$('armV').hidden) armDraw();
+}
+// la liste du sélecteur : seulement les armes choisies au début, à la couleur de leur élément
+function athArmes() {
+  const L = arsenal.length ? arsenal : Object.keys(WT).map(w => ({ w, el: '' }));
+  ath.armes(
+    L.map(o => ({
+      id: o.w,
+      nom: WT[o.w].short,
+      sous: o.el ? EL[o.el].n : '',
+      couleur: o.el ? EL[o.el].c : '',
+      relache: !!WT[o.w].scope
+    })),
+    tWeap
+  );
+}
+// le sous-menu de l'outil en main : défenses du marteau, fosse ou mur de la pelle
+function athSous() {
+  if (tool === 'pistolet') {
+    ath.sousMenu([], null);
+    return;
+  }
+  const L =
+    tool === 'marteau'
+      ? TKEYS.map(k => ({ id: k, nom: TYPES[k].s, valeur: placeCost(sim, k), actif: k === placeType }))
+      : [
+          { id: 'pelle', nom: 'Fosse', valeur: BAL.dig + '/bloc', actif: placeType === 'pelle' }, // le même mot que dans le ciel
+          { id: 'mur', nom: 'Mur', valeur: BAL.wall + '/bloc', actif: placeType === 'mur' }
+        ];
+  ath.sousMenu(L, k => {
+    if (tool === 'marteau') hamType = k;
+    else shMode = k;
+    placeType = k;
+    wallA = -1;
+    gKey = '';
+  });
+}
+function setTool(k) {
+  if (k !== tool) ath.viser(false);
+  tool = k;
+  placing = k !== 'pistolet';
+  wallA = -1;
+  gKey = '';
+  if (placing) placeType = k === 'marteau' ? hamType : shMode;
+  ath.enMain(k === 'pistolet' ? null : k);
+}
 // ---------- roulette des éléments : pose (outil en main) ou amélioration (près d'une défense), sans arrêter le jeu ----------
 let wheelCtx = null,
   wheelAdv = -1;
@@ -183,7 +192,6 @@ function drawWheel(w) {
   const nd = new Set(w.els).size,
     cn = e => w.els.filter(x => x === e).length,
     poor = sim.gold < w.cost,
-    wl = $('wheelL'),
     adv = w.why ? null : advise(sim, w.place ? gx : w.t.x, w.place ? gz : w.t.z, w.els);
   let nx = null;
   ELS.forEach((e, k) => {
@@ -201,9 +209,8 @@ function drawWheel(w) {
     if (c === MAXLV - 1 && !nx) nx = e;
   });
   wheelAdv = w.why ? -1 : adv ? ELS.indexOf(adv.el) : ELS.findIndex(e => cn(e) < MAXLV && (cn(e) > 0 || nd < MAXEL)); // l'élément que pose ou monte le bouton Action
-  setTxt(
-    'wheelL',
-    '',
+  const warn = !!w.why || poor;
+  ath.etiquette(
     w.why ||
       TYPES[w.type].s +
         ' · ' +
@@ -219,19 +226,79 @@ function drawWheel(w) {
                 : ", le mieux qu'il reste")
             : nx
               ? ' · ' + EL[nx].n + ' 3 : ' + FXN[w.type][nx]
-              : '')
+              : ''),
+    warn
   );
-  const warn = !!w.why || poor;
-  if (wl._w !== warn) {
-    wl._w = warn;
-    wl.classList.toggle('warn', warn); // pose refusée ou or qui manque : en orange
+}
+
+// ---------- ce que la partie écrit dans les cases de l'ATH commun : bandeau, alertes, boutons du jeu, alliés ----------
+const HEROS_NOM = { feu: 'Braise', eau: 'Ondine', bois: 'Sylve', terre: 'Roc', elec: 'Volt', vent: 'Zéphyr' };
+function objectifTxt() {
+  const ob = sim.obj;
+  if (!ob || sim.phase !== 'wave') return '';
+  return ob.k === 'bomb'
+    ? 'Abats le porteur de bombe · côté ' + PATHS[ob.path].name
+    : ob.k === 'zone'
+      ? 'Tiens la zone ' + Math.floor(ob.got) + '/' + BAL.zoneNeed + ' s · reste ' + Math.ceil(ob.t) + ' s'
+      : (ob.car ? 'Ramène la relique au cœur' : 'Va chercher la relique') + ' · reste ' + Math.ceil(ob.t) + ' s';
+}
+function athEcran(now) {
+  const inW = sim.phase === 'wave',
+    S = [
+      { nom: 'Vague', valeur: sim.wave + '/' + sim.maxW },
+      inW ? { nom: 'Ennemis', valeur: sim.enemies.length + sim.queue.length } : null,
+      { nom: 'Cœur', valeur: sim.core, couleur: sim.core <= 6 ? '#ff7a6b' : '' },
+      { nom: 'Or', valeur: sim.gold, couleur: '#ffcf5a' },
+      sim.mode === 'normal' && running ? { nom: 'Pot', valeur: Math.round(sim.pot), couleur: '#ffcf5a' } : null,
+      net.n > 1 ? { nom: 'Joueurs', valeur: net.n + (net.host ? ' · hôte' : ' · invité') } : null
+    ].filter(Boolean);
+  ath.bandeau(objectifTxt(), S);
+  if (running && sim.core <= 6 && sim.core > 0)
+    ath.alerte('Le cœur est en danger : ' + sim.core + ' PV', { cle: 'core', duree: 2 });
+  const L = [];
+  for (const k in sim.others) {
+    const o = sim.others[k];
+    if (o.bot && !save.dev) continue;
+    L.push({
+      id: o.id,
+      nom: o.bot ? 'Bot' : HEROS_NOM[o.el] || o.el,
+      hp: o.vp === undefined ? 100 : o.vp,
+      max: 100,
+      couleur: elc(elOf(o))
+    });
   }
+  ath.allies(running && net.n > 1 ? L : []);
+  ath.dev(running && save.dev, null);
+}
+function athBoutons() {
+  ath.boutons([
+    {
+      id: 'bGrid',
+      nom: 'Marchand',
+      valeur: sim.pts + (sim.pts > 1 ? ' pts' : ' pt'),
+      visible: running,
+      actif: sim.pts > 0,
+      sur: () => {
+        if (!running) return;
+        if (shopNear) openTree();
+        else toast("Le marchand t'attend près du cœur");
+      }
+    },
+    { id: 'bHire', nom: 'Esclaves', valeur: hireNear ? hireCost(sim) + ' or' : '', visible: hireNear, sur: hireOpen },
+    {
+      id: 'bArmes',
+      nom: 'Armes',
+      visible: armNear,
+      sur: () => {
+        if (armNear) openArmes();
+      }
+    },
+    { id: 'bRules', nom: 'Règles', visible: rulesNear, sur: rulesOpen }
+  ]);
 }
 const inp = { f: 0, r: 0, fire: false, jump: false, sneak: false, sprint: false };
-const joy = { id: null, x0: 0, y0: 0, f: 0, r: 0, full: 0 };
-const looks = {};
-let fireTouch = false,
-  jumpQ = false,
+const joy = ath.joy;
+let jumpQ = false,
   jumpHeld = false,
   sneakHeld = false;
 const flying = () => !!(save.dev && dev.fly);
@@ -243,9 +310,7 @@ function setTxt(id, sel, v) {
   (sel ? $(id).querySelector(sel) : $(id)).textContent = v;
 }
 function toast(t) {
-  $('toast').textContent = t;
-  $('toast').classList.add('on');
-  toastT = 2.2;
+  ath.toast(t);
 }
 function chip(g) {
   if (g.boss)

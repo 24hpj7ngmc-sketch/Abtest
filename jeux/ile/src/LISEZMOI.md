@@ -2,7 +2,7 @@
 
 Le jeu est une seule page, assemblée par `build.py` à partir des fichiers ci-dessous, dans l'ordre de `src/ORDRE`. Chaque fichier commence par une ligne qui dit ce qu'il contient.
 
-- `src/page/page.html` : l'enveloppe de la page (HUD, panneaux). `src/page/style.css` : la feuille de style.
+- `src/page/page.html` : l'enveloppe de la page (panneaux du jeu ; l'écran de jeu est construit par `interface/ath.js`). `src/page/style.css` : la feuille de style.
 - `src/pont-lobby.js` : le pont vers le lobby. Il n'est PAS dans la page du jeu : `build.py` y met la page, la version et les tables, et écrit `construit/ile-pour-lobby.js`.
 - `src/TABLES` : les tables de règles que le lobby peut lire (`IleDesCinq.tables`).
 - `src/ORDRE` : l'ordre d'assemblage. Un fichier ne peut se servir, à son chargement, que de ce qui est au-dessus de lui.
@@ -32,13 +32,14 @@ Le jeu est une seule page, assemblée par `build.py` à partir des fichiers ci-d
 - `interface/armes.js` : Les six armes telles que la partie les connaît (modèle, recul, zoom, profil de base), les bonus venus du lobby (heroMods), et le panneau du marchand.
 - `interface/arsenal.js` : Tes armes dans la partie : le choix de 3 armes et de leur élément au début, le marchand d'armes, les effets des améliorations à l'écran, et ce que le multi en dit.
 - `interface/modes.js` : Le mode de tir (bouton, auto, auto sur cible), le mode de jeu reçu du lobby, et le mode dev de la partie.
-- `interface/hud.js` : L'état de la partie côté page (sim, outil en main), la barre d'outils, la roulette des éléments, les entrées, les textes du HUD.
-- `interface/commandes.js` : Les commandes universelles : Action et Saut dans le coin, Sneak, Compétence, Ultime, Renfort et le bouton libre le long de l'arc.
+- `interface/ath.js` : le modèle commun de l'écran de jeu (copie de `atelier/ath/ath.js`, on ne la modifie pas ici : voir `atelier/ath/LISEZMOI.md`). Il tient mini-carte, bandeau, alertes, barre d'outils, sélecteur d'armes, joystick, vie, coin de commandes, visée et caméra au doigt.
+- `interface/hud.js` : l'état de la partie côté page (sim, outil en main), la création de l'ATH (`ath`), ce que la partie écrit dans ses cases (bandeau, boutons, alliés), la roulette des éléments, les entrées.
+- `interface/commandes.js` : ce que la partie fait des commandes du coin : Tir (la visée glissée, le coup du sniper au relâcher), Sneak, Compétence, Ultime, Renfort, bouton libre.
 - `interface/tutoriel.js` : Le tutoriel pas à pas de L'Île des Cinq : une vraie partie guidée, cœur invincible.
 - `interface/partie.js` : Une partie, du début à la fin : les bots du mode dev, begin() (tout ce qui vient de la progression est donné par le lobby), finish() (le compte rendu au lobby).
 - `interface/multi.js` : Le multi vu de la partie : l'état du réseau (net), et le salon que le lobby tient pour elle (MULTI : le lobby fait le facteur entre les téléphones).
 - `interface/bots-marchand.js` : Les bots au marchand en fin de vague, puis netTick : qui est l'hôte de la partie, envois et réceptions à chaque image.
-- `interface/tactile.js` : Les commandes tactiles : joystick, regard, doigts multiples, rotation de l'écran.
+- `interface/tactile.js` : la sensibilité de la caméra, la rotation de l'écran, les doigts de la vue du ciel.
 - `interface/minicarte.js` : La mini-carte de la partie.
 - `interface/carte.js` : La grande carte et les options de la partie (on y entre en touchant la mini-carte).
 - `interface/guide.js` : Le Guide partout : le panneau commun (#guideV), la fiche « Règles » de L'Île des Cinq et ses cinq onglets, le Guide près du cœur.

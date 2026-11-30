@@ -23,6 +23,7 @@ regles/reseau.js
 @/sim
 @ouvre
 interface/base.js
+interface/ath.js
 interface/armes.js
 interface/modes.js
 @gfx

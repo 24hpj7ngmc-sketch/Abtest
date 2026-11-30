@@ -9,7 +9,7 @@ const {chromium}=require('playwright');const path=require('path');
  ok('l\'étal est près du cœur ('+far.d.toFixed(0)+' m), à '+far.shop.toFixed(0)+' m du marchand et à '+far.path.toFixed(1)+' m des chemins',far.d<12&&far.shop>7&&far.path>4);
  await G(()=>{const h=__g().sim.hero;h.x=40;h.z=40;});await p.waitForTimeout(250);ok('loin de l\'étal : pas de bouton Esclaves',await p.locator('#bHire').isHidden());
  await G(()=>{const g=__g(),h=g.sim.hero,H=g.HIREP;h.x=H[0]*1.35;h.z=H[1]*1.35;});await p.waitForTimeout(300);
- ok('près de l\'étal : le bouton « Esclaves · 250 or » apparaît',await p.locator('#bHire').isVisible()&&(await p.locator('#bHire').innerText()).replace(/\s+/g,' ')==='Esclaves · 250 or');
+ ok('près de l\'étal : le bouton « Esclaves 250 or » apparaît',await p.locator('#bHire').isVisible()&&(await p.locator('#bHire').innerText()).replace(/\s+/g,' ')==='Esclaves 250 or');
  await tap('#bHire');ok('le panneau propose les cinq autres héros (Zéphyr compris), à 250 or',await p.locator('#hireV').isVisible()&&await p.locator('#hireB .hr').count()===5&&await p.locator('#hireB button').count()===5&&!(await p.locator('#hireB').innerText()).includes('Roc')&&(await p.locator('#hireB button').first().innerText()).includes('250 or'));
  const e1=await p.locator('#hireB button').first().getAttribute('data-e');await tap('#hireB button');
  let st=await G(()=>{const g=__g(),s=g.sim,L=g.hiredOf(s);return{n:L.length,gold:s.gold,players:s.players,el:L[0]&&L[0].el,near:L[0]&&Math.hypot(L[0].x-g.HIREP[0],L[0].z-g.HIREP[1]),cost:g.hireCost(s)};});

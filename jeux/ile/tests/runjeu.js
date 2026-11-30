@@ -7,12 +7,12 @@ const {chromium}=require('playwright');const path=require('path');
   await p.addInitScript(()=>{window.__noCiel=true;window.ILE_LOBBY={heros:'feu',arme:'pistolet',bonus:{mods:{feu:{pistolet:{},sniper:{hDmg:0.2}}}}};});await p.goto('file://'+path.resolve('construit/test.html'));await p.waitForTimeout(800);
   const G=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms),ok=(n,c,d)=>{if(!c)bad++;console.log((c?'ok  ':'RATÉ ')+n+(c||d===undefined?'':' — '+JSON.stringify(d)));};
  await G(()=>__g().setArs([{w:'pistolet',el:'feu'},{w:'sniper',el:'eau'},{w:'fusil',el:'bois'}]));await p.waitForTimeout(100); // V2.0 : seulement les 3 armes choisies au début de la partie
- const m0=await G(()=>JSON.stringify(__g().sim.m));const chips=await p.locator('#sub .tchip').allInnerTexts();
- ok('en partie, l\'outil Arme en main : la sous-barre propose les 3 armes choisies, avec leur élément ('+chips.join(', ')+')',await p.locator('#sub').isVisible()&&chips.join('|')==='Pistolet · Feu|Sniper · Eau|Fusil · Nature'&&await p.locator('#sub .tchip.sel').innerText()==='Pistolet · Feu');
- await p.locator('#sub .tchip[data-w=sniper]').evaluate(el=>el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true})));await p.waitForTimeout(150);
- const ms=await G(()=>{const g=__g(),m=g.sim.m;return{w:g.getWeap(),hCd:m.hCd,hDmg:m.hDmg,lab:document.querySelector('#hot .slot[data-t=pistolet] small').textContent,same:m===g.sim.hero.m};});
+ const m0=await G(()=>JSON.stringify(__g().sim.m));const chips=await p.evaluate(()=>[...document.querySelectorAll('.ath-armes .ath-a')].filter(b=>b.dataset.w).map(b=>b.innerText.replace(/\s+/g,' ').trim()));
+ ok('en partie, l\'outil Arme en main : le sélecteur propose les 3 armes choisies, avec leur élément ('+chips.join(', ')+')',await p.locator('.ath-armes').isVisible()&&chips.join('|')==='Fusil Nature|Pistolet Feu|Sniper Eau');
+ await p.locator('.ath-a[data-w=sniper]').evaluate(el=>{const o={bubbles:true,cancelable:true,pointerId:9};el.dispatchEvent(new PointerEvent('pointerdown',o));el.dispatchEvent(new PointerEvent('pointerup',o));});await p.waitForTimeout(150);
+ const ms=await G(()=>{const g=__g(),m=g.sim.m;return{w:g.getWeap(),hCd:m.hCd,hDmg:m.hDmg,lab:document.querySelector('.ath-a.cu b').textContent,same:m===g.sim.hero.m};});
  ok('toucher Sniper : arme changée, son profil et son arbre entrent dans les réglages (cadence '+ms.hCd.toFixed(2)+', dégâts +'+ms.hDmg.toFixed(2)+'), la barre l\'affiche',ms.w==='sniper'&&Math.abs(ms.hCd-(-2.2))<.01&&ms.hDmg>3.4&&ms.lab==='Sniper'&&ms.same);
- await p.locator('#sub .tchip[data-w=pistolet]').evaluate(el=>el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true})));await p.waitForTimeout(150);
+ await p.locator('.ath-a[data-w=pistolet]').evaluate(el=>{const o={bubbles:true,cancelable:true,pointerId:9};el.dispatchEvent(new PointerEvent('pointerdown',o));el.dispatchEvent(new PointerEvent('pointerup',o));});await p.waitForTimeout(150);
  const back=await G(m0=>{const a=JSON.parse(m0),b=__g().sim.m;return Object.keys(a).every(k=>Math.abs((a[k]||0)-(b[k]||0))<1e-9);},m0);ok('revenir au Pistolet remet exactement les réglages de départ',back&&await G(()=>__g().getWeap()==='pistolet'));
  await G(()=>{const g=__g();g.send(['ab']);});await p.waitForTimeout(120);const ab=await G(()=>__g().sim.hero.ab);ok('recharge de la compétence doublée (Orbe : '+ab.toFixed(1)+' s, 9 s avant)',ab>17&&ab<=18.01);
   // ---------- le Guide en partie : le même personnage qu'au lobby, « Règles »

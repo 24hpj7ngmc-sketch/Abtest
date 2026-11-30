@@ -1,0 +1,114 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ATH commun · page d'essai</title>
+<!-- Page d'essai du modèle commun : un faux jeu qui remplit toutes les cases. Ouvre-la dans un navigateur (téléphone ou fenêtre de 844 × 390) ; atelier/ath/test.js la pilote. -->
+<style>
+  :root { color-scheme: dark; --fg: #ecf7f8; }
+  html, body { height: 100%; margin: 0; background: #1d4a63; color: var(--fg); font-family: system-ui, sans-serif; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+  #stage { position: fixed; inset: 0; overflow: hidden; }
+  .rot #stage { inset: auto; top: 0; left: 0; transform-origin: top left; transform: rotate(90deg) translateY(-100%); }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; background: linear-gradient(#5aa4d6, #9ed0a0 60%, #6c8f55); }
+  #pan { width: 270px; height: 64px; padding: 6px; box-sizing: border-box; font: 600 13px sans-serif; background: rgba(8,28,38,.8); border: 1px solid rgba(170,225,235,.24); border-radius: 10px; }
+</style>
+<div id="stage"><canvas id="game"></canvas></div>
+<script src="ath.js"></script>
+<script>
+  // ce que le jeu garde : l'arme et l'outil en main, et ce qu'il a reçu du module (pour que test.js le lise)
+  const ARMES = [
+    { id: 'pistolet', nom: 'Pistolet', sous: 'Feu', couleur: '#ff6a3d' },
+    { id: 'fusil', nom: 'Fusil', sous: 'Eau', couleur: '#3fa9ff' },
+    { id: 'sniper', nom: 'Sniper', sous: 'Terre', couleur: '#cf9a5c', relache: true }
+  ];
+  const E = (window.EV = []);
+  const J = (window.JEU = { arme: 'pistolet', outil: null, cam: [0, 0], camVisee: [0, 0], tirs: 0 });
+  const stage = document.getElementById('stage');
+  const rot = () => ATH.fit(stage);
+  addEventListener('resize', rot);
+  rot();
+  const ath = (window.ath = ATH.creer(stage, {
+    surface: document.getElementById('game'),
+    actif: () => true,
+    extra: { id: 'bRenf', nom: 'Renfort' },
+    sur: {
+      camera: (dx, dy, visee) => {
+        const c = visee ? J.camVisee : J.cam;
+        c[0] += dx;
+        c[1] += dy;
+        E.push(['camera', dx, dy, visee]);
+      },
+      tir: (bas, info) => {
+        E.push(['tir', bas, info]);
+        // arme à lunette : le coup part au relâcher, puis la lunette se referme
+        if (!bas && info.relache) {
+          J.tirs++;
+          setTimeout(() => ath.finVisee(), 150);
+        }
+      },
+      saut: v => E.push(['saut', v]),
+      accroupi: v => E.push(['accroupi', v]),
+      comp: () => E.push(['comp']),
+      ult: () => E.push(['ult']),
+      extra: () => E.push(['extra']),
+      libre: () => E.push(['libre']),
+      arme: id => {
+        J.arme = id;
+        E.push(['arme', id]);
+      },
+      outil: id => {
+        J.outil = id;
+        E.push(['outil', id]);
+      },
+      minicarte: () => E.push(['minicarte']),
+      dev: () => E.push(['dev']),
+      verrou: id => E.push(['verrou', id])
+    }
+  }));
+  const pan = document.createElement('div');
+  pan.id = 'pan';
+  pan.textContent = 'Un panneau du jeu (entre deux vagues…)';
+  ath.zones.panneaux.appendChild(pan);
+  ath.outils([
+    { id: 'marteau', nom: 'Marteau', icone: g => { g.fillStyle = '#fff'; g.fillRect(7, 6, 34, 15); g.fillRect(21, 21, 6, 23); } },
+    { id: 'pelle', nom: 'Pelle', icone: g => { g.fillStyle = '#fff'; g.fillRect(14, 4, 20, 36); } },
+    { id: 'grappin', nom: 'Grappin', verrou: true, msg: 'Grappin : niveau 5 requis' }
+  ]);
+  ath.armes(ARMES, J.arme);
+  ath.bandeau('Jour 1/10 · tiens le toit', [
+    { nom: 'Ville', valeur: 150 },
+    { nom: '$', valeur: '92,1k', couleur: '#ffcf5a' },
+    { nom: 'Niv.', valeur: 'Toit' }
+  ]);
+  ath.alerte('Un zombie escalade le mur Nord', { niveau: 'rouge', duree: 600 });
+  ath.alerte('Munitions basses', { niveau: 'orange', duree: 600 });
+  ath.allies([
+    { id: 'a', nom: 'Léa', hp: 80, max: 100, couleur: '#ff6a3d' },
+    { id: 'b', nom: 'Tom', hp: 20, max: 100, couleur: '#3fa9ff' },
+    { id: 'c', nom: 'Noa', hp: 100, max: 100, couleur: '#5fd068' }
+  ]);
+  ath.boutons([
+    { id: 'bAmel', nom: 'Améliorations', valeur: '3', visible: true, sur: () => E.push(['bouton', 'bAmel']) },
+    { id: 'bReg', nom: 'Règles', visible: true, sur: () => E.push(['bouton', 'bReg']) }
+  ]);
+  ath.dev(true, null);
+  ath.vie(70, 100);
+  ath.pad('comp', { sous: 'prête' });
+  ath.pad('ult', { sous: '40 %' });
+  ath.pad('extra', { sous: 'prêt' });
+  ath.pad('libre', { texte: 'Auto', sous: 'non', visible: true });
+  ath.etiquette('Poser · 80 or', false);
+  // une boucle d'image : le jeu lit les commandes
+  function tic() {
+    requestAnimationFrame(tic);
+    ath.tic();
+    window.LECTURE = { f: ath.joy.f, r: ath.joy.r, tir: ath.tir, visee: ath.visee, main: ath.main };
+  }
+  tic();
+  // le jeu aligne l'écran sur son état quand l'arme ou l'outil change
+  window.rafraichir = () => {
+    ath.armes(ARMES, J.arme);
+    ath.enMain(J.outil);
+  };
+  // la position d'un point du jeu (repère du jeu) à l'écran, pour les tests (la page peut être tournée)
+  window.versEcran = (x, y) => (document.documentElement.classList.contains('rot') ? { x: innerWidth - y, y: x } : { x, y });
+</script>

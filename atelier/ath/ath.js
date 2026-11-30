@@ -1,0 +1,836 @@
+// [atelier/ath/ath.js] L'ATH commun : l'écran de jeu du lobby et de tous les mini-jeux (original ; les jeux en ont une copie identique, voir atelier/outils/communs.sh).
+// Mode d'emploi pour un jeu : atelier/ath/LISEZMOI.md. Une seule variable globale : ATH. ATH.creer(racine, options) construit l'écran dans `racine` et rend l'objet que le jeu pilote.
+// Le module possède tout l'écran de jeu et ses gestes (joystick, caméra au doigt, coin de commandes, visée, sélecteur d'armes, barre d'outils) ; le jeu remplit les cases et lit les commandes.
+// Aucune référence à une variable d'un jeu : tout passe par `options` (ce que le jeu veut savoir) et par les méthodes de l'objet rendu (ce que le jeu dit).
+const ATH = (() => {
+  const CSS = `
+:root{--edge:calc(0px - max(16px, var(--enc-droite, env(safe-area-inset-right, 0px))));--low:calc(-2px - var(--enc-bas, env(safe-area-inset-bottom, 0px)))}
+.rot{--edge:0px;--low:0px}
+.ath{position:absolute;inset:0;pointer-events:none;z-index:2;color:var(--fg,#ecf7f8);font-family:var(--body,'Barlow','Segoe UI',system-ui,sans-serif);font-size:14px;
+  --a-panel:var(--panel,rgba(8,28,38,.8));--a-solid:var(--panel-solid,#0d2a37);--a-line:var(--line,rgba(170,225,235,.24));--a-mute:var(--mute,#a2c0c7);--a-gold:var(--gold,#ffcf5a);--a-bad:var(--danger,#ff7a6b);--a-good:var(--bois,#5fd068);--a-disp:var(--display,'Chakra Petch','Trebuchet MS',sans-serif);
+  padding-block:calc(8px + var(--enc-haut, env(safe-area-inset-top, 0px))) calc(10px + var(--enc-bas, env(safe-area-inset-bottom, 0px)));padding-left:max(16px, var(--enc-gauche, env(safe-area-inset-left, 0px)));padding-right:max(16px, var(--enc-droite, env(safe-area-inset-right, 0px)))}
+.rot .ath{padding-block:8px 10px;padding-left:max(16px, var(--enc-haut, env(safe-area-inset-top, 0px)));padding-right:max(16px, var(--enc-bas, env(safe-area-inset-bottom, 0px)))}
+.ath *{box-sizing:border-box}
+.ath button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;pointer-events:auto}
+.ath [hidden]{display:none!important}
+.ath-in{position:relative;width:100%;height:100%}
+.ath-p{background:var(--a-panel);border:1px solid var(--a-line);border-radius:10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ath-hg{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:246px}
+.ath-mm{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#mini{width:104px;height:104px;border-radius:50%;border:1px solid var(--a-line);background:rgba(8,28,38,.55);pointer-events:auto;touch-action:none}
+.ath-dev{padding:3px 8px;border:1px solid var(--a-line);border-radius:8px;background:var(--a-solid);color:var(--elec,#ffd93b);font:700 11px var(--a-disp);letter-spacing:.06em}
+.ath-allies{display:flex;flex-direction:column;gap:4px}
+.ath-al{display:flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border-radius:14px;background:var(--a-panel);border:1px solid var(--a-line);font-size:11px;font-weight:600;white-space:nowrap}
+.ath-al i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--a-disp);font-style:normal;color:#10202a;background:var(--c,#fff) center/cover;flex:none}
+.ath-al span{max-width:64px;overflow:hidden;text-overflow:ellipsis}
+.ath-al em{display:block;width:42px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.ath-al em u{display:block;height:100%;background:var(--a-good);text-decoration:none}
+.ath-al.low em u{background:var(--a-bad)}
+.ath-gauche{display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+.ath-hc{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:calc(100% - 330px);max-width:560px;pointer-events:none}
+.ath-band{max-width:100%;padding:3px 10px;display:flex;gap:7px;align-items:baseline;white-space:nowrap;overflow:hidden;font:700 13px var(--a-disp);font-variant-numeric:tabular-nums;border-radius:10px}
+.ath-band .o{color:var(--a-gold);overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.ath-band .s{display:inline-flex;gap:4px;align-items:baseline;flex:none}
+.ath-band .s small{font:600 10px var(--body,'Barlow',sans-serif);color:var(--a-mute);letter-spacing:.05em;text-transform:uppercase}
+.ath-band .d{color:var(--a-mute);flex:none}
+.ath-alertes{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%}
+.ath-alertes div{padding:1px 10px;border-radius:9px;font:700 12px var(--a-disp);background:rgba(8,28,38,.72);color:var(--a-bad);border:1px solid rgba(255,122,107,.45);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ath-alertes div.orange{color:#ffb85a;border-color:rgba(255,184,90,.45)}
+.ath-panneaux{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:100%}
+.ath-panneaux>*{pointer-events:auto}
+.ath-hd{position:absolute;right:0;top:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:270px}
+.ath-outils{display:flex;gap:4px;padding:3px;transition:opacity .35s}
+.ath-o{width:50px;height:40px;border:1px solid transparent;border-radius:8px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;padding:0}
+.ath-o canvas{width:18px;height:18px}
+.ath-o small{font-size:9.5px;font-weight:600;color:var(--a-mute);line-height:1}
+.ath-o.sel{border-color:var(--a-gold);background:rgba(255,207,90,.14)}
+.ath-o.sel small{color:var(--a-gold)}
+.ath-o.lock{opacity:.4}
+.ath-o.lock::after{content:'';position:absolute;right:4px;top:4px;width:7px;height:6px;border-radius:1px;background:#fff;box-shadow:0 -3px 0 -1px #fff}
+.ath-sous{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+.ath-chip{border:1px solid var(--a-line);border-radius:999px;padding:2px 8px;background:var(--a-solid);color:var(--a-mute);font-weight:600;font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ath-chip b{font-family:var(--a-disp)}
+.ath-chip.sel{border-color:var(--a-gold);color:var(--a-gold)}
+.ath-btns{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+.ath-btn{padding:3px 9px;font-weight:600;font-size:12px;border-radius:8px;white-space:nowrap}
+.ath-btn b{font-family:var(--a-disp);font-variant-numeric:tabular-nums}
+.ath-btn.on{border-color:var(--a-gold);color:var(--a-gold)}
+.ath-droite{display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:none}
+.ath-armes{position:absolute;right:0;top:30%;display:flex;flex-direction:row;align-items:center;gap:4px;padding:3px;touch-action:none;pointer-events:auto;border-radius:10px;background:rgba(8,28,38,.4);border:1px solid var(--a-line)}
+.ath-a{border-radius:8px;border:1px solid var(--c,rgba(255,255,255,.3));background:rgba(8,28,38,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.05;overflow:hidden;white-space:nowrap}
+.ath-a b{font-family:var(--a-disp);font-weight:700}
+.ath-a small{font-size:9.5px;color:var(--c,var(--a-mute));font-weight:600}
+.ath-a.ph,.ath-a.nx{width:54px;height:40px;opacity:.5;font-size:11px}
+.ath-a.cu{width:80px;height:56px;font-size:14px;border-width:2px;background:rgba(8,28,38,.8);transition:transform .12s}
+.ath-a.vide{visibility:hidden}
+.ath-armes.outil .ath-a.cu{opacity:.45}
+.ath-armes.un .ath-a.ph,.ath-armes.un .ath-a.nx{display:none}
+.sm .ath-armes .ath-a.ph,.sm .ath-armes .ath-a.nx{width:44px;height:34px;font-size:10px}
+.sm .ath-armes .ath-a.cu{width:66px;height:48px;font-size:12.5px}
+.ath-joy{position:absolute;left:4px;bottom:4px;width:112px;height:112px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:rgba(8,28,38,.3);opacity:.32;transition:opacity .25s}
+.ath-joy.on{opacity:1}
+.ath-joy.sprint{border-color:var(--a-gold)}
+.ath-joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,255,255,.5)}
+.ath-joy.sprint i{background:var(--a-gold)}
+.ath-vie{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:180px;height:6px;border-radius:3px;background:rgba(8,28,38,.8);border:1px solid var(--a-line);overflow:hidden}
+.ath-vie i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--a-good)}
+.ath-vie.low i{background:var(--a-bad)}
+.ath-viseur{position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-11px 0 0 -11px;border:2px solid rgba(255,255,255,.75);border-radius:50%;transition:transform .07s,border-color .07s}
+.ath-viseur::after{content:'';position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:#fff}
+.ath-viseur.ads{width:10px;height:10px;margin:-7px 0 0 -7px}
+.ath-viseur.hit{transform:scale(1.35);border-color:#fff}
+.ath-viseur.crit{transform:scale(1.6);border-color:var(--a-gold)}
+.ath-viseur.kill{transform:scale(1.9) rotate(45deg);border-color:var(--a-bad);border-radius:3px}
+.ath-etiq{position:fixed;left:50%;top:calc(50% + 16px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font:600 12px var(--a-disp);text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;line-height:1.25}
+.ath-etiq small{font:600 11px var(--body,'Barlow',sans-serif);color:var(--a-mute)}
+.ath-etiq.warn{color:#ffb85a}
+.ath-etiq:empty{display:none}
+#toast{position:absolute;left:50%;top:38%;transform:translateX(-50%);font:700 18px var(--a-disp);text-shadow:0 2px 8px rgba(0,0,0,.7);opacity:0;transition:opacity .3s;text-align:center;white-space:nowrap}
+#toast.on{opacity:1}
+.ath-gros{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;font:700 22px var(--a-disp);text-shadow:0 2px 8px #000;white-space:pre-line;line-height:1.3}
+.ath-pads{position:absolute;right:var(--edge);bottom:var(--low);width:0;height:0}
+.ath-pads .pad{border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(8,28,38,.5);font-family:var(--a-disp);font-weight:700;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.1;padding:0}
+.ath-pads .pad.on{background:rgba(255,255,255,.3)}
+.ath-pads .pad small{display:block;font-family:var(--body,'Barlow',sans-serif);font-size:11px;font-weight:600;color:var(--a-mute);white-space:nowrap}
+.ath-pads .pad small:empty{display:none}
+.ath-pads .pad.vh{visibility:hidden}
+.ath-pads .pad.arm{box-shadow:0 0 0 3px rgba(255,255,255,.6);background:rgba(255,255,255,.2)}
+.ath-pads .pad.idle{opacity:.5}
+.ath-pads .pad.cd{opacity:.55}
+#padMain{position:absolute;right:0;bottom:0;width:124px;height:124px;border:solid rgba(255,255,255,.42);border-width:2px 0 0 2px;border-radius:100% 0 0 0;overflow:hidden;pointer-events:auto}
+#padMain::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - 1px),rgba(255,255,255,.42) calc(50% - 1px),rgba(255,255,255,.42) calc(50% + 1px),transparent calc(50% + 1px))}
+#padMain .pad{position:absolute;inset:0;border:0;border-radius:0;background:rgba(8,28,38,.36)}
+#padMain .pad.on{background:rgba(255,255,255,.3)}
+#bFire{clip-path:polygon(0 0,100% 100%,0 100%);justify-content:flex-end;padding:0 34px 14px 16px;text-align:center;font-size:13px;border-color:var(--hero,#fff)}
+#bFire b{font-weight:700;font-size:12px;letter-spacing:-.01em}
+#bFire.go{color:var(--a-gold);background:rgba(74,54,8,.68)}
+#bFire.poor{color:var(--a-mute)}
+#bJump{clip-path:polygon(0 0,100% 0,100% 100%);align-items:flex-end;justify-content:flex-start;padding:45px 14px 0 0;font-size:14px}
+.ath-pads .sp{position:absolute;width:57px;height:57px;font-size:11px;background:rgba(8,28,38,.36);border-color:rgba(255,255,255,.4)}
+.ath-pads .sp.libre{right:202px;bottom:.5px;border-color:var(--a-gold);color:var(--a-gold)}
+.ath-pads .sp.libre.on{border-color:var(--a-good);color:var(--a-good)}
+.ath-pads .sp.libre b{font-size:10.5px;letter-spacing:-.03em}
+.ath-pads .sp.sneak{right:140.5px;bottom:.5px}
+.ath-pads .sp.sneak.on{border-color:var(--a-gold);color:var(--a-gold)}
+.ath-pads .sp.comp{right:121px;bottom:56px}
+.ath-pads .sp.ult{right:83px;bottom:102px;border-color:rgba(255,207,90,.55);color:var(--a-mute)}
+.ath-pads .sp.extra{right:32px;bottom:133px;font-size:10.5px}
+.ath-pads .sp.ult.rdy{border-color:var(--a-gold);color:#1b1505;background:var(--a-gold);animation:athPulse .9s ease-in-out infinite}
+.ath-pads .sp.ult.rdy small{color:#1b1505}
+@keyframes athPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.sm .ath-pads{transform:scale(.88);transform-origin:100% 100%}
+.sm .ath-hc{left:112px;transform:none;width:auto;max-width:calc(100% - 112px - 150px);align-items:flex-start}
+.sm .ath-band{font-size:12px;gap:5px;padding:3px 8px}
+.sm .ath-chip{padding:2px 7px;font-size:11px}
+.ath.ciel .ath-joy,.ath.ciel .ath-pads,.ath.ciel .ath-armes,.ath.ciel .ath-hd,.ath.ciel .ath-vie,.ath.ciel .ath-viseur,.ath.ciel .ath-etiq{display:none!important}
+.ath.cache-outils .ath-outils,.ath.cache-outils .ath-sous{display:none}
+.ath.cache-armes .ath-armes{display:none}
+@media (prefers-reduced-motion:reduce){.ath-pads .sp.ult.rdy{animation:none}}
+`;
+  // ---------- aides ----------
+  const mk = (tag, cls, parent, id) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (id) e.id = id;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const rotOn = () => document.documentElement.classList.contains('rot');
+  // le doigt dans le repère du jeu (la page tourne d'un quart de tour quand le téléphone est tenu droit)
+  const gx = e => (rotOn() ? e.clientY : e.clientX),
+    gy = e => (rotOn() ? innerWidth - e.clientX : e.clientY);
+  const DBL = 420; // deux appuis rapprochés pour activer un petit bouton
+  const MARGE = 10, // la visée s'allume à cette distance au-delà de l'arc
+    HYST = 12; // et ne s'éteint qu'en revenant de cette distance en deçà
+  const SEUIL = 30; // pixels de glissé pour passer à l'arme suivante
+
+  // Mise en page : la classe `rot` (page tournée) et `sm` (moins de 800 px de large) sur <html>. À appeler au démarrage et à chaque changement d'écran ; rend vrai si la page est tournée.
+  function fit(scene) {
+    const rot = innerHeight > innerWidth,
+      d = document.documentElement;
+    d.classList.toggle('rot', rot);
+    if (scene) {
+      scene.style.width = rot ? innerHeight + 'px' : '';
+      scene.style.height = rot ? innerWidth + 'px' : '';
+    }
+    d.classList.toggle('sm', (rot ? innerHeight : innerWidth) < 800);
+    return rot;
+  }
+
+  function creer(racine, options) {
+    const o = options || {},
+      sur = o.sur || {},
+      A = {};
+    if (!document.getElementById('ath-css')) {
+      const st = mk('style', '', document.head, 'ath-css');
+      st.textContent = CSS;
+    }
+    const ex = o.extra || null; // un bouton de plus sur l'arc : { id, nom } (Renfort dans l'île)
+    const B = (A.racine = mk('div', 'ath', racine));
+    const IN = mk('div', 'ath-in', B);
+    // ----- haut gauche : mini-carte, DEV, alliés, puis la case « gauche » du jeu -----
+    const hg = mk('div', 'ath-hg', IN),
+      mm = mk('div', 'ath-mm', hg),
+      mini = (A.minicarte = mk('canvas', '', mm, 'mini')),
+      bdev = mk('button', 'ath-dev', mm, 'bDev'),
+      al = mk('div', 'ath-allies', hg);
+    mini.width = mini.height = 208;
+    bdev.textContent = 'DEV';
+    bdev.hidden = true;
+    mini.addEventListener('pointerdown', () => sur.minicarte && sur.minicarte());
+    bdev.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (sur.dev) sur.dev();
+    });
+    // ----- haut centre : bandeau, alertes, panneaux du jeu -----
+    const hc = mk('div', 'ath-hc', IN),
+      band = mk('div', 'ath-band ath-p', hc, 'band'),
+      alertes = mk('div', 'ath-alertes', hc),
+      panneaux = mk('div', 'ath-panneaux', hc);
+    // ----- haut droite : barre d'outils, sous-menu, boutons du jeu -----
+    const hd = mk('div', 'ath-hd', IN),
+      barre = mk('div', 'ath-outils ath-p', hd, 'outils'),
+      sous = mk('div', 'ath-sous', hd, 'sous'),
+      btns = mk('div', 'ath-btns', hd, 'btns');
+    barre.hidden = true;
+    // ----- droite, mi-hauteur : le sélecteur d'armes -----
+    const sel = mk('div', 'ath-armes', IN, 'armes'),
+      cPh = mk('div', 'ath-a ph', sel),
+      cCu = mk('div', 'ath-a cu', sel),
+      cNx = mk('div', 'ath-a nx', sel);
+    sel.hidden = true;
+    // ----- bas gauche : joystick ; bas centre : vie ; centre : viseur, étiquette, toast, gros message -----
+    const joyE = mk('div', 'ath-joy', IN, 'joy'),
+      knob = mk('i', '', joyE, 'knob'),
+      vie = mk('div', 'ath-vie', IN, 'hp'),
+      vieF = mk('i', '', vie, 'hpF'),
+      viseur = mk('div', 'ath-viseur', IN, 'cross'),
+      etiq = mk('div', 'ath-etiq', IN, 'wheelL'),
+      toastE = mk('div', '', IN, 'toast'),
+      gros = mk('div', 'ath-gros', IN, 'downV');
+    gros.hidden = true;
+    // ----- bas droite : le coin de commandes -----
+    const pads = mk('div', 'ath-pads', IN, 'pads'),
+      pad = (cls, id, html, par) => {
+        const b = mk('button', 'pad ' + cls, par || pads, id);
+        b.innerHTML = html;
+        return b;
+      };
+    const bFree = pad('sp libre vh', 'bFree', '<b></b><small></small>'),
+      bSneak = pad('sp sneak', 'bSneak', (o.noms && o.noms.sneak) || 'Sneak'),
+      bAb = pad('sp comp', 'bAb', ((o.noms && o.noms.comp) || 'Compétence') + '<small></small>'),
+      bUlt = pad('sp ult', 'bUlt', ((o.noms && o.noms.ult) || 'Ultime') + '<small></small>'),
+      bExtra = ex ? pad('sp extra', ex.id || 'bExtra', ex.nom + '<small></small>') : null,
+      main = mk('div', '', pads, 'padMain'),
+      bFire = pad('', 'bFire', '<b>Tir</b><small></small>', main),
+      bJump = pad('', 'bJump', 'Saut', main);
+    A.el = {
+      mini,
+      viseur,
+      joy: joyE,
+      vie,
+      etiq,
+      toast: toastE,
+      bFire,
+      bJump,
+      bSneak,
+      bAb,
+      bUlt,
+      bFree,
+      bExtra,
+      barre,
+      sel,
+      band
+    };
+    A.zones = { panneaux, gauche: mk('div', 'ath-gauche', hg), droite: mk('div', 'ath-droite', hd) };
+
+    // ---------- état lu par le jeu ----------
+    A.joy = { id: null, x0: 0, y0: 0, f: 0, r: 0, full: 0 }; // f : avant (−1 à 1), r : droite ; `full` est au jeu (temps passé à fond vers l'avant, pour le sprint)
+    A.tir = false; // le doigt est sur Tir
+    A.visee = false; // la visée est active
+    A.main = 'arme'; // ce qu'on tient : 'arme' ou 'outil'
+    const looks = {};
+    let armes = [],
+      armeId = null,
+      outils = [],
+      outilId = null,
+      fireP = null,
+      viseeT = 0;
+    const actif = () => (o.actif ? !!o.actif() : true),
+      cede = () => !!(o.cede && o.cede());
+    // le rayon de l'arc : Sneak, Compétence, Ultime et le bouton en plus (le bouton libre, au ras du bas, n'en fait pas partie)
+    // quand l'écran est tourné, le coin de commandes est tourné aussi : on calcule son centre et le rayon de l'arc dans le repère du jeu
+    function coin() {
+      const r = main.getBoundingClientRect(),
+        c = { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 },
+        s = rotOn() ? r.height : r.width,
+        cx = gx(c) + s / 2,
+        cy = gy(c) + s / 2;
+      let ray = 0;
+      for (const b of [bSneak, bAb, bUlt, bExtra]) {
+        if (!b) continue;
+        const q = b.getBoundingClientRect(),
+          p = { clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 };
+        ray = Math.max(ray, Math.hypot(gx(p) - cx, gy(p) - cy) + (rotOn() ? q.height : q.width) / 2);
+      }
+      return { x: cx, y: cy, ray };
+    }
+    A.coin = coin;
+
+    // ---------- joystick et caméra (le doigt qui ne touche aucune case) ----------
+    function surfDown(e) {
+      if (!actif() || cede()) return;
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch (_) {}
+      const x = gx(e),
+        y = gy(e),
+        W = rotOn() ? innerHeight : innerWidth,
+        H = rotOn() ? innerWidth : innerHeight;
+      if (A.joy.id === null && x < W * 0.4 && y > H * 0.3) {
+        A.joy.id = e.pointerId;
+        A.joy.x0 = x;
+        A.joy.y0 = y;
+        joyE.classList.add('on'); // à peine visible au repos, il s'allume sous le pouce
+        return;
+      }
+      looks[e.pointerId] = { x, y };
+    }
+    function bouge(e) {
+      const x = gx(e),
+        y = gy(e);
+      if (e.pointerId === A.joy.id) {
+        const dx = x - A.joy.x0,
+          dy = y - A.joy.y0,
+          l = Math.hypot(dx, dy),
+          m = 44,
+          k = l > m ? m / l : 1;
+        A.joy.r = (dx * k) / m;
+        A.joy.f = (-dy * k) / m;
+        knob.style.transform = `translate(${dx * k}px,${dy * k}px)`;
+        return;
+      }
+      if (fireP && fireP.id === e.pointerId) return fireMove(e, x, y);
+      const p = looks[e.pointerId];
+      if (!p) return;
+      if (sur.camera) sur.camera(x - p.x, y - p.y, false);
+      p.x = x;
+      p.y = y;
+    }
+    function fini(e) {
+      if (e.pointerId === A.joy.id) {
+        A.joy.id = null;
+        A.joy.f = A.joy.r = 0;
+        A.joy.full = 0;
+        knob.style.transform = '';
+        joyE.classList.remove('on');
+      }
+      delete looks[e.pointerId];
+    }
+    const surf = o.surface;
+    if (surf) {
+      surf.addEventListener('pointerdown', surfDown);
+      surf.addEventListener('pointermove', bouge);
+      surf.addEventListener('pointerup', fini);
+      surf.addEventListener('pointercancel', fini);
+    }
+    // les petits boutons et Tir : un doigt posé dessus puis glissé tourne aussi la caméra
+    const touches = [bFire, bJump, bFree, bSneak, bAb, bUlt];
+    if (bExtra) touches.push(bExtra);
+    for (const b of touches) {
+      b.addEventListener('pointerdown', e => {
+        if (!actif()) return;
+        try {
+          b.setPointerCapture(e.pointerId);
+        } catch (_) {}
+        if (b !== bFire || A.main === 'outil') looks[e.pointerId] = { x: gx(e), y: gy(e) };
+      });
+      b.addEventListener('pointermove', bouge);
+      b.addEventListener('pointerup', fini);
+      b.addEventListener('pointercancel', fini);
+    }
+
+    // ---------- Tir, la visée, Saut, Sneak ----------
+    const armeNow = () => armes.find(a => a.id === armeId) || null;
+    function viseeSet(v) {
+      v = !!v;
+      if (A.visee === v) return;
+      A.visee = v;
+      viseur.classList.toggle('ads', v);
+      if (sur.visee) sur.visee(v);
+    }
+    function fireMove(e, x, y) {
+      const c = coin(),
+        d = Math.hypot(x - c.x, y - c.y),
+        lim = c.ray + MARGE;
+      if (!fireP.on && A.main === 'arme' && d > lim && (!o.peutViser || o.peutViser())) {
+        fireP.on = true;
+        fireP.x = x;
+        fireP.y = y;
+        viseeSet(true);
+      } else if (fireP.on && d < lim - HYST) {
+        fireP.on = false;
+        viseeSet(false);
+      }
+      if (fireP.on) {
+        if (sur.camera) sur.camera(x - fireP.x, y - fireP.y, true);
+        fireP.x = x;
+        fireP.y = y;
+      } else if (A.main === 'outil' && looks[e.pointerId]) {
+        const p = looks[e.pointerId];
+        if (sur.camera) sur.camera(x - p.x, y - p.y, false);
+        p.x = x;
+        p.y = y;
+      }
+    }
+    bFire.addEventListener('pointerdown', e => {
+      if (!actif()) return;
+      fireP = { id: e.pointerId, on: false, x: 0, y: 0 };
+      A.tir = true;
+      bFire.classList.add('on');
+      if (sur.tir) sur.tir(true, { main: A.main, relache: false, visee: false });
+    });
+    for (const ev of ['pointerup', 'pointercancel'])
+      bFire.addEventListener(ev, e => {
+        if (!fireP || fireP.id !== e.pointerId) return;
+        const a = armeNow(),
+          vis = A.visee,
+          rel = ev === 'pointerup' && A.main === 'arme' && !!(a && a.relache);
+        fireP = null;
+        A.tir = false;
+        bFire.classList.remove('on');
+        // arme à lunette : le coup part au relâcher ; si la visée est active, il part visé, puis la lunette se referme (le jeu appelle finVisee)
+        if (rel && vis) viseeT = performance.now();
+        else viseeSet(false);
+        if (sur.tir) sur.tir(false, { main: A.main, relache: rel, visee: vis });
+      });
+    // le gros bouton est coupé en diagonale (clip-path) : par sécurité, on calcule nous-mêmes la moitié touchée (sous la diagonale : Tir ; au-dessus : Saut) et on renvoie l'appui au bon bouton
+    main.addEventListener(
+      'pointerdown',
+      e => {
+        if (!e.isTrusted) return;
+        const r = main.getBoundingClientRect(),
+          u = rotOn() ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width,
+          v = rotOn() ? (r.right - e.clientX) / r.width : (e.clientY - r.top) / r.height,
+          t = v > u ? bFire : bJump;
+        if (Math.abs(v - u) < 0.06 || e.target === t || t.contains(e.target)) return;
+        e.stopPropagation();
+        e.preventDefault();
+        t.dispatchEvent(
+          new PointerEvent('pointerdown', {
+            bubbles: true,
+            cancelable: true,
+            pointerId: e.pointerId,
+            pointerType: e.pointerType,
+            isPrimary: e.isPrimary,
+            clientX: e.clientX,
+            clientY: e.clientY
+          })
+        );
+      },
+      true
+    );
+    bJump.addEventListener('pointerdown', () => sur.saut && sur.saut(true));
+    for (const ev of ['pointerup', 'pointercancel']) {
+      bJump.addEventListener(ev, () => sur.saut && sur.saut(false));
+      bSneak.addEventListener(ev, () => sur.accroupi && sur.accroupi(false));
+    }
+    bSneak.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (sur.accroupi) sur.accroupi(true);
+    });
+    // petits boutons : deux appuis rapprochés pour activer (le pouce qui tourne la caméra ne déclenche rien par accident). Un appui seul arme le bouton (liseré blanc).
+    let dblId = '',
+      dblT = 0;
+    function dbl(b) {
+      const now = performance.now();
+      if (dblId === b.id && now - dblT < DBL) {
+        dblId = '';
+        clearTimeout(b._at);
+        b.classList.remove('arm');
+        return true;
+      }
+      if (dblId && dblId !== b.id) {
+        const p = document.getElementById(dblId);
+        if (p) p.classList.remove('arm');
+      }
+      dblId = b.id;
+      dblT = now;
+      b.classList.add('arm');
+      clearTimeout(b._at);
+      b._at = setTimeout(() => b.classList.remove('arm'), DBL);
+      return false;
+    }
+    A.dbl = dbl;
+    for (const [b, nom] of [
+      [bFree, 'libre'],
+      [bAb, 'comp'],
+      [bUlt, 'ult'],
+      [bExtra, 'extra']
+    ])
+      if (b)
+        b.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          if (!actif() || !dbl(b)) return;
+          if (sur[nom]) sur[nom]();
+        });
+
+    // ---------- la barre d'outils ----------
+    function dessineOutils() {
+      barre.innerHTML = '';
+      barre.hidden = !outils.length;
+      for (const t of outils) {
+        const b = mk('button', 'ath-o', barre);
+        b.dataset.t = t.id;
+        b.dataset.o = t.id;
+        const c = mk('canvas', '', b);
+        c.width = c.height = 48;
+        if (typeof t.icone === 'function') t.icone(c.getContext('2d'), 48, 48);
+        mk('small', '', b).textContent = t.nom;
+        b.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          if (!actif()) return;
+          if (t.verrou) {
+            if (t.msg) A.toast(t.msg);
+            if (sur.verrou) sur.verrou(t.id);
+            return;
+          }
+          if (outilId === t.id) {
+            if (sur.outilMeme) sur.outilMeme(t.id);
+            A.rendre(armeId); // toucher l'outil déjà en main remet l'arme
+            return;
+          }
+          A.prendre(t.id);
+        });
+      }
+      majOutils();
+    }
+    function majOutils() {
+      for (const b of barre.children) {
+        const t = outils.find(x => x.id === b.dataset.o);
+        b.classList.toggle('sel', A.main === 'outil' && outilId === b.dataset.o);
+        b.classList.toggle('lock', !!(t && t.verrou));
+        if (t && b.lastChild.textContent !== t.nom) b.lastChild.textContent = t.nom;
+      }
+    }
+    // Le jeu donne la liste : [{ id, nom, icone(g, l, h) facultatif, verrou, msg }]. Le module ne la redessine que si elle a changé.
+    A.outils = liste => {
+      const k = JSON.stringify((liste || []).map(t => [t.id, t.nom, !!t.verrou]));
+      outils = liste || [];
+      if (A._ok !== k) {
+        A._ok = k;
+        dessineOutils();
+      } else majOutils();
+    };
+    // L'outil en main (id) ou null : l'arme en main. Le jeu l'appelle pour aligner l'écran sur son état.
+    A.enMain = id => {
+      const ancien = A.main;
+      outilId = id || null;
+      A.main = id ? 'outil' : 'arme';
+      if (A.main === 'outil' || ancien !== A.main) viseeSet(false);
+      majOutils();
+      dessineArmes();
+    };
+    A.prendre = id => {
+      // le joueur choisit un outil
+      if (A.main === 'outil' && outilId === id) return;
+      A.enMain(id);
+      if (sur.outil) sur.outil(id);
+    };
+    A.rendre = id => {
+      // le joueur remet l'arme (id : l'arme à prendre ; sinon celle d'avant)
+      A.enMain(null);
+      if (sur.outil) sur.outil(null);
+      if (id && sur.arme && id !== armeId) sur.arme(id);
+    };
+
+    // ---------- le sélecteur d'armes ----------
+    function remplit(c, a) {
+      c.classList.toggle('vide', !a);
+      c.style.setProperty('--c', (a && a.couleur) || '');
+      c.innerHTML = a ? `<b>${esc(a.nom)}</b><small>${esc(a.sous || '')}</small>` : '';
+      c.dataset.w = a ? a.id : '';
+    }
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    function dessineArmes() {
+      const n = armes.length,
+        i = Math.max(
+          0,
+          armes.findIndex(a => a.id === armeId)
+        );
+      sel.hidden = !n;
+      sel.classList.toggle('un', n < 2);
+      sel.classList.toggle('outil', A.main === 'outil');
+      if (!n) return;
+      const at = k => armes[(((i + k) % n) + n) % n];
+      remplit(cCu, armes[i]);
+      remplit(cPh, n >= 3 ? at(-1) : null);
+      remplit(cNx, n >= 2 ? at(1) : null);
+    }
+    // Le jeu donne les armes de la partie [{ id, nom, sous (ex. l'élément), couleur, relache (arme à lunette : le coup part au relâcher) }] et celle en main.
+    A.armes = (liste, id) => {
+      const k = JSON.stringify([liste, id, A.main]);
+      if (A._ak === k) return;
+      A._ak = k;
+      armes = liste || [];
+      armeId = id;
+      dessineArmes();
+    };
+    function pas(d) {
+      const n = armes.length;
+      if (n < 2) return;
+      const i = armes.findIndex(a => a.id === armeId),
+        w = armes[(((i + d) % n) + n) % n];
+      choisir(w.id);
+    }
+    function choisir(id) {
+      if (!actif()) return;
+      const m = A.main;
+      A.enMain(null);
+      if (m === 'outil' && sur.outil) sur.outil(null);
+      if (id !== armeId) {
+        armeId = id;
+        if (sur.arme) sur.arme(id);
+      }
+      dessineArmes();
+    }
+    let sg = null;
+    sel.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      try {
+        sel.setPointerCapture(e.pointerId);
+      } catch (_) {}
+      sg = { id: e.pointerId, y: gx(e), acc: 0, moved: false, t: e.target.closest ? e.target.closest('.ath-a') : null };
+    });
+    sel.addEventListener('pointermove', e => {
+      if (!sg || sg.id !== e.pointerId) return;
+      const y = gx(e);
+      sg.acc += y - sg.y;
+      sg.y = y;
+      if (Math.abs(sg.acc) > 6) sg.moved = true;
+      if (Math.abs(sg.acc) >= SEUIL) {
+        // glisser vers la droite : la précédente vient au centre
+        pas(sg.acc > 0 ? -1 : 1);
+        sg.acc = 0;
+      }
+    });
+    const sFin = e => {
+      if (!sg || sg.id !== e.pointerId) return;
+      const g = sg;
+      sg = null;
+      if (g.moved || e.type === 'pointercancel') return;
+      const t = g.t;
+      if (!t || t.classList.contains('vide')) return;
+      if (t === cCu) {
+        if (A.main === 'outil') choisir(armeId); // l'arme est pâlie quand un outil est en main : la toucher la remet
+      } else choisir(t.dataset.w);
+    };
+    sel.addEventListener('pointerup', sFin);
+    sel.addEventListener('pointercancel', sFin);
+
+    // ---------- ce que le jeu écrit dans les cases ----------
+    const cle = {};
+    const change = (nom, v) => {
+      const k = typeof v === 'string' ? v : JSON.stringify(v);
+      if (cle[nom] === k) return false;
+      cle[nom] = k;
+      return true;
+    };
+    // Bandeau : { objectif: 'texte', stats: [{ nom, valeur, couleur }] }
+    A.bandeau = (objectif, stats) => {
+      const l = (stats || []).filter(s => s && s.valeur !== undefined && s.valeur !== null);
+      if (!change('band', [objectif || '', l])) return;
+      band.innerHTML = '';
+      band.hidden = !objectif && !l.length;
+      if (objectif) mk('span', 'o', band).textContent = objectif;
+      l.forEach((s, i) => {
+        if (i || objectif) mk('span', 'd', band).textContent = '·';
+        const e = mk('span', 's', band);
+        if (s.nom) mk('small', '', e).textContent = s.nom;
+        const b = mk('b', '', e);
+        b.textContent = String(s.valeur);
+        if (s.couleur) b.style.color = s.couleur;
+      });
+    };
+    // Alertes sous le bandeau : texte court, niveau 'rouge' ou 'orange', durée en secondes ; la même clé remplace l'alerte au lieu de s'empiler (3 au plus)
+    A.alerte = (texte, opt) => {
+      const p = opt || {},
+        k = p.cle || texte;
+      let e = [...alertes.children].find(x => x._k === k);
+      if (!e) {
+        e = mk('div', '', alertes);
+        e._k = k;
+        while (alertes.children.length > 3) alertes.firstChild.remove();
+      }
+      e.textContent = texte;
+      e.className = p.niveau === 'orange' ? 'orange' : '';
+      clearTimeout(e._t);
+      e._t = setTimeout(() => e.remove(), (p.duree || 4) * 1000);
+    };
+    A.toast = t => {
+      toastE.textContent = t;
+      toastE.classList.add('on');
+      clearTimeout(A._tt);
+      A._tt = setTimeout(() => toastE.classList.remove('on'), 2200);
+    };
+    A.gros = t => {
+      gros.hidden = !t;
+      if (change('gros', t || '')) gros.textContent = t || '';
+    };
+    // Étiquette d'action sous le viseur : une ligne sans cadre, orange si refusé
+    A.etiquette = (texte, refus) => {
+      if (change('etiq', [texte || '', !!refus])) {
+        etiq.textContent = texte || '';
+        etiq.classList.toggle('warn', !!refus);
+      }
+    };
+    // Sous-menu de l'outil en main : [{ id, nom, valeur, actif }] et sa fonction de choix (null : vide)
+    A.sousMenu = (liste, choix) => {
+      const l = liste || [];
+      if (
+        change(
+          'sous',
+          l.map(x => [x.id, x.nom, !!x.actif, x.style || ''])
+        ) ||
+        A._sc !== choix
+      ) {
+        A._sc = choix;
+        sous.innerHTML = '';
+        for (const x of l) {
+          const b = mk('button', 'ath-chip' + (x.actif ? ' sel' : ''), sous);
+          b.dataset.k = x.id;
+          if (x.style) b.style.cssText = x.style;
+          b.appendChild(document.createTextNode(x.nom));
+          if (x.valeur !== undefined) {
+            b.appendChild(document.createTextNode(' · '));
+            mk('b', '', b);
+          }
+          b.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            if (choix) choix(x.id);
+          });
+        }
+      }
+      for (const b of sous.children) {
+        const x = l.find(y => String(y.id) === b.dataset.k);
+        if (x && x.valeur !== undefined && b.lastChild.textContent !== String(x.valeur))
+          b.lastChild.textContent = String(x.valeur);
+      }
+    };
+    // Boutons du jeu sous la barre d'outils : [{ id (id de la page), nom, valeur, visible, actif, sur }]
+    A.boutons = liste => {
+      for (const x of liste) {
+        let b = document.getElementById(x.id);
+        if (!b) {
+          b = mk('button', 'ath-btn ath-p', btns, x.id);
+          b.innerHTML = '<span></span> <b></b>';
+          b.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            if (b._sur) b._sur();
+          });
+        }
+        b._sur = x.sur;
+        const v = x.visible !== false;
+        if (b.hidden === v) b.hidden = !v;
+        if (b.firstChild.textContent !== x.nom) b.firstChild.textContent = x.nom;
+        const val = x.valeur === undefined ? '' : String(x.valeur);
+        if (b.lastChild.textContent !== val) b.lastChild.textContent = val;
+        b.lastChild.hidden = val === '';
+        b.classList.toggle('on', !!x.actif);
+      }
+    };
+    // Alliés du multi sous la mini-carte : [{ id, nom, hp, max, couleur, image }] (vide : caché)
+    A.allies = liste => {
+      const l = (liste || []).map(a => [
+        a.id,
+        a.nom,
+        Math.round(a.hp),
+        Math.round(a.max),
+        a.couleur || '',
+        a.image || ''
+      ]);
+      if (!change('allies', l)) return;
+      al.innerHTML = '';
+      for (const a of liste || []) {
+        const e = mk('div', 'ath-al' + (a.hp < a.max * 0.35 ? ' low' : ''), al),
+          p = mk('i', '', e);
+        p.style.setProperty('--c', a.couleur || '#cfe');
+        if (a.image) p.style.backgroundImage = `url("${String(a.image).replace(/"/g, '')}")`;
+        else
+          p.textContent = String(a.nom || '?')
+            .slice(0, 1)
+            .toUpperCase();
+        mk('span', '', e).textContent = String(a.nom || '').slice(0, 10);
+        const bar = mk('em', '', e),
+          u = mk('u', '', bar);
+        u.style.width = Math.max(0, Math.min(100, (100 * a.hp) / (a.max || 1))).toFixed(0) + '%';
+      }
+    };
+    A.dev = (visible, sur2) => {
+      bdev.hidden = !visible;
+      if (sur2) sur.dev = sur2;
+    };
+    A.vie = (hp, max) => {
+      const f = Math.max(0, Math.min(1, hp / (max || 1)));
+      if (change('vie', Math.round(f * 100))) {
+        vieF.style.width = (f * 100).toFixed(0) + '%';
+        vie.classList.toggle('low', f < 0.35);
+      }
+    };
+    // Un bouton du coin : nom 'tir' | 'saut' | 'libre' | 'sneak' | 'comp' | 'ult' | 'extra' ; propriétés { texte, sous, visible, go, poor, idle, cd, rdy, on }
+    const PADS = { tir: bFire, saut: bJump, libre: bFree, sneak: bSneak, comp: bAb, ult: bUlt, extra: bExtra };
+    A.pad = (nom, p) => {
+      const b = PADS[nom];
+      if (!b) return;
+      const k = 'pad' + nom;
+      if (!change(k, p)) return;
+      if (p.texte !== undefined) {
+        const t = b.querySelector('b');
+        if (t) t.textContent = p.texte;
+      }
+      if (p.sous !== undefined) {
+        const s = b.querySelector('small');
+        if (s) s.textContent = p.sous;
+      }
+      for (const c of ['go', 'poor', 'idle', 'cd', 'rdy']) if (c in p) b.classList.toggle(c, !!p[c]);
+      if ('on' in p && nom !== 'tir') b.classList.toggle('on', !!p.on);
+      if ('visible' in p) b.classList.toggle('vh', !p.visible);
+    };
+    A.accroupiOn = v => bSneak.classList.toggle('on', !!v);
+    A.joyEtat = sprint => joyE.classList.toggle('sprint', !!sprint);
+    // L'arme à lunette a tiré : la visée se referme
+    A.finVisee = () => {
+      viseeT = 0;
+      viseeSet(false);
+    };
+    A.viser = v => {
+      if (!v) {
+        viseeT = 0;
+        if (fireP) fireP.on = false;
+      }
+      viseeSet(v);
+    };
+    // mode 'ciel' (ou tout autre mode sans commandes : joystick, coin, armes, outils cachés) ; cacher('outils' | 'armes', oui)
+    A.mode = m => B.classList.toggle('ciel', m === 'ciel');
+    A.cacher = (zone, oui) => B.classList.toggle('cache-' + zone, !!oui);
+    // le jeu s'arrête ou change d'écran : plus aucun doigt posé
+    A.raz = () => {
+      A.joy.id = null;
+      A.joy.f = A.joy.r = A.joy.full = 0;
+      knob.style.transform = '';
+      joyE.classList.remove('on');
+      for (const k in looks) delete looks[k];
+      fireP = null;
+      A.tir = false;
+      bFire.classList.remove('on');
+      sg = null;
+      A.viser(false);
+    };
+    // à appeler à chaque image : referme la lunette qui n'a pas servi
+    A.tic = () => {
+      if (viseeT && performance.now() - viseeT > 900) A.finVisee();
+    };
+    return A;
+  }
+  return { creer, fit };
+})();

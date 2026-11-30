@@ -93,7 +93,7 @@ function armBegin(el) {
   if (!ok) arsenal = armDefault(el);
   if (!armOf(tWeap)) gameWeap(arsenal[0].w);
   armApply();
-  drawSub();
+  athArmes();
   if (!tuto && !window.__armesAuto) arsOpen();
 }
 // ---------- l'écran du choix des armes ----------
@@ -167,13 +167,15 @@ $('arsGo').onclick = () => {
   $('arsV').hidden = true;
   if (!armOf(tWeap)) gameWeap(arsenal[0].w);
   armApply();
-  drawSub();
+  athArmes();
   const a = armOf(tWeap);
   if (a && arsEntree) {
     toast(arsEntree + ' · ' + WT[a.w].short + ' ' + EL[a.el].n + ' en main');
     toastT = 4.5;
   } else if (a)
-    toast(WT[a.w].short + ' ' + EL[a.el].n + ' en main · tu changes d’arme dans la barre du bas, pendant la vague');
+    toast(
+      WT[a.w].short + ' ' + EL[a.el].n + ' en main · tu changes d’arme dans le sélecteur à droite, pendant la vague'
+    );
   arsEntree = '';
 };
 // ---------- le marchand d'armes ----------
@@ -300,9 +302,6 @@ function armPaid(str) {
   if (got) armGot(got[0], got[1], got[2]);
   else armApply();
 }
-$('bArmes').onpointerdown = () => {
-  if (armNear) openArmes();
-};
 // ---------- le multi : chacun dit à tous l'arme qu'il tient, son élément et ses améliorations ; l'hôte s'en sert pour calculer ses tirs ----------
 // aw : [arme, élément] (indices) · au : les niveaux des améliorations de l'arme en main, un chiffre par ligne de ARMUP · aL : son choix d'armes (« 13,24,50 »)
 function armPres(pa) {
