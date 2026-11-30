@@ -1,5 +1,5 @@
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Dernier Toit. V6.1</title>
+<title>Dernier Toit. V6.2</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <!-- Dernier Toit : squelette de la page. build.py colle interface/style.css au marqueur CSS, et dans le script :
      l'interface (interface/ordre.txt), le kit 3D, les règles, les sons et l'affichage. Voir interface/LISEZMOI.md. -->
@@ -12,28 +12,15 @@
 <canvas id="game" tabindex="0"></canvas>
 <div id="vig"></div>
 <div id="hud"><div id="hudIn">
-  <canvas id="mini" width="208" height="208"></canvas>
-  <button id="devB">DEV</button><div id="fps"></div><div id="devP"></div>
-  <div id="stats" class="panel"><span id="sCity" hidden><small>Ville</small><b>100</b></span><span id="sHp"><small>Vie</small><b>100</b></span><span id="sCash"><small>$</small><b>0</b></span><span id="sDay"><small>Jour</small><b>1</b></span><span id="sLeft" hidden><small>Zombies</small><b>0</b></span><span id="sIn" hidden><small>Dedans</small><b>0</b></span><span id="sLv"><small>Niv.</small><b>Toit</b></span></div>
-  <button id="bTree" class="panel" hidden>Améliorations</button>
-  <button id="bRules" class="panel" hidden>Règles</button>
+  <!-- V6.2 : le gros de l'écran de jeu (mini-carte, bandeau, barre d'outils, sélecteur d'armes, joystick, vie, coin de commandes, viseur, toast, étiquette d'action)
+       est construit par le modèle commun ATH (interface/ath.js, créé dans hud.js) ; il ne reste ici que ce qui est propre au jeu -->
+  <div id="fps"></div><div id="devP"></div>
   <div id="wave" class="panel"><div class="wh" id="wT"></div><div class="wi" id="wI"></div><div id="wBar" hidden><i></i></div><button id="go">Lancer le jour</button></div>
   <div id="scope"></div>
-  <div id="cross"></div>
-  <!-- V4.5 : l'étiquette d'action, une ligne sous le viseur (modèle : L'Île des Cinq V1.2) -->
-  <span id="aLab" hidden><b></b><small></small></span>
   <div id="hurt"></div>
   <div id="edges"></div>
   <div id="floats"></div>
   <div id="big"><b></b><small></small></div>
-  <div id="toast"></div>
-  <div id="joy"><div id="knob"></div></div>
-  <div id="act"><div id="hp"><i id="hpF"></i><i id="hpS"></i><span id="hpT"></span></div><div id="sub" hidden></div><div id="hot"></div></div>
-  <!-- commandes universelles (commandes.js) : bouton libre, Sneak, Compétence, Ultime le long de l'arc ; quart de rond Tir / Saut -->
-  <div id="pads">
-    <button id="bFree" class="pad vh"><b></b><small></small></button><button id="bSneak" class="pad">Sneak</button><button id="bAb" class="pad">Missile<small></small></button><button id="bUlt" class="pad">Onde<small></small></button>
-    <div id="padMain"><button id="bFire" class="pad"><b>Tir</b><small></small></button><button id="bJump" class="pad">Saut</button></div>
-  </div>
 </div></div>
 
 <!-- l'arbre d'améliorations (arbre.js) -->
@@ -59,7 +46,7 @@
 
 <!-- le menu de départ (menu.js) -->
 <div id="start" class="veil"><div class="card">
-  <div class="row"><h1>Dernier <em>Toit</em> <span class="ver">V6.1</span></h1><span class="rowl"><button class="ghost" id="sTree">Améliorations</button><button class="solid" id="sGo">Commencer</button></span></div>
+  <div class="row"><h1>Dernier <em>Toit</em> <span class="ver">V6.2</span></h1><span class="rowl"><button class="ghost" id="sTree">Améliorations</button><button class="solid" id="sGo">Commencer</button></span></div>
   <p id="sP1"></p>
   <div class="rowl" id="sMode"></div>
   <h2 id="sHeroT">Choisis ton héros</h2>

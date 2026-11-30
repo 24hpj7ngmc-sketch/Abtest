@@ -50,6 +50,9 @@ DernierToit.fermer(); // retirer le jeu sans attendre le joueur (aucun « fin »
 - `sansFin` : partie sans fin (après une victoire, « Continuer sans fin » lance une nouvelle partie, qui enverra son propre `fin`) ;
 - « Rejouer » à l'écran de fin relance une partie dans l'iframe : un `fin` par partie, à récompenser chacun.
 
+## V6.2 : l'écran de jeu sur le modèle commun ATH (le contrat ne change pas)
+Rien de nouveau dans `opts` ni dans les messages. Pour le lobby : `opts.armes` remplit maintenant le **sélecteur d'armes** (toutes les armes possédées, changeables en pleine partie, plus la Masse) ; `opts.arme` reste l'arme de départ. `opts.bonus.balles` / `bonus.heros` valent pour toute arme tenue (pas seulement celle du portail) ; seul `bonus.niveaux.arme` n'est lié qu'à l'arme du portail (écran de fin). Présence du multi : le champ facultatif `p.hp` (vie en pour cent, déjà publié) alimente la liste des alliés.
+
 ## V6.1 : à plusieurs, l'arbre de l'hôte vaut pour tous
 - L'invité joue avec l'arbre et la caisse de l'hôte ; son argent gagné part chez l'hôte ; seul l'hôte achète. « fin » ne change pas (`hote` y était déjà). Côté lobby : `toitFin` n'ouvre le rang suivant qu'à l'hôte (`m.hote === false` à plusieurs : pas de rang).
 

@@ -40,7 +40,8 @@ function events() {
       // V4.9 : Sniper, tir chargé
       if (ev.charge) SND.play('percant');
       if (ev.hit) {
-        $('cross').className = ev.kill ? 'kill' : ev.crit ? 'crit' : 'hit';
+        ath.el.viseur.classList.remove('hit', 'crit', 'kill');
+        ath.el.viseur.classList.add(ev.kill ? 'kill' : ev.crit ? 'crit' : 'hit');
         crossT = ev.kill ? 0.18 : 0.09;
       }
     } else if (k === 'tracer') SND.at('mg', ev.x0, ev.z0, 0, ev.y0);

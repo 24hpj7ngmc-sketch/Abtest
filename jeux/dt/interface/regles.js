@@ -5,11 +5,11 @@
 // Le but · Perdre · Commandes · Ce jeu · Ce que ça rapporte. La partie est en pause tant qu'elle est ouverte (comme l'arbre : running = false).
 // Le bouton à gauche de « Retour » relance le tuto pas à pas (tutoriel.js) quand il peut partir (jour 1, avant de lancer le jour).
 // Fournit : GUIDEP, GUIDER (où il se tient, à quelle distance le bouton apparaît : lus aussi par affichage/guide.js et la mini-carte),
-//   guideNear, rulesBtn (appelé par uiTick), rulesOpen (bouton, grande carte), guideShow, CMDS, RULES_TOIT.
+//   guideNear, rulesOpen (bouton, grande carte), guideShow, CMDS, RULES_TOIT.
 // Utilise des règles : H, ROADS, J1, dayCount, bossN, INV_DAY, invCap, NLV, HEROS, ELKEYS, ELNOM, ELFX, WKEYS, PLANKS_MAX, ZIPS, NODES, RELEVE (s'il existe), atkShare, CHG_ON, CHG_OFF ;
 // de l'interface : LOBBY (lobby.js), tutoPossible et tutoStart (tutoriel.js), openMap (carte.js) ; des sons : SND.
 // Tout est lu dans des fonctions (les constantes des autres dossiers n'existent pas encore au chargement de l'interface).
-// Les tests (tests/guidetest.js) appellent rulesOpen, guideNear, RULES_TOIT et lisent #bRules, #guideV, #guTabs, #guB, #guA, #guX.
+// Les tests (tests/guidetest.js) appellent rulesOpen, guideNear, RULES_TOIT et lisent #bRules (bouton du module ATH), #guideV, #guTabs, #guB, #guA, #guX.
 
 // ---------------------------------------------------------------- où se tient le Guide
 // sur le toit (à la hauteur H), à 4,5 m du départ du joueur (x 0, z −7, face au nord), sur sa gauche : vu du départ, son étiquette passe
@@ -23,12 +23,7 @@ function guideNear() {
   const p = S.p;
   return Math.abs(p.y - H) < 1.3 && Math.hypot(p.x - GUIDEP.x, p.z - GUIDEP.z) < GUIDER;
 }
-// à chaque image (uiTick) : « Règles » n'apparaît qu'à côté du Guide, comme « Boutique » à côté d'une boutique
-function rulesBtn() {
-  const btn = $('bRules'),
-    montre = running && guideNear() && S.phase !== 'dead' && S.phase !== 'won' && !S.p.clb && !S.p.zip;
-  if (btn.hidden === montre) btn.hidden = !montre;
-}
+// V6.2 : le bouton « Règles » est un bouton du jeu du modèle commun ATH (athBoutons, hud.js) : il n'apparaît qu'à côté du Guide, comme « Boutique » à côté d'une boutique
 
 // ---------------------------------------------------------------- la fiche des règles (le même panneau qu'au lobby)
 // guideShow(titre, onglets, i, bouton) : onglets = [[nom, [[titre de ligne, texte], …]], …] ; i : l'onglet ouvert ;
@@ -94,9 +89,6 @@ $('guX').onclick = () => {
   SND.play('click');
   rulesClose();
 };
-$('bRules').addEventListener('click', () => {
-  if (!ov()) rulesOpen('jeu');
-});
 
 // ---------------------------------------------------------------- le contenu
 // les commandes sont les mêmes partout (décision du 17/11) : le texte commun à tous les jeux, repris tel quel

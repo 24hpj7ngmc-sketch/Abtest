@@ -1,8 +1,54 @@
-// hud.js — le HUD pendant la partie : messages (toast, grand message, gains qui flottent), chiffres du haut, panneau du jour,
-// noms et états des boutons (uiTick, appelé à chaque image), repères au bord de l'écran, réticule et tir auto (onTarget).
+// hud.js — le HUD pendant la partie : le modèle commun ATH (créé ici : `ath`), messages (toast, grand message, gains qui flottent), bandeau « jour · stats »,
+// alertes, alliés du multi, boutons du jeu, panneau du jour, noms et états des boutons (uiTick, appelé à chaque image), repères au bord de l'écran,
+// réticule et tir auto (onTarget).
 // Utilise des règles : HEROS, NLV, SLOTS, DOORS, PLANKS_MAX, TT, ZT, ROADS, FACES, FACEN, FDI, H, weapOf, shopNear, zipSpot, climbSpot,
 // doorPick, placedCount, inPlaza, viewDir, eyeP, rayWall ; de l'affichage : camera (pour placer les gains à l'écran).
-// Les tests appellent uiTick et lisent #toast, #big, #bJump, #aLab…
+// Les tests appellent uiTick et lisent #toast, #big, #bJump, #wheelL (l'étiquette d'action), #band…
+
+// ---------------------------------------------------------------- l'écran de jeu : le modèle commun ATH (interface/ath.js, mode d'emploi : atelier/ath/LISEZMOI.md)
+// Il construit mini-carte (#mini), DEV, alliés, bandeau, alertes, barre d'outils, sous-menu, boutons du jeu, sélecteur d'armes, joystick, vie, coin de commandes,
+// viseur (#cross), étiquette d'action, toast. Ce qui est propre au jeu reste dans la page : panneau du jour (#wave), lunette, gains, repères, grand message.
+const ath = ATH.creer($('stage'), {
+  surface: $('game'),
+  actif: () => running && !ov(),
+  peutViser: () => running && !ov() && tool === 'fusil' && !(S.p.down > 0),
+  noms: { sneak: 'Sneak', comp: 'Missile', ult: 'Onde' },
+  sur: {
+    camera: (dx, dy) => turn(dx, dy),
+    tir: athTir,
+    saut: athSaut,
+    accroupi: athAccroupi,
+    comp: athComp,
+    ult: athUlt,
+    libre: padFree,
+    arme: athChoixArme,
+    outil: athChoixOutil,
+    verrou: () => SND.play('no'),
+    visee: v => {
+      ads = v;
+    },
+    minicarte: () => {
+      if (running) openMap();
+    },
+    dev: () => {
+      devOpen = !devOpen;
+      SND.play('click');
+      devBuild();
+    }
+  }
+});
+// sous les panneaux du jeu (la lunette, les gains, les repères et le grand message passent par-dessus)
+$('stage').insertBefore(ath.racine, $('hud'));
+ath.zones.panneaux.append($('wave'));
+ath.zones.gauche.append($('devP'), $('fps'));
+// le joystick du module : joy.f (avant), joy.r (côté) entre −1 et 1 ; joy.id vaut null quand aucun doigt n'est posé
+const joy = ath.joy;
+// V4.9 : le bouclier de la Soigneuse, une barre bleue par-dessus la vie du module (#hp)
+{
+  const bouclier = document.createElement('i');
+  bouclier.id = 'hpS';
+  $('hp').appendChild(bouclier);
+}
 
 // ---------------------------------------------------------------- messages
 // petit message sous le centre de l'écran (ms : durée, 2,2 s par défaut)
@@ -76,86 +122,115 @@ function flosTick(dt) {
 }
 
 // ---------------------------------------------------------------- l'interface pendant la partie
-// le bouton du haut à droite : « Améliorations » entre deux jours (« Ils arrivent ») ;
-// en mode fuite, les améliorations s'achètent aux boutiques (toit, rez-de-chaussée) :
-// « Boutique » n'apparaît qu'à côté d'une boutique, à tout moment
+// le bouton « Améliorations » entre deux jours (« Ils arrivent ») ; en mode fuite, les améliorations s'achètent aux boutiques (toit, rez-de-chaussée) :
+// « Boutique » n'apparaît qu'à côté d'une boutique, à tout moment. Son état (btnTree) est lu par athBoutons.
+let btnTree = { visible: false, nom: 'Améliorations', actif: false };
 function treeBtn() {
-  const btn = $('bTree');
+  const btn = btnTree;
   if (!S) {
-    btn.hidden = true;
+    btn.visible = false;
     return;
   }
   if (S.mode === 'out') {
     const boutique = shopNear(S);
-    btn.hidden = !(boutique >= 0 && S.phase !== 'dead' && S.phase !== 'won' && !S.p.clb);
-    if (btn._t !== 'Boutique') {
-      btn._t = 'Boutique';
-      btn.textContent = 'Boutique';
-    }
+    btn.visible = boutique >= 0 && S.phase !== 'dead' && S.phase !== 'won' && !S.p.clb;
+    btn.nom = 'Boutique';
   } else {
-    btn.hidden = S.phase !== 'prep';
-    if (btn._t !== 'Améliorations') {
-      btn._t = 'Améliorations';
-      btn.textContent = 'Améliorations';
-    }
+    btn.visible = S.phase === 'prep';
+    btn.nom = 'Améliorations';
   }
   // (comme le Marchand de L'Île des Cinq) : le bouton pâlit quand rien n'est achetable, et se dore sinon.
   // Recalculé seulement quand l'argent ou l'arbre changent.
   // V6.1 : l'invité d'une partie à plusieurs n'achète pas (l'arbre est celui de l'hôte) : le bouton ne se dore jamais
-  if (!btn.hidden && arbreDeLHote()) btn.classList.remove('has');
-  else if (!btn.hidden) {
+  if (btn.visible && arbreDeLHote()) btn.actif = false;
+  else if (btn.visible) {
     let niveaux = 0;
     for (const id in save.lv) niveaux += save.lv[id] || 0;
     const cle = save.cash + ':' + niveaux;
     if (btn._k !== cle) {
       btn._k = cle;
-      btn.classList.toggle(
-        'has',
-        NODES.some(n => {
-          const niv = save.lv[n.id] || 0;
-          return visible(n) && niv < n.max && save.cash >= nodeCost(n, niv);
-        })
-      );
+      btn.actif = NODES.some(n => {
+        const niv = save.lv[n.id] || 0;
+        return visible(n) && niv < n.max && save.cash >= nodeCost(n, niv);
+      });
     }
   }
 }
-// au début de chaque préparation (et d'une partie) : sous-barre et bouton d'améliorations
+// les boutons du jeu, sous le sous-menu de l'outil (haut à droite) : Améliorations / Boutique et Règles
+function athBoutons() {
+  ath.boutons([
+    { id: 'bTree', nom: btnTree.nom, visible: btnTree.visible, actif: btnTree.actif, sur: () => openTree('run') },
+    {
+      id: 'bRules',
+      nom: 'Règles',
+      visible: !!S && running && guideNear() && S.phase !== 'dead' && S.phase !== 'won' && !S.p.clb && !S.p.zip,
+      actif: true,
+      sur: () => {
+        if (!ov()) rulesOpen('jeu');
+      }
+    }
+  ]);
+}
+// au début de chaque préparation (et d'une partie) : sous-menu et bouton d'améliorations
 function prepUI() {
   subBuild();
   treeBtn();
+}
+// le bandeau du haut : « Jour 1/10 · 1 sur le toit · Ville 150 · $ 92,1k · Niv. Toit » (la Vie seulement dans « Ils arrivent », les zombies restants pendant le jour),
+// l'alerte rouge « Dedans » et les alliés du multi
+let dedansT = 0,
+  dedansN = 0,
+  alliesT = 0;
+function athEcran(dt, phase, dedans) {
+  const p = S.p,
+    multi = MULTI.actif ? 1 + MULTI.pairs.size : 0,
+    // petit téléphone (moins de 720 px de large dans le repère du jeu) : le bandeau, coincé entre la mini-carte et la barre d'outils, perd « Niv. » et raccourcit « Zombies »
+    etroit = (rot ? innerHeight : innerWidth) < 720,
+    stats = [
+      multi ? { nom: '', valeur: multi + ' sur le toit' } : null,
+      S.mode === 'out'
+        ? { nom: 'Ville', valeur: Math.ceil(S.city), couleur: S.city < ((S.invite && S.mVilleMax) || S.P.hp) * 0.3 ? '#ff7a6b' : '' }
+        : { nom: 'Vie', valeur: Math.ceil(p.hp), couleur: p.hp < p.hpMax * 0.3 ? '#ff7a6b' : '' },
+      phase === 'day' ? { nom: etroit ? 'Zomb.' : 'Zombies', valeur: fmt(Math.max(0, S.left)) } : null,
+      { nom: '$', valeur: fmt(caisseAffichee()), couleur: '#ffcf5a' },
+      etroit ? null : { nom: 'Niv.', valeur: S.plv >= NLV ? 'Toit' : S.plv === 0 ? 'RdC' : S.plv + 'e' }
+    ].filter(Boolean);
+  ath.bandeau(phase === 'rescue' ? "L'hélico arrive" : 'Jour ' + S.day + (S.endless ? ' (sans fin)' : '/10'), stats);
+  // « Dedans » : les zombies entrés dans l'immeuble, en alerte rouge (réaffirmée toutes les secondes, elle s'efface seule)
+  dedansT -= dt;
+  if (dedans && (dedans !== dedansN || dedansT <= 0)) {
+    dedansN = dedans;
+    dedansT = 0.6;
+    ath.alerte(dedans + ' dedans', { niveau: 'rouge', cle: 'dedans', duree: 1.2 });
+  } else if (!dedans) dedansN = 0;
+  // alliés (multi) : portrait = rond de la couleur de leur héros avec son initiale (le module), nom, vie publiée dans la présence (hp, en pour cent)
+  alliesT -= dt;
+  if (alliesT <= 0) {
+    alliesT = 0.25;
+    ath.allies(
+      MULTI.actif
+        ? joueursDistants().map(j => ({
+            id: j.id,
+            nom: j.nom,
+            hp: j.hp,
+            max: 100,
+            couleur: HEROS[j.heros] ? HEROS[j.heros].c : '#cfe'
+          }))
+        : []
+    );
+  }
+  ath.dev(!!save.dev && running && !ov(), null);
 }
 // à chaque image pendant la partie : chiffres, panneau du jour, noms des boutons, Action selon l'outil, réticule, voile rouge, repères
 function uiTick(dt) {
   const p = S.p,
     P = S.P;
-  // chiffres du haut (Ville en mode fuite, Vie, $, Jour, Niveau)
-  setTxt('sLv', 'b', S.plv >= NLV ? 'Toit' : S.plv === 0 ? 'RdC' : S.plv + 'e');
-  $('sCity').hidden = S.mode !== 'out';
-  if (S.mode === 'out') {
-    setTxt('sCity', 'b', String(Math.ceil(S.city)));
-    $('sCity').classList.toggle('low', S.city < ((S.invite && S.mVilleMax) || S.P.hp) * 0.3);
-  }
-  // (écran au modèle de L'Île des Cinq) : en mode fuite, la vie n'est plus qu'une barre fine sous la barre d'outils ;
-  // le chiffre reste en haut dans « Ils arrivent », où la vie du joueur est la partie
-  $('sHp').hidden = S.mode === 'out';
-  setTxt('sHp', 'b', String(Math.ceil(p.hp)));
-  $('sHp').classList.toggle('low', p.hp < p.hpMax * 0.3);
-  // V6.1 : l'invité d'une partie à plusieurs voit la caisse de l'hôte (son argent y part)
-  setTxt('sCash', 'b', fmt(caisseAffichee()));
-  setTxt('sDay', 'b', S.day + (S.endless ? '' : '/10'));
-  $('hpF').style.width = (p.hp / p.hpMax) * 100 + '%';
-  // V4.9 : le bouclier (Soigneuse)
-  $('hpS').style.width = Math.min(100, ((p.boucl || 0) / p.hpMax) * 100) + '%';
-  $('hp').classList.toggle('low', p.hp < p.hpMax * 0.3);
-  setTxt('hpT', '', Math.ceil(p.hp) + ' / ' + Math.round(p.hpMax));
-  // panneau du haut. V4.5 : pendant le jour, plus de bandeau : les zombies restants et ceux entrés dans l'immeuble sont des chiffres
-  // de plus en haut à droite ; le panneau ne sert qu'entre deux jours (aperçu, « Lancer le jour »), au jour tenu et à l'hélico
+  // le panneau du jour (dans la case « panneaux » du haut) ne sert qu'entre deux jours (aperçu, « Lancer le jour »), au jour tenu et à l'hélico ;
+  // pendant le jour, c'est le bandeau qui porte les zombies restants, et l'alerte rouge ceux entrés dans l'immeuble
   const phase = S.phase;
   $('go').hidden = phase !== 'prep';
   $('wBar').hidden = true;
   $('wave').classList.toggle('vide', phase === 'day');
-  $('sLeft').hidden = phase !== 'day';
-  if (phase === 'day') setTxt('sLeft', 'b', fmt(Math.max(0, S.left)));
   let dedans = 0;
   if (phase === 'day')
     for (let k = 0; k < S.nAct; k++) {
@@ -163,10 +238,12 @@ function uiTick(dt) {
         etat = S.z.st[i];
       if (etat === 7 || (etat === 3 && S.z.lv[i] < NLV)) dedans++;
     }
-  $('sIn').hidden = !dedans;
-  if (dedans) setTxt('sIn', 'b', String(dedans));
   treeBtn();
-  rulesBtn(); // V4.2 : « Règles » à côté du Guide (regles.js)
+  athBoutons(); // Améliorations / Boutique et, à côté du Guide, Règles (regles.js)
+  athEcran(dt, phase, dedans);
+  // la vie (barre fine du module ; le bouclier de la Soigneuse n'a plus sa barre : il est dans le bandeau d'état des alliés et chez soi dans la vie affichée)
+  ath.vie(p.hp, p.hpMax);
+  $('hpS').style.width = Math.min(100, ((p.boucl || 0) / p.hpMax) * 100) + '%';
   if (phase === 'prep') {
     setTxt('wT', '', 'JOUR ' + S.day + (S.endless ? ' (sans fin)' : ''));
     $('wI').innerHTML =
@@ -179,44 +256,40 @@ function uiTick(dt) {
     setTxt('wT', '', "L'HÉLICO ARRIVE");
     $('wI').textContent = S.heliT < 9 ? 'Tiens bon encore un peu…' : "Cours jusqu'à l'hélicoptère !";
   }
-  // boutons
+  // boutons du coin
   // tyrolienne et escalade : Saut change de nom au bon endroit (V4.7 : l'escalade est offerte, la tyrolienne se débloque)
   {
     const fuite = S.mode === 'out' && !flying(),
       tyro = fuite && S.P.tyro.on ? zipSpot(S) : null,
       prise = fuite && !tyro ? climbSpot(S) : null,
-      escalade = prise && (prise.free || S.P.grimpe.on) ? prise : null;
+      escalade = prise && (prise.free || S.P.grimpe.on) ? prise : null,
+      clb = !!(escalade || tyro || S.p.zip);
     setLbl('bJump', S.p.zip ? 'Lâcher' : tyro ? 'Tyrolienne' : escalade ? (escalade.dir > 0 ? 'Grimper' : 'Descendre') : 'Saut');
-    $('bJump').classList.toggle('clb', !!(escalade || tyro || S.p.zip));
+    ath.el.bJump.classList.toggle('clb', clb);
   }
   // compétence et ultime : ceux du héros (mode fuite), sinon Missile et Onde
-  const btnComp = $('bAb'),
-    btnUlt = $('bUlt');
+  const btnComp = ath.el.bAb,
+    btnUlt = ath.el.bUlt;
   if (S.hero) {
     const hero = HEROS[S.hero];
     setLbl('bAb', hero.sk);
     setLbl('bUlt', hero.ul);
     btnComp.style.borderColor = S.hab > 0 ? '' : HEROS[elH(S)].c;
-    btnComp.classList.toggle('idle', S.hab > 0);
-    setTxt('bAb', 'small', S.hab > 0 ? Math.ceil(S.hab) + ' s' : 'prêt');
-    btnUlt.classList.toggle('rdy', S.ult >= 1);
-    btnUlt.classList.remove('idle');
-    setTxt('bUlt', 'small', Math.floor(S.ult * 100) + ' %');
+    ath.pad('comp', { cd: S.hab > 0, sous: S.hab > 0 ? Math.ceil(S.hab) + ' s' : 'prêt' });
+    ath.pad('ult', { rdy: S.ult >= 1, idle: false, sous: Math.floor(S.ult * 100) + ' %' });
   } else {
     setLbl('bAb', 'Missile');
     setLbl('bUlt', 'Onde');
     btnComp.style.borderColor = '';
-    btnComp.classList.toggle('idle', !P.mis.on || S.misCd > 0);
-    setTxt('bAb', 'small', !P.mis.on ? '—' : S.misCd > 0 ? Math.ceil(S.misCd) + ' s' : 'prêt');
-    btnUlt.classList.toggle('rdy', P.onde.on && S.ult >= 1);
-    btnUlt.classList.toggle('idle', !P.onde.on);
-    setTxt('bUlt', 'small', !P.onde.on ? '—' : Math.floor(S.ult * 100) + ' %');
+    ath.pad('comp', { cd: !P.mis.on || S.misCd > 0, sous: !P.mis.on ? '—' : S.misCd > 0 ? Math.ceil(S.misCd) + ' s' : 'prêt' });
+    ath.pad('ult', { rdy: P.onde.on && S.ult >= 1, idle: !P.onde.on, sous: !P.onde.on ? '—' : Math.floor(S.ult * 100) + ' %' });
   }
   // Action et bouton libre selon l'outil en main
   if (tool === 'fusil') {
     const arme = weapOf(S);
-    if (arme.scope) padSet('Tir', snipe ? 'relâche' : 'tiens', '', 'Viser', '', ads, 'Sniper', 'tiens Tir : lunette · relâche : tir');
-    else padSet('Tir', autoOn ? 'auto' : '', '', 'Viser', '', ads);
+    // plus de bouton Viser : on glisse le doigt hors du coin pendant Tir ; le Sniper tire au relâcher
+    if (arme.scope) padSet('Tir', 'relâche', '', '', '', false, 'Sniper', 'relâche Tir pour tirer · glisse hors du coin pour viser');
+    else padSet('Tir', autoOn ? 'auto' : '', '', '', '', false);
   } else if (tool === 'masse') {
     padSet('Frapper', '', '', '', '', false, 'Masse', 'casse les cloisons');
   } else if (tool === 'marteau') {
@@ -307,8 +380,7 @@ function uiTick(dt) {
   $('wave').classList.toggle('mini', aimDoor >= 0 && aimSlot < 0);
   hotTick();
   // réticule, douleur
-  const reticule = $('cross');
-  reticule.classList.toggle('ads', ads && tool === 'fusil');
+  const reticule = ath.el.viseur;
   reticule.classList.toggle('on', autoOn);
   // V4.9 : Sniper, le tir est chargé
   reticule.classList.toggle('charge', !!(S.voie && tirCharge(S)));

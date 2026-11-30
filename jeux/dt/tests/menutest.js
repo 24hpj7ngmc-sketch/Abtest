@@ -41,7 +41,7 @@ const {chromium}=require('playwright');const path=require('path');
   await p.evaluate(()=>{__dt.save.hero='terre';__dt.newGame(1);});await p.waitForTimeout(300);T('Roc : +50 PV',await p.evaluate(()=>__dt.S.p.hpMax===__dt.S.P.hp+50));
   await p.evaluate(()=>{__dt.save.mode='in';showStart();});await p.waitForTimeout(250);await p.screenshot({path:'shots/98-menu-in.png'});
   T('Ils arrivent : pas de cartes, une note',(await p.$$('#sGrid .pick')).length===0&&/survivant/.test(await p.textContent('#sGrid'))&&!(await p.isVisible('#sArms'))&&!(await p.isVisible('#sArmT')));
-  await tap('#sGo');await p.waitForTimeout(400);T('Ils arrivent : pas de héros, Missile',await p.evaluate(()=>running&&__dt.S.hero===null)&&(await p.textContent('#bAb')).startsWith('Missile'));
+  await tap('#sGo');await p.waitForTimeout(400);T('Ils arrivent : pas de héros, Missile',await p.evaluate(()=>running&&__dt.S.hero===null)&&(await p.textContent('#bAb')).startsWith('Missile'),await p.evaluate(()=>running+' '+__dt.S.hero+' '+document.getElementById('bAb').textContent));
   await p.evaluate(()=>{__dt.save.mode='out';showStart();});await p.waitForTimeout(200);
   // V4.8 : Zéphyr, des balles de Vent choisies au menu
   await tap('#sGrid .pick[data-h="vent"]');await tap('#sElA button[data-e="vent"]');

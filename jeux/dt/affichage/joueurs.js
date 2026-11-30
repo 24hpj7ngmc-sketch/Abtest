@@ -1,5 +1,5 @@
 // ===================== DERNIER TOIT — l'affichage : les autres joueurs (multi) =====================
-// Chaque entrée de joueursDistants() (interface/multi.js : { id, nom, heros, arme, x, y, z, yaw, pitch, tire, aTerre }, positions déjà
+// Chaque entrée de joueursDistants() (interface/multi.js : { id, nom, heros, arme, x, y, z, yaw, pitch, tire, aTerre, hp }, positions déjà
 // lissées ; y = hauteur des pieds ; yaw 0 = regarde vers −Z, comme le joueur local) est dessinée à chaque image :
 // - le corps : le modèle de son héros (MODELS['hero.avatar'], gfx/models/mains.js, communs aux jeux), aux couleurs de son élément choisi.
 //   La recette 'joueur.corps' ci-dessous en détache les deux jambes (pour la marche) et retire ce que la main droite tenait ;

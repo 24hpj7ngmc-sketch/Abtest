@@ -1,59 +1,115 @@
-// outils.js — la barre d'outils (bas centre : Fusil, Masse, Marteau, Leurre, Frappe), la sous-barre (armes au fusil en mode fuite,
-// types de tourelle au marteau), le choix de l'arme (setWeap) et la visée d'un emplacement de tourelle au marteau (pickSlot).
+// outils.js — la barre d'outils (haut à droite : Marteau, Leurre, Frappe, Grappin), le sélecteur d'armes (à droite : les armes du joueur et la Masse), le sous-menu
+// de l'outil en main (les types de tourelle du marteau), le choix de l'arme (setWeap) et la visée d'un emplacement de tourelle au marteau (pickSlot).
+// V6.2 : le modèle commun ATH dessine la barre, le sélecteur et le sous-menu ; ici, la liste de chacun et ce que fait le choix. Le « fusil » (l'arme en main) et la Masse
+// ne sont plus des outils de la barre : ce sont des entrées du sélecteur (tool reste 'fusil' ou 'masse' ; bras = celui des deux qu'on retrouve en reposant un outil).
 // Utilise des règles : WEAP / WKEYS, weapOf, TKEYS / TT (tourelles), SLOTS, slotOn, placedCount, viewDir, eyeP, rayWall ; des sons : SND.
 // Les tests appellent setTool (aussi par __dt.setTool), setWeap et lisent tool, ptype.
 
-// ---------------------------------------------------------------- la barre d'outils (bas centre)
-const ICON = {
-  fusil: '<svg viewBox="0 0 24 24"><path d="M2 10h15l4-2v4l-4 1H9l-2 5H4l1-5H2z"/></svg>',
-  marteau: '<svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6zM11 7L3 18l3 3 11-8"/></svg>',
-  leurre:
-    '<svg viewBox="0 0 24 24"><rect x="5" y="9" width="14" height="10" rx="2"/><path d="M15 9V3M9 14h.01M12 14a2 2 0 1 0 0 .01"/></svg>',
-  frappe: '<svg viewBox="0 0 24 24"><path d="M12 2l3 8 7 2-7 2-3 8-3-8-7-2 7-2z"/></svg>',
-  masse: '<svg viewBox="0 0 24 24"><path d="M3 21l10.4-10.4"/><path d="M13.1 3.9l7 7-3.2 3.2-7-7z"/></svg>',
-  // V4.7 : le grappin (un crochet à trois griffes au bout de sa corde)
-  grappin:
-    '<svg viewBox="0 0 24 24"><path d="M12 2v13"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M4 13l2-2 2 2M16 13l2-2 2 2"/><path d="M3 22c3-1 6-4 9-7"/></svg>'
+// ---------------------------------------------------------------- la barre d'outils (haut à droite) et le sélecteur d'armes
+// l'icône de chaque outil, dessinée sur une case de 48 px
+const ICONE = {
+  marteau: g => {
+    g.rect(7, 6, 34, 15);
+    g.rect(21, 21, 6, 23);
+  },
+  leurre: g => {
+    g.rect(9, 18, 30, 22);
+    g.rect(21, 4, 6, 14);
+  },
+  frappe: g => {
+    g.moveTo(24, 3);
+    g.lineTo(31, 19);
+    g.lineTo(45, 24);
+    g.lineTo(31, 29);
+    g.lineTo(24, 45);
+    g.lineTo(17, 29);
+    g.lineTo(3, 24);
+    g.lineTo(17, 19);
+    g.closePath();
+  },
+  // le grappin : un crochet à trois griffes au bout de sa corde
+  grappin: g => {
+    g.rect(22, 3, 4, 26);
+    g.moveTo(10, 22);
+    g.lineTo(38, 22);
+    g.lineTo(34, 40);
+    g.lineTo(24, 46);
+    g.lineTo(14, 40);
+    g.closePath();
+  }
 };
-// need : la case de l'arbre qui débloque l'outil (S.P[need].on) ; out : mode « Ils s'échappent » seulement
+function iconeOutil(k) {
+  return g => {
+    g.fillStyle = '#ecf7f8';
+    g.beginPath();
+    ICONE[k](g);
+    g.fill();
+  };
+}
+// need : la case de l'arbre qui débloque l'outil (S.P[need].on) ; out : mode « Ils s'échappent » seulement ; arme : pas dans la barre (sélecteur d'armes)
 // la Masse : seulement en mode fuite, verrouillée tant que le nœud « Masse » n'est pas acheté
 const TOOLS = [
-  { k: 'fusil', n: 'Fusil' },
-  { k: 'masse', n: 'Masse', need: 'masse', out: 1 },
+  { k: 'fusil', n: 'Fusil', arme: 1 },
+  { k: 'masse', n: 'Masse', need: 'masse', out: 1, arme: 1 },
   { k: 'marteau', n: 'Marteau' },
   { k: 'leurre', n: 'Leurre', need: 'leu' },
   { k: 'frappe', n: 'Frappe', need: 'air' },
   { k: 'grappin', n: 'Grappin', need: 'grap', out: 1 } // V4.7 : Survie → Tyrolienne → Grappin
 ];
+const MSG_VERROU = {
+  masse: 'Masse : à débloquer dans les améliorations (Survie)',
+  grappin: 'Grappin : à débloquer dans les améliorations (Survie, après la Tyrolienne)'
+};
 // l'outil est utilisable dans cette partie (mode et déblocage)
 const toolOk = t => (!t.out || S.mode === 'out') && (!t.need || !!S.P[t.need].on);
-// fabrique les cases de la barre (une fois, au lancement) ; un outil verrouillé dit où le débloquer
-function hotBuild() {
-  $('hot').innerHTML = TOOLS.map(
-    t => `<button class="slot" data-k="${t.k}"${t.out ? ' hidden' : ''}>${ICON[t.k]}<small>${t.n}</small><i></i></button>`
-  ).join('');
-  $('hot')
-    .querySelectorAll('.slot')
-    .forEach(btn =>
-      btn.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        barT = performance.now();
-        const t = TOOLS.find(q => q.k === btn.dataset.k);
-        if (t.out && S.mode !== 'out') return;
-        if (t.need && !S.P[t.need].on) {
-          toast(
-            t.k === 'masse'
-              ? 'Masse : à débloquer dans les améliorations (Survie)'
-              : t.k === 'grappin'
-                ? 'Grappin : à débloquer dans les améliorations (Survie, après la Tyrolienne)'
-                : 'À débloquer dans les améliorations'
-          );
-          SND.play('no');
-          return;
-        }
-        setTool(t.k);
-      })
-    );
+// ce qu'on retrouve en reposant un outil : 'fusil' (l'arme choisie) ou 'masse'
+let bras = 'fusil';
+// la barre d'outils (appelée à chaque image : verrous et modes changent)
+function athOutils() {
+  ath.outils(
+    TOOLS.filter(t => !t.arme && (!t.out || S.mode === 'out')).map(t => ({
+      id: t.k,
+      nom: t.n,
+      icone: iconeOutil(t.k),
+      verrou: !toolOk(t),
+      msg: MSG_VERROU[t.k] || 'À débloquer dans les améliorations'
+    }))
+  );
+}
+// le sélecteur : toutes les armes que le joueur possède (armesLobby : celles du lobby ; sans liste, les six), plus la Masse en mode fuite (grisée tant qu'elle n'est pas achetée) ;
+// hors mode fuite, le fusil seul. refusMasse : change à chaque refus, pour que le module redessine le sélecteur sur l'arme réellement en main
+let refusMasse = 0;
+function athArmes() {
+  const fuite = S.mode === 'out',
+    L = fuite ? armesLobby() : ['fusil'],
+    liste = L.map(k => ({ id: k, nom: WEAP[k].short, sous: '', couleur: WCOL[k], relache: !!WEAP[k].scope }));
+  if (fuite) {
+    const ok = !!S.P.masse.on;
+    liste.push({ id: 'masse', nom: 'Masse', sous: ok ? '' : 'bloquée', couleur: '#d9b38c', relache: false, v: ok ? 0 : refusMasse });
+  }
+  ath.armes(liste, bras === 'masse' ? 'masse' : fuite ? S.weap : 'fusil');
+}
+// le joueur choisit une arme dans le sélecteur (le module a déjà changé son écran ; rend faux pour le refuser)
+function athChoixArme(k) {
+  if (!running || !S) return;
+  if (k === 'masse') {
+    if (S.mode !== 'out') return;
+    if (!S.P.masse.on) {
+      refusMasse++;
+      toast(MSG_VERROU.masse);
+      SND.play('no');
+      return;
+    }
+    setTool('masse');
+    return;
+  }
+  if (tool === 'masse') setTool('fusil');
+  setWeap(k);
+}
+// le joueur pose un outil (id) ou le repose (null : l'arme en main)
+function athChoixOutil(id) {
+  if (!running || !S) return;
+  setTool(id || bras);
 }
 // prendre un outil en main (changer d'outil annule le coup de masse en cours, la visée et le tir du sniper)
 function setTool(k) {
@@ -63,13 +119,15 @@ function setTool(k) {
     S.swingHit = 1;
   }
   tool = k;
+  if (k === 'fusil' || k === 'masse') bras = k;
   ads = false;
-  snipe = false;
   fireQ = 0;
+  ath.viser(false);
   SND.play('click');
+  ath.enMain(k === 'fusil' || k === 'masse' ? null : k);
   subBuild();
 }
-// couleur de chaque arme (menu, sous-barre)
+// couleur de chaque arme (menu, sélecteur)
 const WCOL = { fusil: '#d8dde2', pistolet: '#ffcf5a', assaut: '#ff8a3d', sniper: '#7fd8ff', pompe: '#b9d66a', lance: '#ff5a36' };
 // changer d'arme (mode fuite) : gardée dans la sauvegarde ; un court délai avant le premier tir
 function setWeap(k) {
@@ -78,86 +136,41 @@ function setWeap(k) {
   save.weap = k;
   store();
   ads = false;
-  snipe = false;
   fireQ = 0;
+  ath.viser(false);
   S.p.fireT = Math.max(S.p.fireT, 0.25);
   SND.play('click');
   subBuild();
-  toast(WEAP[k].n + (WEAP[k].scope ? ' : tiens Tir pour la lunette, relâche pour tirer' : ''), 1600);
+  toast(WEAP[k].n + (WEAP[k].scope ? ' : tiens Tir, relâche pour tirer (glisse hors du coin pour viser)' : ''), 1600);
 }
-// la sous-barre au-dessus de la barre : les armes (fusil en main, mode fuite) ou les types de tourelle et le compte (marteau)
+// le sous-menu de l'outil en main : au marteau, les types de tourelle et le compte ; ailleurs rien
 function subBuild() {
-  const sous = $('sub');
-  if (tool === 'fusil' && S && S.mode === 'out') {
-    // V5.7 : seulement les armes que le joueur possède (lobby) ; une seule : pas de barre à choisir
-    const L = armesLobby();
-    sous.hidden = L.length < 2;
-    sous.innerHTML = L.map(
-      k => `<button class="tchip${k === S.weap ? ' sel' : ''}" data-w="${k}" style="--c:${WCOL[k]}">${WEAP[k].short}</button>`
-    ).join('');
-    sous.querySelectorAll('button').forEach(btn =>
-      btn.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        barT = performance.now();
-        setWeap(btn.dataset.w);
-      })
-    );
+  if (!S || tool !== 'marteau') {
+    ath.sousMenu([], null);
     return;
   }
-  if (tool !== 'marteau' || !S) {
-    sous.hidden = true;
-    return;
-  }
-  sous.hidden = false;
   const P = S.P;
-  sous.innerHTML =
+  ath.sousMenu(
     TKEYS.filter(k => P[k].on)
-      .map(k => `<button class="tchip${k === ptype ? ' sel' : ''}" data-k="${k}" style="--c:${TT[k].c}">${TT[k].n}</button>`)
-      .join('') + `<span class="tchip" id="tCount"></span>`;
-  sous.querySelectorAll('button').forEach(btn =>
-    btn.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      barT = performance.now();
-      ptype = btn.dataset.k;
-      SND.play('click');
-      subBuild();
-    })
+      .map(k => ({ id: k, nom: TT[k].n, actif: k === ptype, style: `--c:${TT[k].c}` }))
+      .concat([{ id: 'compte', nom: placedCount(save) + ' / ' + P.turrets + ' tourelles', actif: false }]),
+    choixSous
   );
 }
-// à chaque image : nom de l'arme, cases cachées / verrouillées / choisies, recharges, barre qui s'efface (3,5 s sans appui, fusil en main)
+// le joueur touche un type de tourelle du sous-menu (la puce du compte ne fait rien)
+function choixSous(k) {
+  if (k === 'compte') return;
+  ptype = k;
+  SND.play('click');
+  subBuild();
+}
+// à chaque image : barre d'outils, sélecteur, sous-menu (le compte des tourelles change quand on en pose), recharges
 function hotTick() {
-  const P = S.P;
-  $('hot')
-    .querySelectorAll('.slot')
-    .forEach(btn => {
-      if (btn.dataset.k === 'fusil') {
-        const nomEl = btn.querySelector('small'),
-          nom = weapOf(S).short;
-        if (nomEl.textContent !== nom) nomEl.textContent = nom;
-      }
-      const k = btn.dataset.k,
-        t = TOOLS.find(q => q.k === k),
-        lock = t.need && !P[t.need].on,
-        cache = !!t.out && S.mode !== 'out';
-      if (btn.hidden !== cache) btn.hidden = cache;
-      btn.classList.toggle('sel', k === tool);
-      btn.classList.toggle('lock', !!lock);
-      const recharge =
-        k === 'leurre'
-          ? S.leuCd / P.leu.cd
-          : k === 'frappe'
-            ? S.airCd / P.air.cd
-            : k === 'grappin'
-              ? (S.grapCd || 0) / P.grap.cd
-              : k === 'masse' && S.swingT > 0
-                ? S.swing / S.swingT
-                : 0;
-      btn.querySelector('i').style.height = (recharge > 0 ? recharge * 100 : 0) + '%';
-    });
-  $('act').classList.toggle('quiet', performance.now() - barT > 3500 && tool === 'fusil');
-  const compte = $('tCount');
-  if (compte) compte.textContent = placedCount(save) + ' / ' + P.turrets + ' tourelles';
-  // mode fuite : la classe mOut sur <html> (5 outils : la barre glisse un peu à gauche, voir style.css)
+  athOutils();
+  athArmes();
+  if (tool === 'marteau') subBuild();
+  // les cases cachées à l'écran du jeu (arbre, carte, menu…) : le module les cache avec le reste de l'écran quand la partie ne tourne pas
+  // mode fuite : la classe mOut sur <html>
   const fuite = S.mode === 'out';
   if (hotTick._m !== fuite) {
     hotTick._m = fuite;

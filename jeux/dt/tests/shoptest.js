@@ -11,7 +11,7 @@ const {chromium}=require('playwright');const path=require('path');
   // vue depuis le départ vers la boutique du toit
   await p.evaluate(()=>{const P=__dt.S.p,s=SHOPS[0];P.yaw=Math.atan2(-(s.x-P.x),-(s.z-P.z));P.pitch=-.15;});await p.waitForTimeout(500);await p.screenshot({path:'shots/102-boutique-toit.png'});
   await p.evaluate(()=>{const P=__dt.S.p,s=SHOPS[0];P.x=s.x-1.6;P.z=s.z;P.yaw=-Math.PI/2;P.pitch=-.2;});await p.waitForTimeout(400);
-  T('à côté de la boutique du toit : « Boutique »',await vis()&&(await p.textContent('#bTree'))==='Boutique');
+  T('à côté de la boutique du toit : « Boutique »',await vis()&&(await p.textContent('#bTree')).trim()==='Boutique');
   await p.screenshot({path:'shots/103-boutique-pres.png'});
   await tap('#bTree');await p.waitForTimeout(400);T('elle ouvre les améliorations (jeu en pause)',await p.isVisible('#tree')&&await p.evaluate(()=>!running));
   await tap('#tClose');await p.waitForTimeout(300);T('on referme : le jeu reprend',!(await p.isVisible('#tree'))&&await p.evaluate(()=>running));
@@ -23,5 +23,5 @@ const {chromium}=require('playwright');const path=require('path');
   T('carte : la grande carte se dessine',await p.evaluate(()=>{openMap();const ok=!!document.getElementById('mapC');document.getElementById('mapV').hidden=true;return ok;}));
   // Ils arrivent : pas de boutique, le bouton revient entre deux jours
   await p.evaluate(()=>{__dt.save.mode='in';__dt.newGame(2);document.getElementById('big').style.display='none';});await p.waitForTimeout(500);
-  T('Ils arrivent : « Améliorations » entre deux jours, boutiques absentes et pas solides',await vis()&&(await p.textContent('#bTree'))==='Améliorations'&&await p.evaluate(()=>BOX.filter(o=>o.t==='shop').every(o=>o.dead)));
+  T('Ils arrivent : « Améliorations » entre deux jours, boutiques absentes et pas solides',await vis()&&(await p.textContent('#bTree')).trim()==='Améliorations'&&await p.evaluate(()=>BOX.filter(o=>o.t==='shop').every(o=>o.dead)));
   console.log(errs.length?errs.join('\n'):'erreurs 0');console.log(ok+' OK, '+ko+' ratés');await b.close();})();

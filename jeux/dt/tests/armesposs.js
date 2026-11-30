@@ -18,7 +18,13 @@ const fs = require('fs');
       '</script></body></html>'
   );
   const b = await chromium.launch({
-    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files']
+    args: [
+      '--use-gl=angle',
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+      '--ignore-gpu-blocklist',
+      '--allow-file-access-from-files'
+    ]
   });
   let ok = 0,
     ko = 0;
@@ -37,15 +43,21 @@ const fs = require('fs');
   };
   const barre = f =>
     f.evaluate(() => {
-      subBuild();
-      const s = document.getElementById('sub');
-      return { cache: s.hidden, armes: [...s.querySelectorAll('button[data-w]')].map(x => x.dataset.w).join() };
+      // V6.2 : le sélecteur d'armes du module ATH : les armes possédées plus la Masse ; trois cases visibles au plus (armesLobby() donne la liste entière)
+      athArmes();
+      const s = document.getElementById('armes'),
+        cases = [...s.querySelectorAll('.ath-a')].map(x => x.dataset.w).filter(Boolean);
+      return { cache: s.hidden, cases: cases.sort().join(), armes: armesLobby().join(), nb: armesLobby().length };
     });
   // deux armes possédées
   let [p, f] = await partie({ heros: 'terre', arme: 'pompe', armes: ['pompe', 'pistolet', 'zz'] });
   T('la partie démarre avec l’arme du lobby', await f.evaluate(() => S.weap === 'pompe' && S.mode === 'out'));
   let r = await barre(f);
-  T('barre des armes : les deux possédées, rien d’autre', !r.cache && r.armes === 'pistolet,pompe', JSON.stringify(r));
+  T(
+    'sélecteur : les deux possédées et la Masse, rien d’autre',
+    !r.cache && r.armes === 'pistolet,pompe' && r.cases === 'masse,pistolet,pompe',
+    JSON.stringify(r)
+  );
   r = await f.evaluate(() => {
     setWeap('sniper');
     const a = S.weap;
@@ -57,7 +69,7 @@ const fs = require('fs');
   // une seule arme
   [p, f] = await partie({ heros: 'feu', arme: 'fusil', armes: ['fusil'] });
   r = await barre(f);
-  T('une seule arme : pas de barre à choisir', r.cache && r.armes === 'fusil', JSON.stringify(r));
+  T('une seule arme : seulement elle et la Masse', !r.cache && r.armes === 'fusil' && r.cases === 'fusil,masse', JSON.stringify(r));
   r = await f.evaluate(() => {
     setWeap('lance');
     return S.weap;
@@ -71,7 +83,7 @@ const fs = require('fs');
   // sans opts.armes
   [p, f] = await partie({ heros: 'feu', arme: 'fusil' });
   r = await barre(f);
-  T('sans opts.armes : les six armes, comme avant', !r.cache && r.armes.split(',').length === 6, JSON.stringify(r));
+  T('sans opts.armes : les six armes, comme avant', !r.cache && r.nb === 6 && r.cases.split(',').length === 3, JSON.stringify(r));
   T('DernierToit.accepte contient armes', await p.evaluate(() => DernierToit.accepte.includes('armes')));
   await p.close();
   T('aucune erreur', errs.length === 0, errs.join(' | '));

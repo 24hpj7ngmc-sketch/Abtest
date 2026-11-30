@@ -71,7 +71,7 @@ la vie est une barre fine sans chiffres sous la barre d'outils (`#hp`, `order: 3
 « Ils arrivent » ; l'étiquette d'action est une ligne sans cadre sous le viseur (`#aLab`, orange si la pose est refusée) ; le joystick est
 à peine visible au repos et s'allume sous le pouce (`#joy.on`) ; barre d'outils et choix des tourelles un peu plus petits ; chiffres et
 bouton Boutique / Améliorations plus serrés, le bouton pâli quand rien n'est achetable (`#bTree.has`). Captures aux tailles de son
-téléphone : `node tests/shothud.js` ; vérifications : `tests/athtest.js`.
+téléphone : `node tests/shothud.js` ; vérifications : `tests/athtest.js`. **V6.2 : tout cet écran est maintenant celui du modèle commun ATH (`ath.js`, voir NOTES.md V6.2) : les ids et le CSS décrits ici pour la barre, les boutons du coin et les chiffres n'existent plus.**
 (schéma approximatif : le quart de rond Tir / Saut occupe le coin bas droit, coupé en diagonale ; l'arc Sneak → Compétence → Ultime
 monte le long de son bord)
 

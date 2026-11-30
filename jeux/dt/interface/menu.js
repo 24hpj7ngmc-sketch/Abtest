@@ -64,10 +64,11 @@ function newGame(day, endless) {
   S.god = godMode;
   S.cap = capNow;
   lastHp = S.p.hp;
-  tool = 'fusil';
+  tool = bras = 'fusil';
+  ath.enMain(null);
+  ath.viser(false);
   aimSlot = aimDoor = -1;
   ads = false;
-  snipe = false;
   fireQ = 0;
   hideAll();
   running = true;
