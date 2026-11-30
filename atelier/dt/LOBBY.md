@@ -1,4 +1,4 @@
-# Dernier Toit dans le lobby — le contrat (V4.1, complété en V4.2, V4.3, V4.8, V4.9, V5.7, V5.8 et V5.9)
+# Dernier Toit dans le lobby — le contrat (V4.1, complété en V4.2, V4.3, V4.8, V4.9, V5.7, V5.8, V5.9 et V6.0)
 
 Dernier Toit se branche au lobby **sans mélanger son code à celui du lobby** : le lobby colle un seul fichier, `dt-pour-lobby.js`
 (fait par `build.py`), et le jeu tourne dans une iframe par-dessus l'île. Ainsi :
@@ -49,6 +49,9 @@ DernierToit.fermer(); // retirer le jeu sans attendre le joueur (aucun « fin »
   propre à Dernier Toit, gardée par le jeu pour l'arbre de l'immeuble) ;
 - `sansFin` : partie sans fin (après une victoire, « Continuer sans fin » lance une nouvelle partie, qui enverra son propre `fin`) ;
 - « Rejouer » à l'écran de fin relance une partie dans l'iframe : un `fin` par partie, à récompenser chacun.
+
+## V6.0 : l'immeuble rectangle et la seule grande route (rien ne change pour le lobby)
+L'immeuble fait 52 × 26 m (au lieu de 26 × 26) et, en « Ils s'échappent », la seule route est la grande avenue nord-sud, aussi large que lui (52 m) ; les rues Est, Ouest et les quatre ruelles n'existent plus. Contrat inchangé : mêmes options (`opts`), mêmes événements, mêmes champs de `fin`, même sauvegarde (`save.layout` : mêmes numéros d'emplacements). `DernierToit.version` vaut `'V6.0'`. Voir `NOTES.md`.
 
 ## V5.9 : on reprend au jour perdu ; le jour 10 tenu finit le niveau
 - **Sa demande (30/11)** : « Si on meurt au jour 4, on relance au jour 4, jusqu'à ce qu'on ait pu assez s'améliorer pour finir le jour. » Une partie démarre au jour où la dernière partie **du même rang** s'est arrêtée (`save.reprise`, clé mode + rang : `out2`), noté à chaque nouveau jour ; « Repartir plus fort (jour N) » aussi. Pas de bouton « jour 1 » (son choix).

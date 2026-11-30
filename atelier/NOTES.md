@@ -17,6 +17,9 @@
   Pour revenir à un seul lien : soit Frédéric réactive l'accès réseau dans ses réglages et ouvre une nouvelle conversation (elle pourra republier sur la page de son choix, `get_artifact` puis `publish_files` avec slug et `base_version`), soit on garde la nouvelle page comme page du jeu. À lui de choisir ; tant qu'il n'a rien dit, publier la suite sur la page V8.1 si la conversation le permet, sinon sur une page neuve, et le lui dire en une phrase.
 - L'historique de toutes les versions (ce qui a été demandé, fait, mesuré) est dans `docs/HISTORIQUE.md`. La fiche du projet `claude/ile-des-cinq-fabrication.md` (copie locale : `FICHE.md`) résume le tout.
 
+### V14.5 — Dernier Toit V6.0 recollé : l'immeuble rectangle et une seule route (30/11)
+- Sa demande (dessin du 30/11) : immeuble rectangle 52 × 26 m (escalier au centre), une seule route nord-sud aussi large que lui, plus aucune autre rue (mode fuite). Fait par un agent dans `jeux/dt` (détail : `jeux/dt/NOTES.md`, V6.0). Rien ne change pour le lobby.
+
 ### V14.4 — Dernier Toit V5.9 recollé : on reprend au jour perdu (30/11)
 - Dernier Toit V5.9 (`dt/dt-pour-lobby.js`, `dt/LOBBY.md`) : une partie reprend au jour où la dernière partie du même rang s'est arrêtée ; jour 10 tenu = niveau fini (écran de victoire : seulement « Retour au lobby ») ; case Raccourci retirée, argent rendu.
 - `src/lobby/toit.js` (`toitFin`) : au premier sauvetage d'un rang, le portail choisit le rang suivant (`save.toit.sel`).

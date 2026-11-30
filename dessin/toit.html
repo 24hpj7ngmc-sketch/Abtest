@@ -619,7 +619,8 @@ return{TAU,rgb,mix,shade,hex,rng,hash3,trs,mul,box,cyl,cone,sph,dome,ico,oct,dod
 })();
 K.make=(m0=>seed=>{const b=m0(seed);b.seed=seed===undefined?1:seed;return b;})(K.make);
 const MODELS={};
-const B = 13,
+const BX = 26,
+  BZ = 13,
   NLV = 5,
   G0 = 4.2,
   FH = 3.8,
@@ -632,17 +633,32 @@ const FACES = [
     [-1, 0]
   ],
   FACEN = ['nord', 'est', 'sud', 'ouest'];
+const FHL = f => (f % 2 ? BZ : BX),
+  FDI = f => (f % 2 ? BX : BZ);
+const bordDir = (dx, dz, m) => {
+  const l = Math.hypot(dx, dz),
+    ax = Math.abs(dx),
+    az = Math.abs(dz);
+  return Math.min(ax > 1e-9 ? ((BX + m) * l) / ax : 1e9, az > 1e-9 ? ((BZ + m) * l) / az : 1e9);
+};
 const facePt = (f, u, d) => {
-  const n = FACES[f];
-  return [n[0] * (B + d) - n[1] * u, n[1] * (B + d) + n[0] * u];
+  const n = FACES[f],
+    D = FDI(f) + d;
+  return [n[0] * D - n[1] * u, n[1] * D + n[0] * u];
 };
 const WALLT = 0.3,
   WU = [-10.4, -7.8, -5.2, -2.6, 0, 2.6, 5.2, 7.8, 10.4],
+  WUL = [-23.4, -20.8, -18.2, -15.6, -13, -10.4, -7.8, -5.2, -2.6, 0, 2.6, 5.2, 7.8, 10.4, 13, 15.6, 18.2, 20.8, 23.4],
   SU = [-7.8, 0, 7.8],
+  SUL = [-23.4, -15.6, -7.8, 0, 7.8, 15.6, 23.4],
   BALV = [1, 2, 3, 4],
   BALU = [-7.8, 0, 7.8],
+  BALUL = [-23.4, -15.6, -7.8, 0, 7.8, 15.6, 23.4],
   BALD = 2.4;
-const balDoor = (f, u) => BALU.includes(u) || (f === 1 && u === 2.6);
+const WUS = f => (f % 2 ? WU : WUL),
+  SUS = f => (f % 2 ? SU : SUL),
+  BALUS = f => (f % 2 ? BALU : BALUL);
+const balDoor = (f, u) => BALUS(f).includes(u) || (f === 1 && u === 2.6);
 const R1 = 6.5;
 const HOLE = { x0: -2, x1: 2, z0: -1.5, z1: 2.5 };
 const BOX = [],
@@ -690,9 +706,10 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
       t = k ? 'ext' : 'ext0';
     for (let f = 0; f < 4; f++) {
       const op = [];
-      if (k === 0) for (const u of SU) op.push({ u0: u - 1.8, u1: u + 1.8, v0: 0, v1: 3, k: 'vol', u });
+      const HL = FHL(f);
+      if (k === 0) for (const u of SUS(f)) op.push({ u0: u - 1.8, u1: u + 1.8, v0: 0, v1: 3, k: 'vol', u });
       else
-        for (const u of WU) {
+        for (const u of WUS(f)) {
           const bal = BALV.includes(k) && balDoor(f, u);
           op.push(
             bal
@@ -700,7 +717,7 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
               : { u0: u - 0.75, u1: u + 0.75, v0: 0.75, v1: 2.8, k: 'fen', u }
           );
         }
-      let u = -B;
+      let u = -HL;
       for (const o of op) {
         if (o.u0 > u) faceBox(f, u, o.u0, y0, y1, -WALLT, 0, 1, 1, t);
         if (o.v0 > 0) faceBox(f, o.u0, o.u1, y0, y0 + o.v0, -WALLT, 0, 1, 1, t);
@@ -709,24 +726,24 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
         OPEN.push({ f, lv: k, u: o.u, u0: o.u0, u1: o.u1, y0: y0 + o.v0, y1: y0 + o.v1, k: o.k });
         u = o.u1;
       }
-      if (u < B) faceBox(f, u, B, y0, y1, -WALLT, 0, 1, 1, t);
+      if (u < HL) faceBox(f, u, HL, y0, y1, -WALLT, 0, 1, 1, t);
     }
   }
-  const rects = e => [
-    [-e, e, -e, HOLE.z0],
-    [-e, e, HOLE.z1, e],
-    [-e, HOLE.x0, HOLE.z0, HOLE.z1],
-    [HOLE.x1, e, HOLE.z0, HOLE.z1]
+  const rects = (ex, ez) => [
+    [-ex, ex, -ez, HOLE.z0],
+    [-ex, ex, HOLE.z1, ez],
+    [-ex, HOLE.x0, HOLE.z0, HOLE.z1],
+    [HOLE.x1, ex, HOLE.z0, HOLE.z1]
   ];
   for (let k = 1; k <= NLV; k++) {
     const y = LVY(k);
-    for (const r of rects(B)) addBox(r[0], r[1], y - 0.25, y, r[2], r[3], 1, 0, k === NLV ? 'toit' : 'dalle');
-    for (const r of rects(B)) FLOORS.push({ x0: r[0], x1: r[1], z0: r[2], z1: r[3], y, lv: k });
+    for (const r of rects(BX, BZ)) addBox(r[0], r[1], y - 0.25, y, r[2], r[3], 1, 0, k === NLV ? 'toit' : 'dalle');
+    for (const r of rects(BX, BZ)) FLOORS.push({ x0: r[0], x1: r[1], z0: r[2], z1: r[3], y, lv: k });
   }
-  FLOORS.push({ x0: -B, x1: B, z0: -B, z1: B, y: 0, lv: 0 });
+  FLOORS.push({ x0: -BX, x1: BX, z0: -BZ, z1: BZ, y: 0, lv: 0 });
   for (let f = 0; f < 4; f++) {
-    faceBox(f, -B, B, H, H + 0.75, -0.3, 0, 1, 0, 'parapet');
-    faceBox(f, -B, B, H, H + 3, -0.3, 0, 0, 1, 'bar');
+    faceBox(f, -FHL(f), FHL(f), H, H + 0.75, -0.3, 0, 1, 0, 'parapet');
+    faceBox(f, -FHL(f), FHL(f), H, H + 3, -0.3, 0, 0, 1, 'bar');
   }
   for (let k = 0; k < NLV; k++) {
     const L = LVY(k),
@@ -780,6 +797,11 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
   addBox(-8, -6.6, H, H + 1, 9.4, 10.4, 1, 1, 'ac');
   addBox(-5.4, -4, H, H + 1, 9.4, 10.4, 1, 1, 'ac');
   addBox(6, 7.4, H, H + 1, -10.6, -9.6, 1, 1, 'ac');
+  addBox(14, 15.4, H, H + 1, 9.4, 10.4, 1, 1, 'ac');
+  addBox(-18.4, -17, H, H + 1, -10.6, -9.6, 1, 1, 'ac');
+  addBox(19, 20.4, H, H + 1, -10.6, -9.6, 1, 1, 'ac');
+  addBox(-21.4, -20, H, H + 1, 9.4, 10.4, 1, 1, 'ac');
+  addBox(-17.6, -15.6, H, H + 4.2, 7.8, 9.8, 1, 1, 'tank');
   const IW = 0.14,
     DW = 1.3,
     DH = 2.3;
@@ -824,29 +846,38 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
   };
   const wallZ = (z, x0, x1, doors, y0, y1) => wall('x', z, x0, x1, doors, y0, y1),
     wallX = (x, z0, z1, doors, y0, y1) => wall('z', x, z0, z1, doors, y0, y1);
-  const E = B - 0.3;
+  const EX = BX - 0.3,
+    EZ = BZ - 0.3;
+  const X1 = 3.9,
+    X2 = 11.7,
+    X3 = 19.5,
+    XA = 16.1;
   for (let k = 1; k < NLV; k++) {
     const y0 = LVY(k),
       y1 = LVY(k + 1) - 0.25;
-    wallZ(-R1, -E, E, [-9.6, -5.2, 0, 5.2], y0, y1);
-    wallZ(R1, -E, E, [-5.2, 0, 5.2, 9.6], y0, y1);
+    wallZ(-R1, -EX, EX, [-22.6, -14, -9.6, -5.2, 0, 5.2, 9.6, 14, 22.6], y0, y1);
+    wallZ(R1, -EX, EX, [-22.6, -14, -5.2, 0, 5.2, 9.6, 14, 22.6], y0, y1);
     wallX(-R1, -R1, R1, [-3.25, 3.25], y0, y1);
     wallX(R1, -R1, R1, [-2.6, 3.9], y0, y1);
-    for (const x of [-3.9, 3.9]) {
-      wallX(x, -E, -R1, [], y0, y1);
-      wallX(x, R1, E, [], y0, y1);
+    wallX(-XA, -R1, R1, [0], y0, y1);
+    wallX(XA, -R1, R1, [-2.6, 3.9], y0, y1);
+    for (const x of [-X3, -X2, -X1, X1, X2, X3]) {
+      wallX(x, -EZ, -R1, [], y0, y1);
+      wallX(x, R1, EZ, [], y0, y1);
     }
-    wallZ(1.3, R1, E, [], y0, y1);
+    wallZ(1.3, R1, EX, [], y0, y1);
+    const cut = [-EX, -X3, -X2, -X1, X1, X2, X3, EX];
+    for (let i = 0; i < 7; i++) {
+      ROOMS.push({ lv: k, x0: cut[i], x1: cut[i + 1], z0: -EZ, z1: -R1, n: 'N' + (i + 1) });
+      ROOMS.push({ lv: k, x0: cut[i], x1: cut[i + 1], z0: R1, z1: EZ, n: 'S' + (i + 1) });
+    }
     for (const r of [
-      { x0: -E, x1: -3.9, z0: -E, z1: -R1, n: 'NO' },
-      { x0: -3.9, x1: 3.9, z0: -E, z1: -R1, n: 'N' },
-      { x0: 3.9, x1: E, z0: -E, z1: -R1, n: 'NE' },
-      { x0: -E, x1: -3.9, z0: R1, z1: E, n: 'SO' },
-      { x0: -3.9, x1: 3.9, z0: R1, z1: E, n: 'S' },
-      { x0: 3.9, x1: E, z0: R1, z1: E, n: 'SE' },
-      { x0: -E, x1: -R1, z0: -R1, z1: R1, n: 'O' },
-      { x0: R1, x1: E, z0: -R1, z1: 1.3, n: 'EN' },
-      { x0: R1, x1: E, z0: 1.3, z1: R1, n: 'ES' }
+      { x0: -EX, x1: -XA, z0: -R1, z1: R1, n: 'O' },
+      { x0: -XA, x1: -R1, z0: -R1, z1: R1, n: 'O2' },
+      { x0: R1, x1: XA, z0: -R1, z1: 1.3, n: 'EN' },
+      { x0: R1, x1: XA, z0: 1.3, z1: R1, n: 'ES' },
+      { x0: XA, x1: EX, z0: -R1, z1: 1.3, n: 'EN2' },
+      { x0: XA, x1: EX, z0: 1.3, z1: R1, n: 'ES2' }
     ])
       ROOMS.push(Object.assign({ lv: k }, r));
   }
@@ -862,7 +893,7 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
       wx = r.x1 - r.x0,
       wz = r.z1 - r.z0,
       wide = wx > wz;
-    const kind = r.n === 'O' ? 'bureau' : ['chambre', 'salon', 'cuisine', 'chambre', 'salon'][Math.floor(rnd() * 5)];
+    const kind = r.n === 'O' || r.n === 'O2' ? 'bureau' : ['chambre', 'salon', 'cuisine', 'chambre', 'salon'][Math.floor(rnd() * 5)];
     r.kind = kind;
     const doorPts = DOORS.concat(
       OPEN.filter(o => o.k === 'porte').map(o => {
@@ -927,6 +958,17 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
     [R1, 0]
   ])
     addBox(q[0] - 0.3, q[0] + 0.3, 0, G0, q[1] - 0.3, q[1] + 0.3, 1, 1, 'pilier');
+  for (const q of [
+    [-16.1, -R1],
+    [16.1, -R1],
+    [-16.1, R1],
+    [16.1, R1],
+    [-16.1, 0],
+    [16.1, 0]
+  ])
+    addBox(q[0] - 0.3, q[0] + 0.3, 0, G0, q[1] - 0.3, q[1] + 0.3, 1, 1, 'pilier');
+  addBox(-22, -17, 0, 1.05, -10.4, -9.6, 0, 1, 'comptoir');
+  addBox(17, 22, 0, 1.05, 9.6, 10.4, 0, 1, 'comptoir');
   addBox(-10.6, -7, 0, 1.05, -10.4, -9.6, 0, 1, 'comptoir');
   addBox(7, 10.6, 0, 1.05, 9.6, 10.4, 0, 1, 'comptoir');
   addBox(-3, 3, 0, 1.05, 9.8, 10.6, 0, 1, 'comptoir');
@@ -936,13 +978,19 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
     [-9.8, 4.5],
     [-9.8, 9],
     [4, -9.5],
-    [-4, -9.5]
+    [-4, -9.5],
+    [-11.7, -9.5],
+    [-19.5, -9.5],
+    [11.7, 9.5],
+    [19.5, 9.5],
+    [19.6, -4.5],
+    [-19.6, 4.5]
   ])
     addBox(q[0] - 0.35, q[0] + 0.35, 0, 1.9, q[1] - 1, q[1] + 1, 1, 1, 'rayon');
   for (let f = 0; f < 4; f++)
     for (const lv of BALV) {
       const y = LVY(lv),
-        E2 = B + BALD,
+        E2 = FHL(f) + BALD,
         a = facePt(f, -E2, 0),
         q = facePt(f, E2, BALD);
       FLOORS.push({
@@ -967,18 +1015,17 @@ for (const s of SHOPS) {
 }
 const PASSD = 57.25,
   PASSY = 7,
-  PASSW = 7.5,
-  PASSWN = 15.5,
+  PASSWN = 27,
   ZIPU = 3.5,
   ZIPH = 2.4,
   ZIPS = [];
-for (let f = 0; f < 4; f++) {
+for (const f of [0, 2]) {
   const n = FACES[f],
     t = [-n[1], n[0]],
     at = (d, u) => [n[0] * d + t[0] * u, n[1] * d + t[1] * u],
     ax = Math.abs(n[0]) > 0.5,
-    pw = ax ? PASSW : PASSWN;
-  const a = at(B - 1.1, ZIPU),
+    pw = PASSWN;
+  const a = at(FDI(f) - 1.1, ZIPU),
     b = at(PASSD - 0.6, ZIPU),
     c = at(PASSD, 0),
     hx = ax ? 1.25 : pw,
@@ -1113,9 +1160,10 @@ function rayWall(ox, oy, oz, dx, dy, dz, tmax, keep) {
 }
 const PAR = 0.8,
   PLAZA = 30,
+  PLAZAX = 45,
   EYE = 1.62,
   WALLHALF = 7.5,
-  NFB = Math.ceil((2 * B) / 1.5),
+  NFB = Math.ceil((2 * BX) / 1.5),
   CLK = H / 17.6;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const mkRng = s => () => {
@@ -1128,13 +1176,13 @@ const mkRng = s => () => {
 
 const ROADS = [
   { n: 'Nord', day: 1, w: 12, a: [0, -88], b: [0, -PLAZA], wall: 1 },
-  { n: 'Est', day: 2, w: 12, a: [88, 0], b: [PLAZA, 0], wall: 1 },
+  { n: 'Est', day: 2, w: 12, a: [101, 0], b: [PLAZAX, 0], wall: 1 },
   { n: 'Sud', day: 3, w: 12, a: [0, 88], b: [0, PLAZA], wall: 1 },
-  { n: 'Ouest', day: 4, w: 12, a: [-88, 0], b: [-PLAZA, 0], wall: 1 },
-  { n: 'ruelle nord-est', day: 6, w: 5, a: [68, -68], b: [PLAZA, -PLAZA] },
-  { n: 'ruelle sud-ouest', day: 7, w: 5, a: [-68, 68], b: [-PLAZA, PLAZA] },
-  { n: 'ruelle sud-est', day: 8, w: 5, a: [68, 68], b: [PLAZA, PLAZA] },
-  { n: 'ruelle nord-ouest', day: 9, w: 5, a: [-68, -68], b: [-PLAZA, -PLAZA] }
+  { n: 'Ouest', day: 4, w: 12, a: [-101, 0], b: [-PLAZAX, 0], wall: 1 },
+  { n: 'ruelle nord-est', day: 6, w: 5, a: [68, -68], b: [PLAZAX, -PLAZA] },
+  { n: 'ruelle sud-ouest', day: 7, w: 5, a: [-68, 68], b: [-PLAZAX, PLAZA] },
+  { n: 'ruelle sud-est', day: 8, w: 5, a: [68, 68], b: [PLAZAX, PLAZA] },
+  { n: 'ruelle nord-ouest', day: 9, w: 5, a: [-68, -68], b: [-PLAZAX, -PLAZA] }
 ];
 for (const r of ROADS) {
   r.wh = WALLHALF;
@@ -1144,7 +1192,7 @@ for (const r of ROADS) {
 const ROADS_MODE = {
   in: ROADS.map(r => ({ day: r.day, w: r.w, wh: r.wh, wb: r.wb, wl: r.wl })),
   out: ROADS.map((r, k) =>
-    k === 0 || k === 2 ? { day: 1, w: 24, wh: 12, wb: 16, wl: 16 } : { day: 99, w: r.w, wh: r.wh, wb: r.wb, wl: r.wl }
+    k === 0 || k === 2 ? { day: 1, w: 52, wh: 26, wb: 16, wl: 32 } : { day: 99, w: r.w, wh: r.wh, wb: r.wb, wl: r.wl }
   )
 };
 for (const r of ROADS) {
@@ -5055,10 +5103,10 @@ return{at,flame,drop,leaf,crystal,bolt,motif,eye,bricks,blockWall,planks,banner,
     }
     for (const f of FLOORS) {
       if (f.ramp || f.bal !== undefined || f.st) continue;
-      const x0 = Math.max(f.x0, -B + 0.3),
-        x1 = Math.min(f.x1, B - 0.3),
-        z0 = Math.max(f.z0, -B + 0.3),
-        z1 = Math.min(f.z1, B - 0.3);
+      const x0 = Math.max(f.x0, -BX + 0.3),
+        x1 = Math.min(f.x1, BX - 0.3),
+        z0 = Math.max(f.z0, -BZ + 0.3),
+        z1 = Math.min(f.z1, BZ - 0.3);
       if (x1 <= x0 || z1 <= z0) continue;
       const c = f.lv === 0 ? 0x8a857c : f.lv === NLV ? ROOF : PARQ[f.lv % 6];
       b.add(K.box(x1 - x0, 0.02, z1 - z0), { p: [(x0 + x1) / 2, f.y + 0.012, (z0 + z1) / 2], c, jit: 0.02 });
@@ -5092,36 +5140,37 @@ return{at,flame,drop,leaf,crystal,bolt,motif,eye,bricks,blockWall,planks,banner,
     }
     for (let k = 1; k <= NLV; k++)
       for (let f = 0; f < 4; f++)
-        b.group({ r: [0, fr(f), 0] }, b => b.add(K.box(2 * B + 0.5, 0.2, 0.22), { p: [0, LVY(k) - 0.12, -B - 0.08], c: LEDGE }));
+        b.group({ r: [0, fr(f), 0] }, b => b.add(K.box(2 * FHL(f) + 0.5, 0.2, 0.22), { p: [0, LVY(k) - 0.12, -FDI(f) - 0.08], c: LEDGE }));
     for (const sx of [-1, 1])
       for (const sz of [-1, 1]) {
-        b.add(K.box(0.55, H, 0.55), { p: [sx * (B - 0.05), H / 2, sz * (B - 0.05)], c: K.shade(PL, 0.92), c2: PL });
-        b.add(K.cyl(0.07, 0.07, H + 0.3, 6), { p: [sx * (B + 0.14), H / 2, sz * (B - 0.6)], c: 0x7d8288, ch: 's' });
+        b.add(K.box(0.55, H, 0.55), { p: [sx * (BX - 0.05), H / 2, sz * (BZ - 0.05)], c: K.shade(PL, 0.92), c2: PL });
+        b.add(K.cyl(0.07, 0.07, H + 0.3, 6), { p: [sx * (BX + 0.14), H / 2, sz * (BZ - 0.6)], c: 0x7d8288, ch: 's' });
       }
     for (const o of OPEN) {
       const u = o.u,
         w = o.u1 - o.u0,
         hh = o.y1 - o.y0,
+        D = FDI(o.f),
         yc = (o.y0 + o.y1) / 2;
       b.group({ r: [0, fr(o.f), 0] }, b => {
         if (o.k === 'fen') {
-          b.add(K.box(w + 0.2, 0.12, 0.32), { p: [u, o.y0 - 0.04, -B - 0.12], c: LEDGE });
-          b.add(K.box(w + 0.12, 0.1, 0.08), { p: [u, o.y1 + 0.03, -B - 0.04], c: FRAME });
-          for (const s of [-1, 1]) b.add(K.box(0.07, hh, 0.08), { p: [u + s * (w / 2 + 0.02), yc, -B - 0.04], c: FRAME });
-          b.add(K.box(0.05, hh, 0.05), { p: [u, yc, -B + 0.05], c: FRAME });
+          b.add(K.box(w + 0.2, 0.12, 0.32), { p: [u, o.y0 - 0.04, -D - 0.12], c: LEDGE });
+          b.add(K.box(w + 0.12, 0.1, 0.08), { p: [u, o.y1 + 0.03, -D - 0.04], c: FRAME });
+          for (const s of [-1, 1]) b.add(K.box(0.07, hh, 0.08), { p: [u + s * (w / 2 + 0.02), yc, -D - 0.04], c: FRAME });
+          b.add(K.box(0.05, hh, 0.05), { p: [u, yc, -D + 0.05], c: FRAME });
           if (R() < 0.45)
             for (const s of [-1, 1])
               b.add(K.box(0.4, hh, 0.05), {
-                p: [u + s * (w / 2 + 0.24), yc, -B - 0.07],
+                p: [u + s * (w / 2 + 0.24), yc, -D - 0.07],
                 r: [0, s * 0.5, 0],
                 c: R() < 0.5 ? 0x4f6a5a : 0x6b5040
               });
         } else if (o.k === 'porte') {
-          b.add(K.box(w + 0.14, 0.1, 0.08), { p: [u, o.y1 + 0.03, -B - 0.04], c: FRAME });
-          for (const s of [-1, 1]) b.add(K.box(0.07, hh, 0.08), { p: [u + s * (w / 2 + 0.02), yc, -B - 0.04], c: FRAME });
+          b.add(K.box(w + 0.14, 0.1, 0.08), { p: [u, o.y1 + 0.03, -D - 0.04], c: FRAME });
+          for (const s of [-1, 1]) b.add(K.box(0.07, hh, 0.08), { p: [u + s * (w / 2 + 0.02), yc, -D - 0.04], c: FRAME });
         } else if (o.k === 'vol')
           b.add(K.box(w + 0.3, 0.55, 0.16), {
-            p: [u, o.y1 + 0.32, -B - 0.06],
+            p: [u, o.y1 + 0.32, -D - 0.06],
             c: [0x9a2f2a, 0x2f6a52, 0x2d4f7a, 0xb07a2a][(o.f + Math.round(u) + 9) % 4]
           });
       });
@@ -5132,17 +5181,18 @@ return{at,flame,drop,leaf,crystal,bolt,motif,eye,bricks,blockWall,planks,banner,
     for (const f of FLOORS) {
       if (f.bal === undefined) continue;
       const y = f.y,
-        E2 = B + BALD,
+        E2 = FHL(f.bal) + BALD,
+        D = FDI(f.bal),
         L2 = 2 * E2;
       b.group({ r: [0, fr(f.bal), 0] }, b => {
         for (let d = 0.13; d < BALD - 0.05; d += 0.26)
-          b.add(K.box(L2, 0.04, 0.06), { p: [0, y - 0.03, -B - d], c: MET2, c2: MET, ch: 's', jit: 0 }); // lames du caillebotis
-        for (const d of [0.06, BALD - 0.06]) b.add(K.box(L2, 0.16, 0.1), { p: [0, y - 0.1, -B - d], c: MET, ch: 's', jit: 0 }); // longerons
+          b.add(K.box(L2, 0.04, 0.06), { p: [0, y - 0.03, -D - d], c: MET2, c2: MET, ch: 's', jit: 0 }); // lames du caillebotis
+        for (const d of [0.06, BALD - 0.06]) b.add(K.box(L2, 0.16, 0.1), { p: [0, y - 0.1, -D - d], c: MET, ch: 's', jit: 0 }); // longerons
         for (let u = -E2 + 0.6; u < E2; u += 2.6) {
-          b.add(K.box(0.1, 0.14, BALD), { p: [u, y - 0.12, -B - BALD / 2], c: MET, ch: 's', jit: 0 }); // traverses et consoles
-          b.add(K.box(0.08, 0.08, 1.2), { p: [u, y - 0.55, -B - 0.55], r: [-0.62, 0, 0], c: RAIL, ch: 's', jit: 0 });
+          b.add(K.box(0.1, 0.14, BALD), { p: [u, y - 0.12, -D - BALD / 2], c: MET, ch: 's', jit: 0 }); // traverses et consoles
+          b.add(K.box(0.08, 0.08, 1.2), { p: [u, y - 0.55, -D - 0.55], r: [-0.62, 0, 0], c: RAIL, ch: 's', jit: 0 });
         }
-        const zo = -B - BALD + 0.05;
+        const zo = -D - BALD + 0.05;
         b.add(K.box(L2, 0.06, 0.06), { p: [0, y + 1.05, zo], c: RAIL, ch: 's' });
         b.add(K.box(L2, 0.04, 0.04), { p: [0, y + 0.55, zo], c: RAIL, ch: 's', jit: 0 });
         for (let u = -E2 + 0.05; u <= E2; u += 1.3) b.add(K.box(0.05, 1.05, 0.05), { p: [u, y + 0.52, zo], c: RAIL, ch: 's', jit: 0 });
@@ -5210,10 +5260,11 @@ return{at,flame,drop,leaf,crystal,bolt,motif,eye,bricks,blockWall,planks,banner,
       const w = o.u1 - o.u0;
       b.group({ r: [0, fr(o.f), 0] }, b => {
         if (open) {
-          b.add(K.box(w, 0.42, 0.4), { p: [o.u, o.y1 - 0.15, -B + 0.05], c: 0x5d646b, c2: 0x7a8288, ch: 's' });
+          b.add(K.box(w, 0.42, 0.4), { p: [o.u, o.y1 - 0.15, -FDI(o.f) + 0.05], c: 0x5d646b, c2: 0x7a8288, ch: 's' });
         } else {
-          b.add(K.box(w, o.y1 - o.y0, 0.1), { p: [o.u, (o.y0 + o.y1) / 2, -B + 0.05], c: 0x5d646b, c2: 0x7a8288, ch: 's' });
-          for (let k = 0; k < 6; k++) b.add(K.box(w, 0.04, 0.04), { p: [o.u, o.y0 + 0.4 + k * 0.4, -B - 0.02], c: 0x464c52, jit: 0 });
+          b.add(K.box(w, o.y1 - o.y0, 0.1), { p: [o.u, (o.y0 + o.y1) / 2, -FDI(o.f) + 0.05], c: 0x5d646b, c2: 0x7a8288, ch: 's' });
+          for (let k = 0; k < 6; k++)
+            b.add(K.box(w, 0.04, 0.04), { p: [o.u, o.y0 + 0.4 + k * 0.4, -FDI(o.f) - 0.02], c: 0x464c52, jit: 0 });
         }
       });
     }
@@ -5363,46 +5414,85 @@ return{at,flame,drop,leaf,crystal,bolt,motif,eye,bricks,blockWall,planks,banner,
       R = K.rng(23),
       geante = ctx.geante === '1';
     b.add(K.box(280, 0.1, 280), { p: [0, -0.06, 0], c: 0x3a3d42, jit: 0 });
-    b.add(K.box(60, 0.06, 60), { p: [0, 0.0, 0], c: 0x8f8b84, c2: 0x8f8b84, jit: 0.02 });
-    for (let i = -29; i <= 29; i += 4)
-      for (const s of [0, 1]) {
-        b.add(K.box(s ? 0.06 : 60, 0.008, s ? 60 : 0.06), { p: [s ? i : 0, 0.035, s ? 0 : i], c: 0x7c7871, jit: 0 });
-      }
-    for (const a of [0, PI / 2, PI, -PI / 2])
-      b.group({ r: [0, a, 0] }, b => {
-        const ec = geante && (a === 0 || a === PI) ? 6 : 0;
-        for (const s of [-1, 1]) b.add(K.box(3, 0.16, 58), { p: [s * (7.6 + ec), 0.05, -60], c: 0x9a958d }); // trottoirs de l'avenue
-        for (let z = -36; z > -120; z -= 6) b.add(K.box(0.18, 0.01, 3), { p: [0, 0.005, z], c: 0xe8e4d8, jit: 0 }); // pointillés
-        for (let k = -5 - ec; k <= 5 + ec; k++) b.add(K.box(0.7, 0.01, 3), { p: [k * 1.2, 0.006, -31.8], c: 0xe8e4d8, jit: 0 }); // passage piéton
-        for (const z of [-40, -62, -84])
-          for (const s of [-1, 1]) {
-            b.add(K.cyl(0.08, 0.1, 6, 6), { p: [s * (8.4 + ec), 3, z], c: 0x4a4f55, ch: 's' });
-            b.add(K.box(1.2, 0.1, 0.18), { p: [s * (7.9 + ec), 6, z], c: 0x4a4f55, ch: 's' });
-            b.add(K.box(0.4, 0.1, 0.3), { p: [s * (7.4 + ec), 5.92, z], c: 0xfff0c0, ch: 'g' });
+    const CARS = [0x9a2f2a, 0x2d4f7a, 0xd8d4c8, 0x3b5a3f, 0xc49a3a, 0x5c5f66];
+    if (geante) {
+      for (const s of [-1, 1]) {
+        b.add(K.box(52, 0.06, 127), { p: [0, 0.0, s * (BZ + 63.5)], c: 0x41454b, jit: 0.01 }); // chaussée
+        b.add(K.box(0.3, 0.012, 127), { p: [-0.3, 0.036, s * (BZ + 63.5)], c: 0xd9b23a, jit: 0 }); // double ligne jaune
+        b.add(K.box(0.3, 0.012, 127), { p: [0.3, 0.036, s * (BZ + 63.5)], c: 0xd9b23a, jit: 0 });
+        for (const x of [-19.5, -13, -6.5, 6.5, 13, 19.5])
+          for (let z = BZ + 21; z < BZ + 124; z += 6) b.add(K.box(0.18, 0.01, 3), { p: [x, 0.036, s * z], c: 0xe8e4d8, jit: 0 }); // voies pointillées
+        for (let k = -21; k <= 21; k++) b.add(K.box(0.7, 0.01, 3), { p: [k * 1.2, 0.036, s * (PLAZA + 1.8)], c: 0xe8e4d8, jit: 0 }); // passage piéton, devant le mur
+        for (const z of [40, 62, 84])
+          for (const e of [-1, 1]) {
+            b.add(K.cyl(0.08, 0.1, 6, 6), { p: [e * 28.6, 3, s * z], c: 0x4a4f55, ch: 's' });
+            b.add(K.box(1.2, 0.1, 0.18), { p: [e * 28.1, 6, s * z], c: 0x4a4f55, ch: 's' });
+            b.add(K.box(0.4, 0.1, 0.3), { p: [e * 27.6, 5.92, s * z], c: 0xfff0c0, ch: 'g' });
           }
-        for (const z of [-44, -70, -96])
+        for (const z of [44, 70, 96])
           if (R() < 0.85)
             car(
               b,
-              { p: [(R() < 0.5 ? -1 : 1) * (5 + ec), 0, z + R() * 6], r: [0, (R() - 0.5) * 0.5 + (R() < 0.5 ? PI : 0), 0] },
-              [0x9a2f2a, 0x2d4f7a, 0xd8d4c8, 0x3b5a3f, 0xc49a3a, 0x5c5f66][Math.floor(R() * 6)],
+              { p: [(R() - 0.5) * 44, 0, s * (z + R() * 6)], r: [0, (R() - 0.5) * 0.5 + (R() < 0.5 ? PI : 0), 0] },
+              CARS[Math.floor(R() * 6)],
               R() < 0.5
             );
-      });
-    for (const sx of [-1, 1])
-      for (const sz of [-1, 1])
-        b.add(K.box(7, 0.02, 60), { p: [sx * 50, 0.004, sz * 50], r: [0, Math.atan2(sx, sz), 0], c: 0x33363a, jit: 0 });
+      }
+      for (const e of [-1, 1]) b.add(K.box(6, 0.16, 270), { p: [e * 29, 0.05, 0], c: 0x9a958d }); // trottoirs, le long de la route et des façades est et ouest
+      for (const e of [-1, 1])
+        for (const z of [-20, 0, 20]) {
+          b.add(K.cyl(0.08, 0.1, 6, 6), { p: [e * 31.2, 3, z], c: 0x4a4f55, ch: 's' }); // et de l'immeuble : des réverbères sur le trottoir
+          b.add(K.box(0.4, 0.1, 0.3), { p: [e * 30.7, 5.92, z], c: 0xfff0c0, ch: 'g' });
+        }
+    } else {
+      b.add(K.box(2 * PLAZAX, 0.06, 2 * PLAZA), { p: [0, 0.0, 0], c: 0x8f8b84, c2: 0x8f8b84, jit: 0.02 });
+      for (let i = -29; i <= 29; i += 4) b.add(K.box(2 * PLAZAX, 0.008, 0.06), { p: [0, 0.035, i], c: 0x7c7871, jit: 0 });
+      for (let i = -45; i <= 45; i += 5) b.add(K.box(0.06, 0.008, 2 * PLAZA), { p: [i, 0.035, 0], c: 0x7c7871, jit: 0 });
+      for (const a of [0, PI / 2, PI, -PI / 2])
+        b.group({ r: [0, a, 0] }, b => {
+          const pd = a === 0 || a === PI ? PLAZA : PLAZAX,
+            sh = pd - 30;
+          for (const s of [-1, 1]) b.add(K.box(3, 0.16, 58), { p: [s * 7.6, 0.05, -60 - sh], c: 0x9a958d }); // trottoirs de l'avenue
+          for (let z = -36 - sh; z > -120 - sh; z -= 6) b.add(K.box(0.18, 0.01, 3), { p: [0, 0.005, z], c: 0xe8e4d8, jit: 0 }); // pointillés
+          for (let k = -5; k <= 5; k++) b.add(K.box(0.7, 0.01, 3), { p: [k * 1.2, 0.006, -31.8 - sh], c: 0xe8e4d8, jit: 0 }); // passage piéton
+          for (const z of [-40, -62, -84])
+            for (const s of [-1, 1]) {
+              b.add(K.cyl(0.08, 0.1, 6, 6), { p: [s * 8.4, 3, z - sh], c: 0x4a4f55, ch: 's' });
+              b.add(K.box(1.2, 0.1, 0.18), { p: [s * 7.9, 6, z - sh], c: 0x4a4f55, ch: 's' });
+              b.add(K.box(0.4, 0.1, 0.3), { p: [s * 7.4, 5.92, z - sh], c: 0xfff0c0, ch: 'g' });
+            }
+          for (const z of [-44, -70, -96])
+            if (R() < 0.85)
+              car(
+                b,
+                { p: [(R() < 0.5 ? -1 : 1) * 5, 0, z + R() * 6 - sh], r: [0, (R() - 0.5) * 0.5 + (R() < 0.5 ? PI : 0), 0] },
+                CARS[Math.floor(R() * 6)],
+                R() < 0.5
+              );
+        });
+      for (let k = 4; k < 8; k++) {
+        const Rr = ROADS[k];
+        b.add(K.box(7, 0.02, Rr.len + 8), {
+          p: [(Rr.a[0] + Rr.b[0]) / 2, 0.004, (Rr.a[1] + Rr.b[1]) / 2],
+          r: [0, Math.atan2(Rr.dx, Rr.dz), 0],
+          c: 0x33363a,
+          jit: 0
+        });
+      }
+    }
     const COLS = [0xb8a27f, 0x9a5a45, 0x8b8f94, 0x7f97a6, 0xc4a46a, 0xa3876a, 0x6f7a6c, 0xb07060, 0xd0c4a8];
     for (let gx = -104; gx <= 104; gx += 13)
       for (let gz = -104; gz <= 104; gz += 13) {
         const x = gx + (R() - 0.5) * 2,
           z = gz + (R() - 0.5) * 2;
         if (
-          (Math.abs(x) < 38 && Math.abs(z) < 38) ||
-          Math.abs(x) < 15.5 ||
-          Math.abs(z) < 15.5 ||
-          Math.abs(Math.abs(x) - Math.abs(z)) < 14 ||
-          Math.hypot(x, z) > 140
+          geante
+            ? Math.abs(x) < 38.5 || Math.hypot(x, z) > 140
+            : (Math.abs(x) < PLAZAX + 8 && Math.abs(z) < PLAZA + 8) ||
+              Math.abs(x) < 15.5 ||
+              Math.abs(z) < 15.5 ||
+              Math.abs(Math.abs(x) - Math.abs(z)) < 14 ||
+              Math.hypot(x, z) > 140
         )
           continue;
         const w = 8.5 + R() * 3,
@@ -5441,42 +5531,44 @@ return{at,flame,drop,leaf,crystal,bolt,motif,eye,bricks,blockWall,planks,banner,
         if (R() < 0.4) b.add(K.cyl(0.9, 0.9, 1.6, 8), { p: [x + (R() - 0.5) * 3, h + 1.1, z + (R() - 0.5) * 3], c: 0x7a6048 });
         if (R() < 0.5) b.add(K.box(1.6, 1, 1.2), { p: [x + (R() - 0.5) * 4, h + 0.8, z + (R() - 0.5) * 4], c: 0xb9bcbd });
       }
-    for (const q of [
-      [-22, -22],
-      [22, -22],
-      [22, 22],
-      [-22, 22],
-      [-14, -24],
-      [14, 24],
-      [-24, 14],
-      [24, -14]
-    ]) {
-      b.add(K.box(2.2, 0.6, 2.2), { p: [q[0], 0.3, q[1]], c: 0x8a857c });
-      b.add(K.cyl(0.14, 0.2, 2.6, 6), { p: [q[0], 1.9, q[1]], c: 0x5a4330 });
-      b.add(K.ico(1.6, 1), { p: [q[0], 3.9, q[1]], s: [1, 0.85, 1], c: 0x3f6a35, c2: 0x5d8a45, jit: 0.08 });
-    }
-    for (const q of [
-      [-26, -8, 0],
-      [26, 8, PI],
-      [-8, 26, PI / 2],
-      [8, -26, -PI / 2],
-      [-27, 24, 0.4],
-      [25, -27, 2.1]
-    ])
-      car(
-        b,
-        { p: [q[0], 0, q[1]], r: [0, q[2], 0] },
-        [0x9a2f2a, 0x2d4f7a, 0xd8d4c8, 0x3b5a3f, 0xc49a3a, 0x5c5f66][Math.floor(R() * 6)],
-        true
-      );
-    for (const q of [
-      [-12, -20],
-      [12, 20],
-      [-20, 12],
-      [20, -12]
-    ]) {
-      b.add(K.box(1.8, 0.08, 0.5), { p: [q[0], 0.45, q[1]], c: 0x6b5038 });
-      for (const s of [-1, 1]) b.add(K.box(0.08, 0.45, 0.45), { p: [q[0] + s * 0.8, 0.22, q[1]], c: 0x3a3f45 });
+    if (!geante) {
+      for (const q of [
+        [-33, -22],
+        [33, -22],
+        [33, 22],
+        [-33, 22],
+        [-21, -24],
+        [21, 24],
+        [-36, 14],
+        [36, -14]
+      ]) {
+        b.add(K.box(2.2, 0.6, 2.2), { p: [q[0], 0.3, q[1]], c: 0x8a857c });
+        b.add(K.cyl(0.14, 0.2, 2.6, 6), { p: [q[0], 1.9, q[1]], c: 0x5a4330 });
+        b.add(K.ico(1.6, 1), { p: [q[0], 3.9, q[1]], s: [1, 0.85, 1], c: 0x3f6a35, c2: 0x5d8a45, jit: 0.08 });
+      }
+      for (const q of [
+        [-39, -8, 0],
+        [39, 8, PI],
+        [-8, 26, PI / 2],
+        [8, -26, -PI / 2],
+        [-40, 24, 0.4],
+        [38, -27, 2.1]
+      ])
+        car(
+          b,
+          { p: [q[0], 0, q[1]], r: [0, q[2], 0] },
+          [0x9a2f2a, 0x2d4f7a, 0xd8d4c8, 0x3b5a3f, 0xc49a3a, 0x5c5f66][Math.floor(R() * 6)],
+          true
+        );
+      for (const q of [
+        [-18, -20],
+        [18, 20],
+        [-31, 12],
+        [31, -12]
+      ]) {
+        b.add(K.box(1.8, 0.08, 0.5), { p: [q[0], 0.45, q[1]], c: 0x6b5038 });
+        for (const s of [-1, 1]) b.add(K.box(0.08, 0.45, 0.45), { p: [q[0] + s * 0.8, 0.22, q[1]], c: 0x3a3f45 });
+      }
     }
     return b;
   };
@@ -5498,12 +5590,12 @@ return{at,flame,drop,leaf,crystal,bolt,motif,eye,bricks,blockWall,planks,banner,
   };
   MODELS['mur'] = ctx => {
     const b = K.make(221),
-      N = ctx.long === '1' ? 7 : 3;
+      N = ctx.long === '1' ? 15 : 3;
     for (let k = -N; k <= N; k++) {
       b.add(K.box(2.1, 1, 1, 1, 0.92), { p: [k * 2.14, 0.5, 0], c: 0x9d988e, c2: 0xb8b3a8, jit: 0.05 });
       b.add(K.box(0.08, 1, 0.06), { p: [k * 2.14 + 1.07, 0.5, 0.52], c: 0x6f6a62, jit: 0 });
     }
-    b.add(K.box(N === 7 ? 32.3 : 15.2, 0.06, 1.1), { p: [0, 1.01, 0], c: 0x7a756c });
+    b.add(K.box(N === 15 ? 66.3 : 15.2, 0.06, 1.1), { p: [0, 1.01, 0], c: 0x7a756c });
     return b;
   };
   MODELS['nid'] = () => {
