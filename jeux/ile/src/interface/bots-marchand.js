@@ -47,6 +47,8 @@ function doAct1(a, h) {
       place(sim, TKEYS[a[1]], a[2], a[3], ELS[a[4]]);
   } else if (k === 'up') {
     if (ELS[a[2]]) upgrade(sim, a[1], ELS[a[2]]);
+  } else if (k === 'rr') {
+    if (Number.isFinite(a[1])) rebuild(sim, a[1]); // reconstruire une ruine (vue du ciel)
   } else if (k === 'ab') ability(sim, h, a);
   else if (k === 'sm') renfort(sim, h);
   else if (k === 'ul') {
@@ -94,10 +96,10 @@ function doAct1(a, h) {
 }
 // à terre, on ne peut rien faire, sauf : dire qu'on est prêt, acheter chez le marchand d'armes, et bâtir depuis la vue du ciel pendant la préparation
 const DOWNOK = { go: 1, rdy: 1, wb: 1 },
-  DOWNPREP = { pl: 1, up: 1, wl: 1, dg: 1 };
+  DOWNPREP = { pl: 1, up: 1, wl: 1, dg: 1, rr: 1 };
 function send(a) {
   if (!sim || (sim.hero.down > 0 && !DOWNOK[a[0]] && !(DOWNPREP[a[0]] && sim.phase === 'prep'))) return;
-  if (a[0] === 'pl' || a[0] === 'up' || a[0] === 'wl' || a[0] === 'dg') swing = 1;
+  if (a[0] === 'pl' || a[0] === 'up' || a[0] === 'wl' || a[0] === 'dg' || a[0] === 'rr') swing = 1;
   if (net.host) doAct(a, sim.hero);
   else {
     net.acts.push([++net.seq].concat(a));

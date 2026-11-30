@@ -236,6 +236,18 @@ $('cRules').addEventListener('pointerdown', ev => {
   ev.preventDefault();
   if (cielOn() && !ov()) rulesShow();
 });
+$('cRebuild').addEventListener('pointerdown', ev => {
+  ev.preventDefault();
+  if (!cielOn() || ov() || !ciel.sel || ciel.sel.r === undefined) return;
+  const R = (sim.ruins || []).find(q => q.id === ciel.sel.r);
+  if (!R) return;
+  if (sim.gold < rebuildCost(R)) {
+    toast("Pas assez d'or");
+    return;
+  }
+  send(['rr', R.id]);
+  ciel.sel = null;
+});
 function cielPret(ev, game) {
   if (!cielPretOk(ev, game)) return;
   ciel.mt = performance.now();
@@ -356,6 +368,7 @@ function cielLeave() {
   $('hud').classList.remove('ciel');
   $('cielH').hidden = true;
   $('cTime').hidden = true;
+  $('cRebuild').hidden = true;
   cielSel.visible = false;
   if (cielArc) cielArc.visible = false;
   cielWheelAt(null);
@@ -484,7 +497,17 @@ function cielTap(x, y) {
       bt = t;
     }
   }
-  if (bt && bd < 4.5) ciel.sel = { t: bt.id };
+  let rq = null,
+    rd = 3.4;
+  for (const q of sim.ruins || []) {
+    const d = Math.hypot(q.x - G[0], q.z - G[1]);
+    if (d < rd) {
+      rd = d;
+      rq = q;
+    }
+  }
+  if (rq && (!bt || rd < bd)) ciel.sel = { r: rq.id };
+  else if (bt && bd < 4.5) ciel.sel = { t: bt.id };
   else ciel.sel = { x: G[0], z: G[1] };
 }
 // relâcher un tracé : les murs ou la fosse de A à B (une seule case si l'on n'a pas glissé)
@@ -544,6 +567,23 @@ function cielTick(dt, now) {
   cielHud(now);
 }
 function cielHud(now) {
+  // une ruine choisie : un bouton pour la reconstruire à moitié prix
+  {
+    const R = ciel.sel && ciel.sel.r !== undefined ? (sim.ruins || []).find(q => q.id === ciel.sel.r) : null,
+      b = $('cRebuild');
+    if (ciel.sel && ciel.sel.r !== undefined && !R) ciel.sel = null;
+    b.hidden = !R;
+    if (R) {
+      const c = rebuildCost(R),
+        lab = 'Reconstruire ' + TYPES[R.type].s + ' (niveau ' + R.els.length + ') · ' + c + ' or';
+      if (b.textContent !== lab) b.textContent = lab;
+      b.classList.toggle('poor', sim.gold < c);
+      cielSel.visible = true;
+      cielSel.position.set(R.x, 0.25, R.z);
+      cielSel.material.color.setHex(sim.gold < c ? 0xff6b5a : 0x7cf07a);
+      cielSel.scale.setScalar(Math.max(1, ciel.h / 45));
+    }
+  }
   // une défense vient d'apparaître là où l'on posait : on la garde choisie, pour l'améliorer tout de suite
   if (ciel.sel && ciel.sel.t === undefined)
     for (const t of sim.towers)
@@ -553,6 +593,7 @@ function cielHud(now) {
       }
   const T = ciel.sel && ciel.sel.t !== undefined ? sim.towers.find(t => t.id === ciel.sel.t) : null;
   if (ciel.sel && ciel.sel.t !== undefined && !T) ciel.sel = null;
+  const onRuin = !!(ciel.sel && ciel.sel.r !== undefined);
   let wc = null;
   if (T) {
     wc = { t: T, type: T.type, els: T.els, cost: costOf(T.type, T.els.length), why: '' };
@@ -560,9 +601,9 @@ function cielHud(now) {
     cielSel.visible = true;
     cielSel.position.set(T.x, (T.wy || 0) + 0.25, T.z);
     cielSel.material.color.setHex(0xffcf5a);
-  } else cielSel.visible = false;
-  cielSel.scale.setScalar(Math.max(1, ciel.h / 45)); // de haut, l'anneau grandit pour rester visible
-  if (ciel.sel && !T) {
+  } else if (!onRuin) cielSel.visible = false;
+  if (!onRuin) cielSel.scale.setScalar(Math.max(1, ciel.h / 45)); // de haut, l'anneau grandit pour rester visible
+  if (ciel.sel && !T && !onRuin) {
     let x = ciel.sel.x,
       z = ciel.sel.z,
       gy = 0;
@@ -627,7 +668,10 @@ function cielHud(now) {
   }
   // la ligne d'aide : ce qui est choisi, sinon comment faire
   if (!lt) {
-    if (wc) {
+    if (onRuin) {
+      lt = 'Une ruine : reconstruis-la à moitié prix';
+      $('cHint').classList.remove('warn');
+    } else if (wc) {
       lt = (T && !wc.why ? 'Améliorer · ' : '') + $('wheelL').textContent; // audit écran n° 14 : dire qu'on améliore
       $('cHint').classList.toggle('warn', $('wheelL').classList.contains('warn'));
     } else {

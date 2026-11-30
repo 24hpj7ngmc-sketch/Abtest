@@ -53,7 +53,8 @@ function animEnemy(e, v, dt) {
     y = Math.abs(Math.sin(t * 5 + ph)) * 0.05 * w;
   } // se dandine lourdement
   else if (u.kind === 'air') {
-    y = 7 + Math.sin(t * 2 + ph) * 0.5;
+    u.dv = (u.dv || 0) + ((e.dive ? 1 : e.tg > 0 ? -0.12 : 0) - (u.dv || 0)) * Math.min(1, dt * 9); // piqué : il se laisse tomber sur le joueur
+    y = (7 + Math.sin(t * 2 + ph) * 0.5) * (1 - 0.88 * u.dv);
     m.rotation.z = Math.sin(t * 1.7 + ph) * 0.16;
     m.rotation.x = Math.sin(t * 2 + ph + 1.2) * 0.07;
   } // plane en se balançant
@@ -63,13 +64,19 @@ function animEnemy(e, v, dt) {
     m.rotation.x = 0.5 * u.dig; // plonge sous terre, une taupinière le trahit
     m.visible = u.dig < 0.95;
     u.mound.visible = u.dig > 0.05;
-    u.mound.scale.set(0.75 * u.dig, 0.8 * u.dig * (1 + 0.15 * Math.sin(t * 18)), 0.75 * u.dig);
+    const sh = e.tg > 0 ? 1.7 : 1; // la terre tremble avant qu'il surgisse
+    u.mound.scale.set(
+      0.75 * u.dig * sh,
+      0.8 * u.dig * (1 + (e.tg > 0 ? 0.4 : 0.15) * Math.sin(t * (e.tg > 0 ? 40 : 18))),
+      0.75 * u.dig * sh
+    );
     hide = u.dig >= 0.5;
   } else if (u.kind === 'ste') {
     m.rotation.z = Math.sin(t * 2 + ph) * 0.09 * w;
     y = 0.15 + Math.sin(t * 3 + ph) * 0.15;
-    u.gh = !(e.rev > 0);
+    u.gh = !(e.rev > 0) && !(e.tg > 0); // il se dévoile quand il va frapper
     hide = u.gh;
+    m.visible = !(u.gh && Math.hypot(e.x - sim.hero.x, e.z - sim.hero.z) > 12); // invisible au-delà de 12 m
   } // flotte, à demi invisible tant qu'il n'est pas révélé
   else if (u.kind === 'rng') {
     y = Math.abs(Math.sin(t * 6 + ph)) * 0.1 * w;
@@ -78,6 +85,19 @@ function animEnemy(e, v, dt) {
     m.rotation.z = Math.sin(t * 2.5) * 0.03 * w;
     m.scale.setScalar(sc * (1 + 0.025 * Math.sin(t * 3)));
     y = Math.abs(Math.sin(t * 2.5)) * 0.06 * u.k * w;
+  }
+  if (e.dsh > 0)
+    m.rotation.x = 0.45; // la charge du Combattant : il se penche en avant
+  else if (e.tg > 0 && u.kind === 'b')
+    m.rotation.x = -0.35; // … après s'être ramassé
+  else if (u.kind === 'b' || u.kind === 'tank') m.rotation.x = 0;
+  if (u.tg) {
+    u.tg.visible = e.tg > 0;
+    if (u.tg.visible) u.tg.scale.setScalar((1.8 + Math.sin(t * 28) * 0.35) * u.k * (u.kind === 'gol' ? 1.6 : 1.2)); // le signe : une lueur qui pulse
+  }
+  if (u.shield) {
+    u.shield.visible = !!e.shd && !st;
+    u.shield.material.opacity = u.flash > 0 ? 0.85 : 0.38;
   }
   if (u.bomb) u.bomb.material.opacity = Math.sin(t * 12) > 0 ? 0.95 : 0.15;
   {

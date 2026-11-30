@@ -255,7 +255,7 @@ const CAMPS = { feu: 'inc', eau: 'soi', elec: 'bro', terre: 'gol', bois: 'sem', 
   FIRET = 4,
   FIREH = 4,
   FIREMAX = 24; // CAMPC : moins nombreux (le Golem compte pour quatre)
-// Eau, le Soigneur : chaque seconde il rend 8 % de leur vie aux ennemis à 6 m (1,5 % aux boss), pas à lui ni aux autres Soigneurs.   Élec, le Brouilleur : les défenses à 7 m de lui ne tirent plus.
+// Eau, le Soigneur : chaque seconde il rend 8 % de leur vie aux ennemis à 6 m (1,5 % aux boss), pas à lui ni aux autres Soigneurs.   Élec, le Brouilleur : une impulsion annoncée éteint les défenses à 9 m pendant 3,5 s (capJam).
 // Terre, le Golem : en mourant il se casse en trois Éclats rapides.   Bois, le Semeur : en mourant il laisse une Graine immobile ; si elle tient 5 s il repousse, une seule fois.
 // Vent, le Tourbillon : toutes les BAL.touCd s, une bourrasque pousse vers le cœur les ennemis autour de lui (il faut l'abattre en premier).
 const HEALR = 6,
@@ -302,6 +302,26 @@ function kidOf(s, e, k, hp, i, o) {
   s.enemies.push(c);
   return c;
 }
+function gustOf(s, e) {
+  // la bourrasque elle-même (le signe et la recharge sont dans capGust, regles/capacites.js)
+  let n = 0;
+  for (const o of s.enemies)
+    if (
+      o !== e &&
+      o.hp > 0 &&
+      o.fm &&
+      !o.sea &&
+      !o.boss &&
+      !(o.stun > 0) &&
+      Math.hypot(o.x - e.x, o.z - e.z) < BAL.touR
+    ) {
+      if (o.wp) wpMove(s, o, BAL.touPush);
+      else fieldMove(s, o, BAL.touPush);
+      n++;
+    }
+  gustHeroes(s, e);
+  s.events.push({ k: 'gust', x: e.x, z: e.z, r: BAL.touR, n });
+}
 const CAMPT = {
   inc: (s, e, dt) => {
     e.ft = (e.ft || 0.5) - dt;
@@ -322,45 +342,11 @@ const CAMPT = {
       }
     if (n) s.events.push({ k: 'heal', x: e.x, z: e.z, r: HEALR });
   },
-  bro: (s, e, dt) => {
-    e.ft = (e.ft || 0.2) - dt;
-    if (e.ft > 0) return;
-    e.ft = 0.4;
-    let n = 0;
-    for (const t of s.towers)
-      if (Math.hypot(t.x - e.x, t.z - e.z) < JAMR) {
-        t.off = Math.max(t.off || 0, 0.6);
-        n++;
-      }
-    e.fj = (e.fj || 0) + 1;
-    if (n && e.fj % 3 === 0) s.events.push({ k: 'jam', x: e.x, z: e.z, r: JAMR });
-  },
-  tou: (s, e, dt) => {
-    e.ft = (e.ft === undefined ? 1.5 : e.ft) - dt;
-    if (e.ft > 0 || e.stun > 0) return;
-    e.ft = BAL.touCd;
-    let n = 0;
-    for (const o of s.enemies)
-      if (
-        o !== e &&
-        o.hp > 0 &&
-        o.fm &&
-        !o.sea &&
-        !o.boss &&
-        !(o.stun > 0) &&
-        Math.hypot(o.x - e.x, o.z - e.z) < BAL.touR
-      ) {
-        if (o.wp) wpMove(s, o, BAL.touPush);
-        else fieldMove(s, o, BAL.touPush);
-        n++;
-      }
-    s.events.push({ k: 'gust', x: e.x, z: e.z, r: BAL.touR, n });
-  },
   gra: (s, e, dt) => {
     e.stun = Math.max(e.stun, 0.5);
     e.gt = (e.gt === undefined ? SEEDT : e.gt) - dt;
     if (e.gt <= 0) {
-      kidOf(s, e, 'sem', e.par || e.max * 2.6, 0, { re: 1 });
+      kidOf(s, e, e.gk || 'sem', e.par || e.max * 2.6, 0, { re: 1 });
       e.hp = 0;
       e.leak = true;
       s.events.push({ k: 'regrow', x: e.x, z: e.z });
@@ -368,7 +354,8 @@ const CAMPT = {
   }
 };
 function campDeath(s, e) {
-  if (e.k === 'gol') for (let i = 1; i <= 3; i++) kidOf(s, e, 'ecl', e.max * 0.18, i);
+  if (e.k === 'ecl') burstOf(s, e);
+  else if (e.k === 'gol') for (let i = 1; i <= 3; i++) kidOf(s, e, 'ecl', e.max * 0.18, i);
   else if (e.k === 'sem' && !e.re) kidOf(s, e, 'gra', e.max * 0.4, 0, { gt: SEEDT, par: e.max, stun: 1 });
 }
 function foeFire(s, e) {

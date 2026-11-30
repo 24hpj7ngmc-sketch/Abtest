@@ -1,5 +1,7 @@
 // [regles/defenses.js] Les défenses : Renfort et ses ruines, pose libre, amélioration, spécialisation, zones d'effet, impact d'un tir.
 // pose libre : partout sur l'île sauf sur les chemins
+// V3.2 : TOUTES les défenses ont des points de vie (t.hp, t.maxHp, selon leur type et leur niveau) et naissent avec un muret offert (t.mh / t.mm) : un ennemi qui les attaque casse
+// le muret d'abord (hitTower). Entre deux vagues, tout est réparé (repairAll) ; une défense détruite laisse une ruine qu'on reconstruit à moitié prix (rebuild).
 // LE RENFORT (V10.0, demande de Frédéric) : la 3e capacité, propre à ce mini-jeu. renfort(s, h) fait apparaître SUMN défenses de types tirés au hasard, de l'élément du héros, à des emplacements
 // valides tirés autour de lui, gratuites, d'un niveau qui suit la partie. Recharge SUMCD dans h.sm. Ces défenses-là, et elles seules, ont des points de vie (t.hp, t.maxHp) :
 // un ennemi à terre qui passe à moins de SIEGER s'arrête et la frappe (SIEGED par seconde, quatre fois plus pour un boss, SIEGEN attaquants au plus à la fois).
@@ -10,7 +12,86 @@ const SUMN = 3,
   SIEGER = 4.6,
   SIEGED = 8,
   SIEGEN = 4,
-  RUINR = 3;
+  RUINR = 3,
+  TOWHP = { mortier: 200, canon: 320, archer: 150 }, // points de vie au niveau 1, +30 % par niveau
+  MURHP = 110, // le muret offert : points de vie au niveau 1, +25 % par niveau
+  // ce que chaque sorte d'ennemi fait subir à une défense par seconde, en multiples de SIEGED (0 : il ne la frappe pas)
+  SIEGEK = {
+    b: 1,
+    tank: 1.4,
+    dig: 1.5,
+    sem: 1,
+    gol: 4.5,
+    inc: 1,
+    soi: 0.5,
+    bro: 0.5,
+    tou: 0.5,
+    ste: 0,
+    ecl: 0,
+    air: 0,
+    rng: 0,
+    gra: 0
+  };
+const towHp = t => Math.round(TOWHP[t.type] * (1 + 0.3 * (t.els.length - 1))),
+  murHp = t => Math.round(MURHP * (1 + 0.25 * (t.els.length - 1)));
+// donne ses points de vie et son muret à une défense achetée (ou refait ces valeurs après une amélioration, en gardant ce qui a été perdu)
+function armTower(t, keep) {
+  const hp = towHp(t),
+    mm = murHp(t);
+  if (keep && t.maxHp) {
+    t.hp = Math.min(hp, t.hp + (hp - t.maxHp));
+    if (t.mm) t.mh = Math.min(mm, t.mh + (mm - t.mm));
+  } else {
+    t.hp = hp;
+    t.mh = mm;
+  }
+  t.maxHp = hp;
+  t.mm = mm;
+}
+// un coup sur une défense : le muret d'abord, puis la défense
+function hitTower(s, t, d) {
+  if (!(d > 0) || s.client) return;
+  if (t.mh > 0) {
+    t.mh -= d;
+    if (t.mh <= 0) {
+      t.mh = 0;
+      s.events.push({ k: 'murbreak', x: t.x, z: t.z, el: t.els[0] });
+    }
+  } else t.hp -= d;
+  t.hurt = 1.5;
+}
+// entre deux vagues : défenses et murets abîmés sont réparés gratuitement
+function repairAll(s) {
+  let n = 0;
+  for (const t of s.towers)
+    if (t.maxHp && (t.hp < t.maxHp || (t.mm && t.mh < t.mm))) {
+      t.hp = t.maxHp;
+      if (t.mm) t.mh = t.mm;
+      n++;
+    }
+  if (n) s.events.push({ k: 'repair', n });
+}
+// ce que coûte la reconstruction d'une ruine : la moitié de ce que la défense a coûté (pose de base + améliorations)
+function rebuildCost(r) {
+  let c = TYPES[r.type].costs[0];
+  for (let l = 1; l < r.els.length; l++) c += costOf(r.type, l);
+  return Math.max(5, Math.round(c / 2 / 5) * 5);
+}
+// reconstruire une ruine pendant la vue du ciel : même type, même niveau, mêmes éléments, vie et muret pleins
+function rebuild(s, id) {
+  const r = (s.ruins || []).find(q => q.id === id);
+  if (!r || s.phase !== 'prep' || s.over || s.client) return false;
+  const c = rebuildCost(r);
+  if (s.gold < c) return false;
+  s.gold -= c;
+  s.ruins = s.ruins.filter(q => q !== r);
+  const t = { id: s.nid++, type: r.type, x: r.x, z: r.z, els: r.els.slice(), cd: 0.4, aim: 0, wy: r.wy || 0, w: WHO };
+  if (r.auto) t.auto = true;
+  armTower(t);
+  s.towers.push(t);
+  s.events.push({ k: 'rebuilt', x: t.x, z: t.z, el: t.els[0] });
+  return true;
+}
 function renfort(s, h) {
   h = h || s.hero;
   if (h.sm > 0 || s.over || h.down > 0) return false;
@@ -44,7 +125,15 @@ function renfort(s, h) {
   return true;
 }
 function ruinOf(s, t) {
-  (s.ruins = s.ruins || []).push({ id: s.nid++, x: t.x, z: t.z });
+  (s.ruins = s.ruins || []).push({
+    id: s.nid++,
+    x: t.x,
+    z: t.z,
+    type: t.type,
+    els: t.els.slice(),
+    wy: t.wy || 0,
+    auto: !!t.auto
+  });
   s.events.push({ k: 'ruin', x: t.x, z: t.z, el: t.els[0] });
 }
 function canPlace(s, x, z) {
@@ -70,7 +159,9 @@ function place(s, type, x, z, el) {
   } // sur un mur, la défense se cale au centre du bloc
   if (s.gold < c || canPlace(s, x, z)) return false;
   s.gold -= c;
-  s.towers.push({ id: s.nid++, type, x, z, els: [el], cd: 0.4, aim: 0, wy: onW * WALLH, w: WHO });
+  const t = { id: s.nid++, type, x, z, els: [el], cd: 0.4, aim: 0, wy: onW * WALLH, w: WHO };
+  armTower(t);
+  s.towers.push(t);
   return true;
 }
 function upgrade(s, id, el) {
@@ -82,6 +173,7 @@ function upgrade(s, id, el) {
   if (!ELS.includes(el) || c >= MAXLV || (!c && new Set(t.els).size >= MAXEL) || s.gold < c$) return false;
   s.gold -= c$;
   t.els.push(el);
+  if (t.maxHp && !t.sum) armTower(t, true); // l'amélioration remonte les points de vie (et ceux du muret)
   return true;
 }
 function tdmg(s, els, cnt, e, base) {
@@ -155,7 +247,7 @@ function impact(s, b) {
     tg = T.splash ? null : s.enemies.find(e => e.id === b.tid && e.hp > 0 && !e.bur);
   if (!R && !tg) return;
   const hurt = (e, k) => {
-    hurtE(e, tdmg(s, els, cnt, e, base) * k, !!P.terre);
+    hurtE(e, tdmg(s, els, cnt, e, base) * k * (T.splash ? 1 : shieldK(e, b.x0, b.z0)), !!P.terre);
     hit.add(e);
     if (P.feu) {
       e.burn = (can ? 4 : 3) * fxd;

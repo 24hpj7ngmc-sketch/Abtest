@@ -477,7 +477,7 @@ function fitSnap(o,max){let n=JSON.stringify(o).length;if(n>max){n-=o.q.length;o
 function mk(seed){let x=seed;return()=>(x=(x*16807)%2147483647)/2147483647;}
 function spots(pi){const p=PATHS[pi],o=[];for(const f of[.9,.78,.66,.54,.42,.3])for(const sd of[1,-1]){const q=posAt(p,f*p.len);o.push([q[0]-q[3]*5.5*sd,q[1]+q[2]*5.5*sd]);}return o;}
 const pcost=(s,ty)=>typeof placeCost==='function'?placeCost(s,ty):TYPES[ty].costs[0];
-function bot(s,st,style){const gs=s.next.filter(g=>!g.hidden).sort((a,b)=>b.count-a.count);let guard=0,spent=true;
+function bot(s,st,style){if(typeof rebuild==='function')for(const r of (s.ruins||[]).slice())rebuild(s,r.id);const gs=s.next.filter(g=>!g.hidden).sort((a,b)=>b.count-a.count);let guard=0,spent=true;
   while(spent&&guard++<60){spent=false;for(const g of gs){const pi=g.path>=0?g.path:(st.c=((st.c||0)+1)%3),p=PATHS[pi],cel=WEAKTO[g.el],dp=t=>{let m=1e9;for(const q of p.seg)m=Math.min(m,distSeg(t.x,t.z,q.a,q.b));return m;};
     const mine=s.towers.filter(t=>dp(t)<10),cap=style==='spam'?99:style==='deep'?2:2+Math.floor(s.wave/3);
     const ty=g.k==='air'?(st.i++%2?'archer':'canon'):g.k==='tank'||g.boss?'canon':g.k==='dig'?'mortier':['mortier','archer','canon'][st.i++%3];
