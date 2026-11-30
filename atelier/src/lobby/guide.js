@@ -295,7 +295,7 @@ function guideTopics() {
         ),
         B(
           'maison',
-          "Chez toi, là où tu te réveilles. Entre : ton lit, ton coffre (l'or céleste en plus), le phonographe (le son), l'établi (le mode dev) et la maquette de ton île (la remettre à plat) ; approche-toi de l'un d'eux et touche Action. " +
+          "Chez toi, là où tu te réveilles. Entre : ton lit, ton coffre (l'or céleste en plus), le phonographe (le son), l'établi et la maquette de ton île (la remettre à plat) ; approche-toi de l'un d'eux et touche Action. " +
             up('maison') +
             '.'
         ),

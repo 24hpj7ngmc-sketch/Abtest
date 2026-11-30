@@ -60,7 +60,8 @@ function ileOpts(el, x) {
       mode: gameMode(),
       campagne: cp ? { el: cp.el, l: cp.l } : null,
       tuto: false,
-      dev: save.dev === true,
+      dev: save.dev === true && save.devOk === true,
+      devOk: save.devOk === true,
       bonus: { mods, prep, or: save.boost ? BOOST_G : 0 },
       gains: Object.assign({ rangs: PAYK.slice() }, GAINS),
       reglages: { snd: save.snd, fire: fireMode(), aj: save.aj === true, devOpt: save.devOpt || {} }

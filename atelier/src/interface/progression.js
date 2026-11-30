@@ -177,7 +177,8 @@ try {
     save = {
       shards: r.shards,
       lv: r.lv || {},
-      dev: !!r.dev,
+      dev: !!r.dev && !!r.devOk,
+      devOk: !!r.devOk,
       devOpt: r.devOpt || {},
       fire: r.fire,
       mode: r.mode,

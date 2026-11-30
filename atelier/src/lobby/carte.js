@@ -204,14 +204,29 @@ function lobBig() {
   if (mapC.style.width !== s) mapC.style.width = mapC.style.height = s;
   lobMini(mapG, 720, true);
 }
+// V15.0 : le mode dev est caché ; 5 touches rapides (moins de 3 s) sur le numéro de version le montrent, 5 autres le cachent
+let devTaps = [];
+function devSecret() {
+  const t = performance.now();
+  devTaps = devTaps.filter(x => t - x < 3000);
+  devTaps.push(t);
+  if (devTaps.length < 5) return;
+  devTaps = [];
+  save.devOk = !save.devOk;
+  if (!save.devOk) save.dev = false;
+  persist();
+  toast(save.devOk ? 'Mode dev débloqué' : 'Mode dev caché');
+  lobSync();
+  lobMapDraw();
+}
 function lobMapDraw() {
   const act = save.vil.filter(B => CAT[B.t].act).length;
   $('mapOpt').innerHTML =
-    `<h2>Île céleste</h2><p>Évolution ${save.evo || 1} / 6 · ${act} bâtiment${act > 1 ? 's' : ''} · V@VERSION@</p>
+    `<h2>Île céleste</h2><p>Évolution ${save.evo || 1} / 6 · ${act} bâtiment${act > 1 ? 's' : ''} · <span id="mapVer">V@VERSION@</span></p>
     <button class="ob" data-a="snd"><span>Son</span><b>${save.snd === false ? 'coupé' : 'activé'}</b></button>
     <button class="ob" data-a="fire"><span>Mode de tir</span><b>${FM[fireMode()]}</b></button>
     <button class="ob" data-a="aj"><span>Saut auto</span><b>${save.aj ? 'oui' : 'non'}</b></button>
-    <button class="ob" data-a="devm"><span>Mode dev</span><b>${save.dev ? 'activé' : 'désactivé'}</b></button>
+    ${save.devOk ? `<button class="ob" data-a="devm"><span>Mode dev</span><b>${save.dev ? 'activé' : 'désactivé'}</b></button>` : ''}
     <button class="ob" data-a="net"><span>Multi</span><b>${netLine()}</b></button>
     ${
       VISIT.on
@@ -221,6 +236,7 @@ function lobMapDraw() {
     }
     ${save.dev && !VISIT.on ? '<button class="ob" data-a="dev"><span>Outils dev</span></button>' : ''}
     <button class="solid" data-a="close">Reprendre</button>`;
+  $('mapVer').onclick = devSecret;
   $('mapOpt')
     .querySelectorAll('button')
     .forEach(

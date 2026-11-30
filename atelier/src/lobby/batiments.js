@@ -194,7 +194,7 @@ function homeDraw() {
     `<div class="srow${v('lit')}" data-k="lit"><span><b>Ton lit</b><small>C'est ici que tu te réveilles quand tu reviens sur ton île.</small></span></div>
 <div class="srow${v('or')}" data-k="or"><span><b>Ton coffre</b><small>Or céleste gagné en partie : ${UPD.maison[1](bLv('maison') || 1)}. Chaque niveau de la Maison en ajoute 10 %.</small></span></div>
 <div class="srow${v('snd')}" data-k="snd"><span><b>Son</b><small>Bruitages du jeu. Le disque du phonographe tourne quand il est activé.</small></span><button class="ghost" data-a="snd">${save.snd === false ? 'Coupé' : 'Activé'}</button></div>
-<div class="srow${v('dev')}" data-k="dev"><span><b>Mode dev</b><small>Raccourcis de test en partie ; ici, tout se pose gratuitement. La lampe de l'établi s'allume quand il est activé.</small></span><button class="ghost" data-a="dev">${save.dev ? 'Activé' : 'Désactivé'}</button></div>
+<div class="srow${v('dev')}" data-k="dev">${save.devOk ? `<span><b>Mode dev</b><small>Raccourcis de test en partie ; ici, tout se pose gratuitement. La lampe de l'établi s'allume quand il est activé.</small></span><button class="ghost" data-a="dev">${save.dev ? 'Activé' : 'Désactivé'}</button>` : `<span><b>L'établi</b><small>Un établi de bois, rien à y régler.</small></span>`}</div>
 <div class="srow${v('flat')}" data-k="flat"><span><b>Remettre l'île à plat</b><small>Efface le relief. Les bâtiments restent en place. La maquette de la table suit le relief de l'île.</small></span><button class="ghost" data-a="flat">${LB.flatArm ? 'Confirmer' : 'Aplanir tout'}</button></div>`;
   $('homeB')
     .querySelectorAll('button[data-a]')
@@ -203,7 +203,7 @@ function homeDraw() {
         (b.onclick = () => {
           const a = b.dataset.a;
           if (a === 'snd') sndToggle();
-          else if (a === 'dev') devToggle();
+          else if (a === 'dev' && save.devOk) devToggle();
           else if (!LB.flatArm) {
             LB.flatArm = true;
           } else {

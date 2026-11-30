@@ -211,13 +211,15 @@ function mapDraw() {
       store();
     }
   );
-  bouton(
-    'Mode dev : <b>' + (save.dev ? 'oui' : 'non') + '</b>' + (save.dev ? ' <small>(outils : bouton DEV sous la mini-carte)</small>' : ''),
-    () => {
-      save.dev = !save.dev;
-      store();
-    }
-  );
+  // V6.3 : depuis le lobby, la ligne « Mode dev » n'est là que si le lobby l'a débloqué (5 touches sur son numéro de version)
+  if (!LOBBY || LOBBY.devOk === true)
+    bouton(
+      'Mode dev : <b>' + (save.dev ? 'oui' : 'non') + '</b>' + (save.dev ? ' <small>(outils : bouton DEV sous la mini-carte)</small>' : ''),
+      () => {
+        save.dev = !save.dev;
+        store();
+      }
+    );
   // V4.2 : la fiche des règles du Guide (regles.js) ; « Retour » y ramène ici
   if (S && S.mode === 'out') bouton('Règles <small>(le Guide)</small>', () => rulesOpen('carte'));
   bouton('Abandonner la partie', () => {

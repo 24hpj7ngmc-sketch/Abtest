@@ -407,9 +407,11 @@ function chezLab(k) {
             ? 'son coupé'
             : 'son activé'
           : k === 'dev'
-            ? save.dev
-              ? 'mode dev activé'
-              : 'mode dev désactivé'
+            ? save.devOk
+              ? save.dev
+                ? 'mode dev activé'
+                : 'mode dev désactivé'
+              : 'rien à y régler'
             : 'son relief, ses bâtiments')
   );
 }

@@ -6,6 +6,8 @@
 3. **L'ancienne fiche du projet** (`FICHE.md`, copie de `claude/ile-jeu-fabrication.md`, écrite à la V2.9 ; ses liens vers les artefacts de l'atelier sont périmés).
 4. **L'histoire du projet entier avant la sortie du jeu** (V1 à V10.8, quand le jeu vivait dans la page du lobby) : l'ancien `docs/HISTORIQUE.md`.
 
+V3.4 (30/11/2026) : retraits choisis par Frédéric : plus de « Boutique du marchand », « Marchand d'esclaves » ni « Règles du jeu » dans les options de la partie.
+
 Ce qui a disparu au ménage du 30/11/2026 : les bancs d'essai d'avant-postes et de bonus (`op_tail*.js`, `pup_tail.js`, `eco_tail.js`, `opsim.sh`, `simall.sh`, `simstrat.py`, chiffres d'équilibre dans le journal ci-dessous), l'outil de couverture (`covhook.js`, `covmerge.js`), `geosig.js`, `runcourse.js` (pose de course : dépendait de la vitesse de la machine, hors série), et les scripts de captures `shotarmes / shotbourse / shotbraise / shotciel / shotcourse / shoten / shotsix / shotsort`. Restent `shot3d.js`, `shothud.js`, `shotath.js`. Dans `git log`, rien n'est perdu.
 
 ---

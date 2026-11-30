@@ -156,20 +156,9 @@ function treeBtn() {
     }
   }
 }
-// les boutons du jeu, sous le sous-menu de l'outil (haut à droite) : Améliorations / Boutique et Règles
+// les boutons du jeu, sous le sous-menu de l'outil (haut à droite) : Améliorations / Boutique (V6.3 : « Règles » n'y est plus, il reste dans la carte)
 function athBoutons() {
-  ath.boutons([
-    { id: 'bTree', nom: btnTree.nom, visible: btnTree.visible, actif: btnTree.actif, sur: () => openTree('run') },
-    {
-      id: 'bRules',
-      nom: 'Règles',
-      visible: !!S && running && guideNear() && S.phase !== 'dead' && S.phase !== 'won' && !S.p.clb && !S.p.zip,
-      actif: true,
-      sur: () => {
-        if (!ov()) rulesOpen('jeu');
-      }
-    }
-  ]);
+  ath.boutons([{ id: 'bTree', nom: btnTree.nom, visible: btnTree.visible, actif: btnTree.actif, sur: () => openTree('run') }]);
 }
 // au début de chaque préparation (et d'une partie) : sous-menu et bouton d'améliorations
 function prepUI() {
@@ -239,7 +228,7 @@ function uiTick(dt) {
       if (etat === 7 || (etat === 3 && S.z.lv[i] < NLV)) dedans++;
     }
   treeBtn();
-  athBoutons(); // Améliorations / Boutique et, à côté du Guide, Règles (regles.js)
+  athBoutons(); // Améliorations / Boutique
   athEcran(dt, phase, dedans);
   // la vie (barre fine du module ; le bouclier de la Soigneuse n'a plus sa barre : il est dans le bandeau d'état des alliés et chez soi dans la vie affichée)
   ath.vie(p.hp, p.hpMax);

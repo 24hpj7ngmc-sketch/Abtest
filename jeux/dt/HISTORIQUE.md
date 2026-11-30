@@ -2,6 +2,9 @@
 
 Ce fichier garde tout ce qui n'a plus besoin d'être lu pour travailler : l'historique version par version (ex-`NOTES.md`, V1.0 à V6.2, avec les mots de Frédéric), l'essentiel des anciens documents de branchement (passation du 20/11 à Claude Fable 5.2, plan de branchement, contrat de nettoyage V4.0, contrat V1.5). `NOTES.md` est la fiche courte à lire d'abord. Les fichiers d'origine (`PASSATION.md`, `BRANCHEMENT.md`, `CONTRAT-NETTOYAGE.md`) restent dans l'historique git.
 
+## V6.3 (30/11/2026)
+Retraits choisis par Frédéric : bouton « Règles » du haut à droite, « Continuer sans fin » et record « Sans fin » (ligne « Et après » des règles aussi) ; ligne « Mode dev » de la carte cachée au lobby tant que `opts.devOk` n'est pas vrai (`DernierToit.accepte` gagne `'devOk'`).
+
 ## A. Décisions de Frédéric qui valent toujours (tirées de la passation du 20/11)
 - Il joue sur son iPhone, dans l'appli Claude (écran 966 × 366, tactile). Réponses en français, courtes, résultat d'abord ; dire franchement ce qui n'a pas été vérifié.
 - « Dernier Toit sur le même moteur que le lobby, comme le reste » ; **« Les mêmes armes de ce mini-jeu, partout »** : les 6 armes de Dernier Toit sont celles du lobby, de L'Île des Cinq et des futurs mini-jeux.

@@ -40,7 +40,7 @@ Tout est facultatif. Une valeur absente ou abîmée est remplacée par le régla
 - `mode` : `'normal' | 'hard'`.
 - `campagne` : `{ el, l }` (type du niveau, rang 1 à 4) ou `null` pour une partie libre. Un niveau se joue avec les règles du mode normal.
 - `tuto` : `true` lance la partie guidée (cœur invincible, règles du mode difficile).
-- `dev` : `true` autorise les outils de développeur dans la carte.
+- `dev` : `true` autorise les outils de développeur dans la carte (depuis le lobby V15.0, vrai seulement une fois le mode dev débloqué par 5 touches sur le numéro de version ; `devOk` donne ce déverrouillage).
 - `bonus.mods` : `{ <héros>: { <arme>: { hDmg: 0.2, … } } }`. Ce que les arbres du lobby apportent à ce héros avec cette arme. Le jeu y ajoute lui-même le **profil de base de l'arme** (cadence, dégâts, portée : c'est lui qui en est maître). Donner les six héros et les six armes : le joueur peut changer d'arme en partie. Seules les valeurs numériques sont lues. **Depuis la V2.1**, l'arbre « Élément des balles » peut porter les six branches à la fois (`eFireR`, `eBurn` Feu ; `eSlow`, `eWave` Eau ; `ePois`, `ePoisD` Nature ; `eKnock`, `eArm` Terre ; `eChain`, `eChainD` Élec ; `ePierce`, `eLift` Vent) : le jeu n'applique que la branche de l'élément de l'arme en main. Zéphyr lit `abCd`, `kLen`, `kPush`, `uDmg`, `uRad`, `uCharge`, `pA` (bases du contrat du lobby).
 - `bonus.prep` : `{ mods: { hDmg, hHp }, noms: ['affûtage +10 %'] }`. Les préparatifs du village. Appliqués à la **première partie** seulement.
 - `bonus.or` : une bourse d'or de départ (5 000 au plus), première partie seulement.

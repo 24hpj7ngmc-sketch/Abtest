@@ -1,6 +1,6 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : fichier `VERSION` (14.8).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : fichier `VERSION` (15.0).
 
 ## 1. Où ça vit
 
@@ -45,7 +45,7 @@ Tout se lance depuis `atelier/`. Environnement : `export NODE_PATH=/opt/npm-tool
 
 Deux séries (toutes depuis `atelier/`, `export NODE_PATH=/opt/npm-tools/node_modules`) :
 
-- **`./vite.sh` — la rapide, ≈ 2 min.** À lancer après chaque changement. Syntaxe (`node --check`), mise en forme prettier, modèles communs identiques (`communs.sh --verifie`), commentaires qui avaleraient du code (`lintcom.py`), puis `runtables` (tables lues dans les jeux), `runarm` (arbres et sauvegarde), `runcamp` (campagne), `runpanneau` (panneaux de portail), `runroles` (rôles, voies, éléments des armes), `runguide`, `runath` (ATH au lobby : outils, sélecteur d'armes, visée, bandeau), `runtoit` (contrat avec Dernier Toit), `runile` (contrat avec L'Île des Cinq : bonus, paie, réglages, retour), `rundeblocage` (places, prix, vieilles sauvegardes), puis seul `runmulti` (multi de base à deux téléphones simulés).
+- **`./vite.sh` — la rapide, ≈ 2 min.** À lancer après chaque changement. Syntaxe (`node --check`), mise en forme prettier, modèles communs identiques (`communs.sh --verifie`), commentaires qui avaleraient du code (`lintcom.py`), puis `runtables` (tables lues dans les jeux), `runarm` (arbres et sauvegarde), `runcamp` (campagne), `runpanneau` (panneaux de portail), `runroles` (rôles, voies, éléments des armes), `runguide`, `runath` (ATH au lobby : outils, sélecteur d'armes, visée, bandeau), `runtoit` (contrat avec Dernier Toit), `runile` (contrat avec L'Île des Cinq : bonus, paie, réglages, retour), `rundeblocage` (places, prix, vieilles sauvegardes), `rundevok` (mode dev caché, déverrouillé par 5 touches sur le numéro de version), puis seul `runmulti` (multi de base à deux téléphones simulés).
 - **`./tout.sh` — la complète, ≈ 9 min.** Pour un gros chantier ou avant de publier un changement de bâtiment, de multi ou d'écran de jeu. Ajoute à la rapide : un test par bâtiment (`runhel` Hall des héros, `runcath`, `runarsenal`, `runmusee`, `runmaison`, `runtaverne`, `runmarchand`, `runmine`, `runelem`), `runarme` (l'arme en main), `runsync`, le multi (`runmq`, `runtoitm`, `runilem`, `runmulti`), puis seuls `node ath/test.js` (l'ATH commun sur sa page d'essai, 218 vérifications) et `runlob` (le lobby entier, appuis chronométrés).
 - `outils/un-test.sh <test>` lance un test et écrit une ligne avec sa durée ; le détail est dans `/tmp/tout-<test>.log`.
 - Les tests des règles et de la partie de chaque mini-jeu vivent dans le dépôt du jeu (`jeux/ile/tests/`, `jeux/dt/tests/`), pas ici.
@@ -74,4 +74,5 @@ Deux séries (toutes depuis `atelier/`, `export NODE_PATH=/opt/npm-tools/node_mo
 - Récompenser le fait de bâtir en avant (or plus loin du cœur) : proposé en V7.9, pas de réponse.
 - 20 vagues en mode normal (passer à 15 = `BALN.waves`) : s'il les trouve trop longues.
 - Les bots n'utilisent pas le marchand ; les invités ne voient ni les bots ni le navire surprise.
+- V15.0 (30/11, retraits choisis par Frédéric) : le mode dev est caché ; **5 touches rapides (moins de 3 s) sur le numéro de version**, dans les réglages de la carte, le débloquent (toast « Mode dev débloqué ») et 5 autres le recachent. Champ `save.devOk` (`interface/progression.js` ; une sauvegarde sans `devOk` charge `dev` coupé) ; sans lui, ni la ligne « Mode dev » de la carte et de l'établi, ni « Outils dev » ; les jeux reçoivent `devOk` (Dernier Toit, `opts.devOk`) ou `dev` (L'Île, vrai seulement si débloqué). Les tests qui se servent du dev posent `save.devOk`. Test : `runmaison`, `rundeblocage` et `tests/rundevok.js`.
 - Ménage du 30/11 : la liste de ce qui ne sert plus à l'écran est dans `/home/claude/menage/candidats-lobby.md` ; Frédéric choisit ce qui est retiré.

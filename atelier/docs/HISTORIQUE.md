@@ -4,6 +4,9 @@ Ce fichier garde, version par version, ce que Frédéric a demandé, ce qui a é
 **Depuis la V11.1 la page du lobby ne contient plus la partie de L'Île des Cinq** : les règles, l'affichage et le HUD dont parlent les versions ci-dessous (`step`, `newSim`, `BAL`, `drawWave`…) vivent dans l'atelier du jeu ; ici il ne reste que le lobby. Les V10.8, V11.0 et V11.1 sont racontées dans `NOTES.md`.
 **Les noms de fichiers cités avant la V10.8 (`tpl.html`, `lobby.js`, `scene.js`, `paysage.js`, `sound.js`, tests à la racine) datent d'avant le grand rangement** : le code est maintenant sous `src/` (voir `src/LISEZMOI.md`), les tests sous `tests/`, les outils sous `outils/`. Pour retrouver un passage, chercher le nom de la fonction : `grep -rn "nomDeFonction" src/`.
 
+## V15.0 (30/11/2026) — retraits en jeu
+- Mode dev caché : 5 touches rapides sur le numéro de version de la carte (`save.devOk`, toast « Mode dev débloqué » / « Mode dev caché ») ; L'Île des Cinq V3.4 (options de la partie sans Boutique, Marchand d'esclaves, Règles du jeu), Dernier Toit V6.3 (plus de « Règles » en haut à droite, plus de « Continuer sans fin » ni de record « Sans fin »).
+
 ## Documents de demande retirés au ménage du 30/11/2026 (tous exécutés, leur texte est dans git avant ce commit)
 - `DEMANDE-DT.md` (21 à 23/11) : demande à Dernier Toit de se raccorder au lobby (contrat `LOBBY.md`, un fichier livré, paie, bonus, retour).
 - `DEMANDE-DT-MULTI.md` (23/11) : demande à Dernier Toit le multi sur le toit (le lobby fait le facteur : états publiés, `pairs`).

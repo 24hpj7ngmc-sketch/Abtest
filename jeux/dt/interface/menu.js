@@ -281,8 +281,7 @@ function showStart() {
     showStart();
   };
   $('sKpi').innerHTML =
-    `<span><small>Argent</small><b style="color:var(--gold)">${fmt(save.cash)} $</b></span><span><small>Meilleur jour</small><b>${bestOf()} / 10</b></span><span><small>Parties</small><b>${save.runs}</b></span><span><small>Sauvetages</small><b>${save.won || 0}</b></span>` +
-    (save.bestEnd ? `<span><small>Sans fin</small><b>jour ${save.bestEnd}</b></span>` : '');
+    `<span><small>Argent</small><b style="color:var(--gold)">${fmt(save.cash)} $</b></span><span><small>Meilleur jour</small><b>${bestOf()} / 10</b></span><span><small>Parties</small><b>${save.runs}</b></span><span><small>Sauvetages</small><b>${save.won || 0}</b></span>`;
   const reprise = jourReprise();
   $('sDays').innerHTML = reprise > 1 ? '<small style="color:var(--mute)">Tu reprends au jour ' + reprise + '</small>' : '';
 }
@@ -334,7 +333,7 @@ function showEnd(won) {
         : won && LOBBY
           ? "L'hélicoptère t'a sorti de là après 10 jours : niveau fini. Retourne au lobby pour lancer le rang suivant."
           : won
-            ? "L'hélicoptère t'a sorti de là après 10 jours. La ville, elle, n'a pas fini de grouiller : tente la partie sans fin."
+            ? "L'hélicoptère t'a sorti de là après 10 jours."
             : S.endless
               ? "Tu as tenu jusqu'au jour " + jour + '. Améliore-toi et recommence.'
               : "La horde t'a eu au jour " + jour + '. Ton argent est gardé : améliore-toi et repars.';
@@ -355,15 +354,7 @@ function showEnd(won) {
     el.onclick = action;
     $('eBtns').appendChild(el);
   };
-  // V5.9 : au lobby, le jour 10 tenu finit le niveau : seulement « Retour au lobby » (et l'arbre), pas de partie sans fin ni de « Rejouer »
-  if (won && !LOBBY)
-    bouton(
-      'Continuer sans fin',
-      () => {
-        newGame(11, true);
-      },
-      'ghost'
-    );
+  // V5.9 : au lobby, le jour 10 tenu finit le niveau : seulement « Retour au lobby » (et l'arbre), pas de « Rejouer » ; V6.3 : plus de « Continuer sans fin »
   // V5.9 : « Rejouer » reprend au jour où la partie s'est arrêtée (jourReprise)
   const reprise = jourReprise();
   const rejouer = paie ? 'Repartir plus fort' : 'Rejouer';

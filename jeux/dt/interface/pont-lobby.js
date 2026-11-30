@@ -131,7 +131,7 @@ const DernierToit = (() => {
     ARMES: ['fusil', 'pistolet', 'assaut', 'sniper', 'pompe', 'lance'],
     HEROS: ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'],
     // les options et bonus que le jeu sait lire (le lobby règle sa conduite sur cette liste)
-    accepte: ['rang', 'argent', 'heros', 'balles', 'niveaux', 'multi', 'elementArme', 'voie', 'elHeros', 'armes'],
+    accepte: ['rang', 'argent', 'heros', 'balles', 'niveaux', 'multi', 'elementArme', 'voie', 'elHeros', 'armes', 'devOk'],
     ouvrir,
     fermer,
     pairs,

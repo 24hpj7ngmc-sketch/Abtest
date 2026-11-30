@@ -1,4 +1,4 @@
-# Dernier Toit — fiche de reprise (V6.2, ménage du 30/11/2026)
+# Dernier Toit — fiche de reprise (V6.3, 30/11/2026)
 
 À lire en 5 minutes. L'historique version par version, les décisions anciennes et les vieux contrats sont dans `HISTORIQUE.md`. Plan des dossiers : `ARCHITECTURE.md` ; contrat avec le lobby : `LOBBY.md` ; multi : `MULTI.md` ; guides par dossier : `regles/`, `affichage/`, `interface/` `LISEZMOI.md`.
 
@@ -39,6 +39,9 @@ Tower defense à la 1re personne, joué sur iPhone (paysage, 966 × 366 dans l'a
 - Multi : à plusieurs, l'invité n'achète pas (caisse et arbre de l'hôte) ; seul l'hôte débloque le rang suivant au lobby.
 - Le lobby ne doit jamais toucher `localStorage['dernier-toit-v1']`.
 - Nombreuses mentions de version (`V4.8 : …`) dans le code : utiles pour retrouver l'origine d'une règle dans `HISTORIQUE.md`.
+
+## V6.3 (retraits choisis par Frédéric)
+- Plus de bouton « Règles » en haut à droite (la ligne « Règles » de la carte et le Guide sur le toit restent). Plus de « Continuer sans fin » après le jour 10 ni de record « Sans fin » au menu (le champ `sansFin` du message `fin` reste, toujours faux ; « Ils arrivent » est intact). Au lobby, la ligne « Mode dev » de la carte n'est là que si `opts.devOk` est vrai, sinon le mode dev est coupé dans le cadre ; la page seule garde son mode dev. Test : `tests/retraitstest.js`.
 
 ## Jamais vérifié
 Le vrai three.js r128 sur iPhone et la fluidité avec 1 500 zombies ; la sensation de jeu réelle (immeuble rectangle, équilibre des tourelles) ; le multi sur un vrai réseau entre deux téléphones ; les sons à l'oreille ; itch.io (iframe dans iframe).

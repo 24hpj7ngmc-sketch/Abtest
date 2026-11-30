@@ -43,11 +43,13 @@ DernierToit.ouvert;   // vrai tant que le jeu est affiché : mettre en pause la 
 DernierToit.fermer(); // retirer le jeu sans attendre le joueur (aucun « fin » n'est envoyé pour une partie en cours)
 ```
 
+`opts.devOk` (V6.3) : `true` seulement si le joueur a débloqué le mode dev au lobby (5 touches sur le numéro de version) ; sinon la ligne « Mode dev » de la carte est cachée et le mode dev coupé dans le cadre. Absent : comme faux.
+
 `fin(m)` : `{ dt: 'fin', victoire, jour, tues, fuyards, argent, sansFin, raison, heros, arme }`
 - `victoire` : secouru au jour 10 ; `raison` : `'secouru'`, `'ville'` (trop de fuyards), `'envahi'` (le joueur est tombé), `'abandon'` ;
 - `jour` : jour atteint ; `tues` : zombies tués ; `fuyards` : zombies échappés ; `argent` : dollars gagnés dans la partie (la monnaie
   propre à Dernier Toit, gardée par le jeu pour l'arbre de l'immeuble) ;
-- `sansFin` : partie sans fin (après une victoire, « Continuer sans fin » lance une nouvelle partie, qui enverra son propre `fin`) ;
+- `sansFin` : toujours faux depuis la V6.3 (plus de « Continuer sans fin » ; le champ reste pour ne pas casser le contrat) ;
 - « Rejouer » à l'écran de fin relance une partie dans l'iframe : un `fin` par partie, à récompenser chacun.
 
 ## V6.2 : l'écran de jeu sur le modèle commun ATH (le contrat ne change pas)

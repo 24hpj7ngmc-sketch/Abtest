@@ -1,4 +1,4 @@
-# L'Île des Cinq — notes de travail (V3.3)
+# L'Île des Cinq — notes de travail (V3.4)
 
 Fiche courte, à lire en 5 minutes. Tout l'historique (ce qui a été demandé et fait, version par version, avec les mesures et les « non vérifié ») est dans `HISTORIQUE.md`. Le contrat avec le lobby est dans `LOBBY.md`. Le détail fichier par fichier du code est dans `src/LISEZMOI.md`.
 
@@ -30,6 +30,8 @@ Tout se lance **depuis `jeux/ile/`**. Environnement : `export NODE_PATH=/opt/npm
 - Captures : `HUD=1 node tests/shot3d.js test3d.html shots3d/v terre world` (scènes : world, towers, enemies, boss, hands) ; l'écran de jeu à la taille de son téléphone : `node tests/shothud.js shots/hud-` (« safari » 840 × 333 = la page itch.io dans Safari ; « app » 844 × 390) ; `tests/shotath.js` (ATH commun, paysage).
 - **Règles inchangées ?** `tests/sim-ref.out` doit sortir identique. À refaire (`node $ILE_TMP/sim_new.js > tests/sim-ref.out` après `python3 outils/simbal.py`) seulement quand un changement de règles est voulu, et le dire dans `HISTORIQUE.md`.
 - Livrer une version : monter `VERSION`, `./tout.sh` à 0 raté, mettre à jour `LOBBY.md` si le contrat a bougé et ces notes, pousser sur `main` (règle du projet), puis prévenir que le lobby doit recoller `ile-pour-lobby.js` (et `LOBBY.md`) dans `atelier/ile/`.
+
+- **V3.4** : les options de la partie n'ont plus « Boutique du marchand », « Marchand d'esclaves » ni « Règles du jeu » (ils restent dans la barre du haut et la vue du ciel). Les « Outils dev » n'apparaissent que si le lobby envoie `dev` vrai, ce qu'il ne fait qu'après le déverrouillage (5 touches sur le numéro de version, lobby V15.0). Test : `tests/runjeu.js`.
 
 ## 4. Comment le jeu parle au lobby (détail : `LOBBY.md`)
 - Le jeu lit `window.ILE_LOBBY` (posé par le pont avant tout script) : héros, arme, mode, campagne, bonus, réglages, barème, multi, `armes` (places), `ouverts` / `maitrise` (Hall des éléments), `voie`, `elHeros`. Dans le code : `LOBBY` (`interface/base.js`).

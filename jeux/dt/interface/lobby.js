@@ -57,6 +57,8 @@ function lobbyPret() {
   bonusLobby = LOBBY.bonus && typeof LOBBY.bonus === 'object' ? LOBBY.bonus : null;
   rangLobby = Math.max(1, Math.min(4, Math.round(+LOBBY.rang) || 1));
   lobbyEncoche(LOBBY.encoche);
+  // V6.3 : le mode dev reste caché tant que le lobby ne l'a pas débloqué (devOk) : sans lui, jamais de mode dev dans le cadre
+  if (LOBBY.devOk !== true) save.dev = false;
   $('eMenu').textContent = 'Retour au lobby';
   // V5.9 : le jour de départ est celui où la dernière partie de ce rang s'est arrêtée (jourReprise, menu.js) ; opts.jour n'est plus lu
   newGame(jourReprise());

@@ -33,6 +33,7 @@ const path = require('path');
     g.vilDemo();
     g.save.snd = true;
     g.save.dev = false;
+    g.save.devOk = true;
     for (const v of document.querySelectorAll('.veil')) v.hidden = true;
   });
   // se poser à un point du repère de la Maison (la porte côté +Z), regarder vers un autre ; « tenir » rejoue la pose à chaque image

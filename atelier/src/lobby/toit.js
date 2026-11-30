@@ -175,6 +175,7 @@ function toitGo(el) {
         elementArme: wEl(w, el),
         // V14.1 (Dernier Toit V5.x) : les armes que le joueur possède, les seules qu'il peut prendre en main sur le toit
         armes: A.slice(),
+        devOk: save.devOk === true,
         voie: voieOf(el) ? { id: voieOf(el), nom: VOIES[el][voieOf(el)].n } : null
       },
       net.room ? { multi: { nom: LN.nm, depuis: LN.tt, max: dnMax() } } : {}

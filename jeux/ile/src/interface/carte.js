@@ -15,7 +15,7 @@ function quitGame() {
 function drawOpt(force) {
   const nm = sim.mode === 'normal',
     na = sim.towers.filter(t => t.auto).length,
-    sig = [sim.mode, sim.autoNew, na, sim.towers.length, fireMode(), sim.wave, sim.pts, net.n, quitArm].join();
+    sig = [sim.mode, sim.autoNew, na, sim.towers.length, fireMode(), sim.wave, net.n, quitArm].join();
   if (sig === optSig && !force) return;
   optSig = sig;
   $('mapOpt').innerHTML =
@@ -26,9 +26,6 @@ function drawOpt(force) {
       : '') +
     `<button class="ob" data-a="fire"><span>Mode de tir</span><b>${FM[fireMode()]}</b></button>
       <button class="ob" data-a="aj"><span>Saut auto</span><b>${save.aj ? 'oui' : 'non'}</b></button>
-      <button class="ob" data-a="grid"><span>Boutique du marchand</span><b>${sim.pts} pts</b></button>
-      <button class="ob" data-a="hire"><span>Marchand d'esclaves</span><b>${hiredOf(sim).length} / ${HIREMAX}</b></button>
-      <button class="ob" data-a="rules"><span>Règles du jeu</span></button>
       ${save.dev ? '<button class="ob" data-a="dev"><span>Outils dev</span></button>' : ''}
       <button class="ob warn" data-a="quit"><span>${quitArm ? 'Appuie encore pour confirmer' : 'Abandonner la partie'}</span></button>`; // « Reprendre » est en haut (audit écran n° 12 : en bas, il sortait de l'écran)
   $('mapOpt')
@@ -47,23 +44,6 @@ function drawOpt(force) {
           } else if (a === 'aj') {
             save.aj = !save.aj;
             persist();
-          } else if (a === 'hire') {
-            if (cielOn())
-              CIEL_BOUTIQUES[1].f(); // depuis le ciel, on n'a pas à marcher jusqu'à l'étal
-            else hireOpen();
-            return;
-          } else if (a === 'rules') {
-            $('mapV').hidden = true;
-            rulesShow();
-            return;
-          } else if (a === 'grid') {
-            if (!shopNear && !cielOn()) {
-              toast("Le marchand t'attend près du cœur");
-              return;
-            }
-            $('mapV').hidden = true;
-            openTree();
-            return;
           } else if (a === 'dev') {
             $('mapV').hidden = true;
             $('devP').hidden = false;

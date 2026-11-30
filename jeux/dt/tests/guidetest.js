@@ -1,6 +1,6 @@
 // V4.2 : le Guide « Règles » (interface/regles.js, affichage/guide.js) : le même personnage qu'au lobby, sur le toit près du départ.
 // Vérifie : il est sur le toit en « Ils s'échappent » (à une place libre) et absent en « Ils arrivent » ; il se tourne vers le joueur proche ;
-// le bouton « Règles » apparaît près de lui et pas loin de lui ; la fiche s'ouvre avec ses 5 onglets dans l'ordre, chacun avec des lignes,
+// plus de bouton « Règles » en haut à droite (V6.3) ; la fiche s'ouvre avec ses 5 onglets dans l'ordre, chacun avec des lignes,
 // et tient sur l'écran ; la partie est en pause pendant la fiche et reprend à « Retour » ; la ligne « Règles » de la grande carte ;
 // le « Tuto pas à pas » ; les gains du lobby (page lancée depuis le lobby) ; aucune erreur de page.
 // Captures : shots/guide-depart.png (le Guide vu du départ), shots/guide-fiche.png (la fiche ouverte).
@@ -106,7 +106,7 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
     !libre.boites.length && libre.tourelle > 2.2 && libre.tyro > 3 && libre.boutique > 5 && libre.helico > 6 && libre.bord > 2,
     JSON.stringify(libre)
   );
-  T('au départ (à plus de 3,5 m) : pas de bouton « Règles »', !(await vis('#bRules')));
+  T('V6.3 : plus de bouton « Règles » en haut à droite (le Guide et la ligne de la carte restent)', !(await p.$('#bRules')));
 
   // ---- il se tourne vers le joueur proche, pas vers celui qui est loin
   // (le moteur d'aperçu tourne lentement : on attend en temps de jeu, pas en temps réel)
@@ -139,26 +139,17 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
   await attends(1.5);
   T('pas vers celui qui est à plus de 15 m', Math.abs((await p.evaluate(() => G.guideYaw)) - avant) < 1e-6);
 
-  // ---- le bouton « Règles » : près de lui seulement
+  // ---- V6.3 : le bouton « Règles » en haut à droite n'existe plus, même à côté du Guide (la fiche s'ouvre par la carte)
   await place(GP.x + 1.2, GP.z + 1.8);
   await p.waitForTimeout(400);
-  T('à côté du Guide : « Règles » en haut à droite', (await vis('#bRules')) && (await p.textContent('#bRules')).trim() === 'Règles');
-  const bb = await (await p.$('#bRules')).boundingBox();
-  T('placé comme « Boutique » (haut à droite)', bb.x > 650 && bb.y < 130, JSON.stringify(bb));
-  await place(GP.x + 3.2, GP.z + 1.6);
-  await p.waitForTimeout(300);
-  T('à 3,6 m : plus de bouton', !(await vis('#bRules')));
-  await place(GP.x + 1, GP.z + 1.5);
-  await p.evaluate(() => (__dt.S.p.y = H - 3.8));
-  await p.waitForTimeout(300);
-  T("à l'étage du dessous, sous le Guide : pas de bouton", !(await vis('#bRules')));
+  T('à côté du Guide : toujours pas de bouton « Règles »', !(await p.$('#bRules')));
 
   // ---- la fiche : 5 onglets dans l'ordre, des lignes partout, pause, Retour
   await place(GP.x + 1, GP.z + 1.5, -0.1);
   await p.waitForTimeout(400);
-  await p.tap2('#bRules');
+  await p.evaluate(() => rulesOpen('jeu'));
   await p.waitForTimeout(400);
-  T('toucher « Règles » ouvre la fiche', await vis('#guideV'));
+  T('« Règles » ouvre la fiche', await vis('#guideV'));
   T('titre « Règles · Dernier Toit »', (await p.textContent('#guT')) === 'Règles · Dernier Toit');
   const noms = await p.$$eval('#guTabs .tchip', l => l.map(e => e.textContent));
   T('5 onglets dans cet ordre : ' + ONGLETS.join(' · '), JSON.stringify(noms) === JSON.stringify(ONGLETS), noms.join(' · '));
@@ -192,8 +183,8 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
     /^La ville/.test(textes[1][0]) && /8 secondes/.test(textes[1][1]) && /^Rien n'est perdu/.test(textes[1][2])
   );
   T(
-    'Le but : 10 jours, hélicoptère, sans fin',
-    textes[0].join(' ').includes('10 jours') && textes[0].join(' ').includes('hélicoptère') && textes[0].join(' ').includes('sans fin')
+    'Le but : 10 jours, hélicoptère, plus de « sans fin » (V6.3)',
+    textes[0].join(' ').includes('10 jours') && textes[0].join(' ').includes('hélicoptère') && !textes[0].join(' ').includes('sans fin')
   );
   T('hors lobby : la ligne « Depuis le lobby »', textes[4].length === 2 && textes[4][1].startsWith('Depuis le lobby'));
   const t0 = await p.evaluate(() => [__dt.S.t, running, G.time]);
@@ -227,7 +218,7 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
   // ---- le tuto pas à pas : proposé au jour 1 avant de lancer le jour, quand il n'est pas déjà en cours
   await place(GP.x + 1, GP.z + 1.5);
   await p.waitForTimeout(300);
-  await p.tap2('#bRules');
+  await p.evaluate(() => rulesOpen('jeu'));
   await p.waitForTimeout(300);
   T(
     'jour 1, avant de lancer le jour : « Tuto pas à pas » proposé',
@@ -240,14 +231,13 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
     !(await vis('#guideV')) && (await p.evaluate(() => running)) && (await p.textContent('#toast')).startsWith('Mode fuite'),
     await p.textContent('#toast')
   );
-  await p.tap2('#bRules');
+  await p.evaluate(() => rulesOpen('jeu'));
   await p.waitForTimeout(300);
   T('pendant le tuto : plus proposé', !(await vis('#guA')));
   await p.tap2('#guX');
   await p.evaluate(() => __dt.startDay(__dt.S));
   await p.waitForTimeout(300);
-  T('pendant le jour : « Règles » est toujours là', await vis('#bRules'));
-  await p.tap2('#bRules');
+    await p.evaluate(() => rulesOpen('jeu'));
   await p.waitForTimeout(300);
   T('… mais plus de tuto (le jour est lancé)', (await vis('#guideV')) && !(await vis('#guA')));
   await p.tap2('#guX');
@@ -261,7 +251,7 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
   });
   await place(GP.x + 1, GP.z + 1.5);
   await p.waitForTimeout(400);
-  await p.tap2('#bRules');
+  await p.evaluate(() => rulesOpen('jeu'));
   await p.waitForTimeout(300);
   T('première partie du mode (le tuto est en cours) : pas proposé', (await vis('#guideV')) && !(await vis('#guA')));
   await p.tap2('#guX');
@@ -276,7 +266,7 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
   await place(GP.x + 1, GP.z + 1.5);
   await p.waitForTimeout(500);
   T('Ils arrivent : pas de Guide', !(await p.evaluate(() => G.guide.visible || G.guideLab.visible)));
-  T('Ils arrivent : pas de bouton « Règles » à sa place', !(await vis('#bRules')));
+  T('Ils arrivent : pas de bouton « Règles »', !(await p.$('#bRules')));
   await p.evaluate(() => openMap());
   T('Ils arrivent : pas de ligne « Règles » sur la carte', !(await p.$('#mapOpt button:has-text("Règles")')));
   await p.evaluate(() => (document.getElementById('mapV').hidden = true));

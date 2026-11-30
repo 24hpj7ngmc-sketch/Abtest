@@ -22,7 +22,9 @@ const {chromium}=require('playwright');const path=require('path');
   ok('les cartes de héros sont les mêmes aux deux portails, chacune avec son portrait chargé',r.a===r.b&&r.a.split(' ; ').length===6&&r.a.split(' ; ').every(c=>c.startsWith('IMG.hpic,B.,EM.,SMALL.kit,SMALL.pts|100')),r.a.slice(0,120));
   ok('même ordre dans les deux menus : arme, son élément, héros, niveaux, bouton',/sArms>sWel>Choisis ton héros>sGrid>Campagne>sCamp/.test(r.oa)&&/dtArms>dtWel>Choisis ton héros>dtGrid>Campagne>dtRang/.test(r.ob)&&r.oa.endsWith('sGo')&&r.ob.endsWith('dtGo'),[r.oa,r.ob]);}
  await G(()=>{document.getElementById('mini').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));});await p.waitForTimeout(700);
- ok('carte : Son, Mode de tir, Saut auto, Mode dev, Multi',await G(()=>['snd','fire','aj','devm','net'].every(a=>document.querySelector('#mapOpt [data-a='+a+']'))));
+ ok('carte : Son, Mode de tir, Saut auto, Multi (pas de Mode dev tant qu\'il n\'est pas débloqué)',await G(()=>['snd','fire','aj','net'].every(a=>document.querySelector('#mapOpt [data-a='+a+']'))&&!document.querySelector('#mapOpt [data-a=devm]')));
+ await G(()=>{for(let i=0;i<5;i++)document.getElementById('mapVer').click();});await p.waitForTimeout(150);
+ ok('carte : 5 touches sur la version montrent Mode dev',await G(()=>!!document.querySelector('#mapOpt [data-a=devm]')));
  const L=[];for(let i=0;i<3;i++){await tap('#mapOpt [data-a=fire]');L.push((await sv()).fire+'/'+await G(()=>document.querySelector('#mapOpt [data-a=fire] b').textContent));}
  ok('carte : le mode de tir tourne entre les trois et se garde',L.join(' ')==='btn/bouton auto/100 % auto cible/auto sur cible',L);
  await tap('#mapOpt [data-a=snd]');ok('carte : le son se coupe',(await sv()).snd===false&&await G(()=>document.querySelector('#mapOpt [data-a=snd] b').textContent==='coupé'));await tap('#mapOpt [data-a=snd]');
