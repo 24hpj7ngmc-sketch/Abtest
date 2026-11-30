@@ -5,7 +5,9 @@
 // gueule ouverte aux dents en zigzag, yeux en amande plissés de colère, cicatrice cousue de chaque côté de la tête,
 // aileron sur le crâne, nageoire de nuque, grandes nageoires pectorales comme des ailes (elles battent doucement).
 // Environ 2,45 m de haut avec l'aileron (le joueur : 1,70 m). Couleurs de l'eau (K.EL.eau).
-// Fait pour le mode Retoucher : peu de pièces, chacune avec de vrais points (anneaux de 6 à 8 points),
+// Lissé à la demande du dessinateur (30/11) : coins des anneaux et bords arrondis (adoucir, couper), ombrage lisse
+// avec arêtes vives au-delà de 60° (comme le lissage automatique de Blender) ; les dents restent en facettes franches.
+// Fait pour le mode Retoucher : peu de pièces, chacune avec de vrais points,
 // les pièces de gauche et de droite en miroir exact (le bouton Miroir les retrouve).
 // =====================================================================================================================
 {
@@ -21,9 +23,11 @@
   };
   const moy = L => vSc(L.reduce(vAdd, [0, 0, 0]), 1 / L.length);
   // une forme libre : des triangles [a, b, c, dehors] en coordonnées du modèle, ramenés autour de l'ancre o ;
-  // chaque triangle est retourné s'il le faut pour regarder vers « dehors » ; les triangles plats sont oubliés
-  const forme = (o, T) => {
-    const v = [];
+  // chaque triangle est retourné s'il le faut pour regarder vers « dehors » ; les triangles plats sont oubliés.
+  // lisse : normales lisses (moyenne des faces voisines qui font moins de 60° avec elle), sinon facettes franches
+  const forme = (o, T, lisse) => {
+    const v = [],
+      F = [];
     for (const t of T) {
       let a = t[0],
         b = t[1],
@@ -35,18 +39,62 @@
         b = c;
         c = q;
       }
+      F.push([a, b, c]);
       for (const p of [a, b, c]) v.push(p[0] - o[0], p[1] - o[1], p[2] - o[2]);
     }
-    return { v, n: null };
+    if (!lisse) return { v, n: null };
+    const cle = p => p.map(x => Math.round(x * 1e4)).join(','),
+      fn = F.map(f => vX(vSub(f[1], f[0]), vSub(f[2], f[0]))),
+      un = fn.map(vN),
+      voisins = new Map(),
+      n = [];
+    F.forEach((f, i) =>
+      f.forEach(p => {
+        const k = cle(p);
+        if (!voisins.has(k)) voisins.set(k, []);
+        voisins.get(k).push(i);
+      })
+    );
+    F.forEach((f, i) =>
+      f.forEach(p => {
+        let m = [0, 0, 0];
+        for (const j of voisins.get(cle(p))) if (vDot(un[i], un[j]) > 0.5) m = vAdd(m, fn[j]);
+        n.push(...vN(m));
+      })
+    );
+    return { v, n };
+  };
+  // arrondit une suite de points (ou d'anneaux) : chaque point devient deux points, pris à la fraction f vers ses deux
+  // voisins. fermée : la suite boucle ; ouverte : les deux bouts restent. garde : les rangs des points qui restent pointus
+  const mel = (a, b, t) =>
+    typeof a[0] === 'number' ? a.map((x, k) => x + (b[k] - x) * t) : a.map((p, k) => mel(p, b[k], t));
+  const couper = (L, f, fermee, garde = []) => {
+    const n = L.length,
+      out = [];
+    L.forEach((p, i) => {
+      if ((!fermee && (i === 0 || i === n - 1)) || garde.includes(i)) out.push(p);
+      else out.push(mel(p, L[(i + n - 1) % n], f), mel(p, L[(i + 1) % n], f));
+    });
+    return out;
+  };
+  // adoucit une enveloppe : les coins de chaque anneau arrondis (tours fois), puis les bords des deux bouts
+  const adoucir = (R, f, tours) => {
+    let A = R;
+    for (let t = 0; t < tours; t++) A = A.map(r => couper(r, f, true));
+    const bout = r => {
+      const c = moy(r);
+      return r.map(() => c);
+    };
+    return couper([bout(A[0]), ...A, bout(A[A.length - 1])], f, false);
   };
   // enveloppe : des anneaux convexes de points (même nombre, même sens), fermée aux deux bouts. Renvoie [ancre, forme]
-  const enveloppe = R => {
+  const enveloppe = (R, lisse) => {
     const C = R.map(moy),
       o = moy(C),
       T = [],
       n = R[0].length;
     for (let i = 0; i < R.length - 1; i++) {
-      const m = vSc(vAdd(C[i], C[i + 1]), 0.5);
+      const m = Math.hypot(...vSub(C[i], C[i + 1])) < 1e-6 ? o : vSc(vAdd(C[i], C[i + 1]), 0.5);
       for (let k = 0; k < n; k++) {
         const a = R[i][k],
           b = R[i][(k + 1) % n],
@@ -63,11 +111,22 @@
         dir = vSub(C[q[0]], C[q[1]]);
       for (let k = 1; k < n - 1; k++) T.push([A[0], A[k], A[k + 1], dir]);
     }
-    return [o, forme(o, T)];
+    return [o, forme(o, T, lisse)];
   };
   // lame : un contour P (en étoile autour du centre c), épais de e[i] à chaque point et de ec au centre, l'épaisseur
-  // portée par la normale N. Sert aux nageoires (tranchantes au bord) et aux yeux (bombés). Renvoie [ancre, forme]
-  const lame = (P, e, c, ec, N) => {
+  // portée par la normale N. Sert aux nageoires (tranchantes au bord) et aux yeux (bombés). Renvoie [ancre, forme].
+  // o.f : contour arrondi (sauf les pointes o.garde) ; o.lisse : ombrage lisse
+  const lame = (P, e, c, ec, N, o = {}) => {
+    if (o.f) {
+      const Q = couper(
+        P.map((p, i) => [p[0], p[1], p[2], e[i]]),
+        o.f,
+        true,
+        o.garde
+      );
+      P = Q.map(q => [q[0], q[1], q[2]]);
+      e = Q.map(q => q[3]);
+    }
     N = vN(N);
     const h = (p, t, s) => vAdd(p, vSc(N, (s * t) / 2)),
       T = [],
@@ -84,7 +143,7 @@
         dh = vSub(moy([P[i], P[j]]), c);
       T.push([c1, a1, b1, N], [c2, b2, a2, Nm], [a1, b1, b2, dh], [a1, b2, a2, dh]);
     }
-    return [c, forme(c, T)];
+    return [c, forme(c, T, o.lisse)];
   };
   // un contour (u, v) posé dans le plan d'axes U et V autour du point A
   const plan = (A, U, V, L) => L.map(q => vAdd(A, vAdd(vSc(U, q[0]), vSc(V, q[1]))));
@@ -170,23 +229,29 @@
       anneauY(1.18, -0.06, 0.38, 0.34),
       anneauY(1.42, -0.06, 0.3, 0.28)
     ];
-    poser(B, enveloppe(corps), {
-      c: K.mix(P.dark, P.main, 0.5),
-      c2: peau,
-      jit: 0.04
-    });
+    const doux = { flat: false, jit: 0 };
+    poser(
+      B,
+      enveloppe(adoucir(corps, 0.25, 1), true),
+      Object.assign({ c: K.mix(P.dark, P.main, 0.5), c2: peau }, doux)
+    );
     // le ventre clair, un peu en avant du tronc
     poser(
       B,
       enveloppe(
-        [
-          [0.34, -0.15, 0.13, 0.12],
-          [0.55, -0.14, 0.2, 0.2],
-          [0.88, -0.1, 0.29, 0.29],
-          [1.12, -0.07, 0.3, 0.32]
-        ].map(q => anneauY(q[0], q[1] + q[3] * 0.34, q[2] * 0.62, q[3] * 0.72))
+        adoucir(
+          [
+            [0.34, -0.15, 0.13, 0.12],
+            [0.55, -0.14, 0.2, 0.2],
+            [0.88, -0.1, 0.29, 0.29],
+            [1.12, -0.07, 0.3, 0.32]
+          ].map(q => anneauY(q[0], q[1] + q[3] * 0.34, q[2] * 0.62, q[3] * 0.72)),
+          0.25,
+          1
+        ),
+        true
       ),
-      { c: P.light, c2: ventre, jit: 0.03 }
+      Object.assign({ c: P.light, c2: ventre }, doux)
     );
 
     // --- la tête : un gros bloc, museau plat devant, coins avant taillés (les yeux y sont posés)
@@ -197,16 +262,23 @@
       anneauT(0.58, [0.18, 1.93, 0.44, 1.78, 0.43, 1.47, 0.38, 1.42]),
       anneauT(0.8, [0.1, 1.84, 0.19, 1.78, 0.22, 1.46, 0.22, 1.42])
     ];
-    poser(B, enveloppe(tete), { c: peau, c2: dos, jit: 0.04 });
+    poser(B, enveloppe(adoucir(tete, 0.22, 2), true), Object.assign({ c: peau, c2: dos }, doux));
     // la mâchoire du bas, claire, en V sous la gueule (le menton pointe vers le bas)
     poser(
       B,
-      enveloppe([
-        anneauM(-0.02, [0.4, 1.3, 0.33, 1.19, 0.14, 1.1]),
-        anneauM(0.55, [0.41, 1.27, 0.32, 1.12, 0.12, 1.01]),
-        anneauM(0.79, [0.22, 1.27, 0.18, 1.14, 0.07, 1.07])
-      ]),
-      { c: P.light, c2: ventre, jit: 0.03 }
+      enveloppe(
+        adoucir(
+          [
+            anneauM(-0.02, [0.4, 1.3, 0.33, 1.19, 0.14, 1.1]),
+            anneauM(0.55, [0.41, 1.27, 0.32, 1.12, 0.12, 1.01]),
+            anneauM(0.79, [0.22, 1.27, 0.18, 1.14, 0.07, 1.07])
+          ],
+          0.2,
+          2
+        ),
+        true
+      ),
+      Object.assign({ c: P.light, c2: ventre }, doux)
     );
     // le fond de la gueule, sombre
     const fond = (z, w) => [
@@ -253,9 +325,10 @@
         [0.12, 0.07, 0.03, 0, 0.02, 0.05, 0.12],
         [0, 2.02, 0.06],
         0.13,
-        [1, 0, 0]
+        [1, 0, 0],
+        { f: 0.25, garde: [3], lisse: true }
       ),
-      { c: dos, c2: K.mix(P.dark, P.light, 0.35), jit: 0.04 }
+      Object.assign({ c: dos, c2: K.mix(P.dark, P.light, 0.35) }, doux)
     );
     // la nageoire de nuque, derrière la tête, pointée vers le haut et l'arrière
     poser(
@@ -273,9 +346,10 @@
         [0.11, 0.06, 0, 0.02, 0.04, 0.06, 0.11],
         [0, 1.66, -0.56],
         0.12,
-        [1, 0, 0]
+        [1, 0, 0],
+        { f: 0.25, garde: [2], lisse: true }
       ),
-      { c: nageoire, c2: K.mix(P.dark, P.light, 0.3), jit: 0.04 }
+      Object.assign({ c: nageoire, c2: K.mix(P.dark, P.light, 0.3) }, doux)
     );
 
     // --- gauche et droite (cote = 1 : côté +X)
@@ -295,6 +369,7 @@
         px = vN(vX(N, ax)),
         dedans = px[0] * cote < 0 ? px : vSc(px, -1),
         E = vAdd(vAdd(E0, vSc(N, 0.012)), vSc(haut, 0.02)),
+        oeil = { f: 0.25, garde: [0, 4], lisse: true },
         amande = (c, a, w) =>
           plan(c, ax, dedans, [
             [a, 0],
@@ -314,24 +389,32 @@
           [0.012, 0.01, 0.012, 0.01, 0.012, 0.01, 0.012, 0.01],
           vAdd(E, vSc(N, -0.006)),
           0.03,
-          N
+          N,
+          oeil
         ),
+        { c: P.deep, flat: false, jit: 0 }
+      );
+      poser(
+        B,
+        lame(amande(E, 0.168, 0.08), [0.012, 0.012, 0.012, 0.012, 0.012, 0.012, 0.012, 0.012], E, 0.05, N, oeil),
         {
-          c: P.deep,
+          c: 0xf6f3ea,
+          ch: 'g',
+          flat: false,
           jit: 0
         }
       );
-      poser(B, lame(amande(E, 0.168, 0.08), [0.012, 0.012, 0.012, 0.012, 0.012, 0.012, 0.012, 0.012], E, 0.05, N), {
-        c: 0xf6f3ea,
-        ch: 'g',
-        jit: 0
-      });
       const Pp = vAdd(vAdd(vAdd(E, vSc(N, 0.022)), vSc(dedans, 0.03)), vSc(ax, -0.025));
-      poser(B, lame(amande(Pp, 0.062, 0.04), [0.008, 0.008, 0.008, 0.008, 0.008, 0.008, 0.008, 0.008], Pp, 0.024, N), {
-        c: 0x14181c,
-        ch: 'g',
-        jit: 0
-      });
+      poser(
+        B,
+        lame(amande(Pp, 0.062, 0.04), [0.008, 0.008, 0.008, 0.008, 0.008, 0.008, 0.008, 0.008], Pp, 0.024, N, oeil),
+        {
+          c: 0x14181c,
+          ch: 'g',
+          flat: false,
+          jit: 0
+        }
+      );
       // la paupière sombre qui mord le haut de l'œil côté nez : le regard en colère
       const Ep = vAdd(E, vSc(N, 0.03)),
         paupiere = plan(Ep, ax, dedans, [
@@ -340,7 +423,11 @@
           [-0.12, 0.12],
           [-0.2, 0.075]
         ]);
-      poser(B, lame(paupiere, [0.02, 0.02, 0.02, 0.02], moy(paupiere), 0.03, N), { c: P.deep, jit: 0 });
+      poser(B, lame(paupiere, [0.02, 0.02, 0.02, 0.02], moy(paupiere), 0.03, N, { f: 0.25, lisse: true }), {
+        c: P.deep,
+        flat: false,
+        jit: 0
+      });
 
       // la cicatrice cousue sur le côté de la tête, derrière l'œil : la fente et cinq points de suture
       const ry = cote * 0.028;
@@ -376,9 +463,10 @@
           [0.12, 0.1, 0.05, 0, 0.03, 0.06, 0.1],
           [cote * 0.2, 0.24, -0.12],
           0.14,
-          [0, 0.12, 1]
+          [0, 0.12, 1],
+          { f: 0.25, garde: [3], lisse: true }
         ),
-        { c: K.mix(P.deep, P.dark, 0.6), c2: nageoire, jit: 0.04 }
+        Object.assign({ c: K.mix(P.deep, P.dark, 0.6), c2: nageoire }, doux)
       );
       // les petites nageoires du bas du ventre
       const dP = vN([cote * 0.7, -0.55, -0.45]),
@@ -397,9 +485,10 @@
           [0.06, 0.03, 0, 0.02, 0.06],
           plan(AP, dP, vP, [[0.1, 0]])[0],
           0.06,
-          vX(dP, vP)
+          vX(dP, vP),
+          { f: 0.25, garde: [2], lisse: true }
         ),
-        { c: nageoire, jit: 0.04 }
+        Object.assign({ c: nageoire }, doux)
       );
     });
 
@@ -424,13 +513,10 @@
           [0.1, 0.07, 0.04, 0, 0.02, 0.04, 0.07, 0.1],
           plan(A, d, v, [[0.3, 0]])[0],
           0.11,
-          vX(d, v)
+          vX(d, v),
+          { f: 0.25, garde: [3], lisse: true }
         ),
-        {
-          c: K.mix(P.deep, P.dark, 0.5),
-          c2: K.mix(P.main, P.light, 0.3),
-          jit: 0.04
-        }
+        { c: K.mix(P.deep, P.dark, 0.5), c2: K.mix(P.main, P.light, 0.3), flat: false, jit: 0 }
       );
     };
     pecto(NG, 1);
@@ -442,7 +528,7 @@
         r = 0.62 * (1 + 0.16 * Math.sin(k * 2.7) + 0.08 * Math.cos(k * 5.1));
       return [Math.sin(a) * r * 1.15, -0.08 + Math.cos(a) * r];
     });
-    B.add(K.prism(flaque, 0.012), { c: K.mix(P.main, P.light, 0.45), jit: 0.03 });
+    B.add(K.prism(couper(flaque, 0.25, true), 0.012), { c: K.mix(P.main, P.light, 0.45), jit: 0.02 });
     for (const q of [
       [0.66, 0.3, 0.2, 0.3],
       [-0.6, 0.52, 0.28, 0.26],

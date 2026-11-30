@@ -3,6 +3,14 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-11-30 — Le requin d'eau lissé
+- **Ce qui a changé** : à la demande du dessinateur (« lisser un peu toutes les arêtes »), le requin d'essai `requin.eau` est arrondi : coins des anneaux de la tête, de la mâchoire, du corps et du ventre coupés et recoupés (`couper`, `adoucir`), bords des bouts arrondis, contours des nageoires, des yeux et des paupières arrondis (les pointes gardées), et ombrage lisse avec arêtes vives au-delà de 60° (comme le lissage automatique de Blender). Les dents, la cicatrice et le fond de la gueule restent en facettes franches. Forme, taille et place des pièces inchangées.
+- **Fichiers** : `dessin/modeles/lobby/requin.js`, pages fabriquées `dessin/index.html`, `toit.html`, `ile.html`.
+- **Triangles** : 3 100 (avant : 1 436). Même taille : 2,28 × 2,46 × 1,77 m.
+- **Retoucher** : mêmes pièces qu'avant (48), mais les grosses pièces ont plus de points (la tête en a environ 320).
+- **Jeu** : rien de touché.
+- **Tests** : `node dessin/test.js` : 0 raté. Non vérifié sur un vrai téléphone.
+
 ## 2026-11-29 — Le requin d'eau, créature d'essai d'après le croquis « Type eau »
 - **Ce qui a changé** : un nouveau modèle 3D en proposition, `requin.eau` (« Requin, type eau (essai) »), fait d'après la feuille de croquis du dessinateur (vues de face, de trois-quarts et de profil ; le « Type feu » coupé en bas de la feuille est laissé de côté). Un requin dressé sur sa queue fourchue (elle lui sert de pieds), grosse tête en bloc, gueule ouverte aux dents en zigzag, yeux en amande plissés de colère, cicatrice cousue de chaque côté, aileron sur le crâne, nageoire de nuque, grandes nageoires pectorales qui battent doucement, petite flaque et gouttes. **Ce n'est pas une entité du jeu** : c'est un essai, à part, pour tester le passage croquis → 3D → mode Retoucher. Il apparaît en tête de la liste de l'onglet Île céleste (« Propositions : nouveaux modèles »). Pièces pensées pour le mode Retoucher : 48 pièces, chacune avec de vrais points ; gauche et droite en miroir exact (le Miroir retrouve les yeux, paupières, cicatrices, lobes de la queue, nageoires).
 - **Atelier** : un nouveau modèle proposé peut maintenant donner son nom dans la liste (`MODELS['…'].nom = '…'`), au lieu d'afficher sa clé (`dessin/src/js/02-catalogue.js`). La photo de la feuille, envoyée sous un nom de fichier quelconque, est rangée sous `dessin/images/divers/requin-eau-croquis.jpg`.
