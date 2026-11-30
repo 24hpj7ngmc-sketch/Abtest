@@ -21,6 +21,7 @@ function majPlus(){
   inf.innerHTML='<b>Infos</b>';
   const l=document.createElement('div');l.textContent=(S.stats||'')+(it.info?'\n'+it.info:'')+'\nSens : '+sens(it)+'\nGroupe : '+it.groupe+(typeof PROPOS_ERR!=='undefined'&&PROPOS_ERR.length?'\nPropositions en erreur : '+PROPOS_ERR.join(' · '):'')+(sceneInfo&&sceneInfo.retouche?'\nRetouches : '+{local:'les tiennes, gardées sur ce téléphone (🛠)',depot:'celles que tu as envoyées (🛠)',ancien:'anciennes, plus appliquées (le modèle a changé)'}[sceneInfo.retouche]:'');inf.appendChild(l);
   c.appendChild(inf);
+  if(SUPPR.size)c.appendChild(bouton('🗑 Modèles supprimés ('+SUPPR.size+')',false,ouvrirSupprimes));
   c.appendChild(bouton('✏︎ Dessiner (Planche, dessin 2D)',false,()=>versPlanche()));
   const a=document.createElement('a');a.className='lien';a.href=LIEN_DESSIN;a.target='_blank';a.rel='noopener';a.innerHTML='<span>Envoyer un dessin</span><span>&#8599;</span>';
   c.appendChild(a);

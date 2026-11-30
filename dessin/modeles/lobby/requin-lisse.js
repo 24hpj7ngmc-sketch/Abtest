@@ -3,24 +3,29 @@
 // dessinateur le 30/11 (« lisse les parties où on voit les jonctions entre les formes »). Le requin d'origine ne change pas
 // (ses retouches du mode Retoucher restent valables) : cette copie le refait tel quel, puis ajoute des congés.
 // Un congé : là où deux formes se rencontrent (tronc et tête, tronc et ventre, mâchoire, aileron, nageoires, queue), une
-// surface arrondie en quart de cercle comble l'angle, comme un congé de Blender ou une « union douce ». Son rayon suit
-// l'épaisseur de la plus fine des deux formes (le tiers de son épaisseur, entre RMIN et RMAX) : large sous la tête et
-// autour du tronc, plus fin au pied des nageoires.
-// Chaque congé prend la couleur de la forme la plus proche (la limite passe au milieu du congé), avec le même dégradé.
+// surface arrondie en quart de cercle comble l'angle, comme un congé de Blender ou une « union douce ». Lissage au
+// maximum (demandé le 30/11 au soir) : le rayon est la moitié (PART) de l'épaisseur de la plus fine des deux formes, entre
+// RMIN et RMAX : très large sous la tête et autour du tronc, plus fin au pied des nageoires. Là où deux congés se
+// croisent (coin de trois formes), ils se fondent l'un dans l'autre (FUSION) au lieu de faire un pli.
+// Chaque morceau de congé prend la couleur de la forme la plus proche (deux ou trois formes s'y partagent les points
+// selon la distance), avec le même dégradé.
 // Méthode : distances exactes aux triangles de chaque forme ; union arrondie de deux formes qui se touchent,
 // max(r, min(a, b)) - |max(r - a, 0), max(r - b, 0)| ; surface extraite sur une grille de PAS (surface nets), chaque
 // sommet ramené sur la vraie surface ; on ne garde que ce qui dépasse des formes d'origine (de plus de BORD). Au bord
 // d'un congé, sa normale rejoint celle de la forme (sur FONDU) : la lumière y est la même, la couture ne se voit pas.
-// Les congés d'une nageoire pectorale vont dans sa partie (ils battent avec elle). Le calcul prend environ une seconde,
-// une fois par réglage (il est gardé ensuite). Les congés sont calculés sur le requin d'origine : une retouche de cette
-// copie dans le mode Retoucher ne les déplace pas.
+// Les congés d'une nageoire pectorale vont dans sa partie (ils battent avec elle). Le calcul prend une seconde et demie,
+// une fois par réglage (il est gardé ensuite), sans compter les couleurs : un requin d'autres couleurs (ctx.palette,
+// ctx.el) reprend les mêmes congés, colorés d'après ses propres formes. Les congés sont calculés sur le requin d'origine :
+// une retouche de cette copie dans le mode Retoucher ne les déplace pas.
 // =====================================================================================================================
 {
-  const RMIN = 0.07,
-    RMAX = 0.18,
+  const RMIN = 0.09,
+    RMAX = 0.3,
+    PART = 0.5,
     PAS = 0.02,
     BORD = 0.003,
     FONDU = 0.004,
+    FUSION = 0.08,
     PORTEE = RMAX + 2 * PAS;
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
     dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
@@ -193,7 +198,9 @@
       haut = P => w[0] * (P[0] - m[3]) + w[1] * (P[1] - m[7]) + w[2] * (P[2] - m[11]),
       couleur = L =>
         o.c2 === undefined || y1 <= y0 ? o.c : K.mix(o.c, o.c2, Math.max(0, Math.min(1, (L - y0) / (y1 - y0))));
-    return { part, rang, T, g3, g2, arbre: arbre(T), mn, mx, couleur, haut, w, degrade: o.c2 !== undefined };
+    // où tombe la hauteur L dans le dégradé (0 en bas, 1 en haut) : pour recolorer un congé d'après la forme d'un autre requin
+    const fraction = L => (o.c2 === undefined || y1 <= y0 ? 0 : Math.max(0, Math.min(1, (L - y0) / (y1 - y0))));
+    return { part, rang, T, g3, g2, arbre: arbre(T), mn, mx, couleur, fraction, haut, w, degrade: o.c2 !== undefined };
   };
   const pres = (f, p, r) =>
     p[0] > f.mn[0] - r &&
@@ -287,19 +294,36 @@
         g = x.g;
         n = x.n;
       }
+    // les congés des paires ; là où deux congés se croisent (au coin de trois formes), ils se fondent l'un dans l'autre
+    // (minimum adouci, d'autant plus que les deux congés sont bien engagés), au lieu de faire un pli
+    let c = null;
     for (const [i, j, R] of paires) {
       const A = D.get(i),
         B = D.get(j);
       if (!A || !B) continue;
       const u = Math.max(R - A.d, 0),
-        w = Math.max(R - B.d, 0),
-        l = Math.hypot(u, w),
-        r = Math.max(R, Math.min(A.d, B.d)) - l;
-      if (r < v && u > 0 && w > 0) {
-        v = r;
-        g = nrm([(u * A.g[0] + w * B.g[0]) / l, (u * A.g[1] + w * B.g[1]) / l, (u * A.g[2] + w * B.g[2]) / l]);
-        n = nrm([u * A.n[0] + w * B.n[0], u * A.n[1] + w * B.n[1], u * A.n[2] + w * B.n[2]]);
+        w = Math.max(R - B.d, 0);
+      if (!(u > 0 && w > 0)) continue;
+      const l = Math.hypot(u, w),
+        x = {
+          v: Math.max(R, Math.min(A.d, B.d)) - l,
+          g: [0, 1, 2].map(q => (u * A.g[q] + w * B.g[q]) / l),
+          n: [0, 1, 2].map(q => (u * A.n[q] + w * B.n[q]) / l),
+          a: Math.min(u, w) / R
+        };
+      if (!c) {
+        c = x;
+        continue;
       }
+      const k = FUSION * Math.min(c.a, x.a),
+        h = k > 1e-9 ? Math.max(0, Math.min(1, 0.5 + (0.5 * (x.v - c.v)) / k)) : c.v < x.v ? 1 : 0,
+        mix = (P, Q) => [0, 1, 2].map(q => Q[q] + (P[q] - Q[q]) * h);
+      c = { v: x.v + (c.v - x.v) * h - k * h * (1 - h), g: mix(c.g, x.g), n: mix(c.n, x.n), a: x.a + (c.a - x.a) * h };
+    }
+    if (c && c.v < v) {
+      v = c.v;
+      g = nrm(c.g);
+      n = nrm(c.n);
     }
     return { v, g, n, D };
   };
@@ -322,7 +346,7 @@
     for (let i = 0; i < F.length; i++)
       for (let j = i + 1; j < F.length; j++)
         if (croisent(F[i], F[j]) && (touche(F[i], F[j]) || touche(F[j], F[i])))
-          paires.push([i, j, Math.max(RMIN, Math.min(RMAX, Math.min(epaisseur(F[i]), epaisseur(F[j])) / 3))]);
+          paires.push([i, j, Math.max(RMIN, Math.min(RMAX, Math.min(epaisseur(F[i]), epaisseur(F[j])) * PART))]);
     // les cases de la grille que traverse le congé d'une paire : d'abord les blocs (de la taille de CASE) à moins d'un
     // rayon des triangles des deux formes, puis, dedans, les cases où la surface arrondie passe (à 1,5 case près)
     const h = PAS,
@@ -493,21 +517,24 @@
             lot.N.push(s.n);
           }
       };
-    // couper un polygone là où la valeur x de ses sommets change de signe : [partie où x <= 0, partie où x > 0]
+    // couper un polygone là où la valeur f(sommet) change de signe : [partie où f <= 0, partie où f > 0] ; un sommet
+    // porte sa place, sa normale, sa hauteur au-dessus des formes (m) et ses distances aux formes en jeu (w)
     const mel = (a, b, t) => ({
         p: [a.p[0] + (b.p[0] - a.p[0]) * t, a.p[1] + (b.p[1] - a.p[1]) * t, a.p[2] + (b.p[2] - a.p[2]) * t],
         n: nrm([a.n[0] + (b.n[0] - a.n[0]) * t, a.n[1] + (b.n[1] - a.n[1]) * t, a.n[2] + (b.n[2] - a.n[2]) * t]),
         m: a.m + (b.m - a.m) * t,
-        e: a.e + (b.e - a.e) * t
+        w: a.w.map((x, i) => x + (b.w[i] - x) * t)
       }),
-      couper = (P, cle) => {
+      couper = (P, f) => {
         const neg = [],
           pos = [];
         P.forEach((a, i) => {
-          const b = P[(i + 1) % P.length];
-          (a[cle] <= 0 ? neg : pos).push(a);
-          if (a[cle] <= 0 !== b[cle] <= 0) {
-            const x = mel(a, b, a[cle] / (a[cle] - b[cle]));
+          const b = P[(i + 1) % P.length],
+            fa = f(a),
+            fb = f(b);
+          (fa <= 0 ? neg : pos).push(a);
+          if (fa <= 0 !== fb <= 0) {
+            const x = mel(a, b, fa / (fa - fb));
             neg.push(x);
             pos.push(x);
           }
@@ -520,8 +547,9 @@
         for (const [i, x] of s.D) if (x.d < bd) ((bd = x.d), (b = i));
         return b;
       };
-    // les faces du congé : la partie qui dépasse des formes d'origine (de plus de BORD), coupée entre les deux formes
-    // les plus proches (chaque morceau prend la couleur de sa forme)
+    // les faces du congé : la partie qui dépasse des formes d'origine (de plus de BORD), partagée entre les formes les
+    // plus proches de ses sommets (deux, ou trois là où trois formes se rejoignent) : chaque morceau garde les points
+    // plus près de sa forme que des autres, et prend sa couleur
     for (const { q, dir } of faces)
       for (const tri of [
         [q[0], q[1], q[2]],
@@ -532,15 +560,15 @@
         if (dot(vx(sub(S[1].p, S[0].p), sub(S[2].p, S[0].p)), dir) < 0) S = [S[0], S[2], S[1]];
         const own = S.map(proche);
         if (own.some(x => x < 0)) continue;
-        const A = own[0],
-          B = own.find(x => x !== A),
-          deux = B !== undefined && !own.some(x => x !== A && x !== B) && S.every(s => s.D.has(A) && s.D.has(B));
-        const T = S.map(s => Object.assign({}, s, { e: deux ? s.D.get(A).d - s.D.get(B).d : -1 })),
-          [, dehors] = couper(T, 'm');
+        const O = [...new Set(own)],
+          T = S.map(s => ({ p: s.p, n: s.n, m: s.m, w: O.map(i => (s.D.has(i) ? s.D.get(i).d : PORTEE)) })),
+          [, dehors] = couper(T, s => s.m);
         if (dehors.length < 3) continue;
-        const [cA, cB] = couper(dehors, 'e');
-        if (cA.length >= 3) ranger(A, deux ? B : -1, cA);
-        if (deux && cB.length >= 3) ranger(B, A, cB);
+        O.forEach((X, a) => {
+          let P = dehors;
+          for (let b = 0; b < O.length && P.length >= 3; b++) if (b !== a) P = couper(P, s => s.w[a] - s.w[b])[0];
+          if (P.length >= 3) ranger(X, O.filter(Y => Y !== X && bat(F[Y])).concat(-1)[0], P);
+        });
       }
     // une pièce par lot, avec le dégradé de sa forme : la pièce est tournée pour que son axe y suive celui du dégradé
     // de la forme (le kit fait le dégradé le long de l'axe y de chaque pièce), puis ses couleurs du bas et du haut sont
@@ -580,7 +608,9 @@
       out.push({
         partie: rec.parts.indexOf(lot.part),
         forme: { v, n },
-        o: { p: o, r, c: f.couleur(L0), c2: f.couleur(L1), flat: false, jit: 0 }
+        o: { p: o, r, c: f.couleur(L0), c2: f.couleur(L1), flat: false, jit: 0 },
+        // sa forme (partie, rang) et ses deux hauteurs dans le dégradé de cette forme
+        src: { partie: rec.parts.indexOf(f.part), rang: f.rang, u0: f.fraction(L0), u1: f.fraction(L1) }
       });
     }
     return out;
@@ -588,11 +618,21 @@
   const gardes = new Map();
   MODELS['requin.eau.lisse'] = ctx => {
     const rec = MODELS['requin.eau'](ctx),
-      cle = JSON.stringify(ctx || {});
+      sans = Object.assign({}, ctx || {});
+    // les couleurs ne changent pas les congés : même clé pour tous les requins de même forme
+    for (const k of ['palette', 'el', 'P']) delete sans[k];
+    const cle = JSON.stringify(sans);
     if (!gardes.has(cle)) gardes.set(cle, conges(rec));
-    for (const g of gardes.get(cle)) rec.parts[g.partie].b.add(g.forme, g.o);
+    for (const g of gardes.get(cle)) {
+      // la couleur du congé : celle de sa forme dans CE requin, aux mêmes hauteurs du dégradé
+      const f = rec.parts[g.src.partie].b.items[g.src.rang].o,
+        couleur = u => (f.c2 === undefined ? f.c : K.mix(f.c, f.c2, u));
+      rec.parts[g.partie].b.add(g.forme, Object.assign({}, g.o, { c: couleur(g.src.u0), c2: couleur(g.src.u1) }));
+    }
     return rec;
   };
   // son nom dans la liste de l'Atelier
   MODELS['requin.eau.lisse'].nom = 'Requin, type eau (essai, jonctions lissées)';
 }
+// le rendu cel shading de l'Atelier (aplats d'ombre tranchés, contour de dessin), demandé par le dessinateur le 30/11
+MODELS['requin.eau.lisse'].cel = true;

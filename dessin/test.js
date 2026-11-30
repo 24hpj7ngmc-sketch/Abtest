@@ -21,7 +21,7 @@ function cas(it) {
   const sels = c;
   if (it.t === 'bat') {
     for (const s of sels) {
-      base.push({ lvl: 1, sel: s }, { lvl: 6, sel: s });
+      base.push({ lvl: 1, sel: s }, { lvl: it.nmax || 6, sel: s });
     }
     base.push({ cote: true, lvl: 1, sel: sels[0] });
   } else if (it.t === 'niv') {
@@ -178,6 +178,104 @@ function cas(it) {
     verifie('modèle suivant', (await p.evaluate(() => window.VIS.etat.it.id)) !== avant);
     await tape('#prec');
     verifie('modèle précédent', (await p.evaluate(() => window.VIS.etat.it.id)) === avant);
+    // une proposition en plusieurs exemplaires (MODELS[k].exemplaires) s'ouvre avec tous ses exemplaires côte à côte
+    const six = await p.evaluate(id => {
+      const i = window.VIS.afficher('requin.six', { nohash: true }),
+        r = { cote: window.VIS.etat.cote, n: i && i.trisNiveaux && i.trisNiveaux.length, etq: (window.__etq || []).map(e => e.t).slice(0, 6) };
+      window.VIS.afficher(id, { recentrer: true, nohash: true });
+      return r;
+    }, avant);
+    verifie('six exemplaires du requin, côte à côte à l\'ouverture (N° 1 à 6)', six.cote && six.n === 6 && six.etq[0] === 'N° 1' && six.etq[5] === 'N° 6', JSON.stringify(six));
+    // le rendu cel shading (MODELS[k].cel, 05-cel.js) : sur le requin lissé et les six, pas sur le requin d'origine ; S.cel le coupe
+    const cel = await p.evaluate(id => {
+      const r = {};
+      for (const k of ['requin.eau.lisse', 'requin.six', 'requin.eau']) {
+        window.VIS.afficher(k, { nohash: true });
+        r[k] = window.VIS.info.cel;
+      }
+      window.VIS.etat.cel = false;
+      window.VIS.afficher('requin.eau.lisse', { nohash: true });
+      r.coupe = window.VIS.info.cel;
+      window.VIS.etat.cel = true;
+      window.VIS.afficher(id, { recentrer: true, nohash: true });
+      return r;
+    }, avant);
+    verifie('cel shading : requin lissé et six oui, requin d\'origine non, coupé si demandé', cel['requin.eau.lisse'] === true && cel['requin.six'] === true && cel['requin.eau'] === false && cel.coupe === false, JSON.stringify(cel));
+    // les six requins ont six couleurs (requin-six.js, teintes) : le N° 1 celles du requin lissé ; les congés suivent leur forme
+    const coul = await p.evaluate(() => {
+      const c = rec => {
+        const it = rec.parts[0].b.items;
+        return JSON.stringify([it[0].o.c, it[1].o.c2, it[it.length - 1].o.c]);
+      };
+      return { six: [1, 2, 3, 4, 5, 6].map(n => c(MODELS['requin.six']({ lvl: n }))), lisse: c(MODELS['requin.eau.lisse']({})) };
+    });
+    verifie('six requins de six couleurs (le N° 1 garde les siennes)', new Set(coul.six).size === 6 && coul.six[0] === coul.lisse, JSON.stringify(coul));
+    // les options d'un des modèles du dessinateur : le bouton ⋯ (et l'appui long), Supprimer avec confirmation, puis le remettre
+    await p.evaluate(() => localStorage.removeItem('atelier.supprimes'));
+    await tape('#bmod');
+    await p.locator('#chercher').fill('');
+    await p.waitForTimeout(100);
+    const ligneRequin = '#lcorps .ligne:has(button:text-is("✏️ Requin, type eau (essai)"))';
+    verifie('ses modèles ont un bouton ⋯ dans la liste', (await p.locator(ligneRequin + ' button.opt').count()) === 1);
+    await tape(ligneRequin + ' button.opt');
+    verifie('⋯ ouvre les options du modèle (Supprimer)', (await p.locator('#mmenu').isVisible()) && (await p.locator('#mmcorps button', { hasText: 'Supprimer' }).count()) === 1);
+    await tape('#mmcorps button.danger');
+    verifie('Supprimer demande confirmation', (await p.locator('#mmcorps button', { hasText: 'Oui, supprimer' }).isVisible()) && (await p.locator('#mmcorps button', { hasText: 'Annuler' }).isVisible()));
+    await tape('#mmcorps button:text-is("Annuler")');
+    verifie('Annuler ne supprime rien', !(await p.locator('#mmenu').isVisible()) && (await p.locator(ligneRequin).count()) === 1);
+    if (cdp) {
+      const bx = await p.locator(ligneRequin + ' button').first().boundingBox();
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: bx.x + bx.width / 2, y: bx.y + bx.height / 2 }] });
+      await p.waitForTimeout(700);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await p.waitForTimeout(300);
+      verifie('un appui long ouvre aussi les options (sans ouvrir le modèle)', (await p.locator('#mmenu').isVisible()) && (await p.locator('#liste').isVisible()));
+    } else {
+      await tape(ligneRequin + ' button.opt');
+    }
+    await tape('#mmcorps button.danger');
+    await tape('#mmcorps button:text-is("Oui, supprimer")');
+    verifie('le modèle supprimé quitte la liste', (await p.locator(ligneRequin).count()) === 0 && (await p.evaluate(() => localStorage.getItem('atelier.supprimes'))) === '["requin.eau"]');
+    await tape('#lferme');
+    await tape('#bplus');
+    await tape('#pcorps button:has-text("Modèles supprimés")');
+    await tape('#mmcorps button:has-text("Remettre")');
+    await tape('#bmod');
+    verifie('⋯ Plus → Modèles supprimés le remet', (await p.locator(ligneRequin).count()) === 1 && (await p.evaluate(() => localStorage.getItem('atelier.supprimes'))) === '[]');
+    // Renommer : le champ s'ouvre avec le nom actuel (et le clavier), Entrée enregistre ; le nom reste au rechargement ; « Remettre le nom d'origine »
+    await p.evaluate(() => localStorage.removeItem('atelier.noms'));
+    await tape(ligneRequin + ' button.opt');
+    await tape('#mmcorps button:has-text("Renommer")');
+    verifie('Renommer : un champ avec le nom actuel, prêt à écrire', await p.evaluate(() => { const c = document.querySelector('#mmnom'); return !!c && c.value === 'Requin, type eau (essai)' && document.activeElement === c; }));
+    const cale = await p.evaluate(() => {
+      const vrai = window.visualViewport, h = window.innerHeight;
+      Object.defineProperty(window, 'visualViewport', { configurable: true, value: { height: h - 300, offsetTop: 0 } });
+      vrai.dispatchEvent(new Event('resize'));
+      const r = document.querySelector('#mmfeuille').getBoundingClientRect();
+      delete window.visualViewport;
+      vrai.dispatchEvent(new Event('resize'));
+      return { bas: Math.round(r.bottom), visible: h - 300, apres: document.querySelector('#mmfeuille').style.bottom };
+    });
+    verifie('la feuille monte au-dessus du clavier (puis redescend)', Math.abs(cale.bas - cale.visible) <= 1 && cale.apres === '', JSON.stringify(cale));
+    await p.locator('#mmnom').fill('');
+    verifie('un nom vide ne s\'enregistre pas', await p.locator('#mmcorps button:has-text("Enregistrer")').isDisabled());
+    await p.locator('#mmnom').fill('  Requin   bleu du test ');
+    await p.locator('#mmnom').press('Enter');
+    await p.waitForTimeout(250);
+    const ligneBleu = '#lcorps .ligne:has(button:text-is("✏️ Requin bleu du test"))';
+    verifie('le nouveau nom est dans la liste (sur ce téléphone)', !(await p.locator('#mmenu').isVisible()) && (await p.locator(ligneBleu).count()) === 1 && (await p.locator(ligneRequin).count()) === 0 && (await p.evaluate(() => localStorage.getItem('atelier.noms'))) === '{"requin.eau":"Requin bleu du test"}');
+    await tape('#lferme');
+    await p.evaluate(() => window.VIS.afficher('requin.eau', { recentrer: true }));
+    await p.reload();
+    await p.waitForFunction(() => window.VIS && window.VIS.info);
+    verifie('le nouveau nom reste au rechargement (barre du haut)', (await p.locator('#nom').textContent()).endsWith('Requin bleu du test'));
+    await tape('#bmod');
+    await tape(ligneBleu + ' button.opt');
+    await tape('#mmcorps button:has-text("Renommer")');
+    await tape('#mmcorps button:has-text("Remettre le nom")');
+    verifie('« Remettre le nom d\'origine »', (await p.locator(ligneRequin).count()) === 1 && (await p.evaluate(() => localStorage.getItem('atelier.noms'))) === '{}' && (await p.locator('#nom').textContent()).endsWith('Requin, type eau (essai)'));
+    await tape('#lferme');
+    await p.evaluate(id => window.VIS.afficher(id, { recentrer: true }), avant);
     // un geste tactile sur la vue : un doigt qui tourne
     const az0 = await p.evaluate(() => window.VIS.vue.az);
     if (cdp) {

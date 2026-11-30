@@ -6,7 +6,7 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{taille();recentr
 window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche()};
 taille();
 const h0=lireHash()||lireHash(dernierSauve());
-const premier=h0?h0.it:TOUS[0];
+const premier=h0?h0.it:(TOUS.find(i=>!estSupprime(i))||TOUS[0]);
 try{afficher(premier,h0?Object.assign({},h0.opts):{recentrer:true,nohash:true});}catch(e){erreurs.push(String(e.message));}
 if(!h0){S.anim=true;}
 taille();recentrerVue();

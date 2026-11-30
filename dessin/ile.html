@@ -54,7 +54,7 @@ button.gros{font-weight:700}
 #fixes button{padding:0;width:var(--bt);display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1}
 /* la liste des modèles : plein écran, elle défile au doigt */
 #liste{position:fixed;inset:0;z-index:20;background:var(--fond);display:flex;flex-direction:column}
-#liste[hidden],#plus[hidden],#phmenu[hidden],#edsheet[hidden]{display:none}
+#liste[hidden],#plus[hidden],#phmenu[hidden],#edsheet[hidden],#mmenu[hidden]{display:none}
 #lhaut{display:flex;align-items:center;gap:6px;background:var(--pan);border-bottom:1px solid var(--bord);padding:calc(4px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left))}
 #onglets{flex:1;min-width:0;display:flex;gap:4px}
 #onglets a{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;min-height:var(--bt);padding:0 4px;border-radius:10px;color:var(--dim);text-decoration:none;font-weight:600;font-size:14px;text-align:center;line-height:1.1}
@@ -66,22 +66,31 @@ button.gros{font-weight:700}
 #lcorps h3{position:sticky;top:0;z-index:1;margin:0;padding:12px 4px 6px;background:var(--fond);color:var(--or);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
 #lcorps .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
 #lcorps .items button{text-align:left;min-height:52px;font-size:16px;justify-content:flex-start;display:flex;align-items:center}
+#lcorps .ligne{display:flex;gap:6px;min-width:0}
+#lcorps .ligne>button:first-child{flex:1;min-width:0}
+#lcorps .items .ligne button.opt{flex:0 0 auto;width:52px;padding:0;justify-content:center;font-size:22px}
+#lcorps .items button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button.danger{color:#ffb4ab;border-color:#8c3b35}
+#mmnom{width:100%;box-sizing:border-box;font:inherit;font-size:17px;color:var(--txt);background:var(--fond);border:1px solid var(--bord);border-radius:10px;padding:0 12px;min-height:50px;-webkit-user-select:text;user-select:text}
+#mmnom:focus{outline:2px solid var(--or);outline-offset:0}
+button.oui{color:var(--or);border-color:var(--or)}
+#mmcorps button:disabled{opacity:.45}
 #lcorps .vide{color:var(--dim);padding:24px 4px}
 /* le panneau « Plus » : monte du bas, 70 % de la hauteur au plus, défile */
-#plus,#phmenu,#edsheet{position:fixed;inset:0;z-index:30}
-#pfond,#phfond,#edsfond{position:absolute;inset:0;background:rgba(0,0,0,.45)}
-#pfeuille,#phfeuille,#edsfeuille{position:absolute;left:0;right:0;bottom:0;max-height:70vh;max-height:70dvh;display:flex;flex-direction:column;background:var(--pan);border-top:1px solid var(--bord);border-radius:16px 16px 0 0}
-#pent,#phent,#edsent{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 4px 16px}
-#pent b,#phent b,#edsent b{font-size:17px}
-#pferme,#phferme,#edsferme{padding:0;width:var(--bt);font-size:20px}
-#pcorps,#phcorps,#edscorps{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:4px calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px}
-#pcorps button,#pcorps a.lien,#phcorps button,#edscorps>button,#edscorps a.lien{display:flex;align-items:center;justify-content:space-between;min-height:50px;text-align:left;width:100%}
+#plus,#phmenu,#edsheet,#mmenu{position:fixed;inset:0;z-index:30}
+#pfond,#phfond,#edsfond,#mmfond{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#pfeuille,#phfeuille,#edsfeuille,#mmfeuille{position:absolute;left:0;right:0;bottom:0;max-height:70vh;max-height:70dvh;display:flex;flex-direction:column;background:var(--pan);border-top:1px solid var(--bord);border-radius:16px 16px 0 0}
+#pent,#phent,#edsent,#mment{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 4px 16px}
+#pent b,#phent b,#edsent b,#mment b{font-size:17px}
+#pferme,#phferme,#edsferme,#mmferme{padding:0;width:var(--bt);font-size:20px}
+#pcorps,#phcorps,#edscorps,#mmcorps{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:4px calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px}
+#pcorps button,#pcorps a.lien,#phcorps button,#edscorps>button,#edscorps a.lien,#mmcorps button{display:flex;align-items:center;justify-content:space-between;min-height:50px;text-align:left;width:100%}
 #pcorps a.lien,#edscorps a.lien{padding:0 12px;border-radius:10px;background:var(--pan2);border:1px solid var(--bord);text-decoration:none}
 #pcorps .infos,#pcorps .mode,#edscorps .infos,#edscorps .mode{background:var(--fond);border:1px solid var(--bord);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--dim)}
 #pcorps .infos b,#pcorps .mode b,#edscorps .mode b{color:var(--txt)}
 #pcorps .infos div{white-space:pre-line}
 #pcorps .mode ol,#edscorps .mode ol{margin:6px 0 0;padding-left:20px}
-#phcorps p{margin:2px 4px;color:var(--dim);font-size:14px;line-height:1.45}
+#phcorps p,#mmcorps p{margin:2px 4px;color:var(--dim);font-size:14px;line-height:1.45}
 #phcorps button span+span,#pcorps button span+span{color:var(--dim);font-size:14px}
 @media (max-height:520px){
   #pcorps button,#pcorps a.lien{min-height:44px}
@@ -206,6 +215,13 @@ body.retouche #aide{display:none}
       <button id="phsave"><span>Enregistrer la photo</span><span>PNG</span></button>
       <p>« Dessiner par-dessus » ouvre Planche avec cette vue comme calque de référence, prête à placer.</p>
     </div>
+  </div>
+</div>
+<div id="mmenu" hidden>
+  <div id="mmfond"></div>
+  <div id="mmfeuille">
+    <div id="mment"><b id="mmtitre"></b><button id="mmferme" aria-label="Fermer">&#10005;</button></div>
+    <div id="mmcorps"></div>
   </div>
 </div>
 <div id="edsheet" hidden>
@@ -5705,13 +5721,15 @@ const parCle=k=>TOUS.find(i=>i.id===k);
 TOUS.forEach((it,i)=>{it.id=it.id||it.k;});
 
 // les propositions du dessinateur (dessin/modeles/) : PROP = les clés qu'elles changent ; un nouveau modèle a son propre groupe en tête de liste
-// (son nom dans la liste : MODELS['…'].nom si le fichier le donne, sinon sa clé)
+// (son nom dans la liste : MODELS['…'].nom si le fichier le donne, sinon sa clé ; MODELS['…'].exemplaires = 2 à 6 : autant
+// d'exemplaires du modèle, ctx.lvl = leur numéro, montrés côte à côte à l'ouverture comme les niveaux d'un bâtiment)
 const PROP=new Set(typeof PROPOS!=='undefined'?PROPOS:[]);
 {
   const nouveaux=[...PROP].filter(k=>!TOUS.some(i=>i.k===k||i.id===k));
   if(nouveaux.length){
     const nom=k=>MODELS[k]&&typeof MODELS[k].nom==='string'&&MODELS[k].nom||k;
-    const g={nom:'Propositions : nouveaux modèles',items:nouveaux.map(k=>({k,id:k,n:nom(k),t:'obj'}))};
+    const ex=k=>{const n=MODELS[k]&&MODELS[k].exemplaires|0;return n>1?Math.min(6,n):0;};
+    const g={nom:'Propositions : nouveaux modèles',items:nouveaux.map(k=>ex(k)?{k,id:k,n:nom(k),t:'bat',ex:ex(k),nmax:ex(k)}:{k,id:k,n:nom(k),t:'obj'})};
     CAT.groupes.unshift(g);
     for(const it of g.items){it.groupe=g.nom;TOUS.unshift(it);}
   }
@@ -5739,20 +5757,23 @@ emprise.rotation.x=-Math.PI/2;scene3.add(emprise);
 const cam=new THREE.PerspectiveCamera(45,1,.05,2000);
 // L'état de la visionneuse (S : modèle, niveau, élément, armé…) et la fabrication d'un modèle (fabrique, ctxPour).
 // fabrique() applique les retouches du dessinateur (mode Retoucher, 12-retouche.js), sauf pour la version du jeu.
-const S={jeu:false,it:null,lvl:1,el:'feu',arme:0,cote:false,sel:{},anim:true,ref:true,emp:false,t:0};
+const S={jeu:false,cel:true,it:null,lvl:1,el:'feu',arme:0,cote:false,sel:{},anim:true,ref:true,emp:false,t:0};
 const vue={az:25,el:18,d:10,tx:0,ty:0,tz:0,R:5,cx:0,cy:0,cz:0};
 let courant=[],cache=new Map(),dirty=true,sceneInfo=null;
 const cleCache=(k,ctx)=>k+'|'+JSON.stringify(ctx);
 function fabrique(k,ctx){
   // S.jeu : montrer la version du jeu d'un modèle que le dessinateur propose de changer
   const versionJeu=S.jeu&&PROP.has(k)&&typeof MODELS_JEU!=='undefined'&&MODELS_JEU[k];
-  const c=(versionJeu?'jeu:':'')+cleCache(k,ctx);let r=cache.get(c);if(r)return r;
+  // MODELS[k].cel : le rendu cel shading (05-cel.js), sauf si le dessinateur l'a coupé (S.cel)
+  const cel=!versionJeu&&S.cel&&MODELS[k]&&MODELS[k].cel;
+  const c=(versionJeu?'jeu:':'')+(cel?'cel:':'')+cleCache(k,ctx);let r=cache.get(c);if(r)return r;
   if(cache.size>40){for(const v of cache.values())dispose(v.o);cache.clear();}
   const f=versionJeu||MODELS[k];if(!f)throw new Error('modèle inconnu : '+k);
   const c2=Object.assign({},ctx);c2.P=K.EL[c2.el]||K.EL.feu;
   const rec0=f(c2),q=versionJeu?{rec:rec0,etat:null}:retoucherRecette(k,c2,rec0),pr=K.prep(q.rec,rec0.bake||{}),o=K.inst(pr),sc=+rec0.scale||1;
   if(!(pr.tris>0))throw new Error('modèle vide (0 triangle) avec ces réglages');
   if(sc!==1)o.scale.setScalar(sc);
+  if(cel)celiser(o,cel);
   r={o,pr,sc,tris:pr.tris,min:pr.min.map(v=>v*sc),max:pr.max.map(v=>v*sc),ret:q.etat};
   cache.set(c,r);return r;
 }
@@ -5770,6 +5791,461 @@ function cleModele(it){
   if(it.tpl){k=it.tpl;for(const s of it.sel||[]){if(it.tpl.includes('{'+s.id+'}'))k=k.split('{'+s.id+'}').join(S.sel[s.id]);}}
   return k;
 }
+// Le rendu « cel shading » (façon dessin animé) d'un modèle, demandé par le dessinateur pour le requin (30/11).
+// Un modèle le demande dans son fichier : MODELS['clé'].cel = true, ou { seuil, lumiere, ombre, creux, contour, couleurContour }.
+// - Deux aplats bien tranchés, sans dégradé : la couleur au soleil, ou la couleur à l'ombre (plus sombre, un peu bleutée).
+// - Les ombres portées du modèle sur lui-même (une nageoire sur le corps, la tête sur le ventre) et l'ombre au fond des creux :
+//   calculées une fois par rayons vers le soleil (arbre de boîtes), gardées pour les exemplaires identiques.
+// - Un contour noir de dessin autour de la silhouette (coque retournée, largeur fixe en pixels, un peu reculée pour ne pas
+//   percer la surface là où deux formes se rejoignent).
+// Le verre des yeux (canal 'g', sans lumière) ne change pas. Le modèle d'origine reste là, invisible : il fait l'ombre au sol.
+// Seulement dans l'Atelier (three-lite) : dans le jeu (three.js r128), ce serait MeshToonMaterial et un contour.
+const CEL_DEF = { seuil: 0.12, lumiere: 1.15, ombre: [0.5, 0.55, 0.75], creux: 0.3, contour: 2, couleurContour: 0x17131f };
+const CEL_CACHE = new Map();
+const CEL_V = `layout(location=3) in vec3 color;
+varying vec3 vN;varying vec3 vCol;varying vec2 vV;
+void main(){vN=mat3(modelMatrix)*normal;vCol=color;vV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
+const CEL_F = `uniform vec3 uL,uOmb;uniform float uLum,uSeuil,uCreux;
+varying vec3 vN;varying vec3 vCol;varying vec2 vV;
+void main(){vec3 N=normalize(vN);float ndl=dot(N,uL),w=max(fwidth(ndl),1e-4);
+float a=smoothstep(uSeuil-w,uSeuil+w,ndl);
+float wv=max(fwidth(vV.x),1e-4);a*=smoothstep(0.5-wv,0.5+wv,vV.x);
+float wc=max(fwidth(vV.y),1e-4);a*=smoothstep(uCreux-wc,uCreux+wc,vV.y);
+gl_FragColor=vec4(min(vCol*mix(uOmb,vec3(uLum),a),vec3(1.0)),1.0);}`;
+const CEL_CV = `uniform float uCont,uH;
+void main(){vec4 w=modelMatrix*vec4(position,1.0);vec3 n=normalize(mat3(modelMatrix)*normal);
+float px=2.0*length(cameraPosition-w.xyz)/(projectionMatrix[1][1]*uH);
+w.xyz+=n*uCont*px;vec4 v=viewMatrix*w;v.z-=3.0*uCont*px;gl_Position=projectionMatrix*v;}`;
+const CEL_CF = `uniform vec3 uCC;void main(){gl_FragColor=vec4(uCC,1.0);}`;
+// l'original reste pour l'ombre au sol, sans rien dessiner
+const CEL_CACHE_MAT = new Map();
+let CEL_INVISIBLE = null;
+function celMateriaux(o) {
+  const cle = JSON.stringify(o);
+  if (CEL_CACHE_MAT.has(cle)) return CEL_CACHE_MAT.get(cle);
+  const t = new THREE.ShaderMaterial({
+    vertexShader: CEL_V,
+    fragmentShader: CEL_F,
+    uniforms: { uL: { value: SUN }, uOmb: { value: o.ombre }, uLum: { value: o.lumiere }, uSeuil: { value: o.seuil }, uCreux: { value: o.creux } }
+  });
+  const c = new THREE.ShaderMaterial({
+    vertexShader: CEL_CV,
+    fragmentShader: CEL_CF,
+    side: THREE.BackSide,
+    uniforms: {
+      uCont: { value: o.contour * Math.min(window.devicePixelRatio || 1, 2) },
+      uH: {
+        get value() {
+          return cv.height || 1;
+        }
+      },
+      uCC: { value: new THREE.Color(o.couleurContour) }
+    }
+  });
+  const r = { t, c };
+  CEL_CACHE_MAT.set(cle, r);
+  return r;
+}
+// MODELS[k].cel sur l'objet affichable o (déjà à sa taille) : ajoute à côté de chaque maillage éclairé son double cel et son contour
+function celiser(o, reglage) {
+  const opt = Object.assign({}, CEL_DEF, reglage === true ? {} : reglage);
+  if (!CEL_INVISIBLE) CEL_INVISIBLE = new THREE.MeshLambertMaterial({ colorWrite: false, depthWrite: false });
+  o.updateMatrixWorld(true);
+  const tous = [];
+  o.traverse(n => {
+    if (n.isMesh && n.userData.ch && n.userData.ch !== 'x') tous.push(n);
+  });
+  const cle = tous.map(m => m.userData.ch + ':' + celSomme(m.geometry.attributes.position.array) + ':' + celSomme(m.matrixWorld.elements)).join('|');
+  let pre = CEL_CACHE.get(cle);
+  if (!pre) {
+    pre = celCalculer(tous);
+    if (CEL_CACHE.size > 12) CEL_CACHE.clear();
+    CEL_CACHE.set(cle, pre);
+  }
+  const mats = celMateriaux(opt);
+  tous.forEach((m, i) => {
+    const p = pre[i];
+    if (!p) return;
+    const g = m.geometry,
+      gt = new THREE.BufferGeometry(),
+      gc = new THREE.BufferGeometry();
+    gt.setAttribute('position', g.attributes.position);
+    gt.setAttribute('color', g.attributes.color);
+    gt.setAttribute('normal', new THREE.BufferAttribute(p.n, 3));
+    gt.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2));
+    gc.setAttribute('position', g.attributes.position);
+    gc.setAttribute('normal', new THREE.BufferAttribute(p.no, 3));
+    const t = new THREE.Mesh(gt, mats.t),
+      c = new THREE.Mesh(gc, mats.c);
+    for (const x of [t, c]) {
+      x.position.copy(m.position);
+      x.rotation.copy(m.rotation);
+      x.scale.copy(m.scale);
+      x.userData.cel = true;
+      m.parent.add(x);
+    }
+    m.material = CEL_INVISIBLE;
+  });
+  o.userData.cel = true;
+}
+function celSomme(a) {
+  let s = a.length;
+  const pas = Math.max(1, Math.floor(a.length / 1500));
+  for (let i = 0; i < a.length; i += pas) s = (s * 31 + Math.round(a[i] * 1e4)) % 2147483647;
+  return s;
+}
+// pour chaque maillage éclairé ('m', 's') : normales lissées (arêtes vives gardées au-delà de 60°), normales du contour
+// (moyenne complète, pour que la coque ne s'ouvre pas), et par sommet : soleil vu ou caché (x), creux ouvert ou fermé (y)
+function celCalculer(tous) {
+  const tris = [];
+  const parMaille = tous.map(m => {
+    const P = m.geometry.attributes.position.array,
+      e = m.matrixWorld.elements,
+      W = new Float32Array(P.length);
+    for (let i = 0; i < P.length; i += 3) {
+      const x = P[i],
+        y = P[i + 1],
+        z = P[i + 2];
+      W[i] = e[0] * x + e[4] * y + e[8] * z + e[12];
+      W[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
+      W[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+    }
+    tris.push(W);
+    return W;
+  });
+  const T = new Float32Array(tris.reduce((s, a) => s + a.length, 0));
+  let o = 0;
+  for (const a of tris) {
+    T.set(a, o);
+    o += a.length;
+  }
+  const A = celArbre(T),
+    L = [SUN.x, SUN.y, SUN.z];
+  let mn = [1e9, 1e9, 1e9],
+    mx = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < T.length; i += 3)
+    for (let a = 0; a < 3; a++) {
+      mn[a] = Math.min(mn[a], T[i + a]);
+      mx[a] = Math.max(mx[a], T[i + a]);
+    }
+  const taille = Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) || 1,
+    eps = taille * 0.0025,
+    portee = taille * 0.05;
+  const DIRS = celDirections(10),
+    CONE = celCone(L, 0.035);
+  return tous.map((m, k) => {
+    const ch = m.userData.ch;
+    if (ch !== 'm' && ch !== 's') return null;
+    const P = m.geometry.attributes.position.array,
+      W = parMaille[k],
+      e = m.matrixWorld.elements,
+      nc = P.length / 3,
+      nt = nc / 3;
+    // sommets soudés (même position)
+    const id = new Int32Array(nc),
+      vu = new Map();
+    let nu = 0;
+    for (let i = 0; i < nc; i++) {
+      const c = Math.round(P[i * 3] * 1e5) + ',' + Math.round(P[i * 3 + 1] * 1e5) + ',' + Math.round(P[i * 3 + 2] * 1e5);
+      let j = vu.get(c);
+      if (j === undefined) {
+        j = nu++;
+        vu.set(c, j);
+      }
+      id[i] = j;
+    }
+    // normale et aire de chaque face, faces autour de chaque sommet soudé
+    const FN = new Float32Array(nt * 3),
+      deg = new Int32Array(nu + 1);
+    for (let t = 0; t < nt; t++) {
+      const a = t * 9,
+        ux = P[a + 3] - P[a],
+        uy = P[a + 4] - P[a + 1],
+        uz = P[a + 5] - P[a + 2],
+        vx = P[a + 6] - P[a],
+        vy = P[a + 7] - P[a + 1],
+        vz = P[a + 8] - P[a + 2];
+      FN[t * 3] = uy * vz - uz * vy;
+      FN[t * 3 + 1] = uz * vx - ux * vz;
+      FN[t * 3 + 2] = ux * vy - uy * vx;
+      for (let q = 0; q < 3; q++) deg[id[t * 3 + q] + 1]++;
+    }
+    for (let i = 0; i < nu; i++) deg[i + 1] += deg[i];
+    const autour = new Int32Array(deg[nu]),
+      rempli = deg.slice(0, nu);
+    for (let t = 0; t < nt; t++) for (let q = 0; q < 3; q++) autour[rempli[id[t * 3 + q]]++] = t;
+    const n = new Float32Array(nc * 3),
+      no = new Float32Array(nc * 3),
+      NU = new Float32Array(nu * 3),
+      cos = Math.cos((60 * Math.PI) / 180);
+    for (let u = 0; u < nu; u++) {
+      let x = 0,
+        y = 0,
+        z = 0;
+      for (let j = deg[u]; j < deg[u + 1]; j++) {
+        const f = autour[j];
+        x += FN[f * 3];
+        y += FN[f * 3 + 1];
+        z += FN[f * 3 + 2];
+      }
+      const l = Math.hypot(x, y, z) || 1;
+      NU[u * 3] = x / l;
+      NU[u * 3 + 1] = y / l;
+      NU[u * 3 + 2] = z / l;
+    }
+    for (let t = 0; t < nt; t++) {
+      const fl = Math.hypot(FN[t * 3], FN[t * 3 + 1], FN[t * 3 + 2]) || 1,
+        fx = FN[t * 3] / fl,
+        fy = FN[t * 3 + 1] / fl,
+        fz = FN[t * 3 + 2] / fl;
+      for (let q = 0; q < 3; q++) {
+        const i = t * 3 + q,
+          u = id[i];
+        let x = 0,
+          y = 0,
+          z = 0;
+        for (let j = deg[u]; j < deg[u + 1]; j++) {
+          const f = autour[j],
+            gl = Math.hypot(FN[f * 3], FN[f * 3 + 1], FN[f * 3 + 2]) || 1;
+          if ((FN[f * 3] * fx + FN[f * 3 + 1] * fy + FN[f * 3 + 2] * fz) / gl < cos) continue;
+          x += FN[f * 3];
+          y += FN[f * 3 + 1];
+          z += FN[f * 3 + 2];
+        }
+        const l = Math.hypot(x, y, z);
+        n[i * 3] = l ? x / l : fx;
+        n[i * 3 + 1] = l ? y / l : fy;
+        n[i * 3 + 2] = l ? z / l : fz;
+        no[i * 3] = NU[u * 3];
+        no[i * 3 + 1] = NU[u * 3 + 1];
+        no[i * 3 + 2] = NU[u * 3 + 2];
+      }
+    }
+    // soleil et creux, une fois par sommet soudé, dans le repère du modèle
+    const vis = new Float32Array(nu).fill(-1),
+      ouv = new Float32Array(nu),
+      uv = new Float32Array(nc * 2);
+    for (let i = 0; i < nc; i++) {
+      const u = id[i];
+      if (vis[u] < 0) {
+        let x = NU[u * 3],
+          y = NU[u * 3 + 1],
+          z = NU[u * 3 + 2];
+        const wx = e[0] * x + e[4] * y + e[8] * z,
+          wy = e[1] * x + e[5] * y + e[9] * z,
+          wz = e[2] * x + e[6] * y + e[10] * z,
+          wl = Math.hypot(wx, wy, wz) || 1;
+        x = wx / wl;
+        y = wy / wl;
+        z = wz / wl;
+        const ox = W[i * 3] + x * eps,
+          oy = W[i * 3 + 1] + y * eps,
+          oz = W[i * 3 + 2] + z * eps;
+        // soleil : quelques rayons dans un cône étroit (bord d'ombre adouci) ; une face qui tourne le dos au soleil est déjà à
+        // l'ombre par sa normale : son « soleil vu » est laissé en blanc (NaN), puis pris chez ses voisins
+        if (x * L[0] + y * L[1] + z * L[2] < 0.02) vis[u] = NaN;
+        else {
+          let v = 0;
+          for (const d of CONE) if (!celTouche(A, ox + d[0] * eps, oy + d[1] * eps, oz + d[2] * eps, d[0], d[1], d[2], taille * 3)) v++;
+          vis[u] = v / CONE.length;
+        }
+        // creux : des rayons courts tout autour de la normale ; la part qui ne touche rien
+        const b = Math.abs(x) < 0.9 ? [1, 0, 0] : [0, 1, 0],
+          t1 = [y * b[2] - z * b[1], z * b[0] - x * b[2], x * b[1] - y * b[0]],
+          l1 = Math.hypot(t1[0], t1[1], t1[2]);
+        t1[0] /= l1;
+        t1[1] /= l1;
+        t1[2] /= l1;
+        const t2 = [y * t1[2] - z * t1[1], z * t1[0] - x * t1[2], x * t1[1] - y * t1[0]];
+        let libre = 0;
+        for (const d of DIRS) {
+          const dx = t1[0] * d[0] + t2[0] * d[1] + x * d[2],
+            dy = t1[1] * d[0] + t2[1] * d[1] + y * d[2],
+            dz = t1[2] * d[0] + t2[2] * d[1] + z * d[2];
+          if (!celTouche(A, ox, oy, oz, dx, dy, dz, portee)) libre++;
+        }
+        ouv[u] = libre / DIRS.length;
+      }
+    }
+    // les blancs pris chez les voisins, puis les deux champs adoucis (bords d'ombre sans marches d'escalier)
+    const voisins = (F, u) => {
+      let s = 0,
+        k = 0;
+      for (let j = deg[u]; j < deg[u + 1]; j++) {
+        const f = autour[j];
+        for (let q = 0; q < 3; q++) {
+          const w = id[f * 3 + q];
+          if (w !== u && F[w] === F[w]) {
+            s += F[w];
+            k++;
+          }
+        }
+      }
+      return k ? s / k : NaN;
+    };
+    for (let passe = 0; passe < 40; passe++) {
+      let reste = 0;
+      const V = vis.slice();
+      for (let u = 0; u < nu; u++)
+        if (vis[u] !== vis[u]) {
+          V[u] = voisins(vis, u);
+          if (V[u] !== V[u]) reste++;
+        }
+      vis.set(V);
+      if (!reste) break;
+    }
+    for (let u = 0; u < nu; u++) if (vis[u] !== vis[u]) vis[u] = 1;
+    for (const F of [vis, ouv])
+      for (let passe = 0; passe < 2; passe++) {
+        const G = F.slice();
+        for (let u = 0; u < nu; u++) {
+          const m = voisins(F, u);
+          if (m === m) G[u] = 0.5 * F[u] + 0.5 * m;
+        }
+        F.set(G);
+      }
+    for (let i = 0; i < nc; i++) {
+      uv[i * 2] = vis[id[i]];
+      uv[i * 2 + 1] = ouv[id[i]];
+    }
+    return { n, no, uv };
+  });
+}
+// la direction du soleil et quatre autour, à l'angle a (radians)
+function celCone(L, a) {
+  const b = Math.abs(L[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0],
+    t1 = [L[1] * b[2] - L[2] * b[1], L[2] * b[0] - L[0] * b[2], L[0] * b[1] - L[1] * b[0]],
+    l = Math.hypot(t1[0], t1[1], t1[2]);
+  for (let i = 0; i < 3; i++) t1[i] /= l;
+  const t2 = [L[1] * t1[2] - L[2] * t1[1], L[2] * t1[0] - L[0] * t1[2], L[0] * t1[1] - L[1] * t1[0]],
+    D = [L.slice()];
+  for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const d = [0, 1, 2].map(i => L[i] + Math.tan(a) * (p * t1[i] + q * t2[i])),
+      n = Math.hypot(d[0], d[1], d[2]);
+    D.push(d.map(v => v / n));
+  }
+  return D;
+}
+// directions réparties sur la demi-sphère (plus serrées vers la normale), z = la normale
+function celDirections(k) {
+  const D = [];
+  for (let i = 0; i < k; i++) {
+    const r = Math.sqrt((i + 0.5) / k),
+      a = i * 2.399963;
+    D.push([r * Math.cos(a), r * Math.sin(a), Math.sqrt(Math.max(0, 1 - r * r))]);
+  }
+  return D;
+}
+// arbre de boîtes sur les triangles T (9 nombres par triangle) : nœuds { min, max, a, b } ; feuille : b < 0, triangles a … a - b - 1
+function celArbre(T) {
+  const nt = T.length / 9,
+    ord = new Int32Array(nt),
+    C = new Float32Array(nt * 3);
+  for (let t = 0; t < nt; t++) {
+    ord[t] = t;
+    for (let a = 0; a < 3; a++) C[t * 3 + a] = (T[t * 9 + a] + T[t * 9 + 3 + a] + T[t * 9 + 6 + a]) / 3;
+  }
+  const N = Math.max(1, 2 * nt),
+    bmin = new Float32Array(N * 3),
+    bmax = new Float32Array(N * 3),
+    na = new Int32Array(N),
+    nb = new Int32Array(N);
+  let nn = 0;
+  const faire = (d, f) => {
+    const k = nn++;
+    let m0 = [1e9, 1e9, 1e9],
+      m1 = [-1e9, -1e9, -1e9];
+    for (let i = d; i < f; i++) {
+      const t = ord[i] * 9;
+      for (let q = 0; q < 9; q += 3)
+        for (let a = 0; a < 3; a++) {
+          const v = T[t + q + a];
+          if (v < m0[a]) m0[a] = v;
+          if (v > m1[a]) m1[a] = v;
+        }
+    }
+    for (let a = 0; a < 3; a++) {
+      bmin[k * 3 + a] = m0[a];
+      bmax[k * 3 + a] = m1[a];
+    }
+    if (f - d <= 4) {
+      na[k] = d;
+      nb[k] = -(f - d);
+      return k;
+    }
+    let ax = 0;
+    if (m1[1] - m0[1] > m1[ax] - m0[ax]) ax = 1;
+    if (m1[2] - m0[2] > m1[ax] - m0[ax]) ax = 2;
+    const sous = Array.from(ord.subarray(d, f)).sort((p, q) => C[p * 3 + ax] - C[q * 3 + ax]);
+    ord.set(sous, d);
+    const mi = (d + f) >> 1;
+    na[k] = faire(d, mi);
+    nb[k] = faire(mi, f);
+    return k;
+  };
+  if (nt) faire(0, nt);
+  return { T, ord, bmin, bmax, na, nb };
+}
+// le rayon (origine o, direction d unitaire) touche-t-il un triangle avant la distance lmax ?
+function celTouche(A, ox, oy, oz, dx, dy, dz, lmax) {
+  const { T, ord, bmin, bmax, na, nb } = A;
+  if (!ord.length) return false;
+  const ix = 1 / (dx || 1e-12),
+    iy = 1 / (dy || 1e-12),
+    iz = 1 / (dz || 1e-12),
+    pile = [0];
+  while (pile.length) {
+    const k = pile.pop();
+    let t0 = (bmin[k * 3] - ox) * ix,
+      t1 = (bmax[k * 3] - ox) * ix;
+    let lo = Math.min(t0, t1),
+      hi = Math.max(t0, t1);
+    t0 = (bmin[k * 3 + 1] - oy) * iy;
+    t1 = (bmax[k * 3 + 1] - oy) * iy;
+    lo = Math.max(lo, Math.min(t0, t1));
+    hi = Math.min(hi, Math.max(t0, t1));
+    t0 = (bmin[k * 3 + 2] - oz) * iz;
+    t1 = (bmax[k * 3 + 2] - oz) * iz;
+    lo = Math.max(lo, Math.min(t0, t1));
+    hi = Math.min(hi, Math.max(t0, t1));
+    if (hi < Math.max(lo, 0) || lo > lmax) continue;
+    if (nb[k] >= 0) {
+      pile.push(na[k], nb[k]);
+      continue;
+    }
+    for (let i = na[k], f = na[k] - nb[k]; i < f; i++) {
+      const t = ord[i] * 9,
+        ax = T[t],
+        ay = T[t + 1],
+        az = T[t + 2],
+        e1x = T[t + 3] - ax,
+        e1y = T[t + 4] - ay,
+        e1z = T[t + 5] - az,
+        e2x = T[t + 6] - ax,
+        e2y = T[t + 7] - ay,
+        e2z = T[t + 8] - az;
+      const px = dy * e2z - dz * e2y,
+        py = dz * e2x - dx * e2z,
+        pz = dx * e2y - dy * e2x,
+        det = e1x * px + e1y * py + e1z * pz;
+      if (Math.abs(det) < 1e-12) continue;
+      const inv = 1 / det,
+        sx = ox - ax,
+        sy = oy - ay,
+        sz = oz - az,
+        u = (sx * px + sy * py + sz * pz) * inv;
+      if (u < 0 || u > 1) continue;
+      const qx = sy * e1z - sz * e1y,
+        qy = sz * e1x - sx * e1z,
+        qz = sx * e1y - sy * e1x,
+        v = (dx * qx + dy * qy + dz * qz) * inv;
+      if (v < 0 || u + v > 1) continue;
+      const tt = (e2x * qx + e2y * qy + e2z * qz) * inv;
+      if (tt > 1e-6 && tt < lmax) return true;
+    }
+  }
+  return false;
+}
 // afficher() : choisit un modèle et construit la scène (modèles côte à côte, repère, emprise, textes, étiquettes).
 function afficher(id,opts={}){
   const it=typeof id==='string'?parCle(id):id;
@@ -5777,7 +6253,7 @@ function afficher(id,opts={}){
   const change=S.it!==it;
   S.it=it;
   if(change){
-    S.lvl=1;S.el=it.el0||'feu';S.arme=0;S.cote=false;S.sel={};S.ref=it.ref!==0;S.emp=false;
+    S.lvl=1;S.el=it.el0||'feu';S.arme=0;S.cote=!!it.ex;S.sel={};S.ref=it.ref!==0;S.emp=false;
     for(const s of it.sel||[])S.sel[s.id]=s.vals[0][0];
   }
   if(opts.lvl!==undefined)S.lvl=+opts.lvl;
@@ -5801,7 +6277,7 @@ function construireScene(recentrer){
     const k=cleModele(it);
     // ✏️ devant le nom : on voit la proposition du dessinateur, pas la version du jeu
     if(PROP.has(k)&&!S.jeu)$('#nom').textContent='✏️ '+it.n;
-    const niveaux=S.cote&&it.t==='bat'?[1,2,3,4,5,6]:[S.lvl];
+    const niveaux=S.cote&&it.t==='bat'?Array.from({length:it.nmax||6},(_,i)=>i+1):[S.lvl];
     recs=niveaux.map(l=>({l,r:fabrique(k,ctxPour(it,l))}));
     // 🛠 devant le nom : le modèle est montré avec les retouches du dessinateur (mode Retoucher)
     if(recs.some(q=>q.r.ret==='local'||q.r.ret==='depot'))$('#nom').textContent='🛠 '+$('#nom').textContent;
@@ -5813,7 +6289,7 @@ function construireScene(recentrer){
   // écart entre les modèles côte à côte : la plus grande largeur
   let larg=0,prof=0,haut=0;
   for(const q of recs){larg=Math.max(larg,q.r.max[0]-q.r.min[0]);prof=Math.max(prof,q.r.max[2]-q.r.min[2]);haut=Math.max(haut,q.r.max[1]-q.r.min[1]);}
-  const ec=recs.length>1?Math.max(larg*1.08,larg+2):0;
+  const ec=recs.length>1?(it.ex?larg*1.15:Math.max(larg*1.08,larg+2)):0;
   const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
   recs.forEach((q,i)=>{
     const x=(i-(recs.length-1)/2)*ec;q.x=x;
@@ -5843,13 +6319,13 @@ function construireScene(recentrer){
   const tris=recs.map(q=>q.r.tris);
   const dim=recs.length>1?null:[recs[0].r.max[0]-recs[0].r.min[0],recs[0].r.max[1]-recs[0].r.min[1],recs[0].r.max[2]-recs[0].r.min[2]];
   let txt;
-  if(recs.length>1){txt='Triangles par niveau : '+recs.map((q,i)=>(i+1)+' : '+nb(tris[i])).join(' · ')+'\nTaille (niv. 6) : '+fr(recs[5].r.max[0]-recs[5].r.min[0])+' × '+fr(recs[5].r.max[1]-recs[5].r.min[1])+' × '+fr(recs[5].r.max[2]-recs[5].r.min[2])+' m';}
+  if(recs.length>1){const z=recs[recs.length-1].r;txt='Triangles par '+(it.ex?'exemplaire':'niveau')+' : '+recs.map((q,i)=>(i+1)+' : '+nb(tris[i])).join(' · ')+'\nTaille ('+(it.ex?'n° ':'niv. ')+recs.length+') : '+fr(z.max[0]-z.min[0])+' × '+fr(z.max[1]-z.min[1])+' × '+fr(z.max[2]-z.min[2])+' m';}
   if(recs.length===1)txt=nb(tris[0])+' triangles\nlargeur '+fr(dim[0])+' m · hauteur '+fr(dim[1])+' m · profondeur '+fr(dim[2])+' m';
   S.stats=txt;majPlus();
-  const etqs=recs.length>1?recs.map((q,i)=>({x:q.x,y:q.r.max[1]+.4,z:0,t:'Niv. '+(i+1)})):[];
+  const etqs=recs.length>1?recs.map((q,i)=>({x:q.x,y:q.r.max[1]+.4,z:0,t:(it.ex?'N° ':'Niv. ')+(i+1)})):[];
   if(S.ref)etqs.push({x:repere.position.x,y:1.95,z:0,t:'1,70 m'});
   window.__etq=etqs;buildEtiqs(etqs);
-  sceneInfo={tris:tris[0],trisNiveaux:tris,taille:dim,groupe:it.groupe,cle:cleModele(it),retouche:recs[0].r.ret||null};
+  sceneInfo={tris:tris[0],trisNiveaux:tris,taille:dim,groupe:it.groupe,cle:cleModele(it),retouche:recs[0].r.ret||null,cel:!!recs[0].r.o.userData.cel};
   markDirty();
 }
 let sceneInfoPrev=0;
@@ -5968,7 +6444,7 @@ function construireDock(){
 }
 $('#bphoto').addEventListener('click',()=>ouvrirPhoto());
 // Le bouton Photo : capture PNG de la vue (iPhone : nouvel onglet ; ailleurs : téléchargement).
-function nomFichier(){return (S.it.id+(S.cote?'-6niveaux':S.it.t==='bat'?'-niveau'+S.lvl:'')+(S.it.t==='hero'||S.it.t==='arme'?'-'+S.el:'')).replace(/[^a-z0-9._-]+/gi,'-').toLowerCase()+'.png';}
+function nomFichier(){return (S.it.id+(S.cote?(S.it.ex?'-'+S.it.ex+'exemplaires':'-6niveaux'):S.it.t==='bat'?(S.it.ex?'-n'+S.lvl:'-niveau'+S.lvl):'')+(S.it.t==='hero'||S.it.t==='arme'?'-'+S.el:'')).replace(/[^a-z0-9._-]+/gi,'-').toLowerCase()+'.png';}
 function photo(){
   if(!renderer)return;
   let fen=null;
@@ -5998,7 +6474,7 @@ async function dessinerDessus(){
   const bin=atob(cv.toDataURL('image/png').split(',')[1]),u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   // le héros ou le bâtiment (sans la précision entre parenthèses) et, pour un bâtiment, son niveau : Planche en fait le nom du fichier envoyé
-  const it=S.it,dossier=String(it.n).replace(/\s*\(.*?\)\s*/g,' ').trim()||it.id,posture=it.t==='bat'?(S.cote?'6-niveaux':'niveau'+S.lvl):'';
+  const it=S.it,dossier=String(it.n).replace(/\s*\(.*?\)\s*/g,' ').trim()||it.id,posture=it.t==='bat'?(S.cote?(it.ex?it.ex+'-exemplaires':'6-niveaux'):(it.ex?'n'+S.lvl:'niveau'+S.lvl)):'';
   try{await passageDeposer({blob:new Blob([u],{type:'image/png'}),nom:it.n,dossier,posture,cle:it.id,quand:Date.now()});}
   catch(e){erreurs.push('Dessiner par-dessus : '+(e&&e.message||e));fermerPhoto();const m=$('#msg');m.textContent='Impossible de passer la vue à Planche sur ce navigateur.';m.style.display='block';setTimeout(()=>{m.style.display='none';},3000);return;}
   versPlanche('&calque=1');
@@ -6008,27 +6484,239 @@ $('#phfond').addEventListener('click',fermerPhoto);
 $('#phsave').addEventListener('click',()=>{fermerPhoto();photo();});
 $('#phdessus').addEventListener('click',()=>dessinerDessus());
 // La liste des modèles (plein écran, défile au doigt) et le passage au modèle précédent / suivant.
+// Les modèles supprimés par le dessinateur (11-options.js) n'y sont plus ; les siens ont un bouton ⋯ (et l'appui long) pour leurs options.
 function ouvrirListe(){$('#liste').hidden=false;remplirListe($('#chercher').value);const c=$('#lcorps'),on=c.querySelector('button.on');if(on)c.scrollTop+=on.getBoundingClientRect().top-c.getBoundingClientRect().top-90;}
 function fermerListe(){$('#liste').hidden=true;}
 function remplirListe(q){
   q=(q||'').trim().toLowerCase();const c=$('#lcorps');c.innerHTML='';let n=0;
   for(const g of CAT.groupes){
-    const its=g.items.filter(i=>!q||(i.n+' '+(i.k||i.tpl||'')+' '+g.nom).toLowerCase().includes(q));
+    const its=g.items.filter(i=>!estSupprime(i)&&(!q||(i.n+' '+(i.k||i.tpl||'')+' '+g.nom).toLowerCase().includes(q)));
     if(!its.length)continue;
     const h=document.createElement('h3');h.textContent=g.nom+' ('+its.length+')';c.appendChild(h);
     const w=document.createElement('div');w.className='items';
-    for(const i of its){n++;w.appendChild(bouton((estPropo(i)?'✏️ ':'')+i.n,S.it===i,()=>{fermerListe();afficher(i,{recentrer:true});}));}
+    for(const i of its){n++;const b=bouton((estPropo(i)?'✏️ ':'')+i.n,S.it===i,()=>{fermerListe();afficher(i,{recentrer:true});});
+      if(!aOptions(i)){w.appendChild(b);continue;}
+      const l=document.createElement('div');l.className='ligne';appuiLong(b,()=>ouvrirOptions(i));
+      const o=bouton('⋯',false,()=>ouvrirOptions(i),'opt');o.setAttribute('aria-label','Options de '+i.n);
+      l.appendChild(b);l.appendChild(o);w.appendChild(l);}
     c.appendChild(w);
   }
   if(!n){const v=document.createElement('div');v.className='vide';v.textContent='Aucun modèle ne correspond.';c.appendChild(v);}
 }
-function voisin(d){const i=TOUS.indexOf(S.it);afficher(TOUS[(i+d+TOUS.length)%TOUS.length],{recentrer:true});}
+function voisin(d){const L=TOUS.filter(i=>i===S.it||!estSupprime(i)),i=L.indexOf(S.it);afficher(L[(i+d+L.length)%L.length],{recentrer:true});}
 $('#bmod').addEventListener('click',ouvrirListe);
 $('#nom').addEventListener('click',ouvrirListe);
 $('#lferme').addEventListener('click',fermerListe);
 $('#prec').addEventListener('click',()=>voisin(-1));
 $('#suiv').addEventListener('click',()=>voisin(1));
 $('#chercher').addEventListener('input',e=>remplirListe(e.target.value));
+// Les options d'un modèle du dessinateur (ses nouveaux modèles, groupe « Propositions : nouveaux modèles ») : dans la liste,
+// un appui long sur le modèle, ou son bouton ⋯, ouvre une feuille d'options : Renommer, Supprimer (avec confirmation).
+// Renommer change le nom montré (liste, barre du haut, recherche) sur ce téléphone seulement (localStorage « atelier.noms »,
+// { clé: nom }) ; « Remettre le nom d'origine » l'efface. Pour le changer pour tous : son Claude change MODELS[k].nom.
+// Supprimer le retire de la liste sur ce téléphone seulement (localStorage « atelier.supprimes ») ; ⋯ Plus → « Modèles
+// supprimés » le remet. Le fichier reste dans le dépôt : pour l'enlever pour de bon, le dessinateur le dit à son Claude.
+// D'autres options viendront : les ajouter dans OPTIONS_MODELE ({ nom, cls, fn(it) }).
+let SUPPR = new Set();
+try {
+  SUPPR = new Set(JSON.parse(localStorage.getItem('atelier.supprimes') || '[]'));
+} catch (_) {}
+function sauverSuppr() {
+  try {
+    localStorage.setItem('atelier.supprimes', JSON.stringify([...SUPPR]));
+  } catch (_) {}
+}
+const estSupprime = it => SUPPR.has(it.id);
+const aOptions = it => it.groupe === 'Propositions : nouveaux modèles';
+// les noms donnés par le dessinateur : it.n0 garde le nom d'origine, it.n est le nom montré partout
+let NOMS = {};
+try {
+  NOMS = JSON.parse(localStorage.getItem('atelier.noms') || '{}') || {};
+} catch (_) {}
+for (const it of TOUS) {
+  it.n0 = it.n;
+  if (aOptions(it) && typeof NOMS[it.id] === 'string' && NOMS[it.id].trim()) it.n = NOMS[it.id];
+}
+function sauverNoms() {
+  try {
+    localStorage.setItem('atelier.noms', JSON.stringify(NOMS));
+  } catch (_) {}
+}
+const OPTIONS_MODELE = [
+  { nom: '🏷 Renommer ce modèle', fn: it => renommerM(it) },
+  { nom: '🗑 Supprimer ce modèle', cls: 'danger', fn: it => confirmerSuppr(it) }
+];
+
+// la feuille qui monte du bas (comme « Plus »), par-dessus la liste
+function feuilleM(titre, remplir) {
+  $('#mmtitre').textContent = titre;
+  const c = $('#mmcorps');
+  c.innerHTML = '';
+  remplir(c);
+  $('#mmenu').hidden = false;
+  c.scrollTop = 0;
+  caleClavier();
+}
+function fermerM() {
+  const a = document.activeElement;
+  if (a && a.blur && $('#mmenu').contains(a)) a.blur();
+  $('#mmenu').hidden = true;
+  caleClavier();
+}
+// le clavier du téléphone cache le bas de l'écran : la feuille monte juste au-dessus (visualViewport), et rétrécit s'il le faut
+function caleClavier() {
+  const v = window.visualViewport,
+    f = $('#mmfeuille');
+  const bas = v && !$('#mmenu').hidden ? Math.max(0, Math.round(window.innerHeight - v.offsetTop - v.height)) : 0;
+  f.style.bottom = bas > 1 ? bas + 'px' : '';
+  f.style.maxHeight = bas > 1 ? Math.round(v.height * 0.9) + 'px' : '';
+}
+if (window.visualViewport) for (const n of ['resize', 'scroll']) window.visualViewport.addEventListener(n, caleClavier);
+const texteM = (c, t) => {
+  const p = document.createElement('p');
+  p.textContent = t;
+  c.appendChild(p);
+  return p;
+};
+function ouvrirOptions(it) {
+  feuilleM(it.n, c => {
+    for (const o of OPTIONS_MODELE) c.appendChild(bouton(o.nom, false, () => o.fn(it), o.cls));
+  });
+}
+// Renommer : un champ avec le nom actuel (le clavier s'ouvre), « Enregistrer le nom » ou la touche Entrée du clavier
+function renommerM(it) {
+  const champ = document.createElement('input');
+  feuilleM('Renommer ce modèle', c => {
+    champ.type = 'text';
+    champ.id = 'mmnom';
+    champ.value = it.n;
+    champ.maxLength = 60;
+    champ.autocomplete = 'off';
+    champ.setAttribute('autocapitalize', 'sentences');
+    champ.setAttribute('enterkeyhint', 'done');
+    champ.setAttribute('aria-label', 'Nouveau nom du modèle');
+    c.appendChild(champ);
+    const ok = bouton('✓ Enregistrer le nom', false, () => valider(), 'oui');
+    const valider = () => {
+      const v = champ.value.replace(/\s+/g, ' ').trim();
+      if (v) nommer(it, v);
+      else champ.focus();
+    };
+    champ.addEventListener('input', () => {
+      ok.disabled = !champ.value.trim();
+    });
+    champ.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        valider();
+      }
+    });
+    c.appendChild(ok);
+    texteM(c, 'Le nouveau nom se voit sur ce téléphone. Pour le changer aussi pour les autres, dis-le à ton Claude.');
+    if (it.n !== it.n0) c.appendChild(bouton('↩ Remettre le nom d’origine (« ' + it.n0 + ' »)', false, () => nommer(it, it.n0)));
+    c.appendChild(bouton('Annuler', false, fermerM));
+  });
+  // dans le même toucher, pour que le téléphone ouvre son clavier
+  try {
+    champ.focus();
+    champ.select();
+  } catch (_) {}
+}
+function nommer(it, v) {
+  const avant = it.n;
+  if (v === it.n0) delete NOMS[it.id];
+  else NOMS[it.id] = v;
+  it.n = v;
+  sauverNoms();
+  fermerM();
+  // la barre du haut : même préfixes (✏️, 🛠), nouveau nom
+  const t = $('#nom').textContent;
+  if (S.it === it && t.endsWith(avant)) $('#nom').textContent = t.slice(0, t.length - avant.length) + v;
+  if (!$('#liste').hidden) remplirListe($('#chercher').value);
+}
+function confirmerSuppr(it) {
+  feuilleM('Supprimer ce modèle ?', c => {
+    texteM(c, '« ' + it.n + ' » va disparaître de ta liste, sur ce téléphone.');
+    texteM(c, 'Tu pourras le remettre : ⋯ Plus → « Modèles supprimés ». Pour l’enlever aussi pour les autres, dis-le à ton Claude.');
+    c.appendChild(bouton('Oui, supprimer', false, () => supprimer(it), 'danger'));
+    c.appendChild(bouton('Annuler', false, fermerM));
+  });
+}
+function supprimer(it) {
+  SUPPR.add(it.id);
+  sauverSuppr();
+  fermerM();
+  // le modèle affiché disparaît : on montre le premier modèle qui reste
+  if (S.it === it) {
+    const r = TOUS.find(i => !estSupprime(i));
+    if (r) afficher(r, { recentrer: true });
+  }
+  if (!$('#liste').hidden) remplirListe($('#chercher').value);
+}
+function ouvrirSupprimes() {
+  fermerPlus();
+  feuilleM('Modèles supprimés', c => {
+    const L = TOUS.filter(estSupprime);
+    if (!L.length) {
+      texteM(c, 'Aucun modèle supprimé.');
+      return;
+    }
+    texteM(c, 'Ils sont cachés sur ce téléphone. Touche un modèle pour le remettre dans la liste.');
+    for (const it of L)
+      c.appendChild(
+        bouton('↩ Remettre « ' + it.n + ' »', false, () => {
+          SUPPR.delete(it.id);
+          sauverSuppr();
+          if (SUPPR.size) ouvrirSupprimes();
+          else fermerM();
+        })
+      );
+  });
+}
+// un appui long (une demi-seconde sans bouger) sur un bouton : fn() au lieu du toucher normal. Le toucher qui suit
+// (au lever du doigt) est avalé, où qu'il tombe : ni le modèle, ni le fond de la feuille, ni un de ses boutons
+let avaler = 0;
+document.addEventListener(
+  'click',
+  e => {
+    if (avaler && Date.now() - avaler < 1500) {
+      avaler = 0;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+    }
+  },
+  true
+);
+function appuiLong(el, fn) {
+  let t = null,
+    x = 0,
+    y = 0;
+  const stop = () => {
+    clearTimeout(t);
+    t = null;
+  };
+  el.addEventListener('pointerdown', e => {
+    avaler = 0;
+    x = e.clientX;
+    y = e.clientY;
+    stop();
+    t = setTimeout(() => {
+      t = null;
+      avaler = Date.now();
+      try {
+        if (navigator.vibrate) navigator.vibrate(15);
+      } catch (_) {}
+      fn();
+    }, 500);
+  });
+  el.addEventListener('pointermove', e => {
+    if (t && Math.hypot(e.clientX - x, e.clientY - y) > 10) stop();
+  });
+  for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, stop);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+$('#mmferme').addEventListener('click', fermerM);
+$('#mmfond').addEventListener('click', fermerM);
 // L'adresse garde le choix : #m=vil.taverne&lvl=3&el=eau (écrireHash, lireHash).
 function ecrireHash(){
   const p=['m='+encodeURIComponent(S.it.id)];
@@ -6072,6 +6760,7 @@ function majPlus(){
   inf.innerHTML='<b>Infos</b>';
   const l=document.createElement('div');l.textContent=(S.stats||'')+(it.info?'\n'+it.info:'')+'\nSens : '+sens(it)+'\nGroupe : '+it.groupe+(typeof PROPOS_ERR!=='undefined'&&PROPOS_ERR.length?'\nPropositions en erreur : '+PROPOS_ERR.join(' · '):'')+(sceneInfo&&sceneInfo.retouche?'\nRetouches : '+{local:'les tiennes, gardées sur ce téléphone (🛠)',depot:'celles que tu as envoyées (🛠)',ancien:'anciennes, plus appliquées (le modèle a changé)'}[sceneInfo.retouche]:'');inf.appendChild(l);
   c.appendChild(inf);
+  if(SUPPR.size)c.appendChild(bouton('🗑 Modèles supprimés ('+SUPPR.size+')',false,ouvrirSupprimes));
   c.appendChild(bouton('✏︎ Dessiner (Planche, dessin 2D)',false,()=>versPlanche()));
   const a=document.createElement('a');a.className='lien';a.href=LIEN_DESSIN;a.target='_blank';a.rel='noopener';a.innerHTML='<span>Envoyer un dessin</span><span>&#8599;</span>';
   c.appendChild(a);
@@ -6591,7 +7280,7 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{taille();recentr
 window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche()};
 taille();
 const h0=lireHash()||lireHash(dernierSauve());
-const premier=h0?h0.it:TOUS[0];
+const premier=h0?h0.it:(TOUS.find(i=>!estSupprime(i))||TOUS[0]);
 try{afficher(premier,h0?Object.assign({},h0.opts):{recentrer:true,nohash:true});}catch(e){erreurs.push(String(e.message));}
 if(!h0){S.anim=true;}
 taille();recentrerVue();
