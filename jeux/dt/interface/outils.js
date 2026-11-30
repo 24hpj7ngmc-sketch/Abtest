@@ -65,6 +65,12 @@ const toolOk = t => (!t.out || S.mode === 'out') && (!t.need || !!S.P[t.need].on
 // ce qu'on retrouve en reposant un outil : 'fusil' (l'arme choisie) ou 'masse'
 let bras = 'fusil';
 // la barre d'outils (appelée à chaque image : verrous et modes changent)
+// la recharge de chaque outil : { charge : la part qui reste (0 à 1), reste : « 12 s » } (V6.2 : le voile des cases du module, comme avant)
+function rechargeOutil(k) {
+  const P = S.P,
+    r = k === 'leurre' ? [S.leuCd, P.leu.cd] : k === 'frappe' ? [S.airCd, P.air.cd] : k === 'grappin' ? [S.grapCd || 0, P.grap.cd] : [0, 1];
+  return r[0] > 0 ? { charge: Math.min(1, r[0] / r[1]), reste: Math.ceil(r[0]) + ' s' } : { charge: 0 };
+}
 function athOutils() {
   ath.outils(
     TOOLS.filter(t => !t.arme && (!t.out || S.mode === 'out')).map(t => ({
@@ -72,7 +78,8 @@ function athOutils() {
       nom: t.n,
       icone: iconeOutil(t.k),
       verrou: !toolOk(t),
-      msg: MSG_VERROU[t.k] || 'À débloquer dans les améliorations'
+      msg: MSG_VERROU[t.k] || 'À débloquer dans les améliorations',
+      ...(toolOk(t) ? rechargeOutil(t.k) : {})
     }))
   );
 }
@@ -85,7 +92,15 @@ function athArmes() {
     liste = L.map(k => ({ id: k, nom: WEAP[k].short, sous: '', couleur: WCOL[k], relache: !!WEAP[k].scope }));
   if (fuite) {
     const ok = !!S.P.masse.on;
-    liste.push({ id: 'masse', nom: 'Masse', sous: ok ? '' : 'bloquée', couleur: '#d9b38c', relache: false, v: ok ? 0 : refusMasse });
+    liste.push({
+      id: 'masse',
+      nom: 'Masse',
+      sous: ok ? '' : 'bloquée',
+      couleur: '#d9b38c',
+      relache: false,
+      v: ok ? 0 : refusMasse,
+      charge: ok && S.swingT > 0 ? Math.min(1, S.swing / S.swingT) : 0
+    });
   }
   ath.armes(liste, bras === 'masse' ? 'masse' : fuite ? S.weap : 'fusil');
 }

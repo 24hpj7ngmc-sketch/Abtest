@@ -27,7 +27,7 @@ const ATH = (() => {
 .ath-al em u{display:block;height:100%;background:var(--a-good);text-decoration:none}
 .ath-al.low em u{background:var(--a-bad)}
 .ath-gauche{display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
-.ath-hc{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:calc(100% - 330px);max-width:560px;pointer-events:none}
+.ath-hc{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:calc(100% - 2 * max(165px, var(--ath-hd, 0px) + 12px));max-width:560px;pointer-events:none}
 .ath-band{max-width:100%;padding:3px 10px;display:flex;gap:7px;align-items:baseline;white-space:nowrap;overflow:hidden;font:700 13px var(--a-disp);font-variant-numeric:tabular-nums;border-radius:10px}
 .ath-band .o{color:var(--a-gold);overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 .ath-band .s{display:inline-flex;gap:4px;align-items:baseline;flex:none}
@@ -40,7 +40,8 @@ const ATH = (() => {
 .ath-panneaux>*{pointer-events:auto}
 .ath-hd{position:absolute;right:0;top:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:270px}
 .ath-outils{display:flex;gap:4px;padding:3px;transition:opacity .35s}
-.ath-o{width:50px;height:40px;border:1px solid transparent;border-radius:8px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;padding:0}
+.ath-ch{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.55);pointer-events:none}
+.ath-o{overflow:hidden;width:50px;height:40px;border:1px solid transparent;border-radius:8px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;padding:0}
 .ath-o canvas{width:18px;height:18px}
 .ath-o small{font-size:9.5px;font-weight:600;color:var(--a-mute);line-height:1}
 .ath-o.sel{border-color:var(--a-gold);background:rgba(255,207,90,.14)}
@@ -57,7 +58,7 @@ const ATH = (() => {
 .ath-btn.on{border-color:var(--a-gold);color:var(--a-gold)}
 .ath-droite{display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:none}
 .ath-armes{position:absolute;right:0;top:30%;display:flex;flex-direction:row;align-items:center;gap:4px;padding:3px;touch-action:none;pointer-events:auto;border-radius:10px;background:rgba(8,28,38,.4);border:1px solid var(--a-line)}
-.ath-a{border-radius:8px;border:1px solid var(--c,rgba(255,255,255,.3));background:rgba(8,28,38,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.05;overflow:hidden;white-space:nowrap}
+.ath-a{position:relative;border-radius:8px;border:1px solid var(--c,rgba(255,255,255,.3));background:rgba(8,28,38,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.05;overflow:hidden;white-space:nowrap}
 .ath-a b{font-family:var(--a-disp);font-weight:700}
 .ath-a small{font-size:9.5px;color:var(--c,var(--a-mute));font-weight:600}
 .ath-a.ph,.ath-a.nx{width:54px;height:40px;opacity:.5;font-size:11px}
@@ -119,7 +120,7 @@ const ATH = (() => {
 .ath-pads .sp.ult.rdy small{color:#1b1505}
 @keyframes athPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .sm .ath-pads{transform:scale(.88);transform-origin:100% 100%}
-.sm .ath-hc{left:112px;transform:none;width:auto;max-width:calc(100% - 112px - 150px);align-items:flex-start}
+.sm .ath-hc{left:112px;transform:none;width:auto;max-width:calc(100% - 112px - var(--ath-hd, 150px) - 12px);align-items:flex-start}
 .sm .ath-band{font-size:12px;gap:5px;padding:3px 8px}
 .sm .ath-chip{padding:2px 7px;font-size:11px}
 .ath.ciel .ath-joy,.ath.ciel .ath-pads,.ath.ciel .ath-armes,.ath.ciel .ath-hd,.ath.ciel .ath-vie,.ath.ciel .ath-viseur,.ath.ciel .ath-etiq{display:none!important}
@@ -192,6 +193,16 @@ const ATH = (() => {
       barre = mk('div', 'ath-outils ath-p', hd, 'outils'),
       sous = mk('div', 'ath-sous', hd, 'sous'),
       btns = mk('div', 'ath-btns', hd, 'btns');
+    // la place du bandeau suit la vraie largeur du bloc de droite (barre d'outils, sous-menu, boutons) : mesurée à chaque changement (--ath-hd)
+    const mesureHd = () => {
+      const w = hd.offsetWidth;
+      if (w !== A._hd) {
+        A._hd = w;
+        B.style.setProperty('--ath-hd', w + 'px');
+      }
+    };
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(mesureHd).observe(hd);
+    addEventListener('resize', mesureHd);
     barre.hidden = true;
     // ----- droite, mi-hauteur : le sélecteur d'armes -----
     const sel = mk('div', 'ath-armes', IN, 'armes'),
@@ -483,6 +494,7 @@ const ATH = (() => {
         const b = mk('button', 'ath-o', barre);
         b.dataset.t = t.id;
         b.dataset.o = t.id;
+        mk('i', 'ath-ch', b);
         const c = mk('canvas', '', b);
         c.width = c.height = 48;
         if (typeof t.icone === 'function') t.icone(c.getContext('2d'), 48, 48);
@@ -510,10 +522,17 @@ const ATH = (() => {
         const t = outils.find(x => x.id === b.dataset.o);
         b.classList.toggle('sel', A.main === 'outil' && outilId === b.dataset.o);
         b.classList.toggle('lock', !!(t && t.verrou));
-        if (t && b.lastChild.textContent !== t.nom) b.lastChild.textContent = t.nom;
+        if (t) {
+          // charge (0 à 1) : la part qui reste à recharger, un voile qui descend ; reste : un petit texte (« 12 s ») à la place du nom
+          const nom = t.reste || t.nom,
+            h = Math.max(0, Math.min(1, t.charge || 0)) * 100 + '%';
+          if (b.lastChild.textContent !== nom) b.lastChild.textContent = nom;
+          if (b.firstChild.style.height !== h) b.firstChild.style.height = h;
+        }
       }
     }
-    // Le jeu donne la liste : [{ id, nom, icone(g, l, h) facultatif, verrou, msg }]. Le module ne la redessine que si elle a changé.
+    // Le jeu donne la liste : [{ id, nom, icone(g, l, h) facultatif, verrou, msg, charge, reste }]. Le module ne la redessine que si elle a changé.
+    // charge (facultatif, 0 à 1) : la part qui reste à recharger (voile qui descend sur la case) ; reste (facultatif) : un petit texte à la place du nom (« 12 s »). Rappeler la liste à chaque image.
     A.outils = liste => {
       const k = JSON.stringify((liste || []).map(t => [t.id, t.nom, !!t.verrou]));
       outils = liste || [];
@@ -548,7 +567,7 @@ const ATH = (() => {
     function remplit(c, a) {
       c.classList.toggle('vide', !a);
       c.style.setProperty('--c', (a && a.couleur) || '');
-      c.innerHTML = a ? `<b>${esc(a.nom)}</b><small>${esc(a.sous || '')}</small>` : '';
+      c.innerHTML = a ? `<b>${esc(a.nom)}</b><small>${esc(a.reste || a.sous || '')}</small>` + (a.charge > 0 ? `<i class="ath-ch" style="height:${Math.min(100, a.charge * 100).toFixed(0)}%"></i>` : '') : '';
       c.dataset.w = a ? a.id : '';
     }
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -567,9 +586,10 @@ const ATH = (() => {
       remplit(cPh, n >= 3 ? at(-1) : null);
       remplit(cNx, n >= 2 ? at(1) : null);
     }
-    // Le jeu donne les armes de la partie [{ id, nom, sous (ex. l'élément), couleur, relache (arme à lunette : le coup part au relâcher) }] et celle en main.
+    // Le jeu donne les armes de la partie [{ id, nom, sous (ex. l'élément), couleur, relache (arme à lunette : le coup part au relâcher), charge (0 à 1, la part qui reste à recharger : voile), reste (petit texte à la place de `sous`) }] et celle en main.
     A.armes = (liste, id) => {
-      const k = JSON.stringify([liste, id, A.main]);
+      // la charge est arrondie à 5 % près : le sélecteur ne se redessine pas à chaque image
+      const k = JSON.stringify([(liste || []).map(a => ({ ...a, charge: Math.round((a.charge || 0) * 20) })), id, A.main]);
       if (A._ak === k) return;
       A._ak = k;
       armes = liste || [];

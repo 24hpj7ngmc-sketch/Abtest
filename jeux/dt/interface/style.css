@@ -976,7 +976,3 @@ button {
   background: #3fa9ff;
   opacity: 0.85;
 }
-/* petit téléphone : le bandeau s'arrête avant la barre d'outils (quatre outils, plus large que la place prévue par le module) */
-.sm .ath-hc {
-  max-width: calc(100% - 112px - 262px);
-}
