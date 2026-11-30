@@ -3,6 +3,12 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-11-30 — Le verre d'œil blanc pur
+- **Ce qui a changé** : à la demande du dessinateur (« une couleur vraiment blanche, tout blanc »), le « Verre d'œil » du mode Retoucher est maintenant blanc pur et sans ombre ni lumière (canal `g`, comme les choses qui brillent) : il reste blanc quel que soit l'éclairage, au lieu de paraître gris. Le cadre de l'œil ne change pas (gris foncé, ombré). Les formes lisses (œil, verre) n'ont plus de petites taches de couleur d'une face à l'autre (`jit: 0`).
+- **Fichiers** : `dessin/src/js/12-retouche.js` (`FORMES` : option `ch`, `formeO`, et `canal()` pour le test), `dessin/test-retouche.js` (le verre est blanc pur, sans ombre), `dessin/LISEZMOI.md` § 11 (le verre se recopie avec `ch: 'g'`, `c: 0xffffff`), pages fabriquées `dessin/index.html`, `toit.html`, `ile.html`.
+- **Jeu** : rien de touché.
+- **Tests** : `node dessin/test.js` : 0 raté. Non vérifié sur un vrai téléphone.
+
 ## 2026-11-30 — L'œil redessiné, plus triangulaire
 - **Ce qui a changé** : le dessinateur a trouvé l'œil du mode Retoucher trop rond (« c'est un peu plus triangulaire »). Contour relevé de nouveau sur sa photo : un triangle (coin du haut, pointe vers l'extérieur, coin du bas) aux côtés du haut et de la pointe droits, le côté intérieur un peu bombé, les coins arrondis sur une petite longueur (la pointe reste vive) ; le cadre est plus fin en haut et à gauche, plus épais vers la pointe et en bas, comme sur la photo. Le verre suit le nouveau creux. Même façon de s'en servir (Forme → « Œil », puis « Verre d'œil »).
 - **Fichiers** : `dessin/src/js/12-retouche.js` (`formeOeil`), mots « œil en goutte » remplacés par « œil triangulaire » dans `dessin/LISEZMOI.md` § 11 et `dessin/test-retouche.js`, pages fabriquées `dessin/index.html`, `toit.html`, `ile.html`.

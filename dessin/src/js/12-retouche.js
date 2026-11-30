@@ -82,13 +82,13 @@ function formeOeil(verre){
   F.forEach((f,i)=>f.forEach(p=>{let m=[0,0,0];for(const j of vois.get(cle(p)))if(dt(un[i],un[j])>.5)m=[m[0]+fn[j][0],m[1]+fn[j][1],m[2]+fn[j][2]];const l=Math.hypot(...m)||1;v.push(p[0],p[1],p[2]);nn.push(m[0]/l,m[1]/l,m[2]/l);}));
   return{v,n:nn};}
 // les formes du bouton « Forme » : [nom, fabrication, options] ; asym : pointe vers l'extérieur (retournée à gauche, jumelle en miroir) ;
-// doux : ombrage lisse ; c : sa couleur de départ (sinon celle de la pièce choisie)
+// doux : ombrage lisse, sans tache ; c : sa couleur de départ (sinon celle de la pièce choisie) ; ch : 'g' = sans ombre ni lumière (le verre : blanc pur, comme le veut le dessinateur)
 const FORMES={cube:['Cube',()=>K.box(1,1,1)],cyl:['Cylindre',()=>K.cyl(.5,.5,1,12)],cone:['Cône',()=>K.cone(.5,1,12)],boule:['Boule',()=>K.sph(.5,12,8)],
   pierre:['Pierre',()=>K.ico(.5,1)],pyramide:['Pyramide',()=>K.box(1,1,1,0,0)],toit:['Toit',()=>K.box(1,1,1,0,1)],
-  oeil:['Œil',()=>formeOeil(false),{asym:1,doux:1,c:'#3a4249'}],verre:['Verre d’œil',()=>formeOeil(true),{asym:1,doux:1,c:'#e6ebef'}]};
+  oeil:['Œil',()=>formeOeil(false),{asym:1,doux:1,c:'#3a4249'}],verre:['Verre d’œil',()=>formeOeil(true),{asym:1,doux:1,c:'#ffffff',ch:'g'}]};
 const FORMES_C={};
 const formeAjout=f=>FORMES_C[f]||(FORMES_C[f]=(FORMES[f]||FORMES.cube)[1]());
-const formeO=f=>((FORMES[f]||FORMES.cube)[2]||{}).doux?{c:0xcfd5dc,flat:false}:{c:0xcfd5dc};
+const formeO=f=>{const q=(FORMES[f]||FORMES.cube)[2]||{},o={c:0xcfd5dc};if(q.doux)Object.assign(o,{flat:false,jit:0});if(q.ch)o.ch=q.ch;return o;};
 // une couleur de retouche : '#rrggbb', ou 'el:main' (une couleur de l'élément du héros, qui suit l'élément choisi)
 function couleurDe(c,ctx){if(typeof c==='number')return c;if(typeof c==='string'&&c.startsWith('el:')){const P=ctx&&K.EL[ctx.el]||K.EL.feu,q=P[c.slice(3)];return q===undefined?0xffffff:q;}return parseInt(String(c).replace('#',''),16)||0;}
 
@@ -451,6 +451,8 @@ function testRetouche(){return{entrer:entrerRetouche,sortir:sortirRetouche,
   visibles:(max=60)=>{const B=camBase(),r=cv.getBoundingClientRect(),l=[];
     const os=[...R.objets.values()].filter(o=>o.tri).sort((a,b)=>Math.hypot(b.mx[0]-b.mn[0],b.mx[1]-b.mn[1],b.mx[2]-b.mn[2])-Math.hypot(a.mx[0]-a.mn[0],a.mx[1]-a.mn[1],a.mx[2]-a.mn[2])).slice(0,max);
     for(const o of os){const s=versEcran(B,centreDe(o));if(!s||s[0]<24||s[1]<24||s[0]>B.w-24||s[1]>B.h-24)continue;if(viser(s[0],s[1])===o.id)l.push({id:o.id,x:r.left+s[0],y:r.top+s[1],tri:o.tri,jumelle:miroirDe(o.id)});}return l;},
+  // le canal d'une pièce ('m' ombré, 'g' sans ombre) et sa couleur la plus sombre (0 à 1)
+  canal:id=>{const o=R.objets.get(id);if(!o)return null;const C=o.ck.ch[o.key].c;let mn=1;for(let i=o.a*3;i<o.b*3;i++)mn=Math.min(mn,C[i]);return{ch:o.key,min:mn};},
   centre:id=>{const o=R.objets.get(id);if(!o)return null;const e=etatVivant(id),P=soudure(o.base.shape).U.map((_,u)=>posPoint(o,e,u));return[0,1,2].map(a=>(Math.min(...P.map(p=>p[a]))+Math.max(...P.map(p=>p[a])))/2);},
   points:()=>{if(!R.sel)return[];const B=camBase(),r=cv.getBoundingClientRect(),o=R.objets.get(R.sel),e=etatVivant(R.sel);
     return soudure(o.base.shape).U.map((_,u)=>{const P=posPoint(o,e,u),s=versEcran(B,P);return s?{u,x:r.left+s[0],y:r.top+s[1],P}:null;}).filter(Boolean);},

@@ -193,6 +193,8 @@ module.exports = async function testRetouche(chromium, args, note) {
       e = await et();
       const verre = e.v.ajouts.find(a => a.forme === 'verre' && a.id === e.sel);
       v('Forme : le verre se pose dans le creux de l’œil choisi', !!verre && !!oeil && verre.m.join() === ((e.v.pieces[oeil.id] || {}).M || oeil.m).join(), JSON.stringify(verre && verre.m));
+      const cv = verre && (await p.evaluate(i => window.VIS.retouche.canal(i), verre.id));
+      v('le verre est blanc pur, sans ombre', !!cv && cv.ch === 'g' && cv.min > 0.999, JSON.stringify(cv));
       // l'envoi à son Claude
       await tape('#edplus');
       const att = p.waitForEvent('download', { timeout: 10000 }).catch(() => null);
