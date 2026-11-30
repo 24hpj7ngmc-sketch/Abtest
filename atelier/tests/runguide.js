@@ -36,7 +36,7 @@ const {chromium}=require('playwright');const path=require('path');
  ok('visite finie : +100 or céleste, bulle et colonne éteintes, le Guide est rentré près de la maison',e1.gd===null&&e1.gold-g0.gold===100&&e1.guide===2&&!e1.bub&&!e1.pil&&e1.home<14,e1);
  // ---------- lui reparler : ses sujets
  await G(()=>{const g=__g(),U=g.GUIDE,L=g.LB;L.x=U.x+2.2;L.z=U.z;L.y=g.hAt(L.x,L.z);L.yaw=Math.PI/2;});await W(400);
- ok('près de lui, main en main : « Parler · Le Guide »',/Le Guide/.test(await p.locator('#aLab b').innerText()),await p.locator('#aLab b').innerText());
+ ok('près de lui, main en main : « Parler · Le Guide »',/Le Guide/.test(await p.locator('#wheelL').innerText()),await p.locator('#wheelL').innerText());
  {const bb=await p.locator('#padMain').boundingBox();await p.touchscreen.tap(bb.x+bb.width*.28,bb.y+bb.height*.74);await W(650);}
  const t1=await G(()=>({vis:!document.getElementById('guideV').hidden,tabs:[...document.querySelectorAll('#guTabs .tchip')].map(b=>b.textContent).join('|'),rows:document.querySelectorAll('#guB .srow').length,act:document.getElementById('guA').hidden?'':document.getElementById('guA').textContent}));
  ok('Action lui parle : cinq sujets, et « Refaire la visite »',t1.vis&&t1.tabs==="L'île|Bâtiments|Héros|Armes|Portails"&&t1.rows>=5&&t1.act==='Refaire la visite',t1);

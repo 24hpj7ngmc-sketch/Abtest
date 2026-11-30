@@ -103,116 +103,11 @@ button:focus-visible {
   -webkit-backdrop-filter: blur(6px);
 }
 
-#mini {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 104px;
-  height: 104px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: rgba(8, 28, 38, 0.55);
-}
-
 /* la lunette du sniper : un disque de vue au milieu, le reste noir, un réticule fin */
 
 /* l'aperçu de la vague s'efface derrière la lunette */
 
 /* au centre exact de la vue (le centre de l'écran), pas au centre de la zone utile : c'est là que partent les balles */
-
-#toast {
-  position: absolute;
-  left: 50%;
-  top: 38%;
-  transform: translateX(-50%);
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 18px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-  opacity: 0;
-  transition: opacity 0.3s;
-  text-align: center;
-  white-space: nowrap;
-}
-#toast.on {
-  opacity: 1;
-}
-
-#joy {
-  position: absolute;
-  left: 4px;
-  bottom: 4px;
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.28);
-  background: rgba(8, 28, 38, 0.3);
-}
-#joy.sprint {
-  border-color: var(--gold);
-}
-#knob {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 46px;
-  height: 46px;
-  margin: -23px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
-}
-#joy.sprint #knob {
-  background: var(--gold);
-}
-#pads {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  pointer-events: none;
-}
-#pads .pad {
-  pointer-events: auto;
-}
-.pad {
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.45);
-  background: rgba(8, 28, 38, 0.5);
-  font-family: var(--display);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  line-height: 1.1;
-  padding: 0;
-}
-.pad.on {
-  background: rgba(255, 255, 255, 0.3);
-}
-#bFire {
-  width: 62px;
-  height: 62px;
-  font-size: 13px;
-  border-color: var(--hero, #fff);
-}
-#bJump {
-  width: 84px;
-  height: 84px;
-  font-size: 15px;
-}
-
-#bSneak {
-  width: 54px;
-  height: 54px;
-  font-size: 12px;
-}
-#bSneak.on {
-  border-color: var(--gold);
-  color: var(--gold);
-}
 
 .tchip {
   border: 1px solid var(--line);
@@ -698,21 +593,6 @@ button:focus-visible {
   min-width: 180px;
   text-align: right;
 }
-#lGrp {
-  position: absolute;
-  left: 50%;
-  top: 58px;
-  transform: translateX(-50%);
-  pointer-events: auto;
-  white-space: nowrap;
-  max-width: calc(100% - 260px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  z-index: 3;
-}
-#lGrp[hidden] {
-  display: none;
-}
 #netMq,
 #netNm {
   justify-content: flex-start;
@@ -767,9 +647,6 @@ button:focus-visible {
   touch-action: manipulation;
 }
 
-#mini {
-  pointer-events: auto;
-}
 /* carte en grand à droite, options de la partie à gauche */
 #mapV {
   justify-content: flex-start;
@@ -834,47 +711,12 @@ button:focus-visible {
 
 /* barre d'outils façon Minecraft : un appui prend l'outil, un second le range */
 
-.slot {
-  width: 66px;
-  height: 56px;
-  border-radius: 8px;
-  border: 2px solid transparent;
-  background: rgba(255, 255, 255, 0.06);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 0;
-}
-.slot canvas {
-  width: 24px;
-  height: 24px;
-}
-.slot small {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--mute);
-  font-variant-numeric: tabular-nums;
-}
-.slot.sel {
-  border-color: var(--gold);
-  background: rgba(255, 207, 90, 0.16);
-}
-.slot.sel small {
-  color: var(--gold);
-}
 /* roulette des éléments, en arc au-dessus du pouce droit */
 
 #gBub {
-  position: absolute;
-  left: 116px;
-  top: 0;
   width: 300px;
-  max-width: calc(100% - 550px);
-  min-width: 230px;
+  max-width: 100%;
   box-sizing: border-box;
-  pointer-events: auto;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -883,13 +725,6 @@ button:focus-visible {
 }
 #gBub[hidden] {
   display: none;
-}
-@media (max-width: 830px) {
-  #gBub {
-    top: 54px;
-    max-width: none;
-    width: min(300px, calc(100% - 126px));
-  }
 }
 #gBub .th {
   display: flex;
@@ -975,53 +810,11 @@ button:focus-visible {
 
 /* ---- le Sanctuaire céleste (lobby) : on cache l'interface de combat, on garde le joystick et le saut */
 
-#lobH {
-  display: none;
-}
-.lobby #lobH {
-  display: block;
-}
-#lTop {
-  pointer-events: auto;
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: flex;
-  gap: 14px;
-  padding: 6px 12px;
-  font-family: var(--display);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  background: rgba(14, 18, 48, 0.78);
-  border-color: rgba(200, 190, 255, 0.3);
-}
-#lTop span {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-#lTop small {
-  font-family: var(--body);
-  font-weight: 600;
-  color: #b9b6de;
-  font-size: 10px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-#lTop #lGold {
-  color: var(--gold);
-}
-#lHot .slot,
-#lSub .tchip {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
 #lDevP {
   position: absolute;
   z-index: 30;
-  left: 64px;
-  top: 58px;
+  left: 130px;
+  top: 8px;
   pointer-events: auto;
   padding: 7px;
   display: grid;
@@ -1032,52 +825,6 @@ button:focus-visible {
   overflow: auto;
   touch-action: pan-y;
   background: var(--panel-solid);
-}
-#lBar {
-  position: absolute;
-  left: 43%;
-  bottom: 8px;
-  transform: translateX(-50%);
-  pointer-events: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  align-items: center;
-}
-#lHot {
-  display: flex;
-  gap: 6px;
-  padding: 5px;
-  border-radius: 12px;
-  background: rgba(14, 18, 48, 0.78);
-  border: 1px solid rgba(200, 190, 255, 0.3);
-}
-#lSub {
-  display: flex;
-  gap: 6px;
-  max-width: 340px;
-  overflow-x: auto;
-  touch-action: pan-x;
-  padding: 2px;
-  scrollbar-width: none;
-}
-#lSub::-webkit-scrollbar {
-  display: none;
-}
-#lSub .tchip {
-  touch-action: pan-x;
-  flex: none;
-}
-#lSub .tchip b {
-  color: var(--gold);
-  font-family: var(--display);
-}
-#lSub .tchip.done {
-  opacity: 0.5;
-}
-#lSub .tchip.sp {
-  border-style: dashed;
-  color: var(--fg);
 }
 .lobby .veil {
   background: rgba(8, 10, 34, 0.6);
@@ -1234,214 +981,9 @@ button:focus-visible {
   --edge: 0px;
   --low: 0px;
 }
-#pads {
-  display: block;
-  width: 0;
-  height: 0;
-  right: var(--edge);
-  bottom: var(--low);
-}
-
-#padMain {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 124px;
-  height: 124px;
-  box-sizing: border-box;
-  border: solid rgba(255, 255, 255, 0.42);
-  border-width: 2px 0 0 2px;
-  border-radius: 100% 0 0 0;
-  overflow: hidden;
-  pointer-events: auto;
-}
-#padMain::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to top right,
-    transparent calc(50% - 1px),
-    rgba(255, 255, 255, 0.42) calc(50% - 1px),
-    rgba(255, 255, 255, 0.42) calc(50% + 1px),
-    transparent calc(50% + 1px)
-  );
-}
-#padMain .pad {
-  position: absolute;
-  inset: 0;
-  width: auto;
-  height: auto;
-  border: 0;
-  border-radius: 0;
-  background: rgba(8, 28, 38, 0.36);
-}
-#padMain .pad.on {
-  background: rgba(255, 255, 255, 0.3);
-}
-#bFire {
-  clip-path: polygon(0 0, 100% 100%, 0 100%);
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0 34px 14px 16px;
-  text-align: center;
-  font-size: 13px;
-}
-#bJump {
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding: 45px 14px 0 0;
-  font-size: 14px;
-}
-#bFire b {
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: -0.01em;
-}
-#bFree,
-#bSneak {
-  position: absolute;
-  width: 48px;
-  height: 48px;
-  font-size: 9.5px;
-  background: rgba(8, 28, 38, 0.36);
-}
-#bSneak {
-  border-color: rgba(255, 255, 255, 0.4);
-}
-#bFree {
-  right: 181px;
-  bottom: 0;
-}
-#bSneak {
-  right: 128px;
-  bottom: 0;
-}
-
-#bFree b {
-  font-size: 9px;
-  letter-spacing: -0.03em;
-}
-#bFree b {
-  font-weight: 700;
-}
-.pad small {
-  display: block;
-  font-family: var(--body);
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--mute);
-  white-space: nowrap;
-}
-.pad small:empty {
-  display: none;
-}
-.pad.vh {
-  visibility: hidden;
-}
-.pad.arm {
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.2);
-}
-.pad.idle {
-  opacity: 0.5;
-}
-#bFire.go {
-  color: var(--gold);
-  background: rgba(74, 54, 8, 0.68);
-}
-#bFire.poor {
-  color: var(--mute);
-}
-#bFree {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-#bFree.on {
-  border-color: var(--bois);
-  color: var(--bois);
-}
-
-#aLab {
-  position: absolute;
-  right: 237px;
-  bottom: 2px;
-  width: max-content;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  max-width: 150px;
-  padding: 5px 9px;
-  font-weight: 600;
-  font-size: 12px;
-  line-height: 1.2;
-  text-align: right;
-}
-#aLab b {
-  font-family: var(--display);
-  font-weight: 700;
-}
-#aLab small {
-  color: var(--mute);
-  font-size: 11px;
-}
-#aLab small:empty,
-#aLab b:empty {
-  display: none;
-}
-#aLab.poor b {
-  color: var(--danger);
-}
-
-#lTop {
-  left: auto;
-  right: 0;
-  gap: 12px;
-}
-#lBar {
-  bottom: 0;
-}
-.slot {
-  width: 58px;
-  height: 46px;
-}
-.slot canvas {
-  width: 20px;
-  height: 20px;
-}
-#lHot {
-  transition:
-    opacity 0.35s,
-    background-color 0.35s,
-    border-color 0.35s;
-}
-#lBar.quiet #lHot {
-  opacity: 0.3;
-  background-color: transparent;
-  border-color: transparent;
-}
 
 /* le choix d'arme n'apparaît que barre d'outils réveillée */
-#lDevP {
-  top: 112px;
-}
 /* petits écrans (moins de 800 px de large) : boutons du haut un peu plus petits, étiquette au-dessus d'eux */
-.sm #pads {
-  transform: scale(0.88);
-  transform-origin: 100% 100%;
-}
-.sm #aLab {
-  right: 0;
-  bottom: 150px;
-}
-.sm #lTop {
-  gap: 9px;
-  padding: 5px 9px;
-}
 
 /* V11.3 : la croix qui ferme un panneau de portail reste en haut, le bouton qui lance la partie reste en bas */
 .row.head {
@@ -1725,4 +1267,13 @@ button:focus-visible {
   #premV p {
     margin: 4px 0 8px;
   }
+}
+
+/* l'écran de jeu commun (atelier/ath/ath.js) : il n'existe qu'au lobby ; le Guide s'y range dans la case des panneaux */
+html:not(.lobby) .ath {
+  display: none;
+}
+/* les panneaux du lobby (voiles) passent par-dessus l'écran de jeu, comme l'ancien HUD */
+#stage > .ath {
+  z-index: 0;
 }

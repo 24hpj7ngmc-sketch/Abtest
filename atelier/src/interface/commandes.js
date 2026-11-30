@@ -1,114 +1,92 @@
-// [interface/commandes.js] Les commandes universelles au lobby : Action et Saut dans le coin, Sneak et le bouton libre le long de l'arc ; l'état des commandes (joystick, regard, saut, sneak).
-// ---------- commandes universelles : Action (l'outil en main) et Saut côte à côte, le bouton libre et Sneak au-dessus ----------
-// Chaque mini-jeu reprend la même disposition dans son cadre, avec Compétence et Ultime en plus (masqués au lobby, ils ne sont plus dans cette page).
-// `padSet` écrit le bouton Action, le bouton libre et l'étiquette posée à gauche d'Action.
-let barT = 0;
-// l'état des commandes : sneak (inp), joystick (joy), doigts qui tournent la caméra (looks), Saut demandé ou tenu, Sneak tenu
+// [interface/commandes.js] L'écran de jeu du lobby : le module commun ATH (atelier/ath/ath.js) tient le joystick, la caméra au doigt, le coin de commandes, la barre d'outils, le sélecteur d'armes ; ici, ce que le lobby en fait.
+// ---------- l'écran de jeu commun (ATH) : le lobby n'écrit que ses cases ----------
+// Coin de commandes : Tir (= Action : l'outil en main, ou « Montrer » avec l'arme), Saut, Sneak et le bouton libre (Tourner, Ranger, Améliorer). Pas de Compétence ni d'Ultime au lobby.
+// LA VISÉE : on appuie sur Tir et on glisse le doigt hors du coin ; avec l'arme en main la vue zoome (le grossissement de l'arme) et la caméra tourne plus fin. Une arme à lunette (le sniper) « tire »
+// au relâcher : au lobby, le coup est l'inspection de l'arme.
+// l'état des commandes : sneak (inp), joystick (joy, lu dans le module), Saut demandé ou tenu, Sneak tenu
 const inp = { sneak: false };
-const joy = { id: null, x0: 0, y0: 0, f: 0, r: 0, full: 0 };
-const looks = {};
 let jumpQ = false,
   jumpHeld = false,
-  sneakHeld = false;
+  sneakHeld = false,
+  athRef = null; // athRef : le module, une fois créé (toast() peut être appelée avant)
 const flying = () => !!(save.dev && dev.fly);
-// Le petit bouton libre : il faut deux appuis rapprochés pour activer. Sneak, lui, répond au premier appui. Un appui seul arme le bouton (liseré blanc) et ne fait rien :
-// le pouce qui tourne la caméra ne déclenche plus rien par accident. Un doigt posé sur un petit bouton puis glissé tourne d'ailleurs la caméra, comme partout.
-const DBL = 420;
-let dblId = '',
-  dblT = 0;
-function dbl(e) {
-  const b = e.currentTarget,
-    now = performance.now();
-  if (dblId === b.id && now - dblT < DBL) {
-    dblId = '';
-    clearTimeout(b._at);
-    b.classList.remove('arm');
-    return true;
+// le grossissement de la visée : celui de l'arme en main (1 hors visée)
+const aimOn = () => !!ath.visee && LB.on && LB.tool === 'arme' && !lobOv(),
+  aimZoom = () => (aimOn() ? WT[tWeap].zoom || 1.35 : 1);
+// Action : l'outil en main du lobby (ouvrir, poser, monter, creuser, montrer l'arme)
+function athTir(bas, info) {
+  if (!LB.on) return;
+  if (bas) {
+    // une arme à lunette ne montre rien à l'appui : son coup part au relâcher
+    if (LB.tool === 'arme' && WT[tWeap].scope) return;
+    lGuard = performance.now() + 450;
+    lobAct(1);
+    if (LB.tool === 'pelle' && !lobOv()) LB.hold = true;
+    return;
   }
-  if (dblId && dblId !== b.id) $(dblId).classList.remove('arm');
-  dblId = b.id;
-  dblT = now;
-  b.classList.add('arm');
-  clearTimeout(b._at);
-  b._at = setTimeout(() => b.classList.remove('arm'), DBL);
-  return false;
-}
-function padSet(a, as, cls, f, fs, fon, lab, ls, lpoor) {
-  const A = $('bFire'),
-    F = $('bFree'),
-    L = $('aLab');
-  setTxt('bFire', 'b', a);
-  setTxt('bFire', 'small', as || '');
-  if (A._c !== cls) {
-    A._c = cls;
-    A.classList.toggle('go', cls === 'go');
-    A.classList.toggle('poor', cls === 'poor');
-    A.classList.toggle('idle', cls === 'idle');
-  }
-  if (F._v !== !f) {
-    F._v = !f;
-    F.classList.toggle('vh', !f);
-  }
-  if (f) {
-    setTxt('bFree', 'b', f);
-    setTxt('bFree', 'small', fs || '');
-  }
-  if (F._o !== !!fon) {
-    F._o = !!fon;
-    F.classList.toggle('on', !!fon);
-  }
-  const hl = !lab && !ls;
-  if (L.hidden !== hl) L.hidden = hl;
-  if (!hl) {
-    setTxt('aLab', 'b', lab || '');
-    setTxt('aLab', 'small', ls || '');
-  }
-  if (L._p !== !!lpoor) {
-    L._p = !!lpoor;
-    L.classList.toggle('poor', !!lpoor);
+  LB.hold = false;
+  if (info && info.relache && LB.tool === 'arme' && !lobOv()) {
+    armeShow();
+    ath.finVisee();
   }
 }
-// Action : l'outil en main du lobby (ouvrir, poser, monter, creuser). Le bouton libre demande deux appuis rapprochés.
-function padAct(e) {
-  if (LB.on) lobPress(1, e);
+function athAccroupi(v) {
+  sneakHeld = v;
+  if (!v || flying()) return;
+  inp.sneak = !inp.sneak;
+  ath.accroupiOn(inp.sneak);
 }
-function padFree(e) {
-  e.preventDefault();
-  if (dbl(e) && LB.on) lobPress(LB.fk || 2, e);
+// le bouton libre (après ses deux appuis rapprochés) : l'action 2 ou 3 de l'outil en main
+function athLibre() {
+  if (!LB.on || lobOv()) return;
+  lGuard = performance.now() + 450;
+  lobAct(LB.fk || 2);
 }
-$('bFire').addEventListener('pointerdown', padAct);
-$('bFree').addEventListener('pointerdown', padFree);
-// Le gros bouton est coupé en diagonale par un découpage CSS (clip-path), qui décide aussi de la moitié touchée. Par sécurité, si un téléphone n'en tient pas compte pour le toucher,
-// on calcule la moitié nous-mêmes (sous la diagonale : Action ; au-dessus : Saut) et on renvoie l'appui au bon bouton. Les appuis fabriqués par les tests passent sans détour.
-$('padMain').addEventListener(
-  'pointerdown',
-  e => {
-    if (!e.isTrusted) return;
-    const r = e.currentTarget.getBoundingClientRect(),
-      u = rot ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width,
-      v = rot ? (r.right - e.clientX) / r.width : (e.clientY - r.top) / r.height,
-      t = $(v > u ? 'bFire' : 'bJump'); // u, v : la position dans le bouton, de 0 à 1 (l'écran peut être tourné)
-    if (Math.abs(v - u) < 0.06 || e.target === t || t.contains(e.target)) return;
-    e.stopPropagation();
-    e.preventDefault();
-    t.dispatchEvent(
-      new PointerEvent('pointerdown', {
-        bubbles: true,
-        cancelable: true,
-        pointerId: e.pointerId,
-        pointerType: e.pointerType,
-        isPrimary: e.isPrimary,
-        clientX: e.clientX,
-        clientY: e.clientY
-      })
-    );
-  },
-  true
-);
-$('lBar').addEventListener(
-  'pointerdown',
-  () => {
-    barT = performance.now();
-  },
-  true
-); // la barre d'outils se réveille dès qu'on la touche
+// la barre d'outils : Main, Marteau, Pelle ; « aucun outil » veut dire l'arme en main (LB.tool === 'arme')
+function athOutil(id) {
+  lobTool(id || 'arme');
+}
+// le sélecteur d'armes : choisir une arme la prend en main (même champ de sauvegarde que la salle d'armes)
+function athArme(w) {
+  if (!ARMES.includes(w) || !wOk(w)) return;
+  setWeap(w);
+  LB.sig = '';
+}
+const ath = ATH.creer($('stage'), {
+  surface: canvas,
+  actif: () => LB.on && !lobOv(),
+  peutViser: () => LB.on && LB.tool === 'arme' && !lobOv(),
+  sur: {
+    camera: (dx, dy) => turn(dx, dy),
+    tir: athTir,
+    saut: v => {
+      if (v) jumpQ = true;
+      jumpHeld = v;
+    },
+    accroupi: athAccroupi,
+    libre: athLibre,
+    arme: athArme,
+    outil: athOutil,
+    outilMeme: () => {
+      // retoucher la pelle efface le point A
+      LB.a = null;
+      LB.sig = '';
+    },
+    minicarte: e => {
+      if (LB.on) lobMapOpen();
+    },
+    dev: () => {
+      if (!LB.on || !save.dev || lobOv()) return;
+      $('lDevP').hidden = !$('lDevP').hidden;
+      if (!$('lDevP').hidden) ldevDraw();
+    }
+  }
+});
+athRef = ath;
+$('stage').insertBefore(ath.racine, $('hud')); // sous les panneaux du lobby
+ath.zones.panneaux.append($('gBub')); // la bulle du Guide, sous le bandeau
+const joy = ath.joy;
+// le lobby n'a ni Compétence, ni Ultime, ni barre de vie : ces cases restent cachées
+ath.pad('comp', { visible: false });
+ath.pad('ult', { visible: false });
+ath.el.vie.hidden = true;

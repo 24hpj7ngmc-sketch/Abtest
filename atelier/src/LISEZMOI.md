@@ -40,9 +40,9 @@ Ce que le lobby garde du rendu commun : moteur, shaders partagés, modèles pré
 
 La page : tables, base, arbres des héros et des armes, réglages du portail, commandes, multi, boucle.
 
-- `commandes.js` (114 lignes) : Les commandes universelles au lobby : Action et Saut dans le coin, Sneak et le bouton libre le long de l'arc ; l'état des commandes (joystick, regard, saut, sneak).
+- `commandes.js` (~110 lignes) : L'écran de jeu du lobby : crée le module commun ATH (`ath`, original `atelier/ath/ath.js`, assemblé en tête de `ORDRE`) et dit ce que le lobby fait de ses commandes (Tir = Action, Saut, Sneak, bouton libre, outil, arme, visée) ; l'état des commandes (saut, sneak).
 - `multi.js` (331 lignes) : Le multi : le salon de la page (dans Claude) ou un mot de salon relayé par MQTT (ailleurs) — net, mqRoom, mqJoin ; netTick à chaque image.
-- `tactile.js` (99 lignes) : Les commandes tactiles : joystick, regard, doigts multiples, rotation de l'écran.
+- `tactile.js` (~20 lignes) : La caméra (sensibilité, plus fine en visée) et la rotation de l'écran (`ATH.fit`) ; joystick et doigts sont dans le module ATH.
 
 ## lobby/
 
@@ -59,7 +59,8 @@ L'Île céleste : le lobby, son village, ses bâtiments, le Guide, les deux port
 - `etat.js` (187 lignes) : L'état du lobby (LB), ce qu'affiche le haut de l'écran, l'entrée et la sortie du lobby, le point d'apparition.
 - `guide.js` (452 lignes) : Le Guide du lobby : la visite pas à pas du village, ses sujets quand on lui reparle.
 - `toit.js` : Dernier Toit derrière le deuxième portail : panneau, bonus emportés (dont la maîtrise des éléments, V14.0), ouverture, paie au retour (toitFin), écran de retour.
-- `outils.js` (356 lignes) : La barre d'outils du lobby : main, marteau, pelle ; viser, tracer, agir (lobAct).
+- `outils.js` : Les outils du lobby : Main, Marteau, Pelle (barre d'outils de l'ATH), leur sous-menu, viser, tracer, agir (lobAct).
+- `ecran.js` : Ce que le lobby écrit dans les cases de l'ATH à chaque image : bandeau, sélecteur d'armes, alliés, bouton du groupe, DEV.
 - `arme.js` (109 lignes) : L'outil Arme : l'arme du joueur en main à la couleur de son élément, qui suit la course et recule devant un mur (lobRayon) ; « Montrer » ; ce que les autres joueurs en voient (armeNet, armePub).
 - `dev.js` (111 lignes) : Le mode dev du lobby : raccourcis de test.
 - `carte.js` (261 lignes) : La carte du lobby : mini-carte, grande carte et tous les réglages (son, mode de tir, saut auto, mode dev, multi).

@@ -107,7 +107,7 @@ const path = require('path');
       return {
         k: n && n.k,
         a: n && n.a,
-        lab: document.querySelector('#aLab b').textContent,
+        lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, ''),
         b: document.querySelector('#bFire').textContent
       };
     });
@@ -246,7 +246,7 @@ const path = require('path');
       gain: g.save.sh[e] - s0,
       incarne: g.save.sh[g.getHero()] - i0,
       paye: o0 - g.save.gold,
-      lab: document.querySelector('#aLab b').textContent
+      lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '')
     };
   }, autre);
   ok(
@@ -280,7 +280,7 @@ const path = require('path');
     row.querySelector('button').click();
     document.getElementById('shopV').hidden = true;
     await new Promise(f => setTimeout(f, 400));
-    return { t, boost: g.save.boost, lab: document.querySelector('#aLab b').textContent };
+    return { t, boost: g.save.boost, lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '') };
   });
   let e2 = await expo();
   ok(

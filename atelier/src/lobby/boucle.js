@@ -1,8 +1,9 @@
 // [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick) ; devant une pièce du Musée, un objet de la Maison, une marchandise du Marchand, un autel du Hall des éléments, son étiquette ; le wagonnet de la Mine.
 // ---- la boucle du lobby
 function lobTurn(dx, dy) {
-  LB.yaw -= dx * 0.0055;
-  LB.pitch = Math.max(-1.3, Math.min(1.3, LB.pitch - dy * 0.0055));
+  const k = 0.0055 / Math.pow(aimZoom(), 0.8); // en visée la caméra tourne moins vite, à proportion du zoom
+  LB.yaw -= dx * k;
+  LB.pitch = Math.max(-1.3, Math.min(1.3, LB.pitch - dy * k));
 }
 // les obstacles pleins au sol, en cercles [x, z, rayon] : les poteaux et arbres fixes, ceux du parvis, les bâtiments (les chemins se traversent) ;
 // le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison et le Marchand, où l'on entre, donnent les leurs : murs, piliers, socles, présentoirs, forge, vitrines, cordons, meubles, clôture, étals, comptoir (cols, calculés à la pose)
@@ -107,7 +108,7 @@ function lobbyTick(dt, now) {
         SND.play('step');
       }
     }
-    $('joy').classList.toggle('sprint', spr);
+    ath.joyEtat(spr);
   }
   jumpQ = false;
   LB.spk += ((LB.spr ? 1 : 0) - LB.spk) * Math.min(1, dt * 7);
@@ -117,7 +118,9 @@ function lobbyTick(dt, now) {
     lcam.updateProjectionMatrix();
   }
   // champ de vision : +8° en sprint
-  const ft = (lcam.aspect < 1 ? 86 : 72) + 8 * LB.spk;
+  let ft = (lcam.aspect < 1 ? 86 : 72) + 8 * LB.spk;
+  // la visée : le champ de vision se resserre du grossissement de l'arme
+  if (aimOn()) ft = (2 * Math.atan(Math.tan((ft * Math.PI) / 360) / aimZoom()) * 180) / Math.PI;
   if (Math.abs(ft - LB.fov) > 0.05) {
     LB.fov += (ft - LB.fov) * Math.min(1, dt * 14);
     lcam.fov = LB.fov;
@@ -131,7 +134,7 @@ function lobbyTick(dt, now) {
   lsky.position.copy(lcam.position);
   document.documentElement.classList.toggle('lfly', flying());
   if (!save.dev && !$('lDevP').hidden) $('lDevP').hidden = true;
-  $('lBar').classList.toggle('quiet', (LB.tool === 'main' || LB.tool === 'arme') && now - barT > 2600);
+  lobEcran();
   if (now - (LB.mt || 0) >= 120) {
     LB.mt = now;
     lobMini(mg, 208);
@@ -422,17 +425,9 @@ function lobbyTick(dt, now) {
     LB.fk = t3 ? 3 : 2;
     const ft = t3 || t2,
       fw = !ft ? '' : t3 ? 'Ranger' : ft === 'Tourner' ? ft : ft.startsWith('Améliorer') ? 'Améliorer' : 'Niv. max';
-    padSet(
-      w,
-      '',
-      !t1 ? 'idle' : poor || alt ? 'poor' : 'go',
-      fw,
-      '',
-      false,
-      LB.tool === 'pelle' ? '' : t1,
-      ft === 'Tourner' ? '' : ft,
-      poor
-    );
+    ath.pad('tir', { texte: w, sous: '', go: !!t1 && !poor && !alt, poor: !!t1 && (poor || alt), idle: !t1 });
+    ath.pad('libre', { texte: fw, sous: '', visible: !!fw });
+    ath.etiquette([LB.tool === 'pelle' ? '' : t1, ft === 'Tourner' ? '' : ft].filter(Boolean).join(' · '), poor);
   }
   guideTick(dt, t);
   // vie du lieu
@@ -630,9 +625,12 @@ function lobbyTick(dt, now) {
       S.m.material.rotation = Math.atan2(S.v[1], sx);
       if (S.t <= 0) S.m.visible = false;
     }
+  // un message gardé plus de 2,2 s (toastT) : on le garde allumé jusqu'au bout
   if (toastT > 0) {
     toastT -= dt;
-    if (toastT <= 0) $('toast').classList.remove('on');
+    const te = ath.el.toast;
+    if (toastT <= 0) te.classList.remove('on');
+    else if (!te.classList.contains('on')) te.classList.add('on');
   }
   if (!window.__norender) renderer.render(lob, lcam);
   window.__lframes = (window.__lframes || 0) + 1;

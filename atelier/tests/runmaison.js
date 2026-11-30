@@ -139,7 +139,7 @@ const path = require('path');
             q: q.map(v => +v.toFixed(2)),
             dans,
             k: g.LB.near && g.LB.near.k,
-            lab: document.querySelector('#aLab b').textContent
+            lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '')
           }),
         300
       )
@@ -235,7 +235,7 @@ const path = require('path');
       return {
         k: n && n.k,
         ch: n && n.ch,
-        lab: document.querySelector('#aLab b').textContent,
+        lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, ''),
         b: document.querySelector('#bFire').textContent,
         lueur: +g.vilV.get(B.id).userData.chez.k.toFixed(2)
       };
@@ -295,7 +295,7 @@ const path = require('path');
   const d2 = await disque();
   await W(300);
   const d3 = await disque(),
-    l2 = await G(() => document.querySelector('#aLab b').textContent);
+    l2 = await G(() => document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, ''));
   await G(() => {
     __g().save.snd = true;
   });
@@ -309,7 +309,7 @@ const path = require('path');
     G(() => {
       const g = __g(),
         B = g.save.vil.find(B => B.t === 'maison');
-      return { dl: g.vilV.get(B.id).userData.chez.dl.visible, lab: document.querySelector('#aLab b').textContent };
+      return { dl: g.vilV.get(B.id).userData.chez.dl.visible, lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '') };
     });
   const e0 = await lampe();
   await G(() => {
@@ -396,7 +396,7 @@ const path = require('path');
   // ---- la porte : l'ancien accès ouvre le panneau, sans ligne surlignée
   await pose([0, 7.4], [0, 0], true);
   await W(400);
-  r = await G(() => ({ k: __g().LB.near && __g().LB.near.k, lab: document.querySelector('#aLab b').textContent }));
+  r = await G(() => ({ k: __g().LB.near && __g().LB.near.k, lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '') }));
   const o2 = await ouvre();
   ok(
     'devant la porte : « Entrer chez toi », Action ouvre le panneau',

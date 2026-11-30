@@ -444,12 +444,6 @@ function tavTick(u, g) {
 $('renX').onclick = () => {
   $('renV').hidden = true;
 };
-$('lTop').addEventListener('pointerdown', e => {
-  e.preventDefault();
-  if (lobOv()) return;
-  lGuard = performance.now() + 450;
-  renOpen();
-});
 function envSet(k) {
   const E = ENV[k];
   if (!E || LB.env === k) return;

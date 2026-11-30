@@ -330,7 +330,7 @@ const path = require('path');
   const etiq = () =>
     G(() => {
       const n = __g().LB.near;
-      return { k: n && n.k, i: n && n.i, lab: document.querySelector('#aLab b').textContent, b: document.querySelector('#bFire').textContent };
+      return { k: n && n.k, i: n && n.i, lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, ''), b: document.querySelector('#bFire').textContent };
     });
   // à chaque niveau, on entre par la porte jusqu'au bassin du cœur ; dedans, on ne sort pas entre les colonnes (huit directions, de l'allée extérieure)
   const entrer = [],

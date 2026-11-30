@@ -18,7 +18,7 @@ const {chromium}=require('playwright');const path=require('path');
  step='portail';
  const pos=await G(()=>{const g=__g(),P=g.LGAMES[1];return[P.id,P.open,P.x+Math.sin(P.ry)*6.5,P.z+Math.cos(P.ry)*6.5,P.ry+Math.PI];});
  await G(q=>{const g=__g(),L=g.LB;L.x=q[2];L.z=q[3];L.y=g.hAt(L.x,L.z);L.yaw=q[4];L.pitch=0;},pos);await p.waitForTimeout(400);
- ok('deuxième portail ouvert : « Entrer · Dernier Toit »',pos[0]==='toit'&&pos[1]===true&&(await txt('#aLab b')).includes('Dernier Toit'),await txt('#aLab b'));
+ ok('deuxième portail ouvert : « Entrer · Dernier Toit »',pos[0]==='toit'&&pos[1]===true&&(await txt('#wheelL')).includes('Dernier Toit'),await txt('#wheelL'));
  await G(()=>{const g=__g(),sv=g.save;sv.wl.pompe.d1=1;sv.wl.pompe.td=2;sv.wl.pompe.tx=1;sv.hl.terre.v4=1;sv.prep={aff:10,prov:15};g.setWeap('pompe');g.lobSync();});
  {const bb=await p.locator('#padMain').boundingBox();await p.touchscreen.tap(bb.x+bb.width*.28,bb.y+bb.height*.74);await p.waitForTimeout(500);}
  const pan=await G(()=>({vis:!document.getElementById('toitV').hidden,arms:document.querySelectorAll('#dtArms .tchip').length,pics:document.querySelectorAll('#dtArms .tchip img').length,heroes:document.querySelectorAll('#dtGrid .pick').length,sel:(document.querySelector('#dtArms .tchip.sel')||{}).dataset?.w,go:document.getElementById('dtGo').textContent,prep:document.getElementById('dtPrep').textContent}));

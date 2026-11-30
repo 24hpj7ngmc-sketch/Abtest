@@ -151,7 +151,7 @@ const path = require('path');
     return {
       k: g.LB.near && g.LB.near.k,
       e: g.LB.near && g.LB.near.e,
-      lab: document.querySelector('#aLab b').textContent,
+      lab: document.querySelector('#wheelL').textContent,
       w: document.querySelector('#bFire').textContent,
       h: g.getHero()
     };
@@ -224,7 +224,7 @@ const path = require('path');
   // ---- la porte : l'ancien accès ouvre le panneau sur le héros incarné
   await pose([0, 9.0], [0, 0], true);
   await W(400);
-  r = await G(() => ({ k: __g().LB.near && __g().LB.near.k, lab: document.querySelector('#aLab b').textContent }));
+  r = await G(() => ({ k: __g().LB.near && __g().LB.near.k, lab: document.querySelector('#wheelL').textContent }));
   ok('devant la porte : « Hall des héros »', r.k === 'hall' && /^Hall des héros/.test(r.lab), r);
   await G(() => __g().lobAct(1));
   await W(300);

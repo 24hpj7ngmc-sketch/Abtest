@@ -730,7 +730,7 @@ const path = require('path');
       const g = __g(),
         B = g.save.vil.find(B => B.t === 'hall'),
         u = g.vilV.get(B.id).userData,
-        o = { near: g.LB.near && g.LB.near.k + ':' + g.LB.near.e, lab: document.querySelector('#aLab b') ? document.querySelector('#aLab b').textContent : '' };
+        o = { near: g.LB.near && g.LB.near.k + ':' + g.LB.near.e, lab: document.querySelector('#wheelL') ? document.querySelector('#wheelL').textContent : '' };
       o.heros = u.heroes.map(h => h.el + (h.av.visible ? 'A' : '') + (h.vo.visible ? 'V' : '') + (h.beam.visible ? 'L' : '')).join(' ');
       o.plaques = u.heroes.map(h => h.pl.userData.sg).join(' || ');
       return o;
@@ -760,7 +760,7 @@ const path = require('path');
         B = g.save.vil.find(B => B.t === 'hall'),
         u = g.vilV.get(B.id).userData,
         H = u.heroes.find(h => h.el === 'terre');
-      return { av: H.av.visible, vo: H.vo.visible, sg: H.pl.userData.sg, or: g.save.gold, lab: document.querySelector('#aLab b').textContent };
+      return { av: H.av.visible, vo: H.vo.visible, sg: H.pl.userData.sg, or: g.save.gold, lab: document.querySelector('#wheelL').textContent };
     });
     ok('acheté : le drap tombe (Roc exposé, éclairé), sa plaque redit son rôle, or 1 600', v.av && !v.vo && v.sg === 'true|Tank' && v.or === 1600, v);
     // l'Arsenal
@@ -770,7 +770,7 @@ const path = require('path');
       const g = __g(),
         B = g.save.vil.find(B => B.t === 'armes'),
         u = g.vilV.get(B.id).userData,
-        o = { near: g.LB.near && g.LB.near.k + ':' + g.LB.near.w, lab: document.querySelector('#aLab b') ? document.querySelector('#aLab b').textContent : '' };
+        o = { near: g.LB.near && g.LB.near.k + ':' + g.LB.near.w, lab: document.querySelector('#wheelL') ? document.querySelector('#wheelL').textContent : '' };
       o.armes = u.expo.map(a => a.w + (a.piv.visible ? 'A' : '') + (a.vo.visible ? 'V' : '') + (a.beam.visible ? 'L' : '')).join(' ');
       o.plaques = u.expo.map(a => a.sg).join(' ');
       return o;

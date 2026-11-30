@@ -93,7 +93,7 @@ const path = require('path');
       const n = __g().LB.near;
       return {
         k: n && n.k,
-        lab: document.querySelector('#aLab b').textContent,
+        lab: document.querySelector('#wheelL').textContent,
         b: document.querySelector('#bFire').textContent
       };
     });

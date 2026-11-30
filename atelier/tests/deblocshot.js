@@ -58,7 +58,7 @@ const path = require('path');
   });
   await p.waitForTimeout(1800);
   await p.screenshot({ path: pre + 'cathedrale.png' });
-  const lab = await p.evaluate(() => (document.querySelector('#aLab b') || {}).textContent || '');
+  const lab = await p.evaluate(() => (document.querySelector('#wheelL') || {}).textContent || '');
   console.log('étiquette :', lab, '· erreurs', errs.length, [...new Set(errs)].slice(0, 6).join('\n'));
   await b.close();
 })();

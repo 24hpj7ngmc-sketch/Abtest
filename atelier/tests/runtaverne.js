@@ -112,7 +112,7 @@ const path = require('path');
       return {
         k: n && n.k,
         i: n && n.i,
-        lab: document.querySelector('#aLab b').textContent,
+        lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, ''),
         b: document.querySelector('#bFire').textContent
       };
     });

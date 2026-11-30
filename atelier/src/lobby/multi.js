@@ -330,14 +330,6 @@ $('mq2Out').onclick = () => {
   }
   netDraw();
 };
-$('lGrp').addEventListener('pointerdown', e => {
-  e.preventDefault();
-  lGuard = performance.now() + 450;
-  if (LB.on && !lobOv()) {
-    if (LN.grp === 'toit') toitGo(tHero);
-    else ileGo(tHero);
-  }
-});
 // appelée à chaque image par netTick, au lobby comme en partie
 function lobNet(dt) {
   const r = net.room,
@@ -573,23 +565,18 @@ function lobNet(dt) {
     const pi = oth.filter(p => p.presence.st === 'play'),
       pt = oth.filter(p => p.presence.st === 'toit'),
       toit = pt.length > pi.length,
-      pl = toit ? pt : pi,
-      b = $('lGrp'),
-      show = pl.length > 0 && !lobOv();
-    if (b.hidden === show) b.hidden = !show;
+      pl = toit ? pt : pi;
+    LN.grpShow = pl.length > 0 && !lobOv();
     LN.grp = toit ? 'toit' : 'ile';
-    if (show)
-      setTxt(
-        'lGrp',
-        '',
+    if (LN.grpShow)
+      LN.grpTxt =
         (pl.length > 1 ? pl.length + ' joueurs sont' : netWho(pl[0]) + ' est') +
-          (toit ? ' sur le toit' : ' en partie') +
-          ' · Rejoindre avec ' +
-          EL[tHero].hero
-      );
+        (toit ? ' sur le toit' : ' en partie') +
+        ' · Rejoindre avec ' +
+        EL[tHero].hero;
     if (!$('netV').hidden && now - LN.drawT > 500) {
       LN.drawT = now;
       netDraw();
     }
-  } else if (!$('lGrp').hidden) $('lGrp').hidden = true;
+  } else LN.grpShow = false;
 }

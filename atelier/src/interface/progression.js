@@ -11,8 +11,7 @@ function setTxt(id, sel, v) {
 // le message qui passe en bas de l'écran ; toastT : les secondes qu'il lui reste (décomptées par la boucle du lobby)
 let toastT = 0;
 function toast(t) {
-  $('toast').textContent = t;
-  $('toast').classList.add('on');
+  if (athRef) athRef.toast(t);
   toastT = 2.2;
 }
 const r1 = v => Math.round(v * 10) / 10;

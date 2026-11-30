@@ -1,18 +1,10 @@
 // [lobby/outils.js] La barre d'outils du lobby : main, marteau, pelle ; viser, tracer, agir (lobAct).
 // ---- barre d'outils du lobby : la main (entrer, parler), le marteau (bâtir, ranger), la pelle (monter, creuser, aplanir le terrain)
-const LTOOLS = { main: 'Main', marteau: 'Marteau', pelle: 'Pelle', arme: 'Arme' },
+const LTOOLS = { main: 'Main', marteau: 'Marteau', pelle: 'Pelle' },
   LMODES = { up: 'Monter', down: 'Creuser', flat: 'Aplanir' };
-$('lHot').innerHTML = Object.keys(LTOOLS)
-  .map(
-    k =>
-      `<button class="slot" data-t="${k}"><canvas width="48" height="48"></canvas><small>${LTOOLS[k]}</small></button>`
-  )
-  .join('');
-$('lHot')
-  .querySelectorAll('.slot')
-  .forEach(b => {
-    const k = b.dataset.t,
-      g = b.querySelector('canvas').getContext('2d');
+// les icônes de la barre d'outils commune, dessinées sur une case de 48 px
+function lobIcone(k) {
+  return g => {
     g.fillStyle = '#ecf7f8';
     g.beginPath();
     if (k === 'pelle') {
@@ -26,89 +18,85 @@ $('lHot')
     } else if (k === 'marteau') {
       g.rect(7, 6, 34, 15);
       g.rect(21, 21, 6, 23);
-    } else if (k === 'arme') {
-      // un pistolet de profil : le canon, la culasse, la poignée et le pontet
-      g.rect(4, 11, 40, 11);
-      g.rect(8, 22, 14, 4);
-      g.moveTo(26, 22);
-      g.lineTo(37, 22);
-      g.lineTo(32, 42);
-      g.lineTo(23, 42);
-      g.closePath();
     } else {
       g.rect(14, 20, 22, 22);
       for (let i = 0; i < 4; i++) g.rect(14 + i * 5.7, 7 + (i % 3 ? 0 : 4), 4.6, 16);
       g.rect(6, 24, 9, 6);
     }
     g.fill();
-    b.addEventListener('pointerdown', ev => {
-      ev.preventDefault();
-      if (LB.tool === k) {
-        LB.a = null;
-        LB.sig = '';
-        return;
-      }
-      lobTool(k);
-    });
-  }); // retoucher la pelle efface le point A
-function lobBar() {
-  const el = $('lSub');
-  el.hidden = LB.tool === 'main' || LB.tool === 'arme';
-  for (const b of $('lHot').children) b.classList.toggle('sel', b.dataset.t === LB.tool);
-  if (el.hidden) return;
-  if (LB.tool === 'pelle')
-    el.innerHTML = Object.keys(LMODES)
-      .map(k => `<button class="tchip${k === LB.mode ? ' sel' : ''}" data-k="${k}">${LMODES[k]}</button>`)
-      .join('');
-  else
-    el.innerHTML = CATK.map(k => {
-      const C = CAT[k],
-        done = C.u && hasB(k),
-        lock = C.lv && !save.dev && C.lv > (save.evo || 1);
-      return `<button class="tchip${k === LB.item ? ' sel' : ''}${done || lock ? ' done' : ''}" data-k="${k}">${C.n}${lock ? ' · évol. ' + C.lv : C.u ? (done ? ' · posé' : '') : ' · <b>' + C.c + '</b>'}</button>`;
-    }).join('');
-  if (LB.tool === 'marteau')
-    el.innerHTML += `<button class="tchip sp" data-k="!demo">${LB.arm === 'demo' ? 'Confirmer : remplace tout' : "Village d'exemple"}</button><button class="tchip sp" data-k="!clear">${LB.arm === 'clear' ? 'Confirmer : tout ranger' : 'Tout ranger'}</button>`;
-  el.querySelectorAll('.tchip').forEach(b =>
-    b.addEventListener('click', () => {
-      const k = b.dataset.k;
-      if (k[0] === '!') {
-        const a = k.slice(1);
-        if (LB.arm !== a) {
-          LB.arm = a;
-          lobBar();
-          return;
-        }
-        LB.arm = '';
-        if (a === 'demo') {
-          vilDemo();
-          lobSpawn();
-          toast("Village d'exemple installé");
-        } else {
-          vilClear();
-          toast('Île vidée');
-        }
-        lobBar();
-        LB.sig = '';
-        return;
-      }
-      LB.arm = '';
-      if (LB.tool === 'pelle') {
-        LB.mode = k;
-        LB.a = null;
-      } else {
-        LB.item = k;
-        LB.rot = 0;
-      }
-      lobBar();
-      LB.sig = '';
-    })
+  };
+}
+// la barre d'outils : Main, Marteau, Pelle (l'arme n'y est plus : « aucun outil en main » veut dire l'arme, choisie dans le sélecteur). En visite : le marteau et la pelle sont verrouillés.
+function athOutils() {
+  ath.outils(
+    Object.keys(LTOOLS).map(k => ({
+      id: k,
+      nom: LTOOLS[k],
+      icone: lobIcone(k),
+      verrou: VISIT.on && k !== 'main',
+      msg: VISITNO
+    }))
   );
-  const s = el.querySelector('.sel');
-  if (s && LB.tool === 'marteau' && s.scrollIntoView)
-    try {
-      s.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    } catch (_) {}
+}
+// le sous-menu de l'outil en main (case sous la barre d'outils). Pelle : le mode. Marteau : le bâtiment à poser, d'un cran à l'autre (◀ ▶ : il y en a trop pour les montrer tous). « Tout ranger » et « Village d'exemple » sont dans les réglages de la carte (la mini-carte).
+const lobLock = k => CAT[k].lv && !save.dev && CAT[k].lv > (save.evo || 1),
+  lobDone = k => CAT[k].u && hasB(k);
+function lobBar() {
+  let L = [];
+  if (LB.tool === 'pelle') L = Object.keys(LMODES).map(k => ({ id: k, nom: LMODES[k], actif: k === LB.mode }));
+  else if (LB.tool === 'marteau') {
+    const C = CAT[LB.item],
+      done = lobDone(LB.item),
+      lock = lobLock(LB.item);
+    L = [
+      { id: '<', nom: '◀' },
+      {
+        id: LB.item,
+        nom: C.n,
+        actif: true,
+        valeur: lock ? 'évol. ' + C.lv : C.u ? (done ? 'posé' : undefined) : C.c,
+        style: done || lock ? 'opacity:.55' : ''
+      },
+      { id: '>', nom: '▶' }
+    ];
+  }
+  ath.sousMenu(L, lobSousChoix);
+}
+function lobSousChoix(k) {
+  if (k[0] === '!') {
+    const a = k.slice(1);
+    if (LB.arm !== a) {
+      LB.arm = a;
+      lobBar();
+      return;
+    }
+    LB.arm = '';
+    if (a === 'demo') {
+      vilDemo();
+      lobSpawn();
+      toast("Village d'exemple installé");
+    } else {
+      vilClear();
+      toast('Île vidée');
+    }
+    lobBar();
+    LB.sig = '';
+    return;
+  }
+  LB.arm = '';
+  if (LB.tool === 'pelle') {
+    LB.mode = k;
+    LB.a = null;
+  } else if (k === '<' || k === '>') {
+    const i = CATK.indexOf(LB.item);
+    LB.item = CATK[(i + (k === '>' ? 1 : CATK.length - 1)) % CATK.length];
+    LB.rot = 0;
+  } else {
+    LB.item = k;
+    LB.rot = 0;
+  }
+  lobBar();
+  LB.sig = '';
 }
 function lobTool(k) {
   if (VISIT.on && k !== 'main' && k !== 'arme') {
@@ -116,6 +104,7 @@ function lobTool(k) {
     toastT = 3.5;
     k = 'main';
   }
+  if (k !== LB.tool) ath.viser(false);
   LB.arm = '';
   LB.tool = k;
   LB.a = null;
@@ -129,6 +118,7 @@ function lobTool(k) {
     persist();
     LB.dirty = 0;
   }
+  ath.enMain(k === 'arme' ? null : k);
   lobBar();
 }
 // fantôme de pose et anneau de la pelle
@@ -333,28 +323,6 @@ document.addEventListener(
   },
   true
 );
-// au lobby, le bouton Action fait l'action 1 de l'outil en main (entrer, poser, modeler) et le bouton libre l'action 2 ou 3 (améliorer, tourner, ranger) : voir padAct et padFree
-function lobPress(n, e) {
-  e.preventDefault();
-  try {
-    e.currentTarget.setPointerCapture(e.pointerId);
-  } catch (_) {}
-  lGuard = performance.now() + 450;
-  lobAct(n);
-  if (n === 1 && LB.tool === 'pelle' && !lobOv()) {
-    LB.hold = true;
-    LB.holdId = e.pointerId;
-  }
-}
-// pelle : un appui modifie le terrain une fois, là où l'on regarde ; en gardant le doigt appuyé, on continue à la chaîne à mesure que le point visé se déplace
-for (const ev of ['pointerup', 'pointercancel'])
-  window.addEventListener(
-    ev,
-    e => {
-      if (LB.hold && e.pointerId === LB.holdId) LB.hold = false;
-    },
-    true
-  );
 $('sBack').onclick = () => {
   $('start').hidden = true;
 };

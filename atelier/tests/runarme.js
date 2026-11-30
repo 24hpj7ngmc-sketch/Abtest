@@ -6,13 +6,13 @@ const {chromium}=require('playwright');const path=require('path');const broker=r
  const G=(p,f,a)=>p.evaluate(f,a),join=async(p,w)=>{await G(p,w=>{__g().netOpen();document.getElementById('mq2').value=w;document.getElementById('mq2Go').click();document.getElementById('netV').hidden=true;},w);};
  const A=await mk('A');
  // ---------- l'outil dans la barre ----------
- ok('la barre a quatre outils : Main, Marteau, Pelle, Arme',(await A.locator('#lHot .slot small').allInnerTexts()).join('|')==='Main|Marteau|Pelle|Arme');
+ ok('la barre a trois outils : Main, Marteau, Pelle ; l\'arme est dans le sélecteur de droite',(await A.locator('#outils small').allInnerTexts()).join('|')==='Main|Marteau|Pelle'&&await A.locator('#armes').isVisible());
  ok('les modèles du lobby gagnent : hero.avatar est celui du lobby (graine 71) et hero.avatar.arme existe',await G(A,()=>{const M=__g().MODELS;return /K\.make\(71\)/.test(M['hero.avatar'].toString())&&typeof M['hero.avatar.arme']==='function'&&['pistolet','assaut','sniper','fusil','pompe','lance'].every(a=>typeof M['vm.'+a]==='function');}));
  await G(A,()=>{const g=__g();g.save.wel={};g.setWeap('pistolet');});
  ok('avant de la prendre : aucune arme devant la caméra',await G(A,()=>{const L=__g().LA;return !L.g||!L.g.visible;}));
- await A.locator('#lHot .slot[data-t=arme]').dispatchEvent('pointerdown');await A.waitForTimeout(900);
+ await A.locator('#outils [data-o=main]').dispatchEvent('pointerdown');await A.waitForTimeout(900);
  const st=()=>G(A,()=>{const g=__g(),L=g.LA,o=L.g,col=[0,0,0];let n=0;o&&o.traverse(m=>{const c=m.geometry&&m.geometry.attributes&&m.geometry.attributes.color;if(c){for(let i=0;i<c.count;i++){col[0]+=c.array[i*3];col[1]+=c.array[i*3+1];col[2]+=c.array[i*3+2];n++;}}});
-   return{tool:g.LB.tool,vis:!!o&&o.visible,inCam:!!o&&o.parent===g.lcam,key:L.key,up:L.up,col:col.map(v=>n?v/n:0),n,label:document.getElementById('aLab').textContent,act:document.getElementById('bFire').textContent,err:window.__mdlErr||[]};});
+   return{tool:g.LB.tool,vis:!!o&&o.visible,inCam:!!o&&o.parent===g.lcam,key:L.key,up:L.up,col:col.map(v=>n?v/n:0),n,label:document.getElementById('wheelL').textContent,act:document.getElementById('bFire').textContent,err:window.__mdlErr||[]};});
  let s0=await st();
  ok('prendre l\'outil Arme : le pistolet est devant la caméra, levé («'+s0.label+'»)',s0.tool==='arme'&&s0.vis&&s0.inCam&&s0.up>.99&&/Pistolet/.test(s0.label)&&/Montrer/.test(s0.act)&&!s0.err.length,s0);
  ok('sans choix d\'élément : l\'élément du héros joué (feu)',/^pistolet\|feu\|feu$/.test(s0.key),s0.key);

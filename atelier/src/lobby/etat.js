@@ -39,15 +39,8 @@ const lootN = () => LOOT.filter(L => save.loot[L[0]] > 0).length,
 function lobSync() {
   ilCheck();
   envSet(1);
-  setTxt('lVer', '', 'V@VERSION@');
   const cur = tHero;
-  {
-    const L = save.evo || 1;
-    setTxt('lRen', '', (VISIT.on ? 'En visite · ' : '') + 'Évolution ' + L + ' / 6');
-  }
-  setTxt('lHero', '', EL[cur].hero + ' · niv. ' + hLevel(cur));
-  setTxt('lGold', '', String(save.gold));
-  setTxt('lSh', '', String(save.sh[cur]));
+  lobBandeau();
   if (museeV) {
     lobText(
       museeV.userData.lab,
@@ -205,14 +198,10 @@ function lobbyEnter(from) {
   for (const id of LPAN.concat(['end', 'mapV', 'tree'])) $(id).hidden = true;
   if (from === 'game' || !LB.seen) lobSpawn(from);
   inp.sneak = false;
-  $('bSneak').classList.remove('on');
+  ath.accroupiOn(false);
   lobTool('main');
-  barT = performance.now();
-  joy.id = null;
-  joy.f = joy.r = 0;
-  joy.full = 0;
-  $('knob').style.transform = '';
-  $('joy').classList.remove('sprint');
+  ath.raz();
+  ath.joyEtat(false);
   lobSync();
   // V14.1 : une sauvegarde neuve choisit son premier héros avant tout (le Guide attend que le panneau soit refermé)
   if (premNeeded()) premOpen();

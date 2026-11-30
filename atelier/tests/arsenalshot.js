@@ -93,7 +93,7 @@ const VUES = {
     await p.waitForTimeout(1600);
     await p.screenshot({ path: pre + n + '.png' });
   }
-  const lab = await p.evaluate(() => (document.querySelector('#aLab b') || {}).textContent || '');
+  const lab = await p.evaluate(() => (document.querySelector('#wheelL') || {}).textContent || '');
   console.log('étiquette :', lab, '· erreurs', errs.length, [...new Set(errs)].slice(0, 6).join('\n'));
   await b.close();
 })();

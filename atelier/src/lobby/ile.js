@@ -99,10 +99,7 @@ function ileGo(el, x) {
   for (const id of LPAN) $(id).hidden = true;
   LB.a = null;
   LB.hold = false;
-  joy.id = null;
-  joy.f = joy.r = 0;
-  joy.full = 0;
-  $('knob').style.transform = '';
+  ath.raz();
   SND.hold(true);
   IleDesCinq.ouvrir(o, {
     etat: toitEtat,

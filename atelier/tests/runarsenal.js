@@ -164,7 +164,7 @@ const path = require('path');
     return {
       k: g.LB.near && g.LB.near.k,
       w: g.LB.near && g.LB.near.w,
-      lab: document.querySelector('#aLab b').textContent,
+      lab: document.querySelector('#wheelL').textContent,
       b: document.querySelector('#bFire').textContent,
       main: g.getWeap()
     };
@@ -210,7 +210,7 @@ const path = require('path');
       k: +A.k.toFixed(2),
       op: +A.beam.material.opacity.toFixed(2),
       autres: +Math.max(...o.map(a => a.beam.material.opacity)).toFixed(2),
-      lab: document.querySelector('#aLab b').textContent
+      lab: document.querySelector('#wheelL').textContent
     };
   });
   ok(
@@ -227,7 +227,7 @@ const path = require('path');
   // ---- la porte : l'ancien accès ouvre le panneau sur l'arme en main
   await pose([0, 7.1], [0, 0], true);
   await W(400);
-  r = await G(() => ({ k: __g().LB.near && __g().LB.near.k, lab: document.querySelector('#aLab b').textContent }));
+  r = await G(() => ({ k: __g().LB.near && __g().LB.near.k, lab: document.querySelector('#wheelL').textContent }));
   ok('devant la porte : « Salle d’armes »', r.k === 'armes' && /^Salle d'armes/.test(r.lab), r);
   await G(() => __g().lobAct(1));
   await W(300);

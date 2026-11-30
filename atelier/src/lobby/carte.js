@@ -207,12 +207,18 @@ function lobBig() {
 function lobMapDraw() {
   const act = save.vil.filter(B => CAT[B.t].act).length;
   $('mapOpt').innerHTML =
-    `<h2>Île céleste</h2><p>Évolution ${save.evo || 1} / 6 · ${act} bâtiment${act > 1 ? 's' : ''} · ${$('lVer').textContent}</p>
+    `<h2>Île céleste</h2><p>Évolution ${save.evo || 1} / 6 · ${act} bâtiment${act > 1 ? 's' : ''} · V@VERSION@</p>
     <button class="ob" data-a="snd"><span>Son</span><b>${save.snd === false ? 'coupé' : 'activé'}</b></button>
     <button class="ob" data-a="fire"><span>Mode de tir</span><b>${FM[fireMode()]}</b></button>
     <button class="ob" data-a="aj"><span>Saut auto</span><b>${save.aj ? 'oui' : 'non'}</b></button>
     <button class="ob" data-a="devm"><span>Mode dev</span><b>${save.dev ? 'activé' : 'désactivé'}</b></button>
     <button class="ob" data-a="net"><span>Multi</span><b>${netLine()}</b></button>
+    ${
+      VISIT.on
+        ? ''
+        : `<button class="ob" data-a="!clear"><span>${LB.arm === 'clear' ? 'Confirmer : tout ranger' : 'Tout ranger'}</span><b>${save.vil.length} bât.</b></button>
+    <button class="ob" data-a="!demo"><span>${LB.arm === 'demo' ? 'Confirmer : remplace tout' : 'Village d’exemple'}</span></button>`
+    }
     ${save.dev && !VISIT.on ? '<button class="ob" data-a="dev"><span>Outils dev</span></button>' : ''}
     <button class="solid" data-a="close">Reprendre</button>`;
   $('mapOpt')
@@ -221,7 +227,8 @@ function lobMapDraw() {
       b =>
         (b.onclick = () => {
           const a = b.dataset.a;
-          if (a === 'snd') sndToggle();
+          if (a[0] === '!') lobSousChoix(a);
+          else if (a === 'snd') sndToggle();
           else if (a === 'fire') fireNext();
           else if (a === 'aj') {
             save.aj = !save.aj;
@@ -240,6 +247,7 @@ function lobMapDraw() {
             return;
           } else if (a === 'close') {
             $('mapV').hidden = true;
+            LB.arm = '';
             return;
           }
           lobMapDraw();
@@ -256,6 +264,3 @@ function lobMapOpen(e) {
   lobBig();
   SND.play('tick');
 }
-$('mini').onpointerdown = e => {
-  if (LB.on) lobMapOpen(e);
-};
