@@ -17,6 +17,9 @@
   Pour revenir à un seul lien : soit Frédéric réactive l'accès réseau dans ses réglages et ouvre une nouvelle conversation (elle pourra republier sur la page de son choix, `get_artifact` puis `publish_files` avec slug et `base_version`), soit on garde la nouvelle page comme page du jeu. À lui de choisir ; tant qu'il n'a rien dit, publier la suite sur la page V8.1 si la conversation le permet, sinon sur une page neuve, et le lui dire en une phrase.
 - L'historique de toutes les versions (ce qui a été demandé, fait, mesuré) est dans `docs/HISTORIQUE.md`. La fiche du projet `claude/ile-des-cinq-fabrication.md` (copie locale : `FICHE.md`) résume le tout.
 
+### V14.7 — L'Île des Cinq V3.2 recollée (30/11)
+- Préparée par une autre conversation sur la branche `ile-v32` (passation : `claude/chantier-ile-v32.md` ; détail : `jeux/ile/NOTES.md`, V3.2) : chacun sa bourse dans la vue du ciel, « Retour en jeu », défenses attaquables avec muret offert, une capacité par type d'ennemi et des ennemis plus agressifs. Fusionnée sur la V14.6 sans conflit, `ile-pour-lobby.js` refait, `publier.sh`. Séries : lobby vert sauf `rundeblocage` (« rechargée… », vert relancé seul), île vert sauf `runcamp` sous la charge (vert seul).
+
 ### V14.6 — Dernier Toit V6.1 recollé : à plusieurs, l'arbre de l'hôte vaut pour tous (30/11)
 - L'invité joue avec l'arbre et la caisse de l'hôte, son argent part chez l'hôte, seul l'hôte achète (`jeux/dt/NOTES.md`, V6.1). `src/lobby/toit.js` (`toitFin`) : à plusieurs, seul l'hôte ouvre le rang suivant ; test `runtoit` (+1).
 
