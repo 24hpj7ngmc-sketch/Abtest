@@ -56,6 +56,10 @@ button.gros{font-weight:700}
 #lcorps .items .ligne button.opt{flex:0 0 auto;width:52px;padding:0;justify-content:center;font-size:22px}
 #lcorps .items button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button.danger{color:#ffb4ab;border-color:#8c3b35}
+#mmnom{width:100%;box-sizing:border-box;font:inherit;font-size:17px;color:var(--txt);background:var(--fond);border:1px solid var(--bord);border-radius:10px;padding:0 12px;min-height:50px;-webkit-user-select:text;user-select:text}
+#mmnom:focus{outline:2px solid var(--or);outline-offset:0}
+button.oui{color:var(--or);border-color:var(--or)}
+#mmcorps button:disabled{opacity:.45}
 #lcorps .vide{color:var(--dim);padding:24px 4px}
 /* le panneau « Plus » : monte du bas, 70 % de la hauteur au plus, défile */
 #plus,#phmenu,#edsheet,#mmenu{position:fixed;inset:0;z-index:30}

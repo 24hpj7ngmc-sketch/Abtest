@@ -218,7 +218,40 @@ function cas(it) {
     await tape('#mmcorps button:has-text("Remettre")');
     await tape('#bmod');
     verifie('⋯ Plus → Modèles supprimés le remet', (await p.locator(ligneRequin).count()) === 1 && (await p.evaluate(() => localStorage.getItem('atelier.supprimes'))) === '[]');
+    // Renommer : le champ s'ouvre avec le nom actuel (et le clavier), Entrée enregistre ; le nom reste au rechargement ; « Remettre le nom d'origine »
+    await p.evaluate(() => localStorage.removeItem('atelier.noms'));
+    await tape(ligneRequin + ' button.opt');
+    await tape('#mmcorps button:has-text("Renommer")');
+    verifie('Renommer : un champ avec le nom actuel, prêt à écrire', await p.evaluate(() => { const c = document.querySelector('#mmnom'); return !!c && c.value === 'Requin, type eau (essai)' && document.activeElement === c; }));
+    const cale = await p.evaluate(() => {
+      const vrai = window.visualViewport, h = window.innerHeight;
+      Object.defineProperty(window, 'visualViewport', { configurable: true, value: { height: h - 300, offsetTop: 0 } });
+      vrai.dispatchEvent(new Event('resize'));
+      const r = document.querySelector('#mmfeuille').getBoundingClientRect();
+      delete window.visualViewport;
+      vrai.dispatchEvent(new Event('resize'));
+      return { bas: Math.round(r.bottom), visible: h - 300, apres: document.querySelector('#mmfeuille').style.bottom };
+    });
+    verifie('la feuille monte au-dessus du clavier (puis redescend)', Math.abs(cale.bas - cale.visible) <= 1 && cale.apres === '', JSON.stringify(cale));
+    await p.locator('#mmnom').fill('');
+    verifie('un nom vide ne s\'enregistre pas', await p.locator('#mmcorps button:has-text("Enregistrer")').isDisabled());
+    await p.locator('#mmnom').fill('  Requin   bleu du test ');
+    await p.locator('#mmnom').press('Enter');
+    await p.waitForTimeout(250);
+    const ligneBleu = '#lcorps .ligne:has(button:text-is("✏️ Requin bleu du test"))';
+    verifie('le nouveau nom est dans la liste (sur ce téléphone)', !(await p.locator('#mmenu').isVisible()) && (await p.locator(ligneBleu).count()) === 1 && (await p.locator(ligneRequin).count()) === 0 && (await p.evaluate(() => localStorage.getItem('atelier.noms'))) === '{"requin.eau":"Requin bleu du test"}');
     await tape('#lferme');
+    await p.evaluate(() => window.VIS.afficher('requin.eau', { recentrer: true }));
+    await p.reload();
+    await p.waitForFunction(() => window.VIS && window.VIS.info);
+    verifie('le nouveau nom reste au rechargement (barre du haut)', (await p.locator('#nom').textContent()).endsWith('Requin bleu du test'));
+    await tape('#bmod');
+    await tape(ligneBleu + ' button.opt');
+    await tape('#mmcorps button:has-text("Renommer")');
+    await tape('#mmcorps button:has-text("Remettre le nom")');
+    verifie('« Remettre le nom d\'origine »', (await p.locator(ligneRequin).count()) === 1 && (await p.evaluate(() => localStorage.getItem('atelier.noms'))) === '{}' && (await p.locator('#nom').textContent()).endsWith('Requin, type eau (essai)'));
+    await tape('#lferme');
+    await p.evaluate(id => window.VIS.afficher(id, { recentrer: true }), avant);
     // un geste tactile sur la vue : un doigt qui tourne
     const az0 = await p.evaluate(() => window.VIS.vue.az);
     if (cdp) {
