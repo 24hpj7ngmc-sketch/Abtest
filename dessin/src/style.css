@@ -109,3 +109,9 @@ button:disabled{opacity:.38}
 /* en paysage, les deux rangées de l'éditeur tiennent sur une seule ligne */
 @media (orientation:landscape) and (min-width:700px){#edbas{flex-direction:row}#edbas .rang{flex:1 1 auto}#edoutils{flex-grow:1.4}}
 body.retouche #aide{display:none}
+/* tirer pour rafraîchir (12-rafraichir.js) : la pastille descend sous le doigt, dorée quand on peut relâcher */
+#tirer{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));z-index:40;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:22px;background:var(--pan2);border:1px solid var(--bord);color:var(--txt);font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,-56px);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#tirer .fl{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--pan);font-size:18px;line-height:1}
+#tirer.pret{background:var(--or);border-color:var(--or);color:#1a1405}
+#tirer.pret .fl{background:rgba(0,0,0,.12)}
+#tirer.retour{transition:transform .25s,opacity .25s}

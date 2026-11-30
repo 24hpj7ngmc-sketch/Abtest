@@ -192,6 +192,49 @@ function cas(it) {
       await p.waitForTimeout(300);
       verifie('un doigt sur la vue fait tourner', (await p.evaluate(() => window.VIS.vue.az)) !== az0);
       verifie('la page ne défile toujours pas', await p.evaluate(() => document.documentElement.scrollTop === 0 && document.body.scrollTop === 0));
+      // tirer pour rafraîchir (12-rafraichir.js) : depuis la barre du haut ou le haut de la liste, un doigt qui descend loin recharge la page ;
+      // un peu : la pastille descend puis remonte ; sur la vue 3D : rien (le doigt tourne la vue)
+      const tire = async (x, y0, dy, pendant) => {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] });
+        for (let i = 1; i <= 10; i++) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y0 + (dy * i) / 10 }] });
+          await p.waitForTimeout(16);
+        }
+        const vu = await p.evaluate(() => {
+          const t = document.querySelector('#tirer');
+          return { op: +getComputedStyle(t).opacity, pret: t.classList.contains('pret') };
+        });
+        const nav = pendant ? p.waitForNavigation({ timeout: 8000 }).catch(() => null) : null;
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        if (nav) {
+          await nav;
+          await p.waitForFunction(() => window.VIS && window.VIS.info);
+        } else await p.waitForTimeout(400);
+        return vu;
+      };
+      const hb = await p.evaluate(() => {
+        const r = document.querySelector('#nom').getBoundingClientRect();
+        return [r.left + r.width / 2, r.top + r.height / 2];
+      });
+      const idT = await p.evaluate(() => window.VIS.etat.it.id);
+      await p.evaluate(() => (window.__marque = 1));
+      let vt = await tire(hb[0], hb[1], 70);
+      verifie('tirer un peu la barre du haut : la pastille descend, pas de rafraîchissement, pas de clic', vt.op > 0.5 && !vt.pret && (await p.evaluate(() => window.__marque === 1)) && !(await p.locator('#liste').isVisible()), JSON.stringify(vt));
+      vt = await tire(vp.width / 2, vp.height / 2 - 100, Math.min(220, vp.height / 2));
+      verifie('tirer vers le bas sur la vue 3D ne rafraîchit pas', vt.op < 0.1 && (await p.evaluate(() => window.__marque === 1)), JSON.stringify(vt));
+      vt = await tire(hb[0], hb[1], Math.min(200, vp.height - hb[1] - 20), true);
+      verifie('tirer loin la barre du haut rafraîchit la page (même modèle)', vt.pret && (await p.evaluate(() => window.__marque === undefined)) && (await p.evaluate(() => window.VIS.etat.it.id)) === idT, JSON.stringify(vt));
+      await tape('#bmod');
+      await p.evaluate(() => {
+        document.querySelector('#lcorps').scrollTop = 0;
+        window.__marque = 1;
+      });
+      const lb = await p.evaluate(() => {
+        const r = document.querySelector('#lcorps').getBoundingClientRect();
+        return [r.left + r.width / 2, r.top + 40];
+      });
+      vt = await tire(lb[0], lb[1], Math.min(200, vp.height - lb[1] - 20), true);
+      verifie('tirer loin la liste remontée en haut rafraîchit la page', vt.pret && (await p.evaluate(() => window.__marque === undefined)), JSON.stringify(vt));
     }
     // le panneau « Plus » : s'ouvre, défile, a le lien pour envoyer un dessin
     await tape('#bplus');
