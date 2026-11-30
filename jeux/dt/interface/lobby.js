@@ -29,13 +29,18 @@ function versLobby(m) {
 function lobbyEncoche(e) {
   if (!e || typeof e !== 'object') return;
   const st = document.documentElement.style;
-  for (const [cle, nom] of [
-    ['haut', '--saT'],
-    ['bas', '--saB'],
-    ['gauche', '--saL'],
-    ['droite', '--saR']
+  // --sa… : la page ; --enc-… : le modèle commun ATH (V6.2)
+  for (const [cle, nom, enc] of [
+    ['haut', '--saT', '--enc-haut'],
+    ['bas', '--saB', '--enc-bas'],
+    ['gauche', '--saL', '--enc-gauche'],
+    ['droite', '--saR', '--enc-droite']
   ])
-    if (typeof e[cle] === 'number' && isFinite(e[cle])) st.setProperty(nom, Math.max(0, Math.min(200, e[cle])) + 'px');
+    if (typeof e[cle] === 'number' && isFinite(e[cle])) {
+      const v = Math.max(0, Math.min(200, e[cle])) + 'px';
+      st.setProperty(nom, v);
+      st.setProperty(enc, v);
+    }
 }
 // au lancement (boucle.js) : vrai si la partie a été lancée pour le lobby (le menu de départ ne s'ouvre pas)
 function lobbyPret() {

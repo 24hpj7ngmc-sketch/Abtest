@@ -172,22 +172,15 @@ function devBuild() {
     save.fps
   );
   panneau.classList.toggle('on', devOpen);
-  $('devB').classList.toggle('open', devOpen);
+  $('bDev').classList.toggle('open', devOpen);
 }
-$('devB').addEventListener('pointerdown', e => {
-  e.preventDefault();
-  e.stopPropagation();
-  devOpen = !devOpen;
-  SND.play('click');
-  devBuild();
-});
+// (le bouton DEV est celui du modèle commun ATH : sur.dev, hud.js)
 // appelé à chaque image : bouton visible seulement en mode dev pendant une partie ;
 // compteur d'images moyenné sur 0,5 s (temps réel entre deux images)
 function devTick(dt) {
   // V4.2 : une partie jouée avec le mode dev (même un instant) est marquée : le lobby ne la paie pas (lobbyFin)
   if (save.dev && running && S) S.devUse = true;
   const montre = !!save.dev && running && !ov();
-  $('devB').classList.toggle('on', montre);
   if (!montre && devOpen) {
     devOpen = false;
     devBuild();

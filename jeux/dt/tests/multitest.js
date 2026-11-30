@@ -129,7 +129,7 @@ const fs = require('fs');
   await p.waitForTimeout(800);
   const s0 = await seul.evaluate(() => ({
     actif: MULTI.actif,
-    nb: !!document.getElementById('mNb'),
+    nb: !!([...document.querySelectorAll('#band .s')].map(e => e.textContent).find(t => /sur le toit/.test(t)) || ''),
     go: document.getElementById('go').textContent
   }));
   T(
@@ -154,7 +154,7 @@ const fs = require('fs');
       hoteId: MULTI.hoteId,
       moi: MULTI.moi.id,
       invite: !!S.invite,
-      nb: document.getElementById('mNb') && document.getElementById('mNb').textContent,
+      nb: [...document.querySelectorAll('#band .s')].map(e => e.textContent).find(t => /sur le toit/.test(t)) || '',
       go: document.getElementById('go').textContent,
       attente: document.getElementById('go').classList.contains('attente'),
       toasts: __toasts.join(' | '),
@@ -266,12 +266,13 @@ const fs = require('fs');
     'joueursDistants : Bob, ses champs',
     jd.length === 1 &&
       JSON.stringify(Object.keys(bob)) ===
-        JSON.stringify(['id', 'nom', 'heros', 'arme', 'el', 'elHeros', 'x', 'y', 'z', 'yaw', 'pitch', 'tire', 'aTerre']) &&
+        JSON.stringify(['id', 'nom', 'heros', 'arme', 'el', 'elHeros', 'x', 'y', 'z', 'yaw', 'pitch', 'tire', 'aTerre', 'hp']) &&
       bob.nom === 'Bob' &&
       bob.heros === 'eau' &&
       bob.arme === 'assaut' &&
       bob.tire === false &&
-      bob.aTerre === false,
+      bob.aTerre === false &&
+      bob.hp === 100,
     JSON.stringify(bob)
   );
   T('joueursDistants : à sa place', Math.hypot(bob.x - pb.x, bob.y - pb.y, bob.z - pb.z) < 0.5, JSON.stringify(pb));
@@ -407,14 +408,20 @@ const fs = require('fs');
       heroHp: heroHp(S),
       propre: JSON.stringify(save.lv),
       caHote: MULTI.caHote,
-      hud: document.querySelector('#sCash b').textContent
+      hud: [...document.querySelectorAll('#band .s')]
+        .find(e => e.querySelector('small') && e.querySelector('small').textContent === '$')
+        .querySelector('b').textContent
     }));
     T(
       "V6.1 : l'invité joue avec l'arbre de l'hôte (dégâts, vie), le sien ne bouge pas",
       recuArbre && Math.abs(vu.rDmg - vu.attendu) < 1e-9 && vu.hp === 175 && vu.hpMax === vu.heroHp && vu.propre === lvB1,
       JSON.stringify(vu)
     );
-    T("V6.1 : l'invité voit la caisse de l'hôte", vu.caHote === caA && vu.hud === (await fb.evaluate(c => fmt(c), caA)), vu.hud + ' / ' + caA);
+    T(
+      "V6.1 : l'invité voit la caisse de l'hôte",
+      vu.caHote === caA && vu.hud === (await fb.evaluate(c => fmt(c), caA)),
+      vu.hud + ' / ' + caA
+    );
     const fiche = await fb.evaluate(() => {
       openTree('run');
       tSel = 'f_dmg';
@@ -471,10 +478,16 @@ const fs = require('fs');
       }
     };
   });
-  await attend(async () => (await fa.evaluate(() => document.getElementById('mNb').textContent)) === '3 sur le toit', 2500);
+  await attend(
+    async () =>
+      (await fa.evaluate(
+        () => [...document.querySelectorAll('#band .s')].map(e => e.textContent).find(t => /sur le toit/.test(t)) || ''
+      )) === '3 sur le toit',
+    2500
+  );
   const fx = await fa.evaluate(() => ({
     jd: joueursDistants(),
-    nb: document.getElementById('mNb').textContent,
+    nb: [...document.querySelectorAll('#band .s')].map(e => e.textContent).find(t => /sur le toit/.test(t)) || '',
     img: !!document.querySelector('img[src="x"]'),
     toast: __toasts.join(' | '),
     hote: MULTI.hote
@@ -494,8 +507,17 @@ const fs = require('fs');
   );
   T("faux joueur : rien d'injecté dans la page, message d'arrivée", !fx.img && /img srcx one arrive sur le toit/.test(fx.toast), fx.toast);
   await p.evaluate(() => (faux = null));
-  await attend(async () => (await fa.evaluate(() => document.getElementById('mNb').textContent)) === '2 sur le toit', 2500);
-  const fx2 = await fa.evaluate(() => ({ nb: document.getElementById('mNb').textContent, toast: __toasts.join(' | ') }));
+  await attend(
+    async () =>
+      (await fa.evaluate(
+        () => [...document.querySelectorAll('#band .s')].map(e => e.textContent).find(t => /sur le toit/.test(t)) || ''
+      )) === '2 sur le toit',
+    2500
+  );
+  const fx2 = await fa.evaluate(() => ({
+    nb: [...document.querySelectorAll('#band .s')].map(e => e.textContent).find(t => /sur le toit/.test(t)) || '',
+    toast: __toasts.join(' | ')
+  }));
   T(
     'faux joueur parti : « 2 sur le toit », message de départ',
     fx2.nb === '2 sur le toit' && /img srcx one est parti/.test(fx2.toast),

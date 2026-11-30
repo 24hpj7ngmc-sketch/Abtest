@@ -142,9 +142,9 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
   // ---- le bouton « Règles » : près de lui seulement
   await place(GP.x + 1.2, GP.z + 1.8);
   await p.waitForTimeout(400);
-  T('à côté du Guide : « Règles » en haut à droite', (await vis('#bRules')) && (await p.textContent('#bRules')) === 'Règles');
+  T('à côté du Guide : « Règles » en haut à droite', (await vis('#bRules')) && (await p.textContent('#bRules')).trim() === 'Règles');
   const bb = await (await p.$('#bRules')).boundingBox();
-  T('placé comme « Boutique » (haut à droite)', bb.x > 800 && bb.y < 100, JSON.stringify(bb));
+  T('placé comme « Boutique » (haut à droite)', bb.x > 650 && bb.y < 130, JSON.stringify(bb));
   await place(GP.x + 3.2, GP.z + 1.6);
   await p.waitForTimeout(300);
   T('à 3,6 m : plus de bouton', !(await vis('#bRules')));

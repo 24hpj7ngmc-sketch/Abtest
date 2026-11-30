@@ -3,6 +3,7 @@
    grande carte #mapV : classe .veil ; arbre #tree) couvrent le jeu. Mêmes commandes universelles que L'Île des Cinq.
    Classes posées sur <html> par l'interface : .rot (téléphone en portrait : la page tourne de 90°), .sm (moins de 800 px de large),
    .mOut (mode « Ils s'échappent »). Couleurs et polices : les variables de :root ci-dessous. */
+
 :root {
   color-scheme: dark;
   --ink: #121418;
@@ -31,8 +32,8 @@ body {
   user-select: none;
   -webkit-touch-callout: none;
   touch-action: none;
-}
-/* ---- la scène, le HUD */
+} /* ---- la scène, le HUD */
+
 #stage {
   position: fixed;
   inset: 0;
@@ -101,47 +102,7 @@ button {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
-/* mini-carte, bouton DEV et son panneau (sous la mini-carte), compteur d'images */
-#mini {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 104px;
-  height: 104px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: rgba(16, 18, 22, 0.55);
-  pointer-events: auto;
-}
-#devB {
-  position: absolute;
-  left: 24px;
-  top: 110px;
-  width: 56px;
-  height: 26px;
-  border-radius: 13px;
-  border: 1px solid #ff5ad0;
-  background: rgba(40, 12, 34, 0.8);
-  color: #ffb3ea;
-  font:
-    800 11px system-ui,
-    sans-serif;
-  letter-spacing: 0.08em;
-  pointer-events: auto;
-  display: none;
-  padding: 0;
-}
-#devB.on {
-  display: block;
-}
-#devB.open {
-  background: #ff5ad0;
-  color: #2a0a22;
-}
 #fps {
-  position: absolute;
-  left: 86px;
-  top: 115px;
   font:
     700 11px ui-monospace,
     monospace;
@@ -154,9 +115,6 @@ button {
   display: block;
 }
 #devP {
-  position: absolute;
-  left: 0;
-  top: 142px;
   width: 384px;
   display: none;
   grid-template-columns: 1fr 1fr 1fr;
@@ -166,7 +124,6 @@ button {
   border: 1px solid rgba(255, 90, 208, 0.5);
   background: rgba(16, 18, 22, 0.9);
   pointer-events: auto;
-  z-index: 5;
 }
 #devP.on {
   display: grid;
@@ -189,67 +146,10 @@ button {
   border-color: #ff5ad0;
   background: rgba(255, 90, 208, 0.16);
 }
-/* chiffres du haut à droite, bouton Améliorations / Boutique, panneau du jour (haut centre) */
-#stats {
-  position: absolute;
-  right: 0;
-  top: 0;
-  display: flex;
-  gap: 9px;
-  padding: 4px 9px; /* V4.5 : plus serrés, comme L'Île des Cinq V1.2 */
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-#stats span {
-  display: flex;
-  gap: 5px;
-  align-items: baseline;
-}
-#stats small {
-  font-family: var(--body);
-  font-weight: 600;
-  color: var(--mute);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-#sCash b {
-  color: var(--gold);
-}
-#sHp.low b,
-#sCity.low b,
-#sIn b {
-  color: var(--danger);
-}
-#bTree {
-  position: absolute;
-  right: 0;
-  top: 34px;
-  pointer-events: auto;
-  padding: 3px 9px;
-  font-weight: 600;
-  font-size: 12px;
-  color: var(--fg);
-}
-/* V4.5 (comme le Marchand de L'Île des Cinq V1.2) : doré quand une amélioration est achetable, pâli sinon */
-#bTree.has {
-  color: var(--gold);
-  border-color: var(--gold);
-}
-#bTree:not(.has) {
-  opacity: 0.55;
-}
 #wave {
-  position: absolute;
-  left: 50%;
-  /* sous la rangée des chiffres du haut à droite : sur un téléphone, les deux se chevauchaient (V4.0) */
-  top: 44px;
-  transform: translateX(-50%);
   pointer-events: auto;
   padding: 7px 12px 8px;
-  width: min(290px, calc(100% - 330px));
+  width: min(290px, 100%);
   min-width: 200px;
   display: flex;
   flex-direction: column;
@@ -257,8 +157,8 @@ button {
 }
 #wave.mini {
   opacity: 0.5;
-}
-/* V4.5 : pendant le jour, plus de bandeau (les chiffres sont en haut à droite) */
+} /* pendant le jour, pas de panneau (le bandeau du module porte les chiffres) */
+
 #wave.vide {
   display: none;
 }
@@ -309,25 +209,13 @@ button {
   font-weight: 700;
   font-size: 14px;
 }
-/* V4.3 : le multi (multi.js) : le compteur « 3 sur le toit » au-dessus du panneau du jour ; chez l'invité, le bouton du jour attend l'hôte */
-#mNb {
-  position: absolute;
-  left: 50%;
-  top: 6px;
-  transform: translateX(-50%);
-  padding: 4px 10px;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  pointer-events: none;
-}
+/* V4.3 : le multi (multi.js) : chez l'invité, le bouton du jour attend l'hôte (V6.2 : « N sur le toit » est une stat du bandeau) */
+
 #go.attente {
   background: rgba(255, 255, 255, 0.12);
   color: var(--mute);
-}
-/* lunette du sniper, réticule (rouge : zombie dans l'axe ; grossit quand on touche), messages */
+} /* lunette du sniper, réticule (rouge : zombie dans l'axe ; grossit quand on touche), messages */
+
 #scope {
   position: fixed;
   inset: 0;
@@ -356,73 +244,13 @@ button {
   width: 1.5px;
   margin: -38vh 0 0 -0.75px;
 }
-#cross {
-  position: fixed !important;
-  left: 50%;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  margin: -11px 0 0 -11px;
-  border: 2px solid rgba(255, 255, 255, 0.75);
-  border-radius: 50%;
-  transition:
-    transform 0.07s,
-    border-color 0.07s;
-}
-#cross::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 3px;
-  height: 3px;
-  margin: -1.5px;
-  border-radius: 50%;
-  background: #fff;
-}
 #cross.on {
   border-color: var(--danger);
-}
-#cross.hit {
-  transform: scale(1.35);
-  border-color: #fff;
-}
-#cross.crit {
-  transform: scale(1.6);
-  border-color: var(--gold);
-}
-#cross.kill {
-  transform: scale(1.9) rotate(45deg);
-  border-color: var(--danger);
-  border-radius: 3px;
-}
-/* V4.9 : Sniper, tir chargé (1 s en visée) */
+} /* V4.9 : Sniper, tir chargé (1 s en visée) */
+
 #cross.charge {
   border-color: #8fe6dc;
   box-shadow: 0 0 8px #8fe6dc;
-}
-#cross.ads {
-  width: 8px;
-  height: 8px;
-  margin: -6px 0 0 -6px;
-  border-color: rgba(255, 80, 60, 0.9);
-}
-#toast {
-  position: absolute;
-  left: 50%;
-  top: 63%;
-  transform: translateX(-50%);
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 17px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
-  opacity: 0;
-  transition: opacity 0.3s;
-  text-align: center;
-  white-space: nowrap;
-}
-#toast.on {
-  opacity: 1;
 }
 #big {
   position: absolute;
@@ -436,8 +264,8 @@ button {
 }
 #big.on {
   opacity: 1;
-}
-/* V4.2 : le joueur tombé (mode fuite) : un voile sombre et le compte à rebours du relevé ; on peut encore tourner la tête */
+} /* V4.2 : le joueur tombé (mode fuite) : un voile sombre et le compte à rebours du relevé ; on peut encore tourner la tête */
+
 #chuteV {
   position: absolute;
   inset: 0;
@@ -473,8 +301,8 @@ button {
   color: var(--fg);
   opacity: 0.85;
   text-shadow: 0 2px 6px #000;
-}
-/* V4.2 : l'écran de paie (fin de partie en mode fuite) : ce qu'on a gagné, en gros */
+} /* V4.2 : l'écran de paie (fin de partie en mode fuite) : ce qu'on a gagné, en gros */
+
 #eT.paie {
   font-size: 44px;
   color: var(--gold) !important;
@@ -504,8 +332,8 @@ button {
 }
 #big.gold b {
   color: var(--gold);
-}
-/* gains qui flottent, repères au bord de l'écran */
+} /* gains qui flottent, repères au bord de l'écran */
+
 .flo {
   position: absolute;
   font-family: var(--display);
@@ -528,169 +356,6 @@ button {
   pointer-events: none;
   white-space: nowrap;
 }
-/* joystick (bas gauche), barre de vie, barre d'outils et sous-barre (bas centre) */
-#joy {
-  position: absolute;
-  left: 4px;
-  bottom: 4px;
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.28);
-  background: rgba(16, 18, 22, 0.3);
-  /* V4.5 (comme L'Île des Cinq V1.2) : à peine visible au repos, il s'allume sous le pouce */
-  opacity: 0.32;
-  transition: opacity 0.25s;
-}
-#joy.on {
-  opacity: 1;
-}
-#joy.sprint {
-  border-color: var(--gold);
-}
-#knob {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 46px;
-  height: 46px;
-  margin: -23px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
-}
-#joy.sprint #knob {
-  background: var(--gold);
-}
-#act {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  pointer-events: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  align-items: center;
-}
-/* V4.5 (comme L'Île des Cinq V1.2) : la vie est une barre fine, sans chiffres, tout en bas sous la barre d'outils */
-#hp {
-  order: 3;
-  position: relative;
-  width: 180px;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(16, 18, 22, 0.8);
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-#hp i {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 100%;
-  background: var(--ok);
-}
-#hp.low i {
-  background: var(--danger);
-}
-/* V4.9 : le bouclier de la Soigneuse, par-dessus la vie */
-#hp #hpS {
-  width: 0;
-  background: #3fa9ff;
-  opacity: 0.85;
-}
-#hp span {
-  display: none !important; /* V4.5 : plus de « 100 / 100 » au milieu de l'écran */
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 1px 2px #000;
-}
-#hot {
-  display: flex;
-  gap: 5px;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  transition:
-    opacity 0.35s,
-    background-color 0.35s,
-    border-color 0.35s;
-}
-#act.quiet #hot {
-  opacity: 0.3;
-  background-color: transparent;
-  border-color: transparent;
-}
-.slot {
-  position: relative;
-  width: 54px; /* V4.5 : barre d'outils un peu plus petite (L'Île des Cinq V1.2) */
-  height: 40px;
-  border-radius: 8px;
-  border: 2px solid transparent;
-  background: rgba(255, 255, 255, 0.06);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  padding: 0;
-  overflow: hidden;
-  -webkit-user-select: none;
-  user-select: none;
-}
-.slot svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.slot small {
-  font-size: 9.5px;
-  font-weight: 600;
-  color: var(--mute);
-}
-.slot.sel {
-  border-color: var(--gold);
-  background: rgba(255, 207, 90, 0.16);
-}
-.slot.sel small {
-  color: var(--gold);
-}
-.slot.lock {
-  opacity: 0.35;
-}
-.slot i {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  right: 0;
-  background: rgba(0, 0, 0, 0.55);
-  pointer-events: none;
-}
-#sub {
-  display: flex;
-  gap: 6px;
-  transition: opacity 0.25s;
-}
-#sub .tchip {
-  padding: 4px 9px; /* V4.5 : choix des tourelles un peu plus petit (L'Île des Cinq V1.2) */
-}
-#act.quiet #sub {
-  opacity: 0;
-  pointer-events: none;
-}
 .tchip {
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -706,246 +371,8 @@ button {
 .tchip.sel {
   border-color: var(--c, var(--gold));
   color: var(--c, var(--gold));
-}
-/* commandes universelles : quart de rond dans le coin (Action en bas, Saut en haut), Sneak, Compétence, Ultime le long de l'arc, bouton libre à gauche */
-:root {
-  --edge: calc(0px - max(16px, var(--saR, env(safe-area-inset-right, 0px))));
-  --low: calc(-2px - var(--saB, env(safe-area-inset-bottom, 0px)));
-}
-.rot {
-  --edge: 0px;
-  --low: 0px;
-}
-#pads {
-  position: absolute;
-  display: block;
-  width: 0;
-  height: 0;
-  right: var(--edge);
-  bottom: var(--low);
-  pointer-events: none;
-}
-.pad {
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.45);
-  background: rgba(16, 18, 22, 0.5);
-  font-family: var(--display);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  line-height: 1.1;
-  padding: 0;
-  pointer-events: auto;
-}
-.pad.on {
-  background: rgba(255, 255, 255, 0.3);
-}
-#padMain {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 124px;
-  height: 124px;
-  box-sizing: border-box;
-  border: solid rgba(255, 255, 255, 0.42);
-  border-width: 2px 0 0 2px;
-  border-radius: 100% 0 0 0;
-  overflow: hidden;
-  pointer-events: auto;
-}
-#padMain::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to top right,
-    transparent calc(50% - 1px),
-    rgba(255, 255, 255, 0.42) calc(50% - 1px),
-    rgba(255, 255, 255, 0.42) calc(50% + 1px),
-    transparent calc(50% + 1px)
-  );
-}
-#padMain .pad {
-  position: absolute;
-  inset: 0;
-  width: auto;
-  height: auto;
-  border: 0;
-  border-radius: 0;
-  background: rgba(16, 18, 22, 0.36);
-}
-#padMain .pad.on {
-  background: rgba(255, 255, 255, 0.3);
-}
-#bFire {
-  clip-path: polygon(0 0, 100% 100%, 0 100%);
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0 34px 14px 16px;
-  text-align: center;
-  font-size: 13px;
-}
-#bJump.clb {
-  color: var(--gold);
-  font-size: 11.5px;
-  padding-right: 6px;
-  letter-spacing: -0.01em;
-}
-#bJump {
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding: 45px 14px 0 0;
-  font-size: 14px;
-}
-#bFire b {
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: -0.01em;
-}
-#bFree,
-#bSneak,
-#bAb,
-#bUlt {
-  position: absolute;
-  width: 48px;
-  height: 48px;
-  font-size: 9.5px;
-  background: rgba(16, 18, 22, 0.36);
-}
-#bFree {
-  right: 181px;
-  bottom: 0;
-  border-color: var(--gold);
-  color: var(--gold);
-}
-#bFree.on {
-  border-color: var(--ok);
-  color: var(--ok);
-}
-#bFree b {
-  font-size: 9px;
-  letter-spacing: -0.03em;
-}
-#bSneak {
-  right: 128px;
-  bottom: 0;
-}
-#bAb {
-  right: 111px;
-  bottom: 50px;
-}
-#bUlt {
-  right: 78px;
-  bottom: 92px;
-}
-#bSneak.on {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-.pad small {
-  display: block;
-  font-family: var(--body);
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--mute);
-  white-space: nowrap;
-}
-.pad small:empty {
-  display: none;
-}
-.pad.vh {
-  visibility: hidden;
-}
-.pad.arm {
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.2);
-}
-.pad.idle {
-  opacity: 0.45;
-}
-#bFire.go {
-  color: var(--gold);
-  background: rgba(74, 54, 8, 0.68);
-}
-#bFire.poor {
-  color: var(--mute);
-}
-#bUlt.rdy {
-  border-color: var(--gold);
-  color: #1b1505;
-  background: var(--gold);
-  animation: pulse 0.9s ease-in-out infinite;
-}
-#bUlt.rdy small {
-  color: #1b1505;
-}
-@keyframes pulse {
-  50% {
-    box-shadow: 0 0 0 6px rgba(255, 207, 90, 0.35);
-  }
-}
-/* l'étiquette d'action (V4.5, comme L'Île des Cinq V1.2) : une ligne sans cadre sous le viseur, là où l'on regarde
-   (avant : un pavé à gauche des boutons) ; en orange quand la pose est refusée (plus de tourelle libre) */
-#aLab {
-  position: fixed;
-  left: 50%;
-  top: calc(50% + 16px);
-  transform: translateX(-50%);
-  max-width: min(440px, 72vw);
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-shadow:
-    0 1px 3px #000,
-    0 0 6px #000;
-  pointer-events: none;
-}
-#aLab b,
-#aLab small {
-  font: inherit;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#aLab b:not(:empty) + small:not(:empty)::before {
-  content: '\00a0·\00a0'; /* V4.6 : un seul espace de chaque côté (avant : un trou de 5 px en plus) */
-}
-#aLab small:empty,
-#aLab b:empty {
-  display: none;
-}
-#aLab.poor {
-  color: #ffb15a;
-}
-.sm #pads {
-  transform: scale(0.88);
-  transform-origin: 100% 100%;
-}
-.sm #act {
-  left: 43%;
-}
-/* mode fuite : 5 outils (la Masse en plus) : la barre glisse un peu à gauche et l'étiquette d'action s'étroitise, pour ne pas se chevaucher */
-/* le compte de planches reste lisible pendant qu'on tient le bouton */
-html.mOut #bFire.on small {
-  color: var(--fg);
-  text-shadow: 0 1px 3px #000;
-}
-html.mOut:not(.sm) #act {
-  left: calc(50% - 56px);
-}
-html.mOut.sm .slot {
-  width: 52px;
-}
-/* ---- les écrans : menu de départ, fin, grande carte (.veil, .card) */
+} /* ---- les écrans : menu de départ, fin, grande carte (.veil, .card) */
+
 .veil {
   position: fixed;
   inset: 0;
@@ -1046,8 +473,8 @@ html.mOut.sm .slot {
   padding: 14px 16px 8px;
   border-radius: 14px 14px 0 0;
   box-shadow: 0 6px 10px -8px rgba(0, 0, 0, 0.6);
-}
-/* la campagne, comme dans L'Île des Cinq : une colonne par type, le niveau 1 en bas (plus gros) */
+} /* la campagne, comme dans L'Île des Cinq : une colonne par type, le niveau 1 en bas (plus gros) */
+
 #sCamp .cst {
   display: flex;
   flex-direction: column-reverse;
@@ -1097,8 +524,8 @@ html.mOut.sm .slot {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
-}
-/* V4.8 : l'élément des balles (menu) ; la puce choisie prend la couleur de l'élément */
+} /* V4.8 : l'élément des balles (menu) ; la puce choisie prend la couleur de l'élément */
+
 .elrow {
   align-items: center;
   margin-top: 6px;
@@ -1226,8 +653,8 @@ html.mOut.sm .slot {
 .kpi b {
   font-family: var(--display);
   font-size: 20px;
-}
-/* grande carte et ses réglages */
+} /* grande carte et ses réglages */
+
 #mapV {
   justify-content: flex-start;
   align-items: stretch;
@@ -1269,8 +696,8 @@ html.mOut.sm .slot {
   max-height: 100%;
   aspect-ratio: 1;
   max-width: 100%;
-}
-/* l'arbre d'améliorations */
+} /* l'arbre d'améliorations */
+
 #tree {
   position: fixed;
   inset: 0;
@@ -1439,8 +866,8 @@ html.mOut.sm .slot {
   position: absolute;
   left: 0;
   bottom: 0;
-}
-/* V1.5 : la légende est au-dessus de « Retour » : le haut à gauche accueille la branche de la masse (x = −4,15) */
+} /* V1.5 : la légende est au-dessus de « Retour » : le haut à gauche accueille la branche de la masse (x = −4,15) */
+
 #tLeg {
   position: absolute;
   left: 0;
@@ -1459,27 +886,13 @@ html.mOut.sm .slot {
   border-radius: 50%;
   margin-right: 5px;
   background: var(--c);
-}
-/* l'attribut hidden l'emporte toujours */
+} /* l'attribut hidden l'emporte toujours */
+
 [hidden] {
   display: none !important;
-}
-/* ---- V4.2 : le Guide « Règles » (regles.js) : le bouton qui apparaît à côté de lui (comme « Boutique ») et sa fiche à cinq onglets
+} /* ---- V4.2 : le Guide « Règles » (regles.js) : le bouton qui apparaît à côté de lui (comme « Boutique ») et sa fiche à cinq onglets
    (le même panneau qu'au lobby : #guideV, lignes .srow). La fiche tient sur l'écran du téléphone : seules les lignes défilent. */
-#bRules {
-  position: absolute;
-  right: 0;
-  top: 34px;
-  pointer-events: auto;
-  padding: 6px 10px;
-  font-weight: 600;
-  font-size: 13px;
-  color: var(--gold);
-  border-color: var(--gold);
-}
-#bTree:not([hidden]) ~ #bRules {
-  top: 64px;
-}
+
 #guideV .card {
   box-sizing: border-box;
   width: min(840px, 100%);
@@ -1527,4 +940,39 @@ html.mOut.sm .slot {
   color: #ddd5c6;
   font-size: 12.5px;
   line-height: 1.3;
+}
+/* ---- V6.2 : petits ajouts au modèle commun ATH (interface/ath.js) */
+/* Saut devient Grimper / Descendre / Tyrolienne / Lâcher au bon endroit : en doré */
+#bJump.clb {
+  color: var(--gold);
+  font-size: 11.5px;
+  letter-spacing: -0.01em;
+}
+/* le bouton DEV du module, quand son panneau est ouvert */
+#bDev.open {
+  background: #ff5ad0;
+  color: #2a0a22;
+}
+/* le viseur devient rouge quand un zombie est dans l'axe (tir auto) ; V4.9 : Sniper, tir chargé */
+#cross.ads {
+  border-color: rgba(255, 80, 60, 0.9);
+}
+/* le bouton Améliorations / Boutique (id posé par le module) : pâli quand rien n'est achetable, doré (classe .on du module) sinon */
+#bTree:not(.on) {
+  opacity: 0.55;
+}
+/* V6.2 : le modèle commun ATH est à z-index 2 : les écrans (menu, fin, cartes, arbre, règles) passent par-dessus, sans que ses boutons interceptent les doigts */
+.veil,
+#tree {
+  z-index: 10;
+}
+/* V4.9 : le bouclier de la Soigneuse, par-dessus la vie du module */
+#hp #hpS {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: #3fa9ff;
+  opacity: 0.85;
 }

@@ -89,13 +89,11 @@ function setTxt(id, sel, texte) {
 
 // ---------------------------------------------------------------- l'état partagé de l'interface
 // (les tests en lisent et en écrivent plusieurs par leur nom : S, running, tool, ads…)
-// sniper : Tir tenu = lunette, relâché = le coup part (fireQ : heure du coup en attente, 0 = aucun)
-let snipe = false,
-  snipeAds = false,
-  fireQ = 0;
+// sniper : le coup part au relâcher de Tir (fireQ : heure du coup en attente, 0 = aucun)
+let fireQ = 0;
 // S : la partie en cours (créée par les règles, newRun) ; running : la partie tourne (faux au menu, dans l'arbre, à la fin)
 // tool : outil en main ; ptype : type de tourelle choisi au marteau ; aimSlot / aimDoor : emplacement / porte visés au marteau (−1 = aucun)
-// ads : visée ; barT : dernier appui sur la barre d'outils (elle s'efface 3,5 s après) ; firing : Tir tenu
+// ads : visée (celle du module ATH : le doigt glissé hors du coin pendant Tir) ; firing : Tir tenu
 // autoOn / autoT : un zombie est dans l'axe (tir auto), revu toutes les 0,08 s ; bob / bobT : balancement de la marche
 // hurtV / lastHp : voile rouge des coups reçus ; godMode : invincible (outil DEV)
 let S = null,
@@ -105,7 +103,6 @@ let S = null,
   aimSlot = -1,
   aimDoor = -1,
   ads = false,
-  barT = 0,
   firing = false,
   autoOn = false,
   autoT = 0,
@@ -115,9 +112,7 @@ let S = null,
   lastHp = 0,
   hurtAcc = 0,
   godMode = false;
-// joy : le joystick (doigt, point de départ, avance f et côté r entre −1 et 1) ; looks : les doigts qui tournent la caméra
-const joy = { id: null, x0: 0, y0: 0, f: 0, r: 0 },
-  looks = {};
+// V6.2 : le joystick (joy) et les doigts de la caméra sont dans le modèle commun ATH (interface/ath.js ; joy est posé dans hud.js : joy.f avance, joy.r côté)
 // jumpQ : un saut demandé (pris par la boucle) ; sneak : accroupi (interrupteur) ; sprintOn : sprint en cours
 let jumpQ = false,
   sneak = false,

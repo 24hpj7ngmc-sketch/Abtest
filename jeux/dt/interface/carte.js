@@ -168,11 +168,7 @@ function drawMap(g, partie, taille, rayon, full) {
   g.fillText('O', 8, 108);
   g.restore();
 }
-$('mini').addEventListener('click', e => {
-  e.stopPropagation();
-  if (!running) return;
-  openMap();
-});
+// (toucher la mini-carte ouvre la grande : sur.minicarte du modèle commun ATH, hud.js)
 // la grande carte : la partie est en pause tant qu'elle est ouverte (voir ov)
 function openMap() {
   $('mapV').hidden = false;

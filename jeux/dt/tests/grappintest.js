@@ -26,7 +26,7 @@ const path = require('path');
   await p.waitForTimeout(500);
   const slot = () =>
     p.evaluate(() => {
-      const e = document.querySelector('.slot[data-k="grappin"]');
+      const e = document.querySelector('#outils button[data-o="grappin"]');
       return {
         vu: !!e && !e.hidden && e.getBoundingClientRect().width > 0,
         lock: e.classList.contains('lock'),
@@ -37,12 +37,15 @@ const path = require('path');
   T('la case Grappin est dans la barre, verrouillée sans la case', s.vu && s.lock, JSON.stringify(s));
   // la barre à six outils tient entre le joystick et les boutons
   const place = await p.evaluate(() => {
-    const h = document.getElementById('hot').getBoundingClientRect(),
-      j = document.getElementById('joy').getBoundingClientRect(),
-      f = document.getElementById('bFree').getBoundingClientRect();
-    return { g: h.left, d: h.right, joy: j.right, libre: f.left };
+    const h = document.getElementById('outils').getBoundingClientRect(),
+      m = document.getElementById('mini').getBoundingClientRect();
+    return { g: h.left, d: h.right, mini: m.right, larg: innerWidth };
   });
-  T('six outils : la barre ne touche ni le joystick ni les boutons', place.g > place.joy && place.d < place.libre, JSON.stringify(place));
+  T(
+    'quatre outils : la barre (haut à droite) tient dans l’écran, loin de la mini-carte',
+    place.g > place.mini && place.d <= place.larg,
+    JSON.stringify(place)
+  );
   // débloqué : on le prend, on vise la façade nord depuis la rue
   await p.evaluate(() => {
     __dt.save.lv.m_tyro = 1;
@@ -50,7 +53,7 @@ const path = require('path');
     __dt.S.P = derive(__dt.save.lv);
   });
   await p.waitForTimeout(200);
-  await p.tap('.slot[data-k="grappin"]');
+  await p.tap('#outils button[data-o="grappin"]');
   await p.waitForTimeout(400);
   s = await slot();
   T('débloqué : on le prend en main', !s.lock && s.sel, JSON.stringify(s));
@@ -65,11 +68,11 @@ const path = require('path');
     P.pitch = Math.atan2(dy, Math.hypot(dx, dz));
   });
   await p.waitForTimeout(400);
-  const lab = await p.evaluate(() => document.getElementById('aLab').textContent);
+  const lab = await p.evaluate(() => document.getElementById('wheelL').textContent);
   T("l'étiquette dit où il mène", /Grappin.*vers le balcon du/.test(lab), lab);
   await p.screenshot({ path: 'shots/grappin-vise.png' });
   // Action : il part, la corde se voit, on arrive sur le balcon
-  await p.evaluate(() => padAct({ preventDefault() {} }));
+  await p.evaluate(() => padAct());
   await p.waitForTimeout(250);
   const vol = await p.evaluate(() => ({ clb: !!__dt.S.p.clb, corde: G.corde.n, crochet: G.crochet.visible }));
   T('il part : traction, corde et crochet dessinés', vol.clb && vol.corde === 1 && vol.crochet, JSON.stringify(vol));
@@ -91,10 +94,10 @@ const path = require('path');
   });
   await p.waitForTimeout(300);
   const ciel = await p.evaluate(() => ({
-    t: document.getElementById('aLab').textContent,
-    rouge: document.getElementById('aLab').classList.contains('poor')
+    t: document.getElementById('wheelL').textContent,
+    rouge: document.getElementById('wheelL').classList.contains('warn')
   }));
-  await p.evaluate(() => padAct({ preventDefault() {} }));
+  await p.evaluate(() => padAct());
   await p.waitForTimeout(150);
   T(
     'le ciel : « rien à attraper », il ne part pas',

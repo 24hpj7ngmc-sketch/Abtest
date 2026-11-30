@@ -7,22 +7,23 @@ const {chromium}=require('playwright');const path=require('path');
   const cdp=await ctx.newCDPSession(p);
   const touch=async(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y,id:7}]});
   const firePt=async()=>{const r=await p.locator('#padMain').boundingBox();return[r.x+r.width*.3,r.y+r.height*.85];};
-  const slotTap=async k=>{const r=await p.locator(`#hot .slot[data-k="${k}"]`).boundingBox();await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);};
+  // V6.2 : le marteau est dans la barre d'outils (#outils), la Masse dans le sélecteur d'armes (.ath-a[data-w="masse"]) : voisine de l'arme en main (précédente ou suivante)
+  const slotTap=async k=>{const r=await p.locator(k==='masse'?'.ath-armes .ath-a[data-w="masse"]':`#outils button[data-o="${k}"]`).first().boundingBox();await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);};
   const txt=sel=>p.evaluate(s=>{const e=document.querySelector(s);return e?e.textContent:'';},sel);
   const rect=sel=>p.evaluate(s=>{const e=document.querySelector(s);if(!e||e.hidden||!e.offsetParent&&getComputedStyle(e).position!=='fixed')return null;const r=e.getBoundingClientRect();return{l:r.left,t:r.top,r:r.right,b:r.bottom};},sel);
   const inter=(a,c)=>a&&c&&a.l<c.r-1&&c.l<a.r-1&&a.t<c.b-1&&c.t<a.b-1;
   const inView=a=>a&&a.l>=0&&a.t>=0&&a.r<=966&&a.b<=366;
   await p.goto('file://'+path.resolve('test3d.html'));await p.waitForTimeout(900);
-  T('titre V6.1',(await p.title())==='Dernier Toit. V6.1',await p.title());
-  T('accueil V6.1',(await txt('.ver'))==='V6.1');
+  T('titre V6.2',(await p.title())==='Dernier Toit. V6.2',await p.title());
+  T('accueil V6.2',(await txt('.ver'))==='V6.2');
 
   // ---- mode « Ils arrivent » : pas de masse dans la barre
   await p.evaluate(()=>{const s=__dt.save;s.runs=5;s.runsOut=5;s.mode='in';s.lv.w_masse=1;__dt.newGame(1);document.getElementById('big').style.display='none';});
   await p.waitForTimeout(300);
-  T('mode « arrivent » : Masse cachée',await p.evaluate(()=>document.querySelector('#hot .slot[data-k="masse"]').hidden));
+  T('mode « arrivent » : Masse absente du sélecteur',await p.evaluate(()=>!document.querySelector('.ath-armes .ath-a[data-w="masse"]')&&[...document.querySelectorAll('.ath-armes .ath-a')].filter(e=>e.dataset.w).length===1));
   // ---- mode « Ils s'échappent », masse pas encore achetée : visible mais verrouillée
   await p.evaluate(()=>{const s=__dt.save;s.mode='out';delete s.lv.w_masse;__dt.newGame(1);});await p.waitForTimeout(300);
-  T('mode fuite : Masse visible et verrouillée',await p.evaluate(()=>{const e=document.querySelector('#hot .slot[data-k="masse"]');return !e.hidden&&e.classList.contains('lock');}));
+  T('mode fuite : Masse dans le sélecteur, verrouillée',await p.evaluate(()=>{const e=document.querySelector('.ath-armes .ath-a[data-w="masse"]');return !!e&&/bloqu/.test(e.textContent);}));
   await slotTap('masse');await p.waitForTimeout(150);
   T('masse verrouillée : pas prise',(await p.evaluate(()=>__dt.ui.tool))==='fusil',await txt('#toast'));
   await p.screenshot({path:'shots/50-barre-masse-verrou.png'});
@@ -46,7 +47,7 @@ const {chromium}=require('playwright');const path=require('path');
   const D=await p.evaluate(()=>{const S=__dt.S,D=DOORS.find(d=>d.kind==='piece'&&d.lv===2);const p=S.p;p.y=LVY(2);S.plv=2;p.x=D.cx+(D.ax==='x'?0:1.6);p.z=D.cz+(D.ax==='x'?1.6:0);p.pitch=-.2;p.yaw=Math.atan2(-(D.cx-p.x),-(D.cz-p.z));return{id:D.id,planks:D.planks};});
   await slotTap('marteau');await p.waitForTimeout(500);
   T('marteau : porte visée',(await p.evaluate(()=>__dt.ui.aimDoor))===D.id,await p.evaluate(()=>__dt.ui.aimDoor)+' / '+D.id);
-  T('pavé « Barricader 0 / 5 »',(await txt('#bFire b'))==='Barricader'&&(await txt('#bFire small'))==='0 / 5',(await txt('#bFire b'))+' | '+(await txt('#bFire small'))+' | '+(await txt('#aLab')));
+  T('pavé « Barricader 0 / 5 »',(await txt('#bFire b'))==='Barricader'&&(await txt('#bFire small'))==='0 / 5',(await txt('#bFire b'))+' | '+(await txt('#bFire small'))+' | '+(await txt('#wheelL')));
   await p.screenshot({path:'shots/54-marteau-porte.png'});
   {const [x,y]=await firePt();await touch('touchStart',x,y);await p.waitForTimeout(1300);await p.screenshot({path:'shots/55-marteau-cloue.png'});
     let n=0;for(let t=0;t<6000;t+=100){await p.waitForTimeout(100);n=await p.evaluate(id=>DOORS[id].planks,D.id);if(n>=5)break;}
@@ -55,13 +56,13 @@ const {chromium}=require('playwright');const path=require('path');
   T('pavé « Complet »',(await txt('#bFire small'))==='Complet',await txt('#bFire small'));
   await p.screenshot({path:'shots/56-porte-complete.png'});
   // pas de chevauchement en bas de l'écran
-  {const hot=await rect('#hot'),lab=await rect('#aLab'),sub=await rect('#sub'),joy=await rect('#joy'),fr=await rect('#bFree'),pm=await rect('#padMain');
+  {const hot=await rect('#outils'),lab=await rect('#wheelL'),sub=await rect('#sous'),joy=await rect('#joy'),fr=await rect('#bFree'),pm=await rect('#padMain');
     T('barre, étiquette, pavé dans l\'écran',[hot,lab,pm,joy].every(inView),JSON.stringify({hot,lab}));
     T('barre et étiquette ne se chevauchent pas',!inter(hot,lab)&&!inter(sub,lab)&&!inter(hot,joy)&&!inter(lab,pm),'barre '+Math.round(hot.l)+'…'+Math.round(hot.r)+', étiquette '+(lab?Math.round(lab.l)+'…'+Math.round(lab.r):'—'));}
   // un emplacement de tourelle visé garde la priorité
   await p.evaluate(()=>{const S=__dt.S,s=SLOTS.find(s=>s.k==='int'&&s.lv===2);Object.assign(S.p,{x:s.x+2.2,z:s.z,y:LVY(2)});S.p.yaw=Math.atan2(-(s.x-S.p.x),-(s.z-S.p.z));S.p.pitch=-.45;});
   await p.waitForTimeout(400);T('emplacement de tourelle prioritaire',await p.evaluate(()=>__dt.ui.aimSlot>=0&&__dt.ui.aimDoor<0),JSON.stringify(await p.evaluate(()=>__dt.ui))+' '+(await txt('#bFire b')));
-  {const hot=await rect('#hot'),lab=await rect('#aLab');T('étiquette d\'emplacement (longue) sans chevauchement',!inter(hot,lab)&&inView(lab),await txt('#aLab'));}
+  {const hot=await rect('#outils'),lab=await rect('#wheelL');T('étiquette d\'emplacement (longue) sans chevauchement',!inter(hot,lab)&&inView(lab),await txt('#wheelL'));}
   await p.screenshot({path:'shots/57-marteau-emplacement.png'});
 
   // ---- toasts : première planche arrachée, astuce du jour 6

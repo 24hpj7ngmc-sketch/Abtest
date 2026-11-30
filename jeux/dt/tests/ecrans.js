@@ -181,12 +181,12 @@ const SEUIL = 8,
   });
   await calme(300);
   await p.evaluate(() =>
-    document.getElementById('devB').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))
+    document.getElementById('bDev').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))
   );
   await calme(500);
   await capture('12-dev');
   await p.evaluate(() => {
-    document.getElementById('devB').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+    document.getElementById('bDev').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
     __dt.save.dev = false;
   });
   // à côté de la boutique du toit : le bouton « Boutique » apparaît

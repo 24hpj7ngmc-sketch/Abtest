@@ -382,7 +382,45 @@ async function recouvrement(b, w, h) {
       }
       if (a[0] < c[2] - 1 && c[0] < a[2] - 1 && a[1] < c[3] - 1 && c[1] < a[3] - 1) pb.push(K[i] + '×' + K[j]);
     }
-  ok(pb.length === 0, w + '×' + h + ' : cases qui se recouvrent : ' + pb.join(', '));
+  ok(pb.length === 0, w + '×' + h + ' : cases qui se recouvrent (quatre outils) : ' + pb.join(', '));
+  // la recharge d'une case d'outil (charge 0,5 et reste « 12 s » dans la démo) : un voile de moitié de hauteur, le petit texte à la place du nom
+  const ch = await t.p.evaluate(() => {
+    const o = document.querySelector('#outils [data-o="leurre"]');
+    return {
+      v: o.firstChild.getBoundingClientRect().height / o.getBoundingClientRect().height,
+      t: o.lastChild.textContent
+    };
+  });
+  ok(
+    Math.abs(ch.v - 0.5) < 0.1 && ch.t === '12 s',
+    w + '×' + h + ' : case d’outil en recharge : voile ' + ch.v.toFixed(2) + ', texte ' + ch.t
+  );
+  // et celle d'une entrée du sélecteur d'armes
+  const ca = await t.p.evaluate(() => {
+    ath.armes(
+      [
+        { id: 'a', nom: 'A', charge: 0.6, reste: '3 s' },
+        { id: 'b', nom: 'B' }
+      ],
+      'a'
+    );
+    const c = document.querySelector('.ath-armes .ath-a.cu'),
+      i = c.querySelector('.ath-ch');
+    const r = { voile: !!i, h: i ? i.style.height : '', t: c.querySelector('small').textContent };
+    ath.armes(
+      [
+        { id: 'a', nom: 'A' },
+        { id: 'b', nom: 'B' }
+      ],
+      'a'
+    );
+    r.fin = !document.querySelector('.ath-armes .ath-a.cu .ath-ch');
+    return r;
+  });
+  ok(
+    ca.voile && ca.h === '60%' && ca.t === '3 s' && ca.fin,
+    w + '×' + h + ' : entrée du sélecteur en recharge : ' + JSON.stringify(ca)
+  );
   const a = r.R.armes;
   ok(
     a && a[2] - a[0] <= 215 && a[3] - a[1] <= 75,

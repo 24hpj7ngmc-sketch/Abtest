@@ -460,7 +460,6 @@ function multiTick(dt) {
     MULTI.pubT = now;
     multiPublie();
   }
-  setTxt('mNb', '', 1 + MULTI.pairs.size + ' sur le toit');
   const inv = !MULTI.hote;
   setTxt('go', '', inv ? "L'hôte lance le jour" : 'Lancer le jour');
   $('go').classList.toggle('attente', inv);
@@ -549,7 +548,7 @@ function multiPublie() {
   versLobby({ dt: 'etat', d });
 }
 // les autres joueurs à dessiner (affichage/joueurs.js) : un tableau neuf à chaque appel, un objet neuf par joueur
-// [{ id, nom, heros, arme, el (V5.0 : élément de son arme ou ''), elHeros (V5.2 : l'élément choisi de son héros ou ''), x, y, z, yaw, pitch, tire, aTerre }] ; places lissées ; nom nettoyé (12 caractères) ; heros : clé de HEROS ou '' ;
+// [{ id, nom, heros, arme, el (V5.0 : élément de son arme ou ''), elHeros (V5.2 : l'élément choisi de son héros ou ''), x, y, z, yaw, pitch, tire, aTerre, hp (V6.2 : sa vie, 0 à 100) }] ; places lissées ; nom nettoyé (12 caractères) ; heros : clé de HEROS ou '' ;
 // arme : clé de WEAP ou 'masse' | 'marteau' | 'leurre' | 'frappe' ; [] sans multi
 function joueursDistants() {
   const r = [];
@@ -571,15 +570,11 @@ function joueursDistants() {
       yaw: v.yaw,
       pitch: v.pitch,
       tire: p.f === 1,
-      aTerre: p.dn === 1
+      aTerre: p.dn === 1,
+      // V6.2 : sa vie en pour cent (publiée depuis toujours dans la présence ; 100 s'il ne l'envoie pas), pour la liste des alliés de l'ATH
+      hp: p.hp
     });
   }
   return r;
 }
-// le compteur « 3 sur le toit » (haut de l'écran, au centre), seulement en multi
-if (MULTI.actif) {
-  const el = document.createElement('div');
-  el.id = 'mNb';
-  el.className = 'panel';
-  $('hudIn').appendChild(el);
-}
+// (le compteur « 3 sur le toit » est une stat du bandeau du modèle commun ATH : athEcran, hud.js)

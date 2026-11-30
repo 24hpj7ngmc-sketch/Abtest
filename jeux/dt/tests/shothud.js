@@ -1,14 +1,14 @@
 // Captures de l'écran de jeu (HUD) aux tailles du téléphone de Frédéric, pour juger l'encombrement à l'œil (pas de comparaison).
 //   node tests/shothud.js [préfixe=shots/hud-]      (≈ 30 s)
-// Tailles (comme tests/shothud.js de L'Île des Cinq, le modèle de l'ATH depuis le 24/11) : 'app' = l'appli (844 × 390),
-// 'safari' = la page itch.io dans Safari, barres visibles (840 × 333).
+// V6.2 (écran de jeu sur le modèle commun ATH) : 'app' = l'appli (844 × 390), 'petit' = un petit téléphone (667 × 375).
+// Moments de plus : 'visee' (doigt glissé hors du coin pendant Tir, pistolet), 'sniper' (arme à lunette en visée).
 // Moments : 'prep' (jour 1, avant « Lancer le jour »), 'jour' (jour en cours, arme en main), 'marteau' (jour en cours, marteau en main,
 // emplacement visé alors qu'aucune tourelle n'est libre : la pose est refusée), 'dedans' (jour 6, des zombies dans l'immeuble).
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
-const pre = process.argv[2] || 'shots/hud-';
-const SIZES = { app: [844, 390], safari: [840, 333] };
+const pre = process.argv[2] || '/home/claude/captures-ath/dt-';
+const SIZES = { app: [844, 390], petit: [667, 375] };
 (async () => {
   fs.mkdirSync(path.dirname(path.resolve(pre + 'x')), { recursive: true });
   const b = await chromium.launch({
@@ -55,6 +55,31 @@ const SIZES = { app: [844, 390], safari: [840, 333] };
     });
     await p.waitForTimeout(800);
     await p.screenshot({ path: pre + nom + '-marteau.png' });
+    // la visée : Tir tenu, le doigt glissé hors du coin (de vrais gestes), pistolet puis sniper
+    const cdp = await ctx.newCDPSession(p);
+    const tch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 7 }] });
+    for (const arme of ['pistolet', 'sniper']) {
+      await p.evaluate(a => {
+        __dt.setTool('fusil');
+        __dt.S.weap = a;
+        __dt.save.weap = a;
+        __dt.S.p.pitch = -0.1;
+      }, arme);
+      await p.waitForTimeout(400);
+      const r = await p.locator('#padMain').boundingBox();
+      await tch('touchStart', r.x + r.width * 0.3, r.y + r.height * 0.85);
+      await tch('touchMove', r.x - 120, r.y - 40);
+      await tch('touchMove', w * 0.55, h * 0.6);
+      await p.waitForTimeout(500);
+      await p.screenshot({ path: pre + nom + '-visee' + (arme === 'sniper' ? '-sniper' : '') + '.png' });
+      await tch('touchEnd');
+      await p.waitForTimeout(900);
+    }
+    await p.evaluate(() => {
+      __dt.setTool('marteau');
+      __dt.S.weap = 'fusil';
+      __dt.save.weap = 'fusil';
+    });
     // jour 6 : des zombies sont entrés dans l'immeuble
     await p.evaluate(() => {
       __dt.setTool('fusil');

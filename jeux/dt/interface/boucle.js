@@ -48,10 +48,10 @@ function frame(now) {
     if (ads && tool === 'fusil') sprintOn = false;
     if (sprintOn && sneak) {
       sneak = false;
-      $('bSneak').classList.remove('on');
+      ath.accroupiOn(false);
     }
     const sprinte = sprintOn;
-    $('joy').classList.toggle('sprint', sprinte);
+    ath.joyEtat(sprinte);
     // tir : tenu (bouton ou F), ou tir auto sur cible (réglage, pas au sniper)
     const arme = weapOf(S),
       sniper = tool === 'fusil' && !!arme.scope;
@@ -62,23 +62,15 @@ function frame(now) {
     }
     const tenu = firing || !!keys['f'];
     let fire = tool === 'fusil' && !sniper && (tenu || (save.auto && autoOn));
-    // sniper : Tir tenu ouvre la lunette ; relâché, le coup part (il attend la fin du rechargement, 0,9 s au plus)
+    // sniper : Tir tenu n'ouvre rien ; au relâcher le coup est demandé (fireQ, par athTir) et part dès que l'arme est prête (0,9 s au plus) ;
+    // si la visée était active (doigt glissé hors du coin), la lunette reste ouverte le temps du coup, puis se referme (ath.finVisee)
     if (sniper) {
-      if (tenu && !snipe) {
-        snipe = true;
-        snipeAds = ads;
-        ads = true;
-      } else if (!tenu && snipe) {
-        snipe = false;
-        ads = snipeAds;
-        fireQ = performance.now();
+      if (fireQ && performance.now() - fireQ > 900) {
+        fireQ = 0;
+        ath.finVisee();
       }
-      if (fireQ && performance.now() - fireQ > 900) fireQ = 0;
       fire = !!fireQ;
-    } else {
-      snipe = false;
-      fireQ = 0;
-    }
+    } else fireQ = 0;
     const fireT0 = S.p.fireT;
     // action tenue (comme le tir) : la masse enchaîne les coups ; le marteau sur une porte pose une planche toutes les 0,5 s
     if (tool === 'masse' && tenu) useMasse(S);
@@ -115,7 +107,10 @@ function frame(now) {
       }
     } else devAutoT = 0;
     // le coup du sniper est parti : plus en attente
-    if (fireQ && S.p.fireT > fireT0 + 1e-6) fireQ = 0;
+    if (fireQ && S.p.fireT > fireT0 + 1e-6) {
+      fireQ = 0;
+      ath.finVisee();
+    }
     // balancement de la marche et bruit des pas
     const marche = Math.hypot(f, r);
     if (marche > 0.1 && S.p.ground) {
@@ -151,7 +146,7 @@ function frame(now) {
   multiTick(dt);
   if (crossT > 0) {
     crossT -= dt;
-    if (crossT <= 0) $('cross').className = '';
+    if (crossT <= 0) ath.el.viseur.classList.remove('hit', 'crit', 'kill');
   }
   flosTick(dt);
   // l'affichage 3D : ce qu'il lui faut savoir de l'interface (outil en main, visée, emplacement visé, balancement…)
@@ -168,7 +163,18 @@ function frame(now) {
     bob,
     bobT
   });
-  $('scope').classList.toggle('on', running && ads && tool === 'fusil' && !!weapOf(S).scope);
+  {
+    // la lunette du sniper (visée active) : son propre réticule remplace le viseur du module
+    const lunette = running && ads && tool === 'fusil' && !!weapOf(S).scope;
+    $('scope').classList.toggle('on', lunette);
+    const cr = ath.el.viseur;
+    if (cr._h !== lunette) {
+      cr._h = lunette;
+      cr.style.visibility = lunette ? 'hidden' : '';
+    }
+  }
+  if (!running) ath.viser(false);
+  ath.tic();
   miniT -= dt;
   if (miniT <= 0) {
     miniT = 0.12;
@@ -183,7 +189,6 @@ function frame(now) {
 queueMicrotask(() => {
   gfxInit(canvas);
   fit();
-  hotBuild();
   S = newRun(save, 1);
   running = false;
   // V4.1 : lancé depuis le lobby (lobby.js), la partie démarre tout de suite ; sinon, le menu de départ
