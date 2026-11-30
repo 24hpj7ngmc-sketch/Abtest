@@ -87,6 +87,6 @@ const fs = require('fs');
   T('DernierToit.accepte contient armes', await p.evaluate(() => DernierToit.accepte.includes('armes')));
   await p.close();
   T('aucune erreur', errs.length === 0, errs.join(' | '));
-  console.log(ok + ' ok, ' + ko + ' ratés');
+  console.log(ok + ' OK, ' + ko + ' ratés');
   await b.close();
 })();
