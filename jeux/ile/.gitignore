@@ -1,0 +1,6 @@
+construit/
+shots/
+shots3d/
+livraison/
+# copies de la dernière version qui passait la vérification de syntaxe, refaites par build.py
+gfx/good/

@@ -878,11 +878,6 @@ button:focus-visible {
   font-weight: 600;
   touch-action: manipulation;
 }
-.ghost.hot {
-  border-color: var(--gold);
-  color: var(--gold);
-  box-shadow: 0 0 12px rgba(255, 207, 90, 0.45);
-}
 #tutoB {
   pointer-events: auto;
   display: flex;

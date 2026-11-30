@@ -17,18 +17,6 @@ const views = {
   ru: new Map(),
   ep: new Map()
 };
-let HPTEX = null;
-function hpTex() {
-  if (!HPTEX) {
-    const c = document.createElement('canvas');
-    c.width = c.height = 4;
-    const g = c.getContext('2d');
-    g.fillStyle = '#fff';
-    g.fillRect(0, 0, 4, 4);
-    HPTEX = new THREE.CanvasTexture(c);
-  }
-  return HPTEX;
-} // un carré blanc, teinté par la matière : la barre de vie des défenses de renfort
 // une ruine : ce qui reste d'une défense de renfort détruite ; un tas de pierres sombres et deux poutres, cuit en un seul maillage
 function ruinView(q) {
   const sd = (Math.abs(Math.round(q.x * 7 + q.z * 13)) % 900) + 1,

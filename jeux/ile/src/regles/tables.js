@@ -260,7 +260,6 @@ const CAMPS = { feu: 'inc', eau: 'soi', elec: 'bro', terre: 'gol', bois: 'sem', 
 // Vent, le Tourbillon : toutes les BAL.touCd s, une bourrasque pousse vers le cœur les ennemis autour de lui (il faut l'abattre en premier).
 const HEALR = 6,
   HEALK = 0.08,
-  JAMR = 7,
   SEEDT = 5;
 function kidOf(s, e, k, hp, i, o) {
   const id = s.nid++,
