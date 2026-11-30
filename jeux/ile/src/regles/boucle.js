@@ -2,9 +2,13 @@
 function step(s, dt, inp) {
   if (s.over) return;
   s.t += dt;
+  WHO = undefined;
+  purseSync(s); // V3.2 : les bourses des joueurs présents
   pupStep(s, dt);
   const h0 = s.hero;
+  WHO = 'h';
   if (heroLife(s, h0, dt)) heroStep(s, h0, inp, dt, true);
+  WHO = undefined;
   autoDef(s, dt);
   if (s.tmp.length && !s.client) {
     let ch = false;
@@ -38,6 +42,7 @@ function step(s, dt, inp) {
   if (s.flood > 0 && !s.client) s.flood -= dt;
   if (s.rain.length && !s.client) {
     for (const r of s.rain) {
+      WHO = r.w;
       r.t -= dt;
       if (r.t > 0) continue;
       r.t = 0.45;
@@ -66,9 +71,11 @@ function step(s, dt, inp) {
       s.events.push({ k: 'meteor', x, z, r: r.r || BAL.metR, tn: r.tn || '', el: RE });
     }
     s.rain = s.rain.filter(r => r.n > 0);
+    WHO = undefined;
   }
   if (s.storms.length && !s.client) {
     for (const st of s.storms) {
+      WHO = st.w;
       st.t -= dt;
       st.zap -= dt;
       if (st.zap > 0) continue;
@@ -92,6 +99,7 @@ function step(s, dt, inp) {
       }
     }
     s.storms = s.storms.filter(st => st.t > 0);
+    WHO = undefined;
   }
   if (s.pend.length) {
     for (const p of s.pend) {
@@ -103,7 +111,11 @@ function step(s, dt, inp) {
   }
   for (const k in s.others) {
     const o = s.others[k];
-    if (!o.bot) heroStep(s, o, o.inp, dt, false);
+    if (!o.bot) {
+      WHO = ownerOf(s, o);
+      heroStep(s, o, o.inp, dt, false);
+      WHO = undefined;
+    }
   }
   auraStep(s, dt);
   botTick(s, dt);
@@ -432,6 +444,7 @@ function step(s, dt, inp) {
     } // paralyse 3 s les défenses à 18 m, toutes les 10 s
   // zones laissées au sol par les mortiers spécialisés
   for (const z of s.zones) {
+    WHO = z.w;
     z.t -= dt;
     z.zap -= dt;
     if (z.foe) {
@@ -451,10 +464,12 @@ function step(s, dt, inp) {
       const rr = z.r + (e.boss ? 1.5 : 0);
       if ((e.x - z.x) ** 2 + (e.z - z.z) ** 2 > rr * rr) continue;
       if (z.el === 'feu') {
+        e.lw = z.w;
         e.hp -= 8 * (z.pw || 1) * mult('feu', e.el, e.boss, BAL.strong + s.m.strong) * dt;
         e.burn = Math.max(e.burn, 0.6);
       } else if (z.el === 'eau' || z.el === 'terre') e.slow = Math.max(e.slow, 0.3);
       else if (z.el === 'bois') {
+        e.lw = z.w;
         e.hp -= 3 * (z.pw || 1) * dt;
         if (z.hero) e.slow = Math.max(e.slow, 0.3);
         if (!e.boss && !(e.imm > 0)) {
@@ -472,8 +487,10 @@ function step(s, dt, inp) {
     }
   }
   s.zones = s.zones.filter(z => z.t > 0);
+  WHO = undefined;
   // tirs du héros
   for (const b of s.shots) {
+    WHO = b.w;
     const x0 = b.x,
       y0 = b.y,
       z0 = b.z,
@@ -577,6 +594,7 @@ function step(s, dt, inp) {
     }
   }
   s.shots = s.shots.filter(b => b.life > 0);
+  WHO = undefined;
   // mortiers
   for (const t of s.towers) {
     if (t.off > 0) {
@@ -631,6 +649,7 @@ function step(s, dt, inp) {
         tz,
         u: -delay,
         els: t.els.slice(),
+        w: t.w,
         uk: t.uk // V3.0 : flèche d'un Gardien (la force de l'ultime de Sylve)
       });
     };
@@ -649,7 +668,11 @@ function step(s, dt, inp) {
         b.tz = e.z;
       }
     }
-    if (b.u >= 1) impact(s, b);
+    if (b.u >= 1) {
+      WHO = b.w;
+      impact(s, b);
+      WHO = undefined;
+    }
   }
   s.bombs = s.bombs.filter(b => b.u < 1);
   // morts
@@ -670,7 +693,7 @@ function step(s, dt, inp) {
         gp = Math.round(gv * pk),
         gm = pk > 0 ? 0 : gv;
       s.pot += gp;
-      s.gold += gm;
+      earn(s, gm, e.lw);
       s.kills++;
       if (e.bomb && !s.client) {
         s.pend.push({ x: e.x, z: e.z, r: 7, d: e.max * 0.35 });
@@ -712,7 +735,7 @@ function step(s, dt, inp) {
   }
   if (s.phase === 'wave' && !s.queue.length && !s.enemies.length) {
     if (s.obj) objEnd(s, false, 0);
-    s.gold += wgold(s, 30, 5) + s.m.waveBonus;
+    earn(s, wgold(s, 30, 5) + s.m.waveBonus);
     if (s.mode === 'normal') s.pot += bal(s).potWave + bal(s).potWaveG * lvl(s, s.wave);
     s.pts += bal(s).ptsW * (s.wave % 5 === 0 ? 2 : 1);
     s.events.push({ k: 'clear' });

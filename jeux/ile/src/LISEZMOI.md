@@ -21,6 +21,7 @@ Le jeu est une seule page, assemblée par `build.py` à partir des fichiers ci-d
 - `regles/bots.js` : Les bots joueurs — le chef de chantier, et ce que fait un bot à chaque instant (botTick).
 - `regles/boucle.js` : step() : un pas de la partie (vague, ennemis, défenses, effets, bonus, fin). C'est le cœur des règles.
 - `regles/ciel.js` : La vue du ciel vue par les règles : le chrono de 30 s entre deux vagues et les joueurs « Prêts ». L'affichage est dans interface/ciel.js.
+- `regles/bourses.js` : Chacun sa bourse (V3.2) : en multi, l'or de chaque joueur (hôte et invités), qui l'a gagné (dernier coup, propriétaire d'une défense), qui paie (withPurse), ce que le snap envoie.
 - `regles/auto.js` : Mode normal : des défenses se gèrent seules avec le pot commun ; conseiller d'élément ; tir auto sur cible.
 - `regles/reseau.js` : Le réseau de la partie : l'hôte met l'état du monde en compact (snap), les invités le recopient (applySnap).
 

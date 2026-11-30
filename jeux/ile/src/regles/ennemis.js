@@ -98,6 +98,7 @@ function pupTake(s, p, h) {
     for (const e of s.enemies) {
       if (e.hp <= 0) continue;
       e.lastH = true;
+      e.lw = ownerOf(s, h);
       e.nd = 1;
       if (e.boss) e.hp = Math.max(1, e.hp - e.max * BAL.pupBoss);
       else e.hp = 0;
@@ -149,6 +150,7 @@ function hurtE(e, d, pierce, hero) {
   if (e.arm && !pierce) d = Math.max(d * 0.25, d - e.arm);
   e.hp -= d;
   e.lastH = !!hero;
+  e.lw = WHO; // V3.2 : qui a frappé en dernier (chacun sa bourse)
   if (e.k === 'ste') e.rev = 2.5;
 }
 // LA COMPOSITION D'UNE VAGUE : des groupes { el, k, count } sans chemin (path: -1, « de partout »). Un à quatre éléments mélangés :

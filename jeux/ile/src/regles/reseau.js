@@ -27,6 +27,7 @@ function snap(s) {
   return {
     t: r1(s.t),
     g: s.gold,
+    gp: pursesOut(s), // V3.2 : les bourses de chacun, [identifiant, or] (l'hôte sous « h »)
     c: s.core,
     w: s.wave,
     ph: s.phase === 'prep' ? 0 : 1,
@@ -129,6 +130,7 @@ function applySnap(s, o) {
         : [];
   s.t = num(o.t, s.t);
   s.gold = num(o.g, s.gold);
+  pursesIn(s, o.gp, s.myId); // V3.2 : ma bourse (un hôte d'avant la V3.2 n'envoie que « g »)
   s.core = num(o.c, s.core);
   s.wave = Math.max(0, Math.min(99, num(o.w, s.wave) | 0));
   s.phase = o.ph ? 'wave' : 'prep';

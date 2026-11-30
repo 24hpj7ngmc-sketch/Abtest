@@ -70,7 +70,7 @@ function place(s, type, x, z, el) {
   } // sur un mur, la défense se cale au centre du bloc
   if (s.gold < c || canPlace(s, x, z)) return false;
   s.gold -= c;
-  s.towers.push({ id: s.nid++, type, x, z, els: [el], cd: 0.4, aim: 0, wy: onW * WALLH });
+  s.towers.push({ id: s.nid++, type, x, z, els: [el], cd: 0.4, aim: 0, wy: onW * WALLH, w: WHO });
   return true;
 }
 function upgrade(s, id, el) {
@@ -133,7 +133,7 @@ function zoneAdd(s, x, z, r, el, t) {
       q.r = Math.max(q.r, r);
       return;
     }
-  s.zones.push({ id: s.lid++, x, z, r, el, t, T: t, zap: 0 });
+  s.zones.push({ id: s.lid++, x, z, r, el, t, T: t, zap: 0, w: WHO });
   if (s.zones.length > 40) s.zones.shift();
 }
 function impact(s, b) {
