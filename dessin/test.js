@@ -186,6 +186,39 @@ function cas(it) {
       return r;
     }, avant);
     verifie('six exemplaires du requin, côte à côte à l\'ouverture (N° 1 à 6)', six.cote && six.n === 6 && six.etq[0] === 'N° 1' && six.etq[5] === 'N° 6', JSON.stringify(six));
+    // les options d'un des modèles du dessinateur : le bouton ⋯ (et l'appui long), Supprimer avec confirmation, puis le remettre
+    await p.evaluate(() => localStorage.removeItem('atelier.supprimes'));
+    await tape('#bmod');
+    await p.locator('#chercher').fill('');
+    await p.waitForTimeout(100);
+    const ligneRequin = '#lcorps .ligne:has(button:text-is("✏️ Requin, type eau (essai)"))';
+    verifie('ses modèles ont un bouton ⋯ dans la liste', (await p.locator(ligneRequin + ' button.opt').count()) === 1);
+    await tape(ligneRequin + ' button.opt');
+    verifie('⋯ ouvre les options du modèle (Supprimer)', (await p.locator('#mmenu').isVisible()) && (await p.locator('#mmcorps button', { hasText: 'Supprimer' }).count()) === 1);
+    await tape('#mmcorps button.danger');
+    verifie('Supprimer demande confirmation', (await p.locator('#mmcorps button', { hasText: 'Oui, supprimer' }).isVisible()) && (await p.locator('#mmcorps button', { hasText: 'Annuler' }).isVisible()));
+    await tape('#mmcorps button:text-is("Annuler")');
+    verifie('Annuler ne supprime rien', !(await p.locator('#mmenu').isVisible()) && (await p.locator(ligneRequin).count()) === 1);
+    if (cdp) {
+      const bx = await p.locator(ligneRequin + ' button').first().boundingBox();
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: bx.x + bx.width / 2, y: bx.y + bx.height / 2 }] });
+      await p.waitForTimeout(700);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await p.waitForTimeout(300);
+      verifie('un appui long ouvre aussi les options (sans ouvrir le modèle)', (await p.locator('#mmenu').isVisible()) && (await p.locator('#liste').isVisible()));
+    } else {
+      await tape(ligneRequin + ' button.opt');
+    }
+    await tape('#mmcorps button.danger');
+    await tape('#mmcorps button:text-is("Oui, supprimer")');
+    verifie('le modèle supprimé quitte la liste', (await p.locator(ligneRequin).count()) === 0 && (await p.evaluate(() => localStorage.getItem('atelier.supprimes'))) === '["requin.eau"]');
+    await tape('#lferme');
+    await tape('#bplus');
+    await tape('#pcorps button:has-text("Modèles supprimés")');
+    await tape('#mmcorps button:has-text("Remettre")');
+    await tape('#bmod');
+    verifie('⋯ Plus → Modèles supprimés le remet', (await p.locator(ligneRequin).count()) === 1 && (await p.evaluate(() => localStorage.getItem('atelier.supprimes'))) === '[]');
+    await tape('#lferme');
     // un geste tactile sur la vue : un doigt qui tourne
     const az0 = await p.evaluate(() => window.VIS.vue.az);
     if (cdp) {
