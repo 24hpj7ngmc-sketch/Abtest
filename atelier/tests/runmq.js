@@ -15,7 +15,7 @@ const ilePret=async(f,dernier)=>{await f.evaluate(()=>{const a=document.getEleme
   // V11.0 : la partie se joue dans le cadre de L'Île des Cinq ; le lobby fait le facteur entre les deux téléphones
   for(const P of[A,Bp])await P.evaluate(tl=>{IleDesCinq.troisJs=tl;},'file://'+path.resolve('gfx/three-lite.js'));
   const fr=P=>P.frames().find(f=>f!==P.mainFrame()),pret=async P=>{for(let i=0;i<60;i++){if(await G(P,()=>{const T=__g().getIR();return!!(T&&T.pret);}))return true;await P.waitForTimeout(250);}return false;};
-  const hud=P=>fr(P).evaluate(()=>({seul:document.getElementById('sNet').hidden,n:document.querySelector('#sNet b').textContent,vague:document.querySelector('#sWave b').textContent,toast:document.getElementById('toast').textContent}));
+  const hud=P=>fr(P).evaluate(()=>{const st=n=>{const s=[...document.querySelectorAll('#band .s')].find(e=>{const m=e.querySelector('small');return m&&m.textContent===n;});return s?s.querySelector('b').textContent:'';};return{seul:!st('Joueurs'),n:st('Joueurs'),vague:st('Vague'),toast:(document.getElementById('toast')||{}).textContent||''};});
   await tap(A,'#sGrid .pick[data-el=terre]');await tap(A,'#sGo');await pret(A);await A.waitForTimeout(1500);
   ok('A lance une partie : B lit « 1 joueur est en partie »',/1 joueur est en partie/.test(await info(Bp))&&await G(A,()=>IleDesCinq.ouvert));
   await tap(Bp,'#sGrid .pick[data-el=eau]');await tap(Bp,'#sGo');await pret(Bp);await Bp.waitForTimeout(3500);

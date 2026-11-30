@@ -86,7 +86,7 @@ const ATH = (() => {
 .ath-etiq small{font:600 11px var(--body,'Barlow',sans-serif);color:var(--a-mute)}
 .ath-etiq.warn{color:#ffb85a}
 .ath-etiq:empty{display:none}
-#toast{position:absolute;left:50%;top:38%;transform:translateX(-50%);font:700 18px var(--a-disp);text-shadow:0 2px 8px rgba(0,0,0,.7);opacity:0;transition:opacity .3s;text-align:center;white-space:nowrap}
+#toast{position:absolute;left:50%;top:38%;transform:translateX(-50%);font:700 18px var(--a-disp);text-shadow:0 2px 8px rgba(0,0,0,.7);opacity:0;transition:opacity .3s;text-align:center;width:max-content;max-width:62%;line-height:1.2}
 #toast.on{opacity:1}
 .ath-gros{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;font:700 22px var(--a-disp);text-shadow:0 2px 8px #000;white-space:pre-line;line-height:1.3}
 .ath-pads{position:absolute;right:var(--edge);bottom:var(--low);width:0;height:0}

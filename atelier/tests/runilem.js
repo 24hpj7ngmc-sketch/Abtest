@@ -9,7 +9,7 @@ const ilePret=async(f,dernier)=>{await f.evaluate(()=>{const a=document.getEleme
    await p.evaluate(tl=>{IleDesCinq.troisJs=tl;},'file://'+path.resolve('gfx/three-lite.js'));return p;};
  const G=(p,f,a)=>p.evaluate(f,a),join=(p,w,nm)=>G(p,q=>{const g=__g();g.netOpen();const i=document.getElementById('netName');i.value=q[1];i.dispatchEvent(new Event('input'));document.getElementById('mq2').value=q[0];document.getElementById('mq2Go').click();document.getElementById('netV').hidden=true;},[w,nm]);
  const fr=p=>p.frames().find(f=>f!==p.mainFrame()),pret=async p=>{for(let i=0;i<60;i++){if(await G(p,()=>{const T=__g().getIR();return!!(T&&T.pret);}))return true;await p.waitForTimeout(250);}return false;};
- const hud=p=>fr(p).evaluate(()=>({n:document.querySelector('#sNet b').textContent,vis:!document.getElementById('sNet').hidden,vague:document.querySelector('#sWave b').textContent,go:!!document.getElementById('go')}));
+ const hud=p=>fr(p).evaluate(()=>{const st=n=>{const s=[...document.querySelectorAll('#band .s')].find(e=>{const m=e.querySelector('small');return m&&m.textContent===n;});return s?s.querySelector('b').textContent:'';};return{n:st('Joueurs'),vis:!!st('Joueurs'),vague:st('Vague')};});
  const A=await mk('A'),Bp=await mk('B');
  await join(A,'ile'+PORT,'Fred');await A.waitForTimeout(3600);await join(Bp,'ile'+PORT,'Lea');await Bp.waitForTimeout(8000);
  ok('B est en visite chez A, pas de bouton tant que personne n\'est parti',await G(Bp,()=>__g().VISIT.on&&document.getElementById('lGrp').hidden));
