@@ -33,7 +33,7 @@ function objEnd(s, win, gold) {
   if (!o) return;
   s.obj = null;
   if (win) {
-    s.gold += gold;
+    earn(s, gold);
     if (o.k !== 'bomb') s.pts += 1;
   }
   s.events.push({ k: 'obj', t: win ? 'win' : 'fail', o: o.k, g: win ? gold : 0 });
@@ -381,7 +381,9 @@ function heroStep(s, h, inp, dt, move) {
           psp: h.el === 'bois' && m.voB && m.spB2 ? 1 : 0,
           bb: m.hBoss
         };
-        s.shots.push(armShot(h, sh, pn > 0));
+        const sb = armShot(h, sh, pn > 0);
+        sb.w = ownerOf(s, h);
+        s.shots.push(sb);
       }
     }
   }

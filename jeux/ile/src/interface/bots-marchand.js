@@ -32,8 +32,12 @@ function runBuy(id, bot) {
   }
   return true;
 }
+// l'action d'un joueur chez l'hôte : payée avec la bourse de ce joueur (regles/bourses.js)
 function doAct(a, h) {
   if (!Array.isArray(a) || !sim || sim.over) return;
+  withPurse(sim, h, () => doAct1(a, h));
+}
+function doAct1(a, h) {
   const k = a[0];
   if (k === 'go') startWave(sim);
   else if (k === 'rdy')
@@ -43,6 +47,8 @@ function doAct(a, h) {
       place(sim, TKEYS[a[1]], a[2], a[3], ELS[a[4]]);
   } else if (k === 'up') {
     if (ELS[a[2]]) upgrade(sim, a[1], ELS[a[2]]);
+  } else if (k === 'rr') {
+    if (Number.isFinite(a[1])) rebuild(sim, a[1]); // reconstruire une ruine (vue du ciel)
   } else if (k === 'ab') ability(sim, h, a);
   else if (k === 'sm') renfort(sim, h);
   else if (k === 'ul') {
@@ -59,7 +65,7 @@ function doAct(a, h) {
     const t = sim.towers.find(t => t.id === a[1]);
     if (t && sim.mode === 'normal') t.auto = !t.auto;
   } else if (k === 'wb') {
-    // un invité achète chez le marchand d'armes : l'hôte seul juge. Il paie avec l'or de l'équipe s'il y en a assez
+    // un invité achète chez le marchand d'armes : l'hôte seul juge. Il paie avec sa bourse s'il y en a assez
     // et note le niveau payé pour ce joueur et cette arme ; armPeer ne lui accorde jamais plus que ce qui a été payé.
     const u = ARMUP[a[1]],
       wk = WTK[a[3]];
@@ -90,10 +96,10 @@ function doAct(a, h) {
 }
 // à terre, on ne peut rien faire, sauf : dire qu'on est prêt, acheter chez le marchand d'armes, et bâtir depuis la vue du ciel pendant la préparation
 const DOWNOK = { go: 1, rdy: 1, wb: 1 },
-  DOWNPREP = { pl: 1, up: 1, wl: 1, dg: 1 };
+  DOWNPREP = { pl: 1, up: 1, wl: 1, dg: 1, rr: 1 };
 function send(a) {
   if (!sim || (sim.hero.down > 0 && !DOWNOK[a[0]] && !(DOWNPREP[a[0]] && sim.phase === 'prep'))) return;
-  if (a[0] === 'pl' || a[0] === 'up' || a[0] === 'wl' || a[0] === 'dg') swing = 1;
+  if (a[0] === 'pl' || a[0] === 'up' || a[0] === 'wl' || a[0] === 'dg' || a[0] === 'rr') swing = 1;
   if (net.host) doAct(a, sim.hero);
   else {
     net.acts.push([++net.seq].concat(a));
@@ -120,6 +126,7 @@ function netTick(dt) {
     } else {
       net.wasPlay = true;
       net.n = play.length + 1;
+      sim.myId = me ? me.peer + sim.hero.el : undefined; // mon identifiant dans les bourses (le même que celui que l'hôte me donne)
       sim.players = net.n + botList(sim).length;
       let best = null;
       for (const p of play) {
@@ -134,6 +141,7 @@ function netTick(dt) {
           net.rl = '';
           net.noHost = 0;
           sim.client = true;
+          sim.purses = {};
           sim.shots = [];
           sim.bombs = [];
           sim.towers = [];
@@ -144,6 +152,8 @@ function netTick(dt) {
       } else if (best) {
         net.noHost = 0;
         const pr = best.presence;
+        net.hostKey = best.peer; // chez qui se trouve l'hôte dans sim.others, et son identifiant de bourse
+        net.hostId = best.peer + (ELS.includes(pr.el) ? pr.el : 'feu');
         if (pr.s && pr.s !== net.lastS) {
           net.lastS = pr.s;
           applySnap(sim, pr.s);
@@ -170,6 +180,7 @@ function netTick(dt) {
           // ce que l'ancien hôte savait et qui ne passe pas par le snap
           net.acts = []; // nos actions d'invité ne doivent plus voyager dans la présence (place) ni être rejouées
           sim.cW = sim.phase === 'prep' ? sim.wave : -1; // la préparation continue : chrono repris du dernier snap, les « Prêt » ne sont pas effacés
+          purseRehost(sim, net.hostId); // les bourses des autres : l'ancien hôte devient un invité comme les autres
           sim.cRdy = {};
           if (sim.phase === 'prep' && ciel.me && ciel.rw === sim.wave + 1) sim.cRdy.h = 1;
           sim.wpay = wpayDec(net.wp, sim.wpay); // les niveaux d'armes payés par chacun, annoncés par l'ancien hôte

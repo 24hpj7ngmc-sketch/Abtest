@@ -114,6 +114,7 @@ function storm(s, h) {
   if (s.over) return false;
   if (!s.client)
     s.storms.push({
+      w: WHO,
       x: h.x,
       z: h.z,
       t: BAL.stormT + h.m.uDur,
@@ -184,6 +185,7 @@ function guardians(s, h) {
           z = h.z + Math.sin(a) * R;
         if (canPlace(s, x, z) || s.wallSet[cellOf(x, z)]) continue;
         s.towers.push({
+          w: WHO,
           id: s.nid++,
           type: 'archer',
           x,
@@ -239,6 +241,7 @@ function meteors(s, h) {
   if (s.over) return false;
   if (!s.client)
     s.rain.push({
+      w: WHO,
       n: BAL.metN + h.m.uExtra,
       t: 0.3,
       r: BAL.metR + h.m.uRad,

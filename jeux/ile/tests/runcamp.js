@@ -35,7 +35,7 @@ const {chromium}=require('playwright');const path=require('path');
      who=el=>{const s=g.setCamp(g.newSim('feu',null,{},'normal'),el,1),R={};for(const w of[2,20])for(const q of g.genWave(s,w))if(!['b','tank','air','dig','ste','rng'].includes(q.k))R[q.k+w]=q.count;return R;},R={};
    R.who=['eau','elec','terre','bois'].map(who);
    {const{s,e,a,b}=mk('eau','soi');e.hp=a.hp=b.hp=50;run(s,1.2);R.soi=[e.hp,a.hp,b.hp];}
-   {const{s,e}=mk('elec','bro'),t1=tow(s,24,12),t2=tow(s,34,10);run(s,.6);R.bro=[t1.off>0,t2.off>0];}
+   {const{s,e}=mk('elec','bro'),t1=tow(s,24,12),t2=tow(s,34,10);e.jw=0.01;e.stun=0;e.frz=9;run(s,.6);R.bro=[t1.off>0,t2.off>0];}
    {const{s,e}=mk('terre','gol');e.max=200;const g0=s.gold+s.pot;e.hp=0;run(s,.1);R.gol={n:s.enemies.filter(o=>o.k==='ecl').length,hp:(s.enemies.find(o=>o.k==='ecl')||{}).max,gold:s.gold+s.pot>g0,gone:!s.enemies.includes(e)};}
    {const{s,e}=mk('bois','sem');e.max=120;e.hp=0;run(s,.1);const gr=s.enemies.find(o=>o.k==='gra');R.sem={seed:!!gr,at:gr&&[gr.x,gr.z],hp:gr&&gr.max};run(s,2);R.sem.still=gr&&Math.hypot(gr.x-20,gr.z-10)<.1&&s.enemies.includes(gr);const k0=s.kills;run(s,3.3);
      const ns=s.enemies.find(o=>o.k==='sem');R.sem.back=!!ns&&ns.re===1&&ns.hp===120;R.sem.seedGone=!s.enemies.includes(gr)&&s.kills===k0;if(ns){ns.hp=0;run(s,.1);R.sem.once=!s.enemies.some(o=>o.k==='gra');}}
@@ -43,7 +43,7 @@ const {chromium}=require('playwright');const path=require('path');
    {const s=g.newSim('feu',null,{},'normal');let none=true;for(let w=1;w<=20;w++)for(const q of g.genWave(s,w))if(g.CAMPT[q.k]||q.k==='gol'||q.k==='sem')none=false;R.libre=none;}return R;});
  ok('un attaquant spécial par type, dès la vague 2 : Soigneur (Eau), Brouilleur (Élec), Golem (Terre, moitié moins nombreux), Semeur (Bois)',sp.who[0].soi2===1&&sp.who[0].soi20===7&&sp.who[1].bro2===1&&sp.who[1].bro20===7&&sp.who[2].gol2===1&&sp.who[2].gol20===4&&sp.who[3].sem2===1&&sp.who[3].sem20===7&&sp.libre);
  ok('Soigneur : le voisin à 3 m reprend 8 % de vie par seconde (50 → '+sp.soi[1]+'), pas celui à 12 m ni lui-même',sp.soi[0]===50&&sp.soi[1]===58&&sp.soi[2]===50);
- ok('Brouilleur : la défense à 4,5 m se tait, celle à 14 m tire toujours',sp.bro[0]===true&&sp.bro[1]===false);
+ ok('Brouilleur (V3.2, impulsion annoncée) : la défense à 4,5 m se tait, celle à 14 m tire toujours',sp.bro[0]===true&&sp.bro[1]===false);
  ok('Golem : en mourant il donne son or et se casse en trois Éclats ('+sp.gol.n+', '+sp.gol.hp+' PV chacun)',sp.gol.n===3&&sp.gol.hp===36&&sp.gol.gold&&sp.gol.gone);
  ok('Semeur : il laisse une Graine immobile ('+sp.sem.hp+' PV) ; au bout de 5 s il repousse entier, une seule fois',sp.sem.seed&&sp.sem.hp===48&&sp.sem.still&&sp.sem.back&&sp.sem.seedGone&&sp.sem.once);
  ok('Semeur : graine détruite à temps, rien ne repousse',sp.sem.killed);

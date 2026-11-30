@@ -26,7 +26,7 @@ const BN = ['', 'Boss', 'Boss moyen', 'Big Boss'],
   BSP = [0, 2.2, 2, 1.6],
   BLEAK = [0, 10, 15, 999];
 const bossTier = (s, n) => (s.maxW < 20 ? 1 : n >= s.maxW ? 3 : n >= s.maxW - 10 ? 2 : 1);
-const cyOf = e => (e.boss ? [0, 2.4, 3.4, 5][e.bt || 1] : e.k === 'air' ? 8.1 : 1.1) + (e.gy || 0),
+const cyOf = e => (e.boss ? [0, 2.4, 3.4, 5][e.bt || 1] : e.k === 'air' ? 8.1 - 6.5 * (e.dvA || 0) : 1.1) + (e.gy || 0),
   rOf = e => (e.boss ? [0, 2.8, 3.8, 5.5][e.bt || 1] : 1.3);
 // VENT : une balle ou une défense de Vent soulève les petits ennemis (ni boss, ni tank, ni golem, ni aérien) : ils restent en l'air, immobiles, e.lift secondes,
 // puis ne peuvent plus être soulevés ni étourdis pendant une seconde (e.imm), pour qu'une rafale de balles ne les bloque pas pour toujours.
@@ -98,6 +98,7 @@ function pupTake(s, p, h) {
     for (const e of s.enemies) {
       if (e.hp <= 0) continue;
       e.lastH = true;
+      e.lw = ownerOf(s, h);
       e.nd = 1;
       if (e.boss) e.hp = Math.max(1, e.hp - e.max * BAL.pupBoss);
       else e.hp = 0;
@@ -149,6 +150,7 @@ function hurtE(e, d, pierce, hero) {
   if (e.arm && !pierce) d = Math.max(d * 0.25, d - e.arm);
   e.hp -= d;
   e.lastH = !!hero;
+  e.lw = WHO; // V3.2 : qui a frappé en dernier (chacun sa bourse)
   if (e.k === 'ste') e.rev = 2.5;
 }
 // LA COMPOSITION D'UNE VAGUE : des groupes { el, k, count } sans chemin (path: -1, « de partout »). Un à quatre éléments mélangés :

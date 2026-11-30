@@ -49,7 +49,9 @@ const ciel = {
   t0: 0, // l'heure de la montée : « Prêt » attend la fin de la montée et 1,5 s
   mt: 0, // l'heure de mon dernier « Prêt », et le compte des prêts à ce moment-là (à plusieurs, en attendant la réponse de l'hôte)
   mr: 0,
-  wk: '' // la place de la roulette autour de l'endroit touché
+  wk: '', // la place de la roulette autour de l'endroit touché
+  dn: false, // V3.2 : redescendu en jeu pendant la préparation (« Retour en jeu »), jusqu'au départ de la vague
+  back: false // V3.2 : on remonte par « Vue du ciel » : on garde son « Prêt »
 };
 const CIELT = { def: 'Défense', mur: 'Mur', fos: 'Fosse' };
 const cielOn = () => !!(ciel.on && sim && running);
@@ -62,6 +64,7 @@ const cielWant = () =>
     sim.phase === 'prep' &&
     !sim.over &&
     (!tuto || (TUTO[tuto.i] && TUTO[tuto.i].ciel)) &&
+    !ciel.dn && // V3.2 : « Retour en jeu » (le joueur est redescendu pour cette préparation)
     !window.__noCiel
   );
 // repère doré sous la défense choisie
@@ -224,8 +227,8 @@ function cielShopsDraw() {
 // « Prêt » est sous le pouce qui tirait pendant la vague : rien pendant la montée et 1,5 s après,
 // et deux appuis rapprochés quand cet appui lancerait la vague (seul, ou dernier à ne pas être prêt), comme Compétence et Ultime.
 // Retirer son « Prêt » ne demande qu'un appui.
-function cielPretOk(ev) {
-  if (ciel.k < 1 || performance.now() - ciel.t0 < 1500) return false;
+function cielPretOk(ev, game) {
+  if (!game && (ciel.k < 1 || performance.now() - ciel.t0 < 1500)) return false;
   if (ciel.me || (sim.cR || 0) < (sim.cN || 1) - 1) return true;
   return dbl(ev);
 }
@@ -233,22 +236,103 @@ $('cRules').addEventListener('pointerdown', ev => {
   ev.preventDefault();
   if (cielOn() && !ov()) rulesShow();
 });
-$('cReady').addEventListener('pointerdown', ev => {
+$('cRebuild').addEventListener('pointerdown', ev => {
   ev.preventDefault();
-  if (!cielOn() || ov()) return;
-  if (!cielPretOk(ev)) return;
+  if (!cielOn() || ov() || !ciel.sel || ciel.sel.r === undefined) return;
+  const R = (sim.ruins || []).find(q => q.id === ciel.sel.r);
+  if (!R) return;
+  if (sim.gold < rebuildCost(R)) {
+    toast("Pas assez d'or");
+    return;
+  }
+  send(['rr', R.id]);
+  ciel.sel = null;
+});
+function cielPret(ev, game) {
+  if (!cielPretOk(ev, game)) return;
   ciel.mt = performance.now();
   ciel.mr = sim.cR || 0;
   ciel.me = !ciel.me;
   ciel.rw = sim.wave + 1; // la vague pour laquelle on est prêt : un invité le redit dans sa présence (rd), l'hôte le relit à chaque image
   send(['rdy', ciel.me ? 1 : 0]);
   SND.play('coin');
+}
+$('cReady').addEventListener('pointerdown', ev => {
+  ev.preventDefault();
+  if (!cielOn() || ov()) return;
+  cielPret(ev, false);
 });
+// V3.2, « Retour en jeu » : on redescend à la 1re personne, là où l'on était ; le chrono continue pour tout le monde. En jeu, un petit panneau garde le compte à rebours,
+// « Vue du ciel » (tant qu'il reste du temps) et « Prêt ». Chacun choisit pour lui.
+$('cBack').addEventListener('pointerdown', ev => {
+  ev.preventDefault();
+  if (!cielOn() || ov() || tuto) return;
+  ciel.dn = true;
+  ciel.sel = null;
+  SND.play('click');
+});
+$('cdSky').addEventListener('pointerdown', ev => {
+  ev.preventDefault();
+  if (!ciel.dn || ov() || !(sim.cT !== 0) || sim.phase !== 'prep') return;
+  ciel.dn = false;
+  ciel.back = true;
+});
+$('cdRdy').addEventListener('pointerdown', ev => {
+  ev.preventDefault();
+  if (!ciel.dn || ov() || sim.phase !== 'prep') return;
+  cielPret(ev, true);
+});
+// le texte du chrono et des prêts, le même dans le ciel et en jeu
+function cielWho(t, n, r) {
+  return (
+    (t >= 0 ? Math.ceil(t) + ' s' : 'vague ' + (sim.wave + 1)) +
+    (n > 1 ? ' · ' + r + (r > 1 ? ' prêts' : ' prêt') + ' sur ' + n : '')
+  );
+}
+// juste après mon appui, l'hôte n'a pas encore répondu : je me compte moi-même
+function cielReadyN() {
+  const n = sim.cN || 1;
+  return ciel.me && n > 1 && performance.now() - ciel.mt < 1500
+    ? Math.min(n, Math.max(sim.cR || 0, ciel.mr + 1))
+    : sim.cR || 0;
+}
+// le panneau d'en jeu pendant une préparation où l'on est redescendu
+function downHud() {
+  const on = !!(running && sim && sim.phase === 'prep' && !sim.over && ciel.dn && !tuto),
+    d = $('cDown');
+  if (d.hidden === on) d.hidden = !on;
+  if (!on) return;
+  const t = sim.cT,
+    n = sim.cN || 1;
+  setTxt(
+    'cdT',
+    '',
+    'Vague ' +
+      (sim.wave + 1) +
+      (t >= 0 ? ' dans ' + Math.ceil(t) + ' s' : '') +
+      (n > 1 ? ' · ' + cielReadyN() + '/' + n + ' prêts' : '')
+  );
+  if ($('wT')) setTxt('wT', '', t >= 0 ? 'dans ' + Math.ceil(t) + ' s' : 'aperçu');
+  d.classList.toggle('hurry', t >= 0 && t <= 5);
+  $('cdSky').hidden = t === 0;
+  setTxt('cdRdy', '', ciel.me ? 'Prêt ✓' : 'Prêt');
+  $('cdRdy').classList.toggle('on', ciel.me);
+}
+// la ligne d'or des coéquipiers (chacun sa bourse) : une pastille à la couleur de l'élément, le prénom du héros, son or
+function mateLines() {
+  const L = [];
+  for (const id in sim.purses || {}) {
+    const o = id === 'h' && sim.client ? sim.others[net.hostKey] : Object.values(sim.others).find(q => q.id === id);
+    if (o) L.push([elOf(o), Math.round(sim.purses[id])]);
+  }
+  return L;
+}
 // ---- monter, descendre ----
 function cielEnter() {
   const h = sim.hero;
   ciel.on = true;
-  ciel.me = false;
+  if (!ciel.back) ciel.me = false;
+  ciel.back = false;
   ciel.sel = null;
   ciel.a = ciel.b = -1;
   ciel.pts = {};
@@ -284,6 +368,7 @@ function cielLeave() {
   $('hud').classList.remove('ciel');
   $('cielH').hidden = true;
   $('cTime').hidden = true;
+  $('cRebuild').hidden = true;
   cielSel.visible = false;
   if (cielArc) cielArc.visible = false;
   cielWheelAt(null);
@@ -412,7 +497,17 @@ function cielTap(x, y) {
       bt = t;
     }
   }
-  if (bt && bd < 4.5) ciel.sel = { t: bt.id };
+  let rq = null,
+    rd = 3.4;
+  for (const q of sim.ruins || []) {
+    const d = Math.hypot(q.x - G[0], q.z - G[1]);
+    if (d < rd) {
+      rd = d;
+      rq = q;
+    }
+  }
+  if (rq && (!bt || rd < bd)) ciel.sel = { r: rq.id };
+  else if (bt && bd < 4.5) ciel.sel = { t: bt.id };
   else ciel.sel = { x: G[0], z: G[1] };
 }
 // relâcher un tracé : les murs ou la fosse de A à B (une seule case si l'on n'a pas glissé)
@@ -435,6 +530,11 @@ function cielLine() {
 }
 // ---- une image (appelée par la boucle, après la vue normale et avant le rendu) ----
 function cielTick(dt, now) {
+  if (!sim || !running || sim.phase !== 'prep' || sim.over) {
+    ciel.dn = false;
+    ciel.back = false;
+    if (sim && sim.phase !== 'prep') ciel.me = false;
+  }
   const want = cielWant();
   if (want && !ciel.on) cielEnter();
   else if (!want && ciel.on) cielLeave();
@@ -451,6 +551,7 @@ function cielTick(dt, now) {
     ciel.self.visible = ciel.k > 0.25;
     if (ciel.self.visible) mateTick({ x: h.x, y: h.y, z: h.z, yaw: h.yaw, down: h.down > 0 }, ciel.self, dt);
   }
+  downHud();
   if (ciel.k <= 0) return;
   const e = cielEase(ciel.k),
     S = cielSky(),
@@ -466,6 +567,23 @@ function cielTick(dt, now) {
   cielHud(now);
 }
 function cielHud(now) {
+  // une ruine choisie : un bouton pour la reconstruire à moitié prix
+  {
+    const R = ciel.sel && ciel.sel.r !== undefined ? (sim.ruins || []).find(q => q.id === ciel.sel.r) : null,
+      b = $('cRebuild');
+    if (ciel.sel && ciel.sel.r !== undefined && !R) ciel.sel = null;
+    b.hidden = !R;
+    if (R) {
+      const c = rebuildCost(R),
+        lab = 'Reconstruire ' + TYPES[R.type].s + ' (niveau ' + R.els.length + ') · ' + c + ' or';
+      if (b.textContent !== lab) b.textContent = lab;
+      b.classList.toggle('poor', sim.gold < c);
+      cielSel.visible = true;
+      cielSel.position.set(R.x, 0.25, R.z);
+      cielSel.material.color.setHex(sim.gold < c ? 0xff6b5a : 0x7cf07a);
+      cielSel.scale.setScalar(Math.max(1, ciel.h / 45));
+    }
+  }
   // une défense vient d'apparaître là où l'on posait : on la garde choisie, pour l'améliorer tout de suite
   if (ciel.sel && ciel.sel.t === undefined)
     for (const t of sim.towers)
@@ -475,6 +593,7 @@ function cielHud(now) {
       }
   const T = ciel.sel && ciel.sel.t !== undefined ? sim.towers.find(t => t.id === ciel.sel.t) : null;
   if (ciel.sel && ciel.sel.t !== undefined && !T) ciel.sel = null;
+  const onRuin = !!(ciel.sel && ciel.sel.r !== undefined);
   let wc = null;
   if (T) {
     wc = { t: T, type: T.type, els: T.els, cost: costOf(T.type, T.els.length), why: '' };
@@ -482,9 +601,9 @@ function cielHud(now) {
     cielSel.visible = true;
     cielSel.position.set(T.x, (T.wy || 0) + 0.25, T.z);
     cielSel.material.color.setHex(0xffcf5a);
-  } else cielSel.visible = false;
-  cielSel.scale.setScalar(Math.max(1, ciel.h / 45)); // de haut, l'anneau grandit pour rester visible
-  if (ciel.sel && !T) {
+  } else if (!onRuin) cielSel.visible = false;
+  if (!onRuin) cielSel.scale.setScalar(Math.max(1, ciel.h / 45)); // de haut, l'anneau grandit pour rester visible
+  if (ciel.sel && !T && !onRuin) {
     let x = ciel.sel.x,
       z = ciel.sel.z,
       gy = 0;
@@ -549,7 +668,10 @@ function cielHud(now) {
   }
   // la ligne d'aide : ce qui est choisi, sinon comment faire
   if (!lt) {
-    if (wc) {
+    if (onRuin) {
+      lt = 'Une ruine : reconstruis-la à moitié prix';
+      $('cHint').classList.remove('warn');
+    } else if (wc) {
       lt = (T && !wc.why ? 'Améliorer · ' : '') + $('wheelL').textContent; // audit écran n° 14 : dire qu'on améliore
       $('cHint').classList.toggle('warn', $('wheelL').classList.contains('warn'));
     } else {
@@ -588,16 +710,21 @@ function cielHud(now) {
   }
   const t = sim.cT,
     n = sim.cN || 1,
-    // juste après mon appui, l'hôte n'a pas encore répondu : je me compte moi-même
-    r =
-      ciel.me && n > 1 && performance.now() - ciel.mt < 1500
-        ? Math.min(n, Math.max(sim.cR || 0, ciel.mr + 1))
-        : sim.cR || 0,
+    r = cielReadyN(),
     rb = $('cReady'),
-    sm = rb.classList.contains('arm')
-      ? 'Touche encore'
-      : (t >= 0 ? Math.ceil(t) + ' s' : 'vague ' + (sim.wave + 1)) +
-        (n > 1 ? ' · ' + r + (r > 1 ? ' prêts' : ' prêt') + ' sur ' + n : '');
+    sm = rb.classList.contains('arm') ? 'Touche encore' : cielWho(t, n, r);
+  {
+    const ml = mateLines(),
+      mk = ml.map(q => q.join(':')).join('|'),
+      mb = $('cMates');
+    if (mb.hidden === !!ml.length) mb.hidden = !ml.length;
+    if (mb._k !== mk) {
+      mb._k = mk;
+      mb.innerHTML = ml
+        .map(q => `<span><i style="background:${elc(q[0])}"></i>${EL[q[0]].hero} <b>${q[1]}</b></span>`)
+        .join('');
+    }
+  }
   setTxt('cReady', 'b', ciel.me ? 'Prêt ✓' : 'Prêt');
   setTxt('cReady', 'small', sm);
   // le chrono en grand dans le titre de l'aperçu, et par-dessus une boutique ouverte

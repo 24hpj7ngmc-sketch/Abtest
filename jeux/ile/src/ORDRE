@@ -14,8 +14,10 @@ regles/joueur.js
 regles/armes.js
 regles/bots-chantier.js
 regles/bots.js
+regles/capacites.js
 regles/boucle.js
 regles/ciel.js
+regles/bourses.js
 regles/auto.js
 regles/reseau.js
 @/sim
