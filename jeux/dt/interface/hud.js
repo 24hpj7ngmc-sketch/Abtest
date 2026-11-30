@@ -1,6 +1,6 @@
 // hud.js — le HUD pendant la partie : messages (toast, grand message, gains qui flottent), chiffres du haut, panneau du jour,
 // noms et états des boutons (uiTick, appelé à chaque image), repères au bord de l'écran, réticule et tir auto (onTarget).
-// Utilise des règles : HEROS, NLV, SLOTS, DOORS, PLANKS_MAX, TT, ZT, ROADS, FACES, FACEN, B, H, weapOf, shopNear, zipSpot, climbSpot,
+// Utilise des règles : HEROS, NLV, SLOTS, DOORS, PLANKS_MAX, TT, ZT, ROADS, FACES, FACEN, FDI, H, weapOf, shopNear, zipSpot, climbSpot,
 // doorPick, placedCount, inPlaza, viewDir, eyeP, rayWall ; de l'affichage : camera (pour placer les gains à l'écran).
 // Les tests appellent uiTick et lisent #toast, #big, #bJump, #aLab…
 
@@ -385,8 +385,8 @@ function edgeTick() {
       el.hidden = true;
       continue;
     }
-    const fx = FACES[face][0] * B,
-      fz = FACES[face][1] * B,
+    const fx = FACES[face][0] * FDI(face),
+      fz = FACES[face][1] * FDI(face),
       angle = Math.atan2(-(fx - S.p.x), -(fz - S.p.z)) - S.p.yaw;
     let ecart = Math.atan2(Math.sin(angle), Math.cos(angle));
     if (Math.abs(ecart) < 0.55) {

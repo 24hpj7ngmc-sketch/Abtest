@@ -1,6 +1,6 @@
 // ===================== « ILS S'ÉCHAPPENT » (V5.8) : l'avenue géante, les attaquants, les fuyards qui chargent =====================
 // Trois règles propres au mode fuite, pour que camper au rez-de-chaussée ne suffise plus :
-//  1. une seule avenue géante nord-sud de 24 m, ouverte dès le jour 1 par ses deux bouts ; l'Est, l'Ouest et les ruelles restent barricadés
+//  1. une seule avenue géante nord-sud (V6.0 : 52 m, comme l'immeuble), ouverte dès le jour 1 par ses deux bouts ; l'Est, l'Ouest et les ruelles restent barricadés
 //     (applyMode : newRun applique à ROADS et aux nids des murs le jeu de valeurs du mode de la partie) ;
 //  2. des attaquants (Z.atk 1) : une part des zombies ne fuit pas, elle monte par l'escalier jusqu'au joueur (insideStep, comme les
 //     envahisseurs et les zombies de « Ils arrivent » dans l'immeuble) ; dehors, elle marche vers lui (atkWalk) ; atkShare : 25 % au jour 1,
@@ -25,10 +25,10 @@ function applyMode(m) {
   });
 }
 
-// la tranche (1,5 m) du mur d'avenue où grimpe le zombie i, pour compter ceux qui s'entassent (S.wallBin : 16 tranches par route au plus)
+// la tranche (1,5 m ; V6.0 : 3,25 m sur l'avenue de 52 m, 16 tranches) du mur d'avenue où grimpe le zombie i, pour compter ceux qui s'entassent (S.wallBin : 16 tranches par route au plus)
 const wallBinI = (Z, i) => {
   const R = ROADS[Z.road[i]];
-  return Z.road[i] * 16 + clamp(Math.floor((Z.off[i] + R.wh) / 1.5), 0, R.wb - 1);
+  return Z.road[i] * 16 + clamp(Math.floor(((Z.off[i] + R.wh) * R.wb) / (2 * R.wh)), 0, R.wb - 1);
 };
 
 // ---------------------------------------------------------------- les attaquants : leur part
@@ -46,13 +46,13 @@ function fuiteCibles(S) {
   S.fCib = L;
 }
 // la cible est-elle dehors, au sol (rue, place, devant les façades) ? Sinon elle est dans l'immeuble, sur un balcon, sur le toit ou en l'air
-const cibleDehors = (lv, x, z) => lv === 0 && Math.max(Math.abs(x), Math.abs(z)) > B + 0.15;
+const cibleDehors = (lv, x, z) => lv === 0 && (Math.abs(x) > BX + 0.15 || Math.abs(z) > BZ + 0.15);
 
-// ---------------------------------------------------------------- les sorties du hall : les douze rideaux de fer
-// MOUTHS : devant chaque rideau (3 par façade), un point dehors (0,6 m) et un point dedans (1,6 m) ; FOUT : le champ de marche du
+// ---------------------------------------------------------------- les sorties du hall : les vingt rideaux de fer
+// MOUTHS : devant chaque rideau (3 par façade est et ouest, 7 par façade nord et sud : 20 en tout), un point dehors (0,6 m) et un point dedans (1,6 m) ; FOUT : le champ de marche du
 // rez-de-chaussée vers ces points du dedans (les attaquants qui doivent sortir le suivent)
 const MOUTHS = [];
-for (let f = 0; f < 4; f++) for (const u of SU) MOUTHS.push({ f, u, out: facePt(f, u, 0.6), inn: facePt(f, u, -1.6) });
+for (let f = 0; f < 4; f++) for (const u of SUS(f)) MOUTHS.push({ f, u, out: facePt(f, u, 0.6), inn: facePt(f, u, -1.6) });
 const FOUT = bfs(
   0,
   MOUTHS.map(q => nearWalk(0, q.inn[0], q.inn[1]))
@@ -73,15 +73,16 @@ function mouthNear(x, z) {
 // le prochain point sur la route de (x, z) à (tx, tz) dehors : le but, ou le coin de l'immeuble à contourner (comme outRoute) ;
 // renvoie [x, z, direct] (direct : c'est le but lui-même)
 function aroundBox(x, z, tx, tz) {
-  if (!segHitsBox(x, z, tx, tz, B + 0.3)) return [tx, tz, true];
-  const c = B + BALD + 0.8;
+  if (!segHitsBox(x, z, tx, tz, BX + 0.3, BZ + 0.3)) return [tx, tz, true];
+  const cx0 = BX + BALD + 0.8,
+    cz0 = BZ + BALD + 0.8;
   let best = null,
     bl = 1e9;
   for (const sx of [-1, 1])
     for (const sz of [-1, 1]) {
-      const cx = sx * c,
-        cz = sz * c;
-      if (Math.hypot(cx - x, cz - z) < 1 || segHitsBox(x, z, cx, cz, B + 0.3)) continue;
+      const cx = sx * cx0,
+        cz = sz * cz0;
+      if (Math.hypot(cx - x, cz - z) < 1 || segHitsBox(x, z, cx, cz, BX + 0.3, BZ + 0.3)) continue;
       const l = Math.hypot(cx - x, cz - z) + Math.hypot(tx - cx, tz - cz);
       if (l < bl) {
         bl = l;
@@ -197,7 +198,7 @@ function chargeLache(S, i) {
   const Z = S.z;
   Z.chg[i] = 0;
   Z.dec[i] = 0;
-  if (Math.max(Math.abs(Z.x[i]), Math.abs(Z.z[i])) < B - 0.2) {
+  if (Math.abs(Z.x[i]) < BX - 0.2 && Math.abs(Z.z[i]) < BZ - 0.2) {
     const q = mouthNear(Z.x[i], Z.z[i]);
     Z.cx[i] = q.out[0];
     Z.cz[i] = q.out[1];

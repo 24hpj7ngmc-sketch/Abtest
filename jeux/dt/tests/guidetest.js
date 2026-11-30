@@ -98,7 +98,7 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
       tyro: Math.min(...ZIPS.map(q => d([q.a[0], q.a[2]]))),
       boutique: Math.min(...SHOPS.filter(s => s.y === H).map(s => d([s.x, s.z]))),
       helico: d(HELI),
-      bord: B - Math.max(Math.abs(x), Math.abs(z))
+      bord: Math.min(BX - Math.abs(x), BZ - Math.abs(z))
     };
   });
   T(

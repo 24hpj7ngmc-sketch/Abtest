@@ -16,7 +16,7 @@ function fieldNext(F, c) {
       for (let b = -1; b <= 1; b++) {
         const ii = ci + a,
           jj = cj + b;
-        if (ii < 0 || jj < 0 || ii >= NC || jj >= NC) continue;
+        if (ii < 0 || jj < 0 || ii >= NC || jj >= NR) continue;
         const n = jj * NC + ii;
         if (F[n] < bd) {
           bd = F[n];

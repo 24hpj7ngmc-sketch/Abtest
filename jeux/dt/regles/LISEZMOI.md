@@ -16,7 +16,7 @@ Dans l'ordre de `ordre.txt` (lignes après mise en forme prettier ; 18 fichiers 
 
 | Fichier | Lignes | Ce qu'il contient | Ce qu'il fournit aux autres dossiers |
 |---|---|---|---|
-| `immeuble.js` | 462 | Géométrie de l'immeuble, construite au chargement : façades, dalles, parapet, escalier et cabanon, cloisons cassables (`PANELS`), portes à planches (`DOORS`), pièces et meubles, balcons, boutiques (`SHOPS`), tyroliennes et passerelles (`ZIPS`) | `B`, `NLV`, `LVY`, `H`, `FACES`, `FACEN`, `facePt`, `BALD`, `BOX`, `FLOORS`, `OPEN`, `ROOMS`, `PANELS`, `DOORS`, `PLANKS_MAX`, `SHOPS`, `ZIPS`, `PASSD`, `PASSY`, `PASSW`, `ZIPH` (affichage, interface, `gfx/models/toit.js` qui dessine l'immeuble avec ces listes) |
+| `immeuble.js` | 462 | Géométrie de l'immeuble rectangle (V6.0 : 52 × 26 m), construite au chargement : façades, dalles, parapet, escalier et cabanon, cloisons cassables (`PANELS`), portes à planches (`DOORS`), pièces et meubles, balcons, boutiques (`SHOPS`), tyroliennes et passerelles (`ZIPS`) | `BX`, `BZ`, `FHL`, `FDI`, `bordDir`, `WUS`, `SUS`, `NLV`, `LVY`, `H`, `FACES`, `FACEN`, `facePt`, `BALD`, `BOX`, `FLOORS`, `OPEN`, `ROOMS`, `PANELS`, `DOORS`, `PLANKS_MAX`, `SHOPS`, `ZIPS`, `PASSD`, `PASSY`, `PASSWN`, `ZIPH` (affichage, interface, `gfx/models/toit.js` qui dessine l'immeuble avec ces listes) |
 | `collisions.js` | 106 | Niveau d'une hauteur, sol sous un point, le joueur contre les boîtes, rayon jusqu'au premier mur | `levelOf`, `floorAt`, `rayWall` |
 | `navigation.js` | 292 | Grilles de marche de 50 cm par niveau, `bfs` (Dijkstra), champs `FUP` / `FDOWN` / `ROOMS[].F`, recalcul quand une cloison tombe ou qu'une porte est barricadée, chemin `STAIRS` des zombies dans l'escalier | (tests seulement) |
 | `tables.js` | 100 | Constantes (`PAR`, `PLAZA`, `EYE`, `CLK`…), hasard `mkRng`, routes `ROADS`, hélico `HELI`, types de zombies `ZT`, annonces `VARD`, dégâts à la ville `ESC`, journées (`DAYN`, `hpMul`…), invasion (`INV_DAY`…), types de tourelles `TT` | `PLAZA`, `ROADS`, `roadOpen`, `HELI`, `ZT`, `VARD`, `dayCount`, `INV_DAY`, `TT`, `TKEYS` |
@@ -180,17 +180,17 @@ temps restant dans sa pièce pour un envahisseur, −1 : à choisir) ; `Z.f` (fa
 - `SLOTS` : les emplacements de tourelle (`k` : `toit`, `balcon`, `mur`, `int` couloir). Leur numéro est gardé dans `save.layout` : n'en
   changer jamais l'ordre, ajouter à la fin.
 - `ROADS` : les routes (`a` bout, `b` débouché sur la place, `dx/dz` direction vers la place, `px/pz` en travers, `w` largeur, `wall` avenue).
-  V5.8 : **ROADS et les nids de mur (`SLOTS` 16 à 23) sont ceux de la partie en cours** : `newRun` appelle `applyMode(mode)` (fuite.js), qui recopie `ROADS_MODE[mode]` (tables.js : `day`, `w`, `wh`, `wb`, `wl`) et `MURS_MODE[mode]` (tourelles.js). Mode fuite : Nord et Sud ouvertes dès le jour 1, larges de 24 m ; les six autres à `day` 99 (jamais ouvertes) ; huit nids répartis sur les deux murs. « Ils arrivent » : valeurs d'origine. Il n'y a qu'une partie à la fois : ne pas lancer deux modes dans la même page sans rappeler `newRun`.
+  V5.8 : **ROADS et les nids de mur (`SLOTS` 16 à 23) sont ceux de la partie en cours** : `newRun` appelle `applyMode(mode)` (fuite.js), qui recopie `ROADS_MODE[mode]` (tables.js : `day`, `w`, `wh`, `wb`, `wl`) et `MURS_MODE[mode]` (tourelles.js). Mode fuite : Nord et Sud ouvertes dès le jour 1, larges de 52 m en V6.0 (comme l'immeuble : la route le touche, sans place carrée) ; les six autres à `day` 99 (jamais ouvertes, jamais dessinées : ni barricade ni croix sur la carte) ; huit nids répartis sur les deux murs (z = ±30 m, à ±9 m et ±22 m du milieu). « Ils arrivent » : valeurs d'origine. Il n'y a qu'une partie à la fois : ne pas lancer deux modes dans la même page sans rappeler `newRun`.
 - `src` d'un dégât : `'p'` joueur (argent ×2), `'t'` tourelle, `'o'` onde de choc.
 
 **L'immeuble**
-- `B` = 13 : demi-largeur (façades à x = ±B, z = ±B) ; `H` : hauteur du toit ; `NLV` = 5 : le toit est le niveau 5 (0 = rez-de-chaussée) ;
+- V6.0 : `BX` = 26 (demi-largeur ouest-est) et `BZ` = 13 (demi-profondeur nord-sud) : façades nord et sud à z = ±BZ, façades est et ouest à x = ±BX. `FHL(f)` : demi-longueur de la façade f (BX au nord et au sud, BZ à l'est et à l'ouest), `FDI(f)` : sa distance au centre (l'inverse) ; `bordDir(dx, dz, m)` : distance du centre au bord du rectangle agrandi de m, dans une direction ; `WUS(f)`, `SUS(f)`, `BALUS(f)` : fenêtres (19 au nord et au sud, 9 à l'est et à l'ouest), rideaux de fer (7 / 3) et portes-fenêtres de la façade f. `segHitsBox(x0, z0, x1, z1, hx, hz)` : un rectangle. `PLAZAX` = 45 : demi-largeur de la place de « Ils arrivent » (`PLAZA` = 30 : sa demi-profondeur, et la distance des murs d'avenue Nord et Sud). ; `H` : hauteur du toit ; `NLV` = 5 : le toit est le niveau 5 (0 = rez-de-chaussée) ;
   `LVY(k)` : hauteur du sol du niveau k ; `G0`, `FH` : hauteurs du rez-de-chaussée et d'un étage.
 - `FACES[f]` : normale de la façade f (0 nord, 1 est, 2 sud, 3 ouest) ; `facePt(f, u, d)` : point à `u` le long de la façade et `d` devant elle.
 - `BALD` : profondeur des balcons (`BALV` : les niveaux à balcon) ; `WU`, `SU` : fenêtres, rideaux de fer ; `HOLE` : trémie de l'escalier ;
   `R1` : limite des pièces de façade ; `SA`, `SB`, `HUTIN` : entrées de l'escalier.
 - `BOX` (boîtes : `b` arrête les balles, `p` arrête le joueur, `t` nature, `dead` absente), `FLOORS`, `OPEN`, `ROOMS`, `PANELS`, `DOORS`, `STDOOR`.
-- Grilles de marche : `CS` (50 cm), `NC` × `NC` cases (`NCC`), `cellI` / `cellX` / `cellZ`, `WALK`, `COST`, `DCELL`, `FUP`, `FDOWN`, `STAIRS`.
+- Grilles de marche : `CS` (50 cm), `NC` colonnes × `NR` lignes (`NCC`, V6.0 : un rectangle, de −(BX + BALD) à BX + BALD en x et de −(BZ + BALD) à BZ + BALD en z), `cellI` / `cellX` / `cellZ`, `WALK`, `COST`, `DCELL`, `FUP`, `FDOWN`, `STAIRS`.
 - Grille de voisinage (dehors comme dedans, cases de 3 m) : `GC`, `GN`, `S.grid`, `gridEach`.
 
 ## Marches à suivre

@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const path=require('path');
   await p.goto('file://'+path.resolve('test3d.html'));await p.waitForTimeout(800);
   let ok=0,ko=0;const T=(n,c,x)=>{c?ok++:ko++;console.log((c?'OK  ':'RATÉ')+' '+n+(x!==undefined?' — '+x:''));};
   await p.evaluate(()=>{const s=__dt.save;s.runs=5;s.mode='out';s.lv={root:1,t_slot:4,mo_unl:1,la_unl:1};s.layout={0:'mg',4:'mg',2:'la',8:'mo'};__dt.newGame(3);document.getElementById('big').style.display='none';document.getElementById('wave').style.display='none';
-    __dt.setTool('marteau');const S=__dt.S,sl=SLOTS[1];Object.assign(S.p,{x:sl.x*.55,z:sl.z*.55,y:LVY(5),yaw:Math.atan2(-(sl.x-sl.x*.55),-(sl.z-sl.z*.55)),pitch:-.55});});
+    __dt.setTool('marteau');const S=__dt.S,sl=SLOTS[1];const L=Math.hypot(sl.x,sl.z),px=sl.x-sl.x/L*6.7,pz=sl.z-sl.z/L*6.7;Object.assign(S.p,{x:px,z:pz,y:LVY(5),yaw:Math.atan2(-(sl.x-px),-(sl.z-pz)),pitch:-.55}); /* V6.0 : à 6,7 m de l’emplacement, comme avant */});
   await p.waitForTimeout(900);const st=await p.evaluate(()=>__dt.ui);T('le marteau vise l\'emplacement',st&&st.aimSlot===1,JSON.stringify(st));
   await p.screenshot({path:'shots/96-portee-marteau.png'});
   const vis=await p.evaluate(()=>{const S=__dt.S,s=SLOTS[1],R=turretReach(S,s,'mg');return {r:R.r.toFixed(1)};});T('portée mitrailleuse du toit ramenée au sol',+vis.r>26&&+vis.r<28,vis.r+' m');

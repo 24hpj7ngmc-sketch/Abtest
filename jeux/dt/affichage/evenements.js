@@ -82,7 +82,7 @@ function gfxEvent(ev, S) {
     G.shake = 0.6;
     for (let f = 0; f < 4; f++)
       for (let i = 0; i < 10; i++) {
-        const p = facePt(f, (Math.random() * 2 - 1) * (B - 0.5), 0.5);
+        const p = facePt(f, (Math.random() * 2 - 1) * (FHL(f) - 0.5), 0.5);
         emit('dust', p[0], Math.random() * 14, p[1], FACES[f][0] * 8, 2, FACES[f][1] * 8, 0.9, 0.25, 0.05);
       }
   } else if (k === 'road') {

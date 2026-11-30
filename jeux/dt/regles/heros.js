@@ -414,7 +414,7 @@ function useHeroSkill(S) {
       if (piege && outside(Z, i) && !bigZ(Z.ty[i])) Z.root[i] = Math.max(Z.root[i], piege);
       if (outside(Z, i)) {
         const l = Math.hypot(Z.x[i], Z.z[i]) || 1,
-          rec = Math.min(6 + m.kLen, Math.max(0, l - (B + BALD + 1)));
+          rec = Math.min(6 + m.kLen, Math.max(0, l - (bordDir(Z.x[i], Z.z[i], BALD) + 1)));
         Z.x[i] -= (Z.x[i] / l) * rec;
         Z.z[i] -= (Z.z[i] / l) * rec;
         if (Z.st[i] === 5) {

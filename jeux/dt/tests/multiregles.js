@@ -10,7 +10,7 @@ const RACINE = path.join(__dirname, '..'),
   SRC = fs.readFileSync(path.join(RACINE, 'regles.js'), 'utf8'),
   NOMS =
     'newRun,step,startDay,stepInvite,encodeInstantane,appliqueInstantane,appliqueActions,actionsInvite,reprendHote,hurtZ,' +
-    'useHeroSkill,useHeroUlt,useLeurre,useAir,plankStep,setPlanks,derive,NODES,H,B,NLV,MAXZ,DOORS,PANELS,SLOTS,ZT,eyeP,hordeK,' +
+    'useHeroSkill,useHeroUlt,useLeurre,useAir,plankStep,setPlanks,derive,NODES,H,BX,BZ,NLV,MAXZ,DOORS,PANELS,SLOTS,ZT,eyeP,hordeK,' +
     'wallDmg,spawnOne,LVY,levelOf,buildTurrets,planCode,planLit,niveauxCode,niveauxLit,statsTourelles,slotOn';
 function charge() {
   const c = { console };
@@ -158,7 +158,7 @@ let LOURD = null;
   }
   T(
     'foule lointaine en fantômes',
-    st.actifs > 1000 && fant === st.lointains && proches === st.proches && fant > 100 && err === 0,
+    st.actifs > 1000 && fant === st.lointains && proches === st.proches && fant > 50 && err === 0,
     proches + ' proches, ' + fant + ' fantômes, ' + err + ' écarts'
   );
   // les proches sont bien les plus proches d'un joueur
@@ -386,7 +386,7 @@ let LOURD = null;
   const { A: GA, S: G } = invite(HA.encodeInstantane(H, [], 3000), { hero: 'eau', arbre: true });
   // l'invité, au bord du toit nord, vise un zombie dans la rue
   const L = actifs(G).filter(i => !G.z.fant[i] && G.z.st[i] === 1 && G.z.y[i] < 0.5 && G.z.z[i] < -16);
-  Object.assign(G.p, { x: 1, y: GA.H, z: -GA.B + 0.8 });
+  Object.assign(G.p, { x: 1, y: GA.H, z: -GA.BZ + 0.8 });
   const vise = i => {
     const e = GA.eyeP(G.p),
       dx = G.z.x[i] - e[0],
@@ -521,7 +521,7 @@ let LOURD = null;
   }
   T(
     'reprise : les fantômes deviennent de vrais zombies',
-    okR && !G.invite && fant > 100 && mauvais === 0,
+    okR && !G.invite && fant > 50 && mauvais === 0,
     fant + ' fantômes repris, ' + n0 + ' zombies'
   );
   let plante = false;

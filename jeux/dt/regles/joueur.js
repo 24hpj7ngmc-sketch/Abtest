@@ -152,7 +152,7 @@ function finishP(S, dt, inp, climbing) {
   const p = S.p;
   S.plv = levelOf(p.y);
   S.pbal = -1;
-  for (let f = 0; f < 4; f++) if (FACES[f][0] * p.x + FACES[f][1] * p.z > B) S.pbal = f;
+  for (let f = 0; f < 4; f++) if (FACES[f][0] * p.x + FACES[f][1] * p.z > FDI(f)) S.pbal = f;
   // dans la trémie : sur quelle volée est-il (S.pst) et où (S.pss) ; à hauteur du toit, seulement côté est (là où arrive la dernière volée)
   S.pst = -1;
   if (p.x > HOLE.x0 && p.x < HOLE.x1 && p.z > HOLE.z0 && p.z < HOLE.z1) {
@@ -209,8 +209,8 @@ function eyeP(p) {
     const n = FACES[f],
       o = n[0] * p.x + n[1] * p.z,
       h = n[0] * d[0] + n[1] * d[2],
-      e = roof ? B : B + BALD;
-    if (!roof && o < B) continue;
+      e = FDI(f) + (roof ? 0 : BALD);
+    if (!roof && o < FDI(f)) continue;
     if (o < e - 1.2 || h < 0.15) continue;
     const a = Math.min(1, (o - (e - 1.2)) / 0.7) * k * Math.min(1, h * 2.5);
     x += n[0] * a * 1.05;

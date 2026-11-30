@@ -8,7 +8,7 @@ const RACINE = path.join(__dirname, '..'),
   SRC = fs.readFileSync(path.join(RACINE, 'regles.js'), 'utf8'),
   NOMS =
     'newRun,step,startDay,stepInvite,encodeInstantane,appliqueInstantane,appliqueActions,actionsInvite,useHeroSkill,useHeroUlt,' +
-    'bouclier,bouclierMaree,bouclierAllie,ELKEYS,H,B,MAXZ,ZT,eyeP,boom,killZ,elH';
+    'bouclier,bouclierMaree,bouclierAllie,ELKEYS,H,BX,BZ,MAXZ,ZT,eyeP,boom,killZ,elH';
 function charge() {
   const c = { console };
   vm.createContext(c);

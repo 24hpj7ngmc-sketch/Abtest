@@ -207,7 +207,7 @@ function RULES_TOIT() {
             ouvertes[0].w +
             ' m traverse la ville du nord au sud : ils fuient par ses deux bouts (' +
             ouvertes.map(r => r.n).join(' et ') +
-            '), ouverts dès le jour 1. Les avenues Est et Ouest et les quatre ruelles sont barricadées toute la partie. La case Murs ferme chaque bout.'
+            '), ouverts dès le jour 1. Elle est aussi large que ton immeuble et touche ses façades nord et sud ; il n’y a pas d’autre rue. La case Murs ferme chaque bout.'
         ],
         [
           "Ils t'attaquent",

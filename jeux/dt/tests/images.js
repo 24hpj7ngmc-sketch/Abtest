@@ -152,7 +152,7 @@ function outils() {
       bd = 1e9;
     for (let q = 0; q < S.nAct; q++) {
       const i = S.act[q];
-      if (Z.st[i] !== 1 || Math.max(Math.abs(Z.x[i]), Math.abs(Z.z[i])) < B + BALD + 4) continue;
+      if (Z.st[i] !== 1 || Math.max(Math.abs(Z.x[i]) - BX, Math.abs(Z.z[i]) - BZ) < BALD + 4) continue;
       const d = Math.hypot(Z.x[i] - cx, Z.z[i] - cz);
       if (d < bd) {
         bd = d;
@@ -218,7 +218,7 @@ const SITUATIONS = {
         Z.hp[i] = 1;
         hurtZ(S, i, 5, 'p');
       }
-      Object.assign(S.p, { x: 0, y: H, z: -B + 0.8, yaw: 0, pitch: -0.82 });
+      Object.assign(S.p, { x: 0, y: H, z: -BZ + 0.8, yaw: 0, pitch: -0.82 });
       gridBuild(S);
       __adv(6);
       Z.hp[po] = 1;
@@ -299,7 +299,7 @@ const SITUATIONS = {
     });
     const roof = () =>
       p.evaluate(() => {
-        Object.assign(__dt.S.p, { x: 1.5, y: H, z: -B + 2.6, yaw: 0.1, pitch: -0.33, vx: 0, vy: 0, vz: 0 });
+        Object.assign(__dt.S.p, { x: 1.5, y: H, z: -BZ + 2.6, yaw: 0.1, pitch: -0.33, vx: 0, vy: 0, vz: 0 });
       });
     const arme = (k, tirs, apres) =>
       p.evaluate(
@@ -353,7 +353,7 @@ const SITUATIONS = {
     for (const h of ['feu', 'eau', 'bois', 'terre', 'elec']) {
       await p.evaluate(h => {
         const S = __partie({ mode: 'out', day: 3, hero: h, start: true, sec: 30, graine: 600 + h.length });
-        Object.assign(S.p, { x: 0, y: H, z: -B + 0.8, yaw: 0, pitch: -0.4, vx: 0, vz: 0, vy: 0 });
+        Object.assign(S.p, { x: 0, y: H, z: -BZ + 0.8, yaw: 0, pitch: -0.4, vx: 0, vz: 0, vy: 0 });
         __adv(2);
         if (h === 'elec') {
           Object.assign(S.p, { x: 8, z: -6, yaw: Math.PI / 2, pitch: -0.05 });
@@ -394,7 +394,7 @@ const SITUATIONS = {
         if (k % 2) Z.hp[i] = Z.hm[i] = 40;
       }
       gridBuild(S);
-      Object.assign(S.p, { x: 0, y: H, z: -B + 1.2, yaw: 0, pitch: -0.3, vx: 0, vz: 0, vy: 0 });
+      Object.assign(S.p, { x: 0, y: H, z: -BZ + 1.2, yaw: 0, pitch: -0.3, vx: 0, vz: 0, vy: 0 });
       __adv(45);
       let c = __foule(-6, -30);
       __vise(c[0], 0, c[2]);
@@ -406,7 +406,7 @@ const SITUATIONS = {
       S.ult = 1;
       useOnde(S);
       __adv(6);
-      window.__cam = { x: 2, y: H + 9, z: -B + 4, yaw: 0.15, pitch: -0.75 };
+      window.__cam = { x: 2, y: H + 9, z: -BZ + 4, yaw: 0.15, pitch: -0.75 };
       __adv(1);
     });
     await cap('tourelles');

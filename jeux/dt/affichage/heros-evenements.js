@@ -361,8 +361,8 @@ function hfxEvent(ev, S, k) {
     // un ultime : voile à la couleur du héros, et le départ de son effet (Onde de choc, anneaux, gardiens, orage)
     hxVig(hxC(HXC[ev.h] || 0xffffff, 'main'), 0.55, 0.75);
     if (ev.h === 'terre') hxSeisme(S);
-    else if (ev.h === 'eau') hxRing(0, 0.15, 0, B + 3, 60, 1.6, hxC(0x9fd8ff, 'light'), 0.8);
-    else if (ev.h === 'feu') hxRing(0, 0.15, 0, B + 3, 60, 1.2, hxC(0xff6a3d, 'main'), 0.7);
+    else if (ev.h === 'eau') hxRing(0, 0.15, 0, BX + 3, 60, 1.6, hxC(0x9fd8ff, 'light'), 0.8);
+    else if (ev.h === 'feu') hxRing(0, 0.15, 0, BX + 3, 60, 1.2, hxC(0xff6a3d, 'main'), 0.7);
     else if (ev.h === 'bois') {
       for (const g of S.guards) {
         hxRing(g.x, 0.14, g.z, 0.6, 7, 0.7, hxC(0x5fd068, 'main'), 0.9);

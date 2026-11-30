@@ -9,19 +9,20 @@
 // Numéros : 0-7 toit, 8-15 balcons (2e et 4e), 16-23 murs d'avenue, 24-31 couloirs, 32-39 balcons qui font le tour, 40-55 balcons du 1er et du 3e.
 const SLOTS = [];
 for (const q of [
-  [-10.6, -10.6, 'coin nord-ouest'],
-  [10.6, -10.6, 'coin nord-est'],
-  [10.6, 10.6, 'coin sud-est'],
-  [-10.6, 10.6, 'coin sud-ouest'],
+  [-23.6, -10.6, 'coin nord-ouest'],
+  [23.6, -10.6, 'coin nord-est'],
+  [23.6, 10.6, 'coin sud-est'],
+  [-23.6, 10.6, 'coin sud-ouest'],
   [0, -10.8, 'bord nord'],
-  [10.8, 0, 'bord est'],
+  [23.8, 0, 'bord est'],
   [0, 10.8, 'bord sud'],
-  [-10.8, 0, 'bord ouest']
+  [-23.8, 0, 'bord ouest']
 ])
   SLOTS.push({ id: SLOTS.length, k: 'toit', x: q[0], y: H, z: q[1], n: 'Toit · ' + q[2] });
-// un emplacement de balcon : q = [u le long de la façade, niveau, complément du nom]
+// un emplacement de balcon : q = [u le long de la façade, niveau, complément du nom] ; V6.0 : sur les longues façades (nord, sud), u est doublé
+// (les emplacements restent à la même place sur les façades est et ouest, et s'écartent sur les deux autres)
 const addBalSlot = (f, q) => {
-  const p = facePt(f, q[0], BALD - 0.65);
+  const p = facePt(f, f % 2 ? q[0] : 2 * q[0], BALD - 0.65);
   SLOTS.push({
     id: SLOTS.length,
     k: 'balcon',
@@ -58,7 +59,7 @@ for (let r = 0; r < 4; r++)
     });
   }
 // V5.8 : en mode fuite, il n'y a que deux murs (aux deux bouts de l'avenue géante) : les huit nids (mêmes numéros) s'y répartissent,
-// quatre par mur, au milieu (± 4,6 m) et vers les bords (± 10,2 m). MURS_MODE[mode][k] : r, décalage en travers (m), nom ;
+// quatre par mur, au milieu (± 9 m) et vers les bords (± 22 m ; V6.0 : le mur fait 64 m de long, comme la route et ses trottoirs). MURS_MODE[mode][k] : r, décalage en travers (m), nom ;
 // applyMode (fuite.js) recopie le jeu du mode de la partie dans les huit emplacements de mur
 const MURS_MODE = { in: [], out: [] };
 for (let k = 0; k < 8; k++) {
@@ -69,7 +70,7 @@ for (let k = 0; k < 8; k++) {
     bord = k % 4 >= 2;
   MURS_MODE.out.push({
     r: rf,
-    off: (bord ? 10.2 : 4.6) * s,
+    off: (bord ? 22 : 9) * s,
     n: 'Mur ' + ROADS[rf].n.toLowerCase() + (bord ? (s < 0 ? ' (bord gauche)' : ' (bord droit)') : s < 0 ? ' (gauche)' : ' (droite)')
   });
 }

@@ -16,7 +16,7 @@ function zombiesStep(S, dt) {
   wallBin.fill(0);
   for (let k = 0; k < S.nAct; k++) {
     const i = S.act[k];
-    if (Z.st[i] === 2) faceBin[Z.f[i] * NFB + clamp(Math.floor((Z.u[i] + B) / 1.5), 0, NFB - 1)]++;
+    if (Z.st[i] === 2) faceBin[Z.f[i] * NFB + clamp(Math.floor((Z.u[i] + FHL(Z.f[i])) / 1.5), 0, NFB - 1)]++;
     else if (Z.st[i] === 5) wallBin[wallBinI(Z, i)]++;
   }
   // V5.8 (mode fuite) : les joueurs que les fuyards peuvent charger et les attaquants viser

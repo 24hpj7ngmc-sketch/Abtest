@@ -12,7 +12,7 @@ const {chromium}=require('playwright');const path=require('path');
     window.__adv=(n,draw)=>{const S=__dt.S,r0=renderer.render;if(!draw)renderer.render=()=>{};
       try{for(let k=0;k<n;k++){step(S,1/30,{f:0,r:0,yaw:S.p.yaw,pitch:S.p.pitch});events();gfxFrame(S,1/30,V);}}finally{renderer.render=r0;}};
     window.__aim=(x,y,z)=>{const p=__dt.S.p;for(let k=0;k<4;k++){const e=eyeP(p),dx=x-e[0],dy=y-e[1],dz=z-e[2];p.yaw=Math.atan2(-dx,-dz);p.pitch=Math.atan2(dy,Math.hypot(dx,dz));}};
-    window.__crowd=(cx,cz)=>{const S=__dt.S,Z=S.z;let best=-1,bd=1e9;for(let q=0;q<S.nAct;q++){const i=S.act[q];if(Z.st[i]!==1||Math.max(Math.abs(Z.x[i]),Math.abs(Z.z[i]))<B+BALD+4)continue;const d=Math.hypot(Z.x[i]-cx,Z.z[i]-cz);if(d<bd){bd=d;best=i;}}
+    window.__crowd=(cx,cz)=>{const S=__dt.S,Z=S.z;let best=-1,bd=1e9;for(let q=0;q<S.nAct;q++){const i=S.act[q];if(Z.st[i]!==1||Math.max(Math.abs(Z.x[i])-BX,Math.abs(Z.z[i])-BZ)<BALD+4)continue;const d=Math.hypot(Z.x[i]-cx,Z.z[i]-cz);if(d<bd){bd=d;best=i;}}
       return best<0?[cx,0,cz]:[Z.x[best],0,Z.z[best]];};
     window.__live=()=>{const o={};for(const k of['tring','fbC','fbG','fbT','glow','metR','metG','metT','mark','bush','bushD','treeM','treeG','arw','arwT','wallA','wallB','spk','cloud','sring','boltY','boltW','dash','sco','wet','rain','pud'])if(HX[k].n)o[k]=HX[k].n;
       for(const k of['water','leaf','mist','rock'])if(G.P[k].n)o['p.'+k]=G.P[k].n;HX.rings.forEach((r,i)=>{if(r.m.visible)o['ring'+i]=1;});HX.waves.forEach((w,i)=>{if(w.c.visible)o['wave'+i]=1;});if(HX.vig.visible)o.voile=1;return o;};
@@ -21,7 +21,7 @@ const {chromium}=require('playwright');const path=require('path');
     window.__setup=(h,day,sec)=>{const s=__dt.save;s.runs=5;s.mode='out';s.hero=h;s.weap='fusil';s.layout={};__dt.newGame(day);running=false;const S=__dt.S;S.god=true;__dt.startDay(S);
       document.getElementById('big').style.display='none';
       for(let i=0;i<30*sec;i++){step(S,1/30,{f:0,r:0,yaw:0,pitch:0});if(S.ev.length>4000)S.ev.length=0;}S.ev.length=0;
-      Object.assign(S.p,{x:0,y:H,z:-B+.8,yaw:0,pitch:-.4,vx:0,vz:0,vy:0});return S.nAct;};});
+      Object.assign(S.p,{x:0,y:H,z:-BZ+.8,yaw:0,pitch:-.4,vx:0,vz:0,vy:0});return S.nAct;};});
   const shot=async n=>{await p.evaluate(()=>{__adv(1,true);try{uiTick(1/30);}catch(_){}document.getElementById('wave').style.display='none';});await p.screenshot({path:'shots/'+n+'.png'});};
   const live=()=>p.evaluate(()=>__live());
   const H=process.env.SEUL?process.env.SEUL.split(','):['feu','eau','bois','terre','elec'];
@@ -40,9 +40,9 @@ const {chromium}=require('playwright');const path=require('path');
     T(h+' : compétence lancée et visible',okS&&want.every(k=>L1[k]||L1b[k]),JSON.stringify(L1)+(h==='feu'?' → '+JSON.stringify(L1b):''));
     if(h==='feu')T('feu : flammes au sol et sol brûlé après l\'explosion',L1b.glow>0&&L1b.sco>0,JSON.stringify(L1b));
     // ultime
-    const okU=await p.evaluate(h=>{const S=__dt.S;Object.assign(S.p,{x:0,y:H,z:-B+.8});const c=h==='terre'?[0,0,-31]:__crowd(0,-52);__aim(c[0],0,c[2]);
+    const okU=await p.evaluate(h=>{const S=__dt.S;Object.assign(S.p,{x:0,y:H,z:-BZ+.8});const c=h==='terre'?[0,0,-31]:__crowd(0,-52);__aim(c[0],0,c[2]);
       if(h==='feu'||h==='elec')for(let k=0;k<6;k++){const c2=__crowd(0,-36-k*5);__aim(c2[0],1,c2[2]);shoot(S);}
-      __aim(c[0],0,c[2]);if(h==='elec'){S.p.pitch+=.12;}S.ult=1;const r=useHeroUlt(S);__adv(1,false);window.__sh=G.shake;return r;},h);
+      __aim(c[0],0,c[2]);if(h==='elec'){S.p.pitch+=.12;/* V6.0 : l'avenue fait 52 m, la horde n'est plus groupée : on rassemble 10 fuyards là où l'orage tombera */const a=aimPoint(S,160),Z=S.z;for(let q=0,k=0;q<S.nAct&&k<10;q++){const i=S.act[q];if(Z.st[i]===1){Z.x[i]=a[0]+(k%5-2)*1.5;Z.z[i]=a[2]+Math.floor(k/5)*1.5;Z.y[i]=0;k++;}}}S.ult=1;const r=useHeroUlt(S);__adv(1,false);window.__sh=G.shake;return r;},h);
     const uk={feu:22,eau:40,bois:40,terre:20,elec:14}[h];await p.evaluate(k=>__adv(k,false),uk);
     const L2=await live();const sh=await p.evaluate(()=>__sh),dc=await p.evaluate(()=>__draws());await shot('h-'+h+'-ult');
     const wantU={feu:['metR','metT','mark'],eau:['rain','pud','wet'],bois:['treeM','treeG'],terre:['spk'],elec:['cloud','sring']}[h];

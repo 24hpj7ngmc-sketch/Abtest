@@ -413,10 +413,10 @@
     // sols : parquet (ou carrelage) sur chaque dalle d'étage, carrelage au rez-de-chaussée
     for (const f of FLOORS) {
       if (f.ramp || f.bal !== undefined || f.st) continue;
-      const x0 = Math.max(f.x0, -B + 0.3),
-        x1 = Math.min(f.x1, B - 0.3),
-        z0 = Math.max(f.z0, -B + 0.3),
-        z1 = Math.min(f.z1, B - 0.3);
+      const x0 = Math.max(f.x0, -BX + 0.3),
+        x1 = Math.min(f.x1, BX - 0.3),
+        z0 = Math.max(f.z0, -BZ + 0.3),
+        z1 = Math.min(f.z1, BZ - 0.3);
       if (x1 <= x0 || z1 <= z0) continue;
       const c = f.lv === 0 ? 0x8a857c : f.lv === NLV ? ROOF : PARQ[f.lv % 6];
       b.add(K.box(x1 - x0, 0.02, z1 - z0), { p: [(x0 + x1) / 2, f.y + 0.012, (z0 + z1) / 2], c, jit: 0.02 });
@@ -452,37 +452,38 @@
     // façades : bandeaux entre les étages, pilastres d'angle, descentes d'eau, cadres et appuis des fenêtres, enseignes
     for (let k = 1; k <= NLV; k++)
       for (let f = 0; f < 4; f++)
-        b.group({ r: [0, fr(f), 0] }, b => b.add(K.box(2 * B + 0.5, 0.2, 0.22), { p: [0, LVY(k) - 0.12, -B - 0.08], c: LEDGE }));
+        b.group({ r: [0, fr(f), 0] }, b => b.add(K.box(2 * FHL(f) + 0.5, 0.2, 0.22), { p: [0, LVY(k) - 0.12, -FDI(f) - 0.08], c: LEDGE }));
     for (const sx of [-1, 1])
       for (const sz of [-1, 1]) {
-        b.add(K.box(0.55, H, 0.55), { p: [sx * (B - 0.05), H / 2, sz * (B - 0.05)], c: K.shade(PL, 0.92), c2: PL });
-        b.add(K.cyl(0.07, 0.07, H + 0.3, 6), { p: [sx * (B + 0.14), H / 2, sz * (B - 0.6)], c: 0x7d8288, ch: 's' });
+        b.add(K.box(0.55, H, 0.55), { p: [sx * (BX - 0.05), H / 2, sz * (BZ - 0.05)], c: K.shade(PL, 0.92), c2: PL });
+        b.add(K.cyl(0.07, 0.07, H + 0.3, 6), { p: [sx * (BX + 0.14), H / 2, sz * (BZ - 0.6)], c: 0x7d8288, ch: 's' });
       }
     for (const o of OPEN) {
       const u = o.u,
         w = o.u1 - o.u0,
         hh = o.y1 - o.y0,
+        D = FDI(o.f),
         yc = (o.y0 + o.y1) / 2;
       b.group({ r: [0, fr(o.f), 0] }, b => {
         // repère « façade nord » tourné : u = x, extérieur = −z
         if (o.k === 'fen') {
-          b.add(K.box(w + 0.2, 0.12, 0.32), { p: [u, o.y0 - 0.04, -B - 0.12], c: LEDGE });
-          b.add(K.box(w + 0.12, 0.1, 0.08), { p: [u, o.y1 + 0.03, -B - 0.04], c: FRAME });
-          for (const s of [-1, 1]) b.add(K.box(0.07, hh, 0.08), { p: [u + s * (w / 2 + 0.02), yc, -B - 0.04], c: FRAME });
-          b.add(K.box(0.05, hh, 0.05), { p: [u, yc, -B + 0.05], c: FRAME });
+          b.add(K.box(w + 0.2, 0.12, 0.32), { p: [u, o.y0 - 0.04, -D - 0.12], c: LEDGE });
+          b.add(K.box(w + 0.12, 0.1, 0.08), { p: [u, o.y1 + 0.03, -D - 0.04], c: FRAME });
+          for (const s of [-1, 1]) b.add(K.box(0.07, hh, 0.08), { p: [u + s * (w / 2 + 0.02), yc, -D - 0.04], c: FRAME });
+          b.add(K.box(0.05, hh, 0.05), { p: [u, yc, -D + 0.05], c: FRAME });
           if (R() < 0.45)
             for (const s of [-1, 1])
               b.add(K.box(0.4, hh, 0.05), {
-                p: [u + s * (w / 2 + 0.24), yc, -B - 0.07],
+                p: [u + s * (w / 2 + 0.24), yc, -D - 0.07],
                 r: [0, s * 0.5, 0],
                 c: R() < 0.5 ? 0x4f6a5a : 0x6b5040
               });
         } else if (o.k === 'porte') {
-          b.add(K.box(w + 0.14, 0.1, 0.08), { p: [u, o.y1 + 0.03, -B - 0.04], c: FRAME });
-          for (const s of [-1, 1]) b.add(K.box(0.07, hh, 0.08), { p: [u + s * (w / 2 + 0.02), yc, -B - 0.04], c: FRAME });
+          b.add(K.box(w + 0.14, 0.1, 0.08), { p: [u, o.y1 + 0.03, -D - 0.04], c: FRAME });
+          for (const s of [-1, 1]) b.add(K.box(0.07, hh, 0.08), { p: [u + s * (w / 2 + 0.02), yc, -D - 0.04], c: FRAME });
         } else if (o.k === 'vol')
           b.add(K.box(w + 0.3, 0.55, 0.16), {
-            p: [u, o.y1 + 0.32, -B - 0.06],
+            p: [u, o.y1 + 0.32, -D - 0.06],
             c: [0x9a2f2a, 0x2f6a52, 0x2d4f7a, 0xb07a2a][(o.f + Math.round(u) + 9) % 4]
           });
       });
@@ -494,18 +495,19 @@
     for (const f of FLOORS) {
       if (f.bal === undefined) continue;
       const y = f.y,
-        E2 = B + BALD,
+        E2 = FHL(f.bal) + BALD,
+        D = FDI(f.bal),
         L2 = 2 * E2;
       b.group({ r: [0, fr(f.bal), 0] }, b => {
         // repère « façade nord » : u = x, extérieur = −z
         for (let d = 0.13; d < BALD - 0.05; d += 0.26)
-          b.add(K.box(L2, 0.04, 0.06), { p: [0, y - 0.03, -B - d], c: MET2, c2: MET, ch: 's', jit: 0 }); // lames du caillebotis
-        for (const d of [0.06, BALD - 0.06]) b.add(K.box(L2, 0.16, 0.1), { p: [0, y - 0.1, -B - d], c: MET, ch: 's', jit: 0 }); // longerons
+          b.add(K.box(L2, 0.04, 0.06), { p: [0, y - 0.03, -D - d], c: MET2, c2: MET, ch: 's', jit: 0 }); // lames du caillebotis
+        for (const d of [0.06, BALD - 0.06]) b.add(K.box(L2, 0.16, 0.1), { p: [0, y - 0.1, -D - d], c: MET, ch: 's', jit: 0 }); // longerons
         for (let u = -E2 + 0.6; u < E2; u += 2.6) {
-          b.add(K.box(0.1, 0.14, BALD), { p: [u, y - 0.12, -B - BALD / 2], c: MET, ch: 's', jit: 0 }); // traverses et consoles
-          b.add(K.box(0.08, 0.08, 1.2), { p: [u, y - 0.55, -B - 0.55], r: [-0.62, 0, 0], c: RAIL, ch: 's', jit: 0 });
+          b.add(K.box(0.1, 0.14, BALD), { p: [u, y - 0.12, -D - BALD / 2], c: MET, ch: 's', jit: 0 }); // traverses et consoles
+          b.add(K.box(0.08, 0.08, 1.2), { p: [u, y - 0.55, -D - 0.55], r: [-0.62, 0, 0], c: RAIL, ch: 's', jit: 0 });
         }
-        const zo = -B - BALD + 0.05;
+        const zo = -D - BALD + 0.05;
         b.add(K.box(L2, 0.06, 0.06), { p: [0, y + 1.05, zo], c: RAIL, ch: 's' });
         b.add(K.box(L2, 0.04, 0.04), { p: [0, y + 0.55, zo], c: RAIL, ch: 's', jit: 0 });
         for (let u = -E2 + 0.05; u <= E2; u += 1.3) b.add(K.box(0.05, 1.05, 0.05), { p: [u, y + 0.52, zo], c: RAIL, ch: 's', jit: 0 });
@@ -576,10 +578,11 @@
       const w = o.u1 - o.u0;
       b.group({ r: [0, fr(o.f), 0] }, b => {
         if (open) {
-          b.add(K.box(w, 0.42, 0.4), { p: [o.u, o.y1 - 0.15, -B + 0.05], c: 0x5d646b, c2: 0x7a8288, ch: 's' });
+          b.add(K.box(w, 0.42, 0.4), { p: [o.u, o.y1 - 0.15, -FDI(o.f) + 0.05], c: 0x5d646b, c2: 0x7a8288, ch: 's' });
         } else {
-          b.add(K.box(w, o.y1 - o.y0, 0.1), { p: [o.u, (o.y0 + o.y1) / 2, -B + 0.05], c: 0x5d646b, c2: 0x7a8288, ch: 's' });
-          for (let k = 0; k < 6; k++) b.add(K.box(w, 0.04, 0.04), { p: [o.u, o.y0 + 0.4 + k * 0.4, -B - 0.02], c: 0x464c52, jit: 0 });
+          b.add(K.box(w, o.y1 - o.y0, 0.1), { p: [o.u, (o.y0 + o.y1) / 2, -FDI(o.f) + 0.05], c: 0x5d646b, c2: 0x7a8288, ch: 's' });
+          for (let k = 0; k < 6; k++)
+            b.add(K.box(w, 0.04, 0.04), { p: [o.u, o.y0 + 0.4 + k * 0.4, -FDI(o.f) - 0.02], c: 0x464c52, jit: 0 });
         }
       });
     }
@@ -740,39 +743,77 @@
       geante = ctx.geante === '1';
     // sol : asphalte, place pavée, trottoirs, marquages
     b.add(K.box(280, 0.1, 280), { p: [0, -0.06, 0], c: 0x3a3d42, jit: 0 });
-    b.add(K.box(60, 0.06, 60), { p: [0, 0.0, 0], c: 0x8f8b84, c2: 0x8f8b84, jit: 0.02 });
-    for (let i = -29; i <= 29; i += 4)
-      for (const s of [0, 1]) {
-        b.add(K.box(s ? 0.06 : 60, 0.008, s ? 60 : 0.06), { p: [s ? i : 0, 0.035, s ? 0 : i], c: 0x7c7871, jit: 0 });
-      }
-    for (const a of [0, PI / 2, PI, -PI / 2])
-      b.group({ r: [0, a, 0] }, b => {
-        // l'avenue géante est celle qui va du nord au sud (a = 0 et π) : tout ce qui est en travers s'écarte de 6 m, l'axe reste le même
-        const ec = geante && (a === 0 || a === PI) ? 6 : 0;
-        for (const s of [-1, 1]) b.add(K.box(3, 0.16, 58), { p: [s * (7.6 + ec), 0.05, -60], c: 0x9a958d }); // trottoirs de l'avenue
-        for (let z = -36; z > -120; z -= 6) b.add(K.box(0.18, 0.01, 3), { p: [0, 0.005, z], c: 0xe8e4d8, jit: 0 }); // pointillés
-        for (let k = -5 - ec; k <= 5 + ec; k++) b.add(K.box(0.7, 0.01, 3), { p: [k * 1.2, 0.006, -31.8], c: 0xe8e4d8, jit: 0 }); // passage piéton
-        // réverbères le long de l'avenue
-        for (const z of [-40, -62, -84])
-          for (const s of [-1, 1]) {
-            b.add(K.cyl(0.08, 0.1, 6, 6), { p: [s * (8.4 + ec), 3, z], c: 0x4a4f55, ch: 's' });
-            b.add(K.box(1.2, 0.1, 0.18), { p: [s * (7.9 + ec), 6, z], c: 0x4a4f55, ch: 's' });
-            b.add(K.box(0.4, 0.1, 0.3), { p: [s * (7.4 + ec), 5.92, z], c: 0xfff0c0, ch: 'g' });
+    const CARS = [0x9a2f2a, 0x2d4f7a, 0xd8d4c8, 0x3b5a3f, 0xc49a3a, 0x5c5f66];
+    if (geante) {
+      // V6.0 : la grande route nord-sud, aussi large que l'immeuble (52 m) ; elle touche ses façades nord et sud ; seuls de petits trottoirs (6 m)
+      // longent les façades est et ouest ; au-delà, la ville
+      for (const s of [-1, 1]) {
+        b.add(K.box(52, 0.06, 127), { p: [0, 0.0, s * (BZ + 63.5)], c: 0x41454b, jit: 0.01 }); // chaussée
+        b.add(K.box(0.3, 0.012, 127), { p: [-0.3, 0.036, s * (BZ + 63.5)], c: 0xd9b23a, jit: 0 }); // double ligne jaune
+        b.add(K.box(0.3, 0.012, 127), { p: [0.3, 0.036, s * (BZ + 63.5)], c: 0xd9b23a, jit: 0 });
+        for (const x of [-19.5, -13, -6.5, 6.5, 13, 19.5])
+          for (let z = BZ + 21; z < BZ + 124; z += 6) b.add(K.box(0.18, 0.01, 3), { p: [x, 0.036, s * z], c: 0xe8e4d8, jit: 0 }); // voies pointillées
+        for (let k = -21; k <= 21; k++) b.add(K.box(0.7, 0.01, 3), { p: [k * 1.2, 0.036, s * (PLAZA + 1.8)], c: 0xe8e4d8, jit: 0 }); // passage piéton, devant le mur
+        // réverbères le long de la route, voitures garées ou accidentées
+        for (const z of [40, 62, 84])
+          for (const e of [-1, 1]) {
+            b.add(K.cyl(0.08, 0.1, 6, 6), { p: [e * 28.6, 3, s * z], c: 0x4a4f55, ch: 's' });
+            b.add(K.box(1.2, 0.1, 0.18), { p: [e * 28.1, 6, s * z], c: 0x4a4f55, ch: 's' });
+            b.add(K.box(0.4, 0.1, 0.3), { p: [e * 27.6, 5.92, s * z], c: 0xfff0c0, ch: 'g' });
           }
-        // voitures garées ou accidentées
-        for (const z of [-44, -70, -96])
+        for (const z of [44, 70, 96])
           if (R() < 0.85)
             car(
               b,
-              { p: [(R() < 0.5 ? -1 : 1) * (5 + ec), 0, z + R() * 6], r: [0, (R() - 0.5) * 0.5 + (R() < 0.5 ? PI : 0), 0] },
-              [0x9a2f2a, 0x2d4f7a, 0xd8d4c8, 0x3b5a3f, 0xc49a3a, 0x5c5f66][Math.floor(R() * 6)],
+              { p: [(R() - 0.5) * 44, 0, s * (z + R() * 6)], r: [0, (R() - 0.5) * 0.5 + (R() < 0.5 ? PI : 0), 0] },
+              CARS[Math.floor(R() * 6)],
               R() < 0.5
             );
-      });
-    // les quatre ruelles en diagonale : un sol plus sombre
-    for (const sx of [-1, 1])
-      for (const sz of [-1, 1])
-        b.add(K.box(7, 0.02, 60), { p: [sx * 50, 0.004, sz * 50], r: [0, Math.atan2(sx, sz), 0], c: 0x33363a, jit: 0 });
+      }
+      for (const e of [-1, 1]) b.add(K.box(6, 0.16, 270), { p: [e * 29, 0.05, 0], c: 0x9a958d }); // trottoirs, le long de la route et des façades est et ouest
+      for (const e of [-1, 1])
+        for (const z of [-20, 0, 20]) {
+          b.add(K.cyl(0.08, 0.1, 6, 6), { p: [e * 31.2, 3, z], c: 0x4a4f55, ch: 's' }); // et de l'immeuble : des réverbères sur le trottoir
+          b.add(K.box(0.4, 0.1, 0.3), { p: [e * 30.7, 5.92, z], c: 0xfff0c0, ch: 'g' });
+        }
+    } else {
+      b.add(K.box(2 * PLAZAX, 0.06, 2 * PLAZA), { p: [0, 0.0, 0], c: 0x8f8b84, c2: 0x8f8b84, jit: 0.02 });
+      for (let i = -29; i <= 29; i += 4) b.add(K.box(2 * PLAZAX, 0.008, 0.06), { p: [0, 0.035, i], c: 0x7c7871, jit: 0 });
+      for (let i = -45; i <= 45; i += 5) b.add(K.box(0.06, 0.008, 2 * PLAZA), { p: [i, 0.035, 0], c: 0x7c7871, jit: 0 });
+      for (const a of [0, PI / 2, PI, -PI / 2])
+        b.group({ r: [0, a, 0] }, b => {
+          // « Ils arrivent » : les quatre avenues ; pd : distance du débouché de l'avenue au centre
+          const pd = a === 0 || a === PI ? PLAZA : PLAZAX,
+            sh = pd - 30;
+          for (const s of [-1, 1]) b.add(K.box(3, 0.16, 58), { p: [s * 7.6, 0.05, -60 - sh], c: 0x9a958d }); // trottoirs de l'avenue
+          for (let z = -36 - sh; z > -120 - sh; z -= 6) b.add(K.box(0.18, 0.01, 3), { p: [0, 0.005, z], c: 0xe8e4d8, jit: 0 }); // pointillés
+          for (let k = -5; k <= 5; k++) b.add(K.box(0.7, 0.01, 3), { p: [k * 1.2, 0.006, -31.8 - sh], c: 0xe8e4d8, jit: 0 }); // passage piéton
+          for (const z of [-40, -62, -84])
+            for (const s of [-1, 1]) {
+              b.add(K.cyl(0.08, 0.1, 6, 6), { p: [s * 8.4, 3, z - sh], c: 0x4a4f55, ch: 's' });
+              b.add(K.box(1.2, 0.1, 0.18), { p: [s * 7.9, 6, z - sh], c: 0x4a4f55, ch: 's' });
+              b.add(K.box(0.4, 0.1, 0.3), { p: [s * 7.4, 5.92, z - sh], c: 0xfff0c0, ch: 'g' });
+            }
+          for (const z of [-44, -70, -96])
+            if (R() < 0.85)
+              car(
+                b,
+                { p: [(R() < 0.5 ? -1 : 1) * 5, 0, z + R() * 6 - sh], r: [0, (R() - 0.5) * 0.5 + (R() < 0.5 ? PI : 0), 0] },
+                CARS[Math.floor(R() * 6)],
+                R() < 0.5
+              );
+        });
+      // les quatre ruelles : un sol plus sombre, du bout de la ruelle à son débouché
+      for (let k = 4; k < 8; k++) {
+        const Rr = ROADS[k];
+        b.add(K.box(7, 0.02, Rr.len + 8), {
+          p: [(Rr.a[0] + Rr.b[0]) / 2, 0.004, (Rr.a[1] + Rr.b[1]) / 2],
+          r: [0, Math.atan2(Rr.dx, Rr.dz), 0],
+          c: 0x33363a,
+          jit: 0
+        });
+      }
+    }
     // immeubles : une grille de lots, sauf sur la place, les avenues et les ruelles
     const COLS = [0xb8a27f, 0x9a5a45, 0x8b8f94, 0x7f97a6, 0xc4a46a, 0xa3876a, 0x6f7a6c, 0xb07060, 0xd0c4a8];
     for (let gx = -104; gx <= 104; gx += 13)
@@ -780,11 +821,13 @@
         const x = gx + (R() - 0.5) * 2,
           z = gz + (R() - 0.5) * 2;
         if (
-          (Math.abs(x) < 38 && Math.abs(z) < 38) ||
-          Math.abs(x) < 15.5 ||
-          Math.abs(z) < 15.5 ||
-          Math.abs(Math.abs(x) - Math.abs(z)) < 14 ||
-          Math.hypot(x, z) > 140
+          geante
+            ? Math.abs(x) < 38.5 || Math.hypot(x, z) > 140
+            : (Math.abs(x) < PLAZAX + 8 && Math.abs(z) < PLAZA + 8) ||
+              Math.abs(x) < 15.5 ||
+              Math.abs(z) < 15.5 ||
+              Math.abs(Math.abs(x) - Math.abs(z)) < 14 ||
+              Math.hypot(x, z) > 140
         )
           continue;
         const w = 8.5 + R() * 3,
@@ -824,43 +867,45 @@
         if (R() < 0.4) b.add(K.cyl(0.9, 0.9, 1.6, 8), { p: [x + (R() - 0.5) * 3, h + 1.1, z + (R() - 0.5) * 3], c: 0x7a6048 });
         if (R() < 0.5) b.add(K.box(1.6, 1, 1.2), { p: [x + (R() - 0.5) * 4, h + 0.8, z + (R() - 0.5) * 4], c: 0xb9bcbd });
       }
-    // la place : arbres en bacs, bancs, poubelles, abribus, voitures abandonnées sur les bords
-    for (const q of [
-      [-22, -22],
-      [22, -22],
-      [22, 22],
-      [-22, 22],
-      [-14, -24],
-      [14, 24],
-      [-24, 14],
-      [24, -14]
-    ]) {
-      b.add(K.box(2.2, 0.6, 2.2), { p: [q[0], 0.3, q[1]], c: 0x8a857c });
-      b.add(K.cyl(0.14, 0.2, 2.6, 6), { p: [q[0], 1.9, q[1]], c: 0x5a4330 });
-      b.add(K.ico(1.6, 1), { p: [q[0], 3.9, q[1]], s: [1, 0.85, 1], c: 0x3f6a35, c2: 0x5d8a45, jit: 0.08 });
-    }
-    for (const q of [
-      [-26, -8, 0],
-      [26, 8, PI],
-      [-8, 26, PI / 2],
-      [8, -26, -PI / 2],
-      [-27, 24, 0.4],
-      [25, -27, 2.1]
-    ])
-      car(
-        b,
-        { p: [q[0], 0, q[1]], r: [0, q[2], 0] },
-        [0x9a2f2a, 0x2d4f7a, 0xd8d4c8, 0x3b5a3f, 0xc49a3a, 0x5c5f66][Math.floor(R() * 6)],
-        true
-      );
-    for (const q of [
-      [-12, -20],
-      [12, 20],
-      [-20, 12],
-      [20, -12]
-    ]) {
-      b.add(K.box(1.8, 0.08, 0.5), { p: [q[0], 0.45, q[1]], c: 0x6b5038 });
-      for (const s of [-1, 1]) b.add(K.box(0.08, 0.45, 0.45), { p: [q[0] + s * 0.8, 0.22, q[1]], c: 0x3a3f45 });
+    // la place (« Ils arrivent » seulement ; V6.0 : élargie, ses objets s'écartent de l'immeuble) : arbres en bacs, bancs, poubelles, abribus, voitures abandonnées sur les bords
+    if (!geante) {
+      for (const q of [
+        [-33, -22],
+        [33, -22],
+        [33, 22],
+        [-33, 22],
+        [-21, -24],
+        [21, 24],
+        [-36, 14],
+        [36, -14]
+      ]) {
+        b.add(K.box(2.2, 0.6, 2.2), { p: [q[0], 0.3, q[1]], c: 0x8a857c });
+        b.add(K.cyl(0.14, 0.2, 2.6, 6), { p: [q[0], 1.9, q[1]], c: 0x5a4330 });
+        b.add(K.ico(1.6, 1), { p: [q[0], 3.9, q[1]], s: [1, 0.85, 1], c: 0x3f6a35, c2: 0x5d8a45, jit: 0.08 });
+      }
+      for (const q of [
+        [-39, -8, 0],
+        [39, 8, PI],
+        [-8, 26, PI / 2],
+        [8, -26, -PI / 2],
+        [-40, 24, 0.4],
+        [38, -27, 2.1]
+      ])
+        car(
+          b,
+          { p: [q[0], 0, q[1]], r: [0, q[2], 0] },
+          [0x9a2f2a, 0x2d4f7a, 0xd8d4c8, 0x3b5a3f, 0xc49a3a, 0x5c5f66][Math.floor(R() * 6)],
+          true
+        );
+      for (const q of [
+        [-18, -20],
+        [18, 20],
+        [-31, 12],
+        [31, -12]
+      ]) {
+        b.add(K.box(1.8, 0.08, 0.5), { p: [q[0], 0.45, q[1]], c: 0x6b5038 });
+        for (const s of [-1, 1]) b.add(K.box(0.08, 0.45, 0.45), { p: [q[0] + s * 0.8, 0.22, q[1]], c: 0x3a3f45 });
+      }
     }
     return b;
   };
@@ -882,15 +927,15 @@
     return b;
   };
   // mur d'avenue (hauteur 1 : le jeu l'étire à la hauteur voulue). 15 m de long, regarde vers +Z (vers la place) ;
-  // ctx.long = '1' (V5.8, mode fuite) : 32 m, pour fermer l'avenue géante de 24 m et ses trottoirs
+  // ctx.long = '1' (mode fuite) : 66 m (V6.0), pour fermer la grande route de 52 m et ses trottoirs
   MODELS['mur'] = ctx => {
     const b = K.make(221),
-      N = ctx.long === '1' ? 7 : 3;
+      N = ctx.long === '1' ? 15 : 3;
     for (let k = -N; k <= N; k++) {
       b.add(K.box(2.1, 1, 1, 1, 0.92), { p: [k * 2.14, 0.5, 0], c: 0x9d988e, c2: 0xb8b3a8, jit: 0.05 });
       b.add(K.box(0.08, 1, 0.06), { p: [k * 2.14 + 1.07, 0.5, 0.52], c: 0x6f6a62, jit: 0 });
     }
-    b.add(K.box(N === 7 ? 32.3 : 15.2, 0.06, 1.1), { p: [0, 1.01, 0], c: 0x7a756c });
+    b.add(K.box(N === 15 ? 66.3 : 15.2, 0.06, 1.1), { p: [0, 1.01, 0], c: 0x7a756c });
     return b;
   };
   // nid de sacs de sable posé sur le mur, sous une tourelle

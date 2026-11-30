@@ -23,7 +23,7 @@ const {chromium}=require('playwright');const path=require('path');
     // compteur des événements (par sorte ; les tics du lance-flammes à part, et ceux qui touchent)
     window.__cnt={};const o=S.ev.push.bind(S.ev);S.ev.push=e=>{const c=__cnt;c[e.k]=(c[e.k]||0)+1;if(e.flame){c.flame=(c.flame||0)+1;if(e.hit)c.flamehit=(c.flamehit||0)+1;}return o(e);};});
   const shot=async n=>{await p.evaluate(()=>{__hide();try{uiTick(1/30);}catch(_){}});await p.screenshot({path:'shots/'+n+'.png'});};
-  const roof=()=>p.evaluate(()=>{Object.assign(__dt.S.p,{x:1.5,y:H,z:-B+2.6,yaw:.1,pitch:-.33,vx:0,vy:0,vz:0});ads=false;});
+  const roof=()=>p.evaluate(()=>{Object.assign(__dt.S.p,{x:1.5,y:H,z:-BZ+2.6,yaw:.1,pitch:-.33,vx:0,vy:0,vz:0});ads=false;});
 
   // ---------------- fusil à pompe
   await roof();await p.evaluate(()=>__adv(14,true));
@@ -71,8 +71,8 @@ const {chromium}=require('playwright');const path=require('path');
     'cran '+ad.rear.dx.toFixed(2)+' / '+ad.rear.dy.toFixed(2)+' px, guidon '+ad.front.dx.toFixed(2)+' / '+ad.front.dy.toFixed(2)+' px');
   await shot('113b-lance-visee');
   // le jet vers la rue : au pied de l'immeuble (avenue nord), face à des zombies à ~6 m
-  const fire=await p.evaluate(()=>{ads=false;const S=__dt.S,Z=S.z;let best=-1,bd=1e9;for(let q=0;q<S.nAct;q++){const i=S.act[q];if(Z.st[i]!==1||Z.y[i]>.5)continue;const d=Math.hypot(Z.x[i],Z.z[i]+B+9);if(d<bd){bd=d;best=i;}}
-    const zx=best>=0?Z.x[best]:0,zz=best>=0?Z.z[best]:-B-12;Object.assign(S.p,{x:zx+1.2,y:0,z:zz+6.5,vx:0,vy:0,vz:0});__aim(zx,1,zz);S.p.pitch-=.05;__adv(3,false);
+  const fire=await p.evaluate(()=>{ads=false;const S=__dt.S,Z=S.z;let best=-1,bd=1e9;for(let q=0;q<S.nAct;q++){const i=S.act[q];if(Z.st[i]!==1||Z.y[i]>.5)continue;const d=Math.hypot(Z.x[i],Z.z[i]+BZ+9);if(d<bd){bd=d;best=i;}}
+    const zx=best>=0?Z.x[best]:0,zz=best>=0?Z.z[best]:-BZ-12;Object.assign(S.p,{x:zx+1.2,y:0,z:zz+6.5,vx:0,vy:0,vz:0});__aim(zx,1,zz);S.p.pitch-=.05;__adv(3,false);
     __cnt={};G.tr.length=0;
     __adv(18,false,true);__adv(1,true,true);let burn=0;for(let q=0;q<S.nAct;q++)if(Z.burn[S.act[q]]>0)burn++;
     return{ev:{shot:__cnt.shot,flame:__cnt.flame,touche:__cnt.flamehit||0,tues:__cnt.pkill||0},tr:G.tr.length,couv:+__cover().toFixed(2),fire:G.P.fire.n,spark:G.P.spark.n,smoke:G.P.smoke.n,flame:G.fl.t>0,L:+G.fl.L.toFixed(2),glow:G.vmFlash.visible,col:G.vmFlash.material.color.getHex().toString(16),burn,zd:+bd.toFixed(1)};});
@@ -80,7 +80,7 @@ const {chromium}=require('playwright');const path=require('path');
   T('lance-flammes : ~12 tics par seconde, pas de traçante',fire.ev.flame>=7&&fire.ev.flame<=9&&fire.ev.shot===fire.ev.flame&&fire.tr===0,JSON.stringify(fire.ev)+' en 0,63 s · traçantes '+fire.tr);
   T('lance-flammes : jet de flammes, cœur, lueur orange à la buse, zombies en feu',fire.flame&&fire.fire>=15&&fire.glow&&fire.col==='ff7a26'&&fire.ev.touche>0,JSON.stringify(fire));
   // le jet vu du toit, vers la rue (il s'arrête à 10 m, dans le vide)
-  await roof();await p.evaluate(()=>{const S=__dt.S;Object.assign(S.p,{z:-B+.8,pitch:-.62});__adv(12,false,true);__adv(1,true,true);window.__c118=__cover();});await shot('114b-lance-toit');
+  await roof();await p.evaluate(()=>{const S=__dt.S;Object.assign(S.p,{z:-BZ+.8,pitch:-.62});__adv(12,false,true);__adv(1,true,true);window.__c118=__cover();});await shot('114b-lance-toit');
   console.log('   (du toit, penché sur la rue : jet de '+(await p.evaluate(()=>G.fl.L.toFixed(1)))+' m, flammes sur '+(await p.evaluate(()=>(__c118*100).toFixed(0)))+' % de l\'écran)');
   // on lâche : le jet s'éteint, la lueur aussi, la veilleuse reprend
   const off=await p.evaluate(()=>{__adv(12,false,false);return{t:G.fl.t,glow:G.vmFlash.visible};});
@@ -93,7 +93,7 @@ const {chromium}=require('playwright');const path=require('path');
   const bench=await p.evaluate(()=>{const s=__dt.save;s.weap='lance';__dt.newGame(6);running=false;const S=__dt.S;S.god=true;__dt.startDay(S);__hide();
     for(let i=0;i<30*70;i++){step(S,1/30,{f:0,r:0,yaw:0,pitch:0});if(S.ev.length>4000)S.ev.length=0;}S.ev.length=0;const Z=S.z;
     for(let q=0;q<S.nAct;q++){const i=S.act[q];Z.hp[i]=Z.hm[i]=1e9;Z.sp[i]=0;}   // la horde ne fond pas et ne s'en va pas pendant la mesure
-    Object.assign(S.p,{x:0,y:H,z:-B+.8,yaw:0,pitch:-.62});__adv(12,false);
+    Object.assign(S.p,{x:0,y:H,z:-BZ+.8,yaw:0,pitch:-.62});__adv(12,false);
     let tg=0,tp=0;const gf=window.gunFx,ft=window.flameTic,ps=window.partStep;window.partStep=dt=>{const t=performance.now();ps(dt);tp+=performance.now()-t;};
     const fxOn=on=>{window.gunFx=on?(a,b,c)=>{const t=performance.now();gf(a,b,c);tg+=performance.now()-t;}:()=>{};window.flameTic=on?ft:()=>{};};
     const run=(n,fire)=>{tg=0;tp=0;const t0=performance.now();let mx=0;for(let k=0;k<n;k++){__adv(1,false,fire);mx=Math.max(mx,G.P.fire.n);}return{ms:(performance.now()-t0)/n,gun:tg/n,part:tp/n,fireMax:mx};};

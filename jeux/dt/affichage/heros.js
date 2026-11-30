@@ -4,7 +4,7 @@
 // une image, le nombre d'objets est plafonné (HXN), aucune lumière ajoutée. Trois fichiers : ici les réserves et les outils (anneau au sol,
 // sol brûlé, arc électrique, pic de terre, voile coloré) ; heros-evenements.js (hfxEvent : ce qui part d'un coup) ;
 // heros-image.js (hfxFrame : ce qui dure, redessiné à chaque image depuis l'état des règles).
-// Attend des règles : B, BALD, PLAZA, ROADS (flaques du Sanctuaire), outside, S.z, S.act / S.nAct, S.p ; les modèles hx.* (heros-modeles.js).
+// Attend des règles : BX, BZ, BALD, PLAZAX, ROADS (flaques du Sanctuaire), outside, S.z, S.act / S.nAct, S.p ; les modèles hx.* (heros-modeles.js).
 // Fournit : HX (lu par tests/herofx.js), HXC, HXN, hfxInit, hxSync et les outils hx… (lus par les deux autres fichiers des héros).
 
 // couleur de chaque élément (voile coloré des ultimes)
@@ -168,7 +168,7 @@ function hfxInit() {
     const o = i * 3;
     if (i % 2) {
       const a = R() * 6.283,
-        d = B + BALD + 2 + R() * (PLAZA - B - BALD - 2);
+        d = BX + BALD + 2 + R() * (PLAZAX - BX - BALD - 2);
       HX.pudD[o] = Math.cos(a) * d;
       HX.pudD[o + 1] = Math.sin(a) * d;
     } else {
@@ -392,25 +392,25 @@ function hxSeisme(S) {
   const R = Math.random,
     Z = S.z;
   G.shake = Math.max(G.shake, 0.9);
-  hxRing(0, 0.15, 0, B + 2, 44, 1.1, hxC(0x5a3a1e, 'dark'), 0.9, 1);
-  hxRing(0, 0.16, 0, B + 2, 30, 1.5, hxC(0xcf9a5c, 'main'), 0.9);
+  hxRing(0, 0.15, 0, BX + 2, 44, 1.1, hxC(0x5a3a1e, 'dark'), 0.9, 1);
+  hxRing(0, 0.16, 0, BX + 2, 30, 1.5, hxC(0xcf9a5c, 'main'), 0.9);
   let n = 0;
   for (let q = 0; q < S.nAct && n < 30; q++) {
     const i = S.act[q];
     if (!outside(Z, i)) continue;
     const d = Math.hypot(Z.x[i], Z.z[i]);
     if (d > 38) continue;
-    hxSpike(Z.x[i] + (R() - 0.5) * 0.8, Z.z[i] + (R() - 0.5) * 0.8, 1 + R() * 0.6, (d - B) / 40);
+    hxSpike(Z.x[i] + (R() - 0.5) * 0.8, Z.z[i] + (R() - 0.5) * 0.8, 1 + R() * 0.6, (d - BZ) / 40);
     n++;
   }
   for (; n < 40; n++) {
     const a = R() * 6.283,
-      d = B + BALD + 2 + R() * 20;
-    hxSpike(Math.cos(a) * d, Math.sin(a) * d, 0.8 + R() * 0.6, (d - B) / 40);
+      d = BX + BALD + 2 + R() * 20;
+    hxSpike(Math.cos(a) * d, Math.sin(a) * d, 0.8 + R() * 0.6, (d - BX) / 40);
   }
   for (let i = 0; i < 50; i++) {
     const a = R() * 6.283,
-      d = B + BALD + 1 + R() * 30;
+      d = BX + BALD + 1 + R() * 30;
     emit('dust', Math.cos(a) * d, 0.2, Math.sin(a) * d, (R() - 0.5) * 2, 2 + R() * 4, (R() - 0.5) * 2, 1.1, 0.25, 0.06);
     if (i % 3 === 0) emit('pdust', Math.cos(a) * d, 0.6, Math.sin(a) * d, R() - 0.5, 0.6, R() - 0.5, 1.6, 0.6, 1.8);
   }

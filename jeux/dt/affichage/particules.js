@@ -73,7 +73,7 @@ function partStep(dt) {
   }
 }
 // le sol sous un point : plancher de l'étage dans l'immeuble, la rue dehors
-const floorY = (x, y, z) => (Math.abs(x) < B - 0.2 && Math.abs(z) < B - 0.2 ? LVY(levelOf(y)) : 0);
+const floorY = (x, y, z) => (Math.abs(x) < BX - 0.2 && Math.abs(z) < BZ - 0.2 ? LVY(levelOf(y)) : 0);
 // une giclée de n gouttes de sang (big : plus fortes), qui retombent sur le sol du point
 function bloodBurst(x, y, z, n, big) {
   const sol = floorY(x, y, z);

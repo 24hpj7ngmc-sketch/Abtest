@@ -12,7 +12,7 @@ const PREC = +process.argv[2] || 0.6,
 const c = { console, Math };
 vm.createContext(c);
 vm.runInContext(
-  SRC + ';this.A={newRun,step,startDay,H,B,NODES,nodeCost,derive,SLOTS,slotOn,buildTurrets,useHeroSkill,useHeroUlt,HELI,eyeP,TKEYS,ZT,NLV}',
+  SRC + ';this.A={newRun,step,startDay,H,BX,BZ,NODES,nodeCost,derive,SLOTS,slotOn,buildTurrets,useHeroSkill,useHeroUlt,HELI,eyeP,TKEYS,ZT,NLV}',
   c
 );
 const A = c.A;
@@ -58,7 +58,7 @@ function achats(S) {
 function partie(n) {
   const S = A.newRun(save, 1, GRAINE * 1000 + n);
   S.save = save;
-  Object.assign(S.p, { x: 2, z: -A.B + 0.55, y: A.H });
+  Object.assign(S.p, { x: 2, z: -A.BZ + 0.55, y: A.H });
   let t = 0,
     jourT = 0,
     bloque = false;
@@ -84,7 +84,7 @@ function partie(n) {
       else {
         // près de la façade (hall, balcons) : caché par le parapet
         const r = Math.max(Math.abs(Z.x[i]), Math.abs(Z.z[i]));
-        if (r < A.B + 6 || r > 120) continue;
+        if (r < A.BX + 6 || r > 120) continue;
         sc = 120 - r;
       }
       if (sc < bs) {
@@ -98,10 +98,10 @@ function partie(n) {
       const dx = Z.x[best],
         dz = Z.z[best];
       if (Math.abs(dz) >= Math.abs(dx)) {
-        S.p.z = Math.sign(dz) * (A.B - 0.45);
+        S.p.z = Math.sign(dz) * (A.BZ - 0.45);
         S.p.x = Math.max(-8, Math.min(8, dx * 0.3));
       } else {
-        S.p.x = Math.sign(dx) * (A.B - 0.45);
+        S.p.x = Math.sign(dx) * (A.BX - 0.45);
         S.p.z = Math.max(-8, Math.min(8, dz * 0.3));
       }
     }

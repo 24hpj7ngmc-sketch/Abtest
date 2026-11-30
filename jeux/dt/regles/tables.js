@@ -4,15 +4,17 @@
 // « Ils s'échappent » : ils sortent de l'immeuble et fuient par les routes ; chaque fuyard abîme la ville.
 // Fournit aux autres dossiers : PLAZA, ROADS, roadOpen, HELI, ZT, VARD, dayCount, INV_DAY, TT, TKEYS (affichage, interface) ; mkRng (tests).
 
-// Repère (voir immeuble.js) : mètres, +Y en haut, immeuble centré sur l'origine, façades à x = ±B et z = ±B, toit à y = H.
-// PAR : hauteur du parapet ; PLAZA : demi-largeur de la place (les routes y débouchent) ; EYE : hauteur des yeux du joueur ;
+// Repère (voir immeuble.js) : mètres, +Y en haut, immeuble centré sur l'origine, façades à x = ±BX et z = ±BZ, toit à y = H.
+// PAR : hauteur du parapet ; PLAZA, PLAZAX : demi-profondeur (nord-sud) et demi-largeur (ouest-est) de la place (les routes y débouchent ; V6.0 : en
+// « Ils s'échappent », la place n'existe plus, PLAZA = 30 m n'est que la distance des murs d'avenue au centre) ; EYE : hauteur des yeux du joueur ;
 // WALLHALF : demi-largeur d'un mur d'avenue ; NFB : tranches de 1,5 m le long d'une façade (pour compter ceux qui s'entassent) ;
 // CLK : l'escalade des façades garde la même durée qu'avec l'ancien immeuble (17,6 m)
 const PAR = 0.8,
   PLAZA = 30,
+  PLAZAX = 45,
   EYE = 1.62,
   WALLHALF = 7.5,
-  NFB = Math.ceil((2 * B) / 1.5),
+  NFB = Math.ceil((2 * BX) / 1.5),
   CLK = H / 17.6;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 // le hasard de la partie (S.rnd = mkRng(graine)) : même graine, même partie. Ne jamais changer le nombre ni l'ordre des tirages.
@@ -24,21 +26,23 @@ const mkRng = s => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
-// les routes : quatre avenues (avec un mur possible à leur débouché) puis quatre ruelles en diagonale.
+// les routes : quatre avenues (avec un mur possible à leur débouché) puis quatre ruelles en diagonale (V6.0 : Est et Ouest débouchent à PLAZAX = 45 m,
+// les ruelles à (±45, ±30) ; en « Ils s'échappent », seules Nord et Sud existent : les six autres ne sont jamais ouvertes ni dessinées).
 // n : nom ; day : jour où elle s'ouvre ; w : largeur ; a : bout de la route (loin) ; b : débouché sur la place ; wall : avenue (mur possible).
 // Calculés au chargement : len, (dx, dz) direction de a vers b, (px, pz) direction en travers, faces : les façades qu'elle regarde.
 const ROADS = [
   { n: 'Nord', day: 1, w: 12, a: [0, -88], b: [0, -PLAZA], wall: 1 },
-  { n: 'Est', day: 2, w: 12, a: [88, 0], b: [PLAZA, 0], wall: 1 },
+  { n: 'Est', day: 2, w: 12, a: [101, 0], b: [PLAZAX, 0], wall: 1 },
   { n: 'Sud', day: 3, w: 12, a: [0, 88], b: [0, PLAZA], wall: 1 },
-  { n: 'Ouest', day: 4, w: 12, a: [-88, 0], b: [-PLAZA, 0], wall: 1 },
-  { n: 'ruelle nord-est', day: 6, w: 5, a: [68, -68], b: [PLAZA, -PLAZA] },
-  { n: 'ruelle sud-ouest', day: 7, w: 5, a: [-68, 68], b: [-PLAZA, PLAZA] },
-  { n: 'ruelle sud-est', day: 8, w: 5, a: [68, 68], b: [PLAZA, PLAZA] },
-  { n: 'ruelle nord-ouest', day: 9, w: 5, a: [-68, -68], b: [-PLAZA, -PLAZA] }
+  { n: 'Ouest', day: 4, w: 12, a: [-101, 0], b: [-PLAZAX, 0], wall: 1 },
+  { n: 'ruelle nord-est', day: 6, w: 5, a: [68, -68], b: [PLAZAX, -PLAZA] },
+  { n: 'ruelle sud-ouest', day: 7, w: 5, a: [-68, 68], b: [-PLAZAX, PLAZA] },
+  { n: 'ruelle sud-est', day: 8, w: 5, a: [68, 68], b: [PLAZAX, PLAZA] },
+  { n: 'ruelle nord-ouest', day: 9, w: 5, a: [-68, -68], b: [-PLAZAX, -PLAZA] }
 ];
-// V5.8 : en mode fuite (« Ils s'échappent »), une seule avenue géante nord-sud de 24 m, ouverte dès le jour 1 par ses deux bouts (Nord et Sud) ;
-// l'Est, l'Ouest et les quatre ruelles restent barricadés toute la partie (day 99 : jamais ouverts). wh : demi-largeur des tranches de 1,5 m
+// V5.8 : en mode fuite (« Ils s'échappent »), une seule avenue géante nord-sud, ouverte dès le jour 1 par ses deux bouts (Nord et Sud) ;
+// V6.0 : elle fait 52 m, comme l'immeuble, et touche ses façades nord et sud ; l'Est, l'Ouest et les quatre ruelles n'existent plus (day 99 : jamais
+// ouverts, ni barricade ni croix sur la carte). wh : demi-largeur des tranches de 1,5 m
 // pour compter ceux qui escaladent le mur de cette avenue (wb tranches) ; wl : demi-longueur du mur dessiné. newRun applique le jeu de
 // valeurs du mode de la partie (applyMode, fuite.js) : ROADS est donc toujours « les routes de la partie en cours ».
 for (const r of ROADS) {
@@ -49,7 +53,7 @@ for (const r of ROADS) {
 const ROADS_MODE = {
   in: ROADS.map(r => ({ day: r.day, w: r.w, wh: r.wh, wb: r.wb, wl: r.wl })),
   out: ROADS.map((r, k) =>
-    k === 0 || k === 2 ? { day: 1, w: 24, wh: 12, wb: 16, wl: 16 } : { day: 99, w: r.w, wh: r.wh, wb: r.wb, wl: r.wl }
+    k === 0 || k === 2 ? { day: 1, w: 52, wh: 26, wb: 16, wl: 32 } : { day: 99, w: r.w, wh: r.wh, wb: r.wb, wl: r.wl }
   )
 };
 for (const r of ROADS) {

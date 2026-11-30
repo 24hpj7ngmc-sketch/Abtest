@@ -4,7 +4,7 @@ const fs = require('fs'),
   vm = require('vm'),
   path = require('path');
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'regles.js'), 'utf8'),
-  NOMS = 'newRun,step,startDay,derive,NODES,H,B,LVY,PASSY,PASSD,ZT,eyeP,viewDir,spawnOne,shoot,grappinVise,useGrappin,gridBuild';
+  NOMS = 'newRun,step,startDay,derive,NODES,H,BX,BZ,LVY,PASSY,PASSD,ZT,eyeP,viewDir,spawnOne,shoot,grappinVise,useGrappin,gridBuild';
 function charge() {
   const c = { console };
   vm.createContext(c);
@@ -64,11 +64,11 @@ T(
   const p = S.p;
   // dans la rue, face à la façade nord, en visant à 9 m de haut : on se pose sur un balcon
   Object.assign(p, { x: 1.3, y: 0, z: -26, ground: true });
-  regarde(S, [1.3, 9.5, -A.B]); // entre deux fenêtres (par une fenêtre, on toucherait un plafond dedans : rien)
+  regarde(S, [1.3, 9.5, -A.BZ]); // entre deux fenêtres (par une fenêtre, on toucherait un plafond dedans : rien)
   let g = A.grappinVise(S);
   T(
     'rue → façade : se pose sur un balcon',
-    g && /balcon/.test(g.n) && Math.abs(g.land[2]) > A.B && Math.abs(g.land[2]) < A.B + 2.4,
+    g && /balcon/.test(g.n) && Math.abs(g.land[2]) > A.BZ && Math.abs(g.land[2]) < A.BZ + 2.4,
     g && g.n
   );
   const yb = g && g.land[1];
@@ -80,12 +80,12 @@ T(
   // en haut de la façade : par-dessus le parapet, sur le toit
   Object.assign(p, { x: 4, y: 0, z: -26, ground: true });
   S.grapCd = 0;
-  regarde(S, [4, A.H - 0.6, -A.B]);
+  regarde(S, [4, A.H - 0.6, -A.BZ]);
   g = A.grappinVise(S);
   T('haut de la façade → le toit', g && g.n === 'le toit' && Math.abs(g.land[1] - A.H) < 0.05, g && g.n);
   A.useGrappin(S, g);
   tire(S, 3);
-  T('posé sur le toit, derrière le parapet', Math.abs(p.y - A.H) < 0.05 && Math.abs(p.z) < A.B, p.y.toFixed(2) + ' ' + p.z.toFixed(2));
+  T('posé sur le toit, derrière le parapet', Math.abs(p.y - A.H) < 0.05 && Math.abs(p.z) < A.BZ, p.y.toFixed(2) + ' ' + p.z.toFixed(2));
   // du toit, vers la rue
   S.grapCd = 0;
   Object.assign(p, { x: 0, z: -12.6 }); // contre le parapet
@@ -102,12 +102,12 @@ T(
   T('le ciel : rien à attraper', A.grappinVise(S) === null);
   // trop loin : rien
   Object.assign(p, { x: 0, y: 0, z: -80 });
-  regarde(S, [0, 9, -A.B]);
+  regarde(S, [0, 9, -A.BZ]);
   T('trop loin (30 m) : rien', A.grappinVise(S) === null);
   // sans la case
   const S2 = partie({ m_tyro: 1 });
   Object.assign(S2.p, { x: 0, y: 0, z: -26 });
-  regarde(S2, [0, 9.5, -A.B]);
+  regarde(S2, [0, 9.5, -A.BZ]);
   T('sans la case Grappin : rien', A.grappinVise(S2) === null);
 }
 

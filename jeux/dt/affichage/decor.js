@@ -116,9 +116,9 @@ function decorFrame(S) {
   G.ville.o.visible = fuite;
   G.vol.o.visible = fuite;
   G.vol.c.visible = !fuite;
-  // en mode fuite, l'avenue géante (Nord et Sud) est ouverte dès le jour 1, toutes les autres routes restent barricadées toute la partie
+  // en mode fuite, l'avenue géante (Nord et Sud) est ouverte dès le jour 1 ; V6.0 : les autres routes n'existent plus (ni barricade, ni rue)
   G.barr.forEach((o, r) => {
-    o.visible = fuite ? !roadOpen(r, S.day) : !(roadOpen(r, S.day) && (S.phase !== 'prep' || ROADS[r].day < S.day));
+    o.visible = fuite ? false : !(roadOpen(r, S.day) && (S.phase !== 'prep' || ROADS[r].day < S.day));
   });
   const hauteurMur = S.P.murH;
   G.murs.forEach(o => {

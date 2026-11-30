@@ -1181,7 +1181,7 @@ function mAction(S, joueur, a) {
       nb = Math.round(mNb(a[4], 1, 30, 6)),
       dmg = mNb(a[5], 1, 1e6, 100);
     for (let k = 0; k < nb; k++) {
-      const along = Math.max(B + 4, l - 10) + k * 5.5;
+      const along = Math.max(bordDir(ux, uz, 0) + 4, l - 10) + k * 5.5;
       S.bombs.push({ x: ux * along + (S.rnd() - 0.5) * 4, z: uz * along + (S.rnd() - 0.5) * 4, t: 1.1 + k * 0.13, dmg });
     }
     S.ev.push({ k: 'jet', x: ux * l, z: uz * l });

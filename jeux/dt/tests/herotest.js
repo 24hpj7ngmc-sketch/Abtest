@@ -1,11 +1,11 @@
 // V3.0 : les héros (règles) — chaque compétence et chaque ultime fait son effet, les passifs agissent, « Ils arrivent » sans héros
 const fs=require('fs'),vm=require('vm');const c={Math,console,Float32Array,Uint8Array,Int32Array,Int16Array,Uint16Array,Object,JSON,Array,Set};vm.createContext(c);
-vm.runInContext(fs.readFileSync(__dirname+'/../regles.js','utf8')+';this.A={newRun,step,startDay,useHeroSkill,useHeroUlt,shoot,HEROS,HKEYS,LVY,H,B,ROADS,eyeP};',c);const A=c.A;
+vm.runInContext(fs.readFileSync(__dirname+'/../regles.js','utf8')+';this.A={newRun,step,startDay,useHeroSkill,useHeroUlt,shoot,HEROS,HKEYS,LVY,H,BX,BZ,ROADS,eyeP};',c);const A=c.A;
 let ok=0,ko=0;const T=(n,b,x)=>{b?ok++:ko++;console.log((b?'OK  ':'RATÉ')+' '+n+(x!==undefined?' — '+x:''));};
 const inp={f:0,r:0,yaw:0,pitch:0};
 const run=(hero,day,sec,fn)=>{const S=A.newRun({cash:0,lv:{root:1},layout:{},mode:'out',hero},day,7);S.god=true;A.startDay(S);for(let t=0;t<sec;t+=.05){A.step(S,.05,{...inp,yaw:S.p.yaw,pitch:S.p.pitch});if(fn)fn(S,t);}return S;};
 // vise la rue nord depuis le bord du toit
-const aimN=S=>{Object.assign(S.p,{x:0,z:-A.B+.8,y:A.H,yaw:0,pitch:-.55});};
+const aimN=S=>{Object.assign(S.p,{x:0,z:-A.BZ+.8,y:A.H,yaw:0,pitch:-.55});};
 for(const h of A.HKEYS){const H=A.HEROS[h];
   const S=run(h,4,20);const k0=S.kills;aimN(S);S.hab=0;const ok1=A.useHeroSkill(S);const ev=[];for(let t=0;t<6;t+=.05){A.step(S,.05,{...inp,yaw:S.p.yaw,pitch:S.p.pitch});for(const e of S.ev)ev.push(e.k);S.ev.length=0;}
   T(H.n+' : '+H.sk,ok1&&S.hab>0,'recharge '+S.hab.toFixed(1)+' s · tués pendant 6 s : '+(S.kills-k0)+' · évènements '+[...new Set(ev)].filter(k=>!/shot|land|esc|wk/.test(k)).join(','));

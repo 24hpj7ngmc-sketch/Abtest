@@ -49,7 +49,7 @@ const inp={f:0,r:0,yaw:0,pitch:0};
 {const S=A.newRun({cash:0,lv:{root:1},layout:{},mode:'out'},1,3);vm.runInContext('this.boom_=boom;',c);
  const o=A.PANELS.find(o=>o.lv===2&&o.tier==='bas'&&o.ax==='x'&&A.WALK[2][A.cellI((o.x0+o.x1)/2,(o.z0+o.z1)/2-1)]);c.boom_(S,(o.x0+o.x1)/2,o.y0+1,(o.z0+o.z1)/2-1,6.5,160,'p','M');
  const dead=A.PANELS.filter(q=>q.dead).length;T('missile dans un étage : des cloisons cassent',o.dead&&dead>=2,dead+' panneaux');
- const S2=A.newRun({cash:0,lv:{root:1},layout:{},mode:'out'},1,3);vm.runInContext('this.B_=B;',c);c.boom_(S2,c.B_+.4,A.LVY(2)+.3,1.3,2,160,'p','M');   // collée au pilier, dehors : la cloison juste derrière ne prend rien
+ const S2=A.newRun({cash:0,lv:{root:1},layout:{},mode:'out'},1,3);vm.runInContext('this.B_=BX;',c);c.boom_(S2,c.B_+.4,A.LVY(2)+.3,1.3,2,160,'p','M');   // collée au pilier, dehors : la cloison juste derrière ne prend rien
  T('missile contre la façade : rien dedans',A.PANELS.every(q=>q.hp===q.hp0),A.PANELS.filter(q=>q.hp<q.hp0).length+' panneaux touchés');}
 // 6. le joueur enfermé dans une pièce barricadée du 1er : ils arrachent les planches de la porte de la pièce
 {const S=A.newRun({cash:0,lv:{root:1},layout:{},mode:'out'},6,8);S.god=true;const r=A.ROOMS.find(r=>r.lv===1);const p=S.p;p.x=(r.x0+r.x1)/2;p.z=(r.z0+r.z1)/2;p.y=A.LVY(1);S.plv=1;

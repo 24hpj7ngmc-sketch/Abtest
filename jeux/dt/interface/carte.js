@@ -1,6 +1,6 @@
 // carte.js — la mini-carte (en haut à gauche, redessinée 8 fois par seconde par la boucle) et la grande carte (mini-carte touchée)
 // avec ses réglages : Son, Tir auto sur cible, Caméra, Mode dev, Règles (V4.2, mode fuite), Abandonner, Reprendre.
-// Utilise des règles : PLAZA, ROADS, roadOpen, B, SLOTS, TT, turretReach, ZIPS, SHOPS ; de l'interface : GUIDEP, rulesOpen (regles.js) ;
+// Utilise des règles : PLAZA, PLAZAX, ROADS, roadOpen, BX, BZ, SLOTS, TT, turretReach, ZIPS, SHOPS ; de l'interface : GUIDEP, rulesOpen (regles.js) ;
 // des sons : SND.
 // Les tests appellent openMap.
 
@@ -21,16 +21,21 @@ function drawMap(g, partie, taille, rayon, full) {
   g.clip();
   g.fillStyle = 'rgba(40,42,46,.9)';
   g.fillRect(0, 0, 208, 208);
+  // V6.0, « Ils s'échappent » : ni place, ni rue fermée, ni croix rouge : seulement la grande route nord-sud (52 m) et ses trottoirs, qui touchent l'immeuble
+  const fuite = !!partie && partie.mode === 'out';
   g.fillStyle = '#55524c';
-  g.fillRect(X(-PLAZA), Y(-PLAZA), PLAZA * 2 * echelle, PLAZA * 2 * echelle);
+  if (fuite) g.fillRect(X(-BX - 6), Y(-95), (2 * BX + 12) * echelle, 190 * echelle);
+  else g.fillRect(X(-PLAZAX), Y(-PLAZA), PLAZAX * 2 * echelle, PLAZA * 2 * echelle);
   for (let r = 0; r < ROADS.length; r++) {
     const route = ROADS[r],
       ouverte = roadOpen(r, partie ? partie.day : 1);
+    if (fuite && !ouverte) continue;
     g.strokeStyle = ouverte ? '#8a857a' : '#3a3c40';
     g.lineWidth = route.w * echelle;
     g.beginPath();
     g.moveTo(X(route.a[0]), Y(route.a[1]));
-    g.lineTo(X(route.b[0]), Y(route.b[1]));
+    if (fuite) g.lineTo(X(0), Y(0));
+    else g.lineTo(X(route.b[0]), Y(route.b[1]));
     g.stroke();
     if (!ouverte) {
       g.strokeStyle = '#c0392b';
@@ -46,7 +51,7 @@ function drawMap(g, partie, taille, rayon, full) {
     }
   }
   g.fillStyle = '#c9b48f';
-  g.fillRect(X(-B), Y(-B), B * 2 * echelle, B * 2 * echelle);
+  g.fillRect(X(-BX), Y(-BZ), BX * 2 * echelle, BZ * 2 * echelle);
   if (partie) {
     const Z = partie.z;
     g.fillStyle = '#ff4a3a';

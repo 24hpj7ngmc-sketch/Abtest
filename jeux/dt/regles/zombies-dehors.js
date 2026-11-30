@@ -90,8 +90,8 @@ function spawnOne(S) {
       fromWin = !S.devInv && !atk && S.rnd() < 0.3,
       jumpLv = 1 + Math.floor(S.rnd() * (NLV - 1)),
       u = fromWin
-        ? WU[Math.floor(S.rnd() * WU.length)] + (S.rnd() - 0.5) * 0.6
-        : SU[Math.floor(S.rnd() * SU.length)] + (S.rnd() - 0.5) * 2.6,
+        ? WUS(face)[Math.floor(S.rnd() * WUS(face).length)] + (S.rnd() - 0.5) * 0.6
+        : SUS(face)[Math.floor(S.rnd() * SUS(face).length)] + (S.rnd() - 0.5) * 2.6,
       // devant la façade : sous la fenêtre (au-dessus du 1er, au-delà du garde-corps du balcon), ou devant le rideau
       outPt = facePt(face, u, fromWin ? (jumpLv < BALV[0] ? 0.45 : BALD + 0.35) : 0.5 + S.rnd() * 0.7);
     // 65 % prennent la rue ouverte la plus proche
@@ -168,17 +168,17 @@ function spawnOne(S) {
 }
 
 // ---------------------------------------------------------------- outils communs
-// le segment (x0, z0) → (x1, z1) traverse-t-il le carré |x| < h, |z| < h (l'immeuble) ? (découpage de Liang-Barsky)
-function segHitsBox(x0, z0, x1, z1, h) {
+// le segment (x0, z0) → (x1, z1) traverse-t-il le rectangle |x| < hx, |z| < hz (l'immeuble) ? (découpage de Liang-Barsky)
+function segHitsBox(x0, z0, x1, z1, hx, hz) {
   let t0 = 0,
     t1 = 1;
   const dx = x1 - x0,
     dz = z1 - z0;
   for (const [p, q] of [
-    [-dx, x0 + h],
-    [dx, h - x0],
-    [-dz, z0 + h],
-    [dz, h - z0]
+    [-dx, x0 + hx],
+    [dx, hx - x0],
+    [-dz, z0 + hz],
+    [dz, hz - z0]
   ]) {
     if (p === 0) {
       if (q < 0) return false;
@@ -195,8 +195,8 @@ function segHitsBox(x0, z0, x1, z1, h) {
   }
   return t0 < t1;
 }
-// (x, z) est-il sur la place (en deçà des débouchés des routes) ?
-const inPlaza = (x, z) => Math.abs(x) < PLAZA + 0.5 && Math.abs(z) < PLAZA + 0.5;
+// (x, z) est-il sur la place (en deçà des débouchés des routes) ? (V6.0 : en « Ils s'échappent », en deçà des murs d'avenue)
+const inPlaza = (x, z) => Math.abs(x) < PLAZAX + 0.5 && Math.abs(z) < PLAZA + 0.5;
 
 // ---------------------------------------------------------------- la fuite (mode « Ils s'échappent »)
 // Étapes (Z.wp) : 4 sortir du hall (vers cx, cz, devant le rideau) ; 1 aller à un coin de l'immeuble (cx, cz) ; 2 aller au débouché de sa rue ;
@@ -210,16 +210,17 @@ function outRoute(S, i) {
   Z.wp[i] = 2;
   // la ligne droite traverse l'immeuble (on passe sous les balcons) : passer par le coin qui fait le chemin le plus court sans traverser l'immeuble
   // (à défaut, le plus proche) ; arrivé au coin, on recommence
-  if (segHitsBox(Z.x[i], Z.z[i], mx, mz, B + 0.3)) {
+  if (segHitsBox(Z.x[i], Z.z[i], mx, mz, BX + 0.3, BZ + 0.3)) {
     let bestLen = 1e9,
       bx = 0,
       bz = 0,
       nearLen = 1e9;
-    const c = B + BALD + 0.8;
+    const cx = BX + BALD + 0.8,
+      cz = BZ + BALD + 0.8;
     for (const sx of [-1, 1])
       for (const sz of [-1, 1]) {
-        const x = sx * c,
-          z = sz * c,
+        const x = sx * cx,
+          z = sz * cz,
           d0 = Math.hypot(x - Z.x[i], z - Z.z[i]);
         if (d0 < 1) continue;
         const d = d0 + Math.hypot(mx - x, mz - z);
@@ -228,7 +229,7 @@ function outRoute(S, i) {
           bx = x;
           bz = z;
         }
-        if (segHitsBox(Z.x[i], Z.z[i], x, z, B + 0.3)) continue;
+        if (segHitsBox(Z.x[i], Z.z[i], x, z, BX + 0.3, BZ + 0.3)) continue;
         if (d < bestLen) {
           bestLen = d;
           bx = x;
@@ -308,10 +309,11 @@ function outWalk(S, i, dt, pace) {
   if (Z.y[i] > 0.05) {
     const ax = Math.abs(Z.x[i]),
       az = Math.abs(Z.z[i]),
-      balEdge = B + BALD + 0.25;
-    if (Math.max(ax, az) < balEdge) {
-      if (ax >= az) Z.x[i] = Math.sign(Z.x[i]) * balEdge;
-      else Z.z[i] = Math.sign(Z.z[i]) * balEdge;
+      bex = BX + BALD + 0.25,
+      bez = BZ + BALD + 0.25;
+    if (ax < bex && az < bez) {
+      if (bex - ax <= bez - az) Z.x[i] = Math.sign(Z.x[i]) * bex;
+      else Z.z[i] = Math.sign(Z.z[i]) * bez;
     }
   }
   if (dl < 0.45 && !Z.dec[i]) {
@@ -411,18 +413,18 @@ function aimFacade(S, i, faces) {
   let u;
   const n = FACES[f];
   const along = -n[1] * Z.x[i] + n[0] * Z.z[i];
-  u = clamp(along * 0.5 + (S.rnd() * 2 - 1) * 5.5, -B + 0.5, B - 0.5);
+  u = clamp(along * 0.5 + (S.rnd() * 2 - 1) * 5.5, -FHL(f) + 0.5, FHL(f) - 0.5);
   const p = facePt(f, u, 0.15),
     p2 = facePt(f, u, 0.7);
   Z.f[i] = f;
   Z.u[i] = u;
   Z.tx[i] = p[0];
   Z.tz[i] = p[1];
-  if (segHitsBox(Z.x[i], Z.z[i], p2[0], p2[1], B + 0.3)) {
+  if (segHitsBox(Z.x[i], Z.z[i], p2[0], p2[1], BX + 0.3, BZ + 0.3)) {
     const sx = n[0] !== 0 ? Math.sign(n[0]) : Math.sign(Z.x[i]) || 1,
       sz = n[1] !== 0 ? Math.sign(n[1]) : Math.sign(Z.z[i]) || 1;
-    Z.cx[i] = sx * (B + BALD + 0.8);
-    Z.cz[i] = sz * (B + BALD + 0.8);
+    Z.cx[i] = sx * (BX + BALD + 0.8);
+    Z.cz[i] = sz * (BZ + BALD + 0.8);
     Z.wp[i] = 1;
   } else Z.wp[i] = 2;
 }
@@ -431,7 +433,7 @@ function nearFaces(x, z) {
   const out = [];
   for (let f = 0; f < 4; f++) {
     const n = FACES[f];
-    if (n[0] * x + n[1] * z > B - 1) out.push(f);
+    if (n[0] * x + n[1] * z > FDI(f) - 1) out.push(f);
   }
   if (!out.length) {
     let b = 0,
@@ -456,7 +458,7 @@ function facadeStep(S, i, dt, pace) {
     P = S.P,
     T = ZT[Z.ty[i]],
     faceBin = S.faceBin;
-  const bin = Z.f[i] * NFB + clamp(Math.floor((Z.u[i] + B) / 1.5), 0, NFB - 1),
+  const bin = Z.f[i] * NFB + clamp(Math.floor((Z.u[i] + FHL(Z.f[i])) / 1.5), 0, NFB - 1),
     pile = Math.min(1.6, faceBin[bin] * 0.07);
   if (P.barb && Z.y[i] > H - 2.6) {
     pace *= 0.5;
@@ -486,7 +488,7 @@ function facadeStep(S, i, dt, pace) {
     if (Z.y[i] < winY + 0.3) {
       let winU = 0,
         bd = 1e9;
-      for (const u of WU) {
+      for (const u of WUS(Z.f[i])) {
         const d = Math.abs(u - Z.u[i]);
         if (d < bd) {
           bd = d;

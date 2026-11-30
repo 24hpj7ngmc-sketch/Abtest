@@ -8,19 +8,22 @@
 // Rien n'est utilisé hors des règles, sauf par les tests (WALK, FUP, FDOWN, NC, cellI, cellX, cellZ, STAIRS, navRebuild, navFlush, NAVDIRTY).
 
 // ---------------------------------------------------------------- la grille : des cases de 50 cm par niveau (toit compris)
-// CS : côté d'une case ; la grille couvre l'immeuble et ses balcons (de −GB à GB) : NC × NC cases (NCC en tout), numérotées c = j·NC + i
+// CS : côté d'une case ; la grille couvre l'immeuble et ses balcons (de −GBX à GBX en x, de −GBZ à GBZ en z) : NC colonnes × NR lignes
+// (V6.0 : un rectangle ; NCC cases en tout), numérotées c = j·NC + i
 const CS = 0.5,
-  GB = B + BALD,
-  NC = Math.ceil((2 * GB) / CS),
-  NCC = NC * NC;
+  GBX = BX + BALD,
+  GBZ = BZ + BALD,
+  NC = Math.ceil((2 * GBX) / CS),
+  NR = Math.ceil((2 * GBZ) / CS),
+  NCC = NC * NR;
 // cellI : la case d'un point (−1 hors de la grille) ; cellX, cellZ : le milieu d'une case
 const cellI = (x, z) => {
-    const i = Math.floor((x + GB) / CS),
-      j = Math.floor((z + GB) / CS);
-    return i < 0 || j < 0 || i >= NC || j >= NC ? -1 : j * NC + i;
+    const i = Math.floor((x + GBX) / CS),
+      j = Math.floor((z + GBZ) / CS);
+    return i < 0 || j < 0 || i >= NC || j >= NR ? -1 : j * NC + i;
   },
-  cellX = c => -GB + ((c % NC) + 0.5) * CS,
-  cellZ = c => -GB + (Math.floor(c / NC) + 0.5) * CS;
+  cellX = c => -GBX + ((c % NC) + 0.5) * CS,
+  cellZ = c => -GBZ + (Math.floor(c / NC) + 0.5) * CS;
 // par niveau : WALK[lv][c] = 1 si la case est praticable ; COST[lv][c] = coût en plus pour y passer (porte barricadée) ;
 // DCELL[lv][c] = numéro de porte + 1 si la case est dans l'embrasure d'une porte
 const WALK = [],
@@ -32,15 +35,16 @@ const WLIST = [];
 // à plus de 22 cm de toute boîte qui arrête le joueur entre 0,3 et 1,5 m au-dessus du sol)
 function walkOf(lv, w) {
   const floorY = LVY(lv),
-    lim = lv === NLV ? B - 0.45 : B - 0.32;
+    lim = lv === NLV ? 0.45 : 0.32;
   w.fill(0);
   const boxes = WLIST[lv] || (WLIST[lv] = BOX.filter(o => o.p && o.t !== 'bar' && o.y1 > floorY + 0.3 && o.y0 < floorY + 1.5));
   const hasBal = BALV.includes(lv);
   for (let c = 0; c < NCC; c++) {
     const x = cellX(c),
       z = cellZ(c),
-      ring = Math.max(Math.abs(x), Math.abs(z));
-    if (ring > lim && !(hasBal && ring < B + BALD - 0.3)) continue;
+      ax = Math.abs(x),
+      az = Math.abs(z);
+    if ((ax > BX - lim || az > BZ - lim) && !(hasBal && ax < BX + BALD - 0.3 && az < BZ + BALD - 0.3)) continue;
     if (x > HOLE.x0 - 0.05 && x < HOLE.x1 + 0.05 && z > HOLE.z0 && z < HOLE.z1 + 0.15) continue;
     let ok = 1;
     for (const o of boxes) {
@@ -127,7 +131,7 @@ function bfs(lv, goals, out) {
         if (!a && !b) continue;
         const ii = i + a,
           jj = j + b;
-        if (ii < 0 || jj < 0 || ii >= NC || jj >= NC) continue;
+        if (ii < 0 || jj < 0 || ii >= NC || jj >= NR) continue;
         const m = jj * NC + ii;
         if (!walk[m]) continue;
         if (a && b && (!walk[j * NC + ii] || !walk[jj * NC + i])) continue;

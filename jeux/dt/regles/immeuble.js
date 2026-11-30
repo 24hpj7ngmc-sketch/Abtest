@@ -1,16 +1,17 @@
 // ===================== L'IMMEUBLE : niveaux, façades, escalier, étages, balcons, boutiques, passerelles =====================
 // Une seule description sert à tout : collisions du joueur, balles arrêtées par les murs, marche des zombies, et dessin (gfx/models/toit.js).
-// Repère : mètres, +Y en haut, immeuble centré sur l'origine ; façades à x = ±B et z = ±B (murs de 30 cm vers l'intérieur) ; le nord est vers −Z.
+// Repère : mètres, +Y en haut, immeuble centré sur l'origine ; façades nord et sud à z = ±BZ, façades est et ouest à x = ±BX (murs de 30 cm vers l'intérieur) ; le nord est vers −Z.
 // Niveau 0 = rez-de-chaussée (4,2 m sous plafond), puis 4 étages de 3,8 m, toit à H (niveau NLV).
-// Grand immeuble de 26 × 26 m, plafonds hauts, grandes fenêtres, un grand hall autour de l'escalier à chaque étage.
+// V6.0 : un immeuble rectangle de 52 m d'ouest en est (x) sur 26 m (z), plafonds hauts, grandes fenêtres, un grand hall autour de l'escalier (au centre) à chaque étage.
 // Tout est construit au chargement, dans des listes : BOX (boîtes), FLOORS (sols), OPEN (ouvertures des façades), ROOMS (pièces),
 // PANELS (morceaux de cloison cassables, aussi dans BOX), DOORS (portes qu'on peut barricader), puis SHOPS (boutiques) et ZIPS (tyroliennes).
-// Fournit aux autres dossiers : B, NLV, LVY, H, FACES, FACEN, facePt, BALD, BOX, FLOORS, OPEN, ROOMS, PANELS, DOORS, PLANKS_MAX,
+// Fournit aux autres dossiers : BX, BZ, FHL, FDI, bordDir, WUS, SUS, BALUS, NLV, LVY, H, FACES, FACEN, facePt, BALD, BOX, FLOORS, OPEN, ROOMS, PANELS, DOORS, PLANKS_MAX,
 //   SHOPS, ZIPS, PASSD, PASSY, PASSW, ZIPH (affichage, interface, et gfx/models/toit.js qui dessine l'immeuble à partir de ces listes).
 
-// B : demi-largeur de l'immeuble ; NLV : nombre de niveaux sous le toit (le toit est le niveau NLV) ; G0, FH : hauteur du rez-de-chaussée, d'un étage ;
+// BX, BZ : demi-largeur (ouest-est) et demi-profondeur (nord-sud) de l'immeuble ; NLV : nombre de niveaux sous le toit (le toit est le niveau NLV) ; G0, FH : hauteur du rez-de-chaussée, d'un étage ;
 // LVY(k) : hauteur du sol du niveau k ; H : hauteur du toit
-const B = 13,
+const BX = 26,
+  BZ = 13,
   NLV = 5,
   G0 = 4.2,
   FH = 3.8,
@@ -24,21 +25,39 @@ const FACES = [
     [-1, 0]
   ],
   FACEN = ['nord', 'est', 'sud', 'ouest'];
+// FHL(f) : demi-longueur de la façade f (nord et sud : BX ; est et ouest : BZ) ; FDI(f) : distance du plan de la façade f au centre (nord et sud : BZ ; est et ouest : BX)
+const FHL = f => (f % 2 ? BZ : BX),
+  FDI = f => (f % 2 ? BX : BZ);
+// bordDir(dx, dz, m) : distance du centre au bord du rectangle (BX + m) × (BZ + m), dans la direction (dx, dz) (pas forcément de longueur 1)
+const bordDir = (dx, dz, m) => {
+  const l = Math.hypot(dx, dz),
+    ax = Math.abs(dx),
+    az = Math.abs(dz);
+  return Math.min(ax > 1e-9 ? ((BX + m) * l) / ax : 1e9, az > 1e-9 ? ((BZ + m) * l) / az : 1e9);
+};
 // point (x, z) dans le repère d'une façade f : u le long de la façade (0 au milieu), d vers l'extérieur depuis le plan de la façade
 const facePt = (f, u, d) => {
-  const n = FACES[f];
-  return [n[0] * (B + d) - n[1] * u, n[1] * (B + d) + n[0] * u];
+  const n = FACES[f],
+    D = FDI(f) + d;
+  return [n[0] * D - n[1] * u, n[1] * D + n[0] * u];
 };
-// WALLT : épaisseur des façades ; WU : milieux des 9 fenêtres d'une façade (étages) ; SU : milieux des 3 rideaux de fer (rez-de-chaussée) ;
-// BALV : niveaux qui ont un balcon ; BALU : portes-fenêtres de balcon (u) ; BALD : profondeur des balcons
+// WALLT : épaisseur des façades ; WU (façades est et ouest, 9 fenêtres) et WUL (façades nord et sud, 19) : milieux des fenêtres d'une façade (étages) ;
+// SU (est, ouest : 3) et SUL (nord, sud : 7) : milieux des rideaux de fer (rez-de-chaussée) ; WUS(f), SUS(f), BALUS(f) : la liste de la façade f ;
+// BALV : niveaux qui ont un balcon ; BALU, BALUL : portes-fenêtres de balcon (u) ; BALD : profondeur des balcons
 const WALLT = 0.3,
   WU = [-10.4, -7.8, -5.2, -2.6, 0, 2.6, 5.2, 7.8, 10.4],
+  WUL = [-23.4, -20.8, -18.2, -15.6, -13, -10.4, -7.8, -5.2, -2.6, 0, 2.6, 5.2, 7.8, 10.4, 13, 15.6, 18.2, 20.8, 23.4],
   SU = [-7.8, 0, 7.8],
+  SUL = [-23.4, -15.6, -7.8, 0, 7.8, 15.6, 23.4],
   BALV = [1, 2, 3, 4],
   BALU = [-7.8, 0, 7.8],
+  BALUL = [-23.4, -15.6, -7.8, 0, 7.8, 15.6, 23.4],
   BALD = 2.4;
+const WUS = f => (f % 2 ? WU : WUL),
+  SUS = f => (f % 2 ? SU : SUL),
+  BALUS = f => (f % 2 ? BALU : BALUL);
 // à chaque étage, un balcon (caillebotis métallique de 2,4 m) fait tout le tour de l'immeuble ; une porte-fenêtre par pièce de façade
-const balDoor = (f, u) => BALU.includes(u) || (f === 1 && u === 2.6);
+const balDoor = (f, u) => BALUS(f).includes(u) || (f === 1 && u === 2.6);
 // les bandes de pièces vont de ±6,5 m à la façade ; dedans, le hall autour de l'escalier
 const R1 = 6.5;
 // trémie de l'escalier, au centre
@@ -99,9 +118,10 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
       t = k ? 'ext' : 'ext0';
     for (let f = 0; f < 4; f++) {
       const op = [];
-      if (k === 0) for (const u of SU) op.push({ u0: u - 1.8, u1: u + 1.8, v0: 0, v1: 3, k: 'vol', u });
+      const HL = FHL(f);
+      if (k === 0) for (const u of SUS(f)) op.push({ u0: u - 1.8, u1: u + 1.8, v0: 0, v1: 3, k: 'vol', u });
       else
-        for (const u of WU) {
+        for (const u of WUS(f)) {
           const bal = BALV.includes(k) && balDoor(f, u);
           op.push(
             bal
@@ -109,7 +129,7 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
               : { u0: u - 0.75, u1: u + 0.75, v0: 0.75, v1: 2.8, k: 'fen', u }
           );
         }
-      let u = -B;
+      let u = -HL;
       for (const o of op) {
         if (o.u0 > u) faceBox(f, u, o.u0, y0, y1, -WALLT, 0, 1, 1, t);
         if (o.v0 > 0) faceBox(f, o.u0, o.u1, y0, y0 + o.v0, -WALLT, 0, 1, 1, t);
@@ -119,26 +139,26 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
         OPEN.push({ f, lv: k, u: o.u, u0: o.u0, u1: o.u1, y0: y0 + o.v0, y1: y0 + o.v1, k: o.k });
         u = o.u1;
       }
-      if (u < B) faceBox(f, u, B, y0, y1, -WALLT, 0, 1, 1, t);
+      if (u < HL) faceBox(f, u, HL, y0, y1, -WALLT, 0, 1, 1, t);
     }
   }
   // --- dalles (plafond dessous, sol dessus) avec la trémie de l'escalier ; toit
-  const rects = e => [
-    [-e, e, -e, HOLE.z0],
-    [-e, e, HOLE.z1, e],
-    [-e, HOLE.x0, HOLE.z0, HOLE.z1],
-    [HOLE.x1, e, HOLE.z0, HOLE.z1]
+  const rects = (ex, ez) => [
+    [-ex, ex, -ez, HOLE.z0],
+    [-ex, ex, HOLE.z1, ez],
+    [-ex, HOLE.x0, HOLE.z0, HOLE.z1],
+    [HOLE.x1, ex, HOLE.z0, HOLE.z1]
   ];
   for (let k = 1; k <= NLV; k++) {
     const y = LVY(k);
-    for (const r of rects(B)) addBox(r[0], r[1], y - 0.25, y, r[2], r[3], 1, 0, k === NLV ? 'toit' : 'dalle');
-    for (const r of rects(B)) FLOORS.push({ x0: r[0], x1: r[1], z0: r[2], z1: r[3], y, lv: k });
+    for (const r of rects(BX, BZ)) addBox(r[0], r[1], y - 0.25, y, r[2], r[3], 1, 0, k === NLV ? 'toit' : 'dalle');
+    for (const r of rects(BX, BZ)) FLOORS.push({ x0: r[0], x1: r[1], z0: r[2], z1: r[3], y, lv: k });
   }
-  FLOORS.push({ x0: -B, x1: B, z0: -B, z1: B, y: 0, lv: 0 });
+  FLOORS.push({ x0: -BX, x1: BX, z0: -BZ, z1: BZ, y: 0, lv: 0 });
   // --- parapet du toit (et une barrière invisible plus haute : on ne saute pas du toit)
   for (let f = 0; f < 4; f++) {
-    faceBox(f, -B, B, H, H + 0.75, -0.3, 0, 1, 0, 'parapet');
-    faceBox(f, -B, B, H, H + 3, -0.3, 0, 0, 1, 'bar');
+    faceBox(f, -FHL(f), FHL(f), H, H + 0.75, -0.3, 0, 1, 0, 'parapet');
+    faceBox(f, -FHL(f), FHL(f), H, H + 3, -0.3, 0, 0, 1, 'bar');
   }
   // --- l'escalier : deux volées par niveau, un palier au fond ; la cage monte jusqu'au cabanon du toit
   for (let k = 0; k < NLV; k++) {
@@ -195,6 +215,11 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
   addBox(-8, -6.6, H, H + 1, 9.4, 10.4, 1, 1, 'ac');
   addBox(-5.4, -4, H, H + 1, 9.4, 10.4, 1, 1, 'ac');
   addBox(6, 7.4, H, H + 1, -10.6, -9.6, 1, 1, 'ac');
+  addBox(14, 15.4, H, H + 1, 9.4, 10.4, 1, 1, 'ac');
+  addBox(-18.4, -17, H, H + 1, -10.6, -9.6, 1, 1, 'ac');
+  addBox(19, 20.4, H, H + 1, -10.6, -9.6, 1, 1, 'ac');
+  addBox(-21.4, -20, H, H + 1, 9.4, 10.4, 1, 1, 'ac');
+  addBox(-17.6, -15.6, H, H + 4.2, 7.8, 9.8, 1, 1, 'tank');
   // --- les étages : cloisons cassables (IW : épaisseur, DW × DH : portes) ; lvOfY : le niveau d'une hauteur
   const IW = 0.14,
     DW = 1.3,
@@ -244,31 +269,41 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
   };
   const wallZ = (z, x0, x1, doors, y0, y1) => wall('x', z, x0, x1, doors, y0, y1),
     wallX = (x, z0, z1, doors, y0, y1) => wall('z', x, z0, z1, doors, y0, y1);
-  const E = B - 0.3;
-  // chaque étage : un grand hall autour de l'escalier, neuf pièces le long des façades (portes de 1,3 m), des passages entre pièces d'angle
+  const EX = BX - 0.3,
+    EZ = BZ - 0.3;
+  // chaque étage : un grand hall autour de l'escalier (au centre), deux bandes de sept pièces le long des façades nord et sud, deux ailes (ouest : deux
+  // bureaux ; est : quatre pièces) ; portes de 1,3 m, des passages entre pièces d'angle ; X1, X2, X3 : les cloisons en travers des bandes ; XA : celle des ailes
+  const X1 = 3.9,
+    X2 = 11.7,
+    X3 = 19.5,
+    XA = 16.1;
   for (let k = 1; k < NLV; k++) {
     const y0 = LVY(k),
       y1 = LVY(k + 1) - 0.25;
-    wallZ(-R1, -E, E, [-9.6, -5.2, 0, 5.2], y0, y1);
-    wallZ(R1, -E, E, [-5.2, 0, 5.2, 9.6], y0, y1);
+    wallZ(-R1, -EX, EX, [-22.6, -14, -9.6, -5.2, 0, 5.2, 9.6, 14, 22.6], y0, y1);
+    wallZ(R1, -EX, EX, [-22.6, -14, -5.2, 0, 5.2, 9.6, 14, 22.6], y0, y1);
     wallX(-R1, -R1, R1, [-3.25, 3.25], y0, y1);
     wallX(R1, -R1, R1, [-2.6, 3.9], y0, y1);
-    for (const x of [-3.9, 3.9]) {
-      wallX(x, -E, -R1, [], y0, y1);
-      wallX(x, R1, E, [], y0, y1);
+    wallX(-XA, -R1, R1, [0], y0, y1);
+    wallX(XA, -R1, R1, [-2.6, 3.9], y0, y1);
+    for (const x of [-X3, -X2, -X1, X1, X2, X3]) {
+      wallX(x, -EZ, -R1, [], y0, y1);
+      wallX(x, R1, EZ, [], y0, y1);
     }
-    wallZ(1.3, R1, E, [], y0, y1);
+    wallZ(1.3, R1, EX, [], y0, y1);
     // pièces : rectangle et nom ; les meubles évitent les portes
+    const cut = [-EX, -X3, -X2, -X1, X1, X2, X3, EX];
+    for (let i = 0; i < 7; i++) {
+      ROOMS.push({ lv: k, x0: cut[i], x1: cut[i + 1], z0: -EZ, z1: -R1, n: 'N' + (i + 1) });
+      ROOMS.push({ lv: k, x0: cut[i], x1: cut[i + 1], z0: R1, z1: EZ, n: 'S' + (i + 1) });
+    }
     for (const r of [
-      { x0: -E, x1: -3.9, z0: -E, z1: -R1, n: 'NO' },
-      { x0: -3.9, x1: 3.9, z0: -E, z1: -R1, n: 'N' },
-      { x0: 3.9, x1: E, z0: -E, z1: -R1, n: 'NE' },
-      { x0: -E, x1: -3.9, z0: R1, z1: E, n: 'SO' },
-      { x0: -3.9, x1: 3.9, z0: R1, z1: E, n: 'S' },
-      { x0: 3.9, x1: E, z0: R1, z1: E, n: 'SE' },
-      { x0: -E, x1: -R1, z0: -R1, z1: R1, n: 'O' },
-      { x0: R1, x1: E, z0: -R1, z1: 1.3, n: 'EN' },
-      { x0: R1, x1: E, z0: 1.3, z1: R1, n: 'ES' }
+      { x0: -EX, x1: -XA, z0: -R1, z1: R1, n: 'O' },
+      { x0: -XA, x1: -R1, z0: -R1, z1: R1, n: 'O2' },
+      { x0: R1, x1: XA, z0: -R1, z1: 1.3, n: 'EN' },
+      { x0: R1, x1: XA, z0: 1.3, z1: R1, n: 'ES' },
+      { x0: XA, x1: EX, z0: -R1, z1: 1.3, n: 'EN2' },
+      { x0: XA, x1: EX, z0: 1.3, z1: R1, n: 'ES2' }
     ])
       ROOMS.push(Object.assign({ lv: k }, r));
   }
@@ -286,7 +321,7 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
       wx = r.x1 - r.x0,
       wz = r.z1 - r.z0,
       wide = wx > wz;
-    const kind = r.n === 'O' ? 'bureau' : ['chambre', 'salon', 'cuisine', 'chambre', 'salon'][Math.floor(rnd() * 5)];
+    const kind = r.n === 'O' || r.n === 'O2' ? 'bureau' : ['chambre', 'salon', 'cuisine', 'chambre', 'salon'][Math.floor(rnd() * 5)];
     r.kind = kind;
     // les portes de la pièce (et ses portes-fenêtres de balcon), que les meubles évitent
     const doorPts = DOORS.concat(
@@ -358,6 +393,17 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
     [R1, 0]
   ])
     addBox(q[0] - 0.3, q[0] + 0.3, 0, G0, q[1] - 0.3, q[1] + 0.3, 1, 1, 'pilier');
+  for (const q of [
+    [-16.1, -R1],
+    [16.1, -R1],
+    [-16.1, R1],
+    [16.1, R1],
+    [-16.1, 0],
+    [16.1, 0]
+  ])
+    addBox(q[0] - 0.3, q[0] + 0.3, 0, G0, q[1] - 0.3, q[1] + 0.3, 1, 1, 'pilier');
+  addBox(-22, -17, 0, 1.05, -10.4, -9.6, 0, 1, 'comptoir');
+  addBox(17, 22, 0, 1.05, 9.6, 10.4, 0, 1, 'comptoir');
   addBox(-10.6, -7, 0, 1.05, -10.4, -9.6, 0, 1, 'comptoir');
   addBox(7, 10.6, 0, 1.05, 9.6, 10.4, 0, 1, 'comptoir');
   addBox(-3, 3, 0, 1.05, 9.8, 10.6, 0, 1, 'comptoir');
@@ -367,14 +413,20 @@ function faceBox(f, u0, u1, y0, y1, d0, d1, b, p, t, o) {
     [-9.8, 4.5],
     [-9.8, 9],
     [4, -9.5],
-    [-4, -9.5]
+    [-4, -9.5],
+    [-11.7, -9.5],
+    [-19.5, -9.5],
+    [11.7, 9.5],
+    [19.5, 9.5],
+    [19.6, -4.5],
+    [-19.6, 4.5]
   ])
     addBox(q[0] - 0.35, q[0] + 0.35, 0, 1.9, q[1] - 1, q[1] + 1, 1, 1, 'rayon');
   // --- balcons : tout le tour de l'immeuble aux étages BALV, garde-corps continu (et barrière invisible au-dessus) ; les coins se recouvrent
   for (let f = 0; f < 4; f++)
     for (const lv of BALV) {
       const y = LVY(lv),
-        E2 = B + BALD,
+        E2 = FHL(f) + BALD,
         a = facePt(f, -E2, 0),
         q = facePt(f, E2, BALD);
       FLOORS.push({
@@ -399,27 +451,27 @@ for (const s of SHOPS) {
   const ax = Math.abs(Math.sin(s.ry)) > 0.5;
   addBox(s.x - (ax ? 0.5 : 0.85), s.x + (ax ? 0.5 : 0.85), s.y, s.y + 1.2, s.z - (ax ? 0.85 : 0.5), s.z + (ax ? 0.85 : 0.5), 0, 1, 'shop');
 }
-// les tyroliennes (comme dans Warzone) : du bord du toit jusqu'à une passerelle qui enjambe chaque avenue, à 57 m de l'immeuble (mode fuite)
+// les tyroliennes (comme dans Warzone) : du bord du toit jusqu'à une passerelle qui enjambe la grande route nord-sud, à 57 m de l'immeuble,
+// au nord et au sud (mode fuite ; V6.0 : plus de passerelle vers l'est et l'ouest, ces rues n'existent plus)
 // ZIPS[i] : f façade, n normale, t direction le long de la façade ; a = pied du poteau sur le toit, b = pied du poteau sur la passerelle,
 // c = milieu de la passerelle ; le câble passe ZIPH au-dessus des pieds de poteau ; on y glisse dans les deux sens.
-// PASSD : distance du milieu des passerelles au centre ; PASSY : hauteur du tablier ; PASSW : demi-longueur du tablier (avenues Est et Ouest) ;
-// PASSWN : celle des passerelles de l'avenue géante nord-sud, large de 24 m (V5.8 : le tablier enjambe la chaussée et ses trottoirs, 15,1 m) ;
-// ZIPU : décalage des poteaux ; ZIPS[i].hw : la demi-longueur du tablier de cette passerelle
+// PASSD : distance du milieu des passerelles au centre ; PASSY : hauteur du tablier ; PASSWN : demi-longueur du tablier des passerelles
+// (V6.0 : la route fait 52 m de large, le tablier l'enjambe avec ses trottoirs, 54 m) ; ZIPU : décalage des poteaux ;
+// ZIPS[i].hw : la demi-longueur du tablier de cette passerelle
 const PASSD = 57.25,
   PASSY = 7,
-  PASSW = 7.5,
-  PASSWN = 15.5,
+  PASSWN = 27,
   ZIPU = 3.5,
   ZIPH = 2.4,
   ZIPS = [];
-// une passerelle par avenue : tablier, garde-corps, quatre pieds ; at(d, u) : point à d du centre le long de la normale, à u de côté
-for (let f = 0; f < 4; f++) {
+// une passerelle par bout de la route (façades nord et sud) : tablier, garde-corps, quatre pieds ; at(d, u) : point à d du centre le long de la normale, à u de côté
+for (const f of [0, 2]) {
   const n = FACES[f],
     t = [-n[1], n[0]],
     at = (d, u) => [n[0] * d + t[0] * u, n[1] * d + t[1] * u],
     ax = Math.abs(n[0]) > 0.5,
-    pw = ax ? PASSW : PASSWN;
-  const a = at(B - 1.1, ZIPU),
+    pw = PASSWN;
+  const a = at(FDI(f) - 1.1, ZIPU),
     b = at(PASSD - 0.6, ZIPU),
     c = at(PASSD, 0),
     hx = ax ? 1.25 : pw,

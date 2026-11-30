@@ -172,7 +172,7 @@ function wallDmg(S, o, dmg, x, y, z) {
 }
 // une explosion abîme les morceaux de cloison à moins de 0,8 r (dmg / 14, moins au bord), sauf derrière un autre mur
 function boomWalls(S, x, y, z, r, dmg) {
-  if (S.mode !== 'out' || Math.abs(x) > B + r || Math.abs(z) > B + r || y > H + r) return;
+  if (S.mode !== 'out' || Math.abs(x) > BX + r || Math.abs(z) > BZ + r || y > H + r) return;
   for (const o of PANELS) {
     if (o.dead) continue;
     // (qx, qy, qz) : le point du morceau le plus proche de l'explosion

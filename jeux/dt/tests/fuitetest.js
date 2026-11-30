@@ -4,7 +4,7 @@ const fs = require('fs'),
   vm = require('vm'),
   path = require('path');
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'regles.js'), 'utf8'),
-  NOMS = 'newRun,step,startDay,spawnOne,roadOpen,ROADS,SLOTS,NLV,LVY,B,H,ZT,gridBuild,atkShare,PASSWN,ZIPS,hurtZ,levelOf';
+  NOMS = 'newRun,step,startDay,spawnOne,roadOpen,ROADS,SLOTS,NLV,LVY,BX,BZ,H,ZT,gridBuild,atkShare,PASSWN,ZIPS,hurtZ,levelOf';
 function charge() {
   const c = { console };
   vm.createContext(c);
@@ -68,8 +68,8 @@ const naissances = (mode, d, n) => {
     [5, 10, 30].every(d => ouvertes(d).join() === '0,2')
   );
   T(
-    'l’avenue fait 24 m, les autres routes gardent leur largeur',
-    A.ROADS[0].w === 24 && A.ROADS[2].w === 24 && A.ROADS[1].w === 12 && A.ROADS[4].w === 5
+    'V6.0 : l’avenue fait 52 m (comme l’immeuble), les autres routes gardent leur largeur (jamais ouvertes)',
+    A.ROADS[0].w === 52 && A.ROADS[2].w === 52 && A.ROADS[0].w === 2 * A.BX && A.ROADS[1].w === 12 && A.ROADS[4].w === 5
   );
   const mur = A.SLOTS.filter(s => s.k === 'mur');
   T(
@@ -77,8 +77,8 @@ const naissances = (mode, d, n) => {
     mur.length === 8 && mur.filter(s => s.r === 0).length === 4 && mur.filter(s => s.r === 2).length === 4
   );
   T(
-    'les nids sont sur le mur de l’avenue (|x| ≤ 11 m, z = ±30)',
-    mur.every(s => Math.abs(s.x) <= 11 && Math.abs(Math.abs(s.z) - 30) < 0.5),
+    'les nids sont sur le mur de l’avenue (|x| ≤ 23 m, z = ±30)',
+    mur.every(s => Math.abs(s.x) <= 23 && Math.abs(Math.abs(s.z) - 30) < 0.5),
     mur.map(s => s.x.toFixed(1) + ',' + s.z.toFixed(1)).join(' ')
   );
   S.phase = 'day';
@@ -97,14 +97,14 @@ const naissances = (mode, d, n) => {
     par.reduce((a, b) => a + b, 0) === par[0] + par[2] && par[0] > 50 && par[2] > 50,
     par.join()
   );
-  // la passerelle de l’avenue enjambe chaussée et trottoirs (15,1 m) ; celles de l’Est et de l’Ouest gardent leur longueur
+  // la passerelle de l’avenue enjambe chaussée et trottoirs (V6.0 : 52 m + trottoirs) ; V6.0 : plus de passerelle vers l’Est ni l’Ouest
   const pn = A.ZIPS.filter(z => z.f % 2 === 0),
     pe = A.ZIPS.filter(z => z.f % 2);
   T(
-    'passerelles Nord et Sud : tablier de 31 m, ≥ chaussée + trottoirs',
-    pn.length === 2 && pn.every(z => z.hw === A.PASSWN && z.hw >= 15.1)
+    'passerelles Nord et Sud : tablier de 54 m, ≥ chaussée + trottoirs',
+    pn.length === 2 && pn.every(z => z.hw === A.PASSWN && z.hw >= 26.5)
   );
-  T('passerelles Est et Ouest : inchangées (15 m)', pe.length === 2 && pe.every(z => z.hw === 7.5));
+  T('passerelles Est et Ouest : supprimées', pe.length === 0 && A.ZIPS.length === 2);
 }
 // « Ils arrivent » : les routes d’avant
 {
@@ -117,7 +117,7 @@ const naissances = (mode, d, n) => {
   T('mode arrivent : avenues de 12 m, nids à ± 4,6 m', A.ROADS[0].w === 12 && A.SLOTS.filter(s => s.k === 'mur').length === 8);
   const r = naissances('in', 8, 200);
   T('mode arrivent : aucun attaquant', r.atk === 0, r.atk + ' sur ' + r.n);
-  T('retour au mode fuite : l’avenue géante revient', (partie('out', 1), A.ROADS[0].w === 24));
+  T('retour au mode fuite : l’avenue géante revient', (partie('out', 1), A.ROADS[0].w === 52));
 }
 
 // 2. la part d’attaquants : 25 % au jour 1, 50 % au jour 10
@@ -156,7 +156,7 @@ const naissances = (mode, d, n) => {
     if (Z.ty[i] === 3 && Z.atk[i]) mal++;
     if (Z.atk[i]) {
       nb++;
-      if (!(Z.st[i] === 3 && Z.lv[i] === 0 && Z.y[i] === 0 && Math.max(Math.abs(Z.x[i]), Math.abs(Z.z[i])) < A.B)) mal++;
+      if (!(Z.st[i] === 3 && Z.lv[i] === 0 && Z.y[i] === 0 && Math.abs(Z.x[i]) < A.BX && Math.abs(Z.z[i]) < A.BZ)) mal++;
     }
   }
   T(

@@ -180,7 +180,7 @@ function climbSpot(S) {
   let f = 0,
     out = -1e9;
   for (let k = 0; k < 4; k++) {
-    const v = FACES[k][0] * p.x + FACES[k][1] * p.z - B;
+    const v = FACES[k][0] * p.x + FACES[k][1] * p.z - FDI(k);
     if (v > out) {
       out = v;
       f = k;
@@ -188,11 +188,11 @@ function climbSpot(S) {
   }
   const n = FACES[f],
     t = [-n[1], n[0]],
-    E = B + BALD - 0.7,
+    E = FHL(f) + BALD - 0.7,
     u = Math.max(-E, Math.min(E, t[0] * p.x + t[1] * p.z)),
     facing = -(n[0] * Math.sin(p.yaw) + n[1] * Math.cos(p.yaw)),
     pitch = p.pitch;
-  const at = (d, y) => [n[0] * (B + d) + t[0] * u, y, n[1] * (B + d) + t[1] * u];
+  const at = (d, y) => [n[0] * (FDI(f) + d) + t[0] * u, y, n[1] * (FDI(f) + d) + t[1] * u];
   const balIdx = BALV.findIndex(l => Math.abs(p.y - LVY(l)) < 0.3),
     last = BALV.length - 1,
     y = p.y;
@@ -314,7 +314,7 @@ function grappinVise(S) {
   if (!box && !pass && !sol) return null; // rien à attraper dans la portée
   const hit = [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t];
   // un plafond dans l'immeuble (le dessous d'une boîte) : le crochet n'y tient pas ; dehors (le dessous d'un balcon), il passe par-dessus
-  if (box && d[1] > 0 && hit[1] <= box.y0 + 0.03 && Math.abs(hit[0]) < B && Math.abs(hit[2]) < B) return null;
+  if (box && d[1] > 0 && hit[1] <= box.y0 + 0.03 && Math.abs(hit[0]) < BX && Math.abs(hit[2]) < BZ) return null;
   if (t < 2) return null; // trop près
   const h = Math.hypot(d[0], d[2]) || 1,
     ux = d[0] / h,
@@ -344,7 +344,7 @@ function grappinVise(S) {
   } else if (pass && land[1] > p.y + 0.5) P.push([land[0], land[1] + 0.7, land[2]]);
   P.push(land);
   // le nom de l'arrivée (étiquette sous le viseur)
-  const dedans = Math.abs(land[0]) < B && Math.abs(land[2]) < B,
+  const dedans = Math.abs(land[0]) < BX && Math.abs(land[2]) < BZ,
     lv = LVY(NLV) - land[1] < 0.1 ? NLV : [0, 1, 2, 3, 4].find(k => Math.abs(LVY(k) - land[1]) < 0.1);
   const n = pass
     ? 'la passerelle'

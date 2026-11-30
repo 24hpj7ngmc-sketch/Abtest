@@ -55,7 +55,7 @@ function useOnde(S) {
       const dx = Z.x[i],
         dz = Z.z[i],
         l = Math.hypot(dx, dz);
-      if (l < B + 8 + 5 * pw) {
+      if (l < bordDir(dx, dz, 0) + 8 + 5 * pw) {
         const k = (6 + 3 * pw) / Math.max(l, 1);
         Z.x[i] += dx * k * 0.5;
         Z.z[i] += dz * k * 0.5;
@@ -92,7 +92,7 @@ function useAir(S) {
     ux = dx / l,
     uz = dz / l;
   for (let k = 0; k < P.air.n; k++) {
-    const along = Math.max(B + 4, l - 10) + k * 5.5;
+    const along = Math.max(bordDir(ux, uz, 0) + 4, l - 10) + k * 5.5;
     S.bombs.push({ x: ux * along + (S.rnd() - 0.5) * 4, z: uz * along + (S.rnd() - 0.5) * 4, t: 1.1 + k * 0.13 });
   }
   S.ev.push({ k: 'jet', x: ux * l, z: uz * l });

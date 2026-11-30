@@ -58,7 +58,7 @@ const path = require('path');
         bd = 1e9;
       for (let q = 0; q < S.nAct; q++) {
         const i = S.act[q];
-        if (Z.st[i] !== 1 || Math.max(Math.abs(Z.x[i]), Math.abs(Z.z[i])) < B + BALD + 4) continue;
+        if (Z.st[i] !== 1 || Math.max(Math.abs(Z.x[i]) - BX, Math.abs(Z.z[i]) - BZ) < BALD + 4) continue;
         const d = Math.hypot(Z.x[i] - cx, Z.z[i] - cz);
         if (d < bd) {
           bd = d;
@@ -87,7 +87,7 @@ const path = require('path');
         if (S.ev.length > 4000) S.ev.length = 0;
       }
       S.ev.length = 0;
-      Object.assign(S.p, { x: 0, y: H, z: -B + 0.8, yaw: 0, pitch: -0.4, vx: 0, vz: 0, vy: 0 });
+      Object.assign(S.p, { x: 0, y: H, z: -BZ + 0.8, yaw: 0, pitch: -0.4, vx: 0, vz: 0, vy: 0 });
       return S.nAct;
     };
     // rassemble 10 zombies dehors autour de (x, z), au sol (une foule à portée du sort)

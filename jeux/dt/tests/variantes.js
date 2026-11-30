@@ -17,7 +17,7 @@ const {chromium}=require('playwright');const path=require('path');
     window.__setup=(day,sec,seed)=>{const s=__dt.save;s.runs=5;s.runsOut=5;s.mode='out';s.hero='feu';s.weap='fusil';s.layout={};__dt.newGame(day);running=false;const S=__dt.S;S.rnd=mkRng(seed||777);S.god=true;__dt.startDay(S);
       document.getElementById('big').style.display='none';
       for(let i=0;i<30*sec;i++){step(S,1/30,{f:0,r:0,yaw:0,pitch:0});if(S.ev.length>4000)S.ev.length=0;}S.ev.length=0;if(!sec)S.toSpawn=0;   // sec = 0 : personne d'autre ne sort
-      Object.assign(S.p,{x:0,y:H,z:-B+.8,yaw:0,pitch:-.4,vx:0,vz:0,vy:0});return S.nAct;};
+      Object.assign(S.p,{x:0,y:H,z:-BZ+.8,yaw:0,pitch:-.4,vx:0,vz:0,vy:0});return S.nAct;};
     // un zombie de type ty, dehors, qui marche vers le bout de l'avenue nord (r = 0) ; yaw donné ou vers le nord
     window.__put=(ty,x,z,yaw)=>{const S=__dt.S,Z=S.z;S.devTy=ty;S.toSpawn++;if(!spawnOne(S)){delete S.devTy;return -1;}delete S.devTy;const i=S.act[S.nAct-1];
       Z.x[i]=x;Z.z[i]=z;Z.y[i]=0;Z.st[i]=1;Z.inv[i]=0;Z.road[i]=0;Z.off[i]=x;Z.wp[i]=0;Z.yaw[i]=yaw===undefined?Math.PI:yaw;Z.hp[i]=Z.hm[i]=1e9;return i;};
@@ -60,7 +60,7 @@ const {chromium}=require('playwright');const path=require('path');
   const toit=await p.evaluate(()=>{window.__cam=null;const n0=__setup(5,22,5);const S=__dt.S,Z=S.z;
     const P=[[4,-5,-27],[4,6,-36],[5,-2,-31],[5,7,-26],[6,3,-29],[6,-8,-37],[7,-4,-40],[7,2,-24]];for(const q of P)__put(q[0],q[1],q[2]);
     for(let q=0;q<S.nAct;q++){const i=S.act[q];Z.hcd[i]=Math.max(Z.hcd[i],30);}   // pas de cri pendant cette capture
-    Object.assign(S.p,{x:0,y:H,z:-B+.8,yaw:0,pitch:-.82});__adv(12,true);let out=0;for(let q=0;q<S.nAct;q++)if(Z.st[S.act[q]]===1)out++;
+    Object.assign(S.p,{x:0,y:H,z:-BZ+.8,yaw:0,pitch:-.82});__adv(12,true);let out=0;for(let q=0;q<S.nAct;q++)if(Z.st[S.act[q]]===1)out++;
     const o={zombies:out};for(const k of'efgh')o[k]=['w0','w1','w2','c0','c1'].reduce((s,p)=>s+G.z[k+p].n,0);return o;});
   await shot('116-variantes-toit');T('du toit : les 8 variantes dessinées au milieu de la foule',toit.e>=2&&toit.f>=2&&toit.g>=2&&toit.h>=2,JSON.stringify(toit));
   // ---------------------------------------------------------------- 117 : le cri du hurleur (onde, zombies pressés : yeux rouges, traînées), vu du toit
@@ -68,7 +68,7 @@ const {chromium}=require('playwright');const path=require('path');
     const near=[];for(let k=0;k<16;k++){const a=R()*6.283,d=2+R()*8;near.push(__put(k%5?0:1,hx+Math.cos(a)*d,hz+Math.sin(a)*d));}
     for(let k=0;k<8;k++){const a=R()*6.283,d=15+R()*6;__put(0,hx+Math.cos(a)*d,hz+Math.sin(a)*d*.6);}
     for(let q=0;q<S.nAct;q++){const i=S.act[q];Z.ph[i]=R()*6;Z.hcd[i]=i===h?.01:30;}
-    Object.assign(S.p,{x:0,y:H,z:-B+.8,yaw:0,pitch:-.82});gridBuild(S);let ev=0;step(S,1/30,{f:0,r:0,yaw:0,pitch:-.82});for(const e of S.ev)if(e.k==='hurle')ev++;
+    Object.assign(S.p,{x:0,y:H,z:-BZ+.8,yaw:0,pitch:-.82});gridBuild(S);let ev=0;step(S,1/30,{f:0,r:0,yaw:0,pitch:-.82});for(const e of S.ev)if(e.k==='hurle')ev++;
     events();gfxFrame(S,1/30,__V);__adv(8,true);
     const hs=near.filter(i=>Z.hst[i]>0).length,rv=ZV.rings.filter(w=>w.m.visible).length,r=ZV.rings.find(w=>w.m.visible);
     return{ev,hs,near:near.length,rings:rv,r:r?r.m.scale.x:0,eye:ZV.eye.n,trail:ZV.trail.n,flash:G.flash.filter(f=>f.m.visible).length};});
@@ -83,7 +83,7 @@ const {chromium}=require('playwright');const path=require('path');
   const cap=await p.evaluate(()=>{const S=__dt.S,Z=S.z;for(let k=0;k<300;k++)__put(0,(k%20)*1.2-12,-20-Math.floor(k/20)*1.2);for(let q=0;q<S.nAct;q++)Z.hst[S.act[q]]=3;__adv(1,false,false);return{eye:ZV.eye.n,trail:ZV.trail.n,max:ZVN};});
   T('yeux et traînées plafonnés',cap.eye<=cap.max.eye&&cap.trail<=cap.max.trail,JSON.stringify(cap));
   // ---------------------------------------------------------------- 118 : le porteur (or qui tombe du sac), puis sa mort : gerbe de billets
-  const por=await p.evaluate(()=>{__setup(5,0,13);const S=__dt.S,Z=S.z,i=__put(6,-1,-24);Object.assign(S.p,{x:0,y:H,z:-B+.8,yaw:0,pitch:-.82});
+  const por=await p.evaluate(()=>{__setup(5,0,13);const S=__dt.S,Z=S.z,i=__put(6,-1,-24);Object.assign(S.p,{x:0,y:H,z:-BZ+.8,yaw:0,pitch:-.82});
     let mx=0,gl=0;for(let k=0;k<60;k++){__adv(1,false);mx=Math.max(mx,G.P.gold.n);gl=Math.max(gl,ZV.glint.n);}const vivant={or:mx,billets:G.P.bill.n,reflet:gl};
     Z.hp[i]=1;const x=Z.x[i],z=Z.z[i];hurtZ(S,i,5,'p');let pk=0;for(const e of S.ev)if(e.k==='pkill')pk=e.c;__adv(1,false);const b0=G.P.bill.n;__adv(10,true);
     window.__cam={x:x+4.5,y:5,z:z-6.5,yaw:Math.atan2(4.5,-6.5),pitch:-.45};__adv(1,true,false);

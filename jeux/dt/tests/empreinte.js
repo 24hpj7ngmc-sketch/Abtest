@@ -6,7 +6,7 @@ const fs=require('fs'),vm=require('vm'),path=require('path');
 const RACINE=path.join(__dirname,'..');
 const src=fs.existsSync(path.join(RACINE,'regles.js'))?fs.readFileSync(path.join(RACINE,'regles.js'),'utf8'):fs.readFileSync(path.join(RACINE,'immeuble.js'),'utf8')+fs.readFileSync(path.join(RACINE,'sim.js'),'utf8');
 function charge(){const c={Math,console,Float32Array,Uint8Array,Int32Array,Int16Array,Uint16Array,Object,JSON,Array,Set};vm.createContext(c);
-  vm.runInContext(src+';this.A={newRun,step,startDay,useHeroSkill,useHeroUlt,H,B,LVY,BALV,NODES,derive};',c);return c.A;}
+  vm.runInContext(src+';this.A={newRun,step,startDay,useHeroSkill,useHeroUlt,H,BX,BZ,LVY,BALV,NODES,derive};',c);return c.A;}
 const r4=v=>Math.round(v*1e4)/1e4;
 function resume(S){const Z=S.z,o={jour:S.day,phase:S.phase,act:S.nAct,tues:S.kills,fuyards:S.escaped,ville:r4(S.city||0),argent:r4(S.save.cash||0),
     p:[r4(S.p.x),r4(S.p.y),r4(S.p.z),r4(S.p.hp)],tur:(S.tur||[]).map(t=>r4(t.hp||0)).join(','),ult:r4(S.ult||0)};
@@ -16,7 +16,7 @@ function resume(S){const Z=S.z,o={jour:S.day,phase:S.phase,act:S.nAct,tues:S.kil
 // une partie : graine fixe, le joueur au bord du toit nord tourne lentement et tire sans arrêt ; compétence / ultime de temps en temps
 function partie(nom,save,jour,secondes,opts){const A=charge(),S=A.newRun(Object.assign({cash:0,lv:{root:1},layout:{4:'mg',0:'mg'}},save),jour,1234);S.god=true;
   if(opts&&opts.arbre)for(const n of A.NODES)S.save.lv[n.id]=n.max;if(opts&&opts.arbre){S.P=A.derive(S.save.lv);}
-  A.startDay(S);const ev={};let t=0,k=0;Object.assign(S.p,{x:2,z:-A.B+1,y:A.H});
+  A.startDay(S);const ev={};let t=0,k=0;Object.assign(S.p,{x:2,z:-A.BZ+1,y:A.H});
   while(t<secondes){const yaw=Math.sin(t*.37)*.9,pitch=-.45-.15*Math.sin(t*.23);S.p.yaw=yaw;S.p.pitch=pitch;
     if(S.hero&&k%90===0){S.hab=0;A.useHeroSkill(S);}if(S.hero&&k%300===150){S.ult=1;A.useHeroUlt(S);}
     A.step(S,1/30,{f:k%200<40?.6:0,r:0,yaw,pitch,fire:true,sprint:false});for(const e of S.ev)ev[e.k]=(ev[e.k]||0)+1;S.ev.length=0;t+=1/30;k++;}
