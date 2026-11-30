@@ -3,6 +3,12 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-11-30 — Le requin N° 5 passe du violet au marron
+- **Ce qui a changé** : à la demande du dessinateur (« change la couleur du violet par un marron »), dans `requin.six`, le N° 5 prend une palette marron (`main` 0x8e5a2e) au lieu du violet. Les autres ne changent pas : 1 bleu, 2 rouge-orangé, 3 vert, 4 jaune, 6 gris.
+- **Fichiers** : `dessin/modeles/lobby/requin-six.js`, pages fabriquées `dessin/index.html`.
+- **Captures** : `requin-six-couleurs-marron.png` (envoyée au dessinateur).
+- **Jeu** : rien de touché.
+
 ## 2026-11-30 — Six requins de six couleurs
 - **Ce qui a changé** : à la demande du dessinateur (« qu'on ajoute d'autres couleurs pour les 5 autres requins »), dans `requin.six`, le N° 1 garde les couleurs de l'eau et les N° 2 à 6 prennent chacun une palette : 2 feu (rouge-orangé), 3 bois (vert), 4 elec (jaune), 5 violet, 6 gris (palettes à part, même forme que `K.EL`). La flaque et les gouttes restent bleues (de l'eau) ; le cel shading, les yeux blanc pur et la forme ne changent pas. Les couleurs sont dans `MODELS['requin.six'].teintes`.
 - **Modèles** : `requin.js` accepte `ctx.palette` (d'autres couleurs `{ main, dark, deep, light, glow }`, sinon `K.EL[ctx.el]` ou l'eau ; sa flaque prend toujours les couleurs de l'eau, même résultat pour le requin d'origine). `requin-lisse.js` garde ses congés par forme, sans compter les couleurs (`palette`, `el`, `P` hors de la clé), et colore chaque congé d'après sa forme dans le requin demandé (même hauteur dans le dégradé) : les six se calculent une seule fois.

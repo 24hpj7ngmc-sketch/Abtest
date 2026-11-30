@@ -4,7 +4,8 @@
 // lissées (requin-lisse.js). Dans l'Atelier, ils s'ouvrent côte à côte (bouton « Tous ») ; les boutons 1 à 6 en montrent
 // un seul, et le mode Retoucher retouche chaque exemplaire à part (une retouche vise un numéro).
 // Puis (« qu'on ajoute d'autres couleurs pour les 5 autres requins ») : le N° 1 garde les couleurs de l'eau, les N° 2 à 6
-// prennent chacun une autre palette (teintes ci-dessous, même forme que K.EL : main, dark, deep, light, glow).
+// prennent chacun une autre palette (teintes ci-dessous, même forme que K.EL : main, dark, deep, light, glow) ; le N° 5,
+// d'abord violet, est passé au marron à sa demande.
 // Les congés ne sont calculés qu'une fois pour les six (même forme ; seules les couleurs changent).
 // =====================================================================================================================
 MODELS['requin.six'] = ctx => {
@@ -25,6 +26,7 @@ MODELS['requin.six'].teintes = [
   'feu',
   'bois',
   'elec',
-  { main: 0xa070ff, dark: 0x5a35b0, deep: 0x2b1757, light: 0xcfb3ff, glow: 0xf1e8ff },
+  // N° 5 : marron (à la place du violet, demandé le 30/11)
+  { main: 0x8e5a2e, dark: 0x5b3519, deep: 0x2e1a0c, light: 0xc4925e, glow: 0xf2dcbf },
   { main: 0x8c9cab, dark: 0x4b5866, deep: 0x232b34, light: 0xc9d3dc, glow: 0xf2f5f8 }
 ];
