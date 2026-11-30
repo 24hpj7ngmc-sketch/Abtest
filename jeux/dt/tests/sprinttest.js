@@ -14,10 +14,11 @@ const {chromium}=require('playwright');const path=require('path');
     return {v:(t1[0]-t0[0])/(t1[1]-t0[1]),cls:t1[2],crouch:t1[3],allume:t1[4]&&!apres};};
   let r=await run([[0,20],[0,30]],600);T('à mi-course : on marche',r.v>2&&r.v<4.4&&!r.cls,r.v.toFixed(2)+' m/s');
   T('V4.5 : le joystick s\'allume sous le pouce et s\'éteint quand il part',r.allume,String(r.allume));
-  r=await run([[0,20],[0,40]],600);T('poussé presque à fond : on court',r.v>6.3&&r.cls==='sprint',r.v.toFixed(2)+' m/s');
-  r=await run([[0,20],[0,44],[0,30]],600);T('le pouce revient un peu : on court toujours',r.v>7&&r.cls==='sprint',r.v.toFixed(2)+' m/s');
-  r=await run([[0,44]],600,async()=>{const s=await p.$('#bSneak');const bb=await s.boundingBox();await touch('touchStart',[{x:bb.x+bb.width/2,y:bb.y+bb.height/2,id:5}]);await touch('touchEnd',[]);await p.waitForTimeout(150);});
-  T('accroupi (Sneak) puis poussé à fond : il se relève et court',r.v>7&&!r.crouch,r.v.toFixed(2)+' m/s, accroupi '+r.crouch);
+  r=await run([[0,20],[0,48]],1300);T('V6.4 poussé à fond (plus de 0,96, comme au lobby) : on court après 0,3 s',r.v>5.5&&r.cls==='sprint',r.v.toFixed(2)+' m/s');
+  r=await run([[0,20],[0,40]],600);T('V6.4 poussé presque à fond (0,9) : on marche seulement',r.v>3&&r.v<4.4&&!r.cls,r.v.toFixed(2)+' m/s');
+  r=await run([[0,20],[0,48],[0,30]],600);T('V6.4 le pouce revient en dessous de 0,96 : on repasse à la marche (comme au lobby)',r.v>2&&r.v<4.4&&!r.cls,r.v.toFixed(2)+' m/s');
+  r=await run([[0,48]],1300,async()=>{const s=await p.$('#bSneak');const bb=await s.boundingBox();await touch('touchStart',[{x:bb.x+bb.width/2,y:bb.y+bb.height/2,id:5}]);await touch('touchEnd',[]);await p.waitForTimeout(150);});
+  T('accroupi (Sneak) puis poussé à fond : il se relève et court',r.v>4.8&&!r.crouch,r.v.toFixed(2)+' m/s, accroupi '+r.crouch);
   // captures : marche, départ du sprint (le coup), sprint établi
   await p.evaluate(()=>{Object.assign(__dt.S.p,{x:-11,z:-11.5,y:LVY(5),yaw:-Math.PI/2,pitch:-.1});});
   await touch('touchStart',[{x:120,y:250,id:3}]);await touch('touchMove',[{x:120,y:225,id:3}]);await p.waitForTimeout(700);await p.screenshot({path:'shots/80-marche.png'});

@@ -17,11 +17,12 @@ const REGLES_VITE = [
   'v47regles',
   'v48regles',
   'v49regles',
-  'v56regles'
+  'v56regles',
+  'deplacement'
 ];
 const REGLES_PLUS = ['v15test', 'baltest', 'insidetest', 'multiregles'];
 // dans la page de test (Chromium + moteur d'aperçu) : d'abord ceux de la série rapide
-const PAGE_VITE = ['lobbytest', 'athtest', 'reprisetest', 'retraitstest', 'multitest'];
+const PAGE_VITE = ['lobbytest', 'athtest', 'reprisetest', 'retraitstest', 'multitest', 'multiagreable'];
 const PAGE_PLUS = [
   'v15ui',
   'armes2',

@@ -2,6 +2,9 @@
 
 Ce fichier garde tout ce qui n'a plus besoin d'être lu pour travailler : l'historique version par version (ex-`NOTES.md`, V1.0 à V6.2, avec les mots de Frédéric), l'essentiel des anciens documents de branchement (passation du 20/11 à Claude Fable 5.2, plan de branchement, contrat de nettoyage V4.0, contrat V1.5). `NOTES.md` est la fiche courte à lire d'abord. Les fichiers d'origine (`PASSATION.md`, `BRANCHEMENT.md`, `CONTRAT-NETTOYAGE.md`) restent dans l'historique git.
 
+## V6.4 (30/11/2026)
+Multi agréable, phase 2 (demande de Frédéric : « le système de marche / déplacement / saut doit être identique partout », choix « Même façon, vitesse du toit ») : déplacement commun `MARCHE` (sans élan, sprint au joystick tenu à fond, saut auto activé par défaut), pseudos toujours affichés, pings (Danger, Attaque, Repli, Aide, J'arrive, Ici), joueurs démarqués sur la mini-carte et la grande carte. Détails dans `NOTES.md` ; contrat dans `LOBBY.md` (`opts.sautAuto`, champ facultatif `p.pg`).
+
 ## V6.3 (30/11/2026)
 Retraits choisis par Frédéric : bouton « Règles » du haut à droite, « Continuer sans fin » et record « Sans fin » (ligne « Et après » des règles aussi) ; ligne « Mode dev » de la carte cachée au lobby tant que `opts.devOk` n'est pas vrai (`DernierToit.accepte` gagne `'devOk'`).
 

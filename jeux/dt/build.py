@@ -14,7 +14,8 @@ def lit(dossier):
     return '\n'.join(open(os.path.join(dossier,n)).read().rstrip('\n') for n in noms)
 kit=open('gfx/kit.js').read().replace("if(typeof module!=='undefined')module.exports=K;","")
 gfx='\n'.join([strip(kit).strip(),'const MODELS={};',strip(open('gfx/models/shared.js').read()).strip(),strip(open('gfx/models/mains.js').read()).strip(),strip(open('gfx/models/braise.js').read()).strip(),strip(open('gfx/models/roc.js').read()).strip(),strip(open('gfx/models/sylve.js').read()).strip(),strip(open('gfx/models/volt.js').read()).strip(),strip(open('gfx/models/ondine.js').read()).strip(),strip(open('gfx/models/zephyr.js').read()).strip(),strip(open('gfx/models/toit.js').read()).strip(),strip(open('gfx/models/pnj.js').read()).strip(),open('gfx/photos.js').read().strip()])
-regles=lit('regles')
+# V6.4 : le déplacement commun (copie de atelier/commun/marche.js, refaite par communs.sh) est collé AVANT les règles : playerStep l'appelle (et les tests Node aussi)
+regles=open('interface/marche.js').read().rstrip('\n')+'\n'+lit('regles')
 open('regles.js','w').write(regles+'\n')
 h=open('interface/page.html').read()
 parts=[('/*@GFX@*/',gfx),('/*@SIM@*/',regles),('/*@SOUND@*/',lit('sons')),('/*@SCENE@*/',lit('affichage'))]

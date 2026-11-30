@@ -34,7 +34,12 @@ const MULTI = (() => {
     gDernier: null,
     gNeuf: null,
     pubT: 0,
-    tirT: 0
+    tirT: 0,
+    // V6.4 : mes pings (pgN : numéro du dernier, pg : le ping publié, pgT : son heure) et ceux à montrer (pgL : { id, auteur, nom, type, x, y, z, t0 })
+    pgN: 0,
+    pg: null,
+    pgT: 0,
+    pgL: []
   };
 })();
 // un nom affichable : lettres, chiffres, espace, tiret ; 12 caractères au plus (« Joueur » si rien ne reste)
@@ -115,7 +120,9 @@ function etatPropre(d) {
       // V6.1 : l'argent qu'il a versé à la caisse de l'hôte depuis l'ouverture du jeu (cumulé, invité)
       V: Math.round(mNb(p.V, 0, 1e12, 0)),
       B,
-      A
+      A,
+      // V6.4 : son ping (même forme qu'au lobby : { n, t, x, y, z }), ou rien
+      pg: pingPropre(p.pg)
     },
     g: typeof d.g === 'string' && d.g.length <= MULTI.max ? d.g : null,
     // V6.1 : l'arbre de l'hôte (arbreCode) et sa caisse
@@ -129,6 +136,20 @@ function etatPropre(d) {
         : null;
     })()
   };
+}
+// V6.4 : un ping reçu, vérifié (rien n'est de confiance) : n entier, type connu du module ATH, x, y, z nombres finis de moins de 2000 ; sinon null
+function pingPropre(g) {
+  if (!g || typeof g !== 'object' || !Number.isInteger(g.n) || g.n < 0 || g.n > 1e9) return null;
+  if (typeof g.t !== 'string' || g.t.length > 12 || !Object.prototype.hasOwnProperty.call(ATH.PINGS, g.t)) return null;
+  if (![g.x, g.y, g.z].every(v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 2000)) return null;
+  return { n: g.n, t: g.t, x: g.x, y: g.y, z: g.z };
+}
+// un nouveau ping d'un autre joueur (numéro jamais vu de lui) : ajouté à ceux qu'on montre (12 au plus)
+function multiPingRecu(j, g) {
+  if (!g || j.pgVu === g.n) return;
+  j.pgVu = g.n;
+  MULTI.pgL.push({ id: j.id + ':' + g.n, auteur: String(j.id), nom: j.nom, type: g.t, x: g.x, y: g.y, z: g.z, t0: performance.now() });
+  while (MULTI.pgL.length > 12) MULTI.pgL.shift();
 }
 // l'hôte : le plus petit depuis, à égalité le plus petit id (en texte)
 function multiHoteId() {
@@ -171,11 +192,13 @@ function multiPairs(liste, moi) {
     if (etat) {
       j.etat = etat;
       j.dernier = performance.now();
+      multiPingRecu(j, etat.p.pg);
     }
   }
   for (const [id, j] of MULTI.pairs)
     if (!vus.has(id)) {
       MULTI.pairs.delete(id);
+      MULTI.pgL = MULTI.pgL.filter(o => o.auteur !== String(id));
       partis.push(j);
     }
   // le rôle
@@ -491,6 +514,9 @@ function multiPublie() {
     k: S.runKills | 0,
     A
   };
+  // V6.4 : mon ping, gardé 7 s (champ facultatif : une version plus ancienne l'ignore)
+  if (MULTI.pg && performance.now() - MULTI.pgT < PG_DUREE) P.pg = MULTI.pg;
+  else MULTI.pg = null;
   // ma Répulsion de Soigneuse, 3 s après son lancement (regles/voies.js : bouclierMaree)
   if (S.mBouc && S.t - S.mBoucT < 3) P.B = S.mBouc;
   // V4.6 : l'invité publie son plan de tourelles et ses niveaux de tourelles : l'hôte pose ses tourelles et les fait tirer pour lui
@@ -578,3 +604,131 @@ function joueursDistants() {
   return r;
 }
 // (le compteur « 3 sur le toit » est une stat du bandeau du modèle commun ATH : athEcran, hud.js)
+
+// ---------------------------------------------------------------- V6.4 : le multi agréable (pseudos, pings, joueurs démarqués sur les cartes)
+// Le module commun ATH fait l'affichage (ath.pseudos, ath.pings, ath.multi, ATH.dessineJoueurs) ; ici : les couleurs, la projection, le point d'un ping.
+const PG_DUREE = 7000; // un ping reste dans l'état publié 7 s (comme au lobby)
+const PGCOL = ['#ff6a3d', '#3fa9ff', '#5fd068', '#ffd93b', '#c58aff', '#ff7ac6'];
+const couleurHeros = h => (HEROS[h] ? HEROS[h].c : '#cfe');
+// la couleur de chacun (id → couleur) : celle de son héros ; si deux joueurs ont la même, une couleur par joueur (comme lobJoueurs du lobby : moi d'abord, puis les autres par id)
+function multiCouleurs() {
+  const L = [{ id: 'moi', c: couleurHeros(S && S.hero ? elH(S) : '') }];
+  for (const id of [...MULTI.pairs.keys()].sort()) {
+    const j = MULTI.pairs.get(id);
+    L.push({ id, c: couleurHeros(j.etat && HEROS[j.etat.p.eh] ? j.etat.p.eh : j.heros) });
+  }
+  const n = {};
+  for (const q of L) n[q.c] = (n[q.c] || 0) + 1;
+  const r = {};
+  L.forEach((q, i) => {
+    r[q.id] = n[q.c] > 1 && i > 0 ? PGCOL[i % PGCOL.length] : q.c;
+  });
+  return r;
+}
+// un point du monde → l'écran du module (repère de ath.taille() : w × h) : { sx, sy, dist, derriere } ; derrière la caméra, projection brute en miroir (le module la remet à l'endroit)
+function multiProj(x, y, z, w, h) {
+  const c = camera.position,
+    vx = x - c.x,
+    vy = y - c.y,
+    vz = z - c.z,
+    cy = Math.cos(camera.rotation.y),
+    sy = Math.sin(camera.rotation.y),
+    cp = Math.cos(camera.rotation.x),
+    sp = Math.sin(camera.rotation.x),
+    x1 = vx * cy - vz * sy,
+    z1 = vx * sy + vz * cy,
+    y2 = vy * cp + z1 * sp,
+    z2 = -vy * sp + z1 * cp,
+    dist = Math.hypot(vx, vy, vz);
+  if (z2 < -0.1) {
+    const f = Math.tan((camera.fov * Math.PI) / 360);
+    return { sx: (w / 2) * (1 + x1 / (-z2 * f * (w / h))), sy: (h / 2) * (1 - y2 / (-z2 * f)), dist, derriere: false };
+  }
+  return { sx: w / 2 - x1 * 100, sy: h / 2 + y2 * 100, dist, derriere: true };
+}
+// le point visé par un ping : le viseur envoie un rayon de 60 m (murs et caisses, défenses, sol) ; rien touché : un point à 40 m devant ; « Aide » : ma position
+function multiPingPoint(type) {
+  const p = S.p;
+  if (type === 'aide') return [p.x, p.y, p.z];
+  const o = eyeP(p),
+    d = viewDir(p);
+  let best = 60,
+    pt = null;
+  const mur = rayWall(o[0], o[1], o[2], d[0], d[1], d[2], 60);
+  if (mur < best) {
+    best = mur;
+    pt = [o[0] + d[0] * mur, o[1] + d[1] * mur, o[2] + d[2] * mur];
+  }
+  for (const t of S.tur) {
+    const sl = SLOTS[t.slot];
+    if (!sl) continue;
+    const vx = t.x - o[0],
+      vy = sl.y + 0.6 - o[1],
+      vz = t.z - o[2],
+      k = vx * d[0] + vy * d[1] + vz * d[2];
+    if (k > 0 && k < best && Math.hypot(vx - d[0] * k, vy - d[1] * k, vz - d[2] * k) < 0.9) {
+      best = k;
+      pt = [t.x, sl.y, t.z];
+    }
+  }
+  for (let t = 0.5; t < best; t += 0.5) {
+    const x = o[0] + d[0] * t,
+      y = o[1] + d[1] * t,
+      z = o[2] + d[2] * t,
+      g = floorAt(x, z, y + 0.3);
+    if (y <= g) {
+      pt = [x, g, z];
+      break;
+    }
+  }
+  if (pt) return pt;
+  const h = Math.hypot(d[0], d[2]) || 1;
+  return [o[0] + (d[0] / h) * 40, Math.max(0, o[1] + d[1] * 40), o[2] + (d[2] / h) * 40];
+}
+// le module ATH a décidé d'envoyer un ping (toucher : Ici ; roue : les autres) : il part dans mon état publié (p.pg) et je me le montre aussi
+function multiPing(type) {
+  if (!MULTI.actif || !MULTI.pairs.size || !S || !Object.prototype.hasOwnProperty.call(ATH.PINGS, type)) return;
+  const q = multiPingPoint(type).map(v => Math.round(v * 10) / 10),
+    now = performance.now();
+  MULTI.pgN++;
+  MULTI.pg = { n: MULTI.pgN, t: type, x: q[0], y: q[1], z: q[2] };
+  MULTI.pgT = now;
+  MULTI.pgL.push({ id: 'moi:' + MULTI.pgN, auteur: 'moi', nom: MULTI.moi.nom, type, x: q[0], y: q[1], z: q[2], t0: now });
+  while (MULTI.pgL.length > 12) MULTI.pgL.shift();
+}
+// la liste des joueurs pour les cartes (ATH.dessineJoueurs) et les pings : moi (partie.p) puis les autres
+function multiCarte(partie) {
+  const col = MULTI.actif ? multiCouleurs() : { moi: '#fff' },
+    p = partie.p,
+    joueurs = [{ id: 'moi', nom: MULTI.moi.nom, moi: true, couleur: col.moi, x: p.x, y: p.z, cap: -p.yaw - Math.PI / 2 }],
+    pings = [];
+  if (MULTI.actif) {
+    for (const j of joueursDistants())
+      joueurs.push({ id: j.id, nom: j.nom, couleur: col[j.id], x: j.x, y: j.z, cap: -j.yaw - Math.PI / 2 });
+    const now = performance.now();
+    for (const o of MULTI.pgL) if (now - o.t0 < PG_DUREE) pings.push({ type: o.type, x: o.x, y: o.z });
+  }
+  return { joueurs, pings };
+}
+// à chaque image, après l'affichage 3D (la caméra est à jour) : le bouton Ping (seulement s'il y a un autre joueur), les pseudos toujours affichés, les pings
+function multiEcran() {
+  const on = MULTI.actif && MULTI.pairs.size > 0 && !!S;
+  ath.multi(on);
+  if (!on || !running || ov()) {
+    ath.pseudos([]);
+    ath.pings([]);
+    return;
+  }
+  const T = ath.taille(),
+    col = multiCouleurs(),
+    now = performance.now();
+  ath.pseudos(
+    joueursDistants().map(j =>
+      Object.assign({ id: j.id, nom: j.nom, couleur: col[j.id] }, multiProj(j.x, j.y + (j.aTerre ? 0.8 : 2.1), j.z, T.w, T.h))
+    )
+  );
+  MULTI.pgL = MULTI.pgL.filter(o => now - o.t0 < PG_DUREE + 500);
+  ath.pings(
+    MULTI.pgL.map(o => Object.assign({ id: o.id, auteur: o.auteur, nom: o.nom, type: o.type }, multiProj(o.x, o.y + 0.6, o.z, T.w, T.h)))
+  );
+}
