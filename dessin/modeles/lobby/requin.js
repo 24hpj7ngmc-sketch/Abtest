@@ -2,7 +2,7 @@
 // LE REQUIN D'EAU (requin.eau) : créature d'essai du dessinateur, d'après son croquis « Type eau » du 29/11
 // (vue de face, de trois-quarts et de profil : dessin/images/divers/requin-eau-croquis.jpg). Ce n'est pas une entité du jeu.
 // Un requin dressé sur sa queue fourchue (elle lui sert de pieds), grosse tête en bloc qui regarde devant (+Z),
-// gueule ouverte aux dents en zigzag, yeux en amande plissés de colère, cicatrice cousue de chaque côté de la tête,
+// gueule ouverte aux dents en zigzag, yeux triangulaires de masque (choisis par le dessinateur le 30/11), cicatrice cousue de chaque côté de la tête,
 // aileron sur le crâne, nageoire de nuque, grandes nageoires pectorales comme des ailes (elles battent doucement).
 // Environ 2,45 m de haut avec l'aileron (le joueur : 1,70 m). Couleurs de l'eau (K.EL.eau).
 // Lissé à la demande du dessinateur (30/11) : coins des anneaux et bords arrondis (adoucir, couper), ombrage lisse
@@ -207,6 +207,146 @@
     [-q[2], q[3], z],
     [-q[0], q[1], z]
   ];
+  // l'œil triangulaire du mode Retoucher (copie de formeOeil, dessin/src/js/12-retouche.js) : à plat, regard vers +Z,
+  // pointe vers +X ; verre = true : le verre seul, qui se pose dans le creux du cadre
+  function formeOeil(verre) {
+    // [x, y, arrondi, largeur du cadre] : coin du haut, pointe, coin du bas, puis le côté intérieur bombé qui remonte
+    const C0 = [
+      [-0.43, 0.491, 0.02, 0.045],
+      [0.439, -0.052, 0, 0.065],
+      [-0.036, -0.5, 0.06, 0.07],
+      [-0.148, -0.464, 0.04, 0.06],
+      [-0.224, -0.397, 0.04, 0.055],
+      [-0.296, -0.285, 0.04, 0.05],
+      [-0.35, -0.173, 0.04, 0.05],
+      [-0.395, -0.061, 0.04, 0.05],
+      [-0.422, 0.074, 0.04, 0.05],
+      [-0.439, 0.209, 0.04, 0.05],
+      [-0.439, 0.343, 0.04, 0.05]
+    ];
+    // le bord intérieur du cadre, pris sur le contour encore pointu : chaque coin poussé vers le dedans (bissectrice), à sa largeur des deux bords
+    const n0 = C0.length,
+      sens =
+        C0.reduce((t, p, i) => {
+          const q = C0[(i + 1) % n0];
+          return t + p[0] * q[1] - q[0] * p[1];
+        }, 0) > 0
+          ? 1
+          : -1;
+    const nIn = (a, b) => {
+      const dx = b[0] - a[0],
+        dy = b[1] - a[1],
+        l = Math.hypot(dx, dy) || 1;
+      return [(-dy / l) * sens, (dx / l) * sens];
+    };
+    const I0 = C0.map((p, i) => {
+      const a = nIn(C0[(i + n0 - 1) % n0], p),
+        b = nIn(p, C0[(i + 1) % n0]),
+        m = [a[0] + b[0], a[1] + b[1]],
+        l = Math.hypot(m[0], m[1]) || 1,
+        u = [m[0] / l, m[1] / l],
+        d = p[3] / Math.max(0.35, u[0] * a[0] + u[1] * a[1]);
+      return [p[0] + u[0] * d, p[1] + u[1] * d, p[2]];
+    });
+    // puis les deux contours arrondis de la même façon (mêmes points) : un coin est remplacé par deux points, à « arrondi » de lui sur ses deux côtés (deux passes)
+    const mel = (a, b, t) => a.map((x, k) => x + (b[k] - x) * t),
+      coupe = L =>
+        L.flatMap((p, i) => {
+          if (!p[2]) return [p];
+          const vers = q => {
+            const m = mel(p, q, Math.min(0.4, p[2] / Math.hypot(q[0] - p[0], q[1] - p[1])));
+            m[2] = p[2] / 2;
+            return m;
+          };
+          return [vers(L[(i + L.length - 1) % L.length]), vers(L[(i + 1) % L.length])];
+        });
+    const O = coupe(coupe(C0)),
+      I = coupe(coupe(I0)),
+      n = O.length;
+    // le centre du creux : celui de la surface (les points sont plus serrés sur le côté bombé)
+    const air = I.reduce(
+        (t, p, i) => {
+          const q = I[(i + 1) % n],
+            x = p[0] * q[1] - q[0] * p[1];
+          return [t[0] + x, t[1] + (p[0] + q[0]) * x, t[2] + (p[1] + q[1]) * x];
+        },
+        [0, 0, 0]
+      ),
+      c = [air[1] / (3 * air[0]), air[2] / (3 * air[0])],
+      at = (L, z, t = 0) => L.map(p => [p[0] + (c[0] - p[0]) * t, p[1] + (c[1] - p[1]) * t, z]),
+      pt = z => O.map(() => [c[0], c[1], z]);
+    // les anneaux, du dos vers l'avant : dos, tour, arête du cadre, bord intérieur, fond du creux (un peu bombé) ; le verre : une lentille mince
+    const R = verre
+      ? [pt(0.028), at(I, 0.028, 0.03), at(I, 0.042, 0.03), at(I, 0.05, 0.5), pt(0.054)]
+      : [
+          pt(0),
+          at(O, 0),
+          at(O, 0.05),
+          O.map((p, i) => [(p[0] + I[i][0]) / 2, (p[1] + I[i][1]) / 2, 0.09]),
+          at(I, 0.065),
+          at(I, 0.025),
+          at(I, 0.032, 0.5),
+          pt(0.036)
+        ];
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+      cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+      dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    let F = [];
+    for (let r = 0; r + 1 < R.length; r++)
+      for (let k = 0; k < n; k++) {
+        const a = R[r][k],
+          b = R[r][(k + 1) % n],
+          d = R[r + 1][(k + 1) % n],
+          e = R[r + 1][k];
+        F.push([a, b, d], [a, d, e]);
+      }
+    F = F.filter(t => Math.hypot(...cr(sub(t[1], t[0]), sub(t[2], t[0]))) > 1e-10);
+    // tournés vers dehors : volume positif
+    if (F.reduce((t, f) => t + dt(f[0], cr(f[1], f[2])), 0) < 0) F = F.map(f => [f[0], f[2], f[1]]);
+    // normales lisses : moyenne des faces voisines qui font moins de 60° avec la face
+    const fn = F.map(f => cr(sub(f[1], f[0]), sub(f[2], f[0]))),
+      un = fn.map(q => {
+        const l = Math.hypot(...q) || 1;
+        return [q[0] / l, q[1] / l, q[2] / l];
+      }),
+      cle = p => p.map(x => Math.round(x * 1e4)).join(','),
+      vois = new Map(),
+      v = [],
+      nn = [];
+    F.forEach((f, i) =>
+      f.forEach(p => {
+        const k = cle(p);
+        if (!vois.has(k)) vois.set(k, []);
+        vois.get(k).push(i);
+      })
+    );
+    F.forEach((f, i) =>
+      f.forEach(p => {
+        let m = [0, 0, 0];
+        for (const j of vois.get(cle(p)))
+          if (dt(un[i], un[j]) > 0.5) m = [m[0] + fn[j][0], m[1] + fn[j][1], m[2] + fn[j][2]];
+        const l = Math.hypot(...m) || 1;
+        v.push(p[0], p[1], p[2]);
+        nn.push(m[0] / l, m[1] / l, m[2] / l);
+      })
+    );
+    return { v, n: nn };
+  }
+  // une forme {v, n} faite à plat (regard vers +Z) tournée dans le repère (X, Y, Z) et mise à la taille s ;
+  // un repère indirect (le côté gauche, en miroir) retourne les triangles pour qu'ils regardent toujours dehors
+  const dansRepere = (f, X, Y, Z, s) => {
+    const v = [],
+      n = [],
+      ordre = vDot(vX(X, Y), Z) < 0 ? [0, 2, 1] : [0, 1, 2],
+      vers = (p, t) => vAdd(vAdd(vSc(X, p[0] * t), vSc(Y, p[1] * t)), vSc(Z, p[2] * t));
+    for (let i = 0; i < f.v.length; i += 9)
+      for (const k of ordre) {
+        const j = i + k * 3;
+        v.push(...vers([f.v[j], f.v[j + 1], f.v[j + 2]], s));
+        n.push(...vers([f.n[j], f.n[j + 1], f.n[j + 2]], 1));
+      }
+    return { v, n };
+  };
   // une pièce [ancre, forme] posée dans le constructeur b
   const poser = (b, af, o) => b.add(af[1], Object.assign({ p: af[0] }, o));
 
@@ -354,7 +494,9 @@
 
     // --- gauche et droite (cote = 1 : côté +X)
     B.sym(cote => {
-      // les yeux en amande, plissés de colère (le haut vers l'extérieur), sur le coin taillé de l'avant de la tête
+      // les yeux : l'œil triangulaire du mode Retoucher, cadre sombre et verre blanc pur sans ombre (choisis par le dessinateur
+      // le 30/11 à la place des yeux en amande), posés à plat sur le coin taillé de l'avant de la tête, pointe vers le museau
+      // (le dessinateur les a voulus ainsi : la pointe vers le milieu, comme un regard en colère)
       const H = tete,
         i1 = cote > 0 ? 1 : 6,
         i2 = cote > 0 ? 2 : 5,
@@ -364,67 +506,13 @@
       if (vDot(N, [E0[0], 0, E0[2] - 0.2]) < 0) N = vSc(N, -1);
       const haut = vN(vSub([0, 1, 0], vSc(N, N[1]))),
         cotes = vN(vX(haut, N)),
-        dehors = cotes[0] * cote > 0 ? cotes : vSc(cotes, -1),
-        ax = vN(vAdd(haut, vSc(dehors, 0.85))),
-        px = vN(vX(N, ax)),
-        dedans = px[0] * cote < 0 ? px : vSc(px, -1),
-        E = vAdd(vAdd(E0, vSc(N, 0.012)), vSc(haut, 0.02)),
-        oeil = { f: 0.25, garde: [0, 4], lisse: true },
-        amande = (c, a, w) =>
-          plan(c, ax, dedans, [
-            [a, 0],
-            [a * 0.55, w * 0.8],
-            [0, w],
-            [-a * 0.55, w * 0.8],
-            [-a, 0],
-            [-a * 0.55, -w * 0.8],
-            [0, -w],
-            [a * 0.55, -w * 0.8]
-          ]);
-      // le tour de l'œil (sombre), le blanc, la pupille tournée vers le milieu
-      poser(
-        B,
-        lame(
-          amande(vAdd(E, vSc(N, -0.006)), 0.19, 0.1),
-          [0.012, 0.01, 0.012, 0.01, 0.012, 0.01, 0.012, 0.01],
-          vAdd(E, vSc(N, -0.006)),
-          0.03,
-          N,
-          oeil
-        ),
-        { c: P.deep, flat: false, jit: 0 }
-      );
-      poser(
-        B,
-        lame(amande(E, 0.168, 0.08), [0.012, 0.012, 0.012, 0.012, 0.012, 0.012, 0.012, 0.012], E, 0.05, N, oeil),
-        {
-          c: 0xf6f3ea,
-          ch: 'g',
-          flat: false,
-          jit: 0
-        }
-      );
-      const Pp = vAdd(vAdd(vAdd(E, vSc(N, 0.022)), vSc(dedans, 0.03)), vSc(ax, -0.025));
-      poser(
-        B,
-        lame(amande(Pp, 0.062, 0.04), [0.008, 0.008, 0.008, 0.008, 0.008, 0.008, 0.008, 0.008], Pp, 0.024, N, oeil),
-        {
-          c: 0x14181c,
-          ch: 'g',
-          flat: false,
-          jit: 0
-        }
-      );
-      // la paupière sombre qui mord le haut de l'œil côté nez : le regard en colère
-      const Ep = vAdd(E, vSc(N, 0.03)),
-        paupiere = plan(Ep, ax, dedans, [
-          [0.16, 0.03],
-          [0.17, 0.1],
-          [-0.12, 0.12],
-          [-0.2, 0.075]
-        ]);
-      poser(B, lame(paupiere, [0.02, 0.02, 0.02, 0.02], moy(paupiere), 0.03, N, { f: 0.25, lisse: true }), {
-        c: P.deep,
+        museau = cotes[0] * cote > 0 ? vSc(cotes, -1) : cotes,
+        taille = 0.34,
+        A = vAdd(E0, vSc(N, 0.003));
+      poser(B, [A, dansRepere(formeOeil(false), museau, haut, N, taille)], { c: 0x3a4249, flat: false, jit: 0 });
+      poser(B, [A, dansRepere(formeOeil(true), museau, haut, N, taille)], {
+        c: 0xffffff,
+        ch: 'g',
         flat: false,
         jit: 0
       });

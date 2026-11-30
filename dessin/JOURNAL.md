@@ -3,6 +3,14 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-11-30 — Le requin d'eau prend les yeux triangulaires
+- **Ce qui a changé** : à la demande du dessinateur (« change les yeux qu'avait le requin avant par ceux-là »), les yeux en amande du requin d'essai `requin.eau` (tour sombre, blanc, pupille, paupière) sont remplacés par l'œil triangulaire du mode Retoucher : cadre gris foncé (`0x3a4249`) et verre blanc pur sans ombre (canal `g`). Posés à plat sur le coin taillé de l'avant de la tête, pointe vers le museau (le dessinateur les a voulus ainsi, d'abord faits pointe vers l'extérieur), taille 0,34 (environ 0,30 × 0,33 m), le gauche en miroir du droit. Plus de pupille ni de paupière : le regard vient de la forme de l'œil.
+- **Fichiers** : `dessin/modeles/lobby/requin.js` (copie de `formeOeil` et nouvelle aide `dansRepere`, qui pose une forme plate dans un repère et retourne ses triangles du côté miroir), pages fabriquées `dessin/index.html`, `toit.html`, `ile.html`.
+- **Triangles** : 4 176 (avant : 3 100). Même taille : 2,28 × 2,46 × 1,73 m.
+- **Retoucher** : 44 pièces (avant : 48) ; le cadre et le verre de chaque œil sont deux pièces, avec leur jumelle en miroir.
+- **Jeu** : rien de touché.
+- **Tests** : `node dessin/test.js` : 0 raté. Non vérifié sur un vrai téléphone.
+
 ## 2026-11-30 — Le verre d'œil blanc pur
 - **Ce qui a changé** : à la demande du dessinateur (« une couleur vraiment blanche, tout blanc »), le « Verre d'œil » du mode Retoucher est maintenant blanc pur et sans ombre ni lumière (canal `g`, comme les choses qui brillent) : il reste blanc quel que soit l'éclairage, au lieu de paraître gris. Le cadre de l'œil ne change pas (gris foncé, ombré). Les formes lisses (œil, verre) n'ont plus de petites taches de couleur d'une face à l'autre (`jit: 0`).
 - **Fichiers** : `dessin/src/js/12-retouche.js` (`FORMES` : option `ch`, `formeO`, et `canal()` pour le test), `dessin/test-retouche.js` (le verre est blanc pur, sans ombre), `dessin/LISEZMOI.md` § 11 (le verre se recopie avec `ch: 'g'`, `c: 0xffffff`), pages fabriquées `dessin/index.html`, `toit.html`, `ile.html`.
