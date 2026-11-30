@@ -201,6 +201,15 @@ function cas(it) {
       return r;
     }, avant);
     verifie('cel shading : requin lissé et six oui, requin d\'origine non, coupé si demandé', cel['requin.eau.lisse'] === true && cel['requin.six'] === true && cel['requin.eau'] === false && cel.coupe === false, JSON.stringify(cel));
+    // les six requins ont six couleurs (requin-six.js, teintes) : le N° 1 celles du requin lissé ; les congés suivent leur forme
+    const coul = await p.evaluate(() => {
+      const c = rec => {
+        const it = rec.parts[0].b.items;
+        return JSON.stringify([it[0].o.c, it[1].o.c2, it[it.length - 1].o.c]);
+      };
+      return { six: [1, 2, 3, 4, 5, 6].map(n => c(MODELS['requin.six']({ lvl: n }))), lisse: c(MODELS['requin.eau.lisse']({})) };
+    });
+    verifie('six requins de six couleurs (le N° 1 garde les siennes)', new Set(coul.six).size === 6 && coul.six[0] === coul.lisse, JSON.stringify(coul));
     // les options d'un des modèles du dessinateur : le bouton ⋯ (et l'appui long), Supprimer avec confirmation, puis le remettre
     await p.evaluate(() => localStorage.removeItem('atelier.supprimes'));
     await tape('#bmod');

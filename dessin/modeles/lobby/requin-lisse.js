@@ -14,8 +14,9 @@
 // sommet ramené sur la vraie surface ; on ne garde que ce qui dépasse des formes d'origine (de plus de BORD). Au bord
 // d'un congé, sa normale rejoint celle de la forme (sur FONDU) : la lumière y est la même, la couture ne se voit pas.
 // Les congés d'une nageoire pectorale vont dans sa partie (ils battent avec elle). Le calcul prend une seconde et demie,
-// une fois par réglage (il est gardé ensuite). Les congés sont calculés sur le requin d'origine : une retouche de cette
-// copie dans le mode Retoucher ne les déplace pas.
+// une fois par réglage (il est gardé ensuite), sans compter les couleurs : un requin d'autres couleurs (ctx.palette,
+// ctx.el) reprend les mêmes congés, colorés d'après ses propres formes. Les congés sont calculés sur le requin d'origine :
+// une retouche de cette copie dans le mode Retoucher ne les déplace pas.
 // =====================================================================================================================
 {
   const RMIN = 0.09,
@@ -197,7 +198,9 @@
       haut = P => w[0] * (P[0] - m[3]) + w[1] * (P[1] - m[7]) + w[2] * (P[2] - m[11]),
       couleur = L =>
         o.c2 === undefined || y1 <= y0 ? o.c : K.mix(o.c, o.c2, Math.max(0, Math.min(1, (L - y0) / (y1 - y0))));
-    return { part, rang, T, g3, g2, arbre: arbre(T), mn, mx, couleur, haut, w, degrade: o.c2 !== undefined };
+    // où tombe la hauteur L dans le dégradé (0 en bas, 1 en haut) : pour recolorer un congé d'après la forme d'un autre requin
+    const fraction = L => (o.c2 === undefined || y1 <= y0 ? 0 : Math.max(0, Math.min(1, (L - y0) / (y1 - y0))));
+    return { part, rang, T, g3, g2, arbre: arbre(T), mn, mx, couleur, fraction, haut, w, degrade: o.c2 !== undefined };
   };
   const pres = (f, p, r) =>
     p[0] > f.mn[0] - r &&
@@ -605,7 +608,9 @@
       out.push({
         partie: rec.parts.indexOf(lot.part),
         forme: { v, n },
-        o: { p: o, r, c: f.couleur(L0), c2: f.couleur(L1), flat: false, jit: 0 }
+        o: { p: o, r, c: f.couleur(L0), c2: f.couleur(L1), flat: false, jit: 0 },
+        // sa forme (partie, rang) et ses deux hauteurs dans le dégradé de cette forme
+        src: { partie: rec.parts.indexOf(f.part), rang: f.rang, u0: f.fraction(L0), u1: f.fraction(L1) }
       });
     }
     return out;
@@ -613,9 +618,17 @@
   const gardes = new Map();
   MODELS['requin.eau.lisse'] = ctx => {
     const rec = MODELS['requin.eau'](ctx),
-      cle = JSON.stringify(ctx || {});
+      sans = Object.assign({}, ctx || {});
+    // les couleurs ne changent pas les congés : même clé pour tous les requins de même forme
+    for (const k of ['palette', 'el', 'P']) delete sans[k];
+    const cle = JSON.stringify(sans);
     if (!gardes.has(cle)) gardes.set(cle, conges(rec));
-    for (const g of gardes.get(cle)) rec.parts[g.partie].b.add(g.forme, g.o);
+    for (const g of gardes.get(cle)) {
+      // la couleur du congé : celle de sa forme dans CE requin, aux mêmes hauteurs du dégradé
+      const f = rec.parts[g.src.partie].b.items[g.src.rang].o,
+        couleur = u => (f.c2 === undefined ? f.c : K.mix(f.c, f.c2, u));
+      rec.parts[g.partie].b.add(g.forme, Object.assign({}, g.o, { c: couleur(g.src.u0), c2: couleur(g.src.u1) }));
+    }
     return rec;
   };
   // son nom dans la liste de l'Atelier

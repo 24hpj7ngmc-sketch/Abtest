@@ -350,8 +350,9 @@
   // une pièce [ancre, forme] posée dans le constructeur b
   const poser = (b, af, o) => b.add(af[1], Object.assign({ p: af[0] }, o));
 
+  // ctx.palette (facultatif) : d'autres couleurs { main, dark, deep, light, glow }, comme celles de K.EL (requin-six.js)
   MODELS['requin.eau'] = ctx => {
-    const P = K.EL[ctx.el] || K.EL.eau,
+    const P = ctx.palette || K.EL[ctx.el] || K.EL.eau,
       PAL = K.PAL,
       B = K.make(77),
       NG = K.make(78),
@@ -610,13 +611,14 @@
     pecto(NG, 1);
     pecto(ND, -1);
 
-    // --- une flaque d'eau sous la queue et quelques gouttes qui tombent
+    // --- une flaque d'eau sous la queue et quelques gouttes qui tombent (toujours les couleurs de l'eau, même pour un
+    // requin d'une autre palette : seules ses couleurs à lui changent)
     const flaque = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => {
       const a = (k / 11) * Math.PI * 2,
         r = 0.62 * (1 + 0.16 * Math.sin(k * 2.7) + 0.08 * Math.cos(k * 5.1));
       return [Math.sin(a) * r * 1.15, -0.08 + Math.cos(a) * r];
     });
-    B.add(K.prism(couper(flaque, 0.25, true), 0.012), { c: K.mix(P.main, P.light, 0.45), jit: 0.02 });
+    B.add(K.prism(couper(flaque, 0.25, true), 0.012), { c: K.mix(K.EL.eau.main, K.EL.eau.light, 0.45), jit: 0.02 });
     for (const q of [
       [0.66, 0.3, 0.2, 0.3],
       [-0.6, 0.52, 0.28, 0.26],

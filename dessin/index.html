@@ -13130,7 +13130,8 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
       haut = P => w[0] * (P[0] - m[3]) + w[1] * (P[1] - m[7]) + w[2] * (P[2] - m[11]),
       couleur = L =>
         o.c2 === undefined || y1 <= y0 ? o.c : K.mix(o.c, o.c2, Math.max(0, Math.min(1, (L - y0) / (y1 - y0))));
-    return { part, rang, T, g3, g2, arbre: arbre(T), mn, mx, couleur, haut, w, degrade: o.c2 !== undefined };
+    const fraction = L => (o.c2 === undefined || y1 <= y0 ? 0 : Math.max(0, Math.min(1, (L - y0) / (y1 - y0))));
+    return { part, rang, T, g3, g2, arbre: arbre(T), mn, mx, couleur, fraction, haut, w, degrade: o.c2 !== undefined };
   };
   const pres = (f, p, r) =>
     p[0] > f.mn[0] - r &&
@@ -13506,7 +13507,8 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
       out.push({
         partie: rec.parts.indexOf(lot.part),
         forme: { v, n },
-        o: { p: o, r, c: f.couleur(L0), c2: f.couleur(L1), flat: false, jit: 0 }
+        o: { p: o, r, c: f.couleur(L0), c2: f.couleur(L1), flat: false, jit: 0 },
+        src: { partie: rec.parts.indexOf(f.part), rang: f.rang, u0: f.fraction(L0), u1: f.fraction(L1) }
       });
     }
     return out;
@@ -13514,9 +13516,15 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
   const gardes = new Map();
   MODELS['requin.eau.lisse'] = ctx => {
     const rec = MODELS['requin.eau'](ctx),
-      cle = JSON.stringify(ctx || {});
+      sans = Object.assign({}, ctx || {});
+    for (const k of ['palette', 'el', 'P']) delete sans[k];
+    const cle = JSON.stringify(sans);
     if (!gardes.has(cle)) gardes.set(cle, conges(rec));
-    for (const g of gardes.get(cle)) rec.parts[g.partie].b.add(g.forme, g.o);
+    for (const g of gardes.get(cle)) {
+      const f = rec.parts[g.src.partie].b.items[g.src.rang].o,
+        couleur = u => (f.c2 === undefined ? f.c : K.mix(f.c, f.c2, u));
+      rec.parts[g.partie].b.add(g.forme, Object.assign({}, g.o, { c: couleur(g.src.u0), c2: couleur(g.src.u1) }));
+    }
     return rec;
   };
   MODELS['requin.eau.lisse'].nom = 'Requin, type eau (essai, jonctions lissées)';
@@ -13525,13 +13533,24 @@ MODELS['requin.eau.lisse'].cel = true;
 })();}catch(e){PROPOS_ERR.push("modeles/lobby/requin-lisse.js"+' : '+e.message);}</script>
 <script>try{(()=>{
 MODELS['requin.six'] = ctx => {
-  const c = Object.assign({}, ctx);
+  const n = (ctx && ctx.lvl) || 1,
+    c = Object.assign({}, ctx),
+    t = MODELS['requin.six'].teintes[n - 1];
   delete c.lvl;
+  if (t) c.palette = typeof t === 'string' ? K.EL[t] : t;
   return MODELS['requin.eau.lisse'](c);
 };
 MODELS['requin.six'].nom = 'Requin, type eau (essai, 6 exemplaires lissés)';
 MODELS['requin.six'].exemplaires = 6;
 MODELS['requin.six'].cel = true;
+MODELS['requin.six'].teintes = [
+  null,
+  'feu',
+  'bois',
+  'elec',
+  { main: 0xa070ff, dark: 0x5a35b0, deep: 0x2b1757, light: 0xcfb3ff, glow: 0xf1e8ff },
+  { main: 0x8c9cab, dark: 0x4b5866, deep: 0x232b34, light: 0xc9d3dc, glow: 0xf2f5f8 }
+];
 })();}catch(e){PROPOS_ERR.push("modeles/lobby/requin-six.js"+' : '+e.message);}</script>
 <script>try{(()=>{
 {
@@ -13846,7 +13865,7 @@ MODELS['requin.six'].cel = true;
   const poser = (b, af, o) => b.add(af[1], Object.assign({ p: af[0] }, o));
 
   MODELS['requin.eau'] = ctx => {
-    const P = K.EL[ctx.el] || K.EL.eau,
+    const P = ctx.palette || K.EL[ctx.el] || K.EL.eau,
       PAL = K.PAL,
       B = K.make(77),
       NG = K.make(78),
@@ -14094,7 +14113,7 @@ MODELS['requin.six'].cel = true;
         r = 0.62 * (1 + 0.16 * Math.sin(k * 2.7) + 0.08 * Math.cos(k * 5.1));
       return [Math.sin(a) * r * 1.15, -0.08 + Math.cos(a) * r];
     });
-    B.add(K.prism(couper(flaque, 0.25, true), 0.012), { c: K.mix(P.main, P.light, 0.45), jit: 0.02 });
+    B.add(K.prism(couper(flaque, 0.25, true), 0.012), { c: K.mix(K.EL.eau.main, K.EL.eau.light, 0.45), jit: 0.02 });
     for (const q of [
       [0.66, 0.3, 0.2, 0.3],
       [-0.6, 0.52, 0.28, 0.26],
