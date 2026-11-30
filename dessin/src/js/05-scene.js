@@ -5,7 +5,7 @@ function afficher(id,opts={}){
   const change=S.it!==it;
   S.it=it;
   if(change){
-    S.lvl=1;S.el=it.el0||'feu';S.arme=0;S.cote=false;S.sel={};S.ref=it.ref!==0;S.emp=false;
+    S.lvl=1;S.el=it.el0||'feu';S.arme=0;S.cote=!!it.ex;S.sel={};S.ref=it.ref!==0;S.emp=false;
     for(const s of it.sel||[])S.sel[s.id]=s.vals[0][0];
   }
   if(opts.lvl!==undefined)S.lvl=+opts.lvl;
@@ -29,7 +29,7 @@ function construireScene(recentrer){
     const k=cleModele(it);
     // ✏️ devant le nom : on voit la proposition du dessinateur, pas la version du jeu
     if(PROP.has(k)&&!S.jeu)$('#nom').textContent='✏️ '+it.n;
-    const niveaux=S.cote&&it.t==='bat'?[1,2,3,4,5,6]:[S.lvl];
+    const niveaux=S.cote&&it.t==='bat'?Array.from({length:it.nmax||6},(_,i)=>i+1):[S.lvl];
     recs=niveaux.map(l=>({l,r:fabrique(k,ctxPour(it,l))}));
     // 🛠 devant le nom : le modèle est montré avec les retouches du dessinateur (mode Retoucher)
     if(recs.some(q=>q.r.ret==='local'||q.r.ret==='depot'))$('#nom').textContent='🛠 '+$('#nom').textContent;
@@ -41,7 +41,7 @@ function construireScene(recentrer){
   // écart entre les modèles côte à côte : la plus grande largeur
   let larg=0,prof=0,haut=0;
   for(const q of recs){larg=Math.max(larg,q.r.max[0]-q.r.min[0]);prof=Math.max(prof,q.r.max[2]-q.r.min[2]);haut=Math.max(haut,q.r.max[1]-q.r.min[1]);}
-  const ec=recs.length>1?Math.max(larg*1.08,larg+2):0;
+  const ec=recs.length>1?(it.ex?larg*1.15:Math.max(larg*1.08,larg+2)):0;
   const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
   recs.forEach((q,i)=>{
     const x=(i-(recs.length-1)/2)*ec;q.x=x;
@@ -71,10 +71,10 @@ function construireScene(recentrer){
   const tris=recs.map(q=>q.r.tris);
   const dim=recs.length>1?null:[recs[0].r.max[0]-recs[0].r.min[0],recs[0].r.max[1]-recs[0].r.min[1],recs[0].r.max[2]-recs[0].r.min[2]];
   let txt;
-  if(recs.length>1){txt='Triangles par niveau : '+recs.map((q,i)=>(i+1)+' : '+nb(tris[i])).join(' · ')+'\nTaille (niv. 6) : '+fr(recs[5].r.max[0]-recs[5].r.min[0])+' × '+fr(recs[5].r.max[1]-recs[5].r.min[1])+' × '+fr(recs[5].r.max[2]-recs[5].r.min[2])+' m';}
+  if(recs.length>1){const z=recs[recs.length-1].r;txt='Triangles par '+(it.ex?'exemplaire':'niveau')+' : '+recs.map((q,i)=>(i+1)+' : '+nb(tris[i])).join(' · ')+'\nTaille ('+(it.ex?'n° ':'niv. ')+recs.length+') : '+fr(z.max[0]-z.min[0])+' × '+fr(z.max[1]-z.min[1])+' × '+fr(z.max[2]-z.min[2])+' m';}
   if(recs.length===1)txt=nb(tris[0])+' triangles\nlargeur '+fr(dim[0])+' m · hauteur '+fr(dim[1])+' m · profondeur '+fr(dim[2])+' m';
   S.stats=txt;majPlus();
-  const etqs=recs.length>1?recs.map((q,i)=>({x:q.x,y:q.r.max[1]+.4,z:0,t:'Niv. '+(i+1)})):[];
+  const etqs=recs.length>1?recs.map((q,i)=>({x:q.x,y:q.r.max[1]+.4,z:0,t:(it.ex?'N° ':'Niv. ')+(i+1)})):[];
   if(S.ref)etqs.push({x:repere.position.x,y:1.95,z:0,t:'1,70 m'});
   window.__etq=etqs;buildEtiqs(etqs);
   sceneInfo={tris:tris[0],trisNiveaux:tris,taille:dim,groupe:it.groupe,cle:cleModele(it),retouche:recs[0].r.ret||null};

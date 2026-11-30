@@ -12943,11 +12943,13 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
 <script>const MODELS_JEU=Object.assign({},MODELS);const PROPOS_ERR=[];</script>
 <script>try{(()=>{
 {
-  const RMIN = 0.07,
-    RMAX = 0.18,
+  const RMIN = 0.09,
+    RMAX = 0.3,
+    PART = 0.5,
     PAS = 0.02,
     BORD = 0.003,
     FONDU = 0.004,
+    FUSION = 0.08,
     PORTEE = RMAX + 2 * PAS;
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
     dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
@@ -13200,19 +13202,34 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
         g = x.g;
         n = x.n;
       }
+    let c = null;
     for (const [i, j, R] of paires) {
       const A = D.get(i),
         B = D.get(j);
       if (!A || !B) continue;
       const u = Math.max(R - A.d, 0),
-        w = Math.max(R - B.d, 0),
-        l = Math.hypot(u, w),
-        r = Math.max(R, Math.min(A.d, B.d)) - l;
-      if (r < v && u > 0 && w > 0) {
-        v = r;
-        g = nrm([(u * A.g[0] + w * B.g[0]) / l, (u * A.g[1] + w * B.g[1]) / l, (u * A.g[2] + w * B.g[2]) / l]);
-        n = nrm([u * A.n[0] + w * B.n[0], u * A.n[1] + w * B.n[1], u * A.n[2] + w * B.n[2]]);
+        w = Math.max(R - B.d, 0);
+      if (!(u > 0 && w > 0)) continue;
+      const l = Math.hypot(u, w),
+        x = {
+          v: Math.max(R, Math.min(A.d, B.d)) - l,
+          g: [0, 1, 2].map(q => (u * A.g[q] + w * B.g[q]) / l),
+          n: [0, 1, 2].map(q => (u * A.n[q] + w * B.n[q]) / l),
+          a: Math.min(u, w) / R
+        };
+      if (!c) {
+        c = x;
+        continue;
       }
+      const k = FUSION * Math.min(c.a, x.a),
+        h = k > 1e-9 ? Math.max(0, Math.min(1, 0.5 + (0.5 * (x.v - c.v)) / k)) : c.v < x.v ? 1 : 0,
+        mix = (P, Q) => [0, 1, 2].map(q => Q[q] + (P[q] - Q[q]) * h);
+      c = { v: x.v + (c.v - x.v) * h - k * h * (1 - h), g: mix(c.g, x.g), n: mix(c.n, x.n), a: x.a + (c.a - x.a) * h };
+    }
+    if (c && c.v < v) {
+      v = c.v;
+      g = nrm(c.g);
+      n = nrm(c.n);
     }
     return { v, g, n, D };
   };
@@ -13231,7 +13248,7 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
     for (let i = 0; i < F.length; i++)
       for (let j = i + 1; j < F.length; j++)
         if (croisent(F[i], F[j]) && (touche(F[i], F[j]) || touche(F[j], F[i])))
-          paires.push([i, j, Math.max(RMIN, Math.min(RMAX, Math.min(epaisseur(F[i]), epaisseur(F[j])) / 3))]);
+          paires.push([i, j, Math.max(RMIN, Math.min(RMAX, Math.min(epaisseur(F[i]), epaisseur(F[j])) * PART))]);
     const h = PAS,
       ck = (i, j, k) => (i + 2048) * 16777216 + (j + 2048) * 4096 + (k + 2048),
       gonflees = new Map(),
@@ -13395,16 +13412,18 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
         p: [a.p[0] + (b.p[0] - a.p[0]) * t, a.p[1] + (b.p[1] - a.p[1]) * t, a.p[2] + (b.p[2] - a.p[2]) * t],
         n: nrm([a.n[0] + (b.n[0] - a.n[0]) * t, a.n[1] + (b.n[1] - a.n[1]) * t, a.n[2] + (b.n[2] - a.n[2]) * t]),
         m: a.m + (b.m - a.m) * t,
-        e: a.e + (b.e - a.e) * t
+        w: a.w.map((x, i) => x + (b.w[i] - x) * t)
       }),
-      couper = (P, cle) => {
+      couper = (P, f) => {
         const neg = [],
           pos = [];
         P.forEach((a, i) => {
-          const b = P[(i + 1) % P.length];
-          (a[cle] <= 0 ? neg : pos).push(a);
-          if (a[cle] <= 0 !== b[cle] <= 0) {
-            const x = mel(a, b, a[cle] / (a[cle] - b[cle]));
+          const b = P[(i + 1) % P.length],
+            fa = f(a),
+            fb = f(b);
+          (fa <= 0 ? neg : pos).push(a);
+          if (fa <= 0 !== fb <= 0) {
+            const x = mel(a, b, fa / (fa - fb));
             neg.push(x);
             pos.push(x);
           }
@@ -13427,15 +13446,15 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
         if (dot(vx(sub(S[1].p, S[0].p), sub(S[2].p, S[0].p)), dir) < 0) S = [S[0], S[2], S[1]];
         const own = S.map(proche);
         if (own.some(x => x < 0)) continue;
-        const A = own[0],
-          B = own.find(x => x !== A),
-          deux = B !== undefined && !own.some(x => x !== A && x !== B) && S.every(s => s.D.has(A) && s.D.has(B));
-        const T = S.map(s => Object.assign({}, s, { e: deux ? s.D.get(A).d - s.D.get(B).d : -1 })),
-          [, dehors] = couper(T, 'm');
+        const O = [...new Set(own)],
+          T = S.map(s => ({ p: s.p, n: s.n, m: s.m, w: O.map(i => (s.D.has(i) ? s.D.get(i).d : PORTEE)) })),
+          [, dehors] = couper(T, s => s.m);
         if (dehors.length < 3) continue;
-        const [cA, cB] = couper(dehors, 'e');
-        if (cA.length >= 3) ranger(A, deux ? B : -1, cA);
-        if (deux && cB.length >= 3) ranger(B, A, cB);
+        O.forEach((X, a) => {
+          let P = dehors;
+          for (let b = 0; b < O.length && P.length >= 3; b++) if (b !== a) P = couper(P, s => s.w[a] - s.w[b])[0];
+          if (P.length >= 3) ranger(X, O.filter(Y => Y !== X && bat(F[Y])).concat(-1)[0], P);
+        });
       }
     const out = [];
     for (const lot of lots.values()) {
@@ -13487,6 +13506,15 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
   MODELS['requin.eau.lisse'].nom = 'Requin, type eau (essai, jonctions lissées)';
 }
 })();}catch(e){PROPOS_ERR.push("modeles/lobby/requin-lisse.js"+' : '+e.message);}</script>
+<script>try{(()=>{
+MODELS['requin.six'] = ctx => {
+  const c = Object.assign({}, ctx);
+  delete c.lvl;
+  return MODELS['requin.eau.lisse'](c);
+};
+MODELS['requin.six'].nom = 'Requin, type eau (essai, 6 exemplaires lissés)';
+MODELS['requin.six'].exemplaires = 6;
+})();}catch(e){PROPOS_ERR.push("modeles/lobby/requin-six.js"+' : '+e.message);}</script>
 <script>try{(()=>{
 {
   const vAdd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -14105,13 +14133,15 @@ const parCle=k=>TOUS.find(i=>i.id===k);
 TOUS.forEach((it,i)=>{it.id=it.id||it.k;});
 
 // les propositions du dessinateur (dessin/modeles/) : PROP = les clés qu'elles changent ; un nouveau modèle a son propre groupe en tête de liste
-// (son nom dans la liste : MODELS['…'].nom si le fichier le donne, sinon sa clé)
+// (son nom dans la liste : MODELS['…'].nom si le fichier le donne, sinon sa clé ; MODELS['…'].exemplaires = 2 à 6 : autant
+// d'exemplaires du modèle, ctx.lvl = leur numéro, montrés côte à côte à l'ouverture comme les niveaux d'un bâtiment)
 const PROP=new Set(typeof PROPOS!=='undefined'?PROPOS:[]);
 {
   const nouveaux=[...PROP].filter(k=>!TOUS.some(i=>i.k===k||i.id===k));
   if(nouveaux.length){
     const nom=k=>MODELS[k]&&typeof MODELS[k].nom==='string'&&MODELS[k].nom||k;
-    const g={nom:'Propositions : nouveaux modèles',items:nouveaux.map(k=>({k,id:k,n:nom(k),t:'obj'}))};
+    const ex=k=>{const n=MODELS[k]&&MODELS[k].exemplaires|0;return n>1?Math.min(6,n):0;};
+    const g={nom:'Propositions : nouveaux modèles',items:nouveaux.map(k=>ex(k)?{k,id:k,n:nom(k),t:'bat',ex:ex(k),nmax:ex(k)}:{k,id:k,n:nom(k),t:'obj'})};
     CAT.groupes.unshift(g);
     for(const it of g.items){it.groupe=g.nom;TOUS.unshift(it);}
   }
@@ -14177,7 +14207,7 @@ function afficher(id,opts={}){
   const change=S.it!==it;
   S.it=it;
   if(change){
-    S.lvl=1;S.el=it.el0||'feu';S.arme=0;S.cote=false;S.sel={};S.ref=it.ref!==0;S.emp=false;
+    S.lvl=1;S.el=it.el0||'feu';S.arme=0;S.cote=!!it.ex;S.sel={};S.ref=it.ref!==0;S.emp=false;
     for(const s of it.sel||[])S.sel[s.id]=s.vals[0][0];
   }
   if(opts.lvl!==undefined)S.lvl=+opts.lvl;
@@ -14201,7 +14231,7 @@ function construireScene(recentrer){
     const k=cleModele(it);
     // ✏️ devant le nom : on voit la proposition du dessinateur, pas la version du jeu
     if(PROP.has(k)&&!S.jeu)$('#nom').textContent='✏️ '+it.n;
-    const niveaux=S.cote&&it.t==='bat'?[1,2,3,4,5,6]:[S.lvl];
+    const niveaux=S.cote&&it.t==='bat'?Array.from({length:it.nmax||6},(_,i)=>i+1):[S.lvl];
     recs=niveaux.map(l=>({l,r:fabrique(k,ctxPour(it,l))}));
     // 🛠 devant le nom : le modèle est montré avec les retouches du dessinateur (mode Retoucher)
     if(recs.some(q=>q.r.ret==='local'||q.r.ret==='depot'))$('#nom').textContent='🛠 '+$('#nom').textContent;
@@ -14213,7 +14243,7 @@ function construireScene(recentrer){
   // écart entre les modèles côte à côte : la plus grande largeur
   let larg=0,prof=0,haut=0;
   for(const q of recs){larg=Math.max(larg,q.r.max[0]-q.r.min[0]);prof=Math.max(prof,q.r.max[2]-q.r.min[2]);haut=Math.max(haut,q.r.max[1]-q.r.min[1]);}
-  const ec=recs.length>1?Math.max(larg*1.08,larg+2):0;
+  const ec=recs.length>1?(it.ex?larg*1.15:Math.max(larg*1.08,larg+2)):0;
   const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
   recs.forEach((q,i)=>{
     const x=(i-(recs.length-1)/2)*ec;q.x=x;
@@ -14243,10 +14273,10 @@ function construireScene(recentrer){
   const tris=recs.map(q=>q.r.tris);
   const dim=recs.length>1?null:[recs[0].r.max[0]-recs[0].r.min[0],recs[0].r.max[1]-recs[0].r.min[1],recs[0].r.max[2]-recs[0].r.min[2]];
   let txt;
-  if(recs.length>1){txt='Triangles par niveau : '+recs.map((q,i)=>(i+1)+' : '+nb(tris[i])).join(' · ')+'\nTaille (niv. 6) : '+fr(recs[5].r.max[0]-recs[5].r.min[0])+' × '+fr(recs[5].r.max[1]-recs[5].r.min[1])+' × '+fr(recs[5].r.max[2]-recs[5].r.min[2])+' m';}
+  if(recs.length>1){const z=recs[recs.length-1].r;txt='Triangles par '+(it.ex?'exemplaire':'niveau')+' : '+recs.map((q,i)=>(i+1)+' : '+nb(tris[i])).join(' · ')+'\nTaille ('+(it.ex?'n° ':'niv. ')+recs.length+') : '+fr(z.max[0]-z.min[0])+' × '+fr(z.max[1]-z.min[1])+' × '+fr(z.max[2]-z.min[2])+' m';}
   if(recs.length===1)txt=nb(tris[0])+' triangles\nlargeur '+fr(dim[0])+' m · hauteur '+fr(dim[1])+' m · profondeur '+fr(dim[2])+' m';
   S.stats=txt;majPlus();
-  const etqs=recs.length>1?recs.map((q,i)=>({x:q.x,y:q.r.max[1]+.4,z:0,t:'Niv. '+(i+1)})):[];
+  const etqs=recs.length>1?recs.map((q,i)=>({x:q.x,y:q.r.max[1]+.4,z:0,t:(it.ex?'N° ':'Niv. ')+(i+1)})):[];
   if(S.ref)etqs.push({x:repere.position.x,y:1.95,z:0,t:'1,70 m'});
   window.__etq=etqs;buildEtiqs(etqs);
   sceneInfo={tris:tris[0],trisNiveaux:tris,taille:dim,groupe:it.groupe,cle:cleModele(it),retouche:recs[0].r.ret||null};
@@ -14368,7 +14398,7 @@ function construireDock(){
 }
 $('#bphoto').addEventListener('click',()=>ouvrirPhoto());
 // Le bouton Photo : capture PNG de la vue (iPhone : nouvel onglet ; ailleurs : téléchargement).
-function nomFichier(){return (S.it.id+(S.cote?'-6niveaux':S.it.t==='bat'?'-niveau'+S.lvl:'')+(S.it.t==='hero'||S.it.t==='arme'?'-'+S.el:'')).replace(/[^a-z0-9._-]+/gi,'-').toLowerCase()+'.png';}
+function nomFichier(){return (S.it.id+(S.cote?(S.it.ex?'-'+S.it.ex+'exemplaires':'-6niveaux'):S.it.t==='bat'?(S.it.ex?'-n'+S.lvl:'-niveau'+S.lvl):'')+(S.it.t==='hero'||S.it.t==='arme'?'-'+S.el:'')).replace(/[^a-z0-9._-]+/gi,'-').toLowerCase()+'.png';}
 function photo(){
   if(!renderer)return;
   let fen=null;
@@ -14398,7 +14428,7 @@ async function dessinerDessus(){
   const bin=atob(cv.toDataURL('image/png').split(',')[1]),u=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   // le héros ou le bâtiment (sans la précision entre parenthèses) et, pour un bâtiment, son niveau : Planche en fait le nom du fichier envoyé
-  const it=S.it,dossier=String(it.n).replace(/\s*\(.*?\)\s*/g,' ').trim()||it.id,posture=it.t==='bat'?(S.cote?'6-niveaux':'niveau'+S.lvl):'';
+  const it=S.it,dossier=String(it.n).replace(/\s*\(.*?\)\s*/g,' ').trim()||it.id,posture=it.t==='bat'?(S.cote?(it.ex?it.ex+'-exemplaires':'6-niveaux'):(it.ex?'n'+S.lvl:'niveau'+S.lvl)):'';
   try{await passageDeposer({blob:new Blob([u],{type:'image/png'}),nom:it.n,dossier,posture,cle:it.id,quand:Date.now()});}
   catch(e){erreurs.push('Dessiner par-dessus : '+(e&&e.message||e));fermerPhoto();const m=$('#msg');m.textContent='Impossible de passer la vue à Planche sur ce navigateur.';m.style.display='block';setTimeout(()=>{m.style.display='none';},3000);return;}
   versPlanche('&calque=1');

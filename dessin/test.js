@@ -21,7 +21,7 @@ function cas(it) {
   const sels = c;
   if (it.t === 'bat') {
     for (const s of sels) {
-      base.push({ lvl: 1, sel: s }, { lvl: 6, sel: s });
+      base.push({ lvl: 1, sel: s }, { lvl: it.nmax || 6, sel: s });
     }
     base.push({ cote: true, lvl: 1, sel: sels[0] });
   } else if (it.t === 'niv') {
@@ -178,6 +178,14 @@ function cas(it) {
     verifie('modèle suivant', (await p.evaluate(() => window.VIS.etat.it.id)) !== avant);
     await tape('#prec');
     verifie('modèle précédent', (await p.evaluate(() => window.VIS.etat.it.id)) === avant);
+    // une proposition en plusieurs exemplaires (MODELS[k].exemplaires) s'ouvre avec tous ses exemplaires côte à côte
+    const six = await p.evaluate(id => {
+      const i = window.VIS.afficher('requin.six', { nohash: true }),
+        r = { cote: window.VIS.etat.cote, n: i && i.trisNiveaux && i.trisNiveaux.length, etq: (window.__etq || []).map(e => e.t).slice(0, 6) };
+      window.VIS.afficher(id, { recentrer: true, nohash: true });
+      return r;
+    }, avant);
+    verifie('six exemplaires du requin, côte à côte à l\'ouverture (N° 1 à 6)', six.cote && six.n === 6 && six.etq[0] === 'N° 1' && six.etq[5] === 'N° 6', JSON.stringify(six));
     // un geste tactile sur la vue : un doigt qui tourne
     const az0 = await p.evaluate(() => window.VIS.vue.az);
     if (cdp) {
