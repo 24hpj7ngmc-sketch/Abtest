@@ -2,6 +2,47 @@
 // playerStep : un pas du joueur (joystick, sprint, saut, vol libre du mode dev, collisions, sols) ; finishP : la fin commune
 // (niveau, balcon, escalier, recharges, soin, tir). L'escalade, les tyroliennes et les échelles sont dans escalade.js.
 // Fournit aux autres dossiers : viewDir, eyeP (affichage, interface : caméra, visée) ; shopNear (interface) ; playerStep (tests).
+// V6.4 : le déplacement est celui du lobby (MARCHE, copie de atelier/commun/marche.js, collée avant les règles par build.py) : la vitesse suit le
+// joystick d'un coup (plus d'élan, plus de coup d'accélération au départ du sprint), même saut (même temps de montée et de chute), saut auto.
+// Le toit garde SES chiffres : accroupi 2,1 / marche 4,3 / sprint 7,2 m/s (Volt 8,6), saut d'environ 1 m (équilibre des zombies et de l'immeuble).
+
+// ---------------------------------------------------------------- le déplacement du toit (V6.4)
+// les vitesses du toit (m/s) ; vol : le multiplicateur du vol libre (mode dev) ; voltSprint : le sprint de Volt
+const TOIT_MARCHE = { accroupi: 2.1, marche: 4.3, sprint: 7.2, vol: 2.4, voltSprint: 8.6 / 7.2 };
+// la hauteur du saut du toit (m, sans bonus) ; K : le rapport avec la hauteur du saut du lobby (1,92 m) : la courbe est la même, en plus basse
+const TOIT_SAUT_H = 1.0;
+const TOIT_SAUT_K = TOIT_SAUT_H / ((MARCHE.C.saut * MARCHE.C.saut) / (2 * MARCHE.C.gravite));
+// la vitesse voulue (m/s) : MARCHE.vitesse (bonus de l'arbre, Volt) ramenée aux chiffres du toit
+function toitVitesse(S, sprinting, crouch, fly) {
+  const base = crouch ? MARCHE.C.accroupi : sprinting ? MARCHE.C.sprint : MARCHE.C.marche,
+    toit = crouch ? TOIT_MARCHE.accroupi : sprinting ? TOIT_MARCHE.sprint : TOIT_MARCHE.marche;
+  return (
+    (MARCHE.vitesse({
+      sprint: sprinting,
+      accroupi: crouch,
+      vol: false,
+      bonus: S.hm,
+      multSprint: S.hero === 'elec' ? TOIT_MARCHE.voltSprint : 1,
+      mult: fly ? TOIT_MARCHE.vol : 1
+    }) *
+      toit) /
+    base
+  );
+}
+// le saut auto (MARCHE.sautAuto) : de combien le sol ou le dessus d'une caisse (climatiseur, comptoir…) est plus haut, à d mètres devant,
+// dans le sens de la marche. Rien si le saut du toit ne le franchit pas (hauteur du saut + 0,1 m : le pied passe à 0,15 m sous le dessus).
+function toitHaut(S, p, ux, uz, d) {
+  const x = p.x + ux * d,
+    z = p.z + uz * d,
+    portee = TOIT_SAUT_H * (1 + S.hm.hJump) + 0.1;
+  let h = floorAt(x, z, p.y + portee + 0.2) - p.y;
+  for (const o of BOX) {
+    if (!o.p || o.dead || o.y1 <= p.y + 0.15 || o.y0 > p.y + 0.5) continue;
+    if (x + 0.3 <= o.x0 || x - 0.3 >= o.x1 || z + 0.3 <= o.z0 || z - 0.3 >= o.z1) continue;
+    h = Math.max(h, o.y1 - p.y);
+  }
+  return h > portee ? 0 : h;
+}
 
 // ---------------------------------------------------------------- le relevé (V4.2)
 // le joueur tombé se relève au point de départ, sur le toit, avec toute sa vie et 2 s d'invincibilité (événement releve : l'interface
@@ -56,24 +97,16 @@ function playerStep(S, dt, inp) {
     fwd /= m;
     side /= m;
   }
-  // le départ du sprint donne un coup d'accélération : la vitesse monte au-dessus du sprint (+35 %) puis redescend en 0,4 s
-  if (sprinting && !p.spr) {
-    p.surge = 0.4;
-    S.ev.push({ k: 'sprint' });
-  }
+  // le départ du sprint ne donne plus de coup d'accélération (V6.4) ; l'événement reste (le coup de champ de vision de la caméra)
+  if (sprinting && !p.spr) S.ev.push({ k: 'sprint' });
   p.spr = sprinting;
-  p.surge = Math.max(0, p.surge - dt);
+  p.surge = 0;
   // vitesse voulue (m/s) : accroupi 2,1, marche 4,3, sprint 7,2 (Volt 8,6), ×2,4 en vol ; (vxWant, vzWant) : la vitesse voulue, dans le monde
   // V4.2 : l'arbre du héros au lobby (S.hm) : + marche (hSpd, partout), + sprint (hSprint)
-  const speed =
-      (p.crouch ? 2.1 : sprinting ? (S.hero === 'elec' ? 8.6 : 7.2) * (1 + S.hm.hSprint) : 4.3) *
-      (1 + S.hm.hSpd) *
-      (1 + (0.35 * p.surge) / 0.4) *
-      (fly ? 2.4 : 1),
-    sinY = Math.sin(p.yaw),
-    cosY = Math.cos(p.yaw),
-    vxWant = (-sinY * fwd + cosY * side) * speed,
-    vzWant = (-cosY * fwd - sinY * side) * speed;
+  const speed = toitVitesse(S, sprinting, p.crouch, fly),
+    want = MARCHE.voulu(p.yaw, fwd, side, speed),
+    vxWant = want.x,
+    vzWant = want.z;
   if (p.clb && !fly) {
     climbStep(S, dt);
     return finishP(S, dt, inp, true);
@@ -88,10 +121,20 @@ function playerStep(S, dt, inp) {
   if (!fly && !inp.jump && ladderAuto(S, dt, vxWant, vzWant, Math.min(1, Math.hypot(fwd, side)))) return finishP(S, dt, inp, true);
   if (!fly && !inp.jump && glideStep(S, dt, vxWant, vzWant, speed, Math.min(1, Math.hypot(fwd, side)))) return finishP(S, dt, inp, false);
   if (fly) p.gl = 0;
-  // un peu d'élan : la vitesse suit le joystick vite, mais pas d'un coup
-  const follow = Math.min(1, dt * (sprinting ? 11 : 15));
-  p.vx += (vxWant - p.vx) * follow;
-  p.vz += (vzWant - p.vz) * follow;
+  // la vitesse suit le joystick d'un coup (comme au lobby). Seul reste l'élan d'une poussée venue d'ailleurs (ruée, bond, recul des héros et
+  // des voies : elles posent p.vx / p.vz) : elle s'éteint en 0,4 s comme avant (la vitesse y suit le joystick vite, mais pas d'un coup)
+  if (p.vx !== p.mx || p.vz !== p.mz) p.imp = 0.4;
+  if (p.imp > 0) {
+    p.imp -= dt;
+    const follow = Math.min(1, dt * (sprinting ? 11 : 15));
+    p.vx += (vxWant - p.vx) * follow;
+    p.vz += (vzWant - p.vz) * follow;
+  } else {
+    p.vx = vxWant;
+    p.vz = vzWant;
+  }
+  p.mx = p.vx;
+  p.mz = p.vz;
   const y0 = p.y;
   p.x += p.vx * dt;
   p.z += p.vz * dt;
@@ -117,7 +160,7 @@ function playerStep(S, dt, inp) {
     p.x = Math.max(-150, Math.min(150, p.x));
     p.z = Math.max(-150, Math.min(150, p.z));
   } else {
-    // Saut : tyrolienne, escalade (ou échelle de passerelle) si l'on est au bon endroit, sinon un vrai saut
+    // Saut : tyrolienne, escalade (ou échelle de passerelle) si l'on est au bon endroit (à la main seulement), sinon un vrai saut
     if (inp.jump && p.ground) {
       const zipAt = zipSpot(S);
       if (zipAt && S.P.tyro.on) {
@@ -130,12 +173,25 @@ function playerStep(S, dt, inp) {
         startClimb(S, climbAt);
         return finishP(S, dt, inp, true);
       }
-      p.gl = 0;
-      p.vy = 5.4 * Math.sqrt(1 + S.hm.hJump);
-      p.ground = false;
     }
-    p.vy -= 15 * dt;
-    p.y += p.vy * dt;
+    // V6.4 : le saut auto (inp.sautAuto : le réglage du lobby, oui par défaut), même règle qu'au lobby (MARCHE.sautAuto)
+    const vl = Math.hypot(vxWant, vzWant) || 1,
+      auto = MARCHE.sautAuto({
+        actif: !!inp.sautAuto,
+        accroupi: p.crouch,
+        vol: false,
+        auSol: p.ground,
+        mag: Math.hypot(inp.f, inp.r),
+        haut: d => toitHaut(S, p, vxWant / vl, vzWant / vl, d)
+      });
+    const demande = !!(inp.jump || auto) && p.ground;
+    if (demande) p.gl = 0;
+    // le pas vertical de MARCHE (saut, gravité) dans l'échelle du toit : la courbe du lobby, K fois plus basse ; y compté depuis les pieds
+    const K = TOIT_SAUT_K,
+      w = MARCHE.vertical({ y: 0, vy: p.vy / K }, p.ground ? 0 : -1e9, dt, demande, S.hm.hJump);
+    p.y += w.y * K;
+    p.vy = w.vy * K;
+    if (w.saute) p.ground = false;
     // le sol : on s'y pose (et l'on suit les marches qui descendent de moins de 0,6 m)
     const floorY = floorAt(p.x, p.z, Math.max(p.y, y0) + 0.45);
     if (p.y <= floorY || (p.ground && p.vy <= 0 && p.y - floorY < 0.6)) {

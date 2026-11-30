@@ -201,10 +201,14 @@ function newRun(save, startDay, seed) {
       x: 0,
       y: H,
       z: -7,
-      // vitesses ; surge : coup d'accélération au départ du sprint (0,4 s) ; spr : en sprint
+      // vitesses ; spr : en sprint ; V6.4 : mx, mz : la vitesse que le pas du joueur a posée (une autre, posée par un héros, est une poussée : imp,
+      // son élan en secondes) ; surge : plus de coup d'accélération au sprint (toujours 0)
       vy: 0,
       vx: 0,
       vz: 0,
+      mx: 0,
+      mz: 0,
+      imp: 0,
       surge: 0,
       spr: false,
       // regard (yaw : 0 = vers le nord, −Z ; pitch > 0 vers le haut) ; vie ; inv : invincible encore inv secondes (Fulgurance de Volt)

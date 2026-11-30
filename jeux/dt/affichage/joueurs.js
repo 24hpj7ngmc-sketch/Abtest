@@ -336,6 +336,8 @@ function joueurPose(r, e, dt) {
     g = Math.min(JOUEUR_LAB.max, Math.max(JOUEUR_LAB.min, d / JOUEUR_LAB.vue));
   r.lab.position.set(lx, ly, lz);
   r.lab.scale.set(JOUEUR_LAB.w * g, JOUEUR_LAB.h * g, 1);
+  // V6.4 : le pseudo est maintenant celui du module ATH (HTML, toujours affiché, même derrière un mur : ath.pseudos) : l'étiquette 3D est cachée
+  r.lab.visible = false;
   joueurTir(r, !!e.tire && !tombe, yaw, pitch, dt);
 }
 // le tir : un coup tous les A.t secondes tant qu'il tire (le premier tout de suite) ; à chaque coup, l'éclair de bouche

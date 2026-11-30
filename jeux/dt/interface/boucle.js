@@ -17,6 +17,8 @@ let saveT = 10,
   prT = 0,
   miniT = 0,
   stepT = 0;
+// V6.4 : le joystick vu par MARCHE.sprint ({ f, r, full : le temps passé à fond vers l'avant })
+const sprJ = { f: 0, r: 0, full: 0 };
 function frame(now) {
   requestAnimationFrame(frame);
   const dtReel = (now - last) / 1000;
@@ -38,19 +40,19 @@ function frame(now) {
     // entrées : le joystick, sinon le clavier (f : avance, r : côté, entre −1 et 1)
     const clavAvant = (keys['z'] || keys['w'] || keys['arrowup'] ? 1 : 0) - (keys['s'] || keys['arrowdown'] ? 1 : 0),
       clavCote = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['q'] || keys['a'] || keys['arrowleft'] ? 1 : 0);
-    // sprint : joystick poussé presque à fond vers l'avant ; il tient tant qu'on garde le pouce vers l'avant.
+    // sprint (V6.4) : comme au lobby (MARCHE.sprint) : joystick tenu à fond (plus de 0,96) et vers l'avant (plus de 0,5) pendant 0,3 s.
     // Il relève le joueur s'il était accroupi (Sneak) ; pas pendant la visée
     const f = joy.id !== null ? joy.f : clavAvant,
-      r = joy.id !== null ? joy.r : clavCote,
-      force = Math.hypot(f, r);
-    if (force > 0.85 && f > 0.4) sprintOn = true;
-    else if (f < 0.25 || force < 0.45) sprintOn = false;
-    if (ads && tool === 'fusil') sprintOn = false;
-    if (sprintOn && sneak) {
+      r = joy.id !== null ? joy.r : clavCote;
+    sprJ.f = f;
+    sprJ.r = r;
+    let sprinte = MARCHE.sprint(sprJ, dt, false);
+    if (ads && tool === 'fusil') sprinte = false;
+    sprintOn = sprinte;
+    if (sprinte && sneak) {
       sneak = false;
       ath.accroupiOn(false);
     }
-    const sprinte = sprintOn;
     ath.joyEtat(sprinte);
     // tir : tenu (bouton ou F), ou tir auto sur cible (réglage, pas au sniper)
     const arme = weapOf(S),
@@ -86,6 +88,7 @@ function frame(now) {
         f,
         r,
         sprint: sprinte,
+        sautAuto: sautAutoOn,
         crouch: sneak && !vol,
         jump: jumpQ && i === 0,
         fire,
@@ -163,6 +166,7 @@ function frame(now) {
     bob,
     bobT
   });
+  multiEcran(); // V6.4 : pseudos, pings, bouton Ping (la caméra vient d'être mise à jour)
   {
     // la lunette du sniper (visée active) : son propre réticule remplace le viseur du module
     const lunette = running && ads && tool === 'fusil' && !!weapOf(S).scope;

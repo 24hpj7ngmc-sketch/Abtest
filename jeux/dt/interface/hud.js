@@ -30,6 +30,8 @@ const ath = ATH.creer($('stage'), {
     minicarte: () => {
       if (running) openMap();
     },
+    // V6.4 : le bouton Ping du module (toucher : « Ici », roue : Danger, Attaque, Repli, Aide, J'arrive) : multi.js
+    ping: type => multiPing(type),
     dev: () => {
       devOpen = !devOpen;
       SND.play('click');
@@ -196,6 +198,8 @@ function athEcran(dt, phase, dedans) {
   alliesT -= dt;
   if (alliesT <= 0) {
     alliesT = 0.25;
+    // V6.4 : la couleur de chaque allié est celle de la mini-carte et des pseudos (une couleur par joueur si deux ont le même héros)
+    const col = MULTI.actif ? multiCouleurs() : {};
     ath.allies(
       MULTI.actif
         ? joueursDistants().map(j => ({
@@ -203,7 +207,7 @@ function athEcran(dt, phase, dedans) {
             nom: j.nom,
             hp: j.hp,
             max: 100,
-            couleur: HEROS[j.heros] ? HEROS[j.heros].c : '#cfe'
+            couleur: col[j.id] || (HEROS[j.heros] ? HEROS[j.heros].c : '#cfe')
           }))
         : []
     );

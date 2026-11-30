@@ -146,18 +146,9 @@ function drawMap(g, partie, taille, rayon, full) {
       g.arc(X(partie.decoy.x), Y(partie.decoy.z), 3, 0, 7);
       g.fill();
     }
-    const p = partie.p;
-    g.save();
-    g.translate(X(p.x), Y(p.z));
-    g.rotate(-p.yaw);
-    g.fillStyle = '#fff';
-    g.beginPath();
-    g.moveTo(0, -6);
-    g.lineTo(4, 4);
-    g.lineTo(-4, 4);
-    g.closePath();
-    g.fill();
-    g.restore();
+    // V6.4 : moi (grande flèche blanche) et les autres joueurs (rond à leur couleur, initiale, regard), puis les pings reçus : le module commun ATH
+    const jp = multiCarte(partie);
+    ATH.dessineJoueurs(g, jp.joueurs, (x, z) => ({ x: X(x), y: Y(z) }), jp.pings, { echelle: full ? 0.6 : 1 });
   }
   g.fillStyle = 'rgba(255,255,255,.75)';
   g.font = 'bold 11px sans-serif';

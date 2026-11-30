@@ -12,6 +12,8 @@ const LOBBY = (() => {
   const o = window.DT_LOBBY;
   return o && typeof o === 'object' ? o : null;
 })();
+// V6.4 : le saut auto (opts.sautAuto, le réglage « Saut auto » du lobby) : oui par défaut (absent, ou la page seule) ; seul « faux » le coupe
+const sautAutoOn = !(LOBBY && LOBBY.sautAuto === false);
 // V5.7 : les armes que le joueur possède (opts.armes, la règle des places du lobby V14.1) : les seules de la barre des armes en partie ; absent, vide ou sans clé connue : les six, comme avant
 function armesLobby() {
   const a = LOBBY && Array.isArray(LOBBY.armes) ? WKEYS.filter(k => LOBBY.armes.includes(k)) : [];
