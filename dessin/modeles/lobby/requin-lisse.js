@@ -621,3 +621,5 @@
   // son nom dans la liste de l'Atelier
   MODELS['requin.eau.lisse'].nom = 'Requin, type eau (essai, jonctions lissées)';
 }
+// le rendu cel shading de l'Atelier (aplats d'ombre tranchés, contour de dessin), demandé par le dessinateur le 30/11
+MODELS['requin.eau.lisse'].cel = true;

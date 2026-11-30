@@ -186,6 +186,21 @@ function cas(it) {
       return r;
     }, avant);
     verifie('six exemplaires du requin, côte à côte à l\'ouverture (N° 1 à 6)', six.cote && six.n === 6 && six.etq[0] === 'N° 1' && six.etq[5] === 'N° 6', JSON.stringify(six));
+    // le rendu cel shading (MODELS[k].cel, 05-cel.js) : sur le requin lissé et les six, pas sur le requin d'origine ; S.cel le coupe
+    const cel = await p.evaluate(id => {
+      const r = {};
+      for (const k of ['requin.eau.lisse', 'requin.six', 'requin.eau']) {
+        window.VIS.afficher(k, { nohash: true });
+        r[k] = window.VIS.info.cel;
+      }
+      window.VIS.etat.cel = false;
+      window.VIS.afficher('requin.eau.lisse', { nohash: true });
+      r.coupe = window.VIS.info.cel;
+      window.VIS.etat.cel = true;
+      window.VIS.afficher(id, { recentrer: true, nohash: true });
+      return r;
+    }, avant);
+    verifie('cel shading : requin lissé et six oui, requin d\'origine non, coupé si demandé', cel['requin.eau.lisse'] === true && cel['requin.six'] === true && cel['requin.eau'] === false && cel.coupe === false, JSON.stringify(cel));
     // les options d'un des modèles du dessinateur : le bouton ⋯ (et l'appui long), Supprimer avec confirmation, puis le remettre
     await p.evaluate(() => localStorage.removeItem('atelier.supprimes'));
     await tape('#bmod');

@@ -13,3 +13,4 @@ MODELS['requin.six'] = ctx => {
 // son nom dans la liste de l'Atelier, et son nombre d'exemplaires (montrés côte à côte)
 MODELS['requin.six'].nom = 'Requin, type eau (essai, 6 exemplaires lissés)';
 MODELS['requin.six'].exemplaires = 6;
+MODELS['requin.six'].cel = true;
