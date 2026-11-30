@@ -3,6 +3,12 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-11-30 — Tirer pour rafraîchir dans l'Atelier
+- **Ce qui a changé** : à la demande du dessinateur, on peut recharger l'Atelier en glissant un doigt vers le bas, seulement sur l'interface : depuis la barre du haut, ou dans la liste des modèles quand elle est remontée tout en haut. Une pastille descend sous le doigt (« Tire pour rafraîchir »), devient dorée vers 120 px (« Relâche pour rafraîchir ») et la page se recharge au lâcher ; moins loin, elle remonte et rien ne se passe (et le bouton touché au départ ne réagit pas). Pas sur la vue 3D (un doigt la tourne) ni en mode Retoucher. Le rafraîchissement du navigateur restait coupé (`overscroll-behavior: none`) : celui-ci le remplace.
+- **Fichiers** : `dessin/src/js/12-rafraichir.js` (nouveau), `dessin/src/style.css` (`#tirer`), `dessin/test.js` (tirer un peu, tirer sur la vue 3D, tirer loin depuis la barre et depuis la liste), `dessin/LISEZMOI.md` § 9, pages fabriquées `dessin/index.html`, `toit.html`, `ile.html`.
+- **Jeu** : rien de touché.
+- **Tests** : `node dessin/test.js` : 0 raté. Essayé aussi comme sur un Pixel 7. Non vérifié sur un vrai téléphone.
+
 ## 2026-11-30 — Le requin d'eau prend les yeux triangulaires
 - **Ce qui a changé** : à la demande du dessinateur (« change les yeux qu'avait le requin avant par ceux-là »), les yeux en amande du requin d'essai `requin.eau` (tour sombre, blanc, pupille, paupière) sont remplacés par l'œil triangulaire du mode Retoucher : cadre gris foncé (`0x3a4249`) et verre blanc pur sans ombre (canal `g`). Posés à plat sur le coin taillé de l'avant de la tête, pointe vers le museau (le dessinateur les a voulus ainsi, d'abord faits pointe vers l'extérieur), taille 0,34 (environ 0,30 × 0,33 m), le gauche en miroir du droit. Plus de pupille ni de paupière : le regard vient de la forme de l'œil.
 - **Fichiers** : `dessin/modeles/lobby/requin.js` (copie de `formeOeil` et nouvelle aide `dansRepere`, qui pose une forme plate dans un repère et retourne ses triangles du côté miroir), pages fabriquées `dessin/index.html`, `toit.html`, `ile.html`.
