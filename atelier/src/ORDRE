@@ -51,6 +51,7 @@ lobby/combat-multi.js
 lobby/dev.js
 lobby/carte.js
 lobby/batiments.js
+lobby/batpanneau.js
 lobby/gains.js
 lobby/boucle.js
 lobby/multi.js

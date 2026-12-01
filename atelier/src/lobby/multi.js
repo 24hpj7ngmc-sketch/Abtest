@@ -165,7 +165,7 @@ function islVisit(peer, isl, who) {
       $('gBub').hidden = true;
       if (GUIDE.pil) GUIDE.pil.visible = false;
     }
-    for (const id of ['upV', 'lDevP', 'homeV']) $(id).hidden = true;
+    for (const id of ['upV', 'lDevP', 'batV']) $(id).hidden = true;
     VISIT.mine = { vil: save.vil, evo: save.evo };
     VISIT.on = true;
   }

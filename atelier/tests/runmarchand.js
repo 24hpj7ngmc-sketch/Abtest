@@ -208,16 +208,16 @@ const path = require('path');
   await G(() => __g().lobAct(1));
   await W(300);
   r = await G(() => ({
-    v: !document.getElementById('shopV').hidden,
-    vu: [...document.querySelectorAll('#shopB .srow.vu')].map(e => e.textContent)
+    v: !document.getElementById('batV').hidden,
+    vu: [...document.querySelectorAll('#batV .pm-l.hl')].map(e => e.textContent)
   }));
   ok(
     'Action ouvre le panneau du marchand, la ligne des éclats de Braise surlignée',
-    r.v && r.vu.length === 1 && /Éclats pour Braise/.test(r.vu[0]),
+    r.v && r.vu.length === 1 && /\+100 éclats pour Braise/.test(r.vu[0]),
     r
   );
   await G(() => {
-    document.getElementById('shopV').hidden = true;
+    document.getElementById('batV').hidden = true;
   });
   // ---- devant les éclats d'un autre héros que l'incarné : ce sont les siens qu'on achète
   await pose([1.95, 0.05], [3.3, 0.05], true);
@@ -236,10 +236,10 @@ const path = require('path');
       o0 = g.save.gold;
     g.lobAct(1);
     await new Promise(f => setTimeout(f, 200));
-    const row = document.querySelector('#shopB .srow.vu'),
+    const row = document.querySelector('#batV .pm-l.hl'),
       t = row ? row.textContent : '';
-    row.querySelector('button').click();
-    document.getElementById('shopV').hidden = true;
+    row.querySelector('[data-a=prix]').click();
+    document.getElementById('batV').hidden = true;
     await new Promise(f => setTimeout(f, 300));
     return {
       t,
@@ -251,7 +251,7 @@ const path = require('path');
   }, autre);
   ok(
     'le panneau s’ouvre sur les éclats de Volt ; acheter les donne à Volt, pas au héros incarné, et l’étiquette suit',
-    /Éclats pour Volt/.test(r.t) &&
+    /\+100 éclats pour Volt/.test(r.t) &&
       r.gain === 100 &&
       r.incarne === 0 &&
       r.paye === 120 &&
@@ -259,7 +259,7 @@ const path = require('path');
     Object.assign(r, { tH })
   );
   await G(() => {
-    document.getElementById('shopV').hidden = true;
+    document.getElementById('batV').hidden = true;
   });
   // ---- la bourse sur le comptoir : étiquette, panneau sur elle ; achetée, elle se ferme sur le comptoir (modèle refait), plaque et étiquette suivent
   await pose([0, -1.1], [0, -2.2], true);
@@ -275,12 +275,16 @@ const path = require('path');
     const g = __g();
     g.lobAct(1);
     await new Promise(f => setTimeout(f, 200));
-    const row = document.querySelector('#shopB .srow.vu'),
+    const row = document.querySelector('#batV .pm-l.hl'),
       t = row ? row.textContent : '';
-    row.querySelector('button').click();
-    document.getElementById('shopV').hidden = true;
+    row.querySelector('[data-a=prix]').click();
+    document.getElementById('batV').hidden = true;
     await new Promise(f => setTimeout(f, 400));
-    return { t, boost: g.save.boost, lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '') };
+    return {
+      t,
+      boost: g.save.boost,
+      lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '')
+    };
   });
   let e2 = await expo();
   ok(
@@ -294,7 +298,7 @@ const path = require('path');
     { r, e1: e1.key, e2: e2.key }
   );
   await G(() => {
-    document.getElementById('shopV').hidden = true;
+    document.getElementById('batV').hidden = true;
   });
   // ---- les éclats prennent la couleur de l'élément choisi du héros
   r = await G(async () => {
@@ -319,18 +323,18 @@ const path = require('path');
   await G(() => __g().lobAct(1));
   await W(300);
   r = await G(() => ({
-    v: !document.getElementById('shopV').hidden,
-    n: document.querySelectorAll('#shopB .srow.vu').length,
-    t: document.getElementById('shopB').textContent,
+    v: !document.getElementById('batV').hidden,
+    n: document.querySelectorAll('#batV .pm-l.hl').length,
+    t: document.querySelector('#batV .pm-lignes').textContent,
     h: __g().EL[__g().getHero()].hero
   }));
   ok(
     'Action à la porte ouvre le panneau du marchand, comme avant (éclats du héros incarné)',
-    r.v && r.n === 0 && r.t.includes('Éclats pour ' + r.h),
+    r.v && r.n === 0 && r.t.includes('+100 éclats pour ' + r.h),
     r
   );
   await G(() => {
-    document.getElementById('shopV').hidden = true;
+    document.getElementById('batV').hidden = true;
   });
   // ---- la bourse préparée se ramasse toujours en passant devant
   r = await G(async () => {

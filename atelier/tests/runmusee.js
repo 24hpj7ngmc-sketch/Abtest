@@ -205,10 +205,10 @@ const path = require('path');
   await G(() => __g().lobAct(1));
   await W(300);
   r = await G(() => ({
-    v: !document.getElementById('lootV').hidden,
+    v: !document.getElementById('batV').hidden,
     vu: __g().getLootVu(),
-    cell: (document.querySelector('#lootB .lcell.vu') || {}).textContent || '',
-    n: document.querySelectorAll('#lootV .vu').length
+    cell: (document.querySelector('#batV .lcell.vu') || {}).textContent || '',
+    n: document.querySelectorAll('#batV .vu').length
   }));
   ok(
     'Action ouvre le panneau du musée, sa case surlignée',
@@ -216,7 +216,7 @@ const path = require('path');
     r
   );
   await G(() => {
-    document.getElementById('lootV').hidden = true;
+    document.getElementById('batV').hidden = true;
   });
   // ---- une pièce pas encore trouvée : voilée, plaque « ? », étiquette ; elle apparaît quand on la trouve
   const expo = () =>
@@ -228,7 +228,10 @@ const path = require('path');
     });
   await pose([2.15, 3.1], [3.6, 3.1], true);
   await W(500);
-  r = await G(() => ({ p: __g().LB.near && __g().LB.near.p, lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '') }));
+  r = await G(() => ({
+    p: __g().LB.near && __g().LB.near.p,
+    lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '')
+  }));
   let e1 = await expo();
   ok(
     'devant l’Écaille des marées, pas encore trouvée : « pas encore trouvé », voilée',
@@ -240,7 +243,9 @@ const path = require('path');
   });
   await W(400);
   const e2 = await expo();
-  r = await G(() => document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, ''));
+  r = await G(() =>
+    document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '')
+  );
   ok(
     'trouvée, elle est exposée (modèle refait), sa plaque et l’étiquette suivent',
     /eau/.test(e2.vus) && e2.key !== e1.key && e2.sp !== e1.sp && r === 'Écaille des marées · × 1',
@@ -252,7 +257,11 @@ const path = require('path');
   r = await G(() => {
     const g = __g(),
       n = g.LB.near;
-    return { k: n && n.k, p: n && n.p, lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '') };
+    return {
+      k: n && n.k,
+      p: n && n.p,
+      lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '')
+    };
   });
   const etoile = r.p;
   ok(
@@ -268,7 +277,10 @@ const path = require('path');
       setTimeout(() => {
         const B = g.save.vil.find(B => B.t === 'musee'),
           o = g.vilV.get(B.id).userData.mus;
-        f({ key: o.key, lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '') });
+        f({
+          key: o.key,
+          lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '')
+        });
       }, 400)
     );
   }, etoile);
@@ -284,28 +296,31 @@ const path = require('path');
   await G(() => __g().lobAct(1));
   await W(300);
   r = await G(() => ({
-    v: !document.getElementById('lootV').hidden,
-    chip: (document.querySelector('#lootS .tchip.vu') || {}).textContent || ''
+    v: !document.getElementById('batV').hidden,
+    chip: (document.querySelector('#batV .tchip.vu') || {}).textContent || ''
   }));
   ok('Action devant l’étoile ouvre le panneau, son étoile surlignée', r.v && /^Étoile de /.test(r.chip), r);
   await G(() => {
-    document.getElementById('lootV').hidden = true;
+    document.getElementById('batV').hidden = true;
   });
   // ---- la porte, au pied des marches : l'ancien accès ouvre le panneau, sans case surlignée
   await pose([0, 9.6], [0, 0], true);
   await W(400);
-  r = await G(() => ({ k: __g().LB.near && __g().LB.near.k, lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '') }));
+  r = await G(() => ({
+    k: __g().LB.near && __g().LB.near.k,
+    lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '')
+  }));
   ok('devant les marches : « Musée · n / 9 »', r.k === 'musee' && /^Musée · \d+ \/ 9$/.test(r.lab), r);
   await G(() => __g().lobAct(1));
   await W(300);
   r = await G(() => ({
-    v: !document.getElementById('lootV').hidden,
+    v: !document.getElementById('batV').hidden,
     vu: __g().getLootVu(),
-    n: document.querySelectorAll('#lootV .vu').length
+    n: document.querySelectorAll('#batV .vu').length
   }));
   ok('Action à la porte ouvre le panneau du musée', r.v && r.vu === null && r.n === 0, r);
   await G(() => {
-    document.getElementById('lootV').hidden = true;
+    document.getElementById('batV').hidden = true;
   });
   // ---- la récolte d'or se ramasse toujours en passant devant
   r = await G(async () => {

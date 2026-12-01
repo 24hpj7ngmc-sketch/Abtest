@@ -1488,3 +1488,174 @@ html:not(.lobby) .ath {
   margin-right: 4px;
   vertical-align: -1px;
 }
+
+/* Prochaine version (bâtiments) : le panneau commun des bâtiments (lobby/batpanneau.js, #batV ; le cadre est celui de commun/portail-menu.js) */
+#batV .pm-l {
+  box-sizing: border-box;
+}
+#batV .pm-l.hl {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 14px rgba(255, 207, 90, 0.45);
+}
+#batV .pm-l.amel .pm-val b,
+#batV .pm-l .pm-prix {
+  color: var(--gold);
+}
+#batV .pm-l.sans .pm-prix + i,
+#batV .pm-l.sans i {
+  visibility: hidden;
+}
+.bp-cartes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.bp-cartes > i {
+  font-style: normal;
+  font-size: 28px;
+  color: var(--gold);
+  flex: none;
+}
+.bp-carte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+}
+.bp-carte small {
+  color: var(--mute);
+  font: 600 11.5px var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.bp-carte b {
+  font: 800 21px var(--display);
+}
+.bp-carte span {
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.bp-carte strong {
+  font: 800 24px var(--display);
+}
+.bp-carte.apres {
+  border: 2px solid var(--gold);
+}
+.bp-carte.apres strong {
+  color: var(--gold);
+}
+.bp-cond {
+  flex: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font: 700 14px var(--display);
+}
+.bp-cond.ok {
+  background: rgba(60, 160, 90, 0.2);
+  color: #5fd068;
+}
+.bp-cond.no {
+  background: rgba(220, 120, 60, 0.16);
+  color: #ffb070;
+}
+.bp-r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+}
+.bp-r > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.bp-r b {
+  font: 700 14.5px var(--display);
+}
+.bp-r b em {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--mute);
+}
+.bp-r small {
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.bp-r.vu,
+.bp-cells .lcell.vu,
+.bp-etoiles .tchip.vu {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 14px rgba(255, 207, 90, 0.45);
+}
+.bp-b {
+  flex: none;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--fg);
+  font: 700 13px var(--display);
+}
+.bp-b.or {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.bp-b[disabled] {
+  opacity: 0.45;
+}
+.bp-grille {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.bp-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+.bp-cells .lcell {
+  padding: 5px 8px;
+  gap: 1px;
+}
+.bp-cells .lcell small {
+  display: none;
+}
+.bp-etoiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bp-page .pt-hc img {
+  width: 40px;
+  height: 40px;
+}
+@media (max-height: 400px) {
+  .bp-r {
+    padding: 3px 8px;
+  }
+  .bp-b {
+    min-height: 32px;
+  }
+  .bp-carte b {
+    font-size: 18px;
+  }
+  .bp-carte strong {
+    font-size: 20px;
+  }
+}
