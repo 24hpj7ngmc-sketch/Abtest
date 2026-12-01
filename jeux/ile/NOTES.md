@@ -70,3 +70,4 @@ Tout se lance **depuis `jeux/ile/`**. Environnement : `export NODE_PATH=/opt/npm
 
 ## V3.7 (disposition de l'ATH)
 - Seule la copie de `src/interface/ath.js` change (sélecteur d'armes sous la barre d'outils, Ping à son bout droit, pseudos et pings rabattus qui évitent les commandes). Voir `HISTORIQUE.md`.
+- V3.9 (01/12) : tir auto sur cible même sans viser (sa demande) ; le sniper tire au relâcher.

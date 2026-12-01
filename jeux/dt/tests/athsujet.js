@@ -185,7 +185,14 @@ const path = require('path');
   });
   await raz();
   await p.waitForTimeout(800);
-  T('visée relâchée : le viseur sur l’ennemi ne suffit plus', (await tirs2()) === 0 && !(await etat()).ads, String(await tirs2()));
+  T(
+    'visée relâchée : le viseur sur l’ennemi tire quand même (tir auto sans visée, V6.8)',
+    (await tirs2()) > 0 && !(await etat()).ads,
+    String(await tirs2())
+  );
+  // l’ennemi à côté du viseur : l’appui seul ne doit pas tirer
+  await p.evaluate(() => (window.__tue(), window.__zom(1)));
+  await raz();
   await p.evaluate(() => {
     athTir(true);
   });

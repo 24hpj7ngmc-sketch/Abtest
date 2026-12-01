@@ -13,13 +13,13 @@ const {chromium}=require('playwright');const path=require('path');
  const tire=async ms=>{let n=0,fire=false;for(let t=0;t<ms;t+=50){await p.waitForTimeout(50);const r=await G(()=>{const g=__g();g.sim.hero.cd=Math.min(g.sim.hero.cd,0.05);return {f:g.inp.fire,cd:g.sim.hero.cd};});fire=fire||r.f;}return fire;};
  const noms=['pistolet','assaut','pompe','lance'];
  await G(()=>{__g().getArs().length=0;});await poser(0);
- ok('pas de visée, viseur sur l\'ennemi : rien ne tire',!(await tire(500)));
+ ok('pas de visée, viseur sur l\'ennemi : ça tire quand même (tir auto sans visée, V3.9)',await tire(500));
  await G(()=>__g().ath.viser(true));await p.waitForTimeout(150);
  ok('visée tenue, viseur sur l\'ennemi : ça tire',await tire(600));
  await poser(30);ok('visée tenue, viseur à côté : ça ne tire pas',!(await tire(500)));
- await poser(0);await G(()=>__g().ath.viser(false));await G(()=>{__g().ath.tir&&0;});
+ await poser(30);await G(()=>__g().ath.viser(false));await G(()=>{__g().ath.tir&&0;});
  await p.evaluate(()=>{const e=document.getElementById('bFire');e.dispatchEvent(new PointerEvent('pointerdown',{pointerId:21,pointerType:'touch',bubbles:true,cancelable:true}));});
- ok('hors visée, appui sur le bouton (ancien module : sur.tir(true)) : ne tire pas',!(await tire(500)));
+ ok('appui sur le bouton, ennemi à côté du viseur : ne tire pas',!(await tire(500)));
  await p.evaluate(()=>{const e=document.getElementById('bFire');e.dispatchEvent(new PointerEvent('pointerup',{pointerId:21,pointerType:'touch',bubbles:true,cancelable:true}));});
  // lance-flammes : à sa portée seulement
  await G(()=>__g().gameWeap('lance'));await poser(0);await G(()=>__g().ath.viser(true));await p.waitForTimeout(150);

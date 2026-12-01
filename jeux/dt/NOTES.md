@@ -60,3 +60,4 @@ Le vrai three.js r128 sur iPhone et la fluidité avec 1 500 zombies ; la sensati
 
 ## V6.6 (disposition de l'ATH)
 - Seule la copie de `interface/ath.js` change (sélecteur d'armes sous la barre d'outils, Ping à son bout droit, pseudos et pings rabattus qui évitent les commandes). Voir `HISTORIQUE.md`.
+- V6.8 (01/12) : tir auto sur cible même sans viser (sa demande) ; le sniper tire au relâcher.

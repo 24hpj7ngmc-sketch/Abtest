@@ -41,8 +41,7 @@ function frame(now) {
       }
       const scp = !!WT[tWeap].scope;
       if (aimOn()) inp.sprint = false;
-      inp.fire =
-        !ov() && tool === 'pistolet' && !(sim.hero.down > 0) && (scp ? fireQ : aimOn() && hasTarget(sim, sim.hero)); // V3.8 : le bouton s'appelle Viser ; en visant, l'arme tire seule tant que le viseur est sur un ennemi (et à sa portée : le lance-flammes) ; au sniper le coup part au relâcher ; hors visée, rien ne tire
+      inp.fire = !ov() && tool === 'pistolet' && !(sim.hero.down > 0) && (scp ? fireQ : hasTarget(sim, sim.hero)); // V3.9 : le bouton s'appelle Viser ; en visant ou non, l'arme tire seule tant que le viseur est sur un ennemi (et à sa portée : le lance-flammes) ; au sniper le coup part au relâcher ; hors visée, rien ne tire
       const cdB = sim.hero.cd;
       inp.jump = jumpQ;
       jumpQ = false; // arme à lunette : le coup part au relâcher de Viser

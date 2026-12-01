@@ -64,7 +64,7 @@ function frame(now) {
       autoOn = tool === 'fusil' && !sniper && onTarget();
     }
     const tenu = firing || !!keys['f'];
-    let fire = tool === 'fusil' && !sniper && ath.visee && autoOn;
+    let fire = tool === 'fusil' && !sniper && autoOn;
     // sniper : Tir tenu n'ouvre rien ; au relâcher le coup est demandé (fireQ, par athTir) et part dès que l'arme est prête (0,9 s au plus) ;
     // si la visée était active (Viser tenu), la lunette reste ouverte le temps du coup, puis se referme (ath.finVisee)
     if (sniper) {
