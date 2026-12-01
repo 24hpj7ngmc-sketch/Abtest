@@ -1,4 +1,4 @@
-// [lobby/crew.js] Le crew (V16.0) : des îles communes. Contrat : docs/CREW-CONTRAT.md (données Firebase, API NUAGE de interface/nuage.js).
+// [lobby/crew.js] Le crew (V16.1) : des îles communes. Contrat : docs/CREW-CONTRAT.md (données Firebase, API NUAGE de interface/nuage.js).
 // Une île de crew se visite comme celle d'un hôte (islVisit : VISIT.on est vrai, la sauvegarde du joueur n'est jamais touchée ; VISIT.mine garde son île), mais elle vient de NUAGE.ecouter('iles/<code>')
 // et se redessine quand elle change. Chef et adjoints bâtissent avec la marque CREW.role ; l'or vient de la caisse (lobGold, lobPay, crewSpend), jamais de save.gold.
 // Les Maisons des membres (maisons/<uid>) sont des bâtiments `maison` de plus dans le village (B.o = le propriétaire, B.on = son nom) ; chacun pose la sienne avec le panneau « Crew et îles ».
@@ -125,7 +125,7 @@ function crewDon(n) {
   crewCalc();
   nu.ecrire('iles/' + CREW.code + '/dons/' + crewUid(), CR.mesDons).catch(() => {});
 }
-// V16.0 : la part automatique d'un gain de mini-jeu (payOut) : 20 %, dite par l'écran de fin
+// V16.1 : la part automatique d'un gain de mini-jeu (payOut) : 20 %, dite par l'écran de fin
 function crewDonAuto(gold) {
   const n = Math.max(0, Math.round(gold * CREWPART));
   if (n) crewDon(n);

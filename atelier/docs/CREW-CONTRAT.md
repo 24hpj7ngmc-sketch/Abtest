@@ -1,4 +1,4 @@
-# Le crew : îles communes (contrat, V16 prévue)
+# Le crew : îles communes (contrat, V16.1)
 
 Demande de Frédéric (1/12) : « rendre les îles communes, qu'elles avancent avec les groupes de joueurs, pas solo chacun de son côté ».
 Décisions de Frédéric : serveur **Firebase** (pas de serveur à nous) ; **chef + adjoints** bâtissent ; le pot se remplit **des deux façons** (bouton et part automatique).

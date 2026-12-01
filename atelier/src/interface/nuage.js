@@ -13,7 +13,7 @@ const NUAGE = (() => {
     KF = 'ile5-nuage-f',
     CACHE_MAX = 300000,
     FILE_MAX = 200;
-  const N = { actif: !!(T || (CF.apiKey && CF.databaseURL)), uid: '', etat: 'off' };
+  const N = { actif: W.__nuage === false ? false : !!(T || (CF.apiKey && CF.databaseURL)), uid: '', etat: 'off' }; // __nuage = false : comme sans réglages (tests)
   const lsGet = (k, d) => {
     try {
       const s = W.localStorage.getItem(k);
@@ -208,12 +208,14 @@ const NUAGE = (() => {
               'grant_type=refresh_token&refresh_token=' + encodeURIComponent(refresh),
               'application/x-www-form-urlencoded'
             );
-            if (!j || !j.id_token) throw erreur('Réponse inattendue', false);
+            if (!j || !j.id_token) throw erreur('Réponse inattendue', true);
             prends(j.id_token, j.refresh_token, j.user_id, j.expires_in);
             fait = true;
           } catch (e) {
-            if (e.reseau) throw e;
-            refresh = ''; // refusé : on repart d’une inscription neuve
+            // seul un vrai refus du jeton (400 : jeton invalide, compte supprimé) fait repartir d’une inscription neuve,
+            // qui change d’identité (le joueur perdrait ses crews) ; tout le reste se réessaie plus tard
+            if (e.statut !== 400) throw e.reseau ? e : erreur(e.message, true, e.statut);
+            refresh = '';
           }
         }
         if (!fait) {

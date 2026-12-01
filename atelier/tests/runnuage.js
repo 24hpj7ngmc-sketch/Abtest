@@ -261,8 +261,26 @@ const faux = require('./fauxnuage.js');
   // 6. rechargement : même uid, pas de nouvelle inscription
   const s0 = srv.etat.stats.signUp;
   srv.etat.expiresIn = 3600;
+  // Chromium vide parfois le stockage d’une page file:// au rechargement (même piège que runmultiok, runcrew) : on le voit à un témoin, on le remet et on recharge
+  const sto = await G(A, () => {
+    localStorage.setItem('__temoin', '1');
+    return JSON.stringify(Object.assign({}, localStorage));
+  });
   await A.reload();
   await A.waitForTimeout(700);
+  if (!(await G(A, () => localStorage.getItem('__temoin')))) {
+    console.log('(stockage vidé par Chromium au rechargement : remis, rechargé)');
+    await G(
+      A,
+      s => {
+        const o = JSON.parse(s);
+        for (const k in o) localStorage.setItem(k, o[k]);
+      },
+      sto
+    );
+    await A.reload();
+    await A.waitForTimeout(700);
+  }
   const ra = await G(A, async () => {
     const N = __g().NUAGE;
     await N.pret();

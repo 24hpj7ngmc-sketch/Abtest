@@ -25,7 +25,9 @@ const faux = require('./fauxnuage.js');
       ([port, nu, nm]) => {
         if (!localStorage.getItem('ile5-save')) localStorage.setItem('ile5-save', '{"shards":300,"lv":{},"hwAll":1}');
         if (!localStorage.getItem('ile5-nom')) localStorage.setItem('ile5-nom', nm);
-        if (nu) window.__nuage = { auth: 'http://127.0.0.1:' + port + '/auth', db: 'http://127.0.0.1:' + port + '/db' };
+        window.__nuage = nu
+          ? { auth: 'http://127.0.0.1:' + port + '/auth', db: 'http://127.0.0.1:' + port + '/db' }
+          : false;
         window.__nohv = true;
       },
       [PORT, avecNuage, name]
