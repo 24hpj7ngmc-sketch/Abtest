@@ -1,4 +1,4 @@
-# L'Île des Cinq — notes de travail (V3.6)
+# L'Île des Cinq — notes de travail (V3.7)
 
 Fiche courte, à lire en 5 minutes. Tout l'historique (ce qui a été demandé et fait, version par version, avec les mesures et les « non vérifié ») est dans `HISTORIQUE.md`. Le contrat avec le lobby est dans `LOBBY.md`. Le détail fichier par fichier du code est dans `src/LISEZMOI.md`.
 
@@ -64,3 +64,6 @@ Tout se lance **depuis `jeux/ile/`**. Environnement : `export NODE_PATH=/opt/npm
 - Regrouper le dessin (étincelles, murs, défenses : −250 à −300 appels de dessin dans les gros moments) : proposé, pas de réponse.
 - Les textes de la fiche « Règles » ne sont pas relus par lui.
 - **Jamais essayé sur un vrai téléphone** : l'ATH commun (gestes au pouce, glissé hors du coin, sélecteur d'armes), le vrai three.js r128 (les tests utilisent le moteur d'aperçu `three-lite`), le multi à deux vrais téléphones.
+
+## V3.7 (disposition de l'ATH)
+- Seule la copie de `src/interface/ath.js` change (sélecteur d'armes sous la barre d'outils, Ping à son bout droit, pseudos et pings rabattus qui évitent les commandes). Voir `HISTORIQUE.md`.

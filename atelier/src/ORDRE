@@ -37,6 +37,9 @@ lobby/toit.js
 lobby/outils.js
 lobby/ecran.js
 lobby/arme.js
+lobby/combat.js
+lobby/combat-comp.js
+lobby/combat-multi.js
 lobby/dev.js
 lobby/carte.js
 lobby/batiments.js

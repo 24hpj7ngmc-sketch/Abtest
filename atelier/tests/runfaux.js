@@ -58,6 +58,20 @@ const path = require('path');
   });
   ok('le faux coéquipier est là, nommé « Léa (faux) », héros différent', r.av && r.nm === 'Léa (faux)' && r.heros, r);
   ok('il ne compte pas comme un joueur (LN.n reste 1)', r.n === 1, r.n);
+  // V15.4 : le faux coéquipier est une cible du tir (réaction chez soi seulement, rien n’est publié)
+  const ct = await G(() => {
+    const g = __g(),
+      c = g.cbTargets().find(t => t.id === 'faux');
+    if (!c) return { cible: false };
+    const n0 = g.CB.ht.length;
+    g.cbHurt(c, 12, 'feu', { kx: 1, kz: 0, crit: false });
+    return { cible: true, publie: g.CB.ht.length - n0 };
+  });
+  ok(
+    'le faux coéquipier est une cible du tir (touché : réaction locale, rien de publié)',
+    ct.cible && ct.publie === 0,
+    ct
+  );
   ok(
     'pseudo à l’écran, flèche sur la mini-carte (lobJoueurs), dans la liste des alliés',
     r.ps.some(t => /Léa \(faux\)/.test(t)) && r.carte && r.al.some(t => /Léa \(faux\)/.test(t)),

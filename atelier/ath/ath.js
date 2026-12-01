@@ -85,7 +85,8 @@ const ATH = (() => {
 .ath-btn b{font-family:var(--a-disp);font-variant-numeric:tabular-nums}
 .ath-btn.on{border-color:var(--a-gold);color:var(--a-gold)}
 .ath-droite{display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:none}
-.ath-armes{position:absolute;right:0;top:30%;display:flex;flex-direction:row;align-items:center;gap:4px;padding:3px;touch-action:none;pointer-events:auto;border-radius:10px;background:rgba(8,28,38,.4);border:1px solid var(--a-line)}
+.ath-rang{display:flex;flex-direction:row;align-items:flex-start;justify-content:flex-end;gap:5px}
+.ath-armes{position:relative;display:flex;flex-direction:row;align-items:center;gap:4px;padding:3px;touch-action:none;pointer-events:auto;border-radius:10px;background:rgba(8,28,38,.4);border:1px solid var(--a-line)}
 .ath-a{position:relative;border-radius:8px;border:1px solid var(--c,rgba(255,255,255,.3));background:rgba(8,28,38,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.05;overflow:hidden;white-space:nowrap}
 .ath-a b{font-family:var(--a-disp);font-weight:700}
 .ath-a small{font-size:9.5px;color:var(--c,var(--a-mute));font-weight:600}
@@ -245,6 +246,46 @@ const ATH = (() => {
     return { x: cx + dx * t, y: cy + dy * t, bord: true, ang: (Math.atan2(dy, dx) * 180) / Math.PI };
   }
 
+  // les cases à ne pas recouvrir quand un pseudo ou un ping est rabattu au bord (coin de commandes, sélecteur d'armes, barre d'outils, mini-carte, Ping, DEV) : leurs rectangles dans le repère du jeu
+  function casesPleines(els) {
+    const L = [];
+    for (const e of els) {
+      if (!e || !e.getBoundingClientRect) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      const a = { clientX: r.left, clientY: r.top },
+        b = { clientX: r.right, clientY: r.bottom },
+        x0 = gx(a),
+        x1 = gx(b),
+        y0 = gy(a),
+        y1 = gy(b);
+      L.push([Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)]);
+    }
+    return L;
+  }
+  // décale le long du bord (de haut en bas sur un bord vertical, de gauche à droite sur un bord horizontal) un repère centré en (x, y), de demi-taille (hw, hh), jusqu'à ce qu'il ne recouvre plus aucune case ; rend le décalage [dx, dy]
+  function evite(x, y, hw, hh, W, H, cases) {
+    const rec = (px, py) =>
+      cases.some(c => px + hw > c[0] - 4 && px - hw < c[2] + 4 && py + hh > c[1] - 4 && py - hh < c[3] + 4);
+    if (!rec(x, y)) return [0, 0];
+    // le bord le plus proche : on glisse le long de lui ; si tout est pris, on rentre peu à peu vers le centre
+    const dl = x,
+      dr = W - x,
+      dh = y,
+      db = H - y,
+      m = Math.min(dl, dr, dh, db),
+      vert = m === dl || m === dr,
+      dedans = vert ? (m === dl ? 1 : -1) : m === dh ? 1 : -1;
+    for (let p = 0; p <= 260; p += 26)
+      for (let d = 0; d < Math.max(W, H); d += 6)
+        for (const s of d ? [1, -1] : [1]) {
+          const px = vert ? x + dedans * p : x + s * d,
+            py = vert ? y + s * d : y + dedans * p;
+          if (px < hw || px > W - hw || py < hh || py > H - hh) continue;
+          if (!rec(px, py)) return [px - x, py - y];
+        }
+    return [0, 0];
+  }
   // Aide commune pour la mini-carte (et la grande carte) : à appeler en dessinant, après les ennemis et le reste.
   //   joueurs : [{ id, nom, couleur, x, y, cap, moi }] ; (x, y) : le point sur le plan de la carte (pour un monde en 3D : x et z), cap = sens du regard dans le repère du canevas (0 : vers la droite, sens horaire)
   //   versCarte(x, y) : { x, y } en pixels du canevas (ou null) ; pings : [{ type, x, y }] (même repère que les joueurs)
@@ -380,7 +421,7 @@ const ATH = (() => {
       mm = mk('div', 'ath-mm', hg),
       mini = (A.minicarte = mk('canvas', '', mm, 'mini')),
       mmb = mk('div', 'ath-mmb', mm),
-      bping = mk('button', 'ath-ping', mmb, 'bPing'),
+      bping = mk('button', 'ath-ping', null, 'bPing'), // posé à droite du sélecteur d'armes plus bas
       bdev = mk('button', 'ath-dev', mmb, 'bDev'),
       al = mk('div', 'ath-allies', hg);
     mini.width = mini.height = 208;
@@ -402,6 +443,8 @@ const ATH = (() => {
     // ----- haut droite : barre d'outils, sous-menu, boutons du jeu -----
     const hd = mk('div', 'ath-hd', IN),
       barre = mk('div', 'ath-outils ath-p', hd, 'outils'),
+      // V15.4 : sous la barre d'outils, le sélecteur d'armes et, collé à son bout droit, le bouton Ping
+      rang = mk('div', 'ath-rang', hd),
       sous = mk('div', 'ath-sous', hd, 'sous'),
       btns = mk('div', 'ath-btns', hd, 'btns');
     // la place du bandeau suit la vraie largeur du bloc de droite (barre d'outils, sous-menu, boutons) : mesurée à chaque changement (--ath-hd)
@@ -416,11 +459,12 @@ const ATH = (() => {
     addEventListener('resize', mesureHd);
     barre.hidden = true;
     // ----- droite, mi-hauteur : le sélecteur d'armes -----
-    const sel = mk('div', 'ath-armes', IN, 'armes'),
+    const sel = mk('div', 'ath-armes', rang, 'armes'),
       cPh = mk('div', 'ath-a ph', sel),
       cCu = mk('div', 'ath-a cu', sel),
       cNx = mk('div', 'ath-a nx', sel);
     sel.hidden = true;
+    rang.appendChild(bping);
     // ----- bas gauche : joystick ; bas centre : vie ; centre : viseur, étiquette, toast, gros message -----
     const joyE = mk('div', 'ath-joy', IN, 'joy'),
       knob = mk('i', '', joyE, 'knob'),
@@ -912,8 +956,8 @@ const ATH = (() => {
         rc = bping.getBoundingClientRect(),
         c = { clientX: rc.left + rc.width / 2, clientY: rc.top + rc.height / 2 };
       // centrée sur le bouton, mais gardée dans l'écran
-      roue.cx = Math.max(R, Math.min(W - R, gx(c) + 36));
-      roue.cy = Math.max(R, Math.min(H - R, gy(c) + 30));
+      roue.cx = Math.max(R, Math.min(W - R, gx(c) - 70));
+      roue.cy = Math.max(R, Math.min(H - R, gy(c) + 40));
       const el = (roue.el = mk('div', 'ath-roue', couche));
       el.style.transform = 'translate(' + roue.cx + 'px,' + roue.cy + 'px)';
       ROUE.forEach((t, i) => {
@@ -960,10 +1004,14 @@ const ATH = (() => {
     // pings reçus ou envoyés : [{ id, auteur, nom, type, couleur, sx, sy, dist, derriere }] à chaque image ; le module garde ~6 s, prévient (alerte + son) et rabat au bord ce qui est hors champ
     const vusP = new Map(),
       recus = {};
+    // les cases à ne pas recouvrir : le coin de commandes, le sélecteur d'armes, la barre d'outils, la mini-carte (avec Ping et DEV)
+    const aEviter = () =>
+      casesPleines([main, bSneak, bAb, bUlt, bExtra, bFree, bJump, sel, barre, sous, btns, mini, bping, bdev]);
     A.pings = liste => {
       const now = performance.now(),
         W = couche.offsetWidth,
         H = couche.offsetHeight,
+        cases = aEviter(),
         garde = new Set();
       for (const p of liste || []) {
         if (!p || p.id === undefined || p.id === null) continue;
@@ -1006,6 +1054,12 @@ const ATH = (() => {
         const e = r.el,
           pl = placer(+p.sx || 0, +p.sy || 0, !!p.derriere, W, H, 34, 34),
           tx = String(p.nom || '').slice(0, 14) + ' · ' + Math.round(+p.dist || 0) + ' m';
+        // rabattu au bord : il se décale le long du bord pour ne pas recouvrir les commandes
+        if (pl.bord) {
+          const dd = evite(pl.x, pl.y + 8, 70, 30, W, H, cases);
+          pl.x += dd[0];
+          pl.y += dd[1];
+        }
         const k = Math.round(pl.x) + ',' + Math.round(pl.y) + tx + pl.bord;
         if (r.cle !== k) {
           r.cle = k;
@@ -1032,6 +1086,7 @@ const ATH = (() => {
     A.pseudos = liste => {
       const W = couche.offsetWidth,
         H = couche.offsetHeight,
+        cases = aEviter(),
         garde = new Set(),
         L = (liste || [])
           .filter(p => p && p.id !== undefined && p.id !== null)
@@ -1053,8 +1108,18 @@ const ATH = (() => {
           ca = pl.bord ? Math.cos((pl.ang * Math.PI) / 180) : 0,
           sa = pl.bord ? Math.sin((pl.ang * Math.PI) / 180) : 0,
           // sur le bord, la flèche est collée à l'écran et le nom se tient en retrait, de son côté intérieur
-          x = pl.bord ? Math.max(52, Math.min(W - 52, pl.x - ca * 52)) : pl.x,
-          y = pl.bord ? Math.max(16, Math.min(H - 16, pl.y - sa * 18)) : pl.y;
+          xb = pl.bord ? Math.max(52, Math.min(W - 52, pl.x - ca * 52)) : pl.x,
+          yb = pl.bord ? Math.max(16, Math.min(H - 16, pl.y - sa * 18)) : pl.y;
+        let x = xb,
+          y = yb;
+        // rabattu au bord : le nom (et sa flèche) se décale le long du bord pour ne pas recouvrir les commandes
+        if (pl.bord) {
+          const dd = evite(x, y, 52, 12, W, H, cases);
+          x += dd[0];
+          y += dd[1];
+          pl.x += dd[0];
+          pl.y += dd[1];
+        }
         // les étiquettes plus loin qui en recouvrent une plus proche pâlissent
         let n = 0;
         for (const q of poses) if (Math.abs(q[0] - x) < 70 && Math.abs(q[1] - y) < 18) n++;

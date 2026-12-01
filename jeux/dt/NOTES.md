@@ -1,4 +1,4 @@
-# Dernier Toit — fiche de reprise (V6.5, 01/12/2026)
+# Dernier Toit — fiche de reprise (V6.6, 01/12/2026)
 
 À lire en 5 minutes. L'historique version par version, les décisions anciennes et les vieux contrats sont dans `HISTORIQUE.md`. Plan des dossiers : `ARCHITECTURE.md` ; contrat avec le lobby : `LOBBY.md` ; multi : `MULTI.md` ; guides par dossier : `regles/`, `affichage/`, `interface/` `LISEZMOI.md`.
 
@@ -54,3 +54,6 @@ Tower defense à la 1re personne, joué sur iPhone (paysage, 966 × 366 dans l'a
 
 ## Jamais vérifié
 Le vrai three.js r128 sur iPhone et la fluidité avec 1 500 zombies ; la sensation de jeu réelle (immeuble rectangle, équilibre des tourelles, saut du toit un peu plus long qu'avant : 0,84 s en l'air au lieu de 0,72) ; le multi sur un vrai réseau entre deux téléphones ; les sons à l'oreille ; itch.io (iframe dans iframe).
+
+## V6.6 (disposition de l'ATH)
+- Seule la copie de `interface/ath.js` change (sélecteur d'armes sous la barre d'outils, Ping à son bout droit, pseudos et pings rabattus qui évitent les commandes). Voir `HISTORIQUE.md`.

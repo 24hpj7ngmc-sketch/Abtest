@@ -502,7 +502,10 @@ function lobNet(dt) {
         q.slice(0, 4).every(Number.isFinite);
     const nm = p.faux ? String(pr.nm) : nmClean(pr.nm);
     LN.list.push({ nm, el, ee, st: pr.st, here: on, host: !mineFirst && p === host });
-    if (on) lobPgRecu(p, pr, nm || EL[el].hero, now);
+    if (on) {
+      lobPgRecu(p, pr, nm || EL[el].hero, now);
+      cbNetRecu(p, pr, now);
+    }
     if (!on || !LB.on) continue;
     here[p.peer] = 1;
     let o = LN.av[p.peer];
@@ -567,6 +570,7 @@ function lobNet(dt) {
     if (!here[k]) {
       lob.remove(LN.av[k].g);
       delete LN.av[k];
+      cbNetOubli(k);
     }
   lobPgMaj(now);
   // passer le portail en groupe : quelqu'un du salon est en partie → un bouton pour le rejoindre avec son héros du moment

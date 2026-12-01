@@ -8,3 +8,4 @@ python3 outils/lintcom.py | tail -3
 printf "%s\n" runtables runarm runcamp runpanneau runroles runguide runath runtoit runile rundeblocage rundevok runfaux | xargs -P 4 -n 1 sh outils/un-test.sh
 sh outils/un-test.sh runmulti   # le multi de base (deux téléphones simulés), seul : ses délais de réseau ratent quand la machine est chargée
 sh outils/un-test.sh runmultiok   # le multi agréable (pseudos, pings, mini-carte, saut auto), seul aussi
+sh outils/un-test.sh runcombat   # le tir, les compétences et les mannequins du lobby (V15.4), seul aussi (deux téléphones)

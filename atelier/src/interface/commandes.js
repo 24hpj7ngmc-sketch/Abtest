@@ -1,8 +1,9 @@
 // [interface/commandes.js] L'écran de jeu du lobby : le module commun ATH (atelier/ath/ath.js) tient le joystick, la caméra au doigt, le coin de commandes, la barre d'outils, le sélecteur d'armes ; ici, ce que le lobby en fait.
 // ---------- l'écran de jeu commun (ATH) : le lobby n'écrit que ses cases ----------
-// Coin de commandes : Tir (= Action : l'outil en main, ou « Montrer » avec l'arme), Saut, Sneak et le bouton libre (Tourner, Ranger, Améliorer). Pas de Compétence ni d'Ultime au lobby.
-// LA VISÉE : on appuie sur Tir et on glisse le doigt hors du coin ; avec l'arme en main la vue zoome (le grossissement de l'arme) et la caméra tourne plus fin. Une arme à lunette (le sniper) « tire »
-// au relâcher : au lobby, le coup est l'inspection de l'arme.
+// Coin de commandes : Tir (l'outil en main ; avec l'arme en main, il tire vraiment : lobby/combat.js), Saut, Sneak, Compétence et Ultime (V15.4, courtes recharges : lobby/combat-comp.js) et le bouton libre
+// (Tourner, Ranger, Améliorer ; avec l'arme en main : Montrer).
+// LA VISÉE : on appuie sur Tir et on glisse le doigt hors du coin ; avec l'arme en main la vue zoome (le grossissement de l'arme) et la caméra tourne plus fin. Une arme à lunette (le sniper) tire
+// au relâcher, comme dans les jeux.
 // l'état des commandes : sneak (inp), joystick (joy, lu dans le module), Saut demandé ou tenu, Sneak tenu
 const inp = { sneak: false };
 let jumpQ = false,
@@ -17,8 +18,8 @@ const aimOn = () => !!ath.visee && LB.on && LB.tool === 'arme' && !lobOv(),
 function athTir(bas, info) {
   if (!LB.on) return;
   if (bas) {
-    // une arme à lunette ne montre rien à l'appui : son coup part au relâcher
-    if (LB.tool === 'arme' && WT[tWeap].scope) return;
+    // avec l'arme en main, Tir tire : cbTick tire tant que le doigt reste (une arme à lunette : son coup part au relâcher)
+    if (LB.tool === 'arme') return;
     lGuard = performance.now() + 450;
     lobAct(1);
     if (LB.tool === 'pelle' && !lobOv()) LB.hold = true;
@@ -26,7 +27,7 @@ function athTir(bas, info) {
   }
   LB.hold = false;
   if (info && info.relache && LB.tool === 'arme' && !lobOv()) {
-    armeShow();
+    cbFire(true);
     ath.finVisee();
   }
 }
@@ -65,6 +66,8 @@ const ath = ATH.creer($('stage'), {
     },
     accroupi: athAccroupi,
     libre: athLibre,
+    comp: () => cbCast(false),
+    ult: () => cbCast(true),
     arme: athArme,
     ping: type => lobPing(type),
     outil: athOutil,
@@ -87,7 +90,5 @@ athRef = ath;
 $('stage').insertBefore(ath.racine, $('hud')); // sous les panneaux du lobby
 ath.zones.panneaux.append($('gBub')); // la bulle du Guide, sous le bandeau
 const joy = ath.joy;
-// le lobby n'a ni Compétence, ni Ultime, ni barre de vie : ces cases restent cachées
-ath.pad('comp', { visible: false });
-ath.pad('ult', { visible: false });
+// le lobby n'a pas de barre de vie (personne n'y meurt) ; Compétence et Ultime sont remplis à chaque image par cbTick (lobby/combat.js)
 ath.el.vie.hidden = true;

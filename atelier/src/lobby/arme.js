@@ -4,7 +4,8 @@
 const ARMES = ['pistolet', 'assaut', 'sniper', 'fusil', 'pompe', 'lance'],
   INSPECT = 1.5;
 // LA : g = l'arme devant la caméra, key = ce qu'elle montre (arme, élément, héros), up = 0 (rangée) à 1 (levée), ins = temps d'inspection en cours (−1 : aucune), near = 0 à 1 : à quel point un mur est proche
-const LA = { g: null, key: '', hold: [0.22, -0.2, -0.5, 0, 0, 0], up: 0, ins: -1, near: 0 };
+// rc : le recul du dernier tir (1 à l'instant du tir, retombe vite ; V15.4, voir cbFire)
+const LA = { g: null, key: '', hold: [0.22, -0.2, -0.5, 0, 0, 0], up: 0, ins: -1, near: 0, rc: 0 };
 // l'arme du joueur et son élément : la sienne (salle d'armes ou dernier portail), l'élément choisi pour elle, sinon celui du héros joué (wEl)
 function armeSel() {
   const a = ARMES.includes(tWeap) ? tWeap : 'pistolet';
@@ -104,6 +105,12 @@ function armeFrame(dt) {
   z += LA.near * 0.75;
   y -= LA.near * 0.12;
   x -= LA.near * 0.08;
+  // le recul du tir : l'arme revient vers la caméra et se cabre, selon la force de recul de l'arme
+  LA.rc = Math.max(0, LA.rc - dt * 9);
+  const kk = LA.rc * (WT[s.a].kick || 1);
+  z += 0.035 * kk;
+  y += 0.008 * kk;
+  rx += 0.07 * kk;
   g.position.set(x, y, z);
   g.rotation.set(rx, ry, rz);
 }

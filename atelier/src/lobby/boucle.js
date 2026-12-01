@@ -8,8 +8,11 @@ function lobTurn(dx, dy) {
 // les obstacles pleins au sol, en cercles [x, z, rayon] : les poteaux et arbres fixes, ceux du parvis, les bâtiments (les chemins se traversent) ;
 // le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison et le Marchand, où l'on entre, donnent les leurs : murs, piliers, socles, présentoirs, forge, vitrines, cordons, meubles, clôture, étals, comptoir (cols, calculés à la pose)
 // la Mine d'étoiles aussi : la butte, les parois de la galerie et de la salle, les wagonnets ; le Hall des éléments : ses pierres levées ou ses colonnes et leur balustrade, les autels, le bassin du cœur
-function lobCercles() {
+function lobCercles(sansCombat) {
   const L = LOBS.slice();
+  // V15.4 : les mannequins d'entraînement et les blocs du Rempart de Roc (lobby/combat.js) ; les tirs ne s'arrêtent pas sur les mannequins (ils sont des cibles : sansCombat)
+  if (!sansCombat) for (const o of CB.cols) L.push(o);
+  for (const o of CB.tmp) L.push(o);
   if (PAY) for (const o of PAY.obs) L.push(o);
   for (const B of save.vil) {
     const C = CAT[B.t];
@@ -65,11 +68,12 @@ function lobbyTick(dt, now) {
         vol: fly,
         bonus: hm,
         multSprint: tHero === 'elec' ? BAL.voltSprint : 1,
-        mult: dv && ldev.fast ? 3 : 1
+        mult: (dv && ldev.fast ? 3 : 1) * cbSlow()
       }),
       vo = MARCHE.voulu(LB.yaw, joy.f, joy.r, sp);
-    const mx = vo.x * dt,
-      mz = vo.z * dt,
+    // V15.4 : le recul d'un coup reçu (CB.kx, CB.kz en m/s, qui retombe vite) s'ajoute à la marche
+    const mx = (vo.x + CB.kx) * dt,
+      mz = (vo.z + CB.kz) * dt,
       cercles = lobCercles(),
       hit = (x, z) => {
         if (fly || (dv && ldev.clip)) return Math.hypot(x, z) > RI + 150;
@@ -332,7 +336,8 @@ function lobbyTick(dt, now) {
         w = t1;
       } else if (LB.tool === 'arme') {
         t1 = WT[tWeap].short + ' · ' + EL[wEl(tWeap)].n;
-        w = 'Montrer';
+        t2 = 'Montrer';
+        w = 'Tirer';
       } else if (near) {
         w =
           near.k === 'guide'
@@ -430,10 +435,21 @@ function lobbyTick(dt, now) {
     // marteau : le bouton libre range le bâtiment visé s'il y en a un, sinon il tourne celui qu'on pose
     LB.fk = t3 ? 3 : 2;
     const ft = t3 || t2,
-      fw = !ft ? '' : t3 ? 'Ranger' : ft === 'Tourner' ? ft : ft.startsWith('Améliorer') ? 'Améliorer' : 'Niv. max';
+      fw = !ft
+        ? ''
+        : t3
+          ? 'Ranger'
+          : ft === 'Tourner' || ft === 'Montrer'
+            ? ft
+            : ft.startsWith('Améliorer')
+              ? 'Améliorer'
+              : 'Niv. max';
     ath.pad('tir', { texte: w, sous: '', go: !!t1 && !poor && !alt, poor: !!t1 && (poor || alt), idle: !t1 });
     ath.pad('libre', { texte: fw, sous: '', visible: !!fw });
-    ath.etiquette([LB.tool === 'pelle' ? '' : t1, ft === 'Tourner' ? '' : ft].filter(Boolean).join(' · '), poor);
+    ath.etiquette(
+      [LB.tool === 'pelle' ? '' : t1, ft === 'Tourner' || ft === 'Montrer' ? '' : ft].filter(Boolean).join(' · '),
+      poor
+    );
   }
   guideTick(dt, t);
   // vie du lieu
@@ -638,6 +654,7 @@ function lobbyTick(dt, now) {
     if (toastT <= 0) te.classList.remove('on');
     else if (!te.classList.contains('on')) te.classList.add('on');
   }
+  cbTick(dt, now);
   if (!window.__norender) renderer.render(lob, lcam);
   window.__lframes = (window.__lframes || 0) + 1;
 }

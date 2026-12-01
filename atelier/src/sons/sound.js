@@ -143,6 +143,78 @@ const SND = (() => {
     clear() {
       arp([523, 659, 784, 1047], 0.09, 0.3, 0.14);
     },
+    // V15.4 : le tir et les compétences au lobby (les sons de L'Île des Cinq, un peu moins forts) ; w : l'arme
+    shot(w) {
+      const k = 0.55;
+      if (w === 'pistolet') {
+        noise(0.05, 0.3 * k, 'lowpass', 5200, 1400);
+        tone('square', 260, 90, 0.06, 0.14 * k, { lp: 1800 });
+        noise(0.02, 0.12 * k, 'highpass', 6000);
+      } else if (w === 'assaut') {
+        noise(0.045, 0.24 * k, 'lowpass', 3800, 1100);
+        tone('square', 150, 70, 0.05, 0.11 * k, { lp: 1300 });
+      } else if (w === 'sniper') {
+        noise(0.32, 0.42 * k, 'lowpass', 2600, 160);
+        tone('sine', 90, 32, 0.4, 0.42 * k);
+        noise(0.04, 0.16 * k, 'highpass', 4200);
+      } else if (w === 'pompe') {
+        noise(0.16, 0.44 * k, 'lowpass', 3200, 320);
+        tone('sine', 78, 30, 0.32, 0.48 * k);
+        noise(0.035, 0.15 * k, 'highpass', 3800);
+      } else if (w === 'lance') {
+        if (ok('flm', 70)) noise(0.12, 0.16, 'bandpass', 520, 900, { q: 0.55, a: 0.02 });
+      } else {
+        noise(0.07, 0.32 * k, 'lowpass', 4200, 900);
+        tone('square', 180, 60, 0.08, 0.16 * k, { lp: 1400 });
+        noise(0.025, 0.12 * k, 'highpass', 5000);
+      }
+    },
+    hit() {
+      if (ok('hit', 45)) noise(0.035, 0.1, 'bandpass', 2600, 0, { q: 1.5 });
+    },
+    crit() {
+      tone('triangle', 1400, 2200, 0.11, 0.16);
+      tone('sine', 2640, 2640, 0.2, 0.09, { d: 0.04 });
+    },
+    boom(r) {
+      if (!ok('boom', 70)) return;
+      const k = Math.min(1, 0.4 + (+r || 2) * 0.12);
+      noise(0.32, 0.36 * k, 'lowpass', 1300, 200);
+      tone('sine', 95, 40, 0.25, 0.3 * k);
+    },
+    quake() {
+      noise(1.3, 0.6, 'lowpass', 220, 50);
+      tone('sine', 62, 28, 1, 0.6);
+    },
+    fire() {
+      noise(0.5, 0.4, 'lowpass', 1600, 200);
+      tone('sine', 120, 40, 0.4, 0.4);
+      noise(0.3, 0.12, 'bandpass', 900, 3000, { q: 0.6 });
+    },
+    water() {
+      noise(0.8, 0.35, 'bandpass', 300, 2200, { q: 0.7, a: 0.08 });
+      noise(0.5, 0.2, 'lowpass', 900, 300, { d: 0.25 });
+    },
+    thunder() {
+      if (!ok('th', 90)) return;
+      noise(0.08, 0.5, 'highpass', 2500);
+      noise(0.7, 0.45, 'lowpass', 2500, 120, { d: 0.03 });
+    },
+    zap() {
+      if (ok('zap', 60)) tone('sawtooth', 1900, 320, 0.13, 0.13, { lp: 3500 });
+    },
+    wood() {
+      tone('triangle', 170, 330, 0.26, 0.22);
+      noise(0.2, 0.12, 'bandpass', 600, 1400, { q: 1.2 });
+    },
+    shift() {
+      tone('sine', 180, 760, 0.7, 0.25, { a: 0.1 });
+      tone('sine', 270, 1140, 0.7, 0.14, { a: 0.1 });
+    },
+    pierce() {
+      noise(0.5, 0.4, 'bandpass', 4000, 800, { q: 0.9 });
+      tone('sawtooth', 2400, 300, 0.45, 0.14, { lp: 4000 });
+    },
     stone() {
       if (!ok('st', 60)) return;
       tone('sine', 140, 60, 0.16, 0.4);

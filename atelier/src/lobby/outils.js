@@ -246,8 +246,9 @@ function lobAct(n) {
     }
     return;
   }
+  // avec l'arme en main, Tir tire (cbTick) ; le bouton libre « Montre » l'arme (inspection)
   if (LB.tool === 'arme') {
-    if (n === 1) armeShow();
+    if (n === 2) armeShow();
     return;
   }
   if (LB.tool === 'main' && n === 2) {

@@ -590,6 +590,144 @@ async function multi(b, nom, opt) {
       'Noa (derrière : projection en miroir remise à l’endroit) : en bas à gauche (' + (mn && mn[1] + ',' + mn[2]) + ')'
     )
   );
+  // V15.4 : à droite, de haut en bas : barre d'outils, sélecteur d'armes (le bouton Ping collé à son bout droit), puis sous-menu et boutons du jeu ; rien ne se chevauche avec 2, 3 et 4 outils et un sous-menu ouvert
+  const dispo = await p.evaluate(async () => {
+    const out = [],
+      ic = () => {},
+      mkO = n => Array.from({ length: n }, (_, i) => ({ id: 'o' + i, nom: 'Outil' + i, icone: ic })),
+      inter = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1,
+      rot = document.documentElement.classList.contains('rot'),
+      R = s => {
+        const e = document.querySelector(s),
+          q = e && e.getBoundingClientRect();
+        if (!q || q.width < 2 || q.height < 2) return null;
+        // dans le repère du jeu (écran tourné d'un quart de tour quand le téléphone est tenu droit)
+        return rot
+          ? { left: q.top, right: q.bottom, top: innerWidth - q.right, bottom: innerWidth - q.left }
+          : { left: q.left, right: q.right, top: q.top, bottom: q.bottom };
+      },
+      oO = ath.outils,
+      oS = ath.sousMenu;
+    ath.multi(true);
+    for (const n of [2, 3, 4])
+      for (const sm of [false, true]) {
+        ath.outils = () => oO(mkO(n));
+        ath.sousMenu = (l, c) =>
+          oS(
+            sm
+              ? [
+                  { id: 'a', nom: 'Type A', valeur: '10' },
+                  { id: 'b', nom: 'Type B' },
+                  { id: 'c', nom: 'Type C' }
+                ]
+              : [],
+            c
+          );
+        await new Promise(r => setTimeout(r, 200));
+        const b = R('#outils'),
+          a = R('#armes'),
+          g = R('#bPing'),
+          so = R('#sous'),
+          bt = R('#btns'),
+          mini = R('#mini'),
+          pads = ['#padMain', '#bSneak', '#bAb', '#bUlt', '#bFree', '#bJump'].map(R).filter(Boolean),
+          hdG = [b, a, g, so, bt, mini].filter(Boolean);
+        let x = 0;
+        for (let i = 0; i < hdG.length; i++) {
+          for (let j = i + 1; j < hdG.length; j++) if (inter(hdG[i], hdG[j])) x++;
+          for (const q of pads) if (inter(hdG[i], q)) x++;
+        }
+        out.push({
+          n,
+          sm,
+          x,
+          ordre: !!(b && a && a.top >= b.bottom - 1 && (!so || so.top >= a.bottom - 1)),
+          ping: !!(
+            a &&
+            g &&
+            g.left >= a.right - 1 &&
+            Math.abs(g.top - a.top) < 14 &&
+            g.right <= (rot ? innerHeight : innerWidth) + 1
+          )
+        });
+      }
+    ath.outils = oO;
+    ath.sousMenu = oS;
+    return out;
+  });
+  ok(
+    dispo.every(d => d.x === 0 && d.ordre && d.ping),
+    L(
+      'disposition à droite (barre, armes + Ping, sous-menu ; 2, 3, 4 outils, avec et sans sous-menu) : ' +
+        JSON.stringify(dispo.filter(d => d.x || !d.ordre || !d.ping))
+    )
+  );
+  // V15.4 : un pseudo ou un ping rabattu au bord se décale le long du bord : il ne recouvre jamais le coin de commandes, le sélecteur d'armes, la barre d'outils, la mini-carte, Ping ni DEV
+  const evi = await p.evaluate(async () => {
+    const T = ath.taille(),
+      oP = ath.pseudos,
+      oG = ath.pings,
+      pts = [];
+    for (let k = 0; k <= 12; k++) {
+      const y = (T.h * k) / 12;
+      pts.push([T.w + 800, y], [-800, y]);
+    }
+    for (let k = 0; k <= 12; k++) pts.push([(T.w * k) / 12, T.h + 800], [(T.w * k) / 12, -800]);
+    const L = pts.map((q, i) => ({
+        id: 'f' + i,
+        nom: 'Zed' + i,
+        couleur: '#fff',
+        sx: q[0],
+        sy: q[1],
+        dist: 50,
+        derriere: false
+      })),
+      G = pts.map((q, i) => ({
+        id: 'g' + i,
+        auteur: 'g' + i,
+        nom: 'Zed',
+        type: 'ici',
+        sx: q[0],
+        sy: q[1],
+        dist: 50,
+        derriere: false
+      }));
+    ath.pseudos = () => oP(L);
+    ath.pings = () => oG(G);
+    await new Promise(r => setTimeout(r, 250));
+    const zones = [
+        '#padMain',
+        '#bJump',
+        '#bSneak',
+        '#bAb',
+        '#bUlt',
+        '#bFree',
+        '#armes',
+        '#outils',
+        '#sous',
+        '#mini',
+        '#bPing',
+        '#bDev'
+      ]
+        .map(s => document.querySelector(s))
+        .filter(e => e && e.getBoundingClientRect().width > 2)
+        .map(e => e.getBoundingClientRect()),
+      cut = r =>
+        zones.some(z => r.left < z.right - 2 && r.right > z.left + 2 && r.top < z.bottom - 2 && r.bottom > z.top + 2),
+      noms = [...document.querySelectorAll('.ath-ps')].map(e => e.querySelector('.nm').getBoundingClientRect()),
+      marques = [...document.querySelectorAll('.ath-mk')].map(e => e.querySelector('.ic').getBoundingClientRect());
+    ath.pseudos = oP;
+    ath.pings = oG;
+    return { n: noms.length, m: marques.length, pn: noms.filter(cut).length, pm: marques.filter(cut).length };
+  });
+  ok(
+    evi.n >= 20 && evi.pn === 0,
+    L('pseudos rabattus (' + evi.n + ' sur tous les bords) : aucun ne recouvre les commandes (' + evi.pn + ' en trop)')
+  );
+  ok(
+    evi.m >= 20 && evi.pm === 0,
+    L('pings rabattus (' + evi.m + ' sur tous les bords) : aucun ne recouvre les commandes (' + evi.pm + ' en trop)')
+  );
   // la mini-carte : moi en blanc, Léa en rouge-orangé, Tom (hors carte) collé au bord, bleu
   const px = await p.evaluate(() => {
     const g = ath.minicarte.getContext('2d'),

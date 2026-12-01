@@ -16,6 +16,9 @@ Ce qui a disparu au ménage du 30/11/2026 : les bancs d'essai d'avant-postes et 
 
 # 1. Journal détaillé V1.0 à V3.3 (ancien NOTES.md)
 
+## V3.7 (1er déc. 2026) — disposition de l'ATH commun
+L'ATH commun change de disposition à droite (demande de Frédéric) : sous la barre d'outils, le sélecteur d'armes ; le bouton Ping quitte la mini-carte et se colle au bout droit du sélecteur ; puis le sous-menu et les boutons du jeu. Les pseudos et pings rabattus au bord se décalent pour ne pas recouvrir le coin de commandes, le sélecteur, la barre d'outils, la mini-carte. Copie de `ath.js` refaite par `communs.sh`, aucune règle changée.
+
 ## V3.6 (1er déc. 2026) — ping seul, faux coéquipier, déblocage du DEV
 - Le bouton Ping est là même seul (le ping s'affiche chez soi) ; « Outils dev » : « Faux coéquipier : oui/non » (`FK` dans `src/interface/pings.js` : « Léa (faux) », héros différent, 10 à 40 m, ~80 m parfois, ping toutes les ~8 s par `pgRecu` ; hors `sim.others`, jamais sur le réseau) ; réglages de la carte : numéro de version (zone 44 px, 5 touches en 4 s, sans message) → `reglages { devBascule: true }` au lobby, qui répond `{ ile: 'dev', v }` (`IleDesCinq.dev(v)`). Test : `tests/runfaux.js`.
 

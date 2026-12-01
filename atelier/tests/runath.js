@@ -15,7 +15,7 @@ const {chromium}=require('playwright');const path=require('path');
  // ---------- les cases ----------
  ok('un seul exemplaire de chaque id du module, aucun reste de l\'ancien écran',await G(()=>['mini','joy','knob','toast','pads','padMain','bFire','bJump','bFree','bSneak','bAb','bUlt','band','outils','sous','btns','armes','hp','cross','wheelL'].every(i=>document.querySelectorAll('#'+i).length===1)&&['lTop','lHot','lSub','aLab','lBar','lobH','lGrp'].every(i=>!document.getElementById(i)||i==='lGrp')));
  ok('trois outils : Main, Marteau, Pelle ; Main en main au départ',(await p.locator('#outils small').allInnerTexts()).join('|')==='Main|Marteau|Pelle'&&await tool()==='main'&&(await lec()).main==='outil');
- ok('plus de bouton Viser, ni Compétence, ni Ultime, ni barre de vie',await G(()=>!document.getElementById('bAim')&&['bAb','bUlt','hp'].every(i=>getComputedStyle(document.getElementById(i)).visibility==='hidden'||document.getElementById(i).hidden||document.getElementById(i).classList.contains('vh'))));
+ ok('plus de bouton Viser, ni barre de vie (Compétence et Ultime servent au lobby depuis la V15.4)',await G(()=>!document.getElementById('bAim')&&['hp'].every(i=>getComputedStyle(document.getElementById(i)).visibility==='hidden'||document.getElementById(i).hidden||document.getElementById(i).classList.contains('vh'))));
  // ---------- le bandeau ----------
  let bd=await txt('#band');ok('bandeau : l\'évolution de l\'île, puis héros, or, éclats («'+bd.replace(/\n/g,' ')+'»)',/Évolution 1 \/ 6/.test(bd)&&/Braise/.test(bd)&&/300/.test(bd)&&/Or/i.test(bd));
  await G(()=>{__g().save.gold=777;});await W(300);ok('le bandeau suit l\'or',(await txt('#band')).includes('777'));
@@ -44,9 +44,9 @@ const {chromium}=require('playwright');const path=require('path');
  // toucher l'arme du centre avec un outil en main la remet aussi
  await G(()=>__g().lobTool('marteau'));await W(200);await tap('#armes .cu');ok('l\'arme du centre, touchée avec un outil en main, la remet',await tool()==='arme');
  // ---------- la visée : Tir, glisser hors du coin ----------
- await G(()=>{__g().setWeap('assaut');__g().lobTool('arme');});await W(300);
+ await G(()=>{__g().setWeap('assaut');__g().lobTool('arme');__g().CB.nf=0;});await W(300);
  const fov0=await G(()=>__g().lcam.fov),coin=await G(()=>__g().ath.coin()),F=await ctr('#bFire');
- {const d=doigt();await d.down(F.x-10,F.y+8);ok('Tir appuyé avec l\'arme : « Montrer » (inspection)',await G(()=>__g().LA.ins>=0));
+ {const d=doigt();await d.down(F.x-10,F.y+8);await W(150);ok('Tir appuyé avec l\'arme : le tir part (le « Montrer » est sur le bouton libre)',await G(()=>__g().CB.nf>0));
   await d.move(coin.x-coin.ray-45,coin.y-20);await W(500);const l=await lec();const fov1=await G(()=>__g().lcam.fov);
   ok('glisser hors du coin : visée active, le champ de vision se resserre ('+fov0.toFixed(0)+' → '+fov1.toFixed(0)+')',l.visee&&l.tir&&fov1<fov0-5);
   const yaw0=await G(()=>__g().LB.yaw);await d.move(coin.x-coin.ray-75,coin.y-20);await W(80);const yaw1=await G(()=>__g().LB.yaw);ok('la caméra tourne pendant la visée, plus fin qu\'à l\'ordinaire',Math.abs(yaw1-yaw0)>0&&Math.abs(yaw1-yaw0)<30*.0055);
@@ -55,10 +55,10 @@ const {chromium}=require('playwright');const path=require('path');
  await G(()=>__g().lobTool('marteau'));await W(200);
  {const d=doigt();await d.down(F.x-10,F.y+8);await d.move(coin.x-coin.ray-45,coin.y-20);await W(300);ok('avec le marteau, glisser hors du coin ne vise pas',!(await lec()).visee);await d.up();await W(200);}
  // ---------- le sniper : le coup part au relâcher ----------
- await G(()=>{__g().setWeap('sniper');__g().lobTool('arme');});await W(300);
- {const d=doigt();await d.down(F.x-10,F.y+8);await W(200);ok('sniper : à l\'appui, rien ne part',await G(()=>__g().LA.ins<0));
-  await d.up();await W(250);ok('sniper : au relâcher, le coup part (inspection)',await G(()=>__g().LA.ins>=0));await W(1800);}
- {const d=doigt();await d.down(F.x-10,F.y+8);await d.move(coin.x-coin.ray-45,coin.y-20);await W(400);const z=await G(()=>__g().lcam.fov);ok('sniper : glisser dehors, zoom ×4 (fov '+z.toFixed(0)+')',(await lec()).visee&&z<30);await d.up();await W(300);ok('sniper visé : au relâcher le coup part et la visée se referme',await G(()=>__g().LA.ins>=0)&&!(await lec()).visee);await W(1800);}
+ await G(()=>{__g().setWeap('sniper');__g().lobTool('arme');__g().CB.nf=0;});await W(300);
+ {const d=doigt();await d.down(F.x-10,F.y+8);await W(200);ok('sniper : à l\'appui, rien ne part',await G(()=>__g().CB.nf===0));
+  await d.up();await W(250);ok('sniper : au relâcher, le coup part',await G(()=>__g().CB.nf===1));await W(1800);}
+ {const d=doigt();await d.down(F.x-10,F.y+8);await d.move(coin.x-coin.ray-45,coin.y-20);await W(400);const z=await G(()=>__g().lcam.fov);ok('sniper : glisser dehors, zoom ×4 (fov '+z.toFixed(0)+')',(await lec()).visee&&z<30);await d.up();await W(300);ok('sniper visé : au relâcher le coup part et la visée se referme',await G(()=>__g().CB.nf===2)&&!(await lec()).visee);await W(1800);}
  // ---------- les alliés (joueurs du salon au lobby) ----------
  ok('sans salon : pas d\'allié',await p.locator('#armes').count()===1&&await G(()=>document.querySelectorAll('.ath-allies .ath-al').length===0));
  await G(()=>{const g=__g();Object.defineProperty(g.LN,'list',{configurable:true,get:()=>[{me:1,nm:'Moi',el:'feu',ee:'feu',st:'lob',here:1,host:true},{nm:'Léa',el:'eau',ee:'eau',st:'lob',here:1},{nm:'Max',el:'terre',ee:'terre',st:'play',here:0}],set:()=>{}});});await W(400);
