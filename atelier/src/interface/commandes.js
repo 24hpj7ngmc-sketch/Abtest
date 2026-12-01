@@ -1,9 +1,9 @@
 // [interface/commandes.js] L'écran de jeu du lobby : le module commun ATH (atelier/ath/ath.js) tient le joystick, la caméra au doigt, le coin de commandes, la barre d'outils, le sélecteur d'armes ; ici, ce que le lobby en fait.
 // ---------- l'écran de jeu commun (ATH) : le lobby n'écrit que ses cases ----------
-// Coin de commandes : Tir (l'outil en main ; avec l'arme en main, il tire vraiment : lobby/combat.js), Saut, Sneak, Compétence et Ultime (V15.4, courtes recharges : lobby/combat-comp.js) et le bouton libre
+// Coin de commandes : Viser (avec l'arme en main ; tir auto en visant : lobby/combat.js) ou Action (l'outil en main), Saut, Sneak, Compétence et Ultime (V15.4, courtes recharges : lobby/combat-comp.js) et le bouton libre
 // (Tourner, Ranger, Améliorer ; avec l'arme en main : Montrer).
-// LA VISÉE : on appuie sur Tir et on glisse le doigt hors du coin ; avec l'arme en main la vue zoome (le grossissement de l'arme) et la caméra tourne plus fin. Une arme à lunette (le sniper) tire
-// au relâcher, comme dans les jeux.
+// LA VISÉE (V15.5) : on appuie sur Viser et on garde le doigt : la vue zoome (le grossissement de l'arme) et le doigt tourne la caméra, plus fin. Tir auto : l'arme tire toute seule tant qu'une cible
+// est sous le viseur. Une arme à lunette (le sniper) tire au relâcher, comme dans les jeux.
 // l'état des commandes : sneak (inp), joystick (joy, lu dans le module), Saut demandé ou tenu, Sneak tenu
 const inp = { sneak: false };
 let jumpQ = false,
@@ -18,7 +18,7 @@ const aimOn = () => !!ath.visee && LB.on && LB.tool === 'arme' && !lobOv(),
 function athTir(bas, info) {
   if (!LB.on) return;
   if (bas) {
-    // avec l'arme en main, Tir tire : cbTick tire tant que le doigt reste (une arme à lunette : son coup part au relâcher)
+    // avec l'arme en main, Viser n'appelle pas ceci à l'appui : cbTick tire tout seul pendant la visée (une arme à lunette : son coup part au relâcher)
     if (LB.tool === 'arme') return;
     lGuard = performance.now() + 450;
     lobAct(1);

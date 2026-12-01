@@ -17,10 +17,10 @@ const {chromium}=require('playwright');const path=require('path');
    return{diff,n:K.size,armes:Object.keys(o.bonus.mods.feu),heros:Object.keys(o.bonus.mods),arme:o.arme};});
  ok('bonus : arbre du héros + cases de l\'arme + élément, puis base de l\'arme = le calcul d\'avant, sur '+eq.n+' réglages (6 héros × 6 armes donnés)',eq.diff.length===0&&eq.armes.length===6&&eq.heros.length===6&&eq.arme==='sniper',eq);
  // ---------- 2. passer le portail ----------
- await G(()=>{const g=__g(),s=g.save;s.prep={aff:10,prov:20};s.boost=1;s.mode='hard';s.stage='';s.fire='auto';g.persist();g.ileGo('feu');});
+ await G(()=>{const g=__g(),s=g.save;s.prep={aff:10,prov:20};s.boost=1;s.mode='hard';s.stage='';g.persist();g.ileGo('feu');});
  ok('le jeu s\'ouvre dans son cadre et dit « prêt »',await pret());
  let o=await fr().evaluate(()=>window.ILE_LOBBY);
- ok('il reçoit héros, arme, mode, préparatifs, bourse, réglages et barème',o.heros==='feu'&&o.arme==='sniper'&&o.mode==='hard'&&o.campagne===null&&o.bonus.prep.mods.hDmg===0.1&&o.bonus.prep.mods.hHp===20&&o.bonus.or>0&&o.reglages.fire==='auto'&&o.gains.or===10&&o.gains.rangs.length===4&&o.encoche&&!o.multi,o&&{h:o.heros,a:o.arme,m:o.mode,p:o.bonus.prep,or:o.bonus.or,r:o.reglages,g:o.gains});
+ ok('il reçoit héros, arme, mode, préparatifs, bourse, réglages et barème',o.heros==='feu'&&o.arme==='sniper'&&o.mode==='hard'&&o.campagne===null&&o.bonus.prep.mods.hDmg===0.1&&o.bonus.prep.mods.hHp===20&&o.bonus.or>0&&o.reglages.fire===undefined&&o.gains.or===10&&o.gains.rangs.length===4&&o.encoche&&!o.multi,o&&{h:o.heros,a:o.arme,m:o.mode,p:o.bonus.prep,or:o.bonus.or,r:o.reglages,g:o.gains});
  let s=await G(()=>{const g=__g();return{prep:g.save.prep,boost:g.save.boost,pause:window.__ilePause,ouv:IleDesCinq.ouvert};});await p.waitForTimeout(300);
  ok('une fois « prêt » reçu, les préparatifs et la bourse sont dépensés ; le lobby est en pause',!s.prep.aff&&!s.prep.prov&&!s.boost&&s.ouv&&await G(()=>window.__ilePause)>s.pause);
  await p.screenshot({path:'shots/60-ile-cadre.png'});
@@ -45,7 +45,7 @@ const {chromium}=require('playwright');const path=require('path');
  // ---------- 4. réglages et arme changés en partie ----------
  await fr().evaluate(()=>{parent.postMessage({ile:'reglages',fire:'btn',aj:true,snd:'pirate',devOpt:{god:false}},'*');parent.postMessage({ile:'arme',arme:'pompe'},'*');parent.postMessage({ile:'arme',arme:'bazooka'},'*');});await p.waitForTimeout(250);
  s=await G(()=>{const g=__g();return{fire:g.save.fire,aj:g.save.aj,w:g.getWeap()};});
- ok('le lobby garde le mode de tir, le saut auto et l\'arme choisis en partie',s.fire==='btn'&&s.aj===true&&s.w==='pompe',s);
+ ok('le lobby garde le saut auto et l\'arme choisis en partie, et ignore un ancien mode de tir',s.fire===undefined&&s.aj===true&&s.w==='pompe',s);
  // ---------- 5. retour ----------
  await fr().evaluate(()=>parent.postMessage({ile:'retour'},'*'));await p.waitForTimeout(600);
  s=await G(()=>{const g=__g();return{ouv:IleDesCinq.ouvert,cadre:!!document.getElementById('ileDesCinq'),ir:g.getIR(),on:g.LB.on,d:Math.hypot(g.LB.x-g.LGAMES[0].x,g.LB.z-g.LGAMES[0].z),toast:document.getElementById('toast').textContent,f0:window.__ilePause};});await p.waitForTimeout(500);

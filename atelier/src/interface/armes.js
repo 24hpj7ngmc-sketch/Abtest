@@ -364,7 +364,7 @@ WT.lance.nodes = WT.lance.nodes
   .filter(n => n.b !== 'x' && n.id !== 'd2')
   .concat([
     N('x1', 'x', 1, 0, null, 'clock', 'Brûlure prolongée', 2, 80, 'hBurn', 1, L => f(2.5 + L, 1) + ' s de brûlure')
-  ]); // zoom : grossissement en visée ; scope : lunette plein écran, et tenir Tir vise (le coup part au relâcher)
+  ]); // zoom : grossissement en visée ; scope : lunette plein écran, et garder Viser vise (le coup part au relâcher)
 if (!save.wl || typeof save.wl !== 'object') save.wl = {};
 for (const w in WT) if (!save.wl[w] || typeof save.wl[w] !== 'object') save.wl[w] = {};
 // L'ÉLÉMENT DES BALLES (V9.0, revu en V12.1) : les balles prennent l'élément de l'arme (avant la V12.1 : celui du héros joué). Cet arbre le renforce, une branche par élément ;

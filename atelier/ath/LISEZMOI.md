@@ -14,10 +14,10 @@ Décision de Frédéric (30 nov. 2026) : un seul écran de jeu pour tout le mond
 | Haut droite, de haut en bas (V15.4) | barre d'outils ; **sélecteur d'armes** horizontal juste dessous (arme en main au centre, précédente à gauche, suivante à droite) avec **le bouton Ping collé à son bout droit** (même hauteur ; sa roue s'ouvre de là vers la gauche et le bas) ; puis le sous-menu de l'outil en main et les boutons du jeu | `outils`, `armes`, `sousMenu`, `boutons` |
 | Bas gauche | joystick | rien (lire `ath.joy`) |
 | Bas centre | barre de vie | `vie` |
-| Bas droite | coin de commandes : Tir / Saut, l'arc Sneak · Compétence · Ultime · bouton en plus, bouton libre | `pad`, `sur` |
+| Bas droite | coin de commandes : Viser (ou Frapper, ou Action) / Saut, l'arc Sneak · Compétence · Ultime · bouton en plus, bouton libre | `pad`, `sur` |
 | Centre | viseur (`ath.el.viseur`), étiquette d'action sous le viseur, toast, gros message | `etiquette`, `toast`, `gros` |
 
-Il n'y a plus de barre du bas ni de bouton « Viser ». Les panneaux propres à un jeu (entre deux vagues, arbres de compétences, fin de partie…) restent au jeu : on les range dans `ath.zones.panneaux` (sous les alertes, rien ne les recouvre) ou on les pose en plein écran comme avant.
+Il n'y a plus de barre du bas (le bouton « Viser » du coin, depuis la V15.5, remplace Tir). Les panneaux propres à un jeu (entre deux vagues, arbres de compétences, fin de partie…) restent au jeu : on les range dans `ath.zones.panneaux` (sous les alertes, rien ne les recouvre) ou on les pose en plein écran comme avant.
 
 ## Démarrer
 
@@ -40,7 +40,7 @@ Le module crée son écran dans `racine` (au-dessus de ce qui y est déjà ; pou
 ## Ce que le jeu lit (à chaque image)
 
 - `ath.joy.f` (avant, de −1 à 1), `ath.joy.r` (droite). `ath.joy.full` est à vous : le temps passé à fond vers l'avant, pour le sprint. `ath.joyEtat(sprint)` allume le contour doré.
-- `ath.tir` : le doigt est sur Tir. `ath.visee` : la visée est active. `ath.main` : `'arme'` ou `'outil'`.
+- `ath.tir` : le doigt est sur le bouton du coin (Viser, Frapper ou Action). `ath.visee` : la visée est active (doigt gardé sur Viser). `ath.main` : `'arme'` ou `'outil'`.
 - Appelez `ath.tic()` à chaque image (il referme une lunette qui n'a pas servi).
 
 ## Ce que le jeu reçoit (`options.sur`)
@@ -49,8 +49,8 @@ Tout est facultatif.
 
 | Appel | Quand |
 |---|---|
-| `camera(dx, dy, visee)` | un doigt tourne la caméra : déplacement en pixels, à vous d'appliquer votre sensibilité (plus fine si `visee`) |
-| `tir(bas, info)` | Tir appuyé (`bas` vrai) puis relâché. `info = { main, relache, visee }` : `relache` vrai quand l'arme en main est à lunette et que le doigt se lève (le coup part maintenant) ; `visee` : la visée était active |
+| `camera(dx, dy, visee)` | un doigt tourne la caméra : déplacement en pixels, à vous d'appliquer votre sensibilité (plus fine si `visee`, c'est-à-dire le doigt gardé sur Viser) |
+| `tir(bas, info)` | **V15.5 : seulement pour une arme qui ne vise pas (mêlée, `vise: false`) et pour un outil** : appui (`bas` vrai) puis relâche ; **et pour l'arme à lunette au relâcher** : `tir(false, { relache: true, visee })`. Une arme qui vise n'appelle plus `tir` à l'appui ni au relâcher (sauf lunette). `info = { main, relache, visee, vise }` |
 | `saut(bas)`, `accroupi(bas)` | Saut et Sneak (appui et relâche) |
 | `comp()`, `ult()`, `extra()`, `libre()` | les petits boutons, **après leurs deux appuis rapprochés** (le module compte) |
 | `arme(id)`, `outil(id)` | le joueur choisit une arme / un outil (`outil(null)` : il remet l'arme). Le module a déjà changé son écran ; alignez ensuite votre état |
@@ -65,7 +65,7 @@ Tout est facultatif.
 - `ath.outils([{ id, nom, icone(g, l, h), verrou, msg, charge, reste }])` : la barre d'outils (vide : cachée). `icone` dessine sur un canevas de 48 px. `verrou` : grisé avec un cadenas, `msg` est montré au toucher. `charge` (facultatif, 0 à 1) : la part qui reste à recharger, un voile qui descend sur la case ; `reste` (facultatif) : un petit texte (« 12 s ») à la place du nom ; rappeler la liste à chaque image. `ath.enMain(id | null)` dit quel outil est en main (`null` : l'arme). **Toucher l'outil déjà en main remet l'arme.**
 - `ath.sousMenu([{ id, nom, valeur, actif, style }], choix)` : les puces de l'outil en main (type de défense, mode de la pelle…), `choix(id)` au toucher ; `valeur` (coût…) peut changer à chaque image. Liste vide : rien.
 - `ath.boutons([{ id, nom, valeur, visible, actif, sur }])` : les boutons du jeu (« Améliorations », « Règles »…), petits, sous le sous-menu. `id` est l'id de la page ; on peut rappeler la liste à chaque image.
-- `ath.armes([{ id, nom, sous, couleur, relache, charge, reste }], idEnMain)` : le sélecteur. `sous` : un petit mot (l'élément), `charge` (0 à 1) : la part qui reste à recharger (voile sur la case, comme pour les outils), `reste` : petit texte à la place de `sous`, `couleur` : sa couleur, `relache: true` : arme à lunette (le coup part au relâcher). Une seule arme : elle seule, pas de défilement ; aucune : caché. Glisser à gauche / à droite fait défiler, toucher la précédente / la suivante la prend. Avec un outil en main l'arme du centre est pâlie et la toucher la remet en main. Il fait au plus ~210 × 70 px, sous la barre d’outils : partout ailleurs à droite, le doigt tourne la caméra.
+- `ath.armes([{ id, nom, sous, couleur, relache, charge, reste }], idEnMain)` : le sélecteur. `sous` : un petit mot (l'élément), `charge` (0 à 1) : la part qui reste à recharger (voile sur la case, comme pour les outils), `reste` : petit texte à la place de `sous`, `couleur` : sa couleur, `relache: true` : arme à lunette (le coup part au relâcher), `vise: false` : arme qui ne vise pas (mêlée, Masse : le bouton dit « Frapper » et appelle `tir(true)` au toucher). Une seule arme : elle seule, pas de défilement ; aucune : caché. Glisser à gauche / à droite fait défiler, toucher la précédente / la suivante la prend. Avec un outil en main l'arme du centre est pâlie et la toucher la remet en main. Il fait au plus ~210 × 70 px, sous la barre d’outils : partout ailleurs à droite, le doigt tourne la caméra.
 - `ath.pad(nom, { texte, sous, visible, go, poor, idle, cd, rdy, on })` avec `nom` parmi `tir saut libre sneak comp ult extra`. `go`/`poor`/`idle` colorent Tir, `cd` pâlit (recharge), `rdy` fait pulser l'Ultime, `on` allume. Ex. : `ath.pad('comp', { cd: true, sous: '8 s' })`. `ath.accroupiOn(oui)` allume Sneak.
 - `ath.vie(hp, max)`, `ath.allies([{ id, nom, hp, max, couleur, image }])` (vide ou absent : caché ; sans `image`, un rond de la couleur avec l'initiale), `ath.dev(visible, null)`.
 - `ath.etiquette('texte', refus)` : la ligne sous le viseur (orange si `refus`). `ath.toast('texte')`, `ath.gros('texte')` (gros message au centre ; vide : l'enlève).
@@ -96,11 +96,11 @@ pg: { n: 7, t: 'danger', x: 12.3, y: 0.4, z: -40.1, io: '<id de l'île où je su
 - À la réception : **rien n'est de confiance** : `n` entier, `t` connu dans `ATH.PINGS`, `x, y, z` nombres finis de moins de 2000 en valeur absolue, nom nettoyé (`nmClean`) ; au plus 12 pings gardés. Le nom de l'auteur est celui de sa présence (`nm`, sinon le nom de son héros).
 - Un jeu branché sur le facteur (`Jeu.pairs`) recevra les pings de la même façon dans une phase suivante : le champ `pg` est celui de la présence, le lobby le projette ou le passe au jeu (à décider en phase 2 : voir la note de fin de `NOTES.md`).
 
-## La visée (pour tous les jeux)
+## La visée (pour tous les jeux, V15.5)
 
-Plus de bouton « Viser ». On appuie sur Tir et on **glisse le doigt hors du coin de commandes** (au-delà de l'arc, plus 10 px) : `ath.visee` passe à vrai. On revient dans le coin (12 px d'hystérésis) : elle s'enlève. On lâche : elle s'enlève aussi. Pendant la visée le doigt dehors tourne la caméra (`camera(dx, dy, true)`) et `ath.tir` reste vrai (une arme automatique continue de tirer). Seulement avec une arme en main : avec un outil, le doigt posé sur Tir tourne simplement la caméra.
+Le bouton du coin dit **« Viser »** quand l'arme en main se vise (**« Frapper »** pour une arme qui ne vise pas : `vise: false` dans `ath.armes`, la Masse ; **« Action »** avec un outil en main : le texte donné par `ath.pad('tir', { texte })`). **Appuyer = la visée commence tout de suite** (`ath.visee` vrai, `sur.visee(true)`, le jeu zoome) ; **garder le doigt et le faire glisser fait tourner la caméra** (`camera(dx, dy, true)`, sensibilité de visée fine), y compris sans sortir du coin ; **lâcher = fin de la visée** (`sur.visee(false)`). Plus de geste « glisser hors du coin », plus de marge ni d'hystérésis.
 
-**Arme à lunette** (`relache: true`) : tenir Tir n'ouvre rien ; le coup part au relâcher (`tir(false, { relache: true, visee })`). Si la visée est active au relâcher, la visée reste le temps du coup : le jeu tire, puis appelle `ath.finVisee()` (sinon le module referme tout seul après 0,9 s). Le jeu garde ses règles : zoom (selon `ath.visee`), lunette plein écran, cadence.
+**Tir auto en visant** : c'est le jeu qui sait ce qu'est une cible : pendant `ath.visee`, il tire à sa cadence tant que le viseur est sur une cible (avec l'aide à la visée) et s'arrête dès qu'il n'y est plus. **Arme à lunette** (`relache: true`) : pas de tir auto ; le coup part au relâcher (`tir(false, { relache: true, visee })`), puis le jeu appelle `ath.finVisee()` (sinon le module referme tout seul après 0,9 s). Avec un outil en main, ou une arme de mêlée, le doigt sur le bouton tourne la caméra normalement et `tir(true)` part à l'appui.
 
 ## Pièges
 

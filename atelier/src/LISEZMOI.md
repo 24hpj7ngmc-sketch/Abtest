@@ -21,7 +21,7 @@ La page : tables, base, arbres des héros et des armes, réglages du portail, co
 - `armes.js` : Les six armes : profils, arbres (Général, par mini-jeu, Élément des balles), ce qu'une arme apporte dans un jeu (armMods) ; l'élément choisi d'un héros (elH) et d'une arme (wEl), parmi les éléments ouverts (V14.0).
 - `../lobby/elements.js` (assemblé ici, juste après `armes.js`) : Le Hall des éléments (V14.0) : les règles des éléments (save.ma : la maîtrise 0 à 10 de chaque élément ; elOk : ouvert à tous les héros et à toutes les armes dès le niveau 1 ; save.elAll : une sauvegarde d'avant garde tout ouvert ; prix maPrix ; ce qui part dans les jeux : maK, maTable, elOuverts), son panneau (elemOpen(e) : la ligne de l'autel surlignée), ses six autels (elemVue, elemExpo, elemTick), les pastilles d'élément scellé (elLockChip).
 - `../lobby/deblocage.js` (assemblé ici, juste après `elements.js`) : La règle de déblocage (V14.1), écrite une seule fois : places des héros (1 + évolution), des armes (1 + évolution) et des éléments (évolution), prix DBH et DBW, drapeaux hwAll, hown, wown ; dbEtat, hOk, wOk, armsOk ; l'écran « Choisis ton premier héros ».
-- `modes.js` (129 lignes) : Les réglages (son, mode de tir et mode dev se changent sur la carte) et ceux du premier portail : mode de jeu (normal, difficile), campagne et ses niveaux ; rangs qui paient (PAYK) ; options du mode dev (dev), son.
+- `modes.js` (129 lignes) : Les réglages (son et mode dev se changent sur la carte ; plus de mode de tir depuis V15.5) et ceux du premier portail : mode de jeu (normal, difficile), campagne et ses niveaux ; rangs qui paient (PAYK) ; options du mode dev (dev), son.
 
 ## sons/
 
@@ -63,7 +63,7 @@ L'Île céleste : le lobby, son village, ses bâtiments, le Guide, les deux port
 - `ecran.js` : Ce que le lobby écrit dans les cases de l'ATH à chaque image : bandeau, sélecteur d'armes, alliés, bouton du groupe, DEV.
 - `arme.js` (109 lignes) : L'outil Arme : l'arme du joueur en main à la couleur de son élément, qui suit la course et recule devant un mur (lobRayon) ; « Montrer » ; ce que les autres joueurs en voient (armeNet, armePub).
 - `dev.js` (111 lignes) : Le mode dev du lobby : raccourcis de test.
-- `carte.js` (261 lignes) : La carte du lobby : mini-carte, grande carte et tous les réglages (son, mode de tir, saut auto, mode dev, multi).
+- `carte.js` (261 lignes) : La carte du lobby : mini-carte, grande carte et tous les réglages (son, saut auto, mode dev, multi).
 - `batiments.js` : Les panneaux des bâtiments : hall des héros, maison (homeOpen(k) : le panneau surligne la ligne de l'objet devant lequel on l'ouvre), marchand céleste (shopOpen(k) : la marchandise devant laquelle on l'ouvre est surlignée ; devant les éclats d'un héros, ce sont les siens qu'on achète), musée (lootOpen(k) : le panneau surligne la pièce devant laquelle on l'ouvre) ; armesVoir (une arme exposée à l'Arsenal ouvre le panneau de la salle d'armes sur elle).
 - `gains.js` (41 lignes) : Le barème commun aux deux portails (GAINS, payOut), les noms du butin.
 - `boucle.js` : La boucle du lobby : se déplacer (obstacles : lobCercles, dont les murs du Hall, de l'Arsenal, du Musée, de la Maison, de la Taverne et du Marchand, la roche de la Mine, la colonnade du Hall des éléments), tourner, ramasser les récoltes, ce qu'on a devant soi (héros, armes, pièces du Musée, objets de la Maison, marchandises du Marchand, wagonnet et grand filon de la Mine, affiches et mur des records de la Taverne, autels du Hall des éléments), dessiner (lobbyTick).

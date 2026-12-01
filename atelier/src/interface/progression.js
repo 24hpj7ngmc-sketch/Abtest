@@ -181,7 +181,6 @@ try {
       dev: !!r.dev && !!r.devOk,
       devOk: !!r.devOk,
       devOpt: r.devOpt || {},
-      fire: r.fire,
       mode: r.mode,
       snd: r.snd,
       hl: r.hl,

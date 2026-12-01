@@ -170,8 +170,6 @@ const ATH = (() => {
   const gx = e => (rotOn() ? e.clientY : e.clientX),
     gy = e => (rotOn() ? innerWidth - e.clientX : e.clientY);
   const DBL = 420; // deux appuis rapprochés pour activer un petit bouton
-  const MARGE = 10, // la visée s'allume à cette distance au-delà de l'arc
-    HYST = 12; // et ne s'éteint qu'en revenant de cette distance en deçà
   const SEUIL = 30; // pixels de glissé pour passer à l'arme suivante
 
   // ---------- les pings (J'arrive, Aide, Danger… comme dans Wild Rift) : table commune ----------
@@ -488,7 +486,7 @@ const ATH = (() => {
       bUlt = pad('sp ult', 'bUlt', ((o.noms && o.noms.ult) || 'Ultime') + '<small></small>'),
       bExtra = ex ? pad('sp extra', ex.id || 'bExtra', ex.nom + '<small></small>') : null,
       main = mk('div', '', pads, 'padMain'),
-      bFire = pad('', 'bFire', '<b>Tir</b><small></small>', main),
+      bFire = pad('', 'bFire', '<b>Viser</b><small></small>', main),
       bJump = pad('', 'bJump', 'Saut', main);
     A.el = {
       mini,
@@ -512,7 +510,7 @@ const ATH = (() => {
 
     // ---------- état lu par le jeu ----------
     A.joy = { id: null, x0: 0, y0: 0, f: 0, r: 0, full: 0 }; // f : avant (−1 à 1), r : droite ; `full` est au jeu (temps passé à fond vers l'avant, pour le sprint)
-    A.tir = false; // le doigt est sur Tir
+    A.tir = false; // le doigt est sur le bouton du coin (Viser, Frapper ou Action)
     A.visee = false; // la visée est active
     A.main = 'arme'; // ce qu'on tient : 'arme' ou 'outil'
     const looks = {};
@@ -609,7 +607,8 @@ const ATH = (() => {
         try {
           b.setPointerCapture(e.pointerId);
         } catch (_) {}
-        if (b !== bFire || A.main === 'outil') looks[e.pointerId] = { x: gx(e), y: gy(e) };
+        // Viser : le doigt tourne la caméra par la visée (fireMove) ; Frapper et Action : par la caméra normale
+        if (b !== bFire || !visable()) looks[e.pointerId] = { x: gx(e), y: gy(e) };
       });
       b.addEventListener('pointermove', bouge);
       b.addEventListener('pointerup', fini);
@@ -625,24 +624,23 @@ const ATH = (() => {
       viseur.classList.toggle('ads', v);
       if (sur.visee) sur.visee(v);
     }
+    // l'arme en main se vise-t-elle ? (`vise: false` dans la liste des armes : mêlée, Masse) ; un outil en main : jamais
+    const visable = () => A.main === 'arme' && !(armeNow() && armeNow().vise === false);
+    // le bouton du coin : « Viser » (arme qui vise), « Frapper » (mêlée), sinon le texte du jeu (« Action » par défaut)
+    let texteJeu = '';
+    function majTir() {
+      const t = A.main === 'arme' ? (visable() ? 'Viser' : 'Frapper') : texteJeu || 'Action',
+        e = bFire.querySelector('b');
+      if (e && e.textContent !== t) e.textContent = t;
+    }
+    A._majTir = majTir;
+    // doigt gardé sur Viser : la caméra tourne, avec la sensibilité fine de la visée
     function fireMove(e, x, y) {
-      const c = coin(),
-        d = Math.hypot(x - c.x, y - c.y),
-        lim = c.ray + MARGE;
-      if (!fireP.on && A.main === 'arme' && d > lim && (!o.peutViser || o.peutViser())) {
-        fireP.on = true;
-        fireP.x = x;
-        fireP.y = y;
-        viseeSet(true);
-      } else if (fireP.on && d < lim - HYST) {
-        fireP.on = false;
-        viseeSet(false);
-      }
       if (fireP.on) {
         if (sur.camera) sur.camera(x - fireP.x, y - fireP.y, true);
         fireP.x = x;
         fireP.y = y;
-      } else if (A.main === 'outil' && looks[e.pointerId]) {
+      } else if (looks[e.pointerId]) {
         const p = looks[e.pointerId];
         if (sur.camera) sur.camera(x - p.x, y - p.y, false);
         p.x = x;
@@ -651,15 +649,24 @@ const ATH = (() => {
     }
     bFire.addEventListener('pointerdown', e => {
       if (!actif()) return;
-      fireP = { id: e.pointerId, on: false, x: 0, y: 0 };
+      fireP = { id: e.pointerId, on: false, x: gx(e), y: gy(e) };
       A.tir = true;
       bFire.classList.add('on');
-      if (sur.tir) sur.tir(true, { main: A.main, relache: false, visee: false });
+      // arme qui vise : la visée commence tout de suite (le zoom), le doigt garde la main sur la caméra
+      const vise = visable();
+      if (vise && (!o.peutViser || o.peutViser())) {
+        fireP.on = true;
+        viseeSet(true);
+      }
+      // contrat : une arme qui vise n'appelle pas sur.tir à l'appui (seulement sur.visee(true)) ; mêlée et outil : sur.tir(true) comme avant
+      if (!vise && sur.tir) sur.tir(true, { main: A.main, relache: false, visee: false, vise: false });
+      fireP.vise = vise;
     });
     for (const ev of ['pointerup', 'pointercancel'])
       bFire.addEventListener(ev, e => {
         if (!fireP || fireP.id !== e.pointerId) return;
         const a = armeNow(),
+          vise = !!fireP.vise,
           vis = A.visee,
           rel = ev === 'pointerup' && A.main === 'arme' && !!(a && a.relache);
         fireP = null;
@@ -668,7 +675,8 @@ const ATH = (() => {
         // arme à lunette : le coup part au relâcher ; si la visée est active, il part visé, puis la lunette se referme (le jeu appelle finVisee)
         if (rel && vis) viseeT = performance.now();
         else viseeSet(false);
-        if (sur.tir) sur.tir(false, { main: A.main, relache: rel, visee: vis });
+        // arme qui vise sans lunette : seule la visée finit (sur.visee(false)) ; lunette : le coup part (relache) ; mêlée, outil : tir(false) comme avant
+        if (sur.tir && (rel || !vise)) sur.tir(false, { main: A.main, relache: rel, visee: vis });
       });
     // le gros bouton est coupé en diagonale (clip-path) : par sécurité, on calcule nous-mêmes la moitié touchée (sous la diagonale : Tir ; au-dessus : Saut) et on renvoie l'appui au bon bouton
     main.addEventListener(
@@ -802,6 +810,7 @@ const ATH = (() => {
       outilId = id || null;
       A.main = id ? 'outil' : 'arme';
       if (A.main === 'outil' || ancien !== A.main) viseeSet(false);
+      majTir();
       majOutils();
       dessineArmes();
     };
@@ -856,6 +865,7 @@ const ATH = (() => {
       A._ak = k;
       armes = liste || [];
       armeId = id;
+      majTir();
       dessineArmes();
     };
     function pas(d) {
@@ -874,6 +884,7 @@ const ATH = (() => {
         armeId = id;
         if (sur.arme) sur.arme(id);
       }
+      majTir();
       dessineArmes();
     }
     let sg = null;
@@ -1305,8 +1316,13 @@ const ATH = (() => {
       const k = 'pad' + nom;
       if (!change(k, p)) return;
       if (p.texte !== undefined) {
-        const t = b.querySelector('b');
-        if (t) t.textContent = p.texte;
+        if (nom === 'tir') {
+          texteJeu = p.texte; // l'étiquette de l'arme (Viser, Frapper) est celle du module ; le texte du jeu ne sert qu'avec un outil
+          majTir();
+        } else {
+          const t = b.querySelector('b');
+          if (t) t.textContent = p.texte;
+        }
       }
       if (p.sous !== undefined) {
         const s = b.querySelector('small');

@@ -222,7 +222,6 @@ function lobMapDraw() {
     `<h2>Île céleste</h2><p>Évolution ${save.evo || 1} / 6 · ${act} bâtiment${act > 1 ? 's' : ''}</p>
     <button class="verb" id="mapVer" type="button">V@VERSION@</button>
     <button class="ob" data-a="snd"><span>Son</span><b>${save.snd === false ? 'coupé' : 'activé'}</b></button>
-    <button class="ob" data-a="fire"><span>Mode de tir</span><b>${FM[fireMode()]}</b></button>
     <button class="ob" data-a="aj"><span>Saut auto</span><b>${save.aj ? 'oui' : 'non'}</b></button>
     ${save.devOk ? `<button class="ob" data-a="devm"><span>Mode dev</span><b>${save.dev ? 'activé' : 'désactivé'}</b></button>` : ''}
     <button class="ob" data-a="net"><span>Multi</span><b>${netLine()}</b></button>
@@ -246,7 +245,6 @@ function lobMapDraw() {
           const a = b.dataset.a;
           if (a[0] === '!') lobSousChoix(a);
           else if (a === 'snd') sndToggle();
-          else if (a === 'fire') fireNext();
           else if (a === 'aj') {
             save.aj = !save.aj;
             persist();

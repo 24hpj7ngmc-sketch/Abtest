@@ -66,7 +66,7 @@ function ileOpts(el, x) {
       devOk: save.devOk === true,
       bonus: { mods, prep, or: save.boost ? BOOST_G : 0 },
       gains: Object.assign({ rangs: PAYK.slice() }, GAINS),
-      reglages: { snd: save.snd, fire: fireMode(), aj: save.aj === true, devOpt: save.devOpt || {} }
+      reglages: { snd: save.snd, aj: save.aj === true, devOpt: save.devOpt || {} }
     },
     net.room ? { multi: { nom: LN.nm, depuis: LN.tt, max: dnMax() } } : {},
     x || {}
@@ -155,11 +155,10 @@ function ileSos(on) {
   };
   document.body.appendChild(b);
 }
-// les réglages changés en partie (mode de tir, saut auto, options du mode dev, tutoriel fini) : le lobby les garde
+// les réglages changés en partie (saut auto, options du mode dev, tutoriel fini) : le lobby les garde
 function ileRegl(m) {
   if (!m || typeof m !== 'object') return;
   if (m.devBascule === true) devBascule();
-  if (typeof m.fire === 'string' && FM[m.fire]) save.fire = m.fire;
   if (typeof m.aj === 'boolean') save.aj = m.aj;
   if (m.tuto === true) save.tuto = 1;
   if (save.dev && m.devOpt && typeof m.devOpt === 'object' && !Array.isArray(m.devOpt))

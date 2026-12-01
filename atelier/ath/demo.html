@@ -59,7 +59,8 @@
   const ARMES = [
     { id: 'pistolet', nom: 'Pistolet', sous: 'Feu', couleur: '#ff6a3d' },
     { id: 'fusil', nom: 'Fusil', sous: 'Eau', couleur: '#3fa9ff' },
-    { id: 'sniper', nom: 'Sniper', sous: 'Terre', couleur: '#cf9a5c', relache: true }
+    { id: 'sniper', nom: 'Sniper', sous: 'Terre', couleur: '#cf9a5c', relache: true },
+    { id: 'masse', nom: 'Masse', sous: '', couleur: '#d9b38c', vise: false }
   ];
   const E = (window.EV = []);
   const J = (window.JEU = { arme: 'pistolet', outil: null, cam: [0, 0], camVisee: [0, 0], tirs: 0 });
@@ -90,6 +91,7 @@
           setTimeout(() => ath.finVisee(), 150);
         }
       },
+      visee: v => E.push(['visee', v]),
       saut: v => E.push(['saut', v]),
       accroupi: v => E.push(['accroupi', v]),
       comp: () => E.push(['comp']),

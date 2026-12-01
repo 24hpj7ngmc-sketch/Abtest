@@ -96,53 +96,87 @@ async function essai(b, nom, opt) {
   const { p } = t;
   const L = m => nom + ' : ' + m;
   const rot = await p.evaluate(() => document.documentElement.classList.contains('rot'));
-  // ----- la visée : Tir, glisser hors du coin, revenir, lâcher -----
+  const libelle = () => p.evaluate(() => document.querySelector('#bFire b').textContent);
+  // ----- la visée : appuyer sur Viser = visée tout de suite ; garder le doigt et glisser = la caméra tourne ; lâcher = fin -----
   {
     await t.raz();
+    ok((await libelle()) === 'Viser', L('arme en main : le bouton dit « Viser » (' + (await libelle()) + ')'));
     const f = await t.pointTir(),
       d = t.doigt(),
       k = await t.coin();
-    const ray = k.c.ray;
-    ok(ray > 160 && ray < 260, L('rayon de l’arc plausible (' + Math.round(ray) + ')'));
+    ok(k.c.ray > 160 && k.c.ray < 260, L('rayon de l’arc plausible (' + Math.round(k.c.ray) + ')'));
     await d.down(f.x, f.y);
     let e = await t.ev();
+    ok(await t.visee(), L('appui : la visée est active tout de suite, sans bouger'));
+    ok(!e.some(x => x[0] === 'tir'), L('arme qui vise : pas de sur.tir à l’appui'));
     ok(
-      e.some(x => x[0] === 'tir' && x[1] === true),
-      L('Tir appuyé')
+      e.some(x => x[0] === 'visee' && x[1] === true),
+      L('le jeu est prévenu : sur.visee(true)')
     );
-    ok((await t.lecture()).tir === true, L('tir tenu lu'));
-    const dedans = await t.hors(-ray + 40, -20);
-    await d.move(dedans.x, dedans.y);
-    ok(!(await t.visee()), L('dans le coin : pas de visée'));
-    const dehors = await t.hors(-ray - 40, -20);
-    await d.move(dehors.x, dehors.y);
-    ok(await t.visee(), L('dehors du coin : visée active'));
-    ok((await t.lecture()).tir === true, L('le tir continue pendant la visée'));
+    ok((await t.lecture()).tir === true, L('doigt posé lu'));
+    // le doigt glisse sans sortir du coin : la caméra tourne, sensibilité de visée
     await t.raz();
-    const d2 = await t.hors(-ray - 80, -50);
-    await d.move(d2.x, d2.y);
+    const a1 = await t.hors(-85 + 20, -25 + 10);
+    await d.move(a1.x, a1.y);
     const cv = await p.evaluate(() => window.JEU.camVisee);
-    ok(Math.abs(cv[0]) + Math.abs(cv[1]) > 10, L('la caméra tourne pendant la visée (' + cv.map(Math.round) + ')'));
-    // hystérésis : juste sous la limite, la visée reste
-    const lim = await t.hors(-ray - 10 + 5, -20);
-    await d.move(lim.x, lim.y);
-    ok(await t.visee(), L('juste en deçà de la limite : la visée reste (hystérésis)'));
-    const retour = await t.hors(-ray + 20, -20);
-    await d.move(retour.x, retour.y);
-    ok(!(await t.visee()), L('retour dans le coin : visée enlevée'));
-    ok((await t.lecture()).tir === true, L('le tir tient encore après le retour'));
-    await d.move(dehors.x, dehors.y);
-    ok(await t.visee(), L('ressorti : visée de nouveau'));
+    ok(
+      Math.abs(cv[0]) + Math.abs(cv[1]) > 5,
+      L('glisser dans le coin : la caméra tourne (' + cv.map(Math.round) + ')')
+    );
+    ok(await t.visee(), L('la visée reste pendant le glissé'));
+    // et hors du coin : pareil, sans rien changer
+    await t.raz();
+    const d2 = await t.hors(-k.c.ray - 80, -50);
+    await d.move(d2.x, d2.y);
+    const cv2 = await p.evaluate(() => window.JEU.camVisee);
+    ok(Math.abs(cv2[0]) + Math.abs(cv2[1]) > 10, L('glisser hors du coin : la caméra tourne aussi'));
+    ok(await t.visee(), L('hors du coin : la visée reste (plus de geste de sortie)'));
+    const rev = await t.hors(-k.c.ray + 20, -20);
+    await d.move(rev.x, rev.y);
+    ok(await t.visee(), L('retour dans le coin : la visée reste (plus d’hystérésis)'));
+    ok(
+      await p.evaluate(() => window.EV.filter(x => x[0] === 'camera').every(x => x[3] === true)),
+      L('toute la caméra de la visée est à la sensibilité fine')
+    );
     await d.up();
-    ok(!(await t.visee()) && (await t.lecture()).tir === false, L('lâcher : visée et tir enlevés'));
+    ok(!(await t.visee()) && (await t.lecture()).tir === false, L('lâcher : visée et doigt enlevés'));
     e = await t.ev();
     const relache = e.filter(x => x[0] === 'tir' && x[1] === false);
-    ok(relache.length === 1 && relache[0][2].relache === false, L('une arme normale ne tire pas « au relâcher »'));
+    ok(relache.length === 0, L('une arme normale ne tire pas « au relâcher » (plus de sur.tir)'));
+    ok(
+      e.some(x => x[0] === 'visee' && x[1] === false),
+      L('lâcher : sur.visee(false)')
+    );
   }
-  // ----- avec un outil en main : le doigt sur Tir tourne la caméra, jamais de visée -----
+  // ----- la Masse (mêlée) : le bouton frappe, au toucher, sans visée -----
+  {
+    await p.evaluate(() => {
+      window.JEU.arme = 'masse';
+      window.rafraichir();
+    });
+    await t.raz();
+    ok((await libelle()) === 'Frapper', L('Masse : le bouton dit « Frapper » (' + (await libelle()) + ')'));
+    const f = await t.pointTir(),
+      d = t.doigt();
+    await d.down(f.x, f.y);
+    const e = await t.ev();
+    ok(!(await t.visee()), L('Masse : pas de visée'));
+    ok(
+      e.some(x => x[0] === 'tir' && x[1] === true && x[2].vise === false),
+      L('Masse : le coup est demandé dès le toucher')
+    );
+    await d.up();
+    await p.evaluate(() => {
+      window.JEU.arme = 'pistolet';
+      window.rafraichir();
+    });
+    ok((await libelle()) === 'Viser', L('retour au pistolet : « Viser »'));
+  }
+  // ----- avec un outil en main : le bouton reste « Action », le doigt sur lui tourne la caméra, jamais de visée -----
   {
     await t.tap('.ath-o[data-o=marteau]');
     ok((await t.lecture()).main === 'outil', L('outil en main'));
+    ok((await libelle()) === 'Action', L('outil : le bouton dit « Action » (' + (await libelle()) + ')'));
     await t.raz();
     const f = await t.pointTir(),
       d = t.doigt(),
@@ -152,12 +186,13 @@ async function essai(b, nom, opt) {
     await d.move(dehors.x, dehors.y);
     ok(!(await t.visee()), L('outil : pas de visée'));
     const c = await p.evaluate(() => window.JEU.cam);
-    ok(Math.abs(c[0]) + Math.abs(c[1]) > 10, L('outil : le doigt sur Tir tourne la caméra'));
+    ok(Math.abs(c[0]) + Math.abs(c[1]) > 10, L('outil : le doigt sur Action tourne la caméra'));
     await d.up();
     await t.tap('.ath-o[data-o=marteau]'); // retoucher l'outil en main remet l'arme
     ok((await t.lecture()).main === 'arme', L('toucher l’outil en main remet l’arme'));
+    ok((await libelle()) === 'Viser', L('l’arme revient : « Viser »'));
   }
-  // ----- le sniper : le coup part au relâcher, puis la lunette se referme -----
+  // ----- le sniper : garder = lunette ouverte et caméra libre ; le coup part au relâcher, puis la lunette se referme -----
   {
     await p.evaluate(() => {
       window.JEU.arme = 'sniper';
@@ -165,24 +200,19 @@ async function essai(b, nom, opt) {
     });
     await t.raz();
     const f = await t.pointTir(),
-      d = t.doigt(),
-      k = await t.coin();
+      d = t.doigt();
     await d.down(f.x, f.y);
-    ok(!(await t.visee()), L('sniper : tenir Tir n’ouvre plus la lunette'));
-    await d.up();
-    let e = await t.ev(),
-      r = e.find(x => x[0] === 'tir' && x[1] === false);
-    ok(r && r[2].relache === true && r[2].visee === false, L('sniper sans visée : le coup part au relâcher, non visé'));
-    await wait(250);
-    await t.raz();
-    await d.down(f.x, f.y);
-    const dehors = await t.hors(-k.c.ray - 50, -20);
-    await d.move(dehors.x, dehors.y);
-    ok(await t.visee(), L('sniper : glisser dehors ouvre la lunette'));
+    let e = await t.ev();
+    ok(await t.visee(), L('sniper : garder Viser ouvre la lunette'));
+    ok(!e.some(x => x[0] === 'tir' && x[1] === false), L('sniper : rien ne part tant qu’on garde'));
+    const m = await t.hors(-60, -10);
+    await d.move(m.x, m.y);
+    const cv = await p.evaluate(() => window.JEU.camVisee);
+    ok(Math.abs(cv[0]) + Math.abs(cv[1]) > 5, L('sniper : la caméra tourne en gardant'));
     await d.up();
     e = await t.ev();
-    r = e.find(x => x[0] === 'tir' && x[1] === false);
-    ok(r && r[2].relache === true && r[2].visee === true, L('sniper visé : le coup part au relâcher, visé'));
+    const r = e.find(x => x[0] === 'tir' && x[1] === false);
+    ok(r && r[2].relache === true && r[2].visee === true, L('sniper : le coup part au relâcher, visé'));
     ok(await t.visee(), L('sniper : la lunette reste ouverte le temps du coup'));
     await wait(300);
     ok(!(await t.visee()), L('sniper : la lunette se referme après le coup'));

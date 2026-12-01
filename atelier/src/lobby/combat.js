@@ -431,6 +431,23 @@ function cbDir(o, cibles) {
   }
   return out;
 }
+// tir auto en visant (V15.5) : une cible (mannequin, autre joueur, faux coéquipier) est-elle sous le viseur, à portée ? Même tolérance que l'aide à la visée de cbDir
+function cbOnTarget(o, cibles) {
+  const c = Math.cos(LB.pitch),
+    d = [-Math.sin(LB.yaw) * c, Math.sin(LB.pitch), -Math.cos(LB.yaw) * c],
+    R = Math.min(50, 51 * (1 + (cbMods().hLife || 0)) + 1.5);
+  for (const g of cibles) {
+    const vx = g.x - o[0],
+      vy = g.y + g.h * 0.55 - o[1],
+      vz = g.z - o[2],
+      l = Math.hypot(vx, vy, vz);
+    if (l > R + g.r || l < 0.5) continue;
+    const pr = vx * d[0] + vy * d[1] + vz * d[2];
+    if (pr <= 0) continue;
+    if (pr / l > 0.9925 || Math.sqrt(Math.max(0, l * l - pr * pr)) < g.r) return true;
+  }
+  return false;
+}
 const cbEye = () => [LB.x, LB.eye + LB.y, LB.z];
 // la bouche du canon dans le monde : devant l'œil, un peu à droite et plus bas
 function cbMuzzle(o, d) {
@@ -519,7 +536,7 @@ function cbSeg(x1, z1, x2, z2, w, dmg, el, o) {
   return n;
 }
 // ---------- Tir ----------
-// release : le coup d'une arme à lunette part au relâcher. Une arme automatique tire à sa cadence tant que le doigt reste sur Tir (cbTick).
+// release : le coup d'une arme à lunette part au relâcher. Une arme automatique tire à sa cadence pendant la visée, tant qu'une cible est sous le viseur (cbTick).
 function cbFire(release) {
   if (!LB.on || LB.tool !== 'arme' || lobOv() || CB.cd > 0) return;
   const w = tWeap,
@@ -700,7 +717,17 @@ function cbTick(dt, now) {
   CB.cd = Math.max(0, CB.cd - dt);
   CB.ab = Math.max(0, CB.ab - dt);
   CB.ult = Math.max(0, CB.ult - dt);
-  if (LB.on && !lobOv() && LB.tool === 'arme' && ath.tir && !WT[tWeap].scope) cbFire(false);
+  // tir auto en visant : pendant la visée, l'arme tire à sa cadence tant qu'une cible est sous le viseur ; le sniper tire au relâcher (athTir)
+  if (
+    LB.on &&
+    !lobOv() &&
+    LB.tool === 'arme' &&
+    ath.visee &&
+    !WT[tWeap].scope &&
+    CB.cd <= 0 &&
+    cbOnTarget(cbEye(), cbTargets())
+  )
+    cbFire(false);
   // le recul subi retombe vite ; un ralentissement dure un instant
   const kd = Math.exp(-dt * 6);
   CB.kx *= kd;

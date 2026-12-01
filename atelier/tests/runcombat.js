@@ -7,7 +7,7 @@ const fs = require('fs');
 const broker = require('./mqbroker.js');
 const SHOT = !!process.env.SHOT,
   PAGE = SHOT ? 'construit/test3d.html' : 'construit/test.html',
-  OUT = '/home/claude/captures-combat/';
+  OUT = process.env.OUT || '/home/claude/captures-combat/';
 (async () => {
   const PORT = 19240 + Math.floor(Math.random() * 100),
     B = await broker.start(PORT),
@@ -173,12 +173,12 @@ const SHOT = !!process.env.SHOT,
   });
   await W(A, 250);
   ok(
-    'avec l’arme en main : le bouton libre dit Montrer, Tir dit Tirer',
+    'avec l’arme en main : le bouton libre dit Montrer, le coin dit Viser',
     await G(
       A,
       () =>
         /Montrer/.test(document.getElementById('bFree').textContent) &&
-        /Tirer/.test(document.getElementById('bFire').textContent)
+        /^Viser/.test(document.getElementById('bFire').textContent)
     )
   );
   await G(A, () => __g().lobAct(2));
@@ -189,11 +189,15 @@ const SHOT = !!process.env.SHOT,
   await W(A, 1700);
   ok('la cible est en ligne de mire', await faceA(A, 8, 0));
   await W(A, 100);
-  const fire = async (p, ms) => {
+  const fire = async (p, ms, nom) => {
     const f = doigt(p),
       c = await ctr(p, '#bFire');
     await f.down(c.x - 10, c.y + 8);
-    await W(p, ms);
+    await W(p, nom ? ms / 2 : ms);
+    if (nom) {
+      await shot(p, nom);
+      await W(p, ms / 2);
+    }
     await f.up();
   };
   const hist = () => G(A, () => __g().CB.mans[0].hist.map(h => h[1]));
@@ -211,7 +215,7 @@ const SHOT = !!process.env.SHOT,
         pel: m.hPel || 0
       };
     });
-  await fire(A, 1000);
+  await fire(A, 1000, 'viser-lobby-mannequin');
   let h = await hist(),
     M = await mods();
   ok(
@@ -240,6 +244,15 @@ const SHOT = !!process.env.SHOT,
     })
   );
   await shot(A, 'a-tir-mannequin');
+  // viseur à côté de toute cible : Viser n'est qu'une visée, rien ne part
+  await G(A, () => {
+    const g = __g();
+    g.CB.mans.forEach(m => (m.hist.length = 0));
+    g.LB.yaw += 1.2;
+  });
+  await fire(A, 700);
+  ok('Viser tenu, viseur à côté de la cible : rien ne part', (await hist()).length === 0, await hist());
+  await faceA(A, 8, 0);
   // chaque arme : ses chiffres (dégâts, cadence, plombs), le recul de l’arme et de la caméra
   const armes = {};
   for (const w of ['assaut', 'fusil', 'pompe', 'lance', 'pistolet']) {
@@ -286,11 +299,10 @@ const SHOT = !!process.env.SHOT,
       c = await ctr(A, '#bFire');
     await f.down(c.x - 10, c.y + 8);
     await W(A, 500);
-    ok('sniper : à l’appui, rien ne part', (await hist()).length === 0);
-    await f.move(c.x - 120, c.y - 90);
-    await W(A, 400);
+    ok('sniper : tant qu’on garde Viser, rien ne part', (await hist()).length === 0);
+    await shot(A, 'viser-sniper');
     ok(
-      'sniper : glisser hors du coin zoome (lunette ×4)',
+      'sniper : garder Viser zoome (lunette ×4)',
       await G(A, () => __g().lcam.fov < 25),
       await G(A, () => __g().lcam.fov)
     );

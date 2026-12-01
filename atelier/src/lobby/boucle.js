@@ -335,9 +335,9 @@ function lobbyTick(dt, now) {
         t1 = LMODES[LB.mode];
         w = t1;
       } else if (LB.tool === 'arme') {
-        t1 = WT[tWeap].short + ' · ' + EL[wEl(tWeap)].n;
+        t1 = WT[tWeap].short + ' · ' + (WT[tWeap].scope ? 'garde Viser, lâche pour tirer' : EL[wEl(tWeap)].n);
         t2 = 'Montrer';
-        w = 'Tirer';
+        w = 'Viser';
       } else if (near) {
         w =
           near.k === 'guide'

@@ -1,13 +1,4 @@
-// [interface/modes.js] Les réglages (le son, le mode de tir et le mode dev se changent sur la carte, V11.3) et ceux du premier portail : mode de jeu (normal, difficile), campagne et ses niveaux ; rangs qui paient (PAYK) ; options du mode dev (dev), son.
-// ---------- mode de tir : bouton, 100 % auto, ou auto dès qu'un ennemi est dans le viseur ----------
-const FM = { btn: 'bouton', auto: '100 % auto', cible: 'auto sur cible' },
-  FMK = ['btn', 'auto', 'cible'];
-const fireMode = () => (FM[save.fire] ? save.fire : 'cible');
-function fireNext() {
-  save.fire = FMK[(FMK.indexOf(fireMode()) + 1) % FMK.length];
-  persist();
-}
-
+// [interface/modes.js] Les réglages (le son et le mode dev se changent sur la carte, V11.3 ; plus de mode de tir depuis V15.5 : tir auto en visant) et ceux du premier portail : mode de jeu (normal, difficile), campagne et ses niveaux ; rangs qui paient (PAYK) ; options du mode dev (dev), son.
 // ---------- mode de jeu : normal (des défenses se gèrent seules) ou difficile (tout à la main) ----------
 const MODES = { normal: 'Normal', hard: 'Difficile' },
   MODED = {

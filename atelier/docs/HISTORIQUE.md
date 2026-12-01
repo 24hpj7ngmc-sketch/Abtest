@@ -4,6 +4,11 @@ Ce fichier garde, version par version, ce que Frédéric a demandé, ce qui a é
 **Depuis la V11.1 la page du lobby ne contient plus la partie de L'Île des Cinq** : les règles, l'affichage et le HUD dont parlent les versions ci-dessous (`step`, `newSim`, `BAL`, `drawWave`…) vivent dans l'atelier du jeu ; ici il ne reste que le lobby. Les V10.8, V11.0 et V11.1 sont racontées dans `NOTES.md`.
 **Les noms de fichiers cités avant la V10.8 (`tpl.html`, `lobby.js`, `scene.js`, `paysage.js`, `sound.js`, tests à la racine) datent d'avant le grand rangement** : le code est maintenant sous `src/` (voir `src/LISEZMOI.md`), les tests sous `tests/`, les outils sous `outils/`. Pour retrouver un passage, chercher le nom de la fonction : `grep -rn "nomDeFonction" src/`.
 
+## V15.5 (01/12/2026) — Tir devient Viser (tir auto en visant)
+- Demande de Frédéric : « remplace le bouton tirer par viser. Et supprime donc le mouvement nécessaire à l'activation du zoom. On doit viser en restant maintenu, donc fais en sorte qu'on puisse continuer de bouger la caméra quand on vise. » Réponse à « sans bouton Tir, comment on tire ? » : « tir auto en visant » (le sniper tire au relâcher).
+- Fait : module (bouton Viser / Frapper / Action, visée à l'appui, caméra fine en gardant, plus de geste hors du coin) ; lobby : tir auto sur mannequins, joueurs et faux coéquipier (`cbOnTarget`) ; réglage « Mode de tir » retiré.
+- Mesuré : `ath/test.js` 326 bonnes, 0 raté ; voir la série rapide dans le compte rendu.
+
 ## V15.4 (01/12/2026) — tirer et lancer ses compétences au lobby, nouvelle disposition de l'ATH
 - Demande de Frédéric : « dans le lobby on puisse tirer avec nos armes, également utiliser nos compétences » ; cibles : le vide et 3 à 4 mannequins près de l'Arsenal ; entre joueurs « oui, pour rire » (chiffres, recul, flash rouge, personne ne meurt) ; recharges courtes (3 s / 10 s). Puis, sur une image annotée : sélecteur d'armes sous la barre d'outils, bouton Ping à son bout droit.
 - Fait : `lobby/combat.js`, `combat-comp.js`, `combat-multi.js` (chiffres et effets recopiés de L'Île, voir `NOTES.md`) ; modèle `lob.mannequin` ; champ de présence `cb` (contrat en tête de `combat-multi.js`) ; « Montrer » passe sur le bouton libre ; `ath.js` : pseudos et pings rabattus évitent les commandes, nouvelle disposition de droite ; L'Île des Cinq V3.7, Dernier Toit V6.6.
