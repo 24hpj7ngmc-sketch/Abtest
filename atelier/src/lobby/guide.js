@@ -122,7 +122,7 @@ const GSTEPS = [
     b: 'hall',
     side: -0.55,
     t: () =>
-      "Un bâtiment ne dépasse jamais le Hall, et le Hall ne monte que si tout le village est à son niveau : c'est l'évolution de ton île, de 1 à 6. À chaque niveau la cathédrale s'embellit : vitraux, contreforts, tours, flèche, dorures. Maintenant prends le Marteau, dans la barre du bas.",
+      "Un bâtiment ne dépasse jamais le Hall, et le Hall ne monte que si tout le village est à son niveau : c'est l'évolution de ton île, de 1 à 6. À chaque niveau la cathédrale s'embellit : vitraux, contreforts, tours, flèche, dorures. Maintenant prends le Marteau, dans la barre en haut à droite.",
     ok: () => LB.tool === 'marteau'
   },
   {

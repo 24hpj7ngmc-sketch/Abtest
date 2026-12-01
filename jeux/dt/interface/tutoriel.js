@@ -8,7 +8,7 @@
 const TUTO = [
   { t: 'Glisse le pouce droit pour regarder, le gauche pour marcher.', ok: () => S.t > 4 },
   {
-    t: 'Prends le Marteau (barre du bas), vise un cercle blanc, puis Action : tu poses une tourelle.',
+    t: 'Prends le Marteau (en haut à droite), vise un cercle blanc, puis Action : tu poses une tourelle.',
     ok: () => placedCount(save) > 2 || S.phase !== 'prep'
   },
   { t: 'Quand tu es prêt : « Lancer le jour » en haut.', ok: () => S.phase !== 'prep' },
