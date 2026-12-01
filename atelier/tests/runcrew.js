@@ -112,6 +112,8 @@ const faux = require('./fauxnuage.js');
       k
     );
   const bandeau = p => G(p, () => document.querySelector('#band').textContent);
+  // V16.6 : les stats de l'île (nom, évolution, caisse, membres) sont dans l'encart à droite de la mini-carte, le bandeau garde celles du joueur
+  const encart = p => G(p, () => document.querySelector('#encart').innerText.replace(/\s+/g, ' '));
   const A = await mk('Alice'),
     Bp = await mk('Bob'),
     C = await mk('Cleo');
@@ -208,10 +210,10 @@ const faux = require('./fauxnuage.js');
   await shot(A, 'panneau-seule');
   await G(A, () => (document.getElementById('crewV').hidden = true));
   {
-    const bd = await bandeau(A);
+    const bd = await encart(A);
     ok(
-      'seule : le bandeau est celui d’avant (pas de caisse), le salon n’est pas celui du crew',
-      bd.includes('Évolution') && !bd.includes('Caisse') && !(await st(A)).salon,
+      'seule : l’encart de l’île dit l’évolution, la caisse de l’île, le salon n’est pas celui du crew',
+      /Évolution/i.test(bd) && !(await st(A)).salon,
       bd
     );
   }
@@ -299,11 +301,11 @@ const faux = require('./fauxnuage.js');
     [sa, sb]
   );
   ok(
-    'Alice, chez elle, voit son équipe : 2 membres, le salon devient celui du crew, le bandeau dit l’île et la caisse',
+    'Alice, chez elle, voit son équipe : 2 membres, le salon devient celui du crew, l’encart dit l’île et la caisse',
     (await att(async () => (await st(A)).nm === 2 && (await st(A)).salon)) &&
-      (await att(async () => /Île de Alice · Caisse 0/.test(await bandeau(A)))) &&
+      (await att(async () => /Île de Alice .*Caisse 0\b/i.test(await encart(A)))) &&
       !(await st(A)).vis,
-    [await st(A), await bandeau(A)]
+    [await st(A), await encart(A)]
   );
   // crew complet (6) et 3 îles au plus
   await G(A, () => {
@@ -353,10 +355,10 @@ const faux = require('./fauxnuage.js');
     [await st(A), await st(Bp), await st(C)]
   );
   ok(
-    'le bandeau dit l’île et la caisse (chez Bob et chez Alice)',
-    (await att(async () => /Île de Alice · Caisse 1 000/.test(await bandeau(Bp)))) &&
-      (await att(async () => /Île de Alice · Caisse 1 000/.test(await bandeau(A)))),
-    [await bandeau(Bp), await bandeau(A)]
+    'l’encart dit l’île et la caisse (chez Bob et chez Alice) : les mêmes chiffres pour tous',
+    (await att(async () => /Île de Alice .*Caisse 1 000/i.test(await encart(Bp)))) &&
+      (await att(async () => /Île de Alice .*Caisse 1 000/i.test(await encart(A)))),
+    [await encart(Bp), await encart(A)]
   );
   // Bob (adjoint) bâtit avec la caisse sur l'île d'Alice
   const gb0 = (await st(Bp)).gold,
@@ -717,9 +719,9 @@ const faux = require('./fauxnuage.js');
     /ne fais plus partie/.test(await G(Bp, () => document.getElementById('toast').textContent))
   );
   ok(
-    'seule de nouveau : Alice repasse sur le bandeau d’avant et le salon d’avant',
-    (await att(async () => !(await st(A)).salon && (await st(A)).nm === 1)) && /Évolution/.test(await bandeau(A)),
-    [await st(A), await bandeau(A)]
+    'seule de nouveau : Alice repasse sur le salon d’avant, l’encart dit toujours l’évolution',
+    (await att(async () => !(await st(A)).salon && (await st(A)).nm === 1)) && /Évolution/i.test(await encart(A)),
+    [await st(A), await encart(A)]
   );
   // Alice, seule avec une caisse non vide : la caisse paie d'abord
   {

@@ -126,9 +126,20 @@ const path = require('path');
   );
   // ---------- le bandeau ----------
   let bd = await txt('#band');
+  const enc = (await txt('#encart')).replace(/\s+/g, ' ');
   ok(
-    "bandeau : l'évolution de l'île, puis héros, or, éclats («" + bd.replace(/\n/g, ' ') + '»)',
-    /Évolution 1 \/ 6/.test(bd) && /Braise/.test(bd) && /300/.test(bd) && /Or/i.test(bd)
+    'bandeau : les stats du joueur, héros, or, éclats («' + bd.replace(/\n/g, ' ') + '»), sans l’évolution de l’île',
+    /Braise/.test(bd) && /300/.test(bd) && /Or/i.test(bd) && !/Évolution/i.test(bd)
+  );
+  ok(
+    'encart à droite de la mini-carte : les stats de l’île («' + enc + '»)',
+    /Évolution 1 \/ 6/i.test(enc) &&
+      (await G(() => {
+        const m = document.getElementById('mini').getBoundingClientRect(),
+          e = document.getElementById('encart').getBoundingClientRect(),
+          b = document.getElementById('band').getBoundingClientRect();
+        return e.left >= m.right && e.left - m.right < 20 && Math.abs(e.top - m.top) < 6 && b.left >= e.right;
+      }))
   );
   await G(() => {
     __g().save.gold = 777;

@@ -56,6 +56,10 @@ const ATH = (() => {
 .ath-al.low em u{background:var(--a-bad)}
 .ath-gauche{display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
 .ath-hc{position:absolute;left:var(--ath-gl,130px);right:calc(var(--ath-hd, 0px) + 12px);top:0;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.ath-encart{position:absolute;left:var(--ath-el,130px);top:var(--ath-et,6px);display:flex;flex-direction:column;gap:1px;min-width:96px;max-width:150px;padding:4px 9px 5px;font:700 12px var(--a-disp);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.ath-encart .t{color:var(--a-gold);overflow:hidden;text-overflow:ellipsis;margin-bottom:1px}
+.ath-encart .s{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ath-encart .s small{font:600 9.5px var(--body,'Barlow',sans-serif);color:var(--a-mute);letter-spacing:.05em;text-transform:uppercase}
 .ath-band{max-width:100%;padding:3px 10px;display:flex;gap:7px;align-items:baseline;white-space:nowrap;overflow:hidden;font:700 13px var(--a-disp);font-variant-numeric:tabular-nums;border-radius:10px}
 .ath-band .o{color:var(--a-gold);overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 .ath-band .s{display:inline-flex;gap:4px;align-items:baseline;flex:none}
@@ -151,6 +155,7 @@ const ATH = (() => {
 .sm .ath-pads{transform:scale(.88);transform-origin:100% 100%}
 .sm .ath-hc{align-items:center}
 .sm .ath-band{font-size:12px;gap:5px;padding:3px 8px}
+.sm .ath-encart{font-size:11px;min-width:88px;padding:3px 8px 4px}
 .sm .ath-chip{padding:2px 7px;font-size:11px}
 .ath.ciel .ath-joy,.ath.ciel .ath-pads,.ath.ciel .ath-armes,.ath.ciel .ath-hd,.ath.ciel .ath-vie,.ath.ciel .ath-viseur,.ath.ciel .ath-etiq{display:none!important}
 .ath.cache-outils .ath-outils,.ath.cache-outils .ath-sous{display:none}
@@ -433,6 +438,9 @@ const ATH = (() => {
       e.preventDefault();
       if (sur.dev) sur.dev();
     });
+    // ----- haut gauche, à droite de la mini-carte : l'encart (V16.6, lobby : les stats de l'île, publiques ; caché tant qu'on ne s'en sert pas) -----
+    const encart = mk('div', 'ath-encart ath-p', IN, 'encart');
+    encart.hidden = true;
     // ----- haut centre : bandeau, alertes, panneaux du jeu -----
     const hc = mk('div', 'ath-hc', IN),
       band = mk('div', 'ath-band ath-p', hc, 'band'),
@@ -454,17 +462,29 @@ const ATH = (() => {
       for (let n = e; n && n !== IN && n !== B; n = n.offsetParent) x += n.offsetLeft;
       return Math.round(x);
     };
+    // haut d'un élément dans le repère de l'ATH
+    const hautDe = e => {
+      let y = 0;
+      for (let n = e; n && n !== IN && n !== B; n = n.offsetParent) y += n.offsetTop;
+      return Math.round(y);
+    };
     const mesureHd = () => {
       const wb = barre.hidden ? 0 : barre.offsetWidth,
         wh = hd.offsetWidth,
         W = IN.offsetWidth,
         sm = document.documentElement.classList.contains('sm'),
-        gl = bordDroit(mini) || (sm ? 112 : 130),
+        gm = bordDroit(mini) || (sm ? 112 : 130),
+        // V16.6 : l'encart se colle à droite de la mini-carte (en haut, au même niveau) ; le bandeau commence après lui
+        el = gm - 4,
+        et = mini.offsetWidth ? hautDe(mini) : 6,
+        gl = encart.hidden ? gm : el + encart.offsetWidth + 10,
         cx = (gl + W - wb - 12) / 2,
         pan = Math.max(160, Math.round(2 * Math.min(cx - gl, W - wh - 12 - cx))),
-        k = wb + '|' + wh + '|' + W + '|' + sm + '|' + gl;
+        k = wb + '|' + wh + '|' + W + '|' + sm + '|' + gl + '|' + el + '|' + et;
       if (k !== A._hd) {
         A._hd = k;
+        B.style.setProperty('--ath-el', el + 'px');
+        B.style.setProperty('--ath-et', et + 'px');
         B.style.setProperty('--ath-hd', wb + 'px');
         B.style.setProperty('--ath-gl', gl + 'px');
         B.style.setProperty('--ath-pan', pan + 'px');
@@ -475,6 +495,7 @@ const ATH = (() => {
       ro.observe(hd);
       ro.observe(barre);
       ro.observe(mini);
+      ro.observe(encart);
     }
     addEventListener('resize', mesureHd);
     barre.hidden = true;
@@ -526,7 +547,8 @@ const ATH = (() => {
       bExtra,
       barre,
       sel,
-      band
+      band,
+      encart
     };
     A.zones = { panneaux, gauche: mk('div', 'ath-gauche', hg), droite: mk('div', 'ath-droite', hd) };
 
@@ -1213,6 +1235,27 @@ const ATH = (() => {
         b.textContent = String(s.valeur);
         if (s.couleur) b.style.color = s.couleur;
       });
+    };
+    // V16.6 : l'encart, à droite de la mini-carte : un titre puis des lignes « nom … valeur » (le lobby y met les stats de l'île, les mêmes pour tous).
+    // ath.encart('Île de Fred', [{ nom: 'Évolution', valeur: '6 / 6' }, { nom: 'Caisse', valeur: '1 250', couleur: '#ffcf5a' }]) ; ath.encart(null) le cache.
+    A.encart = (titre, stats) => {
+      const l = (stats || []).filter(s => s && s.valeur !== undefined && s.valeur !== null);
+      if (!change('encart', [titre || '', l])) return;
+      encart.innerHTML = '';
+      const vide = !titre && !l.length;
+      if (encart.hidden !== vide) {
+        encart.hidden = vide;
+        A._hd = '';
+      }
+      if (titre) mk('div', 't', encart).textContent = titre;
+      for (const s of l) {
+        const e = mk('div', 's', encart);
+        mk('small', '', e).textContent = s.nom || '';
+        const b = mk('b', '', e);
+        b.textContent = String(s.valeur);
+        if (s.couleur) b.style.color = s.couleur;
+      }
+      mesureHd();
     };
     // Alertes sous le bandeau : texte court, niveau 'rouge' ou 'orange', durée en secondes ; la même clé remplace l'alerte au lieu de s'empiler (3 au plus)
     A.alerte = (texte, opt) => {

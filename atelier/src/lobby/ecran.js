@@ -1,21 +1,22 @@
 // [lobby/ecran.js] Ce que le lobby écrit dans les cases de l'écran de jeu commun (ATH) : bandeau, outils, sélecteur d'armes, boutons du jeu, alliés, DEV. Appelé à chaque image du lobby.
 // ---------- les cases de l'ATH commun ----------
-// le bandeau : l'objectif (l'étape du Guide s'il y en a une, sinon l'île et son évolution) puis les stats que montrait l'ancien encadré du haut (héros, or céleste, éclats)
+// V16.6 (sa capture du 1/12 : « Pour le lobby ! Jaune : stats joueur. Rouge : stats île, publiques pour tous (évolution, argent, etc.) ») :
+// le bandeau = le joueur (l'étape du Guide s'il y en a une, puis son héros, son or, ses éclats) ;
+// l'encart à droite de la mini-carte = l'île où l'on est, les mêmes chiffres pour tous ceux qui y sont : son nom, son évolution, la caisse et les membres du crew (sans les bâtiments : sa demande du 1/12 au soir)
 function lobBandeau() {
   const cur = tHero,
-    L = save.evo || 1;
-  ath.bandeau(
-    GD
-      ? 'Guide · étape ' + (GD.i + 1) + ' / ' + GD.L.length
-      : crewIci() && crewN() >= 2
-        ? crewNomIle() + ' · Caisse ' + crewSep(CREW.caisse)
-        : (VISIT.on ? 'Visite · ' : '') + 'Évolution ' + L + ' / 6',
-    [
-      { nom: '', valeur: EL[cur].hero + ' niv. ' + hLevel(cur), couleur: hc(cur) },
-      { nom: 'Or', valeur: save.gold, couleur: '#ffcf5a' },
-      { nom: 'Éclats', valeur: save.sh[cur] }
-    ]
-  );
+    L = save.evo || 1,
+    crew = crewIci();
+  ath.bandeau(GD ? 'Guide · étape ' + (GD.i + 1) + ' / ' + GD.L.length : '', [
+    { nom: '', valeur: EL[cur].hero + ' niv. ' + hLevel(cur), couleur: hc(cur) },
+    { nom: 'Or', valeur: save.gold, couleur: '#ffcf5a' },
+    { nom: 'Éclats', valeur: save.sh[cur] }
+  ]);
+  ath.encart(crew ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île', [
+    { nom: 'Évolution', valeur: L + ' / 6' },
+    { nom: 'Caisse', valeur: crew ? crewSep(CREW.caisse) : null, couleur: '#ffcf5a' },
+    { nom: 'Membres', valeur: crew && crewN() ? crewN() : null }
+  ]);
 }
 // le sélecteur d'armes : les armes possédées (règle du déblocage), à la couleur de leur élément ; celle en main est celle des portails (tWeap)
 function lobArmes() {
@@ -72,9 +73,11 @@ function lobEcran() {
   ath.dev(!!save.dev && !VISIT.on, null);
   ath.tic();
 }
-// toucher le bandeau (comme l'ancien encadré du haut) ouvre le renom de l'île
-ath.el.band.style.pointerEvents = 'auto';
-ath.el.band.addEventListener('pointerdown', e => {
-  e.preventDefault();
-  lobRenom();
-});
+// toucher le bandeau (comme l'ancien encadré du haut) ou l'encart de l'île ouvre le renom de l'île
+for (const e of [ath.el.band, ath.el.encart]) {
+  e.style.pointerEvents = 'auto';
+  e.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    lobRenom();
+  });
+}
