@@ -52,10 +52,7 @@ const ath = ATH.creer($('stage'), {
   sur: {
     camera: (dx, dy, visee) => turn(dx, dy),
     tir: athTir,
-    saut: v => {
-      if (v) jumpQ = true;
-      jumpHeld = v;
-    },
+    saut: athSaut,
     accroupi: athAccroupi,
     comp: athComp,
     ult: athUlt,

@@ -72,3 +72,4 @@ Tout se lance **depuis `jeux/ile/`**. Environnement : `export NODE_PATH=/opt/npm
 - Seule la copie de `src/interface/ath.js` change (sélecteur d'armes sous la barre d'outils, Ping à son bout droit, pseudos et pings rabattus qui évitent les commandes). Voir `HISTORIQUE.md`.
 - V3.9 (01/12) : tir auto sur cible même sans viser (sa demande) ; le sniper tire au relâcher.
 - V3.10 (01/12) : module ATH recopié (bandeau jusqu'à la mini-carte, sélecteur plus petit).
+- V3.11 (01/12) : mode dev : deux appuis rapides sur Saut = vol libre oui / non (comme Dernier Toit et le lobby).

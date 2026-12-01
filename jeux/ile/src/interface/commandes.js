@@ -18,6 +18,26 @@ function athTir(bas, info) {
     fireQT = performance.now();
   }
 }
+// mode dev : deux appuis rapides sur Saut = vol libre oui / non (comme dans Dernier Toit et Minecraft)
+let jumpTapT = 0;
+function athSaut(v) {
+  jumpHeld = v;
+  if (!v) return;
+  jumpQ = true;
+  if (!save.dev) return;
+  const t = performance.now();
+  if (t - jumpTapT < 350) {
+    jumpTapT = 0;
+    jumpQ = false;
+    dev.fly = !dev.fly;
+    if (dev.fly) {
+      inp.sneak = false;
+      ath.accroupiOn(false);
+    }
+    devKeep();
+    toast(dev.fly ? 'Vol libre : Saut monte, Sneak descend' : 'Vol coupé');
+  } else jumpTapT = t;
+}
 function athAccroupi(v) {
   sneakHeld = v;
   if (!v || flying()) return;
