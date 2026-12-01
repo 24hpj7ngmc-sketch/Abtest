@@ -1601,6 +1601,8 @@ html:not(.lobby) .ath {
   #tTop,
   #tInfo {
     top: 44px;
+  }
+}
 /* ---- fiches des halls (bâtiments, lobby/fiches.js) : trois colonnes, la liste, le cadre 3D sur toute la hauteur, les infos et le bouton doré à droite */
 .pm-carte:has(> .pm-corps.fi) {
   display: grid;
