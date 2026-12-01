@@ -66,7 +66,8 @@ function ileOpts(el, x) {
       devOk: save.devOk === true,
       bonus: { mods, prep, or: save.boost ? BOOST_G : 0 },
       gains: Object.assign({ rangs: PAYK.slice() }, GAINS),
-      reglages: { snd: save.snd, aj: save.aj === true, devOpt: save.devOpt || {} }
+      // V16.1 : cam = le réglage général « Caméra » (vitesse, CARTEMENU.CAMERA) ; l'Île le renvoie avec les autres quand on le change en partie
+      reglages: { snd: save.snd, aj: save.aj === true, cam: CARTEMENU.camera(save.cam), devOpt: save.devOpt || {} }
     },
     net.room ? { multi: { nom: LN.nm, depuis: LN.tt, max: dnMax() } } : {},
     x || {}
@@ -160,6 +161,9 @@ function ileRegl(m) {
   if (!m || typeof m !== 'object') return;
   if (m.devBascule === true) devBascule();
   if (typeof m.aj === 'boolean') save.aj = m.aj;
+  // V16.1 : les réglages généraux changés dans l'onglet Paramètres de la partie (son, caméra) ; une Île plus ancienne n'envoie jamais de booléen pour le son
+  if (typeof m.snd === 'boolean') save.snd = m.snd;
+  if (m.cam !== undefined) save.cam = CARTEMENU.camera(m.cam);
   if (m.tuto === true) save.tuto = 1;
   if (save.dev && m.devOpt && typeof m.devOpt === 'object' && !Array.isArray(m.devOpt))
     for (const k of ['auto', 'god', 'hgod', 'fly']) if (typeof m.devOpt[k] === 'boolean') dev[k] = m.devOpt[k];

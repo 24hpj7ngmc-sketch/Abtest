@@ -1,6 +1,7 @@
 # fichiers de l'interface, dans l'ordre où build.py les colle (au marqueur UI de page.html, avant la 3D, les règles et les sons)
 sauvegarde.js
 ath.js
+carte-menu.js
 menu.js
 hud.js
 outils.js

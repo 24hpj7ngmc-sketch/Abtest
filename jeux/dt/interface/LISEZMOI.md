@@ -37,7 +37,8 @@ Dans l'ordre de `ordre.txt` (lignes après mise en forme prettier) :
 | `hud.js` | 377 | `toast`, `bigMsg`, les gains qui flottent (`floater`), `treeBtn`, `prepUI`, `uiTick` (chaque image : chiffres, panneau du jour, noms des boutons, Action), les repères au bord (`edgeTick`, `edgeOut`), `onTarget` (tir auto) |
 | `outils.js` | 190 | La barre d'outils (`TOOLS`, `hotBuild`, `hotTick`), `setTool`, `setWeap`, la sous-barre (`subBuild`), la visée au marteau (`pickSlot`, `doorName`) |
 | `commandes.js` | 437 | Les commandes universelles : double appui (`dbl`), `padSet`, Action (`padAct`, `placeAct`), bouton libre (`padFree`), quart de rond, Saut (vol libre DEV au double appui, `toggleFly`), Sneak, Compétence / Ultime (`heroSk`, `heroUl`), `fit` (portrait), joystick et caméra (`pDown`, `pMove`, `pUp`, `turn`), clavier (`keys`) |
-| `carte.js` | 219 | `drawMap` (mini-carte et grande carte), `openMap`, `mapDraw` (réglages : Son, Caméra, Mode dev, Abandonner) |
+| `carte-menu.js` | — | copie du menu commun de la grande carte (`CARTEMENU`, original `atelier/commun/carte-menu.js`, refaite par `communs.sh` : ne pas la modifier ici) |
+| `carte.js` | 219 | `drawMap` (mini-carte et grande carte), `openMap`, `mapDraw` (menu commun à onglets : Paramètres Son / Saut auto / Caméra, Partie Règles / Abandonner, Multi) |
 | `dev.js` | 201 | Le bouton DEV et son panneau (`devO`, `devBuild`, `devTick`, `devSpawn`, `devFill`, `devDay`, `devKill`), `flying` |
 | `arbre.js` | 277 | L'arbre : `nodeVal` (valeurs affichées), `openTree`, `treeDraw`, la fiche `tInfo` (Acheter), le glisser de la carte |
 | `evenements.js` | 155 | `events` : chaque événement des règles (`S.ev`) → affichage (`gfxEvent`), sons, messages, fin de partie |

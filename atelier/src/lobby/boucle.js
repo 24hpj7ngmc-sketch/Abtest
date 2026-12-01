@@ -1,7 +1,7 @@
 // [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick) ; devant une pièce du Musée, un objet de la Maison, une marchandise du Marchand, un autel du Hall des éléments, son étiquette ; le wagonnet de la Mine.
 // ---- la boucle du lobby
 function lobTurn(dx, dy) {
-  const k = 0.0055 / Math.pow(aimZoom(), 0.8); // en visée la caméra tourne moins vite, à proportion du zoom
+  const k = (0.0055 * CARTEMENU.camera(save.cam)) / Math.pow(aimZoom(), 0.8); // en visée la caméra tourne moins vite, à proportion du zoom ; V16.1 : × le réglage « Caméra » (save.cam)
   LB.yaw -= dx * k;
   LB.pitch = Math.max(-1.3, Math.min(1.3, LB.pitch - dy * k));
 }

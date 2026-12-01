@@ -1,0 +1,172 @@
+// [commun/carte-menu.js] Le menu de la grande carte, le même partout (lobby et mini-jeux) : CARTEMENU.
+// V16.1, demande de Frédéric (1er déc. 2026) : « un onglet Paramètres dans la mini-carte, à gauche, qui regroupe tous les paramètres
+// généraux (saut auto, son…) » ; « un onglet paramètre supplémentaire pour chaque zone (lobby / mini-jeux) pour leurs réglages
+// indépendants et spécifiques » ; l'onglet Multi (en partie : les joueurs de la partie, le multi se règle au lobby) ; puis « la présentation
+// d'avant m'allait bien » : des lignes comme avant, chacune ouvre sa page (pas de barre d'onglets) ; plus de
+// « Mode dev » ni d'« Outils dev » dans ce menu : le bouton DEV sous la mini-carte suffit (5 touches en 4 s sur le numéro de version,
+// en bas de l'onglet Paramètres, le montrent ou le cachent ; aucun message, c'est voulu).
+// L'original est atelier/commun/carte-menu.js ; les jeux en ont une copie refaite par atelier/outils/communs.sh (ne jamais modifier une copie).
+// Mode d'emploi : atelier/commun/LISEZMOI.md.
+const CARTEMENU = (() => {
+  // le réglage général « Caméra » : la vitesse de rotation au doigt est multipliée par v (1 = la vitesse d'avant)
+  const CAMERA = [
+    { v: 0.7, n: 'lente' },
+    { v: 1, n: 'normale' },
+    { v: 1.35, n: 'rapide' },
+    { v: 1.7, n: 'très rapide' }
+  ];
+  const camera = v => (CAMERA.some(c => c.v === +v) ? +v : 1);
+  const camNom = v => CAMERA.find(c => c.v === camera(v)).n;
+  const camSuivante = v => CAMERA[(CAMERA.findIndex(c => c.v === camera(v)) + 1) % CAMERA.length].v;
+  // les variables du jeu (--fg, --panel-solid, --line, --mute, --gold, --danger, --display, --body), avec une valeur de secours
+  const CSS = `
+.cm .cm-haut{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.cm .cm-titre{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+.cm .cm-fermer{flex:none;margin:0;padding:7px 12px;border-radius:999px;border:1px solid var(--gold,#ffcf5a);background:var(--gold,#ffcf5a);color:#10202a;font:700 13px var(--display,system-ui);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cm .cm-retour{flex:none;margin:0;min-height:36px;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.18));background:var(--panel-solid,#0d2a37);color:var(--fg,#ecf7f8);font:700 13px var(--display,system-ui);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cm .cm-fin{flex:none;margin:2px 0 0;min-height:42px;padding:9px 12px;border-radius:9px;border:1px solid var(--gold,#ffcf5a);background:var(--gold,#ffcf5a);color:#10202a;font:700 14px var(--display,system-ui);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cm .cm-sous{margin:0;color:var(--mute,#a2c0c7);font-size:12px;line-height:1.3;flex:none}
+.cm .cm-ouvre b{margin-left:auto}
+.cm .cm-ouvre i{font-style:normal;font-size:20px;line-height:1;color:var(--mute,#a2c0c7);margin-left:2px}
+.cm .cm-corps{display:flex;flex-direction:column;gap:7px;flex:none}
+.cm .cm-l{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:42px;margin:0;text-align:left;border:1px solid var(--line,rgba(255,255,255,.18));border-radius:9px;background:var(--panel-solid,#0d2a37);color:var(--fg,#ecf7f8);padding:9px 12px;font:600 13px var(--body,system-ui);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cm .cm-l b{font-family:var(--display,inherit);font-weight:700;color:var(--gold,#ffcf5a);white-space:nowrap}
+.cm .cm-l small{color:var(--mute,#a2c0c7);font-weight:500}
+.cm .cm-l.warn{color:var(--danger,#ff7a6b);border-color:var(--danger,#ff7a6b)}
+.cm .cm-rang{display:flex;flex-direction:column;gap:5px;color:var(--mute,#a2c0c7);font-size:12px}
+.cm .cm-rang>div{display:flex;gap:6px}
+.cm .cm-rang .cm-l{flex:1;justify-content:center;padding:8px 6px}
+.cm .cm-note{margin:0;color:var(--mute,#a2c0c7);font-size:12px;line-height:1.35}
+.cm .cm-j{display:flex;align-items:center;gap:9px;min-height:38px;padding:5px 10px;border-radius:9px;background:rgba(0,0,0,.22);border:1px solid var(--line,rgba(255,255,255,.18))}
+.cm .cm-j i{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--c,#cfe);color:#10202a;font:700 12px var(--display,system-ui);font-style:normal}
+.cm .cm-j span{flex:1;min-width:0;color:var(--fg,#ecf7f8);font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm .cm-j small{flex:none;color:var(--mute,#a2c0c7);font-size:11px}
+.cm .cm-v{min-height:44px;flex:none;margin:auto 0 0;border:0;background:none;color:var(--mute,#a2c0c7);font:inherit;font-size:12px;text-align:left;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}`;
+  const esc = s =>
+    String(s == null ? '' : s).replace(
+      /[&<>"']/g,
+      c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+    );
+  const couleurSure = c => (/^#[0-9a-f]{3,8}$|^rgba?\([0-9., ]+\)$/i.test(String(c || '')) ? c : '#cfe');
+  function css() {
+    if (document.getElementById('cm-css')) return;
+    const st = document.createElement('style');
+    st.id = 'cm-css';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+  // Les réglages généraux : toujours les mêmes, dans le même ordre, partout. r = { son: [lire, écrire], sautAuto: [lire, écrire], camera: [lire, écrire] }
+  // (lire() rend la valeur, écrire(v) la change, la garde et la transmet : c'est au jeu de le faire).
+  function generaux(r) {
+    return [
+      { id: 'snd', nom: 'Son', val: r.son[0]() ? 'activé' : 'coupé', fait: () => r.son[1](!r.son[0]()) },
+      { id: 'aj', nom: 'Saut auto', val: r.sautAuto[0]() ? 'oui' : 'non', fait: () => r.sautAuto[1](!r.sautAuto[0]()) },
+      { id: 'cam', nom: 'Caméra', val: camNom(r.camera[0]()), fait: () => r.camera[1](camSuivante(r.camera[0]())) }
+    ];
+  }
+  // L'onglet Multi d'une partie : les joueurs (liste de { nom, couleur, info, moi }), puis une note.
+  function joueurs(liste, note) {
+    const L = (liste || []).map(j => ({ joueur: j }));
+    if (note) L.push({ note });
+    return L;
+  }
+  function ligne(l) {
+    if (l.note != null) return `<p class="cm-note">${l.note}</p>`;
+    if (l.joueur) {
+      const j = l.joueur,
+        n = String(j.nom || '?');
+      return `<div class="cm-j" style="--c:${couleurSure(j.couleur)}"><i>${esc(n.charAt(0).toUpperCase())}</i><span>${esc(n)}${
+        j.moi ? ' <small>(toi)</small>' : ''
+      }</span>${j.info ? `<small>${esc(j.info)}</small>` : ''}</div>`;
+    }
+    if (l.boutons)
+      return `<div class="cm-rang"><span>${l.texte || ''}</span><div>${l.boutons.map(bouton).join('')}</div></div>`;
+    return bouton(l);
+  }
+  function bouton(l) {
+    return `<button class="cm-l${l.classe ? ' ' + l.classe : ''}" data-a="${esc(l.id)}" type="button"><span>${l.nom}</span>${
+      l.val != null ? `<b>${l.val}</b>` : ''
+    }</button>`;
+  }
+  // 5 touches en 4 s sur le numéro de version : le secret du mode dev (aucun message ici)
+  let taps = [];
+  // Dessine le menu dans el (la colonne de gauche de la grande carte, #mapOpt). Présentation « comme avant » (choix de Frédéric, 1/12) :
+  // l'accueil est une liste de grosses lignes, une par page (« Paramètres › », « Lobby › » ou « Partie › », « Multi › »), puis « Reprendre » ;
+  // une page montre « ‹ Retour » et « Reprendre » en haut, son titre, ses lignes (et, pour Paramètres, le numéro de version en bas).
+  //   o.titre, o.sous (une ligne sous le titre, facultative), o.onglets = [{ id, nom, resume, lignes }] (resume : un mot à droite de la ligne d'accueil),
+  //   o.actif ('' = l'accueil, sinon l'id de la page ouverte), o.choisir(id) (le jeu garde la page et redessine ; '' = retour à l'accueil),
+  //   o.fermer() (« Reprendre »), o.apres(ligne) (après chaque réglage touché : le jeu redessine ; une action qui rend false ne redessine pas),
+  //   o.version = { texte, secret() } : en bas de la page Paramètres.
+  // Une ligne : { id, nom, val, fait, classe } (un bouton ; id = data-a, pour les tests) ; { texte, boutons: [lignes] } ; { note } ; { joueur }.
+  // Pour les tests : les lignes d'accueil portent data-onglet="<id>", « ‹ Retour » data-a="retour", « Reprendre » data-a="close" ;
+  // .cm-corps porte data-onglet-ouvert = l'id de la page, ou « accueil ».
+  function dessiner(el, o) {
+    css();
+    el.classList.add('cm');
+    const ong = o.onglets.filter(Boolean),
+      on = ong.find(t => t.id === o.actif) || null,
+      lignes = on ? on.lignes.filter(Boolean) : [],
+      vue = on ? on.id : 'accueil';
+    el.innerHTML = on
+      ? `<div class="cm-haut"><button class="cm-retour" data-a="retour" type="button">‹ Retour</button><button class="cm-fermer" data-a="close" type="button">Reprendre</button></div>` +
+        `<h2 class="cm-titre">${esc(on.nom)}</h2>` +
+        `<div class="cm-corps" data-onglet-ouvert="${esc(on.id)}">${lignes.map(ligne).join('')}</div>` +
+        (on.id === 'param' && o.version
+          ? `<button class="cm-v" id="mapVer" type="button">${esc(o.version.texte)}</button>`
+          : '')
+      : `<h2 class="cm-titre">${esc(o.titre)}</h2>` +
+        (o.sous ? `<p class="cm-sous">${esc(o.sous)}</p>` : '') +
+        `<div class="cm-corps" data-onglet-ouvert="accueil">${ong
+          .map(
+            t =>
+              `<button class="cm-l cm-ouvre" type="button" data-onglet="${esc(t.id)}"><span>${esc(t.nom)}</span>${
+                t.resume != null && t.resume !== '' ? `<b>${esc(t.resume)}</b>` : ''
+              }<i>›</i></button>`
+          )
+          .join('')}</div>` +
+        `<button class="cm-fin" data-a="close" type="button">Reprendre</button>`;
+    // Le doigt qui touche la mini-carte ouvre le menu, et le clic qui suit tombait sur la ligne apparue dessous (« Paramètres ») :
+    // un vrai clic ne compte que si le doigt s'est posé dans le menu depuis qu'il est dessiné (les clics des tests, non « isTrusted », passent).
+    el._cmDown = false;
+    if (!el._cmEcoute) {
+      el._cmEcoute = true;
+      el.addEventListener('pointerdown', () => (el._cmDown = true), true);
+    }
+    const vrai = e => !(e && e.isTrusted) || el._cmDown;
+    el.querySelector('[data-a=close]').onclick = e => vrai(e) && o.fermer && o.fermer();
+    const r = el.querySelector('[data-a=retour]');
+    if (r) r.onclick = e => vrai(e) && o.choisir && o.choisir('');
+    el.querySelectorAll('[data-onglet]').forEach(b => {
+      b.onclick = e => vrai(e) && o.choisir && o.choisir(b.dataset.onglet);
+    });
+    const tous = [];
+    for (const l of lignes) {
+      if (l.boutons) tous.push(...l.boutons);
+      else if (l.fait) tous.push(l);
+    }
+    el.querySelectorAll('.cm-corps button[data-a]').forEach(b => {
+      const l = tous.find(x => String(x.id) === b.dataset.a);
+      if (!l) return;
+      b.onclick = e => {
+        if (vrai(e) && l.fait() !== false && o.apres) o.apres(l);
+      };
+    });
+    const v = el.querySelector('.cm-v');
+    if (v)
+      v.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        const t = performance.now();
+        taps = taps.filter(x => t - x < 4000);
+        taps.push(t);
+        if (taps.length < 5) return;
+        taps = [];
+        o.version.secret();
+      });
+    // une autre page : on repart du haut (un réglage touché garde la place)
+    if (el.dataset.cmOnglet !== vue) el.scrollTop = 0;
+    el.dataset.cmOnglet = vue;
+  }
+  return { CAMERA, camera, camNom, camSuivante, generaux, joueurs, dessiner };
+})();
+if (typeof module !== 'undefined') module.exports = CARTEMENU;

@@ -34,6 +34,7 @@ Le jeu est une seule page, assemblée par `build.py` à partir des fichiers ci-d
 - `interface/modes.js` : Le mode de jeu reçu du lobby, et le mode dev de la partie.
 - `interface/ath.js` : le modèle commun de l'écran de jeu (copie de `atelier/ath/ath.js`, on ne la modifie pas ici : voir `atelier/ath/LISEZMOI.md`). Il tient mini-carte, bandeau, alertes, barre d'outils, sélecteur d'armes, joystick, vie, coin de commandes, visée et caméra au doigt.
 - `interface/marche.js` : le déplacement commun (copie de `atelier/commun/marche.js`, `MARCHE`, on ne la modifie pas ici) ; assemblé en tête du bloc `@sim` car `heroStep` s'en sert (vitesse, direction, saut, gravité, œil) ; `interface/boucle.js` lui demande le sprint et le saut auto.
+- `interface/carte-menu.js` : le menu de la grande carte, commun à tous les jeux (copie de `atelier/commun/carte-menu.js`, `CARTEMENU`, on ne la modifie pas ici) ; assemblé juste après `@ouvre`, avant `base.js` (qui lit `CARTEMENU.camera`).
 - `interface/hud.js` : l'état de la partie côté page (sim, outil en main), la création de l'ATH (`ath`), ce que la partie écrit dans ses cases (bandeau, boutons, alliés), la roulette des éléments, les entrées.
 - `interface/commandes.js` : ce que la partie fait des commandes du coin : Viser (visée tenue, tir auto sur ennemi dans le viseur, coup du sniper au relâcher), Sneak, Compétence, Ultime, Renfort, bouton libre.
 - `interface/tutoriel.js` : Le tutoriel pas à pas de L'Île des Cinq : une vraie partie guidée, cœur invincible.

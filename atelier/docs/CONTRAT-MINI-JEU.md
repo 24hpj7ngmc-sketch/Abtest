@@ -48,6 +48,8 @@ Jeu.pairs(liste, moi);       // multi : les autres joueurs, dix fois par seconde
 - `bonus` : `degats`, `cadence`, `critique`, `vie`, `heroDegats`, `recharge`, `argent` (bourse du marchand, une fois), `heros` (valeurs brutes de l'arbre du héros), `balles` (élément des balles), `niveaux` `{heros, arme}` à afficher ;
 - `multi` : `{nom, depuis, max}` quand un salon est ouvert (voir plus bas) ;
 - `sautAuto` : vrai ou faux (V15.1), le réglage « Saut auto » de la carte du lobby, **vrai au départ** ; le jeu saute tout seul contre un obstacle franchissable d'un saut (`MARCHE.sautAuto`, `atelier/commun/marche.js`) quand il est vrai. Changé en partie, le jeu le renvoie par les réglages (comme `reglages.aj` dans L'Île des Cinq) ;
+- `son` (V16.1, Dernier Toit) : vrai ou faux, le réglage « Son » de l'onglet Paramètres ; `camera` (V16.1) : la vitesse de la caméra (`CARTEMENU.CAMERA` : 0,7 · 1 · 1,35 · 1,7). L'Île des Cinq les reçoit dans `reglages` (`snd`, `cam`). Changés dans l'onglet Paramètres de la partie, le jeu les renvoie (L'Île : message `reglages` ; Dernier Toit : rappel `reglages(m)` avec `{ son, sautAuto, camera }`) : **le lobby garde les réglages généraux pour tous les jeux** ;
+- `dev` (V16.1, Dernier Toit) : le mode dev allumé ou non (avec `devOk`) : la carte du jeu n'a plus de ligne « Mode dev » ;
 - `encoche` : marges de l'écran, sinon mesurées par le jeu.
 
 **`rappels`, ce que le jeu renvoie** :

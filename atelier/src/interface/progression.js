@@ -183,6 +183,7 @@ try {
       devOpt: r.devOpt || {},
       mode: r.mode,
       snd: r.snd,
+      cam: r.cam,
       hl: r.hl,
       last: r.last,
       sh: r.sh,

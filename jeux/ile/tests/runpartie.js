@@ -31,7 +31,7 @@ const {chromium}=require('playwright');const path=require('path');
  // l'arme changée en partie est dite au lobby
  await p.evaluate(()=>__g().gameWeap('sniper'));const ar=(await msgs(p,'arme')).pop();ok('changer d\'arme en partie prévient le lobby',ar&&ar.arme==='sniper');
  // abandon : retour sans « fin »
- await tap(p,'#mini');await tap(p,'#mapOpt [data-a=quit]');await tap(p,'#mapOpt [data-a=quit]');
+ await tap(p,'#mini');await tap(p,'#mapOpt [data-onglet=zone]');await tap(p,'#mapOpt [data-a=quit]');await tap(p,'#mapOpt [data-a=quit]');
  ok('abandon par la carte : « retour » sans nouvelle « fin »',(await msgs(p,'retour')).length===1&&(await msgs(p,'fin')).length===1);
  await p.context().close();
  // ---------- 2. un niveau de campagne gagné ----------

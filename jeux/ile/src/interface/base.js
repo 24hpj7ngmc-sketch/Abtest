@@ -28,12 +28,13 @@ const versLobby = m => {
     parent.postMessage(m, '*');
   } catch (_) {}
 };
-// Les réglages (son, saut auto, options du mode dev) viennent du lobby à l'ouverture ; changés en partie, ils lui sont renvoyés (persist) : c'est lui qui les garde.
+// Les réglages (son, saut auto, caméra, options du mode dev) viennent du lobby à l'ouverture ; changés en partie, ils lui sont renvoyés (persist) : c'est lui qui les garde.
 const save = (() => {
   const r = LOBBY.reglages && typeof LOBBY.reglages === 'object' ? LOBBY.reglages : {};
   return {
     snd: r.snd === false ? false : undefined,
     aj: typeof LOBBY.sautAuto === 'boolean' ? LOBBY.sautAuto : typeof r.aj === 'boolean' ? r.aj : true, // V3.5 : saut auto activé par défaut (opts.sautAuto du lobby ; absent : oui)
+    cam: CARTEMENU.camera(r.cam), // V3.12 : le réglage général « Caméra » (vitesse au doigt), gardé par le lobby
     devOpt: r.devOpt && typeof r.devOpt === 'object' ? r.devOpt : {},
     dev: LOBBY.dev === true,
     last: ELS.includes(LOBBY.heros) ? LOBBY.heros : 'feu'
@@ -57,6 +58,7 @@ const persist = () =>
     ile: 'reglages',
     snd: save.snd,
     aj: save.aj,
+    cam: save.cam,
     devOpt: save.devOpt,
     tuto: save.tuto === 1
   });

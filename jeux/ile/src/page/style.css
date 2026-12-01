@@ -599,6 +599,7 @@ button:focus-visible {
   gap: 14px;
   overflow: hidden;
   background: rgba(5, 18, 25, 0.93);
+  z-index: 3; /* V3.12 : au-dessus de l'écran de jeu (ATH, z-index 2) : la mini-carte et le bouton DEV couvraient le titre et les onglets du menu */
 }
 #mapOpt {
   flex: none;

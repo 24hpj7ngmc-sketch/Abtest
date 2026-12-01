@@ -25,7 +25,7 @@ const {chromium}=require('playwright');const path=require('path');
   await btn('20 envahisseurs');T('20 envahisseurs dans le hall',await p.evaluate(()=>{const S=__dt.S,Z=S.z;let n=0;for(let k=0;k<S.nAct;k++)if(Z.inv[S.act[k]])n++;return n>=20;}));
   await btn('Aller au jour 9');await btn('Tuer tous');await p.evaluate(async()=>{for(let k=0;k<40&&__dt.S.phase!=='prep';k++)await new Promise(r=>setTimeout(r,250));});T('aller au jour 9',await p.evaluate(()=>__dt.S.day===9&&__dt.S.phase==='prep'),await p.evaluate(()=>'jour '+__dt.S.day+' '+__dt.S.phase));
   const mapTxt=await p.evaluate(()=>{openMap();const t=document.getElementById('mapOpt').textContent;document.getElementById('mapV').hidden=true;return t;});
-  T('la carte ne montre plus les outils dev',!/100 000|Tuer tous|Invincible|maximum/.test(mapTxt)&&/Mode dev/.test(mapTxt),mapTxt.slice(0,160));
+  T('la carte ne montre ni les outils dev ni « Mode dev » (V7.0)',!/100 000|Tuer tous|Invincible|maximum/.test(mapTxt)&&!/Mode dev/.test(mapTxt),mapTxt.slice(0,160));
   await p.screenshot({path:'shots/95-dev.png'});
   await tap('#bDev');T('le bouton referme',!(await p.isVisible('#devP')));
   await p.evaluate(()=>{__dt.save.dev=false;});await p.waitForTimeout(300);T('mode dev recoupé : bouton et compteur cachés',!(await p.isVisible('#bDev'))&&!(await p.isVisible('#fps')));

@@ -64,6 +64,8 @@ const DernierToit = (() => {
     else if (m.dt === 'fin' && rappels.fin) rappels.fin(m);
     // V6.5 : 5 touches sur le numéro de version dans les réglages de la carte : le lobby bascule le mode dev et répond par DernierToit.dev
     else if (m.dt === 'dev' && rappels.dev) rappels.dev(m);
+    // V7.0 : un réglage général changé dans l'onglet Paramètres de la carte : { son, sautAuto, camera }
+    else if (m.dt === 'reglages' && rappels.reglages) rappels.reglages(m);
     // V4.3 : l'état du joueur (multi), jeté s'il dépasse la taille permise (le jeu la respecte déjà)
     else if (m.dt === 'etat' && rappels.etat) {
       let n = Infinity;
@@ -133,7 +135,23 @@ const DernierToit = (() => {
     ARMES: ['fusil', 'pistolet', 'assaut', 'sniper', 'pompe', 'lance'],
     HEROS: ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'],
     // les options et bonus que le jeu sait lire (le lobby règle sa conduite sur cette liste)
-    accepte: ['rang', 'argent', 'heros', 'balles', 'niveaux', 'multi', 'elementArme', 'voie', 'elHeros', 'armes', 'devOk', 'sautAuto'],
+    accepte: [
+      'rang',
+      'argent',
+      'heros',
+      'balles',
+      'niveaux',
+      'multi',
+      'elementArme',
+      'voie',
+      'elHeros',
+      'armes',
+      'devOk',
+      'dev',
+      'sautAuto',
+      'son',
+      'camera'
+    ],
     ouvrir,
     fermer,
     pairs,

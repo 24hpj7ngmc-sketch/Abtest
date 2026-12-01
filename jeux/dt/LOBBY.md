@@ -54,6 +54,7 @@ DernierToit.fermer(); // retirer le jeu sans attendre le joueur (aucun « fin »
 
 ## V6.4 : saut auto, pings (deux ajouts facultatifs)
 - `opts.sautAuto` (booléen, V15.1) : lu par le jeu ; **absent = vrai** (la page seule aussi) ; seul `false` coupe le saut auto. Annoncé dans `DernierToit.accepte` (`'sautAuto'`). Le jeu ne le change pas en cours de partie.
+- `opts.son` (booléen) et `opts.camera` (vitesse : 0,7 · 1 · 1,35 · 1,7) (V7.0) : les réglages généraux du lobby, repris à l'ouverture ; `opts.dev` (V7.0) : faux = mode dev éteint au lobby (avec `devOk`). Annoncés dans `DernierToit.accepte` (`'son'`, `'camera'`, `'dev'`). **V7.0 : le saut auto, le son et la caméra se changent dans l'onglet Paramètres de la carte** ; le jeu les renvoie par le rappel `reglages(m)` (message `{ dt: 'reglages', son, sautAuto, camera }`).
 - Les pings passent par l'état publié `etat(d)` : champ **facultatif** `d.p.pg = { n, t, x, y, z }` (même forme que la présence du lobby : `n` entier qui monte à chaque ping, `t` parmi `ici`, `arrive`, `aide`, `danger`, `attaque`, `repli`, `x, y, z` le point du monde du toit en mètres, une décimale), gardé 7 s dans l'état puis absent. À la réception (`pairs[i].etat.p.pg`) tout est vérifié (type connu, nombres finis de moins de 2000, 12 pings au plus). Une version plus ancienne l'ignore. Rien à faire pour le lobby : le facteur transporte déjà `etat`.
 - Le déplacement est celui de `MARCHE` (voir `NOTES.md`) : accroupi 2,1, marche 4,3, sprint 7,2 m/s, saut d'environ 1 m ; ni élan ni coup d'accélération.
 

@@ -46,7 +46,7 @@ Tout est facultatif. Une valeur absente ou abîmée est remplacée par le régla
 - `bonus.or` : une bourse d'or de départ (5 000 au plus), première partie seulement.
 - `gains` : le barème du lobby, `{ or, ecl, orBoss, eclBoss, orWin, eclWin, rangs: [1, 1.25, 1.5, 2] }`. Le jeu ne paie rien : il s'en sert pour l'onglet « Ce que ça rapporte » de sa fiche de règles.
 - `sautAuto` : vrai ou faux (V3.5), le réglage « Saut auto » du lobby ; **absent : oui**. Il l'emporte sur `reglages.aj` (qui reste lu seul pour un lobby plus ancien).
-- `reglages` : `{ snd, aj, devOpt }`. Son coupé (`snd: false`), saut auto, options du mode dev.
+- `reglages` : `{ snd, aj, cam, devOpt }`. Son coupé (`snd: false`), saut auto, vitesse de la caméra (`cam`, V3.12 : `CARTEMENU.CAMERA`, 1 si absent), options du mode dev.
 - `multi` : `{ nom, depuis, max }`. Présent, il allume la partie à plusieurs. `max` est la taille permise de l'état, en caractères de JSON (défaut 3 000).
 - `encoche` : `{ haut, bas, gauche, droite }` en pixels. Si elle manque, le pont la mesure dans la page du lobby.
 
@@ -62,7 +62,7 @@ Tout est facultatif. Une valeur absente ou abîmée est remplacée par le régla
   - `invite` : vrai si le joueur a rejoint la partie d'un autre.
   - Le lobby borne chaque nombre avant de payer. Un abandon n'envoie pas `fin`.
 - `retour()` : le joueur a touché « Retour sur l'île » ou a abandonné. Le cadre est déjà retiré.
-- `reglages(m)` : un réglage a changé en partie, `{ snd, fire, aj, devOpt, tuto }` ; V3.6 : `{ devBascule: true }` = 5 touches sur le numéro de version des réglages de la carte : le lobby bascule le mode dev et répond par `IleDesCinq.dev(vrai|faux)` (message `{ ile: 'dev', v }`). `tuto: true` = partie guidée finie ou passée.
+- `reglages(m)` : un réglage a changé en partie, `{ snd, fire, aj, cam, devOpt, tuto }` (V3.12 : `snd` est un vrai booléen quand on le change dans l'onglet Paramètres, `cam` la vitesse de la caméra) ; V3.6 : `{ devBascule: true }` = 5 touches sur le numéro de version des réglages de la carte : le lobby bascule le mode dev et répond par `IleDesCinq.dev(vrai|faux)` (message `{ ile: 'dev', v }`). `tuto: true` = partie guidée finie ou passée.
 - `arme(m)` : `{ arme }`, l'arme a changé en partie. Depuis la V2.0, il part aussi après l'écran de choix du début (l'arme n° 1 choisie). Dans `fin(m)`, `arme` est l'arme en main à la fin.
 - `etat(d)` : multi seulement, l'état complet du joueur, dix fois par seconde au plus.
 

@@ -176,8 +176,13 @@ function toitGo(el) {
         // V14.1 (Dernier Toit V5.x) : les armes que le joueur possède, les seules qu'il peut prendre en main sur le toit
         armes: A.slice(),
         devOk: save.devOk === true,
+        // V16.1 : le mode dev allumé ou éteint (la carte de Dernier Toit n'a plus de ligne « Mode dev »)
+        dev: save.dev === true && save.devOk === true,
         // V15.1 : le saut auto (réglage de la carte du lobby, oui au départ)
         sautAuto: save.aj === true,
+        // V16.1 : les autres réglages généraux (onglet Paramètres, les mêmes partout) : le son et la vitesse de la caméra
+        son: save.snd !== false,
+        camera: CARTEMENU.camera(save.cam),
         voie: voieOf(el) ? { id: voieOf(el), nom: VOIES[el][voieOf(el)].n } : null
       },
       net.room ? { multi: { nom: LN.nm, depuis: LN.tt, max: dnMax() } } : {}
@@ -197,7 +202,9 @@ function toitGo(el) {
       fin: toitFin,
       retour: toitBack,
       // V15.3 : les 5 touches sur le numéro de version, faites dans les réglages de la carte du jeu
-      dev: () => devBascule()
+      dev: () => devBascule(),
+      // V16.1 : un réglage général changé dans l'onglet Paramètres de Dernier Toit (son, saut auto, caméra) : le lobby le garde pour tous les jeux
+      reglages: toitRegl
     }
   );
   clearTimeout(toitT);
@@ -319,8 +326,17 @@ function toitFin(m) {
   persist();
 }
 // « Retour au lobby » : le cadre est déjà retiré ; le lobby reprend devant le portail, avec ce qui a été gagné
+// V16.1 : { son, sautAuto, camera } (seulement les booléens et les vitesses connues)
+function toitRegl(m) {
+  if (!m || typeof m !== 'object') return;
+  if (typeof m.son === 'boolean') save.snd = m.son;
+  if (typeof m.sautAuto === 'boolean') save.aj = m.sautAuto;
+  if (m.camera !== undefined) save.cam = CARTEMENU.camera(m.camera);
+  persist();
+}
 function toitBack() {
   SND.hold(false);
+  SND.set(save.snd !== false);
   clearTimeout(toitT);
   toitSos(false);
   const T = TR;

@@ -51,9 +51,11 @@ const SHOT = !!process.env.SHOT,
   await W(300);
   let r = await G(() => ({ n: MULTI.pgL.length, mk: [...document.querySelectorAll('.ath-mk')].length, pub: MULTI.pg }));
   T('seul : mon ping s’affiche chez moi (il ne part que dans l’état publié, donc à plusieurs)', r.n === 1 && r.mk === 1, r);
-  // la carte : numéro de version
+  // la carte : numéro de version (V7.0 : en bas de la page Paramètres du menu)
   await G(() => openMap());
   await W(400);
+  await G(() => document.querySelector('#mapOpt [data-onglet=param]').click());
+  await W(150);
   const z = await G(() => {
     const e = document.getElementById('mapVer'),
       c = e.getBoundingClientRect();
@@ -84,13 +86,13 @@ const SHOT = !!process.env.SHOT,
   await p.touchscreen.tap(z.x, z.y);
   await W(500);
   T(
-    '5e touche : le lobby bascule et répond ; la ligne « Mode dev » et le mode dev sont là',
+    '5e touche : le lobby bascule et répond ; le mode dev est là, sans ligne « Mode dev » (V7.0)',
     (await p.evaluate(() => recu.filter(m => m.dt === 'devBascule').length)) === 1 &&
       (await G(
         () =>
           LOBBY.devOk === true &&
           save.dev === true &&
-          [...document.querySelectorAll('#mapOpt button')].some(b => /Mode dev/.test(b.textContent))
+          ![...document.querySelectorAll('#mapOpt button')].some(b => /Mode dev/.test(b.textContent))
       ))
   );
   T('aucun message affiché', await G(() => !/débloqué|encore/.test(document.body.innerText)));
