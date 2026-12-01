@@ -305,6 +305,9 @@ const path = require('path');
   // ---- en visite chez un autre joueur : sa cathédrale à son niveau, nos propres héros dedans
   r = await G(() => {
     const g = __g();
+    // depuis V16.2 (Neutre), un élément se porte s'il est acheté pour ce héros
+    g.save.gold = Math.max(g.save.gold, 1000);
+    if (!g.elAchH('bois', 'vent')) g.elBuyH('bois', 'vent');
     g.setHEl('bois', 'vent');
     g.islVisit(
       'x',
