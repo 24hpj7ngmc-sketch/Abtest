@@ -38,13 +38,13 @@ const {chromium}=require('playwright');const path=require('path');
  await G(()=>{const g=__g(),U=g.GUIDE,L=g.LB;L.x=U.x+2.2;L.z=U.z;L.y=g.hAt(L.x,L.z);L.yaw=Math.PI/2;});await W(400);
  ok('près de lui, main en main : « Parler · Le Guide »',/Le Guide/.test(await p.locator('#wheelL').innerText()),await p.locator('#wheelL').innerText());
  {const bb=await p.locator('#padMain').boundingBox();await p.touchscreen.tap(bb.x+bb.width*.28,bb.y+bb.height*.74);await W(650);}
- const t1=await G(()=>({vis:!document.getElementById('guideV').hidden,tabs:[...document.querySelectorAll('#guTabs .tchip')].map(b=>b.textContent).join('|'),rows:document.querySelectorAll('#guB .srow').length,act:document.getElementById('guA').hidden?'':document.getElementById('guA').textContent}));
- ok('Action lui parle : cinq sujets, et « Refaire la visite »',t1.vis&&t1.tabs==="L'île|Bâtiments|Héros|Armes|Portails"&&t1.rows>=5&&t1.act==='Refaire la visite',t1);
- await p.locator('#guTabs .tchip[data-k="1"]').evaluate(e=>e.click());await W(150);
- const t2=await G(()=>[...document.querySelectorAll('#guB .srow b')].map(b=>b.textContent).join(' | '));ok('sujet Bâtiments : les huit bâtiments, avec leur niveau ou l\'évolution qui les ouvre (le Hall des éléments compris)',/Hall des héros · niveau 1/.test(t2)&&/Hall des éléments · niveau 1/.test(t2)&&/Mine d.étoiles · à l.évolution 2/.test(t2)&&/Taverne · à l.évolution 3/.test(t2)&&t2.split('|').length===8,t2);
+ const t1=await G(()=>({vis:!document.getElementById('guideV').hidden,tabs:[...document.querySelectorAll('#guideV .pm-l .pm-lab')].map(b=>b.textContent.trim()).join('|'),rows:document.querySelectorAll('#guideV .pm-l').length,act:document.getElementById('guA')?document.getElementById('guA').textContent:''}));
+ ok('Action lui parle : cinq sujets, et « Refaire la visite »',t1.vis&&t1.tabs.toLowerCase()==="l'île|bâtiments|héros|armes|portails"&&t1.rows>=5&&t1.act==='REFAIRE LA VISITE',t1);
+ await p.locator('#guideV .pm-l[data-p=g1]').evaluate(e=>e.click());await W(400);
+ const t2=await G(()=>[...document.querySelectorAll('#guideV .gu-r b')].map(b=>b.textContent).join(' | '));ok('sujet Bâtiments : les huit bâtiments, avec leur niveau ou l\'évolution qui les ouvre (le Hall des éléments compris)',/Hall des héros · niveau 1/.test(t2)&&/Hall des éléments · niveau 1/.test(t2)&&/Mine d.étoiles · à l.évolution 2/.test(t2)&&/Taverne · à l.évolution 3/.test(t2)&&t2.split('|').length===8,t2);
  const und=await G(()=>{const g=__g();return JSON.stringify(g.guideTopics());});ok('aucun texte cassé (undefined, NaN) dans les sujets',!/undefined|NaN|\[object/.test(und));
  // ---------- refaire, puis passer : pas de second cadeau
- await p.locator('#guA').evaluate(e=>e.click());await W(400);s=await st();ok('« Refaire la visite » la relance à l\'arrêt 1',s.i===0&&s.bub&&await G(()=>document.getElementById('guideV').hidden),s);
+ await p.locator('#guideV [data-a=retour]').evaluate(e=>e.click());await W(450);await p.locator('#guA').evaluate(e=>e.click());await W(400);s=await st();ok('« Refaire la visite » la relance à l\'arrêt 1',s.i===0&&s.bub&&await G(()=>document.getElementById('guideV').hidden),s);
  await p.locator('#gSkip').evaluate(e=>e.click());await W(400);
  ok('« Passer » l\'arrête tout de suite, sans cadeau',await G(g1=>{const g=__g();return g.getGD()===null&&document.getElementById('gBub').hidden&&g.save.gold===g1&&g.save.guide===2;},e1.gold));
   // (le Guide en partie et sa fiche « Règles » ont suivi le jeu dans son atelier — tests/runpartie.js de L'Île des Cinq)

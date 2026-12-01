@@ -133,47 +133,86 @@ $('upX').onclick = () => {
 };
 // ---- panneau du renom : d'où il vient, et ce que débloque le prochain niveau. Ouvert devant le mur des records de la Taverne (vu = 'rec'),
 // il met en valeur les records et les défis réussis
+// V16.8 : au modèle du menu des portails (PORTAILMENU) : l'accueil dit l'évolution et la règle, deux lignes « › » (la prochaine évolution et ce qu'il faut pour y arriver ; le renom et d'où il vient) ;
+// devant le mur des records la page « Renom » s'ouvre tout de suite, records et défis en valeur. La liste du renom défile dans sa partie du milieu.
 function renOpen(vu) {
+  SND.play('tick');
+  PORTAILMENU.ouvrir($('renV'), renDesc(vu), vu === 'rec' ? 'renom' : '');
+  const d = $('renV').querySelector('.pm-defile'),
+    v = d && d.querySelector('.vu');
+  if (v) d.scrollTop = Math.max(0, v.offsetTop - (d.clientHeight - v.offsetHeight) / 2);
+}
+function renDesc(vu) {
   const r = renom(),
     L = save.evo || 1,
+    el = $('renV'),
     row = (n, v, d, hi) =>
-      `<div class="srow${hi && vu === 'rec' ? ' vu' : ''}"><span><b>${n}</b><small>${d}</small></span><span class="gold">${v}</span></div>`;
-  $('renV').hidden = false;
-  SND.play('tick');
-  const lag = [...new Set(save.vil.filter(o => o.t !== 'hall' && CAT[o.t].up && lvOf(o) < L).map(o => CAT[o.t].n))],
-    ks = CATK.filter(k => CAT[k].lv === L + 1).map(k => CAT[k].n);
-  $('renT').textContent = 'Évolution ' + L + ' / 6';
-  $('renB').innerHTML =
-    (L >= 6
-      ? '<p><b>Évolution finale atteinte.</b></p>'
-      : `<div class="srow"><span><b>Prochaine : évolution ${L + 1}</b><small>Île plus grande, relief plus haut${ks.length ? ' · nouveau : ' + ks.join(', ') : ''}.</small></span><span class="gold">${UPC[L + 1]} or</span></div>` +
-        '<p>' +
-        (lag.length
-          ? "Pour y arriver : monte d'abord au niveau " +
-            L +
-            ' : <b>' +
-            lag.join(', ') +
-            '</b>, puis améliore le Hall des héros.'
-          : 'Tout le village est au niveau ' + L + ' : <b>améliore le Hall des héros</b>.') +
-        '</p>') +
-    '<h2>Renom : ' +
-    r.tot +
-    '</h2>' +
-    row('Artefacts du musée', r.art, '25 par artefact différent, 3 par exemplaire en plus.') +
-    row('Étoiles de victoire', r.star, '20 par héros victorieux.') +
-    row(
-      'Records',
-      r.rec,
-      "Sur l'île, meilleure vague : 3,5 par vague en Normal, 4 en Difficile. Sur le toit : 7 par jour tenu.",
-      1
-    ) +
-    row('Bâtiments', r.bat, '10 par bâtiment à rôle, 20 par niveau en plus.') +
-    row('Héros et armes', r.her, "1 par niveau de héros, 2 par niveau d'arme.") +
-    row('Défis de la taverne', r.def, '10 par défi réussi.', 1) +
-    row('Maîtrise des éléments', r.ma, '5 par niveau de maîtrise, au Hall des éléments.') +
-    '<p>Le renom est ton score : il ne débloque rien.</p>';
-  const v = $('renB').querySelector('.vu');
-  if (v && v.scrollIntoView) v.scrollIntoView({ block: 'center' });
+      `<div class="rn-r${hi && vu === 'rec' ? ' vu' : ''}"><span><b>${n}</b><small>${d}</small></span><em>${v}</em></div>`,
+    lag = [...new Set(save.vil.filter(o => o.t !== 'hall' && CAT[o.t].up && lvOf(o) < L).map(o => CAT[o.t].n))],
+    ks = CATK.filter(k => CAT[k].lv === L + 1).map(k => CAT[k].n),
+    pour = lag.length
+      ? "Pour y arriver : monte d'abord au niveau " +
+        L +
+        ' : <b>' +
+        lag.join(', ') +
+        '</b>, puis améliore le Hall des héros.'
+      : 'Tout le village est au niveau ' + L + ' : <b>améliore le Hall des héros</b>.';
+  const o = {
+    ids: { fermer: 'renX' },
+    titre: 'Évolution ' + L + ' / 6',
+    sous: "Tout ce que tu accomplis rapporte du renom. Le renom fait monter le niveau de ton île : elle s'agrandit, de nouveaux bâtiments arrivent, et les tiens peuvent s'améliorer.",
+    largeurLab: 100,
+    lignes: [],
+    pages: {},
+    jouer: null,
+    tic: () => SND.play('tick'),
+    fermer: () => {
+      el.hidden = true;
+    }
+  };
+  o.lignes.push(
+    L >= 6
+      ? { id: 'suite', nom: 'Évolution', titre: 'Évolution finale atteinte.', fixe: true }
+      : {
+          id: 'suite',
+          nom: 'Évolution',
+          titre: 'Prochaine : évolution ' + (L + 1),
+          sous: UPC[L + 1] + ' or · ' + (lag.length ? 'monte le village au niveau ' + L : 'améliore le Hall des héros')
+        },
+    { id: 'renom', nom: 'Renom', titre: 'Renom : ' + r.tot, sous: 'd’où il vient · il ne débloque rien' }
+  );
+  if (L < 6)
+    o.pages.suite = {
+      titre: 'Prochaine : évolution ' + (L + 1),
+      action: null,
+      corps: d => {
+        d.innerHTML =
+          `<div class="rn-r"><span><b>Prochaine : évolution ${L + 1}</b><small>Île plus grande, relief plus haut${ks.length ? ' · nouveau : ' + ks.join(', ') : ''}.</small></span><em>${UPC[L + 1]} or</em></div>` +
+          `<p class="pm-info">${pour}</p>`;
+      }
+    };
+  o.pages.renom = {
+    titre: 'Renom : ' + r.tot,
+    action: null,
+    corps: d => {
+      d.innerHTML =
+        '<div class="pm-defile">' +
+        row('Artefacts du musée', r.art, '25 par artefact différent, 3 par exemplaire en plus.') +
+        row('Étoiles de victoire', r.star, '20 par héros victorieux.') +
+        row(
+          'Records',
+          r.rec,
+          "Sur l'île, meilleure vague : 3,5 par vague en Normal, 4 en Difficile. Sur le toit : 7 par jour tenu.",
+          1
+        ) +
+        row('Bâtiments', r.bat, '10 par bâtiment à rôle, 20 par niveau en plus.') +
+        row('Héros et armes', r.her, "1 par niveau de héros, 2 par niveau d'arme.") +
+        row('Défis de la taverne', r.def, '10 par défi réussi.', 1) +
+        row('Maîtrise des éléments', r.ma, '5 par niveau de maîtrise, au Hall des éléments.') +
+        '<p class="pm-info">Le renom est ton score : il ne débloque rien.</p></div>';
+    }
+  };
+  return o;
 }
 // ---- la Taverne où l'on entre : le tableau des défis (trois affiches peintes sur une toile, cochées quand le défi est réussi), le mur des records
 // au-dessus de la cheminée (une seconde toile), les trophées du manteau (tav.trophees : gagnés en métal, sinon en pierre grise). En visite, chacun y voit
@@ -441,9 +480,6 @@ function tavTick(u, g) {
     o.tk = tk;
   }
 }
-$('renX').onclick = () => {
-  $('renV').hidden = true;
-};
 function envSet(k) {
   const E = ENV[k];
   if (!E || LB.env === k) return;

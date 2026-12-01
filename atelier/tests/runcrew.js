@@ -29,6 +29,21 @@ const faux = require('./fauxnuage.js');
       if (!/^(file|data|blob|about):/.test(r.url()) && !r.url().startsWith('http://127.0.0.1:' + PORT))
         reseau.push(name + ' ' + r.url().slice(0, 80));
     });
+    // V16.8 : la fenêtre « Crew et îles » est au modèle du menu des portails (accueil + pages) : __crewTxt() rend le texte de l'accueil et de toutes ses pages, puis revient où l'on était
+    await p.addInitScript(() => {
+      window.__crewTxt = () => {
+        const el = document.getElementById('crewV'),
+          avant = __g().PORTAILMENU.actif(el),
+          T = [];
+        for (const id of ['', 'mon', 'iles', 'rejoindre']) {
+          __g().PORTAILMENU.aller(el, id);
+          const c = el.querySelector(':scope > .pm-carte:not(.pm-sort)');
+          if (c) T.push(c.textContent);
+        }
+        __g().PORTAILMENU.aller(el, avant);
+        return T.join(' ');
+      };
+    });
     // avecNuage === 'defaut' : la page de test telle quelle (le serveur doit être coupé tout seul)
     if (avecNuage !== 'defaut')
       await p.addInitScript(
@@ -128,7 +143,7 @@ const faux = require('./fauxnuage.js');
     const r = await G(D, () => {
       const g = __g();
       g.crewOpen();
-      return { actif: g.crewActif(), ligne: g.crewLine(), txt: document.getElementById('crewB').textContent };
+      return { actif: g.crewActif(), ligne: g.crewLine(), txt: window.__crewTxt() };
     });
     ok(
       'sans réglages Firebase : « bientôt » et « Le serveur n’est pas encore branché »',
@@ -195,7 +210,7 @@ const faux = require('./fauxnuage.js');
       A,
       c => {
         __g().crewOpen();
-        const t = document.getElementById('crewB').textContent;
+        const t = window.__crewTxt();
         return (
           t.includes('Mon île') &&
           t.includes(c) &&
@@ -742,7 +757,7 @@ const faux = require('./fauxnuage.js');
     const r = await G(E, () => {
       __g().crewOpen();
       return {
-        t: document.getElementById('crewB').textContent,
+        t: window.__crewTxt(),
         toast: document.getElementById('toast').textContent,
         code: __g().save.monCrew
       };

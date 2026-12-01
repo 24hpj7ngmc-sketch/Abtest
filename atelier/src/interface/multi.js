@@ -231,14 +231,19 @@ function mqRoom(code, srv) {
   };
 }
 net.ext = net.why === 'page';
-let mqSrvI = 0;
+let mqSrvI = 0,
+  mqCode = ''; // le mot de salon (le champ #mq2 n'existe que quand la page « Salon » est ouverte : c'est lui qui est lu s'il est là)
 function mqJoin() {
-  const c = $('mq2')
-    .value.toLowerCase()
-    .replace(/[^a-z0-9]/g, '')
-    .slice(0, 16);
-  $('mq2').value = c;
-  $('mq2').blur();
+  const inp = $('mq2'),
+    c = (inp ? inp.value : mqCode)
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '')
+      .slice(0, 16);
+  mqCode = c;
+  if (inp) {
+    inp.value = c;
+    inp.blur();
+  }
   if (c.length < 3) {
     toast("Choisis un mot de salon d'au moins 3 lettres ou chiffres");
     return;
@@ -253,7 +258,8 @@ function mqJoin() {
 }
 // le mot de salon et le serveur se choisissent sur la carte, bouton « Multi »
 const mqLab = () => {
-  $('mq2Srv').textContent = 'Serveur ' + (mqSrvI + 1);
+  const b = $('mq2Srv');
+  if (b) b.textContent = 'Serveur ' + (mqSrvI + 1);
 };
 function mqNext() {
   mqSrvI = (mqSrvI + 1) % MQURLS.length;
@@ -271,7 +277,7 @@ if (net.ext) {
   } catch (_) {}
   mqLab();
   if (c0) {
-    $('mq2').value = c0;
+    mqCode = c0;
     mqJoin();
   }
 }

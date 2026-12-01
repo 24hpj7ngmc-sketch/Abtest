@@ -40,18 +40,21 @@ const path = require('path');
       hown: Object.keys(g.save.hown).length,
       prem: g.premNeeded(),
       vis: !document.getElementById('premV').hidden,
-      titre: document.querySelector('#premV h1').textContent,
-      cartes: document.querySelectorAll('#premB .pick').length,
-      photos: document.querySelectorAll('#premB .pick img.hpic').length,
-      txt: [...document.querySelectorAll('#premB .pick')].map(c => c.textContent).join('|'),
+      titre: document.querySelector('#premV .pm-titre').textContent,
+      sansX: !document.querySelector('#premV [data-a=close]') || getComputedStyle(document.querySelector('#premV [data-a=close]')).display === 'none',
       bouton: document.getElementById('premGo').textContent + (document.getElementById('premGo').disabled ? '×' : ''),
+      // les six cartes sont sur la page « Les six héros » (ligne « Héros › » de l'accueil)
+      allee: g.PORTAILMENU.aller(document.getElementById('premV'), 'heros'),
+      cartes: document.querySelectorAll('#premV .pick').length,
+      photos: document.querySelectorAll('#premV .pick img.hpic').length,
+      txt: [...document.querySelectorAll('#premV .pick')].map(c => c.textContent).join('|'),
       hH: g.HEROS.filter(g.hOk).length,
       wW: Object.keys(g.WT || {}).length
     };
   });
   ok(
     'sauvegarde neuve : save.hwAll = 0 (posé et gardé), aucun héros, « Choisis ton premier héros » ouvert avec les six cartes, bouton grisé',
-    r.hw === 0 && r.persiste === 0 && r.hown === 0 && r.prem && r.vis && r.titre === 'Choisis ton premier héros' && r.cartes === 6 && r.bouton === 'Touche un héros×' && r.hH === 0,
+    r.hw === 0 && r.persiste === 0 && r.hown === 0 && r.prem && r.vis && r.titre === 'Choisis ton premier héros' && r.sansX && r.cartes === 6 && r.bouton === 'TOUCHE UN HÉROS×' && r.hH === 0,
     r
   );
   ok(
@@ -76,13 +79,16 @@ const path = require('path');
     return { a, b: !document.getElementById('premV').hidden, n };
   });
   ok('avant le choix, passer un portail rouvre le choix du premier héros au lieu de lancer une partie', r.a && r.b && r.n === 0, r);
-  await G(() => __g().premOpen());
-  await G(() => document.querySelector('#premB .pick[data-el=eau]').click());
+  await G(() => {
+    __g().premOpen();
+    __g().PORTAILMENU.aller(document.getElementById('premV'), 'heros');
+  });
+  await G(() => document.querySelector('#premV .pick[data-el=eau]').click());
   r = await G(() => ({
-    cur: [...document.querySelectorAll('#premB .pick.cur')].map(c => c.dataset.el).join(),
+    cur: [...document.querySelectorAll('#premV .pick.cur')].map(c => c.dataset.el).join(),
     bouton: document.getElementById('premGo').textContent + (document.getElementById('premGo').disabled ? '×' : '')
   }));
-  ok('toucher une carte la choisit, le bouton porte son nom', r.cur === 'eau' && r.bouton === 'Choisir Ondine', r);
+  ok('toucher une carte la choisit, le bouton porte son nom', r.cur === 'eau' && r.bouton === 'CHOISIR ONDINE', r);
   await G(() => document.getElementById('premGo').click());
   r = await G(() => {
     const g = __g(),
@@ -836,7 +842,8 @@ const path = require('path');
     let v = await q.evaluate(() => ({ gd: !!__g().getGD(), prem: !document.getElementById('premV').hidden }));
     ok('page neuve avec village : le choix du premier héros est ouvert, le Guide n’a pas pris la parole', v.prem && !v.gd, v);
     await q.evaluate(() => {
-      document.querySelector('#premB .pick[data-el=terre]').click();
+      __g().PORTAILMENU.aller(document.getElementById('premV'), 'heros');
+      document.querySelector('#premV .pick[data-el=terre]').click();
       document.getElementById('premGo').click();
     });
     await q.waitForTimeout(1500);

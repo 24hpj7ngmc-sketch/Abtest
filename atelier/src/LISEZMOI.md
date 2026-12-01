@@ -84,7 +84,7 @@ L'Île céleste : le lobby, son village, ses bâtiments, le Guide, les deux port
 
 La page : tables, base, arbres des héros et des armes, réglages du portail, commandes, multi, boucle.
 
-- `guide.js` (34 lignes) : Le panneau commun du Guide (#guideV) : un titre, des onglets, des lignes, un bouton facultatif (guideShow). Les sujets du Guide du lobby sont dans lobby/guide.js.
+- `guide.js` (34 lignes) : Le panneau commun du Guide (#guideV, au modèle PORTAILMENU) : un titre, une ligne par onglet qui ouvre sa page, un bouton doré facultatif (guideShow). Les sujets du Guide du lobby sont dans lobby/guide.js.
 - `boucle.js` (37 lignes) : La boucle de la page : resize, frame() (une image du lobby, ou la pause quand un mini-jeu est ouvert dans son cadre), démarrage.
 
 L'ordre d'assemblage mêle les dossiers : tables et début de l'interface, modèles 3D, sons, rendu commun, commandes et multi, lobby, panneau du Guide et boucle (voir `ORDRE`).

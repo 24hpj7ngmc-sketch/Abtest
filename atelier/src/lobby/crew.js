@@ -813,12 +813,13 @@ const crewLine = () =>
             ? 'ton île · ' + crewN() + ' membres'
             : 'ton île',
   crewNomIle = () => (CREW.ile && CREW.ile.nom ? String(CREW.ile.nom).slice(0, 30) : 'île de crew');
+// V16.8 : la fenêtre au modèle du menu des portails (PORTAILMENU) : l'accueil a trois lignes « › » (Mon île, Îles où je suis membre, Rejoindre un crew) ; chaque page a le contenu d'avant
+// (la liste des membres, la caisse et Cotiser défilent dans leur partie si elles sont longues) ; le bouton doré de la page est l'action principale (Aller sur mon île, Rejoindre).
 function crewOpen() {
   for (const id of LPAN) $(id).hidden = true;
-  $('crewV').hidden = false;
   CR.msg = '';
   SND.play('tick');
-  crewDraw();
+  PORTAILMENU.ouvrir($('crewV'), crewDesc(), '');
 }
 const crewEsc = s =>
   String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -836,89 +837,48 @@ function crewDetail(chez) {
       don = CREW.dons[u] || 0,
       moi = u === uid;
     Ls.push(
-      `<div class="srow"><span><b>${crewEsc(nmClean(m.nom) || 'Joueur')}${moi ? ' · toi' : ''} · ${m.role === 'adjoint' ? 'adjoint' : m.role === 'chef' ? 'chef' : 'membre'}</b><small>${enLigne(u) ? 'en ligne' : 'pas là'} · a donné ${crewSep(don)} or</small></span>${
+      `<div class="cr-r"><span><b>${crewEsc(nmClean(m.nom) || 'Joueur')}${moi ? ' · toi' : ''} · ${m.role === 'adjoint' ? 'adjoint' : m.role === 'chef' ? 'chef' : 'membre'}</b><small>${enLigne(u) ? 'en ligne' : 'pas là'} · a donné ${crewSep(don)} or</small></span>${
         chef && !moi
-          ? `<button class="ghost" data-a="role:${u}:${m.role === 'adjoint' ? 'membre' : 'adjoint'}">${m.role === 'adjoint' ? 'Retirer adjoint' : 'Nommer adjoint'}</button><button class="ghost" data-a="excl:${u}">Exclure</button>`
+          ? `<button class="pm-bt2" data-a="role:${u}:${m.role === 'adjoint' ? 'membre' : 'adjoint'}">${m.role === 'adjoint' ? 'Retirer adjoint' : 'Nommer adjoint'}</button><button class="pm-bt2" data-a="excl:${u}">Exclure</button>`
           : ''
       }</div>`
     );
   }
   Ls.push(
-    `<div class="srow"><span><b>Caisse du crew : ${crewSep(CREW.caisse)} or</b><small>${chez ? 'Tu bâtis avec la caisse, puis avec ta bourse.' : 'Chef et adjoints bâtissent avec.'} ${CREWPART * 100} % de l’or gagné en partie y va aussi quand l’île a au moins 2 membres. Ton or : ${crewSep(save.gold)}.</small></span></div>`
+    `<div class="cr-r"><span><b>Caisse du crew : ${crewSep(CREW.caisse)} or</b><small>${chez ? 'Tu bâtis avec la caisse, puis avec ta bourse.' : 'Chef et adjoints bâtissent avec.'} ${CREWPART * 100} % de l’or gagné en partie y va aussi quand l’île a au moins 2 membres. Ton or : ${crewSep(save.gold)}.</small></span></div>`
   );
   Ls.push(
-    `<div class="srow"><span><b>Cotiser</b></span>${[100, 500, 1000, 'tout'].map(n => `<button class="solid" data-a="cot:${n}"${(n === 'tout' ? save.gold : n) > save.gold || save.gold < 1 ? ' disabled' : ''}>${n === 'tout' ? 'Tout' : n}</button>`).join('')}</div>`
+    `<div class="cr-r"><span><b>Cotiser</b></span>${[100, 500, 1000, 'tout'].map(n => `<button class="pm-bt3" data-a="cot:${n}"${(n === 'tout' ? save.gold : n) > save.gold || save.gold < 1 ? ' disabled' : ''}>${n === 'tout' ? 'Tout' : n}</button>`).join('')}</div>`
   );
   if (CREW.role !== 'chef') {
     const mine = save.vil.some(B => B.o === uid);
     Ls.push(
-      `<div class="srow"><span><b>Ma maison</b><small>${mine ? 'Elle est posée sur l’île.' : 'Pose la tienne : elle porte ton nom, tu la paies et l’améliores avec ton or.'} Regarde où la mettre.</small></span><button class="solid" data-a="maison">${mine ? 'Déplacer ici' : 'Poser ici'}</button>${mine ? '<button class="ghost" data-a="range">Ranger</button>' : ''}</div>`
+      `<div class="cr-r"><span><b>Ma maison</b><small>${mine ? 'Elle est posée sur l’île.' : 'Pose la tienne : elle porte ton nom, tu la paies et l’améliores avec ton or.'} Regarde où la mettre.</small></span><button class="pm-bt3" data-a="maison">${mine ? 'Déplacer ici' : 'Poser ici'}</button>${mine ? '<button class="pm-bt2" data-a="range">Ranger</button>' : ''}</div>`
     );
   }
   return Ls.join('');
 }
 function crewDraw() {
-  const el = $('crewB');
-  if (!el || $('crewV').hidden) return;
-  const nu = crewActif(),
-    on = CREW.on,
-    chez = crewIci() && !on,
-    Ls = [];
-  if (!nu) {
-    el.innerHTML = `<p>Le serveur n'est pas encore branché : les îles de crew arrivent bientôt.</p><div class="srow"><span><b>Mon île</b><small>Chez toi, comme toujours.</small></span></div>`;
+  const el = $('crewV');
+  if (!el || el.hidden) return;
+  // la page « Rejoindre » : le champ du code ne doit pas être refait sous le doigt, seul le message change
+  if (PORTAILMENU.actif(el) === 'rejoindre' && $('crewCode')) {
+    const m = $('crewMsg');
+    if (m) m.textContent = CR.msg;
     return;
   }
-  Ls.push(CR.msg ? `<p class="crewmsg">${crewEsc(CR.msg)}</p>` : '');
-  const ligne = (nom, sous, bt, ici) =>
-    `<div class="srow"><span><b>${crewEsc(nom)}${ici ? ' · ici' : ''}</b><small>${crewEsc(sous)}</small></span>${ici ? '' : bt}</div>`;
-  // mon île : d'office une île de crew dont je suis le chef
-  Ls.push(`<h2>Mon île</h2>`);
-  Ls.push(
-    ligne(
-      'Mon île',
-      save.monCrew && CR.hv && CR.hv.membres
-        ? Object.keys(CR.hv.membres).length + ' sur ' + CREWMAX + ' · tu en es le chef'
-        : 'Chez toi, ton village à toi',
-      `<button class="ghost" data-a="home">Y aller</button>`,
-      !on && !VISIT.on
-    )
-  );
-  if (save.monCrew)
-    Ls.push(
-      `<div class="srow"><span><b>Code à partager : ${crewEsc(save.monCrew)}</b><small>Donne ce code à tes potes pour qu’ils rejoignent ton île (${CR.hv && CR.hv.membres ? Object.keys(CR.hv.membres).length : 1} sur ${CREWMAX}).</small></span><button class="ghost" data-a="copie">Copier</button></div>`
-    );
-  else
-    Ls.push(
-      `<div class="srow"><span><b>Ton code arrive dès que le réseau répond</b><small>Ton île est déjà une île de crew : dès que tu as ton code, donne-le à tes potes pour qu’ils la rejoignent.</small></span></div>`
-    );
-  if (chez && save.monCrew) Ls.push(crewDetail(true));
-  // les îles où je suis membre
-  Ls.push(`<h2>Îles où je suis membre (${save.crews.length} sur ${CREWILES})</h2>`);
-  if (!save.crews.length) Ls.push(`<p>Aucune pour l’instant : tape le code d’un pote ci-dessous.</p>`);
-  for (const c of save.crews) {
-    const ici = on && CREW.code === c.c;
-    Ls.push(
-      ligne(
-        c.n || 'Île de crew',
-        'Tu es membre · code ' + c.c,
-        `<button class="ghost" data-a="go:${c.c}">Y aller</button><button class="ghost" data-a="quitte:${c.c}">Quitter</button>`,
-        ici
-      )
-    );
-    if (ici) Ls.push(crewDetail(false), `<button class="ghost" data-a="quitte:${c.c}">Quitter ce crew</button>`);
-  }
-  Ls.push(
-    `<div class="srow"><span><b>Rejoindre un crew</b><small>Tape le code que ton pote t’a donné (${CREWILES} îles de crew au plus).</small></span><input id="crewCode" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="code" style="width:120px"><button class="solid" data-a="rejoindre">Rejoindre</button></div>`
-  );
-  el.innerHTML = Ls.join('');
-  el.querySelectorAll('button[data-a]').forEach(
+  PORTAILMENU.dessiner(el, crewDesc());
+}
+// un message du réseau (code inconnu, crew complet…) en haut de la page ouverte
+const crewMsgHtml = () => `<p class="crewmsg pm-note" id="crewMsg">${crewEsc(CR.msg)}</p>`;
+// les boutons d'une page (mêmes actions qu'avant)
+function crewLier(d) {
+  d.querySelectorAll('button[data-a]').forEach(
     b =>
       (b.onclick = () => {
         const a = b.dataset.a;
-        if (a === 'home') {
-          if (CREW.on || VISIT.on) crewRetour('Te revoilà sur ton île');
-          else $('crewV').hidden = true;
-        } else if (a.startsWith('go:')) crewAller(a.slice(3));
+        if (a === 'home') crewChezMoi();
+        else if (a.startsWith('go:')) crewAller(a.slice(3));
         else if (a === 'rejoindre') crewRejoindre($('crewCode').value);
         else if (a === 'copie') crewCopie();
         else if (a.startsWith('role:')) crewRole(a.split(':')[1], a.split(':')[2]);
@@ -929,6 +889,113 @@ function crewDraw() {
         else if (a.startsWith('quitte:')) crewQuitter(a.slice(7));
       })
   );
+}
+const crewChezMoi = () => {
+  if (CREW.on || VISIT.on) crewRetour('Te revoilà sur ton île');
+  else $('crewV').hidden = true;
+};
+function crewDesc() {
+  const el = $('crewV'),
+    nu = crewActif(),
+    on = CREW.on,
+    chez = crewIci() && !on,
+    ici0 = !on && !VISIT.on,
+    nb = CR.hv && CR.hv.membres ? Object.keys(CR.hv.membres).length : 1,
+    o = {
+      ids: { fermer: 'crewX' },
+      titre: 'Crew et îles',
+      largeurLab: 104,
+      lignes: [],
+      pages: {},
+      jouer: null,
+      tic: () => SND.play('tick'),
+      fermer: () => {
+        el.hidden = true;
+      }
+    };
+  if (!nu) {
+    o.sous = "Le serveur n'est pas encore branché : les îles de crew arrivent bientôt.";
+    o.lignes = [{ id: 'mon', nom: 'Mon île', titre: 'Mon île', sous: 'Chez toi, comme toujours.', fixe: true }];
+    return o;
+  }
+  o.sous = CR.msg;
+  const monSous =
+    save.monCrew && CR.hv && CR.hv.membres
+      ? nb + ' sur ' + CREWMAX + ' · tu en es le chef'
+      : 'Chez toi, ton village à toi';
+  o.lignes = [
+    { id: 'mon', nom: 'Mon île', titre: 'Mon île' + (ici0 ? ' · ici' : ''), sous: monSous },
+    {
+      id: 'iles',
+      nom: 'Membre',
+      titre: 'Îles où je suis membre',
+      sous: save.crews.length + ' sur ' + CREWILES + (on ? ' · tu es sur ' + crewNomIle() : '')
+    },
+    {
+      id: 'rejoindre',
+      nom: 'Rejoindre',
+      titre: 'Rejoindre un crew',
+      sous: 'avec le code que ton pote t’a donné'
+    }
+  ];
+  // mon île : d'office une île de crew dont je suis le chef
+  o.pages.mon = {
+    titre: 'Mon île',
+    largeur: 700,
+    action: ici0 ? null : { texte: 'ALLER SUR MON ÎLE', fait: () => crewChezMoi() },
+    corps: d => {
+      const L = [
+        crewMsgHtml(),
+        `<div class="cr-r"><span><b>Mon île${ici0 ? ' · ici' : ''}</b><small>${crewEsc(monSous)}</small></span></div>`
+      ];
+      if (save.monCrew)
+        L.push(
+          `<div class="cr-r"><span><b>Code à partager : ${crewEsc(save.monCrew)}</b><small>Donne ce code à tes potes pour qu’ils rejoignent ton île (${nb} sur ${CREWMAX}).</small></span><button class="pm-bt2" data-a="copie">Copier</button></div>`
+        );
+      else
+        L.push(
+          `<div class="cr-r"><span><b>Ton code arrive dès que le réseau répond</b><small>Ton île est déjà une île de crew : dès que tu as ton code, donne-le à tes potes pour qu’ils la rejoignent.</small></span></div>`
+        );
+      if (chez && save.monCrew) L.push(crewDetail(true));
+      d.innerHTML = '<div class="pm-defile">' + L.join('') + '</div>';
+      crewLier(d);
+    }
+  };
+  // les îles où je suis membre
+  o.pages.iles = {
+    titre: 'Îles où je suis membre (' + save.crews.length + ' sur ' + CREWILES + ')',
+    largeur: 700,
+    action: null,
+    corps: d => {
+      const L = [crewMsgHtml()];
+      if (!save.crews.length)
+        L.push(`<p class="pm-info">Aucune pour l’instant : tape le code d’un pote dans « Rejoindre un crew ».</p>`);
+      for (const c of save.crews) {
+        const ici = on && CREW.code === c.c;
+        L.push(
+          `<div class="cr-r"><span><b>${crewEsc(c.n || 'Île de crew')}${ici ? ' · ici' : ''}</b><small>${crewEsc('Tu es membre · code ' + c.c)}</small></span>${ici ? '' : `<button class="pm-bt2" data-a="go:${c.c}">Y aller</button><button class="pm-bt2" data-a="quitte:${c.c}">Quitter</button>`}</div>`
+        );
+        if (ici) L.push(crewDetail(false), `<button class="pm-bt2" data-a="quitte:${c.c}">Quitter ce crew</button>`);
+      }
+      d.innerHTML = '<div class="pm-defile">' + L.join('') + '</div>';
+      crewLier(d);
+    }
+  };
+  o.pages.rejoindre = {
+    titre: 'Rejoindre un crew',
+    action: { texte: 'REJOINDRE', fait: () => crewRejoindre($('crewCode').value) },
+    corps: d => {
+      d.innerHTML =
+        crewMsgHtml() +
+        `<p class="pm-info">Tape le code que ton pote t’a donné (${CREWILES} îles de crew au plus).</p>` +
+        `<div class="pm-champ"><input id="crewCode" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="code"></div>`;
+      const i = d.querySelector('#crewCode');
+      i.addEventListener('keydown', e => {
+        if (e.key === 'Enter') crewRejoindre(i.value);
+      });
+    }
+  };
+  return o;
 }
 function crewCopie() {
   const t = save.monCrew || CREW.code;
@@ -942,9 +1009,6 @@ function crewCopie() {
   }
   toastT = 3;
 }
-$('crewX').onclick = () => {
-  $('crewV').hidden = true;
-};
 // au démarrage : chez soi, on écoute son île tout de suite si son code existe ; on retourne sur la dernière île visitée (la copie du téléphone sert hors réseau) ;
 // et le code de son île est créé ~5 s plus tard (crewHomeBoot), jamais au chargement même
 if (save.crewIci) {

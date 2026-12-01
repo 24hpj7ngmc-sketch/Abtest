@@ -236,7 +236,7 @@ function guideTalk() {
     return;
   }
   SND.play('tick');
-  guideShow('Le Guide', guideTopics(), 0, [
+  guideShow('Le Guide', guideTopics(), -1, [
     'Refaire la visite',
     () => {
       $('guideV').hidden = true;

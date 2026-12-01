@@ -255,7 +255,7 @@ const path = require('path');
   await W(300);
   r = await G(() => ({
     v: !document.getElementById('renV').hidden,
-    vu: [...document.querySelectorAll('#renB .srow.vu b')].map(e => e.textContent).join()
+    vu: [...document.querySelectorAll('#renV .rn-r.vu b')].map(e => e.textContent).join()
   }));
   ok('Action devant le mur ouvre le renom, records et défis surlignés', r.v && r.vu === 'Records,Défis de la taverne', r);
   await G(() => {
