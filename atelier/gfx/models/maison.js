@@ -808,8 +808,8 @@
         const am = a0 + ((a1 - a0) * (i + 0.5)) / n,
           [mx, mz] = pt(am, RF),
           len = (RF * (a1 - a0)) / n;
-        b.add(K.box(len, 0.07, 0.05), { p: [mx, 0.72, mz], r: [0, am + PI / 2, 0], c: pc, jit: 0 });
-        b.add(K.box(len, 0.07, 0.05), { p: [mx, 0.32, mz], r: [0, am + PI / 2, 0], c: pc, jit: 0 });
+        b.add(K.box(len, 0.07, 0.05), { p: [mx, 0.72, mz], r: [0, am, 0], c: pc, jit: 0 });
+        b.add(K.box(len, 0.07, 0.05), { p: [mx, 0.32, mz], r: [0, am, 0], c: pc, jit: 0 });
         for (const k of [-0.25, 0.25]) {
           const [px, pz] = pt(am + (k * len) / RF, RF);
           b.add(K.box(0.08, 0.92, 0.04, 0.3, 1), {
