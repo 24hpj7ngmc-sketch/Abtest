@@ -12,6 +12,8 @@
 interface/tables.js
 interface/roles.js
 interface/progression.js
+interface/nuage-cfg.js
+interface/nuage.js
 interface/armes.js
 lobby/elements.js
 lobby/deblocage.js
