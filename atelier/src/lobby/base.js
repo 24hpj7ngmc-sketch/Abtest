@@ -3,6 +3,25 @@
 // Une scène à part (sa lumière, son ciel, sa caméra). On s'y promène avec les mêmes commandes que dans les mini-jeux.
 // VISIT : en visite sur l'île d'un autre joueur, save.vil et save.evo sont ceux de l'hôte le temps de la visite ; les siens attendent dans VISIT.mine. Voir « LE LOBBY À PLUSIEURS ».
 const VISIT = (window.__visit = { on: false, mine: null, peer: '' });
+// CREW (V16.0, lobby/crew.js) : on = sur une île de crew (une visite : VISIT.on est vrai aussi, la sauvegarde du joueur n'est jamais touchée) ; caisse = l'or commun ; role = chef | adjoint | membre
+const CREW = (window.__crew = {
+  on: false,
+  code: '',
+  role: '',
+  ile: null,
+  caisse: 0,
+  membres: {},
+  dons: {},
+  touch: null
+});
+// l'or que voit le lobby : la caisse du crew sur une île de crew, sinon le sien ; lobPay(n) : rend (n > 0) ou dépense (n < 0) de l'or au bon endroit
+const CREWNO = 'Seuls le chef et les adjoints bâtissent ici';
+const lobGold = () => (CREW.on ? CREW.caisse : save.gold),
+  crewBatit = () => CREW.on && CREW.role !== 'membre';
+function lobPay(n, quoi) {
+  if (CREW.on) crewSpend(-n, quoi);
+  else save.gold += n;
+}
 const LSKY_F = `varying vec3 vDir;uniform vec3 sunDir;uniform float t;uniform vec3 cTop;uniform vec3 cMid;uniform vec3 cHor;uniform vec3 cAur;uniform vec3 cSun;uniform float kStar;
 void main(){vec3 d=normalize(vDir);float h=d.y;
   vec3 col=mix(cMid,cTop,smoothstep(0.05,0.7,h));col=mix(cHor,col,smoothstep(-0.14,0.3,h));

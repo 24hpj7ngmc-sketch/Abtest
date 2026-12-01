@@ -75,8 +75,8 @@ function hvTake(B) {
 function mineVoir(N) {
   const Bm = myB(N.B);
   if (N.k === 'wagon' && Bm && hvTake(Bm)) return;
-  if (VISIT.on) {
-    toast(VISITNO);
+  if (VISIT.on && !crewBatit()) {
+    toast(CREW.on ? CREWNO : VISITNO);
     toastT = 3.5;
   } else upOpen(N.B);
 }
@@ -137,6 +137,9 @@ function vilRe(B) {
   terrLocks();
   vilGround();
 }
+// l'or de qui paie : sur une île de crew, la caisse ; mais la Maison d'un membre se paie avec son or à lui (B.o)
+const upOr = B => (CREW.on && !B.o ? CREW.caisse : save.gold),
+  upHall = () => (CREW.on ? lvOf(save.vil.find(o => o.t === 'hall') || { t: 'hall' }) : bLv('hall'));
 function upDraw() {
   const B = upB,
     C = CAT[B.t],
@@ -144,17 +147,17 @@ function upDraw() {
     D = UPD[B.t],
     mx = l >= (C.mx || 3),
     c = UPC[l + 1],
-    lag = B.t === 'hall' ? save.vil.filter(o => o !== B && CAT[o.t].up && lvOf(o) < l) : [],
+    lag = B.t === 'hall' ? save.vil.filter(o => o !== B && !o.o && CAT[o.t].up && lvOf(o) < l) : [],
     why = mx
       ? ''
       : save.dev
         ? ''
         : B.t === 'hall' && lag.length
           ? "Monte d'abord tout le village au niveau " + l + ' : ' + [...new Set(lag.map(o => CAT[o.t].n))].join(', ')
-          : B.t !== 'hall' && l >= bLv('hall')
+          : B.t !== 'hall' && l >= upHall()
             ? "Fais d'abord évoluer le Hall des héros (niveau " + (l + 1) + ')'
-            : save.gold < c && !save.dev
-              ? 'Il te manque ' + (c - save.gold) + ' or'
+            : upOr(B) < c && !save.dev
+              ? 'Il te manque ' + (c - upOr(B)) + ' or'
               : '';
   $('upT').textContent = C.n + ' · niveau ' + l;
   $('upB').innerHTML =
@@ -170,9 +173,14 @@ function upDraw() {
     `<p>${mx ? 'Ce bâtiment est à son niveau maximum.' : why || (B.t === 'hall' ? "La cathédrale s'embellit" : B.t === 'armes' ? "L'Arsenal s'embellit" : B.t === 'musee' ? "Le Musée s'embellit" : B.t === 'maison' ? "La Maison s'embellit" : B.t === 'taverne' ? "La Taverne s'embellit" : B.t === 'marchand' ? "La boutique du Marchand s'embellit" : B.t === 'mine' ? "La Mine d'étoiles s'embellit" : B.t === 'elem' ? "Le Hall des éléments s'embellit" : "Le bâtiment s'agrandit") + '. +20 renom.'}</p>`;
   if (!mx && !why)
     $('upGo').onclick = () => {
-      if (!save.dev) save.gold -= c;
+      if (!save.dev) {
+        if (CREW.on && !B.o) crewSpend(c, CAT[B.t].n + ' ' + (l + 1));
+        else save.gold -= c;
+      }
       B.l = l + 1;
       vilRe(B);
+      if (CREW.on && B.t === 'hall') crewEvo(B.l);
+      if (CREW.on && B.o) crewMaisonMaj(B);
       persist();
       SND.play(B.t === 'hall' ? 'win' : 'pure');
       if (B.t === 'hall') {

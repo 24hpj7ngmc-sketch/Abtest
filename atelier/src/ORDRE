@@ -46,6 +46,7 @@ lobby/batiments.js
 lobby/gains.js
 lobby/boucle.js
 lobby/multi.js
+lobby/crew.js
 lobby/toit-multi.js
 lobby/ile.js
 lobby/paysage.js

@@ -133,6 +133,11 @@ function islVisit(peer, isl, who) {
       };
     if (C.up) B.l = Math.max(1, Math.min(C.mx || 3, Math.round(+q[4]) || 1));
     if (C.el && HEROS.includes(q[5])) B.el = q[5];
+    // la Maison d'un membre du crew (V16.0) : l'identifiant de son propriétaire et son nom
+    if (q[0] === 'maison' && typeof q[6] === 'string' && q[6]) {
+      B.o = q[6].replace(/[^\w-]/g, '').slice(0, 40);
+      B.on = nmClean(q[7]);
+    }
     v.push(B);
   }
   const first = !VISIT.on || VISIT.peer !== peer;
@@ -152,7 +157,7 @@ function islVisit(peer, isl, who) {
     VISIT.on = true;
   }
   VISIT.peer = peer;
-  if (LB.tool !== 'main' && LB.tool !== 'arme') {
+  if (LB.tool !== 'main' && LB.tool !== 'arme' && !crewBatit()) {
     LB.tool = 'main';
     LB.a = null;
     lobBar();
@@ -397,7 +402,7 @@ function lobNet(dt) {
   if (oth.length > LN.n - 1 && LN.isl && LN.islStr) npub({ isl: LN.isl });
   LN.n = oth.length + 1;
   LN.host = mineFirst ? LN.me : host.peer;
-  if (LB.on) {
+  if (LB.on && !CREW.on) {
     if (mineFirst) {
       if (VISIT.on) {
         islHome(LN.n > 1 ? 'Ton hôte est parti : tout le monde arrive sur ton île' : 'Te revoilà sur ton île');
@@ -473,6 +478,7 @@ function lobNet(dt) {
           lp,
           io,
           nm: LN.nm,
+          cu: CREW.on ? crewUid() : '',
           tt: null,
           dn: null,
           aw,
@@ -501,7 +507,15 @@ function lobNet(dt) {
         q.length >= 4 &&
         q.slice(0, 4).every(Number.isFinite);
     const nm = p.faux ? String(pr.nm) : nmClean(pr.nm);
-    LN.list.push({ nm, el, ee, st: pr.st, here: on, host: !mineFirst && p === host });
+    LN.list.push({
+      nm,
+      el,
+      ee,
+      st: pr.st,
+      here: on,
+      host: !mineFirst && p === host,
+      cu: typeof pr.cu === 'string' ? pr.cu.slice(0, 40) : ''
+    });
     if (on) {
       lobPgRecu(p, pr, nm || EL[el].hero, now);
       cbNetRecu(p, pr, now);
