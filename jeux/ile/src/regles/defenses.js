@@ -238,7 +238,7 @@ function impact(s, b) {
     can = b.type === 'canon',
     arch = b.type === 'archer';
   const P = {};
-  for (const e in cnt) if (cnt[e] >= MAXLV) P[e] = 1; // chaque élément monté au niveau 3 apporte son effet, et ils se cumulent
+  for (const e in cnt) if (cnt[e] >= MAXLV && ELS.includes(e)) P[e] = 1; // V16.2 (Neutre) : une défense de Renfort neutre n'a aucun effet de spécialisation // chaque élément monté au niveau 3 apporte son effet, et ils se cumulent
   const base = T.dmg * (1 + m[TK[b.type] + 'Dmg']) * (b.uk || 1),
     fxd = 1 + m.fxDur,
     sp = T.splash * (mort ? 1 + m.mRad : 1);

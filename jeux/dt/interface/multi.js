@@ -105,9 +105,9 @@ function etatPropre(d) {
       h: herosPropre(p.h),
       w: mainPropre(p.w),
       // V5.0 : l'élément de son arme (clé de ELKEYS, sinon vide : on prend alors son héros)
-      e: typeof p.e === 'string' && ELKEYS.includes(p.e) ? p.e : '',
+      e: typeof p.e === 'string' && ELOK.includes(p.e) ? p.e : '',
       // V5.2 : l'élément choisi de son héros (clé de ELKEYS, sinon vide : on prend alors sa clé de héros)
-      eh: typeof p.eh === 'string' && ELKEYS.includes(p.eh) ? p.eh : '',
+      eh: typeof p.eh === 'string' && ELOK.includes(p.eh) ? p.eh : '',
       x: mNb(p.x, -500, 500, 0),
       y: mNb(p.y, -50, 200, 0),
       z: mNb(p.z, -500, 500, 0),
@@ -501,8 +501,8 @@ function multiPublie() {
     n: MULTI.moi.nom,
     h: S.hero || '',
     w: tool === 'fusil' ? S.weap : tool,
-    e: ELKEYS.includes(S.elArme) ? S.elArme : '',
-    eh: ELKEYS.includes(S.elHeros) ? S.elHeros : '',
+    e: ELOK.includes(S.elArme) ? S.elArme : '',
+    eh: ELOK.includes(S.elHeros) ? S.elHeros : '',
     x: mR2(p.x),
     y: mR2(p.y),
     z: mR2(p.z),
@@ -656,13 +656,13 @@ function joueursDistants() {
 // Le module commun ATH fait l'affichage (ath.pseudos, ath.pings, ath.multi, ATH.dessineJoueurs) ; ici : les couleurs, la projection, le point d'un ping.
 const PG_DUREE = 7000; // un ping reste dans l'état publié 7 s (comme au lobby)
 const PGCOL = ['#ff6a3d', '#3fa9ff', '#5fd068', '#ffd93b', '#c58aff', '#ff7ac6'];
-const couleurHeros = h => (HEROS[h] ? HEROS[h].c : '#cfe');
+const couleurHeros = h => elCouleur(h);
 // la couleur de chacun (id → couleur) : celle de son héros ; si deux joueurs ont la même, une couleur par joueur (comme lobJoueurs du lobby : moi d'abord, puis les autres par id)
 function multiCouleurs() {
   const L = [{ id: 'moi', c: couleurHeros(S && S.hero ? elH(S) : '') }];
   for (const id of [...MULTI.pairs.keys()].sort()) {
     const j = MULTI.pairs.get(id);
-    L.push({ id, c: couleurHeros(j.etat && HEROS[j.etat.p.eh] ? j.etat.p.eh : j.heros) });
+    L.push({ id, c: couleurHeros(j.etat && (HEROS[j.etat.p.eh] || j.etat.p.eh === 'neutre') ? j.etat.p.eh : j.heros) });
   }
   if (FAUX.v) L.push({ id: 'faux', c: couleurHeros(FAUX.v.heros) });
   const n = {};

@@ -1,7 +1,7 @@
 // [lobby/boucle.js] La boucle du lobby : se déplacer, tourner, ramasser les récoltes, dessiner (lobbyTick) ; devant une pièce du Musée, un objet de la Maison, une marchandise du Marchand, un autel du Hall des éléments, son étiquette ; le wagonnet de la Mine.
 // ---- la boucle du lobby
 function lobTurn(dx, dy) {
-  const k = 0.0055 / Math.pow(aimZoom(), 0.8); // en visée la caméra tourne moins vite, à proportion du zoom
+  const k = (0.0055 * CARTEMENU.camera(save.cam)) / Math.pow(aimZoom(), 0.8); // en visée la caméra tourne moins vite, à proportion du zoom ; V16.1 : × le réglage « Caméra » (save.cam)
   LB.yaw -= dx * k;
   LB.pitch = Math.max(-1.3, Math.min(1.3, LB.pitch - dy * k));
 }
@@ -393,7 +393,12 @@ function lobbyTick(dt, now) {
                               : near.k === 'taverne'
                                 ? 'Taverne · ' + save.q.filter(q => q.p >= q.n).length + ' défi(s) à réclamer'
                                 : near.k === 'elem'
-                                  ? 'Hall des éléments · ' + HEROS.filter(elOk).length + ' / 6 ouverts'
+                                  ? 'Hall des éléments · ' +
+                                    elNb() +
+                                    ' élément' +
+                                    (elNb() > 1 ? 's' : '') +
+                                    ' acheté' +
+                                    (elNb() > 1 ? 's' : '')
                                   : 'Entrer chez toi';
         // à la Taverne : l'affiche du tableau des défis, le mur des records (Action : « Voir »)
         if (near.k === 'defi' || near.k === 'record') {

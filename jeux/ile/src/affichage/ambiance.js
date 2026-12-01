@@ -23,7 +23,7 @@ const motes = (() => {
 })();
 const elBasic = {},
   glowE = {};
-for (const e of ELS) {
+for (const e of ELV) {
   const c = new THREE.Color(elc(e)).getHex();
   elBasic[e] = new THREE.MeshBasicMaterial({ color: c });
   glowE[e] = glowM(c, 0.95);
@@ -32,7 +32,7 @@ for (const e of ELS) {
 const beamG = new THREE.CylinderGeometry(0.13, 0.13, 12, 6),
   pillarG = new THREE.CylinderGeometry(1, 1, 70, 12, 1, true),
   beamMat = {};
-for (const e of ELS)
+for (const e of ELV)
   beamMat[e] = new THREE.MeshBasicMaterial({
     color: new THREE.Color(elc(e)).getHex(),
     transparent: true,

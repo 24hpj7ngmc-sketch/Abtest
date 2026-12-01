@@ -252,7 +252,9 @@ function RULES_TOIT() {
             // V5.2 : l'élément choisi du héros
             ". Arme de l'élément choisi pour ton héros" +
             (S && S.hero ? ' (' + ELNOM[elH(S)] + ')' : '') +
-            ' : +10 % de dégâts.'
+            ' : +10 % de dégâts.' +
+            // V16.2 (Neutre)
+            " Neutre : aucun effet d'élément, aucune prédilection."
         ],
         [
           "Dans l'immeuble",

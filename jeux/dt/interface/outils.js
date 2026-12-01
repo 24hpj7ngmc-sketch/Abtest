@@ -150,6 +150,12 @@ function setWeap(k) {
   if (!S || S.mode !== 'out' || !WEAP[k] || S.weap === k || !armesLobby().includes(k)) return;
   S.weap = k;
   save.weap = k;
+  // V16.2 (Neutre) : l'élément des balles est celui de l'arme prise (opts.elementsArmes du lobby) ; absent : inchangé. Les gants et le modèle de l'arme le suivent
+  const ea = elArmeDe(k);
+  if (ea && ea !== S.elArme) {
+    S.elArme = ea;
+    heroGear();
+  }
   store();
   ads = false;
   fireQ = 0;

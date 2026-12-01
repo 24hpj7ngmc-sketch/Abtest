@@ -168,6 +168,7 @@ function brambles(s, h, a) {
       if (q.el === E && Math.hypot(q.x - tx, q.z - tz) < 1.6) {
         q.hero = 1;
         q.pw = zonePw(E, 'bois', (BAL.ronceDmg / 3) * (1 + h.m.abDmg) * (1 + 0.08 * (lvl(s, s.wave) - 1)));
+        if (E === NEUTRE) q.dn = 3 * q.pw; // V16.2 (Neutre) : les dégâts des ronces, sans poison ni entrave
       }
   }
   s.events.push({ k: 'ronce', x: tx, z: tz, el: elOf(h) });
@@ -231,6 +232,7 @@ function fireball(s, h, a) {
       if (q.el === E && Math.hypot(q.x - tx, q.z - tz) < 1.6) {
         q.hero = 1;
         q.pw = zonePw(E, 'feu', 1 + 0.08 * (lvl(s, s.wave) - 1));
+        if (E === NEUTRE) q.dn = 8 * q.pw; // V16.2 (Neutre) : la zone garde ses dégâts (ceux des flammes), sans brûler
       }
   }
   s.events.push({ k: 'fball', x: tx, z: tz, el: elOf(h) });
@@ -364,7 +366,7 @@ function perce(s, h) {
     ex = h.x + fx * L,
     ez = h.z + fz * L,
     W = BAL.perceR + (h.m.uRad || 0),
-    el = ELS.includes(h.ce) ? h.ce : h.wEl || elOf(h); // l'élément choisi ; sans choix, comme avant (l'élément de l'arme)
+    el = ELV.includes(h.ce) ? h.ce : h.wEl || elOf(h); // l'élément choisi ; sans choix, comme avant (l'élément de l'arme)
   if (!s.client) {
     const d = BAL.perceDmg * (1 + (h.m.uDmg || 0)) * (1 + 0.08 * (lvl(s, s.wave) - 1));
     for (const e of s.enemies) {

@@ -7,6 +7,8 @@
 //   DernierToit.ouvrir(opts, rappels)   lance une partie, plein écran par-dessus le lobby
 //     opts : { heros: 'feu'|'eau'|'bois'|'terre'|'elec'|'vent', arme: 'fusil'|'pistolet'|'assaut'|'sniper'|'pompe'|'lance',
 //              elementArme: 'feu'|'eau'|'bois'|'terre'|'elec'|'vent' (facultatif, V4.8 : l'élément de l'arme ; sinon celui du héros),
+//              (V16.2 : elementArme et elHeros peuvent aussi valoir 'neutre' : aucun effet d'élément, couleur grise ;
+//               elementsArmes: { arme: élément } facultatif : l'élément de chaque arme possédée, pris au changement d'arme en partie ; la Masse ne change pas)
 //              elHeros: 'feu'|'eau'|'bois'|'terre'|'elec'|'vent' (facultatif, V5.2 : l'élément choisi du héros, dont la clé reste l'identité ; sinon sa clé),
 //              voie: { id: 'a'|'b', nom } ou null (facultatif, V4.9 : la voie du héros ; ses cases spA1, spA2, spB1, spB2 dans bonus.heros),
 //              jour: 1 (n'est plus lu depuis la V5.9 : la partie reprend au jour où la dernière partie de ce rang s'est arrêtée),
@@ -64,6 +66,8 @@ const DernierToit = (() => {
     else if (m.dt === 'fin' && rappels.fin) rappels.fin(m);
     // V6.5 : 5 touches sur le numéro de version dans les réglages de la carte : le lobby bascule le mode dev et répond par DernierToit.dev
     else if (m.dt === 'dev' && rappels.dev) rappels.dev(m);
+    // V7.0 : un réglage général changé dans l'onglet Paramètres de la carte : { son, sautAuto, camera }
+    else if (m.dt === 'reglages' && rappels.reglages) rappels.reglages(m);
     // V4.3 : l'état du joueur (multi), jeté s'il dépasse la taille permise (le jeu la respecte déjà)
     else if (m.dt === 'etat' && rappels.etat) {
       let n = Infinity;
@@ -133,7 +137,25 @@ const DernierToit = (() => {
     ARMES: ['fusil', 'pistolet', 'assaut', 'sniper', 'pompe', 'lance'],
     HEROS: ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'],
     // les options et bonus que le jeu sait lire (le lobby règle sa conduite sur cette liste)
-    accepte: ['rang', 'argent', 'heros', 'balles', 'niveaux', 'multi', 'elementArme', 'voie', 'elHeros', 'armes', 'devOk', 'sautAuto'],
+    accepte: [
+      'rang',
+      'argent',
+      'heros',
+      'balles',
+      'niveaux',
+      'multi',
+      'elementArme',
+      'voie',
+      'elHeros',
+      'armes',
+      'devOk',
+      'dev',
+      'sautAuto',
+      'son',
+      'camera',
+      'neutre',
+      'elementsArmes'
+    ],
     ouvrir,
     fermer,
     pairs,

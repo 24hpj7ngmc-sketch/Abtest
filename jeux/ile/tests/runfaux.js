@@ -48,6 +48,8 @@ const SHOT = !!process.env.SHOT,
   // 5 touches sur le numéro de version, dans les réglages de la carte
   await G(() => document.getElementById('mini').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
   await W(500);
+  await G(() => document.querySelector('#mapOpt [data-onglet=param]').click()); // V3.12 : la version est en bas de la page Paramètres
+  await W(150);
   const z = await G(() => {
     const e = document.getElementById('mapVer'),
       b = e.getBoundingClientRect();
@@ -77,9 +79,9 @@ const SHOT = !!process.env.SHOT,
   await p.touchscreen.tap(z.x, z.y);
   await W(400);
   ok(
-    '5e touche : le jeu le dit au lobby, qui répond ; le mode dev est là ("Outils dev" et bouton DEV)',
+    '5e touche : le jeu le dit au lobby, qui répond ; le mode dev est là (bouton DEV ; plus d’« Outils dev » dans la carte, V3.12)',
     (await p.evaluate(() => window.msgs.length)) === 1 &&
-      (await G(() => __g().save.dev && !!document.querySelector('#mapOpt [data-a=dev]')))
+      (await G(() => __g().save.dev && !document.querySelector('#mapOpt [data-a=dev]')))
   );
   ok('aucun message affiché', await G(() => !/débloqué|encore/.test(document.body.innerText)));
   if (SHOT) await p.screenshot({ path: OUT + 'dev-ile-reglages-dev.png' });

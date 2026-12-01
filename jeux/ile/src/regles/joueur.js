@@ -174,15 +174,15 @@ function flameShot(s, h, d, ey) {
       n++;
       hurtE(
         e,
-        dmg *
-          mult(el, e.el, e.boss, BAL.strong + s.m.strong) *
-          (e.boss ? 1 + (m.hBoss || 0) : 1) *
-          (h.wEl && h.wEl === elOf(h) ? 1 + BAL.predi : 1),
+        dmg * mult(el, e.el, e.boss, BAL.strong + s.m.strong) * (e.boss ? 1 + (m.hBoss || 0) : 1) * predOf(h),
         false,
         true
       );
-      e.burn = Math.max(e.burn, 2.5 + (m.hBurn || 0) + (el === 'feu' ? m.eBurn || 0 : 0) + bu);
-      if (bu) e.bk = Math.max(e.bk || 1, 1 + ARMK.bk * bu);
+      if (el !== NEUTRE) {
+        // V16.2 (Neutre) : le lance-flammes d'une arme neutre ne brûle pas
+        e.burn = Math.max(e.burn, 2.5 + (m.hBurn || 0) + (el === 'feu' ? m.eBurn || 0 : 0) + bu);
+        if (bu) e.bk = Math.max(e.bk || 1, 1 + ARMK.bk * bu);
+      }
       e.mk = m.hMark || 0;
       e.mark = BAL.markT;
       if (el === 'eau' || elOf(h) === 'eau') e.slow = Math.max(e.slow, 1.2 + (el === 'eau' ? m.eSlow || 0 : 0));
@@ -351,12 +351,7 @@ function heroStep(s, h, inp, dt, move) {
           l0: NP > 1 ? L0 : 0,
           q: pn > 0 ? 1 : 0,
           el,
-          dmg:
-            BAL.gun *
-            (1 + m.hDmg) *
-            (pn >= NP ? ARMK.multiK : 1) *
-            (h.wEl && h.wEl === elOf(h) ? 1 + BAL.predi : 1) *
-            (chg ? BAL.chargeK : 1), // prédilection : arme de l'élément du héros, +10 % ; tir chargé du Sniper
+          dmg: BAL.gun * (1 + m.hDmg) * (pn >= NP ? ARMK.multiK : 1) * predOf(h) * (chg ? BAL.chargeK : 1), // prédilection : arme de l'élément du héros, +10 % ; tir chargé du Sniper
           left: 1 + m.hPierce + (has('vent') ? 1 + (we === 'vent' ? m.ePierce || 0 : 0) : 0), // Vent : la balle traverse un ennemi de plus (et ePierce)
           lift: has('vent') ? BAL.ventLift + (we === 'vent' ? m.eLift || 0 : 0) : 0, // Vent : soulève les petits ennemis touchés
           ox: h.x,

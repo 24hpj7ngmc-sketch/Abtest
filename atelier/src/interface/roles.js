@@ -3,6 +3,8 @@
 // ELS reste la liste des cinq éléments de la campagne ; HEROS en compte six.
 EL.bois.n = 'Nature';
 EL.vent = { n: 'Vent', c: '#8fe6dc', hero: 'Zéphyr' };
+// V16.2 (Neutre) : la clé 'neutre' (héros et armes sans élément) ; jamais une clé de héros (ni HEROS, ni ELS), pas de champ hero
+EL.neutre = { n: 'Neutre', c: '#a3a3ad' };
 KIT.vent = { skill: 'Bond', ult: 'Tir perçant', tag: 'Tireur · Bond · Tir perçant' };
 const HEROS = ELS.concat('vent'),
   ROLE = { terre: 'Tank', bois: 'Combattant', elec: 'Assassin', feu: 'Mage', eau: 'Support', vent: 'Tireur' },

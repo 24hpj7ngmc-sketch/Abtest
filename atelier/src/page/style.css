@@ -1160,6 +1160,68 @@ button:focus-visible {
     0 0 0 2px var(--c),
     0 0 14px color-mix(in srgb, var(--c) 55%, transparent);
 }
+/* V16.2 : le Hall des éléments, haut du panneau : onglets Héros / Armes, héros ou armes possédés, sept pastilles (Neutre et les six éléments) */
+.elemrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+#elemSev {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+#elemSev .ech {
+  border: 1px solid var(--c);
+  border-radius: 10px;
+  background: var(--panel-solid);
+  color: var(--c);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 52px;
+  justify-content: center;
+  touch-action: manipulation;
+}
+#elemSev .ech b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+}
+#elemSev .ech small {
+  color: var(--mute);
+  font-size: 11px;
+}
+#elemSev .ech.sel {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 2px var(--c) inset;
+}
+#elemSev .ech.sel small {
+  color: var(--gold);
+  font-weight: 700;
+}
+#elemSev .ech.lock {
+  border-style: dashed;
+  color: var(--mute);
+}
+#elemSev .ech.lock svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+#elemSev .ech .solid {
+  padding: 4px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 /* une pastille d'élément scellé (Hall des héros, salle d'armes, portails) : grisée, son cadenas */
 .tchip.lock {
   opacity: 0.55;

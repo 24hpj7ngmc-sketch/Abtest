@@ -3,7 +3,7 @@
 // DernierToit, qui ouvre le jeu dans un cadre par-dessus l'île (contrat : dt/LOBBY.md). Ici : le panneau du portail (héros, arme, ce qu'on emporte), la conversion de ce que le lobby
 // apporte en « bonus », la pause du lobby pendant la partie (frame() ne fait plus rien, le son est suspendu), les récompenses à chaque partie finie, et le retour devant le portail.
 // Le lobby ne touche jamais à la sauvegarde de Dernier Toit (localStorage « dernier-toit-v1 »).
-// la photo d'une arme, encadrée à la couleur de son élément (V12.7 : celui qu'on a choisi pour elle, sinon celui du héros joué)
+// la photo d'une arme, encadrée à la couleur de son élément (celui qu'on a acheté et choisi pour elle, sinon le gris neutre : V16.2)
 const wPic = w =>
   WPHOTO[w] ? `<img class="wpic" src="${WPHOTO[w]}" alt="" style="--ec:${elc(wEl(w))}" title="${EL[wEl(w)].n}">` : '';
 // TR : la visite en cours (héros, arme, jour de départ, gains cumulés)
@@ -173,11 +173,18 @@ function toitGo(el) {
         bonus,
         role: ROLE[el],
         elementArme: wEl(w, el),
+        // V16.2 (Neutre, contrat §3) : l'élément porté par chacune de tes armes (neutre possible) ; en partie, changer d'arme change l'élément des balles
+        elementsArmes: A.reduce((o, a) => ((o[a] = wEl(a, el)), o), {}),
         // V14.1 (Dernier Toit V5.x) : les armes que le joueur possède, les seules qu'il peut prendre en main sur le toit
         armes: A.slice(),
         devOk: save.devOk === true,
+        // V16.1 : le mode dev allumé ou éteint (la carte de Dernier Toit n'a plus de ligne « Mode dev »)
+        dev: save.dev === true && save.devOk === true,
         // V15.1 : le saut auto (réglage de la carte du lobby, oui au départ)
         sautAuto: save.aj === true,
+        // V16.1 : les autres réglages généraux (onglet Paramètres, les mêmes partout) : le son et la vitesse de la caméra
+        son: save.snd !== false,
+        camera: CARTEMENU.camera(save.cam),
         voie: voieOf(el) ? { id: voieOf(el), nom: VOIES[el][voieOf(el)].n } : null
       },
       net.room ? { multi: { nom: LN.nm, depuis: LN.tt, max: dnMax() } } : {}
@@ -197,7 +204,9 @@ function toitGo(el) {
       fin: toitFin,
       retour: toitBack,
       // V15.3 : les 5 touches sur le numéro de version, faites dans les réglages de la carte du jeu
-      dev: () => devBascule()
+      dev: () => devBascule(),
+      // V16.1 : un réglage général changé dans l'onglet Paramètres de Dernier Toit (son, saut auto, caméra) : le lobby le garde pour tous les jeux
+      reglages: toitRegl
     }
   );
   clearTimeout(toitT);
@@ -320,8 +329,17 @@ function toitFin(m) {
   persist();
 }
 // « Retour au lobby » : le cadre est déjà retiré ; le lobby reprend devant le portail, avec ce qui a été gagné
+// V16.1 : { son, sautAuto, camera } (seulement les booléens et les vitesses connues)
+function toitRegl(m) {
+  if (!m || typeof m !== 'object') return;
+  if (typeof m.son === 'boolean') save.snd = m.son;
+  if (typeof m.sautAuto === 'boolean') save.aj = m.sautAuto;
+  if (m.camera !== undefined) save.cam = CARTEMENU.camera(m.camera);
+  persist();
+}
 function toitBack() {
   SND.hold(false);
+  SND.set(save.snd !== false);
   clearTimeout(toitT);
   toitSos(false);
   const T = TR;

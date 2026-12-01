@@ -3,7 +3,7 @@
 function turn(dx, dy) {
   if (!sim) return;
   const h = sim.hero,
-    k = 0.0055 / Math.pow(aimZoom(), 0.8);
+    k = (0.0055 * save.cam) / Math.pow(aimZoom(), 0.8); // V3.12 : × le réglage « Caméra » (onglet Paramètres)
   h.yaw -= dx * k;
   h.pitch = Math.max(-1.3, Math.min(1.3, h.pitch - dy * k));
 } // en visée la caméra tourne moins vite, à proportion du zoom

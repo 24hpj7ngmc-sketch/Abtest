@@ -2,6 +2,7 @@
 #   @sim … @/sim : les règles de L'Île des Cinq, testables hors navigateur (les bancs de simulation lisent ce qu'il y a entre les deux)
 #   @ouvre … @ferme : la fonction qui enferme tout le reste de la page
 #   @gfx : l'atelier 3D (gfx/kit.js, gfx/models/*.js, puis dt/mains.js et dt/photos.js venus de Dernier Toit)
+# interface/carte-menu.js (V3.12) : copie du menu commun de la grande carte (CARTEMENU, atelier/commun/carte-menu.js, refaite par communs.sh), avant base.js qui lit CARTEMENU.camera.
 # L'ordre compte : un fichier peut se servir de ce qui est déclaré au-dessus de lui dès son chargement.
 @sim
 interface/marche.js
@@ -23,6 +24,7 @@ regles/auto.js
 regles/reseau.js
 @/sim
 @ouvre
+interface/carte-menu.js
 interface/base.js
 interface/ath.js
 interface/armes.js

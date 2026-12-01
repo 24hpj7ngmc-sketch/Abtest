@@ -200,6 +200,7 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
   await place(0, -7);
   await p.evaluate(() => openMap());
   await p.waitForTimeout(200);
+  await p.evaluate(() => document.querySelector('#mapOpt [data-onglet=zone]').click()); // V7.0 : « Règles » est dans l'onglet Partie
   const ligne = await p.$('#mapOpt button:has-text("Règles")');
   T('grande carte : une ligne « Règles »', !!ligne);
   if (ligne) {
@@ -237,7 +238,7 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
   await p.tap2('#guX');
   await p.evaluate(() => __dt.startDay(__dt.S));
   await p.waitForTimeout(300);
-    await p.evaluate(() => rulesOpen('jeu'));
+  await p.evaluate(() => rulesOpen('jeu'));
   await p.waitForTimeout(300);
   T('… mais plus de tuto (le jour est lancé)', (await vis('#guideV')) && !(await vis('#guA')));
   await p.tap2('#guX');
@@ -267,7 +268,10 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
   await p.waitForTimeout(500);
   T('Ils arrivent : pas de Guide', !(await p.evaluate(() => G.guide.visible || G.guideLab.visible)));
   T('Ils arrivent : pas de bouton « Règles »', !(await p.$('#bRules')));
-  await p.evaluate(() => openMap());
+  await p.evaluate(() => {
+    openMap();
+    document.querySelector('#mapOpt [data-onglet=zone]').click();
+  });
   T('Ils arrivent : pas de ligne « Règles » sur la carte', !(await p.$('#mapOpt button:has-text("Règles")')));
   await p.evaluate(() => (document.getElementById('mapV').hidden = true));
   await ctx.close();

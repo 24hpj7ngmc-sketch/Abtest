@@ -48,7 +48,7 @@ const fs = require('fs');
   await p.goto('file://' + hote);
   T(
     'le lobby charge le pont',
-    await p.evaluate(() => typeof DernierToit === 'object' && DernierToit.version === 'V6.9' && !DernierToit.ouvert)
+    await p.evaluate(() => typeof DernierToit === 'object' && DernierToit.version === 'V7.1' && !DernierToit.ouvert)
   );
 
   // une partie : Roc (terre, +50 vie), fusil à pompe, dégâts ×2, +20 vie, recharge ×0,5, encoche à gauche
@@ -130,6 +130,7 @@ const fs = require('fs');
   });
   await p.waitForTimeout(200);
   const abandon = await f.evaluate(() => {
+    document.querySelector('#mapOpt [data-onglet=zone]').click(); // V7.0 : « Abandonner » est dans l'onglet Partie
     const bt = [...document.querySelectorAll('#mapV button')].find(x => x.textContent.includes('Abandonner'));
     if (!bt) return false;
     bt.click();

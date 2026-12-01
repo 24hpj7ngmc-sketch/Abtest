@@ -108,7 +108,8 @@ function flameShoot(S, W) {
     if (l > R + T.r || l < 0.05 || (vx * d[0] + vy * d[1] + vz * d[2]) / l < cosCone) return;
     if (rayWall(o[0], o[1], o[2], vx / l, vy / l, vz / l, l) < l - T.r - 0.1) return;
     nHit++;
-    Z.burn[i] = Math.max(Z.burn[i], 2.5);
+    // V16.2 (Neutre) : un lance-flammes neutre ne brûle pas (aucun effet d'élément)
+    if (S.elArme !== 'neutre') Z.burn[i] = Math.max(Z.burn[i], 2.5);
     const dg = P.rDmg * W.dmg * predilK(S);
     if (S.hero) heroOnHit(S, i, dg, Z.x[i], Z.y[i] + 1, Z.z[i]);
     if (hurtZ(S, i, dg, 'p')) kill = true;

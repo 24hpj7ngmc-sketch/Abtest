@@ -43,8 +43,8 @@ function snap(s) {
     cT: s.cT === undefined ? -1 : r1(s.cT), // vue du ciel : secondes avant la vague (-1 = pas de chrono), joueurs prêts / présents
     cR: s.cR || 0,
     cN: s.cN || 1,
-    sm: s.storms.map(st => [Math.round(st.x), Math.round(st.z), st.r || BAL.stormR, ELS.indexOf(st.el || 'elec')]),
-    hz: s.zones.filter(q => q.hero).map(q => [r1(q.x), r1(q.z), q.r, ELS.indexOf(q.el), r1(q.t), r1(q.pw || 1)]),
+    sm: s.storms.map(st => [Math.round(st.x), Math.round(st.z), st.r || BAL.stormR, ELV.indexOf(st.el || 'elec')]),
+    hz: s.zones.filter(q => q.hero).map(q => [r1(q.x), r1(q.z), q.r, ELV.indexOf(q.el), r1(q.t), r1(q.pw || 1)]),
     ob: s.obj
       ? s.obj.k === 'bomb'
         ? ['b', s.obj.id, s.obj.path]
@@ -105,7 +105,7 @@ function snap(s) {
           TKEYS.indexOf(t.type),
           Math.round(t.x * 10),
           Math.round(t.z * 10),
-          t.els.map(e => ELS.indexOf(e)).join(''),
+          t.els.map(e => ELV.indexOf(e)).join(''),
           (t.auto ? 1 : 0) | (Math.round((t.wy || 0) / WALLH) << 1) | (t.tmpT !== undefined ? 8 : 0) | (t.sum ? 16 : 0),
           t.maxHp ? Math.max(1, Math.round((100 * t.hp) / t.maxHp)) : '',
           t.mm ? Math.round((100 * t.mh) / t.mm) : ''
@@ -121,7 +121,7 @@ function snap(s) {
           Math.round(q.x * 10),
           Math.round(q.z * 10),
           TKEYS.indexOf(q.type),
-          q.els.map(e => ELS.indexOf(e)).join(''),
+          q.els.map(e => ELV.indexOf(e)).join(''),
           Math.round((q.wy || 0) / WALLH),
           q.auto ? 1 : 0
         ].join(',')
@@ -176,10 +176,10 @@ function applySnap(s, o) {
   s.cN = Math.max(1, Math.min(16, num(o.cN, 1) | 0));
   if (Array.isArray(o.hz))
     for (const v of o.hz.slice(0, 6))
-      if (Array.isArray(v) && ELS[v[3]] && [v[0], v[1], v[2], v[4]].every(Number.isFinite)) {
-        zoneAdd(s, v[0], v[1], Math.min(12, v[2]), ELS[v[3]], Math.min(30, v[4]));
+      if (Array.isArray(v) && ELV[v[3]] && [v[0], v[1], v[2], v[4]].every(Number.isFinite)) {
+        zoneAdd(s, v[0], v[1], Math.min(12, v[2]), ELV[v[3]], Math.min(30, v[4]));
         for (const q of s.zones)
-          if (q.el === ELS[v[3]] && Math.hypot(q.x - v[0], q.z - v[1]) < 1.6) {
+          if (q.el === ELV[v[3]] && Math.hypot(q.x - v[0], q.z - v[1]) < 1.6) {
             q.t = Math.min(q.t, v[4] + 0.5);
             q.pw = num(v[5], 1);
           }
@@ -204,7 +204,7 @@ function applySnap(s, o) {
           z: v[1],
           r: Number.isFinite(v[2]) ? Math.min(40, v[2]) : BAL.stormR,
           // l'élément du lanceur (4e valeur) ; absent ou douteux : Élec, comme avant
-          el: (Number.isInteger(v[3]) && ELS[v[3]]) || 'elec',
+          el: (Number.isInteger(v[3]) && ELV[v[3]]) || 'elec',
           t: 1,
           zap: 9
         }))
@@ -408,7 +408,7 @@ function applySnap(s, o) {
       const id = +r[0],
         els = String(r[4] || '')
           .split('')
-          .map(c => ELS[+c])
+          .map(c => ELV[+c])
           .filter(Boolean)
           .slice(0, MAXEL * MAXLV);
       const t = ot[id] || { id, type: TKEYS[+r[1]], x: +r[2] / 10, z: +r[3] / 10, els: [], cd: 0.4, aim: 0 };
@@ -439,7 +439,7 @@ function applySnap(s, o) {
       type: TKEYS[+r[3]],
       els: String(r[4] || '')
         .split('')
-        .map(c => ELS[+c])
+        .map(c => ELV[+c])
         .filter(Boolean)
         .slice(0, MAXEL * MAXLV),
       wy: (+r[5] | 0) * WALLH,

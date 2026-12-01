@@ -2,8 +2,13 @@
 // SIX ÉLÉMENTS ET SIX RÔLES. Un héros garde sa clé, qui est aussi son élément de prédilection ;
 // « bois » s'affiche « Nature ». `role` : la famille du héros, façon LoL.
 const ELS = ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'];
-// l'élément d'un héros = l'élément choisi au Hall (h.ce, une des six clés) ; sans choix (ou valeur douteuse), la clé du héros. La clé h.el reste son identité (kit, voies, nom, modèle).
-const elOf = h => (h && ELS.includes(h.ce) ? h.ce : h.el);
+// V16.2 (Neutre) : 'neutre' n'est PAS dans ELS (ELS = les six héros et les ennemis : ni faiblesse, ni effet, ni boucle) ; ELV = ELS + neutre, pour les tables de couleurs, de matières et le codage réseau (neutre au rang 6).
+const NEUTRE = 'neutre',
+  ELV = ELS.concat(NEUTRE);
+// l'élément d'un héros = l'élément choisi au Hall (h.ce, une des six clés, ou 'neutre') ; sans choix (ou valeur douteuse), la clé du héros. La clé h.el reste son identité (kit, voies, nom, modèle).
+const elOf = h => (h && ELV.includes(h.ce) ? h.ce : h.el);
+// V16.2 (Neutre) : prédilection (+10 %) = arme de l'élément du héros, jamais en neutre
+const predOf = h => (h.wEl && h.wEl === elOf(h) && h.wEl !== NEUTRE ? 1 + BAL.predi : 1);
 // les deux voies de chaque héros (noms du lobby) : 'a' et 'b' ; le jeu les lit dans opts.voie
 const VOIEN = {
   terre: { a: 'Gardien', b: 'Avant-garde' },
@@ -19,7 +24,8 @@ const EL = {
   bois: { n: 'Nature', c: '#5fd068', hero: 'Sylve', role: 'Combattant' },
   terre: { n: 'Terre', c: '#cf9a5c', hero: 'Roc', role: 'Tank' },
   elec: { n: 'Élec', c: '#ffd93b', hero: 'Volt', role: 'Assassin' },
-  vent: { n: 'Vent', c: '#8fe6dc', hero: 'Zéphyr', role: 'Tireur' }
+  vent: { n: 'Vent', c: '#8fe6dc', hero: 'Zéphyr', role: 'Tireur' },
+  neutre: { n: 'Neutre', c: '#a3a3ad' } // V16.2 (Neutre) : ni héros ni rôle (jamais une clé de héros)
 };
 // La boucle des faiblesses, à six : Eau éteint le Feu, Feu brûle la Nature, Nature brise le Vent, Vent érode la Terre, Terre absorbe l'Élec, Élec électrocute l'Eau.
 // ×1,5 contre l'élément battu (BAL.strong, plus l'arbre du marchand), ×0,75 contre celui qui nous bat (×0,5 contre un boss), ×1 sinon, même élément compris.

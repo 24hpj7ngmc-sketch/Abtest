@@ -259,32 +259,36 @@ const path = require('path');
   });
   ok('une arme sans assez d’or : « Il te manque 1 or céleste », rien retiré ; avec 300 : achetée', !r.a && /Il te manque 1 or céleste/.test(r.t) && r.b && r.or === 0, r);
 
-  // ---------------------------------------------------------------- les achats : éléments (une place par évolution)
+  // ---------------------------------------------------------------- les achats : éléments (V16.2 Neutre : plus de place ; un élément s'achète pour UN héros ou UNE arme, la maîtrise ne débloque rien)
   r = await G(() => {
     const g = __g(),
       T = () => document.getElementById('toast').textContent;
     g.save.ma = { feu: 0, eau: 0, bois: 0, terre: 0, elec: 0, vent: 0 };
+    g.save.hek = {};
+    g.save.wek = {};
+    g.save.hel = {};
+    g.save.wel = {};
     g.save.gold = 5000;
-    g.save.evo = 1;
-    const a = g.elemBuy('feu'),
+    g.save.evo = 1; // aucune place demandée, même à l'évolution 1
+    const hw0 = g.save.hwAll;
+    g.save.hwAll = 1; // héros et armes à soi (ce n'est pas l'objet ici)
+    const a = g.elBuyH('feu', 'feu'),
       g1 = g.save.gold,
-      b = g.elemBuy('eau'),
-      t = T(),
-      sans = { b, or: g.save.gold === g1, ma: g.save.ma.eau, t },
-      niv2 = g.elemBuy('feu'), // monter la maîtrise d'un élément déjà ouvert ne demande pas de place
-      g2 = g.save.gold;
-    g.save.evo = 2;
-    const c = g.elemBuy('eau'),
-      d = g.elemBuy('bois'),
-      t2 = T();
-    return { a, g1, sans, niv2, g2, c, d, t2, ouverts: g.HEROS.filter(g.elOk).join(), ma: JSON.stringify(g.save.ma) };
+      b = g.elBuyH('feu', 'eau'), // un second élément pour le même héros : pas de place à attendre
+      g2 = g.save.gold,
+      c = g.elBuyW('pistolet', 'bois'),
+      m1 = g.elemBuy('eau'), // la maîtrise niveau 1 coûte le même prix et ne débloque rien
+      g3 = g.save.gold,
+      m2 = g.elemBuy('eau');
+    g.save.hwAll = hw0;
+    return { a, g1, b, g2, c, m1, g3, m2, g4: g.save.gold, ma: g.save.ma.eau, porte: g.elH('feu'), wporte: g.wEl('pistolet'), autre: g.elH('terre'), t: T() };
   });
   ok(
-    'éléments à l’évolution 1 : un seul se débloque (300 or) ; un second est refusé sans place ; monter la maîtrise de l’élément ouvert (150 or) n’en demande pas',
-    r.a && r.g1 === 4700 && !r.sans.b && r.sans.or && r.sans.ma === 0 && /Pas de place.*évolution 2/.test(r.sans.t) && r.niv2 && r.g2 === 4550,
+    'éléments à l’évolution 1 : plus de place demandée, 300 or chacun (Feu puis Eau pour Braise, Bois pour le pistolet), l’élément acheté est porté',
+    r.a && r.g1 === 4700 && r.b && r.g2 === 4400 && r.c && r.porte === 'eau' && r.wporte === 'bois' && r.autre === 'neutre',
     r
   );
-  ok('à l’évolution 2 : le second se débloque, le troisième est refusé', r.c && !r.d && /Pas de place.*évolution 3/.test(r.t2) && r.ouverts === 'feu,eau', r);
+  ok('la maîtrise ne débloque rien et ne demande pas de place : niveau 1 à 300 or, niveau 2 à 150 or', r.m1 && r.g3 === 3800 && r.m2 && r.g4 === 3650 && r.ma === 2, r);
 
   // ---------------------------------------------------------------- les panneaux : Hall des héros
   r = await G(() => {
@@ -549,8 +553,8 @@ const path = require('path');
     };
   });
   ok(
-    'le Guide : un sujet « Débloquer » avec la règle en une phrase (400 à 3 600 or, 300 à 2 800 or, 300 or), « Tu en possèdes 2 sur 6 » aux sujets Héros et Armes',
-    /Chaque évolution de l’île ouvre une place de plus dans chaque bâtiment/.test(r.d) && r.egal && /400, 900, 1600, 2500, 3600/.test(r.d) && /300, 700, 1200, 1900, 2800/.test(r.d) && r.six && r.armes,
+    'le Guide : un sujet « Débloquer » avec la règle en une phrase (400 à 3 600 or, 300 à 2 800 or, 300 or par élément acheté pour un héros ou une arme), « Tu en possèdes 2 sur 6 » aux sujets Héros et Armes',
+    /Chaque évolution de l’île ouvre une place de plus de héros et d’armes/.test(r.d) && r.egal && /400, 900, 1600, 2500, 3600/.test(r.d) && /300, 700, 1200, 1900, 2800/.test(r.d) && r.six && r.armes,
     r
   );
   await p.close();

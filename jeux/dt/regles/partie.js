@@ -123,7 +123,7 @@ function newRun(save, startDay, seed) {
     // héros (mode fuite seulement) ; decoy : le leurre posé ; ult : charge de l'ultime (0 à 1) ; recharges du missile, du leurre, de la frappe
     hero: save.mode === 'out' ? (HEROS[save.hero] ? save.hero : 'feu') : null,
     // V5.2 : l'élément choisi du héros (lobby), sinon sa clé
-    elHeros: save.mode !== 'out' ? null : ELKEYS.includes(elHerosLobby) ? elHerosLobby : HEROS[save.hero] ? save.hero : 'feu',
+    elHeros: save.mode !== 'out' ? null : ELOK.includes(elHerosLobby) ? elHerosLobby : HEROS[save.hero] ? save.hero : 'feu',
     decoy: null,
     ult: 0,
     misCd: 0,
@@ -163,15 +163,18 @@ function newRun(save, startDay, seed) {
     elArme:
       save.mode !== 'out'
         ? null
-        : ELKEYS.includes(elementArmeLobby)
-          ? elementArmeLobby
-          : ELKEYS.includes(save.elArme)
-            ? save.elArme
-            : ELKEYS.includes(elHerosLobby)
-              ? elHerosLobby
-              : HEROS[save.hero]
-                ? save.hero
-                : 'feu',
+        : // V16.2 (Neutre) : l'élément propre à l'arme de départ (opts.elementsArmes), puis ceux d'avant ; neutre est permis (ELOK) pour le lobby
+          elArmeDe(WEAP[save.weap] ? save.weap : 'fusil')
+          ? elArmeDe(WEAP[save.weap] ? save.weap : 'fusil')
+          : ELOK.includes(elementArmeLobby)
+            ? elementArmeLobby
+            : ELKEYS.includes(save.elArme)
+              ? save.elArme
+              : ELOK.includes(elHerosLobby)
+                ? elHerosLobby
+                : HEROS[save.hero]
+                  ? save.hero
+                  : 'feu',
     // V4.9 : la voie du héros (lobby) ; teintT : quand l'ultime teinté pourra de nouveau marquer chaque zombie (voies.js) ; ultEl : l'élément
     // qui teinte ce qui frappe en ce moment
     voie: save.mode === 'out' && HEROS[save.hero] && (voieLobby === 'a' || voieLobby === 'b') ? voieLobby : null,

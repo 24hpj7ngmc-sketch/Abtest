@@ -28,7 +28,7 @@ const {chromium}=require('playwright');const path=require('path');
  await p.locator('#guX').evaluate(e=>e.click());
  // V3.4 : les options de la partie n'ont plus Boutique du marchand, Marchand d'esclaves ni Règles du jeu (ils restent dans la barre d'en haut et la vue du ciel) ; pas d'Outils dev hors mode dev
  await p.locator('#mini').tap();await W(300);
- const oc=await G(()=>({t:document.getElementById('mapOpt').innerText.replace(/\s+/g,' '),a:[...document.querySelectorAll('#mapOpt [data-a]')].map(b=>b.dataset.a).join(',')}));
+ const lis=()=>G(()=>({t:document.getElementById('mapOpt').innerText.replace(/\s+/g,' '),a:[...document.querySelectorAll('#mapOpt [data-a]')].map(b=>b.dataset.a).join(',')}));await p.locator('#mapOpt [data-onglet=param]').evaluate(e=>e.click());await W(100);const o1=await lis();await p.locator('#mapOpt [data-a=retour]').evaluate(e=>e.click());await W(100);await p.locator('#mapOpt [data-onglet=zone]').evaluate(e=>e.click());await W(100);const o2=await lis();const oc={t:o1.t+' | '+o2.t,a:o1.a+','+o2.a}; // V3.12 : Saut auto dans Paramètres, Abandonner dans Partie
  ok('options de la partie : plus de boutique, d\'esclaves ni de règles ; pas d\'outils dev ; Saut auto, Abandonner restent',!/Boutique du marchand|Marchand d.esclaves|Règles du jeu/.test(oc.t)&&!/\b(grid|hire|rules|dev)\b/.test(oc.a)&&/aj/.test(oc.a)&&/quit/.test(oc.a),oc);
  await p.locator('#mapOpt [data-a=close]').evaluate(e=>e.click());await W(100);
   console.log('ratés',bad,'· erreurs',errs.length);console.log(errs.slice(0,8).join('\n'));await b.close();process.exit(bad?1:0);})();

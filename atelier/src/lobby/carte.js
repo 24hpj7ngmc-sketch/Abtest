@@ -190,13 +190,8 @@ function lobBig() {
 // V15.0 : le mode dev est caché ; 5 touches rapides sur le numéro de version le montrent, 5 autres le cachent.
 // V15.3 : une vraie zone à toucher (pointerdown, 44 px), fenêtre de 4 s, AUCUN message (le secret reste secret) : le bouton DEV qui apparaît sous la mini-carte est le seul retour.
 // Débloquer allume aussi le mode dev ; le même geste marche depuis les réglages des jeux (message `devBascule`, devPousse leur répond).
-let devTaps = [];
+// (les 5 touches en 4 s sont comptées par le menu commun, CARTEMENU : il appelle devSecret à la cinquième)
 function devSecret() {
-  const t = performance.now();
-  devTaps = devTaps.filter(x => t - x < 4000);
-  devTaps.push(t);
-  if (devTaps.length < 5) return;
-  devTaps = [];
   devBascule();
   lobMapDraw();
 }
@@ -216,63 +211,101 @@ function devPousse() {
     if (typeof DernierToit === 'object' && DernierToit.ouvert && DernierToit.dev) DernierToit.dev(save.devOk === true);
   } catch (_) {}
 }
+// V16.1 (demande de Frédéric) : le menu de la carte est le menu commun (CARTEMENU, commun/carte-menu.js) : trois lignes comme avant, chacune ouvre sa page :
+// « Paramètres » (les réglages généraux, les mêmes dans tous les jeux : Son, Saut auto, Caméra ; en bas le numéro de version, et son secret),
+// « Lobby » (ce qui ne regarde que l'île : Tout ranger, Village d'exemple), « Multi » (le salon et les joueurs).
+// Plus de « Mode dev » ni d'« Outils dev » ici : le bouton DEV sous la mini-carte ouvre les outils (l'établi de la Maison garde son interrupteur).
+let lobOng = ''; // '' = l'accueil du menu (les lignes Paramètres, Lobby, Multi), sinon la page ouverte
 function lobMapDraw() {
-  const act = save.vil.filter(B => CAT[B.t].act).length;
-  $('mapOpt').innerHTML =
-    `<h2>Île céleste</h2><p>Évolution ${save.evo || 1} / 6 · ${act} bâtiment${act > 1 ? 's' : ''}</p>
-    <button class="verb" id="mapVer" type="button">V@VERSION@</button>
-    <button class="ob" data-a="snd"><span>Son</span><b>${save.snd === false ? 'coupé' : 'activé'}</b></button>
-    <button class="ob" data-a="aj"><span>Saut auto</span><b>${save.aj ? 'oui' : 'non'}</b></button>
-    ${save.devOk ? `<button class="ob" data-a="devm"><span>Mode dev</span><b>${save.dev ? 'activé' : 'désactivé'}</b></button>` : ''}
-    <button class="ob" data-a="net"><span>Multi</span><b>${netLine()}</b></button>
-    <button class="ob" data-a="crew"><span>Crew et îles</span><b>${crewLine()}</b></button>
-    ${
-      VISIT.on
-        ? ''
-        : `<button class="ob" data-a="!clear"><span>${LB.arm === 'clear' ? 'Confirmer : tout ranger' : 'Tout ranger'}</span><b>${save.vil.length} bât.</b></button>
-    <button class="ob" data-a="!demo"><span>${LB.arm === 'demo' ? 'Confirmer : remplace tout' : 'Village d’exemple'}</span></button>`
-    }
-    ${save.dev && !VISIT.on ? '<button class="ob" data-a="dev"><span>Outils dev</span></button>' : ''}
-    <button class="solid" data-a="close">Reprendre</button>`;
-  $('mapVer').addEventListener('pointerdown', e => {
-    e.preventDefault();
-    devSecret();
-  });
-  $('mapOpt')
-    .querySelectorAll('button:not(.verb)')
-    .forEach(
-      b =>
-        (b.onclick = () => {
-          const a = b.dataset.a;
-          if (a[0] === '!') lobSousChoix(a);
-          else if (a === 'snd') sndToggle();
-          else if (a === 'aj') {
-            save.aj = !save.aj;
-            persist();
-          } else if (a === 'devm') {
-            devToggle();
-            lobSync();
-          } else if (a === 'dev') {
-            $('mapV').hidden = true;
-            $('lDevP').hidden = false;
-            ldevDraw();
-            return;
-          } else if (a === 'crew') {
-            $('mapV').hidden = true;
-            crewOpen();
-            return;
-          } else if (a === 'net') {
-            $('mapV').hidden = true;
-            netOpen();
-            return;
-          } else if (a === 'close') {
-            $('mapV').hidden = true;
-            LB.arm = '';
-            return;
+  const act = save.vil.filter(B => CAT[B.t].act).length,
+    zone = VISIT.on
+      ? [{ note: 'Tu visites une autre île : rien à régler ici.' }]
+      : [
+          {
+            id: '!clear',
+            nom: LB.arm === 'clear' ? 'Confirmer : tout ranger' : 'Tout ranger',
+            val: save.vil.length + ' bât.',
+            fait: () => lobSousChoix('!clear')
+          },
+          {
+            id: '!demo',
+            nom: LB.arm === 'demo' ? 'Confirmer : remplace tout' : 'Village d’exemple',
+            fait: () => lobSousChoix('!demo')
           }
-          lobMapDraw();
+        ],
+    moi = lobJoueurs();
+  CARTEMENU.dessiner($('mapOpt'), {
+    titre: 'Île céleste',
+    sous: 'Évolution ' + (save.evo || 1) + ' / 6 · ' + act + ' bâtiment' + (act > 1 ? 's' : ''),
+    actif: lobOng,
+    onglets: [
+      {
+        id: 'param',
+        nom: 'Paramètres',
+        lignes: CARTEMENU.generaux({
+          son: [() => save.snd !== false, () => sndToggle()],
+          sautAuto: [
+            () => save.aj === true,
+            v => {
+              save.aj = v;
+              persist();
+            }
+          ],
+          camera: [
+            () => CARTEMENU.camera(save.cam),
+            v => {
+              save.cam = v;
+              persist();
+            }
+          ]
         })
-    );
+      },
+      { id: 'zone', nom: 'Lobby', lignes: zone },
+      {
+        id: 'multi',
+        nom: 'Multi',
+        resume: netLine(),
+        lignes: [
+          {
+            id: 'net',
+            nom: 'Salon',
+            val: netLine(),
+            fait: () => {
+              $('mapV').hidden = true;
+              netOpen();
+              return false;
+            }
+          },
+          {
+            id: 'crew',
+            nom: 'Crew et îles',
+            val: crewLine(),
+            fait: () => {
+              $('mapV').hidden = true;
+              crewOpen();
+              return false;
+            }
+          }
+        ].concat(
+          CARTEMENU.joueurs(
+            moi.map(q => ({ nom: q.nom, couleur: q.couleur, moi: !!q.moi })),
+            moi.length < 2 ? 'Personne d’autre sur l’île pour l’instant.' : ''
+          )
+        )
+      }
+    ],
+    choisir: id => {
+      lobOng = id;
+      LB.arm = '';
+      lobMapDraw();
+    },
+    fermer: () => {
+      $('mapV').hidden = true;
+      LB.arm = '';
+    },
+    apres: () => lobMapDraw(),
+    version: { texte: 'V@VERSION@', secret: devSecret }
+  });
 }
 function lobMapOpen(e) {
   if (e) e.preventDefault();
@@ -280,6 +313,7 @@ function lobMapOpen(e) {
   lGuard = performance.now() + 450;
   $('lDevP').hidden = true;
   $('mapV').hidden = false;
+  lobOng = ''; // la carte s'ouvre toujours sur l'accueil du menu
   lobMapDraw();
   lobBig();
   SND.play('tick');

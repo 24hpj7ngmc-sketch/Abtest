@@ -4,8 +4,8 @@ const mapC = $('mapC'),
   mapG = mapC.getContext('2d'),
   ov = () => !$('tree').hidden || !$('mapV').hidden || !$('hireV').hidden || !$('arsV').hidden || !$('armV').hidden;
 let optSig = '',
-  verTaps = [],
-  quitArm = false;
+  quitArm = false,
+  ileOng = ''; // V3.12 : la page ouverte du menu commun ('' = l'accueil : les lignes Paramètres, Partie, Multi) ; la carte s'ouvre toujours sur l'accueil
 function quitGame() {
   running = false;
   placing = false;
@@ -14,62 +14,149 @@ function quitGame() {
   FK.on = false;
   versLobby({ ile: 'retour' });
 }
+// toucher la mini-carte : la grande carte et son menu, ouvert sur l'accueil
+function optOuvre() {
+  if (!running) return;
+  quitArm = false;
+  placing = false;
+  ileOng = '';
+  $('mapV').hidden = false;
+  drawOpt(true);
+}
+// V3.12 (lobby V16.1, demande de Frédéric) : le menu commun de la grande carte (CARTEMENU, interface/carte-menu.js, copie de l'original du lobby).
+// « Paramètres » : les réglages généraux, les mêmes partout (Son, Saut auto, Caméra), gardés par le lobby (persist) ; en bas le numéro de version (secret du mode dev).
+// « Partie » : ce qui ne regarde que L'Île des Cinq (défenses auto en mode normal, Abandonner). « Multi » : les joueurs de la partie (le multi se règle au lobby).
+// Plus de ligne « Outils dev » : le bouton DEV sous la mini-carte les ouvre.
 function drawOpt(force) {
   const nm = sim.mode === 'normal',
     na = sim.towers.filter(t => t.auto).length,
-    sig = [sim.mode, sim.autoNew, na, sim.towers.length, sim.wave, net.n, quitArm, save.dev].join();
+    J = ileOng === 'multi' ? joueursListe() : [],
+    sig = [
+      ileOng,
+      sim.mode,
+      sim.autoNew,
+      na,
+      sim.towers.length,
+      sim.wave,
+      net.n,
+      quitArm,
+      save.snd,
+      save.aj,
+      save.cam,
+      J.map(q => q.nom + q.couleur).join()
+    ].join();
   if (sig === optSig && !force) return;
   optSig = sig;
-  $('mapOpt').innerHTML =
-    `<div class="optTop"><h2>Options de la partie</h2><button class="solid" data-a="close">Reprendre</button></div><p>Vague ${sim.wave}/${sim.maxW} · ${MODES[sim.mode]}${net.n > 1 ? ' · ' + net.n + ' joueurs' : ''}</p>` +
-    (nm
-      ? `<button class="ob" data-a="an"><span>Nouvelles défenses auto</span><b>${sim.autoNew ? 'oui' : 'non'}</b></button>
-      <div class="ob2"><span>Défenses en auto : ${na} sur ${sim.towers.length}</span><div><button class="ob" data-a="a1">Tout en auto</button><button class="ob" data-a="a0">Tout en manuel</button></div></div>`
-      : '') +
-    `<button class="ob" data-a="aj"><span>Saut auto</span><b>${save.aj ? 'oui' : 'non'}</b></button>
-      ${save.dev ? '<button class="ob" data-a="dev"><span>Outils dev</span></button>' : ''}
-      <button class="ob warn" data-a="quit"><span>${quitArm ? 'Appuie encore pour confirmer' : 'Abandonner la partie'}</span></button><button class="verb" id="mapVer" type="button">V@VERSION@</button>`; // « Reprendre » est en haut (audit écran n° 12 : en bas, il sortait de l'écran)
-  // V3.6 : 5 touches rapides (4 s) sur le numéro de version : le lobby débloque (ou cache) le mode dev ; il répond par IleDesCinq.dev. Aucun message ici.
-  $('mapVer').addEventListener('pointerdown', e => {
-    e.preventDefault();
-    const t = performance.now();
-    verTaps = verTaps.filter(x => t - x < 4000);
-    verTaps.push(t);
-    if (verTaps.length < 5) return;
-    verTaps = [];
-    if (parent !== window) versLobby({ ile: 'reglages', devBascule: true });
-  });
-  $('mapOpt')
-    .querySelectorAll('button:not(.verb)')
-    .forEach(
-      b =>
-        (b.onclick = () => {
-          const a = b.dataset.a;
-          if (a !== 'quit') quitArm = false;
-          if (a === 'an') send(['an']);
-          else if (a === 'a1') send(['aa', 1]);
-          else if (a === 'a0') send(['aa', 0]);
-          else if (a === 'aj') {
-            save.aj = !save.aj;
-            persist();
-          } else if (a === 'dev') {
-            $('mapV').hidden = true;
-            $('devP').hidden = false;
-            drawDev();
-            return;
-          } else if (a === 'quit') {
-            if (quitArm) {
-              quitGame();
-              return;
+  CARTEMENU.dessiner($('mapOpt'), {
+    titre: 'L’Île des Cinq',
+    sous:
+      'Vague ' + sim.wave + '/' + sim.maxW + ' · ' + MODES[sim.mode] + (net.n > 1 ? ' · ' + net.n + ' joueurs' : ''),
+    actif: ileOng,
+    onglets: [
+      {
+        id: 'param',
+        nom: 'Paramètres',
+        lignes: CARTEMENU.generaux({
+          son: [
+            () => save.snd !== false,
+            v => {
+              save.snd = v;
+              SND.set(v);
+              persist();
             }
-            quitArm = true;
-          } else if (a === 'close') {
-            $('mapV').hidden = true;
-            return;
-          }
-          drawOpt(true);
+          ],
+          sautAuto: [
+            () => save.aj,
+            v => {
+              save.aj = v;
+              persist();
+            }
+          ],
+          camera: [
+            () => save.cam,
+            v => {
+              save.cam = CARTEMENU.camera(v);
+              persist();
+            }
+          ]
         })
-    );
+      },
+      {
+        id: 'zone',
+        nom: 'Partie',
+        lignes: [
+          nm && {
+            id: 'an',
+            nom: 'Nouvelles défenses auto',
+            val: sim.autoNew ? 'oui' : 'non',
+            fait: () => {
+              send(['an']);
+            }
+          },
+          nm && {
+            texte: 'Défenses en auto : ' + na + ' sur ' + sim.towers.length,
+            boutons: [
+              {
+                id: 'a1',
+                nom: 'Tout en auto',
+                fait: () => {
+                  send(['aa', 1]);
+                }
+              },
+              {
+                id: 'a0',
+                nom: 'Tout en manuel',
+                fait: () => {
+                  send(['aa', 0]);
+                }
+              }
+            ]
+          },
+          {
+            id: 'quit',
+            nom: quitArm ? 'Appuie encore pour confirmer' : 'Abandonner la partie',
+            classe: 'warn',
+            fait: () => {
+              if (quitArm) {
+                quitGame();
+                return false;
+              }
+              quitArm = true;
+            }
+          }
+        ]
+      },
+      {
+        id: 'multi',
+        nom: 'Multi',
+        resume: net.n > 1 ? net.n + ' joueurs' : 'seul',
+        lignes: CARTEMENU.joueurs(
+          J.map(q => ({ nom: q.nom, couleur: q.couleur, moi: !!q.moi })),
+          (J.length < 2 ? 'Tu joues seul. ' : '') + 'Le multi se règle au lobby.'
+        )
+      }
+    ],
+    choisir: id => {
+      ileOng = id;
+      quitArm = false;
+      drawOpt(true);
+    },
+    fermer: () => {
+      quitArm = false;
+      $('mapV').hidden = true;
+    },
+    apres: l => {
+      if (l.id !== 'quit') quitArm = false;
+      drawOpt(true);
+    },
+    // 5 touches rapides (4 s) sur le numéro de version : le lobby débloque (ou cache) le mode dev ; il répond par IleDesCinq.dev. Aucun message ici.
+    version: {
+      texte: 'V@VERSION@',
+      secret: () => {
+        if (parent !== window) versLobby({ ile: 'reglages', devBascule: true });
+      }
+    }
+  });
 }
 function drawBig() {
   const b = $('mapBox'),
@@ -89,10 +176,4 @@ addEventListener('message', e => {
   }
   drawOpt(true);
 });
-$('mini').onpointerdown = () => {
-  if (!running) return;
-  quitArm = false;
-  placing = false;
-  $('mapV').hidden = false;
-  drawOpt(true);
-};
+$('mini').onpointerdown = () => optOuvre();

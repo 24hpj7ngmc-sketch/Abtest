@@ -1,5 +1,5 @@
 // carte.js — la mini-carte (en haut à gauche, redessinée 8 fois par seconde par la boucle) et la grande carte (mini-carte touchée)
-// avec ses réglages : Son, Caméra, Mode dev, Règles (V4.2, mode fuite), Abandonner, Reprendre.
+// avec le menu commun de la carte (V7.0, CARTEMENU) : Paramètres (Son, Saut auto, Caméra), Partie (Règles, Abandonner), Multi.
 // Utilise des règles : PLAZA, PLAZAX, ROADS, roadOpen, BX, BZ, SLOTS, TT, turretReach, ZIPS, SHOPS ; de l'interface : GUIDEP, rulesOpen (regles.js) ;
 // des sons : SND.
 // Les tests appellent openMap.
@@ -160,89 +160,115 @@ function drawMap(g, partie, taille, rayon, full) {
   g.restore();
 }
 // (toucher la mini-carte ouvre la grande : sur.minicarte du modèle commun ATH, hud.js)
-let verTaps = [];
-// la grande carte : la partie est en pause tant qu'elle est ouverte (voir ov)
+let dtOng = ''; // V7.0 : la page ouverte du menu commun ('' = l'accueil : les lignes Paramètres, Partie, Multi)
+// la grande carte : la partie est en pause tant qu'elle est ouverte (voir ov) ; elle s'ouvre toujours sur l'accueil du menu
 function openMap() {
+  dtOng = '';
   $('mapV').hidden = false;
   mapDraw();
 }
-// dessine la grande carte et refait la colonne des réglages (chaque réglage redessine tout)
+// V7.0 : un réglage général changé ici : gardé, et renvoyé au lobby qui le garde pour tous les jeux
+function reglageGeneral() {
+  store();
+  versLobby({ dt: 'reglages', son: save.snd !== false, sautAuto: sautAutoOn, camera: CARTEMENU.camera(save.sens) });
+}
+// dessine la grande carte et refait le menu commun de la carte (CARTEMENU, carte-menu.js, copie de l'original du lobby) :
+// V7.0 (lobby V16.1, demande de Frédéric) : « Paramètres » = les réglages généraux, les mêmes partout (Son, Saut auto, Caméra), et en bas le numéro
+// de version (5 touches rapides en 4 s : le lobby débloque ou cache le mode dev ; secret, aucun message) ; « Partie » = Règles (mode fuite), Abandonner ;
+// « Multi » = les joueurs de la partie (le multi se règle au lobby). Plus de ligne « Mode dev » : le bouton DEV sous la mini-carte ouvre les outils.
 function mapDraw() {
   drawMap($('mapC').getContext('2d'), S, 720, 100, true);
-  const opts = $('mapOpt');
-  const bouton = (texte, action, classe) => {
-    const btn = document.createElement('button');
-    btn.className = classe || 'ghost';
-    btn.innerHTML = texte;
-    btn.onclick = () => {
-      action();
+  const col = multiCouleurs(),
+    J = [{ nom: MULTI.moi.nom, couleur: col.moi, moi: true }].concat(
+      joueursDistants().map(j => ({ nom: j.nom, couleur: col[j.id], info: HEROS[j.heros] ? HEROS[j.heros].n : '' }))
+    );
+  CARTEMENU.dessiner($('mapOpt'), {
+    titre: 'Dernier Toit',
+    sous: S ? (S.phase === 'rescue' ? 'L’hélico arrive' : 'Jour ' + S.day + (S.endless ? ' (sans fin)' : '/10')) : '',
+    actif: dtOng,
+    onglets: [
+      {
+        id: 'param',
+        nom: 'Paramètres',
+        lignes: CARTEMENU.generaux({
+          son: [
+            () => save.snd !== false,
+            v => {
+              save.snd = v;
+              SND.set(v);
+              reglageGeneral();
+            }
+          ],
+          sautAuto: [
+            () => sautAutoOn,
+            v => {
+              sautAutoOn = v;
+              save.aj = v;
+              reglageGeneral();
+            }
+          ],
+          camera: [
+            () => save.sens,
+            v => {
+              save.sens = CARTEMENU.camera(v);
+              reglageGeneral();
+            }
+          ]
+        })
+      },
+      {
+        id: 'zone',
+        nom: 'Partie',
+        lignes: [
+          // V4.2 : la fiche des règles du Guide (regles.js) ; « Retour » y ramène ici
+          S && S.mode === 'out' && { id: 'regles', nom: 'Règles <small>(le Guide)</small>', fait: () => rulesOpen('carte') },
+          {
+            id: 'quit',
+            nom: 'Abandonner la partie',
+            classe: 'warn',
+            fait: () => {
+              $('mapV').hidden = true;
+              S.phase = 'dead';
+              S.p.dead = true;
+              S.abandon = true;
+              showEnd(false);
+              return false;
+            }
+          }
+        ]
+      },
+      {
+        id: 'multi',
+        nom: 'Multi',
+        resume: J.length > 1 ? J.length + ' joueurs' : 'seul',
+        lignes: CARTEMENU.joueurs(J, (J.length < 2 ? 'Tu joues seul. ' : '') + 'Le multi se règle au lobby.')
+      }
+    ],
+    choisir: id => {
+      dtOng = id;
       SND.play('click');
       mapDraw();
-    };
-    opts.appendChild(btn);
-  };
-  opts.innerHTML = '<h2>Carte et réglages</h2>';
-  // V6.5 : le numéro de version : 5 touches rapides (4 s) = le lobby débloque ou cache le mode dev (secret : aucun message ici)
-  if (LOBBY && window.parent !== window) {
-    const v = document.createElement('button');
-    v.className = 'verb';
-    v.id = 'mapVer';
-    v.type = 'button';
-    v.textContent = document.title.replace(/^.*\. /, '');
-    v.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      const t = performance.now();
-      verTaps = verTaps.filter(x => t - x < 4000);
-      verTaps.push(t);
-      if (verTaps.length < 5) return;
-      verTaps = [];
-      versLobby({ dt: 'dev' });
-    });
-    opts.appendChild(v);
-  }
-  bouton('Son : <b>' + (save.snd !== false ? 'oui' : 'non') + '</b>', () => {
-    save.snd = save.snd === false;
-    SND.set(save.snd);
-    store();
-  });
-  bouton(
-    'Caméra : <b>' +
-      ['lente', 'normale', 'rapide', 'très rapide'][
-        [0.7, 1, 1.35, 1.7].indexOf(save.sens) >= 0 ? [0.7, 1, 1.35, 1.7].indexOf(save.sens) : 1
-      ] +
-      '</b>',
-    () => {
-      const vitesses = [0.7, 1, 1.35, 1.7];
-      save.sens = vitesses[(vitesses.indexOf(save.sens) + 1) % vitesses.length];
-      store();
-    }
-  );
-  // V6.3 : depuis le lobby, la ligne « Mode dev » n'est là que si le lobby l'a débloqué (5 touches sur son numéro de version)
-  if (!LOBBY || LOBBY.devOk === true)
-    bouton(
-      'Mode dev : <b>' + (save.dev ? 'oui' : 'non') + '</b>' + (save.dev ? ' <small>(outils : bouton DEV sous la mini-carte)</small>' : ''),
-      () => {
-        save.dev = !save.dev;
-        store();
-      }
-    );
-  // V4.2 : la fiche des règles du Guide (regles.js) ; « Retour » y ramène ici
-  if (S && S.mode === 'out') bouton('Règles <small>(le Guide)</small>', () => rulesOpen('carte'));
-  bouton('Abandonner la partie', () => {
-    $('mapV').hidden = true;
-    S.phase = 'dead';
-    S.p.dead = true;
-    S.abandon = true;
-    showEnd(false);
-  });
-  bouton(
-    'Reprendre',
-    () => {
+    },
+    fermer: () => {
       $('mapV').hidden = true;
     },
-    'solid'
-  );
+    apres: () => {
+      SND.play('click');
+      mapDraw();
+    },
+    version: {
+      texte: document.title.replace(/^.*\. /, ''),
+      // depuis le lobby : il bascule le mode dev et répond par { dt: 'dev' } ; page seule : le mode dev se bascule ici
+      secret: () => {
+        if (LOBBY && window.parent !== window) versLobby({ dt: 'dev' });
+        else {
+          save.dev = !save.dev;
+          store();
+          mapDraw();
+        }
+      }
+    }
+  });
 }
 // toucher la carte la referme
 $('mapC').addEventListener('click', () => {

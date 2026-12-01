@@ -328,13 +328,13 @@ function mSecBooms(S) {
   }
   return W;
 }
-// l'élément choisi (ec : une clé de ELKEYS, ou rien = l'élément d'origine du héros) des effets écrits, sur 3 bits chacun : 0 rien, 1 à 6 la clé.
+// l'élément choisi (ec : une clé de ELKEYS, ou rien = l'élément d'origine du héros) des effets écrits, sur 3 bits chacun : 0 rien, 1 à 6 la clé, 7 neutre (V16.2).
 // els = les listes des sections effets et explosions (null si elles ne sont pas envoyées) ; puis celui de la pluie du Déluge s'il tombe.
 // Rien du tout (cas courant : aucun élément choisi) : aucun bit, la chaîne est celle d'avant. Sinon un 1, puis les valeurs.
 function mSecEls(S, els) {
   const L = [];
-  for (const l of els) if (l) for (const ec of l) L.push(ELKEYS.indexOf(ec) + 1);
-  if (S.flood > 0) L.push(ELKEYS.indexOf(S.floodEc) + 1);
+  for (const l of els) if (l) for (const ec of l) L.push(ELOK.indexOf(ec) + 1);
+  if (S.flood > 0) L.push(ELOK.indexOf(S.floodEc) + 1);
   if (!L.some(v => v > 0)) return [];
   const W = [1];
   for (const v of L) mPut(W, v, 3);
@@ -549,8 +549,8 @@ function mLit(G) {
     const L = (fl[2] ? D.ramparts.concat(D.thorns, D.guards, D.storms) : []).concat(fl[3] ? D.booms : []);
     try {
       R.i++;
-      const els = L.map(() => ELKEYS[g(3) - 1] || null),
-        eau = D.flood ? ELKEYS[g(3) - 1] || null : null;
+      const els = L.map(() => ELOK[g(3) - 1] || null),
+        eau = D.flood ? ELOK[g(3) - 1] || null : null;
       L.forEach((o, k) => (o.ec = els[k]));
       D.floodEc = eau;
     } catch (_) {}
@@ -1108,9 +1108,9 @@ function mAction(S, joueur, a) {
     }
     // V4.9 : sa voie et l'élément de son arme
     if (a[10] === 'a' || a[10] === 'b') voie = a[10];
-    if (ELKEYS.includes(a[11])) elA = a[11];
+    if (ELOK.includes(a[11])) elA = a[11];
     // V5.2 : l'élément choisi de son héros (a[12] ; absent d'un vieux téléphone : sa clé)
-    if (ELKEYS.includes(a[12])) elHh = a[12];
+    if (ELOK.includes(a[12])) elHh = a[12];
   } else if (ty !== 'h' && ty !== 'l' && ty !== 'r') return false;
   const p0 = S.p,
     h0 = S.hero,

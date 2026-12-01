@@ -12,8 +12,9 @@ const LOBBY = (() => {
   const o = window.DT_LOBBY;
   return o && typeof o === 'object' ? o : null;
 })();
-// V6.4 : le saut auto (opts.sautAuto, le réglage « Saut auto » du lobby) : oui par défaut (absent, ou la page seule) ; seul « faux » le coupe
-const sautAutoOn = !(LOBBY && LOBBY.sautAuto === false);
+// V6.4 : le saut auto (opts.sautAuto, le réglage « Saut auto » du lobby) : oui par défaut (absent) ; seul « faux » le coupe.
+// V7.0 : il se change dans l'onglet Paramètres de la carte (carte.js) : renvoyé au lobby (dt: 'reglages'), ou gardé dans save.aj sur la page seule
+let sautAutoOn = LOBBY ? LOBBY.sautAuto !== false : save.aj !== false;
 // V5.7 : les armes que le joueur possède (opts.armes, la règle des places du lobby V14.1) : les seules de la barre des armes en partie ; absent, vide ou sans clé connue : les six, comme avant
 function armesLobby() {
   const a = LOBBY && Array.isArray(LOBBY.armes) ? WKEYS.filter(k => LOBBY.armes.includes(k)) : [];
@@ -51,16 +52,26 @@ function lobbyPret() {
   if (HEROS[LOBBY.heros]) save.hero = LOBBY.heros;
   if (WEAP[LOBBY.arme]) save.weap = armesLobby().includes(LOBBY.arme) ? LOBBY.arme : armesLobby()[0];
   // V4.8 : l'élément de l'arme emportée (sinon celui du héros : newRun)
-  elementArmeLobby = ELKEYS.includes(LOBBY.elementArme) ? LOBBY.elementArme : null;
+  elementArmeLobby = ELOK.includes(LOBBY.elementArme) ? LOBBY.elementArme : null;
   // V5.2 : l'élément choisi du héros (sinon sa clé)
-  elHerosLobby = ELKEYS.includes(LOBBY.elHeros) ? LOBBY.elHeros : null;
+  elHerosLobby = ELOK.includes(LOBBY.elHeros) ? LOBBY.elHeros : null;
+  // V16.2 (Neutre) : l'élément de chaque arme possédée (opts.elementsArmes) ; absent ou sans objet : comme avant
+  elementsArmesLobby =
+    LOBBY.elementsArmes && typeof LOBBY.elementsArmes === 'object' && !Array.isArray(LOBBY.elementsArmes) ? LOBBY.elementsArmes : null;
   // V4.9 : la voie du héros (opts.voie = { id: 'a' | 'b', nom } ou null)
   voieLobby = LOBBY.voie && (LOBBY.voie.id === 'a' || LOBBY.voie.id === 'b') ? LOBBY.voie.id : null;
   bonusLobby = LOBBY.bonus && typeof LOBBY.bonus === 'object' ? LOBBY.bonus : null;
   rangLobby = Math.max(1, Math.min(4, Math.round(+LOBBY.rang) || 1));
   lobbyEncoche(LOBBY.encoche);
-  // V6.3 : le mode dev reste caché tant que le lobby ne l'a pas débloqué (devOk) : sans lui, jamais de mode dev dans le cadre
-  if (LOBBY.devOk !== true) save.dev = false;
+  // V6.3 : le mode dev reste caché tant que le lobby ne l'a pas débloqué (devOk) : sans lui, jamais de mode dev dans le cadre.
+  // V7.0 : plus de ligne « Mode dev » dans la carte : débloqué = allumé (le bouton DEV sous la mini-carte ouvre les outils)
+  save.dev = LOBBY.devOk === true && LOBBY.dev !== false; // opts.dev (lobby V16.1) : faux si le joueur l'a éteint au lobby (établi, « Quitter le mode dev »)
+  // V7.0 : les réglages généraux du lobby (onglet Paramètres, les mêmes partout) : le son et la vitesse de la caméra
+  if (typeof LOBBY.son === 'boolean') {
+    save.snd = LOBBY.son;
+    SND.set(save.snd);
+  }
+  if (LOBBY.camera !== undefined) save.sens = CARTEMENU.camera(LOBBY.camera);
   $('eMenu').textContent = 'Retour au lobby';
   // V5.9 : le jour de départ est celui où la dernière partie de ce rang s'est arrêtée (jourReprise, menu.js) ; opts.jour n'est plus lu
   newGame(jourReprise());
@@ -110,7 +121,7 @@ function lobbyLigne() {
     [
       'Rang ' + rangLobby,
       h ? heroRole(S.hero) + (S.voie ? ' (' + voieNom(S) + ')' : '') + niv(n.heros) : '',
-      w ? w.n + niv(n.arme) + (S.elArme ? ' ' + ELDE[S.elArme] : '') : ''
+      w ? w.n + niv(n.arme) + (S.elArme && S.elArme !== 'neutre' ? ' ' + ELDE[S.elArme] : '') : ''
     ]
       .filter(Boolean)
       .join(' · ') + " — tes gains pour l'île sont comptés au lobby."

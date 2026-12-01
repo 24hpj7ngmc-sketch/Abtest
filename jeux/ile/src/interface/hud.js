@@ -63,10 +63,7 @@ const ath = ATH.creer($('stage'), {
     ping: pingEnvoi,
     minicarte: () => {
       if (!running) return;
-      quitArm = false;
-      placing = false;
-      $('mapV').hidden = false;
-      drawOpt(true);
+      optOuvre();
     },
     dev: () => {
       if (!running || !save.dev) return;

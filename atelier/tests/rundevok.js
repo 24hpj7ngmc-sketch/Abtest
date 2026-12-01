@@ -29,6 +29,9 @@ const path = require('path');
   const ouvre = async () => {
     await G(() => document.getElementById('mini').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
     await W(700);
+    // V16.1 : le numéro de version est en bas de la page Paramètres du menu de la carte
+    await G(() => document.querySelector('#mapOpt [data-onglet=param]').click());
+    await W(100);
   };
   const ferme = async () => {
     await G(() => document.querySelector('#mapOpt [data-a=close]').click());
@@ -49,6 +52,7 @@ const path = require('path');
     G(() => ({
       devm: !!document.querySelector('#mapOpt [data-a=devm]'),
       dev: !!document.querySelector('#mapOpt [data-a=dev]'),
+      bdev: !document.getElementById('bDev').hidden,
       ok: __g().save.devOk === true,
       on: __g().save.dev === true,
       ver: /V\d+\.\d+/.test(document.getElementById('mapVer').textContent),
@@ -76,7 +80,7 @@ const path = require('path');
   await W(4300);
   await touche(1);
   r = await vu();
-  ok('4 touches, une pause de plus de 4 s, puis 1 : pas débloqué', !r.ok && !r.devm, r);
+  ok('4 touches, une pause de plus de 4 s, puis 1 : pas débloqué', !r.ok && !r.bdev, r);
   const zone = await G(() => {
     const b = document.getElementById('mapVer'),
       r = b.getBoundingClientRect();
@@ -98,7 +102,11 @@ const path = require('path');
   await touche(5);
   await W(150);
   r = await vu();
-  ok('5 touches rapides : « Mode dev » apparaît, devOk posé', r.ok && r.devm, r);
+  ok(
+    '5 touches rapides : devOk posé, et toujours ni « Mode dev » ni « Outils dev » dans la carte (V16.1)',
+    r.ok && !r.devm && !r.dev,
+    r
+  );
   ok(
     'aucun message (« débloqué », « encore… ») : le secret reste secret',
     !/débloqué|encore \d|Mode dev caché/.test(await G(() => document.body.innerText))
@@ -106,13 +114,13 @@ const path = require('path');
   ok('le bouton DEV est apparu sous la mini-carte', await G(() => !document.getElementById('bDev').hidden));
   ok('le déverrouillage est gardé dans la sauvegarde', (await sauve()).devOk === true);
   r = await vu();
-  ok('débloquer allume aussi le mode dev, « Outils dev » apparaît', r.on && r.dev, r);
+  ok('débloquer allume aussi le mode dev (le bouton DEV sous la mini-carte ouvre les outils)', r.on && r.bdev, r);
   const co = await G(() => ({ i: __g().ileOpts('feu') }));
   ok('L’Île reçoit dev et devOk', co.i.dev === true && co.i.devOk === true, { dev: co.i.dev, devOk: co.i.devOk });
   await touche(5);
   await W(150);
   r = await vu();
-  ok('5 touches de plus : tout est caché de nouveau, le mode dev est coupé', !r.ok && !r.on && !r.devm && !r.dev, r);
+  ok('5 touches de plus : tout est caché de nouveau, le mode dev est coupé', !r.ok && !r.on && !r.bdev, r);
   ok('le recachage est gardé', (await sauve()).devOk === false && (await sauve()).dev === false);
   const co2 = await G(() => __g().ileOpts('feu'));
   ok('L’Île ne reçoit plus dev', co2.dev === false && co2.devOk === false, { dev: co2.dev, devOk: co2.devOk });

@@ -204,7 +204,7 @@ function events() {
     // V4.8 : Zéphyr
     else if (k === 'rafale') SND.play(sonSort(ev, 'vent', 'rafale'));
     else if (k === 'percant') SND.play(sonSort(ev, 'vent', 'percant'));
-    else if (k === 'hult') SND.play('ult', ev.ec || ev.h);
+    else if (k === 'hult') SND.play('ult', ev.ec && ev.ec !== 'neutre' ? ev.ec : ev.h);
   }
   chuteTick();
   S.ev.length = 0;

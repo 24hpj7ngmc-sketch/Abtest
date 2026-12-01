@@ -33,7 +33,8 @@ const broker = require('./mqbroker.js');
         if (old && !localStorage.getItem('ile5-save'))
           localStorage.setItem('ile5-save', JSON.stringify({ last: 'feu', weap: 'pistolet' }));
         // V14.0 : une page neuve a tous les éléments ouverts (comme une sauvegarde d'avant le Hall des éléments)
-        else if (!localStorage.getItem('ile5-save')) localStorage.setItem('ile5-save', '{"shards":300,"lv":{},"elAll":1}');
+        else if (!localStorage.getItem('ile5-save'))
+          localStorage.setItem('ile5-save', '{"shards":300,"lv":{},"elAll":1}');
       },
       [PORT, old]
     );
@@ -49,15 +50,15 @@ const broker = require('./mqbroker.js');
         .evaluate(el => el.click());
       await p.waitForTimeout(150);
     };
-  // ancienne sauvegarde (sans champ hel) : Braise reste en Feu
+  // ancienne sauvegarde (sans champ hel) : V16.2, tout est neutre
   const O = await mk('O', 1);
   let r = await G(O, () => {
     const g = __g();
     return { hel: JSON.stringify(g.save.hel), e: g.elH('feu'), w: g.wEl('pistolet', 'feu'), t: g.getHero() };
   });
   ok(
-    "vieille sauvegarde : le champ est créé vide, Braise reste en Feu, l'arme sans choix aussi",
-    r.hel === '{}' && r.e === 'feu' && r.w === 'feu' && r.t === 'feu',
+    "vieille sauvegarde : le champ est créé vide, Braise est neutre (V16.2), l'arme aussi",
+    r.hel === '{}' && r.e === 'neutre' && r.w === 'neutre' && r.t === 'feu',
     r
   );
   await O.context().close();
@@ -77,9 +78,9 @@ const broker = require('./mqbroker.js');
       .join(' ')
   );
   ok(
-    'au Hall, Braise a sa rangée « Son élément » : six pastilles, Feu coché et marqué de son étoile',
+    'au Hall, Braise a sa rangée « Son élément » : Neutre coché, les six éléments pas encore achetés au cadenas',
     /^Son élément/.test(await G(A, () => document.getElementById('hallEl').textContent)) &&
-      r === 'Feu ★* Eau Nature Terre Élec Vent',
+      r === 'Neutre* Feu Eau Nature Terre Élec Vent',
     r
   );
   const col = p => G(p, () => 0);
@@ -89,6 +90,12 @@ const broker = require('./mqbroker.js');
       p: document.querySelector('#hallB .pick[data-el=feu] img').src.length,
       c: document.querySelector('#hallB .pick[data-el=feu]').style.getPropertyValue('--c')
     };
+  });
+  await G(A, () => {
+    const g = __g();
+    g.save.gold = 1000;
+    g.elBuyH('feu', 'eau'); // V16.2 : l'Eau s'achète d'abord pour Braise (Hall des éléments)
+    g.hallDraw();
   });
   await tap(A, '#hallEl .tchip[data-hel=eau]');
   await A.waitForTimeout(600);
@@ -125,12 +132,12 @@ const broker = require('./mqbroker.js');
     };
   });
   ok(
-    'choisir Eau pour Braise : gardé dans la sauvegarde, couleur et nom de la carte en Eau',
+    'acheter puis choisir Eau pour Braise : gardé dans la sauvegarde, couleur et nom de la carte en Eau',
     r.s && r.s.feu === 'eau' && r.c.trim() === r.eau && r.pts === 'Eau',
     r
   );
   ok(
-    'le portrait de la carte est celui de Braise en Eau (pas celui de Braise en Feu)',
+    'le portrait de la carte est celui de Braise en Eau (pas celui de Braise neutre)',
     r.pic > 2000 && r.pic !== before.p
   );
   const rouge = r.col[0] > r.col[2];
@@ -146,12 +153,22 @@ const broker = require('./mqbroker.js');
     /Braise, Mage/.test(r.t) && /\(Eau\)/.test(r.t) && /10 %/.test(r.t),
     r.t
   );
-  // la prédilection suit : l'arme sans choix prend Eau ; ★ sur Eau dans la salle d'armes
+  // V16.2 : l'arme ne prend plus l'élément du héros (neutre tant qu'on n'en a pas acheté pour elle) ; ★ sur Eau dans la salle d'armes une fois achetée
   r = await G(A, () => {
     const g = __g();
     return { w: g.wEl('pistolet'), w2: g.wEl('assaut', 'feu') };
   });
-  ok("l'arme sans choix prend l'élément choisi du héros (Eau), pas la clé (Feu)", r.w === 'eau' && r.w2 === 'eau', r);
+  ok(
+    "l'arme sans choix reste neutre (elle ne prend plus l'élément du héros)",
+    r.w === 'neutre' && r.w2 === 'neutre',
+    r
+  );
+  await G(A, () => {
+    const g = __g();
+    g.elBuyW('pistolet', 'eau');
+    g.elBuyW('pistolet', 'feu');
+    g.setWEl('pistolet', 'eau');
+  });
   await G(A, () => {
     for (const v of document.querySelectorAll('.veil')) v.hidden = true;
     __g().lobSync();
@@ -163,12 +180,12 @@ const broker = require('./mqbroker.js');
       .join(' ')
   );
   ok(
-    "au portail de l'île : « Son élément » de l'arme : Eau coché, étoile sur Eau",
-    /Eau ★\*/.test(r) && !/Feu ★/.test(r),
+    "au portail de l'île : « Son élément » de l'arme : Eau (achetée) cochée, étoile sur Eau (l'élément de Braise)",
+    /Eau ★\*/.test(r) && !/Feu ★/.test(r) && /^Neutre /.test(r),
     r
   );
   await G(A, () => {
-    __g().save.wel = { pistolet: 'feu' };
+    __g().setWEl('pistolet', 'feu');
   });
   r = await G(A, () => {
     const g = __g();
@@ -182,7 +199,7 @@ const broker = require('./mqbroker.js');
   // le portail du toit
   await G(A, () => {
     const g = __g();
-    g.save.wel = {};
+    g.save.wel = { pistolet: 'eau' };
     for (const v of document.querySelectorAll('.veil')) v.hidden = true;
     g.toitDraw();
     document.getElementById('toitV').hidden = false;
@@ -201,7 +218,7 @@ const broker = require('./mqbroker.js');
     return { h: o.heros, e: o.elHeros, a: o.elementArme };
   });
   ok(
-    "au portail du toit : elHeros = eau part avec heros = feu ; l'arme sans choix y est en Eau",
+    "au portail du toit : elHeros = eau part avec heros = feu ; l'arme y est en Eau (achetée pour elle)",
     r.h === 'feu' && r.e === 'eau' && r.a === 'eau',
     r
   );
@@ -236,6 +253,7 @@ const broker = require('./mqbroker.js');
   await G(A, () => {
     const g = __g();
     g.lobHero && g.lobHero('feu');
+    g.save.hek = { feu: ['eau'] };
     g.save.hel = { feu: 'eau' };
     g.lobSync();
     for (const v of document.querySelectorAll('.veil')) v.hidden = true;
@@ -270,14 +288,14 @@ const broker = require('./mqbroker.js');
     seen && seen.el === 'feu' && seen.ee === 'eau' && seen.col[2] > seen.col[0],
     seen
   );
-  // champ faux : l'émetteur ne l'envoie pas (elH vérifie contre les six clés), le récepteur non plus ne l'accepte pas : retour à la clé du héros
+  // champ faux : l'émetteur ne l'envoie pas (elH vérifie : un élément pas acheté ou inconnu = neutre), le récepteur non plus ne l'accepte pas
   await G(A, () => {
     const g = __g();
     g.save.hel = { feu: 'zz' };
     g.lobSync();
   });
   let s2 = null;
-  for (let i = 0; i < 40 && !(s2 && s2.ee === 'feu'); i++) {
+  for (let i = 0; i < 40 && !(s2 && s2.ee === 'neutre'); i++) {
     await C.waitForTimeout(300);
     s2 = await G(C, () => {
       const g = __g(),
@@ -288,8 +306,8 @@ const broker = require('./mqbroker.js');
     });
   }
   ok(
-    "un champ faux (zz) n'est pas un élément : l'autre joueur voit Braise en Feu",
-    s2 && s2.el === 'feu' && s2.ee === 'feu',
+    "un champ faux (zz) n'est pas un élément : l'autre joueur voit Braise neutre (V16.2)",
+    s2 && s2.el === 'feu' && s2.ee === 'neutre',
     s2
   );
   console.log('ratés', bad, '· erreurs', errs.length);

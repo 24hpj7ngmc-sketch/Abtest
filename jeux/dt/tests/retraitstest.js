@@ -72,11 +72,21 @@ const fs = require('fs');
   T('page seule : plus de record « Sans fin » au menu', !/Sans fin/.test(kpi), kpi);
   const carte = await p.evaluate(() => {
     openMap();
-    const t = document.getElementById('mapOpt').textContent;
+    let t = '';
+    for (const id of ['param', 'zone', 'multi']) {
+      t += document.getElementById('mapOpt').textContent + ' | ';
+      document.querySelector('#mapOpt [data-onglet=' + id + ']').click();
+      t += document.getElementById('mapOpt').textContent + ' | ';
+      document.querySelector('#mapOpt [data-a=retour]').click();
+    } // V7.0 : les trois pages du menu commun, depuis l'accueil
     document.getElementById('mapV').hidden = true;
     return t;
   });
-  T('page seule : la carte garde « Mode dev »', /Mode dev/.test(carte), carte.slice(0, 120));
+  T(
+    'page seule : plus de ligne « Mode dev » (V7.0), le numéro de version est là',
+    !/Mode dev/.test(carte) && /V\d/.test(carte),
+    carte.slice(0, 160)
+  );
 
   // ---- depuis le lobby
   await p.goto('file://' + hote);
@@ -88,7 +98,13 @@ const fs = require('fs');
     const f = frame();
     const r = await f.evaluate(() => {
       openMap();
-      const t = document.getElementById('mapOpt').textContent;
+      let t = '';
+      for (const id of ['param', 'zone', 'multi']) {
+        t += document.getElementById('mapOpt').textContent + ' | ';
+        document.querySelector('#mapOpt [data-onglet=' + id + ']').click();
+        t += document.getElementById('mapOpt').textContent + ' | ';
+        document.querySelector('#mapOpt [data-a=retour]').click();
+      } // V7.0 : les trois pages du menu commun, depuis l'accueil
       document.getElementById('mapV').hidden = true;
       return {
         carte: t,
@@ -106,7 +122,11 @@ const fs = require('fs');
   T('lobby sans devOk : même une vieille sauvegarde en mode dev est coupée, pas de bouton DEV', !r.dev && !r.bdev);
   T('lobby : « Règles » reste dans la carte, plus de bouton en haut à droite', r.regles && !r.rules);
   r = await ouvre({ heros: 'feu', arme: 'pistolet', rang: 1, devOk: true });
-  T('lobby avec devOk : la ligne « Mode dev » est là', /Mode dev/.test(r.carte), r.carte.slice(0, 120));
+  T(
+    'lobby avec devOk : plus de ligne « Mode dev » (V7.0), le mode dev est allumé',
+    !/Mode dev/.test(r.carte) && r.dev,
+    r.carte.slice(0, 160)
+  );
   console.log(errs.length ? errs.join('\n') : 'erreurs 0');
   console.log(ok + ' OK, ' + ko + ' ratés');
   await b.close();

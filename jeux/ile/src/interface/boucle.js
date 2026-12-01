@@ -180,26 +180,26 @@ function frame(now) {
           );
         } else if (ev.k === 'quake') {
           // les sorts prennent la couleur de l'élément choisi du héros (ev.el ; sans lui, l'élément d'origine du sort)
-          const qe = ELS.includes(ev.el) ? ev.el : 'terre';
+          const qe = ELV.includes(ev.el) ? ev.el : 'terre';
           ringFx(ev.x, ev.z, ev.r || BAL.quakeR, qe, 0.7);
           ringFx(ev.x, ev.z, (ev.r || BAL.quakeR) * 0.6, qe, 0.5);
           burst(ev.x, 0.4, ev.z, qe, 26, 1.8);
           shake = 0.6;
         } else if (ev.k === 'dash') {
-          const de = ELS.includes(ev.el) ? ev.el : 'elec';
+          const de = ELV.includes(ev.el) ? ev.el : 'elec';
           for (let i = 0; i <= 6; i++)
             burst(ev.x + ((ev.ex - ev.x) * i) / 6, 1, ev.z + ((ev.ez - ev.z) * i) / 6, de, 3, 0.6);
           ringFx(ev.x, ev.z, 2.5, de, 0.3);
           ringFx(ev.ex, ev.ez, 3.5, de, 0.4);
         } else if (ev.k === 'rafale') {
           // Zéphyr : le Bond (un souffle le long du bond) et le Tir perçant (un trait de vent sur toute sa ligne)
-          const re = ELS.includes(ev.el) ? ev.el : 'vent';
+          const re = ELV.includes(ev.el) ? ev.el : 'vent';
           for (let i = 0; i <= 6; i++)
             burst(ev.x + ((ev.ex - ev.x) * i) / 6, 1, ev.z + ((ev.ez - ev.z) * i) / 6, re, 3, 0.7);
           ringFx(ev.x, ev.z, 3, re, 0.35);
         } else if (ev.k === 'perce') {
           const n = 28,
-            pe = ELS.includes(ev.el) ? ev.el : 'vent';
+            pe = ELV.includes(ev.el) ? ev.el : 'vent';
           for (let i = 1; i <= n; i++)
             burst(ev.x + ((ev.ex - ev.x) * i) / n, 1.3, ev.z + ((ev.ez - ev.z) * i) / n, pe, 2, 0.55);
           ringFx(ev.x, ev.z, 2.5, pe, 0.3);
@@ -207,14 +207,14 @@ function frame(now) {
           toast('Tir perçant');
         } else if (ev.k === 'charge' || ev.k === 'plonge') {
           // la charge de l'Avant-garde (Roc) et le bond du Plongeur (Sylve)
-          const ce = ELS.includes(ev.el) ? ev.el : ev.k === 'charge' ? 'terre' : 'bois';
+          const ce = ELV.includes(ev.el) ? ev.el : ev.k === 'charge' ? 'terre' : 'bois';
           for (let i = 0; i <= 6; i++)
             burst(ev.x + ((ev.ex - ev.x) * i) / 6, 0.8, ev.z + ((ev.ez - ev.z) * i) / 6, ce, 3, 0.7);
           ringFx(ev.ex, ev.ez, ev.r || 3, ce, 0.4);
           if (ev.k === 'charge') shake = Math.max(shake, 0.3);
         } else if (ev.k === 'tint') {
           // l'ultime teinté par l'élément de l'arme
-          if (ELS.includes(ev.el)) {
+          if (ELV.includes(ev.el)) {
             ringFx(ev.x, ev.z, ev.r || 30, ev.el, 0.7);
             if (ev.r) burst(ev.x, 0.6, ev.z, ev.el, 16, 1.4);
           }
@@ -233,41 +233,41 @@ function frame(now) {
             burst(ev.x, 1, ev.z, 'vent', 10, 1.2);
           }
         } else if (ev.k === 'storm') {
-          ringFx(ev.x, ev.z, BAL.stormR, ELS.includes(ev.el) ? ev.el : 'elec', 0.8);
+          ringFx(ev.x, ev.z, BAL.stormR, ELV.includes(ev.el) ? ev.el : 'elec', 0.8);
           toast('Déchaînement');
         } else if (ev.k === 'bolt2') {
           // l'éclair prend la couleur de l'élément choisi (les yeux de l'Élec gardent le blanc-jaune d'avant)
-          const be = ELS.includes(ev.el) ? ev.el : 'elec';
+          const be = ELV.includes(ev.el) ? ev.el : 'elec';
           bolt(ev.x, ev.z, be === 'elec' ? 0 : boltCol(be));
-          ringFx(ev.x, ev.z, 1.6, ELS.includes(ev.tn) ? ev.tn : be, 0.25);
+          ringFx(ev.x, ev.z, 1.6, ELV.includes(ev.tn) ? ev.tn : be, 0.25);
         } else if (ev.k === 'ronce') {
-          const ne = ELS.includes(ev.el) ? ev.el : 'bois';
+          const ne = ELV.includes(ev.el) ? ev.el : 'bois';
           ringFx(ev.x, ev.z, BAL.ronceR, ne, 0.6);
           burst(ev.x, 0.5, ev.z, ne, 16, 1.2);
         } else if (ev.k === 'guard') {
-          ringFx(ev.x, ev.z, 11, ELS.includes(ev.el) ? ev.el : 'bois', 0.8);
+          ringFx(ev.x, ev.z, 11, ELV.includes(ev.el) ? ev.el : 'bois', 0.8);
           toast('Les Gardiens sortent de terre');
         } else if (ev.k === 'fball') {
-          const fe = ELS.includes(ev.el) ? ev.el : 'feu';
+          const fe = ELV.includes(ev.el) ? ev.el : 'feu';
           ringFx(ev.x, ev.z, BAL.fbR, fe, 0.5);
           burst(ev.x, 1, ev.z, fe, 22, 1.6);
           shake = Math.max(shake, 0.25);
         } else if (ev.k === 'rain') toast('Pluie de météores');
         else if (ev.k === 'meteor') {
-          const me = ELS.includes(ev.el) ? ev.el : 'feu';
+          const me = ELV.includes(ev.el) ? ev.el : 'feu';
           bolt(ev.x, ev.z, me === 'feu' ? 0xff7a2e : boltCol(me));
           ringFx(ev.x, ev.z, ev.r || BAL.metR, me, 0.45);
-          burst(ev.x, 1, ev.z, ELS.includes(ev.tn) ? ev.tn : me, 14, 1.5);
+          burst(ev.x, 1, ev.z, ELV.includes(ev.tn) ? ev.tn : me, 14, 1.5);
           shake = Math.max(shake, 0.2);
         } else if (ev.k === 'tide') {
-          const te = ELS.includes(ev.el) ? ev.el : 'eau';
+          const te = ELV.includes(ev.el) ? ev.el : 'eau';
           ringFx(ev.x, ev.z, ev.r, te, 0.6);
           ringFx(ev.x, ev.z, ev.r * 0.55, te, 0.45);
           burst(ev.x, 0.6, ev.z, te, 18, 1.3);
           if (ev.mine) net.hl = [Date.now() % 1e9, r1(ev.x), r1(ev.z), ev.heal || BAL.tideHeal, ev.r, 0, ev.sh || 0]; // le bouclier de la Soigneuse
         } else if (ev.k === 'deluge') {
           toast('Sanctuaire');
-          const le = ELS.includes(ev.el) ? ev.el : 'eau';
+          const le = ELV.includes(ev.el) ? ev.el : 'eau';
           ringFx(0, 0, 70, le, 1.4);
           ringFx(0, 0, 40, le, 1);
           if (ev.mine) net.hl = [Date.now() % 1e9, 0, 0, 999, 999, 1];

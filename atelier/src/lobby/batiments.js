@@ -100,8 +100,8 @@ function hallDraw() {
       PASSIF[e] +
       '. Son kit est le même dans tous les jeux ; son élément se choisit ci-dessous (' +
       EL[elH(e)].n +
-      ') : le sien, ou un élément débloqué au Hall des éléments. Ses armes du même élément frappent 10 % plus fort' +
-      (maL(elH(e))
+      ') : Neutre, ou un élément acheté pour lui au Hall des éléments. Ses armes du même élément frappent 10 % plus fort' +
+      (elH(e) !== 'neutre' && maL(elH(e))
         ? ', et la maîtrise ' + elDe(elH(e)) + ' ajoute +' + Math.round(maK(elH(e)) * 100) + ' % à ses sorts'
         : '') +
       ". Touche un héros pour l'incarner."
@@ -113,7 +113,7 @@ function hallDraw() {
       PASSIF[e] +
       '. Son élément : ' +
       EL[elH(e)].n +
-      ' (il se choisit ci-dessous : le sien, ou un élément débloqué au Hall des éléments). Tu incarnes ' +
+      ' (il se choisit ci-dessous : Neutre, ou un élément acheté pour lui au Hall des éléments). Tu incarnes ' +
       EL[tHero].hero +
       ' : touche « Incarner » ou sa carte pour jouer avec ' +
       EL[e].hero +
@@ -156,13 +156,15 @@ function hallDraw() {
   const A = armsOf('ile'),
     w = A.includes(tWeap) || !A.length ? tWeap : A[0];
   $('hallU').textContent =
-    'Ultime teinté : ' +
-    KIT[e].ult +
-    " prend l'élément de ton arme en main (" +
-    WT[w].short +
-    ' · ' +
-    EL[wEl(w, e)].n +
-    '), en plus de son effet.';
+    wEl(w, e) === 'neutre'
+      ? 'Ultime : ' + KIT[e].ult + ' garde sa couleur : une arme neutre ne teinte pas l’ultime.'
+      : 'Ultime teinté : ' +
+        KIT[e].ult +
+        " prend l'élément de ton arme en main (" +
+        WT[w].short +
+        ' · ' +
+        EL[wEl(w, e)].n +
+        '), en plus de son effet.';
 }
 // l'arbre est celui du héros incarné : ouvrir celui d'un autre héros, c'est l'incarner (comme les onglets de l'arbre)
 $('hallA').onclick = () => {
