@@ -64,7 +64,7 @@ const ATH = (() => {
 .ath-alertes{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%}
 .ath-alertes div{padding:1px 10px;border-radius:9px;font:700 12px var(--a-disp);background:rgba(8,28,38,.72);color:var(--a-bad);border:1px solid rgba(255,122,107,.45);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ath-alertes div.orange{color:#ffb85a;border-color:rgba(255,184,90,.45)}
-.ath-panneaux{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:100%}
+.ath-panneaux{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:min(100%,var(--ath-pan,100%))}
 .ath-panneaux>*{pointer-events:auto}
 .ath-hd{position:absolute;right:0;top:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:270px}
 .ath-outils{display:flex;gap:4px;padding:3px;transition:opacity .35s}
@@ -445,15 +445,26 @@ const ATH = (() => {
       rang = mk('div', 'ath-rang', hd),
       sous = mk('div', 'ath-sous', hd, 'sous'),
       btns = mk('div', 'ath-btns', hd, 'btns');
-    // la place du bandeau suit la vraie largeur du bloc de droite (barre d'outils, sous-menu, boutons) : mesurée à chaque changement (--ath-hd)
+    // V15.5 : la ligne du bandeau n'évite que la barre d'outils (le sélecteur est plus bas) : --ath-hd = largeur de la barre ;
+    // les panneaux du jeu, plus bas, évitent tout le bloc de droite : --ath-pan = la largeur qui leur reste
     const mesureHd = () => {
-      const w = hd.offsetWidth;
-      if (w !== A._hd) {
-        A._hd = w;
-        B.style.setProperty('--ath-hd', w + 'px');
+      const wb = barre.hidden ? 0 : barre.offsetWidth,
+        wh = hd.offsetWidth,
+        W = IN.offsetWidth,
+        sm = document.documentElement.classList.contains('sm'),
+        pan = Math.max(160, sm ? W - 112 - wh - 12 : W - 2 * (wh + 12)),
+        k = wb + '|' + wh + '|' + W + '|' + sm;
+      if (k !== A._hd) {
+        A._hd = k;
+        B.style.setProperty('--ath-hd', wb + 'px');
+        B.style.setProperty('--ath-pan', pan + 'px');
       }
     };
-    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(mesureHd).observe(hd);
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(mesureHd);
+      ro.observe(hd);
+      ro.observe(barre);
+    }
     addEventListener('resize', mesureHd);
     barre.hidden = true;
     // ----- droite, mi-hauteur : le sélecteur d'armes -----
