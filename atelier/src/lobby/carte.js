@@ -225,6 +225,7 @@ function lobMapDraw() {
     <button class="ob" data-a="aj"><span>Saut auto</span><b>${save.aj ? 'oui' : 'non'}</b></button>
     ${save.devOk ? `<button class="ob" data-a="devm"><span>Mode dev</span><b>${save.dev ? 'activé' : 'désactivé'}</b></button>` : ''}
     <button class="ob" data-a="net"><span>Multi</span><b>${netLine()}</b></button>
+    <button class="ob" data-a="crew"><span>Crew et îles</span><b>${crewLine()}</b></button>
     ${
       VISIT.on
         ? ''
@@ -255,6 +256,10 @@ function lobMapDraw() {
             $('mapV').hidden = true;
             $('lDevP').hidden = false;
             ldevDraw();
+            return;
+          } else if (a === 'crew') {
+            $('mapV').hidden = true;
+            crewOpen();
             return;
           } else if (a === 'net') {
             $('mapV').hidden = true;

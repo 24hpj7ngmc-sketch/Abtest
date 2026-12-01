@@ -289,6 +289,7 @@ function toitFin(m) {
   }
   save.rec.toit = Math.max(save.rec.toit || 0, held);
   TR.gold += P.gold;
+  TR.caisse = (TR.caisse || 0) + P.caisse;
   TR.sh += P.sh;
   TR.days += days;
   TR.best = Math.max(TR.best, held);
@@ -347,7 +348,7 @@ function toitBack() {
     ? (T.up
         ? `<span class="tchip sel">${T.up < PAYK.length ? 'Débloqué : rang ' + (T.up + 1) : 'Tous les rangs du toit sont finis'}</span><span class="tchip sel">Première fois : +${T.prime} or céleste</span>`
         : '') +
-      `<span class="tchip">+${T.sh} éclats pour ${EL[T.el].hero}</span><span class="tchip sel">+${T.gold} or céleste</span>` +
+      `<span class="tchip">+${T.sh} éclats pour ${EL[T.el].hero}</span><span class="tchip sel">+${T.gold} or céleste${T.caisse ? ' dont ' + T.caisse + ' or pour la caisse du crew' : ''}</span>` +
       ((T.rp || T.r) > 1 ? `<span class="tchip">Gains ×${payT(PAYK[(T.rp || T.r) - 1])}</span>` : '') +
       (T.multi
         ? `<span class="tchip">À ${T.multi} sur le toit : payé au temps joué${T.rp && T.rp < T.r ? ', au rang ' + T.rp + " de l'hôte" : ''}</span>`

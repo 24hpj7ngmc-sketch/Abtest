@@ -7,7 +7,9 @@ function lobBandeau() {
   ath.bandeau(
     GD
       ? 'Guide · étape ' + (GD.i + 1) + ' / ' + GD.L.length
-      : (VISIT.on ? 'Visite · ' : '') + 'Évolution ' + L + ' / 6',
+      : CREW.on
+        ? crewNomIle() + ' · Caisse ' + crewSep(CREW.caisse)
+        : (VISIT.on ? 'Visite · ' : '') + 'Évolution ' + L + ' / 6',
     [
       { nom: '', valeur: EL[cur].hero + ' niv. ' + hLevel(cur), couleur: hc(cur) },
       { nom: 'Or', valeur: save.gold, couleur: '#ffcf5a' },

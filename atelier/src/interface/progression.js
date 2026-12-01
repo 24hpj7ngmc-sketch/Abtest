@@ -171,7 +171,7 @@ const TREES = {
   }
 };
 // V15.1 : le saut auto est activé par défaut (aj) ; `aj2` dit que cette décision a été prise une fois pour toutes (les anciennes sauvegardes passent à oui, une seule fois)
-let save = { shards: 300, lv: {}, hl: null, aj: true, aj2: 1 };
+let save = { shards: 300, lv: {}, hl: null, aj: true, aj2: 1, crewIci: '', crews: [], monCrew: '' };
 try {
   const r = JSON.parse(localStorage.getItem('ile5-save'));
   if (r && typeof r.shards === 'number')
@@ -220,7 +220,10 @@ try {
       hwAll: r.hwAll,
       hown: r.hown,
       wown: r.wown,
-      ve2: r.ve2
+      ve2: r.ve2,
+      crewIci: typeof r.crewIci === 'string' ? r.crewIci : '',
+      crews: Array.isArray(r.crews) ? r.crews : [],
+      monCrew: typeof r.monCrew === 'string' ? r.monCrew : ''
     };
 } catch (_) {}
 // chaque héros a sa propre progression ; une ancienne sauvegarde commune est recopiée sur les cinq pour les cases Tir et Corps
@@ -242,6 +245,9 @@ const persist = () => {
       'ile5-save',
       JSON.stringify(V && V.on && V.mine ? Object.assign({}, save, { vil: V.mine.vil, evo: V.mine.evo }) : save)
     );
+    // sur une île de crew, un changement de l'île (poser, ranger, sculpter) est envoyé au crew (lobby/crew.js, regroupé)
+    const C = window.__crew;
+    if (C && C.on && C.touch) C.touch();
   } catch (_) {}
 };
 // ---------- un arbre par héros : Tir et Corps sont les mêmes cases pour tous, Compétence, Ultime et Passif sont propres à chacun ----------

@@ -769,7 +769,12 @@ function vilView(B) {
       if (pr.lab) l.position.set(pr.lab[0], pr.lab[1], pr.lab[2]);
     }
     g.add(l);
-    lobText(l, C.n.toUpperCase(), C.d + (C.up ? ' · niv. ' + lv : ''), C.col);
+    lobText(
+      l,
+      C.n.toUpperCase(),
+      (B.t === 'maison' && CREW.on ? 'Maison de ' + crewMaisonNom(B) : C.d) + (C.up ? ' · niv. ' + lv : ''),
+      C.col
+    );
     g.userData.lab = l;
     if (HVK.includes(B.t)) {
       const h = lobLabel(4.2);
@@ -1305,21 +1310,23 @@ for (const B of save.vil) {
 }
 terrLocks();
 // poser : le terrain s'aplanit sous les grands bâtiments ; ranger : le prix est rendu
-function vilWhy(k, x, z) {
+// libre : la Maison d'un membre du crew (pas d'unicité ni d'évolution requise) ; sauf : le bâtiment qu'on déplace
+function vilWhy(k, x, z, libre, sauf) {
   const C = CAT[k],
     r = Math.hypot(x, z);
-  if (C.lv && !save.dev && C.lv > (save.evo || 1)) return 'Évolution ' + C.lv + ' requise';
+  if (!libre && C.lv && !save.dev && C.lv > (save.evo || 1)) return 'Évolution ' + C.lv + ' requise';
   if (r > RI - 4 - C.r * 0.6) return 'Trop près du bord';
   if (LGAMES.some(G => Math.hypot(G.x - x, G.z - z) < PADR - 1 + C.r)) return 'Trop près des portails';
   if (hAt(x, z) < -0.6 && C.r > 0.5) return "Dans l'eau";
   for (const B of save.vil) {
+    if (B === sauf) continue;
     const D = CAT[B.t];
     if (Math.hypot(B.x - x, B.z - z) < Math.max(0.5, (C.pass ? C.r : C.r + 0.3) + (D.pass ? D.r : rOf(B))))
       return 'Pas la place';
   }
-  if (C.u && save.vil.some(B => B.t === k)) return 'Déjà posé';
+  if (!libre && C.u && save.vil.some(B => B.t === k)) return 'Déjà posé';
   if (save.vil.length >= VMAX) return 'Île pleine';
-  if (!save.dev && (C.c || 0) > save.gold) return "Pas assez d'or";
+  if (!save.dev && (C.c || 0) > lobGold()) return CREW.on ? "Pas assez d'or dans la caisse" : "Pas assez d'or";
   return '';
 }
 
@@ -1343,7 +1350,7 @@ function hallAv(H) {
 function vilPlace(k, x, z, ry) {
   if (vilWhy(k, x, z)) return false;
   const C = CAT[k];
-  if (C.c && !save.dev) save.gold -= C.c;
+  if (C.c && !save.dev) lobPay(-C.c, CAT[k].n);
   const B = { t: k, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, r: Math.round(ry * 100) / 100 };
   if (C.el) B.el = elH(tHero);
   if (C.c && !save.dev) B.c = C.c;
@@ -1457,7 +1464,7 @@ function vilClear() {
   lobSync();
 }
 function vilTake(B) {
-  if (B.c) save.gold += B.c;
+  if (B.c) lobPay(B.c, 'rangé ' + CAT[B.t].n);
   vilDel(B);
   terrLocks();
   vilGround();
