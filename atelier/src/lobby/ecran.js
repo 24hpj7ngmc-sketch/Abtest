@@ -7,7 +7,7 @@ function lobBandeau() {
   ath.bandeau(
     GD
       ? 'Guide · étape ' + (GD.i + 1) + ' / ' + GD.L.length
-      : CREW.on
+      : crewIci() && crewN() >= 2
         ? crewNomIle() + ' · Caisse ' + crewSep(CREW.caisse)
         : (VISIT.on ? 'Visite · ' : '') + 'Évolution ' + L + ' / 6',
     [

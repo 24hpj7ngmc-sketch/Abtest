@@ -15,7 +15,8 @@ function payOut(el, u, boss, win, k) {
   const gold = r5((u * GAINS.or + boss * GAINS.orBoss + (win ? GAINS.orWin : 0)) * k * kHome()),
     sh = r5((u * GAINS.ecl + boss * GAINS.eclBoss + (win ? GAINS.eclWin : 0)) * k * kHall());
   // V16.0 : sur une île de crew, 20 % de l'or vont à la caisse (aux dons du joueur) et pas dans sa bourse ; `gold` reste le total gagné, `caisse` la part donnée
-  const caisse = CREW.on ? crewDonAuto(gold) : 0;
+  // V16.1 : seulement si l'île d'où part la partie a au moins 2 membres (seul sur son île, tout va dans la bourse)
+  const caisse = crewIci() && crewN() >= 2 ? crewDonAuto(gold) : 0;
   save.gold += gold - caisse;
   save.sh[el] += sh;
   return { gold, sh, caisse };

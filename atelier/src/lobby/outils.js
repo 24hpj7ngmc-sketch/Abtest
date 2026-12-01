@@ -241,6 +241,11 @@ function lobAct(n) {
     } else if (n === 2) LB.rot += Math.PI / 4;
     else if (n === 3 && LB.takeB) {
       const B = LB.takeB;
+      if (B.o) {
+        toast('Cette maison est celle de ' + (B.on || 'un membre') + ' : lui seul la range');
+        toastT = 3.5;
+        return;
+      }
       vilTake(B);
       toast(CAT[B.t].n + ' : rangé' + (B.c ? ' · +' + B.c + ' or' : ''));
     }
@@ -277,7 +282,7 @@ function lobAct(n) {
     guideTalk();
     return;
   }
-  if (CREW.on && (N.k === 'maison' || N.k === 'chez') && N.B) {
+  if ((CREW.on || (N.B && N.B.o)) && (N.k === 'maison' || N.k === 'chez') && N.B) {
     crewMaisonOpen(N.B);
     return;
   }

@@ -3,9 +3,11 @@
 // Une scène à part (sa lumière, son ciel, sa caméra). On s'y promène avec les mêmes commandes que dans les mini-jeux.
 // VISIT : en visite sur l'île d'un autre joueur, save.vil et save.evo sont ceux de l'hôte le temps de la visite ; les siens attendent dans VISIT.mine. Voir « LE LOBBY À PLUSIEURS ».
 const VISIT = (window.__visit = { on: false, mine: null, peer: '' });
-// CREW (V16.0, lobby/crew.js) : on = sur une île de crew (une visite : VISIT.on est vrai aussi, la sauvegarde du joueur n'est jamais touchée) ; caisse = l'or commun ; role = chef | adjoint | membre
+// CREW (V16.1, lobby/crew.js) : on = en visite sur l'île de crew d'un autre (VISIT.on est vrai aussi, la sauvegarde du joueur n'est jamais touchée) ; home = chez soi, sur son île qui est d'office une île de crew (son code existe et ses données sont là) ;
+// caisse = l'or commun ; role = chef | adjoint | membre ; code, ile, membres, dons, caisse décrivent l'île où l'on est (la sienne chez soi)
 const CREW = (window.__crew = {
   on: false,
+  home: false,
   code: '',
   role: '',
   ile: null,
@@ -14,12 +16,13 @@ const CREW = (window.__crew = {
   dons: {},
   touch: null
 });
-// l'or que voit le lobby : la caisse du crew sur une île de crew, sinon le sien ; lobPay(n) : rend (n > 0) ou dépense (n < 0) de l'or au bon endroit
+// crewIci : sur une île de crew (en visite, ou chez soi) ; l'or pour bâtir (V16.1) : la caisse d'abord, la bourse de celui qui bâtit paie le reste ; lobPay(n) : rend (n > 0) ou dépense (n < 0) au bon endroit (crewPaie)
 const CREWNO = 'Seuls le chef et les adjoints bâtissent ici';
-const lobGold = () => (CREW.on ? CREW.caisse : save.gold),
+const crewIci = () => CREW.on || (CREW.home && !VISIT.on),
+  lobGold = () => (crewIci() ? CREW.caisse + save.gold : save.gold),
   crewBatit = () => CREW.on && CREW.role !== 'membre';
 function lobPay(n, quoi) {
-  if (CREW.on) crewSpend(-n, quoi);
+  if (crewIci()) crewPaie(n, quoi);
   else save.gold += n;
 }
 const LSKY_F = `varying vec3 vDir;uniform vec3 sunDir;uniform float t;uniform vec3 cTop;uniform vec3 cMid;uniform vec3 cHor;uniform vec3 cAur;uniform vec3 cSun;uniform float kStar;

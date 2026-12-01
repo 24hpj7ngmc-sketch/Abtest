@@ -137,8 +137,8 @@ function vilRe(B) {
   terrLocks();
   vilGround();
 }
-// l'or de qui paie : sur une île de crew, la caisse ; mais la Maison d'un membre se paie avec son or à lui (B.o)
-const upOr = B => (CREW.on && !B.o ? CREW.caisse : save.gold),
+// l'or de qui paie : sur une île de crew (la sienne comprise), la caisse d'abord puis sa bourse ; mais la Maison d'un membre se paie avec son or à lui (B.o)
+const upOr = B => (crewIci() && !B.o ? CREW.caisse + save.gold : save.gold),
   upHall = () => (CREW.on ? lvOf(save.vil.find(o => o.t === 'hall') || { t: 'hall' }) : bLv('hall'));
 function upDraw() {
   const B = upB,
@@ -174,7 +174,7 @@ function upDraw() {
   if (!mx && !why)
     $('upGo').onclick = () => {
       if (!save.dev) {
-        if (CREW.on && !B.o) crewSpend(c, CAT[B.t].n + ' ' + (l + 1));
+        if (!B.o) lobPay(-c, CAT[B.t].n + ' ' + (l + 1));
         else save.gold -= c;
       }
       B.l = l + 1;

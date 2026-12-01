@@ -173,8 +173,10 @@ const mdlFor = (C, B) => C.ms[Math.abs(Math.round(B.x * 7 + B.z * 13)) % C.ms.le
 const lvOf = B => Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1)),
   kOf = B => (!CAT[B.t].up || CAT[B.t].fix ? 1 : 1 + 0.06 * (lvOf(B) - 1)),
   rOf = B => CAT[B.t].r * kOf(B),
-  myVil = () => (VISIT.on ? VISIT.mine.vil : save.vil),
-  myB = B => (VISIT.on ? VISIT.mine.vil.find(o => o.t === B.t) : B),
+  // les Maisons des membres du crew (B.o) ne sont pas à moi : elles ne comptent ni pour mes bonus ni pour mes récoltes
+  mesB = a => (a.some(B => B.o) ? a.filter(B => !B.o) : a),
+  myVil = () => mesB(VISIT.on ? VISIT.mine.vil : save.vil),
+  myB = B => (VISIT.on ? VISIT.mine.vil.find(o => o.t === B.t && !o.o) : B),
   bLv = t => {
     const B = myVil().find(B => B.t === t);
     return B ? lvOf(B) : 0;
@@ -772,7 +774,7 @@ function vilView(B) {
     lobText(
       l,
       C.n.toUpperCase(),
-      (B.t === 'maison' && CREW.on ? 'Maison de ' + crewMaisonNom(B) : C.d) + (C.up ? ' · niv. ' + lv : ''),
+      (B.t === 'maison' && (CREW.on || B.o) ? 'Maison de ' + crewMaisonNom(B) : C.d) + (C.up ? ' · niv. ' + lv : ''),
       C.col
     );
     g.userData.lab = l;
@@ -1324,9 +1326,9 @@ function vilWhy(k, x, z, libre, sauf) {
     if (Math.hypot(B.x - x, B.z - z) < Math.max(0.5, (C.pass ? C.r : C.r + 0.3) + (D.pass ? D.r : rOf(B))))
       return 'Pas la place';
   }
-  if (!libre && C.u && save.vil.some(B => B.t === k)) return 'Déjà posé';
+  if (!libre && C.u && save.vil.some(B => B.t === k && !B.o)) return 'Déjà posé';
   if (save.vil.length >= VMAX) return 'Île pleine';
-  if (!save.dev && (C.c || 0) > lobGold()) return CREW.on ? "Pas assez d'or dans la caisse" : "Pas assez d'or";
+  if (!save.dev && (C.c || 0) > lobGold()) return "Pas assez d'or";
   return '';
 }
 
@@ -1372,7 +1374,7 @@ function vilPlace(k, x, z, ry) {
 let lQuiet = false;
 const TPLOT = { maison: 0, armes: 1, taverne: 2, mine: 3, marchand: 4, musee: 5, elem: 7 }; // parcelle réservée à chaque bâtiment du plan de départ (le Hall des éléments : la parcelle 7, sur l'anneau 2, celle de l'ancien Verger)
 function vilDemo(keep) {
-  for (const B of save.vil.slice()) vilDel(B);
+  for (const B of save.vil.slice()) vilDel(B); // les Maisons des membres du crew aussi : crewMaisonsRestore les remet à la fin
   TH.fill(0);
   terraPlan();
   terrLocks();
@@ -1435,6 +1437,7 @@ function vilDemo(keep) {
     g.scale.setScalar(1);
   }
   vilGround();
+  crewMaisonsRestore();
   terrSave();
   persist();
   lobSync();
@@ -1445,7 +1448,7 @@ function vilMigrate() {
   let back = 0;
   for (const B of save.vil) {
     const C = CAT[B.t];
-    if (!C) continue;
+    if (!C || B.o) continue;
     if (C.up) keep[B.t] = { l: B.l, el: B.el };
     else if (B.c) back += B.c;
   }
@@ -1455,6 +1458,7 @@ function vilMigrate() {
 }
 function vilClear() {
   for (const B of save.vil.slice()) {
+    if (B.o) continue; // la Maison d'un membre reste : elle est à lui
     if (B.c) save.gold += B.c;
     vilDel(B);
   }

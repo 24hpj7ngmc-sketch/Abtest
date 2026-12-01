@@ -1,6 +1,8 @@
-// [lobby/crew.js] Le crew (V16.1) : des îles communes. Contrat : docs/CREW-CONTRAT.md (données Firebase, API NUAGE de interface/nuage.js).
-// Une île de crew se visite comme celle d'un hôte (islVisit : VISIT.on est vrai, la sauvegarde du joueur n'est jamais touchée ; VISIT.mine garde son île), mais elle vient de NUAGE.ecouter('iles/<code>')
-// et se redessine quand elle change. Chef et adjoints bâtissent avec la marque CREW.role ; l'or vient de la caisse (lobGold, lobPay, crewSpend), jamais de save.gold.
+// [lobby/crew.js] Le crew (V16.1) : chaque île est une île de crew. Contrat : docs/CREW-CONTRAT.md (données Firebase, API NUAGE de interface/nuage.js).
+// CHEZ SOI : l'île du joueur reste locale (save.vil, save.terr, save.evo sont la vérité, VISIT.on est faux) et elle est publiée : son code (save.monCrew) est créé tout seul en arrière-plan (crewHomeBoot),
+// chaque changement part dans iles/<code>/ile (CREW.touch, regroupé) et on écoute iles/<code> : ce qu'un adjoint a bâti est appliqué à SON île et sauvé (crewHomeApply), sans téléporter. CREW.home est vrai chez soi quand les données sont là.
+// EN VISITE sur l'île d'un autre crew : comme une visite d'hôte (islVisit : VISIT.on est vrai, la sauvegarde du joueur n'est jamais touchée ; VISIT.mine garde son île), mais elle vient de NUAGE.ecouter('iles/<code>') et se redessine quand elle change (CREW.on).
+// Chef et adjoints bâtissent ; l'or : la caisse d'abord, puis la bourse de celui qui bâtit (lobGold, lobPay, crewPaie).
 // Les Maisons des membres (maisons/<uid>) sont des bâtiments `maison` de plus dans le village (B.o = le propriétaire, B.on = son nom) ; chacun pose la sienne avec le panneau « Crew et îles ».
 // Le panneau est dans la page (#crewV), la ligne est dans les réglages de la carte (carte.js). Sans NUAGE.actif : « bientôt ».
 const CREWMAX = 6,
@@ -14,18 +16,25 @@ const CREWMAX = 6,
     rt: 0,
     v: null,
     rawI: '',
+    hv: null,
+    hStop: null,
+    away: false,
+    hSalon: false,
+    md: {},
+    creating: false,
+    boot: 0,
+    wrote: [], // les derniers états de mon île que j'ai écrits (empreinte, heure) : un écho en retard n'est pas un changement d'un adjoint
     rawM: '',
     locC: '',
     dirty: false,
     lastW: 0,
     applying: false,
-    pend: [],
-    fly: [],
-    posted: {},
+    pend: [], // dépenses à écrire : { m, quoi, c : le code de l'île }
+    fly: [], // en route : { m, c }
+    posted: {}, // écrites, pas encore relues : clé → { m, c }
     okT: 0,
     verif: '',
-    fileQ: [],
-    mesDons: 0,
+    fileQ: [], // dans la file hors réseau : { m, c }
     salonAvant: null,
     msg: '',
     vu: false
@@ -34,7 +43,10 @@ const CREWMAX = 6,
   crewActif = () => !!(NU() && NU().actif),
   crewUid = () => (NU() && NU().uid) || '',
   crewNom = () => LN.nm || 'Joueur',
-  crewSep = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  crewSep = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '),
+  crewN = () => Object.keys(CREW.membres || {}).length,
+  // le salon du multi est celui du crew : en visite, ou chez soi quand l'île a au moins 2 membres
+  crewSalonOn = () => CREW.on || CR.hSalon;
 function crewCode() {
   const a = new Uint8Array(10);
   try {
@@ -57,7 +69,7 @@ function crewChefNom() {
   return (m && nmClean(m.nom)) || 'le chef';
 }
 function crewMaisonNom(B) {
-  return !CREW.on ? '' : B.o ? B.on || 'un membre' : crewChefNom();
+  return B.o ? B.on || 'un membre' : crewIci() ? crewChefNom() : '';
 }
 // ---------- l'île, en peu d'octets (comme islPack, mais le relief vient de TH : la sauvegarde du joueur n'est pas celle de l'île de crew) ----------
 function crewPackNow() {
@@ -90,40 +102,67 @@ function crewMaisonsLoc() {
   return M;
 }
 // ---------- la caisse : Σ dons − Σ dépenses (affichée à 0 si négative) ----------
+// l'île où l'on est : celle visitée (CR.v) ou la sienne (CR.hv) ; les dépenses en route sont rangées par île (c)
 function crewCalc() {
-  const d = CR.v || {},
+  if (!CREW.on && !CREW.home) return;
+  const code = CREW.code,
+    d = (CREW.on ? CR.v : CR.hv) || {},
     uid = crewUid(),
     D = {};
   let don = 0,
     dep = 0;
   for (const u in d.dons || {}) D[u] = Math.max(0, +d.dons[u] || 0);
-  if (uid) D[uid] = Math.max(D[uid] || 0, CR.mesDons);
+  if (uid) D[uid] = Math.max(D[uid] || 0, CR.md[code] || 0);
   for (const u in D) don += D[u];
   const dd = d.depenses && typeof d.depenses === 'object' ? d.depenses : {};
   for (const k in dd) dep += +(dd[k] && dd[k].m) || 0;
   for (const k of Object.keys(CR.posted)) {
+    if (CR.posted[k].c !== code) continue;
     if (dd[k]) delete CR.posted[k];
-    else dep += CR.posted[k];
+    else dep += CR.posted[k].m;
   }
-  for (const o of CR.pend) dep += o.m;
-  for (const m of CR.fly) dep += m;
-  for (const m of CR.fileQ) dep += m;
+  for (const o of CR.pend) if (o.c === code) dep += o.m;
+  for (const o of CR.fly) if (o.c === code) dep += o.m;
+  for (const o of CR.fileQ) if (o.c === code) dep += o.m;
   CREW.dons = D;
   CREW.caisse = Math.max(0, Math.round(don - dep));
 }
 // une dépense (n > 0) ou un remboursement (n < 0) de la caisse, regroupé : une écriture par seconde au plus
 function crewSpend(n, quoi) {
-  if (!CREW.on || !n) return;
-  CR.pend.push({ m: n, quoi: quoi || '' });
+  if (!crewIci() || !n) return;
+  CR.pend.push({ m: n, quoi: quoi || '', c: CREW.code });
   crewCalc();
   crewPlan();
 }
 function crewDon(n) {
   const nu = NU();
-  if (!CREW.on || !nu || !(n > 0)) return;
-  CR.mesDons += n;
+  if (!crewIci() || !nu || !(n > 0)) return;
+  const code = CREW.code;
+  CR.md[code] = (CR.md[code] || 0) + n;
   crewCalc();
-  nu.ecrire('iles/' + CREW.code + '/dons/' + crewUid(), CR.mesDons).catch(() => {});
+  nu.ecrire('iles/' + code + '/dons/' + crewUid(), CR.md[code]).catch(() => {});
+}
+// V16.1 : bâtir (n < 0) ou ranger (n > 0) sur une île de crew, la sienne comprise : la caisse d'abord ; s'il n'y en a pas assez, la bourse de celui qui bâtit paie le reste
+// (compté comme un don de lui, puis dépensé : les comptes restent justes). Seul sur son île avec une caisse vide : sa bourse paie, rien n'est écrit. Ranger rend à la caisse (à la bourse si l'on est seul).
+function crewPaie(n, quoi) {
+  if (!n) return;
+  if (n > 0) {
+    if (crewN() < 2) save.gold += n;
+    else crewSpend(-n, quoi);
+    return;
+  }
+  const c = -n,
+    from = Math.min(Math.max(0, CREW.caisse), c),
+    reste = c - from;
+  if (!from && crewN() < 2) {
+    save.gold -= c;
+    return;
+  }
+  if (reste > 0) {
+    save.gold -= reste;
+    crewDon(reste);
+  }
+  crewSpend(c, quoi);
 }
 // V16.1 : la part automatique d'un gain de mini-jeu (payOut) : 20 %, dite par l'écran de fin
 function crewDonAuto(gold) {
@@ -132,7 +171,7 @@ function crewDonAuto(gold) {
   return n;
 }
 function crewCotiser(n) {
-  if (!CREW.on) return;
+  if (!crewIci()) return;
   n = n === 'tout' ? save.gold : Math.min(+n || 0, save.gold);
   if (!(n > 0)) {
     crewMsg("Tu n'as pas d'or à donner");
@@ -145,47 +184,60 @@ function crewCotiser(n) {
   SND.play('coin');
   crewMsg('Merci : ' + n + ' or dans la caisse');
 }
-// ---------- écrire dans le nuage : l'île (chef et adjoints) et les dépenses, regroupées ----------
+// ---------- écrire dans le nuage : l'île (chez soi, ou chef et adjoints en visite) et les dépenses, regroupées ----------
 function crewPlan() {
   if (CR.wt) return;
   CR.wt = setTimeout(crewEcrit, Math.max(0, 1000 - (performance.now() - CR.lastW)));
 }
+// l'état de l'île chez soi est mémorisé (empreinte dans la sauvegarde) : au prochain démarrage, on sait si l'île a changé ici depuis le dernier accord avec le nuage
+const crewEmpr = c => hsh32(c).toString(36);
+function crewAccord(canon) {
+  CR.locC = CR.rawI = canon;
+  CR.wrote.push([canon, performance.now()]);
+  if (CR.wrote.length > 8) CR.wrote.shift();
+  if (!CREW.on && CREW.home) {
+    save.monSync = crewEmpr(canon);
+    persist();
+  }
+}
 function crewEcrit() {
   CR.wt = 0;
   const nu = NU();
-  if (!nu || !CREW.on) return;
-  const code = CREW.code,
-    p = CR.pend.splice(0);
+  if (!nu) return;
+  const p = CR.pend.splice(0);
   CR.lastW = performance.now();
-  if (CR.dirty && CREW.role !== 'membre') {
+  if (CR.dirty && crewIci() && !(CREW.on && CREW.role === 'membre')) {
     const I = crewPackNow();
     CR.dirty = false;
-    CR.locC = CR.rawI = crewCanon(I);
-    nu.ecrire('iles/' + code + '/ile', I).catch(() => {});
+    nu.ecrire('iles/' + CREW.code + '/ile', I).catch(() => {});
+    crewAccord(crewCanon(I));
   }
-  if (p.length) {
-    const m = p.reduce((a, o) => a + o.m, 0),
-      quoi = [...new Set(p.map(o => o.quoi).filter(Boolean))].join(', ').slice(0, 60);
-    if (m) {
-      CR.fly.push(m);
-      nu.ajouter('iles/' + code + '/depenses', { qui: crewUid(), m, quoi, t: Date.now() })
-        .then(r => {
-          CR.fly.splice(CR.fly.indexOf(m), 1);
-          if (typeof r === 'string') CR.posted[r] = m;
-          else if (r && typeof r === 'object' && typeof r.name === 'string') CR.posted[r.name] = m;
-          else CR.fileQ.push(m);
-          crewCalc();
-        })
-        .catch(() => {
-          CR.fly.splice(CR.fly.indexOf(m), 1);
-          CR.fileQ.push(m);
-        });
-    }
+  const par = {};
+  for (const o of p) (par[o.c] = par[o.c] || []).push(o);
+  for (const code of Object.keys(par)) {
+    const L = par[code],
+      m = L.reduce((a, o) => a + o.m, 0),
+      quoi = [...new Set(L.map(o => o.quoi).filter(Boolean))].join(', ').slice(0, 60);
+    if (!m) continue;
+    const e = { m, c: code };
+    CR.fly.push(e);
+    nu.ajouter('iles/' + code + '/depenses', { qui: crewUid(), m, quoi, t: Date.now() })
+      .then(r => {
+        CR.fly.splice(CR.fly.indexOf(e), 1);
+        if (typeof r === 'string') CR.posted[r] = e;
+        else if (r && typeof r === 'object' && typeof r.name === 'string') CR.posted[r.name] = e;
+        else CR.fileQ.push(e);
+        crewCalc();
+      })
+      .catch(() => {
+        CR.fly.splice(CR.fly.indexOf(e), 1);
+        CR.fileQ.push(e);
+      });
   }
 }
-// appelée par persist() : chef et adjoints, un changement de l'île (poser, ranger, sculpter) est envoyé
+// appelée par persist() : chez soi, ou chef et adjoints en visite, un changement de l'île (poser, ranger, sculpter) est envoyé (regroupé, seulement si l'île a changé)
 CREW.touch = function () {
-  if (!CREW.on || CR.applying || CREW.role === 'membre') return;
+  if (CR.applying || !crewIci() || (CREW.on && CREW.role === 'membre')) return;
   if (crewCanon(crewPackNow()) === CR.locC) return;
   CR.dirty = true;
   crewPlan();
@@ -199,7 +251,21 @@ function crewEvo(L) {
   vilGround();
   if (LB.on) LB.y = Math.max(LB.y, hAt(LB.x, LB.z));
 }
-// ---------- recevoir l'île ----------
+// ---------- recevoir l'île d'un crew visité ----------
+// l'île du crew avec les Maisons des membres en plus (chacune : ['maison', x, z, r, niveau, '', propriétaire, nom])
+function crewIleMaisons(v) {
+  const I = Object.assign({}, v.ile),
+    M = v.maisons && typeof v.maisons === 'object' ? v.maisons : {},
+    mem = v.membres && typeof v.membres === 'object' ? v.membres : {};
+  I.v = crewArr(v.ile.v).map(q => crewArr(q));
+  for (const u of Object.keys(M).sort()) {
+    const m = M[u],
+      mb = mem[u];
+    if (u === v.chef || !m || !mb) continue;
+    I.v.push(['maison', +m.x, +m.z, +m.r, +m.l || 1, '', u, mb.nom]);
+  }
+  return I;
+}
 function crewRecu(code, v) {
   if (code !== CREW.code) return;
   clearTimeout(CR.to);
@@ -233,7 +299,7 @@ function crewRecu(code, v) {
   CREW.ile = v;
   CREW.membres = v.membres && typeof v.membres === 'object' ? v.membres : {};
   CREW.role = role;
-  CR.mesDons = Math.max(CR.mesDons, +(v.dons && v.dons[uid]) || 0);
+  CR.md[code] = Math.max(CR.md[code] || 0, +(v.dons && v.dons[uid]) || 0);
   crewCalc();
   if (role === 'membre' && (LB.tool === 'marteau' || LB.tool === 'pelle')) lobTool('main');
   const rawI = crewCanon(v.ile),
@@ -250,16 +316,8 @@ function crewRecu(code, v) {
 }
 function crewApplique(v, rawI, rawM) {
   const uid = crewUid(),
-    I = Object.assign({}, v.ile),
-    M = v.maisons && typeof v.maisons === 'object' ? v.maisons : {},
+    I = crewIleMaisons(v),
     first = !CREW.on;
-  I.v = crewArr(v.ile.v).map(q => crewArr(q));
-  for (const u of Object.keys(M).sort()) {
-    const m = M[u],
-      mb = CREW.membres[u];
-    if (u === v.chef || !m || !mb) continue;
-    I.v.push(['maison', +m.x, +m.z, +m.r, +m.l || 1, '', u, mb.nom]);
-  }
   CR.applying = true;
   CREW.on = true;
   try {
@@ -288,6 +346,174 @@ function crewApplique(v, rawI, rawM) {
   lobSync();
   if (uid) CR.vu = true;
 }
+// ---------- chez soi : mon île est une île de crew ----------
+// les données de mon île dans le nuage sont arrivées (ou revenues) : je suis chez moi, on me montre les membres, la caisse, et ce qu'un adjoint a bâti est appliqué à mon île
+function crewHomeRecu(v) {
+  if (!v || typeof v !== 'object' || !v.ile) return;
+  CR.hv = v;
+  crewHomeSync();
+}
+function crewHomeSync() {
+  if (CR.away || VISIT.on || !CR.hv || !save.monCrew) return;
+  crewHomeFill();
+}
+function crewHomeFill() {
+  const v = CR.hv,
+    uid = crewUid(),
+    code = save.monCrew;
+  if (uid && v.chef && v.chef !== uid) return; // ce n'est pas mon île (identité changée) : on n'y touche pas
+  CREW.home = true;
+  CREW.code = code;
+  CREW.role = 'chef';
+  CREW.ile = v;
+  CREW.membres = v.membres && typeof v.membres === 'object' ? v.membres : {};
+  CR.md[code] = Math.max(CR.md[code] || 0, +(v.dons && v.dons[uid]) || 0);
+  crewCalc();
+  const rawI = crewCanon(v.ile),
+    rawM = crewMC(v.maisons);
+  if (CR.dirty || CR.pend.length || performance.now() - CR.lastW < 2500) {
+    // on vient d'écrire : on laisse passer l'écho avant de comparer
+    if (!CR.rt)
+      CR.rt = setTimeout(() => {
+        CR.rt = 0;
+        crewHomeSync();
+      }, 2700);
+  } else if (
+    (rawI !== CR.rawI && !CR.wrote.some(w => w[0] === rawI && performance.now() - w[1] < 8000)) ||
+    rawM !== CR.rawM
+  )
+    crewHomeApply(v, rawI, rawM);
+  crewHomeSalon();
+  crewDraw();
+}
+function crewHomeApply(v, rawI, rawM) {
+  const loc = crewCanon(crewPackNow());
+  if (rawI !== loc && rawI !== CR.rawI && CR.wrote.some(w => w[0] === rawI && performance.now() - w[1] < 8000)) {
+    // un écho en retard d'un état que j'ai moi-même écrit : pas un changement d'adjoint (seules les Maisons des membres ont pu changer)
+    if (rawM !== CR.rawM) {
+      CR.rawM = rawM;
+      crewMaisonsRestore();
+    }
+    return;
+  }
+  if (rawI === loc) {
+    // rien de neuf pour l'île ; peut-être une Maison de membre
+    const m = rawM !== CR.rawM;
+    CR.rawM = rawM;
+    crewAccord(rawI);
+    if (m) crewMaisonsRestore();
+    return;
+  }
+  if (!CR.rawI && save.monSync && crewEmpr(loc) !== save.monSync) {
+    // au démarrage : mon île a des changements que le nuage n'a pas encore (fermée trop vite) : les miens gagnent
+    CR.rawI = rawI;
+    CR.rawM = rawM;
+    CR.locC = '';
+    CR.dirty = true;
+    crewPlan();
+    crewMaisonsRestore();
+    return;
+  }
+  // un adjoint a changé mon île : je l'applique à la mienne, pour de vrai, et je la sauve (sans me téléporter)
+  CR.applying = true;
+  try {
+    const P = islParse(crewIleMaisons(v), true);
+    islApply(P.v, P.terr, P.evo);
+    terrSave();
+    ilCheck();
+    if (Math.hypot(LB.x, LB.z) > RI - 2) lobSpawn();
+    else LB.y = Math.max(LB.y, walkAt(LB.x, LB.z, 1e9));
+    toast('Ton crew a changé ton île');
+    toastT = 3;
+  } catch (e) {
+    console.error(e);
+  }
+  CR.applying = false;
+  CR.rawM = rawM;
+  CR.dirty = false;
+  crewAccord(crewCanon(crewPackNow()));
+  persist();
+}
+// les Maisons des membres sont dans la vue de mon île (pas dans la sauvegarde) : on les remet comme le nuage les dit
+function crewMaisonsRestore() {
+  if (!CREW.home || VISIT.on || !CR.hv || CR.away) return;
+  CR.applying = true;
+  for (const B of save.vil.slice()) if (B.o) vilDel(B);
+  const I = crewIleMaisons(CR.hv);
+  I.v = I.v.filter(q => q[6]);
+  for (const B of islParse(I, true).v) {
+    save.vil.push(B);
+    vilAdd(B);
+  }
+  terrLocks();
+  vilGround();
+  lobSync();
+  CR.applying = false;
+}
+// chez soi, le salon du multi est celui du crew quand l'île a au moins 2 membres ; seul, il reste celui d'avant
+function crewHomeSalon() {
+  const ok = CREW.home && !VISIT.on && !CR.away && crewN() >= 2;
+  if (ok === CR.hSalon) return;
+  CR.hSalon = ok;
+  crewSalon(ok ? CREW.code : '');
+  LN.sig = '';
+}
+// ---------- le code de mon île, créé tout seul quand le serveur répond ----------
+function crewHomeListen() {
+  const nu = NU();
+  if (!nu || !nu.actif || !save.monCrew || CR.hStop) return;
+  CR.hStop = nu.ecouter('iles/' + save.monCrew, crewHomeRecu);
+}
+async function crewHomeCreer() {
+  const nu = NU();
+  if (!nu || !nu.actif || save.monCrew || CR.creating) return false;
+  CR.creating = true;
+  try {
+    await nu.pret();
+    if (save.monCrew || VISIT.on || CR.away) return false;
+    const uid = nu.uid,
+      code = crewCode(),
+      nom = crewNom(),
+      t = Date.now(),
+      titre = 'Île de ' + nom,
+      I = crewPackNow();
+    const r = await nu.ecrire('iles/' + code, {
+      nom: titre,
+      chef: uid,
+      cree: t,
+      v: 1,
+      membres: { [uid]: { nom, role: 'chef', depuis: t } },
+      ile: I
+    });
+    if (r && r.file) throw new Error('hors réseau');
+    await nu.ecrire('joueurs/' + uid + '/nom', nom);
+    await nu.ecrire('joueurs/' + uid + '/iles/' + code, { nom: titre, chef: uid });
+    save.monCrew = code;
+    save.monSync = crewEmpr(crewCanon(I));
+    persist();
+    crewHomeListen();
+    crewDraw();
+    return true;
+  } catch (_) {
+    return false; // pas de réseau, ou refus : on réessaiera plus tard, sans rien dire
+  } finally {
+    CR.creating = false;
+  }
+}
+// ~5 s après le chargement (jamais au démarrage même), puis toutes les 45 s tant que le serveur ne répond pas
+function crewHomeBoot() {
+  clearTimeout(CR.boot);
+  CR.boot = 0;
+  const nu = NU();
+  if (!nu || !nu.actif) return;
+  if (save.monCrew) {
+    crewHomeListen();
+    return;
+  }
+  crewHomeCreer().then(ok => {
+    if (!ok && !save.monCrew) CR.boot = setTimeout(crewHomeBoot, 45000);
+  });
+}
 // ---------- aller sur une île de crew, revenir chez soi ----------
 function crewAller(code) {
   const nu = NU();
@@ -295,14 +521,22 @@ function crewAller(code) {
     crewMsg("Le serveur n'est pas encore branché");
     return;
   }
+  if (code === save.monCrew) {
+    if (VISIT.on || CREW.on) crewRetour('Te revoilà sur ton île');
+    else $('crewV').hidden = true;
+    return;
+  }
   if (CREW.on && CREW.code === code) {
     $('crewV').hidden = true;
     return;
   }
-  crewArret();
+  crewArret(); // envoie ce qui attend (chez moi comme ailleurs)
+  CR.away = true;
+  CREW.home = false;
+  CR.hSalon = false;
   CREW.code = code;
   CR.v = null;
-  CR.mesDons = 0;
+  CR.rawI = CR.rawM = CR.locC = '';
   CR.msg = '';
   CR.to = setTimeout(() => {
     if (!CREW.on && CREW.code === code) crewRetour("Pas de réseau : l'île du crew n'a pas pu être chargée", true);
@@ -311,7 +545,7 @@ function crewAller(code) {
   $('crewV').hidden = true;
 }
 function crewArret() {
-  if (CREW.on && (CR.dirty || CR.pend.length)) crewEcrit();
+  if (crewIci() && (CR.dirty || CR.pend.length)) crewEcrit();
   if (CR.stop) CR.stop();
   CR.stop = null;
   clearTimeout(CR.to);
@@ -325,15 +559,19 @@ function crewArret() {
 // garde : on retourne chez soi sans oublier la dernière île (pas de réseau au démarrage : elle reviendra)
 function crewRetour(msg, garde) {
   crewArret();
+  CR.away = false;
+  CREW.home = false;
   CREW.code = CREW.role = '';
   CREW.ile = null;
   CREW.membres = {};
   CREW.dons = {};
   CREW.caisse = 0;
   CR.v = null;
+  CR.rawI = CR.rawM = CR.locC = '';
   if (!garde) save.crewIci = '';
   persist();
   crewSalon('');
+  CR.hSalon = false;
   if (VISIT.on) {
     islHome(msg || 'Te revoilà sur ton île');
     LN.sig = '';
@@ -341,11 +579,11 @@ function crewRetour(msg, garde) {
     toast(msg);
     toastT = 4;
   }
+  crewHomeSync();
   crewDraw();
 }
 function crewOubli(code) {
   save.crews = save.crews.filter(c => c.c !== code);
-  if (save.monCrew === code) save.monCrew = '';
   persist();
 }
 // le salon du multi devient celui de l'île (mot de salon crew-<code>, là où il y a des mots de salon) ; en revenant chez soi, l'ancien salon revient
@@ -364,7 +602,7 @@ function crewSalon(code) {
   net.why = '';
   net.wasPlay = null;
 }
-// ---------- créer, rejoindre, quitter, rôles ----------
+// ---------- rejoindre, quitter, rôles (plus de « créer » : chaque île est déjà une île de crew, voir crewHomeCreer) ----------
 async function crewPret() {
   const nu = NU();
   if (!nu || !nu.actif) {
@@ -379,49 +617,6 @@ async function crewPret() {
   }
   return nu;
 }
-async function crewCreer() {
-  if (save.monCrew) {
-    crewMsg('Tu as déjà ton crew : il est dans ta liste');
-    return;
-  }
-  if (VISIT.on) {
-    crewMsg("Reviens d'abord sur ton île pour créer ton crew");
-    return;
-  }
-  const nu = await crewPret();
-  if (!nu) return;
-  if (LB.dirty) {
-    terrSave();
-    persist();
-    LB.dirty = 0;
-  }
-  const uid = nu.uid,
-    code = crewCode(),
-    nom = crewNom(),
-    t = Date.now(),
-    titre = 'Île de ' + nom;
-  try {
-    const r = await nu.ecrire('iles/' + code, {
-      nom: titre,
-      chef: uid,
-      cree: t,
-      v: 1,
-      membres: { [uid]: { nom, role: 'chef', depuis: t } },
-      ile: islPack()
-    });
-    if (r && r.file) throw new Error('hors réseau');
-    await nu.ecrire('joueurs/' + uid + '/nom', nom);
-    await nu.ecrire('joueurs/' + uid + '/iles/' + code, { nom: titre, chef: uid });
-  } catch (_) {
-    crewMsg('Le crew n’a pas pu être créé : réessaie avec du réseau');
-    return;
-  }
-  save.monCrew = code;
-  persist();
-  toast('Ton crew est créé · code ' + code);
-  toastT = 5;
-  crewAller(code);
-}
 async function crewRejoindre(raw) {
   const code = String(raw || '')
     .toUpperCase()
@@ -432,6 +627,10 @@ async function crewRejoindre(raw) {
   }
   if (code === save.monCrew || save.crews.some(c => c.c === code)) {
     crewAller(code);
+    return;
+  }
+  if (!NU() || !NU().actif) {
+    crewMsg("Le serveur n'est pas encore branché");
     return;
   }
   if (save.crews.length >= CREWILES) {
@@ -474,8 +673,8 @@ async function crewRejoindre(raw) {
 }
 async function crewQuitter(code) {
   code = code || CREW.code;
-  if (code === save.monCrew) {
-    crewMsg('Le chef ne part pas : ton crew reste ouvert');
+  if (!code || code === save.monCrew) {
+    crewMsg("C'est ton île : tu ne la quittes pas");
     return;
   }
   const nu = await crewPret();
@@ -493,14 +692,14 @@ async function crewQuitter(code) {
 }
 function crewRole(u, role) {
   const nu = NU();
-  if (!CREW.on || CREW.role !== 'chef' || !nu || !CREW.membres[u] || u === crewUid()) return;
+  if (!crewIci() || CREW.role !== 'chef' || !nu || !CREW.membres[u] || u === crewUid()) return;
   nu.ecrire('iles/' + CREW.code + '/membres/' + u + '/role', role).catch(() => {});
   CREW.membres[u].role = role;
   crewDraw();
 }
 function crewExclure(u) {
   const nu = NU();
-  if (!CREW.on || CREW.role !== 'chef' || !nu || !CREW.membres[u] || u === crewUid()) return;
+  if (!crewIci() || CREW.role !== 'chef' || !nu || !CREW.membres[u] || u === crewUid()) return;
   nu.effacer('iles/' + CREW.code + '/membres/' + u).catch(() => {});
   nu.effacer('iles/' + CREW.code + '/maisons/' + u).catch(() => {});
   delete CREW.membres[u];
@@ -604,14 +803,16 @@ function crewMaisonDraw() {
 }
 // ---------- le panneau « Crew et îles » ----------
 const crewLine = () =>
-  !crewActif()
-    ? 'bientôt'
-    : CREW.on
-      ? crewNomIle()
-      : save.monCrew || save.crews.length
-        ? 'chez toi'
-        : 'créer ou rejoindre';
-const crewNomIle = () => (CREW.ile && CREW.ile.nom ? String(CREW.ile.nom).slice(0, 30) : 'île de crew');
+    !crewActif()
+      ? 'bientôt'
+      : CREW.on
+        ? crewNomIle()
+        : !save.monCrew
+          ? 'ton code arrive'
+          : crewN() >= 2 && CREW.home
+            ? 'ton île · ' + crewN() + ' membres'
+            : 'ton île',
+  crewNomIle = () => (CREW.ile && CREW.ile.nom ? String(CREW.ile.nom).slice(0, 30) : 'île de crew');
 function crewOpen() {
   for (const id of LPAN) $(id).hidden = true;
   $('crewV').hidden = false;
@@ -621,104 +822,116 @@ function crewOpen() {
 }
 const crewEsc = s =>
   String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// les membres, la caisse et Cotiser de l'île où l'on est (la sienne ou l'île de crew visitée)
+function crewDetail(chez) {
+  const M = CREW.membres,
+    uid = crewUid(),
+    chef = CREW.role === 'chef',
+    rang = { chef: 0, adjoint: 1, membre: 2 },
+    ids = Object.keys(M).sort((a, b) => rang[M[a].role] - rang[M[b].role]),
+    enLigne = u => u === uid || (LN.list || []).some(p => p.cu === u),
+    Ls = [];
+  for (const u of ids) {
+    const m = M[u],
+      don = CREW.dons[u] || 0,
+      moi = u === uid;
+    Ls.push(
+      `<div class="srow"><span><b>${crewEsc(nmClean(m.nom) || 'Joueur')}${moi ? ' · toi' : ''} · ${m.role === 'adjoint' ? 'adjoint' : m.role === 'chef' ? 'chef' : 'membre'}</b><small>${enLigne(u) ? 'en ligne' : 'pas là'} · a donné ${crewSep(don)} or</small></span>${
+        chef && !moi
+          ? `<button class="ghost" data-a="role:${u}:${m.role === 'adjoint' ? 'membre' : 'adjoint'}">${m.role === 'adjoint' ? 'Retirer adjoint' : 'Nommer adjoint'}</button><button class="ghost" data-a="excl:${u}">Exclure</button>`
+          : ''
+      }</div>`
+    );
+  }
+  Ls.push(
+    `<div class="srow"><span><b>Caisse du crew : ${crewSep(CREW.caisse)} or</b><small>${chez ? 'Tu bâtis avec la caisse, puis avec ta bourse.' : 'Chef et adjoints bâtissent avec.'} ${CREWPART * 100} % de l’or gagné en partie y va aussi quand l’île a au moins 2 membres. Ton or : ${crewSep(save.gold)}.</small></span></div>`
+  );
+  Ls.push(
+    `<div class="srow"><span><b>Cotiser</b></span>${[100, 500, 1000, 'tout'].map(n => `<button class="solid" data-a="cot:${n}"${(n === 'tout' ? save.gold : n) > save.gold || save.gold < 1 ? ' disabled' : ''}>${n === 'tout' ? 'Tout' : n}</button>`).join('')}</div>`
+  );
+  if (CREW.role !== 'chef') {
+    const mine = save.vil.some(B => B.o === uid);
+    Ls.push(
+      `<div class="srow"><span><b>Ma maison</b><small>${mine ? 'Elle est posée sur l’île.' : 'Pose la tienne : elle porte ton nom, tu la paies et l’améliores avec ton or.'} Regarde où la mettre.</small></span><button class="solid" data-a="maison">${mine ? 'Déplacer ici' : 'Poser ici'}</button>${mine ? '<button class="ghost" data-a="range">Ranger</button>' : ''}</div>`
+    );
+  }
+  return Ls.join('');
+}
 function crewDraw() {
   const el = $('crewB');
   if (!el || $('crewV').hidden) return;
   const nu = crewActif(),
-    uid = crewUid(),
     on = CREW.on,
+    chez = crewIci() && !on,
     Ls = [];
   if (!nu) {
     el.innerHTML = `<p>Le serveur n'est pas encore branché : les îles de crew arrivent bientôt.</p><div class="srow"><span><b>Mon île</b><small>Chez toi, comme toujours.</small></span></div>`;
     return;
   }
   Ls.push(CR.msg ? `<p class="crewmsg">${crewEsc(CR.msg)}</p>` : '');
-  const ligne = (nom, sous, a, ici) =>
-    `<div class="srow"><span><b>${crewEsc(nom)}${ici ? ' · ici' : ''}</b><small>${crewEsc(sous)}</small></span>${ici ? '' : `<button class="ghost" data-a="${a}">Y aller</button>`}</div>`;
-  Ls.push(`<h2>Mes îles</h2>`);
-  Ls.push(ligne('Mon île', 'Chez toi, ton village à toi', 'home', !on));
+  const ligne = (nom, sous, bt, ici) =>
+    `<div class="srow"><span><b>${crewEsc(nom)}${ici ? ' · ici' : ''}</b><small>${crewEsc(sous)}</small></span>${ici ? '' : bt}</div>`;
+  // mon île : d'office une île de crew dont je suis le chef
+  Ls.push(`<h2>Mon île</h2>`);
+  Ls.push(
+    ligne(
+      'Mon île',
+      save.monCrew && CR.hv && CR.hv.membres
+        ? Object.keys(CR.hv.membres).length + ' sur ' + CREWMAX + ' · tu en es le chef'
+        : 'Chez toi, ton village à toi',
+      `<button class="ghost" data-a="home">Y aller</button>`,
+      !on && !VISIT.on
+    )
+  );
   if (save.monCrew)
     Ls.push(
+      `<div class="srow"><span><b>Code à partager : ${crewEsc(save.monCrew)}</b><small>Donne ce code à tes potes pour qu’ils rejoignent ton île (${CR.hv && CR.hv.membres ? Object.keys(CR.hv.membres).length : 1} sur ${CREWMAX}).</small></span><button class="ghost" data-a="copie">Copier</button></div>`
+    );
+  else
+    Ls.push(
+      `<div class="srow"><span><b>Ton code arrive dès que le réseau répond</b><small>Ton île est déjà une île de crew : dès que tu as ton code, donne-le à tes potes pour qu’ils la rejoignent.</small></span></div>`
+    );
+  if (chez && save.monCrew) Ls.push(crewDetail(true));
+  // les îles où je suis membre
+  Ls.push(`<h2>Îles où je suis membre (${save.crews.length} sur ${CREWILES})</h2>`);
+  if (!save.crews.length) Ls.push(`<p>Aucune pour l’instant : tape le code d’un pote ci-dessous.</p>`);
+  for (const c of save.crews) {
+    const ici = on && CREW.code === c.c;
+    Ls.push(
       ligne(
-        'Mon crew',
-        'Tu en es le chef · code ' + save.monCrew,
-        'go:' + save.monCrew,
-        on && CREW.code === save.monCrew
+        c.n || 'Île de crew',
+        'Tu es membre · code ' + c.c,
+        `<button class="ghost" data-a="go:${c.c}">Y aller</button><button class="ghost" data-a="quitte:${c.c}">Quitter</button>`,
+        ici
       )
     );
-  for (const c of save.crews)
-    Ls.push(ligne(c.n || 'Île de crew', 'Tu es membre · code ' + c.c, 'go:' + c.c, on && CREW.code === c.c));
-  if (on) {
-    const I = CREW.ile || {},
-      M = CREW.membres,
-      chef = CREW.role === 'chef',
-      ids = Object.keys(M).sort(
-        (a, b) => ({ chef: 0, adjoint: 1, membre: 2 })[M[a].role] - { chef: 0, adjoint: 1, membre: 2 }[M[b].role]
-      ),
-      enLigne = u => u === uid || (LN.list || []).some(p => p.cu === u),
-      rl = { chef: 'chef', adjoint: 'adjoint', membre: 'membre' };
-    Ls.push(`<h2>${crewEsc(crewNomIle())}</h2>`);
-    Ls.push(
-      `<div class="srow"><span><b>Code à partager : ${crewEsc(CREW.code)}</b><small>Ceux qui le tapent rejoignent cette île (${ids.length} sur ${CREWMAX}).</small></span><button class="ghost" data-a="copie">Copier</button></div>`
-    );
-    for (const u of ids) {
-      const m = M[u],
-        don = CREW.dons[u] || 0,
-        moi = u === uid;
-      Ls.push(
-        `<div class="srow"><span><b>${crewEsc(nmClean(m.nom) || 'Joueur')}${moi ? ' · toi' : ''} · ${rl[m.role] || 'membre'}</b><small>${enLigne(u) ? 'en ligne' : 'pas là'} · a donné ${crewSep(don)} or</small></span>${
-          chef && !moi
-            ? `<button class="ghost" data-a="role:${u}:${m.role === 'adjoint' ? 'membre' : 'adjoint'}">${m.role === 'adjoint' ? 'Retirer adjoint' : 'Nommer adjoint'}</button><button class="ghost" data-a="excl:${u}">Exclure</button>`
-            : ''
-        }</div>`
-      );
-    }
-    Ls.push(
-      `<div class="srow"><span><b>Caisse du crew : ${crewSep(CREW.caisse)} or</b><small>Chef et adjoints bâtissent avec. ${CREWPART * 100} % de l’or gagné en partie y va aussi. Ton or : ${crewSep(save.gold)}.</small></span></div>`
-    );
-    Ls.push(
-      `<div class="srow"><span><b>Cotiser</b></span>${[100, 500, 1000, 'tout'].map(n => `<button class="solid" data-a="cot:${n}"${(n === 'tout' ? save.gold : n) > save.gold || save.gold < 1 ? ' disabled' : ''}>${n === 'tout' ? 'Tout' : n}</button>`).join('')}</div>`
-    );
-    if (CREW.role !== 'chef') {
-      const mine = save.vil.some(B => B.o === uid);
-      Ls.push(
-        `<div class="srow"><span><b>Ma maison</b><small>${mine ? 'Elle est posée sur l’île.' : 'Pose la tienne : elle porte ton nom, tu la paies et l’améliores avec ton or.'} Regarde où la mettre.</small></span><button class="solid" data-a="maison">${mine ? 'Déplacer ici' : 'Poser ici'}</button>${mine ? '<button class="ghost" data-a="range">Ranger</button>' : ''}</div>`
-      );
-      Ls.push(
-        `<div class="srow"><span><b>Quitter ce crew</b><small>Tu retrouves ton île. Ce que tu as donné reste dans la caisse.</small></span><button class="ghost" data-a="quitte">Quitter</button></div>`
-      );
-    }
-    void I;
+    if (ici) Ls.push(crewDetail(false), `<button class="ghost" data-a="quitte:${c.c}">Quitter ce crew</button>`);
   }
-  if (!save.monCrew)
-    Ls.push(
-      `<div class="srow"><span><b>Créer mon crew</b><small>Ton île devient une île commune : jusqu’à ${CREWMAX} joueurs avec toi.</small></span><button class="solid" data-a="creer">Créer</button></div>`
-    );
   Ls.push(
-    `<div class="srow"><span><b>Rejoindre un crew</b><small>Tape le code que ton chef t’a donné (${CREWILES} îles de crew au plus).</small></span><input id="crewCode" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="code" style="width:120px"><button class="solid" data-a="rejoindre">Rejoindre</button></div>`
+    `<div class="srow"><span><b>Rejoindre un crew</b><small>Tape le code que ton pote t’a donné (${CREWILES} îles de crew au plus).</small></span><input id="crewCode" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="code" style="width:120px"><button class="solid" data-a="rejoindre">Rejoindre</button></div>`
   );
   el.innerHTML = Ls.join('');
   el.querySelectorAll('button[data-a]').forEach(
     b =>
       (b.onclick = () => {
         const a = b.dataset.a;
-        if (a === 'home') crewRetour('Te revoilà sur ton île');
-        else if (a.startsWith('go:')) crewAller(a.slice(3));
-        else if (a === 'creer') crewCreer();
+        if (a === 'home') {
+          if (CREW.on || VISIT.on) crewRetour('Te revoilà sur ton île');
+          else $('crewV').hidden = true;
+        } else if (a.startsWith('go:')) crewAller(a.slice(3));
         else if (a === 'rejoindre') crewRejoindre($('crewCode').value);
         else if (a === 'copie') crewCopie();
         else if (a.startsWith('role:')) crewRole(a.split(':')[1], a.split(':')[2]);
         else if (a.startsWith('excl:')) crewExclure(a.slice(5));
         else if (a.startsWith('cot:')) crewCotiser(a.slice(4) === 'tout' ? 'tout' : +a.slice(4));
         else if (a === 'maison') crewMaisonPoser();
-        else if (a === 'range') {
-          crewMaisonRanger();
-        } else if (a === 'quitte') crewQuitter();
+        else if (a === 'range') crewMaisonRanger();
+        else if (a.startsWith('quitte:')) crewQuitter(a.slice(7));
       })
   );
 }
 function crewCopie() {
-  const t = CREW.code;
+  const t = save.monCrew || CREW.code;
   try {
     navigator.clipboard.writeText(t).then(
       () => toast('Code copié : ' + t),
@@ -732,11 +945,23 @@ function crewCopie() {
 $('crewX').onclick = () => {
   $('crewV').hidden = true;
 };
-// au démarrage, on retourne sur la dernière île (la copie du téléphone sert hors réseau) ; le panneau est mis à jour quand l'état du réseau change
-if (save.crewIci)
+// au démarrage : chez soi, on écoute son île tout de suite si son code existe ; on retourne sur la dernière île visitée (la copie du téléphone sert hors réseau) ;
+// et le code de son île est créé ~5 s plus tard (crewHomeBoot), jamais au chargement même
+if (save.crewIci) {
+  CR.away = true;
   setTimeout(() => {
-    if (crewActif() && save.crewIci && !CREW.code) crewAller(save.crewIci);
+    if (crewActif() && save.crewIci && !CREW.on && save.crewIci !== save.monCrew) crewAller(save.crewIci);
+    else {
+      CR.away = false;
+      crewHomeSync();
+    }
   }, 600);
+}
+if (crewActif()) {
+  setTimeout(crewHomeListen, 800);
+  CR.boot = setTimeout(crewHomeBoot, 5000);
+}
+// le panneau est mis à jour quand l'état du réseau change
 if (NU() && NU().surEtat)
   NU().surEtat(e => {
     clearTimeout(CR.okT);
@@ -744,7 +969,7 @@ if (NU() && NU().surEtat)
     if (e === 'ok')
       CR.okT = setTimeout(() => {
         CR.fileQ = [];
-        if (CREW.on) crewCalc();
+        if (CREW.on || CREW.home) crewCalc();
         crewDraw();
       }, 3000);
     crewDraw();
