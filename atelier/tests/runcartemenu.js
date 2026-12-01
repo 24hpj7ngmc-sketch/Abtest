@@ -141,8 +141,8 @@ const path = require('path');
   await tape('#mapOpt [data-onglet=multi]');
   r = await etat();
   ok(
-    'page Multi : le salon et moi dans la liste des joueurs',
-    r.vue === 'multi' && r.a.join() === 'net' && /\(toi\)/.test(r.txt),
+    'page Multi : le salon, le crew (V16.4) et moi dans la liste des joueurs',
+    r.vue === 'multi' && r.a.join() === 'net,crew' && /\(toi\)/.test(r.txt),
     r
   );
   if (process.env.SHOT) await p.screenshot({ path: 'shots/carte-multi.png' });

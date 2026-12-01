@@ -117,6 +117,7 @@ const LPAN = [
     'toitV',
     'guideV',
     'netV',
+    'crewV',
     'elemV',
     'premV'
   ],

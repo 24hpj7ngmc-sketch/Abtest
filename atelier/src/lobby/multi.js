@@ -74,10 +74,12 @@ function islPack() {
   const t = typeof save.terr === 'string' && save.terr.length === NV && !/^M+$/.test(save.terr) ? rle(save.terr) : '';
   return {
     e: Math.max(1, Math.min(6, save.evo || 1)),
-    v: save.vil.map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || '']),
+    v: save.vil.filter(B => !B.o).map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || '']),
     t
   };
 }
+// l'identifiant de l'île où je suis : celle de mon hôte, celle du crew (visite, ou chez moi quand le crew est en salon), ou la mienne
+const lobIsle = () => (VISIT.on ? VISIT.peer : crewSalonOn() ? 'crew:' + CREW.code : LN.me);
 // remplace l'île affichée : village, relief, taille. `terr` : le relief sous sa forme de sauvegarde (une lettre par sommet), ou rien pour un relief intact.
 function islApply(vil, terr, evo) {
   for (const g of vilV.values()) lob.remove(g);
@@ -113,7 +115,9 @@ function islApply(vil, terr, evo) {
   LB.sig = '';
   lobSync();
 }
-function islVisit(peer, isl, who) {
+// lit une île reçue (ou du nuage) : les bâtiments (vérifiés), le relief (une lettre par sommet, ou rien) et l'évolution
+// prix : sur une île de crew, un bâtiment payant garde son prix (ce que rend le rangement)
+function islParse(isl, prix) {
   const v = [];
   for (const q of (Array.isArray(isl.v) ? isl.v : []).slice(0, VMAX)) {
     if (
@@ -133,8 +137,22 @@ function islVisit(peer, isl, who) {
       };
     if (C.up) B.l = Math.max(1, Math.min(C.mx || 3, Math.round(+q[4]) || 1));
     if (C.el && HEROS.includes(q[5])) B.el = q[5];
+    if (prix && C.c) B.c = C.c;
+    // la Maison d'un membre du crew (V16.0) : l'identifiant de son propriétaire et son nom
+    if (q[0] === 'maison' && typeof q[6] === 'string' && q[6]) {
+      B.o = q[6].replace(/[^\w-]/g, '').slice(0, 40);
+      B.on = nmClean(q[7]);
+    }
     v.push(B);
   }
+  return {
+    v,
+    terr: typeof isl.t === 'string' && isl.t ? unrle(isl.t) : '',
+    evo: Math.max(1, Math.min(6, Math.round(+isl.e) || 1))
+  };
+}
+function islVisit(peer, isl, who) {
+  const v = islParse(isl, CREW.on).v;
   const first = !VISIT.on || VISIT.peer !== peer;
   if (!VISIT.on) {
     if (LB.dirty) {
@@ -152,7 +170,7 @@ function islVisit(peer, isl, who) {
     VISIT.on = true;
   }
   VISIT.peer = peer;
-  if (LB.tool !== 'main' && LB.tool !== 'arme') {
+  if (LB.tool !== 'main' && LB.tool !== 'arme' && !crewBatit()) {
     LB.tool = 'main';
     LB.a = null;
     lobBar();
@@ -185,6 +203,7 @@ function islHome(why) {
   islApply(m.vil, save.terr, Math.max(1, Math.min(6, m.evo || 1)));
   ilCheck();
   lobSpawn();
+  crewHomeSync(); // V16.1 : ce que le crew a changé sur mon île pendant que j'étais ailleurs
   if (why) {
     toast(why);
     toastT = 4;
@@ -397,7 +416,7 @@ function lobNet(dt) {
   if (oth.length > LN.n - 1 && LN.isl && LN.islStr) npub({ isl: LN.isl });
   LN.n = oth.length + 1;
   LN.host = mineFirst ? LN.me : host.peer;
-  if (LB.on) {
+  if (LB.on && !crewSalonOn()) {
     if (mineFirst) {
       if (VISIT.on) {
         islHome(LN.n > 1 ? 'Ton hôte est parti : tout le monde arrive sur ton île' : 'Te revoilà sur ton île');
@@ -422,7 +441,7 @@ function lobNet(dt) {
   // l'hôte publie son île : quand elle change (au plus toutes les 2 s) ; les autres retirent la leur
   if (r && up) {
     LN.islT += dt;
-    if (mineFirst && LN.ls > 0 && !VISIT.on && oth.length) {
+    if (mineFirst && LN.ls > 0 && !VISIT.on && !crewSalonOn() && oth.length) {
       if (LN.islT > 2) {
         LN.islT = 0;
         const I = islPack(),
@@ -455,7 +474,7 @@ function lobNet(dt) {
     LN.pubF += dt;
     if (LN.pubT > 0.1) {
       LN.pubT = 0;
-      const io = VISIT.on ? VISIT.peer : LN.me,
+      const io = lobIsle(),
         lp = [r1(LB.x), r1(LB.y), r1(LB.z), Math.round(LB.yaw * 100) / 100],
         aw = armePub(),
         ix = aw && LA.ins >= 0 ? 1 : 0,
@@ -473,6 +492,7 @@ function lobNet(dt) {
           lp,
           io,
           nm: LN.nm,
+          cu: crewSalonOn() ? crewUid() : '',
           tt: null,
           dn: null,
           aw,
@@ -486,7 +506,7 @@ function lobNet(dt) {
   if (fk) oth.push(fk);
   // les autres joueurs, sur la même île que moi
   const here = {},
-    isle = VISIT.on ? VISIT.peer : LN.me,
+    isle = lobIsle(),
     t = now / 1000;
   LN.list = [{ me: 1, nm: LN.nm, el: tHero, ee: elH(tHero), st: IR ? 'play' : 'lob', here: 1, host: mineFirst }];
   for (const p of oth) {
@@ -501,7 +521,15 @@ function lobNet(dt) {
         q.length >= 4 &&
         q.slice(0, 4).every(Number.isFinite);
     const nm = p.faux ? String(pr.nm) : nmClean(pr.nm);
-    LN.list.push({ nm, el, ee, st: pr.st, here: on, host: !mineFirst && p === host });
+    LN.list.push({
+      nm,
+      el,
+      ee,
+      st: pr.st,
+      here: on,
+      host: !mineFirst && p === host,
+      cu: typeof pr.cu === 'string' ? pr.cu.slice(0, 40) : ''
+    });
     if (on) {
       lobPgRecu(p, pr, nm || EL[el].hero, now);
       cbNetRecu(p, pr, now);
@@ -627,7 +655,7 @@ function lobPing(type) {
   // V15.3 : seul aussi (rien ne part sans salon : npub se tait), le ping s'affiche chez moi
   if (!LB.on || !ATH.PINGS[type]) return;
   const p = lobPingPoint(type).map(r1),
-    io = VISIT.on ? VISIT.peer : LN.me;
+    io = lobIsle();
   LN.pgN++;
   LN.pgOut = performance.now();
   npub({ pg: { n: LN.pgN, t: type, x: p[0], y: p[1], z: p[2], io } });

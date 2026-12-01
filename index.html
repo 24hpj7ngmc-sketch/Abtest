@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V16.3</title>
+<title>Abtest. V16.4</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -1383,7 +1383,7 @@ html:not(.lobby) .ath {
 </div>
 
 <div id="start" class="veil" hidden><div class="card">
-  <div class="row head"><h1>L'Île des Cinq <span class="ver">Abtest. V16.3</span></h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sTuto">Tutoriel · 3 min</button><button class="ghost" id="sTree">Arbres des héros</button><button class="ghost fx" id="sBack" aria-label="Fermer">✕</button></span></div>
+  <div class="row head"><h1>L'Île des Cinq <span class="ver">Abtest. V16.4</span></h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sTuto">Tutoriel · 3 min</button><button class="ghost" id="sTree">Arbres des héros</button><button class="ghost fx" id="sBack" aria-label="Fermer">✕</button></span></div>
   <p>Défends le cœur au centre de l'île. Les ennemis sortent de la mer tout autour, un par un, éléments mélangés. Au début de la partie tu choisis jusqu'à trois armes (celle d'ici est la première). Entre deux vagues, tu passes en vue du ciel pour poser, améliorer, murer et creuser, puis « Prêt ».</p>
   <div class="cycle" id="sCycle"></div>
   <div class="row" id="sArms"></div>
@@ -1447,6 +1447,10 @@ html:not(.lobby) .ath {
   <div class="row" id="netNm"><input id="netName" maxlength="12" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ton nom (12 lettres au plus)"><small style="flex:1;min-width:140px">Le nom que les autres voient au-dessus de ton héros.</small></div>
   <div class="row" id="netMq" hidden><input id="mq2" maxlength="16" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="mot de salon"><button class="solid" id="mq2Go">Rejoindre</button><button class="ghost" id="mq2Srv">Serveur 1</button><button class="ghost" id="mq2Out">Quitter</button></div>
   <div id="netL" style="display:flex;flex-direction:column;gap:7px"></div>
+</div></div>
+<div id="crewV" class="veil" hidden><div class="card">
+  <div class="row"><h1>Crew et îles</h1><button class="solid" id="crewX">Retour</button></div>
+  <div id="crewB" style="display:flex;flex-direction:column;gap:7px"></div>
 </div></div>
 <div id="homeV" class="veil" hidden><div class="card">
   <div class="row"><h1>Ta maison</h1><button class="solid" id="homeX">Retour</button></div>
@@ -3806,7 +3810,7 @@ N('v4', 'v', 3, 0, 'v2', 'heart', 'Points de vie', 3, 70, 'hHp', 20, L => BAL.he
 ]
 }
 };
-let save = { shards: 300, lv: {}, hl: null, aj: true, aj2: 1 };
+let save = { shards: 300, lv: {}, hl: null, aj: true, aj2: 1, crewIci: '', crews: [], monCrew: '', monSync: '' };
 try {
 const r = JSON.parse(localStorage.getItem('ile5-save'));
 if (r && typeof r.shards === 'number')
@@ -3859,7 +3863,11 @@ ve: r.ve,
 hwAll: r.hwAll,
 hown: r.hown,
 wown: r.wown,
-ve2: r.ve2
+ve2: r.ve2,
+crewIci: typeof r.crewIci === 'string' ? r.crewIci : '',
+crews: Array.isArray(r.crews) ? r.crews : [],
+monCrew: typeof r.monCrew === 'string' ? r.monCrew : '',
+monSync: typeof r.monSync === 'string' ? r.monSync : ''
 };
 } catch (_) {}
 if (!save.hl || typeof save.hl !== 'object') {
@@ -3875,10 +3883,19 @@ for (const e of HEROS) if (!Number.isFinite(save.sh[e])) save.sh[e] = save.shard
 const persist = () => {
 try {
 const V = window.__visit;
+const sv = a => (Array.isArray(a) && a.some(B => B.o) ? a.filter(B => !B.o) : a);
 localStorage.setItem(
 'ile5-save',
-JSON.stringify(V && V.on && V.mine ? Object.assign({}, save, { vil: V.mine.vil, evo: V.mine.evo }) : save)
+JSON.stringify(
+V && V.on && V.mine
+? Object.assign({}, save, { vil: sv(V.mine.vil), evo: V.mine.evo })
+: Array.isArray(save.vil) && save.vil.some(B => B.o)
+? Object.assign({}, save, { vil: sv(save.vil) })
+: save
+)
 );
+const C = window.__crew;
+if (C && C.touch) C.touch();
 } catch (_) {}
 };
 const HSPEC = {
@@ -3987,6 +4004,546 @@ u: [
 p: [['Œil de lynx', 3, 80, 'pA', 0.05, L => '+' + (20 + 5 * L) + ' % de dégâts au-delà de 30 m']]
 }
 };
+const NUAGE_CFG = {
+apiKey: 'AIzaSyA99GA6Ul0nvBIT4-ngYUm6wntgjaWXimE',
+databaseURL: 'https://abtest-jeu-default-rtdb.europe-west1.firebasedatabase.app',
+projectId: 'abtest-jeu'
+};
+const NUAGE = (() => {
+const W = window,
+T = W.__nuage || null,
+CF = typeof NUAGE_CFG === 'object' && NUAGE_CFG ? NUAGE_CFG : {},
+sans = s => String(s || '').replace(/\/+$/, ''),
+cle = T ? 'test' : CF.apiKey || '',
+base = T ? sans(T.db) : sans(CF.databaseURL),
+authS = T ? sans(T.auth) : 'https://identitytoolkit.googleapis.com',
+authT = T ? sans(T.auth) : 'https://securetoken.googleapis.com',
+KS = 'ile5-nuage',
+KC = 'ile5-nuage-c',
+KF = 'ile5-nuage-f',
+CACHE_MAX = 300000,
+FILE_MAX = 200;
+const N = { actif: W.__nuage === false ? false : !!(T || (CF.apiKey && CF.databaseURL)), uid: '', etat: 'off' };
+const lsGet = (k, d) => {
+try {
+const s = W.localStorage.getItem(k);
+return s ? JSON.parse(s) : d;
+} catch (e) {
+return d;
+}
+};
+const lsSet = (k, v) => {
+try {
+W.localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+return true;
+} catch (e) {
+return false;
+}
+};
+const clone = v => (v === null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)));
+const erreur = (msg, reseau, statut) => {
+const e = new Error(msg);
+e.reseau = !!reseau;
+e.statut = statut || 0;
+return e;
+};
+const segs = p =>
+String(p == null ? '' : p)
+.replace(/\.json$/, '')
+.split('/')
+.filter(s => s !== '');
+const norm = p => segs(p).join('/');
+let etat = 'off';
+const ecout = [];
+function setEtat(e) {
+if (e === etat) return;
+etat = N.etat = e;
+ecout.slice().forEach(f => {
+try {
+f(e);
+} catch (x) {}
+});
+}
+const hors = () => {
+if (N.actif) setEtat('hors');
+};
+function ok() {
+setEtat('ok');
+vide();
+}
+function pose(val, rel, data) {
+if (!rel.length) return data === undefined ? null : data;
+if (!val || typeof val !== 'object') val = {};
+let o = val;
+for (let i = 0; i < rel.length - 1; i++) {
+let n = o[rel[i]];
+if (!n || typeof n !== 'object') {
+if (data === null || data === undefined) return elague(val);
+n = {};
+o[rel[i]] = n;
+}
+o = n;
+}
+const k = rel[rel.length - 1];
+if (data === null || data === undefined) delete o[k];
+else o[k] = data;
+return elague(val);
+}
+function elague(o) {
+if (!o || typeof o !== 'object') return o === undefined ? null : o;
+for (const k of Object.keys(o)) {
+const v = o[k];
+if (v && typeof v === 'object') {
+elague(v);
+if (!Object.keys(v).length) delete o[k];
+}
+}
+return Object.keys(o).length ? o : null;
+}
+const sous = (val, rel) => {
+for (const k of rel) {
+if (!val || typeof val !== 'object' || !(k in val)) return null;
+val = val[k];
+}
+return val === undefined ? null : val;
+};
+let cache = lsGet(KC, {});
+if (!cache || typeof cache !== 'object' || Array.isArray(cache)) cache = {};
+let cacheTm = 0;
+function sauveCache() {
+cacheTm = 0;
+const ks = Object.keys(cache).sort((a, b) => (cache[a].t || 0) - (cache[b].t || 0));
+let s = JSON.stringify(cache);
+while (s.length > CACHE_MAX && ks.length) {
+delete cache[ks.shift()];
+s = JSON.stringify(cache);
+}
+if (!lsSet(KC, s)) {
+for (let i = Math.ceil(ks.length / 2); i > 0; i--) delete cache[ks.shift()];
+lsSet(KC, cache);
+}
+}
+function cacheSet(k, v) {
+cache[k] = { v: v === undefined ? null : v, t: Date.now() };
+if (!cacheTm) cacheTm = setTimeout(sauveCache, 300);
+}
+W.addEventListener('pagehide', () => {
+if (cacheTm) {
+clearTimeout(cacheTm);
+sauveCache();
+}
+});
+function depuisCache(k) {
+if (cache[k]) return clone(cache[k].v);
+const r = segs(k);
+for (let n = r.length - 1; n >= 0; n--) {
+const c = cache[r.slice(0, n).join('/')];
+if (c) return clone(sous(c.v, r.slice(n)));
+}
+return undefined;
+}
+let tok = '',
+exp = 0,
+refresh = (lsGet(KS, {}) || {}).refresh || '',
+renTm = 0,
+connP = null;
+N.uid = (lsGet(KS, {}) || {}).uid || '';
+const valide = () => !!tok && Date.now() < exp - 1000;
+const url = p => base + '/' + segs(p).map(encodeURIComponent).join('/') + '.json?auth=' + encodeURIComponent(tok);
+async function http(methode, adresse, corps, type) {
+let r,
+ctl = null,
+tm = 0;
+try {
+if (typeof AbortController === 'function') {
+ctl = new AbortController();
+tm = setTimeout(() => ctl.abort(), 12000);
+}
+r = await fetch(adresse, {
+method: methode,
+headers: type ? { 'Content-Type': type } : undefined,
+body: corps,
+signal: ctl ? ctl.signal : undefined
+});
+} catch (e) {
+throw erreur('Pas de réseau', true);
+} finally {
+clearTimeout(tm);
+}
+let j = null;
+try {
+j = await r.json();
+} catch (e) {}
+if (!r.ok)
+throw erreur(
+'Le serveur a refusé (' + r.status + ')',
+r.status >= 500 || r.status === 408 || r.status === 429,
+r.status
+);
+return j;
+}
+function prends(t, ref, id, sec) {
+sec = +sec > 0 ? +sec : 3600;
+tok = t;
+exp = Date.now() + sec * 1000;
+if (ref) refresh = ref;
+if (id) N.uid = id;
+lsSet(KS, { uid: N.uid, refresh });
+clearTimeout(renTm);
+renTm = setTimeout(renouvelle, Math.max(500, sec * 1000 - Math.min(300000, sec * 400)));
+}
+function connecter() {
+if (connP) return connP;
+if (etat === 'off') setEtat('connexion');
+connP = (async () => {
+try {
+let fait = false;
+if (refresh) {
+try {
+const j = await http(
+'POST',
+authT + '/v1/token?key=' + encodeURIComponent(cle),
+'grant_type=refresh_token&refresh_token=' + encodeURIComponent(refresh),
+'application/x-www-form-urlencoded'
+);
+if (!j || !j.id_token) throw erreur('Réponse inattendue', true);
+prends(j.id_token, j.refresh_token, j.user_id, j.expires_in);
+fait = true;
+} catch (e) {
+if (e.statut !== 400) throw e.reseau ? e : erreur(e.message, true, e.statut);
+refresh = '';
+}
+}
+if (!fait) {
+const j = await http(
+'POST',
+authS + '/v1/accounts:signUp?key=' + encodeURIComponent(cle),
+JSON.stringify({ returnSecureToken: true }),
+'application/json'
+);
+if (!j || !j.idToken) throw erreur('Réponse inattendue', false);
+prends(j.idToken, j.refreshToken, j.localId, j.expiresIn);
+}
+ok();
+} catch (e) {
+if (e.reseau) hors();
+throw e;
+} finally {
+connP = null;
+}
+})();
+return connP;
+}
+function renouvelle() {
+tok = '';
+connecter().then(
+() =>
+ecoutes.forEach(L => {
+ferme(L);
+ouvrir(L);
+}),
+() => {
+hors();
+planEssai();
+}
+);
+}
+function pret() {
+if (!N.actif) return Promise.reject(erreur('Le serveur n’est pas branché', false));
+if (valide()) return Promise.resolve();
+return connecter().then(() => {});
+}
+async function req(m, p, v, deuxieme) {
+try {
+await pret();
+const j = await http(m, url(p), v === undefined ? undefined : JSON.stringify(v));
+if (etat !== 'ok') ok();
+return j;
+} catch (e) {
+if (e.statut === 401 && !deuxieme) {
+tok = '';
+exp = 0;
+return req(m, p, v, true);
+}
+if (e.reseau) hors();
+throw e;
+}
+}
+let file = lsGet(KF, []);
+if (!Array.isArray(file)) file = [];
+const sauveFile = () => lsSet(KF, file);
+function enfile(m, p, v) {
+file.push({ m, p, v: v === undefined ? null : v });
+while (file.length > FILE_MAX) file.shift();
+sauveFile();
+local(m, p, v);
+planEssai();
+}
+let vidant = false;
+async function vide() {
+if (vidant) return;
+vidant = true;
+try {
+while (file.length) {
+const o = file[0];
+try {
+await req(o.m, o.p, o.v);
+} catch (e) {
+if (e.reseau) break;
+}
+file.shift();
+sauveFile();
+}
+} finally {
+vidant = false;
+}
+}
+function local(m, p, v) {
+if (m === 'POST') return;
+const r = segs(p);
+const poseSur = (val, rel) => {
+if (m === 'PATCH') {
+if (v && typeof v === 'object') Object.keys(v).forEach(k => (val = pose(val, rel.concat(k.split('/')), v[k])));
+return val;
+}
+return pose(val, rel, m === 'DELETE' ? null : v);
+};
+Object.keys(cache).forEach(k => {
+const kr = segs(k);
+if (kr.length <= r.length && kr.every((s, i) => s === r[i]))
+cacheSet(k, poseSur(clone(cache[k].v), r.slice(kr.length)));
+});
+ecoutes.forEach(L => {
+if (L.chemin.length <= r.length && L.chemin.every((s, i) => s === r[i])) {
+L.val = poseSur(clone(L.val), r.slice(L.chemin.length));
+cacheSet(L.cle, L.val);
+notifie(L);
+}
+});
+}
+async function op(m, p, v) {
+if (!N.actif) throw erreur('Le serveur n’est pas branché', false);
+if (v === undefined && m !== 'DELETE') v = null;
+if (file.length || etat === 'hors') {
+enfile(m, p, v);
+return { file: true };
+}
+try {
+const j = await req(m, p, m === 'DELETE' ? undefined : v);
+return j;
+} catch (e) {
+if (e.reseau) {
+enfile(m, p, v);
+return { file: true };
+}
+throw e;
+}
+}
+let essaiP = null,
+essaiTm = 0;
+function planEssai() {
+if (essaiTm || !N.actif) return;
+essaiTm = setTimeout(() => {
+essaiTm = 0;
+if (etat === 'hors' || file.length) essai();
+}, 3000);
+}
+async function sonde() {
+try {
+await fetch(base + '/_sonde.json?auth=' + encodeURIComponent(tok), { method: 'GET' });
+} catch (e) {
+throw erreur('Pas de réseau', true);
+}
+if (etat !== 'ok') ok();
+}
+function essai() {
+if (!N.actif) return Promise.resolve();
+if (essaiP) return essaiP;
+essaiP = (async () => {
+try {
+if (!valide()) await connecter();
+else await sonde();
+ecoutes.forEach(L => {
+if (!L.es) {
+clearTimeout(L.tm);
+ouvrir(L);
+}
+});
+await vide();
+} catch (e) {
+if (e.reseau) hors();
+} finally {
+essaiP = null;
+}
+})();
+return essaiP;
+}
+const ecoutes = [];
+function notifie(L) {
+const s = JSON.stringify(L.val === undefined ? null : L.val);
+if (L.last === s) return;
+L.last = s;
+try {
+L.f(clone(L.val === undefined ? null : L.val));
+} catch (e) {}
+}
+function ferme(L) {
+clearTimeout(L.tm);
+if (L.es) {
+const es = L.es;
+L.es = null;
+try {
+es.close();
+} catch (e) {}
+}
+}
+function replanifie(L) {
+if (L.fin) return;
+clearTimeout(L.tm);
+L.tm = setTimeout(() => ouvrir(L), L.d);
+L.d = Math.min(30000, L.d * 2);
+}
+function recu(L, ev, patch) {
+if (L.fin) return;
+let d;
+try {
+d = JSON.parse(ev.data);
+} catch (e) {
+return;
+}
+if (!d || typeof d !== 'object') return;
+const rel = segs(d.path);
+if (patch) {
+if (d.data && typeof d.data === 'object')
+Object.keys(d.data).forEach(k => (L.val = pose(L.val, rel.concat(k.split('/')), d.data[k])));
+} else L.val = pose(L.val, rel, d.data);
+L.d = 2000;
+cacheSet(L.cle, L.val);
+if (etat !== 'ok') ok();
+notifie(L);
+}
+function ouvrir(L) {
+if (L.fin || L.es || L.ouvre) return;
+L.ouvre = true;
+pret().then(
+() => {
+L.ouvre = false;
+if (L.fin || L.es) return;
+let es;
+try {
+es = new EventSource(url(L.chemin.join('/')));
+} catch (e) {
+return replanifie(L);
+}
+L.es = es;
+es.addEventListener('put', ev => recu(L, ev, false));
+es.addEventListener('patch', ev => recu(L, ev, true));
+es.addEventListener('cancel', () => {
+if (L.es !== es) return;
+ferme(L);
+replanifie(L);
+});
+es.addEventListener('auth_revoked', () => {
+if (L.es !== es) return;
+ferme(L);
+tok = '';
+exp = 0;
+ouvrir(L);
+});
+es.onerror = () => {
+if (L.es !== es) return;
+ferme(L);
+sonde().catch(hors);
+replanifie(L);
+};
+},
+e => {
+L.ouvre = false;
+if (e.reseau) hors();
+replanifie(L);
+}
+);
+}
+N.surEtat = f => {
+ecout.push(f);
+return () => {
+const i = ecout.indexOf(f);
+if (i >= 0) ecout.splice(i, 1);
+};
+};
+N.pret = pret;
+N.lire = async p => {
+const k = norm(p);
+if (!N.actif) throw erreur('Le serveur n’est pas branché', false);
+if (etat === 'hors') {
+const c = depuisCache(k);
+if (c !== undefined) {
+planEssai();
+return c;
+}
+}
+try {
+const v = await req('GET', p);
+cacheSet(k, v);
+return v === undefined ? null : v;
+} catch (e) {
+if (e.reseau) {
+const c = depuisCache(k);
+if (c !== undefined) return c;
+}
+throw e;
+}
+};
+N.ecrire = (p, v) => op('PUT', p, v);
+N.maj = (p, o) => op('PATCH', p, o);
+N.effacer = p => op('DELETE', p);
+N.ajouter = async (p, v) => {
+const j = await op('POST', p, v);
+return j && j.file ? j : j && j.name;
+};
+N.ecouter = (p, f) => {
+if (!N.actif || typeof f !== 'function') return () => {};
+const k = norm(p),
+L = {
+chemin: segs(p),
+cle: k,
+f,
+es: null,
+tm: 0,
+d: 2000,
+fin: false,
+ouvre: false,
+val: null,
+last: undefined
+};
+const c = depuisCache(k);
+if (c !== undefined) {
+L.val = c;
+Promise.resolve().then(() => {
+if (!L.fin) notifie(L);
+});
+}
+ecoutes.push(L);
+ouvrir(L);
+return () => {
+L.fin = true;
+ferme(L);
+const i = ecoutes.indexOf(L);
+if (i >= 0) ecoutes.splice(i, 1);
+};
+};
+if (N.actif) {
+W.addEventListener('online', () => essai());
+W.addEventListener('focus', () => {
+if (etat === 'hors') essai();
+});
+setInterval(() => {
+if (etat === 'hors') essai();
+}, 15000);
+if (file.length) setTimeout(essai, 1500);
+}
+return N;
+})();
 const WT = {
 pistolet: {
 title: 'Pistolet',
@@ -18744,6 +19301,25 @@ addEventListener('orientationchange', () => setTimeout(fit, 200));
 fit();
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 const VISIT = (window.__visit = { on: false, mine: null, peer: '' });
+const CREW = (window.__crew = {
+on: false,
+home: false,
+code: '',
+role: '',
+ile: null,
+caisse: 0,
+membres: {},
+dons: {},
+touch: null
+});
+const CREWNO = 'Seuls le chef et les adjoints bâtissent ici';
+const crewIci = () => CREW.on || (CREW.home && !VISIT.on),
+lobGold = () => (crewIci() ? CREW.caisse + save.gold : save.gold),
+crewBatit = () => CREW.on && CREW.role !== 'membre';
+function lobPay(n, quoi) {
+if (crewIci()) crewPaie(n, quoi);
+else save.gold += n;
+}
 const LSKY_F = `varying vec3 vDir;uniform vec3 sunDir;uniform float t;uniform vec3 cTop;uniform vec3 cMid;uniform vec3 cHor;uniform vec3 cAur;uniform vec3 cSun;uniform float kStar;
 void main(){vec3 d=normalize(vDir);float h=d.y;
   vec3 col=mix(cMid,cTop,smoothstep(0.05,0.7,h));col=mix(cHor,col,smoothstep(-0.14,0.3,h));
@@ -19648,8 +20224,9 @@ const mdlFor = (C, B) => C.ms[Math.abs(Math.round(B.x * 7 + B.z * 13)) % C.ms.le
 const lvOf = B => Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1)),
 kOf = B => (!CAT[B.t].up || CAT[B.t].fix ? 1 : 1 + 0.06 * (lvOf(B) - 1)),
 rOf = B => CAT[B.t].r * kOf(B),
-myVil = () => (VISIT.on ? VISIT.mine.vil : save.vil),
-myB = B => (VISIT.on ? VISIT.mine.vil.find(o => o.t === B.t) : B),
+mesB = a => (a.some(B => B.o) ? a.filter(B => !B.o) : a),
+myVil = () => mesB(VISIT.on ? VISIT.mine.vil : save.vil),
+myB = B => (VISIT.on ? VISIT.mine.vil.find(o => o.t === B.t && !o.o) : B),
 bLv = t => {
 const B = myVil().find(B => B.t === t);
 return B ? lvOf(B) : 0;
@@ -20209,7 +20786,12 @@ l.position.y = C.up && pr.max ? pr.max[1] * (pr.scale || 1) * kOf(B) + 1.7 : C.l
 if (pr.lab) l.position.set(pr.lab[0], pr.lab[1], pr.lab[2]);
 }
 g.add(l);
-lobText(l, C.n.toUpperCase(), C.d + (C.up ? ' · niv. ' + lv : ''), C.col);
+lobText(
+l,
+C.n.toUpperCase(),
+(B.t === 'maison' && (CREW.on || B.o) ? 'Maison de ' + crewMaisonNom(B) : C.d) + (C.up ? ' · niv. ' + lv : ''),
+C.col
+);
 g.userData.lab = l;
 if (HVK.includes(B.t)) {
 const h = lobLabel(4.2);
@@ -20721,21 +21303,22 @@ const g = vilV.get(B.id);
 if (g) g.position.y = B.y;
 }
 terrLocks();
-function vilWhy(k, x, z) {
+function vilWhy(k, x, z, libre, sauf) {
 const C = CAT[k],
 r = Math.hypot(x, z);
-if (C.lv && !save.dev && C.lv > (save.evo || 1)) return 'Évolution ' + C.lv + ' requise';
+if (!libre && C.lv && !save.dev && C.lv > (save.evo || 1)) return 'Évolution ' + C.lv + ' requise';
 if (r > RI - 4 - C.r * 0.6) return 'Trop près du bord';
 if (LGAMES.some(G => Math.hypot(G.x - x, G.z - z) < PADR - 1 + C.r)) return 'Trop près des portails';
 if (hAt(x, z) < -0.6 && C.r > 0.5) return "Dans l'eau";
 for (const B of save.vil) {
+if (B === sauf) continue;
 const D = CAT[B.t];
 if (Math.hypot(B.x - x, B.z - z) < Math.max(0.5, (C.pass ? C.r : C.r + 0.3) + (D.pass ? D.r : rOf(B))))
 return 'Pas la place';
 }
-if (C.u && save.vil.some(B => B.t === k)) return 'Déjà posé';
+if (!libre && C.u && save.vil.some(B => B.t === k && !B.o)) return 'Déjà posé';
 if (save.vil.length >= VMAX) return 'Île pleine';
-if (!save.dev && (C.c || 0) > save.gold) return "Pas assez d'or";
+if (!save.dev && (C.c || 0) > lobGold()) return "Pas assez d'or";
 return '';
 }
 function hallAv(H) {
@@ -20757,7 +21340,7 @@ H.glow.material = glowM(col, 0.5);
 function vilPlace(k, x, z, ry) {
 if (vilWhy(k, x, z)) return false;
 const C = CAT[k];
-if (C.c && !save.dev) save.gold -= C.c;
+if (C.c && !save.dev) lobPay(-C.c, CAT[k].n);
 const B = { t: k, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, r: Math.round(ry * 100) / 100 };
 if (C.el) B.el = elH(tHero);
 if (C.c && !save.dev) B.c = C.c;
@@ -20839,6 +21422,7 @@ g.userData.pop = undefined;
 g.scale.setScalar(1);
 }
 vilGround();
+crewMaisonsRestore();
 terrSave();
 persist();
 lobSync();
@@ -20848,7 +21432,7 @@ const keep = {};
 let back = 0;
 for (const B of save.vil) {
 const C = CAT[B.t];
-if (!C) continue;
+if (!C || B.o) continue;
 if (C.up) keep[B.t] = { l: B.l, el: B.el };
 else if (B.c) back += B.c;
 }
@@ -20858,6 +21442,7 @@ return back;
 }
 function vilClear() {
 for (const B of save.vil.slice()) {
+if (B.o) continue;
 if (B.c) save.gold += B.c;
 vilDel(B);
 }
@@ -20867,7 +21452,7 @@ persist();
 lobSync();
 }
 function vilTake(B) {
-if (B.c) save.gold += B.c;
+if (B.c) lobPay(B.c, 'rangé ' + CAT[B.t].n);
 vilDel(B);
 terrLocks();
 vilGround();
@@ -21005,8 +21590,8 @@ return true;
 function mineVoir(N) {
 const Bm = myB(N.B);
 if (N.k === 'wagon' && Bm && hvTake(Bm)) return;
-if (VISIT.on) {
-toast(VISITNO);
+if (VISIT.on && !crewBatit()) {
+toast(CREW.on ? CREWNO : VISITNO);
 toastT = 3.5;
 } else upOpen(N.B);
 }
@@ -21065,6 +21650,8 @@ g.userData.pop = 0;
 terrLocks();
 vilGround();
 }
+const upOr = B => (crewIci() && !B.o ? CREW.caisse + save.gold : save.gold),
+upHall = () => (CREW.on ? lvOf(save.vil.find(o => o.t === 'hall') || { t: 'hall' }) : bLv('hall'));
 function upDraw() {
 const B = upB,
 C = CAT[B.t],
@@ -21072,17 +21659,17 @@ l = lvOf(B),
 D = UPD[B.t],
 mx = l >= (C.mx || 3),
 c = UPC[l + 1],
-lag = B.t === 'hall' ? save.vil.filter(o => o !== B && CAT[o.t].up && lvOf(o) < l) : [],
+lag = B.t === 'hall' ? save.vil.filter(o => o !== B && !o.o && CAT[o.t].up && lvOf(o) < l) : [],
 why = mx
 ? ''
 : save.dev
 ? ''
 : B.t === 'hall' && lag.length
 ? "Monte d'abord tout le village au niveau " + l + ' : ' + [...new Set(lag.map(o => CAT[o.t].n))].join(', ')
-: B.t !== 'hall' && l >= bLv('hall')
+: B.t !== 'hall' && l >= upHall()
 ? "Fais d'abord évoluer le Hall des héros (niveau " + (l + 1) + ')'
-: save.gold < c && !save.dev
-? 'Il te manque ' + (c - save.gold) + ' or'
+: upOr(B) < c && !save.dev
+? 'Il te manque ' + (c - upOr(B)) + ' or'
 : '';
 $('upT').textContent = C.n + ' · niveau ' + l;
 $('upB').innerHTML =
@@ -21098,9 +21685,14 @@ return H.it
 `<p>${mx ? 'Ce bâtiment est à son niveau maximum.' : why || (B.t === 'hall' ? "La cathédrale s'embellit" : B.t === 'armes' ? "L'Arsenal s'embellit" : B.t === 'musee' ? "Le Musée s'embellit" : B.t === 'maison' ? "La Maison s'embellit" : B.t === 'taverne' ? "La Taverne s'embellit" : B.t === 'marchand' ? "La boutique du Marchand s'embellit" : B.t === 'mine' ? "La Mine d'étoiles s'embellit" : B.t === 'elem' ? "Le Hall des éléments s'embellit" : "Le bâtiment s'agrandit") + '. +20 renom.'}</p>`;
 if (!mx && !why)
 $('upGo').onclick = () => {
-if (!save.dev) save.gold -= c;
+if (!save.dev) {
+if (!B.o) lobPay(-c, CAT[B.t].n + ' ' + (l + 1));
+else save.gold -= c;
+}
 B.l = l + 1;
 vilRe(B);
+if (CREW.on && B.t === 'hall') crewEvo(B.l);
+if (CREW.on && B.o) crewMaisonMaj(B);
 persist();
 SND.play(B.t === 'hall' ? 'win' : 'pure');
 if (B.t === 'hall') {
@@ -21702,6 +22294,7 @@ const LPAN = [
 'toitV',
 'guideV',
 'netV',
+'crewV',
 'elemV',
 'premV'
 ],
@@ -22528,6 +23121,7 @@ TR.rp = rg;
 }
 save.rec.toit = Math.max(save.rec.toit || 0, held);
 TR.gold += P.gold;
+TR.caisse = (TR.caisse || 0) + P.caisse;
 TR.sh += P.sh;
 TR.days += days;
 TR.best = Math.max(TR.best, held);
@@ -22589,7 +23183,7 @@ $('eGain').innerHTML = T.days
 ? (T.up
 ? `<span class="tchip sel">${T.up < PAYK.length ? 'Débloqué : rang ' + (T.up + 1) : 'Tous les rangs du toit sont finis'}</span><span class="tchip sel">Première fois : +${T.prime} or céleste</span>`
 : '') +
-`<span class="tchip">+${T.sh} éclats pour ${EL[T.el].hero}</span><span class="tchip sel">+${T.gold} or céleste</span>` +
+`<span class="tchip">+${T.sh} éclats pour ${EL[T.el].hero}</span><span class="tchip sel">+${T.gold} or céleste${T.caisse ? ' dont ' + T.caisse + ' or pour la caisse du crew' : ''}</span>` +
 ((T.rp || T.r) > 1 ? `<span class="tchip">Gains ×${payT(PAYK[(T.rp || T.r) - 1])}</span>` : '') +
 (T.multi
 ? `<span class="tchip">À ${T.multi} sur le toit : payé au temps joué${T.rp && T.rp < T.r ? ', au rang ' + T.rp + " de l'hôte" : ''}</span>`
@@ -22634,8 +23228,8 @@ Object.keys(LTOOLS).map(k => ({
 id: k,
 nom: LTOOLS[k],
 icone: lobIcone(k),
-verrou: VISIT.on && k !== 'main',
-msg: VISITNO
+verrou: VISIT.on && !crewBatit() && k !== 'main',
+msg: CREW.on ? CREWNO : VISITNO
 }))
 );
 }
@@ -22699,8 +23293,8 @@ lobBar();
 LB.sig = '';
 }
 function lobTool(k) {
-if (VISIT.on && k !== 'main' && k !== 'arme') {
-toast(VISITNO);
+if (VISIT.on && !crewBatit() && k !== 'main' && k !== 'arme') {
+toast(CREW.on ? CREWNO : VISITNO);
 toastT = 3.5;
 k = 'main';
 }
@@ -22838,6 +23432,11 @@ toast(C.n + ' : posé');
 } else if (n === 2) LB.rot += Math.PI / 4;
 else if (n === 3 && LB.takeB) {
 const B = LB.takeB;
+if (B.o) {
+toast('Cette maison est celle de ' + (B.on || 'un membre') + ' : lui seul la range');
+toastT = 3.5;
+return;
+}
 vilTake(B);
 toast(CAT[B.t].n + ' : rangé' + (B.c ? ' · +' + B.c + ' or' : ''));
 }
@@ -22849,8 +23448,8 @@ return;
 }
 if (LB.tool === 'main' && n === 2) {
 if (N && N.B && N.k !== 'heros') {
-if (VISIT.on) {
-toast(VISITNO);
+if (VISIT.on && !(crewBatit() && !N.B.o)) {
+toast(CREW.on ? CREWNO : VISITNO);
 toastT = 3.5;
 } else upOpen(N.B);
 }
@@ -22871,6 +23470,10 @@ return;
 if (!N) return;
 if (N.k === 'guide') {
 guideTalk();
+return;
+}
+if ((CREW.on || (N.B && N.B.o)) && (N.k === 'maison' || N.k === 'chez') && N.B) {
+crewMaisonOpen(N.B);
 return;
 }
 if (VISIT.on && N.B && !myB(N.B)) {
@@ -22902,8 +23505,8 @@ else if (N.k === 'shop') shopOpen();
 else if (N.k === 'maison') homeOpen();
 else if (N.k === 'taverne') tavOpen();
 else if (N.k === 'mine') {
-if (VISIT.on) {
-toast(VISITNO);
+if (VISIT.on && !crewBatit()) {
+toast(CREW.on ? CREWNO : VISITNO);
 toastT = 3.5;
 } else upOpen(N.B);
 }
@@ -22933,6 +23536,8 @@ L = save.evo || 1;
 ath.bandeau(
 GD
 ? 'Guide · étape ' + (GD.i + 1) + ' / ' + GD.L.length
+: crewIci() && crewN() >= 2
+? crewNomIle() + ' · Caisse ' + crewSep(CREW.caisse)
 : (VISIT.on ? 'Visite · ' : '') + 'Évolution ' + L + ' / 6',
 [
 { nom: '', valeur: EL[cur].hero + ' niv. ' + hLevel(cur), couleur: hc(cur) },
@@ -25080,6 +25685,16 @@ $('mapV').hidden = true;
 netOpen();
 return false;
 }
+},
+{
+id: 'crew',
+nom: 'Crew et îles',
+val: crewLine(),
+fait: () => {
+$('mapV').hidden = true;
+crewOpen();
+return false;
+}
 }
 ].concat(
 CARTEMENU.joueurs(
@@ -25099,7 +25714,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V16.3', secret: devSecret }
+version: { texte: 'V16.4', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -25430,9 +26045,10 @@ function payOut(el, u, boss, win, k) {
 k = k || 1;
 const gold = r5((u * GAINS.or + boss * GAINS.orBoss + (win ? GAINS.orWin : 0)) * k * kHome()),
 sh = r5((u * GAINS.ecl + boss * GAINS.eclBoss + (win ? GAINS.eclWin : 0)) * k * kHall());
-save.gold += gold;
+const caisse = crewIci() && crewN() >= 2 ? crewDonAuto(gold) : 0;
+save.gold += gold - caisse;
 save.sh[el] += sh;
-return { gold, sh };
+return { gold, sh, caisse };
 }
 if (document.fonts && document.fonts.ready)
 document.fonts.ready
@@ -26139,10 +26755,11 @@ function islPack() {
 const t = typeof save.terr === 'string' && save.terr.length === NV && !/^M+$/.test(save.terr) ? rle(save.terr) : '';
 return {
 e: Math.max(1, Math.min(6, save.evo || 1)),
-v: save.vil.map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || '']),
+v: save.vil.filter(B => !B.o).map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || '']),
 t
 };
 }
+const lobIsle = () => (VISIT.on ? VISIT.peer : crewSalonOn() ? 'crew:' + CREW.code : LN.me);
 function islApply(vil, terr, evo) {
 for (const g of vilV.values()) lob.remove(g);
 vilV.clear();
@@ -26177,7 +26794,7 @@ LB.hm = null;
 LB.sig = '';
 lobSync();
 }
-function islVisit(peer, isl, who) {
+function islParse(isl, prix) {
 const v = [];
 for (const q of (Array.isArray(isl.v) ? isl.v : []).slice(0, VMAX)) {
 if (
@@ -26197,8 +26814,21 @@ r: Math.round((q[3] % 6.2832) * 100) / 100
 };
 if (C.up) B.l = Math.max(1, Math.min(C.mx || 3, Math.round(+q[4]) || 1));
 if (C.el && HEROS.includes(q[5])) B.el = q[5];
+if (prix && C.c) B.c = C.c;
+if (q[0] === 'maison' && typeof q[6] === 'string' && q[6]) {
+B.o = q[6].replace(/[^\w-]/g, '').slice(0, 40);
+B.on = nmClean(q[7]);
+}
 v.push(B);
 }
+return {
+v,
+terr: typeof isl.t === 'string' && isl.t ? unrle(isl.t) : '',
+evo: Math.max(1, Math.min(6, Math.round(+isl.e) || 1))
+};
+}
+function islVisit(peer, isl, who) {
+const v = islParse(isl, CREW.on).v;
 const first = !VISIT.on || VISIT.peer !== peer;
 if (!VISIT.on) {
 if (LB.dirty) {
@@ -26216,7 +26846,7 @@ VISIT.mine = { vil: save.vil, evo: save.evo };
 VISIT.on = true;
 }
 VISIT.peer = peer;
-if (LB.tool !== 'main' && LB.tool !== 'arme') {
+if (LB.tool !== 'main' && LB.tool !== 'arme' && !crewBatit()) {
 LB.tool = 'main';
 LB.a = null;
 lobBar();
@@ -26249,6 +26879,7 @@ VISIT.peer = '';
 islApply(m.vil, save.terr, Math.max(1, Math.min(6, m.evo || 1)));
 ilCheck();
 lobSpawn();
+crewHomeSync();
 if (why) {
 toast(why);
 toastT = 4;
@@ -26456,7 +27087,7 @@ LN.me = me ? me.peer : '';
 if (oth.length > LN.n - 1 && LN.isl && LN.islStr) npub({ isl: LN.isl });
 LN.n = oth.length + 1;
 LN.host = mineFirst ? LN.me : host.peer;
-if (LB.on) {
+if (LB.on && !crewSalonOn()) {
 if (mineFirst) {
 if (VISIT.on) {
 islHome(LN.n > 1 ? 'Ton hôte est parti : tout le monde arrive sur ton île' : 'Te revoilà sur ton île');
@@ -26480,7 +27111,7 @@ if (VISIT.on && !$('lDevP').hidden) $('lDevP').hidden = true;
 }
 if (r && up) {
 LN.islT += dt;
-if (mineFirst && LN.ls > 0 && !VISIT.on && oth.length) {
+if (mineFirst && LN.ls > 0 && !VISIT.on && !crewSalonOn() && oth.length) {
 if (LN.islT > 2) {
 LN.islT = 0;
 const I = islPack(),
@@ -26512,7 +27143,7 @@ LN.pubT += dt;
 LN.pubF += dt;
 if (LN.pubT > 0.1) {
 LN.pubT = 0;
-const io = VISIT.on ? VISIT.peer : LN.me,
+const io = lobIsle(),
 lp = [r1(LB.x), r1(LB.y), r1(LB.z), Math.round(LB.yaw * 100) / 100],
 aw = armePub(),
 ix = aw && LA.ins >= 0 ? 1 : 0,
@@ -26529,6 +27160,7 @@ ee: elH(tHero),
 lp,
 io,
 nm: LN.nm,
+cu: crewSalonOn() ? crewUid() : '',
 tt: null,
 dn: null,
 aw,
@@ -26540,7 +27172,7 @@ ix
 const fk = lobFaux(dt, now);
 if (fk) oth.push(fk);
 const here = {},
-isle = VISIT.on ? VISIT.peer : LN.me,
+isle = lobIsle(),
 t = now / 1000;
 LN.list = [{ me: 1, nm: LN.nm, el: tHero, ee: elH(tHero), st: IR ? 'play' : 'lob', here: 1, host: mineFirst }];
 for (const p of oth) {
@@ -26555,7 +27187,15 @@ Array.isArray(q) &&
 q.length >= 4 &&
 q.slice(0, 4).every(Number.isFinite);
 const nm = p.faux ? String(pr.nm) : nmClean(pr.nm);
-LN.list.push({ nm, el, ee, st: pr.st, here: on, host: !mineFirst && p === host });
+LN.list.push({
+nm,
+el,
+ee,
+st: pr.st,
+here: on,
+host: !mineFirst && p === host,
+cu: typeof pr.cu === 'string' ? pr.cu.slice(0, 40) : ''
+});
 if (on) {
 lobPgRecu(p, pr, nm || EL[el].hero, now);
 cbNetRecu(p, pr, now);
@@ -26670,7 +27310,7 @@ return [x * k, hAt(x * k, z * k), z * k];
 function lobPing(type) {
 if (!LB.on || !ATH.PINGS[type]) return;
 const p = lobPingPoint(type).map(r1),
-io = VISIT.on ? VISIT.peer : LN.me;
+io = lobIsle();
 LN.pgN++;
 LN.pgOut = performance.now();
 npub({ pg: { n: LN.pgN, t: type, x: p[0], y: p[1], z: p[2], io } });
@@ -26821,6 +27461,931 @@ Object.assign({ id: o.id, auteur: o.auteur, nom: o.nom, type: o.type }, lobProj(
 )
 );
 }
+const CREWMAX = 6,
+CREWILES = 3,
+CREWPART = 0.2,
+CREWAL = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
+CR = {
+stop: null,
+to: 0,
+wt: 0,
+rt: 0,
+v: null,
+rawI: '',
+hv: null,
+hStop: null,
+away: false,
+hSalon: false,
+md: {},
+creating: false,
+boot: 0,
+wrote: [],
+rawM: '',
+locC: '',
+dirty: false,
+lastW: 0,
+applying: false,
+pend: [],
+fly: [],
+posted: {},
+okT: 0,
+verif: '',
+fileQ: [],
+salonAvant: null,
+msg: '',
+vu: false
+},
+NU = () => (typeof NUAGE === 'object' && NUAGE ? NUAGE : null),
+crewActif = () => !!(NU() && NU().actif),
+crewUid = () => (NU() && NU().uid) || '',
+crewNom = () => LN.nm || 'Joueur',
+crewSep = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '),
+crewN = () => Object.keys(CREW.membres || {}).length,
+crewSalonOn = () => CREW.on || CR.hSalon;
+function crewCode() {
+const a = new Uint8Array(10);
+try {
+crypto.getRandomValues(a);
+} catch (_) {
+for (let i = 0; i < 10; i++) a[i] = Math.floor(Math.random() * 256);
+}
+return Array.from(a, x => CREWAL[x % CREWAL.length]).join('');
+}
+function crewMsg(t) {
+CR.msg = t;
+toast(t);
+toastT = 4;
+crewDraw();
+}
+function crewChefNom() {
+const I = CREW.ile,
+m = I && I.membres && I.chef ? I.membres[I.chef] : null;
+return (m && nmClean(m.nom)) || 'le chef';
+}
+function crewMaisonNom(B) {
+return B.o ? B.on || 'un membre' : crewIci() ? crewChefNom() : '';
+}
+function crewPackNow() {
+let t = '';
+for (let i = 0; i < NV; i++) t += String.fromCharCode(77 + Math.round(TH[i] * 4));
+return {
+e: Math.max(1, Math.min(6, save.evo || 1)),
+v: save.vil.filter(B => !B.o).map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || '']),
+t: /^M+$/.test(t) ? '' : rle(t)
+};
+}
+const crewArr = a => (Array.isArray(a) ? a : a && typeof a === 'object' ? Object.values(a) : []),
+crewR = x => (typeof x === 'number' ? Math.round(x * 100) / 100 : x);
+function crewCanon(I) {
+I = I || {};
+return JSON.stringify([+I.e || 1, String(I.t || ''), crewArr(I.v).map(q => crewArr(q).map(crewR))]);
+}
+const crewMC = M => {
+const o = [];
+for (const u of Object.keys(M || {}).sort()) {
+const m = M[u];
+if (m) o.push([u, crewR(+m.x), crewR(+m.z), crewR(+m.r), +m.l || 1]);
+}
+return JSON.stringify(o);
+};
+function crewMaisonsLoc() {
+const M = {};
+for (const B of save.vil) if (B.o) M[B.o] = { x: B.x, z: B.z, r: B.r, l: lvOf(B) };
+return M;
+}
+function crewCalc() {
+if (!CREW.on && !CREW.home) return;
+const code = CREW.code,
+d = (CREW.on ? CR.v : CR.hv) || {},
+uid = crewUid(),
+D = {};
+let don = 0,
+dep = 0;
+for (const u in d.dons || {}) D[u] = Math.max(0, +d.dons[u] || 0);
+if (uid) D[uid] = Math.max(D[uid] || 0, CR.md[code] || 0);
+for (const u in D) don += D[u];
+const dd = d.depenses && typeof d.depenses === 'object' ? d.depenses : {};
+for (const k in dd) dep += +(dd[k] && dd[k].m) || 0;
+for (const k of Object.keys(CR.posted)) {
+if (CR.posted[k].c !== code) continue;
+if (dd[k]) delete CR.posted[k];
+else dep += CR.posted[k].m;
+}
+for (const o of CR.pend) if (o.c === code) dep += o.m;
+for (const o of CR.fly) if (o.c === code) dep += o.m;
+for (const o of CR.fileQ) if (o.c === code) dep += o.m;
+CREW.dons = D;
+CREW.caisse = Math.max(0, Math.round(don - dep));
+}
+function crewSpend(n, quoi) {
+if (!crewIci() || !n) return;
+CR.pend.push({ m: n, quoi: quoi || '', c: CREW.code });
+crewCalc();
+crewPlan();
+}
+function crewDon(n) {
+const nu = NU();
+if (!crewIci() || !nu || !(n > 0)) return;
+const code = CREW.code;
+CR.md[code] = (CR.md[code] || 0) + n;
+crewCalc();
+nu.ecrire('iles/' + code + '/dons/' + crewUid(), CR.md[code]).catch(() => {});
+}
+function crewPaie(n, quoi) {
+if (!n) return;
+if (n > 0) {
+if (crewN() < 2) save.gold += n;
+else crewSpend(-n, quoi);
+return;
+}
+const c = -n,
+from = Math.min(Math.max(0, CREW.caisse), c),
+reste = c - from;
+if (!from && crewN() < 2) {
+save.gold -= c;
+return;
+}
+if (reste > 0) {
+save.gold -= reste;
+crewDon(reste);
+}
+crewSpend(c, quoi);
+}
+function crewDonAuto(gold) {
+const n = Math.max(0, Math.round(gold * CREWPART));
+if (n) crewDon(n);
+return n;
+}
+function crewCotiser(n) {
+if (!crewIci()) return;
+n = n === 'tout' ? save.gold : Math.min(+n || 0, save.gold);
+if (!(n > 0)) {
+crewMsg("Tu n'as pas d'or à donner");
+return;
+}
+save.gold -= n;
+crewDon(n);
+persist();
+lobSync();
+SND.play('coin');
+crewMsg('Merci : ' + n + ' or dans la caisse');
+}
+function crewPlan() {
+if (CR.wt) return;
+CR.wt = setTimeout(crewEcrit, Math.max(0, 1000 - (performance.now() - CR.lastW)));
+}
+const crewEmpr = c => hsh32(c).toString(36);
+function crewAccord(canon) {
+CR.locC = CR.rawI = canon;
+CR.wrote.push([canon, performance.now()]);
+if (CR.wrote.length > 8) CR.wrote.shift();
+if (!CREW.on && CREW.home) {
+save.monSync = crewEmpr(canon);
+persist();
+}
+}
+function crewEcrit() {
+CR.wt = 0;
+const nu = NU();
+if (!nu) return;
+const p = CR.pend.splice(0);
+CR.lastW = performance.now();
+if (CR.dirty && crewIci() && !(CREW.on && CREW.role === 'membre')) {
+const I = crewPackNow();
+CR.dirty = false;
+nu.ecrire('iles/' + CREW.code + '/ile', I).catch(() => {});
+crewAccord(crewCanon(I));
+}
+const par = {};
+for (const o of p) (par[o.c] = par[o.c] || []).push(o);
+for (const code of Object.keys(par)) {
+const L = par[code],
+m = L.reduce((a, o) => a + o.m, 0),
+quoi = [...new Set(L.map(o => o.quoi).filter(Boolean))].join(', ').slice(0, 60);
+if (!m) continue;
+const e = { m, c: code };
+CR.fly.push(e);
+nu.ajouter('iles/' + code + '/depenses', { qui: crewUid(), m, quoi, t: Date.now() })
+.then(r => {
+CR.fly.splice(CR.fly.indexOf(e), 1);
+if (typeof r === 'string') CR.posted[r] = e;
+else if (r && typeof r === 'object' && typeof r.name === 'string') CR.posted[r.name] = e;
+else CR.fileQ.push(e);
+crewCalc();
+})
+.catch(() => {
+CR.fly.splice(CR.fly.indexOf(e), 1);
+CR.fileQ.push(e);
+});
+}
+}
+CREW.touch = function () {
+if (CR.applying || !crewIci() || (CREW.on && CREW.role === 'membre')) return;
+if (crewCanon(crewPackNow()) === CR.locC) return;
+CR.dirty = true;
+crewPlan();
+};
+function crewEvo(L) {
+save.evo = Math.max(1, Math.min(6, L));
+MHc = mountH();
+terrSetR(ILR[save.evo - 1]);
+terrLocks();
+vilGround();
+if (LB.on) LB.y = Math.max(LB.y, hAt(LB.x, LB.z));
+}
+function crewIleMaisons(v) {
+const I = Object.assign({}, v.ile),
+M = v.maisons && typeof v.maisons === 'object' ? v.maisons : {},
+mem = v.membres && typeof v.membres === 'object' ? v.membres : {};
+I.v = crewArr(v.ile.v).map(q => crewArr(q));
+for (const u of Object.keys(M).sort()) {
+const m = M[u],
+mb = mem[u];
+if (u === v.chef || !m || !mb) continue;
+I.v.push(['maison', +m.x, +m.z, +m.r, +m.l || 1, '', u, mb.nom]);
+}
+return I;
+}
+function crewRecu(code, v) {
+if (code !== CREW.code) return;
+clearTimeout(CR.to);
+const uid = crewUid();
+if (!v || typeof v !== 'object' || !v.ile) {
+crewOubli(code);
+crewRetour("Cette île de crew n'existe plus : te revoilà sur ton île");
+return;
+}
+if (uid && v.membres && typeof v.membres === 'object' && !v.membres[uid] && v.chef !== uid) {
+if (CR.verif !== code) {
+CR.verif = code;
+NU()
+.lire('iles/' + code + '/membres/' + uid)
+.then(m => {
+CR.verif = '';
+if (m || code !== CREW.code) return;
+crewOubli(code);
+crewRetour('Tu ne fais plus partie de ce crew : te revoilà sur ton île');
+})
+.catch(() => {
+CR.verif = '';
+});
+}
+return;
+}
+const me = v.membres && v.membres[uid],
+role = me && ['chef', 'adjoint', 'membre'].includes(me.role) ? me.role : v.chef === uid ? 'chef' : 'membre';
+CR.v = v;
+CREW.ile = v;
+CREW.membres = v.membres && typeof v.membres === 'object' ? v.membres : {};
+CREW.role = role;
+CR.md[code] = Math.max(CR.md[code] || 0, +(v.dons && v.dons[uid]) || 0);
+crewCalc();
+if (role === 'membre' && (LB.tool === 'marteau' || LB.tool === 'pelle')) lobTool('main');
+const rawI = crewCanon(v.ile),
+rawM = crewMC(v.maisons);
+if (CREW.on && role !== 'membre' && (CR.dirty || CR.pend.length || performance.now() - CR.lastW < 2500)) {
+if (!CR.rt)
+CR.rt = setTimeout(() => {
+CR.rt = 0;
+if (CR.v && CREW.on) crewRecu(CREW.code, CR.v);
+}, 2700);
+} else if (!CREW.on || rawI !== CR.rawI || rawM !== CR.rawM) crewApplique(v, rawI, rawM);
+crewDraw();
+}
+function crewApplique(v, rawI, rawM) {
+const uid = crewUid(),
+I = crewIleMaisons(v),
+first = !CREW.on;
+CR.applying = true;
+CREW.on = true;
+try {
+islVisit('crew:' + CREW.code, I, crewChefNom());
+} catch (e) {
+console.error(e);
+}
+CR.applying = false;
+if (!VISIT.on) {
+CREW.on = false;
+crewRetour("L'île du crew n'a pas pu être chargée : tu restes chez toi");
+return;
+}
+for (const B of save.vil) if (B.t === 'maison' && !B.o) B.on = crewChefNom();
+CR.rawI = rawI;
+CR.rawM = rawM;
+CR.locC = crewCanon(crewPackNow());
+CR.dirty = false;
+if (first) {
+save.crewIci = CREW.code;
+persist();
+crewSalon(CREW.code);
+LN.sig = '';
+}
+lobSync();
+if (uid) CR.vu = true;
+}
+function crewHomeRecu(v) {
+if (!v || typeof v !== 'object' || !v.ile) return;
+CR.hv = v;
+crewHomeSync();
+}
+function crewHomeSync() {
+if (CR.away || VISIT.on || !CR.hv || !save.monCrew) return;
+crewHomeFill();
+}
+function crewHomeFill() {
+const v = CR.hv,
+uid = crewUid(),
+code = save.monCrew;
+if (uid && v.chef && v.chef !== uid) return;
+CREW.home = true;
+CREW.code = code;
+CREW.role = 'chef';
+CREW.ile = v;
+CREW.membres = v.membres && typeof v.membres === 'object' ? v.membres : {};
+CR.md[code] = Math.max(CR.md[code] || 0, +(v.dons && v.dons[uid]) || 0);
+crewCalc();
+const rawI = crewCanon(v.ile),
+rawM = crewMC(v.maisons);
+if (CR.dirty || CR.pend.length || performance.now() - CR.lastW < 2500) {
+if (!CR.rt)
+CR.rt = setTimeout(() => {
+CR.rt = 0;
+crewHomeSync();
+}, 2700);
+} else if (
+(rawI !== CR.rawI && !CR.wrote.some(w => w[0] === rawI && performance.now() - w[1] < 8000)) ||
+rawM !== CR.rawM
+)
+crewHomeApply(v, rawI, rawM);
+crewHomeSalon();
+crewDraw();
+}
+function crewHomeApply(v, rawI, rawM) {
+const loc = crewCanon(crewPackNow());
+if (rawI !== loc && rawI !== CR.rawI && CR.wrote.some(w => w[0] === rawI && performance.now() - w[1] < 8000)) {
+if (rawM !== CR.rawM) {
+CR.rawM = rawM;
+crewMaisonsRestore();
+}
+return;
+}
+if (rawI === loc) {
+const m = rawM !== CR.rawM;
+CR.rawM = rawM;
+crewAccord(rawI);
+if (m) crewMaisonsRestore();
+return;
+}
+if (!CR.rawI && save.monSync && crewEmpr(loc) !== save.monSync) {
+CR.rawI = rawI;
+CR.rawM = rawM;
+CR.locC = '';
+CR.dirty = true;
+crewPlan();
+crewMaisonsRestore();
+return;
+}
+CR.applying = true;
+try {
+const P = islParse(crewIleMaisons(v), true);
+islApply(P.v, P.terr, P.evo);
+terrSave();
+ilCheck();
+if (Math.hypot(LB.x, LB.z) > RI - 2) lobSpawn();
+else LB.y = Math.max(LB.y, walkAt(LB.x, LB.z, 1e9));
+toast('Ton crew a changé ton île');
+toastT = 3;
+} catch (e) {
+console.error(e);
+}
+CR.applying = false;
+CR.rawM = rawM;
+CR.dirty = false;
+crewAccord(crewCanon(crewPackNow()));
+persist();
+}
+function crewMaisonsRestore() {
+if (!CREW.home || VISIT.on || !CR.hv || CR.away) return;
+CR.applying = true;
+for (const B of save.vil.slice()) if (B.o) vilDel(B);
+const I = crewIleMaisons(CR.hv);
+I.v = I.v.filter(q => q[6]);
+for (const B of islParse(I, true).v) {
+save.vil.push(B);
+vilAdd(B);
+}
+terrLocks();
+vilGround();
+lobSync();
+CR.applying = false;
+}
+function crewHomeSalon() {
+const ok = CREW.home && !VISIT.on && !CR.away && crewN() >= 2;
+if (ok === CR.hSalon) return;
+CR.hSalon = ok;
+crewSalon(ok ? CREW.code : '');
+LN.sig = '';
+}
+function crewHomeListen() {
+const nu = NU();
+if (!nu || !nu.actif || !save.monCrew || CR.hStop) return;
+CR.hStop = nu.ecouter('iles/' + save.monCrew, crewHomeRecu);
+}
+async function crewHomeCreer() {
+const nu = NU();
+if (!nu || !nu.actif || save.monCrew || CR.creating) return false;
+CR.creating = true;
+try {
+await nu.pret();
+if (save.monCrew || VISIT.on || CR.away) return false;
+const uid = nu.uid,
+code = crewCode(),
+nom = crewNom(),
+t = Date.now(),
+titre = 'Île de ' + nom,
+I = crewPackNow();
+const r = await nu.ecrire('iles/' + code, {
+nom: titre,
+chef: uid,
+cree: t,
+v: 1,
+membres: { [uid]: { nom, role: 'chef', depuis: t } },
+ile: I
+});
+if (r && r.file) throw new Error('hors réseau');
+await nu.ecrire('joueurs/' + uid + '/nom', nom);
+await nu.ecrire('joueurs/' + uid + '/iles/' + code, { nom: titre, chef: uid });
+save.monCrew = code;
+save.monSync = crewEmpr(crewCanon(I));
+persist();
+crewHomeListen();
+crewDraw();
+return true;
+} catch (_) {
+return false;
+} finally {
+CR.creating = false;
+}
+}
+function crewHomeBoot() {
+clearTimeout(CR.boot);
+CR.boot = 0;
+const nu = NU();
+if (!nu || !nu.actif) return;
+if (save.monCrew) {
+crewHomeListen();
+return;
+}
+crewHomeCreer().then(ok => {
+if (!ok && !save.monCrew) CR.boot = setTimeout(crewHomeBoot, 45000);
+});
+}
+function crewAller(code) {
+const nu = NU();
+if (!nu || !nu.actif) {
+crewMsg("Le serveur n'est pas encore branché");
+return;
+}
+if (code === save.monCrew) {
+if (VISIT.on || CREW.on) crewRetour('Te revoilà sur ton île');
+else $('crewV').hidden = true;
+return;
+}
+if (CREW.on && CREW.code === code) {
+$('crewV').hidden = true;
+return;
+}
+crewArret();
+CR.away = true;
+CREW.home = false;
+CR.hSalon = false;
+CREW.code = code;
+CR.v = null;
+CR.rawI = CR.rawM = CR.locC = '';
+CR.msg = '';
+CR.to = setTimeout(() => {
+if (!CREW.on && CREW.code === code) crewRetour("Pas de réseau : l'île du crew n'a pas pu être chargée", true);
+}, 9000);
+CR.stop = nu.ecouter('iles/' + code, v => crewRecu(code, v));
+$('crewV').hidden = true;
+}
+function crewArret() {
+if (crewIci() && (CR.dirty || CR.pend.length)) crewEcrit();
+if (CR.stop) CR.stop();
+CR.stop = null;
+clearTimeout(CR.to);
+clearTimeout(CR.wt);
+clearTimeout(CR.rt);
+CR.wt = CR.rt = 0;
+CR.pend = [];
+CR.dirty = false;
+CREW.on = false;
+}
+function crewRetour(msg, garde) {
+crewArret();
+CR.away = false;
+CREW.home = false;
+CREW.code = CREW.role = '';
+CREW.ile = null;
+CREW.membres = {};
+CREW.dons = {};
+CREW.caisse = 0;
+CR.v = null;
+CR.rawI = CR.rawM = CR.locC = '';
+if (!garde) save.crewIci = '';
+persist();
+crewSalon('');
+CR.hSalon = false;
+if (VISIT.on) {
+islHome(msg || 'Te revoilà sur ton île');
+LN.sig = '';
+} else if (msg) {
+toast(msg);
+toastT = 4;
+}
+crewHomeSync();
+crewDraw();
+}
+function crewOubli(code) {
+save.crews = save.crews.filter(c => c.c !== code);
+persist();
+}
+function crewSalon(code) {
+if (typeof net !== 'object' || !net.ext) return;
+if (code) {
+if (CR.salonAvant === null) CR.salonAvant = net.room ? net.room.code : '';
+if (net.room && net.room.code === 'crew-' + code.toLowerCase()) return;
+if (net.room) net.room.close();
+net.room = mqRoom('crew-' + code.toLowerCase(), mqSrvI);
+} else if (CR.salonAvant !== null) {
+if (net.room) net.room.close();
+net.room = CR.salonAvant ? mqRoom(CR.salonAvant, mqSrvI) : null;
+CR.salonAvant = null;
+} else return;
+net.why = '';
+net.wasPlay = null;
+}
+async function crewPret() {
+const nu = NU();
+if (!nu || !nu.actif) {
+crewMsg("Le serveur n'est pas encore branché");
+return null;
+}
+try {
+await nu.pret();
+} catch (_) {
+crewMsg("Pas de réseau : impossible pour l'instant");
+return null;
+}
+return nu;
+}
+async function crewRejoindre(raw) {
+const code = String(raw || '')
+.toUpperCase()
+.replace(/[^A-Z0-9]/g, '');
+if (code.length !== 10 || [...code].some(c => !CREWAL.includes(c))) {
+crewMsg('Code inconnu : un code a 10 caractères');
+return;
+}
+if (code === save.monCrew || save.crews.some(c => c.c === code)) {
+crewAller(code);
+return;
+}
+if (!NU() || !NU().actif) {
+crewMsg("Le serveur n'est pas encore branché");
+return;
+}
+if (save.crews.length >= CREWILES) {
+crewMsg('Tu es déjà dans ' + CREWILES + " îles de crew : quitte-en une d'abord");
+return;
+}
+const nu = await crewPret();
+if (!nu) return;
+let v;
+try {
+v = await nu.lire('iles/' + code);
+} catch (_) {
+crewMsg('Le serveur ne répond pas : réessaie dans un instant');
+return;
+}
+if (!v || typeof v !== 'object' || !v.membres) {
+crewMsg('Code inconnu : vérifie les 10 caractères');
+return;
+}
+const uid = nu.uid;
+if (!v.membres[uid] && Object.keys(v.membres).length >= CREWMAX) {
+crewMsg('Ce crew est complet (' + CREWMAX + ' au plus)');
+return;
+}
+const titre = String(v.nom || 'Île de crew').slice(0, 30);
+try {
+if (!v.membres[uid])
+await nu.ecrire('iles/' + code + '/membres/' + uid, { nom: crewNom(), role: 'membre', depuis: Date.now() });
+await nu.ecrire('joueurs/' + uid + '/nom', crewNom());
+await nu.ecrire('joueurs/' + uid + '/iles/' + code, { nom: titre, chef: v.chef || '' });
+} catch (_) {
+crewMsg("Tu n'as pas pu rejoindre : réessaie avec du réseau");
+return;
+}
+save.crews.push({ c: code, n: titre });
+persist();
+toast('Tu as rejoint « ' + titre + ' »');
+toastT = 4;
+crewAller(code);
+}
+async function crewQuitter(code) {
+code = code || CREW.code;
+if (!code || code === save.monCrew) {
+crewMsg("C'est ton île : tu ne la quittes pas");
+return;
+}
+const nu = await crewPret();
+if (!nu) return;
+const uid = nu.uid;
+try {
+await nu.effacer('iles/' + code + '/membres/' + uid);
+await nu.effacer('iles/' + code + '/maisons/' + uid);
+await nu.effacer('joueurs/' + uid + '/iles/' + code);
+} catch (_) {}
+save.crews = save.crews.filter(c => c.c !== code);
+persist();
+if (CREW.code === code) crewRetour('Tu as quitté le crew : te revoilà sur ton île');
+else crewDraw();
+}
+function crewRole(u, role) {
+const nu = NU();
+if (!crewIci() || CREW.role !== 'chef' || !nu || !CREW.membres[u] || u === crewUid()) return;
+nu.ecrire('iles/' + CREW.code + '/membres/' + u + '/role', role).catch(() => {});
+CREW.membres[u].role = role;
+crewDraw();
+}
+function crewExclure(u) {
+const nu = NU();
+if (!crewIci() || CREW.role !== 'chef' || !nu || !CREW.membres[u] || u === crewUid()) return;
+nu.effacer('iles/' + CREW.code + '/membres/' + u).catch(() => {});
+nu.effacer('iles/' + CREW.code + '/maisons/' + u).catch(() => {});
+delete CREW.membres[u];
+crewDraw();
+}
+function crewMaisonPoser() {
+const nu = NU(),
+uid = crewUid();
+if (!CREW.on || !nu) return;
+if (CREW.role === 'chef') {
+crewMsg('Ta maison est celle du village du crew');
+return;
+}
+const mine = save.vil.find(B => B.o === uid);
+lobAim();
+const x = LB.tx,
+z = LB.tz,
+why = vilWhy('maison', x, z, true, mine);
+if (why) {
+crewMsg(why);
+return;
+}
+if (mine) vilDel(mine);
+const B = {
+t: 'maison',
+x: Math.round(x * 100) / 100,
+z: Math.round(z * 100) / 100,
+r: Math.round(LB.yaw * 100) / 100,
+l: mine ? lvOf(mine) : 1,
+o: uid,
+on: crewNom()
+};
+save.vil.push(B);
+const g = vilAdd(B);
+g.userData.pop = 0;
+terrLocks();
+vilGround();
+lobSync();
+SND.play('place');
+crewMaisonMaj(B);
+crewMsg(mine ? 'Ta maison est déplacée' : 'Ta maison est posée');
+}
+function crewMaisonMaj(B) {
+const nu = NU();
+if (!nu || !CREW.on || !B.o) return;
+nu.ecrire('iles/' + CREW.code + '/maisons/' + B.o, { x: B.x, z: B.z, r: B.r, l: lvOf(B) }).catch(() => {});
+CR.rawM = crewMC(crewMaisonsLoc());
+}
+function crewMaisonRanger() {
+const nu = NU(),
+mine = save.vil.find(B => B.o === crewUid());
+if (!mine || !nu) return;
+vilDel(mine);
+terrLocks();
+vilGround();
+lobSync();
+SND.play('tick');
+nu.effacer('iles/' + CREW.code + '/maisons/' + crewUid()).catch(() => {});
+CR.rawM = crewMC(crewMaisonsLoc());
+crewMsg('Ta maison est rangée');
+}
+let crewMB = null;
+function crewMaisonOpen(B) {
+crewMB = B;
+$('upV').hidden = false;
+SND.play('tick');
+crewMaisonDraw();
+}
+function crewMaisonDraw() {
+const B = crewMB,
+uid = crewUid(),
+mien = !!B.o && B.o === uid,
+chefB = !B.o && crewBatit(),
+l = lvOf(B);
+$('upT').textContent = 'Maison de ' + crewMaisonNom(B) + ' · niveau ' + l;
+$('upB').innerHTML =
+`<div class="srow"><span><b>Maison de ${crewMaisonNom(B)}</b><small>Niveau ${l} : ${UPD.maison[1](l)} d’or gagné en partie pour son propriétaire. ${mien ? 'C’est la tienne : tu la paies avec ton or.' : 'On visite, rien à changer ici.'}</small></span></div>` +
+(mien
+? `<div class="srow"><span><b>Ta maison</b><small>Elle se pose où tu regardes (utilise le panneau « Crew et îles »).</small></span><button class="solid" data-a="up">Améliorer</button><button class="ghost" data-a="bouge">Déplacer ici</button><button class="ghost" data-a="range">Ranger</button></div>`
+: chefB
+? `<div class="srow"><span><b>Maison du village</b><small>Elle s’améliore avec la caisse du crew.</small></span><button class="solid" data-a="up">Améliorer</button></div>`
+: '');
+$('upB')
+.querySelectorAll('button[data-a]')
+.forEach(
+b =>
+(b.onclick = () => {
+const a = b.dataset.a;
+if (a === 'up') upOpen(B);
+else if (a === 'bouge') {
+crewMaisonPoser();
+crewMaisonDraw();
+} else if (a === 'range') {
+crewMaisonRanger();
+$('upV').hidden = true;
+}
+})
+);
+}
+const crewLine = () =>
+!crewActif()
+? 'bientôt'
+: CREW.on
+? crewNomIle()
+: !save.monCrew
+? 'ton code arrive'
+: crewN() >= 2 && CREW.home
+? 'ton île · ' + crewN() + ' membres'
+: 'ton île',
+crewNomIle = () => (CREW.ile && CREW.ile.nom ? String(CREW.ile.nom).slice(0, 30) : 'île de crew');
+function crewOpen() {
+for (const id of LPAN) $(id).hidden = true;
+$('crewV').hidden = false;
+CR.msg = '';
+SND.play('tick');
+crewDraw();
+}
+const crewEsc = s =>
+String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function crewDetail(chez) {
+const M = CREW.membres,
+uid = crewUid(),
+chef = CREW.role === 'chef',
+rang = { chef: 0, adjoint: 1, membre: 2 },
+ids = Object.keys(M).sort((a, b) => rang[M[a].role] - rang[M[b].role]),
+enLigne = u => u === uid || (LN.list || []).some(p => p.cu === u),
+Ls = [];
+for (const u of ids) {
+const m = M[u],
+don = CREW.dons[u] || 0,
+moi = u === uid;
+Ls.push(
+`<div class="srow"><span><b>${crewEsc(nmClean(m.nom) || 'Joueur')}${moi ? ' · toi' : ''} · ${m.role === 'adjoint' ? 'adjoint' : m.role === 'chef' ? 'chef' : 'membre'}</b><small>${enLigne(u) ? 'en ligne' : 'pas là'} · a donné ${crewSep(don)} or</small></span>${
+chef && !moi
+? `<button class="ghost" data-a="role:${u}:${m.role === 'adjoint' ? 'membre' : 'adjoint'}">${m.role === 'adjoint' ? 'Retirer adjoint' : 'Nommer adjoint'}</button><button class="ghost" data-a="excl:${u}">Exclure</button>`
+: ''
+}</div>`
+);
+}
+Ls.push(
+`<div class="srow"><span><b>Caisse du crew : ${crewSep(CREW.caisse)} or</b><small>${chez ? 'Tu bâtis avec la caisse, puis avec ta bourse.' : 'Chef et adjoints bâtissent avec.'} ${CREWPART * 100} % de l’or gagné en partie y va aussi quand l’île a au moins 2 membres. Ton or : ${crewSep(save.gold)}.</small></span></div>`
+);
+Ls.push(
+`<div class="srow"><span><b>Cotiser</b></span>${[100, 500, 1000, 'tout'].map(n => `<button class="solid" data-a="cot:${n}"${(n === 'tout' ? save.gold : n) > save.gold || save.gold < 1 ? ' disabled' : ''}>${n === 'tout' ? 'Tout' : n}</button>`).join('')}</div>`
+);
+if (CREW.role !== 'chef') {
+const mine = save.vil.some(B => B.o === uid);
+Ls.push(
+`<div class="srow"><span><b>Ma maison</b><small>${mine ? 'Elle est posée sur l’île.' : 'Pose la tienne : elle porte ton nom, tu la paies et l’améliores avec ton or.'} Regarde où la mettre.</small></span><button class="solid" data-a="maison">${mine ? 'Déplacer ici' : 'Poser ici'}</button>${mine ? '<button class="ghost" data-a="range">Ranger</button>' : ''}</div>`
+);
+}
+return Ls.join('');
+}
+function crewDraw() {
+const el = $('crewB');
+if (!el || $('crewV').hidden) return;
+const nu = crewActif(),
+on = CREW.on,
+chez = crewIci() && !on,
+Ls = [];
+if (!nu) {
+el.innerHTML = `<p>Le serveur n'est pas encore branché : les îles de crew arrivent bientôt.</p><div class="srow"><span><b>Mon île</b><small>Chez toi, comme toujours.</small></span></div>`;
+return;
+}
+Ls.push(CR.msg ? `<p class="crewmsg">${crewEsc(CR.msg)}</p>` : '');
+const ligne = (nom, sous, bt, ici) =>
+`<div class="srow"><span><b>${crewEsc(nom)}${ici ? ' · ici' : ''}</b><small>${crewEsc(sous)}</small></span>${ici ? '' : bt}</div>`;
+Ls.push(`<h2>Mon île</h2>`);
+Ls.push(
+ligne(
+'Mon île',
+save.monCrew && CR.hv && CR.hv.membres
+? Object.keys(CR.hv.membres).length + ' sur ' + CREWMAX + ' · tu en es le chef'
+: 'Chez toi, ton village à toi',
+`<button class="ghost" data-a="home">Y aller</button>`,
+!on && !VISIT.on
+)
+);
+if (save.monCrew)
+Ls.push(
+`<div class="srow"><span><b>Code à partager : ${crewEsc(save.monCrew)}</b><small>Donne ce code à tes potes pour qu’ils rejoignent ton île (${CR.hv && CR.hv.membres ? Object.keys(CR.hv.membres).length : 1} sur ${CREWMAX}).</small></span><button class="ghost" data-a="copie">Copier</button></div>`
+);
+else
+Ls.push(
+`<div class="srow"><span><b>Ton code arrive dès que le réseau répond</b><small>Ton île est déjà une île de crew : dès que tu as ton code, donne-le à tes potes pour qu’ils la rejoignent.</small></span></div>`
+);
+if (chez && save.monCrew) Ls.push(crewDetail(true));
+Ls.push(`<h2>Îles où je suis membre (${save.crews.length} sur ${CREWILES})</h2>`);
+if (!save.crews.length) Ls.push(`<p>Aucune pour l’instant : tape le code d’un pote ci-dessous.</p>`);
+for (const c of save.crews) {
+const ici = on && CREW.code === c.c;
+Ls.push(
+ligne(
+c.n || 'Île de crew',
+'Tu es membre · code ' + c.c,
+`<button class="ghost" data-a="go:${c.c}">Y aller</button><button class="ghost" data-a="quitte:${c.c}">Quitter</button>`,
+ici
+)
+);
+if (ici) Ls.push(crewDetail(false), `<button class="ghost" data-a="quitte:${c.c}">Quitter ce crew</button>`);
+}
+Ls.push(
+`<div class="srow"><span><b>Rejoindre un crew</b><small>Tape le code que ton pote t’a donné (${CREWILES} îles de crew au plus).</small></span><input id="crewCode" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="code" style="width:120px"><button class="solid" data-a="rejoindre">Rejoindre</button></div>`
+);
+el.innerHTML = Ls.join('');
+el.querySelectorAll('button[data-a]').forEach(
+b =>
+(b.onclick = () => {
+const a = b.dataset.a;
+if (a === 'home') {
+if (CREW.on || VISIT.on) crewRetour('Te revoilà sur ton île');
+else $('crewV').hidden = true;
+} else if (a.startsWith('go:')) crewAller(a.slice(3));
+else if (a === 'rejoindre') crewRejoindre($('crewCode').value);
+else if (a === 'copie') crewCopie();
+else if (a.startsWith('role:')) crewRole(a.split(':')[1], a.split(':')[2]);
+else if (a.startsWith('excl:')) crewExclure(a.slice(5));
+else if (a.startsWith('cot:')) crewCotiser(a.slice(4) === 'tout' ? 'tout' : +a.slice(4));
+else if (a === 'maison') crewMaisonPoser();
+else if (a === 'range') crewMaisonRanger();
+else if (a.startsWith('quitte:')) crewQuitter(a.slice(7));
+})
+);
+}
+function crewCopie() {
+const t = save.monCrew || CREW.code;
+try {
+navigator.clipboard.writeText(t).then(
+() => toast('Code copié : ' + t),
+() => toast('Code : ' + t)
+);
+} catch (_) {
+toast('Code : ' + t);
+}
+toastT = 3;
+}
+$('crewX').onclick = () => {
+$('crewV').hidden = true;
+};
+if (save.crewIci) {
+CR.away = true;
+setTimeout(() => {
+if (crewActif() && save.crewIci && !CREW.on && save.crewIci !== save.monCrew) crewAller(save.crewIci);
+else {
+CR.away = false;
+crewHomeSync();
+}
+}, 600);
+}
+if (crewActif()) {
+setTimeout(crewHomeListen, 800);
+CR.boot = setTimeout(crewHomeBoot, 5000);
+}
+if (NU() && NU().surEtat)
+NU().surEtat(e => {
+clearTimeout(CR.okT);
+if (e === 'ok')
+CR.okT = setTimeout(() => {
+CR.fileQ = [];
+if (CREW.on || CREW.home) crewCalc();
+crewDraw();
+}, 3000);
+crewDraw();
+});
 const dnMax = () => (net.ext ? 24000 : 2800);
 function toitEtat(d) {
 let s = '';
@@ -27077,6 +28642,7 @@ if (!save.loot['etoile_' + el]) got['etoile_' + el] = 1;
 }
 for (const g in got) save.loot[g] = (save.loot[g] || 0) + got[g];
 IR.gold += P.gold + cbonus;
+IR.caisse = (IR.caisse || 0) + P.caisse;
 IR.sh += P.sh;
 IR.el = el;
 persist();
@@ -27091,7 +28657,10 @@ fort: true
 });
 if (cbonus) L.push({ t: 'Première fois : +' + cbonus + ' or céleste', fort: true });
 L.push({ t: '+' + P.sh + ' éclats pour ' + EL[el].hero });
-L.push({ t: '+' + P.gold + ' or céleste', fort: true });
+L.push({
+t: '+' + P.gold + ' or céleste' + (P.caisse ? ' dont ' + P.caisse + ' or pour la caisse du crew' : ''),
+fort: true
+});
 if (pk > 1 && P.gold > 0) L.push({ t: 'Gains ×' + payT(pk) });
 for (const g in got) L.push({ t: 'Butin : ' + LOOTN[g] + (got[g] > 1 ? ' × ' + got[g] : ''), fort: true });
 const hv = myVil()
@@ -27115,7 +28684,16 @@ lobSpawn('game');
 lobSync();
 syncHeroes();
 if (T && T.n && (T.gold || T.sh))
-toast('De retour sur ton île · +' + T.gold + ' or céleste · +' + T.sh + ' éclats pour ' + EL[T.el].hero);
+toast(
+'De retour sur ton île · +' +
+T.gold +
+' or céleste' +
+(T.caisse ? ' (dont ' + T.caisse + ' pour la caisse du crew)' : '') +
+' · +' +
+T.sh +
+' éclats pour ' +
+EL[T.el].hero
+);
 }
 function ileNet(now) {
 if (now - LN.tnT < 100) return;

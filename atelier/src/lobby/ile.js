@@ -225,6 +225,7 @@ function ileFin(m) {
   }
   for (const g in got) save.loot[g] = (save.loot[g] || 0) + got[g];
   IR.gold += P.gold + cbonus;
+  IR.caisse = (IR.caisse || 0) + P.caisse;
   IR.sh += P.sh;
   IR.el = el;
   persist();
@@ -239,7 +240,10 @@ function ileFin(m) {
     });
   if (cbonus) L.push({ t: 'Première fois : +' + cbonus + ' or céleste', fort: true });
   L.push({ t: '+' + P.sh + ' éclats pour ' + EL[el].hero });
-  L.push({ t: '+' + P.gold + ' or céleste', fort: true });
+  L.push({
+    t: '+' + P.gold + ' or céleste' + (P.caisse ? ' dont ' + P.caisse + ' or pour la caisse du crew' : ''),
+    fort: true
+  });
   if (pk > 1 && P.gold > 0) L.push({ t: 'Gains ×' + payT(pk) });
   for (const g in got) L.push({ t: 'Butin : ' + LOOTN[g] + (got[g] > 1 ? ' × ' + got[g] : ''), fort: true });
   const hv = myVil()
@@ -264,7 +268,16 @@ function ileBack() {
   lobSync();
   syncHeroes();
   if (T && T.n && (T.gold || T.sh))
-    toast('De retour sur ton île · +' + T.gold + ' or céleste · +' + T.sh + ' éclats pour ' + EL[T.el].hero);
+    toast(
+      'De retour sur ton île · +' +
+        T.gold +
+        ' or céleste' +
+        (T.caisse ? ' (dont ' + T.caisse + ' pour la caisse du crew)' : '') +
+        ' · +' +
+        T.sh +
+        ' éclats pour ' +
+        EL[T.el].hero
+    );
 }
 // le facteur du multi : dix fois par seconde, les états des autres joueurs du salon qui sont dans ce jeu sont donnés au jeu (l'état du joueur d'ici part par toitEtat, clé dn)
 function ileNet(now) {

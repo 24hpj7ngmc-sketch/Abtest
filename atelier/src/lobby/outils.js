@@ -33,8 +33,8 @@ function athOutils() {
       id: k,
       nom: LTOOLS[k],
       icone: lobIcone(k),
-      verrou: VISIT.on && k !== 'main',
-      msg: VISITNO
+      verrou: VISIT.on && !crewBatit() && k !== 'main',
+      msg: CREW.on ? CREWNO : VISITNO
     }))
   );
 }
@@ -99,8 +99,8 @@ function lobSousChoix(k) {
   LB.sig = '';
 }
 function lobTool(k) {
-  if (VISIT.on && k !== 'main' && k !== 'arme') {
-    toast(VISITNO);
+  if (VISIT.on && !crewBatit() && k !== 'main' && k !== 'arme') {
+    toast(CREW.on ? CREWNO : VISITNO);
     toastT = 3.5;
     k = 'main';
   }
@@ -241,6 +241,11 @@ function lobAct(n) {
     } else if (n === 2) LB.rot += Math.PI / 4;
     else if (n === 3 && LB.takeB) {
       const B = LB.takeB;
+      if (B.o) {
+        toast('Cette maison est celle de ' + (B.on || 'un membre') + ' : lui seul la range');
+        toastT = 3.5;
+        return;
+      }
       vilTake(B);
       toast(CAT[B.t].n + ' : rangé' + (B.c ? ' · +' + B.c + ' or' : ''));
     }
@@ -253,8 +258,8 @@ function lobAct(n) {
   }
   if (LB.tool === 'main' && n === 2) {
     if (N && N.B && N.k !== 'heros') {
-      if (VISIT.on) {
-        toast(VISITNO);
+      if (VISIT.on && !(crewBatit() && !N.B.o)) {
+        toast(CREW.on ? CREWNO : VISITNO);
         toastT = 3.5;
       } else upOpen(N.B);
     }
@@ -275,6 +280,10 @@ function lobAct(n) {
   if (!N) return;
   if (N.k === 'guide') {
     guideTalk();
+    return;
+  }
+  if ((CREW.on || (N.B && N.B.o)) && (N.k === 'maison' || N.k === 'chez') && N.B) {
+    crewMaisonOpen(N.B);
     return;
   }
   if (VISIT.on && N.B && !myB(N.B)) {
@@ -306,8 +315,8 @@ function lobAct(n) {
   else if (N.k === 'maison') homeOpen();
   else if (N.k === 'taverne') tavOpen();
   else if (N.k === 'mine') {
-    if (VISIT.on) {
-      toast(VISITNO);
+    if (VISIT.on && !crewBatit()) {
+      toast(CREW.on ? CREWNO : VISITNO);
       toastT = 3.5;
     } else upOpen(N.B);
   }

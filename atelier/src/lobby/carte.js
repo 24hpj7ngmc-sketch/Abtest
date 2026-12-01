@@ -275,6 +275,16 @@ function lobMapDraw() {
               netOpen();
               return false;
             }
+          },
+          {
+            id: 'crew',
+            nom: 'Crew et îles',
+            val: crewLine(),
+            fait: () => {
+              $('mapV').hidden = true;
+              crewOpen();
+              return false;
+            }
           }
         ].concat(
           CARTEMENU.joueurs(

@@ -171,7 +171,7 @@ const TREES = {
   }
 };
 // V15.1 : le saut auto est activé par défaut (aj) ; `aj2` dit que cette décision a été prise une fois pour toutes (les anciennes sauvegardes passent à oui, une seule fois)
-let save = { shards: 300, lv: {}, hl: null, aj: true, aj2: 1 };
+let save = { shards: 300, lv: {}, hl: null, aj: true, aj2: 1, crewIci: '', crews: [], monCrew: '', monSync: '' };
 try {
   const r = JSON.parse(localStorage.getItem('ile5-save'));
   if (r && typeof r.shards === 'number')
@@ -224,7 +224,11 @@ try {
       hwAll: r.hwAll,
       hown: r.hown,
       wown: r.wown,
-      ve2: r.ve2
+      ve2: r.ve2,
+      crewIci: typeof r.crewIci === 'string' ? r.crewIci : '',
+      crews: Array.isArray(r.crews) ? r.crews : [],
+      monCrew: typeof r.monCrew === 'string' ? r.monCrew : '',
+      monSync: typeof r.monSync === 'string' ? r.monSync : ''
     };
 } catch (_) {}
 // chaque héros a sa propre progression ; une ancienne sauvegarde commune est recopiée sur les cinq pour les cases Tir et Corps
@@ -242,10 +246,21 @@ for (const e of HEROS) if (!Number.isFinite(save.sh[e])) save.sh[e] = save.shard
 const persist = () => {
   try {
     const V = window.__visit;
+    // les Maisons des membres du crew (B.o) ne vont jamais dans la sauvegarde : elles viennent du nuage
+    const sv = a => (Array.isArray(a) && a.some(B => B.o) ? a.filter(B => !B.o) : a);
     localStorage.setItem(
       'ile5-save',
-      JSON.stringify(V && V.on && V.mine ? Object.assign({}, save, { vil: V.mine.vil, evo: V.mine.evo }) : save)
+      JSON.stringify(
+        V && V.on && V.mine
+          ? Object.assign({}, save, { vil: sv(V.mine.vil), evo: V.mine.evo })
+          : Array.isArray(save.vil) && save.vil.some(B => B.o)
+            ? Object.assign({}, save, { vil: sv(save.vil) })
+            : save
+      )
     );
+    // sur une île de crew (la sienne comprise), un changement de l'île (poser, ranger, sculpter) est envoyé au crew (lobby/crew.js, regroupé)
+    const C = window.__crew;
+    if (C && C.touch) C.touch();
   } catch (_) {}
 };
 // ---------- un arbre par héros : Tir et Corps sont les mêmes cases pour tous, Compétence, Ultime et Passif sont propres à chacun ----------
