@@ -164,37 +164,36 @@ const path = require('path');
   await G(() => __g().lobAct(1));
   await W(300);
   r = await G(() => ({
-    v: !document.getElementById('hallV').hidden,
+    v: !document.getElementById('batV').hidden,
     vu: __g().getHallVu(),
-    i: !document.getElementById('hallI').hidden && document.getElementById('hallI').textContent,
-    a: document.getElementById('hallA').textContent,
-    t: document.getElementById('hallT').textContent,
-    el: document.getElementById('hallEl').textContent,
-    c: !!document.querySelector('#hallB .pick.vu[data-el=elec]'),
+    pg: document.querySelector('#batV .pm-carte').dataset.pm,
+    a: (document.querySelector('#batV [data-a=action]') || {}).textContent,
+    c: !!document.querySelector('#batV .pt-hc.cur[data-el=elec]'),
     h: __g().getHero()
   }));
   ok(
-    'Action ouvre le panneau du Hall sur Volt (sans l’incarner) : « Incarner Volt », son arbre, son élément',
-    r.v &&
-      r.vu === 'elec' &&
-      r.i === 'Incarner Volt' &&
-      /^Arbre de Volt/.test(r.a) &&
-      /Devant toi : Volt/.test(r.t) &&
-      /Son élément/.test(r.el) &&
-      r.c &&
-      r.h === 'feu',
+    'Action ouvre la page Héros du Hall sur Volt (sans l’incarner) : « Incarner Volt »',
+    r.v && r.vu === 'elec' && r.pg === 'heros' && /^INCARNER VOLT/.test(r.a) && r.c && r.h === 'feu',
     r
   );
-  await p.locator('#hallI').evaluate(e => e.click());
+  await p.locator('#batV [data-a=action]').evaluate(e => e.click());
   await W(300);
   r = await G(() => ({
     h: __g().getHero(),
-    i: document.getElementById('hallI').hidden,
-    t: document.getElementById('hallT').textContent
+    a: (document.querySelector('#batV [data-a=action]') || {}).textContent
   }));
-  ok('« Incarner Volt » : on joue Volt, le panneau le dit', r.h === 'elec' && r.i && /^Tu incarnes Volt/.test(r.t), r);
+  ok(
+    '« Incarner Volt » : on joue Volt, le bouton devient l’arbre de Volt',
+    r.h === 'elec' && /^ARBRE DE VOLT/.test(r.a),
+    r
+  );
   // son élément se change ici même, et sa statue suit
-  await p.locator('#hallEl .tchip[data-hel=eau]').evaluate(e => e.click());
+  await G(() => __g().batAller('elem'));
+  await W(300);
+  await G(() => {
+    __g().save.gold = 1000;
+    __g().elBuyH('elec', 'eau');
+  });
   await W(400);
   r = await G(() => {
     const g = __g(),
@@ -218,8 +217,8 @@ const path = require('path');
   );
   ok('le héros incarné a la lumière la plus forte', r.w > 0.8 && r.op > +r.autres + 0.1, r);
   await G(() => {
-    __g().setHEl('elec', 'elec');
-    document.getElementById('hallV').hidden = true;
+    __g().setHEl('elec', 'neutre');
+    document.getElementById('batV').hidden = true;
   });
   // ---- la porte : l'ancien accès ouvre le panneau sur le héros incarné
   await pose([0, 9.0], [0, 0], true);
@@ -229,13 +228,17 @@ const path = require('path');
   await G(() => __g().lobAct(1));
   await W(300);
   r = await G(() => ({
-    v: !document.getElementById('hallV').hidden,
+    v: !document.getElementById('batV').hidden,
     vu: __g().getHallVu(),
-    i: document.getElementById('hallI').hidden
+    pg: document.querySelector('#batV .pm-carte').dataset.pm
   }));
-  ok('Action à la porte ouvre le panneau sur le héros incarné', r.v && r.vu === 'elec' && r.i, r);
+  ok(
+    'Action à la porte ouvre l’accueil du Hall, sur le héros incarné',
+    r.v && r.vu === 'elec' && r.pg === 'accueil',
+    r
+  );
   await G(() => {
-    document.getElementById('hallV').hidden = true;
+    document.getElementById('batV').hidden = true;
     clearInterval(window.__hold);
   });
 

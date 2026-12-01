@@ -52,6 +52,7 @@ lobby/dev.js
 lobby/carte.js
 lobby/fiches.js
 lobby/batiments.js
+lobby/batpanneau.js
 lobby/gains.js
 lobby/boucle.js
 lobby/multi.js

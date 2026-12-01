@@ -84,50 +84,12 @@ function qGame(o) {
     q.p = Math.min(q.n, q.p + Math.round(d || 0));
   }
 }
-// ouvert devant une affiche du tableau (i : son numéro), le panneau met ce défi en valeur ; ouvert par la porte, il ne surligne rien
-let tavVu = null;
+// ouvert devant une affiche du tableau (i : son numéro), la page Défis met ce défi en valeur ; par la porte, l'accueil
 function tavOpen(i) {
-  tavVu = Number.isInteger(i) ? i : null;
   qFill();
   persist();
-  $('tavV').hidden = false;
-  SND.play('tick');
-  tavDraw();
+  batOuvrir('taverne', Number.isInteger(i) ? 'defis' : '', { hl: Number.isInteger(i) ? i : '' });
 }
-function tavDraw() {
-  $('tavB').innerHTML = save.q
-    .map((q, i) => {
-      const done = q.p >= q.n,
-        g = Math.round((q.g * tavK()) / 5) * 5;
-      return `<div class="srow${i === tavVu ? ' vu' : ''}"><span><b>${QT[q.k].t(q.n, q.el)}</b><small>${q.p} / ${q.n} · récompense : ${g} or et 10 renom</small></span><button class="${done ? 'solid' : 'ghost'}" data-i="${i}"${done ? '' : ' disabled'}>${done ? 'Réclamer' : 'En cours'}</button></div>`;
-    })
-    .join('');
-  const v = $('tavB').querySelector('.vu');
-  if (v && v.scrollIntoView) v.scrollIntoView({ block: 'center' });
-  $('tavB')
-    .querySelectorAll('button')
-    .forEach(
-      b =>
-        (b.onclick = () => {
-          const q = save.q[+b.dataset.i];
-          if (!q || q.p < q.n) return;
-          const g = Math.round((q.g * tavK()) / 5) * 5;
-          save.gold += g;
-          save.qd++;
-          save.q.splice(+b.dataset.i, 1);
-          tavVu = null;
-          qFill();
-          persist();
-          SND.play('coin');
-          toast('Défi réussi · +' + g + ' or · +10 renom');
-          lobSync();
-          tavDraw();
-        })
-    );
-}
-$('tavX').onclick = () => {
-  $('tavV').hidden = true;
-};
 $('upX').onclick = () => {
   $('upV').hidden = true;
 };

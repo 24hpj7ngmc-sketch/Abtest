@@ -57,6 +57,7 @@ function lobSync() {
   }
   // V16.7 : les menus des portails ouverts se redessinent (lobby/portail.js)
   portailSync();
+  batSync();
   LB.sig = '';
   LB.hm = null;
   lobBar();
@@ -77,22 +78,7 @@ function lobHero(el) {
   }
   lobSync();
 }
-const LPAN = [
-    'start',
-    'shopV',
-    'lootV',
-    'hallV',
-    'homeV',
-    'upV',
-    'tavV',
-    'renV',
-    'toitV',
-    'guideV',
-    'netV',
-    'crewV',
-    'elemV',
-    'premV'
-  ],
+const LPAN = ['start', 'batV', 'upV', 'renV', 'toitV', 'guideV', 'netV', 'crewV', 'premV'],
   lobOv = () => LPAN.some(id => !$(id).hidden) || !$('tree').hidden || !$('mapV').hidden || !$('end').hidden;
 function lobSpawn(from) {
   if (from === 'game' || from === 'toit') {

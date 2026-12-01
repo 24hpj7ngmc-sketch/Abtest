@@ -135,8 +135,8 @@ const path = require('path');
   });
   const maison = await G(() => {
     const g = __g();
-    g.homeDraw();
-    const row = document.querySelector('#homeB [data-k=dev]');
+    g.homeOpen('dev');
+    const row = document.querySelector('#batV [data-k=dev]');
     return { btn: !!row.querySelector('button'), t: row.textContent };
   });
   ok('la Maison, établi verrouillé : plus de bouton « Mode dev »', !maison.btn && !/Mode dev/.test(maison.t), maison);
@@ -144,8 +144,8 @@ const path = require('path');
     __g().save.devOk = true;
   });
   const maison2 = await G(() => {
-    __g().homeDraw();
-    const row = document.querySelector('#homeB [data-k=dev]');
+    __g().homeOpen('dev');
+    const row = document.querySelector('#batV [data-k=dev]');
     return { btn: !!row.querySelector('button'), t: row.textContent };
   });
   ok(

@@ -127,14 +127,18 @@ const path = require('path');
     z1 = t1[t1.length - 1],
     y1 = await haut();
   ok(
-    'on entre à pied jusqu’à la salle du grand filon (repère de la Mine : ' + z1.map(v => v.toFixed(1)).join(' ; ') + ')',
-    Math.hypot(z1[0], z1[1] + 4.4) < 2.7 && y1 > 0.1 && y1 < 0.2 && t1.some(q => Math.abs(q[0]) < 1.2 && q[1] > 0 && q[1] < 1.5),
+    'on entre à pied jusqu’à la salle du grand filon (repère de la Mine : ' +
+      z1.map(v => v.toFixed(1)).join(' ; ') +
+      ')',
+    Math.hypot(z1[0], z1[1] + 4.4) < 2.7 &&
+      y1 > 0.1 &&
+      y1 < 0.2 &&
+      t1.some(q => Math.abs(q[0]) < 1.2 && q[1] > 0 && q[1] < 1.5),
     { z1, y1 }
   );
   // ---- dedans, la roche arrête : on pousse dans huit directions depuis le milieu de la salle, puis de la galerie ; on ne sort que par la bouche
   let dehors = [];
-  const dans = q =>
-    Math.hypot(q[0], q[1] + 4.4) < 2.75 || (Math.abs(q[0]) < 1.45 && q[1] > -2.4 && q[1] < 2.7);
+  const dans = q => Math.hypot(q[0], q[1] + 4.4) < 2.75 || (Math.abs(q[0]) < 1.45 && q[1] > -2.4 && q[1] < 2.7);
   for (const c of [
     [0, -4.0],
     [0, 0.5]
@@ -149,7 +153,11 @@ const path = require('path');
         if (!dans(q) && !(sorti && q[1] > 2.2)) dehors.push([c[1], k, q.map(v => +v.toFixed(2))]);
       }
     }
-  ok('dedans, personne ne passe à travers la roche (huit directions, salle et galerie)', dehors.length === 0, dehors.slice(0, 4));
+  ok(
+    'dedans, personne ne passe à travers la roche (huit directions, salle et galerie)',
+    dehors.length === 0,
+    dehors.slice(0, 4)
+  );
   // de dehors, on ne traverse pas non plus la butte, ni la falaise
   await pose([12, -3], [0, -3]);
   let T = await marche(1, 0, 1800);
@@ -203,11 +211,15 @@ const path = require('path');
       o0 = g.save.gold;
     g.lobAct(1);
     await new Promise(f => setTimeout(f, 300));
-    return { gain: g.save.gold - o0, s: g.save.hv.s.mine, up: !document.getElementById('upV').hidden };
+    return { gain: g.save.gold - o0, s: g.save.hv.s.mine, up: !document.getElementById('batV').hidden };
   });
   ok('Action devant le wagonnet ramasse l’or (+50), sans ouvrir de panneau', r.gain === 50 && r.s === 0 && !r.up, r);
   r = await etiq();
-  ok('vide, son étiquette dit qu’il se remplit à chaque partie', /^Wagonnet · 0 or · se remplit à chaque partie$/.test(r.lab), r);
+  ok(
+    'vide, son étiquette dit qu’il se remplit à chaque partie',
+    /^Wagonnet · 0 or · se remplit à chaque partie$/.test(r.lab),
+    r
+  );
   await G(() => {
     __g().save.hv.s.mine = 7;
   });
@@ -216,11 +228,22 @@ const path = require('path');
     const g = __g();
     g.lobAct(1);
     await new Promise(f => setTimeout(f, 300));
-    return { up: !document.getElementById('upV').hidden, t: document.getElementById('upT').textContent, s: g.save.hv.s.mine };
+    return {
+      up: !document.getElementById('batV').hidden,
+      t:
+        document.querySelector('#batV .pm-titre').textContent +
+        ' ' +
+        document.querySelector('#batV .pm-niv').textContent,
+      s: g.save.hv.s.mine
+    };
   });
-  ok('pas assez pour ramasser : Action ouvre la fiche de la mine', r.up && /^Mine d'étoiles · niveau 1$/.test(r.t) && r.s === 7, r);
+  ok(
+    'pas assez pour ramasser : Action ouvre la fiche de la mine',
+    r.up && /^Mine d’étoiles niv\. 1$/.test(r.t) && r.s === 7,
+    r
+  );
   await G(() => {
-    document.getElementById('upV').hidden = true;
+    document.getElementById('batV').hidden = true;
   });
 
   // ---- le grand filon, au fond de la salle : son étiquette, « Voir » ouvre la fiche de la mine
@@ -234,23 +257,30 @@ const path = require('path');
   );
   await G(() => __g().lobAct(1));
   await W(300);
-  r = await G(() => ({ up: !document.getElementById('upV').hidden, t: document.getElementById('upT').textContent }));
-  ok('Action devant le grand filon ouvre la fiche de la mine', r.up && /^Mine d'étoiles · niveau 1$/.test(r.t), r);
+  r = await G(() => ({
+    up: !document.getElementById('batV').hidden,
+    t: document.querySelector('#batV .pm-titre').textContent + ' ' + document.querySelector('#batV .pm-niv').textContent
+  }));
+  ok('Action devant le grand filon ouvre la fiche de la mine', r.up && /^Mine d’étoiles niv\. 1$/.test(r.t), r);
   await G(() => {
-    document.getElementById('upV').hidden = true;
+    document.getElementById('batV').hidden = true;
   });
 
   // ---- la porte, à l'entrée du carreau : l'ancien accès ouvre la fiche, comme avant
   await pose([0, 9.6], [0, 0], true);
   await W(400);
   r = await etiq();
-  ok('à l’entrée du carreau : « Mine d’étoiles · +20 or par partie »', r.k === 'mine' && r.lab === "Mine d'étoiles · +20 or par partie", r);
+  ok(
+    'à l’entrée du carreau : « Mine d’étoiles · +20 or par partie »',
+    r.k === 'mine' && r.lab === "Mine d'étoiles · +20 or par partie",
+    r
+  );
   await G(() => __g().lobAct(1));
   await W(300);
-  r = await G(() => !document.getElementById('upV').hidden);
+  r = await G(() => !document.getElementById('batV').hidden);
   ok('Action à la porte ouvre la fiche de la mine', r, r);
   await G(() => {
-    document.getElementById('upV').hidden = true;
+    document.getElementById('batV').hidden = true;
   });
   // ---- l'or se ramasse toujours en passant devant
   r = await G(async () => {
@@ -272,7 +302,11 @@ const path = require('path');
       u = g.vilV.get(B.id).userData;
     return { dedans: u.m.userData.nodes.dedans.visible, filon: u.mineW.f.visible, wagon: !!u.mineW.m.parent };
   });
-  ok('à 75 m, ni la galerie ni la lueur du filon ne sont dessinées (le wagonnet, dehors, l’est)', !r.dedans && !r.filon && r.wagon, r);
+  ok(
+    'à 75 m, ni la galerie ni la lueur du filon ne sont dessinées (le wagonnet, dehors, l’est)',
+    !r.dedans && !r.filon && r.wagon,
+    r
+  );
   await G(() => clearInterval(window.__hold));
 
   // ---- les six niveaux : même place ; rien ne déborde sur les autres bâtiments (les deux voisins de l'anneau supposés à 8,5 m), les chemins,
@@ -359,7 +393,21 @@ const path = require('path');
       r
         .map(
           q =>
-            'niv. ' + q.l + ' ' + q.tris + ' + ' + q.charge + ' tri., ' + q.objets + ' objets, ' + q.haut + ' m (Hall ' + q.hall + ' m), coin à ' + q.coin + ' m'
+            'niv. ' +
+            q.l +
+            ' ' +
+            q.tris +
+            ' + ' +
+            q.charge +
+            ' tri., ' +
+            q.objets +
+            ' objets, ' +
+            q.haut +
+            ' m (Hall ' +
+            q.hall +
+            ' m), coin à ' +
+            q.coin +
+            ' m'
         )
         .join(' · ')
   );
@@ -370,7 +418,10 @@ const path = require('path');
   );
   ok(
     'elle s’embellit avec le niveau, moins haute que la cathédrale du même niveau, moins de 20 000 triangles',
-    r[0].haut > 7 && r[5].tris > r[0].tris && r[1].haut > r[0].haut + 3 && r.every(q => q.haut < q.hall && q.tris + q.charge < 20000),
+    r[0].haut > 7 &&
+      r[5].tris > r[0].tris &&
+      r[1].haut > r[0].haut + 3 &&
+      r.every(q => q.haut < q.hall && q.tris + q.charge < 20000),
     r.map(q => [q.haut, q.hall, q.tris + q.charge])
   );
   // le sol où l'on marche : le carreau, la galerie, la salle (au-dessus du dallage que le village pose autour de chaque bâtiment)
@@ -382,7 +433,12 @@ const path = require('path');
         return +(g.walkAt(a[0], a[1], B.y + 0.2) - B.y).toFixed(2);
       };
     const a = g.vilMonde(B, 0, 12);
-    return { carreau: f(0, 5), galerie: f(0, 0), salle: f(1, -4.4), dehors: +(g.walkAt(a[0], a[1], B.y + 0.2) - g.hAt(a[0], a[1])).toFixed(2) };
+    return {
+      carreau: f(0, 5),
+      galerie: f(0, 0),
+      salle: f(1, -4.4),
+      dehors: +(g.walkAt(a[0], a[1], B.y + 0.2) - g.hAt(a[0], a[1])).toFixed(2)
+    };
   });
   ok(
     'on marche sur le sol du carreau, de la galerie et de la salle',
@@ -400,7 +456,10 @@ const path = require('path');
   await pose([-1.0, -4.0], [-4.0, -2.8]);
   T = await marche(1, 0, 1600);
   const z5 = T[T.length - 1];
-  ok('au niveau 5, on entre dans la seconde galerie (les cristaux géants au bout)', z5[0] < -3.2 && z5[0] > -5.2, { cols: r, z5 });
+  ok('au niveau 5, on entre dans la seconde galerie (les cristaux géants au bout)', z5[0] < -3.2 && z5[0] > -5.2, {
+    cols: r,
+    z5
+  });
   await G(() => {
     const g = __g(),
       B = g.save.vil.find(B => B.t === 'mine');

@@ -141,7 +141,11 @@ const path = require('path');
     y1 = await haut();
   ok(
     'on entre à pied par la porte (repère de la Taverne : ' + z1.map(v => v.toFixed(1)).join(' ; ') + ')',
-    z1[1] < 3.0 && Math.abs(z1[0]) < 4.2 && y1 > 0.08 && y1 < 0.2 && t1.some(q => Math.abs(q[0]) < 0.85 && q[1] > 3.75 && q[1] < 4.25),
+    z1[1] < 3.0 &&
+      Math.abs(z1[0]) < 4.2 &&
+      y1 > 0.08 &&
+      y1 < 0.2 &&
+      t1.some(q => Math.abs(q[0]) < 0.85 && q[1] > 3.75 && q[1] < 4.25),
     { z1, y1 }
   );
   // ---- dedans, les murs arrêtent : on pousse dans huit directions, on ne sort que par la porte
@@ -162,11 +166,19 @@ const path = require('path');
   // le comptoir arrête (on reste devant lui, l'aubergiste derrière)
   await pose([-1.9, 0.9], [-10, 0.9]);
   let T = await marche(1, 0, 1500);
-  ok('le comptoir arrête', T.every(q => q[0] > -2.5), T[T.length - 1]);
+  ok(
+    'le comptoir arrête',
+    T.every(q => q[0] > -2.5),
+    T[T.length - 1]
+  );
   // la longue table arrête
   await pose([0.2, 1.4], [0.2, -10]);
   T = await marche(1, 0, 1500);
-  ok('la longue table arrête', T.every(q => q[1] > 0.3), T[T.length - 1]);
+  ok(
+    'la longue table arrête',
+    T.every(q => q[1] > 0.3),
+    T[T.length - 1]
+  );
   // de dehors, on ne traverse pas non plus : le mur de côté
   await pose([12, -1.5], [0, -1.5]);
   T = await marche(1, 0, 1800);
@@ -178,20 +190,27 @@ const path = require('path');
   let r = await etat();
   ok(
     'devant la première affiche : « Élimine 150 ennemis sur l’île · 96 / 150 », le bouton dit « Voir »',
-    r.k === 'defi' && r.i === 0 && r.lab === 'Élimine 150 ennemis sur l’île · 96 / 150'.replace('’', "'") && /Voir/.test(r.b),
+    r.k === 'defi' &&
+      r.i === 0 &&
+      r.lab === 'Élimine 150 ennemis sur l’île · 96 / 150'.replace('’', "'") &&
+      /Voir/.test(r.b),
     r
   );
   await G(() => __g().lobAct(1));
   await W(300);
   r = await G(() => ({
-    v: !document.getElementById('tavV').hidden,
+    v: !document.getElementById('batV').hidden,
     vu: __g().getTavVu(),
-    row: (document.querySelector('#tavB .srow.vu') || {}).textContent || '',
-    n: document.querySelectorAll('#tavB .vu').length
+    row: (document.querySelector('#batV .bp-r.vu') || {}).textContent || '',
+    n: document.querySelectorAll('#batV .vu').length
   }));
-  ok('Action ouvre le panneau des défis, ce défi surligné', r.v && r.vu === 0 && /^Élimine 150 ennemis/.test(r.row) && r.n === 1, r);
+  ok(
+    'Action ouvre le panneau des défis, ce défi surligné',
+    r.v && r.vu === 0 && /^Élimine 150 ennemis/.test(r.row) && r.n === 1,
+    r
+  );
   await G(() => {
-    document.getElementById('tavV').hidden = true;
+    document.getElementById('batV').hidden = true;
   });
   // ---- un défi réussi : l'affiche est cochée (la toile est repeinte), l'étiquette le dit ; on le réclame au panneau
   const toile = () =>
@@ -221,14 +240,18 @@ const path = require('path');
     const g = __g(),
       o0 = g.save.gold,
       qd = g.save.qd,
-      bt = document.querySelector('#tavB .srow.vu button');
+      bt = document.querySelector('#batV .bp-r.vu button');
     const lab = bt ? bt.textContent : '';
     if (bt) bt.click();
     return { lab, gain: g.save.gold - o0, qd: g.save.qd - qd, n: g.save.q.length, vu: g.getTavVu() };
   });
-  ok('Action devant lui ouvre son défi, « Réclamer » paie et un nouveau défi arrive', r.lab === 'Réclamer' && r.gain > 0 && r.qd === 1 && r.n === 3 && r.vu === null, r);
+  ok(
+    'Action devant lui ouvre son défi, « Réclamer » paie et un nouveau défi arrive',
+    r.lab === 'Réclamer' && r.gain > 0 && r.qd === 1 && r.n === 3 && r.vu === null,
+    r
+  );
   await G(() => {
-    document.getElementById('tavV').hidden = true;
+    document.getElementById('batV').hidden = true;
   });
   // ---- le mur des records : l'étiquette, les trophées qui suivent les records, Action ouvre le renom (records et défis surlignés)
   await pose([0.9, -1.6], [0.9, -4.35], true);
@@ -257,7 +280,11 @@ const path = require('path');
     v: !document.getElementById('renV').hidden,
     vu: [...document.querySelectorAll('#renV .rn-r.vu b')].map(e => e.textContent).join()
   }));
-  ok('Action devant le mur ouvre le renom, records et défis surlignés', r.v && r.vu === 'Records,Défis de la taverne', r);
+  ok(
+    'Action devant le mur ouvre le renom, records et défis surlignés',
+    r.v && r.vu === 'Records,Défis de la taverne',
+    r
+  );
   await G(() => {
     document.getElementById('renV').hidden = true;
   });
@@ -265,30 +292,32 @@ const path = require('path');
   await pose([0, 7.05], [0, 0], true);
   await W(400);
   r = await etat();
-  ok('devant la porte : « Taverne · n défi(s) à réclamer »', r.k === 'taverne' && /^Taverne · \d+ défi\(s\) à réclamer$/.test(r.lab), r);
+  ok(
+    'devant la porte : « Taverne · n défi(s) à réclamer »',
+    r.k === 'taverne' && /^Taverne · \d+ défi\(s\) à réclamer$/.test(r.lab),
+    r
+  );
   await G(() => __g().lobAct(1));
   await W(300);
   r = await G(() => ({
-    v: !document.getElementById('tavV').hidden,
+    v: !document.getElementById('batV').hidden,
     vu: __g().getTavVu(),
-    n: document.querySelectorAll('#tavB .vu').length
+    n: document.querySelectorAll('#batV .vu').length
   }));
   ok('Action à la porte ouvre le panneau des défis', r.v && r.vu === null && r.n === 0, r);
   await G(() => {
-    document.getElementById('tavV').hidden = true;
+    document.getElementById('batV').hidden = true;
   });
-  // ---- le texte de l'amélioration
+  // ---- la page Améliorer de la Taverne
   r = await G(() => {
-    const g = __g(),
-      d0 = g.save.dev;
-    g.save.dev = true;
+    const g = __g();
     g.upOpen(g.save.vil.find(B => B.t === 'taverne'));
-    const t = document.getElementById('upB').textContent;
-    document.getElementById('upV').hidden = true;
-    g.save.dev = d0;
+    const c = document.querySelector('#batV .pm-carte');
+    const t = c.dataset.pm + ' | ' + c.querySelector('.pm-titre').textContent;
+    document.getElementById('batV').hidden = true;
     return t;
   });
-  ok('« La Taverne s’embellit » à l’amélioration', /La Taverne s'embellit/.test(r), r.slice(-90));
+  ok('la page Améliorer s’ouvre : « Améliorer la Taverne »', r === 'amel | Améliorer la Taverne', r);
   // ---- de loin, l'intérieur n'est pas dessiné
   await pose([0, 75], [0, 0], true);
   await W(300);
@@ -358,7 +387,12 @@ const path = require('path');
       const coin = Math.max(...coins.map(q => Math.hypot(q[0], q[1]))),
         bord = Math.max(...v.userData.cols.map(o => Math.hypot(o[0] - B.x, o[1] - B.z) + o[2] * 0.4)),
         autres = g.save.vil.filter(o => o !== B && !g.CAT[o.t].pass && Math.hypot(o.x - B.x, o.z - B.z) < R + g.rOf(o)),
-        voisines = g.PLOTS.filter(P => P.ring === 1 && Math.hypot(P.x - B.x, P.z - B.z) > 1 && Math.hypot(P.x - B.x, P.z - B.z) < Math.max(coin, bord) + 8.5),
+        voisines = g.PLOTS.filter(
+          P =>
+            P.ring === 1 &&
+            Math.hypot(P.x - B.x, P.z - B.z) > 1 &&
+            Math.hypot(P.x - B.x, P.z - B.z) < Math.max(coin, bord) + 8.5
+        ),
         portails = g.LGAMES.filter(G => Math.hypot(G.x - B.x, G.z - B.z) < R + 11.5),
         chemins = g.ROADS.edges.filter(e => {
           const vx = e.bx - e.ax,
@@ -393,7 +427,26 @@ const path = require('path');
   });
   console.log(
     '   niveaux : ' +
-      r.map(q => 'niv. ' + q.l + ' ' + q.tris + ' + ' + q.tro + ' tri., ' + q.objets + ' objets, ' + q.haut + ' m (Hall ' + q.hall + ' m), coin à ' + q.coin + ' m').join(' · ')
+      r
+        .map(
+          q =>
+            'niv. ' +
+            q.l +
+            ' ' +
+            q.tris +
+            ' + ' +
+            q.tro +
+            ' tri., ' +
+            q.objets +
+            ' objets, ' +
+            q.haut +
+            ' m (Hall ' +
+            q.hall +
+            ' m), coin à ' +
+            q.coin +
+            ' m'
+        )
+        .join(' · ')
   );
   ok(
     'à chaque niveau la Taverne tient dans son cercle (8,5 m), sans toucher bâtiment, chemin, portail ni parcelle voisine (à 8,5 m)',
@@ -426,7 +479,11 @@ const path = require('path');
     g.vilRe(B);
     return { salle, terr };
   });
-  ok('on marche sur le plancher de la salle, et sur la terrasse au niveau 4', r.salle > 0.1 && r.salle < 0.14 && r.terr > 0.2 && r.terr < 0.24, r);
+  ok(
+    'on marche sur le plancher de la salle, et sur la terrasse au niveau 4',
+    r.salle > 0.1 && r.salle < 0.14 && r.terr > 0.2 && r.terr < 0.24,
+    r
+  );
 
   // ---- en visite chez un autre joueur : sa Taverne à son niveau, nos propres défis au tableau
   r = await G(() => {
@@ -467,7 +524,13 @@ const path = require('path');
   });
   ok(
     'en visite : la Taverne de l’hôte (niveau 5), nos défis à son tableau, son plancher et sa terrasse, puis retour',
-    r.vis && r.l === 5 && r.cols > 60 && /kills150\/96/.test(r.sig) && /Élimine 150/.test(r.lab) && r.marche === 2 && r.back,
+    r.vis &&
+      r.l === 5 &&
+      r.cols > 60 &&
+      /kills150\/96/.test(r.sig) &&
+      /Élimine 150/.test(r.lab) &&
+      r.marche === 2 &&
+      r.back,
     r
   );
 
