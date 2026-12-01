@@ -48,6 +48,11 @@ function lobRayon(cercles, tmax) {
   return best;
 }
 function lobbyTick(dt, now) {
+  // V16.7 : une vitrine 3D est ouverte dans un panneau : le lobby est figé (ni déplacement, ni dessin), la vitrine dessine avec le même renderer
+  if (VITRINE.ouverte) {
+    VITRINE.tick(dt, now);
+    return;
+  }
   const t = now / 1000,
     free = !lobOv();
   // la course, comme dans Dernier Toit : sprint lissé (LB.spk), balancement de la tête (LB.bob), pas, roulis, champ de vision
