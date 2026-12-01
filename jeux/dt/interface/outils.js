@@ -98,6 +98,7 @@ function athArmes() {
       sous: ok ? '' : 'bloquée',
       couleur: '#d9b38c',
       relache: false,
+      vise: false,
       v: ok ? 0 : refusMasse,
       charge: ok && S.swingT > 0 ? Math.min(1, S.swing / S.swingT) : 0
     });
