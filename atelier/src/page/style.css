@@ -1601,5 +1601,298 @@ html:not(.lobby) .ath {
   #tTop,
   #tInfo {
     top: 44px;
+/* ---- fiches des halls (bâtiments, lobby/fiches.js) : trois colonnes, la liste, le cadre 3D sur toute la hauteur, les infos et le bouton doré à droite */
+.pm-carte:has(> .pm-corps.fi) {
+  display: grid;
+  grid-template-columns: 46px clamp(120px, 25vw, 210px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: 10px;
+}
+.pm-carte:has(> .pm-corps.fi) > .pm-haut {
+  grid-column: 1 / -1;
+}
+.pm-carte:has(> .pm-corps.fi) > .pm-jouer,
+.pm-carte:has(> .pm-corps.fi) > .pm-bts {
+  grid-column: 3;
+  grid-row: 3;
+}
+.pm-corps.fi {
+  display: contents;
+}
+.fi-liste {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  min-height: 0;
+}
+.fi-it {
+  position: relative;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--c, #a3a3ad);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.fi-it img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fi-it.arme img {
+  object-fit: contain;
+  padding: 2px;
+}
+.fi-it.lock img {
+  filter: grayscale(1) brightness(0.55);
+}
+.fi-it.sel {
+  border-color: var(--gold, #ffcf5a);
+  box-shadow: 0 0 0 2px var(--gold, #ffcf5a);
+}
+.fi-it svg {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 14px;
+  height: 14px;
+  fill: rgba(0, 0, 0, 0.6);
+  stroke: var(--gold, #ffcf5a);
+  stroke-width: 2.4;
+}
+.fi-cadre {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border: 3px solid var(--c, #a3a3ad);
+  border-radius: 12px;
+  background: #0b2230;
+}
+.fi-cadre canvas {
+  position: absolute !important;
+  inset: 0;
+}
+.fi-info {
+  grid-column: 3;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--g);
+}
+.fi-tete {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  flex: none;
+}
+.fi-nom {
+  margin: 0;
+  font: 800 28px var(--display, system-ui);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.fi-nom svg {
+  width: 0.7em;
+  height: 0.7em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  margin-right: 6px;
+}
+.fi-role {
+  color: var(--mute, #a2c0c7);
+  font: 600 14px var(--body, system-ui);
+}
+.fi-chip {
+  align-self: center;
+  padding: 3px 12px;
+  border: 1px solid var(--c);
+  border-radius: 999px;
+  background: none;
+  color: var(--c);
+  font: 700 14px var(--display, system-ui);
+}
+.fi-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--g);
+  flex: none;
+}
+.fi-b {
+  border: 1px solid var(--line, rgba(170, 225, 235, 0.24));
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+  padding: 6px 10px;
+  min-width: 0;
+  flex: none;
+}
+.fi-b h3 {
+  margin: 0 0 1px;
+  color: var(--mute, #a2c0c7);
+  font: 600 11.5px var(--display, system-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fi-b p {
+  margin: 0;
+  font: 700 15px var(--display, system-ui);
+  line-height: 1.25;
+}
+.fi-b p.gros {
+  font-size: 22px;
+}
+.fi-b p .or,
+.fi-b b.or {
+  color: var(--gold, #ffcf5a);
+}
+.fi-b small {
+  color: var(--mute, #a2c0c7);
+  font: 500 12.5px var(--body, system-ui);
+}
+.fi-kit {
+  grid-template-columns: 0.8fr 0.85fr 1.35fr;
+}
+.fi-st .fi-b {
+  padding: 5px 10px;
+}
+.fi-bar {
+  display: flex;
+  gap: 4px;
+  padding: 5px 0 2px;
+}
+.fi-bar i {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.fi-bar i.on {
+  background: var(--gold, #ffcf5a);
+}
+.fi-vs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fi-v {
+  padding: 4px 12px;
+  border: 1px solid var(--c);
+  border-radius: 999px;
+  background: none;
+  color: var(--c);
+  font: 700 13.5px var(--display, system-ui);
+}
+.fi-v.sel {
+  background: var(--c);
+  color: #10202a;
+}
+.fi-chs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+}
+.fi-ch {
+  padding: 6px 12px;
+  border: 1px solid var(--c);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--c);
+  font: 700 13px var(--display, system-ui);
+}
+.fi-ch.on {
+  background: var(--c);
+  color: #10202a;
+}
+.fi-ch.lock {
+  border-style: dashed;
+  opacity: 0.85;
+}
+.fi-ch.ap {
+  box-shadow:
+    0 0 0 2px #10202a,
+    0 0 0 4px var(--gold, #ffcf5a);
+}
+.fi-mai {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fi-mai p {
+  font-size: 14px;
+}
+.fi-mai p.doux {
+  color: var(--mute, #a2c0c7);
+  font-weight: 500;
+}
+.fi-prix {
+  flex: none;
+  min-height: 34px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--gold, #ffcf5a);
+  font: 800 16px var(--display, system-ui);
+  white-space: nowrap;
+}
+.fi-prix[disabled] {
+  opacity: 0.45;
+}
+.fi-seg {
+  min-width: 170px;
+}
+@media (max-height: 400px) {
+  .fi-nom {
+    font-size: 24px;
+  }
+  .fi-role {
+    font-size: 13px;
+  }
+  .fi-b {
+    padding: 4px 9px;
+  }
+  .fi-b p {
+    font-size: 14px;
+  }
+  .fi-b p.gros {
+    font-size: 19px;
+  }
+  .fi-b h3 {
+    font-size: 10.5px;
+  }
+  .fi-b small {
+    font-size: 11.5px;
+  }
+  .fi-ch {
+    padding: 4px 10px;
+    font-size: 12.5px;
+  }
+  .fi-bar {
+    padding: 3px 0 1px;
+  }
+}
+@media (max-width: 700px) {
+  .pm-carte:has(> .pm-corps.fi) {
+    grid-template-columns: 40px clamp(110px, 23vw, 160px) minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .fi-nom {
+    font-size: 22px;
+  }
+  .fi-b p {
+    font-size: 13px;
+  }
+  .fi-chip {
+    font-size: 12.5px;
   }
 }

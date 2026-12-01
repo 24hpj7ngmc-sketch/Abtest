@@ -50,6 +50,7 @@ lobby/combat-comp.js
 lobby/combat-multi.js
 lobby/dev.js
 lobby/carte.js
+lobby/fiches.js
 lobby/batiments.js
 lobby/gains.js
 lobby/boucle.js

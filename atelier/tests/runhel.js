@@ -2,6 +2,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const broker = require('./mqbroker.js');
+const { installeFiches } = require('./fichesshim.js');
 (async () => {
   const PORT = 19340 + Math.floor(Math.random() * 100),
     B = await broker.start(PORT),
@@ -62,82 +63,97 @@ const broker = require('./mqbroker.js');
     r
   );
   await O.context().close();
-  // le Hall
+  // le Hall : la fiche du héros et le Hall des éléments (lobby/fiches.js, ouverts par la page d'essai de tests/fichesshim.js)
   const A = await mk('A');
+  await installeFiches(A);
+  const ouvre = (k, page, sel) => G(A, a => window.__ouvre(...a), [k, page, sel]);
   await G(A, () => {
     const g = __g();
     g.save.wel = {};
     g.setWeap('pistolet');
-    for (const v of document.querySelectorAll('.veil')) v.hidden = true;
-    g.hallDraw();
-    document.getElementById('hallV').hidden = false;
   });
+  await ouvre('elem', 'heros', 'feu');
+  await A.waitForTimeout(400);
   r = await G(A, () =>
-    [...document.querySelectorAll('#hallEl .tchip')]
-      .map(b => b.textContent + (b.classList.contains('sel') ? '*' : ''))
+    [...document.querySelectorAll('#batV .fi-ch')]
+      .map(b => b.textContent.replace(/ · \d+ or/, '') + (b.classList.contains('on') ? '*' : ''))
       .join(' ')
   );
   ok(
-    'au Hall, Braise a sa rangée « Son élément » : Neutre coché, les six éléments pas encore achetés au cadenas',
-    /^Son élément/.test(await G(A, () => document.getElementById('hallEl').textContent)) &&
-      r === 'Neutre* Feu Eau Nature Terre Élec Vent',
+    'au Hall des éléments, Braise a sa rangée d’éléments : Neutre coché, les six éléments pas encore achetés (en pointillés)',
+    /^Éléments de Feu|ÉLÉMENTS/i.test(await G(A, () => document.querySelector('#batV .fi-els h3').textContent)) &&
+      r === 'Neutre ✓* Eau Feu Nature Vent Terre Élec' &&
+      (await G(A, () => document.querySelectorAll('#batV .fi-ch.lock').length)) === 6,
     r
   );
-  const col = p => G(p, () => 0);
   const before = await G(A, () => {
-    const h = __g().save;
-    return {
-      p: document.querySelector('#hallB .pick[data-el=feu] img').src.length,
-      c: document.querySelector('#hallB .pick[data-el=feu]').style.getPropertyValue('--c')
-    };
+    return { p: document.querySelector('#batV .fi-it[data-fi=feu] img').src.length };
   });
   await G(A, () => {
     const g = __g();
     g.save.gold = 1000;
     g.elBuyH('feu', 'eau'); // V16.2 : l'Eau s'achète d'abord pour Braise (Hall des éléments)
-    g.hallDraw();
   });
-  await tap(A, '#hallEl .tchip[data-hel=eau]');
+  // acheté = porté : la fiche du héros le montre en Eau
+  await ouvre('hall', 'heros', 'feu');
   await A.waitForTimeout(600);
   r = await G(A, () => {
     const g = __g(),
-      H = document.querySelector('#hallB .pick[data-el=feu]'),
-      av = g.getHallV().userData.heroes.find(h => h.el === 'feu');
-    const mean = o => {
-      const c = [0, 0, 0];
-      let n = 0;
-      o.traverse(m => {
-        const a = m.geometry && m.geometry.attributes && m.geometry.attributes.color;
-        if (a)
-          for (let i = 0; i < a.count; i++) {
-            c[0] += a.getX(i);
-            c[1] += a.getY(i);
-            c[2] += a.getZ(i);
-            n++;
-          }
-      });
-      return c.map(v => (n ? v / n : 0));
-    };
+      H = document.querySelector('#batV .fi-it[data-fi=feu]');
     return {
       s: JSON.parse(localStorage.getItem('ile5-save')).hel,
       c: H.style.getPropertyValue('--c'),
       pic: H.querySelector('img').src.length,
-      pts: H.querySelector('.pts').textContent.split(' · ')[0],
-      t: document.getElementById('hallT').textContent,
-      col: mean(av.av),
-      ee: av.ee,
+      chip: document.querySelector('#batV .fi-chip').textContent,
+      role: document.querySelector('#batV .fi-role').textContent,
+      quoi: g.VITRINE.diag().quoi,
       eau: g.EL.eau.c,
-      hero: g.getHero(),
-      mdl: av.av.userData.prep.id
+      hero: g.getHero()
     };
   });
+  // le lobby est figé tant que la vitrine est ouverte : on la ferme, le Hall refait l'avatar à l'image suivante
+  await G(A, () => {
+    document.getElementById('batV').hidden = true;
+    __g().VITRINE.fermer();
+  });
+  await A.waitForTimeout(900);
+  Object.assign(
+    r,
+    await G(A, () => {
+      const g = __g(),
+        av = g.getHallV().userData.heroes.find(h => h.el === 'feu');
+      const mean = o => {
+        const c = [0, 0, 0];
+        let n = 0;
+        o.traverse(m => {
+          const a = m.geometry && m.geometry.attributes && m.geometry.attributes.color;
+          if (a)
+            for (let i = 0; i < a.count; i++) {
+              c[0] += a.getX(i);
+              c[1] += a.getY(i);
+              c[2] += a.getZ(i);
+              n++;
+            }
+        });
+        return c.map(v => (n ? v / n : 0));
+      };
+      return { col: mean(av.av), ee: av.ee, mdl: av.av.userData.prep.id };
+    })
+  );
   ok(
-    'acheter puis choisir Eau pour Braise : gardé dans la sauvegarde, couleur et nom de la carte en Eau',
-    r.s && r.s.feu === 'eau' && r.c.trim() === r.eau && r.pts === 'Eau',
+    'acheter puis porter Eau pour Braise : gardé dans la sauvegarde, couleur de la fiche et puce « Eau › », la vitrine la montre en Eau',
+    r.s &&
+      r.s.feu === 'eau' &&
+      r.c.trim() === r.eau &&
+      /^Eau/.test(r.chip) &&
+      /^Mage · niveau/.test(r.role) &&
+      r.quoi &&
+      r.quoi.heros === 'feu' &&
+      r.quoi.el === 'eau',
     r
   );
   ok(
-    'le portrait de la carte est celui de Braise en Eau (pas celui de Braise neutre)',
+    'le portrait de la liste est celui de Braise en Eau (pas celui de Braise neutre)',
     r.pic > 2000 && r.pic !== before.p
   );
   const rouge = r.col[0] > r.col[2];
@@ -147,11 +163,6 @@ const broker = require('./mqbroker.js');
       ')',
     r.ee === 'eau' && /\|feu\|eau$/.test(r.mdl) && !rouge,
     r
-  );
-  ok(
-    'le texte du Hall dit son élément (Eau) et les +10 %',
-    /Braise, Mage/.test(r.t) && /\(Eau\)/.test(r.t) && /10 %/.test(r.t),
-    r.t
   );
   // V16.2 : l'arme ne prend plus l'élément du héros (neutre tant qu'on n'en a pas acheté pour elle) ; ★ sur Eau dans la salle d'armes une fois achetée
   r = await G(A, () => {
