@@ -13,6 +13,7 @@
 //              voie: { id: 'a'|'b', nom } ou null (facultatif, V4.9 : la voie du héros ; ses cases spA1, spA2, spB1, spB2 dans bonus.heros),
 //              jour: 1 (n'est plus lu depuis la V5.9 : la partie reprend au jour où la dernière partie de ce rang s'est arrêtée),
 //              rang: 1 à 4 (facultatif : vie des zombies ×1 · ×1,35 · ×1,8 · ×2,4),
+//              arsenal: [{ arme, element }, …] (facultatif, 1 à 3 : seules ces armes dans la barre, dans cet ordre, la 1re en main ; voir LOBBY.md),
 //              armes: ['pistolet', …] (facultatif, V5.7 : les armes que le joueur possède, les seules de la barre des armes en partie ; sinon les six),
 //              bonus: { degats, cadence, critique, vie, heroDegats, recharge, argent, heros, balles, niveaux } (facultatif, voir LOBBY.md),
 //              encoche: { haut, bas, gauche, droite } (facultatif : sinon mesurée ici, en pixels),
@@ -22,6 +23,7 @@
 //              sansFin, raison: 'secouru'|'ville'|'envahi'|'abandon', heros, arme, elementArme, voie }
 //   DernierToit.pairs(liste, moi)   (multi, 10 fois par seconde) les AUTRES joueurs sur le toit [{ id, nom, heros, rang, depuis, etat }]
 //                                    et moi = { id, nom, depuis } : transmis tels quels au jeu, qui vérifie tout
+//   DernierToit.reprise(niveau)   le jour où reprendra une partie lancée au niveau 1 à 4 (0 : pas de reprise) ; lit la sauvegarde, n'écrit rien, marche jeu fermé
 //   DernierToit.fermer()    retire le jeu (sans attendre le joueur)
 //   DernierToit.ouvert      vrai pendant que le jeu est affiché (le lobby met alors en pause sa boucle, son rendu et ses sons)
 //   DernierToit.version     'V4.2'…   DernierToit.ARMES, DernierToit.HEROS : les clés acceptées
@@ -132,6 +134,19 @@ const DernierToit = (() => {
     cadre = null;
     rappels = {};
   }
+  // le jour où reprendra une partie lancée du lobby au niveau donné (même clé que repriseCle() : mode du lobby 'out' + niveau, en 'in' sans mode) ; 0 : aucune
+  function reprise(niveau) {
+    try {
+      const n = Math.round(+niveau);
+      if (!(n >= 1 && n <= 4)) return 0;
+      const s = JSON.parse(localStorage.getItem('dernier-toit-v1') || 'null');
+      if (!s || typeof s !== 'object' || !s.reprise || typeof s.reprise !== 'object') return 0;
+      const j = +s.reprise[(s.mode || 'in') + n];
+      return Number.isFinite(j) && j >= 2 && j <= 10 ? Math.round(j) : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
   return {
     version: VERSION,
     ARMES: ['fusil', 'pistolet', 'assaut', 'sniper', 'pompe', 'lance'],
@@ -154,10 +169,13 @@ const DernierToit = (() => {
       'son',
       'camera',
       'neutre',
-      'elementsArmes'
+      'elementsArmes',
+      'arsenal',
+      'reprise'
     ],
     ouvrir,
     fermer,
+    reprise,
     pairs,
     dev: v => {
       if (!cadre || !cadre.contentWindow) return;

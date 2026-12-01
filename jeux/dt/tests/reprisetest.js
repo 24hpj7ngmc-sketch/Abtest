@@ -121,7 +121,7 @@ const fs = require('fs');
   });
   T('victoire : ni « Rejouer » ni « sans fin »', e.btns.length === 0, JSON.stringify(e.btns));
   T('victoire : « Retour au lobby »', e.menu === 'Retour au lobby', e.menu);
-  T('victoire : le texte parle du rang suivant', /rang suivant/.test(e.texte), e.texte);
+  T('victoire : le texte parle du niveau suivant', /niveau suivant/.test(e.texte), e.texte);
   T('victoire : le jour du rang 2 est effacé', !/out2/.test(e.reprise), e.reprise);
   await p.screenshot({ path: 'shots/reprise-victoire.png' });
   await ferme(f);

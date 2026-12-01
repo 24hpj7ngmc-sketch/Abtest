@@ -50,11 +50,16 @@ function lobAllies() {
 function lobBoutons() {
   ath.boutons([{ id: 'lGrp', nom: LN.grpTxt || '', visible: !!LN.grpShow, sur: lobGrp }]);
 }
+// « Rejoindre » ouvre le menu du portail du bon jeu (V16.7) : on choisit son héros, ses armes, leurs éléments ; la Partie est celle de l'hôte (verrouillée) ; JOUER rejoint
 function lobGrp() {
   lGuard = performance.now() + 450;
   if (LB.on && !lobOv()) {
-    if (LN.grp === 'toit') toitGo(tHero);
-    else ileGo(tHero);
+    const jeu = LN.grp === 'toit' ? 'toit' : 'ile';
+    portailOpen(jeu, '', {
+      jeu,
+      hote: LN.grpH || { nm: 'un joueur', pa: '' },
+      noms: LN.grpN && LN.grpN.length ? LN.grpN : ['un joueur']
+    });
   }
 }
 function lobRenom() {

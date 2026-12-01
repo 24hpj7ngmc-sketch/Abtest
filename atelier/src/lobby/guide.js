@@ -398,7 +398,7 @@ function guideTopics() {
         ],
         [
           'Dernier Toit',
-          "Tiens dix jours sur ton immeuble sans laisser les zombies s'échapper. Si tu tombes, tu te relèves : seule la ville peut tomber. Quatre rangs : être secouru ouvre le suivant."
+          "Tiens dix jours sur ton immeuble sans laisser les zombies s'échapper. Si tu tombes, tu te relèves : seule la ville peut tomber. Quatre niveaux : être secouru ouvre le suivant."
         ],
         [
           'À plusieurs',
@@ -424,9 +424,9 @@ function guideTopics() {
         ],
         [
           'Plus dur, mieux payé',
-          'Niveaux de campagne et rangs : ' +
+          'Niveaux de campagne et du toit : ' +
             PAYK.map(k => '×' + payT(k)).join(', ') +
-            ". Difficile : ×1,5. La première fois qu'un niveau ou un rang est fini : une prime."
+            ". Difficile : ×1,5. La première fois qu'un niveau est fini : une prime."
         ],
         [
           'Les règles en partie',

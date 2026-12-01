@@ -84,6 +84,14 @@ Le jeu, dans son cadre, ne voit pas le réseau : **le lobby fait le facteur** en
 ## Ce que le lobby fait pour chaque jeu branché
 Un portail sur l'île et son panneau (arme, héros, rang, ce qu'on emporte, record), l'ouverture du jeu, la paie et l'écran de retour, les défis de la taverne, le record dans le renom, le bouton « X est en partie · Rejoindre » pour le groupe, la ligne du joueur dans la liste du salon.
 
+## Portail : arsenal et reprise
+Le menu du portail (`atelier/commun/portail-menu.js`, `PORTAILMENU` ; son contenu : `src/lobby/portail.js`) remplace l'ancien panneau : accueil de quatre lignes (Héros, Armes, Partie, Bonus), une page par ligne, JOUER, « ? » et ✕. Ce qui change pour un mini-jeu :
+- **Arsenal.** Le joueur choisit jusqu'à **3 armes** par jeu (sauvegarde `save.ars = { ile: [...], toit: [...] }`, dans l'ordre des places ; lecture prudente : armes du jeu et possédées, sans doublon). La **place 1** est l'arme en main au départ. Le lobby envoie `opts.arsenal = [{ arme, element }]` (1 à 3 entrées, la 1re = `opts.arme` / `opts.elementArme`). Un jeu qui ne lit pas `arsenal` continue de marcher avec `arme` seule (champ facultatif : `accepte` doit le dire avant que le lobby l'envoie).
+- **Reprise.** `DernierToit.reprise(niveau)` (facultative, testée par `typeof` côté lobby) rend le jour où une partie de ce niveau reprendrait (0 ou rien si pas de reprise). Le lobby l'affiche sur la carte du niveau (« tu reprends au jour N »).
+- **Niveau, pas Rang.** Tous les textes visibles disent « niveau » (le champ `rang` des options et de la présence reste tel quel).
+- **Multi.** « Rejoindre » ouvre le menu du portail avec la Partie verrouillée (« choisie par Léa »), JOUER = rejoindre (« tu rejoins Léa et Max »), la rangée des potes en haut. La présence `lob` gagne deux champs **facultatifs** : `ar` (les armes du joueur, liste d'ids) et `pa` (texte de la partie lancée) ; un téléphone plus ancien ne les envoie pas, un champ absent ou invalide est ignoré.
+- **Chargement.** De JOUER jusqu'au « prêt » du jeu, le lobby montre un écran de chargement (`PORTAILMENU.chargement`) ; l'issue de secours « Retour » (`ileSos` / `toitSos`) ramène au lobby si le jeu ne dit jamais « prêt ».
+
 ## Tester sans le lobby
 Une page hôte minimale qui colle le fichier, appelle `Jeu.ouvrir(...)` et affiche ce que reçoivent `pret`, `fin`, `retour`. Pour le multi : deux cadres côte à côte et un script qui recopie l'état de l'un dans la liste de l'autre, avec deux `depuis` différents.
 

@@ -294,10 +294,7 @@ function lobAct(n) {
   if (N.k === 'portal') {
     if (!N.G.open) toast('Ce portail est encore scellé');
     else if (N.G.id === 'toit') toitOpen();
-    else {
-      $('start').hidden = false;
-      SND.play('tick');
-    }
+    else portailOpen('ile');
   } else if (N.k === 'hall') hallOpen();
   else if (N.k === 'heros') hallOpen(N.e);
   else if (N.k === 'armes') openTree('arme');
@@ -333,11 +330,3 @@ document.addEventListener(
   },
   true
 );
-$('sBack').onclick = () => {
-  $('start').hidden = true;
-};
-$('dtBack').onclick = () => {
-  $('toitV').hidden = true;
-};
-$('dtGo').onclick = () => toitGo(tHero);
-$('sGo').onclick = () => ileGo(tHero);

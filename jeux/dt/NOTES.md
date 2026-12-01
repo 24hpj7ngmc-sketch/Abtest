@@ -40,6 +40,9 @@ Tower defense à la 1re personne, joué sur iPhone (paysage, 966 × 366 dans l'a
 - Le lobby ne doit jamais toucher `localStorage['dernier-toit-v1']`.
 - Nombreuses mentions de version (`V4.8 : …`) dans le code : utiles pour retrouver l'origine d'une règle dans `HISTORIQUE.md`.
 
+## V7.5 (portail, 1/12 soir, publiée avec le lobby V16.7)
+V7.5 : `opts.arsenal` (1 à 3 `{ arme, element }` : la barre des armes ne montre que ces armes + la Masse, la 1re en main, chacune son élément ; `lireArsenal` / `armesLobby` dans `interface/lobby.js`), `DernierToit.reprise(niveau)` (le jour de reprise lu dans la sauvegarde, jeu fermé, `interface/pont-lobby.js`), et « Niveau » au lieu de « Rang » dans tout ce que voit le joueur (les noms du code, `rang`, `rangLobby`, ne changent pas). Contrat : `LOBBY.md` ; test : `node tests/arsenaltest.js`.
+
 ## Neutre (1/12) — héros et armes sans élément (contrat `atelier/docs/CONTRAT-NEUTRE.md`)
 `'neutre'` est un élément permis pour le héros (`S.elHeros`) et l'arme (`S.elArme`) : aucun effet d'élément (`effetBalle` ne connaît pas la clé), pas de prédilection (`predilK`), pas de teinte d'ultime (`teinteDe` : `ELKEYS` sans neutre), lance-flammes neutre sans brûlure, couleur grise (`K.EL.neutre`, `ELCOL`, `elCouleur`). **`ELKEYS` ne change pas** (boucles, menu de la page seule) : `ELOK = ELKEYS.concat('neutre')` sert à LIRE un élément (lobby, réseau). Réseau : `neutre` = rang 7 sur 3 bits (`mSecEls`), chaîne inchangée sans neutre. Nouveau `opts.elementsArmes` : `setWeap` pose `S.elArme` de l'arme prise (`elArmeDe`, `arbre.js`) et refait les gants (`heroGear`) ; l'arme de départ aussi. Test : `tests/neutretest.js` (dans la série rapide), capture `shots/neutre.png`. Piège : `tests/athsujet.js` rate parfois « l'arme tire seule en visant » sous la charge (aussi sans ce chantier) : le relancer.
 

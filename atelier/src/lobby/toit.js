@@ -38,91 +38,8 @@ function toitBonus(el, w) {
 }
 // le rang joué : celui choisi, sans dépasser le premier rang pas encore fini
 const toitRang = () => Math.max(1, Math.min(PAYK.length, save.toit.sel || 1, (save.toit.r || 0) + 1));
-function toitDraw() {
-  // V14.1 : seules les armes que tu possèdes
-  const A = armsOk('toit');
-  if (!A.includes(tWeap) && A.length) setWeap(A[0]);
-  $('dtVer').textContent = 'version ' + DernierToit.version;
-  $('dtArms').innerHTML =
-    '<span>Ton arme</span>' +
-    A.map(
-      w =>
-        `<button class="tchip${w === tWeap ? ' sel' : ''}" data-w="${w}">${wPic(w)}${WT[w].short} · niv. ${wLevel(w)}</button>`
-    ).join('');
-  $('dtArms')
-    .querySelectorAll('.tchip')
-    .forEach(
-      b =>
-        (b.onclick = () => {
-          setWeap(b.dataset.w);
-          lobSync();
-          toitDraw();
-        })
-    );
-  const rs = toitRang(),
-    R0 = save.toit.r || 0;
-  // même dessin que la campagne de l'île : une colonne de niveaux, le 1 en bas
-  $('dtRang').innerHTML =
-    '<div class="cst" style="--c:var(--gold)"><b>Dernier Toit</b>' +
-    PAYK.map((_, i) => {
-      const l = i + 1;
-      return `<button class="tchip${l <= R0 + 1 ? '' : ' lock'}${R0 >= l ? ' done' : ''}${rs === l ? ' sel' : ''}" data-l="${l}">${l}${R0 >= l ? ' ✓' : ''}</button>`;
-    }).join('') +
-    '</div>';
-  $('dtRangD').textContent =
-    `${rs > 1 ? 'zombies +' + Math.round((CAMPK[rs - 1] - 1) * 100) + ' % de vie · gains ×' + payT(PAYK[rs - 1]) : R0 ? 'gains de base' : 'Quatre niveaux : sois secouru au 1 pour ouvrir le 2, plus dur, mieux payé.'}`;
-  $('dtRang')
-    .querySelectorAll('.tchip')
-    .forEach(
-      b =>
-        (b.onclick = () => {
-          const l = +b.dataset.l;
-          if (l > R0 + 1) {
-            toast("Sois d'abord secouru au rang " + (l - 1));
-            return;
-          }
-          save.toit.sel = l;
-          persist();
-          SND.play('tick');
-          toitDraw();
-        })
-    );
-  heroCards('dtGrid', toitDraw);
-  goTxt('dtGo', tHero);
-  welRow('dtWel', tWeap, toitDraw);
-  const B = toitBonus(tHero, tWeap),
-    L = [],
-    pc = v => (v >= 1 ? '+' : '−') + Math.abs(Math.round((v - 1) * 100)) + ' %';
-  if (B.degats !== 1) L.push('dégâts ' + pc(B.degats));
-  if (B.cadence !== 1) L.push('cadence ' + pc(B.cadence));
-  if (B.critique) L.push('critique ' + (B.critique > 0 ? '+' : '−') + Math.abs(Math.round(B.critique * 100)) + ' pts');
-  if (B.vie) L.push('vie +' + B.vie);
-  if (B.heroDegats !== 1) L.push('compétence ' + pc(B.heroDegats));
-  if (B.recharge !== 1) L.push('recharge ' + pc(B.recharge));
-  if (save.boost) L.push('bourse +' + BOOST_G + ' $');
-  $('dtPrep').textContent =
-    (L.length
-      ? 'Tu emportes : ' + L.join(' · ') + '.'
-      : "Rien à emporter pour l'instant : monte ton arme à la salle d'armes et ton héros au hall, la salle d'armes et le marchand préparent le reste.") +
-    " L'arbre de " +
-    EL[tHero].hero +
-    " et l'élément de ses balles comptent aussi ; seule la portée de l'arme ne change pas sur le toit.";
-  const r = save.rec.toit || 0;
-  $('dtRec').textContent = r
-    ? 'Ton record : ' +
-      r +
-      ' jour' +
-      (r > 1 ? 's' : '') +
-      ' tenu' +
-      (r > 1 ? 's' : '') +
-      (r >= 10 ? ' (secouru)' : '') +
-      '.'
-    : 'Tiens dix jours pour être secouru.';
-}
-function toitOpen() {
-  toitDraw();
-  $('toitV').hidden = false;
-  SND.play('tick');
+function toitOpen(page, join) {
+  portailOpen('toit', page, join);
 }
 function toitGo(el) {
   if (premNeeded()) {
@@ -140,17 +57,29 @@ function toitGo(el) {
         }
       } catch (_) {}
     LN.tt = Math.max(Date.now(), mx + 1);
-    lobNetSt('toit', { tt: LN.tt, tr: toitRang(), nm: LN.nm, el, dn: null });
+    lobNetSt('toit', {
+      tt: LN.tt,
+      tr: toitRang(),
+      nm: LN.nm,
+      el,
+      dn: null,
+      // V16.7 (contrat §5) : les armes choisies et la partie lancée, facultatifs (un téléphone plus ancien ne les envoie pas)
+      ar: arsOf('toit'),
+      pa: ptTexte('toit')
+    });
   }
   if (DernierToit.ouvert) return;
+  // V16.7 : les 3 armes choisies au portail ; la 1re est l'arme en main au départ (contrat §1 : `arme` = arsenal[0].arme, `armes` = toutes les armes possédées)
   const A = armsOk('toit'),
-    w = A.includes(tWeap) ? tWeap : A[0],
+    ars = arsenalOf('toit'),
+    w = ars.length ? ars[0].arme : A.includes(tWeap) ? tWeap : A[0],
     bonus = toitBonus(el, w),
     rg = toitRang(),
     usePrep = !!(save.prep.aff || save.prep.prov);
   let useBoost = false;
   tHero = el;
   save.last = el;
+  ptCharge('toit', el);
   // le rang : c'est Dernier Toit qui durcit les zombies (champ « rang »). La bourse du marchand : comme l'affûtage et les provisions, elle n'est dépensée que lorsqu'il a dit « prêt »
   if (save.boost) {
     bonus.argent = BOOST_G;
@@ -177,6 +106,8 @@ function toitGo(el) {
         elementsArmes: A.reduce((o, a) => ((o[a] = wEl(a, el)), o), {}),
         // V14.1 (Dernier Toit V5.x) : les armes que le joueur possède, les seules qu'il peut prendre en main sur le toit
         armes: A.slice(),
+        // V16.7 : les armes choisies au portail, dans l'ordre des places (1 à 3) avec leur élément ; le jeu ne garde que celles-là (et la Masse)
+        arsenal: ars,
         devOk: save.devOk === true,
         // V16.1 : le mode dev allumé ou éteint (la carte de Dernier Toit n'a plus de ligne « Mode dev »)
         dev: save.dev === true && save.devOk === true,
@@ -193,6 +124,7 @@ function toitGo(el) {
       etat: toitEtat,
       pret: () => {
         toitSos(false);
+        PORTAILMENU.chargementFin();
         if (!TR) return;
         if (!TR.pret) {
           if (usePrep) save.prep = {};
@@ -230,6 +162,7 @@ function toitSos(on) {
     'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483600;padding:10px 16px;border-radius:999px;border:1px solid #ffcf5a;background:#0f2530;color:#ffcf5a;font:600 14px system-ui';
   b.onclick = () => {
     toitSos(false);
+    PORTAILMENU.chargementFin(true);
     DernierToit.fermer();
     toitBack();
   };
@@ -338,6 +271,8 @@ function toitRegl(m) {
   persist();
 }
 function toitBack() {
+  PORTAILMENU.chargementFin(true);
+  PT.join = null;
   SND.hold(false);
   SND.set(save.snd !== false);
   clearTimeout(toitT);
@@ -348,7 +283,7 @@ function toitBack() {
   lobSync();
   syncHeroes();
   if (!T || !T.n) return;
-  $('eTitle').textContent = (T.win ? 'Dernier Toit · secouru' : 'Dernier Toit') + (T.r > 1 ? ' · rang ' + T.r : '');
+  $('eTitle').textContent = (T.win ? 'Dernier Toit · secouru' : 'Dernier Toit') + (T.r > 1 ? ' · niveau ' + T.r : '');
   $('eText').textContent = T.days
     ? (T.n > 1 ? T.n + ' parties, ' : '') +
       T.days +
@@ -364,12 +299,12 @@ function toitBack() {
       : 'Aucune journée tenue cette fois : rien à rapporter.';
   $('eGain').innerHTML = T.days
     ? (T.up
-        ? `<span class="tchip sel">${T.up < PAYK.length ? 'Débloqué : rang ' + (T.up + 1) : 'Tous les rangs du toit sont finis'}</span><span class="tchip sel">Première fois : +${T.prime} or céleste</span>`
+        ? `<span class="tchip sel">${T.up < PAYK.length ? 'Débloqué : niveau ' + (T.up + 1) : 'Tous les niveaux du toit sont finis'}</span><span class="tchip sel">Première fois : +${T.prime} or céleste</span>`
         : '') +
       `<span class="tchip">+${T.sh} éclats pour ${EL[T.el].hero}</span><span class="tchip sel">+${T.gold} or céleste${T.caisse ? ' dont ' + T.caisse + ' or pour la caisse du crew' : ''}</span>` +
       ((T.rp || T.r) > 1 ? `<span class="tchip">Gains ×${payT(PAYK[(T.rp || T.r) - 1])}</span>` : '') +
       (T.multi
-        ? `<span class="tchip">À ${T.multi} sur le toit : payé au temps joué${T.rp && T.rp < T.r ? ', au rang ' + T.rp + " de l'hôte" : ''}</span>`
+        ? `<span class="tchip">À ${T.multi} sur le toit : payé au temps joué${T.rp && T.rp < T.r ? ', au niveau ' + T.rp + " de l'hôte" : ''}</span>`
         : '') +
       T.loot.map(n => `<span class="tchip sel">Butin : ${n}</span>`).join('') +
       `<span class="tchip">Record : ${save.rec.toit || 0} jour${(save.rec.toit || 0) > 1 ? 's' : ''}</span>` +

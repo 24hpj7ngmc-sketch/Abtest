@@ -40,13 +40,17 @@ function ileOpts(el, x) {
     prep.noms.push('provisions +' + save.prep.prov + ' PV');
   }
   const cp = campOf(),
-    A = armsOk('ile');
+    A = armsOk('ile'),
+    ars = arsenalOf('ile');
   return Object.assign(
     {
       heros: el,
       // l'élément porté par le héros (neutre tant qu'il n'a rien acheté, V16.2)
       elHeros: elH(el),
-      arme: A.includes(tWeap) ? tWeap : A[0],
+      // V16.7 (contrat §1) : les 1 à 3 armes choisies au portail, dans l'ordre des places, avec leur élément ; la 1re est l'arme en main au départ.
+      // `arme` (= arsenal[0].arme), `armes` (toutes les possédées), `elements` et `elArmes` restent envoyés : un jeu plus ancien ne casse pas
+      arsenal: ars,
+      arme: ars.length ? ars[0].arme : A.includes(tWeap) ? tWeap : A[0],
       // V14.1 (L'Île des Cinq V3.1) : les armes que le joueur possède, les seules proposées à l'écran du choix des armes
       armes: A.slice(),
       // le rôle du héros, sa voie, l'élément choisi pour chaque arme
@@ -94,7 +98,15 @@ function ileGo(el, x) {
         }
       } catch (_) {}
     LN.tt = Math.max(Date.now(), mx + 1);
-    lobNetSt('play', { tt: LN.tt, nm: LN.nm, el, dn: null });
+    lobNetSt('play', {
+      tt: LN.tt,
+      nm: LN.nm,
+      el,
+      dn: null,
+      // V16.7 (contrat §5) : les armes choisies et la partie lancée, facultatifs (un téléphone plus ancien ne les envoie pas)
+      ar: arsOf('ile'),
+      pa: x && x.tuto ? 'Tutoriel' : ptTexte('ile')
+    });
   }
   const o = ileOpts(el, x),
     usePrep = o.bonus.prep.noms.length > 0 && !o.tuto,
@@ -102,6 +114,7 @@ function ileGo(el, x) {
   tHero = el;
   save.last = el;
   persist();
+  ptCharge('ile', el, x);
   IR = { el, n: 0, pret: false, gold: 0, sh: 0 };
   for (const id of LPAN) $(id).hidden = true;
   LB.a = null;
@@ -112,6 +125,7 @@ function ileGo(el, x) {
     etat: toitEtat,
     pret: m => {
       ileSos(false);
+      PORTAILMENU.chargementFin();
       if (!IR) return;
       // les préparatifs et la bourse ne sont dépensés que lorsque le jeu a dit « prêt » (une seule fois par passage du portail)
       if (!IR.pret) {
@@ -134,7 +148,7 @@ function ileGo(el, x) {
     if (IR && !IR.pret && IleDesCinq.ouvert) ileSos(true);
   }, 12000);
 }
-// la partie guidée (bouton « Tuto » du portail, et depuis le Guide) : une vraie partie, cœur invincible, avec le dernier héros joué
+// la partie guidée (la page « ? » du portail, et depuis le Guide) : une vraie partie, cœur invincible, avec le dernier héros joué
 function ileTuto() {
   $('guideV').hidden = true;
   ileGo(hOk(save.last) ? save.last : tHero, { tuto: true });
@@ -154,6 +168,7 @@ function ileSos(on) {
     'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483600;padding:10px 16px;border-radius:999px;border:1px solid #ffcf5a;background:#0f2530;color:#ffcf5a;font:600 14px system-ui';
   b.onclick = () => {
     ileSos(false);
+    PORTAILMENU.chargementFin(true);
     IleDesCinq.fermer();
     ileBack();
   };
@@ -258,6 +273,8 @@ function ileFin(m) {
 }
 // « Retour sur l'île » : le cadre est déjà retiré ; le lobby reprend devant le portail
 function ileBack() {
+  PORTAILMENU.chargementFin(true);
+  PT.join = null;
   SND.hold(false);
   SND.set(save.snd !== false);
   clearTimeout(ileT);
@@ -314,10 +331,3 @@ function ileNet(now) {
     console.error(e);
   }
 }
-// le panneau du premier portail : les cartes de héros (heroCards : la même carte qu'au hall et au deuxième portail ; la partie se lance par le bouton du bas, V11.3), et le bouton de la partie guidée
-function syncHeroes() {
-  heroCards('sGrid');
-}
-syncHeroes();
-$('sTuto').onclick = () => ileTuto();
-$('sTuto').classList.toggle('hot', !save.tuto);

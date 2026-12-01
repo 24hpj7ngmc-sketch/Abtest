@@ -12,4 +12,4 @@ for t in run1 runpartie runjeu; do (node tests/$t.js > $T/$t.log 2>&1; echo "$t 
 (rm -f $T/sim.txt; python3 outils/simbal.py >/dev/null && node $T/sim_new.js > $T/sim.txt 2>&1; cmp -s $T/sim.txt tests/sim-ref.out && echo "règles : simulation identique à la référence" || echo "règles : LA SIMULATION A CHANGÉ (diff $T/sim.txt tests/sim-ref.out)") &
 wait
 # le fichier à coller et le multi (deux téléphones simulés) : l'un après l'autre, leurs délais ratent quand la machine est chargée
-for t in runpont runmulti runmultiping runfaux runcartemenu runneutre; do node tests/$t.js > $T/$t.log 2>&1; echo "$t : $(grep -c '^RATÉ' $T/$t.log) raté(s) · $(grep -i 'erreurs' $T/$t.log | tail -1 | cut -c1-90)"; done
+for t in runpont runarsenal runmulti runmultiping runfaux runcartemenu runneutre; do node tests/$t.js > $T/$t.log 2>&1; echo "$t : $(grep -c '^RATÉ' $T/$t.log) raté(s) · $(grep -i 'erreurs' $T/$t.log | tail -1 | cut -c1-90)"; done

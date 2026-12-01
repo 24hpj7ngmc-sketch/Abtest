@@ -43,7 +43,7 @@ for tag,code in(('/*@STYLE@*/',lire('src/page/style.css').rstrip('\n')),('/*@JS@
     assert h.count(tag)==1,tag
     h=h.replace(tag,code)
 # V10.8 : le numéro de version est écrit une seule fois, dans le fichier VERSION ; @VERSION@ le reprend (titre, panneau du portail, haut de l'écran du lobby)
-ver=lire('VERSION').strip();assert h.count('@VERSION@')==3,h.count('@VERSION@');h=h.replace('@VERSION@',ver)
+ver=lire('VERSION').strip();assert h.count('@VERSION@')==2,h.count('@VERSION@');h=h.replace('@VERSION@',ver)
 # V8.0 : la page livrée perd ses commentaires, ses retraits et ses lignes vides (les sources les gardent).
 def squeeze(js):
     out=[];i=0;n=len(js);RX='(,=:[!&|?{};+-*%<>~^\n'

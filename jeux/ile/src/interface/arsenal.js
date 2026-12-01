@@ -68,6 +68,22 @@ const lobbyEl = w =>
   elLibre(LOBBY.elements[w], w)
     ? LOBBY.elements[w]
     : null;
+// V3.17 : les armes choisies au portail du lobby (opts.arsenal = [{ arme, element }], 1 à 3, dans l'ordre des places, la 1re en main au départ) :
+// la partie part directement avec elles, sans l'écran « Tes armes » ; « Rejouer » les garde. Une arme inconnue, pas possédée ou en double est sautée ;
+// un élément pas permis pour cette arme devient celui choisi au lobby pour elle, sinon neutre. Absent ou vide (page seule, tests) : l'écran comme avant.
+const ARSL = (() => {
+  if (!Array.isArray(LOBBY.arsenal)) return null;
+  const l = [];
+  for (const o of LOBBY.arsenal.slice(0, 3)) {
+    if (!o || typeof o !== 'object' || !WT[o.arme] || !wLibre(o.arme) || l.some(a => a.w === o.arme)) continue;
+    l.push({
+      w: o.arme,
+      el: ELV.includes(o.element) && elLibre(o.element, o.arme) ? o.element : lobbyEl(o.arme) || NEUTRE
+    });
+  }
+  return l.length ? l : null;
+})();
+let arsLobby = false; // l'arsenal du portail a été pris (une fois : ensuite « Rejouer » garde ce qui est dans `arsenal`)
 // sans choix (tutoriel, tests) : l'arme du lobby, puis deux autres ; chacune avec l'élément choisi au lobby, sinon celui du héros pour la première et des éléments différents pour les autres
 function armDefault(el) {
   const w0 = WT[tWeap] && wLibre(tWeap) ? tWeap : WOK[0],
@@ -95,6 +111,11 @@ function armApply() {
 function armBegin(el) {
   armUp = {};
   arsHero = el; // l'élément de prédilection du héros : une étoile sur l'écran du choix
+  if (ARSL && !arsLobby) {
+    arsLobby = true;
+    arsenal = ARSL.map(o => ({ w: o.w, el: o.el }));
+    gameWeap(arsenal[0].w);
+  }
   const ok =
     arsenal.length > 0 &&
     arsenal.length <= 3 &&
@@ -103,7 +124,7 @@ function armBegin(el) {
   if (!armOf(tWeap)) gameWeap(arsenal[0].w);
   armApply();
   athArmes();
-  if (!tuto && !window.__armesAuto) arsOpen();
+  if (!tuto && !window.__armesAuto && !ARSL) arsOpen(); // V3.17 : pas d'écran « Tes armes » quand le portail les a choisies
 }
 // ---------- l'écran du choix des armes ----------
 function arsOpen() {

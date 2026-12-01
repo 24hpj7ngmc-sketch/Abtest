@@ -27,24 +27,13 @@ window.addEventListener('error', e => {
   d.textContent = 'Erreur : ' + e.message + ' (ligne ' + e.lineno + ')';
 });
 if (!window.THREE) {
-  $('start').querySelector('.card').innerHTML =
-    "<h1>L'Île des Cinq</h1><p>Le moteur 3D n'a pas pu se charger. Recharge la page avec une connexion active.</p>";
+  $('start').innerHTML =
+    '<div class="card"><h1>L\'Île des Cinq</h1><p>Le moteur 3D n\'a pas pu se charger. Recharge la page avec une connexion active.</p></div>';
   return;
 }
 const elc = e => EL[e].c,
   dot = e => `<b style="color:${elc(e)}">${EL[e].n}</b>`;
-// la boucle des faiblesses telle que le jeu la publie (BEATS) : à six depuis L'Île des Cinq V2.1 ; dessinée plus bas, quand EL.vent existe (roles.js)
-function cycleDraw() {
-  const L = ['eau'];
-  for (let i = 0; i < 7 && BEATS[L[L.length - 1]]; i++) {
-    L.push(BEATS[L[L.length - 1]]);
-    if (L[L.length - 1] === 'eau') break;
-  }
-  $('sCycle').innerHTML = L.filter(e => EL[e])
-    .map(dot)
-    .join('<span>bat</span>');
-}
-cycleDraw();
+// (la boucle des faiblesses, publiée par le jeu dans BEATS, se dessine dans la page « ? » du portail : cycleHtml, lobby/portail.js)
 
 // ---------- grilles d'amélioration ----------
 // hero : gardée d'une partie à l'autre, payée en éclats. (La grille « run » du marchand de partie a suivi L'Île des Cinq dans son atelier.)
@@ -171,6 +160,8 @@ const TREES = {
   }
 };
 // V15.1 : le saut auto est activé par défaut (aj) ; `aj2` dit que cette décision a été prise une fois pour toutes (les anciennes sauvegardes passent à oui, une seule fois)
+// une liste d'armes lue de la sauvegarde : des chaînes, 3 au plus (le reste du tri est fait par arsOf, qui connaît les armes et ce qui est possédé)
+const arsLu = a => (Array.isArray(a) ? a.filter(w => typeof w === 'string').slice(0, 3) : []);
 let save = { shards: 300, lv: {}, hl: null, aj: true, aj2: 1, crewIci: '', crews: [], monCrew: '', monSync: '' };
 try {
   const r = JSON.parse(localStorage.getItem('ile5-save'));
@@ -211,6 +202,11 @@ try {
       stage: r.stage,
       camp: r.camp,
       toit: r.toit,
+      // V16.7 : les 3 armes de départ de chaque jeu { ile: [...], toit: [...] } ; la lecture prudente (armes du jeu, possédées, sans doublon, 3 au plus) est faite par arsOf (lobby/portail.js)
+      ars:
+        r.ars && typeof r.ars === 'object' && !Array.isArray(r.ars)
+          ? { ile: arsLu(r.ars.ile), toit: arsLu(r.ars.toit) }
+          : undefined,
       guide: r.guide,
       wel: r.wel,
       hel: r.hel,

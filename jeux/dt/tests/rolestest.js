@@ -50,7 +50,7 @@ const fs = require('fs');
         DernierToit.HEROS.join() === 'feu,eau,bois,terre,elec,vent' &&
         DernierToit.accepte.includes('elementArme') &&
         DernierToit.accepte.includes('voie') &&
-        DernierToit.version === 'V7.4'
+        DernierToit.version === 'V7.5'
     )
   );
 
@@ -169,7 +169,7 @@ const fs = require('fs');
   const fin = await f.evaluate(() => document.getElementById('eP').textContent);
   T(
     'écran de fin : « Zéphyr, Tireur niv. 3 · Fusil de précision niv. 2 de Vent »',
-    /Rang 1 · Zéphyr, Tireur niv\. 3 · .+ niv\. 2 de Vent/.test(fin),
+    /Niveau 1 · Zéphyr, Tireur niv\. 3 · .+ niv\. 2 de Vent/.test(fin),
     fin
   );
   recu = await p.evaluate(() => recu);

@@ -5,12 +5,14 @@
 # ../ath/ath.js (l'écran de jeu commun, ATH) : l'original, lu tel quel, en tête : interface/commandes.js crée `ath` avec lui.
 # ../commun/marche.js (V15.1, le déplacement commun : MARCHE) : l'original, lu tel quel, juste après l'ATH ; lobby/boucle.js s'en sert.
 # ../commun/carte-menu.js (V16.1, le menu de la grande carte : CARTEMENU, onglets Paramètres / Lobby / Multi) : l'original, lu tel quel ; lobby/carte.js s'en sert.
+# ../commun/portail-menu.js (V16.7, le menu des portails : PORTAILMENU, accueil à lignes, pages qui glissent, JOUER en bas, écran de chargement) : l'original, lu tel quel, juste après le menu de la carte ; lobby/portail.js s'en sert.
 # lobby/deblocage.js (V14.1, la règle des places : héros, armes, éléments) vient juste après lobby/elements.js : il pose save.hown, save.wown et save.hwAll au chargement, avant l'état du lobby.
 # lobby/elements.js (V14.0, le Hall des éléments) vient juste après interface/armes.js : il pose save.ma et save.elAll avant que quoi que ce soit ne demande l'élément d'un héros (elH, elOk).
 @ouvre
 ../ath/ath.js
 ../commun/marche.js
 ../commun/carte-menu.js
+../commun/portail-menu.js
 interface/tables.js
 interface/roles.js
 interface/progression.js
@@ -38,6 +40,7 @@ lobby/taverne.js
 lobby/etat.js
 lobby/guide.js
 lobby/toit.js
+lobby/portail.js
 lobby/outils.js
 lobby/ecran.js
 lobby/arme.js

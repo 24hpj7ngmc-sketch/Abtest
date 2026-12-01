@@ -315,11 +315,11 @@ function RULES_TOIT() {
               ],
               [
                 'Plus dur, mieux payé',
-                'Rangs 1 à ' +
+                'Niveaux 1 à ' +
                   G.rangs.length +
                   ' : gains ' +
                   G.rangs.map(x).join(' · ') +
-                  ' ; zombies plus résistants à chaque rang (vie ' +
+                  ' ; zombies plus résistants à chaque niveau (vie ' +
                   G.vie.map(x).join(' · ') +
                   ').'
               ],

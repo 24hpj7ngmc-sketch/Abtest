@@ -337,7 +337,7 @@ function showEnd(won) {
           jour +
           ' : la ville est contaminée. Ton argent est gardé : améliore-toi et repars.'
         : won && LOBBY
-          ? "L'hélicoptère t'a sorti de là après 10 jours : niveau fini. Retourne au lobby pour lancer le rang suivant."
+          ? "L'hélicoptère t'a sorti de là après 10 jours : niveau fini. Retourne au lobby pour lancer le niveau suivant."
           : won
             ? "L'hélicoptère t'a sorti de là après 10 jours."
             : S.endless

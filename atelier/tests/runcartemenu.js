@@ -72,6 +72,15 @@ const path = require('path');
   ok('le bouton DEV sous la mini-carte est là', await G(() => !document.getElementById('bDev').hidden));
   if (process.env.SHOT) await p.screenshot({ path: 'shots/carte-accueil.png' });
   await tape('#mapOpt [data-onglet=param]');
+  const gl1 = await G(() => ({
+    entre: document.querySelectorAll('#mapOpt .cm-entre').length,
+    retours: document.querySelectorAll('#mapOpt [data-a=retour]').length
+  }));
+  ok(
+    'glissement : la page Paramètres arrive par la droite (classe cm-entre), son contenu est déjà dans le DOM, un seul « ‹ Retour »',
+    gl1.entre > 0 && gl1.retours === 1,
+    gl1
+  );
   r = await etat();
   ok(
     'Paramètres : « ‹ Retour », Son, Saut auto, Caméra ; le numéro de version reste en haut à droite',
@@ -128,6 +137,21 @@ const path = require('path');
   });
   ok('rien à faire défiler sur la page Paramètres', tient.h, tient);
   await tape('#mapOpt [data-a=retour]');
+  const gl2 = await G(() => ({
+    sort: document.querySelectorAll('#mapOpt .cm-sort').length,
+    lignes: document.querySelectorAll('#mapOpt [data-onglet]').length,
+    ids: document.querySelectorAll('#mapOpt .cm-sort [data-a], #mapOpt .cm-sort [data-onglet]').length
+  }));
+  await W(450);
+  const gl3 = await G(() => ({
+    sort: document.querySelectorAll('#mapOpt .cm-sort').length,
+    lignes: document.querySelectorAll('#mapOpt [data-onglet]').length
+  }));
+  ok(
+    'glissement : au retour, l’ancienne page repart à droite (cm-sort, sans attributs de test), puis disparaît ; l’accueil n’est jamais en double',
+    gl2.sort === 1 && gl2.ids === 0 && gl2.lignes === 3 && gl3.sort === 0 && gl3.lignes === 3,
+    [gl2, gl3]
+  );
   r = await etat();
   ok('« ‹ Retour » ramène à l’accueil', r.vue === 'accueil', r.vue);
   // la page Lobby

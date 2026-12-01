@@ -1,6 +1,6 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : fichier `VERSION` (16.6).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : fichier `VERSION` (16.7).
 
 ## 1. Où ça vit
 
@@ -70,6 +70,7 @@ Deux séries (toutes depuis `atelier/`, `export NODE_PATH=/opt/npm-tools/node_mo
 
 ## 7. Questions ouvertes (ne rien lancer sans l'accord de Frédéric)
 
+- V16.7 (01/12 au soir, préparée par la seconde conversation, publiée) : **le menu des portails** (`commun/portail-menu.js`, `PORTAILMENU` ; contenu `src/lobby/portail.js`) remplace l'ancien panneau : accueil de quatre lignes (Héros, Armes, Partie, Bonus), pages qui glissent (aussi dans `CARTEMENU`), JOUER, « ? » et ✕ ; plus de règles, de boucle des faiblesses ni d'« Arbres des héros » au portail, le tutoriel se propose dans « ? ». Jusqu'à 3 armes par jeu (`save.ars`, `opts.arsenal`, place 1 = arme en main), `DernierToit.reprise(niveau)` testée par `typeof`, écran de chargement avec issue de secours (`ileSos` / `toitSos`), « Rejoindre » ouvre le menu (Partie verrouillée, JOUER = rejoindre, rangée des potes ; présence `ar` / `pa` facultatifs), « Niveau » au lieu de « Rang » dans tous les textes. Contrat : `docs/CONTRAT-MINI-JEU.md` § « Portail : arsenal et reprise ». Tests : `runpanneau` réécrit, onze autres adaptés ; captures `node tests/shotportail.js`. Choisir un niveau de campagne force la partie normale ; l'étoile « élément du héros » des puces d'arme a disparu ; `provisions` n'a plus de producteur dans le code.
 - V16.2 (1/12, « Neutre », préparée par la seconde conversation, publiée) : héros et armes neutres (clé `'neutre'`, gris `#a3a3ad`), un élément s'achète pour UN héros ou UNE arme au Hall des éléments (`lobby/elements.js` : `save.hek`, `save.wek`, `save.hel`, `save.wel`, `elAchH/W`, `elBuyH/W`, `elH`, `wEl` sans repli sur le héros ; conversion une fois `save.neu`) ; maîtrise gardée mais ne débloque plus rien ; Hall des héros, salle d'armes, portails : Neutre + achetés ; part aux jeux : `elHeros`, `elements`, `elArmes` (Île), `elementArme`, `elementsArmes` (Toit) ; six portraits `<modèle>_neutre`. Contrat : `docs/CONTRAT-NEUTRE.md`, détails pour les jeux : `docs/LOBBY-NEUTRE.md`. Test : `tests/runneutre.js` (dans `vite.sh`). Les jeux ne connaissent pas encore `neutre` : à recoller.
 - Regrouper le dessin (étincelles en un lot, murs instanciés) : proposé en V8.0, pas de réponse.
 - Récompenser le fait de bâtir en avant (or plus loin du cœur) : proposé en V7.9, pas de réponse.

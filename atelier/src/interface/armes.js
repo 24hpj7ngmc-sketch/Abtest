@@ -927,7 +927,6 @@ function openTree(mode, voir) {
   $('tUnit').textContent = tr.unit;
   $('tClose').textContent = tr.close;
   $('tree').hidden = false;
-  treeBack = !$('start').hidden ? 'start' : !$('toitV').hidden ? 'toitV' : '';
   $('start').hidden = $('toitV').hidden = true;
   $('end').hidden = true;
   drawTree();
@@ -935,13 +934,10 @@ function openTree(mode, voir) {
   sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;
   sc.scrollTop = (sc.scrollHeight - sc.clientHeight) / 2;
 }
-let treeBack = '';
 $('tClose').onclick = () => {
   $('tree').hidden = true;
   syncHeroes();
   lobSync();
-  if (treeBack === 'toitV') toitDraw();
-  if (treeBack) $(treeBack).hidden = false;
 };
 // les onglets des héros de l'arbre : seuls ceux qui sont à toi se choisissent (V14.1), les autres sont au cadenas
 function treeHeroes() {
@@ -963,4 +959,3 @@ function treeHeroes() {
         })
     );
 }
-$('sTree').onclick = $('dtTree').onclick = () => openTree('hero');

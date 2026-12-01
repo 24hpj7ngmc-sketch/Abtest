@@ -45,6 +45,12 @@ const CARTEMENU = (() => {
 .cm .cm-j i{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--c,#cfe);color:#10202a;font:700 12px var(--display,system-ui);font-style:normal}
 .cm .cm-j span{flex:1;min-width:0;color:var(--fg,#ecf7f8);font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm .cm-j small{flex:none;color:var(--mute,#a2c0c7);font-size:11px}
+.cm{position:relative;overflow-x:hidden!important}
+.cm-entre{animation:cmEntre .2s cubic-bezier(.2,.8,.25,1) backwards}
+.cm-sort{position:absolute;left:0;top:0;width:100%;min-height:100%;box-sizing:border-box;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:7px;padding:inherit;background:var(--panel-solid,#0d2a37);animation:cmSort .2s cubic-bezier(.5,0,.8,.4) both}
+@keyframes cmEntre{from{transform:translateX(110%)}to{transform:none}}
+@keyframes cmSort{from{transform:none}to{transform:translateX(110%)}}
+@media (prefers-reduced-motion:reduce){.cm-entre,.cm-sort{animation:none}}
 .cm-ver{position:absolute;z-index:4;top:calc(4px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));min-width:44px;min-height:44px;margin:0;padding:0 8px;border:0;background:none;color:var(--mute,#a2c0c7);font:600 13px var(--display,system-ui);text-align:right;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}`;
   const esc = s =>
     String(s == null ? '' : s).replace(
@@ -117,6 +123,20 @@ const CARTEMENU = (() => {
       on = ong.find(t => t.id === o.actif) || null,
       lignes = on ? on.lignes.filter(Boolean) : [],
       vue = on ? on.id : 'accueil';
+    // V16.7 : les pages glissent (la page arrive par la droite, « ‹ Retour » la renvoie à droite) ; le contenu neuf est dans le DOM tout de suite,
+    // la page qui s'en va n'est plus qu'une image (sans data-*) qui glisse 0,2 s au-dessus, puis disparaît
+    const avant = el.dataset.cmOnglet,
+      sens = avant && avant !== vue ? (vue === 'accueil' ? 'arriere' : 'avant') : '';
+    el.querySelectorAll(':scope > .cm-sort').forEach(n => n.remove());
+    let sortant = null;
+    if (sens === 'arriere' && el.childNodes.length) {
+      sortant = document.createElement('div');
+      sortant.className = 'cm-sort';
+      sortant.append(...el.childNodes);
+      for (const n of [...sortant.querySelectorAll('*')])
+        for (const a of [...n.attributes]) if (a.name.startsWith('data-')) n.removeAttribute(a.name);
+      sortant.setAttribute('aria-hidden', 'true');
+    }
     // « Quitter » armé : seulement sur l'accueil, pendant 4 s après le premier appui
     if (el.dataset.cmOnglet !== vue) el._cmQuitT = 0;
     const arme = !on && el._cmQuitT > 0 && performance.now() - el._cmQuitT < 4000;
@@ -215,6 +235,11 @@ const CARTEMENU = (() => {
     } else if (v) v.remove();
     // une autre page : on repart du haut (un réglage touché garde la place)
     if (el.dataset.cmOnglet !== vue) el.scrollTop = 0;
+    if (sens === 'avant') for (const c of el.children) c.classList.add('cm-entre');
+    if (sortant) {
+      el.appendChild(sortant);
+      setTimeout(() => sortant.remove(), 260);
+    }
     el.dataset.cmOnglet = vue;
   }
   return { CAMERA, camera, camNom, camSuivante, generaux, joueurs, dessiner };

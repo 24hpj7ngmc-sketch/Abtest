@@ -16,7 +16,21 @@ const LOBBY = (() => {
 // V7.0 : il se change dans l'onglet Paramètres de la carte (carte.js) : renvoyé au lobby (dt: 'reglages'), ou gardé dans save.aj sur la page seule
 let sautAutoOn = LOBBY ? LOBBY.sautAuto !== false : save.aj !== false;
 // V5.7 : les armes que le joueur possède (opts.armes, la règle des places du lobby V14.1) : les seules de la barre des armes en partie ; absent, vide ou sans clé connue : les six, comme avant
+// V7.5 (portail) : opts.arsenal = [{ arme, element }] (1 à 3, la 1re en main) : avec une liste valide, la barre n'a que ces armes, dans cet ordre (+ la Masse)
+let arsenalLobby = null;
+function lireArsenal(a, possedees) {
+  if (!Array.isArray(a)) return null;
+  const r = [];
+  for (const e of a) {
+    if (r.length >= 3) break;
+    if (!e || typeof e !== 'object' || !WKEYS.includes(e.arme) || r.some(x => x.arme === e.arme)) continue;
+    if (!ELOK.includes(e.element) || (possedees && !possedees.includes(e.arme))) continue;
+    r.push({ arme: e.arme, element: e.element });
+  }
+  return r.length ? r : null;
+}
 function armesLobby() {
+  if (arsenalLobby) return arsenalLobby.map(x => x.arme);
   const a = LOBBY && Array.isArray(LOBBY.armes) ? WKEYS.filter(k => LOBBY.armes.includes(k)) : [];
   return a.length ? a : WKEYS.slice();
 }
@@ -50,7 +64,6 @@ function lobbyPret() {
   if (!LOBBY) return false;
   save.mode = 'out';
   if (HEROS[LOBBY.heros]) save.hero = LOBBY.heros;
-  if (WEAP[LOBBY.arme]) save.weap = armesLobby().includes(LOBBY.arme) ? LOBBY.arme : armesLobby()[0];
   // V4.8 : l'élément de l'arme emportée (sinon celui du héros : newRun)
   elementArmeLobby = ELOK.includes(LOBBY.elementArme) ? LOBBY.elementArme : null;
   // V5.2 : l'élément choisi du héros (sinon sa clé)
@@ -58,6 +71,13 @@ function lobbyPret() {
   // V16.2 (Neutre) : l'élément de chaque arme possédée (opts.elementsArmes) ; absent ou sans objet : comme avant
   elementsArmesLobby =
     LOBBY.elementsArmes && typeof LOBBY.elementsArmes === 'object' && !Array.isArray(LOBBY.elementsArmes) ? LOBBY.elementsArmes : null;
+  // V16.4 : l'arsenal du portail (opts.arsenal) : l'élément de chaque arme prend le pas sur elementsArmes ; l'arme de départ est la 1re
+  arsenalLobby = lireArsenal(LOBBY.arsenal, Array.isArray(LOBBY.armes) && LOBBY.armes.length ? LOBBY.armes : null);
+  if (arsenalLobby) {
+    elementsArmesLobby = Object.assign({}, elementsArmesLobby);
+    for (const x of arsenalLobby) elementsArmesLobby[x.arme] = x.element;
+  }
+  if (WEAP[LOBBY.arme] || arsenalLobby) save.weap = armesLobby().includes(LOBBY.arme) ? LOBBY.arme : armesLobby()[0];
   // V4.9 : la voie du héros (opts.voie = { id: 'a' | 'b', nom } ou null)
   voieLobby = LOBBY.voie && (LOBBY.voie.id === 'a' || LOBBY.voie.id === 'b') ? LOBBY.voie.id : null;
   bonusLobby = LOBBY.bonus && typeof LOBBY.bonus === 'object' ? LOBBY.bonus : null;
@@ -93,7 +113,7 @@ function lobbyPartie() {
   }
   if (S.rangK > 1)
     setTimeout(
-      () => toast('Rang ' + rangLobby + ' : zombies ×' + String(S.rangK).replace('.', ',') + ' de vie', 2600),
+      () => toast('Niveau ' + rangLobby + ' : zombies ×' + String(S.rangK).replace('.', ',') + ' de vie', 2600),
       argent ? 2800 : 600
     );
   versLobby({
@@ -110,7 +130,7 @@ function lobbyPartie() {
     sansFin: !!S.endless
   });
 }
-// « Rang 2 · Braise, Mage niv. 4 · Fusil à pompe niv. 3 » (écran de fin) : rien hors lobby (l'élément des balles : heroLigne, menu.js)
+// « Niveau 2 · Braise, Mage niv. 4 · Fusil à pompe niv. 3 » (écran de fin) : rien hors lobby (l'élément des balles : heroLigne, menu.js)
 function lobbyLigne() {
   if (!LOBBY) return '';
   const n = bonusLobby && bonusLobby.niveaux && typeof bonusLobby.niveaux === 'object' ? bonusLobby.niveaux : {},
@@ -119,7 +139,7 @@ function lobbyLigne() {
     w = WEAP[S.weap];
   return (
     [
-      'Rang ' + rangLobby,
+      'Niveau ' + rangLobby,
       h ? heroRole(S.hero) + (S.voie ? ' (' + voieNom(S) + ')' : '') + niv(n.heros) : '',
       w ? w.n + niv(n.arme) + (S.elArme && S.elArme !== 'neutre' ? ' ' + ELDE[S.elArme] : '') : ''
     ]

@@ -478,7 +478,8 @@ function lobNet(dt) {
         lp = [r1(LB.x), r1(LB.y), r1(LB.z), Math.round(LB.yaw * 100) / 100],
         aw = armePub(),
         ix = aw && LA.ins >= 0 ? 1 : 0,
-        s = lp.join() + tHero + elH(tHero) + io + LN.ls + LN.nm + aw + ix;
+        ar = arsOf(PT.dernier || 'ile'),
+        s = lp.join() + tHero + elH(tHero) + io + LN.ls + LN.nm + aw + ix + ar.join();
       if (s !== LN.pubS || LN.pubF > 1) {
         LN.pubS = s;
         LN.pubF = 0;
@@ -496,7 +497,10 @@ function lobNet(dt) {
           tt: null,
           dn: null,
           aw,
-          ix
+          ix,
+          // V16.7 (contrat §5) : les armes choisies (facultatif) ; `pa` (la partie lancée) ne vaut que pendant une partie
+          ar,
+          pa: null
         });
       }
     }
@@ -508,7 +512,18 @@ function lobNet(dt) {
   const here = {},
     isle = lobIsle(),
     t = now / 1000;
-  LN.list = [{ me: 1, nm: LN.nm, el: tHero, ee: elH(tHero), st: IR ? 'play' : 'lob', here: 1, host: mineFirst }];
+  LN.list = [
+    {
+      me: 1,
+      nm: LN.nm,
+      el: tHero,
+      ee: elH(tHero),
+      st: IR ? 'play' : 'lob',
+      here: 1,
+      host: mineFirst,
+      ar: arsOf(PT.dernier || 'ile')
+    }
+  ];
   for (const p of oth) {
     const pr = p.presence,
       el = HEROS.includes(pr.el) ? pr.el : 'feu',
@@ -528,7 +543,10 @@ function lobNet(dt) {
       st: pr.st,
       here: on,
       host: !mineFirst && p === host,
-      cu: typeof pr.cu === 'string' ? pr.cu.slice(0, 40) : ''
+      cu: typeof pr.cu === 'string' ? pr.cu.slice(0, 40) : '',
+      // V16.7 : champs facultatifs (un téléphone plus ancien ne les envoie pas) ; jamais de confiance : des armes connues, 3 au plus ; un texte court sans balise
+      ar: Array.isArray(pr.ar) ? pr.ar.filter(w => typeof w === 'string' && WT[w]).slice(0, 3) : [],
+      pa: typeof pr.pa === 'string' ? pr.pa.replace(/[<>&"]/g, '').slice(0, 60) : ''
     });
     if (on) {
       lobPgRecu(p, pr, nm || EL[el].hero, now);
@@ -609,12 +627,29 @@ function lobNet(dt) {
       pl = toit ? pt : pi;
     LN.grpShow = pl.length > 0 && !lobOv();
     LN.grp = toit ? 'toit' : 'ile';
+    // V16.7 : celui qui a lancé la partie (le plus ancien, `tt`) et les joueurs qui y sont : « choisie par Léa », « tu rejoins Léa et Max »
+    if (pl.length) {
+      const q = pl.slice().sort((a, b) => (+a.presence.tt || 0) - (+b.presence.tt || 0));
+      LN.grpH = {
+        nm: netWho(q[0]),
+        pa: typeof q[0].presence.pa === 'string' ? q[0].presence.pa.replace(/[<>&"]/g, '').slice(0, 60) : ''
+      };
+      LN.grpN = q.map(netWho);
+    }
     if (LN.grpShow)
       LN.grpTxt =
         (pl.length > 1 ? pl.length + ' joueurs sont' : netWho(pl[0]) + ' est') +
         (toit ? ' sur le toit' : ' en partie') +
         ' · Rejoindre avec ' +
         EL[tHero].hero;
+    // V16.7 : la rangée des potes du menu d'un portail ouvert suit le salon (arrivées, départs, héros, armes)
+    if (ptOuvert()) {
+      const sg = JSON.stringify(ptPotes());
+      if (sg !== PT.potesSig) {
+        PT.potesSig = sg;
+        portailSync();
+      }
+    }
     if (!$('netV').hidden && now - LN.drawT > 500) {
       LN.drawT = now;
       netDraw();

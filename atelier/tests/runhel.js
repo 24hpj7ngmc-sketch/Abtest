@@ -172,16 +172,16 @@ const broker = require('./mqbroker.js');
   await G(A, () => {
     for (const v of document.querySelectorAll('.veil')) v.hidden = true;
     __g().lobSync();
-    document.getElementById('start').hidden = false;
+    __g().portailOpen('ile', 'armes');
   });
   r = await G(A, () =>
-    [...document.querySelectorAll('#sWel .tchip')]
-      .map(b => b.textContent + (b.classList.contains('sel') ? '*' : ''))
+    [...document.querySelectorAll('#start .pm-puce')]
+      .map(b => b.textContent + (b.classList.contains('on') ? '*' : ''))
       .join(' ')
   );
   ok(
-    "au portail de l'île : « Son élément » de l'arme : Eau (achetée) cochée, étoile sur Eau (l'élément de Braise)",
-    /Eau ★\*/.test(r) && !/Feu ★/.test(r) && /^Neutre /.test(r),
+    "au portail de l'île : l'élément de l'arme : Eau (achetée) cochée, Feu acheté aussi, Neutre en tête",
+    /Eau\*/.test(r) && !/Feu\*/.test(r) && /^Neutre /.test(r),
     r
   );
   await G(A, () => {
@@ -201,8 +201,7 @@ const broker = require('./mqbroker.js');
     const g = __g();
     g.save.wel = { pistolet: 'eau' };
     for (const v of document.querySelectorAll('.veil')) v.hidden = true;
-    g.toitDraw();
-    document.getElementById('toitV').hidden = false;
+    g.portailOpen('toit');
     window.__dtO = null;
     const o = DernierToit.ouvrir;
     DernierToit.ouvrir = function (a, c) {

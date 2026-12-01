@@ -27,20 +27,8 @@
   <div id="mapBox"><canvas id="mapC" width="720" height="720"></canvas></div>
 </div>
 
-<div id="start" class="veil" hidden><div class="card">
-  <div class="row head"><h1>L'Île des Cinq <span class="ver">Abtest. V@VERSION@</span></h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sTuto">Tutoriel · 3 min</button><button class="ghost" id="sTree">Arbres des héros</button><button class="ghost fx" id="sBack" aria-label="Fermer">✕</button></span></div>
-  <p>Défends le cœur au centre de l'île. Les ennemis sortent de la mer tout autour, un par un, éléments mélangés. Au début de la partie tu choisis jusqu'à trois armes (celle d'ici est la première). Entre deux vagues, tu passes en vue du ciel pour poser, améliorer, murer et creuser, puis « Prêt ».</p>
-  <div class="cycle" id="sCycle"></div>
-  <div class="row" id="sArms"></div>
-  <div class="row wel" id="sWel"></div>
-  <div class="row"><h2>Choisis ton héros</h2></div>
-  <div class="grid5 g6" id="sGrid"></div>
-  <div class="row"><h2>Campagne</h2><small id="sCampD"></small></div>
-  <div class="grid5 g6 camp" id="sCamp"></div>
-  <div class="row" id="sMode"></div>
-  <p id="sPrep"></p>
-  <div class="row go"><button class="solid" id="sGo">Lancer la partie</button></div>
-</div></div>
+<!-- V16.7 : le menu des portails (commun/portail-menu.js, dessiné par lobby/portail.js) : #start (L'Île des Cinq) et #toitV (Dernier Toit) ne sont plus que des conteneurs -->
+<div id="start" class="veil pm" hidden></div>
 
 <div id="guideV" class="veil" hidden><div class="card">
   <div class="row"><h1 id="guT">Le Guide</h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="guA" hidden></button><button class="solid" id="guX">Retour</button></span></div>
@@ -48,19 +36,7 @@
   <div id="guB"></div>
 </div></div>
 
-<div id="toitV" class="veil" hidden><div class="card">
-  <div class="row head"><h1>Dernier Toit <span class="ver" id="dtVer"></span></h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="dtTree">Arbres des héros</button><button class="ghost fx" id="dtBack" aria-label="Fermer">✕</button></span></div>
-  <p>Tiens dix jours sans laisser les zombies s'échapper vers la ville : l'hélicoptère vient te chercher.</p>
-  <div class="row" id="dtArms"></div>
-  <div class="row wel" id="dtWel"></div>
-  <div class="row"><h2>Choisis ton héros</h2></div>
-  <div class="grid5 g6" id="dtGrid"></div>
-  <div class="row"><h2>Campagne</h2><small id="dtRangD"></small></div>
-  <div class="grid5 camp" id="dtRang"></div>
-  <p id="dtPrep"></p>
-  <p id="dtRec"></p>
-  <div class="row go"><button class="solid" id="dtGo">Lancer la partie</button></div>
-</div></div>
+<div id="toitV" class="veil pm" hidden></div>
 
 <div id="end" class="veil" hidden><div class="card">
   <h1 id="eTitle"></h1><p id="eText"></p>

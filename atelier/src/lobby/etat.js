@@ -50,44 +50,16 @@ function lobSync() {
     );
   }
   if (hallV) lobText(hallV.userData.lab, 'HALL DES HÉROS', EL[cur].hero + ' · hall niv. ' + bLv('hall'), hc(cur));
-  $('sGrid')
-    .querySelectorAll('.pick')
-    .forEach(b => b.classList.toggle('cur', b.dataset.el === cur));
-  goTxt('sGo', cur);
   {
-    // les armes que ce jeu accepte et que tu possèdes (V14.1) ; si l'arme en main n'en est pas, on prend la première
+    // les armes que tu possèdes (V14.1) ; si l'arme en main n'en est pas, on prend la première
     const A = armsOk('ile');
     if (!A.includes(tWeap) && A.length) setWeap(A[0]);
-    $('sArms').innerHTML =
-      '<span>Ton arme</span>' +
-      A.map(
-        w =>
-          `<button class="tchip${w === tWeap ? ' sel' : ''}" data-w="${w}">${wPic(w)}${WT[w].short} · niv. ${wLevel(w)}</button>`
-      ).join('');
-    $('sArms')
-      .querySelectorAll('.tchip')
-      .forEach(
-        b =>
-          (b.onclick = () => {
-            setWeap(b.dataset.w);
-            lobSync();
-          })
-      );
-    welRow('sWel', tWeap, lobSync);
   }
-  {
-    const P = prepText();
-    $('sPrep').textContent = P.length
-      ? 'Tu emportes : ' + P.join(' · ') + '.'
-      : "Rien à emporter pour l'instant : le marchand et la salle d'armes te préparent de quoi partir mieux armé.";
-  }
+  // V16.7 : les menus des portails ouverts se redessinent (lobby/portail.js)
+  portailSync();
   LB.sig = '';
   LB.hm = null;
   lobBar();
-}
-// le bouton qui lance la partie, au nom du héros incarné
-function goTxt(id, el) {
-  $(id).textContent = 'Lancer la partie avec ' + EL[el].hero;
 }
 function lobHero(el) {
   // V14.1 : seuls les héros possédés s'incarnent
@@ -206,7 +178,7 @@ function lobbyEnter(from) {
   lobSync();
   // V14.1 : une sauvegarde neuve choisit son premier héros avant tout (le Guide attend que le panneau soit refermé)
   if (premNeeded()) premOpen();
-  else if (window.__autoPanel) $('start').hidden = false;
+  else if (window.__autoPanel) portailOpen('ile');
   else if (!LB.seen && from !== 'game')
     toast(save.vil.length ? 'Bienvenue sur ton île' : 'Ton île est vide : prends le marteau pour bâtir');
   LB.seen = true;

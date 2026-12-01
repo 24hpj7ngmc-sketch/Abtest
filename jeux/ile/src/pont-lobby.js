@@ -14,7 +14,8 @@
 //              maitrise: { feu: 0.15, … } (V3.0 : en plus aux dégâts des balles de cet élément, pour le héros du joueur),
 //              elArmes: { pistolet: ['neutre', 'feu'], … } (V16.2 Neutre : les éléments achetés pour chaque arme, 'neutre' toujours ; remplace `ouverts` ; absent : comme avant),
 //              elHeros / elements[arme] peuvent valoir 'neutre' (V16.2),
-//              armes: ['pistolet', …] (V3.1 : les armes que le joueur possède, les seules proposées à l'écran du choix des armes ; absent : les six) }
+//              armes: ['pistolet', …] (V3.1 : les armes que le joueur possède, les seules proposées à l'écran du choix des armes ; absent : les six),
+//              arsenal: [{ arme: 'pistolet', element: 'eau' }, …] (V3.17 : les 1 à 3 armes choisies au portail, la 1re en main ; la partie part avec, sans l'écran « Tes armes » ; absent : l'écran) }
 //     rappels : { pret(m), fin(m), retour(), etat(d), reglages(m), arme(m) } — voir LOBBY.md pour le contenu de chaque message
 //   IleDesCinq.paie(lignes)         après fin(m) : ce que le lobby vient de payer, affiché par le jeu sur son écran de fin [{ t: 'texte', fort: vrai }]
 //   IleDesCinq.pairs(liste, moi)    (multi, 10 fois par seconde) les AUTRES joueurs dans le jeu [{ id, nom, heros, rang, depuis, etat }] et moi = { id, nom, depuis }
@@ -142,8 +143,9 @@ const IleDesCinq = (() => {
       'maitrise',
       'armes',
       'neutre',
-      'elArmes'
-    ], // 'elements' : opts.elements, et les six branches « Élément des balles » dans bonus.mods ; 'voie' : opts.voie et ses cases spA1…spB2 ; 'ouverts', 'maitrise' : V3.0 (Hall des éléments) ; 'armes' : V3.1 (armes possédées)
+      'elArmes',
+      'arsenal'
+    ], // 'elements' : opts.elements, et les six branches « Élément des balles » dans bonus.mods ; 'voie' : opts.voie et ses cases spA1…spB2 ; 'ouverts', 'maitrise' : V3.0 (Hall des éléments) ; 'armes' : V3.1 (armes possédées) ; 'arsenal' : V3.17 (les armes du portail)
     tables: TABLES,
     ouvrir,
     fermer,

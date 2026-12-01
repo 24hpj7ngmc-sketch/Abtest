@@ -462,23 +462,26 @@ const path = require('path');
     g.setWeap('sniper');
     g.save.wel = {};
     g.lobSync();
-    document.getElementById('start').hidden = false;
-    g.toitDraw();
     const q = s => [...document.querySelectorAll(s)];
-    return {
-      sArms: q('#sArms .tchip[data-w]').map(c => c.dataset.w).join(),
-      sGrid: q('#sGrid .pick').length,
-      sLock: q('#sGrid .pick.lock').length,
-      sDis: q('#sGrid .pick.lock:disabled').length,
-      sTxt: q('#sGrid .pick.lock .pts')[0].textContent,
-      dtArms: q('#dtArms .tchip[data-w]').map(c => c.dataset.w).join(),
-      dtLock: q('#dtGrid .pick.lock:disabled').length,
-      dtLibres: q('#dtGrid .pick:not(.lock)').map(c => c.dataset.el).join()
-    };
+    const o = {};
+    g.portailOpen('ile', 'armes');
+    o.sArms = q('#start .pt-arme:not(.lock)').map(c => c.dataset.w).join();
+    g.portailOpen('ile', 'heros');
+    o.sGrid = q('#start .pt-hc').length;
+    o.sLock = q('#start .pt-hc.lock').length;
+    o.sTxt = q('#start .pt-hc.lock em')[0].textContent;
+    g.PORTAILMENU.fermer(document.getElementById('start'));
+    g.portailOpen('toit', 'armes');
+    o.dtArms = q('#toitV .pt-arme:not(.lock)').map(c => c.dataset.w).join();
+    g.portailOpen('toit', 'heros');
+    o.dtLock = q('#toitV .pt-hc.lock').length;
+    o.dtLibres = q('#toitV .pt-hc:not(.lock)').map(c => c.dataset.el).join();
+    g.PORTAILMENU.fermer(document.getElementById('toitV'));
+    return o;
   });
   ok(
     'portails : seules les armes à soi (pistolet, sniper) et cinq… quatre héros grisés et désactivés (Ondine, Braise libres), aux deux portails',
-    r.sArms === 'pistolet,sniper' && r.sGrid === 6 && r.sLock === 4 && r.sDis === 4 && r.sTxt === 'À débloquer au Hall des héros' && r.dtArms === 'pistolet,sniper' && r.dtLock === 4 && r.dtLibres === 'feu,eau',
+    r.sArms === 'pistolet,sniper' && r.sGrid === 6 && r.sLock === 4 && r.sTxt === 'Hall des héros' && r.dtArms === 'pistolet,sniper' && r.dtLock === 4 && r.dtLibres === 'feu,eau',
     r
   );
   // ce qui part dans L'Île des Cinq et Dernier Toit
@@ -599,10 +602,11 @@ const path = require('path');
       g.openTree('hero');
       o.heroLock = qs('#tHeroes .tchip.lock').length;
       document.getElementById('tClose').click();
-      document.getElementById('start').hidden = false;
-      g.lobSync();
-      o.sArms = qs('#sArms .tchip[data-w]').length;
-      o.sLock = qs('#sGrid .pick.lock').length;
+      g.portailOpen('ile', 'armes');
+      o.sArms = qs('#start .pt-arme:not(.lock)').length;
+      g.portailOpen('ile', 'heros');
+      o.sLock = qs('#start .pt-hc.lock').length;
+      g.PORTAILMENU.fermer(document.getElementById('start'));
       o.armes = g.ileOpts('feu').armes.length;
       return o;
     });

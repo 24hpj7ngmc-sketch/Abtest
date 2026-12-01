@@ -37,9 +37,9 @@ const {chromium}=require('playwright');const path=require('path');const broker=r
  ok('A revient : cette fois c\'est lui le visiteur, sur l\'île de B ; sa sauvegarde garde ses fontaines',sa.vis&&!sb.vis&&sa.n===b0.n&&sb.host&&(await G(A,()=>{__g().persist();return true;}))&&(sa=await st(A)).lsF===b0.font+2,[sa,sb]);
  // le portail en groupe : B lance une partie, A voit le bouton et le rejoint
  for(const P of[A,Bp])await P.evaluate(tl=>{IleDesCinq.troisJs=tl;},'file://'+path.resolve('gfx/three-lite.js'));
- await tap(Bp,'#sGrid .pick[data-el=terre]');await tap(Bp,'#sGo');await Bp.waitForTimeout(2500);
+ await G(Bp,()=>__g().portailOpen('ile','heros'));await tap(Bp,'#start .pt-hc[data-el=terre]');await tap(Bp,'#sGo');await Bp.waitForTimeout(2500);
  const gb=await G(A,()=>({hid:document.getElementById('lGrp').hidden,txt:document.getElementById('lGrp').textContent}));ok('B entre dans L\'Île des Cinq : chez A le bouton «'+gb.txt+'» apparaît',!gb.hid&&/Roc est en partie/.test(gb.txt),gb);
- await A.locator('#lGrp').dispatchEvent('pointerdown');await A.waitForTimeout(6000);
+ await A.locator('#lGrp').dispatchEvent('pointerdown');await A.waitForTimeout(600);{const m=await G(A,()=>({vis:!document.getElementById('start').hidden,go:(document.getElementById('sGo')||{}).textContent||''}));ok('A touche le bouton : le menu du portail s\'ouvre, JOUER dit qu\'il rejoint',m.vis&&/rejoins/.test(m.go),m);}await tap(A,'#sGo');await A.waitForTimeout(6000);
  // sous charge (tous les tests ensemble) B met parfois plus longtemps à voir A : on attend jusqu'à 10 s au lieu de lire tout de suite (V12.1)
  {const hud=P=>P.frames().find(f=>f!==P.mainFrame()).evaluate(()=>{const st=n=>{const s=[...document.querySelectorAll('#band .s')].find(e=>{const m=e.querySelector('small');return m&&m.textContent===n;});return s?s.querySelector('b').textContent:'';};return st('Joueurs');}),lis=async()=>[await hud(A),await hud(Bp)];let a='',c='';for(let i=0;i<40;i++){[a,c]=await lis();if(/^2 · invité/.test(a)&&/^2 · hôte/.test(c))break;await A.waitForTimeout(250);}
   ok('A touche le bouton : il rejoint la partie de B comme invité (A «'+a+'», B «'+c+'»)',/^2 · invité/.test(a)&&/^2 · hôte/.test(c)&&await G(A,()=>IleDesCinq.ouvert));}

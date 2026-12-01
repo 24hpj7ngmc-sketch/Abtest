@@ -10,6 +10,12 @@ Dernier Toit se branche au lobby **sans mélanger son code à celui du lobby** :
   Chacun envoie son propre `fin` : ses `tues` et son `argent` à lui ; `jour`, `depart`, `boss`, `raison` sont ceux de la partie du groupe.
   La horde grossit de 50 % par joueur en plus : à plusieurs, chacun tue donc une part de hordes plus grosses.
 
+## Portail (1/12 soir) : `opts.arsenal`, `DernierToit.reprise(niveau)`, « Niveau »
+- **`opts.arsenal`** (facultatif) : `[{ arme: 'pistolet', element: 'eau' }, { arme: 'assaut', element: 'neutre' }, …]`, 1 à 3, dans l'ordre des places. Valide : la barre des armes en partie ne montre que ces armes, dans cet ordre, plus la Masse (toujours là) ; la 1re est en main au départ (même si `opts.arme` dit autre chose) ; l'élément de chaque arme est son `element` (il passe devant `elementsArmes`). Le jeu revérifie : arme connue, une seule fois, parmi `opts.armes` si elle est donnée, élément connu (les six ou `'neutre'`) ; une entrée fausse est ignorée, une liste sans entrée valide aussi (comme sans `arsenal`). « Rejouer » garde ces armes. Sans `arsenal` : comme avant (toutes les armes possédées). Le lobby continue d'envoyer `arme`, `armes`, `elementsArmes`. Annoncé par `'arsenal'` dans `DernierToit.accepte`.
+- **`DernierToit.reprise(niveau)`** (annoncée par `'reprise'`) : rend le jour (entier de 2 à 10) où reprendra une partie lancée au niveau 1 à 4, lu dans `localStorage['dernier-toit-v1']` (`save.reprise[(save.mode || 'in') + niveau]`, comme `repriseCle()`), ou **0** (pas de reprise, jour 1, niveau hors 1 à 4, sauvegarde illisible). N'écrit rien, ne lance rien, marche jeu fermé. Le lobby l'appelle si `typeof DernierToit.reprise === 'function'`.
+- **« Niveau »** : tout texte du joueur dit « Niveau 3 » (écran de fin, alerte du niveau, Guide, texte de victoire) ; les noms du code et le champ `rang` de `opts`, `pret` et `fin` ne changent pas.
+- Test : `node tests/arsenaltest.js`.
+
 ## Côté lobby
 
 Coller `dt-pour-lobby.js` tel quel dans un `<script>` de la page du lobby (le fichier ne contient aucun `<` dans la page qu'il

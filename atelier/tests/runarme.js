@@ -55,9 +55,9 @@ const {chromium}=require('playwright');const path=require('path');const broker=r
  const cl=await G(A,()=>({terre:__g().EL?0:0}));
  ok('salle d\'armes : chaque arme a sa photo encadrée de la couleur de son élément',fr.length>=6&&fr.every(q=>q[1]&&/--ec:#/.test(q[1]))&&fr.find(q=>q[0]==='pistolet')[1].includes('#')&&fr.find(q=>q[0]==='assaut')[1].includes('#8fe6dc'),fr);
  await G(A,()=>{document.getElementById('treeV')&&(document.getElementById('treeV').hidden=true);document.querySelectorAll('.panel,[id$=V]').forEach(e=>{if(e.id==='treeV'||e.id==='tree')e.hidden=true;});});
- await G(A,()=>{document.getElementById('start').hidden=false;__g().lobSync();});
- const fp=await G(A,()=>[...document.querySelectorAll('#sArms button[data-w] img.wpic')].map(i=>i.getAttribute('style')));
- ok('panneau du premier portail : les photos portent la couleur de l\'élément de chaque arme',fp.length>=3&&fp.every(q=>/--ec:#/.test(q)),fp);
+ await G(A,()=>{__g().portailOpen('ile','armes');});
+ const fp=await G(A,()=>[...document.querySelectorAll('#start .pt-slot[data-i]')].map(i=>i.getAttribute('style')));
+ ok('portail de l\'île : chaque place d\'arme porte la couleur de son élément',fp.length>=3&&fp.every(q=>/--c:#/.test(q)),fp);
  await G(A,()=>{document.getElementById('start').hidden=true;});
  // ---------- ce que refuse le réseau ----------
  const bad1=await G(A,()=>{const g=__g(),f=g.armeNet;return['__proto__|feu','pistolet|constructor','pistolet|<b>x</b>','toString|feu','pistolet','pistolet|feu|x',123,null,{a:1},'x'.repeat(40),'pistolet|FEU'].map(v=>f(v));});

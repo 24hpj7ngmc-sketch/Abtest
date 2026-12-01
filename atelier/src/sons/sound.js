@@ -226,6 +226,12 @@ const SND = (() => {
     tick() {
       tone('sine', 880, 660, 0.04, 0.05);
     },
+    // V16.7 : JOUER, plus fort que le « tic » des choix : deux notes qui montent et un petit souffle
+    go() {
+      tone('triangle', 330, 330, 0.12, 0.2);
+      tone('triangle', 495, 660, 0.2, 0.22, { d: 0.07 });
+      noise(0.14, 0.12, 'bandpass', 900, 2400, { d: 0.05 });
+    },
     // un pas, discret : un souffle sourd et un petit coup grave
     step() {
       if (!ok('step', 90)) return;

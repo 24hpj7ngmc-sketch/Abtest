@@ -170,7 +170,7 @@ const fs = require('fs');
       fin.btns.some(x => /^Repartir plus fort/.test(x)),
     JSON.stringify(fin)
   );
-  T("niveaux à l'écran de fin", /Rang 3 · Sylve, Combattant niv\. 4 · Fusil d'assaut niv\. 3 de Nature/.test(fin.p), fin.p);
+  T("niveaux à l'écran de fin", /Niveau 3 · Sylve, Combattant niv\. 4 · Fusil d'assaut niv\. 3 de Nature/.test(fin.p), fin.p);
   recu = await p.evaluate(() => recu);
   const m = recu.find(x => x.dt === 'fin') || {};
   T(

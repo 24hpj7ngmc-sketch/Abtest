@@ -168,17 +168,6 @@ button:focus-visible {
   color: var(--mute);
   line-height: 1.4;
 }
-.cycle {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-  font-weight: 600;
-  font-size: 13px;
-}
-.cycle span {
-  color: var(--mute);
-}
 .grid5 {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -527,10 +516,6 @@ button:focus-visible {
   right: 0;
   bottom: 0;
 }
-#sArms .tchip,
-#dtArms .tchip {
-  touch-action: manipulation;
-}
 .wpic {
   height: 18px;
   width: auto;
@@ -551,48 +536,6 @@ button:focus-visible {
   border-radius: 16px;
 }
 /* la campagne : une colonne par type, le niveau 1 en bas (plus gros), comme sur le dessin de Frédéric */
-.camp .cst {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 4px;
-  align-items: stretch;
-  min-width: 0;
-}
-.camp .cst > b {
-  text-align: center;
-  color: var(--c);
-  font-family: var(--display);
-  font-size: 13px;
-  letter-spacing: 0.04em;
-}
-.camp .tchip {
-  touch-action: manipulation;
-  padding: 4px 6px;
-  text-align: center;
-  border-color: color-mix(in srgb, var(--c) 55%, transparent);
-}
-.camp .tchip[data-l='1'] {
-  padding-block: 9px;
-}
-.camp .tchip.lock {
-  opacity: 0.62;
-  border-style: dashed;
-}
-.camp .tchip.done {
-  color: var(--c);
-}
-.camp .tchip.sel {
-  color: var(--gold);
-  border-color: var(--gold);
-  background: rgba(255, 207, 90, 0.12);
-}
-#dtRangD,
-#sCampD {
-  color: var(--mute);
-  flex: 1;
-  min-width: 180px;
-  text-align: right;
-}
 #netMq,
 #netNm {
   justify-content: flex-start;
@@ -619,34 +562,6 @@ button:focus-visible {
   user-select: text;
   touch-action: auto;
 }
-#sMode,
-#sArms,
-#dtArms {
-  justify-content: flex-start;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-#dtRang .cst {
-  grid-column: 1 / -1;
-}
-#sArms span,
-#dtArms span {
-  color: var(--mute);
-  font-weight: 600;
-}
-#sMode span {
-  color: var(--mute);
-  font-weight: 600;
-}
-#sMode small {
-  color: var(--mute);
-  flex: 1;
-  min-width: 180px;
-}
-#sMode .tchip {
-  touch-action: manipulation;
-}
-
 /* carte en grand à droite, options de la partie à gauche */
 #mapV {
   justify-content: flex-start;
@@ -999,22 +914,6 @@ button:focus-visible {
 /* le choix d'arme n'apparaît que barre d'outils réveillée */
 /* petits écrans (moins de 800 px de large) : boutons du haut un peu plus petits, étiquette au-dessus d'eux */
 
-/* V11.3 : la croix qui ferme un panneau de portail reste en haut, le bouton qui lance la partie reste en bas */
-.row.head {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: var(--panel-solid);
-  padding-block: 4px;
-}
-.fx {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  font-size: 20px;
-  line-height: 1;
-  flex: none;
-}
 .row.go {
   position: sticky;
   bottom: 0;
@@ -1352,4 +1251,240 @@ html:not(.lobby) .ath {
 /* les panneaux du lobby (voiles) passent par-dessus l'écran de jeu, comme l'ancien HUD */
 #stage > .ath {
   z-index: 0;
+}
+
+/* V16.7 : le menu des portails (commun/portail-menu.js pour le cadre, lobby/portail.js pour les pages). Le fond du portail est l'île, sombre et floue ; le reste du style est dans le module. */
+.lobby .veil.pm {
+  background: rgba(5, 18, 25, 0.62);
+}
+.pt-hgrille {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  flex: none;
+}
+.pt-hc {
+  --c: var(--neutre, #a3a3ad);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 5px 3px 5px;
+  border: 2px solid var(--c);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+  font-family: var(--display);
+}
+.pt-hc.cur {
+  box-shadow: 0 0 0 3px var(--gold);
+}
+.pt-hc img {
+  width: 62px;
+  height: 62px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.05);
+}
+.pt-hc b {
+  font: 700 14px var(--display);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.pt-hc small {
+  color: var(--mute);
+  font: 500 11px var(--body);
+  white-space: nowrap;
+}
+.pt-hc em {
+  font-style: normal;
+  color: var(--mute);
+  font: 500 10.5px var(--body);
+}
+.pt-hc.lock {
+  border-color: var(--line);
+}
+.pt-hc.lock img {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+.pt-hc.lock b,
+.pt-hc.lock small {
+  opacity: 0.55;
+}
+.pt-hc svg,
+.pt-arme svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+.pt-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  flex: none;
+}
+.pt-slot {
+  --c: var(--neutre, #a3a3ad);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 2px solid var(--c);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+  text-align: left;
+}
+.pt-slot.cur {
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.pt-slot.vide {
+  border: 2px dashed var(--line);
+  opacity: 0.55;
+}
+.pt-slot i,
+.pt-arme i {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #1b1505;
+  font: 800 12px var(--display);
+  font-style: normal;
+  display: grid;
+  place-items: center;
+}
+.pt-slot span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pt-slot b {
+  font: 700 14px var(--display);
+}
+.pt-slot small {
+  color: var(--c);
+  font: 600 11.5px var(--body);
+}
+.pt-slot.vide small {
+  color: var(--mute);
+}
+.pt-agrille {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  flex: none;
+}
+.pt-arme {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 5px 3px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+}
+.pt-arme.on {
+  border: 2px solid var(--gold);
+  padding: 4px 2px;
+}
+.pt-arme img {
+  height: 26px;
+  max-width: 100%;
+  object-fit: contain;
+}
+.pt-arme b {
+  font: 700 12.5px var(--display);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+.pt-arme small {
+  color: var(--mute);
+  font: 500 10.5px var(--body);
+}
+.pt-arme i {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  width: 19px;
+  height: 19px;
+  font-size: 11px;
+}
+.pt-arme.lock img {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+.pt-arme.lock b,
+.pt-arme.lock small {
+  opacity: 0.55;
+}
+.pt-camp {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px 6px;
+  flex: none;
+}
+.pt-camp b {
+  text-align: center;
+  color: var(--c);
+  font: 700 12.5px var(--display);
+}
+.pt-nv {
+  --c: var(--neutre, #a3a3ad);
+  display: grid;
+  place-items: center;
+  min-height: 27px;
+  padding: 2px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fg);
+  font: 700 12.5px var(--display);
+}
+.pt-nv.fait {
+  border-color: var(--c);
+  color: var(--c);
+}
+.pt-nv:not(.fait):not(.lock) {
+  border-color: var(--c);
+}
+.pt-nv.lock {
+  opacity: 0.35;
+  color: var(--mute);
+}
+.pt-nv.cur {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1b1505;
+}
+.pt-nv svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+.pm-choix svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  margin-right: 4px;
+  vertical-align: -1px;
 }

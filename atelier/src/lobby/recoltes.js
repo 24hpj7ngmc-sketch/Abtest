@@ -112,13 +112,6 @@ function hvSync() {
     if (tx) lobText(h, tx[0], tx[1], '#ffcf5a');
   }
 }
-const prepText = () => {
-  const P = [];
-  if (save.boost) P.push('bourse +' + BOOST_G + ' or');
-  if (save.prep.aff) P.push('affûtage +' + save.prep.aff + ' % de dégâts');
-  if (save.prep.prov) P.push('provisions +' + save.prep.prov + ' PV');
-  return P;
-};
 let upB = null;
 function upOpen(B) {
   upB = B;
