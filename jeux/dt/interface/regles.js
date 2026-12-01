@@ -96,23 +96,26 @@ const CMDS = [
     'Bouger et regarder',
     "Pouce gauche : le joystick, poussé à fond vers l'avant pour sprinter. Pouce droit : glisse sur l'écran pour tourner la tête."
   ],
-  ['Le bouton du coin', "En bas à droite, coupé en deux : Action en bas (tirer, poser, ouvrir, selon l'outil en main), Saut en haut."],
+  [
+    'Le bouton du coin',
+    "En bas à droite, coupé en deux : Action en bas (poser, ouvrir, frapper, selon l'outil en main ; avec le fusil, c'est Viser : tiens-le, l'arme tire toute seule quand le viseur est sur un zombie, et le sniper tire quand tu lâches), Saut en haut. Garde le doigt dessus et fais-le glisser pour bouger la caméra en visant."
+  ],
   [
     'Les petits boutons',
     "Le long de l'arc : Sneak (un appui), Compétence et Ultime (deux appuis rapprochés). Le bouton libre, en bas, change selon la situation : Viser, Améliorer, Renfort…"
   ],
   ["La barre d'outils", "En bas au milieu : elle s'efface quand tu ne t'en sers pas et revient au toucher."],
-  ['La carte', 'En haut à gauche. Touche-la pour la grande carte et les réglages (son, mode de tir, saut auto, abandon).']
+  ['La carte', 'En haut à gauche. Touche-la pour la grande carte et les réglages (son, saut auto, abandon).']
 ];
 // ce qui diffère ici du texte commun (commandes.js, hud.js, carte.js)
 const CMDS_TOIT = [
   [
     'Sur le toit : les boutons',
-    "Action tire, frappe, pose, cloue ou lance, selon l'outil. Le bouton libre sert à Viser (fusil, un appui) et à Retirer une tourelle (marteau, deux appuis) ; Saut devient Grimper, Descendre, Tyrolienne ou Lâcher au bon endroit."
+    "Action frappe, pose, cloue ou lance, selon l'outil ; avec le fusil, c'est Viser (tenu : tir automatique sur cible, le sniper tire au relâcher). Le bouton libre sert à Retirer une tourelle (marteau, deux appuis) ; Saut devient Grimper, Descendre, Tyrolienne ou Lâcher au bon endroit."
   ],
   [
     'Sur le toit : les réglages',
-    "La grande carte règle le son, le tir auto sur cible, la vitesse de la caméra et le mode dev ; elle rouvre ces règles et permet d'abandonner. Pas de saut auto ici."
+    "La grande carte règle le son, la vitesse de la caméra et le mode dev ; elle rouvre ces règles et permet d'abandonner. Pas de saut auto ici."
   ]
 ];
 // les gains du lobby (c'est le lobby qui les paie, d'après le message « fin » : voir LOBBY.md) : à tenir à jour avec lui

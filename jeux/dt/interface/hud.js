@@ -278,9 +278,9 @@ function uiTick(dt) {
   // Action et bouton libre selon l'outil en main
   if (tool === 'fusil') {
     const arme = weapOf(S);
-    // plus de bouton Viser : on glisse le doigt hors du coin pendant Tir ; le Sniper tire au relâcher
-    if (arme.scope) padSet('Tir', 'relâche', '', '', '', false, 'Sniper', 'relâche Tir pour tirer · glisse hors du coin pour viser');
-    else padSet('Tir', autoOn ? 'auto' : '', '', '', '', false);
+    // V6.7 : le gros bouton est « Viser » (le module l'étiquette) : tenu, l'arme tire seule sur une cible ; le Sniper tire au relâcher
+    if (arme.scope) padSet('Viser', 'relâche', '', '', '', false, 'Sniper', 'garde Viser, lâche pour tirer');
+    else padSet('Viser', autoOn && ath.visee ? 'auto' : '', '', '', '', false);
   } else if (tool === 'masse') {
     padSet('Frapper', '', '', '', '', false, 'Masse', 'casse les cloisons');
   } else if (tool === 'marteau') {
@@ -465,7 +465,7 @@ function edgeTick() {
     el.style.right = ecart < 0 ? '250px' : '';
   }
 }
-// le réticule devient rouge quand un zombie est dans l'axe (et tire tout seul si « tir auto sur cible ») ; les murs arrêtent la vue
+// le réticule devient rouge quand un zombie est dans l'axe (et l'arme tire toute seule si on vise) ; les murs arrêtent la vue
 function onTarget() {
   const p = S.p,
     dir = viewDir(p),

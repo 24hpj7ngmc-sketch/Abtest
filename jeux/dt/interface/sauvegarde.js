@@ -14,7 +14,7 @@ const $ = id => document.getElementById(id);
 //   best / bestF (meilleur jour « Ils arrivent » / « Ils s'échappent »), bestEnd (meilleur jour sans fin),
 //   runs / runsOut (parties lancées, dont en mode fuite), kills, won (sauvetages), endlessRun (la partie en cours est sans fin),
 //   mode ('in' | 'out'), hero, weap (arme), stage ('eau1'…, niveau de campagne choisi), camp (plus haut niveau fini par type),
-//   réglages : snd (son), auto (tir auto sur cible), sens (vitesse de la caméra), dev (mode dev), fps (images/s affichées),
+//   réglages : snd (son), sens (vitesse de la caméra), dev (mode dev), fps (images/s affichées),
 //   devOpt (options du panneau DEV : vol libre, invincible, vitesse, jours auto) ;
 //   reprise (V5.9 : le jour où reprendre, par mode et rang du lobby : { out1: 4 }), raccourciRendu (V5.9 : l'argent du Raccourci rendu, à annoncer une fois).
 const SAVEK = 'dernier-toit-v1';
@@ -36,7 +36,6 @@ save = Object.assign(
     kills: 0,
     won: 0,
     snd: true,
-    auto: true,
     sens: 1,
     dev: false,
     bestEnd: 0
@@ -44,6 +43,8 @@ save = Object.assign(
   save
 );
 save.lv.root = 1;
+// V6.7 : le réglage « Tir auto sur cible » est retiré (le tir auto se fait en visant) ; une vieille sauvegarde qui l'a le perd
+delete save.auto;
 // V4.7 : l'escalade devient offerte et la tyrolienne se débloque à sa place ; qui avait payé l'Escalade garde la Tyrolienne
 // (même prix, 120 $), et le niveau 2 (264 $) lui est rendu
 if (save.lv.m_grimpe) {
@@ -93,7 +94,7 @@ function setTxt(id, sel, texte) {
 let fireQ = 0;
 // S : la partie en cours (créée par les règles, newRun) ; running : la partie tourne (faux au menu, dans l'arbre, à la fin)
 // tool : outil en main ; ptype : type de tourelle choisi au marteau ; aimSlot / aimDoor : emplacement / porte visés au marteau (−1 = aucun)
-// ads : visée (celle du module ATH : le doigt glissé hors du coin pendant Tir) ; firing : Tir tenu
+// ads : visée (celle du module ATH : Viser tenu) ; firing : action tenue (masse, outils ; jamais au fusil)
 // autoOn / autoT : un zombie est dans l'axe (tir auto), revu toutes les 0,08 s ; bob / bobT : balancement de la marche
 // hurtV / lastHp : voile rouge des coups reçus ; godMode : invincible (outil DEV)
 let S = null,

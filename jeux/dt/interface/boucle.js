@@ -54,7 +54,8 @@ function frame(now) {
       ath.accroupiOn(false);
     }
     ath.joyEtat(sprinte);
-    // tir : tenu (bouton ou F), ou tir auto sur cible (réglage, pas au sniper)
+    // tir (V6.7) : une arme qui vise tire toute seule pendant la visée (Viser tenu), tant que le viseur est sur un zombie (à portée de l'arme) ;
+    // jamais par le bouton seul. La masse et les outils restent tenus (bouton ou F)
     const arme = weapOf(S),
       sniper = tool === 'fusil' && !!arme.scope;
     autoT -= dt;
@@ -63,9 +64,9 @@ function frame(now) {
       autoOn = tool === 'fusil' && !sniper && onTarget();
     }
     const tenu = firing || !!keys['f'];
-    let fire = tool === 'fusil' && !sniper && (tenu || (save.auto && autoOn));
+    let fire = tool === 'fusil' && !sniper && ath.visee && autoOn;
     // sniper : Tir tenu n'ouvre rien ; au relâcher le coup est demandé (fireQ, par athTir) et part dès que l'arme est prête (0,9 s au plus) ;
-    // si la visée était active (doigt glissé hors du coin), la lunette reste ouverte le temps du coup, puis se referme (ath.finVisee)
+    // si la visée était active (Viser tenu), la lunette reste ouverte le temps du coup, puis se referme (ath.finVisee)
     if (sniper) {
       if (fireQ && performance.now() - fireQ > 900) {
         fireQ = 0;

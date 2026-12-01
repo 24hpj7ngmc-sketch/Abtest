@@ -49,7 +49,6 @@ const SEUIL = 8,
       stage: 'eau1',
       camp: { feu: 1 },
       snd: true,
-      auto: true,
       sens: 1,
       dev: false,
       fps: false
@@ -86,11 +85,7 @@ const SEUIL = 8,
       max = 0;
     const diff = Buffer.alloc(a.data.length);
     for (let i = 0; i < a.data.length; i += 4) {
-      const d = Math.max(
-        Math.abs(a.data[i] - c.data[i]),
-        Math.abs(a.data[i + 1] - c.data[i + 1]),
-        Math.abs(a.data[i + 2] - c.data[i + 2])
-      );
+      const d = Math.max(Math.abs(a.data[i] - c.data[i]), Math.abs(a.data[i + 1] - c.data[i + 1]), Math.abs(a.data[i + 2] - c.data[i + 2]));
       if (d > max) max = d;
       const grisé = (a.data[i] + a.data[i + 1] + a.data[i + 2]) / 9;
       if (d > SEUIL) {
