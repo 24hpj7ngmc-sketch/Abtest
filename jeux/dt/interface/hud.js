@@ -199,17 +199,15 @@ function athEcran(dt, phase, dedans) {
   if (alliesT <= 0) {
     alliesT = 0.25;
     // V6.4 : la couleur de chaque allié est celle de la mini-carte et des pseudos (une couleur par joueur si deux ont le même héros)
-    const col = MULTI.actif ? multiCouleurs() : {};
+    const col = multiCouleurs();
     ath.allies(
-      MULTI.actif
-        ? joueursDistants().map(j => ({
-            id: j.id,
-            nom: j.nom,
-            hp: j.hp,
-            max: 100,
-            couleur: col[j.id] || (HEROS[j.heros] ? HEROS[j.heros].c : '#cfe')
-          }))
-        : []
+      joueursDistants().map(j => ({
+        id: j.id,
+        nom: j.nom,
+        hp: j.hp,
+        max: 100,
+        couleur: col[j.id] || (HEROS[j.heros] ? HEROS[j.heros].c : '#cfe')
+      }))
     );
   }
   ath.dev(!!save.dev && running && !ov(), null);

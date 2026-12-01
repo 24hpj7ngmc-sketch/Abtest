@@ -160,6 +160,7 @@ function drawMap(g, partie, taille, rayon, full) {
   g.restore();
 }
 // (toucher la mini-carte ouvre la grande : sur.minicarte du modèle commun ATH, hud.js)
+let verTaps = [];
 // la grande carte : la partie est en pause tant qu'elle est ouverte (voir ov)
 function openMap() {
   $('mapV').hidden = false;
@@ -181,6 +182,25 @@ function mapDraw() {
     opts.appendChild(btn);
   };
   opts.innerHTML = '<h2>Carte et réglages</h2>';
+  // V6.5 : le numéro de version : 5 touches rapides (4 s) = le lobby débloque ou cache le mode dev (secret : aucun message ici)
+  if (LOBBY && window.parent !== window) {
+    const v = document.createElement('button');
+    v.className = 'verb';
+    v.id = 'mapVer';
+    v.type = 'button';
+    v.textContent = document.title.replace(/^.*\. /, '');
+    v.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      const t = performance.now();
+      verTaps = verTaps.filter(x => t - x < 4000);
+      verTaps.push(t);
+      if (verTaps.length < 5) return;
+      verTaps = [];
+      versLobby({ dt: 'dev' });
+    });
+    opts.appendChild(v);
+  }
   bouton('Son : <b>' + (save.snd !== false ? 'oui' : 'non') + '</b>', () => {
     save.snd = save.snd === false;
     SND.set(save.snd);

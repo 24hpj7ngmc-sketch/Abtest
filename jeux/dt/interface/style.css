@@ -976,3 +976,17 @@ button {
   background: #3fa9ff;
   opacity: 0.85;
 }
+#mapOpt .verb {
+  min-height: 44px;
+  flex: none;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.5);
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}

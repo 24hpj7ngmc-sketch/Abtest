@@ -111,6 +111,7 @@ function drawDev() {
     B('pup', 'Faire tomber les 6 bonus') +
     B('b2', 'Faire venir un boss moyen') +
     B('b3', 'Faire venir le Big Boss') +
+    B('faux', 'Faux coéquipier : ' + (FK.on ? 'oui' : 'non'), FK.on) +
     B('botp', 'Bot joueur : + (' + (dev.bots | 0) + '/4)', dev.bots > 0) +
     B('botm', 'Bot joueur : −') +
     B('botb', 'Les bots bâtissent : ' + (dev.botBuild === false ? 'non' : 'oui'), dev.botBuild !== false) +
@@ -128,7 +129,10 @@ function drawDev() {
             return;
           }
           if (!sim) return;
-          if (a === 'speed') dev.speed = dev.speed === 1 ? 2 : dev.speed === 2 ? 4 : 1;
+          if (a === 'faux') {
+            FK.on = !FK.on;
+            FK.f = null;
+          } else if (a === 'speed') dev.speed = dev.speed === 1 ? 2 : dev.speed === 2 ? 4 : 1;
           else if (a === 'auto') dev.auto = !dev.auto;
           else if (a === 'god') {
             dev.god = !dev.god;

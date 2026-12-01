@@ -1679,3 +1679,17 @@ button:focus-visible {
   width: 18px;
   height: 18px;
 }
+#mapOpt .verb {
+  min-height: 44px;
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--mute, #8aa);
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}

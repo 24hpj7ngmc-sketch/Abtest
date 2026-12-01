@@ -123,7 +123,7 @@ const fs = require('fs');
     }, o);
   const H = 19.4;
 
-  // ---- seul : pas de bouton Ping ; le saut auto est actif par défaut (opts.sautAuto absent), coupé par opts.sautAuto = false
+  // ---- seul : le bouton Ping est là (V6.5) ; le saut auto est actif par défaut (opts.sautAuto absent), coupé par opts.sautAuto = false
   const hmax = async (f, ms) => {
     await f.evaluate(() => {
       window.__hmax = 0;
@@ -149,7 +149,7 @@ const fs = require('fs');
   await lob.A.evaluate(() => lance({ heros: 'feu', arme: 'fusil' }));
   let seul = await jeu('A');
   await p.waitForTimeout(600);
-  T('seul : pas de bouton Ping', await seul.evaluate(() => document.getElementById('bPing').hidden === true));
+  T('seul (V6.5) : le bouton Ping est là', await seul.evaluate(() => document.getElementById('bPing').hidden === false));
   T('seul : saut auto actif par défaut (opts.sautAuto absent)', await seul.evaluate(() => sautAutoOn === true));
   await seul.evaluate(H => {
     Object.assign(S.p, { x: -7.3, z: 6.2, y: H, yaw: Math.PI, pitch: 0, vx: 0, vz: 0 });

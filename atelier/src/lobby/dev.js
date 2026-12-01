@@ -9,6 +9,7 @@ function ldevDraw() {
     B('fly', 'Vol libre : ' + (dev.fly ? 'oui' : 'non'), dev.fly) +
     B('fast', 'Vitesse ×3 : ' + (ldev.fast ? 'oui' : 'non'), ldev.fast) +
     B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
+    B('faux', 'Faux coéquipier : ' + (LN.faux ? 'oui' : 'non'), LN.faux) +
     B('hv', 'Remplir les récoltes') +
     B('gold', '+1000 or céleste') +
     B('ren', '+200 renom') +
@@ -38,6 +39,7 @@ function ldevDraw() {
             dev.fly = !dev.fly;
             devKeep();
           } else if (a === 'fast' || a === 'clip') ldev[a] = !ldev[a];
+          else if (a === 'faux') LN.faux = !LN.faux;
           else if (a === 'hv') {
             for (const k in HV) {
               const o = hvB(k);
@@ -100,6 +102,7 @@ function ldevDraw() {
           else if (a === 'off') {
             save.dev = false;
             ldev.fast = ldev.clip = false;
+            LN.faux = false;
             $('lDevP').hidden = true;
           }
           persist();

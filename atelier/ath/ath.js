@@ -1288,5 +1288,52 @@ const ATH = (() => {
     };
     return A;
   }
-  return { creer, fit, dessineJoueurs, PINGS };
+  // ---------- le faux coéquipier du DEV (V15.3) : de quoi tester pseudos, cartes et pings sans second joueur ----------
+  // ATH.fauxCoeq(graine) rend { nom, pas(dt, mx, mz), ping(dt) } ; il ne touche à rien d'autre et n'utilise pas le hasard du jeu (générateur à lui).
+  //   pas(dt, mx, mz) : mx, mz = ma place (mètres, plan du sol) ; rend { x, z, dx, dz } : sa place et sa direction (vecteur unitaire).
+  //   Il tourne autour de moi à 10 à 40 m, et s'éloigne parfois vers 80 m. ping(dt) : tous les ~8 s { t, x, z, aide } (t : type à tour de rôle, (x, z) :
+  //   le point, « aide » = sa place ; sinon 20 m devant lui), sinon null.
+  function fauxCoeq(graine) {
+    let s = (graine || 7) >>> 0 || 7;
+    const rnd = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296,
+      ORDRE = ['danger', 'aide', 'attaque', 'ici', 'repli', 'arrive'];
+    const f = { nom: 'Léa (faux)', x: 0, z: 0, dx: 0, dz: -1, r: 20, a: 0, tR: 0, tP: 3, n: 0, init: false };
+    f.pas = (dt, mx, mz) => {
+      if (!f.init) {
+        f.init = true;
+        f.a = rnd() * 6.283;
+        f.x = mx + Math.cos(f.a) * 15;
+        f.z = mz + Math.sin(f.a) * 15;
+      }
+      f.tR -= dt;
+      if (f.tR <= 0) {
+        f.r = rnd() < 0.25 ? 70 + rnd() * 12 : 10 + rnd() * 30;
+        f.tR = f.r > 60 ? 16 : 6 + rnd() * 6; // une sortie vers 80 m dure assez pour y arriver
+        f.a += (rnd() - 0.5) * 3;
+      }
+      const cx = mx + Math.cos(f.a) * f.r,
+        cz = mz + Math.sin(f.a) * f.r,
+        vx = cx - f.x,
+        vz = cz - f.z,
+        d = Math.hypot(vx, vz);
+      if (d > 0.3) {
+        const k = Math.min(d, 5 * Math.min(dt, 0.1)) / d;
+        f.x += vx * k;
+        f.z += vz * k;
+        f.dx = vx / d;
+        f.dz = vz / d;
+      }
+      return { x: f.x, z: f.z, dx: f.dx, dz: f.dz };
+    };
+    f.ping = dt => {
+      f.tP -= dt;
+      if (f.tP > 0) return null;
+      f.tP = 8;
+      const t = ORDRE[f.n++ % ORDRE.length],
+        aide = t === 'aide';
+      return { t, aide, x: aide ? f.x : f.x + f.dx * 20, z: aide ? f.z : f.z + f.dz * 20 };
+    };
+    return f;
+  }
+  return { creer, fit, dessineJoueurs, PINGS, fauxCoeq };
 })();

@@ -34,10 +34,17 @@ const path = require('path');
     await G(() => document.querySelector('#mapOpt [data-a=close]').click());
     await W(100);
   };
-  const touche = n =>
-    G(k => {
-      for (let i = 0; i < k; i++) document.getElementById('mapVer').click();
-    }, n);
+  // V15.3 : de vrais touchers (écran tactile simulé iPhone), sur le centre de la zone « numéro de version »
+  const touche = async n => {
+    for (let i = 0; i < n; i++) {
+      const r = await G(() => {
+        const b = document.getElementById('mapVer').getBoundingClientRect();
+        return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+      });
+      await p.touchscreen.tap(r.x, r.y);
+      await W(60);
+    }
+  };
   const vu = () =>
     G(() => ({
       devm: !!document.querySelector('#mapOpt [data-a=devm]'),
@@ -66,20 +73,40 @@ const path = require('path');
     r
   );
   await touche(4);
-  await W(3300);
+  await W(4300);
   await touche(1);
   r = await vu();
-  ok('4 touches, une pause de plus de 3 s, puis 1 : pas débloqué', !r.ok && !r.devm, r);
+  ok('4 touches, une pause de plus de 4 s, puis 1 : pas débloqué', !r.ok && !r.devm, r);
+  const zone = await G(() => {
+    const b = document.getElementById('mapVer'),
+      r = b.getBoundingClientRect();
+    return { h: r.height, ta: getComputedStyle(b).touchAction };
+  });
+  ok(
+    'la zone du numéro de version fait au moins 44 px, touch-action: manipulation',
+    zone.h >= 44 && zone.ta === 'manipulation',
+    zone
+  );
+  await G(() => {
+    window.__toasts = [];
+    new MutationObserver(() => window.__toasts.push(document.body.innerText.length)).observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+  });
   await touche(5);
   await W(150);
   r = await vu();
   ok('5 touches rapides : « Mode dev » apparaît, devOk posé', r.ok && r.devm, r);
-  ok('un toast « Mode dev débloqué »', /Mode dev débloqué/.test(await G(() => document.body.innerText)), r.toast);
+  ok(
+    'aucun message (« débloqué », « encore… ») : le secret reste secret',
+    !/débloqué|encore \d|Mode dev caché/.test(await G(() => document.body.innerText))
+  );
+  ok('le bouton DEV est apparu sous la mini-carte', await G(() => !document.getElementById('bDev').hidden));
   ok('le déverrouillage est gardé dans la sauvegarde', (await sauve()).devOk === true);
-  await G(() => document.querySelector('#mapOpt [data-a=devm]').click());
-  await W(150);
   r = await vu();
-  ok('« Mode dev » allume le mode dev, « Outils dev » apparaît', r.on && r.dev, r);
+  ok('débloquer allume aussi le mode dev, « Outils dev » apparaît', r.on && r.dev, r);
   const co = await G(() => ({ i: __g().ileOpts('feu') }));
   ok('L’Île reçoit dev et devOk', co.i.dev === true && co.i.devOk === true, { dev: co.i.dev, devOk: co.i.devOk });
   await touche(5);

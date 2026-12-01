@@ -158,6 +158,7 @@ function ileSos(on) {
 // les réglages changés en partie (mode de tir, saut auto, options du mode dev, tutoriel fini) : le lobby les garde
 function ileRegl(m) {
   if (!m || typeof m !== 'object') return;
+  if (m.devBascule === true) devBascule();
   if (typeof m.fire === 'string' && FM[m.fire]) save.fire = m.fire;
   if (typeof m.aj === 'boolean') save.aj = m.aj;
   if (m.tuto === true) save.tuto = 1;

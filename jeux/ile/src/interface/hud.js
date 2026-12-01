@@ -268,7 +268,8 @@ function athEcran(now) {
       couleur: elc(elOf(o))
     });
   }
-  ath.allies(running && net.n > 1 ? L : []);
+  if (FK.o) L.push({ id: 'faux', nom: FK.o.nm, hp: FK.o.vp, max: 100, couleur: elc(elOf(FK.o)) });
+  ath.allies(running && (net.n > 1 || FK.o) ? L : []);
   ath.dev(running && save.dev, null);
 }
 function athBoutons() {

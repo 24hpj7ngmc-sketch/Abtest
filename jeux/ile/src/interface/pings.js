@@ -10,6 +10,55 @@ const nmNet = v =>
     .replace(/[\u0000-\u001f<>]/g, '')
     .trim()
     .slice(0, 16);
+// V3.6 : le faux coéquipier du menu DEV (FK.on) : un pair de plus pour l'écran seulement (pseudo, cartes, alliés, pings par pgRecu comme s'ils venaient du réseau) ;
+// il n'est pas dans sim.others : jamais sur le réseau, ni dans les règles (dégâts, bourses, vagues)
+const FK = { on: false, f: null, o: null, t: 0, n: 0 };
+function fauxTick(now) {
+  if (!running || !sim || !save.dev) FK.on = false;
+  if (!FK.on) {
+    if (FK.o) PG.list = PG.list.filter(o => o.auteur !== 'faux');
+    FK.f = FK.o = null;
+    FK.n = 0;
+    delete PG.last.faux;
+    return;
+  }
+  const dt = FK.f ? Math.min(0.1, Math.max(0, (now - FK.t) / 1000)) : 0,
+    h = sim.hero;
+  FK.t = now;
+  if (!FK.f) FK.f = ATH.fauxCoeq(11);
+  const q = FK.f.pas(dt, h.x, h.z),
+    lim = R_ISLE - 2,
+    cl = (x, z) => {
+      const r = Math.hypot(x, z);
+      return r > lim ? [(x * lim) / r, (z * lim) / r] : [x, z];
+    },
+    [x, z] = cl(q.x, q.z);
+  FK.o = {
+    id: 'faux',
+    nm: FK.f.nom,
+    el: h.el === 'eau' ? 'feu' : 'eau',
+    x,
+    y: topAt(sim, x, z),
+    z,
+    yaw: Math.atan2(-q.dx, -q.dz),
+    vp: 100
+  };
+  const g = FK.f.ping(dt);
+  if (g) {
+    const [px, pz] = cl(g.x, g.z);
+    pgRecu(
+      'faux',
+      {
+        n: ++FK.n,
+        t: g.t,
+        x: Math.round(px * 10) / 10,
+        y: Math.round(topAt(sim, px, pz) * 10) / 10,
+        z: Math.round(pz * 10) / 10
+      },
+      FK.o
+    );
+  }
+}
 // les vrais joueurs (pas les bots) qui sont avec moi dans la partie
 const autresJoueurs = () => Object.keys(sim.others).filter(k => !sim.others[k].bot);
 // le point que vise le viseur : le sol, un mur ou une défense sur 60 m, sinon un point à 40 m devant ; « Aide » : ma position
@@ -35,7 +84,7 @@ function pingPoint(type) {
 }
 // l'ATH a décidé d'envoyer un ping (toucher : Ici ; roue : les autres)
 function pingEnvoi(type) {
-  if (!running || net.n < 2 || !ATH.PINGS[type]) return;
+  if (!running || !ATH.PINGS[type]) return; // V3.6 : seul aussi, le ping s'affiche chez moi (rien ne part : PG.cur n'est publié qu'à plusieurs)
   const p = pingPoint(type).map(v => Math.round(v * 10) / 10),
     now = performance.now();
   PG.n++;
@@ -97,6 +146,8 @@ function joueursListe() {
       yaw: o.yaw
     });
   }
+  if (FK.o)
+    L.push({ id: 'faux', nom: FK.o.nm, couleur: elc(elOf(FK.o)), x: FK.o.x, y: FK.o.y, z: FK.o.z, yaw: FK.o.yaw });
   const n = {};
   for (const q of L) n[q.couleur] = (n[q.couleur] || 0) + 1;
   L.forEach((q, i) => {
@@ -134,7 +185,8 @@ function multiAth(now) {
     PG.out = 0;
     PG.cur = null;
   }
-  const on = !!running && !!sim && net.n > 1 && autresJoueurs().length > 0;
+  fauxTick(now);
+  const on = !!running && !!sim; // V3.6 : le bouton Ping est là même seul
   ath.multi(on);
   if (!on) {
     ath.pseudos([]);

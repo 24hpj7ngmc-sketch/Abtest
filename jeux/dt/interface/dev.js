@@ -83,6 +83,14 @@ function devBuild() {
     });
     panneau.appendChild(btn);
   };
+  bouton(
+    'Faux coéquipier : <b>' + (FAUX.on ? 'oui' : 'non') + '</b>',
+    () => {
+      FAUX.on = !FAUX.on;
+      FAUX.f = null;
+    },
+    FAUX.on
+  );
   bouton('Vol libre : <b>' + (devO.fly ? 'oui' : 'non') + '</b> <small>(ou 2 × Saut)</small>', toggleFly, devO.fly);
   bouton(
     'Invincible : <b>' + (devO.god ? 'oui' : 'non') + '</b>',

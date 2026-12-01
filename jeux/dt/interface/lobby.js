@@ -148,4 +148,12 @@ function lobbyFin(won) {
 window.addEventListener('message', e => {
   const m = e.data;
   if (LOBBY && m && m.dt === 'encoche' && e.source === window.parent) lobbyEncoche(m);
+  // V6.5 : le lobby dit l'état du mode dev (débloqué ou caché par les 5 touches sur le numéro de version, d'ici ou de sa carte)
+  if (LOBBY && m && m.dt === 'dev' && e.source === window.parent) {
+    LOBBY.devOk = m.v === true;
+    save.dev = m.v === true;
+    if (!save.dev) FAUX.on = false;
+    store();
+    if (!$('mapV').hidden) mapDraw();
+  }
 });

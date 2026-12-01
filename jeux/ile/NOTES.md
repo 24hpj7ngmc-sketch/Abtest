@@ -1,4 +1,4 @@
-# L'Île des Cinq — notes de travail (V3.5)
+# L'Île des Cinq — notes de travail (V3.6)
 
 Fiche courte, à lire en 5 minutes. Tout l'historique (ce qui a été demandé et fait, version par version, avec les mesures et les « non vérifié ») est dans `HISTORIQUE.md`. Le contrat avec le lobby est dans `LOBBY.md`. Le détail fichier par fichier du code est dans `src/LISEZMOI.md`.
 
@@ -31,6 +31,7 @@ Tout se lance **depuis `jeux/ile/`**. Environnement : `export NODE_PATH=/opt/npm
 - **Règles inchangées ?** `tests/sim-ref.out` doit sortir identique. À refaire (`node $ILE_TMP/sim_new.js > tests/sim-ref.out` après `python3 outils/simbal.py`) seulement quand un changement de règles est voulu, et le dire dans `HISTORIQUE.md`.
 - Livrer une version : monter `VERSION`, `./tout.sh` à 0 raté, mettre à jour `LOBBY.md` si le contrat a bougé et ces notes, pousser sur `main` (règle du projet), puis prévenir que le lobby doit recoller `ile-pour-lobby.js` (et `LOBBY.md`) dans `atelier/ile/`.
 
+- **V3.6** : le bouton Ping est là même seul ; « Outils dev » a « Faux coéquipier » (`FK`, `pings.js` : écran seulement, pas dans `sim.others`) ; réglages de la carte : numéro de version, 5 touches en 4 s = déblocage du mode dev par le lobby (messages `reglages.devBascule` / `ile:'dev'`), sans message affiché. Test : `tests/runfaux.js`.
 - **V3.5** (multi agréable, phase 2) : pseudos des autres joueurs toujours affichés (`ATH.pseudos`, étiquette 3D retirée sauf pour les bots), joueurs démarqués sur la mini-carte et la grande carte (`ATH.dessineJoueurs`), pings (`ath.multi`, `sur.ping`, `ath.pings` ; champ `pg` dans l'état multi, voir `LOBBY.md`), tout dans `src/interface/pings.js`. Déplacement commun : `src/interface/marche.js` (copie de `atelier/commun/marche.js`, en tête du bloc `@sim` car les règles s'en servent) ; vitesses, gravité, saut, œil de `heroStep` et sprint / saut auto de `boucle.js` passent par `MARCHE` (mêmes chiffres : `sim-ref.out` inchangé). Saut auto **activé par défaut** (`opts.sautAuto`, sinon `reglages.aj`, sinon oui). Test : `tests/runmultiping.js` (deux téléphones simulés).
 - **V3.4** : les options de la partie n'ont plus « Boutique du marchand », « Marchand d'esclaves » ni « Règles du jeu » (ils restent dans la barre du haut et la vue du ciel). Les « Outils dev » n'apparaissent que si le lobby envoie `dev` vrai, ce qu'il ne fait qu'après le déverrouillage (5 touches sur le numéro de version, lobby V15.0). Test : `tests/runjeu.js`.
 

@@ -1,4 +1,4 @@
-# Dernier Toit — fiche de reprise (V6.4, 30/11/2026)
+# Dernier Toit — fiche de reprise (V6.5, 01/12/2026)
 
 À lire en 5 minutes. L'historique version par version, les décisions anciennes et les vieux contrats sont dans `HISTORIQUE.md`. Plan des dossiers : `ARCHITECTURE.md` ; contrat avec le lobby : `LOBBY.md` ; multi : `MULTI.md` ; guides par dossier : `regles/`, `affichage/`, `interface/` `LISEZMOI.md`.
 
@@ -48,6 +48,9 @@ Tower defense à la 1re personne, joué sur iPhone (paysage, 966 × 366 dans l'a
 - **Saut auto** : `opts.sautAuto` (absent = oui ; la page seule = oui ; `sautAutoOn` dans `lobby.js`, passé aux règles dans `inp.sautAuto`). Il saute devant une caisse ou une marche de 0,3 à 1,1 m (climatiseur, comptoir) ; pas devant ce que le saut ne franchit pas (cabanon, réservoir), pas accroupi, pas à l'arrêt.
 - **Pseudos, pings, joueurs démarqués** (module commun ATH) : `multiEcran()` (`multi.js`, appelé après `gfxFrame`) donne `ath.pseudos`, `ath.pings`, `ath.multi` ; `drawMap` (`carte.js`) appelle `ATH.dessineJoueurs` (moi en flèche blanche, les autres à leur couleur avec leur initiale, pings) sur la mini-carte ET la grande ; couleur : celle du héros, une couleur par joueur si deux ont le même héros (`multiCouleurs`, comme `lobJoueurs`) ; l'étiquette 3D des autres est cachée. Ping : `sur.ping(type)` → `multiPing` → point visé (`multiPingPoint` : rayon de 60 m sur murs, caisses, tourelles, sol ; vide : 40 m devant ; Aide : ma position) → état publié `p.pg = { n, t, x, y, z }` (7 s), lu chez les autres par `etatPropre` / `multiPingRecu` (type connu, nombres finis < 2000, 12 au plus). Tests : `tests/deplacement.js`, `tests/multiagreable.js` (dans la série rapide).
 - Empreinte : le déplacement sans élan change à peine la trajectoire le long des murs (jusqu'à 7 cm pour Volt) : tués, fuyards, ville, argent, vie et événements sont identiques ; seuls le résumé des zombies (4 parties) et le x de Volt changent, référence refaite dans un commit à part.
+
+## V6.5 (ping seul, faux coéquipier, déblocage du DEV)
+- Le bouton Ping est là même seul. Menu dev : « Faux coéquipier » (`FAUX`, `interface/multi.js`, dans `joueursDistants()` : écran seulement, hors `MULTI.pairs`, borné au toit). Carte et réglages : numéro de version, 5 touches en 4 s = le lobby débloque le mode dev (`{ dt: 'dev' }` / `DernierToit.dev(v)`), sans message affiché. Test : `tests/faux.js`.
 
 ## Jamais vérifié
 Le vrai three.js r128 sur iPhone et la fluidité avec 1 500 zombies ; la sensation de jeu réelle (immeuble rectangle, équilibre des tourelles, saut du toit un peu plus long qu'avant : 0,84 s en l'air au lieu de 0,72) ; le multi sur un vrai réseau entre deux téléphones ; les sons à l'oreille ; itch.io (iframe dans iframe).

@@ -51,10 +51,10 @@ const {chromium}=require('playwright');const path=require('path');
  ok('après 7 s : les pings ont disparu chez Bob ('+JSON.stringify(fin)+') et l’état d’Ana n’en porte plus ('+JSON.stringify(af)+')',fin.l===0&&fin.mk===0&&af.cur===null&&(af.pg===undefined||af.pg===null));
  override={n:5,t:'attaque',x:5,y:0,z:5};await B.waitForTimeout(500);override=undefined;
  {const L=await B.evaluate(()=>({l:__g().PG.list,last:__g().PG.last}));ok('contrôle : un ping bien formé est accepté '+JSON.stringify(L),L.l.some(o=>o.type==='attaque'&&o.x===5));}
- // 6. un ping ne part pas seul (pas d'autre joueur) et le bouton est caché
+ // 6. (V3.6) seul : le bouton Ping reste là et le ping s'affiche chez moi (il ne part nulle part : plus d'autre joueur)
  aLa=false;await A.context().close();await B.waitForTimeout(4500);
- const solo=await B.evaluate(()=>{const g=__g();g.pingEnvoi('ici');return {n:g.net.n,pg:g.PG.cur,btn:getComputedStyle(document.getElementById('bPing')).display};});
- ok('seul : pas de ping envoyé et bouton Ping caché ('+JSON.stringify(solo)+')',solo.n===1&&solo.pg===null&&solo.btn==='none');
+ const solo=await B.evaluate(()=>{const g=__g();g.pingEnvoi('ici');return {n:g.net.n,loc:g.PG.list.filter(o=>o.auteur==='moi'&&o.type==='ici').length,btn:getComputedStyle(document.getElementById('bPing')).display};});
+ ok('seul : bouton Ping visible, mon ping s’affiche chez moi ('+JSON.stringify(solo)+')',solo.n===1&&solo.loc===1&&solo.btn!=='none');
  go=false;await facteur;
  // 7. déplacement commun : mêmes vitesses qu'avant (marche 9, sprint 14,5, accroupi 4), saut 9,2
  const vit=await B.evaluate(()=>{const g=__g(),h=g.sim.hero,r={};const run=(inp)=>{h.x=0;h.z=30;h.yaw=0;h.y=0;h.vy=0;h.m.hSpd=0;h.m.hSprint=0;for(let i=0;i<20;i++)g.heroStep(g.sim,h,Object.assign({f:1,r:0,fire:false,jump:false,sneak:false,sprint:false},inp),0.05,true);return Math.abs(h.z-30);};

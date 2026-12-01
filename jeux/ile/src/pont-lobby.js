@@ -143,6 +143,7 @@ const IleDesCinq = (() => {
     tables: TABLES,
     ouvrir,
     fermer,
+    dev: v => vers({ ile: 'dev', v: v === true }),
     pairs: (liste, moi) => vers({ ile: 'pairs', liste, moi }),
     paie: lignes => vers({ ile: 'paie', lignes }),
     page,

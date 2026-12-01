@@ -5,6 +5,6 @@
 prettier --check "src/**/*.js" src/page/style.css >/dev/null 2>&1 && echo "mise en forme : bonne" || echo "mise en forme : À REFAIRE (prettier --write \"src/**/*.js\" src/page/style.css)"
 outils/communs.sh --verifie | tail -3
 python3 outils/lintcom.py | tail -3
-printf "%s\n" runtables runarm runcamp runpanneau runroles runguide runath runtoit runile rundeblocage rundevok | xargs -P 4 -n 1 sh outils/un-test.sh
+printf "%s\n" runtables runarm runcamp runpanneau runroles runguide runath runtoit runile rundeblocage rundevok runfaux | xargs -P 4 -n 1 sh outils/un-test.sh
 sh outils/un-test.sh runmulti   # le multi de base (deux téléphones simulés), seul : ses délais de réseau ratent quand la machine est chargée
 sh outils/un-test.sh runmultiok   # le multi agréable (pseudos, pings, mini-carte, saut auto), seul aussi

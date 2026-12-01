@@ -195,7 +195,9 @@ function toitGo(el) {
         TR.pret = true;
       },
       fin: toitFin,
-      retour: toitBack
+      retour: toitBack,
+      // V15.3 : les 5 touches sur le numéro de version, faites dans les réglages de la carte du jeu
+      dev: () => devBascule()
     }
   );
   clearTimeout(toitT);

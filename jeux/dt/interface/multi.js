@@ -576,8 +576,55 @@ function multiPublie() {
 // les autres joueurs à dessiner (affichage/joueurs.js) : un tableau neuf à chaque appel, un objet neuf par joueur
 // [{ id, nom, heros, arme, el (V5.0 : élément de son arme ou ''), elHeros (V5.2 : l'élément choisi de son héros ou ''), x, y, z, yaw, pitch, tire, aTerre, hp (V6.2 : sa vie, 0 à 100) }] ; places lissées ; nom nettoyé (12 caractères) ; heros : clé de HEROS ou '' ;
 // arme : clé de WEAP ou 'masse' | 'marteau' | 'leurre' | 'frappe' ; [] sans multi
+// V6.5 : le faux coéquipier du menu DEV (FAUX.on) : un joueur de plus pour l'ÉCRAN seulement (avatar, pseudo, cartes, alliés), ses pings passent par
+// pingPropre / multiPingRecu comme s'ils venaient du réseau ; il n'est pas dans MULTI.pairs : jamais publié, jamais dans les règles (S.nJoueurs, dégâts, caisse, hôte)
+const FAUX = { on: false, f: null, t: 0, n: 0, v: null, j: { id: 'faux', nom: 'Léa (faux)', pgVu: undefined } };
+function fauxMaj() {
+  const now = performance.now();
+  if (!running || !S || !save.dev) FAUX.on = false;
+  if (!FAUX.on) {
+    if (FAUX.v) MULTI.pgL = MULTI.pgL.filter(o => o.auteur !== 'faux');
+    FAUX.f = FAUX.v = null;
+    FAUX.n = 0;
+    FAUX.j.pgVu = undefined;
+    return;
+  }
+  const dt = FAUX.f ? Math.min(0.1, (now - FAUX.t) / 1000) : 0;
+  if (FAUX.f && dt < 0.004) return;
+  FAUX.t = now;
+  if (!FAUX.f) FAUX.f = ATH.fauxCoeq(11);
+  const p = S.p,
+    cl = (x, z) => [Math.max(-(BX - 1.5), Math.min(BX - 1.5, x)), Math.max(-(BZ - 1.5), Math.min(BZ - 1.5, z))],
+    q = FAUX.f.pas(dt, p.x, p.z),
+    [x, z] = cl(q.x, q.z);
+  FAUX.v = {
+    id: 'faux',
+    nom: FAUX.f.nom,
+    heros: p.hero === 'ondine' || S.hero === 'ondine' ? 'braise' : 'ondine',
+    arme: 'fusil',
+    el: '',
+    elHeros: '',
+    x,
+    y: p.y,
+    z,
+    yaw: Math.atan2(-q.dx, -q.dz),
+    pitch: 0,
+    tire: false,
+    aTerre: false,
+    hp: 100
+  };
+  const g = FAUX.f.ping(dt);
+  if (g) {
+    const [px, pz] = cl(g.x, g.z),
+      r = v => Math.round(v * 10) / 10,
+      pg = pingPropre({ n: ++FAUX.n, t: g.t, x: r(px), y: r(g.aide ? p.y : p.y + 0.5), z: r(pz) });
+    if (pg) multiPingRecu(FAUX.j, pg);
+  }
+}
 function joueursDistants() {
   const r = [];
+  fauxMaj();
+  if (FAUX.v) r.push(Object.assign({}, FAUX.v));
   if (!MULTI.actif) return r;
   for (const j of MULTI.pairs.values()) {
     if (!j.etat || !j.vis) continue;
@@ -617,6 +664,7 @@ function multiCouleurs() {
     const j = MULTI.pairs.get(id);
     L.push({ id, c: couleurHeros(j.etat && HEROS[j.etat.p.eh] ? j.etat.p.eh : j.heros) });
   }
+  if (FAUX.v) L.push({ id: 'faux', c: couleurHeros(FAUX.v.heros) });
   const n = {};
   for (const q of L) n[q.c] = (n[q.c] || 0) + 1;
   const r = {};
@@ -687,7 +735,7 @@ function multiPingPoint(type) {
 }
 // le module ATH a décidé d'envoyer un ping (toucher : Ici ; roue : les autres) : il part dans mon état publié (p.pg) et je me le montre aussi
 function multiPing(type) {
-  if (!MULTI.actif || !MULTI.pairs.size || !S || !Object.prototype.hasOwnProperty.call(ATH.PINGS, type)) return;
+  if (!S || !Object.prototype.hasOwnProperty.call(ATH.PINGS, type)) return; // V6.5 : seul aussi, le ping s'affiche chez moi (il ne part que dans l'état publié, donc à plusieurs)
   const q = multiPingPoint(type).map(v => Math.round(v * 10) / 10),
     now = performance.now();
   MULTI.pgN++;
@@ -698,11 +746,11 @@ function multiPing(type) {
 }
 // la liste des joueurs pour les cartes (ATH.dessineJoueurs) et les pings : moi (partie.p) puis les autres
 function multiCarte(partie) {
-  const col = MULTI.actif ? multiCouleurs() : { moi: '#fff' },
+  const col = multiCouleurs(),
     p = partie.p,
     joueurs = [{ id: 'moi', nom: MULTI.moi.nom, moi: true, couleur: col.moi, x: p.x, y: p.z, cap: -p.yaw - Math.PI / 2 }],
     pings = [];
-  if (MULTI.actif) {
+  {
     for (const j of joueursDistants())
       joueurs.push({ id: j.id, nom: j.nom, couleur: col[j.id], x: j.x, y: j.z, cap: -j.yaw - Math.PI / 2 });
     const now = performance.now();
@@ -712,7 +760,7 @@ function multiCarte(partie) {
 }
 // à chaque image, après l'affichage 3D (la caméra est à jour) : le bouton Ping (seulement s'il y a un autre joueur), les pseudos toujours affichés, les pings
 function multiEcran() {
-  const on = MULTI.actif && MULTI.pairs.size > 0 && !!S;
+  const on = !!S; // V6.5 : le bouton Ping est là même seul
   ath.multi(on);
   if (!on || !running || ov()) {
     ath.pseudos([]);

@@ -231,3 +231,6 @@ de Dernier Toit est fait pour une ville (on tire du toit sur la rue) : chaque vo
 Le multi n'a tourné qu'entre deux cadres d'une même page (pas sur un vrai réseau, pas sur deux téléphones).
 Rien de tout ça n'a tourné sur l'iPhone : deux rendus WebGL l'un sur l'autre (le lobby doit couper le sien pendant la partie),
 l'encoche dans une iframe, le son (il se réveille au premier toucher dans le jeu), itch.io (l'iframe dans l'iframe d'itch).
+
+## V6.5 : le déblocage du mode dev depuis le jeu
+- 5 touches rapides (4 s) sur le numéro de version des réglages de la carte : le jeu envoie `{ dt: 'dev' }` ; le lobby (rappel `dev` de `ouvrir`) bascule `devOk` et répond par `DernierToit.dev(vrai|faux)` (message `{ dt: 'dev', v }`) : le jeu pose `devOk` et `save.dev` et le bouton DEV apparaît. Aucun message affiché.

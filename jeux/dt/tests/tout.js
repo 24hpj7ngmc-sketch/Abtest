@@ -22,7 +22,7 @@ const REGLES_VITE = [
 ];
 const REGLES_PLUS = ['v15test', 'baltest', 'insidetest', 'multiregles'];
 // dans la page de test (Chromium + moteur d'aperçu) : d'abord ceux de la série rapide
-const PAGE_VITE = ['lobbytest', 'athtest', 'reprisetest', 'retraitstest', 'multitest', 'multiagreable'];
+const PAGE_VITE = ['lobbytest', 'athtest', 'reprisetest', 'retraitstest', 'multitest', 'multiagreable', 'faux'];
 const PAGE_PLUS = [
   'v15ui',
   'armes2',

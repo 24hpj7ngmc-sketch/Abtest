@@ -62,6 +62,8 @@ const DernierToit = (() => {
     if (!m || typeof m !== 'object' || !m.dt) return;
     if (m.dt === 'pret' && rappels.pret) rappels.pret(m);
     else if (m.dt === 'fin' && rappels.fin) rappels.fin(m);
+    // V6.5 : 5 touches sur le numéro de version dans les réglages de la carte : le lobby bascule le mode dev et répond par DernierToit.dev
+    else if (m.dt === 'dev' && rappels.dev) rappels.dev(m);
     // V4.3 : l'état du joueur (multi), jeté s'il dépasse la taille permise (le jeu la respecte déjà)
     else if (m.dt === 'etat' && rappels.etat) {
       let n = Infinity;
@@ -135,6 +137,12 @@ const DernierToit = (() => {
     ouvrir,
     fermer,
     pairs,
+    dev: v => {
+      if (!cadre || !cadre.contentWindow) return;
+      try {
+        cadre.contentWindow.postMessage({ dt: 'dev', v: v === true }, '*');
+      } catch (_) {}
+    },
     page,
     mesureEncoche,
     get ouvert() {

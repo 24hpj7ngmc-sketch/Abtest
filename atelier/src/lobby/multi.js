@@ -481,6 +481,9 @@ function lobNet(dt) {
       }
     }
   }
+  // V15.3 : le faux coéquipier du DEV arrive comme un pair de plus (présence), sans compter dans LN.n ni dans les règles
+  const fk = lobFaux(dt, now);
+  if (fk) oth.push(fk);
   // les autres joueurs, sur la même île que moi
   const here = {},
     isle = VISIT.on ? VISIT.peer : LN.me,
@@ -493,12 +496,11 @@ function lobNet(dt) {
       q = pr.lp,
       on =
         pr.st === 'lob' &&
-        !!isle &&
-        pr.io === isle &&
+        (p.faux || (!!isle && pr.io === isle)) &&
         Array.isArray(q) &&
         q.length >= 4 &&
         q.slice(0, 4).every(Number.isFinite);
-    const nm = nmClean(pr.nm);
+    const nm = p.faux ? String(pr.nm) : nmClean(pr.nm);
     LN.list.push({ nm, el, ee, st: pr.st, here: on, host: !mineFirst && p === host });
     if (on) lobPgRecu(p, pr, nm || EL[el].hero, now);
     if (!on || !LB.on) continue;
@@ -618,7 +620,8 @@ function lobPingPoint(type) {
 }
 // l'ATH a décidé d'envoyer un ping (toucher : Ici ; roue : les autres)
 function lobPing(type) {
-  if (!LB.on || !net.room || !LN.up || LN.n < 2 || !ATH.PINGS[type]) return;
+  // V15.3 : seul aussi (rien ne part sans salon : npub se tait), le ping s'affiche chez moi
+  if (!LB.on || !ATH.PINGS[type]) return;
   const p = lobPingPoint(type).map(r1),
     io = VISIT.on ? VISIT.peer : LN.me;
   LN.pgN++;
@@ -644,6 +647,52 @@ function lobPgRecu(p, pr, nom, now) {
   if (LN.pgL.some(o => o.id === id)) return;
   LN.pgL.push({ id, auteur: String(p.peer), nom, type: g.t, x: g.x, y: g.y, z: g.z, t0: now });
   while (LN.pgL.length > 12) LN.pgL.shift();
+}
+// V15.3 : le faux coéquipier du DEV (LN.faux, bouton du menu DEV) : un faux pair { peer, faux, presence } comme ceux que lit lobNet ; il ne part jamais sur le réseau
+function lobFaux(dt, now) {
+  if (!LB.on || !save.dev) LN.faux = false;
+  if (!LN.faux) {
+    LN.fauxO = null;
+    return null;
+  }
+  const f = LN.fauxO || (LN.fauxO = ATH.fauxCoeq(11)),
+    q = f.pas(Math.min(dt, 0.1), LB.x, LB.z),
+    lim = RI - 2,
+    cl = (x, z) => {
+      const r = Math.hypot(x, z);
+      return r > lim ? [(x * lim) / r, (z * lim) / r] : [x, z];
+    },
+    [x, z] = cl(q.x, q.z),
+    el = tHero === 'eau' ? 'feu' : 'eau',
+    g = f.ping(Math.min(dt, 0.1));
+  if (g) {
+    const [px, pz] = cl(g.x, g.z);
+    LN.fauxPg = {
+      n: (LN.fauxPg ? LN.fauxPg.n : 0) + 1,
+      t: g.t,
+      x: r1(px),
+      y: r1(hAt(px, pz)),
+      z: r1(pz),
+      tEnd: now + PGDUR
+    };
+  }
+  if (LN.fauxPg && now > LN.fauxPg.tEnd) LN.fauxPg = { n: LN.fauxPg.n, tEnd: 0 };
+  const pg =
+    LN.fauxPg && LN.fauxPg.t && now < LN.fauxPg.tEnd
+      ? { n: LN.fauxPg.n, t: LN.fauxPg.t, x: LN.fauxPg.x, y: LN.fauxPg.y, z: LN.fauxPg.z }
+      : null;
+  return {
+    peer: 'faux',
+    faux: true,
+    presence: {
+      st: 'lob',
+      el,
+      ee: el,
+      nm: f.nom,
+      lp: [r1(x), r1(hAt(x, z)), r1(z), Math.round(Math.atan2(-q.dx, -q.dz) * 100) / 100],
+      pg
+    }
+  };
 }
 // les pings trop vieux s'effacent ; mon ping part de la présence au bout de 7 s
 function lobPgMaj(now) {
@@ -712,7 +761,7 @@ function lobProj(x, y, z, w, h) {
 }
 // à chaque image : le bouton Ping (seulement à plusieurs), les pseudos et les pings
 function lobMulti() {
-  const on = LB.on && !!net.room && LN.up && LN.n > 1;
+  const on = LB.on;
   ath.multi(on);
   if (!on) {
     ath.pseudos([]);

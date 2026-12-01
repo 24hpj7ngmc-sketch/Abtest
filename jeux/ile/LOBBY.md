@@ -62,7 +62,7 @@ Tout est facultatif. Une valeur absente ou abîmée est remplacée par le régla
   - `invite` : vrai si le joueur a rejoint la partie d'un autre.
   - Le lobby borne chaque nombre avant de payer. Un abandon n'envoie pas `fin`.
 - `retour()` : le joueur a touché « Retour sur l'île » ou a abandonné. Le cadre est déjà retiré.
-- `reglages(m)` : un réglage a changé en partie, `{ snd, fire, aj, devOpt, tuto }`. `tuto: true` = partie guidée finie ou passée.
+- `reglages(m)` : un réglage a changé en partie, `{ snd, fire, aj, devOpt, tuto }` ; V3.6 : `{ devBascule: true }` = 5 touches sur le numéro de version des réglages de la carte : le lobby bascule le mode dev et répond par `IleDesCinq.dev(vrai|faux)` (message `{ ile: 'dev', v }`). `tuto: true` = partie guidée finie ou passée.
 - `arme(m)` : `{ arme }`, l'arme a changé en partie. Depuis la V2.0, il part aussi après l'écran de choix du début (l'arme n° 1 choisie). Dans `fin(m)`, `arme` est l'arme en main à la fin.
 - `etat(d)` : multi seulement, l'état complet du joueur, dix fois par seconde au plus.
 

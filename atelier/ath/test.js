@@ -672,6 +672,52 @@ async function multi(b, nom, opt) {
   await multi(b, 'Pixel 7 portrait', devices['Pixel 7']);
   await recouvrement(b, 844, 390);
   await recouvrement(b, 667, 375);
+  // V15.3 : le faux coéquipier du DEV (ATH.fauxCoeq) : 10 à 40 m autour de moi (parfois ~80), un ping toutes les ~8 s, types à tour de rôle, « Aide » sur lui
+  {
+    const t = await ouvre(b, devices['iPhone 13 landscape']);
+    const r = await t.p.evaluate(() => {
+      const f = ATH.fauxCoeq(11),
+        ds = [],
+        types = [],
+        pos = [];
+      let tt = 0;
+      for (let i = 0; i < 6000; i++) {
+        const q = f.pas(0.05, 100, 200);
+        ds.push(Math.hypot(q.x - 100, q.z - 200));
+        const g = f.ping(0.05);
+        tt += 0.05;
+        if (g) {
+          types.push(g.t);
+          pos.push([tt, g.aide, Math.hypot(g.x - q.x, g.z - q.z)]);
+        }
+      }
+      return {
+        nom: f.nom,
+        max: Math.max(...ds.slice(400)),
+        min: Math.min(...ds.slice(400)),
+        types,
+        pos,
+        near: ds.filter(d => d > 60).length
+      };
+    });
+    ok(
+      r.nom === 'Léa (faux)' && r.min > 5 && r.max > 60 && r.max < 95,
+      'faux coéquipier : autour de moi (' +
+        r.min.toFixed(0) +
+        ' à ' +
+        r.max.toFixed(0) +
+        ' m), parfois ~80 m, nom « Léa (faux) »'
+    );
+    ok(
+      r.types.length >= 36 &&
+        r.types.slice(0, 6).join() === 'danger,aide,attaque,ici,repli,arrive' &&
+        r.pos.every(x => x[1] === x[2] < 0.01),
+      'faux coéquipier : un ping toutes les ~8 s (' +
+        r.types.length +
+        ' en 300 s), types à tour de rôle, « Aide » sur lui, les autres à 20 m devant'
+    );
+    await t.p.context().close();
+  }
   console.log(nok + ' vérifications bonnes, ' + bad + ' ratée(s)');
   await b.close();
   process.exit(bad ? 1 : 0);
