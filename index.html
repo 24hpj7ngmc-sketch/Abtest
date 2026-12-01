@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V15.9</title>
+<title>Abtest. V16.0</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -1321,7 +1321,7 @@ html:not(.lobby) .ath {
 </div>
 
 <div id="start" class="veil" hidden><div class="card">
-  <div class="row head"><h1>L'Île des Cinq <span class="ver">Abtest. V15.9</span></h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sTuto">Tutoriel · 3 min</button><button class="ghost" id="sTree">Arbres des héros</button><button class="ghost fx" id="sBack" aria-label="Fermer">✕</button></span></div>
+  <div class="row head"><h1>L'Île des Cinq <span class="ver">Abtest. V16.0</span></h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="sTuto">Tutoriel · 3 min</button><button class="ghost" id="sTree">Arbres des héros</button><button class="ghost fx" id="sBack" aria-label="Fermer">✕</button></span></div>
   <p>Défends le cœur au centre de l'île. Les ennemis sortent de la mer tout autour, un par un, éléments mélangés. Au début de la partie tu choisis jusqu'à trois armes (celle d'ici est la première). Entre deux vagues, tu passes en vue du ciel pour poser, améliorer, murer et creuser, puis « Prêt ».</p>
   <div class="cycle" id="sCycle"></div>
   <div class="row" id="sArms"></div>
@@ -12966,8 +12966,8 @@ if (i === n) continue;
 const am = a0 + ((a1 - a0) * (i + 0.5)) / n,
 [mx, mz] = pt(am, RF),
 len = (RF * (a1 - a0)) / n;
-b.add(K.box(len, 0.07, 0.05), { p: [mx, 0.72, mz], r: [0, am + PI / 2, 0], c: pc, jit: 0 });
-b.add(K.box(len, 0.07, 0.05), { p: [mx, 0.32, mz], r: [0, am + PI / 2, 0], c: pc, jit: 0 });
+b.add(K.box(len, 0.07, 0.05), { p: [mx, 0.72, mz], r: [0, am, 0], c: pc, jit: 0 });
+b.add(K.box(len, 0.07, 0.05), { p: [mx, 0.32, mz], r: [0, am, 0], c: pc, jit: 0 });
 for (const k of [-0.25, 0.25]) {
 const [px, pz] = pt(am + (k * len) / RF, RF);
 b.add(K.box(0.08, 0.92, 0.04, 0.3, 1), {
@@ -24620,7 +24620,7 @@ function lobMapDraw() {
 const act = save.vil.filter(B => CAT[B.t].act).length;
 $('mapOpt').innerHTML =
 `<h2>Île céleste</h2><p>Évolution ${save.evo || 1} / 6 · ${act} bâtiment${act > 1 ? 's' : ''}</p>
-    <button class="verb" id="mapVer" type="button">V15.9</button>
+    <button class="verb" id="mapVer" type="button">V16.0</button>
     <button class="ob" data-a="snd"><span>Son</span><b>${save.snd === false ? 'coupé' : 'activé'}</b></button>
     <button class="ob" data-a="aj"><span>Saut auto</span><b>${save.aj ? 'oui' : 'non'}</b></button>
     ${save.devOk ? `<button class="ob" data-a="devm"><span>Mode dev</span><b>${save.dev ? 'activé' : 'désactivé'}</b></button>` : ''}
