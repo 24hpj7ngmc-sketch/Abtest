@@ -839,17 +839,19 @@ const { installeFiches } = require('./fichesshim.js');
     v = await Gq(() => {
       const g = __g();
       g.lobAct(1);
+      // prochaine version (bâtiments) : la page Armes du panneau de la salle d'armes, sur l'arme regardée (fiche 3D)
+      const bt = document.querySelector('#batV [data-a=action]');
       return {
-        vis: !document.getElementById('tree').hidden,
-        vu: g.getWv(),
+        vis: !document.getElementById('batV').hidden,
+        vu: g.BATO.sel,
         hand: g.getWeap(),
-        bt: document.getElementById('tUnlock') && document.getElementById('tUnlock').textContent,
-        arme: !document.getElementById('tArms').hidden
+        bt: bt && bt.textContent,
+        arme: g.PORTAILMENU.actif(document.getElementById('batV')) === 'armes'
       };
     });
-    ok('« Voir » devant l’arme sous sa housse : le panneau de la salle d’armes s’ouvre sur elle avec « Débloquer · 300 or » ; le pistolet reste en main', v.vis && v.vu === 'sniper' && v.hand === 'pistolet' && v.bt === 'Débloquer · 300 or' && v.arme, v);
-    await Gq(() => document.getElementById('tUnlock').click());
-    await Gq(() => document.getElementById('tClose').click());
+    ok('« Voir » devant l’arme sous sa housse : le panneau de la salle d’armes s’ouvre sur elle avec « Débloquer · 300 or » ; le pistolet reste en main', v.vis && v.vu === 'sniper' && v.hand === 'pistolet' && /^DÉBLOQUER SNIPER · 300 OR/.test(v.bt) && v.arme, v);
+    await Gq(() => document.querySelector('#batV [data-a=action]').click());
+    await Gq(() => __g().batFermer());
     await Wq(400);
     v = await Gq(() => {
       const g = __g(),

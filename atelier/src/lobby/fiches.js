@@ -351,7 +351,11 @@ function ficheArmeAction() {
       desactive: !!why,
       raison: why,
       fait: () => {
-        if (wBuy(w)) fSync();
+        // comme avant (écran des arbres) : l'arme achetée passe en main
+        if (wBuy(w)) {
+          setWeap(w);
+          fSync();
+        }
       }
     };
   }

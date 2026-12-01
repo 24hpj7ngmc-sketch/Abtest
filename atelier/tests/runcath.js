@@ -168,7 +168,7 @@ const path = require('path');
     vu: __g().getHallVu(),
     pg: document.querySelector('#batV .pm-carte').dataset.pm,
     a: (document.querySelector('#batV [data-a=action]') || {}).textContent,
-    c: !!document.querySelector('#batV .pt-hc.cur[data-el=elec]'),
+    c: !!document.querySelector('#batV .fi-it.sel[data-fi=elec]'),
     h: __g().getHero()
   }));
   ok(

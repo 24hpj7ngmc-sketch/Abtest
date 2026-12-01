@@ -410,10 +410,10 @@ const { installeFiches } = require('./fichesshim.js');
     await new Promise(f => setTimeout(f, 300));
     const B = g.save.vil.find(B => B.t === 'elem'),
       u = g.vilV.get(B.id).userData.elem;
-    return { vis: !document.getElementById('elemV').hidden, vu: g.getElemVu(), row: (document.querySelector('#elemB .erow.vu') || {}).dataset.k, glow: u.glow.visible, vuG: u.vu };
+    return { vis: !document.getElementById('batV').hidden, vu: g.getElemVu(), row: (document.querySelector('#batV .bp-r.vu') || {dataset:{}}).dataset.k, page: g.PORTAILMENU.actif(document.getElementById('batV')), glow: u.glow.visible, vuG: u.vu };
   });
-  ok('Action devant l’autel ouvre le panneau sur la Nature (ligne surlignée), lueur sur l’autel', r.vis && r.vu === 'bois' && r.row === 'bois' && r.glow && r.vuG === 'bois', r);
-  await G(() => document.getElementById('elemX').click());
+  ok('Action devant l’autel ouvre le panneau du Hall des éléments à la page Maîtrise, sur la Nature (ligne surlignée), lueur sur l’autel', r.vis && r.page === 'maitrise' && r.vu === 'bois' && r.row === 'bois' && r.glow && r.vuG === 'bois', r);
+  await G(() => __g().batFermer());
   await pose(vers(4, 2.3), vers(4, 3.7), true);
   await W(500);
   r = await etiq();
@@ -425,9 +425,9 @@ const { installeFiches } = require('./fichesshim.js');
   const porte = r;
   await G(() => __g().lobAct(1));
   await W(300);
-  r = await G(() => ({ vis: !document.getElementById('elemV').hidden, vu: __g().getElemVu() }));
-  ok('à la porte : « Hall des éléments · 0 élément acheté », Action ouvre le panneau (rien de surligné)', porte.k === 'elem' && /^Hall des éléments · 0 élément acheté$/.test(porte.lab) && r.vis && r.vu === null, [porte, r]);
-  await G(() => document.getElementById('elemX').click());
+  r = await G(() => ({ vis: !document.getElementById('batV').hidden, vu: __g().getElemVu(), page: __g().PORTAILMENU.actif(document.getElementById('batV')) }));
+  ok('à la porte : « Hall des éléments · 0 élément acheté », Action ouvre l’accueil du panneau (rien de surligné)', porte.k === 'elem' && /^Hall des éléments · 0 élément acheté$/.test(porte.lab) && r.vis && r.vu === null && r.page === '', [porte, r]);
+  await G(() => __g().batFermer());
 
   // ---- les autels suivent la maîtrise : le modèle exposé est refait quand un niveau change (et seulement alors)
   r = await G(() => {
