@@ -29,6 +29,6 @@ const {chromium}=require('playwright');const path=require('path');
  // V3.4 : les options de la partie n'ont plus Boutique du marchand, Marchand d'esclaves ni Règles du jeu (ils restent dans la barre d'en haut et la vue du ciel) ; pas d'Outils dev hors mode dev
  await p.locator('#mini').tap();await W(300);
  const oc=await G(()=>({t:document.getElementById('mapOpt').innerText.replace(/\s+/g,' '),a:[...document.querySelectorAll('#mapOpt [data-a]')].map(b=>b.dataset.a).join(',')}));
- ok('options de la partie : plus de boutique, d\'esclaves ni de règles ; pas d\'outils dev ; Mode de tir, Saut auto, Abandonner restent',!/Boutique du marchand|Marchand d.esclaves|Règles du jeu/.test(oc.t)&&!/\b(grid|hire|rules|dev)\b/.test(oc.a)&&/fire/.test(oc.a)&&/aj/.test(oc.a)&&/quit/.test(oc.a),oc);
+ ok('options de la partie : plus de boutique, d\'esclaves ni de règles ; pas d\'outils dev ; Saut auto, Abandonner restent',!/Boutique du marchand|Marchand d.esclaves|Règles du jeu/.test(oc.t)&&!/\b(grid|hire|rules|dev)\b/.test(oc.a)&&/aj/.test(oc.a)&&/quit/.test(oc.a),oc);
  await p.locator('#mapOpt [data-a=close]').evaluate(e=>e.click());await W(100);
   console.log('ratés',bad,'· erreurs',errs.length);console.log(errs.slice(0,8).join('\n'));await b.close();process.exit(bad?1:0);})();

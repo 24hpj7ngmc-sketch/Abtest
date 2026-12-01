@@ -1,8 +1,4 @@
-// [interface/modes.js] Le mode de tir (bouton, auto, auto sur cible), le mode de jeu reçu du lobby, et le mode dev de la partie.
-// ---------- mode de tir : bouton, 100 % auto, ou auto dès qu'un ennemi est dans le viseur ----------
-const FM = { btn: 'bouton', auto: '100 % auto', cible: 'auto sur cible' },
-  FMK = ['btn', 'auto', 'cible'];
-const fireMode = () => (FM[save.fire] ? save.fire : 'cible');
+// [interface/modes.js] Le mode de jeu reçu du lobby, et le mode dev de la partie.
 // le mode de jeu et le niveau de campagne sont choisis au portail, dans le lobby
 const MODES = { normal: 'Normal', hard: 'Difficile' };
 const gameMode = () => (LOBBY.mode === 'hard' ? 'hard' : 'normal'),

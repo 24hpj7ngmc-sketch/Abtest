@@ -43,11 +43,11 @@ const CMDS = [
   ],
   [
     'Le bouton du coin',
-    "En bas à droite, coupé en deux : Action en bas (tirer, poser, ouvrir, selon l'outil en main), Saut en haut."
+    "En bas à droite, coupé en deux : Action en bas (poser, ouvrir, selon l'outil ; avec une arme, le bouton s'appelle Viser), Saut en haut."
   ],
   [
     'Les petits boutons',
-    "Le long de l'arc : Sneak (un appui), puis Compétence, Ultime et Renfort (deux appuis rapprochés). Le bouton libre, en bas, change selon la situation : Auto, Boutique… Pour viser : appuie sur Tir et glisse le doigt hors du coin, au-delà de l’arc ; reviens dans le coin ou lâche pour arrêter. Au sniper, le coup part quand tu lâches."
+    "Le long de l'arc : Sneak (un appui), puis Compétence, Ultime et Renfort (deux appuis rapprochés). Le bouton libre, en bas, change selon la situation : Auto, Boutique… Pour viser : garde le doigt sur Viser (et glisse-le pour tourner la caméra) ; ton arme tire toute seule tant que le viseur est sur un ennemi, et s’arrête dès qu’il n’y est plus. Lâche pour finir de viser. Au sniper : garde Viser, lâche pour tirer."
   ],
   [
     "La barre d'outils",
@@ -55,7 +55,7 @@ const CMDS = [
   ],
   [
     'La carte',
-    'En haut à gauche. Touche-la pour la grande carte et les options (mode de tir, saut auto, boutiques, règles, abandon).'
+    'En haut à gauche. Touche-la pour la grande carte et les options (saut auto, boutiques, règles, abandon).'
   ]
 ];
 // le barème du lobby, pour l'onglet « Ce que ça rapporte » : le lobby le donne à l'ouverture (LOBBY.gains) ; à défaut, celui du 23/11/2026

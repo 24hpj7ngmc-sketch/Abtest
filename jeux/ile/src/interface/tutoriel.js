@@ -54,7 +54,7 @@ const TUTO = [
   { t: () => 'Défense posée. Touche « Lancer la vague » : ça marche même en courant.', ok: () => sim.phase === 'wave' },
   {
     t: () =>
-      "Reprends ton arme (touche le Marteau une seconde fois, ou l’arme au milieu du sélecteur à droite) et tire sur les ennemis. Ton tir les marque d'un cercle blanc : tes défenses leur font alors 60 % de dégâts en plus.",
+      "Reprends ton arme (touche le Marteau une seconde fois, ou l’arme au milieu du sélecteur à droite) et tire sur les ennemis (garde Viser, le viseur sur un ennemi : l’arme tire seule). Ton tir les marque d'un cercle blanc : tes défenses leur font alors 60 % de dégâts en plus.",
     ok: () => tuto.mark || (sim.phase === 'prep' && sim.wave > 0)
   },
   {

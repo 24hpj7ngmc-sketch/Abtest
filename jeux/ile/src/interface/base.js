@@ -28,12 +28,11 @@ const versLobby = m => {
     parent.postMessage(m, '*');
   } catch (_) {}
 };
-// Les réglages (son, mode de tir, saut auto, options du mode dev) viennent du lobby à l'ouverture ; changés en partie, ils lui sont renvoyés (persist) : c'est lui qui les garde.
+// Les réglages (son, saut auto, options du mode dev) viennent du lobby à l'ouverture ; changés en partie, ils lui sont renvoyés (persist) : c'est lui qui les garde.
 const save = (() => {
   const r = LOBBY.reglages && typeof LOBBY.reglages === 'object' ? LOBBY.reglages : {};
   return {
     snd: r.snd === false ? false : undefined,
-    fire: typeof r.fire === 'string' ? r.fire : undefined,
     aj: typeof LOBBY.sautAuto === 'boolean' ? LOBBY.sautAuto : typeof r.aj === 'boolean' ? r.aj : true, // V3.5 : saut auto activé par défaut (opts.sautAuto du lobby ; absent : oui)
     devOpt: r.devOpt && typeof r.devOpt === 'object' ? r.devOpt : {},
     dev: LOBBY.dev === true,
@@ -57,7 +56,6 @@ const persist = () =>
   versLobby({
     ile: 'reglages',
     snd: save.snd,
-    fire: save.fire,
     aj: save.aj,
     devOpt: save.devOpt,
     tuto: save.tuto === 1

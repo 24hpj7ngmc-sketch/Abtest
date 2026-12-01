@@ -1,13 +1,13 @@
-// [interface/commandes.js] Les commandes du coin de droite vues par le jeu : ce que font Tir, Sneak, Compétence, Ultime, Renfort et le bouton libre (les gestes eux-mêmes sont dans le modèle commun ATH).
+// [interface/commandes.js] Les commandes du coin de droite vues par le jeu : ce que font Viser (ex-Tir), Sneak, Compétence, Ultime, Renfort et le bouton libre (les gestes eux-mêmes sont dans le modèle commun ATH).
 // ---------- commandes universelles : le module ATH (interface/ath.js) tient le coin et les gestes ; ici, ce que le jeu en fait ----------
 let freeK = '';
-// LA VISÉE (V3.3) : plus de bouton « Viser ». On appuie sur Tir et on glisse le doigt hors du coin de commandes : la visée s'active (zoom, caméra plus fine, pas de sprint, arme ramenée au centre) ;
-// on revient dans le coin ou on lâche : elle s'enlève. Une arme à lunette (scope, le sniper) affiche la lunette plein écran ; son coup part au relâcher (fireQ), puis la lunette se referme.
+// LA VISÉE (V3.8) : le gros bouton de l'arme s'appelle « Viser ». L'appui vise tout de suite (zoom, caméra plus fine, pas de sprint, arme ramenée au centre) ; le doigt gardé et glissé fait tourner la caméra ; lâcher enlève la visée.
+// Tir auto : en visant, l'arme tire seule à sa cadence tant que le viseur est sur un ennemi (boucle.js, hasTarget) ; hors visée, une arme ne tire pas. Une arme à lunette (scope, le sniper) affiche la lunette plein écran ; son coup part au relâcher (fireQ), puis la lunette se referme.
 let fireQ = false,
   fireQT = 0;
 const aimOn = () => ath.visee && running && tool === 'pistolet' && !ov() && !(sim.hero.down > 0),
   aimZoom = () => (aimOn() ? WT[tWeap].zoom || 1.35 : 1);
-// Tir : au pistolet le tir est tenu (ath.tir) ; à la pelle ou au marteau, l'appui est l'action (voir padAct)
+// Appui : à l'arme, rien (la visée est ath.visee) ; à la pelle ou au marteau, l'appui est l'action (voir padAct)
 function athTir(bas, info) {
   if (bas) {
     if (tool !== 'pistolet') padAct();
