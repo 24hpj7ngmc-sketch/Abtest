@@ -42,6 +42,9 @@ Tower defense à la 1re personne, joué sur iPhone (paysage, 966 × 366 dans l'a
 - Le lobby ne doit jamais toucher `localStorage['dernier-toit-v1']`.
 - Nombreuses mentions de version (`V4.8 : …`) dans le code : utiles pour retrouver l'origine d'une règle dans `HISTORIQUE.md`.
 
+## V7.7 (pastilles, 02/12, publiée avec le lobby V17.0)
+Annonce commune (commande `claude/prompt-pastilles.md`, contrat `atelier/docs/PASTILLES-CONTRAT.md`) : `toast(texte, ms)` (`interface/hud.js`) passe par `ath.toast(texte, { duree })` : la même pilule que les alertes, **sous le bandeau, plus au milieu de l'écran** ; toucher une annonce la ferme ; 3 au plus. Bord des annonces sans marque : le sable `#e6dcc8` (`couleur` de `ATH.creer`). « Ils envahissent… » passe en `niveau: 'rouge'` (les alertes sans niveau ne sont plus rouges d'office). Copies de `ath.js` et `carte-menu.js` refaites (option `pastille` des lignes, inutilisée ici). Le panneau « JOUR N » descend d'une ou deux lignes quand une annonce est là. `ecrans.js` : 14 sur 14 sans différence (aucune annonce sur ces écrans). « Ils arrivent » et les gros messages (`bigMsg`) ne bougent pas.
+
 ## V7.5 (portail, 1/12 soir, publiée avec le lobby V16.7)
 V7.5 : `opts.arsenal` (1 à 3 `{ arme, element }` : la barre des armes ne montre que ces armes + la Masse, la 1re en main, chacune son élément ; `lireArsenal` / `armesLobby` dans `interface/lobby.js`), `DernierToit.reprise(niveau)` (le jour de reprise lu dans la sauvegarde, jeu fermé, `interface/pont-lobby.js`), et « Niveau » au lieu de « Rang » dans tout ce que voit le joueur (les noms du code, `rang`, `rangLobby`, ne changent pas). Contrat : `LOBBY.md` ; test : `node tests/arsenaltest.js`.
 

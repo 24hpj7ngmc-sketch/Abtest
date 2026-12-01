@@ -65,9 +65,18 @@ const ATH = (() => {
 .ath-band .s{display:inline-flex;gap:4px;align-items:baseline;flex:none}
 .ath-band .s small{font:600 10px var(--body,'Barlow',sans-serif);color:var(--a-mute);letter-spacing:.05em;text-transform:uppercase}
 .ath-band .d{color:var(--a-mute);flex:none}
-.ath-alertes{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:100%}
-.ath-alertes div{padding:1px 10px;border-radius:9px;font:700 12px var(--a-disp);background:rgba(8,28,38,.72);color:var(--a-bad);border:1px solid rgba(255,122,107,.45);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ath-alertes div.orange{color:#ffb85a;border-color:rgba(255,184,90,.45)}
+.ath-band .s.brille{padding:0 7px;border-radius:999px;background:rgba(255,207,90,.22);box-shadow:0 0 0 2px var(--a-gold);transition:background .2s}
+.ath-band .s.brille.moins{background:rgba(255,122,107,.18);box-shadow:0 0 0 2px var(--a-bad)}
+.ath-band .s i.dl{font-style:normal;font:800 11px var(--a-disp);color:#9dffa8}
+.ath-band .s.moins i.dl{color:#ffb3a8}
+.ath-alertes{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%;pointer-events:none}
+.ath-alertes div{--ab:var(--a-line);--at:#eaf6f8;display:flex;align-items:center;gap:6px;box-sizing:border-box;padding:3px 11px;border-radius:16px;font:700 12px/1.2 var(--a-disp);background:rgba(8,28,38,.86);color:var(--at);border:1.5px solid var(--ab);box-shadow:0 2px 8px rgba(0,0,0,.35);max-width:100%;pointer-events:auto;cursor:pointer;touch-action:manipulation;animation:athAn .22s ease-out;transition:opacity .28s}
+.ath-alertes div.mq{padding-left:3px}
+.ath-alertes div.rouge{--at:var(--a-bad);--ab:rgba(255,122,107,.6)}
+.ath-alertes div.orange{--at:#ffb85a;--ab:rgba(255,184,90,.6)}
+.ath-alertes div.sort{opacity:0;pointer-events:none}
+.ath-alertes div>span:not(.mk-p){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0;text-align:center}
+@keyframes athAn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .ath-panneaux{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:min(100%,var(--ath-pan,100%))}
 .ath-panneaux>*{pointer-events:auto}
 .ath-hd{position:absolute;right:0;top:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:270px}
@@ -119,8 +128,7 @@ const ATH = (() => {
 .ath-etiq small{font:600 11px var(--body,'Barlow',sans-serif);color:var(--a-mute)}
 .ath-etiq.warn{color:#ffb85a}
 .ath-etiq:empty{display:none}
-#toast{position:absolute;left:50%;top:38%;transform:translateX(-50%);font:700 18px var(--a-disp);text-shadow:0 2px 8px rgba(0,0,0,.7);opacity:0;transition:opacity .3s;text-align:center;width:max-content;max-width:62%;line-height:1.2}
-#toast.on{opacity:1}
+#toast{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;pointer-events:none}
 .ath-gros{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;font:700 22px var(--a-disp);text-shadow:0 2px 8px #000;white-space:pre-line;line-height:1.3}
 .ath-pads{position:absolute;right:var(--edge);bottom:var(--low);width:0;height:0}
 .ath-pads .pad{border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(8,28,38,.5);font-family:var(--a-disp);font-weight:700;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.1;padding:0}
@@ -395,6 +403,70 @@ const ATH = (() => {
     ctx.restore();
   }
 
+  // ---------- Les marques des pastilles (V17.0, commande de Frédéric « pastilles », style C + D validé, maquette portail-stcd) ----------
+  // Trois sortes, les mêmes partout (bâtiments, cartes, menus, portails, annonces) :
+  //   'rec' (à récupérer) : ✓ dans un rond doré ; 'up' (améliorable) : ↑ dans un rond vert, bord blanc ; 'new' (nouveauté) : « NEW » dans une pilule bleue ('N' en petit rond sur une carte).
+  // ATH.marque(sorte, opt) rend le HTML d'une marque (opt.petit : la taille des lignes de menu) ; le CSS est posé une fois dans <head> (#ath-mk-css), hors de l'écran de jeu,
+  // pour servir aussi aux menus (CARTEMENU, PORTAILMENU) et aux bulles du lobby. ATH.dessineMarque(ctx, sorte, x, y, r) : la même sur un canevas (mini-carte, grande carte, étiquettes 3D).
+  // ATH.MARQUES : leurs couleurs et leurs signes (pour qui dessine lui-même).
+  const MARQUES = {
+    rec: { t: '✓', court: '✓', fond: '#ffcf5a', encre: '#1b1505', bord: 'rgba(255,207,90,.6)', nom: 'à récupérer' },
+    up: { t: '↑', court: '↑', fond: '#2fbf4a', encre: '#fff', bord: 'rgba(47,191,74,.6)', nom: 'améliorable' },
+    new: { t: 'NEW', court: 'N', fond: '#2f8cff', encre: '#fff', bord: 'rgba(47,140,255,.6)', nom: 'nouveau' }
+  };
+  const MK_CSS = `
+/* classe doublée : plus forte que les règles des panneaux qui touchent tous leurs span (.srow span : display flex en colonne) */
+.mk-p.mk-p{display:inline-grid;place-items:center;box-sizing:border-box;flex:none;align-self:center;min-width:24px;height:24px;padding:0 5px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);font:900 13px var(--display,'Chakra Petch',system-ui);line-height:1;font-style:normal;vertical-align:middle;white-space:nowrap}
+.mk-p.mk-rec{background:#ffcf5a;color:#1b1505}
+.mk-p.mk-up{background:#2fbf4a;color:#fff;font-size:16px}
+.mk-p.mk-new{background:#2f8cff;color:#fff;font-size:10.5px;letter-spacing:.04em}
+.mk-p.mk-petit{min-width:20px;height:20px;padding:0 4px;border-width:1.5px;font-size:11px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.mk-p.mk-petit.mk-up{font-size:13.5px}
+.mk-p.mk-petit.mk-new{font-size:9px}`;
+  function marqueCss() {
+    if (typeof document === 'undefined' || document.getElementById('ath-mk-css')) return;
+    const st = document.createElement('style');
+    st.id = 'ath-mk-css';
+    st.textContent = MK_CSS;
+    document.head.appendChild(st);
+  }
+  function marque(sorte, opt) {
+    const M = MARQUES[sorte];
+    if (!M) return '';
+    marqueCss();
+    const p = opt || {};
+    return `<span class="mk-p mk-${sorte}${p.petit ? ' mk-petit' : ''}" data-mk="${sorte}" aria-label="${M.nom}">${M.t}</span>`;
+  }
+  // sur un canevas : un rond (ou la pilule NEW si opt.pilule) à la couleur de la sorte, bord blanc, centré en (x, y), rayon r
+  function dessineMarque(ctx, sorte, x, y, r, opt) {
+    const M = MARQUES[sorte];
+    if (!M) return;
+    const p = opt || {},
+      t = p.pilule ? M.t : M.court,
+      w = p.pilule && t.length > 1 ? r * 1.25 : 0;
+    ctx.save();
+    ctx.beginPath();
+    if (w) {
+      ctx.moveTo(x - w, y - r);
+      ctx.lineTo(x + w, y - r);
+      ctx.arc(x + w, y, r, -Math.PI / 2, Math.PI / 2);
+      ctx.lineTo(x - w, y + r);
+      ctx.arc(x - w, y, r, Math.PI / 2, (3 * Math.PI) / 2);
+    } else ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.fillStyle = M.fond;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, r * 0.2);
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+    ctx.fillStyle = M.encre;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 ' + Math.round(r * (t.length > 1 ? 0.95 : sorte === 'up' ? 1.45 : 1.2)) + "px 'Chakra Petch',sans-serif";
+    ctx.fillText(t, x, y + r * 0.06);
+    ctx.restore();
+  }
+
   // Mise en page : la classe `rot` (page tournée) et `sm` (moins de 800 px de large) sur <html>. À appeler au démarrage et à chaque changement d'écran ; rend vrai si la page est tournée.
   function fit(scene) {
     const rot = innerHeight > innerWidth,
@@ -513,9 +585,10 @@ const ATH = (() => {
       vieF = mk('i', '', vie, 'hpF'),
       viseur = mk('div', 'ath-viseur', IN, 'cross'),
       etiq = mk('div', 'ath-etiq', IN, 'wheelL'),
-      toastE = mk('div', '', IN, 'toast'),
+      toastE = mk('div', '', IN, 'toast'), // zone aria-live, invisible : l'annonce visible est la pilule (A.toast)
       gros = mk('div', 'ath-gros', IN, 'downV');
     gros.hidden = true;
+    toastE.setAttribute('aria-live', 'polite');
     // ----- bas droite : le coin de commandes -----
     const pads = mk('div', 'ath-pads', IN, 'pads'),
       pad = (cls, id, html, par) => {
@@ -1230,10 +1303,15 @@ const ATH = (() => {
       l.forEach((s, i) => {
         if (i || objectif) mk('span', 'd', band).textContent = '·';
         const e = mk('span', 's', band);
+        // (pastilles) cle : le compteur que visent les gains qui volent ([data-k] dans #band) ; brille 'plus' | 'moins' : le compteur s'allume
+        // (doré quand il monte, rouge quand il descend) ; delta : « +150 » / « −600 » à côté de la valeur, un court instant (le jeu le retire)
+        if (s.cle) e.dataset.k = s.cle;
+        if (s.brille) e.classList.add('brille', s.brille === 'moins' ? 'moins' : 'plus');
         if (s.nom) mk('small', '', e).textContent = s.nom;
         const b = mk('b', '', e);
         b.textContent = String(s.valeur);
         if (s.couleur) b.style.color = s.couleur;
+        if (s.delta) mk('i', 'dl', e).textContent = s.delta;
       });
     };
     // V16.6 : l'encart, à droite de la mini-carte : un titre puis des lignes « nom … valeur » (le lobby y met les stats de l'île, les mêmes pour tous).
@@ -1257,26 +1335,58 @@ const ATH = (() => {
       }
       mesureHd();
     };
-    // Alertes sous le bandeau : texte court, niveau 'rouge' ou 'orange', durée en secondes ; la même clé remplace l'alerte au lieu de s'empiler (3 au plus)
-    A.alerte = (texte, opt) => {
-      const p = opt || {},
-        k = p.cle || texte;
-      let e = [...alertes.children].find(x => x._k === k);
+    // Annonces sous le bandeau, une seule forme pour alerte et toast (annonce commune, V17.0 (pastilles)) : une pilule sombre, la marque ATH.marque(sorte) à gauche s'il y en a une,
+    // le bord de la couleur de la marque, sinon de la couleur du jeu (option `couleur` de creer), ou rouge / orange selon `niveau`. 3 au plus, la même clé remplace, toucher ferme.
+    const annonce = (texte, p, k) => {
+      texte = String(texte == null ? '' : texte);
+      k = k || texte;
+      const M = MARQUES[p.marque];
+      let e = [...alertes.children].find(x => x._k === k && !x.classList.contains('sort'));
       if (!e) {
         e = mk('div', '', alertes);
         e._k = k;
-        while (alertes.children.length > 3) alertes.firstChild.remove();
+        // toucher la pilule la ferme (ni caméra ni tir derrière)
+        e.addEventListener('pointerdown', ev => {
+          ev.stopPropagation();
+          ev.preventDefault();
+          ferme(e);
+        });
+        const vivantes = [...alertes.children].filter(x => !x.classList.contains('sort'));
+        while (vivantes.length > 3) vivantes.shift().remove();
       }
-      e.textContent = texte;
-      e.className = p.niveau === 'orange' ? 'orange' : '';
+      e.className = (M ? 'mq ' : '') + (p.niveau === 'orange' ? 'orange' : p.niveau === 'rouge' ? 'rouge' : '');
+      e.style.setProperty('--ab', M ? M.bord : !p.niveau && o.couleur ? o.couleur : ''); // vide : le CSS (gris, rouge ou orange)
+      e.innerHTML = (M ? marque(p.marque, { petit: true }) : '') + '<span></span>';
+      e.lastChild.textContent = texte;
       clearTimeout(e._t);
-      e._t = setTimeout(() => e.remove(), (p.duree || 4) * 1000);
+      e._fin = Date.now() + (p.duree || 4) * 1000;
+      e._t = setTimeout(() => ferme(e), (p.duree || 4) * 1000);
+      return e;
     };
-    A.toast = t => {
+    const ferme = e => {
+      clearTimeout(e._t);
+      if (e.classList.contains('sort')) return;
+      e.classList.add('sort');
+      setTimeout(() => e.remove(), 300);
+    };
+    // Alertes sous le bandeau : texte court, niveau 'rouge' ou 'orange', durée en secondes, marque 'rec' | 'up' | 'new' ; la même clé remplace l'alerte au lieu de s'empiler (3 au plus)
+    A.alerte = (texte, opt) => {
+      const p = opt || {};
+      annonce(texte, p, p.cle);
+    };
+    // ath.prolonge(secondes) : la dernière annonce reste au moins ce temps à partir de maintenant (le lobby garde certains messages plus longtemps : toastT)
+    A.prolonge = sec => {
+      const e = [...alertes.children].reverse().find(x => !x.classList.contains('sort'));
+      if (!e || e._fin >= Date.now() + sec * 1000) return;
+      e._fin = Date.now() + sec * 1000;
+      clearTimeout(e._t);
+      e._t = setTimeout(() => ferme(e), sec * 1000);
+    };
+    // Toast : la même pilule (sans niveau) ; le texte passe aussi dans #toast (invisible, aria-live) ; le même texte (ou la même clé) remplace
+    A.toast = (t, opt) => {
+      const p = opt || {};
       toastE.textContent = t;
-      toastE.classList.add('on');
-      clearTimeout(A._tt);
-      A._tt = setTimeout(() => toastE.classList.remove('on'), 2200);
+      annonce(t, { marque: p.marque, duree: p.duree }, p.cle);
     };
     A.gros = t => {
       gros.hidden = !t;
@@ -1490,5 +1600,5 @@ const ATH = (() => {
     };
     return f;
   }
-  return { creer, fit, dessineJoueurs, PINGS, fauxCoeq };
+  return { creer, fit, dessineJoueurs, PINGS, fauxCoeq, MARQUES, marque, dessineMarque };
 })();

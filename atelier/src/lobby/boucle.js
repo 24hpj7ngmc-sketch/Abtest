@@ -149,6 +149,7 @@ function lobbyTick(dt, now) {
   lsky.position.copy(lcam.position);
   document.documentElement.classList.toggle('lfly', flying());
   if (!save.dev && !$('lDevP').hidden) $('lDevP').hidden = true;
+  gvTic(dt); // (pastilles G) les gains qui volent et les compteurs du bandeau
   lobEcran();
   if (now - (LB.mt || 0) >= 120) {
     LB.mt = now;
@@ -164,6 +165,7 @@ function lobbyTick(dt, now) {
         if (HV[B.t] && Math.hypot(LB.x - B.x, LB.z - B.z) < rOf(B) + 4.2 && myB(B) && hvTake(myB(B))) break;
     hvSync();
   }
+  pastTick(now); // (pastilles) l'état au plus 4 fois par seconde, les bulles à chaque image (lobby/pastilles.js)
   // outils
   let near = null,
     nd = 1e9;
@@ -657,12 +659,10 @@ function lobbyTick(dt, now) {
       S.m.material.rotation = Math.atan2(S.v[1], sx);
       if (S.t <= 0) S.m.visible = false;
     }
-  // un message gardé plus de 2,2 s (toastT) : on le garde allumé jusqu'au bout
+  // un message gardé plus de 2,2 s (toastT, posé après toast()) : la dernière annonce reste jusque-là, puis on n'y touche plus (annonce commune : #toast ne s'allume plus)
   if (toastT > 0) {
-    toastT -= dt;
-    const te = ath.el.toast;
-    if (toastT <= 0) te.classList.remove('on');
-    else if (!te.classList.contains('on')) te.classList.add('on');
+    if (toastT > 4) ath.prolonge(toastT);
+    toastT = 0;
   }
   cbTick(dt, now);
   if (!window.__norender) renderer.render(lob, lcam);

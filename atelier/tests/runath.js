@@ -144,7 +144,7 @@ const path = require('path');
   await G(() => {
     __g().save.gold = 777;
   });
-  await W(300);
+  await W(1000); // (pastilles) le compteur compte jusqu'au vrai total en ≈ 0,5 s
   ok("le bandeau suit l'or", (await txt('#band')).includes('777'));
   ok(
     "le bandeau, touché, ouvre le renom de l'île",

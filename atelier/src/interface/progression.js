@@ -10,8 +10,9 @@ function setTxt(id, sel, v) {
 }
 // le message qui passe en bas de l'écran ; toastT : les secondes qu'il lui reste (décomptées par la boucle du lobby)
 let toastT = 0;
-function toast(t) {
-  if (athRef) athRef.toast(t);
+// opt : { marque: 'rec' | 'up' | 'new', duree, cle } (l'annonce commune de l'ATH, V17.0 (pastilles))
+function toast(t, opt) {
+  if (athRef) athRef.toast(t, opt);
   toastT = 2.2;
 }
 const r1 = v => Math.round(v * 10) / 10;
@@ -224,7 +225,11 @@ try {
       crewIci: typeof r.crewIci === 'string' ? r.crewIci : '',
       crews: Array.isArray(r.crews) ? r.crews : [],
       monCrew: typeof r.monCrew === 'string' ? r.monCrew : '',
-      monSync: typeof r.monSync === 'string' ? r.monSync : ''
+      monSync: typeof r.monSync === 'string' ? r.monSync : '',
+      // (pastilles, V17.0) pv : ce que le joueur a déjà vu (améliorable, nouveautés), lu prudemment par lobby/pastilles.js (pastLire) ;
+      // past : le réglage « Pastilles : oui / non » de la page Paramètres de la carte (absent = oui), gardé comme le son et la caméra
+      pv: r.pv && typeof r.pv === 'object' && !Array.isArray(r.pv) ? r.pv : undefined,
+      past: r.past === false ? false : undefined
     };
 } catch (_) {}
 // chaque héros a sa propre progression ; une ancienne sauvegarde commune est recopiée sur les cinq pour les cases Tir et Corps

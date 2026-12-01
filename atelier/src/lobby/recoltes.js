@@ -52,17 +52,28 @@ function hvTake(B) {
     H = HV[B.t],
     C = CAT[B.t];
   if (!R) return false;
+  // (pastilles, V17.0) quel que soit le chemin (bulle, passage devant, panneau) : l'annonce « récupéré », et les gains qui volent depuis le bâtiment affiché
+  // (gainsVol est écrit par un autre chantier : gardé par typeof) ; appelés APRÈS avoir crédité save
   if (R.it) {
     const v = H.v(lvOf(B));
     if (H.it === 'boost') save.boost = 1;
     else save.prep[H.it] = v;
     save.hv.s[B.t] -= 1;
-    toast(C.n + ' : ' + H.n.toLowerCase() + ' (' + H.t(v) + ' à ta prochaine partie)');
+    toast(C.n + ' : ' + H.n.toLowerCase() + ' (' + H.t(v) + ' à ta prochaine partie)', { marque: 'rec' });
   } else {
     if (H.u === 'or') save.gold += R.n;
     else save.sh[tHero] += R.n;
     save.hv.s[B.t] -= R.n;
-    toast(C.n + ' : +' + R.n + (H.u === 'or' ? ' or céleste' : ' éclats pour ' + EL[tHero].hero));
+    toast(
+      'Récolte ' +
+        ({ mine: 'de la mine', musee: 'du musée', hall: 'du Hall des héros' }[B.t] || 'de ' + C.n) +
+        ' · +' +
+        R.n +
+        (H.u === 'or' ? ' or' : ' éclats pour ' + EL[tHero].hero),
+      { marque: 'rec' }
+    );
+    if (typeof gainsVol === 'function')
+      gainsVol(H.u === 'or' ? { de: pastAffiche(B.t), or: R.n } : { de: pastAffiche(B.t), ecl: R.n });
   }
   toastT = 3;
   SND.play('coin');
@@ -107,7 +118,8 @@ function hvSync() {
     const h = g.userData.hv;
     if (!h) continue;
     const Bm = myB(g.userData.B),
-      tx = Bm ? hvLabel(Bm) : null;
+      // (pastilles) la bulle et la phrase de l'étiquette remplacent « à ramasser en passant » quand les pastilles sont à oui
+      tx = Bm && !pastOn() ? hvLabel(Bm) : null;
     if (h.visible !== !!tx) h.visible = !!tx;
     if (tx) lobText(h, tx[0], tx[1], '#ffcf5a');
   }
@@ -130,6 +142,11 @@ function vilRe(B) {
 // l'or de qui paie : sur une île de crew (la sienne comprise), la caisse d'abord puis sa bourse ; mais la Maison d'un membre se paie avec son or à lui (B.o)
 const upOr = B => (crewIci() && !B.o ? CREW.caisse + save.gold : save.gold),
   upHall = () => (CREW.on ? lvOf(save.vil.find(o => o.t === 'hall') || { t: 'hall' }) : bLv('hall'));
+// (pastilles) la même règle pour les pastilles « améliorable » (lobby/pastilles.js) : mx = au niveau maximum ; c = le prix du niveau suivant ; why = ce qui l'empêche (vide : on peut améliorer maintenant)
+const upWhy = B => {
+  const E = upEtat(B);
+  return { mx: E.mx, c: E.c, why: E.why };
+};
 // l'état de l'amélioration d'un bâtiment : niveau, maximum, prix, la condition (cond : { ok, texte }) et pourquoi on ne peut pas (why, vide : on peut)
 function upEtat(B) {
   const C = CAT[B.t],
@@ -192,10 +209,11 @@ function upFaire(B) {
   if (B.t === 'hall') {
     const nw = CATK.filter(k => CAT[k].lv === B.l).map(k => CAT[k].n);
     toast(
-      'ÉVOLUTION ' + B.l + " : l'île s'agrandit, le relief monte" + (nw.length ? ' · nouveau : ' + nw.join(', ') : '')
+      'ÉVOLUTION ' + B.l + " : l'île s'agrandit, le relief monte" + (nw.length ? ' · nouveau : ' + nw.join(', ') : ''),
+      { marque: 'up' }
     );
     toastT = 6;
     batFermer();
-  } else toast(C.n + ' : niveau ' + B.l);
+  } else toast(C.n + ' : niveau ' + B.l, { marque: 'up' });
   lobSync();
 }

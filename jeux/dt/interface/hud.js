@@ -10,6 +10,7 @@
 // viseur (#cross), étiquette d'action, toast. Ce qui est propre au jeu reste dans la page : panneau du jour (#wave), lunette, gains, repères, grand message.
 const ath = ATH.creer($('stage'), {
   surface: $('game'),
+  couleur: '#e6dcc8', // le sable de ses traits (--line) : le bord des annonces sans marque (annonce commune)
   actif: () => running && !ov(),
   peutViser: () => running && !ov() && tool === 'fusil' && !(S.p.down > 0),
   noms: { sneak: 'Sneak', comp: 'Missile', ult: 'Onde' },
@@ -53,9 +54,10 @@ const joy = ath.joy;
 }
 
 // ---------------------------------------------------------------- messages
-// petit message sous le centre de l'écran (ms : durée, 2,2 s par défaut)
+// petite annonce sous le bandeau (pilule de l'ATH, même forme que partout ; ms : durée, 2,2 s par défaut) ; #toast de l'ATH garde le texte, invisible
 let toastT = null;
 function toast(texte, ms) {
+  if (ath && ath.toast) return ath.toast(texte, { duree: (ms || 2200) / 1000 });
   const el = $('toast');
   el.textContent = texte;
   el.classList.add('on');

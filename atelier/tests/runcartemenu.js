@@ -83,8 +83,8 @@ const path = require('path');
   );
   r = await etat();
   ok(
-    'Paramètres : « ‹ Retour », Son, Saut auto, Caméra ; le numéro de version reste en haut à droite',
-    r.vue === 'param' && r.titre === 'Paramètres' && r.a.join() === 'snd,aj,cam' && r.coin && /‹ Retour/.test(r.txt),
+    'Paramètres : « ‹ Retour », Son, Saut auto, Caméra, Pastilles (prochaine version) ; le numéro de version reste en haut à droite',
+    r.vue === 'param' && r.titre === 'Paramètres' && r.a.join() === 'snd,aj,cam,past' && r.coin && /‹ Retour/.test(r.txt),
     r
   );
   if (process.env.SHOT) await p.screenshot({ path: 'shots/carte-parametres.png' });

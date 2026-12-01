@@ -45,6 +45,7 @@ function iconeOutil(k) {
 }
 const ath = ATH.creer($('stage'), {
   surface: canvas,
+  couleur: '#aae1eb', // le cyan de ses traits (--line) : le bord des annonces sans marque (annonce commune)
   actif: () => running,
   cede: () => cielOn(),
   peutViser: () => running && tool === 'pistolet' && !ov() && !(sim.hero.down > 0),
@@ -249,7 +250,7 @@ function athEcran(now) {
     ].filter(Boolean);
   ath.bandeau(objectifTxt(), S);
   if (running && sim.core <= 6 && sim.core > 0)
-    ath.alerte('Le cœur est en danger : ' + sim.core + ' PV', { cle: 'core', duree: 2 });
+    ath.alerte('Le cœur est en danger : ' + sim.core + ' PV', { niveau: 'rouge', cle: 'core', duree: 2 });
   const L = [];
   for (const k in sim.others) {
     const o = sim.others[k];

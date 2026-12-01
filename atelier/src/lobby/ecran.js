@@ -9,8 +9,9 @@ function lobBandeau() {
     crew = crewIci();
   ath.bandeau(GD ? 'Guide · étape ' + (GD.i + 1) + ' / ' + GD.L.length : '', [
     { nom: '', valeur: EL[cur].hero + ' niv. ' + hLevel(cur), couleur: hc(cur) },
-    { nom: 'Or', valeur: save.gold, couleur: '#ffcf5a' },
-    { nom: 'Éclats', valeur: save.sh[cur] }
+    // (pastilles G) les valeurs AFFICHÉES : elles rattrapent le vrai total en comptant (lobby/gainsvol.js)
+    Object.assign(gvStat('or'), { nom: 'Or', couleur: '#ffcf5a' }),
+    Object.assign(gvStat('ecl'), { nom: 'Éclats' })
   ]);
   ath.encart(crew ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île', [
     { nom: 'Évolution', valeur: L + ' / 6' },

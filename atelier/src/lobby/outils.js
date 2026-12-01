@@ -109,6 +109,7 @@ function lobTool(k) {
   LB.tool = k;
   LB.a = null;
   LB.sig = '';
+  if (k === 'marteau') pastVu('evo'); // (pastilles) le marteau en main : le nouveau bâtiment a été vu
   if (k === 'marteau' && CAT[LB.item].u && hasB(LB.item)) {
     const f = CATK.find(q => !(CAT[q].u && hasB(q)) && !(CAT[q].lv > (save.evo || 1) && !save.dev));
     if (f) LB.item = f;

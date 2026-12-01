@@ -69,6 +69,12 @@ function lobMini(g, px, big) {
       continue;
     }
     const r = B.t === 'hall' ? (big ? 5 : 8) : big ? 3.6 : 6;
+    // (pastilles) un bâtiment qui a une pastille : sa marque en petit rond, à la place du carré (le ✓ remplace l'ancien cercle doré)
+    const pp = pastOn() ? pastDe(B) : null;
+    if (pp) {
+      ATH.dessineMarque(g, pp.sorte, a, b, big ? 5.6 : 9.5);
+      continue;
+    }
     g.fillStyle = LMC[C.act] || '#ecf7f8';
     g.beginPath();
     if (B.t === 'hall') {
@@ -80,7 +86,7 @@ function lobMini(g, px, big) {
     } else g.rect(a - r * 0.8, b - r * 0.8, r * 1.6, r * 1.6);
     g.fill();
     g.stroke();
-    if (hvLabel(B)) {
+    if (!pastOn() && hvLabel(B)) {
       g.strokeStyle = '#ffcf5a';
       g.lineWidth = big ? 1.6 : 3;
       g.beginPath();
@@ -118,7 +124,12 @@ function lobMini(g, px, big) {
   }
   for (const G of LGAMES) {
     const a = X(G.x),
-      b = Z(G.z);
+      b = Z(G.z),
+      pp = pastOn() ? PAST.l.find(p => p.ou === 'portail' && p.k === G.id) : null;
+    if (pp) {
+      ATH.dessineMarque(g, pp.sorte, a, b, big ? 5.6 : 9.5);
+      continue;
+    }
     g.fillStyle = G.open ? '#7ff3ff' : '#6c6480';
     g.beginPath();
     g.arc(a, b, big ? 4 : 6.5, 0, 7);
@@ -258,12 +269,26 @@ function lobMapDraw() {
               persist();
             }
           ]
-        })
+        }).concat([
+          // (pastilles) général au lobby, gardé (save.past : faux = non, absent = oui) ; non : ni pastille, ni bulle, ni annonce de pastille
+          {
+            id: 'past',
+            nom: 'Pastilles',
+            val: pastOn() ? 'oui' : 'non',
+            fait: () => {
+              if (pastOn()) save.past = false;
+              else delete save.past;
+              persist();
+              pastMaj();
+            }
+          }
+        ])
       },
       { id: 'zone', nom: 'Lobby', lignes: zone },
       {
         id: 'multi',
         nom: 'Multi',
+        pastille: pastLigne('crew', 'multi'),
         resume: netLine(),
         lignes: [
           {
@@ -279,6 +304,7 @@ function lobMapDraw() {
           {
             id: 'crew',
             nom: 'Crew et îles',
+            pastille: pastLigne('crew', 'crew'),
             val: crewLine(),
             fait: () => {
               $('mapV').hidden = true;

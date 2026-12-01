@@ -1363,11 +1363,7 @@ button:focus-visible {
 }
 /* ===== corrections après l'audit d'écran (25/11) : numéros du rapport /home/claude/audit-ecran.md =====
    Bloc à part, à la fin : il reprend des règles plus haut sans les déplacer. */
-/* n° 18 : le message du milieu passe au-dessus des voiles (il est sorti du HUD, en fin de #stage) */
-#toast {
-  z-index: 40;
-  pointer-events: none;
-}
+/* n° 18 : le message du milieu passait au-dessus des voiles ; annonce commune (V3.19 (pastilles)) : il n'y a plus de #toast à l'Île que celui de l'ATH (invisible), les annonces sont des pilules de l'ATH (au-dessus des voiles, z-index 2) */
 /* n° 5 : le chrono du ciel reste lisible par-dessus une boutique ouverte (à plusieurs, la partie ne s'arrête pas) */
 #cTime {
   position: fixed;
@@ -1526,13 +1522,6 @@ button:focus-visible {
   #hireT {
     display: none;
   }
-}
-/* n° 18 : par-dessus une boutique, le message passager porte un fond sombre pour se lire sur le panneau */
-.veil:not([hidden]) ~ #toast {
-  padding: 4px 14px;
-  border-radius: 12px;
-  background: rgba(5, 18, 25, 0.88);
-  font-size: 16px;
 }
 
 /* V3.2 : « Retour en jeu » et l'or des coéquipiers dans le ciel ; en jeu, le compte à rebours de la préparation avec « Vue du ciel » et « Prêt » */

@@ -784,6 +784,8 @@ function crewMaisonDraw() {
       : chefB
         ? `<div class="srow"><span><b>Maison du village</b><small>Elle s’améliore avec la caisse du crew.</small></span><button class="solid" data-a="up">Améliorer</button></div>`
         : '');
+  // (pastilles) le bouton qui ouvre l'amélioration porte la flèche verte quand elle est là
+  pastSur($('upB').querySelector('button[data-a=up]'), pastLigne(pastCle(B), 'amel'));
   $('upB')
     .querySelectorAll('button[data-a]')
     .forEach(
@@ -816,6 +818,7 @@ const crewLine = () =>
 // V16.8 : la fenêtre au modèle du menu des portails (PORTAILMENU) : l'accueil a trois lignes « › » (Mon île, Îles où je suis membre, Rejoindre un crew) ; chaque page a le contenu d'avant
 // (la liste des membres, la caisse et Cotiser défilent dans leur partie si elles sont longues) ; le bouton doré de la page est l'action principale (Aller sur mon île, Rejoindre).
 function crewOpen() {
+  pastVu('crew'); // (pastilles) les membres de cette île ont été vus
   for (const id of LPAN) $(id).hidden = true;
   CR.msg = '';
   SND.play('tick');

@@ -1,4 +1,4 @@
-// [lobby/fiches.js] Les fiches des trois halls en 3D (bâtiments, prochaine version) : Hall des héros (page Héros), salle d'armes (page Armes), Hall des éléments (pages Héros et Armes).
+// [lobby/fiches.js] Les fiches des trois halls en 3D (bâtiments, V16.9) : Hall des héros (page Héros), salle d'armes (page Armes), Hall des éléments (pages Héros et Armes).
 // Commande de Frédéric : « les héros complets, comme dans le vrai Hall des héros de CoC », « à la place du portrait, le héros en 3D qu'on peut faire pivoter ». Maquettes : portail-hf6, hf7, af2, he3.
 // Trois colonnes : la liste à gauche (les 6 héros ou les 6 armes ; pas à toi = grisés avec un cadenas), le cadre 3D au milieu (VITRINE : le modèle seul, rien d'écrit dedans), les infos à droite
 // (le nom en haut, hors des bulles, à la couleur de l'élément porté, puis les blocs). Le bouton doré est celui du module (PORTAILMENU, option `action`) : il est placé dans la colonne de droite par le CSS.

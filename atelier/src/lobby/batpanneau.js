@@ -1,4 +1,4 @@
-// [lobby/batpanneau.js] Le panneau commun des bâtiments (prochaine version « bâtiments »), un seul conteneur #batV pour les huit bâtiments où l'on entre : Hall des héros, Salle d'armes,
+// [lobby/batpanneau.js] Le panneau commun des bâtiments (V16.9 « bâtiments »), un seul conteneur #batV pour les huit bâtiments où l'on entre : Hall des héros, Salle d'armes,
 // Hall des éléments, Marchand, Taverne, Musée, Mine, Maison. Même module que les portails (PORTAILMENU, commun/portail-menu.js) : en haut le nom, le niveau, l'or, ✕ ; des lignes « › » qui ouvrent leur page ;
 // « Améliorer » toujours en dernier (une page commune : Maintenant / Après, la condition, le bouton doré). Acheter = 1 toucher sur le prix doré d'une ligne. Contrat : docs/BATIMENTS-CONTRAT.md.
 // Les pages des halls (Héros, Armes) viennent de lobby/fiches.js (chantier H) : tant que ses fonctions n'existent pas, des pages de secours simples tiennent leur place.
@@ -41,6 +41,7 @@ function batOuvrir(k, page, o) {
   BATO.sel = o.sel || '';
   BATO.hl = o.hl === undefined || o.hl === null ? '' : String(o.hl);
   BATO.onglet = k === 'elem' && page === 'armes' ? 'armes' : 'heros';
+  if (page === 'amel' && BATO.B) pastVu('up', BATO.B); // (pastilles) ouverte tout de suite sur Améliorer : vue avant de dessiner (pas de flèche au retour à l'accueil)
   PORTAILMENU.ouvrir(bpEl(), batDesc(), page || '');
   bpTic();
   bpApres(true);
@@ -83,7 +84,8 @@ function batDesc() {
   const k = BATO.k,
     B = BATO.B,
     D = BATD[k](),
-    l = B ? lvOf(B) : bLv(k) || 1;
+    l = B ? lvOf(B) : bLv(k) || 1,
+    LA = bpLigneAmel(B);
   return {
     id: 'bat-' + k,
     ids: { fermer: 'batX' },
@@ -91,7 +93,7 @@ function batDesc() {
     niveau: 'niv. ' + l,
     sous: D.sous,
     monnaies: [BPOR()].concat(D.mon || []),
-    lignes: D.lignes.concat(bpLigneAmel(B)),
+    lignes: D.lignes.concat(LA),
     pages: Object.assign({}, D.pages, { amel: bpPageAmel(B) }),
     jouer: null,
     largeur: 700,
@@ -100,6 +102,11 @@ function batDesc() {
     fermer: batFermer,
     surPage: id => {
       BATO.hl = '';
+      // (pastilles) la page Améliorer ouverte : la flèche verte a été vue (jusqu'à un nouveau niveau payable)
+      if (id === 'amel' && B) {
+        pastVu('up', B);
+        LA.pastille = ''; // le retour à l'accueil redessine ce même descripteur : sans la flèche
+      }
       if (k === 'elem' && (id === 'heros' || id === 'armes')) BATO.onglet = id;
     }
   };
@@ -117,6 +124,8 @@ function bpLigneAmel(B) {
     id: 'amel',
     nom: 'Améliorer',
     amel: true,
+    // (pastilles) la flèche verte quand on peut améliorer maintenant, jusqu'à ce que la page ait été ouverte
+    pastille: B ? pastLigne(pastCle(B), 'amel') : '',
     titre: mx ? 'Niveau maximum' : 'Niveau ' + l + ' → ' + (l + 1),
     sous: D[0].replace(/^./, c => c.toLowerCase()) + ' ' + D[1](l) + (mx ? '' : ' → ' + D[1](l + 1)),
     prix: mx
@@ -385,7 +394,7 @@ BATD.armes = () => {
         titre: EL[wEl(w)].n,
         sous: own ? bpElems(elAchW, w) + ' · d’autres au Hall des éléments' : 'à toi d’abord'
       },
-      { id: 'aff', nom: 'Affûtage', titre: P.titre, sous: P.sous }
+      { id: 'aff', nom: 'Affûtage', pastille: pastLigne('armes', 'recolte'), titre: P.titre, sous: P.sous } // (pastilles) ✓ quand l'affûtage est prêt
     ],
     pages: {
       armes:
@@ -578,6 +587,7 @@ BATD.marchand = () => {
       {
         id: 'boost',
         nom: 'Bourse de départ',
+        pastille: pastLigne('marchand', 'recolte'), // (pastilles) ✓ quand la bourse préparée est à prendre
         titre: '+' + BOOST_G + ' or à ta prochaine partie',
         sous: save.boost ? 'prête, une seule d’avance' : 'une seule d’avance',
         prix: {
@@ -607,6 +617,7 @@ BATD.taverne = () => {
       {
         id: 'defis',
         nom: 'Défis',
+        pastille: pastLigne('taverne', 'defis'), // (pastilles) ✓ quand un défi est réussi
         titre: save.q.length + ' défis en cours',
         sous: fin ? fin + ' à réclamer' : 'récompense en or céleste et en renom'
       }
@@ -629,23 +640,16 @@ BATD.taverne = () => {
               );
             })
             .join('');
-          d.querySelectorAll('button[data-i]').forEach(
-            b =>
-              (b.onclick = () => {
-                const q = save.q[+b.dataset.i];
-                if (!q || q.p < q.n) return;
-                const g = Math.round((q.g * tavK()) / 5) * 5;
-                save.gold += g;
-                save.qd++;
-                save.q.splice(+b.dataset.i, 1);
-                BATO.hl = '';
-                qFill();
-                persist();
-                SND.play('coin');
-                toast('Défi réussi · +' + g + ' or · +10 renom');
-                lobSync();
-              })
-          );
+          // (pastilles) une marque ✓ sur chaque défi réussi, tant que les pastilles sont à oui
+          {
+            const mk = pastLigne('taverne', 'defis');
+            d.querySelectorAll('.bp-r').forEach((r, i) => {
+              const q = save.q[i];
+              if (q && q.p >= q.n) pastSur(r.querySelector('b'), mk);
+            });
+          }
+          // « Réclamer » : tavReclamer (lobby/taverne.js) fait le son, les pièces qui volent, l'annonce et redessine
+          d.querySelectorAll('button[data-i]').forEach(b => (b.onclick = () => tavReclamer(+b.dataset.i)));
         },
         action: null
       }
@@ -709,6 +713,7 @@ BATD.mine = () => {
       {
         id: 'recolte',
         nom: 'Récolte',
+        pastille: pastLigne('mine', 'recolte'), // (pastilles) ✓ quand la récolte est prête
         titre: B ? '+' + MINEG[lvOf(B)] + ' or par partie' : 'pas sur ton île',
         sous: r ? r.s : ''
       }

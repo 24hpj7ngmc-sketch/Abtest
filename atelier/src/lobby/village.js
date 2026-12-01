@@ -764,7 +764,7 @@ function vilView(B) {
   if (C.up) inn.scale.setScalar(kOf(B));
   g.userData = { B, C, m, live: m.userData.prep.parts.some(q => q.anim) };
   if (C.ly) {
-    const l = lobLabel(5);
+    const l = lobLabel(5, undefined, true);
     {
       const pr = m.userData.prep;
       l.position.y = C.up && pr.max ? pr.max[1] * (pr.scale || 1) * kOf(B) + 1.7 : C.ly;

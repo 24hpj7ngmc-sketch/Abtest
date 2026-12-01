@@ -37,6 +37,7 @@ if (!save.loot || typeof save.loot !== 'object') save.loot = {};
 const lootN = () => LOOT.filter(L => save.loot[L[0]] > 0).length,
   hasB = t => myVil().some(B => B.t === t);
 function lobSync() {
+  pastDirty(); // (pastilles) un achat, une récolte, une amélioration… : l'état des pastilles est refait à la prochaine image
   ilCheck();
   envSet(1);
   const cur = tHero;

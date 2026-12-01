@@ -40,6 +40,7 @@ const CARTEMENU = (() => {
 .cm .cm-rang{display:flex;flex-direction:column;gap:5px;color:var(--mute,#a2c0c7);font-size:12px}
 .cm .cm-rang>div{display:flex;gap:6px}
 .cm .cm-rang .cm-l{flex:1;justify-content:center;padding:8px 6px}
+.cm .cm-l .mk-p{margin-left:7px}
 .cm .cm-note{margin:0;color:var(--mute,#a2c0c7);font-size:12px;line-height:1.35}
 .cm .cm-j{display:flex;align-items:center;gap:9px;min-height:38px;padding:5px 10px;border-radius:9px;background:rgba(0,0,0,.22);border:1px solid var(--line,rgba(255,255,255,.18))}
 .cm .cm-j i{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--c,#cfe);color:#10202a;font:700 12px var(--display,system-ui);font-style:normal}
@@ -57,6 +58,8 @@ const CARTEMENU = (() => {
       /[&<>"']/g,
       c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
     );
+  // (pastilles) la marque d'une ligne ou d'une page : option `pastille: 'rec' | 'up' | 'new'` (ATH.marque, petit) ; rien si le jeu ne la donne pas ou si ATH n'est pas là
+  const marque = s => (s && typeof ATH === 'object' && ATH.marque ? ATH.marque(s, { petit: true }) : '');
   const couleurSure = c => (/^#[0-9a-f]{3,8}$|^rgba?\([0-9., ]+\)$/i.test(String(c || '')) ? c : '#cfe');
   function css() {
     if (document.getElementById('cm-css')) return;
@@ -94,7 +97,7 @@ const CARTEMENU = (() => {
     return bouton(l);
   }
   function bouton(l) {
-    return `<button class="cm-l${l.classe ? ' ' + l.classe : ''}" data-a="${esc(l.id)}" type="button"><span>${l.nom}</span>${
+    return `<button class="cm-l${l.classe ? ' ' + l.classe : ''}" data-a="${esc(l.id)}" type="button"><span>${l.nom}${marque(l.pastille)}</span>${
       l.val != null ? `<b>${l.val}</b>` : ''
     }</button>`;
   }
@@ -106,14 +109,14 @@ const CARTEMENU = (() => {
   // Dessine le menu dans el (la colonne de gauche de la grande carte, #mapOpt). Présentation « comme avant » (choix de Frédéric, 1/12) :
   // l'accueil est une liste de grosses lignes, une par page (« Paramètres › », « Lobby › » ou « Partie › », « Multi › »), puis « Quitter | Reprendre » ;
   // une page montre « ‹ Retour » et « Reprendre » en haut, son titre, ses lignes. Le numéro de version est dans le coin haut droit de la grande carte.
-  //   o.titre, o.sous (une ligne sous le titre, facultative), o.onglets = [{ id, nom, resume, lignes }] (resume : un mot à droite de la ligne d'accueil),
+  //   o.titre, o.sous (une ligne sous le titre, facultative), o.onglets = [{ id, nom, resume, lignes, pastille }] (resume : un mot à droite de la ligne d'accueil),
   //   o.actif ('' = l'accueil, sinon l'id de la page ouverte), o.choisir(id) (le jeu garde la page et redessine ; '' = retour à l'accueil),
   //   o.fermer() (« Reprendre »), o.apres(ligne) (après chaque réglage touché : le jeu redessine ; une action qui rend false ne redessine pas),
   //   o.version = { texte, secret() } : le numéro de version, toujours visible en haut à droite de la grande carte (le parent de el, #mapV),
   //   sur l'accueil comme sur les pages (sa capture du 1/12, 9 h : « la version n'est plus affichée… remets la version » ; elle était en bas de Paramètres).
   //   o.quitter = { fait() } (facultatif ; les jeux, pas le lobby) : « Quitter » à gauche de « Reprendre », dans la même case en bas de l'accueil
   //   (demande de Frédéric, 1/12, sa capture : « Quitter à gauche / Reprendre à droite ») ; un premier appui l'arme (« Confirmer », 4 s), le second appelle fait().
-  // Une ligne : { id, nom, val, fait, classe } (un bouton ; id = data-a, pour les tests) ; { texte, boutons: [lignes] } ; { note } ; { joueur }.
+  // Une ligne : { id, nom, val, fait, classe, pastille } (un bouton ; id = data-a, pour les tests ; pastille: 'rec' | 'up' | 'new' : la marque ATH.marque après le nom, comme sur l'onglet de l'accueil) ; { texte, boutons: [lignes] } ; { note } ; { joueur }.
   // Pour les tests : les lignes d'accueil portent data-onglet="<id>", « ‹ Retour » data-a="retour", « Reprendre » data-a="close" ;
   // .cm-corps porte data-onglet-ouvert = l'id de la page, ou « accueil ».
   function dessiner(el, o) {
@@ -149,7 +152,7 @@ const CARTEMENU = (() => {
         `<div class="cm-corps" data-onglet-ouvert="accueil">${ong
           .map(
             t =>
-              `<button class="cm-l cm-ouvre" type="button" data-onglet="${esc(t.id)}"><span>${esc(t.nom)}</span>${
+              `<button class="cm-l cm-ouvre" type="button" data-onglet="${esc(t.id)}"><span>${esc(t.nom)}${marque(t.pastille)}</span>${
                 t.resume != null && t.resume !== '' ? `<b>${esc(t.resume)}</b>` : ''
               }<i>›</i></button>`
           )

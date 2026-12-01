@@ -97,7 +97,9 @@ const {chromium}=require('playwright');const path=require('path');
  await G(()=>{const g=__g(),s=g.save;s.hv.s={};s.boost=0;s.prep={};g.hvGrow();});await p.waitForTimeout(700);
  const hv0=await G(()=>{const o={},s=__g().save.hv.s;for(const k in s)o[k]=Math.floor(s[k]+1e-6);return o;});   // les réserves montent aussi un tout petit peu avec le temps : on compare les entiers
  ok('bâtiment neuf : une première récolte l\'attend (hall '+hv0.hall+' éclats, musée '+hv0.musee+' or)',hv0.hall===30&&hv0.musee>=5&&hv0.marchand===1&&hv0.armes===1&&hv0.verger===undefined);
- ok('une étiquette flotte au-dessus de chaque bâtiment qui a quelque chose',await G(()=>[...__g().vilV.values()].filter(v=>v.userData.hv&&v.userData.hv.visible).length)===4);
+ // (pastilles) pastilles à oui : une pastille « à récupérer » par bâtiment qui a quelque chose (la bulle et la phrase de l'étiquette remplacent l'ancienne étiquette « à ramasser », cachée) ; à non : l'ancienne étiquette revient
+ ok('une pastille « à récupérer » au-dessus de chaque bâtiment qui a quelque chose (l\'ancienne étiquette est cachée)',await G(()=>{const g=__g();g.pastMaj();return g.pastListe().filter(p=>p.sorte==='rec').length===4&&[...g.vilV.values()].filter(v=>v.userData.hv&&v.userData.hv.visible).length===0;}));
+ ok('pastilles à non : une étiquette flotte au-dessus de chaque bâtiment qui a quelque chose (comme avant)',await G(()=>{const g=__g();g.save.past=false;g.pastMaj();g.hvSync();const n=[...g.vilV.values()].filter(v=>v.userData.hv&&v.userData.hv.visible).length;delete g.save.past;g.pastMaj();g.hvSync();return n===4;}));
  const shS=()=>G(()=>Object.values(__g().save.sh).reduce((a,b)=>a+b,0)),sh0=await shS(),hvG0=await G(()=>__g().save.gold);
  await G(()=>{window.__nohv=false;});await front('hall',9);await p.waitForTimeout(500);ok('passer devant le hall ramasse ses éclats',await shS()===sh0+30&&await G(()=>__g().save.hv.s.hall<1)&&(await txt('#toast')).includes('+30 éclats'));
  await front('musee',8);await p.waitForTimeout(500);ok('passer devant le musée ramasse son or',await G(()=>__g().save.gold)===hvG0+Math.floor(hv0.musee/5)*5);

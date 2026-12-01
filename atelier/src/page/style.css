@@ -1898,7 +1898,7 @@ html:not(.lobby) .ath {
     font-size: 12.5px;
   }
 }
-/* Prochaine version (bâtiments) : le panneau commun des bâtiments (lobby/batpanneau.js, #batV ; le cadre est celui de commun/portail-menu.js) */
+/* V16.9 (bâtiments) : le panneau commun des bâtiments (lobby/batpanneau.js, #batV ; le cadre est celui de commun/portail-menu.js) */
 #batV .pm-l {
   box-sizing: border-box;
 }
@@ -2066,5 +2066,100 @@ html:not(.lobby) .ath {
   }
   .bp-carte strong {
     font-size: 20px;
+  }
+}
+/* (pastilles, chantier G) les gains qui volent : pièces dorées, cristaux bleus, dans #volC (dernier enfant de la racine de l'ATH, sans toucher) */
+#volC {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 8;
+}
+#volC .gv-p {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff4c2, #ffcf5a 45%, #c48a12 100%);
+  border: 2px solid #8a5d00;
+  box-sizing: border-box;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  will-change: transform;
+}
+#volC .gv-e {
+  left: -7px;
+  top: -9px;
+  width: 14px;
+  height: 18px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(135deg, #eafcff, #5cc8ff 50%, #1b6fc2);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  box-shadow: none;
+  filter: drop-shadow(0 0 3px rgba(92, 200, 255, 0.8));
+}
+
+/* ---- Pastilles du lobby (V17.0, lobby/pastilles.js) : la couche des bulles « à récupérer » posée sur la vue 3D, sous les boutons de l'ATH ---- */
+#pastC {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#pastC[hidden] {
+  display: none;
+}
+.past-b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 46px;
+  height: 52px;
+  margin: -50px 0 0 -23px;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.past-g {
+  position: absolute;
+  left: 4px;
+  top: 2px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50% 50% 50% 8px;
+  background: #fff;
+  border: 2px solid var(--gold);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  transform: rotate(-45deg);
+  display: grid;
+  place-items: center;
+  animation: pastBond 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+.past-i {
+  display: grid;
+  place-items: center;
+  transform: rotate(45deg);
+}
+.past-b:active .past-g {
+  filter: brightness(0.92);
+}
+@keyframes pastBond {
+  from {
+    transform: rotate(-45deg) scale(0.2);
+  }
+  to {
+    transform: rotate(-45deg) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .past-g {
+    animation: none;
   }
 }

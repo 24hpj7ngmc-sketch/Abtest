@@ -139,7 +139,7 @@ function events() {
     } else if (k === 'inv') {
       if (performance.now() - invT > 4000) {
         invT = performance.now();
-        ath.alerte('Ils envahissent le ' + (ev.lv === 1 ? '1er' : ev.lv + 'e') + ' étage !', { cle: 'inv', duree: 2.5 });
+        ath.alerte('Ils envahissent le ' + (ev.lv === 1 ? '1er' : ev.lv + 'e') + ' étage !', { niveau: 'rouge', cle: 'inv', duree: 2.5 });
         SND.play('boss');
       }
     }

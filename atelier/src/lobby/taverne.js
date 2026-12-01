@@ -90,6 +90,38 @@ function tavOpen(i) {
   persist();
   batOuvrir('taverne', Number.isInteger(i) ? 'defis' : '', { hl: Number.isInteger(i) ? i : '' });
 }
+// (pastilles) réclamer un défi réussi : ce que fait le bouton « Réclamer » de la page Défis (batpanneau.js), écrit une fois pour que la bulle de la taverne, le passage devant et le panneau fassent la même chose.
+// Rend l'or gagné (0 : rien à réclamer). `lot` ({ g, n }, facultatif) : on cumule sans son, sans annonce ni pièces (tavReclamerTout les fait une fois pour tout le lot)
+function tavReclamer(i, lot) {
+  const q = save.q[i];
+  if (!q || q.p < q.n) return 0;
+  const g = Math.round((q.g * tavK()) / 5) * 5;
+  save.gold += g;
+  save.qd++;
+  save.q.splice(i, 1);
+  BATO.hl = '';
+  qFill();
+  persist();
+  if (lot) {
+    lot.g += g;
+    lot.n++;
+  } else tavGain(g, 1);
+  return g;
+}
+// tous les défis réussis d'un coup (la bulle de la taverne) ; rend l'or gagné
+function tavReclamerTout() {
+  const lot = { g: 0, n: 0 };
+  for (let i = save.q.length - 1; i >= 0; i--) tavReclamer(i, lot);
+  if (lot.n) tavGain(lot.g, lot.n);
+  return lot.g;
+}
+// le son, l'annonce et les pièces qui volent vers le compteur : après avoir crédité save
+function tavGain(g, n) {
+  SND.play('coin');
+  toast((n > 1 ? n + ' défis réussis' : 'Défi réussi') + ' · +' + g + ' or · +' + 10 * n + ' renom', { marque: 'rec' });
+  if (typeof gainsVol === 'function') gainsVol({ de: pastAffiche('taverne'), or: g });
+  lobSync();
+}
 $('upX').onclick = () => {
   $('upV').hidden = true;
 };

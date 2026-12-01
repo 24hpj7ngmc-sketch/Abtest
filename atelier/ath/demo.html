@@ -76,6 +76,7 @@
     surface: document.getElementById('game'),
     actif: () => true,
     extra: { id: 'bRenf', nom: 'Renfort' },
+    couleur: '#4fb3ff', // la couleur du jeu : le bord des annonces sans marque
     sur: {
       camera: (dx, dy, visee) => {
         const c = visee ? J.camVisee : J.cam;

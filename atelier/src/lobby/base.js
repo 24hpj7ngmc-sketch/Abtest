@@ -115,33 +115,42 @@ const lput = (name, x, y, z, ry, ctx, key, par) => {
   return g;
 };
 // étiquette à deux lignes, qu'on peut réécrire (niveau du héros, compte du butin…)
-function lobLabel(w, h) {
+// (pastilles, V17.0) past : l'étiquette d'un bâtiment ou d'un portail peut porter une 3e ligne colorée (la phrase de sa pastille) et une marque au coin haut droit
+// (userData.past = { sorte, phrase }, posé par lobby/pastilles.js). Sa toile fait alors 64 px de plus en bas, transparents tant qu'il n'y a pas de pastille : sans pastille,
+// l'étiquette est exactement celle d'avant (même place, même taille à l'écran) ; avec, le bas de la boîte reste où il était et elle monte (center.y).
+function lobLabel(w, h, past) {
   const c = document.createElement('canvas');
   c.width = 384;
-  c.height = 128;
+  c.height = past ? 192 : 128;
   const t = new THREE.CanvasTexture(c),
-    sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
-  sp.scale.set(w || 4.4, h || (w || 4.4) / 3, 1);
-  sp.userData = { c, t, sig: '' };
+    sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })),
+    hb = h || (w || 4.4) / 3;
+  sp.scale.set(w || 4.4, past ? hb * 1.5 : hb, 1);
+  if (past) sp.center.set(0.5, 2 / 3);
+  sp.userData = { c, t, sig: '', hb, ext: !!past };
   return sp;
 }
-const LLABS = new Set();
+const LLABS = new Set(),
+  LPCOL = { rec: '#ffd98a', up: '#5fd068', new: '#8fd3ff' }; // la couleur de la phrase de chaque sorte de pastille
 function lobText(sp, a, b, col) {
-  const sig = a + '|' + b + '|' + col;
+  const pa = sp.userData.ext ? sp.userData.past || null : null,
+    sig = a + '|' + b + '|' + col + '|' + (pa ? pa.sorte + pa.phrase : '');
   if (sp.userData.sig === sig) return;
   sp.userData.sig = sig;
   sp.userData.args = [a, b, col];
   LLABS.add(sp);
   const c = sp.userData.c,
-    g = c.getContext('2d');
-  g.clearRect(0, 0, 384, 128);
+    g = c.getContext('2d'),
+    H = pa ? 186 : 122; // bas de la boîte
+  if (sp.userData.ext) sp.center.y = pa ? 1 / 3 : 2 / 3;
+  g.clearRect(0, 0, 384, c.height);
   g.fillStyle = 'rgba(10,14,40,.74)';
   g.beginPath();
   const r = 22;
   g.moveTo(r, 6);
-  g.arcTo(378, 6, 378, 122, r);
-  g.arcTo(378, 122, 6, 122, r);
-  g.arcTo(6, 122, 6, 6, r);
+  g.arcTo(378, 6, 378, H, r);
+  g.arcTo(378, H, 6, H, r);
+  g.arcTo(6, H, 6, 6, r);
   g.arcTo(6, 6, 378, 6, r);
   g.fill();
   g.strokeStyle = col;
@@ -156,6 +165,15 @@ function lobText(sp, a, b, col) {
     g.fillStyle = '#ecf7f8';
     g.font = "600 30px 'Barlow',sans-serif";
     g.fillText(b, 192, 96, 356);
+  }
+  if (pa) {
+    g.fillStyle = LPCOL[pa.sorte] || '#ecf7f8';
+    g.font = "700 33px 'Barlow',sans-serif";
+    g.textBaseline = 'middle';
+    g.fillText(pa.phrase, 192, 150, 340);
+    // la marque au coin haut droit (la bulle à toucher de « à récupérer » est en HTML, au-dessus)
+    if (pa.sorte === 'up') ATH.dessineMarque(g, 'up', 350, 22, 22);
+    else if (pa.sorte === 'new') ATH.dessineMarque(g, 'new', 328, 20, 18, { pilule: true });
   }
   sp.userData.t.needsUpdate = true;
 }

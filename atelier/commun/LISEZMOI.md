@@ -49,10 +49,10 @@ Décision de Frédéric (1er déc. 2026) : « un onglet Paramètres dans la mini
 - **Paramètres = `CARTEMENU.generaux({ son, sautAuto, camera })`** (chaque clé : `[lire, écrire]`) : Son, Saut auto, Caméra, toujours les mêmes lignes ; Le numéro de version (`version: { texte, secret }` : 5 touches en 4 s appellent `secret()`, aucun message) est **toujours visible en haut à droite de la grande carte** (bouton `#mapVer.cm-ver`, créé dans le parent du menu, `#mapV`), sur l'accueil comme sur les pages : il était en bas de la page Paramètres et Frédéric ne le trouvait plus (« comment je fais pour on/off le mode dev ? », 1/12). Un nouveau réglage général s'ajoute ici, une fois, et chaque jeu fournit sa paire lire / écrire.
 - **Caméra** : `CARTEMENU.CAMERA` = lente 0,7 · normale 1 · rapide 1,35 · très rapide 1,7 (multiplie la vitesse au doigt) ; `CARTEMENU.camera(v)` rend une valeur connue (1 sinon). Lobby `save.cam`, L'Île `save.cam`, Dernier Toit `save.sens`.
 - **Le lobby garde les réglages généraux** et les donne aux jeux : L'Île `reglages: { snd, aj, cam }` (elle les renvoie par `reglages`) ; Dernier Toit `opts.son`, `opts.sautAuto`, `opts.camera` (il les renvoie par le rappel `reglages(m)`, message `{ dt: 'reglages', son, sautAuto, camera }`).
-- `CARTEMENU.dessiner(el, { titre, sous, onglets: [{ id, nom, resume, lignes }], actif, choisir(id), fermer(), apres(ligne), version })` (`choisir('')` = retour à l'accueil). Une ligne : `{ id, nom, val, fait, classe }` (bouton ; `id` = `data-a` pour les tests ; `fait()` qui rend `false` ne redessine pas), `{ texte, boutons: [lignes] }`, `{ note }`, `{ joueur: { nom, couleur, info, moi } }` (`CARTEMENU.joueurs(liste, note)`).
+- `CARTEMENU.dessiner(el, { titre, sous, onglets: [{ id, nom, resume, lignes, pastille }], actif, choisir(id), fermer(), apres(ligne), version })` (`choisir('')` = retour à l'accueil). Une ligne : `{ id, nom, val, fait, classe }` (bouton ; `id` = `data-a` pour les tests ; `fait()` qui rend `false` ne redessine pas), `{ texte, boutons: [lignes] }`, `{ note }`, `{ joueur: { nom, couleur, info, moi } }` (`CARTEMENU.joueurs(liste, note)`).
 - Tests : `atelier/tests/runcartemenu.js` (vrais touchers, iPhone 13), `jeux/ile/tests/runcartemenu.js`, `jeux/dt/tests/cartemenu.js`. Dans un test : ouvrir une page = `#mapOpt [data-onglet=param|zone|multi]` (depuis l'accueil), revenir = `#mapOpt [data-a=retour]`, fermer = `[data-a=close]` ; la page ouverte = `#mapOpt .cm-corps[data-onglet-ouvert]` (« accueil » sinon) ; le numéro de version (`#mapVer`) est en haut à droite de la carte, toujours là.
 
-## Le glissement des pages (`carte-menu.js`, prochaine version)
+## Le glissement des pages (`carte-menu.js`, V16.9)
 Une page qui s'ouvre arrive par la droite (classe `cm-entre`, 0,2 s) ; « ‹ Retour » la renvoie à droite : l'ancien contenu est gardé 260 ms dans un `div.cm-sort`, sans `id` ni `data-*` (les tests ne le confondent pas avec le neuf). Le contenu neuf est dans le DOM dès l'ouverture. `prefers-reduced-motion` coupe le mouvement.
 
 # Le menu des portails (`portail-menu.js`, variable `PORTAILMENU`)
@@ -64,13 +64,19 @@ Le menu commun des deux portails (L'Île des Cinq, Dernier Toit), collé par `sr
 - `PORTAILMENU.chargement({ titre, image, couleur, ligne, astuce })` montre l'écran de chargement ; `chargementFin(vite)` le retire (au « prêt » du jeu ; `vite` = tout de suite) ; `charge()` dit s'il est là.
 - Le CSS est injecté (`#pm-css`) ; compact sous 400 px et 360 px de haut (le vrai iPhone en paysage fait 844 × 390). Tests : `tests/runpanneau.js`, captures `node tests/shotportail.js` (dans `shots/`, non suivi).
 
-## Le panneau des bâtiments (même module, prochaine version)
+## Le panneau des bâtiments (même module, V16.9)
 `PORTAILMENU` sert aussi aux panneaux des bâtiments et aux autres fenêtres du lobby (commande `claude/prompt-batiments.md`). Options en plus, toutes facultatives (un portail qui ne les donne pas ne change pas) :
 - en-tête : `niveau` (« niv. 3 », pastille après le titre), `monnaies [{ texte, couleur }]` (pastilles avant ✕, sur l'accueil et sur les pages ; une page peut donner les siennes : `pages[id].monnaies`) ; `largeur` (px, la carte de l'accueil), `largeurLab` (px, la colonne des noms de lignes) ;
 - `jouer: null` (ou `false`) : pas de JOUER ;
 - lignes : `amel` (la ligne « Améliorer », dorée), `prix { texte, fait, desactive }` (le prix doré à droite : 1 toucher = `fait()`, sans page ; la ligne devient un `div` qui se touche), `fait` (une ligne sans page qui agit) ; une ligne sans page, ni `fait` ni `fixe` n'a pas de « › » ;
 - pages : `largeur` (px), `haut(span)` (remplit une place dans l'en-tête, après le titre : des onglets), `action` (objet ou fonction qui le rend, `null` = aucun bouton) = le bouton doré de la page `{ texte, sous, desactive, raison (dite dans le bouton quand il est grisé), fait, id, second: { texte, fait, desactive } }` (bouton plus discret à droite, ex. « Incarnée ✓ ») ; une page sans `action` garde JOUER (portails).
 - Tests : `[data-a=action]`, `[data-a=second]`, `.pm-l [data-a=prix]`.
+
+## L'option `pastille` (V17.0, pastilles)
+Une ligne ou une page peut porter une **marque** de pastille (les trois sortes de `ATH.MARQUES` : `'rec'` à récupérer, ✓ dans un rond doré ; `'up'` améliorable, ↑ dans un rond vert ; `'new'` nouveauté, NEW dans une pilule bleue), dessinée par `ATH.marque(sorte, { petit: true })` en petit, juste après le nom :
+- `CARTEMENU` : `pastille` sur un onglet de l'accueil (`onglets: [{ id, nom, pastille }]`) et sur une ligne d'une page (`{ id, nom, val, fait, pastille }`) ;
+- `PORTAILMENU` : `pastille` sur une ligne de l'accueil (`lignes: [{ id, nom, titre, pastille }]`) : la marque est dans la colonne du nom (qui s'élargit alors de la marque), comme `portail-stcd`.
+Un jeu qui ne donne pas l'option ne change pas (rien ne s'affiche, même si `ATH` est absent). Les valeurs inconnues ne dessinent rien. Le lobby (`src/lobby/pastilles.js`) décide quoi montrer : `pastLigne(clé, ligne)`.
 
 # L'écran de fin commun (`fin.js`, variable `FIN`)
 

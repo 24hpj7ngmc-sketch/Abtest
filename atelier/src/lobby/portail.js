@@ -228,7 +228,7 @@ function ptDesc(jeu) {
             titre: join.hote.pa || 'Celle de ' + join.hote.nm,
             sous: '🔒 ' + (join.hote.pa ? 'choisie par ' : 'la même que ') + join.hote.nm
           }
-        : { id: 'partie', nom: 'Partie', titre: P.titre, sous: P.sous },
+        : { id: 'partie', nom: 'Partie', titre: P.titre, sous: P.sous, pastille: pastLigne(jeu, 'partie') },
       prep.length
         ? {
             id: 'bonus',
@@ -264,6 +264,10 @@ function ptDesc(jeu) {
       fait: () => (jeu === 'toit' ? toitGo(tHero) : ileGo(tHero))
     },
     tic: ptTic,
+    // (pastilles) la page Partie ouverte : le nouveau niveau a été vu
+    surPage: id => {
+      if (id === 'partie') pastVu('camp', jeu);
+    },
     son: { go: () => SND.play('go') },
     fermer: () => {
       PT.join = null;
@@ -292,6 +296,7 @@ function portailOpen(jeu, page, join) {
   // la place 1 suit l'arme en main : on garde ce que la lecture a rendu
   arsSet(jeu, arsOf(jeu));
   PORTAILMENU.ouvrir(ptEl(jeu), ptDesc(jeu), page);
+  if (page === 'partie') pastVu('camp', jeu);
   ptTic();
 }
 // ---- page Héros

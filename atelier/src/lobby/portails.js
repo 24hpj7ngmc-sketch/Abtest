@@ -39,7 +39,7 @@ for (const G of LGAMES) {
     ch.position.set(0, cy, 0.5);
     v.add(ch);
   }
-  const l = lobLabel(6.6);
+  const l = lobLabel(6.6, undefined, true);
   lob.add(l);
   lobText(l, G.n, G.d, G.open ? '#d9c2ff' : '#a2c0c7');
   G.lab = l;

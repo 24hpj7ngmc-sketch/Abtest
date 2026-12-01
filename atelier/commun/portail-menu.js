@@ -127,6 +127,7 @@ const PORTAILMENU = (() => {
 .pm-mon{flex:none;border:1px solid var(--c,#ffcf5a);color:var(--c,#ffcf5a);border-radius:999px;padding:5px 11px;font:700 13px var(--display,system-ui);white-space:nowrap}
 .pm-hx{display:flex;align-items:center;gap:8px;min-width:0;flex:none}
 .pm-l .pm-lab{width:var(--pm-lab,58px)}
+.pm-l .pm-lab.pm-mk{display:flex;align-items:center;gap:6px;width:auto;min-width:var(--pm-lab,58px)}
 .pm-l.amel{border-color:rgba(255,207,90,.45);background:rgba(255,207,90,.06)}
 .pm-l.sans i{visibility:hidden}
 .pm-prix{flex:none;min-height:40px;padding:6px 6px;border:0;border-radius:8px;background:none;color:var(--gold,#ffcf5a);font:800 15px var(--display,system-ui);white-space:nowrap}
@@ -200,7 +201,7 @@ const PORTAILMENU = (() => {
     );
   }
   // une ligne de l'accueil : { id, nom, image (html fait par le lobby), titre, sous, or, grise, fixe }
-  // (bâtiments) et : amel (la ligne « Améliorer », dorée), prix { texte, fait, desactive } (le prix doré à droite : 1 toucher = acheter, sans page),
+  // (bâtiments) et : amel (la ligne « Améliorer », dorée), pastille ('rec' | 'up' | 'new' : la marque ATH.marque en petit après le nom ; facultative, rien sans elle), prix { texte, fait, desactive } (le prix doré à droite : 1 toucher = acheter, sans page),
   // fait (une ligne sans page qui fait quelque chose). Une ligne sans page, sans fait ni fixe n'a pas de « › ».
   function ligne(l, o) {
     const page = !!(o.pages && o.pages[l.id]),
@@ -212,7 +213,9 @@ const PORTAILMENU = (() => {
         (l.amel ? ' amel' : '') +
         (page || l.fait || l.fixe ? '' : ' sans'),
       dedans =
-        `<span class="pm-lab">${esc(l.nom)}</span><span class="pm-val">${l.image || ''}<span class="pm-t"><b>${esc(l.titre)}</b>${
+        `<span class="pm-lab${l.pastille && typeof ATH === 'object' && ATH.marque ? ' pm-mk' : ''}">${esc(l.nom)}${
+          l.pastille && typeof ATH === 'object' && ATH.marque ? ATH.marque(l.pastille, { petit: true }) : ''
+        }</span><span class="pm-val">${l.image || ''}<span class="pm-t"><b>${esc(l.titre)}</b>${
           l.sous ? `<small>${esc(l.sous)}</small>` : ''
         }</span></span>` +
         (l.prix

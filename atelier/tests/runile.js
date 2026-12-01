@@ -49,9 +49,11 @@ const {chromium}=require('playwright');const path=require('path');
  s=await G(()=>{const g=__g();return{fire:g.save.fire,aj:g.save.aj,w:g.getWeap()};});
  ok('le lobby garde le saut auto et l\'arme choisis en partie, et ignore un ancien mode de tir',s.fire===undefined&&s.aj===true&&s.w==='pompe',s);
  // ---------- 5. retour ----------
+ await G(()=>{window.__volN=0;new MutationObserver(r=>r.forEach(x=>window.__volN+=x.addedNodes.length)).observe(document.getElementById('volC'),{childList:true});});
  await fr().evaluate(()=>parent.postMessage({ile:'retour'},'*'));await p.waitForTimeout(600);
- s=await G(()=>{const g=__g();return{ouv:IleDesCinq.ouvert,cadre:!!document.getElementById('ileDesCinq'),ir:g.getIR(),on:g.LB.on,d:Math.hypot(g.LB.x-g.LGAMES[0].x,g.LB.z-g.LGAMES[0].z),toast:document.getElementById('toast').textContent,f0:window.__ilePause};});await p.waitForTimeout(500);
+ s=await G(()=>{const g=__g();return{ouv:IleDesCinq.ouvert,cadre:!!document.getElementById('ileDesCinq'),ir:g.getIR(),on:g.LB.on,d:Math.hypot(g.LB.x-g.LGAMES[0].x,g.LB.z-g.LGAMES[0].z),toast:[...document.querySelectorAll('.ath-alertes > div')].map(d=>d.textContent).concat(document.getElementById('toast').textContent).join(' | '),f0:window.__ilePause};});await p.waitForTimeout(500);
  ok('« Retour sur l\'île » : le cadre est retiré, on se réveille devant le premier portail, le lobby reprend («'+s.toast.slice(0,60)+'»)',!s.ouv&&!s.cadre&&s.ir===null&&s.on&&s.d<9&&/De retour/.test(s.toast)&&await G(()=>window.__ilePause)===s.f0,s);
+ await p.waitForTimeout(2500);{const v=await G(()=>{const g=__g();return{pieces:window.__volN,aff:g.GV.aff.or,vrai:g.save.gold,ecl:g.GV.aff.ecl,vecl:g.save.sh[g.GV.h]};});ok('(pastilles) retour : les gains partent du portail en pièces vers les compteurs, qui finissent sur le vrai total ('+v.pieces+' pièces ou cristaux)',v.pieces>=5&&v.aff===v.vrai&&v.ecl===v.vecl,v);}
  // ---------- 6. le tuto et la campagne passent par le même chemin ----------
  await G(()=>{const g=__g();g.save.stage='feu1';g.save.mode='normal';g.ileGo('terre');});ok('campagne : le jeu s\'ouvre',await pret());
  o=await fr().evaluate(()=>window.ILE_LOBBY);ok('le niveau choisi au portail est donné au jeu (Feu 1)',o.campagne&&o.campagne.el==='feu'&&o.campagne.l===1&&o.heros==='terre'&&o.arme==='pompe',o.campagne);

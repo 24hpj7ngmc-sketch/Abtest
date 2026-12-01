@@ -886,6 +886,115 @@ async function multi(b, nom, opt) {
     );
     await t.p.context().close();
   }
+  // Annonce commune (prochaine version (pastilles)) : alerte et toast = la même pilule sous le bandeau
+  {
+    const t = await ouvre(b, devices['iPhone 13 landscape']);
+    const p = t.p,
+      L = x => 'annonces : ' + x;
+    const lis = () =>
+      p.evaluate(() =>
+        [...document.querySelectorAll('.ath-alertes div')]
+          .filter(e => !e.classList.contains('sort'))
+          .map(e => ({
+            t: e.textContent,
+            mk: e.querySelector('[data-mk]') && e.querySelector('[data-mk]').dataset.mk,
+            bord: getComputedStyle(e).borderTopColor
+          }))
+      );
+    await p.evaluate(() => {
+      document.querySelectorAll('.ath-alertes div').forEach(e => e.remove());
+      ath.toast('Marque seule');
+      ath.toast('Récolte de la mine · +150 or', { marque: 'rec' });
+    });
+    let l = await lis();
+    ok(
+      l.length === 2 && l[0].t === 'Marque seule' && l[0].mk === null,
+      L('sans marque : le textContent est le texte seul')
+    );
+    ok(
+      l[1].mk === 'rec' && /Récolte de la mine/.test(l[1].t) && l[1].bord === 'rgba(255, 207, 90, 0.6)',
+      L('marque ✓ : bord doré (' + l[1].bord + ')')
+    );
+    ok(l[0].bord === 'rgb(79, 179, 255)', L('sans marque : bord de la couleur du jeu (' + l[0].bord + ')'));
+    const vis = await p.evaluate(() => {
+      const z = document.getElementById('toast'),
+        r = z.getBoundingClientRect(),
+        c = getComputedStyle(z);
+      return {
+        txt: z.textContent,
+        w: r.width,
+        h: r.height,
+        live: z.getAttribute('aria-live'),
+        clip: c.clip + c.clipPath,
+        dn: c.display
+      };
+    });
+    ok(
+      vis.txt === 'Récolte de la mine · +150 or' &&
+        vis.w <= 1 &&
+        vis.h <= 1 &&
+        vis.live === 'polite' &&
+        vis.dn !== 'none',
+      L('#toast invisible (1 px, clip) mais rempli, aria-live')
+    );
+    await p.evaluate(() => {
+      ath.toast('Marque seule', { marque: 'up' });
+    });
+    l = await lis();
+    ok(
+      l.length === 2 && l.filter(x => x.t === 'Marque seule' || /^.*Marque seule/.test(x.t)).length === 1,
+      L('même texte : remplace au lieu d’empiler')
+    );
+    await p.evaluate(() => {
+      ath.alerte('A', { cle: 'k', niveau: 'rouge' });
+      ath.alerte('B', { cle: 'k', niveau: 'rouge' });
+    });
+    l = await lis();
+    ok(
+      l.length === 3 && l.filter(x => x.t === 'B').length === 1 && !l.some(x => x.t === 'A'),
+      L('même clé : remplace')
+    );
+    await p.evaluate(() => {
+      ath.toast('C1');
+      ath.toast('C2');
+      ath.toast('C3');
+    });
+    l = await lis();
+    ok(
+      l.length === 3 &&
+        !l.some(x => /Récolte|Marque/.test(x.t)) &&
+        l.some(x => x.t === 'C3') &&
+        !l.some(x => x.t === 'C1' && l.length > 3),
+      L('3 au plus, la plus vieille part (' + l.map(x => x.t).join(' | ') + ')')
+    );
+    // toucher ferme, et ne touche pas ce qui est derrière
+    await p.evaluate(() => {
+      window.__pd = 0;
+      document.getElementById('game').addEventListener('pointerdown', () => window.__pd++);
+    });
+    const c = await t.centre('.ath-alertes div:last-child');
+    await t.tapAt(c.x, c.y);
+    await wait(500);
+    l = await lis();
+    const pd = await p.evaluate(() => window.__pd),
+      rest = await p.evaluate(() => document.querySelectorAll('.ath-alertes div').length);
+    ok(
+      !l.some(x => x.t === 'C3') && rest === 2 && pd === 0,
+      L('toucher une pilule la ferme (' + rest + ' restent), rien derrière (pointerdown dessous : ' + pd + ')')
+    );
+    // elles partent seules (durée en secondes)
+    await p.evaluate(() => {
+      document.querySelectorAll('.ath-alertes div').forEach(e => e.remove());
+      ath.toast('Courte', { duree: 0.4 });
+    });
+    await wait(900);
+    ok(
+      (await p.evaluate(() => document.querySelectorAll('.ath-alertes div').length)) === 0,
+      L('la pilule part seule après sa durée')
+    );
+    ok(t.errs.length === 0, L('aucune erreur de page : ' + t.errs.join(' ; ')));
+    await t.ctx.close();
+  }
   console.log(nok + ' vérifications bonnes, ' + bad + ' ratée(s)');
   await b.close();
   process.exit(bad ? 1 : 0);
