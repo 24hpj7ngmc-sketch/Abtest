@@ -55,7 +55,7 @@ const ATH = (() => {
 .ath-al em u{display:block;height:100%;background:var(--a-good);text-decoration:none}
 .ath-al.low em u{background:var(--a-bad)}
 .ath-gauche{display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
-.ath-hc{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:calc(100% - 2 * max(165px, var(--ath-hd, 0px) + 12px));max-width:560px;pointer-events:none}
+.ath-hc{position:absolute;left:var(--ath-gl,130px);right:calc(var(--ath-hd, 0px) + 12px);top:0;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
 .ath-band{max-width:100%;padding:3px 10px;display:flex;gap:7px;align-items:baseline;white-space:nowrap;overflow:hidden;font:700 13px var(--a-disp);font-variant-numeric:tabular-nums;border-radius:10px}
 .ath-band .o{color:var(--a-gold);overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 .ath-band .s{display:inline-flex;gap:4px;align-items:baseline;flex:none}
@@ -90,13 +90,13 @@ const ATH = (() => {
 .ath-a{position:relative;border-radius:8px;border:1px solid var(--c,rgba(255,255,255,.3));background:rgba(8,28,38,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.05;overflow:hidden;white-space:nowrap}
 .ath-a b{font-family:var(--a-disp);font-weight:700}
 .ath-a small{font-size:9.5px;color:var(--c,var(--a-mute));font-weight:600}
-.ath-a.ph,.ath-a.nx{width:54px;height:40px;opacity:.5;font-size:11px}
-.ath-a.cu{width:80px;height:56px;font-size:14px;border-width:2px;background:rgba(8,28,38,.8);transition:transform .12s}
+.ath-a.ph,.ath-a.nx{width:46px;height:34px;opacity:.5;font-size:10px}
+.ath-a.cu{width:66px;height:46px;font-size:12.5px;border-width:2px;background:rgba(8,28,38,.8);transition:transform .12s}
 .ath-a.vide{visibility:hidden}
 .ath-armes.outil .ath-a.cu{opacity:.45}
 .ath-armes.un .ath-a.ph,.ath-armes.un .ath-a.nx{display:none}
-.sm .ath-armes .ath-a.ph,.sm .ath-armes .ath-a.nx{width:44px;height:34px;font-size:10px}
-.sm .ath-armes .ath-a.cu{width:66px;height:48px;font-size:12.5px}
+.sm .ath-armes .ath-a.ph,.sm .ath-armes .ath-a.nx{width:40px;height:30px;font-size:9px}
+.sm .ath-armes .ath-a.cu{width:56px;height:40px;font-size:11px}
 .ath-joy{position:absolute;left:4px;bottom:4px;width:112px;height:112px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:rgba(8,28,38,.3);opacity:.32;transition:opacity .25s}
 .ath-joy.on{opacity:1}
 .ath-joy.sprint{border-color:var(--a-gold)}
@@ -149,7 +149,7 @@ const ATH = (() => {
 .ath-pads .sp.ult.rdy small{color:#1b1505}
 @keyframes athPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .sm .ath-pads{transform:scale(.88);transform-origin:100% 100%}
-.sm .ath-hc{left:112px;transform:none;width:auto;max-width:calc(100% - 112px - var(--ath-hd, 150px) - 12px);align-items:flex-start}
+.sm .ath-hc{align-items:center}
 .sm .ath-band{font-size:12px;gap:5px;padding:3px 8px}
 .sm .ath-chip{padding:2px 7px;font-size:11px}
 .ath.ciel .ath-joy,.ath.ciel .ath-pads,.ath.ciel .ath-armes,.ath.ciel .ath-hd,.ath.ciel .ath-vie,.ath.ciel .ath-viseur,.ath.ciel .ath-etiq{display:none!important}
@@ -447,16 +447,26 @@ const ATH = (() => {
       btns = mk('div', 'ath-btns', hd, 'btns');
     // V15.5 : la ligne du bandeau n'évite que la barre d'outils (le sélecteur est plus bas) : --ath-hd = largeur de la barre ;
     // les panneaux du jeu, plus bas, évitent tout le bloc de droite : --ath-pan = la largeur qui leur reste
+    // bord droit d'un élément dans le repère de l'ATH (offsets, justes aussi en portrait tourné), plus une marge
+    const bordDroit = e => {
+      if (!e || !e.offsetWidth) return 0;
+      let x = e.offsetWidth + 10;
+      for (let n = e; n && n !== IN && n !== B; n = n.offsetParent) x += n.offsetLeft;
+      return Math.round(x);
+    };
     const mesureHd = () => {
       const wb = barre.hidden ? 0 : barre.offsetWidth,
         wh = hd.offsetWidth,
         W = IN.offsetWidth,
         sm = document.documentElement.classList.contains('sm'),
-        pan = Math.max(160, sm ? W - 112 - wh - 12 : W - 2 * (wh + 12)),
-        k = wb + '|' + wh + '|' + W + '|' + sm;
+        gl = bordDroit(mini) || (sm ? 112 : 130),
+        cx = (gl + W - wb - 12) / 2,
+        pan = Math.max(160, Math.round(2 * Math.min(cx - gl, W - wh - 12 - cx))),
+        k = wb + '|' + wh + '|' + W + '|' + sm + '|' + gl;
       if (k !== A._hd) {
         A._hd = k;
         B.style.setProperty('--ath-hd', wb + 'px');
+        B.style.setProperty('--ath-gl', gl + 'px');
         B.style.setProperty('--ath-pan', pan + 'px');
       }
     };
@@ -464,6 +474,7 @@ const ATH = (() => {
       const ro = new ResizeObserver(mesureHd);
       ro.observe(hd);
       ro.observe(barre);
+      ro.observe(mini);
     }
     addEventListener('resize', mesureHd);
     barre.hidden = true;
@@ -847,6 +858,15 @@ const ATH = (() => {
           (a.charge > 0 ? `<i class="ath-ch" style="height:${Math.min(100, a.charge * 100).toFixed(0)}%"></i>` : '')
         : '';
       c.dataset.w = a ? a.id : '';
+      // V15.8 : un nom trop long pour la case (« Pistolet ») réduit sa police au lieu d'être coupé
+      if (a)
+        for (const e of c.children) {
+          if (e.tagName === 'I') continue;
+          e.style.fontSize = '';
+          const w = c.clientWidth - 6,
+            s = e.scrollWidth;
+          if (w > 0 && s > w) e.style.fontSize = ((parseFloat(getComputedStyle(e).fontSize) * w) / s).toFixed(1) + 'px';
+        }
     }
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     function dessineArmes() {

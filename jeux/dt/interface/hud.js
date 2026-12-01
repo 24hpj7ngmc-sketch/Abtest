@@ -407,21 +407,26 @@ function edgeOut() {
     if (Math.abs(ecart) < 0.55) continue;
     cotes[ecart > 0 ? 0 : 1].push([rue.n, parRue[r]]);
   }
+  // V6.9 (sa capture) : plus d'étiquettes au milieu de l'écran : une seule alerte sous le bandeau, « ◀ 4 Nord · 29 Sud ▶ s'enfuient »
+  const parts = [];
   for (let k = 0; k < 4; k++) {
-    const el = edgeEls[k],
-      liste = cotes[k];
-    if (!liste || !liste.length) {
-      el.hidden = true;
-      continue;
-    }
-    el.hidden = false;
-    const nombre = liste.reduce((somme, q) => somme + q[1], 0);
-    el.textContent =
-      (k === 0 ? '◀ ' : '') + nombre + " s'enfuient · " + liste.map(q => q[0].replace('ruelle ', '')).join(', ') + (k === 1 ? ' ▶' : '');
-    el.style.left = k === 0 ? '120px' : '';
-    el.style.right = k === 1 ? '250px' : '';
+    edgeEls[k].hidden = true;
+    const liste = cotes[k];
+    if (!liste || !liste.length) continue;
+    const nombre = liste.reduce((somme, q) => somme + q[1], 0),
+      noms = liste.map(q => q[0].replace('ruelle ', '')).join(', ');
+    parts.push((k === 0 ? '◀ ' : '') + nombre + ' ' + noms + (k === 1 ? ' ▶' : ''));
   }
+  const txt = parts.length ? parts.join(' · ') + ' s’enfuient' : '',
+    now = performance.now();
+  if (txt && (txt !== fuiteTxt || now - fuiteT > 400)) {
+    fuiteT = now;
+    ath.alerte(txt, { cle: 'fuite', duree: 0.8 });
+  }
+  fuiteTxt = txt;
 }
+let fuiteTxt = '',
+  fuiteT = 0;
 // repères au bord de l'écran (4 étiquettes réutilisées) : « Ils arrivent », là où ils arrivent en haut des façades
 const edgeEls = [0, 1, 2, 3].map(() => {
   const el = document.createElement('div');
