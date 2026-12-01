@@ -47,7 +47,7 @@ const fs = require('fs');
     return frame();
   };
   const ferme = async f => {
-    await f.evaluate(() => document.getElementById('eMenu').click());
+    await f.evaluate(() => (document.querySelector('#fin-voile [data-fin-bt=lobby]') ? document.querySelector('#fin-voile [data-fin-bt=lobby]').click() : showStart()));
     await p.waitForTimeout(500);
   };
   // un jour de plus, comme à la fin d'une journée (dayEndStep → événement prep)
@@ -65,9 +65,9 @@ const fs = require('fs');
       S.ev.length = 0;
       showEnd(false);
       return {
-        titre: document.getElementById('eT').textContent,
-        texte: document.getElementById('eP').textContent,
-        btns: [...document.querySelectorAll('#eBtns button')].map(x => x.textContent)
+        titre: document.querySelector('#fin-voile .fin-ft').textContent,
+        texte: document.querySelector('#fin-voile .fin-fs').textContent,
+        btns: [...document.querySelectorAll('#fin-voile .fin-bt')].map(x => x.textContent)
       };
     });
 
@@ -87,11 +87,11 @@ const fs = require('fs');
   await avance(f, 4);
   T('jour 4 noté', await f.evaluate(() => save.reprise && save.reprise.out2 === 4), await f.evaluate(() => JSON.stringify(save.reprise)));
   e = await perd(f);
-  T('bouton « Repartir plus fort (jour 4) »', e.btns.includes('Repartir plus fort (jour 4)'), JSON.stringify(e.btns));
-  T('pas de bouton jour 1', !e.btns.some(x => /jour 1\b/.test(x)) && e.btns.length === 1, JSON.stringify(e.btns));
-  T('le texte dit « reprends au jour 4 »', /reprends au jour 4/.test(e.texte), e.texte);
+  T('bouton « Repartir plus fort · jour 4 »', e.btns.includes('Repartir plus fort · jour 4'), JSON.stringify(e.btns));
+  T('pas de bouton jour 1', !e.btns.some(x => /jour 1\b/.test(x)) && e.btns.includes('Retour au lobby'), JSON.stringify(e.btns));
+  T('le sous-titre dit « tombé au jour 4 »', /tombé au jour 4/.test(e.texte) && e.titre === 'DÉFAITE', e.titre + ' | ' + e.texte);
   await p.screenshot({ path: 'shots/reprise-fin.png' });
-  await f.evaluate(() => [...document.querySelectorAll('#eBtns button')].find(x => /^Repartir/.test(x.textContent)).click());
+  await f.evaluate(() => [...document.querySelectorAll('#fin-voile .fin-bt')].find(x => /^Repartir/.test(x.textContent)).click());
   await p.waitForTimeout(300);
   T('« Repartir plus fort » relance au jour 4', await f.evaluate(() => S.day === 4 && S.phase === 'prep'), await f.evaluate(() => S.day));
   e = await perd(f);
@@ -113,15 +113,14 @@ const fs = require('fs');
     events();
     showEnd(true);
     return {
-      btns: [...document.querySelectorAll('#eBtns button')].map(x => x.textContent),
-      menu: document.getElementById('eMenu').textContent,
-      texte: document.getElementById('eP').textContent,
+      btns: [...document.querySelectorAll('#fin-voile .fin-bt')].map(x => x.textContent),
+      texte: document.querySelector('#fin-voile .fin-fs').textContent,
       reprise: JSON.stringify(save.reprise)
     };
   });
-  T('victoire : ni « Rejouer » ni « sans fin »', e.btns.length === 0, JSON.stringify(e.btns));
-  T('victoire : « Retour au lobby »', e.menu === 'Retour au lobby', e.menu);
-  T('victoire : le texte parle du niveau suivant', /niveau suivant/.test(e.texte), e.texte);
+  T('victoire : ni « Rejouer » ni « Repartir » ni « sans fin »', !e.btns.some(x => /Rejouer|Repartir|sans fin/.test(x)), JSON.stringify(e.btns));
+  T('victoire : « Retour au lobby » (puis l’arbre)', e.btns[0] === 'Retour au lobby' && e.btns.length === 2, JSON.stringify(e.btns));
+  T('victoire : secouru au jour 10', /secouru au jour 10/.test(e.texte), e.texte);
   T('victoire : le jour du rang 2 est effacé', !/out2/.test(e.reprise), e.reprise);
   await p.screenshot({ path: 'shots/reprise-victoire.png' });
   await ferme(f);

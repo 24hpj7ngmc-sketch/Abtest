@@ -63,3 +63,28 @@ Le menu commun des deux portails (L'Île des Cinq, Dernier Toit), collé par `sr
 - Composants de page (classes) : `pm-seg` (onglets), `pm-puces` / `pm-puce`, `pm-bloc` / `pm-bl`, `pm-choix`, `pm-cartes`, `pm-regles`, `pm-cycle`, `pm-lig`, `pm-info`, `pm-note`, `pm-deux`.
 - `PORTAILMENU.chargement({ titre, image, couleur, ligne, astuce })` montre l'écran de chargement ; `chargementFin(vite)` le retire (au « prêt » du jeu ; `vite` = tout de suite) ; `charge()` dit s'il est là.
 - Le CSS est injecté (`#pm-css`) ; compact sous 400 px et 360 px de haut (le vrai iPhone en paysage fait 844 × 390). Tests : `tests/runpanneau.js`, captures `node tests/shotportail.js` (dans `shots/`, non suivi).
+
+# L'écran de fin commun (`fin.js`, variable `FIN`)
+
+Squelette (1er déc. 2026), maquettes validées par Frédéric (`portail-fa` à `portail-fe`). Il remplace `#end` de L'Île et `#endV` de Dernier Toit.
+
+- L'original est `atelier/commun/fin.js` (son CSS est injecté par le fichier, classes `fin-…`). Copies : `jeux/ile/src/interface/fin.js`, `jeux/dt/interface/fin.js`, refaites par `outils/communs.sh`. Le module est pur : il ne sait rien du jeu, ne garde rien, ne parle pas au lobby.
+- `FIN.ouvrir(parent, { issue, jeu, partie, avec, record, tard, stats, joueurs, boutons, attendre, son, portrait })` ; `FIN.gains(lignes)` ; `FIN.onglet('gains'|'stats')` ; `FIN.fermer()` ; `FIN.ouvert()`. Tous les champs sont décrits dans `docs/CONTRAT-SQUELETTE.md` §1 et §2.
+- Le chemin des gains : le jeu ouvre la fin avec `attendre: true` (« Calcul des gains… »), envoie `fin` au lobby, le lobby paie et répond `paie(lignes)`, le jeu appelle `FIN.gains(lignes)`. Une ligne sans `lab` n'affiche que son `t`. Hors du lobby : `FIN.gains([{ t: 'Partie d’essai : rien à ramener au lobby.' }])`.
+- Les nombres (`val` numérique) montent l'un après l'autre (≈ 0,6 s par ligne) avec un tic WebAudio ; toucher l'écran affiche tout. Son coupé (`son()` faux) : aucun contexte audio n'est même créé. Les lignes sans nombre apparaissent à leur tour, d'un coup.
+- Stats : tuiles (solo) ou tableau (2 joueurs ou plus : une colonne par joueur, une ligne par stat ; la meilleure valeur en doré, le moins de morts / de chutes ; rien si tout le monde est égal ou si moins de deux joueurs ont une valeur). La durée n'est pas une ligne du tableau (comme sur la maquette) ; elle reste dans les tuiles du solo. La valeur comparée est le nombre de tête (« 20 / 20 » → 20). Une stat absente s'affiche « — ».
+- Hauteur : si la carte déborde, le module se resserre tout seul (`fin-s1`, puis `fin-s2`) : jamais de défilement, vérifié en 844 × 390 et 667 × 375 avec 5 gains + l'encadré « tard » et à 3 joueurs. Le voile arrête les gestes (rien d'autre ne réagit au doigt).
+- Les boutons de `boutons` s'affichent dans l'ordre ; `principal: true` est gros et doré ; un bouton sans `principal` est le second (« Retour au lobby ») ou propre au jeu (« Améliorer l'immeuble »). Un clic appelle `fait()` ; le jeu ferme lui-même (`FIN.fermer()`).
+- Test : `atelier/commun/test-fin.js` + `test-fin.html` (module seul ; `node atelier/commun/test-fin.js` ; captures dans `atelier/commun/shots/`, hors git).
+
+# Le pont vers le lobby (`pont.js`, variable `PONT`)
+
+Côté jeu, les petits gestes identiques dans L'Île et Dernier Toit ; les messages lobby ↔ jeux ne changent pas. Copies : `jeux/ile/src/interface/pont.js`, `jeux/dt/interface/pont.js`.
+
+| Appel | Rôle |
+|---|---|
+| `PONT.dire(rappel, donnees)` | appelle un rappel du lobby sans qu'une erreur remonte ; rend ce qu'il rend, ou `undefined` |
+| `PONT.uneFois(cle)` | vrai la première fois par partie (« fin » une seule fois) ; `PONT.recommence()` au début de chaque partie |
+| `PONT.element(v, cleHeros)` | une des six clés ou `'neutre'` si `v` la porte, sinon la clé du héros |
+| `PONT.reglages(o)` | lit `{ snd, aj, cam }` ou `{ son, sautAuto, camera }` → `{ son, sautAuto, camera }` (une clé absente reste `undefined` : le jeu garde sa valeur) |
+| `PONT.joue(debut, fin, total)` | le champ `joue: { debut, n, total }` du message `fin` ; `null` (champ à omettre) si le joueur a tout joué ou si les nombres ne tiennent pas |

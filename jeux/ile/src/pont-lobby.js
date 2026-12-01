@@ -17,7 +17,7 @@
 //              armes: ['pistolet', …] (V3.1 : les armes que le joueur possède, les seules proposées à l'écran du choix des armes ; absent : les six),
 //              arsenal: [{ arme: 'pistolet', element: 'eau' }, …] (V3.17 : les 1 à 3 armes choisies au portail, la 1re en main ; la partie part avec, sans l'écran « Tes armes » ; absent : l'écran) }
 //     rappels : { pret(m), fin(m), retour(), etat(d), reglages(m), arme(m) } — voir LOBBY.md pour le contenu de chaque message
-//   IleDesCinq.paie(lignes)         après fin(m) : ce que le lobby vient de payer, affiché par le jeu sur son écran de fin [{ t: 'texte', fort: vrai }]
+//   IleDesCinq.paie(lignes)         après fin(m) : ce que le lobby vient de payer, affiché par le jeu sur son écran de fin (FIN, Squelette) [{ t: 'texte', fort: vrai, cle, lab, val, unite, note }] ; fin(m) peut porter joue: { debut, n, total } (arrivé en cours de partie) ; opts.records: { normal, hard } (facultatif)
 //   IleDesCinq.pairs(liste, moi)    (multi, 10 fois par seconde) les AUTRES joueurs dans le jeu [{ id, nom, heros, rang, depuis, etat }] et moi = { id, nom, depuis }
 //   IleDesCinq.fermer()             retire le jeu (sans attendre le joueur)
 //   IleDesCinq.ouvert               vrai pendant que le jeu est affiché (le lobby met alors en pause sa boucle, son rendu et ses sons)

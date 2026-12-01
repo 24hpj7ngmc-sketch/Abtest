@@ -135,7 +135,7 @@ function openTree(from) {
   treeFrom = from;
   $('tree').hidden = false;
   $('start').hidden = true;
-  $('endV').hidden = true;
+  FIN.fermer();
   if (from === 'run') running = false;
   const larg = rot ? innerHeight : innerWidth,
     haut = rot ? innerWidth : innerHeight,
@@ -218,6 +218,7 @@ function tInfo() {
     btnAcheter.onclick = () => {
       if (save.cash < prix) return;
       save.cash -= prix;
+      if (S) S.depense = (S.depense || 0) + prix; // Squelette : argent dépensé dans l'immeuble (stat de fin)
       save.lv[n.id] = niv + 1;
       store();
       SND.play('buy');
@@ -272,6 +273,6 @@ $('tClose').onclick = () => {
   if (treeFrom === 'run') {
     running = true;
     subBuild();
-  } else if (treeFrom === 'end') (($('endV').hidden = false), showEnd(S.phase === 'won'));
+  } else if (treeFrom === 'end') showEnd(S.phase === 'won');
   else showStart();
 };

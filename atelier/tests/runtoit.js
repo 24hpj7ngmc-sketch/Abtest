@@ -43,7 +43,8 @@ const {chromium}=require('playwright');const path=require('path');
  await f.evaluate(()=>parent.postMessage({dt:'retour'},'*'));await p.waitForTimeout(700);
  const bk=await G(()=>{const g=__g(),P=g.LGAMES[1];return{open:DernierToit.ouvert,cadre:!!document.getElementById('dernierToit'),end:!document.getElementById('end').hidden,title:document.getElementById('eTitle').textContent,gain:document.getElementById('eGain').textContent,rep:!document.getElementById('eReplay'),d:Math.hypot(g.LB.x-P.x,g.LB.z-P.z),ov:g.lobOv(),fr:g.LGAMES[0].u.t.value};});
  await p.waitForTimeout(400);const fr2=await G(()=>__g().LGAMES[0].u.t.value);
- ok('retour : le cadre est retiré, le lobby reprend devant le deuxième portail, les gains sont affichés',!bk.open&&!bk.cadre&&bk.end&&bk.title.includes('Dernier Toit')&&bk.gain.includes('+55 or')&&bk.gain.includes('+105 éclats')&&bk.rep&&bk.d<8&&bk.ov&&fr2>bk.fr,bk);
+ // Squelette : Dernier Toit annonce `paie` et montre les gains sur son écran de fin commun ; l'écran de retour du lobby ne sert plus qu'à un jeu d'avant
+ ok('retour : le cadre est retiré, le lobby reprend devant le deuxième portail, sans son ancien écran de retour (les gains sont sur l\'écran de fin du jeu)',!bk.open&&!bk.cadre&&!bk.end&&bk.d<8&&!bk.ov&&fr2>bk.fr,bk);
  await p.locator('#eAgain').evaluate(el=>el.click());await p.waitForTimeout(300);
  ok('« Retour sur l\'île » ferme l\'écran, sans changer de portail (plus de bouton « Rejouer » : il était celui de la partie intégrée)',await G(()=>{const g=__g(),P=g.LGAMES[1];return document.getElementById('end').hidden&&g.LB.on&&Math.hypot(g.LB.x-P.x,g.LB.z-P.z)<8&&!g.lobOv();}));
  // une victoire (départ au jour 1, secouru au jour 10), deux parties dans la même visite, puis une partie quittée tout de suite

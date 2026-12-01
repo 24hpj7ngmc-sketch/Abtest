@@ -38,6 +38,8 @@ Dans l'ordre de `ordre.txt` (lignes après mise en forme prettier) :
 | `outils.js` | 190 | La barre d'outils (`TOOLS`, `hotBuild`, `hotTick`), `setTool`, `setWeap`, la sous-barre (`subBuild`), la visée au marteau (`pickSlot`, `doorName`) |
 | `commandes.js` | 437 | Les commandes universelles : double appui (`dbl`), `padSet`, Action (`padAct`, `placeAct`), bouton libre (`padFree`), quart de rond, Saut (vol libre DEV au double appui, `toggleFly`), Sneak, Compétence / Ultime (`heroSk`, `heroUl`), `fit` (portrait), joystick et caméra (`pDown`, `pMove`, `pUp`, `turn`), clavier (`keys`) |
 | `carte-menu.js` | — | copie du menu commun de la grande carte (`CARTEMENU`, original `atelier/commun/carte-menu.js`, refaite par `communs.sh` : ne pas la modifier ici) |
+| `fin.js` | — | Squelette : copie de l'écran de fin commun (`FIN`, original `atelier/commun/fin.js`, refaite par `communs.sh` : ne pas la modifier ici) ; `menu.js` (`showEnd`) l'ouvre |
+| `pont.js` | — | Squelette : copie des petits gestes communs vers le lobby (`PONT` : appel protégé, « fin » une seule fois, `joue`) ; `lobby.js` s'en sert |
 | `carte.js` | 219 | `drawMap` (mini-carte et grande carte), `openMap`, `mapDraw` (menu commun à onglets : Paramètres Son / Saut auto / Caméra, Partie Règles / Abandonner, Multi) |
 | `dev.js` | 201 | Le bouton DEV et son panneau (`devO`, `devBuild`, `devTick`, `devSpawn`, `devFill`, `devDay`, `devKill`), `flying` |
 | `arbre.js` | 277 | L'arbre : `nodeVal` (valeurs affichées), `openTree`, `treeDraw`, la fiche `tInfo` (Acheter), le glisser de la carte |

@@ -1,4 +1,4 @@
-// [interface/partie.js] Une partie, du début à la fin : les bots du mode dev, begin() (tout ce qui vient de la progression est donné par le lobby), finish() (le compte rendu au lobby).
+// [interface/partie.js] Une partie, du début à la fin : les bots du mode dev, begin() (tout ce qui vient de la progression est donné par le lobby), finish() (l'écran de fin commun FIN et le compte rendu au lobby).
 // bots joueurs du mode dev : autant de héros en plus que demandé, chacun d'un élément différent de celui du joueur, avec l'arbre de héros de la sauvegarde
 function botSync() {
   if (!sim || sim.client) return;
@@ -75,12 +75,15 @@ function begin(el, mode) {
     botSync();
   }
   clearViews();
+  FIN.fermer(); // Squelette : l'écran de fin commun (une partie qui recommence le ferme)
+  finStop();
+  statReset();
+  PONT.recommence();
   running = true;
   wavePhase = '';
   placing = false;
   inp.sneak = false;
   $('bSneak').classList.remove('on');
-  $('end').hidden = true;
   setTheme(sim.camp ? sim.camp.el : '');
   ath.viser(false);
   fireQ = false;
@@ -119,13 +122,56 @@ function begin(el, mode) {
   });
 }
 let arsEntree = ''; // le message d'entrée en jeu, gardé pendant que l'écran du choix des armes est ouvert
-$('eAgain').onclick = () => versLobby({ ile: 'retour' });
-$('eReplay').onclick = () => {
-  $('end').hidden = true;
-  begin(save.last || tHero);
-};
-// ---------- finir une partie : la partie dit au lobby ce qui s'est passé (message « fin »), le lobby paie et répond ce qu'il a donné (message « paie », affiché ici) ----------
+// ---------- finir une partie : la fin s'ouvre (FIN, commune à tous les mini-jeux), la partie dit au lobby ce qui s'est passé (message « fin »), le lobby paie et répond (message « paie », donné à FIN.gains) ----------
+const HORS_LOBBY = window.parent === window; // page seule (tests, hors du lobby) : « Rejouer » à la place de « Retour au lobby », et rien à ramener
+let finPaie = null, // la paie arrivée avant l'ouverture de la fin : gardée
+  finO = null, // les options de l'écran de fin ouvert (FIN lit ses stats et ses colonnes là : on les met à jour quand les autres joueurs envoient les leurs)
+  finT = 0, // le minuteur qui attend les stats des autres
+  finMoi = null;
+function finStop() {
+  clearInterval(finT);
+  finT = 0;
+  finO = null;
+  finMoi = null;
+  finPaie = null;
+}
+// le sous-titre : « L'Île des Cinq · Campagne Feu · niveau 3 » ; « … · Partie libre · Normal » ; « … · Tutoriel »
+function finPartie(cp, wasTuto) {
+  return cp
+    ? 'Campagne ' + EL[cp.el].n + ' · niveau ' + cp.l
+    : wasTuto
+      ? 'Tutoriel'
+      : 'Partie libre · ' + (sim.mode === 'hard' ? 'Difficile' : 'Normal');
+}
+function finGaite() {
+  return save.snd !== false;
+}
+// les stats et la comparaison à jour, depuis ce que les autres joueurs ont déjà envoyé
+function finMaj(humains, redessine) {
+  if (!finO || !sim) return;
+  const f = statFin(finMoi, humains),
+    J = humains > 1 ? statJoueurs(f) : null,
+    sig = JSON.stringify([f.communes, f.jeu, J]);
+  if (finO.sig === sig) return;
+  finO.sig = sig;
+  finO.stats = { communes: f.communes, jeu: f.jeu };
+  finO.joueurs = J;
+  if (redessine && FIN.ouvert()) {
+    // FIN relit ses options quand on change d'onglet : si l'on regarde les stats, on passe par les gains et on revient
+    if (document.querySelector('.fin-voile [data-fin-onglet=stats].on')) {
+      FIN.onglet('gains');
+      FIN.onglet('stats');
+    }
+  }
+}
 function finish() {
+  const humains = Math.max(1, net.n | 0),
+    avec = statPairs()
+      .filter(
+        p =>
+          p.nom && net.room && net.room.peers().some(q => q.peer === p.peer && q.presence && q.presence.st === 'play')
+      )
+      .map(p => p.nom);
   running = false;
   placing = false;
   const wasTuto = !!tuto;
@@ -133,53 +179,111 @@ function finish() {
   tutoHTML();
   const cp = sim.camp,
     win = sim.over === 'win',
-    cleared = Math.max(0, win ? sim.wave : sim.wave - 1);
-  $('eTitle').textContent = cp && win ? campN(cp) + ' terminé' : win ? 'Île défendue' : 'Le cœur est tombé';
-  $('eText').textContent = win
-    ? `Les ${sim.maxW} vagues sont repoussées, il te reste ${sim.core} points de cœur.`
-    : `Tu as tenu jusqu'à la vague ${sim.wave}. Regarde bien l'aperçu : pose l'élément qui bat celui qui arrive.`;
+    cleared = Math.max(0, win ? sim.wave : sim.wave - 1),
+    J = jouFin(win, cleared), // Squelette : ce que ce joueur a joué (arrivé en cours de partie : ses vagues seulement)
+    hard = sim.mode === 'hard',
+    duree = Math.round((performance.now() - partieT0) / 1000);
   if (net.room && net.host) {
     net.endT = 1.5;
     net.room.presence({ s: snap(sim) }).catch(() => {});
   }
-  $('eGain').textContent = '';
-  versLobby({
-    ile: 'fin',
-    partie: partieN,
-    victoire: win,
-    raison: win ? 'victoire' : 'coeur',
-    mode: sim.mode === 'hard' ? 'hard' : 'normal',
-    campagne: cp ? { el: cp.el, l: cp.l } : null,
-    vague: sim.wave,
-    vagues: sim.maxW,
-    passees: cleared,
-    unites: cleared > 0 ? Math.round(lvl(sim, cleared)) : 0,
-    tues: sim.kills,
-    boss: sim.bossKills,
-    objectifs: runObj,
-    butin,
-    coeur: sim.core,
-    duree: Math.round((performance.now() - partieT0) / 1000),
-    invite: !!sim.client,
-    joueurs: net.n,
-    hote: !!net.host,
-    dev: save.dev === true,
-    tuto: wasTuto,
-    heros: sim.hero.el,
-    arme: tWeap
-  });
-  $('end').hidden = false;
-}
-// ce que le lobby vient de donner pour cette partie : une ligne par gain, écrite telle quelle (du texte, jamais du HTML)
-function paieShow(m) {
-  const el = $('eGain');
-  el.textContent = '';
-  for (const l of Array.isArray(m.lignes) ? m.lignes.slice(0, 12) : []) {
-    const sp = document.createElement('span');
-    sp.className = 'tchip' + (l && l.fort ? ' sel' : '');
-    sp.textContent = String(l && l.t !== undefined ? l.t : l).slice(0, 90);
-    el.appendChild(sp);
+  finMoi = { duree, passees: J.passees };
+  const f = statFin(finMoi, humains),
+    rec = LOBBY.records && typeof LOBBY.records === 'object' ? +LOBBY.records[hard ? 'hard' : 'normal'] : NaN;
+  statEnvoi(f.st, f.par);
+  finO = {
+    issue: win ? 'victoire' : 'defaite',
+    jeu: "L'Île des Cinq",
+    partie: finPartie(cp, wasTuto),
+    avec,
+    record: Number.isFinite(rec) && J.passees > rec, // le lobby donne ses meilleurs scores (opts.records) : record = plus de vagues tenues qu'avant dans ce mode
+    tard: J.joue
+      ? {
+          debut: Math.max(1, J.joue.debut - 1), // « Tu as rejoint à la vague N » : la vague en cours à son arrivée (la suivante est la première jouée)
+          joues: J.joue.n,
+          total: J.joue.total,
+          unite: 'vague'
+        }
+      : null,
+    stats: { communes: f.communes, jeu: f.jeu },
+    joueurs: humains > 1 ? statJoueurs(f) : null,
+    boutons: HORS_LOBBY
+      ? [{ id: 'rejouer', texte: 'Rejouer', principal: true, fait: () => begin(save.last || tHero) }]
+      : [{ id: 'lobby', texte: 'Retour au lobby', principal: true, fait: () => versLobby({ ile: 'retour' }) }],
+    attendre: !HORS_LOBBY,
+    son: finGaite
+  };
+  finO.sig = JSON.stringify([f.communes, f.jeu, finO.joueurs]);
+  FIN.ouvrir($('stage'), finO);
+  if (HORS_LOBBY) FIN.gains([{ t: "Partie d'essai : rien à ramener au lobby." }]);
+  if (finPaie) {
+    FIN.gains(finPaie);
+    finPaie = null;
   }
+  // les autres joueurs envoient leurs stats un peu après : on regarde 10 s, la fin se met à jour quand elles arrivent
+  if (humains > 1 || !net.host) {
+    let n = 0;
+    clearInterval(finT);
+    finT = setInterval(() => {
+      finMaj(humains, true);
+      if (++n > 40) {
+        clearInterval(finT);
+        finT = 0;
+      }
+    }, 250);
+  }
+  if (PONT.uneFois('fin'))
+    versLobby({
+      ile: 'fin',
+      partie: partieN,
+      victoire: win,
+      raison: win ? 'victoire' : 'coeur',
+      mode: hard ? 'hard' : 'normal',
+      campagne: cp ? { el: cp.el, l: cp.l } : null,
+      vague: sim.wave,
+      vagues: sim.maxW,
+      passees: J.passees,
+      unites: J.unites,
+      tues: sim.kills,
+      boss: J.boss,
+      objectifs: runObj,
+      butin,
+      coeur: sim.core,
+      duree,
+      invite: !!sim.client,
+      joueurs: net.n,
+      hote: !!net.host,
+      dev: save.dev === true,
+      tuto: wasTuto,
+      heros: sim.hero.el,
+      arme: tWeap,
+      joue: J.joue || undefined // arrivé en cours de partie : { debut, n, total } (absent = toute la partie)
+    });
+}
+// ce que le lobby vient de donner pour cette partie : des lignes { t, fort } et, depuis le Squelette, { cle, lab, val, unite, note } (du texte, jamais du HTML : FIN l'échappe)
+function paieLignes(m) {
+  const out = [];
+  for (const l of Array.isArray(m.lignes) ? m.lignes.slice(0, 12) : []) {
+    if (l === null || l === undefined) continue;
+    if (typeof l !== 'object') {
+      out.push({ t: String(l).slice(0, 90) });
+      continue;
+    }
+    const o = { t: String(l.t !== undefined ? l.t : '').slice(0, 90), fort: l.fort === true };
+    if (typeof l.cle === 'string') o.cle = l.cle.slice(0, 20);
+    if (l.lab !== undefined) o.lab = String(l.lab).slice(0, 60);
+    if (l.val !== undefined)
+      o.val = typeof l.val === 'number' && Number.isFinite(l.val) ? l.val : String(l.val).slice(0, 60);
+    if (l.unite !== undefined) o.unite = String(l.unite).slice(0, 20);
+    if (l.note !== undefined) o.note = String(l.note).slice(0, 90);
+    out.push(o);
+  }
+  return out;
+}
+function paieShow(m) {
+  const L = paieLignes(m);
+  if (FIN.ouvert()) FIN.gains(L);
+  else finPaie = L; // la fin n'est pas encore ouverte : on garde la paie
 }
 addEventListener('message', e => {
   const m = e.data;

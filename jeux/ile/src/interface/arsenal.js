@@ -276,6 +276,7 @@ function armBuy(id) {
     return;
   }
   if (!armPay(sim, id, L)) return;
+  statAct(sim.hero, c, 0);
   up[id] = L + 1;
   armGot(tWeap, i, L + 1);
 }

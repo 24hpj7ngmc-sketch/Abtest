@@ -24,6 +24,8 @@
 //   DernierToit.pairs(liste, moi)   (multi, 10 fois par seconde) les AUTRES joueurs sur le toit [{ id, nom, heros, rang, depuis, etat }]
 //                                    et moi = { id, nom, depuis } : transmis tels quels au jeu, qui vérifie tout
 //   DernierToit.reprise(niveau)   le jour où reprendra une partie lancée au niveau 1 à 4 (0 : pas de reprise) ; lit la sauvegarde, n'écrit rien, marche jeu fermé
+//   DernierToit.paie(lignes)  (Squelette) la paie de la partie : le lobby répond ainsi au message « fin » ; lignes = [{ t, fort, cle, lab, val, unite, note }]
+//                                    (contrat Squelette §2) ; l'écran de fin commun les affiche (FIN.gains). Annoncé par 'paie' dans accepte.
 //   DernierToit.fermer()    retire le jeu (sans attendre le joueur)
 //   DernierToit.ouvert      vrai pendant que le jeu est affiché (le lobby met alors en pause sa boucle, son rendu et ses sons)
 //   DernierToit.version     'V4.2'…   DernierToit.ARMES, DernierToit.HEROS : les clés acceptées
@@ -125,6 +127,18 @@ const DernierToit = (() => {
       } catch (_) {}
     }
   }
+  // Squelette : la paie (lignes de gains) renvoyée au jeu, qui la passe à l'écran de fin commun ; une valeur qui ne se copie pas passe par JSON
+  function paie(lignes) {
+    if (!cadre || !cadre.contentWindow) return;
+    const m = { dt: 'paie', lignes: Array.isArray(lignes) ? lignes : [] };
+    try {
+      cadre.contentWindow.postMessage(m, '*');
+    } catch (_) {
+      try {
+        cadre.contentWindow.postMessage(JSON.parse(JSON.stringify(m)), '*');
+      } catch (_) {}
+    }
+  }
   function fermer() {
     removeEventListener('message', surMessage);
     removeEventListener('resize', surTourne);
@@ -171,12 +185,14 @@ const DernierToit = (() => {
       'neutre',
       'elementsArmes',
       'arsenal',
-      'reprise'
+      'reprise',
+      'paie'
     ],
     ouvrir,
     fermer,
     reprise,
     pairs,
+    paie,
     dev: v => {
       if (!cadre || !cadre.contentWindow) return;
       try {

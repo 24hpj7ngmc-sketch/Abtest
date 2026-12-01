@@ -69,6 +69,8 @@ function ileOpts(el, x) {
       sautAuto: save.aj === true,
       campagne: cp ? { el: cp.el, l: cp.l } : null,
       tuto: false,
+      // Squelette : les meilleurs scores en vagues tenues par mode, pour le « Nouveau record » de l'écran de fin commun
+      records: { normal: (save.rec && save.rec.normal) || 0, hard: (save.rec && save.rec.hard) || 0 },
       dev: save.dev === true && save.devOk === true,
       devOk: save.devOk === true,
       bonus: { mods, prep, or: save.boost ? BOOST_G : 0 },
@@ -76,7 +78,7 @@ function ileOpts(el, x) {
       // V16.1 : cam = le réglage général « Caméra » (vitesse, CARTEMENU.CAMERA) ; l'Île le renvoie avec les autres quand on le change en partie
       reglages: { snd: save.snd, aj: save.aj === true, cam: CARTEMENU.camera(save.cam), devOpt: save.devOpt || {} }
     },
-    net.room ? { multi: { nom: LN.nm, depuis: LN.tt, max: dnMax() } } : {},
+    mjMulti(),
     x || {}
   );
 }
@@ -88,26 +90,8 @@ function ileGo(el, x) {
   }
   if (!hOk(el)) el = tHero;
   if (IleDesCinq.ouvert || DernierToit.ouvert) return;
-  {
-    let mx = 0;
-    if (net.room)
-      try {
-        for (const p of net.room.peers() || []) {
-          const v = p.presence && +p.presence.tt;
-          if (v > mx && v < Date.now() + 864e5) mx = v;
-        }
-      } catch (_) {}
-    LN.tt = Math.max(Date.now(), mx + 1);
-    lobNetSt('play', {
-      tt: LN.tt,
-      nm: LN.nm,
-      el,
-      dn: null,
-      // V16.7 (contrat §5) : les armes choisies et la partie lancée, facultatifs (un téléphone plus ancien ne les envoie pas)
-      ar: arsOf('ile'),
-      pa: x && x.tuto ? 'Tutoriel' : ptTexte('ile')
-    });
-  }
+  // V16.7 (contrat §5) : les armes choisies et la partie lancée, facultatifs (un téléphone plus ancien ne les envoie pas)
+  mjDepart('play', el, { ar: arsOf('ile'), pa: x && x.tuto ? 'Tutoriel' : ptTexte('ile') });
   const o = ileOpts(el, x),
     usePrep = o.bonus.prep.noms.length > 0 && !o.tuto,
     useBoost = o.bonus.or > 0 && !o.tuto;
@@ -117,10 +101,7 @@ function ileGo(el, x) {
   ptCharge('ile', el, x);
   IR = { el, n: 0, pret: false, gold: 0, sh: 0 };
   for (const id of LPAN) $(id).hidden = true;
-  LB.a = null;
-  LB.hold = false;
-  ath.raz();
-  SND.hold(true);
+  mjPause();
   IleDesCinq.ouvrir(o, {
     etat: toitEtat,
     pret: m => {
@@ -144,44 +125,31 @@ function ileGo(el, x) {
     }
   });
   clearTimeout(ileT);
-  ileT = setTimeout(() => {
-    if (IR && !IR.pret && IleDesCinq.ouvert) ileSos(true);
-  }, 12000);
+  ileT = mjSecours(() => IR && !IR.pret && IleDesCinq.ouvert, ileSos);
 }
 // la partie guidée (la page « ? » du portail, et depuis le Guide) : une vraie partie, cœur invincible, avec le dernier héros joué
 function ileTuto() {
   $('guideV').hidden = true;
   ileGo(hOk(save.last) ? save.last : tHero, { tuto: true });
 }
-// issue de secours : si le jeu n'a pas dit « prêt » au bout de 12 s (cadre resté vide, réseau coupé…), un bouton du lobby passe par-dessus le cadre pour revenir sur l'île
-function ileSos(on) {
-  let b = $('ileSos');
-  if (!on) {
-    if (b) b.remove();
-    return;
-  }
-  if (b) return;
-  b = document.createElement('button');
-  b.id = 'ileSos';
-  b.textContent = "L'Île des Cinq ne démarre pas · Retour sur l'île";
-  b.style.cssText =
-    'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483600;padding:10px 16px;border-radius:999px;border:1px solid #ffcf5a;background:#0f2530;color:#ffcf5a;font:600 14px system-ui';
-  b.onclick = () => {
-    ileSos(false);
-    PORTAILMENU.chargementFin(true);
-    IleDesCinq.fermer();
-    ileBack();
-  };
-  document.body.appendChild(b);
-}
+// issue de secours (lobby/mini-jeu.js) : si le jeu n'a pas dit « prêt » au bout de 12 s, un bouton du lobby passe par-dessus le cadre pour revenir sur l'île
+const ileSos = on =>
+  mjSos(
+    on,
+    'ileSos',
+    "L'Île des Cinq",
+    () => {
+      PORTAILMENU.chargementFin(true);
+      IleDesCinq.fermer();
+    },
+    () => ileBack()
+  );
 // les réglages changés en partie (saut auto, options du mode dev, tutoriel fini) : le lobby les garde
 function ileRegl(m) {
   if (!m || typeof m !== 'object') return;
   if (m.devBascule === true) devBascule();
-  if (typeof m.aj === 'boolean') save.aj = m.aj;
-  // V16.1 : les réglages généraux changés dans l'onglet Paramètres de la partie (son, caméra) ; une Île plus ancienne n'envoie jamais de booléen pour le son
-  if (typeof m.snd === 'boolean') save.snd = m.snd;
-  if (m.cam !== undefined) save.cam = CARTEMENU.camera(m.cam);
+  // V16.1 : les réglages généraux changés dans l'onglet Paramètres de la partie (saut auto, son, caméra : lobby/mini-jeu.js) ; une Île plus ancienne n'envoie jamais de booléen pour le son
+  mjRegl(m);
   if (m.tuto === true) save.tuto = 1;
   if (save.dev && m.devOpt && typeof m.devOpt === 'object' && !Array.isArray(m.devOpt))
     for (const k of ['auto', 'god', 'hgod', 'fly']) if (typeof m.devOpt[k] === 'boolean') dev[k] = m.devOpt[k];
@@ -190,18 +158,17 @@ function ileRegl(m) {
   persist();
 }
 // une partie finie (une fois par partie, « Rejouer » compris). Les nombres du jeu sont bornés à ce qu'une partie de vingt vagues peut donner.
-const ileN = (v, lo, hi) => {
-  v = Math.round(+v);
-  return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : lo;
-};
+// Squelette (contrat §3) : `joue: { debut, n, total }` = ce joueur est arrivé en cours de partie ; la paie est bornée à ses `n` vagues, et le bonus de victoire (or et éclats) vaut n / total.
+const ileN = mjN;
 function ileFin(m) {
   if (!IR || !m || typeof m !== 'object' || Array.isArray(m)) return;
   const el = HEROS.includes(m.heros) ? m.heros : IR.el,
     win = m.victoire === true,
     hard = m.mode === 'hard',
-    cleared = ileN(m.passees, 0, 20),
+    jo = mjJoue(m.joue, 20),
+    cleared = Math.min(ileN(m.passees, 0, 20), jo ? jo.n : 20),
     clv = cleared > 0 ? ileN(m.unites, 1, 1 + (cleared - 1) * 2) : 0,
-    boss = ileN(m.boss, 0, 12),
+    boss = ileN(m.boss, 0, jo ? Math.min(12, cleared) : 12),
     kills = ileN(m.tues, 0, 20000),
     obj = ileN(m.objectifs, 0, 20),
     C = m.campagne && typeof m.campagne === 'object' ? m.campagne : null,
@@ -212,15 +179,14 @@ function ileFin(m) {
     cwin = !!cp && win,
     cfirst = cwin && (save.camp[cp.el] || 0) < cp.l,
     cbonus = cfirst ? 100 * cp.l : 0,
-    pk = hard ? 1.5 : cp && m.invite !== true ? PAYK[cp.l - 1] || 1 : 1,
-    L = [];
+    pk = hard ? 1.5 : cp && m.invite !== true ? PAYK[cp.l - 1] || 1 : 1;
   IR.n++;
   if (m.tuto === true) save.tuto = 1;
   if (cfirst) {
     save.camp[cp.el] = cp.l;
     save.gold += cbonus;
   } // campagne : un niveau fini ouvre le suivant ; prime la première fois
-  const P = payOut(el, clv, boss, win, pk),
+  const P = payOut(el, clv, boss, win, pk, jo ? jo.part : 1),
     mk = hard ? 'hard' : 'normal';
   save.rec[mk] = Math.max(save.rec[mk] || 0, cleared);
   qGame({ game: 'ile', kills, boss, units: clv || cleared, win, hard, obj, fini: cleared >= 3, el });
@@ -239,51 +205,46 @@ function ileFin(m) {
     if (!save.loot['etoile_' + el]) got['etoile_' + el] = 1;
   }
   for (const g in got) save.loot[g] = (save.loot[g] || 0) + got[g];
-  IR.gold += P.gold + cbonus;
-  IR.caisse = (IR.caisse || 0) + P.caisse;
-  IR.sh += P.sh;
+  mjCumul(IR, P, cbonus);
   IR.el = el;
   persist();
   syncHeroes();
-  if (cwin)
-    L.push({
-      t:
-        cp.l < CAMPN
-          ? (cfirst ? 'Débloqué : ' : 'Ouvert : ') + EL[cp.el].n + ' · niveau ' + (cp.l + 1)
-          : 'Tous les niveaux de ' + EL[cp.el].n + ' sont finis',
-      fort: true
-    });
-  if (cbonus) L.push({ t: 'Première fois : +' + cbonus + ' or céleste', fort: true });
-  L.push({ t: '+' + P.sh + ' éclats pour ' + EL[el].hero });
-  L.push({
-    t: '+' + P.gold + ' or céleste' + (P.caisse ? ' dont ' + P.caisse + ' or pour la caisse du crew' : ''),
-    fort: true
-  });
-  if (pk > 1 && P.gold > 0) L.push({ t: 'Gains ×' + payT(pk) });
-  for (const g in got) L.push({ t: 'Butin : ' + LOOTN[g] + (got[g] > 1 ? ' × ' + got[g] : ''), fort: true });
   const hv = myVil()
     .filter(B => hvLabel(B))
     .map(B => CAT[B.t].n);
-  if (hv.length) L.push({ t: 'À ramasser sur ton île : ' + hv.join(', ') });
-  try {
-    IleDesCinq.paie(L);
-  } catch (e) {
-    console.error(e);
-  }
+  // les lignes de gains (lobby/mini-jeu.js) : les textes `t` sont ceux de toujours
+  const L = mjLignes({
+    el,
+    gold: P.gold,
+    sh: P.sh,
+    caisse: P.caisse,
+    pk,
+    premier: cbonus ? { prime: cbonus, note: EL[cp.el].n + ' · niveau ' + cp.l } : null,
+    debloque: cwin
+      ? cp.l < CAMPN
+        ? {
+            t: (cfirst ? 'Débloqué : ' : 'Ouvert : ') + EL[cp.el].n + ' · niveau ' + (cp.l + 1),
+            lab: cfirst ? 'Débloqué' : 'Ouvert',
+            val: EL[cp.el].n + ' · niveau ' + (cp.l + 1)
+          }
+        : {
+            t: 'Tous les niveaux de ' + EL[cp.el].n + ' sont finis',
+            lab: 'Fini',
+            val: 'tous les niveaux de ' + EL[cp.el].n
+          }
+      : null,
+    butin: Object.keys(got).map(g => [LOOTN[g], got[g]]),
+    ramasser: hv
+  });
+  mjPaie(IleDesCinq, L);
 }
 // « Retour sur l'île » : le cadre est déjà retiré ; le lobby reprend devant le portail
 function ileBack() {
   PORTAILMENU.chargementFin(true);
   PT.join = null;
-  SND.hold(false);
-  SND.set(save.snd !== false);
-  clearTimeout(ileT);
-  ileSos(false);
   const T = IR;
   IR = null;
-  lobSpawn('game');
-  lobSync();
-  syncHeroes();
+  mjReprise('game', ileT, ileSos);
   if (T && T.n && (T.gold || T.sh))
     toast(
       'De retour sur ton île · +' +

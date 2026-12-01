@@ -1,11 +1,11 @@
 // lobby.js — Dernier Toit lancé depuis le lobby, dans un cadre (iframe). Le contrat complet est dans LOBBY.md.
 // Le lobby colle la page de Dernier Toit dans une iframe (srcdoc) et pose, avant tout script, window.DT_LOBBY = { heros, arme, jour,
 // bonus, encoche, … }. Dans ce cas : pas de menu de départ (le lobby en tient lieu), la partie démarre tout de suite en « Ils s'échappent »,
-// « pret » part à chaque nouvelle partie, « fin » à chaque partie finie, et « Retour au lobby » remplace « Menu » à l'écran de fin.
+// « pret » part à chaque nouvelle partie, « fin » à chaque partie finie, et « Retour au lobby » est un bouton de l'écran de fin commun (menu.js, fin.js).
 // Sans window.DT_LOBBY (la page seule, toit.html), rien ne change. Ce que le jeu lit des options est annoncé par DernierToit.accepte
 // (pont-lobby.js) : la tenir à jour.
 // Fournit : LOBBY (les options reçues, ou null), lobbyPret (appelé par boucle.js au lancement), lobbyPartie (newGame), lobbyFin (showEnd),
-// lobbyLigne (l'écran de fin).
+// jourJoue / joueDe / statsFin (Squelette : jours joués, stats de fin).
 // Utilise des règles : HEROS, WEAP, bonusLobby (regles/arbre.js) ; de l'interface : save, newGame, jourReprise, store.
 
 const LOBBY = (() => {
@@ -37,9 +37,7 @@ function armesLobby() {
 // un message au lobby : { dt: 'pret' | 'fin' | 'retour', … } (rien hors lobby)
 function versLobby(m) {
   if (!LOBBY || window.parent === window) return;
-  try {
-    window.parent.postMessage(m, '*');
-  } catch (_) {}
+  PONT.dire(() => window.parent.postMessage(m, '*')); // Squelette : appel protégé commun (jamais d'erreur qui remonte)
 }
 // les bords de l'écran à éviter (encoche, coins arrondis), en pixels : le lobby les mesure chez lui et les passe,
 // car une iframe ne reçoit pas toujours env(safe-area-inset-*) ; ils remplacent alors ceux du navigateur (voir style.css, --sa…)
@@ -92,7 +90,6 @@ function lobbyPret() {
     SND.set(save.snd);
   }
   if (LOBBY.camera !== undefined) save.sens = CARTEMENU.camera(LOBBY.camera);
-  $('eMenu').textContent = 'Retour au lobby';
   // V5.9 : le jour de départ est celui où la dernière partie de ce rang s'est arrêtée (jourReprise, menu.js) ; opts.jour n'est plus lu
   newGame(jourReprise());
   return true;
@@ -101,6 +98,7 @@ function lobbyPret() {
 let lobbyN = 0;
 function lobbyPartie() {
   if (!LOBBY) return;
+  PONT.recommence(); // Squelette : « fin » repart une fois pour la nouvelle partie
   lobbyN++;
   let argent = 0;
   if (lobbyN === 1 && bonusLobby) {
@@ -130,32 +128,38 @@ function lobbyPartie() {
     sansFin: !!S.endless
   });
 }
-// « Niveau 2 · Braise, Mage niv. 4 · Fusil à pompe niv. 3 » (écran de fin) : rien hors lobby (l'élément des balles : heroLigne, menu.js)
-function lobbyLigne() {
-  if (!LOBBY) return '';
-  const n = bonusLobby && bonusLobby.niveaux && typeof bonusLobby.niveaux === 'object' ? bonusLobby.niveaux : {},
-    niv = v => (Number.isFinite(+v) && +v > 0 ? ' niv. ' + Math.round(+v) : ''),
-    h = HEROS[S.hero],
-    w = WEAP[S.weap];
-  return (
-    [
-      'Niveau ' + rangLobby,
-      h ? heroRole(S.hero) + (S.voie ? ' (' + voieNom(S) + ')' : '') + niv(n.heros) : '',
-      w ? w.n + niv(n.arme) + (S.elArme && S.elArme !== 'neutre' ? ' ' + ELDE[S.elArme] : '') : ''
-    ]
-      .filter(Boolean)
-      .join(' · ') + " — tes gains pour l'île sont comptés au lobby."
-  );
+// Squelette : les jours que CE joueur a joués en entier (un jour compte s'il était là à son début) : S.joues, rempli par jourJoue
+// (l'événement « dawn », evenements.js ; chez l'invité, le jour déjà en cours à son arrivée est écarté : multi.js, S.jourPasJoue). joueDe() : { debut, n, total } si quelqu'un est arrivé en cours
+// de route (n < total), sinon null (solo, hôte depuis le début : rien de plus dans « fin », comme avant)
+function jourJoue(d) {
+  if (!S || !(d >= 1) || d === S.jourPasJoue) return;
+  if (!S.joues) S.joues = [];
+  if (!S.joues.includes(d)) S.joues.push(d);
+}
+function joueDe() {
+  if (!LOBBY || !LOBBY.multi || !S || !S.joues) return null;
+  const dep = (MULTI.actif && MULTI.dpG) || S.depart || 1,
+    total = Math.max(1, S.day - dep + 1),
+    mes = S.joues.filter(d => d >= dep && d <= S.day);
+  if (mes.length >= total) return null;
+  // aucun jour joué en entier : n = 0 (« rien payé », pas « toute la partie »)
+  return mes.length ? PONT.joue(Math.min(...mes), Math.max(...mes), total) : { debut: S.day, n: 0, total };
+}
+// Squelette : les stats du joueur à l'écran de fin, dans l'ordre publié au multi (p.E) : [tués, morts, durée (s), jour, fuyards, argent dépensé]
+function statsFin() {
+  return [S.runKills | 0, S.chutes | 0, Math.round(S.jeuT || 0), S.day | 0, S.escaped | 0, Math.round(S.depense || 0)];
 }
 // la fin d'une partie, envoyée une seule fois par partie (showEnd peut être rappelé en revenant de l'arbre)
 function lobbyFin(won) {
-  if (!LOBBY || !S || S.lobbyEnvoye) return;
+  if (!LOBBY || !S || S.lobbyEnvoye || !PONT.uneFois('fin')) return;
   S.lobbyEnvoye = true;
+  const joue = joueDe();
   versLobby({
     dt: 'fin',
     victoire: !!won,
     jour: S.day,
-    depart: S.depart || 1,
+    // Squelette : arrivé en cours de route, mon premier jour est le premier que j'ai joué en entier (joue : voir plus bas)
+    depart: joue ? joue.debut : S.depart || 1,
     tues: S.runKills,
     fuyards: S.escaped,
     argent: S.runCash,
@@ -172,7 +176,9 @@ function lobbyFin(won) {
     heros: S.hero,
     arme: S.weap,
     elementArme: S.elArme || null,
-    voie: S.voie || null
+    voie: S.voie || null,
+    // Squelette (facultatif ; absent = toute la partie) : joue = { debut, n, total } : mes jours joués, du point de vue de l'hôte ; le lobby borne la paie à n jours
+    joue: joue || undefined
   });
 }
 // le lobby peut changer l'encoche en cours de route (téléphone tourné) : { dt: 'encoche', haut, bas, gauche, droite }
@@ -180,6 +186,8 @@ window.addEventListener('message', e => {
   const m = e.data;
   if (LOBBY && m && m.dt === 'encoche' && e.source === window.parent) lobbyEncoche(m);
   // V6.5 : le lobby dit l'état du mode dev (débloqué ou caché par les 5 touches sur le numéro de version, d'ici ou de sa carte)
+  // Squelette : la paie de la partie (lignes de gains, contrat §2) : l'écran de fin commun les affiche (menu.js : finGains)
+  if (LOBBY && m && m.dt === 'paie' && e.source === window.parent) finGains(m.lignes);
   if (LOBBY && m && m.dt === 'dev' && e.source === window.parent) {
     LOBBY.devOk = m.v === true;
     save.dev = m.v === true;

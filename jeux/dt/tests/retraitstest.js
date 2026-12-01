@@ -59,12 +59,16 @@ const fs = require('fs');
     events();
     showEnd(true);
     return {
-      btns: [...document.querySelectorAll('#eBtns button')].map(x => x.textContent),
-      texte: document.getElementById('eP').textContent
+      btns: [...document.querySelectorAll('#fin-voile .fin-bt')].map(x => x.textContent),
+      texte: document.querySelector('#fin-voile .fin-fs').textContent
     };
   });
   T('page seule, victoire : pas de « Continuer sans fin »', !fin.btns.some(t => /sans fin/i.test(t)), fin.btns.join(' | '));
-  T('page seule, victoire : le texte ne propose plus la partie sans fin', !/sans fin/i.test(fin.texte), fin.texte);
+  T(
+    'page seule, victoire : « Menu » et pas de « Retour au lobby »',
+    fin.btns.includes('Menu') && !fin.btns.includes('Retour au lobby'),
+    fin.btns.join(' | ')
+  );
   const kpi = await p.evaluate(() => {
     showStart();
     return document.getElementById('sKpi').textContent;

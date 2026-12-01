@@ -25,13 +25,15 @@ const {chromium}=require('playwright');const path=require('path');
  ok('une fois « prêt » reçu, les préparatifs et la bourse sont dépensés ; le lobby est en pause',!s.prep.aff&&!s.prep.prov&&!s.boost&&s.ouv&&await G(()=>window.__ilePause)>s.pause);
  await p.screenshot({path:'shots/60-ile-cadre.png'});
  // ---------- 3. fin de partie : la paie est celle de la partie intégrée d'avant (165 or, 285 éclats, record 7 : relevés sur la V11.0) ----------
+ await G(()=>{const o=IleDesCinq.paie;window.__paies=[];IleDesCinq.paie=L=>{window.__paies.push(L);return o(L);};});
  const paie=async fin=>{const r=await G(a=>{const g=__g(),s=g.save,snap=JSON.stringify(s),get=()=>({gold:s.gold,sh:s.sh[a.fin.heros],rec:JSON.stringify(s.rec),camp:JSON.stringify(s.camp)});
    const restore=()=>{const o=JSON.parse(snap);for(const k in s)delete s[k];Object.assign(s,o);};
    const c0=get();g.ileFin(a.fin);const c1=get();
    return{neu:{gold:c1.gold-c0.gold,sh:c1.sh-c0.sh,rec:c1.rec}};},{fin});return r;};
  let r=await paie({ile:'fin',victoire:false,mode:'hard',campagne:null,vague:8,vagues:20,passees:7,unites:7,tues:140,boss:1,objectifs:2,butin:[],heros:'feu',arme:'sniper',invite:false});
  ok('défaite en Difficile, vague 8, 1 boss : même paie qu\'avant (+'+r.neu.gold+' or, +'+r.neu.sh+' éclats, record '+r.neu.rec+')',r.neu.gold===165&&r.neu.sh===285&&r.neu.rec==='{"hard":7}',r);
- const g1=await fr().evaluate(()=>document.getElementById('eGain').textContent);
+ // Squelette : le jeu montre la paie sur l'écran de fin commun ; on lit ici les lignes que le lobby lui envoie (IleDesCinq.paie)
+ const g1=await G(()=>(window.__paies||[]).slice(-1).map(L=>L.map(l=>l.t).join(' · '))[0]||'');
  ok('le jeu affiche ce que le lobby a payé («'+g1.slice(0,70)+'»)',g1.includes('+'+r.neu.gold+' or céleste')&&g1.includes('+'+r.neu.sh+' éclats')&&g1.includes('Gains ×1,5'));
  // victoire en campagne (Eau, niveau 2 ouvert parce que le 1 est fini) : prime de première fois, rang ×1,25, niveau suivant ouvert
  await G(()=>{const g=__g();g.save.camp={eau:1};});

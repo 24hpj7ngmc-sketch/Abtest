@@ -48,7 +48,7 @@ const fs = require('fs');
   await p.goto('file://' + hote);
   T(
     'le lobby charge le pont',
-    await p.evaluate(() => typeof DernierToit === 'object' && DernierToit.version === 'V7.5' && !DernierToit.ouvert)
+    await p.evaluate(() => typeof DernierToit === 'object' && DernierToit.version === 'V7.6' && !DernierToit.ouvert)
   );
 
   // une partie : Roc (terre, +50 vie), fusil à pompe, dégâts ×2, +20 vie, recharge ×0,5, encoche à gauche
@@ -86,7 +86,7 @@ const fs = require('fs');
       hpBase: base.hp,
       saL: cs.getPropertyValue('--saL').trim(),
       saB: cs.getPropertyValue('--saB').trim(),
-      eMenu: document.getElementById('eMenu').textContent,
+      paie: typeof FIN === 'object' && !FIN.ouvert(),
       lv: JSON.stringify(save.lv)
     };
   });
@@ -102,7 +102,8 @@ const fs = require('fs');
   T('recharge ×0,5', Math.abs(etat.cd - 0.5) < 1e-9, etat.cd);
   T('vie : base + 50 (Roc) + 20 (lobby)', etat.hpMax === etat.hpBase + 70, etat.hpMax + ' / ' + etat.hpBase);
   T("l'encoche passée arrive dans le style", etat.saL === '47px' && etat.saB === '21px', etat.saL + ' ' + etat.saB);
-  T('« Retour au lobby » à la place de « Menu »', etat.eMenu === 'Retour au lobby', etat.eMenu);
+  T("l'écran de fin commun est là (fermé en cours de partie)", etat.paie);
+  T('le pont annonce « paie »', await p.evaluate(() => DernierToit.accepte.includes('paie') && typeof DernierToit.paie === 'function'));
   let recu = await p.evaluate(() => recu);
   T(
     'message « pret »',
@@ -156,10 +157,10 @@ const fs = require('fs');
       fin.arme === 'pompe',
     JSON.stringify(fin)
   );
-  T("l'écran de fin est affiché", await f.evaluate(() => !document.getElementById('endV').hidden));
+  T("l'écran de fin est affiché", await f.evaluate(() => FIN.ouvert()));
 
   // « Retour au lobby »
-  await f.evaluate(() => document.getElementById('eMenu').click());
+  await f.evaluate(() => document.querySelector('#fin-voile [data-fin-bt=lobby]').click());
   await p.waitForTimeout(400);
   recu = await p.evaluate(() => recu);
   T(
@@ -206,14 +207,7 @@ const fs = require('fs');
   await p2.waitForTimeout(1500);
   T(
     'page seule : menu de départ, rien du lobby',
-    await p2.evaluate(
-      () =>
-        !document.getElementById('start').hidden &&
-        !running &&
-        LOBBY === null &&
-        bonusLobby === null &&
-        document.getElementById('eMenu').textContent === 'Menu'
-    )
+    await p2.evaluate(() => !document.getElementById('start').hidden && !running && LOBBY === null && bonusLobby === null && !FIN.ouvert())
   );
 
   T('aucune erreur', errs.length === 0, errs.slice(0, 3).join(' | '));

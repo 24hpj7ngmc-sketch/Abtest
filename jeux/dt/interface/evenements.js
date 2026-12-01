@@ -55,6 +55,7 @@ function events() {
       if (S.mode !== 'out')
         bigMsg('NOUVELLE ROUTE', (ROADS[ev.r].w > 6 ? "L'avenue " + ROADS[ev.r].n : 'La ' + ROADS[ev.r].n) + ' est ouverte', 'red');
     } else if (k === 'dawn') {
+      jourJoue(ev.d); // Squelette : un jour compte pour moi si j'étais là à son début
       SND.play('siren');
       bigMsg(
         'JOUR ' + ev.d,

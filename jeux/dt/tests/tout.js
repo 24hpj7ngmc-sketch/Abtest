@@ -32,7 +32,8 @@ const PAGE_VITE = [
   'multitest',
   'multiagreable',
   'faux',
-  'cartemenu'
+  'cartemenu',
+  'fintest'
 ];
 const PAGE_PLUS = [
   'v15ui',

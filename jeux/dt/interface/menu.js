@@ -60,6 +60,9 @@ function newGame(day, endless) {
   save.endlessRun = !!endless;
   S = newRun(save, day || 1);
   S.endless = !!endless;
+  S.bestAvant = save.bestF || 0; // Squelette : le record de jours d'avant cette partie (écran de fin : « Nouveau record »)
+  finPaie = null; // (la paie de la partie d'avant ne vaut plus)
+  MULTI.dpG = undefined; // Squelette : le premier jour de la partie du groupe (connu par l'hôte, voir multi.js)
   godMode = !!(save.dev && devO.god);
   S.god = godMode;
   S.cap = capNow;
@@ -106,11 +109,12 @@ function dayLine(d) {
 }
 // ferme les écrans par-dessus le jeu (menu, fin, arbre, carte)
 function hideAll() {
-  for (const id of ['start', 'endV', 'tree', 'mapV', 'guideV']) $(id).hidden = true;
+  for (const id of ['start', 'tree', 'mapV', 'guideV']) $(id).hidden = true;
+  FIN.fermer();
 }
 // un écran couvre le jeu : la boucle ne fait plus avancer la partie
 function ov() {
-  return !$('tree').hidden || !$('mapV').hidden || !$('start').hidden || !$('endV').hidden || !$('guideV').hidden;
+  return !$('tree').hidden || !$('mapV').hidden || !$('start').hidden || FIN.ouvert() || !$('guideV').hidden;
 }
 
 // ---------------------------------------------------------------- l'écran d'accueil et de fin
@@ -301,73 +305,141 @@ function heroLigne() {
     (el === elH(S) && el !== 'neutre' ? ' (+10 %)' : '')
   );
 }
+// Squelette : l'écran de fin est le module commun FIN (fin.js) : VICTOIRE / DÉFAITE, onglets Gains | Stats, boutons. Le texte long d'avant (« tu gardes ton
+// argent… ») disparaît : les gains, c'est le lobby (paie, lobby.js) ; les stats comptent tués, morts, jour atteint, fuyards, argent dépensé dans l'immeuble.
+// Les noms des stats du jeu : ceux de la ligne de l'écran et de la colonne de chaque joueur (le module compare par nom)
+const STAT_JOUR = 'jour atteint',
+  STAT_FUYARDS = 'fuyards',
+  STAT_DEPENSE = 'argent dépensé dans l’immeuble';
+// les stats d'un joueur pour le tableau : les miennes (S) ou celles reçues d'un autre (E : [tués, morts, durée, jour, fuyards, dépensé]) ; null : « — »
+function statsJoueur(E) {
+  if (!E) return {};
+  return { tues: E[0], morts: E[1], duree: E[2], [STAT_JOUR]: E[3], [STAT_FUYARDS]: E[4], [STAT_DEPENSE]: fmt(E[5]) + ' $' };
+}
+// les autres joueurs de la partie à plusieurs, en colonnes (moi d'abord) ; null seul
+function joueursFin() {
+  if (!MULTI.actif || !MULTI.pairs.size) return null;
+  const el = k => (k && (HEROS[k] || k === 'neutre') ? k : '');
+  const L = [{ pseudo: 'Toi', heros: HEROS[S.hero] ? heroRole(S.hero) : '', el: elH(S), moi: true, stats: statsJoueur(statsFin()) }];
+  for (const j of MULTI.pairs.values()) {
+    const p = j.etat ? j.etat.p : null;
+    L.push({
+      pseudo: j.nom,
+      heros: HEROS[j.heros] ? heroRole(j.heros) : '',
+      el: el(p && p.eh) || el(j.heros),
+      stats: statsJoueur(p ? p.E : null)
+    });
+  }
+  return L;
+}
+// la paie reçue du lobby (dt: 'paie') pour la fin en cours ; gardée si elle arrive avant l'ouverture ; rien hors lobby
+let finPaie = null,
+  finSecoursT = 0,
+  finAttenteT = 0,
+  finMajT = 0;
+function finGains(lignes) {
+  finPaie = Array.isArray(lignes) ? lignes : [];
+  clearTimeout(finSecoursT);
+  if (FIN.ouvert()) FIN.gains(finPaie);
+}
+// « tombé au jour 6 », « secouru au jour 10 » (page seule : sans le niveau)
+function finPartie(won) {
+  const ou = S.abandon ? 'parti au jour ' : won ? 'secouru au jour ' : 'tombé au jour ';
+  return (LOBBY ? 'Niveau ' + rangLobby + ' · ' : '') + ou + S.day;
+}
+// ouvre l'écran de fin (une fois les stats des autres arrivées, ou après 3 s au plus) ; l'ouvrir une seconde fois (retour de l'arbre) remet la paie déjà reçue
 function showEnd(won) {
   running = false;
   lobbyFin(won);
-  $('endV').hidden = false;
-  const jour = S.day;
-  $('eT').innerHTML = won
-    ? 'Secouru !'
-    : S.endless
-      ? 'Fin de la partie sans fin'
-      : S.mode === 'out'
-        ? S.why === 'joueur'
-          ? 'Envahi'
-          : 'Ils se sont échappés'
-        : 'Submergé';
-  $('eT').style.color = won ? 'var(--ok)' : 'var(--danger)';
-  // V4.2 (sa demande du 22/11 : ne pas faire « défaite ») : en mode fuite, la fin d'une partie est une paie : ce qu'on a gagné en gros,
-  // l'arbre en premier bouton, « Repartir plus fort »
-  const paie = !won && S.mode === 'out';
-  $('eT').classList.toggle('paie', paie);
-  if (paie) $('eT').textContent = '+ ' + fmt(S.runCash) + ' $';
-  $('eP').textContent = paie
-    ? (S.abandon ? 'Partie arrêtée au jour ' : S.endless ? "Partie sans fin tenue jusqu'au jour " : "Tu as tenu jusqu'au jour ") +
-      jour +
-      (S.abandon ? '.' : ', puis la ville a cédé.') +
-      (arbreDeLHote()
-        ? " Ton argent est allé dans la caisse de l'hôte : c'est son arbre qui monte."
-        : S.endless
-          ? " Ton argent est gardé : dépense-le dans l'arbre de l'immeuble et repars plus fort."
-          : ' Ton argent est gardé : améliore-toi et reprends au jour ' + jourReprise() + '.')
-    : !won && S.why === 'joueur' && S.mode === 'out'
-      ? "Ceux qui envahissaient l'immeuble t'ont eu au jour " + jour + '. Ton argent est gardé : améliore-toi et repars.'
-      : !won && !S.endless && S.mode === 'out'
-        ? 'Trop de zombies ont fui par les rues au jour ' +
-          jour +
-          ' : la ville est contaminée. Ton argent est gardé : améliore-toi et repars.'
-        : won && LOBBY
-          ? "L'hélicoptère t'a sorti de là après 10 jours : niveau fini. Retourne au lobby pour lancer le niveau suivant."
-          : won
-            ? "L'hélicoptère t'a sorti de là après 10 jours."
-            : S.endless
-              ? "Tu as tenu jusqu'au jour " + jour + '. Améliore-toi et recommence.'
-              : "La horde t'a eu au jour " + jour + '. Ton argent est gardé : améliore-toi et repars.';
-  $('eKpi').innerHTML = paie
-    ? `<span><small>Jour atteint</small><b>${jour}</b></span><span><small>Zombies tués</small><b>${fmt(S.runKills)}</b></span><span><small>Mastodontes</small><b>${S.boss}</b></span><span><small>${arbreDeLHote() ? "Caisse de l'hôte" : 'Ton argent'}</small><b style="color:var(--gold)">${fmt(caisseAffichee())} $</b></span>`
-    : `<span><small>Jour atteint</small><b>${jour}</b></span><span><small>Zombies tués</small><b>${fmt(S.runKills)}</b></span><span><small>Gagné</small><b style="color:var(--gold)">${fmt(S.runCash)} $</b></span><span><small>${arbreDeLHote() ? "Caisse de l'hôte" : 'Argent'}</small><b style="color:var(--gold)">${fmt(caisseAffichee())} $</b></span>`;
-  // V4.2 : depuis le lobby, le rang et les niveaux du héros et de l'arme (lobbyLigne, lobby.js) ; V4.8 : le héros par son rôle, ses balles
-  const ligne = lobbyLigne() || heroLigne();
-  if (ligne) $('eP').insertAdjacentHTML('beforeend', '<small>' + ligne + '</small>');
-  // la paie : l'arbre d'abord (bouton plein), « Repartir plus fort » ensuite
-  $('eTree').className = paie ? 'solid' : 'ghost';
-  $('eTree').textContent = paie ? "Améliorer l'immeuble" : 'Améliorations';
-  $('eBtns').innerHTML = '';
-  const bouton = (texte, action, classe) => {
-    const el = document.createElement('button');
-    el.className = classe || 'solid';
-    el.textContent = texte;
-    el.onclick = action;
-    $('eBtns').appendChild(el);
-  };
-  // V5.9 : au lobby, le jour 10 tenu finit le niveau : seulement « Retour au lobby » (et l'arbre), pas de « Rejouer » ; V6.3 : plus de « Continuer sans fin »
-  // V5.9 : « Rejouer » reprend au jour où la partie s'est arrêtée (jourReprise)
-  const reprise = jourReprise();
-  const rejouer = paie ? 'Repartir plus fort' : 'Rejouer';
-  if (!(won && LOBBY))
-    bouton(reprise > 1 ? rejouer + ' (jour ' + reprise + ')' : rejouer, () => newGame(reprise), paie ? 'ghost' : 'solid');
-  if (S.endless) save.bestEnd = Math.max(save.bestEnd || 0, jour);
+  if (S.endless) save.bestEnd = Math.max(save.bestEnd || 0, S.day);
   store();
+  const attendus = MULTI.actif ? [...MULTI.pairs.values()].filter(j => !(j.etat && j.etat.p.E)).length : 0;
+  clearTimeout(finAttenteT);
+  clearInterval(finMajT);
+  if (attendus && !S.finVue) {
+    // les autres comptent encore leurs stats : on laisse jusqu'à 3 s ; toujours rien : on ouvre quand même (la mise à jour suit : finMaj)
+    const t0 = performance.now(),
+      s0 = S,
+      verif = () => {
+        if (S !== s0) return;
+        if ([...MULTI.pairs.values()].every(j => j.etat && j.etat.p.E) || performance.now() - t0 > 3000) {
+          clearInterval(finAttenteT);
+          ouvreFin(won);
+        }
+      };
+    finAttenteT = setInterval(verif, 150);
+    return;
+  }
+  ouvreFin(won);
 }
-$('eTree').onclick = () => openTree('end');
-$('eMenu').onclick = showStart;
+function ouvreFin(won, onglet) {
+  clearInterval(finAttenteT);
+  if (!S) return;
+  S.finVue = true;
+  const jour = S.day,
+    reprise = multiInvite() ? S.day : jourReprise(), // (l'invité repart avec l'hôte : au jour où le groupe est tombé)
+    avec = MULTI.actif ? [...MULTI.pairs.values()].map(j => j.nom) : [],
+    tard = joueDe(),
+    tenus = won ? 10 : Math.max(0, jour - 1), // jours tenus jusqu'au bout : le record de jours (save.bestF, noté à chaque jour fini)
+    boutons = [];
+  // « Repartir plus fort · jour 6 » reprend au jour où la partie s'est arrêtée (jourReprise) ; le jour 10 tenu finit le niveau : au lobby, « Retour au lobby » seul
+  if (!(won && LOBBY))
+    boutons.push({
+      id: 'repartir',
+      texte: (won ? 'Rejouer' : 'Repartir plus fort') + ' · jour ' + reprise,
+      principal: true,
+      fait: () => newGame(reprise)
+    });
+  boutons.push(
+    LOBBY ? { id: 'lobby', texte: 'Retour au lobby', principal: won, fait: showStart } : { id: 'menu', texte: 'Menu', fait: showStart }
+  );
+  // propre au jeu : l'arbre de l'immeuble (à plusieurs, celui de l'hôte : on le regarde seulement)
+  boutons.push({ id: 'arbre', texte: "Améliorer l'immeuble", fait: () => openTree('end') });
+  FIN.ouvrir(document.body, {
+    issue: won ? 'victoire' : 'defaite',
+    jeu: 'Dernier Toit',
+    partie: finPartie(won),
+    avec,
+    record: !S.endless && S.mode === 'out' && !S.abandon && tenus > 0 && tenus > (S.bestAvant || 0),
+    tard: tard ? { debut: tard.debut, joues: tard.n, total: tard.total, unite: 'jour' } : null,
+    stats: {
+      communes: { tues: S.runKills, duree: S.jeuT, morts: S.chutes },
+      jeu: [
+        { nom: STAT_JOUR, val: jour },
+        { nom: STAT_FUYARDS, val: S.escaped },
+        { nom: STAT_DEPENSE, val: fmt(S.depense || 0) + ' $' }
+      ]
+    },
+    joueurs: joueursFin(),
+    boutons,
+    attendre: !!LOBBY && finPaie === null,
+    son: () => save.snd !== false
+  });
+  if (onglet === 'stats') FIN.onglet('stats');
+  if (finPaie !== null) FIN.gains(finPaie);
+  else if (!LOBBY) FIN.gains([{ t: 'Partie d’essai : rien à ramener au lobby.' }]);
+  else {
+    // le lobby d'avant ne répond pas par « paie » : au bout de 15 s on arrête d'attendre
+    clearTimeout(finSecoursT);
+    finSecoursT = setTimeout(() => finPaie === null && FIN.ouvert() && FIN.gains([{ t: 'Tes gains sont comptés au lobby.' }]), 15000);
+  }
+  // les stats des autres qui arrivent après l'ouverture : on redessine (même onglet)
+  if (MULTI.actif && MULTI.pairs.size) {
+    const s0 = S,
+      fait = () => [...MULTI.pairs.values()].every(j => j.etat && j.etat.p.E);
+    let vu = JSON.stringify(joueursFin());
+    if (!fait()) {
+      clearInterval(finMajT);
+      finMajT = setInterval(() => {
+        if (S !== s0 || !FIN.ouvert()) return clearInterval(finMajT);
+        const n = JSON.stringify(joueursFin());
+        if (n !== vu) {
+          vu = n;
+          const actif = document.querySelector('#fin-voile [data-fin-onglet].on');
+          ouvreFin(won, actif ? actif.dataset.finOnglet : 'gains');
+        }
+        if (fait()) clearInterval(finMajT);
+      }, 500);
+    }
+  }
+}

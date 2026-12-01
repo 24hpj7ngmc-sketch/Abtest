@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Test de l’écran de fin (FIN)</title>
+<style>
+  :root{--panel-solid:#0d2a37;--line:rgba(170,225,235,.24);--fg:#ecf7f8;--mute:#a2c0c7;--gold:#ffcf5a;--danger:#ff7a6b;--bois:#5fd068}
+  html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(180deg,#6fb4d8 0%,#a9d6e8 45%,#4f8a5e 46%,#3c6e48 100%);font-family:'Fira Sans','Segoe UI',sans-serif}
+  #jeu{position:absolute;inset:0}
+  #sous{position:absolute;left:10px;bottom:10px;width:90px;height:60px}
+</style>
+<div id="jeu"><button id="sous" onclick="window.__touche=(window.__touche||0)+1">Jeu</button></div>
+<script src="fin.js"></script>

@@ -19,9 +19,11 @@ const {chromium}=require('playwright');const path=require('path');
   const fr=()=>p.frames().find(f=>f!==p.mainFrame());
   ok('la partie s\'ouvre en campagne : le jeu reçoit Feu, niveau 1',await fr().evaluate(()=>{const o=window.ILE_LOBBY;return o.campagne&&o.campagne.el==='feu'&&o.campagne.l===1&&o.heros==='eau';}));
   const FIN={ile:'fin',victoire:true,mode:'normal',campagne:{el:'feu',l:1},vague:20,vagues:20,passees:20,unites:35,tues:600,boss:4,objectifs:3,butin:[],heros:'eau',arme:'pistolet',invite:false};
-  const g0=await G(()=>__g().save.gold);await fr().evaluate(m=>parent.postMessage(m,'*'),FIN);let eg='';for(let i=0;i<40;i++){await p.waitForTimeout(150);eg=await fr().evaluate(()=>document.getElementById('eGain').textContent);if(/Débloqué/.test(eg))break;}const g1=await G(()=>__g().save.gold);
+  // Squelette (V16.8) : le jeu montre la paie sur l'écran de fin commun ; on lit ici les lignes que le lobby lui envoie (IleDesCinq.paie), comme runile
+  await G(()=>{const o=IleDesCinq.paie;window.__paies=[];IleDesCinq.paie=L=>{window.__paies.push(L);return o(L);};});
+  const g0=await G(()=>__g().save.gold);await fr().evaluate(m=>parent.postMessage(m,'*'),FIN);let eg='';for(let i=0;i<40;i++){await p.waitForTimeout(150);eg=await G(()=>(window.__paies||[]).slice(-1).map(L=>L.map(l=>l.t).join(' · '))[0]||'');if(/Débloqué/.test(eg))break;}const g1=await G(()=>__g().save.gold);
   ok('victoire : Feu 2 débloqué, prime de 100 or céleste (le jeu l\'affiche : «'+eg.slice(0,60)+'»)',eg.includes('Débloqué : Feu · niveau 2')&&eg.includes('Première fois : +100 or céleste')&&g1-g0>100&&await G(()=>__g().save.camp.feu===1),{eg,d:g1-g0});
-  await fr().evaluate(m=>parent.postMessage(m,'*'),FIN);for(let i=0;i<40;i++){await p.waitForTimeout(150);eg=await fr().evaluate(()=>document.getElementById('eGain').textContent);if(/Ouvert/.test(eg))break;}
+  await fr().evaluate(m=>parent.postMessage(m,'*'),FIN);for(let i=0;i<40;i++){await p.waitForTimeout(150);eg=await G(()=>(window.__paies||[]).slice(-1).map(L=>L.map(l=>l.t).join(' · '))[0]||'');if(/Ouvert/.test(eg))break;}
   ok('rejouer un niveau déjà fini ne redonne pas la prime',!eg.includes('Première fois')&&eg.includes('Ouvert : Feu · niveau 2'));
   await fr().evaluate(()=>parent.postMessage({ile:'retour'},'*'));await p.waitForTimeout(500);
   await G(()=>{for(const v of document.querySelectorAll('.veil'))v.hidden=true;__g().portailOpen('ile','partie');});await p.waitForTimeout(350);await tap('#start .pt-nv[data-s=feu2]');

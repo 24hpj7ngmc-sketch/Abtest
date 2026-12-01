@@ -2,6 +2,8 @@
 sauvegarde.js
 ath.js
 carte-menu.js
+fin.js
+pont.js
 menu.js
 hud.js
 outils.js

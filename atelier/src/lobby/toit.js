@@ -47,27 +47,8 @@ function toitGo(el) {
     return;
   }
   if (!hOk(el)) el = tHero;
-  {
-    let mx = 0;
-    if (net.room)
-      try {
-        for (const p of net.room.peers() || []) {
-          const v = p.presence && +p.presence.tt;
-          if (v > mx && v < Date.now() + 864e5) mx = v;
-        }
-      } catch (_) {}
-    LN.tt = Math.max(Date.now(), mx + 1);
-    lobNetSt('toit', {
-      tt: LN.tt,
-      tr: toitRang(),
-      nm: LN.nm,
-      el,
-      dn: null,
-      // V16.7 (contrat §5) : les armes choisies et la partie lancée, facultatifs (un téléphone plus ancien ne les envoie pas)
-      ar: arsOf('toit'),
-      pa: ptTexte('toit')
-    });
-  }
+  // V16.7 (contrat §5) : les armes choisies et la partie lancée, facultatifs (un téléphone plus ancien ne les envoie pas)
+  mjDepart('toit', el, { tr: toitRang(), ar: arsOf('toit'), pa: ptTexte('toit') });
   if (DernierToit.ouvert) return;
   // V16.7 : les 3 armes choisies au portail ; la 1re est l'arme en main au départ (contrat §1 : `arme` = arsenal[0].arme, `armes` = toutes les armes possédées)
   const A = armsOk('toit'),
@@ -88,10 +69,7 @@ function toitGo(el) {
   persist();
   TR = { el, w, r: rg, n: 0, gold: 0, sh: 0, loot: [], days: 0, best: 0, tues: 0, win: false, prime: 0, up: 0 };
   $('toitV').hidden = true;
-  LB.a = null;
-  LB.hold = false;
-  ath.raz();
-  SND.hold(true);
+  mjPause();
   DernierToit.ouvrir(
     Object.assign(
       {
@@ -118,7 +96,7 @@ function toitGo(el) {
         camera: CARTEMENU.camera(save.cam),
         voie: voieOf(el) ? { id: voieOf(el), nom: VOIES[el][voieOf(el)].n } : null
       },
-      net.room ? { multi: { nom: LN.nm, depuis: LN.tt, max: dnMax() } } : {}
+      mjMulti()
     ),
     {
       etat: toitEtat,
@@ -142,37 +120,27 @@ function toitGo(el) {
     }
   );
   clearTimeout(toitT);
-  toitT = setTimeout(() => {
-    if (TR && !TR.pret && DernierToit.ouvert) toitSos(true);
-  }, 12000);
+  toitT = mjSecours(() => TR && !TR.pret && DernierToit.ouvert, toitSos);
 }
-// issue de secours : si Dernier Toit n'a pas dit « prêt » au bout de 12 s (cadre resté vide, réseau coupé…), un bouton du lobby passe par-dessus le cadre pour revenir sur l'île
+// issue de secours (lobby/mini-jeu.js) : si Dernier Toit n'a pas dit « prêt » au bout de 12 s (cadre resté vide, réseau coupé…), un bouton du lobby passe par-dessus le cadre pour revenir sur l'île
 let toitT = 0;
-function toitSos(on) {
-  let b = $('dtSos');
-  if (!on) {
-    if (b) b.remove();
-    return;
-  }
-  if (b) return;
-  b = document.createElement('button');
-  b.id = 'dtSos';
-  b.textContent = 'Dernier Toit ne démarre pas' + " · Retour sur l'île";
-  b.style.cssText =
-    'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483600;padding:10px 16px;border-radius:999px;border:1px solid #ffcf5a;background:#0f2530;color:#ffcf5a;font:600 14px system-ui';
-  b.onclick = () => {
-    toitSos(false);
-    PORTAILMENU.chargementFin(true);
-    DernierToit.fermer();
-    toitBack();
-  };
-  document.body.appendChild(b);
-}
+const toitSos = on =>
+  mjSos(
+    on,
+    'dtSos',
+    'Dernier Toit',
+    () => {
+      PORTAILMENU.chargementFin(true);
+      DernierToit.fermer();
+    },
+    () => toitBack()
+  );
 // une partie finie (une fois par partie, « Rejouer » compris) : le barème commun (payOut), sur les journées tenues dans cette partie (12 au plus).
 // QUELLES JOURNÉES : en remontant depuis le dernier jour tenu, tant que les zombies tués couvrent 70 % des hordes de ces journées (DAYZ : les hordes de Dernier Toit, 70 au jour 1 sans tourelle).
 // Depuis Dernier Toit V4.2, « fin » donne le jour de départ (depart) et dit si le mode dev a servi (dev) : le lobby s'en sert, et garde le compte des tués comme garde-fou.
 // Pourquoi ce garde-fou : la V4.1 ne disait son jour de départ qu'à l'ouverture (pret) ; « Rejouer » pouvait repartir du jour 3, 5 ou 7 (case Raccourci ; depuis la V5.9 : le jour où la partie s'est arrêtée) sans le dire, et l'audit de la V10.2 a montré qu'on
 // touchait alors des jours jamais joués en abandonnant aussitôt. Le compte des tués ferme aussi la porte aux jours sautés par le mode dev. Le jour de départ connu (première partie de la visite) borne le compte.
+// Squelette (contrat §3) : `joue: { debut, n, total }` (jours) = ce joueur est arrivé en cours de partie : la paie ne dépasse pas ses `n` jours, et le bonus de victoire vaut n / total.
 // Puis : record, étoile du héros et relique si secouru, rang suivant ouvert (prime la première fois, comme un niveau de campagne), défis de la taverne, réserves du village.
 const DAYZ = [0, 70, 240, 420, 700, 1100, 1700, 2600, 3900, 5800, 8500],
   dayZ = d => (d <= 10 ? DAYZ[d] : Math.round(8500 * Math.pow(1.4, d - 10)));
@@ -190,16 +158,19 @@ function toitFin(m) {
     u = 0,
     boss = 0,
     need = 0;
+  const jo = mjJoue(m.joue, 999),
+    dmax = jo ? Math.min(12, jo.n) : 12;
   if (m.dev === true) {
     TR.n++;
     TR.dev = true;
+    TR.paye = mjPaie(DernierToit, [mjTexte("Partie en mode dev : rien n'est compté.")]) || TR.paye;
     return;
   } // mode dev de Dernier Toit : ni gains, ni record, ni défis
   const multi = (Math.round(+m.joueurs) || 1) > 1,
     rg = multi ? Math.max(1, Math.min(TR.r, TR.hostR || TR.r)) : TR.r;
   if (multi) {
     let left = Math.max(0, Math.min(36000, Math.round(+m.duree) || 0));
-    for (let d = last; d >= 1 && days < 12; d--) {
+    for (let d = last; d >= 1 && days < dmax; d--) {
       const len = dayU(d) * 46;
       need += dayZ(d) * 0.1;
       if (left < len * 0.7 || tues < need) break;
@@ -209,7 +180,7 @@ function toitFin(m) {
       boss += dayBoss(d);
     }
   } else
-    for (let d = last; d >= lo && days < 12; d--) {
+    for (let d = last; d >= lo && days < dmax; d--) {
       need += dayZ(d) * 0.7;
       if (tues < need) break;
       days++;
@@ -221,68 +192,94 @@ function toitFin(m) {
   if (!days) {
     qGame({ game: 'toit', kills: tues, units: 0, days: 0, win: false, fini: false, el });
     persist();
+    TR.paye = mjPaie(DernierToit, [mjTexte('Aucune journée tenue cette fois : rien à rapporter.')]) || TR.paye;
     return;
   }
-  const P = payOut(el, u, boss, win, PAYK[rg - 1] || 1),
+  const P = payOut(el, u, boss, win, PAYK[rg - 1] || 1, jo ? jo.part : 1),
     held = win ? Math.max(10, j) : j - 1;
   if (multi) {
     TR.multi = Math.max(TR.multi || 0, Math.min(8, Math.round(+m.joueurs) || 2));
     TR.rp = rg;
   }
   save.rec.toit = Math.max(save.rec.toit || 0, held);
-  TR.gold += P.gold;
-  TR.caisse = (TR.caisse || 0) + P.caisse;
-  TR.sh += P.sh;
+  mjCumul(TR, P);
   TR.days += days;
   TR.best = Math.max(TR.best, held);
   TR.el = el;
+  let prime = 0,
+    up = 0;
+  const butin = [];
   if (win) {
     TR.win = true;
     save.loot.relique = (save.loot.relique || 0) + 1;
     TR.loot.push(LOOTN.relique);
+    butin.push([LOOTN.relique, 1]);
     if (!save.loot['etoile_' + el]) {
       save.loot['etoile_' + el] = 1;
       TR.loot.push(LOOTN['etoile_' + el]);
+      butin.push([LOOTN['etoile_' + el], 1]);
     }
     // Dernier Toit V6.1 (sa demande du 30/11 : « on avance dans les niveaux de l'hôte, mais on gagne quand même les points de fin de
     // partie et de l'amélioration d'île ») : à plusieurs, seul l'hôte ouvre le rang suivant ; l'invité garde or, éclats, relique, étoile
     if (!m.sansFin && (save.toit.r || 0) < rg && !(multi && m.hote === false)) {
       save.toit.r = rg;
-      TR.up = rg;
+      TR.up = up = rg;
       // Dernier Toit V5.9 (sa demande du 30/11 : « quand on a fini les jours on a fini le niveau, retour au lobby pour lancer le suivant ») :
       // le portail propose tout de suite le rang qui vient de s'ouvrir
       if (rg < PAYK.length) save.toit.sel = rg + 1;
-      TR.prime += 100 * rg;
-      save.gold += 100 * rg;
+      TR.prime += prime = 100 * rg;
+      save.gold += prime;
     }
   }
   qGame({ game: 'toit', kills: tues, units: u, days, win, fini: days >= 3, el });
   hvGrow();
   hvGame();
   persist();
+  // les lignes de gains de cette partie (lobby/mini-jeu.js), envoyées au jeu s'il sait les lire ; sinon l'écran de retour du lobby (toitBack) reste
+  const nj = Math.min(8, Math.round(+m.joueurs) || 2),
+    hv = myVil()
+      .filter(B => hvLabel(B))
+      .map(B => CAT[B.t].n);
+  TR.paye =
+    mjPaie(
+      DernierToit,
+      mjLignes({
+        el,
+        gold: P.gold,
+        sh: P.sh,
+        caisse: P.caisse,
+        pk: PAYK[rg - 1] || 1,
+        premier: prime ? { prime, note: 'Niveau ' + rg } : null,
+        debloque: up
+          ? {
+              t: up < PAYK.length ? 'Débloqué : niveau ' + (up + 1) : 'Tous les niveaux du toit sont finis',
+              lab: up < PAYK.length ? 'Débloqué' : 'Fini',
+              val: up < PAYK.length ? 'niveau ' + (up + 1) : 'tous les niveaux du toit'
+            }
+          : null,
+        butin,
+        // la partie perdue : la prochaine reprend au jour où celle-ci s'est arrêtée (le jour 10 tenu finit le niveau)
+        reprise: win || m.sansFin ? 0 : j,
+        autres: multi
+          ? ['À ' + nj + ' sur le toit : payé au temps joué' + (rg < TR.r ? ', au niveau ' + rg + " de l'hôte" : '')]
+          : [],
+        ramasser: hv
+      })
+    ) || TR.paye;
 }
 // « Retour au lobby » : le cadre est déjà retiré ; le lobby reprend devant le portail, avec ce qui a été gagné
 // V16.1 : { son, sautAuto, camera } (seulement les booléens et les vitesses connues)
 function toitRegl(m) {
-  if (!m || typeof m !== 'object') return;
-  if (typeof m.son === 'boolean') save.snd = m.son;
-  if (typeof m.sautAuto === 'boolean') save.aj = m.sautAuto;
-  if (m.camera !== undefined) save.cam = CARTEMENU.camera(m.camera);
-  persist();
+  if (mjRegl(m)) persist();
 }
 function toitBack() {
   PORTAILMENU.chargementFin(true);
   PT.join = null;
-  SND.hold(false);
-  SND.set(save.snd !== false);
-  clearTimeout(toitT);
-  toitSos(false);
   const T = TR;
   TR = null;
-  lobSpawn('toit');
-  lobSync();
-  syncHeroes();
-  if (!T || !T.n) return;
+  mjReprise('toit', toitT, toitSos);
+  // Squelette : si le jeu a reçu ses gains (`paie`), il les a montrés sur son propre écran de fin ; l'écran de retour qui suit ne sert qu'à une version d'avant
+  if (!T || !T.n || T.paye) return;
   $('eTitle').textContent = (T.win ? 'Dernier Toit · secouru' : 'Dernier Toit') + (T.r > 1 ? ' · niveau ' + T.r : '');
   $('eText').textContent = T.days
     ? (T.n > 1 ? T.n + ' parties, ' : '') +

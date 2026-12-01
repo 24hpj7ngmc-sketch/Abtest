@@ -2,6 +2,8 @@
 
 À lire en 5 minutes. L'historique version par version, les décisions anciennes et les vieux contrats sont dans `HISTORIQUE.md`. Plan des dossiers : `ARCHITECTURE.md` ; contrat avec le lobby : `LOBBY.md` ; multi : `MULTI.md` ; guides par dossier : `regles/`, `affichage/`, `interface/` `LISEZMOI.md`.
 
+V7.6 (01/12, squelette, publiée avec le lobby V16.8) : l'écran de fin est le module commun `FIN` (`interface/fin.js`, copie : ne pas la modifier) avec « Repartir plus fort · jour N » / « Retour au lobby » / « Améliorer l'immeuble » ; la paie du lobby arrive par `DernierToit.paie(lignes)` (`{ dt: 'paie', lignes }`) ; stats de fin (tués, morts, jour atteint, fuyards, argent dépensé dans l'immeuble) envoyées aux autres joueurs (champ facultatif `p.E`) et comparées en colonnes ; jours joués par chaque joueur (`joue` dans `fin`) pour qui rejoint en cours de partie ; `PONT` (`interface/pont.js`) pour « fin » une seule fois et l'envoi protégé. Aucun numéro de version changé ; sauvegardes et vieux messages inchangés.
+
 ## Le jeu en bref
 Tower defense à la 1re personne, joué sur iPhone (paysage, 966 × 366 dans l'appli Claude), en iframe derrière le portail « Dernier Toit » du lobby, aussi jouable seul (`publie.html`). Dix jours à tenir sur le toit d'un immeuble rectangle de 52 × 26 m, au bord d'une avenue géante nord-sud de 52 m.
 - **« Ils s'échappent » (`S.mode==='out'`)** : le mode sur lequel on travaille. Une horde sort de l'immeuble et fuit par l'avenue ; 25 % (jour 1) à 50 % (jour 10) des zombies attaquent ; un fuyard qui croise le joueur à moins de 5 m le charge ; cloisons cassables, masse, planches, tyroliennes, escalade, grappin, variantes de zombies, boutiques.

@@ -1,5 +1,7 @@
 # Brancher un mini-jeu au lobby : le contrat commun
 
+> **Squelette (1er déc. 2026)** : écran de fin, paie, pont vers le lobby, outils de test : voir d'abord `atelier/commun/SQUELETTE.md` (ce qu'un nouveau mini-jeu recopie, branche et écrit lui-même) et `atelier/docs/CONTRAT-SQUELETTE.md`.
+
 Écrit le 23 novembre 2026 par la conversation du lobby (Abtest. V10.8), mis à jour le soir même (V11.0 : L'Île des Cinq a sa propre conversation et suit ce contrat ; son `LOBBY.md` est un second modèle, pour un jeu qui ne garde aucune sauvegarde). À lire par toute conversation qui fabrique un mini-jeu du projet Jv.
 
 ## L'organisation (décision de Frédéric, 23/11)

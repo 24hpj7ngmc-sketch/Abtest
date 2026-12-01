@@ -578,10 +578,8 @@ const fs = require('fs');
   );
   const finA = await lob.A.evaluate(() => recu.filter(m => m.dt === 'fin')),
     finB = await lob.B.evaluate(() => recu.filter(m => m.dt === 'fin'));
-  const ecrans = [
-    await fa2.evaluate(() => !document.getElementById('endV').hidden),
-    await fb.evaluate(() => !document.getElementById('endV').hidden)
-  ];
+  await attend(async () => (await fa2.evaluate(() => FIN.ouvert())) && (await fb.evaluate(() => FIN.ouvert())), 6000); // (l'écran attend au plus 3 s les stats des autres)
+  const ecrans = [await fa2.evaluate(() => FIN.ouvert()), await fb.evaluate(() => FIN.ouvert())];
   T('fin chez les deux : écran de fin', finie && ecrans[0] && ecrans[1], JSON.stringify(ecrans));
   T(
     'fin : un « fin » chacun, le jour du groupe, ses propres tués',

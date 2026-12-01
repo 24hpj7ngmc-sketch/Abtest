@@ -35,7 +35,12 @@ function runBuy(id, bot) {
 // l'action d'un joueur chez l'hôte : payée avec la bourse de ce joueur (regles/bourses.js)
 function doAct(a, h) {
   if (!Array.isArray(a) || !sim || sim.over) return;
-  withPurse(sim, h, () => doAct1(a, h));
+  withPurse(sim, h, () => {
+    const g0 = sim.gold,
+      t0 = sim.towers.length;
+    doAct1(a, h);
+    statAct(h, g0 - sim.gold, sim.towers.length - t0); // Squelette : ce que ce joueur vient de dépenser et de poser
+  });
 }
 function doAct1(a, h) {
   const k = a[0];
@@ -141,6 +146,7 @@ function netTick(dt) {
           net.rl = '';
           net.noHost = 0;
           sim.client = true;
+          jouReset(); // Squelette : je n'ai rien vu de cette partie avant le premier instantané de l'hôte
           sim.purses = {};
           sim.shots = [];
           sim.bombs = [];

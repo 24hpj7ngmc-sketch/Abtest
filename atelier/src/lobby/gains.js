@@ -10,10 +10,12 @@ const GAINS = { or: 10, ecl: 20, orBoss: 40, eclBoss: 50, orWin: 200, eclWin: 15
   r5 = v => Math.round(v / 5) * 5,
   dayU = d => (63 + 9 * Math.min(d, 12)) / 46,
   dayBoss = d => (d === 5 || d === 8 || d >= 10 ? 1 : 0);
-function payOut(el, u, boss, win, k) {
+// Squelette (contrat §3) : `part` (0 à 1, 1 par défaut) = la part du bonus de victoire pour un joueur arrivé en cours de partie (n / total) ; il ne touche que orWin et eclWin
+function payOut(el, u, boss, win, k, part) {
   k = k || 1;
-  const gold = r5((u * GAINS.or + boss * GAINS.orBoss + (win ? GAINS.orWin : 0)) * k * kHome()),
-    sh = r5((u * GAINS.ecl + boss * GAINS.eclBoss + (win ? GAINS.eclWin : 0)) * k * kHall());
+  part = part == null || !Number.isFinite(+part) ? 1 : Math.max(0, Math.min(1, +part));
+  const gold = r5((u * GAINS.or + boss * GAINS.orBoss + (win ? GAINS.orWin * part : 0)) * k * kHome()),
+    sh = r5((u * GAINS.ecl + boss * GAINS.eclBoss + (win ? GAINS.eclWin * part : 0)) * k * kHall());
   // V16.0 : sur une île de crew, 20 % de l'or vont à la caisse (aux dons du joueur) et pas dans sa bourse ; `gold` reste le total gagné, `caisse` la part donnée
   // V16.1 : seulement si l'île d'où part la partie a au moins 2 membres (seul sur son île, tout va dans la bourse)
   const caisse = crewIci() && crewN() >= 2 ? crewDonAuto(gold) : 0;

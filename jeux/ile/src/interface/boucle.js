@@ -26,6 +26,7 @@ function frame(now) {
   armTick(dt); // éclairs, ricochets et explosions du marchand d'armes
   netTick(dt);
   multiEnvoi(now);
+  statTick();
   if (sim) {
     const h = sim.hero;
     if (tuto && running && !ov()) tutoTick(h);

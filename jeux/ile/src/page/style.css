@@ -966,17 +966,6 @@ button:focus-visible {
   background: rgba(255, 255, 255, 0.14);
   box-shadow: 0 0 0 2px var(--c);
 }
-#eGain {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-#eGain .tchip {
-  color: var(--fg);
-}
-#eGain .tchip.sel {
-  color: var(--gold);
-}
 /* ---- commandes universelles : la même disposition dans chaque mini-jeu.
    Haut gauche : la mini-carte (on la touche : grande carte et petits réglages). Haut droite : les chiffres. Bas centre : la barre d'outils, effacée quand on ne s'en sert pas.
    Bas droite : un quart de rond calé dans le coin, coupé en diagonale : Action en bas (le long du bord bas), Saut en haut (le long du bord droit).

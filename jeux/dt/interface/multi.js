@@ -122,8 +122,12 @@ function etatPropre(d) {
       B,
       A,
       // V6.4 : son ping (même forme qu'au lobby : { n, t, x, y, z }), ou rien
-      pg: pingPropre(p.pg)
+      pg: pingPropre(p.pg),
+      // Squelette : ses stats de fin (une fois sa partie finie), ou rien
+      E: statsFinLit(p.E)
     },
+    // Squelette : le premier jour de la partie de l'hôte (pour compter les jours de quelqu'un qui arrive en cours de route)
+    dp: Number.isInteger(d.dp) && d.dp >= 1 && d.dp <= 10 ? d.dp : null,
     g: typeof d.g === 'string' && d.g.length <= MULTI.max ? d.g : null,
     // V6.1 : l'arbre de l'hôte (arbreCode) et sa caisse
     lv: typeof d.lv === 'string' && d.lv.length <= 80 ? d.lv : null,
@@ -136,6 +140,18 @@ function etatPropre(d) {
         : null;
     })()
   };
+}
+// Squelette : les stats de fin d'un autre joueur [tués, morts, durée (s), jour, fuyards, argent dépensé] : six nombres entiers bornés, sinon null
+function statsFinLit(E) {
+  if (!Array.isArray(E) || E.length !== 6 || !E.every(v => typeof v === 'number' && Number.isFinite(v))) return null;
+  return [
+    Math.round(mNb(E[0], 0, 1e7, 0)),
+    Math.round(mNb(E[1], 0, 1e5, 0)),
+    Math.round(mNb(E[2], 0, 1e6, 0)),
+    Math.round(mNb(E[3], 0, 99, 0)),
+    Math.round(mNb(E[4], 0, 1e7, 0)),
+    Math.round(mNb(E[5], 0, 1e12, 0))
+  ];
 }
 // V6.4 : un ping reçu, vérifié (rien n'est de confiance) : n entier, type connu du module ATH, x, y, z nombres finis de moins de 2000 ; sinon null
 function pingPropre(g) {
@@ -225,6 +241,7 @@ function multiPairs(liste, moi) {
       }
     }
     if (h && h.etat && h.etat.ca !== null) MULTI.caHote = h.etat.ca;
+    if (h && h.etat && h.etat.dp) MULTI.dpG = h.etat.dp;
     // V4.4 : mes tués faits chez l'hôte (compétence, ultime, frappe…) : ajoutés à mes tués et à mon argent
     const cr = h && h.etat ? h.etat.cr : null;
     if (cr) {
@@ -395,7 +412,8 @@ function multiAvant() {
 // l'invité applique l'instantané g de l'hôte ; les changements de phase donnent les messages que l'hôte reçoit de ses événements ;
 // la fin de partie de l'hôte (phase dead / won) donne l'écran de fin, une fois, si la partie a été vue en cours depuis newGame
 function multiApplique(g) {
-  const ph0 = S.phase;
+  const ph0 = S.phase,
+    vuAvant = !!S.mVu; // Squelette : le tout premier instantané ne compte pas le jour qu'il trouve déjà en cours (voir jourJoue)
   try {
     appliqueInstantane(S, g);
   } catch (err) {
@@ -415,6 +433,7 @@ function multiApplique(g) {
   }
   if (!fin) S.mVu = true;
   if (ph === ph0) return;
+  if (ph === 'day' && !vuAvant) S.jourPasJoue = S.day; // arrivé pendant ce jour : il ne compte pas (l'événement « dawn » de la règle, lui, le compterait)
   if (ph === 'day') {
     SND.play('siren');
     bigMsg('JOUR ' + S.day, 'Ils sortent !', 'red', 2200);
@@ -447,7 +466,7 @@ function multiHoteOccupe() {
     !!S &&
     S.phase !== 'dead' &&
     S.phase !== 'won' &&
-    $('endV').hidden &&
+    !FIN.ouvert() &&
     $('start').hidden
   );
 }
@@ -526,9 +545,12 @@ function multiPublie() {
     P.L = niveauxCode(save.lv || {});
     P.V = Math.round(MULTI.verse || 0);
   }
+  // Squelette : mes stats de fin, publiées une fois ma partie finie (les autres les mettent à côté des leurs)
+  if (S.phase === 'dead' || S.phase === 'won') P.E = statsFin();
   let d = { v: 1, p: P };
   // V6.1 : l'hôte publie son arbre et sa caisse (tout le monde joue avec son arbre)
   if (MULTI.hote) {
+    d.dp = MULTI.dpG || S.depart || 1; // Squelette : le premier jour de la partie du groupe
     d.lv = arbreCode(save.lv);
     d.ca = Math.floor(save.cash || 0);
   }

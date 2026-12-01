@@ -1,5 +1,5 @@
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Dernier Toit. V7.5</title>
+<title>Dernier Toit. V7.6</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <!-- Dernier Toit : squelette de la page. build.py colle interface/style.css au marqueur CSS, et dans le script :
      l'interface (interface/ordre.txt), le kit 3D, les règles, les sons et l'affichage. Voir interface/LISEZMOI.md. -->
@@ -46,7 +46,7 @@
 
 <!-- le menu de départ (menu.js) -->
 <div id="start" class="veil"><div class="card">
-  <div class="row"><h1>Dernier <em>Toit</em> <span class="ver">V7.5</span></h1><span class="rowl"><button class="ghost" id="sTree">Améliorations</button><button class="solid" id="sGo">Commencer</button></span></div>
+  <div class="row"><h1>Dernier <em>Toit</em> <span class="ver">V7.6</span></h1><span class="rowl"><button class="ghost" id="sTree">Améliorations</button><button class="solid" id="sGo">Commencer</button></span></div>
   <p id="sP1"></p>
   <div class="rowl" id="sMode"></div>
   <h2 id="sHeroT">Choisis ton héros</h2>
@@ -60,11 +60,7 @@
   <div class="row"><p style="flex:1;min-width:200px">Chaque journée la horde double. Si tu perds, tu gardes ton argent : améliore-toi et repars. Mêmes commandes que dans L'Île des Cinq.</p><span class="rowl"><button class="ghost" id="sSnd"></button><button class="ghost" id="sDev"></button></span></div>
 </div></div>
 
-<!-- l'écran de fin (menu.js) -->
-<div id="endV" class="veil" hidden><div class="card">
-  <h1 id="eT"></h1><p id="eP"></p><div class="kpi" id="eKpi"></div>
-  <div class="row"><span class="rowl"><button class="ghost" id="eTree">Améliorations</button><button class="ghost" id="eMenu">Menu</button></span><span class="rowl" id="eBtns"></span></div>
-</div></div>
+<!-- l'écran de fin : le module commun fin.js le fabrique (menu.js : showEnd) -->
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

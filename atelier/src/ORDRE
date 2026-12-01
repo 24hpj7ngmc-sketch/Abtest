@@ -51,6 +51,7 @@ lobby/dev.js
 lobby/carte.js
 lobby/batiments.js
 lobby/gains.js
+lobby/mini-jeu.js
 lobby/boucle.js
 lobby/multi.js
 lobby/crew.js

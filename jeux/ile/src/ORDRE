@@ -25,6 +25,8 @@ regles/reseau.js
 @/sim
 @ouvre
 interface/carte-menu.js
+interface/fin.js
+interface/pont.js
 interface/base.js
 interface/ath.js
 interface/armes.js
@@ -44,6 +46,7 @@ affichage/vie.js
 interface/hud.js
 interface/commandes.js
 interface/tutoriel.js
+interface/stats.js
 interface/partie.js
 interface/arsenal.js
 interface/multi.js

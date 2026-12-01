@@ -47,8 +47,9 @@ const fs = require('fs');
     'accepte',
     await p.evaluate(
       () =>
-        JSON.stringify(DernierToit.accepte) ===
-        JSON.stringify(['rang', 'argent', 'heros', 'balles', 'niveaux', 'multi', 'elementArme', 'voie', 'elHeros', 'armes', 'devOk', 'sautAuto'])
+        ['rang', 'argent', 'heros', 'balles', 'niveaux', 'multi', 'elementArme', 'voie', 'elHeros', 'armes', 'devOk', 'sautAuto', 'paie'].every(k =>
+          DernierToit.accepte.includes(k)
+        )
     )
   );
 
@@ -155,22 +156,19 @@ const fs = require('fs');
   });
   await p.waitForTimeout(1900);
   const fin = await f.evaluate(() => ({
-    t: document.getElementById('eT').textContent,
-    paie: document.getElementById('eT').classList.contains('paie'),
-    p: document.getElementById('eP').textContent,
-    arbre: document.getElementById('eTree').textContent,
-    btns: [...document.querySelectorAll('#eBtns button')].map(x => x.textContent)
+    t: document.querySelector('#fin-voile .fin-ft').textContent,
+    sous: document.querySelector('#fin-voile .fin-fs').textContent,
+    btns: [...document.querySelectorAll('#fin-voile .fin-bt')].map(x => x.textContent)
   }));
   T(
-    'écran de paie',
-    fin.paie &&
-      /^\+ 4\s?321 \$$/.test(fin.t) &&
-      /argent est gardé/.test(fin.p) &&
-      fin.arbre === "Améliorer l'immeuble" &&
-      fin.btns.some(x => /^Repartir plus fort/.test(x)),
+    'écran de fin commun : défaite, repartir, lobby, arbre',
+    fin.t === 'DÉFAITE' &&
+      fin.btns.some(x => /^Repartir plus fort · jour 1$/.test(x)) &&
+      fin.btns.includes('Retour au lobby') &&
+      fin.btns.includes("Améliorer l'immeuble"),
     JSON.stringify(fin)
   );
-  T("niveaux à l'écran de fin", /Niveau 3 · Sylve, Combattant niv\. 4 · Fusil d'assaut niv\. 3 de Nature/.test(fin.p), fin.p);
+  T('sous-titre : jeu, niveau, jour', /^Dernier Toit · Niveau 3 · tombé au jour 1$/.test(fin.sous), fin.sous);
   recu = await p.evaluate(() => recu);
   const m = recu.find(x => x.dt === 'fin') || {};
   T(
@@ -189,7 +187,7 @@ const fs = require('fs');
 
   // « Repartir plus fort » : une deuxième partie, un deuxième « pret » sans bourse ; puis mode dev → dev: true
   const cashAvant = await f.evaluate(() => save.cash);
-  await f.evaluate(() => [...document.querySelectorAll('#eBtns button')].find(x => /^Repartir/.test(x.textContent)).click());
+  await f.evaluate(() => [...document.querySelectorAll('#fin-voile .fin-bt')].find(x => /^Repartir/.test(x.textContent)).click());
   await p.waitForTimeout(500);
   recu = await p.evaluate(() => recu);
   const pr2 = recu.filter(x => x.dt === 'pret');

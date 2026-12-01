@@ -31,6 +31,8 @@ const {chromium}=require('playwright');const path=require('path');const broker=r
   ok('au-delà de 24 000 caractères, l\'état est refusé',await G(C,()=>{const g=__g(),n=g.LN.dnN||0;g.LN.dnT=0;g.toitEtat({g:'z'.repeat(24500)});return(g.LN.dnN||0)===n;}));
   let trois=false;for(let i=0;i<30&&!trois;i++){trois=await fr(A).evaluate(()=>MULTI.pairs.size===2)&&await fr(Bp).evaluate(()=>MULTI.pairs.size===2);if(!trois)await A.waitForTimeout(150);}ok('à trois : A et B voient chacun deux autres joueurs sur le toit',trois);await C.close();await A.waitForTimeout(6500);}
  // la paie à plusieurs : au temps joué
+ // Squelette : les lignes de paie envoyées au jeu (DernierToit.paie) sont notées, pour les vérifier plus bas
+ await G(Bp,()=>{const o=DernierToit.paie;window.__paies=[];DernierToit.paie=L=>{window.__paies.push(L);return o(L);};});
  const dif=async(p,f)=>{const s0=await G(p,()=>{const T=__g().getTR();return[T.days,T.gold,T.sh];});await f();await p.waitForTimeout(350);const s1=await G(p,()=>{const T=__g().getTR();return[T.days,T.gold,T.sh,T.multi];});return[s1[0]-s0[0],s1[1]-s0[1],s1[2]-s0[2],s1[3]];};
  const y1=await dif(Bp,()=>fr(Bp).evaluate(()=>parent.postMessage({dt:'fin',victoire:false,jour:4,depart:1,tues:300,duree:260,joueurs:2,hote:false,raison:'ville'},'*')));
  ok('B, 260 s de jour jouées jusqu\'au jour 4, 300 tués : 3 journées payées (les tués seuls n\'en auraient couvert aucune)',y1[0]===3&&y1[1]>0&&y1[2]>0&&y1[3]===2,y1);
@@ -40,7 +42,7 @@ const {chromium}=require('playwright');const path=require('path');const broker=r
  ok('B resté à regarder (5 tués) : rien',y3[0]===0&&y3[1]===0,y3);
  // retour : B reparaît au lobby, toujours en visite ; A est toujours sur le toit
  await fr(Bp).evaluate(()=>parent.postMessage({dt:'retour'},'*'));await Bp.waitForTimeout(2500);
- const e=await G(Bp,()=>({on:__g().LB.on,vis:__g().VISIT.on,end:!document.getElementById('end').hidden,gain:document.getElementById('eGain').textContent,grp:document.getElementById('lGrp').textContent}));
- ok('B revient au lobby (toujours chez A) avec sa paie : «'+e.gain.slice(0,90)+'…»',e.on&&e.vis&&e.end&&/À 2 sur le toit : payé au temps joué/.test(e.gain),e);
+ const e=await G(Bp,()=>({on:__g().LB.on,vis:__g().VISIT.on,end:!document.getElementById('end').hidden,gain:(window.__paies||[]).map(L=>L.map(l=>l.t).join(' · ')).join(' | '),grp:document.getElementById('lGrp').textContent}));
+ ok('B revient au lobby (toujours chez A) ; sa paie est partie au jeu (écran de fin commun), sans l\'ancien écran de retour : «'+e.gain.slice(0,90)+'…»',e.on&&e.vis&&!e.end&&/À 2 sur le toit : payé au temps joué/.test(e.gain),e);
  await Bp.waitForTimeout(3000);ok('chez A, B a quitté le toit : il redevient seul',await fr(A).evaluate(()=>MULTI.pairs.size===0&&MULTI.hote===true));
  console.log('messages relayés',B.stats.pub,'· ratés',bad,'· erreurs',errs.length);console.log(errs.slice(0,8).join('\n'));await b.close();B.close();})();

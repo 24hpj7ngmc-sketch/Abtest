@@ -673,6 +673,10 @@ function step(s, dt, inp) {
       s.pot += gp;
       earn(s, gm, e.lw);
       s.kills++;
+      if (!s.client && e.lw) {
+        s.kBy = s.kBy || {}; // Squelette : tués par joueur (e.lw : « h » ou l'identifiant d'un invité), pour l'écran de fin
+        s.kBy[e.lw] = (s.kBy[e.lw] || 0) + 1;
+      }
       if (e.bomb && !s.client) {
         s.pend.push({ x: e.x, z: e.z, r: 7, d: e.max * 0.35 });
         objEnd(s, true, wgold(s, 30, 5));
