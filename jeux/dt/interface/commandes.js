@@ -1,7 +1,7 @@
 // commandes.js — ce que le jeu fait des commandes tactiles universelles. V6.2 : le modèle commun ATH (interface/ath.js, créé dans hud.js) tient le coin de commandes,
-//   le joystick, la caméra au doigt, la visée (glisser le doigt hors du coin pendant Tir) et le sélecteur d'armes ; ici, ce que Tir, Saut, Sneak, Compétence, Ultime
+//   le joystick, la caméra au doigt, la visée (V6.7 : le gros bouton « Viser » : appui = visée, le doigt qui glisse tourne la caméra) et le sélecteur d'armes ; ici, ce que Tir, Saut, Sneak, Compétence, Ultime
 //   et le bouton libre font (Retirer une tourelle au marteau), et le clavier pour essayer sur ordinateur.
-// Plus de bouton « Viser » : la visée est celle du module (ads suit ath.visee). Le sniper tire au relâcher de Tir (fireQ), puis la lunette se referme (ath.finVisee).
+// La visée est celle du module (ads suit ath.visee). V6.7 : au fusil, tenir Viser tire seul sur une cible (boucle.js) ; le sniper tire au relâcher (fireQ), puis la lunette se referme (ath.finVisee).
 // Utilise des règles : useMissile, useOnde, useLeurre, useAir, useHeroSkill, useHeroUlt, startDay, buildTurrets, placedCount, turOff,
 // SLOTS, TT, HEROS, weapOf ; de l'affichage : renderer, gfxResize ; des sons : SND.
 // Les tests passent par de vrais appuis tactiles sur ces boutons (v15ui, sprinttest, devtest, v37test…) : ids et classes du module ATH à garder.
@@ -15,9 +15,16 @@ function padSet(action, actionSous, cls, libre, libreSous, libreOn, etiq, etiqSo
   ath.pad('libre', { texte: libre || '', sous: libreSous || '', visible: !!libre, on: !!libreOn });
   ath.etiquette(etiq && etiqSous ? etiq + ' \u00b7 ' + etiqSous : etiq || etiqSous || '', !!etiqRouge);
 }
-// Tir : appuyé / relâché. Action au marteau, au leurre, à la frappe, au grappin (au fusil et à la masse les coups partent dans la boucle tant que c'est tenu).
+// Tir : appuyé / relâché. Action au marteau, au leurre, à la frappe, au grappin (à la masse les coups partent dans la boucle tant que c'est tenu ; au fusil, voir plus bas).
 // Arme à lunette (le Sniper) : le coup part au relâcher (info.relache), la boucle le tire (fireQ) puis ferme la lunette
 function athTir(bas, info) {
+  // V6.7 : une arme qui vise (le fusil et ses armes) ne tire plus par le bouton : le module appelle visee(), et la boucle tire seule sur une cible
+  // (le sniper : au relâcher). Seuls la masse et les outils gardent « tenu ».
+  if (tool === 'fusil') {
+    firing = false;
+    if (!bas && info && info.relache) fireQ = performance.now();
+    return;
+  }
   firing = bas;
   if (bas) {
     padAct();

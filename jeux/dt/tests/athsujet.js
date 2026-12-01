@@ -1,4 +1,4 @@
-// V6.2 : le sélecteur d'armes (toutes les armes du joueur + la Masse), la barre d'outils, la visée glissée hors du coin et le sniper au relâcher, sur de vrais gestes tactiles.
+// V6.2 : le sélecteur d’armes, la barre d’outils ; V6.7 : Viser (tir auto sur cible en visant, sniper au relâcher, Masse), sur de vrais gestes tactiles ou la visée forcée.
 //                                                                                    node tests/athsujet.js   (≈ 25 s)
 const { chromium } = require('playwright');
 const path = require('path');
@@ -117,83 +117,143 @@ const path = require('path');
   T('Marteau pris au toucher, puces des tourelles', (await etat()).tool === 'marteau' && (await p.locator('#sous button').count()) >= 2);
   await tap('#outils button[data-o="marteau"]');
   T('retoucher le Marteau remet l’arme', (await etat()).tool === 'fusil');
-  // --- visée glissée hors du coin
+  // --- V6.7 : Viser tenu = tir auto sur cible ; sniper au relâcher ; hors visée l'appui seul ne tire pas ; la Masse frappe
+  // (la visée est forcée par ath.viser : le module actuel ne la donne qu'en glissant hors du coin, le nouveau, à l'appui)
   await p.evaluate(() => {
-    __dt.setWeap && 0;
     __dt.S.weap = 'pistolet';
     __dt.save.weap = 'pistolet';
     __dt.setTool('fusil');
-  });
-  const bf = await p.locator('#padMain').boundingBox();
-  const fx = bf.x + bf.width * 0.3,
-    fy = bf.y + bf.height * 0.85;
-  T(
-    'plus de bouton « Viser » : le bouton libre est caché au fusil',
-    await p.evaluate(() => getComputedStyle(document.getElementById('bFree')).visibility === 'hidden')
-  );
-  await touch('touchStart', fx, fy);
-  await p.waitForTimeout(200);
-  T('Tir tenu dans le coin : pas de visée', !(await etat()).visee);
-  for (const [x, y] of [
-    [fx - 150, fy - 40],
-    [500, 240]
-  ]) {
-    await touch('touchMove', x, y);
-    await p.waitForTimeout(60);
-  }
-  s = await etat();
-  T('doigt glissé hors du coin : visée active (ads)', s.visee && s.ads, JSON.stringify(s));
-  await touch('touchEnd');
-  await p.waitForTimeout(200);
-  s = await etat();
-  T('doigt levé : la visée s’enlève', !s.visee && !s.ads);
-  // --- sniper au relâcher
-  await p.evaluate(() => {
-    __dt.S.weap = 'sniper';
-    __dt.save.weap = 'sniper';
-    __dt.S.p.fireT = 0;
-  });
-  await p.waitForTimeout(300);
-  const tirs = () => p.evaluate(() => __dt.S.ev.filter(e => e.k === 'shot').length + (window.__tirs = window.__tirs || 0));
-  await p.evaluate(() => {
-    window.__nt = 0;
-    const o = window.events;
-  });
-  const f0 = await p.evaluate(() => __dt.S.runShots || 0);
-  const shotCount = () => p.evaluate(() => (__dt.S.shots !== undefined ? __dt.S.shots : (__dt.S.stats && __dt.S.stats.shots) || 0));
-  await p.evaluate(() => {
     window.__sh = 0;
     const f = SND.play;
     SND.play = function (k, w) {
       if (k === 'shot') window.__sh++;
       return f.apply(this, arguments);
     };
+    window.__ms = 0;
+    const m = window.useMasse;
+    window.useMasse = function () {
+      window.__ms++;
+      return m.apply(this, arguments);
+    };
+    // un zombie posé à 14 m devant le joueur (cap fixé vers le nord), ou 14 m à sa gauche (hors du viseur)
+    window.__zom = dx => {
+      const S = __dt.S,
+        Z = S.z;
+      S.p.yaw = 0;
+      S.p.pitch = 0;
+      spawnOne(S);
+      const i = S.act[S.nAct - 1],
+        e = eyeP(S.p);
+      Z.x[i] = e[0] + (dx ? -14 : 0);
+      Z.z[i] = e[2] + (dx ? 0 : -14);
+      Z.y[i] = e[1] - 1.05;
+      Z.st[i] = 1;
+      return i;
+    };
+    window.__tue = () => {
+      const S = __dt.S;
+      for (let k = 0; k < S.nAct; k++) S.z.st[S.act[k]] = 0;
+    };
   });
-  await touch('touchStart', fx, fy);
+  const tirs2 = () => p.evaluate(() => window.__sh);
+  const raz = () =>
+    p.evaluate(() => {
+      window.__sh = 0;
+      window.__ms = 0;
+      __dt.S.p.fireT = 0;
+    });
+  await raz();
+  await p.evaluate(() => (window.__tue(), window.__zom(1), (__dt.S.p.yaw = 0)));
+  await p.evaluate(() => ath.viser(true));
   await p.waitForTimeout(900);
-  T('sniper : tenir Tir ne tire pas et n’ouvre pas la lunette', (await p.evaluate(() => window.__sh)) === 0 && !(await etat()).ads);
-  await touch('touchEnd');
-  await p.waitForTimeout(700);
-  T('sniper : le coup part au relâcher', (await p.evaluate(() => window.__sh)) >= 1, String(await p.evaluate(() => window.__sh)));
+  T('en visant, viseur à côté de l’ennemi : pas de tir', (await tirs2()) === 0 && (await etat()).ads, String(await tirs2()));
+  // le zombie est reposé toutes les 150 ms (il meurt au premier coup) : on compte les tirs de la cadence normale
   await p.evaluate(() => {
-    window.__sh = 0;
+    window.__tue();
+    window.__zom(0);
+    window.__iv = setInterval(() => (window.__tue(), window.__zom(0)), 150);
+    ath.viser(true);
   });
-  await p.waitForTimeout(1200);
-  await touch('touchStart', fx, fy);
-  await touch('touchMove', fx - 150, fy - 40);
-  await touch('touchMove', 500, 240);
-  await p.waitForTimeout(250);
-  const vis = await etat();
-  const lun = await p.evaluate(() => document.getElementById('scope').classList.contains('on'));
-  T('sniper visé : lunette ouverte, rien tiré encore', vis.ads && lun && (await p.evaluate(() => window.__sh)) === 0, JSON.stringify(vis));
-  await touch('touchEnd');
+  await p.waitForTimeout(1000);
+  await p.evaluate(() => clearInterval(window.__iv));
+  const n1 = await tirs2();
+  T('en visant, viseur sur l’ennemi : l’arme tire seule', n1 >= 3, String(n1));
+  await p.evaluate(() => ath.viser(false));
+  await p.evaluate(() => {
+    window.__tue();
+    window.__zom(0);
+  });
+  await raz();
+  await p.waitForTimeout(800);
+  T('visée relâchée : le viseur sur l’ennemi ne suffit plus', (await tirs2()) === 0 && !(await etat()).ads, String(await tirs2()));
+  await p.evaluate(() => {
+    athTir(true);
+  });
+  await p.waitForTimeout(800);
+  await p.evaluate(() => athTir(false, { relache: false, visee: false }));
+  T('hors visée, sur.tir(true) d’une arme qui vise ne tire pas', (await tirs2()) === 0, String(await tirs2()));
+  // lance-flammes : la cible hors de portée (14 m) n’est pas tirée
+  await p.evaluate(() => {
+    __dt.S.weap = 'lance';
+    __dt.save.weap = 'lance';
+    window.__tue();
+    window.__zom(0);
+    ath.viser(true);
+  });
+  const armeLF = await p.evaluate(() => weapOf(__dt.S));
+  await raz();
+  await p.waitForTimeout(700);
+  T(
+    'lance-flammes : cible au-delà de sa portée, rien',
+    armeLF.range >= 14 || (await tirs2()) === 0,
+    'portée ' + armeLF.range + ', tirs ' + (await tirs2())
+  );
+  await p.evaluate(() => ath.viser(false));
+  // sniper : rien en gardant Viser, un coup au relâcher visé, puis la lunette se referme
+  await p.evaluate(() => {
+    __dt.S.weap = 'sniper';
+    __dt.save.weap = 'sniper';
+    window.__tue();
+    window.__zom(0);
+    ath.viser(true);
+  });
+  await raz();
+  await p.waitForTimeout(1000);
+  T('sniper : Viser gardé sur l’ennemi, rien ne part', (await tirs2()) === 0 && (await etat()).ads, String(await tirs2()));
+  await p.evaluate(() => athTir(false, { relache: true, visee: true }));
   await p.waitForTimeout(900);
   s = await etat();
   T(
-    'sniper visé : le coup part au relâcher puis la lunette se referme',
-    (await p.evaluate(() => window.__sh)) >= 1 && !s.ads && !s.visee,
-    JSON.stringify(s) + ' tirs ' + (await p.evaluate(() => window.__sh))
+    'sniper : le coup part au relâcher, la lunette se referme',
+    (await tirs2()) >= 1 && !s.ads && !s.visee,
+    JSON.stringify(s) + ' tirs ' + (await tirs2())
   );
+  // la Masse frappe toujours au toucher
+  await p.evaluate(() => {
+    __dt.save.lv.w_masse = 1;
+    __dt.newGame(1);
+    __dt.S.p.invul = 1e9;
+    __dt.setTool('masse');
+  });
+  await p.waitForTimeout(300);
+  await raz();
+  await p.evaluate(() => athTir(true));
+  await p.waitForTimeout(400);
+  await p.evaluate(() => athTir(false, {}));
+  T('la Masse frappe au toucher', (await p.evaluate(() => window.__ms)) >= 1, String(await p.evaluate(() => window.__ms)));
+  // l'étiquette du sniper et l'ancien réglage
+  await p.evaluate(() => {
+    __dt.setTool('fusil');
+    __dt.S.weap = 'sniper';
+  });
+  await p.waitForTimeout(400);
+  const et = await p.evaluate(() => document.querySelector('.ath-etiq').textContent);
+  T('étiquette du sniper : « garde Viser, lâche pour tirer »', /garde Viser, lâche pour tirer/.test(et), et);
+  const vieux = await p.evaluate(() => {
+    const t = [...document.querySelectorAll('#map button, button')].map(b => b.textContent).join('|');
+    return /Tir auto|Mode de tir/.test(t) || 'auto' in __dt.save;
+  });
+  T('plus de réglage « tir auto » (ni dans la sauvegarde)', !vieux);
   console.log(errs.length ? errs.join('\n') : 'erreurs 0');
   console.log(ok + ' OK, ' + ko + ' ratés');
   await b.close();

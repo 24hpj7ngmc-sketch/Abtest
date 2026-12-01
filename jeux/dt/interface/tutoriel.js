@@ -12,7 +12,10 @@ const TUTO = [
     ok: () => placedCount(save) > 2 || S.phase !== 'prep'
   },
   { t: 'Quand tu es prêt : « Lancer le jour » en haut.', ok: () => S.phase !== 'prep' },
-  { t: 'Ils arrivent par le nord. Tire au fusil. Va au bord du toit pour viser ceux qui grimpent !', ok: () => S.runKills > 25 },
+  {
+    t: 'Ils arrivent par le nord. Tiens Viser : le fusil tire seul sur ceux qui sont dans le viseur. Va au bord du toit pour viser ceux qui grimpent !',
+    ok: () => S.runKills > 25
+  },
   {
     t: "Le cabanon du toit mène à l'escalier : tous les étages se visitent. Mais si tu descends, ils entrent par les fenêtres…",
     ok: () => S.runKills > 60

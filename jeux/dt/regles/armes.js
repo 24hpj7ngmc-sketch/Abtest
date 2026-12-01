@@ -7,7 +7,7 @@
 // (Calibre, Cadence, Œil de lynx, Perforant, Balles explosives) vaut pour toutes.
 // n, short : noms (menu, barre) ; dmg et rate multiplient les dégâts et la cadence du fusil (S.P.rDmg, S.P.rRate) ; range : portée (m) ;
 // crit : chance de critique en plus ; critK : multiplicateur du critique ; pierce : zombies traversés en plus ; wall : dégâts d'une balle perdue
-// dans une cloison ; zoom : grossissement en visée ; kick : recul (affichage) ; scope : lunette (tenir Tir vise, relâcher tire : interface) ;
+// dans une cloison ; zoom : grossissement en visée ; kick : recul (affichage) ; scope : lunette (tenir Viser, relâcher tire : interface) ;
 // pellets, spread : plombs et dispersion (pompe) ; flame, cone : lance-flammes et demi-angle du cône
 const WEAP = {
   fusil: { n: 'Fusil', short: 'Fusil', dmg: 1, rate: 1, range: 150, crit: 0, critK: 2.5, pierce: 0, wall: 1, zoom: 1.5, kick: 1 },

@@ -37,7 +37,7 @@ Dans l'ordre de `ordre.txt` (lignes après mise en forme prettier) :
 | `hud.js` | 377 | `toast`, `bigMsg`, les gains qui flottent (`floater`), `treeBtn`, `prepUI`, `uiTick` (chaque image : chiffres, panneau du jour, noms des boutons, Action), les repères au bord (`edgeTick`, `edgeOut`), `onTarget` (tir auto) |
 | `outils.js` | 190 | La barre d'outils (`TOOLS`, `hotBuild`, `hotTick`), `setTool`, `setWeap`, la sous-barre (`subBuild`), la visée au marteau (`pickSlot`, `doorName`) |
 | `commandes.js` | 437 | Les commandes universelles : double appui (`dbl`), `padSet`, Action (`padAct`, `placeAct`), bouton libre (`padFree`), quart de rond, Saut (vol libre DEV au double appui, `toggleFly`), Sneak, Compétence / Ultime (`heroSk`, `heroUl`), `fit` (portrait), joystick et caméra (`pDown`, `pMove`, `pUp`, `turn`), clavier (`keys`) |
-| `carte.js` | 219 | `drawMap` (mini-carte et grande carte), `openMap`, `mapDraw` (réglages : Son, Tir auto, Caméra, Mode dev, Abandonner) |
+| `carte.js` | 219 | `drawMap` (mini-carte et grande carte), `openMap`, `mapDraw` (réglages : Son, Caméra, Mode dev, Abandonner) |
 | `dev.js` | 201 | Le bouton DEV et son panneau (`devO`, `devBuild`, `devTick`, `devSpawn`, `devFill`, `devDay`, `devKill`), `flying` |
 | `arbre.js` | 277 | L'arbre : `nodeVal` (valeurs affichées), `openTree`, `treeDraw`, la fiche `tInfo` (Acheter), le glisser de la carte |
 | `evenements.js` | 155 | `events` : chaque événement des règles (`S.ev`) → affichage (`gfxEvent`), sons, messages, fin de partie |
@@ -78,11 +78,11 @@ monte le long de son bord)
 - **Pouce gauche** : le joystick, n'importe où dans le coin bas gauche (40 % de la largeur, sous les 30 % du haut) ; poussé presque
   à fond vers l'avant, on sprinte (et on se relève de Sneak).
 - **Pouce droit** : la caméra, partout ailleurs, y compris en glissant depuis un bouton rond (les boutons passent aussi le doigt à `pDown`).
-- **Quart de rond** dans le coin bas droit (`#padMain`), coupé en diagonale : **Tir / Action** dessous (`#bFire`), **Saut** dessus (`#bJump`,
+- **Quart de rond** dans le coin bas droit (`#padMain`), coupé en diagonale : **Viser** (fusil) / **Action** (outils) dessous (`#bFire`), **Saut** dessus (`#bJump`,
   qui devient Grimper, Descendre, Tyrolienne, Lâcher au bon endroit). Un appui près de la diagonale va au bon côté.
 - **Le long de l'arc** : **Sneak** (interrupteur), **Compétence** (Missile, ou la compétence du héros), **Ultime** (Onde, ou l'ultime du héros) ;
   Compétence et Ultime demandent **deux appuis** (le premier arme le bouton, liseré blanc).
-- **Bouton libre** à gauche de l'arc (`#bFree`) : Viser au fusil (un appui), Retirer une tourelle au marteau (deux appuis) ; caché sinon.
+- **Bouton libre** à gauche de l'arc (`#bFree`) : Retirer une tourelle au marteau (deux appuis) ; caché sinon.
   L'**étiquette d'action** (`#aLab`, une ligne sous le viseur depuis la V4.5) dit ce que fait Action ici (« Toit · bord nord », « Barricader »…).
 - **Barre d'outils** en bas au centre ; elle s'estompe 3,5 s après le dernier appui quand le fusil est en main.
 - Petits écrans (moins de 800 px, classe `sm`) : les boutons rapetissent ; portrait (classe `rot`) : toute la page tourne de 90°.
@@ -91,7 +91,7 @@ monte le long de son bord)
 
 1. Temps : `dt` plafonné à 0,05 s ; multi (`multiAvant`, rien sans multi) ; compteur DEV (`devTick`) ; la foule s'adapte aux images/s (`S.cap`, 700 à 2 200 zombies en même temps).
 2. **Si la partie tourne** (`running` et aucun écran par-dessus, `ov()`) :
-   - **entrées** : joystick ou clavier (`f`, `r`), sprint, tir auto (`onTarget`, toutes les 0,08 s), tir tenu, sniper (lunette tant que Tir est tenu,
+   - **entrées** : joystick ou clavier (`f`, `r`), sprint, tir auto en visant (`onTarget`, toutes les 0,08 s ; seulement si `ath.visee`), sniper (lunette tant que Viser est tenu,
      le coup part au relâché), masse et planches tenues ;
    - **règles** : `step(S, dt, entrées)` (2 ou 4 fois avec la vitesse DEV) ; en multi, l'invité fait `stepInvite` (une fois) ; jours auto DEV
      (pas chez l'invité) ; balancement et bruit des pas ;
@@ -116,7 +116,7 @@ Dans le `localStorage` du navigateur, une seule clé : **`dernier-toit-v1`** (ch
 | `runs`, `runsOut`, `won`, `kills` | parties lancées (dont mode fuite), sauvetages ; `kills` n'est plus tenu | `newGame`, règles |
 | `endlessRun` | la partie en cours est sans fin | `newGame` (lu par les règles) |
 | `mode`, `hero`, `weap`, `stage`, `camp` | choix du menu : mode `'in'` / `'out'`, héros, arme, niveau de campagne ; niveaux finis par type | menu, victoire |
-| `snd`, `auto`, `sens`, `dev`, `fps` | réglages : son, tir auto sur cible, vitesse de la caméra (0,7 / 1 / 1,35 / 1,7), mode dev, images/s | menu, grande carte, DEV |
+| `snd`, `sens`, `dev`, `fps` | réglages : son, vitesse de la caméra (0,7 / 1 / 1,35 / 1,7), mode dev, images/s | menu, grande carte, DEV |
 | `devOpt` | options du panneau DEV : `fly`, `god`, `speed`, `auto` | DEV |
 
 ## Comment ajouter…

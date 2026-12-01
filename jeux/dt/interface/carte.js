@@ -1,5 +1,5 @@
 // carte.js — la mini-carte (en haut à gauche, redessinée 8 fois par seconde par la boucle) et la grande carte (mini-carte touchée)
-// avec ses réglages : Son, Tir auto sur cible, Caméra, Mode dev, Règles (V4.2, mode fuite), Abandonner, Reprendre.
+// avec ses réglages : Son, Caméra, Mode dev, Règles (V4.2, mode fuite), Abandonner, Reprendre.
 // Utilise des règles : PLAZA, PLAZAX, ROADS, roadOpen, BX, BZ, SLOTS, TT, turretReach, ZIPS, SHOPS ; de l'interface : GUIDEP, rulesOpen (regles.js) ;
 // des sons : SND.
 // Les tests appellent openMap.
@@ -204,10 +204,6 @@ function mapDraw() {
   bouton('Son : <b>' + (save.snd !== false ? 'oui' : 'non') + '</b>', () => {
     save.snd = save.snd === false;
     SND.set(save.snd);
-    store();
-  });
-  bouton('Tir auto sur cible : <b>' + (save.auto ? 'oui' : 'non') + '</b>', () => {
-    save.auto = !save.auto;
     store();
   });
   bouton(

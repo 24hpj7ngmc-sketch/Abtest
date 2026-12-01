@@ -156,7 +156,7 @@ function setWeap(k) {
   S.p.fireT = Math.max(S.p.fireT, 0.25);
   SND.play('click');
   subBuild();
-  toast(WEAP[k].n + (WEAP[k].scope ? ' : tiens Tir, relâche pour tirer (glisse hors du coin pour viser)' : ''), 1600);
+  toast(WEAP[k].n + (WEAP[k].scope ? ' : garde Viser, lâche pour tirer' : ''), 1600);
 }
 // le sous-menu de l'outil en main : au marteau, les types de tourelle et le compte ; ailleurs rien
 function subBuild() {
