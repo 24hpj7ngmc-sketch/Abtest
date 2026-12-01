@@ -2,7 +2,7 @@
 // ---------- les armes ----------
 // Les mêmes six armes dans tout le projet. Ici : ce que chacune est DANS L'ÎLE DES CINQ. `base` : son profil, ajouté aux réglages du héros (hCd cadence, hDmg dégâts, hLife portée,
 // hCrit critique, hPierce traverse un ennemi, hMark marque, hPel/hSpread plombs en gerbe, hFlame/hCone cône de feu) ; le pistolet est la référence (profil vide).
-// `vm` : le modèle en main (vm.<nom>) ; `kick` : le recul ; `zoom` : le grossissement en visée ; `scope` : lunette plein écran, tenir Tir vise et le coup part au relâcher.
+// `vm` : le modèle en main (vm.<nom>) ; `kick` : le recul ; `zoom` : le grossissement en visée ; `scope` : lunette plein écran, garder Viser et le coup part au relâcher.
 // Les améliorations des armes et des héros sont au lobby : elles arrivent déjà additionnées dans LOBBY.bonus.mods[héros][arme].
 const WT = {
   pistolet: { title: 'Pistolet', short: 'Pistolet', vm: 'pistolet', kick: 1, zoom: 1.35, base: {} },

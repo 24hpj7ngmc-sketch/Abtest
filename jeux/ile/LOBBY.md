@@ -46,7 +46,7 @@ Tout est facultatif. Une valeur absente ou abîmée est remplacée par le régla
 - `bonus.or` : une bourse d'or de départ (5 000 au plus), première partie seulement.
 - `gains` : le barème du lobby, `{ or, ecl, orBoss, eclBoss, orWin, eclWin, rangs: [1, 1.25, 1.5, 2] }`. Le jeu ne paie rien : il s'en sert pour l'onglet « Ce que ça rapporte » de sa fiche de règles.
 - `sautAuto` : vrai ou faux (V3.5), le réglage « Saut auto » du lobby ; **absent : oui**. Il l'emporte sur `reglages.aj` (qui reste lu seul pour un lobby plus ancien).
-- `reglages` : `{ snd, fire, aj, devOpt }`. Son coupé (`snd: false`), mode de tir (`'btn' | 'auto' | 'cible'`), saut auto, options du mode dev.
+- `reglages` : `{ snd, aj, devOpt }`. Son coupé (`snd: false`), saut auto, options du mode dev.
 - `multi` : `{ nom, depuis, max }`. Présent, il allume la partie à plusieurs. `max` est la taille permise de l'état, en caractères de JSON (défaut 3 000).
 - `encoche` : `{ haut, bas, gauche, droite }` en pixels. Si elle manque, le pont la mesure dans la page du lobby.
 

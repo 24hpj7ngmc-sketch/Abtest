@@ -35,7 +35,6 @@ function frame(now) {
       inp.f = joy.f;
       inp.r = joy.r;
       inp.sprint = MARCHE.sprint(joy, dt, !!inp.sneak);
-      const fm = fireMode();
       if (fireQ && now - fireQT > 900) {
         fireQ = false;
         ath.finVisee();
@@ -43,13 +42,10 @@ function frame(now) {
       const scp = !!WT[tWeap].scope;
       if (aimOn()) inp.sprint = false;
       inp.fire =
-        !ov() &&
-        tool === 'pistolet' &&
-        !(sim.hero.down > 0) &&
-        ((scp ? fireQ : ath.tir) || (fm !== 'btn' && (fm === 'auto' || hasTarget(sim, sim.hero))));
+        !ov() && tool === 'pistolet' && !(sim.hero.down > 0) && (scp ? fireQ : aimOn() && hasTarget(sim, sim.hero)); // V3.8 : le bouton s'appelle Viser ; en visant, l'arme tire seule tant que le viseur est sur un ennemi (et à sa portée : le lance-flammes) ; au sniper le coup part au relâcher ; hors visée, rien ne tire
       const cdB = sim.hero.cd;
       inp.jump = jumpQ;
-      jumpQ = false; // arme à lunette : le coup part au relâcher de Tir
+      jumpQ = false; // arme à lunette : le coup part au relâcher de Viser
       // saut auto (réglage « Saut auto » dans la carte, oui au départ) : MARCHE.sautAuto. En avançant contre un bloc (mur, colline) d'une marche à 1,65 m, le héros saute tout seul. Deux blocs : il grimpe déjà en poussant. Pas accroupi, pas en vol.
       if (!inp.jump && !(sim.hero.down > 0)) {
         const hh = sim.hero,
@@ -545,8 +541,8 @@ function frame(now) {
       wheelCtx = wc;
       $('wheel').hidden = !wc;
       if (wc) drawWheel(wc);
-      // bouton libre : Auto (accroupi près d'une défense, mode normal), sinon Boutique près du marchand ; Tir : selon l'outil en main (arme : « Tir »).
-      // Renfort a son propre bouton sur l'arc (V1.2). Plus de bouton Viser (V3.3) : la visée se fait en glissant le doigt hors du coin.
+      // bouton libre : Auto (accroupi près d'une défense, mode normal), sinon Boutique près du marchand ; Tir : selon l'outil en main (arme : « Viser »).
+      // Renfort a son propre bouton sur l'arc (V1.2). V3.8 : le bouton de l'arme s'appelle Viser (appui = visée, le doigt glisse = la caméra tourne).
       freeK =
         nearA && crouch && tool !== 'pelle' && sim.mode === 'normal' ? 'auto' : shopNear && !placing ? 'shop' : '';
       const fw = freeK === 'auto' ? 'Auto' : freeK ? 'Boutique' : '',
@@ -585,7 +581,8 @@ function frame(now) {
           poor: off,
           idle: false
         });
-      } else ath.pad('tir', { texte: 'Tir', sous: '', go: false, poor: false, idle: false });
+      } else
+        ath.pad('tir', { texte: tool === 'pistolet' ? 'Viser' : 'Tir', sous: '', go: false, poor: false, idle: false });
       if (!wc && !wm) ath.etiquette('', false);
     } else {
       wheelCtx = null;
@@ -598,7 +595,7 @@ function frame(now) {
       }
       if (!running) ath.viser(false);
       ath.pad('libre', { visible: false });
-      ath.pad('tir', { texte: 'Tir', sous: '', go: false, poor: false, idle: true });
+      ath.pad('tir', { texte: 'Viser', sous: '', go: false, poor: false, idle: true });
     }
     {
       // vie du héros
