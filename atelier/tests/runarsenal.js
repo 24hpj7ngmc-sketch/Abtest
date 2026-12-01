@@ -177,19 +177,17 @@ const path = require('path');
   await G(() => __g().lobAct(1));
   await W(300);
   r = await G(() => ({
-    v: !document.getElementById('tree').hidden,
+    v: !document.getElementById('batV').hidden,
     main: __g().getWeap(),
-    sel: (document.querySelector('#tArms .tchip.sel[data-w]') || {}).dataset,
-    t: document.getElementById('tTitle').textContent
+    sel: (document.querySelector('#batV .fi-it.sel') || {}).dataset,
+    t: (document.querySelector('#batV .fi-nom') || {}).textContent + '|' + (document.querySelector('#batV .fi-role') || {}).textContent
   }));
   ok(
     'Action ouvre le panneau de la salle d’armes sur le fusil d’assaut, qui passe en main',
-    r.v && r.main === 'assaut' && r.sel && r.sel.w === 'assaut' && /^Fusil d'assaut/.test(r.t),
+    r.v && r.main === 'assaut' && r.sel && r.sel.fi === 'assaut' && /^Assaut\|Fusil d'assaut/.test(r.t),
     r
   );
-  await G(() => {
-    document.getElementById('tree').hidden = true;
-  });
+  await G(() => __g().batFermer());
   // son élément et son niveau se changent au panneau : la vitrine suit (arme, lumière, plaque)
   await G(() => {
     const g = __g();
@@ -232,14 +230,14 @@ const path = require('path');
   ok('devant la porte : « Salle d’armes »', r.k === 'armes' && /^Salle d'armes/.test(r.lab), r);
   await G(() => __g().lobAct(1));
   await W(300);
-  r = await G(() => ({
-    v: !document.getElementById('tree').hidden,
-    sel: (document.querySelector('#tArms .tchip.sel[data-w]') || {}).dataset
-  }));
-  ok('Action à la porte ouvre le panneau sur l’arme en main', r.v && r.sel && r.sel.w === 'assaut', r);
-  await G(() => {
-    document.getElementById('tree').hidden = true;
+  r = await G(() => {
+    const o = { v: !document.getElementById('batV').hidden, accueil: !document.querySelector('#batV .fi-it') };
+    __g().batAller('armes'); // la page Armes s'ouvre sur l'arme en main
+    o.sel = (document.querySelector('#batV .fi-it.sel') || {}).dataset;
+    return o;
   });
+  ok('Action à la porte ouvre le panneau (accueil), sa page Armes montre l’arme en main', r.v && r.accueil && r.sel && r.sel.fi === 'assaut', r);
+  await G(() => __g().batFermer());
   // ---- l'affûtage se ramasse toujours en passant devant
   r = await G(async () => {
     const g = __g();
