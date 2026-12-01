@@ -43,6 +43,12 @@ const path = require('path');
       lignes: [...document.querySelectorAll('#mapOpt [data-onglet]')].map(b => b.querySelector('span').textContent),
       a: [...document.querySelectorAll('#mapOpt .cm-corps [data-a]')].map(b => b.dataset.a),
       ver: !!document.getElementById('mapVer'),
+      coin: (() => {
+        const v = document.getElementById('mapVer');
+        if (!v) return false;
+        const q = v.getBoundingClientRect();
+        return q.right > innerWidth - 70 && q.top < 60 && q.width > 0 && /^V\d+\.\d+/.test(v.textContent);
+      })(),
       txt: document.getElementById('mapOpt').innerText.replace(/\s+/g, ' ')
     }));
   ok(
@@ -70,7 +76,7 @@ const path = require('path');
   let r = await etat();
   ok(
     'accueil : trois lignes Paramètres, Partie, Multi (comme avant)',
-    r.vue === 'accueil' && r.lignes.join() === 'Paramètres,Partie,Multi' && /Multi seul/.test(r.txt) && !r.ver,
+    r.vue === 'accueil' && r.lignes.join() === 'Paramètres,Partie,Multi' && /Multi seul/.test(r.txt) && r.coin,
     r
   );
   ok('rien de l’écran de jeu (mini-carte, DEV, joystick) par-dessus les lignes de l’accueil', await dessus());
@@ -96,7 +102,7 @@ const path = require('path');
   await tap('#mapOpt [data-a=retour]');
   await tap('#mapOpt [data-onglet=zone]');
   r = await etat();
-  ok('Partie (mode normal) : défenses auto', r.vue === 'zone' && r.a.join() === 'an,a1,a0' && !r.ver, r);
+  ok('Partie (mode normal) : défenses auto', r.vue === 'zone' && r.a.join() === 'an,a1,a0' && r.coin, r);
   if (process.env.SHOT) await p.screenshot({ path: 'shots/ile-carte-partie.png' });
   await tap('#mapOpt [data-a=retour]');
   await tap('#mapOpt [data-onglet=multi]');

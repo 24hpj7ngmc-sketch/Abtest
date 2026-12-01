@@ -45,7 +45,7 @@ const CARTEMENU = (() => {
 .cm .cm-j i{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--c,#cfe);color:#10202a;font:700 12px var(--display,system-ui);font-style:normal}
 .cm .cm-j span{flex:1;min-width:0;color:var(--fg,#ecf7f8);font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm .cm-j small{flex:none;color:var(--mute,#a2c0c7);font-size:11px}
-.cm .cm-v{min-height:44px;flex:none;margin:auto 0 0;border:0;background:none;color:var(--mute,#a2c0c7);font:inherit;font-size:12px;text-align:left;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}`;
+.cm-ver{position:absolute;z-index:4;top:calc(4px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));min-width:44px;min-height:44px;margin:0;padding:0 8px;border:0;background:none;color:var(--mute,#a2c0c7);font:600 13px var(--display,system-ui);text-align:right;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}`;
   const esc = s =>
     String(s == null ? '' : s).replace(
       /[&<>"']/g,
@@ -99,11 +99,12 @@ const CARTEMENU = (() => {
     ecoute = false;
   // Dessine le menu dans el (la colonne de gauche de la grande carte, #mapOpt). Présentation « comme avant » (choix de Frédéric, 1/12) :
   // l'accueil est une liste de grosses lignes, une par page (« Paramètres › », « Lobby › » ou « Partie › », « Multi › »), puis « Quitter | Reprendre » ;
-  // une page montre « ‹ Retour » et « Reprendre » en haut, son titre, ses lignes (et, pour Paramètres, le numéro de version en bas).
+  // une page montre « ‹ Retour » et « Reprendre » en haut, son titre, ses lignes. Le numéro de version est dans le coin haut droit de la grande carte.
   //   o.titre, o.sous (une ligne sous le titre, facultative), o.onglets = [{ id, nom, resume, lignes }] (resume : un mot à droite de la ligne d'accueil),
   //   o.actif ('' = l'accueil, sinon l'id de la page ouverte), o.choisir(id) (le jeu garde la page et redessine ; '' = retour à l'accueil),
   //   o.fermer() (« Reprendre »), o.apres(ligne) (après chaque réglage touché : le jeu redessine ; une action qui rend false ne redessine pas),
-  //   o.version = { texte, secret() } : en bas de la page Paramètres.
+  //   o.version = { texte, secret() } : le numéro de version, toujours visible en haut à droite de la grande carte (le parent de el, #mapV),
+  //   sur l'accueil comme sur les pages (sa capture du 1/12, 9 h : « la version n'est plus affichée… remets la version » ; elle était en bas de Paramètres).
   //   o.quitter = { fait() } (facultatif ; les jeux, pas le lobby) : « Quitter » à gauche de « Reprendre », dans la même case en bas de l'accueil
   //   (demande de Frédéric, 1/12, sa capture : « Quitter à gauche / Reprendre à droite ») ; un premier appui l'arme (« Confirmer », 4 s), le second appelle fait().
   // Une ligne : { id, nom, val, fait, classe } (un bouton ; id = data-a, pour les tests) ; { texte, boutons: [lignes] } ; { note } ; { joueur }.
@@ -122,10 +123,7 @@ const CARTEMENU = (() => {
     el.innerHTML = on
       ? `<div class="cm-haut"><button class="cm-retour" data-a="retour" type="button">‹ Retour</button><button class="cm-fermer" data-a="close" type="button">Reprendre</button></div>` +
         `<h2 class="cm-titre">${esc(on.nom)}</h2>` +
-        `<div class="cm-corps" data-onglet-ouvert="${esc(on.id)}">${lignes.map(ligne).join('')}</div>` +
-        (on.id === 'param' && o.version
-          ? `<button class="cm-v" id="mapVer" type="button">${esc(o.version.texte)}</button>`
-          : '')
+        `<div class="cm-corps" data-onglet-ouvert="${esc(on.id)}">${lignes.map(ligne).join('')}</div>`
       : `<h2 class="cm-titre">${esc(o.titre)}</h2>` +
         (o.sous ? `<p class="cm-sous">${esc(o.sous)}</p>` : '') +
         `<div class="cm-corps" data-onglet-ouvert="accueil">${ong
@@ -191,18 +189,30 @@ const CARTEMENU = (() => {
         if (vrai(e) && l.fait() !== false && o.apres) o.apres(l);
       };
     });
-    const v = el.querySelector('.cm-v');
-    if (v)
-      v.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        e.stopPropagation();
-        const t = performance.now();
-        taps = taps.filter(x => t - x < 4000);
-        taps.push(t);
-        if (taps.length < 5) return;
-        taps = [];
-        o.version.secret();
-      });
+    // le numéro de version, dans le coin haut droit de la grande carte : un seul bouton, gardé d'un dessin à l'autre
+    const coin = el.parentElement;
+    let v = coin && coin.querySelector(':scope > .cm-ver');
+    if (o.version && coin) {
+      if (!v) {
+        v = document.createElement('button');
+        v.type = 'button';
+        v.id = 'mapVer';
+        v.className = 'cm-ver';
+        coin.appendChild(v);
+        v.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          const t = performance.now();
+          taps = taps.filter(x => t - x < 4000);
+          taps.push(t);
+          if (taps.length < 5) return;
+          taps = [];
+          if (v._secret) v._secret();
+        });
+      }
+      v._secret = o.version.secret;
+      if (v.textContent !== o.version.texte) v.textContent = o.version.texte;
+    } else if (v) v.remove();
     // une autre page : on repart du haut (un réglage touché garde la place)
     if (el.dataset.cmOnglet !== vue) el.scrollTop = 0;
     el.dataset.cmOnglet = vue;

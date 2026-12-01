@@ -44,6 +44,12 @@ const path = require('path');
       titre: (document.querySelector('#mapOpt .cm-titre') || {}).textContent,
       a: [...document.querySelectorAll('#mapOpt .cm-corps [data-a]')].map(b => b.dataset.a),
       ver: !!document.getElementById('mapVer'),
+      coin: (() => {
+        const v = document.getElementById('mapVer');
+        if (!v) return false;
+        const q = v.getBoundingClientRect();
+        return q.right > innerWidth - 70 && q.top < 60 && q.width > 0 && /^V\d+\.\d+/.test(v.textContent);
+      })(),
       close: !!document.querySelector('#mapOpt [data-a=close]'),
       txt: document.getElementById('mapOpt').innerText.replace(/\s+/g, ' '),
       dev: /Mode dev|Outils dev/.test(document.getElementById('mapOpt').innerText)
@@ -57,8 +63,8 @@ const path = require('path');
   await W(500);
   let r = await etat();
   ok(
-    'la carte s’ouvre sur l’accueil : trois lignes Paramètres, Lobby, Multi (comme avant), et Reprendre',
-    r.vue === 'accueil' && r.lignes.join() === 'Paramètres,Lobby,Multi' && r.close && !r.ver,
+    'la carte s’ouvre sur l’accueil : trois lignes Paramètres, Lobby, Multi (comme avant), Reprendre, et le numéro de version en haut à droite',
+    r.vue === 'accueil' && r.lignes.join() === 'Paramètres,Lobby,Multi' && r.close && r.coin,
     r
   );
   ok('la ligne Multi dit où en est le salon', /Multi pas de salon|Multi indisponible ici/.test(r.txt), r.txt);
@@ -68,8 +74,8 @@ const path = require('path');
   await tape('#mapOpt [data-onglet=param]');
   r = await etat();
   ok(
-    'Paramètres : « ‹ Retour », Son, Saut auto, Caméra, et le numéro de version',
-    r.vue === 'param' && r.titre === 'Paramètres' && r.a.join() === 'snd,aj,cam' && r.ver && /‹ Retour/.test(r.txt),
+    'Paramètres : « ‹ Retour », Son, Saut auto, Caméra ; le numéro de version reste en haut à droite',
+    r.vue === 'param' && r.titre === 'Paramètres' && r.a.join() === 'snd,aj,cam' && r.coin && /‹ Retour/.test(r.txt),
     r
   );
   if (process.env.SHOT) await p.screenshot({ path: 'shots/carte-parametres.png' });
@@ -129,7 +135,7 @@ const path = require('path');
   r = await etat();
   ok(
     'page Lobby : Tout ranger, Village d’exemple',
-    r.vue === 'zone' && r.titre === 'Lobby' && r.a.join() === '!clear,!demo' && !r.ver,
+    r.vue === 'zone' && r.titre === 'Lobby' && r.a.join() === '!clear,!demo' && r.coin,
     r
   );
   if (process.env.SHOT) await p.screenshot({ path: 'shots/carte-lobby.png' });

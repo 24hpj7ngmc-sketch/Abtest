@@ -79,6 +79,7 @@ const fs = require('fs');
       t += document.getElementById('mapOpt').textContent + ' | ';
       document.querySelector('#mapOpt [data-a=retour]').click();
     } // V7.0 : les trois pages du menu commun, depuis l'accueil
+    t += ' | ' + ((document.getElementById('mapVer') || {}).textContent || ''); // le numéro de version, en haut à droite de la carte
     document.getElementById('mapV').hidden = true;
     return t;
   });
@@ -105,6 +106,7 @@ const fs = require('fs');
         t += document.getElementById('mapOpt').textContent + ' | ';
         document.querySelector('#mapOpt [data-a=retour]').click();
       } // V7.0 : les trois pages du menu commun, depuis l'accueil
+      t += ' | ' + ((document.getElementById('mapVer') || {}).textContent || ''); // le numéro de version, en haut à droite de la carte
       document.getElementById('mapV').hidden = true;
       return {
         carte: t,

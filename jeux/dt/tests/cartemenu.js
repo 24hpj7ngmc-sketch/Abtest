@@ -56,6 +56,12 @@ const fs = require('fs');
         lignes: [...document.querySelectorAll('#mapOpt [data-onglet]')].map(b => b.querySelector('span').textContent),
         a: [...document.querySelectorAll('#mapOpt .cm-corps [data-a]')].map(b => b.dataset.a),
         ver: !!document.getElementById('mapVer'),
+        coin: (() => {
+          const v = document.getElementById('mapVer');
+          if (!v) return false;
+          const q = v.getBoundingClientRect();
+          return q.right > innerWidth - 70 && q.top < 60 && q.width > 0 && /^V\d+\.\d+/.test(v.textContent);
+        })(),
         txt: document.getElementById('mapOpt').innerText.replace(/\s+/g, ' ')
       }));
   T('le jeu tourne', await G(() => running));
@@ -68,7 +74,7 @@ const fs = require('fs');
   let r = await etat();
   T(
     'accueil : trois lignes Paramètres, Partie, Multi (comme avant), pas de « Mode dev »',
-    r.vue === 'accueil' && r.lignes.join() === 'Paramètres,Partie,Multi' && /Multi seul/.test(r.txt) && !/Mode dev/.test(r.txt),
+    r.vue === 'accueil' && r.lignes.join() === 'Paramètres,Partie,Multi' && /Multi seul/.test(r.txt) && !/Mode dev/.test(r.txt) && r.coin,
     r
   );
   if (process.env.SHOT) await p.screenshot({ path: 'shots/toit-carte-accueil.png' });
@@ -94,7 +100,7 @@ const fs = require('fs');
   await tape('#mapOpt [data-a=retour]');
   await tape('#mapOpt [data-onglet=zone]');
   r = await etat();
-  T('Partie (mode fuite) : Règles', r.vue === 'zone' && r.a.join() === 'regles' && !r.ver, r);
+  T('Partie (mode fuite) : Règles', r.vue === 'zone' && r.a.join() === 'regles' && r.coin, r);
   if (process.env.SHOT) await p.screenshot({ path: 'shots/toit-carte-partie.png' });
   await tape('#mapOpt [data-a=retour]');
   await tape('#mapOpt [data-onglet=multi]');

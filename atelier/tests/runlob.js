@@ -85,7 +85,7 @@ const {chromium}=require('playwright');const path=require('path');
  await G(()=>{const q=__g().save.q[0];q.p=q.n;});await tap('#tavX');await tap('#bFire');const gt1=await G(()=>__g().save.gold);await p.locator('#tavB button:not(:disabled)').first().tap();await p.waitForTimeout(400);ok('défi réclamé : or, renom, nouveau défi',await G(()=>__g().save.qd)===1&&await G(()=>__g().save.gold)>gt1&&await G(()=>__g().save.q.length)===3);await tap('#tavX');
  await p.evaluate(()=>{const g=__g(),G0=g.LGAMES[0],L=g.LB;L.x=G0.x+.5;L.z=G0.z+6.5;L.yaw=0;L.pitch=0;L.y=0;});await p.waitForTimeout(300);
  step='plus de thèmes';await G(()=>{__g().save.dev=false;});ok('bouton Skin retiré',!(await vis('#lSkin')));
- ok('version affichée dans les réglages de la carte',await(async()=>{await tap('#mini');await tap('#mapOpt [data-onglet=param]');const t=await txt('#mapOpt');await tap('#mapOpt [data-a=close]');return t.includes('V'+require('fs').readFileSync('VERSION','utf8').trim());})());
+ ok('version affichée dans les réglages de la carte',await(async()=>{await tap('#mini');const t=await txt('#mapVer');await tap('#mapOpt [data-a=close]');return t.includes('V'+require('fs').readFileSync('VERSION','utf8').trim());})());
  step='abandon';await p.evaluate(tl=>{IleDesCinq.troisJs=tl;},'file://'+path.resolve('gfx/three-lite.js'));await tap('#bFire');await tap('#sGrid .pick[data-el=feu]');await tap('#sGo');for(let i=0;i<60&&!(await G(()=>{const T=__g().getIR();return!!(T&&T.pret);}));i++)await p.waitForTimeout(250);
   // V2.0 du jeu : fermer d'abord l'écran des armes, qui couvre la mini-carte
   await fr().evaluate(()=>{const a=document.getElementById('arsGo'),v=document.getElementById('arsV');if(a&&v&&!v.hidden)a.click();});await p.waitForTimeout(400);
