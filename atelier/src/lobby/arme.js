@@ -6,7 +6,7 @@ const ARMES = ['pistolet', 'assaut', 'sniper', 'fusil', 'pompe', 'lance'],
 // LA : g = l'arme devant la caméra, key = ce qu'elle montre (arme, élément, héros), up = 0 (rangée) à 1 (levée), ins = temps d'inspection en cours (−1 : aucune), near = 0 à 1 : à quel point un mur est proche
 // rc : le recul du dernier tir (1 à l'instant du tir, retombe vite ; V15.4, voir cbFire)
 const LA = { g: null, key: '', hold: [0.22, -0.2, -0.5, 0, 0, 0], up: 0, ins: -1, near: 0, rc: 0 };
-// l'arme du joueur et son élément : la sienne (salle d'armes ou dernier portail), l'élément choisi pour elle, sinon celui du héros joué (wEl)
+// l'arme du joueur et son élément : la sienne (salle d'armes ou dernier portail), l'élément acheté et choisi pour elle, sinon neutre (wEl, V16.2)
 function armeSel() {
   const a = ARMES.includes(tWeap) ? tWeap : 'pistolet';
   return { a, el: wEl(a) };
@@ -32,7 +32,7 @@ const armeEnv = u => {
 function armeNet(v) {
   if (typeof v !== 'string' || v.length > 16) return null;
   const q = v.split('|');
-  if (q.length !== 2 || !ARMES.includes(q[0]) || !HEROS.includes(q[1])) return null;
+  if (q.length !== 2 || !ARMES.includes(q[0]) || !elNetOk(q[1])) return null;
   return { a: q[0], el: q[1], k: v };
 }
 // ce que je publie : rien si je n'ai pas l'arme en main

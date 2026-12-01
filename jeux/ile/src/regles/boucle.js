@@ -67,7 +67,11 @@ function step(s, dt, inp) {
       if (r.tn) tintUlt(s, null, hit, x, z, -1, r.tn); // ultime teinté
       if (r.fz) {
         zoneAdd(s, x, z, (r.r || BAL.metR) * 0.6, RE, r.fz); // Artilleur (spA2) : le météore laisse des flammes (ou la zone de l'élément choisi)
-        for (const q of s.zones) if (q.el === RE && Math.hypot(q.x - x, q.z - z) < 1.6) q.hero = 1;
+        for (const q of s.zones)
+          if (q.el === RE && Math.hypot(q.x - x, q.z - z) < 1.6) {
+            q.hero = 1;
+            if (RE === NEUTRE) q.dn = 8; // V16.2 (Neutre) : les dégâts des flammes, sans brûler
+          }
       }
       s.events.push({ k: 'meteor', x, z, r: r.r || BAL.metR, tn: r.tn || '', el: RE });
     }
@@ -448,6 +452,9 @@ function step(s, dt, inp) {
       } else if (z.el === 'vent') {
         e.slow = Math.max(e.slow, 0.3); // tourbillon de Vent : ralentit et soulève les petits ennemis qui y entrent
         if (liftable(e)) lift(e, 0.6);
+      } else if (z.dn) {
+        e.lw = z.w; // V16.2 (Neutre) : zone neutre, des dégâts et rien d'autre
+        e.hp -= z.dn * dt;
       } else if (z.el === 'elec' && zapNow && zn < 3) {
         zn++;
         hurtE(e, 6 * mult('elec', e.el, e.boss, BAL.strong + s.m.strong));

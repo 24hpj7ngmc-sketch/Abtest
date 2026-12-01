@@ -40,6 +40,9 @@ Tower defense à la 1re personne, joué sur iPhone (paysage, 966 × 366 dans l'a
 - Le lobby ne doit jamais toucher `localStorage['dernier-toit-v1']`.
 - Nombreuses mentions de version (`V4.8 : …`) dans le code : utiles pour retrouver l'origine d'une règle dans `HISTORIQUE.md`.
 
+## Neutre (1/12) — héros et armes sans élément (contrat `atelier/docs/CONTRAT-NEUTRE.md`)
+`'neutre'` est un élément permis pour le héros (`S.elHeros`) et l'arme (`S.elArme`) : aucun effet d'élément (`effetBalle` ne connaît pas la clé), pas de prédilection (`predilK`), pas de teinte d'ultime (`teinteDe` : `ELKEYS` sans neutre), lance-flammes neutre sans brûlure, couleur grise (`K.EL.neutre`, `ELCOL`, `elCouleur`). **`ELKEYS` ne change pas** (boucles, menu de la page seule) : `ELOK = ELKEYS.concat('neutre')` sert à LIRE un élément (lobby, réseau). Réseau : `neutre` = rang 7 sur 3 bits (`mSecEls`), chaîne inchangée sans neutre. Nouveau `opts.elementsArmes` : `setWeap` pose `S.elArme` de l'arme prise (`elArmeDe`, `arbre.js`) et refait les gants (`heroGear`) ; l'arme de départ aussi. Test : `tests/neutretest.js` (dans la série rapide), capture `shots/neutre.png`. Piège : `tests/athsujet.js` rate parfois « l'arme tire seule en visant » sous la charge (aussi sans ce chantier) : le relancer.
+
 ## V6.3 (retraits choisis par Frédéric)
 - Plus de bouton « Règles » en haut à droite (la ligne « Règles » de la carte et le Guide sur le toit restent). Plus de « Continuer sans fin » après le jour 10 ni de record « Sans fin » au menu (le champ `sansFin` du message `fin` reste, toujours faux ; « Ils arrivent » est intact). Au lobby, la ligne « Mode dev » de la carte n'est là que si `opts.devOk` est vrai, sinon le mode dev est coupé dans le cadre ; la page seule garde son mode dev. Test : `tests/retraitstest.js`.
 

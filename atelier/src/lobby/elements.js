@@ -1,14 +1,15 @@
-// [lobby/elements.js] Le Hall des éléments : les règles des éléments (ouverts, maîtrise, prix), son panneau (elemOpen), ses six autels (elemVue, elemExpo, elemTick).
-// ---- LES ÉLÉMENTS SE DÉBLOQUENT (V14.0, demande du joueur : « un Hall des éléments, pour les améliorer, débloquer ») :
-// au début, chaque héros n'a que son élément d'origine (sa clé). Au Hall des éléments, on achète en or céleste la maîtrise de chaque élément, du niveau 1 au niveau 10 :
-// le niveau 1 le débloque (il s'ouvre alors à tous les héros et à toutes les armes), chaque niveau donne +3 % aux dégâts de ce qui est de cet élément
-// (les balles d'une arme de cet élément ; la compétence et l'ultime d'un héros de cet élément), dans les deux jeux. save.ma = { élément : niveau 0 à 10 }.
-// Une sauvegarde d'avant (elle a déjà un village ou de la progression) garde tout ouvert (save.elAll = 1), sans niveau de maîtrise offert ; une sauvegarde neuve, save.elAll = 0.
-// Ce fichier est assemblé juste après interface/armes.js : elH et wEl (l'élément choisi d'un héros, d'une arme) demandent elOk avant que quoi que ce soit ne les appelle.
+// [lobby/elements.js] Le Hall des éléments : les règles des éléments (achetés pour UN héros ou UNE arme, maîtrise, prix), son panneau (elemOpen), ses six autels (elemVue, elemExpo, elemTick).
+// ---- V16.2 (Neutre, demande du joueur : « les héros de base n'ont plus d'élément, ce sera aux joueurs d'acheter l'élément qu'ils voudront mettre à leur héros ; pareil pour les armes ») :
+// un héros et une arme sont NEUTRES au départ (clé 'neutre', gris, aucun effet d'élément). Au Hall des éléments on achète un élément (or céleste, prix provisoire maPrix(1), aucune place demandée) pour UN héros ou
+// pour UNE arme ; on peut en acheter plusieurs et choisir lequel porter (ou revenir à Neutre). save.hek = { héros : [éléments achetés] }, save.wek = { arme : [éléments achetés] },
+// save.hel[héros] et save.wel[arme] = l'élément porté (absent = neutre). Contrat : docs/CONTRAT-NEUTRE.md.
+// La maîtrise (V14.0) reste, en dessous : save.ma = { élément : niveau 0 à 10 }, +3 % par niveau aux dégâts de ce qui est de cet élément (balles d'une arme, compétence et ultime d'un héros), mais elle ne débloque plus rien.
+// Conversion une fois (save.neu !== 1) : hel, wel, hek, wek vidés (tout repasse neutre) ; ma, or, héros et armes possédés ne changent pas ; rien n'est remboursé.
+// Ce fichier est assemblé juste après interface/armes.js (qui appelle elH, wEl... : des fonctions, déclarées ici, jamais appelées au chargement avant lui).
 const ELORD = ['eau', 'feu', 'bois', 'vent', 'terre', 'elec'], // l'ordre des autels autour du cœur (la boucle des faiblesses), celui du panneau
   MAMAX = 10,
   MAK = 0.03, // +3 % par niveau de maîtrise
-  MAPX = [0, 300, 150, 250, 400, 600, 850, 1150, 1500, 1900, 2400]; // prix (or céleste) du niveau L ; le niveau 1 débloque l'élément
+  MAPX = [0, 300, 150, 250, 400, 600, 850, 1150, 1500, 1900, 2400]; // prix (or céleste) du niveau L ; le niveau 1 sert aussi de prix provisoire d'un élément acheté pour un héros ou une arme
 if (!save.ma || typeof save.ma !== 'object') save.ma = {};
 for (const e of HEROS) save.ma[e] = Math.max(0, Math.min(MAMAX, Math.floor(+save.ma[e] || 0)));
 for (const k in save.ma) if (!HEROS.includes(k)) delete save.ma[k];
@@ -30,58 +31,131 @@ function saveVieille() {
     !vide(save.wel)
   );
 }
+// elAll ne débloque plus rien d'élément (V16.2) ; il reste le repère « sauvegarde d'avant » que lobby/deblocage.js relit pour les héros et les armes : posé AVANT la conversion (qui vide hel et wel)
 if (save.elAll !== 0 && save.elAll !== 1) {
   save.elAll = saveVieille() ? 1 : 0;
   persist();
 }
-// un élément est ouvert (à tous les héros, à toutes les armes) dès son niveau 1 de maîtrise, ou dans une vieille sauvegarde
-function elOk(e) {
-  return HEROS.includes(e) && (save.elAll === 1 || (!!save.ma && save.ma[e] >= 1));
+for (const k of ['hek', 'wek']) if (!save[k] || typeof save[k] !== 'object' || Array.isArray(save[k])) save[k] = {};
+for (const k of ['hel', 'wel']) if (!save[k] || typeof save[k] !== 'object' || Array.isArray(save[k])) save[k] = {};
+if (save.neu !== 1) {
+  save.hel = {};
+  save.wel = {};
+  save.hek = {};
+  save.wek = {};
+  save.neu = 1;
+  persist();
+}
+// nettoyage au chargement : seulement des héros / armes qui existent, des éléments qui existent (sans doublon), un élément porté qui est acheté
+for (const [ek, el, ok] of [
+  ['hek', 'hel', h => HEROS.includes(h)],
+  ['wek', 'wel', w => !!WT[w]]
+]) {
+  for (const k of Object.keys(save[ek])) {
+    const l = Array.isArray(save[ek][k])
+      ? save[ek][k].filter((e, i, a) => HEROS.includes(e) && a.indexOf(e) === i)
+      : [];
+    if (!ok(k) || !l.length) delete save[ek][k];
+    else save[ek][k] = l;
+  }
+  for (const k of Object.keys(save[el])) if (!ok(k) || !(save[ek][k] || []).includes(save[el][k])) delete save[el][k];
 }
 const maL = e => (save.ma && save.ma[e]) || 0,
-  maK = e => MAK * maL(e),
+  maK = e => (e === 'neutre' ? 0 : MAK * maL(e)), // le neutre n'a aucune maîtrise
   // le prix du niveau L, moins 10 % par niveau du bâtiment au-dessus de 1 (comme le Marchand)
   maPrix = L => Math.round((MAPX[L] * (1 - 0.1 * bonus('elem'))) / 5) * 5,
-  // les éléments qu'une arme (ou le jeu, pour l'écran des armes de L'Île des Cinq) peut prendre quand on joue le héros h : les ouverts, et l'élément du héros (son défaut)
-  elOuverts = h => HEROS.filter(e => elOk(e) || e === elH(h)),
-  // la maîtrise envoyée à L'Île des Cinq pour les balles (le jeu l'ajoute selon l'élément de l'arme en main, choisi en partie) : { élément : fraction }
-  maTable = () => HEROS.reduce((o, e) => (maL(e) ? ((o[e] = +maK(e).toFixed(3)), o) : o), {});
+  // la maîtrise envoyée à L'Île des Cinq pour les balles (le jeu l'ajoute selon l'élément de l'arme en main, choisi en partie) : { élément : fraction } ; rien pour neutre
+  maTable = () => HEROS.reduce((o, e) => (maL(e) ? ((o[e] = +maK(e).toFixed(3)), o) : o), {}),
+  // les éléments achetés pour un héros / une arme (la liste de la sauvegarde, sans le neutre qui est toujours là)
+  elListH = h => (HEROS.includes(h) && save.hek[h]) || [],
+  elListW = w => (WT[w] && save.wek[w]) || [];
+// acheté ? (neutre : toujours)
+function elAchH(h, e) {
+  return e === 'neutre' || (HEROS.includes(e) && elListH(h).includes(e));
+}
+function elAchW(w, e) {
+  return e === 'neutre' || (HEROS.includes(e) && elListW(w).includes(e));
+}
+// l'élément porté : celui qu'on a choisi s'il est acheté, sinon neutre (une arme ne prend plus l'élément du héros)
+function elH(h) {
+  const e = save.hel[h];
+  return HEROS.includes(h) && HEROS.includes(e) && elAchH(h, e) ? e : 'neutre';
+}
+function wEl(w, h) {
+  const e = save.wel[w];
+  return WT[w] && HEROS.includes(e) && elAchW(w, e) ? e : 'neutre';
+}
+// porter un élément déjà acheté (ou revenir à neutre)
+function setHEl(h, e) {
+  if (!HEROS.includes(h) || !elAchH(h, e)) return false;
+  if (e === 'neutre') delete save.hel[h];
+  else save.hel[h] = e;
+  persist();
+  return true;
+}
+function setWEl(w, e) {
+  if (!WT[w] || !elAchW(w, e)) return false;
+  if (e === 'neutre') delete save.wel[w];
+  else save.wel[w] = e;
+  persist();
+  return true;
+}
+// acheter un élément pour un héros / une arme possédés : or céleste, prix provisoire maPrix(1), aucune place ; acheté = porté tout de suite
+function elBuy(kind, id, e) {
+  const H = kind === 'h',
+    ok = H ? hOk(id) : wOk(id),
+    nom = H ? EL[id] && EL[id].hero : WT[id] && WT[id].short;
+  if (!HEROS.includes(e) || !ok || (H ? elAchH(id, e) : elAchW(id, e))) return false;
+  const c = maPrix(1);
+  if ((save.gold || 0) < c) {
+    toast('Il te manque ' + (c - (save.gold || 0)) + ' or céleste');
+    toastT = 3;
+    return false;
+  }
+  save.gold -= c;
+  const o = H ? save.hek : save.wek;
+  o[id] = (o[id] || []).concat(e);
+  (H ? setHEl : setWEl)(id, e);
+  persist();
+  SND.play('win');
+  toast(EL[e].n + ' : ' + nom + ' le porte');
+  toastT = 3.5;
+  lobSync();
+  return true;
+}
+// le nombre d'éléments achetés (pour des héros et pour des armes), pour l'étiquette du bâtiment
+// V16.2 : un élément reçu du réseau (présence, tirs, compétences) : l'un des six, ou « neutre » (gris) ; toute autre valeur est refusée par l'appelant, qui retombe sur son ancien comportement
+const elNetOk = e => e === 'neutre' || HEROS.includes(e),
+  elNb = () => [save.hek, save.wek].reduce((n, o) => n + Object.values(o).reduce((m, l) => m + l.length, 0), 0),
+  elBuyH = (h, e) => elBuy('h', h, e),
+  elBuyW = (w, e) => elBuy('w', w, e),
+  // les éléments qu'on peut prendre pour une arme possédée (neutre en premier) ; l'union pour toutes les armes possédées = ce que L'Île des Cinq reçoit en « ouverts »
+  elListeW = w => ['neutre'].concat(HEROS.filter(e => elListW(w).includes(e))),
+  elOuverts = h => ['neutre'].concat(HEROS.filter(e => Object.keys(WT).some(w => wOk(w) && elListW(w).includes(e))));
 IC.lock = '<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>';
-// une pastille d'élément verrouillé (Hall des héros, salle d'armes, portails) : grisée, son cadenas ; la toucher dit où le débloquer
-const elLockChip = e =>
-  `<button class="tchip lock" data-lock="${e}" title="Hall des éléments">${ico('lock')}${EL[e].n}</button>`;
+// une pastille d'élément pas encore acheté (Hall des héros, salle d'armes, portails) : grisée, son cadenas ; la toucher dit où l'acheter
+const elLockChip = (e, nom) =>
+  `<button class="tchip lock" data-lock="${e}" data-nom="${nom}" title="Hall des éléments">${ico('lock')}${EL[e].n}</button>`;
 function elLockHook(root) {
   root.querySelectorAll('.tchip.lock').forEach(
     b =>
       (b.onclick = () => {
-        toast(EL[b.dataset.lock].n + ' : scellé. Débloque-le au Hall des éléments');
+        toast(EL[b.dataset.lock].n + ' : pas encore acheté pour ' + b.dataset.nom + '. Hall des éléments');
         toastT = 3.5;
         SND.play('tick');
       })
   );
 }
-// l'étiquette d'un autel : « Eau · maîtrise 3 / 10 · +9 % » ; scellé : « Feu · scellé · débloquer : 300 or »
+// l'étiquette d'un autel : « Eau · maîtrise 3 / 10 · +9 % »
 function elemLab(e) {
   const L = maL(e);
-  return !elOk(e)
-    ? EL[e].n + ' · scellé · débloquer : ' + maPrix(1) + ' or'
-    : EL[e].n + ' · maîtrise ' + L + ' / ' + MAMAX + ' · +' + Math.round(L * MAK * 100) + ' %';
+  return EL[e].n + ' · maîtrise ' + L + ' / ' + MAMAX + ' · +' + Math.round(L * MAK * 100) + ' %';
 }
-// acheter le niveau suivant (le niveau 1 débloque)
+// acheter le niveau suivant de maîtrise
 function elemBuy(e) {
   if (!HEROS.includes(e)) return false;
-  const L = maL(e),
-    ouv = elOk(e);
+  const L = maL(e);
   if (L >= MAMAX) return false;
-  // V14.1 : débloquer demande une place (une par évolution de l'île, lobby/deblocage.js) ; monter la maîtrise d'un élément ouvert n'en demande pas
-  if (!ouv) {
-    const why = dbWhy(dbEtat('e'));
-    if (why && !why.startsWith('Il te manque')) {
-      toast(why);
-      toastT = 3.5;
-      return false;
-    }
-  }
   const c = maPrix(L + 1);
   if ((save.gold || 0) < c) {
     toast('Il te manque ' + (c - (save.gold || 0)) + ' or céleste');
@@ -91,20 +165,20 @@ function elemBuy(e) {
   save.gold -= c;
   save.ma[e] = L + 1;
   persist();
-  SND.play(ouv ? 'coin' : 'win');
-  toast(
-    ouv
-      ? 'Maîtrise ' + EL[e].n + ' : niveau ' + (L + 1) + ' · +' + Math.round((L + 1) * MAK * 100) + ' %'
-      : EL[e].n + ' débloqué : ouvert à tous tes héros et à toutes tes armes'
-  );
+  SND.play('coin');
+  toast('Maîtrise ' + EL[e].n + ' : niveau ' + (L + 1) + ' · +' + Math.round((L + 1) * MAK * 100) + ' %');
   toastT = 4;
   lobSync();
   return true;
 }
-// ---- le panneau du Hall des éléments : les six éléments, chacun son niveau, ce qu'il donne, le prix du suivant ; ouvert devant un autel, sa ligne est surlignée
-let elemVu = null;
+// ---- le panneau du Hall des éléments : en haut « Héros » / « Armes », les héros (ou armes) possédés en pastilles, pour celui qu'on a choisi Neutre et les six éléments (acheté : on le porte ;
+// pas acheté : « Acheter · N or »), puis la maîtrise des six éléments ; ouvert devant un autel, sa ligne est surlignée
+let elemVu = null,
+  elemTab = 'h',
+  elemSel = { h: '', w: '' };
 function elemOpen(e) {
   elemVu = HEROS.includes(e) ? e : null;
+  elemTab = elemTab === 'w' ? 'w' : 'h';
   $('elemV').hidden = false;
   SND.play('tick');
   elemDraw();
@@ -112,51 +186,99 @@ function elemOpen(e) {
   if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' });
 }
 function elemDraw() {
-  const lv = bLv('elem') || 1;
+  const H = elemTab === 'h',
+    lv = bLv('elem') || 1,
+    liste = H ? HEROS.filter(hOk) : Object.keys(WT).filter(wOk);
+  // la cible : celle déjà choisie, sinon le héros incarné / l'arme en main
+  if (!liste.includes(elemSel[elemTab]))
+    elemSel[elemTab] = liste.includes(H ? tHero : tWeap) ? (H ? tHero : tWeap) : liste[0] || '';
+  const id = elemSel[elemTab],
+    cur = !id ? 'neutre' : H ? elH(id) : wEl(id),
+    ach = e => (H ? elAchH(id, e) : elAchW(id, e)),
+    PX = maPrix(1);
   setTxt('elemG', '', String(save.gold || 0));
   $('elemT').textContent =
-    "Chaque autel garde un élément. Débloquer un élément l'ouvre à tous tes héros (Hall des héros) et à toutes tes armes (salle d'armes) ; chaque niveau de maîtrise ajoute +" +
+    'Tes héros et tes armes sont neutres au départ. Ici tu achètes un élément pour un héros ou pour une arme (' +
+    PX +
+    ' or chacun) ; tu peux en acheter plusieurs et choisir lequel il porte. Dessous, la maîtrise : chaque niveau ajoute +' +
     Math.round(MAK * 100) +
-    ' % aux dégâts de ce qui est de cet élément : les balles d’une arme de cet élément, la compétence et l’ultime d’un héros de cet élément, sur L’Île des Cinq comme sur Dernier Toit. ' +
-    (save.elAll === 1
-      ? 'Ton île est ancienne : tous les éléments y sont déjà ouverts, il reste à les maîtriser.'
-      : 'Au début, chaque héros n’a que son élément d’origine.') +
+    ' % aux dégâts de cet élément, sur L’Île des Cinq comme sur Dernier Toit.' +
     (lv > 1 ? ' Hall niveau ' + lv + ' : prix −' + 10 * (lv - 1) + ' %.' : '');
-  $('elemDb').textContent = dbLigne('e');
-  const PL = dbEtat('e'),
-    plWhy = PL.nb >= PL.pl && !PL.tout ? 'Pas de place : la prochaine s’ouvre à l’évolution ' + PL.evoNext : '';
+  $('elemTabs').innerHTML =
+    `<button class="tchip${H ? ' sel' : ''}" data-tab="h">Héros</button><button class="tchip${H ? '' : ' sel'}" data-tab="w">Armes</button>`;
+  $('elemWho').innerHTML = liste
+    .map(
+      k =>
+        `<button class="tchip${k === id ? ' sel' : ''}" data-who="${k}" style="border-color:${elc(H ? elH(k) : wEl(k))};color:${elc(H ? elH(k) : wEl(k))}">${H ? EL[k].hero : WT[k].short}</button>`
+    )
+    .join('');
+  $('elemSev').innerHTML = !id
+    ? ''
+    : ['neutre']
+        .concat(ELORD)
+        .map(e =>
+          ach(e)
+            ? `<button class="ech${e === cur ? ' sel' : ''}" data-pe="${e}" style="--c:${elc(e)}"><b>${EL[e].n}</b><small>${e === cur ? 'porté' : 'acheté'}</small></button>`
+            : `<div class="ech lock" style="--c:${elc(e)}"><b>${ico('lock')}${EL[e].n}</b><button class="solid" data-buy="${e}"${(save.gold || 0) < PX ? ' disabled' : ''}>Acheter · ${PX} or</button>${(save.gold || 0) < PX ? `<small>il te manque ${PX - (save.gold || 0)} or</small>` : ''}</div>`
+        )
+        .join('');
+  $('elemM').textContent =
+    'Maîtrise : elle ne débloque rien, elle rend plus fort. Plus tu montes, plus les balles d’une arme, la compétence et l’ultime d’un héros de cet élément frappent fort. Le neutre n’en a pas.';
   $('elemB').innerHTML = ELORD.map(e => {
     const L = maL(e),
-      ok = elOk(e),
       c = L < MAMAX ? maPrix(L + 1) : 0,
       dots = Array.from({ length: MAMAX }, (_, k) => `<i${k < L ? ' class="on"' : ''}></i>`).join(''),
       pc = n => '+' + Math.round(n * MAK * 100) + ' %',
-      d = !ok
-        ? 'Scellé : seul ' +
-          EL[e].hero +
-          ' le porte (son élément d’origine). Débloqué, il s’ouvre à tous tes héros et à toutes tes armes.' +
-          (plWhy ? ' ' + plWhy + '.' : '')
-        : (L
-            ? pc(L) +
-              ' aux dégâts ' +
-              elDe(e) +
-              ' : balles d’une arme ' +
-              elDe(e) +
-              ', compétence et ultime d’un héros ' +
-              elDe(e) +
-              '.'
-            : 'Ouvert à tous tes héros et à toutes tes armes.') +
-          (L < MAMAX ? ' Niveau ' + (L + 1) + ' : ' + pc(L + 1) + '.' : ''),
-      bt = L >= MAMAX ? 'Maximum' : (ok ? (L ? 'Améliorer' : 'Maîtrise 1') : 'Débloquer') + ' · ' + c + ' or',
-      sansPlace = !ok && !!plWhy;
-    return `<div class="srow erow${e === elemVu ? ' vu' : ''}${ok ? '' : ' lock'}" data-k="${e}" style="--c:${elc(e)}"><span><b>${ok ? '' : ico('lock')}${EL[e].n} <em>${ok ? 'maîtrise ' + L + ' / ' + MAMAX : 'scellé'}</em></b><span class="mdots">${dots}</span><small>${d}</small></span><button class="solid" data-e="${e}"${L >= MAMAX || (save.gold || 0) < c || sansPlace ? ' disabled' : ''}>${bt}</button></div>`;
+      d =
+        (L ? pc(L) + ' aux dégâts ' + elDe(e) + '.' : 'Pas encore de maîtrise ' + elDe(e) + '.') +
+        (L < MAMAX ? ' Niveau ' + (L + 1) + ' : ' + pc(L + 1) + '.' : ''),
+      bt = L >= MAMAX ? 'Maximum' : (L ? 'Améliorer' : 'Maîtrise 1') + ' · ' + c + ' or';
+    return `<div class="srow erow${e === elemVu ? ' vu' : ''}" data-k="${e}" style="--c:${elc(e)}"><span><b>${EL[e].n} <em>maîtrise ${L} / ${MAMAX}</em></b><span class="mdots">${dots}</span><small>${d}</small></span><button class="solid" data-e="${e}"${L >= MAMAX || (save.gold || 0) < c ? ' disabled' : ''}>${bt}</button></div>`;
   }).join('');
+  const again = () => elemDraw();
+  $('elemTabs')
+    .querySelectorAll('[data-tab]')
+    .forEach(
+      b =>
+        (b.onclick = () => {
+          elemTab = b.dataset.tab;
+          again();
+        })
+    );
+  $('elemWho')
+    .querySelectorAll('[data-who]')
+    .forEach(
+      b =>
+        (b.onclick = () => {
+          elemSel[elemTab] = b.dataset.who;
+          again();
+        })
+    );
+  $('elemSev')
+    .querySelectorAll('[data-pe]')
+    .forEach(
+      b =>
+        (b.onclick = () => {
+          (H ? setHEl : setWEl)(id, b.dataset.pe);
+          SND.play('tick');
+          lobSync();
+          again();
+        })
+    );
+  $('elemSev')
+    .querySelectorAll('[data-buy]')
+    .forEach(
+      b =>
+        (b.onclick = () => {
+          if ((H ? elBuyH : elBuyW)(id, b.dataset.buy)) again();
+        })
+    );
   $('elemB')
     .querySelectorAll('button[data-e]')
     .forEach(
       b =>
         (b.onclick = () => {
-          if (elemBuy(b.dataset.e)) elemDraw();
+          if (elemBuy(b.dataset.e)) again();
         })
     );
 }
@@ -168,7 +290,7 @@ $('elemX').onclick = () => {
 // les six plaques sur UNE toile (même maillage que les plaques du Musée) ; une lueur sur l'autel qu'on regarde ; le cœur palpite
 // « de Feu », « d'Eau », « de Nature », « d'Élec »…
 const elDe = e => (/^[AEÉIOU]/.test(EL[e].n) ? 'd’' : 'de ') + EL[e].n;
-const elemEtat = () => HEROS.reduce((o, e) => ((o[e] = elOk(e) ? maL(e) : -1), o), {});
+const elemEtat = () => HEROS.reduce((o, e) => ((o[e] = maL(e)), o), {});
 function elemVue(B, inn, pr) {
   const P = (pr.autels || []).map(A => Object.assign({}, A, { k: A.e, y: pr.yf + 1.05 })),
     cv = document.createElement('canvas');
@@ -217,13 +339,13 @@ function elemModele(o) {
 }
 function elemExpo(o) {
   elemModele(o);
-  const sp = o.key + '|' + maPrix(1) + '|' + (save.elAll || 0);
+  const sp = o.key + '|' + maPrix(1);
   if (sp !== o.sp) {
     o.sp = sp;
     elemPlaques(o);
   }
 }
-// une plaque par autel : le nom de l'élément, sa maîtrise et ce qu'elle donne, ou « scellé » et le prix pour le débloquer
+// une plaque par autel : le nom de l'élément, sa maîtrise et ce qu'elle donne
 function elemPlaques(o) {
   const g = o.cv.getContext('2d');
   g.textAlign = 'center';
@@ -232,27 +354,21 @@ function elemPlaques(o) {
     const x = (i % 4) * 256,
       y = Math.floor(i / 4) * 128,
       e = P.e,
-      ok = elOk(e),
       L = maL(e);
-    g.fillStyle = ok ? '#2b2440' : '#2a2630';
+    g.fillStyle = '#2b2440';
     g.fillRect(x, y, 256, 128);
-    g.strokeStyle = ok ? elc(e) : '#7a7484';
+    g.strokeStyle = elc(e);
     g.lineWidth = 7;
     g.strokeRect(x + 6, y + 6, 244, 116);
-    g.fillStyle = ok ? elc(e) : '#d8d0e4';
+    g.fillStyle = elc(e);
     g.font = "700 34px 'Chakra Petch',sans-serif";
     g.fillText(EL[e].n.toUpperCase(), x + 128, y + 40, 228);
-    g.fillStyle = ok ? '#f2eaff' : '#b8b0c4';
+    g.fillStyle = '#f2eaff';
     g.font = "600 24px 'Barlow',sans-serif";
-    g.fillText(ok ? 'Maîtrise ' + L + ' / ' + MAMAX : 'Scellé', x + 128, y + 76, 228);
+    g.fillText('Maîtrise ' + L + ' / ' + MAMAX, x + 128, y + 76, 228);
     g.font = "600 20px 'Barlow',sans-serif";
-    g.fillStyle = ok ? '#ffcf5a' : '#b8b0c4';
-    g.fillText(
-      ok ? '+' + Math.round(L * MAK * 100) + ' % de dégâts' : 'débloquer : ' + maPrix(1) + ' or',
-      x + 128,
-      y + 104,
-      228
-    );
+    g.fillStyle = '#ffcf5a';
+    g.fillText('+' + Math.round(L * MAK * 100) + ' % de dégâts', x + 128, y + 104, 228);
   });
   o.tex.needsUpdate = true;
 }
@@ -273,7 +389,7 @@ function elemTick(u, g, t, dt) {
   o.hg.material.opacity = 0.4 + 0.12 * Math.sin(t * 1.3) + 0.05 * Math.sin(t * 3.7);
   if (A && o.vu !== A.e) {
     o.vu = A.e;
-    o.glow.material = glowM(new THREE.Color(elOk(A.e) ? elc(A.e) : '#8a8478').getHex(), 0.5);
+    o.glow.material = glowM(new THREE.Color(elc(A.e)).getHex(), 0.5);
     o.glow.position.set(A.x, A.y + 0.4, A.z);
   }
   o.k += ((A ? 1 : 0) - o.k) * Math.min(1, dt * 5);

@@ -69,7 +69,7 @@ const flashMat = {},
     opacity: 0.42,
     depthWrite: false
   });
-for (const e of ELS) flashMat[e] = glowM(K.hex(K.mix(K.EL[e].glow, 0xfff0c0, 0.5)), 0.95);
+for (const e of ELV) flashMat[e] = glowM(K.hex(K.mix(K.EL[e].glow, 0xfff0c0, 0.5)), 0.95);
 // éclaboussures : gouttes blanches qui retombent dans l'eau, et un rond d'écume qui s'élargit à la surface
 const splM = glowM(0xe6f8ff, 0.9);
 let canToastW = 0;
@@ -168,7 +168,15 @@ function smoke(x, y, z, n) {
 // zones au sol : brasier, flaque, ronces, cratère, champ d'orage
 const zDiscG = new THREE.CircleGeometry(1, 30),
   zRimG = new THREE.TorusGeometry(1, 0.09, 6, 30),
-  ZCOL = { feu: 0xff7a2e, eau: 0x3fa9ff, bois: 0x2f7d3a, terre: 0x3d2c1e, elec: 0xffe45c, vent: 0x8fe6dc };
+  ZCOL = {
+    feu: 0xff7a2e,
+    eau: 0x3fa9ff,
+    bois: 0x2f7d3a,
+    terre: 0x3d2c1e,
+    elec: 0xffe45c,
+    vent: 0x8fe6dc,
+    neutre: 0xa3a3ad
+  };
 function zoneView(z) {
   const g = new THREE.Group(),
     dm = new THREE.MeshBasicMaterial({

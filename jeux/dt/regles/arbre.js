@@ -479,6 +479,10 @@ let rangLobby = 1;
 let elementArmeLobby = null;
 // V5.2 : l'élément choisi du héros (opts.elHeros du lobby) ; null hors lobby (alors : la clé du héros)
 let elHerosLobby = null;
+// V16.2 (Neutre) : { arme: élément } de opts.elementsArmes du lobby (null : absent, toutes les armes prennent elementArme). elArmeDe(k) : l'élément
+// de l'arme k s'il est connu et permis (ELOK : les six et neutre), sinon null. Au changement d'arme en partie, S.elArme prend celui de l'arme prise
+let elementsArmesLobby = null;
+const elArmeDe = k => (elementsArmesLobby && ELOK.includes(elementsArmesLobby[k]) ? elementsArmesLobby[k] : null);
 // V4.9 : la voie du héros (opts.voie.id du lobby : 'a' ou 'b' ; null sans voie, et toujours hors lobby) ; voies.js
 let voieLobby = null;
 const rangK = () => RANGK[Math.max(1, Math.min(RANGK.length, Math.round(rangLobby) || 1)) - 1];

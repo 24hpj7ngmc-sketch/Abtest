@@ -193,6 +193,7 @@ const path = require('path');
   // son élément et son niveau se changent au panneau : la vitrine suit (arme, lumière, plaque)
   await G(() => {
     const g = __g();
+    g.save.wek.assaut = ['eau']; // V16.2 : l'Eau est achetée pour cette arme
     g.setWEl('assaut', 'eau');
     g.save.wl.assaut.d1 = 1;
   });
@@ -359,6 +360,7 @@ const path = require('path');
   // ---- en visite chez un autre joueur : son Arsenal à son niveau, nos propres armes dedans
   r = await G(() => {
     const g = __g();
+    g.save.wek.sniper = ['vent'];
     g.setWEl('sniper', 'vent');
     g.islVisit(
       'x',

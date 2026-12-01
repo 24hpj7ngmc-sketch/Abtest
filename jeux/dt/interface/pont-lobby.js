@@ -7,6 +7,8 @@
 //   DernierToit.ouvrir(opts, rappels)   lance une partie, plein écran par-dessus le lobby
 //     opts : { heros: 'feu'|'eau'|'bois'|'terre'|'elec'|'vent', arme: 'fusil'|'pistolet'|'assaut'|'sniper'|'pompe'|'lance',
 //              elementArme: 'feu'|'eau'|'bois'|'terre'|'elec'|'vent' (facultatif, V4.8 : l'élément de l'arme ; sinon celui du héros),
+//              (V16.2 : elementArme et elHeros peuvent aussi valoir 'neutre' : aucun effet d'élément, couleur grise ;
+//               elementsArmes: { arme: élément } facultatif : l'élément de chaque arme possédée, pris au changement d'arme en partie ; la Masse ne change pas)
 //              elHeros: 'feu'|'eau'|'bois'|'terre'|'elec'|'vent' (facultatif, V5.2 : l'élément choisi du héros, dont la clé reste l'identité ; sinon sa clé),
 //              voie: { id: 'a'|'b', nom } ou null (facultatif, V4.9 : la voie du héros ; ses cases spA1, spA2, spB1, spB2 dans bonus.heros),
 //              jour: 1 (n'est plus lu depuis la V5.9 : la partie reprend au jour où la dernière partie de ce rang s'est arrêtée),
@@ -150,7 +152,9 @@ const DernierToit = (() => {
       'dev',
       'sautAuto',
       'son',
-      'camera'
+      'camera',
+      'neutre',
+      'elementsArmes'
     ],
     ouvrir,
     fermer,

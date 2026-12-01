@@ -26,6 +26,8 @@
 const JOUEURS_MAX = 8,
   JOUEUR_LAB = { w: 1.8, h: 0.45, y: 2.25, yTerre: 0.6, vue: 4.5, min: 0.5, max: 10 },
   JOUEUR_HEROS = ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'],
+  // V16.2 (Neutre) : les éléments permis (les six et neutre, gris) ; JOUEUR_HEROS reste la liste des clés de héros
+  JOUEUR_EL = JOUEUR_HEROS.concat('neutre'),
   // par arme : t = temps entre deux coups (s), L = longueur de la traînée (m), w = son épaisseur (m) ; le lance-flammes : un jet continu
   JOUEUR_ARMES = {
     fusil: { t: 0.15, L: 30, w: 0.03 },
@@ -50,7 +52,7 @@ const JR = { l: [], n: 0 };
 // ce champ). Les pivots des bras sont ceux de la recette.
 MODELS['joueur.corps'] = ctx => {
   // el = l'élément choisi du héros (ses couleurs), hero = sa clé (son modèle)
-  const el = JOUEUR_HEROS.indexOf(ctx.el) >= 0 ? ctx.el : 'feu',
+  const el = JOUEUR_EL.indexOf(ctx.el) >= 0 ? ctx.el : 'feu',
     hero = JOUEUR_HEROS.indexOf(ctx.hero) >= 0 ? ctx.hero : el,
     r = MODELS['hero.avatar']({ P: K.EL[el], el, hero, arme: 1 }),
     corps = r.parts[0].b,
@@ -283,12 +285,12 @@ function joueurPose(r, e, dt) {
   const h = JOUEUR_HEROS.indexOf(e.heros) >= 0 ? e.heros : 'feu',
     a = Object.prototype.hasOwnProperty.call(JOUEUR_ARMES, e.arme) ? e.arme : 'fusil';
   // l'élément choisi de son héros vient du réseau : une clé connue de JOUEUR_HEROS, sinon sa clé de héros (le corps est refait s'il change)
-  const eh = typeof e.elHeros === 'string' && JOUEUR_HEROS.indexOf(e.elHeros) >= 0 ? e.elHeros : h;
+  const eh = typeof e.elHeros === 'string' && JOUEUR_EL.indexOf(e.elHeros) >= 0 ? e.elHeros : h;
   // (joueurCorps remet r.arme à null : l'arme est refaite avec ses gants à la couleur de cet élément)
   if (h !== r.heros || eh !== r.elH) joueurCorps(r, h, eh);
   // l'élément de son arme vient du réseau : une clé connue de JOUEUR_HEROS, sinon l'élément choisi de son héros ; sans héros
   // (« Ils arrivent »), l'arme est neutre
-  const el = !e.heros ? '' : typeof e.el === 'string' && JOUEUR_HEROS.indexOf(e.el) >= 0 ? e.el : eh;
+  const el = !e.heros ? '' : typeof e.el === 'string' && JOUEUR_EL.indexOf(e.el) >= 0 ? e.el : eh;
   if (a !== r.arme || el !== r.elArme) joueurArme(r, a, el);
   const nom = joueurNom(e.nom);
   if (nom !== r.nom || r.labH !== r.heros + r.elH) {

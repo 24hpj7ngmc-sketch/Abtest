@@ -44,7 +44,7 @@ function ileOpts(el, x) {
   return Object.assign(
     {
       heros: el,
-      // l'élément choisi du héros (sa clé tant qu'il n'a rien choisi)
+      // l'élément porté par le héros (neutre tant qu'il n'a rien acheté, V16.2)
       elHeros: elH(el),
       arme: A.includes(tWeap) ? tWeap : A[0],
       // V14.1 (L'Île des Cinq V3.1) : les armes que le joueur possède, les seules proposées à l'écran du choix des armes
@@ -53,9 +53,12 @@ function ileOpts(el, x) {
       role: ROLE[el],
       voie: voieOf(el) ? { id: voieOf(el), nom: VOIES[el][voieOf(el)].n } : null,
       elements: A.reduce((o, w) => ((o[w] = wEl(w, el)), o), {}),
-      // V14.0 (L'Île des Cinq V3.0) : les éléments que ses armes peuvent prendre sur l'écran du choix des armes (les ouverts, et celui du héros),
-      // et la maîtrise de chaque élément pour les balles ({ élément : fraction }, le jeu l'ajoute selon l'élément de l'arme en main)
+      // V14.0 (L'Île des Cinq V3.0) : les éléments que ses armes peuvent prendre sur l'écran du choix des armes, et la maîtrise de chaque élément pour les balles
+      // ({ élément : fraction }, le jeu l'ajoute selon l'élément de l'arme en main ; rien pour neutre).
+      // V16.2 (Neutre, contrat §3) : « ouverts » = neutre et les éléments achetés pour au moins une de tes armes (ignoré par un jeu qui lit elArmes) ;
+      // elArmes = { arme : ['neutre', éléments achetés pour CETTE arme] }, les seuls que l'écran du choix des armes propose pour elle
       ouverts: elOuverts(el),
+      elArmes: A.reduce((o, w) => ((o[w] = elListeW(w)), o), {}),
       maitrise: maTable(),
       mode: gameMode(),
       // V15.1 : le saut auto (réglage de la carte, oui au départ), pour tous les jeux ; l'Île le lit aussi dans reglages.aj

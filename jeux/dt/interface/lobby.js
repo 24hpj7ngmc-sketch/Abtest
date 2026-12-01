@@ -52,9 +52,12 @@ function lobbyPret() {
   if (HEROS[LOBBY.heros]) save.hero = LOBBY.heros;
   if (WEAP[LOBBY.arme]) save.weap = armesLobby().includes(LOBBY.arme) ? LOBBY.arme : armesLobby()[0];
   // V4.8 : l'élément de l'arme emportée (sinon celui du héros : newRun)
-  elementArmeLobby = ELKEYS.includes(LOBBY.elementArme) ? LOBBY.elementArme : null;
+  elementArmeLobby = ELOK.includes(LOBBY.elementArme) ? LOBBY.elementArme : null;
   // V5.2 : l'élément choisi du héros (sinon sa clé)
-  elHerosLobby = ELKEYS.includes(LOBBY.elHeros) ? LOBBY.elHeros : null;
+  elHerosLobby = ELOK.includes(LOBBY.elHeros) ? LOBBY.elHeros : null;
+  // V16.2 (Neutre) : l'élément de chaque arme possédée (opts.elementsArmes) ; absent ou sans objet : comme avant
+  elementsArmesLobby =
+    LOBBY.elementsArmes && typeof LOBBY.elementsArmes === 'object' && !Array.isArray(LOBBY.elementsArmes) ? LOBBY.elementsArmes : null;
   // V4.9 : la voie du héros (opts.voie = { id: 'a' | 'b', nom } ou null)
   voieLobby = LOBBY.voie && (LOBBY.voie.id === 'a' || LOBBY.voie.id === 'b') ? LOBBY.voie.id : null;
   bonusLobby = LOBBY.bonus && typeof LOBBY.bonus === 'object' ? LOBBY.bonus : null;
@@ -118,7 +121,7 @@ function lobbyLigne() {
     [
       'Rang ' + rangLobby,
       h ? heroRole(S.hero) + (S.voie ? ' (' + voieNom(S) + ')' : '') + niv(n.heros) : '',
-      w ? w.n + niv(n.arme) + (S.elArme ? ' ' + ELDE[S.elArme] : '') : ''
+      w ? w.n + niv(n.arme) + (S.elArme && S.elArme !== 'neutre' ? ' ' + ELDE[S.elArme] : '') : ''
     ]
       .filter(Boolean)
       .join(' · ') + " — tes gains pour l'île sont comptés au lobby."

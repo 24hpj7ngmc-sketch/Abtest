@@ -552,8 +552,8 @@ function cbFire(release) {
     R = 51 * (1 + (m.hLife || 0)),
     flame = m.hFlame > 0,
     NP = m.hPel > 0 ? Math.round(m.hPel) : 1,
-    // les dégâts d'une balle : ceux de la partie, +10 % si l'arme est de l'élément du héros (prédilection)
-    dmg0 = BAL.gun * (1 + (m.hDmg || 0)) * (el === he ? 1 + BAL.predi : 1);
+    // les dégâts d'une balle : ceux de la partie, +10 % si l'arme est de l'élément du héros (prédilection), sauf neutre (V16.2)
+    dmg0 = BAL.gun * (1 + (m.hDmg || 0)) * (el === he && el !== 'neutre' ? 1 + BAL.predi : 1);
   CB.cd = Math.max(0.05, 0.26 * (1 - (m.hCd || 0)));
   CB.lastTir = performance.now();
   CB.nf = (CB.nf || 0) + 1;

@@ -323,7 +323,7 @@ function mateLines() {
   const L = [];
   for (const id in sim.purses || {}) {
     const o = id === 'h' && sim.client ? sim.others[net.hostKey] : Object.values(sim.others).find(q => q.id === id);
-    if (o) L.push([elOf(o), Math.round(sim.purses[id])]);
+    if (o) L.push([elOf(o), Math.round(sim.purses[id]), o.el]); // V16.2 (Neutre) : [couleur, or, clé du héros] (le nom vient de la clé)
   }
   return L;
 }
@@ -715,7 +715,7 @@ function cielHud(now) {
     if (mb._k !== mk) {
       mb._k = mk;
       mb.innerHTML = ml
-        .map(q => `<span><i style="background:${elc(q[0])}"></i>${EL[q[0]].hero} <b>${q[1]}</b></span>`)
+        .map(q => `<span><i style="background:${elc(q[0])}"></i>${EL[q[2]].hero} <b>${q[1]}</b></span>`)
         .join('');
     }
   }

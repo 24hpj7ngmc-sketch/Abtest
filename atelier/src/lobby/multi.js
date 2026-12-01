@@ -492,7 +492,7 @@ function lobNet(dt) {
   for (const p of oth) {
     const pr = p.presence,
       el = HEROS.includes(pr.el) ? pr.el : 'feu',
-      ee = HEROS.includes(pr.ee) ? pr.ee : el,
+      ee = elNetOk(pr.ee) ? pr.ee : el, // V16.2 : « neutre » est permis (gris) ; toute autre valeur inconnue : comme avant
       q = pr.lp,
       on =
         pr.st === 'lob' &&

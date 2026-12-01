@@ -51,8 +51,8 @@ function murGeo(el, hurt) {
   const key = el + (hurt ? 'x' : ''),
     P = K.EL[el] || K.EL.terre;
   if (murGeos[key]) return murGeos[key];
-  const b = K.make(77 + ELS.indexOf(el) * 3 + (hurt ? 1 : 0)),
-    rnd = K.rng(31 + ELS.indexOf(el)),
+  const b = K.make(77 + ELV.indexOf(el) * 3 + (hurt ? 1 : 0)),
+    rnd = K.rng(31 + ELV.indexOf(el)),
     n = 12;
   for (let i = 0; i < n; i++) {
     if (hurt && i % 3 === 1) continue; // un muret abîmé a des trous

@@ -506,42 +506,30 @@ const ET = {
     )
   ]
 };
-// L'ÉLÉMENT DE CHAQUE ARME : il se choisit à la salle d'armes ou au portail, arme par arme ; tant qu'on n'a rien choisi, l'arme prend l'élément choisi du héros joué (V12.9 ; sa clé tant qu'il n'a pas choisi).
+// V16.2 (Neutre) : L'ÉLÉMENT DE CHAQUE HÉROS ET DE CHAQUE ARME. Au départ tout est neutre (gris, aucun effet d'élément) ; un élément s'achète au Hall des éléments pour UN héros ou UNE arme, qui en porte un à la fois.
+// Les règles (elH, wEl, setHEl, setWEl, achats, sauvegarde save.hel / wel / hek / wek) sont dans lobby/elements.js, assemblé juste après ce fichier ; ici, seulement les rangées de choix.
+// La clé d'un héros reste son identité (kit, voies, rôle, nom, modèle, records) ; l'élément porté sert partout où il servait d'élément : couleurs, prédilection, branche d'élément.
 if (!save.wel || typeof save.wel !== 'object') save.wel = {};
-// l'ÉLÉMENT CHOISI D'UN HÉROS (save.hel[héros], vide = sa clé, donc une ancienne sauvegarde ne change rien). La clé reste son identité (kit, voies, rôle, nom, modèle, records) ;
-// l'élément choisi sert partout où elle servait d'élément : couleurs, prédilection, élément par défaut des armes, branche d'élément. Gratuit, réversible.
 if (!save.hel || typeof save.hel !== 'object') save.hel = {};
-// V14.0 : un héros ne prend que son élément d'origine ou un élément ouvert au Hall des éléments (elOk, lobby/elements.js) ; un choix qui ne l'est pas retombe sur l'origine
-const elH = h =>
-  HEROS.includes(save.hel[h]) && (save.hel[h] === h || elOk(save.hel[h])) ? save.hel[h] : HEROS.includes(h) ? h : 'feu';
-function setHEl(h, e) {
-  if (!HEROS.includes(h) || !HEROS.includes(e) || !(e === h || elOk(e))) return;
-  if (e === h) delete save.hel[h];
-  else save.hel[h] = e;
-  persist();
-}
-// la couleur d'un héros : celle de son élément choisi
+// la couleur d'un héros : celle de son élément porté (gris s'il est neutre)
 const hc = h => elc(elH(h));
-// V14.0 : une arme ne prend qu'un élément ouvert, sinon son défaut (l'élément choisi du héros joué)
-const wEl = (w, h) => (HEROS.includes(save.wel[w]) && elOk(save.wel[w]) ? save.wel[w] : elH(h || tHero));
-function setWEl(w, e) {
-  if (!WT[w] || !HEROS.includes(e) || !(elOk(e) || e === elH(tHero))) return;
-  save.wel[w] = e;
-  persist();
-}
-// la rangée de choix de l'élément d'une arme (salle d'armes et portails) : six pastilles, l'élément choisi du héros marqué d'une étoile ;
-// un élément ni ouvert ni celui du héros est grisé, avec son cadenas (il se débloque au Hall des éléments)
+// la rangée de choix de l'élément d'une arme (salle d'armes et portails) : Neutre et les six éléments ; ceux achetés pour CETTE arme se portent d'un toucher, les autres sont grisés avec leur cadenas
+// (Hall des éléments). Une étoile marque l'élément porté par le héros joué (prédilection : +10 % aux armes du même élément), seulement s'il n'est pas neutre.
 function welRow(id, w, redraw) {
   const cur = wEl(w),
-    ok = e => elOk(e) || e === elH(tHero);
+    he = elH(tHero),
+    nom = WT[w].short;
   $(id).innerHTML =
     '<span>Son élément</span>' +
-    HEROS.map(e =>
-      ok(e)
-        ? `<button class="tchip${e === cur ? ' sel' : ''}" data-wel="${e}" style="border-color:${elc(e)};color:${elc(e)}">${EL[e].n}${e === elH(tHero) ? ' ★' : ''}</button>`
-        : elLockChip(e)
-    ).join('') +
-    (HEROS.some(e => !ok(e)) ? '<small class="elk">les autres : Hall des éléments</small>' : '');
+    ['neutre']
+      .concat(HEROS)
+      .map(e =>
+        elAchW(w, e)
+          ? `<button class="tchip${e === cur ? ' sel' : ''}" data-wel="${e}" style="border-color:${elc(e)};color:${elc(e)}">${EL[e].n}${e === he && e !== 'neutre' ? ' ★' : ''}</button>`
+          : elLockChip(e, nom)
+      )
+      .join('') +
+    (HEROS.some(e => !elAchW(w, e)) ? '<small class="elk">les autres : à acheter au Hall des éléments</small>' : '');
   elLockHook($(id));
   $(id)
     .querySelectorAll('.tchip[data-wel]')
@@ -553,19 +541,21 @@ function welRow(id, w, redraw) {
         })
     );
 }
-// la rangée « Son élément » d'un héros, au Hall : les six éléments en pastilles, le sien (sa clé) marqué d'une étoile ;
-// seuls son élément d'origine et les éléments ouverts se choisissent (les autres : grisés, cadenas, « Hall des éléments »)
+// la rangée « Son élément » d'un héros, au Hall : Neutre et les éléments achetés pour LUI ; les autres : grisés, cadenas, « Hall des éléments »
 function helRow(id, h, redraw) {
   const cur = elH(h),
-    ok = e => e === h || elOk(e);
+    nom = EL[h].hero;
   $(id).innerHTML =
     '<span>Son élément</span>' +
-    HEROS.map(e =>
-      ok(e)
-        ? `<button class="tchip${e === cur ? ' sel' : ''}" data-hel="${e}" style="border-color:${elc(e)};color:${elc(e)}">${EL[e].n}${e === h ? ' ★' : ''}</button>`
-        : elLockChip(e)
-    ).join('') +
-    (HEROS.some(e => !ok(e)) ? '<small class="elk">les autres : Hall des éléments</small>' : '');
+    ['neutre']
+      .concat(HEROS)
+      .map(e =>
+        elAchH(h, e)
+          ? `<button class="tchip${e === cur ? ' sel' : ''}" data-hel="${e}" style="border-color:${elc(e)};color:${elc(e)}">${EL[e].n}</button>`
+          : elLockChip(e, nom)
+      )
+      .join('') +
+    (HEROS.some(e => !elAchH(h, e)) ? '<small class="elk">les autres : à acheter au Hall des éléments</small>' : '');
   elLockHook($(id));
   $(id)
     .querySelectorAll('.tchip[data-hel]')
@@ -579,6 +569,7 @@ function helRow(id, h, redraw) {
 }
 if (!save.we || typeof save.we !== 'object') save.we = {};
 const elMods = (el, m) => {
+    if (el === 'neutre') return m; // V16.2 : le neutre n’a aucune branche
     for (const n of ET.nodes) if (n.b === el) m[n.key] = (m[n.key] || 0) + (save.we[n.id] || 0) * n.inc;
     return m;
   },
@@ -866,7 +857,18 @@ function drawTree() {
       (tMode !== 'arme'
         ? ''
         : tTab === 'el'
-          ? `<div class="ti-n">Élément des balles · ${WT[wView()].short} : ${EL[wEl(wView())].n}</div><div class="ti-h">Chaque arme a son élément : tu le choisis ici (« Son élément ») ou au portail, parmi les éléments ouverts (les autres se débloquent au Hall des éléments) et celui de ${EL[tHero].hero}. En partie, seule la branche de cet élément agit. L'étoile marque l'élément choisi de ${EL[tHero].hero} (${EL[elH(tHero)].n}), qui donne +10 % aux armes du même élément.</div><div class="ti-h">Ce que tu montes ici vaut pour toutes tes armes. La maîtrise de l'élément (Hall des éléments) ajoute encore +3 % par niveau aux balles de cet élément${maL(wEl(wView())) ? ' (' + EL[wEl(wView())].n + ' : +' + Math.round(maK(wEl(wView())) * 100) + ' %)' : ''}.</div>`
+          ? `<div class="ti-n">Élément des balles · ${WT[wView()].short} : ${EL[wEl(wView())].n}</div><div class="ti-h">${
+              wEl(wView()) === 'neutre'
+                ? 'Cette arme est neutre : ses balles n’ont pas d’élément, aucune branche n’agit. Achète un élément pour elle au Hall des éléments, puis porte-le ici (« Son élément »).'
+                : 'Chaque arme porte un seul élément à la fois : tu le choisis ici (« Son élément ») ou au portail, parmi ceux achetés pour elle au Hall des éléments. En partie, seule la branche de cet élément agit.' +
+                  (elH(tHero) !== 'neutre'
+                    ? ' L’étoile marque l’élément de ' +
+                      EL[tHero].hero +
+                      ' (' +
+                      EL[elH(tHero)].n +
+                      ') : +10 % aux armes du même élément.'
+                    : '')
+            }</div><div class="ti-h">Ce que tu montes ici vaut pour toutes tes armes. La maîtrise de l’élément (Hall des éléments) ajoute encore +3 % par niveau aux balles de cet élément${maL(wEl(wView())) && wEl(wView()) !== 'neutre' ? ' (' + EL[wEl(wView())].n + ' : +' + Math.round(maK(wEl(wView())) * 100) + ' %)' : ''}.</div>`
           : tTab !== 'gen'
             ? `<div class="ti-n">${WT[wView()].title} · ${gameN(tTab)}</div><div class="ti-h">Ces améliorations ne servent que dans ${gameN(tTab)}.</div>`
             : `<div class="ti-n">${tr.title}${lockW ? '' : ' · en main'}</div><div class="ti-h">${tr.about}</div><div class="ti-h">Cette arme sert dans : ${tr.games.map(gameN).join(', ')}. L'arbre général vaut partout où elle sert.</div>`);

@@ -5,7 +5,7 @@
 // Les passifs qui ne sont pas sur les balles sont écrits ailleurs : Ondine (soin rapide : finishP), Roc (+50 vie : heroHp ; coups ×0,75 : hurtP),
 // Volt (sprint 8,6 m/s : playerStep ; −15 vie : heroHp).
 // Ce qui dure (S.fballs, S.thorns, S.ramparts, S.meteors, S.flood, S.guards, S.storms) avance dans heroStep, à chaque pas.
-// Fournit aux autres dossiers : HEROS, HKEYS, ELKEYS, ELNOM, ELDE, ELFX, heroRole, heroHp, outside (affichage, interface : menu, boutons) ;
+// Fournit aux autres dossiers : HEROS, HKEYS, ELKEYS, ELOK, ELCOL, elCouleur, ELNOM, ELDE, ELFX, heroRole, heroHp, outside (affichage, interface : menu, boutons) ;
 // useHeroSkill, useHeroUlt (interface) ; lignePercant, rafale (multi.js).
 
 // un héros (clé = élément, gardée dans save.hero) : n nom, el élément, c couleur, role ; sk, ul : noms de la compétence et de l'ultime ;
@@ -100,10 +100,20 @@ const ELKEYS = ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'],
     elec: 'sautent sur un voisin',
     vent: 'traversent un zombie de plus et soulèvent les petits'
   };
+// V16.2 (Neutre) : « neutre » est un élément permis pour le héros et l'arme (lobby), jamais une clé de héros ni de ELKEYS (les boucles, le menu
+// de la page seule et le réseau des ennemis gardent les six). ELOK : les clés permises quand on LIT un élément ; neutre : aucun effet d'élément,
+// couleur grise (ELCOL pour l'interface, K.EL.neutre pour la 3D)
+const ELOK = ELKEYS.concat('neutre'),
+  ELCOL = { neutre: '#a3a3ad' };
+ELNOM.neutre = 'Neutre';
+ELDE.neutre = 'neutres';
+ELFX.neutre = "n'ont aucun effet d'élément";
+// la couleur d'interface d'un élément (ou d'une clé de héros) ; '#cfe' si inconnu
+const elCouleur = e => (ELCOL[e] ? ELCOL[e] : HEROS[e] ? HEROS[e].c : '#cfe');
 // V4.8 : un héros présenté par son rôle (« Braise, Mage »)
 // V5.2 : l'élément choisi du héros (S.elHeros, venu du lobby : opts.elHeros) ; absent ou inconnu : la clé du héros. La clé reste son identité
 // (kit, voies, rôle, nom) ; l'élément choisi est celui de ses couleurs, de sa prédilection et de l'effet qu'il ajoute aux balles
-const elH = S => (S && ELKEYS.includes(S.elHeros) ? S.elHeros : S && S.hero);
+const elH = S => (S && ELOK.includes(S.elHeros) ? S.elHeros : S && S.hero);
 const heroRole = h => (HEROS[h] ? HEROS[h].n + ', ' + HEROS[h].role : '');
 // la vie du joueur avec son héros
 // (V4.9 : Colosse, la voie a de Sylve : +25, + spA1)
@@ -212,7 +222,8 @@ function effetBalle(S, el, i, dmg, x, y, z, b, pA) {
 }
 // V4.8 : prédilection : une arme de l'élément du héros fait 10 % de dégâts en plus (balles et lance-flammes)
 // V5.2 : l'élément choisi du héros (elH)
-const predilK = S => (S.hero && S.elArme === elH(S) ? 1.1 : 1);
+// V16.2 (Neutre) : pas de prédilection entre deux éléments neutres
+const predilK = S => (S.hero && S.elArme === elH(S) && S.elArme !== 'neutre' ? 1.1 : 1);
 // V5.3 : l'élément qui remplace celui du sort : l'élément choisi du héros quand il n'est pas sa clé ; null : le sort est comme avant (V5.2)
 const elS = S => {
   const e = elH(S);

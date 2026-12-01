@@ -3,7 +3,7 @@
 // DernierToit, qui ouvre le jeu dans un cadre par-dessus l'île (contrat : dt/LOBBY.md). Ici : le panneau du portail (héros, arme, ce qu'on emporte), la conversion de ce que le lobby
 // apporte en « bonus », la pause du lobby pendant la partie (frame() ne fait plus rien, le son est suspendu), les récompenses à chaque partie finie, et le retour devant le portail.
 // Le lobby ne touche jamais à la sauvegarde de Dernier Toit (localStorage « dernier-toit-v1 »).
-// la photo d'une arme, encadrée à la couleur de son élément (V12.7 : celui qu'on a choisi pour elle, sinon celui du héros joué)
+// la photo d'une arme, encadrée à la couleur de son élément (celui qu'on a acheté et choisi pour elle, sinon le gris neutre : V16.2)
 const wPic = w =>
   WPHOTO[w] ? `<img class="wpic" src="${WPHOTO[w]}" alt="" style="--ec:${elc(wEl(w))}" title="${EL[wEl(w)].n}">` : '';
 // TR : la visite en cours (héros, arme, jour de départ, gains cumulés)
@@ -173,6 +173,8 @@ function toitGo(el) {
         bonus,
         role: ROLE[el],
         elementArme: wEl(w, el),
+        // V16.2 (Neutre, contrat §3) : l'élément porté par chacune de tes armes (neutre possible) ; en partie, changer d'arme change l'élément des balles
+        elementsArmes: A.reduce((o, a) => ((o[a] = wEl(a, el)), o), {}),
         // V14.1 (Dernier Toit V5.x) : les armes que le joueur possède, les seules qu'il peut prendre en main sur le toit
         armes: A.slice(),
         devOk: save.devOk === true,

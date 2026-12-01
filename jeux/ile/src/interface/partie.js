@@ -42,8 +42,8 @@ function begin(el, mode) {
   {
     const cp = mode ? null : campOf();
     sim = newSim(el, null, hm0, mode || (cp ? 'normal' : gameMode()));
-    // l'élément choisi du héros joué (opts.elHeros, une des six clés) ; absent ou inconnu : sa clé
-    if (el === LOBBY.heros && ELS.includes(LOBBY.elHeros)) sim.hero.ce = LOBBY.elHeros;
+    // l'élément choisi du héros joué (opts.elHeros, une des six clés, ou 'neutre' depuis la V16.2) ; absent ou inconnu : sa clé
+    if (el === LOBBY.heros && ELV.includes(LOBBY.elHeros)) sim.hero.ce = LOBBY.elHeros;
     if (cp) setCamp(sim, cp.el, cp.l);
     sim.cNoT = !!tuto; // le tutoriel n'a pas de chrono entre les vagues (regles/ciel.js)
   }

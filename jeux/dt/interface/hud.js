@@ -265,7 +265,7 @@ function uiTick(dt) {
     const hero = HEROS[S.hero];
     setLbl('bAb', hero.sk);
     setLbl('bUlt', hero.ul);
-    btnComp.style.borderColor = S.hab > 0 ? '' : HEROS[elH(S)].c;
+    btnComp.style.borderColor = S.hab > 0 ? '' : elCouleur(elH(S));
     ath.pad('comp', { cd: S.hab > 0, sous: S.hab > 0 ? Math.ceil(S.hab) + ' s' : 'prêt' });
     ath.pad('ult', { rdy: S.ult >= 1, idle: false, sous: Math.floor(S.ult * 100) + ' %' });
   } else {

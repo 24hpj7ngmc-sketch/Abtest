@@ -2,7 +2,7 @@
 // ---- ce que le joueur a demandé : « un moyen de tout rendre débloquable de manière cohérente ». Trois bâtiments, la même règle :
 //  · Hall des héros (la cathédrale) : au plus 1 + évolution héros. Le premier est gratuit (choisi à la première arrivée), les suivants s'achètent : DBH[nombre déjà possédé − 1] or céleste ;
 //  · Arsenal (la salle d'armes) : au plus 1 + évolution armes. Le pistolet est gratuit, les suivantes s'achètent : DBW[nombre déjà possédé − 1] or céleste ;
-//  · Hall des éléments : au plus l'évolution éléments débloqués (le niveau 1 de maîtrise ; l'élément d'origine d'un héros ne compte pas parmi eux), au prix de la maîtrise (lobby/elements.js).
+//  · Hall des éléments : V16.2 (Neutre), plus de places : un élément s'achète pour un héros ou une arme (lobby/elements.js, prix provisoire). dbEtat('e') ne sert plus aux écrans.
 // L'évolution est le niveau du Hall des héros (1 à 6). Aucune remise de bâtiment sur ces prix : la cathédrale n'en donne aucune (elle produit des éclats), la remise de l'Arsenal ne vaut que pour son arbre.
 // Une sauvegarde d'avant (save.hwAll = 1, posé une fois au chargement avec le même repère que save.elAll) possède tous les héros et toutes les armes, sans autre cadeau.
 // save.hown = { héros : 1 }, save.wown = { arme : 1 } (le pistolet est toujours à soi) ; save.hwAll = 1 : tout est possédé. Ce fichier est assemblé juste après lobby/elements.js.
@@ -83,13 +83,13 @@ function dbLigne(k) {
 // la phrase commune, pour le Guide et les panneaux
 function dbRegle() {
   return (
-    'Chaque évolution de l’île ouvre une place de plus dans chaque bâtiment, et chaque chose s’achète en or céleste dans son bâtiment : au Hall des héros un héros de plus (' +
+    'Chaque évolution de l’île ouvre une place de plus de héros et d’armes, et chaque chose s’achète en or céleste dans son bâtiment : au Hall des héros un héros de plus (' +
     DBH.join(', ') +
     ' or), à l’Arsenal une arme de plus (' +
     DBW.join(', ') +
-    ' or), au Hall des éléments un élément de plus (' +
+    ' or). Un élément s’achète au Hall des éléments pour un héros ou pour une arme (' +
     maPrix(1) +
-    ' or). Tu commences avec un héros de ton choix et le pistolet ; avec l’évolution 1 tu as deux places de héros et d’armes et un élément, avec la 5 les six héros et les six armes. Une île d’avant garde tout.'
+    ' or chacun), sans place à attendre. Tu commences avec un héros de ton choix et le pistolet, tous deux neutres ; avec l’évolution 1 tu as deux places de héros et d’armes, avec la 5 les six héros et les six armes. Une île d’avant garde ses héros et ses armes, mais ses éléments sont à racheter.'
   );
 }
 // le texte du bouton d'achat

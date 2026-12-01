@@ -52,6 +52,13 @@ DernierToit.fermer(); // retirer le jeu sans attendre le joueur (aucun « fin »
 - `sansFin` : toujours faux depuis la V6.3 (plus de « Continuer sans fin » ; le champ reste pour ne pas casser le contrat) ;
 - « Rejouer » à l'écran de fin relance une partie dans l'iframe : un `fin` par partie, à récompenser chacun.
 
+## Neutre (1/12) : héros et armes sans élément (contrat Neutre, le lobby n'a rien d'autre à changer que ce qu'il envoie)
+- `opts.elHeros` et `opts.elementArme` peuvent valoir `'neutre'` (couleur grise, aucun effet d'élément sur les balles, la compétence et l'ultime ; pas de prédilection ; une arme neutre ne teinte pas l'ultime ; un lance-flammes neutre ne brûle pas). La clé `heros` reste l'identité du héros.
+- **Nouveau** `opts.elementsArmes` : `{ arme: élément }` pour les armes possédées (`'neutre'` possible). L'arme de départ prend le sien (sinon `elementArme`, comme avant) ; au changement d'arme en partie (barre des armes), `S.elArme` devient celui de l'arme prise ; la Masse ne change rien. Absent : toutes les armes gardent `elementArme`. Valeur inconnue : ignorée.
+- `DernierToit.accepte` gagne `'neutre'` et `'elementsArmes'`. `pret` et `fin` gardent leurs champs (`elementArme`, `elHeros` peuvent valoir `'neutre'`).
+- Multi : les champs de présence `e` et `eh` et les sorts `c` / `u` acceptent `'neutre'` (gris chez les autres) ; dans l'instantané, `neutre` est le rang 7 des éléments d'effets (3 bits, la chaîne est inchangée sans neutre). Une version d'avant reçoit `neutre` comme une valeur inconnue (couleur d'origine du héros) : même version pour tous.
+- Page seule (menu) : rien ne change. Test : `node tests/neutretest.js`.
+
 ## V6.4 : saut auto, pings (deux ajouts facultatifs)
 - `opts.sautAuto` (booléen, V15.1) : lu par le jeu ; **absent = vrai** (la page seule aussi) ; seul `false` coupe le saut auto. Annoncé dans `DernierToit.accepte` (`'sautAuto'`). Le jeu ne le change pas en cours de partie.
 - `opts.son` (booléen) et `opts.camera` (vitesse : 0,7 · 1 · 1,35 · 1,7) (V7.0) : les réglages généraux du lobby, repris à l'ouverture ; `opts.dev` (V7.0) : faux = mode dev éteint au lobby (avec `devOk`). Annoncés dans `DernierToit.accepte` (`'son'`, `'camera'`, `'dev'`). **V7.0 : le saut auto, le son et la caméra se changent dans l'onglet Paramètres de la carte** ; le jeu les renvoie par le rappel `reglages(m)` (message `{ dt: 'reglages', son, sautAuto, camera }`).

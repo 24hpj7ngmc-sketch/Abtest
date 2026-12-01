@@ -12,7 +12,7 @@ const {chromium}=require('playwright');const path=require('path');
  // ---------- 1. les bonus donnés au jeu sont ceux que la partie intégrée d'avant calculait ----------
  const eq=await G(()=>{const g=__g(),s=g.save;s.hl.feu[g.HT.feu.nodes[0].id]=3;s.hl.feu[g.HT.feu.nodes[4].id]=2;const W=g.WT.sniper;s.wl.sniper[W.nodes[0].id]=2;if(W.gt&&W.gt.ile)s.wl.sniper[W.gt.ile.nodes[0].id]=1;if(W.gt&&W.gt.toit)s.wl.sniper[W.gt.toit.nodes[0].id]=4;
    const en=g.ET.nodes.find(n=>n.b==='feu');s.we[en.id]=2;g.setWeap('sniper');
-   const old=g.heroMods('feu'),o=g.ileOpts('feu'),neu=Object.assign({},o.bonus.mods.feu.sniper);for(const k in W.base)neu[k]=(neu[k]||0)+W.base[k];
+   s.hek={feu:['feu']};s.hel={feu:'feu'};/* V16.2 : Braise porte le Feu, sinon sa branche d'élément (celle du héros) est vide */const old=g.heroMods('feu'),o=g.ileOpts('feu'),neu=Object.assign({},o.bonus.mods.feu.sniper);for(const k in W.base)neu[k]=(neu[k]||0)+W.base[k];
    const K=new Set(Object.keys(old).concat(Object.keys(neu)));let diff=[];for(const k of K)if(Math.abs((old[k]||0)-(neu[k]||0))>1e-12)diff.push(k);
    return{diff,n:K.size,armes:Object.keys(o.bonus.mods.feu),heros:Object.keys(o.bonus.mods),arme:o.arme};});
  ok('bonus : arbre du héros + cases de l\'arme + élément, puis base de l\'arme = le calcul d\'avant, sur '+eq.n+' réglages (6 héros × 6 armes donnés)',eq.diff.length===0&&eq.armes.length===6&&eq.heros.length===6&&eq.arme==='sniper',eq);

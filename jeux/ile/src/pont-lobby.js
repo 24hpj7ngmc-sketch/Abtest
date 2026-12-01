@@ -12,6 +12,8 @@
 //              multi: { nom, depuis, max } (facultatif : la partie à plusieurs), encoche: { haut, bas, gauche, droite } (sinon mesurée ici),
 //              ouverts: ['feu', …] (V3.0 : les éléments que les armes peuvent prendre à l'écran du choix ; absent : les six),
 //              maitrise: { feu: 0.15, … } (V3.0 : en plus aux dégâts des balles de cet élément, pour le héros du joueur),
+//              elArmes: { pistolet: ['neutre', 'feu'], … } (V16.2 Neutre : les éléments achetés pour chaque arme, 'neutre' toujours ; remplace `ouverts` ; absent : comme avant),
+//              elHeros / elements[arme] peuvent valoir 'neutre' (V16.2),
 //              armes: ['pistolet', …] (V3.1 : les armes que le joueur possède, les seules proposées à l'écran du choix des armes ; absent : les six) }
 //     rappels : { pret(m), fin(m), retour(), etat(d), reglages(m), arme(m) } — voir LOBBY.md pour le contenu de chaque message
 //   IleDesCinq.paie(lignes)         après fin(m) : ce que le lobby vient de payer, affiché par le jeu sur son écran de fin [{ t: 'texte', fort: vrai }]
@@ -138,7 +140,9 @@ const IleDesCinq = (() => {
       'elHeros',
       'ouverts',
       'maitrise',
-      'armes'
+      'armes',
+      'neutre',
+      'elArmes'
     ], // 'elements' : opts.elements, et les six branches « Élément des balles » dans bonus.mods ; 'voie' : opts.voie et ses cases spA1…spB2 ; 'ouverts', 'maitrise' : V3.0 (Hall des éléments) ; 'armes' : V3.1 (armes possédées)
     tables: TABLES,
     ouvrir,

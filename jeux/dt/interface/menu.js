@@ -43,7 +43,7 @@ function heroGear() {
   const hero = S && S.mode === 'out' ? S.hero : null,
     // V5.2 : les manches suivent l'élément choisi du héros (elH), pas sa clé
     eh = hero ? elH(S) : null,
-    el = hero ? (ELKEYS.includes(S.elArme) ? S.elArme : HEROS[hero] ? eh : null) : null,
+    el = hero ? (ELOK.includes(S.elArme) ? S.elArme : HEROS[hero] ? eh : null) : null,
     cle = (hero || '') + '|' + (eh || '') + '|' + (el || '');
   if (cle === gearK) return;
   gearK = cle;
@@ -51,7 +51,7 @@ function heroGear() {
     gfxGuns(null);
     return;
   }
-  const couleur = parseInt(HEROS[eh].c.slice(1), 16),
+  const couleur = parseInt(elCouleur(eh).slice(1), 16),
     manche = mixC(couleur, 0x30353b, 0.5);
   gfxGuns({ sleeve: manche, sleeveD: mixC(manche, 0, 0.35), glove: 0x3a3732, gloveD: 0x24221f }, el);
 }
@@ -184,7 +184,7 @@ function showStart() {
   $('sElA').hidden = !out;
   if (out) {
     // V5.2 : l'élément choisi du héros (sa clé hors lobby)
-    const hk = ELKEYS.includes(elHerosLobby) ? elHerosLobby : HEROS[save.hero] ? save.hero : 'feu',
+    const hk = ELOK.includes(elHerosLobby) ? elHerosLobby : HEROS[save.hero] ? save.hero : 'feu',
       choix = ELKEYS.includes(save.elArme) ? save.elArme : '';
     $('sElA').innerHTML =
       '<small style="color:var(--mute)">Balles :</small>' +
@@ -293,7 +293,13 @@ function heroLigne() {
   if (!S || !S.hero || !HEROS[S.hero]) return '';
   // V5.2 : « (+10 %) » quand l'arme est de l'élément choisi du héros
   const el = S.elArme || elH(S);
-  return heroRole(S.hero) + (S.voie ? ' (' + voieNom(S) + ')' : '') + ' · balles ' + ELDE[el] + (el === elH(S) ? ' (+10 %)' : '');
+  return (
+    heroRole(S.hero) +
+    (S.voie ? ' (' + voieNom(S) + ')' : '') +
+    ' · balles ' +
+    ELDE[el] +
+    (el === elH(S) && el !== 'neutre' ? ' (+10 %)' : '')
+  );
 }
 function showEnd(won) {
   running = false;

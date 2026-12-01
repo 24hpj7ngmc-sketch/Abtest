@@ -69,7 +69,7 @@ function cbNetRecu(p, pr, now) {
     let mx = S.t,
       n = 0;
     const w = ARMES.includes(g.w) ? g.w : 'pistolet',
-      el = HEROS.includes(g.e) ? g.e : 'feu';
+      el = elNetOk(g.e) ? g.e : 'feu';
     for (const q of g.t.slice(0, 6)) {
       if (!Array.isArray(q) || q.length < 8 || !Number.isInteger(q[0]) || !q.slice(1, 7).every(v => cbOk(v))) continue;
       if (q[0] > S.t && !S.fresh && n < 8 && near) {
@@ -126,7 +126,7 @@ function cbNetRecu(p, pr, now) {
         cbOk(q[5], 50)
       ) {
         S.tok -= 1;
-        const el = HEROS.includes(q[3]) ? q[3] : 'feu',
+        const el = elNetOk(q[3]) ? q[3] : 'feu',
           d = Math.max(0, Math.min(400, q[2])),
           kx = Math.max(-6, Math.min(6, q[4])),
           kz = Math.max(-6, Math.min(6, q[5]));
@@ -145,7 +145,7 @@ function cbNetRecu(p, pr, now) {
     Number.isInteger(c.n) &&
     (c.k === 'c' || c.k === 'u') &&
     HEROS.includes(c.h) &&
-    HEROS.includes(c.e)
+    elNetOk(c.e)
   ) {
     if (c.n > S.c && !S.fresh && near && now - S.ct > 800 && [c.x, c.y, c.z, c.yw].every(v => cbOk(v))) {
       S.ct = now;

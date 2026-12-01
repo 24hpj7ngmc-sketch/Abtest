@@ -1,5 +1,5 @@
-// test du Hall des éléments (V14.0) : une sauvegarde neuve n'a que les éléments d'origine (choix verrouillés au Hall des héros et à la salle d'armes),
-// débloquer (or retiré, élément ouvert partout), améliorer (prix, maximum, réduction du bâtiment), ce qui part dans les deux jeux avec et sans maîtrise,
+// test du Hall des éléments (V14.0, réécrit pour la règle « Neutre » de la V16.2) : une sauvegarde neuve est neutre (choix verrouillés au Hall des héros et à la salle d'armes),
+// la maîtrise (or retiré, ne débloque rien : l'achat d'un élément pour un héros ou une arme a son test, runneutre.js), améliorer (prix, maximum, réduction du bâtiment), ce qui part dans les deux jeux avec et sans maîtrise,
 // une vieille sauvegarde garde tout ouvert sans maîtrise offerte, le bâtiment (entrer, collisions, autel → « Voir » → panneau, autels qui suivent la maîtrise,
 // intérieur caché de loin, six niveaux à leur place, la visite chez un autre joueur avec ses propres maîtrises).
 //   usage : ./mktest.sh puis node tests/runelem.js (≈ 40 s)
@@ -42,11 +42,11 @@ const path = require('path');
     return {
       elAll: g.save.elAll,
       ma: g.HEROS.map(e => g.save.ma[e]).join(),
-      ouverts: g.HEROS.filter(g.elOk).length,
+      ouverts: g.elOuverts('feu').join(),
       persiste: JSON.parse(localStorage.getItem('ile5-save') || '{}').elAll
     };
   });
-  ok('sauvegarde neuve : save.elAll = 0, aucune maîtrise, aucun élément ouvert (chaque héros garde son origine)', r.elAll === 0 && r.ma === '0,0,0,0,0,0' && r.ouverts === 0 && r.persiste === 0, r);
+  ok('sauvegarde neuve : save.elAll = 0, aucune maîtrise, seul le neutre est ouvert (chaque héros est neutre)', r.elAll === 0 && r.ma === '0,0,0,0,0,0' && r.ouverts === 'neutre' && r.persiste === 0, r);
   r = await G(() => {
     const g = __g();
     g.setHEl('feu', 'eau');
@@ -62,8 +62,8 @@ const path = require('path');
     return { a, b, c, d, hel: JSON.stringify(g.save.hel), wel: g.save.wel.pistolet || '' };
   });
   ok(
-    'choix verrouillés : Braise ne prend pas l’Eau, une arme non plus ; un choix déjà fait mais scellé retombe sur le défaut',
-    r.a === 'feu' && r.b === 'terre' && r.c === 'feu' && r.d === 'feu' && r.hel === '{}' && !r.wel,
+    'choix verrouillés : Braise ne prend pas l’Eau (pas achetée), une arme non plus ; un choix déjà fait mais pas acheté retombe neutre',
+    r.a === 'neutre' && r.b === 'neutre' && r.c === 'neutre' && r.d === 'neutre' && r.hel === '{}' && !r.wel,
     r
   );
   // le Hall des héros : la rangée « Son élément » montre l'origine et cinq pastilles scellées ; en toucher une ne change rien
@@ -85,11 +85,11 @@ const path = require('path');
     return o;
   });
   ok(
-    'Hall des héros (Roc) : seule la Terre se choisit, cinq pastilles grisées à cadenas, « Hall des éléments » ; la toucher le dit',
-    r.libres === 'terre' && r.lock === 5 && r.cad === 5 && /Hall des éléments/.test(r.mot) && /Eau : scellé.*Hall des éléments/.test(r.toast) && r.el === 'terre',
+    'Hall des héros (Roc) : seul Neutre se choisit, six pastilles grisées à cadenas, « Hall des éléments » ; la toucher le dit',
+    r.libres === 'neutre' && r.lock === 6 && r.cad === 6 && /Hall des éléments/.test(r.mot) && /Eau : pas encore acheté pour Roc.*Hall des éléments/.test(r.toast) && r.el === 'neutre',
     r
   );
-  // la salle d'armes : l'arbre d'élément, sa rangée « Son élément » : seul l'élément du héros incarné (Braise : Feu)
+  // la salle d'armes : l'arbre d'élément, sa rangée « Son élément » : seul Neutre (rien d'acheté pour cette arme)
   r = await G(async () => {
     const g = __g();
     g.lobHero ? 0 : 0;
@@ -110,12 +110,12 @@ const path = require('path');
     return o;
   });
   ok(
-    'salle d’armes : l’arme ne prend que l’élément du héros incarné (Feu), les cinq autres scellés ; le texte parle du Hall des éléments',
-    r.libres === 'feu' && r.lock === 5 && /Hall des éléments/.test(r.info),
+    'salle d’armes : l’arme est neutre, les six éléments au cadenas ; le texte parle du Hall des éléments',
+    r.libres === 'neutre' && r.lock === 6 && /Hall des éléments/.test(r.info),
     r
   );
 
-  // ---- débloquer : 300 or, l'élément s'ouvre à tous les héros et à toutes les armes
+  // ---- la maîtrise niveau 1 : 300 or, elle ne débloque rien (ni pour les héros, ni pour les armes)
   r = await G(() => {
     const g = __g();
     g.save.gold = 1000;
@@ -126,13 +126,12 @@ const path = require('path');
         ach,
         gold: g.save.gold,
         ma: g.save.ma.eau,
-        ok: g.elOk('eau'),
         persiste: JSON.parse(localStorage.getItem('ile5-save')).ma.eau,
         toast: document.getElementById('toast').textContent
       };
     g.setHEl('feu', 'eau');
     g.setHEl('terre', 'eau');
-    g.setWEl('pistolet', 'eau');
+    g.setWEl('pistolet', 'eau'); // refusés : rien n'est acheté pour eux
     o.hf = g.elH('feu');
     o.ht = g.elH('terre');
     o.wp = g.wEl('pistolet', 'vent');
@@ -143,8 +142,8 @@ const path = require('path');
     return o;
   });
   ok(
-    'débloquer l’Eau : 300 or retirés, maîtrise 1, gardée ; Braise et Roc prennent l’Eau, le pistolet aussi (quel que soit le héros)',
-    r.p1 === 300 && r.ach && r.gold === 700 && r.ma === 1 && r.ok && r.persiste === 1 && /débloqué/.test(r.toast) && r.hf === 'eau' && r.ht === 'eau' && r.wp === 'eau' && r.hall === 'eau,bois' && r.ouv === 'eau,vent',
+    'maîtrise de l’Eau niveau 1 : 300 or retirés, gardée ; elle ne débloque rien : Braise, Roc et le pistolet restent neutres, le Hall de Sylve ne propose que Neutre',
+    r.p1 === 300 && r.ach && r.gold === 700 && r.ma === 1 && r.persiste === 1 && /Maîtrise Eau : niveau 1/.test(r.toast) && r.hf === 'neutre' && r.ht === 'neutre' && r.wp === 'neutre' && r.hall === 'neutre' && r.ouv === 'neutre',
     r
   );
   // ---- améliorer : 150 or pour le niveau 2, la réduction du bâtiment, le maximum
@@ -164,7 +163,6 @@ const path = require('path');
     B.l = 1;
     g.save.ma.eau = 10;
     g.save.gold = 99999;
-    // V14.1 : débloquer un élément demande une place, une par évolution de l'île : ici l'île est à l'évolution 6 (la règle des places a son test : rundeblocage.js)
     g.save.evo = 6;
     o.max = g.elemBuy('eau');
     g.elemOpen('eau');
@@ -190,8 +188,8 @@ const path = require('path');
     r
   );
   ok(
-    'panneau : six éléments, celui de l’autel surligné, dix pastilles, Maximum / Débloquer · 300 or ; le bouton débloque',
-    r.vis && r.rows === 6 && r.vu === 'eau' && /^Maximum×\|Débloquer · 300 or\|/.test(r.btn) && r.dots === 10 && r.feu === 1 && r.gold2 === 300 && r.ferme,
+    'panneau : six éléments, celui de l’autel surligné, dix pastilles, Maximum / Maîtrise 1 · 300 or ; le bouton monte la maîtrise',
+    r.vis && r.rows === 6 && r.vu === 'eau' && /^Maximum×\|Maîtrise 1 · 300 or\|/.test(r.btn) && r.dots === 10 && r.feu === 1 && r.gold2 === 300 && r.ferme,
     r
   );
 
@@ -214,31 +212,37 @@ const path = require('path');
         };
       };
     g.save.ma = { feu: 0, eau: 0, bois: 0, terre: 0, elec: 0, vent: 0 };
-    g.save.hel = {};
+    g.save.hek = { feu: ['feu'] }; // V16.2 : Braise porte le Feu (acheté), sinon sa maîtrise n'agit pas sur ses sorts
+    g.save.hel = { feu: 'feu' };
+    g.save.wek = {};
     g.save.wel = {};
     const a = lire();
     g.save.ma.feu = 5;
     const b = lire();
     g.save.ma.eau = 2;
+    g.save.wek = { pistolet: ['eau'] };
     g.setWEl('pistolet', 'eau');
     const c = lire();
     g.save.wel = {};
+    g.save.wek = {};
+    g.save.hek = {};
+    g.save.hel = {};
     return { a, b, c };
   });
   const near = (x, y) => Math.abs(x - y) < 1e-6;
   ok(
-    'sans maîtrise : rien de plus (abDmg, uDmg, maitrise {}), seul le Feu de Braise ouvert pour ses armes',
-    r.a.mai === '{}' && r.a.ouv === 'feu' && r.a.el === 'feu' && r.a.u === 0,
+    'sans maîtrise : rien de plus (abDmg, uDmg, maitrise {}), seul le neutre ouvert pour les armes (le Feu de Braise ne touche pas ses armes)',
+    r.a.mai === '{}' && r.a.ouv === 'neutre' && r.a.el === 'neutre' && r.a.u === 0,
     r.a
   );
   ok(
-    'Feu niveau 5 : L’Île des Cinq reçoit +15 % sur la compétence et l’ultime de Braise (pas sur un autre héros), maitrise.feu = 0,15 ; Dernier Toit +0,15 aux balles et aux sorts',
-    near(r.b.ab - r.a.ab, 0.15) && near(r.b.u - r.a.u, 0.15) && near(r.b.abE, r.a.abE) && near(r.b.h, r.a.h) && r.b.mai === '{"feu":0.15}' && near(r.b.deg - r.a.deg, 0.15) && near(r.b.hd - r.a.hd, 0.15),
+    'Feu niveau 5 : L’Île des Cinq reçoit +15 % sur la compétence et l’ultime de Braise (pas sur un autre héros), maitrise.feu = 0,15 ; Dernier Toit +0,15 aux sorts (le pistolet est neutre : rien aux balles)',
+    near(r.b.ab - r.a.ab, 0.15) && near(r.b.u - r.a.u, 0.15) && near(r.b.abE, r.a.abE) && near(r.b.h, r.a.h) && r.b.mai === '{"feu":0.15}' && near(r.b.deg - r.a.deg, 0) && near(r.b.hd - r.a.hd, 0.15),
     [r.a, r.b]
   );
   ok(
     'pistolet en Eau (niveau 2) : les balles prennent la maîtrise de l’Eau (+0,06 sur le toit), les sorts celle du Feu ; l’île reçoit les deux dans maitrise',
-    r.c.el === 'eau' && r.c.ouv === 'feu,eau' && near(r.c.deg - r.a.deg, 0.06) && near(r.c.hd - r.a.hd, 0.15) && r.c.mai === '{"feu":0.15,"eau":0.06}',
+    r.c.el === 'eau' && r.c.ouv === 'neutre,eau' && near(r.c.deg - r.a.deg, 0.06) && near(r.c.hd - r.a.hd, 0.15) && r.c.mai === '{"feu":0.15,"eau":0.06}',
     r.c
   );
   // le renom compte la maîtrise
@@ -398,7 +402,7 @@ const path = require('path');
   await pose(vers(4, 2.3), vers(4, 3.7), true);
   await W(500);
   r = await etiq();
-  ok('devant l’autel de la Terre, scellé : « Terre · scellé · débloquer : 300 or »', r.k === 'autel' && r.i === 'terre' && r.lab === 'Terre · scellé · débloquer : 300 or', r);
+  ok('devant l’autel de la Terre (plus de « scellé », V16.2) : « Terre · maîtrise 0 / 10 · +0 % »', r.k === 'autel' && r.i === 'terre' && r.lab === 'Terre · maîtrise 0 / 10 · +0 %', r);
   // la porte ouvre aussi le panneau
   await pose([0, 10.6], [0, 0], true);
   await W(400);
@@ -407,7 +411,7 @@ const path = require('path');
   await G(() => __g().lobAct(1));
   await W(300);
   r = await G(() => ({ vis: !document.getElementById('elemV').hidden, vu: __g().getElemVu() }));
-  ok('à la porte : « Hall des éléments · 2 / 6 ouverts », Action ouvre le panneau (rien de surligné)', porte.k === 'elem' && /^Hall des éléments · 2 \/ 6 ouverts$/.test(porte.lab) && r.vis && r.vu === null, [porte, r]);
+  ok('à la porte : « Hall des éléments · 0 élément acheté », Action ouvre le panneau (rien de surligné)', porte.k === 'elem' && /^Hall des éléments · 0 élément acheté$/.test(porte.lab) && r.vis && r.vu === null, [porte, r]);
   await G(() => document.getElementById('elemX').click());
 
   // ---- les autels suivent la maîtrise : le modèle exposé est refait quand un niveau change (et seulement alors)
@@ -426,8 +430,8 @@ const path = require('path');
     return { meme: m0 === m1, k0, k1: o.key, change: m1 !== o.m, s0, s1: JSON.stringify(o.m.userData.prep.ma), tris: o.m.userData.prep.tris };
   });
   ok(
-    'les autels suivent la maîtrise : Terre scellée (-1) puis au niveau 7, modèle refait seulement quand un niveau change',
-    r.meme && r.change && /"terre":-1/.test(r.s0) && /"terre":7/.test(r.s1),
+    'les autels suivent la maîtrise : Terre au niveau 0 puis au niveau 7, modèle refait seulement quand un niveau change',
+    r.meme && r.change && /"terre":0/.test(r.s0) && /"terre":7/.test(r.s1),
     r
   );
   // ---- de loin, l'intérieur, les autels, les plaques et les lueurs ne sont pas dessinés
@@ -617,7 +621,7 @@ const path = require('path');
     return {
       elAll: g.save.elAll,
       ma: g.HEROS.map(e => g.save.ma[e]).join(),
-      ouverts: g.HEROS.filter(g.elOk).length,
+      ouverts: g.elOuverts('feu').join(),
       hf: g.elH('feu'),
       ws: g.wEl('sniper', 'terre'),
       gold: g.save.gold,
@@ -627,14 +631,14 @@ const path = require('path');
     };
   });
   ok(
-    'vieille sauvegarde : tout reste ouvert (Braise en Eau, sniper en Vent), aucune maîtrise offerte, or inchangé ; le Hall des éléments posé sur la parcelle 7',
-    r.elAll === 1 && r.ma === '0,0,0,0,0,0' && r.ouverts === 6 && r.hf === 'eau' && r.ws === 'vent' && r.gold === 500 && r.elem && r.ve === 1 && r.persiste === 1,
+    'vieille sauvegarde (V16.2) : tout repasse neutre (Braise et le sniper), aucune maîtrise offerte, or inchangé ; le Hall des éléments posé sur la parcelle 7',
+    r.elAll === 1 && r.ma === '0,0,0,0,0,0' && r.ouverts === 'neutre' && r.hf === 'neutre' && r.ws === 'neutre' && r.gold === 500 && r.elem && r.ve === 1 && r.persiste === 1,
     r
   );
   await p2.reload();
   await p2.waitForTimeout(800);
   r = await p2.evaluate(() => ({ elAll: __g().save.elAll, n: __g().save.vil.filter(B => B.t === 'elem').length }));
-  ok('rechargée : toujours tout ouvert, un seul Hall des éléments', r.elAll === 1 && r.n === 1, r);
+  ok('rechargée : toujours le repère « île d’avant », un seul Hall des éléments', r.elAll === 1 && r.n === 1, r);
 
   console.log('erreurs', errs.length);
   if (errs.length) console.log([...new Set(errs)].slice(0, 8).join('\n'));

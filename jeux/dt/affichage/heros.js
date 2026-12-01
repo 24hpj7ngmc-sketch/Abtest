@@ -8,16 +8,16 @@
 // Fournit : HX (lu par tests/herofx.js), HXC, HXN, hfxInit, hxSync et les outils hx… (lus par les deux autres fichiers des héros).
 
 // couleur de chaque élément (voile coloré des ultimes)
-const HXC = { feu: 0xff6a3d, eau: 0x3fa9ff, bois: 0x5fd068, terre: 0xcf9a5c, elec: 0xffd93b, vent: 0x8fe6dc };
+const HXC = { feu: 0xff6a3d, eau: 0x3fa9ff, bois: 0x5fd068, terre: 0xcf9a5c, elec: 0xffd93b, vent: 0x8fe6dc, neutre: 0x9c9ca6 };
 // V5.3 : l'élément choisi du héros fait les couleurs de ses sorts (« seul le type de dégâts et les animations changent »).
 // HXE : l'élément qui remplace celui du sort qu'on dessine (null : le sort garde ses couleurs d'origine, V5.2) ; hxSk le pose d'après l'élément
 // choisi (ec, absent : celui d'origine) et celui d'origine du sort (nat) ; hxK donne la sorte de particule (feu, eau, feuille, pierre, étincelle,
 // souffle) de l'élément qui remplace ; hxC la couleur (role : main, dark, light, glow) de l'élément qui remplace, sinon la couleur d'origine o.
 // ELI : le rang de chaque élément (0 : sort d'origine, dans les tableaux de données des réserves)
 let HXE = null;
-const HXMAIN = { feu: 'fire', eau: 'water', bois: 'leaf', terre: 'rock', elec: 'spark', vent: 'gust' },
+const HXMAIN = { feu: 'fire', eau: 'water', bois: 'leaf', terre: 'rock', elec: 'spark', vent: 'gust', neutre: 'mist' },
   HXPART = { fire: 1, water: 1, leaf: 1, rock: 1, spark: 1, gust: 1, mist: 1 },
-  ELI = ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'];
+  ELI = ['feu', 'eau', 'bois', 'terre', 'elec', 'vent', 'neutre'];
 const hxSk = (ec, nat) => (HXE = ec && ec !== nat && K.EL[ec] ? ec : null),
   hxK = k => (HXE && HXPART[k] ? HXMAIN[HXE] : k),
   hxC = (o, role) => (HXE ? K.EL[HXE][role] : o),

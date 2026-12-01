@@ -209,7 +209,7 @@ const SHOT = !!process.env.SHOT,
         el = g.wEl(w),
         he = g.elH(g.getHero());
       return {
-        dmg: g.BAL.gun * (1 + (m.hDmg || 0)) * (el === he ? 1 + g.BAL.predi : 1),
+        dmg: g.BAL.gun * (1 + (m.hDmg || 0)) * (el === he && el !== 'neutre' ? 1 + g.BAL.predi : 1),
         ck: g.BAL.critK + (m.hCritD || 0),
         cd: 0.26 * (1 - (m.hCd || 0)),
         pel: m.hPel || 0

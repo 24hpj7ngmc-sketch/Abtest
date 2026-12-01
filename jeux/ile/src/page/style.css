@@ -1279,6 +1279,11 @@ button:focus-visible {
 .ech.lock {
   opacity: 0.4;
   border-style: dashed;
+  filter: grayscale(1); /* V16.2 (Neutre) : grisée, avec son cadenas */
+}
+.ech.lock::after {
+  content: ' \1F512';
+  font-size: 10px;
 }
 #arsM {
   color: #ffb15a;

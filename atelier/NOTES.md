@@ -1,6 +1,6 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : fichier `VERSION` (16.1).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : fichier `VERSION` (16.2).
 
 ## 1. Où ça vit
 
@@ -19,7 +19,7 @@ Le jeu est une seule page HTML servie par GitHub Pages : `index.html` à la raci
 
 ## 2. Comment c'est fait (ce qu'il faut savoir avant de toucher)
 
-- **Une règle, un endroit.** Déblocages : `lobby/deblocage.js` (places = 1 + évolution pour héros et armes ; éléments = évolution ; prix par nombre possédé ; premier héros offert ; vieille sauvegarde = tout possédé, drapeaux `hwAll`, `hown`, `wown`, `ve2`, `elAll`). Éléments : `lobby/elements.js` (`save.ma` = maîtrise 0 à 10, +3 % par niveau, or céleste ; `elOk`, `elH`, `wEl`). Barème des gains communs aux portails : `lobby/gains.js`. Ces deux fichiers sont assemblés juste après `interface/armes.js` (voir `ORDRE`).
+- **Une règle, un endroit.** Déblocages : `lobby/deblocage.js` (places = 1 + évolution pour héros et armes ; éléments = évolution ; prix par nombre possédé ; premier héros offert ; vieille sauvegarde = tout possédé, drapeaux `hwAll`, `hown`, `wown`, `ve2`, `elAll`). Éléments : `lobby/elements.js` (V16.2 : un élément s'achète pour un héros ou une arme, `save.hek` / `save.wek` ; `save.ma` = maîtrise 0 à 10, +3 % par niveau, or céleste, ne débloque rien ; `elH`, `wEl`). Barème des gains communs aux portails : `lobby/gains.js`. Ces deux fichiers sont assemblés juste après `interface/armes.js` (voir `ORDRE`).
 - **Progression** : une seule, le niveau du Hall (évolution de l'île, 1 à 6), qui agrandit l'île. Sauvegarde dans `save` (`interface/progression.js` liste les champs relus). **Ne jamais casser les vieilles sauvegardes** : les conversions au chargement (`elAll`, `hwAll`, `ve`, `ve2`…) restent.
 - **Bâtiments où l'on entre** (Hall des héros = cathédrale, Arsenal, Musée, Maison, Taverne, Marchand, Mine d'étoiles, Hall des éléments) : même mécanique. Modèle `MODELS['vil.<id>']` dans `gfx/models/<id>.js` (recette : `col` cercles de collision, `marche`, `porte`, `lab`, etc., niveaux 1 à 6 par `ctx.lvl`), entrée `CAT.<id>` dans `lobby/village.js` (`fix`, `r`, `par`, `up`, `mx`), cercles de collision pris par `lobCercles` (`lobby/boucle.js`), objet regardé = `near.k` (étiquette, bouton « Voir »), panneau ouvert dans `lobby/batiments.js` (la ligne de l'objet surlignée). Les Tests `run<bâtiment>.js` vérifient : on entre à pied, les murs arrêtent, les objets ouvrent le bon panneau, chaque niveau tient sous la cathédrale du même niveau, la visite chez un autre joueur.
 - **Modèles 3D** : pas plus de ≈ 20 000 triangles par bâtiment, ≈ 20 à 27 objets dessinés. Un modèle dont la syntaxe est fausse fait échouer `build.py` (plus de « dernière bonne copie »).
@@ -70,6 +70,7 @@ Deux séries (toutes depuis `atelier/`, `export NODE_PATH=/opt/npm-tools/node_mo
 
 ## 7. Questions ouvertes (ne rien lancer sans l'accord de Frédéric)
 
+- V16.2 (1/12, « Neutre », préparée par la seconde conversation, publiée) : héros et armes neutres (clé `'neutre'`, gris `#a3a3ad`), un élément s'achète pour UN héros ou UNE arme au Hall des éléments (`lobby/elements.js` : `save.hek`, `save.wek`, `save.hel`, `save.wel`, `elAchH/W`, `elBuyH/W`, `elH`, `wEl` sans repli sur le héros ; conversion une fois `save.neu`) ; maîtrise gardée mais ne débloque plus rien ; Hall des héros, salle d'armes, portails : Neutre + achetés ; part aux jeux : `elHeros`, `elements`, `elArmes` (Île), `elementArme`, `elementsArmes` (Toit) ; six portraits `<modèle>_neutre`. Contrat : `docs/CONTRAT-NEUTRE.md`, détails pour les jeux : `docs/LOBBY-NEUTRE.md`. Test : `tests/runneutre.js` (dans `vite.sh`). Les jeux ne connaissent pas encore `neutre` : à recoller.
 - Regrouper le dessin (étincelles en un lot, murs instanciés) : proposé en V8.0, pas de réponse.
 - Récompenser le fait de bâtir en avant (or plus loin du cœur) : proposé en V7.9, pas de réponse.
 - 20 vagues en mode normal (passer à 15 = `BALN.waves`) : s'il les trouve trop longues.
