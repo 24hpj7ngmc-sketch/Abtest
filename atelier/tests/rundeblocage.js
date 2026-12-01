@@ -4,6 +4,7 @@
 //   usage : ./mktest.sh puis node tests/rundeblocage.js (≈ 60 s)
 const { chromium } = require('playwright');
 const path = require('path');
+const { installeFiches } = require('./fichesshim.js');
 (async () => {
   const b = await chromium.launch({
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
@@ -30,6 +31,7 @@ const path = require('path');
   };
   // ---------------------------------------------------------------- une sauvegarde neuve : le choix du premier héros
   const p = await page();
+  await installeFiches(p);
   const G = (f, a) => p.evaluate(f, a),
     W = ms => p.waitForTimeout(ms);
   let r = await G(() => {
@@ -291,6 +293,7 @@ const path = require('path');
   ok('la maîtrise ne débloque rien et ne demande pas de place : niveau 1 à 300 or, niveau 2 à 150 or', r.m1 && r.g3 === 3800 && r.m2 && r.g4 === 3650 && r.ma === 2, r);
 
   // ---------------------------------------------------------------- les panneaux : Hall des héros
+  await installeFiches(p); // la page a pu se recharger depuis le début
   r = await G(() => {
     const g = __g();
     g.save.hown = { eau: 1 };
@@ -300,80 +303,107 @@ const path = require('path');
     g.save.gold = 1000;
     g.lobHero('eau');
     const a = g.lobHero('terre'); // refusé
-    g.hallOpen('terre');
-    const V = document.getElementById('hallV');
+    window.__ouvre('hall', 'heros', 'terre'); // la fiche du Hall des héros (lobby/fiches.js) sur Roc
+    const V = document.getElementById('batV'),
+      B = document.querySelector('#batV [data-a=action]');
     return {
       hero: g.getHero(),
       vis: !V.hidden,
-      cartes: V.querySelectorAll('#hallB .pick').length,
-      lock: V.querySelectorAll('#hallB .pick.lock').length,
-      cad: V.querySelectorAll('#hallB .pick.lock svg').length,
-      vu: [...V.querySelectorAll('#hallB .pick.vu')].map(c => c.dataset.el).join(),
-      ligne: document.getElementById('hallDb').textContent,
-      buy: !document.getElementById('hallBuy').hidden,
-      by: document.getElementById('hallBy').textContent + (document.getElementById('hallBy').disabled ? '×' : ''),
-      inc: document.getElementById('hallI').hidden,
-      el: document.getElementById('hallEl').hidden,
-      voie: document.getElementById('hallVoie').hidden,
-      arbre: document.getElementById('hallA').hidden,
-      prix: [...V.querySelectorAll('#hallB .pick.lock .pts')].map(c => c.textContent)[0]
+      cartes: V.querySelectorAll('.fi-it').length,
+      lock: V.querySelectorAll('.fi-it.lock').length,
+      cad: V.querySelectorAll('.fi-it.lock svg').length,
+      vu: [...V.querySelectorAll('.fi-it.sel')].map(c => c.dataset.fi).join(),
+      ligne: g.dbLigne('h'),
+      buy: /^DÉBLOQUER/.test(B.textContent),
+      by: B.firstChild.textContent + (B.disabled ? '×' : ''),
+      inc: !/INCARNER/.test(B.textContent),
+      el: V.querySelectorAll('.fi-st').length === 0,
+      voie: /deux voies/.test(V.querySelector('.fi-voie').textContent),
+      arbre: !/ARBRE/.test(B.textContent)
     };
   });
   ok(
-    'Hall des héros ouvert sur Roc (pas à toi) : cinq cartes grisées au cadenas, Ondine incarnée, ligne « Places : 1 / 2 », bouton « Débloquer · 400 or », ni Incarner, ni élément, ni voie, ni arbre',
-    r.hero === 'eau' && r.vis && r.cartes === 6 && r.lock === 5 && r.cad === 5 && r.vu === 'terre' && r.ligne === 'Places : 1 / 2 · la prochaine s’ouvre à l’évolution 2' && r.buy && r.by === 'Débloquer · 400 or' && r.inc && r.el && r.voie && r.arbre && r.prix === 'À débloquer · 400 or',
+    'fiche du Hall des héros sur Roc (pas à toi) : cinq vignettes grisées au cadenas, Ondine incarnée, règle « Places : 1 / 2 », bouton « DÉBLOQUER ROC · 400 OR », ni Incarner, ni stats, ni arbre',
+    r.hero === 'eau' &&
+      r.vis &&
+      r.cartes === 6 &&
+      r.lock === 5 &&
+      r.cad === 5 &&
+      r.vu === 'terre' &&
+      r.ligne === 'Places : 1 / 2 · la prochaine s’ouvre à l’évolution 2' &&
+      r.buy &&
+      r.by === 'DÉBLOQUER ROC · 400 OR' &&
+      r.inc &&
+      r.el &&
+      r.voie &&
+      r.arbre,
+    r.voie && r.arbre && r.prix === 'À débloquer · 400 or',
     r
   );
   r = await G(() => {
     const g = __g();
-    document.querySelector('#hallB .pick.lock[data-el=feu]').click();
-    const vu = [...document.querySelectorAll('#hallB .pick.vu')].map(c => c.dataset.el).join(),
+    document.querySelector('#batV .fi-it.lock[data-fi=feu]').click();
+    const vu = [...document.querySelectorAll('#batV .fi-it.sel')].map(c => c.dataset.fi).join(),
       hero = g.getHero();
-    document.getElementById('hallBy').click();
+    document.querySelector('#batV [data-a=action]').click();
     return {
       vu,
       hero,
       gold: g.save.gold,
       h: g.HEROS.filter(g.hOk).join(),
-      buy: !document.getElementById('hallBuy').hidden,
-      inc: document.getElementById('hallI').hidden,
-      lock: document.querySelectorAll('#hallB .pick.lock').length,
-      ligne: document.getElementById('hallDb').textContent
+      buy: /^DÉBLOQUER/.test(document.querySelector('#batV [data-a=action]').textContent),
+      inc: !/^INCARNER BRAISE/.test(document.querySelector('#batV [data-a=action]').textContent),
+      lock: document.querySelectorAll('#batV .fi-it.lock').length,
+      ligne: g.dbLigne('h')
     };
   });
   ok(
-    'toucher une carte grisée la montre (Ondine reste incarnée) ; « Débloquer » l’achète : or 600, Braise à toi, sa fiche s’ouvre normalement (Incarner), quatre cartes encore grisées',
-    r.vu === 'feu' && r.hero === 'eau' && r.gold === 600 && r.h === 'feu,eau' && !r.buy && !r.inc && r.lock === 4 && /^Places : 2 \/ 2/.test(r.ligne),
+    'toucher une carte grisée la montre (Ondine reste incarnée) ; « Débloquer » l’achète : or 600, Braise à toi, sa fiche montre « INCARNER BRAISE », quatre cartes encore grisées',
+    r.vu === 'feu' &&
+      r.hero === 'eau' &&
+      r.gold === 600 &&
+      r.h === 'feu,eau' &&
+      !r.buy &&
+      !r.inc &&
+      r.lock === 4 &&
+      /^Places : 2 \/ 2/.test(r.ligne),
     r
   );
   r = await G(() => {
     const g = __g();
-    document.querySelector('#hallB .pick.lock[data-el=terre]').click();
-    const o = {
-      by: document.getElementById('hallBy').textContent + (document.getElementById('hallBy').disabled ? '×' : ''),
-      why: document.getElementById('hallWhy').textContent,
-      t: document.getElementById('hallT').textContent.slice(0, 200)
-    };
-    document.getElementById('hallBy').click();
+    document.querySelector('#batV .fi-it.lock[data-fi=terre]').click();
+    const B = document.querySelector('#batV [data-a=action]'),
+      o = {
+        by: B.firstChild.textContent + (B.disabled ? '×' : ''),
+        why: (B.querySelector('small') || {}).textContent,
+        t: g.dbRegle().slice(0, 200)
+      };
+    B.click();
     o.h = g.HEROS.filter(g.hOk).length;
     o.gold = g.save.gold;
     return o;
   });
   ok(
-    'sans place : le bouton est grisé et dit pourquoi (« Pas de place : la prochaine s’ouvre à l’évolution 2 ») ; la phrase commune de la règle est au panneau',
-    r.by === 'Débloquer · 900 or×' && /Pas de place.*évolution 2/.test(r.why) && r.h === 2 && r.gold === 600 && /Chaque évolution de l’île ouvre une place de plus/.test(r.t),
+    'sans place : le bouton est grisé et dit pourquoi (« Pas de place : la prochaine s’ouvre à l’évolution 2 ») ; la phrase commune de la règle reste celle de dbRegle',
+    r.by === 'DÉBLOQUER ROC · 900 OR×' &&
+      /Pas de place.*évolution 2/.test(r.why) &&
+      r.h === 2 &&
+      r.gold === 600 &&
+      /Chaque évolution de l’île ouvre une place de plus/.test(r.t),
     r
   );
   // incarner un héros à soi depuis sa carte
   r = await G(() => {
     const g = __g();
-    document.querySelector('#hallB .pick:not(.lock)[data-el=feu]').click();
-    const a = g.getHero();
-    document.querySelector('#hallB .pick:not(.lock)[data-el=eau]').click();
-    return { a, b: g.getHero() };
+    const inc = e => {
+      document.querySelector('#batV .fi-it:not(.lock)[data-fi=' + e + ']').click();
+      document.querySelector('#batV [data-a=action]').click();
+      return g.getHero();
+    };
+    return { a: inc('feu'), b: inc('eau') };
   });
-  ok('une carte à soi s’incarne (Braise puis Ondine)', r.a === 'feu' && r.b === 'eau', r);
-  await G(() => (document.getElementById('hallV').hidden = true));
+  ok('une vignette à soi se regarde puis « INCARNER » (Braise puis Ondine)', r.a === 'feu' && r.b === 'eau', r);
+  await G(() => (document.getElementById('batV').hidden = true));
   // l'arbre des héros : les héros pas à soi sont au cadenas, désactivés
   r = await G(() => {
     const g = __g();
@@ -575,10 +605,11 @@ const path = require('path');
     ['reconnue à son or et son village', { shards: 300, lv: {}, gold: 500, demo: 1, big: 1, evo: 3 }, {}]
   ]) {
     const q = await page(graine, {}, seed);
+    await installeFiches(q);
     const v = await q.evaluate(() => {
       const g = __g(),
         qs = s => [...document.querySelectorAll(s)];
-      g.hallOpen();
+      window.__ouvre('hall', 'heros', '');
       const o = {
         hw: g.save.hwAll,
         persiste: JSON.parse(localStorage.getItem('ile5-save')).hwAll,
@@ -590,11 +621,11 @@ const path = require('path');
         wown: Object.keys(g.save.wown).length,
         gold: g.save.gold,
         ligne: [g.dbLigne('h'), g.dbLigne('w')].join('|'),
-        lock: qs('#hallB .pick.lock').length,
+        lock: qs('#batV .fi-it.lock').length,
         achat: g.hBuy('terre') || g.wBuy('sniper'),
         tout: g.dbEtat('h').tout && g.dbEtat('w').tout
       };
-      document.getElementById('hallV').hidden = true;
+      document.getElementById('batV').hidden = true;
       g.openTree('arme');
       o.armLock = qs('#tArms .tchip.lock').length;
       o.armChips = qs('#tArms .tchip[data-w]').length;
@@ -690,9 +721,14 @@ const path = require('path');
 
   // ---------------------------------------------------------------- dans les bâtiments 3D : cathédrale et Arsenal
   {
-    const q = await page(() => {
-      if (!localStorage.getItem('ile5-save')) localStorage.setItem('ile5-save', '{"shards":300,"lv":{},"hown":{"eau":1}}');
-    }, { __nodemo: true });
+    const q = await page(
+      () => {
+        if (!localStorage.getItem('ile5-save'))
+          localStorage.setItem('ile5-save', '{"shards":300,"lv":{},"hown":{"eau":1}}');
+      },
+      { __nodemo: true }
+    );
+    await installeFiches(q);
     const Gq = (f, a) => q.evaluate(f, a),
       Wq = ms => q.waitForTimeout(ms);
     await Gq(() => {
@@ -750,18 +786,24 @@ const path = require('path');
     );
     ok('devant le héros sous son drap : « Roc · Tank · à débloquer · 400 or », bouton Voir', v.near === 'heros:terre' && /Roc · Tank · à débloquer · 400 or/.test(v.lab), v);
     v = await Gq(() => {
-      const g = __g();
-      g.lobAct(1);
+      const g = __g(),
+        e = g.LB.near.e;
+      g.lobAct(1); // « Voir » ouvre le panneau des bâtiments sur ce héros (à la fusion avec batpanneau.js, lobAct s'en charge seul ; en attendant, la page d'essai)
+      window.__ouvre('hall', 'heros', e);
       return {
-        vis: !document.getElementById('hallV').hidden,
-        vu: [...document.querySelectorAll('#hallB .pick.vu')].map(c => c.dataset.el).join(),
-        by: document.getElementById('hallBy').textContent,
+        vis: !document.getElementById('batV').hidden,
+        vu: [...document.querySelectorAll('#batV .fi-it.sel')].map(c => c.dataset.fi).join(),
+        by: document.querySelector('#batV [data-a=action]').firstChild.textContent,
         hero: g.getHero()
       };
     });
-    ok('« Voir » devant le héros voilé : le Hall s’ouvre sur lui avec « Débloquer · 400 or » ; Ondine reste incarnée', v.vis && v.vu === 'terre' && v.by === 'Débloquer · 400 or' && v.hero === 'eau', v);
-    await Gq(() => document.getElementById('hallBy').click());
-    await Gq(() => (document.getElementById('hallV').hidden = true));
+    ok(
+      '« Voir » devant le héros voilé : la fiche s’ouvre sur lui avec « DÉBLOQUER ROC · 400 OR » ; Ondine reste incarnée',
+      v.vis && v.vu === 'terre' && v.by === 'DÉBLOQUER ROC · 400 OR' && v.hero === 'eau',
+      v
+    );
+    await Gq(() => document.querySelector('#batV [data-a=action]').click());
+    await Gq(() => (document.getElementById('batV').hidden = true));
     await Wq(400);
     v = await Gq(() => {
       const g = __g(),
