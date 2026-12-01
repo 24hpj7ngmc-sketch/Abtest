@@ -5,6 +5,7 @@
 //   usage : ./mktest.sh puis node tests/runelem.js (≈ 40 s)
 const { chromium } = require('playwright');
 const path = require('path');
+const { installeFiches } = require('./fichesshim.js');
 (async () => {
   const b = await chromium.launch({
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
@@ -33,6 +34,7 @@ const path = require('path');
     return p;
   };
   const p = await page();
+  await installeFiches(p);
   const G = (f, a) => p.evaluate(f, a),
     W = ms => p.waitForTimeout(ms);
 
@@ -66,27 +68,32 @@ const path = require('path');
     r.a === 'neutre' && r.b === 'neutre' && r.c === 'neutre' && r.d === 'neutre' && r.hel === '{}' && !r.wel,
     r
   );
-  // le Hall des héros : la rangée « Son élément » montre l'origine et cinq pastilles scellées ; en toucher une ne change rien
+  // le Hall des éléments, page Héros (lobby/fiches.js) : la bulle d'éléments de Roc montre Neutre porté et les six éléments pas achetés (pointillés) ; en toucher un ne fait qu'un aperçu
   r = await G(async () => {
     const g = __g();
-    g.hallOpen('terre');
-    const row = document.getElementById('hallEl'),
+    window.__ouvre('elem', 'heros', 'terre');
+    const V = document.getElementById('batV'),
       o = {
-        libres: [...row.querySelectorAll('.tchip[data-hel]')].map(b => b.dataset.hel).join(),
-        lock: row.querySelectorAll('.tchip.lock').length,
-        cad: row.querySelectorAll('.tchip.lock svg').length,
-        mot: (row.querySelector('.elk') || {}).textContent || ''
+        libres: [...V.querySelectorAll('.fi-ch:not(.lock)')].map(b => b.dataset.ap).join(),
+        lock: V.querySelectorAll('.fi-ch.lock').length,
+        titre: V.querySelector('.fi-els h3').textContent
       };
-    row.querySelector('.tchip.lock[data-lock="eau"]').click();
+    V.querySelector('.fi-ch.lock[data-ap="eau"]').click();
     await new Promise(f => setTimeout(f, 100));
-    o.toast = document.getElementById('toast').textContent;
+    o.ap = V.querySelector('.fi-ch.ap').dataset.ap;
+    o.bouton = V.querySelector('[data-a=action]').firstChild.textContent;
     o.el = g.elH('terre');
-    document.getElementById('hallV').hidden = true;
+    V.hidden = true;
     return o;
   });
   ok(
-    'Hall des héros (Roc) : seul Neutre se choisit, six pastilles grisées à cadenas, « Hall des éléments » ; la toucher le dit',
-    r.libres === 'neutre' && r.lock === 6 && r.cad === 6 && /Hall des éléments/.test(r.mot) && /Eau : pas encore acheté pour Roc.*Hall des éléments/.test(r.toast) && r.el === 'neutre',
+    'Hall des éléments (Roc) : seul Neutre est choisi, six pastilles pas achetées ; toucher Eau n’en fait qu’un aperçu (« ACHETER EAU POUR ROC »), rien n’est porté',
+    r.libres === 'neutre' &&
+      r.lock === 6 &&
+      /Roc/.test(r.titre) &&
+      r.ap === 'eau' &&
+      /^ACHETER EAU POUR ROC · \d+ OR$/.test(r.bouton) &&
+      r.el === 'neutre',
     r
   );
   // la salle d'armes : l'arbre d'élément, sa rangée « Son élément » : seul Neutre (rien d'acheté pour cette arme)
@@ -135,9 +142,9 @@ const path = require('path');
     o.hf = g.elH('feu');
     o.ht = g.elH('terre');
     o.wp = g.wEl('pistolet', 'vent');
-    g.hallOpen('bois');
-    o.hall = [...document.querySelectorAll('#hallEl .tchip[data-hel]')].map(b => b.dataset.hel).join();
-    document.getElementById('hallV').hidden = true;
+    window.__ouvre('elem', 'heros', 'bois');
+    o.hall = [...document.querySelectorAll('#batV .fi-ch:not(.lock)')].map(b => b.dataset.ap).join();
+    document.getElementById('batV').hidden = true;
     o.ouv = g.elOuverts('vent').join();
     return o;
   });
@@ -165,18 +172,20 @@ const path = require('path');
     g.save.gold = 99999;
     g.save.evo = 6;
     o.max = g.elemBuy('eau');
-    g.elemOpen('eau');
-    const V = document.getElementById('elemV');
+    window.__ouvre('elem', 'heros', 'eau'); // la maîtrise se lit dans la ligne de l'élément regardé (aperçu), un seul toucher sur son prix
+    const V = document.getElementById('batV');
     o.vis = !V.hidden;
-    o.rows = V.querySelectorAll('.erow').length;
-    o.vu = (V.querySelector('.erow.vu') || {}).dataset;
-    o.vu = o.vu && o.vu.k;
-    o.btn = [...V.querySelectorAll('.erow button')].map(b => b.textContent + (b.disabled ? '×' : '')).join('|');
-    o.dots = V.querySelectorAll('.erow[data-k="eau"] .mdots i.on').length;
-    V.querySelector('.erow[data-k="feu"] button').click();
+    V.querySelector('.fi-ch[data-ap="eau"]').click();
+    o.rows = V.querySelectorAll('.fi-mai').length;
+    o.vu = V.querySelector('.fi-ch.ap').dataset.ap;
+    o.btn = V.querySelector('.fi-mai button').textContent + (V.querySelector('.fi-mai button').disabled ? '×' : '');
+    V.querySelector('.fi-ch[data-ap="feu"]').click();
+    o.btn +=
+      '|' + V.querySelector('.fi-mai button').textContent + (V.querySelector('.fi-mai button').disabled ? '×' : '');
+    V.querySelector('.fi-mai button').click();
     o.feu = g.save.ma.feu;
     o.gold2 = 99999 - g.save.gold;
-    document.getElementById('elemX').click();
+    V.hidden = true;
     o.ferme = V.hidden;
     g.save.ma.eau = 2;
     g.save.ma.feu = 0;
@@ -188,8 +197,14 @@ const path = require('path');
     r
   );
   ok(
-    'panneau : six éléments, celui de l’autel surligné, dix pastilles, Maximum / Maîtrise 1 · 300 or ; le bouton monte la maîtrise',
-    r.vis && r.rows === 6 && r.vu === 'eau' && /^Maximum×\|Maîtrise 1 · 300 or\|/.test(r.btn) && r.dots === 10 && r.feu === 1 && r.gold2 === 300 && r.ferme,
+    'fiche : la maîtrise de l’élément regardé en une ligne, « Maximum » grisé à 10 et « 300 or › » pour Feu ; le prix monte la maîtrise en un toucher',
+    r.vis &&
+      r.rows === 1 &&
+      r.vu === 'eau' &&
+      /^Maximum×\|300 or ›$/.test(r.btn) &&
+      r.feu === 1 &&
+      r.gold2 === 300 &&
+      r.ferme,
     r
   );
 
@@ -395,10 +410,10 @@ const path = require('path');
     await new Promise(f => setTimeout(f, 300));
     const B = g.save.vil.find(B => B.t === 'elem'),
       u = g.vilV.get(B.id).userData.elem;
-    return { vis: !document.getElementById('elemV').hidden, vu: g.getElemVu(), row: (document.querySelector('#elemB .erow.vu') || {}).dataset.k, glow: u.glow.visible, vuG: u.vu };
+    return { vis: !document.getElementById('batV').hidden, vu: g.getElemVu(), row: (document.querySelector('#batV .bp-r.vu') || {dataset:{}}).dataset.k, page: g.PORTAILMENU.actif(document.getElementById('batV')), glow: u.glow.visible, vuG: u.vu };
   });
-  ok('Action devant l’autel ouvre le panneau sur la Nature (ligne surlignée), lueur sur l’autel', r.vis && r.vu === 'bois' && r.row === 'bois' && r.glow && r.vuG === 'bois', r);
-  await G(() => document.getElementById('elemX').click());
+  ok('Action devant l’autel ouvre le panneau du Hall des éléments à la page Maîtrise, sur la Nature (ligne surlignée), lueur sur l’autel', r.vis && r.page === 'maitrise' && r.vu === 'bois' && r.row === 'bois' && r.glow && r.vuG === 'bois', r);
+  await G(() => __g().batFermer());
   await pose(vers(4, 2.3), vers(4, 3.7), true);
   await W(500);
   r = await etiq();
@@ -410,9 +425,9 @@ const path = require('path');
   const porte = r;
   await G(() => __g().lobAct(1));
   await W(300);
-  r = await G(() => ({ vis: !document.getElementById('elemV').hidden, vu: __g().getElemVu() }));
-  ok('à la porte : « Hall des éléments · 0 élément acheté », Action ouvre le panneau (rien de surligné)', porte.k === 'elem' && /^Hall des éléments · 0 élément acheté$/.test(porte.lab) && r.vis && r.vu === null, [porte, r]);
-  await G(() => document.getElementById('elemX').click());
+  r = await G(() => ({ vis: !document.getElementById('batV').hidden, vu: __g().getElemVu(), page: __g().PORTAILMENU.actif(document.getElementById('batV')) }));
+  ok('à la porte : « Hall des éléments · 0 élément acheté », Action ouvre l’accueil du panneau (rien de surligné)', porte.k === 'elem' && /^Hall des éléments · 0 élément acheté$/.test(porte.lab) && r.vis && r.vu === null && r.page === '', [porte, r]);
+  await G(() => __g().batFermer());
 
   // ---- les autels suivent la maîtrise : le modèle exposé est refait quand un niveau change (et seulement alors)
   r = await G(() => {

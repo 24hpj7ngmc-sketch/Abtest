@@ -297,7 +297,7 @@ function lobAct(n) {
     else portailOpen('ile');
   } else if (N.k === 'hall') hallOpen();
   else if (N.k === 'heros') hallOpen(N.e);
-  else if (N.k === 'armes') openTree('arme');
+  else if (N.k === 'armes') batOuvrir('armes', '', { B: N.B });
   else if (N.k === 'vitrine') armesVoir(N.w);
   else if (N.k === 'piece') lootOpen(N.p);
   else if (N.k === 'chez') homeOpen(N.ch);
@@ -315,7 +315,7 @@ function lobAct(n) {
     if (VISIT.on && !crewBatit()) {
       toast(CREW.on ? CREWNO : VISITNO);
       toastT = 3.5;
-    } else upOpen(N.B);
+    } else batOuvrir('mine', '', { B: N.B });
   }
 }
 // les boutons du lobby répondent dès que le doigt se pose (même avec l'autre pouce sur le joystick) ; le « clic » qui suit ne doit pas traverser vers le panneau qui vient de s'ouvrir

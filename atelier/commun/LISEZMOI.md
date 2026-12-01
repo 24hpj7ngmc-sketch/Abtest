@@ -64,6 +64,14 @@ Le menu commun des deux portails (L'Île des Cinq, Dernier Toit), collé par `sr
 - `PORTAILMENU.chargement({ titre, image, couleur, ligne, astuce })` montre l'écran de chargement ; `chargementFin(vite)` le retire (au « prêt » du jeu ; `vite` = tout de suite) ; `charge()` dit s'il est là.
 - Le CSS est injecté (`#pm-css`) ; compact sous 400 px et 360 px de haut (le vrai iPhone en paysage fait 844 × 390). Tests : `tests/runpanneau.js`, captures `node tests/shotportail.js` (dans `shots/`, non suivi).
 
+## Le panneau des bâtiments (même module, prochaine version)
+`PORTAILMENU` sert aussi aux panneaux des bâtiments et aux autres fenêtres du lobby (commande `claude/prompt-batiments.md`). Options en plus, toutes facultatives (un portail qui ne les donne pas ne change pas) :
+- en-tête : `niveau` (« niv. 3 », pastille après le titre), `monnaies [{ texte, couleur }]` (pastilles avant ✕, sur l'accueil et sur les pages ; une page peut donner les siennes : `pages[id].monnaies`) ; `largeur` (px, la carte de l'accueil), `largeurLab` (px, la colonne des noms de lignes) ;
+- `jouer: null` (ou `false`) : pas de JOUER ;
+- lignes : `amel` (la ligne « Améliorer », dorée), `prix { texte, fait, desactive }` (le prix doré à droite : 1 toucher = `fait()`, sans page ; la ligne devient un `div` qui se touche), `fait` (une ligne sans page qui agit) ; une ligne sans page, ni `fait` ni `fixe` n'a pas de « › » ;
+- pages : `largeur` (px), `haut(span)` (remplit une place dans l'en-tête, après le titre : des onglets), `action` (objet ou fonction qui le rend, `null` = aucun bouton) = le bouton doré de la page `{ texte, sous, desactive, raison (dite dans le bouton quand il est grisé), fait, id, second: { texte, fait, desactive } }` (bouton plus discret à droite, ex. « Incarnée ✓ ») ; une page sans `action` garde JOUER (portails).
+- Tests : `[data-a=action]`, `[data-a=second]`, `.pm-l [data-a=prix]`.
+
 # L'écran de fin commun (`fin.js`, variable `FIN`)
 
 Squelette (1er déc. 2026), maquettes validées par Frédéric (`portail-fa` à `portail-fe`). Il remplace `#end` de L'Île et `#endV` de Dernier Toit.

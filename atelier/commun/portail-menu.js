@@ -122,7 +122,22 @@ const PORTAILMENU = (() => {
 .pm-charge .pm-barre span{display:block;width:8%;height:100%;background:var(--gold,#ffcf5a);border-radius:999px;animation:pmBarre 10s cubic-bezier(.1,.6,.3,1) forwards}
 .pm-charge.fini .pm-barre span{animation:none;width:100%;transition:width .15s}
 .pm-charge .pm-ca{color:var(--mute,#a2c0c7);font-size:13px;max-width:520px}
-@keyframes pmBarre{from{width:8%}to{width:92%}}`;
+@keyframes pmBarre{from{width:8%}to{width:92%}}
+.pm-niv{flex:none;border:1px solid var(--line,rgba(170,225,235,.24));border-radius:999px;padding:3px 10px;font:700 12px var(--display,system-ui);color:var(--mute,#a2c0c7);white-space:nowrap}
+.pm-mon{flex:none;border:1px solid var(--c,#ffcf5a);color:var(--c,#ffcf5a);border-radius:999px;padding:5px 11px;font:700 13px var(--display,system-ui);white-space:nowrap}
+.pm-hx{display:flex;align-items:center;gap:8px;min-width:0;flex:none}
+.pm-l .pm-lab{width:var(--pm-lab,58px)}
+.pm-l.amel{border-color:rgba(255,207,90,.45);background:rgba(255,207,90,.06)}
+.pm-l.sans i{visibility:hidden}
+.pm-prix{flex:none;min-height:40px;padding:6px 6px;border:0;border-radius:8px;background:none;color:var(--gold,#ffcf5a);font:800 15px var(--display,system-ui);white-space:nowrap}
+.pm-prix:active{background:rgba(255,207,90,.14)}
+.pm-prix[disabled]{opacity:.45}
+.pm-bts{display:flex;gap:8px;flex:none;width:100%}
+.pm-bts .pm-jouer{flex:2;width:auto}
+.pm-bt2{flex:1;min-height:44px;padding:4px 10px;border:1px solid var(--line,rgba(170,225,235,.24));border-radius:10px;background:transparent;color:var(--fg,#ecf7f8);font:700 14px var(--display,system-ui)}
+.pm-bt2[disabled]{opacity:.7}
+.pm-jouer.pm-act{font-size:16px}
+@media (max-height:400px){.pm-bt2{min-height:40px}}`;
   const esc = s =>
     String(s == null ? '' : s).replace(
       /[&<>"']/g,
@@ -142,11 +157,18 @@ const PORTAILMENU = (() => {
   // l'en-tête : l'accueil (titre, version ou les potes du salon, « ? », ✕) ou une page (« ‹ Retour », titre, ✕)
   function haut(o, id) {
     const ids = o.ids || {};
-    if (id)
+    // (bâtiments) les monnaies utiles en haut à droite : [{ texte, couleur }] ; une page peut avoir les siennes
+    const mon = M =>
+      (Array.isArray(M) ? M : [])
+        .map(m => `<span class="pm-mon" style="--c:${couleurSure(m.couleur || '#ffcf5a')}">${esc(m.texte)}</span>`)
+        .join('');
+    if (id) {
+      const P = o.pages[id];
       return (
         `<div class="pm-haut"><button class="pm-retour" data-a="retour" type="button">‹ Retour</button>` +
-        `<h1 class="pm-titre">${esc(o.pages[id].titre)}</h1><span class="pm-esp"></span>${rond('close', '✕', ids.fermer, 'Fermer')}</div>`
+        `<h1 class="pm-titre">${esc(P.titre)}</h1>${P.haut ? '<span class="pm-hx"></span>' : ''}<span class="pm-esp"></span>${mon(P.monnaies || o.monnaies)}${rond('close', '✕', ids.fermer, 'Fermer')}</div>`
       );
+    }
     const P = Array.isArray(o.potes) ? o.potes : [];
     const potes = P.slice(0, 3)
       .map(
@@ -166,9 +188,11 @@ const PORTAILMENU = (() => {
       .join('');
     return (
       `<div class="pm-haut"><h1 class="pm-titre">${esc(o.titre)}</h1>` +
+      (o.niveau ? `<span class="pm-niv">${esc(o.niveau)}</span>` : '') +
       (P.length
         ? `<div class="pm-potes">${potes}${P.length > 3 ? `<span class="pm-plus">+${P.length - 3}</span>` : ''}</div>`
         : (o.version ? `<span class="pm-ver">${esc(o.version)}</span>` : '') + '<span class="pm-esp"></span>') +
+      mon(o.monnaies) +
       (o.pages && o.pages.aide ? rond('aide', '?', ids.aide, 'Comment jouer') : '') +
       rond('close', '✕', ids.fermer, 'Fermer') +
       `</div>` +
@@ -176,14 +200,40 @@ const PORTAILMENU = (() => {
     );
   }
   // une ligne de l'accueil : { id, nom, image (html fait par le lobby), titre, sous, or, grise, fixe }
-  function ligne(l) {
-    return (
-      `<button class="pm-l${l.or ? ' or' : ''}${l.grise ? ' grise' : ''}${l.fixe ? ' fixe' : ''}" type="button" data-p="${esc(l.id)}"${l.fixe ? ' data-fixe="1"' : ''}>` +
-      `<span class="pm-lab">${esc(l.nom)}</span><span class="pm-val">${l.image || ''}<span class="pm-t"><b>${esc(l.titre)}</b>${
-        l.sous ? `<small>${esc(l.sous)}</small>` : ''
-      }</span></span><i>›</i></button>`
-    );
+  // (bâtiments) et : amel (la ligne « Améliorer », dorée), prix { texte, fait, desactive } (le prix doré à droite : 1 toucher = acheter, sans page),
+  // fait (une ligne sans page qui fait quelque chose). Une ligne sans page, sans fait ni fixe n'a pas de « › ».
+  function ligne(l, o) {
+    const page = !!(o.pages && o.pages[l.id]),
+      cl =
+        'pm-l' +
+        (l.or ? ' or' : '') +
+        (l.grise ? ' grise' : '') +
+        (l.fixe ? ' fixe' : '') +
+        (l.amel ? ' amel' : '') +
+        (page || l.fait || l.fixe ? '' : ' sans'),
+      dedans =
+        `<span class="pm-lab">${esc(l.nom)}</span><span class="pm-val">${l.image || ''}<span class="pm-t"><b>${esc(l.titre)}</b>${
+          l.sous ? `<small>${esc(l.sous)}</small>` : ''
+        }</span></span>` +
+        (l.prix
+          ? `<button class="pm-prix" type="button" data-a="prix"${l.prix.desactive ? ' disabled' : ''}>${esc(l.prix.texte)}</button>`
+          : '') +
+        '<i>›</i>';
+    // un bouton ne peut pas en contenir un autre : avec un prix, la ligne est un div qui se touche
+    return l.prix
+      ? `<div class="${cl}" role="button" tabindex="0" data-p="${esc(l.id)}"${l.fixe ? ' data-fixe="1"' : ''}>${dedans}</div>`
+      : `<button class="${cl}" type="button" data-p="${esc(l.id)}"${l.fixe ? ' data-fixe="1"' : ''}>${dedans}</button>`;
   }
+  // (bâtiments) le bouton doré d'une page : { texte, sous, desactive, raison, fait, id, second: { texte, fait, desactive } }
+  const actionHtml = a => {
+    if (!a) return '';
+    const b =
+      `<button class="pm-jouer pm-act" type="button" data-a="action"${a.id ? ` id="${esc(a.id)}"` : ''}${a.desactive ? ' disabled' : ''}>` +
+      `${esc(a.texte)}${a.sous || (a.desactive && a.raison) ? `<small>${esc(a.desactive && a.raison ? a.raison : a.sous)}</small>` : ''}</button>`;
+    return a.second
+      ? `<div class="pm-bts">${b}<button class="pm-bt2" type="button" data-a="second"${a.second.desactive ? ' disabled' : ''}>${esc(a.second.texte)}</button></div>`
+      : b;
+  };
   const jouerHtml = o => {
     const j = o.jouer || {};
     return `<button class="pm-jouer" type="button" data-a="jouer"${(o.ids || {}).jouer ? ` id="${esc(o.ids.jouer)}"` : ''}${
@@ -195,16 +245,27 @@ const PORTAILMENU = (() => {
     const c = document.createElement('div');
     c.className = 'pm-carte ' + (id ? 'pm-page' : 'pm-accueil');
     c.dataset.pm = id || 'accueil';
+    // (bâtiments) o.jouer null ou false : pas de JOUER ; une page qui a `action` (objet, fonction, ou null pour rien) a son bouton doré à elle
+    const P = id ? o.pages[id] : null,
+      act = P && 'action' in P ? (typeof P.action === 'function' ? P.action() : P.action) : undefined,
+      bas = act !== undefined ? actionHtml(act) : o.jouer === null || o.jouer === false ? '' : jouerHtml(o),
+      larg = (P && P.largeur) || (!id && o.largeur);
+    if (larg) c.style.setProperty('--pm-l', Math.round(+larg) + 'px');
+    if (o.largeurLab) c.style.setProperty('--pm-lab', Math.round(+o.largeurLab) + 'px');
     if (id) {
-      c.innerHTML = haut(o, id) + '<div class="pm-corps"></div>' + jouerHtml(o);
+      c.innerHTML = haut(o, id) + '<div class="pm-corps"></div>' + bas;
       const corps = c.querySelector('.pm-corps');
       corps.dataset.page = id;
-      o.pages[id].corps(corps);
+      if (P.haut) P.haut(c.querySelector('.pm-hx'));
+      P.corps(corps);
     } else {
       c.innerHTML =
         haut(o, '') +
-        `<div class="pm-lignes">${(o.lignes || []).filter(Boolean).map(ligne).join('')}</div>` +
-        jouerHtml(o);
+        `<div class="pm-lignes">${(o.lignes || [])
+          .filter(Boolean)
+          .map(l => ligne(l, o))
+          .join('')}</div>` +
+        bas;
     }
     c.querySelectorAll('[data-a=close]').forEach(
       b =>
@@ -217,16 +278,44 @@ const PORTAILMENU = (() => {
     if (r) r.onclick = () => aller(el, '');
     const q = c.querySelector('[data-a=aide]');
     if (q) q.onclick = () => aller(el, 'aide');
+    const laLigne = id => (o.lignes || []).find(l => l && l.id === id);
     c.querySelectorAll('.pm-l[data-p]').forEach(
       b =>
         (b.onclick = () => {
-          if (b.dataset.fixe) {
+          const l = laLigne(b.dataset.p);
+          if (b.dataset.fixe || !(o.pages && o.pages[b.dataset.p])) {
             if (o.tic) o.tic();
+            if (!b.dataset.fixe && l && l.fait) l.fait();
             return;
           }
           aller(el, b.dataset.p);
         })
     );
+    c.querySelectorAll('.pm-l [data-a=prix]').forEach(
+      b =>
+        (b.onclick = e => {
+          e.stopPropagation();
+          const l = laLigne(b.closest('.pm-l').dataset.p);
+          if (!b.disabled && l && l.prix && l.prix.fait) l.prix.fait();
+        })
+    );
+    const ac = c.querySelector('[data-a=action]'),
+      se = c.querySelector('[data-a=second]');
+    if (ac)
+      ac.onclick = () => {
+        if (act && act.fait && !ac.disabled) {
+          ac.classList.add('pm-enfonce');
+          if (o.tic) o.tic();
+          act.fait();
+        }
+      };
+    if (se)
+      se.onclick = () => {
+        if (act && act.second && act.second.fait && !se.disabled) {
+          if (o.tic) o.tic();
+          act.second.fait();
+        }
+      };
     const j = c.querySelector('[data-a=jouer]');
     if (j)
       j.onclick = () => {

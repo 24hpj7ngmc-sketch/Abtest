@@ -78,7 +78,7 @@ function mineVoir(N) {
   if (VISIT.on && !crewBatit()) {
     toast(CREW.on ? CREWNO : VISITNO);
     toastT = 3.5;
-  } else upOpen(N.B);
+  } else batOuvrir('mine', '', { B: N.B });
 }
 // l'étiquette du wagonnet (ce qu'il contient : sa propre réserve) et du grand filon (le niveau de la mine, ce qu'elle rapporte)
 function mineLab(N) {
@@ -112,12 +112,9 @@ function hvSync() {
     if (tx) lobText(h, tx[0], tx[1], '#ffcf5a');
   }
 }
-let upB = null;
+// l'amélioration d'un bâtiment : la page « Améliorer » du panneau commun (lobby/batpanneau.js)
 function upOpen(B) {
-  upB = B;
-  $('upV').hidden = false;
-  SND.play('tick');
-  upDraw();
+  batOuvrir(B.t, 'amel', { B });
 }
 function vilRe(B) {
   const old = vilV.get(B.id);
@@ -133,63 +130,72 @@ function vilRe(B) {
 // l'or de qui paie : sur une île de crew (la sienne comprise), la caisse d'abord puis sa bourse ; mais la Maison d'un membre se paie avec son or à lui (B.o)
 const upOr = B => (crewIci() && !B.o ? CREW.caisse + save.gold : save.gold),
   upHall = () => (CREW.on ? lvOf(save.vil.find(o => o.t === 'hall') || { t: 'hall' }) : bLv('hall'));
-function upDraw() {
-  const B = upB,
-    C = CAT[B.t],
+// l'état de l'amélioration d'un bâtiment : niveau, maximum, prix, la condition (cond : { ok, texte }) et pourquoi on ne peut pas (why, vide : on peut)
+function upEtat(B) {
+  const C = CAT[B.t],
     l = lvOf(B),
-    D = UPD[B.t],
     mx = l >= (C.mx || 3),
     c = UPC[l + 1],
     lag = B.t === 'hall' ? save.vil.filter(o => o !== B && !o.o && CAT[o.t].up && lvOf(o) < l) : [],
-    why = mx
-      ? ''
-      : save.dev
-        ? ''
-        : B.t === 'hall' && lag.length
-          ? "Monte d'abord tout le village au niveau " + l + ' : ' + [...new Set(lag.map(o => CAT[o.t].n))].join(', ')
-          : B.t !== 'hall' && l >= upHall()
-            ? "Fais d'abord évoluer le Hall des héros (niveau " + (l + 1) + ')'
-            : upOr(B) < c && !save.dev
-              ? 'Il te manque ' + (c - upOr(B)) + ' or'
-              : '';
-  $('upT').textContent = C.n + ' · niveau ' + l;
-  $('upB').innerHTML =
-    `<div class="srow"><span><b>${D[0]}</b><small>Niveau ${l} : ${D[1](l)}${mx ? ' (maximum)' : ' → niveau ' + (l + 1) + ' : ' + D[1](l + 1)}</small></span><button class="solid" id="upGo"${mx || why ? ' disabled' : ''}>${mx ? 'Maximum' : save.dev ? 'Améliorer' : c + ' or'}</button></div>` +
-    (() => {
-      const H = HV[B.t];
-      if (!H) return '';
-      const s = save.hv.s[B.t] || 0;
-      return H.it
-        ? `<div class="srow"><span><b>${H.n}</b><small>${H.t(H.v(l))} à ta prochaine partie. Prête toutes les deux parties, ou en ${HVI} h. ${s >= 1 ? (hvHeld(B.t) ? 'Prête, mais tu en emportes déjà une.' : 'Prête : passe devant le bâtiment.') : 'En préparation : ' + Math.round(s * 100) + ' %.'}</small></span></div>`
-        : `<div class="srow"><span><b>Récolte</b><small>+${H.per(l)} ${H.u} à chaque partie terminée, et un peu avec le temps. En réserve : ${Math.floor(s)} sur ${hvCap(B.t, l)}. On ramasse en passant devant.</small></span></div>`;
-    })() +
-    `<p>${mx ? 'Ce bâtiment est à son niveau maximum.' : why || (B.t === 'hall' ? "La cathédrale s'embellit" : B.t === 'armes' ? "L'Arsenal s'embellit" : B.t === 'musee' ? "Le Musée s'embellit" : B.t === 'maison' ? "La Maison s'embellit" : B.t === 'taverne' ? "La Taverne s'embellit" : B.t === 'marchand' ? "La boutique du Marchand s'embellit" : B.t === 'mine' ? "La Mine d'étoiles s'embellit" : B.t === 'elem' ? "Le Hall des éléments s'embellit" : "Le bâtiment s'agrandit") + '. +20 renom.'}</p>`;
-  if (!mx && !why)
-    $('upGo').onclick = () => {
-      if (!save.dev) {
-        if (!B.o) lobPay(-c, CAT[B.t].n + ' ' + (l + 1));
-        else save.gold -= c;
+    cond = mx
+      ? null
+      : B.t === 'hall'
+        ? lag.length
+          ? {
+              ok: false,
+              texte:
+                "Monte d'abord tout le village au niveau " +
+                l +
+                ' : ' +
+                [...new Set(lag.map(o => CAT[o.t].n))].join(', ')
+            }
+          : { ok: true, texte: 'Tout le village est au niveau ' + l }
+        : l >= upHall()
+          ? { ok: false, texte: "Fais d'abord évoluer le Hall des héros (niveau " + (l + 1) + ')' }
+          : { ok: true, texte: 'Le Hall est au niveau ' + upHall() },
+    why = mx || save.dev ? '' : !cond.ok ? cond.texte : upOr(B) < c ? 'Il te manque ' + (c - upOr(B)) + ' or' : '';
+  return { C, l, mx, c, cond, why };
+}
+// la récolte ou le préparatif d'un bâtiment, en deux phrases : { t (pour la page Améliorer), s (la ligne Récolte de la Mine) } ; rien s'il n'en a pas
+function upRecolte(B) {
+  const H = HV[B.t];
+  if (!H) return null;
+  const l = lvOf(B),
+    s = save.hv.s[B.t] || 0;
+  return H.it
+    ? {
+        t: `${H.n} : ${H.t(H.v(l))} à ta prochaine partie. Prête toutes les deux parties, ou en ${HVI} h. ${s >= 1 ? (hvHeld(B.t) ? 'Prête, mais tu en emportes déjà une.' : 'Prête : passe devant le bâtiment.') : 'En préparation : ' + Math.round(s * 100) + ' %.'}`,
+        s: ''
       }
-      B.l = l + 1;
-      vilRe(B);
-      if (CREW.on && B.t === 'hall') crewEvo(B.l);
-      if (CREW.on && B.o) crewMaisonMaj(B);
-      persist();
-      SND.play(B.t === 'hall' ? 'win' : 'pure');
-      if (B.t === 'hall') {
-        {
-          const nw = CATK.filter(k => CAT[k].lv === B.l).map(k => CAT[k].n);
-          toast(
-            'ÉVOLUTION ' +
-              B.l +
-              " : l'île s'agrandit, le relief monte" +
-              (nw.length ? ' · nouveau : ' + nw.join(', ') : '')
-          );
-          toastT = 6;
-        }
-        $('upV').hidden = true;
-      } else toast(C.n + ' : niveau ' + B.l);
-      lobSync();
-      if (B.t !== 'hall') upDraw();
-    };
+    : {
+        t: `Récolte : +${H.per(l)} ${H.u} à chaque partie terminée, et un peu avec le temps. En réserve : ${Math.floor(s)} sur ${hvCap(B.t, l)}. On ramasse en passant devant.`,
+        s: `en réserve : ${Math.floor(s)} sur ${hvCap(B.t, l)} · on ramasse en passant`
+      };
+}
+// payer et monter d'un niveau (le bouton doré de la page Améliorer)
+function upFaire(B) {
+  const E = upEtat(B),
+    C = E.C,
+    l = E.l,
+    c = E.c;
+  if (E.mx || E.why) return;
+  if (!save.dev) {
+    if (!B.o) lobPay(-c, CAT[B.t].n + ' ' + (l + 1));
+    else save.gold -= c;
+  }
+  B.l = l + 1;
+  vilRe(B);
+  if (CREW.on && B.t === 'hall') crewEvo(B.l);
+  if (CREW.on && B.o) crewMaisonMaj(B);
+  persist();
+  SND.play(B.t === 'hall' ? 'win' : 'pure');
+  if (B.t === 'hall') {
+    const nw = CATK.filter(k => CAT[k].lv === B.l).map(k => CAT[k].n);
+    toast(
+      'ÉVOLUTION ' + B.l + " : l'île s'agrandit, le relief monte" + (nw.length ? ' · nouveau : ' + nw.join(', ') : '')
+    );
+    toastT = 6;
+    batFermer();
+  } else toast(C.n + ' : niveau ' + B.l);
+  lobSync();
 }

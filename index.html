@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V16.8</title>
+<title>Abtest. V16.9</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -420,9 +420,6 @@ button:focus-visible {
 #tArms .ray.tabs {
   border-color: var(--gold);
 }
-#tree.arme #tTitle {
-  display: none;
-}
 #tArms .ray.off {
   padding-right: 9px;
   opacity: 0.6;
@@ -463,22 +460,6 @@ button:focus-visible {
   background: rgba(255, 255, 255, 0.16);
   box-shadow: 0 0 0 2px currentColor;
 }
-.tcur {
-  display: flex;
-  gap: 7px;
-  align-items: baseline;
-  padding: 7px 11px;
-  font-weight: 600;
-}
-.tcur b {
-  font-family: var(--display);
-  color: var(--gold);
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
-}
-.tcur small {
-  color: var(--mute);
-}
 #tInfo {
   position: absolute;
   right: 0;
@@ -516,11 +497,6 @@ button:focus-visible {
   padding: 8px 12px;
   font-size: 14px;
 }
-#tClose {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-}
 .wpic {
   height: 18px;
   width: auto;
@@ -541,32 +517,6 @@ button:focus-visible {
   border-radius: 16px;
 }
 /* la campagne : une colonne par type, le niveau 1 en bas (plus gros), comme sur le dessin de Frédéric */
-#netMq,
-#netNm {
-  justify-content: flex-start;
-  gap: 6px;
-}
-#netMq[hidden] {
-  display: none;
-}
-#netName {
-  max-width: 230px;
-}
-#mq2,
-#netName {
-  flex: 1;
-  min-width: 120px;
-  font: inherit;
-  font-size: 16px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: rgba(0, 0, 0, 0.25);
-  color: inherit;
-  -webkit-user-select: text;
-  user-select: text;
-  touch-action: auto;
-}
 /* carte en grand à droite, options de la partie à gauche */
 #mapV {
   justify-content: flex-start;
@@ -696,24 +646,6 @@ button:focus-visible {
   font-family: var(--display);
   font-weight: 700;
   font-size: 13px;
-}
-
-#guTabs {
-  justify-content: flex-start;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-#guTabs .tchip {
-  touch-action: manipulation;
-}
-#guB {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-#guB .srow small {
-  font-size: 12.5px;
-  color: #cfe0e6;
 }
 
 /* vie du héros : barre au-dessus de la barre d'outils, voile rouge quand il encaisse, message quand il est à terre */
@@ -862,8 +794,7 @@ button:focus-visible {
     0 0 14px rgba(255, 207, 90, 0.45);
 }
 /* à la Taverne : le défi (ou les lignes du renom) devant lequel on a ouvert le panneau */
-#tavB .srow.vu,
-#renB .srow.vu {
+#tavB .srow.vu {
   box-shadow:
     0 0 0 2px var(--gold),
     0 0 14px rgba(255, 207, 90, 0.45);
@@ -1189,15 +1120,6 @@ button:focus-visible {
   color: var(--mute);
   font-size: 13px;
 }
-#premB .pick {
-  padding: 8px 5px;
-}
-#premB .pick.cur {
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow:
-    0 0 0 2px var(--c),
-    0 0 14px var(--c);
-}
 /* à la salle d'armes : une arme pas encore à soi, et son bloc « Débloquer » */
 #tArms .tchip.lock {
   opacity: 0.6;
@@ -1230,23 +1152,6 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 5px;
-}
-
-/* V14.1 : le choix du premier héros tient dans un téléphone en paysage (366 px de haut) : portraits plus petits, sans la ligne du passif */
-#premB .pick {
-  padding: 6px 4px;
-  gap: 2px;
-}
-@media (max-height: 520px) {
-  #premB .hpic {
-    max-width: 54px;
-  }
-  #premB .pts {
-    display: none;
-  }
-  #premV p {
-    margin: 4px 0 8px;
-  }
 }
 
 /* l'écran de jeu commun (atelier/ath/ath.js) : il n'existe qu'au lobby ; le Guide s'y range dans la case des panneaux */
@@ -1493,6 +1398,681 @@ html:not(.lobby) .ath {
   margin-right: 4px;
   vertical-align: -1px;
 }
+
+/* ===== V16.8 (bâtiments, agent F) : les autres fenêtres (Guide, salon, Crew et îles, premier héros, renom) et le haut de l'écran des arbres, au modèle du menu des portails (commun/portail-menu.js) ===== */
+.pm-defile {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+.pm-defile > * {
+  flex: none;
+}
+.gu-r {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+}
+.gu-r b {
+  font: 700 14.5px var(--display);
+}
+.gu-r small {
+  color: #cfe0e6;
+  font: 500 12.5px/1.35 var(--body);
+}
+.pm-champ {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.pm-champ[hidden] {
+  display: none;
+}
+.pm-champ input {
+  flex: 1;
+  min-width: 0;
+  max-width: 260px;
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 6px 12px;
+  font: 600 16px var(--body);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--fg);
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: auto;
+}
+.pm-champ small {
+  flex: 1;
+  color: var(--mute);
+  font: 500 12px/1.3 var(--body);
+}
+.pm-champ .pm-bt2 {
+  flex: none;
+  min-height: 42px;
+  padding: 4px 14px;
+}
+#netL:empty {
+  display: none;
+}
+#netL.pm-bloc {
+  flex: 0 1 auto;
+}
+.cr-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+}
+.cr-r > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cr-r b {
+  font: 700 14px var(--display);
+}
+.cr-r small {
+  color: var(--mute);
+  font: 500 12px/1.3 var(--body);
+}
+.cr-r .pm-bt2,
+.cr-r .pm-bt3,
+.pm-defile > .pm-bt2 {
+  flex: none;
+  min-height: 38px;
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.pm-bt3 {
+  border: 0;
+  border-radius: 10px;
+  background: var(--gold);
+  color: #1b1505;
+  font: 800 13px var(--display);
+}
+.pm-bt3[disabled] {
+  opacity: 0.45;
+}
+.crewmsg:empty {
+  display: none;
+}
+.crewmsg {
+  color: var(--gold);
+}
+.rn-r {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+}
+.rn-r > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rn-r b {
+  font: 700 14px var(--display);
+}
+.rn-r small {
+  color: var(--mute);
+  font: 500 12px/1.3 var(--body);
+}
+.rn-r em {
+  flex: none;
+  font: 800 15px var(--display);
+  font-style: normal;
+  color: var(--gold);
+}
+.rn-r.vu {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+/* le premier héros : pas de ✕ (le choix n'est pas facultatif) ; les cartes sans la ligne du passif sur un téléphone en paysage, comme avant */
+#premV [data-a='close'] {
+  display: none;
+}
+#premV .pt-hc {
+  padding: 5px 4px;
+  gap: 2px;
+}
+#premV .pt-hc .kit,
+#premV .pt-hc .pts {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+#premV .pt-hc img {
+  width: 54px;
+  height: 54px;
+}
+@media (max-height: 520px) {
+  #premV .pt-hc .pts {
+    display: none;
+  }
+}
+/* l'écran des arbres garde sa forme : seul le haut change (« ‹ Retour », nom, monnaie, ✕) ; les onglets et la fiche passent dessous */
+#tBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+#tBar .pm-titre {
+  font-size: 19px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#tBar button {
+  touch-action: manipulation;
+}
+#tTop {
+  top: 48px;
+}
+#tInfo {
+  top: 48px;
+}
+@media (max-height: 400px) {
+  #tBar {
+    min-height: 38px;
+  }
+  #tTop,
+  #tInfo {
+    top: 44px;
+  }
+}
+/* ---- fiches des halls (bâtiments, lobby/fiches.js) : trois colonnes, la liste, le cadre 3D sur toute la hauteur, les infos et le bouton doré à droite */
+.pm-carte:has(> .pm-corps.fi) {
+  display: grid;
+  grid-template-columns: 46px clamp(120px, 25vw, 210px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: 10px;
+}
+.pm-carte:has(> .pm-corps.fi) > .pm-haut {
+  grid-column: 1 / -1;
+}
+.pm-carte:has(> .pm-corps.fi) > .pm-jouer,
+.pm-carte:has(> .pm-corps.fi) > .pm-bts {
+  grid-column: 3;
+  grid-row: 3;
+}
+.pm-corps.fi {
+  display: contents;
+}
+.fi-liste {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  min-height: 0;
+}
+.fi-it {
+  position: relative;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--c, #a3a3ad);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.fi-it img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fi-it.arme img {
+  object-fit: contain;
+  padding: 2px;
+}
+.fi-it.lock img {
+  filter: grayscale(1) brightness(0.55);
+}
+.fi-it.sel {
+  border-color: var(--gold, #ffcf5a);
+  box-shadow: 0 0 0 2px var(--gold, #ffcf5a);
+}
+.fi-it svg {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 14px;
+  height: 14px;
+  fill: rgba(0, 0, 0, 0.6);
+  stroke: var(--gold, #ffcf5a);
+  stroke-width: 2.4;
+}
+.fi-cadre {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border: 3px solid var(--c, #a3a3ad);
+  border-radius: 12px;
+  background: #0b2230;
+}
+.fi-cadre canvas {
+  position: absolute !important;
+  inset: 0;
+}
+.fi-info {
+  grid-column: 3;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--g);
+}
+.fi-tete {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  flex: none;
+}
+.fi-nom {
+  margin: 0;
+  font: 800 28px var(--display, system-ui);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.fi-nom svg {
+  width: 0.7em;
+  height: 0.7em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  margin-right: 6px;
+}
+.fi-role {
+  color: var(--mute, #a2c0c7);
+  font: 600 14px var(--body, system-ui);
+}
+.fi-chip {
+  align-self: center;
+  padding: 3px 12px;
+  border: 1px solid var(--c);
+  border-radius: 999px;
+  background: none;
+  color: var(--c);
+  font: 700 14px var(--display, system-ui);
+}
+.fi-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--g);
+  flex: none;
+}
+.fi-b {
+  border: 1px solid var(--line, rgba(170, 225, 235, 0.24));
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+  padding: 6px 10px;
+  min-width: 0;
+  flex: none;
+}
+.fi-b h3 {
+  margin: 0 0 1px;
+  color: var(--mute, #a2c0c7);
+  font: 600 11.5px var(--display, system-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fi-b p {
+  margin: 0;
+  font: 700 15px var(--display, system-ui);
+  line-height: 1.25;
+}
+.fi-b p.gros {
+  font-size: 22px;
+}
+.fi-b p .or,
+.fi-b b.or {
+  color: var(--gold, #ffcf5a);
+}
+.fi-b small {
+  color: var(--mute, #a2c0c7);
+  font: 500 12.5px var(--body, system-ui);
+}
+.fi-kit {
+  grid-template-columns: 0.8fr 0.85fr 1.35fr;
+}
+.fi-st .fi-b {
+  padding: 5px 10px;
+}
+.fi-bar {
+  display: flex;
+  gap: 4px;
+  padding: 5px 0 2px;
+}
+.fi-bar i {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.fi-bar i.on {
+  background: var(--gold, #ffcf5a);
+}
+.fi-vs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fi-v {
+  padding: 4px 12px;
+  border: 1px solid var(--c);
+  border-radius: 999px;
+  background: none;
+  color: var(--c);
+  font: 700 13.5px var(--display, system-ui);
+}
+.fi-v.sel {
+  background: var(--c);
+  color: #10202a;
+}
+.fi-chs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+}
+.fi-ch {
+  padding: 6px 12px;
+  border: 1px solid var(--c);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--c);
+  font: 700 13px var(--display, system-ui);
+}
+.fi-ch.on {
+  background: var(--c);
+  color: #10202a;
+}
+.fi-ch.lock {
+  border-style: dashed;
+  opacity: 0.85;
+}
+.fi-ch.ap {
+  box-shadow:
+    0 0 0 2px #10202a,
+    0 0 0 4px var(--gold, #ffcf5a);
+}
+.fi-mai {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fi-mai p {
+  font-size: 14px;
+}
+.fi-mai p.doux {
+  color: var(--mute, #a2c0c7);
+  font-weight: 500;
+}
+.fi-prix {
+  flex: none;
+  min-height: 34px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--gold, #ffcf5a);
+  font: 800 16px var(--display, system-ui);
+  white-space: nowrap;
+}
+.fi-prix[disabled] {
+  opacity: 0.45;
+}
+.fi-seg {
+  min-width: 170px;
+}
+@media (max-height: 400px) {
+  .fi-nom {
+    font-size: 24px;
+  }
+  .fi-role {
+    font-size: 13px;
+  }
+  .fi-b {
+    padding: 4px 9px;
+  }
+  .fi-b p {
+    font-size: 14px;
+  }
+  .fi-b p.gros {
+    font-size: 19px;
+  }
+  .fi-b h3 {
+    font-size: 10.5px;
+  }
+  .fi-b small {
+    font-size: 11.5px;
+  }
+  .fi-ch {
+    padding: 4px 10px;
+    font-size: 12.5px;
+  }
+  .fi-bar {
+    padding: 3px 0 1px;
+  }
+}
+@media (max-width: 700px) {
+  .pm-carte:has(> .pm-corps.fi) {
+    grid-template-columns: 40px clamp(110px, 23vw, 160px) minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .fi-nom {
+    font-size: 22px;
+  }
+  .fi-b p {
+    font-size: 13px;
+  }
+  .fi-chip {
+    font-size: 12.5px;
+  }
+}
+/* Prochaine version (bâtiments) : le panneau commun des bâtiments (lobby/batpanneau.js, #batV ; le cadre est celui de commun/portail-menu.js) */
+#batV .pm-l {
+  box-sizing: border-box;
+}
+#batV .pm-l.hl {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 14px rgba(255, 207, 90, 0.45);
+}
+#batV .pm-l.amel .pm-val b,
+#batV .pm-l .pm-prix {
+  color: var(--gold);
+}
+#batV .pm-l.sans .pm-prix + i,
+#batV .pm-l.sans i {
+  visibility: hidden;
+}
+.bp-cartes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.bp-cartes > i {
+  font-style: normal;
+  font-size: 28px;
+  color: var(--gold);
+  flex: none;
+}
+.bp-carte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+}
+.bp-carte small {
+  color: var(--mute);
+  font: 600 11.5px var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.bp-carte b {
+  font: 800 21px var(--display);
+}
+.bp-carte span {
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.bp-carte strong {
+  font: 800 24px var(--display);
+}
+.bp-carte.apres {
+  border: 2px solid var(--gold);
+}
+.bp-carte.apres strong {
+  color: var(--gold);
+}
+.bp-cond {
+  flex: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font: 700 14px var(--display);
+}
+.bp-cond.ok {
+  background: rgba(60, 160, 90, 0.2);
+  color: #5fd068;
+}
+.bp-cond.no {
+  background: rgba(220, 120, 60, 0.16);
+  color: #ffb070;
+}
+.bp-r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+}
+.bp-r > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.bp-r b {
+  font: 700 14.5px var(--display);
+}
+.bp-r b em {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--mute);
+}
+.bp-r small {
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.bp-r.vu,
+.bp-cells .lcell.vu,
+.bp-etoiles .tchip.vu {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 14px rgba(255, 207, 90, 0.45);
+}
+.bp-b {
+  flex: none;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--fg);
+  font: 700 13px var(--display);
+}
+.bp-b.or {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.bp-b[disabled] {
+  opacity: 0.45;
+}
+.bp-grille {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.bp-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+.bp-cells .lcell {
+  padding: 5px 8px;
+  gap: 1px;
+}
+.bp-cells .lcell small {
+  display: none;
+}
+.bp-etoiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bp-page .pt-hc img {
+  width: 40px;
+  height: 40px;
+}
+@media (max-height: 400px) {
+  .bp-r {
+    padding: 3px 8px;
+  }
+  .bp-b {
+    min-height: 32px;
+  }
+  .bp-carte b {
+    font-size: 18px;
+  }
+  .bp-carte strong {
+    font-size: 20px;
+  }
+}
 </style>
 
 <div id="stage">
@@ -1506,9 +2086,9 @@ html:not(.lobby) .ath {
 <div id="tree" hidden>
   <div id="tScroll"><div id="tMap"></div></div>
   <div id="tHud"><div id="tHudIn">
-    <div id="tTop"><div id="tHeroes" hidden></div><div id="tArms" hidden></div><div class="panel tcur"><span id="tTitle"></span><b id="tSh">0</b><small id="tUnit"></small></div></div>
+    <div id="tBar"><button class="pm-retour" id="tClose" type="button">‹ Retour</button><h1 class="pm-titre" id="tTitle"></h1><span class="pm-esp"></span><span class="pm-mon" id="tCur"><b id="tSh">0</b> <small id="tUnit"></small></span><button class="pm-rond" id="tX" type="button" aria-label="Fermer">✕</button></div>
+    <div id="tTop"><div id="tHeroes" hidden></div><div id="tArms" hidden></div></div>
     <div id="tInfo" class="panel"></div>
-    <button class="solid" id="tClose">Retour</button>
   </div></div>
 </div>
 
@@ -1520,11 +2100,7 @@ html:not(.lobby) .ath {
 <!-- V16.7 : le menu des portails (commun/portail-menu.js, dessiné par lobby/portail.js) : #start (L'Île des Cinq) et #toitV (Dernier Toit) ne sont plus que des conteneurs -->
 <div id="start" class="veil pm" hidden></div>
 
-<div id="guideV" class="veil" hidden><div class="card">
-  <div class="row"><h1 id="guT">Le Guide</h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="guA" hidden></button><button class="solid" id="guX">Retour</button></span></div>
-  <div class="row" id="guTabs"></div>
-  <div id="guB"></div>
-</div></div>
+<div id="guideV" class="veil pm" hidden></div>
 
 <div id="toitV" class="veil pm" hidden></div>
 
@@ -1534,84 +2110,23 @@ html:not(.lobby) .ath {
   <div class="row"><button class="solid" id="eAgain">Retour sur l'île</button></div>
 </div></div>
 
-<div id="shopV" class="veil" hidden><div class="card">
-  <div class="row"><h1>Marchand céleste</h1><span class="gold"><span id="shopG">0</span> or</span></div>
-  <p>L'or céleste se gagne en partie : chaque vague repoussée, chaque boss vaincu, chaque victoire. Dans la boutique, les éclats de chaque héros attendent sur leur étal, la bourse sur le comptoir.</p>
-  <div id="shopB"></div>
-  <div class="row"><span></span><button class="solid" id="shopX">Retour</button></div>
-</div></div>
 
-<div id="hallV" class="veil" hidden><div class="card">
-  <div class="row"><h1>Hall des héros</h1><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="solid" id="hallI" hidden></button><button class="ghost" id="hallA"></button><button class="solid" id="hallX">Retour</button></span></div>
-  <p id="hallT"></p>
-  <p id="hallDb" class="dbl"></p>
-  <div class="row" id="hallBuy" hidden><button class="solid" id="hallBy"></button><small id="hallWhy"></small></div>
-  <div class="grid5 g6" id="hallB"></div>
-  <div class="row wel" id="hallEl"></div>
-  <div class="row" id="hallVoie"></div>
-  <p id="hallU"></p>
-</div></div>
 
-<div id="netV" class="veil" hidden><div class="card">
-  <div class="row"><h1>Jouer à plusieurs</h1><button class="solid" id="netX">Retour</button></div>
-  <p id="netP"></p>
-  <div class="row" id="netNm"><input id="netName" maxlength="12" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ton nom (12 lettres au plus)"><small style="flex:1;min-width:140px">Le nom que les autres voient au-dessus de ton héros.</small></div>
-  <div class="row" id="netMq" hidden><input id="mq2" maxlength="16" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="mot de salon"><button class="solid" id="mq2Go">Rejoindre</button><button class="ghost" id="mq2Srv">Serveur 1</button><button class="ghost" id="mq2Out">Quitter</button></div>
-  <div id="netL" style="display:flex;flex-direction:column;gap:7px"></div>
-</div></div>
-<div id="crewV" class="veil" hidden><div class="card">
-  <div class="row"><h1>Crew et îles</h1><button class="solid" id="crewX">Retour</button></div>
-  <div id="crewB" style="display:flex;flex-direction:column;gap:7px"></div>
-</div></div>
-<div id="homeV" class="veil" hidden><div class="card">
-  <div class="row"><h1>Ta maison</h1><button class="solid" id="homeX">Retour</button></div>
-  <p>Chez toi. Dans la Maison, approche-toi du lit, du coffre, du phonographe, de l'établi ou de la maquette de l'île et touche Action.</p>
-  <div id="homeB" style="display:flex;flex-direction:column;gap:7px"></div>
-</div></div>
+<div id="batV" class="veil pm" hidden></div>
+<div id="netV" class="veil pm" hidden></div>
+<div id="crewV" class="veil pm" hidden></div>
 
 <div id="upV" class="veil" hidden><div class="card">
   <div class="row"><h1 id="upT"></h1><button class="solid" id="upX">Retour</button></div>
   <div id="upB" style="display:flex;flex-direction:column;gap:8px"></div>
 </div></div>
 
-<div id="tavV" class="veil" hidden><div class="card">
-  <div class="row"><h1>Taverne · défis</h1><button class="solid" id="tavX">Retour</button></div>
-  <p>Les défis avancent à chaque partie, quel que soit le mini-jeu. Leurs affiches sont au tableau de la taverne, cochées quand ils sont réussis : reviens ici chercher ta récompense, un nouveau défi prend la place.</p>
-  <div id="tavB" style="display:flex;flex-direction:column;gap:7px"></div>
-</div></div>
 
-<div id="renV" class="veil" hidden><div class="card">
-  <div class="row"><h1 id="renT"></h1><button class="solid" id="renX">Retour</button></div>
-  <p>Tout ce que tu accomplis rapporte du renom. Le renom fait monter le niveau de ton île : elle s'agrandit, de nouveaux bâtiments arrivent, et les tiens peuvent s'améliorer.</p>
-  <div id="renB" style="display:flex;flex-direction:column;gap:6px"></div>
-</div></div>
+<div id="renV" class="veil pm" hidden></div>
 
-<div id="premV" class="veil" hidden><div class="card">
-  <div class="row"><h1>Choisis ton premier héros</h1></div>
-  <p>Chaque héros a son rôle, sa compétence et son ultime. Celui-ci est gratuit et reste à toi : tu l’incarnes, avec le pistolet en main. Les autres s’achètent au Hall des héros, une place de plus à chaque évolution de l’île.</p>
-  <div class="grid5 g6" id="premB"></div>
-  <div class="row go"><button class="solid" id="premGo" disabled>Touche un héros</button></div>
-</div></div>
+<div id="premV" class="veil pm" hidden></div>
 
-<div id="elemV" class="veil" hidden><div class="card">
-  <div class="row"><h1>Hall des éléments</h1><span style="display:flex;gap:10px;align-items:center"><span class="gold"><span id="elemG">0</span> or</span><button class="solid" id="elemX">Retour</button></span></div>
-  <p id="elemT"></p>
-  <div id="elemTabs" class="elemrow"></div>
-  <div id="elemWho" class="elemrow"></div>
-  <div id="elemSev"></div>
-  <p id="elemM" class="dbl"></p>
-  <div id="elemB"></div>
-</div></div>
 
-<div id="lootV" class="veil" hidden><div class="card">
-  <div class="row"><h1>Musée</h1><button class="solid" id="lootX">Retour</button></div>
-  <p>Les artefacts rares rapportés des parties sont exposés dans la grande galerie du musée, chacun dans sa vitrine ; la Couronne trône au centre.</p>
-  <h2>L'Île des Cinq</h2>
-  <div id="lootB"></div>
-  <h2>Étoiles de victoire</h2>
-  <p>La première victoire d'un héros lui vaut son étoile : elle brille dans sa niche, au fond du musée, à la couleur de son élément.</p>
-  <div id="lootS"></div>
-</div></div>
 
 </div>
 
@@ -3779,7 +4294,22 @@ const CSS = `
 .pm-charge .pm-barre span{display:block;width:8%;height:100%;background:var(--gold,#ffcf5a);border-radius:999px;animation:pmBarre 10s cubic-bezier(.1,.6,.3,1) forwards}
 .pm-charge.fini .pm-barre span{animation:none;width:100%;transition:width .15s}
 .pm-charge .pm-ca{color:var(--mute,#a2c0c7);font-size:13px;max-width:520px}
-@keyframes pmBarre{from{width:8%}to{width:92%}}`;
+@keyframes pmBarre{from{width:8%}to{width:92%}}
+.pm-niv{flex:none;border:1px solid var(--line,rgba(170,225,235,.24));border-radius:999px;padding:3px 10px;font:700 12px var(--display,system-ui);color:var(--mute,#a2c0c7);white-space:nowrap}
+.pm-mon{flex:none;border:1px solid var(--c,#ffcf5a);color:var(--c,#ffcf5a);border-radius:999px;padding:5px 11px;font:700 13px var(--display,system-ui);white-space:nowrap}
+.pm-hx{display:flex;align-items:center;gap:8px;min-width:0;flex:none}
+.pm-l .pm-lab{width:var(--pm-lab,58px)}
+.pm-l.amel{border-color:rgba(255,207,90,.45);background:rgba(255,207,90,.06)}
+.pm-l.sans i{visibility:hidden}
+.pm-prix{flex:none;min-height:40px;padding:6px 6px;border:0;border-radius:8px;background:none;color:var(--gold,#ffcf5a);font:800 15px var(--display,system-ui);white-space:nowrap}
+.pm-prix:active{background:rgba(255,207,90,.14)}
+.pm-prix[disabled]{opacity:.45}
+.pm-bts{display:flex;gap:8px;flex:none;width:100%}
+.pm-bts .pm-jouer{flex:2;width:auto}
+.pm-bt2{flex:1;min-height:44px;padding:4px 10px;border:1px solid var(--line,rgba(170,225,235,.24));border-radius:10px;background:transparent;color:var(--fg,#ecf7f8);font:700 14px var(--display,system-ui)}
+.pm-bt2[disabled]{opacity:.7}
+.pm-jouer.pm-act{font-size:16px}
+@media (max-height:400px){.pm-bt2{min-height:40px}}`;
 const esc = s =>
 String(s == null ? '' : s).replace(
 /[&<>"']/g,
@@ -3798,11 +4328,17 @@ const rond = (a, t, id, nom) =>
 `<button class="pm-rond" data-a="${a}"${id ? ` id="${esc(id)}"` : ''} type="button" aria-label="${nom}">${t}</button>`;
 function haut(o, id) {
 const ids = o.ids || {};
-if (id)
+const mon = M =>
+(Array.isArray(M) ? M : [])
+.map(m => `<span class="pm-mon" style="--c:${couleurSure(m.couleur || '#ffcf5a')}">${esc(m.texte)}</span>`)
+.join('');
+if (id) {
+const P = o.pages[id];
 return (
 `<div class="pm-haut"><button class="pm-retour" data-a="retour" type="button">‹ Retour</button>` +
-`<h1 class="pm-titre">${esc(o.pages[id].titre)}</h1><span class="pm-esp"></span>${rond('close', '✕', ids.fermer, 'Fermer')}</div>`
+`<h1 class="pm-titre">${esc(P.titre)}</h1>${P.haut ? '<span class="pm-hx"></span>' : ''}<span class="pm-esp"></span>${mon(P.monnaies || o.monnaies)}${rond('close', '✕', ids.fermer, 'Fermer')}</div>`
 );
+}
 const P = Array.isArray(o.potes) ? o.potes : [];
 const potes = P.slice(0, 3)
 .map(
@@ -3822,23 +4358,47 @@ String(p.nom || '?')
 .join('');
 return (
 `<div class="pm-haut"><h1 class="pm-titre">${esc(o.titre)}</h1>` +
+(o.niveau ? `<span class="pm-niv">${esc(o.niveau)}</span>` : '') +
 (P.length
 ? `<div class="pm-potes">${potes}${P.length > 3 ? `<span class="pm-plus">+${P.length - 3}</span>` : ''}</div>`
 : (o.version ? `<span class="pm-ver">${esc(o.version)}</span>` : '') + '<span class="pm-esp"></span>') +
+mon(o.monnaies) +
 (o.pages && o.pages.aide ? rond('aide', '?', ids.aide, 'Comment jouer') : '') +
 rond('close', '✕', ids.fermer, 'Fermer') +
 `</div>` +
 (!P.length && o.sous ? `<p class="pm-sous">${esc(o.sous)}</p>` : '')
 );
 }
-function ligne(l) {
-return (
-`<button class="pm-l${l.or ? ' or' : ''}${l.grise ? ' grise' : ''}${l.fixe ? ' fixe' : ''}" type="button" data-p="${esc(l.id)}"${l.fixe ? ' data-fixe="1"' : ''}>` +
+function ligne(l, o) {
+const page = !!(o.pages && o.pages[l.id]),
+cl =
+'pm-l' +
+(l.or ? ' or' : '') +
+(l.grise ? ' grise' : '') +
+(l.fixe ? ' fixe' : '') +
+(l.amel ? ' amel' : '') +
+(page || l.fait || l.fixe ? '' : ' sans'),
+dedans =
 `<span class="pm-lab">${esc(l.nom)}</span><span class="pm-val">${l.image || ''}<span class="pm-t"><b>${esc(l.titre)}</b>${
 l.sous ? `<small>${esc(l.sous)}</small>` : ''
-}</span></span><i>›</i></button>`
-);
+}</span></span>` +
+(l.prix
+? `<button class="pm-prix" type="button" data-a="prix"${l.prix.desactive ? ' disabled' : ''}>${esc(l.prix.texte)}</button>`
+: '') +
+'<i>›</i>';
+return l.prix
+? `<div class="${cl}" role="button" tabindex="0" data-p="${esc(l.id)}"${l.fixe ? ' data-fixe="1"' : ''}>${dedans}</div>`
+: `<button class="${cl}" type="button" data-p="${esc(l.id)}"${l.fixe ? ' data-fixe="1"' : ''}>${dedans}</button>`;
 }
+const actionHtml = a => {
+if (!a) return '';
+const b =
+`<button class="pm-jouer pm-act" type="button" data-a="action"${a.id ? ` id="${esc(a.id)}"` : ''}${a.desactive ? ' disabled' : ''}>` +
+`${esc(a.texte)}${a.sous || (a.desactive && a.raison) ? `<small>${esc(a.desactive && a.raison ? a.raison : a.sous)}</small>` : ''}</button>`;
+return a.second
+? `<div class="pm-bts">${b}<button class="pm-bt2" type="button" data-a="second"${a.second.desactive ? ' disabled' : ''}>${esc(a.second.texte)}</button></div>`
+: b;
+};
 const jouerHtml = o => {
 const j = o.jouer || {};
 return `<button class="pm-jouer" type="button" data-a="jouer"${(o.ids || {}).jouer ? ` id="${esc(o.ids.jouer)}"` : ''}${
@@ -3849,16 +4409,26 @@ function construire(el, o, id) {
 const c = document.createElement('div');
 c.className = 'pm-carte ' + (id ? 'pm-page' : 'pm-accueil');
 c.dataset.pm = id || 'accueil';
+const P = id ? o.pages[id] : null,
+act = P && 'action' in P ? (typeof P.action === 'function' ? P.action() : P.action) : undefined,
+bas = act !== undefined ? actionHtml(act) : o.jouer === null || o.jouer === false ? '' : jouerHtml(o),
+larg = (P && P.largeur) || (!id && o.largeur);
+if (larg) c.style.setProperty('--pm-l', Math.round(+larg) + 'px');
+if (o.largeurLab) c.style.setProperty('--pm-lab', Math.round(+o.largeurLab) + 'px');
 if (id) {
-c.innerHTML = haut(o, id) + '<div class="pm-corps"></div>' + jouerHtml(o);
+c.innerHTML = haut(o, id) + '<div class="pm-corps"></div>' + bas;
 const corps = c.querySelector('.pm-corps');
 corps.dataset.page = id;
-o.pages[id].corps(corps);
+if (P.haut) P.haut(c.querySelector('.pm-hx'));
+P.corps(corps);
 } else {
 c.innerHTML =
 haut(o, '') +
-`<div class="pm-lignes">${(o.lignes || []).filter(Boolean).map(ligne).join('')}</div>` +
-jouerHtml(o);
+`<div class="pm-lignes">${(o.lignes || [])
+.filter(Boolean)
+.map(l => ligne(l, o))
+.join('')}</div>` +
+bas;
 }
 c.querySelectorAll('[data-a=close]').forEach(
 b =>
@@ -3871,16 +4441,44 @@ const r = c.querySelector('[data-a=retour]');
 if (r) r.onclick = () => aller(el, '');
 const q = c.querySelector('[data-a=aide]');
 if (q) q.onclick = () => aller(el, 'aide');
+const laLigne = id => (o.lignes || []).find(l => l && l.id === id);
 c.querySelectorAll('.pm-l[data-p]').forEach(
 b =>
 (b.onclick = () => {
-if (b.dataset.fixe) {
+const l = laLigne(b.dataset.p);
+if (b.dataset.fixe || !(o.pages && o.pages[b.dataset.p])) {
 if (o.tic) o.tic();
+if (!b.dataset.fixe && l && l.fait) l.fait();
 return;
 }
 aller(el, b.dataset.p);
 })
 );
+c.querySelectorAll('.pm-l [data-a=prix]').forEach(
+b =>
+(b.onclick = e => {
+e.stopPropagation();
+const l = laLigne(b.closest('.pm-l').dataset.p);
+if (!b.disabled && l && l.prix && l.prix.fait) l.prix.fait();
+})
+);
+const ac = c.querySelector('[data-a=action]'),
+se = c.querySelector('[data-a=second]');
+if (ac)
+ac.onclick = () => {
+if (act && act.fait && !ac.disabled) {
+ac.classList.add('pm-enfonce');
+if (o.tic) o.tic();
+act.fait();
+}
+};
+if (se)
+se.onclick = () => {
+if (act && act.second && act.second.fait && !se.disabled) {
+if (o.tic) o.tic();
+act.second.fait();
+}
+};
 const j = c.querySelector('[data-a=jouer]');
 if (j)
 j.onclick = () => {
@@ -5954,7 +6552,12 @@ $('tHeroes').hidden = mode !== 'hero';
 $('tArms').hidden = mode !== 'arme';
 $('tTitle').textContent = tr.title;
 $('tUnit').textContent = tr.unit;
-$('tClose').textContent = tr.close;
+if (!document.getElementById('pm-css')) {
+const d = document.createElement('div');
+d.hidden = true;
+PORTAILMENU.dessiner(d, {});
+}
+$('tCur').style.setProperty('--c', mode === 'hero' ? '#3fa9ff' : '#ffcf5a');
 $('tree').hidden = false;
 $('start').hidden = $('toitV').hidden = true;
 $('end').hidden = true;
@@ -5963,7 +6566,7 @@ const sc = $('tScroll');
 sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;
 sc.scrollTop = (sc.scrollHeight - sc.clientHeight) / 2;
 }
-$('tClose').onclick = () => {
+$('tClose').onclick = $('tX').onclick = () => {
 $('tree').hidden = true;
 syncHeroes();
 lobSync();
@@ -6135,118 +6738,10 @@ toastT = 4;
 lobSync();
 return true;
 }
-let elemVu = null,
-elemTab = 'h',
-elemSel = { h: '', w: '' };
 function elemOpen(e) {
-elemVu = HEROS.includes(e) ? e : null;
-elemTab = elemTab === 'w' ? 'w' : 'h';
-$('elemV').hidden = false;
-SND.play('tick');
-elemDraw();
-const c = elemVu && $('elemB').querySelector('.srow.vu');
-if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' });
+if (HEROS.includes(e)) batOuvrir('elem', 'maitrise', { hl: e });
+else batOuvrir('elem', '');
 }
-function elemDraw() {
-const H = elemTab === 'h',
-lv = bLv('elem') || 1,
-liste = H ? HEROS.filter(hOk) : Object.keys(WT).filter(wOk);
-if (!liste.includes(elemSel[elemTab]))
-elemSel[elemTab] = liste.includes(H ? tHero : tWeap) ? (H ? tHero : tWeap) : liste[0] || '';
-const id = elemSel[elemTab],
-cur = !id ? 'neutre' : H ? elH(id) : wEl(id),
-ach = e => (H ? elAchH(id, e) : elAchW(id, e)),
-PX = maPrix(1);
-setTxt('elemG', '', String(save.gold || 0));
-$('elemT').textContent =
-'Tes héros et tes armes sont neutres au départ. Ici tu achètes un élément pour un héros ou pour une arme (' +
-PX +
-' or chacun) ; tu peux en acheter plusieurs et choisir lequel il porte. Dessous, la maîtrise : chaque niveau ajoute +' +
-Math.round(MAK * 100) +
-' % aux dégâts de cet élément, sur L’Île des Cinq comme sur Dernier Toit.' +
-(lv > 1 ? ' Hall niveau ' + lv + ' : prix −' + 10 * (lv - 1) + ' %.' : '');
-$('elemTabs').innerHTML =
-`<button class="tchip${H ? ' sel' : ''}" data-tab="h">Héros</button><button class="tchip${H ? '' : ' sel'}" data-tab="w">Armes</button>`;
-$('elemWho').innerHTML = liste
-.map(
-k =>
-`<button class="tchip${k === id ? ' sel' : ''}" data-who="${k}" style="border-color:${elc(H ? elH(k) : wEl(k))};color:${elc(H ? elH(k) : wEl(k))}">${H ? EL[k].hero : WT[k].short}</button>`
-)
-.join('');
-$('elemSev').innerHTML = !id
-? ''
-: ['neutre']
-.concat(ELORD)
-.map(e =>
-ach(e)
-? `<button class="ech${e === cur ? ' sel' : ''}" data-pe="${e}" style="--c:${elc(e)}"><b>${EL[e].n}</b><small>${e === cur ? 'porté' : 'acheté'}</small></button>`
-: `<div class="ech lock" style="--c:${elc(e)}"><b>${ico('lock')}${EL[e].n}</b><button class="solid" data-buy="${e}"${(save.gold || 0) < PX ? ' disabled' : ''}>Acheter · ${PX} or</button>${(save.gold || 0) < PX ? `<small>il te manque ${PX - (save.gold || 0)} or</small>` : ''}</div>`
-)
-.join('');
-$('elemM').textContent =
-'Maîtrise : elle ne débloque rien, elle rend plus fort. Plus tu montes, plus les balles d’une arme, la compétence et l’ultime d’un héros de cet élément frappent fort. Le neutre n’en a pas.';
-$('elemB').innerHTML = ELORD.map(e => {
-const L = maL(e),
-c = L < MAMAX ? maPrix(L + 1) : 0,
-dots = Array.from({ length: MAMAX }, (_, k) => `<i${k < L ? ' class="on"' : ''}></i>`).join(''),
-pc = n => '+' + Math.round(n * MAK * 100) + ' %',
-d =
-(L ? pc(L) + ' aux dégâts ' + elDe(e) + '.' : 'Pas encore de maîtrise ' + elDe(e) + '.') +
-(L < MAMAX ? ' Niveau ' + (L + 1) + ' : ' + pc(L + 1) + '.' : ''),
-bt = L >= MAMAX ? 'Maximum' : (L ? 'Améliorer' : 'Maîtrise 1') + ' · ' + c + ' or';
-return `<div class="srow erow${e === elemVu ? ' vu' : ''}" data-k="${e}" style="--c:${elc(e)}"><span><b>${EL[e].n} <em>maîtrise ${L} / ${MAMAX}</em></b><span class="mdots">${dots}</span><small>${d}</small></span><button class="solid" data-e="${e}"${L >= MAMAX || (save.gold || 0) < c ? ' disabled' : ''}>${bt}</button></div>`;
-}).join('');
-const again = () => elemDraw();
-$('elemTabs')
-.querySelectorAll('[data-tab]')
-.forEach(
-b =>
-(b.onclick = () => {
-elemTab = b.dataset.tab;
-again();
-})
-);
-$('elemWho')
-.querySelectorAll('[data-who]')
-.forEach(
-b =>
-(b.onclick = () => {
-elemSel[elemTab] = b.dataset.who;
-again();
-})
-);
-$('elemSev')
-.querySelectorAll('[data-pe]')
-.forEach(
-b =>
-(b.onclick = () => {
-(H ? setHEl : setWEl)(id, b.dataset.pe);
-SND.play('tick');
-lobSync();
-again();
-})
-);
-$('elemSev')
-.querySelectorAll('[data-buy]')
-.forEach(
-b =>
-(b.onclick = () => {
-if ((H ? elBuyH : elBuyW)(id, b.dataset.buy)) again();
-})
-);
-$('elemB')
-.querySelectorAll('button[data-e]')
-.forEach(
-b =>
-(b.onclick = () => {
-if (elemBuy(b.dataset.e)) again();
-})
-);
-}
-$('elemX').onclick = () => {
-$('elemV').hidden = true;
-elemVu = null;
-};
 const elDe = e => (/^[AEÉIOU]/.test(EL[e].n) ? 'd’' : 'de ') + EL[e].n;
 const elemEtat = () => HEROS.reduce((o, e) => ((o[e] = maL(e)), o), {});
 function elemVue(B, inn, pr) {
@@ -6471,17 +6966,45 @@ const premNeeded = () => save.hwAll !== 1 && !HEROS.some(hOk);
 let premSel = '';
 function premOpen() {
 premSel = '';
-$('premV').hidden = false;
-premDraw();
+PORTAILMENU.ouvrir($('premV'), premDesc(), '');
 }
 function premDraw() {
-$('premB').innerHTML = HEROS.map(
+const el = $('premV');
+if (!el.hidden) PORTAILMENU.dessiner(el, premDesc());
+}
+function premDesc() {
+const act = {
+texte: premSel ? 'CHOISIR ' + EL[premSel].hero.toUpperCase() : 'TOUCHE UN HÉROS',
+id: 'premGo',
+desactive: !premSel,
+fait: () => {
+if (premSel) hStart(premSel);
+}
+};
+return {
+ids: { fermer: 'premX', jouer: 'premGo' },
+titre: 'Choisis ton premier héros',
+sous: 'Chaque héros a son rôle, sa compétence et son ultime. Celui-ci est gratuit et reste à toi : tu l’incarnes, avec le pistolet en main. Les autres s’achètent au Hall des héros, une place de plus à chaque évolution de l’île.',
+lignes: [
+{
+id: 'heros',
+nom: 'Héros',
+image: premSel ? hPic(premSel).replace('class="hpic"', `class="pm-mini" style="--c:${hc(premSel)}"`) : '',
+titre: premSel ? EL[premSel].hero : 'Touche un héros',
+sous: premSel ? ROLE[premSel] + ' · ' + KIT[premSel].skill + ' · ' + KIT[premSel].ult : 'six héros, six rôles'
+}
+],
+pages: {
+heros: {
+titre: 'Les six héros',
+largeur: 780,
+action: act,
+corps: d => {
+d.innerHTML = `<div class="pt-hgrille">${HEROS.map(
 e =>
-`<button class="pick${e === premSel ? ' cur' : ''}" style="--c:${hc(e)}" data-el="${e}">${hPic(e)}<b>${EL[e].hero}</b><em>${ROLE[e]}</em><small class="kit">${KIT[e].skill}</small><small class="kit">${KIT[e].ult}</small><small class="pts">${PASSIF[e]}</small></button>`
-).join('');
-$('premB')
-.querySelectorAll('.pick')
-.forEach(
+`<button class="pt-hc pick${e === premSel ? ' cur' : ''}" type="button" style="--c:${hc(e)}" data-el="${e}">${hPic(e)}<b>${EL[e].hero}</b><small>${ROLE[e]}</small><small class="kit">${KIT[e].skill}</small><small class="kit">${KIT[e].ult}</small><small class="pts">${PASSIF[e]}</small></button>`
+).join('')}</div>`;
+d.querySelectorAll('.pick').forEach(
 b =>
 (b.onclick = () => {
 premSel = b.dataset.el;
@@ -6489,8 +7012,14 @@ SND.play('tick');
 premDraw();
 })
 );
-$('premGo').disabled = !premSel;
-$('premGo').textContent = premSel ? 'Choisir ' + EL[premSel].hero : 'Touche un héros';
+}
+}
+},
+jouer: act,
+tic: () => SND.play('tick'),
+son: { go: () => SND.play('go') },
+fermer: () => {}
+};
 }
 function hStart(h) {
 if (!premNeeded() || !HEROS.includes(h)) return false;
@@ -6507,9 +7036,6 @@ toastT = 5;
 lobSync();
 return true;
 }
-$('premGo').onclick = () => {
-if (premSel) hStart(premSel);
-};
 const MODES = { normal: 'Normal', hard: 'Difficile' },
 MODED = {
 normal: ['20 vagues', "Des défenses se posent et s'améliorent seules. Ton or, c'est ce que tu tues toi-même."],
@@ -19649,14 +20175,19 @@ if (ws) ws.close();
 };
 }
 net.ext = net.why === 'page';
-let mqSrvI = 0;
+let mqSrvI = 0,
+mqCode = '';
 function mqJoin() {
-const c = $('mq2')
-.value.toLowerCase()
+const inp = $('mq2'),
+c = (inp ? inp.value : mqCode)
+.toLowerCase()
 .replace(/[^a-z0-9]/g, '')
 .slice(0, 16);
-$('mq2').value = c;
-$('mq2').blur();
+mqCode = c;
+if (inp) {
+inp.value = c;
+inp.blur();
+}
 if (c.length < 3) {
 toast("Choisis un mot de salon d'au moins 3 lettres ou chiffres");
 return;
@@ -19670,7 +20201,8 @@ net.why = '';
 net.wasPlay = null;
 }
 const mqLab = () => {
-$('mq2Srv').textContent = 'Serveur ' + (mqSrvI + 1);
+const b = $('mq2Srv');
+if (b) b.textContent = 'Serveur ' + (mqSrvI + 1);
 };
 function mqNext() {
 mqSrvI = (mqSrvI + 1) % MQURLS.length;
@@ -19688,7 +20220,7 @@ mqSrvI = (+localStorage.getItem('ile5-mqs') || 0) % MQURLS.length;
 } catch (_) {}
 mqLab();
 if (c0) {
-$('mq2').value = c0;
+mqCode = c0;
 mqJoin();
 }
 }
@@ -22049,7 +22581,7 @@ if (N.k === 'wagon' && Bm && hvTake(Bm)) return;
 if (VISIT.on && !crewBatit()) {
 toast(CREW.on ? CREWNO : VISITNO);
 toastT = 3.5;
-} else upOpen(N.B);
+} else batOuvrir('mine', '', { B: N.B });
 }
 function mineLab(N) {
 const Bm = myB(N.B),
@@ -22081,12 +22613,8 @@ if (h.visible !== !!tx) h.visible = !!tx;
 if (tx) lobText(h, tx[0], tx[1], '#ffcf5a');
 }
 }
-let upB = null;
 function upOpen(B) {
-upB = B;
-$('upV').hidden = false;
-SND.play('tick');
-upDraw();
+batOuvrir(B.t, 'amel', { B });
 }
 function vilRe(B) {
 const old = vilV.get(B.id);
@@ -22101,39 +22629,52 @@ vilGround();
 }
 const upOr = B => (crewIci() && !B.o ? CREW.caisse + save.gold : save.gold),
 upHall = () => (CREW.on ? lvOf(save.vil.find(o => o.t === 'hall') || { t: 'hall' }) : bLv('hall'));
-function upDraw() {
-const B = upB,
-C = CAT[B.t],
+function upEtat(B) {
+const C = CAT[B.t],
 l = lvOf(B),
-D = UPD[B.t],
 mx = l >= (C.mx || 3),
 c = UPC[l + 1],
 lag = B.t === 'hall' ? save.vil.filter(o => o !== B && !o.o && CAT[o.t].up && lvOf(o) < l) : [],
-why = mx
-? ''
-: save.dev
-? ''
-: B.t === 'hall' && lag.length
-? "Monte d'abord tout le village au niveau " + l + ' : ' + [...new Set(lag.map(o => CAT[o.t].n))].join(', ')
-: B.t !== 'hall' && l >= upHall()
-? "Fais d'abord évoluer le Hall des héros (niveau " + (l + 1) + ')'
-: upOr(B) < c && !save.dev
-? 'Il te manque ' + (c - upOr(B)) + ' or'
-: '';
-$('upT').textContent = C.n + ' · niveau ' + l;
-$('upB').innerHTML =
-`<div class="srow"><span><b>${D[0]}</b><small>Niveau ${l} : ${D[1](l)}${mx ? ' (maximum)' : ' → niveau ' + (l + 1) + ' : ' + D[1](l + 1)}</small></span><button class="solid" id="upGo"${mx || why ? ' disabled' : ''}>${mx ? 'Maximum' : save.dev ? 'Améliorer' : c + ' or'}</button></div>` +
-(() => {
+cond = mx
+? null
+: B.t === 'hall'
+? lag.length
+? {
+ok: false,
+texte:
+"Monte d'abord tout le village au niveau " +
+l +
+' : ' +
+[...new Set(lag.map(o => CAT[o.t].n))].join(', ')
+}
+: { ok: true, texte: 'Tout le village est au niveau ' + l }
+: l >= upHall()
+? { ok: false, texte: "Fais d'abord évoluer le Hall des héros (niveau " + (l + 1) + ')' }
+: { ok: true, texte: 'Le Hall est au niveau ' + upHall() },
+why = mx || save.dev ? '' : !cond.ok ? cond.texte : upOr(B) < c ? 'Il te manque ' + (c - upOr(B)) + ' or' : '';
+return { C, l, mx, c, cond, why };
+}
+function upRecolte(B) {
 const H = HV[B.t];
-if (!H) return '';
-const s = save.hv.s[B.t] || 0;
+if (!H) return null;
+const l = lvOf(B),
+s = save.hv.s[B.t] || 0;
 return H.it
-? `<div class="srow"><span><b>${H.n}</b><small>${H.t(H.v(l))} à ta prochaine partie. Prête toutes les deux parties, ou en ${HVI} h. ${s >= 1 ? (hvHeld(B.t) ? 'Prête, mais tu en emportes déjà une.' : 'Prête : passe devant le bâtiment.') : 'En préparation : ' + Math.round(s * 100) + ' %.'}</small></span></div>`
-: `<div class="srow"><span><b>Récolte</b><small>+${H.per(l)} ${H.u} à chaque partie terminée, et un peu avec le temps. En réserve : ${Math.floor(s)} sur ${hvCap(B.t, l)}. On ramasse en passant devant.</small></span></div>`;
-})() +
-`<p>${mx ? 'Ce bâtiment est à son niveau maximum.' : why || (B.t === 'hall' ? "La cathédrale s'embellit" : B.t === 'armes' ? "L'Arsenal s'embellit" : B.t === 'musee' ? "Le Musée s'embellit" : B.t === 'maison' ? "La Maison s'embellit" : B.t === 'taverne' ? "La Taverne s'embellit" : B.t === 'marchand' ? "La boutique du Marchand s'embellit" : B.t === 'mine' ? "La Mine d'étoiles s'embellit" : B.t === 'elem' ? "Le Hall des éléments s'embellit" : "Le bâtiment s'agrandit") + '. +20 renom.'}</p>`;
-if (!mx && !why)
-$('upGo').onclick = () => {
+? {
+t: `${H.n} : ${H.t(H.v(l))} à ta prochaine partie. Prête toutes les deux parties, ou en ${HVI} h. ${s >= 1 ? (hvHeld(B.t) ? 'Prête, mais tu en emportes déjà une.' : 'Prête : passe devant le bâtiment.') : 'En préparation : ' + Math.round(s * 100) + ' %.'}`,
+s: ''
+}
+: {
+t: `Récolte : +${H.per(l)} ${H.u} à chaque partie terminée, et un peu avec le temps. En réserve : ${Math.floor(s)} sur ${hvCap(B.t, l)}. On ramasse en passant devant.`,
+s: `en réserve : ${Math.floor(s)} sur ${hvCap(B.t, l)} · on ramasse en passant`
+};
+}
+function upFaire(B) {
+const E = upEtat(B),
+C = E.C,
+l = E.l,
+c = E.c;
+if (E.mx || E.why) return;
 if (!save.dev) {
 if (!B.o) lobPay(-c, CAT[B.t].n + ' ' + (l + 1));
 else save.gold -= c;
@@ -22145,21 +22686,14 @@ if (CREW.on && B.o) crewMaisonMaj(B);
 persist();
 SND.play(B.t === 'hall' ? 'win' : 'pure');
 if (B.t === 'hall') {
-{
 const nw = CATK.filter(k => CAT[k].lv === B.l).map(k => CAT[k].n);
 toast(
-'ÉVOLUTION ' +
-B.l +
-" : l'île s'agrandit, le relief monte" +
-(nw.length ? ' · nouveau : ' + nw.join(', ') : '')
+'ÉVOLUTION ' + B.l + " : l'île s'agrandit, le relief monte" + (nw.length ? ' · nouveau : ' + nw.join(', ') : '')
 );
 toastT = 6;
-}
-$('upV').hidden = true;
+batFermer();
 } else toast(C.n + ' : niveau ' + B.l);
 lobSync();
-if (B.t !== 'hall') upDraw();
-};
 }
 const QT = {
 kills: { n: [80, 150, 250], g: [80, 130, 200], t: n => 'Élimine ' + n + " ennemis sur l'île" },
@@ -22243,78 +22777,76 @@ q.k === 'kills'
 q.p = Math.min(q.n, q.p + Math.round(d || 0));
 }
 }
-let tavVu = null;
 function tavOpen(i) {
-tavVu = Number.isInteger(i) ? i : null;
 qFill();
 persist();
-$('tavV').hidden = false;
-SND.play('tick');
-tavDraw();
+batOuvrir('taverne', Number.isInteger(i) ? 'defis' : '', { hl: Number.isInteger(i) ? i : '' });
 }
-function tavDraw() {
-$('tavB').innerHTML = save.q
-.map((q, i) => {
-const done = q.p >= q.n,
-g = Math.round((q.g * tavK()) / 5) * 5;
-return `<div class="srow${i === tavVu ? ' vu' : ''}"><span><b>${QT[q.k].t(q.n, q.el)}</b><small>${q.p} / ${q.n} · récompense : ${g} or et 10 renom</small></span><button class="${done ? 'solid' : 'ghost'}" data-i="${i}"${done ? '' : ' disabled'}>${done ? 'Réclamer' : 'En cours'}</button></div>`;
-})
-.join('');
-const v = $('tavB').querySelector('.vu');
-if (v && v.scrollIntoView) v.scrollIntoView({ block: 'center' });
-$('tavB')
-.querySelectorAll('button')
-.forEach(
-b =>
-(b.onclick = () => {
-const q = save.q[+b.dataset.i];
-if (!q || q.p < q.n) return;
-const g = Math.round((q.g * tavK()) / 5) * 5;
-save.gold += g;
-save.qd++;
-save.q.splice(+b.dataset.i, 1);
-tavVu = null;
-qFill();
-persist();
-SND.play('coin');
-toast('Défi réussi · +' + g + ' or · +10 renom');
-lobSync();
-tavDraw();
-})
-);
-}
-$('tavX').onclick = () => {
-$('tavV').hidden = true;
-};
 $('upX').onclick = () => {
 $('upV').hidden = true;
 };
 function renOpen(vu) {
+SND.play('tick');
+PORTAILMENU.ouvrir($('renV'), renDesc(vu), vu === 'rec' ? 'renom' : '');
+const d = $('renV').querySelector('.pm-defile'),
+v = d && d.querySelector('.vu');
+if (v) d.scrollTop = Math.max(0, v.offsetTop - (d.clientHeight - v.offsetHeight) / 2);
+}
+function renDesc(vu) {
 const r = renom(),
 L = save.evo || 1,
+el = $('renV'),
 row = (n, v, d, hi) =>
-`<div class="srow${hi && vu === 'rec' ? ' vu' : ''}"><span><b>${n}</b><small>${d}</small></span><span class="gold">${v}</span></div>`;
-$('renV').hidden = false;
-SND.play('tick');
-const lag = [...new Set(save.vil.filter(o => o.t !== 'hall' && CAT[o.t].up && lvOf(o) < L).map(o => CAT[o.t].n))],
-ks = CATK.filter(k => CAT[k].lv === L + 1).map(k => CAT[k].n);
-$('renT').textContent = 'Évolution ' + L + ' / 6';
-$('renB').innerHTML =
-(L >= 6
-? '<p><b>Évolution finale atteinte.</b></p>'
-: `<div class="srow"><span><b>Prochaine : évolution ${L + 1}</b><small>Île plus grande, relief plus haut${ks.length ? ' · nouveau : ' + ks.join(', ') : ''}.</small></span><span class="gold">${UPC[L + 1]} or</span></div>` +
-'<p>' +
-(lag.length
+`<div class="rn-r${hi && vu === 'rec' ? ' vu' : ''}"><span><b>${n}</b><small>${d}</small></span><em>${v}</em></div>`,
+lag = [...new Set(save.vil.filter(o => o.t !== 'hall' && CAT[o.t].up && lvOf(o) < L).map(o => CAT[o.t].n))],
+ks = CATK.filter(k => CAT[k].lv === L + 1).map(k => CAT[k].n),
+pour = lag.length
 ? "Pour y arriver : monte d'abord au niveau " +
 L +
 ' : <b>' +
 lag.join(', ') +
 '</b>, puis améliore le Hall des héros.'
-: 'Tout le village est au niveau ' + L + ' : <b>améliore le Hall des héros</b>.') +
-'</p>') +
-'<h2>Renom : ' +
-r.tot +
-'</h2>' +
+: 'Tout le village est au niveau ' + L + ' : <b>améliore le Hall des héros</b>.';
+const o = {
+ids: { fermer: 'renX' },
+titre: 'Évolution ' + L + ' / 6',
+sous: "Tout ce que tu accomplis rapporte du renom. Le renom fait monter le niveau de ton île : elle s'agrandit, de nouveaux bâtiments arrivent, et les tiens peuvent s'améliorer.",
+largeurLab: 100,
+lignes: [],
+pages: {},
+jouer: null,
+tic: () => SND.play('tick'),
+fermer: () => {
+el.hidden = true;
+}
+};
+o.lignes.push(
+L >= 6
+? { id: 'suite', nom: 'Évolution', titre: 'Évolution finale atteinte.', fixe: true }
+: {
+id: 'suite',
+nom: 'Évolution',
+titre: 'Prochaine : évolution ' + (L + 1),
+sous: UPC[L + 1] + ' or · ' + (lag.length ? 'monte le village au niveau ' + L : 'améliore le Hall des héros')
+},
+{ id: 'renom', nom: 'Renom', titre: 'Renom : ' + r.tot, sous: 'd’où il vient · il ne débloque rien' }
+);
+if (L < 6)
+o.pages.suite = {
+titre: 'Prochaine : évolution ' + (L + 1),
+action: null,
+corps: d => {
+d.innerHTML =
+`<div class="rn-r"><span><b>Prochaine : évolution ${L + 1}</b><small>Île plus grande, relief plus haut${ks.length ? ' · nouveau : ' + ks.join(', ') : ''}.</small></span><em>${UPC[L + 1]} or</em></div>` +
+`<p class="pm-info">${pour}</p>`;
+}
+};
+o.pages.renom = {
+titre: 'Renom : ' + r.tot,
+action: null,
+corps: d => {
+d.innerHTML =
+'<div class="pm-defile">' +
 row('Artefacts du musée', r.art, '25 par artefact différent, 3 par exemplaire en plus.') +
 row('Étoiles de victoire', r.star, '20 par héros victorieux.') +
 row(
@@ -22327,9 +22859,10 @@ row('Bâtiments', r.bat, '10 par bâtiment à rôle, 20 par niveau en plus.') +
 row('Héros et armes', r.her, "1 par niveau de héros, 2 par niveau d'arme.") +
 row('Défis de la taverne', r.def, '10 par défi réussi.', 1) +
 row('Maîtrise des éléments', r.ma, '5 par niveau de maîtrise, au Hall des éléments.') +
-'<p>Le renom est ton score : il ne débloque rien.</p>';
-const v = $('renB').querySelector('.vu');
-if (v && v.scrollIntoView) v.scrollIntoView({ block: 'center' });
+'<p class="pm-info">Le renom est ton score : il ne débloque rien.</p></div>';
+}
+};
+return o;
 }
 function tavVue(B, inn, pr) {
 const toile = S => {
@@ -22585,9 +23118,6 @@ o.inn.add(o.tro);
 o.tk = tk;
 }
 }
-$('renX').onclick = () => {
-$('renV').hidden = true;
-};
 function envSet(k) {
 const E = ENV[k];
 if (!E || LB.env === k) return;
@@ -22684,6 +23214,7 @@ const A = armsOk('ile');
 if (!A.includes(tWeap) && A.length) setWeap(A[0]);
 }
 portailSync();
+batSync();
 LB.sig = '';
 LB.hm = null;
 lobBar();
@@ -22703,22 +23234,7 @@ toast('Tu incarnes ' + EL[el].hero);
 }
 lobSync();
 }
-const LPAN = [
-'start',
-'shopV',
-'lootV',
-'hallV',
-'homeV',
-'upV',
-'tavV',
-'renV',
-'toitV',
-'guideV',
-'netV',
-'crewV',
-'elemV',
-'premV'
-],
+const LPAN = ['start', 'batV', 'upV', 'renV', 'toitV', 'guideV', 'netV', 'crewV', 'premV'],
 lobOv = () => LPAN.some(id => !$(id).hidden) || !$('tree').hidden || !$('mapV').hidden || !$('end').hidden;
 function lobSpawn(from) {
 if (from === 'game' || from === 'toit') {
@@ -22855,10 +23371,6 @@ function guideGo(p) {
 if (Math.hypot(p[0] - GUIDE.x, p[1] - GUIDE.z) < 1.5) return;
 GUIDE.tp = { t: 0, to: p };
 }
-const gSeen = id => {
-if (!$(id).hidden) GD.op = id;
-return GD.op === id && $(id).hidden;
-};
 const GSTEPS = [
 {
 btn: "C'est parti",
@@ -22869,7 +23381,7 @@ t: () =>
 b: 'hall',
 t: () =>
 "Le Hall des héros, notre cathédrale : les six héros y sont exposés, chacun sur son socle (celui qui n'est pas encore à toi est sous un drap : on le débloque ici, une place de plus à chaque évolution de l'île). Entre par la grande porte, approche-toi d'un héros et touche Action : son élément (le sien, ou un élément débloqué au Hall des éléments), sa voie, son arbre (payé avec les éclats qu'il gagne aux portails), et de quoi l'incarner. Regarde, puis referme.",
-ok: () => gSeen('hallV')
+ok: () => batSeen('hall')
 },
 {
 b: 'armes',
@@ -22884,37 +23396,37 @@ return GD.op === 'tree' && $('tree').hidden;
 b: 'marchand',
 t: () =>
 "La boutique du Marchand : ce qu'il vend est exposé dedans, les éclats de chaque héros sur leur étal, la bourse de départ sur le comptoir. Entre, approche-toi d'une marchandise et touche Action : son prix, de quoi l'acheter. Ouvre, puis referme.",
-ok: () => gSeen('shopV')
+ok: () => batSeen('marchand')
 },
 {
 b: 'musee',
 t: () =>
 "Le Musée : le butin de tes parties y est exposé comme dans un vrai musée, chaque artefact dans sa vitrine, la Couronne au centre, les étoiles de tes héros au fond. Monte les marches, approche-toi d'une pièce et touche Action. Plus tu as d'artefacts, plus il rapporte d'or. Ouvre, puis referme.",
-ok: () => gSeen('lootV')
+ok: () => batSeen('musee')
 },
 {
 b: 'elem',
 t: () =>
 "Le Hall des éléments : six autels autour d'un cœur de cristal, un par élément. Au début, tes héros et tes armes sont neutres (gris, sans élément) : ici tu achètes un élément pour un héros ou pour une arme, tu en choisis un à porter, puis tu maîtrises chaque élément, +3 % de dégâts par niveau. Entre, approche-toi d'un autel et touche Action. Ouvre, puis referme.",
-ok: () => gSeen('elemV')
+ok: () => batSeen('elem')
 },
 {
 b: 'mine',
 t: () =>
 "La Mine d'étoiles : une galerie creusée sous la butte, étayée de poutres, où brillent des filons de cristaux. Elle produit de l'or céleste à chaque partie finie : le wagonnet devant l'entrée se remplit, et tu le ramasses en passant. Entre jusqu'au grand filon, au fond, et touche Action pour voir sa fiche, puis referme.",
-ok: () => gSeen('upV')
+ok: () => batSeen('mine')
 },
 {
 b: 'taverne',
 t: () =>
 "La Taverne : entre, les trois défis en cours sont affichés au tableau, sur le mur de droite, et cochés quand ils sont réussis. Approche-toi d'une affiche et touche Action : un défi réussi se réclame là, contre de l'or céleste. Au-dessus de la cheminée, le mur des records et ses trophées. Ouvre, puis referme.",
-ok: () => gSeen('tavV')
+ok: () => batSeen('taverne')
 },
 {
 b: 'maison',
 t: () =>
 "Améliorer : devant la porte de la Maison, deux appuis sur le petit bouton « Améliorer ». Chaque niveau de la Maison augmente l'or céleste gagné, et elle s'embellit : colombages, étage et balcon, tourelle, jardin, manoir. Regarde le prix, puis referme.",
-ok: () => gSeen('upV')
+ok: () => batSeen('maison', 'amel')
 },
 {
 b: 'hall',
@@ -23031,7 +23543,7 @@ toast('Suis la colonne de lumière dorée');
 return;
 }
 SND.play('tick');
-guideShow('Le Guide', guideTopics(), 0, [
+guideShow('Le Guide', guideTopics(), -1, [
 'Refaire la visite',
 () => {
 $('guideV').hidden = true;
@@ -24409,7 +24921,7 @@ else if (N.G.id === 'toit') toitOpen();
 else portailOpen('ile');
 } else if (N.k === 'hall') hallOpen();
 else if (N.k === 'heros') hallOpen(N.e);
-else if (N.k === 'armes') openTree('arme');
+else if (N.k === 'armes') batOuvrir('armes', '', { B: N.B });
 else if (N.k === 'vitrine') armesVoir(N.w);
 else if (N.k === 'piece') lootOpen(N.p);
 else if (N.k === 'chez') homeOpen(N.ch);
@@ -24427,7 +24939,7 @@ else if (N.k === 'mine') {
 if (VISIT.on && !crewBatit()) {
 toast(CREW.on ? CREWNO : VISITNO);
 toastT = 3.5;
-} else upOpen(N.B);
+} else batOuvrir('mine', '', { B: N.B });
 }
 }
 let lGuard = 0;
@@ -24618,6 +25130,345 @@ rx += 0.07 * kk;
 g.position.set(x, y, z);
 g.rotation.set(rx, ry, rz);
 }
+const VITRINE = (() => {
+const TOUR = 12,
+REPRISE = 2.5,
+FOND = 0x0b2230,
+NOMS = { braise: 'feu', roc: 'terre', sylve: 'bois', volt: 'elec', ondine: 'eau', zephyr: 'vent' };
+let V = null;
+const heroCle = h => {
+const s = String(h || '')
+.normalize('NFD')
+.replace(/[̀-ͯ]/g, '')
+.toLowerCase();
+return HEROS.includes(s) ? s : NOMS[s] || 'feu';
+};
+const elCle = e => (e === 'neutre' || HEROS.includes(e) ? e : 'neutre');
+const colEl = e => (K.EL[e] || K.EL.neutre).main;
+function norme(q, ancien) {
+const o = Object.assign(
+{},
+ancien || { type: 'heros', heros: 'feu', el: 'neutre', arme: 'pistolet', elArme: 'neutre', gris: false },
+q || {}
+);
+o.type = o.type === 'arme' || o.type === 'duo' ? o.type : 'heros';
+o.heros = heroCle(o.heros);
+o.el = elCle(o.el);
+o.arme = ARMES.includes(o.arme) ? o.arme : 'pistolet';
+o.elArme = elCle(o.elArme);
+o.gris = !!o.gris;
+if (typeof o.angle !== 'number') delete o.angle;
+return o;
+}
+function fabrique(q) {
+const g = new THREE.Group();
+let m, pr, half, hauteur, y0, tourne;
+if (q.type === 'arme') {
+m = mdlOf('arm.expo', { a: q.arme, el: q.elArme }, q.arme + '|' + q.elArme, { cast: false, recv: false });
+pr = m.userData.prep;
+const lg0 = Math.max(0.2, Math.max(pr.max[2] - pr.min[2], pr.max[0] - pr.min[0])),
+s = Math.min(2.6, 1.15 / lg0),
+cx = ((pr.min[0] + pr.max[0]) / 2) * s,
+cz = ((pr.min[2] + pr.max[2]) / 2) * s,
+lg = (pr.max[2] - pr.min[2]) * s,
+ht = (pr.max[1] - pr.min[1]) * s;
+m.scale.setScalar(s);
+m.position.set(-cx, -pr.min[1] * s + 0.12, -cz);
+const pv = new THREE.Group();
+pv.add(m);
+pv.rotation.y = Math.PI / 2;
+g.add(pv);
+half = Math.max(lg, (pr.max[0] - pr.min[0]) * s) / 2;
+hauteur = ht + 0.12;
+y0 = 0;
+tourne = null;
+} else {
+const eh = q.gris ? 'neutre' : q.el,
+duo = q.type === 'duo';
+m = mdlOf(duo ? 'hero.avatar.arme' : 'hero.avatar', avCtx(q.heros, eh), avKey(q.heros, eh), {
+cast: false,
+recv: false
+});
+pr = m.userData.prep;
+const s = pr.scale || 1;
+g.add(m);
+hauteur = pr.max[1] * s;
+half = Math.max(0.5, Math.hypot(pr.max[0] - pr.min[0], pr.max[2] - pr.min[2]) * s * 0.42);
+y0 = 0;
+tourne = { m };
+if (duo) {
+const N = m.userData.nodes,
+vis = new THREE.Group(),
+gun = armeInst(q.arme, q.gris ? 'neutre' : q.elArme, eh).g;
+N.armL.rotation.order = N.armR.rotation.order = 'YXZ';
+vis.position.set(0.12, 1.4, 0);
+gun.scale.setScalar(0.9);
+gun.position.set(0.07, -0.06, -0.42);
+vis.add(gun);
+m.add(vis);
+tourne.N = N;
+half = Math.max(half, 0.95);
+}
+g.rotation.y = Math.PI;
+}
+return { g, m, half, hauteur, y0, tourne };
+}
+function cadrage() {
+const c = V.cam,
+fov = c.fov * (Math.PI / 180),
+R = Math.max(V.mod.half, 0.62) * 1.04,
+H = V.mod.hauteur + 0.12,
+dv = (H / 2 + 0.05) / Math.tan(fov / 2),
+dh = R / (Math.tan(fov / 2) * c.aspect),
+d = Math.max(dv, dh) + R,
+cy = H / 2 - 0.05,
+el = (11 * Math.PI) / 180;
+c.position.set(0, cy + d * Math.sin(el), d * Math.cos(el));
+c.lookAt(0, cy, 0);
+c.updateMatrixWorld();
+}
+function teinte() {
+const q = V.q,
+e = q.gris ? 'neutre' : q.type === 'arme' ? q.elArme : q.el,
+c = colEl(e);
+V.socle.material.color.setHex(K.mix(c, 0x000000, 0.45));
+V.anneau.material.color.setHex(c);
+V.lueur.material.color.setHex(c);
+V.cv.style.filter = q.gris ? 'grayscale(1) brightness(0.55)' : '';
+}
+function monte() {
+if (V.mod) V.pivot.remove(V.mod.g);
+V.mod = fabrique(V.q);
+V.pivot.add(V.mod.g);
+cadrage();
+teinte();
+}
+function ecoute(el, ev, f, opt) {
+el.addEventListener(ev, f, opt);
+V.ecouteurs.push([el, ev, f, opt]);
+}
+function ouvrir(cadre, quoi) {
+fermer();
+if (!cadre || !cadre.appendChild) return false;
+const cv = document.createElement('canvas'),
+scene = new THREE.Scene(),
+cam = new THREE.PerspectiveCamera(30, 1, 0.1, 60),
+pivot = new THREE.Group();
+const fige = document.createElement('canvas');
+renderer.render(lob, lcam);
+fige.width = canvas.width;
+fige.height = canvas.height;
+fige.getContext('2d').drawImage(renderer.domElement, 0, 0);
+fige.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none';
+canvas.parentNode.insertBefore(fige, canvas.nextSibling);
+cv.style.cssText =
+'display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none';
+cadre.appendChild(cv);
+scene.background = new THREE.Color(FOND);
+const socle = new THREE.Mesh(
+new THREE.CylinderGeometry(0.5, 0.56, 0.07, 36),
+new THREE.MeshBasicMaterial({ color: 0x555555 })
+),
+anneau = new THREE.Mesh(
+new THREE.CylinderGeometry(0.52, 0.52, 0.012, 36),
+new THREE.MeshBasicMaterial({ color: 0xffffff })
+),
+lueur = new THREE.Mesh(
+new THREE.PlaneGeometry(2.6, 2.6),
+new THREE.MeshBasicMaterial({
+map: glowT,
+color: 0xffffff,
+transparent: true,
+opacity: 0.85,
+blending: THREE.AdditiveBlending,
+depthWrite: false
+})
+);
+socle.position.y = -0.035;
+anneau.position.y = 0.002;
+lueur.rotation.x = -Math.PI / 2;
+lueur.position.y = 0.004;
+lueur.renderOrder = 2;
+for (const o of [new THREE.HemisphereLight(0xffffff, 0x5d6a78, 0.95), socle, anneau, lueur, pivot]) scene.add(o);
+const dl = new THREE.DirectionalLight(0xffffff, 0.75);
+dl.position.set(2.2, 3.6, 3);
+scene.add(dl);
+V = {
+cadre,
+cv,
+fige,
+g2: cv.getContext('2d'),
+scene,
+cam,
+pivot,
+socle,
+anneau,
+lueur,
+q: norme(quoi),
+mod: null,
+ang: -0.35,
+repos: 0,
+doigt: -1,
+x: 0,
+t: 0,
+w: 0,
+h: 0,
+cache: 0,
+ecouteurs: [],
+pr0: renderer.getPixelRatio()
+};
+const stop = e => {
+e.stopPropagation();
+};
+ecoute(cv, 'pointerdown', e => {
+stop(e);
+e.preventDefault();
+if (V.doigt >= 0) return;
+V.doigt = e.pointerId;
+V.x = e.clientX;
+V.repos = REPRISE;
+try {
+cv.setPointerCapture(e.pointerId);
+} catch (_) {}
+});
+ecoute(cv, 'pointermove', e => {
+stop(e);
+if (e.pointerId !== V.doigt) return;
+e.preventDefault();
+V.ang += (e.clientX - V.x) * 0.013;
+V.x = e.clientX;
+V.repos = REPRISE;
+});
+const fin = e => {
+stop(e);
+if (e.pointerId !== V.doigt) return;
+V.doigt = -1;
+V.repos = REPRISE;
+};
+ecoute(cv, 'pointerup', fin);
+ecoute(cv, 'pointercancel', fin);
+ecoute(cv, 'lostpointercapture', fin);
+for (const ev of [
+'touchstart',
+'touchmove',
+'touchend',
+'mousedown',
+'mousemove',
+'mouseup',
+'click',
+'wheel',
+'contextmenu'
+])
+ecoute(
+cv,
+ev,
+e => {
+stop(e);
+if (e.cancelable) e.preventDefault();
+},
+{ passive: false }
+);
+if (typeof V.q.angle === 'number') V.ang = V.q.angle;
+monte();
+tick(0, performance.now());
+return true;
+}
+function changer(quoi) {
+if (!V) return false;
+const a = V.q;
+V.q = norme(quoi, a);
+const b = V.q;
+if (quoi && typeof quoi.angle === 'number') V.ang = quoi.angle;
+if (
+a.type !== b.type ||
+a.heros !== b.heros ||
+a.el !== b.el ||
+a.arme !== b.arme ||
+a.elArme !== b.elArme ||
+a.gris !== b.gris
+)
+monte();
+tick(0, performance.now());
+return true;
+}
+function fermer() {
+if (!V) return;
+const v = V;
+V = null;
+for (const [el, ev, f, opt] of v.ecouteurs) el.removeEventListener(ev, f, opt);
+for (const o of [v.socle, v.anneau, v.lueur]) {
+o.geometry.dispose();
+o.material.dispose();
+}
+if (v.cv.parentNode) v.cv.parentNode.removeChild(v.cv);
+v.cv.width = v.cv.height = 1;
+if (v.fige.parentNode) v.fige.parentNode.removeChild(v.fige);
+v.fige.width = v.fige.height = 1;
+for (const o of v.scene.children.slice()) v.scene.remove(o);
+renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+if (canvas.clientHeight) aspect = canvas.clientWidth / canvas.clientHeight;
+}
+function tick(dt, now) {
+if (!V) return;
+const cadre = V.cadre,
+cw = Math.round(cadre.clientWidth),
+ch = Math.round(cadre.clientHeight);
+if (!cadre.isConnected || !cadre.getClientRects().length) {
+V.cache += dt || 0.016;
+if (!cadre.isConnected || V.cache > 1.5) fermer();
+return;
+}
+V.cache = 0;
+if (!cw || !ch) return;
+const pr = V.pr0;
+if (cw !== V.w || ch !== V.h) {
+V.w = cw;
+V.h = ch;
+V.cv.width = Math.round(cw * pr);
+V.cv.height = Math.round(ch * pr);
+renderer.setSize(cw, ch, false);
+V.cam.aspect = cw / ch;
+V.cam.updateProjectionMatrix();
+cadrage();
+}
+V.t += dt;
+if (V.doigt < 0) {
+if (V.repos > 0) V.repos -= dt;
+else V.ang += ((Math.PI * 2) / TOUR) * dt;
+}
+V.pivot.rotation.y = V.ang;
+const T = V.mod.tourne;
+if (T) {
+K.pose(T.m, V.t, 0, 0.12);
+if (T.N) {
+T.N.armR.rotation.set(1.39, 0.25, 0);
+T.N.armL.rotation.set(1.45, -0.62, 0);
+}
+}
+renderer.render(V.scene, V.cam);
+V.g2.drawImage(renderer.domElement, 0, 0, V.cv.width, V.cv.height);
+}
+const diag = () => ({
+ouverte: !!V,
+ecouteurs: V ? V.ecouteurs.length : 0,
+objets: V ? V.scene.children.length : 0,
+angle: V ? V.ang : 0,
+doigt: V ? V.doigt >= 0 : false,
+repos: V ? V.repos : 0,
+quoi: V ? Object.assign({}, V.q) : null,
+canvas: document.querySelectorAll('canvas').length
+});
+return {
+ouvrir,
+changer,
+fermer,
+tick,
+diag,
+get ouverte() {
+return !!V;
+}
+};
+})();
 const CB = {
 cd: 0,
 ab: 0,
@@ -26630,7 +27481,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V16.8', secret: devSecret }
+version: { texte: 'V16.9', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -26644,12 +27495,490 @@ lobMapDraw();
 lobBig();
 SND.play('tick');
 }
-let hallVu = null;
-function hallOpen(e) {
-hallVu = HEROS.includes(e) ? e : tHero;
-$('hallV').hidden = false;
+const FI = {
+b: { k: '', B: null, sel: '', onglet: 'heros' },
+cadre: null,
+q: null,
+plan: false,
+ap: { cle: '', e: '' },
+es: { heros: '', armes: '' },
+sync: null,
+aller: null,
+fermer: null
+};
+const fBato = () => (typeof BATO !== 'undefined' && BATO ? BATO : FI.b),
+fSync = () => {
+if (typeof batSync === 'function') batSync();
+else if (FI.sync) FI.sync();
+},
+fFermer = () => {
+if (typeof batFermer === 'function') batFermer();
+else if (FI.fermer) FI.fermer();
+},
+fPanneau = () => (typeof $ === 'function' ? $('batV') : null),
+fAller = p => {
+const e = fPanneau();
+if (e && e._pm && e._pm.o.pages && e._pm.o.pages[p]) PORTAILMENU.aller(e, p);
+else if (FI.aller) FI.aller(p);
+},
+fN = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '),
+fPremier = () => (hOk(tHero) ? tHero : HEROS.find(hOk) || tHero),
+fSelH = () => {
+const b = fBato();
+if (!HEROS.includes(b.sel)) b.sel = fPremier();
+return b.sel;
+},
+fSelW = () => {
+const b = fBato();
+if (!WT[b.sel]) b.sel = tWeap;
+return b.sel;
+},
+fOnglet = () => {
+const e = fPanneau(),
+a = e && e._pm ? PORTAILMENU.actif(e) : '';
+if (a === 'heros' || a === 'armes') return a;
+return fBato().onglet === 'armes' ? 'armes' : 'heros';
+},
+fSelElem = q => {
+const b = fBato(),
+H = q === 'heros';
+let s = H ? (HEROS.includes(b.sel) ? b.sel : FI.es.heros) : WT[b.sel] ? b.sel : FI.es.armes;
+if (!(H ? hOk(s) : wOk(s))) s = H ? fPremier() : tWeap;
+FI.es[q] = s;
+b.sel = s;
+b.onglet = q;
+return s;
+},
+fAp = (cle, cur) => {
+if (FI.ap.cle !== cle || !(FI.ap.e === 'neutre' || HEROS.includes(FI.ap.e))) FI.ap = { cle, e: cur };
+return FI.ap.e;
+},
+fGris = '#a3a3ad',
+fEnLe = w =>
+ptArmeDe[w]
+.replace(/^du /, 'le ')
+.replace(/^de l'/, "l'")
+.replace(/^de la /, 'la '),
+fPort = e => {
+const u = ptHpUrl(e, elH(e));
+return u ? `<img src="${u}" alt="">` : '<img alt="">';
+};
+function fCadre(q, col) {
+const c = FI.cadre || (FI.cadre = document.createElement('div'));
+c.className = 'fi-cadre';
+c.style.setProperty('--c', col);
+FI.q = q;
+if (!FI.plan) {
+FI.plan = true;
+Promise.resolve().then(() => {
+FI.plan = false;
+const k = FI.cadre;
+if (!k || !k.isConnected || !FI.q) return;
+if (VITRINE.ouverte && k.querySelector('canvas')) VITRINE.changer(FI.q);
+else VITRINE.ouvrir(k, FI.q);
+});
+}
+return c;
+}
+function fPlace(d, q, col) {
+const p = d.querySelector('.fi-place');
+if (p) p.replaceWith(fCadre(q, col));
+}
+function ficheMonnaies(quoi) {
+const L = [{ texte: fN(save.gold || 0) + ' or', couleur: '#ffcf5a' }];
+if (quoi === 'heros') {
+const e = fSelH(),
+n = hOk(e) ? save.sh[e] || 0 : 0;
+L.push({ texte: fN(n) + ' éclat' + (n > 1 ? 's' : ''), couleur: n ? '#3fa9ff' : fGris });
+}
+return L;
+}
+function fListe(items) {
+return (
+'<div class="fi-liste">' +
+items
+.map(
+i =>
+`<button class="fi-it${i.sel ? ' sel' : ''}${i.lock ? ' lock' : ''}${i.enMain ? ' main' : ''}${i.arme ? ' arme' : ''}" type="button" data-fi="${i.k}" style="--c:${i.col}" aria-label="${i.nom}">${i.img}${i.lock ? ico('lock') : ''}</button>`
+)
+.join('') +
+'</div>'
+);
+}
+const fTete = (nom, col, sous, chip, lock) =>
+`<div class="fi-tete"><h2 class="fi-nom" style="color:${col}">${lock ? ico('lock') : ''}${nom}</h2><span class="fi-role">${sous}</span>${
+chip ? `<button class="fi-chip" type="button" data-a="elem" style="--c:${col}">${chip} ›</button>` : ''
+}</div>`;
+function fLier(d, choisir) {
+d.querySelectorAll('.fi-it[data-fi]').forEach(
+b =>
+(b.onclick = () => {
+choisir(b.dataset.fi);
+})
+);
+d.querySelectorAll('[data-a=elem]').forEach(
+b =>
+(b.onclick = () => {
 SND.play('tick');
-hallDraw();
+fAller('elem');
+})
+);
+}
+const fCd = e =>
+({ feu: BAL.fbCd, eau: BAL.tideCd, bois: BAL.ronceCd, terre: BAL.rempartCd, elec: BAL.dashCd, vent: 14 })[e] || 20;
+function fStats(e) {
+const hm = {};
+for (const n of HT[e].nodes) hm[n.key] = (hm[n.key] || 0) + (save.hl[e][n.id] || 0) * n.inc;
+const dg = Math.round((hm.abDmg || 0) * 100),
+cd = Math.round(((hm.abCd || 0) / fCd(e)) * 100);
+return {
+vie: Math.round(BAL.heroHp + (hm.hHp || 0)),
+dmg: '+' + dg + ' %',
+cd: (cd > 0 ? '−' : '') + cd + ' %'
+};
+}
+function fVoie(e, own) {
+const V = VOIES[e];
+if (!own) return `<div class="fi-b fi-voie"><h3>Voie</h3><p>deux voies au niveau ${VOIE_NIV}</p></div>`;
+const nb = hBase(e);
+if (nb < VOIE_NIV)
+return `<div class="fi-b fi-voie"><h3>Voie</h3><p>au niveau ${VOIE_NIV} : <b class="or">${V.a.n}</b> ou <b class="or">${V.b.n}</b></p></div>`;
+const v = voieOf(e);
+return `<div class="fi-b fi-voie"><h3>Voie</h3><div class="fi-vs">${['a', 'b']
+.map(
+k =>
+`<button class="fi-v${k === v ? ' sel' : ''}" type="button" data-voie="${k}" style="--c:${hc(e)}" title="${V[k].d}">${V[k].n}</button>`
+)
+.join(
+''
+)}<small>${v ? 'sa branche est ouverte dans son arbre' : 'choisis une voie : elle ouvre sa branche'}</small></div></div>`;
+}
+function ficheHeros(d) {
+const e = fSelH(),
+own = hOk(e),
+col = own ? hc(e) : fGris,
+nom = EL[e].hero;
+d.classList.add('fi');
+const liste = fListe(
+HEROS.map(h => ({
+k: h,
+nom: EL[h].hero,
+col: hOk(h) && h === tHero ? hc(h) : fGris,
+img: fPort(h),
+lock: !hOk(h),
+sel: h === e,
+enMain: h === tHero && hOk(h)
+}))
+);
+const kit = `<div class="fi-3 fi-kit"><div class="fi-b"><h3>Compétence</h3><p>${KIT[e].skill}</p></div><div class="fi-b"><h3>Ultime</h3><p>${KIT[e].ult}</p></div><div class="fi-b"><h3>Passif</h3><p>${PASSIF[e]}</p></div></div>`;
+let st = '';
+if (own) {
+const S = fStats(e);
+st = `<div class="fi-3 fi-st"><div class="fi-b"><p class="gros">${S.vie}</p><small>vie</small></div><div class="fi-b"><p class="gros">${S.dmg}</p><small>dégâts compétence</small></div><div class="fi-b"><p class="gros">${S.cd}</p><small>recharge</small></div></div>`;
+}
+d.innerHTML =
+liste +
+'<div class="fi-place"></div>' +
+'<div class="fi-info">' +
+fTete(
+nom,
+col,
+own ? ROLE[e] + ' · niveau ' + hLevel(e) : ROLE[e] + ' · pas encore à toi',
+own ? EL[elH(e)].n : '',
+!own
+) +
+kit +
+st +
+fVoie(e, own) +
+'</div>';
+fPlace(d, { type: 'heros', heros: e, el: own ? elH(e) : 'neutre', gris: !own }, col);
+fLier(d, h => {
+fBato().sel = h;
+SND.play('tick');
+fSync();
+});
+d.querySelectorAll('.fi-v[data-voie]').forEach(
+b =>
+(b.onclick = () => {
+if (setVoie(e, b.dataset.voie)) {
+SND.play('pure');
+toast(nom + ' suit la voie ' + VOIES[e][b.dataset.voie].n);
+}
+lobSync();
+fSync();
+})
+);
+}
+function fArbreHeros(e) {
+lobHero(e);
+fFermer();
+openTree('hero');
+}
+function ficheHerosAction() {
+const e = fSelH(),
+nom = EL[e].hero,
+N = nom.toUpperCase();
+if (!hOk(e)) {
+const E = dbEtat('h'),
+why = dbWhy(E);
+return {
+texte: 'DÉBLOQUER ' + N + ' · ' + E.prix + ' OR',
+desactive: !!why,
+raison: why,
+fait: () => {
+if (hBuy(e)) fSync();
+}
+};
+}
+const n = save.sh[e] || 0;
+if (e === tHero)
+return {
+texte: 'ARBRE ' + ptDe(nom).toUpperCase() + ' · ' + fN(n) + ' ÉCLAT' + (n > 1 ? 'S' : ''),
+fait: () => fArbreHeros(e),
+second: { texte: 'Incarné' + ('feu bois eau'.split(' ').includes(e) ? 'e' : '') + ' ✓', desactive: true }
+};
+return {
+texte: 'INCARNER ' + N,
+fait: () => {
+lobHero(e);
+fSync();
+},
+second: { texte: 'Arbre ›', fait: () => fArbreHeros(e) }
+};
+}
+function fProfil(w) {
+const B = WT[w].base || {};
+return { d: (1 + (B.hDmg || 0)) * (B.hPel || 1), c: 1 / (0.26 * (1 - (B.hCd || 0))), p: 51 * (1 + (B.hLife || 0)) };
+}
+function fBarres(w) {
+const T = Object.keys(WT).map(fProfil),
+n = (k, v, log) => {
+const a = Math.min(...T.map(t => t[k])),
+b = Math.max(...T.map(t => t[k]));
+if (b <= a) return 3;
+const r = log ? Math.log(v / a) / Math.log(b / a) : (v - a) / (b - a);
+return Math.max(1, Math.min(5, Math.round(1 + 4 * r)));
+},
+P = fProfil(w);
+return { d: n('d', P.d, true), c: n('c', P.c, true), p: n('p', P.p, false) };
+}
+const fBar = (nom, v) =>
+`<div class="fi-b"><h3>${nom}</h3><div class="fi-bar" data-v="${v}">${[1, 2, 3, 4, 5].map(i => `<i${i <= v ? ' class="on"' : ''}></i>`).join('')}</div></div>`;
+function fSpecial(w) {
+const W = WT[w],
+B = W.base || {},
+L = [];
+if (W.scope) L.push('lunette plein écran', 'le coup part quand tu lâches Viser');
+if (B.hPierce) L.push('traverse ' + B.hPierce + ' ennemi' + (B.hPierce > 1 ? 's' : ''));
+if (B.hPel) L.push(B.hPel + ' plombs en gerbe');
+if (B.hFlame) L.push('cône de feu qui enflamme');
+return L.length ? L.join(' · ') : W.about;
+}
+function ficheArme(d) {
+const w = fSelW(),
+W = WT[w],
+own = wOk(w),
+col = elc(wEl(w)),
+Br = fBarres(w);
+d.classList.add('fi');
+const liste = fListe(
+Object.keys(WT).map(k => ({
+k,
+nom: WT[k].short,
+col: wOk(k) && k === tWeap ? elc(wEl(k)) : fGris,
+img: WPHOTO[k] ? `<img src="${WPHOTO[k]}" alt="">` : '<img alt="">',
+lock: !wOk(k),
+sel: k === w,
+enMain: k === tWeap && wOk(k),
+arme: true
+}))
+);
+d.innerHTML =
+liste +
+'<div class="fi-place"></div>' +
+'<div class="fi-info">' +
+fTete(
+W.short,
+col,
+W.title + (own ? ' · niveau ' + wLevel(w) : ' · pas encore à toi'),
+own ? EL[wEl(w)].n : '',
+!own
+) +
+`<div class="fi-3">${fBar('Dégâts', Br.d)}${fBar('Cadence', Br.c)}${fBar('Portée', Br.p)}</div>` +
+`<div class="fi-b"><h3>Spécial</h3><p>${fSpecial(w)}</p></div>` +
+`<div class="fi-b"><h3>Se joue dans</h3><p>${W.games.map(gameN).join(' · ')}</p></div>` +
+'</div>';
+fPlace(d, { type: 'arme', arme: w, elArme: wEl(w) }, col);
+fLier(d, k => {
+fBato().sel = k;
+SND.play('tick');
+fSync();
+});
+}
+function ficheArmeAction() {
+const w = fSelW(),
+W = WT[w];
+if (!wOk(w)) {
+const E = dbEtat('w'),
+why = dbWhy(E);
+return {
+texte: 'DÉBLOQUER ' + W.short.toUpperCase() + ' · ' + E.prix + ' OR',
+desactive: !!why,
+raison: why,
+fait: () => {
+if (wBuy(w)) {
+setWeap(w);
+fSync();
+}
+}
+};
+}
+return {
+texte: 'ARBRE ' + ptArmeDe[w].toUpperCase() + ' ›',
+fait: () => {
+setWeap(w);
+fFermer();
+openTree('arme', w);
+},
+second:
+w === tWeap
+? { texte: 'En main ✓', desactive: true }
+: {
+texte: 'Prendre en main',
+fait: () => {
+setWeap(w);
+lobSync();
+fSync();
+}
+}
+};
+}
+function ficheElem(d, quoi) {
+const q = quoi === 'armes' ? 'armes' : 'heros',
+H = q === 'heros',
+id = fSelElem(q),
+cur = H ? elH(id) : wEl(id),
+e = fAp(q + ':' + id, cur),
+ach = x => (H ? elAchH(id, x) : elAchW(id, x)),
+nom = H ? EL[id].hero : WT[id].short,
+autre = H ? WT[tWeap].short : EL[fPremier()].hero,
+col = elc(e),
+PX = maPrix(1);
+d.classList.add('fi');
+const liste = fListe(
+(H ? HEROS : Object.keys(WT)).map(k => ({
+k,
+nom: H ? EL[k].hero : WT[k].short,
+col: (H ? hOk(k) : wOk(k)) && k === id ? elc(H ? elH(k) : wEl(k)) : fGris,
+img: H ? fPort(k) : WPHOTO[k] ? `<img src="${WPHOTO[k]}" alt="">` : '<img alt="">',
+lock: !(H ? hOk(k) : wOk(k)),
+sel: k === id,
+enMain: false,
+arme: !H
+}))
+);
+const chips = ['neutre']
+.concat(ELORD)
+.map(x => {
+const c = elc(x),
+o = x === cur,
+a = ach(x),
+t = x === 'neutre' ? 'Neutre' + (o ? ' ✓' : '') : EL[x].n + ' · ' + (o ? 'porté' : a ? 'acheté' : PX + ' or');
+return `<button class="fi-ch${o ? ' on' : ''}${a ? '' : ' lock'}${x === e ? ' ap' : ''}" type="button" data-ap="${x}" style="--c:${c}">${t}</button>`;
+})
+.join('');
+let mai = '';
+if (e === 'neutre') mai = `<div class="fi-b fi-mai"><p class="doux">Le neutre n’a pas de maîtrise.</p></div>`;
+else {
+const L = maL(e),
+c = L < MAMAX ? maPrix(L + 1) : 0;
+mai = `<div class="fi-b fi-mai" style="--c:${col}"><p><b>Maîtrise ${elDe(e)}</b> <small>niveau ${L} · +${Math.round(MAK * 100)} % par niveau</small></p><button class="fi-prix" type="button" data-a="mprix"${L >= MAMAX || (save.gold || 0) < c ? ' disabled' : ''}>${L >= MAMAX ? 'Maximum' : c + ' or ›'}</button></div>`;
+}
+d.innerHTML =
+liste +
+'<div class="fi-place"></div>' +
+'<div class="fi-info">' +
+`<div class="fi-tete"><h2 class="fi-nom" style="color:${col}">${nom} + ${autre}</h2><span class="fi-role">aperçu : <b style="color:${col}">${EL[e].n}</b></span></div>` +
+`<div class="fi-b fi-els"><h3>Éléments ${H ? ptDe(nom) : ptArmeDe[id]}</h3><div class="fi-chs">${chips}</div></div>` +
+mai +
+'</div>';
+fPlace(
+d,
+H
+? { type: 'duo', heros: id, el: e, arme: tWeap, elArme: e }
+: { type: 'duo', heros: fPremier(), el: elH(fPremier()), arme: id, elArme: e },
+col
+);
+fLier(d, k => {
+if (!(H ? hOk(k) : wOk(k))) {
+toast((H ? EL[k].hero : WT[k].short) + ' : pas encore à toi');
+toastT = 3;
+SND.play('tick');
+return;
+}
+fBato().sel = k;
+SND.play('tick');
+fSync();
+});
+d.querySelectorAll('.fi-ch[data-ap]').forEach(
+b =>
+(b.onclick = () => {
+FI.ap.e = b.dataset.ap;
+SND.play('tick');
+fSync();
+})
+);
+const mp = d.querySelector('[data-a=mprix]');
+if (mp)
+mp.onclick = () => {
+if (elemBuy(e)) fSync();
+};
+}
+function ficheElemAction() {
+const q = fOnglet(),
+H = q === 'heros',
+id = fSelElem(q),
+cur = H ? elH(id) : wEl(id),
+e = fAp(q + ':' + id, cur),
+N = EL[e].n.toUpperCase();
+if (e === cur) return { texte: N + ' PORTÉ ✓', desactive: true };
+if (H ? elAchH(id, e) : elAchW(id, e))
+return {
+texte: 'PORTER ' + N,
+fait: () => {
+(H ? setHEl : setWEl)(id, e);
+SND.play('tick');
+lobSync();
+fSync();
+}
+};
+const PX = maPrix(1),
+man = PX - (save.gold || 0);
+return {
+texte: 'ACHETER ' + N + ' POUR ' + (H ? EL[id].hero.toUpperCase() : fEnLe(id).toUpperCase()) + ' · ' + PX + ' OR',
+desactive: man > 0,
+raison: man > 0 ? 'Il te manque ' + man + ' or céleste' : '',
+fait: () => {
+if ((H ? elBuyH : elBuyW)(id, e)) fSync();
+}
+};
+}
+function ficheElemOnglets(span) {
+const q = fOnglet();
+span.innerHTML = `<div class="pm-seg fi-seg"><button type="button" data-onglet="heros"${q === 'heros' ? ' class="on"' : ''}>Héros</button><button type="button" data-onglet="armes"${q === 'armes' ? ' class="on"' : ''}>Armes</button></div>`;
+span.querySelectorAll('[data-onglet]').forEach(
+b =>
+(b.onclick = () => {
+if (b.dataset.onglet === fOnglet()) return;
+fBato().onglet = b.dataset.onglet;
+SND.play('tick');
+fAller(b.dataset.onglet);
+})
+);
+}
+function hallOpen(e) {
+if (HEROS.includes(e)) batOuvrir('hall', 'heros', { sel: e });
+else batOuvrir('hall', '', { sel: tHero });
 }
 const hPicK = e =>
 ({ feu: 'braise', terre: 'roc', bois: 'sylve', elec: 'volt', eau: 'ondine', vent: 'zephyr' })[e] + '_' + elH(e),
@@ -26657,241 +27986,14 @@ hPic = e => {
 const p = typeof HPHOTO === 'object' ? HPHOTO[hPicK(e)] : '';
 return p ? `<img class="hpic" src="${p}" alt="">` : '';
 };
-function heroCards(id, redraw, onLock) {
-$(id).innerHTML = HEROS.map(e => {
-if (hOk(e))
-return `<button class="pick${e === tHero ? ' cur' : ''}" style="--c:${hc(e)}" data-el="${e}">${hPic(e)}<b>${EL[e].hero}</b><em>${ROLE[e]} · niv. ${hLevel(e)}</em><small class="kit">${heroTag(e)}</small><small class="pts">${EL[elH(e)].n} · ${save.sh[e]} éclats${save.loot['etoile_' + e] ? ' · étoile' : ''}</small></button>`;
-const E = dbEtat('h');
-return `<button class="pick lock" style="--c:${hc(e)}" data-el="${e}"${onLock ? '' : ' disabled'}>${hPic(e)}<b>${ico('lock')}${EL[e].hero}</b><em>${ROLE[e]}</em><small class="kit">${heroTag(e)}</small><small class="pts">${onLock ? 'À débloquer · ' + (E.nb < E.pl ? E.prix + ' or' : 'évolution ' + E.evoNext) : 'À débloquer au Hall des héros'}</small></button>`;
-}).join('');
-$(id)
-.querySelectorAll('.pick')
-.forEach(
-b =>
-(b.onclick = () => {
-if (!hOk(b.dataset.el)) {
-if (onLock) onLock(b.dataset.el);
-return;
-}
-lobHero(b.dataset.el);
-if (redraw) redraw();
-})
-);
-}
-function hallDraw() {
-if ($('hallV').hidden) hallVu = null;
-const e = HEROS.includes(hallVu) ? hallVu : tHero,
-own = hOk(e),
-me = e === tHero && own,
-HE = dbEtat('h');
-heroCards(
-'hallB',
-() => {
-hallVu = tHero;
-hallDraw();
-},
-h => {
-hallVu = h;
-SND.play('tick');
-hallDraw();
-}
-);
-if (!me) {
-const c = $('hallB').querySelector('.pick[data-el="' + e + '"]');
-if (c) c.classList.add('vu');
-}
-$('hallDb').textContent = dbLigne('h');
-$('hallBuy').hidden = own;
-for (const id of ['hallEl', 'hallVoie', 'hallU']) $(id).hidden = !own;
-$('hallA').hidden = !own;
-if (!own) {
-const why = dbWhy(HE);
-$('hallT').textContent =
-'Devant toi : ' +
-EL[e].hero +
-', ' +
-ROLE[e] +
-' : ' +
-PASSIF[e] +
-'. ' +
-heroTag(e) +
-'. Il n’est pas encore à toi : ' +
-dbRegle();
-$('hallI').hidden = true;
-$('hallBy').textContent = dbBtn(HE);
-$('hallBy').disabled = !!why;
-$('hallBy').onclick = () => {
-if (hBuy(e)) {
-hallVu = e;
-hallDraw();
-}
-};
-$('hallWhy').textContent = why;
-return;
-}
-$('hallT').textContent = me
-? 'Tu incarnes ' +
-EL[e].hero +
-', ' +
-ROLE[e] +
-' : ' +
-PASSIF[e] +
-'. Son kit est le même dans tous les jeux ; son élément se choisit ci-dessous (' +
-EL[elH(e)].n +
-') : Neutre, ou un élément acheté pour lui au Hall des éléments. Ses armes du même élément frappent 10 % plus fort' +
-(elH(e) !== 'neutre' && maL(elH(e))
-? ', et la maîtrise ' + elDe(elH(e)) + ' ajoute +' + Math.round(maK(elH(e)) * 100) + ' % à ses sorts'
-: '') +
-". Touche un héros pour l'incarner."
-: 'Devant toi : ' +
-EL[e].hero +
-', ' +
-ROLE[e] +
-' : ' +
-PASSIF[e] +
-'. Son élément : ' +
-EL[elH(e)].n +
-' (il se choisit ci-dessous : Neutre, ou un élément acheté pour lui au Hall des éléments). Tu incarnes ' +
-EL[tHero].hero +
-' : touche « Incarner » ou sa carte pour jouer avec ' +
-EL[e].hero +
-'.';
-$('hallI').hidden = me;
-$('hallI').textContent = 'Incarner ' + EL[e].hero;
-$('hallA').textContent = 'Arbre de ' + EL[e].hero + ' · ' + save.sh[e] + ' éclats';
-helRow('hallEl', e, () => {
-SND.play('pure');
-lobSync();
-hallDraw();
-});
-const v = voieOf(e),
-nb = hBase(e);
-$('hallVoie').innerHTML =
-`<h2>Voie de ${EL[e].hero}</h2>` +
-(nb < VOIE_NIV
-? `<small>Au niveau ${VOIE_NIV} de son arbre (il est à ${nb}), ${EL[e].hero} choisit une voie : ${VOIES[e].a.n} ou ${VOIES[e].b.n}.</small>`
-: ['a', 'b']
-.map(
-k =>
-`<button class="tchip${k === v ? ' sel' : ''}" data-voie="${k}" style="--c:${hc(e)}"><b>${VOIES[e][k].n}</b><span>${VOIES[e][k].d}</span></button>`
-)
-.join('') +
-`<small>${v ? "Sa branche est ouverte dans son arbre. Tu peux changer de voie ici entre deux parties : rien n'est remboursé, rien n'est perdu." : 'Choisis une voie : elle ouvre sa branche dans son arbre.'}</small>`);
-$('hallVoie')
-.querySelectorAll('.tchip')
-.forEach(
-b =>
-(b.onclick = () => {
-if (setVoie(e, b.dataset.voie)) {
-SND.play('pure');
-toast(EL[e].hero + ' suit la voie ' + VOIES[e][b.dataset.voie].n);
-}
-lobSync();
-hallDraw();
-})
-);
-const A = armsOf('ile'),
-w = A.includes(tWeap) || !A.length ? tWeap : A[0];
-$('hallU').textContent =
-wEl(w, e) === 'neutre'
-? 'Ultime : ' + KIT[e].ult + ' garde sa couleur : une arme neutre ne teinte pas l’ultime.'
-: 'Ultime teinté : ' +
-KIT[e].ult +
-" prend l'élément de ton arme en main (" +
-WT[w].short +
-' · ' +
-EL[wEl(w, e)].n +
-'), en plus de son effet.';
-}
-$('hallA').onclick = () => {
-if (HEROS.includes(hallVu)) lobHero(hallVu);
-$('hallV').hidden = true;
-openTree('hero');
-};
-$('hallI').onclick = () => {
-if (HEROS.includes(hallVu)) lobHero(hallVu);
-hallDraw();
-};
-$('hallX').onclick = () => {
-$('hallV').hidden = true;
-hallVu = null;
-};
-let homeVu = null;
 function homeOpen(k) {
-homeVu = k || null;
-$('homeV').hidden = false;
-SND.play('tick');
-homeDraw();
-const c = homeVu && $('homeB').querySelector('[data-k="' + homeVu + '"]');
-if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' });
+batOuvrir('maison', k ? 'chez' : '', { hl: k || '' });
 }
-function homeDraw() {
-const v = k => (k === homeVu ? ' vu' : '');
-$('homeB').innerHTML =
-`<div class="srow${v('lit')}" data-k="lit"><span><b>Ton lit</b><small>C'est ici que tu te réveilles quand tu reviens sur ton île.</small></span></div>
-<div class="srow${v('or')}" data-k="or"><span><b>Ton coffre</b><small>Or céleste gagné en partie : ${UPD.maison[1](bLv('maison') || 1)}. Chaque niveau de la Maison en ajoute 10 %.</small></span></div>
-<div class="srow${v('snd')}" data-k="snd"><span><b>Son</b><small>Bruitages du jeu. Le disque du phonographe tourne quand il est activé.</small></span><button class="ghost" data-a="snd">${save.snd === false ? 'Coupé' : 'Activé'}</button></div>
-<div class="srow${v('dev')}" data-k="dev">${save.devOk ? `<span><b>Mode dev</b><small>Raccourcis de test en partie ; ici, tout se pose gratuitement. La lampe de l'établi s'allume quand il est activé.</small></span><button class="ghost" data-a="dev">${save.dev ? 'Activé' : 'Désactivé'}</button>` : `<span><b>L'établi</b><small>Un établi de bois, rien à y régler.</small></span>`}</div>
-<div class="srow${v('flat')}" data-k="flat"><span><b>Remettre l'île à plat</b><small>Efface le relief. Les bâtiments restent en place. La maquette de la table suit le relief de l'île.</small></span><button class="ghost" data-a="flat">${LB.flatArm ? 'Confirmer' : 'Aplanir tout'}</button></div>`;
-$('homeB')
-.querySelectorAll('button[data-a]')
-.forEach(
-b =>
-(b.onclick = () => {
-const a = b.dataset.a;
-if (a === 'snd') sndToggle();
-else if (a === 'dev' && save.devOk) devToggle();
-else if (!LB.flatArm) {
-LB.flatArm = true;
-} else {
-LB.flatArm = false;
-TH.fill(0);
-terrDraw();
-terrSave();
-vilGround();
-persist();
-toast('Île remise à plat');
-}
-homeDraw();
-lobSync();
-})
-);
-}
-$('homeX').onclick = () => {
-$('homeV').hidden = true;
-LB.flatArm = false;
-homeVu = null;
-};
 const SHARD_C = 120,
 BOOST_C = 100,
 BOOST_G = 150,
 shopP = c => Math.round((c * shopK()) / 5) * 5;
-let shopVu = null;
-const shopH = () => (shopVu && shopVu.startsWith('sh_') && EL[shopVu.slice(3)] ? shopVu.slice(3) : tHero);
-function shopDraw() {
-const cur = shopH(),
-row = (id, n, d, c, st) =>
-`<div class="srow${(id === 'boost' ? 'boost' : 'sh_' + cur) === shopVu ? ' vu' : ''}" data-k="${id}"><span><b>${n}</b><small>${d}</small></span><button class="${st ? 'ghost' : 'solid'}" data-a="${id}"${st || save.gold < c ? ' disabled' : ''}>${st || c + ' or'}</button></div>`;
-$('shopB').innerHTML =
-row(
-'boost',
-'Bourse de départ',
-'+' + BOOST_G + ' or au début de ta prochaine partie.',
-shopP(BOOST_C),
-save.boost ? 'Prête' : ''
-) +
-row(
-'shard',
-'Éclats pour ' + EL[cur].hero,
-'+100 éclats pour son arbre (il en a ' + save.sh[cur] + ').',
-shopP(SHARD_C),
-''
-);
-setTxt('shopG', '', String(save.gold));
-$('shopB')
-.querySelectorAll('button')
-.forEach(b => (b.onclick = () => shopBuy(b.dataset.a)));
-}
+const shopH = () => (HEROS.includes(BATO.sel) ? BATO.sel : tHero);
 function shopBuy(a) {
 const pay = c => {
 if (save.gold < c) return false;
@@ -26911,45 +28013,769 @@ toast('+100 éclats pour ' + EL[h].hero);
 SND.play('coin');
 persist();
 lobSync();
-shopDraw();
 }
 function shopOpen(k) {
-shopVu = k || null;
-$('shopV').hidden = false;
-shopDraw();
-SND.play('tick');
-const c = shopVu && $('shopB').querySelector('.srow.vu');
-if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' });
+const h = k && k.startsWith('sh_') && EL[k.slice(3)] ? k.slice(3) : '';
+batOuvrir('marchand', '', { sel: h, hl: k === 'boost' ? 'boost' : h ? 'eclats' : '' });
 }
-$('shopX').onclick = () => {
-$('shopV').hidden = true;
-};
-let lootVu = null;
 function lootOpen(k) {
-lootVu = k || null;
-$('lootV').hidden = false;
-SND.play('tick');
-$('lootB').innerHTML = LOOT.map(L => {
-const n = save.loot[L[0]] || 0;
-return `<div class="lcell${n ? ' has' : ''}${L[0] === lootVu ? ' vu' : ''}" data-k="${L[0]}"><b>${L[1]}</b><small>${L[2]}</small><em>${n ? '× ' + n : 'pas encore trouvé'}</em></div>`;
-}).join('');
-$('lootS').innerHTML = HEROS.map(e => {
-const k = 'etoile_' + e,
-n = save.loot[k];
-return `<span class="tchip${n ? ' sel' : ''}${k === lootVu ? ' vu' : ''}" data-k="${k}" style="${n ? 'border-color:' + hc(e) + ';color:' + hc(e) : ''}">Étoile de ${EL[e].hero}</span>`;
-}).join('');
-const c = lootVu && $('lootV').querySelector('[data-k="' + lootVu + '"]');
-if (c && c.scrollIntoView) c.scrollIntoView({ block: 'center' });
+batOuvrir('musee', k ? (k.startsWith('etoile_') ? 'etoiles' : 'artefacts') : '', { hl: k || '' });
 }
-$('lootX').onclick = () => {
-$('lootV').hidden = true;
-};
 function armesVoir(w) {
 if (!WT[w]) return;
-setWeap(w);
-openTree('arme', w);
-SND.play('tick');
+if (wOk(w)) setWeap(w);
+batOuvrir('armes', 'armes', { sel: w });
 }
+const BATO = { k: '', B: null, sel: '', onglet: 'heros', hl: '' },
+bpEl = () => $('batV'),
+bpVu = () => !bpEl().hidden,
+bpPage = () => (bpVu() ? PORTAILMENU.actif(bpEl()) : ''),
+bpTic = () => SND.play('tick'),
+bpEsc = s => PORTAILMENU.esc(s);
+const BPN = {
+hall: ['Hall des héros', 'le Hall des héros'],
+armes: ['Salle d’armes', 'la Salle d’armes'],
+elem: ['Hall des éléments', 'le Hall des éléments'],
+marchand: ['Marchand', 'le Marchand'],
+taverne: ['Taverne', 'la Taverne'],
+musee: ['Musée', 'le Musée'],
+mine: ['Mine d’étoiles', 'la Mine d’étoiles'],
+maison: ['Maison', 'la Maison']
+},
+BPOR = () => ({ texte: String(save.gold) + ' or', couleur: '#ffcf5a' }),
+BPEC = e => ({ texte: save.sh[e] + ' éclats', couleur: '#3fa9ff' });
+let bpElSel = { heros: '', armes: '' };
+function batSeen(k, page) {
+const id = 'bat:' + k + (page || ''),
+ici = bpVu() && BATO.k === k;
+if (ici && (!page || bpPage() === page)) GD.op = id;
+return GD.op === id && !ici;
+}
+function batOuvrir(k, page, o) {
+o = o || {};
+if (!BATD[k]) return;
+BATO.k = k;
+const nb = o.B || (LB.near && LB.near.B);
+BATO.B = nb && nb.t === k ? nb : VISIT.on ? null : myVil().find(B => B.t === k) || null;
+BATO.sel = o.sel || '';
+BATO.hl = o.hl === undefined || o.hl === null ? '' : String(o.hl);
+BATO.onglet = k === 'elem' && page === 'armes' ? 'armes' : 'heros';
+PORTAILMENU.ouvrir(bpEl(), batDesc(), page || '');
+bpTic();
+bpApres(true);
+}
+function batSync() {
+if (!BATO.k || !bpVu()) return;
+PORTAILMENU.dessiner(bpEl(), batDesc());
+bpApres(false);
+}
+function batFermer() {
+if (typeof VITRINE === 'object' && VITRINE.fermer) VITRINE.fermer();
+PORTAILMENU.fermer(bpEl());
+LB.flatArm = false;
+BATO.k = '';
+BATO.B = null;
+BATO.sel = '';
+BATO.hl = '';
+}
+const batAller = id => {
+BATO.onglet = id === 'armes' ? 'armes' : 'heros';
+PORTAILMENU.aller(bpEl(), id);
+};
+const hallDraw = batSync,
+elemDraw = batSync,
+homeDraw = batSync,
+shopDraw = batSync,
+tavDraw = batSync;
+function bpApres(ouvre) {
+if (!BATO.hl) return;
+const e = bpEl(),
+L = e.querySelector('.pm-l[data-p="' + BATO.hl + '"]'),
+R = e.querySelector('[data-k="' + BATO.hl + '"]');
+if (L) L.classList.add('hl');
+if (R && ouvre && R.scrollIntoView) R.scrollIntoView({ block: 'center' });
+}
+function batDesc() {
+const k = BATO.k,
+B = BATO.B,
+D = BATD[k](),
+l = B ? lvOf(B) : bLv(k) || 1;
+return {
+id: 'bat-' + k,
+ids: { fermer: 'batX' },
+titre: BPN[k][0],
+niveau: 'niv. ' + l,
+sous: D.sous,
+monnaies: [BPOR()].concat(D.mon || []),
+lignes: D.lignes.concat(bpLigneAmel(B)),
+pages: Object.assign({}, D.pages, { amel: bpPageAmel(B) }),
+jouer: null,
+largeur: 700,
+largeurLab: 150,
+tic: bpTic,
+fermer: batFermer,
+surPage: id => {
+BATO.hl = '';
+if (k === 'elem' && (id === 'heros' || id === 'armes')) BATO.onglet = id;
+}
+};
+}
+const bpPeut = B => !!B && (!VISIT.on || (crewBatit() && !B.o)),
+bpAmelRaison = B => (!B ? 'Ce bâtiment n’est pas sur cette île' : CREW.on ? CREWNO : VISITNO);
+function bpLigneAmel(B) {
+const k = BATO.k,
+l = B ? lvOf(B) : bLv(k) || 1,
+D = UPD[k],
+mx = l >= (CAT[k].mx || 3),
+E = B && bpPeut(B) ? upEtat(B) : null;
+return {
+id: 'amel',
+nom: 'Améliorer',
+amel: true,
+titre: mx ? 'Niveau maximum' : 'Niveau ' + l + ' → ' + (l + 1),
+sous: D[0].replace(/^./, c => c.toLowerCase()) + ' ' + D[1](l) + (mx ? '' : ' → ' + D[1](l + 1)),
+prix: mx
+? undefined
+: {
+texte: save.dev ? 'dev' : UPC[l + 1] + ' or',
+fait: () => PORTAILMENU.aller(bpEl(), 'amel')
+}
+};
+}
+function bpPageAmel(B) {
+const k = BATO.k;
+return {
+titre: 'Améliorer ' + BPN[k][1],
+largeur: 700,
+monnaies: [{ texte: (B ? upOr(B) : save.gold) + ' or', couleur: '#ffcf5a' }],
+corps: d => bpCorpsAmel(d, B),
+action: () => {
+if (!B || !bpPeut(B)) return { texte: 'AMÉLIORER', desactive: true, raison: bpAmelRaison(B) };
+const E = upEtat(B);
+if (E.mx) return { texte: 'NIVEAU MAXIMUM', desactive: true, raison: 'Ce bâtiment est au maximum' };
+return {
+texte: save.dev ? 'AMÉLIORER' : 'AMÉLIORER · ' + E.c + ' OR',
+desactive: !!E.why,
+raison: E.why,
+id: 'batGo',
+fait: () => upFaire(B)
+};
+}
+};
+}
+function bpCorpsAmel(d, B) {
+const k = BATO.k,
+D = UPD[k];
+if (!B) {
+d.innerHTML = `<p class="pm-info">${bpEsc(bpAmelRaison(B))}.</p>`;
+return;
+}
+const E = upEtat(B),
+l = E.l,
+carte = (cl, quand, niv) =>
+`<div class="bp-carte${cl}"><small>${quand}</small><b>Niveau ${niv}</b><span>${bpEsc(D[0])}</span><strong>${bpEsc(D[1](niv))}</strong></div>`,
+r = upRecolte(B);
+d.innerHTML =
+`<div class="bp-cartes">${carte('', 'Maintenant', l)}${E.mx ? '' : '<i>→</i>' + carte(' apres', 'Après', l + 1)}</div>` +
+(E.mx
+? `<div class="bp-cond ok">✓ Ce bâtiment est à son niveau maximum</div>`
+: E.cond
+? `<div class="bp-cond ${E.cond.ok ? 'ok' : 'no'}">${E.cond.ok ? '✓ ' : ''}${bpEsc(E.cond.texte)}</div>`
+: '') +
+`<p class="pm-info">${
+crewIci() && !B.o
+? 'Payé avec la caisse du crew d’abord, puis ta bourse.'
+: B.o
+? 'Payée avec ton or, pas avec la caisse.'
+: 'Payé avec ta bourse d’or céleste.'
+}${r ? ' ' + bpEsc(r.t) : ''}</p>`;
+}
+const bpRow = (k, t, s, b) =>
+`<div class="bp-r${BATO.hl === String(k) ? ' vu' : ''}" data-k="${bpEsc(k)}"><span><b>${t}</b><small>${s}</small></span>${b || ''}</div>`,
+bpBtn = (a, t, off, cl) =>
+`<button class="bp-b${cl ? ' ' + cl : ''}" type="button" data-a="${a}"${off ? ' disabled' : ''}>${t}</button>`;
+const BATD = {};
+const bpMini = e => {
+const u = ptHpUrl(e, elH(e));
+return u ? `<img class="pm-mini" style="--c:${hc(e)}" src="${u}" alt="">` : '';
+};
+const bpHeroSel = () => (HEROS.includes(BATO.sel) ? BATO.sel : tHero),
+bpArmeSel = () => (WT[BATO.sel] ? BATO.sel : tWeap),
+bpElems = (ach, id) =>
+['neutre']
+.concat(HEROS)
+.filter(e => ach(id, e))
+.map(e => EL[e].n)
+.join(', ');
+BATD.hall = () => {
+const e = bpHeroSel(),
+nom = EL[e].hero,
+own = hOk(e);
+return {
+sous: 'Tes héros : les incarner, les débloquer, faire monter leur arbre.',
+mon: [BPEC(e)],
+lignes: [
+{
+id: 'heros',
+nom: 'Héros',
+image: bpMini(e),
+titre: nom,
+sous:
+(e === tHero ? 'incarné' : own ? 'à toi' : 'pas encore à toi') +
+' · ' +
+HEROS.filter(hOk).length +
+' héros sur ' +
+HEROS.length
+},
+{
+id: 'arbre',
+nom: 'Arbre de ' + nom,
+grise: !own,
+titre: own ? save.sh[e] + ' éclats à dépenser' : 'pas encore à toi',
+sous: 'compétence, ultime, vie…',
+fait: () => {
+if (!own) return toast(nom + ' : pas encore à toi. Débloque-le d’abord');
+if (e !== tHero) lobHero(e);
+batFermer();
+openTree('hero');
+}
+},
+{
+id: 'elem',
+nom: 'Élément',
+titre: EL[elH(e)].n,
+sous: own ? bpElems(elAchH, e) + ' · d’autres au Hall des éléments' : 'à toi d’abord'
+}
+],
+pages: {
+heros:
+typeof ficheHeros === 'function'
+? {
+titre: 'Héros',
+largeur: 780,
+monnaies: ficheMonnaies('heros'),
+corps: d => ficheHeros(d),
+action: () => ficheHerosAction()
+}
+: bpPageHeros(),
+elem: bpPageElement('heros')
+}
+};
+};
+function bpPageHeros() {
+return {
+titre: 'Héros',
+largeur: 780,
+monnaies: [BPOR(), BPEC(bpHeroSel())],
+corps: d => {
+const e = bpHeroSel();
+d.className += ' bp-page';
+d.innerHTML =
+`<div class="pt-hgrille">${HEROS.map(h => {
+const u = ptHpUrl(h, elH(h)),
+im = u ? `<img src="${u}" alt="">` : '<img alt="">';
+return hOk(h)
+? `<button class="pt-hc${h === e ? ' cur' : ''}" type="button" style="--c:${hc(h)}" data-el="${h}">${im}<b>${EL[h].hero}</b><small>${ROLE[h]} · niv. ${hLevel(h)}</small></button>`
+: `<button class="pt-hc lock${h === e ? ' cur' : ''}" type="button" style="--c:${hc(h)}" data-el="${h}">${im}<b>${ico('lock')}${EL[h].hero}</b><small>${ROLE[h]}</small></button>`;
+}).join('')}</div>` +
+`<p class="pm-info"><b style="color:${hc(e)}">${EL[e].hero}</b> · ${ROLE[e]} : ${bpEsc(PASSIF[e])}. ${bpEsc(heroTag(e))}.</p>`;
+d.querySelectorAll('.pt-hc').forEach(
+b =>
+(b.onclick = () => {
+BATO.sel = b.dataset.el;
+bpTic();
+batSync();
+})
+);
+},
+action: () => {
+const e = bpHeroSel(),
+nom = EL[e].hero.toUpperCase();
+if (!hOk(e)) {
+const E = dbEtat('h'),
+why = dbWhy(E);
+return {
+texte: 'DÉBLOQUER ' + nom + ' · ' + E.prix + ' OR',
+desactive: !!why,
+raison: why,
+fait: () => hBuy(e) && batSync()
+};
+}
+return e === tHero
+? {
+texte: 'ARBRE DE ' + nom + ' · ' + save.sh[e] + ' ÉCLATS',
+fait: () => {
+batFermer();
+openTree('hero');
+},
+second: { texte: 'Incarné ✓', desactive: true }
+}
+: { texte: 'INCARNER ' + nom, fait: () => lobHero(e) };
+}
+};
+}
+function bpPageElement(qui) {
+const H = qui === 'heros';
+return {
+titre: 'Élément',
+largeur: 700,
+corps: d => {
+const id = H ? bpHeroSel() : bpArmeSel(),
+nom = H ? EL[id].hero : WT[id].short,
+ok = H ? hOk(id) : wOk(id);
+d.innerHTML =
+ptPuces(
+'Élément ' + (H ? ptDe(nom) : ptArmeDe[id] || 'de l’arme') + ' :',
+e => (H ? elAchH(id, e) : elAchW(id, e)),
+H ? elH(id) : wEl(id)
+) +
+`<p class="pm-info">${
+ok
+? 'Un élément se porte d’un toucher une fois acheté. Les autres s’achètent au Hall des éléments (' +
+maPrix(1) +
+' or chacun).'
+: nom + ' n’est pas encore à toi.'
+}</p>`;
+ptPucesLier(d, e => (H ? setHEl : setWEl)(id, e), nom);
+},
+action: null
+};
+}
+const bpPrepTxt = B => {
+const H = HV[B.t],
+s = save.hv.s[B.t] || 0,
+l = lvOf(B);
+return {
+titre: H.t(H.v(l)) + ' à ta prochaine partie',
+sous:
+s >= 1
+? hvHeld(B.t)
+? 'prête, mais tu en emportes déjà une'
+: 'prête : passe devant le bâtiment'
+: 'en préparation : ' + Math.round(s * 100) + ' %'
+};
+};
+BATD.armes = () => {
+const w = bpArmeSel(),
+own = wOk(w),
+B = BATO.B,
+P = B ? bpPrepTxt(B) : { titre: 'pas sur ton île', sous: '' };
+return {
+sous: 'Tes armes : les débloquer, les prendre en main, faire monter leur arbre.',
+lignes: [
+{
+id: 'armes',
+nom: 'Armes',
+image: WPHOTO[w] ? `<img class="pm-arme" src="${WPHOTO[w]}" alt="">` : '',
+titre: WT[w].short,
+sous:
+(w === tWeap ? 'en main' : own ? 'à toi' : 'pas encore à toi') +
+' · ' +
+Object.keys(WT).filter(wOk).length +
+' armes sur ' +
+Object.keys(WT).length
+},
+{
+id: 'arbre',
+nom: 'Arbre de l’arme',
+grise: !own,
+titre: own ? 'niveau ' + wLevel(w) : 'pas encore à toi',
+sous: WT[w].short + ' · dégâts, cadence, critique…',
+fait: () => {
+if (!own) return toast(WT[w].short + ' : pas encore à toi. Débloque-la d’abord');
+setWeap(w);
+batFermer();
+openTree('arme', w);
+}
+},
+{
+id: 'elem',
+nom: 'Élément',
+titre: EL[wEl(w)].n,
+sous: own ? bpElems(elAchW, w) + ' · d’autres au Hall des éléments' : 'à toi d’abord'
+},
+{ id: 'aff', nom: 'Affûtage', titre: P.titre, sous: P.sous }
+],
+pages: {
+armes:
+typeof ficheArme === 'function'
+? {
+titre: 'Armes',
+largeur: 780,
+monnaies: ficheMonnaies('armes'),
+corps: d => ficheArme(d),
+action: () => ficheArmeAction()
+}
+: bpPageArmes(),
+elem: bpPageElement('armes')
+}
+};
+};
+function bpPageArmes() {
+return {
+titre: 'Armes',
+largeur: 780,
+corps: d => {
+const w = bpArmeSel();
+d.className += ' bp-page';
+d.innerHTML =
+`<div class="pt-agrille">${Object.keys(WT)
+.map(a => {
+const ph = WPHOTO[a] ? `<img src="${WPHOTO[a]}" alt="">` : '';
+return wOk(a)
+? `<button class="pt-arme${a === w ? ' on' : ''}" type="button" data-w="${a}">${ph}<b>${WT[a].short}</b><small>niv. ${wLevel(a)}</small></button>`
+: `<button class="pt-arme lock${a === w ? ' on' : ''}" type="button" data-w="${a}">${ph}<b>${ico('lock')}${WT[a].short}</b><small>à débloquer</small></button>`;
+})
+.join('')}</div>` + `<p class="pm-info"><b>${WT[w].title}</b> · ${EL[wEl(w)].n}.</p>`;
+d.querySelectorAll('.pt-arme').forEach(
+b =>
+(b.onclick = () => {
+BATO.sel = b.dataset.w;
+bpTic();
+batSync();
+})
+);
+},
+action: () => {
+const w = bpArmeSel(),
+nom = WT[w].short.toUpperCase();
+if (!wOk(w)) {
+const E = dbEtat('w'),
+why = dbWhy(E);
+return {
+texte: 'DÉBLOQUER ' + nom + ' · ' + E.prix + ' OR',
+desactive: !!why,
+raison: why,
+fait: () => wBuy(w) && batSync()
+};
+}
+return {
+texte: 'ARBRE DU ' + nom + ' ›',
+fait: () => {
+setWeap(w);
+batFermer();
+openTree('arme', w);
+},
+second: {
+texte: w === tWeap ? 'En main ✓' : 'Prendre en main',
+desactive: w === tWeap,
+fait: () => (setWeap(w), lobSync())
+}
+};
+}
+};
+}
+BATD.elem = () => {
+const nh = HEROS.filter(hOk).length,
+nw = Object.keys(WT).filter(wOk).length,
+pg = quoi => {
+const H = quoi === 'heros';
+return typeof ficheElem === 'function'
+? {
+titre: H ? 'Héros' : 'Armes',
+largeur: 780,
+haut: s => ficheElemOnglets(s),
+corps: d => ficheElem(d, quoi),
+action: () => ficheElemAction()
+}
+: {
+titre: H ? 'Héros' : 'Armes',
+largeur: 780,
+haut: s => bpOnglets(s, quoi),
+corps: d => bpCorpsElem(d, H),
+action: null
+};
+};
+return {
+sous: 'Un élément s’achète pour un héros ou pour une arme ; la maîtrise rend chaque élément plus fort.',
+lignes: [
+{ id: 'heros', nom: 'Héros', titre: nh + ' héros à toi', sous: 'choisir ou acheter leur élément' },
+{ id: 'armes', nom: 'Armes', titre: nw + ' armes à toi', sous: 'choisir ou acheter leur élément' },
+{
+id: 'maitrise',
+nom: 'Maîtrise',
+titre: HEROS.reduce((a, e) => a + maL(e), 0) + ' niveaux au total',
+sous: '+' + Math.round(MAK * 100) + ' % de dégâts par niveau, pour chaque élément'
+}
+],
+pages: { heros: pg('heros'), armes: pg('armes'), maitrise: bpPageMaitrise() }
+};
+};
+function bpOnglets(s, quoi) {
+s.innerHTML = `<span class="pm-seg"><button type="button" data-t="heros" class="${quoi === 'heros' ? 'on' : ''}">Héros</button><button type="button" data-t="armes" class="${quoi === 'armes' ? 'on' : ''}">Armes</button></span>`;
+s.querySelectorAll('button').forEach(b => (b.onclick = () => batAller(b.dataset.t)));
+}
+function bpCorpsElem(d, H) {
+const kk = H ? 'heros' : 'armes',
+liste = H ? HEROS.filter(hOk) : Object.keys(WT).filter(wOk);
+if (!liste.includes(bpElSel[kk]))
+bpElSel[kk] = liste.includes(H ? tHero : tWeap) ? (H ? tHero : tWeap) : liste[0] || '';
+const id = bpElSel[kk],
+ach = e => (H ? elAchH(id, e) : elAchW(id, e)),
+cur = !id ? 'neutre' : H ? elH(id) : wEl(id),
+PX = maPrix(1);
+d.className += ' bp-page';
+d.innerHTML =
+`<div class="pm-puces">${liste.map(k => `<button class="pm-puce${k === id ? ' on' : ''}" type="button" style="--c:${elc(H ? elH(k) : wEl(k))}" data-who="${k}">${H ? EL[k].hero : WT[k].short}</button>`).join('')}</div>` +
+(id
+? ptPuces('Élément de ' + (H ? EL[id].hero : WT[id].short) + ' :', ach, cur) +
+`<p class="pm-info">Touche un élément acheté pour le porter. Un cadenas s’achète ${PX} or${(save.gold || 0) < PX ? ' (il te manque ' + (PX - (save.gold || 0)) + ' or)' : ''}.</p>`
+: '');
+d.querySelectorAll('[data-who]').forEach(
+b =>
+(b.onclick = () => {
+bpElSel[kk] = b.dataset.who;
+bpTic();
+batSync();
+})
+);
+d.querySelectorAll('.pm-puce[data-e]').forEach(
+b =>
+(b.onclick = () => {
+(H ? setHEl : setWEl)(id, b.dataset.e);
+bpTic();
+lobSync();
+})
+);
+d.querySelectorAll('.pm-puce.lock').forEach(
+b =>
+(b.onclick = () => {
+if ((H ? elBuyH : elBuyW)(id, b.dataset.lock)) batSync();
+})
+);
+}
+function bpPageMaitrise() {
+return {
+titre: 'Maîtrise',
+largeur: 700,
+corps: d => {
+d.className += ' bp-page';
+d.innerHTML =
+`<div class="bp-grille">${ELORD.map(e => {
+const L = maL(e),
+c = L < MAMAX ? maPrix(L + 1) : 0,
+dots = Array.from({ length: MAMAX }, (_, k) => `<i${k < L ? ' class="on"' : ''}></i>`).join('');
+return bpRow(
+e,
+`<span style="color:${elc(e)}">${EL[e].n}</span> <em>${L} / ${MAMAX}</em>`,
+`<span class="mdots" style="--c:${elc(e)}">${dots}</span>+${Math.round(L * MAK * 100)} % aux dégâts`,
+bpBtn('buy" data-e="' + e, L >= MAMAX ? 'Maximum' : c + ' or', L >= MAMAX || (save.gold || 0) < c, 'or')
+);
+}).join('')}</div>` +
+`<p class="pm-note">Elle ne débloque rien, elle rend plus fort : les balles, la compétence et l’ultime de cet élément, sur L’Île des Cinq comme sur Dernier Toit.</p>`;
+d.querySelectorAll('button[data-e]').forEach(
+b =>
+(b.onclick = () => {
+if (elemBuy(b.dataset.e)) batSync();
+})
+);
+},
+action: null
+};
+}
+BATD.marchand = () => {
+const h = HEROS.includes(BATO.sel) ? BATO.sel : tHero,
+cb = shopP(BOOST_C),
+ce = shopP(SHARD_C);
+return {
+sous: 'L’or rapporté des parties se dépense ici.',
+lignes: [
+{
+id: 'boost',
+nom: 'Bourse de départ',
+titre: '+' + BOOST_G + ' or à ta prochaine partie',
+sous: save.boost ? 'prête, une seule d’avance' : 'une seule d’avance',
+prix: {
+texte: save.boost ? 'Prête' : cb + ' or',
+desactive: !!save.boost || save.gold < cb,
+fait: () => shopBuy('boost')
+}
+},
+{
+id: 'eclats',
+nom: 'Éclats',
+titre: '+100 éclats pour ' + EL[h].hero,
+sous: 'pour son arbre · il en a ' + save.sh[h],
+prix: { texte: ce + ' or', desactive: save.gold < ce, fait: () => shopBuy('shard') }
+}
+],
+mon: [BPEC(h)],
+pages: {}
+};
+};
+BATD.taverne = () => {
+const fin = save.q.filter(q => q && q.p >= q.n).length;
+return {
+sous: 'Les défis avancent à chaque partie, quel que soit le mini-jeu.',
+lignes: [
+{
+id: 'defis',
+nom: 'Défis',
+titre: save.q.length + ' défis en cours',
+sous: fin ? fin + ' à réclamer' : 'récompense en or céleste et en renom'
+}
+],
+pages: {
+defis: {
+titre: 'Défis',
+largeur: 700,
+corps: d => {
+d.className += ' bp-page';
+d.innerHTML = save.q
+.map((q, i) => {
+const done = q.p >= q.n,
+g = Math.round((q.g * tavK()) / 5) * 5;
+return bpRow(
+i,
+bpEsc(QT[q.k].t(q.n, q.el)),
+q.p + ' / ' + q.n + ' · récompense : ' + g + ' or et 10 renom',
+bpBtn('def" data-i="' + i, done ? 'Réclamer' : 'En cours', !done, done ? 'or' : '')
+);
+})
+.join('');
+d.querySelectorAll('button[data-i]').forEach(
+b =>
+(b.onclick = () => {
+const q = save.q[+b.dataset.i];
+if (!q || q.p < q.n) return;
+const g = Math.round((q.g * tavK()) / 5) * 5;
+save.gold += g;
+save.qd++;
+save.q.splice(+b.dataset.i, 1);
+BATO.hl = '';
+qFill();
+persist();
+SND.play('coin');
+toast('Défi réussi · +' + g + ' or · +10 renom');
+lobSync();
+})
+);
+},
+action: null
+}
+}
+};
+};
+BATD.musee = () => ({
+sous: 'Le butin rapporté des parties, exposé comme dans un vrai musée.',
+lignes: [
+{
+id: 'artefacts',
+nom: 'Artefacts',
+titre: artN() + ' / ' + LOOT.length + ' trouvés',
+sous: 'plus il y en a, plus le musée rapporte d’or'
+},
+{
+id: 'etoiles',
+nom: 'Étoiles',
+titre: HEROS.filter(e => save.loot['etoile_' + e]).length + ' / ' + HEROS.length + ' étoiles',
+sous: 'la première victoire d’un héros lui vaut la sienne'
+}
+],
+pages: {
+artefacts: {
+titre: 'Artefacts',
+largeur: 700,
+corps: d => {
+d.className += ' bp-page';
+d.innerHTML = `<div class="bp-cells">${LOOT.map(L => {
+const n = save.loot[L[0]] || 0;
+return `<div class="lcell${n ? ' has' : ''}${L[0] === BATO.hl ? ' vu' : ''}" data-k="${L[0]}"><b>${L[1]}</b><small>${L[2]}</small><em>${n ? '× ' + n : 'pas encore trouvé'}</em></div>`;
+}).join('')}</div>`;
+},
+action: null
+},
+etoiles: {
+titre: 'Étoiles de victoire',
+largeur: 700,
+corps: d => {
+d.className += ' bp-page';
+d.innerHTML = `<p class="pm-info">La première victoire d’un héros lui vaut son étoile : elle brille dans sa niche, au fond du musée, à la couleur de son élément.</p><div class="bp-etoiles">${HEROS.map(
+e => {
+const k = 'etoile_' + e,
+n = save.loot[k];
+return `<span class="tchip${n ? ' sel' : ''}${k === BATO.hl ? ' vu' : ''}" data-k="${k}" style="${n ? 'border-color:' + hc(e) + ';color:' + hc(e) : ''}">Étoile de ${EL[e].hero}</span>`;
+}
+).join('')}</div>`;
+},
+action: null
+}
+}
+});
+BATD.mine = () => {
+const B = BATO.B,
+r = B ? upRecolte(B) : null;
+return {
+sous: 'Elle produit de l’or céleste à chaque partie terminée.',
+lignes: [
+{
+id: 'recolte',
+nom: 'Récolte',
+titre: B ? '+' + MINEG[lvOf(B)] + ' or par partie' : 'pas sur ton île',
+sous: r ? r.s : ''
+}
+],
+pages: {}
+};
+};
+BATD.maison = () => ({
+sous: 'Chez toi. Le lit, le coffre, le phonographe, l’établi et la maquette de l’île.',
+lignes: [{ id: 'chez', nom: 'Chez toi', titre: 'Lit, coffre, son, établi', sous: 'réglages et point de réveil' }],
+pages: {
+chez: {
+titre: 'Chez toi',
+largeur: 700,
+corps: d => {
+d.className += ' bp-page';
+d.innerHTML =
+bpRow('lit', 'Ton lit', 'C’est ici que tu te réveilles quand tu reviens sur ton île.') +
+bpRow('or', 'Ton coffre', 'Or céleste gagné en partie : ' + UPD.maison[1](bLv('maison') || 1) + '.') +
+bpRow(
+'snd',
+'Son',
+'Bruitages du jeu et disque du phonographe.',
+bpBtn('snd', save.snd === false ? 'Coupé' : 'Activé')
+) +
+(save.devOk
+? bpRow(
+'dev',
+'Mode dev',
+'Raccourcis de test ; ici tout se pose gratuitement.',
+bpBtn('dev', save.dev ? 'Activé' : 'Désactivé')
+)
+: bpRow('dev', 'L’établi', 'Un établi de bois, rien à y régler.')) +
+bpRow(
+'flat',
+'Remettre l’île à plat',
+'Efface le relief. Les bâtiments restent en place.',
+bpBtn('flat', LB.flatArm ? 'Confirmer' : 'Aplanir tout')
+);
+d.querySelectorAll('button[data-a]').forEach(
+b =>
+(b.onclick = () => {
+const a = b.dataset.a;
+if (a === 'snd') sndToggle();
+else if (a === 'dev' && save.devOk) devToggle();
+else if (a === 'flat') {
+if (!LB.flatArm) LB.flatArm = true;
+else {
+LB.flatArm = false;
+TH.fill(0);
+terrDraw();
+terrSave();
+vilGround();
+persist();
+toast('Île remise à plat');
+}
+}
+lobSync();
+})
+);
+},
+action: null
+}
+}
+});
 const LOOTN = {};
 for (const L of LOOT) LOOTN[L[0]] = L[1];
 for (const e of HEROS) LOOTN['etoile_' + e] = 'Étoile de ' + EL[e].hero;
@@ -27174,6 +29000,10 @@ if (t >= 0 && t < best) best = t;
 return best;
 }
 function lobbyTick(dt, now) {
+if (VITRINE.ouverte) {
+VITRINE.tick(dt, now);
+return;
+}
 const t = now / 1000,
 free = !lobOv();
 LB.spr = false;
@@ -27904,7 +29734,7 @@ GD = null;
 $('gBub').hidden = true;
 if (GUIDE.pil) GUIDE.pil.visible = false;
 }
-for (const id of ['upV', 'lDevP', 'homeV']) $(id).hidden = true;
+for (const id of ['upV', 'lDevP', 'batV']) $(id).hidden = true;
 VISIT.mine = { vil: save.vil, evo: save.evo };
 VISIT.on = true;
 }
@@ -28016,15 +29846,13 @@ return !r
 }
 function netOpen() {
 for (const id of LPAN) $(id).hidden = true;
-$('netV').hidden = false;
-$('netName').value = LN.nm;
-$('netMq').hidden = !net.ext;
 SND.play('tick');
-netDraw();
+PORTAILMENU.ouvrir($('netV'), netDesc(), 'salon');
+netFill();
 }
-function netDraw() {
+function netPText() {
 const r = net.room;
-$('netP').textContent = !r
+return !r
 ? net.ext
 ? 'Tapez tous le même mot de salon, puis « Rejoindre ». Le premier arrivé accueille les autres sur son île ; ensuite vous passez les portails ensemble.'
 : net.why === 'wait'
@@ -28040,42 +29868,83 @@ $('netP').textContent = !r
 : VISIT.on
 ? 'Tu es en visite : on se promène, on ouvre les bâtiments, on passe les portails ; on ne bâtit que chez soi.'
 : 'Tout le monde est sur ton île.');
-$('mq2Out').hidden = !r;
-$('netL').innerHTML =
-!r || !LN.up
-? ''
-: LN.list
-.map(
-o =>
-`<div class="srow"><span><b style="color:${elc(o.ee || o.el)}">${o.nm ? o.nm + ' · ' : ''}${EL[o.el].hero}${o.me ? ' · toi' : ''}</b><small>${(o.host ? 'hôte · ' : '') + (o.st === 'play' ? "en partie sur L'Île des Cinq" : o.st === 'toit' ? 'sur le toit, dans Dernier Toit' : o.here ? "sur l'île" : 'arrive…')}</small></span></div>`
-)
-.join('');
 }
-$('netX').onclick = () => {
-$('netV').hidden = true;
+function netDesc() {
+const el = $('netV');
+return {
+ids: { fermer: 'netX' },
+titre: 'Jouer à plusieurs',
+sous: netPText(),
+largeurLab: 80,
+lignes: [
+{
+id: 'salon',
+nom: 'Salon',
+titre: net.room
+? 'Salon' + (net.room.code ? ' « ' + net.room.code + ' »' : '')
+: net.ext
+? 'Pas de salon'
+: 'Indisponible',
+sous: netLine()
+}
+],
+pages: {
+salon: {
+titre: 'Salon',
+largeur: 640,
+corps: d => {
+d.innerHTML =
+'<p class="pm-info" id="netP"></p>' +
+'<div class="pm-champ" id="netNm"><input id="netName" maxlength="12" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ton nom (12 lettres au plus)"><small>Le nom que les autres voient au-dessus de ton héros.</small></div>' +
+'<div class="pm-champ" id="netMq" hidden><input id="mq2" maxlength="16" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="mot de salon"><button class="pm-bt2" id="mq2Srv" type="button"></button><button class="pm-bt2" id="mq2Out" type="button">Quitter</button></div>' +
+'<div class="pm-bloc pm-defile" id="netL"></div>';
+netLier(d);
+},
+action: net.ext
+? {
+texte: 'REJOINDRE LE SALON',
+id: 'mq2Go',
+fait: () => {
+mqJoin();
+netDraw();
+}
+}
+: null
+}
+},
+jouer: null,
+tic: () => SND.play('tick'),
+fermer: () => {
+el.hidden = true;
+}
 };
-$('netName').addEventListener('input', () => {
-LN.nm = nmClean($('netName').value);
+}
+function netLier(d) {
+const nm = d.querySelector('#netName'),
+mq = d.querySelector('#mq2');
+nm.value = LN.nm;
+nm.addEventListener('input', () => {
+LN.nm = nmClean(nm.value);
 try {
 localStorage.setItem('ile5-nom', LN.nm);
 } catch (_) {}
 LN.pubS = '';
 });
-$('netName').addEventListener('keydown', e => {
-if (e.key === 'Enter') $('netName').blur();
+nm.addEventListener('keydown', e => {
+if (e.key === 'Enter') nm.blur();
 });
-$('mq2Go').onclick = () => {
-mqJoin();
-netDraw();
-};
-$('mq2').addEventListener('keydown', e => {
-if (e.key === 'Enter') $('mq2Go').click();
+mq.value = mqCode;
+mq.addEventListener('keydown', e => {
+if (e.key === 'Enter') {
+const g = $('mq2Go');
+if (g) g.click();
+}
 });
-$('mq2Srv').onclick = () => {
+d.querySelector('#mq2Srv').onclick = () => {
 mqNext();
 netDraw();
 };
-$('mq2Out').onclick = () => {
+d.querySelector('#mq2Out').onclick = () => {
 if (net.room && net.ext) {
 net.room.close();
 net.room = null;
@@ -28087,6 +29956,30 @@ toast('Tu as quitté le salon');
 }
 netDraw();
 };
+}
+function netFill() {
+const r = net.room;
+if (!$('netP')) return;
+$('netP').textContent = netPText();
+$('netMq').hidden = !net.ext;
+mqLab();
+$('mq2Out').hidden = !r;
+$('netL').innerHTML =
+!r || !LN.up
+? ''
+: LN.list
+.map(
+o =>
+`<div class="pm-bl"><b style="color:${elc(o.ee || o.el)}">${o.nm ? o.nm + ' · ' : ''}${EL[o.el].hero}${o.me ? ' · toi' : ''}</b><small>${(o.host ? 'hôte · ' : '') + (o.st === 'play' ? "en partie sur L'Île des Cinq" : o.st === 'toit' ? 'sur le toit, dans Dernier Toit' : o.here ? "sur l'île" : 'arrive…')}</small></div>`
+)
+.join('');
+}
+function netDraw() {
+const el = $('netV');
+if (el.hidden) return;
+if (PORTAILMENU.actif(el) === 'salon' && $('netP')) netFill();
+else PORTAILMENU.dessiner(el, netDesc());
+}
 function lobNet(dt) {
 const r = net.room,
 now = performance.now();
@@ -29328,10 +31221,9 @@ const crewLine = () =>
 crewNomIle = () => (CREW.ile && CREW.ile.nom ? String(CREW.ile.nom).slice(0, 30) : 'île de crew');
 function crewOpen() {
 for (const id of LPAN) $(id).hidden = true;
-$('crewV').hidden = false;
 CR.msg = '';
 SND.play('tick');
-crewDraw();
+PORTAILMENU.ouvrir($('crewV'), crewDesc(), '');
 }
 const crewEsc = s =>
 String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -29348,87 +31240,45 @@ const m = M[u],
 don = CREW.dons[u] || 0,
 moi = u === uid;
 Ls.push(
-`<div class="srow"><span><b>${crewEsc(nmClean(m.nom) || 'Joueur')}${moi ? ' · toi' : ''} · ${m.role === 'adjoint' ? 'adjoint' : m.role === 'chef' ? 'chef' : 'membre'}</b><small>${enLigne(u) ? 'en ligne' : 'pas là'} · a donné ${crewSep(don)} or</small></span>${
+`<div class="cr-r"><span><b>${crewEsc(nmClean(m.nom) || 'Joueur')}${moi ? ' · toi' : ''} · ${m.role === 'adjoint' ? 'adjoint' : m.role === 'chef' ? 'chef' : 'membre'}</b><small>${enLigne(u) ? 'en ligne' : 'pas là'} · a donné ${crewSep(don)} or</small></span>${
 chef && !moi
-? `<button class="ghost" data-a="role:${u}:${m.role === 'adjoint' ? 'membre' : 'adjoint'}">${m.role === 'adjoint' ? 'Retirer adjoint' : 'Nommer adjoint'}</button><button class="ghost" data-a="excl:${u}">Exclure</button>`
+? `<button class="pm-bt2" data-a="role:${u}:${m.role === 'adjoint' ? 'membre' : 'adjoint'}">${m.role === 'adjoint' ? 'Retirer adjoint' : 'Nommer adjoint'}</button><button class="pm-bt2" data-a="excl:${u}">Exclure</button>`
 : ''
 }</div>`
 );
 }
 Ls.push(
-`<div class="srow"><span><b>Caisse du crew : ${crewSep(CREW.caisse)} or</b><small>${chez ? 'Tu bâtis avec la caisse, puis avec ta bourse.' : 'Chef et adjoints bâtissent avec.'} ${CREWPART * 100} % de l’or gagné en partie y va aussi quand l’île a au moins 2 membres. Ton or : ${crewSep(save.gold)}.</small></span></div>`
+`<div class="cr-r"><span><b>Caisse du crew : ${crewSep(CREW.caisse)} or</b><small>${chez ? 'Tu bâtis avec la caisse, puis avec ta bourse.' : 'Chef et adjoints bâtissent avec.'} ${CREWPART * 100} % de l’or gagné en partie y va aussi quand l’île a au moins 2 membres. Ton or : ${crewSep(save.gold)}.</small></span></div>`
 );
 Ls.push(
-`<div class="srow"><span><b>Cotiser</b></span>${[100, 500, 1000, 'tout'].map(n => `<button class="solid" data-a="cot:${n}"${(n === 'tout' ? save.gold : n) > save.gold || save.gold < 1 ? ' disabled' : ''}>${n === 'tout' ? 'Tout' : n}</button>`).join('')}</div>`
+`<div class="cr-r"><span><b>Cotiser</b></span>${[100, 500, 1000, 'tout'].map(n => `<button class="pm-bt3" data-a="cot:${n}"${(n === 'tout' ? save.gold : n) > save.gold || save.gold < 1 ? ' disabled' : ''}>${n === 'tout' ? 'Tout' : n}</button>`).join('')}</div>`
 );
 if (CREW.role !== 'chef') {
 const mine = save.vil.some(B => B.o === uid);
 Ls.push(
-`<div class="srow"><span><b>Ma maison</b><small>${mine ? 'Elle est posée sur l’île.' : 'Pose la tienne : elle porte ton nom, tu la paies et l’améliores avec ton or.'} Regarde où la mettre.</small></span><button class="solid" data-a="maison">${mine ? 'Déplacer ici' : 'Poser ici'}</button>${mine ? '<button class="ghost" data-a="range">Ranger</button>' : ''}</div>`
+`<div class="cr-r"><span><b>Ma maison</b><small>${mine ? 'Elle est posée sur l’île.' : 'Pose la tienne : elle porte ton nom, tu la paies et l’améliores avec ton or.'} Regarde où la mettre.</small></span><button class="pm-bt3" data-a="maison">${mine ? 'Déplacer ici' : 'Poser ici'}</button>${mine ? '<button class="pm-bt2" data-a="range">Ranger</button>' : ''}</div>`
 );
 }
 return Ls.join('');
 }
 function crewDraw() {
-const el = $('crewB');
-if (!el || $('crewV').hidden) return;
-const nu = crewActif(),
-on = CREW.on,
-chez = crewIci() && !on,
-Ls = [];
-if (!nu) {
-el.innerHTML = `<p>Le serveur n'est pas encore branché : les îles de crew arrivent bientôt.</p><div class="srow"><span><b>Mon île</b><small>Chez toi, comme toujours.</small></span></div>`;
+const el = $('crewV');
+if (!el || el.hidden) return;
+if (PORTAILMENU.actif(el) === 'rejoindre' && $('crewCode')) {
+const m = $('crewMsg');
+if (m) m.textContent = CR.msg;
 return;
 }
-Ls.push(CR.msg ? `<p class="crewmsg">${crewEsc(CR.msg)}</p>` : '');
-const ligne = (nom, sous, bt, ici) =>
-`<div class="srow"><span><b>${crewEsc(nom)}${ici ? ' · ici' : ''}</b><small>${crewEsc(sous)}</small></span>${ici ? '' : bt}</div>`;
-Ls.push(`<h2>Mon île</h2>`);
-Ls.push(
-ligne(
-'Mon île',
-save.monCrew && CR.hv && CR.hv.membres
-? Object.keys(CR.hv.membres).length + ' sur ' + CREWMAX + ' · tu en es le chef'
-: 'Chez toi, ton village à toi',
-`<button class="ghost" data-a="home">Y aller</button>`,
-!on && !VISIT.on
-)
-);
-if (save.monCrew)
-Ls.push(
-`<div class="srow"><span><b>Code à partager : ${crewEsc(save.monCrew)}</b><small>Donne ce code à tes potes pour qu’ils rejoignent ton île (${CR.hv && CR.hv.membres ? Object.keys(CR.hv.membres).length : 1} sur ${CREWMAX}).</small></span><button class="ghost" data-a="copie">Copier</button></div>`
-);
-else
-Ls.push(
-`<div class="srow"><span><b>Ton code arrive dès que le réseau répond</b><small>Ton île est déjà une île de crew : dès que tu as ton code, donne-le à tes potes pour qu’ils la rejoignent.</small></span></div>`
-);
-if (chez && save.monCrew) Ls.push(crewDetail(true));
-Ls.push(`<h2>Îles où je suis membre (${save.crews.length} sur ${CREWILES})</h2>`);
-if (!save.crews.length) Ls.push(`<p>Aucune pour l’instant : tape le code d’un pote ci-dessous.</p>`);
-for (const c of save.crews) {
-const ici = on && CREW.code === c.c;
-Ls.push(
-ligne(
-c.n || 'Île de crew',
-'Tu es membre · code ' + c.c,
-`<button class="ghost" data-a="go:${c.c}">Y aller</button><button class="ghost" data-a="quitte:${c.c}">Quitter</button>`,
-ici
-)
-);
-if (ici) Ls.push(crewDetail(false), `<button class="ghost" data-a="quitte:${c.c}">Quitter ce crew</button>`);
+PORTAILMENU.dessiner(el, crewDesc());
 }
-Ls.push(
-`<div class="srow"><span><b>Rejoindre un crew</b><small>Tape le code que ton pote t’a donné (${CREWILES} îles de crew au plus).</small></span><input id="crewCode" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="code" style="width:120px"><button class="solid" data-a="rejoindre">Rejoindre</button></div>`
-);
-el.innerHTML = Ls.join('');
-el.querySelectorAll('button[data-a]').forEach(
+const crewMsgHtml = () => `<p class="crewmsg pm-note" id="crewMsg">${crewEsc(CR.msg)}</p>`;
+function crewLier(d) {
+d.querySelectorAll('button[data-a]').forEach(
 b =>
 (b.onclick = () => {
 const a = b.dataset.a;
-if (a === 'home') {
-if (CREW.on || VISIT.on) crewRetour('Te revoilà sur ton île');
-else $('crewV').hidden = true;
-} else if (a.startsWith('go:')) crewAller(a.slice(3));
+if (a === 'home') crewChezMoi();
+else if (a.startsWith('go:')) crewAller(a.slice(3));
 else if (a === 'rejoindre') crewRejoindre($('crewCode').value);
 else if (a === 'copie') crewCopie();
 else if (a.startsWith('role:')) crewRole(a.split(':')[1], a.split(':')[2]);
@@ -29439,6 +31289,111 @@ else if (a === 'range') crewMaisonRanger();
 else if (a.startsWith('quitte:')) crewQuitter(a.slice(7));
 })
 );
+}
+const crewChezMoi = () => {
+if (CREW.on || VISIT.on) crewRetour('Te revoilà sur ton île');
+else $('crewV').hidden = true;
+};
+function crewDesc() {
+const el = $('crewV'),
+nu = crewActif(),
+on = CREW.on,
+chez = crewIci() && !on,
+ici0 = !on && !VISIT.on,
+nb = CR.hv && CR.hv.membres ? Object.keys(CR.hv.membres).length : 1,
+o = {
+ids: { fermer: 'crewX' },
+titre: 'Crew et îles',
+largeurLab: 104,
+lignes: [],
+pages: {},
+jouer: null,
+tic: () => SND.play('tick'),
+fermer: () => {
+el.hidden = true;
+}
+};
+if (!nu) {
+o.sous = "Le serveur n'est pas encore branché : les îles de crew arrivent bientôt.";
+o.lignes = [{ id: 'mon', nom: 'Mon île', titre: 'Mon île', sous: 'Chez toi, comme toujours.', fixe: true }];
+return o;
+}
+o.sous = CR.msg;
+const monSous =
+save.monCrew && CR.hv && CR.hv.membres
+? nb + ' sur ' + CREWMAX + ' · tu en es le chef'
+: 'Chez toi, ton village à toi';
+o.lignes = [
+{ id: 'mon', nom: 'Mon île', titre: 'Mon île' + (ici0 ? ' · ici' : ''), sous: monSous },
+{
+id: 'iles',
+nom: 'Membre',
+titre: 'Îles où je suis membre',
+sous: save.crews.length + ' sur ' + CREWILES + (on ? ' · tu es sur ' + crewNomIle() : '')
+},
+{
+id: 'rejoindre',
+nom: 'Rejoindre',
+titre: 'Rejoindre un crew',
+sous: 'avec le code que ton pote t’a donné'
+}
+];
+o.pages.mon = {
+titre: 'Mon île',
+largeur: 700,
+action: ici0 ? null : { texte: 'ALLER SUR MON ÎLE', fait: () => crewChezMoi() },
+corps: d => {
+const L = [
+crewMsgHtml(),
+`<div class="cr-r"><span><b>Mon île${ici0 ? ' · ici' : ''}</b><small>${crewEsc(monSous)}</small></span></div>`
+];
+if (save.monCrew)
+L.push(
+`<div class="cr-r"><span><b>Code à partager : ${crewEsc(save.monCrew)}</b><small>Donne ce code à tes potes pour qu’ils rejoignent ton île (${nb} sur ${CREWMAX}).</small></span><button class="pm-bt2" data-a="copie">Copier</button></div>`
+);
+else
+L.push(
+`<div class="cr-r"><span><b>Ton code arrive dès que le réseau répond</b><small>Ton île est déjà une île de crew : dès que tu as ton code, donne-le à tes potes pour qu’ils la rejoignent.</small></span></div>`
+);
+if (chez && save.monCrew) L.push(crewDetail(true));
+d.innerHTML = '<div class="pm-defile">' + L.join('') + '</div>';
+crewLier(d);
+}
+};
+o.pages.iles = {
+titre: 'Îles où je suis membre (' + save.crews.length + ' sur ' + CREWILES + ')',
+largeur: 700,
+action: null,
+corps: d => {
+const L = [crewMsgHtml()];
+if (!save.crews.length)
+L.push(`<p class="pm-info">Aucune pour l’instant : tape le code d’un pote dans « Rejoindre un crew ».</p>`);
+for (const c of save.crews) {
+const ici = on && CREW.code === c.c;
+L.push(
+`<div class="cr-r"><span><b>${crewEsc(c.n || 'Île de crew')}${ici ? ' · ici' : ''}</b><small>${crewEsc('Tu es membre · code ' + c.c)}</small></span>${ici ? '' : `<button class="pm-bt2" data-a="go:${c.c}">Y aller</button><button class="pm-bt2" data-a="quitte:${c.c}">Quitter</button>`}</div>`
+);
+if (ici) L.push(crewDetail(false), `<button class="pm-bt2" data-a="quitte:${c.c}">Quitter ce crew</button>`);
+}
+d.innerHTML = '<div class="pm-defile">' + L.join('') + '</div>';
+crewLier(d);
+}
+};
+o.pages.rejoindre = {
+titre: 'Rejoindre un crew',
+action: { texte: 'REJOINDRE', fait: () => crewRejoindre($('crewCode').value) },
+corps: d => {
+d.innerHTML =
+crewMsgHtml() +
+`<p class="pm-info">Tape le code que ton pote t’a donné (${CREWILES} îles de crew au plus).</p>` +
+`<div class="pm-champ"><input id="crewCode" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="code"></div>`;
+const i = d.querySelector('#crewCode');
+i.addEventListener('keydown', e => {
+if (e.key === 'Enter') crewRejoindre(i.value);
+});
+}
+};
+return o;
 }
 function crewCopie() {
 const t = save.monCrew || CREW.code;
@@ -29452,9 +31407,6 @@ toast('Code : ' + t);
 }
 toastT = 3;
 }
-$('crewX').onclick = () => {
-$('crewV').hidden = true;
-};
 if (save.crewIci) {
 CR.away = true;
 setTimeout(() => {
@@ -30723,36 +32675,35 @@ P.skyG.rotation.y = t * 0.004;
 P.skyR.rotation.z = t * 0.01;
 pnjTick(dt, t);
 }
-let guTab = 0;
-function guideShow(title, tabs, i, act) {
-guTab = Math.max(0, Math.min(tabs.length - 1, i || 0));
-$('guT').textContent = title;
-$('guTabs').innerHTML = tabs
-.map((T, k) => `<button class="tchip${k === guTab ? ' sel' : ''}" data-k="${k}">${T[0]}</button>`)
-.join('');
-$('guTabs')
-.querySelectorAll('.tchip')
-.forEach(
-b =>
-(b.onclick = () => {
-SND.play('tick');
-guideShow(title, tabs, +b.dataset.k, act);
-})
-);
-$('guB').innerHTML = tabs[guTab][1]
-.map(R => `<div class="srow"><span><b>${R[0]}</b><small>${R[1]}</small></span></div>`)
-.join('');
-const ba = $('guA');
-ba.hidden = !act;
-if (act) {
-ba.textContent = act[0];
-ba.onclick = act[1];
+function guideShow(title, tabs, page, act) {
+const el = $('guideV'),
+o = {
+ids: { fermer: 'guX', jouer: 'guA' },
+titre: title,
+largeurLab: 104,
+lignes: tabs.map((T, k) => ({ id: 'g' + k, nom: T[0], titre: T[1].map(R => R[0]).join(' · ') })),
+pages: {},
+jouer: act ? { texte: act[0].toUpperCase(), fait: act[1] } : null,
+tic: () => SND.play('tick'),
+son: { go: () => SND.play('tick') },
+fermer: () => {
+el.hidden = true;
 }
-$('guideV').hidden = false;
-}
-$('guX').onclick = () => {
-$('guideV').hidden = true;
 };
+tabs.forEach((T, k) => {
+o.pages['g' + k] = {
+titre: T[0],
+action: null,
+corps: d => {
+d.innerHTML =
+'<div class="pm-defile">' +
+T[1].map(R => `<div class="gu-r"><b>${R[0]}</b><small>${R[1]}</small></div>`).join('') +
+'</div>';
+}
+};
+});
+PORTAILMENU.ouvrir(el, o, typeof page === 'number' && tabs[page] ? 'g' + page : '');
+}
 let aspect = 1;
 function resize() {
 const w = canvas.clientWidth,

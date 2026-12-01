@@ -246,12 +246,12 @@ const path = require('path');
     await G(() => __g().lobAct(1));
     await W(300);
     const q = await G(() => ({
-      v: !document.getElementById('homeV').hidden,
+      v: !document.getElementById('batV').hidden,
       vu: __g().getHomeVu(),
-      row: [...document.querySelectorAll('#homeB .srow.vu')].map(e => e.dataset.k).join(),
-      snd: !!document.querySelector('#homeB [data-a=snd]')
+      row: [...document.querySelectorAll('#batV .bp-r.vu')].map(e => e.dataset.k).join(),
+      snd: !!document.querySelector('#batV [data-a=snd]')
     }));
-    await G(() => document.getElementById('homeX').click());
+    await G(() => document.getElementById('batX').click());
     return q;
   };
   const ATT = {
@@ -370,12 +370,12 @@ const path = require('path');
   await G(() => __g().lobAct(1));
   await W(200);
   await G(() => {
-    document.querySelector('#homeB [data-a=flat]').click();
+    document.querySelector('#batV [data-a=flat]').click();
   });
   await W(100);
   await G(() => {
-    document.querySelector('#homeB [data-a=flat]').click();
-    document.getElementById('homeX').click();
+    document.querySelector('#batV [data-a=flat]').click();
+    document.getElementById('batX').click();
   });
   await W(1300);
   const m2 = await maq();

@@ -925,7 +925,13 @@ function openTree(mode, voir) {
   $('tArms').hidden = mode !== 'arme';
   $('tTitle').textContent = tr.title;
   $('tUnit').textContent = tr.unit;
-  $('tClose').textContent = tr.close;
+  // V16.8 : le haut de l'écran reprend les classes du menu des portails (« ‹ Retour », nom, monnaie, ✕) ; son CSS est posé une fois, à la première ouverture
+  if (!document.getElementById('pm-css')) {
+    const d = document.createElement('div');
+    d.hidden = true;
+    PORTAILMENU.dessiner(d, {});
+  }
+  $('tCur').style.setProperty('--c', mode === 'hero' ? '#3fa9ff' : '#ffcf5a');
   $('tree').hidden = false;
   $('start').hidden = $('toitV').hidden = true;
   $('end').hidden = true;
@@ -934,7 +940,7 @@ function openTree(mode, voir) {
   sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) / 2;
   sc.scrollTop = (sc.scrollHeight - sc.clientHeight) / 2;
 }
-$('tClose').onclick = () => {
+$('tClose').onclick = $('tX').onclick = () => {
   $('tree').hidden = true;
   syncHeroes();
   lobSync();

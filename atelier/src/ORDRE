@@ -44,12 +44,15 @@ lobby/portail.js
 lobby/outils.js
 lobby/ecran.js
 lobby/arme.js
+lobby/vitrine.js
 lobby/combat.js
 lobby/combat-comp.js
 lobby/combat-multi.js
 lobby/dev.js
 lobby/carte.js
+lobby/fiches.js
 lobby/batiments.js
+lobby/batpanneau.js
 lobby/gains.js
 lobby/mini-jeu.js
 lobby/boucle.js

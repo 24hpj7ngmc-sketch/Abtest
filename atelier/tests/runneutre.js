@@ -323,16 +323,17 @@ const fs = require('fs');
     const g = __g();
     g.save.gold = 1000;
     g.hallOpen('feu');
-    const row = document.getElementById('hallEl'),
-      libres = [...row.querySelectorAll('.tchip[data-hel]')].map(x => x.dataset.hel).join(),
-      lock = [...row.querySelectorAll('.tchip.lock')].map(x => x.dataset.lock).join(),
-      cad = row.querySelectorAll('.tchip.lock svg').length,
+    g.batAller('elem');
+    const row = document.querySelector('#batV .pm-puces'),
+      libres = [...row.querySelectorAll('.pm-puce[data-e]')].map(x => x.dataset.e).join(),
+      lock = [...row.querySelectorAll('.pm-puce.lock')].map(x => x.dataset.lock).join(),
+      cad = row.querySelectorAll('.pm-puce.lock svg').length,
       etoile = row.textContent.includes('★');
-    row.querySelector('.tchip.lock[data-lock="eau"]').click();
+    row.querySelector('.pm-puce.lock[data-lock="eau"]').click();
     const t = document.getElementById('toast').textContent;
-    row.querySelector('.tchip[data-hel="neutre"]').click();
+    document.querySelector('#batV .pm-puce[data-e="neutre"]').click();
     const n = g.elH('feu');
-    document.getElementById('hallEl').querySelector('.tchip[data-hel="vent"]').click();
+    document.querySelector('#batV .pm-puce[data-e="vent"]').click();
     const v = g.elH('feu');
     return {
       libres,
@@ -342,7 +343,7 @@ const fs = require('fs');
       t,
       n,
       v,
-      titre: document.getElementById('hallEl').querySelector('.tchip.sel').textContent
+      titre: document.querySelector('#batV .pm-puce.on').textContent
     };
   });
   ok(
@@ -385,7 +386,7 @@ const fs = require('fs');
   );
   ok('salle d’armes : pas d’étoile si le héros est neutre', r.e0 === false, r);
 
-  // ---- 4. le panneau du Hall des éléments
+  // ---- 4. le panneau du Hall des éléments (fiches de lobby/fiches.js : liste .fi-it, pastilles .fi-ch, aperçu puis bouton doré)
   r = await p.evaluate(() => {
     const g = __g();
     g.save.gold = 1000;
@@ -394,100 +395,105 @@ const fs = require('fs');
     g.save.hel = {};
     g.save.wel = {};
     g.elemOpen();
-    const V = document.getElementById('elemV'),
-      tabs = [...document.querySelectorAll('#elemTabs [data-tab]')].map(x => x.textContent).join(),
-      who = [...document.querySelectorAll('#elemWho [data-who]')].map(x => x.dataset.who).join(),
-      sel = (document.querySelector('#elemWho .sel') || {}).dataset,
-      chips = document.querySelectorAll('#elemSev > *').length,
-      achetes = [...document.querySelectorAll('#elemSev [data-pe]')].map(x => x.dataset.pe).join(),
-      achats = [...document.querySelectorAll('#elemSev [data-buy]')].map(x => x.textContent.trim()).join('|'),
-      maitrise = document.querySelectorAll('#elemB .erow').length,
-      db = document.getElementById('elemDb');
+    g.batAller('heros');
+    const V = document.getElementById('batV'),
+      tabs = [...document.querySelectorAll('#batV .pm-seg button')].map(x => x.textContent).join(),
+      who = [...document.querySelectorAll('#batV .fi-it:not(.lock)')].map(x => x.dataset.fi).join(),
+      sel = (document.querySelector('#batV .fi-it.sel') || {}).dataset,
+      achetes = [...document.querySelectorAll('#batV .fi-ch:not(.lock)')].map(x => x.dataset.ap).join(),
+      achats = [...document.querySelectorAll('#batV .fi-ch.lock')].map(x => x.dataset.ap).join('|');
     return {
       visible: !V.hidden,
       tabs,
       who,
-      sel: sel && sel.who,
-      chips,
+      sel: sel && sel.fi,
+      inc: g.getHero(),
+      chips: achetes.split(',').length + achats.split('|').length,
       achetes,
-      achats,
-      maitrise,
-      db: db ? db.textContent : null,
-      txt: document.getElementById('elemM').textContent
+      achats
     };
   });
   ok(
     'panneau : onglets Héros / Armes, six héros possédés, le héros incarné choisi',
-    r.visible && r.tabs === 'Héros,Armes' && r.who.split(',').length === 6,
+    r.visible && r.tabs === 'Héros,Armes' && r.who.split(',').length === 6 && r.sel === r.inc,
     r
   );
   ok(
-    'panneau : sept pastilles (Neutre porté, six « Acheter · N or »), six lignes de maîtrise, plus de ligne des places',
-    r.chips === 7 &&
-      r.achetes === 'neutre' &&
-      r.achats.split('|').length === 6 &&
-      /^Acheter · \d+ or/.test(r.achats) &&
-      r.maitrise === 6 &&
-      !r.db,
+    'panneau : sept pastilles (Neutre porté, six à acheter)',
+    r.chips === 7 && r.achetes === 'neutre' && r.achats.split('|').length === 6,
     r
   );
-  ok('panneau : la maîtrise est dite « sans déblocage »', /ne débloque rien/.test(r.txt), r.txt);
-  // acheter le Feu pour le héros incarné, au panneau
+  // acheter le Feu pour le héros incarné : toucher la pastille (aperçu), puis le bouton « ACHETER »
   r = await p.evaluate(() => {
     const g = __g(),
-      h = document.querySelector('#elemWho .sel').dataset.who,
+      h = document.querySelector('#batV .fi-it.sel').dataset.fi,
       o0 = g.save.gold;
-    document.querySelector('#elemSev [data-buy="feu"]').click();
+    document.querySelector('#batV .fi-ch.lock[data-ap="feu"]').click();
+    const peu = { pris: o0 - g.save.gold, porte: g.elH(h), bt: document.querySelector('#batV [data-a=action]').firstChild.textContent };
+    document.querySelector('#batV [data-a=action]').click();
     return {
       h,
+      peu,
       pris: o0 - g.save.gold,
       px: g.maPrix(1),
       porte: g.elH(h),
-      pastille: (document.querySelector('#elemSev [data-pe="feu"]') || { textContent: '' }).textContent,
-      sel: (document.querySelector('#elemSev .ech.sel') || { dataset: {} }).dataset.pe
+      sel: (document.querySelector('#batV .fi-ch.on[data-ap]') || { dataset: {} }).dataset.ap
     };
   });
   ok(
-    'panneau : « Acheter · N or » sur Feu : or retiré, Feu porté et marqué « porté »',
-    r.pris === r.px && r.porte === 'feu' && /porté/.test(r.pastille) && r.sel === 'feu',
+    'panneau : toucher Feu ne paie rien (aperçu, « ACHETER FEU POUR … »), le bouton paie : or retiré, Feu porté et marqué',
+    r.peu.pris === 0 && r.peu.porte === 'neutre' && /^ACHETER FEU POUR /.test(r.peu.bt) && r.pris === r.px && r.porte === 'feu' && r.sel === 'feu',
     r
   );
   await shot(p, 'hall-des-elements-heros');
-  // l'onglet Armes : le pistolet en main, acheter l'Eau ; puis un or insuffisant : bouton grisé et ce qu'il manque
+  // l'onglet Armes : le pistolet en main, acheter l'Eau ; puis un or insuffisant : le bouton ne paie pas
   r = await p.evaluate(() => {
     const g = __g();
-    document.querySelector('#elemTabs [data-tab="w"]').click();
-    const who = [...document.querySelectorAll('#elemWho [data-who]')].map(x => x.dataset.who).join(),
-      sel = document.querySelector('#elemWho .sel').dataset.who;
-    document.querySelector('#elemSev [data-buy="eau"]').click();
+    g.batAller('armes');
+    const who = [...document.querySelectorAll('#batV .fi-it:not(.lock)')].map(x => x.dataset.fi).join(),
+      sel = document.querySelector('#batV .fi-it.sel').dataset.fi;
+    document.querySelector('#batV .fi-ch.lock[data-ap="eau"]').click();
+    document.querySelector('#batV [data-a=action]').click();
     const porte = g.wEl(sel);
     g.save.gold = 10;
-    g.elemDraw();
-    const b = document.querySelector('#elemSev [data-buy="vent"]'),
-      dis = b.disabled,
-      manque = document.querySelector('#elemSev .ech.lock small').textContent;
-    return { who, sel, porte, dis, manque, hek: JSON.stringify(g.save.hek), wek: JSON.stringify(g.save.wek) };
+    g.batSync();
+    const o0 = g.save.gold;
+    document.querySelector('#batV .fi-ch.lock[data-ap="vent"]').click();
+    const bt = document.querySelector('#batV [data-a=action]');
+    const off = bt.disabled,
+      raison = (bt.querySelector('small') || {}).textContent;
+    if (!off) bt.click();
+    return {
+      who,
+      sel,
+      porte,
+      gratuit: o0 === g.save.gold,
+      manque: raison + '|' + document.getElementById('toast').textContent,
+      hek: JSON.stringify(g.save.hek),
+      wek: JSON.stringify(g.save.wek)
+    };
   });
   ok(
     'onglet Armes : les six armes, le pistolet (en main) choisi, Eau acheté et porté',
     r.who.split(',').length === 6 && r.sel === 'pistolet' && r.porte === 'eau' && r.wek === '{"pistolet":["eau"]}',
     r
   );
-  ok('or insuffisant : bouton grisé, « il te manque N or »', r.dis === true && /il te manque \d+ or/.test(r.manque), r);
+  ok('or insuffisant : rien n’est payé, « Il te manque N or »', r.gratuit && /Il te manque \d+ or/.test(r.manque), r);
   await shot(p, 'hall-des-elements-armes');
   // la maîtrise : monter un niveau (mêmes prix), le neutre n'a pas de ligne
   r = await p.evaluate(() => {
     const g = __g();
     g.save.gold = 1000;
-    g.elemDraw();
+    g.batAller('');
+    g.batAller('maitrise');
     const o0 = g.save.gold,
       m0 = g.save.ma.eau;
-    document.querySelector('#elemB .erow[data-k="eau"] button').click();
+    document.querySelector('#batV .bp-r[data-k="eau"] button').click();
     return {
       pris: o0 - g.save.gold,
       px: g.maPrix(1),
       niv: g.save.ma.eau - m0,
-      lignes: [...document.querySelectorAll('#elemB .erow')].map(x => x.dataset.k).join()
+      lignes: [...document.querySelectorAll('#batV .bp-r')].map(x => x.dataset.k).join()
     };
   });
   ok(
@@ -669,10 +675,10 @@ const fs = require('fs');
   r = await p.evaluate(() => {
     const g = __g();
     g.elemOpen('feu');
-    const t1 = document.getElementById('elemV').innerText;
-    document.getElementById('elemX').click();
+    const t1 = document.getElementById('batV').innerText;
+    g.batFermer();
     g.hallOpen('feu');
-    const t2 = document.getElementById('hallV').innerText;
+    const t2 = document.getElementById('batV').innerText;
     return { t1, t2 };
   });
   const mots = /origine|ouvert à tous|scellé|ouverts à tous/i;

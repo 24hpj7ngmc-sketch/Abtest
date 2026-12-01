@@ -133,28 +133,64 @@ function wBuy(w) {
 // ---- le premier héros : une sauvegarde neuve n'en a aucun ; à sa première arrivée au lobby elle choisit parmi les six (le Guide attend : premV est dans LPAN)
 const premNeeded = () => save.hwAll !== 1 && !HEROS.some(hOk);
 let premSel = '';
+// V16.8 : la fenêtre au modèle du menu des portails (PORTAILMENU) : l'accueil dit la règle et montre le héros touché, la ligne « Héros › » ouvre les six héros (photo, rôle, compétence, ultime, passif),
+// le bouton doré « CHOISIR ONDINE » est sur l'accueil comme sur la page. Pas de ✕ : ce choix n'est pas facultatif (comme avant).
 function premOpen() {
   premSel = '';
-  $('premV').hidden = false;
-  premDraw();
+  PORTAILMENU.ouvrir($('premV'), premDesc(), '');
 }
 function premDraw() {
-  $('premB').innerHTML = HEROS.map(
-    e =>
-      `<button class="pick${e === premSel ? ' cur' : ''}" style="--c:${hc(e)}" data-el="${e}">${hPic(e)}<b>${EL[e].hero}</b><em>${ROLE[e]}</em><small class="kit">${KIT[e].skill}</small><small class="kit">${KIT[e].ult}</small><small class="pts">${PASSIF[e]}</small></button>`
-  ).join('');
-  $('premB')
-    .querySelectorAll('.pick')
-    .forEach(
-      b =>
-        (b.onclick = () => {
-          premSel = b.dataset.el;
-          SND.play('tick');
-          premDraw();
-        })
-    );
-  $('premGo').disabled = !premSel;
-  $('premGo').textContent = premSel ? 'Choisir ' + EL[premSel].hero : 'Touche un héros';
+  const el = $('premV');
+  if (!el.hidden) PORTAILMENU.dessiner(el, premDesc());
+}
+function premDesc() {
+  const act = {
+    texte: premSel ? 'CHOISIR ' + EL[premSel].hero.toUpperCase() : 'TOUCHE UN HÉROS',
+    id: 'premGo',
+    desactive: !premSel,
+    fait: () => {
+      if (premSel) hStart(premSel);
+    }
+  };
+  return {
+    ids: { fermer: 'premX', jouer: 'premGo' },
+    titre: 'Choisis ton premier héros',
+    sous: 'Chaque héros a son rôle, sa compétence et son ultime. Celui-ci est gratuit et reste à toi : tu l’incarnes, avec le pistolet en main. Les autres s’achètent au Hall des héros, une place de plus à chaque évolution de l’île.',
+    lignes: [
+      {
+        id: 'heros',
+        nom: 'Héros',
+        image: premSel ? hPic(premSel).replace('class="hpic"', `class="pm-mini" style="--c:${hc(premSel)}"`) : '',
+        titre: premSel ? EL[premSel].hero : 'Touche un héros',
+        sous: premSel ? ROLE[premSel] + ' · ' + KIT[premSel].skill + ' · ' + KIT[premSel].ult : 'six héros, six rôles'
+      }
+    ],
+    pages: {
+      heros: {
+        titre: 'Les six héros',
+        largeur: 780,
+        action: act,
+        corps: d => {
+          d.innerHTML = `<div class="pt-hgrille">${HEROS.map(
+            e =>
+              `<button class="pt-hc pick${e === premSel ? ' cur' : ''}" type="button" style="--c:${hc(e)}" data-el="${e}">${hPic(e)}<b>${EL[e].hero}</b><small>${ROLE[e]}</small><small class="kit">${KIT[e].skill}</small><small class="kit">${KIT[e].ult}</small><small class="pts">${PASSIF[e]}</small></button>`
+          ).join('')}</div>`;
+          d.querySelectorAll('.pick').forEach(
+            b =>
+              (b.onclick = () => {
+                premSel = b.dataset.el;
+                SND.play('tick');
+                premDraw();
+              })
+          );
+        }
+      }
+    },
+    jouer: act,
+    tic: () => SND.play('tick'),
+    son: { go: () => SND.play('go') },
+    fermer: () => {}
+  };
 }
 // choisir le premier héros : il est à toi, incarné, avec le pistolet en main
 function hStart(h) {
@@ -172,6 +208,3 @@ function hStart(h) {
   lobSync();
   return true;
 }
-$('premGo').onclick = () => {
-  if (premSel) hStart(premSel);
-};

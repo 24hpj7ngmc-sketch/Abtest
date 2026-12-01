@@ -5,7 +5,7 @@
 prettier --check "src/**/*.js" src/page/style.css >/dev/null 2>&1 && echo "mise en forme : bonne" || echo "mise en forme : À REFAIRE (prettier --write \"src/**/*.js\" src/page/style.css)"
 outils/communs.sh --verifie | tail -3   # les modèles communs (héros, armes) n'ont qu'un original : une copie qui diffère donne « RATÉ » (outils/communs.sh recopie)
 python3 outils/lintcom.py | tail -3   # un « // » ajouté en milieu de ligne avale le code qui suit : zéro ligne suspecte attendue
-L="runath runtables runpanneau runroles runhel runcath runarsenal runmusee runmaison runtaverne runmarchand runmine runelem runarm runarme runcamp runtoit runsync runguide runile rundeblocage rundevok runfaux runvol runcartemenu"
+L="runath runtables runpanneau runroles runhel runcath runarsenal runmusee runmaison runtaverne runmarchand runmine runelem runarm runarme runcamp runtoit runsync runguide runile rundeblocage rundevok runfaux runvol runcartemenu runvitrine runbatiments runfiches runfenetres"
 printf "%s\n" $L | xargs -P 4 -n 1 sh outils/un-test.sh
 # les tests à plusieurs téléphones simulés tournent ensuite, à trois seulement : leurs délais de réseau ratent quand la machine est chargée
 printf "%s\n" runmq runmulti runmultiok runtoitm runilem runcrew | xargs -P 3 -n 1 sh outils/un-test.sh

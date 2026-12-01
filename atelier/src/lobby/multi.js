@@ -165,7 +165,7 @@ function islVisit(peer, isl, who) {
       $('gBub').hidden = true;
       if (GUIDE.pil) GUIDE.pil.visible = false;
     }
-    for (const id of ['upV', 'lDevP', 'homeV']) $(id).hidden = true;
+    for (const id of ['upV', 'lDevP', 'batV']) $(id).hidden = true;
     VISIT.mine = { vil: save.vil, evo: save.evo };
     VISIT.on = true;
   }
@@ -277,17 +277,17 @@ function netLine() {
         ? 'salon ouvert · seul'
         : LN.n + ' joueurs · ' + (VISIT.on ? 'en visite' : 'chez toi');
 }
+// V16.8 : la fenêtre du salon au modèle du menu des portails (PORTAILMENU) : l'accueil dit où l'on en est (une ligne « Salon › »), la page « Salon » a tout ce qu'avait l'ancienne fenêtre
+// (l'état, le nom, le mot de salon avec Serveur et Quitter, les joueurs) et le bouton doré « REJOINDRE LE SALON » ; netOpen() ouvre directement cette page. Les champs gardent leurs ids (netName, mq2, mq2Srv, mq2Out, mq2Go, netL).
 function netOpen() {
   for (const id of LPAN) $(id).hidden = true;
-  $('netV').hidden = false;
-  $('netName').value = LN.nm;
-  $('netMq').hidden = !net.ext;
   SND.play('tick');
-  netDraw();
+  PORTAILMENU.ouvrir($('netV'), netDesc(), 'salon');
+  netFill();
 }
-function netDraw() {
+function netPText() {
   const r = net.room;
-  $('netP').textContent = !r
+  return !r
     ? net.ext
       ? 'Tapez tous le même mot de salon, puis « Rejoindre ». Le premier arrivé accueille les autres sur son île ; ensuite vous passez les portails ensemble.'
       : net.why === 'wait'
@@ -303,6 +303,103 @@ function netDraw() {
           : VISIT.on
             ? 'Tu es en visite : on se promène, on ouvre les bâtiments, on passe les portails ; on ne bâtit que chez soi.'
             : 'Tout le monde est sur ton île.');
+}
+function netDesc() {
+  const el = $('netV');
+  return {
+    ids: { fermer: 'netX' },
+    titre: 'Jouer à plusieurs',
+    sous: netPText(),
+    largeurLab: 80,
+    lignes: [
+      {
+        id: 'salon',
+        nom: 'Salon',
+        titre: net.room
+          ? 'Salon' + (net.room.code ? ' « ' + net.room.code + ' »' : '')
+          : net.ext
+            ? 'Pas de salon'
+            : 'Indisponible',
+        sous: netLine()
+      }
+    ],
+    pages: {
+      salon: {
+        titre: 'Salon',
+        largeur: 640,
+        corps: d => {
+          d.innerHTML =
+            '<p class="pm-info" id="netP"></p>' +
+            '<div class="pm-champ" id="netNm"><input id="netName" maxlength="12" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ton nom (12 lettres au plus)"><small>Le nom que les autres voient au-dessus de ton héros.</small></div>' +
+            '<div class="pm-champ" id="netMq" hidden><input id="mq2" maxlength="16" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="mot de salon"><button class="pm-bt2" id="mq2Srv" type="button"></button><button class="pm-bt2" id="mq2Out" type="button">Quitter</button></div>' +
+            '<div class="pm-bloc pm-defile" id="netL"></div>';
+          netLier(d);
+        },
+        action: net.ext
+          ? {
+              texte: 'REJOINDRE LE SALON',
+              id: 'mq2Go',
+              fait: () => {
+                mqJoin();
+                netDraw();
+              }
+            }
+          : null
+      }
+    },
+    jouer: null,
+    tic: () => SND.play('tick'),
+    fermer: () => {
+      el.hidden = true;
+    }
+  };
+}
+// les champs de la page : le nom (gardé à chaque frappe), le mot de salon (Entrée = Rejoindre), Serveur, Quitter
+function netLier(d) {
+  const nm = d.querySelector('#netName'),
+    mq = d.querySelector('#mq2');
+  nm.value = LN.nm;
+  nm.addEventListener('input', () => {
+    LN.nm = nmClean(nm.value);
+    try {
+      localStorage.setItem('ile5-nom', LN.nm);
+    } catch (_) {}
+    LN.pubS = '';
+  });
+  nm.addEventListener('keydown', e => {
+    if (e.key === 'Enter') nm.blur();
+  });
+  mq.value = mqCode;
+  mq.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const g = $('mq2Go');
+      if (g) g.click();
+    }
+  });
+  d.querySelector('#mq2Srv').onclick = () => {
+    mqNext();
+    netDraw();
+  };
+  d.querySelector('#mq2Out').onclick = () => {
+    if (net.room && net.ext) {
+      net.room.close();
+      net.room = null;
+      net.wasPlay = null;
+      try {
+        localStorage.removeItem('ile5-mq');
+      } catch (_) {}
+      toast('Tu as quitté le salon');
+    }
+    netDraw();
+  };
+}
+// met à jour la page « Salon » sur place (jamais de redessin : le doigt est peut-être dans un champ)
+function netFill() {
+  const r = net.room;
+  if (!$('netP')) return;
+  $('netP').textContent = netPText();
+  $('netMq').hidden = !net.ext;
+  mqLab();
   $('mq2Out').hidden = !r;
   $('netL').innerHTML =
     !r || !LN.up
@@ -310,46 +407,16 @@ function netDraw() {
       : LN.list
           .map(
             o =>
-              `<div class="srow"><span><b style="color:${elc(o.ee || o.el)}">${o.nm ? o.nm + ' · ' : ''}${EL[o.el].hero}${o.me ? ' · toi' : ''}</b><small>${(o.host ? 'hôte · ' : '') + (o.st === 'play' ? "en partie sur L'Île des Cinq" : o.st === 'toit' ? 'sur le toit, dans Dernier Toit' : o.here ? "sur l'île" : 'arrive…')}</small></span></div>`
+              `<div class="pm-bl"><b style="color:${elc(o.ee || o.el)}">${o.nm ? o.nm + ' · ' : ''}${EL[o.el].hero}${o.me ? ' · toi' : ''}</b><small>${(o.host ? 'hôte · ' : '') + (o.st === 'play' ? "en partie sur L'Île des Cinq" : o.st === 'toit' ? 'sur le toit, dans Dernier Toit' : o.here ? "sur l'île" : 'arrive…')}</small></div>`
           )
           .join('');
 }
-$('netX').onclick = () => {
-  $('netV').hidden = true;
-};
-$('netName').addEventListener('input', () => {
-  LN.nm = nmClean($('netName').value);
-  try {
-    localStorage.setItem('ile5-nom', LN.nm);
-  } catch (_) {}
-  LN.pubS = '';
-});
-$('netName').addEventListener('keydown', e => {
-  if (e.key === 'Enter') $('netName').blur();
-});
-$('mq2Go').onclick = () => {
-  mqJoin();
-  netDraw();
-};
-$('mq2').addEventListener('keydown', e => {
-  if (e.key === 'Enter') $('mq2Go').click();
-});
-$('mq2Srv').onclick = () => {
-  mqNext();
-  netDraw();
-};
-$('mq2Out').onclick = () => {
-  if (net.room && net.ext) {
-    net.room.close();
-    net.room = null;
-    net.wasPlay = null;
-    try {
-      localStorage.removeItem('ile5-mq');
-    } catch (_) {}
-    toast('Tu as quitté le salon');
-  }
-  netDraw();
-};
+function netDraw() {
+  const el = $('netV');
+  if (el.hidden) return;
+  if (PORTAILMENU.actif(el) === 'salon' && $('netP')) netFill();
+  else PORTAILMENU.dessiner(el, netDesc());
+}
 // appelée à chaque image par netTick, au lobby comme en partie
 function lobNet(dt) {
   const r = net.room,

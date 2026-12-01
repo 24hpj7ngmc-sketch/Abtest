@@ -65,9 +65,12 @@ L'Île céleste : le lobby, son village, ses bâtiments, le Guide, les deux port
 - `outils.js` : Les outils du lobby : Main, Marteau, Pelle (barre d'outils de l'ATH), leur sous-menu, viser, tracer, agir (lobAct).
 - `ecran.js` : Ce que le lobby écrit dans les cases de l'ATH à chaque image : bandeau, sélecteur d'armes, alliés, bouton du groupe, DEV.
 - `arme.js` (109 lignes) : L'outil Arme : l'arme du joueur en main à la couleur de son élément, qui suit la course et recule devant un mur (lobRayon) ; « Montrer » ; ce que les autres joueurs en voient (armeNet, armePub).
+- `vitrine.js` : La vitrine 3D des halls (`VITRINE.ouvrir(cadre, quoi)`, `changer`, `fermer`) : un héros entier, une arme seule ou un héros avec son arme, sur un socle lumineux, qui tourne et se fait pivoter au doigt ; le lobby est figé tant qu'elle est ouverte.
+- `fiches.js` : Les fiches des trois halls en trois colonnes avec la vitrine 3D (bâtiments) : `ficheHeros(d)`, `ficheArme(d)`, `ficheElem(d, 'heros' | 'armes')`, leurs boutons dorés `ficheHerosAction()`, `ficheArmeAction()`, `ficheElemAction()`, les onglets `ficheElemOnglets(span)` et les monnaies `ficheMonnaies(quoi)` ; elles lisent `BATO.sel` / `BATO.onglet` et redessinent par `batSync()`. Assemblé juste avant `batiments.js`.
 - `dev.js` (111 lignes) : Le mode dev du lobby : raccourcis de test.
 - `carte.js` (261 lignes) : La carte du lobby : mini-carte, grande carte et tous les réglages (son, saut auto, mode dev, multi).
-- `batiments.js` : Les panneaux des bâtiments : hall des héros, maison (homeOpen(k) : le panneau surligne la ligne de l'objet devant lequel on l'ouvre), marchand céleste (shopOpen(k) : la marchandise devant laquelle on l'ouvre est surlignée ; devant les éclats d'un héros, ce sont les siens qu'on achète), musée (lootOpen(k) : le panneau surligne la pièce devant laquelle on l'ouvre) ; armesVoir (une arme exposée à l'Arsenal ouvre le panneau de la salle d'armes sur elle).
+- `batiments.js` : Les anciens noms d'ouverture des panneaux (hallOpen(e), homeOpen(k), shopOpen(k), lootOpen(k), armesVoir(w)), qui appellent `batOuvrir` ; les achats du marchand (`shopBuy`).
+- `batpanneau.js` : Le panneau commun des bâtiments (`#batV`, module `PORTAILMENU`) : `BATD` (accueil, lignes et pages de chaque bâtiment), `batOuvrir`, `batSync`, `batFermer`, `BATO`, la page Améliorer commune, les pages simples ; les pages des halls viennent de `fiches.js` (typeof), sinon pages de secours.
 - `gains.js` (41 lignes) : Le barème commun aux deux portails (GAINS, payOut, avec le 6e paramètre `part` : le bonus de victoire au prorata), les noms du butin.
 - `mini-jeu.js` : Squelette (préfixe `mj`) : ce que `ile.js` et `toit.js` font pareil, écrit une fois : issue de secours (`mjSos`, `mjSecours`), départ au multi (`mjDepart`, `mjMulti`), pause et reprise du lobby (`mjPause`, `mjReprise`), réglages reçus (`mjRegl`), `joue` des gains au prorata (`mjJoue`), cumul de la visite avec la caisse du crew (`mjCumul`), lignes de gains structurées (`mjLignes`, `mjTexte`) et réponse au jeu (`mjPaie`).
 - `boucle.js` : La boucle du lobby : se déplacer (obstacles : lobCercles, dont les murs du Hall, de l'Arsenal, du Musée, de la Maison, de la Taverne et du Marchand, la roche de la Mine, la colonnade du Hall des éléments), tourner, ramasser les récoltes, ce qu'on a devant soi (héros, armes, pièces du Musée, objets de la Maison, marchandises du Marchand, wagonnet et grand filon de la Mine, affiches et mur des records de la Taverne, autels du Hall des éléments), dessiner (lobbyTick).
@@ -84,7 +87,7 @@ L'Île céleste : le lobby, son village, ses bâtiments, le Guide, les deux port
 
 La page : tables, base, arbres des héros et des armes, réglages du portail, commandes, multi, boucle.
 
-- `guide.js` (34 lignes) : Le panneau commun du Guide (#guideV) : un titre, des onglets, des lignes, un bouton facultatif (guideShow). Les sujets du Guide du lobby sont dans lobby/guide.js.
+- `guide.js` (34 lignes) : Le panneau commun du Guide (#guideV, au modèle PORTAILMENU) : un titre, une ligne par onglet qui ouvre sa page, un bouton doré facultatif (guideShow). Les sujets du Guide du lobby sont dans lobby/guide.js.
 - `boucle.js` (37 lignes) : La boucle de la page : resize, frame() (une image du lobby, ou la pause quand un mini-jeu est ouvert dans son cadre), démarrage.
 
 L'ordre d'assemblage mêle les dossiers : tables et début de l'interface, modèles 3D, sons, rendu commun, commandes et multi, lobby, panneau du Guide et boucle (voir `ORDRE`).

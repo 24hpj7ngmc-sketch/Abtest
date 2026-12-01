@@ -10,7 +10,7 @@ const ilePret=async(f,dernier)=>{await f.evaluate(()=>{const a=document.getEleme
  await G(A,()=>__g().netOpen());ok('hors de Claude : la ligne du multi renvoie à la carte, le champ est dans le panneau Multi et plus au portail',/mot de salon/.test(await info(A))&&!(await G(A,()=>document.getElementById('sNetInfo')))&&await A.locator('#mq2').isVisible()&&await A.locator('#mq2Go').isVisible()&&!(await G(A,()=>document.getElementById('mqCode')||document.getElementById('sFire')||document.getElementById('sSnd')||document.getElementById('sDev'))));
  await A.locator('#mq2').fill('Fred 56!');await tap(A,'#mq2Go');await G(A,()=>{document.getElementById('netV').hidden=true;__g().portailOpen('ile');});await A.waitForTimeout(900);
  ok('A rejoint : mot nettoyé en « fred56 », connecté, seul («'+(await info(A)).slice(0,60)+'…»)',await G(A,()=>__g().net.room&&__g().net.room.code==='fred56'&&__g().net.room.connected())&&/fred56.*serveur 1.*1 connecté\./.test(await info(A)));
- await G(Bp,()=>{document.getElementById('mq2').value='fred56';});await tap(Bp,'#mq2Go');await G(Bp,()=>{__g().portailOpen('ile');});await Bp.waitForTimeout(1800);
+ await G(Bp,()=>{__g().netOpen();document.getElementById('mq2').value='fred56';});await tap(Bp,'#mq2Go');await G(Bp,()=>{__g().portailOpen('ile');});await Bp.waitForTimeout(1800);
  ok('B tape le même mot : chacun voit 2 connectés',/2 connectés/.test(await info(A))&&/2 connectés/.test(await info(Bp)));
   // V11.0 : la partie se joue dans le cadre de L'Île des Cinq ; le lobby fait le facteur entre les deux téléphones
   for(const P of[A,Bp])await P.evaluate(tl=>{IleDesCinq.troisJs=tl;},'file://'+path.resolve('gfx/three-lite.js'));

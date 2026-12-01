@@ -57,10 +57,6 @@ function guideGo(p) {
 }
 // LES ÉTAPES DE LA VISITE. t : ce qu'il dit · at : où aller (colonne de lumière, anneau sur la carte) · in : au début de l'étape · ok : le geste est fait · btn : étape qu'on valide par un bouton
 // has : l'étape n'existe que si le bâtiment est là (la Mine et la Taverne arrivent avec l'évolution de l'île). Un panneau « vu » = ouvert puis refermé (GD.op).
-const gSeen = id => {
-  if (!$(id).hidden) GD.op = id;
-  return GD.op === id && $(id).hidden;
-};
 const GSTEPS = [
   {
     btn: "C'est parti",
@@ -71,7 +67,7 @@ const GSTEPS = [
     b: 'hall',
     t: () =>
       "Le Hall des héros, notre cathédrale : les six héros y sont exposés, chacun sur son socle (celui qui n'est pas encore à toi est sous un drap : on le débloque ici, une place de plus à chaque évolution de l'île). Entre par la grande porte, approche-toi d'un héros et touche Action : son élément (le sien, ou un élément débloqué au Hall des éléments), sa voie, son arbre (payé avec les éclats qu'il gagne aux portails), et de quoi l'incarner. Regarde, puis referme.",
-    ok: () => gSeen('hallV')
+    ok: () => batSeen('hall')
   },
   {
     b: 'armes',
@@ -86,37 +82,37 @@ const GSTEPS = [
     b: 'marchand',
     t: () =>
       "La boutique du Marchand : ce qu'il vend est exposé dedans, les éclats de chaque héros sur leur étal, la bourse de départ sur le comptoir. Entre, approche-toi d'une marchandise et touche Action : son prix, de quoi l'acheter. Ouvre, puis referme.",
-    ok: () => gSeen('shopV')
+    ok: () => batSeen('marchand')
   },
   {
     b: 'musee',
     t: () =>
       "Le Musée : le butin de tes parties y est exposé comme dans un vrai musée, chaque artefact dans sa vitrine, la Couronne au centre, les étoiles de tes héros au fond. Monte les marches, approche-toi d'une pièce et touche Action. Plus tu as d'artefacts, plus il rapporte d'or. Ouvre, puis referme.",
-    ok: () => gSeen('lootV')
+    ok: () => batSeen('musee')
   },
   {
     b: 'elem',
     t: () =>
       "Le Hall des éléments : six autels autour d'un cœur de cristal, un par élément. Au début, tes héros et tes armes sont neutres (gris, sans élément) : ici tu achètes un élément pour un héros ou pour une arme, tu en choisis un à porter, puis tu maîtrises chaque élément, +3 % de dégâts par niveau. Entre, approche-toi d'un autel et touche Action. Ouvre, puis referme.",
-    ok: () => gSeen('elemV')
+    ok: () => batSeen('elem')
   },
   {
     b: 'mine',
     t: () =>
       "La Mine d'étoiles : une galerie creusée sous la butte, étayée de poutres, où brillent des filons de cristaux. Elle produit de l'or céleste à chaque partie finie : le wagonnet devant l'entrée se remplit, et tu le ramasses en passant. Entre jusqu'au grand filon, au fond, et touche Action pour voir sa fiche, puis referme.",
-    ok: () => gSeen('upV')
+    ok: () => batSeen('mine')
   },
   {
     b: 'taverne',
     t: () =>
       "La Taverne : entre, les trois défis en cours sont affichés au tableau, sur le mur de droite, et cochés quand ils sont réussis. Approche-toi d'une affiche et touche Action : un défi réussi se réclame là, contre de l'or céleste. Au-dessus de la cheminée, le mur des records et ses trophées. Ouvre, puis referme.",
-    ok: () => gSeen('tavV')
+    ok: () => batSeen('taverne')
   },
   {
     b: 'maison',
     t: () =>
       "Améliorer : devant la porte de la Maison, deux appuis sur le petit bouton « Améliorer ». Chaque niveau de la Maison augmente l'or céleste gagné, et elle s'embellit : colombages, étage et balcon, tourelle, jardin, manoir. Regarde le prix, puis referme.",
-    ok: () => gSeen('upV')
+    ok: () => batSeen('maison', 'amel')
   },
   {
     b: 'hall',
@@ -236,7 +232,7 @@ function guideTalk() {
     return;
   }
   SND.play('tick');
-  guideShow('Le Guide', guideTopics(), 0, [
+  guideShow('Le Guide', guideTopics(), -1, [
     'Refaire la visite',
     () => {
       $('guideV').hidden = true;
