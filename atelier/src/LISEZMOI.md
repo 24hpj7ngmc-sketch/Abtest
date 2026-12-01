@@ -64,6 +64,7 @@ L'Île céleste : le lobby, son village, ses bâtiments, le Guide, les deux port
 - `outils.js` : Les outils du lobby : Main, Marteau, Pelle (barre d'outils de l'ATH), leur sous-menu, viser, tracer, agir (lobAct).
 - `ecran.js` : Ce que le lobby écrit dans les cases de l'ATH à chaque image : bandeau, sélecteur d'armes, alliés, bouton du groupe, DEV.
 - `arme.js` (109 lignes) : L'outil Arme : l'arme du joueur en main à la couleur de son élément, qui suit la course et recule devant un mur (lobRayon) ; « Montrer » ; ce que les autres joueurs en voient (armeNet, armePub).
+- `vitrine.js` : La vitrine 3D des halls (`VITRINE.ouvrir(cadre, quoi)`, `changer`, `fermer`) : un héros entier, une arme seule ou un héros avec son arme, sur un socle lumineux, qui tourne et se fait pivoter au doigt ; le lobby est figé tant qu'elle est ouverte.
 - `dev.js` (111 lignes) : Le mode dev du lobby : raccourcis de test.
 - `carte.js` (261 lignes) : La carte du lobby : mini-carte, grande carte et tous les réglages (son, saut auto, mode dev, multi).
 - `batiments.js` : Les panneaux des bâtiments : hall des héros, maison (homeOpen(k) : le panneau surligne la ligne de l'objet devant lequel on l'ouvre), marchand céleste (shopOpen(k) : la marchandise devant laquelle on l'ouvre est surlignée ; devant les éclats d'un héros, ce sont les siens qu'on achète), musée (lootOpen(k) : le panneau surligne la pièce devant laquelle on l'ouvre) ; armesVoir (une arme exposée à l'Arsenal ouvre le panneau de la salle d'armes sur elle).

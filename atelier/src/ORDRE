@@ -41,6 +41,7 @@ lobby/toit.js
 lobby/outils.js
 lobby/ecran.js
 lobby/arme.js
+lobby/vitrine.js
 lobby/combat.js
 lobby/combat-comp.js
 lobby/combat-multi.js
