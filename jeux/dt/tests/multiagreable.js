@@ -250,11 +250,12 @@ const fs = require('fs');
   });
   T('mini-carte : les pixels d’Alice sont à sa couleur (' + px.c + ')', px.n > 15, px.n + ' pixels');
   // la grande carte aussi
-  await fb.evaluate(() => {
+  // lu dans le même appel : sinon la mini-carte, redessinée 8 fois par seconde, passe parfois après (raté sous la charge)
+  const dj2 = await fb.evaluate(() => {
     window.__dj.length = 0;
     openMap();
+    return window.__dj.find(d => d.opt && d.opt.echelle === 0.6) || window.__dj.slice(-1)[0];
   });
-  const dj2 = await fb.evaluate(() => window.__dj.slice(-1)[0]);
   T(
     'grande carte : mêmes joueurs, signes plus petits (échelle 0,6)',
     !!dj2 && dj2.joueurs.length === 2 && dj2.opt && dj2.opt.echelle === 0.6,

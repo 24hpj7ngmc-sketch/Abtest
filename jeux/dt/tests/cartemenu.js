@@ -94,7 +94,7 @@ const fs = require('fs');
   await tape('#mapOpt [data-a=retour]');
   await tape('#mapOpt [data-onglet=zone]');
   r = await etat();
-  T('Partie (mode fuite) : Règles, Abandonner', r.vue === 'zone' && r.a.join() === 'regles,quit' && !r.ver, r);
+  T('Partie (mode fuite) : Règles', r.vue === 'zone' && r.a.join() === 'regles' && !r.ver, r);
   if (process.env.SHOT) await p.screenshot({ path: 'shots/toit-carte-partie.png' });
   await tape('#mapOpt [data-a=retour]');
   await tape('#mapOpt [data-onglet=multi]');
@@ -105,10 +105,23 @@ const fs = require('fs');
   await G(() => openMap());
   await W(200);
   T('rouverte sur l’accueil', (await etat()).vue === 'accueil');
-  await tape('#mapOpt [data-onglet=zone]');
+  r = await etat();
+  T(
+    'accueil : « Quitter » à gauche de « Reprendre », dans la même case',
+    await G(() => {
+      const q = document.querySelector('#mapOpt .cm-bas [data-a=quit]'),
+        c = document.querySelector('#mapOpt .cm-bas [data-a=close]');
+      return !!(q && c && q.textContent === 'Quitter' && q.getBoundingClientRect().right <= c.getBoundingClientRect().left + 1);
+    })
+  );
+  await tape('#mapOpt [data-a=quit]');
+  T(
+    'un appui : « Confirmer », la partie continue',
+    await G(() => document.querySelector('#mapOpt [data-a=quit]').textContent === 'Confirmer' && !S.abandon)
+  );
   await tape('#mapOpt [data-a=quit]');
   await W(400);
-  T('Abandonner finit la partie', await G(() => !!(S && S.abandon)));
+  T('deux appuis : la partie est abandonnée', await G(() => !!(S && S.abandon)));
   console.log(errs.length ? errs.join('\n') : 'erreurs 0');
   console.log(ok + ' OK, ' + ko + ' ratés');
   await b.close();

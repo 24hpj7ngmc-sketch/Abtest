@@ -26,7 +26,7 @@ const {chromium}=require('playwright');const path=require('path');const fs=requi
  ok('« C\'est parti » ferme le choix',await f.evaluate(()=>document.getElementById('arsV').hidden));
  await p.screenshot({path:'shots/41-pont.png'});
  // fin de partie, paie, retour
- await f.locator('#mini').tap();await f.locator('#mapOpt [data-onglet=zone]').tap();await f.locator('#mapOpt [data-a=quit]').tap();await p.waitForTimeout(200);await f.locator('#mapOpt [data-a=quit]').tap();await p.waitForTimeout(500);
+ await f.locator('#mini').tap();await f.locator('#mapOpt [data-a=quit]').tap();await p.waitForTimeout(200);await f.locator('#mapOpt [data-a=quit]').tap();await p.waitForTimeout(500);
  s=await p.evaluate(()=>({o:IleDesCinq.ouvert,c:!!document.getElementById('ileDesCinq'),m:window.__m.map(x=>x[0])}));
  ok('abandon dans le jeu : le cadre se retire, le lobby reçoit « retour » (sans « fin »)',!s.o&&!s.c&&s.m.includes('retour')&&!s.m.includes('fin'));
  // rouvrir puis fermer d'autorité ; un message venu d'ailleurs que le cadre est ignoré

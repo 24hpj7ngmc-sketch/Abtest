@@ -24,7 +24,11 @@ const CARTEMENU = (() => {
 .cm .cm-titre{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
 .cm .cm-fermer{flex:none;margin:0;padding:7px 12px;border-radius:999px;border:1px solid var(--gold,#ffcf5a);background:var(--gold,#ffcf5a);color:#10202a;font:700 13px var(--display,system-ui);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cm .cm-retour{flex:none;margin:0;min-height:36px;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.18));background:var(--panel-solid,#0d2a37);color:var(--fg,#ecf7f8);font:700 13px var(--display,system-ui);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.cm .cm-fin{flex:none;margin:2px 0 0;min-height:42px;padding:9px 12px;border-radius:9px;border:1px solid var(--gold,#ffcf5a);background:var(--gold,#ffcf5a);color:#10202a;font:700 14px var(--display,system-ui);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cm .cm-bas{display:flex;flex:none;margin-top:2px;border:1px solid var(--gold,#ffcf5a);border-radius:9px;overflow:hidden}
+.cm .cm-bas button{flex:1 1 0;min-width:0;min-height:42px;margin:0;border:0;border-radius:0;padding:9px 8px;font:700 14px var(--display,system-ui);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cm .cm-bas .cm-reprendre{background:var(--gold,#ffcf5a);color:#10202a}
+.cm .cm-bas .cm-quitter{background:var(--panel-solid,#0d2a37);color:var(--danger,#ff7a6b);border-right:1px solid var(--gold,#ffcf5a)}
+.cm .cm-bas .cm-quitter.arme{background:var(--danger,#ff7a6b);color:#fff}
 .cm .cm-sous{margin:0;color:var(--mute,#a2c0c7);font-size:12px;line-height:1.3;flex:none}
 .cm .cm-ouvre b{margin-left:auto}
 .cm .cm-ouvre i{font-style:normal;font-size:20px;line-height:1;color:var(--mute,#a2c0c7);margin-left:2px}
@@ -90,13 +94,18 @@ const CARTEMENU = (() => {
   }
   // 5 touches en 4 s sur le numéro de version : le secret du mode dev (aucun message ici)
   let taps = [];
+  // le dernier doigt posé l'a-t-il été dans un menu de carte ? (voir dessiner)
+  let dedans = false,
+    ecoute = false;
   // Dessine le menu dans el (la colonne de gauche de la grande carte, #mapOpt). Présentation « comme avant » (choix de Frédéric, 1/12) :
-  // l'accueil est une liste de grosses lignes, une par page (« Paramètres › », « Lobby › » ou « Partie › », « Multi › »), puis « Reprendre » ;
+  // l'accueil est une liste de grosses lignes, une par page (« Paramètres › », « Lobby › » ou « Partie › », « Multi › »), puis « Quitter | Reprendre » ;
   // une page montre « ‹ Retour » et « Reprendre » en haut, son titre, ses lignes (et, pour Paramètres, le numéro de version en bas).
   //   o.titre, o.sous (une ligne sous le titre, facultative), o.onglets = [{ id, nom, resume, lignes }] (resume : un mot à droite de la ligne d'accueil),
   //   o.actif ('' = l'accueil, sinon l'id de la page ouverte), o.choisir(id) (le jeu garde la page et redessine ; '' = retour à l'accueil),
   //   o.fermer() (« Reprendre »), o.apres(ligne) (après chaque réglage touché : le jeu redessine ; une action qui rend false ne redessine pas),
   //   o.version = { texte, secret() } : en bas de la page Paramètres.
+  //   o.quitter = { fait() } (facultatif ; les jeux, pas le lobby) : « Quitter » à gauche de « Reprendre », dans la même case en bas de l'accueil
+  //   (demande de Frédéric, 1/12, sa capture : « Quitter à gauche / Reprendre à droite ») ; un premier appui l'arme (« Confirmer », 4 s), le second appelle fait().
   // Une ligne : { id, nom, val, fait, classe } (un bouton ; id = data-a, pour les tests) ; { texte, boutons: [lignes] } ; { note } ; { joueur }.
   // Pour les tests : les lignes d'accueil portent data-onglet="<id>", « ‹ Retour » data-a="retour", « Reprendre » data-a="close" ;
   // .cm-corps porte data-onglet-ouvert = l'id de la page, ou « accueil ».
@@ -107,6 +116,9 @@ const CARTEMENU = (() => {
       on = ong.find(t => t.id === o.actif) || null,
       lignes = on ? on.lignes.filter(Boolean) : [],
       vue = on ? on.id : 'accueil';
+    // « Quitter » armé : seulement sur l'accueil, pendant 4 s après le premier appui
+    if (el.dataset.cmOnglet !== vue) el._cmQuitT = 0;
+    const arme = !on && el._cmQuitT > 0 && performance.now() - el._cmQuitT < 4000;
     el.innerHTML = on
       ? `<div class="cm-haut"><button class="cm-retour" data-a="retour" type="button">‹ Retour</button><button class="cm-fermer" data-a="close" type="button">Reprendre</button></div>` +
         `<h2 class="cm-titre">${esc(on.nom)}</h2>` +
@@ -124,16 +136,44 @@ const CARTEMENU = (() => {
               }<i>›</i></button>`
           )
           .join('')}</div>` +
-        `<button class="cm-fin" data-a="close" type="button">Reprendre</button>`;
+        `<div class="cm-bas">${
+          o.quitter
+            ? `<button class="cm-quitter${arme ? ' arme' : ''}" data-a="quit" type="button">${arme ? 'Confirmer' : 'Quitter'}</button>`
+            : ''
+        }<button class="cm-reprendre" data-a="close" type="button">Reprendre</button></div>`;
     // Le doigt qui touche la mini-carte ouvre le menu, et le clic qui suit tombait sur la ligne apparue dessous (« Paramètres ») :
-    // un vrai clic ne compte que si le doigt s'est posé dans le menu depuis qu'il est dessiné (les clics des tests, non « isTrusted », passent).
-    el._cmDown = false;
-    if (!el._cmEcoute) {
-      el._cmEcoute = true;
-      el.addEventListener('pointerdown', () => (el._cmDown = true), true);
+    // un vrai clic ne compte que si le dernier doigt posé (pointerdown, n'importe où dans la page) l'a été dans un menu de carte.
+    // Retenu au moment du pointerdown : un menu redessiné entre-temps (L'Île le refait quand une défense apparaît) ne perd pas l'appui.
+    // Les clics des tests (.click(), non « isTrusted ») passent.
+    if (!ecoute) {
+      ecoute = true;
+      document.addEventListener(
+        'pointerdown',
+        e => (dedans = !!(e.target && e.target.closest && e.target.closest('.cm'))),
+        true
+      );
     }
-    const vrai = e => !(e && e.isTrusted) || el._cmDown;
+    const vrai = e => !(e && e.isTrusted) || dedans;
     el.querySelector('[data-a=close]').onclick = e => vrai(e) && o.fermer && o.fermer();
+    const q = el.querySelector('[data-a=quit]');
+    if (q)
+      q.onclick = e => {
+        if (!vrai(e)) return;
+        // armé seulement par un premier appui (au début de la page, performance.now() est petit : ne pas le compter comme armé)
+        if (el._cmQuitT > 0 && performance.now() - el._cmQuitT < 4000) {
+          el._cmQuitT = 0;
+          o.quitter.fait();
+          return;
+        }
+        el._cmQuitT = performance.now();
+        q.textContent = 'Confirmer';
+        q.classList.add('arme');
+        setTimeout(() => {
+          if (!q.isConnected || performance.now() - el._cmQuitT < 3990) return;
+          q.textContent = 'Quitter';
+          q.classList.remove('arme');
+        }, 4000);
+      };
     const r = el.querySelector('[data-a=retour]');
     if (r) r.onclick = e => vrai(e) && o.choisir && o.choisir('');
     el.querySelectorAll('[data-onglet]').forEach(b => {

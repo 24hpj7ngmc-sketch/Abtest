@@ -1,5 +1,5 @@
 // carte.js — la mini-carte (en haut à gauche, redessinée 8 fois par seconde par la boucle) et la grande carte (mini-carte touchée)
-// avec le menu commun de la carte (V7.0, CARTEMENU) : Paramètres (Son, Saut auto, Caméra), Partie (Règles, Abandonner), Multi.
+// avec le menu commun de la carte (V7.0, CARTEMENU) : Paramètres (Son, Saut auto, Caméra), Partie (Règles), Multi ; « Quitter | Reprendre » en bas de l’accueil.
 // Utilise des règles : PLAZA, PLAZAX, ROADS, roadOpen, BX, BZ, SLOTS, TT, turretReach, ZIPS, SHOPS ; de l'interface : GUIDEP, rulesOpen (regles.js) ;
 // des sons : SND.
 // Les tests appellent openMap.
@@ -174,7 +174,7 @@ function reglageGeneral() {
 }
 // dessine la grande carte et refait le menu commun de la carte (CARTEMENU, carte-menu.js, copie de l'original du lobby) :
 // V7.0 (lobby V16.1, demande de Frédéric) : « Paramètres » = les réglages généraux, les mêmes partout (Son, Saut auto, Caméra), et en bas le numéro
-// de version (5 touches rapides en 4 s : le lobby débloque ou cache le mode dev ; secret, aucun message) ; « Partie » = Règles (mode fuite), Abandonner ;
+// de version (5 touches rapides en 4 s : le lobby débloque ou cache le mode dev ; secret, aucun message) ; « Partie » = Règles (mode fuite) ; « Quitter » (abandonner) à gauche de « Reprendre » ;
 // « Multi » = les joueurs de la partie (le multi se règle au lobby). Plus de ligne « Mode dev » : le bouton DEV sous la mini-carte ouvre les outils.
 function mapDraw() {
   drawMap($('mapC').getContext('2d'), S, 720, 100, true);
@@ -221,20 +221,9 @@ function mapDraw() {
         nom: 'Partie',
         lignes: [
           // V4.2 : la fiche des règles du Guide (regles.js) ; « Retour » y ramène ici
-          S && S.mode === 'out' && { id: 'regles', nom: 'Règles <small>(le Guide)</small>', fait: () => rulesOpen('carte') },
-          {
-            id: 'quit',
-            nom: 'Abandonner la partie',
-            classe: 'warn',
-            fait: () => {
-              $('mapV').hidden = true;
-              S.phase = 'dead';
-              S.p.dead = true;
-              S.abandon = true;
-              showEnd(false);
-              return false;
-            }
-          }
+          S && S.mode === 'out'
+            ? { id: 'regles', nom: 'Règles <small>(le Guide)</small>', fait: () => rulesOpen('carte') }
+            : { note: 'Rien à régler dans ce mode.' }
         ]
       },
       {
@@ -255,6 +244,16 @@ function mapDraw() {
     apres: () => {
       SND.play('click');
       mapDraw();
+    },
+    // « Quitter » à gauche de « Reprendre », en bas de l'accueil (sa demande du 1/12) ; deux appuis (le menu commun confirme) : abandonner la partie
+    quitter: {
+      fait: () => {
+        $('mapV').hidden = true;
+        S.phase = 'dead';
+        S.p.dead = true;
+        S.abandon = true;
+        showEnd(false);
+      }
     },
     version: {
       texte: document.title.replace(/^.*\. /, ''),

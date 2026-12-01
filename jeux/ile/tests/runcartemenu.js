@@ -96,15 +96,8 @@ const path = require('path');
   await tap('#mapOpt [data-a=retour]');
   await tap('#mapOpt [data-onglet=zone]');
   r = await etat();
-  ok(
-    'Partie (mode normal) : défenses auto, Abandonner',
-    r.vue === 'zone' && r.a.join() === 'an,a1,a0,quit' && !r.ver,
-    r
-  );
+  ok('Partie (mode normal) : défenses auto', r.vue === 'zone' && r.a.join() === 'an,a1,a0' && !r.ver, r);
   if (process.env.SHOT) await p.screenshot({ path: 'shots/ile-carte-partie.png' });
-  await tap('#mapOpt [data-a=quit]');
-  r = await etat();
-  ok('Abandonner demande confirmation', /Appuie encore pour confirmer/.test(r.txt), r.txt);
   await tap('#mapOpt [data-a=retour]');
   await tap('#mapOpt [data-onglet=multi]');
   r = await etat();
@@ -114,12 +107,43 @@ const path = require('path');
     r.txt
   );
   await tap('#mapOpt [data-a=retour]');
-  await tap('#mapOpt [data-onglet=zone]');
-  ok('la confirmation d’abandon est oubliée en passant par l’accueil', !/Appuie encore/.test((await etat()).txt));
+  // « Quitter | Reprendre » : la même case en bas de l'accueil (sa capture du 1/12)
+  const bas = await G(() => {
+    const q = document.querySelector('#mapOpt .cm-bas [data-a=quit]'),
+      c = document.querySelector('#mapOpt .cm-bas [data-a=close]');
+    return {
+      q: q && q.textContent,
+      c: c && c.textContent,
+      gauche: !!(q && c && q.getBoundingClientRect().right <= c.getBoundingClientRect().left + 1)
+    };
+  });
+  ok(
+    'accueil : « Quitter » à gauche de « Reprendre », dans la même case',
+    bas.q === 'Quitter' && bas.c === 'Reprendre' && bas.gauche,
+    bas
+  );
+  if (process.env.SHOT) await p.screenshot({ path: 'shots/ile-carte-accueil.png' });
+  await tap('#mapOpt [data-a=quit]');
+  ok(
+    'un appui sur Quitter : « Confirmer », la partie continue',
+    (await etat()).txt.includes('Confirmer') && (await G(() => __g().running()))
+  );
+  await tap('#mapOpt [data-onglet=param]');
+  await tap('#mapOpt [data-a=retour]');
+  ok(
+    'passer par une page désarme Quitter',
+    /Quitter/.test((await etat()).txt) && !/Confirmer/.test((await etat()).txt)
+  );
   await tap('#mapOpt [data-a=close]');
   ok('Reprendre ferme la carte', await G(() => document.getElementById('mapV').hidden));
   await tap('#mini');
   ok('rouverte sur l’accueil', (await etat()).vue === 'accueil');
+  await tap('#mapOpt [data-a=quit]');
+  await tap('#mapOpt [data-a=quit]');
+  ok(
+    'deux appuis sur Quitter : la partie s’arrête et le jeu dit « retour » au lobby',
+    !(await G(() => __g().running())) && (await G(() => window.__msgs.some(m => m.ile === 'retour')))
+  );
   ok('aucune erreur de page', !errs.length, errs);
   console.log(bad ? bad + ' RATÉ(S)' : 'runcartemenu : 0 raté');
   await b.close();

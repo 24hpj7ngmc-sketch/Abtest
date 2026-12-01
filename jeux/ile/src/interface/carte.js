@@ -4,7 +4,6 @@ const mapC = $('mapC'),
   mapG = mapC.getContext('2d'),
   ov = () => !$('tree').hidden || !$('mapV').hidden || !$('hireV').hidden || !$('arsV').hidden || !$('armV').hidden;
 let optSig = '',
-  quitArm = false,
   ileOng = ''; // V3.12 : la page ouverte du menu commun ('' = l'accueil : les lignes Paramètres, Partie, Multi) ; la carte s'ouvre toujours sur l'accueil
 function quitGame() {
   running = false;
@@ -17,7 +16,6 @@ function quitGame() {
 // toucher la mini-carte : la grande carte et son menu, ouvert sur l'accueil
 function optOuvre() {
   if (!running) return;
-  quitArm = false;
   placing = false;
   ileOng = '';
   $('mapV').hidden = false;
@@ -25,24 +23,23 @@ function optOuvre() {
 }
 // V3.12 (lobby V16.1, demande de Frédéric) : le menu commun de la grande carte (CARTEMENU, interface/carte-menu.js, copie de l'original du lobby).
 // « Paramètres » : les réglages généraux, les mêmes partout (Son, Saut auto, Caméra), gardés par le lobby (persist) ; en bas le numéro de version (secret du mode dev).
-// « Partie » : ce qui ne regarde que L'Île des Cinq (défenses auto en mode normal, Abandonner). « Multi » : les joueurs de la partie (le multi se règle au lobby).
+// « Partie » : ce qui ne regarde que L'Île des Cinq (défenses auto en mode normal). « Multi » : les joueurs de la partie (le multi se règle au lobby).
+// « Quitter » (abandonner la partie, deux appuis) est à gauche de « Reprendre », en bas de l'accueil (sa demande du 1/12).
 // Plus de ligne « Outils dev » : le bouton DEV sous la mini-carte les ouvre.
 function drawOpt(force) {
   const nm = sim.mode === 'normal',
     na = sim.towers.filter(t => t.auto).length,
     J = ileOng === 'multi' ? joueursListe() : [],
+    // ne redessiner que ce qui se voit : les défenses ne comptent que sur la page Partie (un menu refait sous le doigt peut perdre l'appui)
     sig = [
       ileOng,
       sim.mode,
-      sim.autoNew,
-      na,
-      sim.towers.length,
       sim.wave,
       net.n,
-      quitArm,
       save.snd,
       save.aj,
       save.cam,
+      ileOng === 'zone' ? [sim.autoNew, na, sim.towers.length].join('/') : '',
       J.map(q => q.nom + q.couleur).join()
     ].join();
   if (sig === optSig && !force) return;
@@ -112,18 +109,7 @@ function drawOpt(force) {
               }
             ]
           },
-          {
-            id: 'quit',
-            nom: quitArm ? 'Appuie encore pour confirmer' : 'Abandonner la partie',
-            classe: 'warn',
-            fait: () => {
-              if (quitArm) {
-                quitGame();
-                return false;
-              }
-              quitArm = true;
-            }
-          }
+          !nm && { note: 'Rien à régler dans ce mode.' }
         ]
       },
       {
@@ -138,17 +124,14 @@ function drawOpt(force) {
     ],
     choisir: id => {
       ileOng = id;
-      quitArm = false;
       drawOpt(true);
     },
     fermer: () => {
-      quitArm = false;
       $('mapV').hidden = true;
     },
-    apres: l => {
-      if (l.id !== 'quit') quitArm = false;
-      drawOpt(true);
-    },
+    apres: () => drawOpt(true),
+    // « Quitter » (deux appuis, le menu commun demande la confirmation) : abandonner la partie, retour sur l'île
+    quitter: { fait: quitGame },
     // 5 touches rapides (4 s) sur le numéro de version : le lobby débloque (ou cache) le mode dev ; il répond par IleDesCinq.dev. Aucun message ici.
     version: {
       texte: 'V@VERSION@',
