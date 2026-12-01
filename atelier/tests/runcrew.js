@@ -1,4 +1,4 @@
-// test du crew (V16.1, docs/CREW-CONTRAT.md) : « chaque île est une île de crew ». Des téléphones simulés sur le faux serveur (tests/fauxnuage.js) :
+// test du crew (V16.3, docs/CREW-CONTRAT.md) : « chaque île est une île de crew ». Des téléphones simulés sur le faux serveur (tests/fauxnuage.js) :
 // Alice a un code toute seule sans rien faire, son île est publiée (bâtir seule : sa bourse paie, rien dans la caisse, payOut entier) ; Bob rejoint, devient adjoint, bâtit sur l'île d'Alice
 // qui, chez elle (pas en visite), le voit dans sa sauvegarde après rechargement ; Alice bâtit chez elle : la caisse d'abord, puis sa bourse ; membre qui ne bâtit pas, 20 % de payOut, maison de membre, quitter, exclure, hors réseau puis retour.
 // usage : node tests/runcrew.js   (≈ 2 min)   SHOT=1 : captures dans shots/crew-*.png

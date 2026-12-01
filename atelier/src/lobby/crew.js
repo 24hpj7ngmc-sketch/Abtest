@@ -1,4 +1,4 @@
-// [lobby/crew.js] Le crew (V16.1) : chaque île est une île de crew. Contrat : docs/CREW-CONTRAT.md (données Firebase, API NUAGE de interface/nuage.js).
+// [lobby/crew.js] Le crew (V16.3) : chaque île est une île de crew. Contrat : docs/CREW-CONTRAT.md (données Firebase, API NUAGE de interface/nuage.js).
 // CHEZ SOI : l'île du joueur reste locale (save.vil, save.terr, save.evo sont la vérité, VISIT.on est faux) et elle est publiée : son code (save.monCrew) est créé tout seul en arrière-plan (crewHomeBoot),
 // chaque changement part dans iles/<code>/ile (CREW.touch, regroupé) et on écoute iles/<code> : ce qu'un adjoint a bâti est appliqué à SON île et sauvé (crewHomeApply), sans téléporter. CREW.home est vrai chez soi quand les données sont là.
 // EN VISITE sur l'île d'un autre crew : comme une visite d'hôte (islVisit : VISIT.on est vrai, la sauvegarde du joueur n'est jamais touchée ; VISIT.mine garde son île), mais elle vient de NUAGE.ecouter('iles/<code>') et se redessine quand elle change (CREW.on).
@@ -142,7 +142,7 @@ function crewDon(n) {
   crewCalc();
   nu.ecrire('iles/' + code + '/dons/' + crewUid(), CR.md[code]).catch(() => {});
 }
-// V16.1 : bâtir (n < 0) ou ranger (n > 0) sur une île de crew, la sienne comprise : la caisse d'abord ; s'il n'y en a pas assez, la bourse de celui qui bâtit paie le reste
+// V16.3 : bâtir (n < 0) ou ranger (n > 0) sur une île de crew, la sienne comprise : la caisse d'abord ; s'il n'y en a pas assez, la bourse de celui qui bâtit paie le reste
 // (compté comme un don de lui, puis dépensé : les comptes restent justes). Seul sur son île avec une caisse vide : sa bourse paie, rien n'est écrit. Ranger rend à la caisse (à la bourse si l'on est seul).
 function crewPaie(n, quoi) {
   if (!n) return;
@@ -164,7 +164,7 @@ function crewPaie(n, quoi) {
   }
   crewSpend(c, quoi);
 }
-// V16.1 : la part automatique d'un gain de mini-jeu (payOut) : 20 %, dite par l'écran de fin
+// V16.3 : la part automatique d'un gain de mini-jeu (payOut) : 20 %, dite par l'écran de fin
 function crewDonAuto(gold) {
   const n = Math.max(0, Math.round(gold * CREWPART));
   if (n) crewDon(n);
