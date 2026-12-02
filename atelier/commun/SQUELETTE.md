@@ -16,6 +16,8 @@ Frédéric : « quand on crée un mini-jeu, t'as déjà tout, t'auras juste à r
 | 9 | Outils de test | mode dev (débloqué au lobby), vol libre (deux appuis sur Saut), faux coéquipier « Léa » (menu DEV) | présents et testés dans les deux jeux (`runfaux`, `runfin` pour le vol libre de L'Île ; `devtest`, `faux` de Dernier Toit) |
 
 ## Pour un nouveau mini-jeu
+**Les mots** : tous les textes visibles suivent le lexique commun, `commun/LEXIQUE.md` (l'île, Arsenal, or, pièces, arbre, chef, crew, salon, coéquipiers…) ; `python3 atelier/outils/lexique.py` le vérifie.
+
 **Ce qu'il recopie** : ses lignes dans `atelier/outils/communs.sh` pour `ath.js`, `marche.js`, `carte-menu.js`, `fin.js`, `pont.js` (et les modèles), `outils/communs.sh`, puis les ajouter à l'assemblage du jeu. Ne jamais modifier une copie (`communs.sh --verifie`).
 
 **Ce qu'il branche**

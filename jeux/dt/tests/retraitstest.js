@@ -65,8 +65,8 @@ const fs = require('fs');
   });
   T('page seule, victoire : pas de « Continuer sans fin »', !fin.btns.some(t => /sans fin/i.test(t)), fin.btns.join(' | '));
   T(
-    'page seule, victoire : « Menu » et pas de « Retour au lobby »',
-    fin.btns.includes('Menu') && !fin.btns.includes('Retour au lobby'),
+    'page seule, victoire : « Menu » et pas de « Retour sur l’île »',
+    fin.btns.includes('Menu') && !fin.btns.includes('Retour sur l’île'),
     fin.btns.join(' | ')
   );
   const kpi = await p.evaluate(() => {

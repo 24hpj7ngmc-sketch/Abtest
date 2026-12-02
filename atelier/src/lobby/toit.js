@@ -261,7 +261,7 @@ function toitFin(m) {
         // la partie perdue : la prochaine reprend au jour où celle-ci s'est arrêtée (le jour 10 tenu finit le niveau)
         reprise: win || m.sansFin ? 0 : j,
         autres: multi
-          ? ['À ' + nj + ' sur le toit : payé au temps joué' + (rg < TR.r ? ', au niveau ' + rg + " de l'hôte" : '')]
+          ? ['À ' + nj + ' sur le toit : payé au temps joué' + (rg < TR.r ? ', au niveau ' + rg + ' du chef' : '')]
           : [],
         ramasser: hv
       })
@@ -296,12 +296,12 @@ function toitBack() {
       : 'Aucune journée tenue cette fois : rien à rapporter.';
   $('eGain').innerHTML = T.days
     ? (T.up
-        ? `<span class="tchip sel">${T.up < PAYK.length ? 'Débloqué : niveau ' + (T.up + 1) : 'Tous les niveaux du toit sont finis'}</span><span class="tchip sel">Première fois : +${T.prime} or céleste</span>`
+        ? `<span class="tchip sel">${T.up < PAYK.length ? 'Débloqué : niveau ' + (T.up + 1) : 'Tous les niveaux du toit sont finis'}</span><span class="tchip sel">Première fois : +${T.prime} or</span>`
         : '') +
-      `<span class="tchip">+${T.sh} éclats pour ${EL[T.el].hero}</span><span class="tchip sel">+${T.gold} or céleste${T.caisse ? ' dont ' + T.caisse + ' or pour la caisse du crew' : ''}</span>` +
+      `<span class="tchip">+${T.sh} éclats pour ${EL[T.el].hero}</span><span class="tchip sel">+${T.gold} or${T.caisse ? ' dont ' + T.caisse + ' or pour la caisse du crew' : ''}</span>` +
       ((T.rp || T.r) > 1 ? `<span class="tchip">Gains ×${payT(PAYK[(T.rp || T.r) - 1])}</span>` : '') +
       (T.multi
-        ? `<span class="tchip">À ${T.multi} sur le toit : payé au temps joué${T.rp && T.rp < T.r ? ', au niveau ' + T.rp + " de l'hôte" : ''}</span>`
+        ? `<span class="tchip">À ${T.multi} sur le toit : payé au temps joué${T.rp && T.rp < T.r ? ', au niveau ' + T.rp + ' du chef' : ''}</span>`
         : '') +
       T.loot.map(n => `<span class="tchip sel">Butin : ${n}</span>`).join('') +
       `<span class="tchip">Record : ${save.rec.toit || 0} jour${(save.rec.toit || 0) > 1 ? 's' : ''}</span>` +

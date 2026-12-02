@@ -72,7 +72,7 @@ const GSTEPS = [
   {
     b: 'armes',
     t: () =>
-      "La Salle d'armes, notre arsenal : les six armes y sont exposées, la forge est au fond (une arme sous sa housse n'est pas encore à toi : on la débloque ici). Entre, approche-toi d'une arme et touche Action : ses arbres (payés en or céleste), son élément (parmi ceux que tu as débloqués), et elle passe en main. Regarde les onglets, puis referme.",
+      "L'Arsenal : les six armes y sont exposées, la forge est au fond (une arme sous sa housse n'est pas encore à toi : on la débloque ici). Entre, approche-toi d'une arme et touche Action : ses arbres (payés en or), son élément (parmi ceux que tu as débloqués), et elle passe en main. Regarde les onglets, puis referme.",
     ok: () => {
       if (!$('tree').hidden) GD.op = 'tree';
       return GD.op === 'tree' && $('tree').hidden;
@@ -99,19 +99,19 @@ const GSTEPS = [
   {
     b: 'mine',
     t: () =>
-      "La Mine d'étoiles : une galerie creusée sous la butte, étayée de poutres, où brillent des filons de cristaux. Elle produit de l'or céleste à chaque partie finie : le wagonnet devant l'entrée se remplit, et tu le ramasses en passant. Entre jusqu'au grand filon, au fond, et touche Action pour voir sa fiche, puis referme.",
+      "La Mine d'étoiles : une galerie creusée sous la butte, étayée de poutres, où brillent des filons de cristaux. Elle produit de l'or à chaque partie finie : le wagonnet devant l'entrée se remplit, et tu le ramasses en passant. Entre jusqu'au grand filon, au fond, et touche Action pour voir sa fiche, puis referme.",
     ok: () => batSeen('mine')
   },
   {
     b: 'taverne',
     t: () =>
-      "La Taverne : entre, les trois défis en cours sont affichés au tableau, sur le mur de droite, et cochés quand ils sont réussis. Approche-toi d'une affiche et touche Action : un défi réussi se réclame là, contre de l'or céleste. Au-dessus de la cheminée, le mur des records et ses trophées. Ouvre, puis referme.",
+      "La Taverne : entre, les trois défis en cours sont affichés au tableau, sur le mur de droite, et cochés quand ils sont réussis. Approche-toi d'une affiche et touche Action : un défi réussi se réclame là, contre de l'or. Au-dessus de la cheminée, le mur des records et ses trophées. Ouvre, puis referme.",
     ok: () => batSeen('taverne')
   },
   {
     b: 'maison',
     t: () =>
-      "Améliorer : devant la porte de la Maison, deux appuis sur le petit bouton « Améliorer ». Chaque niveau de la Maison augmente l'or céleste gagné, et elle s'embellit : colombages, étage et balcon, tourelle, jardin, manoir. Regarde le prix, puis referme.",
+      "Améliorer : devant la porte de la Maison, deux appuis sur le petit bouton « Améliorer ». Chaque niveau de la Maison augmente l'or gagné, et elle s'embellit : colombages, étage et balcon, tourelle, jardin, manoir. Regarde le prix, puis referme.",
     ok: () => batSeen('maison', 'amel')
   },
   {
@@ -144,9 +144,9 @@ const GSTEPS = [
       return [(G.x + H.x) / 2, (G.z + H.z) / 2 + 7];
     },
     t: () =>
-      "Chaque partie rapporte de l'or céleste, pour le village et les armes, et des éclats, pour ton héros. Voici " +
+      "Chaque partie rapporte de l'or, pour le village et les armes, et des éclats, pour ton héros. Voici " +
       GUIDEG +
-      ' or céleste pour commencer. Je reste près de ta maison : reviens me parler quand tu veux.'
+      ' or pour commencer. Je reste près de ta maison : reviens me parler quand tu veux.'
   }
 ];
 const GUIDEG = 100;
@@ -209,7 +209,7 @@ function guideEnd(done) {
   if (done) {
     if (had !== 2) {
       save.gold += GUIDEG;
-      toast("Le Guide t'offre " + GUIDEG + ' or céleste');
+      toast("Le Guide t'offre " + GUIDEG + ' or');
     }
     save.guide = 2;
   } else {
@@ -257,7 +257,7 @@ function guideTopics() {
         ],
         [
           'Deux monnaies',
-          "L'or céleste paie le village et les armes. Les éclats paient l'arbre d'un héros : chaque héros a les siens, gagnés en jouant avec lui."
+          "L'or paie le village et les armes. Les éclats paient l'arbre d'un héros : chaque héros a les siens, gagnés en jouant avec lui."
         ],
         [
           'Ramasser',
@@ -267,7 +267,7 @@ function guideTopics() {
           'Améliorer',
           'Main en main, devant un bâtiment : deux appuis sur « Améliorer ». Prix : ' +
             UPC.slice(2).join(', ') +
-            ' or céleste du niveau 2 au niveau 6.'
+            ' or du niveau 2 au niveau 6.'
         ],
         [
           "L'évolution",
@@ -291,7 +291,7 @@ function guideTopics() {
         ),
         B(
           'maison',
-          "Chez toi, là où tu te réveilles. Entre : ton lit, ton coffre (l'or céleste en plus), le phonographe (le son), l'établi et la maquette de ton île (la remettre à plat) ; approche-toi de l'un d'eux et touche Action. " +
+          "Chez toi, là où tu te réveilles. Entre : ton lit, ton coffre (l'or en plus), le phonographe (le son), l'établi et la maquette de ton île (la remettre à plat) ; approche-toi de l'un d'eux et touche Action. " +
             up('maison') +
             '.'
         ),
@@ -303,7 +303,7 @@ function guideTopics() {
         ),
         B(
           'marchand',
-          "La boutique : entre, approche-toi d'une marchandise exposée et touche Action pour l'acheter contre de l'or céleste (les éclats d'un héros sur son étal : ce sont les siens ; la bourse de départ sur le comptoir). Il prépare aussi une bourse, qu'on ramasse en passant. " +
+          "La boutique : entre, approche-toi d'une marchandise exposée et touche Action pour l'acheter contre de l'or (les éclats d'un héros sur son étal : ce sont les siens ; la bourse de départ sur le comptoir). Il prépare aussi une bourse, qu'on ramasse en passant. " +
             up('marchand') +
             '.'
         ),
@@ -317,13 +317,13 @@ function guideTopics() {
           'elem',
           'Le sanctuaire des six éléments : un autel par élément autour du cœur. Au début, tes héros et tes armes sont neutres ; ici tu achètes un élément pour UN héros ou UNE arme (' +
             maPrix(1) +
-            " or céleste chacun), tu peux en acheter plusieurs et choisir lequel il porte. La maîtrise ne débloque rien : chaque niveau (jusqu'à 10) ajoute +3 % aux dégâts de cet élément : balles d'une arme de cet élément, compétence et ultime d'un héros de cet élément, sur les deux portails. Approche-toi d'un autel et touche Action. " +
+            " or chacun), tu peux en acheter plusieurs et choisir lequel il porte. La maîtrise ne débloque rien : chaque niveau (jusqu'à 10) ajoute +3 % aux dégâts de cet élément : balles d'une arme de cet élément, compétence et ultime d'un héros de cet élément, sur les deux portails. Approche-toi d'un autel et touche Action. " +
             up('elem') +
             '. À chaque niveau il s’embellit : temple, coupole, six tours, jardins et bassins, dorures et couronne d’énergie.'
         ),
         B(
           'mine',
-          "Produit de l'or céleste à chaque partie finie : " +
+          "Produit de l'or à chaque partie finie : " +
             MINEG[1] +
             ' au niveau 1, ' +
             MINEG[6] +
@@ -355,7 +355,7 @@ function guideTopics() {
         ],
         [
           'Gagner des éclats',
-          "En jouant ce héros aux portails ; le Hall en produit pour celui que tu incarnes ; le Marchand en vend 100 contre de l'or céleste."
+          "En jouant ce héros aux portails ; le Hall en produit pour celui que tu incarnes ; le Marchand en vend 100 contre de l'or."
         ],
         [
           'Aux deux portails',
@@ -376,12 +376,12 @@ function guideTopics() {
         ],
         [
           'Quatre arbres chacune',
-          "Général (partout), L'Île des Cinq, Dernier Toit, et Élément : tes balles prennent l'élément que ton arme porte (neutre au départ ; un élément s'achète pour elle au Hall des éléments, dont la maîtrise ajoute +3 % par niveau). Tout se paie en or céleste."
+          "Général (partout), L'Île des Cinq, Dernier Toit, et Élément : tes balles prennent l'élément que ton arme porte (neutre au départ ; un élément s'achète pour elle au Hall des éléments, dont la maîtrise ajoute +3 % par niveau). Tout se paie en or."
         ],
-        ["Changer d'arme", "À la salle d'armes, au panneau d'un portail, ou en partie dans la barre d'outils."],
+        ["Changer d'arme", "À l'Arsenal, au panneau d'un portail, ou en partie dans la barre d'outils."],
         [
           'Préparatifs',
-          "Un seul d'avance chacun : affûtage (salle d'armes) et bourse (marchand). Ils partent avec toi à la prochaine partie."
+          "Un seul d'avance chacun : affûtage (Arsenal) et bourse (marchand). Ils partent avec toi à la prochaine partie."
         ]
       ]
     ],
@@ -406,7 +406,7 @@ function guideTopics() {
         [
           'Ce que ça rapporte',
           GAINS.or +
-            ' or céleste et ' +
+            ' or et ' +
             GAINS.ecl +
             ' éclats par tranche de 45 secondes de jeu environ, +' +
             GAINS.orBoss +

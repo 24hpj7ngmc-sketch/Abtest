@@ -151,9 +151,9 @@ const fs = require('fs');
   T('défaite : l’écran de fin commun est ouvert', !!e && e.titre === 'DÉFAITE', JSON.stringify(e && e.titre));
   T('sous-titre : Dernier Toit · Niveau 3 · tombé au jour 6', e && e.sous === 'Dernier Toit · Niveau 3 · tombé au jour 6', e && e.sous);
   T(
-    '« Repartir plus fort · jour 6 » (principal) + « Retour au lobby » + « Améliorer l’immeuble »',
+    '« Repartir plus fort · jour 6 » (principal) + « Retour sur l’île » + « Arbre de l’immeuble »',
     e &&
-      e.btns.join('|') === "Repartir plus fort · jour 6|Retour au lobby|Améliorer l'immeuble" &&
+      e.btns.join('|') === "Repartir plus fort · jour 6|Retour sur l’île|Arbre de l'immeuble" &&
       e.princ.join() === 'Repartir plus fort · jour 6',
     e && e.btns.join(' | ') + ' · principal : ' + (e && e.princ.join())
   );
@@ -200,7 +200,7 @@ const fs = require('fs');
       /2.*morts/.test(st) &&
       /6.*jour atteint/.test(st) &&
       /41.*fuyards/.test(st) &&
-      /1[\s\u00a0\u202f]?500 \$argent dépensé dans l’immeuble/.test(st),
+      /1[\s\u00a0\u202f]?500pièces dépensées dans l’immeuble/.test(st),
     st
   );
   T('Stats : tient sans défiler', e.tient, e.taille);
@@ -250,8 +250,8 @@ const fs = require('fs');
   await p.waitForTimeout(300);
   e = await lit(f);
   T(
-    'victoire : VICTOIRE, « Retour au lobby » seul (plus l’arbre)',
-    e.titre === 'VICTOIRE' && e.btns.join('|') === "Retour au lobby|Améliorer l'immeuble" && e.princ.join() === 'Retour au lobby',
+    'victoire : VICTOIRE, « Retour sur l’île » seul (plus l’arbre)',
+    e.titre === 'VICTOIRE' && e.btns.join('|') === "Retour sur l’île|Arbre de l'immeuble" && e.princ.join() === 'Retour sur l’île',
     e.btns.join(' | ')
   );
   T('victoire : sous-titre « secouru au jour 10 »', e.sous === 'Dernier Toit · Niveau 1 · secouru au jour 10', e.sous);
@@ -265,7 +265,7 @@ const fs = require('fs');
   await tape(f, '#fin-voile [data-fin-bt=arbre]');
   await p.waitForTimeout(400);
   T(
-    '« Améliorer l’immeuble » ouvre l’arbre (l’écran de fin se ferme)',
+    '« Arbre de l’immeuble » ouvre l’arbre (l’écran de fin se ferme)',
     await f.evaluate(() => !FIN.ouvert() && !document.getElementById('tree').hidden)
   );
   await f.evaluate(() => document.getElementById('tClose').click());
@@ -354,7 +354,7 @@ const fs = require('fs');
   );
   T(
     '… et les stats du jeu (jour atteint, fuyards, argent dépensé)',
-    /Jour atteint 6 6/.test(e.cmp) && /Fuyards/.test(e.cmp) && /Argent dépensé dans l’immeuble/.test(e.cmp),
+    /Jour atteint 6 6/.test(e.cmp) && /Fuyards/.test(e.cmp) && /Pièces dépensées dans l’immeuble/.test(e.cmp),
     e.cmp
   );
   T('… sans « — » (les stats de l’hôte sont arrivées)', !/—/.test(e.cmp), e.cmp);

@@ -104,10 +104,10 @@ function mjLignes(o) {
   const L = [],
     hero = EL[o.el].hero;
   L.push({
-    t: '+' + o.gold + ' or céleste' + (o.caisse ? ' dont ' + o.caisse + ' or pour la caisse du crew' : ''),
+    t: '+' + o.gold + ' or' + (o.caisse ? ' dont ' + o.caisse + ' or pour la caisse du crew' : ''),
     fort: true,
     cle: 'or',
-    lab: 'Or céleste',
+    lab: 'Or',
     val: o.gold,
     note: o.caisse ? 'dont ' + o.caisse + ' pour la caisse du crew' : undefined
   });
@@ -120,7 +120,7 @@ function mjLignes(o) {
   });
   if (o.premier)
     L.push({
-      t: 'Première fois : +' + o.premier.prime + ' or céleste',
+      t: 'Première fois : +' + o.premier.prime + ' or',
       fort: true,
       cle: 'premier',
       lab: '1er passage du niveau',

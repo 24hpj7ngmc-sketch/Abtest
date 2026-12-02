@@ -118,7 +118,7 @@ function drawOpt(force) {
         resume: net.n > 1 ? net.n + ' joueurs' : 'seul',
         lignes: CARTEMENU.joueurs(
           J.map(q => ({ nom: q.nom, couleur: q.couleur, moi: !!q.moi })),
-          (J.length < 2 ? 'Tu joues seul. ' : '') + 'Le multi se règle au lobby.'
+          (J.length < 2 ? 'Tu joues seul. ' : '') + 'Le multi se règle sur l’île.'
         )
       }
     ],

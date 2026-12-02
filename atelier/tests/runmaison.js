@@ -256,7 +256,7 @@ const path = require('path');
   };
   const ATT = {
     lit: /^Ton lit · c'est ici que tu te réveilles$/,
-    or: /^Ton coffre · l'or céleste de tes parties$/,
+    or: /^Ton coffre · l'or de tes parties$/,
     snd: /^Le phonographe · son activé$/,
     dev: /^L'établi · mode dev désactivé$/,
     flat: /^La maquette de l'île · son relief, ses bâtiments$/
@@ -335,7 +335,7 @@ const path = require('path');
   r = await devant('or');
   ok(
     'le coffre suit le niveau de la Maison (niveau 3 : +20 %)',
-    r.lab === "Ton coffre · +20 % d'or céleste en partie",
+    r.lab === "Ton coffre · +20 % d'or en partie",
     r
   );
   // ---- la maquette suit le relief : une butte sculptée la change, remettre l'île à plat (panneau, deux appuis) la rend plate

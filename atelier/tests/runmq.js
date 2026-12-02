@@ -19,7 +19,7 @@ const ilePret=async(f,dernier)=>{await f.evaluate(()=>{const a=document.getEleme
   await G(A,()=>__g().portailOpen('ile','heros'));await tap(A,'#start .pt-hc[data-el=terre]');await tap(A,'#sGo');await pret(A);await A.waitForTimeout(1500);
   ok('A lance une partie : B lit « 1 joueur est en partie »',/1 joueur est en partie/.test(await info(Bp))&&await G(A,()=>IleDesCinq.ouvert));
   await G(Bp,()=>__g().portailOpen('ile','heros'));await tap(Bp,'#start .pt-hc[data-el=eau]');await tap(Bp,'#sGo');await pret(Bp);await Bp.waitForTimeout(3500);
-  {const a=await hud(A),c=await hud(Bp);ok('B choisit son héros : il rejoint la partie de A (A «'+a.n+'», B «'+c.n+'»)',/^2 · hôte/.test(a.n)&&/^2 · invité/.test(c.n),[a,c]);}
+  {const a=await hud(A),c=await hud(Bp);ok('B choisit son héros : il rejoint la partie de A (A «'+a.n+'», B «'+c.n+'»)',/^2 · chef/.test(a.n)&&/^2 · invité/.test(c.n),[a,c]);}
   await ilePret(fr(Bp),false);await ilePret(fr(A),true);await A.waitForTimeout(4000);
   {const a=await hud(A),c=await hud(Bp);ok('la vague lancée par A arrive chez B (A «'+a.vague+'», B «'+c.vague+'»)',/^1\//.test(a.vague)&&/^1\//.test(c.vague),[a,c]);}
   await A.context().close();await Bp.waitForTimeout(9000);

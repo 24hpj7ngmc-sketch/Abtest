@@ -356,7 +356,7 @@ const NODES = [
     b: 'vie'
   },
   { id: 'w_masse_sp', n: 'Élan', d: 'La masse frappe plus vite', max: 4, c: 100, g: 1.8, req: 'w_masse', x: -4.15, y: -0.25, b: 'vie' },
-  { id: 'e_cash', n: 'Prime', d: 'Argent gagné par zombie', max: 15, c: 30, g: 1.5, req: 'root', x: -1.15, y: 0.6, b: 'eco' },
+  { id: 'e_cash', n: 'Prime', d: 'Pièces gagnées par zombie', max: 15, c: 30, g: 1.5, req: 'root', x: -1.15, y: 0.6, b: 'eco' },
   { id: 'e_day', n: 'Butin du jour', d: 'Prime de fin de journée', max: 5, c: 80, g: 1.9, req: 'e_cash', x: -2.15, y: 0.75, b: 'eco' },
   {
     id: 'b_mur',

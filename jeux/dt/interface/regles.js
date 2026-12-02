@@ -182,7 +182,7 @@ function RULES_TOIT() {
             releve +
             ' secondes : tu ne perds pas la partie, mais la horde file pendant ce temps.'
         ],
-        ["Rien n'est perdu", "Ton argent est gardé d'une partie à l'autre ; l'arbre de l'immeuble te fait repartir plus fort."]
+        ["Rien n'est perdu", "Tes pièces sont gardées d'une partie à l'autre ; l'arbre de l'immeuble te fait repartir plus fort."]
       ]
     ],
     ['Commandes', CMDS.concat(CMDS_TOIT)],
@@ -219,7 +219,7 @@ function RULES_TOIT() {
         ],
         [
           'Les boutiques',
-          "Une sur le toit, une au rez-de-chaussée : « Boutique » n'apparaît qu'à côté, et c'est seulement là qu'on achète les améliorations."
+          "Une sur le toit, une au rez-de-chaussée : « Boutique » n'apparaît qu'à côté, et c'est seulement là qu'on achète dans l'arbre de l'immeuble."
         ],
         [
           'Ton héros',
@@ -247,7 +247,7 @@ function RULES_TOIT() {
           'Les armes et leurs éléments',
           WKEYS.length +
             " armes au choix : fusil en main, change d'arme dans la petite barre au-dessus des outils. La branche Fusil de l'arbre les renforce toutes. " +
-            "Tes balles prennent l'élément de ton arme (au menu, ou celui choisi au lobby ; sinon celui de ton héros), plus l'effet du héros. " +
+            "Tes balles prennent l'élément de ton arme (au menu, ou celui choisi sur l'île ; sinon celui de ton héros), plus l'effet du héros. " +
             ELKEYS.map(e => ELNOM[e] + ' : elles ' + ELFX[e]).join(' ; ') +
             // V5.2 : l'élément choisi du héros
             ". Arme de l'élément choisi pour ton héros" +
@@ -274,7 +274,7 @@ function RULES_TOIT() {
         ],
         [
           'Zombies à part',
-          "Le sprinteur fonce vers la sortie, le casseur arrache les planches, le porteur emporte un sac d'argent (gros butin), le hurleur accélère ses voisins. Des mastodontes dès le jour " +
+          'Le sprinteur fonce vers la sortie, le casseur arrache les planches, le porteur emporte un sac de pièces (gros butin), le hurleur accélère ses voisins. Des mastodontes dès le jour ' +
             jBoss +
             '.'
         ],
@@ -288,8 +288,8 @@ function RULES_TOIT() {
       'Ce que ça rapporte',
       [
         [
-          'Ton argent',
-          "Chaque zombie abattu rapporte des $ (le double si c'est toi qui l'abats), chaque jour tenu une prime. Cet argent est gardé d'une partie à l'autre ; il paie l'arbre de l'immeuble (" +
+          'Tes pièces',
+          "Chaque zombie abattu rapporte des pièces (le double si c'est toi qui l'abats), chaque jour tenu une prime. Ces pièces sont gardées d'une partie à l'autre ; il paie l'arbre de l'immeuble (" +
             NODES.filter(n => n.id !== 'root').length +
             ' cases), aux boutiques.'
         ]
@@ -299,7 +299,7 @@ function RULES_TOIT() {
               [
                 'Pour ton île',
                 G.or +
-                  ' or céleste et ' +
+                  ' or et ' +
                   G.ecl +
                   ' éclats de ton héros par tranche de ' +
                   G.tranche +
@@ -326,12 +326,7 @@ function RULES_TOIT() {
               ['Le butin', "Secouru, tu gagnes une Relique et l'Étoile de ton héros."],
               ['Ton village', 'Chaque partie finie remplit les réserves de tes bâtiments.']
             ]
-          : [
-              [
-                'Depuis le lobby',
-                "Joué depuis le lobby (deuxième portail), chaque partie rapporte aussi de l'or céleste et des éclats pour ton île."
-              ]
-            ]
+          : [["Depuis l'île", "Joué depuis l'île (deuxième portail), chaque partie rapporte aussi de l'or et des éclats pour ton île."]]
       )
     ]
   ];

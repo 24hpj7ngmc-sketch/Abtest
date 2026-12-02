@@ -24,7 +24,7 @@ const {chromium}=require('playwright');const path=require('path');
  const r1=await G(()=>({vis:!document.getElementById('guideV').hidden,title:document.getElementById('guT').textContent,tabs:[...document.querySelectorAll('#guTabs .tchip')].map(b=>b.textContent).join('|'),act:document.getElementById('guA').hidden?'':document.getElementById('guA').textContent,first:document.querySelector('#guB .srow small').textContent}));
  ok('la fiche de règles : cinq onglets toujours dans le même ordre, et le tuto pas à pas proposé avant la première vague',r1.vis&&/Règles · L.Île des Cinq/.test(r1.title)&&r1.tabs==='Le but|Perdre|Commandes|Ce jeu|Ce que ça rapporte'&&r1.act==='Tuto pas à pas'&&/20 vagues en Normal, 10 en Difficile/.test(r1.first),r1);
  await p.locator('#guTabs .tchip[data-k="4"]').evaluate(e=>e.click());await W(150);
- ok('onglet « Ce que ça rapporte » : les vrais chiffres du barème',/10 or céleste et 20 éclats/.test(await p.locator('#guB').innerText())&&/×1,25/.test(await p.locator('#guB').innerText()));
+ ok('onglet « Ce que ça rapporte » : les vrais chiffres du barème',/10 or et 20 éclats/.test(await p.locator('#guB').innerText())&&/×1,25/.test(await p.locator('#guB').innerText()));
  await p.locator('#guX').evaluate(e=>e.click());
  // V3.4 : les options de la partie n'ont plus Boutique du marchand, Marchand d'esclaves ni Règles du jeu (ils restent dans la barre d'en haut et la vue du ciel) ; pas d'Outils dev hors mode dev
  await p.locator('#mini').tap();await W(300);

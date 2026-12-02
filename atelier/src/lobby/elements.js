@@ -1,6 +1,6 @@
 // [lobby/elements.js] Le Hall des éléments : les règles des éléments (achetés pour UN héros ou UNE arme, maîtrise, prix), son panneau (elemOpen), ses six autels (elemVue, elemExpo, elemTick).
 // ---- V16.2 (Neutre, demande du joueur : « les héros de base n'ont plus d'élément, ce sera aux joueurs d'acheter l'élément qu'ils voudront mettre à leur héros ; pareil pour les armes ») :
-// un héros et une arme sont NEUTRES au départ (clé 'neutre', gris, aucun effet d'élément). Au Hall des éléments on achète un élément (or céleste, prix provisoire maPrix(1), aucune place demandée) pour UN héros ou
+// un héros et une arme sont NEUTRES au départ (clé 'neutre', gris, aucun effet d'élément). Au Hall des éléments on achète un élément (or, prix provisoire maPrix(1), aucune place demandée) pour UN héros ou
 // pour UNE arme ; on peut en acheter plusieurs et choisir lequel porter (ou revenir à Neutre). save.hek = { héros : [éléments achetés] }, save.wek = { arme : [éléments achetés] },
 // save.hel[héros] et save.wel[arme] = l'élément porté (absent = neutre). Contrat : docs/CONTRAT-NEUTRE.md.
 // La maîtrise (V14.0) reste, en dessous : save.ma = { élément : niveau 0 à 10 }, +3 % par niveau aux dégâts de ce qui est de cet élément (balles d'une arme, compétence et ultime d'un héros), mais elle ne débloque plus rien.
@@ -9,7 +9,7 @@
 const ELORD = ['eau', 'feu', 'bois', 'vent', 'terre', 'elec'], // l'ordre des autels autour du cœur (la boucle des faiblesses), celui du panneau
   MAMAX = 10,
   MAK = 0.03, // +3 % par niveau de maîtrise
-  MAPX = [0, 300, 150, 250, 400, 600, 850, 1150, 1500, 1900, 2400]; // prix (or céleste) du niveau L ; le niveau 1 sert aussi de prix provisoire d'un élément acheté pour un héros ou une arme
+  MAPX = [0, 300, 150, 250, 400, 600, 850, 1150, 1500, 1900, 2400]; // prix (or) du niveau L ; le niveau 1 sert aussi de prix provisoire d'un élément acheté pour un héros ou une arme
 if (!save.ma || typeof save.ma !== 'object') save.ma = {};
 for (const e of HEROS) save.ma[e] = Math.max(0, Math.min(MAMAX, Math.floor(+save.ma[e] || 0)));
 for (const k in save.ma) if (!HEROS.includes(k)) delete save.ma[k];
@@ -100,7 +100,7 @@ function setWEl(w, e) {
   persist();
   return true;
 }
-// acheter un élément pour un héros / une arme possédés : or céleste, prix provisoire maPrix(1), aucune place ; acheté = porté tout de suite
+// acheter un élément pour un héros / une arme possédés : or, prix provisoire maPrix(1), aucune place ; acheté = porté tout de suite
 function elBuy(kind, id, e) {
   const H = kind === 'h',
     ok = H ? hOk(id) : wOk(id),
@@ -108,7 +108,7 @@ function elBuy(kind, id, e) {
   if (!HEROS.includes(e) || !ok || (H ? elAchH(id, e) : elAchW(id, e))) return false;
   const c = maPrix(1);
   if ((save.gold || 0) < c) {
-    toast('Il te manque ' + (c - (save.gold || 0)) + ' or céleste');
+    toast('Il te manque ' + (c - (save.gold || 0)) + ' or');
     toastT = 3;
     return false;
   }
@@ -158,7 +158,7 @@ function elemBuy(e) {
   if (L >= MAMAX) return false;
   const c = maPrix(L + 1);
   if ((save.gold || 0) < c) {
-    toast('Il te manque ' + (c - (save.gold || 0)) + ' or céleste');
+    toast('Il te manque ' + (c - (save.gold || 0)) + ' or');
     toastT = 3;
     return false;
   }

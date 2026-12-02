@@ -89,7 +89,7 @@ const ZT = [
 const VARD = {
   4: 'il fonce vers la sortie, abats-le vite',
   5: 'il arrache les planches, casse les cloisons et frappe fort',
-  6: "il emporte un sac d'argent : abats-le avant qu'il s'échappe (gros butin)",
+  6: "il emporte un sac de pièces : abats-le avant qu'il s'échappe (gros butin)",
   7: 'son cri accélère les zombies autour de lui'
 };
 // ---------------------------------------------------------------- les journées

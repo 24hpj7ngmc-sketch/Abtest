@@ -1,5 +1,5 @@
 // V5.9 : la partie reprend au jour perdu (save.reprise, interface/menu.js), par rang du lobby ; le jour 10 tenu remet au jour 1 ;
-// au lobby, une victoire ne propose que « Retour au lobby » ; la case « Raccourci » est retirée et son argent rendu.
+// au lobby, une victoire ne propose que « Retour sur l’île » ; la case « Raccourci » est retirée et son argent rendu.
 //   node tests/reprisetest.js
 const { chromium } = require('playwright');
 const path = require('path');
@@ -88,7 +88,7 @@ const fs = require('fs');
   T('jour 4 noté', await f.evaluate(() => save.reprise && save.reprise.out2 === 4), await f.evaluate(() => JSON.stringify(save.reprise)));
   e = await perd(f);
   T('bouton « Repartir plus fort · jour 4 »', e.btns.includes('Repartir plus fort · jour 4'), JSON.stringify(e.btns));
-  T('pas de bouton jour 1', !e.btns.some(x => /jour 1\b/.test(x)) && e.btns.includes('Retour au lobby'), JSON.stringify(e.btns));
+  T('pas de bouton jour 1', !e.btns.some(x => /jour 1\b/.test(x)) && e.btns.includes('Retour sur l’île'), JSON.stringify(e.btns));
   T('le sous-titre dit « tombé au jour 4 »', /tombé au jour 4/.test(e.texte) && e.titre === 'DÉFAITE', e.titre + ' | ' + e.texte);
   await p.screenshot({ path: 'shots/reprise-fin.png' });
   await f.evaluate(() => [...document.querySelectorAll('#fin-voile .fin-bt')].find(x => /^Repartir/.test(x.textContent)).click());
@@ -105,7 +105,7 @@ const fs = require('fs');
   f = await ouvre(2);
   T('rang 2 rouvert : jour 4', await f.evaluate(() => S.day === 4), await f.evaluate(() => S.day));
 
-  // 4. victoire : seulement « Retour au lobby », et le rang 2 repart du jour 1
+  // 4. victoire : seulement « Retour sur l’île », et le rang 2 repart du jour 1
   e = await f.evaluate(() => {
     S.day = 10;
     S.phase = 'won';
@@ -119,7 +119,7 @@ const fs = require('fs');
     };
   });
   T('victoire : ni « Rejouer » ni « Repartir » ni « sans fin »', !e.btns.some(x => /Rejouer|Repartir|sans fin/.test(x)), JSON.stringify(e.btns));
-  T('victoire : « Retour au lobby » (puis l’arbre)', e.btns[0] === 'Retour au lobby' && e.btns.length === 2, JSON.stringify(e.btns));
+  T('victoire : « Retour sur l’île » (puis l’arbre)', e.btns[0] === 'Retour sur l’île' && e.btns.length === 2, JSON.stringify(e.btns));
   T('victoire : secouru au jour 10', /secouru au jour 10/.test(e.texte), e.texte);
   T('victoire : le jour du rang 2 est effacé', !/out2/.test(e.reprise), e.reprise);
   await p.screenshot({ path: 'shots/reprise-victoire.png' });

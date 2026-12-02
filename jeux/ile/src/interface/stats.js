@@ -127,7 +127,7 @@ function statFin(moi, humains) {
     duree: moi.duree,
     'vagues tenues': moi.passees + ' / ' + sim.maxW,
     'défenses posées': pm[2] === undefined ? '—' : pm[2],
-    'or de partie dépensé': pm[1] === undefined ? '—' : pm[1]
+    'pièces dépensées': pm[1] === undefined ? '—' : pm[1]
   };
   return {
     st,
@@ -136,7 +136,7 @@ function statFin(moi, humains) {
     jeu: [
       { nom: 'vagues tenues', val: st['vagues tenues'] },
       { nom: 'défenses posées', val: st['défenses posées'] },
-      { nom: 'or de partie dépensé', val: st['or de partie dépensé'] }
+      { nom: 'pièces dépensées', val: st['pièces dépensées'] }
     ]
   };
 }
@@ -179,7 +179,7 @@ function statJoueurs(fin) {
     if (q && f) {
       if (q[0] !== undefined) o.stats.tues = q[0];
       if (q[2] !== undefined) o.stats['défenses posées'] = q[2];
-      if (q[1] !== undefined) o.stats['or de partie dépensé'] = q[1];
+      if (q[1] !== undefined) o.stats['pièces dépensées'] = q[1];
     }
     list.push(o);
   }

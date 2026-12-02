@@ -1,6 +1,8 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : fichier `VERSION` (17.1).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : fichier `VERSION` (17.2).
+
+V17.2 (lexique, 02/12, publiée avec L’Île des Cinq V3.21 et Dernier Toit V7.9) : textes visibles alignés sur `commun/LEXIQUE.md` dans l’île : « or céleste » → « or », « Salle d’armes » → « Arsenal », « ta bourse » → « ton or », « hôte » → « chef », « Retour au lobby » → « Retour sur l’île » (écran de fin), « améliorations » → « arbre ». Clés, ids et messages inchangés.
 
 ## 1. Où ça vit
 

@@ -46,8 +46,8 @@ const path = require('path');
   T('préparation : le panneau du jour et « Lancer le jour »', (await vu('wave')) && (await vu('go')));
   let bd = await bande();
   T(
-    'bandeau : « Jour 1/10 » puis Ville, $, Niv.',
-    bd._obj === 'Jour 1/10' && bd.Ville === '100' && bd.$ === '0' && bd['Niv.'] === 'Toit',
+    'bandeau : « Jour 1/10 » puis Ville, Pièces, Niv.',
+    bd._obj === 'Jour 1/10' && bd.Ville === '100' && bd['Pièces'] === '0' && bd['Niv.'] === 'Toit',
     JSON.stringify(bd)
   );
   T('préparation : pas de « Zombies » ; mode fuite : pas de « Vie » (la Ville, si)', bd.Zombies === undefined && bd.Vie === undefined);

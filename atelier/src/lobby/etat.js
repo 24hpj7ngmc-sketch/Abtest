@@ -154,7 +154,7 @@ function lobbyEnter(from) {
   hvGrow();
   ilCheck();
   LB.on = true;
-  document.documentElement.classList.add('lobby');
+  document.documentElement.classList.add('lobby'); // lexique: ok
   for (const id of LPAN.concat(['end', 'mapV', 'tree'])) $(id).hidden = true;
   if (from === 'game' || !LB.seen) lobSpawn(from);
   inp.sneak = false;

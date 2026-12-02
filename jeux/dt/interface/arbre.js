@@ -181,7 +181,7 @@ function treeDraw() {
     btn.dataset.id = n.id;
     carte.appendChild(btn);
   }
-  $('tCash').textContent = fmt(TC()) + ' $';
+  $('tCash').textContent = fmt(TC()) + ' pièces';
   $('tLeg').innerHTML = Object.keys(BRN)
     .map(k => `<span style="--c:${BR[k]}"><i></i>${BRN[k]}</span>`)
     .join('');
@@ -211,8 +211,8 @@ function tInfo() {
       : niv >= n.max
         ? '<button class="solid" disabled>Au maximum</button>'
         : arbreDeLHote()
-          ? "<p style=\"color:var(--mute)\">À plusieurs, c'est l'arbre de l'hôte : lui seul achète. Ton argent va dans sa caisse.</p>"
-          : `<button class="solid" id="tBuy"${save.cash < prix ? ' disabled' : ''}>Acheter · ${fmt(prix)} $</button>`);
+          ? '<p style="color:var(--mute)">À plusieurs, c\'est l\'arbre du chef : lui seul achète. Tes pièces vont dans sa caisse.</p>'
+          : `<button class="solid" id="tBuy"${save.cash < prix ? ' disabled' : ''}>Acheter · ${fmt(prix)} pièces</button>`);
   const btnAcheter = $('tBuy');
   if (btnAcheter)
     btnAcheter.onclick = () => {

@@ -14,7 +14,7 @@ let sim = null,
   gChk = { why: '', all: [], cells: [], cost: 0 },
   wallA = -1;
 const isLine = k => k === 'mur' || k === 'pelle',
-  gold = c => (c < 0 ? '+' + -c : c) + ' or';
+  gold = c => (c < 0 ? '+' + -c : c) + (Math.abs(c) > 1 ? ' pièces' : ' pièce');
 // ---------- l'écran de jeu : le modèle commun ATH (interface/ath.js) ----------
 // Barre d'outils : Pelle et Marteau. Le pistolet n'y est plus : les armes de la partie sont dans le sélecteur à droite, et « aucun outil en main » veut dire l'arme en main.
 // Pelle : creuser ou monter un mur. Marteau : construire une défense. On ne tire qu'avec l'arme en main.
@@ -165,7 +165,7 @@ function wheelGo(k) {
     return;
   }
   if (sim.gold < w.cost) {
-    toast("Pas assez d'or");
+    toast('Pas assez de pièces');
     return;
   }
   if (w.place) send(['pl', TKEYS.indexOf(w.type), r1(gx), r1(gz), k]);
@@ -212,7 +212,7 @@ function drawWheel(w) {
       TYPES[w.type].s +
         ' · ' +
         w.cost +
-        ' or' +
+        ' pièces' +
         (poor
           ? ' · il manque ' + (w.cost - sim.gold)
           : adv
@@ -245,9 +245,9 @@ function athEcran(now) {
       { nom: 'Vague', valeur: sim.wave + '/' + sim.maxW },
       inW ? { nom: 'Ennemis', valeur: sim.enemies.length + sim.queue.length } : null,
       { nom: 'Cœur', valeur: sim.core, couleur: sim.core <= 6 ? '#ff7a6b' : '' },
-      { nom: 'Or', valeur: sim.gold, couleur: '#ffcf5a' },
+      { nom: 'Pièces', valeur: sim.gold, couleur: '#ffcf5a' },
       sim.mode === 'normal' && running ? { nom: 'Pot', valeur: Math.round(sim.pot), couleur: '#ffcf5a' } : null,
-      net.n > 1 ? { nom: 'Joueurs', valeur: net.n + (net.host ? ' · hôte' : ' · invité') } : null
+      net.n > 1 ? { nom: 'Joueurs', valeur: net.n + (net.host ? ' · chef' : ' · invité') } : null
     ].filter(Boolean);
   ath.bandeau(objectifTxt(), S);
   if (running && sim.core <= 6 && sim.core > 0)
@@ -282,7 +282,13 @@ function athBoutons() {
         else toast("Le marchand t'attend près du cœur");
       }
     },
-    { id: 'bHire', nom: 'Esclaves', valeur: hireNear ? hireCost(sim) + ' or' : '', visible: hireNear, sur: hireOpen },
+    {
+      id: 'bHire',
+      nom: 'Esclaves',
+      valeur: hireNear ? hireCost(sim) + ' pièces' : '',
+      visible: hireNear,
+      sur: hireOpen
+    },
     {
       id: 'bArmes',
       nom: 'Armes',

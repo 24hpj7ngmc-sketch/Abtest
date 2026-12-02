@@ -60,7 +60,7 @@ function sees(type, e, d2) {
 // LES BONUS À RAMASSER (les « power-ups » d'un mode zombie) : un ennemi abattu sur l'île laisse parfois tomber un bonus, un boss toujours.
 // Le premier héros qui marche dessus le déclenche pour toute l'équipe. t = durée de l'effet en secondes (0 : effet immédiat).
 const PUPS = {
-  or: { n: 'Or double', d: "l'or des ennemis compte double", t: 30, w: 3, i: '×2', c: '#ffcf5a' },
+  or: { n: 'Pièces doubles', d: 'les pièces des ennemis comptent double', t: 30, w: 3, i: '×2', c: '#ffcf5a' },
   fatal: { n: 'Coup fatal', d: "tes tirs et tes pouvoirs abattent d'un coup", t: 15, w: 3, i: '☠', c: '#ff7a6b' },
   fren: { n: 'Frénésie', d: 'les défenses tirent deux fois plus vite', t: 20, w: 3, i: '»', c: '#7ff3ff' },
   bombe: { n: 'Bombe', d: 'tous les ennemis présents sont balayés', t: 0, w: 2, i: '✹', c: '#ff9d3c' },

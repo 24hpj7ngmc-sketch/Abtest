@@ -36,7 +36,7 @@ const {chromium}=require('playwright');const path=require('path');
  r=await G(p,()=>({a:__g().ciel.a,hint:document.getElementById('cHint').textContent}));
  await doigt(p,'pointerup',L[2],L[3],12);await p.waitForTimeout(250);
  const w1=await G(p,()=>__g().sim.walls.length);
- ok('outil Mur : glisser de A à B montre le prix (« '+r.hint+' ») puis monte '+(w1-w0)+' bloc(s) au relâcher',r.a>=0&&/Mur · \d+ or/.test(r.hint)&&w1-w0===L[4]);
+ ok('outil Mur : glisser de A à B montre le prix (« '+r.hint+' ») puis monte '+(w1-w0)+' bloc(s) au relâcher',r.a>=0&&/Mur · \d+ pièces/.test(r.hint)&&w1-w0===L[4]);
  await press(p,'#cBar [data-c=fos]');await p.waitForTimeout(150);
  const F=await libre(p),p0=await G(p,()=>__g().sim.pits.length);await tape(p,F[0],F[1]);await p.waitForTimeout(250);
  ok('outil Fosse : toucher creuse une case',await G(p,()=>__g().sim.pits.length)===p0+1);

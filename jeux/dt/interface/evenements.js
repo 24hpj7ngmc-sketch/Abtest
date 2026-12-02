@@ -15,7 +15,7 @@ const chuteV = document.createElement('div');
 chuteV.id = 'chuteV';
 chuteV.hidden = true;
 chuteV.innerHTML =
-  '<b>Tu es tombé</b><span id="chuteT"></span><small>La horde file pendant ce temps. Rien n\'est perdu : ton argent est gardé.</small>';
+  '<b>Tu es tombé</b><span id="chuteT"></span><small>La horde file pendant ce temps. Rien n\'est perdu : tes pièces sont gardées.</small>';
 document.body.appendChild(chuteV);
 function chuteTick() {
   const d = S && running && S.p.down > 0 ? S.p.down : 0;
@@ -47,7 +47,7 @@ function events() {
     else if (k === 'mortar') SND.at('mortar', ev.x, ev.z);
     else if (k === 'pkill') {
       SND.play('coin');
-      floater(ev.x, ev.y, ev.z, '+' + fmt(ev.c) + ' $');
+      floater(ev.x, ev.y, ev.z, '+' + fmt(ev.c) + ' pièces');
     } else if (k === 'road') {
       SND.play('road');
       if (S.mode !== 'out')
@@ -89,7 +89,7 @@ function events() {
     } else if (k === 'bossdead') bigMsg('MASTODONTE ABATTU', '', 'gold', 1600);
     else if (k === 'clear') {
       SND.play('clear');
-      bigMsg('JOUR ' + ev.d + ' TENU', '+' + fmt(ev.bonus) + ' $ de prime', 'gold', 3000);
+      bigMsg('JOUR ' + ev.d + ' TENU', '+' + fmt(ev.bonus) + ' pièces de prime', 'gold', 3000);
       store();
     } else if (k === 'prep') {
       // V5.9 : le jour où reprendre si la partie s'arrête (menu.js)
@@ -98,8 +98,8 @@ function events() {
       if (S.day === 2 && save.runs <= 2)
         toast(
           S.mode === 'out'
-            ? 'Pour dépenser ton argent : va à une boutique, sur le toit ou au rez-de-chaussée'
-            : 'Entre deux jours : dépense ton argent dans « Améliorations » (en haut à droite)',
+            ? 'Pour dépenser tes pièces : va à une boutique, sur le toit ou au rez-de-chaussée'
+            : "Entre deux jours : dépense tes pièces dans l'arbre de l'immeuble (en haut à droite)",
           4200
         );
     } else if (k === 'heli') {
@@ -158,7 +158,7 @@ function events() {
       SND.at('plank', ev.x, ev.z, 0, ev.y);
       if (ev.pay > 0) {
         SND.play('coin');
-        floater(ev.x, ev.y + 0.5, ev.z, '+' + fmt(ev.pay) + ' $');
+        floater(ev.x, ev.y + 0.5, ev.z, '+' + fmt(ev.pay) + ' pièces');
       }
     } else if (k === 'sprint') {
       SND.play('dash');

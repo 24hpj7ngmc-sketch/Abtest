@@ -1,0 +1,23 @@
+# Le lexique commun : un seul mot pour chaque chose
+
+Choix de Frédéric (2/12/2026, « un seul mot pour chaque chose, un petit lexique commun » ; commande `claude/prompt-lexique.md`). **Tous les textes que voient les joueurs** (boutons, titres, phrases, annonces, Guide, écrans de fin, aide « ? ») suivent ce lexique, dans l'île et dans tous les mini-jeux, présents et futurs.
+**Seulement les textes visibles** : les noms dans le code, les clés de sauvegarde, les champs réseau et les messages entre l'île et les jeux ne changent pas (une sauvegarde ou une version d'avant doit continuer à marcher). Le mot « lobby » reste donc dans le code et les docs techniques.
+
+| Le mot | Ce qu'il veut dire | Il remplace |
+|---|---|---|
+| **L'île** | L'endroit où l'on revient entre les parties (« Retour sur l'île », « Mon île ») | « lobby » (le mot disparaît de ce que voient les joueurs) |
+| **Arsenal** | Le bâtiment des armes | « Salle d'armes » |
+| **Or** | L'argent de l'île, partout | « or céleste » |
+| **Pièces** | L'argent d'une partie, dans tous les jeux | « or » (argent de partie de L'Île des Cinq), « argent » (Dernier Toit) |
+| **Ton or** | Ton or à toi dans le crew (« Tu bâtis avec la caisse, puis avec ton or ») | « ta bourse » |
+| **Bourse de départ** | L'objet du marchand | (inchangé) |
+| **Arbre** | Ce qu'on fait monter case par case : « Arbre d'Ondine », « Arbre du sniper », « Arbre de l'immeuble » | « améliorations » (l'immeuble de Dernier Toit) |
+| **Case** | Une étape d'un arbre, qu'on achète | (inchangé) |
+| **Chef** | Le rôle de celui à qui est l'île ; ailleurs, **son pseudo** (« En visite sur l'île de Léa ») | « hôte » |
+| **Crew** | Le groupe d'une île (6 joueurs au plus) | « équipe » |
+| **Salon** | Ceux qui sont connectés avec toi en ce moment | « équipe » |
+| **Coéquipiers** | Ceux qui jouent la même partie que toi | « équipe » |
+
+**Gardés tels quels** : **Niveau** (héros, armes, bâtiments, campagne ; plus aucun « Rang » visible), **Évolution** (le niveau de l'île, celui du Hall), **Renom** (le score), **Éclats**, **Caisse** (du crew), **Portail**, **Partie**, **Vague** (L'Île des Cinq), **Jour** (Dernier Toit), **Hall des héros**, **Hall des éléments**.
+
+**Vérifier** : `python3 atelier/outils/lexique.py` (depuis la racine du dépôt) balaye les chaînes du JS (sans les commentaires) et le texte du HTML de l'île et des deux jeux, et liste chaque texte qui contient encore un ancien mot. Une ligne de code qui en contient un sans qu'il soit visible (une clé, un type de message) porte le commentaire `// lexique: ok` sur la même ligne. L'« or » de partie de L'Île des Cinq n'est pas balayé (le mot « or » est trop courant) : à relire. Ne sont pas lus : les pages fabriquées (fichiers non suivis par git, paquets `*-pour-lobby.js` : leurs sources le sont), les tests, les classes CSS (`ath-rang`, `cm-rang`) et les copies des modules communs dans les jeux (l'original est lu).

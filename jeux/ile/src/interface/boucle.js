@@ -176,7 +176,7 @@ function frame(now) {
             ev.t === 'start'
               ? 'Objectif : ' + OBJN[ev.o]
               : ev.t === 'win'
-                ? OBJN[ev.o] + ' : réussi · +' + ev.g + ' or'
+                ? OBJN[ev.o] + ' : réussi · +' + ev.g + ' pièces'
                 : OBJN[ev.o] + ' : raté'
           );
         } else if (ev.k === 'quake') {

@@ -334,7 +334,7 @@ const path = require('path');
       gold: s.gold,
       my: s.myId,
       purses: s.purses,
-      shown: [...document.querySelectorAll('#band .s')].find(e=>e.firstChild.textContent==='Or').lastChild.textContent,
+      shown: [...document.querySelectorAll('#band .s')].find(e=>e.firstChild.textContent==='Pièces').lastChild.textContent,
       client: !!s.client
     };
   });

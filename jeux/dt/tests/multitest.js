@@ -166,8 +166,8 @@ const fs = require('fs');
   T('rôles : Bob est invité (S.invite)', !rb.hote && rb.invite && rb.hoteId === 'a' && rb.moi === 'b', JSON.stringify(rb));
   T('compteur « 2 sur le toit » chez les deux', ra.nb === '2 sur le toit' && rb.nb === '2 sur le toit', ra.nb + ' / ' + rb.nb);
   T(
-    "chez l'invité : « L'hôte lance le jour »",
-    rb.go === "L'hôte lance le jour" && rb.attente && ra.go === 'Lancer le jour' && !ra.attente
+    "chez l'invité : « Le chef lance le jour »",
+    rb.go === 'Le chef lance le jour' && rb.attente && ra.go === 'Lancer le jour' && !ra.attente
   );
   T("message d'arrivée chez l'invité", /Tu rejoins la partie de Alice/.test(rb.toasts), rb.toasts);
   T("S.nJoueurs = 2 chez l'hôte", ra.nJ === 2, ra.nJ);
@@ -409,7 +409,7 @@ const fs = require('fs');
       propre: JSON.stringify(save.lv),
       caHote: MULTI.caHote,
       hud: [...document.querySelectorAll('#band .s')]
-        .find(e => e.querySelector('small') && e.querySelector('small').textContent === '$')
+        .find(e => e.querySelector('small') && e.querySelector('small').textContent === 'Pièces')
         .querySelector('b').textContent
     }));
     T(
@@ -531,14 +531,14 @@ const fs = require('fs');
   let vuMsg = '';
   await attend(async () => {
     vuMsg = await fb.evaluate(() => __toasts.join(' | '));
-    return /Alice est parti · tu deviens l'hôte/.test(vuMsg);
+    return /Alice est parti · tu deviens le chef/.test(vuMsg);
   }, 2500);
   await p.waitForTimeout(1200);
   rb = await role(fb);
   const sb = await fb.evaluate(() => ({ t: S.t, phase: S.phase, n: S.nAct, toSpawn: S.toSpawn }));
   T(
     "l'hôte part : Bob devient l'hôte",
-    rb.hote && !rb.invite && rb.hoteId === 'b' && /Alice est parti · tu deviens l'hôte/.test(vuMsg),
+    rb.hote && !rb.invite && rb.hoteId === 'b' && /Alice est parti · tu deviens le chef/.test(vuMsg),
     JSON.stringify(rb)
   );
   T(

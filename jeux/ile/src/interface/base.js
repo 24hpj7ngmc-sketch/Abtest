@@ -14,7 +14,7 @@ window.addEventListener('error', e => {
 if (!window.THREE) {
   document.body.insertAdjacentHTML(
     'beforeend',
-    '<div style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#10202a;color:#fff;font:16px sans-serif;padding:24px;text-align:center">Le moteur 3D n\'a pas pu se charger. Reviens au lobby et réessaie avec une connexion active.</div>'
+    '<div style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#10202a;color:#fff;font:16px sans-serif;padding:24px;text-align:center">Le moteur 3D n\'a pas pu se charger. Reviens sur l’île et réessaie avec une connexion active.</div>'
   );
   return;
 }
@@ -252,8 +252,8 @@ const TREES = {
       ),
       N('e3', 'e', 2, 1, 'e1', 'clock', 'Durée des effets', 2, 1, 'fxDur', 0.25, L => '+' + 25 * L + ' %'),
       N('k1', 'k', 1, 0, null, 'heart', 'Solidité du cœur', 3, 1, 'coreHp', 4, L => '+' + 4 * L + ' PV'),
-      N('k2', 'k', 2, 0, 'k1', 'coin', 'Or par ennemi', 2, 2, 'goldKill', 1, L => 7 + L + ' or'),
-      N('k3', 'k', 2, 1, 'k1', 'coin', 'Prime de fin de vague', 2, 1, 'waveBonus', 15, L => '+' + 15 * L + ' or')
+      N('k2', 'k', 2, 0, 'k1', 'coin', 'Pièces par ennemi', 2, 2, 'goldKill', 1, L => 7 + L + ' pièces'),
+      N('k3', 'k', 2, 1, 'k1', 'coin', 'Prime de fin de vague', 2, 1, 'waveBonus', 15, L => '+' + 15 * L + ' pièces')
     ]
   }
 };

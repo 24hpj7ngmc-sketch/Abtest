@@ -112,7 +112,7 @@ function drawDev() {
     B('botm', 'Bot joueur : −') +
     B('botb', 'Les bots bâtissent : ' + (dev.botBuild === false ? 'non' : 'oui'), dev.botBuild !== false) +
     B('skip', 'Passer la vague') +
-    B('gold', '+1000 or') +
+    B('gold', '+1000 pièces') +
     B('pts', '+10 points');
   $('devP')
     .querySelectorAll('.dv')
@@ -186,7 +186,7 @@ function drawDev() {
             toast(n + ' défenses posées, tout au maximum');
           } else if (a === 'max') {
             const n = devMax();
-            toast(n ? n + ' améliorations faites' : 'Tout est déjà au maximum');
+            toast(n ? n + ' cases achetées' : 'Tout est déjà au maximum');
           } else if (a === 'rmax') {
             TREES.run.nodes.forEach(n => {
               const L = sim.run[n.id] || 0;

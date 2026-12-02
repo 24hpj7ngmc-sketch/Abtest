@@ -227,7 +227,7 @@ const path = require('path');
   await pose([0, 7.1], [0, 0], true);
   await W(400);
   r = await G(() => ({ k: __g().LB.near && __g().LB.near.k, lab: document.querySelector('#wheelL').textContent }));
-  ok('devant la porte : « Salle d’armes »', r.k === 'armes' && /^Salle d'armes/.test(r.lab), r);
+  ok('devant la porte : « Arsenal »', r.k === 'armes' && /^Arsenal/.test(r.lab), r);
   await G(() => __g().lobAct(1));
   await W(300);
   r = await G(() => {

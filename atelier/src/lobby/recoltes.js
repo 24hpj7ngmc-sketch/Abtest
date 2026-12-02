@@ -1,6 +1,6 @@
 // [lobby/recoltes.js] Les récoltes : chaque bâtiment qui produit a une réserve, qu'on ramasse en passant ; préparatifs pour la prochaine partie.
 // ---- LES RÉCOLTES : le village travaille pour le joueur. Chaque bâtiment qui produit a une réserve, qui se remplit à chaque partie terminée et, plus lentement, avec le temps.
-// On ramasse en passant devant le bâtiment : rien à toucher. Trois réserves de ressources (mine et musée : or céleste ; hall : éclats du héros incarné)
+// On ramasse en passant devant le bâtiment : rien à toucher. Trois réserves de ressources (mine et musée : or ; hall : éclats du héros incarné)
 // et deux préparatifs pour la prochaine partie, un seul d'avance chacun (marchand : bourse de départ ; salle d'armes : affûtage).
 const HVH = 6,
   HVI = 8; // heures pour remplir une réserve de ressources vide sans jouer ; heures pour qu'un préparatif soit prêt sans jouer (sinon : deux parties)
