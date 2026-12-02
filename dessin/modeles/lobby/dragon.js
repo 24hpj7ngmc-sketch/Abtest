@@ -1244,6 +1244,9 @@
   // L'île : le dessous de roche du lobby (vil.dessous, 76 m de large), un dessus d'herbe, la cathédrale, la fontaine,
   // des cerisiers. Le dragon tourne à 48 m du centre, 27 m au-dessus de l'herbe (un tour en 57 s), en ondulant.
   // Depuis le 02/12, c'est le dragon à la « tête 2 » (dragon.feu.v2) qui vole (sa demande).
+  // RÈGLE DU DESSINATEUR (02/12) : chaque changement du dragon tête 2 vaut aussi pour celui qui vole, en même temps.
+  // Les deux sortent de la même fonction dragon(…, v2 = true) : ne jamais faire au dragon qui vole une copie à part ;
+  // ses retouches (Retoucher, § 11 du LISEZMOI), qu'il les fasse sur l'un ou sur l'autre, vont dans ce code commun.
   // Au départ il est du côté opposé au soleil : son ombre (calculée une fois par le cel shading) ne tombe pas sur l'île.
   // un modèle du jeu recopié dans le constructeur b (toutes ses pièces, immobiles), à la place o
   const copier = (b, cle, ctx, o) => {
