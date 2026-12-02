@@ -149,10 +149,10 @@ const path = require('path');
   ok(
     'Île : ligne d’or { t, fort } d’avant + cle, lab, val ; pas de note sans crew',
     L[0] &&
-      L[0].t === '+165 or céleste' &&
+      L[0].t === '+165 or' &&
       L[0].fort === true &&
       L[0].cle === 'or' &&
-      L[0].lab === 'Or céleste' &&
+      L[0].lab === 'Or' &&
       L[0].val === 165 &&
       !L[0].note,
     L[0]
@@ -233,7 +233,7 @@ const path = require('path');
   ok(
     'Île : 1er passage (+200 or, niveau 2 d’Eau) et débloqué (niveau 3), textes d’avant',
     pr &&
-      pr.t === 'Première fois : +200 or céleste' &&
+      pr.t === 'Première fois : +200 or' &&
       pr.fort &&
       pr.val === 200 &&
       pr.unite === 'or' &&
@@ -304,7 +304,7 @@ const path = require('path');
   ok(
     'Île, crew à 2 : « dont N pour la caisse du crew » en note de la ligne d’or, texte d’avant intact',
     L[0] &&
-      L[0].t === '+' + r.IR.gold + ' or céleste dont ' + r.IR.caisse + ' or pour la caisse du crew' &&
+      L[0].t === '+' + r.IR.gold + ' or dont ' + r.IR.caisse + ' or pour la caisse du crew' &&
       L[0].note === 'dont ' + r.IR.caisse + ' pour la caisse du crew' &&
       r.IR.caisse === Math.round(r.IR.gold * 0.2) &&
       r.gold === r.IR.gold - r.IR.caisse &&
@@ -375,8 +375,8 @@ const path = require('path');
   );
   ok('Toit : or, éclats, reprise (dans l’ordre)', cles(L) === 'or,eclats,reprise', cles(L));
   ok(
-    'Toit : or « +55 or céleste » et éclats « pour Roc » avec leurs champs',
-    L[0].t === '+55 or céleste' &&
+    'Toit : or « +55 or » et éclats « pour Roc » avec leurs champs',
+    L[0].t === '+55 or' &&
       L[0].fort &&
       L[0].val === 55 &&
       L[1].t === '+105 éclats pour Roc' &&
@@ -427,8 +427,8 @@ const path = require('path');
     cles(L)
   );
   ok(
-    'Toit : 1er passage « Première fois : +100 or céleste » (niveau 1), « Débloqué : niveau 2 »',
-    L[2].t === 'Première fois : +100 or céleste' &&
+    'Toit : 1er passage « Première fois : +100 or » (niveau 1), « Débloqué : niveau 2 »',
+    L[2].t === 'Première fois : +100 or' &&
       L[2].val === 100 &&
       L[2].unite === 'or' &&
       L[2].note === 'Niveau 1' &&

@@ -11,7 +11,7 @@ function ldevDraw() {
     B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
     B('faux', 'Faux coéquipier : ' + (LN.faux ? 'oui' : 'non'), LN.faux) +
     B('hv', 'Remplir les récoltes') +
-    B('gold', '+1000 or céleste') +
+    B('gold', '+1000 or') +
     B('ren', '+200 renom') +
     B('bmax', 'Bâtiments au max') +
     B('sh', '+500 éclats (' + EL[tHero].hero + ')') +
@@ -48,7 +48,7 @@ function ldevDraw() {
             toast('Récoltes remplies');
           } else if (a === 'gold') {
             save.gold += 1000;
-            toast('+1000 or céleste');
+            toast('+1000 or');
           } else if (a === 'ren') {
             save.qd += 20;
           } else if (a === 'bmax') {

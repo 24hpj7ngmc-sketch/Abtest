@@ -2,6 +2,8 @@
 
 Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : fichier `VERSION` (17.0).
 
+Prochaine version (lexique) : textes visibles alignés sur `commun/LEXIQUE.md` dans l’île : « or céleste » → « or », « Salle d’armes » → « Arsenal », « ta bourse » → « ton or », « hôte » → « chef », « Retour au lobby » → « Retour sur l’île » (écran de fin), « améliorations » → « arbre ». Clés, ids et messages inchangés.
+
 ## 1. Où ça vit
 
 Le jeu est une seule page HTML servie par GitHub Pages : `index.html` à la racine du dépôt, **fabriqué** par `atelier/publier.sh` (ne jamais le modifier à la main). Le lobby est l'« Île céleste » : un village à bâtir, des bâtiments où l'on entre, deux portails vers les mini-jeux. Les mini-jeux sont collés tels quels dans la page.

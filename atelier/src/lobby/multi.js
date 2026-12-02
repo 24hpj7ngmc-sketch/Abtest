@@ -45,7 +45,7 @@ const npub = o => {
     if (q && q.catch) q.catch(() => {});
   } catch (_) {}
 };
-const VISITNO = "En visite : sur l'île de ton hôte, on ne bâtit pas et on n'améliore rien";
+const VISITNO = "En visite : sur l'île du chef, on ne bâtit pas et on n'améliore rien";
 const rle = s => {
     let o = '',
       i = 0;
@@ -183,7 +183,7 @@ function islVisit(peer, isl, who) {
     );
   } catch (e) {
     console.error(e);
-    islHome("L'île de ton hôte n'a pas pu être chargée : tu restes chez toi");
+    islHome("L'île du chef n'a pas pu être chargée : tu restes chez toi");
     return;
   }
   if (first) {
@@ -407,7 +407,7 @@ function netFill() {
       : LN.list
           .map(
             o =>
-              `<div class="pm-bl"><b style="color:${elc(o.ee || o.el)}">${o.nm ? o.nm + ' · ' : ''}${EL[o.el].hero}${o.me ? ' · toi' : ''}</b><small>${(o.host ? 'hôte · ' : '') + (o.st === 'play' ? "en partie sur L'Île des Cinq" : o.st === 'toit' ? 'sur le toit, dans Dernier Toit' : o.here ? "sur l'île" : 'arrive…')}</small></div>`
+              `<div class="pm-bl"><b style="color:${elc(o.ee || o.el)}">${o.nm ? o.nm + ' · ' : ''}${EL[o.el].hero}${o.me ? ' · toi' : ''}</b><small>${(o.host ? 'chef · ' : '') + (o.st === 'play' ? "en partie sur L'Île des Cinq" : o.st === 'toit' ? 'sur le toit, dans Dernier Toit' : o.here ? "sur l'île" : 'arrive…')}</small></div>`
           )
           .join('');
 }
@@ -486,7 +486,7 @@ function lobNet(dt) {
   if (LB.on && !crewSalonOn()) {
     if (mineFirst) {
       if (VISIT.on) {
-        islHome(LN.n > 1 ? 'Ton hôte est parti : tout le monde arrive sur ton île' : 'Te revoilà sur ton île');
+        islHome(LN.n > 1 ? 'Le chef est parti : tout le monde arrive sur ton île' : 'Te revoilà sur ton île');
         LN.sig = '';
       }
     } else {
@@ -645,7 +645,7 @@ function lobNet(dt) {
     lobText(
       o.l,
       (nm || EL[el].hero).toUpperCase(),
-      (nm ? EL[el].hero + ' · ' : '') + (p.peer === LN.host ? 'hôte' : 'en visite'),
+      (nm ? EL[el].hero + ' · ' : '') + (p.peer === LN.host ? 'chef' : 'en visite'),
       elc(ee)
     );
     const k = Math.min(1, dt * 10),

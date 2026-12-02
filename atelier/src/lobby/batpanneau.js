@@ -12,7 +12,7 @@ const BATO = { k: '', B: null, sel: '', onglet: 'heros', hl: '' },
   bpEsc = s => PORTAILMENU.esc(s);
 const BPN = {
     hall: ['Hall des héros', 'le Hall des héros'],
-    armes: ['Salle d’armes', 'la Salle d’armes'],
+    armes: ['Arsenal', 'l’Arsenal'],
     elem: ['Hall des éléments', 'le Hall des éléments'],
     marchand: ['Marchand', 'le Marchand'],
     taverne: ['Taverne', 'la Taverne'],
@@ -178,10 +178,10 @@ function bpCorpsAmel(d, B) {
         : '') +
     `<p class="pm-info">${
       crewIci() && !B.o
-        ? 'Payé avec la caisse du crew d’abord, puis ta bourse.'
+        ? 'Payé avec la caisse du crew d’abord, puis ton or.'
         : B.o
           ? 'Payée avec ton or, pas avec la caisse.'
-          : 'Payé avec ta bourse d’or céleste.'
+          : 'Payé avec ton or.'
     }${r ? ' ' + bpEsc(r.t) : ''}</p>`;
 }
 // ---- les petites briques des pages simples
@@ -619,7 +619,7 @@ BATD.taverne = () => {
         nom: 'Défis',
         pastille: pastLigne('taverne', 'defis'), // (pastilles) ✓ quand un défi est réussi
         titre: save.q.length + ' défis en cours',
-        sous: fin ? fin + ' à réclamer' : 'récompense en or céleste et en renom'
+        sous: fin ? fin + ' à réclamer' : 'récompense en or et en renom'
       }
     ],
     pages: {
@@ -708,7 +708,7 @@ BATD.mine = () => {
   const B = BATO.B,
     r = B ? upRecolte(B) : null;
   return {
-    sous: 'Elle produit de l’or céleste à chaque partie terminée.',
+    sous: 'Elle produit de l’or à chaque partie terminée.',
     lignes: [
       {
         id: 'recolte',
@@ -733,7 +733,7 @@ BATD.maison = () => ({
         d.className += ' bp-page';
         d.innerHTML =
           bpRow('lit', 'Ton lit', 'C’est ici que tu te réveilles quand tu reviens sur ton île.') +
-          bpRow('or', 'Ton coffre', 'Or céleste gagné en partie : ' + UPD.maison[1](bLv('maison') || 1) + '.') +
+          bpRow('or', 'Ton coffre', 'Or gagné en partie : ' + UPD.maison[1](bLv('maison') || 1) + '.') +
           bpRow(
             'snd',
             'Son',

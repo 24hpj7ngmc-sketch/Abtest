@@ -34,7 +34,7 @@ const {chromium}=require('playwright');const path=require('path');
  ok('défaite en Difficile, vague 8, 1 boss : même paie qu\'avant (+'+r.neu.gold+' or, +'+r.neu.sh+' éclats, record '+r.neu.rec+')',r.neu.gold===165&&r.neu.sh===285&&r.neu.rec==='{"hard":7}',r);
  // Squelette : le jeu montre la paie sur l'écran de fin commun ; on lit ici les lignes que le lobby lui envoie (IleDesCinq.paie)
  const g1=await G(()=>(window.__paies||[]).slice(-1).map(L=>L.map(l=>l.t).join(' · '))[0]||'');
- ok('le jeu affiche ce que le lobby a payé («'+g1.slice(0,70)+'»)',g1.includes('+'+r.neu.gold+' or céleste')&&g1.includes('+'+r.neu.sh+' éclats')&&g1.includes('Gains ×1,5'));
+ ok('le jeu affiche ce que le lobby a payé («'+g1.slice(0,70)+'»)',g1.includes('+'+r.neu.gold+' or')&&g1.includes('+'+r.neu.sh+' éclats')&&g1.includes('Gains ×1,5'));
  // victoire en campagne (Eau, niveau 2 ouvert parce que le 1 est fini) : prime de première fois, rang ×1,25, niveau suivant ouvert
  await G(()=>{const g=__g();g.save.camp={eau:1};});
  r=await G(()=>{const g=__g(),s=g.save,g0=s.gold,sh0=s.sh.eau;g.getIR().el='eau';g.ileFin({ile:'fin',victoire:true,mode:'normal',campagne:{el:'eau',l:2},vague:20,vagues:20,passees:20,unites:35,tues:900,boss:4,objectifs:5,butin:[['eau',1],['relique',1],['dragon',1],['feu','x']],heros:'eau',arme:'sniper',invite:false});

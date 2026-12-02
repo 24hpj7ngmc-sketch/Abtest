@@ -8,7 +8,7 @@ const SHOTS = path.join(__dirname, 'shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const GAINS4 = [
-  { t: 'Or céleste : 480', fort: true, cle: 'or', lab: 'Or céleste', val: 480, note: 'dont 95 pour la caisse du crew' },
+  { t: 'Or : 480', fort: true, cle: 'or', lab: 'Or', val: 480, note: 'dont 95 pour la caisse du crew' },
   {
     t: 'Éclats',
     fort: true,
@@ -35,7 +35,7 @@ const J3 = [
       duree: 1120,
       'vagues tenues': '20 / 20',
       'défenses posées': 14,
-      'or de partie dépensé': 2350
+      'pièces dépensées': 2350
     }
   },
   {
@@ -48,7 +48,7 @@ const J3 = [
       duree: 1120,
       'vagues tenues': '20 / 20',
       'défenses posées': 22,
-      'or de partie dépensé': 3100
+      'pièces dépensées': 3100
     }
   },
   {
@@ -61,7 +61,7 @@ const J3 = [
       duree: 1000,
       'vagues tenues': '12 / 20',
       'défenses posées': 3,
-      'or de partie dépensé': 600
+      'pièces dépensées': 600
     }
   }
 ];
@@ -70,7 +70,7 @@ const STATS = {
   jeu: [
     { nom: 'vagues tenues', val: '20 / 20' },
     { nom: 'défenses posées', val: 14 },
-    { nom: 'or de partie dépensé', val: 2350 }
+    { nom: 'pièces dépensées', val: 2350 }
   ]
 };
 
@@ -148,7 +148,7 @@ const STATS = {
       jeu: "L'Île des Cinq",
       partie: 'Campagne Feu · niveau 3',
       stats: STATS,
-      boutons: [{ id: 'lobby', texte: 'Retour au lobby', principal: true }]
+      boutons: [{ id: 'lobby', texte: 'Retour sur l’île', principal: true }]
     };
 
     // toucher = tout de suite
@@ -221,7 +221,7 @@ const STATS = {
 
     // lignes sans lab : texte seul
     await ouvre({ ...base }, false);
-    await p.evaluate(() => FIN.gains([{ t: 'Partie d’essai : rien à ramener au lobby.' }]));
+    await p.evaluate(() => FIN.gains([{ t: 'Partie d’essai : rien à ramener sur l’île.' }]));
     await W(500);
     ok(
       T('ligne texte seul affichée'),
@@ -305,7 +305,7 @@ const STATS = {
         stats: STATS,
         boutons: [
           { id: 'repart', texte: 'Repartir plus fort · jour 6', principal: true },
-          { id: 'lobby', texte: 'Retour au lobby' },
+          { id: 'lobby', texte: 'Retour sur l’île' },
           { id: 'arbre', texte: 'Améliorer l’immeuble' }
         ]
       },
@@ -313,7 +313,7 @@ const STATS = {
     );
     await p.evaluate(() =>
       FIN.gains([
-        { t: 'Or', cle: 'or', lab: 'Or céleste', val: 210 },
+        { t: 'Or', cle: 'or', lab: 'Or', val: 210 },
         { t: 'Éclats', cle: 'eclats', lab: 'Éclats de Roc', val: 330, note: 'pour son arbre, au Hall des héros' },
         {
           t: 'Reprise',
@@ -346,7 +346,7 @@ const STATS = {
     await tape('[data-fin-bt=lobby]');
     await tape('[data-fin-bt=arbre]');
     ok(T('les boutons appellent fait()'), (await p.evaluate(() => window.__faits.join(','))) === 'repart,lobby,arbre');
-    // sans « Retour au lobby » en page seule : un seul bouton, aucun autre
+    // sans « Retour sur l’île » en page seule : un seul bouton, aucun autre
     ok(
       T('onglets : zone de toucher ≥ 44 px'),
       await p.evaluate(() => {

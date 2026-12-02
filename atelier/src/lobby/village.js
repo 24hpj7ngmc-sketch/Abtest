@@ -1,5 +1,5 @@
 // [lobby/village.js] Le village : catalogue des bâtiments (CAT), poser, ranger, améliorer, recaler sur le sol, village de départ ; les pièces exposées au Musée (musExpo, musPlaques) ; chez toi, à la Maison (chezLab, chezIle : la maquette de l'île, chezToiles : les portraits, chezTick) ; les marchandises du Marchand (marExpo, marPlaques) ; le wagonnet de la Mine d'étoiles (mineCharge).
-// ---- le village : tout ce que le joueur pose sur son île. Les cinq bâtiments à rôle sont uniques et gratuits ; les décors coûtent de l'or céleste (rendu si on les range).
+// ---- le village : tout ce que le joueur pose sur son île. Les cinq bâtiments à rôle sont uniques et gratuits ; les décors coûtent de l'or (rendu si on les range).
 const LOOT = [
   ['feu', 'Corne de braise', 'Sur un boss de Feu.'],
   ['eau', 'Écaille des marées', "Sur un boss d'Eau."],
@@ -52,7 +52,7 @@ const CAT = {
     d: 'Tes artefacts'
   },
   armes: {
-    n: "Salle d'armes",
+    n: 'Arsenal',
     m: 'vil.armes',
     r: 8.7,
     u: 1,
@@ -75,7 +75,7 @@ const CAT = {
     act: 'shop',
     ly: 4.7,
     col: '#ffcf5a',
-    d: 'Or céleste'
+    d: 'Or'
   },
   mine: {
     n: "Mine d'étoiles",
@@ -402,8 +402,8 @@ function chezLab(k) {
       ? "c'est ici que tu te réveilles"
       : k === 'or'
         ? b
-          ? '+' + 10 * b + " % d'or céleste en partie"
-          : "l'or céleste de tes parties"
+          ? '+' + 10 * b + " % d'or en partie"
+          : "l'or de tes parties"
         : k === 'snd'
           ? save.snd === false
             ? 'son coupé'

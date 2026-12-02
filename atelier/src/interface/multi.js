@@ -326,7 +326,7 @@ function netTick(dt) {
             peers.length +
             ' connecté' +
             (peers.length > 1 ? 's' : '') +
-            ". Le premier qui lance la partie est l'hôte, les autres le rejoignent.";
+            '. Le premier qui lance la partie est le chef, les autres le rejoignent.';
     if (net.wasPlay !== false) {
       net.wasPlay = false;
       r.presence({ st: LB.on ? 'lob' : 'menu', hs: 0, s: null, rl: null, a: null, f: 0 }).catch(() => {});

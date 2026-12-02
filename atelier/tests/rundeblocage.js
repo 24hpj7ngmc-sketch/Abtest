@@ -216,7 +216,7 @@ const { installeFiches } = require('./fichesshim.js');
     const b = g.hBuy('terre');
     return { a, t, orA, b, or: g.save.gold };
   });
-  ok('sans assez d’or (399 pour 400) : refus, rien retiré, « Il te manque 1 or céleste » ; avec 400 : acheté, or à 0', !r.a && r.orA === 399 && /Il te manque 1 or céleste/.test(r.t) && r.b && r.or === 0, r);
+  ok('sans assez d’or (399 pour 400) : refus, rien retiré, « Il te manque 1 or » ; avec 400 : acheté, or à 0', !r.a && r.orA === 399 && /Il te manque 1 or/.test(r.t) && r.b && r.or === 0, r);
 
   // ---------------------------------------------------------------- les achats : armes
   r = await G(() => {
@@ -265,7 +265,7 @@ const { installeFiches } = require('./fichesshim.js');
     const b = g.wBuy('pompe');
     return { a, t, b, or: g.save.gold };
   });
-  ok('une arme sans assez d’or : « Il te manque 1 or céleste », rien retiré ; avec 300 : achetée', !r.a && /Il te manque 1 or céleste/.test(r.t) && r.b && r.or === 0, r);
+  ok('une arme sans assez d’or : « Il te manque 1 or », rien retiré ; avec 300 : achetée', !r.a && /Il te manque 1 or/.test(r.t) && r.b && r.or === 0, r);
 
   // ---------------------------------------------------------------- les achats : éléments (V16.2 Neutre : plus de place ; un élément s'achète pour UN héros ou UNE arme, la maîtrise ne débloque rien)
   r = await G(() => {

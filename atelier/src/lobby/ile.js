@@ -1,6 +1,6 @@
 // [lobby/ile.js] L'Île des Cinq derrière le premier portail : le jeu tourne dans son cadre (ile/ile-pour-lobby.js) ; le lobby l'ouvre, lui donne ses bonus, paie au message « fin », fait le facteur du multi.
 // ---- L'Île des Cinq est un mini-jeu à part : son code vit dans son propre atelier, et arrive ici en un seul fichier collé tel quel, ile/ile-pour-lobby.js (variable IleDesCinq).
-// Le contrat est dans ile/LOBBY.md. Le lobby garde tout ce qui dure : or céleste, éclats, arbres des héros et des armes, campagne, défis, butin, réglages. Le jeu n'écrit aucune sauvegarde.
+// Le contrat est dans ile/LOBBY.md. Le lobby garde tout ce qui dure : or, éclats, arbres des héros et des armes, campagne, défis, butin, réglages. Le jeu n'écrit aucune sauvegarde.
 //  · à l'ouverture, le lobby donne : héros, arme, mode ou niveau de campagne, bonus (arbres), préparatifs du village, bourse, réglages, barème (pour le Guide du jeu) ;
 //  · à chaque partie finie, le jeu dit ce qui s'est passé (« fin ») : le lobby paie avec le barème commun (payOut), puis répond ce qu'il a donné (IleDesCinq.paie), que le jeu affiche ;
 //  · « Retour sur l'île » dans le jeu : le cadre se retire, on se réveille devant le portail.
@@ -249,7 +249,7 @@ function ileBack() {
     toast(
       'De retour sur ton île · +' +
         T.gold +
-        ' or céleste' +
+        ' or' +
         (T.caisse ? ' (dont ' + T.caisse + ' pour la caisse du crew)' : '') +
         ' · +' +
         T.sh +

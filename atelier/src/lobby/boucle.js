@@ -390,7 +390,7 @@ function lobbyTick(dt, now) {
                     : near.k === 'hall'
                       ? 'Hall des héros · ' + EL[tHero].hero
                       : near.k === 'armes'
-                        ? "Salle d'armes · " + WT[tWeap].title.toLowerCase() + ' niv. ' + wLevel(tWeap)
+                        ? 'Arsenal · ' + WT[tWeap].title.toLowerCase() + ' niv. ' + wLevel(tWeap)
                         : near.k === 'musee'
                           ? 'Musée · ' + lootN() + ' / ' + LOOT.length
                           : near.k === 'shop'
