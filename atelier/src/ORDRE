@@ -51,6 +51,7 @@ lobby/vitrine.js
 lobby/combat.js
 lobby/combat-comp.js
 lobby/combat-multi.js
+lobby/dragon.js
 lobby/dev.js
 lobby/carte.js
 lobby/fiches.js

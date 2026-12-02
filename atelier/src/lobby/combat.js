@@ -327,7 +327,7 @@ function cbManTick(M, dt, now) {
   }
 }
 // ---------- les cibles : mannequins et autres joueurs du salon ----------
-// { k : 'man' | 'pl', ref, id, x, y, z (les pieds), r, h }
+// { k : 'man' | 'pl', ref, id, x, y, z (les pieds), r, h } ; le dragon du ciel (k : 'dra', lobby/dragon.js) a sa liste à part, drgCibles() : seuls les tirs le touchent
 function cbTargets() {
   const L = [];
   for (const M of CB.mans)
@@ -354,6 +354,18 @@ function cbCyl(o, d, cx, cz, y0, h, r) {
   if (t < 0) return -1;
   const y = o[1] + d[1] * t;
   return y < y0 - 0.05 || y > y0 + h ? -1 : t;
+}
+// (V17.5) le rayon et une cible : un cylindre debout (mannequin, joueur) ; une boule pour le dragon du ciel, qu'on vise d'en dessous (le test du cylindre ne voit que son flanc : un tir qui entre par le dessous serait manqué)
+function cbCible(o, d, g) {
+  if (g.k !== 'dra') return cbCyl(o, d, g.x, g.z, g.y, g.h, g.r);
+  const dx = o[0] - g.x,
+    dy = o[1] - g.y - g.r,
+    dz = o[2] - g.z,
+    b = dx * d[0] + dy * d[1] + dz * d[2],
+    D = b * b - (dx * dx + dy * dy + dz * dz - g.r * g.r);
+  if (D < 0) return -1;
+  const t = -b - Math.sqrt(D);
+  return t < 0 ? -1 : t;
 }
 // un rayon : jusqu'où il va (sol, village : il s'y arrête sans rien abîmer), et les cibles qu'il traverse avant, de la plus proche à la plus lointaine
 function cbRay(o, d, R, cibles) {
@@ -393,7 +405,7 @@ function cbRay(o, d, R, cibles) {
   }
   const hits = [];
   for (const g of cibles || []) {
-    const t = cbCyl(o, d, g.x, g.z, g.y, g.h, g.r);
+    const t = cbCible(o, d, g);
     if (t >= 0 && t < tb) hits.push({ t, g });
   }
   hits.sort((a, b) => a.t - b.t);
@@ -422,7 +434,7 @@ function cbDir(o, cibles) {
   const c = Math.cos(LB.pitch),
     d = [-Math.sin(LB.yaw) * c, Math.sin(LB.pitch), -Math.cos(LB.yaw) * c];
   // (touche, V17.1) un regard qui touche déjà une cible n'est pas détourné : sans cela l'aide ramènerait tout tir vers le milieu du corps et la tête serait impossible à viser
-  for (const g of cibles) if (cbCyl(o, d, g.x, g.z, g.y, g.h, g.r) >= 0) return d;
+  for (const g of cibles) if (cbCible(o, d, g) >= 0) return d;
   let best = 0.9925,
     out = d;
   for (const g of cibles) {
@@ -468,6 +480,8 @@ function cbMuzzle(o, d) {
 function cbHurt(g, dmg, el, o) {
   o = o || {};
   if (g.k === 'man') cbHurtMan(g.ref, dmg, el, o, g.y + g.h * 0.8);
+  else if (g.k === 'dra')
+    drgHurt(g, dmg, el, o); // (V17.5) le dragon du ciel : des étincelles, pas de vie (lobby/dragon.js)
   else cbHurtPl(g, dmg, el, o);
   cbTouche(g, dmg, o);
 }
@@ -571,6 +585,7 @@ function cbSeg1(x1, z1, x2, z2, w, dmg, el, o) {
 function cbTete(o, d, h) {
   const g = h.g,
     a = d[0] * d[0] + d[2] * d[2];
+  if (g.k === 'dra') return g.tete > 0; // (V17.5) le dragon : sa boule de tête, entière
   if (a < 1e-9 || !(g.tete > 0)) return false;
   const t = Math.min(h.t + 2 * g.r, Math.max(h.t, -((o[0] - g.x) * d[0] + (o[2] - g.z) * d[2]) / a)),
     y = o[1] + d[1] * t - g.y;
@@ -590,7 +605,9 @@ function cbFire1(release) {
     el = wEl(w),
     he = elH(tHero),
     has = x => el === x || he === x,
-    cib = cbTargets(),
+    // (V17.5) cibS : les cibles au sol (mannequins, joueurs) ; cib : avec le dragon du ciel, que seuls les tirs touchent (ni le lance-flammes, ni les passifs, ni les zones au sol)
+    cibS = cbTargets(),
+    cib = cibS.concat(drgCibles()),
     o = cbEye(),
     d0 = cbDir(o, cib),
     R = 51 * (1 + (m.hLife || 0)),
@@ -608,7 +625,7 @@ function cbFire1(release) {
   const mz = cbMuzzle(o, d0);
   cbFlash(mz[0], mz[1], mz[2], flame ? 0.9 : 1.1, el);
   if (flame) {
-    cbFlameTick(o, d0, R, m, el, dmg0, cib);
+    cbFlameTick(o, d0, R, m, el, dmg0, cibS);
     return;
   }
   const rx = Math.cos(LB.yaw),
@@ -647,7 +664,7 @@ function cbFire1(release) {
         dmT = dm * (tete ? (w === 'sniper' ? TETE_SNIPER : TETE_MULT) : 1),
         kn = 0.18 + Math.min(0.9, dmT * 0.02) + (el === 'terre' ? (m.eKnock || 0) * 0.3 : 0);
       cbHurt(h.g, dmT, el, { crit, tete, kx: d[0] * kn, kz: d[2] * kn });
-      cbPassifs(h.g, dmT, el, has, m, cib);
+      if (h.g.k !== 'dra') cbPassifs(h.g, dmT, el, has, m, cibS);
       if (--left <= 0) {
         tEnd = h.t;
         stop = true;
@@ -771,7 +788,7 @@ function cbTick(dt, now) {
     ath.visee &&
     !WT[tWeap].scope &&
     CB.cd <= 0 &&
-    cbOnTarget(cbEye(), cbTargets())
+    cbOnTarget(cbEye(), cbTargets().concat(drgCibles()))
   )
     cbFire(false);
   // le recul subi retombe vite ; un ralentissement dure un instant

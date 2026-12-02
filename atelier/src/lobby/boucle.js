@@ -479,6 +479,7 @@ function lobbyTick(dt, now) {
   lskyU.t.value = t;
   lcldU.t.value = t;
   for (const g of llive) K.pose(g, t, 0, 1);
+  drgTick(); // (V17.5) le dragon du ciel (lobby/dragon.js)
   for (const g of vilV.values()) {
     const u = g.userData;
     if (u.hv && u.hv.visible) u.hv.position.y = u.hvY + Math.sin(t * 2.4 + g.position.x) * 0.18;

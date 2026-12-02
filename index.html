@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V17.4</title>
+<title>Abtest. V17.5</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -20077,6 +20077,1696 @@ b.add(K.box(.09,.3,.04),{p:[.09,1.02,-.19],r:[0,0,-.12],c:BLEU,jit:.02});
 aR.add(K.box(.21,.27,.07),{p:[.32,.73,-.11],r:[.25,0,0],c:0x7a3b2e,jit:.02});aR.add(K.box(.17,.23,.075),{p:[.32,.73,-.11],r:[.25,0,0],c:0xf3ead2,jit:0});
 return r;};
 }
+{
+const vAdd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const vSc = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const vX = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const vDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const vN = a => {
+const l = Math.hypot(a[0], a[1], a[2]) || 1;
+return [a[0] / l, a[1] / l, a[2] / l];
+};
+const moy = L => vSc(L.reduce(vAdd, [0, 0, 0]), 1 / L.length);
+const forme = (o, T, lisse) => {
+const v = [],
+F = [];
+for (const t of T) {
+let a = t[0],
+b = t[1],
+c = t[2];
+const n = vX(vSub(b, a), vSub(c, a));
+if (Math.hypot(n[0], n[1], n[2]) < 1e-9) continue;
+if (vDot(n, t[3]) < 0) {
+const q = b;
+b = c;
+c = q;
+}
+F.push([a, b, c]);
+for (const p of [a, b, c]) v.push(p[0] - o[0], p[1] - o[1], p[2] - o[2]);
+}
+if (!lisse) return { v, n: null };
+const cle = p => p.map(x => Math.round(x * 1e4)).join(','),
+fn = F.map(f => vX(vSub(f[1], f[0]), vSub(f[2], f[0]))),
+un = fn.map(vN),
+voisins = new Map(),
+n = [];
+F.forEach((f, i) =>
+f.forEach(p => {
+const k = cle(p);
+if (!voisins.has(k)) voisins.set(k, []);
+voisins.get(k).push(i);
+})
+);
+F.forEach((f, i) =>
+f.forEach(p => {
+let m = [0, 0, 0];
+for (const j of voisins.get(cle(p))) if (vDot(un[i], un[j]) > 0.5) m = vAdd(m, fn[j]);
+n.push(...vN(m));
+})
+);
+return { v, n };
+};
+const mel = (a, b, t) =>
+typeof a[0] === 'number' ? a.map((x, k) => x + (b[k] - x) * t) : a.map((p, k) => mel(p, b[k], t));
+const couper = (L, f, fermee, garde = []) => {
+const n = L.length,
+out = [];
+L.forEach((p, i) => {
+if ((!fermee && (i === 0 || i === n - 1)) || garde.includes(i)) out.push(p);
+else out.push(mel(p, L[(i + n - 1) % n], f), mel(p, L[(i + 1) % n], f));
+});
+return out;
+};
+const adoucir = (R, f, tours) => {
+let A = R;
+for (let t = 0; t < tours; t++) A = A.map(r => couper(r, f, true));
+const bout = r => {
+const c = moy(r);
+return r.map(() => c);
+};
+return couper([bout(A[0]), ...A, bout(A[A.length - 1])], f, false);
+};
+const arrondir = (R, r, o = {}) => {
+const t = (p, q, d) => Math.min(0.45, d / (Math.hypot(...vSub(p, q)) || 1)),
+coupe = (L, d, fermee, garde = []) => {
+const n = L.length,
+out = [];
+L.forEach((p, i) => {
+if ((!fermee && (i === 0 || i === n - 1)) || garde.includes(i)) out.push(p);
+else {
+const a = L[(i + n - 1) % n],
+b = L[(i + 1) % n];
+out.push(mel(p, a, t(p, a, d)), mel(p, b, t(p, b, d)));
+}
+});
+return out;
+},
+coupeLong = (A, d, garde) => {
+const n = A.length,
+out = [];
+A.forEach((r0, i) => {
+if (i === 0 || i === n - 1 || garde.includes(i)) return out.push(r0);
+for (const v of [A[i - 1], A[i + 1]]) {
+if (v.every(q => q === v[0])) {
+const u = Math.min(0.45, d / (r0.reduce((x, p) => x + Math.hypot(...vSub(p, v[0])), 0) / r0.length || 1));
+out.push(r0.map(p => mel(p, v[0], u)));
+} else out.push(r0.map((p, k) => mel(p, v[k], t(p, v[k], d))));
+}
+});
+return out;
+};
+let A = R.map(q => coupe(coupe(q, r, true), r / 2, true));
+const bout = q => {
+const c = moy(q);
+return q.map(() => c);
+},
+g1 = (o.garde || []).map(i => i + 1);
+A = coupeLong([bout(A[0]), ...A, bout(A[A.length - 1])], r, g1);
+const g2 = g1.map(i => 2 * i - 1);
+return coupeLong(A, r / 2, g2);
+};
+const enveloppe = (R, lisse) => {
+const C = R.map(moy),
+o = moy(C),
+T = [],
+n = R[0].length;
+for (let i = 0; i < R.length - 1; i++) {
+const m = Math.hypot(...vSub(C[i], C[i + 1])) < 1e-6 ? o : vSc(vAdd(C[i], C[i + 1]), 0.5);
+for (let k = 0; k < n; k++) {
+const a = R[i][k],
+b = R[i][(k + 1) % n],
+c = R[i + 1][(k + 1) % n],
+d = R[i + 1][k];
+T.push([a, b, c, vSub(moy([a, b, c]), m)], [a, c, d, vSub(moy([a, c, d]), m)]);
+}
+}
+for (const q of [
+[0, 1],
+[R.length - 1, R.length - 2]
+]) {
+const A = R[q[0]],
+dir = vSub(C[q[0]], C[q[1]]);
+for (let k = 1; k < n - 1; k++) T.push([A[0], A[k], A[k + 1], dir]);
+}
+return [o, forme(o, T, lisse)];
+};
+const lame = (P, e, c, ec, N, o = {}) => {
+if (o.f) {
+const Q = couper(
+P.map((p, i) => [p[0], p[1], p[2], e[i]]),
+o.f,
+true,
+o.garde
+);
+P = Q.map(q => [q[0], q[1], q[2]]);
+e = Q.map(q => q[3]);
+}
+N = vN(N);
+const h = (p, t, s) => vAdd(p, vSc(N, (s * t) / 2)),
+T = [],
+n = P.length,
+c1 = h(c, ec, 1),
+c2 = h(c, ec, -1),
+Nm = vSc(N, -1);
+for (let i = 0; i < n; i++) {
+const j = (i + 1) % n,
+a1 = h(P[i], e[i], 1),
+b1 = h(P[j], e[j], 1),
+a2 = h(P[i], e[i], -1),
+b2 = h(P[j], e[j], -1),
+dh = vSub(moy([P[i], P[j]]), c);
+T.push([c1, a1, b1, N], [c2, b2, a2, Nm], [a1, b1, b2, dh], [a1, b2, a2, dh]);
+}
+return [c, forme(c, T, o.lisse)];
+};
+const plan = (A, U, V, L) => L.map(q => vAdd(A, vAdd(vSc(U, q[0]), vSc(V, q[1]))));
+const plaque = (G, N, e) => {
+const I = G.map((L, i) => L.map((p, j) => vSub(p, vSc(N[i][j], e)))),
+T = [],
+ni = G.length,
+nj = G[0].length;
+for (let i = 0; i < ni - 1; i++)
+for (let j = 0; j < nj - 1; j++) {
+const n = moy([N[i][j], N[i][j + 1], N[i + 1][j + 1], N[i + 1][j]]);
+T.push([G[i][j], G[i][j + 1], G[i + 1][j + 1], n], [G[i][j], G[i + 1][j + 1], G[i + 1][j], n]);
+T.push(
+[I[i][j], I[i][j + 1], I[i + 1][j + 1], vSc(n, -1)],
+[I[i][j], I[i + 1][j + 1], I[i + 1][j], vSc(n, -1)]
+);
+}
+const bord = (a, b, A, B, d) => T.push([a, b, B, d], [a, B, A, d]);
+for (let j = 0; j < nj - 1; j++) {
+bord(G[0][j], G[0][j + 1], I[0][j], I[0][j + 1], vSub(G[0][j], G[1][j]));
+bord(G[ni - 1][j], G[ni - 1][j + 1], I[ni - 1][j], I[ni - 1][j + 1], vSub(G[ni - 1][j], G[ni - 2][j]));
+}
+for (let i = 0; i < ni - 1; i++) {
+bord(G[i][0], G[i + 1][0], I[i][0], I[i + 1][0], vSub(G[i][0], G[i][1]));
+bord(G[i][nj - 1], G[i + 1][nj - 1], I[i][nj - 1], I[i + 1][nj - 1], vSub(G[i][nj - 1], G[i][nj - 2]));
+}
+const o = moy(G.flat());
+return [o, forme(o, T, true)];
+};
+const dents = (L, n, h, dir, dec) => {
+const S = [0];
+for (let i = 1; i < L.length; i++) S.push(S[i - 1] + Math.hypot(...vSub(L[i], L[i - 1])));
+const tot = S[S.length - 1],
+w = tot / (n + 0.5),
+at = s => {
+let i = 1;
+while (i < L.length - 1 && S[i] < s) i++;
+const t = (s - S[i - 1]) / (S[i] - S[i - 1] || 1);
+return vAdd(L[i - 1], vSc(vSub(L[i], L[i - 1]), t));
+},
+T = [];
+for (let k = 0; k < n; k++) {
+const s0 = (k + dec) * w,
+A = at(s0 + w * 0.06),
+B = at(s0 + w * 0.94),
+M = at(s0 + w / 2),
+dans = vN(vX([0, 1, 0], vSub(B, A))),
+C = vAdd(M, vSc(dans, 0.07)),
+D = vAdd(vAdd(M, vSc(dir, h)), vSc(dans, 0.015)),
+G = moy([A, B, C, D]);
+for (const f of [
+[A, B, D],
+[B, C, D],
+[C, A, D],
+[A, C, B]
+])
+T.push([f[0], f[1], f[2], vSub(moy(f), G)]);
+}
+const o = moy(L);
+return [o, forme(o, T)];
+};
+const poser = (b, af, o) => b.add(af[1], Object.assign({ p: af[0] }, o));
+const anneauT = (z, q) => [
+[q[0], q[1], z],
+[q[2], q[3], z],
+[q[4], q[5], z],
+[q[6], q[7], z],
+[-q[6], q[7], z],
+[-q[4], q[5], z],
+[-q[2], q[3], z],
+[-q[0], q[1], z]
+];
+const anneauM = (z, q) => [
+[q[0], q[1], z],
+[q[2], q[3], z],
+[q[4], q[5], z],
+[-q[4], q[5], z],
+[-q[2], q[3], z],
+[-q[0], q[1], z]
+];
+const COUL = {
+vert: 0x2f9a3c,
+vertF: 0x1f7a30,
+creme: 0xf3efe2,
+cremeO: 0xd9d4c4,
+flamme: 0xf0582c,
+flammeH: 0xffa04a,
+rouge: 0xd92f2f,
+rougeH: 0xff6a3c,
+oeil: 0xe3202e,
+noir: 0x1c2127,
+gueule: 0x5a1418,
+langue: 0xc8404a,
+poil: 0xd8dde6,
+poilH: 0xffffff,
+trefle: 0x37c24a
+};
+const COUL2 = {
+vert: 0x2f8a6c,
+creme: 0xf2d6bc,
+cremeO: 0xe2c3a6,
+peche: 0xf2cdab,
+bleu: 0x74c4ef,
+bord: 0xf0903a,
+jaune: 0xffe05a,
+ivoire: 0xdcbf86,
+ivoireP: 0xf3e4bb,
+rayure: 0x6a5236,
+felure: 0x3a2c1e,
+trou: 0x8f8f98,
+peau: 0x17493b,
+oeilJaune: 0xf2cc3a,
+oeilRouge: 0xe2453f,
+trait: 0x16302a
+};
+const doux = { flat: false, jit: 0 };
+const N = 16,
+L = 0.95,
+RAY = [0.5, 0.56, 0.62, 0.66, 0.68, 0.68, 0.66, 0.63, 0.59, 0.55, 0.5, 0.44, 0.38, 0.31, 0.25, 0.18, 0.12];
+const W = 2.4,
+DPH = (Math.PI * 2) / 10,
+AY = 0.38,
+AX = 0.1;
+const flammeDouble = (b, A, U, V, t, cCoeur, cBord, k = 1) => {
+U = vN(U);
+V = vN(vSub(V, vSc(U, vDot(V, U))));
+const F = [
+[-0.2, 0],
+[-0.32, 0.36],
+[-0.27, 0.7],
+[-0.42, 0.98],
+[-0.17, 0.9],
+[-0.12, 1.3],
+[0.02, 1.78],
+[0.13, 1.22],
+[0.34, 1.08],
+[0.21, 0.76],
+[0.32, 0.4],
+[0.2, 0]
+],
+E = [0.12, 0.08, 0.05, 0, 0.04, 0.03, 0, 0.03, 0, 0.05, 0.08, 0.12],
+c = [0, 0.55],
+Nn = vX(U, V);
+for (const q of [
+[1, 1, cBord],
+[0.8, 1.7, cCoeur]
+]) {
+const P = F.map(f =>
+vAdd(A, vAdd(vSc(V, (c[0] + (f[0] - c[0]) * q[0]) * t), vSc(U, (c[1] + (f[1] - c[1]) * q[0]) * t * k)))
+);
+poser(
+b,
+lame(
+P,
+E.map(e => e * t * q[1]),
+vAdd(A, vSc(U, c[1] * t * k)),
+0.12 * t * q[1],
+Nn,
+{ f: 0.2, garde: [3, 6, 8], lisse: true }
+),
+{
+c: q[2],
+...doux
+}
+);
+}
+};
+const corneUsee = (b, B0, d, L, r, s, graine, C) => {
+const R = K.rng(graine),
+al = (a, z) => a + (z - a) * R(),
+U = vN(vSub([0, 0, 1], vSc(d, d[2]))),
+V = vSc(vX(d, U), s),
+N = 14,
+NI = 8,
+ri = r * 0.68,
+fond = 0.16,
+rad = a => vAdd(vSc(U, Math.cos(a)), vSc(V, Math.sin(a))),
+P = (l, a, rr) => vAdd(vAdd(B0, vSc(d, l)), vSc(rad(a), rr)),
+ang = k => (2 * Math.PI * k) / N;
+const ech = new Array(N).fill(0),
+k1 = Math.floor(al(0, 2.99)),
+k2 = (k1 + 5 + Math.floor(R() * 5)) % N;
+ech[k1] = al(0.06, 0.08);
+ech[(k1 + 1) % N] = ech[k1] * 0.4;
+ech[k2] = al(0.03, 0.045);
+const O = [];
+for (let i = 0; i <= NI; i++) {
+const A = [];
+for (let k = 0; k < N; k++)
+A.push(P(i === NI ? L - ech[k] : (L * i) / NI, ang(k), i === 0 || i === NI ? r : r * (1 + al(-0.035, 0.035))));
+O.push(A);
+}
+const I0 = [],
+I1 = [];
+for (let k = 0; k < N; k++) {
+I0.push(P(L - ech[k], ang(k), ri));
+I1.push(P(L - fond, ang(k), ri));
+}
+const Ti = [],
+Tc = [];
+for (let k = 0; k < N; k++) {
+const j = (k + 1) % N,
+n = rad(ang(k + 0.5));
+for (let i = 0; i < NI; i++) Ti.push([O[i][k], O[i][j], O[i + 1][j], n], [O[i][k], O[i + 1][j], O[i + 1][k], n]);
+Ti.push([O[NI][k], O[NI][j], I0[j], d], [O[NI][k], I0[j], I0[k], d]);
+Tc.push([I0[k], I0[j], I1[j], vSc(n, -1)], [I0[k], I1[j], I1[k], vSc(n, -1)]);
+}
+for (let k = 1; k < N - 1; k++) {
+Ti.push([O[0][0], O[0][k], O[0][k + 1], vSc(d, -1)]);
+Tc.push([I1[0], I1[k], I1[k + 1], d]);
+}
+const o = moy(O.flat());
+poser(b, [o, forme(o, Ti, true)], { c: C.ivoire, c2: C.ivoireP, flat: false, jit: 0 });
+poser(b, [o, forme(o, Tc, false)], { c: C.trou, jit: 0 });
+const trait = (Tt, l0, a0, l1, a1, w, z, bout) => {
+const n = 8,
+Q = [];
+for (let t = 0; t <= n; t++) {
+const u = t / n,
+zz = t && t < n ? al(-z, z) : 0;
+Q.push([P(l0 + (l1 - l0) * u, a0 + (a1 - a0) * u + zz, r * 1.045), rad(a0 + (a1 - a0) * u + zz), u]);
+}
+const bords = Q.map((q, t) => {
+const tg = vSub(Q[Math.min(n, t + 1)][0], Q[Math.max(0, t - 1)][0]),
+cote = vN(vX(q[1], tg)),
+ww = (w / 2) * (bout ? Math.pow(1 - q[2], 0.7) : Math.pow(Math.sin(Math.PI * q[2]), 0.6));
+return [vAdd(q[0], vSc(cote, ww)), vSub(q[0], vSc(cote, ww))];
+});
+for (let t = 0; t < n; t++)
+Tt.push(
+[bords[t][0], bords[t + 1][0], bords[t + 1][1], Q[t][1]],
+[bords[t][0], bords[t + 1][1], bords[t][1], Q[t][1]]
+);
+};
+const Tr = [],
+Tf = [];
+trait(
+Tf,
+L - ech[k1] - 0.004,
+ang(k1) + 0.1,
+L - ech[k1] - al(0.38, 0.5),
+ang(k1) + al(-0.25, 0.25),
+0.028,
+0.09,
+true
+);
+const lg = al(0.45, 0.8),
+ag = al(-0.9, -0.5);
+for (let j = 0; j < 3; j++) trait(Tr, lg + j * 0.08, ag, lg + j * 0.08 + 0.16, ag + 1.4, 0.03, 0.015);
+for (let j = 0; j < 4; j++) {
+const l0 = al(0.2, 1.25),
+a0 = al(-1.2, 1.3);
+trait(Tr, l0, a0, l0 + al(0.08, 0.22), a0 + al(-0.7, 0.7), 0.018, 0.02);
+}
+poser(b, [o, forme(o, Tr, false)], { c: C.rayure, ch: 'g', jit: 0 });
+poser(b, [o, forme(o, Tf, false)], { c: C.felure, ch: 'g', jit: 0 });
+};
+const COUPES = [0, 6, 12, 20];
+const meche = (m, graine, cCoeur, cBord) => {
+const U = vN(m.U),
+V = vN(vSub(m.V, vSc(U, vDot(m.V, U)))),
+Nn = vX(U, V),
+larg = u => m.w * (1 + 0.5 * Math.sin(Math.PI * u)) * Math.pow(Math.max(0, 1 - u), 0.8),
+axe = u => m.L * 0.11 * (Math.sin(1.7 * Math.PI * u + m.g) - Math.sin(m.g)),
+P = (u, v) => vAdd(m.A, vAdd(vSc(U, u * m.L), vSc(V, v))),
+bord = (i, cote) => {
+const pic = i % 3 === (cote > 0 ? 1 : 2),
+f = pic ? 1.32 + 0.2 * Math.abs(Math.sin(i * 7.3 + m.g * 3.1)) : 0.84,
+u = i / 20 + (pic ? 0.035 : 0);
+return [u, axe(u) + cote * larg(u) * f];
+},
+out = [];
+for (let k = 0; k < COUPES.length - 1; k++) {
+const i0 = COUPES[k],
+i1 = COUPES[k + 1],
+G = [],
+D = [];
+for (let i = i0; i <= i1; i++) {
+G.push(bord(i, 1));
+D.push(bord(i, -1));
+}
+if (k) {
+G[0] = [G[0][0] - 0.025, G[0][1]];
+D[0] = [D[0][0] - 0.025, D[0][1]];
+}
+const um = (i0 + i1) / 40,
+cUV = [um, axe(um)],
+b = K.make(graine + k);
+for (const q of [
+[1, 0.03, 0.05, cBord],
+[0.58, 0.05, 0.07, cCoeur]
+]) {
+const C2 = [...G, ...[...D].reverse()].map(p => P(p[0], axe(p[0]) + (p[1] - axe(p[0])) * q[0]));
+poser(
+b,
+lame(
+C2,
+C2.map(() => q[1]),
+P(cUV[0], cUV[1]),
+q[2],
+Nn,
+{}
+),
+{ c: q[3], ...doux }
+);
+}
+out.push({ b, pivot: P(i0 / 20, axe(i0 / 20)) });
+}
+return out;
+};
+const teteV2 = (T, C, TE, MA, CRIN, JO) => {
+const crane = [
+anneauT(-0.42, [0.06, 0.64, 0.46, 0.5, 0.48, 0.0, 0.3, -0.12]),
+anneauT(0.2, [0.06, 0.8, 0.6, 0.62, 0.6, 0.02, 0.36, -0.04]),
+anneauT(0.72, [0.06, 0.74, 0.6, 0.6, 0.6, 0.02, 0.36, -0.02]),
+anneauT(1.05, [0.06, 0.48, 0.42, 0.39, 0.42, 0.02, 0.34, 0.0]),
+anneauT(1.75, [0.06, 0.38, 0.37, 0.33, 0.37, 0.02, 0.32, 0.0]),
+anneauT(2.0, [0.06, 0.32, 0.33, 0.28, 0.33, 0.02, 0.28, 0.0]),
+anneauT(2.12, [0.05, 0.24, 0.25, 0.2, 0.25, 0.04, 0.2, 0.02])
+].map(r => r.map(T));
+poser(TE, enveloppe(arrondir(crane, 0.16), true), { c: C.vert, ...doux });
+const visiere = (x, a) => [
+[x, 0.5 + a * 0.06, -0.22],
+[x, 1.0 - a * 0.06, -0.22],
+[x, 0.82 + a * 0.11, 0.88 - a * 0.38],
+[x, 0.58 + a * 0.04, 0.92 - a * 0.37]
+];
+poser(
+TE,
+enveloppe(
+arrondir(
+[visiere(-0.7, 1), visiere(0, 0), visiere(0.7, 1)].map(r => r.map(T)),
+0.12,
+{ garde: [1] }
+),
+true
+),
+{ c: C.vert, ...doux }
+);
+TE.sym(s => {
+const Nf = vN([s * 0.2, 0.77, 0.606]),
+surFront = (x, z, h) => vAdd(T([s * x, 0.74 - 0.259 * (x - 0.06) - 0.788 * (z - 0.72), z]), vSc(Nf, h)),
+O = [0.55, 0.71],
+Pp = [0.17, 0.9],
+lo = Math.hypot(Pp[0] - O[0], Pp[1] - O[1]),
+u = [(Pp[0] - O[0]) / lo, (Pp[1] - O[1]) / lo],
+w = [-u[1], u[0]][1] > 0 ? [-u[1], u[0]] : [u[1], -u[0]],
+B = 0.16,
+oe = (d, p) => [O[0] + u[0] * d + w[0] * p, O[1] + u[1] * d + w[1] * p],
+bas = t => B * Math.sin(Math.PI * Math.pow(t, 1.35)),
+contour = [oe(-0.035, -0.004), oe(lo + 0.045, -0.004)];
+for (let i = 11; i >= 1; i--) contour.push(oe((i / 12) * lo, bas(i / 12)));
+const ci = [0.6 * lo, 0.4 * B],
+rond = (r, n) => {
+const L2 = [];
+for (let i = 0; i < n; i++) {
+const a = (i / n) * Math.PI * 2;
+L2.push(oe(ci[0] + Math.cos(a) * r, Math.max(0, ci[1] + Math.sin(a) * r)));
+}
+return L2;
+},
+couche = (L2, h, e, c, grossir = 0) => {
+const m2 = [L2.reduce((a, q) => a + q[0], 0) / L2.length, L2.reduce((a, q) => a + q[1], 0) / L2.length],
+P3 = L2.map(q => {
+const dx = q[0] - m2[0],
+dz = q[1] - m2[1],
+l = Math.hypot(dx, dz) || 1;
+return surFront(q[0] + (dx / l) * grossir, q[1] + (dz / l) * grossir, h);
+});
+poser(
+TE,
+lame(
+P3,
+P3.map(() => e),
+surFront(m2[0], m2[1], h),
+e,
+Nf,
+{}
+),
+{ c, ch: 'g', jit: 0 }
+);
+};
+couche(contour, 0.02, 0.012, C.noir, 0.016);
+couche(contour, 0.026, 0.012, C.oeilJaune);
+couche(rond(0.6 * B + 0.012, 20), 0.031, 0.01, C.noir);
+couche(rond(0.6 * B, 20), 0.036, 0.01, C.oeilRouge);
+const pc = oe(ci[0], ci[1]),
+R = 0.6 * B;
+for (const q of [
+[0.012, R * 0.72],
+[R * 0.6, 0.012]
+])
+couche(
+[
+[pc[0] - q[0], pc[1] - q[1]],
+[pc[0] + q[0], pc[1] - q[1]],
+[pc[0] + q[0], pc[1] + q[1]],
+[pc[0] - q[0], pc[1] + q[1]]
+],
+0.042,
+0.01,
+C.noir
+);
+TE.add(K.cyl(0.1, 0.1, 0.16, 10), {
+p: T([s * 0.225, 0.23, 2.09]),
+r: [Math.PI / 2, 0, 0],
+c: C.vert,
+...doux
+});
+TE.add(K.cyl(0.06, 0.06, 0.02, 10), {
+p: T([s * 0.225, 0.23, 2.175]),
+r: [Math.PI / 2, 0, 0],
+c: C.noir,
+jit: 0
+});
+const B0 = T([s * 0.44, 0.86, -0.06]),
+d = vN([s * 0.7, 0.66, -0.22]);
+corneUsee(TE, B0, d, 1.6, 0.1, s, s > 0 ? 731 : 737, C);
+TE.add(K.tube([vAdd(B0, vSc(d, 0.02)), vAdd(B0, vSc(d, 0.2))], [0.15, 0.15], 10), { c: C.vert, ...doux });
+for (const q of [
+[0.58, 0.08, 0.36, 0.3, 1.35, 0.6],
+[0.54, -0.22, 0.12, -0.05, 1.05, 0.5]
+]) {
+const A = T([s * q[0], q[1], q[2]]),
+U = vN([s * q[5], q[3], -0.8]);
+flammeDouble(JO, A, U, vSub([0, 1, 0], vSc(U, U[1])), q[4], C.jaune, C.bord);
+}
+});
+poser(
+TE,
+enveloppe(
+arrondir(
+[
+anneauM(-0.42, [0.47, 0.0, 0.47, -0.15, 0.4, -0.3]),
+anneauM(0.2, [0.595, 0.02, 0.595, -0.15, 0.5, -0.35]),
+anneauM(0.72, [0.595, 0.02, 0.595, -0.15, 0.55, -0.35]),
+anneauM(0.97, [0.46, 0.02, 0.46, -0.1, 0.44, -0.25]),
+anneauM(1.08, [0.43, 0.0, 0.43, -0.1, 0.42, -0.22])
+].map(r => r.map(T)),
+0.1
+),
+true
+),
+{ c: C.vert, ...doux }
+);
+const LB = 0.045,
+HD = 0.16,
+YB = -(2 * LB + HD),
+ZD = 1.885,
+LG = [
+[0.9, 0.445],
+[1.05, 0.44],
+[1.75, 0.385],
+[2.0, 0.345],
+[2.135, 0.27]
+],
+wB = z => {
+for (let i = 1; i < LG.length; i++)
+if (z <= LG[i][0])
+return (
+LG[i - 1][1] + ((LG[i][1] - LG[i - 1][1]) * Math.max(0, z - LG[i - 1][0])) / (LG[i][0] - LG[i - 1][0])
+);
+return LG[LG.length - 1][1];
+},
+rect = (z, w, y0, y1) => [
+[w, y0, z],
+[w, y1, z],
+[-w, y1, z],
+[-w, y0, z]
+],
+barre = (z0, z1, y0, y1, dw, rond, ra) => {
+const R = [],
+r = (y0 - y1) / 2,
+ym = (y0 + y1) / 2,
+zc = rond ? z0 + r : z0;
+if (rond)
+for (let i = 1; i < 7; i++) {
+const t = (Math.PI / 2) * (i / 7),
+z = zc - r * Math.cos(t);
+R.push(rect(z, wB(z) + dw, ym + r * Math.sin(t), ym - r * Math.sin(t)));
+}
+for (const z of [zc, ...LG.map(q => q[0]).filter(z => z > zc && z < z1), z1])
+R.push(rect(z, wB(z) + dw, y0, y1));
+return enveloppe(
+arrondir(
+R.map(q => q.map(T)),
+ra
+),
+true
+);
+};
+poser(TE, barre(0.97, ZD - 0.012, 0.02, YB, 0.015, true, 0.03), { c: C.noir, ...doux });
+poser(TE, barre(1.6, 2.135, 0.02, -LB, 0.015, false, 0.015), { c: C.noir, ...doux });
+poser(TE, barre(1.6, ZD + 0.025, YB + LB, YB, 0.015, false, 0.015), { c: C.noir, ...doux });
+poser(TE, barre(1.02, ZD, -LB, -LB - HD, 0.027, true, 0.02), { c: 0xffffff, ...doux });
+const Pm = [];
+for (let i = 0; i <= 8; i++) {
+const u = (i / 8) * 2 - 1;
+Pm.push(T([0.17 * u, -LB - 0.04 * Math.cos((u * Math.PI) / 2), 2.09]));
+}
+Pm.push(T([0.17, -LB + 0.02, 2.09]), T([-0.17, -LB + 0.02, 2.09]));
+poser(
+TE,
+lame(
+Pm,
+Pm.map(() => 0.09),
+T([0, -LB - 0.005, 2.09]),
+0.09,
+[0, 0, 1],
+{ f: 0.2, lisse: true }
+),
+{ c: C.noir, ...doux }
+);
+const Tl = [],
+seg = (A, B, n, w) => {
+const d = vN(vSub(B, A)),
+c = vSc(vN(vX(n, d)), w / 2),
+A2 = vSub(A, vSc(d, w / 2)),
+B2 = vAdd(B, vSc(d, w / 2));
+Tl.push([vAdd(A2, c), vAdd(B2, c), vSub(B2, c), n], [vAdd(A2, c), vSub(B2, c), vSub(A2, c), n]);
+},
+ligne = (L, f, n) => {
+for (let i = 0; i < L.length - 1; i++) seg(f(L[i]), f(L[i + 1]), n, 0.016);
+},
+yp = p => -LB - p * HD;
+for (const s of [-1, 1]) {
+const cote = q => T([s * (wB(q[0]) + 0.031), yp(q[1]), q[0]]);
+ligne(
+[
+[ZD, 0.5],
+[1.863, 0.54],
+[1.806, 0.25],
+[1.756, 0.5],
+[1.299, 0.58],
+[1.249, 0.87],
+[1.239, 0.33]
+],
+cote,
+[s, 0, 0]
+);
+ligne(
+[
+[1.155, 0.57],
+[1.04, 0.57]
+],
+cote,
+[s, 0, 0]
+);
+}
+const wT = wB(ZD) + 0.027;
+ligne(
+[
+[-wT, 0.55],
+[-wT + 0.05, 0.55],
+[-wT + 0.1, 0.27],
+[-wT + 0.15, 0.55],
+[wT - 0.15, 0.55],
+[wT - 0.1, 0.27],
+[wT - 0.05, 0.55],
+[wT, 0.55]
+],
+q => T([q[0], yp(q[1]), ZD + 0.004]),
+[0, 0, 1]
+);
+const oL = T([0, yp(0.5), 1.5]);
+poser(TE, [oL, forme(oL, Tl, false)], { c: C.noir, ch: 'g', jit: 0 });
+TE.add(K.cone(0.17, 0.9, 4), {
+p: T([0, 0.88, 0.28]),
+r: [-0.12, Math.PI / 4, 0],
+c: C.noir,
+ch: 's',
+jit: 0
+});
+for (const q of [
+[0.87, 0.58, 0.11],
+[0.845, 0.76, 0.085]
+])
+TE.add(K.sph(q[2], 4, 2), {
+p: T([0, q[0], q[1]]),
+r: [0.17, Math.PI / 4, 0],
+s: [1, 0.55, 1.5],
+c: C.noir,
+ch: 's',
+jit: 0
+});
+[
+[0, 0.98, 0, 0.6, 1.57, 3.5, 0.38],
+[0.12, 0.99, 0.16, 0.8, 0.35, 3.0, 0.32],
+[0.24, 0.92, 0.38, 0.7, 1.1, 3.3, 0.36],
+[0.34, 0.86, 0.5, 0.58, 1.35, 3.1, 0.34],
+[0.42, 0.74, 0.62, 0.45, 0.75, 3.5, 0.38],
+[0.52, 0.48, 0.82, 0.2, 0.45, 3.2, 0.34],
+[0.48, 0.18, 0.75, -0.05, 0.25, 2.7, 0.3]
+].forEach((q, g) => {
+for (const s of q[0] ? [-1, 1] : [1])
+CRIN.push({
+A: T([s * q[0], q[1], -0.2]),
+U: [s * Math.sin(q[2]), q[3], -Math.cos(q[2])],
+V: [s * Math.sin(q[4]), Math.cos(q[4]), 0],
+L: q[5],
+w: q[6],
+g
+});
+});
+const CH = T([0, -0.1, 0.1]);
+poser(
+MA,
+enveloppe(
+arrondir(
+[
+anneauM(-0.42, [0.52, 0.06, 0.52, -0.12, 0.46, -0.28]),
+anneauM(0.0, [0.62, 0.06, 0.62, -0.2, 0.58, -0.4]),
+anneauM(0.34, [0.64, 0.06, 0.64, -0.3, 0.61, -0.52]),
+anneauM(0.43, [0.64, 0.0, 0.64, -0.3, 0.61, -0.55]),
+anneauM(0.55, [0.64, -0.07, 0.64, -0.36, 0.61, -0.53]),
+anneauM(0.72, [0.63, -0.15, 0.63, -0.38, 0.6, -0.5]),
+anneauM(0.86, [0.55, -0.2, 0.55, -0.38, 0.53, -0.48]),
+anneauM(0.95, [0.5, -0.215, 0.5, -0.38, 0.48, -0.47]),
+anneauM(0.99, [0.43, -0.22, 0.43, -0.39, 0.42, -0.47]),
+anneauM(1.2, [0.42, -0.22, 0.42, -0.38, 0.41, -0.46]),
+anneauM(1.74, [0.38, -0.22, 0.38, -0.38, 0.37, -0.45]),
+anneauM(1.8, [0.37, -0.22, 0.37, -0.36, 0.36, -0.42]),
+anneauM(1.885, [0.36, -0.22, 0.36, -0.26, 0.35, -0.29])
+].map(r => r.map(T)),
+0.12
+),
+true
+),
+{ c: C.peche, ...doux }
+);
+return CH;
+};
+const dragon = (O, vol, v2) => {
+const w = (vol && vol.w) || W,
+C = v2 ? Object.assign({}, COUL, COUL2) : COUL,
+nb = n => (v2 ? Math.round(n * 1.5) : n);
+const J = [];
+for (let k = 0; k <= N; k++) J.push([O[0], O[1], O[2] - k * L]);
+const T = q => [O[0] + q[0], O[1] + q[1], O[2] + q[2]];
+const TE = K.make(500),
+MA = K.make(501),
+MO = K.make(502),
+FQ = K.make(503),
+JO = K.make(504),
+CRIN = [],
+SEG = [],
+parts = [];
+let CH;
+if (v2) CH = teteV2(T, C, TE, MA, CRIN, JO);
+else {
+const crane = [
+anneauT(-0.38, [0.24, 0.5, 0.44, 0.32, 0.46, -0.12, 0.26, -0.3]),
+anneauT(0.1, [0.34, 0.7, 0.62, 0.46, 0.64, -0.04, 0.36, -0.2]),
+anneauT(0.68, [0.33, 0.64, 0.56, 0.44, 0.56, -0.02, 0.32, -0.1]),
+anneauT(1.2, [0.26, 0.44, 0.43, 0.32, 0.43, -0.02, 0.26, -0.08]),
+anneauT(1.72, [0.25, 0.38, 0.39, 0.27, 0.39, -0.02, 0.24, -0.06]),
+anneauT(2.04, [0.14, 0.29, 0.23, 0.2, 0.23, 0.0, 0.14, -0.04])
+].map(r => r.map(T));
+poser(TE, enveloppe(adoucir(crane, 0.22, 2), true), Object.assign({ c: C.creme }, doux));
+TE.sym(s => {
+TE.add(K.sph(0.2, 8, 6), {
+p: T([s * 0.3, 0.56, 0.82]),
+s: [1.05, 0.6, 1.5],
+r: [0.2, s * 0.25, 0],
+c: C.creme,
+...doux
+});
+TE.add(K.sph(0.22, 8, 6), {
+p: T([s * 0.38, 0.02, 1.48]),
+s: [0.9, 0.75, 1.35],
+c: C.creme,
+...doux
+});
+});
+const fond = (z, w, y1) => [
+[w, -0.02, z],
+[w, y1, z],
+[-w, y1, z],
+[-w, -0.02, z]
+];
+poser(TE, enveloppe([fond(0.3, 0.4, -0.2), fond(0.95, 0.34, -0.36), fond(1.6, 0.2, -0.54)].map(r => r.map(T))), {
+c: C.gueule,
+jit: 0
+});
+const bordHaut = [
+[-0.5, -0.03, 0.42],
+[-0.42, -0.03, 1.15],
+[-0.33, -0.03, 1.72],
+[-0.14, -0.03, 1.98],
+[0.14, -0.03, 1.98],
+[0.33, -0.03, 1.72],
+[0.42, -0.03, 1.15],
+[0.5, -0.03, 0.42]
+].map(T);
+poser(TE, dents(bordHaut, 17, 0.17, [0, -1, 0], 0), {
+c: 0xffffff,
+jit: 0
+});
+TE.sym(s => {
+TE.add(K.cone(0.06, 0.3, 5), {
+p: T([s * 0.27, -0.16, 1.82]),
+r: [Math.PI, 0, s * 0.1],
+c: 0xffffff,
+jit: 0
+});
+TE.add(K.sph(0.12, 7, 5), {
+p: T([s * 0.15, 0.3, 1.9]),
+s: [1, 0.8, 1.1],
+c: C.creme,
+...doux
+});
+TE.add(K.sph(0.055, 6, 4), {
+p: T([s * 0.17, 0.35, 1.99]),
+s: [1, 0.6, 0.6],
+c: C.noir,
+jit: 0
+});
+TE.group({ p: T([s * 0.47, 0.42, 0.86]), r: [0, s * 0.62, 0] }, g => {
+g.add(K.sph(0.13, 8, 6), {
+s: [0.55, 0.85, 1.3],
+c: C.oeil,
+ch: 'g',
+...doux
+});
+g.add(K.sph(0.13, 6, 4), {
+p: [s * 0.04, 0, 0.02],
+s: [0.25, 0.75, 0.3],
+c: C.noir,
+ch: 'g',
+...doux
+});
+});
+TE.add(K.box(0.07, 0.06, 0.4), {
+p: T([s * 0.44, 0.57, 0.86]),
+r: [0.4, s * 0.55, s * 0.5],
+c: C.noir,
+jit: 0
+});
+TE.add(
+K.tube(
+K.curve(
+[
+[s * 0.28, 0.6, 0.35],
+[s * 0.44, 1.0, 0.12],
+[s * 0.62, 1.5, -0.28],
+[s * 0.8, 1.95, -0.82]
+].map(T),
+10
+),
+[0.14, 0.12, 0.09, 0.05, 0]
+),
+{ c: C.noir, ch: 's', ...doux }
+);
+TE.add(K.cyl(0.17, 0.17, 0.12, 8), {
+p: T([s * 0.29, 0.62, 0.33]),
+r: [-0.75, 0, s * -0.25],
+c: C.creme,
+...doux
+});
+MO.add(
+K.tube(
+K.curve(
+[
+[s * 0.3, 0.12, 1.86],
+[s * 0.78, 0.06, 1.98],
+[s * 1.3, -0.12, 1.66],
+[s * 1.62, -0.5, 0.98],
+[s * 1.66, -0.96, 0.25],
+[s * 1.5, -1.32, -0.38]
+].map(T),
+12
+),
+[0.06, 0.055, 0.045, 0.035, 0.025, 0.015]
+),
+{ c: C.creme, ...doux }
+);
+for (const q of [
+[0.0, -0.05, 0.3],
+[-0.25, -0.22, 0.22],
+[0.22, 0.12, 0.34]
+]) {
+const A = T([s * 0.58, q[0], q[2]]),
+d = vN([s * 0.55, q[1], -0.85]),
+v = vN(vSub([0, 1, 0], vSc(d, d[1])));
+poser(
+TE,
+lame(
+plan(A, d, v, [
+[0, 0.1],
+[0.25, 0.06],
+[0.5, -0.02],
+[0.22, -0.05],
+[0, -0.1]
+]),
+[0.06, 0.04, 0, 0.03, 0.06],
+plan(A, d, v, [[0.12, 0]])[0],
+0.06,
+vX(d, v),
+{ f: 0.2, garde: [2], lisse: true }
+),
+{ c: C.creme, ...doux }
+);
+}
+for (const q of [
+[0.42, 0.25, 0.75],
+[0.5, -0.1, 0.6],
+[0.36, 0.52, 0.85]
+]) {
+const A = T([s * q[0], q[1], -0.2]),
+d = vN([s * 0.35, q[1] * 0.6, -1]),
+v = vN(vX(vX(d, [s, 0, 0]), d));
+poser(
+TE,
+lame(
+plan(A, d, v, [
+[-0.05, 0.16],
+[0.35 * q[2], 0.1],
+[0.75 * q[2], 0.12],
+[0.55 * q[2], -0.02],
+[0.25 * q[2], -0.08],
+[-0.05, -0.14]
+]),
+[0.12, 0.07, 0, 0.04, 0.07, 0.12],
+plan(A, d, v, [[0.18, 0]])[0],
+0.12,
+vX(d, v),
+{ f: 0.22, garde: [2], lisse: true }
+),
+{ c: C.vert, ...doux }
+);
+}
+});
+poser(
+TE,
+lame(
+[
+[0, 0.5, 1.12],
+[0, 0.82, 0.86],
+[0, 0.92, 0.98],
+[0, 1.02, 0.66],
+[0, 1.42, 0.5],
+[0, 1.2, 0.36],
+[0, 1.3, 0.12],
+[0, 0.95, 0.12],
+[0, 0.62, 0.06]
+].map(T),
+[0.12, 0.08, 0, 0.07, 0, 0.06, 0, 0.08, 0.12],
+T([0, 0.78, 0.5]),
+0.12,
+[1, 0, 0],
+{ f: 0.22, garde: [2, 4, 6], lisse: true }
+),
+{ c: C.rouge, c2: C.rougeH, ...doux }
+);
+poser(
+TE,
+lame(
+[
+[0, 0.45, 0.2],
+[0, 0.85, -0.05],
+[0, 0.98, -0.42],
+[0, 0.8, -0.3],
+[0, 0.9, -0.75],
+[0, 0.55, -0.6],
+[0, 0.4, -0.45]
+].map(T),
+[0.14, 0.08, 0, 0.06, 0, 0.1, 0.14],
+T([0, 0.6, -0.25]),
+0.14,
+[1, 0, 0],
+{ f: 0.22, garde: [2, 4], lisse: true }
+),
+{ c: C.vert, ...doux }
+);
+CH = T([0, -0.12, 0.22]);
+const OUV = 0.3;
+MA.group({ p: CH, r: [OUV, 0, 0] }, g => {
+poser(
+g,
+enveloppe(
+adoucir(
+[
+anneauM(-0.12, [0.5, 0.02, 0.48, -0.24, 0.24, -0.4]),
+anneauM(0.55, [0.45, 0.02, 0.43, -0.22, 0.2, -0.36]),
+anneauM(1.15, [0.36, 0.02, 0.33, -0.18, 0.15, -0.3]),
+anneauM(1.62, [0.24, 0.02, 0.2, -0.12, 0.08, -0.2])
+],
+0.22,
+2
+),
+true
+),
+{ c: C.creme, ...doux }
+);
+g.add(K.sph(0.3, 8, 5), {
+p: [0, 0.02, 0.75],
+s: [0.85, 0.22, 2.0],
+c: C.langue,
+...doux
+});
+poser(
+g,
+dents(
+[
+[-0.4, 0.03, 0.12],
+[-0.32, 0.03, 0.95],
+[-0.17, 0.03, 1.48],
+[0.17, 0.03, 1.48],
+[0.32, 0.03, 0.95],
+[0.4, 0.03, 0.12]
+],
+15,
+0.15,
+[0, 1, 0],
+0.5
+),
+{ c: 0xffffff, jit: 0 }
+);
+g.sym(s =>
+g.add(K.cone(0.055, 0.26, 5), {
+p: [s * 0.22, 0.14, 1.35],
+r: [0, 0, s * -0.1],
+c: 0xffffff,
+jit: 0
+})
+);
+for (const x of [-0.12, 0, 0.12])
+g.add(K.cone(0.07, 0.42, 5), {
+p: [x, -0.42, 1.1 - Math.abs(x)],
+r: [-2.5, 0, x * 2],
+c: C.cremeO,
+...doux
+});
+});
+}
+const hautFlamme = k =>
+k < 3 ? 0 : k <= 4 ? 0.42 + (k - 3) * 0.16 : k <= 10 ? 0.78 : Math.max(0.3, 0.78 - (k - 10) * 0.08);
+for (let k = 1; k <= N; k++) {
+const b = K.make(510 + k),
+A = J[k - 1],
+r0 = RAY[k - 1],
+r1 = RAY[k],
+rz = z => r0 + (r1 - r0) * Math.min(1, Math.max(0, -z / L));
+const prof = [[0, -L - r1]];
+for (const a of [0.7, 1.15, 1.45]) prof.push([r1 * Math.sin(a), -L - r1 * Math.cos(a)]);
+prof.push([r1, -L], [r0, 0]);
+for (const a of [1.15, 0.7, 0.32]) prof.push([r0 * Math.sin(a), r0 * Math.cos(a)]);
+prof.push([0, r0]);
+b.add(K.lathe(prof, nb(10)), {
+p: A,
+r: [Math.PI / 2, 0, 0],
+c: v2 ? C.peau : C.vert,
+...doux
+});
+for (const e of [0, 1]) {
+const z0 = -0.04 - e * L * 0.5,
+z1 = z0 - L * 0.5 + 0.05,
+G = [],
+NN = [];
+for (const t of [0, 0.55, 1]) {
+const z = z0 + (z1 - z0) * t,
+rr = rz(z) + 0.03 + t * t * 0.035,
+ligne = [],
+nl = [];
+for (let j = 0; j <= 5; j++) {
+const a = -1.2 + (j / 5) * 2.4,
+n = [Math.sin(a), -Math.cos(a), 0];
+ligne.push(vAdd(A, [n[0] * rr, n[1] * rr * 0.96, z]));
+nl.push(n);
+}
+G.push(ligne);
+NN.push(nl);
+}
+poser(b, plaque(G, NN, 0.09), { c: C.creme, ...doux });
+}
+if (v2) {
+const RANGS = 5,
+LARG = 0.19,
+AMAX = 1.85,
+S = (a, z, h) => {
+const r = rz(z) + h;
+return vAdd(A, [Math.sin(a) * r, Math.cos(a) * r, z]);
+},
+T = [],
+Tn = [];
+for (let i = 0; i < RANGS; i++) {
+const z0 = 0.04 - (i * L) / RANGS,
+zb = z0 - (L / RANGS) * 1.45,
+zc = z0 - (z0 - zb) * 0.3,
+n = Math.max(4, Math.round((2 * AMAX * rz(zc)) / LARG)),
+da = (2 * AMAX) / n,
+dec = (k * RANGS + i) % 2 ? 0.5 : 0;
+for (let j = 0; j < n - (dec ? 1 : 0); j++) {
+const a = -AMAX + (j + 0.5 + dec) * da,
+ha = da * 0.6,
+lev = z => 0.006 + 0.032 * Math.min(1, Math.max(0, (z0 - z) / (z0 - zb))),
+Q = [
+[a - ha * 0.9, z0],
+[a + ha * 0.9, z0]
+];
+for (let t = 0; t <= 4; t++) {
+const th = (t / 4) * Math.PI;
+Q.push([a + ha * Math.cos(th), zc - (zc - zb) * Math.sin(th)]);
+}
+const H = Q.map(q => S(q[0], q[1], lev(q[1]))),
+B = Q.map(q => S(q[0], q[1], -0.01)),
+cz = (z0 + zb) / 2,
+c = S(a, cz, lev(cz) + 0.006),
+dehors = [Math.sin(a), Math.cos(a), 0],
+I = H.map((p, q) => (q < 2 ? p : vAdd(p, vSc(vN(vSub(c, p)), 0.02))));
+for (let q = 0; q < Q.length; q++) {
+const q2 = (q + 1) % Q.length;
+T.push([c, I[q], I[q2], dehors]);
+if (q >= 2 && q2 >= 2)
+Tn.push(
+[H[q], H[q2], I[q2], dehors],
+[H[q], I[q2], I[q], dehors],
+[H[q], H[q2], B[q2], vSub(moy([H[q], H[q2]]), c)],
+[H[q], B[q2], B[q], vSub(moy([H[q], H[q2]]), c)]
+);
+}
+}
+}
+poser(b, [A, forme(A, T, true)], { c: C.vert, ...doux });
+poser(b, [A, forme(A, Tn, true)], { c: C.trait, ...doux });
+}
+const h = hautFlamme(k);
+if (h > 0) {
+const y0 = r0 * 0.72,
+P = [
+[0, y0, 0.05],
+[0, r0 + h * 0.25, -0.05],
+[0, r0 + h * 0.7, -0.32],
+[0, r0 + h * 0.3, -0.3],
+[0, r0 + h, -0.66],
+[0, r0 + h * 0.36, -0.6],
+[0, rz(-0.8) + h * 0.62, -1.02],
+[0, rz(-0.8) * 0.8, -0.85]
+].map(q => vAdd(A, q));
+poser(
+b,
+lame(P, [0.13, 0.09, 0, 0.06, 0, 0.06, 0, 0.12], vAdd(A, [0, r0 + h * 0.15, -0.45]), 0.12, [1, 0, 0], {
+f: 0.22,
+garde: [2, 4, 6],
+lisse: true
+}),
+{ c: C.flamme, c2: C.flammeH, ...doux }
+);
+}
+if (k >= 6 && k <= 15)
+b.sym(s => {
+const rr = rz(-0.45),
+a = 1.05,
+n = [s * Math.sin(a), Math.cos(a), 0],
+R = v2 ? rr + 0.04 : rr * 0.8,
+base = vAdd(A, [n[0] * R, n[1] * R, -0.45]),
+hh = h * 0.6,
+v = n,
+d = [0, 0, -1];
+poser(
+b,
+lame(
+plan(base, d, v, [
+[-0.3, 0],
+[-0.1, hh * 0.55],
+[0.08, hh * 0.32],
+[0.3, hh],
+[0.34, hh * 0.3],
+[0.55, hh * 0.6],
+[0.4, 0]
+]),
+[0.1, 0, 0.05, 0, 0.05, 0, 0.1],
+plan(base, d, v, [[0.15, hh * 0.15]])[0],
+0.1,
+vX(d, v),
+{ f: 0.2, garde: [1, 3, 5], lisse: true }
+),
+{ c: C.flamme, c2: C.flammeH, ...doux }
+);
+});
+if (v2 && k <= 2)
+for (const q of [
+[-0.6, 0.95],
+[0.6, 0.85]
+]) {
+const a = q[0] * (k === 1 ? 1 : -1),
+n = [Math.sin(a), Math.cos(a), 0],
+base = vAdd(A, [n[0] * r0 * 0.8, n[1] * r0 * 0.8, -0.25]);
+flammeDouble(
+b,
+base,
+vN(vAdd(vSc(n, 0.35), [0, 0, -1])),
+[Math.cos(a), -Math.sin(a), 0],
+q[1],
+C.bleu,
+C.bord
+);
+}
+if (k <= 3 && !v2)
+for (const s of [-1, 0, 1]) {
+const rr = r0 * 0.85,
+a = s * 0.55,
+n = [Math.sin(a), Math.cos(a), 0],
+base = vAdd(A, [n[0] * rr, n[1] * rr, -0.15 - Math.abs(s) * 0.2]),
+d = vN([s * 0.25, 0.35, -1]),
+v = vN(vX(vX(d, n), d)),
+l = 1.1 - Math.abs(s) * 0.3 - k * 0.12;
+poser(
+b,
+lame(
+plan(base, d, v, [
+[-0.05, 0.14],
+[l * 0.45, 0.16],
+[l, 0.22],
+[l * 0.7, 0.02],
+[l * 0.85, -0.06],
+[l * 0.4, -0.08],
+[-0.05, -0.14]
+]),
+[0.1, 0.05, 0, 0.03, 0, 0.05, 0.1],
+plan(base, d, v, [[l * 0.2, 0]])[0],
+0.1,
+vX(d, v),
+{ f: 0.22, garde: [2, 4], lisse: true }
+),
+{ c: C.poil, c2: C.poilH, ...doux }
+);
+}
+if (k === N) {
+const B = J[N];
+for (const a of [0, 2.1, -2.1]) {
+const n = [Math.sin(a), Math.cos(a), 0],
+d = [0, 0, -1];
+poser(
+b,
+lame(
+plan(B, d, n, [
+[-0.35, 0],
+[0.1, 0.32],
+[0.45, 0.24],
+[1.05, 0.62],
+[0.8, 0.12],
+[1.35, 0.05],
+[0.85, -0.12],
+[0.4, -0.08],
+[-0.2, -0.06]
+]),
+[0.1, 0.06, 0.04, 0, 0.04, 0, 0.04, 0.06, 0.1],
+plan(B, d, n, [[0.3, 0.06]])[0],
+0.1,
+vX(d, n),
+{ f: 0.2, garde: [3, 5], lisse: true }
+),
+{ c: C.flamme, c2: C.flammeH, ...doux }
+);
+}
+SH.flame(FQ, {
+p: vAdd(B, [0, 0, -0.1]),
+r: [-Math.PI / 2, 0, 0],
+s: 1.5
+});
+}
+SEG.push(b);
+}
+const patte = (k, av, s, boule) => {
+const b = K.make(540 + k * 2 + (s > 0 ? 1 : 0)),
+r = RAY[k],
+A = vAdd(J[k - 1], [s * r * 0.62, -r * 0.42, -L * 0.5]),
+f = av ? 1 : -1,
+G = vAdd(A, [s * 0.36, -0.3, f * 0.2]),
+P = vAdd(G, [s * 0.1, -0.3 + (boule ? 0.22 : 0), f * 0.3 + (boule ? 0.18 : 0)]);
+b.add(K.tube(K.curve([A, vAdd(A, [s * 0.18, -0.1, f * 0.08]), G], 6), [0.3, 0.26, 0.2], nb(8)), {
+c: C.vert,
+...doux
+});
+b.add(K.tube(K.curve([G, vAdd(G, [s * 0.06, -0.16, f * 0.15]), P], 6), [0.19, 0.17, 0.15], nb(8)), {
+c: C.creme,
+...doux
+});
+poser(
+b,
+lame(
+plan(
+G,
+[0, 0, -f],
+[0, 1, 0],
+[
+[-0.12, 0.1],
+[0.3, 0.32],
+[0.2, 0.08],
+[0.5, 0.05],
+[0.15, -0.12]
+]
+),
+[0.07, 0, 0.04, 0, 0.07],
+vAdd(G, [0, 0.04, -f * 0.1]),
+0.07,
+[1, 0, 0],
+{ f: 0.2, garde: [1, 3], lisse: true }
+),
+{ c: C.flamme, c2: C.flammeH, ...doux }
+);
+b.add(K.sph(0.19, nb(8), nb(6)), {
+p: P,
+s: [1.1, 0.8, 1.2],
+c: C.creme,
+...doux
+});
+for (const a of [-0.55, 0, 0.55]) {
+const d = vN([s * 0.25 + Math.sin(a) * 0.9, boule ? 0.35 : -0.55, f * Math.cos(a) * 0.9]),
+q1 = vAdd(P, vSc(d, 0.15)),
+q2 = vAdd(q1, vAdd(vSc(d, 0.17), [0, boule ? 0.12 : -0.08, 0]));
+b.add(K.tube([q1, q2], [0.08, 0.065], nb(6)), { c: C.creme, ...doux });
+const dg = vN(vSub(q2, q1)),
+cr = [0, boule ? 0.05 : -0.07, 0];
+b.add(K.tube([q2, vAdd(q2, vSc(dg, 0.12)), vAdd(vAdd(q2, vSc(dg, 0.22)), cr)], [0.065, 0.045, 0], nb(5)), {
+c: C.noir,
+jit: 0,
+flat: !v2
+});
+}
+if (boule) {
+const Bo = vAdd(P, [s * 0.05, 0.34, f * 0.18]);
+b.add(K.sph(0.22, 10, 8), { p: Bo, c: C.noir, ch: 's', ...doux });
+const vers = vN([s * 0.6, 0.1, f * 0.8]),
+U = vN(vX([0, 1, 0], vers)),
+V = vX(vers, U),
+M = vAdd(Bo, vSc(vers, 0.21));
+for (const a of [0, 2.09, 4.19])
+b.add(K.sph(0.055, 6, 4), {
+p: vAdd(M, vAdd(vSc(U, Math.sin(a) * 0.065), vSc(V, Math.cos(a) * 0.065 + 0.02))),
+s: [1, 1, 0.5],
+c: C.trefle,
+ch: 'g',
+...doux
+});
+b.add(K.box(0.025, 0.09, 0.02), {
+p: vAdd(M, vSc(V, -0.07)),
+c: C.trefle,
+ch: 'g',
+jit: 0
+});
+}
+return { b, pivot: A };
+};
+const patteV2 = (k, av, s) => {
+const b = K.make(540 + k * 2 + (s > 0 ? 1 : 0)),
+r = RAY[k],
+f = av ? 1 : -1,
+A = vAdd(J[k - 1], [s * r * 0.62, -r * 0.42, -L * 0.5]),
+G = vAdd(A, [s * 0.22, -0.9, -f * 0.12]),
+P = vAdd(G, [s * 0.04, -0.12, f * 0.72]),
+Tv = [],
+Tt = [],
+Tp = [];
+const membre = (P0, P1, r0, r1, cd, AM, rangs) => {
+const lg = Math.hypot(...vSub(P1, P0)),
+d = vSc(vSub(P1, P0), 1 / lg),
+c0 = vN(vSub(cd, vSc(d, vDot(cd, d)))),
+e2 = vX(d, c0),
+rad = a => vAdd(vSc(c0, Math.cos(a)), vSc(e2, Math.sin(a))),
+Sm = (a, u, h) => vAdd(vAdd(P0, vSc(d, u * lg)), vSc(rad(a), r0 + (r1 - r0) * u + h));
+b.add(K.tube([P0, P1], [r0, r1], nb(8)), { c: C.peche, ...doux });
+const na = 10,
+nu = 4;
+for (let i = 0; i < na; i++)
+for (let j = 0; j < nu; j++) {
+const a0 = -AM - 0.05 + ((2 * AM + 0.1) * i) / na,
+a1 = -AM - 0.05 + ((2 * AM + 0.1) * (i + 1)) / na,
+u0 = j / nu,
+u1 = (j + 1) / nu,
+p = [Sm(a0, u0, 0.004), Sm(a1, u0, 0.004), Sm(a1, u1, 0.004), Sm(a0, u1, 0.004)],
+n = rad((a0 + a1) / 2);
+Tp.push([p[0], p[1], p[2], n], [p[0], p[2], p[3], n]);
+}
+for (let i = 0; i < rangs; i++) {
+const u0 = (i - 0.3) / rangs,
+ub = Math.min(1.04, u0 + 1.45 / rangs),
+uc = u0 + (ub - u0) * 0.3,
+rm = r0 + (r1 - r0) * uc,
+n = Math.max(3, Math.round((2 * AM * rm) / 0.13)),
+da = (2 * AM) / n,
+dec = i % 2 ? 0.5 : 0;
+for (let j = 0; j < n - (dec ? 1 : 0); j++) {
+const a = -AM + (j + 0.5 + dec) * da,
+ha = da * 0.6,
+lev = u => 0.006 + 0.022 * Math.min(1, Math.max(0, (u - u0) / (ub - u0))),
+Q = [
+[a - ha * 0.9, u0],
+[a + ha * 0.9, u0]
+];
+for (let t = 0; t <= 4; t++) {
+const th = (t / 4) * Math.PI;
+Q.push([a + ha * Math.cos(th), uc + (ub - uc) * Math.sin(th)]);
+}
+const H = Q.map(q => Sm(q[0], q[1], lev(q[1]))),
+B = Q.map(q => Sm(q[0], q[1], -0.005)),
+um = (u0 + ub) / 2,
+c = Sm(a, um, lev(um) + 0.005),
+dehors = rad(a),
+I = H.map((p, q) => (q < 2 ? p : vAdd(p, vSc(vN(vSub(c, p)), 0.016))));
+for (let q = 0; q < Q.length; q++) {
+const q2 = (q + 1) % Q.length;
+Tv.push([c, I[q], I[q2], dehors]);
+if (q >= 2 && q2 >= 2)
+Tt.push(
+[H[q], H[q2], I[q2], dehors],
+[H[q], I[q2], I[q], dehors],
+[H[q], H[q2], B[q2], vSub(moy([H[q], H[q2]]), c)],
+[H[q], B[q2], B[q], vSub(moy([H[q], H[q2]]), c)]
+);
+}
+}
+}
+};
+membre(A, G, 0.2, 0.16, [s * 0.7, 0, -f], 1.75, 8);
+membre(G, P, 0.15, 0.12, [s * 0.6, -1, 0], 1.75, 6);
+poser(b, [A, forme(A, Tp, true)], { c: C.peau, ...doux });
+poser(b, [A, forme(A, Tv, true)], { c: C.vert, ...doux });
+poser(b, [A, forme(A, Tt, true)], { c: C.trait, ...doux });
+b.add(K.sph(0.16, nb(8), nb(6)), { p: G, c: C.peche, ...doux });
+{
+const dp = vN([s * 0.25, -0.35, -f]),
+u = vN(vX(dp, [0, 1, 0])),
+v = vX(u, dp),
+base = vSub(G, vSc(dp, 0.02)),
+bout = vAdd(G, vSc(dp, 0.38)),
+Tc = [],
+nc = 8;
+for (let i = 0; i < nc; i++) {
+const a0 = (i / nc) * Math.PI * 2,
+a1 = ((i + 1) / nc) * Math.PI * 2,
+pa = vAdd(base, vAdd(vSc(u, Math.cos(a0) * 0.14), vSc(v, Math.sin(a0) * 0.14))),
+pb = vAdd(base, vAdd(vSc(u, Math.cos(a1) * 0.14), vSc(v, Math.sin(a1) * 0.14)));
+Tc.push([pa, pb, bout, vSub(moy([pa, pb]), base)]);
+}
+poser(b, [G, forme(G, Tc, true)], { c: C.vert, ...doux });
+}
+const dF = vN(vSub(P, G)),
+M0 = vAdd(P, vSc(dF, 0.02)),
+M1 = vAdd(P, vSc(dF, 0.2)),
+cote = vN(vX([0, 1, 0], dF)),
+bas = vN(vX(dF, cote));
+b.add(K.tube([M0, M1], [0.14, 0.13], nb(8)), { c: C.creme, ...doux });
+for (const q of [M0, M1]) b.add(K.sph(q === M0 ? 0.14 : 0.13, nb(8), nb(6)), { p: q, c: C.creme, ...doux });
+for (const a of [-1, 0, 1]) {
+const q0 = vAdd(M1, vAdd(vSc(cote, a * 0.085), vSc(bas, -0.02))),
+q1 = vAdd(q0, vAdd(vSc(dF, 0.13), vSc(bas, 0.03))),
+q2 = vAdd(q1, vAdd(vSc(dF, 0.04), vSc(bas, 0.12)));
+b.add(K.tube(K.curve([q0, q1, q2], 4), [0.06, 0.055, 0.05], nb(6)), { c: C.creme, ...doux });
+b.add(K.sph(0.055, nb(6), nb(4)), { p: q1, c: C.creme, ...doux });
+const dg = vN(vSub(q2, q1));
+b.add(
+K.tube([q2, vAdd(q2, vSc(dg, 0.09)), vAdd(vAdd(q2, vSc(dg, 0.15)), vSc(dF, -0.06))], [0.05, 0.035, 0], nb(5)),
+{
+c: C.noir,
+...doux
+}
+);
+}
+const Fr = [
+[0, 0],
+[0.08, 0.15],
+[0.32, 0.2],
+[0.58, 0.17],
+[0.7, 0.27],
+[0.76, 0.16],
+[1.05, 0.15],
+[1.6, 0.3],
+[1.12, 0.05],
+[1.38, -0.13],
+[0.98, -0.08],
+[0.78, -0.17],
+[0.66, -0.07],
+[0.34, -0.11],
+[0.08, -0.12]
+],
+Er = [0.1, 0.08, 0.07, 0.05, 0, 0.05, 0.05, 0, 0.04, 0, 0.04, 0, 0.05, 0.07, 0.08],
+Ur = vN([s * 0.2, -0.06, -1]),
+Vr = vN(vSub([0, 1, 0], vSc(Ur, Ur[1]))),
+Nr = vSc(vN(vX(Ur, Vr)), 1),
+pied = vAdd(J[k - 1], [s * (r + 0.12), -r * 0.3, -L * 0.5 + 0.25]),
+axeR = u => (u < 1.05 ? 0.03 : 0.03 + (u - 1.05) * 0.1);
+for (const q of [
+[1, 1, C.bord],
+[0.62, 1.6, C.bleu]
+]) {
+const Pr = Fr.map(e => vAdd(pied, vAdd(vSc(Ur, e[0]), vSc(Vr, axeR(e[0]) + (e[1] - axeR(e[0])) * q[0]))));
+poser(
+b,
+lame(
+Pr,
+Er.map(e => e * q[1] * 0.6),
+vAdd(pied, vAdd(vSc(Ur, 0.5), vSc(Vr, 0.03))),
+0.06 * q[1],
+Nr,
+{ f: 0.2, garde: [4, 7, 9, 11], lisse: true }
+),
+{ c: q[2], ...doux }
+);
+}
+return { b, pivot: A };
+};
+parts.push(
+vol
+? {
+name: 'tete',
+b: TE,
+pivot: [0, O[1], 0],
+anim: [
+{ k: 'rot', axis: 'y', spin: true, sp: vol.sp },
+{ k: 'pos', axis: 'y', amp: 0.8, sp: 0.7 }
+]
+}
+: {
+name: 'tete',
+b: TE,
+pivot: J[0],
+anim: [
+{ k: 'pos', axis: 'y', amp: 0.16, sp: 1.2 },
+{ k: 'rot', axis: 'y', amp: 0.06, sp: w, ph: DPH }
+]
+},
+...(v2
+? [
+{
+name: 'machoire',
+b: MA,
+parent: 'tete',
+pivot: CH,
+anim: [{ k: 'rot', axis: 'x', amp: 0.01, sp: 1.6 }]
+},
+{
+name: 'joues',
+b: JO,
+parent: 'tete',
+pivot: T([0, -0.05, 0.3]),
+anim: [
+{ k: 'scl', axis: 'z', amp: 0.09, sp: 5.5 },
+{ k: 'scl', axis: 'y', amp: 0.06, sp: 4.1, ph: 1 }
+]
+}
+]
+: [
+{
+name: 'machoire',
+b: MA,
+parent: 'tete',
+pivot: CH,
+anim: [{ k: 'rot', axis: 'x', amp: 0.07, sp: 1.6 }]
+},
+{
+name: 'moustaches',
+b: MO,
+parent: 'tete',
+pivot: T([0, 0.12, 1.86]),
+anim: [{ k: 'rot', axis: 'x', amp: 0.12, sp: 2.1 }]
+}
+])
+);
+CRIN.forEach((m, n) => {
+const phi = n * 2.1;
+meche(m, 520 + n * 4, C.bleu, C.bord).forEach((q, j) =>
+parts.push({
+name: 'meche' + (n + 1) + '_' + (j + 1),
+b: q.b,
+parent: j ? 'meche' + (n + 1) + '_' + j : 'tete',
+pivot: q.pivot,
+anim: [
+{ k: 'rot', axis: 'y', amp: [0.07, 0.1, 0.13][j], sp: 3.4 + 0.37 * (n % 3), ph: phi - 1.1 * j },
+{ k: 'rot', axis: 'x', amp: [0.05, 0.07, 0.1][j], sp: 2.6 + 0.29 * (n % 4), ph: 1.3 * phi - 1.0 * j }
+]
+})
+);
+});
+for (let k = 1; k <= N; k++) {
+const amp = AY * (0.55 + (0.45 * k) / N);
+parts.push({
+name: 'anneau' + k,
+b: SEG[k - 1],
+parent: k === 1 ? 'tete' : 'anneau' + (k - 1),
+pivot: J[k - 1],
+anim: [
+{ k: 'rot', axis: 'y', amp, sp: w, ph: -k * DPH },
+{ k: 'rot', axis: 'x', amp: AX, sp: w * 0.5, ph: -k * DPH * 0.5 }
+]
+});
+}
+parts.push({
+name: 'flammeQueue',
+b: FQ,
+parent: 'anneau' + N,
+pivot: J[N],
+anim: [
+{ k: 'scl', axis: 'z', amp: 0.18, sp: 9 },
+{ k: 'scl', axis: 'x', amp: 0.1, sp: 7, ph: 1 }
+]
+});
+for (const q of [
+[2, true, 1, 'patteAvG', false],
+[2, true, -1, 'patteAvD', true],
+[10, false, 1, 'patteArG', false],
+[10, false, -1, 'patteArD', false]
+].filter(q => !v2 || q[1])) {
+const p = v2 ? patteV2(q[0], q[1], q[2]) : patte(q[0], q[1], q[2], q[4]);
+parts.push({
+name: q[3],
+b: p.b,
+parent: 'anneau' + q[0],
+pivot: p.pivot,
+anim: [
+{
+k: 'rot',
+axis: 'x',
+amp: 0.22,
+sp: 1.8,
+ph: q[2] > 0 ? 0 : Math.PI
+}
+]
+});
+}
+return parts;
+};
+MODELS['cel.dragon'] = () => ({
+parts: dragon([0, 0, 0], null, true),
+bake: {},
+scale: 1
+});
+}
 const WPHOTO={fusil:'data:image/png;base64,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',pistolet:'data:image/png;base64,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',assaut:'data:image/png;base64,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',sniper:'data:image/png;base64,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',pompe:'data:image/png;base64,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',lance:'data:image/png;base64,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'};
 const HPHOTO = {
 braise_feu:
@@ -27667,6 +29357,17 @@ if (t < 0) return -1;
 const y = o[1] + d[1] * t;
 return y < y0 - 0.05 || y > y0 + h ? -1 : t;
 }
+function cbCible(o, d, g) {
+if (g.k !== 'dra') return cbCyl(o, d, g.x, g.z, g.y, g.h, g.r);
+const dx = o[0] - g.x,
+dy = o[1] - g.y - g.r,
+dz = o[2] - g.z,
+b = dx * d[0] + dy * d[1] + dz * d[2],
+D = b * b - (dx * dx + dy * dy + dz * dz - g.r * g.r);
+if (D < 0) return -1;
+const t = -b - Math.sqrt(D);
+return t < 0 ? -1 : t;
+}
 function cbRay(o, d, R, cibles) {
 let tb = R,
 kind = 'vide';
@@ -27704,7 +29405,7 @@ kind = 'obs';
 }
 const hits = [];
 for (const g of cibles || []) {
-const t = cbCyl(o, d, g.x, g.z, g.y, g.h, g.r);
+const t = cbCible(o, d, g);
 if (t >= 0 && t < tb) hits.push({ t, g });
 }
 hits.sort((a, b) => a.t - b.t);
@@ -27729,7 +29430,7 @@ return m;
 function cbDir(o, cibles) {
 const c = Math.cos(LB.pitch),
 d = [-Math.sin(LB.yaw) * c, Math.sin(LB.pitch), -Math.cos(LB.yaw) * c];
-for (const g of cibles) if (cbCyl(o, d, g.x, g.z, g.y, g.h, g.r) >= 0) return d;
+for (const g of cibles) if (cbCible(o, d, g) >= 0) return d;
 let best = 0.9925,
 out = d;
 for (const g of cibles) {
@@ -27771,6 +29472,8 @@ return [o[0] + d[0] * 0.8 + rx * 0.17, o[1] + d[1] * 0.8 - 0.15, o[2] + d[2] * 0
 function cbHurt(g, dmg, el, o) {
 o = o || {};
 if (g.k === 'man') cbHurtMan(g.ref, dmg, el, o, g.y + g.h * 0.8);
+else if (g.k === 'dra')
+drgHurt(g, dmg, el, o);
 else cbHurtPl(g, dmg, el, o);
 cbTouche(g, dmg, o);
 }
@@ -27866,6 +29569,7 @@ return n;
 function cbTete(o, d, h) {
 const g = h.g,
 a = d[0] * d[0] + d[2] * d[2];
+if (g.k === 'dra') return g.tete > 0;
 if (a < 1e-9 || !(g.tete > 0)) return false;
 const t = Math.min(h.t + 2 * g.r, Math.max(h.t, -((o[0] - g.x) * d[0] + (o[2] - g.z) * d[2]) / a)),
 y = o[1] + d[1] * t - g.y;
@@ -27883,7 +29587,8 @@ const m = cbMods(),
 el = wEl(w),
 he = elH(tHero),
 has = x => el === x || he === x,
-cib = cbTargets(),
+cibS = cbTargets(),
+cib = cibS.concat(drgCibles()),
 o = cbEye(),
 d0 = cbDir(o, cib),
 R = 51 * (1 + (m.hLife || 0)),
@@ -27899,7 +29604,7 @@ SND.play('shot', w);
 const mz = cbMuzzle(o, d0);
 cbFlash(mz[0], mz[1], mz[2], flame ? 0.9 : 1.1, el);
 if (flame) {
-cbFlameTick(o, d0, R, m, el, dmg0, cib);
+cbFlameTick(o, d0, R, m, el, dmg0, cibS);
 return;
 }
 const rx = Math.cos(LB.yaw),
@@ -27936,7 +29641,7 @@ tete = cbTete(o, d, h),
 dmT = dm * (tete ? (w === 'sniper' ? TETE_SNIPER : TETE_MULT) : 1),
 kn = 0.18 + Math.min(0.9, dmT * 0.02) + (el === 'terre' ? (m.eKnock || 0) * 0.3 : 0);
 cbHurt(h.g, dmT, el, { crit, tete, kx: d[0] * kn, kz: d[2] * kn });
-cbPassifs(h.g, dmT, el, has, m, cib);
+if (h.g.k !== 'dra') cbPassifs(h.g, dmT, el, has, m, cibS);
 if (--left <= 0) {
 tEnd = h.t;
 stop = true;
@@ -28052,7 +29757,7 @@ LB.tool === 'arme' &&
 ath.visee &&
 !WT[tWeap].scope &&
 CB.cd <= 0 &&
-cbOnTarget(cbEye(), cbTargets())
+cbOnTarget(cbEye(), cbTargets().concat(drgCibles()))
 )
 cbFire(false);
 const kd = Math.exp(-dt * 6);
@@ -28972,6 +30677,218 @@ S.fresh = false;
 function cbNetOubli(peer) {
 delete CB.seen[peer];
 }
+const DRG = {
+g: null,
+sc: 2,
+v: 14,
+vague: 0.45,
+ri: 0,
+P: null,
+T: null,
+n: 0,
+ds: 1,
+per: 0,
+s: 0,
+cib: [],
+fr: 0,
+nb: 0
+};
+const drgOn = () => !window.__nodragon;
+function drgSol(x, z) {
+let h = hAt(x, z);
+for (let i = 0; i < 4; i++) h = Math.max(h, hAt(x + (i < 2 ? (i ? 6 : -6) : 0), z + (i < 2 ? 0 : i > 2 ? 6 : -6)));
+return h;
+}
+function drgBalises() {
+const zc = -88,
+pol = (a, r) => [Math.sin((a * Math.PI) / 180) * r, Math.cos((a * Math.PI) / 180) * r],
+B = [
+[-152, 84, 40],
+[-135, 80, 34],
+[-112, 82, 22],
+[-92, 84, 14],
+[-72, 84, 13],
+[-52, 82, 24],
+[-30, 78, 40],
+[-5, 76, 48],
+[18, 56, 46]
+].map(q => {
+const c = pol(q[0], q[1]);
+return [c[0], drgSol(c[0], c[1]) + q[2], c[1]];
+});
+for (const q of [
+[8, 42, 28],
+[5, 42, 0],
+[9, 42, -26],
+[12.5, 40, -48],
+[14.5, 38, -62],
+[15, 36, -75]
+])
+B.push([q[0], drgSol(q[0], q[2]) + q[1], q[2]]);
+let sol = 0;
+for (let i = 0; i < 12; i++) sol = Math.max(sol, drgSol(15 * Math.cos(i * 0.5236), zc - 15 * Math.sin(i * 0.5236)));
+for (let i = 0; i <= 15; i++) {
+const b = (i * 30 * Math.PI) / 180;
+B.push([15 * Math.cos(b), sol + 36 + i * 1.7, zc - 15 * Math.sin(b)]);
+}
+B.push([-9, sol + 61, zc - 13.5], [-22, sol + 56, zc - 5]);
+return B;
+}
+function drgChemin() {
+const B = drgBalises(),
+nb = B.length,
+cr = (a, b, c, d, u) =>
+0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u),
+D = [];
+for (let i = 0; i < nb; i++) {
+const a = B[(i + nb - 1) % nb],
+b = B[i],
+c = B[(i + 1) % nb],
+d = B[(i + 2) % nb];
+for (let j = 0; j < 24; j++) {
+const u = j / 24;
+D.push([cr(a[0], b[0], c[0], d[0], u), cr(a[1], b[1], c[1], d[1], u), cr(a[2], b[2], c[2], d[2], u)]);
+}
+}
+const N = D.length,
+bas = (q, m) => drgSol(q[0], q[2]) + (Math.hypot(q[0], q[2]) < 76 ? 38 : 11) - m,
+lisse = w => {
+const Y = D.map(q => q[1]);
+for (let i = 0; i < N; i++) {
+let t = 0;
+for (let j = -w; j <= w; j++) t += Y[(i + j + N) % N];
+D[i][1] = t / (2 * w + 1);
+}
+};
+for (const q of D) q[1] = Math.max(q[1], bas(q, 0));
+lisse(7);
+for (const q of D) q[1] = Math.max(q[1], bas(q, 2));
+lisse(3);
+const cum = [0];
+for (let i = 0; i < D.length; i++) {
+const p = D[i],
+q = D[(i + 1) % D.length];
+cum.push(cum[i] + Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]));
+}
+const tot = cum[D.length],
+n = Math.round(tot),
+ds = tot / n,
+P = new Float32Array(n * 3);
+for (let i = 0, k = 0; i < n; i++) {
+const s = i * ds;
+while (cum[k + 1] < s) k++;
+const f = (s - cum[k]) / (cum[k + 1] - cum[k] || 1),
+p = D[k],
+q = D[(k + 1) % D.length];
+P[i * 3] = p[0] + (q[0] - p[0]) * f;
+P[i * 3 + 1] = p[1] + (q[1] - p[1]) * f;
+P[i * 3 + 2] = p[2] + (q[2] - p[2]) * f;
+}
+const T = new Float32Array(n + 1);
+for (let i = 0; i < n; i++) {
+const a = ((i + n - 2) % n) * 3,
+b = ((i + 2) % n) * 3,
+ty = (P[b + 1] - P[a + 1]) / (4 * ds);
+T[i + 1] = T[i] + ds / (DRG.v * Math.max(0.7, Math.min(1.5, 1 - 0.6 * ty)));
+}
+Object.assign(DRG, { ri: RI, P, T, n, ds, per: T[n] });
+}
+function drgPt(s) {
+const n = DRG.n,
+P = DRG.P,
+u = (((s / DRG.ds) % n) + n) % n,
+i = Math.floor(u),
+f = u - i,
+a = i * 3,
+b = ((i + 1) % n) * 3;
+return [P[a] + (P[b] - P[a]) * f, P[a + 1] + (P[b + 1] - P[a + 1]) * f, P[a + 2] + (P[b + 2] - P[a + 2]) * f];
+}
+function drgArc(t) {
+const T = DRG.T,
+u = ((t % DRG.per) + DRG.per) % DRG.per;
+let a = 0,
+b = DRG.n;
+while (b - a > 1) {
+const m = (a + b) >> 1;
+if (T[m] <= u) a = m;
+else b = m;
+}
+return (a + (u - T[a]) / (T[a + 1] - T[a] || 1)) * DRG.ds;
+}
+function drgRep(s) {
+const p = drgPt(s - 1.5),
+q = drgPt(s + 1.5),
+l = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) || 1,
+ty = (q[1] - p[1]) / l,
+la = Math.atan2(q[0] - p[0], q[2] - p[2]),
+ta = -Math.asin(Math.max(-1, Math.min(1, ty))),
+c = Math.cos(la),
+sn = Math.sin(la),
+ct = Math.cos(ta),
+st = Math.sin(ta);
+return { la, ta, m: [c, sn * st, sn * ct, 0, ct, -st, -sn, c * st, c * ct] };
+}
+function drgFaire() {
+const g = (DRG.g = mdlOf('cel.dragon', {}, 'ciel', { cast: false, recv: false }));
+g.scale.setScalar(DRG.sc);
+g.rotation.order = 'YXZ';
+lob.add(g);
+}
+function drgTick() {
+if (!drgOn()) {
+if (DRG.g) DRG.g.visible = false;
+DRG.cib.length = 0;
+return;
+}
+if (!DRG.g) drgFaire();
+if (DRG.ri !== RI || !DRG.P) drgChemin();
+const g = DRG.g,
+now = window.__drgT !== undefined ? window.__drgT : Date.now() / 1000,
+s = (DRG.s = drgArc(now)),
+l = 0.95 * DRG.sc,
+nd = g.userData.nodes,
+fr = Math.max(0, 1 - (performance.now() - DRG.fr) / 450);
+g.visible = true;
+K.pose(g, (now % 3600) * 1.33, 0, 1 + 0.7 * fr);
+const p = drgPt(s),
+R0 = drgRep(s + 2 * DRG.sc);
+g.position.set(p[0], p[1], p[2]);
+g.rotation.set(R0.ta, R0.la, 0);
+let A = R0.m;
+for (let k = 1; k <= 16; k++) {
+const q = nd['anneau' + k];
+if (!q) break;
+const B = drgRep(s - (k - 0.5) * l).m,
+m02 = A[0] * B[2] + A[3] * B[5] + A[6] * B[8],
+m12 = A[1] * B[2] + A[4] * B[5] + A[7] * B[8],
+m22 = A[2] * B[2] + A[5] * B[5] + A[8] * B[8],
+m00 = A[0] * B[0] + A[3] * B[3] + A[6] * B[6],
+m01 = A[0] * B[1] + A[3] * B[4] + A[6] * B[7];
+q.rotation.x = q.rotation.x * DRG.vague + Math.atan2(-m12, m22);
+q.rotation.y = q.rotation.y * DRG.vague + Math.asin(Math.max(-1, Math.min(1, m02)));
+q.rotation.z = Math.atan2(-m01, m00);
+A = B;
+}
+const C = DRG.cib;
+C.length = 0;
+const t = drgPt(s + 1.7 * DRG.sc),
+rt = 1.3 * DRG.sc;
+C.push({ k: 'dra', ref: DRG, id: '', x: t[0], y: t[1] - rt, z: t[2], r: rt, h: 2 * rt, tete: 0.01 });
+for (let k = 2; k <= 16; k += 2) {
+const q = nd['anneau' + k],
+e = q && q.matrixWorld && q.matrixWorld.elements,
+vu = e && e[15] === 1 && Math.hypot(e[12] - p[0], e[13] - p[1], e[14] - p[2]) < 20 * DRG.sc,
+c = vu ? [e[12], e[13], e[14]] : drgPt(s - (k - 1) * l),
+r = (1.15 - 0.025 * k) * DRG.sc;
+C.push({ k: 'dra', ref: DRG, id: '', x: c[0], y: c[1] - r, z: c[2], r, h: 2 * r, tete: 0 });
+}
+}
+const drgCibles = () => (drgOn() && DRG.g ? DRG.cib : []);
+function drgHurt(g, dmg, el, o) {
+cbBurst(g.x, g.y + g.h * 0.5, g.z, el, o && o.crit ? 8 : 5, 0.9);
+DRG.fr = performance.now();
+DRG.nb++;
+}
 const ldev = { fast: false, clip: false };
 function ldevDraw() {
 const B = (id, txt, on) => `<button class="dv${on ? ' on' : ''}" data-a="${id}">${txt}</button>`,
@@ -29417,7 +31334,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V17.4', secret: devSecret }
+version: { texte: 'V17.5', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -31777,6 +33694,7 @@ payTick(dt, t);
 lskyU.t.value = t;
 lcldU.t.value = t;
 for (const g of llive) K.pose(g, t, 0, 1);
+drgTick();
 for (const g of vilV.values()) {
 const u = g.userData;
 if (u.hv && u.hv.visible) u.hv.position.y = u.hvY + Math.sin(t * 2.4 + g.position.x) * 0.18;
