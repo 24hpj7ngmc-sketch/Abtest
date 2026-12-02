@@ -1604,6 +1604,184 @@
       return { b, pivot: A };
     };
 
+    // ===== tête 2 : les pattes d'après son dessin du 02/12 (dessin/images/divers/dragon-feu-tete2-pattes.jpg ; la patte de
+    // gauche au premier plan, la droite pareille en miroir, sans la boule au trèfle). Le bras descend de l'épaule ; au
+    // coude, une pointe vers l'arrière ; l'avant-bras repart vers l'avant (vers la tête ; vers la queue pour les pattes
+    // arrière) ; une main claire refermée, trois doigts aux griffes noires. Écailles de poisson vertes sur le dehors et le
+    // derrière du bras (le dessous de l'avant-bras), pêche sur le devant et le dedans. À l'épaule, une grande flamme bleue
+    // bordée d'orange qui file vers l'arrière le long du corps.
+    const patteV2 = (k, av, s) => {
+      const b = K.make(540 + k * 2 + (s > 0 ? 1 : 0)),
+        r = RAY[k],
+        f = av ? 1 : -1,
+        A = vAdd(J[k - 1], [s * r * 0.62, -r * 0.42, -L * 0.5]),
+        G = vAdd(A, [s * 0.22, -0.9, -f * 0.12]), // le coude
+        P = vAdd(G, [s * 0.04, -0.12, f * 0.72]), // le poignet
+        Tv = [],
+        Tt = [],
+        Tp = [];
+      // un morceau de membre de P0 à P1, rayons r0 → r1 ; ses écailles centrées sur la direction « dehors » cd, sur
+      // ±AM radians ; rangs : nombre de rangées
+      const membre = (P0, P1, r0, r1, cd, AM, rangs) => {
+        const lg = Math.hypot(...vSub(P1, P0)),
+          d = vSc(vSub(P1, P0), 1 / lg),
+          c0 = vN(vSub(cd, vSc(d, vDot(cd, d)))),
+          e2 = vX(d, c0),
+          rad = a => vAdd(vSc(c0, Math.cos(a)), vSc(e2, Math.sin(a))),
+          Sm = (a, u, h) => vAdd(vAdd(P0, vSc(d, u * lg)), vSc(rad(a), r0 + (r1 - r0) * u + h));
+        // la chair pêche (tout le tour)
+        b.add(K.tube([P0, P1], [r0, r1], nb(8)), { c: C.peche, ...doux });
+        // la peau sombre sous les écailles (on la voit entre elles, comme sur le corps)
+        const na = 10,
+          nu = 4;
+        for (let i = 0; i < na; i++)
+          for (let j = 0; j < nu; j++) {
+            const a0 = -AM - 0.05 + ((2 * AM + 0.1) * i) / na,
+              a1 = -AM - 0.05 + ((2 * AM + 0.1) * (i + 1)) / na,
+              u0 = j / nu,
+              u1 = (j + 1) / nu,
+              p = [Sm(a0, u0, 0.004), Sm(a1, u0, 0.004), Sm(a1, u1, 0.004), Sm(a0, u1, 0.004)],
+              n = rad((a0 + a1) / 2);
+            Tp.push([p[0], p[1], p[2], n], [p[0], p[2], p[3], n]);
+          }
+        // les écailles : rangées du haut du membre vers le bout, le bord rond vers le bout (chaque rangée couvre le pied
+        // de la suivante), décalées d'une demi-écaille
+        for (let i = 0; i < rangs; i++) {
+          const u0 = (i - 0.3) / rangs,
+            ub = Math.min(1.04, u0 + 1.45 / rangs),
+            uc = u0 + (ub - u0) * 0.3,
+            rm = r0 + (r1 - r0) * uc,
+            n = Math.max(3, Math.round((2 * AM * rm) / 0.13)),
+            da = (2 * AM) / n,
+            dec = i % 2 ? 0.5 : 0;
+          for (let j = 0; j < n - (dec ? 1 : 0); j++) {
+            const a = -AM + (j + 0.5 + dec) * da,
+              ha = da * 0.6,
+              lev = u => 0.006 + 0.022 * Math.min(1, Math.max(0, (u - u0) / (ub - u0))),
+              Q = [
+                [a - ha * 0.9, u0],
+                [a + ha * 0.9, u0]
+              ];
+            for (let t = 0; t <= 4; t++) {
+              const th = (t / 4) * Math.PI;
+              Q.push([a + ha * Math.cos(th), uc + (ub - uc) * Math.sin(th)]);
+            }
+            const H = Q.map(q => Sm(q[0], q[1], lev(q[1]))),
+              B = Q.map(q => Sm(q[0], q[1], -0.005)),
+              um = (u0 + ub) / 2,
+              c = Sm(a, um, lev(um) + 0.005),
+              dehors = rad(a),
+              I = H.map((p, q) => (q < 2 ? p : vAdd(p, vSc(vN(vSub(c, p)), 0.016))));
+            for (let q = 0; q < Q.length; q++) {
+              const q2 = (q + 1) % Q.length;
+              Tv.push([c, I[q], I[q2], dehors]);
+              if (q >= 2 && q2 >= 2)
+                Tt.push(
+                  [H[q], H[q2], I[q2], dehors],
+                  [H[q], I[q2], I[q], dehors],
+                  [H[q], H[q2], B[q2], vSub(moy([H[q], H[q2]]), c)],
+                  [H[q], B[q2], B[q], vSub(moy([H[q], H[q2]]), c)]
+                );
+            }
+          }
+        }
+      };
+      // le bras (les écailles derrière et dehors) et l'avant-bras (dessous et dehors)
+      membre(A, G, 0.2, 0.16, [s * 0.7, 0, -f], 1.75, 8);
+      membre(G, P, 0.15, 0.12, [s * 0.6, -1, 0], 1.75, 6);
+      poser(b, [A, forme(A, Tp, true)], { c: C.peau, ...doux });
+      poser(b, [A, forme(A, Tv, true)], { c: C.vert, ...doux });
+      poser(b, [A, forme(A, Tt, true)], { c: C.trait, ...doux });
+      // le coude : une boule pêche, et la pointe verte vers l'arrière
+      b.add(K.sph(0.16, nb(8), nb(6)), { p: G, c: C.peche, ...doux });
+      {
+        const dp = vN([s * 0.25, -0.35, -f]),
+          u = vN(vX(dp, [0, 1, 0])),
+          v = vX(u, dp),
+          base = vSub(G, vSc(dp, 0.02)),
+          bout = vAdd(G, vSc(dp, 0.38)),
+          Tc = [],
+          nc = 8;
+        for (let i = 0; i < nc; i++) {
+          const a0 = (i / nc) * Math.PI * 2,
+            a1 = ((i + 1) / nc) * Math.PI * 2,
+            pa = vAdd(base, vAdd(vSc(u, Math.cos(a0) * 0.14), vSc(v, Math.sin(a0) * 0.14))),
+            pb = vAdd(base, vAdd(vSc(u, Math.cos(a1) * 0.14), vSc(v, Math.sin(a1) * 0.14)));
+          Tc.push([pa, pb, bout, vSub(moy([pa, pb]), base)]);
+        }
+        poser(b, [G, forme(G, Tc, true)], { c: C.vert, ...doux });
+      }
+      // la main refermée, dans le prolongement de l'avant-bras (une paume en gélule) ; trois doigts qui sortent devant
+      // et se recourbent vers le bas, une griffe noire au bout de chacun
+      const dF = vN(vSub(P, G)),
+        M0 = vAdd(P, vSc(dF, 0.02)),
+        M1 = vAdd(P, vSc(dF, 0.2)),
+        cote = vN(vX([0, 1, 0], dF)),
+        bas = vN(vX(dF, cote));
+      b.add(K.tube([M0, M1], [0.14, 0.13], nb(8)), { c: C.creme, ...doux });
+      for (const q of [M0, M1]) b.add(K.sph(q === M0 ? 0.14 : 0.13, nb(8), nb(6)), { p: q, c: C.creme, ...doux });
+      for (const a of [-1, 0, 1]) {
+        const q0 = vAdd(M1, vAdd(vSc(cote, a * 0.085), vSc(bas, -0.02))),
+          q1 = vAdd(q0, vAdd(vSc(dF, 0.13), vSc(bas, 0.03))),
+          q2 = vAdd(q1, vAdd(vSc(dF, 0.04), vSc(bas, 0.12)));
+        b.add(K.tube(K.curve([q0, q1, q2], 4), [0.06, 0.055, 0.05], nb(6)), { c: C.creme, ...doux });
+        b.add(K.sph(0.055, nb(6), nb(4)), { p: q1, c: C.creme, ...doux });
+        const dg = vN(vSub(q2, q1));
+        b.add(
+          K.tube([q2, vAdd(q2, vSc(dg, 0.09)), vAdd(vAdd(q2, vSc(dg, 0.15)), vSc(dF, -0.06))], [0.05, 0.035, 0], nb(5)),
+          {
+            c: C.noir,
+            ...doux
+          }
+        );
+      }
+      // la flamme de l'épaule (son dessin) : un long ruban bleu bordé d'orange posé sur le flanc, qui part de devant
+      // l'épaule, file vers l'arrière le long du corps avec de petites pointes sur ses bords, et finit en deux queues (celle
+      // du haut plus longue). [vers l'arrière, vers le haut] en mètres ; E : son épaisseur à chaque point
+      const Fr = [
+          [0, 0],
+          [0.08, 0.15],
+          [0.32, 0.2],
+          [0.58, 0.17],
+          [0.7, 0.27],
+          [0.76, 0.16],
+          [1.05, 0.15],
+          [1.6, 0.3],
+          [1.12, 0.05],
+          [1.38, -0.13],
+          [0.98, -0.08],
+          [0.78, -0.17],
+          [0.66, -0.07],
+          [0.34, -0.11],
+          [0.08, -0.12]
+        ],
+        Er = [0.1, 0.08, 0.07, 0.05, 0, 0.05, 0.05, 0, 0.04, 0, 0.04, 0, 0.05, 0.07, 0.08],
+        Ur = vN([s * 0.2, -0.06, -1]),
+        Vr = vN(vSub([0, 1, 0], vSc(Ur, Ur[1]))),
+        Nr = vSc(vN(vX(Ur, Vr)), 1),
+        pied = vAdd(J[k - 1], [s * (r + 0.12), -r * 0.3, -L * 0.5 + 0.25]),
+        axeR = u => (u < 1.05 ? 0.03 : 0.03 + (u - 1.05) * 0.1);
+      for (const q of [
+        [1, 1, C.bord],
+        [0.62, 1.6, C.bleu]
+      ]) {
+        const Pr = Fr.map(e => vAdd(pied, vAdd(vSc(Ur, e[0]), vSc(Vr, axeR(e[0]) + (e[1] - axeR(e[0])) * q[0]))));
+        poser(
+          b,
+          lame(
+            Pr,
+            Er.map(e => e * q[1] * 0.6),
+            vAdd(pied, vAdd(vSc(Ur, 0.5), vSc(Vr, 0.03))),
+            0.06 * q[1],
+            Nr,
+            { f: 0.2, garde: [4, 7, 9, 11], lisse: true }
+          ),
+          { c: q[2], ...doux }
+        );
+      }
+      return { b, pivot: A };
+    };
+
     // ===== la recette : la tête (racine), sa mâchoire, puis la chaîne des anneaux (chacun pivote sur le précédent)
     parts.push(
       vol
@@ -1707,13 +1885,14 @@
       ]
     });
     // les pattes battent doucement, comme des nageoires (la droite à contretemps de la gauche)
+    // (tête 2 : pas de pattes arrière pour l'instant, à sa demande du 02/12 : « l'arrière n'est pas définitif »)
     for (const q of [
       [2, true, 1, 'patteAvG', false],
       [2, true, -1, 'patteAvD', true],
       [10, false, 1, 'patteArG', false],
       [10, false, -1, 'patteArD', false]
-    ]) {
-      const p = patte(q[0], q[1], q[2], q[4]);
+    ].filter(q => !v2 || q[1])) {
+      const p = v2 ? patteV2(q[0], q[1], q[2]) : patte(q[0], q[1], q[2], q[4]);
       parts.push({
         name: q[3],
         b: p.b,
