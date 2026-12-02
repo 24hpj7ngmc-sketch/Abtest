@@ -3,6 +3,13 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-02 — La mâchoire du dragon tête 2 remonte derrière l'œil (plaque pêche en équerre)
+- **Ce qui a changé** : d'après son dessin de la mâchoire (`dessin/images/divers/dragon-feu-tete2-machoire.jpg`, nouveau), `dragon.feu.v2` a de chaque côté de la tête une plaque couleur pêche en équerre (x de 0,56 à 0,73) : une branche qui monte du bas de la mâchoire jusqu'au-dessus de l'œil, juste derrière lui, et une branche qui repart vers l'arrière au-dessus des flammes des joues et s'arrête net. De face, ce sont deux bandes pêche le long de la tête (comme sur son dessin de face). Pour la laisser voir : les flammes des joues descendent et partent à plat sous la branche du haut ; les mèches basses des côtés de la crinière sortent derrière le bout de la plaque (z −0,6 au lieu de −0,2). Même tête pour le dragon qui vole ; `dragon.feu` ne change pas.
+- **Fichiers** : `dessin/modeles/lobby/dragon.js` (`teteV2` : la plaque, les flammes des joues, le pied des mèches basses), pages fabriquées `dessin/index.html`.
+- **Triangles** : 33 897 (48 de plus).
+- **Captures** : `dragon/machoire-plaque-dessin-avant-apres.png` dans les fichiers du projet (envoyée au dessinateur).
+- **Jeu** : rien de touché.
+
 ## 2026-12-02 — La mâchoire du dragon tête 2 en bloc carré, d'après ses dessins
 - **Ce qui a changé** : à sa demande (« finir la mâchoire »), d'après ses deux dessins de la gueule, la mâchoire du bas de `dragon.feu.v2` n'est plus un coin qui se resserre vers le bas : c'est un bloc carré, côtés droits, presque aussi large que la gueule, dessous plat, menton qui recule vers le bas. Même tête pour le dragon qui vole ; `dragon.feu` ne change pas.
 - **Fichiers** : `dessin/modeles/lobby/dragon.js` (`teteV2`, les anneaux de la mâchoire), pages fabriquées `dessin/index.html`.

@@ -636,10 +636,11 @@
         d = vN([s * 0.7, 0.66, -0.22]);
       corneUsee(TE, B0, d, 1.6, 0.1, s, s > 0 ? 731 : 737, C);
       TE.add(K.tube([vAdd(B0, vSc(d, 0.02)), vAdd(B0, vSc(d, 0.2))], [0.15, 0.15], 10), { c: C.vert, ...doux });
-      // les flammes des joues : jaunes bordées d'orange, qui partent vers l'arrière et montent un peu
+      // les flammes des joues : jaunes bordées d'orange, qui sortent de derrière la plaque de la mâchoire et partent vers
+      // l'arrière, sous la branche du haut (la grande à plat, la petite qui descend)
       for (const q of [
-        [0.58, 0.08, 0.36, 0.3, 1.35, 0.6],
-        [0.54, -0.22, 0.12, -0.05, 1.05, 0.5]
+        [0.58, -0.02, 0.36, 0.0, 1.15, 0.6],
+        [0.54, -0.3, 0.12, -0.2, 1.0, 0.5]
       ]) {
         const A = T([s * q[0], q[1], q[2]]),
           U = vN([s * q[5], q[3], -0.8]);
@@ -659,6 +660,32 @@
       ),
       { c: C.peche, ...net }
     );
+    // la mâchoire qui remonte derrière l'œil (son dessin du 02/12, dessin/images/divers/dragon-feu-tete2-machoire.jpg) :
+    // de chaque côté, une plaque couleur pêche en équerre posée contre la tête. Une branche monte du bas de la mâchoire
+    // jusqu'au-dessus de l'œil, juste derrière lui ; l'autre repart de là vers l'arrière, au-dessus des flammes des joues,
+    // et s'arrête net sous la crinière. Les flammes des joues sortent de derrière la branche qui monte.
+    // [z avant, y bas avant, z arrière, y bas arrière, y haut] (repère de la tête), posées de x = 0,56 à 0,73
+    TE.sym(s => {
+      for (const q of [
+        [0.42, -0.52, 0.14, -0.4, 0.8], // la branche qui monte
+        [0.2, 0.55, -0.62, 0.55, 0.8] // la branche qui part vers l'arrière
+      ]) {
+        const anneau = x => [
+          [s * x, q[1], q[0]],
+          [s * x, q[4], q[0]],
+          [s * x, q[4], q[2]],
+          [s * x, q[3], q[2]]
+        ];
+        poser(
+          TE,
+          enveloppe(
+            [anneau(0.56), anneau(0.73)].map(r => r.map(T)),
+            false
+          ),
+          { c: C.peche, ...net }
+        );
+      }
+    });
     // la gueule fermée (ses dessins du 02/12 : dessin/images/divers/dragon-feu-tete2-gueule-profil.jpg et -face.jpg) :
     // les dents blanches entre deux grosses lèvres noires qui se rejoignent derrière en U arrondi. La lèvre du haut va
     // jusqu'au bout du museau (plus épaisse au milieu, devant) ; les dents et la lèvre du bas s'arrêtent 25 cm avant (le
@@ -825,7 +852,8 @@
     ].forEach((q, g) => {
       for (const s of q[0] ? [-1, 1] : [1])
         CRIN.push({
-          A: T([s * q[0], q[1], -0.2]),
+          // les mèches basses des côtés sortent de derrière le bout de la plaque de la mâchoire (sans la cacher)
+          A: T([s * q[0], q[1], q[1] < 0.8 ? -0.6 : -0.2]),
           U: [s * Math.sin(q[2]), q[3], -Math.cos(q[2])],
           // la largeur : la verticale, penchée vers l'extérieur de « roulis » (à plat en haut, debout en bas)
           V: [s * Math.sin(q[4]), Math.cos(q[4]), 0],

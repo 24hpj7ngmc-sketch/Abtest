@@ -13515,8 +13515,8 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
       corneUsee(TE, B0, d, 1.6, 0.1, s, s > 0 ? 731 : 737, C);
       TE.add(K.tube([vAdd(B0, vSc(d, 0.02)), vAdd(B0, vSc(d, 0.2))], [0.15, 0.15], 10), { c: C.vert, ...doux });
       for (const q of [
-        [0.58, 0.08, 0.36, 0.3, 1.35, 0.6],
-        [0.54, -0.22, 0.12, -0.05, 1.05, 0.5]
+        [0.58, -0.02, 0.36, 0.0, 1.15, 0.6],
+        [0.54, -0.3, 0.12, -0.2, 1.0, 0.5]
       ]) {
         const A = T([s * q[0], q[1], q[2]]),
           U = vN([s * q[5], q[3], -0.8]);
@@ -13535,6 +13535,27 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
       ),
       { c: C.peche, ...net }
     );
+    TE.sym(s => {
+      for (const q of [
+        [0.42, -0.52, 0.14, -0.4, 0.8], // la branche qui monte
+        [0.2, 0.55, -0.62, 0.55, 0.8] // la branche qui part vers l'arrière
+      ]) {
+        const anneau = x => [
+          [s * x, q[1], q[0]],
+          [s * x, q[4], q[0]],
+          [s * x, q[4], q[2]],
+          [s * x, q[3], q[2]]
+        ];
+        poser(
+          TE,
+          enveloppe(
+            [anneau(0.56), anneau(0.73)].map(r => r.map(T)),
+            false
+          ),
+          { c: C.peche, ...net }
+        );
+      }
+    });
     const LB = 0.045, // l'épaisseur des lèvres (affinées à sa demande)
       HD = 0.16, // la hauteur des dents (un peu moins qu'au début : la mâchoire remontée de 4 cm, à sa demande)
       YB = -(2 * LB + HD), // le bas de la lèvre du bas (le haut de la mâchoire est caché dedans)
@@ -13682,7 +13703,7 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
     ].forEach((q, g) => {
       for (const s of q[0] ? [-1, 1] : [1])
         CRIN.push({
-          A: T([s * q[0], q[1], -0.2]),
+          A: T([s * q[0], q[1], q[1] < 0.8 ? -0.6 : -0.2]),
           U: [s * Math.sin(q[2]), q[3], -Math.cos(q[2])],
           V: [s * Math.sin(q[4]), Math.cos(q[4]), 0],
           L: q[5],
