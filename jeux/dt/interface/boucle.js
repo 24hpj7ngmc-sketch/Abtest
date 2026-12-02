@@ -148,10 +148,6 @@ function frame(now) {
     events();
   }
   multiTick(dt);
-  if (crossT > 0) {
-    crossT -= dt;
-    if (crossT <= 0) ath.el.viseur.classList.remove('hit', 'crit', 'kill');
-  }
   flosTick(dt);
   // l'affichage 3D : ce qu'il lui faut savoir de l'interface (outil en main, visée, emplacement visé, balancement…)
   gfxFrame(S, running && !ov() ? dt : 0, {

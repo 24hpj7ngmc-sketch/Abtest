@@ -620,6 +620,7 @@ function frame(now) {
     ath.pad('extra', { cd: h.sm > 0, sous: h.sm > 0 ? Math.ceil(h.sm) + ' s' : 'prêt' });
     ath.tic();
     multiAth(now); // V3.5 : bouton Ping, pseudos et pings
+    toucheTick(); // (touche) le X, le clic et les chiffres de mes coups
     cielTick(dt, now); // la vue du ciel entre deux vagues (interface/ciel.js) : après la vue normale, avant le rendu
     if (toastT > 0) {
       toastT -= dt;

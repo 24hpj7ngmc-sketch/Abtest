@@ -12,6 +12,8 @@ const ath = ATH.creer($('stage'), {
   surface: $('game'),
   couleur: '#e6dcc8', // le sable de ses traits (--line) : le bord des annonces sans marque (annonce commune)
   actif: () => running && !ov(),
+  // (touche, V7.8) le petit son de touche suit le réglage du son (carte, menu, lobby)
+  son: () => save.snd !== false,
   peutViser: () => running && !ov() && tool === 'fusil' && !(S.p.down > 0),
   noms: { sneak: 'Sneak', comp: 'Missile', ult: 'Onde' },
   sur: {

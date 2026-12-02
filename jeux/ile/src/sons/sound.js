@@ -1,7 +1,6 @@
 // [sons/sound.js] Sons et sensations : tous les bruitages sont fabriqués à la volée ; ce que chaque événement du jeu fait entendre et vibrer.
 // ---------- son et sensations : tous les bruitages sont fabriqués à la volée par le navigateur (aucun fichier son) ----------
 let slowT = 0,
-  crossT = 0,
   stepN = 0,
   beatT = 0,
   gullT = 8;
@@ -433,7 +432,6 @@ const SND = (() => {
   return { play, at, set, resume, hold };
 })();
 // ce que chaque événement du jeu fait entendre et ressentir (appelé pour chaque événement, avant son effet visuel)
-let critT = 0;
 // le son d'un sort suit l'élément choisi du héros (ev.el) ; la Terre fait le grand fracas pour un sort qui secoue tout (big)
 const SORT_SON = { feu: 'fire', eau: 'water', bois: 'wood', terre: 'stone', elec: 'thunder', vent: 'shift' };
 function sortSon(ev, dflt, big) {
@@ -444,18 +442,9 @@ function feel(ev) {
   const k = ev.k,
     A = n => SND.at(n, ev.x, ev.z);
   if (k === 'hit') {
-    if (ev.m) {
-      $('cross').className = ev.dead ? 'kill' : ev.c ? 'crit' : 'hit';
-      crossT = ev.dead ? 0.2 : 0.1;
-    }
-    if (ev.c) {
-      SND.at('crit', ev.x, ev.z);
-      const now = performance.now();
-      if (now - critT > 800) {
-        critT = now; // un « CRITIQUE » toutes les 0,8 s au plus : avec les tirs multiples, ils s'empilaient
-        floater(ev.x, ev.y + 1.6, ev.z, 'CRITIQUE', '#ffcf5a', 12, 0.7);
-      }
-    } else A('hit');
+    // (touche) le X du viseur, le clic et le « ! » des critiques sont à ath.touche / ath.degats (interface/touche.js) : seuls restent les bruits d'impact, et pas le petit « hit » de MES coups (le clic le remplace)
+    if (ev.c) SND.at('crit', ev.x, ev.z);
+    else if (!ev.m) A('hit');
   } else if (k === 'dead') {
     A(ev.boss ? 'bossdead' : 'dead');
     if (ev.g && !ev.pot) SND.play('coin');
@@ -513,10 +502,6 @@ function feel(ev) {
 }
 // à chaque image : viseur qui réagit, bruits de pas calés sur le balancement de la marche, cœur qui bat quand le cristal va céder, cris de mouettes
 function feelTick(h, dt) {
-  if (crossT > 0) {
-    crossT -= dt;
-    if (crossT <= 0) $('cross').className = '';
-  }
   const st = Math.floor(bob / Math.PI);
   if (st !== stepN) {
     stepN = st;

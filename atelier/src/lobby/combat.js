@@ -18,6 +18,7 @@ const CB = {
   fx: [],
   parts: [],
   nums: [],
+  grp: null,
   tr: [],
   trN: 0,
   ht: [],
@@ -27,7 +28,6 @@ const CB = {
   slow: 0,
   flash: 0,
   shake: 0,
-  mk: 0,
   recu: [],
   padSig: '',
   cast: null,
@@ -198,7 +198,12 @@ function cbNum(x, y, z, d, el, crit) {
 }
 // ---------- les mannequins d'entraînement (près de l'Arsenal) ----------
 // Leur place est choisie dans la zone devant l'Arsenal : ni sur un chemin, ni contre une porte, ni dans un obstacle. Ils vacillent quand ils encaissent, affichent les chiffres et le total des 5 dernières secondes, ne meurent jamais.
-const CBMAN = { r: 0.55, h: 2.05, win: 5 };
+// tete : hauteur (depuis les pieds) où commence la tête. Mannequin : sa sphère de tête va de 1,45 à 1,87 m, le chapeau jusqu'à 2,05 (gfx/models/lobby.js). Avatar d'un pote : un humanoïde de 1,85 m, la tête = les 35 derniers cm.
+// (touche, V17.1) même valeur dans les trois parties, contrat TOUCHE : × 1,5 pour toute arme, × 2 au sniper ; la mêlée n'en a pas (au lobby il n'y a pas de mêlée)
+const CBMAN = { r: 0.55, h: 2.05, win: 5, tete: 1.45 },
+  CBPL = { r: 0.5, h: 1.85, tete: 1.5 },
+  TETE_MULT = 1.5,
+  TETE_SNIPER = 2;
 function cbRoadD(x, z) {
   let d = 1e9;
   for (const e of ROADS.edges) {
@@ -326,11 +331,12 @@ function cbManTick(M, dt, now) {
 function cbTargets() {
   const L = [];
   for (const M of CB.mans)
-    L.push({ k: 'man', ref: M, id: 'm' + L.length, x: M.x, y: M.y, z: M.z, r: CBMAN.r, h: CBMAN.h });
+    L.push({ k: 'man', ref: M, id: 'm' + L.length, x: M.x, y: M.y, z: M.z, r: CBMAN.r, h: CBMAN.h, tete: CBMAN.tete });
   if (typeof LN === 'object' && LN.av)
     for (const id in LN.av) {
       const o = LN.av[id];
-      if (o && o.g && o.g.visible !== false) L.push({ k: 'pl', ref: o, id, x: o.x, y: o.y, z: o.z, r: 0.5, h: 1.85 });
+      if (o && o.g && o.g.visible !== false)
+        L.push({ k: 'pl', ref: o, id, x: o.x, y: o.y, z: o.z, r: CBPL.r, h: CBPL.h, tete: CBPL.tete });
     }
   return L;
 }
@@ -415,6 +421,8 @@ function cbMods() {
 function cbDir(o, cibles) {
   const c = Math.cos(LB.pitch),
     d = [-Math.sin(LB.yaw) * c, Math.sin(LB.pitch), -Math.cos(LB.yaw) * c];
+  // (touche, V17.1) un regard qui touche déjà une cible n'est pas détourné : sans cela l'aide ramènerait tout tir vers le milieu du corps et la tête serait impossible à viser
+  for (const g of cibles) if (cbCyl(o, d, g.x, g.z, g.y, g.h, g.r) >= 0) return d;
   let best = 0.9925,
     out = d;
   for (const g of cibles) {
@@ -456,11 +464,37 @@ function cbMuzzle(o, d) {
   return [o[0] + d[0] * 0.8 + rx * 0.17, o[1] + d[1] * 0.8 - 0.15, o[2] + d[2] * 0.8 + rz * 0.17];
 }
 // ---------- un coup sur une cible ----------
-// o : { crit, kx, kz (recul en m), stun }
+// o : { crit, tete, kx, kz (recul en m), stun }
 function cbHurt(g, dmg, el, o) {
   o = o || {};
   if (g.k === 'man') cbHurtMan(g.ref, dmg, el, o, g.y + g.h * 0.8);
   else cbHurtPl(g, dmg, el, o);
+  cbTouche(g, dmg, o);
+}
+// (touche, V17.1) le retour de MES coups, le même dans tous les jeux : le chiffre au-dessus de la cible (ath.degats, projeté par la caméra du lobby dans le repère de ath.taille(), comme les pings) et le X du viseur (ath.touche).
+// Un tir à plusieurs plombs, un éclair qui frappe plusieurs cibles : un seul X (cbGroupe), mais un chiffre par cible. Le lobby n'a ni coup qui tue (mannequins et potes ne meurent jamais), ni avantage d'élément (le mannequin n'en a pas), donc ni X rouge ni chiffre jaune.
+function cbTouche(g, dmg, o) {
+  // un mannequin : au-dessus de sa plaque « dégâts sur 5 s » (centre 2,75 m, haute de 1,03 m, cbManMake), pour qu'elle ne cache pas le chiffre
+  const T = ath.taille(),
+    P = lobProj(g.x, g.y + (g.k === 'man' ? 3.35 : g.h + 0.1), g.z, T.w, T.h);
+  if (!P.derriere) ath.degats(P.sx, P.sy, dmg, { cle: g.k + g.id, sorte: o.tete ? 'tete' : 'normal', crit: !!o.crit });
+  const G = CB.grp;
+  if (G) {
+    G.n++;
+    G.tete = G.tete || !!o.tete;
+    G.crit = G.crit || !!o.crit;
+  } else ath.touche({ tete: !!o.tete, crit: !!o.crit });
+}
+// regroupe les coups d'une même action (un tir, une zone, un trait) en un seul X
+function cbGroupe(f) {
+  if (CB.grp) return f();
+  const G = (CB.grp = { n: 0, tete: false, crit: false });
+  try {
+    return f();
+  } finally {
+    CB.grp = null;
+    if (G.n) ath.touche({ tete: G.tete, crit: G.crit });
+  }
 }
 function cbHurtMan(M, dmg, el, o, hy) {
   const now = performance.now();
@@ -471,20 +505,12 @@ function cbHurtMan(M, dmg, el, o, hy) {
   M.vz += (o.kz || 0) * 5 + (cbR() - 0.5) * 0.4;
   if (o.stun) M.stun = Math.max(M.stun, o.stun);
   if (o.slow) M.slow = Math.max(M.slow, o.slow);
-  cbNum(M.x, (hy || M.y + 1.6) + 0.3, M.z, dmg, el, o.crit);
   cbBurst(M.x, hy || M.y + 1.4, M.z, el, o.crit ? 6 : 3, 0.5);
-  SND.play(o.crit ? 'crit' : 'hit');
-  CB.mk = 0.12;
-  CB.mkCrit = !!o.crit;
 }
 // un autre joueur : le chiffre et le recul s'affichent chez moi tout de suite ; le coup part dans ma présence (combat-multi.js) et la cible le reçoit chez elle. Le faux coéquipier du DEV ne le reçoit que d'ici.
 function cbHurtPl(g, dmg, el, o) {
   const p = g.ref;
-  cbNum(p.x, p.y + 2.1, p.z, dmg, el, o.crit);
   cbBurst(p.x, p.y + 1.3, p.z, el, 3, 0.5);
-  SND.play(o.crit ? 'crit' : 'hit');
-  CB.mk = 0.12;
-  CB.mkCrit = !!o.crit;
   p.kx = (p.kx || 0) + (o.kx || 0) * 0.6;
   p.kz = (p.kz || 0) + (o.kz || 0) * 0.6;
   if (o.slow) p.slowT = performance.now() + o.slow * 1000;
@@ -506,6 +532,9 @@ function cbHurtPl(g, dmg, el, o) {
 }
 // tout ce qui est dans un disque (xz) : dégâts, recul vers l'extérieur (kn mètres), ralentissement, étourdissement ; rend le nombre de cibles touchées
 function cbAoe(x, z, r, dmg, el, o) {
+  return cbGroupe(() => cbAoe1(x, z, r, dmg, el, o));
+}
+function cbAoe1(x, z, r, dmg, el, o) {
   o = o || {};
   let n = 0;
   for (const g of cbTargets()) {
@@ -520,6 +549,9 @@ function cbAoe(x, z, r, dmg, el, o) {
 }
 // tout ce qui est près d'un segment (xz) : un bond, un éclair, un trait de vent
 function cbSeg(x1, z1, x2, z2, w, dmg, el, o) {
+  return cbGroupe(() => cbSeg1(x1, z1, x2, z2, w, dmg, el, o));
+}
+function cbSeg1(x1, z1, x2, z2, w, dmg, el, o) {
   o = o || {};
   const vx = x2 - x1,
     vz = z2 - z1,
@@ -535,9 +567,21 @@ function cbSeg(x1, z1, x2, z2, w, dmg, el, o) {
   }
   return n;
 }
+// (touche) le rayon (origine o, direction d) touche-t-il la tête de la cible ? Hauteur du rayon au point le plus proche de l'axe de la cible (jamais avant l'entrée dans le cylindre)
+function cbTete(o, d, h) {
+  const g = h.g,
+    a = d[0] * d[0] + d[2] * d[2];
+  if (a < 1e-9 || !(g.tete > 0)) return false;
+  const t = Math.min(h.t + 2 * g.r, Math.max(h.t, -((o[0] - g.x) * d[0] + (o[2] - g.z) * d[2]) / a)),
+    y = o[1] + d[1] * t - g.y;
+  return y >= g.tete && y <= g.h + 0.1;
+}
 // ---------- Tir ----------
 // release : le coup d'une arme à lunette part au relâcher. Une arme automatique tire à sa cadence pendant la visée, tant qu'une cible est sous le viseur (cbTick).
 function cbFire(release) {
+  cbGroupe(() => cbFire1(release));
+}
+function cbFire1(release) {
   if (!LB.on || LB.tool !== 'arme' || lobOv() || CB.cd > 0) return;
   const w = tWeap,
     W = WT[w];
@@ -599,9 +643,11 @@ function cbFire(release) {
           fall *
           (crit ? BAL.critK + (m.hCritD || 0) : 1) *
           (tHero === 'vent' && h.t > BAL.zephFar ? 1 + BAL.zephK + (m.pA || 0) : 1),
-        kn = 0.18 + Math.min(0.9, dm * 0.02) + (el === 'terre' ? (m.eKnock || 0) * 0.3 : 0);
-      cbHurt(h.g, dm, el, { crit, kx: d[0] * kn, kz: d[2] * kn });
-      cbPassifs(h.g, dm, el, has, m, cib);
+        tete = cbTete(o, d, h),
+        dmT = dm * (tete ? (w === 'sniper' ? TETE_SNIPER : TETE_MULT) : 1),
+        kn = 0.18 + Math.min(0.9, dmT * 0.02) + (el === 'terre' ? (m.eKnock || 0) * 0.3 : 0);
+      cbHurt(h.g, dmT, el, { crit, tete, kx: d[0] * kn, kz: d[2] * kn });
+      cbPassifs(h.g, dmT, el, has, m, cib);
       if (--left <= 0) {
         tEnd = h.t;
         stop = true;
@@ -738,13 +784,6 @@ function cbTick(dt, now) {
   CB.flash = Math.max(0, CB.flash - dt * 1.4);
   CB.recu = CB.recu.filter(r => now - r[0] < 5000);
   if (CB.flash > 0 || (cbFlashEl && cbFlashEl.style.opacity !== '0')) cbFlashDiv().style.opacity = CB.flash.toFixed(2);
-  // le viseur réagit au coup porté
-  if (CB.mk > 0) {
-    CB.mk -= dt;
-    const v = ath.el.viseur;
-    v.classList.add(CB.mkCrit ? 'crit' : 'hit');
-    if (CB.mk <= 0) v.classList.remove('hit', 'crit');
-  }
   // les autres joueurs poussés par un coup : le décalage se voit, puis retombe
   if (typeof LN === 'object' && LN.av)
     for (const id in LN.av) {

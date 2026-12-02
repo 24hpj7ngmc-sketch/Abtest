@@ -73,7 +73,7 @@ Coordonnées en mètres (repère de l'immeuble). Colonne « Sert à » : « aff 
 
 | `k` | Champs | Produit par | Sert à |
 |---|---|---|---|
-| `shot` | `x, y, z` (point d'arrivée), `hit`, `kill`, `crit`, `w` (arme), `pellets` (pompe), `flame` (lance-flammes) | `shoot` (armes.js) | aff (éclair, traçante, recul), int (son de l'arme, réticule) |
+| `shot` | `x, y, z` (point d'arrivée), `hit`, `kill`, `crit`, `w` (arme), `pellets` (pompe), `flame` (lance-flammes), `tch` (touche : un coup par zombie touché, `{ i, d, h, c, k, x, y, z }`, 8 au plus ; facultatif, jamais sur le réseau) | `shoot` (armes.js) | aff (éclair, traçante, recul), int (son de l'arme, X du viseur et chiffres de dégâts) |
 | `pellet` | `x, y, z`, `hit` | `shootOne` (les plombs du fusil à pompe : les 3 premiers et ceux qui touchent) | aff (traçantes des plombs) |
 | `tracer` | `x0, y0, z0` → `x1, y1, z1`, `ty` | `turretsStep` (une balle de mitrailleuse) | aff (traçante, sang), int (son placé) |
 | `mortar` | `x, z` | `turretsStep` (départ d'un obus) | int (son) |
@@ -103,7 +103,7 @@ Coordonnées en mètres (repère de l'immeuble). Colonne « Sert à » : « aff 
 | `climb` / `climbed` | `dir` (1 monte, −1 descend) | `startClimb` / `climbStep` | int (`climb` : son) ; `climbed` : personne ne l'écoute aujourd'hui |
 | `zip` / `zipend` | `dir` / `drop` (lâché) | `startZip` / `zipStep`, `zipLetGo` | int (`zip` : son) ; `zipend` : personne ne l'écoute aujourd'hui |
 | `swing` | — | `useMasse` | int (son) |
-| `masse` | `n` (zombies touchés), `wall` (cloison touchée), `x, y, z` | `masseHit` | aff, int (son) |
+| `masse` | `n` (zombies touchés), `wall` (cloison touchée), `x, y, z`, `tch` (comme `shot`) | `masseHit` | aff, int (son) |
 | `wallhit` | `pid` (morceau), `x, y, z`, `hp` (reste, 0 à 1) | `wallDmg` ; aussi `zombiesStep` (casseur, sans `pid` ni `hp`) | aff (fissures, poussière), int (son) |
 | `wallbreak` | `pid`, `x, y, z`, `lv`, `tier` | `wallDmg` (un morceau casse) | aff (le morceau disparaît, gravats), int (son) |
 | `plank` | `door`, `n` (planches), `x, y, z`, `pay` | `plankStep` (une planche posée) | aff, int (son, gain) |

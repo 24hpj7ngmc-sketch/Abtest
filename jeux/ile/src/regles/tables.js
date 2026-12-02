@@ -37,6 +37,9 @@ function mult(a, d, boss, st) {
   if (BEATS[d] === a) return boss ? 0.5 : 0.75;
   return 1;
 }
+// (touche, V3.20) tir dans la tête : ×1,5 pour toutes les armes, ×2 au sniper, multiplié avec le reste ; pas de zone de tête pour la mêlée
+const TETE_MULT = 1.5,
+  TETE_SNIPER = 2; // même valeur dans les trois parties (contrat TOUCHE)
 const R_ISLE = 120,
   PATH_HALF = 2.1;
 // ÉQUILIBRAGE : tous les chiffres qui règlent la difficulté sont ici

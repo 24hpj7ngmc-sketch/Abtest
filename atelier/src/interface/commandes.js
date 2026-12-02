@@ -74,6 +74,7 @@ function athArme(w) {
   LB.sig = '';
 }
 const ath = ATH.creer($('stage'), {
+  son: () => save.snd !== false, // (touche, V17.1) le son de touche suit le réglage Son
   surface: canvas,
   actif: () => LB.on && !lobOv(),
   peutViser: () => LB.on && LB.tool === 'arme' && !lobOv(),

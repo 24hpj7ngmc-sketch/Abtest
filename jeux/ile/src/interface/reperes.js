@@ -79,7 +79,8 @@ function drawMarks(h) {
         r.hp = e.hp;
         r.s = fxTick;
         if (r.a >= 1 && now - r.t > 350) {
-          if (d < (r.h ? 95 : 50))
+          if (d < (r.h ? 95 : 50) && (!r.h || e.lw === 'h'))
+            // (touche) les chiffres des coups directs de ce joueur viennent d'ath.degats ; ceux des coéquipiers et des bots ne s'affichent plus, il reste les brûlures et poisons
             floater(
               e.x,
               e.k === 'air' ? 9 : e.boss ? 9 : 3.4,

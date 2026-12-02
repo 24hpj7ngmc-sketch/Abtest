@@ -479,6 +479,7 @@ function step(s, dt, inp) {
     b.z += sz;
     b.life -= dt;
     if (b.y < -4) b.life = 0;
+    HEL = b.el;
     for (const e of s.enemies) {
       if (e.hp <= 0 || e.bur || b.hit.includes(e.id)) continue;
       const r = rOf(e),
@@ -486,6 +487,7 @@ function step(s, dt, inp) {
         u = Math.max(0, Math.min(1, ((e.x - x0) * sx + (cy - y0) * sy + (e.z - z0) * sz) / sl)); // le choc est cherché sur tout le trajet du pas, pas seulement à son bout
       if ((e.x - x0 - sx * u) ** 2 + (cy - y0 - sy * u) ** 2 + (e.z - z0 - sz * u) ** 2 < r * r) {
         const cr = s.rng() < (b.cr === undefined ? BAL.crit : b.cr),
+          tete = isTete(e, y0 + sy * u), // (touche) la hauteur du rayon au point le plus proche de l'axe de l'ennemi
           ef = mult(b.el, e.el, e.boss, BAL.strong + s.m.strong),
           od = Math.hypot(e.x - b.ox, e.z - b.oz),
           far =
@@ -494,12 +496,22 @@ function step(s, dt, inp) {
             (b.iso && isolated(s, e) ? 1 + b.iso : 1); // Volt Lame : une cible seule
         const shk = shieldK(e, b.ox, b.oz); // le bouclier d'un tank : de face, le tir rebondit
         if (shk < 1) s.events.push({ k: 'ricochet', x: e.x, y: cy, z: e.z });
+        HTE = tete;
+        HCR = cr;
         hurtE(
           e,
-          b.dmg * fallK(b) * (cr ? b.ck || BAL.critK : 1) * ef * far * (e.boss ? 1 + (b.bb || 0) : 1) * shk,
+          b.dmg *
+            fallK(b) *
+            (cr ? b.ck || BAL.critK : 1) *
+            (tete ? (b.sn ? TETE_SNIPER : TETE_MULT) : 1) *
+            ef *
+            far *
+            (e.boss ? 1 + (b.bb || 0) : 1) *
+            shk,
           !!b.ap,
           true
         );
+        HTE = HCR = false;
         e.mk = b.mk || 0;
         if (b.exe && !e.boss && e.hp > 0 && e.hp < e.max * BAL.lameExe) e.hp = 0; // Volt Lame (spA2) : achève
         if (b.mine && b.col && Math.hypot(e.x - s.hero.x, e.z - s.hero.z) < BAL.colR)
@@ -572,6 +584,7 @@ function step(s, dt, inp) {
     }
   }
   s.shots = s.shots.filter(b => b.life > 0);
+  HEL = undefined;
   WHO = undefined;
   // mortiers
   for (const t of s.towers) {

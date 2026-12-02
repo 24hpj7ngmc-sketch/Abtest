@@ -109,6 +109,15 @@ Le bouton du coin dit **« Viser »** quand l'arme en main se vise (**« Frapper
 
 **Tir auto en visant** : c'est le jeu qui sait ce qu'est une cible : pendant `ath.visee`, il tire à sa cadence tant que le viseur est sur une cible (avec l'aide à la visée) et s'arrête dès qu'il n'y est plus. **Arme à lunette** (`relache: true`) : pas de tir auto ; le coup part au relâcher (`tir(false, { relache: true, visee })`), puis le jeu appelle `ath.finVisee()` (sinon le module referme tout seul après 0,9 s). Avec un outil en main, ou une arme de mêlée, le doigt sur le bouton tourne la caméra normalement et `tir(true)` part à l'appui.
 
+## Le retour de touche (V17.1, contrat `docs/TOUCHE-CONTRAT.md`)
+
+Le même retour dans tous les jeux quand **le joueur** touche un ennemi (pas les coups des coéquipiers). Le jeu appelle, **une fois par tir qui touche** (pour une pompe : une fois par tir, pas par plomb) :
+- `ath.touche({ tue, tete, crit, fort })` : le X blanc autour du viseur (≈ 0,15 s) et un petit clic ; `tue: true` (le tir a fait tomber au moins un ennemi) : X rouge, plus grand, son plus sec.
+- `ath.degats(sx, sy, n, { cle, sorte, crit })` : le chiffre `n` au point `(sx, sy)` du repère de `ath.taille()` (le même que les pings : projeter le sommet de l'ennemi par la caméra du jeu ; rien s'il est derrière la caméra). `cle` = l'identifiant de l'ennemi : les coups à moins de 0,25 s sur la même `cle` s'additionnent dans un seul chiffre. `sorte` : `'normal'` (blanc), `'fort'` (jaune : l'élément bat celui de l'ennemi), `'tete'` (orange, l'emporte sur `'fort'`) ; `crit` : critique au hasard (plus gros, avec « ! »).
+- l'option **`son`** de `ATH.creer` : une fonction qui rend vrai si le son est allumé (`son: () => save.snd !== false` au lobby) ; sans elle, aucun son. `ath.son(f)` la change en route.
+
+La **zone de tête** est au jeu : un tir (pas la mêlée) dont le point d'impact est dans le haut de l'ennemi fait × 1,5 (× 2 au sniper : `TETE_MULT`, `TETE_SNIPER`), multiplié avec le reste. Un jeu dont l'aide à la visée ramène le tir vers le milieu du corps doit la laisser de côté quand le regard touche déjà la cible, sinon la tête est impossible à viser. Test de référence : `tests/runtouche.js` (lobby), `node ath/test.js` (le module).
+
 ## Pièges
 
 - Le bandeau (haut centre) s'arrête avant le bloc de droite : le module mesure sa vraie largeur (variable CSS `--ath-hd`), quel que soit le nombre d'outils.

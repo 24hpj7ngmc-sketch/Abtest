@@ -58,5 +58,6 @@ interface/guide.js
 interface/reperes.js
 interface/ciel.js
 interface/pings.js
+interface/touche.js
 interface/boucle.js
 @ferme

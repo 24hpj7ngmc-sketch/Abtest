@@ -48,6 +48,7 @@ Le jeu est une seule page, assemblée par `build.py` à partir des fichiers ci-d
 - `interface/reperes.js` : Repères à l'écran : nombres qui s'envolent, triangles et flèches vers les ennemis hors du champ.
 - `interface/ciel.js` : La vue du ciel entre deux vagues : la caméra monte façon Clash of Clans, on pose, on améliore, on mure et on creuse au doigt, puis « Prêt ».
 - `interface/pings.js` : le multi agréable (V3.5) : pings (`pingEnvoi`, `pgRecu`, champ `pg` de l'état multi), pseudos et pings projetés à l'écran (`multiAth`, `projMonde`), joueurs de la mini-carte et de la grande carte (`carteJoueurs`, `joueursListe`).
+- `interface/touche.js` : le retour de touche (V3.20) : `toucheTick` vide `MYH` (mes coups, notés par `hurtE`) à chaque image et appelle `ath.touche` (le X, le clic) et `ath.degats` (un chiffre par ennemi, projeté par `projMonde`).
 - `interface/boucle.js` : La boucle de la page : resize, frame() (une image : entrées, règles, affichage, HUD), démarrage.
 
 ## Les sons (`src/sons/`)

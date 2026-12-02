@@ -39,11 +39,9 @@ function events() {
       SND.play('shot', ev.w);
       // V4.9 : Sniper, tir chargé
       if (ev.charge) SND.play('percant');
-      if (ev.hit) {
-        ath.el.viseur.classList.remove('hit', 'crit', 'kill');
-        ath.el.viseur.classList.add(ev.kill ? 'kill' : ev.crit ? 'crit' : 'hit');
-        crossT = ev.kill ? 0.18 : 0.09;
-      }
+      // (touche, V7.8) le retour de touche : le X du viseur et les chiffres, pour MES tirs seulement (chez un invité du multi, ce
+      // sont ses propres tirs qui passent ici ; ceux des autres n'arrivent jamais dans S.ev)
+      if (ev.hit) toucheAffiche(ev, !!ev.kill, !!ev.crit);
     } else if (k === 'tracer') SND.at('mg', ev.x0, ev.z0, 0, ev.y0);
     else if (k === 'boom') SND.at(ev.kind === 'A' || ev.kind === 'M' ? 'big' : 'boom', ev.x, ev.z, ev.r, ev.y);
     else if (k === 'mortar') SND.at('mortar', ev.x, ev.z);
@@ -149,6 +147,13 @@ function events() {
     else if (k === 'swing') SND.play('swing');
     else if (k === 'masse') {
       if (ev.n || ev.wall) SND.at('masse', ev.x, ev.z, ev.wall ? 2 : 1, ev.y);
+      // la masse : un X et un chiffre par zombie touché, jamais de tête
+      if (ev.n && ev.tch)
+        toucheAffiche(
+          ev,
+          ev.tch.some(e => e.k),
+          false
+        );
     } else if (k === 'plank') {
       SND.at('plank', ev.x, ev.z, 0, ev.y);
       if (ev.pay > 0) {
@@ -210,5 +215,24 @@ function events() {
   chuteTick();
   S.ev.length = 0;
 }
-// le réticule grossit un instant quand une balle touche (crossT : temps restant)
-let crossT = 0;
+// (touche, V7.8) le retour quand je touche un zombie : le X autour du viseur (une fois par tir, rouge s'il en tue un) et, au-dessus
+// de chaque zombie touché (ev.tch : un coup par zombie, les plombs de la pompe déjà additionnés par les règles), son chiffre de dégâts. Blanc : coup
+// normal ; orange : au moins la moitié des dégâts viennent de la tête ; « ! » : critique au hasard. (« fort », jaune : l'élément qui bat celui de
+// l'ennemi, n'existe pas ici : les zombies n'ont pas d'élément.) Les points sont projetés par la caméra du jeu dans le repère de ath.taille().
+let toucheTaille = { t: -1e9, T: null };
+function toucheAffiche(ev, tue, crit) {
+  const L = ev.tch || [];
+  let tete = false;
+  for (const e of L) if (e.h > 0 && e.h * 2 >= e.d) tete = true;
+  ath.touche({ tue, tete, crit, fort: false });
+  if (!L.length) return;
+  // la taille de l'écran du module : relue deux fois par seconde au plus (offsetWidth force un calcul de la page à chaque tir)
+  const now = performance.now();
+  if (now - toucheTaille.t > 500) toucheTaille = { t: now, T: ath.taille() };
+  const T = toucheTaille.T;
+  for (const e of L) {
+    const q = multiProj(e.x, e.y, e.z, T.w, T.h);
+    if (q.derriere) continue;
+    ath.degats(q.sx, q.sy, e.d, { cle: 'z' + e.i, sorte: e.h > 0 && e.h * 2 >= e.d ? 'tete' : 'normal', crit: e.c });
+  }
+}

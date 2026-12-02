@@ -28,6 +28,20 @@ const BN = ['', 'Boss', 'Boss moyen', 'Big Boss'],
 const bossTier = (s, n) => (s.maxW < 20 ? 1 : n >= s.maxW ? 3 : n >= s.maxW - 10 ? 2 : 1);
 const cyOf = e => (e.boss ? [0, 2.4, 3.4, 5][e.bt || 1] : e.k === 'air' ? 8.1 - 6.5 * (e.dvA || 0) : 1.1) + (e.gy || 0),
   rOf = e => (e.boss ? [0, 2.8, 3.8, 5.5][e.bt || 1] : 1.3);
+// (touche, V3.20) LA TÊTE : à partir de quelle hauteur (en m au-dessus du sol de l'ennemi) un tir touche la tête, par sorte ; la boule de touche (cyOf, rOf) va de -0,2 à 2,4 m.
+// Hauteurs prises sur les modèles (gfx/models : la tête du lutin est centrée à 1,5 m, le modèle fait 2,5 m : la zone commence 0,2 m sous le centre de la tête ; les autres lutins, la même chose à leur échelle).
+// Pas de zone (absents de la table) : Bélier (tête basse sous la carapace), Raie (corps plat), Foreur (tête au ras du sol), Golem (tête à 3 m, hors de la boule), Graine et Tourbillon (formes rondes).
+// Un boss : le quart haut de sa boule de touche (elle est plus basse que le modèle, dont la tête dépasse).
+const TETE_Y = { b: 1.3, inc: 1.65, soi: 1.4, bro: 1.7, ecl: 0.85, sem: 1.4, ste: 1.6, rng: 1.65 };
+const teteY = e => (e.boss ? cyOf(e) - (e.gy || 0) + 0.5 * rOf(e) : TETE_Y[e.k]);
+const isTete = (e, y) => {
+  const t = teteY(e);
+  return t !== undefined && y - (e.gy || 0) >= t;
+};
+// (touche, V3.20) ce que les coups DU JOUEUR de ce téléphone (WHO === 'h') ont fait pendant le pas : l'interface (interface/touche.js) les vide à chaque image pour le X, les chiffres et le son.
+// HEL / HTE / HCR : l'élément de la balle en cours, et si ce coup précis est dans la tête / critique (posés par la boucle des tirs).
+const MYH = [];
+let HEL, HTE, HCR;
 // VENT : une balle ou une défense de Vent soulève les petits ennemis (ni boss, ni tank, ni golem, ni aérien) : ils restent en l'air, immobiles, e.lift secondes,
 // puis ne peuvent plus être soulevés ni étourdis pendant une seconde (e.imm), pour qu'une rafale de balles ne les bloque pas pour toujours.
 const liftable = e => !e.boss && e.k !== 'air' && e.k !== 'tank' && e.k !== 'gol' && !e.bur && !(e.imm > 0) && !e.sea;
@@ -148,7 +162,10 @@ function hurtE(e, d, pierce, hero) {
   }
   if (!hero && e.mark > 0) d *= 1 + BAL.markK + (e.mk || 0);
   if (e.arm && !pierce) d = Math.max(d * 0.25, d - e.arm);
+  const hp0 = e.hp;
   e.hp -= d;
+  if (hero && WHO === 'h' && MYH.length < 400)
+    MYH.push({ e, d, mort: hp0 > 0 && e.hp <= 0, tete: !!HTE, crit: !!HCR, el: HEL });
   e.lastH = !!hero;
   e.lw = WHO; // V3.2 : qui a frappé en dernier (chacun sa bourse)
   if (e.k === 'ste') e.rev = 2.5;

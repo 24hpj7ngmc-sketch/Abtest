@@ -235,7 +235,7 @@ const SHOT = !!process.env.SHOT,
       const g = __g(),
         m = g.CB.mans[0];
       return (
-        g.CB.nums.length > 0 &&
+        g.ath.degatsListe().length > 0 &&
         m.l.userData.args &&
         /dégâts sur 5 s/.test(m.l.userData.args[1]) &&
         m.l.userData.args[0] !== '0,0' &&
@@ -515,12 +515,13 @@ const SHOT = !!process.env.SHOT,
       g.CB.cd = 0;
       g.cbFire();
     }
+    window.__dgA = g.ath.degatsListe().length; // (touche) mes chiffres partent en 0,6 s : on les lit tout de suite
   });
   await W(Bp, 700);
   const mx = await G(Bp, () => ({ ...window.__mx, on: __g().LB.on, x: __g().LB.x, z: __g().LB.z }));
   ok('B reçoit les coups : chiffre, flash rouge, recul', mx.recu >= 2 && mx.fl > 0.2 && mx.kx > 3 && mx.nums > 0, mx);
   ok('B est poussé (sa position a changé, dans le sens du tir)', Math.hypot(mx.x - mx.x0, mx.z - mx.z0) > 0.3, mx);
-  ok('A voit ses chiffres sur l’avatar de B (recul de l’avatar compris)', await G(A, () => __g().CB.nums.length > 0));
+  ok('A voit ses chiffres sur l’avatar de B (recul de l’avatar compris)', await G(A, () => window.__dgA > 0));
   ok('B voit les traçantes de A', mx.beams > 0, mx);
   // jamais de mort : B tient 60 coups de plus, il n’a ni vie, ni état de mort, sa sauvegarde ne change pas
   for (let k = 0; k < 10; k++) {

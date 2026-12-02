@@ -290,7 +290,10 @@ function heroStep(s, h, inp, dt, move) {
     const cp = Math.cos(h.pitch),
       sy = Math.sin(h.pitch);
     let d = [fx * cp, sy, fz * cp],
-      best = 0.9925;
+      best = 0.9925,
+      be = null,
+      bl = 0,
+      bt = 0;
     for (const e of s.enemies) {
       if (e.bur) continue;
       const vx = e.x - h.x,
@@ -302,8 +305,13 @@ function heroStep(s, h, inp, dt, move) {
       if (dot > best) {
         best = dot;
         d = [vx / l, vy / l, vz / l];
+        be = e;
+        bl = l;
+        bt = dot * l; // la distance le long de la visée
       }
     }
+    // (touche, V3.20) l'aide à la visée ne ramène plus au centre de l'ennemi un tir qui le touche déjà (sinon aucun tir ne partait jamais dans la tête, et les autres tirs au même point) : elle ne sert plus qu'aux tirs qui le manqueraient. Les bots gardent l'aide entière.
+    if (be && !h.bot && bl * bl - bt * bt < rOf(be) ** 2) d = [fx * cp, sy, fz * cp];
     if (m.hFlame > 0) flameShot(s, h, d, ey);
     else {
       const ML = armL(h, 'multi'),
@@ -362,6 +370,7 @@ function heroStep(s, h, inp, dt, move) {
           mk: m.hMark,
           hit: [],
           mine: h === s.hero,
+          sn: h.wk === 'sniper', // (touche) le sniper : ×2 dans la tête au lieu de ×1,5
           chain: has('elec') ? 1 + (he === 'elec' ? h.m.pA : 0) + (we === 'elec' ? m.eChain : 0) : 0,
           cd: 0.5 + (we === 'elec' ? m.eChainD : 0),
           pois: has('bois') ? 2.5 + (he === 'bois' ? h.m.pA : 0) + (we === 'bois' ? m.ePois : 0) : 0,

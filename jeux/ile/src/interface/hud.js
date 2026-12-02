@@ -45,6 +45,7 @@ function iconeOutil(k) {
 }
 const ath = ATH.creer($('stage'), {
   surface: canvas,
+  son: () => save.snd !== false, // (touche) le clic de touche suit le réglage du son du jeu
   couleur: '#aae1eb', // le cyan de ses traits (--line) : le bord des annonces sans marque (annonce commune)
   actif: () => running,
   cede: () => cielOn(),

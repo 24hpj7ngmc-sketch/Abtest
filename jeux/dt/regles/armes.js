@@ -83,6 +83,39 @@ const WEAP = {
     cone: 0.38
   }
 };
+// (touche, V7.8) le tir dans la tête : un tir (balle ou plomb ; pas la masse ni le lance-flammes, dont les dégâts sont de zone) dont
+// l'impact est dans le haut du zombie fait × TETE_MULT, × TETE_SNIPER au sniper, multipliés avec le reste (critique, arbre, prédilection…).
+// Même valeur dans les trois parties (contrat TOUCHE).
+const TETE_MULT = 1.5,
+  TETE_SNIPER = 2;
+// la hauteur de l'impact (mètres, pour une taille sc = 1 ; × ZT.sc) à partir de laquelle on est dans la tête, selon le type de zombie, et la limite
+// du haut (casque et cheveux compris). Mesuré sur le modèle (gfx/models/toit.js : hanches à 0,9 m, buste de 0,66, tête de 0,25 de haut) : tête de
+// 1,55 à 1,95 m ; le sprinteur court penché (buste à 0,55 rad) : tête de 1,4 à 1,75 m ; le coureur est penché de 0,22 en jeu : 1,5.
+// Tous les types ont une tête (aucun zombie sans tête nette dans ce jeu).
+const TETE_H = [1.55, 1.5, 1.55, 1.55, 1.4, 1.55, 1.55, 1.55],
+  TETE_TOP = 2.05,
+  TOUCHE_MAX = 8;
+// (touche) un coup du joueur sur le zombie i : noté une fois par zombie dans tch (les plombs d'une gerbe, les coups d'une même frappe s'additionnent) ;
+// d : dégâts, h : la part qui vient d'un tir dans la tête, c : un critique au hasard, k : il est mort, x/y/z : au-dessus de sa tête (y), pour le chiffre.
+// Rien de plus que TOUCHE_MAX zombies par tir (le X du viseur, lui, compte tous les coups).
+function toucheNote(S, tch, i, d, tete, crit, kill) {
+  let e = null;
+  for (let q = 0; q < tch.length; q++)
+    if (tch[q].i === i) {
+      e = tch[q];
+      break;
+    }
+  if (!e) {
+    if (tch.length >= TOUCHE_MAX) return;
+    const Z = S.z;
+    e = { i, d: 0, h: 0, c: false, k: false, x: Z.x[i], y: Z.y[i] + 1.9 * ZT[Z.ty[i]].sc, z: Z.z[i] };
+    tch.push(e);
+  }
+  e.d += d;
+  if (tete) e.h += d;
+  if (crit) e.c = true;
+  if (kill) e.k = true;
+}
 // l'ordre des armes au menu
 const WKEYS = ['fusil', 'pistolet', 'assaut', 'sniper', 'pompe', 'lance'];
 // l'arme en main (toujours le fusil en « Ils arrivent »)
@@ -98,6 +131,7 @@ function flameShoot(S, W) {
     cosCone = Math.cos(W.cone);
   let nHit = 0,
     kill = false;
+  const tch = [];
   gridEach(S, o[0] + d[0] * R * 0.5, o[2] + d[2] * R * 0.5, R * 0.6 + 1, i => {
     if (Z.st[i] === 0 || Z.fant[i] || nHit >= 40) return;
     const T = ZT[Z.ty[i]],
@@ -112,7 +146,9 @@ function flameShoot(S, W) {
     if (S.elArme !== 'neutre') Z.burn[i] = Math.max(Z.burn[i], 2.5);
     const dg = P.rDmg * W.dmg * predilK(S);
     if (S.hero) heroOnHit(S, i, dg, Z.x[i], Z.y[i] + 1, Z.z[i]);
-    if (hurtZ(S, i, dg, 'p')) kill = true;
+    const mort = hurtZ(S, i, dg, 'p');
+    if (mort) kill = true;
+    toucheNote(S, tch, i, dg, false, false, mort);
   });
   const t = rayWall(o[0], o[1], o[2], d[0], d[1], d[2], R);
   S.ev.push({
@@ -124,7 +160,8 @@ function flameShoot(S, W) {
     kill,
     crit: false,
     w: 'lance',
-    flame: 1
+    flame: 1,
+    tch
   });
 }
 // un tir de l'arme en main (appelé par finishP à sa cadence) : lance-flammes, gerbe de plombs (pompe), ou une balle ; pousse l'événement 'shot'
@@ -139,13 +176,14 @@ function shoot(S) {
       anyKill = false,
       anyCrit = false,
       firstEv = null;
+    const tch = [];
     // chaque plomb part dans une direction tirée au hasard dans un disque de rayon spread autour du regard
     for (let k = 0; k < W.pellets; k++) {
       const a = S.rnd() * 6.283,
         r = W.spread * Math.sqrt(S.rnd());
       p.yaw = yaw0 + Math.cos(a) * r;
       p.pitch = pitch0 + Math.sin(a) * r;
-      const e = shootOne(S, W, k);
+      const e = shootOne(S, W, k, tch);
       if (!firstEv) firstEv = e;
       anyHit = anyHit || e.hit;
       anyKill = anyKill || e.kill;
@@ -153,16 +191,27 @@ function shoot(S) {
     }
     p.yaw = yaw0;
     p.pitch = pitch0;
-    S.ev.push({ k: 'shot', x: firstEv.x, y: firstEv.y, z: firstEv.z, hit: anyHit, kill: anyKill, crit: anyCrit, w: 'pompe', pellets: 1 });
+    S.ev.push({
+      k: 'shot',
+      x: firstEv.x,
+      y: firstEv.y,
+      z: firstEv.z,
+      hit: anyHit,
+      kill: anyKill,
+      crit: anyCrit,
+      w: 'pompe',
+      pellets: 1,
+      tch
+    });
     return;
   }
-  const e = shootOne(S, W, -1);
+  const e = shootOne(S, W, -1, []);
   S.ev.push(e);
 }
 // une balle (ou un plomb du fusil à pompe : pellet ≥ 0, son numéro) ; renvoie l'événement du tir sans le pousser.
 // La balle s'arrête au premier mur (ou au sol) ; elle touche les zombies proches de sa ligne, du plus près au plus loin, jusqu'à pierce
 // (−25 % à chaque zombie traversé) ; si elle n'est pas arrêtée par un zombie et finit dans une cloison, elle l'abîme (mode fuite).
-function shootOne(S, W, pellet) {
+function shootOne(S, W, pellet, tch) {
   const p = S.p,
     P = S.P,
     d = viewDir(p),
@@ -209,6 +258,14 @@ function shootOne(S, W, pellet) {
     const i = hits[h][1],
       c = S.rnd() < P.rCrit + W.crit;
     crit = crit || c;
+    // (touche) tir dans la tête : la hauteur de l'impact = celle du rayon au point le plus proche de l'axe vertical du zombie
+    let tete = false;
+    const h2 = d[0] * d[0] + d[2] * d[2];
+    if (h2 > 1e-6) {
+      const sc = ZT[Z.ty[i]].sc,
+        yr = o[1] + d[1] * Math.max(0, ((Z.x[i] - o[0]) * d[0] + (Z.z[i] - o[2]) * d[2]) / h2) - Z.y[i];
+      tete = yr >= TETE_H[Z.ty[i]] * sc && yr <= TETE_TOP * sc;
+    }
     // plombs : pleins jusqu'à 6 m, puis de moins en moins jusqu'à 30 % à la portée
     const dmg =
       P.rDmg *
@@ -219,7 +276,8 @@ function shootOne(S, W, pellet) {
       (hits[h][0] > 30 ? loinK : 1) *
       (1 + charge) *
       (S.voie ? voieDegats(S, i, hits[h][0]) : 1) *
-      (W.pellets ? Math.max(0.3, 1 - (Math.max(0, hits[h][0] - 6) / (W.range - 6)) * 0.7) : 1);
+      (W.pellets ? Math.max(0.3, 1 - (Math.max(0, hits[h][0] - 6) / (W.range - 6)) * 0.7) : 1) *
+      (tete ? (W === WEAP.sniper ? TETE_SNIPER : TETE_MULT) : 1);
     pierceMul *= 0.75;
     if (S.hero) heroOnHit(S, i, dmg, Z.x[i], Z.y[i] + 1, Z.z[i]);
     const x = Z.x[i],
@@ -233,10 +291,12 @@ function shootOne(S, W, pellet) {
       S.ev.push({ k: 'allume', x, y, z });
     }
     // V4.9 : Lame, Exécution (voies.js)
-    if (hurtZ(S, i, dmg, 'p') || (S.voie && voieAcheve(S, i))) {
+    const mort = hurtZ(S, i, dmg, 'p') || (S.voie && voieAcheve(S, i));
+    if (mort) {
       kill = true;
       tue = i;
     }
+    toucheNote(S, tch, i, dmg, tete, c, mort);
     if (P.rExp) boom(S, x, y, z, 1.7, P.rDmg * W.dmg * P.rExp * (c ? W.critK : 1), 'p', 's');
   }
   // V4.7 : ricochet et arc électrique (mode fuite ; pour la pompe, seul le premier plomb)
@@ -254,7 +314,18 @@ function shootOne(S, W, pellet) {
     wallDmg(S, wallHit.o, W.wall, o[0] + d[0] * tWall, o[1] + d[1] * tWall, o[2] + d[2] * tWall);
   // les trois premiers plombs, et ceux qui touchent, ont leur traçante
   if (pellet >= 0 && (pellet < 3 || hits.length)) S.ev.push({ k: 'pellet', x: end[0], y: end[1], z: end[2], hit: hits.length > 0 });
-  return { k: 'shot', x: end[0], y: end[1], z: end[2], hit: hits.length > 0, kill, crit, w: S.mode === 'out' ? S.weap : 'fusil', charge };
+  return {
+    k: 'shot',
+    x: end[0],
+    y: end[1],
+    z: end[2],
+    hit: hits.length > 0,
+    kill,
+    crit,
+    w: S.mode === 'out' ? S.weap : 'fusil',
+    charge,
+    tch
+  };
 }
 // V4.7 : une balle qui saute de zombie en zombie, à partir du zombie de, vers le plus proche pas encore touché (9 m au plus, même étage) :
 // n sauts au plus, dmg au premier, × k à chaque saut. Ricochet (rico) : traçante, et le saut ne continue que si le précédent a tué ;
@@ -310,6 +381,7 @@ function masseHit(S) {
     eye = eyeP(p);
   let nHit = 0,
     wall = 0;
+  const tch = [];
   for (let k = 0; k < S.nAct; k++) {
     const i = S.act[k],
       st = Z.st[i];
@@ -323,7 +395,9 @@ function masseHit(S) {
     // pas à travers un mur
     if (rayWall(eye[0], eye[1] - 0.4, eye[2], dx / (dh || 1), 0, dz / (dh || 1), dh) < dh - T.r - 0.1) continue;
     nHit++;
-    if (!hurtZ(S, i, P.masse.dmg, 'p') && st === 3) {
+    const mort = hurtZ(S, i, P.masse.dmg, 'p');
+    toucheNote(S, tch, i, P.masse.dmg, false, false, mort);
+    if (!mort && st === 3) {
       const room = 0.5 + T.r,
         c = cellI(Z.x[i] + fx * 0.5, Z.z[i] + fz * 0.5);
       if (rayWall(Z.x[i], Z.y[i] + 1, Z.z[i], fx, 0, fz, room) >= room - 0.01 && c >= 0 && WALK[Z.lv[i]][c]) {
@@ -348,5 +422,5 @@ function masseHit(S) {
       wallDmg(S, r.o, P.masse.wall, eye[0] + dx * r.t, eye[1] + dy * r.t, eye[2] + dz * r.t);
     }
   }
-  S.ev.push({ k: 'masse', n: nHit, wall, x: p.x + fx * 1.2, y: p.y + 1.1, z: p.z + fz * 1.2 });
+  S.ev.push({ k: 'masse', n: nHit, wall, x: p.x + fx * 1.2, y: p.y + 1.1, z: p.z + fz * 1.2, tch });
 }

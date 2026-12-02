@@ -121,9 +121,21 @@ const ATH = (() => {
 .ath-viseur{position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-11px 0 0 -11px;border:2px solid rgba(255,255,255,.75);border-radius:50%;transition:transform .07s,border-color .07s}
 .ath-viseur::after{content:'';position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:#fff}
 .ath-viseur.ads{width:10px;height:10px;margin:-7px 0 0 -7px}
-.ath-viseur.hit{transform:scale(1.35);border-color:#fff}
-.ath-viseur.crit{transform:scale(1.6);border-color:var(--a-gold)}
-.ath-viseur.kill{transform:scale(1.9) rotate(45deg);border-color:var(--a-bad);border-radius:3px}
+/* (touche, V17.1) le marqueur de touche : quatre traits en X autour du viseur, blancs, le temps d'un éclair ; rouges et plus grands pour le coup qui tue (A.touche) */
+.ath-touche{position:fixed;left:50%;top:50%;width:0;height:0;margin:-1px 0 0 -1px;pointer-events:none;opacity:0}
+.ath-touche i{position:absolute;left:0;top:0;width:3px;height:8px;margin:-4px 0 0 -1.5px;border-radius:1px;background:#fff;box-shadow:0 0 2px rgba(0,0,0,.7)}
+.ath-touche i:nth-child(1){transform:rotate(45deg) translateY(-11px)}
+.ath-touche i:nth-child(2){transform:rotate(135deg) translateY(-11px)}
+.ath-touche i:nth-child(3){transform:rotate(225deg) translateY(-11px)}
+.ath-touche i:nth-child(4){transform:rotate(315deg) translateY(-11px)}
+.ath-touche.tue i{height:11px;margin-top:-5.5px;background:#ff3b30}
+.ath-touche.tue i:nth-child(1){transform:rotate(45deg) translateY(-14px)}
+.ath-touche.tue i:nth-child(2){transform:rotate(135deg) translateY(-14px)}
+.ath-touche.tue i:nth-child(3){transform:rotate(225deg) translateY(-14px)}
+.ath-touche.tue i:nth-child(4){transform:rotate(315deg) translateY(-14px)}
+/* (touche) les chiffres de dégâts, au-dessus de l'ennemi touché (A.degats) : blanc normal, jaune élément fort, orange tête ; critique plus gros avec « ! » */
+.ath-dg{position:absolute;left:0;top:0;transform:translate(-50%,-100%);font:800 15px var(--a-disp);color:#fff;white-space:nowrap;text-shadow:0 1px 0 #000,0 0 3px rgba(0,0,0,.85),0 0 1px #000;will-change:transform,opacity}
+.ath-dg.crit{font-size:21px}
 .ath-etiq{position:fixed;left:50%;top:calc(50% + 16px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font:600 12px var(--a-disp);text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;line-height:1.25}
 .ath-etiq small{font:600 11px var(--body,'Barlow',sans-serif);color:var(--a-mute)}
 .ath-etiq.warn{color:#ffb85a}
@@ -165,7 +177,7 @@ const ATH = (() => {
 .sm .ath-band{font-size:12px;gap:5px;padding:3px 8px}
 .sm .ath-encart{font-size:11px;min-width:88px;padding:3px 8px 4px}
 .sm .ath-chip{padding:2px 7px;font-size:11px}
-.ath.ciel .ath-joy,.ath.ciel .ath-pads,.ath.ciel .ath-armes,.ath.ciel .ath-hd,.ath.ciel .ath-vie,.ath.ciel .ath-viseur,.ath.ciel .ath-etiq{display:none!important}
+.ath.ciel .ath-joy,.ath.ciel .ath-pads,.ath.ciel .ath-armes,.ath.ciel .ath-hd,.ath.ciel .ath-vie,.ath.ciel .ath-viseur,.ath.ciel .ath-touche,.ath.ciel .ath-etiq{display:none!important}
 .ath.cache-outils .ath-outils,.ath.cache-outils .ath-sous{display:none}
 .ath.cache-armes .ath-armes{display:none}
 @media (prefers-reduced-motion:reduce){.ath-pads .sp.ult.rdy{animation:none}}
@@ -235,6 +247,35 @@ const ATH = (() => {
         g.connect(actx.destination);
         o.start(t0);
         o.stop(t0 + 0.14);
+      });
+    } catch (_) {}
+  }
+  // (touche, V17.1) le petit son de touche : un clic aigu ; le coup qui tue : un « toc » plus sec et plus grave (WebAudio, le même contexte que les pings)
+  function tac(tue) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended') actx.resume();
+      const t0 = actx.currentTime,
+        voix = tue
+          ? [
+              ['square', 1150, 620, 0.07, 0.07],
+              ['triangle', 2600, 2200, 0.05, 0.03]
+            ]
+          : [['square', 2300, 1600, 0.04, 0.035]];
+      voix.forEach(([type, f0, f1, vol, d]) => {
+        const os = actx.createOscillator(),
+          g = actx.createGain();
+        os.type = type;
+        os.frequency.setValueAtTime(f0, t0);
+        os.frequency.exponentialRampToValueAtTime(f1, t0 + d);
+        g.gain.setValueAtTime(vol, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+        os.connect(g);
+        g.connect(actx.destination);
+        os.start(t0);
+        os.stop(t0 + d + 0.02);
       });
     } catch (_) {}
   }
@@ -584,11 +625,13 @@ const ATH = (() => {
       vie = mk('div', 'ath-vie', IN, 'hp'),
       vieF = mk('i', '', vie, 'hpF'),
       viseur = mk('div', 'ath-viseur', IN, 'cross'),
+      touche = mk('div', 'ath-touche', IN), // (touche) le X autour du viseur
       etiq = mk('div', 'ath-etiq', IN, 'wheelL'),
       toastE = mk('div', '', IN, 'toast'), // zone aria-live, invisible : l'annonce visible est la pilule (A.toast)
       gros = mk('div', 'ath-gros', IN, 'downV');
     gros.hidden = true;
     toastE.setAttribute('aria-live', 'polite');
+    touche.innerHTML = '<i></i><i></i><i></i><i></i>';
     // ----- bas droite : le coin de commandes -----
     const pads = mk('div', 'ath-pads', IN, 'pads'),
       pad = (cls, id, html, par) => {
@@ -1055,6 +1098,91 @@ const ATH = (() => {
     const envois = []; // mes pings récents (anti-spam)
     // la taille de l'écran du jeu (son repère : celui de sx, sy), pour projeter les points du monde
     A.taille = () => ({ w: couche.offsetWidth, h: couche.offsetHeight });
+    // ---------- (touche, V17.1) le retour quand on touche un ennemi, le même dans tous les jeux (commande « touche » de Frédéric : « partout pareil ») ----------
+    // A.touche({ tue, tete, crit, fort }) : à chaque touche, le X blanc autour du viseur (≈ 0,15 s) et le clic ; tue : le X rouge, plus grand, et le son sec.
+    // Le son suit o.son (une fonction : vrai = son allumé, comme pour FIN) ; sans o.son, aucun son. A.son(f) le change en route.
+    // A.degats(sx, sy, n, { cle, sorte: 'normal' | 'fort' | 'tete', crit }) : le chiffre au-dessus de l'ennemi, en (sx, sy) dans le repère de l'écran du jeu
+    // (celui des pings, A.taille()) ; il monte un peu et s'efface (≈ 0,6 s). Les coups sur la même cle à moins de 0,25 s l'un de l'autre (plombs, rafale)
+    // s'ajoutent dans le même chiffre ; la couleur la plus forte l'emporte (tête > élément fort > normal), « ! » et plus gros s'il y a un critique au hasard.
+    let sonDe = typeof o.son === 'function' ? o.son : null,
+      tacT = 0;
+    A.son = f => (sonDe = typeof f === 'function' ? f : null);
+    const tAnim = (el, kf, ms) => (el.animate ? el.animate(kf, { duration: ms, easing: 'ease-out' }) : null);
+    A.touche = op => {
+      const p = op || {},
+        tue = !!p.tue;
+      touche.classList.toggle('tue', tue);
+      if (touche._a) touche._a.cancel();
+      touche._a = tAnim(
+        touche,
+        [
+          { opacity: 1, transform: 'scale(' + (tue ? 1.3 : 1.2) + ')' },
+          { opacity: 1, transform: 'scale(1)', offset: 0.45 },
+          { opacity: 0, transform: 'scale(1)' }
+        ],
+        tue ? 260 : 150
+      );
+      const now = performance.now();
+      if (sonDe && sonDe() && (tue || now - tacT > 45)) {
+        tacT = now;
+        tac(tue);
+      }
+    };
+    const cDg = mk('div', '', couche),
+      DG_COUL = { normal: '#ffffff', fort: '#ffe14a', tete: '#ff9a2e' },
+      DG_RANG = { normal: 0, fort: 1, tete: 2 },
+      DG_CUMUL = 250,
+      DG_MAX = 28,
+      dgs = [], // les chiffres en vie : { el, cle, n, sorte, crit, t, a }
+      dgLibres = []; // éléments à reprendre (pas de nouvel élément à chaque coup)
+    function dgFin(d) {
+      const i = dgs.indexOf(d);
+      if (i >= 0) dgs.splice(i, 1);
+      if (d.a) d.a.cancel();
+      d.el.style.opacity = '0';
+      dgLibres.push(d.el);
+    }
+    A.degats = (sx, sy, n, op) => {
+      const p = op || {};
+      if (!(n > 0) || !isFinite(sx) || !isFinite(sy)) return;
+      const now = performance.now(),
+        sorte = DG_COUL[p.sorte] ? p.sorte : 'normal';
+      let d = p.cle != null ? dgs.find(q => q.cle === p.cle && now - q.t < DG_CUMUL) : null;
+      if (d) {
+        d.n += n;
+        if (DG_RANG[sorte] > DG_RANG[d.sorte]) d.sorte = sorte;
+        d.crit = d.crit || !!p.crit;
+      } else {
+        if (dgs.length >= DG_MAX) dgFin(dgs[0]);
+        d = { el: dgLibres.pop() || mk('b', 'ath-dg', cDg), cle: p.cle, n, sorte, crit: !!p.crit };
+        dgs.push(d);
+      }
+      d.t = now;
+      const el = d.el;
+      el.textContent = Math.max(1, Math.round(d.n)) + (d.crit ? '!' : '');
+      el.className = 'ath-dg' + (d.crit ? ' crit' : '');
+      el.style.color = DG_COUL[d.sorte];
+      el.style.left = Math.round(sx) + 'px';
+      el.style.top = Math.round(sy) + 'px';
+      el.style.opacity = '1';
+      if (d.a) d.a.cancel();
+      const b = 'translate(-50%,-100%) ';
+      d.a = tAnim(
+        el,
+        [
+          { transform: b + 'translateY(0) scale(1.25)', opacity: 1 },
+          { transform: b + 'translateY(-8px) scale(1)', opacity: 1, offset: 0.2 },
+          { transform: b + 'translateY(-20px) scale(1)', opacity: 1, offset: 0.65 },
+          { transform: b + 'translateY(-28px) scale(1)', opacity: 0 }
+        ],
+        600
+      );
+      const moi = d;
+      if (d.a) d.a.onfinish = () => moi.t === now && dgFin(moi);
+      else setTimeout(() => moi.t === now && dgFin(moi), 600);
+    };
+    // pour les tests : les chiffres en vie (texte, couleur, critique)
+    A.degatsListe = () => dgs.map(d => ({ cle: d.cle, n: Math.round(d.n), sorte: d.sorte, crit: d.crit, texte: d.el.textContent }));
     A.multi = oui => {
       bping.hidden = !oui;
       if (!oui) fermeRoue(false);

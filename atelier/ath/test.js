@@ -886,7 +886,7 @@ async function multi(b, nom, opt) {
     );
     await t.p.context().close();
   }
-  // Annonce commune (prochaine version (pastilles)) : alerte et toast = la même pilule sous le bandeau
+  // Annonce commune (V17.1 (pastilles)) : alerte et toast = la même pilule sous le bandeau
   {
     const t = await ouvre(b, devices['iPhone 13 landscape']);
     const p = t.p,
@@ -991,6 +991,120 @@ async function multi(b, nom, opt) {
     ok(
       (await p.evaluate(() => document.querySelectorAll('.ath-alertes div').length)) === 0,
       L('la pilule part seule après sa durée')
+    );
+    ok(t.errs.length === 0, L('aucune erreur de page : ' + t.errs.join(' ; ')));
+    await t.ctx.close();
+  }
+  // Retour de touche (V17.1 (touche)) : le X autour du viseur, le son, les chiffres de dégâts qui s'additionnent
+  {
+    const t = await ouvre(b, devices['iPhone 13 landscape']);
+    const p = t.p,
+      L = x => 'touche : ' + x;
+    // le son : compter les oscillateurs créés (sans o.son : aucun son ; avec o.son vrai : un son ; faux : aucun)
+    await p.evaluate(() => {
+      window.__osc = 0;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const f = AC.prototype.createOscillator;
+      AC.prototype.createOscillator = function () {
+        window.__osc++;
+        return f.call(this);
+      };
+    });
+    const touche = () =>
+      p.evaluate(() => {
+        const e = document.querySelector('.ath-touche'),
+          i = e.querySelector('i');
+        return {
+          op: +getComputedStyle(e).opacity,
+          tue: e.classList.contains('tue'),
+          coul: getComputedStyle(i).backgroundColor
+        };
+      });
+    await p.evaluate(() => ath.touche({}));
+    await wait(40);
+    let k = await touche();
+    ok(
+      k.op > 0.5 && !k.tue && k.coul === 'rgb(255, 255, 255)',
+      L('une touche : le X blanc apparaît (' + JSON.stringify(k) + ')')
+    );
+    await wait(300);
+    ok((await touche()).op < 0.05, L('il s’efface en ≈ 0,15 s'));
+    ok((await p.evaluate(() => window.__osc)) === 0, L('sans o.son : aucun son'));
+    await p.evaluate(() => {
+      window.__son = true;
+      ath.son(() => window.__son);
+      ath.touche({ tue: true });
+    });
+    await wait(60);
+    k = await touche();
+    ok(
+      k.op > 0.5 && k.tue && k.coul === 'rgb(255, 59, 48)',
+      L('le coup qui tue : le X rouge (' + JSON.stringify(k) + ')')
+    );
+    ok((await p.evaluate(() => window.__osc)) === 2, L('le coup qui tue : le son sec (2 voix)'));
+    await p.evaluate(() => {
+      window.__osc = 0;
+      window.__son = false;
+      ath.touche({});
+    });
+    ok((await p.evaluate(() => window.__osc)) === 0, L('son coupé : aucun son'));
+    // les chiffres : couleurs, critique, plombs additionnés, deux ennemis = deux chiffres
+    const liste = () => p.evaluate(() => ath.degatsListe());
+    await p.evaluate(() => {
+      const { w, h } = ath.taille();
+      ath.degats(w * 0.3, h * 0.4, 12, { cle: 'a' });
+      ath.degats(w * 0.5, h * 0.4, 20, { cle: 'b', sorte: 'fort' });
+      ath.degats(w * 0.7, h * 0.4, 30, { cle: 'c', sorte: 'tete' });
+      ath.degats(w * 0.5, h * 0.6, 40, { cle: 'd', crit: true });
+      for (let i = 0; i < 8; i++) ath.degats(w * 0.3, h * 0.4, 5, { cle: 'a' }); // les plombs de la pompe
+    });
+    let l = await liste();
+    const coul = await p.evaluate(() =>
+      [...document.querySelectorAll('.ath-dg')].filter(e => e.style.opacity === '1').map(e => e.style.color)
+    );
+    ok(
+      l.length === 4 && l[0].n === 52 && l[0].texte === '52',
+      L(
+        'les plombs sur le même ennemi font un seul chiffre (12 + 8 × 5 = ' +
+          (l[0] && l[0].texte) +
+          ', ' +
+          l.length +
+          ' chiffres)'
+      )
+    );
+    ok(
+      coul.join() === 'rgb(255, 255, 255),rgb(255, 225, 74),rgb(255, 154, 46),rgb(255, 255, 255)',
+      L('couleurs : blanc, jaune (élément fort), orange (tête) (' + coul.join(' ; ') + ')')
+    );
+    ok(
+      l[3].texte === '40!' && (await p.evaluate(() => document.querySelectorAll('.ath-dg.crit').length)) === 1,
+      L('critique : « 40! », plus gros')
+    );
+    await p.evaluate(() => {
+      const { w, h } = ath.taille();
+      ath.degats(w * 0.3, h * 0.4, 10, { cle: 'a', sorte: 'tete' });
+    });
+    l = await liste();
+    ok(
+      l[0].sorte === 'tete' && l[0].n === 62,
+      L('un coup à la tête dans la série : le chiffre passe en orange (tête > élément > normal)')
+    );
+    await wait(1100);
+    ok((await liste()).length === 0, L('les chiffres s’effacent seuls (≈ 0,6 s)'));
+    // beaucoup d'ennemis touchés en même temps : 28 chiffres au plus, éléments repris
+    const n = await p.evaluate(() => {
+      const { w, h } = ath.taille(),
+        t0 = performance.now();
+      for (let i = 0; i < 300; i++) ath.degats((w * (i % 30)) / 30, h * 0.5, 7, { cle: 'z' + i });
+      return {
+        vivants: ath.degatsListe().length,
+        el: document.querySelectorAll('.ath-dg').length,
+        ms: performance.now() - t0
+      };
+    });
+    ok(
+      n.vivants === 28 && n.el <= 30,
+      L('300 ennemis touchés d’un coup : 28 chiffres au plus, ' + n.el + ' éléments (' + Math.round(n.ms) + ' ms)')
     );
     ok(t.errs.length === 0, L('aucune erreur de page : ' + t.errs.join(' ; ')));
     await t.ctx.close();

@@ -25,6 +25,7 @@ const REGLES_PLUS = ['v15test', 'baltest', 'insidetest', 'multiregles'];
 const PAGE_VITE = [
   'lobbytest',
   'neutretest',
+  'touchetest',
   'arsenaltest',
   'athtest',
   'reprisetest',
