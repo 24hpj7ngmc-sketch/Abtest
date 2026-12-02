@@ -510,15 +510,16 @@
           0.01,
           C.noir
         );
-      // les narines : deux bosses rondes au bout du museau, percées d'un rond noir
-      TE.add(K.cyl(0.11, 0.11, 0.16, 10), {
-        p: T([s * 0.14, 0.16, 2.09]),
+      // les narines : deux bosses rondes au bout du museau, percées d'un rond noir ; une de chaque côté du museau
+      // (à sa demande le 02/12 : écartées, 45 cm entre leurs centres au lieu de 28, et remontées de 7 cm)
+      TE.add(K.cyl(0.1, 0.1, 0.16, 10), {
+        p: T([s * 0.225, 0.23, 2.09]),
         r: [Math.PI / 2, 0, 0],
         c: C.vert,
         ...doux
       });
-      TE.add(K.cyl(0.065, 0.065, 0.02, 10), {
-        p: T([s * 0.14, 0.16, 2.175]),
+      TE.add(K.cyl(0.06, 0.06, 0.02, 10), {
+        p: T([s * 0.225, 0.23, 2.175]),
         r: [Math.PI / 2, 0, 0],
         c: C.noir,
         jit: 0

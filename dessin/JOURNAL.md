@@ -3,6 +3,13 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-02 — Les naseaux du dragon tête 2 plus écartés et un peu plus hauts (réglés avec le dessinateur)
+- **Ce qui a changé** : à la demande du dessinateur (« trop rapprochés », « que chacun soit d'un côté »), les deux naseaux de `dragon.feu.v2` sont écartés : 38 cm entre leurs centres au lieu de 28 (puis 45 cm, « encore un tout petit peu », chacun au bord du museau), un peu plus fins (rayon 10 cm au lieu de 11, trou noir 6 cm). Puis, à sa demande (« remonte-les à une chouille », puis « encore une toute petite chouille »), remontés de 7 cm en tout sur le bout du museau. Même tête pour le dragon qui vole ; `dragon.feu` ne change pas.
+- **Fichiers** : `dessin/modeles/lobby/dragon.js` (`teteV2`), pages fabriquées `dessin/index.html`.
+- **Triangles** : inchangés (32 949).
+- **Captures** : `dragon/naseaux-avant-apres.png`, `dragon/naseaux-remontes-avant-apres.png`, `dragon/naseaux-encore-remontes-avant-apres.png` `dragon/naseaux-encore-ecartes-avant-apres.png` et `dragon/naseaux-45cm-avant-apres.png` dans les fichiers du projet (envoyées au dessinateur).
+- **Jeu** : rien de touché.
+
 ## 2026-12-02 — De nouveaux yeux pour le dragon tête 2
 - **Ce qui a changé** : d'après le modèle d'œil du dessinateur (l'œil gauche, `dessin/images/divers/dragon-feu-tete2-oeil.jpg` ; le droit en miroir, à sa demande), les yeux blancs en triangle de `dragon.feu.v2` deviennent des yeux en pointe, en colère : bord du haut droit qui descend vers le milieu sous la visière, bord du bas bien rond ; jaune cerclé de noir ; un gros iris rouge rond coupé par le bord du haut, cerclé de noir ; une pupille en croix noire. Puis, à sa demande, « un peu plus petits et décollés l'un de l'autre » (un quart plus petits, 34 cm entre leurs pointes du milieu). Des couches à plat sur la pente du front, sans ombre (canal `g`, couleurs pures). Pour leur faire de la place, la pente du front descend un peu plus loin vers le museau (anneau du crâne de z 0,98 à 1,05 ; la fente de la bouche suit). Même tête pour le dragon qui vole ; `dragon.feu` ne change pas.
 - **Fichiers** : `dessin/modeles/lobby/dragon.js` (`teteV2` ; couleurs `oeilJaune`, `oeilRouge`), `dessin/images/divers/dragon-feu-tete2-oeil.jpg` (nouveau), pages fabriquées `dessin/index.html`.
