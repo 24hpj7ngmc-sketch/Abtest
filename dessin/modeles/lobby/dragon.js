@@ -507,7 +507,7 @@
   // la tête 2, d'après ses deux vues (profil et face) du 02/12 : une tête en blocs, vert bleuté ; un front en casque de
   // deux plaques qui se rejoignent en V entre les yeux ; yeux blancs en triangle, pointe vers le museau (en colère) ;
   // museau long et carré, deux narines rondes noires au bout ; gueule fermée (dents blanches entre deux grosses lèvres
-  // noires en U, ses dessins de la gueule) ; joues et mâchoire couleur pêche ; deux cornes ivoire en tube, creuses au bout ; une pointe noire en flèches sur le
+  // noires en U, ses dessins de la gueule) ; mâchoire couleur pêche, d'une seule pièce ; deux cornes ivoire en tube, creuses au bout ; une pointe noire en flèches sur le
   // front ; derrière, une crinière de flammes bleues bordées d'orange, en éventail ; aux joues, des flammes jaunes bordées d'orange.
   // T : repère de la tête → modèle. Remplit TE (la tête), MA (la mâchoire), JO (les flammes des joues), et décrit dans
   // CRIN les mèches de la crinière (fabriquées par meche()).
@@ -636,56 +636,34 @@
         d = vN([s * 0.7, 0.66, -0.22]);
       corneUsee(TE, B0, d, 1.6, 0.1, s, s > 0 ? 731 : 737, C);
       TE.add(K.tube([vAdd(B0, vSc(d, 0.02)), vAdd(B0, vSc(d, 0.2))], [0.15, 0.15], 10), { c: C.vert, ...doux });
-      // les flammes des joues : jaunes bordées d'orange, qui sortent de derrière la plaque de la mâchoire et partent vers
-      // l'arrière, sous la branche du haut (la grande à plat, la petite qui descend)
+      // les flammes des joues : jaunes bordées d'orange, posées par-dessus la mâchoire (son dessin sans les flammes du
+      // 02/12), qui partent vers l'arrière et montent un peu
       for (const q of [
-        [0.58, -0.02, 0.36, 0.0, 1.15, 0.6],
-        [0.54, -0.3, 0.12, -0.2, 1.0, 0.5]
+        [0.58, 0.08, 0.36, 0.3, 1.35, 0.6],
+        [0.54, -0.22, 0.12, -0.05, 1.05, 0.5]
       ]) {
         const A = T([s * q[0], q[1], q[2]]),
           U = vN([s * q[5], q[3], -0.8]);
         flammeDouble(JO, A, U, vSub([0, 1, 0], vSc(U, U[1])), q[4], C.jaune, C.bord);
       }
     });
-    // les joues couleur pêche, sous les yeux (de la nuque aux coins de la bouche)
+    // le bas de la tête, vert, derrière la gueule (son dessin sans les flammes du 02/12 : vert au-dessus de la mâchoire) :
+    // il bouche le dessous du crâne, du fond du U des lèvres à la nuque, à fleur des côtés du crâne ; la mâchoire, plus
+    // large, le recouvre en bas
     poser(
       TE,
       enveloppe(
         [
-          anneauM(-0.45, [0.5, 0.36, 0.5, -0.2, 0.3, -0.36]),
-          anneauM(0.25, [0.68, 0.4, 0.67, -0.18, 0.38, -0.34]),
-          anneauM(0.9, [0.52, 0.2, 0.5, -0.16, 0.3, -0.3])
+          anneauM(-0.42, [0.47, 0.0, 0.47, -0.15, 0.4, -0.3]),
+          anneauM(0.2, [0.595, 0.02, 0.595, -0.15, 0.5, -0.35]),
+          anneauM(0.72, [0.595, 0.02, 0.595, -0.15, 0.55, -0.35]),
+          anneauM(0.97, [0.46, 0.02, 0.46, -0.1, 0.44, -0.25]),
+          anneauM(1.08, [0.43, 0.0, 0.43, -0.1, 0.42, -0.22])
         ].map(r => r.map(T)),
         false
       ),
-      { c: C.peche, ...net }
+      { c: C.vert, ...net }
     );
-    // la mâchoire qui remonte derrière l'œil (son dessin du 02/12, dessin/images/divers/dragon-feu-tete2-machoire.jpg) :
-    // de chaque côté, une plaque couleur pêche en équerre posée contre la tête. Une branche monte du bas de la mâchoire
-    // jusqu'au-dessus de l'œil, juste derrière lui ; l'autre repart de là vers l'arrière, au-dessus des flammes des joues,
-    // et s'arrête net sous la crinière. Les flammes des joues sortent de derrière la branche qui monte.
-    // [z avant, y bas avant, z arrière, y bas arrière, y haut] (repère de la tête), posées de x = 0,56 à 0,73
-    TE.sym(s => {
-      for (const q of [
-        [0.42, -0.52, 0.14, -0.4, 0.8], // la branche qui monte
-        [0.2, 0.55, -0.62, 0.55, 0.8] // la branche qui part vers l'arrière
-      ]) {
-        const anneau = x => [
-          [s * x, q[1], q[0]],
-          [s * x, q[4], q[0]],
-          [s * x, q[4], q[2]],
-          [s * x, q[3], q[2]]
-        ];
-        poser(
-          TE,
-          enveloppe(
-            [anneau(0.56), anneau(0.73)].map(r => r.map(T)),
-            false
-          ),
-          { c: C.peche, ...net }
-        );
-      }
-    });
     // la gueule fermée (ses dessins du 02/12 : dessin/images/divers/dragon-feu-tete2-gueule-profil.jpg et -face.jpg) :
     // les dents blanches entre deux grosses lèvres noires qui se rejoignent derrière en U arrondi. La lèvre du haut va
     // jusqu'au bout du museau (plus épaisse au milieu, devant) ; les dents et la lèvre du bas s'arrêtent 25 cm avant (le
@@ -852,8 +830,7 @@
     ].forEach((q, g) => {
       for (const s of q[0] ? [-1, 1] : [1])
         CRIN.push({
-          // les mèches basses des côtés sortent de derrière le bout de la plaque de la mâchoire (sans la cacher)
-          A: T([s * q[0], q[1], q[1] < 0.8 ? -0.6 : -0.2]),
+          A: T([s * q[0], q[1], -0.2]),
           U: [s * Math.sin(q[2]), q[3], -Math.cos(q[2])],
           // la largeur : la verticale, penchée vers l'extérieur de « roulis » (à plat en haut, debout en bas)
           V: [s * Math.sin(q[4]), Math.cos(q[4]), 0],
@@ -862,23 +839,37 @@
           g
         });
     });
-    // la mâchoire du bas, fermée (elle bouge à peine), couleur pêche, menton carré ; son haut est caché dans la lèvre du
-    // bas, son menton un peu en retrait (ses dessins de la gueule)
-    const CH = T([0, YB, 0.4]);
-    MA.group({ p: CH }, g =>
-      poser(
-        g,
-        enveloppe([
-          // un bloc carré comme sur ses dessins : côtés droits, presque aussi large que la gueule, dessous plat,
-          // menton qui recule vers le bas
-          anneauM(0.0, [0.46, 0.03, 0.46, -0.18, 0.43, -0.3]),
-          anneauM(0.8, [0.42, 0.03, 0.42, -0.17, 0.4, -0.28]),
-          anneauM(1.32, [0.38, 0.03, 0.38, -0.16, 0.36, -0.27]),
-          anneauM(1.4, [0.37, 0.03, 0.37, -0.15, 0.35, -0.26]),
-          anneauM(1.48, [0.36, 0.03, 0.36, -0.03, 0.35, -0.06])
-        ]),
-        { c: C.peche, ...net }
-      )
+    // la mâchoire, d'une seule pièce (son dessin sans les flammes du 02/12,
+    // dessin/images/divers/dragon-feu-tete2-machoire-sans-flammes.jpg) : un gros bloc couleur pêche, du menton jusque
+    // sous la nuque. Sous la gueule, son haut est caché dans la lèvre du bas (le menton un peu en retrait) ; derrière le
+    // fond du U des lèvres, son bord du haut remonte en biais jusque sous l'œil, puis file droit vers l'arrière ; le
+    // dessous est plat, descend un peu vers l'arrière, fait un angle et remonte vers le cou. Derrière la gueule elle
+    // déborde un peu du crâne (on la voit de côté : pêche dessous, vert dessus). Les flammes des joues se posent par-dessus.
+    // Elle bouge à peine, sur sa charnière au fond (sous la nuque).
+    // [x et y du bord du haut, x et y du milieu du côté, x et y du bas] à chaque z (repère de la tête)
+    const CH = T([0, -0.1, 0.1]);
+    poser(
+      MA,
+      enveloppe(
+        [
+          anneauM(-0.42, [0.52, 0.06, 0.52, -0.12, 0.46, -0.28]),
+          anneauM(0.0, [0.62, 0.06, 0.62, -0.2, 0.58, -0.4]),
+          anneauM(0.34, [0.64, 0.06, 0.64, -0.3, 0.61, -0.52]),
+          anneauM(0.43, [0.64, 0.0, 0.64, -0.3, 0.61, -0.55]),
+          anneauM(0.55, [0.64, -0.07, 0.64, -0.36, 0.61, -0.53]),
+          anneauM(0.72, [0.63, -0.15, 0.63, -0.38, 0.6, -0.5]),
+          anneauM(0.86, [0.55, -0.2, 0.55, -0.38, 0.53, -0.48]),
+          anneauM(0.95, [0.5, -0.215, 0.5, -0.38, 0.48, -0.47]),
+          // sous la gueule : un peu moins large que les lèvres
+          anneauM(0.99, [0.43, -0.22, 0.43, -0.39, 0.42, -0.47]),
+          anneauM(1.2, [0.42, -0.22, 0.42, -0.38, 0.41, -0.46]),
+          anneauM(1.74, [0.38, -0.22, 0.38, -0.38, 0.37, -0.45]),
+          anneauM(1.8, [0.37, -0.22, 0.37, -0.36, 0.36, -0.42]),
+          anneauM(1.885, [0.36, -0.22, 0.36, -0.26, 0.35, -0.29])
+        ].map(r => r.map(T)),
+        false
+      ),
+      { c: C.peche, ...net }
     );
     return CH;
   };
@@ -1575,7 +1566,7 @@
               parent: 'tete',
               pivot: CH,
               // à peine : les dents restent serrées (le haut de la mâchoire reste caché dans la lèvre du bas)
-              anim: [{ k: 'rot', axis: 'x', amp: 0.012, sp: 1.6 }]
+              anim: [{ k: 'rot', axis: 'x', amp: 0.01, sp: 1.6 }]
             },
             // les flammes des joues vacillent (la crinière : ses mèches articulées, plus bas)
             {

@@ -13515,8 +13515,8 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
       corneUsee(TE, B0, d, 1.6, 0.1, s, s > 0 ? 731 : 737, C);
       TE.add(K.tube([vAdd(B0, vSc(d, 0.02)), vAdd(B0, vSc(d, 0.2))], [0.15, 0.15], 10), { c: C.vert, ...doux });
       for (const q of [
-        [0.58, -0.02, 0.36, 0.0, 1.15, 0.6],
-        [0.54, -0.3, 0.12, -0.2, 1.0, 0.5]
+        [0.58, 0.08, 0.36, 0.3, 1.35, 0.6],
+        [0.54, -0.22, 0.12, -0.05, 1.05, 0.5]
       ]) {
         const A = T([s * q[0], q[1], q[2]]),
           U = vN([s * q[5], q[3], -0.8]);
@@ -13527,35 +13527,16 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
       TE,
       enveloppe(
         [
-          anneauM(-0.45, [0.5, 0.36, 0.5, -0.2, 0.3, -0.36]),
-          anneauM(0.25, [0.68, 0.4, 0.67, -0.18, 0.38, -0.34]),
-          anneauM(0.9, [0.52, 0.2, 0.5, -0.16, 0.3, -0.3])
+          anneauM(-0.42, [0.47, 0.0, 0.47, -0.15, 0.4, -0.3]),
+          anneauM(0.2, [0.595, 0.02, 0.595, -0.15, 0.5, -0.35]),
+          anneauM(0.72, [0.595, 0.02, 0.595, -0.15, 0.55, -0.35]),
+          anneauM(0.97, [0.46, 0.02, 0.46, -0.1, 0.44, -0.25]),
+          anneauM(1.08, [0.43, 0.0, 0.43, -0.1, 0.42, -0.22])
         ].map(r => r.map(T)),
         false
       ),
-      { c: C.peche, ...net }
+      { c: C.vert, ...net }
     );
-    TE.sym(s => {
-      for (const q of [
-        [0.42, -0.52, 0.14, -0.4, 0.8], // la branche qui monte
-        [0.2, 0.55, -0.62, 0.55, 0.8] // la branche qui part vers l'arrière
-      ]) {
-        const anneau = x => [
-          [s * x, q[1], q[0]],
-          [s * x, q[4], q[0]],
-          [s * x, q[4], q[2]],
-          [s * x, q[3], q[2]]
-        ];
-        poser(
-          TE,
-          enveloppe(
-            [anneau(0.56), anneau(0.73)].map(r => r.map(T)),
-            false
-          ),
-          { c: C.peche, ...net }
-        );
-      }
-    });
     const LB = 0.045, // l'épaisseur des lèvres (affinées à sa demande)
       HD = 0.16, // la hauteur des dents (un peu moins qu'au début : la mâchoire remontée de 4 cm, à sa demande)
       YB = -(2 * LB + HD), // le bas de la lèvre du bas (le haut de la mâchoire est caché dedans)
@@ -13703,7 +13684,7 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
     ].forEach((q, g) => {
       for (const s of q[0] ? [-1, 1] : [1])
         CRIN.push({
-          A: T([s * q[0], q[1], q[1] < 0.8 ? -0.6 : -0.2]),
+          A: T([s * q[0], q[1], -0.2]),
           U: [s * Math.sin(q[2]), q[3], -Math.cos(q[2])],
           V: [s * Math.sin(q[4]), Math.cos(q[4]), 0],
           L: q[5],
@@ -13711,19 +13692,28 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
           g
         });
     });
-    const CH = T([0, YB, 0.4]);
-    MA.group({ p: CH }, g =>
-      poser(
-        g,
-        enveloppe([
-          anneauM(0.0, [0.46, 0.03, 0.46, -0.18, 0.43, -0.3]),
-          anneauM(0.8, [0.42, 0.03, 0.42, -0.17, 0.4, -0.28]),
-          anneauM(1.32, [0.38, 0.03, 0.38, -0.16, 0.36, -0.27]),
-          anneauM(1.4, [0.37, 0.03, 0.37, -0.15, 0.35, -0.26]),
-          anneauM(1.48, [0.36, 0.03, 0.36, -0.03, 0.35, -0.06])
-        ]),
-        { c: C.peche, ...net }
-      )
+    const CH = T([0, -0.1, 0.1]);
+    poser(
+      MA,
+      enveloppe(
+        [
+          anneauM(-0.42, [0.52, 0.06, 0.52, -0.12, 0.46, -0.28]),
+          anneauM(0.0, [0.62, 0.06, 0.62, -0.2, 0.58, -0.4]),
+          anneauM(0.34, [0.64, 0.06, 0.64, -0.3, 0.61, -0.52]),
+          anneauM(0.43, [0.64, 0.0, 0.64, -0.3, 0.61, -0.55]),
+          anneauM(0.55, [0.64, -0.07, 0.64, -0.36, 0.61, -0.53]),
+          anneauM(0.72, [0.63, -0.15, 0.63, -0.38, 0.6, -0.5]),
+          anneauM(0.86, [0.55, -0.2, 0.55, -0.38, 0.53, -0.48]),
+          anneauM(0.95, [0.5, -0.215, 0.5, -0.38, 0.48, -0.47]),
+          anneauM(0.99, [0.43, -0.22, 0.43, -0.39, 0.42, -0.47]),
+          anneauM(1.2, [0.42, -0.22, 0.42, -0.38, 0.41, -0.46]),
+          anneauM(1.74, [0.38, -0.22, 0.38, -0.38, 0.37, -0.45]),
+          anneauM(1.8, [0.37, -0.22, 0.37, -0.36, 0.36, -0.42]),
+          anneauM(1.885, [0.36, -0.22, 0.36, -0.26, 0.35, -0.29])
+        ].map(r => r.map(T)),
+        false
+      ),
+      { c: C.peche, ...net }
     );
     return CH;
   };
@@ -14371,7 +14361,7 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
               b: MA,
               parent: 'tete',
               pivot: CH,
-              anim: [{ k: 'rot', axis: 'x', amp: 0.012, sp: 1.6 }]
+              anim: [{ k: 'rot', axis: 'x', amp: 0.01, sp: 1.6 }]
             },
             {
               name: 'joues',
