@@ -7,7 +7,7 @@ function ecrireHash(){
   for(const s of S.it.sel||[])p.push(encodeURIComponent(s.id)+'='+encodeURIComponent(S.sel[s.id]));
   try{history.replaceState(null,'','#'+p.join('&'));}catch(_){}
   // on rouvre sur le dernier modèle vu
-  try{localStorage.setItem('atelier.dernier',p.join('&'));}catch(_){}
+  try{localStorage.setItem('atelier.dernier',p.join('&'));localStorage.setItem('atelier.dernier.'+PAGE,p.join('&'));}catch(_){}
 }
 function lireHash(chaine){
   const h=chaine===undefined?location.hash.slice(1):chaine;if(!h)return null;
@@ -17,4 +17,5 @@ function lireHash(chaine){
   return{it,opts:{lvl:o.lvl,el:o.el,arme:o.arme==='1',cote:o.cote==='1',sel,recentrer:true,nohash:true}};
 }
 
-function dernierSauve(){try{return localStorage.getItem('atelier.dernier')||'';}catch(_){return '';}}
+// le dernier modèle vu sur cette île (sinon le dernier vu tout court, s'il est sur cette île)
+function dernierSauve(){try{return localStorage.getItem('atelier.dernier.'+PAGE)||localStorage.getItem('atelier.dernier')||'';}catch(_){return '';}}

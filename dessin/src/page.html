@@ -20,7 +20,7 @@
   <header id="haut" class="barre">
     <button id="baccueil" aria-label="Accueil">&#127968;</button>
     <button id="bmod" class="gros" aria-label="Ouvrir la liste des modèles">&#9776;<span class="txt"> Modèles</span></button>
-    <button id="nom" aria-label="Choisir un modèle">…</button>
+    <button id="nom" aria-label="Choisir un modèle" data-sous="/*@TITRE@*/">…</button>
     <button id="prec" aria-label="Modèle précédent">&#9664;</button>
     <button id="suiv" aria-label="Modèle suivant">&#9654;</button>
     <button id="bdessin" aria-label="Dessiner"><span aria-hidden="true">&#9999;&#65038;</span><span class="txt">Dessiner</span></button>
@@ -66,6 +66,7 @@
     </div>
     <div id="rpop" hidden></div>
     <button id="rplein" aria-label="Quitter le plein écran" hidden>&#10005;</button>
+    <div id="charge" hidden><span class="vigw"><img alt=""></span><b></b><span>Préparation du modèle…</span></div>
     <div id="travail" hidden><span id="trtexte"></span><button id="trarret">Arrêter</button></div>
   </main>
   <footer id="bas" class="barre">
@@ -119,7 +120,15 @@
   <div id="lcherche"><div class="lc1"><input id="chercher" type="search" placeholder="Chercher un modèle" autocomplete="off" autocapitalize="off"><button id="lvue" aria-label="Voir en liste">&#9776;</button></div><div id="lfiltres" role="group" aria-label="Filtres"></div></div>
   <div id="lcorps"></div>
 </div>
-<div id="accueil" hidden><div id="acorps"></div></div>
+<div id="accueil" hidden>
+  <header id="ahaut"></header>
+  <div id="acorps" class="apanneau"></div>
+  <div id="apm" class="apanneau" hidden></div>
+  <div id="aps" class="apanneau" hidden></div>
+  <div id="apr" class="apanneau" hidden></div>
+  <nav id="atabs" aria-label="Accueil"></nav>
+</div>
+<div id="voyage" hidden><b></b><span>Ouverture…</span></div>
 <div id="plus" hidden>
   <div id="pfond"></div>
   <div id="pfeuille">

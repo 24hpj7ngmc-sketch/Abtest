@@ -15,6 +15,8 @@ function sauverLST() {
 }
 function ouvrirListe(choisir) {
   LST.choisir = typeof choisir === 'function' ? choisir : null;
+  // la recherche et les modèles étaient peut-être dans l'onglet Modèles de l'accueil (13-accueil.js)
+  rendreListe();
   $('#liste').hidden = false;
   $('#liste').classList.toggle('choisir', !!LST.choisir);
   remplirListe($('#chercher').value);
@@ -27,9 +29,75 @@ function fermerListe() {
   LST.choisir = null;
   $('#liste').classList.remove('choisir');
 }
-// aller à un modèle d'une autre page (Île céleste, Dernier Toit, L'Île des Cinq)
-function allerA(page, hash) {
-  location.href = page + (hash ? '#' + hash : '');
+// aller sur une autre île (Île céleste, Dernier Toit, L'Île des Cinq), éventuellement à un modèle (hash « m=… ») ; ouvrir : ce que la page
+// ouvre en arrivant (« liste », « accueil:<onglet> », « scene:<id> » : 13-demarrage.js). Un voile au nom de l'île couvre l'écran
+// pendant le chargement (la page d'avant reste figée sinon).
+function allerA(page, hash, ouvrir) {
+  try {
+    sessionStorage.setItem('atelier.ouvrir', ouvrir || '');
+  } catch (_) {}
+  const v = $('#voyage');
+  v.querySelector('b').textContent = PAGES_NOM[page] || page;
+  v.hidden = false;
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      location.href = page + (hash ? '#' + hash : '');
+    }, 0)
+  );
+}
+// au retour en arrière (la page revient telle quelle) : plus de voile
+window.addEventListener('pageshow', () => ($('#voyage').hidden = true));
+// les onglets des îles en haut de la liste : la liste se rouvre sur l'autre île
+for (const a of $$('#onglets a'))
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    if (a.classList.contains('on')) return;
+    const p = (a.getAttribute('href') || '').replace('./', '') || 'index.html';
+    allerA(p, '', LST.choisir ? '' : 'liste');
+  });
+// ouvrir un modèle : un gros modèle (plus de 150 ms à fabriquer, mesuré par dessin/vignettes.js, ou pas encore mesuré) montre d'abord
+// sa vignette et « Préparation du modèle… » (sa fabrication bloque l'écran un instant : le voile s'affiche avant). CHG.it : le modèle en route.
+const CHG = { it: null, n: 0, faits: new Set() };
+function ouvrirModele(it, opts, apres) {
+  const ms = tempsFabrique(refM(it)),
+    n = ++CHG.n;
+  const fin = () => {
+    if (apres) apres();
+  };
+  if ((ms >= 0 && ms < 150) || CHG.faits.has(it.id) || !renderer) {
+    CHG.it = null;
+    try {
+      afficher(it, opts);
+    } catch (e) {
+      erreurs.push(String(e.message));
+    }
+    CHG.faits.add(it.id);
+    return fin();
+  }
+  CHG.it = it;
+  const ch = $('#charge'),
+    im = ch.querySelector('img'),
+    d = vignetteDe(refM(it));
+  ch.querySelector('b').textContent = it.n;
+  im.src = d || 'data:,';
+  im.style.visibility = d ? '' : 'hidden';
+  ch.hidden = false;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() =>
+      setTimeout(() => {
+        if (n !== CHG.n) return;
+        try {
+          afficher(it, opts);
+        } catch (e) {
+          erreurs.push(String(e.message));
+        }
+        CHG.faits.add(it.id);
+        CHG.it = null;
+        ch.hidden = true;
+        fin();
+      }, 0)
+    )
+  );
 }
 function ouvrirEntree(e) {
   if (LST.choisir) {
@@ -43,7 +111,12 @@ function ouvrirEntree(e) {
   if (!e.ici) return allerA(e.page, 'm=' + encodeURIComponent(e.id));
   if (!e.it) return;
   fermerListe();
-  afficher(e.it, { recentrer: true });
+  // choisi dans l'onglet Modèles de l'accueil : 🏠 ramènera à sa carte « Ton modèle »
+  if (accOuvert()) {
+    ACC.onglet = 'atelier';
+    fermerAccueil();
+  }
+  ouvrirModele(e.it, { recentrer: true });
 }
 const MIENS = 'Propositions : nouveaux modèles';
 // les filtres en haut de la liste
@@ -194,8 +267,8 @@ function lancerVignettes() {
 }
 function voisin(d) {
   const L = TOUS.filter(i => i === S.it || !estSupprime(i)),
-    i = L.indexOf(S.it);
-  afficher(L[(i + d + L.length) % L.length], { recentrer: true });
+    i = L.indexOf(CHG.it || S.it);
+  ouvrirModele(L[(i + d + L.length) % L.length], { recentrer: true });
 }
 $('#bmod').addEventListener('click', () => ouvrirListe());
 $('#nom').addEventListener('click', () => ouvrirListe());

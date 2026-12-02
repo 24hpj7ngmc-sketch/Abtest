@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Test de la visionneuse : charge chaque page, affiche chaque modèle de la liste (bâtiments : niveaux 1 et 6 et les six côte à côte ;
 // héros : deux éléments, nus et armés ; armes et créatures élémentaires : deux éléments ; choix supplémentaires : toutes les combinaisons),
-// vérifie qu'il n'y a aucune erreur de page ni de shader, essaie l'interface comme sur un iPhone 13, puis Planche (dessin/planche.html)
+// vérifie qu'il n'y a aucune erreur de page ni de shader et que chaque modèle a sa vignette prête d'avance à jour, essaie l'interface comme sur un iPhone 13, puis Planche (dessin/planche.html)
 // comme sur un Pixel 7 (dessin/test-planche.js), le mode Retoucher comme sur un Pixel 7 (dessin/test-retouche.js), les outils (accueil, rangement,
 // scènes, comparer, barre de la vue : dessin/test-outils.js) comme sur un Pixel 7, et finit par « N OK, M ratés ».
 //   export NODE_PATH=/opt/npm-tools/node_modules ; python3 dessin/fabriquer.py ; node dessin/test.js
@@ -86,6 +86,37 @@ function cas(it) {
           nPage++;
         }
       }
+    }
+    // les vignettes prêtes d'avance (dessin/vignettes.js) : une par modèle, faite avec le modèle d'aujourd'hui (même nombre de triangles)
+    const vg = await p.evaluate(f => {
+      const V = window.VIS,
+        manque = [],
+        vieilles = [];
+      for (const it of V.tous) {
+        const d = V.rangement.vigDepot(f + '|' + it.id);
+        if (!d) {
+          manque.push(it.id);
+          continue;
+        }
+        if (V.etat.it === it) V.afficher(V.tous.find(i => i !== it), { nohash: true });
+        try {
+          V.afficher(it, { recentrer: true, nohash: true });
+        } catch (_) {}
+        if (V.info && !V.info.erreur && V.info.tris !== d.t) vieilles.push(it.id + ' (' + V.info.tris + ' / ' + d.t + ')');
+      }
+      return { manque, vieilles };
+    }, f);
+    if (vg.manque.length || vg.vieilles.length) {
+      rates++;
+      rPage++;
+      console.log(
+        'RATÉ ' + f + ' vignettes prêtes d’avance à refaire (node dessin/vignettes.js, puis python3 dessin/fabriquer.py) : ' +
+          (vg.manque.length ? 'sans vignette : ' + vg.manque.join(', ') + ' ; ' : '') +
+          (vg.vieilles.length ? 'modèle changé : ' + vg.vieilles.join(', ') : '')
+      );
+    } else {
+      ok++;
+      nPage++;
     }
     console.log(f + ' : ' + tous.length + ' entrées, ' + nPage + ' OK, ' + rPage + ' ratés');
     if (errs.length) console.log('ERREURS de ' + f + ' :\n' + [...new Set(errs)].join('\n'));
@@ -229,6 +260,9 @@ function cas(it) {
     await tape('#mmcorps button:text-is("Annuler")');
     verifie('Annuler ne supprime rien', !(await p.locator('#mmenu').isVisible()) && (await p.locator(ligneRequin).count()) === 1);
     if (cdp) {
+      // la ligne bien en vue dans la liste (en paysage, elle peut être cachée sous l'en-tête)
+      await p.locator(ligneRequin + ' button').first().evaluate(e => e.scrollIntoView({ block: 'center' }));
+      await p.waitForTimeout(150);
       const bx = await p.locator(ligneRequin + ' button').first().boundingBox();
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: bx.x + bx.width / 2, y: bx.y + bx.height / 2 }] });
       await p.waitForTimeout(700);

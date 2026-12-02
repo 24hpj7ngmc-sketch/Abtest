@@ -52,6 +52,8 @@ function construireScene(recentrer){
   // repère de 1,70 m : à droite du modèle
   repere.visible=S.ref;repere.position.set(mx[0]+Math.max(.6,taille*.05)+.25,.85,0);
   if(S.ref){mx[0]=Math.max(mx[0],repere.position.x+.25);}
+  // la boîte de tout ce qui est montré, repère compris (VIS.serrer : les vignettes de dessin/vignettes.js)
+  vue.boite={mn:mn.slice(),mx:mx.slice()};if(S.ref){vue.boite.mx[1]=Math.max(mx[1],1.75);vue.boite.mn[1]=Math.min(mn[1],0);}
   // emprise : un anneau posé au sol, au rayon donné par le jeu
   emprise.visible=!!(S.emp&&it.r);
   if(it.r){const rr=it.r;emprise.scale.set(rr,rr,1);emprise.position.set(0,.04,0);}

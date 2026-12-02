@@ -1,4 +1,5 @@
-// Test des outils de l'Atelier ajoutés le 02/12 (page d'accueil, rangement, scènes, comparer, barre d'outils de la vue, inspiration)
+// Test des outils de l'Atelier ajoutés le 02/12 (page d'accueil devenue page principale, rangement, vignettes prêtes d'avance, scènes,
+// comparer, barre d'outils de la vue, inspiration, passage d'une île à l'autre)
 // comme sur un téléphone Android : profil Pixel 7 de Playwright, en portrait puis en paysage. Appelé par dessin/test.js, qui compte les OK
 // et les ratés. Les pages sont servies par un petit serveur (le dossier dessin/, comme GitHub Pages) pour que les images se chargent.
 const http = require('http');
@@ -58,23 +59,32 @@ module.exports = async function testOutils(chromium, args, note) {
     await p.waitForFunction(() => window.VIS && window.VIS.info);
     await p.waitForTimeout(300);
     verifie("l'accueil s'ouvre au démarrage", await vu('#accueil'));
+    await p.waitForFunction(() => /triangles/.test((document.querySelector('#amodele .inf') || {}).textContent || ''));
     const acc = await ev(() => {
       const c = document.querySelector('#acorps');
       return {
         tuiles: document.querySelectorAll('#acorps .tuile').length,
-        reprendre: !!document.querySelector('#areprendre'),
-        mondes: document.querySelectorAll('#acorps .mondes button').length,
+        carte: !!document.querySelector('#amodele #areprendre') && !!document.querySelector('#amodele #atcomparer'),
+        infos: document.querySelector('#amodele .inf').textContent,
+        mondes: document.querySelectorAll('#ahaut .mondes button').length,
+        onglets: [...document.querySelectorAll('#atabs button')].map(b => b.dataset.o).join(),
         inspi: document.querySelectorAll('#acorps .inspi .icarte').length,
         large: c.scrollWidth <= c.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1
       };
     });
     verifie(
-      'accueil : Reprendre, 6 grandes actions, 3 mondes, 3 inspirations, rien ne dépasse',
-      acc.reprendre && acc.tuiles === 6 && acc.mondes === 3 && acc.inspi === 3 && acc.large,
+      'accueil : ton modèle (infos, Voir en 3D, Comparer), 4 tuiles, 3 îles, 4 onglets, 3 inspirations, rien ne dépasse',
+      acc.carte &&
+        /triangles .* m$/.test(acc.infos) &&
+        acc.tuiles === 4 &&
+        acc.mondes === 3 &&
+        acc.onglets === 'atelier,modeles,scenes,reglages' &&
+        acc.inspi === 3 &&
+        acc.large,
       JSON.stringify(acc)
     );
     const petits = await ev(() =>
-      [...document.querySelectorAll('#acorps button,#acorps a.tuile')]
+      [...document.querySelectorAll('#acorps button,#acorps a.tuile,#ahaut button,#atabs button')]
         .filter(b => b.offsetParent && b.getBoundingClientRect().height < 43.5)
         .map(b => b.id || b.textContent.slice(0, 20))
     );
@@ -97,8 +107,52 @@ module.exports = async function testOutils(chromium, args, note) {
     verifie("l'accueil ne revient pas au rechargement (une fois par lancement)", !(await vu('#accueil')));
     await tape('#baccueil');
     verifie("le bouton 🏠 rouvre l'accueil", await vu('#accueil'));
+    // ◀ ▶ sur la carte : un autre modèle, sans quitter l'accueil
+    const m0 = await ev(() => window.VIS.etat.it.id);
+    await tape('#amodele .tmact button.fl:last-child', 400);
+    await p.waitForFunction(m => window.VIS.etat.it.id !== m && !window.VIS.rangement.CHG.it, m0, { timeout: 20000 });
+    const m1 = await ev(() => [window.VIS.etat.it.n, document.querySelector('#amodele .tmtxt b').textContent]);
+    verifie(
+      "▶ sur la carte « Ton modèle » : le modèle suivant, l'accueil reste ouvert",
+      (await vu('#accueil')) && m1[1].endsWith(m1[0]),
+      m1.join(' / ')
+    );
+    await tape('#amodele .tmact button.fl:first-child', 400);
+    await p.waitForFunction(m => window.VIS.etat.it.id === m, m0, { timeout: 20000 });
+    // les onglets Scènes et Réglages
+    await tape('#atabs button[data-o="scenes"]');
+    verifie(
+      'onglet Scènes : « Nouvelle scène » et la scène partagée « La rencontre »',
+      (await vu('#asnouvelle')) && (await p.locator('#aps .sccarte:has-text("La rencontre")').count()) === 1
+    );
+    await tape('#atabs button[data-o="reglages"]');
+    const an0 = await ev(() => window.VIS.etat.anim);
+    await tape('#aranim');
+    const an1 = await ev(() => window.VIS.etat.anim);
+    await tape('#aranim');
+    verifie('onglet Réglages : « Animation » coupe et relance', an0 !== an1 && (await ev(() => window.VIS.etat.anim)) === an0);
+    await tape('#atabs button[data-o="atelier"]');
     await tape('#atmodeles');
-    verifie("« Mes modèles » ouvre la liste et ferme l'accueil", (await vu('#liste')) && !(await vu('#accueil')));
+    verifie(
+      "« Tous mes modèles » : l'onglet Modèles, la liste dans l'accueil",
+      (await vu('#accueil')) && (await vu('#apm #lcorps')) && !(await vu('#liste')) && (await vu('#atabs button.on[data-o="modeles"]'))
+    );
+    // les vignettes prêtes d'avance (dessin/vignettes.js) : tous les modèles en ont une, et elles se chargent
+    const vg = await ev(() => {
+      const R = window.VIS.rangement,
+        sans = window.VIS.tous.filter(i => !R.vigDepot('index.html|' + i.id)).map(i => i.id);
+      const imgs = [...document.querySelectorAll('#lcorps img.vig')].slice(0, 4);
+      return { sans, n: imgs.length, src: imgs.filter(i => /^vignettes\//.test(i.getAttribute('src') || '')).length };
+    });
+    await p.waitForTimeout(800);
+    const vgOk = await ev(() =>
+      [...document.querySelectorAll('#lcorps img.vig')].slice(0, 4).every(i => i.complete && i.naturalWidth === 320)
+    );
+    verifie(
+      "vignettes prêtes d'avance : tous les modèles en ont une, elles s'affichent dans la liste",
+      vg.sans.length === 0 && vg.n === 4 && vg.src === 4 && vgOk,
+      JSON.stringify(vg) + ' ' + vgOk
+    );
 
     if (profil === 'Pixel 7') {
       // le rangement : favori, dossier, statut, filtres, vignettes ou liste serrée
@@ -321,8 +375,47 @@ module.exports = async function testOutils(chromium, args, note) {
       await p.keyboard.press('Enter');
       await p.waitForTimeout(200);
       verifie("touche A : l'accueil ; Entrée : la 3D", aOuvre && !(await vu('#accueil')));
-    } else {
+      // un gros modèle (le dragon tête 2) : sa vignette et « Préparation… » s'affichent d'abord, puis il est prêt
+      const voile = await ev(() => {
+        window.VIS.rangement.ouvrir('dragon.feu.v2');
+        const c = document.querySelector('#charge');
+        return !c.hidden && /tête 2/.test(c.textContent) && /^vignettes\//.test(c.querySelector('img').getAttribute('src'));
+      });
+      await p.waitForFunction(() => document.querySelector('#charge').hidden && window.VIS.etat.it.id === 'dragon.feu.v2', null, {
+        timeout: 30000
+      });
+      verifie('un gros modèle : sa vignette et « Préparation… » le temps de le fabriquer', voile);
+      // changer d'île depuis la liste : la liste se rouvre sur l'autre île ; depuis l'accueil, l'accueil s'y rouvre
+      await tape('#bmod');
+      // le voile au moment de partir (noté avant que la page ne change)
+      await ev(() =>
+        window.addEventListener('pagehide', () =>
+          sessionStorage.setItem('test.voyage', document.querySelector('#voyage').hidden ? '' : document.querySelector('#voyage b').textContent)
+        )
+      );
+      await p.locator('#onglets a[href="toit.html"]').tap();
+      await p.waitForURL(/toit\.html/);
+      await p.waitForFunction(() => window.VIS && window.VIS.info);
+      await p.waitForTimeout(300);
+      const voyage = await ev(() => sessionStorage.getItem('test.voyage'));
+      verifie(
+        "changer d'île depuis la liste : un voile, puis la liste ouverte sur Dernier Toit",
+        voyage === 'Dernier Toit' && (await vu('#liste')) && (await vu('#onglets a.on[href="toit.html"]')),
+        voyage
+      );
       await tape('#lferme');
+      await tape('#baccueil');
+      await p.locator('#ahaut .mondes button[data-p="index.html"]').tap();
+      await p.waitForURL(/index\.html/);
+      await p.waitForFunction(() => window.VIS && window.VIS.info);
+      await p.waitForTimeout(300);
+      verifie(
+        "changer d'île depuis l'accueil : l'accueil se rouvre sur l'Île céleste, au dernier modèle vu là",
+        (await vu('#accueil')) && (await ev(() => window.VIS.etat.it.id)) === 'dragon.feu.v2'
+      );
+      await tape('#aferme');
+    } else {
+      await tape('#aferme');
       await p.screenshot({ path: path.join(captures, 'outils-paysage.png') });
     }
     // une adresse qui vise un modèle ne passe pas par l'accueil

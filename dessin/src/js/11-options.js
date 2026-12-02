@@ -98,6 +98,7 @@ function ouvrirOptions(it) {
       bouton('🎬 Ajouter à la scène', false, () => {
         fermerM();
         fermerListe();
+        if (accOuvert()) fermerAccueil();
         ajouterAScene(it, { lvl: it.ex ? 1 : it.t === 'bat' || it.t === 'niv' ? 1 : undefined });
       })
     );
@@ -105,6 +106,7 @@ function ouvrirOptions(it) {
       bouton('⇆ Comparer avant / pendant / après', false, () => {
         fermerM();
         fermerListe();
+        if (accOuvert()) fermerAccueil();
         if (S.it !== it) afficher(it, { recentrer: true });
         entrerComparer();
       })
@@ -114,8 +116,10 @@ function ouvrirOptions(it) {
 }
 // après un changement de rangement : la liste se refait (si elle est ouverte)
 function apresRangement() {
-  if (!$('#liste').hidden) remplirListe($('#chercher').value);
+  if (!$('#liste').hidden || (accOuvert() && ACC.onglet === 'modeles')) remplirListe($('#chercher').value);
+  if (accOuvert() && ACC.onglet === 'atelier') remplirAtelier();
 }
+// (apresRangement est aussi appelé quand on range depuis la carte « Ton modèle » de l'accueil)
 // un modèle rangé depuis une autre page : l'ouvrir là-bas, ou le retirer du rangement
 function optionsAilleurs(e) {
   feuilleM(e.n, c => {

@@ -105,8 +105,13 @@ function basculerDossier(d, it) {
 }
 
 // ---------------------------------------------------------------- les vignettes
-// prises juste après le dessin d'un modèle ouvert avec ses réglages de départ (le canvas garde son image : preserveDrawingBuffer) ;
-// reprises si le nombre de triangles change (son Claude a changé le modèle). 160 au plus : les plus anciennes partent.
+// Deux sortes : celles prêtes d'avance (VIGS_DEPOT, faites par dessin/vignettes.js pour tous les modèles des trois pages, 320 × 240, dans
+// dessin/vignettes/) et celles prises sur ce téléphone (localStorage « atelier.vignettes ») juste après le dessin d'un modèle ouvert avec ses
+// réglages de départ (le canvas garde son image : preserveDrawingBuffer) : seulement s'il n'a pas de vignette prête d'avance à jour (même
+// nombre de triangles), par exemple un modèle que son Claude vient de changer. 160 au plus : les plus anciennes partent.
+// De deux vignettes du même modèle, on montre la plus récente.
+// VIGS_DEPOT : { "page|clé": [triangles, temps de fabrication (ms), date (s), empreinte du fichier] }, injecté par fabriquer.py
+const VIGS_DEPOT = /*@VIGNETTES@*/;
 let VIGS = null;
 const VIG = { attente: null };
 function vignettes() {
@@ -119,9 +124,23 @@ function vignettes() {
   }
   return VIGS;
 }
+// le nom du fichier d'une clé (le même calcul que dans dessin/vignettes.js et fabriquer.py)
+const fichierVig = id => id.replace(/[^A-Za-z0-9._-]/g, '_') + '.jpg';
+function vigDepot(r) {
+  const v = VIGS_DEPOT[r];
+  if (!v) return null;
+  const i = r.indexOf('|');
+  return { d: 'vignettes/' + r.slice(0, i).replace('.html', '') + '/' + fichierVig(r.slice(i + 1)) + '?' + v[3], t: v[0], ms: v[1], q: v[2] * 1000 };
+}
 const vignetteDe = r => {
-  const v = vignettes()[r];
-  return v && v.d;
+  const v = vignettes()[r],
+    s = vigDepot(r);
+  return s && (!v || (v.q || 0) <= s.q) ? s.d : v ? v.d : null;
+};
+// le temps qu'il a fallu pour fabriquer ce modèle (mesuré par dessin/vignettes.js), ou -1 si on ne le sait pas
+const tempsFabrique = r => {
+  const s = vigDepot(r);
+  return s ? s.ms : -1;
 };
 function sauverVigs() {
   const v = vignettes(),
@@ -144,7 +163,16 @@ function demanderVignette(it, tris) {
   if (S.jeu || S.arme || S.lvl !== 1 || S.cote !== !!it.ex || S.el !== (it.el0 || 'feu')) return;
   for (const s of it.sel || []) if (String(S.sel[s.id]) !== String(s.vals[0][0])) return;
   const r = refM(it),
-    v = vignettes()[r];
+    v = vignettes()[r],
+    s = vigDepot(r);
+  if (s && s.t === tris) {
+    // la vignette prête d'avance est à jour : celle du téléphone ne sert plus
+    if (v) {
+      delete vignettes()[r];
+      sauverVigs();
+    }
+    return;
+  }
   if (v && v.t === tris) return;
   VIG.attente = { r, tris };
 }
@@ -196,6 +224,13 @@ function imgVignette(r, groupe) {
   const i = cree('img', 'vig');
   i.alt = '';
   i.dataset.r = r;
+  i.decoding = 'async';
+  i.loading = 'lazy';
+  // une vignette prête d'avance qui ne vient pas (pas de réseau) : l'icône du groupe
+  i.onerror = () => {
+    i.removeAttribute('src');
+    w.dataset.ic = ICONE_GROUPE(groupe || '');
+  };
   if (d) i.src = d;
   else w.dataset.ic = ICONE_GROUPE(groupe || '');
   w.appendChild(i);

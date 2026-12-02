@@ -4,25 +4,38 @@
 window.addEventListener('resize',()=>{taille();});
 window.addEventListener('orientationchange',()=>setTimeout(()=>{taille();if(SC.on)cadrerScene(true);else if(CP.on)recentrerComparer();else recentrerVue();},250));
 // window.VIS.scene, .comparer, .rangement, .accueil, .vue2 : les outils du 02/12, pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
-// de l'animation à l'instant t (pour des captures image par image).
-window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
+// de l'animation à l'instant t (pour des captures image par image) ; window.VIS.empreinte() : l'empreinte du modèle affiché (dessin/vignettes.js
+// refait la vignette d'un modèle quand elle change) ; window.VIS.serrer() : la vue au plus près de tout le modèle (pour sa vignette).
+window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
   scene:{SC,SCST,entrer:entrerScene,sortir:sortirScene,ajouter:ajouterAScene,courante:sceneCourante,synchroniser,boite:boiteScene,viser:viserSc},
   comparer:{CP,entrer:entrerComparer,sortir:sortirComparer,versions:versionsDecodees,mettre:mettreEtape},
-  rangement:{RG,LST,vignettes,basculerFav,nouveauDossier,basculerDossier,mettreStatut},accueil:{ouvrir:ouvrirAccueil,fermer:fermerAccueil},vue2:{VUE,FOND,allerVue,pleinEcran}};
+  rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauDossier,basculerDossier,mettreStatut},accueil:{ouvrir:ouvrirAccueil,fermer:fermerAccueil},vue2:{VUE,FOND,allerVue,pleinEcran}};
+// l'empreinte du modèle affiché : toutes ses géométries (positions, couleurs) et leur place
+function empreinteVue(){
+  let h=0;const m=v=>{h=(Math.imul(h,31)+Math.round(v*1e4))|0;};
+  for(const o of courant){o.updateMatrixWorld(true);o.traverse(n=>{if(!n.isMesh||!n.geometry)return;const a=n.geometry.attributes;for(const x of a.position.array)m(x);if(a.color)for(const x of a.color.array)m(x);for(const x of n.matrixWorld.elements)m(x);});}
+  return (h>>>0).toString(36)+'.'+(sceneInfo&&sceneInfo.tris||0);
+}
 taille();
 const h0=lireHash()||lireHash(dernierSauve());
 const premier=h0?h0.it:(TOUS.find(i=>!estSupprime(i))||TOUS[0]);
 // l'accueil : au démarrage de l'appli (une fois par lancement), sauf si l'adresse vise un modèle
 let accueilAuDepart=false;
 try{accueilAuDepart=!lireHash()&&!sessionStorage.getItem('atelier.accueil');sessionStorage.setItem('atelier.accueil','vu');}catch(_){}
+// en arrivant d'une autre île (allerA, 11-liste.js) : ce qu'il faut rouvrir (« liste », « accueil:<onglet> », « scene:<id> »)
+let ouvrirDepart='';
+try{ouvrirDepart=sessionStorage.getItem('atelier.ouvrir')||'';sessionStorage.setItem('atelier.ouvrir','');}catch(_){}
+if(ouvrirDepart.startsWith('accueil:')){accueilAuDepart=true;ACC.onglet=ouvrirDepart.slice(8)||'atelier';}
 const demarrer=()=>{
   try{afficher(premier,h0?Object.assign({},h0.opts):{recentrer:true,nohash:true});}catch(e){erreurs.push(String(e.message));}
   if(!h0){S.anim=true;}
   taille();recentrerVue();majRail();
   if(!$('#accueil').hidden)remplirAccueil();
+  if(ouvrirDepart==='liste')ouvrirListe();
+  if(ouvrirDepart.startsWith('scene:')&&scenesIci().some(s=>s.id===ouvrirDepart.slice(6)))entrerScene(ouvrirDepart.slice(6));
 };
 // avec l'accueil, il s'affiche d'abord ; le modèle se prépare juste derrière (un gros modèle prend une ou deux secondes)
-if(accueilAuDepart){ACC.premier=premier;ouvrirAccueil();requestAnimationFrame(()=>setTimeout(demarrer,30));}else demarrer();
+if(accueilAuDepart){ACC.premier=premier;ouvrirAccueil(ACC.onglet);requestAnimationFrame(()=>setTimeout(demarrer,30));}else demarrer();
 // l'aide : 3 secondes au tout premier lancement seulement
 try{if(!localStorage.getItem('atelier.aide')){localStorage.setItem('atelier.aide','1');const a=$('#aide');a.style.opacity=1;setTimeout(()=>{a.style.opacity=0;},3000);}}catch(_){}
 requestAnimationFrame(boucle);

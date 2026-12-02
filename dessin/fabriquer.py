@@ -4,7 +4,8 @@
 # Sources de la visionneuse : src/page.html (squelette), src/style.css, src/js/*.js (dans l'ordre des numéros), src/catalogue.py (la liste des modèles).
 # Les retouches envoyées par le dessinateur (dessin/retouches/*.json) sont injectées dans les trois pages (voir retouches()).
 # Pour « Comparer » (src/js/12-comparer.js), chaque page reçoit l'historique de ses propositions (versions(), tiré de git) et la liste des dessins
-# de dessin/images/ ; pour les scènes (src/js/12-scenes.js), les scènes partagées de dessin/scenes/*.json.
+# de dessin/images/ ; pour les scènes (src/js/12-scenes.js), les scènes partagées de dessin/scenes/*.json ; pour la liste et l'accueil,
+# les vignettes prêtes d'avance de dessin/vignettes/ (faites par dessin/vignettes.js, voir vignettes()).
 # Elle fabrique aussi dessin/planche.html, Planche (l'appli de dessin 2D) : src/planche/page.html, style.css, js/*.js (voir planche()).
 # Les modèles viennent des mêmes fichiers, dans le même ordre que pour le jeu (atelier/build.py, jeux/dt/build.py, jeux/ile/build.py).
 # usage : python3 dessin/fabriquer.py        (depuis n'importe où ; rien n'est modifié hors de dessin/)
@@ -138,6 +139,28 @@ def images():
                   if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')))
 
 
+def vignettes():
+    # les vignettes prêtes d'avance (dessin/vignettes/, faites par dessin/vignettes.js) : { "page|clé": [triangles, temps de fabrication (ms),
+    # date (s), empreinte du fichier] } pour les trois pages (le rangement montre aussi les modèles des autres pages). Facultatif : sans
+    # la liste, ou si elle est illisible, l'Atelier fait ses vignettes sur le téléphone, comme avant.
+    import hashlib
+    try:
+        d = json.loads(lire(os.path.join(ICI, 'vignettes', 'liste.json')))
+        out = {}
+        for r, v in sorted(d.items()):
+            page, cle = r.split('|', 1)
+            f = os.path.join(ICI, 'vignettes', page.replace('.html', ''), re.sub(r'[^A-Za-z0-9._-]', '_', cle) + '.jpg')
+            if os.path.exists(f):
+                with open(f, 'rb') as o:
+                    out[r] = [int(v.get('t', 0)), int(v.get('ms', 0)), int(v.get('q', 0)), hashlib.md5(o.read()).hexdigest()[:8]]
+        return out
+    except FileNotFoundError:
+        return {}
+    except Exception as e:
+        print('vignettes : liste illisible (%s) ; l\'Atelier fera ses vignettes sur le téléphone' % e)
+        return {}
+
+
 def modele(dossier, nom):
     s = strip(lire(os.path.join(dossier, 'gfx', 'models', nom))).strip()
     if nom == 'shared.js':
@@ -236,7 +259,7 @@ def main():
     assert tpl.count('/*@RETOUCHES@*/') == 1
     ret = retouches()
     tpl = tpl.replace('/*@RETOUCHES@*/', json.dumps(ret, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
-    for tag, val in (('/*@SCENES@*/', scenes()), ('/*@IMAGES@*/', images())):
+    for tag, val in (('/*@SCENES@*/', scenes()), ('/*@IMAGES@*/', images()), ('/*@VIGNETTES@*/', vignettes())):
         assert tpl.count(tag) == 1, tag
         tpl = tpl.replace(tag, json.dumps(val, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
     moteur = lire(os.path.join(A, 'gfx', 'three-lite.js'))

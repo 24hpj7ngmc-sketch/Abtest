@@ -8,10 +8,13 @@ function fabrique(k,ctx){
   // S.jeu : montrer la version du jeu d'un modèle que le dessinateur propose de changer
   const jeu=S.jeu&&PROP.has(k)&&typeof MODELS_JEU!=='undefined'&&!!MODELS_JEU[k];
   const cel=!jeu&&S.cel&&MODELS[k]&&MODELS[k].cel;
-  const c=(jeu?'jeu:':'')+(cel?'cel:':'')+cleCache(k,ctx);let r=cache.get(c);if(r)return r;
-  if(cache.size>40){for(const v of cache.values())dispose(v.o);cache.clear();}
+  const c=(jeu?'jeu:':'')+(cel?'cel:':'')+cleCache(k,ctx);let r=cache.get(c);
+  // un modèle déjà fabriqué reste prêt (les 60 derniers) : y revenir est immédiat, même pour un gros dragon
+  if(r){cache.delete(c);cache.set(c,r);return r;}
   r=construire(k,ctx,{jeu});
-  cache.set(c,r);return r;
+  cache.set(c,r);
+  while(cache.size>60){const [k0,v0]=cache.entries().next().value;cache.delete(k0);if(!courant.includes(v0.o))dispose(v0.o);}
+  return r;
 }
 // construire(k, ctx, o) : fabrique un modèle, sans cache. o.jeu : la version du jeu ; o.f : une autre fonction de modèle (une ancienne
 // version, 12-comparer.js) ; o.ret : 'non' (sans les retouches), 'local' ou 'depot' (seulement celles-là ; sinon celles du téléphone, puis du dépôt).

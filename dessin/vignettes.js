@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+// Les vignettes prêtes d'avance (demandées par le dessinateur le 02/12 : « précharge tous les modèles ») : une petite image de chaque modèle
+// des trois pages, faite ici une fois pour toutes, pour que la liste et l'accueil les montrent tout de suite sur son téléphone.
+// Pour chaque modèle (réglages de départ, angle de départ, au plus près, sans le repère ni l'animation) : dessin/vignettes/<index|toit|ile>/<clé>.jpg (320 × 240) ;
+// et la liste dessin/vignettes/liste.json : { "page|clé": { t: triangles, e: empreinte du modèle, ms: temps de fabrication, q: date } }.
+// Seuls les modèles nouveaux ou changés (empreinte différente) sont refaits ; « --tout » les refait tous. Les vignettes des modèles qui
+// n'existent plus sont enlevées. fabriquer.py met ensuite cette liste dans les pages (11-ranger.js s'en sert).
+// À lancer quand un modèle change (le sien ou ceux du jeu), avant de publier :
+//   export NODE_PATH=/opt/node-tools/node_modules ; python3 dessin/fabriquer.py ; node dessin/vignettes.js ; python3 dessin/fabriquer.py
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const PAGES = ['index.html', 'toit.html', 'ile.html'];
+const DOSSIER = path.join(__dirname, 'vignettes');
+const LISTE = path.join(DOSSIER, 'liste.json');
+// le nom de fichier d'une clé (le même calcul que fichierVig dans 11-ranger.js)
+const fichier = id => id.replace(/[^A-Za-z0-9._-]/g, '_') + '.jpg';
+const tout = process.argv.includes('--tout');
+
+(async () => {
+  const t0 = Date.now();
+  let ancien = {};
+  try {
+    ancien = JSON.parse(fs.readFileSync(LISTE, 'utf8'));
+  } catch (_) {}
+  const liste = {};
+  let faites = 0,
+    gardees = 0,
+    ratees = [];
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  for (const f of PAGES) {
+    const dos = path.join(DOSSIER, f.replace('.html', ''));
+    fs.mkdirSync(dos, { recursive: true });
+    const p = await b.newPage({ viewport: { width: 640, height: 480 } });
+    // pas d'accueil ni d'aide, et rien autour de la 3D : la vue fait juste 4 × 3
+    await p.addInitScript(() => {
+      try {
+        sessionStorage.setItem('atelier.accueil', 'vu');
+        localStorage.setItem('atelier.aide', '1');
+      } catch (_) {}
+    });
+    await p.goto('file://' + path.join(__dirname, f));
+    await p.waitForFunction(() => window.VIS && window.VIS.tous && window.VIS.info !== undefined);
+    await p.addStyleTag({
+      content: '#haut,#bas,#rail,#rpop,#aide,#etiqs,#msg,#accueil,#liste{display:none!important}#app{grid-template-rows:0 minmax(0,1fr) 0!important}'
+    });
+    await p.setViewportSize({ width: 640, height: 481 });
+    await p.setViewportSize({ width: 640, height: 480 });
+    const ids = await p.evaluate(() => window.VIS.tous.map(i => i.id));
+    const vus = new Set();
+    for (const id of ids) {
+      const r = f + '|' + id;
+      vus.add(fichier(id));
+      const res = await p.evaluate(id => {
+        const V = window.VIS;
+        V.etat.anim = false;
+        V.etat.t = 0;
+        const t = performance.now();
+        try {
+          V.afficher(id, { recentrer: true, nohash: true });
+        } catch (e) {
+          return { err: String(e.message) };
+        }
+        const ms = performance.now() - t;
+        if (!V.info || V.info.erreur) return { err: V.info ? V.info.erreur : 'pas affiché' };
+        // sans le repère de 1,70 m (le modèle prend toute la place), au plus près
+        V.etat.ref = false;
+        V.afficher(id, { recentrer: true, nohash: true });
+        V.poser(0);
+        V.serrer(0.92);
+        return { t: V.info.tris, e: V.empreinte(), ms: Math.round(ms) };
+      }, id);
+      if (res.err) {
+        ratees.push(r + ' : ' + res.err);
+        continue;
+      }
+      const a = ancien[r],
+        chemin = path.join(dos, fichier(id));
+      if (!tout && a && a.e === res.e && fs.existsSync(chemin)) {
+        liste[r] = Object.assign({}, a, { ms: a.ms || res.ms });
+        gardees++;
+        continue;
+      }
+      const d = await p.evaluate(() => {
+        const src = document.querySelector('#cv'),
+          img = window.VIS.photo(),
+          c = document.createElement('canvas');
+        c.width = 320;
+        c.height = 240;
+        return new Promise(ok => {
+          const im = new Image();
+          im.onload = () => {
+            const g = c.getContext('2d');
+            g.imageSmoothingQuality = 'high';
+            g.drawImage(im, 0, 0, src.width, src.height, 0, 0, 320, 240);
+            ok(c.toDataURL('image/jpeg', 0.8));
+          };
+          im.src = img;
+        });
+      });
+      fs.writeFileSync(chemin, Buffer.from(d.split(',')[1], 'base64'));
+      liste[r] = { t: res.t, e: res.e, ms: res.ms, q: Math.round(Date.now() / 1000) };
+      faites++;
+    }
+    // les vignettes des modèles qui ne sont plus sur la page
+    for (const x of fs.readdirSync(dos)) if (x.endsWith('.jpg') && !vus.has(x)) fs.unlinkSync(path.join(dos, x));
+    await p.close();
+  }
+  await b.close();
+  // une ligne par modèle, dans l'ordre : le fichier change peu d'une fois sur l'autre
+  const cles = Object.keys(liste).sort();
+  fs.writeFileSync(LISTE, '{\n' + cles.map(k => JSON.stringify(k) + ': ' + JSON.stringify(liste[k])).join(',\n') + '\n}\n');
+  console.log('vignettes : ' + faites + ' faites, ' + gardees + ' déjà à jour, ' + cles.length + ' en tout (' + Math.round((Date.now() - t0) / 1000) + ' s)');
+  if (ratees.length) console.log('sans vignette (le modèle ne s’affiche pas) : ' + ratees.join(' · '));
+})();
