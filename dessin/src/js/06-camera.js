@@ -3,7 +3,7 @@ function azDefaut(){return S.it&&S.it.az!==undefined?S.it.az:28;}
 function recentrerVue(){
   const aspect=Math.max(.2,cv.clientWidth/Math.max(1,cv.clientHeight)),vf=cam.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*aspect);
   const m=Math.min(vf,hf);
-  vue.az=azDefaut();vue.el=S.it&&S.it.el!==undefined?S.it.el:18;vue.d=vue.R/Math.sin(m/2)*1.02;
+  vue.az=azDefaut();vue.el=S.it&&S.it.el!==undefined?S.it.el:18;vue.d=vue.R/Math.sin(m/2)*1.02*(S.it&&S.it.zoom>0?S.it.zoom:1);
   vue.tx=vue.cx;vue.ty=vue.cy;vue.tz=vue.cz;markDirty();
 }
 function majCam(){

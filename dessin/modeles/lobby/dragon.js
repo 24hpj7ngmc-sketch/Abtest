@@ -1,0 +1,883 @@
+// =====================================================================================================================
+// LE DRAGON DE FEU (dragon.feu) : créature d'essai du dessinateur, d'après son dessin au feutre du 01/12
+// (dessin/images/divers/dragon-feu-croquis.png). Ce n'est pas une entité du jeu. Type feu (son choix).
+// Un long dragon serpent : dos vert, ventre clair en écailles, flammes orange le long du dos, crinière blanche,
+// tête claire aux cornes noires, crête de flamme rouge sur le front, yeux rouges en colère, gueule ouverte aux dents
+// en zigzag, longues moustaches. Le dessinateur a demandé de le compléter « à ta manière » : quatre pattes à trois
+// griffes noires (la patte avant droite tient sa boule au trèfle vert), touffes de flamme aux coudes, queue qui finit
+// en flamme.
+// Il vole en serpent, comme une anguille dans l'air (sa demande) : le corps est une chaîne de 16 anneaux, chacun
+// pivote sur le précédent ; une vague passe de la tête à la queue (gauche-droite, plus un peu de haut-bas).
+// Environ 18 m de long, rendu cel shading (comme ses requins). Fait pour le mode Retoucher : chaque anneau est une
+// pièce animée, les pièces de gauche et de droite sont en miroir exact.
+// dragon.feu.vol : le même dragon qui fait le tour d'une île céleste dans le ciel (maquette pour voir le mouvement).
+// =====================================================================================================================
+{
+  // petits calculs de vecteurs
+  const vAdd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const vSc = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const vX = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const vDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const vN = a => {
+    const l = Math.hypot(a[0], a[1], a[2]) || 1;
+    return [a[0] / l, a[1] / l, a[2] / l];
+  };
+  const moy = L => vSc(L.reduce(vAdd, [0, 0, 0]), 1 / L.length);
+  // une forme libre : des triangles [a, b, c, dehors] en coordonnées du modèle, ramenés autour de l'ancre o ;
+  // chaque triangle est retourné s'il le faut pour regarder vers « dehors » ; les triangles plats sont oubliés.
+  // lisse : normales lisses (moyenne des faces voisines qui font moins de 60° avec elle), sinon facettes franches
+  const forme = (o, T, lisse) => {
+    const v = [],
+      F = [];
+    for (const t of T) {
+      let a = t[0],
+        b = t[1],
+        c = t[2];
+      const n = vX(vSub(b, a), vSub(c, a));
+      if (Math.hypot(n[0], n[1], n[2]) < 1e-9) continue;
+      if (vDot(n, t[3]) < 0) {
+        const q = b;
+        b = c;
+        c = q;
+      }
+      F.push([a, b, c]);
+      for (const p of [a, b, c]) v.push(p[0] - o[0], p[1] - o[1], p[2] - o[2]);
+    }
+    if (!lisse) return { v, n: null };
+    const cle = p => p.map(x => Math.round(x * 1e4)).join(','),
+      fn = F.map(f => vX(vSub(f[1], f[0]), vSub(f[2], f[0]))),
+      un = fn.map(vN),
+      voisins = new Map(),
+      n = [];
+    F.forEach((f, i) =>
+      f.forEach(p => {
+        const k = cle(p);
+        if (!voisins.has(k)) voisins.set(k, []);
+        voisins.get(k).push(i);
+      })
+    );
+    F.forEach((f, i) =>
+      f.forEach(p => {
+        let m = [0, 0, 0];
+        for (const j of voisins.get(cle(p))) if (vDot(un[i], un[j]) > 0.5) m = vAdd(m, fn[j]);
+        n.push(...vN(m));
+      })
+    );
+    return { v, n };
+  };
+  // arrondit une suite de points (ou d'anneaux) : chaque point devient deux points, pris à la fraction f vers ses deux
+  // voisins. fermée : la suite boucle ; ouverte : les deux bouts restent. garde : les rangs des points qui restent pointus
+  const mel = (a, b, t) =>
+    typeof a[0] === 'number' ? a.map((x, k) => x + (b[k] - x) * t) : a.map((p, k) => mel(p, b[k], t));
+  const couper = (L, f, fermee, garde = []) => {
+    const n = L.length,
+      out = [];
+    L.forEach((p, i) => {
+      if ((!fermee && (i === 0 || i === n - 1)) || garde.includes(i)) out.push(p);
+      else out.push(mel(p, L[(i + n - 1) % n], f), mel(p, L[(i + 1) % n], f));
+    });
+    return out;
+  };
+  // adoucit une enveloppe : les coins de chaque anneau arrondis (tours fois), puis les bords des deux bouts
+  const adoucir = (R, f, tours) => {
+    let A = R;
+    for (let t = 0; t < tours; t++) A = A.map(r => couper(r, f, true));
+    const bout = r => {
+      const c = moy(r);
+      return r.map(() => c);
+    };
+    return couper([bout(A[0]), ...A, bout(A[A.length - 1])], f, false);
+  };
+  // enveloppe : des anneaux convexes de points (même nombre, même sens), fermée aux deux bouts. Renvoie [ancre, forme]
+  const enveloppe = (R, lisse) => {
+    const C = R.map(moy),
+      o = moy(C),
+      T = [],
+      n = R[0].length;
+    for (let i = 0; i < R.length - 1; i++) {
+      const m = Math.hypot(...vSub(C[i], C[i + 1])) < 1e-6 ? o : vSc(vAdd(C[i], C[i + 1]), 0.5);
+      for (let k = 0; k < n; k++) {
+        const a = R[i][k],
+          b = R[i][(k + 1) % n],
+          c = R[i + 1][(k + 1) % n],
+          d = R[i + 1][k];
+        T.push([a, b, c, vSub(moy([a, b, c]), m)], [a, c, d, vSub(moy([a, c, d]), m)]);
+      }
+    }
+    for (const q of [
+      [0, 1],
+      [R.length - 1, R.length - 2]
+    ]) {
+      const A = R[q[0]],
+        dir = vSub(C[q[0]], C[q[1]]);
+      for (let k = 1; k < n - 1; k++) T.push([A[0], A[k], A[k + 1], dir]);
+    }
+    return [o, forme(o, T, lisse)];
+  };
+  // lame : un contour P (en étoile autour du centre c), épais de e[i] à chaque point et de ec au centre, l'épaisseur
+  // portée par la normale N. Sert aux flammes, aux pointes et aux mèches. Renvoie [ancre, forme].
+  // o.f : contour arrondi (sauf les pointes o.garde) ; o.lisse : ombrage lisse
+  const lame = (P, e, c, ec, N, o = {}) => {
+    if (o.f) {
+      const Q = couper(
+        P.map((p, i) => [p[0], p[1], p[2], e[i]]),
+        o.f,
+        true,
+        o.garde
+      );
+      P = Q.map(q => [q[0], q[1], q[2]]);
+      e = Q.map(q => q[3]);
+    }
+    N = vN(N);
+    const h = (p, t, s) => vAdd(p, vSc(N, (s * t) / 2)),
+      T = [],
+      n = P.length,
+      c1 = h(c, ec, 1),
+      c2 = h(c, ec, -1),
+      Nm = vSc(N, -1);
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n,
+        a1 = h(P[i], e[i], 1),
+        b1 = h(P[j], e[j], 1),
+        a2 = h(P[i], e[i], -1),
+        b2 = h(P[j], e[j], -1),
+        dh = vSub(moy([P[i], P[j]]), c);
+      T.push([c1, a1, b1, N], [c2, b2, a2, Nm], [a1, b1, b2, dh], [a1, b2, a2, dh]);
+    }
+    return [c, forme(c, T, o.lisse)];
+  };
+  // un contour (u, v) posé dans le plan d'axes U et V autour du point A
+  const plan = (A, U, V, L) => L.map(q => vAdd(A, vAdd(vSc(U, q[0]), vSc(V, q[1]))));
+  // plaque épaisse sur une grille G[i][j] de points du dessus, de normales N[i][j] vers dehors, épaisse de e vers dedans
+  // (les écailles du ventre). Renvoie [ancre, forme]
+  const plaque = (G, N, e) => {
+    const I = G.map((L, i) => L.map((p, j) => vSub(p, vSc(N[i][j], e)))),
+      T = [],
+      ni = G.length,
+      nj = G[0].length;
+    for (let i = 0; i < ni - 1; i++)
+      for (let j = 0; j < nj - 1; j++) {
+        const n = moy([N[i][j], N[i][j + 1], N[i + 1][j + 1], N[i + 1][j]]);
+        T.push([G[i][j], G[i][j + 1], G[i + 1][j + 1], n], [G[i][j], G[i + 1][j + 1], G[i + 1][j], n]);
+        T.push(
+          [I[i][j], I[i][j + 1], I[i + 1][j + 1], vSc(n, -1)],
+          [I[i][j], I[i + 1][j + 1], I[i + 1][j], vSc(n, -1)]
+        );
+      }
+    // les quatre bords : un quadrilatère entre le dessus et le dessous, tourné vers l'extérieur de la grille
+    const bord = (a, b, A, B, d) => T.push([a, b, B, d], [a, B, A, d]);
+    for (let j = 0; j < nj - 1; j++) {
+      bord(G[0][j], G[0][j + 1], I[0][j], I[0][j + 1], vSub(G[0][j], G[1][j]));
+      bord(G[ni - 1][j], G[ni - 1][j + 1], I[ni - 1][j], I[ni - 1][j + 1], vSub(G[ni - 1][j], G[ni - 2][j]));
+    }
+    for (let i = 0; i < ni - 1; i++) {
+      bord(G[i][0], G[i + 1][0], I[i][0], I[i + 1][0], vSub(G[i][0], G[i][1]));
+      bord(G[i][nj - 1], G[i + 1][nj - 1], I[i][nj - 1], I[i + 1][nj - 1], vSub(G[i][nj - 1], G[i][nj - 2]));
+    }
+    const o = moy(G.flat());
+    return [o, forme(o, T, true)];
+  };
+  // rangée de dents en zigzag le long du chemin L : n dents de largeur égale, hautes de h, pointées vers dir ;
+  // dec = décalage d'une demi-dent (rangée du bas). Renvoie [ancre, forme]
+  const dents = (L, n, h, dir, dec) => {
+    const S = [0];
+    for (let i = 1; i < L.length; i++) S.push(S[i - 1] + Math.hypot(...vSub(L[i], L[i - 1])));
+    const tot = S[S.length - 1],
+      w = tot / (n + 0.5),
+      at = s => {
+        let i = 1;
+        while (i < L.length - 1 && S[i] < s) i++;
+        const t = (s - S[i - 1]) / (S[i] - S[i - 1] || 1);
+        return vAdd(L[i - 1], vSc(vSub(L[i], L[i - 1]), t));
+      },
+      T = [];
+    for (let k = 0; k < n; k++) {
+      const s0 = (k + dec) * w,
+        A = at(s0 + w * 0.06),
+        B = at(s0 + w * 0.94),
+        M = at(s0 + w / 2),
+        dans = vN(vX([0, 1, 0], vSub(B, A))),
+        C = vAdd(M, vSc(dans, 0.07)),
+        D = vAdd(vAdd(M, vSc(dir, h)), vSc(dans, 0.015)),
+        G = moy([A, B, C, D]);
+      for (const f of [
+        [A, B, D],
+        [B, C, D],
+        [C, A, D],
+        [A, C, B]
+      ])
+        T.push([f[0], f[1], f[2], vSub(moy(f), G)]);
+    }
+    const o = moy(L);
+    return [o, forme(o, T)];
+  };
+  // une pièce [ancre, forme] posée dans le constructeur b
+  const poser = (b, af, o) => b.add(af[1], Object.assign({ p: af[0] }, o));
+  // anneau de la tête à 8 points, à la profondeur z (repère de la tête) : dessus, côté haut, côté bas, dessous
+  const anneauT = (z, q) => [
+    [q[0], q[1], z],
+    [q[2], q[3], z],
+    [q[4], q[5], z],
+    [q[6], q[7], z],
+    [-q[6], q[7], z],
+    [-q[4], q[5], z],
+    [-q[2], q[3], z],
+    [-q[0], q[1], z]
+  ];
+  // anneau de la mâchoire à 6 points : bord du haut, joue, menton
+  const anneauM = (z, q) => [
+    [q[0], q[1], z],
+    [q[2], q[3], z],
+    [q[4], q[5], z],
+    [-q[4], q[5], z],
+    [-q[2], q[3], z],
+    [-q[0], q[1], z]
+  ];
+
+  // --- les couleurs (celles de son dessin)
+  const C = {
+    vert: 0x2f9a3c,
+    vertF: 0x1f7a30,
+    creme: 0xf3efe2,
+    cremeO: 0xd9d4c4,
+    flamme: 0xf0582c,
+    flammeH: 0xffa04a,
+    rouge: 0xd92f2f,
+    rougeH: 0xff6a3c,
+    oeil: 0xe3202e,
+    noir: 0x1c2127,
+    gueule: 0x5a1418,
+    langue: 0xc8404a,
+    poil: 0xd8dde6,
+    poilH: 0xffffff,
+    trefle: 0x37c24a
+  };
+  const doux = { flat: false, jit: 0 };
+
+  // --- la forme du corps : 16 anneaux de 0,95 m derrière la nuque ; rayon à chaque jointure (nuque → bout de la queue)
+  const N = 16,
+    L = 0.95,
+    RAY = [0.5, 0.56, 0.62, 0.66, 0.68, 0.68, 0.66, 0.63, 0.59, 0.55, 0.5, 0.44, 0.38, 0.31, 0.25, 0.18, 0.12];
+  // la vague : vitesse (rad/s), retard d'un anneau sur le précédent, amplitudes gauche-droite et haut-bas
+  const W = 2.4,
+    DPH = (Math.PI * 2) / 10,
+    AY = 0.38,
+    AX = 0.1;
+
+  // fabrique le dragon. O = [x, y, z] : la nuque (la tête regarde vers +Z, le corps part vers −Z).
+  // vol : { sp, w } pour le faire tourner autour de l'axe vertical qui passe par l'origine (la tête devient la pièce qui tourne) ;
+  // w : vitesse de sa vague (plus vive en vol, pour que le corps « pousse » sur l'air au lieu de glisser)
+  const dragon = (O, vol) => {
+    const w = (vol && vol.w) || W;
+    const J = [];
+    for (let k = 0; k <= N; k++) J.push([O[0], O[1], O[2] - k * L]);
+    // repère de la tête : point (x, y, z) de la tête → modèle
+    const T = q => [O[0] + q[0], O[1] + q[1], O[2] + q[2]];
+    const TE = K.make(500),
+      MA = K.make(501),
+      MO = K.make(502),
+      FQ = K.make(503),
+      SEG = [],
+      parts = [];
+
+    // ===== la tête (claire, comme sur son dessin), museau vers +Z
+    const crane = [
+      anneauT(-0.38, [0.24, 0.5, 0.44, 0.32, 0.46, -0.12, 0.26, -0.3]),
+      anneauT(0.1, [0.34, 0.7, 0.62, 0.46, 0.64, -0.04, 0.36, -0.2]),
+      anneauT(0.68, [0.33, 0.64, 0.56, 0.44, 0.56, -0.02, 0.32, -0.1]),
+      anneauT(1.2, [0.26, 0.44, 0.43, 0.32, 0.43, -0.02, 0.26, -0.08]),
+      anneauT(1.72, [0.25, 0.38, 0.39, 0.27, 0.39, -0.02, 0.24, -0.06]),
+      anneauT(2.04, [0.14, 0.29, 0.23, 0.2, 0.23, 0.0, 0.14, -0.04])
+    ].map(r => r.map(T));
+    poser(TE, enveloppe(adoucir(crane, 0.22, 2), true), Object.assign({ c: C.creme }, doux));
+    // le front bombé au-dessus des yeux
+    TE.sym(s => {
+      TE.add(K.sph(0.2, 8, 6), {
+        p: T([s * 0.3, 0.56, 0.82]),
+        s: [1.05, 0.6, 1.5],
+        r: [0.2, s * 0.25, 0],
+        c: C.creme,
+        ...doux
+      });
+      // les joues gonflées (les babines de son dessin)
+      TE.add(K.sph(0.22, 8, 6), { p: T([s * 0.38, 0.02, 1.48]), s: [0.9, 0.75, 1.35], c: C.creme, ...doux });
+    });
+    // l'intérieur de la gueule, sombre, et la gorge
+    const fond = (z, w, y1) => [
+      [w, -0.02, z],
+      [w, y1, z],
+      [-w, y1, z],
+      [-w, -0.02, z]
+    ];
+    poser(TE, enveloppe([fond(0.3, 0.4, -0.2), fond(0.95, 0.34, -0.36), fond(1.6, 0.2, -0.54)].map(r => r.map(T))), {
+      c: C.gueule,
+      jit: 0
+    });
+    // les dents du haut, pointes en bas, et deux crocs devant
+    const bordHaut = [
+      [-0.5, -0.03, 0.42],
+      [-0.42, -0.03, 1.15],
+      [-0.33, -0.03, 1.72],
+      [-0.14, -0.03, 1.98],
+      [0.14, -0.03, 1.98],
+      [0.33, -0.03, 1.72],
+      [0.42, -0.03, 1.15],
+      [0.5, -0.03, 0.42]
+    ].map(T);
+    poser(TE, dents(bordHaut, 17, 0.17, [0, -1, 0], 0), { c: 0xffffff, jit: 0 });
+    TE.sym(s => {
+      TE.add(K.cone(0.06, 0.3, 5), { p: T([s * 0.27, -0.16, 1.82]), r: [Math.PI, 0, s * 0.1], c: 0xffffff, jit: 0 });
+      // les narines : deux bosses au bout du museau, percées d'un trou sombre
+      TE.add(K.sph(0.12, 7, 5), { p: T([s * 0.15, 0.3, 1.9]), s: [1, 0.8, 1.1], c: C.creme, ...doux });
+      TE.add(K.sph(0.055, 6, 4), { p: T([s * 0.17, 0.35, 1.99]), s: [1, 0.6, 0.6], c: C.noir, jit: 0 });
+      // les yeux rouges, lumineux, à pupille fendue noire, sous un sourcil noir qui descend vers le museau (colère)
+      TE.group({ p: T([s * 0.47, 0.42, 0.86]), r: [0, s * 0.62, 0] }, g => {
+        g.add(K.sph(0.13, 8, 6), { s: [0.55, 0.85, 1.3], c: C.oeil, ch: 'g', ...doux });
+        g.add(K.sph(0.13, 6, 4), { p: [s * 0.04, 0, 0.02], s: [0.25, 0.75, 0.3], c: C.noir, ch: 'g', ...doux });
+      });
+      TE.add(K.box(0.07, 0.06, 0.4), { p: T([s * 0.44, 0.57, 0.86]), r: [0.4, s * 0.55, s * 0.5], c: C.noir, jit: 0 });
+      // les cornes noires, longues, tirées vers l'arrière et le haut
+      TE.add(
+        K.tube(
+          K.curve(
+            [
+              [s * 0.28, 0.6, 0.35],
+              [s * 0.44, 1.0, 0.12],
+              [s * 0.62, 1.5, -0.28],
+              [s * 0.8, 1.95, -0.82]
+            ].map(T),
+            10
+          ),
+          [0.14, 0.12, 0.09, 0.05, 0]
+        ),
+        { c: C.noir, ch: 's', ...doux }
+      );
+      // l'anneau clair au pied de chaque corne
+      TE.add(K.cyl(0.17, 0.17, 0.12, 8), {
+        p: T([s * 0.29, 0.62, 0.33]),
+        r: [-0.75, 0, s * -0.25],
+        c: C.creme,
+        ...doux
+      });
+      // les longues moustaches, qui partent du museau et retombent derrière (pièce animée : elles ondulent)
+      MO.add(
+        K.tube(
+          K.curve(
+            [
+              [s * 0.3, 0.12, 1.86],
+              [s * 0.78, 0.06, 1.98],
+              [s * 1.3, -0.12, 1.66],
+              [s * 1.62, -0.5, 0.98],
+              [s * 1.66, -0.96, 0.25],
+              [s * 1.5, -1.32, -0.38]
+            ].map(T),
+            12
+          ),
+          [0.06, 0.055, 0.045, 0.035, 0.025, 0.015]
+        ),
+        { c: C.creme, ...doux }
+      );
+      // les poils des joues, en pointes vers l'arrière
+      for (const q of [
+        [0.0, -0.05, 0.3],
+        [-0.25, -0.22, 0.22],
+        [0.22, 0.12, 0.34]
+      ]) {
+        const A = T([s * 0.58, q[0], q[2]]),
+          d = vN([s * 0.55, q[1], -0.85]),
+          v = vN(vSub([0, 1, 0], vSc(d, d[1])));
+        poser(
+          TE,
+          lame(
+            plan(A, d, v, [
+              [0, 0.1],
+              [0.25, 0.06],
+              [0.5, -0.02],
+              [0.22, -0.05],
+              [0, -0.1]
+            ]),
+            [0.06, 0.04, 0, 0.03, 0.06],
+            plan(A, d, v, [[0.12, 0]])[0],
+            0.06,
+            vX(d, v),
+            { f: 0.2, garde: [2], lisse: true }
+          ),
+          { c: C.creme, ...doux }
+        );
+      }
+      // la collerette verte autour de la nuque : des pointes vers l'arrière, comme sur son dessin
+      for (const q of [
+        [0.42, 0.25, 0.75],
+        [0.5, -0.1, 0.6],
+        [0.36, 0.52, 0.85]
+      ]) {
+        const A = T([s * q[0], q[1], -0.2]),
+          d = vN([s * 0.35, q[1] * 0.6, -1]),
+          v = vN(vX(vX(d, [s, 0, 0]), d));
+        poser(
+          TE,
+          lame(
+            plan(A, d, v, [
+              [-0.05, 0.16],
+              [0.35 * q[2], 0.1],
+              [0.75 * q[2], 0.12],
+              [0.55 * q[2], -0.02],
+              [0.25 * q[2], -0.08],
+              [-0.05, -0.14]
+            ]),
+            [0.12, 0.07, 0, 0.04, 0.07, 0.12],
+            plan(A, d, v, [[0.18, 0]])[0],
+            0.12,
+            vX(d, v),
+            { f: 0.22, garde: [2], lisse: true }
+          ),
+          { c: C.vert, ...doux }
+        );
+      }
+    });
+    // la crête de flamme rouge sur le front, entre les cornes
+    poser(
+      TE,
+      lame(
+        [
+          [0, 0.5, 1.12],
+          [0, 0.82, 0.86],
+          [0, 0.92, 0.98],
+          [0, 1.02, 0.66],
+          [0, 1.42, 0.5],
+          [0, 1.2, 0.36],
+          [0, 1.3, 0.12],
+          [0, 0.95, 0.12],
+          [0, 0.62, 0.06]
+        ].map(T),
+        [0.12, 0.08, 0, 0.07, 0, 0.06, 0, 0.08, 0.12],
+        T([0, 0.78, 0.5]),
+        0.12,
+        [1, 0, 0],
+        { f: 0.22, garde: [2, 4, 6], lisse: true }
+      ),
+      { c: C.rouge, c2: C.rougeH, ...doux }
+    );
+    // les pointes vertes du haut de la nuque, la crinière blanche en mèches derrière la tête
+    poser(
+      TE,
+      lame(
+        [
+          [0, 0.45, 0.2],
+          [0, 0.85, -0.05],
+          [0, 0.98, -0.42],
+          [0, 0.8, -0.3],
+          [0, 0.9, -0.75],
+          [0, 0.55, -0.6],
+          [0, 0.4, -0.45]
+        ].map(T),
+        [0.14, 0.08, 0, 0.06, 0, 0.1, 0.14],
+        T([0, 0.6, -0.25]),
+        0.14,
+        [1, 0, 0],
+        { f: 0.22, garde: [2, 4], lisse: true }
+      ),
+      { c: C.vert, ...doux }
+    );
+
+    // la mâchoire du bas, ouverte (charnière sous les joues), avec sa langue et sa rangée de dents
+    const CH = T([0, -0.12, 0.22]),
+      OUV = 0.3;
+    MA.group({ p: CH, r: [OUV, 0, 0] }, g => {
+      poser(
+        g,
+        enveloppe(
+          adoucir(
+            [
+              anneauM(-0.12, [0.5, 0.02, 0.48, -0.24, 0.24, -0.4]),
+              anneauM(0.55, [0.45, 0.02, 0.43, -0.22, 0.2, -0.36]),
+              anneauM(1.15, [0.36, 0.02, 0.33, -0.18, 0.15, -0.3]),
+              anneauM(1.62, [0.24, 0.02, 0.2, -0.12, 0.08, -0.2])
+            ],
+            0.22,
+            2
+          ),
+          true
+        ),
+        { c: C.creme, ...doux }
+      );
+      g.add(K.sph(0.3, 8, 5), { p: [0, 0.02, 0.75], s: [0.85, 0.22, 2.0], c: C.langue, ...doux });
+      poser(
+        g,
+        dents(
+          [
+            [-0.4, 0.03, 0.12],
+            [-0.32, 0.03, 0.95],
+            [-0.17, 0.03, 1.48],
+            [0.17, 0.03, 1.48],
+            [0.32, 0.03, 0.95],
+            [0.4, 0.03, 0.12]
+          ],
+          15,
+          0.15,
+          [0, 1, 0],
+          0.5
+        ),
+        { c: 0xffffff, jit: 0 }
+      );
+      g.sym(s =>
+        g.add(K.cone(0.055, 0.26, 5), { p: [s * 0.22, 0.14, 1.35], r: [0, 0, s * -0.1], c: 0xffffff, jit: 0 })
+      );
+      // la barbe : trois pointes claires sous le menton
+      for (const x of [-0.12, 0, 0.12])
+        g.add(K.cone(0.07, 0.42, 5), { p: [x, -0.42, 1.1 - Math.abs(x)], r: [-2.5, 0, x * 2], c: C.cremeO, ...doux });
+    });
+
+    // ===== le corps : un anneau vert par pièce (une capsule de la jointure k-1 à la jointure k), le ventre en écailles claires
+    const hautFlamme = k =>
+      k < 3 ? 0 : k <= 4 ? 0.42 + (k - 3) * 0.16 : k <= 10 ? 0.78 : Math.max(0.3, 0.78 - (k - 10) * 0.08);
+    for (let k = 1; k <= N; k++) {
+      const b = K.make(510 + k),
+        A = J[k - 1],
+        r0 = RAY[k - 1],
+        r1 = RAY[k],
+        rz = z => r0 + (r1 - r0) * Math.min(1, Math.max(0, -z / L));
+      // la capsule : demi-boule devant (autour de la jointure), demi-boule derrière (autour de la suivante)
+      const prof = [[0, -L - r1]];
+      for (const a of [0.7, 1.15, 1.45]) prof.push([r1 * Math.sin(a), -L - r1 * Math.cos(a)]);
+      prof.push([r1, -L], [r0, 0]);
+      for (const a of [1.15, 0.7, 0.32]) prof.push([r0 * Math.sin(a), r0 * Math.cos(a)]);
+      prof.push([0, r0]);
+      b.add(K.lathe(prof, 10), { p: A, r: [Math.PI / 2, 0, 0], c: C.vert, ...doux });
+      // deux écailles du ventre par anneau : plaques courbes sous le corps, le bord arrière un peu relevé
+      for (const e of [0, 1]) {
+        const z0 = -0.04 - e * L * 0.5,
+          z1 = z0 - L * 0.5 + 0.05,
+          G = [],
+          NN = [];
+        for (const t of [0, 0.55, 1]) {
+          const z = z0 + (z1 - z0) * t,
+            rr = rz(z) + 0.03 + t * t * 0.035,
+            ligne = [],
+            nl = [];
+          for (let j = 0; j <= 5; j++) {
+            const a = -1.2 + (j / 5) * 2.4,
+              n = [Math.sin(a), -Math.cos(a), 0];
+            ligne.push(vAdd(A, [n[0] * rr, n[1] * rr * 0.96, z]));
+            nl.push(n);
+          }
+          G.push(ligne);
+          NN.push(nl);
+        }
+        poser(b, plaque(G, NN, 0.09), { c: C.creme, ...doux });
+      }
+      // la flamme du dos : trois langues penchées vers l'arrière
+      const h = hautFlamme(k);
+      if (h > 0) {
+        const y0 = r0 * 0.72,
+          P = [
+            [0, y0, 0.05],
+            [0, r0 + h * 0.25, -0.05],
+            [0, r0 + h * 0.7, -0.32],
+            [0, r0 + h * 0.3, -0.3],
+            [0, r0 + h, -0.66],
+            [0, r0 + h * 0.36, -0.6],
+            [0, rz(-0.8) + h * 0.62, -1.02],
+            [0, rz(-0.8) * 0.8, -0.85]
+          ].map(q => vAdd(A, q));
+        poser(
+          b,
+          lame(P, [0.13, 0.09, 0, 0.06, 0, 0.06, 0, 0.12], vAdd(A, [0, r0 + h * 0.15, -0.45]), 0.12, [1, 0, 0], {
+            f: 0.22,
+            garde: [2, 4, 6],
+            lisse: true
+          }),
+          { c: C.flamme, c2: C.flammeH, ...doux }
+        );
+      }
+      // sur la moitié arrière, des flammes plus petites de chaque côté, couchées vers l'arrière
+      if (k >= 6 && k <= 15)
+        b.sym(s => {
+          const rr = rz(-0.45),
+            a = 1.05,
+            n = [s * Math.sin(a), Math.cos(a), 0],
+            base = vAdd(A, [n[0] * rr * 0.8, n[1] * rr * 0.8, -0.45]),
+            hh = h * 0.6,
+            v = n,
+            d = [0, 0, -1];
+          poser(
+            b,
+            lame(
+              plan(base, d, v, [
+                [-0.3, 0],
+                [-0.1, hh * 0.55],
+                [0.08, hh * 0.32],
+                [0.3, hh],
+                [0.34, hh * 0.3],
+                [0.55, hh * 0.6],
+                [0.4, 0]
+              ]),
+              [0.1, 0, 0.05, 0, 0.05, 0, 0.1],
+              plan(base, d, v, [[0.15, hh * 0.15]])[0],
+              0.1,
+              vX(d, v),
+              { f: 0.2, garde: [1, 3, 5], lisse: true }
+            ),
+            { c: C.flamme, c2: C.flammeH, ...doux }
+          );
+        });
+      // la crinière blanche le long de la nuque : des mèches qui flottent vers l'arrière
+      if (k <= 3)
+        for (const s of [-1, 0, 1]) {
+          const rr = r0 * 0.85,
+            a = s * 0.55,
+            n = [Math.sin(a), Math.cos(a), 0],
+            base = vAdd(A, [n[0] * rr, n[1] * rr, -0.15 - Math.abs(s) * 0.2]),
+            d = vN([s * 0.25, 0.35, -1]),
+            v = vN(vX(vX(d, n), d)),
+            l = 1.1 - Math.abs(s) * 0.3 - k * 0.12;
+          poser(
+            b,
+            lame(
+              plan(base, d, v, [
+                [-0.05, 0.14],
+                [l * 0.45, 0.16],
+                [l, 0.22],
+                [l * 0.7, 0.02],
+                [l * 0.85, -0.06],
+                [l * 0.4, -0.08],
+                [-0.05, -0.14]
+              ]),
+              [0.1, 0.05, 0, 0.03, 0, 0.05, 0.1],
+              plan(base, d, v, [[l * 0.2, 0]])[0],
+              0.1,
+              vX(d, v),
+              { f: 0.22, garde: [2, 4], lisse: true }
+            ),
+            { c: C.poil, c2: C.poilH, ...doux }
+          );
+        }
+      // le bout de la queue : une grande flamme en trois lames, et un cœur de flamme lumineux
+      if (k === N) {
+        const B = J[N];
+        for (const a of [0, 2.1, -2.1]) {
+          const n = [Math.sin(a), Math.cos(a), 0],
+            d = [0, 0, -1];
+          poser(
+            b,
+            lame(
+              plan(B, d, n, [
+                [-0.35, 0],
+                [0.1, 0.32],
+                [0.45, 0.24],
+                [1.05, 0.62],
+                [0.8, 0.12],
+                [1.35, 0.05],
+                [0.85, -0.12],
+                [0.4, -0.08],
+                [-0.2, -0.06]
+              ]),
+              [0.1, 0.06, 0.04, 0, 0.04, 0, 0.04, 0.06, 0.1],
+              plan(B, d, n, [[0.3, 0.06]])[0],
+              0.1,
+              vX(d, n),
+              { f: 0.2, garde: [3, 5], lisse: true }
+            ),
+            { c: C.flamme, c2: C.flammeH, ...doux }
+          );
+        }
+        // (pièce animée : elle vacille)
+        SH.flame(FQ, { p: vAdd(B, [0, 0, -0.1]), r: [-Math.PI / 2, 0, 0], s: 1.5 });
+      }
+      SEG.push(b);
+    }
+
+    // ===== les quatre pattes (sa demande « complète-le ») : cuisse verte, avant-bras clair, trois doigts aux griffes noires
+    // av : patte avant (tendue vers l'avant) ou arrière ; s : côté ; boule : la patte avant droite tient sa boule au trèfle
+    const patte = (k, av, s, boule) => {
+      const b = K.make(540 + k * 2 + (s > 0 ? 1 : 0)),
+        r = RAY[k],
+        A = vAdd(J[k - 1], [s * r * 0.62, -r * 0.42, -L * 0.5]),
+        f = av ? 1 : -1,
+        G = vAdd(A, [s * 0.36, -0.3, f * 0.2]),
+        P = vAdd(G, [s * 0.1, -0.3 + (boule ? 0.22 : 0), f * 0.3 + (boule ? 0.18 : 0)]);
+      b.add(K.tube(K.curve([A, vAdd(A, [s * 0.18, -0.1, f * 0.08]), G], 6), [0.3, 0.26, 0.2], 8), {
+        c: C.vert,
+        ...doux
+      });
+      b.add(K.tube(K.curve([G, vAdd(G, [s * 0.06, -0.16, f * 0.15]), P], 6), [0.19, 0.17, 0.15], 8), {
+        c: C.creme,
+        ...doux
+      });
+      // la touffe de flamme au coude
+      poser(
+        b,
+        lame(
+          plan(
+            G,
+            [0, 0, -f],
+            [0, 1, 0],
+            [
+              [-0.12, 0.1],
+              [0.3, 0.32],
+              [0.2, 0.08],
+              [0.5, 0.05],
+              [0.15, -0.12]
+            ]
+          ),
+          [0.07, 0, 0.04, 0, 0.07],
+          vAdd(G, [0, 0.04, -f * 0.1]),
+          0.07,
+          [1, 0, 0],
+          { f: 0.2, garde: [1, 3], lisse: true }
+        ),
+        { c: C.flamme, c2: C.flammeH, ...doux }
+      );
+      // la main et ses trois doigts griffus
+      b.add(K.sph(0.19, 8, 6), { p: P, s: [1.1, 0.8, 1.2], c: C.creme, ...doux });
+      for (const a of [-0.55, 0, 0.55]) {
+        const d = vN([s * 0.25 + Math.sin(a) * 0.9, boule ? 0.35 : -0.55, f * Math.cos(a) * 0.9]),
+          q1 = vAdd(P, vSc(d, 0.15)),
+          q2 = vAdd(q1, vAdd(vSc(d, 0.17), [0, boule ? 0.12 : -0.08, 0]));
+        b.add(K.tube([q1, q2], [0.08, 0.065], 6), { c: C.creme, ...doux });
+        // la griffe noire, recourbée vers le creux de la main
+        const dg = vN(vSub(q2, q1)),
+          cr = [0, boule ? 0.05 : -0.07, 0];
+        b.add(K.tube([q2, vAdd(q2, vSc(dg, 0.12)), vAdd(vAdd(q2, vSc(dg, 0.22)), cr)], [0.065, 0.045, 0], 5), {
+          c: C.noir,
+          jit: 0
+        });
+      }
+      // la boule noire au trèfle vert (dans la patte avant droite)
+      if (boule) {
+        const Bo = vAdd(P, [s * 0.05, 0.34, f * 0.18]);
+        b.add(K.sph(0.22, 10, 8), { p: Bo, c: C.noir, ch: 's', ...doux });
+        const vers = vN([s * 0.6, 0.1, f * 0.8]),
+          U = vN(vX([0, 1, 0], vers)),
+          V = vX(vers, U),
+          M = vAdd(Bo, vSc(vers, 0.21));
+        for (const a of [0, 2.09, 4.19])
+          b.add(K.sph(0.055, 6, 4), {
+            p: vAdd(M, vAdd(vSc(U, Math.sin(a) * 0.065), vSc(V, Math.cos(a) * 0.065 + 0.02))),
+            s: [1, 1, 0.5],
+            c: C.trefle,
+            ch: 'g',
+            ...doux
+          });
+        b.add(K.box(0.025, 0.09, 0.02), { p: vAdd(M, vSc(V, -0.07)), c: C.trefle, ch: 'g', jit: 0 });
+      }
+      return { b, pivot: A };
+    };
+
+    // ===== la recette : la tête (racine), sa mâchoire, puis la chaîne des anneaux (chacun pivote sur le précédent)
+    parts.push(
+      vol
+        ? {
+            name: 'tete',
+            b: TE,
+            pivot: [0, O[1], 0],
+            anim: [
+              { k: 'rot', axis: 'y', spin: true, sp: vol.sp },
+              { k: 'pos', axis: 'y', amp: 0.8, sp: 0.7 }
+            ]
+          }
+        : {
+            name: 'tete',
+            b: TE,
+            pivot: J[0],
+            anim: [
+              { k: 'pos', axis: 'y', amp: 0.16, sp: 1.2 },
+              { k: 'rot', axis: 'y', amp: 0.06, sp: w, ph: DPH }
+            ]
+          },
+      { name: 'machoire', b: MA, parent: 'tete', pivot: CH, anim: [{ k: 'rot', axis: 'x', amp: 0.07, sp: 1.6 }] },
+      {
+        name: 'moustaches',
+        b: MO,
+        parent: 'tete',
+        pivot: T([0, 0.12, 1.86]),
+        anim: [{ k: 'rot', axis: 'x', amp: 0.12, sp: 2.1 }]
+      }
+    );
+    for (let k = 1; k <= N; k++) {
+      const amp = AY * (0.55 + (0.45 * k) / N);
+      parts.push({
+        name: 'anneau' + k,
+        b: SEG[k - 1],
+        parent: k === 1 ? 'tete' : 'anneau' + (k - 1),
+        pivot: J[k - 1],
+        anim: [
+          { k: 'rot', axis: 'y', amp, sp: w, ph: -k * DPH },
+          { k: 'rot', axis: 'x', amp: AX, sp: w * 0.5, ph: -k * DPH * 0.5 }
+        ]
+      });
+    }
+    // la flamme du bout de la queue vacille (elle s'étire et se resserre)
+    parts.push({
+      name: 'flammeQueue',
+      b: FQ,
+      parent: 'anneau' + N,
+      pivot: J[N],
+      anim: [
+        { k: 'scl', axis: 'z', amp: 0.18, sp: 9 },
+        { k: 'scl', axis: 'x', amp: 0.1, sp: 7, ph: 1 }
+      ]
+    });
+    // les pattes battent doucement, comme des nageoires (la droite à contretemps de la gauche)
+    for (const q of [
+      [2, true, 1, 'patteAvG', false],
+      [2, true, -1, 'patteAvD', true],
+      [10, false, 1, 'patteArG', false],
+      [10, false, -1, 'patteArD', false]
+    ]) {
+      const p = patte(q[0], q[1], q[2], q[4]);
+      parts.push({
+        name: q[3],
+        b: p.b,
+        parent: 'anneau' + q[0],
+        pivot: p.pivot,
+        anim: [{ k: 'rot', axis: 'x', amp: 0.22, sp: 1.8, ph: q[2] > 0 ? 0 : Math.PI }]
+      });
+    }
+    return parts;
+  };
+
+  MODELS['dragon.feu'] = ctx => ({ parts: dragon([0, 3.2, 6.6]), bake: { ground: 0 }, scale: 1 });
+  // son nom dans la liste de l'Atelier, la vue de départ (de trois quarts, côté gauche du dragon), le rendu cel shading
+  MODELS['dragon.feu'].nom = 'Dragon, type feu (essai)';
+  MODELS['dragon.feu'].az = 58;
+  MODELS['dragon.feu'].cel = true;
+
+  // ===== dragon.feu.vol : le dragon fait le tour d'une île céleste, dans le ciel (le dessinateur voudrait le voir voler
+  // autour du lobby ; le vrai lobby est le jeu de Frédéric, alors cette maquette montre le mouvement dans l'Atelier).
+  // L'île : le dessous de roche du lobby (vil.dessous, 76 m de large), un dessus d'herbe, la cathédrale, la fontaine,
+  // des cerisiers. Le dragon tourne à 48 m du centre, 27 m au-dessus de l'herbe (un tour en 57 s), en ondulant.
+  // Au départ il est du côté opposé au soleil : son ombre (calculée une fois par le cel shading) ne tombe pas sur l'île.
+  // un modèle du jeu recopié dans le constructeur b (toutes ses pièces, immobiles), à la place o
+  const copier = (b, cle, ctx, o) => {
+    if (!MODELS[cle]) return;
+    const r = MODELS[cle](ctx);
+    for (const q of r.items ? [{ b: r }] : r.parts) b.use(q.b, o);
+  };
+  MODELS['dragon.feu.vol'] = () => {
+    const I = K.make(600),
+      R = 48,
+      H = 27;
+    copier(I, 'vil.dessous', {}, {});
+    I.add(K.cyl(37.4, 37.4, 0.3, 48), { p: [0, -0.1, 0], c: K.PAL.grassL, jit: 0.02 });
+    copier(I, 'vil.hall', { lvl: 3, el: 'feu' }, { p: [0, 0, -8] });
+    copier(I, 'vil.fontaine', {}, { p: [0, 0, 13] });
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + 0.4,
+        r = 24 + (i % 3) * 3.5;
+      copier(I, 'pay.cel.arbre', { v: i % 3 }, { p: [Math.sin(a) * r, 0, Math.cos(a) * r], r: [0, a * 2.3, 0] });
+    }
+    const parts = dragon([-R, H, 6.6], { sp: 0.11, w: 3.2 });
+    parts[0].parent = 'ile';
+    return { parts: [{ name: 'ile', b: I }, ...parts], bake: { ground: 0 }, scale: 1 };
+  };
+  MODELS['dragon.feu.vol'].nom = 'Dragon, type feu : vol autour de l’île (essai)';
+  MODELS['dragon.feu.vol'].az = 300;
+  MODELS['dragon.feu.vol'].el = 16;
+  MODELS['dragon.feu.vol'].zoom = 0.62;
+  MODELS['dragon.feu.vol'].sol = 0;
+  MODELS['dragon.feu.vol'].ref = 0;
+  // les ombres un peu moins bleues que sur le dragon seul (l'île est grande, vue de loin)
+  MODELS['dragon.feu.vol'].cel = { ombre: [0.62, 0.64, 0.76] };
+}
