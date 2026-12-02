@@ -1,7 +1,7 @@
-// [lobby/deblocage.js] LA RÈGLE DES PLACES (V14.1), écrite ici et nulle part ailleurs : tout se débloque en or céleste, dans son bâtiment, et chaque évolution de l'île ouvre une place de plus.
+// [lobby/deblocage.js] LA RÈGLE DES PLACES (V14.1), écrite ici et nulle part ailleurs : tout se débloque en or, dans son bâtiment, et chaque évolution de l'île ouvre une place de plus.
 // ---- ce que le joueur a demandé : « un moyen de tout rendre débloquable de manière cohérente ». Trois bâtiments, la même règle :
-//  · Hall des héros (la cathédrale) : au plus 1 + évolution héros. Le premier est gratuit (choisi à la première arrivée), les suivants s'achètent : DBH[nombre déjà possédé − 1] or céleste ;
-//  · Arsenal (la salle d'armes) : au plus 1 + évolution armes. Le pistolet est gratuit, les suivantes s'achètent : DBW[nombre déjà possédé − 1] or céleste ;
+//  · Hall des héros (la cathédrale) : au plus 1 + évolution héros. Le premier est gratuit (choisi à la première arrivée), les suivants s'achètent : DBH[nombre déjà possédé − 1] or ;
+//  · Arsenal (la salle d'armes) : au plus 1 + évolution armes. Le pistolet est gratuit, les suivantes s'achètent : DBW[nombre déjà possédé − 1] or ;
 //  · Hall des éléments : V16.2 (Neutre), plus de places : un élément s'achète pour un héros ou une arme (lobby/elements.js, prix provisoire). dbEtat('e') ne sert plus aux écrans.
 // L'évolution est le niveau du Hall des héros (1 à 6). Aucune remise de bâtiment sur ces prix : la cathédrale n'en donne aucune (elle produit des éclats), la remise de l'Arsenal ne vaut que pour son arbre.
 // Une sauvegarde d'avant (save.hwAll = 1, posé une fois au chargement avec le même repère que save.elAll) possède tous les héros et toutes les armes, sans autre cadeau.
@@ -65,7 +65,7 @@ function dbWhy(E) {
   if (E.tout) return 'Ton île est ancienne : tout est déjà à toi';
   if (E.nb >= E.tot) return 'Tout est déjà à toi';
   if (E.nb >= E.pl) return 'Pas de place : la prochaine s’ouvre à l’évolution ' + E.evoNext;
-  if ((save.gold || 0) < E.prix) return 'Il te manque ' + (E.prix - (save.gold || 0)) + ' or céleste';
+  if ((save.gold || 0) < E.prix) return 'Il te manque ' + (E.prix - (save.gold || 0)) + ' or';
   return '';
 }
 // la ligne que chaque bâtiment affiche, de la même façon : « Places : 2 / 3 · la prochaine s'ouvre à l'évolution 3 »
@@ -83,7 +83,7 @@ function dbLigne(k) {
 // la phrase commune, pour le Guide et les panneaux
 function dbRegle() {
   return (
-    'Chaque évolution de l’île ouvre une place de plus de héros et d’armes, et chaque chose s’achète en or céleste dans son bâtiment : au Hall des héros un héros de plus (' +
+    'Chaque évolution de l’île ouvre une place de plus de héros et d’armes, et chaque chose s’achète en or dans son bâtiment : au Hall des héros un héros de plus (' +
     DBH.join(', ') +
     ' or), à l’Arsenal une arme de plus (' +
     DBW.join(', ') +
@@ -107,7 +107,7 @@ function hBuy(h) {
   save.hown[h] = 1;
   persist();
   SND.play('win');
-  toast(EL[h].hero + ' rejoint ton équipe');
+  toast(EL[h].hero + ' est à toi');
   toastT = 4;
   lobSync();
   return true;

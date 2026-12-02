@@ -486,7 +486,7 @@ function ficheElemAction() {
   return {
     texte: 'ACHETER ' + N + ' POUR ' + (H ? EL[id].hero.toUpperCase() : fEnLe(id).toUpperCase()) + ' · ' + PX + ' OR',
     desactive: man > 0,
-    raison: man > 0 ? 'Il te manque ' + man + ' or céleste' : '',
+    raison: man > 0 ? 'Il te manque ' + man + ' or' : '',
     fait: () => {
       if ((H ? elBuyH : elBuyW)(id, e)) fSync();
     }

@@ -73,7 +73,7 @@ const path = require('path');
   const KS = ['hall', 'armes', 'elem', 'marchand', 'taverne', 'musee', 'mine', 'maison'];
   const NOMS = {
     hall: 'Hall des héros',
-    armes: 'Salle d’armes',
+    armes: 'Arsenal',
     elem: 'Hall des éléments',
     marchand: 'Marchand',
     taverne: 'Taverne',

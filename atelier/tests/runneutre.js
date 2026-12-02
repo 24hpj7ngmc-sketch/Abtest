@@ -314,7 +314,7 @@ const fs = require('fs');
     return { a, t, hek: JSON.stringify(g.save.hek.terre || []), or: g.save.gold };
   });
   ok(
-    'pas assez d’or : achat refusé, « Il te manque … or céleste », or intact',
+    'pas assez d’or : achat refusé, « Il te manque … or », or intact',
     r.a === false && /Il te manque \d+ or/.test(r.t) && r.hek === '[]' && r.or === 100,
     r
   );

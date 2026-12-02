@@ -129,7 +129,7 @@ function ptPrep() {
       nom: 'Affûtage',
       ok: !!p.aff,
       val: p.aff ? '+' + p.aff + ' %' : '',
-      src: p.aff ? "dégâts · salle d'armes" : "aucun · la salle d'armes en prépare"
+      src: p.aff ? 'dégâts · arsenal' : 'aucun · la arsenal en prépare'
     },
     {
       id: 'prov',
@@ -245,7 +245,7 @@ function ptDesc(jeu) {
             nom: 'Bonus',
             grise: true,
             titre: 'Aucun',
-            sous: "la salle d'armes et le marchand en préparent"
+            sous: "l'arsenal et le marchand en préparent"
           }
     ],
     pages: {
@@ -399,7 +399,7 @@ function ptArmes(d, jeu) {
       (b.onclick = () => {
         const w = b.dataset.w;
         if (!wOk(w)) {
-          toast(WT[w].short + " : pas encore à toi. À débloquer à la salle d'armes");
+          toast(WT[w].short + " : pas encore à toi. À débloquer à l'arsenal");
           toastT = 3.5;
           ptTic();
           return;

@@ -848,7 +848,7 @@ function crewDetail(chez) {
     );
   }
   Ls.push(
-    `<div class="cr-r"><span><b>Caisse du crew : ${crewSep(CREW.caisse)} or</b><small>${chez ? 'Tu bâtis avec la caisse, puis avec ta bourse.' : 'Chef et adjoints bâtissent avec.'} ${CREWPART * 100} % de l’or gagné en partie y va aussi quand l’île a au moins 2 membres. Ton or : ${crewSep(save.gold)}.</small></span></div>`
+    `<div class="cr-r"><span><b>Caisse du crew : ${crewSep(CREW.caisse)} or</b><small>${chez ? 'Tu bâtis avec la caisse, puis avec ton or.' : 'Chef et adjoints bâtissent avec.'} ${CREWPART * 100} % de l’or gagné en partie y va aussi quand l’île a au moins 2 membres. Ton or : ${crewSep(save.gold)}.</small></span></div>`
   );
   Ls.push(
     `<div class="cr-r"><span><b>Cotiser</b></span>${[100, 500, 1000, 'tout'].map(n => `<button class="pm-bt3" data-a="cot:${n}"${(n === 'tout' ? save.gold : n) > save.gold || save.gold < 1 ? ' disabled' : ''}>${n === 'tout' ? 'Tout' : n}</button>`).join('')}</div>`

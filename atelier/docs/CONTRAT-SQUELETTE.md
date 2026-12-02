@@ -68,7 +68,7 @@ Chaque ligne **garde `{ t, fort }`** (ce que lit une version d'avant) et **ajout
 
 ## 4. Les stats (chaque jeu les compte)
 - Communes : `tues` (ennemis tués par ce joueur), `duree` (s), `morts` (combien de fois ce joueur est tombé : **ajouter le compteur s'il n'existe pas**).
-- L'Île : « vagues tenues » (`x / 20` ou `x / 10`), « défenses posées », « or de partie dépensé ». Dernier Toit : « jour atteint », « fuyards », « argent dépensé dans l'immeuble » (ou « chutes » si l'argent n'est pas suivi).
+- L'Île : « vagues tenues » (`x / 20` ou `x / 10`), « défenses posées », « pièces dépensées ». Dernier Toit : « jour atteint », « fuyards », « argent dépensé dans l'immeuble » (ou « chutes » si l'argent n'est pas suivi).
 - **À plusieurs** : chaque joueur envoie ses stats de fin aux autres par le multi (champ facultatif, ignoré par une version d'avant ; un joueur qui n'a rien envoyé a des « — »). La fin attend au plus ~3 s les stats des autres, puis se met à jour si elles arrivent ensuite.
 - L'argent de partie n'apparaît que dans les stats ; les gains, c'est le lobby.
 

@@ -57,11 +57,11 @@ const MINEG = [0, 20, 40, 70, 110, 160, 220],
   tavK = () => 1 + 0.25 * bonus('taverne');
 const UPD = {
   hall: ['Éclats gagnés en partie', l => '+' + 10 * (l - 1) + ' %'],
-  maison: ['Or céleste gagné en partie', l => '+' + 10 * (l - 1) + ' %'],
+  maison: ['Or gagné en partie', l => '+' + 10 * (l - 1) + ' %'],
   musee: ['Chance de trouver du butin', l => '+' + 10 * (l - 1) + ' points'],
   armes: ["Prix dans l'arbre des armes", l => '−' + 10 * (l - 1) + ' %'],
   marchand: ['Prix du marchand', l => '−' + 10 * (l - 1) + ' %'],
-  mine: ['Or céleste produit à chaque partie terminée', l => '+' + MINEG[l] + ' or'],
+  mine: ['Or produit à chaque partie terminée', l => '+' + MINEG[l] + ' or'],
   taverne: ['Récompense des défis', l => '+' + 25 * (l - 1) + ' %'],
   elem: ['Prix de la maîtrise des éléments', l => '−' + 10 * (l - 1) + ' %']
 };

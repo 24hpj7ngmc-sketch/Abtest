@@ -21,7 +21,7 @@ const {chromium}=require('playwright');const path=require('path');
  {const bb=await p.locator('#padMain').boundingBox();await p.touchscreen.tap(bb.x+bb.width*.28,bb.y+bb.height*.74);await W(650);}
  const h1=await G(()=>({hall:!document.getElementById('batV').hidden,bub:!document.getElementById('gBub').hidden}));ok('Action devant le Hall l\'ouvre ; la bulle se cache derrière le panneau',h1.hall&&!h1.bub,h1);
  ok('panneau ouvert : pas encore validé',(await st()).i===1);await p.locator('#batX').evaluate(e=>e.click());await W(300);
- s=await st();ok('panneau refermé : arrêt 3, la Salle d\'armes',s.i===2&&/Salle d.armes/.test(s.txt)&&s.bub,s);
+ s=await st();ok('panneau refermé : arrêt 3, l\'Arsenal',s.i===2&&/Arsenal/.test(s.txt)&&s.bub,s);
  await G(()=>__g().openTree('arme'));await W(200);await G(()=>{document.getElementById('tree').hidden=true;});await W(300);
  s=await st();ok('arrêt 4, le Marchand',s.i===3&&/Marchand/.test(s.txt),s);await seen('marchand');await W(300);
  s=await st();ok('arrêt 5, le Musée (le Verger est retiré)',s.i===4&&/Musée/.test(s.txt),s);await seen('musee');await W(300);
@@ -30,10 +30,10 @@ const {chromium}=require('playwright');const path=require('path');
  s=await st();ok('arrêt 8, l\'évolution, puis le Marteau',s.i===7&&/évolution/.test(s.txt)&&/Marteau/.test(s.txt),s);await G(()=>__g().lobTool('marteau'));await W(300);
  s=await st();ok('arrêt 9 : reprendre la Main',s.i===8&&/Main/.test(s.txt),s);await G(()=>__g().lobTool('main'));await W(300);
  s=await st();ok('arrêt 10, les portails',s.i===9&&/portails/.test(s.txt),s);await G(()=>{const g=__g(),P=g.LGAMES[1],L=g.LB;L.x=P.x+Math.sin(P.ry)*7;L.z=P.z+Math.cos(P.ry)*7;L.y=g.hAt(L.x,L.z);});await W(400);
- s=await st();ok('dernier arrêt : le bilan, bouton « Terminer »',s.i===10&&s.btn==='Terminer'&&/or céleste/.test(s.txt),s);
+ s=await st();ok('dernier arrêt : le bilan, bouton « Terminer »',s.i===10&&s.btn==='Terminer'&&/or/.test(s.txt),s);
  await p.locator('#gNext').evaluate(e=>e.click());await W(800);
  const e1=await G(()=>{const g=__g(),U=g.GUIDE,H=g.save.vil.find(B=>B.t==='maison');return{gd:g.getGD(),gold:g.save.gold,guide:g.save.guide,bub:!document.getElementById('gBub').hidden,pil:U.pil.visible,home:Math.hypot(U.x-H.x,U.z-H.z)};});
- ok('visite finie : +100 or céleste, bulle et colonne éteintes, le Guide est rentré près de la maison',e1.gd===null&&e1.gold-g0.gold===100&&e1.guide===2&&!e1.bub&&!e1.pil&&e1.home<14,e1);
+ ok('visite finie : +100 or, bulle et colonne éteintes, le Guide est rentré près de la maison',e1.gd===null&&e1.gold-g0.gold===100&&e1.guide===2&&!e1.bub&&!e1.pil&&e1.home<14,e1);
  // ---------- lui reparler : ses sujets
  await G(()=>{const g=__g(),U=g.GUIDE,L=g.LB;L.x=U.x+2.2;L.z=U.z;L.y=g.hAt(L.x,L.z);L.yaw=Math.PI/2;});await W(400);
  ok('près de lui, main en main : « Parler · Le Guide »',/Le Guide/.test(await p.locator('#wheelL').innerText()),await p.locator('#wheelL').innerText());

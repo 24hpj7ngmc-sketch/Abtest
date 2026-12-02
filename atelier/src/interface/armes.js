@@ -1,5 +1,5 @@
 // [interface/armes.js] Les six armes : profils, arbres (Général, par mini-jeu, Élément des balles), ce qu'une arme apporte dans un jeu (armMods).
-// ---------- un arbre par arme : amélioré à la salle d'armes, payé en or céleste, valable pour tous les héros ----------
+// ---------- un arbre par arme : amélioré à la salle d'armes, payé en or, valable pour tous les héros ----------
 // LES ARMES APPARTIENNENT AU JOUEUR : une arme se monte une fois, à la salle d'armes, et garde son arbre partout. Chaque mini-jeu accepte certaines armes :
 // `games` liste les jeux où l'arme sert (identifiants de LGAMES, dans lobby/terrain.js). Une case qui n'a de sens que dans un jeu porte `only` (ajouté après la création).
 // Pour une nouvelle arme : une entrée ici avec ses `games`. Pour un nouveau mini-jeu : l'ajouter aux `games` des armes qu'il accepte, et lire leurs cases avec armMods(jeu).
@@ -13,7 +13,7 @@ const WT = {
     zoom: 1.35,
     about: "L'arme de base : équilibrée, 51 m de portée.",
     games: ['ile', 'toit'],
-    unit: 'or céleste',
+    unit: 'or',
     close: 'Retour',
     grow: true,
     lab: 2.9,
@@ -204,7 +204,7 @@ const mkArm = (title, short, vm, kick, about, base, c) => {
     about,
     base,
     games: ['ile', 'toit'],
-    unit: 'or céleste',
+    unit: 'or',
     close: 'Retour',
     grow: true,
     lab: 2.9,
@@ -368,10 +368,10 @@ WT.lance.nodes = WT.lance.nodes
 if (!save.wl || typeof save.wl !== 'object') save.wl = {};
 for (const w in WT) if (!save.wl[w] || typeof save.wl[w] !== 'object') save.wl[w] = {};
 // L'ÉLÉMENT DES BALLES (V9.0, revu en V12.1) : les balles prennent l'élément de l'arme (avant la V12.1 : celui du héros joué). Cet arbre le renforce, une branche par élément ;
-// seule la branche de l'élément de l'arme agit en partie. Il est commun à toutes les armes (save.we), payé en or céleste. Roc n'avait aucun effet sur ses balles : ses deux cases en créent un.
+// seule la branche de l'élément de l'arme agit en partie. Il est commun à toutes les armes (save.we), payé en or. Roc n'avait aucun effet sur ses balles : ses deux cases en créent un.
 const ET = {
   title: 'Élément des balles',
-  unit: 'or céleste',
+  unit: 'or',
   close: 'Retour',
   grow: true,
   lab: 2.9,
@@ -870,7 +870,7 @@ function drawTree() {
                     : '')
             }</div><div class="ti-h">Ce que tu montes ici vaut pour toutes tes armes. La maîtrise de l’élément (Hall des éléments) ajoute encore +3 % par niveau aux balles de cet élément${maL(wEl(wView())) && wEl(wView()) !== 'neutre' ? ' (' + EL[wEl(wView())].n + ' : +' + Math.round(maK(wEl(wView())) * 100) + ' %)' : ''}.</div>`
           : tTab !== 'gen'
-            ? `<div class="ti-n">${WT[wView()].title} · ${gameN(tTab)}</div><div class="ti-h">Ces améliorations ne servent que dans ${gameN(tTab)}.</div>`
+            ? `<div class="ti-n">${WT[wView()].title} · ${gameN(tTab)}</div><div class="ti-h">Cet arbre ne sert que dans ${gameN(tTab)}.</div>`
             : `<div class="ti-n">${tr.title}${lockW ? '' : ' · en main'}</div><div class="ti-h">${tr.about}</div><div class="ti-h">Cette arme sert dans : ${tr.games.map(gameN).join(', ')}. L'arbre général vaut partout où elle sert.</div>`);
     dbkHook();
     return;
