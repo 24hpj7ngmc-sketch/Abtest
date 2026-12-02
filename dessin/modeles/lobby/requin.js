@@ -650,4 +650,6 @@
   };
   // son nom dans la liste de l'Atelier
   MODELS['requin.eau'].nom = 'Requin, type eau (essai)';
+  // son nom court dans « Comparer »
+  MODELS['requin.eau'].court = 'Requin';
 }

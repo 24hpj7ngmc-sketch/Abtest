@@ -221,12 +221,20 @@ module.exports = async function testOutils(chromium, args, note) {
           types: [...new Set(C.etats.map(e => e.type))],
           n: C.etats.length,
           choix: C.choix.slice(),
-          mode: C.mode
+          mode: C.mode,
+          places: C.choix.map(i => (C.etats[i] ? C.etats[i].type + ':' + (C.etats[i].k || '') : '')),
+          puces: [...document.querySelectorAll('#cpchoix .place button:first-child span')].map(b => b.textContent)
         };
       });
       verifie(
         'comparer : dessins, versions de ton Claude et maintenant',
         ['dessin', 'version', 'maintenant'].every(t => cp.types.includes(t)) && cp.choix[0] >= 0 && cp.choix[2] >= 0,
+        JSON.stringify(cp)
+      );
+      verifie(
+        'comparer, la famille du dragon : Avant son dessin, Pendant la tête 1, Après la tête 2',
+        cp.places.join() === 'dessin:,maintenant:dragon.feu,maintenant:dragon.feu.v2' &&
+          cp.puces.join() === '✍️ Ton dessin,🤖 Tête 1,🤖 Tête 2',
         JSON.stringify(cp)
       );
       await p.screenshot({ path: path.join(captures, 'outils-comparer.png') });

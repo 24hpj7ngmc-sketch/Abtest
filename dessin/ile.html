@@ -7617,6 +7617,10 @@ function dernierSauve(){try{return localStorage.getItem('atelier.dernier')||'';}
 // 🎮 la version du jeu (si sa proposition la change), 🤖 les versions publiées par son Claude (l'historique git que fabriquer.py injecte,
 // VERSIONS_GZ ; une version qui ne change pas ce modèle est sautée), 🤖 maintenant, puis 🛠 ses retouches (envoyées, et sur ce téléphone).
 // Trois places : Avant, Pendant (facultatif), Après ; on choisit l'étape de chacune. Un doigt tourne toutes les vues ensemble.
+// La famille (demandée par le dessinateur le 02/12 au soir, sur son dragon : « avant / pendant / après ») : un modèle qui est la suite
+// d'un autre le dit (MODELS['dragon.feu.v2'].depuis = 'dragon.feu') ; Comparer montre alors tout le chemin, de son premier dessin au
+// dernier modèle : Avant = le premier dessin, Pendant = le modèle d'avant tel qu'il est, Après = le dernier modèle (MODELS[k].court :
+// son nom court sur les étiquettes, ex. « Dragon tête 2 »).
 // Le dessin : les vues 3D sont dessinées l'une après l'autre dans le canvas 3D (même caméra, chacune à la forme de son panneau),
 // puis recopiées dans le canvas #cpcv (posé par-dessus, il ne prend pas les doigts).
 const CP = {
@@ -7631,7 +7635,8 @@ panneaux: [],
 k: null,
 ctx: null,
 animAvant: true,
-cherche: false
+cherche: false,
+boite: null
 };
 const PLACES = ['Avant', 'Pendant', 'Après'];
 const QUI = { dessin: '✍️', retouches: '🛠', jeu: '🎮', version: '🤖', maintenant: '🤖' };
@@ -7735,35 +7740,87 @@ if (t.length) return t.slice(0, 4);
 }
 return [];
 }
+// la famille d'un modèle (MODELS[k].depuis), du plus ancien au plus récent ; seul, il est sa propre famille
+function famille(k) {
+const dep = c =>
+MODELS[c] && typeof MODELS[c].depuis === 'string' && typeof MODELS[MODELS[c].depuis] === 'function'
+? MODELS[c].depuis
+: null;
+let r = k;
+const vus = new Set([k]);
+while (dep(r) && !vus.has(dep(r))) {
+r = dep(r);
+vus.add(r);
+}
+const L = [r];
+for (let i = 0; i < L.length; i++)
+for (const c of Object.keys(MODELS))
+if (dep(c) === L[i] && !L.includes(c) && typeof MODELS[c] === 'function' && parCle(c)) L.push(c);
+return L;
+}
+const nomEtape = k => {
+const f = MODELS[k],
+it = parCle(k);
+return (f && f.court) || nomCourt(it ? it.n : k);
+};
+// sur les boutons du bas (étroits) : le nom sans les mots que toute la famille partage au début (« Dragon tête 1 » → « Tête 1 »)
+function nomsPuces(fam) {
+const N = fam.map(k => nomEtape(k).split(/\s+/)),
+min = Math.min(...N.map(w => w.length)),
+r = {};
+let c = 0;
+while (c < min && N.every(w => w[c] === N[0][c])) c++;
+fam.forEach((k, i) => {
+let w = N[i].slice(c);
+if (!w.length) w = N[i];
+else if (w.every(x => /^\d+$/.test(x)) && c > 0) w = N[i].slice(c - 1);
+const t = w.join(' ');
+r[k] = t.charAt(0).toUpperCase() + t.slice(1);
+});
+return r;
+}
 async function chercherEtats() {
 const k = CP.k,
 ctx = CP.ctx,
-L = [];
-for (const src of dessinsDe(k)) L.push({ type: 'dessin', titre: 'Ton dessin', detail: nomDessin(src), src });
-if (PROP.has(k) && typeof MODELS_JEU !== 'undefined' && MODELS_JEU[k])
-L.push({ type: 'jeu', titre: 'Version du jeu', detail: 'avant ta proposition', jeu: true });
+L = [],
+fam = famille(k),
+plus = fam.length > 1,
+puces = plus ? nomsPuces(fam) : {};
+const vus = new Set();
+const V = fam.some(m => PROP.has(m)) ? await versionsDecodees() : {},
+fichiers = Object.keys(V),
+total = fichiers.reduce((s, f) => s + V[f].length, 0) * fam.length;
+let n = 0;
+for (const m of fam) {
+const nom = plus ? nomEtape(m) : '',
+puce = puces[m] || '';
+// ses dessins (ceux qu'un modèle d'avant a déjà montrés ne reviennent pas), puis les versions de son Claude
+for (const src of dessinsDe(m))
+if (!vus.has(src)) {
+vus.add(src);
+L.push({ type: 'dessin', titre: 'Ton dessin', detail: nomDessin(src), src });
+}
+if (m === k && PROP.has(k) && typeof MODELS_JEU !== 'undefined' && MODELS_JEU[k])
+L.push({ type: 'jeu', titre: 'Version du jeu', detail: 'avant ta proposition', jeu: true, k });
 let actuelle = null;
 try {
-actuelle = empreinteDe(MODELS[k], ctx);
+actuelle = empreinteDe(MODELS[m], ctx);
 } catch (_) {}
 const vers = [];
-if (PROP.has(k)) {
-const V = await versionsDecodees(),
-fichiers = Object.keys(V);
-let n = 0;
-const total = fichiers.reduce((s, f) => s + V[f].length, 0);
+if (PROP.has(m)) {
 for (const f of fichiers) {
 // du plus ancien au plus récent
 for (const v of V[f].slice().reverse()) {
 n++;
 if (!CP.on) return;
-const M = modelesDe(v.texte);
-if (!M || !Object.prototype.hasOwnProperty.call(M, k) || typeof M[k] !== 'function') continue;
+if (v.M === undefined) v.M = modelesDe(v.texte);
+const M = v.M;
+if (!M || !Object.prototype.hasOwnProperty.call(M, m) || typeof M[m] !== 'function') continue;
 majTitreCp('Recherche des versions… ' + n + ' / ' + total);
 await new Promise(r => setTimeout(r, 0));
 let e;
 try {
-e = empreinteDe(M[k], ctx);
+e = empreinteDe(M[m], ctx);
 } catch (_) {
 continue;
 }
@@ -7771,23 +7828,34 @@ const der = vers[vers.length - 1];
 if (der && der.emp === e) continue;
 vers.push({
 type: 'version',
-titre: 'Version de ton Claude',
+titre: plus ? nom + ' · version de ton Claude' : 'Version de ton Claude',
 date: v.d,
 detail: messageCourt(v.m),
 msg: v.m,
-f: M[k],
-emp: e
+f: M[m],
+emp: e,
+k: m,
+nom,
+puce
 });
 }
 }
-}
+} else n += total / fam.length;
 // la dernière version publiée qui donne le modèle d'aujourd'hui devient « Maintenant » (avec sa date et son message)
-let maint = { type: 'maintenant', titre: 'Maintenant', detail: 'le code d’aujourd’hui' };
+let maint = {
+type: 'maintenant',
+titre: plus ? nom + ' · maintenant' : 'Maintenant',
+detail: 'le code d’aujourd’hui',
+k: m,
+nom,
+puce
+};
 if (vers.length && vers[vers.length - 1].emp === actuelle) {
 const v = vers.pop();
 maint = Object.assign(maint, { date: v.date, detail: v.detail, msg: v.msg });
 }
 L.push(...vers, maint);
+if (m !== k) continue;
 // ses retouches (envoyées, puis sur ce téléphone) : seulement si elles s'appliquent encore au modèle d'aujourd'hui
 const c2 = Object.assign({}, ctx);
 c2.P = K.EL[c2.el] || K.EL.feu;
@@ -7797,15 +7865,24 @@ for (const [seul, titre] of [
 ]) {
 try {
 if (retoucherRecette(k, c2, MODELS[k](c2), seul).etat === seul)
-L.push({ type: 'retouches', titre, detail: 'faites à la main dans Retoucher', ret: seul });
+L.push({ type: 'retouches', titre, detail: 'faites à la main dans Retoucher', ret: seul, k, nom, puce });
 } catch (_) {}
+}
 }
 return L;
 }
-// les choix de départ : Avant = la première étape (son dessin s'il y en a un), Après = la dernière, Pendant = celle du milieu
+// les choix de départ : Avant = la première étape (son dessin s'il y en a un), Après = la dernière, Pendant = celle du milieu ;
+// dans une famille : Après = le dernier modèle tel qu'il est, Pendant = le modèle d'avant tel qu'il est
 function choixDepart() {
 const n = CP.etats.length;
 if (n === 1) return [-1, -1, 0];
+const fam = [...new Set(CP.etats.filter(e => e.k).map(e => e.k))];
+if (fam.length > 1) {
+const dernier = k => CP.etats.map(e => e.k).lastIndexOf(k),
+b = dernier(fam[fam.length - 1]),
+m = dernier(fam[fam.length - 2]);
+return [0, m > 0 && m < b ? m : -1, b];
+}
 const a = 0,
 b = n - 1,
 m = b - a >= 2 ? Math.floor((a + b + 1) / 2) : -1;
@@ -7825,6 +7902,7 @@ CP.on = true;
 CP.etats = [];
 CP.choix = [-1, -1, -1];
 CP.panneaux = [];
+CP.boite = null;
 CP.animAvant = S.anim;
 S.anim = false;
 for (const o of courant) scene3.remove(o);
@@ -7888,7 +7966,8 @@ travail('Préparation : ' + PLACES[CP.choix.indexOf(CP.etats.indexOf(e))] + ' ('
 await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 if (!CP.on) return travail(null);
 try {
-const r = construire(CP.k, CP.ctx, e.jeu ? { jeu: true } : { f: e.f || MODELS[CP.k], ret: e.ret || 'non' }),
+const ke = e.k || CP.k,
+r = construire(ke, CP.ctx, e.jeu ? { jeu: true } : { f: e.f || MODELS[ke], ret: e.ret || 'non' }),
 h = new THREE.Group();
 h.add(r.o);
 h.visible = false;
@@ -7936,19 +8015,36 @@ const c = sun.shadow.camera;
 Object.assign(c, { left: -sc, right: sc, top: sc, bottom: -sc, near: 1, far: Math.max(460, t * 6) });
 if (c.updateProjectionMatrix) c.updateProjectionMatrix();
 Object.assign(vue, { cx, cy, cz, R: 0.5 * Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) * 1.06 });
+CP.boite = { mn, mx };
 if (recentrer) recentrerComparer();
 markDirty();
 }
 function recentrerComparer() {
 calculerPanneaux();
 const p = CP.panneaux.find(q => q.fit) || null,
-aspect = p ? p.w / Math.max(1, p.h) : undefined;
-recentrerVue({
-aspect,
-az: azDefaut(),
-el: CP.it && CP.it.el !== undefined ? CP.it.el : 18,
-zoom: CP.it && CP.it.zoom > 0 ? CP.it.zoom : 1
-});
+aspect = p ? p.w / Math.max(1, p.h) : Math.max(0.2, cv.clientWidth / Math.max(1, cv.clientHeight)),
+zoom = CP.it && CP.it.zoom > 0 ? CP.it.zoom : 1;
+recentrerVue({ aspect, az: azDefaut(), el: CP.it && CP.it.el !== undefined ? CP.it.el : 18, zoom });
+// la distance qui fait tenir la boîte juste dans le panneau (un long dragon remplit la largeur, au lieu d'une sphère autour)
+if (CP.boite) vue.d = Math.min(vue.d, distanceBoite(CP.boite, vue.az, vue.el, aspect) * zoom);
+}
+function distanceBoite(b, azd, eld, aspect) {
+const az = (azd * Math.PI) / 180,
+el = (eld * Math.PI) / 180,
+dir = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)],
+dr = [Math.cos(az), 0, -Math.sin(az)],
+up = [dir[1] * dr[2] - dir[2] * dr[1], dir[2] * dr[0] - dir[0] * dr[2], dir[0] * dr[1] - dir[1] * dr[0]],
+tv = Math.tan((cam.fov * Math.PI) / 360),
+th = tv * aspect,
+c = [0, 1, 2].map(a => (b.mn[a] + b.mx[a]) / 2);
+let d = 0;
+for (let i = 0; i < 8; i++) {
+const q = [0, 1, 2].map(a => ((i >> a) & 1 ? b.mx[a] : b.mn[a]) - c[a]),
+pt = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2],
+z = pt(q, dir);
+d = Math.max(d, z + Math.abs(pt(q, dr)) / th, z + Math.abs(pt(q, up)) / tv);
+}
+return d * 1.08;
 }
 
 // ---------------------------------------------------------------- les panneaux et le dessin
@@ -8066,6 +8162,7 @@ cree(
 '',
 QUI[e.type] +
 ' ' +
+(e.nom ? e.nom + ' · ' : '') +
 (e.date ? dateCourte(e.date) + ' · ' : '') +
 (e.type === 'dessin' ? e.detail : e.type === 'version' || e.type === 'maintenant' ? e.detail : e.titre)
 )
@@ -8135,7 +8232,15 @@ markDirty();
 });
 b.appendChild(cree('b', '', nom));
 b.appendChild(
-cree('span', '', e ? QUI[e.type] + ' ' + (e.date ? dateCourte(e.date) : e.titre) : p === 1 ? '— rien' : '…')
+cree(
+'span',
+'',
+e
+? QUI[e.type] + ' ' + (e.puce && e.type !== 'version' ? e.puce : e.date ? dateCourte(e.date) : e.titre)
+: p === 1
+? '— rien'
+: '…'
+)
 );
 b.dataset.p = p;
 w.appendChild(b);

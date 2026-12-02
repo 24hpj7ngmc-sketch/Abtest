@@ -1923,6 +1923,8 @@
   MODELS['dragon.feu'].cel = true;
   // les dessins à mettre à côté dans « Comparer » (chemins dans dessin/images/)
   MODELS['dragon.feu'].dessins = ['divers/dragon-feu-croquis.png'];
+  // son nom court dans « Comparer » ; la tête 2 est sa suite (Comparer montre le chemin de l'une à l'autre)
+  MODELS['dragon.feu'].court = 'Dragon tête 1';
 
   // ===== dragon.feu.v2 : le même dragon avec la tête de son dessin du 02/12 (« je voudrais une version… pour la tête »)
   MODELS['dragon.feu.v2'] = () => ({
@@ -1933,6 +1935,8 @@
   MODELS['dragon.feu.v2'].nom = 'Dragon, type feu, tête 2 (essai)';
   MODELS['dragon.feu.v2'].az = 58;
   MODELS['dragon.feu.v2'].cel = true;
+  MODELS['dragon.feu.v2'].court = 'Dragon tête 2';
+  MODELS['dragon.feu.v2'].depuis = 'dragon.feu';
   MODELS['dragon.feu.v2'].dessins = [
     'divers/dragon-feu-tete2-profil.jpg',
     'divers/dragon-feu-tete2-face.jpg',
