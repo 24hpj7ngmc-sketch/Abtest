@@ -206,7 +206,7 @@ function cielSubDraw() {
       })
     );
   } else
-    el.innerHTML = `<span class="tchip sel">${ciel.tool === 'mur' ? 'Mur · ' + BAL.wall : 'Fosse · ' + BAL.dig} or le bloc</span>`;
+    el.innerHTML = `<span class="tchip sel">${ciel.tool === 'mur' ? 'Mur · ' + BAL.wall : 'Fosse · ' + BAL.dig} pièces le bloc</span>`;
   ciel.bk = '';
 }
 function cielShopsDraw() {
@@ -242,7 +242,7 @@ $('cRebuild').addEventListener('pointerdown', ev => {
   const R = (sim.ruins || []).find(q => q.id === ciel.sel.r);
   if (!R) return;
   if (sim.gold < rebuildCost(R)) {
-    toast("Pas assez d'or");
+    toast('Pas assez de pièces');
     return;
   }
   send(['rr', R.id]);
@@ -518,7 +518,7 @@ function cielLine() {
     return;
   }
   if (sim.gold < c.cost) {
-    toast("Pas assez d'or");
+    toast('Pas assez de pièces');
     return;
   }
   send([k === 'mur' ? 'wl' : 'dg', cellX(a), cellZ(a), cellX(b), cellZ(b)]);
@@ -570,7 +570,7 @@ function cielHud(now) {
     b.hidden = !R;
     if (R) {
       const c = rebuildCost(R),
-        lab = 'Reconstruire ' + TYPES[R.type].s + ' (niveau ' + R.els.length + ') · ' + c + ' or';
+        lab = 'Reconstruire ' + TYPES[R.type].s + ' (niveau ' + R.els.length + ') · ' + c + ' pièces';
       if (b.textContent !== lab) b.textContent = lab;
       b.classList.toggle('poor', sim.gold < c);
       cielSel.visible = true;
@@ -651,7 +651,10 @@ function cielHud(now) {
     ghostMat.color.setHex(c.why || sim.gold < c.cost ? 0xff6b5a : 0x7cf07a);
     lt =
       c.why ||
-      (ciel.tool === 'mur' ? 'Mur' : 'Fosse') + ' · ' + gold(c.cost) + (sim.gold < c.cost ? " · pas assez d'or" : '');
+      (ciel.tool === 'mur' ? 'Mur' : 'Fosse') +
+        ' · ' +
+        gold(c.cost) +
+        (sim.gold < c.cost ? ' · pas assez de pièces' : '');
     $('cHint').classList.toggle('warn', !!c.why || sim.gold < c.cost);
   } else hideGW();
   wheelCtx = wc;

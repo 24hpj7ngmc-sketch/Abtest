@@ -103,7 +103,7 @@ const RULES = {
             BAL.respawn +
             ' secondes : tu ne perds pas la partie, seulement du temps.'
         ],
-        ["Rien n'est perdu", "Même battu, tu rapportes de l'or céleste et des éclats pour les vagues repoussées."]
+        ["Rien n'est perdu", "Même battu, tu rapportes de l'or et des éclats pour les vagues repoussées."]
       ]
     ],
     ['Commandes', CMDS],
@@ -154,15 +154,15 @@ const RULES = {
         ],
         [
           "Le marchand d'armes",
-          "Son étal est près du cœur (« ARMES »), et dans la vue du ciel c'est le bouton « Armes », en bas à gauche. Avec l'or de l'équipe, il améliore l'arme que tu tiens, pour toi seul : dégâts, cadence, critiques, tirs multiples, balles explosives, perforantes, ricochet, chaîne électrique, brûlure. Tout repart à zéro à la fin de la partie."
+          "Son étal est près du cœur (« ARMES »), et dans la vue du ciel c'est le bouton « Armes », en bas à gauche. Avec tes pièces, il améliore l'arme que tu tiens, pour toi seul : dégâts, cadence, critiques, tirs multiples, balles explosives, perforantes, ricochet, chaîne électrique, brûlure. Tout repart à zéro à la fin de la partie."
         ],
         [
-          "L'or de la partie",
-          "Tu le gagnes en tuant toi-même ; il paie défenses, murs, fosses, esclaves et le marchand d'armes, et ne sort pas de la partie. En Normal, ce que tuent les défenses remplit un pot commun qui bâtit tout seul."
+          'Les pièces de la partie',
+          "Tu les gagnes en tuant toi-même ; elles paient défenses, murs, fosses, esclaves et le marchand d'armes, et ne sortent pas de la partie. En Normal, ce que tuent les défenses remplit un pot commun qui bâtit tout seul."
         ],
         [
           'Près du cœur',
-          "Le marchand (améliorations de la partie, payées en points de vague), le marchand d'armes, le marchand d'esclaves (des héros qui se battent avec toi), et moi."
+          "Le marchand (l'arbre de la partie, payé en points de vague), le marchand d'armes, le marchand d'esclaves (des héros qui se battent avec toi), et moi."
         ],
         [
           'Les navires',
@@ -180,7 +180,7 @@ const RULES = {
         ],
         [
           'Les bonus',
-          'Certains ennemis en lâchent un : or double, coup fatal, frénésie, bombe, plein pouvoir, charpentier. Marche dessus.'
+          'Certains ennemis en lâchent un : pièces doubles, coup fatal, frénésie, bombe, plein pouvoir, charpentier. Marche dessus.'
         ]
       ]
     ],
@@ -188,10 +188,10 @@ const RULES = {
       'Ce que ça rapporte',
       [
         [
-          'Or céleste et éclats',
+          'Or et éclats',
           'Pour ton île : ' +
             GAINS.or +
-            ' or céleste et ' +
+            ' or et ' +
             GAINS.ecl +
             ' éclats de ton héros par niveau de vague repoussée (35 à la vague 20), +' +
             GAINS.orBoss +
@@ -267,7 +267,7 @@ function hireDraw() {
     'Un esclave se bat à tes côtés comme un bot : il garde un chemin, tire, ramasse les bonus' +
     (sim.botBuild !== false
       ? ', bâtit et améliore des défenses, creuse des fosses et monte des murs avec ' +
-        (sim.mode === 'normal' ? 'le pot commun (pas ton or)' : 'ton or')
+        (sim.mode === 'normal' ? 'le pot commun (pas tes pièces)' : 'tes pièces')
       : '') +
     ". S'il tombe, il est perdu : reviens en racheter un. " +
     L.length +
@@ -277,8 +277,8 @@ function hireDraw() {
   $('hireB').innerHTML = ELS.filter(e => e !== sim.hero.el)
     .map(e => {
       const have = L.some(o => o.el === e),
-        why = have ? 'en vie' : full ? 'complet' : sim.gold < c ? 'il manque ' + (c - sim.gold) + ' or' : '';
-      return `<div class="hr" style="--c:${EL[e].c}"><span><b>${EL[e].hero}</b> · ${EL[e].n}<small>${KIT[e].skill} · ${KIT[e].ult}</small></span>${why ? `<span class="tchip${have ? ' sel' : ''}">${why}</span>` : `<button class="solid" data-e="${e}">Acheter · ${c} or</button>`}</div>`;
+        why = have ? 'en vie' : full ? 'complet' : sim.gold < c ? 'il manque ' + (c - sim.gold) + ' pièces' : '';
+      return `<div class="hr" style="--c:${EL[e].c}"><span><b>${EL[e].hero}</b> · ${EL[e].n}<small>${KIT[e].skill} · ${KIT[e].ult}</small></span>${why ? `<span class="tchip${have ? ' sel' : ''}">${why}</span>` : `<button class="solid" data-e="${e}">Acheter · ${c} pièces</button>`}</div>`;
     })
     .join('');
   $('hireB')
@@ -287,7 +287,7 @@ function hireDraw() {
       b =>
         (b.onclick = () => {
           if (sim.client) {
-            toast("Seul l'hôte de la partie peut acheter");
+            toast('Seul le chef de la partie peut acheter');
             return;
           }
           const e = b.dataset.e,

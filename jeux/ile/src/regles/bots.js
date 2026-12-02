@@ -189,7 +189,7 @@ function botThink(s, o, dt) {
       goal = [bp.x, bp.z, 1, 1];
       if (!B.toldP) {
         B.toldP = 1;
-        botSay(s, o, "je ramasse le bonus : il profite à toute l'équipe");
+        botSay(s, o, 'je ramasse le bonus : il profite à tous les coéquipiers');
       }
     }
   }

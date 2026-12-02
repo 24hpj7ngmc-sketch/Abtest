@@ -267,7 +267,7 @@ function armBuy(id) {
     c = armCost(id, L);
   if (i < 0 || !c) return;
   if (sim.gold < c) {
-    toast('Il manque ' + (c - sim.gold) + ' or');
+    toast('Il manque ' + (c - sim.gold) + ' pièces');
     return;
   }
   if (!net.host) {
