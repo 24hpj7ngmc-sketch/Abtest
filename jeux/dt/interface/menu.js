@@ -91,7 +91,10 @@ function newGame(day, endless) {
     const rendu = save.raccourciRendu;
     delete save.raccourciRendu;
     store();
-    setTimeout(() => toast('Raccourci retiré : ' + fmt(rendu) + ' $ rendus. Tu reprends désormais au jour où tu as perdu.', 4200), 3000);
+    setTimeout(
+      () => toast('Raccourci retiré : ' + fmt(rendu) + ' pièces rendues. Tu reprends désormais au jour où tu as perdu.', 4200),
+      3000
+    );
   }
   SND.play('click');
   lobbyPartie();
@@ -285,7 +288,7 @@ function showStart() {
     showStart();
   };
   $('sKpi').innerHTML =
-    `<span><small>Argent</small><b style="color:var(--gold)">${fmt(save.cash)} $</b></span><span><small>Meilleur jour</small><b>${bestOf()} / 10</b></span><span><small>Parties</small><b>${save.runs}</b></span><span><small>Sauvetages</small><b>${save.won || 0}</b></span>`;
+    `<span><small>Pièces</small><b style="color:var(--gold)">${fmt(save.cash)}</b></span><span><small>Meilleur jour</small><b>${bestOf()} / 10</b></span><span><small>Parties</small><b>${save.runs}</b></span><span><small>Sauvetages</small><b>${save.won || 0}</b></span>`;
   const reprise = jourReprise();
   $('sDays').innerHTML = reprise > 1 ? '<small style="color:var(--mute)">Tu reprends au jour ' + reprise + '</small>' : '';
 }
@@ -310,11 +313,11 @@ function heroLigne() {
 // Les noms des stats du jeu : ceux de la ligne de l'écran et de la colonne de chaque joueur (le module compare par nom)
 const STAT_JOUR = 'jour atteint',
   STAT_FUYARDS = 'fuyards',
-  STAT_DEPENSE = 'argent dépensé dans l’immeuble';
+  STAT_DEPENSE = 'pièces dépensées dans l’immeuble';
 // les stats d'un joueur pour le tableau : les miennes (S) ou celles reçues d'un autre (E : [tués, morts, durée, jour, fuyards, dépensé]) ; null : « — »
 function statsJoueur(E) {
   if (!E) return {};
-  return { tues: E[0], morts: E[1], duree: E[2], [STAT_JOUR]: E[3], [STAT_FUYARDS]: E[4], [STAT_DEPENSE]: fmt(E[5]) + ' $' };
+  return { tues: E[0], morts: E[1], duree: E[2], [STAT_JOUR]: E[3], [STAT_FUYARDS]: E[4], [STAT_DEPENSE]: fmt(E[5]) };
 }
 // les autres joueurs de la partie à plusieurs, en colonnes (moi d'abord) ; null seul
 function joueursFin() {
@@ -391,10 +394,10 @@ function ouvreFin(won, onglet) {
       fait: () => newGame(reprise)
     });
   boutons.push(
-    LOBBY ? { id: 'lobby', texte: 'Retour au lobby', principal: won, fait: showStart } : { id: 'menu', texte: 'Menu', fait: showStart }
+    LOBBY ? { id: 'lobby', texte: 'Retour sur l’île', principal: won, fait: showStart } : { id: 'menu', texte: 'Menu', fait: showStart } // lexique: ok
   );
   // propre au jeu : l'arbre de l'immeuble (à plusieurs, celui de l'hôte : on le regarde seulement)
-  boutons.push({ id: 'arbre', texte: "Améliorer l'immeuble", fait: () => openTree('end') });
+  boutons.push({ id: 'arbre', texte: "Arbre de l'immeuble", fait: () => openTree('end') });
   FIN.ouvrir(document.body, {
     issue: won ? 'victoire' : 'defaite',
     jeu: 'Dernier Toit',
@@ -407,7 +410,7 @@ function ouvreFin(won, onglet) {
       jeu: [
         { nom: STAT_JOUR, val: jour },
         { nom: STAT_FUYARDS, val: S.escaped },
-        { nom: STAT_DEPENSE, val: fmt(S.depense || 0) + ' $' }
+        { nom: STAT_DEPENSE, val: fmt(S.depense || 0) }
       ]
     },
     joueurs: joueursFin(),
@@ -417,11 +420,11 @@ function ouvreFin(won, onglet) {
   });
   if (onglet === 'stats') FIN.onglet('stats');
   if (finPaie !== null) FIN.gains(finPaie);
-  else if (!LOBBY) FIN.gains([{ t: 'Partie d’essai : rien à ramener au lobby.' }]);
+  else if (!LOBBY) FIN.gains([{ t: 'Partie d’essai : rien à ramener sur l’île.' }]);
   else {
     // le lobby d'avant ne répond pas par « paie » : au bout de 15 s on arrête d'attendre
     clearTimeout(finSecoursT);
-    finSecoursT = setTimeout(() => finPaie === null && FIN.ouvert() && FIN.gains([{ t: 'Tes gains sont comptés au lobby.' }]), 15000);
+    finSecoursT = setTimeout(() => finPaie === null && FIN.ouvert() && FIN.gains([{ t: 'Tes gains sont comptés sur l’île.' }]), 15000);
   }
   // les stats des autres qui arrivent après l'ouverture : on redessine (même onglet)
   if (MULTI.actif && MULTI.pairs.size) {

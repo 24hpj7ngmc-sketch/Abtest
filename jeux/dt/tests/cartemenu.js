@@ -105,7 +105,7 @@ const fs = require('fs');
   await tape('#mapOpt [data-a=retour]');
   await tape('#mapOpt [data-onglet=multi]');
   r = await etat();
-  T('Multi : moi, et « le multi se règle au lobby »', r.vue === 'multi' && /\(toi\)/.test(r.txt) && /se règle au lobby/.test(r.txt), r.txt);
+  T('Multi : moi, et « le multi se règle sur l’île »', r.vue === 'multi' && /\(toi\)/.test(r.txt) && /se règle sur l.île/.test(r.txt), r.txt);
   await tape('#mapOpt [data-a=close]');
   T('Reprendre ferme la carte', await G(() => document.getElementById('mapV').hidden));
   await G(() => openMap());

@@ -164,7 +164,7 @@ const fs = require('fs');
     'écran de fin commun : défaite, repartir, lobby, arbre',
     fin.t === 'DÉFAITE' &&
       fin.btns.some(x => /^Repartir plus fort · jour 1$/.test(x)) &&
-      fin.btns.includes('Retour au lobby') &&
+      fin.btns.includes('Retour sur l’île') &&
       fin.btns.includes("Améliorer l'immeuble"),
     JSON.stringify(fin)
   );

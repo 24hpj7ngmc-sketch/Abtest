@@ -270,7 +270,7 @@ function multiPairs(liste, moi) {
   } else {
     if (arrives.length) msg = noms(arrives) + (arrives.length > 1 ? ' arrivent' : ' arrive') + ' sur le toit';
     if (partis.length) msg = (msg ? msg + ' · ' : '') + noms(partis) + (partis.length > 1 ? ' sont partis' : ' est parti');
-    if (avant && avant !== hid) msg = (msg ? msg + ' · ' : '') + (MULTI.hote ? "tu deviens l'hôte" : nomDe(hid) + " devient l'hôte");
+    if (avant && avant !== hid) msg = (msg ? msg + ' · ' : '') + (MULTI.hote ? 'tu deviens le chef' : nomDe(hid) + ' devient le chef');
   }
   if (msg) toast(msg, 2600);
 }
@@ -427,7 +427,7 @@ function multiApplique(g) {
     S.phase = ph0 === 'dead' || ph0 === 'won' ? 'prep' : ph0;
     if (!S.mAttente) {
       S.mAttente = true;
-      toast("La partie de l'hôte est finie : attends qu'il en relance une", 3200);
+      toast("La partie du chef est finie : attends qu'il en relance une", 3200);
     }
     return;
   }
@@ -503,7 +503,7 @@ function multiTick(dt) {
     multiPublie();
   }
   const inv = !MULTI.hote;
-  setTxt('go', '', inv ? "L'hôte lance le jour" : 'Lancer le jour');
+  setTxt('go', '', inv ? 'Le chef lance le jour' : 'Lancer le jour');
   $('go').classList.toggle('attente', inv);
 }
 // mon état publié : { v: 1, p: P, g: G } (g : l'instantané, chez l'hôte qui a des invités) ; au plus MULTI.max caractères de JSON

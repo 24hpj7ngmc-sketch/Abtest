@@ -39,7 +39,7 @@ function padAct() {
   // masse : les coups partent dans la boucle tant que c'est tenu
   if (tool === 'masse') {
     if (!S.P.masse.on) {
-      toast('Masse : à débloquer dans les améliorations (Survie)');
+      toast("Masse : à débloquer dans l'arbre de l'immeuble (Survie)");
       SND.play('no');
     }
     return;
@@ -232,7 +232,7 @@ function athComp() {
     return;
   }
   if (!S.P.mis.on) {
-    toast('Missile : à débloquer dans les améliorations');
+    toast("Missile : à débloquer dans l'arbre de l'immeuble");
     return;
   }
   if (S.phase !== 'day') {
@@ -253,7 +253,7 @@ function athUlt() {
     return;
   }
   if (!S.P.onde.on) {
-    toast('Onde de choc : à débloquer dans les améliorations');
+    toast("Onde de choc : à débloquer dans l'arbre de l'immeuble");
     return;
   }
   if (S.ult < 1) {
@@ -271,7 +271,7 @@ $('go').addEventListener('pointerdown', e => {
   if (!running || !S || S.phase !== 'prep') return;
   // V4.3 (multi) : seul l'hôte lance le jour
   if (multiInvite()) {
-    toast("C'est l'hôte qui lance le jour");
+    toast("C'est le chef qui lance le jour");
     return;
   }
   startDay(S);

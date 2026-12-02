@@ -167,8 +167,8 @@ const DernierToit = (() => {
     HEROS: ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'],
     // les options et bonus que le jeu sait lire (le lobby règle sa conduite sur cette liste)
     accepte: [
-      'rang',
-      'argent',
+      'rang', // lexique: ok
+      'argent', // lexique: ok
       'heros',
       'balles',
       'niveaux',

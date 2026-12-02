@@ -230,7 +230,7 @@ function mapDraw() {
         id: 'multi',
         nom: 'Multi',
         resume: J.length > 1 ? J.length + ' joueurs' : 'seul',
-        lignes: CARTEMENU.joueurs(J, (J.length < 2 ? 'Tu joues seul. ' : '') + 'Le multi se règle au lobby.')
+        lignes: CARTEMENU.joueurs(J, (J.length < 2 ? 'Tu joues seul. ' : '') + "Le multi se règle sur l'île.")
       }
     ],
     choisir: id => {

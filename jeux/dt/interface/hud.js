@@ -128,7 +128,7 @@ function flosTick(dt) {
 // ---------------------------------------------------------------- l'interface pendant la partie
 // le bouton « Améliorations » entre deux jours (« Ils arrivent ») ; en mode fuite, les améliorations s'achètent aux boutiques (toit, rez-de-chaussée) :
 // « Boutique » n'apparaît qu'à côté d'une boutique, à tout moment. Son état (btnTree) est lu par athBoutons.
-let btnTree = { visible: false, nom: 'Améliorations', actif: false };
+let btnTree = { visible: false, nom: 'Arbre', actif: false };
 function treeBtn() {
   const btn = btnTree;
   if (!S) {
@@ -141,7 +141,7 @@ function treeBtn() {
     btn.nom = 'Boutique';
   } else {
     btn.visible = S.phase === 'prep';
-    btn.nom = 'Améliorations';
+    btn.nom = 'Arbre';
   }
   // (comme le Marchand de L'Île des Cinq) : le bouton pâlit quand rien n'est achetable, et se dore sinon.
   // Recalculé seulement quand l'argent ou l'arbre changent.
@@ -185,7 +185,7 @@ function athEcran(dt, phase, dedans) {
         ? { nom: 'Ville', valeur: Math.ceil(S.city), couleur: S.city < ((S.invite && S.mVilleMax) || S.P.hp) * 0.3 ? '#ff7a6b' : '' }
         : { nom: 'Vie', valeur: Math.ceil(p.hp), couleur: p.hp < p.hpMax * 0.3 ? '#ff7a6b' : '' },
       phase === 'day' ? { nom: etroit ? 'Zomb.' : 'Zombies', valeur: fmt(Math.max(0, S.left)) } : null,
-      { nom: '$', valeur: fmt(caisseAffichee()), couleur: '#ffcf5a' },
+      { nom: 'Pièces', valeur: fmt(caisseAffichee()), couleur: '#ffcf5a' },
       etroit ? null : { nom: 'Niv.', valeur: S.plv >= NLV ? 'Toit' : S.plv === 0 ? 'RdC' : S.plv + 'e' }
     ].filter(Boolean);
   ath.bandeau(phase === 'rescue' ? "L'hélico arrive" : 'Jour ' + S.day + (S.endless ? ' (sans fin)' : '/10'), stats);

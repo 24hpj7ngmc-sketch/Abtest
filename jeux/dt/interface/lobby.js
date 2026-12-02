@@ -106,7 +106,7 @@ function lobbyPartie() {
     if (argent) {
       save.cash = (save.cash || 0) + argent;
       store();
-      toast('Bourse du marchand : +' + fmt(argent) + ' $', 2600);
+      toast('Bourse du marchand : +' + fmt(argent) + ' pièces', 2600);
     }
   }
   if (S.rangK > 1)

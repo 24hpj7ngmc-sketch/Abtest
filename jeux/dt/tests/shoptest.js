@@ -23,5 +23,5 @@ const {chromium}=require('playwright');const path=require('path');
   T('carte : la grande carte se dessine',await p.evaluate(()=>{openMap();const ok=!!document.getElementById('mapC');document.getElementById('mapV').hidden=true;return ok;}));
   // Ils arrivent : pas de boutique, le bouton revient entre deux jours
   await p.evaluate(()=>{__dt.save.mode='in';__dt.newGame(2);document.getElementById('big').style.display='none';});await p.waitForTimeout(500);
-  T('Ils arrivent : « Améliorations » entre deux jours, boutiques absentes et pas solides',await vis()&&(await p.textContent('#bTree')).trim()==='Améliorations'&&await p.evaluate(()=>BOX.filter(o=>o.t==='shop').every(o=>o.dead)));
+  T('Ils arrivent : « Arbre » entre deux jours, boutiques absentes et pas solides',await vis()&&(await p.textContent('#bTree')).trim()==='Arbre'&&await p.evaluate(()=>BOX.filter(o=>o.t==='shop').every(o=>o.dead)));
   console.log(errs.length?errs.join('\n'):'erreurs 0');console.log(ok+' OK, '+ko+' ratés');await b.close();})();

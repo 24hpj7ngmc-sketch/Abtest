@@ -42,6 +42,9 @@ Tower defense à la 1re personne, joué sur iPhone (paysage, 966 × 366 dans l'a
 - Le lobby ne doit jamais toucher `localStorage['dernier-toit-v1']`.
 - Nombreuses mentions de version (`V4.8 : …`) dans le code : utiles pour retrouver l'origine d'une règle dans `HISTORIQUE.md`.
 
+## Prochaine version (lexique) : un mot pour chaque chose (02/12)
+Textes visibles suivant `atelier/commun/LEXIQUE.md` : « pièces » (plus d'argent ni de $), « l'arbre de l'immeuble » (bouton « Arbre » en jeu, « Arbre de l'immeuble » au menu et à la fin), « Retour sur l'île », « chef » (plus d'hôte), « or » (plus d'or céleste), « Pièces » dans le bandeau. Code, clés, champs réseau et messages inchangés. `ecrans.js` : 14 références refaites (textes), `tests/` mis à jour.
+
 ## V7.7 (pastilles, 02/12, publiée avec le lobby V17.0)
 Annonce commune (commande `claude/prompt-pastilles.md`, contrat `atelier/docs/PASTILLES-CONTRAT.md`) : `toast(texte, ms)` (`interface/hud.js`) passe par `ath.toast(texte, { duree })` : la même pilule que les alertes, **sous le bandeau, plus au milieu de l'écran** ; toucher une annonce la ferme ; 3 au plus. Bord des annonces sans marque : le sable `#e6dcc8` (`couleur` de `ATH.creer`). « Ils envahissent… » passe en `niveau: 'rouge'` (les alertes sans niveau ne sont plus rouges d'office). Copies de `ath.js` et `carte-menu.js` refaites (option `pastille` des lignes, inutilisée ici). Le panneau « JOUR N » descend d'une ou deux lignes quand une annonce est là. `ecrans.js` : 14 sur 14 sans différence (aucune annonce sur ces écrans). « Ils arrivent » et les gros messages (`bigMsg`) ne bougent pas.
 

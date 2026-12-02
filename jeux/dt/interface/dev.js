@@ -141,7 +141,7 @@ function devBuild() {
     const n = devFill();
     toast(n ? n + ' tourelles posées' : "Plus d'emplacement libre (limite " + S.P.turrets + ')');
   });
-  bouton('+ 100 000 $', () => {
+  bouton('+ 100 000 pièces', () => {
     save.cash += 1e5;
     save.devDon = true;
     store();

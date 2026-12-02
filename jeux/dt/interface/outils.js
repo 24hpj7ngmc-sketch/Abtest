@@ -57,8 +57,8 @@ const TOOLS = [
   { k: 'grappin', n: 'Grappin', need: 'grap', out: 1 } // V4.7 : Survie → Tyrolienne → Grappin
 ];
 const MSG_VERROU = {
-  masse: 'Masse : à débloquer dans les améliorations (Survie)',
-  grappin: 'Grappin : à débloquer dans les améliorations (Survie, après la Tyrolienne)'
+  masse: "Masse : à débloquer dans l'arbre de l'immeuble (Survie)",
+  grappin: "Grappin : à débloquer dans l'arbre de l'immeuble (Survie, après la Tyrolienne)"
 };
 // l'outil est utilisable dans cette partie (mode et déblocage)
 const toolOk = t => (!t.out || S.mode === 'out') && (!t.need || !!S.P[t.need].on);
@@ -78,7 +78,7 @@ function athOutils() {
       nom: t.n,
       icone: iconeOutil(t.k),
       verrou: !toolOk(t),
-      msg: MSG_VERROU[t.k] || 'À débloquer dans les améliorations',
+      msg: MSG_VERROU[t.k] || "À débloquer dans l'arbre de l'immeuble",
       ...(toolOk(t) ? rechargeOutil(t.k) : {})
     }))
   );
