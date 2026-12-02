@@ -267,7 +267,9 @@
     bord: 0xf0903a,
     jaune: 0xffe05a,
     corne: 0xeceae4,
-    trou: 0x8f8f98
+    trou: 0x8f8f98,
+    peau: 0x17493b,
+    trait: 0x16302a
   };
   const doux = { flat: false, jit: 0 };
 
@@ -917,7 +919,8 @@
       b.add(K.lathe(prof, 10), {
         p: A,
         r: [Math.PI / 2, 0, 0],
-        c: C.vert,
+        // tête 2 : la peau sous les écailles est plus sombre (on la voit entre elles, comme les traits de son dessin)
+        c: v2 ? C.peau : C.vert,
         ...doux
       });
       // deux écailles du ventre par anneau : plaques courbes sous le corps, le bord arrière un peu relevé
@@ -941,6 +944,65 @@
           NN.push(nl);
         }
         poser(b, plaque(G, NN, 0.09), { c: C.creme, ...doux });
+      }
+      // tête 2 : des écailles sur le dos et les flancs (sa photo du 02/12, dessin/images/divers/dragon-feu-tete2-ecailles.jpg ;
+      // puis « beaucoup plus, et un peu plus petites ») : des écailles de poisson, rondes vers la queue, qui se chevauchent,
+      // en rangées décalées d'une demi-écaille. Chacune est une tuile courbe posée sur l'anneau : son bord avant à fleur de
+      // peau (caché sous la rangée d'avant), son bord rond relevé, avec un trait sombre (comme son encre) et une petite
+      // tranche. Toutes les écailles d'un anneau forment deux pièces (le vert, le trait).
+      if (v2) {
+        const RANGS = 5, // rangées par anneau
+          LARG = 0.19, // largeur d'une écaille (m)
+          AMAX = 1.85, // de chaque côté du dos, jusqu'aux écailles claires du ventre
+          S = (a, z, h) => {
+            const r = rz(z) + h;
+            return vAdd(A, [Math.sin(a) * r, Math.cos(a) * r, z]);
+          },
+          T = [],
+          Tn = [];
+        for (let i = 0; i < RANGS; i++) {
+          const z0 = 0.04 - (i * L) / RANGS,
+            zb = z0 - (L / RANGS) * 1.45,
+            zc = z0 - (z0 - zb) * 0.3,
+            n = Math.max(4, Math.round((2 * AMAX * rz(zc)) / LARG)),
+            da = (2 * AMAX) / n,
+            dec = (k * RANGS + i) % 2 ? 0.5 : 0;
+          for (let j = 0; j < n - (dec ? 1 : 0); j++) {
+            const a = -AMAX + (j + 0.5 + dec) * da,
+              ha = da * 0.6,
+              lev = z => 0.006 + 0.032 * Math.min(1, Math.max(0, (z0 - z) / (z0 - zb))),
+              // le contour, sur la peau : les deux coins avant, puis le bord rond, de droite à gauche
+              Q = [
+                [a - ha * 0.9, z0],
+                [a + ha * 0.9, z0]
+              ];
+            for (let t = 0; t <= 4; t++) {
+              const th = (t / 4) * Math.PI;
+              Q.push([a + ha * Math.cos(th), zc - (zc - zb) * Math.sin(th)]);
+            }
+            const H = Q.map(q => S(q[0], q[1], lev(q[1]))),
+              B = Q.map(q => S(q[0], q[1], -0.01)),
+              cz = (z0 + zb) / 2,
+              c = S(a, cz, lev(cz) + 0.006),
+              dehors = [Math.sin(a), Math.cos(a), 0],
+              // le trait du bord rond : une bande de 2 cm le long du bord, à l'intérieur
+              I = H.map((p, q) => (q < 2 ? p : vAdd(p, vSc(vN(vSub(c, p)), 0.02))));
+            for (let q = 0; q < Q.length; q++) {
+              const q2 = (q + 1) % Q.length;
+              T.push([c, I[q], I[q2], dehors]);
+              // le bord rond : le trait dessus, la tranche dessous
+              if (q >= 2 && q2 >= 2)
+                Tn.push(
+                  [H[q], H[q2], I[q2], dehors],
+                  [H[q], I[q2], I[q], dehors],
+                  [H[q], H[q2], B[q2], vSub(moy([H[q], H[q2]]), c)],
+                  [H[q], B[q2], B[q], vSub(moy([H[q], H[q2]]), c)]
+                );
+            }
+          }
+        }
+        poser(b, [A, forme(A, T, true)], { c: C.vert, ...doux });
+        poser(b, [A, forme(A, Tn, true)], { c: C.trait, ...doux });
       }
       // la flamme du dos : trois langues penchées vers l'arrière
       const h = hautFlamme(k);
@@ -972,7 +1034,9 @@
           const rr = rz(-0.45),
             a = 1.05,
             n = [s * Math.sin(a), Math.cos(a), 0],
-            base = vAdd(A, [n[0] * rr * 0.8, n[1] * rr * 0.8, -0.45]),
+            // (tête 2 : posées sur les écailles, pas dessous)
+            R = v2 ? rr + 0.04 : rr * 0.8,
+            base = vAdd(A, [n[0] * R, n[1] * R, -0.45]),
             hh = h * 0.6,
             v = n,
             d = [0, 0, -1];

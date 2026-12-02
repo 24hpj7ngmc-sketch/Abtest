@@ -13200,7 +13200,9 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
     bord: 0xf0903a,
     jaune: 0xffe05a,
     corne: 0xeceae4,
-    trou: 0x8f8f98
+    trou: 0x8f8f98,
+    peau: 0x17493b,
+    trait: 0x16302a
   };
   const doux = { flat: false, jit: 0 };
 
@@ -13784,7 +13786,7 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
       b.add(K.lathe(prof, 10), {
         p: A,
         r: [Math.PI / 2, 0, 0],
-        c: C.vert,
+        c: v2 ? C.peau : C.vert,
         ...doux
       });
       for (const e of [0, 1]) {
@@ -13807,6 +13809,57 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
           NN.push(nl);
         }
         poser(b, plaque(G, NN, 0.09), { c: C.creme, ...doux });
+      }
+      if (v2) {
+        const RANGS = 5, // rangées par anneau
+          LARG = 0.19, // largeur d'une écaille (m)
+          AMAX = 1.85, // de chaque côté du dos, jusqu'aux écailles claires du ventre
+          S = (a, z, h) => {
+            const r = rz(z) + h;
+            return vAdd(A, [Math.sin(a) * r, Math.cos(a) * r, z]);
+          },
+          T = [],
+          Tn = [];
+        for (let i = 0; i < RANGS; i++) {
+          const z0 = 0.04 - (i * L) / RANGS,
+            zb = z0 - (L / RANGS) * 1.45,
+            zc = z0 - (z0 - zb) * 0.3,
+            n = Math.max(4, Math.round((2 * AMAX * rz(zc)) / LARG)),
+            da = (2 * AMAX) / n,
+            dec = (k * RANGS + i) % 2 ? 0.5 : 0;
+          for (let j = 0; j < n - (dec ? 1 : 0); j++) {
+            const a = -AMAX + (j + 0.5 + dec) * da,
+              ha = da * 0.6,
+              lev = z => 0.006 + 0.032 * Math.min(1, Math.max(0, (z0 - z) / (z0 - zb))),
+              Q = [
+                [a - ha * 0.9, z0],
+                [a + ha * 0.9, z0]
+              ];
+            for (let t = 0; t <= 4; t++) {
+              const th = (t / 4) * Math.PI;
+              Q.push([a + ha * Math.cos(th), zc - (zc - zb) * Math.sin(th)]);
+            }
+            const H = Q.map(q => S(q[0], q[1], lev(q[1]))),
+              B = Q.map(q => S(q[0], q[1], -0.01)),
+              cz = (z0 + zb) / 2,
+              c = S(a, cz, lev(cz) + 0.006),
+              dehors = [Math.sin(a), Math.cos(a), 0],
+              I = H.map((p, q) => (q < 2 ? p : vAdd(p, vSc(vN(vSub(c, p)), 0.02))));
+            for (let q = 0; q < Q.length; q++) {
+              const q2 = (q + 1) % Q.length;
+              T.push([c, I[q], I[q2], dehors]);
+              if (q >= 2 && q2 >= 2)
+                Tn.push(
+                  [H[q], H[q2], I[q2], dehors],
+                  [H[q], I[q2], I[q], dehors],
+                  [H[q], H[q2], B[q2], vSub(moy([H[q], H[q2]]), c)],
+                  [H[q], B[q2], B[q], vSub(moy([H[q], H[q2]]), c)]
+                );
+            }
+          }
+        }
+        poser(b, [A, forme(A, T, true)], { c: C.vert, ...doux });
+        poser(b, [A, forme(A, Tn, true)], { c: C.trait, ...doux });
       }
       const h = hautFlamme(k);
       if (h > 0) {
@@ -13836,7 +13889,8 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
           const rr = rz(-0.45),
             a = 1.05,
             n = [s * Math.sin(a), Math.cos(a), 0],
-            base = vAdd(A, [n[0] * rr * 0.8, n[1] * rr * 0.8, -0.45]),
+            R = v2 ? rr + 0.04 : rr * 0.8,
+            base = vAdd(A, [n[0] * R, n[1] * R, -0.45]),
             hh = h * 0.6,
             v = n,
             d = [0, 0, -1];
