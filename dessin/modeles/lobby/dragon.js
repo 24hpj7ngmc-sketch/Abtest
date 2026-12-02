@@ -506,8 +506,8 @@
 
   // la tête 2, d'après ses deux vues (profil et face) du 02/12 : une tête en blocs, vert bleuté ; un front en casque de
   // deux plaques qui se rejoignent en V entre les yeux ; yeux blancs en triangle, pointe vers le museau (en colère) ;
-  // museau long et carré, deux narines rondes noires au bout ; bouche fermée (une fente noire, une ligne de dents blanches) ;
-  // joues et mâchoire couleur pêche ; deux cornes blanches en tube, ouvertes au bout ; une pointe noire en flèches sur le
+  // museau long et carré, deux narines rondes noires au bout ; gueule fermée (dents blanches entre deux grosses lèvres
+  // noires en U, ses dessins de la gueule) ; joues et mâchoire couleur pêche ; deux cornes ivoire en tube, creuses au bout ; une pointe noire en flèches sur le
   // front ; derrière, une crinière de flammes bleues bordées d'orange, en éventail ; aux joues, des flammes jaunes bordées d'orange.
   // T : repère de la tête → modèle. Remplit TE (la tête), MA (la mâchoire), JO (les flammes des joues), et décrit dans
   // CRIN les mèches de la crinière (fabriquées par meche()).
@@ -659,35 +659,137 @@
       ),
       { c: C.peche, ...net }
     );
-    // la bouche fermée : une fente noire le long du museau, et la ligne des dents blanches dedans
-    const fente = (h, e) =>
-      [
+    // la gueule fermée (ses dessins du 02/12 : dessin/images/divers/dragon-feu-tete2-gueule-profil.jpg et -face.jpg) :
+    // les dents blanches entre deux grosses lèvres noires qui se rejoignent derrière en U arrondi. La lèvre du haut va
+    // jusqu'au bout du museau (plus épaisse au milieu, devant) ; les dents et la lèvre du bas s'arrêtent 25 cm avant (le
+    // museau avance au-dessus). Sur les dents, un trait noir sépare le haut et le bas : devant, un croc du bas pointé vers
+    // le haut (de profil, et aux deux coins de face) ; plus loin, un croc du haut pointé vers le bas.
+    const LB = 0.045, // l'épaisseur des lèvres (affinées à sa demande)
+      HD = 0.16, // la hauteur des dents (un peu moins qu'au début : la mâchoire remontée de 4 cm, à sa demande)
+      YB = -(2 * LB + HD), // le bas de la lèvre du bas (le haut de la mâchoire est caché dedans)
+      ZD = 1.885, // l'avant des dents
+      // la demi-largeur de la gueule le long du museau (le bord du museau)
+      LG = [
+        [0.9, 0.445],
         [1.05, 0.44],
         [1.75, 0.385],
         [2.0, 0.345],
         [2.135, 0.27]
-      ].map(q => [
-        [q[1] + e, h, q[0] + e],
-        [q[1] + e, -h, q[0] + e],
-        [-q[1] - e, -h, q[0] + e],
-        [-q[1] - e, h, q[0] + e]
-      ]);
+      ],
+      wB = z => {
+        for (let i = 1; i < LG.length; i++)
+          if (z <= LG[i][0])
+            return (
+              LG[i - 1][1] + ((LG[i][1] - LG[i - 1][1]) * Math.max(0, z - LG[i - 1][0])) / (LG[i][0] - LG[i - 1][0])
+            );
+        return LG[LG.length - 1][1];
+      },
+      rect = (z, w, y0, y1) => [
+        [w, y0, z],
+        [w, y1, z],
+        [-w, y1, z],
+        [-w, y0, z]
+      ],
+      // une barre le long du museau, de z0 à z1, de y0 (haut) à y1 (bas), large de la gueule + dw de chaque côté ;
+      // rond : le bout arrière arrondi (un demi-cercle, de profil)
+      barre = (z0, z1, y0, y1, dw, rond) => {
+        const R = [],
+          r = (y0 - y1) / 2,
+          ym = (y0 + y1) / 2,
+          zc = rond ? z0 + r : z0;
+        if (rond)
+          for (let i = 1; i < 7; i++) {
+            const t = (Math.PI / 2) * (i / 7),
+              z = zc - r * Math.cos(t);
+            R.push(rect(z, wB(z) + dw, ym + r * Math.sin(t), ym - r * Math.sin(t)));
+          }
+        for (const z of [zc, ...LG.map(q => q[0]).filter(z => z > zc && z < z1), z1])
+          R.push(rect(z, wB(z) + dw, y0, y1));
+        return enveloppe(
+          R.map(q => q.map(T)),
+          false
+        );
+      };
+    poser(TE, barre(0.97, ZD - 0.012, 0.02, YB, 0.015, true), { c: C.noir, ...net }); // les lèvres et le fond, en U
+    poser(TE, barre(1.6, 2.135, 0.02, -LB, 0.015, false), { c: C.noir, ...net }); // la lèvre du haut, jusqu'au bout
+    poser(TE, barre(1.6, ZD + 0.025, YB + LB, YB, 0.015, false), { c: C.noir, ...net }); // la lèvre du bas
+    poser(TE, barre(1.02, ZD, -LB, -LB - HD, 0.027, true), { c: 0xffffff, ...net }); // les dents
+    // la lèvre du haut, plus épaisse au milieu devant (de face, comme une moustache)
+    const Pm = [];
+    for (let i = 0; i <= 8; i++) {
+      const u = (i / 8) * 2 - 1;
+      Pm.push(T([0.17 * u, -LB - 0.04 * Math.cos((u * Math.PI) / 2), 2.09]));
+    }
+    Pm.push(T([0.17, -LB + 0.02, 2.09]), T([-0.17, -LB + 0.02, 2.09]));
     poser(
       TE,
-      enveloppe(
-        fente(0.06, 0).map(r => r.map(T)),
-        false
+      lame(
+        Pm,
+        Pm.map(() => 0.09),
+        T([0, -LB - 0.005, 2.09]),
+        0.09,
+        [0, 0, 1]
       ),
-      { c: C.noir, jit: 0 }
+      { c: C.noir, ...net }
     );
-    poser(
-      TE,
-      enveloppe(
-        fente(0.022, 0.008).map(r => r.map(T)),
-        false
-      ),
-      { c: 0xffffff, jit: 0 }
+    // le trait noir sur les dents : un trait droit de A à B large de w, tourné vers n (allongé de w/2 aux deux bouts pour
+    // que les coins se touchent) ; une ligne : une suite de points [z ou x, p], p = la hauteur dans les dents (0 en haut, 1
+    // en bas), posés par f
+    const Tl = [],
+      seg = (A, B, n, w) => {
+        const d = vN(vSub(B, A)),
+          c = vSc(vN(vX(n, d)), w / 2),
+          A2 = vSub(A, vSc(d, w / 2)),
+          B2 = vAdd(B, vSc(d, w / 2));
+        Tl.push([vAdd(A2, c), vAdd(B2, c), vSub(B2, c), n], [vAdd(A2, c), vSub(B2, c), vSub(A2, c), n]);
+      },
+      ligne = (L, f, n) => {
+        for (let i = 0; i < L.length - 1; i++) seg(f(L[i]), f(L[i + 1]), n, 0.016);
+      },
+      yp = p => -LB - p * HD;
+    for (const s of [-1, 1]) {
+      const cote = q => T([s * (wB(q[0]) + 0.031), yp(q[1]), q[0]]);
+      // de profil : le croc du bas devant, la ligne, le croc du haut, puis un bout de ligne vers le fond
+      ligne(
+        [
+          [ZD, 0.5],
+          [1.863, 0.54],
+          [1.806, 0.25],
+          [1.756, 0.5],
+          [1.299, 0.58],
+          [1.249, 0.87],
+          [1.239, 0.33]
+        ],
+        cote,
+        [s, 0, 0]
+      );
+      ligne(
+        [
+          [1.155, 0.57],
+          [1.04, 0.57]
+        ],
+        cote,
+        [s, 0, 0]
+      );
+    }
+    // de face : la ligne d'un coin à l'autre, avec un croc du bas pointé vers le haut près de chaque coin
+    const wT = wB(ZD) + 0.027;
+    ligne(
+      [
+        [-wT, 0.55],
+        [-wT + 0.05, 0.55],
+        [-wT + 0.1, 0.27],
+        [-wT + 0.15, 0.55],
+        [wT - 0.15, 0.55],
+        [wT - 0.1, 0.27],
+        [wT - 0.05, 0.55],
+        [wT, 0.55]
+      ],
+      q => T([q[0], yp(q[1]), ZD + 0.004]),
+      [0, 0, 1]
     );
+    const oL = T([0, yp(0.5), 1.5]);
+    poser(TE, [oL, forme(oL, Tl, false)], { c: C.noir, ch: 'g', jit: 0 });
     // la pointe noire du front : une grande pointe droite, et deux losanges noirs qui descendent sur l'arête du casque
     TE.add(K.cone(0.17, 0.9, 4), {
       p: T([0, 0.88, 0.28]),
@@ -732,16 +834,17 @@
           g
         });
     });
-    // la mâchoire du bas, fermée (elle bouge à peine), couleur pêche, menton carré
-    const CH = T([0, -0.05, 0.4]);
+    // la mâchoire du bas, fermée (elle bouge à peine), couleur pêche, menton carré ; son haut est caché dans la lèvre du
+    // bas, son menton un peu en retrait (ses dessins de la gueule)
+    const CH = T([0, YB, 0.4]);
     MA.group({ p: CH }, g =>
       poser(
         g,
         enveloppe([
           anneauM(0.0, [0.46, 0.03, 0.44, -0.16, 0.28, -0.3]),
           anneauM(0.8, [0.38, 0.03, 0.37, -0.14, 0.26, -0.27]),
-          anneauM(1.45, [0.32, 0.03, 0.31, -0.1, 0.24, -0.24]),
-          anneauM(1.62, [0.27, 0.03, 0.26, -0.08, 0.2, -0.2])
+          anneauM(1.32, [0.32, 0.03, 0.31, -0.1, 0.24, -0.24]),
+          anneauM(1.48, [0.27, 0.03, 0.26, -0.08, 0.2, -0.2])
         ]),
         { c: C.peche, ...net }
       )
@@ -1440,7 +1543,8 @@
               b: MA,
               parent: 'tete',
               pivot: CH,
-              anim: [{ k: 'rot', axis: 'x', amp: 0.035, sp: 1.6 }]
+              // à peine : les dents restent serrées (le haut de la mâchoire reste caché dans la lèvre du bas)
+              anim: [{ k: 'rot', axis: 'x', amp: 0.012, sp: 1.6 }]
             },
             // les flammes des joues vacillent (la crinière : ses mèches articulées, plus bas)
             {

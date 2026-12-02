@@ -13535,34 +13535,123 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
       ),
       { c: C.peche, ...net }
     );
-    const fente = (h, e) =>
-      [
+    const LB = 0.045, // l'épaisseur des lèvres (affinées à sa demande)
+      HD = 0.16, // la hauteur des dents (un peu moins qu'au début : la mâchoire remontée de 4 cm, à sa demande)
+      YB = -(2 * LB + HD), // le bas de la lèvre du bas (le haut de la mâchoire est caché dedans)
+      ZD = 1.885, // l'avant des dents
+      LG = [
+        [0.9, 0.445],
         [1.05, 0.44],
         [1.75, 0.385],
         [2.0, 0.345],
         [2.135, 0.27]
-      ].map(q => [
-        [q[1] + e, h, q[0] + e],
-        [q[1] + e, -h, q[0] + e],
-        [-q[1] - e, -h, q[0] + e],
-        [-q[1] - e, h, q[0] + e]
-      ]);
+      ],
+      wB = z => {
+        for (let i = 1; i < LG.length; i++)
+          if (z <= LG[i][0])
+            return (
+              LG[i - 1][1] + ((LG[i][1] - LG[i - 1][1]) * Math.max(0, z - LG[i - 1][0])) / (LG[i][0] - LG[i - 1][0])
+            );
+        return LG[LG.length - 1][1];
+      },
+      rect = (z, w, y0, y1) => [
+        [w, y0, z],
+        [w, y1, z],
+        [-w, y1, z],
+        [-w, y0, z]
+      ],
+      barre = (z0, z1, y0, y1, dw, rond) => {
+        const R = [],
+          r = (y0 - y1) / 2,
+          ym = (y0 + y1) / 2,
+          zc = rond ? z0 + r : z0;
+        if (rond)
+          for (let i = 1; i < 7; i++) {
+            const t = (Math.PI / 2) * (i / 7),
+              z = zc - r * Math.cos(t);
+            R.push(rect(z, wB(z) + dw, ym + r * Math.sin(t), ym - r * Math.sin(t)));
+          }
+        for (const z of [zc, ...LG.map(q => q[0]).filter(z => z > zc && z < z1), z1])
+          R.push(rect(z, wB(z) + dw, y0, y1));
+        return enveloppe(
+          R.map(q => q.map(T)),
+          false
+        );
+      };
+    poser(TE, barre(0.97, ZD - 0.012, 0.02, YB, 0.015, true), { c: C.noir, ...net }); // les lèvres et le fond, en U
+    poser(TE, barre(1.6, 2.135, 0.02, -LB, 0.015, false), { c: C.noir, ...net }); // la lèvre du haut, jusqu'au bout
+    poser(TE, barre(1.6, ZD + 0.025, YB + LB, YB, 0.015, false), { c: C.noir, ...net }); // la lèvre du bas
+    poser(TE, barre(1.02, ZD, -LB, -LB - HD, 0.027, true), { c: 0xffffff, ...net }); // les dents
+    const Pm = [];
+    for (let i = 0; i <= 8; i++) {
+      const u = (i / 8) * 2 - 1;
+      Pm.push(T([0.17 * u, -LB - 0.04 * Math.cos((u * Math.PI) / 2), 2.09]));
+    }
+    Pm.push(T([0.17, -LB + 0.02, 2.09]), T([-0.17, -LB + 0.02, 2.09]));
     poser(
       TE,
-      enveloppe(
-        fente(0.06, 0).map(r => r.map(T)),
-        false
+      lame(
+        Pm,
+        Pm.map(() => 0.09),
+        T([0, -LB - 0.005, 2.09]),
+        0.09,
+        [0, 0, 1]
       ),
-      { c: C.noir, jit: 0 }
+      { c: C.noir, ...net }
     );
-    poser(
-      TE,
-      enveloppe(
-        fente(0.022, 0.008).map(r => r.map(T)),
-        false
-      ),
-      { c: 0xffffff, jit: 0 }
+    const Tl = [],
+      seg = (A, B, n, w) => {
+        const d = vN(vSub(B, A)),
+          c = vSc(vN(vX(n, d)), w / 2),
+          A2 = vSub(A, vSc(d, w / 2)),
+          B2 = vAdd(B, vSc(d, w / 2));
+        Tl.push([vAdd(A2, c), vAdd(B2, c), vSub(B2, c), n], [vAdd(A2, c), vSub(B2, c), vSub(A2, c), n]);
+      },
+      ligne = (L, f, n) => {
+        for (let i = 0; i < L.length - 1; i++) seg(f(L[i]), f(L[i + 1]), n, 0.016);
+      },
+      yp = p => -LB - p * HD;
+    for (const s of [-1, 1]) {
+      const cote = q => T([s * (wB(q[0]) + 0.031), yp(q[1]), q[0]]);
+      ligne(
+        [
+          [ZD, 0.5],
+          [1.863, 0.54],
+          [1.806, 0.25],
+          [1.756, 0.5],
+          [1.299, 0.58],
+          [1.249, 0.87],
+          [1.239, 0.33]
+        ],
+        cote,
+        [s, 0, 0]
+      );
+      ligne(
+        [
+          [1.155, 0.57],
+          [1.04, 0.57]
+        ],
+        cote,
+        [s, 0, 0]
+      );
+    }
+    const wT = wB(ZD) + 0.027;
+    ligne(
+      [
+        [-wT, 0.55],
+        [-wT + 0.05, 0.55],
+        [-wT + 0.1, 0.27],
+        [-wT + 0.15, 0.55],
+        [wT - 0.15, 0.55],
+        [wT - 0.1, 0.27],
+        [wT - 0.05, 0.55],
+        [wT, 0.55]
+      ],
+      q => T([q[0], yp(q[1]), ZD + 0.004]),
+      [0, 0, 1]
     );
+    const oL = T([0, yp(0.5), 1.5]);
+    poser(TE, [oL, forme(oL, Tl, false)], { c: C.noir, ch: 'g', jit: 0 });
     TE.add(K.cone(0.17, 0.9, 4), {
       p: T([0, 0.88, 0.28]),
       r: [-0.12, Math.PI / 4, 0],
@@ -13601,15 +13690,15 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
           g
         });
     });
-    const CH = T([0, -0.05, 0.4]);
+    const CH = T([0, YB, 0.4]);
     MA.group({ p: CH }, g =>
       poser(
         g,
         enveloppe([
           anneauM(0.0, [0.46, 0.03, 0.44, -0.16, 0.28, -0.3]),
           anneauM(0.8, [0.38, 0.03, 0.37, -0.14, 0.26, -0.27]),
-          anneauM(1.45, [0.32, 0.03, 0.31, -0.1, 0.24, -0.24]),
-          anneauM(1.62, [0.27, 0.03, 0.26, -0.08, 0.2, -0.2])
+          anneauM(1.32, [0.32, 0.03, 0.31, -0.1, 0.24, -0.24]),
+          anneauM(1.48, [0.27, 0.03, 0.26, -0.08, 0.2, -0.2])
         ]),
         { c: C.peche, ...net }
       )
@@ -14260,7 +14349,7 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
               b: MA,
               parent: 'tete',
               pivot: CH,
-              anim: [{ k: 'rot', axis: 'x', amp: 0.035, sp: 1.6 }]
+              anim: [{ k: 'rot', axis: 'x', amp: 0.012, sp: 1.6 }]
             },
             {
               name: 'joues',
