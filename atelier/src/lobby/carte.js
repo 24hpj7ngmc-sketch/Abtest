@@ -11,7 +11,8 @@ const LMC = {
   shop: '#6fc8ff',
   mine: '#ffe9a8',
   taverne: '#ffb26b',
-  elem: '#ff8fd0'
+  elem: '#ff8fd0',
+  sanct: '#ffd25a'
 };
 function lobView() {
   let r = 50;
@@ -122,6 +123,7 @@ function lobMini(g, px, big) {
     g.strokeStyle = '#10202a';
     g.lineWidth = 1.5;
   }
+  yaCarte(g, X, Z, big); // (Y aller) le point doré du but, et la bulle choisie sur la grande carte
   for (const G of LGAMES) {
     const a = X(G.x),
       b = Z(G.z),
@@ -281,7 +283,23 @@ function lobMapDraw() {
               persist();
               pastMaj();
             }
+          },
+          // (absence, « Y aller ») le chemin vers un bâtiment ; gardé (save.ya : faux = non, absent = oui) ; non : plus de bouton, de chemin du Guide, de chemin ni de point doré
+          {
+            id: 'ya',
+            nom: 'Y aller',
+            val: yaOn() ? 'oui' : 'non',
+            fait: () => {
+              if (yaOn()) save.ya = false;
+              else delete save.ya;
+              persist();
+              if (!yaOn()) {
+                yAllerStop();
+                yaCarteRaz();
+              }
+            }
           }
+          // pas de note sous la ligne : la page Paramètres doit tenir sans défiler en 844 × 390 (règle du menu de la carte)
         ])
       },
       { id: 'zone', nom: 'Lobby', lignes: zone },
@@ -340,6 +358,7 @@ function lobMapOpen(e) {
   $('lDevP').hidden = true;
   $('mapV').hidden = false;
   lobOng = ''; // la carte s'ouvre toujours sur l'accueil du menu
+  yaCarteRaz(); // (Y aller) pas de bulle restée d'une ouverture d'avant
   lobMapDraw();
   lobBig();
   SND.play('tick');

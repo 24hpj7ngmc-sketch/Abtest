@@ -32,7 +32,8 @@ const pastCle = B => (B.o ? 'maison:' + B.o : B.t),
     marchand: 'Le Marchand',
     mine: 'La Mine d’étoiles',
     taverne: 'La Taverne',
-    elem: 'Le Hall des éléments'
+    elem: 'Le Hall des éléments',
+    sanct: 'Le Sanctuaire'
   };
 // ---- le vu (save.pv), lu prudemment : une sauvegarde sans save.pv (ou avec des champs absents) compte tout ce qui existe déjà comme vu pour les nouveautés (rien de neuf), pas pour 'up'
 const pastCamp = () => CAMPO.reduce((n, e) => n + Math.max(0, Math.min(CAMPN, +(save.camp || {})[e] || 0)), 0),
@@ -155,6 +156,22 @@ function pastCalc() {
         sig: 'rec:' + B.t
       });
   }
+  // (absence) le coffre du jour du Sanctuaire : prêt tant qu'il n'a pas été ouvert aujourd'hui ; la bulle ouvre la page de la série (sanctOuvrir), elle ne récupère rien toute seule
+  {
+    const E = sanctEtat();
+    if (E.pret && E.B)
+      L.push({
+        sorte: 'rec',
+        ou: 'bat',
+        k: 'sanct',
+        B: E.B,
+        n: 1,
+        icone: 'cadeau',
+        phrase: 'coffre du jour prêt · ' + sanctSerie(E),
+        annonce: 'Coffre du jour prêt · à ouvrir au Sanctuaire',
+        sig: 'rec:sanct:' + E.date
+      });
+  }
   // améliorable : seulement si on le peut ici, et pas déjà vu à ce niveau
   if (!save.dev)
     for (const B of save.vil) {
@@ -252,7 +269,17 @@ function pastMaj() {
     sigs = new Set(L.map(p => p.sig));
   if (PAST.init && on && ctx === PAST.ctx) {
     let n = 0;
-    for (const p of L) if (!PAST.sigs.has(p.sig) && p.annonce && n++ < 3) toast(p.annonce, { marque: p.sorte });
+    for (const p of L)
+      if (!PAST.sigs.has(p.sig) && p.annonce && n++ < 3)
+        toast(p.annonce, {
+          marque: p.sorte,
+          duree: p.B || p.G ? 6 : undefined,
+          // (Y aller) une annonce qui parle d'un bâtiment (ou d'un portail) : le petit bouton « Y aller › » dans la pilule
+          action:
+            yaOn() && (p.B || p.G)
+              ? { nom: 'Y aller ›', f: () => yAller(p.B ? { B: p.B } : { x: p.G.x, z: p.G.z, nom: p.G.t }) }
+              : undefined
+        });
   }
   PAST.init = on;
   PAST.ctx = ctx;
@@ -278,6 +305,7 @@ const pastListe = () => PAST.l,
 const PLIG = {
   defis: ['rec', 'bat'],
   recolte: ['rec', 'bat'],
+  coffre: ['rec', 'bat'], // (absence) la ligne « Coffre du jour » du panneau du Sanctuaire
   amel: ['up', 'bat'],
   partie: ['new', 'portail'],
   multi: ['new', 'crew'],
@@ -303,7 +331,9 @@ function pastSur(el, sorte) {
 function pastRecuperer(B) {
   if (!B) return false;
   let ok = false;
-  if (B.t === 'taverne') ok = tavReclamerTout() > 0;
+  if (B.t === 'sanct')
+    ok = sanctOuvrir(); // le coffre du jour : la bulle ouvre la page de la série
+  else if (B.t === 'taverne') ok = tavReclamerTout() > 0;
   else if (HV[B.t] && myB(B)) ok = hvTake(myB(B));
   pastMaj();
   return ok;
@@ -327,6 +357,8 @@ const PICO = {
   ecl: '<path d="M12 2l6 7-6 13-6-13z" fill="#5cc8ff" stroke="#1f7fb8" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 9h12M12 2v20" fill="none" stroke="#1f7fb8" stroke-width="1.1"/>',
   bourse:
     '<path d="M8.5 3h7l-2 4h-3z" fill="#8a5a2b" stroke="#6b4320" stroke-width="1.2" stroke-linejoin="round"/><path d="M10.5 7C4 10 3 20 12 21.5c9-1.5 8-11.5 1.5-14.5z" fill="#c98a3a" stroke="#7a4d1f" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="15" r="2.6" fill="#ffcf5a" stroke="#b8892a" stroke-width="1.2"/>',
+  cadeau:
+    '<rect x="3" y="10" width="18" height="11" rx="1.5" fill="#e0453a" stroke="#8f2018" stroke-width="1.3"/><rect x="2" y="7" width="20" height="4.5" rx="1.2" fill="#f2594c" stroke="#8f2018" stroke-width="1.3"/><rect x="10.5" y="7" width="3" height="14" fill="#ffd25a"/><path d="M12 7C9 7 7 5.5 7.6 4 8.4 2.2 11.2 4 12 7zM12 7c3 0 5-1.5 4.4-3-.8-1.8-3.6 0-4.4 3z" fill="#ffd25a" stroke="#b8892a" stroke-width="1.1"/>',
   aff: '<path d="M20 3l1.5 1.5-10 10-3-3z" fill="#cfd8dc" stroke="#607d8b" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.5 11.5l4 4-2.2 2.2-4-4z" fill="#8a5a2b" stroke="#6b4320" stroke-width="1.2" stroke-linejoin="round"/><path d="M4.5 19.5l2-2" stroke="#6b4320" stroke-width="2" stroke-linecap="round"/>'
 };
 const pastIcone = n => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${PICO[n] || PICO.or}</svg>`;

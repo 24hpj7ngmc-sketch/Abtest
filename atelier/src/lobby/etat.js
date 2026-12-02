@@ -79,7 +79,7 @@ function lobHero(el) {
   }
   lobSync();
 }
-const LPAN = ['start', 'batV', 'upV', 'renV', 'toitV', 'guideV', 'netV', 'crewV', 'premV'],
+const LPAN = ['start', 'batV', 'upV', 'renV', 'toitV', 'guideV', 'netV', 'crewV', 'premV', 'absV'],
   lobOv = () => LPAN.some(id => !$(id).hidden) || !$('tree').hidden || !$('mapV').hidden || !$('end').hidden;
 function lobSpawn(from) {
   if (from === 'game' || from === 'toit') {
@@ -151,6 +151,7 @@ function lobbyEnter(from) {
     }
     persist();
   }
+  sanctInstall(); // (absence) le Sanctuaire, posé tout seul dans une île d'avant (une seule fois)
   hvGrow();
   ilCheck();
   LB.on = true;

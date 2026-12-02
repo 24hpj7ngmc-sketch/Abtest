@@ -2163,3 +2163,239 @@ html:not(.lobby) .ath {
     animation: none;
   }
 }
+
+/* ---- (absence, chantier S) le Sanctuaire : la page de la série du coffre du jour (lobby/sanctuaire.js), dans le panneau commun des bâtiments */
+.sc-serie {
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font: 700 13px var(--display);
+  color: var(--mute);
+  white-space: nowrap;
+}
+.sc-ph {
+  margin: 0;
+}
+.sc-cases {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr) 1.55fr;
+  gap: 6px;
+  flex: none;
+}
+.sc-c {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  text-align: center;
+}
+.sc-c b {
+  font: 700 12px var(--display);
+  color: var(--mute);
+}
+.sc-c span {
+  font: 800 12.5px var(--display);
+  color: var(--gold);
+  line-height: 1.15;
+}
+.sc-svg {
+  width: 46px;
+  height: 38px;
+}
+.sc-c.gros .sc-svg {
+  width: 74px;
+  height: 62px;
+}
+.sc-c.pris .sc-svg {
+  filter: saturate(0.35) brightness(0.62);
+}
+.sc-c.pris span,
+.sc-c.pris b {
+  color: var(--mute);
+  opacity: 0.7;
+}
+.sc-c.cour {
+  border: 3px solid var(--gold);
+  background: rgba(255, 207, 90, 0.1);
+  padding: 4px 0 5px;
+}
+.sc-c.cour b {
+  color: #ecf7f8;
+}
+.sc-ok {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  font-style: normal;
+  font: 900 24px var(--display);
+  color: #3fcf74;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+@media (max-height: 400px) {
+  .sc-svg {
+    width: 38px;
+    height: 31px;
+  }
+  .sc-c.gros .sc-svg {
+    width: 58px;
+    height: 48px;
+  }
+}
+
+/* ---- (absence, chantier Y) « Y aller » : la bulle de la grande carte, le petit bouton des lignes de panneaux ---- */
+#mapBox {
+  position: relative;
+}
+#yaBulle {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, calc(-100% - 12px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 13px 11px;
+  min-width: 120px;
+  border-radius: 12px;
+  background: rgba(8, 28, 38, 0.96);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+#yaBulle[hidden] {
+  display: none;
+}
+#yaBulle b {
+  font-family: var(--display);
+  font-size: 15px;
+  color: #fff;
+}
+#yaBulle small {
+  color: var(--mute);
+  font-size: 11.5px;
+}
+#yaBulle button {
+  margin-top: 5px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--gold);
+  color: #1b1505;
+  font: 800 13px var(--display);
+  touch-action: manipulation;
+}
+.ya-btn {
+  flex: none;
+  min-height: 28px;
+  margin-left: 8px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--gold);
+  color: #1b1505;
+  font: 800 12px var(--display);
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+/* (absence, chantier J) « Pendant ton absence » (lobby/absence.js, #absV) : le cadre est celui de commun/portail-menu.js ; les lignes ont l'image à gauche, la phrase, la marque à droite (maquette portail-pa1) */
+#absV .pm-ver {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+  color: var(--mute);
+  font: 700 12px var(--display);
+  white-space: nowrap;
+}
+#absV .pm-ver:empty {
+  display: none;
+}
+#absV .ab-lignes {
+  gap: 5px;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto; /* 5 lignes et « + N autres » tiennent sur 844 × 390 ; plus petit, ça défile et OK reste visible */
+}
+#absV .pm-jouer {
+  min-height: 44px;
+}
+#absV .ab-l {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 2px 9px 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+  color: var(--fg);
+  text-align: left;
+}
+#absV .ab-l.ab-rec {
+  cursor: pointer;
+}
+#absV .ab-l.ab-rec:active {
+  background: rgba(255, 207, 90, 0.14);
+}
+#absV .ab-l.ab-fait {
+  opacity: 0.55;
+}
+#absV .ab-im {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.06);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+#absV .ab-im svg {
+  width: 32px;
+  height: 32px;
+}
+#absV .ab-tx {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font: 500 13.5px/1.2 var(--body);
+}
+#absV .ab-ph {
+  display: block;
+  line-height: 1.15;
+}
+#absV .ab-tx b {
+  font-weight: 800;
+}
+#absV .ab-tx small {
+  color: var(--mute);
+  font-size: 11px;
+  line-height: 1.15;
+}
+#absV .ab-dr {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#absV .ab-plus {
+  margin: 0;
+  text-align: center;
+  color: var(--mute);
+  font: 700 12.5px var(--display);
+}

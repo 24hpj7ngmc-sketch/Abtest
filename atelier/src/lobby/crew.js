@@ -37,7 +37,8 @@ const CREWMAX = 6,
     fileQ: [], // dans la file hors réseau : { m, c }
     salonAvant: null,
     msg: '',
-    vu: false
+    vu: false,
+    jEl: false // le journal a déjà été élagué pendant ce chargement
   },
   NU = () => (typeof NUAGE === 'object' && NUAGE ? NUAGE : null),
   crewActif = () => !!(NU() && NU().actif),
@@ -182,7 +183,62 @@ function crewCotiser(n) {
   persist();
   lobSync();
   SND.play('coin');
+  journalNote('don', { n });
   crewMsg('Merci : ' + n + ' or dans la caisse');
+}
+// ---------- le journal de l'île (absence, V17.3, chantier J) : iles/<code>/journal/<id auto> = { qui, nom, quoi, t, h (le portrait du héros), … } ----------
+// Ce que les potes ont fait, lu par la fenêtre « Pendant ton absence » (lobby/absence.js). `quoi` : bati, amel, don, rejoint, parti, adjoint, visite. Une version d'avant ignore `journal` : rien d'autre ne change.
+// Gardé 7 jours : le chef (chez lui) efface le reste, une fois par chargement. Rien n'est écrit sans serveur, sans identité, ni sur une île où l'on est seul (personne ne le lirait).
+const JQUOI = ['bati', 'amel', 'don', 'rejoint', 'parti', 'adjoint', 'visite'],
+  JGARDE = 7 * 864e5;
+function journalEcrire(code, quoi, data) {
+  const nu = NU(),
+    uid = crewUid();
+  if (!nu || !nu.actif || !code || !uid || !JQUOI.includes(quoi)) return false;
+  const e = { qui: uid, nom: crewNom(), quoi, t: Date.now() };
+  try {
+    const h = typeof hPicK === 'function' && tHero ? hPicK(tHero) : '';
+    if (h && /^[a-z]+_[a-z]+$/.test(h)) e.h = h;
+  } catch (_) {}
+  for (const k of Object.keys(data || {}))
+    if (!(k in e) && /^[a-z]{1,2}$/.test(k) && ['string', 'number'].includes(typeof data[k]))
+      e[k] = typeof data[k] === 'string' ? data[k].slice(0, 40) : data[k];
+  nu.ajouter('iles/' + code + '/journal', e).catch(() => {});
+  return true;
+}
+// une ligne du journal de l'île où l'on est (la sienne ou l'île de crew visitée), seulement s'il y a du monde
+function journalNote(quoi, data) {
+  if (!crewIci() || !CREW.code || crewN() < 2) return false;
+  return journalEcrire(CREW.code, quoi, data);
+}
+// chez soi : les lignes de plus de 7 jours sont effacées d'un seul coup (PATCH à null), au plus une fois par chargement
+function journalElague(code, J) {
+  const nu = NU();
+  if (CR.jEl || !nu || !J || typeof J !== 'object') return;
+  CR.jEl = true;
+  const lim = Date.now() - JGARDE,
+    vieux = {};
+  let n = 0;
+  for (const k of Object.keys(J))
+    if (!J[k] || !(+J[k].t > lim)) {
+      vieux[k] = null;
+      n++;
+    }
+  if (n) nu.maj('iles/' + code + '/journal', vieux).catch(() => {});
+}
+// une visite par île et par 3 heures au plus (le rechargement de la page ne la répète pas) ; seules les îles où l'on peut écrire ont un code : le salon d'un hôte n'en a pas
+function journalVisite(code) {
+  let m = {};
+  try {
+    m = JSON.parse(localStorage.getItem('ile5-jvis') || '{}') || {};
+  } catch (_) {}
+  const t = Date.now();
+  if (!(t - (+m[code] || 0) > 3 * 36e5)) return;
+  if (!journalNote('visite')) return;
+  m[code] = t;
+  try {
+    localStorage.setItem('ile5-jvis', JSON.stringify(m));
+  } catch (_) {}
 }
 // ---------- écrire dans le nuage : l'île (chez soi, ou chef et adjoints en visite) et les dépenses, regroupées ----------
 function crewPlan() {
@@ -299,6 +355,7 @@ function crewRecu(code, v) {
   CREW.ile = v;
   CREW.membres = v.membres && typeof v.membres === 'object' ? v.membres : {};
   CREW.role = role;
+  if (typeof absRecu === 'function') absRecu(code);
   CR.md[code] = Math.max(CR.md[code] || 0, +(v.dons && v.dons[uid]) || 0);
   crewCalc();
   if (role === 'membre' && (LB.tool === 'marteau' || LB.tool === 'pelle')) lobTool('main');
@@ -342,6 +399,7 @@ function crewApplique(v, rawI, rawM) {
     persist();
     crewSalon(CREW.code);
     LN.sig = '';
+    if (crewN() >= 2) journalVisite(CREW.code); // (absence) le chef verra qu'on est passé
   }
   lobSync();
   if (uid) CR.vu = true;
@@ -351,6 +409,8 @@ function crewApplique(v, rawI, rawM) {
 function crewHomeRecu(v) {
   if (!v || typeof v !== 'object' || !v.ile) return;
   CR.hv = v;
+  if (typeof absRecu === 'function') absRecu(save.monCrew);
+  if (NU() && NU().etat === 'ok') journalElague(save.monCrew, v.journal);
   crewHomeSync();
 }
 function crewHomeSync() {
@@ -665,6 +725,7 @@ async function crewRejoindre(raw) {
     crewMsg("Tu n'as pas pu rejoindre : réessaie avec du réseau");
     return;
   }
+  journalEcrire(code, 'rejoint');
   save.crews.push({ c: code, n: titre });
   persist();
   toast('Tu as rejoint « ' + titre + ' »');
@@ -680,6 +741,7 @@ async function crewQuitter(code) {
   const nu = await crewPret();
   if (!nu) return;
   const uid = nu.uid;
+  journalEcrire(code, 'parti');
   try {
     await nu.effacer('iles/' + code + '/membres/' + uid);
     await nu.effacer('iles/' + code + '/maisons/' + uid);
@@ -694,12 +756,14 @@ function crewRole(u, role) {
   const nu = NU();
   if (!crewIci() || CREW.role !== 'chef' || !nu || !CREW.membres[u] || u === crewUid()) return;
   nu.ecrire('iles/' + CREW.code + '/membres/' + u + '/role', role).catch(() => {});
+  if (role === 'adjoint') journalEcrire(CREW.code, 'adjoint', { cu: u, cn: nmClean(CREW.membres[u].nom) });
   CREW.membres[u].role = role;
   crewDraw();
 }
 function crewExclure(u) {
   const nu = NU();
   if (!crewIci() || CREW.role !== 'chef' || !nu || !CREW.membres[u] || u === crewUid()) return;
+  journalEcrire(CREW.code, 'parti', { cu: u, cn: nmClean(CREW.membres[u].nom), x: 1 });
   nu.effacer('iles/' + CREW.code + '/membres/' + u).catch(() => {});
   nu.effacer('iles/' + CREW.code + '/maisons/' + u).catch(() => {});
   delete CREW.membres[u];
@@ -741,6 +805,7 @@ function crewMaisonPoser() {
   lobSync();
   SND.play('place');
   crewMaisonMaj(B);
+  if (!mine) journalNote('bati', { k: 'maison', m: 1 });
   crewMsg(mine ? 'Ta maison est déplacée' : 'Ta maison est posée');
 }
 function crewMaisonMaj(B) {

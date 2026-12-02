@@ -121,6 +121,20 @@ const CAT = {
     col: '#f0a8ff',
     d: 'Maîtrise des éléments'
   },
+  // (absence, V17.3) le Sanctuaire : l'arche à runes, un socle rond et le coffre du jour (lobby/sanctuaire.js) ; là dès le début (pas d'évolution requise), gratuit, unique, déplaçable au marteau
+  sanct: {
+    n: 'Sanctuaire',
+    m: 'vil.sanct',
+    r: 3.6,
+    u: 1,
+    up: 1,
+    mx: 5,
+    fix: 1,
+    act: 'sanct',
+    ly: 5.6,
+    col: '#ffd25a',
+    d: ''
+  },
   fontaine: { n: 'Fontaine', lv: 2, m: 'vil.fontaine', r: 2.4, c: 60 },
   astre: { n: 'Astrolabe', lv: 4, m: 'lob.astre', r: 3.7, c: 120 },
   statue: { n: 'Statue', lv: 3, m: 'set.statue', r: 1, c: 40 },
@@ -774,10 +788,22 @@ function vilView(B) {
     lobText(
       l,
       C.n.toUpperCase(),
-      (B.t === 'maison' && (CREW.on || B.o) ? 'Maison de ' + crewMaisonNom(B) : C.d) + (C.up ? ' · niv. ' + lv : ''),
+      [B.t === 'maison' && (CREW.on || B.o) ? 'Maison de ' + crewMaisonNom(B) : C.d, C.up ? 'niv. ' + lv : '']
+        .filter(Boolean)
+        .join(' · '),
       C.col
     );
     g.userData.lab = l;
+    // (absence) la lueur dorée du Sanctuaire quand le coffre du jour est prêt : un halo posé sur le coffre, allumé par sanctTick (lobby/sanctuaire.js)
+    if (B.t === 'sanct' && m.userData.prep.lueur) {
+      const q = m.userData.prep.lueur,
+        gl = new THREE.Sprite(glowM(0xffcf5a, 0.85));
+      gl.position.set(q[0], q[1], q[2]);
+      gl.scale.setScalar(3.3);
+      gl.visible = false;
+      inn.add(gl);
+      g.userData.sanct = { glow: gl };
+    }
     if (HVK.includes(B.t)) {
       const h = lobLabel(4.2);
       h.visible = false;
@@ -1287,7 +1313,7 @@ function terrLocks() {
   }
 }
 // la salle d'armes est devenue l'Arsenal (V13.5), le Musée un grand musée (V13.6), la Maison un chez-soi, la Taverne une auberge, le Marchand une boutique, la Mine d'étoiles une galerie sous sa butte, plus grands qu'avant ; le Hall des éléments arrive (V14.0) : un décor resté dans leur emprise est rangé aussi, et son or rendu
-for (const t of ['armes', 'musee', 'maison', 'taverne', 'marchand', 'mine', 'elem']) {
+for (const t of ['armes', 'musee', 'maison', 'taverne', 'marchand', 'mine', 'elem', 'sanct']) {
   const A = save.vil.find(B => B.t === t);
   if (A) {
     const R = CAT[t].r + 0.4,
@@ -1372,7 +1398,7 @@ function vilPlace(k, x, z, ry) {
 }
 // village d'exemple : un relief (colline à l'est, mare à l'ouest, butte au sud) et tous les bâtiments posés, pour voir ce que donne une île aménagée
 let lQuiet = false;
-const TPLOT = { maison: 0, armes: 1, taverne: 2, mine: 3, marchand: 4, musee: 5, elem: 7 }; // parcelle réservée à chaque bâtiment du plan de départ (le Hall des éléments : la parcelle 7, sur l'anneau 2, celle de l'ancien Verger)
+const TPLOT = { maison: 0, armes: 1, taverne: 2, mine: 3, marchand: 4, musee: 5, elem: 7, sanct: 6 }; // parcelle réservée à chaque bâtiment du plan de départ (le Hall des éléments : la parcelle 7, sur l'anneau 2, celle de l'ancien Verger ; le Sanctuaire : la parcelle 6, à côté, sur le même anneau)
 function vilDemo(keep) {
   for (const B of save.vil.slice()) vilDel(B); // les Maisons des membres du crew aussi : crewMaisonsRestore les remet à la fin
   TH.fill(0);

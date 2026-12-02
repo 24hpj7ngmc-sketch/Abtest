@@ -229,7 +229,13 @@ try {
       // (pastilles, V17.0) pv : ce que le joueur a déjà vu (améliorable, nouveautés), lu prudemment par lobby/pastilles.js (pastLire) ;
       // past : le réglage « Pastilles : oui / non » de la page Paramètres de la carte (absent = oui), gardé comme le son et la caméra
       pv: r.pv && typeof r.pv === 'object' && !Array.isArray(r.pv) ? r.pv : undefined,
-      past: r.past === false ? false : undefined
+      past: r.past === false ? false : undefined,
+      // (absence, V17.3) abs : « Pendant ton absence » (ce qui a déjà été montré, par île), lu prudemment par lobby/absence.js ;
+      // ya : le réglage « Y aller : oui / non » de la page Paramètres de la carte (absent = oui), gardé comme le son et la caméra ;
+      // coffre : la série du coffre du jour du Sanctuaire (jour de la série, date du dernier coffre ouvert), lue prudemment par lobby/sanctuaire.js
+      abs: r.abs && typeof r.abs === 'object' && !Array.isArray(r.abs) ? r.abs : undefined,
+      ya: r.ya === false ? false : undefined,
+      coffre: r.coffre && typeof r.coffre === 'object' && !Array.isArray(r.coffre) ? r.coffre : undefined
     };
 } catch (_) {}
 // chaque héros a sa propre progression ; une ancienne sauvegarde commune est recopiée sur les cinq pour les cases Tir et Corps

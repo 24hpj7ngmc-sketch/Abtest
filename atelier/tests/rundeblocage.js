@@ -839,7 +839,7 @@ const { installeFiches } = require('./fichesshim.js');
     v = await Gq(() => {
       const g = __g();
       g.lobAct(1);
-      // prochaine version (bâtiments) : la page Armes du panneau de la salle d'armes, sur l'arme regardée (fiche 3D)
+      // V16.9 (bâtiments) : la page Armes du panneau de la salle d'armes, sur l'arme regardée (fiche 3D)
       const bt = document.querySelector('#batV [data-a=action]');
       return {
         vis: !document.getElementById('batV').hidden,

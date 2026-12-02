@@ -992,6 +992,88 @@ async function multi(b, nom, opt) {
       (await p.evaluate(() => document.querySelectorAll('.ath-alertes div').length)) === 0,
       L('la pilule part seule après sa durée')
     );
+    // l'action d'une annonce (absence, « Y aller ») : un petit bouton dans la pilule
+    await p.evaluate(() => {
+      document.querySelectorAll('.ath-alertes div').forEach(e => e.remove());
+      window.__ac = 0;
+      ath.toast('Le Marchand peut passer au niveau 3', {
+        marque: 'up',
+        cle: 'ac',
+        action: { nom: 'Y aller ›', f: () => window.__ac++ }
+      });
+    });
+    ok(
+      (await p.evaluate(() => document.querySelectorAll('.ath-alertes div .ath-act').length)) === 1 &&
+        (await p.evaluate(() => document.querySelector('.ath-act').textContent)) === 'Y aller ›',
+      L('l’action : un bouton « Y aller › » dans la pilule')
+    );
+    // même clé, même action : le texte change, le bouton reste le même élément
+    await p.evaluate(() => {
+      window.__bt = document.querySelector('.ath-act');
+      ath.toast('Le Marchand peut passer au niveau 4', {
+        marque: 'up',
+        cle: 'ac',
+        action: { nom: 'Y aller ›', f: () => window.__ac++ }
+      });
+    });
+    ok(
+      await p.evaluate(
+        () =>
+          window.__bt === document.querySelector('.ath-act') &&
+          /niveau 4/.test(document.querySelector('.ath-alertes div:last-child').textContent) &&
+          document.querySelectorAll('.ath-alertes div').length === 1
+      ),
+      L('même clé : le texte change, le bouton reste en place')
+    );
+    // toucher le bouton : lance f une fois, ferme la pilule, rien derrière
+    await p.evaluate(() => (window.__pd = 0));
+    let cb = await t.centre('.ath-act');
+    await t.tapAt(cb.x, cb.y);
+    await wait(500);
+    ok(
+      (await p.evaluate(() => window.__ac)) === 1 &&
+        (await p.evaluate(() => document.querySelectorAll('.ath-alertes div').length)) === 0 &&
+        (await p.evaluate(() => window.__pd)) === 0,
+      L('toucher l’action : f lancée une fois, la pilule se ferme, rien derrière')
+    );
+    // toucher le reste de la pilule : ferme sans lancer f
+    await p.evaluate(() => {
+      ath.toast('Une action', { cle: 'ac2', action: { nom: 'Y aller ›', f: () => window.__ac++ } });
+    });
+    const ct = await p.evaluate(() => {
+      const r = document.querySelector('.ath-alertes div span').getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    });
+    await t.tapAt(ct.x, ct.y);
+    await wait(500);
+    ok(
+      (await p.evaluate(() => window.__ac)) === 1 &&
+        (await p.evaluate(() => document.querySelectorAll('.ath-alertes div').length)) === 0,
+      L('toucher le texte : la pilule se ferme, f n’est pas lancée')
+    );
+    // une action qui rend false laisse la pilule (✕ ou essai raté)
+    await p.evaluate(() => {
+      ath.toast('Reste', { cle: 'ac3', action: { nom: '✕', f: () => false } });
+    });
+    cb = await t.centre('.ath-act');
+    await t.tapAt(cb.x, cb.y);
+    await wait(400);
+    ok(
+      (await p.evaluate(() => document.querySelectorAll('.ath-alertes div:not(.sort)').length)) === 1,
+      L('une action qui rend false laisse la pilule')
+    );
+    // annonceVive / annonceFerme : par clé
+    await p.evaluate(() => {
+      document.querySelectorAll('.ath-alertes div').forEach(e => e.remove());
+      ath.toast('Clé', { cle: 'kk' });
+    });
+    const v1 = await p.evaluate(() => ath.annonceVive('kk') && !ath.annonceVive('autre'));
+    await p.evaluate(() => ath.annonceFerme('kk'));
+    await wait(450);
+    ok(
+      v1 && !(await p.evaluate(() => ath.annonceVive('kk'))),
+      L('annonceVive / annonceFerme : la clé est vue, puis fermée')
+    );
     ok(t.errs.length === 0, L('aucune erreur de page : ' + t.errs.join(' ; ')));
     await t.ctx.close();
   }

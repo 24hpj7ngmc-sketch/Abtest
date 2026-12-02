@@ -1,4 +1,4 @@
-// Les pastilles du lobby (prochaine version) : les trois sortes dans les bons cas (à récupérer, améliorable, nouveauté), leur disparition, le « vu » gardé après rechargement
+// Les pastilles du lobby (V17.0) : les trois sortes dans les bons cas (à récupérer, améliorable, nouveauté), leur disparition, le « vu » gardé après rechargement
 // (page neuve), la bulle touchée (vrai geste) qui récupère sans bouger la caméra, le crew (membre : pas de flèche ; adjoint : oui), le réglage « Pastilles : oui / non » gardé,
 // les marques sur la carte, dans les menus et dans les panneaux d'aujourd'hui.
 //   usage : ./mktest.sh puis node tests/runpastilles.js   (≈ 1 min ; SHOT=1 : captures dans shots/)
@@ -115,6 +115,7 @@ const path = require('path');
     ];
     g.save.hv.t = Date.now();
     for (const k in g.HV) g.save.hv.s[k] = 0;
+    g.save.coffre = { j: 1, d: g.sanctDate(), p: 1 }; // le coffre du jour du Sanctuaire (absence) est déjà pris : ici on ne parle que des autres pastilles
     g.save.prep = {};
     g.save.boost = 0;
     g.save.camp = {};

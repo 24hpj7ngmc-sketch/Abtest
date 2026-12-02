@@ -230,7 +230,9 @@ function lobAct(n) {
   if (lobOv()) return;
   if (LB.tool === 'marteau') {
     if (n === 1) {
+      const kPose = LB.item;
       if (vilPlace(LB.item, LB.tx, LB.tz, LB.yaw + LB.rot)) {
+        if (!save.dev && typeof journalNote === 'function') journalNote('bati', { k: kPose }); // (absence) les potes le liront
         const C = CAT[LB.item];
         if (C.u) {
           const f = CATK.find(q => !(CAT[q].u && hasB(q)) && !(CAT[q].lv > (save.evo || 1) && !save.dev));
@@ -308,6 +310,7 @@ function lobAct(n) {
   else if (N.k === 'wagon' || N.k === 'filon') mineVoir(N);
   else if (N.k === 'autel') elemOpen(N.i);
   else if (N.k === 'elem') elemOpen();
+  else if (N.k === 'sanct') sanctOuvrir();
   else if (N.k === 'musee') lootOpen();
   else if (N.k === 'shop') shopOpen();
   else if (N.k === 'maison') homeOpen();

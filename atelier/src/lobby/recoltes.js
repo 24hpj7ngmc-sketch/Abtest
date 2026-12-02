@@ -153,7 +153,7 @@ function upEtat(B) {
     l = lvOf(B),
     mx = l >= (C.mx || 3),
     c = UPC[l + 1],
-    lag = B.t === 'hall' ? save.vil.filter(o => o !== B && !o.o && CAT[o.t].up && lvOf(o) < l) : [],
+    lag = B.t === 'hall' ? save.vil.filter(o => o !== B && !o.o && CAT[o.t].up && o.t !== 'sanct' && lvOf(o) < l) : [], // le Sanctuaire (le coffre du jour) ne retient pas l'évolution du Hall
     cond = mx
       ? null
       : B.t === 'hall'
@@ -205,6 +205,7 @@ function upFaire(B) {
   if (CREW.on && B.t === 'hall') crewEvo(B.l);
   if (CREW.on && B.o) crewMaisonMaj(B);
   persist();
+  if (!save.dev && typeof journalNote === 'function') journalNote('amel', { k: B.t, l: B.l, m: B.o ? 1 : 0 }); // (absence) les potes le liront
   SND.play(B.t === 'hall' ? 'win' : 'pure');
   if (B.t === 'hall') {
     const nw = CATK.filter(k => CAT[k].lv === B.l).map(k => CAT[k].n);

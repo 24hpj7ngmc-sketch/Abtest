@@ -75,6 +75,8 @@ const ATH = (() => {
 .ath-alertes div.rouge{--at:var(--a-bad);--ab:rgba(255,122,107,.6)}
 .ath-alertes div.orange{--at:#ffb85a;--ab:rgba(255,184,90,.6)}
 .ath-alertes div.sort{opacity:0;pointer-events:none}
+.ath-alertes div .ath-act{flex:none;font:800 11px/1 var(--a-disp);color:#1b1505;background:#ffcf5a;border:0;border-radius:11px;padding:4px 9px;margin:-1px -6px -1px 2px;cursor:pointer;touch-action:manipulation}
+.ath-alertes div .ath-act.x{background:none;color:#cfe3e8;font-size:17px;padding:2px 6px;margin:-2px -8px -2px 4px}
 .ath-alertes div>span:not(.mk-p){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-width:0;text-align:center}
 @keyframes athAn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .ath-panneaux{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:min(100%,var(--ath-pan,100%))}
@@ -453,13 +455,16 @@ const ATH = (() => {
   const MARQUES = {
     rec: { t: '✓', court: '✓', fond: '#ffcf5a', encre: '#1b1505', bord: 'rgba(255,207,90,.6)', nom: 'à récupérer' },
     up: { t: '↑', court: '↑', fond: '#2fbf4a', encre: '#fff', bord: 'rgba(47,191,74,.6)', nom: 'améliorable' },
-    new: { t: 'NEW', court: 'N', fond: '#2f8cff', encre: '#fff', bord: 'rgba(47,140,255,.6)', nom: 'nouveau' }
+    new: { t: 'NEW', court: 'N', fond: '#2f8cff', encre: '#fff', bord: 'rgba(47,140,255,.6)', nom: 'nouveau' },
+    // (absence, « Y aller ») 'va' : ➜ dans un rond doré, l'annonce « En route vers… » (le même doré que ✓ ; sert seulement aux annonces et aux cartes)
+    va: { t: '➜', court: '➜', fond: '#ffcf5a', encre: '#1b1505', bord: 'rgba(255,207,90,.6)', nom: 'en route' }
   };
   const MK_CSS = `
 /* classe doublée : plus forte que les règles des panneaux qui touchent tous leurs span (.srow span : display flex en colonne) */
 .mk-p.mk-p{display:inline-grid;place-items:center;box-sizing:border-box;flex:none;align-self:center;min-width:24px;height:24px;padding:0 5px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);font:900 13px var(--display,'Chakra Petch',system-ui);line-height:1;font-style:normal;vertical-align:middle;white-space:nowrap}
 .mk-p.mk-rec{background:#ffcf5a;color:#1b1505}
 .mk-p.mk-up{background:#2fbf4a;color:#fff;font-size:16px}
+.mk-p.mk-va{background:#ffcf5a;color:#1b1505}
 .mk-p.mk-new{background:#2f8cff;color:#fff;font-size:10.5px;letter-spacing:.04em}
 .mk-p.mk-petit{min-width:20px;height:20px;padding:0 4px;border-width:1.5px;font-size:11px;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .mk-p.mk-petit.mk-up{font-size:13.5px}
@@ -503,7 +508,8 @@ const ATH = (() => {
     ctx.fillStyle = M.encre;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '900 ' + Math.round(r * (t.length > 1 ? 0.95 : sorte === 'up' ? 1.45 : 1.2)) + "px 'Chakra Petch',sans-serif";
+    ctx.font =
+      '900 ' + Math.round(r * (t.length > 1 ? 0.95 : sorte === 'up' ? 1.45 : 1.2)) + "px 'Chakra Petch',sans-serif";
     ctx.fillText(t, x, y + r * 0.06);
     ctx.restore();
   }
@@ -1484,8 +1490,29 @@ const ATH = (() => {
       }
       e.className = (M ? 'mq ' : '') + (p.niveau === 'orange' ? 'orange' : p.niveau === 'rouge' ? 'rouge' : '');
       e.style.setProperty('--ab', M ? M.bord : !p.niveau && o.couleur ? o.couleur : ''); // vide : le CSS (gris, rouge ou orange)
-      e.innerHTML = (M ? marque(p.marque, { petit: true }) : '') + '<span></span>';
-      e.lastChild.textContent = texte;
+      // (absence, « Y aller ») p.action = { nom, f } : un petit bouton à droite dans la pilule ; le toucher lance f (et ferme la pilule, sauf si f rend false), le reste de la pilule ferme comme avant.
+      // Même clé, même marque, même nom d'action : seul le texte change (le bouton reste en place : une distance qui baisse ne fait pas sauter un toucher).
+      const ac = p.action && typeof p.action.f === 'function' ? p.action : null,
+        sig = (p.marque || '') + '|' + (ac ? ac.nom : '');
+      e._ac = ac;
+      if (e._sig !== sig || !e.lastChild) {
+        e._sig = sig;
+        e.innerHTML = (M ? marque(p.marque, { petit: true }) : '') + '<span></span>';
+        if (ac) {
+          const bt = mk('button', 'ath-act', e);
+          bt.type = 'button';
+          if (ac.nom === '✕') bt.className += ' x'; // une simple croix (maquette portail-ya2), pas un bouton doré
+          bt.textContent = ac.nom;
+          // pointerdown : un seul geste, ni caméra ni tir derrière, et la pilule ne se ferme pas par le toucher du bouton
+          bt.addEventListener('pointerdown', ev => {
+            ev.stopPropagation();
+            ev.preventDefault();
+            const f = e._ac && e._ac.f;
+            if (f && f() !== false) ferme(e);
+          });
+        }
+      }
+      e.querySelector('span:not(.mk-p)').textContent = texte;
       clearTimeout(e._t);
       e._fin = Date.now() + (p.duree || 4) * 1000;
       e._t = setTimeout(() => ferme(e), (p.duree || 4) * 1000);
@@ -1502,6 +1529,13 @@ const ATH = (() => {
       const p = opt || {};
       annonce(texte, p, p.cle);
     };
+    // (absence, « Y aller ») ath.annonceVive(cle) : une annonce de cette clé est-elle encore à l'écran ? ; ath.annonceFerme(cle) : la ferme (le lobby met à jour « En route vers… » seulement tant qu'elle y est)
+    const vive = k => [...alertes.children].find(x => x._k === k && !x.classList.contains('sort'));
+    A.annonceVive = k => !!vive(k);
+    A.annonceFerme = k => {
+      const e = vive(k);
+      if (e) ferme(e);
+    };
     // ath.prolonge(secondes) : la dernière annonce reste au moins ce temps à partir de maintenant (le lobby garde certains messages plus longtemps : toastT)
     A.prolonge = sec => {
       const e = [...alertes.children].reverse().find(x => !x.classList.contains('sort'));
@@ -1514,7 +1548,7 @@ const ATH = (() => {
     A.toast = (t, opt) => {
       const p = opt || {};
       toastE.textContent = t;
-      annonce(t, { marque: p.marque, duree: p.duree }, p.cle);
+      annonce(t, { marque: p.marque, duree: p.duree, action: p.action }, p.cle);
     };
     A.gros = t => {
       gros.hidden = !t;

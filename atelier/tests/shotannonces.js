@@ -1,4 +1,4 @@
-// captures de contrôle de l'annonce commune (prochaine version (pastilles)) : les trois annonces ✓ ↑ NEW au lobby, une alerte dans L'Île des Cinq, une dans Dernier Toit.
+// captures de contrôle de l'annonce commune (V17.0 (pastilles)) : les trois annonces ✓ ↑ NEW au lobby, une alerte dans L'Île des Cinq, une dans Dernier Toit.
 //   usage (depuis atelier/, après ./mktest.sh et python3 build.py dans les deux jeux) : node tests/shotannonces.js [lobby|ile|toit ...]   (sans argument : les trois)
 //   sorties : shots/annonces-lobby.png, shots/annonce-ile.png, shots/annonce-toit.png (844 × 390, deviceScaleFactor 2)
 const { chromium } = require('playwright');

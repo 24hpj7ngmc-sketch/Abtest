@@ -1,4 +1,4 @@
-// capture de contrôle des pastilles (prochaine version) : l'île avec les trois sortes (une bulle « à récupérer », des flèches vertes, un NEW), rendue par le moteur d'aperçu local ;
+// capture de contrôle des pastilles (V17.0) : l'île avec les trois sortes (une bulle « à récupérer », des flèches vertes, un NEW), rendue par le moteur d'aperçu local ;
 // à comparer à /home/claude/maquettes/portail-stcd.png.   usage : ./mktest.sh puis node tests/shotpastilles.js   → shots/pastilles-ile.png (844 × 390, deviceScaleFactor 2)
 const { chromium } = require('playwright');
 const path = require('path');

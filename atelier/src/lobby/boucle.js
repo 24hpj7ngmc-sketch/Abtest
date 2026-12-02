@@ -165,6 +165,7 @@ function lobbyTick(dt, now) {
         if (HV[B.t] && Math.hypot(LB.x - B.x, LB.z - B.z) < rOf(B) + 4.2 && myB(B) && hvTake(myB(B))) break;
     hvSync();
   }
+  yaTick(dt, now); // (Y aller) le chemin au sol, la distance, l'arrivée (lobby/yaller.js)
   pastTick(now); // (pastilles) l'état au plus 4 fois par seconde, les bulles à chaque image (lobby/pastilles.js)
   // outils
   let near = null,
@@ -399,14 +400,16 @@ function lobbyTick(dt, now) {
                               ? "Mine d'étoiles · +" + mineG() + ' or par partie'
                               : near.k === 'taverne'
                                 ? 'Taverne · ' + save.q.filter(q => q.p >= q.n).length + ' défi(s) à réclamer'
-                                : near.k === 'elem'
-                                  ? 'Hall des éléments · ' +
-                                    elNb() +
-                                    ' élément' +
-                                    (elNb() > 1 ? 's' : '') +
-                                    ' acheté' +
-                                    (elNb() > 1 ? 's' : '')
-                                  : 'Entrer chez toi';
+                                : near.k === 'sanct'
+                                  ? 'Sanctuaire · ' + (sanctEtat().pret ? 'coffre du jour prêt' : 'reviens demain')
+                                  : near.k === 'elem'
+                                    ? 'Hall des éléments · ' +
+                                      elNb() +
+                                      ' élément' +
+                                      (elNb() > 1 ? 's' : '') +
+                                      ' acheté' +
+                                      (elNb() > 1 ? 's' : '')
+                                    : 'Entrer chez toi';
         // à la Taverne : l'affiche du tableau des défis, le mur des records (Action : « Voir »)
         if (near.k === 'defi' || near.k === 'record') {
           w = 'Voir';
@@ -599,6 +602,8 @@ function lobbyTick(dt, now) {
     }
     // au Hall des éléments, les six autels suivent les maîtrises, l'autel regardé prend une lueur de sa couleur, le cœur palpite ; de loin, l'intérieur n'est pas dessiné
     if (u.elem) elemTick(u, g, t, dt);
+    // (absence) au Sanctuaire, la lueur dorée quand le coffre du jour est prêt (lobby/sanctuaire.js)
+    if (u.sanct) sanctTick(u, t);
     // à la Mine d'étoiles, le wagonnet suit la réserve d'or (sa charge et la plaque du heurtoir), le grand filon palpite ;
     // de loin (plus de 60 m), la galerie et la salle ne sont pas dessinées
     if (u.mineW) {

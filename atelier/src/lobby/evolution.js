@@ -63,5 +63,7 @@ const UPD = {
   marchand: ['Prix du marchand', l => '−' + 10 * (l - 1) + ' %'],
   mine: ['Or produit à chaque partie terminée', l => '+' + MINEG[l] + ' or'],
   taverne: ['Récompense des défis', l => '+' + 25 * (l - 1) + ' %'],
-  elem: ['Prix de la maîtrise des éléments', l => '−' + 10 * (l - 1) + ' %']
+  elem: ['Prix de la maîtrise des éléments', l => '−' + 10 * (l - 1) + ' %'],
+  // (absence, V17.3) le coffre du jour : +25 % par niveau (sanctK, lobby/sanctuaire.js)
+  sanct: ['Taille du coffre du jour', l => '+' + 25 * (l - 1) + ' %']
 };

@@ -29,6 +29,7 @@ Ce document est le contrat entre le module réseau (`src/interface/nuage.js`) et
    ile: { e, v, t }               // exactement islPack() de lobby/multi.js (évolution, village, relief RLE)
    maisons/<uid>: { x, z, r, l }  // la maison de chaque membre (pas celle du chef, qui est dans ile.v)
    dons/<uid>: <or total donné>   // ne fait que monter ; seul <uid> l'écrit
+   journal/<id auto>: { qui: <uid>, nom, quoi: 'bati'|'amel'|'don'|'rejoint'|'parti'|'adjoint'|'visite', t: <ms>, h?, k?, l?, n?, m?, cu?, cn?, x? }   // (absence) ce que les potes ont fait, gardé 7 jours (le chef efface le reste) ; lu par la fenêtre « Pendant ton absence » ; une version d'avant l'ignore
    depenses/<id auto>: { qui: <uid>, m: <or>, quoi: 'hall 3' , t: <ms> }
 /joueurs/<uid>/
    nom: "Fred"        iles/<code>: { nom, chef }   // ses îles de crew (pour les retrouver)

@@ -18,7 +18,8 @@ const BPN = {
     taverne: ['Taverne', 'la Taverne'],
     musee: ['Musée', 'le Musée'],
     mine: ['Mine d’étoiles', 'la Mine d’étoiles'],
-    maison: ['Maison', 'la Maison']
+    maison: ['Maison', 'la Maison'],
+    sanct: ['Sanctuaire', 'le Sanctuaire']
   },
   BPOR = () => ({ texte: String(save.gold) + ' or', couleur: '#ffcf5a' }),
   BPEC = e => ({ texte: save.sh[e] + ' éclats', couleur: '#3fa9ff' });
@@ -174,7 +175,10 @@ function bpCorpsAmel(d, B) {
     (E.mx
       ? `<div class="bp-cond ok">✓ Ce bâtiment est à son niveau maximum</div>`
       : E.cond
-        ? `<div class="bp-cond ${E.cond.ok ? 'ok' : 'no'}">${E.cond.ok ? '✓ ' : ''}${bpEsc(E.cond.texte)}</div>`
+        ? `<div class="bp-cond ${E.cond.ok ? 'ok' : 'no'}">${E.cond.ok ? '✓ ' : ''}${bpEsc(E.cond.texte)}${
+            // (Y aller) la condition parle du Hall des héros, ailleurs sur l'île : le petit bouton
+            !E.cond.ok && B.t !== 'hall' && typeof yaBouton === 'function' ? yaBouton({ t: 'hall' }) : ''
+          }</div>`
         : '') +
     `<p class="pm-info">${
       crewIci() && !B.o
@@ -721,6 +725,8 @@ BATD.mine = () => {
     pages: {}
   };
 };
+// ---- Sanctuaire : Coffre du jour (la page de la série, lobby/sanctuaire.js) ; Améliorer ensuite, comme les autres
+BATD.sanct = () => sanctDesc();
 // ---- Maison : Chez toi (le lit, le coffre, le son, l'établi, l'île à plat)
 BATD.maison = () => ({
   sous: 'Chez toi. Le lit, le coffre, le phonographe, l’établi et la maquette de l’île.',

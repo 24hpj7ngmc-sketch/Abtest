@@ -54,6 +54,10 @@ Tower defense à la 1re personne, joué sur iPhone (paysage, 966 × 366 dans l'a
 - Le lobby ne doit jamais toucher `localStorage['dernier-toit-v1']`.
 - Nombreuses mentions de version (`V4.8 : …`) dans le code : utiles pour retrouver l'origine d'une règle dans `HISTORIQUE.md`.
 
+## V8.0 (absence, 02/12, publiée avec le lobby V17.3)
+
+Rien ne change dans le jeu ; seule la copie de l'ATH commun (`interface/ath.js`) est refaite : les annonces acceptent une action (`ath.toast(t, { action })`), `ath.annonceVive` / `ath.annonceFerme`, la marque `va`. Dernier Toit ne s'en sert pas.
+
 ## V7.9 (lexique, publiée avec le lobby V17.2) : un mot pour chaque chose (02/12)
 Textes visibles suivant `atelier/commun/LEXIQUE.md` : « pièces » (plus d'argent ni de $), « l'arbre de l'immeuble » (bouton « Arbre » en jeu, « Arbre de l'immeuble » au menu et à la fin), « Retour sur l'île », « chef » (plus d'hôte), « or » (plus d'or céleste), « Pièces » dans le bandeau. Code, clés, champs réseau et messages inchangés. `ecrans.js` : 14 références refaites (textes), `tests/` mis à jour.
 
