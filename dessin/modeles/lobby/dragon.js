@@ -10,7 +10,8 @@
 // pivote sur le précédent ; une vague passe de la tête à la queue (gauche-droite, plus un peu de haut-bas).
 // Environ 18 m de long, rendu cel shading (comme ses requins). Fait pour le mode Retoucher : chaque anneau est une
 // pièce animée, les pièces de gauche et de droite sont en miroir exact.
-// dragon.feu.vol : le même dragon qui fait le tour d'une île céleste dans le ciel (maquette pour voir le mouvement).
+// dragon.feu.vol : le dragon (avec la tête 2 depuis le 02/12) qui fait le tour d'une île céleste dans le ciel
+// (maquette pour voir le mouvement).
 // dragon.feu.v2 : le même dragon avec la « tête 2 » de ses dessins du 02/12 (profil et face :
 // dessin/images/divers/dragon-feu-tete2-*.jpg), crinière de flammes bleues, corps vert bleuté (voir teteV2).
 // =====================================================================================================================
@@ -1242,6 +1243,7 @@
   // autour du lobby ; le vrai lobby est le jeu de Frédéric, alors cette maquette montre le mouvement dans l'Atelier).
   // L'île : le dessous de roche du lobby (vil.dessous, 76 m de large), un dessus d'herbe, la cathédrale, la fontaine,
   // des cerisiers. Le dragon tourne à 48 m du centre, 27 m au-dessus de l'herbe (un tour en 57 s), en ondulant.
+  // Depuis le 02/12, c'est le dragon à la « tête 2 » (dragon.feu.v2) qui vole (sa demande).
   // Au départ il est du côté opposé au soleil : son ombre (calculée une fois par le cel shading) ne tombe pas sur l'île.
   // un modèle du jeu recopié dans le constructeur b (toutes ses pièces, immobiles), à la place o
   const copier = (b, cle, ctx, o) => {
@@ -1266,7 +1268,7 @@
         r = 24 + (i % 3) * 3.5;
       copier(I, 'pay.cel.arbre', { v: i % 3 }, { p: [Math.sin(a) * r, 0, Math.cos(a) * r], r: [0, a * 2.3, 0] });
     }
-    const parts = dragon([-R, H, 6.6], { sp: 0.11, w: 3.2 });
+    const parts = dragon([-R, H, 6.6], { sp: 0.11, w: 3.2 }, true);
     parts[0].parent = 'ile';
     return {
       parts: [{ name: 'ile', b: I }, ...parts],

@@ -8,8 +8,9 @@ Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, co
 - **Animations** : celles du dragon de feu (la vague en serpent), plus la crinière qui ondule et les flammes des joues qui palpitent ; la mâchoire bouge à peine (bouche fermée sur son dessin).
 - **Fichiers** : `dessin/modeles/lobby/dragon.js` (fonction `teteV2`, `flammeDouble`, couleurs `COUL2`, `dragon(O, vol, v2)`), `dessin/images/divers/dragon-feu-tete2-profil.jpg` et `dragon-feu-tete2-face.jpg` (nouveaux), pages fabriquées `dessin/index.html`.
 - **Triangles** : 11 866 (tête 2 736 : crâne 664, crinière 1 404, flammes des joues 624, mâchoire 44).
-- **Captures** : `dragon/tete2-dessin-et-3d.png`, `dragon/tete2-ondule.gif` dans les fichiers du projet (envoyées au dessinateur).
-- **À vérifier** : sur un vrai téléphone. Côté ombre, le bord orange des flammes devient brun (l'ombre du cel shading) ; la maquette du vol autour de l'île garde la première tête.
+- **Captures** : `dragon/tete2-dessin-et-3d.png`, `dragon/tete2-ondule.gif`, `dragon/tete2-vol-ile.gif`, `dragon/tete2-vol-de-pres.png` dans les fichiers du projet (envoyées au dessinateur).
+- **Vol autour de l'île** : à sa demande (« oui, je veux bien »), la maquette `dragon.feu.vol` montre maintenant le dragon à la tête 2 (même tour, même vitesse) ; `dragon.feu` garde la première tête.
+- **À vérifier** : sur un vrai téléphone. Côté ombre, le bord orange des flammes devient brun (l'ombre du cel shading).
 - **Pour Frédéric** : même chose que pour le dragon de feu (entrée du 01/12) ; c'est la même recette, la tête change.
 - **Jeu** : rien de touché.
 

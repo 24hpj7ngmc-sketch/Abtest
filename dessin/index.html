@@ -14122,7 +14122,7 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
         r = 24 + (i % 3) * 3.5;
       copier(I, 'pay.cel.arbre', { v: i % 3 }, { p: [Math.sin(a) * r, 0, Math.cos(a) * r], r: [0, a * 2.3, 0] });
     }
-    const parts = dragon([-R, H, 6.6], { sp: 0.11, w: 3.2 });
+    const parts = dragon([-R, H, 6.6], { sp: 0.11, w: 3.2 }, true);
     parts[0].parent = 'ile';
     return {
       parts: [{ name: 'ile', b: I }, ...parts],
