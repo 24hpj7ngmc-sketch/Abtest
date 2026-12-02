@@ -226,7 +226,7 @@ function devPousse() {
 }
 // V16.1 (demande de Frédéric) : le menu de la carte est le menu commun (CARTEMENU, commun/carte-menu.js) : trois lignes comme avant, chacune ouvre sa page :
 // « Paramètres » (les réglages généraux, les mêmes dans tous les jeux : Son, Saut auto, Caméra ; en bas le numéro de version, et son secret),
-// « Lobby » (ce qui ne regarde que l'île : Tout ranger, Village d'exemple), « Multi » (le salon et les joueurs).
+// « Île » (« Lobby » avant la V17.4 ; ce qui ne regarde que l'île : Tout ranger, Village d'exemple), « Multi » (le salon et les joueurs).
 // Plus de « Mode dev » ni d'« Outils dev » ici : le bouton DEV sous la mini-carte ouvre les outils (l'établi de la Maison garde son interrupteur).
 let lobOng = ''; // '' = l'accueil du menu (les lignes Paramètres, Lobby, Multi), sinon la page ouverte
 function lobMapDraw() {
@@ -302,7 +302,7 @@ function lobMapDraw() {
           // pas de note sous la ligne : la page Paramètres doit tenir sans défiler en 844 × 390 (règle du menu de la carte)
         ])
       },
-      { id: 'zone', nom: 'Lobby', lignes: zone },
+      { id: 'zone', nom: 'Île', lignes: zone }, // V17.4 : « Île » (lexique : le mot « lobby » ne se lit plus nulle part)
       {
         id: 'multi',
         nom: 'Multi',

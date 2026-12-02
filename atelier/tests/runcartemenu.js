@@ -63,8 +63,8 @@ const path = require('path');
   await W(500);
   let r = await etat();
   ok(
-    'la carte s’ouvre sur l’accueil : trois lignes Paramètres, Lobby, Multi (comme avant), Reprendre, et le numéro de version en haut à droite',
-    r.vue === 'accueil' && r.lignes.join() === 'Paramètres,Lobby,Multi' && r.close && r.coin,
+    'la carte s’ouvre sur l’accueil : trois lignes Paramètres, Île, Multi (comme avant ; « Île » s’appelait « Lobby » avant la V17.4), Reprendre, et le numéro de version en haut à droite',
+    r.vue === 'accueil' && r.lignes.join() === 'Paramètres,Île,Multi' && r.close && r.coin,
     r
   );
   ok('la ligne Multi dit où en est le salon', /Multi pas de salon|Multi indisponible ici/.test(r.txt), r.txt);
@@ -162,8 +162,8 @@ const path = require('path');
   await tape('#mapOpt [data-onglet=zone]');
   r = await etat();
   ok(
-    'page Lobby : Tout ranger, Village d’exemple',
-    r.vue === 'zone' && r.titre === 'Lobby' && r.a.join() === '!clear,!demo' && r.coin,
+    'page Île : Tout ranger, Village d’exemple',
+    r.vue === 'zone' && r.titre === 'Île' && r.a.join() === '!clear,!demo' && r.coin,
     r
   );
   if (process.env.SHOT) await p.screenshot({ path: 'shots/carte-lobby.png' });

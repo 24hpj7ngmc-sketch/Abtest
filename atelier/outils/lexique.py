@@ -6,7 +6,7 @@
 import os, re, sys
 
 ANCIENS = [
-    ('lobby', r'\blobby\b'),
+    ('lobby', r'\b[Ll]obby\b'),  # V17.4 : aussi avec la majuscule (la ligne « Lobby › » de la carte avait échappé)
     ("Salle d'armes", r"[Ss]alle d[’']armes"),
     ('or céleste', r'\bor céleste\b|\bOr céleste\b'),
     ('argent', r'\b[Aa]rgent\b'),
