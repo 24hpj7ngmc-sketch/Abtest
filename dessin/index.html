@@ -13202,6 +13202,8 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
     corne: 0xeceae4,
     trou: 0x8f8f98,
     peau: 0x17493b,
+    oeilJaune: 0xf2cc3a,
+    oeilRouge: 0xe2453f,
     trait: 0x16302a
   };
   const doux = { flat: false, jit: 0 };
@@ -13319,7 +13321,7 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
       anneauT(-0.42, [0.06, 0.64, 0.46, 0.5, 0.48, 0.0, 0.3, -0.12]),
       anneauT(0.2, [0.06, 0.8, 0.6, 0.62, 0.6, 0.02, 0.36, -0.04]),
       anneauT(0.72, [0.06, 0.74, 0.6, 0.6, 0.6, 0.02, 0.36, -0.02]),
-      anneauT(0.98, [0.06, 0.5, 0.42, 0.44, 0.42, 0.02, 0.34, 0.0]),
+      anneauT(1.05, [0.06, 0.48, 0.42, 0.39, 0.42, 0.02, 0.34, 0.0]),
       anneauT(1.75, [0.06, 0.38, 0.37, 0.33, 0.37, 0.02, 0.32, 0.0]),
       anneauT(2.0, [0.06, 0.32, 0.33, 0.28, 0.33, 0.02, 0.28, 0.0]),
       anneauT(2.12, [0.05, 0.24, 0.25, 0.2, 0.25, 0.04, 0.2, 0.02])
@@ -13340,10 +13342,69 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
       { c: C.vert, ...net }
     );
     TE.sym(s => {
-      const Nf = vN([s * 0.19, 0.72, 0.67]),
-        surFront = (x, z) => T([s * x, 0.74 - (0.19 * (x - 0.06) + 0.67 * (z - 0.72)) / 0.72 + 0.02, z]),
-        Y = [surFront(0.57, 0.7), surFront(0.48, 0.9), surFront(0.08, 0.965)];
-      poser(TE, lame(Y, [0.03, 0.03, 0.03], moy(Y), 0.03, Nf, {}), { c: 0xffffff, ch: 'g', jit: 0 });
+      const Nf = vN([s * 0.2, 0.77, 0.606]),
+        surFront = (x, z, h) => vAdd(T([s * x, 0.74 - 0.259 * (x - 0.06) - 0.788 * (z - 0.72), z]), vSc(Nf, h)),
+        O = [0.55, 0.71], // la pointe du haut (dehors)
+        Pp = [0.17, 0.9], // la pointe du bas (vers le milieu ; les deux yeux ne se touchent pas)
+        lo = Math.hypot(Pp[0] - O[0], Pp[1] - O[1]),
+        u = [(Pp[0] - O[0]) / lo, (Pp[1] - O[1]) / lo],
+        w = [-u[1], u[0]][1] > 0 ? [-u[1], u[0]] : [u[1], -u[0]], // vers le bas de l'œil
+        B = 0.16, // la profondeur du bord rond
+        oe = (d, p) => [O[0] + u[0] * d + w[0] * p, O[1] + u[1] * d + w[1] * p],
+        bas = t => B * Math.sin(Math.PI * Math.pow(t, 1.35)),
+        contour = [oe(-0.035, -0.004), oe(lo + 0.045, -0.004)];
+      for (let i = 11; i >= 1; i--) contour.push(oe((i / 12) * lo, bas(i / 12)));
+      const ci = [0.6 * lo, 0.4 * B],
+        rond = (r, n) => {
+          const L2 = [];
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * Math.PI * 2;
+            L2.push(oe(ci[0] + Math.cos(a) * r, Math.max(0, ci[1] + Math.sin(a) * r)));
+          }
+          return L2;
+        },
+        couche = (L2, h, e, c, grossir = 0) => {
+          const m2 = [L2.reduce((a, q) => a + q[0], 0) / L2.length, L2.reduce((a, q) => a + q[1], 0) / L2.length],
+            P3 = L2.map(q => {
+              const dx = q[0] - m2[0],
+                dz = q[1] - m2[1],
+                l = Math.hypot(dx, dz) || 1;
+              return surFront(q[0] + (dx / l) * grossir, q[1] + (dz / l) * grossir, h);
+            });
+          poser(
+            TE,
+            lame(
+              P3,
+              P3.map(() => e),
+              surFront(m2[0], m2[1], h),
+              e,
+              Nf,
+              {}
+            ),
+            { c, ch: 'g', jit: 0 }
+          );
+        };
+      couche(contour, 0.02, 0.012, C.noir, 0.016); // le trait autour de l'œil
+      couche(contour, 0.026, 0.012, C.oeilJaune);
+      couche(rond(0.6 * B + 0.012, 20), 0.031, 0.01, C.noir); // le trait autour de l'iris
+      couche(rond(0.6 * B, 20), 0.036, 0.01, C.oeilRouge);
+      const pc = oe(ci[0], ci[1]),
+        R = 0.6 * B;
+      for (const q of [
+        [0.012, R * 0.72],
+        [R * 0.6, 0.012]
+      ])
+        couche(
+          [
+            [pc[0] - q[0], pc[1] - q[1]],
+            [pc[0] + q[0], pc[1] - q[1]],
+            [pc[0] + q[0], pc[1] + q[1]],
+            [pc[0] - q[0], pc[1] + q[1]]
+          ],
+          0.042,
+          0.01,
+          C.noir
+        );
       TE.add(K.cyl(0.11, 0.11, 0.16, 10), {
         p: T([s * 0.14, 0.16, 2.09]),
         r: [Math.PI / 2, 0, 0],
@@ -13385,7 +13446,7 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
     );
     const fente = (h, e) =>
       [
-        [0.98, 0.44],
+        [1.05, 0.44],
         [1.75, 0.385],
         [2.0, 0.345],
         [2.135, 0.27]
