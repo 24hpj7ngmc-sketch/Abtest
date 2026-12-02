@@ -194,7 +194,7 @@ const FIN = (() => {
     if (!L.length)
       return (
         tard +
-        '<div class="fin-gains"><div class="fin-gl texte"><span class="fin-lab">Rien à ramener au lobby.</span></div></div>'
+        '<div class="fin-gains"><div class="fin-gl texte"><span class="fin-lab">Rien à ramener sur l’île.</span></div></div>'
       );
     return (
       tard +

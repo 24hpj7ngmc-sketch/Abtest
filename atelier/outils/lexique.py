@@ -14,12 +14,22 @@ ANCIENS = [
     ('améliorations', r'\b[Aa]méliorations\b'),
     ('hôte', r'\b[Hh]ôtes?\b'),
     ('équipe', r'\b[ÉéEe]quipes?\b'),
-    ('Rang', r'\b[Rr]angs?\b'),
+    ('Rang', r'(?<![\w-])[Rr]angs?(?![\w-])'),  # pas les classes CSS (ath-rang, cm-rang)
 ]
 PAT = [(n, re.compile(p)) for n, p in ANCIENS]
 # copies des modules communs dans les jeux : on lit l'original seulement
 COPIES = {'interface/ath.js', 'interface/marche.js', 'interface/carte-menu.js', 'interface/fin.js', 'interface/pont.js'}
 SAUTE = ('node_modules', 'construit', 'tests', 'shots', 'gfx', 'outils', 'docs', 'dessin')
+
+
+def suivis():
+    """Les fichiers suivis par git : les pages fabriquées (toit.html, publie.html…) ne sont pas lues, leurs sources le sont."""
+    import subprocess
+    try:
+        r = subprocess.run(['git', 'ls-files'], capture_output=True, text=True, check=True)
+        return set(r.stdout.split('\n'))
+    except Exception:
+        return None
 
 
 def chaines_js(src):
@@ -76,7 +86,7 @@ def textes_html(src):
 
 
 def balaye(dossiers):
-    trouve = []
+    trouve, git = [], suivis()
     for d in dossiers:
         for racine, rep, fic in os.walk(d):
             rep[:] = [r for r in rep if r not in SAUTE]
@@ -85,6 +95,9 @@ def balaye(dossiers):
                 if any(p.endswith(c) for c in COPIES) and not p.startswith('atelier/'):
                     continue
                 if not (f.endswith('.js') or f.endswith('.html')):
+                    continue
+                # fabriqués (pas suivis par git, ou paquets *-pour-lobby.js faits depuis des sources lues) et tests
+                if (git is not None and p not in git) or f.endswith('-pour-lobby.js') or f.startswith('test'):
                     continue
                 src = open(p, encoding='utf-8').read()
                 lignes = src.split('\n')
