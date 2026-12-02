@@ -13041,6 +13041,45 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
     };
     return couper([bout(A[0]), ...A, bout(A[A.length - 1])], f, false);
   };
+  const arrondir = (R, r, o = {}) => {
+    const t = (p, q, d) => Math.min(0.45, d / (Math.hypot(...vSub(p, q)) || 1)),
+      coupe = (L, d, fermee, garde = []) => {
+        const n = L.length,
+          out = [];
+        L.forEach((p, i) => {
+          if ((!fermee && (i === 0 || i === n - 1)) || garde.includes(i)) out.push(p);
+          else {
+            const a = L[(i + n - 1) % n],
+              b = L[(i + 1) % n];
+            out.push(mel(p, a, t(p, a, d)), mel(p, b, t(p, b, d)));
+          }
+        });
+        return out;
+      },
+      coupeLong = (A, d, garde) => {
+        const n = A.length,
+          out = [];
+        A.forEach((r0, i) => {
+          if (i === 0 || i === n - 1 || garde.includes(i)) return out.push(r0);
+          for (const v of [A[i - 1], A[i + 1]]) {
+            if (v.every(q => q === v[0])) {
+              const u = Math.min(0.45, d / (r0.reduce((x, p) => x + Math.hypot(...vSub(p, v[0])), 0) / r0.length || 1));
+              out.push(r0.map(p => mel(p, v[0], u)));
+            } else out.push(r0.map((p, k) => mel(p, v[k], t(p, v[k], d))));
+          }
+        });
+        return out;
+      };
+    let A = R.map(q => coupe(coupe(q, r, true), r / 2, true));
+    const bout = q => {
+        const c = moy(q);
+        return q.map(() => c);
+      },
+      g1 = (o.garde || []).map(i => i + 1);
+    A = coupeLong([bout(A[0]), ...A, bout(A[A.length - 1])], r, g1);
+    const g2 = g1.map(i => 2 * i - 1);
+    return coupeLong(A, r / 2, g2);
+  };
   const enveloppe = (R, lisse) => {
     const C = R.map(moy),
       o = moy(C),
@@ -13409,7 +13448,6 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
   };
 
   const teteV2 = (T, C, TE, MA, CRIN, JO) => {
-    const net = { flat: true, jit: 0 };
     const crane = [
       anneauT(-0.42, [0.06, 0.64, 0.46, 0.5, 0.48, 0.0, 0.3, -0.12]),
       anneauT(0.2, [0.06, 0.8, 0.6, 0.62, 0.6, 0.02, 0.36, -0.04]),
@@ -13419,7 +13457,7 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
       anneauT(2.0, [0.06, 0.32, 0.33, 0.28, 0.33, 0.02, 0.28, 0.0]),
       anneauT(2.12, [0.05, 0.24, 0.25, 0.2, 0.25, 0.04, 0.2, 0.02])
     ].map(r => r.map(T));
-    poser(TE, enveloppe(crane, false), { c: C.vert, ...net });
+    poser(TE, enveloppe(arrondir(crane, 0.16), true), { c: C.vert, ...doux });
     const visiere = (x, a) => [
       [x, 0.5 + a * 0.06, -0.22],
       [x, 1.0 - a * 0.06, -0.22],
@@ -13429,10 +13467,14 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
     poser(
       TE,
       enveloppe(
-        [visiere(-0.7, 1), visiere(0, 0), visiere(0.7, 1)].map(r => r.map(T)),
-        false
+        arrondir(
+          [visiere(-0.7, 1), visiere(0, 0), visiere(0.7, 1)].map(r => r.map(T)),
+          0.12,
+          { garde: [1] }
+        ),
+        true
       ),
-      { c: C.vert, ...net }
+      { c: C.vert, ...doux }
     );
     TE.sym(s => {
       const Nf = vN([s * 0.2, 0.77, 0.606]),
@@ -13526,16 +13568,19 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
     poser(
       TE,
       enveloppe(
-        [
-          anneauM(-0.42, [0.47, 0.0, 0.47, -0.15, 0.4, -0.3]),
-          anneauM(0.2, [0.595, 0.02, 0.595, -0.15, 0.5, -0.35]),
-          anneauM(0.72, [0.595, 0.02, 0.595, -0.15, 0.55, -0.35]),
-          anneauM(0.97, [0.46, 0.02, 0.46, -0.1, 0.44, -0.25]),
-          anneauM(1.08, [0.43, 0.0, 0.43, -0.1, 0.42, -0.22])
-        ].map(r => r.map(T)),
-        false
+        arrondir(
+          [
+            anneauM(-0.42, [0.47, 0.0, 0.47, -0.15, 0.4, -0.3]),
+            anneauM(0.2, [0.595, 0.02, 0.595, -0.15, 0.5, -0.35]),
+            anneauM(0.72, [0.595, 0.02, 0.595, -0.15, 0.55, -0.35]),
+            anneauM(0.97, [0.46, 0.02, 0.46, -0.1, 0.44, -0.25]),
+            anneauM(1.08, [0.43, 0.0, 0.43, -0.1, 0.42, -0.22])
+          ].map(r => r.map(T)),
+          0.1
+        ),
+        true
       ),
-      { c: C.vert, ...net }
+      { c: C.vert, ...doux }
     );
     const LB = 0.045, // l'épaisseur des lèvres (affinées à sa demande)
       HD = 0.16, // la hauteur des dents (un peu moins qu'au début : la mâchoire remontée de 4 cm, à sa demande)
@@ -13562,7 +13607,7 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
         [-w, y1, z],
         [-w, y0, z]
       ],
-      barre = (z0, z1, y0, y1, dw, rond) => {
+      barre = (z0, z1, y0, y1, dw, rond, ra) => {
         const R = [],
           r = (y0 - y1) / 2,
           ym = (y0 + y1) / 2,
@@ -13576,14 +13621,17 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
         for (const z of [zc, ...LG.map(q => q[0]).filter(z => z > zc && z < z1), z1])
           R.push(rect(z, wB(z) + dw, y0, y1));
         return enveloppe(
-          R.map(q => q.map(T)),
-          false
+          arrondir(
+            R.map(q => q.map(T)),
+            ra
+          ),
+          true
         );
       };
-    poser(TE, barre(0.97, ZD - 0.012, 0.02, YB, 0.015, true), { c: C.noir, ...net }); // les lèvres et le fond, en U
-    poser(TE, barre(1.6, 2.135, 0.02, -LB, 0.015, false), { c: C.noir, ...net }); // la lèvre du haut, jusqu'au bout
-    poser(TE, barre(1.6, ZD + 0.025, YB + LB, YB, 0.015, false), { c: C.noir, ...net }); // la lèvre du bas
-    poser(TE, barre(1.02, ZD, -LB, -LB - HD, 0.027, true), { c: 0xffffff, ...net }); // les dents
+    poser(TE, barre(0.97, ZD - 0.012, 0.02, YB, 0.015, true, 0.03), { c: C.noir, ...doux }); // les lèvres et le fond, en U
+    poser(TE, barre(1.6, 2.135, 0.02, -LB, 0.015, false, 0.015), { c: C.noir, ...doux }); // la lèvre du haut, jusqu'au bout
+    poser(TE, barre(1.6, ZD + 0.025, YB + LB, YB, 0.015, false, 0.015), { c: C.noir, ...doux }); // la lèvre du bas
+    poser(TE, barre(1.02, ZD, -LB, -LB - HD, 0.027, true, 0.02), { c: 0xffffff, ...doux }); // les dents
     const Pm = [];
     for (let i = 0; i <= 8; i++) {
       const u = (i / 8) * 2 - 1;
@@ -13597,9 +13645,10 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
         Pm.map(() => 0.09),
         T([0, -LB - 0.005, 2.09]),
         0.09,
-        [0, 0, 1]
+        [0, 0, 1],
+        { f: 0.2, lisse: true }
       ),
-      { c: C.noir, ...net }
+      { c: C.noir, ...doux }
     );
     const Tl = [],
       seg = (A, B, n, w) => {
@@ -13696,31 +13745,35 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
     poser(
       MA,
       enveloppe(
-        [
-          anneauM(-0.42, [0.52, 0.06, 0.52, -0.12, 0.46, -0.28]),
-          anneauM(0.0, [0.62, 0.06, 0.62, -0.2, 0.58, -0.4]),
-          anneauM(0.34, [0.64, 0.06, 0.64, -0.3, 0.61, -0.52]),
-          anneauM(0.43, [0.64, 0.0, 0.64, -0.3, 0.61, -0.55]),
-          anneauM(0.55, [0.64, -0.07, 0.64, -0.36, 0.61, -0.53]),
-          anneauM(0.72, [0.63, -0.15, 0.63, -0.38, 0.6, -0.5]),
-          anneauM(0.86, [0.55, -0.2, 0.55, -0.38, 0.53, -0.48]),
-          anneauM(0.95, [0.5, -0.215, 0.5, -0.38, 0.48, -0.47]),
-          anneauM(0.99, [0.43, -0.22, 0.43, -0.39, 0.42, -0.47]),
-          anneauM(1.2, [0.42, -0.22, 0.42, -0.38, 0.41, -0.46]),
-          anneauM(1.74, [0.38, -0.22, 0.38, -0.38, 0.37, -0.45]),
-          anneauM(1.8, [0.37, -0.22, 0.37, -0.36, 0.36, -0.42]),
-          anneauM(1.885, [0.36, -0.22, 0.36, -0.26, 0.35, -0.29])
-        ].map(r => r.map(T)),
-        false
+        arrondir(
+          [
+            anneauM(-0.42, [0.52, 0.06, 0.52, -0.12, 0.46, -0.28]),
+            anneauM(0.0, [0.62, 0.06, 0.62, -0.2, 0.58, -0.4]),
+            anneauM(0.34, [0.64, 0.06, 0.64, -0.3, 0.61, -0.52]),
+            anneauM(0.43, [0.64, 0.0, 0.64, -0.3, 0.61, -0.55]),
+            anneauM(0.55, [0.64, -0.07, 0.64, -0.36, 0.61, -0.53]),
+            anneauM(0.72, [0.63, -0.15, 0.63, -0.38, 0.6, -0.5]),
+            anneauM(0.86, [0.55, -0.2, 0.55, -0.38, 0.53, -0.48]),
+            anneauM(0.95, [0.5, -0.215, 0.5, -0.38, 0.48, -0.47]),
+            anneauM(0.99, [0.43, -0.22, 0.43, -0.39, 0.42, -0.47]),
+            anneauM(1.2, [0.42, -0.22, 0.42, -0.38, 0.41, -0.46]),
+            anneauM(1.74, [0.38, -0.22, 0.38, -0.38, 0.37, -0.45]),
+            anneauM(1.8, [0.37, -0.22, 0.37, -0.36, 0.36, -0.42]),
+            anneauM(1.885, [0.36, -0.22, 0.36, -0.26, 0.35, -0.29])
+          ].map(r => r.map(T)),
+          0.12
+        ),
+        true
       ),
-      { c: C.peche, ...net }
+      { c: C.peche, ...doux }
     );
     return CH;
   };
 
   const dragon = (O, vol, v2) => {
     const w = (vol && vol.w) || W,
-      C = v2 ? Object.assign({}, COUL, COUL2) : COUL;
+      C = v2 ? Object.assign({}, COUL, COUL2) : COUL,
+      nb = n => (v2 ? Math.round(n * 1.5) : n);
     const J = [];
     for (let k = 0; k <= N; k++) J.push([O[0], O[1], O[2] - k * L]);
     const T = q => [O[0] + q[0], O[1] + q[1], O[2] + q[2]];
@@ -14036,7 +14089,7 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
       prof.push([r1, -L], [r0, 0]);
       for (const a of [1.15, 0.7, 0.32]) prof.push([r0 * Math.sin(a), r0 * Math.cos(a)]);
       prof.push([0, r0]);
-      b.add(K.lathe(prof, 10), {
+      b.add(K.lathe(prof, nb(10)), {
         p: A,
         r: [Math.PI / 2, 0, 0],
         c: v2 ? C.peau : C.vert,
@@ -14260,11 +14313,11 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
         f = av ? 1 : -1,
         G = vAdd(A, [s * 0.36, -0.3, f * 0.2]),
         P = vAdd(G, [s * 0.1, -0.3 + (boule ? 0.22 : 0), f * 0.3 + (boule ? 0.18 : 0)]);
-      b.add(K.tube(K.curve([A, vAdd(A, [s * 0.18, -0.1, f * 0.08]), G], 6), [0.3, 0.26, 0.2], 8), {
+      b.add(K.tube(K.curve([A, vAdd(A, [s * 0.18, -0.1, f * 0.08]), G], 6), [0.3, 0.26, 0.2], nb(8)), {
         c: C.vert,
         ...doux
       });
-      b.add(K.tube(K.curve([G, vAdd(G, [s * 0.06, -0.16, f * 0.15]), P], 6), [0.19, 0.17, 0.15], 8), {
+      b.add(K.tube(K.curve([G, vAdd(G, [s * 0.06, -0.16, f * 0.15]), P], 6), [0.19, 0.17, 0.15], nb(8)), {
         c: C.creme,
         ...doux
       });
@@ -14291,7 +14344,7 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
         ),
         { c: C.flamme, c2: C.flammeH, ...doux }
       );
-      b.add(K.sph(0.19, 8, 6), {
+      b.add(K.sph(0.19, nb(8), nb(6)), {
         p: P,
         s: [1.1, 0.8, 1.2],
         c: C.creme,
@@ -14301,12 +14354,13 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
         const d = vN([s * 0.25 + Math.sin(a) * 0.9, boule ? 0.35 : -0.55, f * Math.cos(a) * 0.9]),
           q1 = vAdd(P, vSc(d, 0.15)),
           q2 = vAdd(q1, vAdd(vSc(d, 0.17), [0, boule ? 0.12 : -0.08, 0]));
-        b.add(K.tube([q1, q2], [0.08, 0.065], 6), { c: C.creme, ...doux });
+        b.add(K.tube([q1, q2], [0.08, 0.065], nb(6)), { c: C.creme, ...doux });
         const dg = vN(vSub(q2, q1)),
           cr = [0, boule ? 0.05 : -0.07, 0];
-        b.add(K.tube([q2, vAdd(q2, vSc(dg, 0.12)), vAdd(vAdd(q2, vSc(dg, 0.22)), cr)], [0.065, 0.045, 0], 5), {
+        b.add(K.tube([q2, vAdd(q2, vSc(dg, 0.12)), vAdd(vAdd(q2, vSc(dg, 0.22)), cr)], [0.065, 0.045, 0], nb(5)), {
           c: C.noir,
-          jit: 0
+          jit: 0,
+          flat: !v2
         });
       }
       if (boule) {

@@ -92,6 +92,53 @@
     };
     return couper([bout(A[0]), ...A, bout(A[A.length - 1])], f, false);
   };
+  // arrondit une enveloppe d'un rayon r (en mètres, le même partout, comme le biseau de Blender) : les coins de chaque
+  // anneau coupés à r de chaque côté puis recoupés à r/2, pareil d'un anneau à l'autre et aux deux bouts. Chaque coupe
+  // s'arrête aux 45 % du côté (un petit côté s'arrondit tout entier). o.garde : les rangs des anneaux qui restent pointus
+  // (une arête voulue). Sert au lissage de la tête 2 (sa demande du 02/12 : « comme le requin »)
+  const arrondir = (R, r, o = {}) => {
+    const t = (p, q, d) => Math.min(0.45, d / (Math.hypot(...vSub(p, q)) || 1)),
+      coupe = (L, d, fermee, garde = []) => {
+        const n = L.length,
+          out = [];
+        L.forEach((p, i) => {
+          if ((!fermee && (i === 0 || i === n - 1)) || garde.includes(i)) out.push(p);
+          else {
+            const a = L[(i + n - 1) % n],
+              b = L[(i + 1) % n];
+            out.push(mel(p, a, t(p, a, d)), mel(p, b, t(p, b, d)));
+          }
+        });
+        return out;
+      },
+      // d'un anneau à l'autre : chaque point coupé vers le même point de l'anneau voisin
+      coupeLong = (A, d, garde) => {
+        const n = A.length,
+          out = [];
+        A.forEach((r0, i) => {
+          if (i === 0 || i === n - 1 || garde.includes(i)) return out.push(r0);
+          for (const v of [A[i - 1], A[i + 1]]) {
+            // vers un bout (tous ses points au centre) : la même coupe pour tout l'anneau, pour que son centre ne bouge
+            // pas (l'enveloppe en a besoin pour tourner les faces du bout vers dehors)
+            if (v.every(q => q === v[0])) {
+              const u = Math.min(0.45, d / (r0.reduce((x, p) => x + Math.hypot(...vSub(p, v[0])), 0) / r0.length || 1));
+              out.push(r0.map(p => mel(p, v[0], u)));
+            } else out.push(r0.map((p, k) => mel(p, v[k], t(p, v[k], d))));
+          }
+        });
+        return out;
+      };
+    let A = R.map(q => coupe(coupe(q, r, true), r / 2, true));
+    const bout = q => {
+        const c = moy(q);
+        return q.map(() => c);
+      },
+      g1 = (o.garde || []).map(i => i + 1);
+    A = coupeLong([bout(A[0]), ...A, bout(A[A.length - 1])], r, g1);
+    // les rangs gardés ont glissé d'une place par anneau coupé avant eux
+    const g2 = g1.map(i => 2 * i - 1);
+    return coupeLong(A, r / 2, g2);
+  };
   // enveloppe : des anneaux convexes de points (même nombre, même sens), fermée aux deux bouts. Renvoie [ancre, forme]
   const enveloppe = (R, lisse) => {
     const C = R.map(moy),
@@ -513,7 +560,8 @@
   // CRIN les mèches de la crinière (fabriquées par meche()).
   // Renvoie la charnière de la mâchoire.
   const teteV2 = (T, C, TE, MA, CRIN, JO) => {
-    const net = { flat: true, jit: 0 };
+    // lissée (sa demande du 02/12, « comme le requin ») : chaque bloc a ses coins et ses bords arrondis (arrondir), et
+    // un ombrage lisse
     // le crâne et le museau, en facettes franches (arête au milieu du dessus)
     const crane = [
       anneauT(-0.42, [0.06, 0.64, 0.46, 0.5, 0.48, 0.0, 0.3, -0.12]),
@@ -524,7 +572,7 @@
       anneauT(2.0, [0.06, 0.32, 0.33, 0.28, 0.33, 0.02, 0.28, 0.0]),
       anneauT(2.12, [0.05, 0.24, 0.25, 0.2, 0.25, 0.04, 0.2, 0.02])
     ].map(r => r.map(T));
-    poser(TE, enveloppe(crane, false), { c: C.vert, ...net });
+    poser(TE, enveloppe(arrondir(crane, 0.16), true), { c: C.vert, ...doux });
     // le casque du front, en visière : trois profils (côté gauche, milieu, côté droit). Le dessus descend un peu vers
     // l'avant ; son arête avant fait un V (le milieu plus bas et plus en avant), la visière tombe de là au-dessus des yeux
     const visiere = (x, a) => [
@@ -535,11 +583,16 @@
     ];
     poser(
       TE,
+      // (le V du milieu reste net)
       enveloppe(
-        [visiere(-0.7, 1), visiere(0, 0), visiere(0.7, 1)].map(r => r.map(T)),
-        false
+        arrondir(
+          [visiere(-0.7, 1), visiere(0, 0), visiere(0.7, 1)].map(r => r.map(T)),
+          0.12,
+          { garde: [1] }
+        ),
+        true
       ),
-      { c: C.vert, ...net }
+      { c: C.vert, ...doux }
     );
     TE.sym(s => {
       // les yeux (son modèle du 02/12, dessin/images/divers/dragon-feu-tete2-oeil.jpg, l'œil de gauche ; le droit en miroir) :
@@ -653,16 +706,19 @@
     poser(
       TE,
       enveloppe(
-        [
-          anneauM(-0.42, [0.47, 0.0, 0.47, -0.15, 0.4, -0.3]),
-          anneauM(0.2, [0.595, 0.02, 0.595, -0.15, 0.5, -0.35]),
-          anneauM(0.72, [0.595, 0.02, 0.595, -0.15, 0.55, -0.35]),
-          anneauM(0.97, [0.46, 0.02, 0.46, -0.1, 0.44, -0.25]),
-          anneauM(1.08, [0.43, 0.0, 0.43, -0.1, 0.42, -0.22])
-        ].map(r => r.map(T)),
-        false
+        arrondir(
+          [
+            anneauM(-0.42, [0.47, 0.0, 0.47, -0.15, 0.4, -0.3]),
+            anneauM(0.2, [0.595, 0.02, 0.595, -0.15, 0.5, -0.35]),
+            anneauM(0.72, [0.595, 0.02, 0.595, -0.15, 0.55, -0.35]),
+            anneauM(0.97, [0.46, 0.02, 0.46, -0.1, 0.44, -0.25]),
+            anneauM(1.08, [0.43, 0.0, 0.43, -0.1, 0.42, -0.22])
+          ].map(r => r.map(T)),
+          0.1
+        ),
+        true
       ),
-      { c: C.vert, ...net }
+      { c: C.vert, ...doux }
     );
     // la gueule fermée (ses dessins du 02/12 : dessin/images/divers/dragon-feu-tete2-gueule-profil.jpg et -face.jpg) :
     // les dents blanches entre deux grosses lèvres noires qui se rejoignent derrière en U arrondi. La lèvre du haut va
@@ -696,8 +752,8 @@
         [-w, y0, z]
       ],
       // une barre le long du museau, de z0 à z1, de y0 (haut) à y1 (bas), large de la gueule + dw de chaque côté ;
-      // rond : le bout arrière arrondi (un demi-cercle, de profil)
-      barre = (z0, z1, y0, y1, dw, rond) => {
+      // rond : le bout arrière arrondi (un demi-cercle, de profil) ; ra : le rayon de ses coins
+      barre = (z0, z1, y0, y1, dw, rond, ra) => {
         const R = [],
           r = (y0 - y1) / 2,
           ym = (y0 + y1) / 2,
@@ -711,14 +767,17 @@
         for (const z of [zc, ...LG.map(q => q[0]).filter(z => z > zc && z < z1), z1])
           R.push(rect(z, wB(z) + dw, y0, y1));
         return enveloppe(
-          R.map(q => q.map(T)),
-          false
+          arrondir(
+            R.map(q => q.map(T)),
+            ra
+          ),
+          true
         );
       };
-    poser(TE, barre(0.97, ZD - 0.012, 0.02, YB, 0.015, true), { c: C.noir, ...net }); // les lèvres et le fond, en U
-    poser(TE, barre(1.6, 2.135, 0.02, -LB, 0.015, false), { c: C.noir, ...net }); // la lèvre du haut, jusqu'au bout
-    poser(TE, barre(1.6, ZD + 0.025, YB + LB, YB, 0.015, false), { c: C.noir, ...net }); // la lèvre du bas
-    poser(TE, barre(1.02, ZD, -LB, -LB - HD, 0.027, true), { c: 0xffffff, ...net }); // les dents
+    poser(TE, barre(0.97, ZD - 0.012, 0.02, YB, 0.015, true, 0.03), { c: C.noir, ...doux }); // les lèvres et le fond, en U
+    poser(TE, barre(1.6, 2.135, 0.02, -LB, 0.015, false, 0.015), { c: C.noir, ...doux }); // la lèvre du haut, jusqu'au bout
+    poser(TE, barre(1.6, ZD + 0.025, YB + LB, YB, 0.015, false, 0.015), { c: C.noir, ...doux }); // la lèvre du bas
+    poser(TE, barre(1.02, ZD, -LB, -LB - HD, 0.027, true, 0.02), { c: 0xffffff, ...doux }); // les dents
     // la lèvre du haut, plus épaisse au milieu devant (de face, comme une moustache)
     const Pm = [];
     for (let i = 0; i <= 8; i++) {
@@ -733,9 +792,10 @@
         Pm.map(() => 0.09),
         T([0, -LB - 0.005, 2.09]),
         0.09,
-        [0, 0, 1]
+        [0, 0, 1],
+        { f: 0.2, lisse: true }
       ),
-      { c: C.noir, ...net }
+      { c: C.noir, ...doux }
     );
     // le trait noir sur les dents : un trait droit de A à B large de w, tourné vers n (allongé de w/2 aux deux bouts pour
     // que les coins se touchent) ; une ligne : une suite de points [z ou x, p], p = la hauteur dans les dents (0 en haut, 1
@@ -851,25 +911,28 @@
     poser(
       MA,
       enveloppe(
-        [
-          anneauM(-0.42, [0.52, 0.06, 0.52, -0.12, 0.46, -0.28]),
-          anneauM(0.0, [0.62, 0.06, 0.62, -0.2, 0.58, -0.4]),
-          anneauM(0.34, [0.64, 0.06, 0.64, -0.3, 0.61, -0.52]),
-          anneauM(0.43, [0.64, 0.0, 0.64, -0.3, 0.61, -0.55]),
-          anneauM(0.55, [0.64, -0.07, 0.64, -0.36, 0.61, -0.53]),
-          anneauM(0.72, [0.63, -0.15, 0.63, -0.38, 0.6, -0.5]),
-          anneauM(0.86, [0.55, -0.2, 0.55, -0.38, 0.53, -0.48]),
-          anneauM(0.95, [0.5, -0.215, 0.5, -0.38, 0.48, -0.47]),
-          // sous la gueule : un peu moins large que les lèvres
-          anneauM(0.99, [0.43, -0.22, 0.43, -0.39, 0.42, -0.47]),
-          anneauM(1.2, [0.42, -0.22, 0.42, -0.38, 0.41, -0.46]),
-          anneauM(1.74, [0.38, -0.22, 0.38, -0.38, 0.37, -0.45]),
-          anneauM(1.8, [0.37, -0.22, 0.37, -0.36, 0.36, -0.42]),
-          anneauM(1.885, [0.36, -0.22, 0.36, -0.26, 0.35, -0.29])
-        ].map(r => r.map(T)),
-        false
+        arrondir(
+          [
+            anneauM(-0.42, [0.52, 0.06, 0.52, -0.12, 0.46, -0.28]),
+            anneauM(0.0, [0.62, 0.06, 0.62, -0.2, 0.58, -0.4]),
+            anneauM(0.34, [0.64, 0.06, 0.64, -0.3, 0.61, -0.52]),
+            anneauM(0.43, [0.64, 0.0, 0.64, -0.3, 0.61, -0.55]),
+            anneauM(0.55, [0.64, -0.07, 0.64, -0.36, 0.61, -0.53]),
+            anneauM(0.72, [0.63, -0.15, 0.63, -0.38, 0.6, -0.5]),
+            anneauM(0.86, [0.55, -0.2, 0.55, -0.38, 0.53, -0.48]),
+            anneauM(0.95, [0.5, -0.215, 0.5, -0.38, 0.48, -0.47]),
+            // sous la gueule : un peu moins large que les lèvres
+            anneauM(0.99, [0.43, -0.22, 0.43, -0.39, 0.42, -0.47]),
+            anneauM(1.2, [0.42, -0.22, 0.42, -0.38, 0.41, -0.46]),
+            anneauM(1.74, [0.38, -0.22, 0.38, -0.38, 0.37, -0.45]),
+            anneauM(1.8, [0.37, -0.22, 0.37, -0.36, 0.36, -0.42]),
+            anneauM(1.885, [0.36, -0.22, 0.36, -0.26, 0.35, -0.29])
+          ].map(r => r.map(T)),
+          0.12
+        ),
+        true
       ),
-      { c: C.peche, ...net }
+      { c: C.peche, ...doux }
     );
     return CH;
   };
@@ -880,7 +943,9 @@
   // v2 : la version « tête 2 » (sa nouvelle tête, ses couleurs) ; le reste du dragon est le même
   const dragon = (O, vol, v2) => {
     const w = (vol && vol.w) || W,
-      C = v2 ? Object.assign({}, COUL, COUL2) : COUL;
+      C = v2 ? Object.assign({}, COUL, COUL2) : COUL,
+      // tête 2 : lissée (« comme le requin ») ; les formes rondes du corps et des pattes ont 1,5 fois plus de côtés
+      nb = n => (v2 ? Math.round(n * 1.5) : n);
     const J = [];
     for (let k = 0; k <= N; k++) J.push([O[0], O[1], O[2] - k * L]);
     // repère de la tête : point (x, y, z) de la tête → modèle
@@ -1217,7 +1282,7 @@
       prof.push([r1, -L], [r0, 0]);
       for (const a of [1.15, 0.7, 0.32]) prof.push([r0 * Math.sin(a), r0 * Math.cos(a)]);
       prof.push([0, r0]);
-      b.add(K.lathe(prof, 10), {
+      b.add(K.lathe(prof, nb(10)), {
         p: A,
         r: [Math.PI / 2, 0, 0],
         // tête 2 : la peau sous les écailles est plus sombre (on la voit entre elles, comme les traits de son dessin)
@@ -1459,11 +1524,11 @@
         f = av ? 1 : -1,
         G = vAdd(A, [s * 0.36, -0.3, f * 0.2]),
         P = vAdd(G, [s * 0.1, -0.3 + (boule ? 0.22 : 0), f * 0.3 + (boule ? 0.18 : 0)]);
-      b.add(K.tube(K.curve([A, vAdd(A, [s * 0.18, -0.1, f * 0.08]), G], 6), [0.3, 0.26, 0.2], 8), {
+      b.add(K.tube(K.curve([A, vAdd(A, [s * 0.18, -0.1, f * 0.08]), G], 6), [0.3, 0.26, 0.2], nb(8)), {
         c: C.vert,
         ...doux
       });
-      b.add(K.tube(K.curve([G, vAdd(G, [s * 0.06, -0.16, f * 0.15]), P], 6), [0.19, 0.17, 0.15], 8), {
+      b.add(K.tube(K.curve([G, vAdd(G, [s * 0.06, -0.16, f * 0.15]), P], 6), [0.19, 0.17, 0.15], nb(8)), {
         c: C.creme,
         ...doux
       });
@@ -1492,7 +1557,7 @@
         { c: C.flamme, c2: C.flammeH, ...doux }
       );
       // la main et ses trois doigts griffus
-      b.add(K.sph(0.19, 8, 6), {
+      b.add(K.sph(0.19, nb(8), nb(6)), {
         p: P,
         s: [1.1, 0.8, 1.2],
         c: C.creme,
@@ -1502,13 +1567,15 @@
         const d = vN([s * 0.25 + Math.sin(a) * 0.9, boule ? 0.35 : -0.55, f * Math.cos(a) * 0.9]),
           q1 = vAdd(P, vSc(d, 0.15)),
           q2 = vAdd(q1, vAdd(vSc(d, 0.17), [0, boule ? 0.12 : -0.08, 0]));
-        b.add(K.tube([q1, q2], [0.08, 0.065], 6), { c: C.creme, ...doux });
+        b.add(K.tube([q1, q2], [0.08, 0.065], nb(6)), { c: C.creme, ...doux });
         // la griffe noire, recourbée vers le creux de la main
         const dg = vN(vSub(q2, q1)),
           cr = [0, boule ? 0.05 : -0.07, 0];
-        b.add(K.tube([q2, vAdd(q2, vSc(dg, 0.12)), vAdd(vAdd(q2, vSc(dg, 0.22)), cr)], [0.065, 0.045, 0], 5), {
+        b.add(K.tube([q2, vAdd(q2, vSc(dg, 0.12)), vAdd(vAdd(q2, vSc(dg, 0.22)), cr)], [0.065, 0.045, 0], nb(5)), {
           c: C.noir,
-          jit: 0
+          jit: 0,
+          // (tête 2 : griffes lisses)
+          flat: !v2
         });
       }
       // la boule noire au trèfle vert (dans la patte avant droite)
