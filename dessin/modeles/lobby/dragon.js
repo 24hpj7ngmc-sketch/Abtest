@@ -257,7 +257,8 @@
     trefle: 0x37c24a
   };
   // la version « tête 2 » (dessin du 02/12) : vert bleuté, peau couleur pêche, crinière de flammes bleues bordées d'orange,
-  // flammes jaunes bordées d'orange aux joues, cornes blanches en tube, pointe noire sur le front, yeux blancs en triangle
+  // flammes jaunes bordées d'orange aux joues, cornes ivoire en tube (usées par les combats), pointe noire sur le front,
+  // yeux en pointe jaunes à l'iris rouge
   const COUL2 = {
     vert: 0x2f8a6c,
     creme: 0xf2d6bc,
@@ -266,7 +267,10 @@
     bleu: 0x74c4ef,
     bord: 0xf0903a,
     jaune: 0xffe05a,
-    corne: 0xeceae4,
+    ivoire: 0xdcbf86, // les cornes : ivoire un peu jauni au pied…
+    ivoireP: 0xf3e4bb, // … plus clair à la pointe
+    rayure: 0x6a5236, // les rayures et les marques de griffes
+    felure: 0x3a2c1e, // la fêlure
     trou: 0x8f8f98,
     peau: 0x17493b,
     oeilJaune: 0xf2cc3a,
@@ -334,6 +338,108 @@
     }
   };
 
+  // une corne usée par les combats (tête 2 ; sa demande du 02/12 : « couleur ivoire », « un peu usées après les combats ») :
+  // un tube ivoire, plus jaune au pied et plus clair à la pointe, la surface un peu bosselée, le bout creux ébréché (deux
+  // éclats, dont un devant), une fêlure qui part du grand éclat, trois marques de griffes en biais et quelques rayures.
+  // B0 : le pied ; d : la direction ; L : la longueur ; r : le rayon ; s : le côté (-1 ou 1) ; graine : chaque corne est
+  // usée à sa façon. Remplit le constructeur b
+  const corneUsee = (b, B0, d, L, r, s, graine, C) => {
+    const R = K.rng(graine),
+      al = (a, z) => a + (z - a) * R(),
+      U = vN(vSub([0, 0, 1], vSc(d, d[2]))), // angle 0 : vers l'avant
+      V = vSc(vX(d, U), s), // angle π/2 : vers le dehors et le bas
+      N = 14, // points autour
+      NI = 8, // anneaux le long
+      ri = r * 0.68, // le rayon du creux
+      fond = 0.16, // la profondeur du creux
+      rad = a => vAdd(vSc(U, Math.cos(a)), vSc(V, Math.sin(a))),
+      P = (l, a, rr) => vAdd(vAdd(B0, vSc(d, l)), vSc(rad(a), rr)),
+      ang = k => (2 * Math.PI * k) / N;
+    // les éclats du bout : des encoches dans le bord (ech : de combien le bord recule à chaque point)
+    const ech = new Array(N).fill(0),
+      k1 = Math.floor(al(0, 2.99)),
+      k2 = (k1 + 5 + Math.floor(R() * 5)) % N;
+    ech[k1] = al(0.06, 0.08);
+    ech[(k1 + 1) % N] = ech[k1] * 0.4;
+    ech[k2] = al(0.03, 0.045);
+    // les anneaux du dehors, un peu bosselés (sauf au pied et au bout)
+    const O = [];
+    for (let i = 0; i <= NI; i++) {
+      const A = [];
+      for (let k = 0; k < N; k++)
+        A.push(P(i === NI ? L - ech[k] : (L * i) / NI, ang(k), i === 0 || i === NI ? r : r * (1 + al(-0.035, 0.035))));
+      O.push(A);
+    }
+    const I0 = [],
+      I1 = [];
+    for (let k = 0; k < N; k++) {
+      I0.push(P(L - ech[k], ang(k), ri));
+      I1.push(P(L - fond, ang(k), ri));
+    }
+    const Ti = [],
+      Tc = [];
+    for (let k = 0; k < N; k++) {
+      const j = (k + 1) % N,
+        n = rad(ang(k + 0.5));
+      for (let i = 0; i < NI; i++) Ti.push([O[i][k], O[i][j], O[i + 1][j], n], [O[i][k], O[i + 1][j], O[i + 1][k], n]);
+      Ti.push([O[NI][k], O[NI][j], I0[j], d], [O[NI][k], I0[j], I0[k], d]); // le bord du bout, ébréché
+      Tc.push([I0[k], I0[j], I1[j], vSc(n, -1)], [I0[k], I1[j], I1[k], vSc(n, -1)]); // le dedans du creux
+    }
+    for (let k = 1; k < N - 1; k++) {
+      Ti.push([O[0][0], O[0][k], O[0][k + 1], vSc(d, -1)]);
+      Tc.push([I1[0], I1[k], I1[k + 1], d]);
+    }
+    const o = moy(O.flat());
+    poser(b, [o, forme(o, Ti, true)], { c: C.ivoire, c2: C.ivoireP, flat: false, jit: 0 });
+    poser(b, [o, forme(o, Tc, false)], { c: C.trou, jit: 0 });
+    // un trait fin posé sur la corne, du point (l0, a0) au point (l1, a1) (longueur, angle), large de w, en zigzag de z ;
+    // effilé aux deux bouts, ou seulement au bout l1 (bout = true : la fêlure, qui part du bord)
+    const trait = (Tt, l0, a0, l1, a1, w, z, bout) => {
+      const n = 8,
+        Q = [];
+      for (let t = 0; t <= n; t++) {
+        const u = t / n,
+          zz = t && t < n ? al(-z, z) : 0;
+        Q.push([P(l0 + (l1 - l0) * u, a0 + (a1 - a0) * u + zz, r * 1.045), rad(a0 + (a1 - a0) * u + zz), u]);
+      }
+      const bords = Q.map((q, t) => {
+        const tg = vSub(Q[Math.min(n, t + 1)][0], Q[Math.max(0, t - 1)][0]),
+          cote = vN(vX(q[1], tg)),
+          ww = (w / 2) * (bout ? Math.pow(1 - q[2], 0.7) : Math.pow(Math.sin(Math.PI * q[2]), 0.6));
+        return [vAdd(q[0], vSc(cote, ww)), vSub(q[0], vSc(cote, ww))];
+      });
+      for (let t = 0; t < n; t++)
+        Tt.push(
+          [bords[t][0], bords[t + 1][0], bords[t + 1][1], Q[t][1]],
+          [bords[t][0], bords[t + 1][1], bords[t][1], Q[t][1]]
+        );
+    };
+    const Tr = [],
+      Tf = [];
+    // la fêlure, qui part du grand éclat et descend le long de la corne
+    trait(
+      Tf,
+      L - ech[k1] - 0.004,
+      ang(k1) + 0.1,
+      L - ech[k1] - al(0.38, 0.5),
+      ang(k1) + al(-0.25, 0.25),
+      0.028,
+      0.09,
+      true
+    );
+    // trois marques de griffes parallèles, en biais, sur le devant
+    const lg = al(0.45, 0.8),
+      ag = al(-0.9, -0.5);
+    for (let j = 0; j < 3; j++) trait(Tr, lg + j * 0.08, ag, lg + j * 0.08 + 0.16, ag + 1.4, 0.03, 0.015);
+    // quelques rayures
+    for (let j = 0; j < 4; j++) {
+      const l0 = al(0.2, 1.25),
+        a0 = al(-1.2, 1.3);
+      trait(Tr, l0, a0, l0 + al(0.08, 0.22), a0 + al(-0.7, 0.7), 0.018, 0.02);
+    }
+    poser(b, [o, forme(o, Tr, false)], { c: C.rayure, ch: 'g', jit: 0 });
+    poser(b, [o, forme(o, Tf, false)], { c: C.felure, ch: 'g', jit: 0 });
+  };
   // une mèche de flamme de la crinière (sa demande : « plus de flamme, comme des poils », « qui flotte au vent ») : un long
   // ruban qui se resserre jusqu'à sa pointe, courbé en S, aux bords en petites pointes (comme des poils, ou les
   // langues d'une flamme), cœur bleu bordé d'orange comme flammeDouble ; coupé en morceaux (COUPES) qui pivotent
@@ -524,13 +630,12 @@
         c: C.noir,
         jit: 0
       });
-      // les cornes blanches, longues, en tube ouvert au bout, tirées vers le haut, l'extérieur et un peu l'arrière
+      // les cornes ivoire, longues, en tube creux au bout, tirées vers le haut, l'extérieur et un peu l'arrière, usées par
+      // les combats (corneUsee ; chacune à sa façon)
       const B0 = T([s * 0.44, 0.86, -0.06]),
-        d = vN([s * 0.7, 0.66, -0.22]),
-        B1 = vAdd(B0, vSc(d, 1.6));
-      TE.add(K.tube([B0, B1], [0.1, 0.1], 10), { c: C.corne, ...doux });
+        d = vN([s * 0.7, 0.66, -0.22]);
+      corneUsee(TE, B0, d, 1.6, 0.1, s, s > 0 ? 731 : 737, C);
       TE.add(K.tube([vAdd(B0, vSc(d, 0.02)), vAdd(B0, vSc(d, 0.2))], [0.15, 0.15], 10), { c: C.vert, ...doux });
-      TE.add(K.tube([vSub(B1, vSc(d, 0.01)), vAdd(B1, vSc(d, 0.012))], [0.07, 0.07], 10), { c: C.trou, jit: 0 });
       // les flammes des joues : jaunes bordées d'orange, qui partent vers l'arrière et montent un peu
       for (const q of [
         [0.58, 0.08, 0.36, 0.3, 1.35, 0.6],

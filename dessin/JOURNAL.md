@@ -3,6 +3,13 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-02 — Des cornes ivoire, usées par les combats, pour le dragon tête 2
+- **Ce qui a changé** : à la demande du dessinateur (« une couleur un peu ivoire », « comme si elles étaient un peu usées après les combats »), les cornes blanches lisses de `dragon.feu.v2` deviennent des cornes ivoire (plus jaune au pied, plus clair à la pointe), à la surface un peu bosselée, au bout creux ébréché (deux éclats, dont un devant), avec une fêlure qui part du grand éclat, trois marques de griffes en biais et quelques rayures (traits sans ombre, canal `g`). Chaque corne est usée à sa façon (une graine par côté). Même tête pour le dragon qui vole ; `dragon.feu` ne change pas.
+- **Fichiers** : `dessin/modeles/lobby/dragon.js` (nouvelle fonction `corneUsee` ; couleurs `ivoire`, `ivoireP`, `rayure`, `felure` à la place de `corne`), pages fabriquées `dessin/index.html`.
+- **Triangles** : 33 623 (674 de plus).
+- **Captures** : `dragon/cornes-actuelles.png` et `dragon/cornes-ivoire-avant-apres.png` dans les fichiers du projet (envoyées au dessinateur).
+- **Jeu** : rien de touché.
+
 ## 2026-12-02 — Les naseaux du dragon tête 2 plus écartés et un peu plus hauts (réglés avec le dessinateur)
 - **Ce qui a changé** : à la demande du dessinateur (« trop rapprochés », « que chacun soit d'un côté »), les deux naseaux de `dragon.feu.v2` sont écartés : 38 cm entre leurs centres au lieu de 28 (puis 45 cm, « encore un tout petit peu », chacun au bord du museau), un peu plus fins (rayon 10 cm au lieu de 11, trou noir 6 cm). Puis, à sa demande (« remonte-les à une chouille », puis « encore une toute petite chouille »), remontés de 7 cm en tout sur le bout du museau. Même tête pour le dragon qui vole ; `dragon.feu` ne change pas.
 - **Fichiers** : `dessin/modeles/lobby/dragon.js` (`teteV2`), pages fabriquées `dessin/index.html`.
