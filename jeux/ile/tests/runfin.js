@@ -39,10 +39,10 @@ const fs = require('fs');
   );
   const LIGNES = [
     {
-      t: '+480 or céleste',
+      t: '+480 or',
       fort: true,
       cle: 'or',
-      lab: 'Or céleste',
+      lab: 'Or',
       val: 480,
       note: 'dont 95 pour la caisse du crew'
     },
@@ -146,7 +146,7 @@ const fs = require('fs');
       !s1.ancien,
     s1
   );
-  ok('« Retour au lobby » seul, en gros bouton principal', s1.bts.join() === 'Retour au lobby');
+  ok('« Retour sur l’île » seul, en gros bouton principal', s1.bts.join() === 'Retour sur l’île');
   let fin = (await msgs(p, 'fin'))[0];
   ok(
     'message « fin » inchangé en solo (passees ' + (fin && fin.passees) + ', pas de champ joue)',
@@ -170,14 +170,14 @@ const fs = require('fs');
   }));
   ok(
     'la paie du lobby (lignes structurées) : les compteurs finissent aux bonnes valeurs (' + g1.v.join(' | ') + ')',
-    g1.v.join('|') === '+ 480|+ 620|+ 300 or|Feu · niveau 4|couronne' && g1.cache === 0 && /Or céleste/.test(g1.lab[0])
+    g1.v.join('|') === '+ 480|+ 620|+ 300 or|Feu · niveau 4|couronne' && g1.cache === 0 && /^Or/.test(g1.lab[0])
   );
   let r = await rect(f);
   ok('844 × 390 : la fin tient sans défiler avec 5 lignes (' + Math.round(r.h) + ' px sur ' + r.vh + ')', tient(r), r);
   await p.screenshot({ path: 'shots/fin-victoire.png' });
   await tapFin(p, '.fin-bt.princ');
   ok(
-    '« Retour au lobby » appelle « retour »',
+    '« Retour sur l’île » appelle « retour »',
     (await msgs(p, 'retour')).length === 1 && !(await p.evaluate(() => IleDesCinq.ouvert))
   );
   await p.context().close();
@@ -211,12 +211,12 @@ const fs = require('fs');
     bts: [...document.querySelectorAll('.fin-bt')].map(x => x.textContent)
   }));
   ok(
-    'défaite : DÉFAITE en rouge, « ' + s1.sous + ' », pas de record, « Retour au lobby » seul',
+    'défaite : DÉFAITE en rouge, « ' + s1.sous + ' », pas de record, « Retour sur l’île » seul',
     s1.titre === 'DÉFAITE' &&
       s1.rouge &&
       s1.sous === "L'Île des Cinq · Partie libre · Difficile" &&
       !s1.rec &&
-      s1.bts.join() === 'Retour au lobby',
+      s1.bts.join() === 'Retour sur l’île',
     s1
   );
   fin = (await msgs(p, 'fin'))[0];
@@ -242,14 +242,14 @@ const fs = require('fs');
   );
   const sg = await f.evaluate(() => __g().stat);
   ok(
-    'Stats : tués, durée, morts (1), vagues tenues (3 / 10 en Difficile), défenses posées (1), or dépensé (' +
+    'Stats : tués, durée, morts (1), vagues tenues (3 / 10 en Difficile), défenses posées (1), pièces dépensées (' +
       st.join(' ; ') +
       ')',
     /ennemis tués=37/.test(st.join()) &&
       /morts=1/.test(st.join()) &&
       /vagues tenues=3 \/ 10/.test(st.join()) &&
       /défenses posées=1/.test(st.join()) &&
-      /or de partie dépensé=[1-9]/.test(st.join()) &&
+      /pièces dépensées=[1-9]/.test(st.join()) &&
       /durée=/.test(st.join()),
     { st, sg }
   );

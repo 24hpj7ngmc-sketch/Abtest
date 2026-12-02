@@ -2,6 +2,8 @@
 
 Fiche courte, à lire en 5 minutes. Tout l'historique (ce qui a été demandé et fait, version par version, avec les mesures et les « non vérifié ») est dans `HISTORIQUE.md`. Le contrat avec le lobby est dans `LOBBY.md`. Le détail fichier par fichier du code est dans `src/LISEZMOI.md`.
 
+**Prochaine version (lexique) :** textes visibles alignés sur `atelier/commun/LEXIQUE.md` : l'argent de partie devient « pièces » (HUD, défenses, marchands, Guide, bonus « Pièces doubles », stat de fin « pièces dépensées », toasts), l'or ramené reste « or » (plus d'« or céleste »), « Retour sur l'île », « chef » pour l'hôte, « coéquipiers ». Rien dans le code ni les messages ne change (la clé de stat suit son libellé : FIN affiche la clé).
+
 ## 1. Ce que c'est, où ça vit
 - Tower defense à la première personne : on défend le cœur d'une île pendant **vingt vagues** (dix en Difficile) ; six héros, six éléments (Eau, Feu, Nature, Vent, Terre, Élec), défenses, armes à élément, vue du ciel entre deux vagues, esclaves, bots, campagne, multi. **Ne jamais raccourcir le format de vingt vagues.**
 - Le code est dans `jeux/ile/` du dépôt Abtest. Il ne garde **aucune sauvegarde** : le lobby lui donne tout à l'ouverture (`window.ILE_LOBBY`) et paie à la fin. On ne modifie jamais le lobby depuis ici, et le lobby ne modifie jamais ce code : il remplace le fichier livré.

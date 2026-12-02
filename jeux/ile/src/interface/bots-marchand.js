@@ -191,7 +191,7 @@ function netTick(dt) {
           if (sim.phase === 'prep' && ciel.me && ciel.rw === sim.wave + 1) sim.cRdy.h = 1;
           sim.wpay = wpayDec(net.wp, sim.wpay); // les niveaux d'armes payés par chacun, annoncés par l'ancien hôte
           sim.can = BOATS.map(() => 4); // les canons des navires reprennent
-          toast("L'hôte est parti : tu reprends la partie");
+          toast('Le chef est parti : tu reprends la partie');
         }
       }
       const here = {};

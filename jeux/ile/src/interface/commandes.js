@@ -83,7 +83,7 @@ function lineAct() {
     return;
   }
   if (sim.gold < gChk.cost) {
-    toast("Pas assez d'or");
+    toast('Pas assez de pièces');
     return;
   }
   send([placeType === 'mur' ? 'wl' : 'dg', cellX(wallA), cellZ(wallA), gx, gz]);

@@ -101,7 +101,7 @@ function begin(el, mode) {
       (elOf(sim.hero) !== el ? ' · ' + EL[elOf(sim.hero)].n : '') +
       (voieNom(el) ? ' · ' + voieNom(el) : '') +
       ' entre en jeu' +
-      (bst ? ' · bourse +' + bst + ' or' : '') +
+      (bst ? ' · bourse de départ +' + bst + ' pièces' : '') +
       (prp.length ? ' · ' + prp.join(' · ') : '');
     // l'écran du choix des armes est ouvert : le message attend qu'on le ferme (il passait par-dessus les cartes d'armes)
     arsEntree = $('arsV').hidden ? '' : ent;
@@ -209,13 +209,13 @@ function finish() {
     joueurs: humains > 1 ? statJoueurs(f) : null,
     boutons: HORS_LOBBY
       ? [{ id: 'rejouer', texte: 'Rejouer', principal: true, fait: () => begin(save.last || tHero) }]
-      : [{ id: 'lobby', texte: 'Retour au lobby', principal: true, fait: () => versLobby({ ile: 'retour' }) }],
+      : [{ id: 'lobby', texte: 'Retour sur l’île', principal: true, fait: () => versLobby({ ile: 'retour' }) }], // lexique: ok
     attendre: !HORS_LOBBY,
     son: finGaite
   };
   finO.sig = JSON.stringify([f.communes, f.jeu, finO.joueurs]);
   FIN.ouvrir($('stage'), finO);
-  if (HORS_LOBBY) FIN.gains([{ t: "Partie d'essai : rien à ramener au lobby." }]);
+  if (HORS_LOBBY) FIN.gains([{ t: "Partie d'essai : rien à ramener sur l’île." }]);
   if (finPaie) {
     FIN.gains(finPaie);
     finPaie = null;

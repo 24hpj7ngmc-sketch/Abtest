@@ -1,5 +1,5 @@
 // V3.12 (lobby V16.1, demande de Frédéric) : le menu commun de la grande carte (CARTEMENU), lignes comme avant qui ouvrent leur page : Paramètres (Son, Saut auto, Caméra, version),
-// Partie (défenses auto en mode normal, Abandonner), Multi (les joueurs, « le multi se règle au lobby ») ; plus d'« Outils dev ».
+// Partie (défenses auto en mode normal, Abandonner), Multi (les joueurs, « le multi se règle sur l’île ») ; plus d'« Outils dev ».
 //   usage : ./mktest.sh puis node tests/runcartemenu.js   (SHOT=1 : captures dans shots/)
 const { chromium, devices } = require('playwright');
 const path = require('path');
@@ -108,8 +108,8 @@ const path = require('path');
   await tap('#mapOpt [data-onglet=multi]');
   r = await etat();
   ok(
-    'Multi : moi, et « le multi se règle au lobby »',
-    r.vue === 'multi' && /\(toi\)/.test(r.txt) && /se règle au lobby/.test(r.txt),
+    'Multi : moi, et « le multi se règle sur l’île »',
+    r.vue === 'multi' && /\(toi\)/.test(r.txt) && /se règle sur l’île/.test(r.txt),
     r.txt
   );
   await tap('#mapOpt [data-a=retour]');
