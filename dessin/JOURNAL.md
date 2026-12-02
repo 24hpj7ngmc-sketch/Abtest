@@ -3,6 +3,13 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-02 — La mâchoire du dragon tête 2 en bloc carré, d'après ses dessins
+- **Ce qui a changé** : à sa demande (« finir la mâchoire »), d'après ses deux dessins de la gueule, la mâchoire du bas de `dragon.feu.v2` n'est plus un coin qui se resserre vers le bas : c'est un bloc carré, côtés droits, presque aussi large que la gueule, dessous plat, menton qui recule vers le bas. Même tête pour le dragon qui vole ; `dragon.feu` ne change pas.
+- **Fichiers** : `dessin/modeles/lobby/dragon.js` (`teteV2`, les anneaux de la mâchoire), pages fabriquées `dessin/index.html`.
+- **Triangles** : 33 849 (12 de plus).
+- **Captures** : `dragon/machoire-dessin-avant-apres.png` dans les fichiers du projet (envoyée au dessinateur).
+- **Jeu** : rien de touché.
+
 ## 2026-12-02 — La gueule du dragon tête 2, d'après ses dessins
 - **Ce qui a changé** : d'après les deux dessins de la gueule du dessinateur (profil et face, `dessin/images/divers/dragon-feu-tete2-gueule-profil.jpg` et `-face.jpg`), la fente noire de `dragon.feu.v2` devient une gueule fermée : des dents blanches serrées entre deux grosses lèvres noires (4,5 cm, affinées à sa demande, de 8 cm au départ) qui se rejoignent derrière en U arrondi ; la lèvre du haut va jusqu'au bout du museau, plus épaisse au milieu de face ; les dents (16 cm de haut) et la lèvre du bas s'arrêtent 25 cm avant. Sur les dents, un trait noir (canal `g`) : de profil, un croc du bas pointé vers le haut devant et un croc du haut pointé vers le bas plus loin ; de face, un croc du bas près de chaque coin. La mâchoire descend de 20 cm (son haut caché dans la lèvre du bas ; d'abord 30 cm, puis remontée « d'une chouïe » à sa demande), menton un peu en retrait ; elle ne bouge plus que de 0,012 rad (au lieu de 0,035) pour que les dents restent serrées. Même tête pour le dragon qui vole ; `dragon.feu` ne change pas.
 - **Fichiers** : `dessin/modeles/lobby/dragon.js` (`teteV2` : `barre`, la gueule ; la mâchoire ; l'animation `machoire` de la tête 2), `dessin/images/divers/dragon-feu-tete2-gueule-profil.jpg` et `-face.jpg` (nouveaux, recadrés), pages fabriquées `dessin/index.html`.
