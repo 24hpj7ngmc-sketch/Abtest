@@ -34,6 +34,12 @@ module.exports = async function testPlanche(chromium, args, note) {
   const b = await chromium.launch({ args });
   for (const profil of ['Pixel 7', 'Pixel 7 landscape']) {
     const ctx = await b.newContext(Object.assign({}, devices[profil], { acceptDownloads: true }));
+    // la page d'accueil (13-accueil.js) est vérifiée par test-outils.js : ici, on va droit à la 3D
+    await ctx.addInitScript(() => {
+      try {
+        sessionStorage.setItem('atelier.accueil', 'vu');
+      } catch (_) {}
+    });
     const p = await ctx.newPage();
     const cdp = await ctx.newCDPSession(p);
     const errs = [],

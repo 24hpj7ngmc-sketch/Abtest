@@ -2,7 +2,17 @@
 const CAT=/*@CAT@*/;
 // les retouches envoyées par le dessinateur (dessin/retouches/*.json), injectées par fabriquer.py : voir 12-retouche.js
 const RETOUCHES_DEPOT=/*@RETOUCHES@*/;
+// les scènes partagées (dessin/scenes/*.json : 12-scenes.js), les dessins rangés dans dessin/images/ et l'historique compressé des
+// propositions de cette page (12-comparer.js), injectés par fabriquer.py
+const SCENES_DEPOT=/*@SCENES@*/;
+const IMAGES_DEPOT=/*@IMAGES@*/;
+const VERSIONS_GZ=/*@VERSIONS@*/;
+// la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
+const PAGE=location.pathname.split('/').pop()||'index.html';
+const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
 const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const cree=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
 const ELS=['feu','eau','bois','terre','elec','vent'];
 const NOMEL={feu:'Feu',eau:'Eau',bois:'Bois',terre:'Terre',elec:'Élec',vent:'Vent'};
 const erreurs=[];

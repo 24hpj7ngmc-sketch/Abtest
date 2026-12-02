@@ -15,9 +15,14 @@ const PROP=new Set(typeof PROPOS!=='undefined'?PROPOS:[]);
     const nom=k=>MODELS[k]&&typeof MODELS[k].nom==='string'&&MODELS[k].nom||k;
     const ex=k=>{const n=MODELS[k]&&MODELS[k].exemplaires|0;return n>1?Math.min(6,n):0;};
     const depart=k=>{const o={};for(const c of ['az','el','zoom','sol','ref'])if(MODELS[k]&&typeof MODELS[k][c]==='number')o[c]=MODELS[k][c];return o;};
-    const g={nom:'Propositions : nouveaux modèles',items:nouveaux.map(k=>Object.assign(ex(k)?{k,id:k,n:nom(k),t:'bat',ex:ex(k),nmax:ex(k)}:{k,id:k,n:nom(k),t:'obj'},depart(k)))};
-    CAT.groupes.unshift(g);
-    for(const it of g.items){it.groupe=g.nom;TOUS.unshift(it);}
+    const item=k=>Object.assign(ex(k)?{k,id:k,n:nom(k),t:'bat',ex:ex(k),nmax:ex(k)}:{k,id:k,n:nom(k),t:'obj'},depart(k));
+    // MODELS['…'].inspiration = true : un visuel d'inspiration fait par son Claude (13-accueil.js), dans son propre groupe, après ceux du dessinateur
+    const inspi=k=>MODELS[k]&&MODELS[k].inspiration===true;
+    const gs=[{nom:'Propositions : nouveaux modèles',items:nouveaux.filter(k=>!inspi(k)).map(item)},{nom:'Inspiration : créé par ton Claude',items:nouveaux.filter(inspi).map(item)}].filter(g=>g.items.length);
+    CAT.groupes.unshift(...gs);
+    // (dans TOUS, chaque groupe à l'envers, comme avant : le premier modèle ouvert reste le dernier de ses propositions)
+    for(const g of gs)for(const it of g.items)it.groupe=g.nom;
+    TOUS.unshift(...[].concat(...gs.map(g=>g.items.slice().reverse())));
   }
 }
 const estPropo=it=>PROP.has(it.k||it.id);

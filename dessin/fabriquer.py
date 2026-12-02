@@ -3,10 +3,12 @@
 # Chaque page est autonome (un seul fichier) : moteur d'aperçu three-lite + kit K + les modèles du jeu + le code de la visionneuse (dessin/src/).
 # Sources de la visionneuse : src/page.html (squelette), src/style.css, src/js/*.js (dans l'ordre des numéros), src/catalogue.py (la liste des modèles).
 # Les retouches envoyées par le dessinateur (dessin/retouches/*.json) sont injectées dans les trois pages (voir retouches()).
+# Pour « Comparer » (src/js/12-comparer.js), chaque page reçoit l'historique de ses propositions (versions(), tiré de git) et la liste des dessins
+# de dessin/images/ ; pour les scènes (src/js/12-scenes.js), les scènes partagées de dessin/scenes/*.json.
 # Elle fabrique aussi dessin/planche.html, Planche (l'appli de dessin 2D) : src/planche/page.html, style.css, js/*.js (voir planche()).
 # Les modèles viennent des mêmes fichiers, dans le même ordre que pour le jeu (atelier/build.py, jeux/dt/build.py, jeux/ile/build.py).
 # usage : python3 dessin/fabriquer.py        (depuis n'importe où ; rien n'est modifié hors de dessin/)
-import glob, json, os, re, sys
+import base64, difflib, glob, gzip, json, os, re, subprocess, sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ICI, 'src'))
@@ -53,6 +55,87 @@ def retouches():
         t = tout.setdefault(cle, {'cle': cle, 'variantes': {}})
         t['variantes'].update(d['variantes'])
     return tout
+
+
+def git(*a):
+    return subprocess.run(['git', *a], cwd=RACINE, capture_output=True, text=True, check=True, timeout=60).stdout
+
+
+def ops(a, b):
+    # les différences ligne à ligne pour passer de a (version plus récente) à b (plus ancienne) : n > 0 = garder n lignes,
+    # n < 0 = sauter -n lignes, une liste = lignes à mettre (12-comparer.js refait la version avec appliquerOps)
+    r = []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if tag == 'equal':
+            r.append(i2 - i1)
+            continue
+        if i2 > i1:
+            r.append(-(i2 - i1))
+        if j2 > j1:
+            r.append(b[j1:j2])
+    return r
+
+
+def versions(dossier):
+    # l'historique des propositions de dessin/modeles/<dossier>/ pour « Comparer » : pour chaque fichier, ses versions publiées (git log, la plus
+    # récente d'abord, 40 au plus), sans les commentaires ; deux versions de suite au même texte n'en font qu'une (datée de la plus ancienne).
+    # La plus récente en entier, les autres en différences avec la suivante, le tout en JSON compressé (gzip sans date : même résultat à chaque
+    # fabrication) puis base64. Les dernières versions au texte d'aujourd'hui sont laissées de côté (c'est « Maintenant ») : la page fabriquée
+    # ne change donc pas quand on publie (commit) ce qu'on vient de fabriquer, ni quand atelier/publier.sh la refabrique ensuite.
+    # Facultatif : sans git (ou en cas d'erreur), l'Atelier compare sans l'historique, rien ne casse.
+    try:
+        out = {}
+        for f in sorted(glob.glob(os.path.join(ICI, 'modeles', dossier, '*.js'))):
+            rel = os.path.relpath(f, RACINE).replace(os.sep, '/')
+            actuel = strip(lire(f)).strip()
+            textes, commits = [], []
+            for l in git('log', '--format=%H%x1f%cI%x1f%s', '--', rel).splitlines()[:40]:
+                q = l.split('\x1f')
+                if len(q) != 3:
+                    continue
+                try:
+                    t = strip(git('show', q[0] + ':' + rel)).strip()
+                except Exception:
+                    continue
+                if not textes and t == actuel:
+                    continue
+                if textes and t == textes[-1]:
+                    commits[-1] = {'d': q[1], 'm': q[2]}
+                    continue
+                textes.append(t)
+                commits.append({'d': q[1], 'm': q[2]})
+            if not textes:
+                continue
+            lignes = [t.split('\n') for t in textes]
+            out[os.path.basename(f)] = {'c': commits, 'base': textes[0], 'diffs': [ops(lignes[i - 1], lignes[i]) for i in range(1, len(lignes))]}
+        if not out:
+            return ''
+        return base64.b64encode(gzip.compress(json.dumps(out, ensure_ascii=False, separators=(',', ':')).encode('utf-8'), 9, mtime=0)).decode('ascii')
+    except Exception as e:
+        print('versions : historique indisponible (%s) ; « Comparer » fera sans' % e)
+        return ''
+
+
+def scenes():
+    # les scènes partagées (dessin/scenes/*.json, faites dans l'Atelier puis envoyées, ou préparées par le Claude du dessinateur) : chaque
+    # téléphone les reçoit une fois dans « Mes scènes ». Un fichier illisible est sauté (avec un avertissement).
+    tout = {}
+    for f in sorted(glob.glob(os.path.join(ICI, 'scenes', '*.json'))):
+        try:
+            d = json.loads(lire(f))
+            assert isinstance(d.get('items'), list) and isinstance(d.get('page', 'index.html'), str)
+        except Exception as e:
+            print('scènes : fichier sauté, illisible : %s (%s)' % (os.path.relpath(f, ICI), e))
+            continue
+        d['id'] = 'depot-' + os.path.splitext(os.path.basename(f))[0]
+        tout[d['id']] = d
+    return tout
+
+
+def images():
+    # les dessins rangés dans dessin/images/ (chemins relatifs à la page) : « Comparer » montre ceux qu'un modèle nomme (MODELS[k].dessins)
+    return sorted(os.path.relpath(f, ICI).replace(os.sep, '/') for f in glob.glob(os.path.join(ICI, 'images', '*', '*'))
+                  if f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')))
 
 
 def modele(dossier, nom):
@@ -123,7 +206,9 @@ def onglets(actif):
 
 def visionneuse():
     # le code de la visionneuse : les fichiers src/js/*.js dans l'ordre des numéros, dans une même fonction (ils partagent leurs variables)
+    # (sans l'indentation du début des lignes : plus léger, le code reste le même)
     js = '\n'.join(lire(f).rstrip('\n') for f in sorted(glob.glob(os.path.join(ICI, 'src', 'js', '*.js'))))
+    js = '\n'.join(l.lstrip(' ') for l in js.split('\n'))
     return '(()=>{\n' + js + '\n})();\n'
 
 
@@ -151,6 +236,9 @@ def main():
     assert tpl.count('/*@RETOUCHES@*/') == 1
     ret = retouches()
     tpl = tpl.replace('/*@RETOUCHES@*/', json.dumps(ret, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
+    for tag, val in (('/*@SCENES@*/', scenes()), ('/*@IMAGES@*/', images())):
+        assert tpl.count(tag) == 1, tag
+        tpl = tpl.replace(tag, json.dumps(val, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
     moteur = lire(os.path.join(A, 'gfx', 'three-lite.js'))
     assert '</script' not in moteur
     for f, cat, gfx, nom in PAGES:
@@ -163,7 +251,7 @@ def main():
         assert '</script' not in g, 'une chaîne « </script » dans les modèles de ' + f
         j = json.dumps(c, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
         h = tpl.replace('/*@ONGLETS@*/', onglets(f)).replace('/*@TITRE@*/', nom)
-        for tag, val in (('/*@MOTEUR@*/', moteur), ('/*@GFX@*/', g + propositions(f)), ('/*@CAT@*/', j)):
+        for tag, val in (('/*@MOTEUR@*/', moteur), ('/*@GFX@*/', g + propositions(f)), ('/*@CAT@*/', j), ('/*@VERSIONS@*/', json.dumps(versions(DOSSIER_PROPOS[f])))):
             assert h.count(tag) == 1, tag
             h = h.replace(tag, val)
         with open(os.path.join(ICI, f), 'w', encoding='utf-8') as o:

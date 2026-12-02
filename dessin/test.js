@@ -2,7 +2,8 @@
 // Test de la visionneuse : charge chaque page, affiche chaque modèle de la liste (bâtiments : niveaux 1 et 6 et les six côte à côte ;
 // héros : deux éléments, nus et armés ; armes et créatures élémentaires : deux éléments ; choix supplémentaires : toutes les combinaisons),
 // vérifie qu'il n'y a aucune erreur de page ni de shader, essaie l'interface comme sur un iPhone 13, puis Planche (dessin/planche.html)
-// comme sur un Pixel 7 (dessin/test-planche.js), le mode Retoucher comme sur un Pixel 7 (dessin/test-retouche.js), et finit par « N OK, M ratés ».
+// comme sur un Pixel 7 (dessin/test-planche.js), le mode Retoucher comme sur un Pixel 7 (dessin/test-retouche.js), les outils (accueil, rangement,
+// scènes, comparer, barre de la vue : dessin/test-outils.js) comme sur un Pixel 7, et finit par « N OK, M ratés ».
 //   export NODE_PATH=/opt/npm-tools/node_modules ; python3 dessin/fabriquer.py ; node dessin/test.js
 const { chromium, devices } = require('playwright');
 const path = require('path');
@@ -139,6 +140,10 @@ function cas(it) {
     };
     await p.goto('file://' + path.join(__dirname, 'index.html'));
     await p.waitForFunction(() => window.VIS && window.VIS.info);
+    // la page d'accueil s'ouvre au démarrage (13-accueil.js) : « Aller à la 3D » la ferme
+    verifie('l\'accueil s\'ouvre au démarrage', await p.locator('#accueil').isVisible());
+    await tape('#aferme');
+    verifie('« Aller à la 3D » ferme l\'accueil', !(await p.locator('#accueil').isVisible()));
     const vp = p.viewportSize();
     verifie('la page ne défile pas', await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1));
     // les deux barres : boutons d'au moins 44 px de haut et 32 px de large (les niveaux 1 à 6 sont serrés en portrait pour tenir sur 390 px)
@@ -215,7 +220,7 @@ function cas(it) {
     await tape('#bmod');
     await p.locator('#chercher').fill('');
     await p.waitForTimeout(100);
-    const ligneRequin = '#lcorps .ligne:has(button:text-is("✏️ Requin, type eau (essai)"))';
+    const ligneRequin = '#lcorps .ligne:has(span.nm:text-is("✏️ Requin, type eau (essai)"))';
     verifie('ses modèles ont un bouton ⋯ dans la liste', (await p.locator(ligneRequin + ' button.opt').count()) === 1);
     await tape(ligneRequin + ' button.opt');
     verifie('⋯ ouvre les options du modèle (Supprimer)', (await p.locator('#mmenu').isVisible()) && (await p.locator('#mmcorps button', { hasText: 'Supprimer' }).count()) === 1);
@@ -262,7 +267,7 @@ function cas(it) {
     await p.locator('#mmnom').fill('  Requin   bleu du test ');
     await p.locator('#mmnom').press('Enter');
     await p.waitForTimeout(250);
-    const ligneBleu = '#lcorps .ligne:has(button:text-is("✏️ Requin bleu du test"))';
+    const ligneBleu = '#lcorps .ligne:has(span.nm:text-is("✏️ Requin bleu du test"))';
     verifie('le nouveau nom est dans la liste (sur ce téléphone)', !(await p.locator('#mmenu').isVisible()) && (await p.locator(ligneBleu).count()) === 1 && (await p.locator(ligneRequin).count()) === 0 && (await p.evaluate(() => localStorage.getItem('atelier.noms'))) === '{"requin.eau":"Requin bleu du test"}');
     await tape('#lferme');
     await p.evaluate(() => window.VIS.afficher('requin.eau', { recentrer: true }));
@@ -403,6 +408,17 @@ function cas(it) {
     }
   });
   console.log('Retoucher : ' + (ok + rates - avantRetouche) + ' vérifications');
+  // les outils (accueil, rangement, scènes, comparer, barre de la vue, inspiration) comme sur un téléphone Android : dessin/test-outils.js
+  console.log('Outils : Chromium avec le profil Pixel 7 (portrait et paysage)');
+  const avantOutils = ok + rates;
+  await require('./test-outils.js')(chromium, ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], (nom, cond, detail) => {
+    if (cond) ok++;
+    else {
+      rates++;
+      console.log('RATÉ ' + nom + (detail ? ' (' + detail + ')' : ''));
+    }
+  });
+  console.log('Outils : ' + (ok + rates - avantOutils) + ' vérifications');
   await b.close();
   console.log(ok + ' OK, ' + rates + ' ratés (' + Math.round((Date.now() - t0) / 1000) + ' s)');
   process.exit(rates ? 1 : 0);

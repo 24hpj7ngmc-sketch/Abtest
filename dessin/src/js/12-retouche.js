@@ -12,7 +12,7 @@ try{RET.local=JSON.parse(localStorage.getItem('atelier.retouches')||'{}')||{};}c
 function sauverLocal(){try{localStorage.setItem('atelier.retouches',JSON.stringify(RET.local));return true;}catch(_){return false;}}
 const variante=ctx=>Object.keys(ctx).filter(k=>k!=='el'&&k!=='P').sort().map(k=>k+'='+ctx[k]).join('&')||'-';
 const videR=v=>!v||!(v.ajouts&&v.ajouts.length)&&!Object.keys(v.pieces||{}).length;
-function retouchesDe(k,vr){for(const[d,src]of[['local',RET.local],['depot',RET.depot]]){const t=src[k],v=t&&t.variantes&&t.variantes[vr];if(v&&!videR(v))return{v,d};}return null;}
+function retouchesDe(k,vr,seul){for(const[d,src]of[['local',RET.local],['depot',RET.depot]]){if(seul&&seul!==d)continue;const t=src[k],v=t&&t.variantes&&t.variantes[vr];if(v&&!videR(v))return{v,d};}return null;}
 const piecesDe=rec=>rec&&rec.items?[{name:'body',b:rec}]:(rec&&rec.parts||[]);
 // l'empreinte d'un modèle : parties, nombre d'objets, matrice et forme de chaque objet (change dès que le code du modèle change)
 const SOMMES=new WeakMap();
@@ -109,9 +109,10 @@ function appliquer(parts,v,ctx){
 // un faux constructeur : cuit les objets retouchés avec le vrai constructeur (même graine, donc mêmes nuances), puis lui rend ses objets
 function fauxConstructeur(b,items){return{items,tris(){let t=0;for(const it of items)t+=it.shape.v.length/9;return t;},
   bake(bo){const old=b.items.slice();b.items.length=0;for(const x of items)b.items.push(x);try{return b.bake(bo);}finally{b.items.length=0;for(const x of old)b.items.push(x);}}};}
-// appelé par fabrique() (04-etat.js) : la recette avec les retouches de ce téléphone (ou du dépôt), et d'où elles viennent
-function retoucherRecette(k,ctx,rec){
-  const r=retouchesDe(k,variante(ctx));if(!r)return{rec,etat:null};
+// appelé par construire() (04-etat.js) : la recette avec les retouches de ce téléphone (ou du dépôt), et d'où elles viennent
+// seul : 'local' ou 'depot' pour ne prendre que celles-là (« Comparer », 12-comparer.js)
+function retoucherRecette(k,ctx,rec,seul){
+  const r=retouchesDe(k,variante(ctx),seul);if(!r)return{rec,etat:null};
   const parts=piecesDe(rec);if(r.v.empreinte!==empreinte(parts))return{rec,etat:'ancien'};
   const np=appliquer(parts,r.v,ctx).map(q=>Object.assign({},q.p,{b:fauxConstructeur(q.p.b,q.items)}));
   return{rec:rec.items?np[0].b:Object.assign({},rec,{parts:np}),etat:r.d};

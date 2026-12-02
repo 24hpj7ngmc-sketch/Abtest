@@ -1921,6 +1921,8 @@
   MODELS['dragon.feu'].nom = 'Dragon, type feu (essai)';
   MODELS['dragon.feu'].az = 58;
   MODELS['dragon.feu'].cel = true;
+  // les dessins à mettre à côté dans « Comparer » (chemins dans dessin/images/)
+  MODELS['dragon.feu'].dessins = ['divers/dragon-feu-croquis.png'];
 
   // ===== dragon.feu.v2 : le même dragon avec la tête de son dessin du 02/12 (« je voudrais une version… pour la tête »)
   MODELS['dragon.feu.v2'] = () => ({
@@ -1931,6 +1933,12 @@
   MODELS['dragon.feu.v2'].nom = 'Dragon, type feu, tête 2 (essai)';
   MODELS['dragon.feu.v2'].az = 58;
   MODELS['dragon.feu.v2'].cel = true;
+  MODELS['dragon.feu.v2'].dessins = [
+    'divers/dragon-feu-tete2-profil.jpg',
+    'divers/dragon-feu-tete2-face.jpg',
+    'divers/dragon-feu-tete2-pattes.jpg',
+    'divers/dragon-feu-croquis.png'
+  ];
 
   // ===== dragon.feu.vol : le dragon fait le tour d'une île céleste, dans le ciel (le dessinateur voudrait le voir voler
   // autour du lobby ; le vrai lobby est le jeu de Frédéric, alors cette maquette montre le mouvement dans l'Atelier).
@@ -1980,4 +1988,5 @@
   MODELS['dragon.feu.vol'].ref = 0;
   // les ombres un peu moins bleues que sur le dragon seul (l'île est grande, vue de loin)
   MODELS['dragon.feu.vol'].cel = { ombre: [0.62, 0.64, 0.76] };
+  MODELS['dragon.feu.vol'].dessins = ['divers/dragon-feu-tete2-profil.jpg', 'divers/dragon-feu-croquis.png'];
 }

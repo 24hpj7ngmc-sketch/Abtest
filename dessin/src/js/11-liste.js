@@ -1,27 +1,210 @@
 // La liste des modèles (plein écran, défile au doigt) et le passage au modèle précédent / suivant.
-// Les modèles supprimés par le dessinateur (11-options.js) n'y sont plus ; les siens ont un bouton ⋯ (et l'appui long) pour leurs options.
-function ouvrirListe(){$('#liste').hidden=false;remplirListe($('#chercher').value);const c=$('#lcorps'),on=c.querySelector('button.on');if(on)c.scrollTop+=on.getBoundingClientRect().top-c.getBoundingClientRect().top-90;}
-function fermerListe(){$('#liste').hidden=true;}
-function remplirListe(q){
-  q=(q||'').trim().toLowerCase();const c=$('#lcorps');c.innerHTML='';let n=0;
-  for(const g of CAT.groupes){
-    const its=g.items.filter(i=>!estSupprime(i)&&(!q||(i.n+' '+(i.k||i.tpl||'')+' '+g.nom).toLowerCase().includes(q)));
-    if(!its.length)continue;
-    const h=document.createElement('h3');h.textContent=g.nom+' ('+its.length+')';c.appendChild(h);
-    const w=document.createElement('div');w.className='items';
-    for(const i of its){n++;const b=bouton((estPropo(i)?'✏️ ':'')+i.n,S.it===i,()=>{fermerListe();afficher(i,{recentrer:true});});
-      if(!aOptions(i)){w.appendChild(b);continue;}
-      const l=document.createElement('div');l.className='ligne';appuiLong(b,()=>ouvrirOptions(i));
-      const o=bouton('⋯',false,()=>ouvrirOptions(i),'opt');o.setAttribute('aria-label','Options de '+i.n);
-      l.appendChild(b);l.appendChild(o);w.appendChild(l);}
-    c.appendChild(w);
-  }
-  if(!n){const v=document.createElement('div');v.className='vide';v.textContent='Aucun modèle ne correspond.';c.appendChild(v);}
+// Rangement (11-ranger.js) : en haut, des filtres (Tout, ⭐ Favoris, 🕘 Récents, ✏️ Mes créations, statuts, 📁 dossiers, + Dossier),
+// et le bouton ▦ / ☰ (vignettes en grille, ou liste serrée). Chaque modèle a son bouton ⋯ (et l'appui long) pour ses options (11-options.js).
+// Les modèles supprimés par le dessinateur n'y sont plus. Un modèle rangé depuis une autre page (favori, dossier) s'ouvre sur sa page.
+// LST.choisir : la liste sert à choisir un modèle (ajouter à une scène, 12-scenes.js) au lieu de l'ouvrir.
+const LST = { filtre: 'tout', vue: 'grille', choisir: null };
+try {
+  Object.assign(LST, JSON.parse(localStorage.getItem('atelier.liste') || '{}'));
+} catch (_) {}
+LST.choisir = null;
+function sauverLST() {
+  try {
+    localStorage.setItem('atelier.liste', JSON.stringify({ filtre: LST.filtre, vue: LST.vue }));
+  } catch (_) {}
 }
-function voisin(d){const L=TOUS.filter(i=>i===S.it||!estSupprime(i)),i=L.indexOf(S.it);afficher(L[(i+d+L.length)%L.length],{recentrer:true});}
-$('#bmod').addEventListener('click',ouvrirListe);
-$('#nom').addEventListener('click',ouvrirListe);
-$('#lferme').addEventListener('click',fermerListe);
-$('#prec').addEventListener('click',()=>voisin(-1));
-$('#suiv').addEventListener('click',()=>voisin(1));
-$('#chercher').addEventListener('input',e=>remplirListe(e.target.value));
+function ouvrirListe(choisir) {
+  LST.choisir = typeof choisir === 'function' ? choisir : null;
+  $('#liste').hidden = false;
+  $('#liste').classList.toggle('choisir', !!LST.choisir);
+  remplirListe($('#chercher').value);
+  const c = $('#lcorps'),
+    on = c.querySelector('button.on');
+  if (on) c.scrollTop += on.getBoundingClientRect().top - c.getBoundingClientRect().top - 90;
+}
+function fermerListe() {
+  $('#liste').hidden = true;
+  LST.choisir = null;
+  $('#liste').classList.remove('choisir');
+}
+// aller à un modèle d'une autre page (Île céleste, Dernier Toit, L'Île des Cinq)
+function allerA(page, hash) {
+  location.href = page + (hash ? '#' + hash : '');
+}
+function ouvrirEntree(e) {
+  if (LST.choisir) {
+    if (e.ici && e.it) {
+      const f = LST.choisir;
+      fermerListe();
+      f(e.it);
+    }
+    return;
+  }
+  if (!e.ici) return allerA(e.page, 'm=' + encodeURIComponent(e.id));
+  if (!e.it) return;
+  fermerListe();
+  afficher(e.it, { recentrer: true });
+}
+const MIENS = 'Propositions : nouveaux modèles';
+// les filtres en haut de la liste
+function filtres() {
+  const L = [['tout', 'Tout']];
+  L.push(['fav', '⭐ Favoris' + (RG.fav.length ? ' ' + RG.fav.length : '')]);
+  L.push(['recents', '🕘 Récents']);
+  if (TOUS.some(i => i.groupe === MIENS)) L.push(['miens', '✏️ Mes créations']);
+  for (const [s, nom] of STATUTS) {
+    const n = Object.values(RG.statut).filter(v => v === s).length;
+    if (n) L.push(['s:' + s, nom + ' ' + n]);
+  }
+  for (const d of RG.dossiers) L.push(['d:' + d.id, d.ic + ' ' + d.nom + ' ' + d.m.length]);
+  return L;
+}
+function remplirFiltres() {
+  const f = $('#lfiltres');
+  f.innerHTML = '';
+  const L = filtres();
+  if (!L.some(q => q[0] === LST.filtre)) LST.filtre = 'tout';
+  for (const [id, nom] of L) {
+    const b = bouton(nom, LST.filtre === id, () => {
+      LST.filtre = id;
+      sauverLST();
+      remplirListe($('#chercher').value);
+    });
+    b.dataset.f = id;
+    if (id.startsWith('d:')) appuiLong(b, () => optionsDossier(dossierDe(id.slice(2))));
+    f.appendChild(b);
+  }
+  const plus = bouton(
+    '＋ Dossier',
+    false,
+    () => creerDossierPuis(d => ((LST.filtre = 'd:' + d.id), sauverLST(), remplirListe(''))),
+    'ajout'
+  );
+  if (!LST.choisir) f.appendChild(plus);
+  requestAnimationFrame(() => {
+    const on = f.querySelector('button.on');
+    if (on && (on.offsetLeft < f.scrollLeft || on.offsetLeft + on.offsetWidth > f.scrollLeft + f.clientWidth))
+      f.scrollLeft = on.offsetLeft - 8;
+  });
+  $('#lvue').textContent = LST.vue === 'grille' ? '☰' : '▦';
+  $('#lvue').setAttribute('aria-label', LST.vue === 'grille' ? 'Voir en liste' : 'Voir en vignettes');
+}
+// une ligne de la liste : la vignette et le nom (✏️ devant les propositions ; ⭐ et le statut en pastilles), puis ⋯
+function ligneModele(e) {
+  const l = cree('div', 'ligne'),
+    it = e.it;
+  const b = bouton('', !!it && S.it === it && !LST.choisir, () => ouvrirEntree(e), 'mod');
+  b.appendChild(imgVignette(e.r, it ? it.groupe : ''));
+  b.appendChild(cree('span', 'nm', (it && estPropo(it) ? '✏️ ' : '') + e.n));
+  if (RG.fav.includes(e.r)) b.dataset.fav = '1';
+  const st = RG.statut[e.r];
+  if (st) b.dataset.st = st;
+  if (!e.ici) {
+    b.appendChild(cree('span', 'pg', PAGES_NOM[e.page] || e.page));
+    if (LST.choisir) b.disabled = true;
+  }
+  l.appendChild(b);
+  if (!LST.choisir) {
+    appuiLong(b, () => (it ? ouvrirOptions(it) : optionsAilleurs(e)));
+    const o = bouton('⋯', false, () => (it ? ouvrirOptions(it) : optionsAilleurs(e)), 'opt');
+    o.setAttribute('aria-label', 'Options de ' + e.n);
+    l.appendChild(o);
+  }
+  return l;
+}
+const entreeDe = it => ({ r: refM(it), page: PAGE, id: it.id, it, n: it.n, ici: true });
+function remplirListe(q) {
+  remplirFiltres();
+  q = (q || '').trim().toLowerCase();
+  const c = $('#lcorps');
+  c.innerHTML = '';
+  c.classList.toggle('grille', LST.vue === 'grille');
+  let n = 0;
+  const va = e =>
+    !q ||
+    (e.n + ' ' + e.id + ' ' + (e.it ? e.it.groupe : '') + ' ' + (PAGES_NOM[e.page] || '')).toLowerCase().includes(q);
+  const bloc = (titre, L, vide) => {
+    const its = L.filter(e => !(e.it && estSupprime(e.it)) && va(e));
+    if (!its.length && !vide) return;
+    const h = cree('h3', '', titre + (its.length ? ' (' + its.length + ')' : ''));
+    c.appendChild(h);
+    if (!its.length) {
+      c.appendChild(cree('div', 'vide', vide));
+      return;
+    }
+    const w = cree('div', 'items');
+    for (const e of its) {
+      n++;
+      w.appendChild(ligneModele(e));
+    }
+    c.appendChild(w);
+  };
+  const f = LST.filtre;
+  if (f === 'tout') for (const g of CAT.groupes) bloc(g.nom, g.items.map(entreeDe));
+  else if (f === 'miens')
+    bloc('Mes créations', TOUS.filter(i => i.groupe === MIENS).map(entreeDe), 'Aucune création sur cette page.');
+  else if (f === 'fav')
+    bloc('⭐ Favoris', RG.fav.map(deRef), q ? '' : 'Pas encore de favori. Touche ⋯ à côté d’un modèle, puis ⭐.');
+  else if (f === 'recents')
+    bloc('🕘 Récents', RG.recents.map(deRef), q ? '' : 'Les modèles que tu ouvres viendront ici.');
+  else if (f.startsWith('s:')) {
+    const s = STATUTS.find(x => x[0] === f.slice(2));
+    bloc(
+      s ? s[1] : 'Statut',
+      Object.keys(RG.statut)
+        .filter(r => RG.statut[r] === f.slice(2))
+        .map(deRef)
+    );
+  } else if (f.startsWith('d:')) {
+    const d = dossierDe(f.slice(2));
+    if (d) {
+      const t = cree('div', 'dtete');
+      t.appendChild(cree('b', '', d.ic + ' ' + d.nom));
+      if (!LST.choisir) t.appendChild(bouton('⋯ Dossier', false, () => optionsDossier(d)));
+      c.appendChild(t);
+      bloc(
+        'Dans ce dossier',
+        d.m.map(deRef),
+        q ? '' : 'Ce dossier est vide. Touche ⋯ à côté d’un modèle, puis « Ranger dans un dossier ».'
+      );
+    }
+  }
+  if (!n && !c.querySelector('.vide')) c.appendChild(cree('div', 'vide', 'Aucun modèle ne correspond.'));
+  // les vignettes qui manquent (dans « Tout », sur cette page)
+  if (f === 'tout' && !q && !LST.choisir) {
+    const manque = TOUS.filter(i => !estSupprime(i) && !vignetteDe(refM(i))).length;
+    if (manque) {
+      const b = bouton('🖼 Créer les vignettes qui manquent (' + manque + ')', false, () => lancerVignettes(), 'large');
+      b.id = 'bvigs';
+      c.appendChild(b);
+    }
+  }
+}
+function lancerVignettes() {
+  fermerListe();
+  const m = $('#travail');
+  m.hidden = false;
+  $('#trarret').onclick = () => creerVignettes.etat && creerVignettes.etat.arreter();
+  creerVignettes((i, n, it) => {
+    $('#trtexte').textContent = 'Vignettes : ' + i + ' / ' + n + ' · ' + it.n;
+  }).then(() => {
+    m.hidden = true;
+    ouvrirListe();
+  });
+}
+function voisin(d) {
+  const L = TOUS.filter(i => i === S.it || !estSupprime(i)),
+    i = L.indexOf(S.it);
+  afficher(L[(i + d + L.length) % L.length], { recentrer: true });
+}
+$('#bmod').addEventListener('click', () => ouvrirListe());
+$('#nom').addEventListener('click', () => ouvrirListe());
+$('#lferme').addEventListener('click', fermerListe);
+$('#prec').addEventListener('click', () => voisin(-1));
+$('#suiv').addEventListener('click', () => voisin(1));
+$('#chercher').addEventListener('input', e => remplirListe(e.target.value));
+$('#lvue').addEventListener('click', () => {
+  LST.vue = LST.vue === 'grille' ? 'liste' : 'grille';
+  sauverLST();
+  remplirListe($('#chercher').value);
+});

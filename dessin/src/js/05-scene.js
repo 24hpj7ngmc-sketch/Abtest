@@ -56,7 +56,7 @@ function construireScene(recentrer){
   emprise.visible=!!(S.emp&&it.r);
   if(it.r){const rr=it.r;emprise.scale.set(rr,rr,1);emprise.position.set(0,.04,0);}
   const sansSol=it.sol===0;
-  sol.visible=!sansSol;scene3.background=new THREE.Color(sansSol?0x6c93b8:0x9fcdea);
+  sol.visible=!sansSol;scene3.background=new THREE.Color(FOND.couleur(sansSol));
   const cx=(mn[0]+mx[0])/2,cy=(mn[1]+mx[1])/2,cz=(mn[2]+mx[2])/2;
   const R=.5*Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]);
   sol.scale.setScalar(Math.max(160,taille*3));
@@ -78,6 +78,8 @@ function construireScene(recentrer){
   if(S.ref)etqs.push({x:repere.position.x,y:1.95,z:0,t:'1,70 m'});
   window.__etq=etqs;buildEtiqs(etqs);
   sceneInfo={tris:tris[0],trisNiveaux:tris,taille:dim,groupe:it.groupe,cle:cleModele(it),retouche:recs[0].r.ret||null,cel:!!recs[0].r.o.userData.cel};
+  // rangement (11-ranger.js) : le modèle va dans « Récents » ; sa vignette, s'il est montré avec ses réglages de départ
+  noterRecent(it);if(recentrer)demanderVignette(it,tris[0]);
   markDirty();
 }
 let sceneInfoPrev=0;

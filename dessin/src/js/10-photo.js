@@ -1,5 +1,7 @@
 // Le bouton Photo : capture PNG de la vue (iPhone : nouvel onglet ; ailleurs : téléchargement).
-function nomFichier(){return (S.it.id+(S.cote?(S.it.ex?'-'+S.it.ex+'exemplaires':'-6niveaux'):S.it.t==='bat'?(S.it.ex?'-n'+S.lvl:'-niveau'+S.lvl):'')+(S.it.t==='hero'||S.it.t==='arme'?'-'+S.el:'')).replace(/[^a-z0-9._-]+/gi,'-').toLowerCase()+'.png';}
+// une scène (12-scenes.js) : « scene-<son nom>.png »
+const slug=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase();
+function nomFichier(){if(SC.on)return 'scene-'+(slug(sceneCourante().nom)||'atelier')+'.png';return (S.it.id+(S.cote?(S.it.ex?'-'+S.it.ex+'exemplaires':'-6niveaux'):S.it.t==='bat'?(S.it.ex?'-n'+S.lvl:'-niveau'+S.lvl):'')+(S.it.t==='hero'||S.it.t==='arme'?'-'+S.el:'')).replace(/[^a-z0-9._-]+/gi,'-').toLowerCase()+'.png';}
 function photo(){
   if(!renderer)return;
   let fen=null;
@@ -30,7 +32,9 @@ async function dessinerDessus(){
   for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   // le héros ou le bâtiment (sans la précision entre parenthèses) et, pour un bâtiment, son niveau : Planche en fait le nom du fichier envoyé
   const it=S.it,dossier=String(it.n).replace(/\s*\(.*?\)\s*/g,' ').trim()||it.id,posture=it.t==='bat'?(S.cote?(it.ex?it.ex+'-exemplaires':'6-niveaux'):(it.ex?'n'+S.lvl:'niveau'+S.lvl)):'';
-  try{await passageDeposer({blob:new Blob([u],{type:'image/png'}),nom:it.n,dossier,posture,cle:it.id,quand:Date.now()});}
+  // une scène : dossier « Scènes », posture = le nom de la scène
+  const sc=SC.on&&sceneCourante(),q=sc?{nom:'Scène : '+sc.nom,dossier:'Scènes',posture:slug(sc.nom)||'scene',cle:'scene'}:{nom:it.n,dossier,posture,cle:it.id};
+  try{await passageDeposer({blob:new Blob([u],{type:'image/png'}),nom:q.nom,dossier:q.dossier,posture:q.posture,cle:q.cle,quand:Date.now()});}
   catch(e){erreurs.push('Dessiner par-dessus : '+(e&&e.message||e));fermerPhoto();const m=$('#msg');m.textContent='Impossible de passer la vue à Planche sur ce navigateur.';m.style.display='block';setTimeout(()=>{m.style.display='none';},3000);return;}
   versPlanche('&calque=1');
 }
