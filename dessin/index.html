@@ -13257,7 +13257,61 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
     }
   };
 
-  const teteV2 = (T, C, TE, MA, MO, JO) => {
+  const COUPES = [0, 6, 12, 20]; // en pas de 1/20 de la longueur
+  const meche = (m, graine, cCoeur, cBord) => {
+    const U = vN(m.U),
+      V = vN(vSub(m.V, vSc(U, vDot(m.V, U)))),
+      Nn = vX(U, V),
+      larg = u => m.w * (1 + 0.5 * Math.sin(Math.PI * u)) * Math.pow(Math.max(0, 1 - u), 0.8),
+      axe = u => m.L * 0.11 * (Math.sin(1.7 * Math.PI * u + m.g) - Math.sin(m.g)),
+      P = (u, v) => vAdd(m.A, vAdd(vSc(U, u * m.L), vSc(V, v))),
+      bord = (i, cote) => {
+        const pic = i % 3 === (cote > 0 ? 1 : 2),
+          f = pic ? 1.32 + 0.2 * Math.abs(Math.sin(i * 7.3 + m.g * 3.1)) : 0.84,
+          u = i / 20 + (pic ? 0.035 : 0);
+        return [u, axe(u) + cote * larg(u) * f];
+      },
+      out = [];
+    for (let k = 0; k < COUPES.length - 1; k++) {
+      const i0 = COUPES[k],
+        i1 = COUPES[k + 1],
+        G = [],
+        D = [];
+      for (let i = i0; i <= i1; i++) {
+        G.push(bord(i, 1));
+        D.push(bord(i, -1));
+      }
+      if (k) {
+        G[0] = [G[0][0] - 0.025, G[0][1]];
+        D[0] = [D[0][0] - 0.025, D[0][1]];
+      }
+      const um = (i0 + i1) / 40,
+        cUV = [um, axe(um)],
+        b = K.make(graine + k);
+      for (const q of [
+        [1, 0.03, 0.05, cBord],
+        [0.58, 0.05, 0.07, cCoeur]
+      ]) {
+        const C2 = [...G, ...[...D].reverse()].map(p => P(p[0], axe(p[0]) + (p[1] - axe(p[0])) * q[0]));
+        poser(
+          b,
+          lame(
+            C2,
+            C2.map(() => q[1]),
+            P(cUV[0], cUV[1]),
+            q[2],
+            Nn,
+            {}
+          ),
+          { c: q[3], ...doux }
+        );
+      }
+      out.push({ b, pivot: P(i0 / 20, axe(i0 / 20)) });
+    }
+    return out;
+  };
+
+  const teteV2 = (T, C, TE, MA, CRIN, JO) => {
     const net = { flat: true, jit: 0 };
     const crane = [
       anneauT(-0.42, [0.06, 0.64, 0.46, 0.5, 0.48, 0.0, 0.3, -0.12]),
@@ -13374,19 +13428,25 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
         ch: 's',
         jit: 0
       });
-    for (const q of [
-      [0, 0.98, 0, 0.6, 1.57, 1.35, 1.3],
-      [0.24, 0.92, 0.38, 0.7, 1.1, 1.3, 1.25],
-      [0.42, 0.74, 0.62, 0.45, 0.75, 1.35, 1.3],
-      [0.52, 0.48, 0.82, 0.2, 0.45, 1.2, 1.3],
-      [0.48, 0.18, 0.75, -0.05, 0.25, 1.0, 1.3]
-    ])
-      for (const s of q[0] ? [-1, 1] : [1]) {
-        const A = T([s * q[0], q[1], -0.2]),
-          U = vN([s * Math.sin(q[2]), q[3], -Math.cos(q[2])]),
-          V0 = [s * Math.sin(q[4]), Math.cos(q[4]), 0];
-        flammeDouble(MO, A, U, V0, q[5], C.bleu, C.bord, q[6]);
-      }
+    [
+      [0, 0.98, 0, 0.6, 1.57, 3.5, 0.38],
+      [0.12, 0.99, 0.16, 0.8, 0.35, 3.0, 0.32],
+      [0.24, 0.92, 0.38, 0.7, 1.1, 3.3, 0.36],
+      [0.34, 0.86, 0.5, 0.58, 1.35, 3.1, 0.34],
+      [0.42, 0.74, 0.62, 0.45, 0.75, 3.5, 0.38],
+      [0.52, 0.48, 0.82, 0.2, 0.45, 3.2, 0.34],
+      [0.48, 0.18, 0.75, -0.05, 0.25, 2.7, 0.3]
+    ].forEach((q, g) => {
+      for (const s of q[0] ? [-1, 1] : [1])
+        CRIN.push({
+          A: T([s * q[0], q[1], -0.2]),
+          U: [s * Math.sin(q[2]), q[3], -Math.cos(q[2])],
+          V: [s * Math.sin(q[4]), Math.cos(q[4]), 0],
+          L: q[5],
+          w: q[6],
+          g
+        });
+    });
     const CH = T([0, -0.05, 0.4]);
     MA.group({ p: CH }, g =>
       poser(
@@ -13414,11 +13474,12 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
       MO = K.make(502),
       FQ = K.make(503),
       JO = K.make(504),
+      CRIN = [],
       SEG = [],
       parts = [];
     let CH;
 
-    if (v2) CH = teteV2(T, C, TE, MA, MO, JO);
+    if (v2) CH = teteV2(T, C, TE, MA, CRIN, JO);
     else {
       const crane = [
         anneauT(-0.38, [0.24, 0.5, 0.44, 0.32, 0.46, -0.12, 0.26, -0.3]),
@@ -13996,16 +14057,6 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
               anim: [{ k: 'rot', axis: 'x', amp: 0.035, sp: 1.6 }]
             },
             {
-              name: 'criniere',
-              b: MO,
-              parent: 'tete',
-              pivot: T([0, 0.62, -0.2]),
-              anim: [
-                { k: 'rot', axis: 'x', amp: 0.07, sp: 2.0 },
-                { k: 'rot', axis: 'z', amp: 0.05, sp: 1.4 }
-              ]
-            },
-            {
               name: 'joues',
               b: JO,
               parent: 'tete',
@@ -14033,6 +14084,21 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
             }
           ])
     );
+    CRIN.forEach((m, n) => {
+      const phi = n * 2.1;
+      meche(m, 520 + n * 4, C.bleu, C.bord).forEach((q, j) =>
+        parts.push({
+          name: 'meche' + (n + 1) + '_' + (j + 1),
+          b: q.b,
+          parent: j ? 'meche' + (n + 1) + '_' + j : 'tete',
+          pivot: q.pivot,
+          anim: [
+            { k: 'rot', axis: 'y', amp: [0.07, 0.1, 0.13][j], sp: 3.4 + 0.37 * (n % 3), ph: phi - 1.1 * j },
+            { k: 'rot', axis: 'x', amp: [0.05, 0.07, 0.1][j], sp: 2.6 + 0.29 * (n % 4), ph: 1.3 * phi - 1.0 * j }
+          ]
+        })
+      );
+    });
     for (let k = 1; k <= N; k++) {
       const amp = AY * (0.55 + (0.45 * k) / N);
       parts.push({

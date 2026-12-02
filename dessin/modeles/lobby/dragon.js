@@ -330,14 +330,79 @@
     }
   };
 
+  // une mèche de flamme de la crinière (sa demande : « plus de flamme, comme des poils », « qui flotte au vent ») : un long
+  // ruban qui se resserre jusqu'à sa pointe, courbé en S, aux bords en petites pointes (comme des poils, ou les
+  // langues d'une flamme), cœur bleu bordé d'orange comme flammeDouble ; coupé en morceaux (COUPES) qui pivotent
+  // chacun au bout du précédent. m = { A : le pied, U : le sens de la longueur, V : la largeur, L : la longueur,
+  // w : la demi-largeur au pied, g : son rang (les mèches en miroir ont les mêmes pointes) }.
+  // Renvoie les morceaux [{ b, pivot }], du pied à la pointe.
+  const COUPES = [0, 6, 12, 20]; // en pas de 1/20 de la longueur
+  const meche = (m, graine, cCoeur, cBord) => {
+    const U = vN(m.U),
+      V = vN(vSub(m.V, vSc(U, vDot(m.V, U)))),
+      Nn = vX(U, V),
+      larg = u => m.w * (1 + 0.5 * Math.sin(Math.PI * u)) * Math.pow(Math.max(0, 1 - u), 0.8),
+      axe = u => m.L * 0.11 * (Math.sin(1.7 * Math.PI * u + m.g) - Math.sin(m.g)),
+      P = (u, v) => vAdd(m.A, vAdd(vSc(U, u * m.L), vSc(V, v))),
+      // une pointe tous les trois pas, en quinconce d'un bord à l'autre (jamais sur une coupe), penchée vers la pointe
+      bord = (i, cote) => {
+        const pic = i % 3 === (cote > 0 ? 1 : 2),
+          f = pic ? 1.32 + 0.2 * Math.abs(Math.sin(i * 7.3 + m.g * 3.1)) : 0.84,
+          u = i / 20 + (pic ? 0.035 : 0);
+        return [u, axe(u) + cote * larg(u) * f];
+      },
+      out = [];
+    for (let k = 0; k < COUPES.length - 1; k++) {
+      const i0 = COUPES[k],
+        i1 = COUPES[k + 1],
+        G = [],
+        D = [];
+      for (let i = i0; i <= i1; i++) {
+        G.push(bord(i, 1));
+        D.push(bord(i, -1));
+      }
+      // chaque morceau mord un peu sur le précédent (pas de jour à la jointure quand il pivote)
+      if (k) {
+        G[0] = [G[0][0] - 0.025, G[0][1]];
+        D[0] = [D[0][0] - 0.025, D[0][1]];
+      }
+      const um = (i0 + i1) / 40,
+        cUV = [um, axe(um)],
+        b = K.make(graine + k);
+      // deux lames : le bord orange (tout le contour, mince) et le cœur bleu (le même contour resserré vers l'axe de la
+      // mèche, un peu plus épais : il couvre le milieu des deux faces, l'orange reste au bord et aux pointes)
+      for (const q of [
+        [1, 0.03, 0.05, cBord],
+        [0.58, 0.05, 0.07, cCoeur]
+      ]) {
+        const C2 = [...G, ...[...D].reverse()].map(p => P(p[0], axe(p[0]) + (p[1] - axe(p[0])) * q[0]));
+        poser(
+          b,
+          lame(
+            C2,
+            C2.map(() => q[1]),
+            P(cUV[0], cUV[1]),
+            q[2],
+            Nn,
+            {}
+          ),
+          { c: q[3], ...doux }
+        );
+      }
+      out.push({ b, pivot: P(i0 / 20, axe(i0 / 20)) });
+    }
+    return out;
+  };
+
   // la tête 2, d'après ses deux vues (profil et face) du 02/12 : une tête en blocs, vert bleuté ; un front en casque de
   // deux plaques qui se rejoignent en V entre les yeux ; yeux blancs en triangle, pointe vers le museau (en colère) ;
   // museau long et carré, deux narines rondes noires au bout ; bouche fermée (une fente noire, une ligne de dents blanches) ;
   // joues et mâchoire couleur pêche ; deux cornes blanches en tube, ouvertes au bout ; une pointe noire en flèches sur le
   // front ; derrière, une crinière de flammes bleues bordées d'orange, en éventail ; aux joues, des flammes jaunes bordées d'orange.
-  // T : repère de la tête → modèle. Remplit TE (la tête), MA (la mâchoire), MO (la crinière), JO (les flammes des joues).
+  // T : repère de la tête → modèle. Remplit TE (la tête), MA (la mâchoire), JO (les flammes des joues), et décrit dans
+  // CRIN les mèches de la crinière (fabriquées par meche()).
   // Renvoie la charnière de la mâchoire.
-  const teteV2 = (T, C, TE, MA, MO, JO) => {
+  const teteV2 = (T, C, TE, MA, CRIN, JO) => {
     const net = { flat: true, jit: 0 };
     // le crâne et le museau, en facettes franches (arête au milieu du dessus)
     const crane = [
@@ -465,23 +530,30 @@
         ch: 's',
         jit: 0
       });
-    // la crinière : de longues flammes bleues bordées d'orange, plantées derrière le casque, qui filent vers l'arrière en
-    // montant et en s'ouvrant (de profil elles couchent le long du cou, de face elles montent autour de la tête).
-    // [écart du pied, hauteur du pied, ouverture, montée, roulis, taille, étirement]
-    for (const q of [
-      [0, 0.98, 0, 0.6, 1.57, 1.35, 1.3],
-      [0.24, 0.92, 0.38, 0.7, 1.1, 1.3, 1.25],
-      [0.42, 0.74, 0.62, 0.45, 0.75, 1.35, 1.3],
-      [0.52, 0.48, 0.82, 0.2, 0.45, 1.2, 1.3],
-      [0.48, 0.18, 0.75, -0.05, 0.25, 1.0, 1.3]
-    ])
-      for (const s of q[0] ? [-1, 1] : [1]) {
-        const A = T([s * q[0], q[1], -0.2]),
-          U = vN([s * Math.sin(q[2]), q[3], -Math.cos(q[2])]),
+    // la crinière : de longues mèches de flamme bleues bordées d'orange, plantées derrière le casque, qui filent vers
+    // l'arrière en montant et en s'ouvrant (de profil elles couchent le long du cou, de face elles montent autour de la
+    // tête). Ici, seulement leur place : chaque mèche est fabriquée par meche(), en morceaux articulés qui ondulent au vent.
+    // [écart du pied, hauteur du pied, ouverture, montée, roulis, longueur, demi-largeur au pied]
+    [
+      [0, 0.98, 0, 0.6, 1.57, 3.5, 0.38],
+      [0.12, 0.99, 0.16, 0.8, 0.35, 3.0, 0.32],
+      [0.24, 0.92, 0.38, 0.7, 1.1, 3.3, 0.36],
+      [0.34, 0.86, 0.5, 0.58, 1.35, 3.1, 0.34],
+      [0.42, 0.74, 0.62, 0.45, 0.75, 3.5, 0.38],
+      [0.52, 0.48, 0.82, 0.2, 0.45, 3.2, 0.34],
+      [0.48, 0.18, 0.75, -0.05, 0.25, 2.7, 0.3]
+    ].forEach((q, g) => {
+      for (const s of q[0] ? [-1, 1] : [1])
+        CRIN.push({
+          A: T([s * q[0], q[1], -0.2]),
+          U: [s * Math.sin(q[2]), q[3], -Math.cos(q[2])],
           // la largeur : la verticale, penchée vers l'extérieur de « roulis » (à plat en haut, debout en bas)
-          V0 = [s * Math.sin(q[4]), Math.cos(q[4]), 0];
-        flammeDouble(MO, A, U, V0, q[5], C.bleu, C.bord, q[6]);
-      }
+          V: [s * Math.sin(q[4]), Math.cos(q[4]), 0],
+          L: q[5],
+          w: q[6],
+          g
+        });
+    });
     // la mâchoire du bas, fermée (elle bouge à peine), couleur pêche, menton carré
     const CH = T([0, -0.05, 0.4]);
     MA.group({ p: CH }, g =>
@@ -515,13 +587,14 @@
       MO = K.make(502),
       FQ = K.make(503),
       JO = K.make(504),
+      CRIN = [],
       SEG = [],
       parts = [];
     // la charnière de la mâchoire (pivot de la pièce animée)
     let CH;
 
     // ===== la tête 2 : voir teteV2, plus bas
-    if (v2) CH = teteV2(T, C, TE, MA, MO, JO);
+    if (v2) CH = teteV2(T, C, TE, MA, CRIN, JO);
     // ===== la tête (claire, comme sur son dessin), museau vers +Z
     else {
       const crane = [
@@ -1129,17 +1202,7 @@
               pivot: CH,
               anim: [{ k: 'rot', axis: 'x', amp: 0.035, sp: 1.6 }]
             },
-            // la crinière de flammes ondule, les flammes des joues vacillent
-            {
-              name: 'criniere',
-              b: MO,
-              parent: 'tete',
-              pivot: T([0, 0.62, -0.2]),
-              anim: [
-                { k: 'rot', axis: 'x', amp: 0.07, sp: 2.0 },
-                { k: 'rot', axis: 'z', amp: 0.05, sp: 1.4 }
-              ]
-            },
+            // les flammes des joues vacillent (la crinière : ses mèches articulées, plus bas)
             {
               name: 'joues',
               b: JO,
@@ -1168,6 +1231,24 @@
             }
           ])
     );
+    // la crinière (tête 2) : chaque mèche flotte au vent. Ses morceaux pivotent chacun sur le précédent ; une vague passe
+    // du pied à la pointe (le morceau suivant est en retard), plus ample vers la pointe ; deux vitesses (gauche-droite,
+    // haut-bas) qui ne tombent jamais juste, et chaque mèche a son propre temps : elles ne bougent pas toutes ensemble.
+    CRIN.forEach((m, n) => {
+      const phi = n * 2.1;
+      meche(m, 520 + n * 4, C.bleu, C.bord).forEach((q, j) =>
+        parts.push({
+          name: 'meche' + (n + 1) + '_' + (j + 1),
+          b: q.b,
+          parent: j ? 'meche' + (n + 1) + '_' + j : 'tete',
+          pivot: q.pivot,
+          anim: [
+            { k: 'rot', axis: 'y', amp: [0.07, 0.1, 0.13][j], sp: 3.4 + 0.37 * (n % 3), ph: phi - 1.1 * j },
+            { k: 'rot', axis: 'x', amp: [0.05, 0.07, 0.1][j], sp: 2.6 + 0.29 * (n % 4), ph: 1.3 * phi - 1.0 * j }
+          ]
+        })
+      );
+    });
     for (let k = 1; k <= N; k++) {
       const amp = AY * (0.55 + (0.45 * k) / N);
       parts.push({
