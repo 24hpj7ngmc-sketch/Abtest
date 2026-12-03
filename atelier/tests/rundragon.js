@@ -1,4 +1,4 @@
-// test du dragon du ciel de l'île (V17.5, lobby/dragon.js) : il est là, son circuit est fermé et lisse, il passe au-dessus du village sans rien toucher, sa place ne dépend
+// test du dragon du ciel de l'île (V17.5 ; V17.6 : un colosse de 720 m, lobby/dragon.js) : il est là, son circuit est fermé et lisse, il fait le tour de l'île puis passe au-dessus du village sans rien toucher, sa place ne dépend
 // que de l'heure, son corps suit sa trace ; on peut le toucher (le X, le chiffre, la tête), il n'a pas de vie, les zones au sol ne le touchent pas ; __nodragon le retire.
 // usage : ./mktest.sh puis node tests/rundragon.js   (SHOT=1 : captures dans atelier/shots/dragon-*.png)
 const { chromium } = require('playwright');
@@ -74,14 +74,27 @@ const SHOT = !!process.env.SHOT,
   const c = await G(() => {
     const g = __g(),
       D = g.DRG,
-      o = { n: D.n, per: D.per, ds: D.ds, cV: 1e9, cA: 1e9, rmax: 0, vir: 0, saut: 0, ymin: 1e9, ymax: -1e9 };
+      o = {
+        n: D.n,
+        per: D.per,
+        ds: D.ds,
+        sc: D.sc,
+        ri: g.DRG.ri,
+        cI: 1e9,
+        cL: 1e9,
+        rmax: 0,
+        rmin: 1e9,
+        vir: 0,
+        saut: 0,
+        ymin: 1e9,
+        ymax: -1e9
+      };
     for (let i = 0; i < D.n; i++) {
       const x = D.P[i * 3],
         y = D.P[i * 3 + 1],
         z = D.P[i * 3 + 2],
         j = ((i + 1) % D.n) * 3,
         r = Math.hypot(x, z),
-        m = y - g.hAt(x, z),
         A = g.drgRep(i * D.ds),
         B = g.drgRep((i + 1) * D.ds);
       let d = Math.abs(B.la - A.la);
@@ -89,11 +102,13 @@ const SHOT = !!process.env.SHOT,
       o.vir = Math.max(o.vir, d / D.ds);
       o.saut = Math.max(o.saut, Math.hypot(D.P[j] - x, D.P[j + 1] - y, D.P[j + 2] - z));
       o.rmax = Math.max(o.rmax, r);
+      o.rmin = Math.min(o.rmin, r);
       o.ymin = Math.min(o.ymin, y);
       o.ymax = Math.max(o.ymax, y);
-      if (r < 76) o.cV = Math.min(o.cV, m);
-      else o.cA = Math.min(o.cA, m);
+      if (r < D.ri) o.cI = Math.min(o.cI, y - g.hAt(x, z));
+      else o.cL = Math.min(o.cL, y);
     }
+    o.long = 0.95 * D.sc * 16 + 2.2 * D.sc;
     return o;
   });
   ok(
@@ -101,16 +116,21 @@ const SHOT = !!process.env.SHOT,
     c.n > 300 && c.saut < c.ds * 1.3,
     c
   );
+  ok('c’est un colosse : environ 700 m de long (20 fois les 36 m de la V17.5)', c.long > 650 && c.long < 760, c.long);
   ok('un tour dure entre 30 s et 70 s', c.per > 30 && c.per < 70, c.per);
   ok(
-    'il reste au-dessus de l’île la plus petite (moins de 110 m du centre ; elle fait 126 m de rayon)',
-    c.rmax < 110,
-    c.rmax
+    'le grand tour passe au large de la plus grande île (à plus de 236 m du centre) et la boucle passe au-dessus du milieu',
+    c.rmax > 250 && c.rmax < 340 && c.rmin < 6,
+    [c.rmax, c.rmin]
   );
-  ok('au-dessus du village : jamais à moins de 36 m du sol (les bâtiments)', c.cV >= 36, c.cV);
-  ok('ailleurs : jamais à moins de 10 m du sol (les arbres)', c.cA >= 10, c.cA);
-  ok('il monte et il descend : plus de 30 m entre son point le plus bas et le plus haut', c.ymax - c.ymin > 30, c);
-  ok('aucun virage serré (moins de 0,12 rad par mètre : un rayon de plus de 8 m)', c.vir < 0.12, c.vir);
+  ok(
+    'au-dessus de l’île : jamais à moins de 88 m du sol (ses pattes pendent 58 m sous lui, le plus haut bâtiment fait 29 m)',
+    c.cI >= 88,
+    c.cI
+  );
+  ok('au large : jamais sous 65 m (la mer de nuages est à −34 m)', c.cL >= 65, c.cL);
+  ok('il monte et il descend : plus de 100 m entre son point le plus bas et le plus haut', c.ymax - c.ymin > 100, c);
+  ok('aucun virage serré : moins de 0,4 rad d’un anneau au suivant', c.vir * 0.95 * c.sc < 0.4, c.vir * 0.95 * c.sc);
   // le plus haut bâtiment qui existe (le Hall des héros au niveau 6) passe sous lui
   const hall = await G(() => {
     const g = __g();
@@ -127,7 +147,11 @@ const SHOT = !!process.env.SHOT,
     return h;
   }).catch(() => 0);
   if (hall)
-    ok('le plus haut bâtiment (' + hall.toFixed(1) + ' m) tient sous sa marge de 36 m', hall < 34 && hall > 5, hall);
+    ok(
+      'le plus haut bâtiment (' + hall.toFixed(1) + ' m) tient sous ses pattes (88 − 58 = 30 m au plus bas)',
+      hall < 30 && hall > 5,
+      hall
+    );
   else console.log('(hauteur des bâtiments non lue : CAT, MODELS ou K absents de __g)');
 
   // ---------- sa place ne dépend que de l'heure ----------
@@ -149,8 +173,8 @@ const SHOT = !!process.env.SHOT,
       tour: Math.hypot(a3[0] - a[0], a3[1] - a[1], a3[2] - a[2])
     };
   });
-  ok('en 5 s il a avancé de 35 à 110 m (7 à 22 m/s)', h.av > 35 && h.av < 110, h.av);
-  ok('à la même heure il est au même endroit ; trois tours plus tard aussi', h.meme < 0.01 && h.tour < 0.5, h);
+  ok('en 5 s il a avancé de 150 à 480 m (il file à 60 m/s à plat)', h.av > 150 && h.av < 480, h.av);
+  ok('à la même heure il est au même endroit ; trois tours plus tard aussi', h.meme < 0.01 && h.tour < 3, h);
 
   // ---------- le corps suit la trace de la tête ----------
   const ecarts = async vague => {
@@ -182,13 +206,13 @@ const SHOT = !!process.env.SHOT,
     ondule = await ecarts(null);
   if (droit && ondule) {
     ok(
-      'sans ondulation, les anneaux 4, 8, 12 et 16 suivent la trace de la tête (à moins de 2 m, sur 36 m de long)',
-      droit.every(d => d < 2),
+      'sans ondulation, les anneaux 4, 8, 12 et 16 suivent la trace de la tête (à moins de 40 m, sur 720 m de long)',
+      droit.every(d => d < 40),
       droit
     );
     ok(
-      'avec son ondulation (adoucie), ils restent à moins de 6 m de la trace',
-      ondule.every(d => d < 6),
+      'avec son ondulation (adoucie), ils restent à moins de 90 m de la trace',
+      ondule.every(d => d < 90),
       ondule
     );
   } else console.log('(matrices du monde non lues dans cette page : le suivi du corps n’est vu que sur les captures)');
@@ -210,18 +234,24 @@ const SHOT = !!process.env.SHOT,
     g.LB.x = P[0];
     g.LB.z = P[1];
     g.LB.y = g.hAt(P[0], P[1]);
-    let bt = 0,
-      bd = 1e9;
-    for (let t = 0; t < D.per; t += 0.25) {
-      const q = g.drgPt(g.drgArc(t) - 8 * D.sc),
-        d = Math.hypot(q[0] - P[0], q[1] - g.LB.y, q[2] - P[1]);
-      if (d < bd) {
-        bd = d;
-        bt = t;
+    // l'heure où le morceau du corps à « decal » mètres de la nuque passe au plus près du joueur
+    window.__approche = decal => {
+      let bt = 0,
+        bd = 1e9;
+      for (let t = 0; t < D.per; t += 0.1) {
+        const q = g.drgPt(g.drgArc(t) + decal),
+          d = Math.hypot(q[0] - g.LB.x, q[1] - g.LB.y, q[2] - g.LB.z);
+        if (d < bd) {
+          bd = d;
+          bt = t;
+        }
       }
-    }
-    window.__drgT = bt;
-    g.drgTick();
+      window.__drgT = bt;
+      g.drgTick();
+      return bd;
+    };
+    const bd = window.__approche(-7 * 0.95 * D.sc), // l'anneau 8 (la boule n° 4)
+      bt = window.__drgT;
     g.setWeap('pistolet');
     g.lobTool('arme');
     const C = g.drgCibles();
@@ -229,7 +259,7 @@ const SHOT = !!process.env.SHOT,
   });
   await W(400); // une image : les cylindres se posent sur le corps tel qu'il est
   await G(() => __g().drgTick());
-  ok('neuf cylindres de touche (la tête puis huit sur le corps)', dessous.n === 9 && dessous.tete, dessous);
+  ok('neuf boules de touche (la tête puis huit sur le corps)', dessous.n === 9 && dessous.tete, dessous);
   ok(
     'il n’est pas dans les cibles au sol (les zones et les passifs ne le touchent pas)',
     dessous.sol === 0,
@@ -262,7 +292,9 @@ const SHOT = !!process.env.SHOT,
   };
   const t1 = await tire(4);
   ok(
-    'un tir dans le corps, à ' + t1.d + ' m : il est touché, un X (pas rouge), un chiffre',
+    'un tir dans le corps, à ' +
+      t1.d +
+      ' m (les tirs portent à 153 m contre lui) : il est touché, un X (pas rouge), un chiffre',
     t1.coups >= 1 && t1.tc.length === 1 && !t1.tc[0].tue && !t1.tc[0].tete && t1.dg.length === 1 && t1.dg[0].n > 0,
     t1
   );
@@ -279,9 +311,12 @@ const SHOT = !!process.env.SHOT,
     );
   }
   await purge();
+  await G(() => window.__approche(1.7 * __g().DRG.sc)); // la tête au plus près
+  await W(400);
+  await G(() => __g().drgTick());
   const t2 = await tire(0);
   ok(
-    'un tir dans la tête : compté comme un tir dans la tête (chiffre orange, plus fort)',
+    'un tir dans la tête, à ' + t2.d + ' m : compté comme un tir dans la tête (chiffre orange, plus fort)',
     t2.coups >= 1 &&
       t2.tc.length === 1 &&
       !!t2.tc[0].tete &&
@@ -354,11 +389,11 @@ const SHOT = !!process.env.SHOT,
   );
 
   if (SHOT) {
-    // trois vues : au-dessus du village, dans la vrille, en rase-mottes
+    // trois vues depuis le village : sa tête au-dessus du milieu, au plus haut (le départ de la boucle), au plus bas (de l'autre côté de l'île)
     for (const [n, cherche] of [
-      ['village', q => Math.hypot(q[0] - 5, q[2])],
-      ['vrille', q => Math.hypot(q[0], q[2] + 88) - q[1] * 0.3],
-      ['bas', q => q[1]]
+      ['milieu', q => Math.hypot(q[0], q[2])],
+      ['haut', q => -q[1]],
+      ['large', q => q[1]]
     ]) {
       await G(src => {
         const g = __g(),
@@ -378,7 +413,7 @@ const SHOT = !!process.env.SHOT,
         g.LB.x = 20;
         g.LB.z = 14;
         g.LB.y = g.hAt(20, 14);
-        const c = g.drgPt(D.s - 10),
+        const c = g.drgPt(D.s - 3 * D.sc),
           v = [c[0] - g.LB.x, c[1] - g.LB.eye - g.LB.y, c[2] - g.LB.z],
           l = Math.hypot(v[0], v[1], v[2]);
         g.LB.yaw = Math.atan2(-v[0], -v[2]);

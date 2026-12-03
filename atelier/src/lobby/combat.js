@@ -406,7 +406,8 @@ function cbRay(o, d, R, cibles) {
   const hits = [];
   for (const g of cibles || []) {
     const t = cbCible(o, d, g);
-    if (t >= 0 && t < tb) hits.push({ t, g });
+    // (V17.6) le dragon est un colosse qui passe haut : si rien n'arrête le tir, il porte DRG.portee fois plus loin contre lui
+    if (t >= 0 && t < (g.k === 'dra' && kind === 'vide' ? R * DRG.portee : tb)) hits.push({ t, g });
   }
   hits.sort((a, b) => a.t - b.t);
   return { t: tb, kind, hits };
@@ -490,7 +491,8 @@ function cbHurt(g, dmg, el, o) {
 function cbTouche(g, dmg, o) {
   // un mannequin : au-dessus de sa plaque « dégâts sur 5 s » (centre 2,75 m, haute de 1,03 m, cbManMake), pour qu'elle ne cache pas le chiffre
   const T = ath.taille(),
-    P = lobProj(g.x, g.y + (g.k === 'man' ? 3.35 : g.h + 0.1), g.z, T.w, T.h);
+    I = g.k === 'dra' ? drgImpact(g) : null, // (V17.6) le dragon : le chiffre là où le tir arrive
+    P = I ? lobProj(I[0], I[1], I[2], T.w, T.h) : lobProj(g.x, g.y + (g.k === 'man' ? 3.35 : g.h + 0.1), g.z, T.w, T.h);
   if (!P.derriere) ath.degats(P.sx, P.sy, dmg, { cle: g.k + g.id, sorte: o.tete ? 'tete' : 'normal', crit: !!o.crit });
   const G = CB.grp;
   if (G) {

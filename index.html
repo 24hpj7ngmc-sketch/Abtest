@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V17.5</title>
+<title>Abtest. V17.6</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -29406,7 +29406,7 @@ kind = 'obs';
 const hits = [];
 for (const g of cibles || []) {
 const t = cbCible(o, d, g);
-if (t >= 0 && t < tb) hits.push({ t, g });
+if (t >= 0 && t < (g.k === 'dra' && kind === 'vide' ? R * DRG.portee : tb)) hits.push({ t, g });
 }
 hits.sort((a, b) => a.t - b.t);
 return { t: tb, kind, hits };
@@ -29479,7 +29479,8 @@ cbTouche(g, dmg, o);
 }
 function cbTouche(g, dmg, o) {
 const T = ath.taille(),
-P = lobProj(g.x, g.y + (g.k === 'man' ? 3.35 : g.h + 0.1), g.z, T.w, T.h);
+I = g.k === 'dra' ? drgImpact(g) : null,
+P = I ? lobProj(I[0], I[1], I[2], T.w, T.h) : lobProj(g.x, g.y + (g.k === 'man' ? 3.35 : g.h + 0.1), g.z, T.w, T.h);
 if (!P.derriere) ath.degats(P.sx, P.sy, dmg, { cle: g.k + g.id, sorte: o.tete ? 'tete' : 'normal', crit: !!o.crit });
 const G = CB.grp;
 if (G) {
@@ -30679,9 +30680,12 @@ delete CB.seen[peer];
 }
 const DRG = {
 g: null,
-sc: 2,
-v: 14,
-vague: 0.45,
+sc: 40,
+v: 60,
+vague: 0.35,
+bat: 0.35,
+R: 300,
+portee: 3,
 ri: 0,
 P: null,
 T: null,
@@ -30695,63 +30699,39 @@ nb: 0
 };
 const drgOn = () => !window.__nodragon;
 function drgSol(x, z) {
+if (Math.hypot(x, z) > RI + 30) return 0;
 let h = hAt(x, z);
-for (let i = 0; i < 4; i++) h = Math.max(h, hAt(x + (i < 2 ? (i ? 6 : -6) : 0), z + (i < 2 ? 0 : i > 2 ? 6 : -6)));
+for (let i = 0; i < 12; i++) {
+const a = i * 0.5236,
+r = i % 2 ? 30 : 15;
+h = Math.max(h, hAt(x + Math.cos(a) * r, z + Math.sin(a) * r));
+}
 return h;
 }
-function drgBalises() {
-const zc = -88,
-pol = (a, r) => [Math.sin((a * Math.PI) / 180) * r, Math.cos((a * Math.PI) / 180) * r],
-B = [
-[-152, 84, 40],
-[-135, 80, 34],
-[-112, 82, 22],
-[-92, 84, 14],
-[-72, 84, 13],
-[-52, 82, 24],
-[-30, 78, 40],
-[-5, 76, 48],
-[18, 56, 46]
-].map(q => {
-const c = pol(q[0], q[1]);
-return [c[0], drgSol(c[0], c[1]) + q[2], c[1]];
-});
-for (const q of [
-[8, 42, 28],
-[5, 42, 0],
-[9, 42, -26],
-[12.5, 40, -48],
-[14.5, 38, -62],
-[15, 36, -75]
-])
-B.push([q[0], drgSol(q[0], q[2]) + q[1], q[2]]);
-let sol = 0;
-for (let i = 0; i < 12; i++) sol = Math.max(sol, drgSol(15 * Math.cos(i * 0.5236), zc - 15 * Math.sin(i * 0.5236)));
-for (let i = 0; i <= 15; i++) {
-const b = (i * 30 * Math.PI) / 180;
-B.push([15 * Math.cos(b), sol + 36 + i * 1.7, zc - 15 * Math.sin(b)]);
-}
-B.push([-9, sol + 61, zc - 13.5], [-22, sol + 56, zc - 5]);
-return B;
+function drgBas(x, z) {
+return Math.hypot(x, z) > RI + 30 ? 70 : drgSol(x, z) + 95;
 }
 function drgChemin() {
-const B = drgBalises(),
-nb = B.length,
-cr = (a, b, c, d, u) =>
-0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u),
-D = [];
-for (let i = 0; i < nb; i++) {
-const a = B[(i + nb - 1) % nb],
-b = B[i],
-c = B[(i + 1) % nb],
-d = B[(i + 2) % nb];
-for (let j = 0; j < 24; j++) {
-const u = j / 24;
-D.push([cr(a[0], b[0], c[0], d[0], u), cr(a[1], b[1], c[1], d[1], u), cr(a[2], b[2], c[2], d[2], u)]);
+const R = DRG.R,
+aT = (-120 * Math.PI) / 180,
+D = [],
+haut = 220,
+milieu = drgBas(0, 0) + 2;
+for (let i = 0, n = Math.round((2 * Math.PI * R) / 4); i < n; i++) {
+const u = (i / n) * 2 * Math.PI,
+a = aT + u;
+D.push([Math.sin(a) * R, 150 + 70 * Math.cos(u) + 14 * Math.sin(3 * u) * Math.sin(u / 2), Math.cos(a) * R]);
 }
+for (let i = 0, n = Math.round((Math.PI * R) / 4); i < n; i++) {
+const u = (i / n) * 2 * Math.PI,
+a = aT + u;
+D.push([
+(Math.sin(aT) + Math.sin(a)) * R * 0.5,
+milieu + (haut - milieu) * (0.5 + 0.5 * Math.cos(u)),
+(Math.cos(aT) + Math.cos(a)) * R * 0.5
+]);
 }
 const N = D.length,
-bas = (q, m) => drgSol(q[0], q[2]) + (Math.hypot(q[0], q[2]) < 76 ? 38 : 11) - m,
 lisse = w => {
 const Y = D.map(q => q[1]);
 for (let i = 0; i < N; i++) {
@@ -30760,10 +30740,10 @@ for (let j = -w; j <= w; j++) t += Y[(i + j + N) % N];
 D[i][1] = t / (2 * w + 1);
 }
 };
-for (const q of D) q[1] = Math.max(q[1], bas(q, 0));
-lisse(7);
-for (const q of D) q[1] = Math.max(q[1], bas(q, 2));
-lisse(3);
+for (const q of D) q[1] = Math.max(q[1], drgBas(q[0], q[2]));
+lisse(12);
+for (const q of D) q[1] = Math.max(q[1], drgBas(q[0], q[2]) - 3);
+lisse(5);
 const cum = [0];
 for (let i = 0; i < D.length; i++) {
 const p = D[i],
@@ -30849,7 +30829,7 @@ l = 0.95 * DRG.sc,
 nd = g.userData.nodes,
 fr = Math.max(0, 1 - (performance.now() - DRG.fr) / 450);
 g.visible = true;
-K.pose(g, (now % 3600) * 1.33, 0, 1 + 0.7 * fr);
+K.pose(g, (now % 3600) * DRG.bat, 0, 1 + 0.7 * fr);
 const p = drgPt(s),
 R0 = drgRep(s + 2 * DRG.sc);
 g.position.set(p[0], p[1], p[2]);
@@ -30872,20 +30852,28 @@ A = B;
 const C = DRG.cib;
 C.length = 0;
 const t = drgPt(s + 1.7 * DRG.sc),
-rt = 1.3 * DRG.sc;
+rt = DRG.sc;
 C.push({ k: 'dra', ref: DRG, id: '', x: t[0], y: t[1] - rt, z: t[2], r: rt, h: 2 * rt, tete: 0.01 });
 for (let k = 2; k <= 16; k += 2) {
 const q = nd['anneau' + k],
 e = q && q.matrixWorld && q.matrixWorld.elements,
 vu = e && e[15] === 1 && Math.hypot(e[12] - p[0], e[13] - p[1], e[14] - p[2]) < 20 * DRG.sc,
 c = vu ? [e[12], e[13], e[14]] : drgPt(s - (k - 1) * l),
-r = (1.15 - 0.025 * k) * DRG.sc;
+r = (0.95 - 0.035 * k) * DRG.sc;
 C.push({ k: 'dra', ref: DRG, id: '', x: c[0], y: c[1] - r, z: c[2], r, h: 2 * r, tete: 0 });
 }
 }
 const drgCibles = () => (drgOn() && DRG.g ? DRG.cib : []);
+function drgImpact(g) {
+const e = cbEye(),
+c = [g.x, g.y + g.r, g.z],
+v = [e[0] - c[0], e[1] - c[1], e[2] - c[2]],
+f = Math.min(1, (g.r * 0.9) / (Math.hypot(v[0], v[1], v[2]) || 1));
+return [c[0] + v[0] * f, c[1] + v[1] * f, c[2] + v[2] * f];
+}
 function drgHurt(g, dmg, el, o) {
-cbBurst(g.x, g.y + g.h * 0.5, g.z, el, o && o.crit ? 8 : 5, 0.9);
+const p = drgImpact(g);
+cbBurst(p[0], p[1], p[2], el, o && o.crit ? 14 : 9, 1.6);
 DRG.fr = performance.now();
 DRG.nb++;
 }
@@ -31334,7 +31322,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V17.5', secret: devSecret }
+version: { texte: 'V17.6', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
