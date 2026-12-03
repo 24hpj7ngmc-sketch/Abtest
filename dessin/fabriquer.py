@@ -313,6 +313,32 @@ def propositions(page):
     return h + '<script>const PROPOS=Object.keys(MODELS).filter(k=>MODELS[k]!==MODELS_JEU[k]);'
 
 
+def lot(page, cat, gfx, dossier_kit):
+    # le lot d'une île pour « Tout » (étape 5, 03/12, src/js/12-lots.js) : ses modèles (et ses propositions) et son catalogue, dans une seule
+    # fonction (ses const ne heurtent ni ceux de la page qui le charge, ni ceux des autres îles) ; le kit K n'y est pas : les trois îles ont le
+    # même (vérifié ici), celui de la page sert. La page l'ajoute par un <script src="lots/…js"> du même dossier quand elle montre « Tout ».
+    kit = kit_de(dossier_kit)
+    g = gfx()
+    assert g.startswith(kit) and kit == kit_de(A), 'le kit de ' + page + ' n\'est plus celui de l\'Île céleste : « Tout » ne peut pas charger son lot'
+    corps = g[len(kit):]
+    h = '(()=>{\n' + corps + '\nconst MODELS_JEU=Object.assign({},MODELS);const PROPOS_ERR=[];\n'
+    for f in sorted(glob.glob(os.path.join(ICI, 'modeles', DOSSIER_PROPOS[page], '*.js'))):
+        nom = os.path.relpath(f, ICI).replace(os.sep, '/')
+        h += 'try{(()=>{\n' + strip(lire(f)).strip() + '\n})();}catch(e){PROPOS_ERR.push(' + json.dumps(nom) + "+' : '+e.message);}\n"
+    c = cat()
+    for gr in c['groupes']:
+        for it in gr['items']:
+            if it.get('tpl'):
+                it.pop('k', None)
+    h += 'const PROPOS=Object.keys(MODELS).filter(k=>MODELS[k]!==MODELS_JEU[k]);\n'
+    h += '(window.LOTS=window.LOTS||{})[' + json.dumps(page) + ']={MODELS,MODELS_JEU,PROPOS,PROPOS_ERR,CAT:' + json.dumps(c, ensure_ascii=False, separators=(',', ':')) + '};\n})();\n'
+    os.makedirs(os.path.join(ICI, 'lots'), exist_ok=True)
+    f = os.path.join(ICI, 'lots', page.replace('.html', '.js'))
+    with open(f, 'w', encoding='utf-8') as o:
+        o.write(h)
+    print('lots/%s : %d octets · les modèles de %s pour « Tout »' % (os.path.basename(f), len(h.encode('utf-8')), page))
+
+
 def onglets(actif):
     h = ''
     for f, _, _, nom in PAGES:
@@ -375,6 +401,8 @@ def main():
             o.write(h)
         n = sum(len(x['items']) for x in c['groupes'])
         print('%s : %d octets · %d entrées dans %d groupes' % (f, len(h.encode('utf-8')), n, len(c['groupes'])))
+    for (f, cat, gfx, _nom), dk in zip(PAGES, (A, DT, IL)):
+        lot(f, cat, gfx, dk)
     if ret:
         print('retouches envoyées : ' + ', '.join('%s (%d)' % (k, len(v['variantes'])) for k, v in sorted(ret.items())))
     planche()
