@@ -119,12 +119,12 @@ module.exports = async function testPlanche(chromium, args, note) {
       if (vu !== ouvert) await tape('#bPanel');
     };
 
-    // 1. l'Atelier : le bouton « Dessiner » de la barre du haut ouvre Planche
+    // 1. l'Atelier : le segment « 2D » de l'en-tête (le même que celui de l'accueil depuis l'étape 3 du 03/12) ouvre Planche
     await p.goto(base + 'index.html');
     await p.waitForFunction(() => window.VIS && window.VIS.info);
-    const bd = await p.locator('#bdessin').boundingBox();
-    v('bouton « Dessiner » dans la barre du haut de l’Atelier', bd && bd.height >= 43.5 && bd.width >= 32, JSON.stringify(bd));
-    await tape('#bdessin');
+    const bd = await p.locator('#a2d').boundingBox();
+    v('segment « 2D » dans l’en-tête de la page 3D', bd && bd.height >= 43.5 && bd.width >= 44, JSON.stringify(bd));
+    await tape('#a2d');
     const ouvert = await attendre(() => window.PLANCHE && window.PLANCHE.pret);
     v('« Dessiner » ouvre Planche', ouvert && /\/planche\.html\?de=index\.html$/.test(p.url()), p.url());
     if (!ouvert) {

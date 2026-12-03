@@ -95,7 +95,7 @@ module.exports = async function testRetouche(chromium, args, note) {
     await entrerParPlus();
     let e = await et();
     v('« Retoucher ce modèle » ouvre le mode Retoucher', e.on && (await p.evaluate(() => document.body.classList.contains('retouche'))));
-    v('ses barres remplacent celles de la visionneuse', await p.evaluate(() => getComputedStyle(document.querySelector('#edhaut')).display === 'flex' && getComputedStyle(document.querySelector('#haut')).display === 'none' && getComputedStyle(document.querySelector('#bas')).display === 'none'));
+    v('ses barres remplacent celles de la visionneuse', await p.evaluate(() => getComputedStyle(document.querySelector('#edhaut')).display === 'flex' && getComputedStyle(document.querySelector('#ahaut')).display === 'none' && getComputedStyle(document.querySelector('#bas')).display === 'none' && getComputedStyle(document.querySelector('#p3')).display === 'none'));
     const ck = await p.evaluate(() => window.VIS.retouche.verifCuisson());
     v('la cuisson recopiée donne exactement K.bake (Roc)', ck.ok, JSON.stringify(ck));
     const vis = await p.evaluate(() => window.VIS.retouche.visibles());
@@ -217,9 +217,9 @@ module.exports = async function testRetouche(chromium, args, note) {
       v('puis le lien de la page d’envoi de GitHub (dessin/retouches)', (await p.getAttribute('#edlien', 'href')) === lien);
       await tape('#edsferme');
       await tape('#edfini');
-      v('Fini ramène à la visionneuse', !(await et()).on && (await p.evaluate(() => getComputedStyle(document.querySelector('#haut')).display !== 'none')));
+      v('Fini ramène à la visionneuse', !(await et()).on && (await p.evaluate(() => getComputedStyle(document.querySelector('#ahaut')).display !== 'none' && getComputedStyle(document.querySelector('#p3')).display !== 'none')));
       let info = await p.evaluate(() => window.VIS.info);
-      v('le modèle est montré retouché (🛠 devant le nom)', info.retouche === 'local' && (await p.textContent('#nom')).startsWith('🛠'), info.retouche);
+      v('le modèle est montré retouché (l’icône « Retouché » devant le nom)', info.retouche === 'local' && (await p.locator('#v3ori [data-retouche]').count()) === 1, info.retouche);
       await p.reload();
       await p.waitForFunction(() => window.VIS && window.VIS.info);
       info = await p.evaluate(() => window.VIS.info);
@@ -235,10 +235,10 @@ module.exports = async function testRetouche(chromium, args, note) {
           for (const k in vieux) vieux[k].empreinte = '00000000';
           window.VIS.retouche.depot({ [d.cle]: { cle: d.cle, variantes: vieux } });
           window.VIS.afficher('hero.roc', { recentrer: false });
-          return [a, window.VIS.info.retouche, document.querySelector('#nom').textContent];
+          return [a, window.VIS.info.retouche, document.querySelectorAll('#v3ori [data-retouche]').length];
         }, envoye);
         v('celles du dépôt se voient dans l’Atelier', r[0] === 'depot', r[0]);
-        v('si le modèle a changé, elles ne s’appliquent plus', r[1] === 'ancien' && !r[2].startsWith('🛠'), r.join(' | '));
+        v('si le modèle a changé, elles ne s’appliquent plus', r[1] === 'ancien' && r[2] === 0, r.join(' | '));
         await p.evaluate(() => window.VIS.retouche.depot({}));
       }
       // un bâtiment : une retouche vise un niveau

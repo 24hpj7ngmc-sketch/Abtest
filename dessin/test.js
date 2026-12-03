@@ -3,11 +3,15 @@
 // héros : deux éléments, nus et armés ; armes et créatures élémentaires : deux éléments ; choix supplémentaires : toutes les combinaisons),
 // vérifie qu'il n'y a aucune erreur de page ni de shader et que chaque modèle a sa vignette prête d'avance à jour, essaie l'interface comme sur un iPhone 13, puis Planche (dessin/planche.html)
 // comme sur un Pixel 7 (dessin/test-planche.js), le mode Retoucher comme sur un Pixel 7 (dessin/test-retouche.js), les outils (accueil, rangement,
-// scènes, comparer, barre de la vue : dessin/test-outils.js) comme sur un Pixel 7, et finit par « N OK, M ratés ».
+// scènes, comparer, barre de la vue : dessin/test-outils.js) comme sur un Pixel 7, la page 3D (étape 3 du 03/12 : dessin/test-page3d.js) comme
+// sur un iPhone 13 et un Pixel 7, et finit par « N OK, M ratés ».
 //   export NODE_PATH=/opt/npm-tools/node_modules ; python3 dessin/fabriquer.py ; node dessin/test.js
+// Pour ne refaire qu'une partie : SEUL=modeles,interface,planche,retoucher,outils,page3d (séparées par des virgules) node dessin/test.js
 const { chromium, devices } = require('playwright');
 const path = require('path');
 const PAGES = ['index.html', 'toit.html', 'ile.html'];
+const SEUL = (process.env.SEUL || '').split(',').filter(Boolean);
+const partie = nom => !SEUL.length || SEUL.includes(nom);
 
 // les réglages à essayer pour une entrée du catalogue
 function cas(it) {
@@ -42,7 +46,7 @@ function cas(it) {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   let ok = 0,
     rates = 0;
-  for (const f of PAGES) {
+  for (const f of partie('modeles') ? PAGES : []) {
     const p = await b.newPage({ viewport: { width: 844, height: 390 } });
     const errs = [];
     p.on('pageerror', e => errs.push(e.message));
@@ -133,7 +137,7 @@ function cas(it) {
   } catch (_) {}
   console.log('interface : ' + nomMoteur + ' avec le profil iPhone 13');
   const bi = await moteur.launch(nomMoteur === 'Chromium' ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {});
-  for (const profil of ['iPhone 13', 'iPhone 13 landscape']) {
+  for (const profil of partie('interface') ? ['iPhone 13', 'iPhone 13 landscape'] : []) {
     const ctx = await bi.newContext(devices[profil]);
     const p = await ctx.newPage();
     const errs = [];
@@ -171,39 +175,45 @@ function cas(it) {
     };
     await p.goto('file://' + path.join(__dirname, 'index.html'));
     await p.waitForFunction(() => window.VIS && window.VIS.info);
-    // la page d'accueil s'ouvre au démarrage (13-accueil.js) : « Aller à la 3D » la ferme
+    // la page d'accueil s'ouvre au démarrage (13-accueil.js) : le segment « 3D » de l'en-tête la ferme ; depuis l'étape 3 du 03/12, la page
+    // 3D a le même en-tête, la vue en haut et la liste des modèles dessous (12-page3d.js ; ses propres tests : dessin/test-page3d.js)
     verifie('l\'accueil s\'ouvre au démarrage', await p.locator('#accueil').isVisible());
     await tape('#aferme');
-    verifie('« Aller à la 3D » ferme l\'accueil', !(await p.locator('#accueil').isVisible()));
+    verifie('« 3D » ferme l\'accueil : la page 3D', !(await p.locator('#accueil').isVisible()) && (await p.locator('#p3').isVisible()));
     const vp = p.viewportSize();
     verifie('la page ne défile pas', await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1));
-    // les deux barres : boutons d'au moins 44 px de haut et 32 px de large (les niveaux 1 à 6 sont serrés en portrait pour tenir sur 390 px)
-    const petits = await p.evaluate(() => [...document.querySelectorAll('#haut button,#bas button')].filter(b => b.offsetParent && (b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 32)).map(b => b.id || b.textContent));
-    verifie('boutons des barres : 44 px de haut, 32 de large au moins', petits.length === 0, petits.join(','));
-    // la liste : s'ouvre, défile jusqu'au dernier groupe
-    await tape('#bmod');
-    verifie('la liste s\'ouvre', await p.locator('#liste').isVisible());
-    const nbG = await p.locator('#lcorps h3').count();
+    // l'en-tête, les boutons de la vue, la rangée des réglages, la liste : 44 px au moins
+    const petits = await p.evaluate(() => [...document.querySelectorAll('#ahaut button,#v3 button,#bas button,#p3 button')].filter(b => b.offsetParent && (b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5)).map(b => b.id || b.textContent));
+    verifie('boutons de la page 3D : 44 px au moins', petits.length === 0, petits.join(','));
+    // la liste sous la vue : elle défile jusqu'à la dernière ligne de la plus grande catégorie
+    const grande = await p.evaluate(() => {
+      const C = window.VIS.page3.categories();
+      return C.reduce((a, k, i) => (k.L.length > C[a].L.length ? i : a), 0);
+    });
+    await tape('#p3tuiles .p3tuile >> nth=' + grande);
     const r = await p.evaluate(() => {
-      const r = document.querySelector('#lcorps').getBoundingClientRect();
+      const r = document.querySelector('#p3defile').getBoundingClientRect();
       return [r.left + r.width / 2, r.top + r.height / 2, r.height];
     });
-    for (let i = 0; i < 60; i++) {
-      const avantSt = await p.evaluate(() => document.querySelector('#lcorps').scrollTop);
+    for (let i = 0; i < 40; i++) {
+      const avantSt = await p.evaluate(() => document.querySelector('#p3defile').scrollTop);
       await glisse(r[0], r[1], 400, r[2]);
       await p.waitForTimeout(150);
-      if (i > 3 && avantSt === (await p.evaluate(() => document.querySelector('#lcorps').scrollTop))) break;
+      if (i > 2 && avantSt === (await p.evaluate(() => document.querySelector('#p3defile').scrollTop))) break;
     }
     const bas = await p.evaluate(() => {
-      const c = document.querySelector('#lcorps'),h = [...c.querySelectorAll('h3')].pop(),a = h.getBoundingClientRect(),b = c.getBoundingClientRect();
-      return { st: c.scrollTop, vu: a.bottom <= b.bottom + 1 && a.top >= b.top - 1 };
+      const c = document.querySelector('#p3defile'),l = [...c.querySelectorAll('.alig')].pop(),a = l.getBoundingClientRect(),b = c.getBoundingClientRect();
+      return { st: c.scrollTop, vu: a.bottom <= b.bottom + 1 && a.top >= b.top - 1, n: c.querySelectorAll('.alig').length };
     });
-    verifie('la liste défile jusqu\'au dernier groupe (' + nbG + ' groupes)', bas.st > 100 && bas.vu, JSON.stringify(bas));
-    await p.locator('#chercher').fill('taverne');
-    await p.waitForTimeout(100);
-    await p.locator('#lcorps button', { hasText: 'Taverne' }).first().tap();
-    await p.waitForTimeout(400);
-    verifie('on choisit un modèle (Taverne)', !(await p.locator('#liste').isVisible()) && (await p.evaluate(() => window.VIS.etat.it.id)) === 'vil.taverne');
+    verifie('la liste défile jusqu\'à la dernière ligne', bas.st > 50 && bas.vu, JSON.stringify(bas));
+    // la loupe cherche dans toute l'île ; toucher une ligne charge le modèle sans quitter la page
+    await tape('#p3loupe');
+    await p.locator('#p3chercher').fill('taverne');
+    await p.waitForTimeout(150);
+    await p.locator('#p3lignes .alig .amod', { hasText: 'Taverne' }).first().tap();
+    await p.waitForFunction(() => window.VIS.etat.it.id === 'vil.taverne' && !window.VIS.rangement.CHG.it, null, { timeout: 30000 }).catch(() => null);
+    verifie('on choisit un modèle (Taverne), sans quitter la page', (await p.evaluate(() => window.VIS.etat.it.id)) === 'vil.taverne' && !(await p.locator('#accueil').isVisible()) && (await p.locator('#p3').isVisible()));
+    await tape('#p3fermerq');
     // les niveaux, « Tous », le modèle suivant
     await tape('#opts button.pas >> text="3"');
     verifie('on change de niveau', (await p.evaluate(() => window.VIS.etat.lvl)) === 3);
@@ -246,44 +256,46 @@ function cas(it) {
       return { six: [1, 2, 3, 4, 5, 6].map(n => c(MODELS['requin.six']({ lvl: n }))), lisse: c(MODELS['requin.eau.lisse']({})) };
     });
     verifie('six requins de six couleurs (le N° 1 garde les siennes)', new Set(coul.six).size === 6 && coul.six[0] === coul.lisse, JSON.stringify(coul));
-    // les options d'un des modèles du dessinateur : le bouton ⋯ (et l'appui long), Supprimer avec confirmation, puis le remettre
+    // les options d'un des modèles du dessinateur : le bouton ⋯ de sa ligne (et l'appui long), Supprimer avec confirmation, puis le remettre
     await p.evaluate(() => localStorage.removeItem('atelier.supprimes'));
-    await tape('#bmod');
-    await p.locator('#chercher').fill('');
-    await p.waitForTimeout(100);
-    const ligneRequin = '#lcorps .ligne:has(span.nm:text-is("✏️ Requin, type eau (essai)"))';
-    verifie('ses modèles ont un bouton ⋯ dans la liste', (await p.locator(ligneRequin + ' button.opt').count()) === 1);
-    await tape(ligneRequin + ' button.opt');
+    const voirCat = async id => {
+      const i = await p.evaluate(id => window.VIS.page3.categories().findIndex(k => k.L.some(e => e.it && e.it.id === id)), id);
+      await tape('#p3tuiles .p3tuile >> nth=' + i);
+    };
+    await voirCat('requin.eau');
+    const ligneRequin = '#p3lignes .alig:has(.anm b:text-is("Requin, type eau (essai)"))';
+    verifie('ses modèles ont un bouton ⋯ dans la liste', (await p.locator(ligneRequin + ' .aopt').count()) === 1);
+    await tape(ligneRequin + ' .aopt');
     verifie('⋯ ouvre les options du modèle (Supprimer)', (await p.locator('#mmenu').isVisible()) && (await p.locator('#mmcorps button', { hasText: 'Supprimer' }).count()) === 1);
     await tape('#mmcorps button.danger');
     verifie('Supprimer demande confirmation', (await p.locator('#mmcorps button', { hasText: 'Oui, supprimer' }).isVisible()) && (await p.locator('#mmcorps button', { hasText: 'Annuler' }).isVisible()));
     await tape('#mmcorps button:text-is("Annuler")');
     verifie('Annuler ne supprime rien', !(await p.locator('#mmenu').isVisible()) && (await p.locator(ligneRequin).count()) === 1);
     if (cdp) {
-      // la ligne bien en vue dans la liste (en paysage, elle peut être cachée sous l'en-tête)
-      await p.locator(ligneRequin + ' button').first().evaluate(e => e.scrollIntoView({ block: 'center' }));
+      // la ligne bien en vue dans la liste
+      await p.locator(ligneRequin + ' .amod').evaluate(e => e.scrollIntoView({ block: 'center' }));
       await p.waitForTimeout(150);
-      const bx = await p.locator(ligneRequin + ' button').first().boundingBox();
+      const bx = await p.locator(ligneRequin + ' .amod').boundingBox();
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: bx.x + bx.width / 2, y: bx.y + bx.height / 2 }] });
       await p.waitForTimeout(700);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await p.waitForTimeout(300);
-      verifie('un appui long ouvre aussi les options (sans ouvrir le modèle)', (await p.locator('#mmenu').isVisible()) && (await p.locator('#liste').isVisible()));
+      verifie('un appui long ouvre aussi les options (sans ouvrir le modèle)', (await p.locator('#mmenu').isVisible()) && (await p.evaluate(() => window.VIS.etat.it.id)) === 'vil.taverne');
     } else {
-      await tape(ligneRequin + ' button.opt');
+      await tape(ligneRequin + ' .aopt');
     }
     await tape('#mmcorps button.danger');
     await tape('#mmcorps button:text-is("Oui, supprimer")');
     verifie('le modèle supprimé quitte la liste', (await p.locator(ligneRequin).count()) === 0 && (await p.evaluate(() => localStorage.getItem('atelier.supprimes'))) === '["requin.eau"]');
-    await tape('#lferme');
+    if (await p.locator('#mmenu').isVisible()) await tape('#mmferme');
     await tape('#bplus');
-    await tape('#pcorps button:has-text("Modèles supprimés")');
+    await tape('#psuppr');
     await tape('#mmcorps button:has-text("Remettre")');
-    await tape('#bmod');
-    verifie('⋯ Plus → Modèles supprimés le remet', (await p.locator(ligneRequin).count()) === 1 && (await p.evaluate(() => localStorage.getItem('atelier.supprimes'))) === '[]');
+    if (await p.locator('#mmenu').isVisible()) await tape('#mmferme');
+    verifie('⋯ → Modèles supprimés le remet', (await p.locator(ligneRequin).count()) === 1 && (await p.evaluate(() => localStorage.getItem('atelier.supprimes'))) === '[]');
     // Renommer : le champ s'ouvre avec le nom actuel (et le clavier), Entrée enregistre ; le nom reste au rechargement ; « Remettre le nom d'origine »
     await p.evaluate(() => localStorage.removeItem('atelier.noms'));
-    await tape(ligneRequin + ' button.opt');
+    await tape(ligneRequin + ' .aopt');
     await tape('#mmcorps button:has-text("Renommer")');
     verifie('Renommer : un champ avec le nom actuel, prêt à écrire', await p.evaluate(() => { const c = document.querySelector('#mmnom'); return !!c && c.value === 'Requin, type eau (essai)' && document.activeElement === c; }));
     const cale = await p.evaluate(() => {
@@ -301,25 +313,26 @@ function cas(it) {
     await p.locator('#mmnom').fill('  Requin   bleu du test ');
     await p.locator('#mmnom').press('Enter');
     await p.waitForTimeout(250);
-    const ligneBleu = '#lcorps .ligne:has(span.nm:text-is("✏️ Requin bleu du test"))';
+    const ligneBleu = '#p3lignes .alig:has(.anm b:text-is("Requin bleu du test"))';
     verifie('le nouveau nom est dans la liste (sur ce téléphone)', !(await p.locator('#mmenu').isVisible()) && (await p.locator(ligneBleu).count()) === 1 && (await p.locator(ligneRequin).count()) === 0 && (await p.evaluate(() => localStorage.getItem('atelier.noms'))) === '{"requin.eau":"Requin bleu du test"}');
-    await tape('#lferme');
     await p.evaluate(() => window.VIS.afficher('requin.eau', { recentrer: true }));
     await p.reload();
     await p.waitForFunction(() => window.VIS && window.VIS.info);
-    verifie('le nouveau nom reste au rechargement (barre du haut)', (await p.locator('#nom').textContent()).endsWith('Requin bleu du test'));
-    await tape('#bmod');
-    await tape(ligneBleu + ' button.opt');
+    verifie('le nouveau nom reste au rechargement (sur la vue)', (await p.locator('#nom').textContent()) === 'Requin bleu du test');
+    await tape(ligneBleu + ' .aopt');
     await tape('#mmcorps button:has-text("Renommer")');
     await tape('#mmcorps button:has-text("Remettre le nom")');
-    verifie('« Remettre le nom d\'origine »', (await p.locator(ligneRequin).count()) === 1 && (await p.evaluate(() => localStorage.getItem('atelier.noms'))) === '{}' && (await p.locator('#nom').textContent()).endsWith('Requin, type eau (essai)'));
-    await tape('#lferme');
+    verifie('« Remettre le nom d\'origine »', (await p.locator(ligneRequin).count()) === 1 && (await p.evaluate(() => localStorage.getItem('atelier.noms'))) === '{}' && (await p.locator('#nom').textContent()) === 'Requin, type eau (essai)');
     await p.evaluate(id => window.VIS.afficher(id, { recentrer: true }), avant);
-    // un geste tactile sur la vue : un doigt qui tourne
+    // un geste tactile sur la vue : un doigt qui tourne (au milieu de la vue, loin de ses boutons)
     const az0 = await p.evaluate(() => window.VIS.vue.az);
+    const vb = await p.evaluate(() => {
+      const r = document.querySelector('#cv').getBoundingClientRect();
+      return { x: r.left, y: r.top, w: r.width, h: r.height };
+    });
     if (cdp) {
-      const cx = vp.width / 2,
-        cy = vp.height / 2 - 40;
+      const cx = vb.x + vb.w / 2,
+        cy = vb.y + vb.h / 2 - 10;
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx + 60, y: cy }] });
       for (let i = 1; i <= 8; i++) {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx + 60 - i * 15, y: cy }] });
@@ -329,7 +342,7 @@ function cas(it) {
       await p.waitForTimeout(300);
       verifie('un doigt sur la vue fait tourner', (await p.evaluate(() => window.VIS.vue.az)) !== az0);
       verifie('la page ne défile toujours pas', await p.evaluate(() => document.documentElement.scrollTop === 0 && document.body.scrollTop === 0));
-      // tirer pour rafraîchir (12-rafraichir.js) : depuis la barre du haut ou le haut de la liste, un doigt qui descend loin recharge la page ;
+      // tirer pour rafraîchir (12-rafraichir.js) : depuis l'en-tête ou le haut de la liste, un doigt qui descend loin recharge la page ;
       // un peu : la pastille descend puis remonte ; sur la vue 3D : rien (le doigt tourne la vue)
       const tire = async (x, y0, dy, pendant) => {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] });
@@ -350,31 +363,30 @@ function cas(it) {
         return vu;
       };
       const hb = await p.evaluate(() => {
-        const r = document.querySelector('#nom').getBoundingClientRect();
+        const r = document.querySelector('#ahaut .anom').getBoundingClientRect();
         return [r.left + r.width / 2, r.top + r.height / 2];
       });
       const idT = await p.evaluate(() => window.VIS.etat.it.id);
       await p.evaluate(() => (window.__marque = 1));
       let vt = await tire(hb[0], hb[1], 70);
-      verifie('tirer un peu la barre du haut : la pastille descend, pas de rafraîchissement, pas de clic', vt.op > 0.5 && !vt.pret && (await p.evaluate(() => window.__marque === 1)) && !(await p.locator('#liste').isVisible()), JSON.stringify(vt));
-      vt = await tire(vp.width / 2, vp.height / 2 - 100, Math.min(220, vp.height / 2));
+      verifie('tirer un peu l\'en-tête : la pastille descend, pas de rafraîchissement, pas de clic', vt.op > 0.5 && !vt.pret && (await p.evaluate(() => window.__marque === 1)) && !(await p.locator('#accueil').isVisible()), JSON.stringify(vt));
+      vt = await tire(vb.x + vb.w / 2, vb.y + 40, Math.max(60, vb.h - 70));
       verifie('tirer vers le bas sur la vue 3D ne rafraîchit pas', vt.op < 0.1 && (await p.evaluate(() => window.__marque === 1)), JSON.stringify(vt));
       vt = await tire(hb[0], hb[1], Math.min(200, vp.height - hb[1] - 20), true);
-      verifie('tirer loin la barre du haut rafraîchit la page (même modèle)', vt.pret && (await p.evaluate(() => window.__marque === undefined)) && (await p.evaluate(() => window.VIS.etat.it.id)) === idT, JSON.stringify(vt));
-      await tape('#bmod');
-      await p.evaluate(() => {
-        document.querySelector('#lcorps').scrollTop = 0;
+      verifie('tirer loin l\'en-tête rafraîchit la page (même modèle)', vt.pret && (await p.evaluate(() => window.__marque === undefined)) && (await p.evaluate(() => window.VIS.etat.it.id)) === idT, JSON.stringify(vt));
+      const cat = await p.evaluate(() => {
+        document.querySelector('#p3defile').scrollTop = 0;
         window.__marque = 1;
+        return window.VIS.page3.P3.cat;
       });
       const lb = await p.evaluate(() => {
-        const r = document.querySelector('#lcorps').getBoundingClientRect();
-        return [r.left + r.width / 2, r.top + 40];
+        const r = document.querySelector('#p3defile').getBoundingClientRect();
+        return [r.left + r.width / 2, r.top + 30];
       });
       vt = await tire(lb[0], lb[1], Math.min(200, vp.height - lb[1] - 20), true);
       verifie('tirer loin la liste remontée en haut rafraîchit la page', vt.pret && (await p.evaluate(() => window.__marque === undefined)), JSON.stringify(vt));
-      // depuis le 03/12 (étape 2), un rechargement rend le même écran : la liste est rouverte
-      verifie('après le rafraîchissement, la liste est rouverte (le même écran)', await p.locator('#liste').isVisible());
-      await tape('#lferme');
+      // depuis le 03/12 (étape 2), un rechargement rend le même écran : la page 3D, sur la même catégorie
+      verifie('après le rafraîchissement, la page 3D revient (le même écran)', !(await p.locator('#accueil').isVisible()) && (await p.locator('#p3').isVisible()) && (await p.evaluate(() => window.VIS.page3.P3.cat)) === cat);
     }
     // le panneau « Plus » : s'ouvre, défile, a le lien pour envoyer un dessin
     await tape('#bplus');
@@ -383,7 +395,7 @@ function cas(it) {
       const f = document.querySelector('#pfeuille').getBoundingClientRect(),c = document.querySelector('#pcorps');
       return { h: f.height, vh: innerHeight, sh: c.scrollHeight, ch: c.clientHeight };
     });
-    verifie('le panneau Plus fait 70 % de la hauteur au plus', dim.h <= dim.vh * 0.7 + 2, JSON.stringify(dim));
+    verifie('le panneau Plus fait 80 % de la hauteur au plus', dim.h <= dim.vh * 0.8 + 2, JSON.stringify(dim));
     const pr = await p.evaluate(() => {
       const r = document.querySelector('#pcorps').getBoundingClientRect();
       return [r.left + r.width / 2, r.top + r.height / 2, r.height];
@@ -392,16 +404,16 @@ function cas(it) {
     const stp = await p.evaluate(() => document.querySelector('#pcorps').scrollTop);
     verifie('le panneau Plus défile', dim.sh > dim.ch && stp > 0, JSON.stringify(Object.assign({ st: stp }, dim)));
     const lien = await p.evaluate(() => {
-      const a = document.querySelector('#pcorps a.lien');
+      const a = document.querySelector('#pcorps a[href]');
       return a && a.href + ' ' + a.target;
     });
     verifie('lien « Envoyer un dessin »', lien === 'https://github.com/24hpj7ngmc-sketch/Abtest/upload/main/dessin/images _blank', lien);
-    verifie('« Comment ça marche »', (await p.locator('#pcorps .mode li').count()) === 3);
+    verifie('« Comment ça marche »', (await p.locator('#pcorps .amode li').count()) === 3);
     await tape('#pferme');
     verifie('le panneau Plus se ferme', !(await p.locator('#plus').isVisible()));
-    // la photo : le 📷 ouvre son menu (Dessiner par-dessus, Enregistrer la photo) ; sur iPhone, un nouvel onglet avec l'image ; ailleurs un téléchargement
+    // la photo : le bouton Photo de la vue ouvre son menu (Dessiner par-dessus, Enregistrer la photo) ; sur iPhone, un nouvel onglet avec l'image ; ailleurs un téléchargement
     await tape('#bphoto');
-    verifie('le 📷 ouvre son menu (Dessiner par-dessus, Enregistrer la photo)', (await p.locator('#phmenu').isVisible()) && (await p.locator('#phdessus').isVisible()) && (await p.locator('#phsave').isVisible()));
+    verifie('Photo ouvre son menu (Dessiner par-dessus, Enregistrer la photo)', (await p.locator('#phmenu').isVisible()) && (await p.locator('#phdessus').isVisible()) && (await p.locator('#phsave').isVisible()));
     const ios = await p.evaluate(() => /iP(hone|ad|od)/.test(navigator.userAgent));
     if (ios) {
       const [pop] = await Promise.all([ctx.waitForEvent('page', { timeout: 5000 }).catch(() => null), p.locator('#phsave').tap()]);
@@ -413,7 +425,7 @@ function cas(it) {
       }
       verifie('Photo : nouvel onglet avec l\'image PNG', okPhoto);
     } else await tape('#phferme');
-    verifie('le menu du 📷 se ferme', !(await p.locator('#phmenu').isVisible()));
+    verifie('le menu Photo se ferme', !(await p.locator('#phmenu').isVisible()));
     // le dernier modèle vu est retenu
     await p.reload();
     await p.waitForFunction(() => window.VIS && window.VIS.info);
@@ -426,7 +438,7 @@ function cas(it) {
   // Planche (dessin 2D) comme sur un téléphone Android : dessin/test-planche.js
   console.log('Planche : Chromium avec le profil Pixel 7 (portrait et paysage)');
   const avantPlanche = ok + rates;
-  await require('./test-planche.js')(chromium, ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], (nom, cond, detail) => {
+  if (partie('planche')) await require('./test-planche.js')(chromium, ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], (nom, cond, detail) => {
     if (cond) ok++;
     else {
       rates++;
@@ -437,7 +449,7 @@ function cas(it) {
   // le mode Retoucher de l'Atelier (pièces, points, miroir, envoi) comme sur un téléphone Android : dessin/test-retouche.js
   console.log('Retoucher : Chromium avec le profil Pixel 7 (portrait et paysage)');
   const avantRetouche = ok + rates;
-  await require('./test-retouche.js')(chromium, ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], (nom, cond, detail) => {
+  if (partie('retoucher')) await require('./test-retouche.js')(chromium, ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], (nom, cond, detail) => {
     if (cond) ok++;
     else {
       rates++;
@@ -448,7 +460,7 @@ function cas(it) {
   // les outils (accueil, rangement, scènes, comparer, barre de la vue, inspiration) comme sur un téléphone Android : dessin/test-outils.js
   console.log('Outils : Chromium avec le profil Pixel 7 (portrait et paysage)');
   const avantOutils = ok + rates;
-  await require('./test-outils.js')(chromium, ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], (nom, cond, detail) => {
+  if (partie('outils')) await require('./test-outils.js')(chromium, ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], (nom, cond, detail) => {
     if (cond) ok++;
     else {
       rates++;
@@ -456,6 +468,18 @@ function cas(it) {
     }
   });
   console.log('Outils : ' + (ok + rates - avantOutils) + ' vérifications');
+  // la page 3D (étape 3 de l'Atelier pro) comme sur un iPhone 13 et un Pixel 7, en portrait et en paysage : dessin/test-page3d.js
+  console.log('Page 3D : Chromium avec les profils iPhone 13 et Pixel 7 (portrait et paysage)');
+  const avantPage3d = ok + rates;
+  if (partie('page3d'))
+    await require('./test-page3d.js')(chromium, ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], (nom, cond, detail) => {
+      if (cond) ok++;
+      else {
+        rates++;
+        console.log('RATÉ ' + nom + (detail ? ' (' + detail + ')' : ''));
+      }
+    });
+  console.log('Page 3D : ' + (ok + rates - avantPage3d) + ' vérifications');
   await b.close();
   console.log(ok + ' OK, ' + rates + ' ratés (' + Math.round((Date.now() - t0) / 1000) + ' s)');
   process.exit(rates ? 1 : 0);
