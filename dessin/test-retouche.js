@@ -40,6 +40,8 @@ module.exports = async function testRetouche(chromium, args, note) {
     await ctx.addInitScript(() => {
       try {
         sessionStorage.setItem('atelier.accueil', 'vu');
+        // la vitrine de la page 3D ne tourne pas toute seule pendant les tests (étape 4)
+        localStorage.setItem('atelier.vitrine', 'fixe');
       } catch (_) {}
     });
     const p = await ctx.newPage();
@@ -83,7 +85,9 @@ module.exports = async function testRetouche(chromium, args, note) {
       await p.goto(base + page + '#' + hash);
       await p.waitForFunction(() => window.VIS && window.VIS.info);
     };
+    // depuis l'étape 4, le ⋯ de la vue est dans l'éditeur : « Ouvrir » d'abord
     const entrerParPlus = async () => {
+      if (!(await p.evaluate(() => document.body.classList.contains('editeur')))) await tape('#v3ouvrir');
       await tape('#bplus');
       await tape('#bretouche');
       await p.waitForTimeout(200);
@@ -217,7 +221,11 @@ module.exports = async function testRetouche(chromium, args, note) {
       v('puis le lien de la page d’envoi de GitHub (dessin/retouches)', (await p.getAttribute('#edlien', 'href')) === lien);
       await tape('#edsferme');
       await tape('#edfini');
-      v('Fini ramène à la visionneuse', !(await et()).on && (await p.evaluate(() => getComputedStyle(document.querySelector('#ahaut')).display !== 'none' && getComputedStyle(document.querySelector('#p3')).display !== 'none')));
+      // étape 4 : Fini ramène dans l'éditeur, « ‹ Terminé » à la page 3D
+      v('Fini ramène à l’éditeur', !(await et()).on && (await p.evaluate(() => document.body.classList.contains('editeur'))));
+      await tape('#v3termine');
+      await p.waitForTimeout(250);
+      v('« ‹ Terminé » ramène à la page 3D', await p.evaluate(() => getComputedStyle(document.querySelector('#ahaut')).display !== 'none' && getComputedStyle(document.querySelector('#p3')).display !== 'none'));
       let info = await p.evaluate(() => window.VIS.info);
       v('le modèle est montré retouché (l’icône « Retouché » devant le nom)', info.retouche === 'local' && (await p.locator('#v3ori [data-retouche]').count()) === 1, info.retouche);
       await p.reload();

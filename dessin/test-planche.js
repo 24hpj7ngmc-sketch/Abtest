@@ -38,6 +38,8 @@ module.exports = async function testPlanche(chromium, args, note) {
     await ctx.addInitScript(() => {
       try {
         sessionStorage.setItem('atelier.accueil', 'vu');
+        // la vitrine de la page 3D ne tourne pas toute seule pendant les tests (étape 4)
+        localStorage.setItem('atelier.vitrine', 'fixe');
       } catch (_) {}
     });
     const p = await ctx.newPage();
@@ -212,7 +214,9 @@ module.exports = async function testPlanche(chromium, args, note) {
     v('galerie : le dessin est « À valider »', (await p.locator('.pill.st-avalider').count()) === 1);
     await tape('#bAtelier');
     v('retour à l’Atelier', await attendre(() => window.VIS && window.VIS.info) && /\/index\.html$/.test(p.url()), p.url());
-    // 10. le 📷 de l'Atelier : enregistrer la photo, ou « Dessiner par-dessus »
+    // 10. le 📷 de l'Atelier : enregistrer la photo, ou « Dessiner par-dessus » (depuis l'étape 4, Photo est dans l'éditeur : « Ouvrir »)
+    if (!(await p.evaluate(() => document.body.classList.contains('editeur')))) await tape('#v3ouvrir', 400);
+    v('« Ouvrir » : l’éditeur, avec Photo', await p.locator('#bphoto').isVisible());
     await tape('#bphoto');
     v('le 📷 ouvre son menu', await p.locator('#phmenu').isVisible());
     f = await telecharge('#phsave');

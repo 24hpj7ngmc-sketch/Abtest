@@ -1,9 +1,12 @@
-// Test de la page 3D de l'Atelier (étape 3 de l'Atelier pro, 03/12 : dessin/src/js/12-page3d.js), comme sur un iPhone 13 et un Pixel 7
-// (profils de Playwright, avec Chromium et de vrais événements tactiles), en portrait puis en paysage : le même en-tête que l'accueil,
-// 3D allumé ; la vue (sa taille, ses boutons) ; les nombres des tuiles et la tuile allumée ; 44 px partout et rien qui dépasse ; toucher
+// Test de la page 3D de l'Atelier (étape 3 de l'Atelier pro, 03/12 : dessin/src/js/12-page3d.js ; étape 4 : la vitrine et l'éditeur), comme
+// sur un iPhone 13 et un Pixel 7 (profils de Playwright, avec Chromium et de vrais événements tactiles), en portrait puis en paysage : le même
+// en-tête que l'accueil, 3D allumé ; la vitrine (sa taille ; seulement le titre, ◀ ▶ et « Ouvrir » ; pas de réglages ni de repère ; elle
+// tourne toute seule et s'arrête sous le doigt) ; les nombres des tuiles et la tuile allumée ; 44 px partout et rien qui dépasse ; toucher
 // une ligne charge le modèle ; les flèches suivent la liste et passent d'une catégorie à l'autre ; la liste défile, pas la vue ; la bande
-// collée et la remontée ; un geste sur la vue ne fait pas défiler la page ; le plein écran ; la poignée change la taille de la vue, gardée
-// au rechargement ; le panneau ⋯ ; Retoucher et Comparer s'ouvrent et reviennent ; choisir un modèle pour une scène ; aucune erreur.
+// collée et la remontée ; un geste sur la vue la fait tourner sans défiler la page ; l'éditeur (« Ouvrir » : tous les outils ; « ‹ Terminé » ;
+// un élément choisi dans l'éditeur reste sur la vitrine ; rouvert au rechargement) ; la poignée change la taille de la vue, gardée au
+// rechargement ; le panneau ⋯ ; Retoucher et Comparer s'ouvrent depuis l'éditeur et y reviennent ; choisir un modèle pour une scène ;
+// aucune erreur. Le volet (catégories, projets, Récemment, Nouvelle création, Modifier) : dessin/test-volet.js.
 // Appelé par dessin/test.js, qui compte les OK et les ratés.
 const os = require('os');
 const path = require('path');
@@ -22,6 +25,8 @@ module.exports = async function testPage3d(chromium, args, note) {
     await ctx.addInitScript(() => {
       try {
         localStorage.setItem('atelier.aide', '1');
+        // la vitrine ne tourne pas toute seule (le test l'essaie à part)
+        if (!localStorage.getItem('atelier.vitrine')) localStorage.setItem('atelier.vitrine', 'fixe');
       } catch (_) {}
     });
     const p = await ctx.newPage();
@@ -72,7 +77,7 @@ module.exports = async function testPage3d(chromium, args, note) {
       ev(() => {
         const V = window.VIS.page3,
           C = V.categories(),
-          T = [...document.querySelectorAll('#p3tuiles .p3tuile')];
+          T = [...document.querySelectorAll('#p3tuiles .p3tuile[data-g]')];
         return {
           g: T.map(t => t.dataset.g),
           n: T.map(t => +t.querySelector('.p3n').textContent),
@@ -80,7 +85,7 @@ module.exports = async function testPage3d(chromium, args, note) {
           nv: C.map(k => k.L.length),
           on: T.filter(t => t.classList.contains('actif') && t.getAttribute('aria-selected') === 'true').map(t => t.dataset.g),
           cat: V.P3.cat,
-          duModele: (C.find(k => k.L.some(e => e.it === window.VIS.etat.it)) || {}).g
+          duModele: (C.find(k => k.g !== '@recent' && k.L.some(e => e.it === window.VIS.etat.it)) || {}).g
         };
       });
     // le défilement de la liste, et celui de la page (qui doit rester à 0)
@@ -97,6 +102,10 @@ module.exports = async function testPage3d(chromium, args, note) {
         for (const e of document.querySelectorAll(z)) {
           const r = e.getBoundingClientRect();
           if (!e.offsetParent || r.width === 0 || getComputedStyle(e).visibility === 'hidden') continue;
+          // l'autre page du volet (glissée sur le côté) n'est pas à l'écran : on ne la mesure pas
+          const pg = e.closest('.p3page'),
+            rp = pg && pg.getBoundingClientRect();
+          if (rp && (rp.left >= innerWidth - 1 || rp.right <= 1)) continue;
           const nom = e.id || e.getAttribute('aria-label') || e.className || e.textContent.slice(0, 16);
           if (r.height < 43.5 || r.width < 43.5) petits.push(nom + ' ' + Math.round(r.width) + '×' + Math.round(r.height));
           if (!e.closest('#opts') && (r.left < -1 || r.right > innerWidth + 1)) dehors.push(nom);
@@ -171,8 +180,8 @@ module.exports = async function testPage3d(chromium, args, note) {
       ori: document.querySelectorAll('#v3ori .ico').length
     }));
     verifie(
-      'sur la vue : « catégorie · place / nombre · triangles », puis le nom et son origine',
-      /^[^·]+ · \d+ \/ \d+ · [\d\s  ]+ triangles$/.test(sur.sur) && sur.nom === sur.n && sur.ori >= 1,
+      'sur la vitrine : « catégorie · place / nombre », puis le nom et son origine',
+      /^[^·]+ · \d+ \/ \d+$/.test(sur.sur) && sur.nom === sur.n && sur.ori >= 1,
       JSON.stringify(sur)
     );
     const fl = await ev(() =>
@@ -191,18 +200,52 @@ module.exports = async function testPage3d(chromium, args, note) {
         fl[2][1] - fl[1][1] < 40,
       JSON.stringify(fl)
     );
-    const boutons = await ev(() =>
-      ['#bphoto', '#bplus', '#vcentre', '#vanim', '#vplein'].map(s => {
-        const e = document.querySelector(s),
-          r = e.getBoundingClientRect(),
-          c = document.querySelector('#cv').getBoundingClientRect();
-        return { s, vu: !!e.offsetParent, gauche: r.left < c.left + c.width / 2, bas: r.bottom > c.top + c.height / 2 };
-      })
-    );
+    // la vitrine : seulement le titre, ◀ ▶ et « Ouvrir » (en bas à droite) ; rien qui modifie, pas de rangée de réglages ni de repère
+    const vitrine = await ev(() => {
+      const c = document.querySelector('#cv').getBoundingClientRect(),
+        o = document.querySelector('#v3ouvrir'),
+        r = o.getBoundingClientRect();
+      return {
+        boutons: [...document.querySelectorAll('#v3 button')].filter(b => b.offsetParent).map(b => b.id),
+        ouvrir: { texte: o.textContent, droite: r.left > c.left + c.width / 2, bas: r.top > c.top + c.height / 2 },
+        bas: !!document.querySelector('#bas').offsetParent,
+        repere: window.VIS.page3.repere(),
+        etiquettes: (window.__etq || []).map(e => e.t)
+      };
+    });
     verifie(
-      'Photo et ⋯ en bas à gauche ; Recentrer, Lecture, Plein écran en bas à droite',
-      boutons.every(x => x.vu && x.bas && x.gauche === (x.s === '#bphoto' || x.s === '#bplus')),
-      JSON.stringify(boutons)
+      'la vitrine : le titre, ◀ ▶ et « Ouvrir » en bas à droite ; rien qui modifie ; pas de réglages, pas de repère de 1,70 m',
+      vitrine.boutons.join() === 'prec,suiv,v3ouvrir' &&
+        vitrine.ouvrir.texte === 'Ouvrir' &&
+        vitrine.ouvrir.droite &&
+        vitrine.ouvrir.bas &&
+        !vitrine.bas &&
+        !vitrine.repere &&
+        !vitrine.etiquettes.includes('1,70 m'),
+      JSON.stringify(vitrine)
+    );
+    // elle tourne lentement toute seule ; un doigt l'arrête (elle reprend quelques secondes plus tard)
+    const tour = await ev(async () => {
+      const V = window.VIS.page3.VITRINE,
+        az0 = window.VIS.vue.az;
+      V.tourne = true;
+      V.repos = 0;
+      await new Promise(r => setTimeout(r, 700));
+      return { az0, az1: window.VIS.vue.az };
+    });
+    const cvT = await boite('#cv');
+    await doigt(cvT.x + cvT.w / 2 + 30, cvT.y + cvT.h / 2, cvT.x + cvT.w / 2 - 10, cvT.y + cvT.h / 2);
+    const tour2 = await ev(async () => {
+      const a = window.VIS.vue.az;
+      await new Promise(r => setTimeout(r, 600));
+      const b = window.VIS.vue.az;
+      window.VIS.page3.VITRINE.tourne = false;
+      return { a, b };
+    });
+    verifie(
+      'la vitrine tourne lentement toute seule ; un doigt l’arrête',
+      tour.az1 < tour.az0 - 1 && tour.az1 > tour.az0 - 15 && Math.abs(tour2.b - tour2.a) < 0.01,
+      JSON.stringify({ tour, tour2 })
     );
 
     // ---------------------------------------------------------------- les tuiles : leurs nombres, la tuile allumée, 4 par rangée
@@ -255,6 +298,7 @@ module.exports = async function testPage3d(chromium, args, note) {
     const cats = await ev(() =>
       window.VIS.page3
         .categories()
+        .filter(k => k.g !== '@recent')
         .map(k => ({ g: k.g, ids: k.L.filter(e => e.ici && e.it).map(e => e.it.id) }))
         .filter(k => k.ids.length)
     );
@@ -292,7 +336,7 @@ module.exports = async function testPage3d(chromium, args, note) {
     // une autre tuile : ses modèles dessous, le modèle de la vue ne change pas
     const avantTuile = await modele();
     const idx = await ev(() => window.VIS.page3.categories().length - 1);
-    await tape('#p3tuiles .p3tuile >> nth=' + idx, 300);
+    await tape('#p3tuiles .p3tuile[data-g] >> nth=' + idx, 300);
     t = await tuiles();
     verifie(
       'toucher une autre tuile montre ses modèles sans changer le modèle',
@@ -305,7 +349,7 @@ module.exports = async function testPage3d(chromium, args, note) {
       const C = window.VIS.page3.categories();
       return C.reduce((a, k, i) => (k.L.length > C[a].L.length ? i : a), 0);
     });
-    await tape('#p3tuiles .p3tuile >> nth=' + grande, 300);
+    await tape('#p3tuiles .p3tuile[data-g] >> nth=' + grande, 300);
     await ev(() => (document.querySelector('#p3defile').scrollTop = 0));
     const zd = await boite('#p3defile'),
       cv0 = await boite('#cv');
@@ -322,7 +366,7 @@ module.exports = async function testPage3d(chromium, args, note) {
     // ---------------------------------------------------------------- la bande collée sous la vue, et la remontée
     await ev(() => {
       const d = document.querySelector('#p3defile'),
-        t = document.querySelector('#p3tuiles');
+        t = document.querySelector('#p3volet');
       d.scrollTop = Math.min(d.scrollHeight - d.clientHeight, t.offsetTop + t.offsetHeight + 120);
     });
     await p.waitForTimeout(200);
@@ -331,11 +375,11 @@ module.exports = async function testPage3d(chromium, args, note) {
         d = document.querySelector('#p3defile').getBoundingClientRect();
       return { colle: b.classList.contains('colle'), haut: Math.round(b.getBoundingClientRect().top - d.top) };
     });
-    verifie('les tuiles sorties : la bande reste collée sous la vue', colle.colle && Math.abs(colle.haut) <= 1, JSON.stringify(colle));
+    verifie('le volet sorti : la bande reste collée sous la vue', colle.colle && Math.abs(colle.haut) <= 1, JSON.stringify(colle));
     await tape('#p3remonter', 900);
     df = await defil();
     verifie(
-      'toucher la bande remonte aux tuiles',
+      'toucher la bande remonte au volet',
       df.liste <= 1 && !(await ev(() => document.querySelector('#p3bande').classList.contains('colle'))),
       JSON.stringify(df)
     );
@@ -369,33 +413,73 @@ module.exports = async function testPage3d(chromium, args, note) {
       JSON.stringify({ d0, d1, a0, a1 })
     );
 
-    // ---------------------------------------------------------------- le plein écran
-    await tape('#vplein', 400);
-    const pl = await ev(() => {
+    // ---------------------------------------------------------------- l'éditeur : « Ouvrir » donne tous les outils, « ‹ Terminé » revient
+    await ev(() => window.VIS.afficher('hero.braise', { recentrer: true }));
+    await p.waitForTimeout(300);
+    await tape('#v3ouvrir', 600);
+    const ed = await ev(() => {
       const r = document.querySelector('#cv').getBoundingClientRect(),
-        b = document.querySelector('#vplein');
+        h = document.querySelector('#v3ed').getBoundingClientRect(),
+        o = document.querySelector('#v3outils').getBoundingClientRect(),
+        vu = s => !!document.querySelector(s).offsetParent;
       return {
-        on: document.body.classList.contains('plein'),
-        cv: [r.left, r.top, r.width, r.height].map(Math.round),
-        bouton: !!b.offsetParent && /Réduire/.test(b.getAttribute('aria-label'))
+        on: document.body.classList.contains('editeur'),
+        cv: [r.left, r.top, r.right, r.bottom].map(Math.round),
+        haut: Math.round(h.bottom),
+        outils: [o.left, o.top, o.right, o.bottom].map(Math.round),
+        vus: ['#v3termine', '#bphoto', '#bplus', '#vcentre', '#vanim', '#prec', '#suiv', '#v3retoucher', '#v3comparer', '#v3scene', '#bas'].filter(vu),
+        caches: ['#ahaut', '#p3', '#v3ouvrir', '#v3poignee', '#v3titre'].filter(s => !vu(s)),
+        titre: document.querySelector('#v3edsur').textContent,
+        nom: document.querySelector('#v3ednom').textContent,
+        n: window.VIS.etat.it.n,
+        repere: window.VIS.page3.repere() === window.VIS.etat.ref
       };
     });
     verifie(
-      'Plein écran : la vue prend tout l’écran, un bouton pour réduire',
-      pl.on && pl.cv.join() === [0, 0, vp.width, vp.height].join() && pl.bouton && !(await vu('#ahaut')) && !(await vu('#p3')),
-      JSON.stringify(pl)
+      '« Ouvrir » : l’éditeur prend l’écran avec tous les outils (‹ Terminé, Photo, ⋯, Recentrer, Pause, ◀ ▶, réglages, Retoucher, Comparer, Ajouter à une scène)',
+      ed.on &&
+        ed.vus.length === 11 &&
+        ed.caches.length === 5 &&
+        ed.cv[0] === 0 &&
+        ed.cv[2] === vp.width &&
+        Math.abs(ed.cv[1] - ed.haut) <= 1 &&
+        (paysage ? ed.outils[3] <= ed.cv[1] + 1 : ed.outils[1] >= ed.cv[3] - 1 && ed.outils[3] <= vp.height + 1) &&
+        /^[^·]+ · \d+ \/ \d+ · [\d\s\u00a0\u202f]+ triangles$/.test(ed.titre) &&
+        ed.nom === ed.n &&
+        ed.repere,
+      JSON.stringify(ed)
     );
-    await tape('#vplein', 400);
+    m = await mesure('#v3ed button,#v3 button,#bas button,#bas select,#v3outils button');
+    verifie('l’éditeur : 44 px au moins, rien ne dépasse', m.petits.length === 0 && !m.dehors.length, JSON.stringify(m));
+    // un élément choisi dans l'éditeur reste sur la vitrine (rien ne se remet à zéro)
+    const el0 = await ev(() => window.VIS.etat.el);
+    await tape('#opts button.dot:not(.on)', 400);
+    const el1 = await ev(() => window.VIS.etat.el);
+    // rouvert au rechargement
+    await p.reload();
+    await pret();
+    const edRe = await ev(() => document.body.classList.contains('editeur') && window.VIS.etat.el);
+    await tape('#v3termine', 500);
     const cv2 = await boite('#cv');
     verifie(
-      'Réduire : la page revient comme avant',
-      !(await ev(() => document.body.classList.contains('plein'))) &&
+      'un élément choisi dans l’éditeur : l’éditeur rouvert au rechargement, puis « ‹ Terminé » : la vitrine le garde, à sa taille',
+      el1 !== el0 &&
+        edRe === el1 &&
+        (await ev(() => !document.body.classList.contains('editeur') && window.VIS.etat.el)) === el1 &&
         (await vu('#ahaut')) &&
         (await vu('#p3')) &&
+        !(await vu('#bas')) &&
         Math.abs(cv2.w - cv0.w) <= 1 &&
         Math.abs(cv2.h - cv0.h) <= 1,
-      JSON.stringify({ cv0, cv2 })
+      JSON.stringify({ el0, el1, edRe, cv0, cv2 })
     );
+    // la touche P (l'ancien plein écran) ouvre et ferme l'éditeur ; Échap le ferme
+    await p.keyboard.press('p');
+    await p.waitForTimeout(300);
+    const parP = await ev(() => document.body.classList.contains('editeur'));
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(300);
+    verifie('P ouvre l’éditeur, Échap le ferme', parP && !(await ev(() => document.body.classList.contains('editeur'))));
 
     // ---------------------------------------------------------------- la poignée : agrandir la vue, gardé au rechargement
     const pg = await boite('#v3poignee');
@@ -446,7 +530,8 @@ module.exports = async function testPage3d(chromium, args, note) {
       JSON.stringify({ cv0, cv5 })
     );
 
-    // ---------------------------------------------------------------- le panneau ⋯ : au style pro, 44 px
+    // ---------------------------------------------------------------- le panneau ⋯ (dans l'éditeur) : au style pro, 44 px
+    await tape('#v3ouvrir', 500);
     await tape('#bplus', 400);
     m = await mesure('#plus button,#plus a');
     verifie(
@@ -456,24 +541,34 @@ module.exports = async function testPage3d(chromium, args, note) {
     );
     await tape('#pferme');
 
-    // ---------------------------------------------------------------- Retoucher et Comparer prennent l'écran, puis on revient ici
+    // ---------------------------------------------------------------- Retoucher et Comparer (dans l'éditeur) prennent l'écran, puis on revient
+    // à l'éditeur ; « ‹ Terminé » ramène à la page 3D
+    const editeur = async () =>
+      (await vu('#v3ed')) && (await vu('#v3outils')) && !(await vu('#p3')) && (await ev(() => document.body.classList.contains('editeur')));
     const page3 = async () =>
       (await vu('#p3')) &&
       (await vu('#app > #ahaut')) &&
       (await ev(() => document.querySelector('#aferme').classList.contains('actif')));
-    await tape('#bplus', 300);
-    await tape('#bretouche', 800);
+    await tape('#v3retoucher', 800);
     await p.waitForFunction(() => window.VIS.retouche.etat().on, null, { timeout: 20000 }).catch(() => null);
-    verifie('Retoucher prend l’écran', (await ev(() => window.VIS.retouche.etat().on)) && !(await vu('#p3')));
+    verifie('Retoucher (de l’éditeur) prend l’écran', (await ev(() => window.VIS.retouche.etat().on)) && !(await vu('#p3')) && !(await vu('#v3ed')));
     await tape('#edfini', 600);
-    verifie('Fini : retour à la page 3D', !(await ev(() => window.VIS.retouche.etat().on)) && (await page3()));
-    await tape('#bplus', 300);
-    await tape('#pcomparer', 800);
+    verifie('Fini : retour à l’éditeur', !(await ev(() => window.VIS.retouche.etat().on)) && (await editeur()));
+    await tape('#v3comparer', 800);
     await p.waitForFunction(() => window.VIS.comparer.CP.on, null, { timeout: 20000 }).catch(() => null);
-    verifie('Comparer prend l’écran', (await ev(() => window.VIS.comparer.CP.on)) && !(await vu('#p3')));
+    verifie('Comparer (de l’éditeur) prend l’écran', (await ev(() => window.VIS.comparer.CP.on)) && !(await vu('#p3')));
     await p.waitForFunction(() => !window.VIS.comparer.CP.cherche, null, { timeout: 30000 }).catch(() => null);
     await tape('#cpfini', 600);
-    verifie('Fini : retour à la page 3D', !(await ev(() => window.VIS.comparer.CP.on)) && (await page3()));
+    verifie('Fini : retour à l’éditeur', !(await ev(() => window.VIS.comparer.CP.on)) && (await editeur()));
+    await tape('#v3termine', 500);
+    verifie('« ‹ Terminé » : retour à la page 3D', await page3());
+    // depuis la vitrine, ⋯ d'une ligne › Retoucher ouvre d'abord l'éditeur (on y revient en sortant)
+    await tape('#p3lignes .alig.courant .aopt', 400);
+    await tape('#mmretoucher', 800);
+    await p.waitForFunction(() => window.VIS.retouche.etat().on, null, { timeout: 20000 }).catch(() => null);
+    const viaLigne = await ev(() => window.VIS.retouche.etat().on);
+    await tape('#edfini', 600);
+    verifie('⋯ d’une ligne › Retoucher : par l’éditeur (on y revient)', viaLigne && (await editeur()));
 
     // ---------------------------------------------------------------- choisir un modèle pour une scène (la liste plein écran sert à ça)
     await tape('#bplus', 300);
@@ -488,7 +583,9 @@ module.exports = async function testPage3d(chromium, args, note) {
     const n1 = await ev(() => window.VIS.scene.courante().items.length);
     verifie('une scène : « Ajouter » ouvre la liste pour choisir, le modèle choisi y entre', choisir && n1 === n0 + 1 && !(await vu('#liste')), n0 + ' → ' + n1);
     await tape('#scfini', 600);
-    verifie('Fini : retour à la page 3D', !(await ev(() => window.VIS.scene.SC.on)) && (await page3()));
+    verifie('Fini : retour à l’éditeur', !(await ev(() => window.VIS.scene.SC.on)) && (await editeur()));
+    await tape('#v3termine', 500);
+    verifie('« ‹ Terminé » : retour à la page 3D (après une scène)', await page3());
 
     verifie('aucune erreur de page', errs.length === 0, [...new Set(errs)].join(' | '));
     await p.screenshot({ path: path.join(captures, 'page3d-' + profil.replace(/ /g, '-') + '.png') });

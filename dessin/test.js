@@ -4,9 +4,9 @@
 // vérifie qu'il n'y a aucune erreur de page ni de shader et que chaque modèle a sa vignette prête d'avance à jour, essaie l'interface comme sur un iPhone 13, puis Planche (dessin/planche.html)
 // comme sur un Pixel 7 (dessin/test-planche.js), le mode Retoucher comme sur un Pixel 7 (dessin/test-retouche.js), les outils (accueil, rangement,
 // scènes, comparer, barre de la vue : dessin/test-outils.js) comme sur un Pixel 7, la page 3D (étape 3 du 03/12 : dessin/test-page3d.js) comme
-// sur un iPhone 13 et un Pixel 7, et finit par « N OK, M ratés ».
+// sur un iPhone 13 et un Pixel 7, son volet (étape 4 : dessin/test-volet.js) aussi, et finit par « N OK, M ratés ».
 //   export NODE_PATH=/opt/npm-tools/node_modules ; python3 dessin/fabriquer.py ; node dessin/test.js
-// Pour ne refaire qu'une partie : SEUL=modeles,interface,planche,retoucher,outils,page3d (séparées par des virgules) node dessin/test.js
+// Pour ne refaire qu'une partie : SEUL=modeles,interface,planche,retoucher,outils,page3d,volet (séparées par des virgules) node dessin/test.js
 const { chromium, devices } = require('playwright');
 const path = require('path');
 const PAGES = ['index.html', 'toit.html', 'ile.html'];
@@ -48,6 +48,8 @@ function cas(it) {
     rates = 0;
   for (const f of partie('modeles') ? PAGES : []) {
     const p = await b.newPage({ viewport: { width: 844, height: 390 } });
+    // la vitrine de la page 3D ne tourne pas toute seule pendant les tests (étape 4 : elle tournerait sans fin, et le moteur logiciel du test dessinerait sans arrêt)
+    await p.addInitScript(() => localStorage.setItem('atelier.vitrine', 'fixe'));
     const errs = [];
     p.on('pageerror', e => errs.push(e.message));
     p.on('console', m => {
@@ -139,6 +141,8 @@ function cas(it) {
   const bi = await moteur.launch(nomMoteur === 'Chromium' ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {});
   for (const profil of partie('interface') ? ['iPhone 13', 'iPhone 13 landscape'] : []) {
     const ctx = await bi.newContext(devices[profil]);
+    // la vitrine de la page 3D ne tourne pas toute seule pendant les tests (étape 4 : elle tournerait sans fin, et le moteur logiciel du test dessinerait sans arrêt)
+    await ctx.addInitScript(() => localStorage.setItem('atelier.vitrine', 'fixe'));
     const p = await ctx.newPage();
     const errs = [];
     p.on('pageerror', e => errs.push(e.message));
@@ -190,7 +194,7 @@ function cas(it) {
       const C = window.VIS.page3.categories();
       return C.reduce((a, k, i) => (k.L.length > C[a].L.length ? i : a), 0);
     });
-    await tape('#p3tuiles .p3tuile >> nth=' + grande);
+    await tape('#p3tuiles .p3tuile[data-g] >> nth=' + grande);
     const r = await p.evaluate(() => {
       const r = document.querySelector('#p3defile').getBoundingClientRect();
       return [r.left + r.width / 2, r.top + r.height / 2, r.height];
@@ -214,7 +218,9 @@ function cas(it) {
     await p.waitForFunction(() => window.VIS.etat.it.id === 'vil.taverne' && !window.VIS.rangement.CHG.it, null, { timeout: 30000 }).catch(() => null);
     verifie('on choisit un modèle (Taverne), sans quitter la page', (await p.evaluate(() => window.VIS.etat.it.id)) === 'vil.taverne' && !(await p.locator('#accueil').isVisible()) && (await p.locator('#p3').isVisible()));
     await tape('#p3fermerq');
-    // les niveaux, « Tous », le modèle suivant
+    // les niveaux, « Tous », le modèle suivant : dans l'éditeur (étape 4 : « Ouvrir » sur la vitrine ; la rangée des réglages n'est que là)
+    verifie('la vitrine n\'a pas la rangée des réglages', !(await p.locator('#bas').isVisible()));
+    await tape('#v3ouvrir');
     await tape('#opts button.pas >> text="3"');
     verifie('on change de niveau', (await p.evaluate(() => window.VIS.etat.lvl)) === 3);
     await tape('#opts button >> text="Tous"');
@@ -256,11 +262,14 @@ function cas(it) {
       return { six: [1, 2, 3, 4, 5, 6].map(n => c(MODELS['requin.six']({ lvl: n }))), lisse: c(MODELS['requin.eau.lisse']({})) };
     });
     verifie('six requins de six couleurs (le N° 1 garde les siennes)', new Set(coul.six).size === 6 && coul.six[0] === coul.lisse, JSON.stringify(coul));
+    // « ‹ Terminé » : retour à la page 3D (la vitrine)
+    await tape('#v3termine');
+    verifie('« Terminé » : la vitrine et la liste reviennent', (await p.locator('#p3').isVisible()) && !(await p.locator('#bas').isVisible()));
     // les options d'un des modèles du dessinateur : le bouton ⋯ de sa ligne (et l'appui long), Supprimer avec confirmation, puis le remettre
     await p.evaluate(() => localStorage.removeItem('atelier.supprimes'));
     const voirCat = async id => {
-      const i = await p.evaluate(id => window.VIS.page3.categories().findIndex(k => k.L.some(e => e.it && e.it.id === id)), id);
-      await tape('#p3tuiles .p3tuile >> nth=' + i);
+      const i = await p.evaluate(id => window.VIS.page3.categories().findIndex(k => k.g !== '@recent' && k.L.some(e => e.it && e.it.id === id)), id);
+      await tape('#p3tuiles .p3tuile[data-g] >> nth=' + i);
     };
     await voirCat('requin.eau');
     const ligneRequin = '#p3lignes .alig:has(.anm b:text-is("Requin, type eau (essai)"))';
@@ -288,10 +297,12 @@ function cas(it) {
     await tape('#mmcorps button:text-is("Oui, supprimer")');
     verifie('le modèle supprimé quitte la liste', (await p.locator(ligneRequin).count()) === 0 && (await p.evaluate(() => localStorage.getItem('atelier.supprimes'))) === '["requin.eau"]');
     if (await p.locator('#mmenu').isVisible()) await tape('#mmferme');
+    await tape('#v3ouvrir');
     await tape('#bplus');
     await tape('#psuppr');
     await tape('#mmcorps button:has-text("Remettre")');
     if (await p.locator('#mmenu').isVisible()) await tape('#mmferme');
+    await tape('#v3termine');
     verifie('⋯ → Modèles supprimés le remet', (await p.locator(ligneRequin).count()) === 1 && (await p.evaluate(() => localStorage.getItem('atelier.supprimes'))) === '[]');
     // Renommer : le champ s'ouvre avec le nom actuel (et le clavier), Entrée enregistre ; le nom reste au rechargement ; « Remettre le nom d'origine »
     await p.evaluate(() => localStorage.removeItem('atelier.noms'));
@@ -316,6 +327,8 @@ function cas(it) {
     const ligneBleu = '#p3lignes .alig:has(.anm b:text-is("Requin bleu du test"))';
     verifie('le nouveau nom est dans la liste (sur ce téléphone)', !(await p.locator('#mmenu').isVisible()) && (await p.locator(ligneBleu).count()) === 1 && (await p.locator(ligneRequin).count()) === 0 && (await p.evaluate(() => localStorage.getItem('atelier.noms'))) === '{"requin.eau":"Requin bleu du test"}');
     await p.evaluate(() => window.VIS.afficher('requin.eau', { recentrer: true }));
+    // (Chromium enregistre localStorage un peu après : un rechargement dans la seconde peut le perdre ; vérifié : 3 fois sur 3 avec 2 s)
+    await p.waitForTimeout(1500);
     await p.reload();
     await p.waitForFunction(() => window.VIS && window.VIS.info);
     verifie('le nouveau nom reste au rechargement (sur la vue)', (await p.locator('#nom').textContent()) === 'Requin bleu du test');
@@ -388,7 +401,8 @@ function cas(it) {
       // depuis le 03/12 (étape 2), un rechargement rend le même écran : la page 3D, sur la même catégorie
       verifie('après le rafraîchissement, la page 3D revient (le même écran)', !(await p.locator('#accueil').isVisible()) && (await p.locator('#p3').isVisible()) && (await p.evaluate(() => window.VIS.page3.P3.cat)) === cat);
     }
-    // le panneau « Plus » : s'ouvre, défile, a le lien pour envoyer un dessin
+    // le panneau « Plus » (dans l'éditeur) : s'ouvre, défile, a le lien pour envoyer un dessin
+    await tape('#v3ouvrir');
     await tape('#bplus');
     verifie('le panneau Plus s\'ouvre', await p.locator('#pfeuille').isVisible());
     const dim = await p.evaluate(() => {
@@ -480,6 +494,18 @@ function cas(it) {
       }
     });
   console.log('Page 3D : ' + (ok + rates - avantPage3d) + ' vérifications');
+  // le volet de la page 3D (étape 4 de l'Atelier pro) comme sur un iPhone 13 et un Pixel 7, en portrait et en paysage : dessin/test-volet.js
+  console.log('Volet : Chromium avec les profils iPhone 13 et Pixel 7 (portrait et paysage)');
+  const avantVolet = ok + rates;
+  if (partie('volet'))
+    await require('./test-volet.js')(chromium, ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], (nom, cond, detail) => {
+      if (cond) ok++;
+      else {
+        rates++;
+        console.log('RATÉ ' + nom + (detail ? ' (' + detail + ')' : ''));
+      }
+    });
+  console.log('Volet : ' + (ok + rates - avantVolet) + ' vérifications');
   await b.close();
   console.log(ok + ' OK, ' + rates + ' ratés (' + Math.round((Date.now() - t0) / 1000) + ' s)');
   process.exit(rates ? 1 : 0);

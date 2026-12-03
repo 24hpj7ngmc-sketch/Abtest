@@ -64,6 +64,8 @@ module.exports = async function testOutils(chromium, args, note) {
       noms: { 'toit.html|hero.roc': 'Roc' }
     };
     await ctx.addInitScript(e1 => {
+      // la vitrine de la page 3D ne tourne pas toute seule pendant les tests (étape 4 : l'angle de la vue gardé, les captures)
+      if (!localStorage.getItem('atelier.vitrine')) localStorage.setItem('atelier.vitrine', 'fixe');
       if (localStorage.getItem('test.etape1')) return;
       localStorage.setItem('test.etape1', '1');
       localStorage.setItem('atelier.rangement', JSON.stringify(e1));
@@ -84,6 +86,11 @@ module.exports = async function testOutils(chromium, args, note) {
       await p.waitForTimeout(attente || 250);
     };
     const vu = sel => p.locator(sel).first().isVisible();
+    // l'accueil depuis la page 3D : si l'éditeur est ouvert (étape 4 : on y revient après un mode), « ‹ Terminé » d'abord
+    const versAccueil = async attente => {
+      if (await p.evaluate(() => document.body.classList.contains('editeur'))) await tape('#v3termine', 400);
+      await tape('#aaccueil', attente);
+    };
     const pret = async () => {
       await p.waitForFunction(() => window.VIS && window.VIS.info, null, { timeout: 60000 });
       await p.waitForTimeout(600);
@@ -338,7 +345,7 @@ module.exports = async function testOutils(chromium, args, note) {
     await p.waitForTimeout(800);
     const sid = await ev(() => window.VIS.scene.courante().id);
     await tape('#scfini', 400);
-    await tape('#aaccueil', 400);
+    await versAccueil(400);
     await sansDepot();
     await p.waitForTimeout(300);
     const plein = await ev(() =>
@@ -892,6 +899,10 @@ module.exports = async function testOutils(chromium, args, note) {
 
   for (const profil of ['Pixel 7', 'Pixel 7 landscape']) {
     const ctx = await b.newContext(Object.assign({}, devices[profil], { acceptDownloads: true }));
+    // la vitrine de la page 3D ne tourne pas toute seule pendant les tests (étape 4)
+    await ctx.addInitScript(() => {
+      if (!localStorage.getItem('atelier.vitrine')) localStorage.setItem('atelier.vitrine', 'fixe');
+    });
     const p = await ctx.newPage();
     const errs = [];
     p.on('pageerror', e => errs.push(e.message));
@@ -904,6 +915,11 @@ module.exports = async function testOutils(chromium, args, note) {
       await p.waitForTimeout(attente || 250);
     };
     const vu = sel => p.locator(sel).first().isVisible();
+    // l'accueil depuis la page 3D : si l'éditeur est ouvert (étape 4 : on y revient après un mode), « ‹ Terminé » d'abord
+    const versAccueil = async attente => {
+      if (await p.evaluate(() => document.body.classList.contains('editeur'))) await tape('#v3termine', 400);
+      await tape('#aaccueil', attente);
+    };
     const ev = (fn, a) => p.evaluate(fn, a);
     // tout ce qui se touche dans l'accueil fait 44 px de haut au moins ; rien ne dépasse en largeur (la page ouverte, ni l'écran)
     const mesure = () =>
@@ -1121,7 +1137,7 @@ module.exports = async function testOutils(chromium, args, note) {
     await p.keyboard.press('Escape');
     await p.waitForTimeout(150);
     verifie("Échap : d'une page à l'accueil, puis la 3D", e1 === 'accueil' && !(await vu('#accueil')));
-    await tape('#aaccueil');
+    await versAccueil();
     // la recherche : la liste de l'île, le clavier prêt
     await tape('#arecherche');
     const rc = await ev(() => ({
@@ -1245,7 +1261,7 @@ module.exports = async function testOutils(chromium, args, note) {
     await p.reload();
     await p.waitForFunction(() => window.VIS && window.VIS.info);
     verifie('rechargé sur la 3D : la 3D revient (le même écran), pas l’accueil', !(await vu('#accueil')));
-    await tape('#aaccueil');
+    await versAccueil();
     verifie("le segment Accueil rouvre l'accueil", (await vu('#accueil')) && (await page()) === 'accueil');
     await p.locator('#a2d').tap();
     await p.waitForURL(/planche\.html\?de=index\.html/);
@@ -1388,8 +1404,8 @@ module.exports = async function testOutils(chromium, args, note) {
         !(await ev(() => window.VIS.retouche.etat().on)) && !(await ev(() => window.VIS.info.erreur))
       );
 
-      // la vue, par le panneau ⋯ (depuis l'étape 3, ce qui était dans la colonne de boutons à droite de la vue) : vues, fond ; puis
-      // le bouton Plein écran de la vue
+      // la vue, par le panneau ⋯ de l'éditeur (depuis l'étape 3, ce qui était dans la colonne de boutons à droite de la vue ; depuis
+      // l'étape 4, Retoucher ramène à l'éditeur) : vues, fond ; puis « ‹ Terminé »
       await tape('#bplus');
       verifie('⋯ : les vues toutes faites', await vu('#pcorps .pvues button[data-v="dessus"]'));
       await tape('#pcorps .pvues button[data-v="dessus"]', 900);
@@ -1438,19 +1454,18 @@ module.exports = async function testOutils(chromium, args, note) {
           Math.abs(horizon.fond[0] - 0x2c) <= 2,
         JSON.stringify(horizon)
       );
-      await tape('#vplein');
       verifie(
-        'plein écran : l’en-tête et la liste se cachent',
-        (await ev(() => document.body.classList.contains('plein'))) && !(await vu('#ahaut')) && !(await vu('#p3'))
+        'l’éditeur (l’ancien plein écran) : l’en-tête et la liste sont cachés',
+        (await ev(() => document.body.classList.contains('editeur'))) && !(await vu('#ahaut')) && !(await vu('#p3'))
       );
-      await tape('#vplein');
+      await tape('#v3termine');
       verifie(
-        'on sort du plein écran',
-        !(await ev(() => document.body.classList.contains('plein'))) && (await vu('#ahaut')) && (await vu('#p3'))
+        '« ‹ Terminé » : la page 3D revient',
+        !(await ev(() => document.body.classList.contains('editeur'))) && (await vu('#ahaut')) && (await vu('#p3'))
       );
 
       // comparer, par les options : le dragon tête 2 (ses dessins, les versions de son Claude, maintenant)
-      await tape('#aaccueil');
+      await versAccueil();
       await tape('#arecherche');
       await p.locator('#achercher').fill('tête 2');
       await p.waitForTimeout(200);
@@ -1499,7 +1514,7 @@ module.exports = async function testOutils(chromium, args, note) {
 
       // une scène, par Nouveau → Scène 3D (une scène vide) : ＋ Ajouter (la liste sert à choisir), annuler / refaire, Fini
       const avant = await ev(() => window.VIS.scene.SCST.l.length);
-      await tape('#aaccueil');
+      await versAccueil();
       await tape('#anouveau');
       await tape('#anvscene', 600);
       verifie('Nouveau → Scène 3D : le mode Scène', await ev(() => window.VIS.scene.SC.on));
@@ -1534,10 +1549,13 @@ module.exports = async function testOutils(chromium, args, note) {
       verifie('outil Déplacer choisi', (await ev(() => window.VIS.scene.SC.outil)) === 'bouge');
       await p.screenshot({ path: path.join(captures, 'outils-scene.png') });
       await tape('#scfini', 500);
-      verifie('Fini : on sort de la scène', !(await ev(() => window.VIS.scene.SC.on)) && (await vu('#p3')));
+      // étape 4 : une scène s'ouvre dans l'éditeur et y revient ; « ‹ Terminé » ramène à la page 3D
+      const finSc = await ev(() => ({ sc: window.VIS.scene.SC.on, ed: document.body.classList.contains('editeur') }));
+      if (finSc.ed) await tape('#v3termine', 400);
+      verifie('Fini : on sort de la scène (dans l’éditeur), « ‹ Terminé » : la page 3D', !finSc.sc && finSc.ed && (await vu('#p3')), JSON.stringify(finSc));
 
       // Suggestions de Claude : « La rencontre » s'ouvre en scène
-      await tape('#aaccueil');
+      await versAccueil();
       await tape('#acollections [data-c="suggestions"]');
       await tape('#asuggestions .arow:has-text("La rencontre")', 600);
       await p
@@ -1557,7 +1575,7 @@ module.exports = async function testOutils(chromium, args, note) {
       await tape('#scfini', 500);
       // Reprendre : la scène qu'on vient de faire est en tête ; toucher la carte d'un modèle l'ouvre en 3D (s'il y en a une : il faut les
       // dates de git)
-      await tape('#aaccueil');
+      await versAccueil();
       const cartes = await ev(() =>
         [...document.querySelectorAll('#areprendre .acarte')].map(
           x => x.dataset.m + ':' + x.querySelector('.ail').textContent
@@ -1610,7 +1628,7 @@ module.exports = async function testOutils(chromium, args, note) {
       verifie('un gros modèle : sa vignette et « Préparation… » le temps de le fabriquer', voile);
       // changer d'île depuis l'accueil (Projets → Dernier Toit ; depuis l'étape 3, la liste plein écran ne sert plus qu'à choisir pour
       // une scène) : un voile, puis la liste de l'accueil sur l'autre île
-      await tape('#aaccueil');
+      await versAccueil();
       await ev(() =>
         window.addEventListener('pagehide', () =>
           sessionStorage.setItem(
@@ -1629,7 +1647,7 @@ module.exports = async function testOutils(chromium, args, note) {
         voyage === 'Dernier Toit' && (await vu('#accueil')) && (await page()) === 'liste',
         voyage + ' ' + (await page())
       );
-      await tape('#aaccueil');
+      await versAccueil();
       await p.locator('#aprojets [data-p="index.html"]').tap();
       await p.waitForURL(/index\.html/);
       await p.waitForFunction(() => window.VIS && window.VIS.info);
@@ -1641,7 +1659,7 @@ module.exports = async function testOutils(chromium, args, note) {
       await tape('#aferme');
     } else {
       // en paysage : la liste en vignettes aussi
-      await tape('#aaccueil');
+      await versAccueil();
       await tape('#arecherche');
       await tape('#avue');
       await taille44('paysage, la liste en vignettes');
