@@ -2,22 +2,29 @@
 // - la colonne de boutons à droite de la vue (#rail) : ⌖ recentrer, 🧭 vues (face, dos, gauche, droite, dessus, 3/4, zoom),
 //   ⏯ animation, 🔄 tourner tout seul, ⚙ affichage (cel shading, repère, emprise, fond, plein écran, raccourcis) ; elle se replie ;
 // - les raccourcis clavier (tablette ou ordinateur avec un clavier) et la feuille « Gestes et raccourcis » (touche ?) ;
-// - le fond de la vue (FOND : ciel, blanc, gris, nuit ; localStorage « atelier.fond ») ; la bande « travail » (préparation, vignettes).
+// - le fond de la vue (FOND : ciel, blanc, gris, nuit, studio ; localStorage « atelier.fond ») ; la bande « travail » (préparation, vignettes).
+//   Studio (03/12, maquettes de Frédéric) : fond gris neutre et sol de la même couleur, sans horizon ; c'est le fond de départ pour qui
+//   n'a jamais choisi (les vignettes de dessin/vignettes.js sont prises sur ce fond). Ceux qui ont déjà choisi gardent le leur.
 const VUE = { tourne: false, anim: null, replie: false };
 try {
   VUE.replie = localStorage.getItem('atelier.rail') === 'replie';
 } catch (_) {}
+// [nom, fond, fond sans sol (un modèle dans le ciel), brouillard, sol] ; le sol de Studio est un peu plus sombre que le fond (#2c3139) :
+// une fois éclairé par le soleil et le ciel de la scène, il a la couleur du fond, et l'on ne voit plus d'horizon
 const FONDS = {
-  ciel: ['Ciel', 0x9fcdea, 0x6c93b8, 0xc2e6f2],
-  blanc: ['Blanc', 0xf2efe8, 0xf2efe8, 0xf2efe8],
-  gris: ['Gris', 0x8b929a, 0x8b929a, 0x8b929a],
-  nuit: ['Nuit', 0x1b2130, 0x1b2130, 0x1b2130]
+  ciel: ['Ciel', 0x9fcdea, 0x6c93b8, 0xc2e6f2, 0x5d9a4c],
+  blanc: ['Blanc', 0xf2efe8, 0xf2efe8, 0xf2efe8, 0x5d9a4c],
+  gris: ['Gris', 0x8b929a, 0x8b929a, 0x8b929a, 0x5d9a4c],
+  nuit: ['Nuit', 0x1b2130, 0x1b2130, 0x1b2130, 0x5d9a4c],
+  studio: ['Studio', 0x2c3139, 0x2c3139, 0x2c3139, 0x292d34]
 };
+// FOND.couleur() donne la couleur du fond, et règle celles du brouillard et du sol
 const FOND = {
-  choix: 'ciel',
+  choix: 'studio',
   couleur(sansSol) {
-    const f = FONDS[this.choix] || FONDS.ciel;
+    const f = FONDS[this.choix] || FONDS.studio;
     scene3.fog.color = new THREE.Color(f[3]);
+    sol.material.color.set(f[4]);
     return sansSol ? f[2] : f[1];
   }
 };
@@ -307,7 +314,12 @@ function echap() {
   if (ouvert('#phmenu')) return fermerPhoto();
   if (ouvert('#plus')) return fermerPlus();
   if (ouvert('#liste')) return fermerListe();
-  if (ouvert('#accueil')) return fermerAccueil();
+  // l'accueil : le menu du tri, puis d'une page de l'accueil à l'accueil, puis on le ferme
+  if (ouvert('#accueil')) {
+    if ($('#atrimenu')) return fermerTri();
+    if (ACC.page !== 'accueil') return allerPageAcc('accueil');
+    return fermerAccueil();
+  }
   if (document.body.classList.contains('plein')) return pleinEcran(false);
   if (SC.on) return sortirScene();
   if (CP.on) return sortirComparer();

@@ -3,13 +3,13 @@
 // window.VIS.retouche : le mode Retoucher, pour dessin/test-retouche.js.
 window.addEventListener('resize',()=>{taille();});
 window.addEventListener('orientationchange',()=>setTimeout(()=>{taille();if(SC.on)cadrerScene(true);else if(CP.on)recentrerComparer();else recentrerVue();},250));
-// window.VIS.scene, .comparer, .rangement, .accueil, .vue2 : les outils du 02/12, pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
+// window.VIS.scene, .comparer, .rangement, .accueil, .vue2 : les outils du 02/12 (l'accueil refait le 03/12), pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
 // de l'animation à l'instant t (pour des captures image par image) ; window.VIS.empreinte() : l'empreinte du modèle affiché (dessin/vignettes.js
 // refait la vignette d'un modèle quand elle change) ; window.VIS.serrer() : la vue au plus près de tout le modèle (pour sa vignette).
 window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
   scene:{SC,SCST,entrer:entrerScene,sortir:sortirScene,ajouter:ajouterAScene,courante:sceneCourante,synchroniser,boite:boiteScene,viser:viserSc},
   comparer:{CP,entrer:entrerComparer,sortir:sortirComparer,versions:versionsDecodees,mettre:mettreEtape},
-  rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauDossier,basculerDossier,mettreStatut},accueil:{ouvrir:ouvrirAccueil,fermer:fermerAccueil},vue2:{VUE,FOND,allerVue,pleinEcran}};
+  rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauDossier,basculerDossier,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran}};
 // l'empreinte du modèle affiché : toutes ses géométries (positions, couleurs) et leur place
 function empreinteVue(){
   let h=0;const m=v=>{h=(Math.imul(h,31)+Math.round(v*1e4))|0;};
@@ -22,20 +22,21 @@ const premier=h0?h0.it:(TOUS.find(i=>!estSupprime(i))||TOUS[0]);
 // l'accueil : au démarrage de l'appli (une fois par lancement), sauf si l'adresse vise un modèle
 let accueilAuDepart=false;
 try{accueilAuDepart=!lireHash()&&!sessionStorage.getItem('atelier.accueil');sessionStorage.setItem('atelier.accueil','vu');}catch(_){}
-// en arrivant d'une autre île (allerA, 11-liste.js) : ce qu'il faut rouvrir (« liste », « accueil:<onglet> », « scene:<id> »)
+// en arrivant d'une autre île (allerA, 11-liste.js) : ce qu'il faut rouvrir (« liste » : la liste plein écran ; « accueil:<page> » : une page de
+// l'accueil, par exemple « accueil:liste », la liste « Mes modèles » de cette île quand on a touché son projet ; « scene:<id> »)
 let ouvrirDepart='';
 try{ouvrirDepart=sessionStorage.getItem('atelier.ouvrir')||'';sessionStorage.setItem('atelier.ouvrir','');}catch(_){}
-if(ouvrirDepart.startsWith('accueil:')){accueilAuDepart=true;ACC.onglet=ouvrirDepart.slice(8)||'atelier';}
+if(ouvrirDepart.startsWith('accueil:')){accueilAuDepart=true;ACC.page=ANCIENS_ACC[ouvrirDepart.slice(8)]||ouvrirDepart.slice(8)||'accueil';ACC.filtre='tout';}
 const demarrer=()=>{
   try{afficher(premier,h0?Object.assign({},h0.opts):{recentrer:true,nohash:true});}catch(e){erreurs.push(String(e.message));}
   if(!h0){S.anim=true;}
   taille();recentrerVue();majRail();
-  if(!$('#accueil').hidden)remplirAccueil();
+  if(!$('#accueil').hidden)rafraichirAcc();
   if(ouvrirDepart==='liste')ouvrirListe();
   if(ouvrirDepart.startsWith('scene:')&&scenesIci().some(s=>s.id===ouvrirDepart.slice(6)))entrerScene(ouvrirDepart.slice(6));
 };
 // avec l'accueil, il s'affiche d'abord ; le modèle se prépare juste derrière (un gros modèle prend une ou deux secondes)
-if(accueilAuDepart){ACC.premier=premier;ouvrirAccueil(ACC.onglet);requestAnimationFrame(()=>setTimeout(demarrer,30));}else demarrer();
+if(accueilAuDepart){ACC.premier=premier;ouvrirAccueil(ACC.page);requestAnimationFrame(()=>setTimeout(demarrer,30));}else demarrer();
 // l'aide : 3 secondes au tout premier lancement seulement
 try{if(!localStorage.getItem('atelier.aide')){localStorage.setItem('atelier.aide','1');const a=$('#aide');a.style.opacity=1;setTimeout(()=>{a.style.opacity=0;},3000);}}catch(_){}
 requestAnimationFrame(boucle);

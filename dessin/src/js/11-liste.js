@@ -3,20 +3,19 @@
 // et le bouton ▦ / ☰ (vignettes en grille, ou liste serrée). Chaque modèle a son bouton ⋯ (et l'appui long) pour ses options (11-options.js).
 // Les modèles supprimés par le dessinateur n'y sont plus. Un modèle rangé depuis une autre page (favori, dossier) s'ouvre sur sa page.
 // LST.choisir : la liste sert à choisir un modèle (ajouter à une scène, 12-scenes.js) au lieu de l'ouvrir.
-const LST = { filtre: 'tout', vue: 'grille', choisir: null };
+// vueA : l'affichage de la liste « Mes modèles » de l'accueil (13-accueil-liste.js), en liste au départ
+const LST = { filtre: 'tout', vue: 'grille', vueA: 'liste', choisir: null };
 try {
   Object.assign(LST, JSON.parse(localStorage.getItem('atelier.liste') || '{}'));
 } catch (_) {}
 LST.choisir = null;
 function sauverLST() {
   try {
-    localStorage.setItem('atelier.liste', JSON.stringify({ filtre: LST.filtre, vue: LST.vue }));
+    localStorage.setItem('atelier.liste', JSON.stringify({ filtre: LST.filtre, vue: LST.vue, vueA: LST.vueA }));
   } catch (_) {}
 }
 function ouvrirListe(choisir) {
   LST.choisir = typeof choisir === 'function' ? choisir : null;
-  // la recherche et les modèles étaient peut-être dans l'onglet Modèles de l'accueil (13-accueil.js)
-  rendreListe();
   $('#liste').hidden = false;
   $('#liste').classList.toggle('choisir', !!LST.choisir);
   remplirListe($('#chercher').value);
@@ -30,7 +29,7 @@ function fermerListe() {
   $('#liste').classList.remove('choisir');
 }
 // aller sur une autre île (Île céleste, Dernier Toit, L'Île des Cinq), éventuellement à un modèle (hash « m=… ») ; ouvrir : ce que la page
-// ouvre en arrivant (« liste », « accueil:<onglet> », « scene:<id> » : 13-demarrage.js). Un voile au nom de l'île couvre l'écran
+// ouvre en arrivant (« liste », « accueil:<page> », « scene:<id> » : 13-demarrage.js). Un voile au nom de l'île couvre l'écran
 // pendant le chargement (la page d'avant reste figée sinon).
 function allerA(page, hash, ouvrir) {
   try {
@@ -111,11 +110,7 @@ function ouvrirEntree(e) {
   if (!e.ici) return allerA(e.page, 'm=' + encodeURIComponent(e.id));
   if (!e.it) return;
   fermerListe();
-  // choisi dans l'onglet Modèles de l'accueil : 🏠 ramènera à sa carte « Ton modèle »
-  if (accOuvert()) {
-    ACC.onglet = 'atelier';
-    fermerAccueil();
-  }
+  if (accOuvert()) fermerAccueil();
   ouvrirModele(e.it, { recentrer: true });
 }
 const MIENS = 'Propositions : nouveaux modèles';

@@ -1,5 +1,6 @@
 // Tirer pour rafraîchir (demandé par le dessinateur le 30/11) : un doigt posé sur la barre du haut, ou dans la liste des modèles
-// remontée tout en haut, qui glisse vers le bas recharge la page (le modèle affiché reste, il est dans l'adresse).
+// remontée tout en haut (ou l'en-tête de l'accueil, une page de l'accueil remontée tout en haut), qui glisse vers le bas recharge la page
+// (le modèle affiché reste, il est dans l'adresse).
 // Seulement sur l'interface : pas sur la vue 3D (un doigt la fait tourner), ni en mode Retoucher (pour ne pas perdre le fil).
 // Le rafraîchissement du navigateur est coupé par overscroll-behavior:none (style.css) : c'est celui-ci qui le remplace.
 const TIRER={seuil:120,course:110};
@@ -13,14 +14,14 @@ const TIRER={seuil:120,course:110};
     ind.classList.toggle('pret',pret);tx.textContent=pret?'Relâche pour rafraîchir':'Tire pour rafraîchir';};
   const cacher=()=>{ind.classList.add('retour');ind.style.transform='';ind.style.opacity='';ind.classList.remove('pret');setTimeout(()=>ind.classList.remove('retour'),260);};
   document.addEventListener('touchstart',e=>{g=null;if(e.touches.length!==1||document.body.classList.contains('retouche'))return;
-    const z=e.target.closest&&e.target.closest('#haut,#lhaut,#lcherche,#lcorps');if(!z)return;
-    const l=$('#lcorps');if(z.id==='lcorps'&&l.scrollTop>0)return;
+    const z=e.target.closest&&e.target.closest('#haut,#lhaut,#lcherche,#lcorps,#ahaut,.apanneau');if(!z)return;
+    if((z.id==='lcorps'||z.classList.contains('apanneau'))&&z.scrollTop>0)return;
     g={x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,d:0};},{passive:true});
   document.addEventListener('touchmove',e=>{if(!g)return;if(e.touches.length!==1){if(g.on)cacher();g=null;return;}
     const dx=e.touches[0].clientX-g.x,dy=e.touches[0].clientY-g.y;
     if(!g.on){if(dy<-6||Math.abs(dx)>Math.max(12,dy)){g=null;return;}if(dy<10)return;
       // la liste a pu défiler entre-temps : on ne tire que depuis tout en haut
-      if($('#lcorps').scrollTop>0&&e.target.closest&&e.target.closest('#lcorps')){g=null;return;}
+      const sc=e.target.closest&&e.target.closest('#lcorps,.apanneau');if(sc&&sc.scrollTop>0){g=null;return;}
       g.on=true;}
     if(e.cancelable)e.preventDefault();g.d=Math.max(0,dy);montrer(g.d);},{passive:false});
   const fin=e=>{if(!g)return;const t=g;g=null;if(!t.on)return;bloqueClic=Date.now();

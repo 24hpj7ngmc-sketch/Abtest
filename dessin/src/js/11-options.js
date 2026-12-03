@@ -1,5 +1,5 @@
 // Les options d'un modèle : dans la liste, un appui long sur le modèle, ou son bouton ⋯, ouvre une feuille d'options :
-// pour tous les modèles, ⭐ favori, 📁 ranger dans un dossier, statut, 🎬 ajouter à la scène, ⇆ comparer (rangement : 11-ranger.js) ;
+// pour tous les modèles, ⭐ favori, 📁 ranger dans un dossier, statut, 🎬 ajouter à la scène, ⇆ comparer, 🛠 retoucher (rangement : 11-ranger.js) ;
 // pour les nouveaux modèles du dessinateur (groupe « Propositions : nouveaux modèles ») en plus : Renommer, Supprimer (avec confirmation).
 // Renommer change le nom montré (liste, barre du haut, recherche) sur ce téléphone seulement (localStorage « atelier.noms »,
 // { clé: nom }) ; « Remettre le nom d'origine » l'efface. Pour le changer pour tous : son Claude change MODELS[k].nom.
@@ -111,15 +111,25 @@ function ouvrirOptions(it) {
         entrerComparer();
       })
     );
+    // Retoucher (03/12 : il était sur la carte « Ton modèle » de l'ancien accueil) : la 3D du modèle, puis le mode Retoucher
+    const re = bouton('🛠 Retoucher ce modèle (pièces et points)', false, () => {
+      fermerM();
+      fermerListe();
+      if (accOuvert()) fermerAccueil();
+      if ((CHG.it || S.it) !== it) ouvrirModele(it, { recentrer: true }, () => entrerRetouche());
+      else entrerRetouche();
+    });
+    re.id = 'mmretoucher';
+    re.disabled = !renderer;
+    c.appendChild(re);
     if (estMien(it)) for (const o of OPTIONS_MODELE) c.appendChild(bouton(o.nom, false, () => o.fn(it), o.cls));
   });
 }
-// après un changement de rangement : la liste se refait (si elle est ouverte)
+// après un changement de rangement : la liste se refait (si elle est ouverte), et la page de l'accueil ouverte (13-accueil.js)
 function apresRangement() {
-  if (!$('#liste').hidden || (accOuvert() && ACC.onglet === 'modeles')) remplirListe($('#chercher').value);
-  if (accOuvert() && ACC.onglet === 'atelier') remplirAtelier();
+  if (!$('#liste').hidden) remplirListe($('#chercher').value);
+  rafraichirAcc();
 }
-// (apresRangement est aussi appelé quand on range depuis la carte « Ton modèle » de l'accueil)
 // un modèle rangé depuis une autre page : l'ouvrir là-bas, ou le retirer du rangement
 function optionsAilleurs(e) {
   feuilleM(e.n, c => {
@@ -311,7 +321,7 @@ function nommer(it, v) {
   // la barre du haut : même préfixes (✏️, 🛠), nouveau nom
   const t = $('#nom').textContent;
   if (S.it === it && t.endsWith(avant)) $('#nom').textContent = t.slice(0, t.length - avant.length) + v;
-  if (!$('#liste').hidden) remplirListe($('#chercher').value);
+  apresRangement();
 }
 function confirmerSuppr(it) {
   feuilleM('Supprimer ce modèle ?', c => {
@@ -333,7 +343,7 @@ function supprimer(it) {
     const r = TOUS.find(i => !estSupprime(i));
     if (r) afficher(r, { recentrer: true });
   }
-  if (!$('#liste').hidden) remplirListe($('#chercher').value);
+  apresRangement();
 }
 function ouvrirSupprimes() {
   fermerPlus();
@@ -349,6 +359,7 @@ function ouvrirSupprimes() {
         bouton('↩ Remettre « ' + it.n + ' »', false, () => {
           SUPPR.delete(it.id);
           sauverSuppr();
+          apresRangement();
           if (SUPPR.size) ouvrirSupprimes();
           else fermerM();
         })

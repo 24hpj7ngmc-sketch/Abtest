@@ -27,11 +27,12 @@ function deRef(r) {
 function retenirNom(it) {
   RG.noms[refM(it)] = it.n;
 }
+// les quatre statuts (les clés ne changent pas : les rangements déjà faits restent bons), sans émoji depuis le 03/12 : un point de couleur
 const STATUTS = [
-  ['idee', '💡 Idée', '#b48cff'],
-  ['cours', '🔨 En cours', '#ffb347'],
-  ['retoucher', '🛠 À retoucher', '#ff7a6b'],
-  ['valide', '✅ Validé', '#5fd068']
+  ['idee', 'Idée', '#8b93a1'],
+  ['cours', 'En cours', '#5b7cfa'],
+  ['retoucher', 'À retoucher', '#f2a33a'],
+  ['valide', 'Validé', '#3ecf8e']
 ];
 const statutDe = it => RG.statut[refM(it)] || '';
 const estFav = it => RG.fav.includes(refM(it));
