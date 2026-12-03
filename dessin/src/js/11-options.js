@@ -1,10 +1,10 @@
 // Les options d'un modèle : dans la liste, un appui long sur le modèle, ou son bouton ⋯, ouvre une feuille d'options :
-// pour tous les modèles, ⭐ favori, Ajouter au projet (Retirer du projet, dans la liste d'un projet), statut, 🎬 ajouter à la scène, ⇆ comparer,
-// 🛠 retoucher (rangement : 11-ranger.js) ;
+// pour tous les modèles, favori, Ajouter au projet (Retirer du projet, dans la liste d'un projet), statut, ajouter à la scène, comparer,
+// retoucher (rangement : 11-ranger.js) ; depuis le 03/12 (étape 3), au style pro : des icônes au trait, plus d'émoji ;
 // pour les nouveaux modèles du dessinateur (groupe « Propositions : nouveaux modèles ») en plus : Renommer, Supprimer (avec confirmation).
-// Renommer change le nom montré (liste, barre du haut, recherche) sur ce téléphone seulement (localStorage « atelier.noms »,
+// Renommer change le nom montré (liste, nom sur la vue, recherche) sur ce téléphone seulement (localStorage « atelier.noms »,
 // { clé: nom }) ; « Remettre le nom d'origine » l'efface. Pour le changer pour tous : son Claude change MODELS[k].nom.
-// Supprimer le retire de la liste sur ce téléphone seulement (localStorage « atelier.supprimes ») ; ⋯ Plus → « Modèles
+// Supprimer le retire de la liste sur ce téléphone seulement (localStorage « atelier.supprimes ») ; ⋯ (sur la vue) → « Modèles
 // supprimés » le remet. Le fichier reste dans le dépôt : pour l'enlever pour de bon, le dessinateur le dit à son Claude.
 // Les options de ses modèles à lui sont dans OPTIONS_MODELE ({ nom, cls, fn(it) }). Ici aussi : les feuilles des projets (ajouter, créer,
 // renommer, couleur, supprimer) et celle d'un modèle rangé depuis une autre page.
@@ -35,10 +35,16 @@ function sauverNoms() {
   } catch (_) {}
 }
 const OPTIONS_MODELE = [
-  { nom: '🏷 Renommer ce modèle', fn: it => renommerM(it) },
-  { nom: '🗑 Supprimer ce modèle', cls: 'danger', fn: it => confirmerSuppr(it) }
+  { nom: 'Renommer ce modèle', ic: 'crayon', fn: it => renommerM(it) },
+  { nom: 'Supprimer ce modèle', ic: 'corbeille', cls: 'danger', fn: it => confirmerSuppr(it) }
 ];
 
+// un bouton de feuille avec son icône au trait (12-icones.js) devant le texte (03/12, étape 3 : plus d'émoji)
+function boutonIc(ic, txt, on, fn, cls) {
+  const b = bouton('', on, fn, cls);
+  b.append(ico(ic), cree('span', 'mmtx', txt));
+  return b;
+}
 // la feuille qui monte du bas (comme « Plus »), par-dessus la liste
 function feuilleM(titre, remplir) {
   $('#mmtitre').textContent = titre;
@@ -76,7 +82,7 @@ function ouvrirOptions(it) {
     c.appendChild(blocParcours(parcoursModele(it), 'mmparcours'));
     const fav = estFav(it);
     c.appendChild(
-      bouton(fav ? '★ Retirer des favoris' : '⭐ Ajouter aux favoris', fav, () => {
+      boutonIc('etoile', fav ? 'Retirer des favoris' : 'Ajouter aux favoris', fav, () => {
         basculerFav(it);
         apresRangement();
         ouvrirOptions(it);
@@ -85,7 +91,7 @@ function ouvrirOptions(it) {
     boutonRetirer(c, refM(it));
     boutonProjets(c, refM(it), it.n);
     const st = cree('div', 'statuts');
-    st.appendChild(cree('span', '', 'Statut :'));
+    st.appendChild(cree('span', '', 'Statut'));
     const cur = statutDe(it);
     for (const [s, nom, coul] of STATUTS) {
       const b = bouton(nom, cur === s, () => {
@@ -98,7 +104,7 @@ function ouvrirOptions(it) {
     }
     c.appendChild(st);
     c.appendChild(
-      bouton('🎬 Ajouter à la scène', false, () => {
+      boutonIc('calques', 'Ajouter à la scène', false, () => {
         fermerM();
         fermerListe();
         if (accOuvert()) fermerAccueil();
@@ -106,7 +112,7 @@ function ouvrirOptions(it) {
       })
     );
     c.appendChild(
-      bouton('⇆ Comparer avant / pendant / après', false, () => {
+      boutonIc('comparer', 'Comparer avant / pendant / après', false, () => {
         fermerM();
         fermerListe();
         if (accOuvert()) fermerAccueil();
@@ -115,7 +121,7 @@ function ouvrirOptions(it) {
       })
     );
     // Retoucher (03/12 : il était sur la carte « Ton modèle » de l'ancien accueil) : la 3D du modèle, puis le mode Retoucher
-    const re = bouton('🛠 Retoucher ce modèle (pièces et points)', false, () => {
+    const re = boutonIc('outil', 'Retoucher ce modèle (pièces et points)', false, () => {
       fermerM();
       fermerListe();
       if (accOuvert()) fermerAccueil();
@@ -125,13 +131,14 @@ function ouvrirOptions(it) {
     re.id = 'mmretoucher';
     re.disabled = !renderer;
     c.appendChild(re);
-    if (estMien(it)) for (const o of OPTIONS_MODELE) c.appendChild(bouton(o.nom, false, () => o.fn(it), o.cls));
+    if (estMien(it)) for (const o of OPTIONS_MODELE) c.appendChild(boutonIc(o.ic, o.nom, false, () => o.fn(it), o.cls));
   });
 }
 // après un changement de rangement : la liste se refait (si elle est ouverte), et la page de l'accueil ouverte (13-accueil.js)
 function apresRangement() {
   if (!$('#liste').hidden) remplirListe($('#chercher').value);
   rafraichirAcc();
+  rafraichir3();
 }
 // un modèle rangé depuis une autre page : l'ouvrir là-bas, ou le retirer du rangement
 function optionsAilleurs(e) {
@@ -140,7 +147,7 @@ function optionsAilleurs(e) {
     c.appendChild(bouton('Ouvrir « ' + e.n + ' »', false, () => allerA(e.page, 'm=' + encodeURIComponent(e.id))));
     if (RG.fav.includes(e.r))
       c.appendChild(
-        bouton('★ Retirer des favoris', false, () => {
+        boutonIc('etoile', 'Retirer des favoris', false, () => {
           RG.fav = RG.fav.filter(x => x !== e.r);
           sauverRG();
           fermerM();
@@ -161,14 +168,20 @@ function optionsAilleurs(e) {
     c.appendChild(bouton('Fermer', false, fermerM));
   });
 }
-// le projet dont la liste est ouverte dans l'accueil (13-accueil-liste.js), ou null
+// le projet dont la liste est ouverte dans l'accueil (13-accueil-liste.js) ou sur la page 3D (12-page3d.js), ou null
 const projetOuvert = () =>
-  accOuvert() && ACC.page === 'liste' && ACC.filtre.startsWith('p:') ? projetDe(ACC.filtre.slice(2)) : null;
+  accOuvert()
+    ? ACC.page === 'liste' && ACC.filtre.startsWith('p:')
+      ? projetDe(ACC.filtre.slice(2))
+      : null
+    : P3.ctx
+      ? projetDe(P3.ctx.slice(2))
+      : null;
 // « Retirer du projet » quand on est dans la liste de ce projet (r : la référence de la chose)
 function boutonRetirer(c, r) {
   const p = projetOuvert();
   if (!p || !p.m.includes(r)) return;
-  const b = bouton('Retirer du projet « ' + p.nom + ' »', false, () => {
+  const b = boutonIc('fermer', 'Retirer du projet « ' + p.nom + ' »', false, () => {
     basculerProjet(p, r);
     fermerM();
     apresRangement();
@@ -179,7 +192,7 @@ function boutonRetirer(c, r) {
 // « Ajouter au projet… » : la liste des projets (✓ = la chose y est ; toucher l'y met ou l'en retire), et « Nouveau projet »
 function boutonProjets(c, r, nom) {
   const n = RG.projets.filter(p => p.m.includes(r)).length;
-  const b = bouton('Ajouter au projet' + (n ? ' (dans ' + n + ')' : '') + '…', false, () => ajouterAuProjet(r, nom));
+  const b = boutonIc('dossier', 'Ajouter au projet' + (n ? ' (dans ' + n + ')' : '') + '…', false, () => ajouterAuProjet(r, nom));
   b.id = 'mmprojet';
   c.appendChild(b);
 }
@@ -188,7 +201,7 @@ function ajouterAuProjet(r, nom) {
     if (!RG.projets.length) texteM(c, 'Pas encore de projet : crée le premier (par exemple « Créatures » ou « À montrer à Frédéric »).');
     for (const p of RG.projets) {
       const dedans = p.m.includes(r);
-      const b = bouton((dedans ? '✓ ' : '') + p.nom + ' (' + p.m.length + ')', dedans, () => {
+      const b = boutonIc(dedans ? 'coche' : 'dossier', p.nom + ' (' + p.m.length + ')', dedans, () => {
         basculerProjet(p, r, nom);
         apresRangement();
         ajouterAuProjet(r, nom);
@@ -199,7 +212,7 @@ function ajouterAuProjet(r, nom) {
       c.appendChild(b);
     }
     c.appendChild(
-      bouton('＋ Nouveau projet', false, () =>
+      boutonIc('plus', 'Nouveau projet', false, () =>
         creerProjetPuis(p => {
           basculerProjet(p, r, nom);
           apresRangement();
@@ -207,7 +220,7 @@ function ajouterAuProjet(r, nom) {
         })
       )
     );
-    c.appendChild(bouton('✓ C’est bon', false, fermerM, 'oui'));
+    c.appendChild(boutonIc('coche', 'C’est bon', false, fermerM, 'oui'));
   });
 }
 // créer un projet (ou, avec p0, le renommer et changer sa couleur) : son nom (le clavier s'ouvre) et une couleur parmi six
@@ -259,7 +272,7 @@ function creerProjetPuis(suite, p0) {
         valider();
       }
     });
-    const ok = bouton(p0 ? '✓ Enregistrer' : '✓ Créer le projet', false, valider, 'oui');
+    const ok = boutonIc('coche', p0 ? 'Enregistrer' : 'Créer le projet', false, valider, 'oui');
     ok.id = 'mmcreer';
     c.appendChild(ok);
     c.appendChild(bouton('Annuler', false, fermerM));
@@ -310,7 +323,7 @@ function renommerM(it) {
     champ.setAttribute('enterkeyhint', 'done');
     champ.setAttribute('aria-label', 'Nouveau nom du modèle');
     c.appendChild(champ);
-    const ok = bouton('✓ Enregistrer le nom', false, () => valider(), 'oui');
+    const ok = boutonIc('coche', 'Enregistrer le nom', false, () => valider(), 'oui');
     const valider = () => {
       const v = champ.value.replace(/\s+/g, ' ').trim();
       if (v) nommer(it, v);
@@ -328,7 +341,7 @@ function renommerM(it) {
     c.appendChild(ok);
     texteM(c, 'Le nouveau nom se voit sur ce téléphone. Pour le changer aussi pour les autres, dis-le à ton Claude.');
     if (it.n !== it.n0)
-      c.appendChild(bouton('↩ Remettre le nom d’origine (« ' + it.n0 + ' »)', false, () => nommer(it, it.n0)));
+      c.appendChild(boutonIc('annuler', 'Remettre le nom d’origine (« ' + it.n0 + ' »)', false, () => nommer(it, it.n0)));
     c.appendChild(bouton('Annuler', false, fermerM));
   });
   // dans le même toucher, pour que le téléphone ouvre son clavier
@@ -344,9 +357,8 @@ function nommer(it, v) {
   it.n = v;
   sauverNoms();
   fermerM();
-  // la barre du haut : même préfixes (✏️, 🛠), nouveau nom
-  const t = $('#nom').textContent;
-  if (S.it === it && t.endsWith(avant)) $('#nom').textContent = t.slice(0, t.length - avant.length) + v;
+  // le nom sur la vue (page 3D)
+  if (S.it === it && $('#nom').textContent === avant) $('#nom').textContent = v;
   apresRangement();
 }
 function confirmerSuppr(it) {
@@ -354,7 +366,7 @@ function confirmerSuppr(it) {
     texteM(c, '« ' + it.n + ' » va disparaître de ta liste, sur ce téléphone.');
     texteM(
       c,
-      'Tu pourras le remettre : ⋯ Plus → « Modèles supprimés ». Pour l’enlever aussi pour les autres, dis-le à ton Claude.'
+      'Tu pourras le remettre : ⋯ en bas à gauche de la vue, puis « Modèles supprimés ». Pour l’enlever aussi pour les autres, dis-le à ton Claude.'
     );
     c.appendChild(bouton('Oui, supprimer', false, () => supprimer(it), 'danger'));
     c.appendChild(bouton('Annuler', false, fermerM));
@@ -382,7 +394,7 @@ function ouvrirSupprimes() {
     texteM(c, 'Ils sont cachés sur ce téléphone. Touche un modèle pour le remettre dans la liste.');
     for (const it of L)
       c.appendChild(
-        bouton('↩ Remettre « ' + it.n + ' »', false, () => {
+        boutonIc('annuler', 'Remettre « ' + it.n + ' »', false, () => {
           SUPPR.delete(it.id);
           sauverSuppr();
           apresRangement();

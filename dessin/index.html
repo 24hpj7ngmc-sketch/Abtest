@@ -13,8 +13,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>Île céleste — Atelier du dessinateur</title>
 <style>
-/* Style de la visionneuse : vue 3D plein écran, deux barres fines (haut et bas), une liste plein écran et un panneau du bas.
-   Téléphone d'abord. La page ne défile jamais ; seuls la liste, le panneau « Plus » et la rangée du bas défilent. */
+/* Style de la visionneuse. Téléphone d'abord. La page ne défile jamais ; seuls les listes, les panneaux et la rangée des réglages défilent.
+   Depuis le 03/12 (étape 3 de l'Atelier pro) : la page 3D (en fin de fichier) ; les modes (Retoucher, scène, Comparer) gardent leurs barres. */
 :root{color-scheme:dark;--fond:#14171c;--pan:#1d222a;--pan2:#2a323d;--bord:#38414d;--txt:#e8ecf1;--dim:#9aa5b3;--or:#ffcf5a;--bt:44px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--fond);color:var(--txt);font:16px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
@@ -24,17 +24,9 @@ button:active{background:#3a4553}
 button.on{background:var(--or);color:#1a1405;border-color:var(--or);font-weight:700}
 button.gros{font-weight:700}
 #app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
-#haut,#edhaut{grid-row:1}#scene{grid-row:2}#bas,#edbas{grid-row:3}
+#edhaut,#schaut,#cphaut{grid-row:1}#scene{grid-row:2}#bas,#edbas,#scbas,#cpbas{grid-row:3}
 .barre{display:flex;align-items:center;gap:6px;min-width:0;background:var(--pan);padding:3px 8px}
-#haut{padding-top:calc(3px + env(safe-area-inset-top));padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right));border-bottom:1px solid var(--bord)}
 #bas{padding-bottom:calc(3px + env(safe-area-inset-bottom));padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right));border-top:1px solid var(--bord)}
-#bmod{flex:none}
-#nom{flex:1;min-width:0;background:transparent;border:0;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;line-height:1.15;padding:0 4px}
-/* au-dessus du nom : l'île (data-sous) */
-#nom::before{content:attr(data-sous);display:block;font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
-#prec,#suiv{flex:none;padding:0;width:var(--bt);font-size:15px}
-#bdessin{flex:none;display:flex;align-items:center;gap:6px;font-weight:700;font-size:18px;padding:0 12px}
-#bdessin .txt{font-size:15px}
 #scene{position:relative;min-height:0;background:#9fcdea;overflow:hidden;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #etiqs{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -52,8 +44,6 @@ button.gros{font-weight:700}
 #opts button.dot i{display:block;width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.55)}
 #opts button.dot.on{background:var(--or);border-color:var(--or)}
 #opts select{font:inherit;color:var(--txt);background:var(--pan2);border:1px solid var(--bord);border-radius:10px;min-height:var(--bt);padding:0 8px;max-width:150px}
-#fixes{flex:none;display:flex;gap:6px}
-#fixes button{padding:0;width:var(--bt);display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1}
 /* la liste des modèles : plein écran, elle défile au doigt */
 #liste{position:fixed;inset:0;z-index:20;background:var(--fond);display:flex;flex-direction:column}
 #liste[hidden],#plus[hidden],#phmenu[hidden],#edsheet[hidden],#mmenu[hidden]{display:none}
@@ -88,27 +78,23 @@ button.oui{color:var(--or);border-color:var(--or)}
 #pent b,#phent b,#edsent b,#mment b{font-size:17px}
 #pferme,#phferme,#edsferme,#mmferme{padding:0;width:var(--bt);font-size:20px}
 #pcorps,#phcorps,#edscorps,#mmcorps{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:4px calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px}
-#pcorps button,#pcorps a.lien,#phcorps button,#edscorps>button,#edscorps a.lien,#mmcorps button{display:flex;align-items:center;justify-content:space-between;min-height:50px;text-align:left;width:100%}
-#pcorps a.lien,#edscorps a.lien{padding:0 12px;border-radius:10px;background:var(--pan2);border:1px solid var(--bord);text-decoration:none}
-#pcorps .infos,#pcorps .mode,#edscorps .infos,#edscorps .mode{background:var(--fond);border:1px solid var(--bord);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--dim)}
-#pcorps .infos b,#pcorps .mode b,#edscorps .mode b{color:var(--txt)}
-#pcorps .infos div{white-space:pre-line}
-#pcorps .mode ol,#edscorps .mode ol{margin:6px 0 0;padding-left:20px}
+#phcorps button,#edscorps>button,#edscorps a.lien,#mmcorps button{display:flex;align-items:center;justify-content:space-between;min-height:50px;text-align:left;width:100%}
+#edscorps a.lien{padding:0 12px;border-radius:10px;background:var(--pan2);border:1px solid var(--bord);text-decoration:none}
+#edscorps .infos,#edscorps .mode{background:var(--fond);border:1px solid var(--bord);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--dim)}
+#edscorps .mode b{color:var(--txt)}
+#edscorps .mode ol{margin:6px 0 0;padding-left:20px}
 #phcorps p,#mmcorps p{margin:2px 4px;color:var(--dim);font-size:14px;line-height:1.45}
-#phcorps button span+span,#pcorps button span+span{color:var(--dim);font-size:14px}
+#phcorps button span+span{color:var(--dim);font-size:14px}
 @media (max-height:520px){
-  #pcorps button,#pcorps a.lien{min-height:44px}
-  #pcorps{gap:6px}
   #lcherche{padding-top:4px}
   #lcorps h3{padding:8px 4px 4px}
   #lcorps .items button{min-height:46px}
 }
 /* téléphone en portrait : la rangée du bas d'un bâtiment (1 à 6, Tous, Photo, Plus) doit tenir sans défiler sur 390 px */
-@media (max-width:600px){#bdessin{width:var(--bt);padding:0;justify-content:center}#bdessin .txt{display:none}}
-@media (max-width:430px){#opts{gap:4px}#opts button{min-width:0;padding:0 7px}#opts button.pas{width:33px}#opts .sep{margin:6px 0}#fixes{gap:4px}#fixes button{width:40px}}
+@media (max-width:430px){#opts{gap:4px}#opts button{min-width:0;padding:0 7px}#opts button.pas{width:40px}#opts .sep{margin:6px 0}}
 /* le mode Retoucher (12-retouche.js) : ses deux barres remplacent celles de la visionneuse ; un calque dessine les arêtes, les points et les axes */
 #edhaut,#edbas,#edcv,#edinfo{display:none}
-body.retouche #haut,body.retouche #bas{display:none}
+body.retouche #app>#ahaut,body.retouche #bas{display:none}
 body.retouche #edhaut,body.retouche #edbas{display:flex}
 body.retouche #edcv,body.retouche #edinfo{display:block}
 #edhaut{padding-top:calc(3px + env(safe-area-inset-top));padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right));border-bottom:1px solid var(--bord)}
@@ -145,13 +131,9 @@ body.retouche #aide{display:none}
 #tirer.pret .fl{background:rgba(0,0,0,.12)}
 #tirer.retour{transition:transform .25s,opacity .25s}
 /* ---------------------------------------------------------------- les outils du 02/12 : accueil, rangement, scènes, comparer, outils de la vue */
-#baccueil{flex:none;padding:0;width:var(--bt);font-size:20px}
-#bmod .txt{font-weight:700}
-/* sur un téléphone (jusqu'à 600 px) : ☰ et ✏︎ sans leur texte, pour que le nom du modèle ait la place */
-@media (max-width:600px){#bmod{padding:0;width:var(--bt)}#bmod .txt{display:none}}
 /* les modes : leurs barres remplacent celles de la visionneuse */
 #schaut,#scbas,#cphaut,#cpbas,#cpcv,#cplab,#scinfo{display:none}
-body.scenes #haut,body.scenes #bas,body.comparer #haut,body.comparer #bas{display:none}
+body.scenes #app>#ahaut,body.scenes #bas,body.comparer #app>#ahaut,body.comparer #bas{display:none}
 body.scenes #schaut,body.scenes #scbas,body.comparer #cphaut,body.comparer #cpbas{display:flex}
 body.scenes #scinfo,body.comparer #cpcv,body.comparer #cplab{display:block}
 #schaut,#cphaut{padding-top:calc(3px + env(safe-area-inset-top));padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right));border-bottom:1px solid var(--bord)}
@@ -219,7 +201,7 @@ body.retouche #rail{top:auto;bottom:10px;transform:none}
 #rpop .fonds button.on{border:3px solid var(--or)}
 #rplein{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:3;padding:0;width:var(--bt);border-radius:50%;background:rgba(20,23,28,.72);color:#fff;font-size:18px}
 #rplein[hidden]{display:none}
-body.plein:not(.retouche):not(.scenes):not(.comparer) #haut,body.plein:not(.retouche):not(.scenes):not(.comparer) #bas{display:none}
+body.plein:not(.retouche):not(.scenes):not(.comparer) #app>#ahaut,body.plein:not(.retouche):not(.scenes):not(.comparer) #bas{display:none}
 #travail{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;display:flex;align-items:center;gap:10px;max-width:88%;padding:10px 14px;border-radius:14px;background:rgba(20,23,28,.9);color:#fff;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.4)}
 #travail[hidden],#trarret[hidden]{display:none}
 #travail #trtexte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -242,7 +224,6 @@ body.plein:not(.retouche):not(.scenes):not(.comparer) #haut,body.plein:not(.reto
 .vigw{flex:none;position:relative;width:60px;height:45px;border-radius:7px;overflow:hidden;background:linear-gradient(160deg,#2f3a47,#1c232c);display:block}
 .vigw img{display:block;width:100%;height:100%;object-fit:cover}
 .vigw img:not([src]){visibility:hidden}
-.vigw[data-ic]::after{content:attr(data-ic);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;opacity:.8}
 button.mod[data-st]::before{content:'';position:absolute;left:8px;top:8px;z-index:1;width:11px;height:11px;border-radius:50%;border:2px solid rgba(0,0,0,.55);background:#5b7cfa}
 button.mod[data-st=idee]::before{background:#8b93a1}button.mod[data-st=retoucher]::before{background:#f2a33a}button.mod[data-st=valide]::before{background:#3ecf8e}
 button.mod[data-fav]::after{content:'⭐';position:absolute;left:44px;top:2px;z-index:1;font-size:13px;text-shadow:0 0 3px rgba(0,0,0,.8)}
@@ -281,25 +262,21 @@ button.mod[data-fav]::after{content:'⭐';position:absolute;left:44px;top:2px;z-
 #edscorps table.touches td{padding:5px 4px;border-top:1px solid var(--bord);vertical-align:top}
 #edscorps table.touches td:first-child{white-space:nowrap;color:var(--or);font-weight:700;padding-right:10px}
 #edscorps .infos b{color:var(--txt)}
-#pcorps .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#pcorps .modes button{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:58px}
-#pcorps .modes button b{font-size:16px}
-#pcorps .modes button span{font-size:13px;color:var(--dim)}
 button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 /* ---------------------------------------------------------------- l'accueil au style pro (03/12, maquettes de Frédéric : 13-accueil.js,
    13-accueil-liste.js, icônes de 12-icones.js) : fond sombre neutre, une seule couleur d'accent (le bleu), petites capitales pour les titres
    de section, coins de 10 à 12 px, bordures fines, 44 px au moins pour tout ce qui se touche. En paysage (ou sur une tablette) : deux colonnes. */
-#accueil{--a-bg:#0e1014;--a-s1:#15181d;--a-s2:#1c2027;--a-s3:#252a33;--a-bd:#262b34;--a-tx:#e7e9ec;--a-tx2:#9aa1ad;--a-tx3:#6b7280;--a-ac:#5b7cfa;--a-vi:#a78bfa;
-  position:fixed;inset:0;z-index:26;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-tx);
+:root{--a-bg:#0e1014;--a-s1:#15181d;--a-s2:#1c2027;--a-s3:#252a33;--a-bd:#262b34;--a-tx:#e7e9ec;--a-tx2:#9aa1ad;--a-tx3:#6b7280;--a-ac:#5b7cfa;--a-vi:#a78bfa}
+#accueil{position:fixed;inset:0;z-index:26;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-tx);
   font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-#accueil[hidden],#accueil .apanneau[hidden],#accueil .achips[hidden]{display:none}
-#accueil :where(button,a.abtn){font:inherit;color:inherit;background:transparent;border:0;border-radius:10px;padding:0;margin:0;min-width:0;min-height:44px;text-align:left;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-#accueil :where(button,a.abtn):active{background:var(--a-s3)}
-#accueil :focus-visible{outline:2px solid var(--a-ac);outline-offset:-2px}
-#accueil #achercher:focus-visible{outline:none}
+#accueil[hidden],:is(#accueil,.pro) .apanneau[hidden],:is(#accueil,.pro) .achips[hidden]{display:none}
+:is(#accueil,.pro) :where(button,a.abtn){font:inherit;color:inherit;background:transparent;border:0;border-radius:10px;padding:0;margin:0;min-width:0;min-height:44px;text-align:left;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+:is(#accueil,.pro) :where(button,a.abtn):active{background:var(--a-s3)}
+:is(#accueil,.pro) :focus-visible{outline:2px solid var(--a-ac);outline-offset:-2px}
+:is(#accueil,.pro) #achercher:focus-visible{outline:none}
 #achercher::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:#3a4150;cursor:pointer}
-#accueil .ico{display:block;flex:none;width:20px;height:20px}
-#accueil .ico.violet{color:var(--a-vi)}
+:is(#accueil,.pro) .ico{display:block;flex:none;width:20px;height:20px}
+:is(#accueil,.pro) .ico.violet{color:var(--a-vi)}
 /* l'en-tête : le logo, « Atelier », le projet, Réglages ; puis Accueil · 3D · 2D */
 #ahaut{flex:none;display:flex;flex-direction:column;gap:8px;padding:calc(6px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd);background:var(--a-bg)}
 #ahaut>*{width:100%;max-width:1080px;margin:0 auto}
@@ -315,170 +292,169 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #ahaut .asegs .ico{width:18px;height:18px}
 #ahaut .asegs button.actif{background:var(--a-s3);color:var(--a-tx);box-shadow:0 1px 2px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.05)}
 /* les pages : elles défilent seules */
-#accueil .apanneau{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:14px calc(16px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
-#accueil .apanneau>*{max-width:1080px;margin-left:auto;margin-right:auto}
-#accueil .amaison{display:flex;flex-direction:column}
-#accueil .asec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:26px 2px 10px;min-height:18px}
-#accueil .asec h2{margin:0;font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
-#accueil .asec button{margin:-13px -6px;padding:0 6px;color:var(--a-ac);font-size:13px;font-weight:550}
-#accueil .acol>.asec:first-child{margin-top:4px}
+:is(#accueil,.pro) .apanneau{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:14px calc(16px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+:is(#accueil,.pro) .apanneau>*{max-width:1080px;margin-left:auto;margin-right:auto}
+:is(#accueil,.pro) .amaison{display:flex;flex-direction:column}
+:is(#accueil,.pro) .asec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:26px 2px 10px;min-height:18px}
+:is(#accueil,.pro) .asec h2{margin:0;font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
+:is(#accueil,.pro) .asec button{margin:-13px -6px;padding:0 6px;color:var(--a-ac);font-size:13px;font-weight:550}
+:is(#accueil,.pro) .acol>.asec:first-child{margin-top:4px}
 /* la recherche, Nouveau, Importer */
-#accueil .arech{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 14px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx3);font-size:15px}
-#accueil .arech span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#accueil .arech .ico{width:18px;height:18px;color:var(--a-tx2)}
-#accueil .anv{display:flex;gap:10px;margin-top:10px}
-#accueil .anv>*{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-weight:600;font-size:15px;text-align:center}
-#accueil .aprim{background:var(--a-ac);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
-#accueil .aprim:active{background:#4b6be6}
-#accueil .agris{background:var(--a-s2);border:1px solid var(--a-bd)}
-#accueil .apetit{width:16px;height:16px;opacity:.85;transition:transform .2s}
-#accueil .apetit.tourne{transform:rotate(180deg)}
-#accueil .anvmenu{margin-top:8px}
+:is(#accueil,.pro) .arech{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 14px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx3);font-size:15px}
+:is(#accueil,.pro) .arech span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#accueil,.pro) .arech .ico{width:18px;height:18px;color:var(--a-tx2)}
+:is(#accueil,.pro) .anv{display:flex;gap:10px;margin-top:10px}
+:is(#accueil,.pro) .anv>*{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-weight:600;font-size:15px;text-align:center}
+:is(#accueil,.pro) .aprim{background:var(--a-ac);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+:is(#accueil,.pro) .aprim:active{background:#4b6be6}
+:is(#accueil,.pro) .agris{background:var(--a-s2);border:1px solid var(--a-bd)}
+:is(#accueil,.pro) .apetit{width:16px;height:16px;opacity:.85;transition:transform .2s}
+:is(#accueil,.pro) .apetit.tourne{transform:rotate(180deg)}
+:is(#accueil,.pro) .anvmenu{margin-top:8px}
 /* un bloc de lignes (projets, collections, nouveau, suggestions, scènes, réglages) */
-#accueil .agroupe{background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;overflow:hidden}
-#accueil .agroupe+.agroupe{margin-top:10px}
-#accueil .agroupe:empty{display:none}
-#accueil .arow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 12px;border-radius:0}
-#accueil .arow+.arow{border-top:1px solid var(--a-bd)}
-#accueil .arow .atuile{flex:none;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--a-s3);color:var(--a-tx2)}
-#accueil .arow .atuile .ico{width:18px;height:18px}
-#accueil .arow .atx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-#accueil .arow .atx b{font-size:15px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#accueil .arow .atx span{font-size:12.5px;color:var(--a-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#accueil .arow .anb{flex:none;font-size:13px;color:var(--a-tx2);font-variant-numeric:tabular-nums}
-#accueil .arow .achev{width:18px;height:18px;color:var(--a-tx3)}
-#accueil .arow.ici .atuile{background:rgba(91,124,250,.16);color:var(--a-ac)}
-#accueil .arow.ici .atx span{color:var(--a-ac)}
-#accueil .arow.violet .atuile{background:rgba(167,139,250,.14);color:var(--a-vi)}
-#accueil .arow.ajout{color:var(--a-ac)}
-#accueil .arow.ajout .atuile{background:transparent;border:1px dashed #3a4150;color:var(--a-ac)}
-#accueil .arow .atuile.aprj{color:var(--pc);background:rgba(123,143,214,.14);background:color-mix(in srgb,var(--pc) 18%,transparent)}
-#accueil .arow .aimg{flex:none;width:64px;height:40px;border-radius:7px;overflow:hidden;background:#2c3139}
-#accueil .arow .aimg img{display:block;width:100%;height:100%;object-fit:cover}
-#accueil .arow.aimgrow{min-height:60px}
+:is(#accueil,.pro) .agroupe{background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;overflow:hidden}
+:is(#accueil,.pro) .agroupe+.agroupe{margin-top:10px}
+:is(#accueil,.pro) .agroupe:empty{display:none}
+:is(#accueil,.pro) .arow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 12px;border-radius:0}
+:is(#accueil,.pro) .arow+.arow{border-top:1px solid var(--a-bd)}
+:is(#accueil,.pro) .arow .atuile{flex:none;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--a-s3);color:var(--a-tx2)}
+:is(#accueil,.pro) .arow .atuile .ico{width:18px;height:18px}
+:is(#accueil,.pro) .arow .atx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+:is(#accueil,.pro) .arow .atx b{font-size:15px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#accueil,.pro) .arow .atx span{font-size:12.5px;color:var(--a-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#accueil,.pro) .arow .anb{flex:none;font-size:13px;color:var(--a-tx2);font-variant-numeric:tabular-nums}
+:is(#accueil,.pro) .arow .achev{width:18px;height:18px;color:var(--a-tx3)}
+:is(#accueil,.pro) .arow.ici .atuile{background:rgba(91,124,250,.16);color:var(--a-ac)}
+:is(#accueil,.pro) .arow.ici .atx span{color:var(--a-ac)}
+:is(#accueil,.pro) .arow.violet .atuile{background:rgba(167,139,250,.14);color:var(--a-vi)}
+:is(#accueil,.pro) .arow.ajout{color:var(--a-ac)}
+:is(#accueil,.pro) .arow.ajout .atuile{background:transparent;border:1px dashed #3a4150;color:var(--a-ac)}
+:is(#accueil,.pro) .arow .atuile.aprj{color:var(--pc);background:rgba(123,143,214,.14);background:color-mix(in srgb,var(--pc) 18%,transparent)}
+:is(#accueil,.pro) .arow .aimg{flex:none;width:64px;height:40px;border-radius:7px;overflow:hidden;background:#2c3139}
+:is(#accueil,.pro) .arow .aimg img{display:block;width:100%;height:100%;object-fit:cover}
+:is(#accueil,.pro) .arow.aimgrow{min-height:60px}
 /* Reprendre : des cartes qui défilent de côté */
-#accueil .arep{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;padding-bottom:2px}
-#accueil .arep::-webkit-scrollbar{display:none}
-#accueil .acarte{flex:none;position:relative;width:168px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);overflow:hidden}
-#accueil .acmain{position:relative;display:flex;flex-direction:column;gap:3px;width:100%;padding:6px 6px 10px;border-radius:0}
-#accueil .acmain .vigw{width:100%;height:auto;aspect-ratio:4/3;border-radius:8px;margin-bottom:5px}
-#accueil .acmain>b{font-size:14px;font-weight:600;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#accueil .acmeta{display:flex;align-items:center;gap:6px;min-width:0;min-height:22px;padding:0 4px;font-size:12px;color:var(--a-tx2)}
-#accueil .acmeta .ail{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#accueil .acmeta.acmod{flex-direction:column;align-items:flex-start;gap:1px;min-height:34px}
-#accueil .acmeta.acmod .ail{color:var(--a-tx);max-width:100%}
-#accueil .acmeta .aqd{color:var(--a-tx3)}
-#accueil .acarte .aopt{position:absolute;right:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff;border-radius:0 12px 0 12px}
-#accueil .acarte .aopt .ico{width:28px;height:28px;padding:5px;border-radius:8px;background:rgba(14,16,20,.72)}
-#accueil .arepvide{margin:0;padding:14px 4px;text-align:left}
-#accueil .vigw .avigic{position:absolute;inset:0;margin:auto;width:40%;height:40%;color:var(--a-tx3)}
+:is(#accueil,.pro) .arep{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;padding-bottom:2px}
+:is(#accueil,.pro) .arep::-webkit-scrollbar{display:none}
+:is(#accueil,.pro) .acarte{flex:none;position:relative;width:168px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);overflow:hidden}
+:is(#accueil,.pro) .acmain{position:relative;display:flex;flex-direction:column;gap:3px;width:100%;padding:6px 6px 10px;border-radius:0}
+:is(#accueil,.pro) .acmain .vigw{width:100%;height:auto;aspect-ratio:4/3;border-radius:8px;margin-bottom:5px}
+:is(#accueil,.pro) .acmain>b{font-size:14px;font-weight:600;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#accueil,.pro) .acmeta{display:flex;align-items:center;gap:6px;min-width:0;min-height:22px;padding:0 4px;font-size:12px;color:var(--a-tx2)}
+:is(#accueil,.pro) .acmeta .ail{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#accueil,.pro) .acmeta.acmod{flex-direction:column;align-items:flex-start;gap:1px;min-height:34px}
+:is(#accueil,.pro) .acmeta.acmod .ail{color:var(--a-tx);max-width:100%}
+:is(#accueil,.pro) .acmeta .aqd{color:var(--a-tx3)}
+:is(#accueil,.pro) .acarte .aopt{position:absolute;right:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff;border-radius:0 12px 0 12px}
+:is(#accueil,.pro) .acarte .aopt .ico{width:28px;height:28px;padding:5px;border-radius:8px;background:rgba(14,16,20,.72)}
+:is(#accueil,.pro) .arepvide{margin:0;padding:14px 4px;text-align:left}
+:is(#accueil,.pro) .vigw .avigic{position:absolute;inset:0;margin:auto;width:40%;height:40%;color:var(--a-tx3)}
 #mmcorps img.mmimage{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:10px;background:#15181d;margin-bottom:10px}
 /* la pastille d'un statut : un point de couleur et son nom */
-#accueil .apill{display:inline-flex;align-items:center;gap:6px;flex:none;height:22px;padding:0 8px 0 7px;border-radius:11px;font-size:12px;font-weight:550;line-height:1;white-space:nowrap;color:var(--a-tx);background:rgba(255,255,255,.05);border:1px solid var(--a-bd);background:color-mix(in srgb,var(--st) 13%,transparent);border-color:color-mix(in srgb,var(--st) 32%,transparent)}
-#accueil .apill i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--st)}
+:is(#accueil,.pro) .apill{display:inline-flex;align-items:center;gap:6px;flex:none;height:22px;padding:0 8px 0 7px;border-radius:11px;font-size:12px;font-weight:550;line-height:1;white-space:nowrap;color:var(--a-tx);background:rgba(255,255,255,.05);border:1px solid var(--a-bd);background:color-mix(in srgb,var(--st) 13%,transparent);border-color:color-mix(in srgb,var(--st) 32%,transparent)}
+:is(#accueil,.pro) .apill i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--st)}
 /* les vignettes : fond studio, et pas d'émoji quand il n'y en a pas */
-#accueil .vigw{flex:none;position:relative;display:block;overflow:hidden;background:#2c3139}
-#accueil .vigw[data-ic]::after{content:none}
+:is(#accueil,.pro) .vigw{flex:none;position:relative;display:block;overflow:hidden;background:#2c3139}
 /* le haut d'une page : « ‹ Accueil », son titre */
-#accueil .apbar{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;margin-top:-8px}
-#accueil .aretour{display:inline-flex;align-items:center;gap:2px;padding:0 10px 0 2px;margin-left:-6px;color:var(--a-ac);font-size:15px;font-weight:550}
-#accueil .aretour .ico{width:22px;height:22px}
-#accueil .atitre{display:flex;align-items:center;gap:10px;margin:6px 2px 4px;font-size:24px;font-weight:650;letter-spacing:-.015em;line-height:1.2}
-#accueil .atitre .ico{width:24px;height:24px}
-#accueil .asous{margin:0 2px 18px;color:var(--a-tx2);font-size:14px;line-height:1.45}
-#accueil .avide,#accueil .anote{margin:12px 2px;color:var(--a-tx2);font-size:14px;line-height:1.45}
-#accueil .alarge{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;font-weight:600;text-align:center}
+:is(#accueil,.pro) .apbar{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;margin-top:-8px}
+:is(#accueil,.pro) .aretour{display:inline-flex;align-items:center;gap:2px;padding:0 10px 0 2px;margin-left:-6px;color:var(--a-ac);font-size:15px;font-weight:550}
+:is(#accueil,.pro) .aretour .ico{width:22px;height:22px}
+:is(#accueil,.pro) .atitre{display:flex;align-items:center;gap:10px;margin:6px 2px 4px;font-size:24px;font-weight:650;letter-spacing:-.015em;line-height:1.2}
+:is(#accueil,.pro) .atitre .ico{width:24px;height:24px}
+:is(#accueil,.pro) .asous{margin:0 2px 18px;color:var(--a-tx2);font-size:14px;line-height:1.45}
+:is(#accueil,.pro) .avide,:is(#accueil,.pro) .anote{margin:12px 2px;color:var(--a-tx2);font-size:14px;line-height:1.45}
+:is(#accueil,.pro) .alarge{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;font-weight:600;text-align:center}
 /* les scènes : les vignettes de leurs premiers modèles */
-#accueil .ascv{flex:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;width:64px;height:48px;border-radius:7px;overflow:hidden;background:#2c3139;color:var(--a-tx3)}
-#accueil .ascv .vigw{width:100%;height:100%;border-radius:0}
-#accueil .ascv .vigw:first-child{grid-row:1/3}
-#accueil .ascv .vigw:only-child{grid-column:1/3}
-#accueil .ascv>.ico{grid-column:1/3;grid-row:1/3;place-self:center}
+:is(#accueil,.pro) .ascv{flex:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;width:64px;height:48px;border-radius:7px;overflow:hidden;background:#2c3139;color:var(--a-tx3)}
+:is(#accueil,.pro) .ascv .vigw{width:100%;height:100%;border-radius:0}
+:is(#accueil,.pro) .ascv .vigw:first-child{grid-row:1/3}
+:is(#accueil,.pro) .ascv .vigw:only-child{grid-column:1/3}
+:is(#accueil,.pro) .ascv>.ico{grid-column:1/3;grid-row:1/3;place-self:center}
 /* les réglages : interrupteurs, fonds, aide */
-#accueil .ainter .atx{font-size:15px}
-#accueil .aswitch{flex:none;position:relative;width:42px;height:26px;border-radius:13px;background:var(--a-s3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .2s}
-#accueil .aswitch::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#aeb4bf;transition:transform .2s,background .2s}
-#accueil .ainter.actif .aswitch{background:var(--a-ac)}
-#accueil .ainter.actif .aswitch::after{transform:translateX(16px);background:#fff}
-#accueil .afonds{display:flex;gap:6px}
-#accueil .afonds button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;padding:6px 2px;background:var(--a-s1);border:1px solid var(--a-bd);font-size:12.5px;color:var(--a-tx2);text-align:center}
-#accueil .afonds button i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
-#accueil .afonds button.actif{border-color:var(--a-ac);color:var(--a-tx);box-shadow:inset 0 0 0 1px var(--a-ac)}
-#accueil .amode{margin-top:10px;background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;color:var(--a-tx2)}
-#accueil .amode b{color:var(--a-tx);font-weight:600}
-#accueil .amode ol{margin:6px 0 0;padding-left:20px}
+:is(#accueil,.pro) .ainter .atx{font-size:15px}
+:is(#accueil,.pro) .aswitch{flex:none;position:relative;width:42px;height:26px;border-radius:13px;background:var(--a-s3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);transition:background .2s}
+:is(#accueil,.pro) .aswitch::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#aeb4bf;transition:transform .2s,background .2s}
+:is(#accueil,.pro) .ainter.actif .aswitch{background:var(--a-ac)}
+:is(#accueil,.pro) .ainter.actif .aswitch::after{transform:translateX(16px);background:#fff}
+:is(#accueil,.pro) .afonds{display:flex;gap:6px}
+:is(#accueil,.pro) .afonds button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;padding:6px 2px;background:var(--a-s1);border:1px solid var(--a-bd);font-size:12.5px;color:var(--a-tx2);text-align:center}
+:is(#accueil,.pro) .afonds button i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+:is(#accueil,.pro) .afonds button.actif{border-color:var(--a-ac);color:var(--a-tx);box-shadow:inset 0 0 0 1px var(--a-ac)}
+:is(#accueil,.pro) .amode{margin-top:10px;background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;color:var(--a-tx2)}
+:is(#accueil,.pro) .amode b{color:var(--a-tx);font-weight:600}
+:is(#accueil,.pro) .amode ol{margin:6px 0 0;padding-left:20px}
 /* la liste « Mes modèles » (13-accueil-liste.js) */
-#accueil .afil{flex:1 1 100%;display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;margin:2px 0 6px}
-#accueil .afilt{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px;white-space:nowrap}
-#accueil .afilt .ap{flex:none;color:var(--a-tx2);font-size:14px}
-#accueil .afilt b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:21px;font-weight:650;letter-spacing:-.01em}
-#accueil .afil .anb{flex:none;color:var(--a-tx2);font-size:13px;font-variant-numeric:tabular-nums}
-#accueil .afil .aopt{flex:none;width:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
-#accueil .alcolle{position:sticky;top:0;z-index:2;margin:0 -16px;padding:8px 16px 0;background:var(--a-bg)}
-#accueil .aoutils{display:flex;gap:8px}
-#accueil .achamp{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;background:var(--a-s1);border:1px solid var(--a-bd);border-radius:10px;color:var(--a-tx2);cursor:text}
-#accueil .achamp:focus-within{border-color:var(--a-ac);box-shadow:0 0 0 1px var(--a-ac)}
-#accueil .achamp .ico{width:18px;height:18px}
+:is(#accueil,.pro) .afil{flex:1 1 100%;display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;margin:2px 0 6px}
+:is(#accueil,.pro) .afilt{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+:is(#accueil,.pro) .afilt .ap{flex:none;color:var(--a-tx2);font-size:14px}
+:is(#accueil,.pro) .afilt b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:21px;font-weight:650;letter-spacing:-.01em}
+:is(#accueil,.pro) .afil .anb{flex:none;color:var(--a-tx2);font-size:13px;font-variant-numeric:tabular-nums}
+:is(#accueil,.pro) .afil .aopt{flex:none;width:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
+:is(#accueil,.pro) .alcolle{position:sticky;top:0;z-index:2;margin:0 -16px;padding:8px 16px 0;background:var(--a-bg)}
+:is(#accueil,.pro) .aoutils{display:flex;gap:8px}
+:is(#accueil,.pro) .achamp{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;background:var(--a-s1);border:1px solid var(--a-bd);border-radius:10px;color:var(--a-tx2);cursor:text}
+:is(#accueil,.pro) .achamp:focus-within{border-color:var(--a-ac);box-shadow:0 0 0 1px var(--a-ac)}
+:is(#accueil,.pro) .achamp .ico{width:18px;height:18px}
 #achercher{flex:1;min-width:0;height:44px;padding:0;background:none;border:0;outline:none;color:var(--a-tx);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
 #achercher::placeholder{color:var(--a-tx3)}
-#accueil .aoutil{flex:none;display:flex;align-items:center;gap:6px;padding:0 12px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13.5px;font-weight:550}
-#accueil .aoutil.carre{width:44px;justify-content:center;padding:0}
-#accueil .aoutil .ico{width:18px;height:18px}
-#accueil .achips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding:8px 0 0}
-#accueil .achips::-webkit-scrollbar{display:none}
-#accueil .achips button{flex:none;display:inline-flex;align-items:center;gap:7px;padding:0 13px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13.5px;font-weight:550;white-space:nowrap}
-#accueil .achips button .ico{width:16px;height:16px}
-#accueil .achips button.actif{background:rgba(91,124,250,.16);border-color:rgba(91,124,250,.7);color:#e3e9ff}
-#accueil .achips .apoint{width:8px;height:8px;border-radius:50%;background:var(--st)}
-#accueil .achips .anbp{color:var(--a-tx3);font-variant-numeric:tabular-nums}
-#accueil .achips button.actif .anbp{color:#aebcff}
-#accueil .achips .aajout{color:var(--a-ac);border-style:dashed;border-color:#3a4150}
-#accueil .atable{display:flex;align-items:center;gap:10px;margin-top:10px;padding:0 0 7px;border-bottom:1px solid var(--a-bd);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
-#accueil .atable span:first-child{flex:1;padding-left:68px}
-#accueil .atable span:last-child{flex:none;margin-right:48px}
-#accueil .alig{display:flex;align-items:center;border-bottom:1px solid var(--a-bd)}
-#accueil .alig .amod{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 4px;border-radius:8px}
-#accueil .alig .amod .vigw{width:52px;height:39px;border-radius:7px}
-#accueil .alig .amod .vigw img{display:block;width:100%;height:100%;object-fit:cover}
-#accueil .alig .atx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-#accueil .alig .anm{display:flex;align-items:center;gap:6px;min-width:0}
-#accueil .alig .anm .ico{align-self:flex-start;margin-top:3px}
-#accueil .alig .anm b{min-width:0;font-size:15px;font-weight:600;line-height:1.25;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-#accueil .alig .anm .ico{width:14px;height:14px}
-#accueil .alig .apropo{color:var(--a-tx2)}
-#accueil .alig .afav{color:var(--a-ac);fill:var(--a-ac)}
-#accueil .alig .ameta{font-size:12.5px;color:var(--a-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#accueil .alig .acst{flex:none;display:flex;align-items:center;justify-content:flex-end}
-#accueil .alig .aopt{flex:none;width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
-#accueil .alig.courant .amod .anm b{color:#c7d3ff}
-#accueil .alig.courant{box-shadow:inset 2px 0 0 var(--a-ac);background:linear-gradient(90deg,rgba(91,124,250,.08),transparent 70%)}
+:is(#accueil,.pro) .aoutil{flex:none;display:flex;align-items:center;gap:6px;padding:0 12px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13.5px;font-weight:550}
+:is(#accueil,.pro) .aoutil.carre{width:44px;justify-content:center;padding:0}
+:is(#accueil,.pro) .aoutil .ico{width:18px;height:18px}
+:is(#accueil,.pro) .achips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding:8px 0 0}
+:is(#accueil,.pro) .achips::-webkit-scrollbar{display:none}
+:is(#accueil,.pro) .achips button{flex:none;display:inline-flex;align-items:center;gap:7px;padding:0 13px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13.5px;font-weight:550;white-space:nowrap}
+:is(#accueil,.pro) .achips button .ico{width:16px;height:16px}
+:is(#accueil,.pro) .achips button.actif{background:rgba(91,124,250,.16);border-color:rgba(91,124,250,.7);color:#e3e9ff}
+:is(#accueil,.pro) .achips .apoint{width:8px;height:8px;border-radius:50%;background:var(--st)}
+:is(#accueil,.pro) .achips .anbp{color:var(--a-tx3);font-variant-numeric:tabular-nums}
+:is(#accueil,.pro) .achips button.actif .anbp{color:#aebcff}
+:is(#accueil,.pro) .achips .aajout{color:var(--a-ac);border-style:dashed;border-color:#3a4150}
+:is(#accueil,.pro) .atable{display:flex;align-items:center;gap:10px;margin-top:10px;padding:0 0 7px;border-bottom:1px solid var(--a-bd);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
+:is(#accueil,.pro) .atable span:first-child{flex:1;padding-left:68px}
+:is(#accueil,.pro) .atable span:last-child{flex:none;margin-right:48px}
+:is(#accueil,.pro) .alig{display:flex;align-items:center;border-bottom:1px solid var(--a-bd)}
+:is(#accueil,.pro) .alig .amod{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 4px;border-radius:8px}
+:is(#accueil,.pro) .alig .amod .vigw{width:52px;height:39px;border-radius:7px}
+:is(#accueil,.pro) .alig .amod .vigw img{display:block;width:100%;height:100%;object-fit:cover}
+:is(#accueil,.pro) .alig .atx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+:is(#accueil,.pro) .alig .anm{display:flex;align-items:center;gap:6px;min-width:0}
+:is(#accueil,.pro) .alig .anm .ico{align-self:flex-start;margin-top:3px}
+:is(#accueil,.pro) .alig .anm b{min-width:0;font-size:15px;font-weight:600;line-height:1.25;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+:is(#accueil,.pro) .alig .anm .ico{width:14px;height:14px}
+:is(#accueil,.pro) .alig .apropo{color:var(--a-tx2)}
+:is(#accueil,.pro) .alig .afav{color:var(--a-ac);fill:var(--a-ac)}
+:is(#accueil,.pro) .alig .ameta{font-size:12.5px;color:var(--a-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#accueil,.pro) .alig .acst{flex:none;display:flex;align-items:center;justify-content:flex-end}
+:is(#accueil,.pro) .alig .aopt{flex:none;width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
+:is(#accueil,.pro) .alig.courant .amod .anm b{color:#c7d3ff}
+:is(#accueil,.pro) .alig.courant{box-shadow:inset 2px 0 0 var(--a-ac);background:linear-gradient(90deg,rgba(91,124,250,.08),transparent 70%)}
 /* la liste en vignettes */
-#accueil #apm.grille .atable{display:none}
-#accueil .alignes.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding-top:12px}
-#accueil .alignes.grille .alig{position:relative;flex-direction:column;align-items:stretch;border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s1);overflow:hidden}
-#accueil .alignes.grille .amod{flex-direction:column;align-items:stretch;gap:6px;padding:6px 6px 10px;border-radius:0}
-#accueil .alignes.grille .amod .vigw{width:100%;height:auto;aspect-ratio:4/3;border-radius:8px}
-#accueil .alignes.grille .atx{padding:0 4px}
-#accueil .alignes.grille .acst{width:auto;min-height:0;padding:0 4px;justify-content:flex-start}
-#accueil .alignes.grille .acst:empty{display:none}
-#accueil .alignes.grille .aopt{position:absolute;right:0;top:0;width:44px;height:44px;color:#fff}
-#accueil .alignes.grille .aopt .ico{width:28px;height:28px;padding:5px;border-radius:8px;background:rgba(14,16,20,.72)}
-#accueil .alignes.grille .aopt.vide{display:none}
-#accueil .alignes.grille .alig.courant{border-color:rgba(91,124,250,.6);box-shadow:none;background:var(--a-s1)}
-#accueil .alignes .avide{grid-column:1/-1}
+:is(#accueil,.pro) #apm.grille .atable{display:none}
+:is(#accueil,.pro) .alignes.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding-top:12px}
+:is(#accueil,.pro) .alignes.grille .alig{position:relative;flex-direction:column;align-items:stretch;border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s1);overflow:hidden}
+:is(#accueil,.pro) .alignes.grille .amod{flex-direction:column;align-items:stretch;gap:6px;padding:6px 6px 10px;border-radius:0}
+:is(#accueil,.pro) .alignes.grille .amod .vigw{width:100%;height:auto;aspect-ratio:4/3;border-radius:8px}
+:is(#accueil,.pro) .alignes.grille .atx{padding:0 4px}
+:is(#accueil,.pro) .alignes.grille .acst{width:auto;min-height:0;padding:0 4px;justify-content:flex-start}
+:is(#accueil,.pro) .alignes.grille .acst:empty{display:none}
+:is(#accueil,.pro) .alignes.grille .aopt{position:absolute;right:0;top:0;width:44px;height:44px;color:#fff}
+:is(#accueil,.pro) .alignes.grille .aopt .ico{width:28px;height:28px;padding:5px;border-radius:8px;background:rgba(14,16,20,.72)}
+:is(#accueil,.pro) .alignes.grille .aopt.vide{display:none}
+:is(#accueil,.pro) .alignes.grille .alig.courant{border-color:rgba(91,124,250,.6);box-shadow:none;background:var(--a-s1)}
+:is(#accueil,.pro) .alignes .avide{grid-column:1/-1}
 /* le menu du tri */
-#accueil .amfond{position:fixed;inset:0;z-index:27}
-#accueil .amenu{position:fixed;z-index:28;min-width:190px;padding:6px;background:var(--a-s2);border:1px solid #303643;border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.55)}
-#accueil .amenu .amt{padding:6px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
-#accueil .amenu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0 10px;font-size:15px}
-#accueil .amenu button.actif{color:#c7d3ff}
-#accueil .amenu button .ico{width:18px;height:18px;color:var(--a-ac)}
+:is(#accueil,.pro) .amfond{position:fixed;inset:0;z-index:27}
+:is(#accueil,.pro) .amenu{position:fixed;z-index:28;min-width:190px;padding:6px;background:var(--a-s2);border:1px solid #303643;border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.55)}
+:is(#accueil,.pro) .amenu .amt{padding:6px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
+:is(#accueil,.pro) .amenu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0 10px;font-size:15px}
+:is(#accueil,.pro) .amenu button.actif{color:#c7d3ff}
+:is(#accueil,.pro) .amenu button .ico{width:18px;height:18px;color:var(--a-ac)}
 /* étroit : la colonne du statut se resserre */
-@media (max-width:430px){#accueil .alig .apill{height:21px;padding:0 7px 0 6px;font-size:11.5px;gap:5px}#accueil .alig .amod{gap:10px}#accueil .atable span:first-child{padding-left:66px}}
+@media (max-width:430px){:is(#accueil,.pro) .alig .apill{height:21px;padding:0 7px 0 6px;font-size:11.5px;gap:5px}:is(#accueil,.pro) .alig .amod{gap:10px}:is(#accueil,.pro) .atable span:first-child{padding-left:66px}}
 /* deux colonnes (paysage, tablette) : à gauche la recherche, Nouveau, Reprendre ; à droite Projets et Collections */
 @media (min-width:760px),(orientation:landscape) and (min-width:600px){
-  #accueil .amaison{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
-  #accueil .acol{min-width:0}
+  :is(#accueil,.pro) .amaison{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
+  :is(#accueil,.pro) .acol{min-width:0}
 }
 /* paysage d'un téléphone (peu de hauteur) : l'en-tête sur une seule ligne, le haut de la liste ne reste pas collé */
 @media (orientation:landscape) and (max-height:540px){
@@ -488,34 +464,34 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
   #ahaut .alogo{order:1}#ahaut .anom{order:2}
   #ahaut .asegs{order:3;flex:1 1 auto;max-width:440px;margin:0 auto}
   #ahaut .aprojet{order:4;margin-left:0}#areglages{order:5}
-  #accueil .apanneau{padding-top:10px}
-  #accueil .apbar{flex-wrap:nowrap}
-  #accueil .afil{flex:1 1 auto;margin:0}
-  #accueil .apbar .afil{order:1}
-  #accueil .apbar .aorgbtn{order:2;margin-left:0}
-  #accueil .alcolle{position:static;margin:0;padding:4px 0 0}
-  #accueil .asec{margin-top:20px}
-  #accueil .atitre{font-size:21px}
+  :is(#accueil,.pro) .apanneau{padding-top:10px}
+  :is(#accueil,.pro) .apbar{flex-wrap:nowrap}
+  :is(#accueil,.pro) .afil{flex:1 1 auto;margin:0}
+  :is(#accueil,.pro) .apbar .afil{order:1}
+  :is(#accueil,.pro) .apbar .aorgbtn{order:2;margin-left:0}
+  :is(#accueil,.pro) .alcolle{position:static;margin:0;padding:4px 0 0}
+  :is(#accueil,.pro) .asec{margin-top:20px}
+  :is(#accueil,.pro) .atitre{font-size:21px}
 }
 /* Organiser (03/12) : la poignée pour glisser, l'œil pour cacher une collection ; les catégories de la liste (Mon ordre) */
-#accueil .aorgbtn{flex:none;min-height:44px;padding:0 6px;color:var(--a-ac);font-size:13px;font-weight:550}
-#accueil .aorgbtn.actif{font-weight:700}
-#accueil .apbar .aorgbtn{order:1;margin-left:auto}
-#accueil .apbar .afil{order:2}
-#accueil .arow.aorg{cursor:default;padding-right:4px}
-#accueil .aorg .apoignee{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2);touch-action:none;cursor:grab}
-#accueil .aorg .aoeil{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
-#accueil .aorg.cachee .atuile,#accueil .aorg.cachee .atx{opacity:.4}
-#accueil .aorg.tire{position:relative;z-index:2;background:var(--a-s3);box-shadow:0 8px 22px rgba(0,0,0,.5)}
-#accueil .aorg.tire .apoignee{cursor:grabbing;color:var(--a-ac)}
-#accueil .acats{display:contents}
-#accueil .acat{grid-column:1/-1;border-radius:0;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:12px 4px 6px;border-bottom:1px solid var(--a-bd);color:var(--a-tx2);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
-#accueil .acat b{flex:1;font-weight:600;text-align:left}
-#accueil .acat .anb{letter-spacing:0}
-#accueil .acat .achevc{width:16px;height:16px;transition:transform .15s}
-#accueil .acat.plie .achevc{transform:rotate(-90deg)}
-#accueil .acats .arow.aorg{grid-column:1/-1;border-bottom:1px solid var(--a-bd)}
-#accueil #apm.organise .atable{display:none}
+:is(#accueil,.pro) .aorgbtn{flex:none;min-height:44px;padding:0 6px;color:var(--a-ac);font-size:13px;font-weight:550}
+:is(#accueil,.pro) .aorgbtn.actif{font-weight:700}
+:is(#accueil,.pro) .apbar .aorgbtn{order:1;margin-left:auto}
+:is(#accueil,.pro) .apbar .afil{order:2}
+:is(#accueil,.pro) .arow.aorg{cursor:default;padding-right:4px}
+:is(#accueil,.pro) .aorg .apoignee{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2);touch-action:none;cursor:grab}
+:is(#accueil,.pro) .aorg .aoeil{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
+:is(#accueil,.pro) .aorg.cachee .atuile,:is(#accueil,.pro) .aorg.cachee .atx{opacity:.4}
+:is(#accueil,.pro) .aorg.tire{position:relative;z-index:2;background:var(--a-s3);box-shadow:0 8px 22px rgba(0,0,0,.5)}
+:is(#accueil,.pro) .aorg.tire .apoignee{cursor:grabbing;color:var(--a-ac)}
+:is(#accueil,.pro) .acats{display:contents}
+:is(#accueil,.pro) .acat{grid-column:1/-1;border-radius:0;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:12px 4px 6px;border-bottom:1px solid var(--a-bd);color:var(--a-tx2);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+:is(#accueil,.pro) .acat b{flex:1;font-weight:600;text-align:left}
+:is(#accueil,.pro) .acat .anb{letter-spacing:0}
+:is(#accueil,.pro) .acat .achevc{width:16px;height:16px;transition:transform .15s}
+:is(#accueil,.pro) .acat.plie .achevc{transform:rotate(-90deg)}
+:is(#accueil,.pro) .acats .arow.aorg{grid-column:1/-1;border-bottom:1px solid var(--a-bd)}
+:is(#accueil,.pro) #apm.organise .atable{display:none}
 /* les voiles : un gros modèle se prépare (dans la vue) ; on change d'île (tout l'écran) */
 #charge{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(20,23,28,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;text-align:center;padding:20px}
 #charge[hidden],#voyage[hidden]{display:none}
@@ -535,25 +511,25 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 .aori .ico{flex:none;width:16px;height:16px;color:var(--ori)}
 .aori .aorimot{font-size:12.5px;color:var(--a-tx2,#9aa1ad);overflow:hidden;text-overflow:ellipsis}
 /* la colonne ORIGINE de la liste : l'icône seule en portrait étroit, l'icône et le mot dès 600 px (paysage, tablette) */
-#accueil .alig .acor{flex:none;width:22px;display:flex;align-items:center;justify-content:center}
-#accueil .alig .acor .aorimot{display:none}
-#accueil .alig .acst{width:92px;justify-content:flex-start}
-#accueil .atable{gap:12px}
-#accueil .atable span:last-child{width:92px;margin-right:48px}
-#accueil .atable .aorcol{flex:none;width:22px;display:flex;justify-content:flex-end;white-space:nowrap}
-@media (max-width:430px){#accueil .atable{gap:10px}#accueil .alig .acst{width:86px}#accueil .atable span:last-child{width:86px}}
+:is(#accueil,.pro) .alig .acor{flex:none;width:22px;display:flex;align-items:center;justify-content:center}
+:is(#accueil,.pro) .alig .acor .aorimot{display:none}
+:is(#accueil,.pro) .alig .acst{width:92px;justify-content:flex-start}
+:is(#accueil,.pro) .atable{gap:12px}
+:is(#accueil,.pro) .atable span:last-child{width:92px;margin-right:48px}
+:is(#accueil,.pro) .atable .aorcol{flex:none;width:22px;display:flex;justify-content:flex-end;white-space:nowrap}
+@media (max-width:430px){:is(#accueil,.pro) .atable{gap:10px}:is(#accueil,.pro) .alig .acst{width:86px}:is(#accueil,.pro) .atable span:last-child{width:86px}}
 @media (min-width:600px){
-  #accueil .alig .acor{width:104px;justify-content:flex-start}
-  #accueil .alig .acor .aorimot{display:inline}
-  #accueil .atable .aorcol{width:104px;justify-content:flex-start}
-  #accueil .alig .acst,#accueil .atable span:last-child{width:100px}
+  :is(#accueil,.pro) .alig .acor{width:104px;justify-content:flex-start}
+  :is(#accueil,.pro) .alig .acor .aorimot{display:inline}
+  :is(#accueil,.pro) .atable .aorcol{width:104px;justify-content:flex-start}
+  :is(#accueil,.pro) .alig .acst,:is(#accueil,.pro) .atable span:last-child{width:100px}
 }
 /* en vignettes : l'origine en petit badge sur l'image, en haut à gauche */
-#accueil .alignes.grille .acor{position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:8px;background:rgba(14,16,20,.72);justify-content:center}
-#accueil .alignes.grille .acor .aorimot{display:none}
-#accueil .alignes.grille .acst{width:auto}
+:is(#accueil,.pro) .alignes.grille .acor{position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:8px;background:rgba(14,16,20,.72);justify-content:center}
+:is(#accueil,.pro) .alignes.grille .acor .aorimot{display:none}
+:is(#accueil,.pro) .alignes.grille .acst{width:auto}
 /* le filtre par origine : l'icône de sa couleur */
-#accueil .achips button.achipo .ico{color:var(--ori)}
+:is(#accueil,.pro) .achips button.achipo .ico{color:var(--ori)}
 /* le parcours : chaque pas (icône de sa couleur, texte), séparés par → */
 .aparcours{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13.5px;color:#e7e9ec}
 .aparcours .apas{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px 0 8px;border-radius:14px;background:color-mix(in srgb,var(--ori) 12%,transparent);border:1px solid color-mix(in srgb,var(--ori) 35%,transparent)}
@@ -566,21 +542,223 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 .aparcico .apas{display:inline-flex}
 .aparcico .apas .ico{width:14px;height:14px;color:var(--ori)}
 .aparcico .afl{font-size:11px;color:#6b7280;margin:0 1px}
-#accueil .acmeta .aqd{display:flex;align-items:center;gap:6px;white-space:nowrap}
-#accueil .acmeta .aparcico .apas .ico{width:14px;height:14px}
-#accueil .acmeta .aqd>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+:is(#accueil,.pro) .acmeta .aqd{display:flex;align-items:center;gap:6px;white-space:nowrap}
+:is(#accueil,.pro) .acmeta .aparcico .apas .ico{width:14px;height:14px}
+:is(#accueil,.pro) .acmeta .aqd>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* ---------------------------------------------------------------- la page 3D (03/12, étape 3 de l'Atelier pro, maquette « Maquette-page-3D-v2 » :
+   12-page3d.js). En portrait, de haut en bas : l'en-tête de l'accueil (3D allumé), la vue 3D (petite : --h3d, elle ne défile jamais, ses
+   boutons par-dessus, la poignée en bas), la rangée des réglages du modèle (s'il en a), puis les tuiles des catégories, la bande collée et
+   la liste, qui défilent ensemble (#p3defile). En paysage : la vue à gauche (--w3d), le reste à droite ; la poignée sur le bord de la vue.
+   Retoucher, une scène, Comparer : la vue et leurs barres, comme avant. Plein écran : la vue seule. Tout ce qui se touche fait 44 px. */
+#app{background:var(--a-bg);grid-template-rows:auto var(--h3d,190px) auto minmax(0,1fr)}
+#app>#ahaut{grid-row:1;grid-column:1/-1;z-index:5;color:var(--a-tx);font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+#ahaut .asegs button.actif .ico{color:var(--a-ac)}
+:is(#accueil,.pro,#ahaut,#v3) :where(button,a.abtn){font:inherit;color:inherit;background:transparent;border:0;border-radius:10px;padding:0;margin:0;min-width:0;min-height:44px;text-align:left;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+:is(#ahaut,.pro) :where(button,a.abtn):active{background:var(--a-s3)}
+:is(#ahaut,.pro,#v3) :focus-visible{outline:2px solid var(--a-ac);outline-offset:-2px}
+#ahaut .ico,#v3 .ico{display:block;flex:none;width:20px;height:20px}
+:is(#accueil,.pro) .aparcours .apas .ico{width:16px;height:16px}
+#scene{grid-column:1;background:#2c3139}
+#bas{grid-column:1;background:var(--a-bg);border-top:0;border-bottom:1px solid var(--a-bd);padding:6px calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left))}
+#bas.vide{display:none}
+#bas #opts button{background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx2);font:600 14px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-radius:10px}
+#bas #opts button.on{background:rgba(91,124,250,.16);border-color:rgba(91,124,250,.7);color:#e3e9ff}
+#bas #opts button.dot.on{background:rgba(91,124,250,.16);border-color:var(--a-ac)}
+#bas #opts select{background:var(--a-s1);border-color:var(--a-bd);color:var(--a-tx)}
+#bas #opts .sep{background:var(--a-bd)}
+#p3{grid-row:4;grid-column:1;min-height:0;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-tx);font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+#p3defile{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:0 calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 16px}
+/* l'espace du haut (pas de marge intérieure : la bande collée se colle tout en haut) */
+#p3defile::before{content:'';display:block;height:12px}
+/* les boutons de la vue : le titre en haut à gauche, les flèches au milieu des bords, Photo et ⋯ en bas à gauche, Recentrer, Pause, Plein
+   écran en bas à droite */
+#v3{position:absolute;inset:0;z-index:3;pointer-events:none;color:var(--a-tx);font:15px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+#v3 button{pointer-events:auto;position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:10px;background:rgba(14,16,20,.7);border:1px solid rgba(255,255,255,.09);color:#e7e9ec;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+#v3 button:active{background:rgba(37,42,51,.92)}
+#v3 button .ico{width:21px;height:21px}
+#v3titre{position:absolute;left:calc(14px + env(safe-area-inset-left));top:10px;right:14px;min-width:0;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+#v3sur{min-height:14px;font-size:11px;font-weight:600;line-height:14px;letter-spacing:.08em;text-transform:uppercase;color:#aeb5c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v3titre .v3nom{display:flex;align-items:center;gap:7px;min-width:0;margin-top:3px}
+#nom{min-width:0;font-size:17px;font-weight:650;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v3ori{flex:none;display:flex;align-items:center}
+#v3ori:empty{display:none}
+#v3ori{gap:4px}
+#v3ori .aori .ico{width:16px;height:16px}
+/* sur un fond clair (Blanc, Ciel), un voile sous le titre pour qu'il se lise */
+body:is([data-fond=blanc],[data-fond=ciel]) #v3titre{right:auto;max-width:calc(100% - 28px);padding:5px 9px 6px;border-radius:9px;background:rgba(14,16,20,.62);text-shadow:none}
+#v3 .v3rond{position:absolute;top:50%;margin-top:-22px;border-radius:50%}
+#prec{left:calc(12px + env(safe-area-inset-left))}
+#suiv{right:12px}
+#v3 .v3rang{position:absolute;bottom:10px;display:flex;gap:6px}
+#v3g{left:calc(10px + env(safe-area-inset-left))}
+#v3d{right:10px}
+/* une vue très petite (moins de 168 px de haut ou 300 de large) : le nom seul, les flèches, ⋯ et Plein écran (le reste est dans ⋯) */
+#scene.v3petit #v3sur,#scene.v3petit :is(#bphoto,#vcentre,#vanim){display:none}
+#scene.v3petit #v3titre{top:8px}
+#scene.v3petit #v3g{left:calc(64px + env(safe-area-inset-left))}
+#scene.v3petit #v3d{right:64px}
+/* la poignée : en bas au milieu de la vue (glisser vers le bas agrandit) */
+#v3poignee{grid-row:2;grid-column:1;align-self:end;justify-self:center;z-index:4;display:flex;align-items:flex-end;justify-content:center;width:72px;height:44px;padding-bottom:7px;touch-action:none;cursor:ns-resize;-webkit-user-select:none;user-select:none;outline:none}
+#v3poignee i{display:block;width:36px;height:5px;border-radius:3px;background:rgba(231,233,236,.5);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:background .15s}
+#v3poignee.tire i,#v3poignee:focus-visible i{background:var(--a-ac)}
+/* l'aide du tout premier lancement : au milieu de la vue */
+#app #aide{top:auto;bottom:62px}
+/* la page 3D seulement : la colonne de boutons d'avant et sa croix de plein écran n'y sont plus */
+body:not(.retouche,.scenes,.comparer) :is(#rail,#rpop,#rplein){display:none}
+/* Retoucher, une scène, Comparer : la vue entre leurs deux barres, comme avant */
+body:is(.retouche,.scenes,.comparer) #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+body:is(.retouche,.scenes,.comparer) #scene{grid-row:2;grid-column:1}
+body:is(.retouche,.scenes,.comparer) :is(#p3,#v3,#v3poignee){display:none}
+/* plein écran : la vue seule (son bouton devient Réduire) */
+body.plein:not(.retouche,.scenes,.comparer) :is(#p3,#v3poignee){display:none}
+body.plein:not(.retouche,.scenes,.comparer) #scene{grid-row:1/-1;grid-column:1/-1}
+body.plein:not(.retouche,.scenes,.comparer) #v3titre{top:calc(10px + env(safe-area-inset-top))}
+body.plein:not(.retouche,.scenes,.comparer) #v3 .v3rang{bottom:calc(10px + env(safe-area-inset-bottom))}
+body.plein:not(.retouche,.scenes,.comparer) #suiv{right:calc(12px + env(safe-area-inset-right))}
+body.plein:not(.retouche,.scenes,.comparer) #v3d{right:calc(10px + env(safe-area-inset-right))}
+/* dans un projet : son nom, et « Toute l'île » */
+#p3ctx{display:flex;align-items:center;gap:10px;min-height:44px;margin:-4px 0 10px}
+#p3ctx[hidden]{display:none}
+#p3ctx .atuile{flex:none;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--pc);background:color-mix(in srgb,var(--pc) 18%,transparent)}
+#p3ctx .atuile .ico{width:18px;height:18px}
+#p3ctx .atx{flex:1;min-width:0;display:flex;flex-direction:column}
+#p3ctx .atx span{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--a-tx3)}
+#p3ctx .atx b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p3 .p3ile{flex:none;padding:0 10px;color:var(--a-ac);font-size:14px;font-weight:600}
+/* les catégories : 4 tuiles par rangée (icône, nom, nombre) ; la tuile allumée : fond bleu sombre, bord bleu */
+#p3tuiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#p3 .p3tuile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:66px;padding:7px 2px 6px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);text-align:center;color:var(--a-tx)}
+#p3 .p3tuile .ico{width:22px;height:22px;margin-bottom:3px;color:var(--a-tx2)}
+#p3 .p3tuile b{max-width:100%;font-size:13px;font-weight:600;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p3 .p3tuile .p3n{font-size:12px;line-height:1.2;color:var(--a-tx3);font-variant-numeric:tabular-nums}
+#p3 .p3tuile.actif{background:#25304f;border-color:var(--a-ac);box-shadow:inset 0 0 0 1px rgba(91,124,250,.35)}
+#p3 .p3tuile.actif .ico{color:#8ea4ff}
+#p3 .p3tuile.actif .p3n{color:#aebcff}
+#p3 .p3tuile:active{background:var(--a-s3)}
+/* la bande : le nom de la catégorie et son nombre (la toucher : remonter aux tuiles), la loupe, liste ou vignettes ; collée sous la vue */
+#p3bande{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:2px;min-height:48px;margin:12px calc(-16px - env(safe-area-inset-right)) 0 -16px;padding:2px calc(6px + env(safe-area-inset-right)) 2px 10px;background:var(--a-bg);border-bottom:1px solid var(--a-bd);transition:box-shadow .15s}
+#p3bande.colle{box-shadow:0 8px 16px -6px rgba(0,0,0,.6)}
+#p3 .p3titre{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 6px;color:var(--a-tx2)}
+#p3 .p3titre .ico{width:18px;height:18px;color:var(--a-ac)}
+#p3 .p3titre b{min-width:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--a-tx)}
+#p3 .p3titre .p3n{font-size:12.5px;color:var(--a-tx3);font-variant-numeric:tabular-nums}
+#p3 .p3btn{flex:none;width:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
+#p3 .p3btn .ico{width:20px;height:20px}
+#p3bande.cherche{padding-left:16px}
+#p3bande .achamp{flex:1;min-width:0;min-height:40px}
+#p3chercher{flex:1;min-width:0;height:40px;padding:0;background:none;border:0;outline:none;color:var(--a-tx);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+#p3chercher::placeholder{color:var(--a-tx3)}
+#p3chercher::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+/* la liste : les lignes de l'étape 2 (vignette, nom, ligne grise, origine, statut, ⋯), d'un bord à l'autre ; le modèle affiché surligné */
+#p3lignes{margin-top:2px}
+#p3 .alignes:not(.grille) .alig{position:relative;margin:0 calc(-16px - env(safe-area-inset-right)) 0 -16px;padding:0 env(safe-area-inset-right) 0 16px;border-bottom:0}
+#p3 .alignes:not(.grille) .alig::after{content:'';position:absolute;left:16px;right:calc(16px + env(safe-area-inset-right));bottom:0;height:1px;background:var(--a-bd);pointer-events:none}
+#p3 .alignes:not(.grille) .alig.courant{background:#1a2135;box-shadow:inset 3px 0 0 var(--a-ac)}
+#p3 .alig .amod{gap:10px;padding:8px 0}
+#p3 .alig .acst{width:auto}
+#p3 .alig .aopt{width:44px}
+#p3 .alig.courant .amod .anm b{color:#fff}
+#p3 .alignes.grille{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:10px}
+#p3 .alignes.grille .alig.courant{background:#1a2135;border-color:var(--a-ac);box-shadow:inset 0 0 0 1px rgba(91,124,250,.35)}
+#p3 .alignes.grille .amod .anm b{font-size:13.5px}
+#p3 .alignes.grille .alig .ameta{font-size:11.5px}
+#p3 .p3cat{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-height:36px;padding:12px 0 4px;color:var(--a-tx2);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+#p3 .p3cat .ico{width:16px;height:16px}
+#p3 .p3cat b{font-weight:600}
+#p3 .p3cat .p3n{letter-spacing:0;color:var(--a-tx3)}
+#p3 .alarge{grid-column:1/-1;margin-top:16px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:14px}
+#p3 .alarge .ico{width:18px;height:18px}
+/* les vignettes sans image : l'icône au trait de la catégorie (11-ranger.js) */
+.vigw .avigic{position:absolute;inset:0;margin:auto;width:40%;height:40%;color:#6b7280}
+#scitems button .ico{display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px}
+/* en paysage : l'en-tête en haut, la vue à gauche (--w3d), la poignée sur son bord droit, les réglages, tuiles et liste à droite */
+@media (orientation:landscape){
+  #app{grid-template-columns:var(--w3d,50vw) 20px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+  #scene{grid-column:1;grid-row:2/4}
+  #bas{grid-column:3;grid-row:2;padding-left:8px}
+  #p3{grid-column:3;grid-row:3}
+  #p3defile{padding-left:8px}
+  #p3defile::before{height:10px}
+  #p3bande{margin-left:-8px;padding-left:2px}
+  #p3 .alignes:not(.grille) .alig{margin-left:-8px;padding-left:8px}
+  #p3 .alignes:not(.grille) .alig::after{left:8px}
+  /* la poignée : la bande de 20 px entre la vue et la liste, et 24 px sur le bord de la vue (44 px en tout) */
+  #v3poignee{grid-column:2;grid-row:2/4;align-self:stretch;justify-self:stretch;width:auto;height:auto;margin:0 0 0 -24px;padding:0 0 0 24px;align-items:center;cursor:ew-resize}
+  #v3poignee i{width:5px;height:40px}
+  #suiv{right:28px}
+  #v3d{right:28px}
+  #v3 .v3rang{bottom:calc(10px + env(safe-area-inset-bottom))}
+  #scene.v3petit #v3d{right:80px}
+  #app #aide{bottom:calc(62px + env(safe-area-inset-bottom))}
+}
+/* les feuilles qui montent du bas (Plus, Photo, les options d'un modèle) au style pro */
+.pro:is(#plus,#mmenu,#phmenu){color:var(--a-tx);font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+:is(#pfond,#mmfond,#phfond){background:rgba(0,0,0,.55)}
+:is(#pfeuille,#mmfeuille,#phfeuille){max-width:640px;margin:0 auto;background:var(--a-bg);border:1px solid #2c323c;border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -12px 32px rgba(0,0,0,.5)}
+#pfeuille{max-height:80vh;max-height:80dvh}
+:is(#pent,#mment,#phent){gap:8px;padding:8px 6px 8px 18px;border-bottom:1px solid var(--a-bd)}
+:is(#pent,#mment,#phent) b{min-width:0;font-size:16px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#pferme,#mmferme,#phferme){flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
+:is(#mmcorps,#phcorps) button{gap:12px;justify-content:flex-start;min-height:50px;padding:0 14px;border-radius:10px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx);font-size:15px;font-weight:550}
+:is(#mmcorps,#phcorps) button .ico{flex:none;width:20px;height:20px;color:var(--a-tx2)}
+:is(#mmcorps,#phcorps) button .mmtx{flex:1;min-width:0}
+:is(#mmcorps,#phcorps) button.on{background:rgba(91,124,250,.14);border-color:rgba(91,124,250,.6);color:#e3e9ff;font-weight:600}
+:is(#mmcorps,#phcorps) button.on .ico{color:var(--a-ac)}
+:is(#mmcorps,#phcorps) button.oui{justify-content:center;background:var(--a-ac);border-color:var(--a-ac);color:#fff;font-weight:600}
+:is(#mmcorps,#phcorps) button.oui .ico,:is(#mmcorps,#phcorps) button.oui .mmtx{flex:none;color:#fff}
+:is(#mmcorps,#phcorps) button.danger{color:#ff8f86;border-color:#4d2a2a}
+:is(#mmcorps,#phcorps) button.danger .ico{color:#ff8f86}
+#phcorps button{justify-content:space-between}
+#phcorps button span:first-of-type{display:flex;align-items:center;gap:10px}
+#mmcorps .statuts{color:var(--a-tx2)}
+#mmcorps .statuts button{justify-content:center;gap:8px;min-height:44px;border-left:1px solid var(--a-bd);border-radius:22px;font-size:14px}
+#mmcorps .statuts button::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--st)}
+#mmcorps .statuts button.on{background:color-mix(in srgb,var(--st) 18%,transparent);border-color:var(--st);color:var(--a-tx)}
+#mmcorps button.mmprojet{border-left:4px solid var(--pc)}
+#mmcorps button.mmprojet .ico{color:var(--pc)}
+#mmcorps p,#phcorps p{color:var(--a-tx2)}
+#mmnom{background:var(--a-s1);border-color:var(--a-bd);color:var(--a-tx)}
+#mmnom:focus{outline:2px solid var(--a-ac)}
+#mmcorps table.touches{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
+#mmcorps table.touches td{padding:6px 4px;border-top:1px solid var(--a-bd);vertical-align:top;color:var(--a-tx2)}
+#mmcorps table.touches td:first-child{white-space:nowrap;color:var(--a-tx);font-weight:600;padding-right:12px}
+#mmcorps .infos{background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;padding:10px 12px;font-size:14px}
+#mmcorps .infos b{color:var(--a-tx)}
+#mmcorps .aparcours.mmparcours{border-bottom-color:var(--a-bd)}
+/* le panneau Plus : les gestes rapides, les sections, les vues */
+#pcorps{gap:0;padding-top:12px}
+#pcorps>*{flex-shrink:0}
+#pcorps .prapide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#pcorps .prapide button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;padding:6px 2px;background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;font-size:12.5px;color:var(--a-tx2);text-align:center}
+#pcorps .prapide button .ico{width:22px;height:22px;color:var(--a-tx)}
+#pcorps .asec:first-of-type{margin-top:18px}
+#pcorps .pstatuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+#pcorps .pstatuts button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 4px;background:var(--a-s1);border:1px solid var(--a-bd);border-radius:22px;font-size:13px;font-weight:550;color:var(--a-tx2);text-align:center;white-space:nowrap}
+#pcorps .pstatuts i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--st)}
+#pcorps .pstatuts button.actif{background:color-mix(in srgb,var(--st) 18%,transparent);border-color:var(--st);color:var(--a-tx)}
+#pcorps .pvues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+#pcorps .pvues button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:var(--a-s1);border:1px solid var(--a-bd);border-radius:10px;font-size:14px;font-weight:550;text-align:center}
+#pcorps .pvues button .ico{width:18px;height:18px;color:var(--a-tx2)}
+#pcorps .afonds{margin-top:10px}
+#pcorps .pinfos{background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.5;color:var(--a-tx2);white-space:pre-line}
+#pcorps .aparcours.mmparcours{border-bottom-color:var(--a-bd)}
+#pcorps .arow:disabled{opacity:.45}
+@media (max-width:360px){#pcorps .pstatuts{grid-template-columns:1fr 1fr}}
+/* la liste de la page 3D : l'origine en icône seule (la colonne est étroite, même en paysage) ; des tuiles étroites : un nom plus petit */
+#p3 .alig .acor{width:22px;justify-content:center}
+#p3 .alig .acor .aorimot{display:none}
+#p3{container-type:inline-size}
+@container (max-width:380px){#p3 .p3tuile b{font-size:12px}}
+#p3 #p3chercher:focus-visible{outline:none}
+#mmcorps .statuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#mmcorps .statuts span{grid-column:1/-1;width:auto;margin:6px 2px 0;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
+#mmcorps .statuts button{width:auto;min-width:0;padding:0 4px;font-size:13px;white-space:nowrap}
+@media (max-width:360px){#mmcorps .statuts{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
 <div id="app">
-  <header id="haut" class="barre">
-    <button id="baccueil" aria-label="Accueil">&#127968;</button>
-    <button id="bmod" class="gros" aria-label="Ouvrir la liste des modèles">&#9776;<span class="txt"> Modèles</span></button>
-    <button id="nom" aria-label="Choisir un modèle" data-sous="Île céleste">…</button>
-    <button id="prec" aria-label="Modèle précédent">&#9664;</button>
-    <button id="suiv" aria-label="Modèle suivant">&#9654;</button>
-    <button id="bdessin" aria-label="Dessiner"><span aria-hidden="true">&#9999;&#65038;</span><span class="txt">Dessiner</span></button>
-  </header>
+  <!-- la page 3D (03/12, étape 3 : 12-page3d.js) : en haut, l'en-tête de l'accueil (#ahaut, déplacé ici quand l'accueil se ferme) -->
   <header id="edhaut" class="barre">
     <button id="edfini">&#10003; Fini</button>
     <div id="edmode" role="group" aria-label="Ce que tu touches"><button data-m="objet" class="on">Pièces</button><button data-m="points">Points</button></div>
@@ -612,6 +790,13 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
     <div id="etiqs"></div>
     <div id="msg"></div>
     <div id="aide">Un doigt : tourner · deux doigts : zoom</div>
+    <div id="v3">
+      <div id="v3titre"><div id="v3sur"></div><div class="v3nom"><span id="v3ori"></span><b id="nom">…</b></div></div>
+      <button id="prec" class="v3rond" aria-label="Modèle précédent"></button>
+      <button id="suiv" class="v3rond" aria-label="Modèle suivant"></button>
+      <div id="v3g" class="v3rang"><button id="bphoto" aria-label="Photo"></button><button id="bplus" aria-label="Plus d’options"></button></div>
+      <div id="v3d" class="v3rang"><button id="vcentre" aria-label="Recentrer"></button><button id="vanim" aria-label="Animation"></button><button id="vplein" aria-label="Plein écran"></button></div>
+    </div>
     <div id="rail" role="toolbar" aria-label="Outils de la vue">
       <button id="rcentre" aria-label="Recentrer" title="Recentrer (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
       <button id="rvues" aria-label="Vues : face, dos, profils, dessus" title="Vues (1 à 5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></button>
@@ -627,11 +812,16 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
   </main>
   <footer id="bas" class="barre">
     <div id="opts"></div>
-    <div id="fixes">
-      <button id="bphoto" aria-label="Photo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13.5" r="3.4"/></svg></button>
-      <button id="bplus" aria-label="Plus d’options">&#8943;</button>
-    </div>
   </footer>
+  <div id="v3poignee" role="separator" aria-label="Glisser pour agrandir ou réduire la vue" tabindex="0"><i></i></div>
+  <section id="p3" class="pro" aria-label="Les modèles">
+    <div id="p3defile">
+      <div id="p3ctx" hidden></div>
+      <div id="p3tuiles" role="tablist" aria-label="Catégories"></div>
+      <div id="p3bande"></div>
+      <div id="p3lignes" class="alignes"></div>
+    </div>
+  </section>
   <footer id="scbas" class="barre">
     <div class="rang" id="scitems"></div>
     <div class="rang" id="scoutils">
@@ -672,7 +862,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
     <nav id="onglets"><a href="./" class="on">Île céleste</a><a href="toit.html">Dernier Toit</a><a href="ile.html">L’Île des Cinq</a></nav>
     <button id="lferme" aria-label="Fermer la liste">&#10005;</button>
   </div>
-  <div id="lchoisir">🎬 Touche le modèle à ajouter à la scène</div>
+  <div id="lchoisir">Touche le modèle à ajouter à la scène</div>
   <div id="lcherche"><div class="lc1"><input id="chercher" type="search" placeholder="Chercher un modèle" autocomplete="off" autocapitalize="off"><button id="lvue" aria-label="Voir en liste">&#9776;</button></div><div id="lfiltres" role="group" aria-label="Filtres"></div></div>
   <div id="lcorps"></div>
 </div>
@@ -686,25 +876,25 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
   <div id="apmo" class="apanneau" hidden></div>
 </div>
 <div id="voyage" hidden><b></b><span>Ouverture…</span></div>
-<div id="plus" hidden>
+<div id="plus" class="pro" hidden>
   <div id="pfond"></div>
   <div id="pfeuille">
-    <div id="pent"><b>Plus</b><button id="pferme" aria-label="Fermer">&#10005;</button></div>
+    <div id="pent"><b id="ptitre">Plus</b><button id="pferme" aria-label="Fermer">&#10005;</button></div>
     <div id="pcorps"></div>
   </div>
 </div>
-<div id="phmenu" hidden>
+<div id="phmenu" class="pro" hidden>
   <div id="phfond"></div>
   <div id="phfeuille">
     <div id="phent"><b>Photo</b><button id="phferme" aria-label="Fermer">&#10005;</button></div>
     <div id="phcorps">
-      <button id="phdessus"><span>&#9999;&#65038; Dessiner par-dessus</span><span>Planche</span></button>
+      <button id="phdessus"><span>Dessiner par-dessus</span><span>Planche</span></button>
       <button id="phsave"><span>Enregistrer la photo</span><span>PNG</span></button>
       <p>« Dessiner par-dessus » ouvre Planche avec cette vue comme calque de référence, prête à placer.</p>
     </div>
   </div>
 </div>
-<div id="mmenu" hidden>
+<div id="mmenu" class="pro" hidden>
   <div id="mmfond"></div>
   <div id="mmfeuille">
     <div id="mment"><b id="mmtitre"></b><button id="mmferme" aria-label="Fermer">&#10005;</button></div>
@@ -19371,16 +19561,12 @@ $('#nom').textContent=it.n;
 let recs=[];
 try{
 const k=cleModele(it);
-// ✏️ devant le nom : on voit la proposition du dessinateur, pas la version du jeu
-if(PROP.has(k)&&!S.jeu)$('#nom').textContent='✏️ '+it.n;
 const niveaux=S.cote&&it.t==='bat'?Array.from({length:it.nmax||6},(_,i)=>i+1):[S.lvl];
 recs=niveaux.map(l=>({l,r:fabrique(k,ctxPour(it,l))}));
-// 🛠 devant le nom : le modèle est montré avec les retouches du dessinateur (mode Retoucher)
-if(recs.some(q=>q.r.ret==='local'||q.r.ret==='depot'))$('#nom').textContent='🛠 '+$('#nom').textContent;
 }catch(e){
 erreurs.push(it.id+' : '+(e&&e.message||e));
 msg.textContent='Ce modèle ne s’affiche pas : '+(e&&e.message||e);msg.style.display='block';
-S.stats='';sceneInfo={erreur:String(e&&e.message||e)};markDirty();return;
+S.stats='';sceneInfo={erreur:String(e&&e.message||e)};markDirty();majVue3();return;
 }
 // écart entre les modèles côte à côte : la plus grande largeur
 let larg=0,prof=0,haut=0;
@@ -19426,6 +19612,8 @@ window.__etq=etqs;buildEtiqs(etqs);
 sceneInfo={tris:tris[0],trisNiveaux:tris,taille:dim,groupe:it.groupe,cle:cleModele(it),retouche:recs[0].r.ret||null,cel:!!recs[0].r.o.userData.cel};
 // rangement (11-ranger.js) : le modèle va dans « Récents » ; sa vignette, s'il est montré avec ses réglages de départ
 noterRecent(it);if(recentrer)demanderVignette(it,tris[0]);
+// la page 3D (12-page3d.js) : le titre sur la vue (catégorie, position, triangles, origine), la tuile et la ligne du modèle
+majVue3();
 markDirty();
 }
 let sceneInfoPrev=0;
@@ -19458,6 +19646,8 @@ function taille(){
 const w=cv.clientWidth||1,h=cv.clientHeight||1;
 if(renderer)renderer.setSize(w,h,false);
 cam.aspect=w/h;cam.updateProjectionMatrix();markDirty();
+// une vue très petite se resserre (12-page3d.js)
+majCompact3();
 }
 function markDirty(){dirty=true;}
 // Les gestes : un doigt tourne, deux doigts zooment et déplacent ; souris : glisser, molette, clic droit.
@@ -19522,7 +19712,8 @@ majCam();renderer.render(scene3,cam);placeEtiqs();
 if(VIG.attente)prendreVignette();
 if(R.on)dessinerCalqueR();
 }
-// La rangée du bas : seulement ce qui sert au modèle affiché (niveaux, éléments, armé, choix en liste) ; Photo et « Plus » à droite.
+// La rangée des réglages du modèle, sous la vue (page 3D, 12-page3d.js) : seulement ce qui sert au modèle affiché (niveaux, éléments,
+// armé, choix en liste) ; elle se cache quand il n'y a rien. Photo et « Plus » sont sur la vue depuis le 03/12 (étape 3).
 function bouton(txt,on,fn,cls){const b=document.createElement('button');b.textContent=txt;if(on)b.classList.add('on');if(cls)b.className+=' '+cls;b.addEventListener('click',fn);return b;}
 function sep(){const s=document.createElement('span');s.className='sep';return s;}
 function construireDock(){
@@ -19545,7 +19736,7 @@ for(const v of s.vals){const o=document.createElement('option');o.value=v[0];o.t
 sel.addEventListener('change',()=>{S.sel[s.id]=sel.value;afficher(it,{sel:{[s.id]:sel.value},recentrer:true});});
 d.appendChild(sel);
 }
-d.style.display=d.children.length?'flex':'none';
+d.style.display=d.children.length?'flex':'none';$('#bas').classList.toggle('vide',!d.children.length);
 // la rangée défile si elle déborde : on amène le réglage actif en vue
 const on=d.querySelector('button.on');if(on)d.scrollLeft=Math.max(0,on.offsetLeft-d.clientWidth/2+on.offsetWidth/2);
 $('#bas').style.justifyContent='flex-end';
@@ -19598,7 +19789,8 @@ $('#phferme').addEventListener('click',fermerPhoto);
 $('#phfond').addEventListener('click',fermerPhoto);
 $('#phsave').addEventListener('click',()=>{fermerPhoto();photo();});
 $('#phdessus').addEventListener('click',()=>dessinerDessus());
-// La liste des modèles (plein écran, défile au doigt) et le passage au modèle précédent / suivant.
+// La liste plein écran des modèles (défile au doigt) et le passage au modèle précédent / suivant. Depuis le 03/12 (étape 3 de l'Atelier
+// pro), la liste des modèles est sur la page 3D (12-page3d.js) : la liste plein écran ne sert plus qu'à choisir un modèle pour une scène.
 // Rangement (11-ranger.js) : en haut, des filtres (Tout, ⭐ Favoris, 🕘 Récents, ✏️ Mes créations, statuts, projets, + Projet),
 // et le bouton ▦ / ☰ (vignettes en grille, ou liste serrée). Chaque modèle a son bouton ⋯ (et l'appui long) pour ses options (11-options.js).
 // Les modèles supprimés par le dessinateur n'y sont plus. Un modèle rangé depuis une autre page (favori, projet) s'ouvre sur sa page.
@@ -19616,8 +19808,11 @@ try {
 localStorage.setItem('atelier.liste', JSON.stringify({ filtre: LST.filtre, vue: LST.vue, vueA: LST.vueA }));
 } catch (_) {}
 }
+// depuis le 03/12 (étape 3), la liste plein écran ne sert plus qu'à choisir un modèle pour une scène : la liste est sur la page 3D
+// (12-page3d.js) ; sans choix à faire, on y ouvre la recherche
 function ouvrirListe(choisir) {
-LST.choisir = typeof choisir === 'function' ? choisir : null;
+if (typeof choisir !== 'function') return ouvrirRecherche3();
+LST.choisir = choisir;
 $('#liste').hidden = false;
 $('#liste').classList.toggle('choisir', !!LST.choisir);
 remplirListe($('#chercher').value);
@@ -19676,6 +19871,8 @@ CHG.faits.add(it.id);
 return fin();
 }
 CHG.it = it;
+// la page 3D suit déjà le modèle en route (sa tuile, sa ligne)
+suivre3(it);
 const ch = $('#charge'),
 im = ch.querySelector('img'),
 d = vignetteDe(refM(it));
@@ -19860,16 +20057,19 @@ creerVignettes((i, n, it) => {
 $('#trtexte').textContent = 'Vignettes : ' + i + ' / ' + n + ' · ' + it.n;
 }).then(() => {
 m.hidden = true;
-ouvrirListe();
+rafraichir3();
 });
 }
+// le modèle précédent ou suivant : dans l'ordre de la liste de la page 3D (catégories dans « Mon ordre », puis par nom) ; au bout d'une
+// catégorie, la suivante (12-page3d.js) ; après la dernière, la première
 function voisin(d) {
-const L = TOUS.filter(i => i === S.it || !estSupprime(i)),
-i = L.indexOf(CHG.it || S.it);
-ouvrirModele(L[(i + d + L.length) % L.length], { recentrer: true });
+const L = suite3(),
+i = L.findIndex(e => e.it === (CHG.it || S.it));
+if (!L.length) return;
+const j = i < 0 ? (d > 0 ? 0 : L.length - 1) : (i + d + L.length) % L.length;
+ouvrirModele(L[j].it, { recentrer: true });
+suivre3(L[j].it);
 }
-$('#bmod').addEventListener('click', () => ouvrirListe());
-$('#nom').addEventListener('click', () => ouvrirListe());
 $('#lferme').addEventListener('click', fermerListe);
 $('#prec').addEventListener('click', () => voisin(-1));
 $('#suiv').addEventListener('click', () => voisin(1));
@@ -19880,12 +20080,12 @@ sauverLST();
 remplirListe($('#chercher').value);
 });
 // Les options d'un modèle : dans la liste, un appui long sur le modèle, ou son bouton ⋯, ouvre une feuille d'options :
-// pour tous les modèles, ⭐ favori, Ajouter au projet (Retirer du projet, dans la liste d'un projet), statut, 🎬 ajouter à la scène, ⇆ comparer,
-// 🛠 retoucher (rangement : 11-ranger.js) ;
+// pour tous les modèles, favori, Ajouter au projet (Retirer du projet, dans la liste d'un projet), statut, ajouter à la scène, comparer,
+// retoucher (rangement : 11-ranger.js) ; depuis le 03/12 (étape 3), au style pro : des icônes au trait, plus d'émoji ;
 // pour les nouveaux modèles du dessinateur (groupe « Propositions : nouveaux modèles ») en plus : Renommer, Supprimer (avec confirmation).
-// Renommer change le nom montré (liste, barre du haut, recherche) sur ce téléphone seulement (localStorage « atelier.noms »,
+// Renommer change le nom montré (liste, nom sur la vue, recherche) sur ce téléphone seulement (localStorage « atelier.noms »,
 // { clé: nom }) ; « Remettre le nom d'origine » l'efface. Pour le changer pour tous : son Claude change MODELS[k].nom.
-// Supprimer le retire de la liste sur ce téléphone seulement (localStorage « atelier.supprimes ») ; ⋯ Plus → « Modèles
+// Supprimer le retire de la liste sur ce téléphone seulement (localStorage « atelier.supprimes ») ; ⋯ (sur la vue) → « Modèles
 // supprimés » le remet. Le fichier reste dans le dépôt : pour l'enlever pour de bon, le dessinateur le dit à son Claude.
 // Les options de ses modèles à lui sont dans OPTIONS_MODELE ({ nom, cls, fn(it) }). Ici aussi : les feuilles des projets (ajouter, créer,
 // renommer, couleur, supprimer) et celle d'un modèle rangé depuis une autre page.
@@ -19916,10 +20116,16 @@ localStorage.setItem('atelier.noms', JSON.stringify(NOMS));
 } catch (_) {}
 }
 const OPTIONS_MODELE = [
-{ nom: '🏷 Renommer ce modèle', fn: it => renommerM(it) },
-{ nom: '🗑 Supprimer ce modèle', cls: 'danger', fn: it => confirmerSuppr(it) }
+{ nom: 'Renommer ce modèle', ic: 'crayon', fn: it => renommerM(it) },
+{ nom: 'Supprimer ce modèle', ic: 'corbeille', cls: 'danger', fn: it => confirmerSuppr(it) }
 ];
 
+// un bouton de feuille avec son icône au trait (12-icones.js) devant le texte (03/12, étape 3 : plus d'émoji)
+function boutonIc(ic, txt, on, fn, cls) {
+const b = bouton('', on, fn, cls);
+b.append(ico(ic), cree('span', 'mmtx', txt));
+return b;
+}
 // la feuille qui monte du bas (comme « Plus »), par-dessus la liste
 function feuilleM(titre, remplir) {
 $('#mmtitre').textContent = titre;
@@ -19957,7 +20163,7 @@ feuilleM(it.n, c => {
 c.appendChild(blocParcours(parcoursModele(it), 'mmparcours'));
 const fav = estFav(it);
 c.appendChild(
-bouton(fav ? '★ Retirer des favoris' : '⭐ Ajouter aux favoris', fav, () => {
+boutonIc('etoile', fav ? 'Retirer des favoris' : 'Ajouter aux favoris', fav, () => {
 basculerFav(it);
 apresRangement();
 ouvrirOptions(it);
@@ -19966,7 +20172,7 @@ ouvrirOptions(it);
 boutonRetirer(c, refM(it));
 boutonProjets(c, refM(it), it.n);
 const st = cree('div', 'statuts');
-st.appendChild(cree('span', '', 'Statut :'));
+st.appendChild(cree('span', '', 'Statut'));
 const cur = statutDe(it);
 for (const [s, nom, coul] of STATUTS) {
 const b = bouton(nom, cur === s, () => {
@@ -19979,7 +20185,7 @@ st.appendChild(b);
 }
 c.appendChild(st);
 c.appendChild(
-bouton('🎬 Ajouter à la scène', false, () => {
+boutonIc('calques', 'Ajouter à la scène', false, () => {
 fermerM();
 fermerListe();
 if (accOuvert()) fermerAccueil();
@@ -19987,7 +20193,7 @@ ajouterAScene(it, { lvl: it.ex ? 1 : it.t === 'bat' || it.t === 'niv' ? 1 : unde
 })
 );
 c.appendChild(
-bouton('⇆ Comparer avant / pendant / après', false, () => {
+boutonIc('comparer', 'Comparer avant / pendant / après', false, () => {
 fermerM();
 fermerListe();
 if (accOuvert()) fermerAccueil();
@@ -19996,7 +20202,7 @@ entrerComparer();
 })
 );
 // Retoucher (03/12 : il était sur la carte « Ton modèle » de l'ancien accueil) : la 3D du modèle, puis le mode Retoucher
-const re = bouton('🛠 Retoucher ce modèle (pièces et points)', false, () => {
+const re = boutonIc('outil', 'Retoucher ce modèle (pièces et points)', false, () => {
 fermerM();
 fermerListe();
 if (accOuvert()) fermerAccueil();
@@ -20006,13 +20212,14 @@ else entrerRetouche();
 re.id = 'mmretoucher';
 re.disabled = !renderer;
 c.appendChild(re);
-if (estMien(it)) for (const o of OPTIONS_MODELE) c.appendChild(bouton(o.nom, false, () => o.fn(it), o.cls));
+if (estMien(it)) for (const o of OPTIONS_MODELE) c.appendChild(boutonIc(o.ic, o.nom, false, () => o.fn(it), o.cls));
 });
 }
 // après un changement de rangement : la liste se refait (si elle est ouverte), et la page de l'accueil ouverte (13-accueil.js)
 function apresRangement() {
 if (!$('#liste').hidden) remplirListe($('#chercher').value);
 rafraichirAcc();
+rafraichir3();
 }
 // un modèle rangé depuis une autre page : l'ouvrir là-bas, ou le retirer du rangement
 function optionsAilleurs(e) {
@@ -20021,7 +20228,7 @@ texteM(c, 'Ce modèle est sur la page « ' + (PAGES_NOM[e.page] || e.page) + ' �
 c.appendChild(bouton('Ouvrir « ' + e.n + ' »', false, () => allerA(e.page, 'm=' + encodeURIComponent(e.id))));
 if (RG.fav.includes(e.r))
 c.appendChild(
-bouton('★ Retirer des favoris', false, () => {
+boutonIc('etoile', 'Retirer des favoris', false, () => {
 RG.fav = RG.fav.filter(x => x !== e.r);
 sauverRG();
 fermerM();
@@ -20042,14 +20249,20 @@ apresRangement();
 c.appendChild(bouton('Fermer', false, fermerM));
 });
 }
-// le projet dont la liste est ouverte dans l'accueil (13-accueil-liste.js), ou null
+// le projet dont la liste est ouverte dans l'accueil (13-accueil-liste.js) ou sur la page 3D (12-page3d.js), ou null
 const projetOuvert = () =>
-accOuvert() && ACC.page === 'liste' && ACC.filtre.startsWith('p:') ? projetDe(ACC.filtre.slice(2)) : null;
+accOuvert()
+? ACC.page === 'liste' && ACC.filtre.startsWith('p:')
+? projetDe(ACC.filtre.slice(2))
+: null
+: P3.ctx
+? projetDe(P3.ctx.slice(2))
+: null;
 // « Retirer du projet » quand on est dans la liste de ce projet (r : la référence de la chose)
 function boutonRetirer(c, r) {
 const p = projetOuvert();
 if (!p || !p.m.includes(r)) return;
-const b = bouton('Retirer du projet « ' + p.nom + ' »', false, () => {
+const b = boutonIc('fermer', 'Retirer du projet « ' + p.nom + ' »', false, () => {
 basculerProjet(p, r);
 fermerM();
 apresRangement();
@@ -20060,7 +20273,7 @@ c.appendChild(b);
 // « Ajouter au projet… » : la liste des projets (✓ = la chose y est ; toucher l'y met ou l'en retire), et « Nouveau projet »
 function boutonProjets(c, r, nom) {
 const n = RG.projets.filter(p => p.m.includes(r)).length;
-const b = bouton('Ajouter au projet' + (n ? ' (dans ' + n + ')' : '') + '…', false, () => ajouterAuProjet(r, nom));
+const b = boutonIc('dossier', 'Ajouter au projet' + (n ? ' (dans ' + n + ')' : '') + '…', false, () => ajouterAuProjet(r, nom));
 b.id = 'mmprojet';
 c.appendChild(b);
 }
@@ -20069,7 +20282,7 @@ feuilleM('Ajouter « ' + nom + ' » à un projet', c => {
 if (!RG.projets.length) texteM(c, 'Pas encore de projet : crée le premier (par exemple « Créatures » ou « À montrer à Frédéric »).');
 for (const p of RG.projets) {
 const dedans = p.m.includes(r);
-const b = bouton((dedans ? '✓ ' : '') + p.nom + ' (' + p.m.length + ')', dedans, () => {
+const b = boutonIc(dedans ? 'coche' : 'dossier', p.nom + ' (' + p.m.length + ')', dedans, () => {
 basculerProjet(p, r, nom);
 apresRangement();
 ajouterAuProjet(r, nom);
@@ -20080,7 +20293,7 @@ b.dataset.p = p.id;
 c.appendChild(b);
 }
 c.appendChild(
-bouton('＋ Nouveau projet', false, () =>
+boutonIc('plus', 'Nouveau projet', false, () =>
 creerProjetPuis(p => {
 basculerProjet(p, r, nom);
 apresRangement();
@@ -20088,7 +20301,7 @@ ajouterAuProjet(r, nom);
 })
 )
 );
-c.appendChild(bouton('✓ C’est bon', false, fermerM, 'oui'));
+c.appendChild(boutonIc('coche', 'C’est bon', false, fermerM, 'oui'));
 });
 }
 // créer un projet (ou, avec p0, le renommer et changer sa couleur) : son nom (le clavier s'ouvre) et une couleur parmi six
@@ -20140,7 +20353,7 @@ e.preventDefault();
 valider();
 }
 });
-const ok = bouton(p0 ? '✓ Enregistrer' : '✓ Créer le projet', false, valider, 'oui');
+const ok = boutonIc('coche', p0 ? 'Enregistrer' : 'Créer le projet', false, valider, 'oui');
 ok.id = 'mmcreer';
 c.appendChild(ok);
 c.appendChild(bouton('Annuler', false, fermerM));
@@ -20191,7 +20404,7 @@ champ.setAttribute('autocapitalize', 'sentences');
 champ.setAttribute('enterkeyhint', 'done');
 champ.setAttribute('aria-label', 'Nouveau nom du modèle');
 c.appendChild(champ);
-const ok = bouton('✓ Enregistrer le nom', false, () => valider(), 'oui');
+const ok = boutonIc('coche', 'Enregistrer le nom', false, () => valider(), 'oui');
 const valider = () => {
 const v = champ.value.replace(/\s+/g, ' ').trim();
 if (v) nommer(it, v);
@@ -20209,7 +20422,7 @@ valider();
 c.appendChild(ok);
 texteM(c, 'Le nouveau nom se voit sur ce téléphone. Pour le changer aussi pour les autres, dis-le à ton Claude.');
 if (it.n !== it.n0)
-c.appendChild(bouton('↩ Remettre le nom d’origine (« ' + it.n0 + ' »)', false, () => nommer(it, it.n0)));
+c.appendChild(boutonIc('annuler', 'Remettre le nom d’origine (« ' + it.n0 + ' »)', false, () => nommer(it, it.n0)));
 c.appendChild(bouton('Annuler', false, fermerM));
 });
 // dans le même toucher, pour que le téléphone ouvre son clavier
@@ -20225,9 +20438,8 @@ else NOMS[it.id] = v;
 it.n = v;
 sauverNoms();
 fermerM();
-// la barre du haut : même préfixes (✏️, 🛠), nouveau nom
-const t = $('#nom').textContent;
-if (S.it === it && t.endsWith(avant)) $('#nom').textContent = t.slice(0, t.length - avant.length) + v;
+// le nom sur la vue (page 3D)
+if (S.it === it && $('#nom').textContent === avant) $('#nom').textContent = v;
 apresRangement();
 }
 function confirmerSuppr(it) {
@@ -20235,7 +20447,7 @@ feuilleM('Supprimer ce modèle ?', c => {
 texteM(c, '« ' + it.n + ' » va disparaître de ta liste, sur ce téléphone.');
 texteM(
 c,
-'Tu pourras le remettre : ⋯ Plus → « Modèles supprimés ». Pour l’enlever aussi pour les autres, dis-le à ton Claude.'
+'Tu pourras le remettre : ⋯ en bas à gauche de la vue, puis « Modèles supprimés ». Pour l’enlever aussi pour les autres, dis-le à ton Claude.'
 );
 c.appendChild(bouton('Oui, supprimer', false, () => supprimer(it), 'danger'));
 c.appendChild(bouton('Annuler', false, fermerM));
@@ -20263,7 +20475,7 @@ return;
 texteM(c, 'Ils sont cachés sur ce téléphone. Touche un modèle pour le remettre dans la liste.');
 for (const it of L)
 c.appendChild(
-bouton('↩ Remettre « ' + it.n + ' »', false, () => {
+boutonIc('annuler', 'Remettre « ' + it.n + ' »', false, () => {
 SUPPR.delete(it.id);
 sauverSuppr();
 apresRangement();
@@ -20527,39 +20739,61 @@ vignettes()[a.r] = { d: c.toDataURL('image/jpeg', 0.72), t: a.tris, q: Date.now(
 sauverVigs();
 for (const im of document.querySelectorAll('img.vig[data-r="' + CSS.escape(a.r) + '"]')) {
 im.src = vignettes()[a.r].d;
-delete im.parentNode.dataset.ic;
+const g = im.parentNode.querySelector('.avigic');
+if (g) g.remove();
 }
 } catch (_) {}
 }
-// une image de vignette (ou, sans vignette, l'icône de son groupe)
-const ICONES_GROUPES = [
-[/Inspiration/, '✨'],
-[/Proposition/, '✏️'],
-[/Bâtiment|Immeuble|Avenue/, '🏰'],
-[/Héros/, '🧙'],
-[/Arme/, '⚔️'],
-[/Défense|Tourelle/, '🛡️'],
-[/Navire/, '⛵'],
-[/Décor|nature|Exposition|Objet|achetés/, '🌲'],
-[/Habitant|Zombie|Bestiaire/, '👾']
+// les catégories du catalogue en court, avec leur icône au trait (12-icones.js) : les tuiles de la page 3D (12-page3d.js), l'image d'un
+// modèle sans vignette, les modèles d'une scène. Elles remplacent, depuis le 03/12 (étape 3), la table d'émojis d'avant (ICONES_GROUPES).
+// Icônes de la maquette « Maquette-page-3D-v2 » : Propositions crayon, Héros personnage, Bâtiments maison, Armes épée, Décor arbre,
+// Habitants deux personnages, Défenses bouclier, Suggestions étincelle ; les autres îles ont aussi leurs catégories.
+const CATEGORIES = [
+[/^Propositions/, 'Propositions', 'crayon'],
+[/^Inspiration/, 'Suggestions', 'etincelle'],
+[/Bâtiment/, 'Bâtiments', 'maison'],
+[/Immeuble/, 'Ville', 'immeuble'],
+[/Héros/, 'Héros', 'personne'],
+[/Arme/, 'Armes', 'epee'],
+[/Défense/, 'Défenses', 'bouclier'],
+[/Tourelle/, 'Tourelles', 'bouclier'],
+[/Navire/, 'Navire', 'bateau'],
+[/Décor/, 'Décor', 'arbre'],
+[/Exposition/, 'Expositions', 'boite'],
+[/Objet/, 'Objets', 'boite'],
+[/Habitant/, 'Habitants', 'personnes'],
+[/Zombie/, 'Zombies', 'creature'],
+[/Bestiaire/, 'Bestiaire', 'creature'],
+[/^Dessins 2D$/, 'Dessins 2D', 'image'],
+[/^Scènes$/, 'Scènes', 'calques']
 ];
-const ICONE_GROUPE = g => (ICONES_GROUPES.find(q => q[0].test(g)) || [0, '🧊'])[1];
+// une catégorie : { nom (court), ic (l'icône) } ; une autre île (dans un projet) : son nom et un globe
+function categorieCourte(g) {
+const c = CATEGORIES.find(q => q[0].test(g || ''));
+if (c) return { nom: c[1], ic: c[2] };
+if (Object.values(PAGES_NOM).includes(g)) return { nom: g, ic: 'globe' };
+return { nom: g || 'Autres', ic: 'cube' };
+}
+const ICONE_GROUPE = g => categorieCourte(g).ic;
+// une image de vignette (ou, sans vignette, l'icône au trait de sa catégorie)
 function imgVignette(r, groupe) {
 const d = vignetteDe(r),
 w = cree('span', 'vigw');
-// sans vignette : l'icône du groupe, dessinée par le style (data-ic), pour ne pas changer le texte du bouton
 const i = cree('img', 'vig');
 i.alt = '';
 i.dataset.r = r;
 i.decoding = 'async';
 i.loading = 'lazy';
-// une vignette prête d'avance qui ne vient pas (pas de réseau) : l'icône du groupe
+const icone = () => {
+if (!w.querySelector('.avigic')) w.appendChild(ico(ICONE_GROUPE(groupe), 'avigic'));
+};
+// une vignette prête d'avance qui ne vient pas (pas de réseau) : l'icône de la catégorie
 i.onerror = () => {
 i.removeAttribute('src');
-w.dataset.ic = ICONE_GROUPE(groupe || '');
+icone();
 };
 if (d) i.src = d;
-else w.dataset.ic = ICONE_GROUPE(groupe || '');
+else icone();
 w.appendChild(i);
 return w;
 }
@@ -20955,6 +21189,7 @@ fermerFeuilleSc();
 $('#cplab').innerHTML = '';
 taille();
 afficher(S.it, { recentrer: true });
+rafraichir3();
 }
 // fabrique les vues 3D des étapes choisies (une par image : un gros modèle prend une ou deux secondes), et charge les dessins
 async function preparerChoisis(recadrer) {
@@ -21333,7 +21568,8 @@ recentrerComparer();
 // L'écran où l'on est, gardé pour le rechargement (demandé par Frédéric le 03/12 : « rafraîchi ≠ page précédente ? BUG! »).
 // À chaque changement d'écran (un toucher, une touche, un défilement, un nouveau modèle) et quand la page se cache ou se recharge,
 // sessionStorage « atelier.ecran.<page> » garde : l'écran (accueil et sa page, son filtre, sa recherche, son tri, l'endroit où l'on avait
-// défilé ; la vue 3D ; la liste plein écran ; la scène ; Comparer ; Retoucher), l'adresse (#m=… : le modèle et ses réglages) et
+// défilé ; la page 3D, et à part, dans « atelier.page3d.<page> », sa catégorie et l'endroit où l'on a défilé : 12-page3d.js ; la scène ;
+// Comparer ; Retoucher ; la liste plein écran, qui ne sert plus qu'à choisir un modèle pour une scène, compte pour la scène), l'adresse (#m=… : le modèle et ses réglages) et
 // l'angle de la vue. Un rechargement (le bouton du navigateur, « tirer pour rafraîchir », ou le téléphone qui recharge tout seul une
 // page restée longtemps en arrière-plan) rouvre le même écran (13-demarrage.js). sessionStorage est vidé à chaque nouvelle ouverture
 // de l'appli (nouvel onglet, appli relancée depuis l'écran d'accueil du téléphone) : elle s'ouvre alors sur l'accueil, comme avant.
@@ -21346,8 +21582,7 @@ const o = { page: PAGE, h: location.hash, cam: [vue.az, vue.el, vue.d, vue.tx, v
 if (accOuvert()) {
 const p = $(PAGES_ACC[ACC.page]);
 Object.assign(o, { e: 'accueil', p: ACC.page, f: ACC.filtre, q: ACC.q, tri: ACC.tri, y: p ? Math.round(p.scrollTop) : 0 });
-} else if (!$('#liste').hidden) Object.assign(o, { e: 'liste', q: $('#chercher').value, y: Math.round($('#lcorps').scrollTop) });
-else if (SC.on) Object.assign(o, { e: 'scene', id: SCST.cur });
+} else if (SC.on) Object.assign(o, { e: 'scene', id: SCST.cur });
 else if (CP.on) o.e = 'comparer';
 else if (R.on) o.e = 'retouche';
 else o.e = '3d';
@@ -21358,6 +21593,8 @@ clearTimeout(ECRAN.t);
 if (!ECRAN.pret) return;
 try {
 sessionStorage.setItem(ECRAN.cle, JSON.stringify(ecranCourant()));
+// la page 3D : son projet, sa catégorie, sa recherche, l'endroit où l'on a défilé (12-page3d.js)
+if (P3.pret) sessionStorage.setItem('atelier.page3d.' + PAGE, JSON.stringify(etat3()));
 } catch (_) {}
 }
 // un peu après le geste (l'écran a fini de changer)
@@ -21428,7 +21665,38 @@ oeil: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 
 oeilbarre:
 '<path d="M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.6 3.4M6.3 7.6C3.9 9.3 2.5 12 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3.5 3.5l17 17"/>',
 main:
-'<path d="M8 11.5V6a1.5 1.5 0 0 1 3 0v5M11 10.5V4.8a1.5 1.5 0 0 1 3 0v5.7M14 10.5V6.3a1.5 1.5 0 0 1 3 0v6.2"/><path d="M17 12.5c0-1.2 3-1.6 3 .3 0 1.6-1.6 4.4-3 5.9-1.2 1.3-2.8 1.8-4.6 1.8H11c-2.8 0-5-2.2-5-5v-3.8a1.5 1.5 0 0 1 2-1.4"/>'
+'<path d="M8 11.5V6a1.5 1.5 0 0 1 3 0v5M11 10.5V4.8a1.5 1.5 0 0 1 3 0v5.7M14 10.5V6.3a1.5 1.5 0 0 1 3 0v6.2"/><path d="M17 12.5c0-1.2 3-1.6 3 .3 0 1.6-1.6 4.4-3 5.9-1.2 1.3-2.8 1.8-4.6 1.8H11c-2.8 0-5-2.2-5-5v-3.8a1.5 1.5 0 0 1 2-1.4"/>',
+// la page 3D (03/12, étape 3) : les catégories (maquette « Maquette-page-3D-v2 »), les boutons de la vue, le panneau ⋯
+personne: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.8-3.9 3.6-6 7-6s6.2 2.1 7 6"/>',
+personnes:
+'<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="16.5" cy="7.5" r="2.6"/><path d="M16.4 12.4c2.5.1 4.3 1.8 4.8 4.6"/>',
+epee: '<path d="M20 4l-.8 4.2-8.7 8.7-3.4-3.4 8.7-8.7z"/><path d="M5.6 12.4l6 6M8.1 15.9l-3.9 3.9"/>',
+arbre: '<path d="M12 3L7 9.5h3L6 15.5h12l-4-6h3z"/><path d="M12 15.5v5.5"/>',
+bouclier: '<path d="M12 3.5l7 2.6v5.2c0 4.4-2.9 8-7 9.2-4.1-1.2-7-4.8-7-9.2V6.1z"/>',
+immeuble: '<path d="M5.5 20.5v-16h8v16M13.5 9.5h5v11M3.5 20.5h17"/><path d="M8.5 8h2M8.5 11.5h2M8.5 15h2"/>',
+boite: '<path d="M4 8.5h16v11H4z"/><path d="M4 8.5l1.8-4h12.4l1.8 4M10 12.5h4"/>',
+creature:
+'<path d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.3-1.7-2.4 1.7-2.3-1.7-2.3 1.7-2.4-1.7z"/><path d="M9.5 10.5v1.5M14.5 10.5v1.5"/>',
+bateau: '<path d="M3 15.5h18l-2.6 4.5H5.6z"/><path d="M12 3.5v12M12 4.5l6 9h-6"/>',
+globe:
+'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.6 3.6 5.4 3.6 8.5s-1.2 5.9-3.6 8.5M12 3.5C9.6 6.1 8.4 8.9 8.4 12s1.2 5.9 3.6 8.5"/>',
+camera:
+'<path d="M4 8.5h3.2l1.6-2.5h6.4l1.6 2.5H20v10.5H4z"/><circle cx="12" cy="13.2" r="3.3"/>',
+cible: '<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>',
+pause: '<path d="M9 6v12M15 6v12"/>',
+lecture: '<path d="M8 5.5v13l10.5-6.5z"/>',
+plein: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+reduire: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
+vues: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+tourne: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5V9H15"/>',
+outil:
+'<path d="M14.5 4.2a4.5 4.5 0 0 0-5 6.1L4 15.8 8.2 20l5.5-5.5a4.5 4.5 0 0 0 6.1-5l-2.8 2.8-2.9-.6-.6-2.9z"/>',
+comparer: '<path d="M4 8h14M14.5 4.5L18 8l-3.5 3.5M20 16H6M9.5 12.5L6 16l3.5 3.5"/>',
+fermer: '<path d="M6 6l12 12M18 6L6 18"/>',
+annuler: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+moins: '<path d="M5 12h14"/>',
+plusloupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M10.5 7.5v6M7.5 10.5h6"/>',
+moinsloupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M7.5 10.5h6"/>'
 };
 // remplies (le reste : un trait)
 const ICO_PLEIN = new Set(['points']);
@@ -22027,62 +22295,880 @@ L.forEach((x, i) => {
 if (i) b.appendChild(cree('span', 'afl', '›'));
 const s = cree('span', 'apas');
 s.style.setProperty('--ori', ORIGINES[x.o].coul);
+s.dataset.o = x.o;
 s.appendChild(ico(ORIGINES[x.o].ic));
 s.title = x.t;
 b.appendChild(s);
 });
 return b;
 }
-// Le panneau « Plus » (monte du bas) : en haut, les modes (🎬 scène, ⇆ comparer, 🛠 retoucher, ✏︎ dessiner) et « ajouter à la scène » ;
-// puis recentrer, retoucher le modèle (12-retouche.js), animation, repère, emprise, infos, dessiner (Planche), envoyer un dessin, comment ça marche.
+// La page 3D (étape 3 de l'Atelier pro, commande de Frédéric du 03/12 à 17 h 47 ; la maquette qui fait foi : « Maquette-page-3D-v2 ») :
+// la page principale quand l'accueil est fermé. De haut en bas, en portrait :
+// - l'en-tête de l'accueil (#ahaut, 13-accueil.js), le même : il est déplacé ici quand l'accueil se ferme, avec « 3D » allumé (l'ancien
+//   bouton maison devient le segment Accueil, l'ancien crayon le segment 2D ; l'ancien bouton de la liste n'existe plus : elle est sur la page) ;
+// - la vue 3D, petite (22 % de la hauteur, au moins 190 px comme sur la maquette tant que ça ne dépasse pas 30 %) : elle ne défile jamais.
+//   Par-dessus : la catégorie, la position et les triangles, puis le nom (et les icônes de son origine, 12-origine.js) ; les flèches
+//   précédent et suivant au milieu des bords ; Photo et ⋯ (le panneau « Plus », 12-plus.js) en bas à gauche ; Recentrer, Pause (ou
+//   Lecture), Plein écran en bas à droite ; la poignée en bas au milieu : la glisser agrandit ou réduit la vue (15 à 60 % de la hauteur),
+//   gardé sur le téléphone (localStorage « atelier.vue3d » = { h, l } : des parts de la hauteur et de la largeur ; 0 : la taille de départ).
+//   Une vue très petite (moins de 168 px de haut ou 300 px de large) ne garde que le nom, les flèches, ⋯ et Plein écran (le reste est dans ⋯) ;
+// - la rangée des réglages du modèle (niveaux, éléments, armé…), seulement s'il en a (09-dock.js) ;
+// - les catégories en tuiles (4 par rangée : icône au trait, nom court, nombre : 11-ranger.js), dans « Mon ordre » (12-organiser.js) ;
+//   puis la bande de la catégorie (son nom, son nombre, la loupe, liste ou vignettes), qui reste collée sous la vue quand les tuiles sont
+//   sorties par le haut (la toucher fait remonter aux tuiles) ; puis les modèles de la catégorie, en lignes comme la liste de l'étape 2
+//   (13-accueil-liste.js). Tuiles, bande et liste défilent ensemble sous la vue, qui reste en place.
+// En paysage : la vue à gauche (la moitié de la largeur ; la poignée, sur son bord droit, règle la largeur : 35 à 70 %), la rangée des
+// réglages, les tuiles et la liste à droite.
+// Toucher une ligne charge le modèle sans quitter la page ; l'appui long ou ⋯ ouvre ses options. Les flèches suivent la liste et passent à la
+// catégorie voisine au bout d'une catégorie. La tuile allumée suit le modèle affiché ; toucher une autre tuile montre ses modèles sans
+// changer le modèle. La loupe cherche dans toute l'île (ou tout le projet). Dans un projet (un modèle ouvert depuis la liste d'un projet,
+// sur l'accueil), les catégories sont celles du projet : l'île d'un modèle venu d'ailleurs, Dessins 2D, Scènes ; « Toute l'île » en sort.
+// Le plein écran (body.plein, 12-vue.js) : la vue seule ; son bouton devient « Réduire ». Retoucher, une scène, Comparer prennent l'écran
+// comme avant (la page se cache) ; en sortant, on revient ici. L'état de la page (projet, catégorie, recherche, défilement) est gardé pour un
+// rechargement : sessionStorage « atelier.page3d.<page> » (12-ecran.js).
+// P3.ctx : '' (l'île) ou « p:<id> » (un projet) ; P3.cat : la catégorie montrée ; P3.cherche, P3.q : la recherche ; P3.C : les catégories ;
+// P3.vu : le modèle dont la page suit déjà la catégorie ; P3.pret : la page est prête (après le démarrage)
+const P3 = { ctx: '', cat: '', cherche: false, q: '', C: null, vu: null, pret: false };
+// la taille choisie de la vue, et ses limites
+const VUE3 = { h: 0, l: 0, lim: { h: [0.15, 0.6], l: [0.35, 0.7] } };
+try {
+const t = JSON.parse(localStorage.getItem('atelier.vue3d') || '{}') || {};
+if (+t.h > 0) VUE3.h = +t.h;
+if (+t.l > 0) VUE3.l = +t.l;
+} catch (_) {}
+function sauverTaille3() {
+try {
+localStorage.setItem('atelier.vue3d', JSON.stringify({ h: VUE3.h, l: VUE3.l }));
+} catch (_) {}
+}
+// le même test que le style (style.css : @media (orientation: landscape))
+const paysage3 = () => matchMedia('(orientation: landscape)').matches;
+const borne = (x, [mn, mx]) => Math.min(mx, Math.max(mn, x));
+// la hauteur (portrait) ou la largeur (paysage) de la vue, en pixels
+function taille3() {
+const a = $('#app'),
+H = a.clientHeight || innerHeight,
+W = a.clientWidth || innerWidth;
+if (paysage3()) return Math.round(W * borne(VUE3.l || 0.5, VUE3.lim.l));
+const f = VUE3.h || Math.max(0.22, Math.min(190 / H, 0.3));
+return Math.round(H * borne(f, VUE3.lim.h));
+}
+function appliquerTaille3() {
+$('#app').style.setProperty(paysage3() ? '--w3d' : '--h3d', taille3() + 'px');
+}
+// appelé par taille() (06-camera.js) : une vue très petite se resserre
+function majCompact3() {
+const s = $('#scene');
+if (s && cv) s.classList.toggle('v3petit', cv.clientHeight < 168 || cv.clientWidth < 300);
+}
+// la poignée : glisser (au doigt ou à la souris), toucher deux fois pour revenir à la taille de départ, flèches du clavier
+(() => {
+const p = $('#v3poignee');
+let g = null,
+raf = 0;
+const poser = () => {
+raf = 0;
+appliquerTaille3();
+taille();
+};
+p.addEventListener('pointerdown', e => {
+e.preventDefault();
+try {
+p.setPointerCapture(e.pointerId);
+} catch (_) {}
+const a = $('#app').getBoundingClientRect(),
+s = $('#scene').getBoundingClientRect();
+g = { id: e.pointerId, pays: paysage3(), a, x: e.clientX, y: e.clientY, h0: s.height, w0: s.width };
+p.classList.add('tire');
+VUE.toucher();
+});
+p.addEventListener('pointermove', e => {
+if (!g || e.pointerId !== g.id) return;
+e.preventDefault();
+if (g.pays) VUE3.l = borne((g.w0 + e.clientX - g.x) / g.a.width, VUE3.lim.l);
+else VUE3.h = borne((g.h0 + e.clientY - g.y) / g.a.height, VUE3.lim.h);
+if (!raf) raf = requestAnimationFrame(poser);
+});
+const fin = e => {
+if (!g || e.pointerId !== g.id) return;
+g = null;
+p.classList.remove('tire');
+sauverTaille3();
+poser();
+noterEcranBientot();
+};
+p.addEventListener('pointerup', fin);
+p.addEventListener('pointercancel', fin);
+p.addEventListener('dblclick', () => {
+if (paysage3()) VUE3.l = 0;
+else VUE3.h = 0;
+sauverTaille3();
+poser();
+});
+p.addEventListener('keydown', e => {
+const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+if (!k) return;
+e.preventDefault();
+e.stopPropagation();
+const a = $('#app');
+if (paysage3()) VUE3.l = borne(taille3() / a.clientWidth + k * 0.05, VUE3.lim.l);
+else VUE3.h = borne(taille3() / a.clientHeight + k * 0.05, VUE3.lim.h);
+sauverTaille3();
+poser();
+});
+})();
+
+// ---------------------------------------------------------------- l'en-tête de l'accueil, ici
+// l'en-tête va dans l'accueil quand il est ouvert, sinon en haut de la page 3D ; le segment allumé suit
+function placerEntete() {
+remplirHautAcc();
+const h = $('#ahaut'),
+acc = accOuvert(),
+parent = acc ? $('#accueil') : $('#app');
+if (h.parentNode !== parent) parent.prepend(h);
+for (const [id, on] of [
+['#aaccueil', acc],
+['#aferme', !acc]
+]) {
+const b = $(id);
+b.classList.toggle('actif', on);
+if (on) b.setAttribute('aria-current', 'page');
+else b.removeAttribute('aria-current');
+}
+}
+
+// ---------------------------------------------------------------- les catégories et leurs modèles
+const courant3 = () => CHG.it || S.it;
+const triNom3 = (a, b) => a.n.localeCompare(b.n, 'fr', { sensitivity: 'base', numeric: true });
+// les choses de la page : les modèles de l'île, ou ce qui est dans le projet (sans ce qui a été supprimé ou a disparu)
+function entrees3() {
+if (P3.ctx) {
+const p = projetDe(P3.ctx.slice(2));
+if (p)
+return p.m
+.map(entreeProjet)
+.filter(e => e && !(e.ici && e.it !== undefined && (!e.it || estSupprime(e.it))));
+P3.ctx = '';
+}
+return TOUS.filter(i => !estSupprime(i)).map(entreeDe);
+}
+// les catégories dans « Mon ordre » : [{ g (le groupe du catalogue, ou l'île, Dessins 2D, Scènes), nom, ic, L (ses choses, par nom) }]
+function categories3() {
+const groupes = new Map();
+for (const e of entrees3()) {
+const g = categorieDe(e);
+if (!groupes.has(g)) groupes.set(g, []);
+groupes.get(g).push(e);
+}
+const depart = [...new Set(TOUS.map(i => i.groupe))],
+rang = g => (depart.includes(g) ? depart.indexOf(g) : 1e6);
+const noms = [...groupes.keys()].sort((a, b) => rang(a) - rang(b));
+return selonOrdre(noms, ORDRE.g[P3.ctx || PAGE], g => g).map(g =>
+Object.assign({ g, L: groupes.get(g).sort(triNom3) }, categorieCourte(g))
+);
+}
+const catDuModele3 = (C, it) => (C.find(k => k.L.some(e => e.it === it)) || { g: '' }).g;
+// les modèles de cette île, dans l'ordre de la page (les flèches précédent et suivant) ; un projet sans modèle d'ici : toute l'île
+function suite3() {
+const plat = C => C.flatMap(k => k.L.filter(e => e.ici && e.it));
+let L = plat(P3.C || categories3());
+if (!L.length && P3.ctx) {
+P3.ctx = '';
+P3.C = null;
+L = plat(categories3());
+}
+return L;
+}
+
+// ---------------------------------------------------------------- remplir la page
+function remplir3() {
+const C = (P3.C = categories3());
+if (!C.some(k => k.g === P3.cat)) P3.cat = catDuModele3(C, courant3()) || (C[0] ? C[0].g : '');
+remplirCtx3();
+remplirTuiles3(C);
+remplirBande3(C);
+remplirLignes3(C);
+majTitre3();
+majColle3();
+}
+// après un changement (statut, favori, nom, suppression, projet, retour d'un mode) : la page se refait, au même endroit
+function rafraichir3() {
+if (!P3.pret) return;
+const d = $('#p3defile'),
+y = d.scrollTop;
+remplir3();
+d.scrollTop = y;
+}
+// la page s'ouvre (l'accueil se ferme) : la catégorie du modèle en cours, les tuiles en haut
+function ouvrir3() {
+if (!P3.pret) return;
+P3.C = null;
+P3.cat = catDuModele3(categories3(), courant3()) || P3.cat;
+remplir3();
+$('#p3defile').scrollTop = 0;
+majColle3();
+}
+// dans un projet : son nom, et « Toute l'île » pour en sortir
+function remplirCtx3() {
+const d = $('#p3ctx'),
+p = P3.ctx ? projetDe(P3.ctx.slice(2)) : null;
+d.innerHTML = '';
+d.hidden = !p;
+if (!p) return;
+const t = cree('span', 'atuile aprj');
+t.style.setProperty('--pc', couleurProjet(p));
+t.appendChild(ico('dossier'));
+const tx = cree('span', 'atx');
+tx.append(cree('span', '', 'Projet'), cree('b', '', p.nom));
+const b = btnAcc(
+'p3ile',
+() => {
+P3.ctx = '';
+fermerRecherche3(true);
+ouvrir3();
+},
+cree('span', '', 'Toute l’île')
+);
+b.id = 'p3ile';
+d.append(t, tx, b);
+}
+function remplirTuiles3(C) {
+const t = $('#p3tuiles');
+t.innerHTML = '';
+for (const k of C) {
+const on = k.g === P3.cat;
+const b = btnAcc(
+'p3tuile' + (on ? ' actif' : ''),
+() => choisirCat3(k.g),
+ico(k.ic),
+cree('b', '', k.nom),
+cree('span', 'p3n', String(k.L.length))
+);
+b.dataset.g = k.g;
+b.title = k.g;
+b.setAttribute('role', 'tab');
+b.setAttribute('aria-selected', on ? 'true' : 'false');
+b.setAttribute('aria-label', k.nom + ', ' + k.L.length + ' élément' + (k.L.length > 1 ? 's' : ''));
+t.appendChild(b);
+}
+}
+// une autre catégorie : ses modèles s'affichent dessous, le modèle de la vue ne change pas
+function choisirCat3(g) {
+P3.cat = g;
+fermerRecherche3(true);
+remplir3();
+}
+function remplirBande3(C) {
+const b = $('#p3bande');
+b.innerHTML = '';
+b.classList.toggle('cherche', P3.cherche);
+if (P3.cherche) {
+const champ = cree('label', 'achamp');
+const ch = cree('input');
+ch.id = 'p3chercher';
+ch.type = 'search';
+ch.placeholder = P3.ctx ? 'Chercher dans le projet' : 'Chercher dans ' + PAGES_NOM[PAGE];
+ch.autocomplete = 'off';
+ch.value = P3.q;
+ch.setAttribute('autocapitalize', 'off');
+ch.setAttribute('enterkeyhint', 'search');
+ch.setAttribute('aria-label', 'Chercher un modèle');
+ch.addEventListener('input', () => {
+P3.q = ch.value;
+remplirLignes3(P3.C);
+});
+ch.addEventListener('keydown', e => {
+if (e.key === 'Escape') {
+e.preventDefault();
+fermerRecherche3();
+} else if (e.key === 'Enter') ch.blur();
+});
+champ.append(ico('loupe'), ch);
+const f = btnAcc('p3btn', () => fermerRecherche3(), ico('fermer'));
+f.id = 'p3fermerq';
+f.setAttribute('aria-label', 'Fermer la recherche');
+b.append(champ, f);
+return;
+}
+const k = C.find(x => x.g === P3.cat);
+const t = btnAcc(
+'p3titre',
+remonter3,
+k ? ico(k.ic) : null,
+cree('b', '', k ? k.nom : 'Rien ici'),
+k ? cree('span', 'p3n', String(k.L.length)) : null
+);
+t.id = 'p3remonter';
+t.setAttribute('aria-label', (k ? k.nom + ', ' + k.L.length : 'Rien ici') + ' : remonter aux catégories');
+const l = btnAcc('p3btn', ouvrirRecherche3, ico('loupe'));
+l.id = 'p3loupe';
+l.setAttribute('aria-label', 'Chercher un modèle');
+const grille = LST.vueA === 'grille';
+const v = btnAcc('p3btn', basculerVue3, ico(grille ? 'liste' : 'grille'));
+v.id = 'p3vue';
+v.setAttribute('aria-label', grille ? 'Voir en liste' : 'Voir en vignettes');
+b.append(t, l, v);
+}
+// une ligne : un modèle d'ici se charge dans la vue ; le reste s'ouvre comme dans la liste de l'accueil
+function ligne3(e) {
+if (!(e.ici && e.it)) return ligneListe(e);
+const l = ligneModeleAcc(e, () => charger3(e.it));
+l.classList.toggle('courant', e.it === courant3());
+return l;
+}
+function remplirLignes3(C) {
+const c = $('#p3lignes'),
+grille = LST.vueA === 'grille';
+c.innerHTML = '';
+c.classList.toggle('grille', grille);
+const q = sansAccent(P3.q).trim();
+if (P3.cherche && q) {
+let n = 0;
+for (const k of C) {
+const M = k.L.filter(e => sansAccent(e.n + ' ' + (e.id || '') + ' ' + k.nom + ' ' + k.g).includes(q));
+if (!M.length) continue;
+const h = cree('div', 'p3cat');
+h.append(ico(k.ic), cree('b', '', k.nom), cree('span', 'p3n', String(M.length)));
+c.appendChild(h);
+for (const e of M) c.appendChild(ligne3(e));
+n += M.length;
+}
+if (!n) c.appendChild(cree('p', 'avide', 'Rien ne correspond à « ' + P3.q.trim() + ' ».'));
+return;
+}
+const k = C.find(x => x.g === P3.cat);
+if (!k) {
+c.appendChild(
+cree(
+'p',
+'avide',
+P3.ctx
+? 'Ce projet est vide. Touche ⋯ à côté d’un modèle, puis « Ajouter au projet… ».'
+: 'Aucun modèle ici.'
+)
+);
+return;
+}
+for (const e of k.L) c.appendChild(ligne3(e));
+// les vignettes qui manquent sur l'île (comme dans l'ancienne liste)
+if (!P3.ctx) {
+const manque = TOUS.filter(i => !estSupprime(i) && !vignetteDe(refM(i))).length;
+if (manque) {
+const b = btnAcc(
+'alarge agris',
+() => lancerVignettes(),
+ico('image'),
+cree('span', '', 'Créer les vignettes qui manquent (' + manque + ')')
+);
+b.id = 'bvigs';
+c.appendChild(b);
+}
+}
+}
+function basculerVue3() {
+LST.vueA = LST.vueA === 'grille' ? 'liste' : 'grille';
+sauverLST();
+remplirBande3(P3.C);
+remplirLignes3(P3.C);
+garderVisible3();
+}
+
+// ---------------------------------------------------------------- le modèle affiché
+// toucher une ligne : le modèle se charge dans la vue (on reste sur la page)
+function charger3(it) {
+if (courant3() !== it) ouvrirModele(it, { recentrer: true });
+suivre3(it);
+}
+// la page suit le modèle : sa tuile s'allume (sa catégorie s'affiche), sa ligne est surlignée et reste visible ; un modèle hors du projet
+// ouvert : la page revient à toute l'île
+function suivre3(it) {
+if (!P3.pret || !it || creerVignettes.etat) return;
+let C = P3.C || categories3();
+let g = catDuModele3(C, it);
+if (!g && P3.ctx) {
+P3.ctx = '';
+C = categories3();
+g = catDuModele3(C, it);
+P3.C = null;
+}
+if (!P3.C || (g && g !== P3.cat)) {
+if (g) P3.cat = g;
+remplir3();
+} else majCourant3();
+garderVisible3();
+}
+// appelé par construireScene (05-scene.js) à chaque modèle affiché
+function majVue3() {
+if (!P3.pret) return;
+if (P3.vu !== S.it) {
+P3.vu = S.it;
+suivre3(S.it);
+}
+majTitre3();
+}
+function majCourant3() {
+const r = courant3() ? refM(courant3()) : '';
+for (const l of $$('#p3lignes .alig')) l.classList.toggle('courant', l.dataset.r === r);
+majTitre3();
+}
+// la ligne du modèle affiché reste visible (sous la bande collée)
+function garderVisible3() {
+const d = $('#p3defile'),
+l = d.querySelector('.alig.courant');
+if (!l || !d.clientHeight) return;
+const bande = $('#p3bande').offsetHeight,
+haut = l.offsetTop,
+bas = haut + l.offsetHeight;
+if (haut < d.scrollTop + bande) d.scrollTop = Math.max(0, haut - bande - 4);
+else if (bas > d.scrollTop + d.clientHeight) d.scrollTop = bas - d.clientHeight + 4;
+}
+// en haut à gauche de la vue : CATÉGORIE · position / nombre · triangles, puis les icônes de l'origine et le nom (le nom : 05-scene.js)
+function majTitre3() {
+const it = courant3();
+if (!it) return;
+const k = (P3.C || []).find(x => x.L.some(e => e.it === it)),
+parts = [];
+if (k) parts.push(k.nom, k.L.findIndex(e => e.it === it) + 1 + ' / ' + k.L.length);
+if (it === S.it && sceneInfo && sceneInfo.tris) parts.push(nb(sceneInfo.tris) + ' triangles');
+$('#v3sur').textContent = parts.join(' · ');
+// l'icône de son origine (À la main, Dans l'appli, Claude), et celle de « Retouché » s'il a des retouches (à la place de ✏️ et 🛠)
+const o = $('#v3ori'),
+L = parcoursModele(it);
+o.innerHTML = '';
+o.appendChild(marqueOrigine(L[0].o));
+if (L.some(x => x.t === 'Retouché')) {
+const r = marqueOrigine('app');
+r.title = 'Retouché';
+r.dataset.retouche = '1';
+o.appendChild(r);
+}
+}
+// les boutons de la vue qui changent : Pause ou Lecture, Plein écran ou Réduire (appelé par majRail, 12-vue.js)
+function majBoutons3() {
+const a = $('#vanim'),
+p = $('#vplein'),
+plein = document.body.classList.contains('plein');
+a.replaceChildren(ico(S.anim ? 'pause' : 'lecture'));
+a.setAttribute('aria-label', S.anim ? 'Mettre l’animation en pause' : 'Lancer l’animation');
+a.title = S.anim ? 'Pause (Espace)' : 'Lecture (Espace)';
+p.replaceChildren(ico(plein ? 'reduire' : 'plein'));
+p.setAttribute('aria-label', plein ? 'Réduire (quitter le plein écran)' : 'Plein écran');
+p.title = plein ? 'Réduire (P)' : 'Plein écran (P)';
+}
+
+// ---------------------------------------------------------------- défiler, remonter, chercher
+// la bande est « collée » quand les tuiles sont sorties par le haut
+function majColle3() {
+const t = $('#p3tuiles');
+$('#p3bande').classList.toggle('colle', $('#p3defile').scrollTop > t.offsetTop + t.offsetHeight + 4);
+}
+function remonter3() {
+const d = $('#p3defile');
+try {
+d.scrollTo({ top: 0, behavior: 'smooth' });
+} catch (_) {
+d.scrollTop = 0;
+}
+}
+function ouvrirRecherche3() {
+if (accOuvert() || R.on || SC.on || CP.on) return;
+P3.cherche = true;
+remplirBande3(P3.C || categories3());
+remplirLignes3(P3.C || categories3());
+// la bande monte sous la vue, la recherche prend le clavier
+const d = $('#p3defile'),
+t = $('#p3tuiles');
+d.scrollTop = Math.max(d.scrollTop, t.offsetTop + t.offsetHeight + 12);
+majColle3();
+try {
+$('#p3chercher').focus();
+} catch (_) {}
+}
+// sans : ne pas refaire la page (l'appelant la refait)
+function fermerRecherche3(sans) {
+if (!P3.cherche) return;
+P3.cherche = false;
+P3.q = '';
+const a = document.activeElement;
+if (a && a.id === 'p3chercher') a.blur();
+if (!sans) {
+remplir3();
+garderVisible3();
+}
+}
+// l'état gardé pour un rechargement (12-ecran.js), et relu au démarrage (13-demarrage.js)
+const etat3 = () => ({
+ctx: P3.ctx,
+cat: P3.cat,
+cherche: P3.cherche,
+q: P3.q,
+y: Math.round($('#p3defile').scrollTop)
+});
+function demarrer3(EC) {
+P3.pret = true;
+P3.vu = S.it;
+let o = null;
+try {
+o = EC ? JSON.parse(sessionStorage.getItem('atelier.page3d.' + PAGE) || 'null') : null;
+} catch (_) {}
+if (o && typeof o === 'object') {
+if (typeof o.ctx === 'string' && o.ctx.startsWith('p:') && projetDe(o.ctx.slice(2))) P3.ctx = o.ctx;
+P3.cherche = !!o.cherche;
+P3.q = String(o.q || '');
+} else o = null;
+const C = categories3();
+P3.cat = o && C.some(k => k.g === o.cat) ? o.cat : catDuModele3(C, S.it);
+remplir3();
+$('#p3defile').scrollTop = o ? +o.y || 0 : 0;
+majColle3();
+}
+
+// ---------------------------------------------------------------- les boutons de la vue
+$('#prec').appendChild(ico('gauche'));
+$('#suiv').appendChild(ico('droite'));
+$('#bphoto').appendChild(ico('camera'));
+$('#bplus').appendChild(ico('points'));
+$('#vcentre').appendChild(ico('cible'));
+$('#prec').title = 'Modèle précédent (Page ↑)';
+$('#suiv').title = 'Modèle suivant (Page ↓)';
+$('#vcentre').title = 'Recentrer (R)';
+for (const id of ['#pferme', '#mmferme', '#phferme']) $(id).replaceChildren(ico('fermer'));
+$('#phdessus').prepend(ico('crayon'));
+$('#vcentre').addEventListener('click', () => recentrerIci());
+$('#vanim').addEventListener('click', () => basculerAnim());
+$('#vplein').addEventListener('click', () => pleinEcran());
+$('#p3defile').addEventListener('scroll', majColle3, { passive: true });
+window.addEventListener('resize', () => {
+appliquerTaille3();
+if (P3.pret) majColle3();
+});
+// Le panneau « Plus » : le bouton ⋯ en bas à gauche de la vue (page 3D, 12-page3d.js). Depuis le 03/12 (étape 3 de l'Atelier pro), au style
+// pro, sans émoji. Il monte du bas : en haut, les gestes rapides (Photo, Recentrer, Animation, Plein écran : aussi sur la vue, sauf quand
+// elle est très petite) ; d'où vient le modèle ; Outils (Retoucher, Comparer, Ajouter à une scène, Mes scènes, Dessiner) ; Ce modèle
+// (statut, projet, favori, ses options, proposition ou version du jeu) ; Vue (les vues toutes faites, le zoom, tourner tout seul, repère,
+// emprise, cel shading, fond : ce qui était dans la colonne de boutons à droite de la vue) ; Infos ; Aide (gestes et raccourcis, envoyer
+// un dessin, modèles supprimés, comment ça marche).
 // LIEN_DESSIN est aussi recopié dans Planche (bouton « Envoyer à Frédéric ») par fabriquer.py : garder cette ligne telle quelle.
 const LIEN_DESSIN='https://github.com/24hpj7ngmc-sketch/Abtest/upload/main/dessin/images';
-function ouvrirPlus(){$('#plus').hidden=false;majPlus();}
-function fermerPlus(){$('#plus').hidden=true;}
-// le sens du modèle : de quel côté est sa façade ou son avant
-function sens(it){return it.t==='bat'?'porte et façade côté +Z':(it.az===205||it.az===60)?'l’avant regarde vers −Z':'l’avant regarde vers +Z';}
-function majPlus(){
-const c=$('#pcorps');if(!c||$('#plus').hidden||!S.it)return;
-const st=c.scrollTop;c.innerHTML='';const it=S.it;
-// d'où vient ce modèle : son parcours (12-origine.js)
-c.appendChild(blocParcours(parcoursModele(it),'mmparcours'));
-// les modes, en grandes tuiles
-const md=cree('div','modes');
-const tuileM=(t,s,fn,id)=>{const b=bouton('',false,fn);b.appendChild(cree('b','',t));b.appendChild(cree('span','',s));if(id)b.id=id;md.appendChild(b);};
-tuileM('🎬 Scène','plusieurs modèles',()=>entrerScene(),'pscene');
-tuileM('⇆ Comparer','avant · pendant · après',()=>entrerComparer(),'pcomparer');
-c.appendChild(md);
-c.appendChild(bouton('🎬 Ajouter ce modèle à la scène',false,()=>{fermerPlus();ajouterAScene(it,{lvl:S.lvl,el:S.el,arme:S.arme,sel:S.sel});}));
-c.appendChild(bouton('Recentrer la vue',false,()=>{recentrerVue();fermerPlus();}));
-// ajouter le modèle à un projet (11-options.js)
-{const b=bouton('Ajouter au projet…',false,()=>{fermerPlus();ajouterAuProjet(refM(it),it.n);});b.id='pprojet';c.appendChild(b);}
-{const b=bouton('🛠 Retoucher ce modèle (pièces et points)',false,()=>entrerRetouche());b.id='bretouche';b.disabled=!renderer||!!(sceneInfo&&sceneInfo.erreur);c.appendChild(b);}
-// un modèle que le dessinateur propose de changer : comparer avec la version du jeu
-let kp=null;try{kp=cleModele(it);}catch(e){}
-if(kp&&PROP.has(kp)&&typeof MODELS_JEU!=='undefined'&&MODELS_JEU[kp])
-c.appendChild(bouton(S.jeu?'Voir : la version du jeu (toucher pour la proposition ✏️)':'Voir : la proposition ✏️ (toucher pour la version du jeu)',!S.jeu,()=>{S.jeu=!S.jeu;afficher(it,{recentrer:false,nohash:true});majPlus();}));
-c.appendChild(bouton('Animation : '+(S.anim?'oui':'non'),S.anim,()=>{S.anim=!S.anim;markDirty();majPlus();majRail();}));
-c.appendChild(bouton('Repère 1,70 m : '+(S.ref?'oui':'non'),S.ref,()=>{S.ref=!S.ref;afficher(it,{recentrer:false,nohash:true});}));
-if(it.r)c.appendChild(bouton('Emprise au sol : '+(S.emp?'oui':'non'),S.emp,()=>{S.emp=!S.emp;afficher(it,{recentrer:false,nohash:true});}));
-const inf=document.createElement('div');inf.className='infos';
-inf.innerHTML='<b>Infos</b>';
-const l=document.createElement('div');l.textContent=(S.stats||'')+(it.info?'\n'+it.info:'')+'\nSens : '+sens(it)+'\nGroupe : '+it.groupe+(typeof PROPOS_ERR!=='undefined'&&PROPOS_ERR.length?'\nPropositions en erreur : '+PROPOS_ERR.join(' · '):'')+(sceneInfo&&sceneInfo.retouche?'\nRetouches : '+{local:'les tiennes, gardées sur ce téléphone (🛠)',depot:'celles que tu as envoyées (🛠)',ancien:'anciennes, plus appliquées (le modèle a changé)'}[sceneInfo.retouche]:'');inf.appendChild(l);
-c.appendChild(inf);
-if(SUPPR.size)c.appendChild(bouton('🗑 Modèles supprimés ('+SUPPR.size+')',false,ouvrirSupprimes));
-c.appendChild(bouton('✏︎ Dessiner (Planche, dessin 2D)',false,()=>versPlanche()));
-const a=document.createElement('a');a.className='lien';a.href=LIEN_DESSIN;a.target='_blank';a.rel='noopener';a.innerHTML='<span>Envoyer un dessin</span><span>&#8599;</span>';
-c.appendChild(a);
-const m=document.createElement('div');m.className='mode';
-m.innerHTML='<b>Comment ça marche</b><ol><li>Dessine sur papier, ou dans Planche (bouton ✏︎ : tes dessins restent sur le téléphone).</li><li>Envoie la photo (Envoyer un dessin) ou, dans Planche, « Envoyer à Frédéric », et dis à ton Claude quoi en faire.</li><li>Il fabrique le modèle 3D en code. Tu le vois ici dès qu’il l’a publié. Il n’entre dans le jeu que si Frédéric le décide.</li></ol>';
-c.appendChild(m);
-c.scrollTop=st;
+function ouvrirPlus() {
+$('#plus').hidden = false;
+$('#pcorps').scrollTop = 0;
+majPlus();
 }
-$('#bplus').addEventListener('click',ouvrirPlus);
-$('#bdessin').addEventListener('click',()=>versPlanche());
-$('#pferme').addEventListener('click',fermerPlus);
-$('#pfond').addEventListener('click',fermerPlus);
-// Tirer pour rafraîchir (demandé par le dessinateur le 30/11) : un doigt posé sur la barre du haut, ou dans la liste des modèles
-// remontée tout en haut (ou l'en-tête de l'accueil, une page de l'accueil remontée tout en haut), qui glisse vers le bas recharge la page
+function fermerPlus() {
+$('#plus').hidden = true;
+}
+// le sens du modèle : de quel côté est sa façade ou son avant
+function sens(it) {
+return it.t === 'bat'
+? 'porte et façade côté +Z'
+: it.az === 205 || it.az === 60
+? 'l’avant regarde vers −Z'
+: 'l’avant regarde vers +Z';
+}
+// une ligne avec un interrupteur (comme les réglages de l'accueil)
+function interPlus(g, titre, on, fn, id) {
+const b = btnAcc(
+'arow ainter' + (on ? ' actif' : ''),
+() => {
+fn();
+majPlus();
+},
+cree('span', 'atx', titre),
+cree('span', 'aswitch')
+);
+b.setAttribute('role', 'switch');
+b.setAttribute('aria-checked', on ? 'true' : 'false');
+if (id) b.id = id;
+g.appendChild(b);
+return b;
+}
+function majPlus() {
+const c = $('#pcorps');
+if (!c || $('#plus').hidden || !S.it) return;
+const st = c.scrollTop;
+c.innerHTML = '';
+const it = S.it;
+$('#ptitre').textContent = it.n;
+let g = null;
+const bloc = (titre, id) => {
+sectionAcc(c, titre);
+g = cree('div', 'agroupe');
+if (id) g.id = id;
+c.appendChild(g);
+return g;
+};
+// les gestes rapides
+const rap = cree('div', 'prapide');
+const rapide = (ic, t, fn, id, on) => {
+const b = btnAcc(on ? 'actif' : '', fn, ico(ic), cree('span', '', t));
+b.id = id;
+rap.appendChild(b);
+};
+rapide(
+'camera',
+'Photo',
+() => {
+fermerPlus();
+ouvrirPhoto();
+},
+'pphoto'
+);
+rapide(
+'cible',
+'Recentrer',
+() => {
+recentrerIci();
+fermerPlus();
+},
+'pcentre'
+);
+rapide(S.anim ? 'pause' : 'lecture', S.anim ? 'Pause' : 'Lecture', () => basculerAnim(), 'panim');
+const plein = document.body.classList.contains('plein');
+rapide(
+plein ? 'reduire' : 'plein',
+plein ? 'Réduire' : 'Plein écran',
+() => {
+fermerPlus();
+pleinEcran();
+},
+'pplein'
+);
+c.appendChild(rap);
+// d'où vient ce modèle : son parcours (12-origine.js)
+c.appendChild(blocParcours(parcoursModele(it), 'mmparcours'));
+// les outils
+bloc('Outils');
+const re = ligneAcc({
+ic: 'outil',
+titre: 'Retoucher',
+sous: 'Pièces et points',
+id: 'bretouche',
+fn: () => entrerRetouche()
+});
+re.disabled = !renderer || !!(sceneInfo && sceneInfo.erreur);
+g.appendChild(re);
+g.appendChild(
+ligneAcc({ ic: 'comparer', titre: 'Comparer', sous: 'Avant · pendant · après', id: 'pcomparer', fn: () => entrerComparer() })
+);
+g.appendChild(
+ligneAcc({
+ic: 'plus',
+titre: 'Ajouter à une scène',
+sous: 'Avec ses réglages',
+id: 'pajscene',
+fn: () => {
+fermerPlus();
+ajouterAScene(it, { lvl: S.lvl, el: S.el, arme: S.arme, sel: S.sel });
+}
+})
+);
+g.appendChild(
+ligneAcc({ ic: 'calques', titre: 'Scènes', sous: 'Plusieurs modèles ensemble', id: 'pscene', fn: () => entrerScene() })
+);
+g.appendChild(ligneAcc({ ic: 'crayon', titre: 'Dessiner', sous: 'Planche, dessin 2D', id: 'pdessin', fn: () => versPlanche() }));
+// ce modèle : statut, projet, favori, ses options
+sectionAcc(c, 'Ce modèle');
+const sts = cree('div', 'pstatuts');
+sts.id = 'pstatut';
+sts.setAttribute('role', 'group');
+sts.setAttribute('aria-label', 'Statut');
+const cur = statutDe(it);
+for (const [s, nom, coul] of STATUTS) {
+const b = btnAcc(
+cur === s ? 'actif' : '',
+() => {
+mettreStatut(it, s);
+apresRangement();
+majPlus();
+},
+cree('i'),
+cree('span', '', nom)
+);
+b.style.setProperty('--st', coul);
+b.dataset.s = s;
+b.setAttribute('aria-pressed', cur === s ? 'true' : 'false');
+sts.appendChild(b);
+}
+c.appendChild(sts);
+g = cree('div', 'agroupe');
+c.appendChild(g);
+const n = RG.projets.filter(p => p.m.includes(refM(it))).length;
+g.appendChild(
+ligneAcc({
+ic: 'dossier',
+titre: 'Ajouter au projet…',
+sous: n ? 'Dans ' + n + ' projet' + (n > 1 ? 's' : '') : '',
+id: 'pprojet',
+fn: () => {
+fermerPlus();
+ajouterAuProjet(refM(it), it.n);
+}
+})
+);
+const fav = estFav(it);
+interPlus(
+g,
+'Favori',
+fav,
+() => {
+basculerFav(it);
+apresRangement();
+},
+'pfav'
+);
+g.appendChild(
+ligneAcc({
+ic: 'points',
+titre: 'Toutes ses options',
+sous: estMien(it) ? 'Renommer, supprimer…' : 'Favori, projet, statut…',
+id: 'poptions',
+fn: () => {
+fermerPlus();
+ouvrirOptions(it);
+}
+})
+);
+// un modèle que le dessinateur propose de changer : comparer avec la version du jeu
+let kp = null;
+try {
+kp = cleModele(it);
+} catch (e) {}
+if (kp && PROP.has(kp) && typeof MODELS_JEU !== 'undefined' && MODELS_JEU[kp])
+interPlus(
+g,
+'Voir la proposition (sinon : la version du jeu)',
+!S.jeu,
+() => {
+S.jeu = !S.jeu;
+afficher(it, { recentrer: false, nohash: true });
+},
+'pjeu'
+);
+// la vue : les vues toutes faites, le zoom, puis les interrupteurs et le fond
+sectionAcc(c, 'Vue');
+const gv = cree('div', 'pvues');
+for (const [v, t] of [
+['face', 'Face'],
+['dos', 'Dos'],
+['gauche', 'Gauche'],
+['droite', 'Droite'],
+['dessus', 'Dessus'],
+['trois', '3/4']
+]) {
+const b = btnAcc('', () => {
+allerVue(v);
+fermerPlus();
+});
+b.textContent = t;
+b.dataset.v = v;
+gv.appendChild(b);
+}
+const zp = btnAcc('', () => zoomer(0.75), ico('plusloupe'), cree('span', '', 'Zoom'));
+zp.id = 'pzoomp';
+zp.setAttribute('aria-label', 'Zoom avant');
+const zm = btnAcc('', () => zoomer(1.33), ico('moinsloupe'), cree('span', '', 'Zoom'));
+zm.id = 'pzoomm';
+zm.setAttribute('aria-label', 'Zoom arrière');
+gv.append(zp, zm);
+c.appendChild(gv);
+g = cree('div', 'agroupe');
+c.appendChild(g);
+interPlus(g, 'Tourner tout seul', VUE.tourne, () => basculerTourne(), 'ptourne');
+interPlus(
+g,
+'Repère de 1,70 m',
+S.ref,
+() => {
+S.ref = !S.ref;
+afficher(it, { recentrer: false, nohash: true });
+},
+'pref'
+);
+if (it.r)
+interPlus(
+g,
+'Emprise au sol',
+S.emp,
+() => {
+S.emp = !S.emp;
+afficher(it, { recentrer: false, nohash: true });
+},
+'pemp'
+);
+if (MODELS[cleModele(it)] && MODELS[cleModele(it)].cel)
+interPlus(
+g,
+'Cel shading',
+S.cel,
+() => {
+S.cel = !S.cel;
+afficher(it, { recentrer: false, nohash: true });
+},
+'pcel'
+);
+const f = cree('div', 'afonds');
+f.id = 'pfonds';
+f.setAttribute('role', 'group');
+f.setAttribute('aria-label', 'Fond de la vue 3D');
+for (const k in FONDS) {
+const pf = cree('i');
+pf.style.background = hexc(FONDS[k][1]);
+const b = btnAcc(
+FOND.choix === k ? 'actif' : '',
+() => {
+changerFond(k);
+majPlus();
+},
+pf,
+cree('span', '', FONDS[k][0])
+);
+b.dataset.f = k;
+b.setAttribute('aria-pressed', FOND.choix === k ? 'true' : 'false');
+f.appendChild(b);
+}
+c.appendChild(f);
+// les infos
+sectionAcc(c, 'Infos');
+const inf = cree('div', 'pinfos');
+inf.textContent =
+(S.stats || '') +
+(it.info ? '\n' + it.info : '') +
+'\nSens : ' +
+sens(it) +
+'\nGroupe : ' +
+it.groupe +
+(typeof PROPOS_ERR !== 'undefined' && PROPOS_ERR.length ? '\nPropositions en erreur : ' + PROPOS_ERR.join(' · ') : '') +
+(sceneInfo && sceneInfo.retouche
+? '\nRetouches : ' +
+{
+local: 'les tiennes, gardées sur ce téléphone',
+depot: 'celles que tu as envoyées',
+ancien: 'anciennes, plus appliquées (le modèle a changé)'
+}[sceneInfo.retouche]
+: '');
+c.appendChild(inf);
+// l'aide
+bloc('Aide');
+g.appendChild(ligneAcc({ ic: 'aide', titre: 'Gestes et raccourcis', id: 'paide', fn: () => aideRaccourcis() }));
+g.appendChild(
+ligneAcc({ ic: 'envoi', titre: 'Envoyer un dessin', sous: 'La page d’envoi, dossier des dessins', lien: LIEN_DESSIN })
+);
+if (SUPPR.size)
+g.appendChild(
+ligneAcc({ ic: 'corbeille', titre: 'Modèles supprimés', n: SUPPR.size, id: 'psuppr', fn: () => ouvrirSupprimes() })
+);
+const m = cree('div', 'amode');
+m.innerHTML =
+'<b>Comment ça marche</b><ol><li>Dessine sur papier, ou dans Planche (2D) : tes dessins restent sur le téléphone.</li><li>Envoie la photo (Envoyer un dessin) ou, dans Planche, « Envoyer à Frédéric », et dis à ton Claude quoi en faire.</li><li>Il fabrique le modèle 3D en code. Tu le vois ici dès qu’il l’a publié. Il n’entre dans le jeu que si Frédéric le décide.</li></ol>';
+c.appendChild(m);
+c.scrollTop = st;
+}
+$('#bplus').addEventListener('click', ouvrirPlus);
+$('#pferme').addEventListener('click', fermerPlus);
+$('#pfond').addEventListener('click', fermerPlus);
+// Tirer pour rafraîchir (demandé par le dessinateur le 30/11) : un doigt posé sur l'en-tête (accueil et page 3D), ou dans la liste des
+// modèles remontée tout en haut (celle de la page 3D, une page de l'accueil), qui glisse vers le bas recharge la page
 // (le modèle affiché reste, il est dans l'adresse).
 // Seulement sur l'interface : pas sur la vue 3D (un doigt la fait tourner), ni en mode Retoucher (pour ne pas perdre le fil).
 // Le rafraîchissement du navigateur est coupé par overscroll-behavior:none (style.css) : c'est celui-ci qui le remplace.
@@ -22097,14 +23183,14 @@ ind.style.transform='translate(-50%,'+(p-56).toFixed(1)+'px)';ind.style.opacity=
 ind.classList.toggle('pret',pret);tx.textContent=pret?'Relâche pour rafraîchir':'Tire pour rafraîchir';};
 const cacher=()=>{ind.classList.add('retour');ind.style.transform='';ind.style.opacity='';ind.classList.remove('pret');setTimeout(()=>ind.classList.remove('retour'),260);};
 document.addEventListener('touchstart',e=>{g=null;if(e.touches.length!==1||document.body.classList.contains('retouche'))return;
-const z=e.target.closest&&e.target.closest('#haut,#lhaut,#lcherche,#lcorps,#ahaut,.apanneau');if(!z)return;
-if((z.id==='lcorps'||z.classList.contains('apanneau'))&&z.scrollTop>0)return;
+const z=e.target.closest&&e.target.closest('#lhaut,#lcherche,#lcorps,#ahaut,.apanneau,#p3defile');if(!z)return;
+if((z.id==='lcorps'||z.id==='p3defile'||z.classList.contains('apanneau'))&&z.scrollTop>0)return;
 g={x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,d:0};},{passive:true});
 document.addEventListener('touchmove',e=>{if(!g)return;if(e.touches.length!==1){if(g.on)cacher();g=null;return;}
 const dx=e.touches[0].clientX-g.x,dy=e.touches[0].clientY-g.y;
 if(!g.on){if(dy<-6||Math.abs(dx)>Math.max(12,dy)){g=null;return;}if(dy<10)return;
 // la liste a pu défiler entre-temps : on ne tire que depuis tout en haut
-const sc=e.target.closest&&e.target.closest('#lcorps,.apanneau');if(sc&&sc.scrollTop>0){g=null;return;}
+const sc=e.target.closest&&e.target.closest('#lcorps,.apanneau,#p3defile');if(sc&&sc.scrollTop>0){g=null;return;}
 g.on=true;}
 if(e.cancelable)e.preventDefault();g.d=Math.max(0,dy);montrer(g.d);},{passive:false});
 const fin=e=>{if(!g)return;const t=g;g=null;if(!t.on)return;bloqueClic=Date.now();
@@ -22284,6 +23370,8 @@ dessinerCalqueR();
 for(const v of cache.values())dispose(v.o);
 cache.clear();S.anim=R.animAvant!==false;
 taille();afficher(S.it,{recentrer:false});
+// la page 3D se refait : une retouche change l'origine du modèle (« Retouché »)
+rafraichir3();
 }
 // cuit le modèle retouché, pièce par pièce, dans le repère du modèle (au repos, sans animation)
 function construireRetouche(){
@@ -22691,6 +23779,8 @@ document.body.classList.remove('scenes');
 $('#scinfo').textContent = '';
 taille();
 afficher(S.it, { recentrer: true });
+// la page 3D se refait (une scène a pu changer : les projets ont une catégorie Scènes)
+rafraichir3();
 }
 // ajouter un modèle (depuis la liste, la visionneuse, l'accueil) : la scène s'ouvre si besoin ; réglages : ceux qu'on donne, ou ceux de départ
 function ajouterAScene(it, o) {
@@ -23160,7 +24250,7 @@ aj.id = 'scajout';
 l.appendChild(aj);
 s.items.forEach((q, i) => {
 const it = parCle(q.m),
-b = bouton((it ? ICONE_GROUPE(it.groupe) + ' ' : '') + nomCourt(it ? it.n : q.m), i === SC.sel, () => {
+b = bouton(nomCourt(it ? it.n : q.m), i === SC.sel, () => {
 SC.sel = SC.sel === i ? -1 : i;
 if (SC.sel >= 0 && SC.outil === 'vue') SC.outil = 'bouge';
 if (SC.sel < 0) SC.outil = 'vue';
@@ -23169,6 +24259,8 @@ majEtiqsSc();
 majBarresSc();
 });
 b.dataset.i = i;
+// l'icône au trait de sa catégorie (11-ranger.js), devant son nom
+if (it) b.prepend(ico(ICONE_GROUPE(it.groupe)));
 l.appendChild(b);
 });
 const on = l.querySelector('button.on');
@@ -23492,6 +24584,8 @@ $('#scretire').addEventListener('click', retirerItem);
 // L'espace 3D (demandé par le dessinateur le 02/12 : « facilite-moi l'accès aux touches, rends-le intuitif et complet ») :
 // - la colonne de boutons à droite de la vue (#rail) : ⌖ recentrer, 🧭 vues (face, dos, gauche, droite, dessus, 3/4, zoom),
 //   ⏯ animation, 🔄 tourner tout seul, ⚙ affichage (cel shading, repère, emprise, fond, plein écran, raccourcis) ; elle se replie ;
+//   depuis le 03/12 (étape 3 de l'Atelier pro), seulement dans Retoucher, une scène, Comparer : sur la page 3D (12-page3d.js), Recentrer,
+//   Pause et Plein écran sont sur la vue, et le reste dans ⋯ (12-plus.js) ;
 // - les raccourcis clavier (tablette ou ordinateur avec un clavier) et la feuille « Gestes et raccourcis » (touche ?) ;
 // - le fond de la vue (FOND : ciel, blanc, gris, nuit, studio ; localStorage « atelier.fond ») ; la bande « travail » (préparation, vignettes).
 //   Studio (03/12, maquettes de Frédéric) : fond gris neutre et sol de la même couleur, sans horizon ; c'est le fond de départ pour qui
@@ -23529,8 +24623,11 @@ try {
 localStorage.setItem('atelier.fond', f);
 } catch (_) {}
 scene3.background = new THREE.Color(FOND.couleur(!sol.visible));
+document.body.dataset.fond = f;
 markDirty();
 }
+// le fond choisi est aussi sur <body> (data-fond) : sur un fond clair, le titre de la vue a un voile sombre (style.css)
+document.body.dataset.fond = FOND.choix;
 // la bande « travail » au milieu de la vue (préparation d'une scène, d'une comparaison, des vignettes)
 function travail(t, arret) {
 const m = $('#travail');
@@ -23651,6 +24748,8 @@ $('#ranim').innerHTML = S.anim
 $('#ranim').setAttribute('aria-label', S.anim ? 'Mettre l’animation en pause' : 'Lancer l’animation');
 $('#rtourne').classList.toggle('on', VUE.tourne);
 $('#rplein').hidden = !document.body.classList.contains('plein');
+// les boutons de la page 3D (12-page3d.js)
+majBoutons3();
 }
 // une petite fenêtre à gauche de la colonne (vues, affichage)
 function ouvrirPop(id, remplir) {
@@ -23727,8 +24826,8 @@ b.style.background = hexc(FONDS[k][1]);
 f.appendChild(b);
 }
 p.appendChild(f);
-ligne('⛶ Plein écran', document.body.classList.contains('plein'), () => pleinEcran());
-ligne('⌨ Gestes et raccourcis', false, () => {
+ligne('Plein écran', document.body.classList.contains('plein'), () => pleinEcran());
+ligne('Gestes et raccourcis', false, () => {
 fermerPop();
 aideRaccourcis();
 });
@@ -23755,7 +24854,7 @@ const RACCOURCIS = [
 ['Espace', 'Animation (pause / reprise)'],
 ['T', 'Tourner tout seul'],
 ['P', 'Plein écran'],
-['M', 'Liste des modèles'],
+['M', 'Chercher dans la liste'],
 ['Page ↑ / Page ↓', 'Modèle précédent / suivant'],
 ['A', 'Accueil'],
 ['S', 'Scène'],
@@ -23770,7 +24869,8 @@ const GESTES = [
 ['Un doigt', 'Tourner autour du modèle'],
 ['Deux doigts', 'Pincer : zoom · glisser : déplacer la vue'],
 ['Toucher deux fois', 'Recentrer'],
-['Tirer la barre du haut', 'Rafraîchir l’Atelier'],
+['Tirer l’en-tête vers le bas', 'Rafraîchir l’Atelier (ou la liste, remontée en haut)'],
+['Glisser la poignée', '(en bas de la vue) agrandir ou réduire la vue ; toucher deux fois : sa taille de départ'],
 ['Appui long sur un modèle', '(dans la liste) ses options : favori, projet, statut…'],
 ['Scène, un doigt', 'Déplacer, monter, tourner ou agrandir le modèle choisi']
 ];
@@ -23788,12 +24888,16 @@ t.appendChild(tr);
 d.appendChild(t);
 return d;
 };
-feuilleSc('Gestes et raccourcis', c => {
+// sur la page 3D : la feuille au style pro (11-options.js) ; dans Retoucher, une scène, Comparer : leur feuille
+const mode = R.on || SC.on || CP.on;
+(mode ? feuilleSc : feuilleM)('Gestes et raccourcis', c => {
 c.appendChild(tab('Au doigt', GESTES));
 c.appendChild(tab('Au clavier (tablette, ordinateur)', RACCOURCIS));
 texteM(
 c,
-'Les boutons à droite de la vue : ⌖ recentrer · 🧭 vues · ⏯ animation · 🔄 tourner tout seul · ⚙ affichage.'
+mode
+? 'Les boutons à droite de la vue : recentrer, vues, animation, tourner tout seul, affichage.'
+: 'Sur la vue : les flèches (modèle précédent, suivant), Photo, ⋯ (tous les outils), Recentrer, Pause, Plein écran ; la poignée en bas de la vue l’agrandit.'
 );
 });
 }
@@ -23805,6 +24909,8 @@ if (ouvert('#mmenu')) return fermerM();
 if (ouvert('#phmenu')) return fermerPhoto();
 if (ouvert('#plus')) return fermerPlus();
 if (ouvert('#liste')) return fermerListe();
+// la recherche de la page 3D (12-page3d.js)
+if (P3.cherche && !accOuvert() && !R.on && !SC.on && !CP.on) return fermerRecherche3();
 // l'accueil : le menu du tri, puis d'une page de l'accueil à l'accueil, puis on le ferme
 if (ouvert('#accueil')) {
 if ($('#atrimenu')) return fermerTri();
@@ -23908,7 +25014,7 @@ if (R.on || SC.on || CP.on) return;
 switch (k) {
 case 'm':
 case 'M':
-return (ouvrirListe(), e.preventDefault());
+return (ouvrirRecherche3(), e.preventDefault());
 case 'PageUp':
 return (voisin(-1), e.preventDefault());
 case 'PageDown':
@@ -23939,8 +25045,8 @@ majRail();
 // son nom, son type (le groupe du catalogue) et ses triangles (VIGS_DEPOT), la pastille de son statut, ⋯ (ou l'appui long) pour ses options.
 // Pas de colonne « Modifié » : on ne connaît pas la vraie date de modification d'un modèle (la date d'une vignette n'est pas la sienne).
 // Avec une recherche, sous « Tout » : aussi les scènes et les dessins (dessin/images/) dont le nom correspond. Une seule île à la fois
-// (chaque île est une page à part). La liste plein écran de la vue 3D (☰, 11-liste.js) reste celle d'avant, et sert aussi à choisir un
-// modèle pour une scène (LST.choisir).
+// (chaque île est une page à part). Ses lignes servent aussi à la liste de la page 3D (12-page3d.js) ; la liste plein écran d'avant
+// (11-liste.js) ne sert plus qu'à choisir un modèle pour une scène (LST.choisir).
 // « Mon ordre » : par catégories du catalogue, dans l'ordre rangé avec « Organiser » (12-organiser.js)
 const TRIS = [
 ['nom', 'Nom'],
@@ -24196,11 +25302,12 @@ fil.appendChild(o);
 }
 // une ligne : la vignette, le nom (un crayon devant ce que le dessinateur a changé, une étoile après un favori), son type et ses triangles,
 // la pastille du statut ; ⋯ (ou l'appui long) pour ses options
-function ligneModeleAcc(e) {
+// ouvrir : ce que fait le toucher (la page 3D charge le modèle sans quitter la page : 12-page3d.js)
+function ligneModeleAcc(e, ouvrir) {
 const it = e.it,
-l = cree('div', 'alig' + (it && S.it === it ? ' courant' : ''));
+l = cree('div', 'alig' + (it && (CHG.it || S.it) === it ? ' courant' : ''));
 l.dataset.r = e.r;
-const b = btnAcc('amod', () => ouvrirDepuisAcc(e));
+const b = btnAcc('amod', ouvrir || (() => ouvrirDepuisAcc(e)));
 b.appendChild(imgVignette(e.r, it ? it.groupe : ''));
 const tx = cree('span', 'atx');
 const nm = cree('span', 'anm');
@@ -24372,7 +25479,7 @@ m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
 //   (#aps), les réglages (#apr), les Suggestions de Claude (#apg : INSPIRATION, les visuels faits par son Claude), « Modifiés » (#apmo,
 //   tout ce qui a été modifié : 12-modifs.js).
 // Elle s'ouvre au démarrage de l'appli (une fois par lancement : sessionStorage « atelier.accueil » ; pas après « tirer pour rafraîchir »,
-// ni au retour de Planche, ni quand l'adresse vise un modèle : #m=…). Le bouton 🏠 de la vue 3D (ou la touche A) la rouvre ; Échap revient
+// ni au retour de Planche, ni quand l'adresse vise un modèle : #m=…). Le segment Accueil de la page 3D (ou la touche A) la rouvre ; Échap revient
 // d'une page à l'accueil, puis ferme l'accueil (12-vue.js). Un autre projet (île) s'ouvre sur sa page, directement sur la liste
 // (allerA(page, '', 'accueil:liste'), lu par 13-demarrage.js).
 // INSPIRATION : les visuels faits par son Claude (images dans dessin/inspiration/, modèles dans dessin/modeles/lobby/inspi-*.js,
@@ -24414,6 +25521,8 @@ if (ACC.page === 'accueil') ACC.nouveau = false;
 fermerListe();
 fermerPlus();
 $('#accueil').hidden = false;
+// l'en-tête revient dans l'accueil (il est en haut de la page 3D quand l'accueil est fermé : 12-page3d.js)
+placerEntete();
 // les dessins de Planche, pour « Reprendre » (12-modifs.js) : relus à chaque ouverture
 chargerPlanche(true);
 remplirAccueil();
@@ -24422,6 +25531,9 @@ $(PAGES_ACC[ACC.page]).scrollTop = 0;
 function fermerAccueil() {
 fermerTri();
 $('#accueil').hidden = true;
+// la page 3D : l'en-tête, avec 3D allumé ; la catégorie du modèle en cours
+placerEntete();
+ouvrir3();
 taille();
 markDirty();
 }
@@ -24552,6 +25664,8 @@ const typeDe = g =>
 function ouvrirDepuisAcc(e) {
 if (!e.ici) return allerA(e.page, 'm=' + encodeURIComponent(e.id));
 if (!e.it) return;
+// depuis la liste d'un projet, la page 3D montre les catégories du projet (12-page3d.js)
+P3.ctx = ACC.page === 'liste' && ACC.filtre.startsWith('p:') ? ACC.filtre : '';
 fermerAccueil();
 if ((CHG.it || S.it) !== e.it) ouvrirModele(e.it, { recentrer: true });
 }
@@ -24570,7 +25684,13 @@ l1.appendChild(cree('b', 'anom', 'Atelier'));
 const pr = cree('span', 'aprojet', 'Abtest');
 pr.title = 'Projet';
 l1.appendChild(pr);
-const rg = btnAcc('', () => allerPageAcc(ACC.page === 'reglages' ? 'accueil' : 'reglages'), ico('reglages'));
+// sur la page 3D (l'en-tête y est aussi, 12-page3d.js), Réglages et Accueil rouvrent l'accueil ; 3D remonte aux catégories
+const rg = btnAcc(
+'',
+() =>
+accOuvert() ? allerPageAcc(ACC.page === 'reglages' ? 'accueil' : 'reglages') : ouvrirAccueil('reglages'),
+ico('reglages')
+);
 rg.id = 'areglages';
 rg.setAttribute('aria-label', 'Réglages');
 l1.appendChild(rg);
@@ -24580,13 +25700,18 @@ const n = cree('nav', 'asegs');
 n.setAttribute('aria-label', 'Aller à');
 const acc = btnAcc(
 'actif',
-() => (ACC.page === 'accueil' ? $('#acorps').scrollTo({ top: 0, behavior: 'smooth' }) : allerPageAcc('accueil')),
+() =>
+!accOuvert()
+? ouvrirAccueil()
+: ACC.page === 'accueil'
+? $('#acorps').scrollTo({ top: 0, behavior: 'smooth' })
+: allerPageAcc('accueil'),
 ico('maison'),
 cree('span', '', 'Accueil')
 );
 acc.id = 'aaccueil';
 acc.setAttribute('aria-current', 'page');
-const d3 = btnAcc('', fermerAccueil, ico('cube'), cree('span', '', '3D'));
+const d3 = btnAcc('', () => (accOuvert() ? fermerAccueil() : remonter3()), ico('cube'), cree('span', '', '3D'));
 d3.id = 'aferme';
 d3.setAttribute('aria-label', 'La vue 3D du modèle en cours');
 const d2 = btnAcc('', () => versPlanche(), ico('crayon'), cree('span', '', '2D'));
@@ -24595,7 +25720,7 @@ d2.setAttribute('aria-label', 'Dessin 2D (Planche)');
 n.append(acc, d3, d2);
 h.appendChild(n);
 }
-$('#areglages').classList.toggle('actif', ACC.page === 'reglages');
+$('#areglages').classList.toggle('actif', accOuvert() && ACC.page === 'reglages');
 }
 
 // ---------------------------------------------------------------- la page d'accueil
@@ -24995,29 +26120,31 @@ av = nv.filter(i => vignetteDe(refM(i))).length;
 c.appendChild(cree('p', 'anote', 'Vignettes prêtes : ' + av + ' sur ' + nv.length + '.'));
 c.scrollTop = st;
 }
-$('#baccueil').addEventListener('click', () => ouvrirAccueil());
 // Démarrage : événements de fenêtre, l'interface de test window.VIS, l'accueil (13-accueil.js), premier modèle, boucle de dessin.
 // window.VIS.afficher(cle, {lvl, el, arme, cote, sel}) affiche un modèle ; window.VIS.erreurs liste les erreurs (utilisé par dessin/test.js) ;
 // window.VIS.retouche : le mode Retoucher, pour dessin/test-retouche.js.
 window.addEventListener('resize',()=>{taille();});
 window.addEventListener('orientationchange',()=>setTimeout(()=>{taille();if(SC.on)cadrerScene(true);else if(CP.on)recentrerComparer();else recentrerVue();},250));
 // window.VIS.scene, .comparer, .rangement, .accueil, .vue2 : les outils du 02/12 (l'accueil refait le 03/12), et .modifs, .origine, .ordre,
-// .ecran (l'étape 2 du 03/12), pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
+// .ecran (l'étape 2 du 03/12), .page3 (la page 3D, l'étape 3), pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
 // de l'animation à l'instant t (pour des captures image par image) ; window.VIS.empreinte() : l'empreinte du modèle affiché (dessin/vignettes.js
 // refait la vignette d'un modèle quand elle change) ; window.VIS.serrer() : la vue au plus près de tout le modèle (pour sa vignette).
 window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
 scene:{SC,SCST,entrer:entrerScene,sortir:sortirScene,ajouter:ajouterAScene,courante:sceneCourante,synchroniser,boite:boiteScene,viser:viserSc},
 comparer:{CP,entrer:entrerComparer,sortir:sortirComparer,versions:versionsDecodees,mettre:mettreEtape},
 rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauProjet,basculerProjet,projetDe,supprimerProjet,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},
-modifs:{DATES:DATES_DEPOT,liste:modifications,PL,charger:chargerPlanche},origine:{ORIGINES,parcoursModele,parcoursDe},ordre:ORDRE,ecran:{ECRAN,courant:ecranCourant},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran}};
+modifs:{DATES:DATES_DEPOT,liste:modifications,PL,charger:chargerPlanche},origine:{ORIGINES,parcoursModele,parcoursDe},ordre:ORDRE,ecran:{ECRAN,courant:ecranCourant},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran},
+page3:{P3,VUE3,categories:categories3,suite:suite3,voisin,taille:taille3,appliquer:appliquerTaille3,remplir:remplir3,chercher:ouvrirRecherche3}};
 // l'empreinte du modèle affiché : toutes ses géométries (positions, couleurs) et leur place
 function empreinteVue(){
 let h=0;const m=v=>{h=(Math.imul(h,31)+Math.round(v*1e4))|0;};
 for(const o of courant){o.updateMatrixWorld(true);o.traverse(n=>{if(!n.isMesh||!n.geometry)return;const a=n.geometry.attributes;for(const x of a.position.array)m(x);if(a.color)for(const x of a.color.array)m(x);for(const x of n.matrixWorld.elements)m(x);});}
 return (h>>>0).toString(36)+'.'+(sceneInfo&&sceneInfo.tris||0);
 }
+// la page 3D (12-page3d.js) : l'en-tête en haut, la taille de la vue (avant de régler la caméra)
+placerEntete();appliquerTaille3();
 taille();
-// en arrivant d'une autre île (allerA, 11-liste.js) : ce qu'il faut rouvrir (« liste » : la liste plein écran ; « accueil:<page> » : une page de
+// en arrivant d'une autre île (allerA, 11-liste.js) : ce qu'il faut rouvrir (« accueil:<page> » : une page de
 // l'accueil, par exemple « accueil:liste », la liste « Mes modèles » de cette île quand on a touché son projet ; « scene:<id> »)
 let ouvrirDepart='';
 try{ouvrirDepart=sessionStorage.getItem('atelier.ouvrir')||'';sessionStorage.setItem('atelier.ouvrir','');}catch(_){}
@@ -25037,11 +26164,11 @@ if(!h0){S.anim=true;}
 taille();recentrerVue();majRail();
 if(EC)remettreAngle(EC);
 if(!$('#accueil').hidden)rafraichirAcc();
-if(ouvrirDepart==='liste')ouvrirListe();
+// la page 3D : ses tuiles et sa liste (après un rechargement : la même catégorie, au même endroit)
+demarrer3(EC);
 if(ouvrirDepart.startsWith('scene:')&&scenesIci().some(s=>s.id===ouvrirDepart.slice(6)))entrerScene(ouvrirDepart.slice(6));
 // l'écran d'avant le rechargement
-if(EC&&EC.e==='liste'){$('#chercher').value=String(EC.q||'');ouvrirListe();$('#lcorps').scrollTop=+EC.y||0;}
-else if(EC&&EC.e==='scene'&&scenesIci().some(s=>s.id===EC.id))entrerScene(EC.id);
+if(EC&&EC.e==='scene'&&scenesIci().some(s=>s.id===EC.id))entrerScene(EC.id);
 else if(EC&&EC.e==='comparer')entrerComparer();
 else if(EC&&EC.e==='retouche')entrerRetouche();
 ECRAN.pret=true;noterEcran();
