@@ -148,6 +148,8 @@ function entrerRetouche(){
   const c2=Object.assign({},ctx);c2.P=K.EL[c2.el]||K.EL.feu;
   let rec;try{rec=f(c2);}catch(e){erreurs.push('retouche '+k+' : '+e.message);return false;}
   const parts=piecesDe(rec);if(!parts.length)return false;
+  // Retoucher s'ouvre depuis l'éditeur de la page 3D, et y revient (12-page3d.js)
+  ouvrirEditeur(true);
   R.base={k,it,ctx,c2,vr:variante(ctx),parts,bo:rec.bake||{},sc:+rec.scale||1,emp:empreinte(parts)};
   const r=retouchesDe(k,R.base.vr);R.ancien=!!(r&&r.v.empreinte!==R.base.emp);
   R.v=r&&!R.ancien?JSON.parse(JSON.stringify({pieces:r.v.pieces||{},ajouts:r.v.ajouts||[]})):{pieces:{},ajouts:[]};

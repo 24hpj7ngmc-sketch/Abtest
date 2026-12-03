@@ -282,6 +282,8 @@ async function entrerComparer() {
   if (sceneInfo && sceneInfo.erreur) return false;
   const it = S.it;
   fermerPlus();
+  // Comparer s'ouvre depuis l'éditeur de la page 3D, et y revient (12-page3d.js)
+  ouvrirEditeur(true);
   CP.it = it;
   CP.k = cleModele(it);
   CP.ctx = ctxPour(it, S.lvl);

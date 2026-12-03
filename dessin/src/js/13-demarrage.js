@@ -12,7 +12,10 @@ window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return scen
   comparer:{CP,entrer:entrerComparer,sortir:sortirComparer,versions:versionsDecodees,mettre:mettreEtape},
   rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauProjet,basculerProjet,projetDe,supprimerProjet,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},
   modifs:{DATES:DATES_DEPOT,liste:modifications,PL,charger:chargerPlanche},origine:{ORIGINES,parcoursModele,parcoursDe},ordre:ORDRE,ecran:{ECRAN,courant:ecranCourant},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran},
-  page3:{P3,VUE3,categories:categories3,suite:suite3,voisin,taille:taille3,appliquer:appliquerTaille3,remplir:remplir3,chercher:ouvrirRecherche3}};
+  page3:{P3,VUE3,categories:categories3,suite:suite3,voisin,taille:taille3,appliquer:appliquerTaille3,remplir:remplir3,chercher:ouvrirRecherche3,
+    // l'étape 4 (12-page3d.js, 12-volet.js) : la vitrine et l'éditeur, le volet, ses réglages gardés, Récemment, les retouches de ce téléphone
+    ED,VITRINE,ouvrirEditeur,fermerEditeur,repere:()=>repere.visible,VOLET,TU,ORDRE,AJOUTS,RET,aller:allerPageVolet3,rafraichir:rafraichir3,
+    projet:choisirProjet3,changerCategorie:p=>changerCategorie(entreeDe(parCle(p))),oublier:()=>TOUS.forEach(i=>{delete i.cat0;delete i.catChamp;delete i.catIcone;})}};
 // l'empreinte du modèle affiché : toutes ses géométries (positions, couleurs) et leur place
 function empreinteVue(){
   let h=0;const m=v=>{h=(Math.imul(h,31)+Math.round(v*1e4))|0;};
@@ -23,7 +26,8 @@ function empreinteVue(){
 placerEntete();appliquerTaille3();
 taille();
 // en arrivant d'une autre île (allerA, 11-liste.js) : ce qu'il faut rouvrir (« accueil:<page> » : une page de
-// l'accueil, par exemple « accueil:liste », la liste « Mes modèles » de cette île quand on a touché son projet ; « scene:<id> »)
+// l'accueil, par exemple « accueil:liste », la liste « Mes modèles » de cette île quand on a touché son projet ; « scene:<id> » ;
+// « p3 » : la page 3D, volet en page 1, quand on a touché cette île dans le volet d'une autre : 12-volet.js)
 let ouvrirDepart='';
 try{ouvrirDepart=sessionStorage.getItem('atelier.ouvrir')||'';sessionStorage.setItem('atelier.ouvrir','');}catch(_){}
 // après un rechargement : l'écran où l'on était (12-ecran.js), avec son modèle (l'adresse gardée) et l'angle de la vue
@@ -40,10 +44,13 @@ const demarrer=()=>{
   try{afficher(premier,h0?Object.assign({},h0.opts):{recentrer:true,nohash:true});}catch(e){erreurs.push(String(e.message));}
   if(!h0){S.anim=true;}
   taille();recentrerVue();majRail();
+  // l'éditeur, s'il était ouvert (avant l'angle gardé : la vue a déjà sa taille d'éditeur)
+  if(EC&&EC.ed&&EC.e!=='accueil'){ouvrirEditeur(EC.e!=='3d');recentrerVue();}
   if(EC)remettreAngle(EC);
   if(!$('#accueil').hidden)rafraichirAcc();
-  // la page 3D : ses tuiles et sa liste (après un rechargement : la même catégorie, au même endroit)
-  demarrer3(EC);
+  // la page 3D : son volet et sa liste (après un rechargement : la même catégorie, au même endroit ; arrivé d'une autre île par le volet :
+  // la page 1 du volet) ; l'éditeur, s'il était ouvert
+  demarrer3(EC,ouvrirDepart==='p3');
   if(ouvrirDepart.startsWith('scene:')&&scenesIci().some(s=>s.id===ouvrirDepart.slice(6)))entrerScene(ouvrirDepart.slice(6));
   // l'écran d'avant le rechargement
   if(EC&&EC.e==='scene'&&scenesIci().some(s=>s.id===EC.id))entrerScene(EC.id);

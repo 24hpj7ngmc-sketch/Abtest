@@ -1,29 +1,32 @@
-// La page 3D (étape 3 de l'Atelier pro, commande de Frédéric du 03/12 à 17 h 47 ; la maquette qui fait foi : « Maquette-page-3D-v2 ») :
-// la page principale quand l'accueil est fermé. De haut en bas, en portrait :
-// - l'en-tête de l'accueil (#ahaut, 13-accueil.js), le même : il est déplacé ici quand l'accueil se ferme, avec « 3D » allumé (l'ancien
-//   bouton maison devient le segment Accueil, l'ancien crayon le segment 2D ; l'ancien bouton de la liste n'existe plus : elle est sur la page) ;
-// - la vue 3D, petite (22 % de la hauteur, au moins 190 px comme sur la maquette tant que ça ne dépasse pas 30 %) : elle ne défile jamais.
-//   Par-dessus : la catégorie, la position et les triangles, puis le nom (et les icônes de son origine, 12-origine.js) ; les flèches
-//   précédent et suivant au milieu des bords ; Photo et ⋯ (le panneau « Plus », 12-plus.js) en bas à gauche ; Recentrer, Pause (ou
-//   Lecture), Plein écran en bas à droite ; la poignée en bas au milieu : la glisser agrandit ou réduit la vue (15 à 60 % de la hauteur),
-//   gardé sur le téléphone (localStorage « atelier.vue3d » = { h, l } : des parts de la hauteur et de la largeur ; 0 : la taille de départ).
-//   Une vue très petite (moins de 168 px de haut ou 300 px de large) ne garde que le nom, les flèches, ⋯ et Plein écran (le reste est dans ⋯) ;
-// - la rangée des réglages du modèle (niveaux, éléments, armé…), seulement s'il en a (09-dock.js) ;
-// - les catégories en tuiles (4 par rangée : icône au trait, nom court, nombre : 11-ranger.js), dans « Mon ordre » (12-organiser.js) ;
-//   puis la bande de la catégorie (son nom, son nombre, la loupe, liste ou vignettes), qui reste collée sous la vue quand les tuiles sont
-//   sorties par le haut (la toucher fait remonter aux tuiles) ; puis les modèles de la catégorie, en lignes comme la liste de l'étape 2
-//   (13-accueil-liste.js). Tuiles, bande et liste défilent ensemble sous la vue, qui reste en place.
-// En paysage : la vue à gauche (la moitié de la largeur ; la poignée, sur son bord droit, règle la largeur : 35 à 70 %), la rangée des
-// réglages, les tuiles et la liste à droite.
-// Toucher une ligne charge le modèle sans quitter la page ; l'appui long ou ⋯ ouvre ses options. Les flèches suivent la liste et passent à la
-// catégorie voisine au bout d'une catégorie. La tuile allumée suit le modèle affiché ; toucher une autre tuile montre ses modèles sans
-// changer le modèle. La loupe cherche dans toute l'île (ou tout le projet). Dans un projet (un modèle ouvert depuis la liste d'un projet,
-// sur l'accueil), les catégories sont celles du projet : l'île d'un modèle venu d'ailleurs, Dessins 2D, Scènes ; « Toute l'île » en sort.
-// Le plein écran (body.plein, 12-vue.js) : la vue seule ; son bouton devient « Réduire ». Retoucher, une scène, Comparer prennent l'écran
-// comme avant (la page se cache) ; en sortant, on revient ici. L'état de la page (projet, catégorie, recherche, défilement) est gardé pour un
-// rechargement : sessionStorage « atelier.page3d.<page> » (12-ecran.js).
-// P3.ctx : '' (l'île) ou « p:<id> » (un projet) ; P3.cat : la catégorie montrée ; P3.cherche, P3.q : la recherche ; P3.C : les catégories ;
-// P3.vu : le modèle dont la page suit déjà la catégorie ; P3.pret : la page est prête (après le démarrage)
+// La page 3D (étape 3 de l'Atelier pro, commande de Frédéric du 03/12 à 17 h 47 ; la maquette qui fait foi : « Maquette-page-3D-v2 » ;
+// l'étape 4, commande du 03/12 à 19 h 33, croquis « Croquis-volet-1-categories » et « Croquis-volet-2-projets » : la vue en vitrine, le volet
+// qui glisse) : la page principale quand l'accueil est fermé. De haut en bas, en portrait :
+// - l'en-tête de l'accueil (#ahaut, 13-accueil.js), le même : il est déplacé ici quand l'accueil se ferme, avec « 3D » allumé ;
+// - la vitrine : la vue 3D, petite (22 % de la hauteur, au moins 190 px tant que ça ne dépasse pas 30 %), qui ne défile jamais et ne
+//   modifie rien. Par-dessus : « CATÉGORIE · 3 / 8 » et le nom (avec les icônes de son origine, 12-origine.js) en haut à gauche, les flèches
+//   rondes précédent et suivant au milieu des bords, « Ouvrir » (crayon) en bas à droite, la poignée en bas au milieu (la glisser agrandit
+//   ou réduit la vue, 15 à 60 % de la hauteur ; localStorage « atelier.vue3d » = { h, l }). Le modèle y tourne lentement tout seul (il
+//   s'arrête quand le doigt touche la vue, et reprend après quelques secondes ; pas du tout si le téléphone demande moins d'animations,
+//   ou si on l'a coupé dans les réglages de l'accueil : localStorage « atelier.vitrine » = « fixe »). Le doigt tourne et le pincement
+//   zoome, pour regarder seulement : pas de réglages, pas de repère de 1,70 m, pas d'emprise ;
+// - le volet (12-volet.js) : ses deux pages, catégories et projets, qu'on fait glisser de côté ; puis la bande de la catégorie (son nom,
+//   son nombre, la loupe, liste ou vignettes), qui reste collée sous la vue quand le volet est sorti par le haut (la toucher fait remonter
+//   au volet) ; puis les modèles de la catégorie, en lignes comme la liste de l'étape 2 (13-accueil-liste.js). Volet, bande et liste défilent
+//   ensemble sous la vitrine, qui reste en place.
+// En paysage : la vitrine à gauche (la moitié de la largeur ; la poignée, sur son bord droit, règle la largeur : 35 à 70 %), le volet et la
+// liste à droite.
+// « Ouvrir » ouvre l'éditeur (body.editeur ; c'est l'ancien plein écran) : la vue prend tout l'écran avec tous les outils : « ‹ Terminé » et le
+// titre en haut ; les flèches ; Photo et ⋯ (le panneau « Plus », 12-plus.js) en bas à gauche ; Recentrer et Pause en bas à droite ; la
+// rangée des réglages du modèle (09-dock.js), le repère de 1,70 m s'il est montré ; Retoucher, Comparer, Ajouter à une scène en bas
+// (en paysage : en haut à droite). « ‹ Terminé » revient à la page ; la vitrine montre le modèle comme l'éditeur l'a laissé (rien ne se
+// remet à zéro). Retoucher, une scène, Comparer s'ouvrent depuis l'éditeur (s'il n'est pas ouvert, il s'ouvre d'abord) et y reviennent.
+// Toucher une ligne charge le modèle sans quitter la page ; l'appui long ou ⋯ ouvre ses options (le rangement : favori, statut, projet,
+// catégorie). Les flèches suivent la liste et passent à la catégorie voisine au bout d'une catégorie (dans « Récemment » : les 12 récents).
+// La tuile allumée suit le modèle affiché ; toucher une autre tuile montre ses modèles sans changer le modèle. La loupe cherche dans toute
+// l'île (ou tout le projet). L'état de la page (projet, catégorie, page du volet, recherche, défilement) est gardé pour un rechargement :
+// sessionStorage « atelier.page3d.<page> » (12-ecran.js), et l'éditeur ouvert ou non dans « atelier.ecran.<page> ».
+// P3.ctx : '' (l'île) ou « p:<id> » (un projet) ; P3.cat : la catégorie montrée (« @recent » : Récemment) ; P3.cherche, P3.q : la
+// recherche ; P3.C : les catégories montrées ; P3.vu : le modèle dont la page suit déjà la catégorie ; P3.pret : la page est prête
 const P3 = { ctx: '', cat: '', cherche: false, q: '', C: null, vu: null, pret: false };
 // la taille choisie de la vue, et ses limites
 const VUE3 = { h: 0, l: 0, lim: { h: [0.15, 0.6], l: [0.35, 0.7] } };
@@ -136,6 +139,8 @@ function placerEntete() {
 // ---------------------------------------------------------------- les catégories et leurs modèles
 const courant3 = () => CHG.it || S.it;
 const triNom3 = (a, b) => a.n.localeCompare(b.n, 'fr', { sensitivity: 'base', numeric: true });
+// l'île ou le projet de la page : sa clé dans « Mon ordre » et dans « atelier.tuiles » (12-volet.js)
+const ctx3 = () => P3.ctx || PAGE;
 // les choses de la page : les modèles de l'île, ou ce qui est dans le projet (sans ce qui a été supprimé ou a disparu)
 function entrees3() {
   if (P3.ctx) {
@@ -148,46 +153,64 @@ function entrees3() {
   }
   return TOUS.filter(i => !estSupprime(i)).map(entreeDe);
 }
-// les catégories dans « Mon ordre » : [{ g (le groupe du catalogue, ou l'île, Dessins 2D, Scènes), nom, ic, L (ses choses, par nom) }]
-function categories3() {
-  const groupes = new Map();
-  for (const e of entrees3()) {
-    const g = categorieDe(e);
+// les catégories : « Récemment » d'abord, puis les autres dans « Mon ordre » (celles du catalogue, l'île d'un modèle venu d'ailleurs,
+// Dessins 2D, Scènes, celles créées sur ce téléphone, même vides) : [{ g, nom, ic, L (ses choses, par nom ; pour Récemment, par date),
+// cache, cree… }] ; tout : avec les catégories cachées (le mode « Modifier »)
+function categories3(tout) {
+  const ctx = ctx3(),
+    E = entrees3(),
+    groupes = new Map();
+  for (const c of creees(ctx)) groupes.set(c.g, []);
+  for (const e of E) {
+    const g = categorieDe(e, ctx);
     if (!groupes.has(g)) groupes.set(g, []);
     groupes.get(g).push(e);
   }
-  const depart = [...new Set(TOUS.map(i => i.groupe))],
-    rang = g => (depart.includes(g) ? depart.indexOf(g) : 1e6);
+  const depart = ordreDepartCat(),
+    rang = g => (depart.includes(g) ? depart.indexOf(g) : g.startsWith('c:') ? 2e6 + +g.slice(2) : 1e6);
   const noms = [...groupes.keys()].sort((a, b) => rang(a) - rang(b));
-  return selonOrdre(noms, ORDRE.g[P3.ctx || PAGE], g => g).map(g =>
-    Object.assign({ g, L: groupes.get(g).sort(triNom3) }, categorieCourte(g))
+  const C = selonOrdre(noms, ORDRE.g[ctx], g => g).map(g =>
+    Object.assign({ g, L: groupes.get(g).sort(triNom3), cache: estCachee(ctx, g) }, infoCat(g, ctx))
   );
+  C.unshift(Object.assign({ g: RECENT, L: recentes3(E), cache: estCachee(ctx, RECENT) }, infoCat(RECENT, ctx)));
+  return tout ? C : C.filter(k => !k.cache);
 }
-const catDuModele3 = (C, it) => (C.find(k => k.L.some(e => e.it === it)) || { g: '' }).g;
-// les modèles de cette île, dans l'ordre de la page (les flèches précédent et suivant) ; un projet sans modèle d'ici : toute l'île
+// la catégorie d'un modèle (pas « Récemment ») ; et celle à montrer : celle qui est montrée, si le modèle y est
+const catDuModele3 = (C, it) => (C.find(k => k.g !== RECENT && k.L.some(e => e.it === it)) || { g: '' }).g;
+function catPour3(C, it) {
+  const k = C.find(x => x.g === P3.cat);
+  return k && k.L.some(e => e.it === it) ? P3.cat : catDuModele3(C, it);
+}
+// les modèles de cette île, dans l'ordre de la page (les flèches précédent et suivant) : dans « Récemment » (si le modèle y est), les
+// récents ; sinon les catégories montrées l'une après l'autre ; un projet sans modèle d'ici : toute l'île
 function suite3() {
-  const plat = C => C.flatMap(k => k.L.filter(e => e.ici && e.it));
-  let L = plat(P3.C || categories3());
+  const plat = L => L.filter(e => e.ici && e.it);
+  let C = P3.C || categories3();
+  const r = C.find(k => k.g === RECENT);
+  if (P3.cat === RECENT && r && plat(r.L).some(e => e.it === courant3())) return plat(r.L);
+  const tout = () => C.filter(k => k.g !== RECENT).flatMap(k => plat(k.L));
+  let L = tout();
   if (!L.length && P3.ctx) {
     P3.ctx = '';
     P3.C = null;
-    L = plat(categories3());
+    C = categories3();
+    L = tout();
   }
   return L;
 }
 
 // ---------------------------------------------------------------- remplir la page
 function remplir3() {
-  const C = (P3.C = categories3());
-  if (!C.some(k => k.g === P3.cat)) P3.cat = catDuModele3(C, courant3()) || (C[0] ? C[0].g : '');
-  remplirCtx3();
-  remplirTuiles3(C);
+  const Ct = categories3(true),
+    C = (P3.C = Ct.filter(k => !k.cache));
+  if (!C.some(k => k.g === P3.cat)) P3.cat = catDuModele3(C, courant3()) || (C.find(k => k.g !== RECENT) || C[0] || { g: '' }).g;
+  remplirVolet3(C, Ct);
   remplirBande3(C);
   remplirLignes3(C);
   majTitre3();
   majColle3();
 }
-// après un changement (statut, favori, nom, suppression, projet, retour d'un mode) : la page se refait, au même endroit
+// après un changement (statut, favori, nom, suppression, projet, catégorie, retour d'un mode) : la page se refait, au même endroit
 function rafraichir3() {
   if (!P3.pret) return;
   const d = $('#p3defile'),
@@ -195,58 +218,14 @@ function rafraichir3() {
   remplir3();
   d.scrollTop = y;
 }
-// la page s'ouvre (l'accueil se ferme) : la catégorie du modèle en cours, les tuiles en haut
+// la page s'ouvre (l'accueil se ferme) : la catégorie du modèle en cours, le volet en haut
 function ouvrir3() {
   if (!P3.pret) return;
   P3.C = null;
-  P3.cat = catDuModele3(categories3(), courant3()) || P3.cat;
+  P3.cat = catPour3(categories3(), courant3()) || P3.cat;
   remplir3();
   $('#p3defile').scrollTop = 0;
   majColle3();
-}
-// dans un projet : son nom, et « Toute l'île » pour en sortir
-function remplirCtx3() {
-  const d = $('#p3ctx'),
-    p = P3.ctx ? projetDe(P3.ctx.slice(2)) : null;
-  d.innerHTML = '';
-  d.hidden = !p;
-  if (!p) return;
-  const t = cree('span', 'atuile aprj');
-  t.style.setProperty('--pc', couleurProjet(p));
-  t.appendChild(ico('dossier'));
-  const tx = cree('span', 'atx');
-  tx.append(cree('span', '', 'Projet'), cree('b', '', p.nom));
-  const b = btnAcc(
-    'p3ile',
-    () => {
-      P3.ctx = '';
-      fermerRecherche3(true);
-      ouvrir3();
-    },
-    cree('span', '', 'Toute l’île')
-  );
-  b.id = 'p3ile';
-  d.append(t, tx, b);
-}
-function remplirTuiles3(C) {
-  const t = $('#p3tuiles');
-  t.innerHTML = '';
-  for (const k of C) {
-    const on = k.g === P3.cat;
-    const b = btnAcc(
-      'p3tuile' + (on ? ' actif' : ''),
-      () => choisirCat3(k.g),
-      ico(k.ic),
-      cree('b', '', k.nom),
-      cree('span', 'p3n', String(k.L.length))
-    );
-    b.dataset.g = k.g;
-    b.title = k.g;
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
-    b.setAttribute('aria-label', k.nom + ', ' + k.L.length + ' élément' + (k.L.length > 1 ? 's' : ''));
-    t.appendChild(b);
-  }
 }
 // une autre catégorie : ses modèles s'affichent dessous, le modèle de la vue ne change pas
 function choisirCat3(g) {
@@ -295,7 +274,7 @@ function remplirBande3(C) {
     k ? cree('span', 'p3n', String(k.L.length)) : null
   );
   t.id = 'p3remonter';
-  t.setAttribute('aria-label', (k ? k.nom + ', ' + k.L.length : 'Rien ici') + ' : remonter aux catégories');
+  t.setAttribute('aria-label', (k ? k.nom + ', ' + k.L.length : 'Rien ici') + ' : remonter au volet');
   const l = btnAcc('p3btn', ouvrirRecherche3, ico('loupe'));
   l.id = 'p3loupe';
   l.setAttribute('aria-label', 'Chercher un modèle');
@@ -305,11 +284,14 @@ function remplirBande3(C) {
   v.setAttribute('aria-label', grille ? 'Voir en liste' : 'Voir en vignettes');
   b.append(t, l, v);
 }
-// une ligne : un modèle d'ici se charge dans la vue ; le reste s'ouvre comme dans la liste de l'accueil
-function ligne3(e) {
-  if (!(e.ici && e.it)) return ligneListe(e);
-  const l = ligneModeleAcc(e, () => charger3(e.it));
-  l.classList.toggle('courant', e.it === courant3());
+// une ligne : un modèle d'ici se charge dans la vue ; le reste s'ouvre comme dans la liste de l'accueil ; date : la date de « Récemment »
+// devant la ligne grise (« il y a 2 h », « hier », « 28 nov. »)
+function ligne3(e, date) {
+  const ici = e.ici && e.it,
+    l = ici ? ligneModeleAcc(e, () => charger3(e.it)) : ligneListe(e);
+  if (ici) l.classList.toggle('courant', e.it === courant3());
+  const m = date && e.q ? l.querySelector('.ameta') : null;
+  if (m) m.prepend(cree('span', 'p3date', quandModif(e.q)), ' · ');
   return l;
 }
 function remplirLignes3(C) {
@@ -319,8 +301,10 @@ function remplirLignes3(C) {
   c.classList.toggle('grille', grille);
   const q = sansAccent(P3.q).trim();
   if (P3.cherche && q) {
+    // toute l'île (ou tout le projet), catégories cachées comprises, sans « Récemment » (ses modèles sont aussi dans leur catégorie)
     let n = 0;
-    for (const k of C) {
+    for (const k of categories3(true)) {
+      if (k.g === RECENT) continue;
       const M = k.L.filter(e => sansAccent(e.n + ' ' + (e.id || '') + ' ' + k.nom + ' ' + k.g).includes(q));
       if (!M.length) continue;
       const h = cree('div', 'p3cat');
@@ -333,19 +317,36 @@ function remplirLignes3(C) {
     return;
   }
   const k = C.find(x => x.g === P3.cat);
-  if (!k) {
-    c.appendChild(
-      cree(
-        'p',
-        'avide',
-        P3.ctx
-          ? 'Ce projet est vide. Touche ⋯ à côté d’un modèle, puis « Ajouter au projet… ».'
-          : 'Aucun modèle ici.'
-      )
+  const vide = t => {
+    const p = cree('p', 'avide', t);
+    p.id = 'p3vide';
+    c.appendChild(p);
+    return p;
+  };
+  if (P3.ctx && !entrees3().length) {
+    // un projet vide : comment le remplir, et dessiner tout de suite dedans
+    vide('Ce projet est vide. Ajoute des modèles avec ⋯ › Ajouter au projet, ou dessine en 2D.');
+    const p = projetDe(P3.ctx.slice(2));
+    if (p) {
+      const b = btnAcc('alarge', () => dessinerDansProjet(p), ico('crayon'), cree('span', '', 'Dessiner en 2D dans ce projet'));
+      b.id = 'p3dessiner';
+      c.appendChild(b);
+    }
+    return;
+  }
+  if (!k || !k.L.length) {
+    vide(
+      !k
+        ? 'Aucun modèle ici.'
+        : k.g === RECENT
+          ? 'Rien de récent ici pour l’instant : les modèles créés ou modifiés viendront ici.'
+          : k.cree
+            ? 'Cette catégorie est vide. Range un modèle ici avec ⋯ › Changer de catégorie…'
+            : 'Aucun modèle ici.'
     );
     return;
   }
-  for (const e of k.L) c.appendChild(ligne3(e));
+  for (const e of k.L) c.appendChild(ligne3(e, k.g === RECENT));
   // les vignettes qui manquent sur l'île (comme dans l'ancienne liste)
   if (!P3.ctx) {
     const manque = TOUS.filter(i => !estSupprime(i) && !vignetteDe(refM(i))).length;
@@ -380,7 +381,7 @@ function charger3(it) {
 function suivre3(it) {
   if (!P3.pret || !it || creerVignettes.etat) return;
   let C = P3.C || categories3();
-  let g = catDuModele3(C, it);
+  let g = catPour3(C, it);
   if (!g && P3.ctx) {
     P3.ctx = '';
     C = categories3();
@@ -418,46 +419,129 @@ function garderVisible3() {
   if (haut < d.scrollTop + bande) d.scrollTop = Math.max(0, haut - bande - 4);
   else if (bas > d.scrollTop + d.clientHeight) d.scrollTop = bas - d.clientHeight + 4;
 }
-// en haut à gauche de la vue : CATÉGORIE · position / nombre · triangles, puis les icônes de l'origine et le nom (le nom : 05-scene.js)
+// le titre : sur la vitrine, en haut à gauche, « CATÉGORIE · position / nombre », puis les icônes de l'origine et le nom ; dans l'éditeur,
+// dans sa barre du haut, la même chose avec le nombre de triangles
 function majTitre3() {
   const it = courant3();
   if (!it) return;
-  const k = (P3.C || []).find(x => x.L.some(e => e.it === it)),
+  const C = P3.C || [],
+    g = catPour3(C, it),
+    k = C.find(x => x.g === g),
     parts = [];
   if (k) parts.push(k.nom, k.L.findIndex(e => e.it === it) + 1 + ' / ' + k.L.length);
-  if (it === S.it && sceneInfo && sceneInfo.tris) parts.push(nb(sceneInfo.tris) + ' triangles');
   $('#v3sur').textContent = parts.join(' · ');
-  // l'icône de son origine (À la main, Dans l'appli, Claude), et celle de « Retouché » quand il est montré avec ses retouches (à la place
-  // de ✏️ et 🛠) : pas celles d'avant un changement du modèle, qui ne s'appliquent plus
-  const o = $('#v3ori'),
-    L = parcoursModele(it),
+  if (it === S.it && sceneInfo && sceneInfo.tris) parts.push(nb(sceneInfo.tris) + ' triangles');
+  $('#v3edsur').textContent = parts.join(' · ');
+  $('#nom').textContent = it.n;
+  $('#v3ednom').textContent = it.n;
+  // l'icône de son origine (À la main, Dans l'appli, Claude), et celle de « Retouché » quand il est montré avec ses retouches : pas celles
+  // d'avant un changement du modèle, qui ne s'appliquent plus
+  const L = parcoursModele(it),
     ret = it === S.it && sceneInfo ? sceneInfo.retouche === 'local' || sceneInfo.retouche === 'depot' : L.some(x => x.t === 'Retouché');
-  o.innerHTML = '';
-  o.appendChild(marqueOrigine(L[0].o));
-  if (ret) {
-    const r = marqueOrigine('app');
-    r.title = 'Retouché';
-    r.dataset.retouche = '1';
-    o.appendChild(r);
+  for (const id of ['#v3ori', '#v3edori']) {
+    const o = $(id);
+    o.innerHTML = '';
+    o.appendChild(marqueOrigine(L[0].o));
+    if (ret) {
+      const r = marqueOrigine('app');
+      r.title = 'Retouché';
+      r.dataset.retouche = '1';
+      o.appendChild(r);
+    }
   }
 }
-// les boutons de la vue qui changent : Pause ou Lecture, Plein écran ou Réduire (appelé par majRail, 12-vue.js)
+// les boutons de l'éditeur qui changent : Pause ou Lecture ; Retoucher (pas pour un modèle qui ne s'affiche pas) (appelé par majRail,
+// 12-vue.js)
 function majBoutons3() {
-  const a = $('#vanim'),
-    p = $('#vplein'),
-    plein = document.body.classList.contains('plein');
+  const a = $('#vanim');
   a.replaceChildren(ico(S.anim ? 'pause' : 'lecture'));
   a.setAttribute('aria-label', S.anim ? 'Mettre l’animation en pause' : 'Lancer l’animation');
   a.title = S.anim ? 'Pause (Espace)' : 'Lecture (Espace)';
-  p.replaceChildren(ico(plein ? 'reduire' : 'plein'));
-  p.setAttribute('aria-label', plein ? 'Réduire (quitter le plein écran)' : 'Plein écran');
-  p.title = plein ? 'Réduire (P)' : 'Plein écran (P)';
+  const re = $('#v3retoucher');
+  if (re) re.disabled = !renderer || !!(sceneInfo && sceneInfo.erreur);
+}
+
+// ---------------------------------------------------------------- la vitrine et l'éditeur
+// ED.on : l'éditeur est ouvert (il le reste pendant Retoucher, une scène, Comparer, qui y reviennent)
+const ED = { on: false };
+const editeurOuvert = () => ED.on;
+// la vitrine : la page 3D, sans l'éditeur ni un mode
+const enVitrine3 = () => !ED.on && !R.on && !SC.on && !CP.on;
+// sansScene : un mode va prendre la vue (il refait sa scène lui-même)
+function ouvrirEditeur(sansScene) {
+  if (ED.on) return;
+  if (accOuvert()) fermerAccueil();
+  ED.on = true;
+  document.body.classList.add('editeur');
+  apresEditeur(sansScene);
+}
+function fermerEditeur() {
+  if (!ED.on || R.on || SC.on || CP.on) return;
+  ED.on = false;
+  document.body.classList.remove('editeur');
+  fermerPlus();
+  if (!$('#phmenu').hidden) fermerPhoto();
+  apresEditeur();
+  // la vitrine reprend son tour après un instant
+  VITRINE.repos = performance.now() + 1500;
+  requestAnimationFrame(garderVisible3);
+}
+// la vue change de taille ; le repère de 1,70 m et l'emprise : seulement dans l'éditeur (05-scene.js) ; le modèle (et le repère) se
+// recadrent dans la nouvelle vue, vus du même côté
+function apresEditeur(sansScene) {
+  fermerPop();
+  const refaire = !sansScene && S.it && !R.on && !SC.on && !CP.on && sceneInfo && !sceneInfo.erreur;
+  if (refaire) construireScene(false);
+  taille();
+  if (refaire) {
+    const az = vue.az,
+      el = vue.el;
+    recentrerVue();
+    vue.az = az;
+    vue.el = el;
+  }
+  requestAnimationFrame(() => {
+    taille();
+    markDirty();
+  });
+  majRail();
+  noterEcranBientot();
+}
+// le modèle de la vitrine tourne lentement (degrés par seconde), s'arrête quand on le touche et reprend VITRINE.attente ms plus tard
+const VITRINE = { tourne: true, vitesse: 7, repos: 0, attente: 6000 };
+try {
+  VITRINE.tourne = localStorage.getItem('atelier.vitrine') !== 'fixe';
+} catch (_) {}
+function regler3Tourne(on) {
+  VITRINE.tourne = on;
+  try {
+    localStorage.setItem('atelier.vitrine', on ? '' : 'fixe');
+  } catch (_) {}
+  markDirty();
+}
+const moinsAnime3 = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// appelé par animerVue (12-vue.js) à chaque image : vrai si la vitrine tourne maintenant
+function vitrineTourne() {
+  return (
+    VITRINE.tourne &&
+    P3.pret &&
+    enVitrine3() &&
+    !accOuvert() &&
+    !CHG.it &&
+    !ptrs.size &&
+    !VIG.attente &&
+    !creerVignettes.etat &&
+    !document.hidden &&
+    performance.now() > VITRINE.repos &&
+    !(sceneInfo && sceneInfo.erreur) &&
+    !moinsAnime3()
+  );
 }
 
 // ---------------------------------------------------------------- défiler, remonter, chercher
-// la bande est « collée » quand les tuiles sont sorties par le haut
+// la bande est « collée » quand le volet est sorti par le haut
 function majColle3() {
-  const t = $('#p3tuiles');
+  const t = $('#p3volet');
   $('#p3bande').classList.toggle('colle', $('#p3defile').scrollTop > t.offsetTop + t.offsetHeight + 4);
 }
 function remonter3() {
@@ -470,12 +554,14 @@ function remonter3() {
 }
 function ouvrirRecherche3() {
   if (accOuvert() || R.on || SC.on || CP.on) return;
+  if (ED.on) fermerEditeur();
+  if (VOLET.modif) sortirModif3();
   P3.cherche = true;
   remplirBande3(P3.C || categories3());
   remplirLignes3(P3.C || categories3());
   // la bande monte sous la vue, la recherche prend le clavier
   const d = $('#p3defile'),
-    t = $('#p3tuiles');
+    t = $('#p3volet');
   d.scrollTop = Math.max(d.scrollTop, t.offsetTop + t.offsetHeight + 12);
   majColle3();
   try {
@@ -494,25 +580,28 @@ function fermerRecherche3(sans) {
     garderVisible3();
   }
 }
-// l'état gardé pour un rechargement (12-ecran.js), et relu au démarrage (13-demarrage.js)
+// l'état gardé pour un rechargement (12-ecran.js), et relu au démarrage (13-demarrage.js) ; v : la page du volet
 const etat3 = () => ({
   ctx: P3.ctx,
   cat: P3.cat,
   cherche: P3.cherche,
   q: P3.q,
+  v: VOLET.page,
   y: Math.round($('#p3defile').scrollTop)
 });
-function demarrer3(EC) {
+// EC : l'écran d'avant un rechargement ; volet1 : arrivé d'une autre île par son volet (la page 1 du volet, en haut)
+function demarrer3(EC, volet1) {
   P3.pret = true;
   P3.vu = S.it;
   let o = null;
   try {
-    o = EC ? JSON.parse(sessionStorage.getItem('atelier.page3d.' + PAGE) || 'null') : null;
+    o = EC && !volet1 ? JSON.parse(sessionStorage.getItem('atelier.page3d.' + PAGE) || 'null') : null;
   } catch (_) {}
   if (o && typeof o === 'object') {
     if (typeof o.ctx === 'string' && o.ctx.startsWith('p:') && projetDe(o.ctx.slice(2))) P3.ctx = o.ctx;
     P3.cherche = !!o.cherche;
     P3.q = String(o.q || '');
+    VOLET.page = o.v === 1 ? 1 : 0;
   } else o = null;
   const C = categories3();
   P3.cat = o && C.some(k => k.g === o.cat) ? o.cat : catDuModele3(C, S.it);
@@ -534,8 +623,28 @@ for (const id of ['#pferme', '#mmferme', '#phferme']) $(id).replaceChildren(ico(
 $('#phdessus').prepend(ico('crayon'));
 $('#vcentre').addEventListener('click', () => recentrerIci());
 $('#vanim').addEventListener('click', () => basculerAnim());
-$('#vplein').addEventListener('click', () => pleinEcran());
+// « Ouvrir » (la vitrine) et « ‹ Terminé » (l'éditeur)
+$('#v3ouvrir').append(ico('crayon'), cree('span', '', 'Ouvrir'));
+$('#v3ouvrir').title = 'Ouvrir dans l’éditeur (P)';
+$('#v3ouvrir').addEventListener('click', () => ouvrirEditeur());
+$('#v3termine').append(ico('gauche'), cree('span', '', 'Terminé'));
+$('#v3termine').title = 'Revenir à la page (Échap)';
+$('#v3termine').addEventListener('click', () => fermerEditeur());
+// les outils qui modifient le modèle, dans l'éditeur
+for (const [id, ic, t, fn] of [
+  ['v3retoucher', 'outil', 'Retoucher', () => entrerRetouche()],
+  ['v3comparer', 'comparer', 'Comparer', () => entrerComparer()],
+  ['v3scene', 'calques', 'Ajouter à une scène', () => ajouterAScene(S.it, { lvl: S.lvl, el: S.el, arme: S.arme, sel: S.sel })]
+]) {
+  const b = cree('button');
+  b.id = id;
+  b.append(ico(ic), cree('span', '', t));
+  b.addEventListener('click', fn);
+  $('#v3outils').appendChild(b);
+}
 $('#p3defile').addEventListener('scroll', majColle3, { passive: true });
+// la molette sur la vitrine : elle s'arrête de tourner un moment, comme sous le doigt
+cv.addEventListener('wheel', () => (VITRINE.repos = performance.now() + VITRINE.attente), { passive: true });
 window.addEventListener('resize', () => {
   appliquerTaille3();
   if (P3.pret) majColle3();

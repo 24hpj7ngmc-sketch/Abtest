@@ -45,13 +45,15 @@ function construireScene(recentrer){
     for(let a=0;a<3;a++){mn[a]=Math.min(mn[a],q.r.min[a]+(a===0?x:0));mx[a]=Math.max(mx[a],q.r.max[a]+(a===0?x:0));}
   });
   const taille=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]);
+  // le repère et l'emprise : seulement dans l'éditeur ; la vitrine de la page 3D ne montre que le modèle (étape 4 : 12-page3d.js)
+  const ref=S.ref&&!enVitrine3(),emp=S.emp&&!enVitrine3();
   // repère de 1,70 m : à droite du modèle
-  repere.visible=S.ref;repere.position.set(mx[0]+Math.max(.6,taille*.05)+.25,.85,0);
-  if(S.ref){mx[0]=Math.max(mx[0],repere.position.x+.25);}
+  repere.visible=ref;repere.position.set(mx[0]+Math.max(.6,taille*.05)+.25,.85,0);
+  if(ref){mx[0]=Math.max(mx[0],repere.position.x+.25);}
   // la boîte de tout ce qui est montré, repère compris (VIS.serrer : les vignettes de dessin/vignettes.js)
-  vue.boite={mn:mn.slice(),mx:mx.slice()};if(S.ref){vue.boite.mx[1]=Math.max(mx[1],1.75);vue.boite.mn[1]=Math.min(mn[1],0);}
+  vue.boite={mn:mn.slice(),mx:mx.slice()};if(ref){vue.boite.mx[1]=Math.max(mx[1],1.75);vue.boite.mn[1]=Math.min(mn[1],0);}
   // emprise : un anneau posé au sol, au rayon donné par le jeu
-  emprise.visible=!!(S.emp&&it.r);
+  emprise.visible=!!(emp&&it.r);
   if(it.r){const rr=it.r;emprise.scale.set(rr,rr,1);emprise.position.set(0,.04,0);}
   const sansSol=it.sol===0;
   sol.visible=!sansSol;scene3.background=new THREE.Color(FOND.couleur(sansSol));
@@ -73,7 +75,7 @@ function construireScene(recentrer){
   if(recs.length===1)txt=nb(tris[0])+' triangles\nlargeur '+fr(dim[0])+' m · hauteur '+fr(dim[1])+' m · profondeur '+fr(dim[2])+' m';
   S.stats=txt;majPlus();
   const etqs=recs.length>1?recs.map((q,i)=>({x:q.x,y:q.r.max[1]+.4,z:0,t:(it.ex?'N° ':'Niv. ')+(i+1)})):[];
-  if(S.ref)etqs.push({x:repere.position.x,y:1.95,z:0,t:'1,70 m'});
+  if(ref)etqs.push({x:repere.position.x,y:1.95,z:0,t:'1,70 m'});
   window.__etq=etqs;buildEtiqs(etqs);
   sceneInfo={tris:tris[0],trisNiveaux:tris,taille:dim,groupe:it.groupe,cle:cleModele(it),retouche:recs[0].r.ret||null,cel:!!recs[0].r.o.userData.cel};
   // rangement (11-ranger.js) : le modèle va dans « Récents » ; sa vignette, s'il est montré avec ses réglages de départ

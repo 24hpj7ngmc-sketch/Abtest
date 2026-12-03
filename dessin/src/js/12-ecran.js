@@ -19,6 +19,8 @@ function ecranCourant() {
   else if (CP.on) o.e = 'comparer';
   else if (R.on) o.e = 'retouche';
   else o.e = '3d';
+  // l'éditeur de la page 3D (étape 4 : 12-page3d.js), ouvert ou non ; il le reste sous Retoucher, une scène, Comparer
+  if (o.e !== 'accueil' && ED.on) o.ed = 1;
   return o;
 }
 function noterEcran() {

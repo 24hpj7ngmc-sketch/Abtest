@@ -1,6 +1,6 @@
-// Le panneau « Plus » : le bouton ⋯ en bas à gauche de la vue (page 3D, 12-page3d.js). Depuis le 03/12 (étape 3 de l'Atelier pro), au style
-// pro, sans émoji. Il monte du bas : en haut, les gestes rapides (Photo, Recentrer, Animation, Plein écran : aussi sur la vue, sauf quand
-// elle est très petite) ; d'où vient le modèle ; Outils (Retoucher, Comparer, Ajouter à une scène, Mes scènes, Dessiner) ; Ce modèle
+// Le panneau « Plus » : le bouton ⋯ en bas à gauche de la vue de l'éditeur (page 3D, 12-page3d.js ; depuis l'étape 4, la vitrine n'a plus
+// que « Ouvrir »). Depuis le 03/12 (étape 3 de l'Atelier pro), au style pro, sans émoji. Il monte du bas : en haut, les gestes rapides
+// (Photo, Recentrer, Animation : aussi sur la vue ; l'ancien Plein écran est devenu l'éditeur) ; d'où vient le modèle ; Outils (Retoucher, Comparer, Ajouter à une scène, Mes scènes, Dessiner) ; Ce modèle
 // (statut, projet, favori, ses options, proposition ou version du jeu) ; Vue (les vues toutes faites, le zoom, tourner tout seul, repère,
 // emprise, cel shading, fond : ce qui était dans la colonne de boutons à droite de la vue) ; Infos ; Aide (gestes et raccourcis, envoyer
 // un dessin, modèles supprimés, comment ça marche).
@@ -80,16 +80,6 @@ function majPlus() {
     'pcentre'
   );
   rapide(S.anim ? 'pause' : 'lecture', S.anim ? 'Pause' : 'Lecture', () => basculerAnim(), 'panim');
-  const plein = document.body.classList.contains('plein');
-  rapide(
-    plein ? 'reduire' : 'plein',
-    plein ? 'Réduire' : 'Plein écran',
-    () => {
-      fermerPlus();
-      pleinEcran();
-    },
-    'pplein'
-  );
   c.appendChild(rap);
   // d'où vient ce modèle : son parcours (12-origine.js)
   c.appendChild(blocParcours(parcoursModele(it), 'mmparcours'));
@@ -159,6 +149,20 @@ function majPlus() {
       fn: () => {
         fermerPlus();
         ajouterAuProjet(refM(it), it.n);
+      }
+    })
+  );
+  // sa catégorie sur ce téléphone (étape 4 : 12-volet.js)
+  const e = entreeDe(it);
+  g.appendChild(
+    ligneAcc({
+      ic: 'calques',
+      titre: 'Changer de catégorie…',
+      sous: nomCategorie(categorieDe(e, ctx3()), ctx3()),
+      id: 'pcategorie',
+      fn: () => {
+        fermerPlus();
+        changerCategorie(e);
       }
     })
   );

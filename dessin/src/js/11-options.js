@@ -90,6 +90,10 @@ function ouvrirOptions(it) {
     );
     boutonRetirer(c, refM(it));
     boutonProjets(c, refM(it), it.n);
+    // sa catégorie, sur ce téléphone (étape 4 : 12-volet.js)
+    const cat = boutonIc('calques', 'Changer de catégorie…', false, () => changerCategorie(entreeDe(it)));
+    cat.id = 'mmcategorie';
+    c.appendChild(cat);
     const st = cree('div', 'statuts');
     st.appendChild(cree('span', '', 'Statut'));
     const cur = statutDe(it);
@@ -120,7 +124,8 @@ function ouvrirOptions(it) {
         entrerComparer();
       })
     );
-    // Retoucher (03/12 : il était sur la carte « Ton modèle » de l'ancien accueil) : la 3D du modèle, puis le mode Retoucher
+    // Retoucher (03/12 : il était sur la carte « Ton modèle » de l'ancien accueil) : la 3D du modèle, puis le mode Retoucher (comme
+    // Comparer et Ajouter à la scène, il ouvre d'abord l'éditeur de la page 3D : 12-page3d.js)
     const re = boutonIc('outil', 'Retoucher ce modèle (pièces et points)', false, () => {
       fermerM();
       fermerListe();

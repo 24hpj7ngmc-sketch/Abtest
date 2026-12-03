@@ -17,7 +17,13 @@
 </head>
 <body>
 <div id="app">
-  <!-- la page 3D (03/12, étape 3 : 12-page3d.js) : en haut, l'en-tête de l'accueil (#ahaut, déplacé ici quand l'accueil se ferme) -->
+  <!-- la page 3D (03/12, étape 3 : 12-page3d.js) : en haut, l'en-tête de l'accueil (#ahaut, déplacé ici quand l'accueil se ferme) ;
+       depuis l'étape 4, la vue de la page est une vitrine et « Ouvrir » ouvre l'éditeur (#v3ed en haut, #v3outils en bas) -->
+  <header id="v3ed" class="pro">
+    <button id="v3termine" aria-label="Terminé : revenir à la page 3D"></button>
+    <div id="v3edtitre"><div id="v3edsur"></div><div class="v3nom"><span id="v3edori"></span><b id="v3ednom"></b></div></div>
+  </header>
+  <nav id="v3outils" class="pro" aria-label="Outils qui modifient le modèle"></nav>
   <header id="edhaut" class="barre">
     <button id="edfini">&#10003; Fini</button>
     <div id="edmode" role="group" aria-label="Ce que tu touches"><button data-m="objet" class="on">Pièces</button><button data-m="points">Points</button></div>
@@ -54,7 +60,8 @@
       <button id="prec" class="v3rond" aria-label="Modèle précédent"></button>
       <button id="suiv" class="v3rond" aria-label="Modèle suivant"></button>
       <div id="v3g" class="v3rang"><button id="bphoto" aria-label="Photo"></button><button id="bplus" aria-label="Plus d’options"></button></div>
-      <div id="v3d" class="v3rang"><button id="vcentre" aria-label="Recentrer"></button><button id="vanim" aria-label="Animation"></button><button id="vplein" aria-label="Plein écran"></button></div>
+      <div id="v3d" class="v3rang"><button id="vcentre" aria-label="Recentrer"></button><button id="vanim" aria-label="Animation"></button></div>
+      <button id="v3ouvrir" aria-label="Ouvrir dans l’éditeur (tous les outils)"></button>
     </div>
     <div id="rail" role="toolbar" aria-label="Outils de la vue">
       <button id="rcentre" aria-label="Recentrer" title="Recentrer (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
@@ -75,8 +82,13 @@
   <div id="v3poignee" role="separator" aria-label="Glisser pour agrandir ou réduire la vue" tabindex="0"><i></i></div>
   <section id="p3" class="pro" aria-label="Les modèles">
     <div id="p3defile">
-      <div id="p3ctx" hidden></div>
-      <div id="p3tuiles" role="tablist" aria-label="Catégories"></div>
+      <div id="p3volet">
+        <div id="p3vtete"></div>
+        <div id="p3pages">
+          <div id="p3tuiles" class="p3page" role="tablist" aria-label="Catégories"></div>
+          <div id="p3projets" class="p3page" aria-label="Projets"></div>
+        </div>
+      </div>
       <div id="p3bande"></div>
       <div id="p3lignes" class="alignes"></div>
     </div>

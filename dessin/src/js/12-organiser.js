@@ -25,20 +25,23 @@ function selonOrdre(L, ordre, id) {
   };
   return L.map((x, i) => [x, i]).sort((a, b) => rang(a[0]) - rang(b[0]) || a[1] - b[1]).map(a => a[0]);
 }
-// la ligne d'une section en mode rangement : sa tuile, son nom, (pour une collection) l'œil, puis la poignée
+// la ligne d'une section en mode rangement : sa tuile, son nom, (pour une collection) l'œil, puis la poignée ; o.extra : d'autres boutons
+// avant l'œil (les tuiles de la page 3D : renommer, supprimer) ; o.fixe : une ligne qui ne se déplace pas (« Récemment »)
 function ligneOrg(o) {
-  const l = cree('div', 'arow aorg' + (o.cache ? ' cachee' : ''));
-  l.dataset.o = o.id;
+  const l = cree('div', 'arow aorg' + (o.cache ? ' cachee' : '') + (o.fixe ? ' fixe' : ''));
+  if (!o.fixe) l.dataset.o = o.id;
   l.appendChild(o.tuile);
   const tx = cree('span', 'atx');
   tx.appendChild(cree('b', '', o.titre));
   l.appendChild(tx);
+  for (const b of o.extra || []) l.appendChild(b);
   if (o.oeil) {
     const e = btnAcc('aoeil', o.oeil, ico(o.cache ? 'oeilbarre' : 'oeil'));
     e.setAttribute('aria-label', (o.cache ? 'Montrer ' : 'Cacher ') + o.titre);
     e.setAttribute('aria-pressed', o.cache ? 'false' : 'true');
     l.appendChild(e);
   }
+  if (o.fixe) return l;
   const p = cree('span', 'apoignee');
   p.appendChild(ico('poignee'));
   p.setAttribute('role', 'button');
@@ -55,7 +58,7 @@ function rangeable(box, fini) {
     if (!row || row.parentNode !== box) return;
     e.preventDefault();
     row.classList.add('tire');
-    const defileur = box.closest('.apanneau');
+    const defileur = box.closest('.apanneau,#p3defile');
     let y = e.clientY,
       raf = 0;
     const lignes = () => [...box.children].filter(r => r.dataset && r.dataset.o);
@@ -126,11 +129,20 @@ function boutonOrganiser(quoi) {
 }
 
 // ---------------------------------------------------------------- les catégories de la liste (tri « Mon ordre »)
-// le nom montré d'une catégorie du catalogue
-const nomCategorie = g =>
-  /^Propositions/.test(g) ? 'Mes créations' : /^Inspiration/.test(g) ? 'Suggestions de Claude' : g || 'Autres';
-// la catégorie d'une chose de la liste : son groupe du catalogue, ou l'île d'un modèle d'une autre île, ou Dessins 2D, Scènes
-const categorieDe = e => (e.d !== undefined ? 'Dessins 2D' : e.s ? 'Scènes' : e.it ? e.it.groupe : PAGES_NOM[e.page] || e.page || '');
+// le nom montré d'une catégorie (dans l'île ou le projet ctx) : celui donné sur ce téléphone (12-volet.js), sinon celui du catalogue
+function nomCategorie(g, ctx) {
+  const c = infoCat(g, ctx || PAGE);
+  if (c.cree || c.renomme) return c.nom;
+  return /^Propositions/.test(g) ? 'Mes créations' : /^Inspiration/.test(g) ? 'Suggestions de Claude' : g || 'Autres';
+}
+// la catégorie d'une chose de la liste, dans l'île ou le projet ctx : celle choisie sur ce téléphone (« Changer de catégorie… »,
+// 12-volet.js), sinon celle de départ du modèle (categorieBase, 11-ranger.js : son groupe du catalogue, ou son champ « categorie »),
+// l'île d'un modèle d'une autre île, Dessins 2D, Scènes
+function categorieDe(e, ctx) {
+  const m = categorieChoisie(e.r, ctx || PAGE);
+  if (m) return m;
+  return e.d !== undefined ? 'Dessins 2D' : e.s ? 'Scènes' : e.it ? categorieBase(e.it) : PAGES_NOM[e.page] || e.page || '';
+}
 // la liste ouverte : son île, ou son projet
 const ctxListe = () => (ACC.filtre.startsWith('p:') ? ACC.filtre : PAGE);
 const estPlie = g => (ORDRE.plie[ctxListe()] || []).includes(g);
@@ -147,12 +159,12 @@ function basculerPli(g) {
 function lignesParCategorie(c, L) {
   const groupes = new Map();
   for (const e of L) {
-    const g = categorieDe(e);
+    const g = categorieDe(e, ctxListe());
     if (!groupes.has(g)) groupes.set(g, []);
     groupes.get(g).push(e);
   }
   // l'ordre de départ : celui du catalogue
-  const depart = [...new Set(TOUS.map(i => i.groupe))];
+  const depart = ordreDepartCat();
   const noms = [...groupes.keys()].sort((a, b) => {
     const i = depart.indexOf(a),
       j = depart.indexOf(b);
@@ -166,12 +178,12 @@ function lignesParCategorie(c, L) {
     if (org) {
       const t = cree('span', 'atuile');
       t.appendChild(ico('calques'));
-      const l = ligneOrg({ id: g, titre: nomCategorie(g) + ' (' + n + ')', tuile: t });
+      const l = ligneOrg({ id: g, titre: nomCategorie(g, ctxListe()) + ' (' + n + ')', tuile: t });
       box.appendChild(l);
       continue;
     }
     const plie = estPlie(g);
-    const h = btnAcc('acat' + (plie ? ' plie' : ''), () => basculerPli(g), ico('bas', 'achevc'), cree('b', '', nomCategorie(g)), cree('span', 'anb', String(n)));
+    const h = btnAcc('acat' + (plie ? ' plie' : ''), () => basculerPli(g), ico('bas', 'achevc'), cree('b', '', nomCategorie(g, ctxListe())), cree('span', 'anb', String(n)));
     h.dataset.g = g;
     h.setAttribute('aria-expanded', plie ? 'false' : 'true');
     box.appendChild(h);

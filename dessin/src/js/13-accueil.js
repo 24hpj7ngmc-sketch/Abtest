@@ -46,6 +46,8 @@ const ANCIENS_ACC = { atelier: 'accueil', modeles: 'liste' };
 const accOuvert = () => !$('#accueil').hidden;
 function ouvrirAccueil(page) {
   if (R.on || SC.on || CP.on) return;
+  // l'éditeur de la page 3D se ferme : en revenant, la vitrine (12-page3d.js)
+  if (ED.on) fermerEditeur();
   page = ANCIENS_ACC[page] || page;
   ACC.page = PAGES_ACC[page] ? page : 'accueil';
   ACC.org = '';
@@ -590,6 +592,8 @@ function remplirReglagesAcc() {
   };
   bloc('Vue 3D');
   inter('Animation', S.anim, () => basculerAnim(), 'aranim');
+  // la vitrine de la page 3D : le modèle tourne lentement tout seul (étape 4 : 12-page3d.js)
+  inter('Faire tourner le modèle de la vitrine', VITRINE.tourne, () => regler3Tourne(!VITRINE.tourne), 'arvitrine');
   if (it) {
     inter('Repère de 1,70 m', S.ref, () => {
       S.ref = !S.ref;

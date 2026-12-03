@@ -186,7 +186,6 @@ body.retouche #rail{top:auto;bottom:10px;transform:none}
 #rpop .fonds button.on{border:3px solid var(--or)}
 #rplein{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:3;padding:0;width:var(--bt);border-radius:50%;background:rgba(20,23,28,.72);color:#fff;font-size:18px}
 #rplein[hidden]{display:none}
-body.plein:not(.retouche):not(.scenes):not(.comparer) #app>#ahaut,body.plein:not(.retouche):not(.scenes):not(.comparer) #bas{display:none}
 #travail{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;display:flex;align-items:center;gap:10px;max-width:88%;padding:10px 14px;border-radius:14px;background:rgba(20,23,28,.9);color:#fff;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.4)}
 #travail[hidden],#trarret[hidden]{display:none}
 #travail #trtexte{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -233,6 +232,7 @@ button.mod[data-fav]::after{content:'⭐';position:absolute;left:44px;top:2px;z-
 #mmcorps .mmcouleurs{display:flex;flex-wrap:wrap;gap:10px;margin:12px 2px}
 #mmcorps .mmcouleurs button{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--pc);border:3px solid transparent;justify-content:center}
 #mmcorps .mmcouleurs button.on{border-color:#fff;box-shadow:0 0 0 2px var(--pc)}
+#mmcorps .mmcouleurs button.on{background:var(--pc)}
 #mmcorps button.mmprojet{border-left:6px solid var(--pc)}
 #mmcorps p.mmgris{color:#8b93a1;font-size:13px;margin:4px 4px 10px}
 #edscorps .rangR{display:flex;flex-wrap:wrap;gap:6px}
@@ -553,7 +553,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #bas #opts .sep{background:var(--a-bd)}
 #bas #opts button.pas{width:44px}
 #p3{grid-row:4;grid-column:1;min-height:0;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-tx);font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-#p3defile{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:0 calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 16px}
+#p3defile{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;padding:0 calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 16px}
 /* l'espace du haut (pas de marge intérieure : la bande collée se colle tout en haut) */
 #p3defile::before{content:'';display:block;height:12px}
 /* les boutons de la vue : le titre en haut à gauche, les flèches au milieu des bords, Photo et ⋯ en bas à gauche, Recentrer, Pause, Plein
@@ -595,22 +595,88 @@ body:not(.retouche,.scenes,.comparer) :is(#rail,#rpop,#rplein){display:none}
 body:is(.retouche,.scenes,.comparer) #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
 body:is(.retouche,.scenes,.comparer) #scene{grid-row:2;grid-column:1}
 body:is(.retouche,.scenes,.comparer) :is(#p3,#v3,#v3poignee){display:none}
-/* plein écran : la vue seule (son bouton devient Réduire) */
-body.plein:not(.retouche,.scenes,.comparer) :is(#p3,#v3poignee){display:none}
-body.plein:not(.retouche,.scenes,.comparer) #scene{grid-row:1/-1;grid-column:1/-1}
-body.plein:not(.retouche,.scenes,.comparer) #v3titre{top:calc(10px + env(safe-area-inset-top))}
-body.plein:not(.retouche,.scenes,.comparer) #v3 .v3rang{bottom:calc(10px + env(safe-area-inset-bottom))}
-body.plein:not(.retouche,.scenes,.comparer) #suiv{right:calc(12px + env(safe-area-inset-right))}
-body.plein:not(.retouche,.scenes,.comparer) #v3d{right:calc(10px + env(safe-area-inset-right))}
-/* dans un projet : son nom, et « Toute l'île » */
-#p3ctx{display:flex;align-items:center;gap:10px;min-height:44px;margin:-4px 0 10px}
-#p3ctx[hidden]{display:none}
-#p3ctx .atuile{flex:none;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--pc);background:color-mix(in srgb,var(--pc) 18%,transparent)}
-#p3ctx .atuile .ico{width:18px;height:18px}
-#p3ctx .atx{flex:1;min-width:0;display:flex;flex-direction:column}
-#p3ctx .atx span{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--a-tx3)}
-#p3ctx .atx b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#p3 .p3ile{flex:none;padding:0 10px;color:var(--a-ac);font-size:14px;font-weight:600}
+/* ---------------------------------------------------------------- la vitrine et l'éditeur (étape 4, 03/12 : 12-page3d.js)
+   La vitrine (la page 3D) : le titre, les flèches rondes, « Ouvrir » ; pas de Photo, ⋯, Recentrer, Pause, ni de rangée de réglages.
+   L'éditeur (body.editeur, « Ouvrir ») : la vue prend l'écran, « ‹ Terminé » et le titre en haut, tous les outils sur la vue, la rangée
+   des réglages, puis Retoucher, Comparer, Ajouter à une scène en bas (en paysage : en haut à droite). */
+#v3ed,#v3outils{display:none}
+body:not(.editeur,.retouche,.scenes,.comparer) :is(#v3g,#v3d,#bas){display:none}
+#v3 #v3ouvrir{position:absolute;right:10px;bottom:10px;width:auto;gap:7px;padding:0 16px 0 13px;border-radius:22px;background:rgba(14,16,20,.78);font-size:15px;font-weight:600;color:#fff}
+#v3 #v3ouvrir .ico{width:18px;height:18px;color:#8ea4ff}
+#scene.v3petit #v3ouvrir{right:64px}
+body.editeur:not(.retouche,.scenes,.comparer) #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+body.editeur:not(.retouche,.scenes,.comparer) :is(#app>#ahaut,#p3,#v3poignee,#v3titre,#v3ouvrir){display:none}
+body.editeur:not(.retouche,.scenes,.comparer) #v3ed{display:flex;grid-row:1;grid-column:1}
+body.editeur:not(.retouche,.scenes,.comparer) #scene{grid-row:2;grid-column:1}
+body.editeur:not(.retouche,.scenes,.comparer) #bas{grid-row:3;grid-column:1;padding-left:calc(12px + env(safe-area-inset-left))}
+body.editeur:not(.retouche,.scenes,.comparer) #v3outils{display:flex;grid-row:4;grid-column:1}
+body.editeur:not(.retouche,.scenes,.comparer) #v3 .v3rang{bottom:10px}
+body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + env(safe-area-inset-right))}
+#v3ed,#v3outils{z-index:5;color:var(--a-tx);background:var(--a-bg);font:15px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+:is(#v3ed,#v3outils) .ico{display:block;flex:none;width:20px;height:20px}
+#v3ed{align-items:center;gap:4px;min-height:56px;padding:calc(6px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 6px calc(4px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd)}
+#v3termine{flex:none;display:flex;align-items:center;gap:1px;padding:0 12px 0 4px;color:var(--a-ac);font-size:16px;font-weight:600}
+#v3termine .ico{width:22px;height:22px}
+#v3edtitre{flex:1;min-width:0}
+#v3edsur{min-height:14px;font-size:11px;font-weight:600;line-height:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--a-tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v3edtitre .v3nom{display:flex;align-items:center;gap:7px;min-width:0;margin-top:2px}
+#v3ednom{min-width:0;font-size:16px;font-weight:650;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v3edori{flex:none;display:flex;align-items:center;gap:4px}
+#v3edori:empty{display:none}
+#v3edori .aori .ico{width:16px;height:16px}
+#v3outils{gap:8px;padding:8px calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));border-top:1px solid var(--a-bd)}
+#v3outils button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 4px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);font-size:12.5px;font-weight:600;line-height:1.15;color:var(--a-tx);text-align:center}
+#v3outils button .ico{color:#8ea4ff}
+#v3outils button:disabled{opacity:.45}
+/* ---------------------------------------------------------------- le volet (étape 4 : 12-volet.js) : deux pages côte à côte qu'on fait
+   glisser de côté (défilement natif, aimanté), d'un bord de l'écran à l'autre ; au-dessus, le titre, « Modifier », les deux points */
+#p3vtete{display:flex;align-items:center;gap:2px;min-height:44px;margin:-6px 0 4px}
+#p3vtitre{order:1;flex:1;min-width:0;margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--a-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p3 .p3glisse{order:2;flex:none;font-size:12px;color:var(--a-tx3);white-space:nowrap}
+#p3 .p3points{order:3;flex:none;display:flex}
+#p3 .p3point{width:44px;min-width:44px;display:flex;align-items:center;justify-content:center}
+#p3 .p3point:first-child{justify-content:flex-end;padding-right:4px}
+#p3 .p3point:last-child{justify-content:flex-start;padding-left:4px}
+#p3 .p3point i{display:block;width:7px;height:7px;border-radius:4px;background:#3d4452;transition:width .2s,background .2s}
+#p3 .p3point.actif i{width:20px;background:var(--a-ac)}
+#p3 .p3point:disabled{opacity:.35}
+#p3 .p3modif{order:4;flex:none;padding:0 4px 0 10px;color:var(--a-ac);font-size:14px;font-weight:600}
+#p3 .p3modif.actif{font-weight:700}
+#p3pages{display:flex;align-items:flex-start;margin:0 calc(-16px - env(safe-area-inset-right)) 0 -16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;transition:height .15s}
+#p3pages::-webkit-scrollbar{display:none}
+#p3 .p3page{flex:0 0 100%;box-sizing:border-box;min-width:0;padding:2px calc(16px + env(safe-area-inset-right)) 2px 16px;scroll-snap-align:start;scroll-snap-stop:always}
+#p3projets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#p3volet.modif .p3page{display:block}
+#p3 .p3ajout{background:transparent;border:1px dashed #434b5a;color:var(--a-tx2)}
+#p3 .p3ajout .ico{color:var(--a-ac)}
+#p3 .p3ajout b{color:var(--a-tx)}
+#p3 .p3prj .ico{color:var(--pc)}
+#p3 .p3prj.actif .ico{color:var(--pc)}
+#p3 .p3org .arow{min-height:52px}
+#p3 .p3org .aorg.fixe::after{content:'';flex:none;width:44px}
+#p3 .p3org .aorg .atx b{font-size:15px;font-weight:550}
+#p3 .p3aide{margin:10px 2px 4px;color:var(--a-tx3);font-size:13px;line-height:1.45}
+#p3 .p3date{color:var(--a-tx2)}
+#p3 #p3dessiner{margin-top:4px}
+/* les feuilles de l'étape 4 : un titre de section, le nom obligatoire, les icônes, les trois grandes lignes « Pour commencer » */
+#mmcorps .mmsec{display:block;margin:10px 4px 0;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
+#mmcorps #mmnom.vide{border-color:#d9534f;outline-color:#d9534f}
+#mmcorps p.mmerreur{margin:0 4px;min-height:0;color:#ff8f86;font-size:13px}
+#mmcorps p.mmerreur:empty{display:none}
+#mmcorps .mmicones{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+#mmcorps .mmicones button{justify-content:center;min-height:44px;padding:0;border-radius:10px}
+#mmcorps .mmicones button .ico{color:var(--a-tx)}
+#mmcorps .mmicones button.on{background:rgba(91,124,250,.16);border-color:var(--a-ac)}
+#mmcorps .mmicones button.on .ico{color:#8ea4ff}
+#mmcorps button.mmgros{min-height:64px;padding:8px 10px 8px 14px}
+#mmcorps button.mmgros .ico,#mmcorps a.mmgros .ico{color:#8ea4ff}
+#mmcorps .mmgros .mmtx{display:flex;flex-direction:column;gap:2px;min-width:0}
+#mmcorps .mmgros .mmtx b{font-size:15.5px;font-weight:600;color:var(--a-tx)}
+#mmcorps .mmgros .mmtx span{font-size:13px;font-weight:400;color:var(--a-tx2);line-height:1.35}
+#mmcorps .mmgros .mmfin{width:18px;height:18px;color:var(--a-tx3)}
+#mmcorps a.mmgros{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 10px 8px 14px;border-radius:10px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx);text-decoration:none}
+#mmcorps a.mmgros .mmtx{flex:1}
+#mmcorps button.mmcat .ico{color:var(--a-tx2)}
 /* les catégories : 4 tuiles par rangée (icône, nom, nombre) ; la tuile allumée : fond bleu sombre, bord bleu */
 #p3tuiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #p3 .p3tuile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:66px;padding:7px 2px 6px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);text-align:center;color:var(--a-tx)}
@@ -676,6 +742,16 @@ body.plein:not(.retouche,.scenes,.comparer) #v3d{right:calc(10px + env(safe-area
   #v3 .v3rang{bottom:calc(10px + env(safe-area-inset-bottom))}
   #scene.v3petit #v3d{right:80px}
   #app #aide{bottom:calc(62px + env(safe-area-inset-bottom))}
+  #v3 #v3ouvrir{right:28px;bottom:calc(10px + env(safe-area-inset-bottom))}
+  #scene.v3petit #v3ouvrir{right:80px}
+  /* l'éditeur en paysage : « ‹ Terminé » et le titre en haut, les trois outils à droite de la même barre ; la vue ; la rangée des réglages */
+  body.editeur:not(.retouche,.scenes,.comparer) #app{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto}
+  body.editeur:not(.retouche,.scenes,.comparer) #v3ed{grid-column:1;grid-row:1}
+  body.editeur:not(.retouche,.scenes,.comparer) #v3outils{grid-column:2;grid-row:1;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 6px 0;border-top:0;border-bottom:1px solid var(--a-bd)}
+  body.editeur:not(.retouche,.scenes,.comparer) #v3outils button{flex:none;flex-direction:row;gap:7px;min-height:44px;padding:0 12px;font-size:14px}
+  body.editeur:not(.retouche,.scenes,.comparer) #scene{grid-column:1/-1;grid-row:2}
+  body.editeur:not(.retouche,.scenes,.comparer) #bas{grid-column:1/-1;grid-row:3;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+  body.editeur:not(.retouche,.scenes,.comparer) #v3 .v3rang{bottom:calc(10px + env(safe-area-inset-bottom))}
 }
 /* les feuilles qui montent du bas (Plus, Photo, les options d'un modèle) au style pro */
 .pro:is(#plus,#mmenu,#phmenu){color:var(--a-tx);font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -714,7 +790,7 @@ body.plein:not(.retouche,.scenes,.comparer) #v3d{right:calc(10px + env(safe-area
 /* le panneau Plus : les gestes rapides, les sections, les vues */
 #pcorps{gap:0;padding-top:12px}
 #pcorps>*{flex-shrink:0}
-#pcorps .prapide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#pcorps .prapide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 #pcorps .prapide button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;padding:6px 2px;background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;font-size:12.5px;color:var(--a-tx2);text-align:center}
 #pcorps .prapide button .ico{width:22px;height:22px;color:var(--a-tx)}
 #pcorps .asec:first-of-type{margin-top:18px}
@@ -735,6 +811,8 @@ body.plein:not(.retouche,.scenes,.comparer) #v3d{right:calc(10px + env(safe-area
 #p3 .alig .acor .aorimot{display:none}
 #p3{container-type:inline-size}
 @container (max-width:380px){#p3 .p3tuile b{font-size:12px}}
+/* « glisse ← projets » (comme sur le croquis) quand le volet a la place */
+@container (max-width:459px){#p3 .p3glisse{display:none}}
 #p3 #p3chercher:focus-visible{outline:none}
 #mmcorps .statuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #mmcorps .statuts span{grid-column:1/-1;width:auto;margin:6px 2px 0;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}

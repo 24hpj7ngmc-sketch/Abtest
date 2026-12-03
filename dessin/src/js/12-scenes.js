@@ -76,6 +76,8 @@ function entrerScene(id) {
   }
   fermerPlus();
   fermerListe();
+  // une scène s'ouvre depuis l'éditeur de la page 3D, et y revient (12-page3d.js)
+  ouvrirEditeur(true);
   for (const o of courant) scene3.remove(o);
   courant = [];
   $('#etiqs').innerHTML = '';

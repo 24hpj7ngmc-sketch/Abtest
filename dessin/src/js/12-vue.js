@@ -1,8 +1,8 @@
 // L'espace 3D (demandé par le dessinateur le 02/12 : « facilite-moi l'accès aux touches, rends-le intuitif et complet ») :
 // - la colonne de boutons à droite de la vue (#rail) : ⌖ recentrer, 🧭 vues (face, dos, gauche, droite, dessus, 3/4, zoom),
 //   ⏯ animation, 🔄 tourner tout seul, ⚙ affichage (cel shading, repère, emprise, fond, plein écran, raccourcis) ; elle se replie ;
-//   depuis le 03/12 (étape 3 de l'Atelier pro), seulement dans Retoucher, une scène, Comparer : sur la page 3D (12-page3d.js), Recentrer,
-//   Pause et Plein écran sont sur la vue, et le reste dans ⋯ (12-plus.js) ;
+//   depuis le 03/12 (étape 3 de l'Atelier pro), seulement dans Retoucher, une scène, Comparer : sur la page 3D (12-page3d.js), Recentrer
+//   et Pause sont sur la vue de l'éditeur (étape 4 : « Ouvrir » sur la vitrine ; c'était le plein écran), et le reste dans ⋯ (12-plus.js) ;
 // - les raccourcis clavier (tablette ou ordinateur avec un clavier) et la feuille « Gestes et raccourcis » (touche ?) ;
 // - le fond de la vue (FOND : ciel, blanc, gris, nuit, studio ; localStorage « atelier.fond ») ; la bande « travail » (préparation, vignettes).
 //   Studio (03/12, maquettes de Frédéric) : fond gris neutre et sol de la même couleur, sans horizon ; c'est le fond de départ pour qui
@@ -102,10 +102,15 @@ function animerVue(dt) {
   if (VUE.tourne) {
     vue.az -= dt * 14;
     dirty = true;
+  } else if (!a && vitrineTourne()) {
+    // la vitrine de la page 3D : le modèle tourne lentement (12-page3d.js)
+    vue.az -= dt * VITRINE.vitesse;
+    dirty = true;
   }
 }
-// un doigt posé sur la vue arrête la caméra qui tourne seule ou qui glisse
+// un doigt posé sur la vue arrête la caméra qui tourne seule ou qui glisse (la vitrine reprend son tour quelques secondes plus tard)
 VUE.toucher = () => {
+  VITRINE.repos = performance.now() + VITRINE.attente;
   if (VUE.tourne || VUE.anim) {
     VUE.tourne = false;
     VUE.anim = null;
@@ -132,7 +137,13 @@ function basculerTourne() {
   markDirty();
   majRail();
 }
+// sur la page 3D, le plein écran est devenu l'éditeur (étape 4 : « Ouvrir » et « ‹ Terminé », 12-page3d.js) ; dans Retoucher, une scène,
+// Comparer : le plein écran du navigateur, comme avant
 function pleinEcran(on) {
+  if (!R.on && !SC.on && !CP.on) {
+    on = on === undefined ? !ED.on : on;
+    return on ? ouvrirEditeur() : fermerEditeur();
+  }
   on = on === undefined ? !document.body.classList.contains('plein') : on;
   document.body.classList.toggle('plein', on);
   try {
@@ -270,7 +281,7 @@ const RACCOURCIS = [
   ['+ et −', 'Zoom'],
   ['Espace', 'Animation (pause / reprise)'],
   ['T', 'Tourner tout seul'],
-  ['P', 'Plein écran'],
+  ['P', 'Ouvrir l’éditeur · Terminé (dans un mode : plein écran)'],
   ['M', 'Chercher dans la liste'],
   ['Page ↑ / Page ↓', 'Modèle précédent / suivant'],
   ['A', 'Accueil'],
@@ -288,6 +299,8 @@ const GESTES = [
   ['Toucher deux fois', 'Recentrer'],
   ['Tirer l’en-tête vers le bas', 'Rafraîchir l’Atelier (ou la liste, remontée en haut)'],
   ['Glisser la poignée', '(en bas de la vue) agrandir ou réduire la vue ; toucher deux fois : sa taille de départ'],
+  ['Glisser le volet de côté', '(sous la vue) des catégories aux projets, et retour'],
+  ['Appui long sur une tuile', '(dans le volet) ranger, renommer, cacher les tuiles'],
   ['Appui long sur un modèle', '(dans la liste) ses options : favori, projet, statut…'],
   ['Scène, un doigt', 'Déplacer, monter, tourner ou agrandir le modèle choisi']
 ];
@@ -314,7 +327,7 @@ function aideRaccourcis() {
       c,
       mode
         ? 'Les boutons à droite de la vue : recentrer, vues, animation, tourner tout seul, affichage.'
-        : 'Sur la vue : les flèches (modèle précédent, suivant), Photo, ⋯ (tous les outils), Recentrer, Pause, Plein écran ; la poignée en bas de la vue l’agrandit.'
+        : 'Sur la vitrine : les flèches (modèle précédent, suivant) et « Ouvrir », qui ouvre l’éditeur : Photo, ⋯ (tous les outils), Recentrer, Pause, les réglages du modèle, Retoucher, Comparer, Ajouter à une scène ; « ‹ Terminé » revient à la page. La poignée en bas de la vitrine l’agrandit.'
     );
   });
 }
@@ -326,18 +339,20 @@ function echap() {
   if (ouvert('#phmenu')) return fermerPhoto();
   if (ouvert('#plus')) return fermerPlus();
   if (ouvert('#liste')) return fermerListe();
-  // la recherche de la page 3D (12-page3d.js)
-  if (P3.cherche && !accOuvert() && !R.on && !SC.on && !CP.on) return fermerRecherche3();
   // l'accueil : le menu du tri, puis d'une page de l'accueil à l'accueil, puis on le ferme
   if (ouvert('#accueil')) {
     if ($('#atrimenu')) return fermerTri();
     if (ACC.page !== 'accueil') return allerPageAcc('accueil');
     return fermerAccueil();
   }
-  if (document.body.classList.contains('plein')) return pleinEcran(false);
+  if (document.body.classList.contains('plein') && (R.on || SC.on || CP.on)) return pleinEcran(false);
   if (SC.on) return sortirScene();
   if (CP.on) return sortirComparer();
   if (R.on) return sortirRetouche();
+  // la page 3D (12-page3d.js, 12-volet.js) : l'éditeur, le mode « Modifier » du volet, la recherche
+  if (ED.on) return fermerEditeur();
+  if (VOLET.modif) return sortirModif3();
+  if (P3.cherche) return fermerRecherche3();
 }
 document.addEventListener('keydown', e => {
   const t = e.target;
