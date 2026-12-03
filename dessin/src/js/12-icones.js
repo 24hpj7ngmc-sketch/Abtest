@@ -37,7 +37,38 @@ const ICO = {
   oeilbarre:
     '<path d="M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.6 3.4M6.3 7.6C3.9 9.3 2.5 12 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3.5 3.5l17 17"/>',
   main:
-    '<path d="M8 11.5V6a1.5 1.5 0 0 1 3 0v5M11 10.5V4.8a1.5 1.5 0 0 1 3 0v5.7M14 10.5V6.3a1.5 1.5 0 0 1 3 0v6.2"/><path d="M17 12.5c0-1.2 3-1.6 3 .3 0 1.6-1.6 4.4-3 5.9-1.2 1.3-2.8 1.8-4.6 1.8H11c-2.8 0-5-2.2-5-5v-3.8a1.5 1.5 0 0 1 2-1.4"/>'
+    '<path d="M8 11.5V6a1.5 1.5 0 0 1 3 0v5M11 10.5V4.8a1.5 1.5 0 0 1 3 0v5.7M14 10.5V6.3a1.5 1.5 0 0 1 3 0v6.2"/><path d="M17 12.5c0-1.2 3-1.6 3 .3 0 1.6-1.6 4.4-3 5.9-1.2 1.3-2.8 1.8-4.6 1.8H11c-2.8 0-5-2.2-5-5v-3.8a1.5 1.5 0 0 1 2-1.4"/>',
+  // la page 3D (03/12, étape 3) : les catégories (maquette « Maquette-page-3D-v2 »), les boutons de la vue, le panneau ⋯
+  personne: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.8-3.9 3.6-6 7-6s6.2 2.1 7 6"/>',
+  personnes:
+    '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="16.5" cy="7.5" r="2.6"/><path d="M16.4 12.4c2.5.1 4.3 1.8 4.8 4.6"/>',
+  epee: '<path d="M20 4l-.8 4.2-8.7 8.7-3.4-3.4 8.7-8.7z"/><path d="M5.6 12.4l6 6M8.1 15.9l-3.9 3.9"/>',
+  arbre: '<path d="M12 3L7 9.5h3L6 15.5h12l-4-6h3z"/><path d="M12 15.5v5.5"/>',
+  bouclier: '<path d="M12 3.5l7 2.6v5.2c0 4.4-2.9 8-7 9.2-4.1-1.2-7-4.8-7-9.2V6.1z"/>',
+  immeuble: '<path d="M5.5 20.5v-16h8v16M13.5 9.5h5v11M3.5 20.5h17"/><path d="M8.5 8h2M8.5 11.5h2M8.5 15h2"/>',
+  boite: '<path d="M4 8.5h16v11H4z"/><path d="M4 8.5l1.8-4h12.4l1.8 4M10 12.5h4"/>',
+  creature:
+    '<path d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.3-1.7-2.4 1.7-2.3-1.7-2.3 1.7-2.4-1.7z"/><path d="M9.5 10.5v1.5M14.5 10.5v1.5"/>',
+  bateau: '<path d="M3 15.5h18l-2.6 4.5H5.6z"/><path d="M12 3.5v12M12 4.5l6 9h-6"/>',
+  globe:
+    '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.6 3.6 5.4 3.6 8.5s-1.2 5.9-3.6 8.5M12 3.5C9.6 6.1 8.4 8.9 8.4 12s1.2 5.9 3.6 8.5"/>',
+  camera:
+    '<path d="M4 8.5h3.2l1.6-2.5h6.4l1.6 2.5H20v10.5H4z"/><circle cx="12" cy="13.2" r="3.3"/>',
+  cible: '<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>',
+  pause: '<path d="M9 6v12M15 6v12"/>',
+  lecture: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  plein: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  reduire: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
+  vues: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  tourne: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5V9H15"/>',
+  outil:
+    '<path d="M14.5 4.2a4.5 4.5 0 0 0-5 6.1L4 15.8 8.2 20l5.5-5.5a4.5 4.5 0 0 0 6.1-5l-2.8 2.8-2.9-.6-.6-2.9z"/>',
+  comparer: '<path d="M4 8h14M14.5 4.5L18 8l-3.5 3.5M20 16H6M9.5 12.5L6 16l3.5 3.5"/>',
+  fermer: '<path d="M6 6l12 12M18 6L6 18"/>',
+  annuler: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  moins: '<path d="M5 12h14"/>',
+  plusloupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M10.5 7.5v6M7.5 10.5h6"/>',
+  moinsloupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M7.5 10.5h6"/>'
 };
 // remplies (le reste : un trait)
 const ICO_PLEIN = new Set(['points']);

@@ -208,39 +208,61 @@ function prendreVignette() {
     sauverVigs();
     for (const im of document.querySelectorAll('img.vig[data-r="' + CSS.escape(a.r) + '"]')) {
       im.src = vignettes()[a.r].d;
-      delete im.parentNode.dataset.ic;
+      const g = im.parentNode.querySelector('.avigic');
+      if (g) g.remove();
     }
   } catch (_) {}
 }
-// une image de vignette (ou, sans vignette, l'icône de son groupe)
-const ICONES_GROUPES = [
-  [/Inspiration/, '✨'],
-  [/Proposition/, '✏️'],
-  [/Bâtiment|Immeuble|Avenue/, '🏰'],
-  [/Héros/, '🧙'],
-  [/Arme/, '⚔️'],
-  [/Défense|Tourelle/, '🛡️'],
-  [/Navire/, '⛵'],
-  [/Décor|nature|Exposition|Objet|achetés/, '🌲'],
-  [/Habitant|Zombie|Bestiaire/, '👾']
+// les catégories du catalogue en court, avec leur icône au trait (12-icones.js) : les tuiles de la page 3D (12-page3d.js), l'image d'un
+// modèle sans vignette, les modèles d'une scène. Elles remplacent, depuis le 03/12 (étape 3), la table d'émojis d'avant (ICONES_GROUPES).
+// Icônes de la maquette « Maquette-page-3D-v2 » : Propositions crayon, Héros personnage, Bâtiments maison, Armes épée, Décor arbre,
+// Habitants deux personnages, Défenses bouclier, Suggestions étincelle ; les autres îles ont aussi leurs catégories.
+const CATEGORIES = [
+  [/^Propositions/, 'Propositions', 'crayon'],
+  [/^Inspiration/, 'Suggestions', 'etincelle'],
+  [/Bâtiment/, 'Bâtiments', 'maison'],
+  [/Immeuble/, 'Ville', 'immeuble'],
+  [/Héros/, 'Héros', 'personne'],
+  [/Arme/, 'Armes', 'epee'],
+  [/Défense/, 'Défenses', 'bouclier'],
+  [/Tourelle/, 'Tourelles', 'bouclier'],
+  [/Navire/, 'Navire', 'bateau'],
+  [/Décor/, 'Décor', 'arbre'],
+  [/Exposition/, 'Expositions', 'boite'],
+  [/Objet/, 'Objets', 'boite'],
+  [/Habitant/, 'Habitants', 'personnes'],
+  [/Zombie/, 'Zombies', 'creature'],
+  [/Bestiaire/, 'Bestiaire', 'creature'],
+  [/^Dessins 2D$/, 'Dessins 2D', 'image'],
+  [/^Scènes$/, 'Scènes', 'calques']
 ];
-const ICONE_GROUPE = g => (ICONES_GROUPES.find(q => q[0].test(g)) || [0, '🧊'])[1];
+// une catégorie : { nom (court), ic (l'icône) } ; une autre île (dans un projet) : son nom et un globe
+function categorieCourte(g) {
+  const c = CATEGORIES.find(q => q[0].test(g || ''));
+  if (c) return { nom: c[1], ic: c[2] };
+  if (Object.values(PAGES_NOM).includes(g)) return { nom: g, ic: 'globe' };
+  return { nom: g || 'Autres', ic: 'cube' };
+}
+const ICONE_GROUPE = g => categorieCourte(g).ic;
+// une image de vignette (ou, sans vignette, l'icône au trait de sa catégorie)
 function imgVignette(r, groupe) {
   const d = vignetteDe(r),
     w = cree('span', 'vigw');
-  // sans vignette : l'icône du groupe, dessinée par le style (data-ic), pour ne pas changer le texte du bouton
   const i = cree('img', 'vig');
   i.alt = '';
   i.dataset.r = r;
   i.decoding = 'async';
   i.loading = 'lazy';
-  // une vignette prête d'avance qui ne vient pas (pas de réseau) : l'icône du groupe
+  const icone = () => {
+    if (!w.querySelector('.avigic')) w.appendChild(ico(ICONE_GROUPE(groupe), 'avigic'));
+  };
+  // une vignette prête d'avance qui ne vient pas (pas de réseau) : l'icône de la catégorie
   i.onerror = () => {
     i.removeAttribute('src');
-    w.dataset.ic = ICONE_GROUPE(groupe || '');
+    icone();
   };
   if (d) i.src = d;
-  else w.dataset.ic = ICONE_GROUPE(groupe || '');
+  else icone();
   w.appendChild(i);
   return w;
 }
