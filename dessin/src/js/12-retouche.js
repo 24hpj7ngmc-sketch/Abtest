@@ -169,6 +169,8 @@ function sortirRetouche(){
   for(const v of cache.values())dispose(v.o);
   cache.clear();S.anim=R.animAvant!==false;
   taille();afficher(S.it,{recentrer:false});
+  // la page 3D se refait : une retouche change l'origine du modèle (« Retouché »)
+  rafraichir3();
 }
 // cuit le modèle retouché, pièce par pièce, dans le repère du modèle (au repos, sans animation)
 function construireRetouche(){

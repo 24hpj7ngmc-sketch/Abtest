@@ -17,14 +17,7 @@
 </head>
 <body>
 <div id="app">
-  <header id="haut" class="barre">
-    <button id="baccueil" aria-label="Accueil">&#127968;</button>
-    <button id="bmod" class="gros" aria-label="Ouvrir la liste des modèles">&#9776;<span class="txt"> Modèles</span></button>
-    <button id="nom" aria-label="Choisir un modèle" data-sous="/*@TITRE@*/">…</button>
-    <button id="prec" aria-label="Modèle précédent">&#9664;</button>
-    <button id="suiv" aria-label="Modèle suivant">&#9654;</button>
-    <button id="bdessin" aria-label="Dessiner"><span aria-hidden="true">&#9999;&#65038;</span><span class="txt">Dessiner</span></button>
-  </header>
+  <!-- la page 3D (03/12, étape 3 : 12-page3d.js) : en haut, l'en-tête de l'accueil (#ahaut, déplacé ici quand l'accueil se ferme) -->
   <header id="edhaut" class="barre">
     <button id="edfini">&#10003; Fini</button>
     <div id="edmode" role="group" aria-label="Ce que tu touches"><button data-m="objet" class="on">Pièces</button><button data-m="points">Points</button></div>
@@ -56,6 +49,13 @@
     <div id="etiqs"></div>
     <div id="msg"></div>
     <div id="aide">Un doigt : tourner · deux doigts : zoom</div>
+    <div id="v3">
+      <div id="v3titre"><div id="v3sur"></div><div class="v3nom"><span id="v3ori"></span><b id="nom">…</b></div></div>
+      <button id="prec" class="v3rond" aria-label="Modèle précédent"></button>
+      <button id="suiv" class="v3rond" aria-label="Modèle suivant"></button>
+      <div id="v3g" class="v3rang"><button id="bphoto" aria-label="Photo"></button><button id="bplus" aria-label="Plus d’options"></button></div>
+      <div id="v3d" class="v3rang"><button id="vcentre" aria-label="Recentrer"></button><button id="vanim" aria-label="Animation"></button><button id="vplein" aria-label="Plein écran"></button></div>
+    </div>
     <div id="rail" role="toolbar" aria-label="Outils de la vue">
       <button id="rcentre" aria-label="Recentrer" title="Recentrer (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
       <button id="rvues" aria-label="Vues : face, dos, profils, dessus" title="Vues (1 à 5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></button>
@@ -71,11 +71,16 @@
   </main>
   <footer id="bas" class="barre">
     <div id="opts"></div>
-    <div id="fixes">
-      <button id="bphoto" aria-label="Photo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13.5" r="3.4"/></svg></button>
-      <button id="bplus" aria-label="Plus d’options">&#8943;</button>
-    </div>
   </footer>
+  <div id="v3poignee" role="separator" aria-label="Glisser pour agrandir ou réduire la vue" tabindex="0"><i></i></div>
+  <section id="p3" class="pro" aria-label="Les modèles">
+    <div id="p3defile">
+      <div id="p3ctx" hidden></div>
+      <div id="p3tuiles" role="tablist" aria-label="Catégories"></div>
+      <div id="p3bande"></div>
+      <div id="p3lignes" class="alignes"></div>
+    </div>
+  </section>
   <footer id="scbas" class="barre">
     <div class="rang" id="scitems"></div>
     <div class="rang" id="scoutils">
@@ -116,7 +121,7 @@
     <nav id="onglets">/*@ONGLETS@*/</nav>
     <button id="lferme" aria-label="Fermer la liste">&#10005;</button>
   </div>
-  <div id="lchoisir">🎬 Touche le modèle à ajouter à la scène</div>
+  <div id="lchoisir">Touche le modèle à ajouter à la scène</div>
   <div id="lcherche"><div class="lc1"><input id="chercher" type="search" placeholder="Chercher un modèle" autocomplete="off" autocapitalize="off"><button id="lvue" aria-label="Voir en liste">&#9776;</button></div><div id="lfiltres" role="group" aria-label="Filtres"></div></div>
   <div id="lcorps"></div>
 </div>
@@ -130,25 +135,25 @@
   <div id="apmo" class="apanneau" hidden></div>
 </div>
 <div id="voyage" hidden><b></b><span>Ouverture…</span></div>
-<div id="plus" hidden>
+<div id="plus" class="pro" hidden>
   <div id="pfond"></div>
   <div id="pfeuille">
-    <div id="pent"><b>Plus</b><button id="pferme" aria-label="Fermer">&#10005;</button></div>
+    <div id="pent"><b id="ptitre">Plus</b><button id="pferme" aria-label="Fermer">&#10005;</button></div>
     <div id="pcorps"></div>
   </div>
 </div>
-<div id="phmenu" hidden>
+<div id="phmenu" class="pro" hidden>
   <div id="phfond"></div>
   <div id="phfeuille">
     <div id="phent"><b>Photo</b><button id="phferme" aria-label="Fermer">&#10005;</button></div>
     <div id="phcorps">
-      <button id="phdessus"><span>&#9999;&#65038; Dessiner par-dessus</span><span>Planche</span></button>
+      <button id="phdessus"><span>Dessiner par-dessus</span><span>Planche</span></button>
       <button id="phsave"><span>Enregistrer la photo</span><span>PNG</span></button>
       <p>« Dessiner par-dessus » ouvre Planche avec cette vue comme calque de référence, prête à placer.</p>
     </div>
   </div>
 </div>
-<div id="mmenu" hidden>
+<div id="mmenu" class="pro" hidden>
   <div id="mmfond"></div>
   <div id="mmfeuille">
     <div id="mment"><b id="mmtitre"></b><button id="mmferme" aria-label="Fermer">&#10005;</button></div>

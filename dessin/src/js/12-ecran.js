@@ -1,7 +1,8 @@
 // L'écran où l'on est, gardé pour le rechargement (demandé par Frédéric le 03/12 : « rafraîchi ≠ page précédente ? BUG! »).
 // À chaque changement d'écran (un toucher, une touche, un défilement, un nouveau modèle) et quand la page se cache ou se recharge,
 // sessionStorage « atelier.ecran.<page> » garde : l'écran (accueil et sa page, son filtre, sa recherche, son tri, l'endroit où l'on avait
-// défilé ; la vue 3D ; la liste plein écran ; la scène ; Comparer ; Retoucher), l'adresse (#m=… : le modèle et ses réglages) et
+// défilé ; la page 3D, et à part, dans « atelier.page3d.<page> », sa catégorie et l'endroit où l'on a défilé : 12-page3d.js ; la scène ;
+// Comparer ; Retoucher ; la liste plein écran, qui ne sert plus qu'à choisir un modèle pour une scène, compte pour la scène), l'adresse (#m=… : le modèle et ses réglages) et
 // l'angle de la vue. Un rechargement (le bouton du navigateur, « tirer pour rafraîchir », ou le téléphone qui recharge tout seul une
 // page restée longtemps en arrière-plan) rouvre le même écran (13-demarrage.js). sessionStorage est vidé à chaque nouvelle ouverture
 // de l'appli (nouvel onglet, appli relancée depuis l'écran d'accueil du téléphone) : elle s'ouvre alors sur l'accueil, comme avant.
@@ -14,8 +15,7 @@ function ecranCourant() {
   if (accOuvert()) {
     const p = $(PAGES_ACC[ACC.page]);
     Object.assign(o, { e: 'accueil', p: ACC.page, f: ACC.filtre, q: ACC.q, tri: ACC.tri, y: p ? Math.round(p.scrollTop) : 0 });
-  } else if (!$('#liste').hidden) Object.assign(o, { e: 'liste', q: $('#chercher').value, y: Math.round($('#lcorps').scrollTop) });
-  else if (SC.on) Object.assign(o, { e: 'scene', id: SCST.cur });
+  } else if (SC.on) Object.assign(o, { e: 'scene', id: SCST.cur });
   else if (CP.on) o.e = 'comparer';
   else if (R.on) o.e = 'retouche';
   else o.e = '3d';
@@ -26,6 +26,8 @@ function noterEcran() {
   if (!ECRAN.pret) return;
   try {
     sessionStorage.setItem(ECRAN.cle, JSON.stringify(ecranCourant()));
+    // la page 3D : son projet, sa catégorie, sa recherche, l'endroit où l'on a défilé (12-page3d.js)
+    if (P3.pret) sessionStorage.setItem('atelier.page3d.' + PAGE, JSON.stringify(etat3()));
   } catch (_) {}
 }
 // un peu après le geste (l'écran a fini de changer)

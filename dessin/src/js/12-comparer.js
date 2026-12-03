@@ -335,6 +335,7 @@ function sortirComparer() {
   $('#cplab').innerHTML = '';
   taille();
   afficher(S.it, { recentrer: true });
+  rafraichir3();
 }
 // fabrique les vues 3D des étapes choisies (une par image : un gros modèle prend une ou deux secondes), et charge les dessins
 async function preparerChoisis(recadrer) {

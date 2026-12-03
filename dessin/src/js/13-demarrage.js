@@ -4,22 +4,25 @@
 window.addEventListener('resize',()=>{taille();});
 window.addEventListener('orientationchange',()=>setTimeout(()=>{taille();if(SC.on)cadrerScene(true);else if(CP.on)recentrerComparer();else recentrerVue();},250));
 // window.VIS.scene, .comparer, .rangement, .accueil, .vue2 : les outils du 02/12 (l'accueil refait le 03/12), et .modifs, .origine, .ordre,
-// .ecran (l'étape 2 du 03/12), pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
+// .ecran (l'étape 2 du 03/12), .page3 (la page 3D, l'étape 3), pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
 // de l'animation à l'instant t (pour des captures image par image) ; window.VIS.empreinte() : l'empreinte du modèle affiché (dessin/vignettes.js
 // refait la vignette d'un modèle quand elle change) ; window.VIS.serrer() : la vue au plus près de tout le modèle (pour sa vignette).
 window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
   scene:{SC,SCST,entrer:entrerScene,sortir:sortirScene,ajouter:ajouterAScene,courante:sceneCourante,synchroniser,boite:boiteScene,viser:viserSc},
   comparer:{CP,entrer:entrerComparer,sortir:sortirComparer,versions:versionsDecodees,mettre:mettreEtape},
   rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauProjet,basculerProjet,projetDe,supprimerProjet,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},
-  modifs:{DATES:DATES_DEPOT,liste:modifications,PL,charger:chargerPlanche},origine:{ORIGINES,parcoursModele,parcoursDe},ordre:ORDRE,ecran:{ECRAN,courant:ecranCourant},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran}};
+  modifs:{DATES:DATES_DEPOT,liste:modifications,PL,charger:chargerPlanche},origine:{ORIGINES,parcoursModele,parcoursDe},ordre:ORDRE,ecran:{ECRAN,courant:ecranCourant},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran},
+  page3:{P3,VUE3,categories:categories3,suite:suite3,voisin,taille:taille3,appliquer:appliquerTaille3,remplir:remplir3,chercher:ouvrirRecherche3}};
 // l'empreinte du modèle affiché : toutes ses géométries (positions, couleurs) et leur place
 function empreinteVue(){
   let h=0;const m=v=>{h=(Math.imul(h,31)+Math.round(v*1e4))|0;};
   for(const o of courant){o.updateMatrixWorld(true);o.traverse(n=>{if(!n.isMesh||!n.geometry)return;const a=n.geometry.attributes;for(const x of a.position.array)m(x);if(a.color)for(const x of a.color.array)m(x);for(const x of n.matrixWorld.elements)m(x);});}
   return (h>>>0).toString(36)+'.'+(sceneInfo&&sceneInfo.tris||0);
 }
+// la page 3D (12-page3d.js) : l'en-tête en haut, la taille de la vue (avant de régler la caméra)
+placerEntete();appliquerTaille3();
 taille();
-// en arrivant d'une autre île (allerA, 11-liste.js) : ce qu'il faut rouvrir (« liste » : la liste plein écran ; « accueil:<page> » : une page de
+// en arrivant d'une autre île (allerA, 11-liste.js) : ce qu'il faut rouvrir (« accueil:<page> » : une page de
 // l'accueil, par exemple « accueil:liste », la liste « Mes modèles » de cette île quand on a touché son projet ; « scene:<id> »)
 let ouvrirDepart='';
 try{ouvrirDepart=sessionStorage.getItem('atelier.ouvrir')||'';sessionStorage.setItem('atelier.ouvrir','');}catch(_){}
@@ -39,11 +42,11 @@ const demarrer=()=>{
   taille();recentrerVue();majRail();
   if(EC)remettreAngle(EC);
   if(!$('#accueil').hidden)rafraichirAcc();
-  if(ouvrirDepart==='liste')ouvrirListe();
+  // la page 3D : ses tuiles et sa liste (après un rechargement : la même catégorie, au même endroit)
+  demarrer3(EC);
   if(ouvrirDepart.startsWith('scene:')&&scenesIci().some(s=>s.id===ouvrirDepart.slice(6)))entrerScene(ouvrirDepart.slice(6));
   // l'écran d'avant le rechargement
-  if(EC&&EC.e==='liste'){$('#chercher').value=String(EC.q||'');ouvrirListe();$('#lcorps').scrollTop=+EC.y||0;}
-  else if(EC&&EC.e==='scene'&&scenesIci().some(s=>s.id===EC.id))entrerScene(EC.id);
+  if(EC&&EC.e==='scene'&&scenesIci().some(s=>s.id===EC.id))entrerScene(EC.id);
   else if(EC&&EC.e==='comparer')entrerComparer();
   else if(EC&&EC.e==='retouche')entrerRetouche();
   ECRAN.pret=true;noterEcran();

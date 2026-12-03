@@ -21,6 +21,8 @@ function taille(){
   const w=cv.clientWidth||1,h=cv.clientHeight||1;
   if(renderer)renderer.setSize(w,h,false);
   cam.aspect=w/h;cam.updateProjectionMatrix();markDirty();
+  // une vue très petite se resserre (12-page3d.js)
+  majCompact3();
 }
 function markDirty(){dirty=true;}
 

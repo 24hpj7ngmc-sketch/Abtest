@@ -1,4 +1,5 @@
-// La liste des modèles (plein écran, défile au doigt) et le passage au modèle précédent / suivant.
+// La liste plein écran des modèles (défile au doigt) et le passage au modèle précédent / suivant. Depuis le 03/12 (étape 3 de l'Atelier
+// pro), la liste des modèles est sur la page 3D (12-page3d.js) : la liste plein écran ne sert plus qu'à choisir un modèle pour une scène.
 // Rangement (11-ranger.js) : en haut, des filtres (Tout, ⭐ Favoris, 🕘 Récents, ✏️ Mes créations, statuts, projets, + Projet),
 // et le bouton ▦ / ☰ (vignettes en grille, ou liste serrée). Chaque modèle a son bouton ⋯ (et l'appui long) pour ses options (11-options.js).
 // Les modèles supprimés par le dessinateur n'y sont plus. Un modèle rangé depuis une autre page (favori, projet) s'ouvre sur sa page.
@@ -16,8 +17,11 @@ function sauverLST() {
     localStorage.setItem('atelier.liste', JSON.stringify({ filtre: LST.filtre, vue: LST.vue, vueA: LST.vueA }));
   } catch (_) {}
 }
+// depuis le 03/12 (étape 3), la liste plein écran ne sert plus qu'à choisir un modèle pour une scène : la liste est sur la page 3D
+// (12-page3d.js) ; sans choix à faire, on y ouvre la recherche
 function ouvrirListe(choisir) {
-  LST.choisir = typeof choisir === 'function' ? choisir : null;
+  if (typeof choisir !== 'function') return ouvrirRecherche3();
+  LST.choisir = choisir;
   $('#liste').hidden = false;
   $('#liste').classList.toggle('choisir', !!LST.choisir);
   remplirListe($('#chercher').value);
@@ -76,6 +80,8 @@ function ouvrirModele(it, opts, apres) {
     return fin();
   }
   CHG.it = it;
+  // la page 3D suit déjà le modèle en route (sa tuile, sa ligne)
+  suivre3(it);
   const ch = $('#charge'),
     im = ch.querySelector('img'),
     d = vignetteDe(refM(it));
@@ -260,16 +266,19 @@ function lancerVignettes() {
     $('#trtexte').textContent = 'Vignettes : ' + i + ' / ' + n + ' · ' + it.n;
   }).then(() => {
     m.hidden = true;
-    ouvrirListe();
+    rafraichir3();
   });
 }
+// le modèle précédent ou suivant : dans l'ordre de la liste de la page 3D (catégories dans « Mon ordre », puis par nom) ; au bout d'une
+// catégorie, la suivante (12-page3d.js) ; après la dernière, la première
 function voisin(d) {
-  const L = TOUS.filter(i => i === S.it || !estSupprime(i)),
-    i = L.indexOf(CHG.it || S.it);
-  ouvrirModele(L[(i + d + L.length) % L.length], { recentrer: true });
+  const L = suite3(),
+    i = L.findIndex(e => e.it === (CHG.it || S.it));
+  if (!L.length) return;
+  const j = i < 0 ? (d > 0 ? 0 : L.length - 1) : (i + d + L.length) % L.length;
+  ouvrirModele(L[j].it, { recentrer: true });
+  suivre3(L[j].it);
 }
-$('#bmod').addEventListener('click', () => ouvrirListe());
-$('#nom').addEventListener('click', () => ouvrirListe());
 $('#lferme').addEventListener('click', fermerListe);
 $('#prec').addEventListener('click', () => voisin(-1));
 $('#suiv').addEventListener('click', () => voisin(1));

@@ -87,6 +87,7 @@ function iconesParcours(L) {
     if (i) b.appendChild(cree('span', 'afl', '›'));
     const s = cree('span', 'apas');
     s.style.setProperty('--ori', ORIGINES[x.o].coul);
+    s.dataset.o = x.o;
     s.appendChild(ico(ORIGINES[x.o].ic));
     s.title = x.t;
     b.appendChild(s);

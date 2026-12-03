@@ -27,16 +27,12 @@ function construireScene(recentrer){
   let recs=[];
   try{
     const k=cleModele(it);
-    // ✏️ devant le nom : on voit la proposition du dessinateur, pas la version du jeu
-    if(PROP.has(k)&&!S.jeu)$('#nom').textContent='✏️ '+it.n;
     const niveaux=S.cote&&it.t==='bat'?Array.from({length:it.nmax||6},(_,i)=>i+1):[S.lvl];
     recs=niveaux.map(l=>({l,r:fabrique(k,ctxPour(it,l))}));
-    // 🛠 devant le nom : le modèle est montré avec les retouches du dessinateur (mode Retoucher)
-    if(recs.some(q=>q.r.ret==='local'||q.r.ret==='depot'))$('#nom').textContent='🛠 '+$('#nom').textContent;
   }catch(e){
     erreurs.push(it.id+' : '+(e&&e.message||e));
     msg.textContent='Ce modèle ne s’affiche pas : '+(e&&e.message||e);msg.style.display='block';
-    S.stats='';sceneInfo={erreur:String(e&&e.message||e)};markDirty();return;
+    S.stats='';sceneInfo={erreur:String(e&&e.message||e)};markDirty();majVue3();return;
   }
   // écart entre les modèles côte à côte : la plus grande largeur
   let larg=0,prof=0,haut=0;
@@ -82,6 +78,8 @@ function construireScene(recentrer){
   sceneInfo={tris:tris[0],trisNiveaux:tris,taille:dim,groupe:it.groupe,cle:cleModele(it),retouche:recs[0].r.ret||null,cel:!!recs[0].r.o.userData.cel};
   // rangement (11-ranger.js) : le modèle va dans « Récents » ; sa vignette, s'il est montré avec ses réglages de départ
   noterRecent(it);if(recentrer)demanderVignette(it,tris[0]);
+  // la page 3D (12-page3d.js) : le titre sur la vue (catégorie, position, triangles, origine), la tuile et la ligne du modèle
+  majVue3();
   markDirty();
 }
 let sceneInfoPrev=0;

@@ -1,4 +1,5 @@
-// La rangée du bas : seulement ce qui sert au modèle affiché (niveaux, éléments, armé, choix en liste) ; Photo et « Plus » à droite.
+// La rangée des réglages du modèle, sous la vue (page 3D, 12-page3d.js) : seulement ce qui sert au modèle affiché (niveaux, éléments,
+// armé, choix en liste) ; elle se cache quand il n'y a rien. Photo et « Plus » sont sur la vue depuis le 03/12 (étape 3).
 function bouton(txt,on,fn,cls){const b=document.createElement('button');b.textContent=txt;if(on)b.classList.add('on');if(cls)b.className+=' '+cls;b.addEventListener('click',fn);return b;}
 function sep(){const s=document.createElement('span');s.className='sep';return s;}
 function construireDock(){
@@ -21,7 +22,7 @@ function construireDock(){
     sel.addEventListener('change',()=>{S.sel[s.id]=sel.value;afficher(it,{sel:{[s.id]:sel.value},recentrer:true});});
     d.appendChild(sel);
   }
-  d.style.display=d.children.length?'flex':'none';
+  d.style.display=d.children.length?'flex':'none';$('#bas').classList.toggle('vide',!d.children.length);
   // la rangée défile si elle déborde : on amène le réglage actif en vue
   const on=d.querySelector('button.on');if(on)d.scrollLeft=Math.max(0,on.offsetLeft-d.clientWidth/2+on.offsetWidth/2);
   $('#bas').style.justifyContent='flex-end';

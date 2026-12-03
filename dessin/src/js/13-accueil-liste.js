@@ -6,8 +6,8 @@
 // son nom, son type (le groupe du catalogue) et ses triangles (VIGS_DEPOT), la pastille de son statut, ⋯ (ou l'appui long) pour ses options.
 // Pas de colonne « Modifié » : on ne connaît pas la vraie date de modification d'un modèle (la date d'une vignette n'est pas la sienne).
 // Avec une recherche, sous « Tout » : aussi les scènes et les dessins (dessin/images/) dont le nom correspond. Une seule île à la fois
-// (chaque île est une page à part). La liste plein écran de la vue 3D (☰, 11-liste.js) reste celle d'avant, et sert aussi à choisir un
-// modèle pour une scène (LST.choisir).
+// (chaque île est une page à part). Ses lignes servent aussi à la liste de la page 3D (12-page3d.js) ; la liste plein écran d'avant
+// (11-liste.js) ne sert plus qu'à choisir un modèle pour une scène (LST.choisir).
 // « Mon ordre » : par catégories du catalogue, dans l'ordre rangé avec « Organiser » (12-organiser.js)
 const TRIS = [
   ['nom', 'Nom'],
@@ -263,11 +263,12 @@ function remplirLignesAcc() {
 }
 // une ligne : la vignette, le nom (un crayon devant ce que le dessinateur a changé, une étoile après un favori), son type et ses triangles,
 // la pastille du statut ; ⋯ (ou l'appui long) pour ses options
-function ligneModeleAcc(e) {
+// ouvrir : ce que fait le toucher (la page 3D charge le modèle sans quitter la page : 12-page3d.js)
+function ligneModeleAcc(e, ouvrir) {
   const it = e.it,
-    l = cree('div', 'alig' + (it && S.it === it ? ' courant' : ''));
+    l = cree('div', 'alig' + (it && (CHG.it || S.it) === it ? ' courant' : ''));
   l.dataset.r = e.r;
-  const b = btnAcc('amod', () => ouvrirDepuisAcc(e));
+  const b = btnAcc('amod', ouvrir || (() => ouvrirDepuisAcc(e)));
   b.appendChild(imgVignette(e.r, it ? it.groupe : ''));
   const tx = cree('span', 'atx');
   const nm = cree('span', 'anm');

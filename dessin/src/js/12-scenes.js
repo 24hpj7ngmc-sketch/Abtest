@@ -106,6 +106,8 @@ function sortirScene() {
   $('#scinfo').textContent = '';
   taille();
   afficher(S.it, { recentrer: true });
+  // la page 3D se refait (une scène a pu changer : les projets ont une catégorie Scènes)
+  rafraichir3();
 }
 // ajouter un modèle (depuis la liste, la visionneuse, l'accueil) : la scène s'ouvre si besoin ; réglages : ceux qu'on donne, ou ceux de départ
 function ajouterAScene(it, o) {
@@ -575,7 +577,7 @@ function majBarresSc() {
   l.appendChild(aj);
   s.items.forEach((q, i) => {
     const it = parCle(q.m),
-      b = bouton((it ? ICONE_GROUPE(it.groupe) + ' ' : '') + nomCourt(it ? it.n : q.m), i === SC.sel, () => {
+      b = bouton(nomCourt(it ? it.n : q.m), i === SC.sel, () => {
         SC.sel = SC.sel === i ? -1 : i;
         if (SC.sel >= 0 && SC.outil === 'vue') SC.outil = 'bouge';
         if (SC.sel < 0) SC.outil = 'vue';
@@ -584,6 +586,8 @@ function majBarresSc() {
         majBarresSc();
       });
     b.dataset.i = i;
+    // l'icône au trait de sa catégorie (11-ranger.js), devant son nom
+    if (it) b.prepend(ico(ICONE_GROUPE(it.groupe)));
     l.appendChild(b);
   });
   const on = l.querySelector('button.on');

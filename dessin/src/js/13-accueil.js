@@ -11,7 +11,7 @@
 //   (#aps), les réglages (#apr), les Suggestions de Claude (#apg : INSPIRATION, les visuels faits par son Claude), « Modifiés » (#apmo,
 //   tout ce qui a été modifié : 12-modifs.js).
 // Elle s'ouvre au démarrage de l'appli (une fois par lancement : sessionStorage « atelier.accueil » ; pas après « tirer pour rafraîchir »,
-// ni au retour de Planche, ni quand l'adresse vise un modèle : #m=…). Le bouton 🏠 de la vue 3D (ou la touche A) la rouvre ; Échap revient
+// ni au retour de Planche, ni quand l'adresse vise un modèle : #m=…). Le segment Accueil de la page 3D (ou la touche A) la rouvre ; Échap revient
 // d'une page à l'accueil, puis ferme l'accueil (12-vue.js). Un autre projet (île) s'ouvre sur sa page, directement sur la liste
 // (allerA(page, '', 'accueil:liste'), lu par 13-demarrage.js).
 // INSPIRATION : les visuels faits par son Claude (images dans dessin/inspiration/, modèles dans dessin/modeles/lobby/inspi-*.js,
@@ -53,6 +53,8 @@ function ouvrirAccueil(page) {
   fermerListe();
   fermerPlus();
   $('#accueil').hidden = false;
+  // l'en-tête revient dans l'accueil (il est en haut de la page 3D quand l'accueil est fermé : 12-page3d.js)
+  placerEntete();
   // les dessins de Planche, pour « Reprendre » (12-modifs.js) : relus à chaque ouverture
   chargerPlanche(true);
   remplirAccueil();
@@ -61,6 +63,9 @@ function ouvrirAccueil(page) {
 function fermerAccueil() {
   fermerTri();
   $('#accueil').hidden = true;
+  // la page 3D : l'en-tête, avec 3D allumé ; la catégorie du modèle en cours
+  placerEntete();
+  ouvrir3();
   taille();
   markDirty();
 }
@@ -191,6 +196,8 @@ const typeDe = g =>
 function ouvrirDepuisAcc(e) {
   if (!e.ici) return allerA(e.page, 'm=' + encodeURIComponent(e.id));
   if (!e.it) return;
+  // depuis la liste d'un projet, la page 3D montre les catégories du projet (12-page3d.js)
+  P3.ctx = ACC.page === 'liste' && ACC.filtre.startsWith('p:') ? ACC.filtre : '';
   fermerAccueil();
   if ((CHG.it || S.it) !== e.it) ouvrirModele(e.it, { recentrer: true });
 }
@@ -209,7 +216,13 @@ function remplirHautAcc() {
     const pr = cree('span', 'aprojet', 'Abtest');
     pr.title = 'Projet';
     l1.appendChild(pr);
-    const rg = btnAcc('', () => allerPageAcc(ACC.page === 'reglages' ? 'accueil' : 'reglages'), ico('reglages'));
+    // sur la page 3D (l'en-tête y est aussi, 12-page3d.js), Réglages et Accueil rouvrent l'accueil ; 3D remonte aux catégories
+    const rg = btnAcc(
+      '',
+      () =>
+        accOuvert() ? allerPageAcc(ACC.page === 'reglages' ? 'accueil' : 'reglages') : ouvrirAccueil('reglages'),
+      ico('reglages')
+    );
     rg.id = 'areglages';
     rg.setAttribute('aria-label', 'Réglages');
     l1.appendChild(rg);
@@ -219,13 +232,18 @@ function remplirHautAcc() {
     n.setAttribute('aria-label', 'Aller à');
     const acc = btnAcc(
       'actif',
-      () => (ACC.page === 'accueil' ? $('#acorps').scrollTo({ top: 0, behavior: 'smooth' }) : allerPageAcc('accueil')),
+      () =>
+        !accOuvert()
+          ? ouvrirAccueil()
+          : ACC.page === 'accueil'
+            ? $('#acorps').scrollTo({ top: 0, behavior: 'smooth' })
+            : allerPageAcc('accueil'),
       ico('maison'),
       cree('span', '', 'Accueil')
     );
     acc.id = 'aaccueil';
     acc.setAttribute('aria-current', 'page');
-    const d3 = btnAcc('', fermerAccueil, ico('cube'), cree('span', '', '3D'));
+    const d3 = btnAcc('', () => (accOuvert() ? fermerAccueil() : remonter3()), ico('cube'), cree('span', '', '3D'));
     d3.id = 'aferme';
     d3.setAttribute('aria-label', 'La vue 3D du modèle en cours');
     const d2 = btnAcc('', () => versPlanche(), ico('crayon'), cree('span', '', '2D'));
@@ -234,7 +252,7 @@ function remplirHautAcc() {
     n.append(acc, d3, d2);
     h.appendChild(n);
   }
-  $('#areglages').classList.toggle('actif', ACC.page === 'reglages');
+  $('#areglages').classList.toggle('actif', accOuvert() && ACC.page === 'reglages');
 }
 
 // ---------------------------------------------------------------- la page d'accueil
@@ -634,4 +652,3 @@ function remplirReglagesAcc() {
   c.appendChild(cree('p', 'anote', 'Vignettes prêtes : ' + av + ' sur ' + nv.length + '.'));
   c.scrollTop = st;
 }
-$('#baccueil').addEventListener('click', () => ouvrirAccueil());

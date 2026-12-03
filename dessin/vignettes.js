@@ -33,7 +33,8 @@ const tout = process.argv.includes('--tout');
     fs.mkdirSync(dos, { recursive: true });
     const p = await b.newPage({ viewport: { width: 640, height: 480 } });
     // pas d'accueil ni d'aide, et rien autour de la 3D : la vue fait juste 4 × 3 ; le fond Studio (03/12 : fond et sol #2c3139, sans
-    // horizon, comme le fond de départ de l'Atelier)
+    // horizon, comme le fond de départ de l'Atelier). Depuis l'étape 3 de l'Atelier pro (03/12), la page 3D a l'en-tête de l'accueil
+    // (#ahaut), des boutons sur la vue (#v3), une poignée (#v3poignee) et la liste dessous (#p3) : tout est caché, la vue prend toute la page.
     await p.addInitScript(() => {
       try {
         sessionStorage.setItem('atelier.accueil', 'vu');
@@ -44,7 +45,8 @@ const tout = process.argv.includes('--tout');
     await p.goto('file://' + path.join(__dirname, f));
     await p.waitForFunction(() => window.VIS && window.VIS.tous && window.VIS.info !== undefined);
     await p.addStyleTag({
-      content: '#haut,#bas,#rail,#rpop,#aide,#etiqs,#msg,#accueil,#liste{display:none!important}#app{grid-template-rows:0 minmax(0,1fr) 0!important}'
+      content: '#ahaut,#v3,#v3poignee,#p3,#bas,#rail,#rpop,#aide,#etiqs,#msg,#accueil,#liste{display:none!important}' +
+        '#app{grid-template-rows:minmax(0,1fr)!important;grid-template-columns:minmax(0,1fr)!important}#scene{grid-row:1!important;grid-column:1!important}'
     });
     await p.setViewportSize({ width: 640, height: 481 });
     await p.setViewportSize({ width: 640, height: 480 });

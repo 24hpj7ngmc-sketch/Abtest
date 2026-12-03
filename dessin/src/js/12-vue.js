@@ -1,6 +1,8 @@
 // L'espace 3D (demandé par le dessinateur le 02/12 : « facilite-moi l'accès aux touches, rends-le intuitif et complet ») :
 // - la colonne de boutons à droite de la vue (#rail) : ⌖ recentrer, 🧭 vues (face, dos, gauche, droite, dessus, 3/4, zoom),
 //   ⏯ animation, 🔄 tourner tout seul, ⚙ affichage (cel shading, repère, emprise, fond, plein écran, raccourcis) ; elle se replie ;
+//   depuis le 03/12 (étape 3 de l'Atelier pro), seulement dans Retoucher, une scène, Comparer : sur la page 3D (12-page3d.js), Recentrer,
+//   Pause et Plein écran sont sur la vue, et le reste dans ⋯ (12-plus.js) ;
 // - les raccourcis clavier (tablette ou ordinateur avec un clavier) et la feuille « Gestes et raccourcis » (touche ?) ;
 // - le fond de la vue (FOND : ciel, blanc, gris, nuit, studio ; localStorage « atelier.fond ») ; la bande « travail » (préparation, vignettes).
 //   Studio (03/12, maquettes de Frédéric) : fond gris neutre et sol de la même couleur, sans horizon ; c'est le fond de départ pour qui
@@ -38,8 +40,11 @@ function changerFond(f) {
     localStorage.setItem('atelier.fond', f);
   } catch (_) {}
   scene3.background = new THREE.Color(FOND.couleur(!sol.visible));
+  document.body.dataset.fond = f;
   markDirty();
 }
+// le fond choisi est aussi sur <body> (data-fond) : sur un fond clair, le titre de la vue a un voile sombre (style.css)
+document.body.dataset.fond = FOND.choix;
 // la bande « travail » au milieu de la vue (préparation d'une scène, d'une comparaison, des vignettes)
 function travail(t, arret) {
   const m = $('#travail');
@@ -160,6 +165,8 @@ function majRail() {
   $('#ranim').setAttribute('aria-label', S.anim ? 'Mettre l’animation en pause' : 'Lancer l’animation');
   $('#rtourne').classList.toggle('on', VUE.tourne);
   $('#rplein').hidden = !document.body.classList.contains('plein');
+  // les boutons de la page 3D (12-page3d.js)
+  majBoutons3();
 }
 // une petite fenêtre à gauche de la colonne (vues, affichage)
 function ouvrirPop(id, remplir) {
@@ -236,8 +243,8 @@ function popAffichage(p) {
     f.appendChild(b);
   }
   p.appendChild(f);
-  ligne('⛶ Plein écran', document.body.classList.contains('plein'), () => pleinEcran());
-  ligne('⌨ Gestes et raccourcis', false, () => {
+  ligne('Plein écran', document.body.classList.contains('plein'), () => pleinEcran());
+  ligne('Gestes et raccourcis', false, () => {
     fermerPop();
     aideRaccourcis();
   });
@@ -264,7 +271,7 @@ const RACCOURCIS = [
   ['Espace', 'Animation (pause / reprise)'],
   ['T', 'Tourner tout seul'],
   ['P', 'Plein écran'],
-  ['M', 'Liste des modèles'],
+  ['M', 'Chercher dans la liste'],
   ['Page ↑ / Page ↓', 'Modèle précédent / suivant'],
   ['A', 'Accueil'],
   ['S', 'Scène'],
@@ -279,7 +286,8 @@ const GESTES = [
   ['Un doigt', 'Tourner autour du modèle'],
   ['Deux doigts', 'Pincer : zoom · glisser : déplacer la vue'],
   ['Toucher deux fois', 'Recentrer'],
-  ['Tirer la barre du haut', 'Rafraîchir l’Atelier'],
+  ['Tirer l’en-tête vers le bas', 'Rafraîchir l’Atelier (ou la liste, remontée en haut)'],
+  ['Glisser la poignée', '(en bas de la vue) agrandir ou réduire la vue ; toucher deux fois : sa taille de départ'],
   ['Appui long sur un modèle', '(dans la liste) ses options : favori, projet, statut…'],
   ['Scène, un doigt', 'Déplacer, monter, tourner ou agrandir le modèle choisi']
 ];
@@ -297,12 +305,16 @@ function aideRaccourcis() {
     d.appendChild(t);
     return d;
   };
-  feuilleSc('Gestes et raccourcis', c => {
+  // sur la page 3D : la feuille au style pro (11-options.js) ; dans Retoucher, une scène, Comparer : leur feuille
+  const mode = R.on || SC.on || CP.on;
+  (mode ? feuilleSc : feuilleM)('Gestes et raccourcis', c => {
     c.appendChild(tab('Au doigt', GESTES));
     c.appendChild(tab('Au clavier (tablette, ordinateur)', RACCOURCIS));
     texteM(
       c,
-      'Les boutons à droite de la vue : ⌖ recentrer · 🧭 vues · ⏯ animation · 🔄 tourner tout seul · ⚙ affichage.'
+      mode
+        ? 'Les boutons à droite de la vue : recentrer, vues, animation, tourner tout seul, affichage.'
+        : 'Sur la vue : les flèches (modèle précédent, suivant), Photo, ⋯ (tous les outils), Recentrer, Pause, Plein écran ; la poignée en bas de la vue l’agrandit.'
     );
   });
 }
@@ -314,6 +326,8 @@ function echap() {
   if (ouvert('#phmenu')) return fermerPhoto();
   if (ouvert('#plus')) return fermerPlus();
   if (ouvert('#liste')) return fermerListe();
+  // la recherche de la page 3D (12-page3d.js)
+  if (P3.cherche && !accOuvert() && !R.on && !SC.on && !CP.on) return fermerRecherche3();
   // l'accueil : le menu du tri, puis d'une page de l'accueil à l'accueil, puis on le ferme
   if (ouvert('#accueil')) {
     if ($('#atrimenu')) return fermerTri();
@@ -417,7 +431,7 @@ document.addEventListener('keydown', e => {
   switch (k) {
     case 'm':
     case 'M':
-      return (ouvrirListe(), e.preventDefault());
+      return (ouvrirRecherche3(), e.preventDefault());
     case 'PageUp':
       return (voisin(-1), e.preventDefault());
     case 'PageDown':
