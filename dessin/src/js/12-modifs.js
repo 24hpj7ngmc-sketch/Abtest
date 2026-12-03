@@ -242,7 +242,10 @@ function carteModif(o) {
   // ce qui a été fait, puis quand (sur deux lignes : la carte est étroite)
   const m = cree('span', 'acmeta acmod');
   m.appendChild(cree('span', 'ail', MODIF_TYPES[o.type]));
-  if (o.q) m.appendChild(cree('span', 'aqd', quandModif(o.q)));
+  const l2 = cree('span', 'aqd');
+  l2.appendChild(iconesParcours(parcoursDe(o.e || o)));
+  if (o.q) l2.appendChild(cree('span', '', quandModif(o.q)));
+  m.appendChild(l2);
   b.appendChild(m);
   appuiLong(b, () => optionsModif(o));
   const op = btnAcc('aopt', () => optionsModif(o), ico('points'));
@@ -270,6 +273,7 @@ function remplirModifsAcc() {
     tx.appendChild(nm);
     tx.appendChild(cree('span', 'ameta', texteModif(o)));
     b.appendChild(tx);
+    b.appendChild(colOrigine(o.e || o));
     appuiLong(b, () => optionsModif(o));
     const op = btnAcc('aopt', () => optionsModif(o), ico('points'));
     op.setAttribute('aria-label', 'Options de ' + o.n);

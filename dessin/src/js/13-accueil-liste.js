@@ -1,7 +1,7 @@
 // La liste « Mes modèles » de l'accueil (#apm, maquette « Accueil-pro-3 » de Frédéric, le 03/12), façon gestionnaire de fichiers :
 // « ‹ Accueil », le fil « Abtest › Île céleste » (ou le nom de la collection) et le nombre d'éléments ; la recherche, le tri (Nom, Récents,
 // Statut) et la bascule liste / vignettes (la liste au départ : LST.vueA, gardée dans « atelier.liste ») ; les filtres (Tout, Favoris,
-// Récents, Mes créations, statuts) ; la liste d'un projet (« p:<id> ») : ses modèles, dessins et scènes ; l'en-tête du tableau (NOM, STATUT) ;
+// Récents, Mes créations, statuts, origines) ; la liste d'un projet (« p:<id> ») : ses modèles, dessins et scènes ; l'en-tête du tableau (NOM, ORIGINE, STATUT) ;
 // puis une ligne par modèle : sa vignette,
 // son nom, son type (le groupe du catalogue) et ses triangles (VIGS_DEPOT), la pastille de son statut, ⋯ (ou l'appui long) pour ses options.
 // Pas de colonne « Modifié » : on ne connaît pas la vraie date de modification d'un modèle (la date d'une vignette n'est pas la sienne).
@@ -88,7 +88,7 @@ function squeletteListeAcc() {
   f.setAttribute('aria-label', 'Filtres');
   const tete = cree('div', 'atable');
   tete.setAttribute('aria-hidden', 'true');
-  tete.append(cree('span', '', 'Nom'), cree('span', '', 'Statut'));
+  tete.append(cree('span', '', 'Nom'), cree('span', 'aorcol', 'Origine'), cree('span', '', 'Statut'));
   colle.append(outils, f, tete);
   const corps = cree('div', 'alignes');
   corps.id = 'alignes';
@@ -115,13 +115,15 @@ function remplirChipsAcc() {
     const n = Object.values(RG.statut).filter(v => v === s).length;
     if (n) L.push(['s:' + s, nom, n, null, coul]);
   }
+  // les trois origines (12-origine.js), chacune avec son icône de sa couleur
+  for (const o in ORIGINES) L.push(['o:' + o, ORIGINES[o].nom, 0, ORIGINES[o].ic, null, ORIGINES[o].coul]);
   // la liste d'un projet : pas de filtres (le projet est lui-même le filtre)
   f.hidden = ACC.filtre.startsWith('p:');
   if (f.hidden) return;
   if (!L.some(q => q[0] === ACC.filtre)) ACC.filtre = 'tout';
-  for (const [id, nom, n, ic, coul] of L) {
+  for (const [id, nom, n, ic, coul, cic] of L) {
     const b = btnAcc(
-      ACC.filtre === id ? 'actif' : '',
+      (ACC.filtre === id ? 'actif' : '') + (cic ? ' achipo' : ''),
       () => {
         ACC.filtre = id;
         remplirLignesAcc();
@@ -132,6 +134,7 @@ function remplirChipsAcc() {
       n ? cree('span', 'anbp', String(n)) : null
     );
     if (coul) b.style.setProperty('--st', coul);
+    if (cic) b.style.setProperty('--ori', cic);
     b.dataset.f = id;
     b.setAttribute('aria-pressed', ACC.filtre === id ? 'true' : 'false');
     f.appendChild(b);
@@ -150,6 +153,7 @@ function nomFiltre(f) {
   if (f === 'miens') return 'Mes créations';
   if (f.startsWith('s:')) return (STATUTS.find(x => x[0] === f.slice(2)) || [0, 'Statut'])[1];
   if (f.startsWith('p:')) return (projetDe(f.slice(2)) || { nom: 'Projet' }).nom;
+  if (f.startsWith('o:')) return (ORIGINES[f.slice(2)] || { nom: 'Origine' }).nom;
   return PAGES_NOM[PAGE];
 }
 // les modèles du filtre, sans ceux supprimés (ou disparus) de cette île, cherchés puis triés
@@ -167,6 +171,18 @@ function entreesAcc() {
   else if (f.startsWith('p:')) {
     const p = projetDe(f.slice(2));
     L = p ? p.m.map(entreeProjet).filter(Boolean) : [];
+  } else if (f.startsWith('o:')) {
+    // par origine : les modèles de l'île dont le parcours passe par elle ; « Dans l'appli » : aussi les dessins de Planche et les scènes
+    // de l'île ; « À la main » : aussi les dessins envoyés
+    const o = f.slice(2);
+    L = TOUS.map(entreeDe);
+    if (o === 'app')
+      L = L.concat(
+        (PL.items || []).map(d => entreeProjet('d:' + d.id)),
+        scenesIci().map(s => entreeProjet('s:' + s.id))
+      );
+    if (o === 'main') L = L.concat((IMAGES_DEPOT || []).map(p => ({ r: 'i:' + p, p, n: nomDessin(p) })));
+    L = L.filter(e => e && parcoursDe(e).some(x => x.o === o));
   }
   L = L.filter(e => !(e.ici && e.it !== undefined && (!e.it || estSupprime(e.it))));
   const q = sansAccent(ACC.q).trim();
@@ -269,6 +285,7 @@ function ligneModeleAcc(e) {
   if (v && v[0]) meta.push(nb(v[0]) + ' triangles');
   tx.appendChild(cree('span', 'ameta', meta.join(' · ')));
   b.appendChild(tx);
+  b.appendChild(colOrigine(e));
   const st = cree('span', 'acst');
   const p = pastille(RG.statut[e.r]);
   if (p) st.appendChild(p);
@@ -301,7 +318,7 @@ function ligneSceneAcc(s) {
         (ici ? '' : ' · ' + (PAGES_NOM[pg] || pg))
     )
   );
-  b.append(tx, cree('span', 'acst'));
+  b.append(tx, colOrigine({ s }), cree('span', 'acst'));
   appuiLong(b, () => optionsChose('s:' + s.id, s.nom));
   const o = btnAcc('aopt', () => optionsChose('s:' + s.id, s.nom), ico('points'));
   o.setAttribute('aria-label', 'Options de ' + s.nom);
@@ -320,15 +337,22 @@ function ligneDessinPlancheAcc(e) {
   nm.appendChild(cree('b', '', e.n));
   tx.appendChild(nm);
   tx.appendChild(cree('span', 'ameta', 'Dessin 2D' + (e.d ? '' : ' · pas sur ce téléphone')));
-  b.append(tx, cree('span', 'acst'));
+  b.append(tx, colOrigine(e), cree('span', 'acst'));
   appuiLong(b, () => optionsChose(e.r, e.n));
   const o = btnAcc('aopt', () => optionsChose(e.r, e.n), ico('points'));
   o.setAttribute('aria-label', 'Options de ' + e.n);
   l.append(b, o);
   return l;
 }
-// la ligne d'une chose de la liste : un dessin de Planche, une scène, un modèle
-const ligneListe = e => (e.d !== undefined ? ligneDessinPlancheAcc(e) : e.s ? ligneSceneAcc(e.s) : ligneModeleAcc(e));
+// la colonne ORIGINE : l'icône de l'origine (et son mot, en paysage : le style le montre)
+function colOrigine(e) {
+  const c = cree('span', 'acor');
+  c.appendChild(marqueOrigine(origineDe(e), true));
+  return c;
+}
+// la ligne d'une chose de la liste : un dessin de Planche, une scène, un dessin envoyé, un modèle
+const ligneListe = e =>
+  e.d !== undefined ? ligneDessinPlancheAcc(e) : e.s ? ligneSceneAcc(e.s) : e.p ? ligneDessinAcc(e.p) : ligneModeleAcc(e);
 // une chose d'un projet : un modèle (deRef), un dessin de Planche ({ r, n, d }) ou une scène ({ r, n, s }) ; null si la scène n'existe plus
 function entreeProjet(r) {
   if (r.includes('|')) return deRef(r);
@@ -356,8 +380,8 @@ function ligneDessinAcc(p) {
   const nm = cree('span', 'anm');
   nm.appendChild(cree('b', '', nomDessin(p)));
   tx.appendChild(nm);
-  tx.appendChild(cree('span', 'ameta', 'Dessin · ' + p.split('/').slice(-2, -1)[0]));
-  a.append(tx, cree('span', 'acst'));
+  tx.appendChild(cree('span', 'ameta', 'Dessin envoyé · ' + p.split('/').slice(-2, -1)[0]));
+  a.append(tx, colOrigine({ p }), cree('span', 'acst'));
   l.append(a, cree('span', 'aopt vide'));
   return l;
 }

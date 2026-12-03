@@ -515,3 +515,42 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 @keyframes tourne{to{transform:rotate(360deg)}}
 @keyframes apparait{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#voyage{animation:none}#voyage span::before,#charge span:last-child::before{animation:none}}
+/* d'où vient chaque chose (03/12) : À la main (sable), Dans l'appli (cyan), Claude (violet) ; la couleur est dans --ori */
+.aori{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.aori .ico{flex:none;width:16px;height:16px;color:var(--ori)}
+.aori .aorimot{font-size:12.5px;color:var(--a-tx2,#9aa1ad);overflow:hidden;text-overflow:ellipsis}
+/* la colonne ORIGINE de la liste : l'icône seule en portrait étroit, l'icône et le mot dès 600 px (paysage, tablette) */
+#accueil .alig .acor{flex:none;width:22px;display:flex;align-items:center;justify-content:center}
+#accueil .alig .acor .aorimot{display:none}
+#accueil .alig .acst{width:92px;justify-content:flex-start}
+#accueil .atable{gap:12px}
+#accueil .atable span:last-child{width:92px;margin-right:48px}
+#accueil .atable .aorcol{flex:none;width:22px;display:flex;justify-content:flex-end;white-space:nowrap}
+@media (max-width:430px){#accueil .atable{gap:10px}#accueil .alig .acst{width:86px}#accueil .atable span:last-child{width:86px}}
+@media (min-width:600px){
+  #accueil .alig .acor{width:104px;justify-content:flex-start}
+  #accueil .alig .acor .aorimot{display:inline}
+  #accueil .atable .aorcol{width:104px;justify-content:flex-start}
+  #accueil .alig .acst,#accueil .atable span:last-child{width:100px}
+}
+/* en vignettes : l'origine en petit badge sur l'image, en haut à gauche */
+#accueil .alignes.grille .acor{position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:8px;background:rgba(14,16,20,.72);justify-content:center}
+#accueil .alignes.grille .acor .aorimot{display:none}
+#accueil .alignes.grille .acst{width:auto}
+/* le filtre par origine : l'icône de sa couleur */
+#accueil .achips button.achipo .ico{color:var(--ori)}
+/* le parcours : chaque pas (icône de sa couleur, texte), séparés par → */
+.aparcours{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13.5px;color:#e7e9ec}
+.aparcours .apas{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px 0 8px;border-radius:14px;background:color-mix(in srgb,var(--ori) 12%,transparent);border:1px solid color-mix(in srgb,var(--ori) 35%,transparent)}
+.aparcours .apas .ico{flex:none;width:16px;height:16px;color:var(--ori)}
+.aparcours .afl{color:#6b7280}
+.aparcours.mmparcours{padding:6px 2px 8px;margin-bottom:2px;border-bottom:1px solid var(--bord)}
+.aparcours.mmparcours::before{content:'D’où il vient';width:100%;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#8b93a1}
+/* le parcours en icônes seules (cartes de Reprendre) */
+.aparcico{display:inline-flex;align-items:center;gap:2px;vertical-align:middle}
+.aparcico .apas{display:inline-flex}
+.aparcico .apas .ico{width:14px;height:14px;color:var(--ori)}
+.aparcico .afl{font-size:11px;color:#6b7280;margin:0 1px}
+#accueil .acmeta .aqd{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#accueil .acmeta .aparcico .apas .ico{width:14px;height:14px}
+#accueil .acmeta .aqd>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}

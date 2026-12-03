@@ -639,3 +639,5 @@ MODELS['requin.eau.lisse'].cel = true;
 // son nom court dans « Comparer » ; il est la suite du requin d'origine (Comparer montre le chemin de l'un à l'autre)
 MODELS['requin.eau.lisse'].court = 'Requin lissé';
 MODELS['requin.eau.lisse'].depuis = 'requin.eau';
+// d'où il vient (LISEZMOI § 2) : dessiné à la main par le dessinateur, puis fait en 3D par Claude
+MODELS['requin.eau.lisse'].origine = { de: 'main', dessin: 'divers/requin-eau-croquis.jpg' };

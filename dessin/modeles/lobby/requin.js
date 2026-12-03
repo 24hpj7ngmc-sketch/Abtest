@@ -652,4 +652,6 @@
   MODELS['requin.eau'].nom = 'Requin, type eau (essai)';
   // son nom court dans « Comparer »
   MODELS['requin.eau'].court = 'Requin';
+  // d'où il vient (LISEZMOI § 2) : dessiné à la main par le dessinateur, puis fait en 3D par Claude
+  MODELS['requin.eau'].origine = { de: 'main', dessin: 'divers/requin-eau-croquis.jpg' };
 }

@@ -1925,6 +1925,8 @@
   MODELS['dragon.feu'].dessins = ['divers/dragon-feu-croquis.png'];
   // son nom court dans « Comparer » ; la tête 2 est sa suite (Comparer montre le chemin de l'une à l'autre)
   MODELS['dragon.feu'].court = 'Dragon tête 1';
+  // d'où il vient (LISEZMOI § 2) : dessiné à la main par le dessinateur, puis fait en 3D par Claude
+  MODELS['dragon.feu'].origine = { de: 'main', dessin: 'divers/dragon-feu-croquis.png' };
 
   // ===== dragon.feu.v2 : le même dragon avec la tête de son dessin du 02/12 (« je voudrais une version… pour la tête »)
   MODELS['dragon.feu.v2'] = () => ({
@@ -1937,6 +1939,8 @@
   MODELS['dragon.feu.v2'].cel = true;
   MODELS['dragon.feu.v2'].court = 'Dragon tête 2';
   MODELS['dragon.feu.v2'].depuis = 'dragon.feu';
+  // d'où il vient (LISEZMOI § 2) : dessiné à la main par le dessinateur, puis fait en 3D par Claude
+  MODELS['dragon.feu.v2'].origine = { de: 'main', dessin: 'divers/dragon-feu-tete2-profil.jpg' };
   MODELS['dragon.feu.v2'].dessins = [
     'divers/dragon-feu-tete2-profil.jpg',
     'divers/dragon-feu-tete2-face.jpg',
@@ -1993,4 +1997,6 @@
   // les ombres un peu moins bleues que sur le dragon seul (l'île est grande, vue de loin)
   MODELS['dragon.feu.vol'].cel = { ombre: [0.62, 0.64, 0.76] };
   MODELS['dragon.feu.vol'].dessins = ['divers/dragon-feu-tete2-profil.jpg', 'divers/dragon-feu-croquis.png'];
+  // d'où il vient (LISEZMOI § 2) : dessiné à la main par le dessinateur, puis fait en 3D par Claude
+  MODELS['dragon.feu.vol'].origine = { de: 'main', dessin: 'divers/dragon-feu-tete2-profil.jpg' };
 }

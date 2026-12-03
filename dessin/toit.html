@@ -530,6 +530,45 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 @keyframes tourne{to{transform:rotate(360deg)}}
 @keyframes apparait{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#voyage{animation:none}#voyage span::before,#charge span:last-child::before{animation:none}}
+/* d'où vient chaque chose (03/12) : À la main (sable), Dans l'appli (cyan), Claude (violet) ; la couleur est dans --ori */
+.aori{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.aori .ico{flex:none;width:16px;height:16px;color:var(--ori)}
+.aori .aorimot{font-size:12.5px;color:var(--a-tx2,#9aa1ad);overflow:hidden;text-overflow:ellipsis}
+/* la colonne ORIGINE de la liste : l'icône seule en portrait étroit, l'icône et le mot dès 600 px (paysage, tablette) */
+#accueil .alig .acor{flex:none;width:22px;display:flex;align-items:center;justify-content:center}
+#accueil .alig .acor .aorimot{display:none}
+#accueil .alig .acst{width:92px;justify-content:flex-start}
+#accueil .atable{gap:12px}
+#accueil .atable span:last-child{width:92px;margin-right:48px}
+#accueil .atable .aorcol{flex:none;width:22px;display:flex;justify-content:flex-end;white-space:nowrap}
+@media (max-width:430px){#accueil .atable{gap:10px}#accueil .alig .acst{width:86px}#accueil .atable span:last-child{width:86px}}
+@media (min-width:600px){
+  #accueil .alig .acor{width:104px;justify-content:flex-start}
+  #accueil .alig .acor .aorimot{display:inline}
+  #accueil .atable .aorcol{width:104px;justify-content:flex-start}
+  #accueil .alig .acst,#accueil .atable span:last-child{width:100px}
+}
+/* en vignettes : l'origine en petit badge sur l'image, en haut à gauche */
+#accueil .alignes.grille .acor{position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:8px;background:rgba(14,16,20,.72);justify-content:center}
+#accueil .alignes.grille .acor .aorimot{display:none}
+#accueil .alignes.grille .acst{width:auto}
+/* le filtre par origine : l'icône de sa couleur */
+#accueil .achips button.achipo .ico{color:var(--ori)}
+/* le parcours : chaque pas (icône de sa couleur, texte), séparés par → */
+.aparcours{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13.5px;color:#e7e9ec}
+.aparcours .apas{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px 0 8px;border-radius:14px;background:color-mix(in srgb,var(--ori) 12%,transparent);border:1px solid color-mix(in srgb,var(--ori) 35%,transparent)}
+.aparcours .apas .ico{flex:none;width:16px;height:16px;color:var(--ori)}
+.aparcours .afl{color:#6b7280}
+.aparcours.mmparcours{padding:6px 2px 8px;margin-bottom:2px;border-bottom:1px solid var(--bord)}
+.aparcours.mmparcours::before{content:'D’où il vient';width:100%;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#8b93a1}
+/* le parcours en icônes seules (cartes de Reprendre) */
+.aparcico{display:inline-flex;align-items:center;gap:2px;vertical-align:middle}
+.aparcico .apas{display:inline-flex}
+.aparcico .apas .ico{width:14px;height:14px;color:var(--ori)}
+.aparcico .afl{font-size:11px;color:#6b7280;margin:0 1px}
+#accueil .acmeta .aqd{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#accueil .acmeta .aparcico .apas .ico{width:14px;height:14px}
+#accueil .acmeta .aqd>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -7649,6 +7688,8 @@ return p;
 };
 function ouvrirOptions(it) {
 feuilleM(it.n, c => {
+// d'où il vient : son parcours (12-origine.js)
+c.appendChild(blocParcours(parcoursModele(it), 'mmparcours'));
 const fav = estFav(it);
 c.appendChild(
 bouton(fav ? '★ Retirer des favoris' : '⭐ Ajouter aux favoris', fav, () => {
@@ -9385,7 +9426,10 @@ b.appendChild(cree('b', '', o.n));
 // ce qui a été fait, puis quand (sur deux lignes : la carte est étroite)
 const m = cree('span', 'acmeta acmod');
 m.appendChild(cree('span', 'ail', MODIF_TYPES[o.type]));
-if (o.q) m.appendChild(cree('span', 'aqd', quandModif(o.q)));
+const l2 = cree('span', 'aqd');
+l2.appendChild(iconesParcours(parcoursDe(o.e || o)));
+if (o.q) l2.appendChild(cree('span', '', quandModif(o.q)));
+m.appendChild(l2);
 b.appendChild(m);
 appuiLong(b, () => optionsModif(o));
 const op = btnAcc('aopt', () => optionsModif(o), ico('points'));
@@ -9413,6 +9457,7 @@ nm.appendChild(cree('b', '', o.n));
 tx.appendChild(nm);
 tx.appendChild(cree('span', 'ameta', texteModif(o)));
 b.appendChild(tx);
+b.appendChild(colOrigine(o.e || o));
 appuiLong(b, () => optionsModif(o));
 const op = btnAcc('aopt', () => optionsModif(o), ico('points'));
 op.setAttribute('aria-label', 'Options de ' + o.n);
@@ -9628,6 +9673,96 @@ sauverOrdre();
 });
 c.appendChild(box);
 }
+// D'où vient chaque chose (demandé par Frédéric le 03/12 : « des moyens de différencier : ce qui est fait à la main puis envoyé à l'app,
+// fait dans l'app, généré par Claude »). Trois origines, chacune avec une icône au trait, un mot et une couleur (pas celles des statuts) :
+// À la main (sable : dessiné sur papier ou ailleurs, puis envoyé), Dans l'appli (cyan : dessiné dans Planche, retouché, scène composée),
+// Claude (violet : écrit en code par un Claude : les modèles du jeu, les propositions de dessin/modeles/, les Suggestions de Claude).
+// Une chose a un parcours, dans l'ordre : « À la main → Claude → Retouché », « Dans l'appli (Planche) → Claude »…
+// Pour un modèle : le champ MODELS['clé'].origine = { de: 'main' | 'app' | 'claude', dessin: 'divers/….jpg' } (le dessin d'origine, chemin
+// dans dessin/images/ comme .dessins), sur une seule ligne, écrit par le Claude qui fait le modèle (LISEZMOI § 2) ; sinon, déduit : une
+// proposition liée à un dessin (MODELS['clé'].dessins) = À la main → Claude ; un modèle du jeu, une Suggestion, une proposition sans dessin
+// = Claude. Une retouche enregistrée (sur ce téléphone ou envoyée) ajoute « → Retouché ».
+// Un dessin de Planche, une scène = Dans l'appli ; un dessin envoyé (dessin/images/) = À la main.
+const ORIGINES = {
+main: { nom: 'À la main', coul: '#e0a96d', ic: 'main' },
+app: { nom: 'Dans l’appli', coul: '#38bdf8', ic: 'crayon' },
+claude: { nom: 'Claude', coul: '#a78bfa', ic: 'etincelle' }
+};
+// un pas du parcours : { o (l'origine), t (le texte montré) }
+const pas = (o, t) => ({ o, t: t || ORIGINES[o].nom });
+// le parcours d'un modèle de cette île
+function parcoursModele(it) {
+let k = '';
+try {
+k = cleModele(it, { sel: {} });
+} catch (_) {}
+const f = (k && MODELS[k]) || {};
+const o = f.origine && ORIGINES[f.origine.de] ? f.origine.de : '';
+const L = [];
+if (o === 'main') L.push(pas('main'), pas('claude'));
+else if (o === 'app') L.push(pas('app', 'Dans l’appli (Planche)'), pas('claude'));
+else if (o === 'claude') L.push(pas('claude'));
+else if (estPropo(it) && Array.isArray(f.dessins) && f.dessins.length) L.push(pas('main'), pas('claude'));
+else L.push(pas('claude'));
+if (k && estRetouche(k)) L.push(pas('app', 'Retouché'));
+return L;
+}
+// une retouche enregistrée de ce modèle (sur ce téléphone, ou envoyée et publiée)
+function estRetouche(k) {
+const vide = t => !t || !Object.values(t.variantes || {}).some(v => !videR(v));
+return !vide(RET.local[k]) || !vide(RET.depot[k]);
+}
+// le parcours d'une chose de la liste ou de « Reprendre » : un modèle (de cette île ; d'une autre île : Claude), un dessin de Planche,
+// une scène, un dessin envoyé
+function parcoursDe(e) {
+if (e.d !== undefined) return [pas('app', 'Dans l’appli (Planche)')];
+if (e.s) return [pas('app', 'Dans l’appli (scène)')];
+if (e.p) return [pas('main')];
+if (e.it) return parcoursModele(e.it);
+return [pas('claude')];
+}
+// l'origine d'une chose : le premier pas de son parcours
+const origineDe = e => parcoursDe(e)[0].o;
+// une origine en petit : son icône (et son mot, si mot) de sa couleur
+function marqueOrigine(o, mot, cls) {
+const d = ORIGINES[o],
+s = cree('span', 'aori ' + (cls || ''));
+s.style.setProperty('--ori', d.coul);
+s.dataset.o = o;
+s.appendChild(ico(d.ic));
+if (mot) s.appendChild(cree('span', 'aorimot', d.nom));
+s.title = d.nom;
+return s;
+}
+// le parcours en entier : chaque pas avec son icône et son texte, séparés par →
+function blocParcours(L, cls) {
+const b = cree('div', 'aparcours ' + (cls || ''));
+b.setAttribute('aria-label', 'Parcours : ' + L.map(x => x.t).join(', puis '));
+L.forEach((x, i) => {
+if (i) b.appendChild(cree('span', 'afl', '→'));
+const s = cree('span', 'apas');
+s.style.setProperty('--ori', ORIGINES[x.o].coul);
+s.dataset.o = x.o;
+s.appendChild(ico(ORIGINES[x.o].ic));
+s.appendChild(cree('span', '', x.t));
+b.appendChild(s);
+});
+return b;
+}
+// le parcours en icônes seules (les cartes de « Reprendre »)
+function iconesParcours(L) {
+const b = cree('span', 'aparcico');
+b.setAttribute('aria-label', 'Parcours : ' + L.map(x => x.t).join(' → '));
+L.forEach((x, i) => {
+if (i) b.appendChild(cree('span', 'afl', '›'));
+const s = cree('span', 'apas');
+s.style.setProperty('--ori', ORIGINES[x.o].coul);
+s.appendChild(ico(ORIGINES[x.o].ic));
+s.title = x.t;
+b.appendChild(s);
+});
+return b;
+}
 // Le panneau « Plus » (monte du bas) : en haut, les modes (🎬 scène, ⇆ comparer, 🛠 retoucher, ✏︎ dessiner) et « ajouter à la scène » ;
 // puis recentrer, retoucher le modèle (12-retouche.js), animation, repère, emprise, infos, dessiner (Planche), envoyer un dessin, comment ça marche.
 // LIEN_DESSIN est aussi recopié dans Planche (bouton « Envoyer à Frédéric ») par fabriquer.py : garder cette ligne telle quelle.
@@ -9639,6 +9774,8 @@ function sens(it){return it.t==='bat'?'porte et façade côté +Z':(it.az===205|
 function majPlus(){
 const c=$('#pcorps');if(!c||$('#plus').hidden||!S.it)return;
 const st=c.scrollTop;c.innerHTML='';const it=S.it;
+// d'où vient ce modèle : son parcours (12-origine.js)
+c.appendChild(blocParcours(parcoursModele(it),'mmparcours'));
 // les modes, en grandes tuiles
 const md=cree('div','modes');
 const tuileM=(t,s,fn,id)=>{const b=bouton('',false,fn);b.appendChild(cree('b','',t));b.appendChild(cree('span','',s));if(id)b.id=id;md.appendChild(b);};
@@ -11527,7 +11664,7 @@ majRail();
 // La liste « Mes modèles » de l'accueil (#apm, maquette « Accueil-pro-3 » de Frédéric, le 03/12), façon gestionnaire de fichiers :
 // « ‹ Accueil », le fil « Abtest › Île céleste » (ou le nom de la collection) et le nombre d'éléments ; la recherche, le tri (Nom, Récents,
 // Statut) et la bascule liste / vignettes (la liste au départ : LST.vueA, gardée dans « atelier.liste ») ; les filtres (Tout, Favoris,
-// Récents, Mes créations, statuts) ; la liste d'un projet (« p:<id> ») : ses modèles, dessins et scènes ; l'en-tête du tableau (NOM, STATUT) ;
+// Récents, Mes créations, statuts, origines) ; la liste d'un projet (« p:<id> ») : ses modèles, dessins et scènes ; l'en-tête du tableau (NOM, ORIGINE, STATUT) ;
 // puis une ligne par modèle : sa vignette,
 // son nom, son type (le groupe du catalogue) et ses triangles (VIGS_DEPOT), la pastille de son statut, ⋯ (ou l'appui long) pour ses options.
 // Pas de colonne « Modifié » : on ne connaît pas la vraie date de modification d'un modèle (la date d'une vignette n'est pas la sienne).
@@ -11614,7 +11751,7 @@ f.setAttribute('role', 'group');
 f.setAttribute('aria-label', 'Filtres');
 const tete = cree('div', 'atable');
 tete.setAttribute('aria-hidden', 'true');
-tete.append(cree('span', '', 'Nom'), cree('span', '', 'Statut'));
+tete.append(cree('span', '', 'Nom'), cree('span', 'aorcol', 'Origine'), cree('span', '', 'Statut'));
 colle.append(outils, f, tete);
 const corps = cree('div', 'alignes');
 corps.id = 'alignes';
@@ -11641,13 +11778,15 @@ for (const [s, nom, coul] of STATUTS) {
 const n = Object.values(RG.statut).filter(v => v === s).length;
 if (n) L.push(['s:' + s, nom, n, null, coul]);
 }
+// les trois origines (12-origine.js), chacune avec son icône de sa couleur
+for (const o in ORIGINES) L.push(['o:' + o, ORIGINES[o].nom, 0, ORIGINES[o].ic, null, ORIGINES[o].coul]);
 // la liste d'un projet : pas de filtres (le projet est lui-même le filtre)
 f.hidden = ACC.filtre.startsWith('p:');
 if (f.hidden) return;
 if (!L.some(q => q[0] === ACC.filtre)) ACC.filtre = 'tout';
-for (const [id, nom, n, ic, coul] of L) {
+for (const [id, nom, n, ic, coul, cic] of L) {
 const b = btnAcc(
-ACC.filtre === id ? 'actif' : '',
+(ACC.filtre === id ? 'actif' : '') + (cic ? ' achipo' : ''),
 () => {
 ACC.filtre = id;
 remplirLignesAcc();
@@ -11658,6 +11797,7 @@ cree('span', '', nom),
 n ? cree('span', 'anbp', String(n)) : null
 );
 if (coul) b.style.setProperty('--st', coul);
+if (cic) b.style.setProperty('--ori', cic);
 b.dataset.f = id;
 b.setAttribute('aria-pressed', ACC.filtre === id ? 'true' : 'false');
 f.appendChild(b);
@@ -11676,6 +11816,7 @@ if (f === 'recents') return 'Récents';
 if (f === 'miens') return 'Mes créations';
 if (f.startsWith('s:')) return (STATUTS.find(x => x[0] === f.slice(2)) || [0, 'Statut'])[1];
 if (f.startsWith('p:')) return (projetDe(f.slice(2)) || { nom: 'Projet' }).nom;
+if (f.startsWith('o:')) return (ORIGINES[f.slice(2)] || { nom: 'Origine' }).nom;
 return PAGES_NOM[PAGE];
 }
 // les modèles du filtre, sans ceux supprimés (ou disparus) de cette île, cherchés puis triés
@@ -11693,6 +11834,18 @@ L = Object.keys(RG.statut)
 else if (f.startsWith('p:')) {
 const p = projetDe(f.slice(2));
 L = p ? p.m.map(entreeProjet).filter(Boolean) : [];
+} else if (f.startsWith('o:')) {
+// par origine : les modèles de l'île dont le parcours passe par elle ; « Dans l'appli » : aussi les dessins de Planche et les scènes
+// de l'île ; « À la main » : aussi les dessins envoyés
+const o = f.slice(2);
+L = TOUS.map(entreeDe);
+if (o === 'app')
+L = L.concat(
+(PL.items || []).map(d => entreeProjet('d:' + d.id)),
+scenesIci().map(s => entreeProjet('s:' + s.id))
+);
+if (o === 'main') L = L.concat((IMAGES_DEPOT || []).map(p => ({ r: 'i:' + p, p, n: nomDessin(p) })));
+L = L.filter(e => e && parcoursDe(e).some(x => x.o === o));
 }
 L = L.filter(e => !(e.ici && e.it !== undefined && (!e.it || estSupprime(e.it))));
 const q = sansAccent(ACC.q).trim();
@@ -11795,6 +11948,7 @@ const meta = [e.ici ? typeDe(it.groupe) : PAGES_NOM[e.page] || e.page];
 if (v && v[0]) meta.push(nb(v[0]) + ' triangles');
 tx.appendChild(cree('span', 'ameta', meta.join(' · ')));
 b.appendChild(tx);
+b.appendChild(colOrigine(e));
 const st = cree('span', 'acst');
 const p = pastille(RG.statut[e.r]);
 if (p) st.appendChild(p);
@@ -11827,7 +11981,7 @@ s.items.length +
 (ici ? '' : ' · ' + (PAGES_NOM[pg] || pg))
 )
 );
-b.append(tx, cree('span', 'acst'));
+b.append(tx, colOrigine({ s }), cree('span', 'acst'));
 appuiLong(b, () => optionsChose('s:' + s.id, s.nom));
 const o = btnAcc('aopt', () => optionsChose('s:' + s.id, s.nom), ico('points'));
 o.setAttribute('aria-label', 'Options de ' + s.nom);
@@ -11846,15 +12000,22 @@ const nm = cree('span', 'anm');
 nm.appendChild(cree('b', '', e.n));
 tx.appendChild(nm);
 tx.appendChild(cree('span', 'ameta', 'Dessin 2D' + (e.d ? '' : ' · pas sur ce téléphone')));
-b.append(tx, cree('span', 'acst'));
+b.append(tx, colOrigine(e), cree('span', 'acst'));
 appuiLong(b, () => optionsChose(e.r, e.n));
 const o = btnAcc('aopt', () => optionsChose(e.r, e.n), ico('points'));
 o.setAttribute('aria-label', 'Options de ' + e.n);
 l.append(b, o);
 return l;
 }
-// la ligne d'une chose de la liste : un dessin de Planche, une scène, un modèle
-const ligneListe = e => (e.d !== undefined ? ligneDessinPlancheAcc(e) : e.s ? ligneSceneAcc(e.s) : ligneModeleAcc(e));
+// la colonne ORIGINE : l'icône de l'origine (et son mot, en paysage : le style le montre)
+function colOrigine(e) {
+const c = cree('span', 'acor');
+c.appendChild(marqueOrigine(origineDe(e), true));
+return c;
+}
+// la ligne d'une chose de la liste : un dessin de Planche, une scène, un dessin envoyé, un modèle
+const ligneListe = e =>
+e.d !== undefined ? ligneDessinPlancheAcc(e) : e.s ? ligneSceneAcc(e.s) : e.p ? ligneDessinAcc(e.p) : ligneModeleAcc(e);
 // une chose d'un projet : un modèle (deRef), un dessin de Planche ({ r, n, d }) ou une scène ({ r, n, s }) ; null si la scène n'existe plus
 function entreeProjet(r) {
 if (r.includes('|')) return deRef(r);
@@ -11882,8 +12043,8 @@ const tx = cree('span', 'atx');
 const nm = cree('span', 'anm');
 nm.appendChild(cree('b', '', nomDessin(p)));
 tx.appendChild(nm);
-tx.appendChild(cree('span', 'ameta', 'Dessin · ' + p.split('/').slice(-2, -1)[0]));
-a.append(tx, cree('span', 'acst'));
+tx.appendChild(cree('span', 'ameta', 'Dessin envoyé · ' + p.split('/').slice(-2, -1)[0]));
+a.append(tx, colOrigine({ p }), cree('span', 'acst'));
 l.append(a, cree('span', 'aopt vide'));
 return l;
 }

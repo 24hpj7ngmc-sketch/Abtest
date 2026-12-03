@@ -22,6 +22,8 @@ MODELS['requin.six'].exemplaires = 6;
 MODELS['requin.six'].cel = true;
 // le dessin à mettre à côté dans « Comparer »
 MODELS['requin.six'].dessins = ['divers/requin-eau-croquis.jpg'];
+// d'où il vient (LISEZMOI § 2) : dessiné à la main par le dessinateur, puis fait en 3D par Claude
+MODELS['requin.six'].origine = { de: 'main', dessin: 'divers/requin-eau-croquis.jpg' };
 // les couleurs des N° 1 à 6 : null = celles de l'eau ; un nom = une palette des éléments du jeu (K.EL) ; ou une palette à part
 MODELS['requin.six'].teintes = [
   null,

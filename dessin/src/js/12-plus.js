@@ -9,6 +9,8 @@ function sens(it){return it.t==='bat'?'porte et façade côté +Z':(it.az===205|
 function majPlus(){
   const c=$('#pcorps');if(!c||$('#plus').hidden||!S.it)return;
   const st=c.scrollTop;c.innerHTML='';const it=S.it;
+  // d'où vient ce modèle : son parcours (12-origine.js)
+  c.appendChild(blocParcours(parcoursModele(it),'mmparcours'));
   // les modes, en grandes tuiles
   const md=cree('div','modes');
   const tuileM=(t,s,fn,id)=>{const b=bouton('',false,fn);b.appendChild(cree('b','',t));b.appendChild(cree('span','',s));if(id)b.id=id;md.appendChild(b);};

@@ -72,6 +72,8 @@ const texteM = (c, t) => {
 };
 function ouvrirOptions(it) {
   feuilleM(it.n, c => {
+    // d'où il vient : son parcours (12-origine.js)
+    c.appendChild(blocParcours(parcoursModele(it), 'mmparcours'));
     const fav = estFav(it);
     c.appendChild(
       bouton(fav ? '★ Retirer des favoris' : '⭐ Ajouter aux favoris', fav, () => {
