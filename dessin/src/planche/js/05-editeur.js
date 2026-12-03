@@ -30,7 +30,9 @@ const vFromSize=(s,mx)=>Math.pow(clamp((s-1)/(mx-1),0,1),1/2.2);
 function persistTool(){const o={};E.presets.forEach(p=>{o[p.id]={};PKEYS.forEach(k=>o[p.id][k]=p[k])});LS.set('presets',o);LS.set('eraser',E.eraser);LS.set('fill',E.fill);LS.set('shape',E.shape);LS.set('opts',E.opts)}
 
 function makeLayer(name){const o=cv(D.W,D.H);return{id:uid(),name,canvas:o.c,ctx:o.ctx,opacity:1,visible:true,blend:'source-over',lockAlpha:false,ref:false,dirty:true,asset:null}}
-function showView(v){$('#gal').hidden=v!=='gal';$('#ed').hidden=v!=='ed';if(v==='ed')requestAnimationFrame(resizeStage)}
+// revenir à la galerie oublie le dessin gardé pour un rechargement (sessionStorage « planche.ouvert », 12-enregistrer.js)
+function showView(v){$('#gal').hidden=v!=='gal';$('#ed').hidden=v!=='ed';if(v==='ed')requestAnimationFrame(resizeStage);
+  if(v==='gal')try{sessionStorage.removeItem('planche.ouvert')}catch(e){}}
 function setupDoc(d){
   D=d;CC=cv(D.W,D.H);WK=cv(D.W,D.H);SB=cv(D.W,D.H);
   if(!D.layers.length)D.layers.push(makeLayer('Calque 1'));

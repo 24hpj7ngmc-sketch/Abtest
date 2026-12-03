@@ -594,7 +594,9 @@ const vFromSize=(s,mx)=>Math.pow(clamp((s-1)/(mx-1),0,1),1/2.2);
 function persistTool(){const o={};E.presets.forEach(p=>{o[p.id]={};PKEYS.forEach(k=>o[p.id][k]=p[k])});LS.set('presets',o);LS.set('eraser',E.eraser);LS.set('fill',E.fill);LS.set('shape',E.shape);LS.set('opts',E.opts)}
 
 function makeLayer(name){const o=cv(D.W,D.H);return{id:uid(),name,canvas:o.c,ctx:o.ctx,opacity:1,visible:true,blend:'source-over',lockAlpha:false,ref:false,dirty:true,asset:null}}
-function showView(v){$('#gal').hidden=v!=='gal';$('#ed').hidden=v!=='ed';if(v==='ed')requestAnimationFrame(resizeStage)}
+// revenir à la galerie oublie le dessin gardé pour un rechargement (sessionStorage « planche.ouvert », 12-enregistrer.js)
+function showView(v){$('#gal').hidden=v!=='gal';$('#ed').hidden=v!=='ed';if(v==='ed')requestAnimationFrame(resizeStage);
+  if(v==='gal')try{sessionStorage.removeItem('planche.ouvert')}catch(e){}}
 function setupDoc(d){
   D=d;CC=cv(D.W,D.H);WK=cv(D.W,D.H);SB=cv(D.W,D.H);
   if(!D.layers.length)D.layers.push(makeLayer('Calque 1'));
@@ -1022,6 +1024,7 @@ async function save(opt={}){
     const old=copy?[]:[...D.known].filter(a=>!assetsOf(meta).includes(a));
     if(copy){draftDel(D.id);Object.assign(D.info,{titre:meta.titre,statut:'brouillon'})}
     Object.assign(D,{id,version:meta.version,created:meta.creeLe,auteur:meta.auteur,known:new Set(assetsOf(meta))});
+    try{sessionStorage.setItem('planche.ouvert',id)}catch(e){}
     D.layers.forEach((L,i)=>{L.asset=calques[i].asset;L.dirty=false});
     saving=false;E.unsaved=false;renderState();renderTitle();draftDel(id);for(const a of old)st.del(a);
     if(!opt.silent)toast(copy?'Copie enregistrée — tu travailles maintenant sur la copie.':'Enregistré sur ce téléphone');return true;
@@ -1034,8 +1037,9 @@ async function closeEditor(){
     if(!ch)return;if(ch==='save'){if(!await save())return}else draftDel(D.id)}
   freeDoc();showView('gal');renderGallery()}
 let openTok=0;
+// le dessin ouvert est gardé (sessionStorage « planche.ouvert ») : un rechargement de la page le rouvre (20-demarrage.js)
 async function openDrawing(id){const m=APP.items.find(i=>i.id===id);if(!m)return;const tok=++openTok;
-  if(D)freeDoc();showView('ed');$('#busy').hidden=false;$('#busy').textContent='Ouverture…';
+  if(D)freeDoc();showView('ed');try{sessionStorage.setItem('planche.ouvert',id)}catch(e){}$('#busy').hidden=false;$('#busy').textContent='Ouverture…';
   try{const loaded=await Promise.all(m.calques.map(async c=>({c,bm:await toBitmap(await APP.store.blob(c.asset))})));if(tok!==openTok)return;
     const d={id:m.id,W:m.w,H:m.h,bg:m.fond||null,info:{titre:m.titre,dossier:m.dossier,posture:m.posture,statut:m.statut,note:m.note},layers:[],version:m.version,created:m.creeLe,auteur:m.auteur,known:new Set(assetsOf(m))};D=d;
     for(const{c,bm}of loaded){const L=makeLayer(c.nom);L.ctx.drawImage(bm,0,0);if(bm.close)bm.close();Object.assign(L,{id:c.id,opacity:c.opacite,visible:c.visible,blend:c.fusion,lockAlpha:c.verrou,ref:!!c.ref,asset:c.asset,dirty:false});d.layers.push(L)}
@@ -1155,7 +1159,10 @@ async function boot(){
   APP.kv=await makeKV();
   APP.store=LocalStore(APP.kv);
   renderBadge();protegerStockage();
-  APP.store.subscribe(items=>{APP.err='';APP.items=items.map(normMeta);APP.loaded=true;renderGallery();if(D)refreshOnionList()});
+  // au premier chargement de la liste : le dessin à rouvrir (?d=… depuis l'Atelier, ou celui qui était ouvert avant un rechargement)
+  let rouvrir='';try{const q=new URLSearchParams(location.search);rouvrir=q.get('d')||sessionStorage.getItem('planche.ouvert')||'';if(q.has('d')){q.delete('d');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}catch(e){}
+  APP.store.subscribe(items=>{APP.err='';APP.items=items.map(normMeta);APP.loaded=true;renderGallery();if(D)refreshOnionList();
+    if(rouvrir){const id=rouvrir;rouvrir='';if(APP.items.some(i=>i.id===id))openDrawing(id)}});
   loadPalette();
   // venu du 📷 de l'Atelier : « Dessiner par-dessus »
   const q=new URLSearchParams(location.search);

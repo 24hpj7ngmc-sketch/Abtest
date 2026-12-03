@@ -7919,6 +7919,8 @@ for(const s of S.it.sel||[])p.push(encodeURIComponent(s.id)+'='+encodeURICompone
 try{history.replaceState(null,'','#'+p.join('&'));}catch(_){}
 // on rouvre sur le dernier modèle vu
 try{localStorage.setItem('atelier.dernier',p.join('&'));localStorage.setItem('atelier.dernier.'+PAGE,p.join('&'));}catch(_){}
+// l'écran gardé pour un rechargement (12-ecran.js)
+noterEcranBientot();
 }
 function lireHash(chaine){
 const h=chaine===undefined?location.hash.slice(1):chaine;if(!h)return null;
@@ -8642,6 +8644,65 @@ if (CP.mode !== 'un') arreterAlterne();
 majBarresCp();
 recentrerComparer();
 });
+// L'écran où l'on est, gardé pour le rechargement (demandé par Frédéric le 03/12 : « rafraîchi ≠ page précédente ? BUG! »).
+// À chaque changement d'écran (un toucher, une touche, un défilement, un nouveau modèle) et quand la page se cache ou se recharge,
+// sessionStorage « atelier.ecran.<page> » garde : l'écran (accueil et sa page, son filtre, sa recherche, son tri, l'endroit où l'on avait
+// défilé ; la vue 3D ; la liste plein écran ; la scène ; Comparer ; Retoucher), l'adresse (#m=… : le modèle et ses réglages) et
+// l'angle de la vue. Un rechargement (le bouton du navigateur, « tirer pour rafraîchir », ou le téléphone qui recharge tout seul une
+// page restée longtemps en arrière-plan) rouvre le même écran (13-demarrage.js). sessionStorage est vidé à chaque nouvelle ouverture
+// de l'appli (nouvel onglet, appli relancée depuis l'écran d'accueil du téléphone) : elle s'ouvre alors sur l'accueil, comme avant.
+// Un lien #m=… (une autre adresse que celle gardée) ouvre toujours ce modèle en 3D.
+// une clé par île (« atelier.ecran.index.html »…) : en revenant en arrière d'une île à l'autre, chacune retrouve son écran
+const ECRAN = { cle: 'atelier.ecran.' + PAGE, t: 0, pret: false };
+// ce qu'on voit maintenant
+function ecranCourant() {
+const o = { page: PAGE, h: location.hash, cam: [vue.az, vue.el, vue.d, vue.tx, vue.ty, vue.tz].map(x => Math.round(x * 1e4) / 1e4) };
+if (accOuvert()) {
+const p = $(PAGES_ACC[ACC.page]);
+Object.assign(o, { e: 'accueil', p: ACC.page, f: ACC.filtre, q: ACC.q, tri: ACC.tri, y: p ? Math.round(p.scrollTop) : 0 });
+} else if (!$('#liste').hidden) Object.assign(o, { e: 'liste', q: $('#chercher').value, y: Math.round($('#lcorps').scrollTop) });
+else if (SC.on) Object.assign(o, { e: 'scene', id: SCST.cur });
+else if (CP.on) o.e = 'comparer';
+else if (R.on) o.e = 'retouche';
+else o.e = '3d';
+return o;
+}
+function noterEcran() {
+clearTimeout(ECRAN.t);
+if (!ECRAN.pret) return;
+try {
+sessionStorage.setItem(ECRAN.cle, JSON.stringify(ecranCourant()));
+} catch (_) {}
+}
+// un peu après le geste (l'écran a fini de changer)
+function noterEcranBientot() {
+clearTimeout(ECRAN.t);
+ECRAN.t = setTimeout(noterEcran, 250);
+}
+// l'écran gardé, s'il est pour cette page et pour la même adresse (ou sans adresse : le retour de Planche) ; sinon null
+function lireEcran() {
+let o = null;
+try {
+o = JSON.parse(sessionStorage.getItem(ECRAN.cle) || 'null');
+} catch (_) {}
+if (!o || typeof o !== 'object' || o.page !== PAGE || !o.e) return null;
+if (location.hash && location.hash !== o.h) return null;
+return o;
+}
+// l'angle de la vue gardé (après le recentrage du départ)
+function remettreAngle(o) {
+const c = o && o.cam;
+if (!Array.isArray(c) || c.length !== 6 || !c.every(Number.isFinite)) return;
+[vue.az, vue.el, vue.d, vue.tx, vue.ty, vue.tz] = c;
+markDirty();
+}
+for (const ev of ['click', 'keyup', 'pointerup', 'input', 'change']) document.addEventListener(ev, noterEcranBientot, true);
+document.addEventListener('scroll', noterEcranBientot, true);
+cv.addEventListener('wheel', noterEcranBientot, { passive: true });
+document.addEventListener('visibilitychange', () => {
+if (document.visibilityState === 'hidden') noterEcran();
+});
+window.addEventListener('pagehide', noterEcran);
 // Les icônes au trait de l'accueil et de la liste « Mes modèles » (13-accueil.js, 13-accueil-liste.js), écrites à la main en SVG :
 // pas de bibliothèque, pas de réseau, pas d'émoji. Grille de 24 × 24, trait de la couleur du texte (currentColor).
 // ico('loupe') rend un <svg class="ico"> ; ICO_PLEIN : celles qui se remplissent au lieu d'un trait.
@@ -11545,26 +11606,37 @@ for(const o of courant){o.updateMatrixWorld(true);o.traverse(n=>{if(!n.isMesh||!
 return (h>>>0).toString(36)+'.'+(sceneInfo&&sceneInfo.tris||0);
 }
 taille();
-const h0=lireHash()||lireHash(dernierSauve());
-const premier=h0?h0.it:(TOUS.find(i=>!estSupprime(i))||TOUS[0]);
-// l'accueil : au démarrage de l'appli (une fois par lancement), sauf si l'adresse vise un modèle
-let accueilAuDepart=false;
-try{accueilAuDepart=!lireHash()&&!sessionStorage.getItem('atelier.accueil');sessionStorage.setItem('atelier.accueil','vu');}catch(_){}
 // en arrivant d'une autre île (allerA, 11-liste.js) : ce qu'il faut rouvrir (« liste » : la liste plein écran ; « accueil:<page> » : une page de
 // l'accueil, par exemple « accueil:liste », la liste « Mes modèles » de cette île quand on a touché son projet ; « scene:<id> »)
 let ouvrirDepart='';
 try{ouvrirDepart=sessionStorage.getItem('atelier.ouvrir')||'';sessionStorage.setItem('atelier.ouvrir','');}catch(_){}
+// après un rechargement : l'écran où l'on était (12-ecran.js), avec son modèle (l'adresse gardée) et l'angle de la vue
+const EC=ouvrirDepart?null:lireEcran();
+const h0=lireHash()||(EC&&EC.h?lireHash(EC.h.slice(1)):null)||lireHash(dernierSauve());
+const premier=h0?h0.it:(TOUS.find(i=>!estSupprime(i))||TOUS[0]);
+// l'accueil : à une nouvelle ouverture de l'appli (rien de gardé dans sessionStorage), sauf si l'adresse vise un modèle ; après un
+// rechargement, seulement si l'on y était
+let accueilAuDepart=false;
+try{accueilAuDepart=EC?EC.e==='accueil':!lireHash()&&!sessionStorage.getItem('atelier.accueil');sessionStorage.setItem('atelier.accueil','vu');}catch(_){}
+if(EC&&EC.e==='accueil'){ACC.page=PAGES_ACC[EC.p]?EC.p:'accueil';ACC.filtre=String(EC.f||'tout');ACC.q=String(EC.q||'');ACC.tri=TRIS.some(t=>t[0]===EC.tri)?EC.tri:'nom';}
 if(ouvrirDepart.startsWith('accueil:')){accueilAuDepart=true;ACC.page=ANCIENS_ACC[ouvrirDepart.slice(8)]||ouvrirDepart.slice(8)||'accueil';ACC.filtre='tout';}
 const demarrer=()=>{
 try{afficher(premier,h0?Object.assign({},h0.opts):{recentrer:true,nohash:true});}catch(e){erreurs.push(String(e.message));}
 if(!h0){S.anim=true;}
 taille();recentrerVue();majRail();
+if(EC)remettreAngle(EC);
 if(!$('#accueil').hidden)rafraichirAcc();
 if(ouvrirDepart==='liste')ouvrirListe();
 if(ouvrirDepart.startsWith('scene:')&&scenesIci().some(s=>s.id===ouvrirDepart.slice(6)))entrerScene(ouvrirDepart.slice(6));
+// l'écran d'avant le rechargement
+if(EC&&EC.e==='liste'){$('#chercher').value=String(EC.q||'');ouvrirListe();$('#lcorps').scrollTop=+EC.y||0;}
+else if(EC&&EC.e==='scene'&&scenesIci().some(s=>s.id===EC.id))entrerScene(EC.id);
+else if(EC&&EC.e==='comparer')entrerComparer();
+else if(EC&&EC.e==='retouche')entrerRetouche();
+ECRAN.pret=true;noterEcran();
 };
 // avec l'accueil, il s'affiche d'abord ; le modèle se prépare juste derrière (un gros modèle prend une ou deux secondes)
-if(accueilAuDepart){ACC.premier=premier;ouvrirAccueil(ACC.page);requestAnimationFrame(()=>setTimeout(demarrer,30));}else demarrer();
+if(accueilAuDepart){ACC.premier=premier;ouvrirAccueil(ACC.page);if(EC&&EC.e==='accueil')$(PAGES_ACC[ACC.page]).scrollTop=+EC.y||0;requestAnimationFrame(()=>setTimeout(demarrer,30));}else demarrer();
 // l'aide : 3 secondes au tout premier lancement seulement
 try{if(!localStorage.getItem('atelier.aide')){localStorage.setItem('atelier.aide','1');const a=$('#aide');a.style.opacity=1;setTimeout(()=>{a.style.opacity=0;},3000);}}catch(_){}
 requestAnimationFrame(boucle);

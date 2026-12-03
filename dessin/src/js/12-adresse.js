@@ -8,6 +8,8 @@ function ecrireHash(){
   try{history.replaceState(null,'','#'+p.join('&'));}catch(_){}
   // on rouvre sur le dernier modèle vu
   try{localStorage.setItem('atelier.dernier',p.join('&'));localStorage.setItem('atelier.dernier.'+PAGE,p.join('&'));}catch(_){}
+  // l'écran gardé pour un rechargement (12-ecran.js)
+  noterEcranBientot();
 }
 function lireHash(chaine){
   const h=chaine===undefined?location.hash.slice(1):chaine;if(!h)return null;

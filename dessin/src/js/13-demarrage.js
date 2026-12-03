@@ -17,26 +17,37 @@ function empreinteVue(){
   return (h>>>0).toString(36)+'.'+(sceneInfo&&sceneInfo.tris||0);
 }
 taille();
-const h0=lireHash()||lireHash(dernierSauve());
-const premier=h0?h0.it:(TOUS.find(i=>!estSupprime(i))||TOUS[0]);
-// l'accueil : au démarrage de l'appli (une fois par lancement), sauf si l'adresse vise un modèle
-let accueilAuDepart=false;
-try{accueilAuDepart=!lireHash()&&!sessionStorage.getItem('atelier.accueil');sessionStorage.setItem('atelier.accueil','vu');}catch(_){}
 // en arrivant d'une autre île (allerA, 11-liste.js) : ce qu'il faut rouvrir (« liste » : la liste plein écran ; « accueil:<page> » : une page de
 // l'accueil, par exemple « accueil:liste », la liste « Mes modèles » de cette île quand on a touché son projet ; « scene:<id> »)
 let ouvrirDepart='';
 try{ouvrirDepart=sessionStorage.getItem('atelier.ouvrir')||'';sessionStorage.setItem('atelier.ouvrir','');}catch(_){}
+// après un rechargement : l'écran où l'on était (12-ecran.js), avec son modèle (l'adresse gardée) et l'angle de la vue
+const EC=ouvrirDepart?null:lireEcran();
+const h0=lireHash()||(EC&&EC.h?lireHash(EC.h.slice(1)):null)||lireHash(dernierSauve());
+const premier=h0?h0.it:(TOUS.find(i=>!estSupprime(i))||TOUS[0]);
+// l'accueil : à une nouvelle ouverture de l'appli (rien de gardé dans sessionStorage), sauf si l'adresse vise un modèle ; après un
+// rechargement, seulement si l'on y était
+let accueilAuDepart=false;
+try{accueilAuDepart=EC?EC.e==='accueil':!lireHash()&&!sessionStorage.getItem('atelier.accueil');sessionStorage.setItem('atelier.accueil','vu');}catch(_){}
+if(EC&&EC.e==='accueil'){ACC.page=PAGES_ACC[EC.p]?EC.p:'accueil';ACC.filtre=String(EC.f||'tout');ACC.q=String(EC.q||'');ACC.tri=TRIS.some(t=>t[0]===EC.tri)?EC.tri:'nom';}
 if(ouvrirDepart.startsWith('accueil:')){accueilAuDepart=true;ACC.page=ANCIENS_ACC[ouvrirDepart.slice(8)]||ouvrirDepart.slice(8)||'accueil';ACC.filtre='tout';}
 const demarrer=()=>{
   try{afficher(premier,h0?Object.assign({},h0.opts):{recentrer:true,nohash:true});}catch(e){erreurs.push(String(e.message));}
   if(!h0){S.anim=true;}
   taille();recentrerVue();majRail();
+  if(EC)remettreAngle(EC);
   if(!$('#accueil').hidden)rafraichirAcc();
   if(ouvrirDepart==='liste')ouvrirListe();
   if(ouvrirDepart.startsWith('scene:')&&scenesIci().some(s=>s.id===ouvrirDepart.slice(6)))entrerScene(ouvrirDepart.slice(6));
+  // l'écran d'avant le rechargement
+  if(EC&&EC.e==='liste'){$('#chercher').value=String(EC.q||'');ouvrirListe();$('#lcorps').scrollTop=+EC.y||0;}
+  else if(EC&&EC.e==='scene'&&scenesIci().some(s=>s.id===EC.id))entrerScene(EC.id);
+  else if(EC&&EC.e==='comparer')entrerComparer();
+  else if(EC&&EC.e==='retouche')entrerRetouche();
+  ECRAN.pret=true;noterEcran();
 };
 // avec l'accueil, il s'affiche d'abord ; le modèle se prépare juste derrière (un gros modèle prend une ou deux secondes)
-if(accueilAuDepart){ACC.premier=premier;ouvrirAccueil(ACC.page);requestAnimationFrame(()=>setTimeout(demarrer,30));}else demarrer();
+if(accueilAuDepart){ACC.premier=premier;ouvrirAccueil(ACC.page);if(EC&&EC.e==='accueil')$(PAGES_ACC[ACC.page]).scrollTop=+EC.y||0;requestAnimationFrame(()=>setTimeout(demarrer,30));}else demarrer();
 // l'aide : 3 secondes au tout premier lancement seulement
 try{if(!localStorage.getItem('atelier.aide')){localStorage.setItem('atelier.aide','1');const a=$('#aide');a.style.opacity=1;setTimeout(()=>{a.style.opacity=0;},3000);}}catch(_){}
 requestAnimationFrame(boucle);

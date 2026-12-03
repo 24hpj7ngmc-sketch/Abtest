@@ -16,7 +16,10 @@ async function boot(){
   APP.kv=await makeKV();
   APP.store=LocalStore(APP.kv);
   renderBadge();protegerStockage();
-  APP.store.subscribe(items=>{APP.err='';APP.items=items.map(normMeta);APP.loaded=true;renderGallery();if(D)refreshOnionList()});
+  // au premier chargement de la liste : le dessin à rouvrir (?d=… depuis l'Atelier, ou celui qui était ouvert avant un rechargement)
+  let rouvrir='';try{const q=new URLSearchParams(location.search);rouvrir=q.get('d')||sessionStorage.getItem('planche.ouvert')||'';if(q.has('d')){q.delete('d');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}catch(e){}
+  APP.store.subscribe(items=>{APP.err='';APP.items=items.map(normMeta);APP.loaded=true;renderGallery();if(D)refreshOnionList();
+    if(rouvrir){const id=rouvrir;rouvrir='';if(APP.items.some(i=>i.id===id))openDrawing(id)}});
   loadPalette();
   // venu du 📷 de l'Atelier : « Dessiner par-dessus »
   const q=new URLSearchParams(location.search);

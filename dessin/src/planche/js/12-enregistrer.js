@@ -16,6 +16,7 @@ async function save(opt={}){
     const old=copy?[]:[...D.known].filter(a=>!assetsOf(meta).includes(a));
     if(copy){draftDel(D.id);Object.assign(D.info,{titre:meta.titre,statut:'brouillon'})}
     Object.assign(D,{id,version:meta.version,created:meta.creeLe,auteur:meta.auteur,known:new Set(assetsOf(meta))});
+    try{sessionStorage.setItem('planche.ouvert',id)}catch(e){}
     D.layers.forEach((L,i)=>{L.asset=calques[i].asset;L.dirty=false});
     saving=false;E.unsaved=false;renderState();renderTitle();draftDel(id);for(const a of old)st.del(a);
     if(!opt.silent)toast(copy?'Copie enregistrée — tu travailles maintenant sur la copie.':'Enregistré sur ce téléphone');return true;
@@ -28,8 +29,9 @@ async function closeEditor(){
     if(!ch)return;if(ch==='save'){if(!await save())return}else draftDel(D.id)}
   freeDoc();showView('gal');renderGallery()}
 let openTok=0;
+// le dessin ouvert est gardé (sessionStorage « planche.ouvert ») : un rechargement de la page le rouvre (20-demarrage.js)
 async function openDrawing(id){const m=APP.items.find(i=>i.id===id);if(!m)return;const tok=++openTok;
-  if(D)freeDoc();showView('ed');$('#busy').hidden=false;$('#busy').textContent='Ouverture…';
+  if(D)freeDoc();showView('ed');try{sessionStorage.setItem('planche.ouvert',id)}catch(e){}$('#busy').hidden=false;$('#busy').textContent='Ouverture…';
   try{const loaded=await Promise.all(m.calques.map(async c=>({c,bm:await toBitmap(await APP.store.blob(c.asset))})));if(tok!==openTok)return;
     const d={id:m.id,W:m.w,H:m.h,bg:m.fond||null,info:{titre:m.titre,dossier:m.dossier,posture:m.posture,statut:m.statut,note:m.note},layers:[],version:m.version,created:m.creeLe,auteur:m.auteur,known:new Set(assetsOf(m))};D=d;
     for(const{c,bm}of loaded){const L=makeLayer(c.nom);L.ctx.drawImage(bm,0,0);if(bm.close)bm.close();Object.assign(L,{id:c.id,opacity:c.opacite,visible:c.visible,blend:c.fusion,lockAlpha:c.verrou,ref:!!c.ref,asset:c.asset,dirty:false});d.layers.push(L)}
