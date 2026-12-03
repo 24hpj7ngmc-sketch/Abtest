@@ -23,6 +23,8 @@ function majCam(){
   if(cam.matrixWorldInverse&&cam.matrixWorldInverse.copy)cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
 }
 function taille(){
+  // étape 5 : la vitrine dans ce qui défile (portrait, sur la page) ou dans la grille (12-page3d.js)
+  placer3();
   const w=cv.clientWidth||1,h=cv.clientHeight||1;
   if(renderer)renderer.setSize(w,h,false);
   // la vue change de forme (plein écran, poignée de la page 3D) : le modèle garde sa place dans le cadre, sinon un modèle en longueur

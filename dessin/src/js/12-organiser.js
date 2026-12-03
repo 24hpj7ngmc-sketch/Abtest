@@ -141,6 +141,10 @@ function nomCategorie(g, ctx) {
 function categorieDe(e, ctx) {
   const m = categorieChoisie(e.r, ctx || PAGE);
   if (m) return m;
+  // une fiche en attente (étape 5, 12-nouveau.js) : la catégorie choisie à sa création
+  if (e.f) return categorieFiche(e.f, ctx || PAGE);
+  // « Tout » (étape 5, 12-lots.js) : les catégories des trois îles réunies par leur nom court (« Héros »)
+  if (ctx === TOUT && e.it) return categorieCourte(categorieBase(e.it)).nom;
   return e.d !== undefined ? 'Dessins 2D' : e.s ? 'Scènes' : e.it ? categorieBase(e.it) : PAGES_NOM[e.page] || e.page || '';
 }
 // la liste ouverte : son île, ou son projet

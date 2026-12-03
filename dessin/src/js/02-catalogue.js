@@ -25,4 +25,4 @@ const PROP=new Set(typeof PROPOS!=='undefined'?PROPOS:[]);
     TOUS.unshift(...[].concat(...gs.map(g=>g.items.slice().reverse())));
   }
 }
-const estPropo=it=>PROP.has(it.k||it.id);
+const estPropo=it=>it.lot?it.lot.PROPOS.includes(it.k||it.id):PROP.has(it.k||it.id);

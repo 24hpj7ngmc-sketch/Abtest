@@ -199,11 +199,13 @@ function ouvrirDepuisAcc(e) {
   if (!e.ici) return allerA(e.page, 'm=' + encodeURIComponent(e.id));
   if (!e.it) return;
   // depuis la liste d'un projet, la page 3D montre les catégories du projet (12-page3d.js)
-  P3.ctx = ACC.page === 'liste' && ACC.filtre.startsWith('p:') ? ACC.filtre : '';
+  // (étape 5 : sinon, « Tout », 12-lots.js)
+  P3.ctx = ACC.page === 'liste' && ACC.filtre.startsWith('p:') ? ACC.filtre : TOUT;
   fermerAccueil();
   if ((CHG.it || S.it) !== e.it) ouvrirModele(e.it, { recentrer: true });
 }
-const optionsEntree = e => (e.it ? ouvrirOptions(e.it) : optionsAilleurs(e));
+// (un modèle d'une autre île chargé pour « Tout » : ses options comme d'ailleurs, 12-lots.js)
+const optionsEntree = e => (e.it && !e.it.lot ? ouvrirOptions(e.it) : optionsAilleurs(e));
 
 // ---------------------------------------------------------------- l'en-tête
 function remplirHautAcc() {
@@ -245,7 +247,8 @@ function remplirHautAcc() {
     );
     acc.id = 'aaccueil';
     acc.setAttribute('aria-current', 'page');
-    const d3 = btnAcc('', () => (accOuvert() ? fermerAccueil() : remonter3()), ico('cube'), cree('span', '', '3D'));
+    // (étape 5 : depuis l'accueil, la page 3D s'ouvre sur « Tout », 12-lots.js)
+    const d3 = btnAcc('', () => (accOuvert() ? ((P3.ctx = TOUT), (P3.C = null), fermerAccueil()) : remonter3()), ico('cube'), cree('span', '', '3D'));
     d3.id = 'aferme';
     d3.setAttribute('aria-label', 'La vue 3D du modèle en cours');
     const d2 = btnAcc('', () => versPlanche(), ico('crayon'), cree('span', '', '2D'));

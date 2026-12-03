@@ -16,9 +16,32 @@
 // m: { <ctx>: { <référence>: catégorie } } (« Changer de catégorie… »), cacheP: [projets cachés du volet] }. Rien ne change dans les
 // clés d'avant. Pour qu'une catégorie soit la même sur tous les téléphones, le Claude du dessinateur l'écrit dans le modèle :
 // MODELS['clé'].categorie (et .categorieIcone), voir categorieBase (11-ranger.js) et LISEZMOI § 2.
+// Étape 5 (commande du 03/12, 21 h 14) : toutes les pages du volet ont la même hauteur, 2 rangées de 4 tuiles, jamais plus (une page à
+// moitié vide garde sa hauteur : des cases invisibles la remplissent) ; au-delà de 8, les tuiles passent sur une page suivante. Les pages :
+// les catégories (une ou plusieurs ; « ＋ Catégorie » en dernier), puis les projets (« ＋ Nouvelle création », « Tout », les îles, les
+// projets) ; un point par page. Rien sous le volet ne bouge pendant le glissé (plus de hauteur qui change).
 const RECENT = '@recent';
-// VOLET.page : 0 (catégories) ou 1 (projets) ; VOLET.modif : le mode « Modifier » ; VOLET.cible : la page vers laquelle il glisse tout seul
-const VOLET = { page: 0, modif: false, cible: null };
+// VOLET.page : la page montrée (dans VOLET.pages : { t: 'c' (catégories) ou 'p' (projets), i : son rang }) ; VOLET.modif : le mode
+// « Modifier » (sur les catégories, modifT 'c', ou les projets, 'p' : une seule page, la liste de rangement) ; VOLET.cible : la page vers
+// laquelle il glisse tout seul
+const VOLET = { page: 0, modif: false, modifT: 'c', retour: '', cible: null, pages: [{ t: 'c', i: 0 }, { t: 'p', i: 0 }] };
+const PAR_PAGE = 8;
+const estPagePrj = i => (VOLET.pages[i] || {}).t === 'p';
+const premierePage = t => Math.max(0, VOLET.pages.findIndex(q => q.t === t));
+// une page du volet : une grille de 4 colonnes, remplie jusqu'à 8 cases (des cases invisibles, pour garder 2 rangées)
+function pageVolet3(t, i, tuiles) {
+  const pg = cree('div', 'p3page p3grille');
+  pg.dataset.t = t;
+  pg.dataset.i = i;
+  for (const x of tuiles) pg.appendChild(x);
+  for (let n = tuiles.length; n < PAR_PAGE; n++) {
+    const v = cree('span', 'p3case');
+    v.setAttribute('aria-hidden', 'true');
+    v.append(ico('cube'), cree('b', '', '·'), cree('span', 'p3n', '0'));
+    pg.appendChild(v);
+  }
+  return pg;
+}
 const TU = (() => {
   let d = {};
   try {
@@ -91,6 +114,9 @@ const dateModele = (r, ret) =>
   Math.max(enMs((DATES_DEPOT.m || {})[r]), enMs((DATES_DEPOT.j || {})[r]), (ret || retouchesParRef())[r] || 0);
 // la date d'une chose d'un projet : un modèle, un dessin de Planche, une scène
 function dateChose(e, ret) {
+  // étape 5 : une fiche en attente, un monde vierge (12-nouveau.js) : leur date de création
+  if (e.f) return e.f.q || 0;
+  if (e.it && e.it.q0) return Math.max(e.it.q0, dateModele(e.r, ret));
   if (e.d !== undefined) return e.d ? e.d.q || 0 : 0;
   if (e.s) return e.s.mq || e.s.q || 0;
   return dateModele(e.r, ret);
@@ -111,7 +137,7 @@ function recentes3(E) {
 
 // ---------------------------------------------------------------- le volet
 // le nom de l'île ou du projet en cours
-const nomCtx3 = () => (P3.ctx ? (projetDe(P3.ctx.slice(2)) || { nom: 'Projet' }).nom : PAGES_NOM[PAGE]);
+const nomCtx3 = () => (enTout() ? 'Tout' : P3.ctx ? (projetDe(P3.ctx.slice(2)) || { nom: 'Projet' }).nom : PAGES_NOM[PAGE]);
 // les trois îles dans le volet : leur nom court (comme sur le croquis), leur icône et sa couleur
 const ILES_VOLET = {
   'index.html': ['Île céleste', 'globe', '#8ea4ff'],
@@ -120,43 +146,74 @@ const ILES_VOLET = {
 };
 function remplirVolet3(C, Ct) {
   $('#p3volet').classList.toggle('modif', VOLET.modif);
+  const T = tuilesProjets3(),
+    nb = n => Math.max(1, Math.ceil(n / PAR_PAGE)),
+    suite = (t, n) => Array.from({ length: n }, (_, i) => ({ t, i }));
+  if (VOLET.modif) VOLET.pages = [{ t: VOLET.modifT, i: 0 }];
+  else VOLET.pages = suite('c', nb(C.length + 1)).concat(suite('p', nb(T.length)));
+  // en sortant de « Modifier » : la première page de ce qu'on rangeait
+  if (VOLET.retour) {
+    VOLET.page = premierePage(VOLET.retour);
+    VOLET.retour = '';
+  }
+  VOLET.page = Math.max(0, Math.min(VOLET.pages.length - 1, VOLET.page | 0));
+  $('#p3tuiles').innerHTML = '';
+  $('#p3projets').innerHTML = '';
+  if (VOLET.modif && VOLET.modifT === 'c') remplirModifCat3(Ct);
+  else if (VOLET.modif) remplirModifPrj3();
+  else {
+    remplirTuiles3(C);
+    remplirProjets3(T);
+  }
   remplirTeteVolet3();
-  if (VOLET.modif && VOLET.page === 0) remplirModifCat3(Ct);
-  else remplirTuiles3(C);
-  if (VOLET.modif && VOLET.page === 1) remplirModifPrj3();
-  else remplirProjets3();
   placerVolet3();
 }
 // le titre, « Modifier » (ou « Terminé »), les deux points ; « glisse ← projets » quand il y a la place (comme sur le croquis)
 function remplirTeteVolet3() {
   const h = $('#p3vtete');
   h.innerHTML = '';
-  const t = cree('h2', 'p3vtitre', VOLET.page ? 'Projets' : 'Catégories · ' + nomCtx3());
+  const prj = estPagePrj(VOLET.page),
+    t = cree('h2', 'p3vtitre', prj ? 'Projets' : 'Catégories · ' + nomCtx3());
   t.id = 'p3vtitre';
-  const m = btnAcc('p3modif' + (VOLET.modif ? ' actif' : ''), () => (VOLET.modif ? sortirModif3() : entrerModif3(VOLET.page)));
+  const m = btnAcc('p3modif' + (VOLET.modif ? ' actif' : ''), () => (VOLET.modif ? sortirModif3() : entrerModif3(prj ? 1 : 0)));
   m.textContent = VOLET.modif ? 'Terminé' : 'Modifier';
   m.id = 'p3modifier';
   m.setAttribute('aria-pressed', VOLET.modif ? 'true' : 'false');
-  m.setAttribute('aria-label', VOLET.modif ? 'Terminé' : VOLET.page ? 'Modifier les tuiles des projets' : 'Modifier les tuiles des catégories');
-  const pts = cree('div', 'p3points');
-  pts.setAttribute('role', 'group');
-  pts.setAttribute('aria-label', 'Pages du volet');
-  for (const i of [0, 1]) {
-    const b = btnAcc('p3point' + (VOLET.page === i ? ' actif' : ''), () => allerPageVolet3(i), cree('i'));
+  m.setAttribute('aria-label', VOLET.modif ? 'Terminé' : prj ? 'Modifier les tuiles des projets' : 'Modifier les tuiles des catégories');
+  // les points (étape 5 : un par page, serrés) : un seul bouton de 44 px de haut ; toucher un point mène à sa page (ailleurs : la suivante)
+  const pts = btnAcc('p3points', e => {
+    const x = e.target.closest && e.target.closest('.p3point');
+    let i = x ? +x.dataset.p : -1;
+    if (i < 0) {
+      const L = [...pts.children],
+        d = L.map(y => Math.abs(y.getBoundingClientRect().left + y.offsetWidth / 2 - e.clientX));
+      i = e.clientX ? d.indexOf(Math.min(...d)) : (VOLET.page + 1) % VOLET.pages.length;
+    }
+    allerPageVolet3(i);
+  });
+  const nom = q => {
+    const n = VOLET.pages.filter(x => x.t === q.t).length;
+    return (q.t === 'p' ? 'Projets' : 'Catégories') + (n > 1 ? ' ' + (q.i + 1) : '');
+  };
+  pts.setAttribute('aria-label', 'Pages du volet : ' + nom(VOLET.pages[VOLET.page]) + ', ' + (VOLET.page + 1) + ' sur ' + VOLET.pages.length);
+  pts.disabled = VOLET.pages.length < 2;
+  VOLET.pages.forEach((q, i) => {
+    const b = cree('span', 'p3point' + (VOLET.page === i ? ' actif' : ''), '');
+    b.appendChild(cree('i'));
     b.dataset.p = i;
-    b.setAttribute('aria-label', i ? 'Projets' : 'Catégories');
+    b.dataset.t = q.t;
+    b.title = nom(q);
     if (VOLET.page === i) b.setAttribute('aria-current', 'true');
-    b.disabled = VOLET.modif && VOLET.page !== i;
     pts.appendChild(b);
-  }
-  const g = cree('span', 'p3glisse', VOLET.page ? 'catégories → glisse' : 'glisse ← projets');
+  });
+  const g = cree('span', 'p3glisse', prj ? 'catégories → glisse' : 'glisse ← projets');
   g.setAttribute('aria-hidden', 'true');
   h.append(t, m, pts, g);
 }
 // la page 1 : une tuile par catégorie, puis « ＋ Catégorie »
 function remplirTuiles3(C) {
-  const t = $('#p3tuiles');
-  t.innerHTML = '';
+  const t = $('#p3tuiles'),
+    L = [];
   for (const k of C) {
     const on = k.g === P3.cat;
     const b = btnAcc(
@@ -172,12 +229,14 @@ function remplirTuiles3(C) {
     b.setAttribute('aria-selected', on ? 'true' : 'false');
     b.setAttribute('aria-label', k.nom + ', ' + k.L.length + ' élément' + (k.L.length > 1 ? 's' : ''));
     appuiLong(b, () => entrerModif3(0));
-    t.appendChild(b);
+    L.push(b);
   }
   const a = btnAcc('p3tuile p3ajout', () => feuilleCategorie(), ico('plus'), cree('b', '', 'Catégorie'));
   a.id = 'p3ajoutcat';
   a.setAttribute('aria-label', 'Ajouter une catégorie');
-  t.appendChild(a);
+  L.push(a);
+  // 8 par page ; « ＋ Catégorie » en dernier, sur la dernière
+  for (let i = 0; i * PAR_PAGE < L.length; i++) t.appendChild(pageVolet3('c', i, L.slice(i * PAR_PAGE, (i + 1) * PAR_PAGE)));
 }
 // les tuiles de la page 2 (sans « Nouvelle création ») : [{ id (« index.html »… ou « p:<id> »), nom, ic, coul, n, actif, fn }], dans
 // l'ordre rangé (le même que la section Projets de l'accueil, « Organiser » de l'étape 2)
@@ -200,38 +259,38 @@ function projets3() {
     });
   return selonOrdre(L, ORDRE.p, o => o.id);
 }
-function remplirProjets3() {
-  const t = $('#p3projets');
-  t.innerHTML = '';
+// les tuiles des pages des projets : « ＋ Nouvelle création », « Tout » (étape 5 : les trois îles, 12-lots.js), puis les îles et les projets
+// montrés, dans l'ordre rangé
+function tuilesProjets3() {
   const nv = btnAcc('p3tuile p3ajout p3nouv', () => feuilleCreation(), ico('plus'), cree('b', '', 'Nouvelle'), cree('span', 'p3n', 'création'));
   nv.id = 'p3nouvelle';
   nv.setAttribute('aria-label', 'Nouvelle création : un nouveau projet');
-  t.appendChild(nv);
-  for (const o of projets3()) {
-    if (TU.cacheP.includes(o.id)) continue;
+  const L = [nv];
+  const tuile = o => {
     const b = btnAcc('p3tuile p3prj' + (o.actif ? ' actif' : ''), o.fn, ico(o.ic), cree('b', '', o.nom), cree('span', 'p3n', o.n));
     b.style.setProperty('--pc', o.coul);
     b.dataset.p = o.id;
-    b.title = o.id.startsWith('p:') ? 'Projet ' + o.nom : PAGES_NOM[o.id];
+    b.title = o.titre || (o.id.startsWith('p:') ? 'Projet ' + o.nom : PAGES_NOM[o.id]);
     b.setAttribute('aria-label', b.title + (o.n ? ', ' + o.n : ''));
     if (o.actif) b.setAttribute('aria-current', 'true');
     appuiLong(b, () => entrerModif3(1));
-    t.appendChild(b);
-  }
+    return b;
+  };
+  const tout = tuile({ id: TOUT, nom: 'Tout', ic: 'calques', coul: '#c9cfd9', n: String(nbTout()), actif: enTout(), fn: choisirTout3, titre: 'Tout : les modèles des trois îles' });
+  tout.id = 'p3tout';
+  L.push(tout);
+  for (const o of projets3()) if (!TU.cacheP.includes(o.id)) L.push(tuile(o));
+  return L;
 }
-// la page du volet : sa place (sans animation) et sa hauteur
+function remplirProjets3(T) {
+  const t = $('#p3projets');
+  for (let i = 0; i * PAR_PAGE < T.length; i++) t.appendChild(pageVolet3('p', i, T.slice(i * PAR_PAGE, (i + 1) * PAR_PAGE)));
+}
+// la page du volet : sa place (sans animation) ; toutes les pages ont la même hauteur (étape 5), rien ne bouge dessous
 function placerVolet3() {
   const d = $('#p3pages');
   if (!d.clientWidth) return;
   if (VOLET.cible === null) d.scrollLeft = VOLET.page * d.clientWidth;
-  hauteurVolet3(d.scrollLeft / d.clientWidth);
-}
-// la hauteur suit la page montrée (entre deux pages : entre leurs deux hauteurs), pour que la liste reste juste dessous
-function hauteurVolet3(u) {
-  const P = $$('#p3pages > .p3page'),
-    h = P.map(x => x.offsetHeight);
-  u = Math.max(0, Math.min(1, u || 0));
-  $('#p3pages').style.height = Math.round(h[0] + (h[1] - h[0]) * u) + 'px';
 }
 function allerPageVolet3(i, instant) {
   if (VOLET.modif && i !== VOLET.page) return;
@@ -253,7 +312,6 @@ function allerPageVolet3(i, instant) {
     allerPageVolet3.t = setTimeout(() => (VOLET.cible = null), 700);
   }
   remplirTeteVolet3();
-  hauteurVolet3(d.scrollLeft / Math.max(1, d.clientWidth));
   noterEcranBientot();
 }
 // le doigt fait glisser le volet : la page suit, les points et le titre aussi
@@ -262,7 +320,6 @@ $('#p3pages').addEventListener(
   () => {
     const d = $('#p3pages'),
       u = d.scrollLeft / Math.max(1, d.clientWidth);
-    hauteurVolet3(u);
     if (VOLET.cible !== null) {
       if (Math.abs(u - VOLET.cible) < 0.02) VOLET.cible = null;
       return;
@@ -284,6 +341,18 @@ window.addEventListener('resize', () => {
 function choisirIle3(p) {
   if (p !== PAGE) return allerA(p, '', 'p3');
   P3.ctx = '';
+  P3.C = null;
+  fermerRecherche3(true);
+  P3.cat = catDuModele3(categories3(), courant3()) || '';
+  VOLET.page = 0;
+  remplir3();
+  allerPageVolet3(0, true);
+  $('#p3defile').scrollTop = 0;
+  majColle3();
+}
+// « Tout » (étape 5) : les catégories des trois îles réunies ; le modèle de la vitrine ne change pas
+function choisirTout3() {
+  P3.ctx = TOUT;
   P3.C = null;
   fermerRecherche3(true);
   P3.cat = catDuModele3(categories3(), courant3()) || '';
@@ -315,8 +384,9 @@ function choisirProjet3(p) {
 }
 
 // ---------------------------------------------------------------- « Modifier » : ranger, renommer, cacher, supprimer
-function entrerModif3(page) {
-  if (VOLET.page !== page) allerPageVolet3(page, true);
+// kind : 0 (les catégories) ou 1 (les projets) ; une seule page, la liste de rangement de toutes ses tuiles
+function entrerModif3(kind) {
+  VOLET.modifT = kind ? 'p' : 'c';
   VOLET.modif = true;
   fermerRecherche3(true);
   remplir3();
@@ -326,12 +396,13 @@ function entrerModif3(page) {
 }
 function sortirModif3() {
   VOLET.modif = false;
+  VOLET.retour = VOLET.modifT;
   rafraichir3();
 }
 function remplirModifCat3(Ct) {
-  const t = $('#p3tuiles'),
+  const t = cree('div', 'p3page p3mod'),
     ctx = ctx3();
-  t.innerHTML = '';
+  $('#p3tuiles').appendChild(t);
   const box = cree('div', 'agroupe aorganise p3org');
   for (const k of Ct) {
     const tu = cree('span', 'atuile');
@@ -383,8 +454,8 @@ function basculerCacheCat(ctx, g) {
   sauverTU();
 }
 function remplirModifPrj3() {
-  const t = $('#p3projets');
-  t.innerHTML = '';
+  const t = cree('div', 'p3page p3mod');
+  $('#p3projets').appendChild(t);
   const box = cree('div', 'agroupe aorganise p3org');
   for (const o of projets3()) {
     const tu = cree('span', 'atuile aprj');
@@ -460,7 +531,11 @@ function feuilleCategorie(k, puis) {
   let ic = k ? k.ic : 'cube';
   let champ = null;
   feuilleM(k ? 'Modifier « ' + k.nom + ' »' : 'Nouvelle catégorie', c => {
-    if (!k) texteM(c, P3.ctx ? 'Une catégorie de plus dans ce projet.' : 'Une catégorie de plus sur ' + PAGES_NOM[PAGE] + '.').className = 'mmgris';
+    if (!k)
+      texteM(
+        c,
+        enTout() ? 'Une catégorie de plus dans « Tout ».' : P3.ctx ? 'Une catégorie de plus dans ce projet.' : 'Une catégorie de plus sur ' + PAGES_NOM[PAGE] + '.'
+      ).className = 'mmgris';
     titreSection(c, 'Nom');
     champ = champNom(c, k ? k.nom : '', 'Nom de la catégorie', 'Nom de la catégorie');
     titreSection(c, 'Icône');
@@ -578,7 +653,7 @@ function changerCategorie(e) {
   const ctx = ctxChose(),
     avantCtx = P3.ctx;
   // les catégories de l'île ou du projet (pas « Récemment »), cachées comprises
-  if (ctx !== ctx3()) P3.ctx = ctx.startsWith('p:') ? ctx : '';
+  if (ctx !== ctx3()) P3.ctx = ctx.startsWith('p:') || ctx === TOUT ? ctx : '';
   const C = categories3(true).filter(k => k.g !== RECENT);
   P3.ctx = avantCtx;
   const choisie = categorieChoisie(e.r, ctx),
@@ -623,7 +698,7 @@ function changerCategorie(e) {
       o.id = 'mmorigine';
       c.appendChild(o);
     }
-    texteM(c, 'Sur ce téléphone, ' + (ctx.startsWith('p:') ? 'dans ce projet.' : 'dans ' + PAGES_NOM[PAGE] + '.')).className = 'mmgris';
+    texteM(c, 'Sur ce téléphone, ' + (ctx === TOUT ? 'dans « Tout ».' : ctx.startsWith('p:') ? 'dans ce projet.' : 'dans ' + PAGES_NOM[PAGE] + '.')).className = 'mmgris';
     c.appendChild(bouton('Fermer', false, fermerM));
   });
 }

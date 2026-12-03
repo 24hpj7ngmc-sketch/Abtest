@@ -633,19 +633,22 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 #p3vtete{display:flex;align-items:center;gap:2px;min-height:44px;margin:-6px 0 4px}
 #p3vtitre{order:1;flex:1;min-width:0;margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--a-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #p3 .p3glisse{order:2;flex:none;font-size:12px;color:var(--a-tx3);white-space:nowrap}
-#p3 .p3points{order:3;flex:none;display:flex}
-#p3 .p3point{width:44px;min-width:44px;display:flex;align-items:center;justify-content:center}
-#p3 .p3point:first-child{justify-content:flex-end;padding-right:4px}
-#p3 .p3point:last-child{justify-content:flex-start;padding-left:4px}
+#p3 .p3points{order:3;flex:none;display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 6px}
+#p3 .p3point{width:15px;height:44px;display:flex;align-items:center;justify-content:center}
+#p3 .p3point.actif{width:28px}
 #p3 .p3point i{display:block;width:7px;height:7px;border-radius:4px;background:#3d4452;transition:width .2s,background .2s}
 #p3 .p3point.actif i{width:20px;background:var(--a-ac)}
-#p3 .p3point:disabled{opacity:.35}
+#p3 .p3points:disabled{opacity:.35}
 #p3 .p3modif{order:4;flex:none;padding:0 4px 0 10px;color:var(--a-ac);font-size:14px;font-weight:600}
 #p3 .p3modif.actif{font-weight:700}
-#p3pages{display:flex;align-items:flex-start;margin:0 calc(-16px - env(safe-area-inset-right)) 0 -16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;transition:height .15s}
+#p3pages{display:flex;align-items:flex-start;margin:0 calc(-16px - env(safe-area-inset-right)) 0 -16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 #p3pages::-webkit-scrollbar{display:none}
 #p3 .p3page{flex:0 0 100%;box-sizing:border-box;min-width:0;padding:2px calc(16px + env(safe-area-inset-right)) 2px 16px;scroll-snap-align:start;scroll-snap-stop:always}
-#p3projets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+/* étape 5 : les pages du volet sont dans #p3tuiles (les catégories) et #p3projets (les projets), qui ne font pas de boîte ; chaque page :
+   2 rangées de 4, toujours (des cases invisibles remplissent une page à moitié vide) */
+#p3tuiles,#p3projets{display:contents}
+#p3 .p3grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,auto);gap:8px;align-content:start}
+#p3 .p3case{visibility:hidden}
 #p3volet.modif .p3page{display:block}
 #p3 .p3ajout{background:transparent;border:1px dashed #434b5a;color:var(--a-tx2)}
 #p3 .p3ajout .ico{color:var(--a-ac)}
@@ -678,11 +681,10 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 #mmcorps a.mmgros .mmtx{flex:1}
 #mmcorps button.mmcat .ico{color:var(--a-tx2)}
 /* les catégories : 4 tuiles par rangée (icône, nom, nombre) ; la tuile allumée : fond bleu sombre, bord bleu */
-#p3tuiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-#p3 .p3tuile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:66px;padding:7px 2px 6px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);text-align:center;color:var(--a-tx)}
-#p3 .p3tuile .ico{width:22px;height:22px;margin-bottom:3px;color:var(--a-tx2)}
-#p3 .p3tuile b{max-width:100%;font-size:13px;font-weight:600;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#p3 .p3tuile .p3n{font-size:12px;line-height:1.2;color:var(--a-tx3);font-variant-numeric:tabular-nums}
+#p3 :is(.p3tuile,.p3case){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:66px;padding:7px 2px 6px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);text-align:center;color:var(--a-tx)}
+#p3 :is(.p3tuile,.p3case) .ico{width:22px;height:22px;margin-bottom:3px;color:var(--a-tx2)}
+#p3 :is(.p3tuile,.p3case) b{max-width:100%;font-size:13px;font-weight:600;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p3 :is(.p3tuile,.p3case) .p3n{font-size:12px;line-height:1.2;color:var(--a-tx3);font-variant-numeric:tabular-nums}
 #p3 .p3tuile.actif{background:#25304f;border-color:var(--a-ac);box-shadow:inset 0 0 0 1px rgba(91,124,250,.35)}
 #p3 .p3tuile.actif .ico{color:#8ea4ff}
 #p3 .p3tuile.actif .p3n{color:#aebcff}
@@ -726,16 +728,17 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 /* en paysage : l'en-tête en haut, la vue à gauche (--w3d), la poignée sur son bord droit, les réglages, tuiles et liste à droite */
 @media (orientation:landscape){
   #app{grid-template-columns:var(--w3d,50vw) 20px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
-  #scene{grid-column:1;grid-row:2/4}
+  #scene{grid-column:1;grid-row:3}
   #bas{grid-column:3;grid-row:2;padding-left:8px}
-  #p3{grid-column:3;grid-row:3}
+  #p3{grid-column:3;grid-row:2/4}
+  #p3nouveau{grid-column:1;grid-row:2;padding:0 4px 10px calc(16px + env(safe-area-inset-left))}
   #p3defile{padding-left:8px}
   #p3defile::before{height:10px}
   #p3bande{margin-left:-8px;padding-left:2px}
   #p3 .alignes:not(.grille) .alig{margin-left:-8px;padding-left:8px}
   #p3 .alignes:not(.grille) .alig::after{left:8px}
   /* la poignée : la bande de 20 px entre la vue et la liste, et 24 px sur le bord de la vue (44 px en tout) */
-  #v3poignee{grid-column:2;grid-row:2/4;align-self:stretch;justify-self:stretch;width:auto;height:auto;margin:0 0 0 -24px;padding:0 0 0 24px;align-items:center;cursor:ew-resize}
+  #v3poignee{grid-column:2;grid-row:3;align-self:stretch;justify-self:stretch;width:auto;height:auto;margin:0 0 0 -24px;padding:0 0 0 24px;align-items:center;cursor:ew-resize}
   #v3poignee i{width:5px;height:40px}
   #suiv{right:28px}
   #v3d{right:28px}
@@ -810,7 +813,7 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 #p3 .alig .acor{width:22px;justify-content:center}
 #p3 .alig .acor .aorimot{display:none}
 #p3{container-type:inline-size}
-@container (max-width:380px){#p3 .p3tuile b{font-size:12px}}
+@container (max-width:380px){#p3 :is(.p3tuile,.p3case) b{font-size:12px}}
 /* « glisse ← projets » (comme sur le croquis) quand le volet a la place */
 @container (max-width:459px){#p3 .p3glisse{display:none}}
 #p3 #p3chercher:focus-visible{outline:none}
@@ -818,3 +821,63 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 #mmcorps .statuts span{grid-column:1/-1;width:auto;margin:6px 2px 0;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
 #mmcorps .statuts button{width:auto;min-width:0;padding:0 4px;font-size:13px;white-space:nowrap}
 @media (max-width:360px){#mmcorps .statuts{grid-template-columns:1fr 1fr}}
+/* ---------------------------------------------------------------- étape 5 (03/12, croquis « Croquis-3D-corrige » et « Croquis-3D-defile » :
+   12-page3d.js) : le bouton « ＋ Nouveau modèle » dans sa bande, sous l'en-tête (44 px, toute la largeur, 10 px dessous) ; la vitrine sans
+   rien en haut, plus basse ; en portrait (body.v3colle), le bouton et la vitrine sont dans ce qui défile : le bouton sort par le haut, la
+   vitrine se colle sous l'en-tête, la bande de la catégorie sous la vitrine */
+#p3nouveau{grid-column:1;min-width:0;padding:0 0 10px;background:var(--a-bg)}
+#p3nouveau #p3nouv{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--a-ac);color:#fff;font:600 16px/1 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;-webkit-font-smoothing:antialiased;box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.1)}
+#p3nouveau #p3nouv:active{background:#4a69e6}
+#p3nouveau #p3nouv .ico{display:block;flex:none;width:20px;height:20px;stroke-width:2.2}
+#p3nouveau #p3nouv:focus-visible{outline:2px solid #fff;outline-offset:2px}
+body:is(.editeur,.retouche,.scenes,.comparer) #p3nouveau{display:none}
+#v3titre{display:none}
+/* les flèches : 40 px visibles, 44 px touchables */
+#v3 .v3rond{border:2px solid transparent;background-clip:padding-box;box-shadow:none}
+body.v3colle #app{grid-template-rows:auto minmax(0,1fr)}
+body.v3colle #app>#ahaut{border-bottom-color:transparent}
+body.v3colle #p3{grid-row:2}
+body.v3colle #p3defile::before{display:none}
+body.v3colle #p3volet{margin-top:12px}
+body.v3colle #scene{position:sticky;top:0;z-index:3;height:var(--h3d,130px);margin:0 calc(-16px - env(safe-area-inset-right)) 0 -16px}
+body.v3colle #p3bande{top:var(--h3d,130px)}
+body.v3colle #v3poignee{position:absolute;left:50%;bottom:0;margin-left:-36px}
+body.v3colle #prec{left:calc(6px + env(safe-area-inset-left))}
+body.v3colle #suiv{right:calc(6px + env(safe-area-inset-right))}
+/* « Ouvrir » : 34 px visibles (44 touchables), à gauche de la flèche ▶, sans toucher la poignée */
+body.v3colle #v3 #v3ouvrir{right:calc(52px + env(safe-area-inset-right));bottom:4px;height:44px;border-width:5px 2px;border-color:transparent;background-clip:padding-box;padding:0 12px 0 10px;box-shadow:none}
+/* le nom du modèle affiché dans la bande collée (quand sa ligne n'est pas à l'écran) */
+#p3 .p3bnom{margin-left:auto;min-width:0;padding-left:10px;font-size:13.5px;font-weight:550;letter-spacing:0;color:#8ea4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p3 .p3bnom[hidden]{display:none}
+/* en paysage : le bouton en haut de la colonne de gauche (au-dessus de la vitrine, jamais dessus) */
+@media (orientation:landscape){#p3nouveau{grid-row:2;padding:0 6px 10px calc(16px + env(safe-area-inset-left))}}
+/* étape 5 : la feuille « Nouveau modèle » (croquis « Nouveau modèle ») : la ligne grise « Projet : Tout · Catégorie : Héros » (chaque mot
+   touché ouvre la liste du téléphone), les icônes dans un carré, « Prendre » et « Galerie » sous la ligne de la photo */
+#mmcorps .mmchoix{display:flex;flex-wrap:wrap;align-items:center;margin:-4px 0 -4px;color:var(--a-tx2);font-size:15px}
+#mmcorps .mmsel{position:relative;display:inline-flex;align-items:center;gap:0;min-height:44px;padding:0 4px;border-radius:8px;white-space:nowrap}
+#mmcorps .mmsel+.mmsel::before{content:'·';margin:0 8px 0 2px;color:var(--a-tx3)}
+#mmcorps .mmsel .mmval{margin-left:5px;font-weight:500;color:var(--a-tx2)}
+#mmcorps .mmsel .ico{width:14px;height:14px;margin-left:3px;color:var(--a-tx3)}
+#mmcorps .mmsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
+#mmcorps .mmsel:focus-within{outline:2px solid var(--a-ac);outline-offset:-2px}
+#mmcorps .mmsel:active{background:var(--a-s2)}
+#mmcorps.mmnouveau button.mmgros>.ico{box-sizing:content-box;width:20px;height:20px;padding:12px;border-radius:10px;background:var(--a-s2)}
+#mmcorps.mmnouveau button.mmgros{gap:14px;padding-left:10px}
+#mmcorps .mmdeux{display:flex;gap:10px;margin:-2px 0 2px 64px}
+#mmcorps .mmdeux button.mmpetit{flex:none;width:auto;min-height:44px;padding:0 16px 0 14px;gap:8px;background:var(--a-s2);font-size:14.5px;font-weight:600}
+#mmcorps .mmdeux button.mmpetit .ico{width:18px;height:18px;color:var(--a-tx)}
+/* la fiche en attente : le code à donner à son Claude (et le copier), la galerie de Planche */
+#mmcorps .mmcode{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 4px 4px 14px;border-radius:10px;background:var(--a-s1);border:1px dashed #3a4150}
+#mmcorps .mmcodet{flex:1;min-width:0;font-size:14px;color:var(--a-tx2)}
+#mmcorps .mmcodet b{display:inline-block;color:var(--a-tx);font:600 16px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em}
+#mmcorps .mmcode button.mmcopie{flex:none;width:auto;min-height:44px;padding:0 12px;gap:6px;background:var(--a-s2);font-size:14px}
+#mmcorps .mmgalerie{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mmcorps .mmgalerie button.mmdessin{flex-direction:column;align-items:stretch;gap:6px;min-height:44px;padding:6px 6px 8px;font-size:13.5px;font-weight:550}
+#mmcorps .mmgalerie .mmdessin .vigw{width:100%;height:auto;aspect-ratio:4/3;border-radius:7px}
+#mmcorps .mmgalerie .mmdessin .vigw img{display:block;width:100%;height:100%;object-fit:cover}
+#mmcorps .mmgalerie .mmdessin .vigw .avigic{position:absolute;inset:0;margin:auto;width:36%;height:36%;color:var(--a-tx3)}
+#mmcorps .mmgalerie .mmdessin>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#mmcorps :is(.mmchoix,.mmdeux,.mmcode,.mmgalerie,.mmfvig){flex:none}
+#mmcorps .mmfvig{display:block;width:100%;height:160px;object-fit:contain;border-radius:10px;background:var(--a-s1)}
+#mmcorps .vigw.mmfvig img{object-fit:contain}
+.alig.afiche .ameta{color:#d9b25a}

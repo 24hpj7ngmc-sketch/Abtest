@@ -15,7 +15,8 @@ function sauverRG() {
     localStorage.setItem('atelier.rangement', JSON.stringify(RG));
   } catch (_) {}
 }
-const refM = it => PAGE + '|' + it.id;
+// (un modèle d'une autre île, chargé pour « Tout » : 12-lots.js, garde sa page)
+const refM = it => (it.page || PAGE) + '|' + it.id;
 // une référence « page|clé » : son modèle s'il est sur cette page, son nom (gardé quand on l'a rangé), sa page
 function deRef(r) {
   const i = r.indexOf('|'),
@@ -265,7 +266,8 @@ function categorieCourte(g) {
       return { nom: g, ic: i ? i.catIcone : g === 'Créatures' ? 'creature' : 'cube' };
     }
   }
-  const c = CATEGORIES.find(q => q[0].test(g || ''));
+  // (le nom court lui-même : les catégories de « Tout », réunies par nom, 12-lots.js)
+  const c = CATEGORIES.find(q => q[1] === g) || CATEGORIES.find(q => q[0].test(g || ''));
   if (c) return { nom: c[1], ic: c[2] };
   if (Object.values(PAGES_NOM).includes(g)) return { nom: g, ic: 'globe' };
   return { nom: g || 'Autres', ic: 'cube' };
@@ -278,13 +280,15 @@ const groupesCatalogue = () => GROUPES_CAT || (GROUPES_CAT = [...new Set(TOUS.ma
 // « Propositions ») « Créatures », ou son groupe du catalogue. Le champ MODELS['clé'].categorieIcone donne l'icône d'une catégorie nouvelle.
 function categorieBase(it) {
   if (it.cat0 !== undefined) return it.cat0;
-  const f = it.k && MODELS[it.k];
+  // un modèle d'une autre île (« Tout », 12-lots.js) : les fonctions et les groupes de son lot
+  const f = it.k && (it.lot ? it.lot.MODELS : MODELS)[it.k],
+    groupes = it.lot ? it.lot.groupes : groupesCatalogue();
   const nom = f && typeof f.categorie === 'string' ? f.categorie.replace(/\s+/g, ' ').trim() : '';
   if (f && typeof f.categorieIcone === 'string') it.catIcone = f.categorieIcone;
   if (nom) {
     it.catChamp = nom;
     const n = sansAccent(nom);
-    it.cat0 = groupesCatalogue().find(g => sansAccent(g) === n || sansAccent(categorieCourteCat(g)) === n) || nom;
+    it.cat0 = groupes.find(g => sansAccent(g) === n || sansAccent(categorieCourteCat(g)) === n) || nom;
   } else it.cat0 = it.groupe === MIENS ? 'Créatures' : it.groupe;
   return it.cat0;
 }

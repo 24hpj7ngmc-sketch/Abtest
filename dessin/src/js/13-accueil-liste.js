@@ -351,7 +351,9 @@ function colOrigine(e) {
 }
 // la ligne d'une chose de la liste : un dessin de Planche, une scène, un dessin envoyé, un modèle
 const ligneListe = e =>
-  e.d !== undefined
+  e.f
+    ? ligneFiche(e)
+    : e.d !== undefined
     ? ligneDessinPlancheAcc(e)
     : e.s
       ? ligneSceneAcc(e.s)
@@ -362,6 +364,11 @@ const ligneListe = e =>
 function entreeProjet(r) {
   if (r.includes('|')) return deRef(r);
   const id = r.slice(2);
+  // une fiche en attente (étape 5, 12-nouveau.js)
+  if (r.startsWith('f:')) {
+    const f = ficheDe(id);
+    return f ? entreeFiche(f) : null;
+  }
   if (r.startsWith('d:')) {
     const d = dessinPlanche(id);
     return { r, id, n: d ? d.titre : RG.noms[r] || 'Dessin', d };

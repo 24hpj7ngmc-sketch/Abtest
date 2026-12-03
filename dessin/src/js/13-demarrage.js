@@ -15,7 +15,9 @@ window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return scen
   page3:{P3,VUE3,categories:categories3,suite:suite3,voisin,taille:taille3,appliquer:appliquerTaille3,remplir:remplir3,chercher:ouvrirRecherche3,
     // l'étape 4 (12-page3d.js, 12-volet.js) : la vitrine et l'éditeur, le volet, ses réglages gardés, Récemment, les retouches de ce téléphone
     ED,VITRINE,ouvrirEditeur,fermerEditeur,repere:()=>repere.visible,VOLET,TU,ORDRE,AJOUTS,RET,aller:allerPageVolet3,rafraichir:rafraichir3,
-    projet:choisirProjet3,changerCategorie:p=>changerCategorie(entreeDe(parCle(p))),oublier:()=>TOUS.forEach(i=>{delete i.cat0;delete i.catChamp;delete i.catIcone;})}};
+    projet:choisirProjet3,changerCategorie:p=>changerCategorie(entreeDe(parCle(p))),oublier:()=>TOUS.forEach(i=>{delete i.cat0;delete i.catChamp;delete i.catIcone;})},
+  // l'étape 5 (12-lots.js, 12-nouveau.js) : « Tout » et les lots des autres îles, le Nouveau modèle, les fiches en attente
+  tout:{LOT,charger:chargerLot,entrees:entreesTout,nb:nbTout,choisir:choisirTout3},nouveau:{FICHES,VIERGES,feuille:feuilleNouveauModele,remplacer:remplacerFichesFaites,ouvrirFiche}};
 // l'empreinte du modèle affiché : toutes ses géométries (positions, couleurs) et leur place
 function empreinteVue(){
   let h=0;const m=v=>{h=(Math.imul(h,31)+Math.round(v*1e4))|0;};
@@ -51,6 +53,10 @@ const demarrer=()=>{
   // la page 3D : son volet et sa liste (après un rechargement : la même catégorie, au même endroit ; arrivé d'une autre île par le volet :
   // la page 1 du volet) ; l'éditeur, s'il était ouvert
   demarrer3(EC,ouvrirDepart==='p3');
+  // étape 5 : « Ouvrir » sur un modèle d'une autre île, dans « Tout » : l'éditeur s'ouvre ici sur ce modèle (12-page3d.js)
+  if(ouvrirDepart==='ed'){ouvrirEditeur();recentrerVue();}
+  // un monde vierge créé depuis une autre île pour celle-ci (12-nouveau.js) : Retoucher
+  if(ouvrirDepart==='retouche'&&S.it&&S.it.vierge){if(!entrerRetouche())ouvrirEditeur();}
   if(ouvrirDepart.startsWith('scene:')&&scenesIci().some(s=>s.id===ouvrirDepart.slice(6)))entrerScene(ouvrirDepart.slice(6));
   // l'écran d'avant le rechargement
   if(EC&&EC.e==='scene'&&scenesIci().some(s=>s.id===EC.id))entrerScene(EC.id);
