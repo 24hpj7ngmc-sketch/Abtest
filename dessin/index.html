@@ -491,10 +491,31 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
   #accueil .apanneau{padding-top:10px}
   #accueil .apbar{flex-wrap:nowrap}
   #accueil .afil{flex:1 1 auto;margin:0}
+  #accueil .apbar .afil{order:1}
+  #accueil .apbar .aorgbtn{order:2;margin-left:0}
   #accueil .alcolle{position:static;margin:0;padding:4px 0 0}
   #accueil .asec{margin-top:20px}
   #accueil .atitre{font-size:21px}
 }
+/* Organiser (03/12) : la poignée pour glisser, l'œil pour cacher une collection ; les catégories de la liste (Mon ordre) */
+#accueil .aorgbtn{flex:none;min-height:44px;padding:0 6px;color:var(--a-ac);font-size:13px;font-weight:550}
+#accueil .aorgbtn.actif{font-weight:700}
+#accueil .apbar .aorgbtn{order:1;margin-left:auto}
+#accueil .apbar .afil{order:2}
+#accueil .arow.aorg{cursor:default;padding-right:4px}
+#accueil .aorg .apoignee{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2);touch-action:none;cursor:grab}
+#accueil .aorg .aoeil{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
+#accueil .aorg.cachee .atuile,#accueil .aorg.cachee .atx{opacity:.4}
+#accueil .aorg.tire{position:relative;z-index:2;background:var(--a-s3);box-shadow:0 8px 22px rgba(0,0,0,.5)}
+#accueil .aorg.tire .apoignee{cursor:grabbing;color:var(--a-ac)}
+#accueil .acats{display:contents}
+#accueil .acat{grid-column:1/-1;border-radius:0;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:12px 4px 6px;border-bottom:1px solid var(--a-bd);color:var(--a-tx2);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+#accueil .acat b{flex:1;font-weight:600;text-align:left}
+#accueil .acat .anb{letter-spacing:0}
+#accueil .acat .achevc{width:16px;height:16px;transition:transform .15s}
+#accueil .acat.plie .achevc{transform:rotate(-90deg)}
+#accueil .acats .arow.aorg{grid-column:1/-1;border-bottom:1px solid var(--a-bd)}
+#accueil #apm.organise .atable{display:none}
 /* les voiles : un gros modèle se prépare (dans la vue) ; on change d'île (tout l'écran) */
 #charge{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(20,23,28,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;text-align:center;padding:20px}
 #charge[hidden],#voyage[hidden]{display:none}
@@ -21354,7 +21375,13 @@ coche: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 sortie:
 '<path d="M14 4.5h5.5V10M19.5 4.5l-8.5 8.5"/><path d="M17.5 14v4.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 6 7h4.5"/>',
 aide: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.8h.01" stroke-width="2.4"/>',
-corbeille: '<path d="M4.5 7h15M10 7V4.5h4V7M6.5 7l1 12.5h9l1-12.5"/>'
+corbeille: '<path d="M4.5 7h15M10 7V4.5h4V7M6.5 7l1 12.5h9l1-12.5"/>',
+poignee: '<path d="M5 8h14M5 12h14M5 16h14"/>',
+oeil: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+oeilbarre:
+'<path d="M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.6 3.4M6.3 7.6C3.9 9.3 2.5 12 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3.5 3.5l17 17"/>',
+main:
+'<path d="M8 11.5V6a1.5 1.5 0 0 1 3 0v5M11 10.5V4.8a1.5 1.5 0 0 1 3 0v5.7M14 10.5V6.3a1.5 1.5 0 0 1 3 0v6.2"/><path d="M17 12.5c0-1.2 3-1.6 3 .3 0 1.6-1.6 4.4-3 5.9-1.2 1.3-2.8 1.8-4.6 1.8H11c-2.8 0-5-2.2-5-5v-3.8a1.5 1.5 0 0 1 2-1.4"/>'
 };
 // remplies (le reste : un trait)
 const ICO_PLEIN = new Set(['points']);
@@ -21673,6 +21700,192 @@ boutonRetirer(c, cle);
 boutonProjets(c, cle, nom);
 c.appendChild(bouton('Fermer', false, fermerM));
 });
+}
+// Organiser (demandé par Frédéric le 03/12 : « de trier à notre guise les catégories ») : « Organiser », à droite des titres Projets et
+// Collections de l'accueil, fait passer leurs lignes en mode rangement : une poignée ≡ pour les glisser dans l'ordre voulu, et un œil
+// pour cacher ou montrer une collection ; « Terminé » en sort. Dans la liste d'une île ou d'un projet, le tri « Mon ordre » montre les
+// catégories du catalogue (Héros, Bâtiments…), chacune se replie, et « Organiser » (dans la barre de la liste) range leur ordre.
+// Le glisser marche au doigt (Pointer Events, la poignée en touch-action: none) et fait défiler la page quand on approche du bord.
+// Tout reste sur ce téléphone : localStorage « atelier.ordre » = { p: [lignes de Projets], c: [collections], cache: [collections
+// cachées], g: { <île ou p:projet>: [catégories] }, plie: { <île ou p:projet>: [catégories repliées] } }.
+const ORDRE = (() => {
+let d = {};
+try {
+d = JSON.parse(localStorage.getItem('atelier.ordre') || '{}') || {};
+} catch (_) {}
+return Object.assign({ p: [], c: [], cache: [], g: {}, plie: {} }, d);
+})();
+function sauverOrdre() {
+try {
+localStorage.setItem('atelier.ordre', JSON.stringify(ORDRE));
+} catch (_) {}
+}
+// ranger une liste d'objets selon l'ordre gardé (les nouveaux à la fin, dans leur ordre de départ) ; id(x) : la clé de chacun
+function selonOrdre(L, ordre, id) {
+const rang = x => {
+const i = (ordre || []).indexOf(id(x));
+return i < 0 ? 1e6 : i;
+};
+return L.map((x, i) => [x, i]).sort((a, b) => rang(a[0]) - rang(b[0]) || a[1] - b[1]).map(a => a[0]);
+}
+// la ligne d'une section en mode rangement : sa tuile, son nom, (pour une collection) l'œil, puis la poignée
+function ligneOrg(o) {
+const l = cree('div', 'arow aorg' + (o.cache ? ' cachee' : ''));
+l.dataset.o = o.id;
+l.appendChild(o.tuile);
+const tx = cree('span', 'atx');
+tx.appendChild(cree('b', '', o.titre));
+l.appendChild(tx);
+if (o.oeil) {
+const e = btnAcc('aoeil', o.oeil, ico(o.cache ? 'oeilbarre' : 'oeil'));
+e.setAttribute('aria-label', (o.cache ? 'Montrer ' : 'Cacher ') + o.titre);
+e.setAttribute('aria-pressed', o.cache ? 'false' : 'true');
+l.appendChild(e);
+}
+const p = cree('span', 'apoignee');
+p.appendChild(ico('poignee'));
+p.setAttribute('role', 'button');
+p.setAttribute('aria-label', 'Glisser pour déplacer ' + o.titre);
+l.appendChild(p);
+return l;
+}
+// glisser les lignes d'une boîte par leur poignée ; fini(ids) reçoit le nouvel ordre
+function rangeable(box, fini) {
+box.addEventListener('pointerdown', e => {
+const h = e.target.closest('.apoignee');
+if (!h || !box.contains(h)) return;
+const row = h.closest('[data-o]');
+if (!row || row.parentNode !== box) return;
+e.preventDefault();
+row.classList.add('tire');
+const defileur = box.closest('.apanneau');
+let y = e.clientY,
+raf = 0;
+const lignes = () => [...box.children].filter(r => r.dataset && r.dataset.o);
+const placer = () => {
+const autres = lignes().filter(r => r !== row);
+const apres = autres.find(r => {
+const b = r.getBoundingClientRect();
+return y < b.top + b.height / 2;
+});
+if (apres) {
+if (row.nextElementSibling !== apres) box.insertBefore(row, apres);
+} else {
+const der = autres[autres.length - 1];
+if (der && der.nextElementSibling !== row) der.after(row);
+}
+};
+// près du haut ou du bas de la page : elle défile toute seule, la ligne suit
+const defiler = () => {
+raf = 0;
+if (!defileur) return;
+const b = defileur.getBoundingClientRect(),
+bord = 64;
+const v = y < b.top + bord ? -(b.top + bord - y) / 3 : y > b.bottom - bord ? (y - b.bottom + bord) / 3 : 0;
+if (!v) return;
+const avant = defileur.scrollTop;
+defileur.scrollTop += v;
+if (defileur.scrollTop !== avant) placer();
+raf = requestAnimationFrame(defiler);
+};
+// les mouvements sont écoutés sur toute la fenêtre : la ligne change de place dans la page pendant qu'on glisse (le doigt peut alors
+// se trouver au-dessus d'une autre ligne)
+const id = e.pointerId;
+const bouge = ev => {
+if (ev.pointerId !== id) return;
+ev.preventDefault();
+y = ev.clientY;
+placer();
+if (!raf) raf = requestAnimationFrame(defiler);
+};
+const fin = ev => {
+if (ev.pointerId !== id) return;
+window.removeEventListener('pointermove', bouge);
+window.removeEventListener('pointerup', fin);
+window.removeEventListener('pointercancel', fin);
+cancelAnimationFrame(raf);
+row.classList.remove('tire');
+fini(lignes().map(r => r.dataset.o));
+};
+window.addEventListener('pointermove', bouge, { passive: false });
+window.addEventListener('pointerup', fin);
+window.addEventListener('pointercancel', fin);
+});
+}
+// le bouton à droite d'un titre de section : « Organiser », ou « Terminé » quand on range cette section
+function boutonOrganiser(quoi) {
+const on = ACC.org === quoi;
+const b = btnAcc(
+'aorgbtn' + (on ? ' actif' : ''),
+() => {
+ACC.org = on ? '' : quoi;
+rafraichirAcc();
+},
+cree('span', '', on ? 'Terminé' : 'Organiser')
+);
+b.dataset.org = quoi;
+b.setAttribute('aria-pressed', on ? 'true' : 'false');
+return b;
+}
+
+// ---------------------------------------------------------------- les catégories de la liste (tri « Mon ordre »)
+// le nom montré d'une catégorie du catalogue
+const nomCategorie = g =>
+/^Propositions/.test(g) ? 'Mes créations' : /^Inspiration/.test(g) ? 'Suggestions de Claude' : g || 'Autres';
+// la catégorie d'une chose de la liste : son groupe du catalogue, ou l'île d'un modèle d'une autre île, ou Dessins 2D, Scènes
+const categorieDe = e => (e.d !== undefined ? 'Dessins 2D' : e.s ? 'Scènes' : e.it ? e.it.groupe : PAGES_NOM[e.page] || e.page || '');
+// la liste ouverte : son île, ou son projet
+const ctxListe = () => (ACC.filtre.startsWith('p:') ? ACC.filtre : PAGE);
+const estPlie = g => (ORDRE.plie[ctxListe()] || []).includes(g);
+function basculerPli(g) {
+const k = ctxListe(),
+L = (ORDRE.plie[k] = ORDRE.plie[k] || []),
+i = L.indexOf(g);
+if (i >= 0) L.splice(i, 1);
+else L.push(g);
+sauverOrdre();
+remplirLignesAcc();
+}
+// les lignes groupées par catégorie, dans l'ordre rangé ; en mode rangement, les catégories seules (repliées) avec leur poignée
+function lignesParCategorie(c, L) {
+const groupes = new Map();
+for (const e of L) {
+const g = categorieDe(e);
+if (!groupes.has(g)) groupes.set(g, []);
+groupes.get(g).push(e);
+}
+// l'ordre de départ : celui du catalogue
+const depart = [...new Set(TOUS.map(i => i.groupe))];
+const noms = [...groupes.keys()].sort((a, b) => {
+const i = depart.indexOf(a),
+j = depart.indexOf(b);
+return (i < 0 ? 1e6 : i) - (j < 0 ? 1e6 : j);
+});
+const ordonnes = selonOrdre(noms, ORDRE.g[ctxListe()], g => g);
+const org = ACC.org === 'liste';
+const box = cree('div', 'acats');
+for (const g of ordonnes) {
+const n = groupes.get(g).length;
+if (org) {
+const t = cree('span', 'atuile');
+t.appendChild(ico('calques'));
+const l = ligneOrg({ id: g, titre: nomCategorie(g) + ' (' + n + ')', tuile: t });
+box.appendChild(l);
+continue;
+}
+const plie = estPlie(g);
+const h = btnAcc('acat' + (plie ? ' plie' : ''), () => basculerPli(g), ico('bas', 'achevc'), cree('b', '', nomCategorie(g)), cree('span', 'anb', String(n)));
+h.dataset.g = g;
+h.setAttribute('aria-expanded', plie ? 'false' : 'true');
+box.appendChild(h);
+if (!plie) for (const e of groupes.get(g)) box.appendChild(ligneListe(e));
+}
+if (org)
+rangeable(box, ids => {
+ORDRE.g[ctxListe()] = ids;
+sauverOrdre();
+});
+c.appendChild(box);
 }
 // Le panneau « Plus » (monte du bas) : en haut, les modes (🎬 scène, ⇆ comparer, 🛠 retoucher, ✏︎ dessiner) et « ajouter à la scène » ;
 // puis recentrer, retoucher le modèle (12-retouche.js), animation, repère, emprise, infos, dessiner (Planche), envoyer un dessin, comment ça marche.
@@ -23580,10 +23793,12 @@ majRail();
 // Avec une recherche, sous « Tout » : aussi les scènes et les dessins (dessin/images/) dont le nom correspond. Une seule île à la fois
 // (chaque île est une page à part). La liste plein écran de la vue 3D (☰, 11-liste.js) reste celle d'avant, et sert aussi à choisir un
 // modèle pour une scène (LST.choisir).
+// « Mon ordre » : par catégories du catalogue, dans l'ordre rangé avec « Organiser » (12-organiser.js)
 const TRIS = [
 ['nom', 'Nom'],
 ['recents', 'Récents'],
-['statut', 'Statut']
+['statut', 'Statut'],
+['ordre', 'Mon ordre']
 ];
 const ORDRE_STATUT = { idee: 0, cours: 1, retoucher: 2, valide: 3 };
 // pour chercher sans tenir compte des accents ni des majuscules
@@ -23597,7 +23812,7 @@ String(t || '')
 function ouvrirListeAcc(filtre, clavier) {
 ACC.filtre = filtre || 'tout';
 ACC.q = '';
-ACC.tri = ACC.filtre === 'recents' ? 'recents' : 'nom';
+ACC.tri = ACC.filtre === 'recents' ? 'recents' : ACC.tri === 'ordre' ? 'ordre' : 'nom';
 if (accOuvert()) allerPageAcc('liste');
 else ouvrirAccueil('liste');
 if (clavier) {
@@ -23615,6 +23830,14 @@ bar.appendChild(boutonRetour());
 const fil = cree('div', 'afil');
 fil.id = 'afil';
 bar.appendChild(fil);
+// « Organiser » : l'ordre des catégories (le tri passe à « Mon ordre ») ; « Terminé » en sort
+const org = btnAcc('aorgbtn', () => {
+ACC.org = ACC.org === 'liste' ? '' : 'liste';
+ACC.tri = 'ordre';
+remplirLignesAcc();
+});
+org.id = 'aorganiser';
+bar.appendChild(org);
 const colle = cree('div', 'alcolle');
 const outils = cree('div', 'aoutils');
 const champ = cree('label', 'achamp');
@@ -23758,8 +23981,14 @@ vue.innerHTML = '';
 vue.appendChild(ico(grille ? 'liste' : 'grille'));
 vue.setAttribute('aria-label', grille ? 'Voir en liste' : 'Voir en vignettes');
 $('#atri .atrinom').textContent = (TRIS.find(t => t[0] === ACC.tri) || TRIS[0])[1];
+const org = $('#aorganiser');
+org.textContent = ACC.org === 'liste' ? 'Terminé' : 'Organiser';
+org.classList.toggle('actif', ACC.org === 'liste');
+org.setAttribute('aria-pressed', ACC.org === 'liste' ? 'true' : 'false');
+$('#apm').classList.toggle('organise', ACC.org === 'liste');
 const L = entreesAcc();
-for (const e of L) c.appendChild(e.d !== undefined ? ligneDessinPlancheAcc(e) : e.s ? ligneSceneAcc(e.s) : ligneModeleAcc(e));
+if (ACC.tri === 'ordre') lignesParCategorie(c, L);
+else for (const e of L) c.appendChild(ligneListe(e));
 let n = L.length;
 // avec une recherche, sous « Tout » : les scènes et les dessins qui correspondent
 const q = sansAccent(ACC.q).trim();
@@ -23883,6 +24112,8 @@ o.setAttribute('aria-label', 'Options de ' + e.n);
 l.append(b, o);
 return l;
 }
+// la ligne d'une chose de la liste : un dessin de Planche, une scène, un modèle
+const ligneListe = e => (e.d !== undefined ? ligneDessinPlancheAcc(e) : e.s ? ligneSceneAcc(e.s) : ligneModeleAcc(e));
 // une chose d'un projet : un modèle (deRef), un dessin de Planche ({ r, n, d }) ou une scène ({ r, n, s }) ; null si la scène n'existe plus
 function entreeProjet(r) {
 if (r.includes('|')) return deRef(r);
@@ -23992,7 +24223,8 @@ scene: 'depot-la-rencontre'
 ];
 // ACC.premier : le modèle qui va s'afficher au démarrage (pas encore fabriqué quand l'accueil s'ouvre) ; ACC.page : la page montrée ;
 // ACC.nouveau : les trois lignes de « Nouveau » ouvertes ; ACC.filtre, ACC.q, ACC.tri : la liste « Mes modèles » (13-accueil-liste.js)
-const ACC = { premier: null, page: 'accueil', nouveau: false, filtre: 'tout', q: '', tri: 'nom' };
+// ACC.org : la section en mode rangement (« projets », « collections », « liste » : 12-organiser.js), ou rien
+const ACC = { premier: null, page: 'accueil', nouveau: false, filtre: 'tout', q: '', tri: 'nom', org: '' };
 const PAGES_ACC = { accueil: '#acorps', liste: '#apm', scenes: '#aps', reglages: '#apr', suggestions: '#apg', modifs: '#apmo' };
 // les noms des onglets d'avant le 03/12 (une île ouverte juste avant la mise à jour)
 const ANCIENS_ACC = { atelier: 'accueil', modeles: 'liste' };
@@ -24001,6 +24233,7 @@ function ouvrirAccueil(page) {
 if (R.on || SC.on || CP.on) return;
 page = ANCIENS_ACC[page] || page;
 ACC.page = PAGES_ACC[page] ? page : 'accueil';
+ACC.org = '';
 if (ACC.page === 'accueil') ACC.nouveau = false;
 fermerListe();
 fermerPlus();
@@ -24024,6 +24257,7 @@ fn();
 // une autre page de l'accueil (en haut de la page)
 function allerPageAcc(page) {
 ACC.page = PAGES_ACC[page] ? page : 'accueil';
+ACC.org = '';
 if (ACC.page === 'accueil') ACC.nouveau = false;
 fermerTri();
 remplirAccueil();
@@ -24268,38 +24502,67 @@ rep.id = 'areprendre';
 for (const o of L) rep.appendChild(carteModif(o));
 g.appendChild(rep);
 }
-// 4. Projets : les trois îles (chaque île est une page à part), puis ses projets (11-ranger.js) et « Nouveau projet »
-sectionAcc(d, 'Projets');
-const pj = cree('div', 'agroupe');
+// 4. Projets : les trois îles (chaque île est une page à part), puis ses projets (11-ranger.js), dans l'ordre rangé (« Organiser »,
+// 12-organiser.js), et « Nouveau projet »
+const orgP = ACC.org === 'projets';
+sectionAcc(d, 'Projets').appendChild(boutonOrganiser('projets'));
+const pj = cree('div', 'agroupe' + (orgP ? ' aorganise' : ''));
 pj.id = 'aprojets';
+const lignesP = [];
 for (const p of ['index.html', 'toit.html', 'ile.html']) {
 const n = nbModeles(p);
-const b = ligneAcc({
+lignesP.push({
+id: p,
+titre: PAGES_NOM[p],
+tuile: () => {
+const t = cree('span', 'atuile');
+t.appendChild(ico('dossier'));
+return t;
+},
+ligne: () =>
+ligneAcc({
 ic: 'dossier',
 titre: PAGES_NOM[p],
 sous: p === PAGE ? 'Ouvert' : '',
 n: n === null ? null : n + ' modèle' + (n > 1 ? 's' : ''),
 fn: () => (p === PAGE ? ouvrirListeAcc('tout') : allerA(p, '', 'accueil:liste')),
 cls: p === PAGE ? 'ici' : ''
+})
 });
-b.dataset.p = p;
-pj.appendChild(b);
 }
 for (const p of RG.projets) {
+const tuile = () => {
 const t = cree('span', 'atuile aprj');
 t.style.setProperty('--pc', couleurProjet(p));
 t.appendChild(ico('dossier'));
+return t;
+};
 const n = p.m.length;
-const b = ligneAcc({
-tuile: t,
+lignesP.push({
+id: 'p:' + p.id,
+titre: p.nom,
+tuile,
+ligne: () =>
+ligneAcc({
+tuile: tuile(),
 titre: p.nom,
 n: n + ' élément' + (n > 1 ? 's' : ''),
 fn: () => ouvrirListeAcc('p:' + p.id),
 long: () => optionsProjet(p)
+})
 });
-b.dataset.p = 'p:' + p.id;
+}
+for (const o of selonOrdre(lignesP, ORDRE.p, o => o.id)) {
+const b = orgP ? ligneOrg({ id: o.id, titre: o.titre, tuile: o.tuile() }) : o.ligne();
+b.dataset.p = o.id;
 pj.appendChild(b);
 }
+if (orgP)
+rangeable(pj, ids => {
+ORDRE.p = ids;
+sauverOrdre();
+});
+else {
 const np = ligneAcc({
 ic: 'plus',
 titre: 'Nouveau projet',
@@ -24308,29 +24571,52 @@ cls: 'ajout'
 });
 np.id = 'anvprojet';
 pj.appendChild(np);
+}
 d.appendChild(pj);
-// 5. Collections : favoris, récents, ses créations, scènes, suggestions de son Claude (ses dossiers d'avant sont devenus des projets)
-sectionAcc(d, 'Collections');
-const co = cree('div', 'agroupe');
+// 5. Collections : favoris, récents, ses créations, scènes, suggestions de son Claude (ses dossiers d'avant sont devenus des projets),
+// dans l'ordre rangé ; une collection cachée n'est montrée qu'en mode rangement (l'œil la remontre)
+const orgC = ACC.org === 'collections';
+sectionAcc(d, 'Collections').appendChild(boutonOrganiser('collections'));
+const co = cree('div', 'agroupe' + (orgC ? ' aorganise' : ''));
 co.id = 'acollections';
-const col = (id, ic, titre, n, fn, cls) => {
-const b = ligneAcc({ ic, titre, n, fn, cls });
-b.dataset.c = id;
-co.appendChild(b);
-};
+const cols = [];
+const col = (id, ic, titre, n, fn, cls) => cols.push({ id, ic, titre, n, fn, cls });
 col('fav', 'etoile', 'Favoris', RG.fav.length, () => ouvrirListeAcc('fav'));
 col('recents', 'horloge', 'Récents', RG.recents.length, () => ouvrirListeAcc('recents'));
 const miens = TOUS.filter(i => i.groupe === MIENS && !estSupprime(i)).length;
 if (miens) col('miens', 'crayon', 'Mes créations', miens, () => ouvrirListeAcc('miens'));
 col('scenes', 'calques', 'Scènes', scenesIci().length, () => allerPageAcc('scenes'));
-col(
-'suggestions',
-'etincelle',
-'Suggestions de Claude',
-INSPIRATION.length,
-() => allerPageAcc('suggestions'),
-'violet'
-);
+col('suggestions', 'etincelle', 'Suggestions de Claude', INSPIRATION.length, () => allerPageAcc('suggestions'), 'violet');
+for (const o of selonOrdre(cols, ORDRE.c, o => o.id)) {
+const cache = ORDRE.cache.includes(o.id);
+if (cache && !orgC) continue;
+let b;
+if (orgC) {
+const t = cree('span', 'atuile');
+t.appendChild(ico(o.ic));
+b = ligneOrg({
+id: o.id,
+titre: o.titre,
+tuile: t,
+cache,
+oeil: () => {
+ORDRE.cache = cache ? ORDRE.cache.filter(x => x !== o.id) : ORDRE.cache.concat(o.id);
+sauverOrdre();
+rafraichirAcc();
+}
+});
+if (o.cls) b.classList.add(o.cls);
+} else b = ligneAcc(o);
+b.dataset.c = o.id;
+co.appendChild(b);
+}
+if (orgC)
+rangeable(co, ids => {
+ORDRE.c = ids;
+sauverOrdre();
+});
+if (!orgC && cols.every(o => ORDRE.cache.includes(o.id)))
+co.appendChild(cree('p', 'avide', 'Toutes les collections sont cachées. Touche « Organiser » pour les remontrer.'));
 d.appendChild(co);
 c.scrollTop = st;
 }

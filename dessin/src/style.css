@@ -476,10 +476,31 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
   #accueil .apanneau{padding-top:10px}
   #accueil .apbar{flex-wrap:nowrap}
   #accueil .afil{flex:1 1 auto;margin:0}
+  #accueil .apbar .afil{order:1}
+  #accueil .apbar .aorgbtn{order:2;margin-left:0}
   #accueil .alcolle{position:static;margin:0;padding:4px 0 0}
   #accueil .asec{margin-top:20px}
   #accueil .atitre{font-size:21px}
 }
+/* Organiser (03/12) : la poignée pour glisser, l'œil pour cacher une collection ; les catégories de la liste (Mon ordre) */
+#accueil .aorgbtn{flex:none;min-height:44px;padding:0 6px;color:var(--a-ac);font-size:13px;font-weight:550}
+#accueil .aorgbtn.actif{font-weight:700}
+#accueil .apbar .aorgbtn{order:1;margin-left:auto}
+#accueil .apbar .afil{order:2}
+#accueil .arow.aorg{cursor:default;padding-right:4px}
+#accueil .aorg .apoignee{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2);touch-action:none;cursor:grab}
+#accueil .aorg .aoeil{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
+#accueil .aorg.cachee .atuile,#accueil .aorg.cachee .atx{opacity:.4}
+#accueil .aorg.tire{position:relative;z-index:2;background:var(--a-s3);box-shadow:0 8px 22px rgba(0,0,0,.5)}
+#accueil .aorg.tire .apoignee{cursor:grabbing;color:var(--a-ac)}
+#accueil .acats{display:contents}
+#accueil .acat{grid-column:1/-1;border-radius:0;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:12px 4px 6px;border-bottom:1px solid var(--a-bd);color:var(--a-tx2);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+#accueil .acat b{flex:1;font-weight:600;text-align:left}
+#accueil .acat .anb{letter-spacing:0}
+#accueil .acat .achevc{width:16px;height:16px;transition:transform .15s}
+#accueil .acat.plie .achevc{transform:rotate(-90deg)}
+#accueil .acats .arow.aorg{grid-column:1/-1;border-bottom:1px solid var(--a-bd)}
+#accueil #apm.organise .atable{display:none}
 /* les voiles : un gros modèle se prépare (dans la vue) ; on change d'île (tout l'écran) */
 #charge{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(20,23,28,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;text-align:center;padding:20px}
 #charge[hidden],#voyage[hidden]{display:none}

@@ -38,7 +38,8 @@ const INSPIRATION = [
 ];
 // ACC.premier : le modèle qui va s'afficher au démarrage (pas encore fabriqué quand l'accueil s'ouvre) ; ACC.page : la page montrée ;
 // ACC.nouveau : les trois lignes de « Nouveau » ouvertes ; ACC.filtre, ACC.q, ACC.tri : la liste « Mes modèles » (13-accueil-liste.js)
-const ACC = { premier: null, page: 'accueil', nouveau: false, filtre: 'tout', q: '', tri: 'nom' };
+// ACC.org : la section en mode rangement (« projets », « collections », « liste » : 12-organiser.js), ou rien
+const ACC = { premier: null, page: 'accueil', nouveau: false, filtre: 'tout', q: '', tri: 'nom', org: '' };
 const PAGES_ACC = { accueil: '#acorps', liste: '#apm', scenes: '#aps', reglages: '#apr', suggestions: '#apg', modifs: '#apmo' };
 // les noms des onglets d'avant le 03/12 (une île ouverte juste avant la mise à jour)
 const ANCIENS_ACC = { atelier: 'accueil', modeles: 'liste' };
@@ -47,6 +48,7 @@ function ouvrirAccueil(page) {
   if (R.on || SC.on || CP.on) return;
   page = ANCIENS_ACC[page] || page;
   ACC.page = PAGES_ACC[page] ? page : 'accueil';
+  ACC.org = '';
   if (ACC.page === 'accueil') ACC.nouveau = false;
   fermerListe();
   fermerPlus();
@@ -70,6 +72,7 @@ const depuisAccueil = fn => () => {
 // une autre page de l'accueil (en haut de la page)
 function allerPageAcc(page) {
   ACC.page = PAGES_ACC[page] ? page : 'accueil';
+  ACC.org = '';
   if (ACC.page === 'accueil') ACC.nouveau = false;
   fermerTri();
   remplirAccueil();
@@ -314,69 +317,121 @@ function remplirMaison() {
     for (const o of L) rep.appendChild(carteModif(o));
     g.appendChild(rep);
   }
-  // 4. Projets : les trois îles (chaque île est une page à part), puis ses projets (11-ranger.js) et « Nouveau projet »
-  sectionAcc(d, 'Projets');
-  const pj = cree('div', 'agroupe');
+  // 4. Projets : les trois îles (chaque île est une page à part), puis ses projets (11-ranger.js), dans l'ordre rangé (« Organiser »,
+  // 12-organiser.js), et « Nouveau projet »
+  const orgP = ACC.org === 'projets';
+  sectionAcc(d, 'Projets').appendChild(boutonOrganiser('projets'));
+  const pj = cree('div', 'agroupe' + (orgP ? ' aorganise' : ''));
   pj.id = 'aprojets';
+  const lignesP = [];
   for (const p of ['index.html', 'toit.html', 'ile.html']) {
     const n = nbModeles(p);
-    const b = ligneAcc({
-      ic: 'dossier',
+    lignesP.push({
+      id: p,
       titre: PAGES_NOM[p],
-      sous: p === PAGE ? 'Ouvert' : '',
-      n: n === null ? null : n + ' modèle' + (n > 1 ? 's' : ''),
-      fn: () => (p === PAGE ? ouvrirListeAcc('tout') : allerA(p, '', 'accueil:liste')),
-      cls: p === PAGE ? 'ici' : ''
+      tuile: () => {
+        const t = cree('span', 'atuile');
+        t.appendChild(ico('dossier'));
+        return t;
+      },
+      ligne: () =>
+        ligneAcc({
+          ic: 'dossier',
+          titre: PAGES_NOM[p],
+          sous: p === PAGE ? 'Ouvert' : '',
+          n: n === null ? null : n + ' modèle' + (n > 1 ? 's' : ''),
+          fn: () => (p === PAGE ? ouvrirListeAcc('tout') : allerA(p, '', 'accueil:liste')),
+          cls: p === PAGE ? 'ici' : ''
+        })
     });
-    b.dataset.p = p;
-    pj.appendChild(b);
   }
   for (const p of RG.projets) {
-    const t = cree('span', 'atuile aprj');
-    t.style.setProperty('--pc', couleurProjet(p));
-    t.appendChild(ico('dossier'));
+    const tuile = () => {
+      const t = cree('span', 'atuile aprj');
+      t.style.setProperty('--pc', couleurProjet(p));
+      t.appendChild(ico('dossier'));
+      return t;
+    };
     const n = p.m.length;
-    const b = ligneAcc({
-      tuile: t,
+    lignesP.push({
+      id: 'p:' + p.id,
       titre: p.nom,
-      n: n + ' élément' + (n > 1 ? 's' : ''),
-      fn: () => ouvrirListeAcc('p:' + p.id),
-      long: () => optionsProjet(p)
+      tuile,
+      ligne: () =>
+        ligneAcc({
+          tuile: tuile(),
+          titre: p.nom,
+          n: n + ' élément' + (n > 1 ? 's' : ''),
+          fn: () => ouvrirListeAcc('p:' + p.id),
+          long: () => optionsProjet(p)
+        })
     });
-    b.dataset.p = 'p:' + p.id;
+  }
+  for (const o of selonOrdre(lignesP, ORDRE.p, o => o.id)) {
+    const b = orgP ? ligneOrg({ id: o.id, titre: o.titre, tuile: o.tuile() }) : o.ligne();
+    b.dataset.p = o.id;
     pj.appendChild(b);
   }
-  const np = ligneAcc({
-    ic: 'plus',
-    titre: 'Nouveau projet',
-    fn: () => creerProjetPuis(p => ouvrirListeAcc('p:' + p.id)),
-    cls: 'ajout'
-  });
-  np.id = 'anvprojet';
-  pj.appendChild(np);
+  if (orgP)
+    rangeable(pj, ids => {
+      ORDRE.p = ids;
+      sauverOrdre();
+    });
+  else {
+    const np = ligneAcc({
+      ic: 'plus',
+      titre: 'Nouveau projet',
+      fn: () => creerProjetPuis(p => ouvrirListeAcc('p:' + p.id)),
+      cls: 'ajout'
+    });
+    np.id = 'anvprojet';
+    pj.appendChild(np);
+  }
   d.appendChild(pj);
-  // 5. Collections : favoris, récents, ses créations, scènes, suggestions de son Claude (ses dossiers d'avant sont devenus des projets)
-  sectionAcc(d, 'Collections');
-  const co = cree('div', 'agroupe');
+  // 5. Collections : favoris, récents, ses créations, scènes, suggestions de son Claude (ses dossiers d'avant sont devenus des projets),
+  // dans l'ordre rangé ; une collection cachée n'est montrée qu'en mode rangement (l'œil la remontre)
+  const orgC = ACC.org === 'collections';
+  sectionAcc(d, 'Collections').appendChild(boutonOrganiser('collections'));
+  const co = cree('div', 'agroupe' + (orgC ? ' aorganise' : ''));
   co.id = 'acollections';
-  const col = (id, ic, titre, n, fn, cls) => {
-    const b = ligneAcc({ ic, titre, n, fn, cls });
-    b.dataset.c = id;
-    co.appendChild(b);
-  };
+  const cols = [];
+  const col = (id, ic, titre, n, fn, cls) => cols.push({ id, ic, titre, n, fn, cls });
   col('fav', 'etoile', 'Favoris', RG.fav.length, () => ouvrirListeAcc('fav'));
   col('recents', 'horloge', 'Récents', RG.recents.length, () => ouvrirListeAcc('recents'));
   const miens = TOUS.filter(i => i.groupe === MIENS && !estSupprime(i)).length;
   if (miens) col('miens', 'crayon', 'Mes créations', miens, () => ouvrirListeAcc('miens'));
   col('scenes', 'calques', 'Scènes', scenesIci().length, () => allerPageAcc('scenes'));
-  col(
-    'suggestions',
-    'etincelle',
-    'Suggestions de Claude',
-    INSPIRATION.length,
-    () => allerPageAcc('suggestions'),
-    'violet'
-  );
+  col('suggestions', 'etincelle', 'Suggestions de Claude', INSPIRATION.length, () => allerPageAcc('suggestions'), 'violet');
+  for (const o of selonOrdre(cols, ORDRE.c, o => o.id)) {
+    const cache = ORDRE.cache.includes(o.id);
+    if (cache && !orgC) continue;
+    let b;
+    if (orgC) {
+      const t = cree('span', 'atuile');
+      t.appendChild(ico(o.ic));
+      b = ligneOrg({
+        id: o.id,
+        titre: o.titre,
+        tuile: t,
+        cache,
+        oeil: () => {
+          ORDRE.cache = cache ? ORDRE.cache.filter(x => x !== o.id) : ORDRE.cache.concat(o.id);
+          sauverOrdre();
+          rafraichirAcc();
+        }
+      });
+      if (o.cls) b.classList.add(o.cls);
+    } else b = ligneAcc(o);
+    b.dataset.c = o.id;
+    co.appendChild(b);
+  }
+  if (orgC)
+    rangeable(co, ids => {
+      ORDRE.c = ids;
+      sauverOrdre();
+    });
+  if (!orgC && cols.every(o => ORDRE.cache.includes(o.id)))
+    co.appendChild(cree('p', 'avide', 'Toutes les collections sont cachées. Touche « Organiser » pour les remontrer.'));
   d.appendChild(co);
   c.scrollTop = st;
 }

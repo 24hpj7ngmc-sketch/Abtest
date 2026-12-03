@@ -8,10 +8,12 @@
 // Avec une recherche, sous « Tout » : aussi les scènes et les dessins (dessin/images/) dont le nom correspond. Une seule île à la fois
 // (chaque île est une page à part). La liste plein écran de la vue 3D (☰, 11-liste.js) reste celle d'avant, et sert aussi à choisir un
 // modèle pour une scène (LST.choisir).
+// « Mon ordre » : par catégories du catalogue, dans l'ordre rangé avec « Organiser » (12-organiser.js)
 const TRIS = [
   ['nom', 'Nom'],
   ['recents', 'Récents'],
-  ['statut', 'Statut']
+  ['statut', 'Statut'],
+  ['ordre', 'Mon ordre']
 ];
 const ORDRE_STATUT = { idee: 0, cours: 1, retoucher: 2, valide: 3 };
 // pour chercher sans tenir compte des accents ni des majuscules
@@ -25,7 +27,7 @@ const sansAccent = t =>
 function ouvrirListeAcc(filtre, clavier) {
   ACC.filtre = filtre || 'tout';
   ACC.q = '';
-  ACC.tri = ACC.filtre === 'recents' ? 'recents' : 'nom';
+  ACC.tri = ACC.filtre === 'recents' ? 'recents' : ACC.tri === 'ordre' ? 'ordre' : 'nom';
   if (accOuvert()) allerPageAcc('liste');
   else ouvrirAccueil('liste');
   if (clavier) {
@@ -43,6 +45,14 @@ function squeletteListeAcc() {
   const fil = cree('div', 'afil');
   fil.id = 'afil';
   bar.appendChild(fil);
+  // « Organiser » : l'ordre des catégories (le tri passe à « Mon ordre ») ; « Terminé » en sort
+  const org = btnAcc('aorgbtn', () => {
+    ACC.org = ACC.org === 'liste' ? '' : 'liste';
+    ACC.tri = 'ordre';
+    remplirLignesAcc();
+  });
+  org.id = 'aorganiser';
+  bar.appendChild(org);
   const colle = cree('div', 'alcolle');
   const outils = cree('div', 'aoutils');
   const champ = cree('label', 'achamp');
@@ -186,8 +196,14 @@ function remplirLignesAcc() {
   vue.appendChild(ico(grille ? 'liste' : 'grille'));
   vue.setAttribute('aria-label', grille ? 'Voir en liste' : 'Voir en vignettes');
   $('#atri .atrinom').textContent = (TRIS.find(t => t[0] === ACC.tri) || TRIS[0])[1];
+  const org = $('#aorganiser');
+  org.textContent = ACC.org === 'liste' ? 'Terminé' : 'Organiser';
+  org.classList.toggle('actif', ACC.org === 'liste');
+  org.setAttribute('aria-pressed', ACC.org === 'liste' ? 'true' : 'false');
+  $('#apm').classList.toggle('organise', ACC.org === 'liste');
   const L = entreesAcc();
-  for (const e of L) c.appendChild(e.d !== undefined ? ligneDessinPlancheAcc(e) : e.s ? ligneSceneAcc(e.s) : ligneModeleAcc(e));
+  if (ACC.tri === 'ordre') lignesParCategorie(c, L);
+  else for (const e of L) c.appendChild(ligneListe(e));
   let n = L.length;
   // avec une recherche, sous « Tout » : les scènes et les dessins qui correspondent
   const q = sansAccent(ACC.q).trim();
@@ -311,6 +327,8 @@ function ligneDessinPlancheAcc(e) {
   l.append(b, o);
   return l;
 }
+// la ligne d'une chose de la liste : un dessin de Planche, une scène, un modèle
+const ligneListe = e => (e.d !== undefined ? ligneDessinPlancheAcc(e) : e.s ? ligneSceneAcc(e.s) : ligneModeleAcc(e));
 // une chose d'un projet : un modèle (deRef), un dessin de Planche ({ r, n, d }) ou une scène ({ r, n, s }) ; null si la scène n'existe plus
 function entreeProjet(r) {
   if (r.includes('|')) return deRef(r);
