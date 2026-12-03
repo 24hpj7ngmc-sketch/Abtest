@@ -528,6 +528,7 @@ async function crewHomeCreer() {
   const nu = NU();
   if (!nu || !nu.actif || save.monCrew || CR.creating) return false;
   CR.creating = true;
+  CR.essais = (CR.essais || 0) + 1;
   try {
     await nu.pret();
     if (save.monCrew || VISIT.on || CR.away) return false;
@@ -551,14 +552,67 @@ async function crewHomeCreer() {
     save.monCrew = code;
     save.monSync = crewEmpr(crewCanon(I));
     persist();
+    CR.err = null;
     crewHomeListen();
     crewDraw();
     return true;
-  } catch (_) {
-    return false; // pas de réseau, ou refus : on réessaiera plus tard, sans rien dire
+  } catch (e) {
+    // pas de réseau, ou refus : on réessaiera plus tard ; (V17.7) la raison est gardée et dite dans « Mon île » (crewPourquoi)
+    CR.err = { msg: String((e && e.message) || e).slice(0, 120), refus: nu.refus || null };
+    return false;
   } finally {
     CR.creating = false;
+    if (!save.monCrew) crewDraw(); // la page « Mon île » ouverte dit où on en est
   }
+}
+// (V17.7) pourquoi le code de mon île ne vient pas, en clair, et quoi faire ; rend { titre, quoi, brut, calme } (null : pas encore d'échec) ;
+// calme : le serveur n'a pas répondu du tout (hors réseau, le cas courant) : la page garde son message tranquille, la raison en petit
+function crewPourquoi() {
+  const E = CR.err;
+  if (!E) return null;
+  const R = E.refus,
+    ra = R ? R.raison : '',
+    st = R ? R.statut : 0,
+    brut = R
+      ? (R.ou === 'connexion' ? 'connexion' : 'base') + ' · ' + (st || 'pas de réponse') + (ra ? ' · ' + ra : '')
+      : E.msg;
+  let titre, quoi;
+  if (!R) {
+    titre = 'Erreur dans le jeu';
+    quoi = 'Le jeu a planté en créant ton code : envoie une capture de cette page à Claude.';
+  } else if (R.ou === 'connexion' && /ADMIN_ONLY_OPERATION|OPERATION_NOT_ALLOWED/.test(ra)) {
+    titre = 'La connexion anonyme est coupée dans Firebase';
+    quoi =
+      'Console Firebase → projet abtest-jeu → Authentication → Sign-in method → Anonyme → Activer, puis Réessayer.';
+  } else if (R.ou === 'connexion' && /CONFIGURATION_NOT_FOUND/.test(ra)) {
+    titre = 'Authentication n’est pas lancé dans Firebase';
+    quoi =
+      'Console Firebase → projet abtest-jeu → Authentication → Commencer, puis Sign-in method → Anonyme → Activer, puis Réessayer.';
+  } else if (R.ou === 'connexion' && /API.?KEY|api key/i.test(ra) && !/REFERER|BLOCKED/i.test(ra)) {
+    titre = 'La clé Firebase du jeu est refusée';
+    quoi = 'La clé copiée dans le jeu n’est pas (ou plus) celle du projet : envoie une capture à Claude.';
+  } else if (R.ou === 'connexion' && (st === 403 || /REFERER|BLOCKED/i.test(ra))) {
+    titre = 'La clé Firebase refuse ce site';
+    quoi =
+      'Google Cloud → API et services → Identifiants → la clé « Browser key » : enlève les restrictions de site, ou ajoute 24hpj7ngmc-sketch.github.io.';
+  } else if (R.ou === 'base' && (st === 401 || st === 403 || /Permission denied/i.test(ra))) {
+    titre = 'Les règles de la base refusent';
+    quoi =
+      'Console Firebase → Realtime Database → Règles : il faut lire et écrire « iles » et « joueurs » une fois connecté. Envoie une capture de tes règles à Claude.';
+  } else if (R.ou === 'base' && (st === 404 || st === 423)) {
+    titre = 'La base n’existe pas à cette adresse';
+    quoi = 'Console Firebase → Realtime Database : vérifie qu’elle est créée, en Europe (europe-west1).';
+  } else if (!st) {
+    titre = R.ou === 'connexion' ? 'Le téléphone n’arrive pas à Google' : 'Le téléphone n’arrive pas à la base';
+    quoi =
+      R.ou === 'connexion'
+        ? 'Vérifie le réseau (Wi-Fi ou 4G), puis Réessayer.'
+        : 'Vérifie le réseau ; si ça continue, la base n’est peut-être pas créée (Realtime Database, Europe).';
+  } else {
+    titre = 'Le serveur refuse (' + st + ')';
+    quoi = 'Envoie une capture de cette page à Claude.';
+  }
+  return { titre, quoi, brut, calme: !!R && !st };
 }
 // ~5 s après le chargement (jamais au démarrage même), puis toutes les 45 s tant que le serveur ne répond pas
 function crewHomeBoot() {
@@ -663,6 +717,15 @@ function crewSalon(code) {
   net.wasPlay = null;
 }
 // ---------- rejoindre, quitter, rôles (plus de « créer » : chaque île est déjà une île de crew, voir crewHomeCreer) ----------
+// (V17.7) un échec du réseau dit avec sa raison quand le serveur en a donné une (crewPourquoi), sinon le message d'avant
+function crewMsgRefus(defaut) {
+  const nu = NU(),
+    R = nu && nu.refus;
+  if (!R) return crewMsg(defaut);
+  CR.err = { msg: defaut, refus: R };
+  const P = crewPourquoi();
+  crewMsg(P.titre + ' : ' + P.quoi + ' (' + P.brut + ')');
+}
 async function crewPret() {
   const nu = NU();
   if (!nu || !nu.actif) {
@@ -672,7 +735,7 @@ async function crewPret() {
   try {
     await nu.pret();
   } catch (_) {
-    crewMsg("Pas de réseau : impossible pour l'instant");
+    crewMsgRefus("Pas de réseau : impossible pour l'instant");
     return null;
   }
   return nu;
@@ -703,7 +766,7 @@ async function crewRejoindre(raw) {
   try {
     v = await nu.lire('iles/' + code);
   } catch (_) {
-    crewMsg('Le serveur ne répond pas : réessaie dans un instant');
+    crewMsgRefus('Le serveur ne répond pas : réessaie dans un instant');
     return;
   }
   if (!v || typeof v !== 'object' || !v.membres) {
@@ -722,7 +785,7 @@ async function crewRejoindre(raw) {
     await nu.ecrire('joueurs/' + uid + '/nom', crewNom());
     await nu.ecrire('joueurs/' + uid + '/iles/' + code, { nom: titre, chef: v.chef || '' });
   } catch (_) {
-    crewMsg("Tu n'as pas pu rejoindre : réessaie avec du réseau");
+    crewMsgRefus("Tu n'as pas pu rejoindre : réessaie avec du réseau");
     return;
   }
   journalEcrire(code, 'rejoint');
@@ -954,7 +1017,12 @@ function crewLier(d) {
         else if (a.startsWith('cot:')) crewCotiser(a.slice(4) === 'tout' ? 'tout' : +a.slice(4));
         else if (a === 'maison') crewMaisonPoser();
         else if (a === 'range') crewMaisonRanger();
-        else if (a.startsWith('quitte:')) crewQuitter(a.slice(7));
+        else if (a === 'reessai') {
+          // (V17.7) le code de mon île, tout de suite plutôt que dans 45 s
+          CR.err = null;
+          crewDraw();
+          crewHomeBoot();
+        } else if (a.startsWith('quitte:')) crewQuitter(a.slice(7));
       })
   );
 }
@@ -1020,10 +1088,16 @@ function crewDesc() {
         L.push(
           `<div class="cr-r"><span><b>Code à partager : ${crewEsc(save.monCrew)}</b><small>Donne ce code à tes potes pour qu’ils rejoignent ton île (${nb} sur ${CREWMAX}).</small></span><button class="pm-bt2" data-a="copie">Copier</button></div>`
         );
-      else
+      else {
+        const P = !CR.creating && crewPourquoi();
         L.push(
-          `<div class="cr-r"><span><b>Ton code arrive dès que le réseau répond</b><small>Ton île est déjà une île de crew : dès que tu as ton code, donne-le à tes potes pour qu’ils la rejoignent.</small></span></div>`
+          P && P.calme
+            ? `<div class="cr-r"><span><b>Ton code arrive dès que le réseau répond</b><small>${crewEsc(P.titre + ' : ' + P.quoi)}</small><small class="cr-brut">${crewEsc(P.brut)} · essai ${CR.essais || 0}</small></span><button class="pm-bt2" data-a="reessai">Réessayer</button></div>`
+            : P
+              ? `<div class="cr-r cr-err"><span><b>Pas de code : ${crewEsc(P.titre)}</b><small>${crewEsc(P.quoi)}</small><small class="cr-brut">${crewEsc(P.brut)} · essai ${CR.essais || 0}</small></span><button class="pm-bt2" data-a="reessai">Réessayer</button></div>`
+              : `<div class="cr-r"><span><b>Ton code arrive dès que le réseau répond</b><small>${CR.creating ? 'Connexion au serveur…' : 'Ton île est déjà une île de crew : dès que tu as ton code, donne-le à tes potes pour qu’ils la rejoignent.'}</small></span></div>`
         );
+      }
       if (chez && save.monCrew) L.push(crewDetail(true));
       d.innerHTML = '<div class="pm-defile">' + L.join('') + '</div>';
       crewLier(d);

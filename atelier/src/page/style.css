@@ -1485,6 +1485,16 @@ html:not(.lobby) .ath {
 .cr-r b {
   font: 700 14px var(--display);
 }
+/* (V17.7) le code de mon île ne vient pas : la raison, en clair, et le texte brut du serveur */
+.cr-err b {
+  color: #ffb3a1;
+}
+.cr-r small.cr-brut {
+  margin-top: 4px;
+  font-size: 11px;
+  opacity: 0.6;
+  word-break: break-all;
+}
 .cr-r small {
   color: var(--mute);
   font: 500 12px/1.3 var(--body);

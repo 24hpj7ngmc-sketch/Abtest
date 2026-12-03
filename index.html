@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V17.6</title>
+<title>Abtest. V17.7</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -1489,6 +1489,16 @@ html:not(.lobby) .ath {
 }
 .cr-r b {
   font: 700 14px var(--display);
+}
+/* (V17.7) le code de mon île ne vient pas : la raison, en clair, et le texte brut du serveur */
+.cr-err b {
+  color: #ffb3a1;
+}
+.cr-r small.cr-brut {
+  margin-top: 4px;
+  font-size: 11px;
+  opacity: 0.6;
+  word-break: break-all;
 }
 .cr-r small {
   color: var(--mute);
@@ -5743,6 +5753,14 @@ return false;
 }
 };
 const clone = v => (v === null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)));
+const note = (adresse, statut, raison) => {
+N.refus = {
+ou: String(adresse).indexOf(base) === 0 ? 'base' : 'connexion',
+statut,
+raison: String(raison || '').slice(0, 120),
+t: Date.now()
+};
+};
 const erreur = (msg, reseau, statut) => {
 const e = new Error(msg);
 e.reseau = !!reseau;
@@ -5868,6 +5886,7 @@ body: corps,
 signal: ctl ? ctl.signal : undefined
 });
 } catch (e) {
+note(adresse, 0, 'reseau');
 throw erreur('Pas de réseau', true);
 } finally {
 clearTimeout(tm);
@@ -5876,12 +5895,18 @@ let j = null;
 try {
 j = await r.json();
 } catch (e) {}
-if (!r.ok)
-throw erreur(
+if (!r.ok) {
+const ra = j && j.error ? (typeof j.error === 'string' ? j.error : j.error.message || '') : '';
+note(adresse, r.status, ra);
+const e = erreur(
 'Le serveur a refusé (' + r.status + ')',
 r.status >= 500 || r.status === 408 || r.status === 429,
 r.status
 );
+e.raison = ra;
+throw e;
+}
+N.refus = null;
 return j;
 }
 function prends(t, ref, id, sec) {
@@ -31322,7 +31347,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V17.6', secret: devSecret }
+version: { texte: 'V17.7', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -35212,6 +35237,7 @@ async function crewHomeCreer() {
 const nu = NU();
 if (!nu || !nu.actif || save.monCrew || CR.creating) return false;
 CR.creating = true;
+CR.essais = (CR.essais || 0) + 1;
 try {
 await nu.pret();
 if (save.monCrew || VISIT.on || CR.away) return false;
@@ -35235,14 +35261,64 @@ await nu.ecrire('joueurs/' + uid + '/iles/' + code, { nom: titre, chef: uid });
 save.monCrew = code;
 save.monSync = crewEmpr(crewCanon(I));
 persist();
+CR.err = null;
 crewHomeListen();
 crewDraw();
 return true;
-} catch (_) {
+} catch (e) {
+CR.err = { msg: String((e && e.message) || e).slice(0, 120), refus: nu.refus || null };
 return false;
 } finally {
 CR.creating = false;
+if (!save.monCrew) crewDraw();
 }
+}
+function crewPourquoi() {
+const E = CR.err;
+if (!E) return null;
+const R = E.refus,
+ra = R ? R.raison : '',
+st = R ? R.statut : 0,
+brut = R
+? (R.ou === 'connexion' ? 'connexion' : 'base') + ' · ' + (st || 'pas de réponse') + (ra ? ' · ' + ra : '')
+: E.msg;
+let titre, quoi;
+if (!R) {
+titre = 'Erreur dans le jeu';
+quoi = 'Le jeu a planté en créant ton code : envoie une capture de cette page à Claude.';
+} else if (R.ou === 'connexion' && /ADMIN_ONLY_OPERATION|OPERATION_NOT_ALLOWED/.test(ra)) {
+titre = 'La connexion anonyme est coupée dans Firebase';
+quoi =
+'Console Firebase → projet abtest-jeu → Authentication → Sign-in method → Anonyme → Activer, puis Réessayer.';
+} else if (R.ou === 'connexion' && /CONFIGURATION_NOT_FOUND/.test(ra)) {
+titre = 'Authentication n’est pas lancé dans Firebase';
+quoi =
+'Console Firebase → projet abtest-jeu → Authentication → Commencer, puis Sign-in method → Anonyme → Activer, puis Réessayer.';
+} else if (R.ou === 'connexion' && /API.?KEY|api key/i.test(ra) && !/REFERER|BLOCKED/i.test(ra)) {
+titre = 'La clé Firebase du jeu est refusée';
+quoi = 'La clé copiée dans le jeu n’est pas (ou plus) celle du projet : envoie une capture à Claude.';
+} else if (R.ou === 'connexion' && (st === 403 || /REFERER|BLOCKED/i.test(ra))) {
+titre = 'La clé Firebase refuse ce site';
+quoi =
+'Google Cloud → API et services → Identifiants → la clé « Browser key » : enlève les restrictions de site, ou ajoute 24hpj7ngmc-sketch.github.io.';
+} else if (R.ou === 'base' && (st === 401 || st === 403 || /Permission denied/i.test(ra))) {
+titre = 'Les règles de la base refusent';
+quoi =
+'Console Firebase → Realtime Database → Règles : il faut lire et écrire « iles » et « joueurs » une fois connecté. Envoie une capture de tes règles à Claude.';
+} else if (R.ou === 'base' && (st === 404 || st === 423)) {
+titre = 'La base n’existe pas à cette adresse';
+quoi = 'Console Firebase → Realtime Database : vérifie qu’elle est créée, en Europe (europe-west1).';
+} else if (!st) {
+titre = R.ou === 'connexion' ? 'Le téléphone n’arrive pas à Google' : 'Le téléphone n’arrive pas à la base';
+quoi =
+R.ou === 'connexion'
+? 'Vérifie le réseau (Wi-Fi ou 4G), puis Réessayer.'
+: 'Vérifie le réseau ; si ça continue, la base n’est peut-être pas créée (Realtime Database, Europe).';
+} else {
+titre = 'Le serveur refuse (' + st + ')';
+quoi = 'Envoie une capture de cette page à Claude.';
+}
+return { titre, quoi, brut, calme: !!R && !st };
 }
 function crewHomeBoot() {
 clearTimeout(CR.boot);
@@ -35342,6 +35418,14 @@ CR.salonAvant = null;
 net.why = '';
 net.wasPlay = null;
 }
+function crewMsgRefus(defaut) {
+const nu = NU(),
+R = nu && nu.refus;
+if (!R) return crewMsg(defaut);
+CR.err = { msg: defaut, refus: R };
+const P = crewPourquoi();
+crewMsg(P.titre + ' : ' + P.quoi + ' (' + P.brut + ')');
+}
 async function crewPret() {
 const nu = NU();
 if (!nu || !nu.actif) {
@@ -35351,7 +35435,7 @@ return null;
 try {
 await nu.pret();
 } catch (_) {
-crewMsg("Pas de réseau : impossible pour l'instant");
+crewMsgRefus("Pas de réseau : impossible pour l'instant");
 return null;
 }
 return nu;
@@ -35382,7 +35466,7 @@ let v;
 try {
 v = await nu.lire('iles/' + code);
 } catch (_) {
-crewMsg('Le serveur ne répond pas : réessaie dans un instant');
+crewMsgRefus('Le serveur ne répond pas : réessaie dans un instant');
 return;
 }
 if (!v || typeof v !== 'object' || !v.membres) {
@@ -35401,7 +35485,7 @@ await nu.ecrire('iles/' + code + '/membres/' + uid, { nom: crewNom(), role: 'mem
 await nu.ecrire('joueurs/' + uid + '/nom', crewNom());
 await nu.ecrire('joueurs/' + uid + '/iles/' + code, { nom: titre, chef: v.chef || '' });
 } catch (_) {
-crewMsg("Tu n'as pas pu rejoindre : réessaie avec du réseau");
+crewMsgRefus("Tu n'as pas pu rejoindre : réessaie avec du réseau");
 return;
 }
 journalEcrire(code, 'rejoint');
@@ -35623,7 +35707,11 @@ else if (a.startsWith('excl:')) crewExclure(a.slice(5));
 else if (a.startsWith('cot:')) crewCotiser(a.slice(4) === 'tout' ? 'tout' : +a.slice(4));
 else if (a === 'maison') crewMaisonPoser();
 else if (a === 'range') crewMaisonRanger();
-else if (a.startsWith('quitte:')) crewQuitter(a.slice(7));
+else if (a === 'reessai') {
+CR.err = null;
+crewDraw();
+crewHomeBoot();
+} else if (a.startsWith('quitte:')) crewQuitter(a.slice(7));
 })
 );
 }
@@ -35688,10 +35776,16 @@ if (save.monCrew)
 L.push(
 `<div class="cr-r"><span><b>Code à partager : ${crewEsc(save.monCrew)}</b><small>Donne ce code à tes potes pour qu’ils rejoignent ton île (${nb} sur ${CREWMAX}).</small></span><button class="pm-bt2" data-a="copie">Copier</button></div>`
 );
-else
+else {
+const P = !CR.creating && crewPourquoi();
 L.push(
-`<div class="cr-r"><span><b>Ton code arrive dès que le réseau répond</b><small>Ton île est déjà une île de crew : dès que tu as ton code, donne-le à tes potes pour qu’ils la rejoignent.</small></span></div>`
+P && P.calme
+? `<div class="cr-r"><span><b>Ton code arrive dès que le réseau répond</b><small>${crewEsc(P.titre + ' : ' + P.quoi)}</small><small class="cr-brut">${crewEsc(P.brut)} · essai ${CR.essais || 0}</small></span><button class="pm-bt2" data-a="reessai">Réessayer</button></div>`
+: P
+? `<div class="cr-r cr-err"><span><b>Pas de code : ${crewEsc(P.titre)}</b><small>${crewEsc(P.quoi)}</small><small class="cr-brut">${crewEsc(P.brut)} · essai ${CR.essais || 0}</small></span><button class="pm-bt2" data-a="reessai">Réessayer</button></div>`
+: `<div class="cr-r"><span><b>Ton code arrive dès que le réseau répond</b><small>${CR.creating ? 'Connexion au serveur…' : 'Ton île est déjà une île de crew : dès que tu as ton code, donne-le à tes potes pour qu’ils la rejoignent.'}</small></span></div>`
 );
+}
 if (chez && save.monCrew) L.push(crewDetail(true));
 d.innerHTML = '<div class="pm-defile">' + L.join('') + '</div>';
 crewLier(d);

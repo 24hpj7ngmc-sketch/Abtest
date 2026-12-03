@@ -98,6 +98,11 @@ function faux(port, opts) {
           const q = p.slice(5);
           if (q === '/v1/accounts:signUp') {
             S.stats.signUp++;
+            // (V17.7) comme un Firebase mal réglé : f.etat.refusConnexion = 'ADMIN_ONLY_OPERATION' (connexion anonyme coupée), 'CONFIGURATION_NOT_FOUND'…
+            if (S.refusConnexion)
+              return json(res, 400, {
+                error: { code: 400, message: S.refusConnexion, errors: [{ message: S.refusConnexion }] }
+              });
             const uid = 'u' + rnd(6),
               t = 'jt' + rnd(12),
               r = 'rt' + rnd(12);
@@ -120,7 +125,8 @@ function faux(port, opts) {
         }
         if (p.startsWith('/db/')) {
           const jt = S.jetons[u.searchParams.get('auth')];
-          if (!jt || jt.exp < Date.now()) {
+          if (!jt || jt.exp < Date.now() || (S.refusRegles && req.method !== 'GET')) {
+            // (V17.7) f.etat.refusRegles = true : des règles qui refusent toute écriture
             S.stats.refus++;
             return json(res, 401, { error: 'Permission denied' });
           }

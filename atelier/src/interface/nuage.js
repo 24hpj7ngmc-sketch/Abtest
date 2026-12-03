@@ -31,6 +31,16 @@ const NUAGE = (() => {
     }
   };
   const clone = v => (v === null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)));
+  // (V17.7) le dernier refus du serveur, pour le dire au joueur au lieu d'attendre en silence : { ou : 'connexion' (la connexion anonyme) | 'base' (lecture, écriture),
+  // statut (0 = pas de réponse), raison (le texte de Firebase, jamais l'adresse ni le jeton), t } ; null après une réponse acceptée
+  const note = (adresse, statut, raison) => {
+    N.refus = {
+      ou: String(adresse).indexOf(base) === 0 ? 'base' : 'connexion',
+      statut,
+      raison: String(raison || '').slice(0, 120),
+      t: Date.now()
+    };
+  };
   // une erreur sans jamais l’adresse ni le jeton ; reseau = on peut réessayer plus tard
   const erreur = (msg, reseau, statut) => {
     const e = new Error(msg);
@@ -167,6 +177,7 @@ const NUAGE = (() => {
         signal: ctl ? ctl.signal : undefined
       });
     } catch (e) {
+      note(adresse, 0, 'reseau');
       throw erreur('Pas de réseau', true);
     } finally {
       clearTimeout(tm);
@@ -175,12 +186,19 @@ const NUAGE = (() => {
     try {
       j = await r.json();
     } catch (e) {}
-    if (!r.ok)
-      throw erreur(
+    if (!r.ok) {
+      // (V17.7) la raison donnée par Firebase (« ADMIN_ONLY_OPERATION », « Permission denied »…), gardée pour la dire au joueur (crew.js, crewPourquoi)
+      const ra = j && j.error ? (typeof j.error === 'string' ? j.error : j.error.message || '') : '';
+      note(adresse, r.status, ra);
+      const e = erreur(
         'Le serveur a refusé (' + r.status + ')',
         r.status >= 500 || r.status === 408 || r.status === 429,
         r.status
       );
+      e.raison = ra;
+      throw e;
+    }
+    N.refus = null;
     return j;
   }
   function prends(t, ref, id, sec) {
