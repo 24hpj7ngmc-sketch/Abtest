@@ -183,6 +183,8 @@ function construireRetouche(){
       for(let a=0;a<3;a++){if(mn[a]<mn0[a])mn0[a]=mn[a];if(mx[a]>mx0[a])mx0[a]=mx[a];}
       R.objets.set(id,{id,part:q.p.name,pi,ck,key:g.key,a:g.a,b:g.b,base:q.bases[j],it:q.items[j],mn,mx,tri:(g.b-g.a)/3});});});
   R.tris=tris;R.taille=Math.max(.5,Math.hypot(mx0[0]-mn0[0],mx0[1]-mn0[1],mx0[2]-mn0[2])||1);
+  // un monde vierge sans pièce (étape 5, 12-nouveau.js) : une taille de 2 m, les formes ajoutées font 24 cm
+  if(!(R.taille<1e6))R.taille=4;
   if(R.sel&&!(R.objets.has(R.sel)&&R.objets.get(R.sel).tri)){R.sel=null;R.pts.clear();}
   majMaillages();
 }
@@ -396,6 +398,8 @@ const LIEN_RETOUCHES=LIEN_DESSIN.replace(/\/images$/,'/retouches');
 // le fichier envoyé : toutes les variantes retouchées de ce modèle, avec pour chaque pièce sa place d'origine (pour la retrouver dans le code)
 function exportR(){const B=R.base,t=RET.local[B.k];if(!t)return null;
   const d={atelier:'retouches',v:1,cle:B.k,nom:B.it.n,page:location.pathname.split('/').pop()||'index.html',quand:new Date().toISOString(),aide:'Fait dans le mode Retoucher de l’Atelier : voir dessin/LISEZMOI.md § 11.',variantes:{}};
+  // un monde vierge (étape 5, 12-nouveau.js) : un nouveau modèle, toutes ses pièces sont des ajouts ; sa catégorie
+  if(B.it.vierge){d.vierge=true;d.categorie=categorieCourte(categorieBase(B.it)).nom;d.aide='Un monde vierge fait dans l’Atelier (Nouveau modèle) : en faire une nouvelle proposition, voir dessin/LISEZMOI.md § 11.';}
   for(const vr in t.variantes){const v=t.variantes[vr],detail={};let parts=null;
     try{const c2=Object.assign({},v.ctx);c2.P=K.EL[c2.el]||K.EL.feu;parts=piecesDe(MODELS[B.k](c2));}catch(_){}
     if(parts&&empreinte(parts)===v.empreinte){const orig=new Map();for(const p of parts)p.b.items.forEach((it,i)=>orig.set(p.name+':'+i,it));

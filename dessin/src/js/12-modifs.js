@@ -63,7 +63,9 @@ function chargerPlanche(forcer) {
           id: String(m.id),
           titre: String(m.titre || 'Sans titre'),
           q: +m.modifieLe || +m.creeLe || 0,
-          vignette: m.vignette || ''
+          vignette: m.vignette || '',
+          // l'image entière (étape 5 : « Envoyer à ton Claude » d'une fiche liée à ce dessin, 12-nouveau.js)
+          image: m.image || ''
         }));
       rafraichirAcc();
     })
