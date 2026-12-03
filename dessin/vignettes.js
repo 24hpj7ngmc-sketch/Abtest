@@ -34,18 +34,21 @@ const tout = process.argv.includes('--tout');
     const p = await b.newPage({ viewport: { width: 640, height: 480 } });
     // pas d'accueil ni d'aide, et rien autour de la 3D : la vue fait juste 4 × 3 ; le fond Studio (03/12 : fond et sol #2c3139, sans
     // horizon, comme le fond de départ de l'Atelier). Depuis l'étape 3 de l'Atelier pro (03/12), la page 3D a l'en-tête de l'accueil
-    // (#ahaut), des boutons sur la vue (#v3), une poignée (#v3poignee) et la liste dessous (#p3) : tout est caché, la vue prend toute la page.
+    // (#ahaut), des boutons sur la vue (#v3), une poignée (#v3poignee) et la liste dessous (#p3) ; depuis l'étape 4, le haut et les outils de
+    // l'éditeur (#v3ed, #v3outils) : tout est caché, la vue prend toute la page.
     await p.addInitScript(() => {
       try {
         sessionStorage.setItem('atelier.accueil', 'vu');
         localStorage.setItem('atelier.aide', '1');
         localStorage.setItem('atelier.fond', 'studio');
+        // étape 4 (03/12) : la vitrine de la page 3D ne tourne pas toute seule pendant les photos
+        localStorage.setItem('atelier.vitrine', 'fixe');
       } catch (_) {}
     });
     await p.goto('file://' + path.join(__dirname, f));
     await p.waitForFunction(() => window.VIS && window.VIS.tous && window.VIS.info !== undefined);
     await p.addStyleTag({
-      content: '#ahaut,#v3,#v3poignee,#p3,#bas,#rail,#rpop,#aide,#etiqs,#msg,#accueil,#liste{display:none!important}' +
+      content: '#ahaut,#v3,#v3ed,#v3outils,#v3poignee,#p3,#bas,#rail,#rpop,#aide,#etiqs,#msg,#accueil,#liste{display:none!important}' +
         '#app{grid-template-rows:minmax(0,1fr)!important;grid-template-columns:minmax(0,1fr)!important}#scene{grid-row:1!important;grid-column:1!important}'
     });
     await p.setViewportSize({ width: 640, height: 481 });
