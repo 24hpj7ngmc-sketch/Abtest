@@ -166,16 +166,16 @@ module.exports = async function testPlanche(chromium, args, note) {
     e = await etat();
     v('calques : dessiner sur le 2e, masquer puis réafficher le 1er', masque && e.dessin.calques[0].visible && e.dessin.calques[1].remplis > 0 && e.dessin.calques[0].remplis > 0, JSON.stringify(e.dessin.calques));
     await panneau(false);
-    // 6. enregistrer sur le téléphone, puis rouvrir après rechargement
+    // 6. enregistrer sur le téléphone, puis recharger la page : Planche rouvre le même dessin (étape 2 du 03/12), sans passer par la galerie
     await tape('#bSave');
     v('enregistrer', await attendre(() => !window.PLANCHE.etat().nonEnregistre));
     const avant = (await etat()).dessin.calques.map(c => c.remplis);
+    const id0 = (await etat()).dessin.id;
     await p.reload();
     await attendre(() => window.PLANCHE && window.PLANCHE.pret && window.PLANCHE.etat().dessins === 1);
-    await tape('.card-open');
     await attendre(() => window.PLANCHE.etat().vue === 'editeur' && window.PLANCHE.etat().dessin && window.PLANCHE.etat().dessin.calques.length === 2);
     e = await etat();
-    v('rouvrir : le dessin revient, calque par calque', e.dessin && JSON.stringify(e.dessin.calques.map(c => c.remplis)) === JSON.stringify(avant), JSON.stringify([avant, e.dessin && e.dessin.calques]));
+    v('rechargement : le même dessin se rouvre, calque par calque', e.dessin && e.dessin.id === id0 && JSON.stringify(e.dessin.calques.map(c => c.remplis)) === JSON.stringify(avant), JSON.stringify([avant, e.dessin && e.dessin.calques]));
     // 7. exporter : PNG, JPEG et ZIP des calques, par de vrais téléchargements (pas d'aperçu « appui long »)
     await menu('export');
     let f = await telecharge('.modal .mfoot .primary');

@@ -372,6 +372,9 @@ function cas(it) {
       });
       vt = await tire(lb[0], lb[1], Math.min(200, vp.height - lb[1] - 20), true);
       verifie('tirer loin la liste remontée en haut rafraîchit la page', vt.pret && (await p.evaluate(() => window.__marque === undefined)), JSON.stringify(vt));
+      // depuis le 03/12 (étape 2), un rechargement rend le même écran : la liste est rouverte
+      verifie('après le rafraîchissement, la liste est rouverte (le même écran)', await p.locator('#liste').isVisible());
+      await tape('#lferme');
     }
     // le panneau « Plus » : s'ouvre, défile, a le lien pour envoyer un dessin
     await tape('#bplus');
