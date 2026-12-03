@@ -9,7 +9,7 @@
 # Elle fabrique aussi dessin/planche.html, Planche (l'appli de dessin 2D) : src/planche/page.html, style.css, js/*.js (voir planche()).
 # Les modèles viennent des mêmes fichiers, dans le même ordre que pour le jeu (atelier/build.py, jeux/dt/build.py, jeux/ile/build.py).
 # usage : python3 dessin/fabriquer.py        (depuis n'importe où ; rien n'est modifié hors de dessin/)
-import base64, difflib, glob, gzip, json, os, re, subprocess, sys
+import base64, datetime, difflib, glob, gzip, json, os, re, subprocess, sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ICI, 'src'))
@@ -29,9 +29,9 @@ def strip(js):
     return '\n'.join(l for l in js.split('\n') if not l.strip().startswith('//'))
 
 
-# la ligne « MODELS['clé'].origine = { … }; » d'un modèle (d'où il vient, LISEZMOI § 2) est une fiche, pas une modification : ni « Comparer »
-# ni la date de modification ne la comptent
-ORIGINE = re.compile(r"^\s*MODELS\[[^\]]+\]\.origine\s*=.*$\n?", re.M)
+# les lignes « MODELS['clé'].origine = { … }; » (d'où il vient), « .categorie = '…'; » et « .categorieIcone = '…'; » (sa catégorie dans
+# l'Atelier, étape 4) d'un modèle sont sa fiche (LISEZMOI § 2), pas une modification : ni « Comparer » ni la date de modification ne les comptent
+ORIGINE = re.compile(r"^\s*MODELS\[[^\]]+\]\.(?:origine|categorie|categorieIcone)\s*=.*$\n?", re.M)
 
 
 def texte_modele(js):
@@ -144,11 +144,50 @@ def date_git(rel, pareil):
     return d
 
 
+# les fichiers des modèles du jeu, page par page (ceux que gfx_lobby, gfx_toit, gfx_ile chargent)
+def fichiers_jeu(page):
+    if page == 'index.html':
+        return [os.path.join(A, 'gfx', 'models', f) for f in ordre(os.path.join(A, 'build.py'))]
+    if page == 'toit.html':
+        return [os.path.join(DT, 'gfx', 'models', f + '.js') for f in ('shared', 'mains', 'braise', 'roc', 'sylve', 'volt', 'ondine', 'zephyr', 'toit', 'pnj')]
+    return [os.path.join(IL, 'gfx', 'models', f) for f in ordre(os.path.join(IL, 'build.py'))] + [os.path.join(IL, 'gfx', 'armes', 'mains.js')]
+
+
+def dates_jeu(page, cat):
+    # pour « Récemment » (étape 4, 12-volet.js) : la date du dernier changement (git, date d'auteur) du fichier du jeu où chaque modèle du
+    # catalogue est fabriqué (j : « page|id » → date). Seulement l'historique des fichiers de atelier/ et jeux/ ; un modèle fabriqué dans
+    # plusieurs fichiers prend la plus récente ; une clé faite à partir d'un modèle (« z.{tenue}.{pose} ») : les fichiers où commencent ces clés.
+    textes = {}
+    for f in fichiers_jeu(page):
+        if os.path.exists(f):
+            rel = os.path.relpath(f, RACINE).replace(os.sep, '/')
+            textes[rel] = lire(f)
+    quand = {}
+    out = {}
+    for g in cat()['groupes']:
+        for it in g['items']:
+            cle = it.get('tpl') or it.get('k') or it['id']
+            debut = cle.split('{')[0]
+            motif = re.compile(r"MODELS\[\s*['\"]" + re.escape(debut) + (r"['\"]\s*\]\s*=(?!=)" if debut == cle else ''))
+            ds = []
+            for rel, t in textes.items():
+                if not motif.search(t):
+                    continue
+                if rel not in quand:
+                    quand[rel] = git('log', '-1', '--format=%aI', '--', rel).strip() or None
+                if quand[rel]:
+                    ds.append(quand[rel])
+            if ds:
+                out[page + '|' + it['id']] = max(ds, key=lambda d: datetime.datetime.fromisoformat(d))
+    return out
+
+
 def dates():
     # pour « Reprendre » de l'accueil (12-modifs.js) : quand chaque proposition de dessin/modeles/ a été créée ou changée par le Claude
     # du dessinateur (m : « page|clé » → date ; les clés lues dans le fichier : MODELS['clé'] = …), et quand chaque dessin de dessin/images/
-    # a été envoyé (i : chemin → date). Les dates viennent de git ; sans historique git, rien (on n'invente pas de date).
-    out = {'m': {}, 'i': {}}
+    # a été envoyé (i : chemin → date) ; pour « Récemment » de la page 3D (étape 4) : quand le fichier du jeu de chaque modèle a changé
+    # (j : « page|id » → date, dates_jeu). Les dates viennent de git ; sans historique git, rien (on n'invente pas de date).
+    out = {'m': {}, 'i': {}, 'j': {}}
     try:
         for page, dossier in DOSSIER_PROPOS.items():
             for f in sorted(glob.glob(os.path.join(ICI, 'modeles', dossier, '*.js'))):
@@ -165,6 +204,8 @@ def dates():
             d = date_git(rel, lambda c: git('rev-parse', c + ':' + rel).strip() == blob)
             if d:
                 out['i'][f] = d
+        for page, cat, _gfx, _nom in PAGES:
+            out['j'].update(dates_jeu(page, cat))
     except Exception as e:
         print('dates : historique indisponible (%s) ; « Reprendre » fera sans' % e)
     return out

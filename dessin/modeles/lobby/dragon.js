@@ -1927,6 +1927,7 @@
   MODELS['dragon.feu'].court = 'Dragon tête 1';
   // d'où il vient (LISEZMOI § 2) : dessiné à la main par le dessinateur, puis fait en 3D par Claude
   MODELS['dragon.feu'].origine = { de: 'main', dessin: 'divers/dragon-feu-croquis.png' };
+  MODELS['dragon.feu'].categorie = 'Créatures'; // sa catégorie dans l'Atelier (LISEZMOI § 2)
 
   // ===== dragon.feu.v2 : le même dragon avec la tête de son dessin du 02/12 (« je voudrais une version… pour la tête »)
   MODELS['dragon.feu.v2'] = () => ({
@@ -1941,6 +1942,7 @@
   MODELS['dragon.feu.v2'].depuis = 'dragon.feu';
   // d'où il vient (LISEZMOI § 2) : dessiné à la main par le dessinateur, puis fait en 3D par Claude
   MODELS['dragon.feu.v2'].origine = { de: 'main', dessin: 'divers/dragon-feu-tete2-profil.jpg' };
+  MODELS['dragon.feu.v2'].categorie = 'Créatures'; // sa catégorie dans l'Atelier (LISEZMOI § 2)
   MODELS['dragon.feu.v2'].dessins = [
     'divers/dragon-feu-tete2-profil.jpg',
     'divers/dragon-feu-tete2-face.jpg',
@@ -1999,4 +2001,5 @@
   MODELS['dragon.feu.vol'].dessins = ['divers/dragon-feu-tete2-profil.jpg', 'divers/dragon-feu-croquis.png'];
   // d'où il vient (LISEZMOI § 2) : dessiné à la main par le dessinateur, puis fait en 3D par Claude
   MODELS['dragon.feu.vol'].origine = { de: 'main', dessin: 'divers/dragon-feu-tete2-profil.jpg' };
+  MODELS['dragon.feu.vol'].categorie = 'Créatures'; // sa catégorie dans l'Atelier (LISEZMOI § 2)
 }

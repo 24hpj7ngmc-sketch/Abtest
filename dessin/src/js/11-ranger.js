@@ -95,6 +95,21 @@ function nouveauProjet(nom, coul) {
   sauverRG();
   return p;
 }
+// quand chaque chose a été mise dans un projet (étape 4, 03/12 : « Récemment » d'un projet, 12-volet.js) : localStorage « atelier.ajouts »
+// = { <id du projet>: { <référence>: date (ms) } } ; une clé nouvelle, à côté du rangement (« atelier.rangement » ne change pas)
+const AJOUTS = (() => {
+  try {
+    return JSON.parse(localStorage.getItem('atelier.ajouts') || '{}') || {};
+  } catch (_) {
+    return {};
+  }
+})();
+function noterAjout(p, r) {
+  (AJOUTS[p.id] = AJOUTS[p.id] || {})[r] = Date.now();
+  try {
+    localStorage.setItem('atelier.ajouts', JSON.stringify(AJOUTS));
+  } catch (_) {}
+}
 // mettre une chose dans un projet, ou l'en retirer (nom : gardé pour la montrer depuis une autre île) ; vrai si elle y est maintenant
 function basculerProjet(p, r, nom) {
   const i = p.m.indexOf(r);
@@ -102,6 +117,7 @@ function basculerProjet(p, r, nom) {
   else {
     p.m.push(r);
     if (nom) RG.noms[r] = nom;
+    noterAjout(p, r);
   }
   sauverRG();
   return i < 0;
@@ -217,7 +233,10 @@ function prendreVignette() {
 // modèle sans vignette, les modèles d'une scène. Elles remplacent, depuis le 03/12 (étape 3), la table d'émojis d'avant (ICONES_GROUPES).
 // Icônes de la maquette « Maquette-page-3D-v2 » : Propositions crayon, Héros personnage, Bâtiments maison, Armes épée, Décor arbre,
 // Habitants deux personnages, Défenses bouclier, Suggestions étincelle ; les autres îles ont aussi leurs catégories.
+// Depuis l'étape 4 (03/12), « Propositions » n'est plus une catégorie : ses modèles vont dans leur vraie catégorie (categorieBase()),
+// « Créatures » par défaut ; la première tuile est « Récemment » (12-volet.js).
 const CATEGORIES = [
+  [/^Créatures$/, 'Créatures', 'creature'],
   [/^Propositions/, 'Propositions', 'crayon'],
   [/^Inspiration/, 'Suggestions', 'etincelle'],
   [/Bâtiment/, 'Bâtiments', 'maison'],
@@ -236,13 +255,41 @@ const CATEGORIES = [
   [/^Dessins 2D$/, 'Dessins 2D', 'image'],
   [/^Scènes$/, 'Scènes', 'calques']
 ];
-// une catégorie : { nom (court), ic (l'icône) } ; une autre île (dans un projet) : son nom et un globe
+// une catégorie : { nom (court), ic (l'icône) } ; une autre île (dans un projet) : son nom et un globe ; une catégorie nommée par le champ
+// « categorie » d'un modèle : son nom, et l'icône de son champ « categorieIcone » (sinon un cube)
 function categorieCourte(g) {
+  if (g && !groupesCatalogue().includes(g)) {
+    const L = TOUS.filter(i => i.catChamp && categorieBase(i) === g);
+    if (L.length) {
+      const i = L.find(x => ICO[x.catIcone]);
+      return { nom: g, ic: i ? i.catIcone : g === 'Créatures' ? 'creature' : 'cube' };
+    }
+  }
   const c = CATEGORIES.find(q => q[0].test(g || ''));
   if (c) return { nom: c[1], ic: c[2] };
   if (Object.values(PAGES_NOM).includes(g)) return { nom: g, ic: 'globe' };
   return { nom: g || 'Autres', ic: 'cube' };
 }
+// les groupes du catalogue de cette île (sans l'ancien groupe « Propositions : nouveaux modèles »), dans l'ordre du catalogue
+let GROUPES_CAT = null;
+const groupesCatalogue = () => GROUPES_CAT || (GROUPES_CAT = [...new Set(TOUS.map(i => i.groupe))].filter(g => g !== MIENS));
+// la catégorie de départ d'un modèle (étape 4, 03/12) : le champ MODELS['clé'].categorie s'il y en a un (une catégorie du catalogue,
+// par son nom court ou complet, ou n'importe quelle autre : elle est alors créée), ou pour ses nouveaux modèles (l'ancien groupe
+// « Propositions ») « Créatures », ou son groupe du catalogue. Le champ MODELS['clé'].categorieIcone donne l'icône d'une catégorie nouvelle.
+function categorieBase(it) {
+  if (it.cat0 !== undefined) return it.cat0;
+  const f = it.k && MODELS[it.k];
+  const nom = f && typeof f.categorie === 'string' ? f.categorie.replace(/\s+/g, ' ').trim() : '';
+  if (f && typeof f.categorieIcone === 'string') it.catIcone = f.categorieIcone;
+  if (nom) {
+    it.catChamp = nom;
+    const n = sansAccent(nom);
+    it.cat0 = groupesCatalogue().find(g => sansAccent(g) === n || sansAccent(categorieCourteCat(g)) === n) || nom;
+  } else it.cat0 = it.groupe === MIENS ? 'Créatures' : it.groupe;
+  return it.cat0;
+}
+// le nom court d'un groupe du catalogue (sans regarder les champs des modèles)
+const categorieCourteCat = g => (CATEGORIES.find(q => q[0].test(g || '')) || [0, g])[1];
 const ICONE_GROUPE = g => categorieCourte(g).ic;
 // une image de vignette (ou, sans vignette, l'icône au trait de sa catégorie)
 function imgVignette(r, groupe) {

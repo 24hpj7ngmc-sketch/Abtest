@@ -641,3 +641,4 @@ MODELS['requin.eau.lisse'].court = 'Requin lissé';
 MODELS['requin.eau.lisse'].depuis = 'requin.eau';
 // d'où il vient (LISEZMOI § 2) : dessiné à la main par le dessinateur, puis fait en 3D par Claude
 MODELS['requin.eau.lisse'].origine = { de: 'main', dessin: 'divers/requin-eau-croquis.jpg' };
+MODELS['requin.eau.lisse'].categorie = 'Créatures'; // sa catégorie dans l'Atelier (LISEZMOI § 2)
