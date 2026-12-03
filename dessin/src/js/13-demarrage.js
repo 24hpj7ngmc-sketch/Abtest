@@ -3,13 +3,15 @@
 // window.VIS.retouche : le mode Retoucher, pour dessin/test-retouche.js.
 window.addEventListener('resize',()=>{taille();});
 window.addEventListener('orientationchange',()=>setTimeout(()=>{taille();if(SC.on)cadrerScene(true);else if(CP.on)recentrerComparer();else recentrerVue();},250));
-// window.VIS.scene, .comparer, .rangement, .accueil, .vue2 : les outils du 02/12 (l'accueil refait le 03/12), pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
+// window.VIS.scene, .comparer, .rangement, .accueil, .vue2 : les outils du 02/12 (l'accueil refait le 03/12), et .modifs, .origine, .ordre,
+// .ecran (l'étape 2 du 03/12), pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
 // de l'animation à l'instant t (pour des captures image par image) ; window.VIS.empreinte() : l'empreinte du modèle affiché (dessin/vignettes.js
 // refait la vignette d'un modèle quand elle change) ; window.VIS.serrer() : la vue au plus près de tout le modèle (pour sa vignette).
 window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
   scene:{SC,SCST,entrer:entrerScene,sortir:sortirScene,ajouter:ajouterAScene,courante:sceneCourante,synchroniser,boite:boiteScene,viser:viserSc},
   comparer:{CP,entrer:entrerComparer,sortir:sortirComparer,versions:versionsDecodees,mettre:mettreEtape},
-  rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauProjet,basculerProjet,projetDe,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran}};
+  rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauProjet,basculerProjet,projetDe,supprimerProjet,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},
+  modifs:{DATES:DATES_DEPOT,liste:modifications,PL,charger:chargerPlanche},origine:{ORIGINES,parcoursModele,parcoursDe},ordre:ORDRE,ecran:{ECRAN,courant:ecranCourant},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran}};
 // l'empreinte du modèle affiché : toutes ses géométries (positions, couleurs) et leur place
 function empreinteVue(){
   let h=0;const m=v=>{h=(Math.imul(h,31)+Math.round(v*1e4))|0;};

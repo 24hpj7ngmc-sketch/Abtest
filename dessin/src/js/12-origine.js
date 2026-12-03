@@ -38,9 +38,14 @@ function estRetouche(k) {
   return !vide(RET.local[k]) || !vide(RET.depot[k]);
 }
 // le parcours d'une chose de la liste ou de « Reprendre » : un modèle (de cette île ; d'une autre île : Claude), un dessin de Planche,
-// une scène, un dessin envoyé
+// une scène (faite dans l'appli ; une scène partagée, comme « La rencontre », a été composée par Claude, puis peut-être modifiée ici),
+// un dessin envoyé
 function parcoursDe(e) {
   if (e.d !== undefined) return [pas('app', 'Dans l’appli (Planche)')];
+  if (e.s && e.s.partagee)
+    return e.s.mq
+      ? [pas('claude', 'Claude (scène)'), pas('app', 'Modifiée dans l’appli')]
+      : [pas('claude', 'Claude (scène)')];
   if (e.s) return [pas('app', 'Dans l’appli (scène)')];
   if (e.p) return [pas('main')];
   if (e.it) return parcoursModele(e.it);

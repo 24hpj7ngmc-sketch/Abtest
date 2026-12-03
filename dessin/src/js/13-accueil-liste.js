@@ -172,16 +172,14 @@ function entreesAcc() {
     const p = projetDe(f.slice(2));
     L = p ? p.m.map(entreeProjet).filter(Boolean) : [];
   } else if (f.startsWith('o:')) {
-    // par origine : les modèles de l'île dont le parcours passe par elle ; « Dans l'appli » : aussi les dessins de Planche et les scènes
-    // de l'île ; « À la main » : aussi les dessins envoyés
+    // par origine : les modèles de l'île, les dessins de Planche, les scènes de l'île et les dessins envoyés dont le parcours passe par
+    // elle (12-origine.js)
     const o = f.slice(2);
-    L = TOUS.map(entreeDe);
-    if (o === 'app')
-      L = L.concat(
-        (PL.items || []).map(d => entreeProjet('d:' + d.id)),
-        scenesIci().map(s => entreeProjet('s:' + s.id))
-      );
-    if (o === 'main') L = L.concat((IMAGES_DEPOT || []).map(p => ({ r: 'i:' + p, p, n: nomDessin(p) })));
+    L = TOUS.map(entreeDe).concat(
+      (PL.items || []).map(d => entreeProjet('d:' + d.id)),
+      scenesIci().map(s => entreeProjet('s:' + s.id)),
+      (IMAGES_DEPOT || []).map(p => ({ r: 'i:' + p, p, n: nomDessin(p) }))
+    );
     L = L.filter(e => e && parcoursDe(e).some(x => x.o === o));
   }
   L = L.filter(e => !(e.ici && e.it !== undefined && (!e.it || estSupprime(e.it))));
@@ -352,7 +350,13 @@ function colOrigine(e) {
 }
 // la ligne d'une chose de la liste : un dessin de Planche, une scène, un dessin envoyé, un modèle
 const ligneListe = e =>
-  e.d !== undefined ? ligneDessinPlancheAcc(e) : e.s ? ligneSceneAcc(e.s) : e.p ? ligneDessinAcc(e.p) : ligneModeleAcc(e);
+  e.d !== undefined
+    ? ligneDessinPlancheAcc(e)
+    : e.s
+      ? ligneSceneAcc(e.s)
+      : e.p
+        ? ligneDessinAcc(e.p)
+        : ligneModeleAcc(e);
 // une chose d'un projet : un modèle (deRef), un dessin de Planche ({ r, n, d }) ou une scène ({ r, n, s }) ; null si la scène n'existe plus
 function entreeProjet(r) {
   if (r.includes('|')) return deRef(r);

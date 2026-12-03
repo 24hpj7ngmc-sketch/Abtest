@@ -277,7 +277,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #accueil{--a-bg:#0e1014;--a-s1:#15181d;--a-s2:#1c2027;--a-s3:#252a33;--a-bd:#262b34;--a-tx:#e7e9ec;--a-tx2:#9aa1ad;--a-tx3:#6b7280;--a-ac:#5b7cfa;--a-vi:#a78bfa;
   position:fixed;inset:0;z-index:26;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-tx);
   font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-#accueil[hidden],#accueil .apanneau[hidden]{display:none}
+#accueil[hidden],#accueil .apanneau[hidden],#accueil .achips[hidden]{display:none}
 #accueil :where(button,a.abtn){font:inherit;color:inherit;background:transparent;border:0;border-radius:10px;padding:0;margin:0;min-width:0;min-height:44px;text-align:left;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #accueil :where(button,a.abtn):active{background:var(--a-s3)}
 #accueil :focus-visible{outline:2px solid var(--a-ac);outline-offset:-2px}

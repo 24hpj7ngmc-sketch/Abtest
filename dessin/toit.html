@@ -292,7 +292,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #accueil{--a-bg:#0e1014;--a-s1:#15181d;--a-s2:#1c2027;--a-s3:#252a33;--a-bd:#262b34;--a-tx:#e7e9ec;--a-tx2:#9aa1ad;--a-tx3:#6b7280;--a-ac:#5b7cfa;--a-vi:#a78bfa;
   position:fixed;inset:0;z-index:26;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-tx);
   font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-#accueil[hidden],#accueil .apanneau[hidden]{display:none}
+#accueil[hidden],#accueil .apanneau[hidden],#accueil .achips[hidden]{display:none}
 #accueil :where(button,a.abtn){font:inherit;color:inherit;background:transparent;border:0;border-radius:10px;padding:0;margin:0;min-width:0;min-height:44px;text-align:left;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #accueil :where(button,a.abtn):active{background:var(--a-s3)}
 #accueil :focus-visible{outline:2px solid var(--a-ac);outline-offset:-2px}
@@ -9713,9 +9713,14 @@ const vide = t => !t || !Object.values(t.variantes || {}).some(v => !videR(v));
 return !vide(RET.local[k]) || !vide(RET.depot[k]);
 }
 // le parcours d'une chose de la liste ou de « Reprendre » : un modèle (de cette île ; d'une autre île : Claude), un dessin de Planche,
-// une scène, un dessin envoyé
+// une scène (faite dans l'appli ; une scène partagée, comme « La rencontre », a été composée par Claude, puis peut-être modifiée ici),
+// un dessin envoyé
 function parcoursDe(e) {
 if (e.d !== undefined) return [pas('app', 'Dans l’appli (Planche)')];
+if (e.s && e.s.partagee)
+return e.s.mq
+? [pas('claude', 'Claude (scène)'), pas('app', 'Modifiée dans l’appli')]
+: [pas('claude', 'Claude (scène)')];
 if (e.s) return [pas('app', 'Dans l’appli (scène)')];
 if (e.p) return [pas('main')];
 if (e.it) return parcoursModele(e.it);
@@ -11835,16 +11840,14 @@ else if (f.startsWith('p:')) {
 const p = projetDe(f.slice(2));
 L = p ? p.m.map(entreeProjet).filter(Boolean) : [];
 } else if (f.startsWith('o:')) {
-// par origine : les modèles de l'île dont le parcours passe par elle ; « Dans l'appli » : aussi les dessins de Planche et les scènes
-// de l'île ; « À la main » : aussi les dessins envoyés
+// par origine : les modèles de l'île, les dessins de Planche, les scènes de l'île et les dessins envoyés dont le parcours passe par
+// elle (12-origine.js)
 const o = f.slice(2);
-L = TOUS.map(entreeDe);
-if (o === 'app')
-L = L.concat(
+L = TOUS.map(entreeDe).concat(
 (PL.items || []).map(d => entreeProjet('d:' + d.id)),
-scenesIci().map(s => entreeProjet('s:' + s.id))
+scenesIci().map(s => entreeProjet('s:' + s.id)),
+(IMAGES_DEPOT || []).map(p => ({ r: 'i:' + p, p, n: nomDessin(p) }))
 );
-if (o === 'main') L = L.concat((IMAGES_DEPOT || []).map(p => ({ r: 'i:' + p, p, n: nomDessin(p) })));
 L = L.filter(e => e && parcoursDe(e).some(x => x.o === o));
 }
 L = L.filter(e => !(e.ici && e.it !== undefined && (!e.it || estSupprime(e.it))));
@@ -12015,7 +12018,13 @@ return c;
 }
 // la ligne d'une chose de la liste : un dessin de Planche, une scène, un dessin envoyé, un modèle
 const ligneListe = e =>
-e.d !== undefined ? ligneDessinPlancheAcc(e) : e.s ? ligneSceneAcc(e.s) : e.p ? ligneDessinAcc(e.p) : ligneModeleAcc(e);
+e.d !== undefined
+? ligneDessinPlancheAcc(e)
+: e.s
+? ligneSceneAcc(e.s)
+: e.p
+? ligneDessinAcc(e.p)
+: ligneModeleAcc(e);
 // une chose d'un projet : un modèle (deRef), un dessin de Planche ({ r, n, d }) ou une scène ({ r, n, s }) ; null si la scène n'existe plus
 function entreeProjet(r) {
 if (r.includes('|')) return deRef(r);
@@ -12727,13 +12736,15 @@ $('#baccueil').addEventListener('click', () => ouvrirAccueil());
 // window.VIS.retouche : le mode Retoucher, pour dessin/test-retouche.js.
 window.addEventListener('resize',()=>{taille();});
 window.addEventListener('orientationchange',()=>setTimeout(()=>{taille();if(SC.on)cadrerScene(true);else if(CP.on)recentrerComparer();else recentrerVue();},250));
-// window.VIS.scene, .comparer, .rangement, .accueil, .vue2 : les outils du 02/12 (l'accueil refait le 03/12), pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
+// window.VIS.scene, .comparer, .rangement, .accueil, .vue2 : les outils du 02/12 (l'accueil refait le 03/12), et .modifs, .origine, .ordre,
+// .ecran (l'étape 2 du 03/12), pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
 // de l'animation à l'instant t (pour des captures image par image) ; window.VIS.empreinte() : l'empreinte du modèle affiché (dessin/vignettes.js
 // refait la vignette d'un modèle quand elle change) ; window.VIS.serrer() : la vue au plus près de tout le modèle (pour sa vignette).
 window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
 scene:{SC,SCST,entrer:entrerScene,sortir:sortirScene,ajouter:ajouterAScene,courante:sceneCourante,synchroniser,boite:boiteScene,viser:viserSc},
 comparer:{CP,entrer:entrerComparer,sortir:sortirComparer,versions:versionsDecodees,mettre:mettreEtape},
-rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauProjet,basculerProjet,projetDe,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran}};
+rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauProjet,basculerProjet,projetDe,supprimerProjet,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},
+modifs:{DATES:DATES_DEPOT,liste:modifications,PL,charger:chargerPlanche},origine:{ORIGINES,parcoursModele,parcoursDe},ordre:ORDRE,ecran:{ECRAN,courant:ecranCourant},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran}};
 // l'empreinte du modèle affiché : toutes ses géométries (positions, couleurs) et leur place
 function empreinteVue(){
 let h=0;const m=v=>{h=(Math.imul(h,31)+Math.round(v*1e4))|0;};
