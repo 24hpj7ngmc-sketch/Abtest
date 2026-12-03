@@ -67,6 +67,18 @@ async function newDrawing(dossier){
   showView('ed');setupDoc(d);E.unsaved=true;renderState();
   await save({silent:true});
 }
+// « Nouvelle création › Dessiner en 2D » de l'Atelier (étape 4, 12-volet.js) : un dessin neuf, sans la fenêtre des infos, avec l'identifiant
+// que l'Atelier a déjà rangé dans le projet (?neuf=<id>&titre=…&dossier=…) ; le format et le fond : les derniers choisis
+async function nouveauDepuisAtelier(id,titre,dossier){
+  if(!APP.store||APP.store.readOnly){toast('Tu n’as pas les droits pour créer un dessin ici.');return}
+  let [w,h]=String(LS.get('fmt','2048x2048')).split('x').map(Number);
+  if(!(w>0&&h>0)){w=clamp(+LS.get('cw',1200)||1200,16,4096);h=clamp(+LS.get('ch',1600)||1600,16,4096)}
+  const fond=LS.get('fond','none');
+  const d={id,W:w,H:h,bg:fond==='none'?null:fond,info:{titre:String(titre||'Dessin').slice(0,60),dossier:String(dossier||'').slice(0,40),posture:'',statut:'brouillon',note:''},layers:[],version:0,created:0,auteur:'',known:new Set(),nameN:1};
+  D=d;d.layers.push(makeLayer('Calque 1'));
+  showView('ed');setupDoc(d);E.unsaved=true;renderState();
+  await save({silent:true});
+}
 async function cardMenu(id,anchor){
   const m=APP.items.find(i=>i.id===id);if(!m)return;const ro=APP.store.readOnly;
   const items=[{k:'open',label:'Ouvrir',ic:'brush'}];

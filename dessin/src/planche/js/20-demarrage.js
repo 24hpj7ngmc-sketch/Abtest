@@ -18,7 +18,10 @@ async function boot(){
   renderBadge();protegerStockage();
   // au premier chargement de la liste : le dessin à rouvrir (?d=… depuis l'Atelier, ou celui qui était ouvert avant un rechargement)
   let rouvrir='';try{const q=new URLSearchParams(location.search);rouvrir=q.get('d')||sessionStorage.getItem('planche.ouvert')||'';if(q.has('d')){q.delete('d');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}catch(e){}
+  // « Nouvelle création › Dessiner en 2D » de l'Atelier : ?neuf=<id>&titre=…&dossier=… (un dessin neuf, déjà rangé dans son projet)
+  let neuf=null;try{const q=new URLSearchParams(location.search);if(q.has('neuf')){const id=q.get('neuf');if(okId(id))neuf={id,titre:q.get('titre')||'',dossier:q.get('dossier')||''};for(const k of['neuf','titre','dossier'])q.delete(k);history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}catch(e){}
   APP.store.subscribe(items=>{APP.err='';APP.items=items.map(normMeta);APP.loaded=true;renderGallery();if(D)refreshOnionList();
+    if(neuf){const n=neuf;neuf=null;rouvrir='';if(APP.items.some(i=>i.id===n.id))openDrawing(n.id);else nouveauDepuisAtelier(n.id,n.titre,n.dossier)}
     if(rouvrir){const id=rouvrir;rouvrir='';if(APP.items.some(i=>i.id===id))openDrawing(id)}});
   loadPalette();
   // venu du 📷 de l'Atelier : « Dessiner par-dessus »
