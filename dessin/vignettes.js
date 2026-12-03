@@ -32,11 +32,13 @@ const tout = process.argv.includes('--tout');
     const dos = path.join(DOSSIER, f.replace('.html', ''));
     fs.mkdirSync(dos, { recursive: true });
     const p = await b.newPage({ viewport: { width: 640, height: 480 } });
-    // pas d'accueil ni d'aide, et rien autour de la 3D : la vue fait juste 4 × 3
+    // pas d'accueil ni d'aide, et rien autour de la 3D : la vue fait juste 4 × 3 ; le fond Studio (03/12 : fond et sol #2c3139, sans
+    // horizon, comme le fond de départ de l'Atelier)
     await p.addInitScript(() => {
       try {
         sessionStorage.setItem('atelier.accueil', 'vu');
         localStorage.setItem('atelier.aide', '1');
+        localStorage.setItem('atelier.fond', 'studio');
       } catch (_) {}
     });
     await p.goto('file://' + path.join(__dirname, f));
