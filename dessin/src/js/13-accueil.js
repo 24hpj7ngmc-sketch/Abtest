@@ -4,10 +4,11 @@
 // - L'en-tête (sur toutes les pages de l'accueil) : le logo, « Atelier », l'étiquette du projet « Abtest » (il n'y a qu'un projet : pas
 //   de menu), le bouton Réglages ; puis trois segments : Accueil, 3D (#aferme : ferme l'accueil, la vue 3D du modèle en cours), 2D (Planche).
 // - La page d'accueil (#acorps) : la recherche (ouvre la liste, clavier ouvert), Nouveau (Dessin 2D, Scène 3D, Modèle 3D) et Importer
-//   (la page d'envoi, LIEN_DESSIN), Reprendre (le modèle en cours puis les récents, 8 au plus), Projets (les trois îles), Collections
+//   (la page d'envoi, LIEN_DESSIN), Reprendre (ce qui a été modifié, 8 au plus : 12-modifs.js), Projets (les trois îles), Collections
 //   (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude, ses dossiers, Nouveau dossier). En paysage : sur deux colonnes.
 // - Les autres pages, chacune avec « ‹ Accueil » en haut à gauche : la liste « Mes modèles » (#apm, 13-accueil-liste.js), les scènes
-//   (#aps), les réglages (#apr), les Suggestions de Claude (#apg : INSPIRATION, les visuels faits par son Claude).
+//   (#aps), les réglages (#apr), les Suggestions de Claude (#apg : INSPIRATION, les visuels faits par son Claude), « Modifiés » (#apmo,
+//   tout ce qui a été modifié : 12-modifs.js).
 // Elle s'ouvre au démarrage de l'appli (une fois par lancement : sessionStorage « atelier.accueil » ; pas après « tirer pour rafraîchir »,
 // ni au retour de Planche, ni quand l'adresse vise un modèle : #m=…). Le bouton 🏠 de la vue 3D (ou la touche A) la rouvre ; Échap revient
 // d'une page à l'accueil, puis ferme l'accueil (12-vue.js). Un autre projet (île) s'ouvre sur sa page, directement sur la liste
@@ -37,7 +38,7 @@ const INSPIRATION = [
 // ACC.premier : le modèle qui va s'afficher au démarrage (pas encore fabriqué quand l'accueil s'ouvre) ; ACC.page : la page montrée ;
 // ACC.nouveau : les trois lignes de « Nouveau » ouvertes ; ACC.filtre, ACC.q, ACC.tri : la liste « Mes modèles » (13-accueil-liste.js)
 const ACC = { premier: null, page: 'accueil', nouveau: false, filtre: 'tout', q: '', tri: 'nom' };
-const PAGES_ACC = { accueil: '#acorps', liste: '#apm', scenes: '#aps', reglages: '#apr', suggestions: '#apg' };
+const PAGES_ACC = { accueil: '#acorps', liste: '#apm', scenes: '#aps', reglages: '#apr', suggestions: '#apg', modifs: '#apmo' };
 // les noms des onglets d'avant le 03/12 (une île ouverte juste avant la mise à jour)
 const ANCIENS_ACC = { atelier: 'accueil', modeles: 'liste' };
 const accOuvert = () => !$('#accueil').hidden;
@@ -49,6 +50,8 @@ function ouvrirAccueil(page) {
   fermerListe();
   fermerPlus();
   $('#accueil').hidden = false;
+  // les dessins de Planche, pour « Reprendre » (12-modifs.js) : relus à chaque ouverture
+  chargerPlanche(true);
   remplirAccueil();
   $(PAGES_ACC[ACC.page]).scrollTop = 0;
 }
@@ -78,6 +81,7 @@ function remplirAccueil() {
   else if (ACC.page === 'liste') remplirListeAcc();
   else if (ACC.page === 'scenes') remplirScenesAcc();
   else if (ACC.page === 'reglages') remplirReglagesAcc();
+  else if (ACC.page === 'modifs') remplirModifsAcc();
   else remplirSuggestions();
 }
 // après un changement (favori, statut, dossier, nom, suppression) : la page ouverte se refait, au même endroit
@@ -295,20 +299,20 @@ function remplirMaison() {
     );
     g.appendChild(m);
   }
-  // 3. Reprendre : le modèle en cours, puis les récents (8 au plus)
-  sectionAcc(g, 'Reprendre', 'Tout voir', () => ouvrirListeAcc('recents'), 'atoutvoir');
-  const rep = cree('div', 'arep');
-  rep.id = 'areprendre';
-  const it0 = CHG.it || S.it || ACC.premier || TOUS.find(i => !estSupprime(i));
-  const L = [];
-  if (it0) L.push(entreeDe(it0));
-  for (const e of RG.recents.map(deRef)) {
-    if (L.length >= 8) break;
-    if (e.ici && (!e.it || e.it === it0 || estSupprime(e.it))) continue;
-    L.push(e);
+  // 3. Reprendre : ce qui a été modifié (12-modifs.js), 8 au plus ; « Tout voir » : la page « Modifiés ». Le modèle ouvert n'y est plus
+  // (il reste à un toucher, par le segment 3D) ; ce qu'on a regardé est dans la collection Récents
+  sectionAcc(g, 'Reprendre', 'Tout voir', () => allerPageAcc('modifs'), 'atoutvoir');
+  const L = modifications().slice(0, 8);
+  if (!L.length) {
+    const v = cree('p', 'avide arepvide', 'Ce que tu modifies apparaîtra ici.');
+    v.id = 'areprendre';
+    g.appendChild(v);
+  } else {
+    const rep = cree('div', 'arep');
+    rep.id = 'areprendre';
+    for (const o of L) rep.appendChild(carteModif(o));
+    g.appendChild(rep);
   }
-  L.forEach((e, i) => rep.appendChild(carteReprendre(e, i === 0 && !!it0)));
-  g.appendChild(rep);
   // 4. Projets : les trois îles (chaque île est une page à part)
   sectionAcc(d, 'Projets');
   const pj = cree('div', 'agroupe');
@@ -373,26 +377,6 @@ function remplirMaison() {
   ds.appendChild(nd);
   d.appendChild(ds);
   c.scrollTop = st;
-}
-// une carte de « Reprendre » : la vignette, le nom, l'île et le statut ; toucher l'ouvre en 3D, ⋯ ou l'appui long : ses options
-function carteReprendre(e, encours) {
-  const w = cree('div', 'acarte' + (encours ? ' ouvert' : ''));
-  w.dataset.r = e.r;
-  const b = btnAcc('acmain', () => ouvrirDepuisAcc(e));
-  b.setAttribute('aria-label', 'Ouvrir ' + e.n + ' en 3D');
-  b.appendChild(imgVignette(e.r, e.it ? e.it.groupe : ''));
-  if (encours) b.appendChild(cree('span', 'abadge', 'Ouvert'));
-  b.appendChild(cree('b', '', e.n));
-  const m = cree('span', 'acmeta');
-  m.appendChild(cree('span', 'ail', PAGES_NOM[e.page] || e.page));
-  const p = pastille(RG.statut[e.r]);
-  if (p) m.appendChild(p);
-  b.appendChild(m);
-  appuiLong(b, () => optionsEntree(e));
-  const o = btnAcc('aopt', () => optionsEntree(e), ico('points'));
-  o.setAttribute('aria-label', 'Options de ' + e.n);
-  w.append(b, o);
-  return w;
 }
 // le nombre de modèles d'une île : la liste des vignettes prêtes d'avance (VIGS_DEPOT, clés « page|clé ») ; pour l'île ouverte, sans
 // les modèles supprimés sur ce téléphone. null : on ne sait pas (pas de liste)

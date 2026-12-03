@@ -353,15 +353,19 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #accueil .arep{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;padding-bottom:2px}
 #accueil .arep::-webkit-scrollbar{display:none}
 #accueil .acarte{flex:none;position:relative;width:168px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);overflow:hidden}
-#accueil .acarte.ouvert{border-color:rgba(91,124,250,.6);box-shadow:0 0 0 1px rgba(91,124,250,.25)}
 #accueil .acmain{position:relative;display:flex;flex-direction:column;gap:3px;width:100%;padding:6px 6px 10px;border-radius:0}
 #accueil .acmain .vigw{width:100%;height:auto;aspect-ratio:4/3;border-radius:8px;margin-bottom:5px}
 #accueil .acmain>b{font-size:14px;font-weight:600;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #accueil .acmeta{display:flex;align-items:center;gap:6px;min-width:0;min-height:22px;padding:0 4px;font-size:12px;color:var(--a-tx2)}
 #accueil .acmeta .ail{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#accueil .abadge{position:absolute;left:12px;top:12px;padding:2px 7px;border-radius:6px;background:rgba(91,124,250,.92);color:#fff;font-size:11px;font-weight:600;letter-spacing:.02em}
+#accueil .acmeta.acmod{flex-direction:column;align-items:flex-start;gap:1px;min-height:34px}
+#accueil .acmeta.acmod .ail{color:var(--a-tx);max-width:100%}
+#accueil .acmeta .aqd{color:var(--a-tx3)}
 #accueil .acarte .aopt{position:absolute;right:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff;border-radius:0 12px 0 12px}
 #accueil .acarte .aopt .ico{width:28px;height:28px;padding:5px;border-radius:8px;background:rgba(14,16,20,.72)}
+#accueil .arepvide{margin:0;padding:14px 4px;text-align:left}
+#accueil .vigw .avigic{position:absolute;inset:0;margin:auto;width:40%;height:40%;color:var(--a-tx3)}
+#mmcorps img.mmimage{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:10px;background:#15181d;margin-bottom:10px}
 /* la pastille d'un statut : un point de couleur et son nom */
 #accueil .apill{display:inline-flex;align-items:center;gap:6px;flex:none;height:22px;padding:0 8px 0 7px;border-radius:11px;font-size:12px;font-weight:550;line-height:1;white-space:nowrap;color:var(--a-tx);background:rgba(255,255,255,.05);border:1px solid var(--a-bd);background:color-mix(in srgb,var(--st) 13%,transparent);border-color:color-mix(in srgb,var(--st) 32%,transparent)}
 #accueil .apill i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--st)}
@@ -612,6 +616,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
   <div id="aps" class="apanneau" hidden></div>
   <div id="apr" class="apanneau" hidden></div>
   <div id="apg" class="apanneau" hidden></div>
+  <div id="apmo" class="apanneau" hidden></div>
 </div>
 <div id="voyage" hidden><b></b><span>Ouverture…</span></div>
 <div id="plus" hidden>
@@ -6126,6 +6131,9 @@ const RETOUCHES_DEPOT={};
 const SCENES_DEPOT={"depot-la-rencontre":{"nom":"La rencontre","page":"index.html","items":[{"m":"inspi.tortue","x":0,"y":0,"z":0,"ry":-50,"s":1},{"m":"dragon.feu.v2","x":-9.4,"y":0,"z":0.8,"ry":80,"s":0.6},{"m":"requin.eau.lisse","x":4,"y":0,"z":-1.1,"ry":-70,"s":1.4},{"m":"inspi.raie","x":0.7,"y":4.2,"z":-2.7,"ry":-60,"s":0.9},{"m":"nat.arbre2","x":-6.6,"y":0,"z":-5.5,"ry":0,"s":1},{"m":"nat.pin1","x":-3.3,"y":0,"z":-9.7,"ry":0,"s":1},{"m":"nat.pin3","x":3.1,"y":0,"z":-8.7,"ry":0,"s":1},{"m":"nat.rocher1","x":3.9,"y":0,"z":1.8,"ry":30,"s":1},{"m":"nat.fleur2","x":0,"y":0,"z":4.1,"ry":0,"s":1},{"m":"set.lanterne","x":-3.2,"y":0,"z":3.5,"ry":20,"s":1},{"m":"nat.buisson2","x":5.6,"y":0,"z":-4.4,"ry":0,"s":1}],"id":"depot-la-rencontre"}};
 const IMAGES_DEPOT=["images/divers/dragon-feu-croquis.png","images/divers/dragon-feu-tete2-ecailles.jpg","images/divers/dragon-feu-tete2-face.jpg","images/divers/dragon-feu-tete2-gueule-face.jpg","images/divers/dragon-feu-tete2-gueule-profil.jpg","images/divers/dragon-feu-tete2-machoire-sans-flammes.jpg","images/divers/dragon-feu-tete2-machoire.jpg","images/divers/dragon-feu-tete2-oeil.jpg","images/divers/dragon-feu-tete2-pattes.jpg","images/divers/dragon-feu-tete2-profil.jpg","images/divers/requin-eau-croquis.jpg"];
 const VERSIONS_GZ="";
+// quand le Claude du dessinateur a créé ou changé ses propositions (m : « page|clé » → date) et quand chaque dessin a été envoyé (i : chemin
+// → date), tiré de git par fabriquer.py (dates()) : pour « Reprendre » de l'accueil (12-modifs.js)
+const DATES_DEPOT={"m":{"index.html|dragon.feu":"2026-12-02T21:16:44+00:00","index.html|dragon.feu.v2":"2026-12-02T21:16:44+00:00","index.html|dragon.feu.vol":"2026-12-02T21:16:44+00:00","index.html|inspi.raie":"2026-12-02T18:49:24+00:00","index.html|inspi.tortue":"2026-12-02T18:49:24+00:00","index.html|requin.eau.lisse":"2026-12-02T21:16:44+00:00","index.html|requin.six":"2026-12-02T18:49:24+00:00","index.html|requin.eau":"2026-12-02T21:16:44+00:00"},"i":{"images/divers/dragon-feu-croquis.png":"2026-12-02T00:03:21+00:00","images/divers/dragon-feu-tete2-ecailles.jpg":"2026-12-02T04:43:49+00:00","images/divers/dragon-feu-tete2-face.jpg":"2026-12-02T03:33:56+00:00","images/divers/dragon-feu-tete2-gueule-face.jpg":"2026-12-02T06:37:41+00:00","images/divers/dragon-feu-tete2-gueule-profil.jpg":"2026-12-02T06:37:41+00:00","images/divers/dragon-feu-tete2-machoire-sans-flammes.jpg":"2026-12-02T07:18:00+00:00","images/divers/dragon-feu-tete2-machoire.jpg":"2026-12-02T06:49:20+00:00","images/divers/dragon-feu-tete2-oeil.jpg":"2026-12-02T04:55:24+00:00","images/divers/dragon-feu-tete2-pattes.jpg":"2026-12-02T07:53:55+00:00","images/divers/dragon-feu-tete2-profil.jpg":"2026-12-02T03:33:56+00:00","images/divers/requin-eau-croquis.jpg":"2026-11-30T23:05:26+01:00"}};
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -8755,6 +8763,305 @@ t.innerHTML =
 '</svg>';
 return t.content.firstChild;
 }
+// « Reprendre » : ce qui a été modifié, pas ce qu'on a seulement regardé (demandé par Frédéric le 03/12 : « reprendre = seulement les
+// modèles modifiés, pas tout l'historique de ce qu'on regarde »). L'historique de ce qu'on regarde reste dans la collection Récents.
+// Comptent, du plus récent au plus ancien :
+// - sur ce téléphone, dans l'appli : une retouche enregistrée (12-retouche.js, « atelier.retouches » : la date de chaque variante), un
+//   dessin de Planche créé ou changé (base IndexedDB « planche » de Planche, lue sans rien y écrire : sa date « modifieLe »), une scène
+//   créée ou changée (12-scenes.js : sa date « mq ») ;
+// - hors de l'appli : une proposition de dessin/modeles/ créée ou changée par le Claude du dessinateur, un dessin envoyé dans
+//   dessin/images/ (DATES_DEPOT, les dates de git lues par fabriquer.py ; sans historique git, pas de date).
+// Ne comptent pas : ouvrir, tourner, comparer, le rangement (favori, statut, projet, nom). Une chose modifiée de plusieurs façons
+// (retouchée et changée par Claude) n'a qu'une carte : la plus récente. Sans date (fait avant cette mise à jour) : à la fin, sans date.
+// La page « Modifiés » (#apmo, « Tout voir ») les montre tous, avec leur type et leur date.
+const MODIF_TYPES = {
+retouche: 'Retouché dans l’app',
+dessin: 'Dessin 2D',
+scene: 'Scène',
+claude: 'Modifié par Claude',
+envoi: 'Dessin envoyé'
+};
+// les dessins de Planche (lus une fois par ouverture de l'accueil) et leurs vignettes (adresses d'objets, gardées)
+const PL = { items: null, lu: false, urls: new Map(), base: null };
+// la base de Planche, ouverte comme Planche l'ouvre (même version, mêmes rayons) : l'ouvrir ici ne la change jamais
+function basePlanche() {
+if (PL.base) return PL.base;
+PL.base = new Promise((res, rej) => {
+try {
+const r = indexedDB.open('planche', 1);
+r.onupgradeneeded = () => {
+const d = r.result;
+for (const n of ['dessins', 'blobs', 'brouillons']) if (!d.objectStoreNames.contains(n)) d.createObjectStore(n);
+};
+r.onsuccess = () => res(r.result);
+r.onerror = () => rej(r.error);
+r.onblocked = () => rej(new Error('bloquée'));
+} catch (e) {
+rej(e);
+}
+});
+PL.base.catch(() => (PL.base = null));
+return PL.base;
+}
+function lireBase(rayon, cle) {
+return basePlanche().then(
+d =>
+new Promise((res, rej) => {
+const tx = d.transaction(rayon, 'readonly'),
+o = tx.objectStore(rayon),
+g = cle === undefined ? o.getAll() : o.get(cle);
+g.onsuccess = () => res(g.result);
+g.onerror = () => rej(g.error);
+})
+);
+}
+// les dessins de Planche (une fois ; puis la page ouverte de l'accueil se refait)
+function chargerPlanche(forcer) {
+if (PL.lu && !forcer) return;
+PL.lu = true;
+if (!window.indexedDB) return;
+lireBase('dessins')
+.then(l => {
+PL.items = (l || [])
+.filter(m => m && m.id)
+.map(m => ({
+id: String(m.id),
+titre: String(m.titre || 'Sans titre'),
+q: +m.modifieLe || +m.creeLe || 0,
+vignette: m.vignette || ''
+}));
+rafraichirAcc();
+})
+.catch(() => (PL.items = []));
+}
+const dessinPlanche = id => (PL.items || []).find(d => d.id === id) || null;
+// la vignette d'un dessin de Planche (son image réduite, gardée par Planche)
+function imgPlanche(d) {
+const w = cree('span', 'vigw');
+const i = cree('img', 'vig');
+i.alt = '';
+// avant l'image (ou sans image) : l'icône des dessins
+const ic = ico('image', 'avigic');
+w.appendChild(ic);
+if (d && d.vignette) {
+const mettre = u => {
+i.src = u;
+ic.remove();
+};
+if (PL.urls.has(d.vignette)) mettre(PL.urls.get(d.vignette));
+else
+lireBase('blobs', d.vignette)
+.then(b => {
+if (!b) return;
+const u = URL.createObjectURL(b);
+PL.urls.set(d.vignette, u);
+mettre(u);
+})
+.catch(() => {});
+}
+w.appendChild(i);
+return w;
+}
+// une date ISO ou un nombre de millisecondes → millisecondes (0 : pas de date)
+const enMs = v => (typeof v === 'number' ? v : Date.parse(v || '') || 0);
+// le modèle d'une clé de MODELS gardée par une retouche : sur cette île, ou sur l'île qui a cette clé (les vignettes prêtes d'avance)
+function refDeCle(k, page) {
+if (page && page !== PAGE) return page + '|' + k;
+const it = TOUS.find(i => i.k === k) || parCle(k);
+if (it) return PAGE + '|' + it.id;
+const r = Object.keys(VIGS_DEPOT).find(x => x.endsWith('|' + k));
+return r || (page || PAGE) + '|' + k;
+}
+// toutes les choses modifiées : { cle, type, q (ms, 0 sans date), n (nom), et selon la chose : e (modèle, deRef), d (dessin de Planche),
+// s (scène), p (chemin d'un dessin envoyé) }, la plus récente d'abord
+function modifications() {
+const L = new Map();
+const mettre = (cle, o) => {
+const a = L.get(cle);
+if (!a || o.q > a.q) L.set(cle, Object.assign(a ? { types: a.types } : { types: [] }, o));
+const b = L.get(cle);
+if (!b.types.includes(o.type)) b.types.push(o.type);
+};
+// les retouches de ce téléphone
+for (const k in RET.local) {
+const t = RET.local[k];
+const qs = Object.values(t.variantes || {}).map(v => enMs(v.quand));
+if (!qs.length) continue;
+const r = refDeCle(t.cle || k, t.page);
+mettre('m:' + r, { type: 'retouche', q: Math.max(...qs), r });
+}
+// les propositions changées par le Claude du dessinateur (git)
+for (const r in DATES_DEPOT.m || {}) mettre('m:' + r, { type: 'claude', q: enMs(DATES_DEPOT.m[r]), r });
+// les scènes créées ou changées ici (pas une scène partagée qu'on n'a pas touchée)
+for (const s of SCST.l) {
+const q = s.mq || (s.partagee ? 0 : s.q || 0);
+if (s.mq || !s.partagee) mettre('s:' + s.id, { type: 'scene', q, s });
+}
+// les dessins de Planche
+for (const d of PL.items || []) mettre('d:' + d.id, { type: 'dessin', q: d.q, d });
+// les dessins envoyés (git)
+for (const p in DATES_DEPOT.i || {}) mettre('i:' + p, { type: 'envoi', q: enMs(DATES_DEPOT.i[p]), p });
+const out = [];
+for (const [cle, o] of L) {
+o.cle = cle;
+if (o.r) {
+o.e = deRef(o.r);
+if (o.e.ici && (!o.e.it || estSupprime(o.e.it))) continue;
+o.n = o.e.n;
+} else if (o.s) o.n = o.s.nom;
+else if (o.d) o.n = o.d.titre;
+else o.n = nomDessin(o.p);
+out.push(o);
+}
+return out.sort((a, b) => (b.q || 0) - (a.q || 0) || a.n.localeCompare(b.n, 'fr'));
+}
+// « il y a 2 h », « hier », « 28 nov. » (et l'année si ce n'est pas celle-ci)
+function quandModif(q) {
+if (!q) return '';
+const now = new Date(),
+d = new Date(q),
+min = Math.round((now - d) / 60000);
+const jour = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+const ecart = Math.round((jour(now) - jour(d)) / 864e5);
+if (ecart <= 0) {
+if (min < 1) return 'à l’instant';
+if (min < 60) return 'il y a ' + min + ' min';
+return 'il y a ' + Math.round(min / 60) + ' h';
+}
+if (ecart === 1) return 'hier';
+const o = { day: 'numeric', month: 'short' };
+if (d.getFullYear() !== now.getFullYear()) o.year = 'numeric';
+return d.toLocaleDateString('fr-FR', o);
+}
+// la ligne « ce qui a été fait · quand »
+const texteModif = o => MODIF_TYPES[o.type] + (o.q ? ' · ' + quandModif(o.q) : '');
+// rouvrir la chose au bon endroit : le modèle en 3D, le dessin dans Planche, la scène, le dessin envoyé en grand
+function ouvrirModif(o) {
+if (o.e) return ouvrirDepuisAcc(o.e);
+if (o.d) return versPlanche('&d=' + encodeURIComponent(o.d.id));
+if (o.s) {
+const pg = o.s.page || 'index.html';
+return pg === PAGE ? depuisAccueil(() => entrerScene(o.s.id))() : allerA(pg, '', 'scene:' + o.s.id);
+}
+if (o.p) voirDessinEnvoye(o.p);
+}
+// un dessin envoyé (dessin/images/), en grand ; et le modèle qui en est tiré, s'il y en a un sur cette île
+function voirDessinEnvoye(p) {
+const court = p.replace(/^images\//, '');
+const it = TOUS.find(i => {
+const f = MODELS[cleModele(i)];
+return f && ((f.dessins || []).includes(court) || (f.origine && f.origine.dessin === p));
+});
+feuilleM(nomDessin(p), c => {
+const im = cree('img', 'mmimage');
+im.src = p;
+im.alt = nomDessin(p);
+c.appendChild(im);
+if (it)
+c.appendChild(
+bouton('Voir le modèle « ' + it.n + ' » en 3D', false, () => {
+fermerM();
+ouvrirDepuisAcc(entreeDe(it));
+})
+);
+c.appendChild(bouton('Fermer', false, fermerM));
+});
+}
+// les options d'une carte : celles du modèle ; pour un dessin ou une scène : l'ouvrir, l'ajouter à un projet (12-projets.js)
+function optionsModif(o) {
+if (o.e) return optionsEntree(o.e);
+if (o.d) return optionsChose('d:' + o.d.id, o.n);
+if (o.s) return optionsChose('s:' + o.s.id, o.n);
+ouvrirModif(o);
+}
+// la vignette d'une chose modifiée
+function vignetteModif(o) {
+if (o.e) return imgVignette(o.r, o.e.it ? o.e.it.groupe : '');
+if (o.d) return imgPlanche(o.d);
+if (o.s) return vignetteScene(o.s);
+const w = cree('span', 'vigw');
+const im = cree('img', 'vig');
+im.src = o.p;
+im.alt = '';
+im.loading = 'lazy';
+im.decoding = 'async';
+w.appendChild(im);
+return w;
+}
+// une scène en vignette : celle de son premier modèle (ou l'icône des scènes)
+function vignetteScene(s) {
+const pg = s.page || 'index.html';
+if (s.items && s.items.length) return imgVignette(pg + '|' + s.items[0].m, '');
+const w = cree('span', 'vigw');
+w.appendChild(ico('calques', 'avigic'));
+return w;
+}
+// une carte de « Reprendre » : la vignette, le nom, ce qui a été fait et quand ; ⋯ ou l'appui long : ses options
+function carteModif(o) {
+const w = cree('div', 'acarte');
+w.dataset.m = o.cle;
+const b = btnAcc('acmain', () => ouvrirModif(o));
+b.setAttribute('aria-label', 'Ouvrir ' + o.n);
+b.appendChild(vignetteModif(o));
+b.appendChild(cree('b', '', o.n));
+// ce qui a été fait, puis quand (sur deux lignes : la carte est étroite)
+const m = cree('span', 'acmeta acmod');
+m.appendChild(cree('span', 'ail', MODIF_TYPES[o.type]));
+if (o.q) m.appendChild(cree('span', 'aqd', quandModif(o.q)));
+b.appendChild(m);
+appuiLong(b, () => optionsModif(o));
+const op = btnAcc('aopt', () => optionsModif(o), ico('points'));
+op.setAttribute('aria-label', 'Options de ' + o.n);
+w.append(b, op);
+return w;
+}
+// la page « Modifiés » (Tout voir) : une ligne par chose, du plus récent au plus ancien
+function remplirModifsAcc() {
+const c = $('#apmo');
+c.innerHTML = '';
+teteAcc(c, 'Modifiés', 'Ce que tu as modifié dans l’appli, et ce que ton Claude a fait ou reçu, du plus récent au plus ancien.');
+const L = modifications();
+const g = cree('div', 'alignes');
+g.id = 'amodifs';
+if (!L.length) g.appendChild(cree('p', 'avide', 'Ce que tu modifies apparaîtra ici.'));
+for (const o of L) {
+const l = cree('div', 'alig');
+l.dataset.m = o.cle;
+const b = btnAcc('amod', () => ouvrirModif(o));
+b.appendChild(vignetteModif(o));
+const tx = cree('span', 'atx');
+const nm = cree('span', 'anm');
+nm.appendChild(cree('b', '', o.n));
+tx.appendChild(nm);
+tx.appendChild(cree('span', 'ameta', texteModif(o)));
+b.appendChild(tx);
+appuiLong(b, () => optionsModif(o));
+const op = btnAcc('aopt', () => optionsModif(o), ico('points'));
+op.setAttribute('aria-label', 'Options de ' + o.n);
+l.append(b, op);
+g.appendChild(l);
+}
+c.appendChild(g);
+}
+// ouvrir un dessin de Planche (« d:<id> ») ou une scène (« s:<id> »)
+function ouvrirChose(cle) {
+const id = cle.slice(2);
+if (cle.startsWith('d:')) return versPlanche('&d=' + encodeURIComponent(id));
+const s = SCST.l.find(x => x.id === id);
+if (s) ouvrirModif({ s });
+}
+// les options d'un dessin de Planche ou d'une scène
+function optionsChose(cle, nom) {
+feuilleM(nom, c => {
+c.appendChild(
+bouton(cle.startsWith('d:') ? 'Ouvrir dans Planche' : 'Ouvrir la scène', false, () => {
+fermerM();
+ouvrirChose(cle);
+})
+);
+c.appendChild(bouton('Fermer', false, fermerM));
+});
+}
 // Le panneau « Plus » (monte du bas) : en haut, les modes (🎬 scène, ⇆ comparer, 🛠 retoucher, ✏︎ dessiner) et « ajouter à la scène » ;
 // puis recentrer, retoucher le modèle (12-retouche.js), animation, repère, emprise, infos, dessiner (Planche), envoyer un dessin, comment ça marche.
 // LIEN_DESSIN est aussi recopié dans Planche (bouton « Envoyer à Frédéric ») par fabriquer.py : garder cette ligne telle quelle.
@@ -9145,7 +9452,8 @@ function changer(fn){R.hist.push(JSON.stringify(R.v));if(R.hist.length>80)R.hist
 function nettoyer(){for(const id in R.v.pieces){const e=R.v.pieces[id];if(e.pts&&!Object.keys(e.pts).length)delete e.pts;if(e.c===undefined||e.c===null)delete e.c;if(!Object.keys(e).length)delete R.v.pieces[id];}}
 function annulerR(){if(!R.hist.length)return;R.redo.push(JSON.stringify(R.v));R.v=JSON.parse(R.hist.pop());construireRetouche();sauverR();majBarresR();message('Annulé.',1200);}
 function retablirR(){if(!R.redo.length)return;R.hist.push(JSON.stringify(R.v));R.v=JSON.parse(R.redo.pop());construireRetouche();sauverR();majBarresR();message('Rétabli.',1200);}
-function sauverR(){const B=R.base,t=RET.local[B.k]||(RET.local[B.k]={cle:B.k,nom:B.it.n,variantes:{}});
+// page : l'île du modèle (pour « Reprendre » de l'accueil, 12-modifs.js)
+function sauverR(){const B=R.base,t=RET.local[B.k]||(RET.local[B.k]={cle:B.k,nom:B.it.n,variantes:{}});t.page=PAGE;
 if(videR(R.v))delete t.variantes[B.vr];else t.variantes[B.vr]={empreinte:B.emp,ctx:B.ctx,quand:new Date().toISOString(),pieces:R.v.pieces,ajouts:R.v.ajouts};
 if(!Object.keys(t.variantes).length)delete RET.local[B.k];
 if(!sauverLocal())message('Le téléphone n’a plus de place pour garder tes retouches.',6000);}
@@ -9332,7 +9640,17 @@ d.importes.push(id);
 }
 return d;
 })();
+// la date de la dernière modification d'une scène (mq, pour « Reprendre » de l'accueil, 12-modifs.js) : son nom ou ses modèles ont
+// changé depuis la dernière sauvegarde, ou c'est une scène qu'on vient de créer (pas une scène partagée qui arrive du dépôt)
+const SC_SIG = new Map();
+const sigScene = s => JSON.stringify([s.nom, s.items]);
+for (const s of SCST.l) SC_SIG.set(s.id, sigScene(s));
 function sauverScenes() {
+for (const s of SCST.l) {
+const g = sigScene(s);
+if (SC_SIG.has(s.id) ? SC_SIG.get(s.id) !== g : !s.partagee) s.mq = Date.now();
+SC_SIG.set(s.id, g);
+}
 try {
 localStorage.setItem('atelier.scenes', JSON.stringify(SCST));
 } catch (_) {}
@@ -10998,10 +11316,11 @@ m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
 // - L'en-tête (sur toutes les pages de l'accueil) : le logo, « Atelier », l'étiquette du projet « Abtest » (il n'y a qu'un projet : pas
 //   de menu), le bouton Réglages ; puis trois segments : Accueil, 3D (#aferme : ferme l'accueil, la vue 3D du modèle en cours), 2D (Planche).
 // - La page d'accueil (#acorps) : la recherche (ouvre la liste, clavier ouvert), Nouveau (Dessin 2D, Scène 3D, Modèle 3D) et Importer
-//   (la page d'envoi, LIEN_DESSIN), Reprendre (le modèle en cours puis les récents, 8 au plus), Projets (les trois îles), Collections
+//   (la page d'envoi, LIEN_DESSIN), Reprendre (ce qui a été modifié, 8 au plus : 12-modifs.js), Projets (les trois îles), Collections
 //   (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude, ses dossiers, Nouveau dossier). En paysage : sur deux colonnes.
 // - Les autres pages, chacune avec « ‹ Accueil » en haut à gauche : la liste « Mes modèles » (#apm, 13-accueil-liste.js), les scènes
-//   (#aps), les réglages (#apr), les Suggestions de Claude (#apg : INSPIRATION, les visuels faits par son Claude).
+//   (#aps), les réglages (#apr), les Suggestions de Claude (#apg : INSPIRATION, les visuels faits par son Claude), « Modifiés » (#apmo,
+//   tout ce qui a été modifié : 12-modifs.js).
 // Elle s'ouvre au démarrage de l'appli (une fois par lancement : sessionStorage « atelier.accueil » ; pas après « tirer pour rafraîchir »,
 // ni au retour de Planche, ni quand l'adresse vise un modèle : #m=…). Le bouton 🏠 de la vue 3D (ou la touche A) la rouvre ; Échap revient
 // d'une page à l'accueil, puis ferme l'accueil (12-vue.js). Un autre projet (île) s'ouvre sur sa page, directement sur la liste
@@ -11031,7 +11350,7 @@ scene: 'depot-la-rencontre'
 // ACC.premier : le modèle qui va s'afficher au démarrage (pas encore fabriqué quand l'accueil s'ouvre) ; ACC.page : la page montrée ;
 // ACC.nouveau : les trois lignes de « Nouveau » ouvertes ; ACC.filtre, ACC.q, ACC.tri : la liste « Mes modèles » (13-accueil-liste.js)
 const ACC = { premier: null, page: 'accueil', nouveau: false, filtre: 'tout', q: '', tri: 'nom' };
-const PAGES_ACC = { accueil: '#acorps', liste: '#apm', scenes: '#aps', reglages: '#apr', suggestions: '#apg' };
+const PAGES_ACC = { accueil: '#acorps', liste: '#apm', scenes: '#aps', reglages: '#apr', suggestions: '#apg', modifs: '#apmo' };
 // les noms des onglets d'avant le 03/12 (une île ouverte juste avant la mise à jour)
 const ANCIENS_ACC = { atelier: 'accueil', modeles: 'liste' };
 const accOuvert = () => !$('#accueil').hidden;
@@ -11043,6 +11362,8 @@ if (ACC.page === 'accueil') ACC.nouveau = false;
 fermerListe();
 fermerPlus();
 $('#accueil').hidden = false;
+// les dessins de Planche, pour « Reprendre » (12-modifs.js) : relus à chaque ouverture
+chargerPlanche(true);
 remplirAccueil();
 $(PAGES_ACC[ACC.page]).scrollTop = 0;
 }
@@ -11072,6 +11393,7 @@ if (ACC.page === 'accueil') remplirMaison();
 else if (ACC.page === 'liste') remplirListeAcc();
 else if (ACC.page === 'scenes') remplirScenesAcc();
 else if (ACC.page === 'reglages') remplirReglagesAcc();
+else if (ACC.page === 'modifs') remplirModifsAcc();
 else remplirSuggestions();
 }
 // après un changement (favori, statut, dossier, nom, suppression) : la page ouverte se refait, au même endroit
@@ -11289,20 +11611,20 @@ id: 'anvmodele'
 );
 g.appendChild(m);
 }
-// 3. Reprendre : le modèle en cours, puis les récents (8 au plus)
-sectionAcc(g, 'Reprendre', 'Tout voir', () => ouvrirListeAcc('recents'), 'atoutvoir');
+// 3. Reprendre : ce qui a été modifié (12-modifs.js), 8 au plus ; « Tout voir » : la page « Modifiés ». Le modèle ouvert n'y est plus
+// (il reste à un toucher, par le segment 3D) ; ce qu'on a regardé est dans la collection Récents
+sectionAcc(g, 'Reprendre', 'Tout voir', () => allerPageAcc('modifs'), 'atoutvoir');
+const L = modifications().slice(0, 8);
+if (!L.length) {
+const v = cree('p', 'avide arepvide', 'Ce que tu modifies apparaîtra ici.');
+v.id = 'areprendre';
+g.appendChild(v);
+} else {
 const rep = cree('div', 'arep');
 rep.id = 'areprendre';
-const it0 = CHG.it || S.it || ACC.premier || TOUS.find(i => !estSupprime(i));
-const L = [];
-if (it0) L.push(entreeDe(it0));
-for (const e of RG.recents.map(deRef)) {
-if (L.length >= 8) break;
-if (e.ici && (!e.it || e.it === it0 || estSupprime(e.it))) continue;
-L.push(e);
-}
-L.forEach((e, i) => rep.appendChild(carteReprendre(e, i === 0 && !!it0)));
+for (const o of L) rep.appendChild(carteModif(o));
 g.appendChild(rep);
+}
 // 4. Projets : les trois îles (chaque île est une page à part)
 sectionAcc(d, 'Projets');
 const pj = cree('div', 'agroupe');
@@ -11367,26 +11689,6 @@ nd.id = 'anvdossier';
 ds.appendChild(nd);
 d.appendChild(ds);
 c.scrollTop = st;
-}
-// une carte de « Reprendre » : la vignette, le nom, l'île et le statut ; toucher l'ouvre en 3D, ⋯ ou l'appui long : ses options
-function carteReprendre(e, encours) {
-const w = cree('div', 'acarte' + (encours ? ' ouvert' : ''));
-w.dataset.r = e.r;
-const b = btnAcc('acmain', () => ouvrirDepuisAcc(e));
-b.setAttribute('aria-label', 'Ouvrir ' + e.n + ' en 3D');
-b.appendChild(imgVignette(e.r, e.it ? e.it.groupe : ''));
-if (encours) b.appendChild(cree('span', 'abadge', 'Ouvert'));
-b.appendChild(cree('b', '', e.n));
-const m = cree('span', 'acmeta');
-m.appendChild(cree('span', 'ail', PAGES_NOM[e.page] || e.page));
-const p = pastille(RG.statut[e.r]);
-if (p) m.appendChild(p);
-b.appendChild(m);
-appuiLong(b, () => optionsEntree(e));
-const o = btnAcc('aopt', () => optionsEntree(e), ico('points'));
-o.setAttribute('aria-label', 'Options de ' + e.n);
-w.append(b, o);
-return w;
 }
 // le nombre de modèles d'une île : la liste des vignettes prêtes d'avance (VIGS_DEPOT, clés « page|clé ») ; pour l'île ouverte, sans
 // les modèles supprimés sur ce téléphone. null : on ne sait pas (pas de liste)

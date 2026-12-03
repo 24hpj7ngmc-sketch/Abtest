@@ -312,7 +312,8 @@ function changer(fn){R.hist.push(JSON.stringify(R.v));if(R.hist.length>80)R.hist
 function nettoyer(){for(const id in R.v.pieces){const e=R.v.pieces[id];if(e.pts&&!Object.keys(e.pts).length)delete e.pts;if(e.c===undefined||e.c===null)delete e.c;if(!Object.keys(e).length)delete R.v.pieces[id];}}
 function annulerR(){if(!R.hist.length)return;R.redo.push(JSON.stringify(R.v));R.v=JSON.parse(R.hist.pop());construireRetouche();sauverR();majBarresR();message('Annulé.',1200);}
 function retablirR(){if(!R.redo.length)return;R.hist.push(JSON.stringify(R.v));R.v=JSON.parse(R.redo.pop());construireRetouche();sauverR();majBarresR();message('Rétabli.',1200);}
-function sauverR(){const B=R.base,t=RET.local[B.k]||(RET.local[B.k]={cle:B.k,nom:B.it.n,variantes:{}});
+// page : l'île du modèle (pour « Reprendre » de l'accueil, 12-modifs.js)
+function sauverR(){const B=R.base,t=RET.local[B.k]||(RET.local[B.k]={cle:B.k,nom:B.it.n,variantes:{}});t.page=PAGE;
   if(videR(R.v))delete t.variantes[B.vr];else t.variantes[B.vr]={empreinte:B.emp,ctx:B.ctx,quand:new Date().toISOString(),pieces:R.v.pieces,ajouts:R.v.ajouts};
   if(!Object.keys(t.variantes).length)delete RET.local[B.k];
   if(!sauverLocal())message('Le téléphone n’a plus de place pour garder tes retouches.',6000);}

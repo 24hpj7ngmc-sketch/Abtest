@@ -4,7 +4,7 @@
 # Sources de la visionneuse : src/page.html (squelette), src/style.css, src/js/*.js (dans l'ordre des numéros), src/catalogue.py (la liste des modèles).
 # Les retouches envoyées par le dessinateur (dessin/retouches/*.json) sont injectées dans les trois pages (voir retouches()).
 # Pour « Comparer » (src/js/12-comparer.js), chaque page reçoit l'historique de ses propositions (versions(), tiré de git) et la liste des dessins
-# de dessin/images/ ; pour les scènes (src/js/12-scenes.js), les scènes partagées de dessin/scenes/*.json ; pour la liste et l'accueil,
+# de dessin/images/ ; pour « Reprendre » de l'accueil, les dates de leurs changements (dates(), tirées de git) ; pour les scènes (src/js/12-scenes.js), les scènes partagées de dessin/scenes/*.json ; pour la liste et l'accueil,
 # les vignettes prêtes d'avance de dessin/vignettes/ (faites par dessin/vignettes.js, voir vignettes()).
 # Elle fabrique aussi dessin/planche.html, Planche (l'appli de dessin 2D) : src/planche/page.html, style.css, js/*.js (voir planche()).
 # Les modèles viennent des mêmes fichiers, dans le même ordre que pour le jeu (atelier/build.py, jeux/dt/build.py, jeux/ile/build.py).
@@ -27,6 +27,15 @@ def lire(p):
 def strip(js):
     # retire les lignes de commentaire entières (comme le fait build.py du jeu)
     return '\n'.join(l for l in js.split('\n') if not l.strip().startswith('//'))
+
+
+# la ligne « MODELS['clé'].origine = { … }; » d'un modèle (d'où il vient, LISEZMOI § 2) est une fiche, pas une modification : ni « Comparer »
+# ni la date de modification ne la comptent
+ORIGINE = re.compile(r"^\s*MODELS\[[^\]]+\]\.origine\s*=.*$\n?", re.M)
+
+
+def texte_modele(js):
+    return ORIGINE.sub('', strip(js)).strip()
 
 
 def ordre(build_py):
@@ -88,14 +97,14 @@ def versions(dossier):
         out = {}
         for f in sorted(glob.glob(os.path.join(ICI, 'modeles', dossier, '*.js'))):
             rel = os.path.relpath(f, RACINE).replace(os.sep, '/')
-            actuel = strip(lire(f)).strip()
+            actuel = texte_modele(lire(f))
             textes, commits = [], []
             for l in git('log', '--format=%H%x1f%cI%x1f%s', '--', rel).splitlines()[:40]:
                 q = l.split('\x1f')
                 if len(q) != 3:
                     continue
                 try:
-                    t = strip(git('show', q[0] + ':' + rel)).strip()
+                    t = texte_modele(git('show', q[0] + ':' + rel))
                 except Exception:
                     continue
                 if not textes and t == actuel:
@@ -115,6 +124,50 @@ def versions(dossier):
     except Exception as e:
         print('versions : historique indisponible (%s) ; « Comparer » fera sans' % e)
         return ''
+
+
+def date_git(rel, pareil):
+    # la date (auteur, ISO) du plus ancien commit de la dernière suite de commits où le fichier est tel qu'il est maintenant (pareil(commit)
+    # dit si le fichier de ce commit est le même) ; None si ce qu'il y a maintenant n'est pas encore dans un commit. La date d'auteur ne
+    # change pas avec « git commit --amend » : la page refabriquée après le commit reste la même.
+    d = None
+    for l in git('log', '--format=%H%x1f%aI', '--', rel).splitlines()[:60]:
+        q = l.split('\x1f')
+        if len(q) != 2:
+            continue
+        try:
+            if not pareil(q[0]):
+                break
+        except Exception:
+            break
+        d = q[1]
+    return d
+
+
+def dates():
+    # pour « Reprendre » de l'accueil (12-modifs.js) : quand chaque proposition de dessin/modeles/ a été créée ou changée par le Claude
+    # du dessinateur (m : « page|clé » → date ; les clés lues dans le fichier : MODELS['clé'] = …), et quand chaque dessin de dessin/images/
+    # a été envoyé (i : chemin → date). Les dates viennent de git ; sans historique git, rien (on n'invente pas de date).
+    out = {'m': {}, 'i': {}}
+    try:
+        for page, dossier in DOSSIER_PROPOS.items():
+            for f in sorted(glob.glob(os.path.join(ICI, 'modeles', dossier, '*.js'))):
+                rel = os.path.relpath(f, RACINE).replace(os.sep, '/')
+                js = lire(f)
+                actuel = texte_modele(js)
+                d = date_git(rel, lambda c: texte_modele(git('show', c + ':' + rel)) == actuel)
+                if d:
+                    for k in sorted(set(re.findall(r"MODELS\[\s*['\"]([^'\"]+)['\"]\s*\]\s*=(?!=)", js))):
+                        out['m'][page + '|' + k] = d
+        for f in images():
+            rel = os.path.relpath(os.path.join(ICI, f), RACINE).replace(os.sep, '/')
+            blob = git('hash-object', os.path.join(ICI, f)).strip()
+            d = date_git(rel, lambda c: git('rev-parse', c + ':' + rel).strip() == blob)
+            if d:
+                out['i'][f] = d
+    except Exception as e:
+        print('dates : historique indisponible (%s) ; « Reprendre » fera sans' % e)
+    return out
 
 
 def scenes():
@@ -259,7 +312,7 @@ def main():
     assert tpl.count('/*@RETOUCHES@*/') == 1
     ret = retouches()
     tpl = tpl.replace('/*@RETOUCHES@*/', json.dumps(ret, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
-    for tag, val in (('/*@SCENES@*/', scenes()), ('/*@IMAGES@*/', images()), ('/*@VIGNETTES@*/', vignettes())):
+    for tag, val in (('/*@SCENES@*/', scenes()), ('/*@IMAGES@*/', images()), ('/*@VIGNETTES@*/', vignettes()), ('/*@DATES@*/', dates())):
         assert tpl.count(tag) == 1, tag
         tpl = tpl.replace(tag, json.dumps(val, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
     moteur = lire(os.path.join(A, 'gfx', 'three-lite.js'))

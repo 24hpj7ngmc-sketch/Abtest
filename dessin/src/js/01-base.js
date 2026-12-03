@@ -7,6 +7,9 @@ const RETOUCHES_DEPOT=/*@RETOUCHES@*/;
 const SCENES_DEPOT=/*@SCENES@*/;
 const IMAGES_DEPOT=/*@IMAGES@*/;
 const VERSIONS_GZ=/*@VERSIONS@*/;
+// quand le Claude du dessinateur a créé ou changé ses propositions (m : « page|clé » → date) et quand chaque dessin a été envoyé (i : chemin
+// → date), tiré de git par fabriquer.py (dates()) : pour « Reprendre » de l'accueil (12-modifs.js)
+const DATES_DEPOT=/*@DATES@*/;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};

@@ -338,15 +338,19 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #accueil .arep{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;padding-bottom:2px}
 #accueil .arep::-webkit-scrollbar{display:none}
 #accueil .acarte{flex:none;position:relative;width:168px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);overflow:hidden}
-#accueil .acarte.ouvert{border-color:rgba(91,124,250,.6);box-shadow:0 0 0 1px rgba(91,124,250,.25)}
 #accueil .acmain{position:relative;display:flex;flex-direction:column;gap:3px;width:100%;padding:6px 6px 10px;border-radius:0}
 #accueil .acmain .vigw{width:100%;height:auto;aspect-ratio:4/3;border-radius:8px;margin-bottom:5px}
 #accueil .acmain>b{font-size:14px;font-weight:600;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #accueil .acmeta{display:flex;align-items:center;gap:6px;min-width:0;min-height:22px;padding:0 4px;font-size:12px;color:var(--a-tx2)}
 #accueil .acmeta .ail{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#accueil .abadge{position:absolute;left:12px;top:12px;padding:2px 7px;border-radius:6px;background:rgba(91,124,250,.92);color:#fff;font-size:11px;font-weight:600;letter-spacing:.02em}
+#accueil .acmeta.acmod{flex-direction:column;align-items:flex-start;gap:1px;min-height:34px}
+#accueil .acmeta.acmod .ail{color:var(--a-tx);max-width:100%}
+#accueil .acmeta .aqd{color:var(--a-tx3)}
 #accueil .acarte .aopt{position:absolute;right:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff;border-radius:0 12px 0 12px}
 #accueil .acarte .aopt .ico{width:28px;height:28px;padding:5px;border-radius:8px;background:rgba(14,16,20,.72)}
+#accueil .arepvide{margin:0;padding:14px 4px;text-align:left}
+#accueil .vigw .avigic{position:absolute;inset:0;margin:auto;width:40%;height:40%;color:var(--a-tx3)}
+#mmcorps img.mmimage{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:10px;background:#15181d;margin-bottom:10px}
 /* la pastille d'un statut : un point de couleur et son nom */
 #accueil .apill{display:inline-flex;align-items:center;gap:6px;flex:none;height:22px;padding:0 8px 0 7px;border-radius:11px;font-size:12px;font-weight:550;line-height:1;white-space:nowrap;color:var(--a-tx);background:rgba(255,255,255,.05);border:1px solid var(--a-bd);background:color-mix(in srgb,var(--st) 13%,transparent);border-color:color-mix(in srgb,var(--st) 32%,transparent)}
 #accueil .apill i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--st)}
