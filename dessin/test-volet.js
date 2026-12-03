@@ -8,6 +8,11 @@
 //   dans le projet) ; le projet choisi ensuite ;
 // - ＋ Catégorie (nom et icône), Changer de catégorie… puis Catégorie d'origine ; Modifier : la poignée au doigt, renommer et changer
 //   l'icône, cacher, supprimer une catégorie créée (pas une du catalogue) ; gardé au rechargement ; un modèle avec « categorie » crée sa tuile ;
+// - étape 5 : on arrive sur « Tout » (les modèles des trois îles : les lots des autres îles se chargent ; catégories réunies par nom,
+//   nombres additionnés ; un modèle d'une autre île dans la vitrine ; ◀ ▶ d'une île à l'autre) ; chaque page du volet a 2 rangées de 4
+//   (au-delà : la page suivante ; un point par page) ; la liste ne bouge pas d'un pixel pendant le glissé ; « ＋ Nouveau modèle » : le nom
+//   obligatoire, un monde vierge (Retoucher, un cube, gardé au rechargement), une photo et un dessin de Planche (des fiches en attente),
+//   une fiche remplacée par le modèle qui porte son code (« fiche ») ;
 // - 44 px partout, rien qui dépasse, aucune erreur.
 // Appelé par dessin/test.js (SEUL=volet), qui compte les OK et les ratés.
 const { devices } = require('playwright');
@@ -73,6 +78,11 @@ module.exports = async function testVolet(chromium, args, note) {
           const r = e.getBoundingClientRect();
           if (!e.offsetParent || r.width === 0 || getComputedStyle(e).visibility === 'hidden') continue;
           if (r.right < 0 || r.left > innerWidth) continue;
+          // une autre page du volet (glissée sur le côté, cachée par le cadre du volet) n'est pas à l'écran
+          const pg = e.closest('.p3page[data-t]'),
+            rp = pg && pg.getBoundingClientRect(),
+            rv = pg && document.querySelector('#p3pages').getBoundingClientRect();
+          if (rp && (rp.left >= rv.right - 1 || rp.right <= rv.left + 1)) continue;
           const nom = e.id || e.getAttribute('aria-label') || e.className || e.textContent.slice(0, 16);
           if (r.height < 43.5 || r.width < 43.5) petits.push(nom + ' ' + Math.round(r.width) + '×' + Math.round(r.height));
           if (r.left < -1 || r.right > innerWidth + 1) dehors.push(nom);
@@ -95,8 +105,167 @@ module.exports = async function testVolet(chromium, args, note) {
         };
       });
 
+    // étape 5 : les pages du volet (catégories puis projets), et aller sur une page par son point
+    const pagesV = () => ev(() => window.VIS.page3.VOLET.pages.map(q => q.t));
+    const pageProjets = async () => (await pagesV()).indexOf('p');
+    const versProjets = async () => tape('.p3point[data-p="' + (await pageProjets()) + '"]', 900);
+    // la première ligne de la liste et la bande : leur place (rien ne doit bouger pendant un glissé du volet)
+    const placeListe = () =>
+      ev(() => {
+        const l = document.querySelector('#p3lignes .alig'),
+          b = document.querySelector('#p3bande');
+        return [l ? l.getBoundingClientRect().top : -1, b.getBoundingClientRect().top].map(x => Math.round(x * 10) / 10);
+      });
+    // un glissé du volet, mesuré au milieu du geste
+    const glisse = async (x0, y0, x1, y1, n = 12) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
+      let milieu = null;
+      for (let i = 1; i <= n; i++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + ((x1 - x0) * i) / n, y: y0 + ((y1 - y0) * i) / n }] });
+        await p.waitForTimeout(16);
+        if (i === n >> 1) milieu = await placeListe();
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await p.waitForTimeout(700);
+      return milieu;
+    };
+    const plein = profil === 'iPhone 13';
+
     await p.goto(base + 'index.html#m=hero.braise');
     await pret();
+
+    // ---------------------------------------------------------------- étape 5 : « Tout », les modèles des trois îles
+    await p.waitForFunction(() => ['toit.html', 'ile.html'].every(q => window.VIS.tout.LOT.etat[q] === 'pret'), null, { timeout: 30000 }).catch(() => null);
+    await p.waitForTimeout(400);
+    const tout = await ev(() => {
+      const V = window.VIS.page3,
+        C = V.categories(),
+        brut = {};
+      // les nombres du catalogue de chaque île (ses groupes, sans passer par les catégories de la page)
+      const compter = (pg, L) => {
+        for (const it of L) brut[pg + '|' + it.groupe] = (brut[pg + '|' + it.groupe] || 0) + 1;
+      };
+      compter('index.html', window.VIS.tous);
+      for (const pg in window.VIS.tout.LOT.items) compter(pg, window.VIS.tout.LOT.items[pg]);
+      const T = [...document.querySelectorAll('#p3tuiles .p3tuile[data-g]')];
+      return {
+        ctx: V.P3.ctx,
+        titre: document.querySelector('#p3vtitre').textContent,
+        lots: window.VIS.tout.LOT.etat,
+        brut,
+        tuiles: T.map(t => [t.querySelector('b').textContent, +t.querySelector('.p3n').textContent]),
+        nb: window.VIS.tout.nb(),
+        iles: ['index.html', 'toit.html', 'ile.html'].map(q => window.VIS.accueil.nb(q)),
+        ilesDe: C.filter(k => k.g !== '@recent').reduce((a, k) => (k.L.forEach(e => a.add(e.page || 'index.html')), a), new Set()).size,
+        it: window.VIS.etat.it.id
+      };
+    });
+    const nT = nom => (tout.tuiles.find(t => t[0] === nom) || [0, -1])[1];
+    const nB = re => Object.keys(tout.brut).filter(k => re.test(k.split('|')[1])).reduce((a, k) => a + tout.brut[k], 0);
+    verifie(
+      'en arrivant : le projet « Tout » ; les lots des deux autres îles chargés ; leurs modèles dans les catégories',
+      tout.ctx === 'tout' && /^Catégories · Tout$/i.test(tout.titre) && tout.lots['toit.html'] === 'pret' && tout.lots['ile.html'] === 'pret' && tout.ilesDe === 3,
+      JSON.stringify({ ctx: tout.ctx, titre: tout.titre, lots: tout.lots, ilesDe: tout.ilesDe })
+    );
+    verifie(
+      'Tout : les catégories réunies par nom, les nombres additionnés (Héros, Armes, Habitants, Décor) ; chaque modèle une fois',
+      nT('Héros') === nB(/^Héros/) &&
+        nT('Héros') === 18 &&
+        nT('Armes') === nB(/^Armes/) &&
+        nT('Habitants') === nB(/^Habitants/) &&
+        nT('Décor') === nB(/^Décors/) &&
+        tout.tuiles.filter(t => t[0] !== 'Récemment').reduce((a, t) => a + t[1], 0) === tout.nb &&
+        tout.nb === tout.iles.reduce((a, n) => a + n, 0),
+      JSON.stringify({ tuiles: tout.tuiles, nb: tout.nb, iles: tout.iles })
+    );
+    // le volet : chaque page a 2 rangées de 4 (des cases invisibles complètent) ; « ＋ Catégorie » au bout de la dernière page des
+    // catégories, « ＋ Nouvelle création » puis « Tout » en tête des projets ; un point par page
+    const pgs = await ev(() =>
+      [...document.querySelectorAll('#p3pages .p3page[data-t]')].map(pg => {
+        const r = pg.getBoundingClientRect(),
+          T = [...pg.children];
+        return {
+          t: pg.dataset.t,
+          h: Math.round(r.height),
+          n: T.length,
+          vus: T.filter(x => !x.classList.contains('p3case')).map(x => x.dataset.g || x.dataset.p || x.id),
+          rangs: [...new Set(T.map(x => Math.round(x.getBoundingClientRect().top - r.top)))].length,
+          tuile: T[0] && Math.round(T[0].getBoundingClientRect().height)
+        };
+      })
+    );
+    const points = await ev(() => document.querySelectorAll('.p3points .p3point').length);
+    const pc = pgs.filter(q => q.t === 'c'),
+      pp = pgs.filter(q => q.t === 'p');
+    verifie(
+      'le volet : 2 rangées de 4 sur chaque page, toutes de la même hauteur ; au-delà, une page de plus ; un point par page',
+      pgs.length >= 3 &&
+        pgs.every(q => q.n === 8 && q.rangs === 2 && q.h === pgs[0].h && q.tuile === pgs[0].tuile) &&
+        pc.length === Math.ceil((tout.tuiles.length + 1) / 8) &&
+        points === pgs.length &&
+        pc[pc.length - 1].vus[pc[pc.length - 1].vus.length - 1] === 'p3ajoutcat' &&
+        pp[0].vus.slice(0, 2).join() === 'p3nouvelle,tout',
+      JSON.stringify({ pgs, points })
+    );
+    // la tuile « Tout » : le nombre des trois îles, juste après « ＋ Nouvelle création » ; allumée
+    const tTout = await ev(() => {
+      const t = document.querySelector('#p3tout');
+      return t && { n: +t.querySelector('.p3n').textContent, on: t.classList.contains('actif'), b: t.querySelector('b').textContent };
+    });
+    verifie('la tuile « Tout » : allumée, avec le nombre de modèles des trois îles', tTout && tTout.on && tTout.b === 'Tout' && tTout.n === tout.nb, JSON.stringify(tTout));
+    // la liste ne bouge pas d'un pixel avant, pendant et après un glissé du volet
+    if (plein) {
+      await ev(() => (document.querySelector('#p3defile').scrollTop = 0));
+      const pv0 = await boite('#p3pages');
+      const yv = pv0.y + Math.min(60, pv0.h / 2);
+      const l0 = await placeListe();
+      const l1 = await glisse(pv0.x + pv0.w * 0.85, yv, pv0.x + pv0.w * 0.15, yv + 4);
+      const l2 = await placeListe();
+      const pg1 = await page();
+      await glisse(pv0.x + pv0.w * 0.15, yv, pv0.x + pv0.w * 0.85, yv + 4);
+      const l3 = await placeListe();
+      verifie(
+        'pendant un glissé du volet : la première ligne de la liste et la bande ne bougent pas (0 px), avant, pendant et après',
+        pg1.page === 1 && pg1.u === 1 && l0[0] > 0 && [l1, l2, l3].every(l => l && l[0] === l0[0] && l[1] === l0[1]),
+        JSON.stringify({ l0, l1, l2, l3, pg1 })
+      );
+      // un modèle d'une autre île dans la vitrine (sa ligne touchée) ; l'adresse le garde
+      await tape('.p3tuile[data-g="Héros"]', 300);
+      await tape('#p3lignes .alig[data-r="toit.html|hero.roc"] .amod', 900);
+      await p.waitForFunction(() => !window.VIS.rangement.CHG.it && window.VIS.info && window.VIS.etat.it.page === 'toit.html', null, { timeout: 30000 }).catch(() => null);
+      const ail = await ev(() => ({
+        it: window.VIS.etat.it.page + '|' + window.VIS.etat.it.id,
+        tris: window.VIS.info.tris,
+        err: window.VIS.info.erreur || '',
+        hash: location.hash,
+        ligne: (document.querySelector('#p3lignes .alig.courant') || {}).textContent || ''
+      }));
+      verifie(
+        'Tout : un modèle de Dernier Toit s’affiche dans la vitrine (« Héros · Dernier Toit ») ; l’adresse le garde',
+        ail.it === 'toit.html|hero.roc' && ail.tris > 100 && !ail.err && ail.hash.includes('m=toit.html%7Chero.roc') && /Héros · Dernier Toit/.test(ail.ligne),
+        JSON.stringify(ail)
+      );
+      // ◀ ▶ passent d'une île à l'autre, sans recharger
+      const L = await ev(() => window.VIS.page3.categories().find(k => k.g === 'Héros').L.map(e => (e.page || 'index.html') + '|' + e.id));
+      const i0 = L.indexOf('toit.html|hero.roc');
+      await tape('#suiv', 500);
+      await p.waitForFunction(() => !window.VIS.rangement.CHG.it && window.VIS.info, null, { timeout: 30000 });
+      const s1 = await ev(() => (window.VIS.etat.it.page || 'index.html') + '|' + window.VIS.etat.it.id + '|' + !window.VIS.info.erreur);
+      await tape('#prec', 500);
+      await tape('#prec', 500);
+      await p.waitForFunction(() => !window.VIS.rangement.CHG.it && window.VIS.info, null, { timeout: 30000 });
+      const s2 = await ev(() => (window.VIS.etat.it.page || 'index.html') + '|' + window.VIS.etat.it.id + '|' + !window.VIS.info.erreur);
+      verifie(
+        'Tout : ◀ ▶ passent d’une île à l’autre (Dernier Toit → L’Île des Cinq, ◀ ◀ → Île céleste), sans recharger la page',
+        s1 === L[i0 + 1] + '|true' && s2 === L[i0 - 1] + '|true' && L[i0 + 1].split('|')[0] !== 'toit.html' && L[i0 - 1].split('|')[0] !== 'toit.html' && p.url().includes('index.html'),
+        JSON.stringify({ s1, s2, L: L.slice(i0 - 1, i0 + 2) })
+      );
+      await ev(() => window.VIS.afficher('hero.braise', { recentrer: true }));
+      await p.waitForTimeout(300);
+    }
+    // cette île (sa tuile dans les projets) : le reste du test
+    await versProjets();
+    await tape('.p3prj[data-p="index.html"]', 900);
 
     // ---------------------------------------------------------------- page 1 : les catégories, Récemment d'abord, plus de Propositions
     const c1 = await ev(() => {
@@ -187,43 +356,50 @@ module.exports = async function testVolet(chromium, args, note) {
 
     // ---------------------------------------------------------------- glisser au doigt vers la page 2, et revenir
     await ev(() => (document.querySelector('#p3defile').scrollTop = 0));
-    const pv = await boite('#p3tuiles');
+    const pv = await boite('#p3pages');
     const yG = pv.y + Math.min(60, pv.h / 2);
     const avant = await page();
+    const PP = await pageProjets();
     await doigt(pv.x + pv.w * 0.85, yG, pv.x + pv.w * 0.15, yG + 4);
     const apres = await page();
     verifie(
-      'glisser vers la gauche : la page 2 « Projets », les points suivent, la liste ne défile pas',
-      avant.page === 0 && apres.page === 1 && apres.u === 1 && /^Projets$/i.test(apres.titre) && apres.point === '1' && apres.y === avant.y,
-      JSON.stringify({ avant, apres })
+      'glisser vers la gauche : la page suivante (les catégories qui débordent, puis « Projets »), les points suivent, la liste ne défile pas',
+      avant.page === 0 && apres.page === 1 && apres.u === 1 && (PP === 1 ? /^Projets$/i : /^Catégories/i).test(apres.titre) && apres.point === '1' && apres.y === avant.y,
+      JSON.stringify({ avant, apres, PP })
     );
-    const prj = await ev(() => [...document.querySelectorAll('#p3projets .p3tuile')].map(t => t.id || t.dataset.p));
+    await versProjets();
+    const prj = await ev(() => [...document.querySelectorAll('#p3projets .p3tuile')].map(t => t.dataset.p || t.id));
     verifie(
-      'page 2 : « ＋ Nouvelle création » d’abord, puis les trois îles (Île céleste allumée)',
+      'la page des projets : « ＋ Nouvelle création » d’abord, puis « Tout » et les trois îles (Île céleste allumée)',
       prj[0] === 'p3nouvelle' &&
-        prj.slice(1, 4).join() === 'index.html,ile.html,toit.html' &&
+        prj.slice(1, 5).join() === 'tout,index.html,ile.html,toit.html' &&
+        /^Projets$/i.test((await page()).titre) &&
         (await ev(() => document.querySelector('.p3prj[data-p="index.html"]').classList.contains('actif'))),
       JSON.stringify(prj)
     );
     m = await mesure('#p3 button');
     verifie('page 2 : 44 px au moins, rien ne dépasse', !m.petits.length && !m.dehors.length, JSON.stringify(m));
-    const pv2 = await boite('#p3projets');
+    const pv2 = await boite('#p3pages');
     // un doigt qui monte sur le volet fait défiler la liste, pas le volet
     const y0 = (await page()).y;
     await doigt(pv2.x + pv2.w / 2, pv2.y + pv2.h - 10, pv2.x + pv2.w / 2 + 3, pv2.y + pv2.h - 130);
     const haut = await page();
-    verifie('un doigt qui monte sur le volet fait défiler la liste, pas le volet', haut.page === 1 && haut.u === 1 && haut.y > y0, JSON.stringify({ y0, haut }));
+    verifie('un doigt qui monte sur le volet fait défiler la liste, pas le volet', haut.page === PP && haut.u === PP && haut.y > y0, JSON.stringify({ y0, haut }));
     await ev(() => (document.querySelector('#p3defile').scrollTop = 0));
     await p.waitForTimeout(200);
-    const pv3 = await boite('#p3projets');
+    const pv3 = await boite('#p3pages');
     await doigt(pv3.x + pv3.w * 0.15, pv3.y + 40, pv3.x + pv3.w * 0.85, pv3.y + 44);
     const retour = await page();
-    verifie('glisser vers la droite : retour à la page 1', retour.page === 0 && retour.u === 0 && retour.point === '0' && /^Catégories/i.test(retour.titre), JSON.stringify(retour));
+    verifie(
+      'glisser vers la droite : retour à la page d’avant (les catégories)',
+      retour.page === PP - 1 && retour.u === PP - 1 && retour.point === String(PP - 1) && /^Catégories/i.test(retour.titre),
+      JSON.stringify(retour)
+    );
     // toucher un point mène à sa page
-    await tape('.p3point[data-p="1"]', 900);
+    await versProjets();
     const parPoint = await page();
     await tape('.p3point[data-p="0"]', 900);
-    verifie('toucher un point mène à sa page', parPoint.page === 1 && parPoint.u === 1 && (await page()).u === 0, JSON.stringify(parPoint));
+    verifie('toucher un point mène à sa page', parPoint.page === PP && parPoint.u === PP && (await page()).u === 0, JSON.stringify(parPoint));
 
     // ---------------------------------------------------------------- un projet : ses catégories ; puis cette île
     const pid = await ev(() => {
@@ -233,7 +409,7 @@ module.exports = async function testVolet(chromium, args, note) {
       window.VIS.page3.rafraichir();
       return pr.id;
     });
-    await tape('.p3point[data-p="1"]', 900);
+    await versProjets();
     await tape('.p3prj[data-p="p:' + pid + '"]', 900);
     const dansPrj = await ev(() => ({
       ctx: window.VIS.page3.P3.ctx,
@@ -251,13 +427,13 @@ module.exports = async function testVolet(chromium, args, note) {
         ['nat.pin1', 'nat.souche', 'hero.roc'].includes(dansPrj.it),
       JSON.stringify(dansPrj)
     );
-    await tape('.p3point[data-p="1"]', 900);
+    await versProjets();
     await tape('.p3prj[data-p="index.html"]', 900);
     verifie('toucher cette île : retour à ses catégories', (await ev(() => window.VIS.page3.P3.ctx)) === '' && (await page()).page === 0);
 
     // ---------------------------------------------------------------- Nouvelle création : le nom obligatoire, puis les trois façons
     const nbP = () => ev(() => window.VIS.rangement.RG.projets.length);
-    await tape('.p3point[data-p="1"]', 900);
+    await versProjets();
     await tape('#p3nouvelle', 400);
     const feuille = await ev(() => ({
       titre: document.querySelector('#mment b').textContent,
@@ -312,7 +488,7 @@ module.exports = async function testVolet(chromium, args, note) {
       JSON.stringify(vide)
     );
     // Envoyer un croquis : le projet, puis la page d'envoi (un nouvel onglet)
-    await tape('.p3point[data-p="1"]', 900);
+    await versProjets();
     await tape('#p3nouvelle', 400);
     await p.locator('#mmnom').fill('Croquis test');
     const [onglet] = await Promise.all([ctx.waitForEvent('page', { timeout: 8000 }).catch(() => null), p.locator('#mmnvcroquis').tap()]);
@@ -330,7 +506,7 @@ module.exports = async function testVolet(chromium, args, note) {
       url
     );
     // Dessiner en 2D : le projet, puis Planche sur un dessin neuf, déjà rangé dans ce projet
-    await tape('.p3point[data-p="1"]', 900);
+    await versProjets();
     await tape('#p3nouvelle', 400);
     await p.locator('#mmnom').fill('Dessin test');
     await Promise.all([p.waitForURL(/planche\.html/, { timeout: 15000 }).catch(() => null), p.locator('#mmnv2d').tap()]);
@@ -355,7 +531,7 @@ module.exports = async function testVolet(chromium, args, note) {
         rangé.ctx,
       JSON.stringify({ pl: pl && pl.dessin, urlPl, rangé })
     );
-    await tape('.p3point[data-p="1"]', 900);
+    await versProjets();
     await tape('.p3prj[data-p="index.html"]', 900);
 
     // ---------------------------------------------------------------- ＋ Catégorie : nom (obligatoire) et icône
@@ -496,15 +672,156 @@ module.exports = async function testVolet(chromium, args, note) {
       JSON.stringify(champ)
     );
 
+    // ---------------------------------------------------------------- étape 5 : « ＋ Nouveau modèle » (trois façons de commencer)
+    if (plein) {
+      await ev(() => (document.querySelector('#p3defile').scrollTop = 0));
+      await tape('#p3nouv', 500);
+      const fn = await ev(() => ({
+        titre: document.querySelector('#mment b').textContent,
+        choix: [...document.querySelectorAll('#mmcorps .mmsel')].map(l => l.firstChild.textContent + l.querySelector('.mmval').textContent),
+        clavier: document.activeElement && document.activeElement.id === 'mmnom',
+        lignes: [...document.querySelectorAll('#mmcorps .mmgros')].map(x => x.id),
+        petits: [...document.querySelectorAll('#mmcorps .mmpetit')].map(x => x.id),
+        capture: document.querySelector('#mmnpprendref').getAttribute('capture'),
+        accept: document.querySelector('#mmnpgalerief').accept
+      }));
+      m = await mesure('#mmenu button,#mmenu input,#mmenu select,#mmenu label');
+      verifie(
+        '« ＋ Nouveau modèle » : le titre, « Projet : Île céleste · Catégorie : … », le nom (clavier ouvert), les trois façons, Prendre et Galerie ; 44 px',
+        fn.titre === 'Nouveau modèle' &&
+          fn.choix[0] === 'Projet : Île céleste' &&
+          /^Catégorie : .+/.test(fn.choix[1]) &&
+          fn.clavier &&
+          fn.lignes.join() === 'mmnvierge,mmnphoto,mmndessin' &&
+          fn.petits.join() === 'mmnpprendre,mmnpgalerie' &&
+          fn.capture === 'environment' &&
+          fn.accept === 'image/*' &&
+          !m.petits.length &&
+          !m.dehors.length,
+        JSON.stringify({ fn, m })
+      );
+      // Monde 3D vierge : le nom obligatoire ; l'éditeur s'ouvre dans Retoucher, sur un modèle vide ; un cube ; gardé au rechargement
+      const nbV = () => ev(() => window.VIS.nouveau.VIERGES.length);
+      const v0 = await nbV();
+      await tape('#mmnvierge', 300);
+      const sansNomV = (await vu('#mmenu')) && /nom/.test(await p.locator('#mmerreur').textContent()) && (await nbV()) === v0;
+      await p.locator('#mmnom').fill('Chevalier test');
+      await tape('#mmnvierge', 1500);
+      const vg = await ev(() => ({
+        it: window.VIS.etat.it.id,
+        n: window.VIS.etat.it.n,
+        vierge: !!window.VIS.etat.it.vierge,
+        r: window.VIS.retouche.etat().on,
+        nb: window.VIS.nouveau.VIERGES.length
+      }));
+      await tape('#edforme', 300);
+      await tape('#edscorps button:has-text("Cube")', 500);
+      await tape('#edfini', 800);
+      const tris1 = await ev(() => window.VIS.info && window.VIS.info.tris);
+      await p.waitForTimeout(1500);
+      await p.reload();
+      await pret();
+      const vg2 = await ev(() => ({ it: window.VIS.etat.it.id, tris: window.VIS.info && window.VIS.info.tris, ret: window.VIS.info && window.VIS.info.retouche }));
+      await ev(() => document.body.classList.contains('editeur') && document.querySelector('#v3termine').click());
+      await p.waitForTimeout(500);
+      const lv = await ev(r => (document.querySelector('#p3lignes .alig[data-r="' + r + '"]') || {}).textContent || '', 'index.html|' + vg.it);
+      verifie(
+        'Monde 3D vierge : le nom obligatoire ; Retoucher s’ouvre sur un modèle vide ; un cube ajouté, gardé au rechargement ; sa ligne « Dans l’appli », Idée',
+        sansNomV &&
+          /^v\./.test(vg.it) &&
+          vg.vierge &&
+          vg.r &&
+          vg.n === 'Chevalier test' &&
+          vg.nb === v0 + 1 &&
+          tris1 >= 12 &&
+          vg2.it === vg.it &&
+          vg2.tris === tris1 &&
+          vg2.ret === 'local' &&
+          /Chevalier test/.test(lv) &&
+          /Dans l’appli/.test(lv) &&
+          /Idée/.test(lv),
+        JSON.stringify({ sansNomV, vg, tris1, vg2, lv })
+      );
+      // Partir d'une photo (la galerie ; un fichier d'essai) : une fiche en attente, sa vignette, son code
+      await tape('#p3nouv', 400);
+      await p.locator('#mmnom').fill('Photo test');
+      await p.setInputFiles('#mmnpgalerief', {
+        name: 'photo.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAIAAABxZ0isAAAAFElEQVR4nGM8UWHDgA0wYRWlkwQA4FYBiDe1dsgAAAAASUVORK5CYII=', 'base64')
+      });
+      await p.waitForTimeout(1200);
+      const fp = await ev(() => ({
+        titre: document.querySelector('#mment b').textContent,
+        code: (document.querySelector('#mmfcode b') || {}).textContent || '',
+        actions: ['#mmfrouvrir', '#mmfenvoyer', '#mmfcode'].every(s => document.querySelector(s)),
+        f: window.VIS.nouveau.FICHES.map(f => [f.code, f.de, !!f.vig])
+      }));
+      await tape('#mmferme', 300);
+      const itAvant = await ev(() => window.VIS.etat.it.id);
+      const lp = await ev(c => (document.querySelector('#p3lignes .alig[data-r="f:' + c + '"]') || {}).textContent || '', fp.code);
+      await tape('#p3lignes .alig[data-r="f:' + fp.code + '"] .amod', 500);
+      const ouverte = await ev(() => !document.querySelector('#mmenu').hidden && document.querySelector('#mment b').textContent);
+      await tape('#mmferme', 300);
+      verifie(
+        'Partir d’une photo : une fiche en attente (vignette, « En attente de la 3D », À la main, Idée, son code) ; la toucher ouvre sa fiche, rien dans la vitrine',
+        fp.titre === 'Photo test' &&
+          /^F[A-Z0-9]{5}$/.test(fp.code) &&
+          fp.actions &&
+          fp.f.some(f => f[0] === fp.code && f[1] === 'photo' && f[2]) &&
+          /Photo test/.test(lp) &&
+          /En attente de la 3D/.test(lp) &&
+          /À la main/.test(lp) &&
+          /Idée/.test(lp) &&
+          ouverte === 'Photo test' &&
+          (await ev(() => window.VIS.etat.it.id)) === itAvant,
+        JSON.stringify({ fp, lp, ouverte })
+      );
+      // Importer un dessin 2D : la galerie de Planche, puis une fiche liée au dessin choisi
+      await tape('#p3nouv', 400);
+      await p.locator('#mmnom').fill('Golem test');
+      await tape('#mmndessin', 1500);
+      await p.waitForSelector('#mmcorps .mmdessin', { timeout: 10000 }).catch(() => null);
+      const idD = pl && pl.dessin && pl.dessin.id;
+      await tape('#mmcorps .mmdessin[data-d="' + idD + '"]', 800);
+      const fd = await ev(() => {
+        const f = window.VIS.nouveau.FICHES[window.VIS.nouveau.FICHES.length - 1];
+        return { nom: f.nom, de: f.de, d: f.d, titre: document.querySelector('#mment b').textContent };
+      });
+      await tape('#mmferme', 300);
+      verifie(
+        'Importer un dessin 2D : la galerie de Planche ; le dessin choisi donne une fiche liée',
+        fd.nom === 'Golem test' && fd.de === 'dessin' && fd.d === idD && fd.titre === 'Golem test',
+        JSON.stringify({ fd, idD })
+      );
+      // le modèle 3D fait par son Claude porte « fiche: '<code>' » : la fiche est remplacée par le modèle
+      const rempl = await ev(c => {
+        MODELS['inspi.raie'].fiche = c;
+        const n = window.VIS.nouveau.remplacer();
+        window.VIS.page3.rafraichir();
+        return {
+          n,
+          reste: window.VIS.nouveau.FICHES.map(f => f.code),
+          ligne: !!document.querySelector('#p3lignes .alig[data-r="f:' + c + '"]'),
+          stock: localStorage.getItem('atelier.fiches') || ''
+        };
+      }, fp.code);
+      verifie(
+        'un modèle avec « fiche: \'<code>\' » remplace la fiche en attente',
+        rempl.n === 1 && !rempl.reste.includes(fp.code) && !rempl.ligne && !rempl.stock.includes(fp.code),
+        JSON.stringify(rempl)
+      );
+    }
+
     // ---------------------------------------------------------------- en paysage : la vitrine à gauche, le volet et la liste à droite
     if (paysage) {
       const cv = await boite('#cv'),
         vl = await boite('#p3volet');
-      verifie('en paysage : la vitrine à gauche (la moitié), le volet à droite', cv.x === 0 && Math.abs(cv.w - p.viewportSize().width / 2) <= 2 && vl.x >= cv.d, JSON.stringify({ cv, vl }));
+      verifie('en paysage : la vitrine à gauche (45 % de la largeur), le volet à droite', cv.x === 0 && Math.abs(cv.w - p.viewportSize().width * 0.45) <= 3 && vl.x >= cv.d, JSON.stringify({ cv, vl }));
     }
 
     // ---------------------------------------------------------------- une autre île : sa page 3D, volet en page 1
-    await tape('.p3point[data-p="1"]', 900);
+    await versProjets();
     await Promise.all([p.waitForURL(/toit\.html/, { timeout: 15000 }).catch(() => null), p.locator('.p3prj[data-p="toit.html"]').tap()]);
     await pret();
     const toit = await ev(() => ({

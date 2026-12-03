@@ -157,21 +157,52 @@ module.exports = async function testPage3d(chromium, args, note) {
     if (paysage) verifie("en paysage, l'en-tête tient sur une ligne", entete3.h <= 70, String(entete3.h));
 
     // ---------------------------------------------------------------- la vue : sa place, sa taille, ce qui est dessus
+    // étape 5 : on arrive sur « Tout » (les modèles des trois îles)
+    verifie(
+      'en arrivant sur la page 3D : le projet « Tout »',
+      (await ev(() => window.VIS.page3.P3.ctx)) === 'tout' && /^Catégories · Tout/i.test(await ev(() => document.querySelector('#p3vtitre').textContent)),
+      await ev(() => window.VIS.page3.P3.ctx + ' · ' + document.querySelector('#p3vtitre').textContent)
+    );
     const vp = p.viewportSize();
     const cv = await boite('#cv'),
       haut = await boite('#ahaut'),
+      nouv = await boite('#p3nouv'),
+      volet = await boite('#p3volet'),
       liste = await boite('#p3');
+    // étape 5 : « ＋ Nouveau modèle » (bleu, 44 px, toute la largeur) sous l'en-tête, 10 px au-dessus de la vitrine, jamais dessus
+    const bleu = await ev(() => {
+      const b = document.querySelector('#p3nouv'),
+        st = getComputedStyle(b);
+      return { bg: st.backgroundColor, tx: b.textContent, ico: !!b.querySelector('.ico') };
+    });
+    verifie(
+      '« ＋ Nouveau modèle » : bouton bleu plein, icône + texte, 44 px de haut, sous l’en-tête',
+      bleu.bg === 'rgb(91, 124, 250)' && bleu.tx === 'Nouveau modèle' && bleu.ico && Math.abs(nouv.h - 44) <= 0.5 && Math.abs(nouv.y - haut.b) <= 1 && nouv.b + 9 <= cv.y,
+      JSON.stringify({ bleu, nouv, haut, cv })
+    );
     if (paysage)
       verifie(
-        'en paysage : la vue à gauche (la moitié de la largeur), la liste à droite',
-        cv.x === 0 && Math.abs(cv.w - vp.width / 2) <= 2 && Math.abs(cv.y - haut.b) <= 1 && liste.x >= cv.d,
-        JSON.stringify({ cv, liste })
+        'en paysage : le bouton en haut de la colonne de gauche, la vue dessous (45 % de la largeur), le volet et la liste à droite',
+        Math.abs(nouv.x - 16) <= 1 &&
+          nouv.d <= cv.d &&
+          Math.abs(cv.y - nouv.b - 10) <= 1 &&
+          cv.x === 0 &&
+          Math.abs(cv.w - vp.width * 0.45) <= 3 &&
+          liste.x >= cv.d &&
+          volet.x >= cv.d,
+        JSON.stringify({ nouv, cv, liste })
       );
     else
       verifie(
-        'en portrait : la vue sous l’en-tête, 190 px de haut, la liste dessous',
-        cv.x === 0 && cv.w === vp.width && Math.abs(cv.y - haut.b) <= 1 && Math.abs(cv.h - 190) <= 2 && liste.y >= cv.b,
-        JSON.stringify({ cv, liste })
+        'en portrait : le bouton sur toute la largeur (16 px de marge), la vue 10 px dessous, 130 px de haut, le volet dessous',
+        Math.abs(nouv.x - 16) <= 1 &&
+          Math.abs(nouv.d - (vp.width - 16)) <= 1 &&
+          cv.x === 0 &&
+          cv.w === vp.width &&
+          Math.abs(cv.y - nouv.b - 10) <= 1 &&
+          Math.abs(cv.h - 130) <= 2 &&
+          volet.y >= cv.b,
+        JSON.stringify({ nouv, cv, volet })
       );
     const sur = await ev(() => ({
       sur: document.querySelector('#v3sur').textContent,
@@ -356,12 +387,38 @@ module.exports = async function testPage3d(chromium, args, note) {
     const dy = Math.min(200, zd.h * 0.6);
     await doigt(zd.x + zd.w / 2, zd.y + zd.h / 2 + dy / 2, zd.x + zd.w / 2, zd.y + zd.h / 2 - dy / 2);
     let df = await defil();
-    const cv1 = await boite('#cv');
+    const cv1 = await boite('#cv'),
+      nouv1 = await boite('#p3nouv');
+    // en portrait (étape 5), le bouton + sort par le haut et la vitrine se colle sous l'en-tête, entière ; en paysage, elle ne bouge pas
     verifie(
-      'la liste défile sous le doigt ; la vue et la page restent en place',
-      df.liste > 20 && df.page === 0 && JSON.stringify(cv0) === JSON.stringify(cv1),
-      JSON.stringify({ df, cv0, cv1 })
+      paysage
+        ? 'la liste défile sous le doigt ; la vue, le bouton et la page restent en place'
+        : 'la liste défile sous le doigt ; le bouton + sort par le haut, la vue se colle sous l’en-tête, entière ; la page reste en place',
+      df.liste > 20 &&
+        df.page === 0 &&
+        (paysage
+          ? JSON.stringify(cv0) === JSON.stringify(cv1) && JSON.stringify(nouv1) === JSON.stringify(nouv)
+          : Math.abs(cv1.y - haut.b) <= 1 && cv1.h === cv0.h && cv1.w === cv0.w && nouv1.b <= haut.b + 1),
+      JSON.stringify({ df, cv0, cv1, nouv1 })
     );
+    if (!paysage) {
+      // jusqu'au bas de la liste, la vitrine reste collée, entière ; tout en haut, le bouton revient au-dessus d'elle
+      await ev(() => {
+        const d = document.querySelector('#p3defile');
+        d.scrollTop = d.scrollHeight;
+      });
+      await p.waitForTimeout(200);
+      const cvBas = await boite('#cv');
+      await ev(() => (document.querySelector('#p3defile').scrollTop = 0));
+      await p.waitForTimeout(200);
+      const nouvHaut = await boite('#p3nouv'),
+        cvHaut = await boite('#cv');
+      verifie(
+        'au bas de la liste, la vitrine est toujours collée sous l’en-tête ; remontée tout en haut, le bouton + réapparaît au-dessus',
+        Math.abs(cvBas.y - haut.b) <= 1 && cvBas.h === cv0.h && JSON.stringify(nouvHaut) === JSON.stringify(nouv) && JSON.stringify(cvHaut) === JSON.stringify(cv0),
+        JSON.stringify({ cvBas, nouvHaut, cvHaut })
+      );
+    }
 
     // ---------------------------------------------------------------- la bande collée sous la vue, et la remontée
     await ev(() => {
@@ -370,12 +427,27 @@ module.exports = async function testPage3d(chromium, args, note) {
       d.scrollTop = Math.min(d.scrollHeight - d.clientHeight, t.offsetTop + t.offsetHeight + 120);
     });
     await p.waitForTimeout(200);
-    const colle = await ev(() => {
+    // la bande : collée sous la vitrine (en paysage : en haut de la liste) ; si la ligne du modèle n'est pas à l'écran, son nom en petit
+    const colle = await ev(paysage => {
       const b = document.querySelector('#p3bande'),
-        d = document.querySelector('#p3defile').getBoundingClientRect();
-      return { colle: b.classList.contains('colle'), haut: Math.round(b.getBoundingClientRect().top - d.top) };
-    });
-    verifie('le volet sorti : la bande reste collée sous la vue', colle.colle && Math.abs(colle.haut) <= 1, JSON.stringify(colle));
+        d = document.querySelector(paysage ? '#p3defile' : '#scene').getBoundingClientRect(),
+        n = document.querySelector('#p3bnom'),
+        l = document.querySelector('#p3lignes .alig.courant'),
+        rl = l && l.getBoundingClientRect(),
+        rb = b.getBoundingClientRect();
+      return {
+        colle: b.classList.contains('colle'),
+        haut: Math.round(rb.top - (paysage ? d.top : d.bottom)),
+        ligneVue: !!rl && rl.bottom > rb.bottom && rl.top < innerHeight,
+        nom: n && !n.hidden && n.offsetParent ? n.textContent : '',
+        n: window.VIS.etat.it.n
+      };
+    }, paysage);
+    verifie(
+      'le volet sorti : la bande reste collée sous la vue ; la ligne du modèle hors de l’écran : son nom dans la bande',
+      colle.colle && Math.abs(colle.haut) <= 1 && (colle.ligneVue ? !colle.nom : colle.nom === colle.n),
+      JSON.stringify(colle)
+    );
     await tape('#p3remonter', 900);
     df = await defil();
     verifie(
