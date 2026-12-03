@@ -1,7 +1,7 @@
 // La liste des modèles (plein écran, défile au doigt) et le passage au modèle précédent / suivant.
-// Rangement (11-ranger.js) : en haut, des filtres (Tout, ⭐ Favoris, 🕘 Récents, ✏️ Mes créations, statuts, 📁 dossiers, + Dossier),
+// Rangement (11-ranger.js) : en haut, des filtres (Tout, ⭐ Favoris, 🕘 Récents, ✏️ Mes créations, statuts, projets, + Projet),
 // et le bouton ▦ / ☰ (vignettes en grille, ou liste serrée). Chaque modèle a son bouton ⋯ (et l'appui long) pour ses options (11-options.js).
-// Les modèles supprimés par le dessinateur n'y sont plus. Un modèle rangé depuis une autre page (favori, dossier) s'ouvre sur sa page.
+// Les modèles supprimés par le dessinateur n'y sont plus. Un modèle rangé depuis une autre page (favori, projet) s'ouvre sur sa page.
 // LST.choisir : la liste sert à choisir un modèle (ajouter à une scène, 12-scenes.js) au lieu de l'ouvrir.
 // vueA : l'affichage de la liste « Mes modèles » de l'accueil (13-accueil-liste.js), en liste au départ
 const LST = { filtre: 'tout', vue: 'grille', vueA: 'liste', choisir: null };
@@ -9,6 +9,8 @@ try {
   Object.assign(LST, JSON.parse(localStorage.getItem('atelier.liste') || '{}'));
 } catch (_) {}
 LST.choisir = null;
+// un filtre « dossier » d'avant le 03/12 : le dossier est devenu un projet (« d:d3 » → « p:p3 », 11-ranger.js)
+if (/^d:d/.test(LST.filtre)) LST.filtre = 'p:p' + LST.filtre.slice(3);
 function sauverLST() {
   try {
     localStorage.setItem('atelier.liste', JSON.stringify({ filtre: LST.filtre, vue: LST.vue, vueA: LST.vueA }));
@@ -124,7 +126,7 @@ function filtres() {
     const n = Object.values(RG.statut).filter(v => v === s).length;
     if (n) L.push(['s:' + s, nom + ' ' + n]);
   }
-  for (const d of RG.dossiers) L.push(['d:' + d.id, d.ic + ' ' + d.nom + ' ' + d.m.length]);
+  for (const p of RG.projets) L.push(['p:' + p.id, p.nom + ' ' + p.m.filter(r => r.includes('|')).length]);
   return L;
 }
 function remplirFiltres() {
@@ -139,13 +141,13 @@ function remplirFiltres() {
       remplirListe($('#chercher').value);
     });
     b.dataset.f = id;
-    if (id.startsWith('d:')) appuiLong(b, () => optionsDossier(dossierDe(id.slice(2))));
+    if (id.startsWith('p:')) appuiLong(b, () => optionsProjet(projetDe(id.slice(2))));
     f.appendChild(b);
   }
   const plus = bouton(
-    '＋ Dossier',
+    '＋ Projet',
     false,
-    () => creerDossierPuis(d => ((LST.filtre = 'd:' + d.id), sauverLST(), remplirListe(''))),
+    () => creerProjetPuis(p => ((LST.filtre = 'p:' + p.id), sauverLST(), remplirListe(''))),
     'ajout'
   );
   if (!LST.choisir) f.appendChild(plus);
@@ -223,17 +225,18 @@ function remplirListe(q) {
         .filter(r => RG.statut[r] === f.slice(2))
         .map(deRef)
     );
-  } else if (f.startsWith('d:')) {
-    const d = dossierDe(f.slice(2));
-    if (d) {
+  } else if (f.startsWith('p:')) {
+    // un projet : ses modèles (de toutes les îles ; ses dessins et ses scènes sont dans la liste du projet, sur l'accueil)
+    const p = projetDe(f.slice(2));
+    if (p) {
       const t = cree('div', 'dtete');
-      t.appendChild(cree('b', '', d.ic + ' ' + d.nom));
-      if (!LST.choisir) t.appendChild(bouton('⋯ Dossier', false, () => optionsDossier(d)));
+      t.appendChild(cree('b', '', p.nom));
+      if (!LST.choisir) t.appendChild(bouton('⋯ Projet', false, () => optionsProjet(p)));
       c.appendChild(t);
       bloc(
-        'Dans ce dossier',
-        d.m.map(deRef),
-        q ? '' : 'Ce dossier est vide. Touche ⋯ à côté d’un modèle, puis « Ranger dans un dossier ».'
+        'Dans ce projet',
+        p.m.filter(r => r.includes('|')).map(deRef),
+        q ? '' : 'Pas encore de modèle dans ce projet. Touche ⋯ à côté d’un modèle, puis « Ajouter au projet… ».'
       );
     }
   }

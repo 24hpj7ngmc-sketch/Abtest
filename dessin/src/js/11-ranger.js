@@ -1,5 +1,5 @@
 // Le rangement des modèles (demandé par le dessinateur le 02/12 : « un système plus poussé d'organisation, intuitif ») :
-// ⭐ favoris, 📁 dossiers (un modèle peut être dans plusieurs, avec une icône), statut de travail (idée, en cours, à retoucher,
+// ⭐ favoris, projets (un modèle peut être dans plusieurs ; avant le 03/12 : des dossiers), statut de travail (idée, en cours, à retoucher,
 // validé), modèles récents, et les vignettes : une petite image de chaque modèle, prise la première fois qu'il s'affiche.
 // Tout reste sur ce téléphone (localStorage « atelier.rangement » et « atelier.vignettes ») et vaut pour les trois pages :
 // un modèle s'y note « page|clé » (ex. « toit.html|hero.roc ») ; un modèle d'une autre page s'ouvre sur sa page.
@@ -63,45 +63,52 @@ function noterRecent(it) {
   retenirNom(it);
   sauverRG();
 }
-// les dossiers : { id, nom, ic (une icône), m: [références] }
-const ICONES_DOSSIER = [
-  '📁',
-  '🐉',
-  '🦈',
-  '🐢',
-  '⚡',
-  '🔥',
-  '💧',
-  '🌿',
-  '🪨',
-  '🌬️',
-  '🏰',
-  '⚔️',
-  '🧙',
-  '🌲',
-  '⭐',
-  '🎨',
-  '🧪',
-  '🎬'
+// les projets (03/12, demandé par Frédéric : « possibilité de rajouter des projets ») : { id, nom, coul (0 à 5, COULEURS_PROJET),
+// m: [références] }. Une référence : « page|clé » pour un modèle de n'importe quelle île, « d:<id> » pour un dessin de Planche, « s:<id> »
+// pour une scène. Comme le reste du rangement, ils restent sur ce téléphone (pas encore partagés entre téléphones).
+// Les dossiers d'avant (RG.dossiers : { id, nom, ic, m }) deviennent des projets, une seule fois : mêmes noms, même contenu, « d3 »
+// devient « p3 » ; RG.dossiers reste tel quel dans « atelier.rangement » (rien n'est jeté) mais ne sert plus.
+const COULEURS_PROJET = [
+  ['Bleu', '#7b8fd6'],
+  ['Sauge', '#6fa58c'],
+  ['Ocre', '#c4a05a'],
+  ['Brique', '#c7776a'],
+  ['Prune', '#a27aa8'],
+  ['Acier', '#7d8a99']
 ];
-function nouveauDossier(nom, ic) {
-  let n = 1;
-  while (RG.dossiers.some(d => d.id === 'd' + n)) n++;
-  const d = { id: 'd' + n, nom: nom || 'Dossier ' + n, ic: ic || '📁', m: [] };
-  RG.dossiers.push(d);
-  sauverRG();
-  return d;
-}
-const dossierDe = id => RG.dossiers.find(d => d.id === id);
-const dansDossier = (d, it) => d.m.includes(refM(it));
-function basculerDossier(d, it) {
-  const r = refM(it),
-    i = d.m.indexOf(r);
-  if (i >= 0) d.m.splice(i, 1);
-  else {
-    d.m.push(r);
-    retenirNom(it);
+if (!Array.isArray(RG.projets)) {
+  RG.projets = [];
+  for (const d of RG.dossiers || []) {
+    let id = 'p' + String(d.id || '').replace(/^d/, '');
+    for (let n = 1; id === 'p' || RG.projets.some(p => p.id === id); n++) id = 'p' + n;
+    RG.projets.push({ id, nom: String(d.nom || 'Projet'), coul: RG.projets.length % 6, m: (d.m || []).slice() });
   }
+  sauverRG();
+}
+const projetDe = id => RG.projets.find(p => p.id === id) || null;
+const couleurProjet = p => (COULEURS_PROJET[p ? p.coul : 0] || COULEURS_PROJET[0])[1];
+function nouveauProjet(nom, coul) {
+  let n = 1;
+  while (RG.projets.some(p => p.id === 'p' + n)) n++;
+  const p = { id: 'p' + n, nom: nom || 'Projet ' + n, coul: Math.max(0, Math.min(5, coul | 0)), m: [] };
+  RG.projets.push(p);
+  sauverRG();
+  return p;
+}
+// mettre une chose dans un projet, ou l'en retirer (nom : gardé pour la montrer depuis une autre île) ; vrai si elle y est maintenant
+function basculerProjet(p, r, nom) {
+  const i = p.m.indexOf(r);
+  if (i >= 0) p.m.splice(i, 1);
+  else {
+    p.m.push(r);
+    if (nom) RG.noms[r] = nom;
+  }
+  sauverRG();
+  return i < 0;
+}
+// supprimer un projet : ce qu'il contient n'est pas supprimé
+function supprimerProjet(p) {
+  RG.projets = RG.projets.filter(x => x !== p);
   sauverRG();
 }
 

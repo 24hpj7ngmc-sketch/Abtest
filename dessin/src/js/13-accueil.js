@@ -5,7 +5,8 @@
 //   de menu), le bouton Réglages ; puis trois segments : Accueil, 3D (#aferme : ferme l'accueil, la vue 3D du modèle en cours), 2D (Planche).
 // - La page d'accueil (#acorps) : la recherche (ouvre la liste, clavier ouvert), Nouveau (Dessin 2D, Scène 3D, Modèle 3D) et Importer
 //   (la page d'envoi, LIEN_DESSIN), Reprendre (ce qui a été modifié, 8 au plus : 12-modifs.js), Projets (les trois îles), Collections
-//   (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude, ses dossiers, Nouveau dossier). En paysage : sur deux colonnes.
+//   (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude), Projets (les trois îles, ses projets, Nouveau projet).
+//   En paysage : sur deux colonnes.
 // - Les autres pages, chacune avec « ‹ Accueil » en haut à gauche : la liste « Mes modèles » (#apm, 13-accueil-liste.js), les scènes
 //   (#aps), les réglages (#apr), les Suggestions de Claude (#apg : INSPIRATION, les visuels faits par son Claude), « Modifiés » (#apmo,
 //   tout ce qui a été modifié : 12-modifs.js).
@@ -84,7 +85,7 @@ function remplirAccueil() {
   else if (ACC.page === 'modifs') remplirModifsAcc();
   else remplirSuggestions();
 }
-// après un changement (favori, statut, dossier, nom, suppression) : la page ouverte se refait, au même endroit
+// après un changement (favori, statut, projet, nom, suppression) : la page ouverte se refait, au même endroit
 function rafraichirAcc() {
   if (!accOuvert()) return;
   const c = $(PAGES_ACC[ACC.page]),
@@ -313,7 +314,7 @@ function remplirMaison() {
     for (const o of L) rep.appendChild(carteModif(o));
     g.appendChild(rep);
   }
-  // 4. Projets : les trois îles (chaque île est une page à part)
+  // 4. Projets : les trois îles (chaque île est une page à part), puis ses projets (11-ranger.js) et « Nouveau projet »
   sectionAcc(d, 'Projets');
   const pj = cree('div', 'agroupe');
   pj.id = 'aprojets';
@@ -330,8 +331,31 @@ function remplirMaison() {
     b.dataset.p = p;
     pj.appendChild(b);
   }
+  for (const p of RG.projets) {
+    const t = cree('span', 'atuile aprj');
+    t.style.setProperty('--pc', couleurProjet(p));
+    t.appendChild(ico('dossier'));
+    const n = p.m.length;
+    const b = ligneAcc({
+      tuile: t,
+      titre: p.nom,
+      n: n + ' élément' + (n > 1 ? 's' : ''),
+      fn: () => ouvrirListeAcc('p:' + p.id),
+      long: () => optionsProjet(p)
+    });
+    b.dataset.p = 'p:' + p.id;
+    pj.appendChild(b);
+  }
+  const np = ligneAcc({
+    ic: 'plus',
+    titre: 'Nouveau projet',
+    fn: () => creerProjetPuis(p => ouvrirListeAcc('p:' + p.id)),
+    cls: 'ajout'
+  });
+  np.id = 'anvprojet';
+  pj.appendChild(np);
   d.appendChild(pj);
-  // 5. Collections : favoris, récents, ses créations, scènes, suggestions de son Claude ; puis ses dossiers
+  // 5. Collections : favoris, récents, ses créations, scènes, suggestions de son Claude (ses dossiers d'avant sont devenus des projets)
   sectionAcc(d, 'Collections');
   const co = cree('div', 'agroupe');
   co.id = 'acollections';
@@ -354,28 +378,6 @@ function remplirMaison() {
     'violet'
   );
   d.appendChild(co);
-  const ds = cree('div', 'agroupe');
-  ds.id = 'adossiers';
-  for (const x of RG.dossiers) {
-    const b = ligneAcc({
-      ic: 'dossier',
-      titre: x.nom,
-      n: x.m.length,
-      fn: () => ouvrirListeAcc('d:' + x.id),
-      long: () => optionsDossier(x)
-    });
-    b.dataset.c = 'd:' + x.id;
-    ds.appendChild(b);
-  }
-  const nd = ligneAcc({
-    ic: 'plus',
-    titre: 'Nouveau dossier',
-    fn: () => creerDossierPuis(x => ouvrirListeAcc('d:' + x.id)),
-    cls: 'ajout'
-  });
-  nd.id = 'anvdossier';
-  ds.appendChild(nd);
-  d.appendChild(ds);
   c.scrollTop = st;
 }
 // le nombre de modèles d'une île : la liste des vignettes prêtes d'avance (VIGS_DEPOT, clés « page|clé ») ; pour l'île ouverte, sans
@@ -476,7 +478,8 @@ function ligneScene(s, ici) {
       (ici ? '' : ' · ' + (PAGES_NOM[pg] || pg)) +
       (s.partagee ? ' · partagée' : ''),
     fn: () => (ici ? depuisAccueil(() => entrerScene(s.id))() : allerA(pg, '', 'scene:' + s.id)),
-    cls: 'sccarte'
+    cls: 'sccarte',
+    long: () => optionsChose('s:' + s.id, s.nom)
   });
   b.dataset.s = s.id;
   return b;

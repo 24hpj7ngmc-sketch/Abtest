@@ -248,6 +248,12 @@ button.mod[data-fav]::after{content:'⭐';position:absolute;left:44px;top:2px;z-
 #mmcorps .statuts button.on{background:var(--st);border-color:var(--st);color:#1a1405}
 #mmcorps .icones{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
 #mmcorps .icones button{min-height:44px;justify-content:center;font-size:22px;padding:0}
+/* les projets (03/12) : la couleur choisie (six sobres), la liste des projets où ranger, la phrase grise */
+#mmcorps .mmcouleurs{display:flex;flex-wrap:wrap;gap:10px;margin:12px 2px}
+#mmcorps .mmcouleurs button{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--pc);border:3px solid transparent;justify-content:center}
+#mmcorps .mmcouleurs button.on{border-color:#fff;box-shadow:0 0 0 2px var(--pc)}
+#mmcorps button.mmprojet{border-left:6px solid var(--pc)}
+#mmcorps p.mmgris{color:#8b93a1;font-size:13px;margin:4px 4px 10px}
 #edscorps .rangR{display:flex;flex-wrap:wrap;gap:6px}
 #edscorps .rangR button{min-width:44px;justify-content:center}
 #edscorps .rangR button.dot{width:var(--bt);padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
@@ -331,6 +337,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #accueil .arow.violet .atuile{background:rgba(167,139,250,.14);color:var(--a-vi)}
 #accueil .arow.ajout{color:var(--a-ac)}
 #accueil .arow.ajout .atuile{background:transparent;border:1px dashed #3a4150;color:var(--a-ac)}
+#accueil .arow .atuile.aprj{color:var(--pc);background:rgba(123,143,214,.14);background:color-mix(in srgb,var(--pc) 18%,transparent)}
 #accueil .arow .aimg{flex:none;width:64px;height:40px;border-radius:7px;overflow:hidden;background:#2c3139}
 #accueil .arow .aimg img{display:block;width:100%;height:100%;object-fit:cover}
 #accueil .arow.aimgrow{min-height:60px}

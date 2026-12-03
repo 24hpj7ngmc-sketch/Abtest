@@ -1,12 +1,13 @@
 // Les options d'un modèle : dans la liste, un appui long sur le modèle, ou son bouton ⋯, ouvre une feuille d'options :
-// pour tous les modèles, ⭐ favori, 📁 ranger dans un dossier, statut, 🎬 ajouter à la scène, ⇆ comparer, 🛠 retoucher (rangement : 11-ranger.js) ;
+// pour tous les modèles, ⭐ favori, Ajouter au projet (Retirer du projet, dans la liste d'un projet), statut, 🎬 ajouter à la scène, ⇆ comparer,
+// 🛠 retoucher (rangement : 11-ranger.js) ;
 // pour les nouveaux modèles du dessinateur (groupe « Propositions : nouveaux modèles ») en plus : Renommer, Supprimer (avec confirmation).
 // Renommer change le nom montré (liste, barre du haut, recherche) sur ce téléphone seulement (localStorage « atelier.noms »,
 // { clé: nom }) ; « Remettre le nom d'origine » l'efface. Pour le changer pour tous : son Claude change MODELS[k].nom.
 // Supprimer le retire de la liste sur ce téléphone seulement (localStorage « atelier.supprimes ») ; ⋯ Plus → « Modèles
 // supprimés » le remet. Le fichier reste dans le dépôt : pour l'enlever pour de bon, le dessinateur le dit à son Claude.
-// Les options de ses modèles à lui sont dans OPTIONS_MODELE ({ nom, cls, fn(it) }). Ici aussi : les feuilles des dossiers (créer, renommer,
-// icône, supprimer) et celle d'un modèle rangé depuis une autre page.
+// Les options de ses modèles à lui sont dans OPTIONS_MODELE ({ nom, cls, fn(it) }). Ici aussi : les feuilles des projets (ajouter, créer,
+// renommer, couleur, supprimer) et celle d'un modèle rangé depuis une autre page.
 let SUPPR = new Set();
 try {
   SUPPR = new Set(JSON.parse(localStorage.getItem('atelier.supprimes') || '[]'));
@@ -79,8 +80,8 @@ function ouvrirOptions(it) {
         ouvrirOptions(it);
       })
     );
-    const nd = RG.dossiers.filter(d => dansDossier(d, it)).length;
-    c.appendChild(bouton('📁 Ranger dans un dossier' + (nd ? ' (' + nd + ')' : '') + '…', false, () => rangerDans(it)));
+    boutonRetirer(c, refM(it));
+    boutonProjets(c, refM(it), it.n);
     const st = cree('div', 'statuts');
     st.appendChild(cree('span', '', 'Statut :'));
     const cur = statutDe(it);
@@ -144,15 +145,8 @@ function optionsAilleurs(e) {
           apresRangement();
         })
       );
-    for (const d of RG.dossiers.filter(d => d.m.includes(e.r)))
-      c.appendChild(
-        bouton('Retirer du dossier ' + d.ic + ' ' + d.nom, false, () => {
-          d.m = d.m.filter(x => x !== e.r);
-          sauverRG();
-          fermerM();
-          apresRangement();
-        })
-      );
+    boutonRetirer(c, e.r);
+    boutonProjets(c, e.r, e.n);
     if (RG.statut[e.r])
       c.appendChild(
         bouton('Enlever le statut', false, () => {
@@ -165,73 +159,97 @@ function optionsAilleurs(e) {
     c.appendChild(bouton('Fermer', false, fermerM));
   });
 }
-// ranger un modèle : la liste des dossiers (✓ = il y est), et « Nouveau dossier »
-function rangerDans(it) {
-  feuilleM('Ranger « ' + it.n + ' »', c => {
-    if (!RG.dossiers.length)
-      texteM(c, 'Pas encore de dossier : crée le premier (par exemple « Créatures » ou « À montrer à Frédéric »).');
-    for (const d of RG.dossiers) {
-      const dedans = dansDossier(d, it);
-      c.appendChild(
-        bouton((dedans ? '✓ ' : '') + d.ic + ' ' + d.nom + ' (' + d.m.length + ')', dedans, () => {
-          basculerDossier(d, it);
-          apresRangement();
-          rangerDans(it);
-        })
-      );
+// le projet dont la liste est ouverte dans l'accueil (13-accueil-liste.js), ou null
+const projetOuvert = () =>
+  accOuvert() && ACC.page === 'liste' && ACC.filtre.startsWith('p:') ? projetDe(ACC.filtre.slice(2)) : null;
+// « Retirer du projet » quand on est dans la liste de ce projet (r : la référence de la chose)
+function boutonRetirer(c, r) {
+  const p = projetOuvert();
+  if (!p || !p.m.includes(r)) return;
+  const b = bouton('Retirer du projet « ' + p.nom + ' »', false, () => {
+    basculerProjet(p, r);
+    fermerM();
+    apresRangement();
+  });
+  b.id = 'mmretirer';
+  c.appendChild(b);
+}
+// « Ajouter au projet… » : la liste des projets (✓ = la chose y est ; toucher l'y met ou l'en retire), et « Nouveau projet »
+function boutonProjets(c, r, nom) {
+  const n = RG.projets.filter(p => p.m.includes(r)).length;
+  const b = bouton('Ajouter au projet' + (n ? ' (dans ' + n + ')' : '') + '…', false, () => ajouterAuProjet(r, nom));
+  b.id = 'mmprojet';
+  c.appendChild(b);
+}
+function ajouterAuProjet(r, nom) {
+  feuilleM('Ajouter « ' + nom + ' » à un projet', c => {
+    if (!RG.projets.length) texteM(c, 'Pas encore de projet : crée le premier (par exemple « Créatures » ou « À montrer à Frédéric »).');
+    for (const p of RG.projets) {
+      const dedans = p.m.includes(r);
+      const b = bouton((dedans ? '✓ ' : '') + p.nom + ' (' + p.m.length + ')', dedans, () => {
+        basculerProjet(p, r, nom);
+        apresRangement();
+        ajouterAuProjet(r, nom);
+      });
+      b.classList.add('mmprojet');
+      b.style.setProperty('--pc', couleurProjet(p));
+      b.dataset.p = p.id;
+      c.appendChild(b);
     }
     c.appendChild(
-      bouton('＋ Nouveau dossier', false, () =>
-        creerDossierPuis(d => {
-          basculerDossier(d, it);
+      bouton('＋ Nouveau projet', false, () =>
+        creerProjetPuis(p => {
+          basculerProjet(p, r, nom);
           apresRangement();
-          rangerDans(it);
+          ajouterAuProjet(r, nom);
         })
       )
     );
     c.appendChild(bouton('✓ C’est bon', false, fermerM, 'oui'));
   });
 }
-// une icône au choix pour un dossier
-function grilleIcones(choisie, fn) {
-  const g = cree('div', 'icones');
-  for (const ic of ICONES_DOSSIER) {
-    const b = bouton(ic, ic === choisie, () => fn(ic));
-    b.setAttribute('aria-label', 'Icône ' + ic);
-    g.appendChild(b);
-  }
-  return g;
-}
-// créer un dossier : son nom (le clavier s'ouvre) et son icône
-function creerDossierPuis(suite, d0) {
+// créer un projet (ou, avec p0, le renommer et changer sa couleur) : son nom (le clavier s'ouvre) et une couleur parmi six
+function creerProjetPuis(suite, p0) {
   const champ = cree('input');
-  let ic = d0 ? d0.ic : '📁';
-  feuilleM(d0 ? 'Renommer le dossier' : 'Nouveau dossier', c => {
+  let coul = p0 ? p0.coul : RG.projets.length % 6;
+  feuilleM(p0 ? 'Renommer le projet' : 'Nouveau projet', c => {
     champ.type = 'text';
     champ.id = 'mmnom';
-    champ.value = d0 ? d0.nom : '';
-    champ.placeholder = 'Nom du dossier';
+    champ.value = p0 ? p0.nom : '';
+    champ.placeholder = 'Nom du projet';
     champ.maxLength = 40;
     champ.autocomplete = 'off';
+    champ.setAttribute('autocapitalize', 'sentences');
     champ.setAttribute('enterkeyhint', 'done');
-    champ.setAttribute('aria-label', 'Nom du dossier');
+    champ.setAttribute('aria-label', 'Nom du projet');
     c.appendChild(champ);
-    const g = grilleIcones(ic, v => {
-      ic = v;
-      for (const b of g.children) b.classList.toggle('on', b.textContent === v);
+    const g = cree('div', 'mmcouleurs');
+    g.setAttribute('role', 'radiogroup');
+    g.setAttribute('aria-label', 'Couleur du projet');
+    COULEURS_PROJET.forEach(([nom, hex], i) => {
+      const b = bouton('', i === coul, () => {
+        coul = i;
+        for (const x of g.children) x.classList.toggle('on', x === b);
+      });
+      b.style.setProperty('--pc', hex);
+      b.setAttribute('aria-label', 'Couleur ' + nom);
+      b.dataset.c = i;
+      g.appendChild(b);
     });
     c.appendChild(g);
+    // la limite de cette étape, dite une fois, à la création
+    if (!p0) texteM(c, 'Pour l’instant, un projet reste sur ce téléphone : il ne se partage pas encore avec un autre téléphone.').className = 'mmgris';
     const valider = () => {
       const v = champ.value.replace(/\s+/g, ' ').trim();
       if (!v) return champ.focus();
-      let d = d0;
-      if (d) {
-        d.nom = v;
-        d.ic = ic;
+      let p = p0;
+      if (p) {
+        p.nom = v;
+        p.coul = coul;
         sauverRG();
-      } else d = nouveauDossier(v, ic);
+      } else p = nouveauProjet(v, coul);
       fermerM();
-      suite(d);
+      suite(p);
     };
     champ.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
@@ -239,35 +257,41 @@ function creerDossierPuis(suite, d0) {
         valider();
       }
     });
-    c.appendChild(bouton(d0 ? '✓ Enregistrer' : '✓ Créer le dossier', false, valider, 'oui'));
+    const ok = bouton(p0 ? '✓ Enregistrer' : '✓ Créer le projet', false, valider, 'oui');
+    ok.id = 'mmcreer';
+    c.appendChild(ok);
     c.appendChild(bouton('Annuler', false, fermerM));
   });
   try {
     champ.focus();
   } catch (_) {}
 }
-function optionsDossier(d) {
-  if (!d) return;
-  feuilleM(d.ic + ' ' + d.nom, c => {
-    texteM(c, d.m.length + ' modèle' + (d.m.length > 1 ? 's' : '') + ' dans ce dossier (sur ce téléphone).');
-    c.appendChild(bouton('🏷 Renommer, changer l’icône', false, () => creerDossierPuis(() => apresRangement(), d)));
-    c.appendChild(
-      bouton('Effacer ce dossier', false, () =>
-        feuilleM('Effacer « ' + d.nom + ' » ?', c2 => {
-          texteM(c2, 'Le dossier disparaît ; ses modèles restent dans la liste.');
-          c2.appendChild(
-            bouton('Oui, effacer le dossier', false, () => {
-              RG.dossiers = RG.dossiers.filter(x => x !== d);
-              sauverRG();
-              if (LST.filtre === 'd:' + d.id) LST.filtre = 'tout';
-              fermerM();
-              apresRangement();
-            })
-          );
-          c2.appendChild(bouton('Annuler', false, fermerM));
-        })
-      )
+// les options d'un projet : renommer et changer sa couleur, le supprimer (avec confirmation)
+function optionsProjet(p) {
+  if (!p) return;
+  feuilleM(p.nom, c => {
+    texteM(c, p.m.length + ' élément' + (p.m.length > 1 ? 's' : '') + ' dans ce projet (sur ce téléphone).');
+    c.appendChild(bouton('Renommer, changer la couleur', false, () => creerProjetPuis(() => apresRangement(), p)));
+    const sup = bouton('Supprimer ce projet', false, () =>
+      feuilleM('Supprimer « ' + p.nom + ' » ?', c2 => {
+        texteM(c2, 'Le projet disparaît. Ce qu’il contient n’est pas supprimé : les modèles, les dessins et les scènes restent.');
+        const oui = bouton('Oui, supprimer le projet', false, () => {
+          supprimerProjet(p);
+          if (LST.filtre === 'p:' + p.id) LST.filtre = 'tout';
+          if (ACC.filtre === 'p:' + p.id) {
+            ACC.filtre = 'tout';
+            if (accOuvert() && ACC.page === 'liste') ACC.page = 'accueil';
+          }
+          fermerM();
+          apresRangement();
+        }, 'danger');
+        oui.id = 'mmsupprimer';
+        c2.appendChild(oui);
+        c2.appendChild(bouton('Annuler', false, fermerM));
+      })
     );
+    sup.id = 'mmsupprojet';
+    c.appendChild(sup);
     c.appendChild(bouton('Fermer', false, fermerM));
   });
 }

@@ -1,7 +1,8 @@
 // La liste « Mes modèles » de l'accueil (#apm, maquette « Accueil-pro-3 » de Frédéric, le 03/12), façon gestionnaire de fichiers :
 // « ‹ Accueil », le fil « Abtest › Île céleste » (ou le nom de la collection) et le nombre d'éléments ; la recherche, le tri (Nom, Récents,
 // Statut) et la bascule liste / vignettes (la liste au départ : LST.vueA, gardée dans « atelier.liste ») ; les filtres (Tout, Favoris,
-// Récents, Mes créations, statuts, dossiers, + Dossier) ; l'en-tête du tableau (NOM, STATUT) ; puis une ligne par modèle : sa vignette,
+// Récents, Mes créations, statuts) ; la liste d'un projet (« p:<id> ») : ses modèles, dessins et scènes ; l'en-tête du tableau (NOM, STATUT) ;
+// puis une ligne par modèle : sa vignette,
 // son nom, son type (le groupe du catalogue) et ses triangles (VIGS_DEPOT), la pastille de son statut, ⋯ (ou l'appui long) pour ses options.
 // Pas de colonne « Modifié » : on ne connaît pas la vraie date de modification d'un modèle (la date d'une vignette n'est pas la sienne).
 // Avec une recherche, sous « Tout » : aussi les scènes et les dessins (dessin/images/) dont le nom correspond. Une seule île à la fois
@@ -19,7 +20,7 @@ const sansAccent = t =>
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase();
-// ouvrir la liste sur un filtre (« tout », « fav », « recents », « miens », « s:<statut> », « d:<dossier> ») ; clavier : la recherche
+// ouvrir la liste sur un filtre (« tout », « fav », « recents », « miens », « s:<statut> », « p:<projet> ») ; clavier : la recherche
 // prend le clavier tout de suite (dans le même toucher, pour que le téléphone l'ouvre)
 function ouvrirListeAcc(filtre, clavier) {
   ACC.filtre = filtre || 'tout';
@@ -89,8 +90,10 @@ function remplirListeAcc() {
   if (ch.value !== ACC.q) ch.value = ACC.q;
   remplirLignesAcc();
 }
-// les filtres : une puce chacun (sans émoji : un point de couleur pour un statut, une icône de dossier), puis « + Dossier »
+// les filtres : une puce chacun (sans émoji : un point de couleur pour un statut)
 function remplirChipsAcc() {
+  // un projet supprimé entre-temps : la liste de l'île
+  if (ACC.filtre.startsWith('p:') && !projetDe(ACC.filtre.slice(2))) ACC.filtre = 'tout';
   const f = $('#afiltres'),
     sl = f.scrollLeft;
   f.innerHTML = '';
@@ -102,7 +105,9 @@ function remplirChipsAcc() {
     const n = Object.values(RG.statut).filter(v => v === s).length;
     if (n) L.push(['s:' + s, nom, n, null, coul]);
   }
-  for (const d of RG.dossiers) L.push(['d:' + d.id, d.nom, d.m.length, 'dossier']);
+  // la liste d'un projet : pas de filtres (le projet est lui-même le filtre)
+  f.hidden = ACC.filtre.startsWith('p:');
+  if (f.hidden) return;
   if (!L.some(q => q[0] === ACC.filtre)) ACC.filtre = 'tout';
   for (const [id, nom, n, ic, coul] of L) {
     const b = btnAcc(
@@ -119,18 +124,8 @@ function remplirChipsAcc() {
     if (coul) b.style.setProperty('--st', coul);
     b.dataset.f = id;
     b.setAttribute('aria-pressed', ACC.filtre === id ? 'true' : 'false');
-    if (id.startsWith('d:')) appuiLong(b, () => optionsDossier(dossierDe(id.slice(2))));
     f.appendChild(b);
   }
-  const plus = btnAcc(
-    'aajout',
-    () => creerDossierPuis(d => ((ACC.filtre = 'd:' + d.id), rafraichirAcc())),
-    ico('plus'),
-    cree('span', '', 'Dossier')
-  );
-  plus.id = 'achipdossier';
-  plus.setAttribute('aria-label', 'Nouveau dossier');
-  f.appendChild(plus);
   f.scrollLeft = sl;
   requestAnimationFrame(() => {
     const on = f.querySelector('button.actif');
@@ -144,7 +139,7 @@ function nomFiltre(f) {
   if (f === 'recents') return 'Récents';
   if (f === 'miens') return 'Mes créations';
   if (f.startsWith('s:')) return (STATUTS.find(x => x[0] === f.slice(2)) || [0, 'Statut'])[1];
-  if (f.startsWith('d:')) return (dossierDe(f.slice(2)) || { nom: 'Dossier' }).nom;
+  if (f.startsWith('p:')) return (projetDe(f.slice(2)) || { nom: 'Projet' }).nom;
   return PAGES_NOM[PAGE];
 }
 // les modèles du filtre, sans ceux supprimés (ou disparus) de cette île, cherchés puis triés
@@ -159,11 +154,11 @@ function entreesAcc() {
     L = Object.keys(RG.statut)
       .filter(r => RG.statut[r] === f.slice(2))
       .map(deRef);
-  else if (f.startsWith('d:')) {
-    const d = dossierDe(f.slice(2));
-    L = d ? d.m.map(deRef) : [];
+  else if (f.startsWith('p:')) {
+    const p = projetDe(f.slice(2));
+    L = p ? p.m.map(entreeProjet).filter(Boolean) : [];
   }
-  L = L.filter(e => !(e.ici && (!e.it || estSupprime(e.it))));
+  L = L.filter(e => !(e.ici && e.it !== undefined && (!e.it || estSupprime(e.it))));
   const q = sansAccent(ACC.q).trim();
   if (q)
     L = L.filter(e =>
@@ -192,7 +187,7 @@ function remplirLignesAcc() {
   vue.setAttribute('aria-label', grille ? 'Voir en liste' : 'Voir en vignettes');
   $('#atri .atrinom').textContent = (TRIS.find(t => t[0] === ACC.tri) || TRIS[0])[1];
   const L = entreesAcc();
-  for (const e of L) c.appendChild(ligneModeleAcc(e));
+  for (const e of L) c.appendChild(e.d !== undefined ? ligneDessinPlancheAcc(e) : e.s ? ligneSceneAcc(e.s) : ligneModeleAcc(e));
   let n = L.length;
   // avec une recherche, sous « Tout » : les scènes et les dessins qui correspondent
   const q = sansAccent(ACC.q).trim();
@@ -214,12 +209,12 @@ function remplirLignesAcc() {
         ? 'Pas encore de favori. Touche ⋯ à côté d’un modèle, puis « Ajouter aux favoris ».'
         : f === 'recents'
           ? 'Les modèles que tu ouvres viendront ici.'
-          : f.startsWith('d:')
-            ? 'Ce dossier est vide. Touche ⋯ à côté d’un modèle, puis « Ranger dans un dossier ».'
+          : f.startsWith('p:')
+            ? 'Ce projet est vide. Touche ⋯ à côté d’un modèle, d’un dessin ou d’une scène, puis « Ajouter au projet… ».'
             : 'Aucun modèle ici.';
     c.appendChild(cree('p', 'avide', vide));
   }
-  // le fil : Abtest › l'île (ou la collection), le nombre d'éléments ; un dossier a ses options
+  // le fil : Abtest › l'île (ou la collection, ou le projet), le nombre d'éléments ; un projet a ses options
   const fil = $('#afil');
   fil.innerHTML = '';
   const t = cree('span', 'afilt');
@@ -228,11 +223,11 @@ function remplirLignesAcc() {
   t.appendChild(cree('b', '', nomFiltre(ACC.filtre)));
   fil.appendChild(t);
   fil.appendChild(cree('span', 'anb', n + ' élément' + (n > 1 ? 's' : '')));
-  if (ACC.filtre.startsWith('d:')) {
-    const d = dossierDe(ACC.filtre.slice(2));
-    const o = btnAcc('aopt', () => optionsDossier(d), ico('points'));
-    o.id = 'adossieropt';
-    o.setAttribute('aria-label', 'Options du dossier');
+  if (ACC.filtre.startsWith('p:')) {
+    const p = projetDe(ACC.filtre.slice(2));
+    const o = btnAcc('aopt', () => optionsProjet(p), ico('points'));
+    o.id = 'aprojetopt';
+    o.setAttribute('aria-label', 'Options du projet');
     fil.appendChild(o);
   }
 }
@@ -291,8 +286,41 @@ function ligneSceneAcc(s) {
     )
   );
   b.append(tx, cree('span', 'acst'));
-  l.append(b, cree('span', 'aopt vide'));
+  appuiLong(b, () => optionsChose('s:' + s.id, s.nom));
+  const o = btnAcc('aopt', () => optionsChose('s:' + s.id, s.nom), ico('points'));
+  o.setAttribute('aria-label', 'Options de ' + s.nom);
+  l.dataset.r = 's:' + s.id;
+  l.append(b, o);
   return l;
+}
+// un dessin de Planche (dans un projet) : il s'ouvre dans Planche ; ⋯ ses options
+function ligneDessinPlancheAcc(e) {
+  const l = cree('div', 'alig autre');
+  l.dataset.r = e.r;
+  const b = btnAcc('amod', () => ouvrirChose(e.r));
+  b.appendChild(imgPlanche(e.d));
+  const tx = cree('span', 'atx');
+  const nm = cree('span', 'anm');
+  nm.appendChild(cree('b', '', e.n));
+  tx.appendChild(nm);
+  tx.appendChild(cree('span', 'ameta', 'Dessin 2D' + (e.d ? '' : ' · pas sur ce téléphone')));
+  b.append(tx, cree('span', 'acst'));
+  appuiLong(b, () => optionsChose(e.r, e.n));
+  const o = btnAcc('aopt', () => optionsChose(e.r, e.n), ico('points'));
+  o.setAttribute('aria-label', 'Options de ' + e.n);
+  l.append(b, o);
+  return l;
+}
+// une chose d'un projet : un modèle (deRef), un dessin de Planche ({ r, n, d }) ou une scène ({ r, n, s }) ; null si la scène n'existe plus
+function entreeProjet(r) {
+  if (r.includes('|')) return deRef(r);
+  const id = r.slice(2);
+  if (r.startsWith('d:')) {
+    const d = dessinPlanche(id);
+    return { r, id, n: d ? d.titre : RG.noms[r] || 'Dessin', d };
+  }
+  const s = SCST.l.find(x => x.id === id);
+  return s ? { r, id, n: s.nom, s } : null;
 }
 // un dessin trouvé par la recherche (dessin/images/) : il s'ouvre tel quel
 function ligneDessinAcc(p) {

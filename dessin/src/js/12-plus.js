@@ -17,6 +17,8 @@ function majPlus(){
   c.appendChild(md);
   c.appendChild(bouton('🎬 Ajouter ce modèle à la scène',false,()=>{fermerPlus();ajouterAScene(it,{lvl:S.lvl,el:S.el,arme:S.arme,sel:S.sel});}));
   c.appendChild(bouton('Recentrer la vue',false,()=>{recentrerVue();fermerPlus();}));
+  // ajouter le modèle à un projet (11-options.js)
+  {const b=bouton('Ajouter au projet…',false,()=>{fermerPlus();ajouterAuProjet(refM(it),it.n);});b.id='pprojet';c.appendChild(b);}
   {const b=bouton('🛠 Retoucher ce modèle (pièces et points)',false,()=>entrerRetouche());b.id='bretouche';b.disabled=!renderer||!!(sceneInfo&&sceneInfo.erreur);c.appendChild(b);}
   // un modèle que le dessinateur propose de changer : comparer avec la version du jeu
   let kp=null;try{kp=cleModele(it);}catch(e){}

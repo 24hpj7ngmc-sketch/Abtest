@@ -280,7 +280,7 @@ const GESTES = [
   ['Deux doigts', 'Pincer : zoom · glisser : déplacer la vue'],
   ['Toucher deux fois', 'Recentrer'],
   ['Tirer la barre du haut', 'Rafraîchir l’Atelier'],
-  ['Appui long sur un modèle', '(dans la liste) ses options : favori, dossier, statut…'],
+  ['Appui long sur un modèle', '(dans la liste) ses options : favori, projet, statut…'],
   ['Scène, un doigt', 'Déplacer, monter, tourner ou agrandir le modèle choisi']
 ];
 function aideRaccourcis() {

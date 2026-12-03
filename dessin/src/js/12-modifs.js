@@ -285,7 +285,7 @@ function ouvrirChose(cle) {
   const s = SCST.l.find(x => x.id === id);
   if (s) ouvrirModif({ s });
 }
-// les options d'un dessin de Planche ou d'une scène
+// les options d'un dessin de Planche ou d'une scène : l'ouvrir, l'ajouter à un projet (ou l'en retirer, dans la liste du projet)
 function optionsChose(cle, nom) {
   feuilleM(nom, c => {
     c.appendChild(
@@ -294,6 +294,8 @@ function optionsChose(cle, nom) {
         ouvrirChose(cle);
       })
     );
+    boutonRetirer(c, cle);
+    boutonProjets(c, cle, nom);
     c.appendChild(bouton('Fermer', false, fermerM));
   });
 }

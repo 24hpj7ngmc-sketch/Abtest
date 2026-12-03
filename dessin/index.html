@@ -263,6 +263,12 @@ button.mod[data-fav]::after{content:'⭐';position:absolute;left:44px;top:2px;z-
 #mmcorps .statuts button.on{background:var(--st);border-color:var(--st);color:#1a1405}
 #mmcorps .icones{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
 #mmcorps .icones button{min-height:44px;justify-content:center;font-size:22px;padding:0}
+/* les projets (03/12) : la couleur choisie (six sobres), la liste des projets où ranger, la phrase grise */
+#mmcorps .mmcouleurs{display:flex;flex-wrap:wrap;gap:10px;margin:12px 2px}
+#mmcorps .mmcouleurs button{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--pc);border:3px solid transparent;justify-content:center}
+#mmcorps .mmcouleurs button.on{border-color:#fff;box-shadow:0 0 0 2px var(--pc)}
+#mmcorps button.mmprojet{border-left:6px solid var(--pc)}
+#mmcorps p.mmgris{color:#8b93a1;font-size:13px;margin:4px 4px 10px}
 #edscorps .rangR{display:flex;flex-wrap:wrap;gap:6px}
 #edscorps .rangR button{min-width:44px;justify-content:center}
 #edscorps .rangR button.dot{width:var(--bt);padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
@@ -346,6 +352,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #accueil .arow.violet .atuile{background:rgba(167,139,250,.14);color:var(--a-vi)}
 #accueil .arow.ajout{color:var(--a-ac)}
 #accueil .arow.ajout .atuile{background:transparent;border:1px dashed #3a4150;color:var(--a-ac)}
+#accueil .arow .atuile.aprj{color:var(--pc);background:rgba(123,143,214,.14);background:color-mix(in srgb,var(--pc) 18%,transparent)}
 #accueil .arow .aimg{flex:none;width:64px;height:40px;border-radius:7px;overflow:hidden;background:#2c3139}
 #accueil .arow .aimg img{display:block;width:100%;height:100%;object-fit:cover}
 #accueil .arow.aimgrow{min-height:60px}
@@ -19526,9 +19533,9 @@ $('#phfond').addEventListener('click',fermerPhoto);
 $('#phsave').addEventListener('click',()=>{fermerPhoto();photo();});
 $('#phdessus').addEventListener('click',()=>dessinerDessus());
 // La liste des modèles (plein écran, défile au doigt) et le passage au modèle précédent / suivant.
-// Rangement (11-ranger.js) : en haut, des filtres (Tout, ⭐ Favoris, 🕘 Récents, ✏️ Mes créations, statuts, 📁 dossiers, + Dossier),
+// Rangement (11-ranger.js) : en haut, des filtres (Tout, ⭐ Favoris, 🕘 Récents, ✏️ Mes créations, statuts, projets, + Projet),
 // et le bouton ▦ / ☰ (vignettes en grille, ou liste serrée). Chaque modèle a son bouton ⋯ (et l'appui long) pour ses options (11-options.js).
-// Les modèles supprimés par le dessinateur n'y sont plus. Un modèle rangé depuis une autre page (favori, dossier) s'ouvre sur sa page.
+// Les modèles supprimés par le dessinateur n'y sont plus. Un modèle rangé depuis une autre page (favori, projet) s'ouvre sur sa page.
 // LST.choisir : la liste sert à choisir un modèle (ajouter à une scène, 12-scenes.js) au lieu de l'ouvrir.
 // vueA : l'affichage de la liste « Mes modèles » de l'accueil (13-accueil-liste.js), en liste au départ
 const LST = { filtre: 'tout', vue: 'grille', vueA: 'liste', choisir: null };
@@ -19536,6 +19543,8 @@ try {
 Object.assign(LST, JSON.parse(localStorage.getItem('atelier.liste') || '{}'));
 } catch (_) {}
 LST.choisir = null;
+// un filtre « dossier » d'avant le 03/12 : le dossier est devenu un projet (« d:d3 » → « p:p3 », 11-ranger.js)
+if (/^d:d/.test(LST.filtre)) LST.filtre = 'p:p' + LST.filtre.slice(3);
 function sauverLST() {
 try {
 localStorage.setItem('atelier.liste', JSON.stringify({ filtre: LST.filtre, vue: LST.vue, vueA: LST.vueA }));
@@ -19651,7 +19660,7 @@ for (const [s, nom] of STATUTS) {
 const n = Object.values(RG.statut).filter(v => v === s).length;
 if (n) L.push(['s:' + s, nom + ' ' + n]);
 }
-for (const d of RG.dossiers) L.push(['d:' + d.id, d.ic + ' ' + d.nom + ' ' + d.m.length]);
+for (const p of RG.projets) L.push(['p:' + p.id, p.nom + ' ' + p.m.filter(r => r.includes('|')).length]);
 return L;
 }
 function remplirFiltres() {
@@ -19666,13 +19675,13 @@ sauverLST();
 remplirListe($('#chercher').value);
 });
 b.dataset.f = id;
-if (id.startsWith('d:')) appuiLong(b, () => optionsDossier(dossierDe(id.slice(2))));
+if (id.startsWith('p:')) appuiLong(b, () => optionsProjet(projetDe(id.slice(2))));
 f.appendChild(b);
 }
 const plus = bouton(
-'＋ Dossier',
+'＋ Projet',
 false,
-() => creerDossierPuis(d => ((LST.filtre = 'd:' + d.id), sauverLST(), remplirListe(''))),
+() => creerProjetPuis(p => ((LST.filtre = 'p:' + p.id), sauverLST(), remplirListe(''))),
 'ajout'
 );
 if (!LST.choisir) f.appendChild(plus);
@@ -19750,17 +19759,18 @@ Object.keys(RG.statut)
 .filter(r => RG.statut[r] === f.slice(2))
 .map(deRef)
 );
-} else if (f.startsWith('d:')) {
-const d = dossierDe(f.slice(2));
-if (d) {
+} else if (f.startsWith('p:')) {
+// un projet : ses modèles (de toutes les îles ; ses dessins et ses scènes sont dans la liste du projet, sur l'accueil)
+const p = projetDe(f.slice(2));
+if (p) {
 const t = cree('div', 'dtete');
-t.appendChild(cree('b', '', d.ic + ' ' + d.nom));
-if (!LST.choisir) t.appendChild(bouton('⋯ Dossier', false, () => optionsDossier(d)));
+t.appendChild(cree('b', '', p.nom));
+if (!LST.choisir) t.appendChild(bouton('⋯ Projet', false, () => optionsProjet(p)));
 c.appendChild(t);
 bloc(
-'Dans ce dossier',
-d.m.map(deRef),
-q ? '' : 'Ce dossier est vide. Touche ⋯ à côté d’un modèle, puis « Ranger dans un dossier ».'
+'Dans ce projet',
+p.m.filter(r => r.includes('|')).map(deRef),
+q ? '' : 'Pas encore de modèle dans ce projet. Touche ⋯ à côté d’un modèle, puis « Ajouter au projet… ».'
 );
 }
 }
@@ -19804,14 +19814,15 @@ sauverLST();
 remplirListe($('#chercher').value);
 });
 // Les options d'un modèle : dans la liste, un appui long sur le modèle, ou son bouton ⋯, ouvre une feuille d'options :
-// pour tous les modèles, ⭐ favori, 📁 ranger dans un dossier, statut, 🎬 ajouter à la scène, ⇆ comparer, 🛠 retoucher (rangement : 11-ranger.js) ;
+// pour tous les modèles, ⭐ favori, Ajouter au projet (Retirer du projet, dans la liste d'un projet), statut, 🎬 ajouter à la scène, ⇆ comparer,
+// 🛠 retoucher (rangement : 11-ranger.js) ;
 // pour les nouveaux modèles du dessinateur (groupe « Propositions : nouveaux modèles ») en plus : Renommer, Supprimer (avec confirmation).
 // Renommer change le nom montré (liste, barre du haut, recherche) sur ce téléphone seulement (localStorage « atelier.noms »,
 // { clé: nom }) ; « Remettre le nom d'origine » l'efface. Pour le changer pour tous : son Claude change MODELS[k].nom.
 // Supprimer le retire de la liste sur ce téléphone seulement (localStorage « atelier.supprimes ») ; ⋯ Plus → « Modèles
 // supprimés » le remet. Le fichier reste dans le dépôt : pour l'enlever pour de bon, le dessinateur le dit à son Claude.
-// Les options de ses modèles à lui sont dans OPTIONS_MODELE ({ nom, cls, fn(it) }). Ici aussi : les feuilles des dossiers (créer, renommer,
-// icône, supprimer) et celle d'un modèle rangé depuis une autre page.
+// Les options de ses modèles à lui sont dans OPTIONS_MODELE ({ nom, cls, fn(it) }). Ici aussi : les feuilles des projets (ajouter, créer,
+// renommer, couleur, supprimer) et celle d'un modèle rangé depuis une autre page.
 let SUPPR = new Set();
 try {
 SUPPR = new Set(JSON.parse(localStorage.getItem('atelier.supprimes') || '[]'));
@@ -19884,8 +19895,8 @@ apresRangement();
 ouvrirOptions(it);
 })
 );
-const nd = RG.dossiers.filter(d => dansDossier(d, it)).length;
-c.appendChild(bouton('📁 Ranger dans un dossier' + (nd ? ' (' + nd + ')' : '') + '…', false, () => rangerDans(it)));
+boutonRetirer(c, refM(it));
+boutonProjets(c, refM(it), it.n);
 const st = cree('div', 'statuts');
 st.appendChild(cree('span', '', 'Statut :'));
 const cur = statutDe(it);
@@ -19949,15 +19960,8 @@ fermerM();
 apresRangement();
 })
 );
-for (const d of RG.dossiers.filter(d => d.m.includes(e.r)))
-c.appendChild(
-bouton('Retirer du dossier ' + d.ic + ' ' + d.nom, false, () => {
-d.m = d.m.filter(x => x !== e.r);
-sauverRG();
-fermerM();
-apresRangement();
-})
-);
+boutonRetirer(c, e.r);
+boutonProjets(c, e.r, e.n);
 if (RG.statut[e.r])
 c.appendChild(
 bouton('Enlever le statut', false, () => {
@@ -19970,73 +19974,97 @@ apresRangement();
 c.appendChild(bouton('Fermer', false, fermerM));
 });
 }
-// ranger un modèle : la liste des dossiers (✓ = il y est), et « Nouveau dossier »
-function rangerDans(it) {
-feuilleM('Ranger « ' + it.n + ' »', c => {
-if (!RG.dossiers.length)
-texteM(c, 'Pas encore de dossier : crée le premier (par exemple « Créatures » ou « À montrer à Frédéric »).');
-for (const d of RG.dossiers) {
-const dedans = dansDossier(d, it);
-c.appendChild(
-bouton((dedans ? '✓ ' : '') + d.ic + ' ' + d.nom + ' (' + d.m.length + ')', dedans, () => {
-basculerDossier(d, it);
+// le projet dont la liste est ouverte dans l'accueil (13-accueil-liste.js), ou null
+const projetOuvert = () =>
+accOuvert() && ACC.page === 'liste' && ACC.filtre.startsWith('p:') ? projetDe(ACC.filtre.slice(2)) : null;
+// « Retirer du projet » quand on est dans la liste de ce projet (r : la référence de la chose)
+function boutonRetirer(c, r) {
+const p = projetOuvert();
+if (!p || !p.m.includes(r)) return;
+const b = bouton('Retirer du projet « ' + p.nom + ' »', false, () => {
+basculerProjet(p, r);
+fermerM();
 apresRangement();
-rangerDans(it);
-})
-);
+});
+b.id = 'mmretirer';
+c.appendChild(b);
+}
+// « Ajouter au projet… » : la liste des projets (✓ = la chose y est ; toucher l'y met ou l'en retire), et « Nouveau projet »
+function boutonProjets(c, r, nom) {
+const n = RG.projets.filter(p => p.m.includes(r)).length;
+const b = bouton('Ajouter au projet' + (n ? ' (dans ' + n + ')' : '') + '…', false, () => ajouterAuProjet(r, nom));
+b.id = 'mmprojet';
+c.appendChild(b);
+}
+function ajouterAuProjet(r, nom) {
+feuilleM('Ajouter « ' + nom + ' » à un projet', c => {
+if (!RG.projets.length) texteM(c, 'Pas encore de projet : crée le premier (par exemple « Créatures » ou « À montrer à Frédéric »).');
+for (const p of RG.projets) {
+const dedans = p.m.includes(r);
+const b = bouton((dedans ? '✓ ' : '') + p.nom + ' (' + p.m.length + ')', dedans, () => {
+basculerProjet(p, r, nom);
+apresRangement();
+ajouterAuProjet(r, nom);
+});
+b.classList.add('mmprojet');
+b.style.setProperty('--pc', couleurProjet(p));
+b.dataset.p = p.id;
+c.appendChild(b);
 }
 c.appendChild(
-bouton('＋ Nouveau dossier', false, () =>
-creerDossierPuis(d => {
-basculerDossier(d, it);
+bouton('＋ Nouveau projet', false, () =>
+creerProjetPuis(p => {
+basculerProjet(p, r, nom);
 apresRangement();
-rangerDans(it);
+ajouterAuProjet(r, nom);
 })
 )
 );
 c.appendChild(bouton('✓ C’est bon', false, fermerM, 'oui'));
 });
 }
-// une icône au choix pour un dossier
-function grilleIcones(choisie, fn) {
-const g = cree('div', 'icones');
-for (const ic of ICONES_DOSSIER) {
-const b = bouton(ic, ic === choisie, () => fn(ic));
-b.setAttribute('aria-label', 'Icône ' + ic);
-g.appendChild(b);
-}
-return g;
-}
-// créer un dossier : son nom (le clavier s'ouvre) et son icône
-function creerDossierPuis(suite, d0) {
+// créer un projet (ou, avec p0, le renommer et changer sa couleur) : son nom (le clavier s'ouvre) et une couleur parmi six
+function creerProjetPuis(suite, p0) {
 const champ = cree('input');
-let ic = d0 ? d0.ic : '📁';
-feuilleM(d0 ? 'Renommer le dossier' : 'Nouveau dossier', c => {
+let coul = p0 ? p0.coul : RG.projets.length % 6;
+feuilleM(p0 ? 'Renommer le projet' : 'Nouveau projet', c => {
 champ.type = 'text';
 champ.id = 'mmnom';
-champ.value = d0 ? d0.nom : '';
-champ.placeholder = 'Nom du dossier';
+champ.value = p0 ? p0.nom : '';
+champ.placeholder = 'Nom du projet';
 champ.maxLength = 40;
 champ.autocomplete = 'off';
+champ.setAttribute('autocapitalize', 'sentences');
 champ.setAttribute('enterkeyhint', 'done');
-champ.setAttribute('aria-label', 'Nom du dossier');
+champ.setAttribute('aria-label', 'Nom du projet');
 c.appendChild(champ);
-const g = grilleIcones(ic, v => {
-ic = v;
-for (const b of g.children) b.classList.toggle('on', b.textContent === v);
+const g = cree('div', 'mmcouleurs');
+g.setAttribute('role', 'radiogroup');
+g.setAttribute('aria-label', 'Couleur du projet');
+COULEURS_PROJET.forEach(([nom, hex], i) => {
+const b = bouton('', i === coul, () => {
+coul = i;
+for (const x of g.children) x.classList.toggle('on', x === b);
+});
+b.style.setProperty('--pc', hex);
+b.setAttribute('aria-label', 'Couleur ' + nom);
+b.dataset.c = i;
+g.appendChild(b);
 });
 c.appendChild(g);
+// la limite de cette étape, dite une fois, à la création
+if (!p0) texteM(c, 'Pour l’instant, un projet reste sur ce téléphone : il ne se partage pas encore avec un autre téléphone.').className = 'mmgris';
 const valider = () => {
 const v = champ.value.replace(/\s+/g, ' ').trim();
 if (!v) return champ.focus();
-let d = d0;
-if (d) {
-d.nom = v;
-d.ic = ic;
+let p = p0;
+if (p) {
+p.nom = v;
+p.coul = coul;
 sauverRG();
-} else d = nouveauDossier(v, ic);
+} else p = nouveauProjet(v, coul);
 fermerM();
-suite(d);
+suite(p);
 };
 champ.addEventListener('keydown', e => {
 if (e.key === 'Enter') {
@@ -20044,35 +20072,41 @@ e.preventDefault();
 valider();
 }
 });
-c.appendChild(bouton(d0 ? '✓ Enregistrer' : '✓ Créer le dossier', false, valider, 'oui'));
+const ok = bouton(p0 ? '✓ Enregistrer' : '✓ Créer le projet', false, valider, 'oui');
+ok.id = 'mmcreer';
+c.appendChild(ok);
 c.appendChild(bouton('Annuler', false, fermerM));
 });
 try {
 champ.focus();
 } catch (_) {}
 }
-function optionsDossier(d) {
-if (!d) return;
-feuilleM(d.ic + ' ' + d.nom, c => {
-texteM(c, d.m.length + ' modèle' + (d.m.length > 1 ? 's' : '') + ' dans ce dossier (sur ce téléphone).');
-c.appendChild(bouton('🏷 Renommer, changer l’icône', false, () => creerDossierPuis(() => apresRangement(), d)));
-c.appendChild(
-bouton('Effacer ce dossier', false, () =>
-feuilleM('Effacer « ' + d.nom + ' » ?', c2 => {
-texteM(c2, 'Le dossier disparaît ; ses modèles restent dans la liste.');
-c2.appendChild(
-bouton('Oui, effacer le dossier', false, () => {
-RG.dossiers = RG.dossiers.filter(x => x !== d);
-sauverRG();
-if (LST.filtre === 'd:' + d.id) LST.filtre = 'tout';
+// les options d'un projet : renommer et changer sa couleur, le supprimer (avec confirmation)
+function optionsProjet(p) {
+if (!p) return;
+feuilleM(p.nom, c => {
+texteM(c, p.m.length + ' élément' + (p.m.length > 1 ? 's' : '') + ' dans ce projet (sur ce téléphone).');
+c.appendChild(bouton('Renommer, changer la couleur', false, () => creerProjetPuis(() => apresRangement(), p)));
+const sup = bouton('Supprimer ce projet', false, () =>
+feuilleM('Supprimer « ' + p.nom + ' » ?', c2 => {
+texteM(c2, 'Le projet disparaît. Ce qu’il contient n’est pas supprimé : les modèles, les dessins et les scènes restent.');
+const oui = bouton('Oui, supprimer le projet', false, () => {
+supprimerProjet(p);
+if (LST.filtre === 'p:' + p.id) LST.filtre = 'tout';
+if (ACC.filtre === 'p:' + p.id) {
+ACC.filtre = 'tout';
+if (accOuvert() && ACC.page === 'liste') ACC.page = 'accueil';
+}
 fermerM();
 apresRangement();
-})
-);
+}, 'danger');
+oui.id = 'mmsupprimer';
+c2.appendChild(oui);
 c2.appendChild(bouton('Annuler', false, fermerM));
 })
-)
 );
+sup.id = 'mmsupprojet';
+c.appendChild(sup);
 c.appendChild(bouton('Fermer', false, fermerM));
 });
 }
@@ -20216,7 +20250,7 @@ el.addEventListener('contextmenu', e => e.preventDefault());
 $('#mmferme').addEventListener('click', fermerM);
 $('#mmfond').addEventListener('click', fermerM);
 // Le rangement des modèles (demandé par le dessinateur le 02/12 : « un système plus poussé d'organisation, intuitif ») :
-// ⭐ favoris, 📁 dossiers (un modèle peut être dans plusieurs, avec une icône), statut de travail (idée, en cours, à retoucher,
+// ⭐ favoris, projets (un modèle peut être dans plusieurs ; avant le 03/12 : des dossiers), statut de travail (idée, en cours, à retoucher,
 // validé), modèles récents, et les vignettes : une petite image de chaque modèle, prise la première fois qu'il s'affiche.
 // Tout reste sur ce téléphone (localStorage « atelier.rangement » et « atelier.vignettes ») et vaut pour les trois pages :
 // un modèle s'y note « page|clé » (ex. « toit.html|hero.roc ») ; un modèle d'une autre page s'ouvre sur sa page.
@@ -20280,45 +20314,52 @@ RG.recents = [r, ...RG.recents.filter(x => x !== r)].slice(0, 12);
 retenirNom(it);
 sauverRG();
 }
-// les dossiers : { id, nom, ic (une icône), m: [références] }
-const ICONES_DOSSIER = [
-'📁',
-'🐉',
-'🦈',
-'🐢',
-'⚡',
-'🔥',
-'💧',
-'🌿',
-'🪨',
-'🌬️',
-'🏰',
-'⚔️',
-'🧙',
-'🌲',
-'⭐',
-'🎨',
-'🧪',
-'🎬'
+// les projets (03/12, demandé par Frédéric : « possibilité de rajouter des projets ») : { id, nom, coul (0 à 5, COULEURS_PROJET),
+// m: [références] }. Une référence : « page|clé » pour un modèle de n'importe quelle île, « d:<id> » pour un dessin de Planche, « s:<id> »
+// pour une scène. Comme le reste du rangement, ils restent sur ce téléphone (pas encore partagés entre téléphones).
+// Les dossiers d'avant (RG.dossiers : { id, nom, ic, m }) deviennent des projets, une seule fois : mêmes noms, même contenu, « d3 »
+// devient « p3 » ; RG.dossiers reste tel quel dans « atelier.rangement » (rien n'est jeté) mais ne sert plus.
+const COULEURS_PROJET = [
+['Bleu', '#7b8fd6'],
+['Sauge', '#6fa58c'],
+['Ocre', '#c4a05a'],
+['Brique', '#c7776a'],
+['Prune', '#a27aa8'],
+['Acier', '#7d8a99']
 ];
-function nouveauDossier(nom, ic) {
-let n = 1;
-while (RG.dossiers.some(d => d.id === 'd' + n)) n++;
-const d = { id: 'd' + n, nom: nom || 'Dossier ' + n, ic: ic || '📁', m: [] };
-RG.dossiers.push(d);
+if (!Array.isArray(RG.projets)) {
+RG.projets = [];
+for (const d of RG.dossiers || []) {
+let id = 'p' + String(d.id || '').replace(/^d/, '');
+for (let n = 1; id === 'p' || RG.projets.some(p => p.id === id); n++) id = 'p' + n;
+RG.projets.push({ id, nom: String(d.nom || 'Projet'), coul: RG.projets.length % 6, m: (d.m || []).slice() });
+}
 sauverRG();
-return d;
 }
-const dossierDe = id => RG.dossiers.find(d => d.id === id);
-const dansDossier = (d, it) => d.m.includes(refM(it));
-function basculerDossier(d, it) {
-const r = refM(it),
-i = d.m.indexOf(r);
-if (i >= 0) d.m.splice(i, 1);
+const projetDe = id => RG.projets.find(p => p.id === id) || null;
+const couleurProjet = p => (COULEURS_PROJET[p ? p.coul : 0] || COULEURS_PROJET[0])[1];
+function nouveauProjet(nom, coul) {
+let n = 1;
+while (RG.projets.some(p => p.id === 'p' + n)) n++;
+const p = { id: 'p' + n, nom: nom || 'Projet ' + n, coul: Math.max(0, Math.min(5, coul | 0)), m: [] };
+RG.projets.push(p);
+sauverRG();
+return p;
+}
+// mettre une chose dans un projet, ou l'en retirer (nom : gardé pour la montrer depuis une autre île) ; vrai si elle y est maintenant
+function basculerProjet(p, r, nom) {
+const i = p.m.indexOf(r);
+if (i >= 0) p.m.splice(i, 1);
 else {
-d.m.push(r);
-retenirNom(it);
+p.m.push(r);
+if (nom) RG.noms[r] = nom;
 }
+sauverRG();
+return i < 0;
+}
+// supprimer un projet : ce qu'il contient n'est pas supprimé
+function supprimerProjet(p) {
+RG.projets = RG.projets.filter(x => x !== p);
 sauverRG();
 }
 
@@ -21619,7 +21660,7 @@ if (cle.startsWith('d:')) return versPlanche('&d=' + encodeURIComponent(id));
 const s = SCST.l.find(x => x.id === id);
 if (s) ouvrirModif({ s });
 }
-// les options d'un dessin de Planche ou d'une scène
+// les options d'un dessin de Planche ou d'une scène : l'ouvrir, l'ajouter à un projet (ou l'en retirer, dans la liste du projet)
 function optionsChose(cle, nom) {
 feuilleM(nom, c => {
 c.appendChild(
@@ -21628,6 +21669,8 @@ fermerM();
 ouvrirChose(cle);
 })
 );
+boutonRetirer(c, cle);
+boutonProjets(c, cle, nom);
 c.appendChild(bouton('Fermer', false, fermerM));
 });
 }
@@ -21650,6 +21693,8 @@ tuileM('⇆ Comparer','avant · pendant · après',()=>entrerComparer(),'pcompar
 c.appendChild(md);
 c.appendChild(bouton('🎬 Ajouter ce modèle à la scène',false,()=>{fermerPlus();ajouterAScene(it,{lvl:S.lvl,el:S.el,arme:S.arme,sel:S.sel});}));
 c.appendChild(bouton('Recentrer la vue',false,()=>{recentrerVue();fermerPlus();}));
+// ajouter le modèle à un projet (11-options.js)
+{const b=bouton('Ajouter au projet…',false,()=>{fermerPlus();ajouterAuProjet(refM(it),it.n);});b.id='pprojet';c.appendChild(b);}
 {const b=bouton('🛠 Retoucher ce modèle (pièces et points)',false,()=>entrerRetouche());b.id='bretouche';b.disabled=!renderer||!!(sceneInfo&&sceneInfo.erreur);c.appendChild(b);}
 // un modèle que le dessinateur propose de changer : comparer avec la version du jeu
 let kp=null;try{kp=cleModele(it);}catch(e){}
@@ -23365,7 +23410,7 @@ const GESTES = [
 ['Deux doigts', 'Pincer : zoom · glisser : déplacer la vue'],
 ['Toucher deux fois', 'Recentrer'],
 ['Tirer la barre du haut', 'Rafraîchir l’Atelier'],
-['Appui long sur un modèle', '(dans la liste) ses options : favori, dossier, statut…'],
+['Appui long sur un modèle', '(dans la liste) ses options : favori, projet, statut…'],
 ['Scène, un doigt', 'Déplacer, monter, tourner ou agrandir le modèle choisi']
 ];
 function aideRaccourcis() {
@@ -23528,7 +23573,8 @@ majRail();
 // La liste « Mes modèles » de l'accueil (#apm, maquette « Accueil-pro-3 » de Frédéric, le 03/12), façon gestionnaire de fichiers :
 // « ‹ Accueil », le fil « Abtest › Île céleste » (ou le nom de la collection) et le nombre d'éléments ; la recherche, le tri (Nom, Récents,
 // Statut) et la bascule liste / vignettes (la liste au départ : LST.vueA, gardée dans « atelier.liste ») ; les filtres (Tout, Favoris,
-// Récents, Mes créations, statuts, dossiers, + Dossier) ; l'en-tête du tableau (NOM, STATUT) ; puis une ligne par modèle : sa vignette,
+// Récents, Mes créations, statuts) ; la liste d'un projet (« p:<id> ») : ses modèles, dessins et scènes ; l'en-tête du tableau (NOM, STATUT) ;
+// puis une ligne par modèle : sa vignette,
 // son nom, son type (le groupe du catalogue) et ses triangles (VIGS_DEPOT), la pastille de son statut, ⋯ (ou l'appui long) pour ses options.
 // Pas de colonne « Modifié » : on ne connaît pas la vraie date de modification d'un modèle (la date d'une vignette n'est pas la sienne).
 // Avec une recherche, sous « Tout » : aussi les scènes et les dessins (dessin/images/) dont le nom correspond. Une seule île à la fois
@@ -23546,7 +23592,7 @@ String(t || '')
 .normalize('NFD')
 .replace(/[̀-ͯ]/g, '')
 .toLowerCase();
-// ouvrir la liste sur un filtre (« tout », « fav », « recents », « miens », « s:<statut> », « d:<dossier> ») ; clavier : la recherche
+// ouvrir la liste sur un filtre (« tout », « fav », « recents », « miens », « s:<statut> », « p:<projet> ») ; clavier : la recherche
 // prend le clavier tout de suite (dans le même toucher, pour que le téléphone l'ouvre)
 function ouvrirListeAcc(filtre, clavier) {
 ACC.filtre = filtre || 'tout';
@@ -23616,8 +23662,10 @@ const ch = $('#achercher');
 if (ch.value !== ACC.q) ch.value = ACC.q;
 remplirLignesAcc();
 }
-// les filtres : une puce chacun (sans émoji : un point de couleur pour un statut, une icône de dossier), puis « + Dossier »
+// les filtres : une puce chacun (sans émoji : un point de couleur pour un statut)
 function remplirChipsAcc() {
+// un projet supprimé entre-temps : la liste de l'île
+if (ACC.filtre.startsWith('p:') && !projetDe(ACC.filtre.slice(2))) ACC.filtre = 'tout';
 const f = $('#afiltres'),
 sl = f.scrollLeft;
 f.innerHTML = '';
@@ -23629,7 +23677,9 @@ for (const [s, nom, coul] of STATUTS) {
 const n = Object.values(RG.statut).filter(v => v === s).length;
 if (n) L.push(['s:' + s, nom, n, null, coul]);
 }
-for (const d of RG.dossiers) L.push(['d:' + d.id, d.nom, d.m.length, 'dossier']);
+// la liste d'un projet : pas de filtres (le projet est lui-même le filtre)
+f.hidden = ACC.filtre.startsWith('p:');
+if (f.hidden) return;
 if (!L.some(q => q[0] === ACC.filtre)) ACC.filtre = 'tout';
 for (const [id, nom, n, ic, coul] of L) {
 const b = btnAcc(
@@ -23646,18 +23696,8 @@ n ? cree('span', 'anbp', String(n)) : null
 if (coul) b.style.setProperty('--st', coul);
 b.dataset.f = id;
 b.setAttribute('aria-pressed', ACC.filtre === id ? 'true' : 'false');
-if (id.startsWith('d:')) appuiLong(b, () => optionsDossier(dossierDe(id.slice(2))));
 f.appendChild(b);
 }
-const plus = btnAcc(
-'aajout',
-() => creerDossierPuis(d => ((ACC.filtre = 'd:' + d.id), rafraichirAcc())),
-ico('plus'),
-cree('span', '', 'Dossier')
-);
-plus.id = 'achipdossier';
-plus.setAttribute('aria-label', 'Nouveau dossier');
-f.appendChild(plus);
 f.scrollLeft = sl;
 requestAnimationFrame(() => {
 const on = f.querySelector('button.actif');
@@ -23671,7 +23711,7 @@ if (f === 'fav') return 'Favoris';
 if (f === 'recents') return 'Récents';
 if (f === 'miens') return 'Mes créations';
 if (f.startsWith('s:')) return (STATUTS.find(x => x[0] === f.slice(2)) || [0, 'Statut'])[1];
-if (f.startsWith('d:')) return (dossierDe(f.slice(2)) || { nom: 'Dossier' }).nom;
+if (f.startsWith('p:')) return (projetDe(f.slice(2)) || { nom: 'Projet' }).nom;
 return PAGES_NOM[PAGE];
 }
 // les modèles du filtre, sans ceux supprimés (ou disparus) de cette île, cherchés puis triés
@@ -23686,11 +23726,11 @@ else if (f.startsWith('s:'))
 L = Object.keys(RG.statut)
 .filter(r => RG.statut[r] === f.slice(2))
 .map(deRef);
-else if (f.startsWith('d:')) {
-const d = dossierDe(f.slice(2));
-L = d ? d.m.map(deRef) : [];
+else if (f.startsWith('p:')) {
+const p = projetDe(f.slice(2));
+L = p ? p.m.map(entreeProjet).filter(Boolean) : [];
 }
-L = L.filter(e => !(e.ici && (!e.it || estSupprime(e.it))));
+L = L.filter(e => !(e.ici && e.it !== undefined && (!e.it || estSupprime(e.it))));
 const q = sansAccent(ACC.q).trim();
 if (q)
 L = L.filter(e =>
@@ -23719,7 +23759,7 @@ vue.appendChild(ico(grille ? 'liste' : 'grille'));
 vue.setAttribute('aria-label', grille ? 'Voir en liste' : 'Voir en vignettes');
 $('#atri .atrinom').textContent = (TRIS.find(t => t[0] === ACC.tri) || TRIS[0])[1];
 const L = entreesAcc();
-for (const e of L) c.appendChild(ligneModeleAcc(e));
+for (const e of L) c.appendChild(e.d !== undefined ? ligneDessinPlancheAcc(e) : e.s ? ligneSceneAcc(e.s) : ligneModeleAcc(e));
 let n = L.length;
 // avec une recherche, sous « Tout » : les scènes et les dessins qui correspondent
 const q = sansAccent(ACC.q).trim();
@@ -23741,12 +23781,12 @@ const vide = q
 ? 'Pas encore de favori. Touche ⋯ à côté d’un modèle, puis « Ajouter aux favoris ».'
 : f === 'recents'
 ? 'Les modèles que tu ouvres viendront ici.'
-: f.startsWith('d:')
-? 'Ce dossier est vide. Touche ⋯ à côté d’un modèle, puis « Ranger dans un dossier ».'
+: f.startsWith('p:')
+? 'Ce projet est vide. Touche ⋯ à côté d’un modèle, d’un dessin ou d’une scène, puis « Ajouter au projet… ».'
 : 'Aucun modèle ici.';
 c.appendChild(cree('p', 'avide', vide));
 }
-// le fil : Abtest › l'île (ou la collection), le nombre d'éléments ; un dossier a ses options
+// le fil : Abtest › l'île (ou la collection, ou le projet), le nombre d'éléments ; un projet a ses options
 const fil = $('#afil');
 fil.innerHTML = '';
 const t = cree('span', 'afilt');
@@ -23755,11 +23795,11 @@ t.appendChild(cree('span', 'ap', '›'));
 t.appendChild(cree('b', '', nomFiltre(ACC.filtre)));
 fil.appendChild(t);
 fil.appendChild(cree('span', 'anb', n + ' élément' + (n > 1 ? 's' : '')));
-if (ACC.filtre.startsWith('d:')) {
-const d = dossierDe(ACC.filtre.slice(2));
-const o = btnAcc('aopt', () => optionsDossier(d), ico('points'));
-o.id = 'adossieropt';
-o.setAttribute('aria-label', 'Options du dossier');
+if (ACC.filtre.startsWith('p:')) {
+const p = projetDe(ACC.filtre.slice(2));
+const o = btnAcc('aopt', () => optionsProjet(p), ico('points'));
+o.id = 'aprojetopt';
+o.setAttribute('aria-label', 'Options du projet');
 fil.appendChild(o);
 }
 }
@@ -23818,8 +23858,41 @@ s.items.length +
 )
 );
 b.append(tx, cree('span', 'acst'));
-l.append(b, cree('span', 'aopt vide'));
+appuiLong(b, () => optionsChose('s:' + s.id, s.nom));
+const o = btnAcc('aopt', () => optionsChose('s:' + s.id, s.nom), ico('points'));
+o.setAttribute('aria-label', 'Options de ' + s.nom);
+l.dataset.r = 's:' + s.id;
+l.append(b, o);
 return l;
+}
+// un dessin de Planche (dans un projet) : il s'ouvre dans Planche ; ⋯ ses options
+function ligneDessinPlancheAcc(e) {
+const l = cree('div', 'alig autre');
+l.dataset.r = e.r;
+const b = btnAcc('amod', () => ouvrirChose(e.r));
+b.appendChild(imgPlanche(e.d));
+const tx = cree('span', 'atx');
+const nm = cree('span', 'anm');
+nm.appendChild(cree('b', '', e.n));
+tx.appendChild(nm);
+tx.appendChild(cree('span', 'ameta', 'Dessin 2D' + (e.d ? '' : ' · pas sur ce téléphone')));
+b.append(tx, cree('span', 'acst'));
+appuiLong(b, () => optionsChose(e.r, e.n));
+const o = btnAcc('aopt', () => optionsChose(e.r, e.n), ico('points'));
+o.setAttribute('aria-label', 'Options de ' + e.n);
+l.append(b, o);
+return l;
+}
+// une chose d'un projet : un modèle (deRef), un dessin de Planche ({ r, n, d }) ou une scène ({ r, n, s }) ; null si la scène n'existe plus
+function entreeProjet(r) {
+if (r.includes('|')) return deRef(r);
+const id = r.slice(2);
+if (r.startsWith('d:')) {
+const d = dessinPlanche(id);
+return { r, id, n: d ? d.titre : RG.noms[r] || 'Dessin', d };
+}
+const s = SCST.l.find(x => x.id === id);
+return s ? { r, id, n: s.nom, s } : null;
 }
 // un dessin trouvé par la recherche (dessin/images/) : il s'ouvre tel quel
 function ligneDessinAcc(p) {
@@ -23886,7 +23959,8 @@ m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
 //   de menu), le bouton Réglages ; puis trois segments : Accueil, 3D (#aferme : ferme l'accueil, la vue 3D du modèle en cours), 2D (Planche).
 // - La page d'accueil (#acorps) : la recherche (ouvre la liste, clavier ouvert), Nouveau (Dessin 2D, Scène 3D, Modèle 3D) et Importer
 //   (la page d'envoi, LIEN_DESSIN), Reprendre (ce qui a été modifié, 8 au plus : 12-modifs.js), Projets (les trois îles), Collections
-//   (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude, ses dossiers, Nouveau dossier). En paysage : sur deux colonnes.
+//   (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude), Projets (les trois îles, ses projets, Nouveau projet).
+//   En paysage : sur deux colonnes.
 // - Les autres pages, chacune avec « ‹ Accueil » en haut à gauche : la liste « Mes modèles » (#apm, 13-accueil-liste.js), les scènes
 //   (#aps), les réglages (#apr), les Suggestions de Claude (#apg : INSPIRATION, les visuels faits par son Claude), « Modifiés » (#apmo,
 //   tout ce qui a été modifié : 12-modifs.js).
@@ -23965,7 +24039,7 @@ else if (ACC.page === 'reglages') remplirReglagesAcc();
 else if (ACC.page === 'modifs') remplirModifsAcc();
 else remplirSuggestions();
 }
-// après un changement (favori, statut, dossier, nom, suppression) : la page ouverte se refait, au même endroit
+// après un changement (favori, statut, projet, nom, suppression) : la page ouverte se refait, au même endroit
 function rafraichirAcc() {
 if (!accOuvert()) return;
 const c = $(PAGES_ACC[ACC.page]),
@@ -24194,7 +24268,7 @@ rep.id = 'areprendre';
 for (const o of L) rep.appendChild(carteModif(o));
 g.appendChild(rep);
 }
-// 4. Projets : les trois îles (chaque île est une page à part)
+// 4. Projets : les trois îles (chaque île est une page à part), puis ses projets (11-ranger.js) et « Nouveau projet »
 sectionAcc(d, 'Projets');
 const pj = cree('div', 'agroupe');
 pj.id = 'aprojets';
@@ -24211,8 +24285,31 @@ cls: p === PAGE ? 'ici' : ''
 b.dataset.p = p;
 pj.appendChild(b);
 }
+for (const p of RG.projets) {
+const t = cree('span', 'atuile aprj');
+t.style.setProperty('--pc', couleurProjet(p));
+t.appendChild(ico('dossier'));
+const n = p.m.length;
+const b = ligneAcc({
+tuile: t,
+titre: p.nom,
+n: n + ' élément' + (n > 1 ? 's' : ''),
+fn: () => ouvrirListeAcc('p:' + p.id),
+long: () => optionsProjet(p)
+});
+b.dataset.p = 'p:' + p.id;
+pj.appendChild(b);
+}
+const np = ligneAcc({
+ic: 'plus',
+titre: 'Nouveau projet',
+fn: () => creerProjetPuis(p => ouvrirListeAcc('p:' + p.id)),
+cls: 'ajout'
+});
+np.id = 'anvprojet';
+pj.appendChild(np);
 d.appendChild(pj);
-// 5. Collections : favoris, récents, ses créations, scènes, suggestions de son Claude ; puis ses dossiers
+// 5. Collections : favoris, récents, ses créations, scènes, suggestions de son Claude (ses dossiers d'avant sont devenus des projets)
 sectionAcc(d, 'Collections');
 const co = cree('div', 'agroupe');
 co.id = 'acollections';
@@ -24235,28 +24332,6 @@ INSPIRATION.length,
 'violet'
 );
 d.appendChild(co);
-const ds = cree('div', 'agroupe');
-ds.id = 'adossiers';
-for (const x of RG.dossiers) {
-const b = ligneAcc({
-ic: 'dossier',
-titre: x.nom,
-n: x.m.length,
-fn: () => ouvrirListeAcc('d:' + x.id),
-long: () => optionsDossier(x)
-});
-b.dataset.c = 'd:' + x.id;
-ds.appendChild(b);
-}
-const nd = ligneAcc({
-ic: 'plus',
-titre: 'Nouveau dossier',
-fn: () => creerDossierPuis(x => ouvrirListeAcc('d:' + x.id)),
-cls: 'ajout'
-});
-nd.id = 'anvdossier';
-ds.appendChild(nd);
-d.appendChild(ds);
 c.scrollTop = st;
 }
 // le nombre de modèles d'une île : la liste des vignettes prêtes d'avance (VIGS_DEPOT, clés « page|clé ») ; pour l'île ouverte, sans
@@ -24357,7 +24432,8 @@ n +
 (ici ? '' : ' · ' + (PAGES_NOM[pg] || pg)) +
 (s.partagee ? ' · partagée' : ''),
 fn: () => (ici ? depuisAccueil(() => entrerScene(s.id))() : allerA(pg, '', 'scene:' + s.id)),
-cls: 'sccarte'
+cls: 'sccarte',
+long: () => optionsChose('s:' + s.id, s.nom)
 });
 b.dataset.s = s.id;
 return b;
@@ -24469,7 +24545,7 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{taille();if(SC.o
 window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
 scene:{SC,SCST,entrer:entrerScene,sortir:sortirScene,ajouter:ajouterAScene,courante:sceneCourante,synchroniser,boite:boiteScene,viser:viserSc},
 comparer:{CP,entrer:entrerComparer,sortir:sortirComparer,versions:versionsDecodees,mettre:mettreEtape},
-rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauDossier,basculerDossier,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran}};
+rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauProjet,basculerProjet,projetDe,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran}};
 // l'empreinte du modèle affiché : toutes ses géométries (positions, couleurs) et leur place
 function empreinteVue(){
 let h=0;const m=v=>{h=(Math.imul(h,31)+Math.round(v*1e4))|0;};
