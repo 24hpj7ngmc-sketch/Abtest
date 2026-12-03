@@ -566,6 +566,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #bas #opts button.dot.on{background:rgba(91,124,250,.16);border-color:var(--a-ac)}
 #bas #opts select{background:var(--a-s1);border-color:var(--a-bd);color:var(--a-tx)}
 #bas #opts .sep{background:var(--a-bd)}
+#bas #opts button.pas{width:44px}
 #p3{grid-row:4;grid-column:1;min-height:0;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-tx);font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 #p3defile{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:0 calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 16px}
 /* l'espace du haut (pas de marge intérieure : la bande collée se colle tout en haut) */
@@ -19843,13 +19844,13 @@ location.href = page + (hash ? '#' + hash : '');
 }
 // au retour en arrière (la page revient telle quelle) : plus de voile
 window.addEventListener('pageshow', () => ($('#voyage').hidden = true));
-// les onglets des îles en haut de la liste : la liste se rouvre sur l'autre île
+// les onglets des îles en haut de la liste (depuis l'étape 3 du 03/12, elle ne sert plus qu'à choisir un modèle pour une scène)
 for (const a of $$('#onglets a'))
 a.addEventListener('click', e => {
 e.preventDefault();
 if (a.classList.contains('on')) return;
 const p = (a.getAttribute('href') || '').replace('./', '') || 'index.html';
-allerA(p, '', LST.choisir ? '' : 'liste');
+allerA(p, '', '');
 });
 // ouvrir un modèle : un gros modèle (plus de 150 ms à fabriquer, mesuré par dessin/vignettes.js, ou pas encore mesuré) montre d'abord
 // sa vignette et « Préparation du modèle… » (sa fabrication bloque l'écran un instant : le voile s'affiche avant). CHG.it : le modèle en route.
@@ -22731,12 +22732,14 @@ parts = [];
 if (k) parts.push(k.nom, k.L.findIndex(e => e.it === it) + 1 + ' / ' + k.L.length);
 if (it === S.it && sceneInfo && sceneInfo.tris) parts.push(nb(sceneInfo.tris) + ' triangles');
 $('#v3sur').textContent = parts.join(' · ');
-// l'icône de son origine (À la main, Dans l'appli, Claude), et celle de « Retouché » s'il a des retouches (à la place de ✏️ et 🛠)
+// l'icône de son origine (À la main, Dans l'appli, Claude), et celle de « Retouché » quand il est montré avec ses retouches (à la place
+// de ✏️ et 🛠) : pas celles d'avant un changement du modèle, qui ne s'appliquent plus
 const o = $('#v3ori'),
-L = parcoursModele(it);
+L = parcoursModele(it),
+ret = it === S.it && sceneInfo ? sceneInfo.retouche === 'local' || sceneInfo.retouche === 'depot' : L.some(x => x.t === 'Retouché');
 o.innerHTML = '';
 o.appendChild(marqueOrigine(L[0].o));
-if (L.some(x => x.t === 'Retouché')) {
+if (ret) {
 const r = marqueOrigine('app');
 r.title = 'Retouché';
 r.dataset.retouche = '1';

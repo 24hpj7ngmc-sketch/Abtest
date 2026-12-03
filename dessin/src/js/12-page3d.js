@@ -427,12 +427,14 @@ function majTitre3() {
   if (k) parts.push(k.nom, k.L.findIndex(e => e.it === it) + 1 + ' / ' + k.L.length);
   if (it === S.it && sceneInfo && sceneInfo.tris) parts.push(nb(sceneInfo.tris) + ' triangles');
   $('#v3sur').textContent = parts.join(' · ');
-  // l'icône de son origine (À la main, Dans l'appli, Claude), et celle de « Retouché » s'il a des retouches (à la place de ✏️ et 🛠)
+  // l'icône de son origine (À la main, Dans l'appli, Claude), et celle de « Retouché » quand il est montré avec ses retouches (à la place
+  // de ✏️ et 🛠) : pas celles d'avant un changement du modèle, qui ne s'appliquent plus
   const o = $('#v3ori'),
-    L = parcoursModele(it);
+    L = parcoursModele(it),
+    ret = it === S.it && sceneInfo ? sceneInfo.retouche === 'local' || sceneInfo.retouche === 'depot' : L.some(x => x.t === 'Retouché');
   o.innerHTML = '';
   o.appendChild(marqueOrigine(L[0].o));
-  if (L.some(x => x.t === 'Retouché')) {
+  if (ret) {
     const r = marqueOrigine('app');
     r.title = 'Retouché';
     r.dataset.retouche = '1';

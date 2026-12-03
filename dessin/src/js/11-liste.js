@@ -52,13 +52,13 @@ function allerA(page, hash, ouvrir) {
 }
 // au retour en arrière (la page revient telle quelle) : plus de voile
 window.addEventListener('pageshow', () => ($('#voyage').hidden = true));
-// les onglets des îles en haut de la liste : la liste se rouvre sur l'autre île
+// les onglets des îles en haut de la liste (depuis l'étape 3 du 03/12, elle ne sert plus qu'à choisir un modèle pour une scène)
 for (const a of $$('#onglets a'))
   a.addEventListener('click', e => {
     e.preventDefault();
     if (a.classList.contains('on')) return;
     const p = (a.getAttribute('href') || '').replace('./', '') || 'index.html';
-    allerA(p, '', LST.choisir ? '' : 'liste');
+    allerA(p, '', '');
   });
 // ouvrir un modèle : un gros modèle (plus de 150 ms à fabriquer, mesuré par dessin/vignettes.js, ou pas encore mesuré) montre d'abord
 // sa vignette et « Préparation du modèle… » (sa fabrication bloque l'écran un instant : le voile s'affiche avant). CHG.it : le modèle en route.

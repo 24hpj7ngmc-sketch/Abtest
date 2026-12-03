@@ -551,6 +551,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #bas #opts button.dot.on{background:rgba(91,124,250,.16);border-color:var(--a-ac)}
 #bas #opts select{background:var(--a-s1);border-color:var(--a-bd);color:var(--a-tx)}
 #bas #opts .sep{background:var(--a-bd)}
+#bas #opts button.pas{width:44px}
 #p3{grid-row:4;grid-column:1;min-height:0;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-tx);font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 #p3defile{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:0 calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 16px}
 /* l'espace du haut (pas de marge intérieure : la bande collée se colle tout en haut) */
