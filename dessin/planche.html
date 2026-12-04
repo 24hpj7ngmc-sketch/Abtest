@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Atelier">
-<meta name="theme-color" content="#14171c">
+<meta name="theme-color" content="#0e1014">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -716,11 +716,15 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* glisser vers la 3D de l'Atelier (étapes 8 et 9 de l'Atelier pro, js/16-glisser.js) : la page 2D glisse, la 3D est dessous (sous l'en-tête) */
 html,body{overscroll-behavior:none}
+/* le fond de la page = celui de la barre du haut (l'iPhone teinte le haut de l'écran avec, en fondu) : l'en-tête de l'Atelier sur la page 2D,
+   la barre de l'éditeur dans un dessin (04/12) */
+html,body{background:#0e1014}
+html:has(#ed:not([hidden])),html:has(#ed:not([hidden])) body{background:var(--sf)}
 #gl3d{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#0e1014;color:#9aa1ad;font:13px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #gl3d.vu{display:flex}
 #gl3d svg{color:#5b7cfa;margin-bottom:6px}
 #gl3d b{color:#e7e9ec;font-size:17px;font-weight:600}
-html.glarrive{background:var(--bg)}
+html.glarrive{background:#0e1014}
 html.glarrive body{animation:glfondu .2s ease-out}
 @keyframes glfondu{from{opacity:0}}
 </style>
@@ -3549,7 +3553,9 @@ function makeLayer(name){const o=cv(D.W,D.H);return{id:uid(),name,canvas:o.c,ctx
 // revenir à la galerie oublie le dessin gardé pour un rechargement (sessionStorage « planche.ouvert », 12-enregistrer.js)
 // étape 9 : la page 2D (04-page2d.js) est sombre, comme l'Atelier : les fenêtres de Planche ouvertes depuis elle aussi ; l'éditeur garde
 // le thème du téléphone, comme avant
-function showView(v){$('#gal').hidden=v!=='gal';$('#ed').hidden=v!=='ed';if(v==='ed')requestAnimationFrame(resizeStage);
+function showView(v){$('#gal').hidden=v!=='gal';$('#ed').hidden=v!=='ed';
+  // la couleur du haut de l'écran (sous l'heure) = celle de la barre du haut : l'en-tête de l'Atelier, ou la barre de l'éditeur
+  const tc=document.querySelector('meta[name=theme-color]');if(tc)requestAnimationFrame(()=>{tc.content=!$('#ed').hidden?getComputedStyle($('#ed .ebar')).backgroundColor:'#0e1014'});if(v==='ed')requestAnimationFrame(resizeStage);
   if(v==='gal')document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;
   if(v==='gal'){try{sessionStorage.removeItem('planche.ouvert')}catch(e){}pageMontree2()}}
 function setupDoc(d){

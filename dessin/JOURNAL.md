@@ -3,6 +3,12 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-04 — Plus de bande en fondu en haut de l'écran (le Claude de Frédéric)
+- **Pour le dessinateur** : en haut de l'écran, sous l'heure, l'iPhone teinte la barre d'état avec la couleur de fond de la page, puis la fait fondre dans l'en-tête. Ce fond (#14171c) était plus clair que l'en-tête (#0e1014), ce qui faisait une bande en fondu sur les pages 3D et 2D. La couleur est maintenant la même, il n'y a plus de bande.
+- Demandé par Frédéric (04/12, 23 h 46 : « une espèce d'effet de fondu en haut de page… enlève ça »). Mesuré sur ses captures : en haut, (19, 20, 25) à (20, 23, 30), qui fond vers (15, 16, 20) de l'en-tête entre 46 et 84 px.
+- Fichiers : `src/page.html` et `src/planche/page.html` (`theme-color` #0e1014) ; `src/style.css` (`html, body` : `--a-bg`) ; `src/planche/style.css` (`html, body` #0e1014 ; dans un dessin, la couleur de la barre de l'éditeur par `:has(#ed:not([hidden]))`) ; `src/planche/js/05-editeur.js` (`showView` met `theme-color` à la couleur de la barre du haut).
+- Vérifié : les couleurs (fond, barre du haut, theme-color) sont identiques sur la page 3D, la page 2D et l'éditeur de dessin, en thème sombre et clair. `SEUL=planche,interface` : 158 OK, 0 raté. Un premier passage s'était arrêté sur un dépassement de temps : relancé, il est passé. Pas vu sur un vrai iPhone : l'effet vient d'iOS.
+
 ## 2026-12-04 — Planche en bleu, la petite ligne de l'éditeur 3D lisible (le Claude de Frédéric)
 - **Pour le dessinateur** : dans un dessin, tout ce qui était rouge-orange (l'outil choisi, Enregistrer, « ‹ Terminé », les réglages allumés, le cadre Transformer, l'axe de symétrie) est maintenant bleu, comme le reste de l'Atelier. Dans l'éditeur 3D, la petite ligne au-dessus du nom (« CRÉATURES · 1 / 5 · … TRIANGLES ») est plus claire : elle semblait transparente.
 - Demandé par Frédéric (captures du 04/12, 21 h 49). `src/planche/style.css` (`--acc`, `--acc2`), `src/planche/js/05-editeur.js` (deux couleurs du calque de dessus), `src/style.css` (`#v3edsur` : `--a-tx2`).

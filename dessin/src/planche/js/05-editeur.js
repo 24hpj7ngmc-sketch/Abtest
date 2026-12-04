@@ -33,7 +33,9 @@ function makeLayer(name){const o=cv(D.W,D.H);return{id:uid(),name,canvas:o.c,ctx
 // revenir à la galerie oublie le dessin gardé pour un rechargement (sessionStorage « planche.ouvert », 12-enregistrer.js)
 // étape 9 : la page 2D (04-page2d.js) est sombre, comme l'Atelier : les fenêtres de Planche ouvertes depuis elle aussi ; l'éditeur garde
 // le thème du téléphone, comme avant
-function showView(v){$('#gal').hidden=v!=='gal';$('#ed').hidden=v!=='ed';if(v==='ed')requestAnimationFrame(resizeStage);
+function showView(v){$('#gal').hidden=v!=='gal';$('#ed').hidden=v!=='ed';
+  // la couleur du haut de l'écran (sous l'heure) = celle de la barre du haut : l'en-tête de l'Atelier, ou la barre de l'éditeur
+  const tc=document.querySelector('meta[name=theme-color]');if(tc)requestAnimationFrame(()=>{tc.content=!$('#ed').hidden?getComputedStyle($('#ed .ebar')).backgroundColor:'#0e1014'});if(v==='ed')requestAnimationFrame(resizeStage);
   if(v==='gal')document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;
   if(v==='gal'){try{sessionStorage.removeItem('planche.ouvert')}catch(e){}pageMontree2()}}
 function setupDoc(d){
