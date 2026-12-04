@@ -198,11 +198,11 @@ module.exports = async function testPage3d(chromium, args, note) {
       );
     else
       verifie(
-        'en portrait : le bouton sur toute la largeur (16 px de marge), la vue 10 px dessous, 155 px de haut (étape 8) (malgré une vieille taille gardée), le volet dessous',
+        'en portrait : le bouton sur toute la largeur (16 px de marge), la vue 10 px dessous, alignée sur le bouton (04/12 : coins arrondis), 155 px de haut (étape 8) (malgré une vieille taille gardée), le volet dessous',
         Math.abs(nouv.x - 16) <= 1 &&
           Math.abs(nouv.d - (vp.width - 16)) <= 1 &&
-          cv.x === 0 &&
-          cv.w === vp.width &&
+          Math.abs(cv.x - nouv.x) <= 1 &&
+          Math.abs(cv.d - nouv.d) <= 1 &&
           Math.abs(cv.y - nouv.b - 10) <= 1 &&
           Math.abs(cv.h - 155) <= 0.5 &&
           volet.y >= cv.b,

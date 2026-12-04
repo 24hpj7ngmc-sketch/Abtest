@@ -3,6 +3,13 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-04 — La vitrine arrondie, et « ‹ Terminé » de Planche sous la barre d'état de l'iPhone (le Claude de Frédéric)
+- **Pour le dessinateur** : la vitrine des pages 3D et 2D a maintenant des coins arrondis, alignée sur le bouton bleu « Nouveau … ». Dans un dessin, la barre du haut (« ‹ Terminé », Enregistrer…) passait sous l'heure de l'iPhone dans l'appli installée, et on ne pouvait plus sortir du dessin : elle est maintenant juste dessous.
+- Demandé par Frédéric (captures du 04/12, 21 h 37 : « arrondis un peu sur les côtés, ce sera moins brutal » ; « je peux pas quitter les dessins 2D »).
+- `src/style.css` : `body.v3colle #scene` sans marge négative, coins de 12 px, deux ombres pleines du fond de la page sur les côtés (elles cachent la liste qui défile dessous quand la vitrine est collée) ; la page 2D la reprend par `styles_atelier()`. `src/planche/style.css` : `.ebar` suit `env(safe-area-inset-top)` (et les côtés), comme l'en-tête de l'Atelier.
+- `test-page3d.js` : la vitrine est alignée sur le bouton (au lieu de toute la largeur).
+- Vérifié : les captures (page 3D en haut et défilée, page 2D, éditeur avec une fausse barre d'état de 47 px) ; les tests de Planche et de la page 3D, seuls (`SEUL=planche,page3d`, moins de 4 min) : 242 OK, 0 raté. Pas vu sur un vrai iPhone.
+
 ## 2026-12-04 — Grosse série de tests et rangement de l'Atelier (le Claude de Frédéric)
 - **Pour le dessinateur** : rien ne change à l'écran. Tes modèles, tes dessins, tes retouches et tes réglages sont tous là. Deux textes d'aide sont corrigés : la liste des gestes (la poignée n'existe plus, et on peut glisser entre les onglets) et « Comment ça marche » (envoyer une photo passe maintenant par 3D › « Nouveau modèle » › « Partir d'une photo »).
 - **Tests remis à jour pour les étapes 8 et 9** (publiées sans tests à la demande de Frédéric) :
