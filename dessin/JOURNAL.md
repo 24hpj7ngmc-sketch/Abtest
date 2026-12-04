@@ -17,7 +17,7 @@ Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, co
   - `src/planche/js/04-galerie.js` renommé `04-dessins.js` : la galerie n'existe plus, il garde les outils des dessins (infos, extraits, feuilles) ;
   - les en-têtes de `12-page3d.js` et `12-volet.js` décrivent l'état d'aujourd'hui ; l'histoire de chaque étape est dans `HISTORIQUE.md` et ici ; « Reprendre » devient « Modifiés » dans les commentaires.
 - **Notes rangées** : `LISEZMOI.md` § 9 commence par « L'Atelier aujourd'hui » : les écrans, le fichier de chaque morceau, les clés gardées sur le téléphone. Les longues lignes d'historique des étapes sont dans le nouveau `HISTORIQUE.md`. Le Claude de Frédéric a aussi une fiche de reprise dans son projet (`claude/atelier-reprise.md`).
-- **Branches du dépôt** (`atelier-pro` à `atelier-pro-9`, `batiments`, `crew`, `dessin`, `ile-v32`, `lexique`, `prochaine`, `claude/project-thread-a44nu6`) : tout leur contenu est dans `main`, on peut les supprimer. **Pas fait** : Frédéric est d'accord, mais le dépôt refuse la suppression depuis la session de Claude (erreur 403). Il peut les supprimer lui-même sur GitHub (page « Branches »).
+- **Branches du dépôt** (`atelier-pro` à `atelier-pro-9`, `batiments`, `crew`, `dessin`, `ile-v32`, `lexique`, `prochaine`, `claude/project-thread-a44nu6`) : tout leur contenu est dans `main`, Frédéric les a supprimées lui-même sur GitHub le 04/12 (le dépôt refuse la suppression depuis une session de Claude : erreur 403). Il ne reste que `main`.
 - Pages refaites par `fabriquer.py` (historique complet) : `DATES_DEPOT`, `VERSIONS_GZ` et `PREMIERES_DEPOT` identiques ; `index.html` pèse 6 Ko de moins.
 
 ## 2026-12-04 — L'Atelier pro, étape 9 : la page 2D de Planche, construite comme la page 3D
