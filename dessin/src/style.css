@@ -109,12 +109,37 @@ button:disabled{opacity:.38}
 /* en paysage, les deux rangées de l'éditeur tiennent sur une seule ligne */
 @media (orientation:landscape) and (min-width:700px){#edbas{flex-direction:row}#edbas .rang{flex:1 1 auto}#edoutils{flex-grow:1.4}}
 body.retouche #aide{display:none}
-/* tirer pour rafraîchir (12-rafraichir.js) : la pastille descend sous le doigt, dorée quand on peut relâcher */
-#tirer{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));z-index:40;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:22px;background:var(--pan2);border:1px solid var(--bord);color:var(--txt);font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,-56px);box-shadow:0 4px 14px rgba(0,0,0,.35)}
-#tirer .fl{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--pan);font-size:18px;line-height:1}
-#tirer.pret{background:var(--or);border-color:var(--or);color:#1a1405}
-#tirer.pret .fl{background:rgba(0,0,0,.12)}
-#tirer.retour{transition:transform .25s,opacity .25s}
+/* tirer pour actualiser (12-rafraichir.js, refait à l'étape 8) : sous l'en-tête (la boîte est placée par un transform, elle cache
+   l'indicateur tant qu'il est au-dessus), un rond de 36 px au thème, la flèche bleue qui tourne, une petite ligne grise dessous */
+#tirer{position:fixed;left:0;right:0;top:0;height:150px;overflow:hidden;z-index:45;pointer-events:none;visibility:hidden}
+#tirer.vu{visibility:visible}
+#tirer .tglis{position:absolute;left:50%;top:0;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:translate3d(-50%,-66px,0)}
+#tirer .trond{width:36px;height:36px;box-sizing:border-box;border-radius:50%;background:#1c2027;border:1px solid #262b34;display:flex;align-items:center;justify-content:center;color:#5b7cfa;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:transform .15s ease-out}
+#tirer.pret .trond{transform:scale(1.1)}
+#tirer svg{width:20px;height:20px;display:none}
+#tirer .tfl{display:block}
+#tirer.charge .tfl,#tirer.ajour .tfl{display:none}
+#tirer.charge .tan{display:block;animation:tirer-tourne .75s linear infinite}
+#tirer.ajour .tok{display:block}
+@keyframes tirer-tourne{to{transform:rotate(360deg)}}
+#tirer .ttx{position:relative;width:220px;height:20px}
+#tirer .ttx span{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:0 9px;border-radius:10px;background:#1c2027;border:1px solid #262b34;color:#9aa1ad;font:12px/18px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;opacity:0}
+#tirer[data-e=tire] [data-t=tire],#tirer[data-e=relache] [data-t=relache],#tirer[data-e=charge] [data-t=charge],#tirer[data-e=ajour] [data-t=ajour]{opacity:1}
+/* glisser entre Accueil, 3D et 2D (12-glisser.js, étape 8) : pendant le geste, l'accueil laisse voir la page 3D à côté de sa page ; la
+   place de l'en-tête sur la page qui ne l'a pas ; la page « Planche » qui arrive de la droite (aux couleurs de Planche) */
+#ahaut{touch-action:pan-y}
+#accueil.glvu[hidden]{display:flex}
+body.glisse #accueil{background:transparent}
+body.glisse #accueil .apanneau{background:var(--a-bg)}
+#glplace{flex:none;pointer-events:none}
+#app>#glplace{grid-row:1;grid-column:1/-1}
+#gl2d{position:fixed;left:0;right:0;bottom:0;top:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#ebeae6;color:#5f6168;font:13px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#gl2d.vu{display:flex}
+#gl2d .ico{width:28px;height:28px;color:#5b7cfa;margin-bottom:6px}
+#gl2d b{color:#16171a;font-size:17px;font-weight:600}
+@media (prefers-color-scheme:dark){#gl2d{background:#121316;color:#9c9ea6}#gl2d b{color:#ededeb}}
+html.glarrive body{animation:glfondu .2s ease-out}
+@keyframes glfondu{from{opacity:0}}
 /* ---------------------------------------------------------------- les outils du 02/12 : accueil, rangement, scènes, comparer, outils de la vue */
 /* les modes : leurs barres remplacent celles de la visionneuse */
 #schaut,#scbas,#cphaut,#cpbas,#cpcv,#cplab,#scinfo{display:none}
@@ -284,18 +309,15 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .asec h2{margin:0;font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
 :is(#accueil,.pro) .asec button{margin:-13px -6px;padding:0 6px;color:var(--a-ac);font-size:13px;font-weight:550}
 :is(#accueil,.pro) .acol>.asec:first-child{margin-top:4px}
-/* la recherche, Nouveau, Importer */
+/* la recherche (étape 8 : Nouveau et Importer ont quitté l'accueil) */
 :is(#accueil,.pro) .arech{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 14px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx3);font-size:15px}
 :is(#accueil,.pro) .arech span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :is(#accueil,.pro) .arech .ico{width:18px;height:18px;color:var(--a-tx2)}
-:is(#accueil,.pro) .anv{display:flex;gap:10px;margin-top:10px}
-:is(#accueil,.pro) .anv>*{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-weight:600;font-size:15px;text-align:center}
 :is(#accueil,.pro) .aprim{background:var(--a-ac);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 :is(#accueil,.pro) .aprim:active{background:#4b6be6}
 :is(#accueil,.pro) .agris{background:var(--a-s2);border:1px solid var(--a-bd)}
 :is(#accueil,.pro) .apetit{width:16px;height:16px;opacity:.85;transition:transform .2s}
 :is(#accueil,.pro) .apetit.tourne{transform:rotate(180deg)}
-:is(#accueil,.pro) .anvmenu{margin-top:8px}
 /* un bloc de lignes (projets, collections, nouveau, suggestions, scènes, réglages) */
 :is(#accueil,.pro) .agroupe{background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;overflow:hidden}
 :is(#accueil,.pro) .agroupe+.agroupe{margin-top:10px}
@@ -582,7 +604,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #bas #opts .sep{background:var(--a-bd)}
 #bas #opts button.pas{width:44px}
 #p3{grid-row:4;grid-column:1;min-height:0;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-tx);font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-#p3defile{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;padding:0 calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 16px}
+#p3defile{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:0 calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 16px}
 /* l'espace du haut (pas de marge intérieure : la bande collée se colle tout en haut) */
 #p3defile::before{content:'';display:block;height:12px}
 /* les boutons de la vue : le titre en haut à gauche, les flèches au milieu des bords, Photo et ⋯ en bas à gauche, Recentrer, Pause, Plein
@@ -876,9 +898,10 @@ body.v3colle #p3bande{top:var(--h3d,130px)}
 body.v3colle #prec{left:calc(6px + env(safe-area-inset-left))}
 body.v3colle #suiv{right:calc(6px + env(safe-area-inset-right))}
 /* étape 6 (croquis « Croquis-3D-reduite ») : la vitrine fait 120 px, sans poignée, rien dans son bas ; « Ouvrir » en haut à droite (36 px
-   visibles, 44 touchables) ; ▶ un peu plus bas que ◀, juste sous « Ouvrir », sans le toucher */
+   visibles, 44 touchables) ; ▶ un peu plus bas que ◀, juste sous « Ouvrir », sans le toucher (étape 8, vitrine de 155 px : 6 px plus
+   bas que ◀, toujours sous « Ouvrir ») */
 body.v3colle #v3 #v3ouvrir{top:2px;right:calc(6px + env(safe-area-inset-right));bottom:auto;height:44px;border:4px solid transparent;background-clip:padding-box;padding:0 14px 0 12px;box-shadow:none}
-body.v3colle #suiv{top:48px;margin-top:0}
+body.v3colle #suiv{top:max(48px,calc(50% - 16px));margin-top:0}
 /* le nom du modèle affiché dans la bande collée (quand sa ligne n'est pas à l'écran) */
 #p3 .p3bnom{margin-left:auto;min-width:0;padding-left:10px;font-size:13.5px;font-weight:550;letter-spacing:0;color:#8ea4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #p3 .p3bnom[hidden]{display:none}

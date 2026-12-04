@@ -3,8 +3,7 @@
 // une seule couleur d'accent (bleu), des icônes au trait (12-icones.js), pas d'émoji, 44 px au moins pour tout ce qui se touche.
 // - L'en-tête (sur toutes les pages de l'accueil) : le logo, « Atelier », l'étiquette du projet « Abtest » (il n'y a qu'un projet : pas
 //   de menu), le bouton Réglages ; puis trois segments : Accueil, 3D (#aferme : ferme l'accueil, la vue 3D du modèle en cours), 2D (Planche).
-// - La page d'accueil (#acorps) : la recherche (ouvre la liste, clavier ouvert), Nouveau (Dessin 2D, Scène 3D, Modèle 3D) et Importer
-//   (la page d'envoi, LIEN_DESSIN), Dernières avancées (depuis l'étape 7 : le travail de son collègue, avant / pendant / après, 12 au
+// - La page d'accueil (#acorps) : la recherche (ouvre la liste, clavier ouvert), Dernières avancées (depuis l'étape 7 : le travail de son collègue, avant / pendant / après, 12 au
 //   plus : 12-avancees.js ; elles remplacent Reprendre), Projets (les trois îles), Collections
 //   (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude), Projets (les trois îles, ses projets, Nouveau projet).
 //   En paysage : sur deux colonnes.
@@ -38,9 +37,9 @@ const INSPIRATION = [
   }
 ];
 // ACC.premier : le modèle qui va s'afficher au démarrage (pas encore fabriqué quand l'accueil s'ouvre) ; ACC.page : la page montrée ;
-// ACC.nouveau : les trois lignes de « Nouveau » ouvertes ; ACC.filtre, ACC.q, ACC.tri : la liste « Mes modèles » (13-accueil-liste.js)
+// ACC.filtre, ACC.q, ACC.tri : la liste « Mes modèles » (13-accueil-liste.js)
 // ACC.org : la section en mode rangement (« projets », « collections », « liste » : 12-organiser.js), ou rien
-const ACC = { premier: null, page: 'accueil', nouveau: false, filtre: 'tout', q: '', tri: 'nom', org: '' };
+const ACC = { premier: null, page: 'accueil', filtre: 'tout', q: '', tri: 'nom', org: '' };
 const PAGES_ACC = {
   accueil: '#acorps',
   liste: '#apm',
@@ -60,7 +59,6 @@ function ouvrirAccueil(page) {
   page = ANCIENS_ACC[page] || page;
   ACC.page = PAGES_ACC[page] ? page : 'accueil';
   ACC.org = '';
-  if (ACC.page === 'accueil') ACC.nouveau = false;
   fermerListe();
   fermerPlus();
   $('#accueil').hidden = false;
@@ -89,7 +87,6 @@ const depuisAccueil = fn => () => {
 function allerPageAcc(page) {
   ACC.page = PAGES_ACC[page] ? page : 'accueil';
   ACC.org = '';
-  if (ACC.page === 'accueil') ACC.nouveau = false;
   fermerTri();
   remplirAccueil();
   $(PAGES_ACC[ACC.page]).scrollTop = 0;
@@ -289,53 +286,9 @@ function remplirMaison() {
   );
   r.id = 'arecherche';
   g.appendChild(r);
-  // 2. Nouveau (trois lignes juste dessous) et Importer (la page d'envoi d'un dessin)
-  const nv = cree('div', 'anv');
-  const bn = btnAcc(
-    'aprim',
-    () => {
-      ACC.nouveau = !ACC.nouveau;
-      remplirMaison();
-    },
-    ico('plus'),
-    cree('span', '', 'Nouveau'),
-    ico('bas', 'apetit' + (ACC.nouveau ? ' tourne' : ''))
-  );
-  bn.id = 'anouveau';
-  bn.setAttribute('aria-expanded', ACC.nouveau ? 'true' : 'false');
-  const bi = lienAcc('agris', LIEN_DESSIN, ico('envoi'), cree('span', '', 'Importer'));
-  bi.id = 'aimporter';
-  bi.setAttribute('aria-label', 'Importer un dessin (page d’envoi)');
-  nv.append(bn, bi);
-  g.appendChild(nv);
-  if (ACC.nouveau) {
-    const m = cree('div', 'agroupe anvmenu');
-    m.id = 'anvmenu';
-    m.append(
-      ligneAcc({
-        ic: 'crayon',
-        titre: 'Dessin 2D',
-        sous: 'Planche, tes dessins sur le téléphone',
-        fn: () => versPlanche(),
-        id: 'anv2d'
-      }),
-      ligneAcc({
-        ic: 'calques',
-        titre: 'Scène 3D',
-        sous: 'Une scène vide, pour réunir des modèles',
-        fn: depuisAccueil(() => entrerScene(nouvelleScene().id)),
-        id: 'anvscene'
-      }),
-      ligneAcc({
-        ic: 'cube',
-        titre: 'Modèle 3D',
-        sous: 'Envoie un croquis, ton Claude le fabrique',
-        lien: LIEN_DESSIN,
-        id: 'anvmodele'
-      })
-    );
-    g.appendChild(m);
-  }
+  // 2. (étape 8 : la rangée « Nouveau » / « Importer » et son menu ont quitté l'accueil, à la demande de Frédéric ; un modèle 3D :
+  // « Nouveau modèle » de la page 3D (12-nouveau.js) ; un dessin 2D : le segment 2D ; envoyer un croquis : Nouveau modèle › photo, ou
+  // « Envoyer à ton Claude » d'une fiche ; une scène : la page Scènes, depuis Collections)
   // 3. Dernières avancées (étape 7, 12-avancees.js) : à la place de Reprendre, le travail de son collègue, 12 cartes au plus, la plus
   // récente à gauche ; « Tout voir » : la grille (#apav). Ce qui a été modifié sur ce téléphone est dans la page « Modifiés » (12-modifs.js,
   // en bas de « Tout voir ») ; ce qu'on a regardé, dans la collection Récents

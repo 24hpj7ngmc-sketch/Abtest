@@ -198,13 +198,13 @@ module.exports = async function testPage3d(chromium, args, note) {
       );
     else
       verifie(
-        'en portrait : le bouton sur toute la largeur (16 px de marge), la vue 10 px dessous, 120 px de haut (malgré une vieille taille gardée), le volet dessous',
+        'en portrait : le bouton sur toute la largeur (16 px de marge), la vue 10 px dessous, 155 px de haut (étape 8) (malgré une vieille taille gardée), le volet dessous',
         Math.abs(nouv.x - 16) <= 1 &&
           Math.abs(nouv.d - (vp.width - 16)) <= 1 &&
           cv.x === 0 &&
           cv.w === vp.width &&
           Math.abs(cv.y - nouv.b - 10) <= 1 &&
-          Math.abs(cv.h - 120) <= 0.5 &&
+          Math.abs(cv.h - 155) <= 0.5 &&
           volet.y >= cv.b,
         JSON.stringify({ nouv, cv, volet })
       );
@@ -604,7 +604,7 @@ module.exports = async function testPage3d(chromium, args, note) {
       'au rechargement : la même taille de vitrine (la vieille taille ignorée et effacée), la même page',
       Math.abs(cv4.w - cv0.w) <= 1 &&
         Math.abs(cv4.h - cv0.h) <= 1 &&
-        (paysage || Math.abs(cv4.h - 120) <= 0.5) &&
+        (paysage || Math.abs(cv4.h - 155) <= 0.5) &&
         (await ev(() => localStorage.getItem('atelier.vue3d'))) === null &&
         !(await vu('#accueil')) &&
         (await ev(() => window.VIS.page3.P3.cat)) === catAvant,

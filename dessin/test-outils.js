@@ -2,7 +2,8 @@
 // Suggestions de Claude, Scènes, Réglages), le rangement, les vignettes prêtes d'avance, les scènes, comparer, la barre d'outils de la vue,
 // le passage d'une île à l'autre ; et l'étape 2 du 03/12 (etape2) : les dossiers de l'étape 1 devenus projets, « Modifiés » (l'ancien Reprendre) rempli,
 // Récents, les origines et leur filtre, un projet créé, rempli, renommé, supprimé, Organiser au doigt (événements tactiles), le
-// rechargement de chaque écran ; et l'étape 7 (etape7, iPhone 13 en portrait) : les Dernières avancées de l'accueil (avant / pendant / après)
+// rechargement de chaque écran ; et l'étape 7 (etape7, iPhone 13 en portrait) : les Dernières avancées de l'accueil (avant / pendant / après) ;
+// et l'étape 8 (etape8, iPhone 13, vrais gestes tactiles) : l'accueil sans Nouveau ni Importer, tirer pour actualiser, glisser entre Accueil, 3D et 2D
 // comme sur un téléphone Android : profil Pixel 7 de Playwright, en portrait puis en paysage. Appelé par dessin/test.js, qui compte les OK
 // et les ratés. Les pages sont servies par un petit serveur (le dossier dessin/, comme GitHub Pages) pour que les images se chargent.
 const http = require('http');
@@ -334,9 +335,9 @@ module.exports = async function testOutils(chromium, args, note) {
     await recharger();
     await sansDepot();
     await p.waitForTimeout(300);
-    // une scène faite maintenant : Nouveau → Scène 3D, un modèle ajouté, Fini
-    await tape('#anouveau');
-    await tape('#anvscene', 600);
+    // une scène faite maintenant : Collections › Scènes › Nouvelle scène (étape 8 : Nouveau a quitté l'accueil), un modèle ajouté, Fini
+    await tape('#acollections [data-c="scenes"]');
+    await tape('#asnouvelle', 600);
     await ev(() =>
       window.VIS.scene.ajouter(
         window.VIS.tous.find(i => i.id === 'inspi.tortue'),
@@ -971,21 +972,18 @@ module.exports = async function testOutils(chromium, args, note) {
         !haut.tabs,
       JSON.stringify(haut)
     );
-    // la page d'accueil, dans l'ordre : recherche, Nouveau / Importer, Dernières avancées (étape 7, à la place de Reprendre), Projets,
-    // Collections ; plus de carte « Ton modèle » ni de
-    // grosses cartes d'inspiration
+    // la page d'accueil, dans l'ordre : recherche, Dernières avancées (étape 7, à la place de Reprendre), Projets, Collections ; plus de
+    // carte « Ton modèle » ni de grosses cartes d'inspiration ; étape 8 : plus de Nouveau ni d'Importer
     const ordre = await ev(() => ({
       blocs: [...document.querySelectorAll('#acorps .arech,#acorps .anv,#acorps .asec h2')].map(e =>
         e.tagName === 'H2' ? e.textContent : e.className.split(' ')[0]
       ),
-      importer: (document.querySelector('#aimporter') || {}).href || '',
+      nv: document.querySelectorAll('#anouveau,#aimporter,#anvmenu').length,
       anciens: document.querySelectorAll('#amodele,.inspi,.tuile,.tonmod').length
     }));
     verifie(
-      'accueil : recherche, Nouveau et Importer, Dernières avancées, Projets, Collections (sans « Ton modèle » ni inspiration en grand)',
-      ordre.blocs.join() === 'arech,anv,Dernières avancées,Projets,Collections' &&
-        /github\.com\/.*\/upload\/main\/dessin\/images$/.test(ordre.importer) &&
-        ordre.anciens === 0,
+      'accueil : recherche, Dernières avancées, Projets, Collections (sans Nouveau ni Importer, ni « Ton modèle » ni inspiration en grand)',
+      ordre.blocs.join() === 'arech,Dernières avancées,Projets,Collections' && ordre.nv === 0 && ordre.anciens === 0,
       JSON.stringify(ordre)
     );
     verifie("accueil : pas d'émoji", await sansEmoji());
@@ -1053,21 +1051,7 @@ module.exports = async function testOutils(chromium, args, note) {
       JSON.stringify(cols)
     );
     if (profil === 'Pixel 7') await p.screenshot({ path: path.join(captures, 'outils-accueil.png') });
-    // Nouveau : trois lignes juste dessous (Dessin 2D, Scène 3D, Modèle 3D qui ouvre la page d'envoi)
-    await tape('#anouveau');
-    const nv = await ev(() => ({
-      l: [...document.querySelectorAll('#anvmenu .arow b')].map(b => b.textContent).join(),
-      lien: (document.querySelector('#anvmodele') || {}).href || '',
-      ouvert: document.querySelector('#anouveau').getAttribute('aria-expanded')
-    }));
-    verifie(
-      'Nouveau : Dessin 2D, Scène 3D, Modèle 3D (la page d’envoi)',
-      nv.l === 'Dessin 2D,Scène 3D,Modèle 3D' && /upload\/main\/dessin\/images$/.test(nv.lien) && nv.ouvert === 'true',
-      JSON.stringify(nv)
-    );
-    await taille44('accueil, Nouveau ouvert');
-    await tape('#anouveau');
-    verifie('Nouveau se replie', !(await vu('#anvmenu')));
+    await taille44('accueil');
     // les collections ouvrent la liste au bon filtre ; « ‹ Accueil » revient
     for (const [c, f, fil] of [
       ['fav', 'fav', 'Favoris'],
@@ -1518,12 +1502,13 @@ module.exports = async function testOutils(chromium, args, note) {
         !(await ev(() => window.VIS.comparer.CP.on)) && (await ev(() => window.VIS.info.tris)) > 0
       );
 
-      // une scène, par Nouveau → Scène 3D (une scène vide) : ＋ Ajouter (la liste sert à choisir), annuler / refaire, Fini
+      // une scène, par Collections › Scènes › Nouvelle scène (étape 8 : Nouveau a quitté l'accueil) (une scène vide) : ＋ Ajouter (la
+      // liste sert à choisir), annuler / refaire, Fini
       const avant = await ev(() => window.VIS.scene.SCST.l.length);
       await versAccueil();
-      await tape('#anouveau');
-      await tape('#anvscene', 600);
-      verifie('Nouveau → Scène 3D : le mode Scène', await ev(() => window.VIS.scene.SC.on));
+      await tape('#acollections [data-c="scenes"]');
+      await tape('#asnouvelle', 600);
+      verifie('Scènes › Nouvelle scène : le mode Scène', await ev(() => window.VIS.scene.SC.on));
       const scenes = await ev(() => window.VIS.scene.SCST.l.map(s => s.id + ':' + s.items.length));
       verifie(
         'la scène partagée « La rencontre » est arrivée (11 modèles)',
@@ -1683,8 +1668,307 @@ module.exports = async function testOutils(chromium, args, note) {
     await etape2(profil);
   }
   await etape7();
+  await etape8();
   await b.close();
   srv.close();
+
+  // ================================================================ l'étape 8 (commande de Frédéric du 04/12, 2 h 53) : la vitrine à 155 px,
+  // l'accueil sans Nouveau ni Importer, tirer pour actualiser refait, glisser entre Accueil, 3D et 2D ; sur un iPhone 13 en portrait, avec
+  // de vrais gestes tactiles (Input.dispatchTouchEvent : le navigateur décide lui-même de faire défiler ou non) ; captures à
+  // deviceScaleFactor 2 : l'accueil, l'actualisation au seuil, un glissé à mi-chemin entre Accueil et 3D ; puis le paysage
+  async function etape8() {
+    const profil = 'iPhone 13';
+    const ctx = await b.newContext(Object.assign({}, devices[profil], { deviceScaleFactor: 2 }));
+    await ctx.addInitScript(() => {
+      if (!localStorage.getItem('atelier.vitrine')) localStorage.setItem('atelier.vitrine', 'fixe');
+    });
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    p.on('console', m => {
+      if (m.type() === 'error') errs.push(m.text());
+    });
+    // (Planche demande avant de quitter un dessin pas enregistré : on reste)
+    p.on('dialog', d => d.dismiss().catch(() => {}));
+    const verifie = (nom, cond, detail) => note('outils ' + profil + ' étape 8 : ' + nom, cond, detail);
+    const ev = (fn, a) => p.evaluate(fn, a);
+    const vu = sel => p.locator(sel).first().isVisible();
+    const cdp = await ctx.newCDPSession(p);
+    const W = 390;
+    // un doigt de (x0, y0) à (x1, y1), en `pas` mouvements ; lacher: false le laisse posé
+    const geste = async (x0, y0, x1, y1, o = {}) => {
+      const pas = o.pas || 12;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
+      for (let i = 1; i <= pas; i++) {
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x: x0 + ((x1 - x0) * i) / pas, y: y0 + ((y1 - y0) * i) / pas }]
+        });
+        await p.waitForTimeout(o.attente || 24);
+      }
+      if (o.lacher !== false) await lacher(o.apres);
+    };
+    const lacher = async apres => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await p.waitForTimeout(apres || 600);
+    };
+    const pret = async () => {
+      await p.waitForFunction(() => window.VIS && window.VIS.info, null, { timeout: 60000 });
+      await p.waitForTimeout(900);
+    };
+    // où l'on est : l'onglet (0 Accueil, 1 3D), le segment allumé, la page de l'accueil, l'adresse
+    const ou = () =>
+      ev(() => ({
+        acc: !document.querySelector('#accueil').hidden,
+        seg: [...document.querySelectorAll('#ahaut .asegs button.actif')].map(b => b.id).join(),
+        page: window.VIS.accueil.ACC.page,
+        url: location.pathname.split('/').pop(),
+        qui: window.GLISSER.GESTE.qui
+      }));
+    // le milieu d'un élément, à l'écran
+    const centre = sel =>
+      ev(s => {
+        const r = document.querySelector(s).getBoundingClientRect();
+        return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + Math.min(r.height / 2, 30)), t: r.top, b: r.bottom };
+      }, sel);
+    const enHaut = () => ev(() => document.querySelectorAll('#p3defile,.apanneau').forEach(e => (e.scrollTop = 0)));
+    await p.goto(base + 'index.html');
+    await pret();
+    // 1. l'accueil : plus de Nouveau ni d'Importer ; « Dernières avancées » juste sous la recherche
+    const acc = await ev(() => {
+      const r = s => document.querySelector(s).getBoundingClientRect(),
+        h = [...document.querySelectorAll('#acorps .asec h2')].map(x => x.textContent);
+      return {
+        nv: document.querySelectorAll('#anouveau,#aimporter,#anvmenu,#acorps .anv').length,
+        h0: h[0],
+        ecart: Math.round(r('#acorps .asec').top - r('#arecherche').bottom),
+        mots: /Nouveau\b(?! projet)|Importer/.test(document.querySelector('#acorps').innerText)
+      };
+    });
+    verifie(
+      'l’accueil : plus de Nouveau ni d’Importer ; « Dernières avancées » juste sous la recherche',
+      acc.nv === 0 && !acc.mots && acc.h0 === 'Dernières avancées' && acc.ecart >= 0 && acc.ecart <= 30,
+      JSON.stringify(acc)
+    );
+    await p.screenshot({ path: path.join(captures, 'etape8-1-accueil.png') });
+    // tout reste joignable : Nouveau modèle sur la page 3D, la 2D dans l'en-tête, Scènes dans Collections (Nouvelle scène), la page
+    // d'envoi dans « Plus » et dans Nouveau modèle
+    verifie(
+      'Nouveau et Importer joignables ailleurs (3D : Nouveau modèle ; 2D : en-tête ; Scènes : Collections)',
+      (await p.locator('#a2d').count()) === 1 &&
+        (await p.locator('#acollections [data-c="scenes"]').count()) === 1 &&
+        (await p.locator('#p3nouv').count()) === 1
+    );
+
+    // 2. tirer pour actualiser (sur l'accueil, page tout en haut)
+    await ev(() => {
+      window.__marque = 1;
+      window.__ls = [];
+      new PerformanceObserver(l => window.__ls.push(...l.getEntries().map(e => e.value))).observe({ type: 'layout-shift' });
+    });
+    const panneau = '#acorps';
+    const top0 = await ev(() => document.querySelector('#acorps').offsetTop);
+    await geste(200, 300, 200, 340, { lacher: false });
+    const t40 = await ev(() => ({
+      e: document.querySelector('#tirer').dataset.e,
+      vu: document.querySelector('#tirer').classList.contains('vu'),
+      tr: getComputedStyle(document.querySelector('#acorps')).transform,
+      top: document.querySelector('#acorps').offsetTop,
+      ls: window.__ls.length
+    }));
+    await lacher(700);
+    const a40 = await ev(() => ({
+      marque: window.__marque,
+      tr: getComputedStyle(document.querySelector('#acorps')).transform,
+      vu: document.querySelector('#tirer').classList.contains('vu')
+    }));
+    verifie(
+      'un tirage de 40 px : « Tire pour actualiser », le contenu suit (transform), puis tout revient sans recharger',
+      t40.vu && t40.e === 'tire' && t40.tr !== 'none' && a40.marque === 1 && a40.tr === 'none' && !a40.vu,
+      JSON.stringify({ t40, a40 })
+    );
+    verifie(
+      'pendant le tirage : aucun changement de mise en page (rien que des transform)',
+      t40.top === top0 && t40.ls === 0 && (await ev(() => window.__ls.length)) === 0,
+      JSON.stringify({ top0, t40 })
+    );
+    // pas de tirage si la page n'est pas tout en haut
+    await ev(() => (document.querySelector('#acorps').scrollTop = 200));
+    await p.waitForTimeout(200);
+    await geste(200, 300, 200, 400, { lacher: false });
+    const pasHaut = await ev(() => ({ vu: document.querySelector('#tirer').classList.contains('vu'), qui: window.GLISSER.GESTE.qui }));
+    await lacher(900);
+    verifie(
+      'pas de tirage si la page n’est pas tout en haut',
+      !pasHaut.vu && pasHaut.qui !== 'tirer' && (await ev(() => window.__marque)) === 1,
+      JSON.stringify(pasHaut)
+    );
+    await enHaut();
+    await p.waitForTimeout(200);
+    // un tirage de 90 px : au seuil « Relâche pour actualiser » (capture), lâché : la page se recharge, même écran, « À jour »
+    await geste(200, 300, 200, 390, { lacher: false, pas: 15 });
+    await p.waitForTimeout(250);
+    const t90 = await ev(() => ({
+      e: document.querySelector('#tirer').dataset.e,
+      pret: document.querySelector('#tirer').classList.contains('pret'),
+      ls: window.__ls.length
+    }));
+    await p.screenshot({ path: path.join(captures, 'etape8-2-actualisation-au-seuil.png') });
+    await lacher(200);
+    const charge = await ev(() => document.querySelector('#tirer').dataset.e);
+    await p.waitForFunction(() => window.__marque === undefined && window.VIS && window.VIS.info, null, { timeout: 60000 });
+    await p.waitForTimeout(500);
+    const apres = await ev(() => ({
+      acc: !document.querySelector('#accueil').hidden,
+      page: window.VIS.accueil.ACC.page,
+      e: document.querySelector('#tirer').dataset.e,
+      vu: document.querySelector('#tirer').classList.contains('vu')
+    }));
+    verifie(
+      'un tirage de 90 px : « Relâche pour actualiser », « Actualisation… », la page se recharge sur le même écran, « À jour »',
+      t90.e === 'relache' && t90.pret && t90.ls === 0 && charge === 'charge' && apres.acc && apres.page === 'accueil' && apres.e === 'ajour' && apres.vu,
+      JSON.stringify({ t90, charge, apres })
+    );
+    await p.waitForTimeout(1800);
+    verifie('« À jour » s’efface', !(await ev(() => document.querySelector('#tirer').classList.contains('vu'))));
+
+    // 3. glisser : Accueil → 3D (vers la gauche, sur l'en-tête), avec la capture à mi-chemin
+    await geste(330, 60, 175, 64, { lacher: false });
+    await p.waitForTimeout(150);
+    const mi = await ev(() => {
+      const a = document.querySelector('#acorps').getBoundingClientRect(),
+        d = document.querySelector('#p3').getBoundingClientRect();
+      return { a: Math.round(a.left), d: Math.round(d.left), h: Math.round(document.querySelector('#ahaut').getBoundingClientRect().left) };
+    });
+    await p.screenshot({ path: path.join(captures, 'etape8-3-glisse-accueil-3d.png') });
+    await lacher();
+    let o = await ou();
+    verifie(
+      'Accueil → 3D en glissant vers la gauche (la page suit le doigt, l’en-tête reste ; le segment 3D s’allume)',
+      mi.a < -100 && mi.a > -W && mi.d > 0 && mi.d < W && Math.abs(mi.d - mi.a - W) <= 2 && mi.h === 0 && !o.acc && o.seg === 'aferme' && !o.qui,
+      JSON.stringify({ mi, o })
+    );
+    // 4. la vitrine fait 155 px
+    const v = await ev(() => Math.round(document.querySelector('#cv').getBoundingClientRect().height));
+    verifie('la vitrine fait 155 px', v === 155, String(v));
+    // pas de tirage sur la vitrine
+    const cv = await centre('#cv');
+    await geste(cv.x, cv.t + 20, cv.x, cv.t + 120, { lacher: false });
+    const surV = await ev(() => document.querySelector('#tirer').classList.contains('vu'));
+    await lacher(900);
+    verifie('pas de tirage sur la vitrine (elle tourne le modèle)', !surV && (await ev(() => !!window.VIS)) && !(await ou()).acc);
+    // aucun changement d'onglet en glissant sur la vitrine, le volet
+    await geste(cv.x + 120, cv.t + 60, cv.x - 150, cv.t + 64);
+    o = await ou();
+    verifie('un glissé sur la vitrine ne change pas d’onglet', !o.acc && o.url === 'index.html' && o.seg === 'aferme', JSON.stringify(o));
+    const vol = await centre('#p3volet');
+    await geste(330, vol.y, 60, vol.y + 4);
+    o = await ou();
+    verifie('un glissé sur le volet ne change pas d’onglet', !o.acc && o.url === 'index.html' && o.seg === 'aferme', JSON.stringify(o));
+    // un défilement vertical de la liste ne change pas d'onglet
+    await enHaut();
+    await p.waitForTimeout(300);
+    const y0 = await ev(() => document.querySelector('#p3defile').scrollTop);
+    await geste(200, 600, 220, 360);
+    o = await ou();
+    const y1 = await ev(() => document.querySelector('#p3defile').scrollTop);
+    verifie('un défilement vertical de la liste ne change pas d’onglet', y1 > y0 + 50 && !o.acc && o.seg === 'aferme', JSON.stringify({ y0, y1, o }));
+    // un glissé court revient en place
+    const ligne = await centre('#p3lignes');
+    await geste(300, Math.min(600, ligne.y + 40), 220, Math.min(600, ligne.y + 40) + 3);
+    o = await ou();
+    const reste = await ev(() => getComputedStyle(document.querySelector('#p3')).transform);
+    verifie('un glissé court revient en place', !o.acc && o.seg === 'aferme' && reste === 'none' && !o.qui, JSON.stringify({ o, reste }));
+    // 3D → Accueil (vers la droite, sur une ligne de la liste)
+    await geste(60, Math.min(600, ligne.y + 40), 330, Math.min(600, ligne.y + 40) + 4);
+    o = await ou();
+    verifie('3D → Accueil en glissant vers la droite', o.acc && o.seg === 'aaccueil' && o.page === 'accueil', JSON.stringify(o));
+    // avant l'Accueil : un petit rebond, rien ne change
+    await geste(60, 60, 330, 64);
+    o = await ou();
+    verifie('vers la droite depuis l’Accueil : un rebond, rien ne change', o.acc && o.seg === 'aaccueil', JSON.stringify(o));
+    // pas de glissé sur « Dernières avancées » ni depuis le bord gauche (le retour arrière de Safari)
+    const av = await centre('#aavancees');
+    await geste(330, av.y, 60, av.y + 4);
+    o = await ou();
+    verifie('un glissé sur « Dernières avancées » ne change pas d’onglet', o.acc && o.seg === 'aaccueil', JSON.stringify(o));
+    await enHaut();
+    await geste(10, 400, 300, 404);
+    await geste(370, 60, 120, 64, { lacher: false });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await p.waitForTimeout(600);
+    o = await ou();
+    verifie('le bord gauche ne glisse pas ; l’en-tête, si', !o.acc && o.seg === 'aferme', JSON.stringify(o));
+    // la ligne d'un projet, glissée clairement de côté : change d'onglet (ici, 3D → Accueil puis Accueil → 3D sur une ligne)
+    await geste(60, 60, 330, 64);
+    const pj = await centre('#aprojets .arow');
+    await geste(330, pj.y, 60, pj.y + 5);
+    o = await ou();
+    verifie('une ligne de liste glissée de côté change d’onglet', !o.acc && o.seg === 'aferme', JSON.stringify({ pj, o }));
+    // 5. 3D → 2D : Planche s'ouvre ; un trait sur la toile ne change pas de page ; la barre du haut glissée à droite revient à la 3D
+    await enHaut();
+    await geste(330, 60, 60, 64, { apres: 300 });
+    await p.waitForFunction(() => window.PLANCHE && window.PLANCHE.pret, null, { timeout: 30000 });
+    await p.waitForTimeout(400);
+    verifie('3D → 2D en glissant vers la gauche : Planche s’ouvre', /planche\.html\?de=index\.html$/.test(p.url()), p.url());
+    await p.locator('#bNew').tap();
+    await p.waitForTimeout(250);
+    await p.locator('#fTitre').fill('Essai glissé');
+    await p.locator('.modal .mfoot .primary').tap();
+    await p.waitForFunction(() => window.PLANCHE.etat().vue === 'editeur', null, { timeout: 10000 });
+    await p.waitForTimeout(300);
+    const st = await centre('#stage');
+    await geste(60, st.y + 120, 340, st.y + 130);
+    const e2 = await ev(() => ({ vue: window.PLANCHE.etat().vue, url: location.pathname.split('/').pop(), trait: window.PLANCHE.etat().annulables }));
+    verifie('dans Planche, un trait sur la toile ne change pas de page', e2.vue === 'editeur' && e2.url === 'planche.html' && e2.trait === 1, JSON.stringify(e2));
+    await p.locator('#bSave').tap();
+    await p.waitForFunction(() => !window.PLANCHE.etat().nonEnregistre, null, { timeout: 10000 });
+    await p.waitForTimeout(300);
+    const barre = await centre('.ebar');
+    await geste(60, barre.y, 330, barre.y + 4, { apres: 300 });
+    await pret();
+    o = await ou();
+    verifie('dans Planche, la barre du haut glissée à droite revient à la 3D', o.url === 'index.html' && !o.acc && o.seg === 'aferme', JSON.stringify(o));
+    // partout : 44 px, aucune erreur
+    const petits = await ev(() =>
+      [...document.querySelectorAll('#ahaut button,#p3 button,#accueil button')]
+        .filter(e => {
+          const r = e.getBoundingClientRect();
+          return e.offsetParent && r.width > 0 && r.height < 43.5;
+        })
+        .map(e => e.id || e.className)
+    );
+    verifie('44 px au moins pour ce qui se touche', !petits.length, JSON.stringify(petits));
+    verifie('aucune erreur', !errs.length, errs.join(' | '));
+    await ctx.close();
+    // 6. en paysage : la même chose (Accueil → 3D → Accueil)
+    const ctx2 = await b.newContext(Object.assign({}, devices['iPhone 13 landscape'], { deviceScaleFactor: 1 }));
+    await ctx2.addInitScript(() => {
+      if (!localStorage.getItem('atelier.vitrine')) localStorage.setItem('atelier.vitrine', 'fixe');
+    });
+    const q = await ctx2.newPage();
+    const errs2 = [];
+    q.on('pageerror', e => errs2.push(e.message));
+    const c2 = await ctx2.newCDPSession(q);
+    const g2 = async (x0, y0, x1, y1) => {
+      await c2.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
+      for (let i = 1; i <= 12; i++) {
+        await c2.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + ((x1 - x0) * i) / 12, y: y0 + ((y1 - y0) * i) / 12 }] });
+        await q.waitForTimeout(24);
+      }
+      await c2.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await q.waitForTimeout(600);
+    };
+    await q.goto(base + 'index.html');
+    await q.waitForFunction(() => window.VIS && window.VIS.info, null, { timeout: 60000 });
+    await q.waitForTimeout(900);
+    await g2(600, 30, 250, 32);
+    const l1 = await q.evaluate(() => !document.querySelector('#accueil').hidden);
+    await g2(250, 30, 650, 32);
+    const l2 = await q.evaluate(() => !document.querySelector('#accueil').hidden);
+    note('outils iPhone 13 paysage étape 8 : Accueil → 3D → Accueil en glissant', !l1 && l2 && !errs2.length, JSON.stringify({ l1, l2, errs2 }));
+    await ctx2.close();
+  }
 
   // ================================================================ l'étape 7 (commande de Frédéric du 03/12, 23 h 09 ; croquis
   // « Croquis-accueil-avancees-v3 ») : « Dernières avancées » à la place de Reprendre, sur un iPhone 13 en portrait (captures à
@@ -1733,7 +2017,7 @@ module.exports = async function testOutils(chromium, args, note) {
     await p.goto(base + 'index.html');
     await p.waitForFunction(() => window.VIS && window.VIS.info, null, { timeout: 60000 });
     await p.waitForTimeout(1200);
-    // la place : sous Nouveau / Importer, avant Projets ; plus de Reprendre
+    // la place : sous la recherche (étape 8 : Nouveau / Importer ont quitté l'accueil), avant Projets ; plus de Reprendre
     const pl = await ev(() => {
       const h = [...document.querySelectorAll('#acorps .asec h2')].map(x => x.textContent),
         r = s => document.querySelector(s).getBoundingClientRect(),
@@ -1745,7 +2029,7 @@ module.exports = async function testOutils(chromium, args, note) {
       return {
         h,
         vieux: document.querySelectorAll('#areprendre,.acarte').length,
-        apresNv: r('#aavancees').top > r('#acorps .anv').bottom,
+        apresNv: r('#aavancees').top > r('#arecherche').bottom,
         rang: Math.round(r('#aavancees').height),
         projets: Math.round(r('#aprojets').top),
         cartes,
@@ -1755,7 +2039,7 @@ module.exports = async function testOutils(chromium, args, note) {
       };
     });
     verifie(
-      '« Dernières avancées » à la place de Reprendre (sous Nouveau / Importer, avant Projets)',
+      '« Dernières avancées » à la place de Reprendre (sous la recherche, avant Projets)',
       pl.h[0] === 'Dernières avancées' && pl.h[1] === 'Projets' && pl.vieux === 0 && pl.apresNv,
       JSON.stringify(pl.h)
     );

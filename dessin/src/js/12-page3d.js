@@ -42,16 +42,17 @@ try {
 } catch (_) {}
 // le même test que le style (style.css : @media (orientation: landscape))
 const paysage3 = () => matchMedia('(orientation: landscape)').matches;
-// la hauteur (portrait) ou la largeur (paysage) de la vitrine, en pixels : 120 px en portrait (iPhone 13 : 664 px de haut, Pixel 7 : 839),
-// de 110 px (écran de moins de 550 px) à 130 px (plus de 975 px), jamais plus ; 40 % de la largeur en paysage
+// la hauteur (portrait) ou la largeur (paysage) de la vitrine, en pixels : 155 px en portrait (étape 8 : « Passe la 3D à 155 px. » ;
+// iPhone 13 : 664 px de haut, Pixel 7 : 839), la règle de l'étape 6 (120 px) à l'échelle 155 / 120 : de 142 px (écran de moins de
+// 550 px) à 168 px (plus de 975 px), jamais plus ; 40 % de la largeur en paysage
 function taille3() {
   const a = $('#app'),
     H = a.clientHeight || innerHeight,
     W = a.clientWidth || innerWidth;
   if (paysage3()) return Math.round(W * 0.4);
-  if (H < 600) return Math.max(110, Math.round(H * 0.2));
-  if (H > 900) return Math.min(130, Math.round(H * 0.1333));
-  return 120;
+  if (H < 600) return Math.max(142, Math.round(H * 0.2583));
+  if (H > 900) return Math.min(168, Math.round(H * 0.1722));
+  return 155;
 }
 // étape 5 : en portrait, sur la page (ni l'éditeur ni un mode), le bouton « Nouveau modèle » et la vitrine vont dans ce qui défile
 // (#p3defile) : le bouton sort par le haut, la vitrine reste collée sous l'en-tête ; sinon ils retournent dans la grille de #app

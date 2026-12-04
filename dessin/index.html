@@ -124,12 +124,37 @@ button:disabled{opacity:.38}
 /* en paysage, les deux rangées de l'éditeur tiennent sur une seule ligne */
 @media (orientation:landscape) and (min-width:700px){#edbas{flex-direction:row}#edbas .rang{flex:1 1 auto}#edoutils{flex-grow:1.4}}
 body.retouche #aide{display:none}
-/* tirer pour rafraîchir (12-rafraichir.js) : la pastille descend sous le doigt, dorée quand on peut relâcher */
-#tirer{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));z-index:40;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:22px;background:var(--pan2);border:1px solid var(--bord);color:var(--txt);font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,-56px);box-shadow:0 4px 14px rgba(0,0,0,.35)}
-#tirer .fl{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--pan);font-size:18px;line-height:1}
-#tirer.pret{background:var(--or);border-color:var(--or);color:#1a1405}
-#tirer.pret .fl{background:rgba(0,0,0,.12)}
-#tirer.retour{transition:transform .25s,opacity .25s}
+/* tirer pour actualiser (12-rafraichir.js, refait à l'étape 8) : sous l'en-tête (la boîte est placée par un transform, elle cache
+   l'indicateur tant qu'il est au-dessus), un rond de 36 px au thème, la flèche bleue qui tourne, une petite ligne grise dessous */
+#tirer{position:fixed;left:0;right:0;top:0;height:150px;overflow:hidden;z-index:45;pointer-events:none;visibility:hidden}
+#tirer.vu{visibility:visible}
+#tirer .tglis{position:absolute;left:50%;top:0;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:translate3d(-50%,-66px,0)}
+#tirer .trond{width:36px;height:36px;box-sizing:border-box;border-radius:50%;background:#1c2027;border:1px solid #262b34;display:flex;align-items:center;justify-content:center;color:#5b7cfa;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:transform .15s ease-out}
+#tirer.pret .trond{transform:scale(1.1)}
+#tirer svg{width:20px;height:20px;display:none}
+#tirer .tfl{display:block}
+#tirer.charge .tfl,#tirer.ajour .tfl{display:none}
+#tirer.charge .tan{display:block;animation:tirer-tourne .75s linear infinite}
+#tirer.ajour .tok{display:block}
+@keyframes tirer-tourne{to{transform:rotate(360deg)}}
+#tirer .ttx{position:relative;width:220px;height:20px}
+#tirer .ttx span{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:0 9px;border-radius:10px;background:#1c2027;border:1px solid #262b34;color:#9aa1ad;font:12px/18px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;opacity:0}
+#tirer[data-e=tire] [data-t=tire],#tirer[data-e=relache] [data-t=relache],#tirer[data-e=charge] [data-t=charge],#tirer[data-e=ajour] [data-t=ajour]{opacity:1}
+/* glisser entre Accueil, 3D et 2D (12-glisser.js, étape 8) : pendant le geste, l'accueil laisse voir la page 3D à côté de sa page ; la
+   place de l'en-tête sur la page qui ne l'a pas ; la page « Planche » qui arrive de la droite (aux couleurs de Planche) */
+#ahaut{touch-action:pan-y}
+#accueil.glvu[hidden]{display:flex}
+body.glisse #accueil{background:transparent}
+body.glisse #accueil .apanneau{background:var(--a-bg)}
+#glplace{flex:none;pointer-events:none}
+#app>#glplace{grid-row:1;grid-column:1/-1}
+#gl2d{position:fixed;left:0;right:0;bottom:0;top:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#ebeae6;color:#5f6168;font:13px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#gl2d.vu{display:flex}
+#gl2d .ico{width:28px;height:28px;color:#5b7cfa;margin-bottom:6px}
+#gl2d b{color:#16171a;font-size:17px;font-weight:600}
+@media (prefers-color-scheme:dark){#gl2d{background:#121316;color:#9c9ea6}#gl2d b{color:#ededeb}}
+html.glarrive body{animation:glfondu .2s ease-out}
+@keyframes glfondu{from{opacity:0}}
 /* ---------------------------------------------------------------- les outils du 02/12 : accueil, rangement, scènes, comparer, outils de la vue */
 /* les modes : leurs barres remplacent celles de la visionneuse */
 #schaut,#scbas,#cphaut,#cpbas,#cpcv,#cplab,#scinfo{display:none}
@@ -299,18 +324,15 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .asec h2{margin:0;font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
 :is(#accueil,.pro) .asec button{margin:-13px -6px;padding:0 6px;color:var(--a-ac);font-size:13px;font-weight:550}
 :is(#accueil,.pro) .acol>.asec:first-child{margin-top:4px}
-/* la recherche, Nouveau, Importer */
+/* la recherche (étape 8 : Nouveau et Importer ont quitté l'accueil) */
 :is(#accueil,.pro) .arech{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 14px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx3);font-size:15px}
 :is(#accueil,.pro) .arech span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :is(#accueil,.pro) .arech .ico{width:18px;height:18px;color:var(--a-tx2)}
-:is(#accueil,.pro) .anv{display:flex;gap:10px;margin-top:10px}
-:is(#accueil,.pro) .anv>*{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-weight:600;font-size:15px;text-align:center}
 :is(#accueil,.pro) .aprim{background:var(--a-ac);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 :is(#accueil,.pro) .aprim:active{background:#4b6be6}
 :is(#accueil,.pro) .agris{background:var(--a-s2);border:1px solid var(--a-bd)}
 :is(#accueil,.pro) .apetit{width:16px;height:16px;opacity:.85;transition:transform .2s}
 :is(#accueil,.pro) .apetit.tourne{transform:rotate(180deg)}
-:is(#accueil,.pro) .anvmenu{margin-top:8px}
 /* un bloc de lignes (projets, collections, nouveau, suggestions, scènes, réglages) */
 :is(#accueil,.pro) .agroupe{background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;overflow:hidden}
 :is(#accueil,.pro) .agroupe+.agroupe{margin-top:10px}
@@ -597,7 +619,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #bas #opts .sep{background:var(--a-bd)}
 #bas #opts button.pas{width:44px}
 #p3{grid-row:4;grid-column:1;min-height:0;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-tx);font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-#p3defile{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;padding:0 calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 16px}
+#p3defile{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:0 calc(16px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 16px}
 /* l'espace du haut (pas de marge intérieure : la bande collée se colle tout en haut) */
 #p3defile::before{content:'';display:block;height:12px}
 /* les boutons de la vue : le titre en haut à gauche, les flèches au milieu des bords, Photo et ⋯ en bas à gauche, Recentrer, Pause, Plein
@@ -891,9 +913,10 @@ body.v3colle #p3bande{top:var(--h3d,130px)}
 body.v3colle #prec{left:calc(6px + env(safe-area-inset-left))}
 body.v3colle #suiv{right:calc(6px + env(safe-area-inset-right))}
 /* étape 6 (croquis « Croquis-3D-reduite ») : la vitrine fait 120 px, sans poignée, rien dans son bas ; « Ouvrir » en haut à droite (36 px
-   visibles, 44 touchables) ; ▶ un peu plus bas que ◀, juste sous « Ouvrir », sans le toucher */
+   visibles, 44 touchables) ; ▶ un peu plus bas que ◀, juste sous « Ouvrir », sans le toucher (étape 8, vitrine de 155 px : 6 px plus
+   bas que ◀, toujours sous « Ouvrir ») */
 body.v3colle #v3 #v3ouvrir{top:2px;right:calc(6px + env(safe-area-inset-right));bottom:auto;height:44px;border:4px solid transparent;background-clip:padding-box;padding:0 14px 0 12px;box-shadow:none}
-body.v3colle #suiv{top:48px;margin-top:0}
+body.v3colle #suiv{top:max(48px,calc(50% - 16px));margin-top:0}
 /* le nom du modèle affiché dans la bande collée (quand sa ligne n'est pas à l'écran) */
 #p3 .p3bnom{margin-left:auto;min-width:0;padding-left:10px;font-size:13.5px;font-weight:550;letter-spacing:0;color:#8ea4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #p3 .p3bnom[hidden]{display:none}
@@ -22235,6 +22258,248 @@ document.addEventListener('visibilitychange', () => {
 if (document.visibilityState === 'hidden') noterEcran();
 });
 window.addEventListener('pagehide', noterEcran);
+// Glisser entre Accueil, 3D et 2D (étape 8, commande de Frédéric du 04/12 : « Ajoute un slide gauche-droite pour passer de l'accueil à
+// la 3D, puis à la 2D, et inversement »). Un doigt qui glisse vers la gauche passe à l'onglet suivant (Accueil → 3D → 2D), vers la droite
+// il revient (3D → Accueil) ; le segment allumé de l'en-tête suit. La page suit le doigt : celle d'où l'on part s'en va de côté, la
+// suivante arrive, rien que des transform (l'en-tête, le même sur les deux pages, ne bouge pas). Au lâcher : au-delà de 35 % de la
+// largeur, ou d'un geste rapide, la page change (comme un toucher du segment) ; sinon elle revient. Avant l'Accueil : un petit rebond.
+// La 2D est une autre page (planche.html) : une page « Planche » arrive de la droite, puis Planche s'ouvre (en fondu) ; dans Planche, la
+// barre du haut glissée vers la droite revient à la 3D (src/planche/js/16-glisser.js).
+// Le glissé ne part pas : de la vitrine 3D (#scene : elle tourne le modèle), du volet (#p3volet : il change de page), de « Dernières
+// avancées » (.aav) ni d'une rangée qui défile de côté, d'une poignée de rangement, d'un champ ; des 20 px du bord gauche de l'écran
+// (le retour arrière de Safari) ; ni dans l'éditeur, un mode (Retoucher, Scène, Comparer), le plein écran, une feuille ouverte, la liste
+// plein écran, le rangement. Un geste surtout vertical ne change jamais d'onglet : le navigateur fait défiler (touch-action: pan-y).
+// GESTE.qui : le geste en cours (« glisser », ou « tirer » : tirer pour actualiser, 12-rafraichir.js), l'un empêche l'autre ;
+// GESTE.clic : quand le dernier des deux a été lâché (pas de clic juste après, sur le bouton où le doigt s'était posé).
+const GESTE = { qui: '', clic: 0 };
+// le sens d'un geste qui commence : 'h' (de côté), 'b' (vers le bas), 'v' (vers le haut), '' (pas encore décidé)
+function sensGeste(dx, dy) {
+const ax = Math.abs(dx),
+ay = Math.abs(dy);
+if (ax > ay) return ax >= 8 ? 'h' : '';
+return ay >= 6 ? (dy > 0 ? 'b' : 'v') : '';
+}
+const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
+(() => {
+// g : le geste en cours ; fin : le dernier glissé lâché (sa page finit de glisser)
+let g = null,
+fin = null,
+raf = 0;
+// arrivé de Planche en glissant (src/planche/js/16-glisser.js) : la page arrive en fondu
+try {
+if (sessionStorage.getItem('atelier.glisse')) {
+sessionStorage.removeItem('atelier.glisse');
+document.documentElement.classList.add('glarrive');
+}
+} catch (_) {}
+// la page « Planche » qui arrive de la droite (avant l'ouverture de planche.html)
+const p2 = cree('div', 'pro');
+p2.id = 'gl2d';
+p2.setAttribute('aria-hidden', 'true');
+document.body.appendChild(p2);
+// la place de l'en-tête, sur la page qui ne l'a pas (il reste où il est pendant le geste)
+const place = cree('div');
+place.id = 'glplace';
+const panneau = () => $(PAGES_ACC[ACC.page]) || $('#acorps');
+const page3 = () => [...$('#app').children].filter(n => n.id !== 'ahaut' && n !== place);
+// les segments de l'en-tête : 0 Accueil, 1 3D, 2 2D
+function allumer(k) {
+['#aaccueil', '#aferme', '#a2d'].forEach((s, i) => {
+const b = $(s);
+if (b) b.classList.toggle('actif', i === k);
+});
+}
+function permis(e) {
+if (e.pointerType !== 'touch' || !e.isPrimary || GESTE.qui) return false;
+if (e.clientX < GL.bord) return false;
+const b = document.body.classList;
+if (['editeur', 'retouche', 'scenes', 'comparer', 'plein'].some(c => b.contains(c))) return false;
+if (!$('#liste').hidden || ['#plus', '#mmenu', '#phmenu', '#edsheet'].some(s => !$(s).hidden)) return false;
+if (ACC.org) return false;
+const t = e.target;
+if (!t || !t.closest) return false;
+if (accOuvert() ? !t.closest('#accueil') : !t.closest('#ahaut,#p3,#p3nouveau')) return false;
+if (t.closest('#scene,#p3volet,.aav,.apoignee,input,textarea,select')) return false;
+// une rangée qui défile de côté garde son geste
+for (let n = t; n && n !== document.body; n = n.parentElement)
+if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return false;
+return true;
+}
+// le geste devient un glissé : on prépare la page qui arrive (sous l'en-tête, à sa place finale), sans rien changer d'autre
+function preparer(sens) {
+const de = accOuvert() ? 0 : 1,
+vers = de + sens,
+W = innerWidth,
+hh = $('#ahaut').offsetHeight;
+Object.assign(g, { de, vers, W, mob: [] });
+place.style.height = hh + 'px';
+// (pendant le glissé, l'accueil laisse voir la page 3D à côté de lui ; pas pour le rebond)
+if (vers >= 0) document.body.classList.add('glisse');
+if (vers < 0) g.mob = [[panneau(), 0]];
+else if (de === 0) {
+// Accueil → 3D : la page 3D comme le segment 3D l'ouvrira (« Tout », en haut)
+$('#app').prepend(place);
+P3.ctx = TOUT;
+P3.C = null;
+ouvrir3();
+taille();
+g.mob = [[panneau(), 0]].concat(page3().map(n => [n, W]));
+} else if (vers === 0) {
+// 3D → Accueil : l'accueil comme le segment Accueil l'ouvrira (sa première page, en haut)
+ACC.page = 'accueil';
+ACC.org = '';
+remplirAccueil();
+$('#acorps').scrollTop = 0;
+$('#accueil').prepend(place);
+$('#accueil').classList.add('glvu');
+g.mob = [[$('#acorps'), -W]].concat(page3().map(n => [n, 0]));
+} else {
+// 3D → 2D : la page « Planche » arrive (remplie la première fois : les icônes, 12-icones.js, viennent après ce fichier)
+if (!p2.firstChild) p2.append(ico('crayon'), cree('b', '', 'Planche'), cree('span', '', 'Dessin 2D'));
+p2.style.top = $('#ahaut').getBoundingClientRect().bottom + 'px';
+p2.classList.add('vu');
+g.mob = page3()
+.map(n => [n, 0])
+.concat([[p2, W]]);
+}
+for (const [n] of g.mob) n.style.willChange = 'transform';
+}
+// le décalage de la page : il suit le doigt, du côté de la page qui arrive ; sans page (avant l'Accueil), un petit rebond
+function decalage() {
+const dx = g.dx * -Math.sign(g.vers - g.de);
+if (g.vers < 0) return Math.sign(g.dx) * Math.min(40, Math.max(0, g.dx * 0.3));
+return -Math.sign(g.vers - g.de) * Math.max(0, Math.min(g.W, dx));
+}
+function poser() {
+raf = 0;
+if (!g || !g.on) return;
+const o = decalage();
+for (const [n, x] of g.mob) n.style.transform = 'translate3d(' + (x + o).toFixed(1) + 'px,0,0)';
+if (g.vers >= 0) allumer(Math.abs(o) > GL.seuil * g.W ? g.vers : g.de);
+}
+function nettoyer(t) {
+if (t && t.mob)
+for (const [n] of t.mob) {
+n.style.transform = '';
+n.style.transition = '';
+n.style.willChange = '';
+}
+place.remove();
+$('#accueil').classList.remove('glvu');
+p2.classList.remove('vu');
+document.body.classList.remove('glisse');
+GESTE.qui = '';
+}
+// au lâcher : la page change (fini) ou revient
+function lacher(fini) {
+const t = (fin = g);
+g = null;
+cancelAnimationFrame(raf);
+raf = 0;
+const o = fini ? -Math.sign(t.vers - t.de) * t.W : 0;
+for (const [n, x] of t.mob) {
+n.style.transition = 'transform ' + GL.duree + 'ms cubic-bezier(.2,.8,.2,1)';
+n.style.transform = 'translate3d(' + (x + o) + 'px,0,0)';
+}
+allumer(fini ? t.vers : t.de);
+setTimeout(() => {
+if (fini && t.vers === 2) {
+// la page « Planche » reste jusqu'à l'ouverture de Planche (elle y arrive en fondu)
+noterEcran();
+versPlanche('&gl=1');
+return;
+}
+nettoyer(t);
+fin = null;
+if (fini && t.vers === 1) {
+P3.ctx = TOUT;
+P3.C = null;
+fermerAccueil();
+} else if (fini && t.vers === 0) ouvrirAccueil();
+else if (t.de === 1) placerEntete();
+noterEcranBientot();
+}, GL.duree + 20);
+}
+document.addEventListener(
+'pointerdown',
+e => {
+if (g && g.on) return;
+g = permis(e) ? { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, dx: 0, suivi: [[e.timeStamp, e.clientX]] } : null;
+},
+true
+);
+document.addEventListener(
+'pointermove',
+e => {
+if (!g || e.pointerId !== g.id) return;
+const dx = e.clientX - g.x0,
+dy = e.clientY - g.y0;
+if (!g.on) {
+const s = sensGeste(dx, dy);
+if (!s) return;
+if (s !== 'h' || GESTE.qui) {
+g = null;
+return;
+}
+g.on = true;
+GESTE.qui = 'glisser';
+g.x0 += Math.sign(dx) * 8;
+preparer(dx < 0 ? 1 : -1);
+}
+g.dx = e.clientX - g.x0;
+g.suivi.push([e.timeStamp, e.clientX]);
+if (g.suivi.length > 8) g.suivi.shift();
+if (!raf) raf = requestAnimationFrame(poser);
+},
+{ passive: true }
+);
+const lache = e => {
+if (!g || e.pointerId !== g.id) return;
+if (!g.on) {
+g = null;
+return;
+}
+GESTE.clic = Date.now();
+// la vitesse du doigt sur les 100 dernières ms (px/ms), dans le sens de la page qui arrive
+const S = g.suivi.filter(s => e.timeStamp - s[0] < 100),
+a = S[0] || [e.timeStamp - 1, e.clientX],
+v = ((e.clientX - a[1]) / Math.max(1, e.timeStamp - a[0])) * -Math.sign(g.vers - g.de),
+fait = Math.abs(decalage()) / g.W;
+lacher(e.type === 'pointerup' && g.vers >= 0 && (fait > GL.seuil || (v > GL.vite && fait > 0.04)));
+};
+document.addEventListener('pointerup', lache, true);
+document.addEventListener('pointercancel', lache, true);
+// pendant un glissé (ou un tirage) : le navigateur ne fait rien défiler
+document.addEventListener(
+'touchmove',
+e => {
+if (GESTE.qui && e.cancelable) e.preventDefault();
+},
+{ passive: false }
+);
+// le doigt a glissé ou tiré : pas de clic sur le bouton où il s'était posé
+document.addEventListener(
+'click',
+e => {
+if (Date.now() - GESTE.clic < 400) {
+e.preventDefault();
+e.stopPropagation();
+}
+},
+true
+);
+// revenu de Planche par le bouton retour du navigateur (la page gardée telle quelle) : tout en place
+window.addEventListener('pageshow', e => {
+if (e.persisted && fin) {
+nettoyer(fin);
+fin = null;
+placerEntete();
+allumer(accOuvert() ? 0 : 1);
+}
+});
+// pour dessin/test-outils.js
+window.GLISSER = { GL, GESTE, get g() { return g; } };
+})();
 // Les icônes au trait de l'accueil et de la liste « Mes modèles » (13-accueil.js, 13-accueil-liste.js), écrites à la main en SVG :
 // pas de bibliothèque, pas de réseau, pas d'émoji. Grille de 24 × 24, trait de la couleur du texte (currentColor).
 // ico('loupe') rend un <svg class="ico"> ; ICO_PLEIN : celles qui se remplissent au lieu d'un trait.
@@ -23642,16 +23907,17 @@ localStorage.removeItem('atelier.vue3d');
 } catch (_) {}
 // le même test que le style (style.css : @media (orientation: landscape))
 const paysage3 = () => matchMedia('(orientation: landscape)').matches;
-// la hauteur (portrait) ou la largeur (paysage) de la vitrine, en pixels : 120 px en portrait (iPhone 13 : 664 px de haut, Pixel 7 : 839),
-// de 110 px (écran de moins de 550 px) à 130 px (plus de 975 px), jamais plus ; 40 % de la largeur en paysage
+// la hauteur (portrait) ou la largeur (paysage) de la vitrine, en pixels : 155 px en portrait (étape 8 : « Passe la 3D à 155 px. » ;
+// iPhone 13 : 664 px de haut, Pixel 7 : 839), la règle de l'étape 6 (120 px) à l'échelle 155 / 120 : de 142 px (écran de moins de
+// 550 px) à 168 px (plus de 975 px), jamais plus ; 40 % de la largeur en paysage
 function taille3() {
 const a = $('#app'),
 H = a.clientHeight || innerHeight,
 W = a.clientWidth || innerWidth;
 if (paysage3()) return Math.round(W * 0.4);
-if (H < 600) return Math.max(110, Math.round(H * 0.2));
-if (H > 900) return Math.min(130, Math.round(H * 0.1333));
-return 120;
+if (H < 600) return Math.max(142, Math.round(H * 0.2583));
+if (H > 900) return Math.min(168, Math.round(H * 0.1722));
+return 155;
 }
 // étape 5 : en portrait, sur la page (ni l'éditeur ni un mode), le bouton « Nouveau modèle » et la vitrine vont dans ce qui défile
 // (#p3defile) : le bouton sort par le haut, la vitrine reste collée sous l'en-tête ; sinon ils retournent dans la grille de #app
@@ -24705,37 +24971,190 @@ c.scrollTop = st;
 $('#bplus').addEventListener('click', ouvrirPlus);
 $('#pferme').addEventListener('click', fermerPlus);
 $('#pfond').addEventListener('click', fermerPlus);
-// Tirer pour rafraîchir (demandé par le dessinateur le 30/11) : un doigt posé sur l'en-tête (accueil et page 3D), ou dans la liste des
-// modèles remontée tout en haut (celle de la page 3D, une page de l'accueil), qui glisse vers le bas recharge la page
-// (le modèle affiché reste, il est dans l'adresse).
-// Seulement sur l'interface : pas sur la vue 3D (un doigt la fait tourner), ni en mode Retoucher (pour ne pas perdre le fil).
-// Le rafraîchissement du navigateur est coupé par overscroll-behavior:none (style.css) : c'est celui-ci qui le remplace.
-const TIRER={seuil:120,course:110};
-(()=>{
-const ind=document.createElement('div');ind.id='tirer';ind.setAttribute('aria-hidden','true');
-ind.innerHTML='<span class="fl">&#8635;</span><span class="tx"></span>';document.body.appendChild(ind);
-const tx=ind.querySelector('.tx'),fl=ind.querySelector('.fl');
-let g=null,bloqueClic=0;
-const montrer=d=>{const p=Math.min(TIRER.course+20,d*TIRER.course/TIRER.seuil),pret=d>=TIRER.seuil;
-ind.style.transform='translate(-50%,'+(p-56).toFixed(1)+'px)';ind.style.opacity=Math.min(1,d/50).toFixed(2);fl.style.transform='rotate('+(d*2.2).toFixed(0)+'deg)';
-ind.classList.toggle('pret',pret);tx.textContent=pret?'Relâche pour rafraîchir':'Tire pour rafraîchir';};
-const cacher=()=>{ind.classList.add('retour');ind.style.transform='';ind.style.opacity='';ind.classList.remove('pret');setTimeout(()=>ind.classList.remove('retour'),260);};
-document.addEventListener('touchstart',e=>{g=null;if(e.touches.length!==1||document.body.classList.contains('retouche'))return;
-const z=e.target.closest&&e.target.closest('#lhaut,#lcherche,#lcorps,#ahaut,.apanneau,#p3defile');if(!z)return;
-if((z.id==='lcorps'||z.id==='p3defile'||z.classList.contains('apanneau'))&&z.scrollTop>0)return;
-g={x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,d:0};},{passive:true});
-document.addEventListener('touchmove',e=>{if(!g)return;if(e.touches.length!==1){if(g.on)cacher();g=null;return;}
-const dx=e.touches[0].clientX-g.x,dy=e.touches[0].clientY-g.y;
-if(!g.on){if(dy<-6||Math.abs(dx)>Math.max(12,dy)){g=null;return;}if(dy<10)return;
-// la liste a pu défiler entre-temps : on ne tire que depuis tout en haut
-const sc=e.target.closest&&e.target.closest('#lcorps,.apanneau,#p3defile');if(sc&&sc.scrollTop>0){g=null;return;}
-g.on=true;}
-if(e.cancelable)e.preventDefault();g.d=Math.max(0,dy);montrer(g.d);},{passive:false});
-const fin=e=>{if(!g)return;const t=g;g=null;if(!t.on)return;bloqueClic=Date.now();
-if(e.type==='touchend'&&t.d>=TIRER.seuil){tx.textContent='Rafraîchissement…';ind.classList.add('pret');location.reload();}else cacher();};
-document.addEventListener('touchend',fin,{passive:true});document.addEventListener('touchcancel',fin,{passive:true});
-// le doigt a tiré : pas de clic sur le bouton où il s'était posé
-document.addEventListener('click',e=>{if(Date.now()-bloqueClic<500){e.preventDefault();e.stopPropagation();}},true);
+// Tirer pour actualiser (demandé par le dessinateur le 30/11 ; refait à l'étape 8, commande de Frédéric du 04/12 : « Refais
+// l'actualisation, rends-la plus fluide et dans le thème de l'appli »). Sur l'accueil, la page 3D et la liste plein écran : un doigt
+// qui descend alors que la page est tout en haut (posé sur l'en-tête ou sur la page) tire le contenu avec lui, avec de la résistance
+// (environ la moitié du mouvement du doigt, de plus en plus dur). Sous l'en-tête descend un rond de 36 px, au thème de l'appli, avec
+// une flèche circulaire au trait (bleu) qui tourne avec la distance tirée et une petite ligne grise dessous (« Tire pour actualiser »).
+// Au seuil (70 px de doigt) : la flèche a fini son tour, le rond grossit un peu, le téléphone vibre brièvement (Android),
+// « Relâche pour actualiser ». Lâché après le seuil : la flèche devient un anneau qui tourne (« Actualisation… »), le contenu revient
+// en place en 250 ms, puis la page se recharge, sur le même écran (12-ecran.js), avec un court « À jour » qui s'efface en fondu.
+// Lâché avant : tout revient en place, sans recharger.
+// Rien que des transform pendant le geste (le contenu, l'indicateur, la flèche), suivis à chaque image (requestAnimationFrame), avec
+// les Pointer Events ; le navigateur ne fait rien défiler pendant le tirage (touchmove empêché : 12-glisser.js) et son propre
+// rafraîchissement est coupé (overscroll-behavior: none, style.css). Pas sur la vitrine 3D (un doigt la fait tourner), ni pendant un
+// glissé de côté (12-glisser.js), ni dans l'éditeur ou un mode (Retoucher, Scène, Comparer).
+const TIRER = { seuil: 70, mort: 6 };
+(() => {
+const ind = cree('div', 'pro');
+ind.id = 'tirer';
+ind.setAttribute('aria-hidden', 'true');
+ind.innerHTML =
+'<div class="tglis"><div class="trond">' +
+'<svg class="tfl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v4h-4"/></svg>' +
+'<svg class="tan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4a8 8 0 1 1-8 8"/></svg>' +
+'<svg class="tok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' +
+'</div><div class="ttx"><span data-t="tire">Tire pour actualiser</span><span data-t="relache">Relâche pour actualiser</span>' +
+'<span data-t="charge">Actualisation…</span><span data-t="ajour">À jour</span></div></div>';
+document.body.appendChild(ind);
+const glis = ind.querySelector('.tglis'),
+fl = ind.querySelector('.tfl');
+let g = null,
+raf = 0;
+// le contenu tiré : il descend d'environ la moitié du doigt, de plus en plus dur
+const resiste = d => (d * 0.5) / (1 + d / 500);
+// l'indicateur : caché sous l'en-tête, il descend avec le doigt jusqu'à sa place (6 px sous l’en-tête) au seuil, puis à peine plus
+const y = d => Math.min(d, TIRER.seuil) * (72 / TIRER.seuil) - 66 + Math.max(0, d - TIRER.seuil) * 0.12;
+const etat = e => {
+ind.dataset.e = e;
+};
+// la page qui défile sous ce doigt, ou null (pas de tirage ici)
+function defileur(t) {
+if (!t || !t.closest || t.closest('#scene,.apoignee')) return null;
+if (!t.closest('#lhaut,#lcherche,#lcorps,#ahaut,.apanneau,#p3defile')) return null;
+if (t.closest('#liste')) return $('#lcorps');
+if (t.closest('#accueil')) return [...document.querySelectorAll('#accueil .apanneau')].find(x => !x.hidden) || null;
+return $('#p3defile');
+}
+// l'indicateur sous l'en-tête de cette page (le haut de ce qui défile), sans changer sa place : un transform
+const placer = c => {
+ind.style.transform = 'translate3d(0,' + Math.round(c.getBoundingClientRect().top) + 'px,0)';
+};
+function poser() {
+raf = 0;
+if (!g || !g.on) return;
+const d = g.d;
+g.c.style.transform = 'translate3d(0,' + resiste(d).toFixed(1) + 'px,0)';
+glis.style.transform = 'translate3d(-50%,' + y(d).toFixed(1) + 'px,0)';
+glis.style.opacity = Math.min(1, d / 30).toFixed(2);
+fl.style.transform = 'rotate(' + Math.round(Math.min(1, d / TIRER.seuil) * 360) + 'deg)';
+const pret = d >= TIRER.seuil;
+if (pret !== g.pret) {
+g.pret = pret;
+etat(pret ? 'relache' : 'tire');
+ind.classList.toggle('pret', pret);
+if (pret && navigator.vibrate)
+try {
+navigator.vibrate(8);
+} catch (_) {}
+}
+}
+// tout revient en place (avant le seuil), en douceur
+function revenir(t) {
+const c = t.c;
+c.style.transition = glis.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s';
+c.style.transform = '';
+glis.style.transform = 'translate3d(-50%,-66px,0)';
+glis.style.opacity = '0';
+ind.classList.remove('pret');
+setTimeout(() => {
+c.style.transition = c.style.willChange = '';
+glis.style.transition = '';
+ind.classList.remove('vu');
+if (GESTE.qui === 'tirer') GESTE.qui = '';
+}, 270);
+}
+// lâché après le seuil : l'anneau tourne, le contenu remonte, puis la page se recharge (sur le même écran : 12-ecran.js)
+function actualiser(t) {
+const c = t.c;
+etat('charge');
+ind.classList.add('charge');
+c.style.transition = glis.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)';
+c.style.transform = '';
+glis.style.transform = 'translate3d(-50%,' + y(TIRER.seuil) + 'px,0)';
+try {
+sessionStorage.setItem('atelier.ajour', '1');
+} catch (_) {}
+setTimeout(() => {
+noterEcran();
+location.reload();
+}, 280);
+}
+document.addEventListener(
+'pointerdown',
+e => {
+// un deuxième doigt : le tirage s'arrête
+if (g && g.on) {
+if (e.pointerId !== g.id) fin({ type: 'pointercancel', pointerId: g.id });
+return;
+}
+g = null;
+if (e.pointerType !== 'touch' || !e.isPrimary || GESTE.qui) return;
+if (['retouche', 'scenes', 'comparer', 'editeur'].some(c => document.body.classList.contains(c))) return;
+const c = defileur(e.target);
+if (c && c.scrollTop <= 0) g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, c, on: false, d: 0, pret: false };
+},
+true
+);
+document.addEventListener(
+'pointermove',
+e => {
+if (!g || e.pointerId !== g.id) return;
+const dy = e.clientY - g.y0;
+if (!g.on) {
+const s = sensGeste(e.clientX - g.x0, dy);
+if (!s) return;
+// seulement vers le bas, depuis tout en haut (la page a pu défiler entre-temps), et pas pendant un glissé de côté
+if (s !== 'b' || GESTE.qui || g.c.scrollTop > 0) {
+g = null;
+return;
+}
+g.on = true;
+GESTE.qui = 'tirer';
+g.y0 += TIRER.mort;
+g.c.style.willChange = 'transform';
+glis.style.transition = '';
+ind.classList.remove('charge', 'pret');
+etat('tire');
+placer(g.c);
+ind.classList.add('vu');
+}
+g.d = Math.max(0, e.clientY - g.y0);
+if (!raf) raf = requestAnimationFrame(poser);
+},
+{ passive: true }
+);
+function fin(e) {
+if (!g || e.pointerId !== g.id) return;
+const t = g;
+g = null;
+if (!t.on) return;
+cancelAnimationFrame(raf);
+raf = 0;
+GESTE.clic = Date.now();
+if (e.type === 'pointerup' && t.d >= TIRER.seuil) actualiser(t);
+else revenir(t);
+}
+document.addEventListener('pointerup', fin, true);
+document.addEventListener('pointercancel', fin, true);
+// après le rechargement : un court « À jour », au même endroit, qui s'efface en fondu
+let ajour = false;
+try {
+ajour = sessionStorage.getItem('atelier.ajour') === '1';
+sessionStorage.removeItem('atelier.ajour');
+} catch (_) {}
+if (ajour)
+requestAnimationFrame(() =>
+setTimeout(() => {
+const c = !$('#liste').hidden ? $('#lcorps') : accOuvert() ? $(PAGES_ACC[ACC.page]) : $('#p3defile');
+if (!c || GESTE.qui) return;
+placer(c);
+etat('ajour');
+ind.classList.add('vu', 'ajour');
+glis.style.transform = 'translate3d(-50%,' + y(TIRER.seuil) + 'px,0)';
+glis.style.opacity = '1';
+setTimeout(() => {
+glis.style.transition = 'opacity .6s ease';
+glis.style.opacity = '0';
+setTimeout(() => {
+ind.classList.remove('vu', 'ajour');
+glis.style.transition = '';
+}, 650);
+}, 900);
+}, 120)
+);
+// pour dessin/test-outils.js
+window.TIRER = { TIRER, resiste };
 })();
 // Le mode « Retoucher » (inspiré de Blender) : le dessinateur touche une pièce du modèle pour la choisir, puis la déplace, la tourne, change sa taille
 // ou sa couleur, la copie, la supprime, ajoute une forme simple ; en mode Points, il attrape les sommets de la pièce. Miroir gauche/droite, annuler, rétablir.
@@ -27865,8 +28284,7 @@ m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
 // une seule couleur d'accent (bleu), des icônes au trait (12-icones.js), pas d'émoji, 44 px au moins pour tout ce qui se touche.
 // - L'en-tête (sur toutes les pages de l'accueil) : le logo, « Atelier », l'étiquette du projet « Abtest » (il n'y a qu'un projet : pas
 //   de menu), le bouton Réglages ; puis trois segments : Accueil, 3D (#aferme : ferme l'accueil, la vue 3D du modèle en cours), 2D (Planche).
-// - La page d'accueil (#acorps) : la recherche (ouvre la liste, clavier ouvert), Nouveau (Dessin 2D, Scène 3D, Modèle 3D) et Importer
-//   (la page d'envoi, LIEN_DESSIN), Dernières avancées (depuis l'étape 7 : le travail de son collègue, avant / pendant / après, 12 au
+// - La page d'accueil (#acorps) : la recherche (ouvre la liste, clavier ouvert), Dernières avancées (depuis l'étape 7 : le travail de son collègue, avant / pendant / après, 12 au
 //   plus : 12-avancees.js ; elles remplacent Reprendre), Projets (les trois îles), Collections
 //   (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude), Projets (les trois îles, ses projets, Nouveau projet).
 //   En paysage : sur deux colonnes.
@@ -27900,9 +28318,9 @@ scene: 'depot-la-rencontre'
 }
 ];
 // ACC.premier : le modèle qui va s'afficher au démarrage (pas encore fabriqué quand l'accueil s'ouvre) ; ACC.page : la page montrée ;
-// ACC.nouveau : les trois lignes de « Nouveau » ouvertes ; ACC.filtre, ACC.q, ACC.tri : la liste « Mes modèles » (13-accueil-liste.js)
+// ACC.filtre, ACC.q, ACC.tri : la liste « Mes modèles » (13-accueil-liste.js)
 // ACC.org : la section en mode rangement (« projets », « collections », « liste » : 12-organiser.js), ou rien
-const ACC = { premier: null, page: 'accueil', nouveau: false, filtre: 'tout', q: '', tri: 'nom', org: '' };
+const ACC = { premier: null, page: 'accueil', filtre: 'tout', q: '', tri: 'nom', org: '' };
 const PAGES_ACC = {
 accueil: '#acorps',
 liste: '#apm',
@@ -27922,7 +28340,6 @@ if (ED.on) fermerEditeur();
 page = ANCIENS_ACC[page] || page;
 ACC.page = PAGES_ACC[page] ? page : 'accueil';
 ACC.org = '';
-if (ACC.page === 'accueil') ACC.nouveau = false;
 fermerListe();
 fermerPlus();
 $('#accueil').hidden = false;
@@ -27951,7 +28368,6 @@ fn();
 function allerPageAcc(page) {
 ACC.page = PAGES_ACC[page] ? page : 'accueil';
 ACC.org = '';
-if (ACC.page === 'accueil') ACC.nouveau = false;
 fermerTri();
 remplirAccueil();
 $(PAGES_ACC[ACC.page]).scrollTop = 0;
@@ -28151,53 +28567,9 @@ cree('span', '', 'Rechercher un modèle, une scène, un dessin')
 );
 r.id = 'arecherche';
 g.appendChild(r);
-// 2. Nouveau (trois lignes juste dessous) et Importer (la page d'envoi d'un dessin)
-const nv = cree('div', 'anv');
-const bn = btnAcc(
-'aprim',
-() => {
-ACC.nouveau = !ACC.nouveau;
-remplirMaison();
-},
-ico('plus'),
-cree('span', '', 'Nouveau'),
-ico('bas', 'apetit' + (ACC.nouveau ? ' tourne' : ''))
-);
-bn.id = 'anouveau';
-bn.setAttribute('aria-expanded', ACC.nouveau ? 'true' : 'false');
-const bi = lienAcc('agris', LIEN_DESSIN, ico('envoi'), cree('span', '', 'Importer'));
-bi.id = 'aimporter';
-bi.setAttribute('aria-label', 'Importer un dessin (page d’envoi)');
-nv.append(bn, bi);
-g.appendChild(nv);
-if (ACC.nouveau) {
-const m = cree('div', 'agroupe anvmenu');
-m.id = 'anvmenu';
-m.append(
-ligneAcc({
-ic: 'crayon',
-titre: 'Dessin 2D',
-sous: 'Planche, tes dessins sur le téléphone',
-fn: () => versPlanche(),
-id: 'anv2d'
-}),
-ligneAcc({
-ic: 'calques',
-titre: 'Scène 3D',
-sous: 'Une scène vide, pour réunir des modèles',
-fn: depuisAccueil(() => entrerScene(nouvelleScene().id)),
-id: 'anvscene'
-}),
-ligneAcc({
-ic: 'cube',
-titre: 'Modèle 3D',
-sous: 'Envoie un croquis, ton Claude le fabrique',
-lien: LIEN_DESSIN,
-id: 'anvmodele'
-})
-);
-g.appendChild(m);
-}
+// 2. (étape 8 : la rangée « Nouveau » / « Importer » et son menu ont quitté l'accueil, à la demande de Frédéric ; un modèle 3D :
+// « Nouveau modèle » de la page 3D (12-nouveau.js) ; un dessin 2D : le segment 2D ; envoyer un croquis : Nouveau modèle › photo, ou
+// « Envoyer à ton Claude » d'une fiche ; une scène : la page Scènes, depuis Collections)
 // 3. Dernières avancées (étape 7, 12-avancees.js) : à la place de Reprendre, le travail de son collègue, 12 cartes au plus, la plus
 // récente à gauche ; « Tout voir » : la grille (#apav). Ce qui a été modifié sur ce téléphone est dans la page « Modifiés » (12-modifs.js,
 // en bas de « Tout voir ») ; ce qu'on a regardé, dans la collection Récents

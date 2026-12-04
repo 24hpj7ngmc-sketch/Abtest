@@ -364,8 +364,9 @@ function cas(it) {
           await p.waitForTimeout(16);
         }
         const vu = await p.evaluate(() => {
+          // (étape 8 : l'indicateur refait, 12-rafraichir.js ; il descend dans .tglis)
           const t = document.querySelector('#tirer');
-          return { op: +getComputedStyle(t).opacity, pret: t.classList.contains('pret') };
+          return { op: +getComputedStyle(t.querySelector('.tglis') || t).opacity, pret: t.classList.contains('pret') };
         });
         const nav = pendant ? p.waitForNavigation({ timeout: 8000 }).catch(() => null) : null;
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
