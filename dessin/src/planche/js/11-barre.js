@@ -1,5 +1,5 @@
 // La barre du haut de l’éditeur et son menu ⋯.
-$('#bBack').innerHTML=icon('back',24);$('#bUndo').innerHTML=icon('undo');$('#bRedo').innerHTML=icon('redo');$('#bFlip').innerHTML=icon('flip');$('#bMore').innerHTML=icon('more');$('#bPanel').innerHTML=icon('panel');$('#icSave').innerHTML=icon('save',19);$('#icSearch').innerHTML=icon('search',19);
+$('#bBack').innerHTML=icon('back',22)+'<span>Terminé</span>';$('#bUndo').innerHTML=icon('undo');$('#bRedo').innerHTML=icon('redo');$('#bFlip').innerHTML=icon('flip');$('#bMore').innerHTML=icon('more');$('#bPanel').innerHTML=icon('panel');$('#icSave').innerHTML=icon('save',19);
 $('#bUndo').addEventListener('click',undo);$('#bRedo').addEventListener('click',redo);
 $('#bZoom').addEventListener('click',fit);
 $('#bFlip').addEventListener('click',()=>{if(!D)return;E.view.flip=!E.view.flip;const c=toDoc(SCR.w/2,SCR.h/2);pinDoc(c,SCR.w/2,SCR.h/2);viewChanged()});

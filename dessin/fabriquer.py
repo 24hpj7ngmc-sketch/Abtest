@@ -8,6 +8,8 @@
 # les vignettes prêtes d'avance de dessin/vignettes/ (faites par dessin/vignettes.js, voir vignettes()) ; pour « Dernières avancées » de
 # l'accueil (étape 7), l'image de la première version de chaque modèle de dessin/modeles/ (vignettes.js --versions, voir premieres()).
 # Elle fabrique aussi dessin/planche.html, Planche (l'appli de dessin 2D) : src/planche/page.html, style.css, js/*.js (voir planche()).
+# Depuis l'étape 9 de l'Atelier pro (04/12), planche.html reçoit aussi les icônes de l'Atelier (src/js/12-icones.js) et ses règles de style
+# pour l'en-tête, la page 3D et les feuilles (styles_atelier()) : la page 2D de Planche est faite des mêmes morceaux que la page 3D.
 # Les modèles viennent des mêmes fichiers, dans le même ordre que pour le jeu (atelier/build.py, jeux/dt/build.py, jeux/ile/build.py).
 # usage : python3 dessin/fabriquer.py        (depuis n'importe où ; rien n'est modifié hors de dessin/)
 import base64, datetime, difflib, glob, gzip, json, os, re, subprocess, sys
@@ -382,17 +384,94 @@ def visionneuse():
     return '(()=>{\n' + js + '\n})();\n'
 
 
+def blocs_css(css):
+    # les blocs du niveau du dessus d'une feuille de style (sans commentaires) : [(prélude, corps)]
+    out, i, n = [], 0, len(css)
+    while i < n:
+        j = css.find('{', i)
+        if j < 0:
+            break
+        d, k = 1, j + 1
+        while d:
+            d += {'{': 1, '}': -1}.get(css[k], 0)
+            k += 1
+        out.append((css[i:j].strip(), css[j + 1:k - 1]))
+        i = k
+    return out
+
+
+def selecteurs_css(pre):
+    # « a, :is(b,c) d » → ['a', ':is(b,c) d'] (les virgules entre parenthèses ne coupent pas)
+    s, d, cur = [], 0, ''
+    for c in pre:
+        d += {'(': 1, ')': -1}.get(c, 0)
+        if c == ',' and d == 0:
+            s.append(cur.strip())
+            cur = ''
+        else:
+            cur += c
+    return s + [cur.strip()]
+
+
+# les règles de l'Atelier qui servent à la page 2D de Planche : celles qui visent l'en-tête (#ahaut), la page 3D (#p3…, la vitrine #scene,
+# ses boutons #v3, #prec, #suiv), les feuilles (#mm…), tirer pour actualiser (#tirer), ou les blocs au style pro (.pro, .aori, .vigw, .alig)
+UTILE_PLANCHE = re.compile(r'#(ahaut|areglages|p3[\w-]*|scene|v3|v3ouvrir|prec|suiv|mm[\w-]*|tirer)(?![\w-])|\.pro(?![\w-])|^\.(aori|vigw|alig)(?![\w-])')
+
+
+def styles_atelier():
+    # Les règles de dessin/src/style.css que la page 2D de Planche partage avec la page 3D (étape 9) : recopiées telles quelles, sans
+    # être réécrites. Seulement les règles sûres : chaque sélecteur vise un identifiant de l'Atelier (#…) ou un bloc au style pro (.pro…),
+    # jamais une balise seule (button, body, html, *) qui changerait l'éditeur de Planche ; et seulement celles qui servent à la page 2D
+    # (UTILE_PLANCHE). :root : seulement les couleurs du style pro (--a-…). Pas le bloc « @media (orientation:landscape) » de la page 3D
+    # (ses deux colonnes : la page 2D garde une colonne en paysage). Les animations (@keyframes) que ces règles nomment viennent avec.
+    css = re.sub(r'/\*.*?\*/', '', lire(os.path.join(ICI, 'src', 'style.css')), flags=re.S)
+    sur = lambda s: '#' in s or s.startswith(('.pro', '.aori', '.aparcours', '.aparcico', '.vigw', '.alig'))
+    anims = {}
+
+    def filtrer(texte):
+        h = ''
+        for pre, corps in blocs_css(texte):
+            if pre.startswith('@keyframes'):
+                anims[pre.split()[1]] = pre + '{' + corps + '}\n'
+            elif pre.startswith('@'):
+                if re.sub(r'\s', '', pre) == '@media(orientation:landscape)':
+                    continue
+                dedans = filtrer(corps)
+                if dedans:
+                    h += pre + '{\n' + dedans + '}\n'
+            elif pre == ':root':
+                if all(x.strip().startswith('--a-') for x in corps.split(';') if x.strip()):
+                    h += pre + '{' + corps + '}\n'
+            else:
+                S = selecteurs_css(pre)
+                if all(sur(s) for s in S) and any(UTILE_PLANCHE.search(s) for s in S):
+                    h += pre + '{' + corps + '}\n'
+        return h
+
+    h = filtrer(css)
+    deja = set(re.findall(r'@keyframes\s+([\w-]+)', lire(os.path.join(ICI, 'src', 'planche', 'style.css'))))
+    for nom in sorted(set(re.findall(r'animation(?:-name)?:\s*([\w-]+)', h))):
+        if nom in anims and nom not in deja:
+            h += anims[nom]
+    return '/* les règles de l\'Atelier (dessin/src/style.css), recopiées par fabriquer.py (styles_atelier) */\n' + h
+
+
 def planche():
     # Planche : une page à part dans le même dossier (donc dans le périmètre de l'appli Atelier installée), autonome (pas de réseau)
     src = os.path.join(ICI, 'src', 'planche')
     js = '\n'.join(lire(f).rstrip('\n') for f in sorted(glob.glob(os.path.join(src, 'js', '*.js'))))
+    # étape 9 : les icônes de l'Atelier (ICO, ico()), pour la page 2D ; elles ne heurtent pas celles de Planche (IC, icon())
+    js = lire(os.path.join(ICI, 'src', 'js', '12-icones.js')).rstrip('\n') + '\n' + js
+    # étape 9 : les dessins arrivés dans dessin/images/ (un dessin envoyé par Planche y est : « Envoyé »)
+    assert js.count('/*@IMAGES@*/') == 1
+    js = js.replace('/*@IMAGES@*/', json.dumps(images(), ensure_ascii=False))
     # l'adresse de la page d'envoi de GitHub : la même que le bouton « Envoyer un dessin » de l'Atelier
     lien = re.search(r"^const LIEN_DESSIN='([^']+)';", lire(os.path.join(ICI, 'src', 'js', '12-plus.js')), re.M).group(1)
     assert js.count('/*@LIEN_DESSIN@*/') == 1
     js = js.replace('/*@LIEN_DESSIN@*/', json.dumps(lien))
     assert '</script' not in js, 'une chaîne « </script » dans Planche'
     h = lire(os.path.join(src, 'page.html'))
-    for tag, val in (('/*@STYLE@*/', lire(os.path.join(src, 'style.css'))), ('/*@CODE@*/', "{\n'use strict';\n" + js + '\n}\n')):
+    for tag, val in (('/*@STYLE@*/', styles_atelier() + lire(os.path.join(src, 'style.css'))), ('/*@CODE@*/', "{\n'use strict';\n" + js + '\n}\n')):
         assert h.count(tag) == 1, tag
         h = h.replace(tag, val)
     with open(os.path.join(ICI, 'planche.html'), 'w', encoding='utf-8') as o:

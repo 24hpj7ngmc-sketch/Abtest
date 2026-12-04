@@ -1,13 +1,18 @@
 // Glisser vers la 3D (étape 8 de l'Atelier pro, commande de Frédéric du 04/12 : « un slide gauche-droite pour passer de l'accueil à la 3D,
-// puis à la 2D, et inversement »). Dans Planche, la toile sert à dessiner : le glissé ne marche que sur la barre du haut (la galerie : son
-// en-tête ; un dessin ouvert : sa barre), vers la droite. La page suit le doigt (transform) et laisse voir la 3D de l'Atelier dessous ;
-// au lâcher, au-delà de 35 % de la largeur ou d'un geste rapide, Planche finit de glisser et l'Atelier s'ouvre sur sa page 3D, au même
-// endroit (l'écran gardé par l'Atelier, dessin/src/js/12-ecran.js ; s'il était sur l'accueil : sa page 3D), en fondu ; sinon elle revient.
-// Vers la gauche : un petit rebond (la 2D est le dernier onglet). Un dessin pas encore enregistré : le navigateur demande, comme avant.
+// puis à la 2D, et inversement »). Depuis l'étape 9, sur la page 2D (04-page2d.js), comme sur les pages de l'Atelier
+// (dessin/src/js/12-glisser.js) : un doigt qui glisse vers la droite, partout sauf sur la vitrine (elle zoome) et le volet (il change de
+// page), ni d'un champ, d'une poignée de rangement, d'une rangée qui défile de côté, des 20 px du bord gauche (le retour de Safari), ni
+// quand une feuille ou une fenêtre est ouverte. La page suit le doigt (transform ; l'en-tête, le même qu'en 3D, ne bouge pas) et laisse
+// voir la 3D de l'Atelier dessous ; le segment allumé passe à 3D au-delà de 35 % ; au lâcher, au-delà de 35 % de la largeur ou d'un
+// geste rapide, la page finit de glisser et l'Atelier s'ouvre sur sa page 3D, au même endroit (l'écran gardé par l'Atelier,
+// dessin/src/js/12-ecran.js ; s'il était sur l'accueil : sa page 3D), en fondu ; sinon elle revient. Vers la gauche : un petit rebond
+// (la 2D est le dernier onglet). Dans l'éditeur, jamais (la toile sert à dessiner) : « ‹ Terminé » ramène à la page 2D, d'où l'on glisse.
+// Le geste se partage avec « tirer pour actualiser » (17-rafraichir.js) : GESTE et sensGeste (04-page2d.js), l'un empêche l'autre.
 // L'Atelier ouvre Planche avec ?gl=1 quand on y arrive en glissant (dessin/src/js/12-glisser.js) : Planche arrive alors en fondu.
 (() => {
   const SEUIL = 0.35,
     VITE = 0.45,
+    BORD = 20,
     DUREE = 240;
   try {
     const q = new URLSearchParams(location.search);
@@ -17,7 +22,7 @@
       history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
     }
   } catch (e) {}
-  // la 3D de l'Atelier, dessous
+  // la 3D de l'Atelier, dessous (sous l'en-tête)
   const fond = document.createElement('div');
   fond.id = 'gl3d';
   fond.setAttribute('aria-hidden', 'true');
@@ -25,49 +30,56 @@
     '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><b>3D</b><span>Atelier</span>';
   document.body.prepend(fond);
   let g = null,
-    raf = 0,
-    bloque = 0;
-  const vue = () => [...document.querySelectorAll('.view')].find(v => !v.hidden);
+    raf = 0;
+  const page = () => $('#p3');
   const decalage = () => (g.dx > 0 ? Math.min(g.W, g.dx) : -Math.min(40, -g.dx * 0.3));
+  // le segment allumé de l'en-tête : 2D, ou 3D quand la page a glissé assez loin
+  function allumer(d3) {
+    $('#aferme').classList.toggle('actif', d3);
+    $('#a2d').classList.toggle('actif', !d3);
+  }
   function poser() {
     raf = 0;
-    if (g && g.on) g.v.style.transform = 'translate3d(' + decalage().toFixed(1) + 'px,0,0)';
+    if (!g || !g.on) return;
+    const o = decalage();
+    page().style.transform = 'translate3d(' + o.toFixed(1) + 'px,0,0)';
+    allumer(o > SEUIL * g.W);
   }
-  function finir(v) {
+  function finir() {
+    const v = page();
     v.style.transition = v.style.transform = v.style.willChange = '';
     fond.classList.remove('vu');
+    $('#gal').classList.remove('glisse');
+    allumer(false);
+    GESTE.qui = '';
   }
-  // l'Atelier, sur sa page 3D, au même endroit
-  function versAtelier(v) {
-    const de0 = new URLSearchParams(location.search).get('de'),
-      de = ['index.html', 'toit.html', 'ile.html'].includes(de0) ? de0 : 'index.html';
-    try {
-      const k = 'atelier.ecran.' + de,
-        o = JSON.parse(sessionStorage.getItem(k) || 'null');
-      if (o && o.e === 'accueil') {
-        o.e = '3d';
-        sessionStorage.setItem(k, JSON.stringify(o));
-      }
-      // (une première ouverture de l'Atelier dans cet onglet : pas d'accueil)
-      sessionStorage.setItem('atelier.accueil', 'vu');
-      sessionStorage.setItem('atelier.glisse', '1');
-    } catch (e) {}
-    location.href = de;
-    // le navigateur a demandé de rester (dessin pas encore enregistré) : Planche revient
-    if (typeof D !== 'undefined' && D && E.unsaved)
-      setTimeout(() => {
-        if (document.visibilityState === 'visible') finir(v);
-      }, 1200);
+  function permis(e) {
+    if (e.pointerType !== 'touch' || !e.isPrimary || GESTE.qui) return false;
+    if (e.clientX < BORD || $('#gal').hidden || !$('#mmenu').hidden || document.querySelector('.modal,.pop'))
+      return false;
+    const t = e.target;
+    if (!t || !t.closest || !t.closest('#gal') || t.closest('#scene,#p3volet,.apoignee,input,textarea,select'))
+      return false;
+    // une rangée qui défile de côté garde son geste
+    for (let n = t; n && n !== document.body; n = n.parentElement)
+      if (n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return false;
+    return true;
   }
   document.addEventListener(
     'pointerdown',
     e => {
       if (g && g.on) return;
-      g = null;
-      if (e.pointerType !== 'touch' || !e.isPrimary) return;
-      const t = e.target;
-      if (!t.closest || !t.closest('.ghead,.ebar') || t.closest('input,textarea,select')) return;
-      g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, dx: 0, W: innerWidth, suivi: [[e.timeStamp, e.clientX]] };
+      g = permis(e)
+        ? {
+            id: e.pointerId,
+            x0: e.clientX,
+            y0: e.clientY,
+            on: false,
+            dx: 0,
+            W: innerWidth,
+            suivi: [[e.timeStamp, e.clientX]]
+          }
+        : null;
     },
     true
   );
@@ -78,15 +90,22 @@
       const dx = e.clientX - g.x0,
         dy = e.clientY - g.y0;
       if (!g.on) {
-        if (Math.abs(dx) < 8 && Math.abs(dy) < 6) return;
-        if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy) || !(g.v = vue())) {
+        const s = sensGeste(dx, dy);
+        if (!s) return;
+        if (s !== 'h' || GESTE.qui) {
           g = null;
           return;
         }
         g.on = true;
+        GESTE.qui = 'glisser';
         g.x0 += Math.sign(dx) * 8;
-        g.v.style.willChange = 'transform';
-        fond.classList.add('vu');
+        page().style.willChange = 'transform';
+        // (la 3D dessous, sous l'en-tête, qui reste en place)
+        fond.style.top = Math.round($('#ahaut').getBoundingClientRect().bottom) + 'px';
+        if (dx > 0) {
+          fond.classList.add('vu');
+          $('#gal').classList.add('glisse');
+        }
       }
       g.dx = e.clientX - g.x0;
       g.suivi.push([e.timeStamp, e.clientX]);
@@ -102,39 +121,21 @@
     if (!t.on) return;
     cancelAnimationFrame(raf);
     raf = 0;
-    bloque = Date.now();
+    GESTE.clic = Date.now();
     const S = t.suivi.filter(s => e.timeStamp - s[0] < 100),
       a = S[0] || [e.timeStamp - 1, e.clientX],
       v = (e.clientX - a[1]) / Math.max(1, e.timeStamp - a[0]),
-      fait = e.type === 'pointerup' && t.dx > 0 && (t.dx > SEUIL * t.W || (v > VITE && t.dx > 0.04 * t.W));
-    t.v.style.transition = 'transform ' + DUREE + 'ms cubic-bezier(.2,.8,.2,1)';
-    t.v.style.transform = fait ? 'translate3d(' + t.W + 'px,0,0)' : '';
-    setTimeout(() => (fait ? versAtelier(t.v) : finir(t.v)), DUREE + 20);
+      fait = e.type === 'pointerup' && t.dx > 0 && (t.dx > SEUIL * t.W || (v > VITE && t.dx > 0.04 * t.W)),
+      p = page();
+    p.style.transition = 'transform ' + DUREE + 'ms cubic-bezier(.2,.8,.2,1)';
+    p.style.transform = fait ? 'translate3d(' + t.W + 'px,0,0)' : '';
+    allumer(fait);
+    setTimeout(() => (fait ? versAtelier('3d', true) : finir()), DUREE + 20);
   };
   document.addEventListener('pointerup', lache, true);
   document.addEventListener('pointercancel', lache, true);
-  document.addEventListener(
-    'touchmove',
-    e => {
-      if (g && g.on && e.cancelable) e.preventDefault();
-    },
-    { passive: false }
-  );
-  document.addEventListener(
-    'click',
-    e => {
-      if (Date.now() - bloque < 400) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    },
-    true
-  );
   // revenu dans Planche par le bouton retour du navigateur (la page gardée telle quelle) : tout en place
   window.addEventListener('pageshow', e => {
-    if (e.persisted) {
-      const v = vue();
-      if (v) finir(v);
-    }
+    if (e.persisted) finir();
   });
 })();

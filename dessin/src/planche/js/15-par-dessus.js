@@ -1,21 +1,32 @@
 // « Dessiner par-dessus » : le 📷 de l'Atelier a déposé sa capture dans IndexedDB (passagePrendre, 03-stockage.js) et ouvert planche.html?calque=1.
 // On en fait un nouveau dessin : la capture devient un calque de référence (à moitié transparent, pas envoyé à Frédéric), en mode Transformer
 // pour la placer ; après « Valider », on dessine sur « Calque 1 », au-dessus.
-async function parDessus(){
-  let v=null;try{v=await passagePrendre()}catch(e){}
-  if(!v||!v.blob){toast('Aucune capture reçue de l’Atelier.');return}
-  let bm;try{bm=await toBitmap(v.blob)}catch(e){toast('Impossible de lire la capture.');return}
-  // la feuille a la taille de la capture, 2048 px au plus de côté
-  const k=Math.min(1,2048/Math.max(bm.width,bm.height)),W=Math.max(16,Math.round(bm.width*k)),Hh=Math.max(16,Math.round(bm.height*k)),nom=String(v.nom||'Modèle').slice(0,40);
+// étape 9 de l'Atelier pro : le même chemin pour une photo (« Nouveau dessin › Partir d'une photo », 04-page2d.js). o = { titre, dossier,
+// posture, nomRef (le nom du calque de référence), projet (« p:<id> » : le dessin y est rangé), extra (04-galerie.js, extraDe) }
+async function dessinDeReference(blob,o){
+  if(!APP.store||APP.store.readOnly){toast('Tu n’as pas les droits pour créer un dessin ici.');return}
+  let bm;try{bm=await toBitmap(blob)}catch(e){toast('Impossible de lire l’image.');return}
+  // la feuille a la taille de l'image, 2048 px au plus de côté
+  const k=Math.min(1,2048/Math.max(bm.width,bm.height)),W=Math.max(16,Math.round(bm.width*k)),Hh=Math.max(16,Math.round(bm.height*k));
   if(D)freeDoc();
-  const d={id:uid(),W,H:Hh,bg:null,info:{titre:('Par-dessus : '+nom).slice(0,60),dossier:String(v.dossier||nom).slice(0,40),posture:String(v.posture||'par-dessus').slice(0,40),statut:'brouillon',note:''},layers:[],version:0,created:0,auteur:'',known:new Set(),nameN:1};
-  D=d;const R=makeLayer('Référence : '+nom);R.ref=true;R.opacity=.5;R.ctx.imageSmoothingQuality='high';R.ctx.drawImage(bm,0,0,W,Hh);if(bm.close)bm.close();
+  const d={id:uid(),W,H:Hh,bg:null,info:{titre:String(o.titre||'Dessin').slice(0,60),dossier:String(o.dossier||'').slice(0,40),posture:String(o.posture||'').slice(0,40),statut:'brouillon',note:''},extra:extraDe(o.extra),layers:[],version:0,created:0,auteur:'',known:new Set(),nameN:1};
+  D=d;P2.cur=d.id;if(o.projet&&o.projet.startsWith('p:'))basculerProjet2(o.projet.slice(2),'d:'+d.id,d.info.titre,true);
+  const R=makeLayer('Référence : '+String(o.nomRef||'image').slice(0,40));R.ref=true;R.opacity=.5;R.ctx.imageSmoothingQuality='high';R.ctx.drawImage(bm,0,0,W,Hh);if(bm.close)bm.close();
   d.layers.push(R,makeLayer('Calque 1'));
   showView('ed');setupDoc(d);$('#busy').hidden=false;$('#busy').textContent='Préparation…';
   E.unsaved=true;await save({silent:true});
   if(D!==d)return;$('#busy').hidden=true;
   D.active=R;D.apresT=d.layers[1];renderLayers();setTool('transform');
   toast('Place la référence (glisser, coins, poignée ronde), puis Valider.',4500);
+}
+async function parDessus(){
+  let v=null;try{v=await passagePrendre()}catch(e){}
+  if(!v||!v.blob){toast('Aucune capture reçue de l’Atelier.');return}
+  // (étape 9) une fiche de l'Atelier (« fiche-… », dessin/src/js/12-nouveau.js) est une photo, pas un modèle 3D ; la vue d'un modèle garde
+  // son île (?de=…), sa clé et son nom ; le nom, le projet et la catégorie choisis dans « Nouveau dessin » (04-page2d.js, attente2), s'il y en a
+  const nom=String(v.nom||'Modèle').slice(0,40),photo=String(v.cle||'').startsWith('fiche-'),a=attente2();
+  await dessinDeReference(v.blob,{titre:a?a.titre:'Par-dessus : '+nom,dossier:a?a.dossier:String(v.dossier||nom),posture:a?a.posture:String(v.posture||'par-dessus'),nomRef:nom,projet:a?String(a.projet||''):'',
+    extra:{categorie:a?a.categorie:'',origine:photo?'main':'app',dessus:photo?null:{page:DE,cle:String(v.cle||''),nom}}});
 }
 // pour dessin/test.js : l'état de Planche, lu sans rien changer
 window.PLANCHE={

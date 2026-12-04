@@ -14,31 +14,42 @@
 <style>
 /*@STYLE@*/</style>
 </head>
-<body>
+<body class="v3colle">
 
-
-<main id="gal" class="view">
-  <header class="ghead">
-    <div class="logo">
-      <span class="mark"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20c3.5-.8 5.6-3 7-6.2C12 10.4 14 7 20.5 4"/><path d="M16 3.5l4.5 4.5"/></svg></span>
-      <div><b>Planche</b><small>Atelier du dessinateur · dessin 2D</small></div>
+<!-- la page 2D (étape 9 de l'Atelier pro, js/04-page2d.js) : faite comme la page 3D de l'Atelier, avec les mêmes identifiants et les mêmes
+     classes (dessin/src/page.html : #ahaut, #p3, #p3nouveau, #scene, #v3, #p3volet, #p3bande, #p3lignes), pour en partager les règles de
+     style (fabriquer.py, styles_atelier) ; la vitrine montre un dessin au lieu d'un modèle 3D -->
+<main id="gal" class="view pro">
+  <header id="ahaut"></header>
+  <section id="p3" aria-label="Les dessins">
+    <div id="p3defile">
+      <div id="p3nouveau"><button id="p3nouv" type="button" aria-label="Nouveau dessin : trois façons de commencer"></button></div>
+      <div id="scene" aria-label="Le dessin choisi">
+        <img id="v2img" alt="" draggable="false">
+        <p id="v2vide" hidden></p>
+        <div id="v3">
+          <button id="prec" class="v3rond" type="button" aria-label="Dessin précédent"></button>
+          <button id="suiv" class="v3rond" type="button" aria-label="Dessin suivant"></button>
+          <button id="v3ouvrir" type="button" aria-label="Ouvrir dans l’éditeur"></button>
+        </div>
+      </div>
+      <div id="p3volet">
+        <div id="p3vtete"></div>
+        <div id="p3pages">
+          <div id="p3tuiles" class="p3page" role="tablist" aria-label="Catégories"></div>
+          <div id="p3projets" class="p3page" aria-label="Projets"></div>
+        </div>
+      </div>
+      <div id="p3bande"></div>
+      <div id="p3lignes" class="alignes"></div>
+      <p id="v2stock" class="p3aide"></p>
     </div>
-    <div class="grow"></div>
-    <a id="bAtelier" class="btn" href="index.html" title="Revenir à l’Atelier 3D"><span id="icAtelier"></span>Atelier</a>
-    <span id="storeBadge" class="badge" hidden></span>
-    <button id="bNew" class="btn primary" type="button">+ Nouveau dessin</button>
-  </header>
-  <p id="stockNote" class="stock"></p>
-  <div class="gtools">
-    <label class="search"><span id="icSearch"></span><input id="q" type="search" placeholder="Chercher un héros, une posture…" autocomplete="off" aria-label="Chercher"></label>
-    <div id="chips" class="chips" role="group" aria-label="Filtrer par statut"></div>
-  </div>
-  <div id="galBody" class="gbody"></div>
+  </section>
 </main>
 
 <section id="ed" class="view" hidden>
   <header class="ebar">
-    <button class="ib" id="bBack" type="button" aria-label="Retour à la galerie" title="Galerie"></button>
+    <button class="eterm" id="bBack" type="button" aria-label="Terminé : revenir à la page 2D" title="Terminé (revenir à la page 2D)"></button>
     <button id="bInfo" class="etitle" type="button" title="Infos et statut"><span id="eTitle"></span><span id="eSub"></span></button>
     <span id="eState" class="estate"></span>
     <div class="grow"></div>
@@ -104,6 +115,13 @@
   </div>
 </section>
 
+<div id="mmenu" class="pro" hidden>
+  <div id="mmfond"></div>
+  <div id="mmfeuille">
+    <div id="mment"><b id="mmtitre"></b><button id="mmferme" type="button" aria-label="Fermer"></button></div>
+    <div id="mmcorps"></div>
+  </div>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
 

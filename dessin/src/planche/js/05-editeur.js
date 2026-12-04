@@ -31,8 +31,11 @@ function persistTool(){const o={};E.presets.forEach(p=>{o[p.id]={};PKEYS.forEach
 
 function makeLayer(name){const o=cv(D.W,D.H);return{id:uid(),name,canvas:o.c,ctx:o.ctx,opacity:1,visible:true,blend:'source-over',lockAlpha:false,ref:false,dirty:true,asset:null}}
 // revenir à la galerie oublie le dessin gardé pour un rechargement (sessionStorage « planche.ouvert », 12-enregistrer.js)
+// étape 9 : la page 2D (04-page2d.js) est sombre, comme l'Atelier : les fenêtres de Planche ouvertes depuis elle aussi ; l'éditeur garde
+// le thème du téléphone, comme avant
 function showView(v){$('#gal').hidden=v!=='gal';$('#ed').hidden=v!=='ed';if(v==='ed')requestAnimationFrame(resizeStage);
-  if(v==='gal')try{sessionStorage.removeItem('planche.ouvert')}catch(e){}}
+  if(v==='gal')document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;
+  if(v==='gal'){try{sessionStorage.removeItem('planche.ouvert')}catch(e){}pageMontree2()}}
 function setupDoc(d){
   D=d;CC=cv(D.W,D.H);WK=cv(D.W,D.H);SB=cv(D.W,D.H);
   if(!D.layers.length)D.layers.push(makeLayer('Calque 1'));

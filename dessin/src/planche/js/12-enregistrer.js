@@ -11,10 +11,10 @@ async function save(opt={}){
     for(const L of D.layers){let a=L.asset;if(copy||L.dirty||!a){a=await st.put(await toBlob(L.canvas));up.push(a)}calques.push({id:L.id,nom:L.name,opacite:Math.round(L.opacity*1000)/1000,visible:L.visible,fusion:L.blend,verrou:L.lockAlpha,ref:!!L.ref,asset:a})}
     const flat=flatten({bg:true}),img=await st.put(await toBlob(flat));up.push(img);
     const s=Math.min(1,360/Math.max(D.W,D.H)),th=scaled(flat,s),vig=await st.put(await toBlob(th));up.push(vig);flat.width=0;if(th!==flat)th.width=0;
-    const t=now(),meta={titre:copy?(D.info.titre+' (copie)').slice(0,80):D.info.titre,dossier:D.info.dossier,posture:D.info.posture,statut:copy?'brouillon':D.info.statut,note:D.info.note||'',w:D.W,h:D.H,fond:D.bg||'',calques,image:img,vignette:vig,version:copy?1:(D.version||0)+1,creeLe:copy||!D.created?t:D.created,modifieLe:t,auteur:copy||!D.auteur?(APP.me||''):D.auteur,modifiePar:APP.me||''};
+    const t=now(),meta={titre:copy?(D.info.titre+' (copie)').slice(0,80):D.info.titre,dossier:D.info.dossier,posture:D.info.posture,statut:copy?'brouillon':D.info.statut,note:D.info.note||'',w:D.W,h:D.H,fond:D.bg||'',calques,image:img,vignette:vig,version:copy?1:(D.version||0)+1,creeLe:copy||!D.created?t:D.created,modifieLe:t,auteur:copy||!D.auteur?(APP.me||''):D.auteur,modifiePar:APP.me||'',...extraDe(D.extra)};if(copy)meta.envoi='';
     await st.write(id,meta);
     const old=copy?[]:[...D.known].filter(a=>!assetsOf(meta).includes(a));
-    if(copy){draftDel(D.id);Object.assign(D.info,{titre:meta.titre,statut:'brouillon'})}
+    if(copy){draftDel(D.id);Object.assign(D.info,{titre:meta.titre,statut:'brouillon'});D.extra=extraDe(meta)}P2.cur=id;
     Object.assign(D,{id,version:meta.version,created:meta.creeLe,auteur:meta.auteur,known:new Set(assetsOf(meta))});
     try{sessionStorage.setItem('planche.ouvert',id)}catch(e){}
     D.layers.forEach((L,i)=>{L.asset=calques[i].asset;L.dirty=false});
@@ -27,13 +27,14 @@ async function closeEditor(){
   if(E.unsaved){const ro=!APP.store||APP.store.readOnly;
     const ch=await modal({title:'Quitter ce dessin ?',html:`<p>${ro?'Tu es en lecture seule : tes modifications seront perdues (pense à exporter).':'Tes dernières modifications ne sont pas enregistrées.'}</p>`,buttons:ro?[{label:'Annuler',value:null},{label:'Quitter',value:'quit',cls:'primary'}]:[{label:'Annuler',value:null},{label:'Quitter sans enregistrer',value:'quit'},{label:'Enregistrer et quitter',value:'save',cls:'primary'}]});
     if(!ch)return;if(ch==='save'){if(!await save())return}else draftDel(D.id)}
-  freeDoc();showView('gal');renderGallery()}
+  // étape 9 : « ‹ Terminé » revient à la page 2D, sur ce dessin
+  P2.cur=D.id;freeDoc();showView('gal');montrerCourant2()}
 let openTok=0;
 // le dessin ouvert est gardé (sessionStorage « planche.ouvert ») : un rechargement de la page le rouvre (20-demarrage.js)
 async function openDrawing(id){const m=APP.items.find(i=>i.id===id);if(!m)return;const tok=++openTok;
-  if(D)freeDoc();showView('ed');try{sessionStorage.setItem('planche.ouvert',id)}catch(e){}$('#busy').hidden=false;$('#busy').textContent='Ouverture…';
+  if(D)freeDoc();P2.cur=id;showView('ed');try{sessionStorage.setItem('planche.ouvert',id)}catch(e){}$('#busy').hidden=false;$('#busy').textContent='Ouverture…';
   try{const loaded=await Promise.all(m.calques.map(async c=>({c,bm:await toBitmap(await APP.store.blob(c.asset))})));if(tok!==openTok)return;
-    const d={id:m.id,W:m.w,H:m.h,bg:m.fond||null,info:{titre:m.titre,dossier:m.dossier,posture:m.posture,statut:m.statut,note:m.note},layers:[],version:m.version,created:m.creeLe,auteur:m.auteur,known:new Set(assetsOf(m))};D=d;
+    const d={id:m.id,W:m.w,H:m.h,bg:m.fond||null,info:{titre:m.titre,dossier:m.dossier,posture:m.posture,statut:m.statut,note:m.note},extra:extraDe(m),layers:[],version:m.version,created:m.creeLe,auteur:m.auteur,known:new Set(assetsOf(m))};D=d;
     for(const{c,bm}of loaded){const L=makeLayer(c.nom);L.ctx.drawImage(bm,0,0);if(bm.close)bm.close();Object.assign(L,{id:c.id,opacity:c.opacite,visible:c.visible,blend:c.fusion,lockAlpha:c.verrou,ref:!!c.ref,asset:c.asset,dirty:false});d.layers.push(L)}
     d.nameN=d.layers.length;setupDoc(d);
     const dr=await draftGet(d.id);
