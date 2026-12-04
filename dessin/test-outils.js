@@ -1,8 +1,8 @@
-// Test des outils de l'Atelier : l'accueil au style pro (03/12 : en-tête, Nouveau, Reprendre, Projets, Collections, la liste « Mes modèles »,
+// Test des outils de l'Atelier : l'accueil au style pro (03/12 : en-tête, Nouveau, Dernières avancées, Projets, Collections, la liste « Mes modèles »,
 // Suggestions de Claude, Scènes, Réglages), le rangement, les vignettes prêtes d'avance, les scènes, comparer, la barre d'outils de la vue,
-// le passage d'une île à l'autre ; et l'étape 2 du 03/12 (etape2) : les dossiers de l'étape 1 devenus projets, Reprendre vide puis rempli,
+// le passage d'une île à l'autre ; et l'étape 2 du 03/12 (etape2) : les dossiers de l'étape 1 devenus projets, « Modifiés » (l'ancien Reprendre) rempli,
 // Récents, les origines et leur filtre, un projet créé, rempli, renommé, supprimé, Organiser au doigt (événements tactiles), le
-// rechargement de chaque écran
+// rechargement de chaque écran ; et l'étape 7 (etape7, iPhone 13 en portrait) : les Dernières avancées de l'accueil (avant / pendant / après)
 // comme sur un téléphone Android : profil Pixel 7 de Playwright, en portrait puis en paysage. Appelé par dessin/test.js, qui compte les OK
 // et les ratés. Les pages sont servies par un petit serveur (le dossier dessin/, comme GitHub Pages) pour que les images se chargent.
 const http = require('http');
@@ -42,7 +42,7 @@ module.exports = async function testOutils(chromium, args, note) {
   const captures = process.env.CAPTURES || os.tmpdir();
   const b = await chromium.launch({ args });
   // ================================================================ l'étape 2 du 03/12 (retours de Frédéric) : un téléphone qui avait la
-  // sauvegarde de l'étape 1 (dossiers) ; Reprendre vide puis rempli ; les origines ; un projet ; Organiser au doigt ; le rechargement
+  // sauvegarde de l'étape 1 (dossiers) ; « Modifiés » rempli ; les origines ; un projet ; Organiser au doigt ; le rechargement
   async function etape2(profil) {
     const portrait = !profil.includes('landscape');
     const ctx = await b.newContext(Object.assign({}, devices[profil]));
@@ -99,7 +99,7 @@ module.exports = async function testOutils(chromium, args, note) {
       await p.reload();
       await pret();
     };
-    // Reprendre sans ce qui vient du dépôt (les dates de git : ce que Claude a modifié, les dessins envoyés), pour voir ce que fait l'appli
+    // sans ce qui vient du dépôt (les dates de git : ce que Claude a modifié, les dessins envoyés), pour voir ce que fait l'appli
     const sansDepot = () =>
       ev(() => {
         const D = window.VIS.modifs.DATES;
@@ -229,18 +229,19 @@ module.exports = async function testOutils(chromium, args, note) {
       (await ev(() => window.VIS.rangement.RG.projets.map(p => p.id).join())) === 'p1,p3'
     );
 
-    // ---------------------------------------------------------------- Reprendre : vide, puis rempli par une retouche, un dessin, une scène
+    // ---------------------------------------------------------------- Dernières avancées sans le dépôt : vides ; puis une retouche, un
+    // dessin, une scène faits sur ce téléphone : pas dans les avancées (étape 7), mais dans la page « Modifiés » (l'ancien Reprendre)
     await sansDepot();
     const vide = await ev(() => ({
-      t: (document.querySelector('#areprendre.arepvide') || {}).textContent,
-      n: document.querySelectorAll('#areprendre .acarte').length
+      t: (document.querySelector('#aavancees.aavvide') || {}).textContent,
+      n: document.querySelectorAll('#aavancees .avc').length
     }));
     verifie(
-      'Reprendre vide : « Ce que tu modifies apparaîtra ici. »',
-      vide.t === 'Ce que tu modifies apparaîtra ici.' && vide.n === 0,
+      'Dernières avancées vides : « Les avancées de ton collègue apparaîtront ici. »',
+      vide.t === 'Les avancées de ton collègue apparaîtront ici.' && vide.n === 0,
       JSON.stringify(vide)
     );
-    // voir des modèles ne les met pas dans Reprendre, mais dans Récents (l'historique reste)
+    // voir des modèles ne les met pas dans les avancées, mais dans Récents (l'historique reste)
     for (const k of ['inspi.tortue', 'inspi.raie']) {
       await ev(k => window.VIS.rangement.ouvrir(k), k);
       await p.waitForFunction(k => window.VIS.etat.it.id === k && !window.VIS.rangement.CHG.it, k, { timeout: 30000 });
@@ -249,13 +250,13 @@ module.exports = async function testOutils(chromium, args, note) {
     await p.waitForTimeout(300);
     await sansDepot();
     const rec = await ev(() => ({
-      reprendre: document.querySelectorAll('#areprendre .acarte').length,
+      reprendre: document.querySelectorAll('#aavancees .avc').length,
       recents: window.VIS.rangement.RG.recents.slice(0, 4).join(),
       tous: window.VIS.rangement.RG.recents.join(),
       n: (document.querySelector('#acollections [data-c="recents"] .anb') || {}).textContent
     }));
     verifie(
-      'voir deux modèles : Reprendre reste vide, Récents garde l’historique (les deux, puis ceux d’avant)',
+      'voir deux modèles : les avancées restent vides, Récents garde l’historique (les deux, puis ceux d’avant)',
       rec.reprendre === 0 &&
         rec.recents.startsWith('index.html|inspi.raie,index.html|inspi.tortue,') &&
         rec.tous.includes('index.html|requin.eau') &&
@@ -348,49 +349,46 @@ module.exports = async function testOutils(chromium, args, note) {
     await versAccueil(400);
     await sansDepot();
     await p.waitForTimeout(300);
-    const plein = await ev(() =>
-      [...document.querySelectorAll('#areprendre .acarte')].map(c => ({
-        m: c.dataset.m,
-        n: c.querySelector('b').textContent,
-        quoi: c.querySelector('.ail').textContent,
-        quand: c.querySelector('.aqd>span:last-child').textContent,
-        parcours: (c.querySelector('.aparcico') || { getAttribute: () => '' }).getAttribute('aria-label'),
-        img: !!c.querySelector('img,.avigic')
-      }))
-    );
     verifie(
-      'Reprendre rempli : la scène (à l’instant), la retouche (il y a 25 min), le dessin de Planche (il y a 2 h), avec leurs étiquettes',
-      plein.map(c => [c.m, c.quoi, c.quand].join(' ')).join(' / ') ===
-        [
-          's:' + sid + ' Scène à l’instant',
-          'm:index.html|vil.taverne Retouché dans l’app il y a 25 min',
-          'd:tx1 Dessin 2D il y a 2 h'
-        ].join(' / ') && plein.every(c => c.img),
-      JSON.stringify(plein)
+      'Dernières avancées : ni la scène, ni la retouche, ni le dessin de Planche faits sur ce téléphone',
+      (await ev(() => document.querySelectorAll('#aavancees .avc').length)) === 0
     );
-    verifie(
-      'Reprendre : le parcours en icônes sur chaque carte',
-      plein.map(c => c.parcours).join(' / ') ===
-        'Parcours : Dans l’appli (scène) / Parcours : Claude → Retouché / Parcours : Dans l’appli (Planche)',
-      plein.map(c => c.parcours).join(' / ')
-    );
-    verifie(
-      "Reprendre rempli : pas d'émoji",
-      await ev(() => !/\p{Extended_Pictographic}/u.test(document.querySelector('#areprendre').innerText))
-    );
-    await taille44('accueil, Reprendre rempli');
-    if (portrait) await p.screenshot({ path: path.join(captures, 'outils2-reprendre.png') });
-    // « Tout voir » : tout ce qui a été modifié, du plus récent au plus ancien
+    // « Tout voir » : la grille des avancées (vide ici) ; en bas, « Modifiés » : tout ce qui a été modifié sur ce téléphone
     await tape('#atoutvoir');
-    const tv = await ev(() => ({
+    const tva = await ev(() => ({
       page: window.VIS.accueil.ACC.page,
-      l: [...document.querySelectorAll('#amodifs .alig')].map(l => l.dataset.m)
+      vide: (document.querySelector('#aavtout .avide') || {}).textContent
     }));
     verifie(
-      '« Tout voir » : la page Modifiés, les trois choses dans l’ordre',
-      tv.page === 'modifs' && tv.l.join() === ['s:' + sid, 'm:index.html|vil.taverne', 'd:tx1'].join(),
-      JSON.stringify(tv)
+      '« Tout voir » : la page des avancées (vide sans le dépôt), avec « Modifiés » en bas',
+      tva.page === 'avancees' && tva.vide === 'Les avancées de ton collègue apparaîtront ici.' && (await vu('#aavmodifs')),
+      JSON.stringify(tva)
     );
+    await tape('#aavmodifs');
+    const plein = await ev(() => ({
+      page: window.VIS.accueil.ACC.page,
+      l: [...document.querySelectorAll('#amodifs .alig')].map(c => ({
+        m: c.dataset.m,
+        meta: c.querySelector('.ameta').textContent,
+        img: !!c.querySelector('img,.avigic')
+      }))
+    }));
+    // (juste après minuit, il y a 25 min ou 2 h, c'était « hier »)
+    const hier = await ev(() => [25 * 60e3, 2 * 3600e3 + 60e3].map(ms => new Date(Date.now() - ms).getDate() !== new Date().getDate()));
+    verifie(
+      'Modifiés : la scène (à l’instant), la retouche (il y a 25 min), le dessin de Planche (il y a 2 h), dans l’ordre',
+      plein.page === 'modifs' &&
+        plein.l.map(c => c.m + ' ' + c.meta).join(' / ') ===
+          [
+            's:' + sid + ' Scène · à l’instant',
+            'm:index.html|vil.taverne Retouché dans l’app · ' + (hier[0] ? 'hier' : 'il y a 25 min'),
+            'd:tx1 Dessin 2D · ' + (hier[1] ? 'hier' : 'il y a 2 h')
+          ].join(' / ') &&
+        plein.l.every(c => c.img),
+      JSON.stringify(plein)
+    );
+    verifie("Modifiés : pas d'émoji", await ev(() => !/\p{Extended_Pictographic}/u.test(document.querySelector('#apmo').innerText)));
+    if (portrait) await p.screenshot({ path: path.join(captures, 'outils2-modifies.png') });
     await taille44('Modifiés');
 
     // ---------------------------------------------------------------- d'où vient chaque chose : la colonne, le parcours, le filtre
@@ -973,7 +971,8 @@ module.exports = async function testOutils(chromium, args, note) {
         !haut.tabs,
       JSON.stringify(haut)
     );
-    // la page d'accueil, dans l'ordre : recherche, Nouveau / Importer, Reprendre, Projets, Collections ; plus de carte « Ton modèle » ni de
+    // la page d'accueil, dans l'ordre : recherche, Nouveau / Importer, Dernières avancées (étape 7, à la place de Reprendre), Projets,
+    // Collections ; plus de carte « Ton modèle » ni de
     // grosses cartes d'inspiration
     const ordre = await ev(() => ({
       blocs: [...document.querySelectorAll('#acorps .arech,#acorps .anv,#acorps .asec h2')].map(e =>
@@ -983,33 +982,40 @@ module.exports = async function testOutils(chromium, args, note) {
       anciens: document.querySelectorAll('#amodele,.inspi,.tuile,.tonmod').length
     }));
     verifie(
-      'accueil : recherche, Nouveau et Importer, Reprendre, Projets, Collections (sans « Ton modèle » ni inspiration en grand)',
-      ordre.blocs.join() === 'arech,anv,Reprendre,Projets,Collections' &&
+      'accueil : recherche, Nouveau et Importer, Dernières avancées, Projets, Collections (sans « Ton modèle » ni inspiration en grand)',
+      ordre.blocs.join() === 'arech,anv,Dernières avancées,Projets,Collections' &&
         /github\.com\/.*\/upload\/main\/dessin\/images$/.test(ordre.importer) &&
         ordre.anciens === 0,
       JSON.stringify(ordre)
     );
     verifie("accueil : pas d'émoji", await sansEmoji());
-    // Reprendre (étape 2 du 03/12) : seulement ce qui a été modifié ; sur un téléphone neuf, ce que Claude a changé dans dessin/modeles/ et
-    // les dessins envoyés (dates de git, 8 cartes au plus) ; plus de carte « Ouvert »
+    // Dernières avancées (étape 7) : le travail du dessinateur (dessin/modeles/ et dessin/images/, dates de git), 12 cartes au plus,
+    // une rangée qui glisse de côté (en paysage aussi) ; dans chaque carte, AVANT, PENDANT, APRÈS ; plus de ⋯
     const rep = await ev(() => ({
       depot: Object.keys(window.VIS.modifs.DATES.m || {}).length + Object.keys(window.VIS.modifs.DATES.i || {}).length,
-      types: [...document.querySelectorAll('#areprendre .acarte .ail')].map(x => x.textContent),
-      quand: [...document.querySelectorAll('#areprendre .acarte .aqd>span:last-child')].map(x => x.textContent),
-      ouvert: document.querySelectorAll('#areprendre .ouvert,#areprendre .abadge').length,
-      vide: (document.querySelector('#areprendre.arepvide') || {}).textContent || '',
-      n: document.querySelectorAll('#areprendre .acarte').length
+      cartes: [...document.querySelectorAll('#aavancees .avc')].map(c => ({
+        m: c.dataset.m,
+        quand: c.querySelector('.avqd').textContent,
+        etapes: [...c.querySelectorAll('.avet')].map(e => e.dataset.e + ':' + e.querySelector('.avlab').textContent).join()
+      })),
+      glisse: getComputedStyle(document.querySelector('#aavancees')).overflowX,
+      opt: document.querySelectorAll('#aavancees .aopt').length,
+      vide: (document.querySelector('#aavancees.aavvide') || {}).textContent || ''
     }));
     verifie(
-      'Reprendre : ce que Claude a modifié et les dessins envoyés, avec quand ; pas de carte « Ouvert »',
-      rep.ouvert === 0 &&
-        (rep.depot
-          ? rep.n >= 1 &&
-            rep.n <= 8 &&
-            rep.types.every(t => t === 'Modifié par Claude' || t === 'Dessin envoyé') &&
-            rep.quand.length === rep.n &&
-            rep.quand.every(q => /^(à l’instant|il y a \d+ (min|h)|hier|\d+ \S+\.?)$/.test(q))
-          : rep.vide === 'Ce que tu modifies apparaîtra ici.'),
+      'Dernières avancées : le travail du dessinateur (git), avec quand ; AVANT, PENDANT, APRÈS dans chaque carte ; une rangée qui glisse',
+      rep.depot
+        ? rep.cartes.length >= 1 &&
+            rep.cartes.length <= 12 &&
+            rep.opt === 0 &&
+            rep.glisse === 'auto' &&
+            rep.cartes.every(
+              c =>
+                /^(m:[a-z]+\.html\||i:)/.test(c.m) &&
+                /^(à l’instant|il y a \d+ (min|h)|hier|\d+ \S+\.?)$/.test(c.quand) &&
+                c.etapes === 'avant:AVANT,pendant:PENDANT,apres:APRÈS'
+            )
+        : rep.vide === 'Les avancées de ton collègue apparaîtront ici.',
       JSON.stringify(rep)
     );
     // Projets : les trois îles et leurs nombres de modèles
@@ -1033,7 +1039,7 @@ module.exports = async function testOutils(chromium, args, note) {
       colls
     );
     await taille44('accueil');
-    // deux colonnes en paysage : à gauche la recherche, Nouveau, Reprendre ; à droite Projets et Collections
+    // deux colonnes en paysage : à gauche la recherche, Nouveau, Dernières avancées ; à droite Projets et Collections
     const cols = await ev(() => {
       const c = [...document.querySelectorAll('#acorps .acol')].map(x => x.getBoundingClientRect());
       return {
@@ -1573,22 +1579,18 @@ module.exports = async function testOutils(chromium, args, note) {
         (await ev(() => window.VIS.scene.SC.on && window.VIS.scene.courante().id)) === 'depot-la-rencontre'
       );
       await tape('#scfini', 500);
-      // Reprendre : la scène qu'on vient de faire est en tête ; toucher la carte d'un modèle l'ouvre en 3D (s'il y en a une : il faut les
-      // dates de git)
+      // Dernières avancées : la scène qu'on vient de faire n'y est pas (elle est dans « Modifiés ») ; toucher la carte d'un modèle l'ouvre
+      // en 3D (s'il y en a une : il faut les dates de git)
       await versAccueil();
-      const cartes = await ev(() =>
-        [...document.querySelectorAll('#areprendre .acarte')].map(
-          x => x.dataset.m + ':' + x.querySelector('.ail').textContent
-        )
-      );
+      const cartes = await ev(() => [...document.querySelectorAll('#aavancees .avc')].map(x => x.dataset.m));
       verifie(
-        'Reprendre : la scène faite à l’instant, en tête',
-        /^s:s\d+:Scène$/.test(cartes[0] || ''),
+        'Dernières avancées : pas la scène faite à l’instant sur ce téléphone',
+        !cartes.some(c => c.startsWith('s:')),
         cartes.join(' | ')
       );
-      const carte = (cartes.find(c => c.startsWith('m:index.html|')) || '').replace(/:[^:|]*$/, '');
+      const carte = cartes.find(c => c.startsWith('m:index.html|')) || '';
       if (carte) {
-        await tape('#areprendre .acarte[data-m="' + carte + '"] .acmain', 600);
+        await tape('#aavancees .avc[data-m="' + carte + '"] .avtete', 600);
         await p
           .waitForFunction(r => 'm:index.html|' + window.VIS.etat.it.id === r && !window.VIS.rangement.CHG.it, carte, {
             timeout: 30000
@@ -1596,7 +1598,7 @@ module.exports = async function testOutils(chromium, args, note) {
           .catch(() => null);
       }
       verifie(
-        'Reprendre : toucher la carte d’un modèle l’ouvre en 3D',
+        'Dernières avancées : toucher la carte d’un modèle l’ouvre en 3D',
         !carte || (!(await vu('#accueil')) && (await ev(() => 'm:index.html|' + window.VIS.etat.it.id)) === carte),
         String(carte)
       );
@@ -1680,8 +1682,275 @@ module.exports = async function testOutils(chromium, args, note) {
     await ctx.close();
     await etape2(profil);
   }
+  await etape7();
   await b.close();
   srv.close();
+
+  // ================================================================ l'étape 7 (commande de Frédéric du 03/12, 23 h 09 ; croquis
+  // « Croquis-accueil-avancees-v3 ») : « Dernières avancées » à la place de Reprendre, sur un iPhone 13 en portrait (captures à
+  // deviceScaleFactor 2 : l'accueil, puis « Tout voir »)
+  async function etape7() {
+    const profil = 'iPhone 13';
+    const ctx = await b.newContext(Object.assign({}, devices[profil], { deviceScaleFactor: 2 }));
+    await ctx.addInitScript(() => {
+      if (!localStorage.getItem('atelier.vitrine')) localStorage.setItem('atelier.vitrine', 'fixe');
+    });
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    p.on('console', m => {
+      if (m.type() === 'error') errs.push(m.text());
+    });
+    const verifie = (nom, cond, detail) => note('outils ' + profil + ' : ' + nom, cond, detail);
+    const ev = (fn, a) => p.evaluate(fn, a);
+    const tape = async (sel, attente) => {
+      await p.locator(sel).first().tap();
+      await p.waitForTimeout(attente || 250);
+    };
+    const vu = sel => p.locator(sel).first().isVisible();
+    const taille44 = async quoi => {
+      const m = await ev(() => {
+        const A = document.querySelector('#accueil');
+        const petits = [...A.querySelectorAll('button,a,input')]
+          .filter(e => {
+            const r = e.getBoundingClientRect();
+            return e.offsetParent && r.width > 0 && r.height < 43.5;
+          })
+          .map(e => e.id || e.className || e.textContent.slice(0, 20));
+        const pg = [...A.querySelectorAll('.apanneau')].find(x => !x.hidden);
+        return { petits, large: pg.scrollWidth <= pg.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1 };
+      });
+      verifie(quoi + ' : 44 px de haut au moins, rien ne dépasse', !m.petits.length && m.large, JSON.stringify(m));
+    };
+    const accueil = async () => {
+      if (!(await vu('#accueil'))) {
+        if (await ev(() => document.body.classList.contains('editeur'))) await tape('#v3termine', 400);
+        await tape('#aaccueil', 400);
+      }
+      await ev(() => window.VIS.accueil.page('accueil'));
+      await p.waitForTimeout(300);
+    };
+    await p.goto(base + 'index.html');
+    await p.waitForFunction(() => window.VIS && window.VIS.info, null, { timeout: 60000 });
+    await p.waitForTimeout(1200);
+    // la place : sous Nouveau / Importer, avant Projets ; plus de Reprendre
+    const pl = await ev(() => {
+      const h = [...document.querySelectorAll('#acorps .asec h2')].map(x => x.textContent),
+        r = s => document.querySelector(s).getBoundingClientRect(),
+        cartes = [...document.querySelectorAll('#aavancees .avc')].map(c => {
+          const b = c.getBoundingClientRect(),
+            e = [...c.querySelectorAll('.avet')].map(x => [x.dataset.e, Math.round(x.getBoundingClientRect().top)]);
+          return { m: c.dataset.m, l: b.left, r: b.right, w: Math.round(b.width), h: Math.round(b.height), e };
+        });
+      return {
+        h,
+        vieux: document.querySelectorAll('#areprendre,.acarte').length,
+        apresNv: r('#aavancees').top > r('#acorps .anv').bottom,
+        rang: Math.round(r('#aavancees').height),
+        projets: Math.round(r('#aprojets').top),
+        cartes,
+        entieres: cartes.filter(c => c.l >= 0 && c.r <= innerWidth).length,
+        cinquieme: cartes[4] ? cartes[4].l < innerWidth : false,
+        w: innerWidth
+      };
+    });
+    verifie(
+      '« Dernières avancées » à la place de Reprendre (sous Nouveau / Importer, avant Projets)',
+      pl.h[0] === 'Dernières avancées' && pl.h[1] === 'Projets' && pl.vieux === 0 && pl.apresNv,
+      JSON.stringify(pl.h)
+    );
+    verifie(
+      '4 cartes étroites (≈ 84 px) en entier, le bord de la 5e ; AVANT en haut, PENDANT au milieu, APRÈS en bas',
+      pl.entieres === 4 &&
+        pl.cinquieme &&
+        pl.cartes.every(c => c.w >= 80 && c.w <= 88 && c.e.map(x => x[0]).join() === 'avant,pendant,apres' && c.e[0][1] < c.e[1][1] && c.e[1][1] < c.e[2][1]),
+      JSON.stringify(pl.cartes.slice(0, 5))
+    );
+    // le haut de Projets : 526 px sur main avant l'étape 7 (iPhone 13, portrait), avec Reprendre (199 px)
+    verifie(
+      'la rangée fait la hauteur de l’ancienne Reprendre ; le haut de Projets descend de 30 px au plus',
+      pl.rang >= 170 && pl.rang <= 200 && pl.projets <= 526 + 30,
+      'rangée ' + pl.rang + ' px, Projets à ' + pl.projets + ' px (526 avant)'
+    );
+    // le dragon tête 2 : son croquis, la première 3D (le dragon de départ), aujourd'hui avec le bord vert
+    const dr = await ev(() => {
+      const c = document.querySelector('#aavancees .avc[data-m="m:index.html|dragon.feu.v2"]');
+      if (!c) return null;
+      const et = n => c.querySelector('.avet[data-e="' + n + '"]');
+      return {
+        nom: c.querySelector('.avtete b').textContent,
+        avant: et('avant').querySelector('img') && et('avant').querySelector('img').getAttribute('src'),
+        pendant: et('pendant').querySelector('img') && (et('pendant').querySelector('img').dataset.r || et('pendant').querySelector('img').getAttribute('src')),
+        apres: et('apres').querySelector('img') && et('apres').querySelector('img').dataset.r,
+        vert: getComputedStyle(et('apres').querySelector('.avim')).borderTopColor,
+        lab: getComputedStyle(et('apres').querySelector('.avlab')).color,
+        vides: c.querySelectorAll('.avvide').length
+      };
+    });
+    verifie(
+      'le dragon tête 2 : son croquis en AVANT, une première 3D en PENDANT (le dragon de départ), aujourd’hui en APRÈS, bord vert',
+      !!dr &&
+        dr.nom === 'Dragon tête 2' &&
+        /images\/divers\/dragon-feu-tete2-profil\.jpg$/.test(dr.avant || '') &&
+        dr.pendant === 'index.html|dragon.feu' &&
+        dr.apres === 'index.html|dragon.feu.v2' &&
+        dr.vert === 'rgb(62, 207, 142)' &&
+        dr.lab === 'rgb(62, 207, 142)' &&
+        dr.vides === 0,
+      JSON.stringify(dr)
+    );
+    // la première 3D d'un modèle qui n'est pas une variante : l'image de sa plus ancienne version (vignettes.js --versions)
+    const rq = await ev(() => {
+      const c = document.querySelector('#aavancees .avc[data-m="m:index.html|requin.eau"]');
+      const im = c && c.querySelector('.avet[data-e="pendant"] img');
+      return im ? im.getAttribute('src') + ' ' + (im.complete && im.naturalWidth) : null;
+    });
+    verifie(
+      'le requin : en PENDANT, l’image de sa première version (vignettes/versions/)',
+      /^vignettes\/versions\/index\/requin\.eau\.jpg\?\w+ 320$/.test(rq || ''),
+      String(rq)
+    );
+    // triées par date : la plus récente à gauche (l'ordre de la liste), 12 au plus
+    const tri = await ev(() => {
+      const L = window.VIS.avancees.liste();
+      return {
+        q: L.map(a => a.q),
+        liste: L.slice(0, 12).map(a => a.cle).join(),
+        dom: [...document.querySelectorAll('#aavancees .avc')].map(c => c.dataset.m).join()
+      };
+    });
+    verifie(
+      'les cartes sont triées par date, la plus récente à gauche',
+      tri.q.every((q, i) => !i || q <= tri.q[i - 1]) && tri.liste === tri.dom && tri.q.length >= 1,
+      tri.dom
+    );
+    verifie("accueil : pas d'émoji", await ev(() => !/\p{Extended_Pictographic}/u.test(document.querySelector('#acorps').innerText)));
+    await taille44('accueil, Dernières avancées');
+    await p.screenshot({ path: path.join(captures, 'avancees-1-accueil.png') });
+    // « Tout voir » : la grille des mêmes cartes, avec le détail sous chaque image
+    await tape('#atoutvoir', 400);
+    const tv = await ev(() => {
+      const c = document.querySelector('#aavtout .avc[data-m="m:index.html|dragon.feu.v2"]');
+      return {
+        page: window.VIS.accueil.ACC.page,
+        n: document.querySelectorAll('#aavtout .avc').length,
+        nListe: window.VIS.avancees.liste().length,
+        lignes: c ? [...c.querySelectorAll('.avlig')].map(x => x.textContent) : [],
+        qd: c ? c.querySelector('.avqd').textContent : ''
+      };
+    });
+    verifie(
+      '« Tout voir » : la grille de toutes les avancées, avec « son croquis », « 1re 3D · … », le nom et la date, le nombre de versions',
+      tv.page === 'avancees' &&
+        tv.n === tv.nListe &&
+        tv.lignes[0] === 'son croquis' &&
+        /^1re 3D · départ : Dragon tête 1$/.test(tv.lignes[1]) &&
+        /^Dragon tête 2 · /.test(tv.lignes[2]) &&
+        /· \d+ versions$/.test(tv.qd),
+      JSON.stringify(tv)
+    );
+    await taille44('Tout voir des avancées');
+    await p.screenshot({ path: path.join(captures, 'avancees-2-tout-voir.png') });
+    // une retouche faite sur ce téléphone (la Taverne, et le dragon tête 2) n'y apparaît pas
+    await ev(() => {
+      const v = { 'lvl=1': { quand: new Date().toISOString(), pieces: { 'body:1': { c: '#c7776a' } }, ajouts: [] } };
+      localStorage.setItem(
+        'atelier.retouches',
+        JSON.stringify({
+          'vil.taverne': { cle: 'vil.taverne', nom: 'Taverne', page: 'index.html', variantes: v },
+          'dragon.feu.v2': { cle: 'dragon.feu.v2', nom: 'Dragon', page: 'index.html', variantes: v }
+        })
+      );
+    });
+    await p.waitForTimeout(1500);
+    await p.reload();
+    await p.waitForFunction(() => window.VIS && window.VIS.info, null, { timeout: 60000 });
+    await accueil();
+    const ret = await ev(() => ({
+      cartes: [...document.querySelectorAll('#aavancees .avc')].map(c => c.dataset.m),
+      dragon: (document.querySelector('#aavancees .avc[data-m="m:index.html|dragon.feu.v2"] .avqd') || {}).textContent,
+      modifs: window.VIS.modifs.liste().map(o => o.cle)
+    }));
+    verifie(
+      'une retouche faite sur le téléphone n’apparaît pas dans les avancées (elle est dans « Modifiés »)',
+      !ret.cartes.includes('m:index.html|vil.taverne') && ret.dragon !== 'à l’instant' && ret.modifs.includes('m:index.html|vil.taverne'),
+      JSON.stringify(ret)
+    );
+    // un croquis qu'aucun modèle ne nomme : la 3D « en attente » (PENDANT et APRÈS en pointillés)
+    await ev(() => {
+      window.VIS.modifs.DATES.i['inspiration/raie-orage.jpg'] = new Date().toISOString();
+      window.VIS.accueil.page('accueil');
+    });
+    await p.waitForTimeout(300);
+    const at = await ev(() => {
+      const c = document.querySelector('#aavancees .avc');
+      return {
+        m: c.dataset.m,
+        nom: c.querySelector('.avtete b').textContent,
+        avant: !!c.querySelector('.avet[data-e="avant"] img'),
+        attente: [...c.querySelectorAll('.avvide .avvt')].map(x => x.closest('.avet').dataset.e + ':' + x.textContent).join()
+      };
+    });
+    verifie(
+      'un croquis sans modèle : en tête, son croquis en AVANT, « en attente » en PENDANT et en APRÈS',
+      at.m === 'i:inspiration/raie-orage.jpg' && at.nom === 'Raie orage' && at.avant && at.attente === 'pendant:en attente,apres:en attente',
+      JSON.stringify(at)
+    );
+    await ev(() => {
+      delete window.VIS.modifs.DATES.i['inspiration/raie-orage.jpg'];
+      window.VIS.accueil.page('accueil');
+    });
+    await p.waitForTimeout(300);
+    // les touches : AVANT, le croquis en grand ; PENDANT, Comparer entre la première 3D et aujourd'hui ; APRÈS et la carte, le modèle
+    const sel = n => '#aavancees .avc[data-m="m:index.html|dragon.feu.v2"] .avet[data-e="' + n + '"]';
+    await tape(sel('avant'), 400);
+    const grand = await ev(() => ({
+      ouvert: !document.querySelector('#mmenu').hidden,
+      src: (document.querySelector('#mmcorps img') || { getAttribute: () => '' }).getAttribute('src'),
+      texte: document.querySelector('#mmcorps').innerText
+    }));
+    verifie(
+      'AVANT : le croquis en grand, avec son détail',
+      grand.ouvert && /dragon-feu-tete2-profil\.jpg$/.test(grand.src) && /Son croquis/.test(grand.texte) && /1re 3D/.test(grand.texte),
+      JSON.stringify(grand)
+    );
+    await tape('#mmcorps button:has-text("Fermer")');
+    await tape(sel('pendant'), 400);
+    await p
+      .waitForFunction(
+        () => {
+          const C = window.VIS.comparer.CP;
+          return C.on && C.etats.length && C.etats[C.choix[2]] && C.etats[C.choix[2]].type === 'maintenant' && C.etats[C.choix[2]].pret;
+        },
+        null,
+        { timeout: 90000 }
+      )
+      .catch(() => null);
+    const cp = await ev(() => {
+      const C = window.VIS.comparer.CP,
+        e = i => (C.etats[i] ? C.etats[i].type + ':' + C.etats[i].k : '');
+      return { on: C.on, avant: e(C.choix[0]), pendant: C.choix[1], apres: e(C.choix[2]), accueil: !document.querySelector('#accueil').hidden };
+    });
+    verifie(
+      'PENDANT : Comparer, entre la première 3D (le dragon de départ) et aujourd’hui',
+      cp.on && !cp.accueil && cp.avant === 'maintenant:dragon.feu' && cp.pendant === -1 && cp.apres === 'maintenant:dragon.feu.v2',
+      JSON.stringify(cp)
+    );
+    await ev(() => window.VIS.comparer.sortir());
+    await p.waitForTimeout(300);
+    await accueil();
+    await tape('#aavancees .avc[data-m="m:index.html|requin.eau"] .avet[data-e="apres"]', 600);
+    await p.waitForFunction(() => window.VIS.etat.it.id === 'requin.eau' && !window.VIS.rangement.CHG.it, null, { timeout: 30000 }).catch(() => null);
+    const ap = await ev(() => ({ accueil: !document.querySelector('#accueil').hidden, it: window.VIS.etat.it.id }));
+    verifie('APRÈS : le modèle sur la page 3D', !ap.accueil && ap.it === 'requin.eau', JSON.stringify(ap));
+    await accueil();
+    await tape('#aavancees .avc[data-m="m:index.html|requin.eau.lisse"] .avtete', 600);
+    await p.waitForFunction(() => window.VIS.etat.it.id === 'requin.eau.lisse' && !window.VIS.rangement.CHG.it, null, { timeout: 30000 }).catch(() => null);
+    const ct = await ev(() => ({ accueil: !document.querySelector('#accueil').hidden, it: window.VIS.etat.it.id }));
+    verifie('la carte (son nom) : le modèle sur la page 3D', !ct.accueil && ct.it === 'requin.eau.lisse', JSON.stringify(ct));
+    verifie('aucune erreur de page (avancées)', errs.length === 0, [...new Set(errs)].join(' | '));
+    await ctx.close();
+  }
 };
 // le petit serveur sert aussi à dessin/test-page3d.js
 module.exports.serveur = serveur;

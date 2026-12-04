@@ -348,6 +348,33 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .acarte .aopt{position:absolute;right:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff;border-radius:0 12px 0 12px}
 :is(#accueil,.pro) .acarte .aopt .ico{width:28px;height:28px;padding:5px;border-radius:8px;background:rgba(14,16,20,.72)}
 :is(#accueil,.pro) .arepvide{margin:0;padding:14px 4px;text-align:left}
+/* « Dernières avancées » (étape 7) : une rangée de cartes étroites (84 px, 8 px entre elles) qui glisse de côté jusqu'au bord de l'écran ;
+   dans chaque carte : le nom, la date, puis AVANT (son croquis), PENDANT (la première 3D), APRÈS (aujourd'hui, bord vert) */
+:is(#accueil,.pro) .aav{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;margin-right:calc(-16px - env(safe-area-inset-right));padding-right:calc(16px + env(safe-area-inset-right))}
+:is(#accueil,.pro) .aav::-webkit-scrollbar{display:none}
+:is(#accueil,.pro) .avc{flex:none;width:84px;display:flex;flex-direction:column;padding-bottom:3px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);overflow:hidden}
+:is(#accueil,.pro) .avc>button{width:100%;border-radius:0}
+:is(#accueil,.pro) .avtete{display:flex;flex-direction:column;justify-content:flex-start;padding:6px 7px 0}
+:is(#accueil,.pro) .avtete b{font-size:12.5px;line-height:17px;letter-spacing:-.01em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#accueil,.pro) .avqd{font-size:11.5px;line-height:15px;color:var(--a-tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#accueil,.pro) .avet{display:flex;flex-direction:column;gap:3px;padding:2px 6px 1px}
+:is(#accueil,.pro) .avim{position:relative;display:block;flex:none;height:42px;border-radius:7px;overflow:hidden;background:#2c3139;border:1px solid #333a45}
+:is(#accueil,.pro) .avim>img{display:block;width:100%;height:100%;object-fit:cover}
+:is(#accueil,.pro) .avim .vigw{width:100%;height:100%;border-radius:0}
+:is(#accueil,.pro) .avapres:not(.avvide) .avim{border:1.5px solid #3ecf8e}
+:is(#accueil,.pro) .avlab{position:absolute;left:2px;top:2px;z-index:1;padding:0 4px;border-radius:4px;background:rgba(14,16,20,.84);color:#e7e9ec;font-size:9px;line-height:13px;font-weight:700;letter-spacing:.05em}
+:is(#accueil,.pro) .avapres .avlab{color:#3ecf8e}
+:is(#accueil,.pro) .avvide .avim{background:transparent;border:1px dashed #3d4553}
+:is(#accueil,.pro) .avvide .avlab{background:var(--a-s2)}
+:is(#accueil,.pro) .avvt{position:absolute;left:0;right:0;bottom:3px;padding:0 2px;text-align:center;font-size:10px;line-height:11px;letter-spacing:-.01em;color:var(--a-tx3);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+:is(#accueil,.pro) .avlig{min-height:14px;font-size:11px;line-height:14px;color:var(--a-tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#accueil,.pro) .aavvide{margin:0;padding:14px 4px;text-align:left}
+/* « Tout voir » : la grille de ces mêmes cartes, un peu plus larges, avec la ligne grise sous chaque image */
+:is(#accueil,.pro) .aavgrille{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px 8px;padding-top:12px}
+:is(#accueil,.pro) .aavgrille .avc{width:auto;min-width:0}
+:is(#accueil,.pro) .aavgrille .avim{height:auto;aspect-ratio:5/3}
+:is(#accueil,.pro) .aavgrille .avet{padding-bottom:4px}
+:is(#accueil,.pro) .aavgrille :is(.avqd,.avlig){white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 :is(#accueil,.pro) .vigw .avigic{position:absolute;inset:0;margin:auto;width:40%;height:40%;color:var(--a-tx3)}
 #mmcorps img.mmimage{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:10px;background:#15181d;margin-bottom:10px}
 /* la pastille d'un statut : un point de couleur et son nom */
@@ -455,6 +482,8 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 @media (min-width:760px),(orientation:landscape) and (min-width:600px){
   :is(#accueil,.pro) .amaison{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
   :is(#accueil,.pro) .acol{min-width:0}
+  /* (sur deux colonnes, la rangée des avancées s'arrête au bord de sa colonne) */
+  :is(#accueil,.pro) .aav{margin-right:0;padding-right:0}
 }
 /* paysage d'un téléphone (peu de hauteur) : l'en-tête sur une seule ligne, le haut de la liste ne reste pas collé */
 @media (orientation:landscape) and (max-height:540px){
@@ -1030,6 +1059,7 @@ body.v3colle #v3 #v3ouvrir{right:calc(52px + env(safe-area-inset-right));bottom:
   <div id="apr" class="apanneau" hidden></div>
   <div id="apg" class="apanneau" hidden></div>
   <div id="apmo" class="apanneau" hidden></div>
+  <div id="apav" class="apanneau" hidden></div>
 </div>
 <div id="voyage" hidden><b></b><span>Ouverture…</span></div>
 <div id="plus" class="pro" hidden>
@@ -19128,6 +19158,10 @@ const VERSIONS_GZ="H4sIAAAAAAAC/+y923IbV7Io+CtlRbSJkgC4qnAlZbeDsixZvSmJlmgfuzGIi
 // quand le Claude du dessinateur a créé ou changé ses propositions (m : « page|clé » → date) et quand chaque dessin a été envoyé (i : chemin
 // → date), tiré de git par fabriquer.py (dates()) : pour « Reprendre » de l'accueil (12-modifs.js)
 const DATES_DEPOT={"m":{"index.html|dragon.feu":"2026-12-02T21:16:44+00:00","index.html|dragon.feu.v2":"2026-12-02T21:16:44+00:00","index.html|dragon.feu.vol":"2026-12-02T21:16:44+00:00","index.html|inspi.raie":"2026-12-02T18:49:24+00:00","index.html|inspi.tortue":"2026-12-02T18:49:24+00:00","index.html|requin.eau.lisse":"2026-12-02T21:16:44+00:00","index.html|requin.six":"2026-12-02T18:49:24+00:00","index.html|requin.eau":"2026-12-02T21:16:44+00:00"},"i":{"images/divers/dragon-feu-croquis.png":"2026-12-02T00:03:21+00:00","images/divers/dragon-feu-tete2-ecailles.jpg":"2026-12-02T04:43:49+00:00","images/divers/dragon-feu-tete2-face.jpg":"2026-12-02T03:33:56+00:00","images/divers/dragon-feu-tete2-gueule-face.jpg":"2026-12-02T06:37:41+00:00","images/divers/dragon-feu-tete2-gueule-profil.jpg":"2026-12-02T06:37:41+00:00","images/divers/dragon-feu-tete2-machoire-sans-flammes.jpg":"2026-12-02T07:18:00+00:00","images/divers/dragon-feu-tete2-machoire.jpg":"2026-12-02T06:49:20+00:00","images/divers/dragon-feu-tete2-oeil.jpg":"2026-12-02T04:55:24+00:00","images/divers/dragon-feu-tete2-pattes.jpg":"2026-12-02T07:53:55+00:00","images/divers/dragon-feu-tete2-profil.jpg":"2026-12-02T03:33:56+00:00","images/divers/requin-eau-croquis.jpg":"2026-11-29T22:22:13+00:00"},"j":{"index.html|vil.hall":"2026-11-29T02:39:11+01:00","index.html|vil.armes":"2026-11-29T02:39:11+01:00","index.html|vil.musee":"2026-11-28T20:46:37+01:00","index.html|vil.maison":"2026-12-01T04:49:18+01:00","index.html|vil.taverne":"2026-11-28T21:37:35+01:00","index.html|vil.marchand":"2026-11-28T21:40:47+01:00","index.html|vil.mine":"2026-11-28T21:57:03+01:00","index.html|vil.elem":"2026-11-28T23:32:51+01:00","index.html|vil.fontaine":"2026-12-01T02:14:55+01:00","index.html|lob.astre":"2026-12-01T02:14:55+01:00","index.html|vil.dessous":"2026-12-01T02:14:55+01:00","index.html|hero.braise":"2026-11-28T10:48:59+01:00","index.html|hero.roc":"2026-11-28T10:48:59+01:00","index.html|hero.sylve":"2026-11-28T10:48:59+01:00","index.html|hero.volt":"2026-11-28T10:48:59+01:00","index.html|hero.ondine":"2026-11-28T10:48:59+01:00","index.html|hero.zephyr":"2026-11-28T10:48:59+01:00","index.html|vm.pistolet":"2026-11-28T04:50:32+01:00","index.html|vm.assaut":"2026-11-28T04:50:32+01:00","index.html|vm.sniper":"2026-11-28T04:50:32+01:00","index.html|vm.fusil":"2026-11-28T04:50:32+01:00","index.html|vm.pompe":"2026-11-28T04:50:32+01:00","index.html|vm.lance":"2026-11-28T04:50:32+01:00","index.html|vm.pelle":"2026-11-28T04:50:32+01:00","index.html|vm.marteau":"2026-11-28T04:50:32+01:00","index.html|vm.masse":"2026-11-28T04:50:32+01:00","index.html|vm.leurre":"2026-11-28T04:50:32+01:00","index.html|vm.radio":"2026-11-28T04:50:32+01:00","index.html|vm.grappin":"2026-11-28T04:50:32+01:00","index.html|nat.pin1":"2026-11-27T23:29:56+01:00","index.html|nat.pin2":"2026-11-27T23:29:56+01:00","index.html|nat.pin3":"2026-11-27T23:29:56+01:00","index.html|nat.arbre1":"2026-11-27T23:29:56+01:00","index.html|nat.arbre2":"2026-11-27T23:29:56+01:00","index.html|nat.arbre3":"2026-11-27T23:29:56+01:00","index.html|nat.palmier":"2026-11-27T23:29:56+01:00","index.html|nat.buisson1":"2026-11-27T23:29:56+01:00","index.html|nat.buisson2":"2026-11-27T23:29:56+01:00","index.html|nat.fleur1":"2026-11-27T23:29:56+01:00","index.html|nat.fleur2":"2026-11-27T23:29:56+01:00","index.html|nat.fleur3":"2026-11-27T23:29:56+01:00","index.html|nat.rocher1":"2026-11-27T23:29:56+01:00","index.html|nat.rocher2":"2026-11-27T23:29:56+01:00","index.html|nat.rocher3":"2026-11-27T23:29:56+01:00","index.html|nat.champi":"2026-11-27T23:29:56+01:00","index.html|nat.nuage1":"2026-11-27T23:29:56+01:00","index.html|nat.nuage2":"2026-11-27T23:29:56+01:00","index.html|set.portail":"2026-11-27T23:29:56+01:00","index.html|set.etal":"2026-11-27T23:29:56+01:00","index.html|set.marchand":"2026-11-27T23:29:56+01:00","index.html|set.lanterne":"2026-11-27T23:29:56+01:00","index.html|set.statue":"2026-11-27T23:29:56+01:00","index.html|set.colonne":"2026-11-27T23:29:56+01:00","index.html|set.arche":"2026-11-27T23:29:56+01:00","index.html|set.caisses":"2026-11-27T23:29:56+01:00","index.html|set.barriere":"2026-11-27T23:29:56+01:00","index.html|lob.banniere":"2026-12-01T02:14:55+01:00","index.html|lob.ilot":"2026-12-01T02:14:55+01:00","index.html|lob.sceau":"2026-12-01T02:14:55+01:00","index.html|pay.cel.arbre":"2026-11-27T23:29:56+01:00","index.html|pay.cel.roc":"2026-11-27T23:29:56+01:00","index.html|pay.cel.sol":"2026-11-27T23:29:56+01:00","index.html|pay.cel.grotte":"2026-11-27T23:29:56+01:00","index.html|pay.cel.monument":"2026-11-27T23:29:56+01:00","index.html|pay.cel.flot":"2026-11-27T23:29:56+01:00","index.html|pnj.villageois":"2026-11-27T23:29:56+01:00","index.html|pnj.animal":"2026-11-27T23:29:56+01:00","index.html|pnj.guide":"2026-11-27T23:29:56+01:00","index.html|hall.voile":"2026-11-29T02:39:11+01:00","index.html|arm.housse":"2026-11-29T02:39:11+01:00","index.html|arm.expo":"2026-11-29T02:39:11+01:00","index.html|mus.pieces":"2026-11-28T20:46:37+01:00","index.html|mar.articles":"2026-11-28T21:40:47+01:00","index.html|tav.trophees":"2026-11-28T21:37:35+01:00","index.html|mine.charge":"2026-11-28T21:57:03+01:00","index.html|elem.autels":"2026-11-28T23:32:51+01:00","index.html|lob.butin":"2026-12-01T02:14:55+01:00","toit.html|imm":"2026-11-30T01:39:48+01:00","toit.html|volets":"2026-11-30T01:39:48+01:00","toit.html|ville":"2026-11-30T01:39:48+01:00","toit.html|tyro":"2026-11-30T01:39:48+01:00","toit.html|barricade":"2026-11-30T01:39:48+01:00","toit.html|mur":"2026-11-30T01:39:48+01:00","toit.html|nid":"2026-11-30T01:39:48+01:00","toit.html|zombie":"2026-11-30T01:39:48+01:00","toit.html|heli":"2026-11-30T01:39:48+01:00","toit.html|boutique":"2026-11-30T01:39:48+01:00","toit.html|leurre":"2026-11-30T01:39:48+01:00","toit.html|missile":"2026-11-30T01:39:48+01:00","toit.html|cloison":"2026-11-30T01:39:48+01:00","toit.html|trou":"2026-11-30T01:39:48+01:00","toit.html|gravats":"2026-11-30T01:39:48+01:00","toit.html|planche":"2026-11-30T01:39:48+01:00","toit.html|hero.braise":"2026-11-28T10:48:59+01:00","toit.html|hero.roc":"2026-11-28T10:48:59+01:00","toit.html|hero.sylve":"2026-11-28T10:48:59+01:00","toit.html|hero.volt":"2026-11-28T10:48:59+01:00","toit.html|hero.ondine":"2026-11-28T10:48:59+01:00","toit.html|hero.zephyr":"2026-11-28T10:48:59+01:00","toit.html|vm.pistolet":"2026-11-28T04:50:32+01:00","toit.html|vm.assaut":"2026-11-28T04:50:32+01:00","toit.html|vm.sniper":"2026-11-28T04:50:32+01:00","toit.html|vm.fusil":"2026-11-28T04:50:32+01:00","toit.html|vm.pompe":"2026-11-28T04:50:32+01:00","toit.html|vm.lance":"2026-11-28T04:50:32+01:00","toit.html|vm.pelle":"2026-11-28T04:50:32+01:00","toit.html|vm.marteau":"2026-11-28T04:50:32+01:00","toit.html|vm.masse":"2026-11-28T04:50:32+01:00","toit.html|vm.leurre":"2026-11-28T04:50:32+01:00","toit.html|vm.radio":"2026-11-28T04:50:32+01:00","toit.html|vm.grappin":"2026-11-28T04:50:32+01:00","toit.html|pnj.villageois":"2026-11-28T00:38:20+01:00","toit.html|pnj.animal":"2026-11-28T00:38:20+01:00","toit.html|pnj.guide":"2026-11-28T00:38:20+01:00","ile.html|enemy.b":"2026-11-28T00:38:20+01:00","ile.html|enemy.tank":"2026-11-28T00:38:20+01:00","ile.html|enemy.air":"2026-11-28T00:38:20+01:00","ile.html|enemy.dig":"2026-11-28T00:38:20+01:00","ile.html|enemy.ste":"2026-11-28T00:38:20+01:00","ile.html|enemy.rng":"2026-11-28T00:38:20+01:00","ile.html|enemy.inc":"2026-11-28T00:38:20+01:00","ile.html|enemy.soi":"2026-11-28T00:38:20+01:00","ile.html|enemy.bro":"2026-11-28T00:38:20+01:00","ile.html|enemy.gol":"2026-11-28T00:38:20+01:00","ile.html|enemy.ecl":"2026-11-28T00:38:20+01:00","ile.html|enemy.sem":"2026-11-28T00:38:20+01:00","ile.html|enemy.tou":"2026-11-28T00:38:20+01:00","ile.html|enemy.gra":"2026-11-28T00:38:20+01:00","ile.html|boss.1":"2026-11-28T00:38:20+01:00","ile.html|boss.2":"2026-11-28T00:38:20+01:00","ile.html|boss.3":"2026-11-28T00:38:20+01:00","ile.html|tower.mortier":"2026-11-28T00:38:20+01:00","ile.html|tower.canon":"2026-11-28T00:38:20+01:00","ile.html|tower.archer":"2026-11-28T00:38:20+01:00","ile.html|wall":"2026-11-28T00:38:20+01:00","ile.html|shot.bomb":"2026-11-28T00:38:20+01:00","ile.html|shot.ball":"2026-11-28T00:38:20+01:00","ile.html|shot.arrow":"2026-11-28T00:38:20+01:00","ile.html|set.navire":"2026-11-28T00:38:20+01:00","ile.html|hero.braise":"2026-11-28T10:48:59+01:00","ile.html|hero.roc":"2026-11-28T10:48:59+01:00","ile.html|hero.sylve":"2026-11-28T10:48:59+01:00","ile.html|hero.volt":"2026-11-28T10:48:59+01:00","ile.html|hero.ondine":"2026-11-28T10:48:59+01:00","ile.html|hero.zephyr":"2026-11-28T10:48:59+01:00","ile.html|vm.pistolet":"2026-11-28T04:50:32+01:00","ile.html|vm.assaut":"2026-11-28T04:50:32+01:00","ile.html|vm.sniper":"2026-11-28T04:50:32+01:00","ile.html|vm.fusil":"2026-11-28T04:50:32+01:00","ile.html|vm.pompe":"2026-11-28T04:50:32+01:00","ile.html|vm.lance":"2026-11-28T04:50:32+01:00","ile.html|vm.pelle":"2026-11-28T04:50:32+01:00","ile.html|vm.marteau":"2026-11-28T04:50:32+01:00","ile.html|vm.grappin":"2026-11-28T04:50:32+01:00","ile.html|nat.pin1":"2026-11-28T00:38:20+01:00","ile.html|nat.pin2":"2026-11-28T00:38:20+01:00","ile.html|nat.pin3":"2026-11-28T00:38:20+01:00","ile.html|nat.arbre1":"2026-11-28T00:38:20+01:00","ile.html|nat.arbre2":"2026-11-28T00:38:20+01:00","ile.html|nat.arbre3":"2026-11-28T00:38:20+01:00","ile.html|nat.palmier":"2026-11-28T00:38:20+01:00","ile.html|nat.arbreMort":"2026-11-28T00:38:20+01:00","ile.html|nat.souche":"2026-11-28T00:38:20+01:00","ile.html|nat.tronc":"2026-11-28T00:38:20+01:00","ile.html|nat.buisson1":"2026-11-28T00:38:20+01:00","ile.html|nat.buisson2":"2026-11-28T00:38:20+01:00","ile.html|nat.fougere":"2026-11-28T00:38:20+01:00","ile.html|nat.herbe":"2026-11-28T00:38:20+01:00","ile.html|nat.fleur1":"2026-11-28T00:38:20+01:00","ile.html|nat.fleur2":"2026-11-28T00:38:20+01:00","ile.html|nat.fleur3":"2026-11-28T00:38:20+01:00","ile.html|nat.rocher1":"2026-11-28T00:38:20+01:00","ile.html|nat.rocher2":"2026-11-28T00:38:20+01:00","ile.html|nat.rocher3":"2026-11-28T00:38:20+01:00","ile.html|nat.caillou":"2026-11-28T00:38:20+01:00","ile.html|nat.rocherMousse":"2026-11-28T00:38:20+01:00","ile.html|nat.champi":"2026-11-28T00:38:20+01:00","ile.html|nat.roseaux":"2026-11-28T00:38:20+01:00","ile.html|nat.nuage1":"2026-11-28T00:38:20+01:00","ile.html|nat.nuage2":"2026-11-28T00:38:20+01:00","ile.html|nat.recif":"2026-11-28T00:38:20+01:00","ile.html|nat.ilot":"2026-11-28T00:38:20+01:00","ile.html|nat.mouette":"2026-11-28T00:38:20+01:00","ile.html|set.portail":"2026-11-28T00:38:20+01:00","ile.html|set.etal":"2026-11-28T00:38:20+01:00","ile.html|set.marchand":"2026-11-28T00:38:20+01:00","ile.html|set.lanterne":"2026-11-28T00:38:20+01:00","ile.html|set.statue":"2026-11-28T00:38:20+01:00","ile.html|set.colonne":"2026-11-28T00:38:20+01:00","ile.html|set.arche":"2026-11-28T00:38:20+01:00","ile.html|set.caisses":"2026-11-28T00:38:20+01:00","ile.html|set.barriere":"2026-11-28T00:38:20+01:00","ile.html|set.panneau":"2026-11-28T00:38:20+01:00","ile.html|set.ponton":"2026-11-28T00:38:20+01:00","ile.html|set.barque":"2026-11-28T00:38:20+01:00","ile.html|set.coeur":"2026-11-28T00:38:20+01:00","ile.html|obj.relique":"2026-11-28T00:38:20+01:00","ile.html|set.monolithe":"2026-11-28T00:38:20+01:00","ile.html|pnj.villageois":"2026-11-28T00:38:20+01:00","ile.html|pnj.animal":"2026-11-28T00:38:20+01:00","ile.html|pnj.guide":"2026-11-28T00:38:20+01:00"}};
+// la première version de chaque modèle de dessin/modeles/ (« page|clé » → [date de la première version, nombre de versions, empreinte de
+// son image dans dessin/vignettes/versions/ ou '', date où il apparaît], vignettes.js --versions puis fabriquer.py premieres()) : la case PENDANT des
+// « Dernières avancées » de l'accueil (12-avancees.js)
+const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -21094,6 +21128,328 @@ return{it,opts:{lvl:o.lvl,el:o.el,arme:o.arme==='1',cote:o.cote==='1',sel,recent
 
 // le dernier modèle vu sur cette île (sinon le dernier vu tout court, s'il est sur cette île)
 function dernierSauve(){try{return localStorage.getItem('atelier.dernier.'+PAGE)||localStorage.getItem('atelier.dernier')||'';}catch(_){return '';}}
+// « Dernières avancées » (étape 7 de l'Atelier pro, commande de Frédéric du 03/12, 23 h 09 ; croquis « Croquis-accueil-avancees-v3 ») :
+// « tu me remplaces l'onglet Reprendre par les avant / pendant / après. En un coup d'œil, j'aimerais pouvoir voir les dernières avancées de
+// mon collègue. » Sur l'accueil, à la place de Reprendre (même place, à peu près la même hauteur) : une rangée de cartes étroites qui glisse
+// de côté, la plus récente à gauche, 12 au plus ; « Tout voir » : la grille de ces cartes (#apav), avec le détail sous chaque image.
+// Une avancée, c'est le travail du dessinateur (et de son Claude), daté par git (DATES_DEPOT, fabriquer.py dates()) :
+// - un modèle de dessin/modeles/ créé ou changé (DATES_DEPOT.m) : une carte par modèle ; sa date : la plus récente de son fichier et des
+//   croquis qu'il nomme (origine.dessin, dessins) ;
+// - un croquis de dessin/images/ (DATES_DEPOT.i) qu'aucun modèle ne nomme (ni par origine.dessin ou dessins, ni par le début de son nom,
+//   comme « Comparer » les trouve : dragon-feu-… → dragon.feu) : une carte dont la 3D est « en attente ».
+// Ce qui est fait sur ce téléphone (retouches, scènes, dessins de Planche) n'y est pas : la collection Récents et la page « Modifiés »
+// (l'ancien Reprendre, 12-modifs.js, en bas de « Tout voir »).
+// Dans une carte, de haut en bas : le nom court (MODELS[k].court, sinon le nom sans parenthèses), la date, puis trois images :
+// - AVANT : son croquis (origine.dessin, sinon le premier de .dessins) ; sinon « pas de croquis » en pointillés ;
+// - PENDANT : la première 3D. Pour une variante (MODELS[k].depuis : tête 2 ← dragon feu), le modèle de départ tel qu'il est (comme le
+//   « Pendant » de Comparer pour une famille) ; sinon la plus ancienne version que Comparer connaît (VERSIONS_GZ), faite en image d'avance
+//   par dessin/vignettes.js --versions (dessin/vignettes/versions/, PREMIERES_DEPOT) ; sans elle : « 1 seule version » en pointillés ;
+// - APRÈS : le modèle d'aujourd'hui (sa vignette), bord vert ; sans 3D (un croquis seul) : « en attente » en pointillés.
+// Toucher : la carte (son nom) ou APRÈS ouvrent le modèle sur la page 3D ; AVANT, le croquis en grand ; PENDANT, Comparer entre la première
+// 3D et aujourd'hui (si Comparer la connaît ; sinon, le modèle).
+const AV_MAX = 12;
+// (dessin/vignettes.js --versions) les premières versions trouvées, et les modèles d'aujourd'hui mis de côté le temps d'une photo
+const AV_PREM = { f: {}, garde: {} };
+// un chemin de dessin/images/ (« divers/x.png » ou « images/divers/x.png ») → « images/divers/x.png »
+const cheminImage = p => (String(p).startsWith('images/') ? String(p) : 'images/' + p);
+// les croquis qu'un modèle nomme : origine.dessin d'abord, puis .dessins
+function croquisNommes(f) {
+if (!f) return [];
+const l = [];
+if (f.origine && typeof f.origine.dessin === 'string') l.push(f.origine.dessin);
+if (Array.isArray(f.dessins)) for (const p of f.dessins) if (typeof p === 'string') l.push(p);
+return [...new Set(l.map(cheminImage))];
+}
+// la fonction d'un modèle « page|clé » : sur cette page, ou dans le lot de son île s'il est chargé (12-lots.js) ; sinon null
+const fonctionAv = (page, k) => (page === PAGE ? MODELS[k] : fonctionModele(page + '|' + k)) || null;
+// le nom d'un croquis seul : son nom de fichier, avec une majuscule
+const nomCroquis = p => {
+const n = nomDessin(p);
+return n.charAt(0).toUpperCase() + n.slice(1);
+};
+// « 01/12 »
+const jourMois = q => {
+const d = new Date(q);
+return isNaN(d) ? '' : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+};
+
+// toutes les avancées, la plus récente d'abord : { cle, q (ms), n (nom court), nom (nom entier), et pour un modèle : r (« page|clé »), k,
+// page, e (deRef), avant (chemin du croquis ou null), dep (« page|clé » du modèle de départ, pour une variante), prem ([date, versions,
+// empreinte de l'image, date où il apparaît] de PREMIERES_DEPOT), nv (nombre de versions) ; pour un croquis seul : p (son chemin) }
+function avancees() {
+const D = DATES_DEPOT || {},
+P = typeof PREMIERES_DEPOT !== 'undefined' && PREMIERES_DEPOT ? PREMIERES_DEPOT : {},
+out = [],
+nommes = new Set(),
+debuts = [];
+// les croquis que nomment les modèles de cette page (ceux du jeu aussi)
+for (const k in MODELS) for (const p of croquisNommes(MODELS[k])) nommes.add(p);
+for (const r in D.m || {}) {
+const i = r.indexOf('|'),
+page = r.slice(0, i),
+k = r.slice(i + 1),
+e = deRef(r);
+// le début du nom des croquis de ce modèle (« dragon.feu » → « dragon-feu »), comme Comparer les trouve sans liste
+if (k.includes('.')) debuts.push(k.split('.').join('-'));
+if (e.ici && (!e.it || estSupprime(e.it))) continue;
+// un modèle d'une autre île : son lot donne son nom court et ses croquis (chargé une fois, puis l'accueil se refait)
+if (!e.ici && LOT.etat[page] !== 'pret' && LOT.etat[page] !== 'erreur' && LOTS_FICHIER[page])
+chargerLot(page).then(ok => ok && rafraichirAcc());
+const f = fonctionAv(page, k),
+cr = croquisNommes(f);
+for (const p of cr) nommes.add(p);
+const qs = [enMs(D.m[r]), ...cr.map(p => enMs((D.i || {})[p]))];
+const dep = f && typeof f.depuis === 'string' && fonctionAv(page, f.depuis) ? page + '|' + f.depuis : null;
+const nom = (e.it && e.it.n) || (f && f.nom) || e.n,
+prem = P[r] || null;
+out.push({
+cle: 'm:' + r,
+r,
+k,
+page,
+e,
+q: Math.max(...qs),
+// à date égale (un même fichier) : le modèle commencé le plus récemment d'abord (la tête 2 avant le dragon de départ)
+q0: (prem && enMs(prem[3] || prem[0])) || enMs(D.m[r]),
+n: (f && f.court) || nomCourt(nom),
+nom,
+// son croquis : le premier qu'il nomme et qui est dans dessin/images/
+avant: cr.find(p => (IMAGES_DEPOT || []).includes(p)) || null,
+dep,
+prem,
+nv: prem ? prem[1] : 1
+});
+}
+// les croquis qu'aucun modèle ne nomme : la 3D est en attente
+for (const p in D.i || {}) {
+if (nommes.has(p)) continue;
+const nf = p.split('/').pop();
+if (debuts.some(d => nf.startsWith(d))) continue;
+const q = enMs(D.i[p]);
+out.push({ cle: 'i:' + p, p, q, q0: q, n: nomCroquis(p), nom: nomCroquis(p), avant: p, nv: 0 });
+}
+return out.sort((a, b) => b.q - a.q || b.q0 - a.q0 || a.n.localeCompare(b.n, 'fr'));
+}
+
+// ---------------------------------------------------------------- toucher
+// le modèle sur la page 3D ; un croquis seul : en grand
+function ouvrirAvancee(a) {
+if (a.e) return ouvrirDepuisAcc(a.e);
+voirCroquisAv(a);
+}
+// le croquis en grand, avec son détail ; et le modèle en 3D, s'il y en a un
+function voirCroquisAv(a) {
+const p = a.avant;
+if (!p) return ouvrirAvancee(a);
+feuilleM(a.n, c => {
+const im = cree('img', 'mmimage');
+im.src = p;
+im.alt = nomDessin(p);
+c.appendChild(im);
+const q = (DATES_DEPOT.i || {})[p];
+texteM(c, 'Son croquis' + (q ? ' · reçu le ' + jourMois(enMs(q)) : '') + ' · ' + nomDessin(p));
+if (a.e) {
+texteM(c, ligneAv(a, 1) + ' · ' + ligneAv(a, 2));
+c.appendChild(
+bouton('Voir « ' + a.n + ' » en 3D', false, () => {
+fermerM();
+ouvrirAvancee(a);
+})
+);
+} else texteM(c, 'La 3D est en attente : son Claude ne l’a pas encore fabriquée.');
+c.appendChild(bouton('Fermer', false, fermerM));
+});
+}
+// Comparer entre la première 3D et aujourd'hui (le modèle s'ouvre d'abord) ; sans première 3D connue (ou d'une autre île) : le modèle
+function comparerAvancee(a) {
+const e = a.e;
+if (!e || !e.ici || !e.it || !(a.dep || (a.prem && a.prem[2]))) return ouvrirAvancee(a);
+P3.ctx = TOUT;
+fermerAccueil();
+const choisir = async () => {
+if (!(await entrerComparer())) return;
+const L = CP.etats,
+maint = k => L.findIndex(x => x.type === 'maintenant' && x.k === k),
+apres = maint(a.k),
+avant = a.dep
+? maint(a.dep.slice(a.dep.indexOf('|') + 1))
+: L.findIndex(x => x.type === 'version' && x.k === a.k);
+if (apres < 0 || avant < 0 || avant === apres) return;
+CP.choix = [avant, -1, apres];
+majBarresCp();
+await preparerChoisis(true);
+};
+if (S.it !== e.it || CHG.it) ouvrirModele(e.it, { recentrer: true }, choisir);
+else choisir();
+}
+
+// ---------------------------------------------------------------- les cartes
+const ETAPES_AV = [
+['avant', 'AVANT', 'Avant'],
+['pendant', 'PENDANT', 'Pendant'],
+['apres', 'APRÈS', 'Après']
+];
+// la ligne grise d'une étape (sous l'image dans « Tout voir », dans l'agrandissement, et pour les lecteurs d'écran)
+function ligneAv(a, i) {
+if (i === 0) return a.avant ? 'son croquis' : 'pas de croquis';
+if (i === 1) {
+if (!a.e) return 'en attente';
+if (a.dep) return '1re 3D · départ : ' + nomEtapeAv(a.dep);
+if (a.prem && a.prem[2]) return '1re 3D · ' + jourMois(enMs(a.prem[0]));
+return '1 seule version';
+}
+if (!a.e) return 'en attente';
+return a.n + (a.q ? ' · ' + quandModif(a.q) : '');
+}
+// le nom court d'un modèle « page|clé » (celui de Comparer : MODELS[k].court, sinon le nom sans parenthèses)
+function nomEtapeAv(r) {
+const i = r.indexOf('|'),
+f = fonctionAv(r.slice(0, i), r.slice(i + 1)),
+e = deRef(r);
+return (f && f.court) || nomCourt((e.it && e.it.n) || (f && f.nom) || e.n);
+}
+// ce que montre une étape : une image (élément), ou un texte en pointillés
+function contenuAv(a, i) {
+if (i === 0) {
+if (!a.avant) return { vide: 'pas de croquis' };
+const im = cree('img');
+im.src = a.avant;
+im.alt = '';
+im.loading = 'lazy';
+im.decoding = 'async';
+im.onerror = () => im.remove();
+return { img: im };
+}
+if (!a.e) return { vide: 'en attente' };
+if (i === 2) return { img: imgVignette(a.r, a.e.it ? a.e.it.groupe : '') };
+if (a.dep) return { img: imgVignette(a.dep, a.e.it ? a.e.it.groupe : '') };
+if (a.prem && a.prem[2]) {
+const im = cree('img');
+im.src = 'vignettes/versions/' + a.page.replace('.html', '') + '/' + fichierVig(a.k) + '?' + a.prem[2];
+im.alt = '';
+im.loading = 'lazy';
+im.decoding = 'async';
+im.onerror = () => im.remove();
+return { img: im };
+}
+return { vide: '1 seule version' };
+}
+// une carte : le nom et la date (toucher : le modèle), puis AVANT, PENDANT, APRÈS (chacune se touche) ; detail : la ligne grise sous chaque
+// image et le nombre de versions (« Tout voir »)
+function carteAvancee(a, detail) {
+const w = cree('div', 'avc');
+w.dataset.m = a.cle;
+const t = btnAcc(
+'avtete',
+() => ouvrirAvancee(a),
+cree('b', '', a.n),
+cree('span', 'avqd', quandModif(a.q) + (detail && a.nv > 1 ? ' · ' + a.nv + ' versions' : ''))
+);
+t.setAttribute('aria-label', (a.e ? 'Ouvrir ' : 'Voir le croquis ') + a.nom);
+w.appendChild(t);
+ETAPES_AV.forEach(([cls, lab, nom], i) => {
+const c = contenuAv(a, i);
+const b = btnAcc('avet av' + cls + (c.vide ? ' avvide' : ''), () =>
+i === 0 && a.avant ? voirCroquisAv(a) : i === 1 ? comparerAvancee(a) : ouvrirAvancee(a)
+);
+b.dataset.e = cls;
+const box = cree('span', 'avim');
+box.appendChild(cree('span', 'avlab', lab));
+if (c.vide) box.appendChild(cree('span', 'avvt', c.vide));
+else box.appendChild(c.img);
+b.appendChild(box);
+const l = ligneAv(a, i);
+if (detail) b.appendChild(cree('span', 'avlig', c.vide ? '' : l));
+b.setAttribute('aria-label', nom + ' : ' + l);
+w.appendChild(b);
+});
+return w;
+}
+// la page « Dernières avancées » (Tout voir) : la grille de toutes les cartes, avec le détail ; en bas, ce qui a été modifié sur ce
+// téléphone (la page « Modifiés », l'ancien Reprendre)
+function remplirAvanceesAcc() {
+const c = $('#apav');
+c.innerHTML = '';
+teteAcc(
+c,
+'Dernières avancées',
+'Le travail de ton collègue, du plus récent au plus ancien : avant (son croquis), pendant (la première 3D), après (aujourd’hui).'
+);
+const L = avancees();
+const g = cree('div', 'aavgrille');
+g.id = 'aavtout';
+if (!L.length) g.appendChild(cree('p', 'avide', 'Les avancées de ton collègue apparaîtront ici.'));
+for (const a of L) g.appendChild(carteAvancee(a, true));
+c.appendChild(g);
+sectionAcc(c, 'Sur ce téléphone');
+const m = cree('div', 'agroupe');
+m.appendChild(
+ligneAcc({
+ic: 'horloge',
+titre: 'Modifiés',
+sous: 'Tes retouches, tes scènes, tes dessins de Planche',
+fn: () => allerPageAcc('modifs'),
+id: 'aavmodifs'
+})
+);
+c.appendChild(m);
+}
+
+// ---------------------------------------------------------------- pour dessin/vignettes.js --versions
+// la première version de chaque modèle de dessin/modeles/ de cette page, comme Comparer la trouve (chercherEtats : les versions de
+// VERSIONS_GZ, de la plus ancienne à la plus récente, qui changent le modèle ; la dernière, si c'est le modèle d'aujourd'hui, n'en est pas
+// une) : { clé: { n: nombre de versions, avec celle d'aujourd'hui, d: date de la première (ou '' : une seule version), d0: date de la plus
+// ancienne version où le modèle existe déjà (même pareille à aujourd'hui : pour ranger les cartes à date égale) } }
+async function premieresVersions() {
+const V = await versionsDecodees(),
+out = {};
+for (const k of PROP) {
+const it = parCle(k);
+if (!it || typeof MODELS[k] !== 'function') continue;
+const ctx = ctxPour(it, 1, { el: it.el0 || 'feu', sel: {} });
+let act;
+try {
+act = empreinteDe(MODELS[k], ctx);
+} catch (_) {
+continue;
+}
+const vers = [];
+let d0 = '';
+for (const f in V)
+for (const v of V[f].slice().reverse()) {
+if (v.M === undefined) v.M = modelesDe(v.texte);
+const M = v.M;
+if (!M || !Object.prototype.hasOwnProperty.call(M, k) || typeof M[k] !== 'function') continue;
+if (!d0) d0 = v.d;
+let e;
+try {
+e = empreinteDe(M[k], ctx);
+} catch (_) {
+continue;
+}
+if (vers.length && vers[vers.length - 1].e === e) continue;
+vers.push({ e, d: v.d, f: M[k] });
+}
+if (vers.length && vers[vers.length - 1].e === act) vers.pop();
+AV_PREM.f[k] = vers.length ? vers[0].f : null;
+out[k] = { n: vers.length + 1, d: vers.length ? vers[0].d : '', d0 };
+}
+return out;
+}
+// la première version d'un modèle à la place de celle d'aujourd'hui (le temps de sa photo), puis celle d'aujourd'hui remise
+function montrerPremiere(k) {
+if (!AV_PREM.f[k]) return false;
+if (!(k in AV_PREM.garde)) AV_PREM.garde[k] = MODELS[k];
+MODELS[k] = AV_PREM.f[k];
+cache.clear();
+return true;
+}
+function remettrePremiere(k) {
+if (!(k in AV_PREM.garde)) return;
+MODELS[k] = AV_PREM.garde[k];
+delete AV_PREM.garde[k];
+cache.clear();
+}
 // « Comparer » (demandé par le dessinateur le 02/12 : « simplifier la comparaison directe d'un avant / pendant / après le travail effectué,
 // par l'opérateur humain et l'agent IA ») : les étapes d'un modèle, côte à côte, en rideau ou une par une, vues sous le même angle.
 // Les étapes (dans l'ordre) : ✍️ ses dessins (MODELS[k].dessins : chemins dans dessin/images/, ex. 'divers/dragon-feu-croquis.png'),
@@ -22086,7 +22442,8 @@ let n = 0;
 for (const p of Object.keys(PAGES_NOM)) n += nbModeles(p) || (LOT.items[p] || []).length;
 return n;
 }
-// « Reprendre » : ce qui a été modifié, pas ce qu'on a seulement regardé (demandé par Frédéric le 03/12 : « reprendre = seulement les
+// « Modifiés » (l'ancien « Reprendre » de l'accueil ; depuis l'étape 7 de l'Atelier pro, 03/12, l'accueil montre à sa place les Dernières
+// avancées du dessinateur, 12-avancees.js, et cette page s'ouvre en bas de leur « Tout voir ») : ce qui a été modifié, pas ce qu'on a seulement regardé (demandé par Frédéric le 03/12 : « reprendre = seulement les
 // modèles modifiés, pas tout l'historique de ce qu'on regarde »). L'historique de ce qu'on regarde reste dans la collection Récents.
 // Comptent, du plus récent au plus ancien :
 // - sur ce téléphone, dans l'appli : une retouche enregistrée (12-retouche.js, « atelier.retouches » : la date de chaque variante), un
@@ -22321,29 +22678,8 @@ const w = cree('span', 'vigw');
 w.appendChild(ico('calques', 'avigic'));
 return w;
 }
-// une carte de « Reprendre » : la vignette, le nom, ce qui a été fait et quand ; ⋯ ou l'appui long : ses options
-function carteModif(o) {
-const w = cree('div', 'acarte');
-w.dataset.m = o.cle;
-const b = btnAcc('acmain', () => ouvrirModif(o));
-b.setAttribute('aria-label', 'Ouvrir ' + o.n);
-b.appendChild(vignetteModif(o));
-b.appendChild(cree('b', '', o.n));
-// ce qui a été fait, puis quand (sur deux lignes : la carte est étroite)
-const m = cree('span', 'acmeta acmod');
-m.appendChild(cree('span', 'ail', MODIF_TYPES[o.type]));
-const l2 = cree('span', 'aqd');
-l2.appendChild(iconesParcours(parcoursDe(o.e || o)));
-if (o.q) l2.appendChild(cree('span', '', quandModif(o.q)));
-m.appendChild(l2);
-b.appendChild(m);
-appuiLong(b, () => optionsModif(o));
-const op = btnAcc('aopt', () => optionsModif(o), ico('points'));
-op.setAttribute('aria-label', 'Options de ' + o.n);
-w.append(b, op);
-return w;
-}
-// la page « Modifiés » (Tout voir) : une ligne par chose, du plus récent au plus ancien
+// la page « Modifiés » (depuis l'étape 7 : en bas de « Tout voir » des Dernières avancées, 12-avancees.js) : une ligne par chose, du plus
+// récent au plus ancien
 function remplirModifsAcc() {
 const c = $('#apmo');
 c.innerHTML = '';
@@ -23251,21 +23587,6 @@ s.style.setProperty('--ori', ORIGINES[x.o].coul);
 s.dataset.o = x.o;
 s.appendChild(ico(ORIGINES[x.o].ic));
 s.appendChild(cree('span', '', x.t));
-b.appendChild(s);
-});
-return b;
-}
-// le parcours en icônes seules (les cartes de « Reprendre »)
-function iconesParcours(L) {
-const b = cree('span', 'aparcico');
-b.setAttribute('aria-label', 'Parcours : ' + L.map(x => x.t).join(' → '));
-L.forEach((x, i) => {
-if (i) b.appendChild(cree('span', 'afl', '›'));
-const s = cree('span', 'apas');
-s.style.setProperty('--ori', ORIGINES[x.o].coul);
-s.dataset.o = x.o;
-s.appendChild(ico(ORIGINES[x.o].ic));
-s.title = x.t;
 b.appendChild(s);
 });
 return b;
@@ -27451,12 +27772,13 @@ m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
 // - L'en-tête (sur toutes les pages de l'accueil) : le logo, « Atelier », l'étiquette du projet « Abtest » (il n'y a qu'un projet : pas
 //   de menu), le bouton Réglages ; puis trois segments : Accueil, 3D (#aferme : ferme l'accueil, la vue 3D du modèle en cours), 2D (Planche).
 // - La page d'accueil (#acorps) : la recherche (ouvre la liste, clavier ouvert), Nouveau (Dessin 2D, Scène 3D, Modèle 3D) et Importer
-//   (la page d'envoi, LIEN_DESSIN), Reprendre (ce qui a été modifié, 8 au plus : 12-modifs.js), Projets (les trois îles), Collections
+//   (la page d'envoi, LIEN_DESSIN), Dernières avancées (depuis l'étape 7 : le travail de son collègue, avant / pendant / après, 12 au
+//   plus : 12-avancees.js ; elles remplacent Reprendre), Projets (les trois îles), Collections
 //   (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude), Projets (les trois îles, ses projets, Nouveau projet).
 //   En paysage : sur deux colonnes.
 // - Les autres pages, chacune avec « ‹ Accueil » en haut à gauche : la liste « Mes modèles » (#apm, 13-accueil-liste.js), les scènes
-//   (#aps), les réglages (#apr), les Suggestions de Claude (#apg : INSPIRATION, les visuels faits par son Claude), « Modifiés » (#apmo,
-//   tout ce qui a été modifié : 12-modifs.js).
+//   (#aps), les réglages (#apr), les Suggestions de Claude (#apg : INSPIRATION, les visuels faits par son Claude), « Dernières avancées »
+//   (#apav, Tout voir : 12-avancees.js), « Modifiés » (#apmo, tout ce qui a été modifié, l'ancien Reprendre : 12-modifs.js).
 // Elle s'ouvre au démarrage de l'appli (une fois par lancement : sessionStorage « atelier.accueil » ; pas après « tirer pour rafraîchir »,
 // ni au retour de Planche, ni quand l'adresse vise un modèle : #m=…). Le segment Accueil de la page 3D (ou la touche A) la rouvre ; Échap revient
 // d'une page à l'accueil, puis ferme l'accueil (12-vue.js). Un autre projet (île) s'ouvre sur sa page, directement sur la liste
@@ -27487,7 +27809,15 @@ scene: 'depot-la-rencontre'
 // ACC.nouveau : les trois lignes de « Nouveau » ouvertes ; ACC.filtre, ACC.q, ACC.tri : la liste « Mes modèles » (13-accueil-liste.js)
 // ACC.org : la section en mode rangement (« projets », « collections », « liste » : 12-organiser.js), ou rien
 const ACC = { premier: null, page: 'accueil', nouveau: false, filtre: 'tout', q: '', tri: 'nom', org: '' };
-const PAGES_ACC = { accueil: '#acorps', liste: '#apm', scenes: '#aps', reglages: '#apr', suggestions: '#apg', modifs: '#apmo' };
+const PAGES_ACC = {
+accueil: '#acorps',
+liste: '#apm',
+scenes: '#aps',
+reglages: '#apr',
+suggestions: '#apg',
+modifs: '#apmo',
+avancees: '#apav'
+};
 // les noms des onglets d'avant le 03/12 (une île ouverte juste avant la mise à jour)
 const ANCIENS_ACC = { atelier: 'accueil', modeles: 'liste' };
 const accOuvert = () => !$('#accueil').hidden;
@@ -27504,7 +27834,7 @@ fermerPlus();
 $('#accueil').hidden = false;
 // l'en-tête revient dans l'accueil (il est en haut de la page 3D quand l'accueil est fermé : 12-page3d.js)
 placerEntete();
-// les dessins de Planche, pour « Reprendre » (12-modifs.js) : relus à chaque ouverture
+// les dessins de Planche, pour la page « Modifiés » (12-modifs.js) : relus à chaque ouverture
 chargerPlanche(true);
 remplirAccueil();
 $(PAGES_ACC[ACC.page]).scrollTop = 0;
@@ -27540,6 +27870,7 @@ else if (ACC.page === 'liste') remplirListeAcc();
 else if (ACC.page === 'scenes') remplirScenesAcc();
 else if (ACC.page === 'reglages') remplirReglagesAcc();
 else if (ACC.page === 'modifs') remplirModifsAcc();
+else if (ACC.page === 'avancees') remplirAvanceesAcc();
 else remplirSuggestions();
 }
 // après un changement (favori, statut, projet, nom, suppression) : la page ouverte se refait, au même endroit
@@ -27773,19 +28104,20 @@ id: 'anvmodele'
 );
 g.appendChild(m);
 }
-// 3. Reprendre : ce qui a été modifié (12-modifs.js), 8 au plus ; « Tout voir » : la page « Modifiés ». Le modèle ouvert n'y est plus
-// (il reste à un toucher, par le segment 3D) ; ce qu'on a regardé est dans la collection Récents
-sectionAcc(g, 'Reprendre', 'Tout voir', () => allerPageAcc('modifs'), 'atoutvoir');
-const L = modifications().slice(0, 8);
+// 3. Dernières avancées (étape 7, 12-avancees.js) : à la place de Reprendre, le travail de son collègue, 12 cartes au plus, la plus
+// récente à gauche ; « Tout voir » : la grille (#apav). Ce qui a été modifié sur ce téléphone est dans la page « Modifiés » (12-modifs.js,
+// en bas de « Tout voir ») ; ce qu'on a regardé, dans la collection Récents
+sectionAcc(g, 'Dernières avancées', 'Tout voir', () => allerPageAcc('avancees'), 'atoutvoir');
+const L = avancees().slice(0, AV_MAX);
 if (!L.length) {
-const v = cree('p', 'avide arepvide', 'Ce que tu modifies apparaîtra ici.');
-v.id = 'areprendre';
+const v = cree('p', 'avide aavvide', 'Les avancées de ton collègue apparaîtront ici.');
+v.id = 'aavancees';
 g.appendChild(v);
 } else {
-const rep = cree('div', 'arep');
-rep.id = 'areprendre';
-for (const o of L) rep.appendChild(carteModif(o));
-g.appendChild(rep);
+const rang = cree('div', 'aav');
+rang.id = 'aavancees';
+for (const a of L) rang.appendChild(carteAvancee(a));
+g.appendChild(rang);
 }
 // 4. Projets : les trois îles (chaque île est une page à part), puis ses projets (11-ranger.js), dans l'ordre rangé (« Organiser »,
 // 12-organiser.js), et « Nouveau projet »
@@ -28119,7 +28451,9 @@ window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return scen
 scene:{SC,SCST,entrer:entrerScene,sortir:sortirScene,ajouter:ajouterAScene,courante:sceneCourante,synchroniser,boite:boiteScene,viser:viserSc},
 comparer:{CP,entrer:entrerComparer,sortir:sortirComparer,versions:versionsDecodees,mettre:mettreEtape},
 rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauProjet,basculerProjet,projetDe,supprimerProjet,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},
-modifs:{DATES:DATES_DEPOT,liste:modifications,PL,charger:chargerPlanche},origine:{ORIGINES,parcoursModele,parcoursDe},ordre:ORDRE,ecran:{ECRAN,courant:ecranCourant},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran},
+modifs:{DATES:DATES_DEPOT,liste:modifications,PL,charger:chargerPlanche},
+// l'étape 7 (12-avancees.js) : les Dernières avancées de l'accueil ; premieres, montrer, remettre : pour dessin/vignettes.js --versions
+avancees:{liste:avancees,PREM:PREMIERES_DEPOT,premieres:premieresVersions,montrer:montrerPremiere,remettre:remettrePremiere},origine:{ORIGINES,parcoursModele,parcoursDe},ordre:ORDRE,ecran:{ECRAN,courant:ecranCourant},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran},
 page3:{P3,VUE3,categories:categories3,suite:suite3,voisin,taille:taille3,appliquer:appliquerTaille3,remplir:remplir3,chercher:ouvrirRecherche3,
 // l'étape 4 (12-page3d.js, 12-volet.js) : la vitrine et l'éditeur, le volet, ses réglages gardés, Récemment, les retouches de ce téléphone
 ED,VITRINE,ouvrirEditeur,fermerEditeur,repere:()=>repere.visible,VOLET,TU,ORDRE,AJOUTS,RET,aller:allerPageVolet3,rafraichir:rafraichir3,

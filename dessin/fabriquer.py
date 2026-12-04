@@ -5,7 +5,8 @@
 # Les retouches envoyées par le dessinateur (dessin/retouches/*.json) sont injectées dans les trois pages (voir retouches()).
 # Pour « Comparer » (src/js/12-comparer.js), chaque page reçoit l'historique de ses propositions (versions(), tiré de git) et la liste des dessins
 # de dessin/images/ ; pour « Reprendre » de l'accueil, les dates de leurs changements (dates(), tirées de git) ; pour les scènes (src/js/12-scenes.js), les scènes partagées de dessin/scenes/*.json ; pour la liste et l'accueil,
-# les vignettes prêtes d'avance de dessin/vignettes/ (faites par dessin/vignettes.js, voir vignettes()).
+# les vignettes prêtes d'avance de dessin/vignettes/ (faites par dessin/vignettes.js, voir vignettes()) ; pour « Dernières avancées » de
+# l'accueil (étape 7), l'image de la première version de chaque modèle de dessin/modeles/ (vignettes.js --versions, voir premieres()).
 # Elle fabrique aussi dessin/planche.html, Planche (l'appli de dessin 2D) : src/planche/page.html, style.css, js/*.js (voir planche()).
 # Les modèles viennent des mêmes fichiers, dans le même ordre que pour le jeu (atelier/build.py, jeux/dt/build.py, jeux/ile/build.py).
 # usage : python3 dessin/fabriquer.py        (depuis n'importe où ; rien n'est modifié hors de dessin/)
@@ -255,6 +256,32 @@ def vignettes():
         return {}
 
 
+def premieres():
+    # pour « Dernières avancées » de l'accueil (étape 7, src/js/12-avancees.js) : la première version de chaque modèle de dessin/modeles/
+    # (la plus ancienne que « Comparer » connaît, VERSIONS_GZ), faite en image par dessin/vignettes.js --versions dans dessin/vignettes/versions/ :
+    # { "page|clé": [date de la première version, nombre de versions (avec celle d'aujourd'hui), empreinte de l'image ('' : pas d'image),
+    # date où le modèle apparaît dans cet historique (pour ranger les cartes d'un même fichier)] }.
+    # Facultatif : sans la liste, ou si elle est illisible, la case PENDANT dit « 1 seule version » (ou montre le modèle de départ d'une variante).
+    import hashlib
+    try:
+        d = json.loads(lire(os.path.join(ICI, 'vignettes', 'versions', 'liste.json')))
+        out = {}
+        for r, v in sorted(d.items()):
+            page, cle = r.split('|', 1)
+            f = os.path.join(ICI, 'vignettes', 'versions', page.replace('.html', ''), re.sub(r'[^A-Za-z0-9._-]', '_', cle) + '.jpg')
+            emp = ''
+            if v.get('d') and os.path.exists(f):
+                with open(f, 'rb') as o:
+                    emp = hashlib.md5(o.read()).hexdigest()[:8]
+            out[r] = [v.get('d') or '', int(v.get('n', 1)), emp, v.get('d0') or '']
+        return out
+    except FileNotFoundError:
+        return {}
+    except Exception as e:
+        print('premières versions : liste illisible (%s) ; la case PENDANT fera sans' % e)
+        return {}
+
+
 def modele(dossier, nom):
     s = strip(lire(os.path.join(dossier, 'gfx', 'models', nom))).strip()
     if nom == 'shared.js':
@@ -379,7 +406,8 @@ def main():
     assert tpl.count('/*@RETOUCHES@*/') == 1
     ret = retouches()
     tpl = tpl.replace('/*@RETOUCHES@*/', json.dumps(ret, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
-    for tag, val in (('/*@SCENES@*/', scenes()), ('/*@IMAGES@*/', images()), ('/*@VIGNETTES@*/', vignettes()), ('/*@DATES@*/', dates())):
+    for tag, val in (('/*@SCENES@*/', scenes()), ('/*@IMAGES@*/', images()), ('/*@VIGNETTES@*/', vignettes()), ('/*@DATES@*/', dates()),
+                     ('/*@PREMIERES@*/', premieres())):
         assert tpl.count(tag) == 1, tag
         tpl = tpl.replace(tag, json.dumps(val, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
     moteur = lire(os.path.join(A, 'gfx', 'three-lite.js'))

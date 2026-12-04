@@ -333,6 +333,33 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .acarte .aopt{position:absolute;right:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff;border-radius:0 12px 0 12px}
 :is(#accueil,.pro) .acarte .aopt .ico{width:28px;height:28px;padding:5px;border-radius:8px;background:rgba(14,16,20,.72)}
 :is(#accueil,.pro) .arepvide{margin:0;padding:14px 4px;text-align:left}
+/* « Dernières avancées » (étape 7) : une rangée de cartes étroites (84 px, 8 px entre elles) qui glisse de côté jusqu'au bord de l'écran ;
+   dans chaque carte : le nom, la date, puis AVANT (son croquis), PENDANT (la première 3D), APRÈS (aujourd'hui, bord vert) */
+:is(#accueil,.pro) .aav{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;margin-right:calc(-16px - env(safe-area-inset-right));padding-right:calc(16px + env(safe-area-inset-right))}
+:is(#accueil,.pro) .aav::-webkit-scrollbar{display:none}
+:is(#accueil,.pro) .avc{flex:none;width:84px;display:flex;flex-direction:column;padding-bottom:3px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);overflow:hidden}
+:is(#accueil,.pro) .avc>button{width:100%;border-radius:0}
+:is(#accueil,.pro) .avtete{display:flex;flex-direction:column;justify-content:flex-start;padding:6px 7px 0}
+:is(#accueil,.pro) .avtete b{font-size:12.5px;line-height:17px;letter-spacing:-.01em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#accueil,.pro) .avqd{font-size:11.5px;line-height:15px;color:var(--a-tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#accueil,.pro) .avet{display:flex;flex-direction:column;gap:3px;padding:2px 6px 1px}
+:is(#accueil,.pro) .avim{position:relative;display:block;flex:none;height:42px;border-radius:7px;overflow:hidden;background:#2c3139;border:1px solid #333a45}
+:is(#accueil,.pro) .avim>img{display:block;width:100%;height:100%;object-fit:cover}
+:is(#accueil,.pro) .avim .vigw{width:100%;height:100%;border-radius:0}
+:is(#accueil,.pro) .avapres:not(.avvide) .avim{border:1.5px solid #3ecf8e}
+:is(#accueil,.pro) .avlab{position:absolute;left:2px;top:2px;z-index:1;padding:0 4px;border-radius:4px;background:rgba(14,16,20,.84);color:#e7e9ec;font-size:9px;line-height:13px;font-weight:700;letter-spacing:.05em}
+:is(#accueil,.pro) .avapres .avlab{color:#3ecf8e}
+:is(#accueil,.pro) .avvide .avim{background:transparent;border:1px dashed #3d4553}
+:is(#accueil,.pro) .avvide .avlab{background:var(--a-s2)}
+:is(#accueil,.pro) .avvt{position:absolute;left:0;right:0;bottom:3px;padding:0 2px;text-align:center;font-size:10px;line-height:11px;letter-spacing:-.01em;color:var(--a-tx3);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+:is(#accueil,.pro) .avlig{min-height:14px;font-size:11px;line-height:14px;color:var(--a-tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#accueil,.pro) .aavvide{margin:0;padding:14px 4px;text-align:left}
+/* « Tout voir » : la grille de ces mêmes cartes, un peu plus larges, avec la ligne grise sous chaque image */
+:is(#accueil,.pro) .aavgrille{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px 8px;padding-top:12px}
+:is(#accueil,.pro) .aavgrille .avc{width:auto;min-width:0}
+:is(#accueil,.pro) .aavgrille .avim{height:auto;aspect-ratio:5/3}
+:is(#accueil,.pro) .aavgrille .avet{padding-bottom:4px}
+:is(#accueil,.pro) .aavgrille :is(.avqd,.avlig){white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 :is(#accueil,.pro) .vigw .avigic{position:absolute;inset:0;margin:auto;width:40%;height:40%;color:var(--a-tx3)}
 #mmcorps img.mmimage{display:block;width:100%;max-height:60vh;object-fit:contain;border-radius:10px;background:#15181d;margin-bottom:10px}
 /* la pastille d'un statut : un point de couleur et son nom */
@@ -440,6 +467,8 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 @media (min-width:760px),(orientation:landscape) and (min-width:600px){
   :is(#accueil,.pro) .amaison{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
   :is(#accueil,.pro) .acol{min-width:0}
+  /* (sur deux colonnes, la rangée des avancées s'arrête au bord de sa colonne) */
+  :is(#accueil,.pro) .aav{margin-right:0;padding-right:0}
 }
 /* paysage d'un téléphone (peu de hauteur) : l'en-tête sur une seule ligne, le haut de la liste ne reste pas collé */
 @media (orientation:landscape) and (max-height:540px){

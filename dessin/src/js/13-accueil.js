@@ -4,12 +4,13 @@
 // - L'en-tête (sur toutes les pages de l'accueil) : le logo, « Atelier », l'étiquette du projet « Abtest » (il n'y a qu'un projet : pas
 //   de menu), le bouton Réglages ; puis trois segments : Accueil, 3D (#aferme : ferme l'accueil, la vue 3D du modèle en cours), 2D (Planche).
 // - La page d'accueil (#acorps) : la recherche (ouvre la liste, clavier ouvert), Nouveau (Dessin 2D, Scène 3D, Modèle 3D) et Importer
-//   (la page d'envoi, LIEN_DESSIN), Reprendre (ce qui a été modifié, 8 au plus : 12-modifs.js), Projets (les trois îles), Collections
+//   (la page d'envoi, LIEN_DESSIN), Dernières avancées (depuis l'étape 7 : le travail de son collègue, avant / pendant / après, 12 au
+//   plus : 12-avancees.js ; elles remplacent Reprendre), Projets (les trois îles), Collections
 //   (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude), Projets (les trois îles, ses projets, Nouveau projet).
 //   En paysage : sur deux colonnes.
 // - Les autres pages, chacune avec « ‹ Accueil » en haut à gauche : la liste « Mes modèles » (#apm, 13-accueil-liste.js), les scènes
-//   (#aps), les réglages (#apr), les Suggestions de Claude (#apg : INSPIRATION, les visuels faits par son Claude), « Modifiés » (#apmo,
-//   tout ce qui a été modifié : 12-modifs.js).
+//   (#aps), les réglages (#apr), les Suggestions de Claude (#apg : INSPIRATION, les visuels faits par son Claude), « Dernières avancées »
+//   (#apav, Tout voir : 12-avancees.js), « Modifiés » (#apmo, tout ce qui a été modifié, l'ancien Reprendre : 12-modifs.js).
 // Elle s'ouvre au démarrage de l'appli (une fois par lancement : sessionStorage « atelier.accueil » ; pas après « tirer pour rafraîchir »,
 // ni au retour de Planche, ni quand l'adresse vise un modèle : #m=…). Le segment Accueil de la page 3D (ou la touche A) la rouvre ; Échap revient
 // d'une page à l'accueil, puis ferme l'accueil (12-vue.js). Un autre projet (île) s'ouvre sur sa page, directement sur la liste
@@ -40,7 +41,15 @@ const INSPIRATION = [
 // ACC.nouveau : les trois lignes de « Nouveau » ouvertes ; ACC.filtre, ACC.q, ACC.tri : la liste « Mes modèles » (13-accueil-liste.js)
 // ACC.org : la section en mode rangement (« projets », « collections », « liste » : 12-organiser.js), ou rien
 const ACC = { premier: null, page: 'accueil', nouveau: false, filtre: 'tout', q: '', tri: 'nom', org: '' };
-const PAGES_ACC = { accueil: '#acorps', liste: '#apm', scenes: '#aps', reglages: '#apr', suggestions: '#apg', modifs: '#apmo' };
+const PAGES_ACC = {
+  accueil: '#acorps',
+  liste: '#apm',
+  scenes: '#aps',
+  reglages: '#apr',
+  suggestions: '#apg',
+  modifs: '#apmo',
+  avancees: '#apav'
+};
 // les noms des onglets d'avant le 03/12 (une île ouverte juste avant la mise à jour)
 const ANCIENS_ACC = { atelier: 'accueil', modeles: 'liste' };
 const accOuvert = () => !$('#accueil').hidden;
@@ -57,7 +66,7 @@ function ouvrirAccueil(page) {
   $('#accueil').hidden = false;
   // l'en-tête revient dans l'accueil (il est en haut de la page 3D quand l'accueil est fermé : 12-page3d.js)
   placerEntete();
-  // les dessins de Planche, pour « Reprendre » (12-modifs.js) : relus à chaque ouverture
+  // les dessins de Planche, pour la page « Modifiés » (12-modifs.js) : relus à chaque ouverture
   chargerPlanche(true);
   remplirAccueil();
   $(PAGES_ACC[ACC.page]).scrollTop = 0;
@@ -93,6 +102,7 @@ function remplirAccueil() {
   else if (ACC.page === 'scenes') remplirScenesAcc();
   else if (ACC.page === 'reglages') remplirReglagesAcc();
   else if (ACC.page === 'modifs') remplirModifsAcc();
+  else if (ACC.page === 'avancees') remplirAvanceesAcc();
   else remplirSuggestions();
 }
 // après un changement (favori, statut, projet, nom, suppression) : la page ouverte se refait, au même endroit
@@ -326,19 +336,20 @@ function remplirMaison() {
     );
     g.appendChild(m);
   }
-  // 3. Reprendre : ce qui a été modifié (12-modifs.js), 8 au plus ; « Tout voir » : la page « Modifiés ». Le modèle ouvert n'y est plus
-  // (il reste à un toucher, par le segment 3D) ; ce qu'on a regardé est dans la collection Récents
-  sectionAcc(g, 'Reprendre', 'Tout voir', () => allerPageAcc('modifs'), 'atoutvoir');
-  const L = modifications().slice(0, 8);
+  // 3. Dernières avancées (étape 7, 12-avancees.js) : à la place de Reprendre, le travail de son collègue, 12 cartes au plus, la plus
+  // récente à gauche ; « Tout voir » : la grille (#apav). Ce qui a été modifié sur ce téléphone est dans la page « Modifiés » (12-modifs.js,
+  // en bas de « Tout voir ») ; ce qu'on a regardé, dans la collection Récents
+  sectionAcc(g, 'Dernières avancées', 'Tout voir', () => allerPageAcc('avancees'), 'atoutvoir');
+  const L = avancees().slice(0, AV_MAX);
   if (!L.length) {
-    const v = cree('p', 'avide arepvide', 'Ce que tu modifies apparaîtra ici.');
-    v.id = 'areprendre';
+    const v = cree('p', 'avide aavvide', 'Les avancées de ton collègue apparaîtront ici.');
+    v.id = 'aavancees';
     g.appendChild(v);
   } else {
-    const rep = cree('div', 'arep');
-    rep.id = 'areprendre';
-    for (const o of L) rep.appendChild(carteModif(o));
-    g.appendChild(rep);
+    const rang = cree('div', 'aav');
+    rang.id = 'aavancees';
+    for (const a of L) rang.appendChild(carteAvancee(a));
+    g.appendChild(rang);
   }
   // 4. Projets : les trois îles (chaque île est une page à part), puis ses projets (11-ranger.js), dans l'ordre rangé (« Organiser »,
   // 12-organiser.js), et « Nouveau projet »

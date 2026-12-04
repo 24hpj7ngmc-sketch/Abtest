@@ -79,18 +79,3 @@ function blocParcours(L, cls) {
   });
   return b;
 }
-// le parcours en icônes seules (les cartes de « Reprendre »)
-function iconesParcours(L) {
-  const b = cree('span', 'aparcico');
-  b.setAttribute('aria-label', 'Parcours : ' + L.map(x => x.t).join(' → '));
-  L.forEach((x, i) => {
-    if (i) b.appendChild(cree('span', 'afl', '›'));
-    const s = cree('span', 'apas');
-    s.style.setProperty('--ori', ORIGINES[x.o].coul);
-    s.dataset.o = x.o;
-    s.appendChild(ico(ORIGINES[x.o].ic));
-    s.title = x.t;
-    b.appendChild(s);
-  });
-  return b;
-}

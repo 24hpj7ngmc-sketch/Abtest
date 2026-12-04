@@ -1,4 +1,5 @@
-// « Reprendre » : ce qui a été modifié, pas ce qu'on a seulement regardé (demandé par Frédéric le 03/12 : « reprendre = seulement les
+// « Modifiés » (l'ancien « Reprendre » de l'accueil ; depuis l'étape 7 de l'Atelier pro, 03/12, l'accueil montre à sa place les Dernières
+// avancées du dessinateur, 12-avancees.js, et cette page s'ouvre en bas de leur « Tout voir ») : ce qui a été modifié, pas ce qu'on a seulement regardé (demandé par Frédéric le 03/12 : « reprendre = seulement les
 // modèles modifiés, pas tout l'historique de ce qu'on regarde »). L'historique de ce qu'on regarde reste dans la collection Récents.
 // Comptent, du plus récent au plus ancien :
 // - sur ce téléphone, dans l'appli : une retouche enregistrée (12-retouche.js, « atelier.retouches » : la date de chaque variante), un
@@ -233,29 +234,8 @@ function vignetteScene(s) {
   w.appendChild(ico('calques', 'avigic'));
   return w;
 }
-// une carte de « Reprendre » : la vignette, le nom, ce qui a été fait et quand ; ⋯ ou l'appui long : ses options
-function carteModif(o) {
-  const w = cree('div', 'acarte');
-  w.dataset.m = o.cle;
-  const b = btnAcc('acmain', () => ouvrirModif(o));
-  b.setAttribute('aria-label', 'Ouvrir ' + o.n);
-  b.appendChild(vignetteModif(o));
-  b.appendChild(cree('b', '', o.n));
-  // ce qui a été fait, puis quand (sur deux lignes : la carte est étroite)
-  const m = cree('span', 'acmeta acmod');
-  m.appendChild(cree('span', 'ail', MODIF_TYPES[o.type]));
-  const l2 = cree('span', 'aqd');
-  l2.appendChild(iconesParcours(parcoursDe(o.e || o)));
-  if (o.q) l2.appendChild(cree('span', '', quandModif(o.q)));
-  m.appendChild(l2);
-  b.appendChild(m);
-  appuiLong(b, () => optionsModif(o));
-  const op = btnAcc('aopt', () => optionsModif(o), ico('points'));
-  op.setAttribute('aria-label', 'Options de ' + o.n);
-  w.append(b, op);
-  return w;
-}
-// la page « Modifiés » (Tout voir) : une ligne par chose, du plus récent au plus ancien
+// la page « Modifiés » (depuis l'étape 7 : en bas de « Tout voir » des Dernières avancées, 12-avancees.js) : une ligne par chose, du plus
+// récent au plus ancien
 function remplirModifsAcc() {
   const c = $('#apmo');
   c.innerHTML = '';
