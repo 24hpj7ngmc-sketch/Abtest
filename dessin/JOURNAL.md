@@ -3,6 +3,12 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-04 — Planche en bleu, la petite ligne de l'éditeur 3D lisible (le Claude de Frédéric)
+- **Pour le dessinateur** : dans un dessin, tout ce qui était rouge-orange (l'outil choisi, Enregistrer, « ‹ Terminé », les réglages allumés, le cadre Transformer, l'axe de symétrie) est maintenant bleu, comme le reste de l'Atelier. Dans l'éditeur 3D, la petite ligne au-dessus du nom (« CRÉATURES · 1 / 5 · … TRIANGLES ») est plus claire : elle semblait transparente.
+- Demandé par Frédéric (captures du 04/12, 21 h 49). `src/planche/style.css` (`--acc`, `--acc2`), `src/planche/js/05-editeur.js` (deux couleurs du calque de dessus), `src/style.css` (`#v3edsur` : `--a-tx2`).
+- Sa capture de 21 h 47 montrait encore la barre du haut de Planche sous l'heure : c'était l'ancienne page (publiée à 21 h 44 ; GitHub garde l'ancienne copie jusqu'à 10 min).
+- Vérifié : `SEUL=planche` (66 OK, 0 raté, 40 s), captures de l'éditeur 2D et de l'en-tête de l'éditeur 3D.
+
 ## 2026-12-04 — La vitrine arrondie, et « ‹ Terminé » de Planche sous la barre d'état de l'iPhone (le Claude de Frédéric)
 - **Pour le dessinateur** : la vitrine des pages 3D et 2D a maintenant des coins arrondis, alignée sur le bouton bleu « Nouveau … ». Dans un dessin, la barre du haut (« ‹ Terminé », Enregistrer…) passait sous l'heure de l'iPhone dans l'appli installée, et on ne pouvait plus sortir du dessin : elle est maintenant juste dessous.
 - Demandé par Frédéric (captures du 04/12, 21 h 37 : « arrondis un peu sur les côtés, ce sera moins brutal » ; « je peux pas quitter les dessins 2D »).

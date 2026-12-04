@@ -95,10 +95,10 @@ function drawScreen(){const c=SCR.ctx,dpr=SCR.dpr||1;c.setTransform(1,0,0,1,0,0)
   c.save();c.setTransform(...T);c.beginPath();c.rect(0,0,D.W,D.H);c.setTransform(1,0,0,1,0,0);c.clip();c.fillStyle=checkerPat(c);c.fillRect(0,0,SCR.c.width,SCR.c.height);c.restore();
   c.setTransform(...T);c.imageSmoothingEnabled=E.view.s<2;c.imageSmoothingQuality='high';c.drawImage(CC.c,0,0);c.setTransform(1,0,0,1,0,0)}
 function drawOverlay(){const c=OV.ctx,dpr=OV.dpr||1;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,OV.c.width,OV.c.height);if(!D)return;c.setTransform(dpr,0,0,dpr,0,0);
-  if(E.opts.sym){const p=toScr(D.W/2,0),q=toScr(D.W/2,D.H);c.save();c.strokeStyle='rgba(255,85,51,.85)';c.lineWidth=1.5;c.setLineDash([7,6]);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke();c.restore()}
+  if(E.opts.sym){const p=toScr(D.W/2,0),q=toScr(D.W/2,D.H);c.save();c.strokeStyle='rgba(91,124,250,.85)';c.lineWidth=1.5;c.setLineDash([7,6]);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke();c.restore()}
   const lasso=S.on&&S.kind==='lasso',pts=lasso?S.pts:(E.sel&&!E.T?E.sel.pts:null);
   if(pts&&pts.length>1){c.beginPath();pts.forEach((p,i)=>{const q=toScr(p.x,p.y);i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y)});if(!lasso)c.closePath();c.lineWidth=1.2;c.setLineDash([]);c.strokeStyle='#fff';c.stroke();c.setLineDash([5,5]);c.lineDashOffset=-((performance.now()/40)%10);c.strokeStyle='#111';c.stroke();c.setLineDash([])}
-  if(E.T){const g=tScreen();c.save();c.strokeStyle='#ff5533';c.lineWidth=1.5;c.beginPath();g.cs.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.stroke();c.beginPath();c.moveTo(g.mid.x,g.mid.y);c.lineTo(g.rh.x,g.rh.y);c.stroke();
+  if(E.T){const g=tScreen();c.save();c.strokeStyle='#5b7cfa';c.lineWidth=1.5;c.beginPath();g.cs.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.stroke();c.beginPath();c.moveTo(g.mid.x,g.mid.y);c.lineTo(g.rh.x,g.rh.y);c.stroke();
     c.fillStyle='#fff';for(const p of g.cs){c.beginPath();c.rect(p.x-6,p.y-6,12,12);c.fill();c.stroke()}c.beginPath();c.arc(g.rh.x,g.rh.y,7,0,7);c.fill();c.stroke();c.restore()}
   const t=E.tool;
   if(E.hover&&!G&&(t==='brush'||t==='eraser'||t==='shape')){const h=E.hover;let d,px=false;
