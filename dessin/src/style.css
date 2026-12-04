@@ -2,6 +2,11 @@
    Depuis le 03/12 (étape 3 de l'Atelier pro) : la page 3D (en fin de fichier) ; les modes (Retoucher, scène, Comparer) gardent leurs barres. */
 :root{color-scheme:dark;--fond:#14171c;--pan:#1d222a;--pan2:#2a323d;--bord:#38414d;--txt:#e8ecf1;--dim:#9aa5b3;--or:#ffcf5a;--bt:44px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* le haut de l'écran : sur l'iPhone, dans l'appli posée sur l'écran d'accueil (html.appli, posé par le petit script du <head>),
+   iOS floute une bande d'environ 20 px sous l'heure (un défaut d'iOS 26.1 et plus, sans réglage pour l'enlever ; le texte du haut
+   de l'en-tête y devenait flou : Frédéric, 04/12) : les barres du haut descendent de 20 px de plus, seulement quand il y a une encoche */
+:root{--sat:env(safe-area-inset-top)}
+html.appli{--sat:calc(env(safe-area-inset-top) + min(20px, env(safe-area-inset-top)))}
 /* le fond de la page = celui de l'en-tête (#0e1014) : l'iPhone teinte le haut de l'écran, sous l'heure, avec cette couleur (et la meta
    theme-color), puis la fond dans l'en-tête ; avec l'ancien #14171c, ça faisait une bande en fondu en haut (Frédéric, 04/12) */
 html,body{margin:0;height:100%;background:var(--a-bg);color:var(--txt);font:16px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
@@ -34,7 +39,7 @@ button.gros{font-weight:700}
 /* la liste des modèles : plein écran, elle défile au doigt */
 #liste{position:fixed;inset:0;z-index:20;background:var(--fond);display:flex;flex-direction:column}
 #liste[hidden],#plus[hidden],#phmenu[hidden],#edsheet[hidden],#mmenu[hidden]{display:none}
-#lhaut{display:flex;align-items:center;gap:6px;background:var(--pan);border-bottom:1px solid var(--bord);padding:calc(4px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left))}
+#lhaut{display:flex;align-items:center;gap:6px;background:var(--pan);border-bottom:1px solid var(--bord);padding:calc(4px + var(--sat)) calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left))}
 /* les trois îles en segments (liste et accueil) : l'île ouverte est allumée */
 #onglets,.mondes{flex:1;min-width:0;display:flex;gap:3px;padding:3px;border-radius:14px;background:var(--fond);border:1px solid var(--bord)}
 #onglets a,.mondes button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 4px;border:0;border-radius:11px;background:transparent;color:var(--dim);text-decoration:none;font-weight:600;font-size:14px;text-align:center;line-height:1.1;transition:background .2s,color .2s}
@@ -84,7 +89,7 @@ button.oui{color:var(--or);border-color:var(--or)}
 body.retouche #app>#ahaut,body.retouche #bas{display:none}
 body.retouche #edhaut,body.retouche #edbas{display:flex}
 body.retouche #edcv,body.retouche #edinfo{display:block}
-#edhaut{padding-top:calc(3px + env(safe-area-inset-top));padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right));border-bottom:1px solid var(--bord)}
+#edhaut{padding-top:calc(3px + var(--sat));padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right));border-bottom:1px solid var(--bord)}
 #edfini{flex:none;font-weight:700;background:var(--or);color:#1a1405;border-color:var(--or)}
 #edmode{flex:1;min-width:0;display:flex;justify-content:center}
 #edmode button{flex:0 1 96px;min-width:0;padding:0 8px;border-radius:0}
@@ -148,7 +153,7 @@ html.glarrive body{animation:glfondu .2s ease-out}
 body.scenes #app>#ahaut,body.scenes #bas,body.comparer #app>#ahaut,body.comparer #bas{display:none}
 body.scenes #schaut,body.scenes #scbas,body.comparer #cphaut,body.comparer #cpbas{display:flex}
 body.scenes #scinfo,body.comparer #cpcv,body.comparer #cplab{display:block}
-#schaut,#cphaut{padding-top:calc(3px + env(safe-area-inset-top));padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right));border-bottom:1px solid var(--bord)}
+#schaut,#cphaut{padding-top:calc(3px + var(--sat));padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right));border-bottom:1px solid var(--bord)}
 #scfini,#cpfini{flex:none;font-weight:700;background:var(--or);color:#1a1405;border-color:var(--or)}
 #scnom{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:transparent;border-color:transparent}
 #scannule,#screfait,#scplus,#cpinfo{flex:none;padding:0;width:var(--bt);display:flex;align-items:center;justify-content:center;font-size:22px}
@@ -211,7 +216,7 @@ body.retouche #rail{top:auto;bottom:10px;transform:none}
 #rpop .fonds span{flex:1 0 100%}
 #rpop .fonds button{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
 #rpop .fonds button.on{border:3px solid var(--or)}
-#rplein{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));z-index:3;padding:0;width:var(--bt);border-radius:50%;background:rgba(20,23,28,.72);color:#fff;font-size:18px}
+#rplein{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(10px + var(--sat));z-index:3;padding:0;width:var(--bt);border-radius:50%;background:rgba(20,23,28,.72);color:#fff;font-size:18px}
 #rplein[hidden]{display:none}
 #travail{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;display:flex;align-items:center;gap:10px;max-width:88%;padding:10px 14px;border-radius:14px;background:rgba(20,23,28,.9);color:#fff;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.4)}
 #travail[hidden],#trarret[hidden]{display:none}
@@ -288,7 +293,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .ico{display:block;flex:none;width:20px;height:20px}
 :is(#accueil,.pro) .ico.violet{color:var(--a-vi)}
 /* l'en-tête : le logo, « Atelier », le projet, Réglages ; puis Accueil · 3D · 2D */
-#ahaut{flex:none;display:flex;flex-direction:column;gap:8px;padding:calc(6px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd);background:var(--a-bg)}
+#ahaut{flex:none;display:flex;flex-direction:column;gap:8px;padding:calc(6px + var(--sat)) calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd);background:var(--a-bg)}
 #ahaut>*{width:100%;max-width:1080px;margin:0 auto}
 #ahaut .al1{display:flex;align-items:center;gap:10px;min-height:44px}
 #ahaut .alogo{flex:none;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#7d97ff 0%,#5b7cfa 50%,#4562e0 100%);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 1px 3px rgba(0,0,0,.4)}
@@ -477,7 +482,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 }
 /* paysage d'un téléphone (peu de hauteur) : l'en-tête sur une seule ligne, le haut de la liste ne reste pas collé */
 @media (orientation:landscape) and (max-height:540px){
-  #ahaut{flex-direction:row;align-items:center;gap:12px;padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}
+  #ahaut{flex-direction:row;align-items:center;gap:12px;padding-top:calc(4px + var(--sat));padding-bottom:4px}
   #ahaut>*{width:auto;margin:0}
   #ahaut .al1{display:contents}
   #ahaut .alogo{order:1}#ahaut .anom{order:2}
@@ -641,7 +646,7 @@ body.editeur:not(.retouche,.scenes,.comparer) #v3 .v3rang{bottom:10px}
 body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + env(safe-area-inset-right))}
 #v3ed,#v3outils{z-index:5;color:var(--a-tx);background:var(--a-bg);font:15px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 :is(#v3ed,#v3outils) .ico{display:block;flex:none;width:20px;height:20px}
-#v3ed{align-items:center;gap:4px;min-height:56px;padding:calc(6px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 6px calc(4px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd)}
+#v3ed{align-items:center;gap:4px;min-height:56px;padding:calc(6px + var(--sat)) calc(14px + env(safe-area-inset-right)) 6px calc(4px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd)}
 #v3termine{flex:none;display:flex;align-items:center;gap:1px;padding:0 12px 0 4px;color:var(--a-ac);font-size:16px;font-weight:600}
 #v3termine .ico{width:22px;height:22px}
 #v3edtitre{flex:1;min-width:0}
@@ -785,7 +790,7 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
   /* l'éditeur en paysage : « ‹ Terminé » et le titre en haut, les trois outils à droite de la même barre ; la vue ; la rangée des réglages */
   body.editeur:not(.retouche,.scenes,.comparer) #app{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto}
   body.editeur:not(.retouche,.scenes,.comparer) #v3ed{grid-column:1;grid-row:1}
-  body.editeur:not(.retouche,.scenes,.comparer) #v3outils{grid-column:2;grid-row:1;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 6px 0;border-top:0;border-bottom:1px solid var(--a-bd)}
+  body.editeur:not(.retouche,.scenes,.comparer) #v3outils{grid-column:2;grid-row:1;align-items:center;gap:6px;padding:calc(6px + var(--sat)) calc(10px + env(safe-area-inset-right)) 6px 0;border-top:0;border-bottom:1px solid var(--a-bd)}
   body.editeur:not(.retouche,.scenes,.comparer) #v3outils button{flex:none;flex-direction:row;gap:7px;min-height:44px;padding:0 12px;font-size:14px}
   body.editeur:not(.retouche,.scenes,.comparer) #scene{grid-column:1/-1;grid-row:2}
   body.editeur:not(.retouche,.scenes,.comparer) #bas{grid-column:1/-1;grid-row:3;padding-bottom:calc(6px + env(safe-area-inset-bottom))}

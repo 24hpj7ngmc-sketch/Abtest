@@ -3,6 +3,12 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-05 — Les barres du haut sous la bande floue de l'iPhone (le Claude de Frédéric)
+- **Pour le dessinateur** : sur iPhone, dans l'appli posée sur l'écran d'accueil, iOS floute une bande d'environ 20 px sous l'heure. C'est un défaut d'iOS 26.1 et plus, et aucun réglage de la page ne l'enlève. La petite ligne du haut de l'éditeur 3D y était floue. Les barres du haut (Atelier, éditeur 3D, Retoucher, scène, Comparer, liste, Planche) descendent donc de 20 px de plus, seulement dans cette appli et seulement quand il y a une encoche. Sur Android et dans un navigateur, rien ne change.
+- Demandé par Frédéric (capture du 04/12, 23 h 57 : « la ligne du haut est encore floue »). Mesuré sur sa capture : flou jusqu'à environ 78 px du haut, net à partir de 80 px.
+- Code : `--sat` dans `src/style.css` et `src/planche/style.css` remplace `env(safe-area-inset-top)` (11 endroits) ; `html.appli` (posé dans le `<head>` des deux pages quand `navigator.standalone`) ajoute `min(20px, env(safe-area-inset-top))`.
+- Vérifié : captures avec l'appli simulée (encoche de 59 px, bande floue de 79 px) : les 4 barres commencent dessous. `SEUL=planche,interface` : 158 OK, 0 raté (3 min). Pas vu sur un vrai iPhone. Sources : WebKit, bug 301994 ; forum Glide, « Webapp status bar not transparent anymore ».
+
 ## 2026-12-04 — Plus de bande en fondu en haut de l'écran (le Claude de Frédéric)
 - **Pour le dessinateur** : en haut de l'écran, sous l'heure, l'iPhone teinte la barre d'état avec la couleur de fond de la page, puis la fait fondre dans l'en-tête. Ce fond (#14171c) était plus clair que l'en-tête (#0e1014), ce qui faisait une bande en fondu sur les pages 3D et 2D. La couleur est maintenant la même, il n'y a plus de bande.
 - Demandé par Frédéric (04/12, 23 h 46 : « une espèce d'effet de fondu en haut de page… enlève ça »). Mesuré sur ses captures : en haut, (19, 20, 25) à (20, 23, 30), qui fond vers (15, 16, 20) de l'en-tête entre 46 et 84 px.

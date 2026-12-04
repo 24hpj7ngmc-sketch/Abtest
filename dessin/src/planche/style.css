@@ -4,6 +4,11 @@
 :root[data-theme=dark]{--bg:#121316;--sf:#1b1c20;--sf2:#25262c;--ln:#32343b;--ink:#ededeb;--mu:#9c9ea6;--stage:#0b0c0e;--ok:#3fcf8e;--wait:#ffb547;--bad:#ff6b5e;--shadow:0 12px 32px rgba(0,0,0,.55)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+/* le haut de l'écran : sur l'iPhone, dans l'appli posée sur l'écran d'accueil (html.appli, posé par le petit script du <head>),
+   iOS floute une bande d'environ 20 px sous l'heure (un défaut d'iOS 26.1 et plus, sans réglage pour l'enlever ; le texte du haut
+   de l'en-tête y devenait flou : Frédéric, 04/12) : les barres du haut descendent de 20 px de plus, seulement quand il y a une encoche */
+:root{--sat:env(safe-area-inset-top)}
+html.appli{--sat:calc(env(safe-area-inset-top) + min(20px, env(safe-area-inset-top)))}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -58,7 +63,7 @@ a.envoi{display:flex;width:100%;height:48px;margin:4px 0 2px}
 #ed{background:var(--stage)}
 /* la barre du haut de l'éditeur sous la barre d'état de l'iPhone (04/12 : dans l'appli installée, elle passait dessous et « ‹ Terminé »
    ne se touchait plus) */
-.ebar{height:calc(56px + env(safe-area-inset-top));display:flex;align-items:center;gap:4px;padding:env(safe-area-inset-top) calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));background:var(--sf);border-bottom:1px solid var(--ln);flex:none}
+.ebar{height:calc(56px + var(--sat));display:flex;align-items:center;gap:4px;padding:var(--sat) calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));background:var(--sf);border-bottom:1px solid var(--ln);flex:none}
 .eterm{display:inline-flex;align-items:center;gap:0;height:44px;padding:0 8px 0 2px;border:0;border-radius:11px;background:transparent;color:var(--acc);font-weight:800;font-size:15px;flex:none}
 .eterm:hover{background:var(--sf2)}
 .ebar .btn{flex:none}
@@ -192,7 +197,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .hide-sm{display:none!important}
   .etitle{max-width:30vw}
   .estate{display:none}
-  .ebar{gap:0;padding:env(safe-area-inset-top) calc(4px + env(safe-area-inset-right)) 0 calc(4px + env(safe-area-inset-left))}
+  .ebar{gap:0;padding:var(--sat) calc(4px + env(safe-area-inset-right)) 0 calc(4px + env(safe-area-inset-left))}
   /* (« ‹ Terminé » prend plus de place que l'ancienne flèche : un peu moins de marge autour du titre et d'Enregistrer) */
   .ebar .etitle{padding:4px 4px}
   .ebar #bSave{padding:0 12px}
