@@ -577,7 +577,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 /* ---------------------------------------------------------------- la page 3D (03/12, étape 3 de l'Atelier pro, maquette « Maquette-page-3D-v2 » :
    12-page3d.js). En portrait, de haut en bas : l'en-tête de l'accueil (3D allumé), la vue 3D (petite : --h3d, elle ne défile jamais, ses
    boutons par-dessus, la poignée en bas), la rangée des réglages du modèle (s'il en a), puis les tuiles des catégories, la bande collée et
-   la liste, qui défilent ensemble (#p3defile). En paysage : la vue à gauche (--w3d), le reste à droite ; la poignée sur le bord de la vue.
+   la liste, qui défilent ensemble (#p3defile). En paysage : la vue à gauche (--w3d), le reste à droite ; sans poignée (étape 6).
    Retoucher, une scène, Comparer : la vue et leurs barres, comme avant. Plein écran : la vue seule. Tout ce qui se touche fait 44 px. */
 #app{background:var(--a-bg);grid-template-rows:auto var(--h3d,190px) auto minmax(0,1fr)}
 #app>#ahaut{grid-row:1;grid-column:1/-1;z-index:5;color:var(--a-tx);font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -627,10 +627,6 @@ body:is([data-fond=blanc],[data-fond=ciel]) #v3titre{right:auto;max-width:calc(1
 #scene.v3petit #v3titre{top:8px}
 #scene.v3petit #v3g{left:calc(64px + env(safe-area-inset-left))}
 #scene.v3petit #v3d{right:64px}
-/* la poignée : en bas au milieu de la vue (glisser vers le bas agrandit) */
-#v3poignee{grid-row:2;grid-column:1;align-self:end;justify-self:center;z-index:4;display:flex;align-items:flex-end;justify-content:center;width:72px;height:44px;padding-bottom:7px;touch-action:none;cursor:ns-resize;-webkit-user-select:none;user-select:none;outline:none}
-#v3poignee i{display:block;width:36px;height:5px;border-radius:3px;background:rgba(231,233,236,.5);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:background .15s}
-#v3poignee.tire i,#v3poignee:focus-visible i{background:var(--a-ac)}
 /* l'aide du tout premier lancement : au milieu de la vue */
 #app #aide{top:auto;bottom:62px}
 /* la page 3D seulement : la colonne de boutons d'avant et sa croix de plein écran n'y sont plus */
@@ -638,7 +634,7 @@ body:not(.retouche,.scenes,.comparer) :is(#rail,#rpop,#rplein){display:none}
 /* Retoucher, une scène, Comparer : la vue entre leurs deux barres, comme avant */
 body:is(.retouche,.scenes,.comparer) #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
 body:is(.retouche,.scenes,.comparer) #scene{grid-row:2;grid-column:1}
-body:is(.retouche,.scenes,.comparer) :is(#p3,#v3,#v3poignee){display:none}
+body:is(.retouche,.scenes,.comparer) :is(#p3,#v3){display:none}
 /* ---------------------------------------------------------------- la vitrine et l'éditeur (étape 4, 03/12 : 12-page3d.js)
    La vitrine (la page 3D) : le titre, les flèches rondes, « Ouvrir » ; pas de Photo, ⋯, Recentrer, Pause, ni de rangée de réglages.
    L'éditeur (body.editeur, « Ouvrir ») : la vue prend l'écran, « ‹ Terminé » et le titre en haut, tous les outils sur la vue, la rangée
@@ -649,7 +645,7 @@ body:not(.editeur,.retouche,.scenes,.comparer) :is(#v3g,#v3d,#bas){display:none}
 #v3 #v3ouvrir .ico{width:18px;height:18px;color:#8ea4ff}
 #scene.v3petit #v3ouvrir{right:64px}
 body.editeur:not(.retouche,.scenes,.comparer) #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
-body.editeur:not(.retouche,.scenes,.comparer) :is(#app>#ahaut,#p3,#v3poignee,#v3titre,#v3ouvrir){display:none}
+body.editeur:not(.retouche,.scenes,.comparer) :is(#app>#ahaut,#p3,#v3titre,#v3ouvrir){display:none}
 body.editeur:not(.retouche,.scenes,.comparer) #v3ed{display:flex;grid-row:1;grid-column:1}
 body.editeur:not(.retouche,.scenes,.comparer) #scene{grid-row:2;grid-column:1}
 body.editeur:not(.retouche,.scenes,.comparer) #bas{grid-row:3;grid-column:1;padding-left:calc(12px + env(safe-area-inset-left))}
@@ -674,16 +670,24 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 #v3outils button:disabled{opacity:.45}
 /* ---------------------------------------------------------------- le volet (étape 4 : 12-volet.js) : deux pages côte à côte qu'on fait
    glisser de côté (défilement natif, aimanté), d'un bord de l'écran à l'autre ; au-dessus, le titre, « Modifier », les deux points */
-#p3vtete{display:flex;align-items:center;gap:2px;min-height:44px;margin:-6px 0 4px}
-#p3vtitre{order:1;flex:1;min-width:0;margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--a-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#p3 .p3glisse{order:2;flex:none;font-size:12px;color:var(--a-tx3);white-space:nowrap}
-#p3 .p3points{order:3;flex:none;display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 6px}
+/* étape 6 : la ligne du volet, en trois colonnes : les points à gauche, l'interrupteur [ Catégories | Projets ] au milieu de la ligne,
+   « Modifier » à droite */
+#p3vtete{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;min-height:44px;margin:-6px 0 4px}
+#p3 .p3bascule{grid-column:2;grid-row:1;position:relative;display:flex;height:44px;padding:0 3px}
+#p3 .p3bascule::before{content:'';position:absolute;inset:4px 0;border:1px solid var(--a-bd);border-radius:11px;background:var(--a-s1)}
+#p3 .p3seg{position:relative;z-index:1;height:44px;min-width:44px;padding:0 13px;font-size:14px;font-weight:550;color:var(--a-tx2);white-space:nowrap}
+#p3 .p3seg::before{content:'';position:absolute;z-index:-1;inset:6px 0;border-radius:8px;border:1px solid transparent}
+#p3 .p3seg.actif{color:var(--a-tx);font-weight:600}
+#p3 .p3seg.actif::before{background:var(--a-s3);border-color:#353c48}
+#p3 .p3seg:focus-visible{outline:none}
+#p3 .p3seg:focus-visible::before{border-color:var(--a-ac)}
+#p3 .p3points{grid-column:1;grid-row:1;justify-self:start;flex:none;display:flex;align-items:center;justify-content:flex-start;min-width:44px;height:44px;padding:0 6px 0 0}
 #p3 .p3point{width:15px;height:44px;display:flex;align-items:center;justify-content:center}
 #p3 .p3point.actif{width:28px}
 #p3 .p3point i{display:block;width:7px;height:7px;border-radius:4px;background:#3d4452;transition:width .2s,background .2s}
 #p3 .p3point.actif i{width:20px;background:var(--a-ac)}
 #p3 .p3points:disabled{opacity:.35}
-#p3 .p3modif{order:4;flex:none;padding:0 4px 0 10px;color:var(--a-ac);font-size:14px;font-weight:600}
+#p3 .p3modif{grid-column:3;grid-row:1;justify-self:end;flex:none;min-height:44px;padding:0 0 0 10px;color:var(--a-ac);font-size:14px;font-weight:600}
 #p3 .p3modif.actif{font-weight:700}
 #p3pages{display:flex;align-items:flex-start;margin:0 calc(-16px - env(safe-area-inset-right)) 0 -16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 #p3pages::-webkit-scrollbar{display:none}
@@ -740,6 +744,8 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 #p3 .p3titre .ico{width:18px;height:18px;color:var(--a-ac)}
 #p3 .p3titre b{min-width:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--a-tx)}
 #p3 .p3titre .p3n{font-size:12.5px;color:var(--a-tx3);font-variant-numeric:tabular-nums}
+/* étape 6 : le nom du projet en cours, dans la bande (le titre du volet n'est plus là) */
+#p3 .p3titre .p3bprj{flex:0 1000 auto;min-width:0;margin-left:-3px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--a-tx3)}
 #p3 .p3btn{flex:none;width:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
 #p3 .p3btn .ico{width:20px;height:20px}
 #p3bande.cherche{padding-left:16px}
@@ -769,7 +775,7 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 /* les vignettes sans image : l'icône au trait de la catégorie (11-ranger.js) */
 .vigw .avigic{position:absolute;inset:0;margin:auto;width:40%;height:40%;color:#6b7280}
 #scitems button .ico{display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px}
-/* en paysage : l'en-tête en haut, la vue à gauche (--w3d), la poignée sur son bord droit, les réglages, tuiles et liste à droite */
+/* en paysage : l'en-tête en haut, la vue à gauche (--w3d : 40 % de la largeur, étape 6), les réglages, tuiles et liste à droite */
 @media (orientation:landscape){
   #app{grid-template-columns:var(--w3d,50vw) 20px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
   #scene{grid-column:1;grid-row:3}
@@ -781,16 +787,14 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
   #p3bande{margin-left:-8px;padding-left:2px}
   #p3 .alignes:not(.grille) .alig{margin-left:-8px;padding-left:8px}
   #p3 .alignes:not(.grille) .alig::after{left:8px}
-  /* la poignée : la bande de 20 px entre la vue et la liste, et 24 px sur le bord de la vue (44 px en tout) */
-  #v3poignee{grid-column:2;grid-row:3;align-self:stretch;justify-self:stretch;width:auto;height:auto;margin:0 0 0 -24px;padding:0 0 0 24px;align-items:center;cursor:ew-resize}
-  #v3poignee i{width:5px;height:40px}
-  #suiv{right:28px}
+  #suiv{right:12px}
   #v3d{right:28px}
   #v3 .v3rang{bottom:calc(10px + env(safe-area-inset-bottom))}
   #scene.v3petit #v3d{right:80px}
   #app #aide{bottom:calc(62px + env(safe-area-inset-bottom))}
-  #v3 #v3ouvrir{right:28px;bottom:calc(10px + env(safe-area-inset-bottom))}
-  #scene.v3petit #v3ouvrir{right:80px}
+  /* étape 6 : « Ouvrir » en haut à droite de la vitrine (36 px visibles, 44 touchables), comme en portrait */
+  #v3 #v3ouvrir{top:6px;right:8px;bottom:auto;height:44px;border:4px solid transparent;background-clip:padding-box;box-shadow:none}
+  #scene.v3petit #v3ouvrir{right:8px}
   /* l'éditeur en paysage : « ‹ Terminé » et le titre en haut, les trois outils à droite de la même barre ; la vue ; la rangée des réglages */
   body.editeur:not(.retouche,.scenes,.comparer) #app{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto}
   body.editeur:not(.retouche,.scenes,.comparer) #v3ed{grid-column:1;grid-row:1}
@@ -859,7 +863,6 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 #p3{container-type:inline-size}
 @container (max-width:380px){#p3 :is(.p3tuile,.p3case) b{font-size:12px}}
 /* « glisse ← projets » (comme sur le croquis) quand le volet a la place */
-@container (max-width:459px){#p3 .p3glisse{display:none}}
 #p3 #p3chercher:focus-visible{outline:none}
 #mmcorps .statuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #mmcorps .statuts span{grid-column:1/-1;width:auto;margin:6px 2px 0;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
@@ -885,11 +888,12 @@ body.v3colle #p3defile::before{display:none}
 body.v3colle #p3volet{margin-top:12px}
 body.v3colle #scene{position:sticky;top:0;z-index:3;height:var(--h3d,130px);margin:0 calc(-16px - env(safe-area-inset-right)) 0 -16px}
 body.v3colle #p3bande{top:var(--h3d,130px)}
-body.v3colle #v3poignee{position:absolute;left:50%;bottom:0;margin-left:-36px}
 body.v3colle #prec{left:calc(6px + env(safe-area-inset-left))}
 body.v3colle #suiv{right:calc(6px + env(safe-area-inset-right))}
-/* « Ouvrir » : 34 px visibles (44 touchables), à gauche de la flèche ▶, sans toucher la poignée */
-body.v3colle #v3 #v3ouvrir{right:calc(52px + env(safe-area-inset-right));bottom:4px;height:44px;border-width:5px 2px;border-color:transparent;background-clip:padding-box;padding:0 12px 0 10px;box-shadow:none}
+/* étape 6 (croquis « Croquis-3D-reduite ») : la vitrine fait 120 px, sans poignée, rien dans son bas ; « Ouvrir » en haut à droite (36 px
+   visibles, 44 touchables) ; ▶ un peu plus bas que ◀, juste sous « Ouvrir », sans le toucher */
+body.v3colle #v3 #v3ouvrir{top:2px;right:calc(6px + env(safe-area-inset-right));bottom:auto;height:44px;border:4px solid transparent;background-clip:padding-box;padding:0 14px 0 12px;box-shadow:none}
+body.v3colle #suiv{top:48px;margin-top:0}
 /* le nom du modèle affiché dans la bande collée (quand sa ligne n'est pas à l'écran) */
 #p3 .p3bnom{margin-left:auto;min-width:0;padding-left:10px;font-size:13.5px;font-weight:550;letter-spacing:0;color:#8ea4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #p3 .p3bnom[hidden]{display:none}
@@ -993,7 +997,6 @@ body.v3colle #v3 #v3ouvrir{right:calc(52px + env(safe-area-inset-right));bottom:
   <footer id="bas" class="barre">
     <div id="opts"></div>
   </footer>
-  <div id="v3poignee" role="separator" aria-label="Glisser pour agrandir ou réduire la vue" tabindex="0"><i></i></div>
   <section id="p3" class="pro" aria-label="Les modèles">
     <div id="p3defile">
       <div id="p3volet">
@@ -7253,7 +7256,10 @@ o=o&&typeof o==='object'?o:{};
 const aspect=o.aspect||Math.max(.2,cv.clientWidth/Math.max(1,cv.clientHeight));
 const z=o.zoom||(S.it&&S.it.zoom>0&&o.az===undefined?S.it.zoom:1);
 vue.az=o.az!==undefined?o.az:azDefaut();vue.el=o.el!==undefined?o.el:S.it&&S.it.el!==undefined?S.it.el:18;vue.d=vue.R*recul(aspect)*1.02*z;
-vue.tx=vue.cx;vue.ty=vue.cy;vue.tz=vue.cz;markDirty();
+vue.tx=vue.cx;vue.ty=vue.cy;vue.tz=vue.cz;
+// étape 6 : la vitrine de la page 3D cadre le modèle serré (12-page3d.js)
+if(o.az===undefined&&!o.zoom){const dv=reculVitrine3(aspect);if(dv>0)vue.d=dv;}
+markDirty();
 if(!o.aspect&&cv.clientWidth&&cv.clientHeight)aspectVue=aspect;
 }
 // la distance (pour un rayon de 1) qui fait tenir le modèle dans une vue de cette forme (largeur / hauteur)
@@ -7261,6 +7267,7 @@ function recul(aspect){const vf=cam.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2
 // la forme de la vue au dernier cadrage (0 : pas encore)
 let aspectVue=0;
 function majCam(){
+suivreVitrine3();
 const az=vue.az*Math.PI/180,el=vue.el*Math.PI/180;
 const px=vue.tx+Math.sin(az)*Math.cos(el)*vue.d,py=vue.ty+Math.sin(el)*vue.d,pz=vue.tz+Math.cos(az)*Math.cos(el)*vue.d;
 cam.position.set(px,sol.visible?Math.max(.12,py):py,pz);
@@ -7274,11 +7281,11 @@ function taille(){
 placer3();
 const w=cv.clientWidth||1,h=cv.clientHeight||1;
 if(renderer)renderer.setSize(w,h,false);
-// la vue change de forme (plein écran, poignée de la page 3D) : le modèle garde sa place dans le cadre, sinon un modèle en longueur
+// la vue change de forme (plein écran, vitrine de la page 3D) : le modèle garde sa place dans le cadre, sinon un modèle en longueur
 // sort par les côtés quand la petite vue large devient haute et étroite (Comparer cadre ses panneaux lui-même)
 if(cv.clientWidth&&cv.clientHeight){
 const a=Math.max(.2,w/h);
-if(aspectVue&&Math.abs(a-aspectVue)>.01&&vue.d>0&&!CP.on)vue.d*=recul(a)/recul(aspectVue);
+if(aspectVue&&Math.abs(a-aspectVue)>.01&&vue.d>0&&!CP.on&&!CADRE3.on)vue.d*=recul(a)/recul(aspectVue);
 aspectVue=a;
 }
 cam.aspect=w/h;cam.updateProjectionMatrix();markDirty();
@@ -11047,34 +11054,26 @@ return b;
 // P3.ctx : '' (l'île), « p:<id> » (un projet) ou « tout » (les trois îles, 12-lots.js) ; P3.cat : la catégorie montrée (« @recent » : Récemment) ; P3.cherche, P3.q : la
 // recherche ; P3.C : les catégories montrées ; P3.vu : le modèle dont la page suit déjà la catégorie ; P3.pret : la page est prête
 const P3 = { ctx: '', cat: '', cherche: false, q: '', C: null, vu: null, pret: false };
-// la taille choisie de la vue, et ses limites
-const VUE3 = { h: 0, l: 0, lim: { h: [0.15, 0.6], l: [0.35, 0.7] } };
+// étape 6 (commande du 03/12, 23 h 05 ; croquis « Croquis-3D-reduite ») : plus de poignée, la vitrine a une hauteur fixe. L'ancienne taille
+// choisie à la poignée (localStorage « atelier.vue3d », étapes 3 à 5) est effacée au chargement et n'est plus jamais lue.
 try {
-const t = JSON.parse(localStorage.getItem('atelier.vue3d') || '{}') || {};
-if (+t.h > 0) VUE3.h = +t.h;
-if (+t.l > 0) VUE3.l = +t.l;
+localStorage.removeItem('atelier.vue3d');
 } catch (_) {}
-function sauverTaille3() {
-try {
-localStorage.setItem('atelier.vue3d', JSON.stringify({ h: VUE3.h, l: VUE3.l }));
-} catch (_) {}
-}
 // le même test que le style (style.css : @media (orientation: landscape))
 const paysage3 = () => matchMedia('(orientation: landscape)').matches;
-const borne = (x, [mn, mx]) => Math.min(mx, Math.max(mn, x));
-// la hauteur (portrait) ou la largeur (paysage) de la vue, en pixels
+// la hauteur (portrait) ou la largeur (paysage) de la vitrine, en pixels : 120 px en portrait (iPhone 13 : 664 px de haut, Pixel 7 : 839),
+// de 110 px (écran de moins de 550 px) à 130 px (plus de 975 px), jamais plus ; 40 % de la largeur en paysage
 function taille3() {
 const a = $('#app'),
 H = a.clientHeight || innerHeight,
 W = a.clientWidth || innerWidth;
-if (paysage3()) return Math.round(W * borne(VUE3.l || 0.45, VUE3.lim.l));
-// étape 5 : 130 px sur un iPhone 13 (664 px de haut) et un Pixel 7 (839), entre 15,5 et 20 % de la hauteur ailleurs ; jamais moins de 110 px
-// (les flèches et « Ouvrir » ne se touchent pas, le modèle reste visible)
-const f = VUE3.h || Math.max(0.155, Math.min(130 / H, 0.2));
-return Math.max(110, Math.round(H * borne(f, VUE3.lim.h)));
+if (paysage3()) return Math.round(W * 0.4);
+if (H < 600) return Math.max(110, Math.round(H * 0.2));
+if (H > 900) return Math.min(130, Math.round(H * 0.1333));
+return 120;
 }
-// étape 5 : en portrait, sur la page (ni l'éditeur ni un mode), le bouton « Nouveau modèle » et la vitrine (avec sa poignée) vont dans ce qui
-// défile (#p3defile) : le bouton sort par le haut, la vitrine reste collée sous l'en-tête ; sinon ils retournent dans la grille de #app
+// étape 5 : en portrait, sur la page (ni l'éditeur ni un mode), le bouton « Nouveau modèle » et la vitrine vont dans ce qui défile
+// (#p3defile) : le bouton sort par le haut, la vitrine reste collée sous l'en-tête ; sinon ils retournent dans la grille de #app
 // (appelé par taille, 06-camera.js, à chaque changement de taille ou d'écran)
 function placer3() {
 const b = document.body.classList,
@@ -11083,16 +11082,13 @@ b.toggle('v3colle', colle);
 const app = $('#app'),
 d = $('#p3defile'),
 sc = $('#scene'),
-nv = $('#p3nouveau'),
-pg = $('#v3poignee');
+nv = $('#p3nouveau');
 if (colle) {
 if (nv.parentNode !== d) d.prepend(nv);
 if (sc.parentNode !== d) nv.after(sc);
-if (pg.parentNode !== sc) sc.appendChild(pg);
 } else {
 if (sc.parentNode !== app) app.insertBefore(sc, $('#bas'));
 if (nv.parentNode !== app) app.insertBefore(nv, sc);
-if (pg.parentNode !== app) app.insertBefore(pg, $('#p3'));
 }
 }
 // la vitrine est dans ce qui défile (portrait, sur la page)
@@ -11105,62 +11101,122 @@ function majCompact3() {
 const s = $('#scene');
 if (s && cv) s.classList.toggle('v3petit', cv.clientHeight < 168 || cv.clientWidth < 300);
 }
-// la poignée : glisser (au doigt ou à la souris), toucher deux fois pour revenir à la taille de départ, flèches du clavier
-(() => {
-const p = $('#v3poignee');
-let g = null,
-raf = 0;
-const poser = () => {
-raf = 0;
-appliquerTaille3();
-taille();
-};
-p.addEventListener('pointerdown', e => {
-e.preventDefault();
-try {
-p.setPointerCapture(e.pointerId);
-} catch (_) {}
-const a = $('#app').getBoundingClientRect(),
-s = $('#scene').getBoundingClientRect();
-g = { id: e.pointerId, pays: paysage3(), a, x: e.clientX, y: e.clientY, h0: s.height, w0: s.width };
-p.classList.add('tire');
-VUE.toucher();
+// étape 6 : la caméra de la vitrine cadre le modèle serré : sa boîte, centrée, remplit la vue avec une marge d'environ 6 %, sous l'angle où
+// on le voit (un modèle long prend la largeur, les autres la hauteur). Il tourne lentement : le cadrage suit l'angle à chaque image (majCam,
+// 06-camera.js). Un modèle qui bouge (le dragon ondule) : la place qu'il prend la plupart du temps (boiteAnimee3). Un pincement ou la
+// molette rapprochent ou éloignent ce cadrage (CADRE3.k), jusqu'au prochain recentrage.
+// CADRE3.on : la vitrine suit ; CADRE3.d : la dernière distance posée ; CADRE3.b : la boîte cadrée, pour les modèles de CADRE3.objs
+const CADRE3 = { on: false, k: 1, d: 0, b: null, objs: null };
+const REMPLI3 = 0.88;
+// la boîte d'un modèle qui bouge (le dragon ondule beaucoup : le bout de sa queue balaie une place deux fois plus haute que lui) : la place
+// qu'il prend la plupart du temps, c'est-à-dire, sur chaque axe, la médiane de ses boîtes à 16 instants de son animation (K.pose, sans
+// toucher au temps de la vue ; par ses sommets, 30 000 au plus). Au plus fort de son mouvement, un bout peut sortir un instant du cadre,
+// comme sur le croquis de Frédéric. null s'il ne bouge pas (sa boîte au repos, vue.boite, est alors la bonne). Gardée sur l'objet
+// fabriqué (il reste dans le cache de 04-etat.js) : revenir sur le modèle ne la recalcule pas.
+function boiteAnimee3(objs) {
+const bouge = o => Object.values((o.userData && o.userData.nodes) || {}).some(g => g.userData.anim && g.userData.anim.length);
+if (!objs.some(bouge)) return null;
+const cle = objs.map(o => o.id + ':' + o.position.x).join();
+if (objs[0].userData.boite3 && objs[0].userData.boite3.cle === cle) return objs[0].userData.boite3.b;
+const M = [];
+let nb = 0;
+for (const o of objs)
+o.traverse(m => {
+const p = m.geometry && m.geometry.attributes && m.geometry.attributes.position;
+if (p && p.count && !m.isInstancedMesh) {
+M.push([m, p.array]);
+nb += p.count;
+}
 });
-p.addEventListener('pointermove', e => {
-if (!g || e.pointerId !== g.id) return;
-e.preventDefault();
-if (g.pays) VUE3.l = borne((g.w0 + e.clientX - g.x) / g.a.width, VUE3.lim.l);
-else VUE3.h = borne((g.h0 + e.clientY - g.y) / g.a.height, VUE3.lim.h);
-if (!raf) raf = requestAnimationFrame(poser);
-});
-const fin = e => {
-if (!g || e.pointerId !== g.id) return;
-g = null;
-p.classList.remove('tire');
-sauverTaille3();
-poser();
-noterEcranBientot();
-};
-p.addEventListener('pointerup', fin);
-p.addEventListener('pointercancel', fin);
-p.addEventListener('dblclick', () => {
-if (paysage3()) VUE3.l = 0;
-else VUE3.h = 0;
-sauverTaille3();
-poser();
-});
-p.addEventListener('keydown', e => {
-const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-if (!k) return;
-e.preventDefault();
-e.stopPropagation();
-const a = $('#app');
-if (paysage3()) VUE3.l = borne(taille3() / a.clientWidth + k * 0.05, VUE3.lim.l);
-else VUE3.h = borne(taille3() / a.clientHeight + k * 0.05, VUE3.lim.h);
-sauverTaille3();
-poser();
-});
-})();
+const pas = Math.max(1, Math.ceil(nb / 30000)) * 3,
+B = [];
+for (let n = 0; n < 16; n++) {
+for (const o of objs) {
+K.pose(o, n * 0.7, 0, 1);
+o.updateMatrixWorld();
+}
+const mn = [1e9, 1e9, 1e9],
+mx = [-1e9, -1e9, -1e9];
+for (const [m, a] of M) {
+const e = m.matrixWorld.elements;
+for (let i = 0; i < a.length; i += pas)
+for (let c = 0; c < 3; c++) {
+const v = e[c] * a[i] + e[4 + c] * a[i + 1] + e[8 + c] * a[i + 2] + e[12 + c];
+if (v < mn[c]) mn[c] = v;
+if (v > mx[c]) mx[c] = v;
+}
+}
+if (mn[0] < mx[0]) B.push([mn, mx]);
+}
+for (const o of objs) {
+K.pose(o, S.t, 0, 1);
+o.updateMatrixWorld();
+}
+const med = L => L.sort((x, y) => x - y)[L.length >> 1],
+b = B.length ? { mn: [0, 1, 2].map(c => med(B.map(q => q[0][c]))), mx: [0, 1, 2].map(c => med(B.map(q => q[1][c]))) } : null;
+objs[0].userData.boite3 = { cle, b };
+return b;
+}
+// le cadrage de la boîte b dans une vue de cette forme (largeur / hauteur), sous l'angle de la vue : { t : le point visé, d : la distance }
+function cadrer3(b, aspect) {
+const az = (vue.az * Math.PI) / 180,
+el = (vue.el * Math.PI) / 180,
+dir = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)],
+dr = [Math.cos(az), 0, -Math.sin(az)],
+up = [dir[1] * dr[2] - dir[2] * dr[1], dir[2] * dr[0] - dir[0] * dr[2], dir[0] * dr[1] - dir[1] * dr[0]],
+tv = Math.tan((cam.fov * Math.PI) / 360),
+th = tv * aspect,
+pt = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+let t = [0, 1, 2].map(a => (b.mn[a] + b.mx[a]) / 2),
+d = distanceBoite(b, vue.az, vue.el, aspect) / 1.08;
+// trois fois : la boîte vue à l'écran est recentrée (la perspective la décale), puis la distance ajustée pour qu'elle remplisse la vue
+for (let n = 0; n < 3; n++) {
+let x0 = 1e9,
+x1 = -1e9,
+y0 = 1e9,
+y1 = -1e9;
+for (let i = 0; i < 8; i++) {
+const q = [0, 1, 2].map(a => ((i >> a) & 1 ? b.mx[a] : b.mn[a]) - t[a]),
+z = Math.max(1e-3, d - pt(q, dir)),
+x = pt(q, dr) / (z * th),
+y = pt(q, up) / (z * tv);
+x0 = Math.min(x0, x);
+x1 = Math.max(x1, x);
+y0 = Math.min(y0, y);
+y1 = Math.max(y1, y);
+}
+const cx = ((x0 + x1) / 2) * d * th,
+cy = ((y0 + y1) / 2) * d * tv;
+t = t.map((v, a) => v + dr[a] * cx + up[a] * cy);
+d *= Math.max(x1 - x0, y1 - y0) / 2 / REMPLI3;
+}
+return { t, d };
+}
+// appelé par recentrerVue (06-camera.js) : la distance de la vitrine (0 : pas sur la vitrine) ; le point visé suit
+function reculVitrine3(aspect) {
+CADRE3.on = false;
+if (!vue.boite || !enVitrine3()) return 0;
+if (CADRE3.objs !== courant) {
+CADRE3.objs = courant;
+CADRE3.b = boiteAnimee3(courant);
+}
+Object.assign(CADRE3, { on: true, k: 1, d: 0 });
+suivreVitrine3(aspect);
+return CADRE3.d;
+}
+// appelé par majCam (06-camera.js), avant chaque image
+function suivreVitrine3(aspect) {
+if (!CADRE3.on) return;
+if (!enVitrine3() || !vue.boite || CADRE3.objs !== courant) return void (CADRE3.on = false);
+const w = cv.clientWidth,
+h = cv.clientHeight;
+if (!aspect && (!w || !h)) return;
+// la distance a changé depuis la dernière image : un pincement ou la molette
+if (CADRE3.d > 0 && Math.abs(vue.d - CADRE3.d) > CADRE3.d * 1e-6) CADRE3.k = Math.max(0.2, Math.min(10, (CADRE3.k * vue.d) / CADRE3.d));
+const c = cadrer3(CADRE3.b || vue.boite, aspect || w / h);
+[vue.tx, vue.ty, vue.tz] = c.t;
+vue.d = CADRE3.d = c.d * CADRE3.k;
+}
 
 // ---------------------------------------------------------------- l'en-tête de l'accueil, ici
 // l'en-tête va dans l'accueil quand il est ouvert, sinon en haut de la page 3D ; le segment allumé suit
@@ -11326,6 +11382,7 @@ remonter3,
 k ? ico(k.ic) : null,
 cree('b', '', k ? k.nom : 'Rien ici'),
 k ? cree('span', 'p3n', String(k.L.length)) : null,
+cree('span', 'p3bprj', '· ' + nomCtx3()),
 nm
 );
 t.id = 'p3remonter';
@@ -11656,13 +11713,15 @@ remplir3();
 garderVisible3();
 }
 }
-// l'état gardé pour un rechargement (12-ecran.js), et relu au démarrage (13-demarrage.js) ; v : la page du volet
+// l'état gardé pour un rechargement (12-ecran.js), et relu au démarrage (13-demarrage.js) ; vo : le volet ouvert ('c' ou 'p', étape 6),
+// v : sa page
 const etat3 = () => ({
 ctx: P3.ctx,
 cat: P3.cat,
 cherche: P3.cherche,
 q: P3.q,
-v: VOLET.page,
+vo: VOLET.modif ? VOLET.modifT : VOLET.vol,
+v: VOLET.modif ? 0 : VOLET.page,
 y: Math.round($('#p3defile').scrollTop)
 });
 // EC : l'écran d'avant un rechargement ; volet1 : arrivé d'une autre île par son volet (la page 1 du volet, en haut)
@@ -11678,6 +11737,7 @@ if (typeof o.ctx === 'string' && ((o.ctx.startsWith('p:') && projetDe(o.ctx.slic
 else P3.ctx = '';
 P3.cherche = !!o.cherche;
 P3.q = String(o.q || '');
+VOLET.vol = o.vo === 'p' ? 'p' : 'c';
 VOLET.page = Math.max(0, +o.v | 0);
 } else {
 o = null;
@@ -13508,14 +13568,19 @@ $('#scretire').addEventListener('click', retirerItem);
 // moitié vide garde sa hauteur : des cases invisibles la remplissent) ; au-delà de 8, les tuiles passent sur une page suivante. Les pages :
 // les catégories (une ou plusieurs ; « ＋ Catégorie » en dernier), puis les projets (« ＋ Nouvelle création », « Tout », les îles, les
 // projets) ; un point par page. Rien sous le volet ne bouge pendant le glissé (plus de hauteur qui change).
+// Étape 6 (commande du 03/12, 23 h 05 ; croquis « Croquis-3D-reduite », « Croquis-volet-projets ») : deux volets séparés, Catégories et
+// Projets ; on passe de l'un à l'autre par l'interrupteur [ Catégories | Projets ], au milieu de la ligne du volet (à la place du titre),
+// les points des pages à gauche (seulement celles du volet ouvert, aucun s'il n'en a qu'une), « Modifier » à droite (sur le volet ouvert).
+// Le glissé de côté ne change que la page du volet ouvert. Toucher un projet repasse sur Catégories. Les deux volets ont la même hauteur
+// (2 rangées) : rien ne bouge dessous quand on bascule. Le volet ouvert et sa page reviennent au rechargement (etat3 : vo, v).
 const RECENT = '@recent';
-// VOLET.page : la page montrée (dans VOLET.pages : { t: 'c' (catégories) ou 'p' (projets), i : son rang }) ; VOLET.modif : le mode
-// « Modifier » (sur les catégories, modifT 'c', ou les projets, 'p' : une seule page, la liste de rangement) ; VOLET.cible : la page vers
-// laquelle il glisse tout seul
-const VOLET = { page: 0, modif: false, modifT: 'c', retour: '', cible: null, pages: [{ t: 'c', i: 0 }, { t: 'p', i: 0 }] };
+// VOLET.vol : le volet ouvert, 'c' (catégories) ou 'p' (projets) ; VOLET.page : sa page montrée (dans VOLET.pages : { t: 'c' ou 'p', i : son
+// rang }) ; VOLET.modif : le mode « Modifier » (sur les catégories, modifT 'c', ou les projets, 'p' : une seule page, la liste de
+// rangement) ; VOLET.cible : la page vers laquelle il glisse tout seul
+const VOLET = { vol: 'c', page: 0, modif: false, modifT: 'c', retour: '', cible: null, pages: [{ t: 'c', i: 0 }] };
 const PAR_PAGE = 8;
-const estPagePrj = i => (VOLET.pages[i] || {}).t === 'p';
-const premierePage = t => Math.max(0, VOLET.pages.findIndex(q => q.t === t));
+// le volet montré est celui des projets (ou sa liste de rangement)
+const voletPrj3 = () => (VOLET.modif ? VOLET.modifT : VOLET.vol) === 'p';
 // une page du volet : une grille de 4 colonnes, remplie jusqu'à 8 cases (des cases invisibles, pour garder 2 rangées)
 function pageVolet3(t, i, tuiles) {
 const pg = cree('div', 'p3page p3grille');
@@ -13634,41 +13699,62 @@ const ILES_VOLET = {
 };
 function remplirVolet3(C, Ct) {
 $('#p3volet').classList.toggle('modif', VOLET.modif);
-const T = tuilesProjets3(),
+// en sortant de « Modifier » : la première page du volet qu'on rangeait
+if (VOLET.retour) {
+VOLET.vol = VOLET.retour;
+VOLET.page = 0;
+VOLET.retour = '';
+}
+const prj = VOLET.vol === 'p',
+T = prj && !VOLET.modif ? tuilesProjets3() : [],
 nb = n => Math.max(1, Math.ceil(n / PAR_PAGE)),
 suite = (t, n) => Array.from({ length: n }, (_, i) => ({ t, i }));
 if (VOLET.modif) VOLET.pages = [{ t: VOLET.modifT, i: 0 }];
-else VOLET.pages = suite('c', nb(C.length + 1)).concat(suite('p', nb(T.length)));
-// en sortant de « Modifier » : la première page de ce qu'on rangeait
-if (VOLET.retour) {
-VOLET.page = premierePage(VOLET.retour);
-VOLET.retour = '';
-}
+else VOLET.pages = prj ? suite('p', nb(T.length)) : suite('c', nb(C.length + 1));
 VOLET.page = Math.max(0, Math.min(VOLET.pages.length - 1, VOLET.page | 0));
 $('#p3tuiles').innerHTML = '';
 $('#p3projets').innerHTML = '';
 if (VOLET.modif && VOLET.modifT === 'c') remplirModifCat3(Ct);
 else if (VOLET.modif) remplirModifPrj3();
-else {
-remplirTuiles3(C);
-remplirProjets3(T);
-}
+else if (prj) remplirProjets3(T);
+else remplirTuiles3(C);
 remplirTeteVolet3();
 placerVolet3();
 }
-// le titre, « Modifier » (ou « Terminé »), les deux points ; « glisse ← projets » quand il y a la place (comme sur le croquis)
+// la ligne du volet (étape 6) : les points des pages à gauche, l'interrupteur [ Catégories | Projets ] au milieu, « Modifier » (ou
+// « Terminé ») à droite
 function remplirTeteVolet3() {
 const h = $('#p3vtete');
 h.innerHTML = '';
-const prj = estPagePrj(VOLET.page),
-t = cree('h2', 'p3vtitre', prj ? 'Projets' : 'Catégories · ' + nomCtx3());
-t.id = 'p3vtitre';
+const prj = voletPrj3();
+// l'interrupteur : deux segments de 32 px visibles (44 touchables), le choix allumé au fond clair
+const bs = cree('div', 'p3bascule');
+bs.id = 'p3bascule';
+bs.setAttribute('role', 'group');
+bs.setAttribute('aria-label', 'Volet');
+for (const [t, nom] of [
+['c', 'Catégories'],
+['p', 'Projets']
+]) {
+const on = (prj ? 'p' : 'c') === t,
+b = btnAcc('p3seg' + (on ? ' actif' : ''), () => basculerVolet3(t));
+b.textContent = nom;
+b.id = t === 'p' ? 'p3vprojets' : 'p3vcats';
+b.dataset.v = t;
+b.setAttribute('aria-pressed', on ? 'true' : 'false');
+// le nom du projet en cours (le titre d'avant), pour la lecture à voix haute
+b.setAttribute('aria-label', t === 'c' ? 'Catégories · ' + nomCtx3() : 'Projets');
+bs.appendChild(b);
+}
 const m = btnAcc('p3modif' + (VOLET.modif ? ' actif' : ''), () => (VOLET.modif ? sortirModif3() : entrerModif3(prj ? 1 : 0)));
 m.textContent = VOLET.modif ? 'Terminé' : 'Modifier';
 m.id = 'p3modifier';
 m.setAttribute('aria-pressed', VOLET.modif ? 'true' : 'false');
 m.setAttribute('aria-label', VOLET.modif ? 'Terminé' : prj ? 'Modifier les tuiles des projets' : 'Modifier les tuiles des catégories');
-// les points (étape 5 : un par page, serrés) : un seul bouton de 44 px de haut ; toucher un point mène à sa page (ailleurs : la suivante)
+h.append(bs, m);
+// les points (étape 5 : un par page, serrés ; étape 6 : seulement ceux du volet ouvert, aucun s'il n'a qu'une page) : un seul bouton de
+// 44 px de haut ; toucher un point mène à sa page (ailleurs : la suivante)
+if (VOLET.pages.length < 2) return;
 const pts = btnAcc('p3points', e => {
 const x = e.target.closest && e.target.closest('.p3point');
 let i = x ? +x.dataset.p : -1;
@@ -13679,12 +13765,8 @@ i = e.clientX ? d.indexOf(Math.min(...d)) : (VOLET.page + 1) % VOLET.pages.lengt
 }
 allerPageVolet3(i);
 });
-const nom = q => {
-const n = VOLET.pages.filter(x => x.t === q.t).length;
-return (q.t === 'p' ? 'Projets' : 'Catégories') + (n > 1 ? ' ' + (q.i + 1) : '');
-};
+const nom = q => (q.t === 'p' ? 'Projets' : 'Catégories') + ' ' + (q.i + 1);
 pts.setAttribute('aria-label', 'Pages du volet : ' + nom(VOLET.pages[VOLET.page]) + ', ' + (VOLET.page + 1) + ' sur ' + VOLET.pages.length);
-pts.disabled = VOLET.pages.length < 2;
 VOLET.pages.forEach((q, i) => {
 const b = cree('span', 'p3point' + (VOLET.page === i ? ' actif' : ''), '');
 b.appendChild(cree('i'));
@@ -13694,9 +13776,18 @@ b.title = nom(q);
 if (VOLET.page === i) b.setAttribute('aria-current', 'true');
 pts.appendChild(b);
 });
-const g = cree('span', 'p3glisse', prj ? 'catégories → glisse' : 'glisse ← projets');
-g.setAttribute('aria-hidden', 'true');
-h.append(t, m, pts, g);
+h.prepend(pts);
+}
+// l'interrupteur : l'autre volet, sur sa première page (en mode « Modifier » : il se termine d'abord) ; rien ne bouge dessous
+function basculerVolet3(t) {
+if (!VOLET.modif && VOLET.vol === t) return;
+VOLET.modif = false;
+VOLET.retour = '';
+VOLET.vol = t;
+VOLET.page = 0;
+VOLET.cible = null;
+rafraichir3();
+allerPageVolet3(0, true);
 }
 // la page 1 : une tuile par catégorie, puis « ＋ Catégorie »
 function remplirTuiles3(C) {
@@ -13832,6 +13923,7 @@ P3.ctx = '';
 P3.C = null;
 fermerRecherche3(true);
 P3.cat = catDuModele3(categories3(), courant3()) || '';
+VOLET.vol = 'c';
 VOLET.page = 0;
 remplir3();
 allerPageVolet3(0, true);
@@ -13844,6 +13936,7 @@ P3.ctx = TOUT;
 P3.C = null;
 fermerRecherche3(true);
 P3.cat = catDuModele3(categories3(), courant3()) || '';
+VOLET.vol = 'c';
 VOLET.page = 0;
 remplir3();
 allerPageVolet3(0, true);
@@ -13864,6 +13957,7 @@ P3.cat = catDuModele3(C, it);
 ouvrirModele(it, { recentrer: true });
 }
 P3.cat = catDuModele3(C, it) || (C.find(k => k.g !== RECENT && k.L.length) || C[0] || { g: '' }).g;
+VOLET.vol = 'c';
 VOLET.page = 0;
 remplir3();
 allerPageVolet3(0, true);
@@ -15866,14 +15960,14 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{taille();if(SC.o
 // .ecran (l'étape 2 du 03/12), .page3 (la page 3D, l'étape 3), pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
 // de l'animation à l'instant t (pour des captures image par image) ; window.VIS.empreinte() : l'empreinte du modèle affiché (dessin/vignettes.js
 // refait la vignette d'un modèle quand elle change) ; window.VIS.serrer() : la vue au plus près de tout le modèle (pour sa vignette).
-window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
+window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},boiteEcran:()=>{majCam();const b=CADRE3.on&&CADRE3.b||vue.boite;if(!b)return null;const az=vue.az*Math.PI/180,el=vue.el*Math.PI/180,dir=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)],dr=[Math.cos(az),0,-Math.sin(az)],up=[dir[1]*dr[2]-dir[2]*dr[1],dir[2]*dr[0]-dir[0]*dr[2],dir[0]*dr[1]-dir[1]*dr[0]],w=cv.clientWidth,h=cv.clientHeight,tv=Math.tan(cam.fov*Math.PI/360),th=tv*w/Math.max(1,h),t=[vue.tx,vue.ty,vue.tz],pt=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<8;i++){const q=[0,1,2].map(a=>((i>>a)&1?b.mx[a]:b.mn[a])-t[a]),z=vue.d-pt(q,dir),x=(pt(q,dr)/(z*th)+1)*w/2,y=(1-pt(q,up)/(z*tv))*h/2;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}return{x:x0,y:y0,w:x1-x0,h:y1-y0,W:w,H:h};},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
 scene:{SC,SCST,entrer:entrerScene,sortir:sortirScene,ajouter:ajouterAScene,courante:sceneCourante,synchroniser,boite:boiteScene,viser:viserSc},
 comparer:{CP,entrer:entrerComparer,sortir:sortirComparer,versions:versionsDecodees,mettre:mettreEtape},
 rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauProjet,basculerProjet,projetDe,supprimerProjet,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},
 modifs:{DATES:DATES_DEPOT,liste:modifications,PL,charger:chargerPlanche},
 // l'étape 7 (12-avancees.js) : les Dernières avancées de l'accueil ; premieres, montrer, remettre : pour dessin/vignettes.js --versions
 avancees:{liste:avancees,PREM:PREMIERES_DEPOT,premieres:premieresVersions,montrer:montrerPremiere,remettre:remettrePremiere},origine:{ORIGINES,parcoursModele,parcoursDe},ordre:ORDRE,ecran:{ECRAN,courant:ecranCourant},vue2:{VUE,FOND,FONDS,allerVue,pleinEcran},
-page3:{P3,VUE3,categories:categories3,suite:suite3,voisin,taille:taille3,appliquer:appliquerTaille3,remplir:remplir3,chercher:ouvrirRecherche3,
+page3:{P3,CADRE3,categories:categories3,suite:suite3,voisin,taille:taille3,appliquer:appliquerTaille3,remplir:remplir3,chercher:ouvrirRecherche3,
 // l'étape 4 (12-page3d.js, 12-volet.js) : la vitrine et l'éditeur, le volet, ses réglages gardés, Récemment, les retouches de ce téléphone
 ED,VITRINE,ouvrirEditeur,fermerEditeur,repere:()=>repere.visible,VOLET,TU,ORDRE,AJOUTS,RET,aller:allerPageVolet3,rafraichir:rafraichir3,
 projet:choisirProjet3,changerCategorie:p=>changerCategorie(entreeDe(parCle(p))),oublier:()=>TOUS.forEach(i=>{delete i.cat0;delete i.catChamp;delete i.catIcone;})},

@@ -20,14 +20,19 @@
 // moitié vide garde sa hauteur : des cases invisibles la remplissent) ; au-delà de 8, les tuiles passent sur une page suivante. Les pages :
 // les catégories (une ou plusieurs ; « ＋ Catégorie » en dernier), puis les projets (« ＋ Nouvelle création », « Tout », les îles, les
 // projets) ; un point par page. Rien sous le volet ne bouge pendant le glissé (plus de hauteur qui change).
+// Étape 6 (commande du 03/12, 23 h 05 ; croquis « Croquis-3D-reduite », « Croquis-volet-projets ») : deux volets séparés, Catégories et
+// Projets ; on passe de l'un à l'autre par l'interrupteur [ Catégories | Projets ], au milieu de la ligne du volet (à la place du titre),
+// les points des pages à gauche (seulement celles du volet ouvert, aucun s'il n'en a qu'une), « Modifier » à droite (sur le volet ouvert).
+// Le glissé de côté ne change que la page du volet ouvert. Toucher un projet repasse sur Catégories. Les deux volets ont la même hauteur
+// (2 rangées) : rien ne bouge dessous quand on bascule. Le volet ouvert et sa page reviennent au rechargement (etat3 : vo, v).
 const RECENT = '@recent';
-// VOLET.page : la page montrée (dans VOLET.pages : { t: 'c' (catégories) ou 'p' (projets), i : son rang }) ; VOLET.modif : le mode
-// « Modifier » (sur les catégories, modifT 'c', ou les projets, 'p' : une seule page, la liste de rangement) ; VOLET.cible : la page vers
-// laquelle il glisse tout seul
-const VOLET = { page: 0, modif: false, modifT: 'c', retour: '', cible: null, pages: [{ t: 'c', i: 0 }, { t: 'p', i: 0 }] };
+// VOLET.vol : le volet ouvert, 'c' (catégories) ou 'p' (projets) ; VOLET.page : sa page montrée (dans VOLET.pages : { t: 'c' ou 'p', i : son
+// rang }) ; VOLET.modif : le mode « Modifier » (sur les catégories, modifT 'c', ou les projets, 'p' : une seule page, la liste de
+// rangement) ; VOLET.cible : la page vers laquelle il glisse tout seul
+const VOLET = { vol: 'c', page: 0, modif: false, modifT: 'c', retour: '', cible: null, pages: [{ t: 'c', i: 0 }] };
 const PAR_PAGE = 8;
-const estPagePrj = i => (VOLET.pages[i] || {}).t === 'p';
-const premierePage = t => Math.max(0, VOLET.pages.findIndex(q => q.t === t));
+// le volet montré est celui des projets (ou sa liste de rangement)
+const voletPrj3 = () => (VOLET.modif ? VOLET.modifT : VOLET.vol) === 'p';
 // une page du volet : une grille de 4 colonnes, remplie jusqu'à 8 cases (des cases invisibles, pour garder 2 rangées)
 function pageVolet3(t, i, tuiles) {
   const pg = cree('div', 'p3page p3grille');
@@ -146,41 +151,62 @@ const ILES_VOLET = {
 };
 function remplirVolet3(C, Ct) {
   $('#p3volet').classList.toggle('modif', VOLET.modif);
-  const T = tuilesProjets3(),
+  // en sortant de « Modifier » : la première page du volet qu'on rangeait
+  if (VOLET.retour) {
+    VOLET.vol = VOLET.retour;
+    VOLET.page = 0;
+    VOLET.retour = '';
+  }
+  const prj = VOLET.vol === 'p',
+    T = prj && !VOLET.modif ? tuilesProjets3() : [],
     nb = n => Math.max(1, Math.ceil(n / PAR_PAGE)),
     suite = (t, n) => Array.from({ length: n }, (_, i) => ({ t, i }));
   if (VOLET.modif) VOLET.pages = [{ t: VOLET.modifT, i: 0 }];
-  else VOLET.pages = suite('c', nb(C.length + 1)).concat(suite('p', nb(T.length)));
-  // en sortant de « Modifier » : la première page de ce qu'on rangeait
-  if (VOLET.retour) {
-    VOLET.page = premierePage(VOLET.retour);
-    VOLET.retour = '';
-  }
+  else VOLET.pages = prj ? suite('p', nb(T.length)) : suite('c', nb(C.length + 1));
   VOLET.page = Math.max(0, Math.min(VOLET.pages.length - 1, VOLET.page | 0));
   $('#p3tuiles').innerHTML = '';
   $('#p3projets').innerHTML = '';
   if (VOLET.modif && VOLET.modifT === 'c') remplirModifCat3(Ct);
   else if (VOLET.modif) remplirModifPrj3();
-  else {
-    remplirTuiles3(C);
-    remplirProjets3(T);
-  }
+  else if (prj) remplirProjets3(T);
+  else remplirTuiles3(C);
   remplirTeteVolet3();
   placerVolet3();
 }
-// le titre, « Modifier » (ou « Terminé »), les deux points ; « glisse ← projets » quand il y a la place (comme sur le croquis)
+// la ligne du volet (étape 6) : les points des pages à gauche, l'interrupteur [ Catégories | Projets ] au milieu, « Modifier » (ou
+// « Terminé ») à droite
 function remplirTeteVolet3() {
   const h = $('#p3vtete');
   h.innerHTML = '';
-  const prj = estPagePrj(VOLET.page),
-    t = cree('h2', 'p3vtitre', prj ? 'Projets' : 'Catégories · ' + nomCtx3());
-  t.id = 'p3vtitre';
+  const prj = voletPrj3();
+  // l'interrupteur : deux segments de 32 px visibles (44 touchables), le choix allumé au fond clair
+  const bs = cree('div', 'p3bascule');
+  bs.id = 'p3bascule';
+  bs.setAttribute('role', 'group');
+  bs.setAttribute('aria-label', 'Volet');
+  for (const [t, nom] of [
+    ['c', 'Catégories'],
+    ['p', 'Projets']
+  ]) {
+    const on = (prj ? 'p' : 'c') === t,
+      b = btnAcc('p3seg' + (on ? ' actif' : ''), () => basculerVolet3(t));
+    b.textContent = nom;
+    b.id = t === 'p' ? 'p3vprojets' : 'p3vcats';
+    b.dataset.v = t;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    // le nom du projet en cours (le titre d'avant), pour la lecture à voix haute
+    b.setAttribute('aria-label', t === 'c' ? 'Catégories · ' + nomCtx3() : 'Projets');
+    bs.appendChild(b);
+  }
   const m = btnAcc('p3modif' + (VOLET.modif ? ' actif' : ''), () => (VOLET.modif ? sortirModif3() : entrerModif3(prj ? 1 : 0)));
   m.textContent = VOLET.modif ? 'Terminé' : 'Modifier';
   m.id = 'p3modifier';
   m.setAttribute('aria-pressed', VOLET.modif ? 'true' : 'false');
   m.setAttribute('aria-label', VOLET.modif ? 'Terminé' : prj ? 'Modifier les tuiles des projets' : 'Modifier les tuiles des catégories');
-  // les points (étape 5 : un par page, serrés) : un seul bouton de 44 px de haut ; toucher un point mène à sa page (ailleurs : la suivante)
+  h.append(bs, m);
+  // les points (étape 5 : un par page, serrés ; étape 6 : seulement ceux du volet ouvert, aucun s'il n'a qu'une page) : un seul bouton de
+  // 44 px de haut ; toucher un point mène à sa page (ailleurs : la suivante)
+  if (VOLET.pages.length < 2) return;
   const pts = btnAcc('p3points', e => {
     const x = e.target.closest && e.target.closest('.p3point');
     let i = x ? +x.dataset.p : -1;
@@ -191,12 +217,8 @@ function remplirTeteVolet3() {
     }
     allerPageVolet3(i);
   });
-  const nom = q => {
-    const n = VOLET.pages.filter(x => x.t === q.t).length;
-    return (q.t === 'p' ? 'Projets' : 'Catégories') + (n > 1 ? ' ' + (q.i + 1) : '');
-  };
+  const nom = q => (q.t === 'p' ? 'Projets' : 'Catégories') + ' ' + (q.i + 1);
   pts.setAttribute('aria-label', 'Pages du volet : ' + nom(VOLET.pages[VOLET.page]) + ', ' + (VOLET.page + 1) + ' sur ' + VOLET.pages.length);
-  pts.disabled = VOLET.pages.length < 2;
   VOLET.pages.forEach((q, i) => {
     const b = cree('span', 'p3point' + (VOLET.page === i ? ' actif' : ''), '');
     b.appendChild(cree('i'));
@@ -206,9 +228,18 @@ function remplirTeteVolet3() {
     if (VOLET.page === i) b.setAttribute('aria-current', 'true');
     pts.appendChild(b);
   });
-  const g = cree('span', 'p3glisse', prj ? 'catégories → glisse' : 'glisse ← projets');
-  g.setAttribute('aria-hidden', 'true');
-  h.append(t, m, pts, g);
+  h.prepend(pts);
+}
+// l'interrupteur : l'autre volet, sur sa première page (en mode « Modifier » : il se termine d'abord) ; rien ne bouge dessous
+function basculerVolet3(t) {
+  if (!VOLET.modif && VOLET.vol === t) return;
+  VOLET.modif = false;
+  VOLET.retour = '';
+  VOLET.vol = t;
+  VOLET.page = 0;
+  VOLET.cible = null;
+  rafraichir3();
+  allerPageVolet3(0, true);
 }
 // la page 1 : une tuile par catégorie, puis « ＋ Catégorie »
 function remplirTuiles3(C) {
@@ -344,6 +375,7 @@ function choisirIle3(p) {
   P3.C = null;
   fermerRecherche3(true);
   P3.cat = catDuModele3(categories3(), courant3()) || '';
+  VOLET.vol = 'c';
   VOLET.page = 0;
   remplir3();
   allerPageVolet3(0, true);
@@ -356,6 +388,7 @@ function choisirTout3() {
   P3.C = null;
   fermerRecherche3(true);
   P3.cat = catDuModele3(categories3(), courant3()) || '';
+  VOLET.vol = 'c';
   VOLET.page = 0;
   remplir3();
   allerPageVolet3(0, true);
@@ -376,6 +409,7 @@ function choisirProjet3(p) {
     ouvrirModele(it, { recentrer: true });
   }
   P3.cat = catDuModele3(C, it) || (C.find(k => k.g !== RECENT && k.L.length) || C[0] || { g: '' }).g;
+  VOLET.vol = 'c';
   VOLET.page = 0;
   remplir3();
   allerPageVolet3(0, true);

@@ -562,7 +562,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 /* ---------------------------------------------------------------- la page 3D (03/12, étape 3 de l'Atelier pro, maquette « Maquette-page-3D-v2 » :
    12-page3d.js). En portrait, de haut en bas : l'en-tête de l'accueil (3D allumé), la vue 3D (petite : --h3d, elle ne défile jamais, ses
    boutons par-dessus, la poignée en bas), la rangée des réglages du modèle (s'il en a), puis les tuiles des catégories, la bande collée et
-   la liste, qui défilent ensemble (#p3defile). En paysage : la vue à gauche (--w3d), le reste à droite ; la poignée sur le bord de la vue.
+   la liste, qui défilent ensemble (#p3defile). En paysage : la vue à gauche (--w3d), le reste à droite ; sans poignée (étape 6).
    Retoucher, une scène, Comparer : la vue et leurs barres, comme avant. Plein écran : la vue seule. Tout ce qui se touche fait 44 px. */
 #app{background:var(--a-bg);grid-template-rows:auto var(--h3d,190px) auto minmax(0,1fr)}
 #app>#ahaut{grid-row:1;grid-column:1/-1;z-index:5;color:var(--a-tx);font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -612,10 +612,6 @@ body:is([data-fond=blanc],[data-fond=ciel]) #v3titre{right:auto;max-width:calc(1
 #scene.v3petit #v3titre{top:8px}
 #scene.v3petit #v3g{left:calc(64px + env(safe-area-inset-left))}
 #scene.v3petit #v3d{right:64px}
-/* la poignée : en bas au milieu de la vue (glisser vers le bas agrandit) */
-#v3poignee{grid-row:2;grid-column:1;align-self:end;justify-self:center;z-index:4;display:flex;align-items:flex-end;justify-content:center;width:72px;height:44px;padding-bottom:7px;touch-action:none;cursor:ns-resize;-webkit-user-select:none;user-select:none;outline:none}
-#v3poignee i{display:block;width:36px;height:5px;border-radius:3px;background:rgba(231,233,236,.5);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:background .15s}
-#v3poignee.tire i,#v3poignee:focus-visible i{background:var(--a-ac)}
 /* l'aide du tout premier lancement : au milieu de la vue */
 #app #aide{top:auto;bottom:62px}
 /* la page 3D seulement : la colonne de boutons d'avant et sa croix de plein écran n'y sont plus */
@@ -623,7 +619,7 @@ body:not(.retouche,.scenes,.comparer) :is(#rail,#rpop,#rplein){display:none}
 /* Retoucher, une scène, Comparer : la vue entre leurs deux barres, comme avant */
 body:is(.retouche,.scenes,.comparer) #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
 body:is(.retouche,.scenes,.comparer) #scene{grid-row:2;grid-column:1}
-body:is(.retouche,.scenes,.comparer) :is(#p3,#v3,#v3poignee){display:none}
+body:is(.retouche,.scenes,.comparer) :is(#p3,#v3){display:none}
 /* ---------------------------------------------------------------- la vitrine et l'éditeur (étape 4, 03/12 : 12-page3d.js)
    La vitrine (la page 3D) : le titre, les flèches rondes, « Ouvrir » ; pas de Photo, ⋯, Recentrer, Pause, ni de rangée de réglages.
    L'éditeur (body.editeur, « Ouvrir ») : la vue prend l'écran, « ‹ Terminé » et le titre en haut, tous les outils sur la vue, la rangée
@@ -634,7 +630,7 @@ body:not(.editeur,.retouche,.scenes,.comparer) :is(#v3g,#v3d,#bas){display:none}
 #v3 #v3ouvrir .ico{width:18px;height:18px;color:#8ea4ff}
 #scene.v3petit #v3ouvrir{right:64px}
 body.editeur:not(.retouche,.scenes,.comparer) #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
-body.editeur:not(.retouche,.scenes,.comparer) :is(#app>#ahaut,#p3,#v3poignee,#v3titre,#v3ouvrir){display:none}
+body.editeur:not(.retouche,.scenes,.comparer) :is(#app>#ahaut,#p3,#v3titre,#v3ouvrir){display:none}
 body.editeur:not(.retouche,.scenes,.comparer) #v3ed{display:flex;grid-row:1;grid-column:1}
 body.editeur:not(.retouche,.scenes,.comparer) #scene{grid-row:2;grid-column:1}
 body.editeur:not(.retouche,.scenes,.comparer) #bas{grid-row:3;grid-column:1;padding-left:calc(12px + env(safe-area-inset-left))}
@@ -659,16 +655,24 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 #v3outils button:disabled{opacity:.45}
 /* ---------------------------------------------------------------- le volet (étape 4 : 12-volet.js) : deux pages côte à côte qu'on fait
    glisser de côté (défilement natif, aimanté), d'un bord de l'écran à l'autre ; au-dessus, le titre, « Modifier », les deux points */
-#p3vtete{display:flex;align-items:center;gap:2px;min-height:44px;margin:-6px 0 4px}
-#p3vtitre{order:1;flex:1;min-width:0;margin:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--a-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#p3 .p3glisse{order:2;flex:none;font-size:12px;color:var(--a-tx3);white-space:nowrap}
-#p3 .p3points{order:3;flex:none;display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 6px}
+/* étape 6 : la ligne du volet, en trois colonnes : les points à gauche, l'interrupteur [ Catégories | Projets ] au milieu de la ligne,
+   « Modifier » à droite */
+#p3vtete{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;min-height:44px;margin:-6px 0 4px}
+#p3 .p3bascule{grid-column:2;grid-row:1;position:relative;display:flex;height:44px;padding:0 3px}
+#p3 .p3bascule::before{content:'';position:absolute;inset:4px 0;border:1px solid var(--a-bd);border-radius:11px;background:var(--a-s1)}
+#p3 .p3seg{position:relative;z-index:1;height:44px;min-width:44px;padding:0 13px;font-size:14px;font-weight:550;color:var(--a-tx2);white-space:nowrap}
+#p3 .p3seg::before{content:'';position:absolute;z-index:-1;inset:6px 0;border-radius:8px;border:1px solid transparent}
+#p3 .p3seg.actif{color:var(--a-tx);font-weight:600}
+#p3 .p3seg.actif::before{background:var(--a-s3);border-color:#353c48}
+#p3 .p3seg:focus-visible{outline:none}
+#p3 .p3seg:focus-visible::before{border-color:var(--a-ac)}
+#p3 .p3points{grid-column:1;grid-row:1;justify-self:start;flex:none;display:flex;align-items:center;justify-content:flex-start;min-width:44px;height:44px;padding:0 6px 0 0}
 #p3 .p3point{width:15px;height:44px;display:flex;align-items:center;justify-content:center}
 #p3 .p3point.actif{width:28px}
 #p3 .p3point i{display:block;width:7px;height:7px;border-radius:4px;background:#3d4452;transition:width .2s,background .2s}
 #p3 .p3point.actif i{width:20px;background:var(--a-ac)}
 #p3 .p3points:disabled{opacity:.35}
-#p3 .p3modif{order:4;flex:none;padding:0 4px 0 10px;color:var(--a-ac);font-size:14px;font-weight:600}
+#p3 .p3modif{grid-column:3;grid-row:1;justify-self:end;flex:none;min-height:44px;padding:0 0 0 10px;color:var(--a-ac);font-size:14px;font-weight:600}
 #p3 .p3modif.actif{font-weight:700}
 #p3pages{display:flex;align-items:flex-start;margin:0 calc(-16px - env(safe-area-inset-right)) 0 -16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 #p3pages::-webkit-scrollbar{display:none}
@@ -725,6 +729,8 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 #p3 .p3titre .ico{width:18px;height:18px;color:var(--a-ac)}
 #p3 .p3titre b{min-width:0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--a-tx)}
 #p3 .p3titre .p3n{font-size:12.5px;color:var(--a-tx3);font-variant-numeric:tabular-nums}
+/* étape 6 : le nom du projet en cours, dans la bande (le titre du volet n'est plus là) */
+#p3 .p3titre .p3bprj{flex:0 1000 auto;min-width:0;margin-left:-3px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--a-tx3)}
 #p3 .p3btn{flex:none;width:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
 #p3 .p3btn .ico{width:20px;height:20px}
 #p3bande.cherche{padding-left:16px}
@@ -754,7 +760,7 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 /* les vignettes sans image : l'icône au trait de la catégorie (11-ranger.js) */
 .vigw .avigic{position:absolute;inset:0;margin:auto;width:40%;height:40%;color:#6b7280}
 #scitems button .ico{display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px}
-/* en paysage : l'en-tête en haut, la vue à gauche (--w3d), la poignée sur son bord droit, les réglages, tuiles et liste à droite */
+/* en paysage : l'en-tête en haut, la vue à gauche (--w3d : 40 % de la largeur, étape 6), les réglages, tuiles et liste à droite */
 @media (orientation:landscape){
   #app{grid-template-columns:var(--w3d,50vw) 20px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
   #scene{grid-column:1;grid-row:3}
@@ -766,16 +772,14 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
   #p3bande{margin-left:-8px;padding-left:2px}
   #p3 .alignes:not(.grille) .alig{margin-left:-8px;padding-left:8px}
   #p3 .alignes:not(.grille) .alig::after{left:8px}
-  /* la poignée : la bande de 20 px entre la vue et la liste, et 24 px sur le bord de la vue (44 px en tout) */
-  #v3poignee{grid-column:2;grid-row:3;align-self:stretch;justify-self:stretch;width:auto;height:auto;margin:0 0 0 -24px;padding:0 0 0 24px;align-items:center;cursor:ew-resize}
-  #v3poignee i{width:5px;height:40px}
-  #suiv{right:28px}
+  #suiv{right:12px}
   #v3d{right:28px}
   #v3 .v3rang{bottom:calc(10px + env(safe-area-inset-bottom))}
   #scene.v3petit #v3d{right:80px}
   #app #aide{bottom:calc(62px + env(safe-area-inset-bottom))}
-  #v3 #v3ouvrir{right:28px;bottom:calc(10px + env(safe-area-inset-bottom))}
-  #scene.v3petit #v3ouvrir{right:80px}
+  /* étape 6 : « Ouvrir » en haut à droite de la vitrine (36 px visibles, 44 touchables), comme en portrait */
+  #v3 #v3ouvrir{top:6px;right:8px;bottom:auto;height:44px;border:4px solid transparent;background-clip:padding-box;box-shadow:none}
+  #scene.v3petit #v3ouvrir{right:8px}
   /* l'éditeur en paysage : « ‹ Terminé » et le titre en haut, les trois outils à droite de la même barre ; la vue ; la rangée des réglages */
   body.editeur:not(.retouche,.scenes,.comparer) #app{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto}
   body.editeur:not(.retouche,.scenes,.comparer) #v3ed{grid-column:1;grid-row:1}
@@ -844,7 +848,6 @@ body.editeur:not(.retouche,.scenes,.comparer) :is(#suiv,#v3d){right:calc(12px + 
 #p3{container-type:inline-size}
 @container (max-width:380px){#p3 :is(.p3tuile,.p3case) b{font-size:12px}}
 /* « glisse ← projets » (comme sur le croquis) quand le volet a la place */
-@container (max-width:459px){#p3 .p3glisse{display:none}}
 #p3 #p3chercher:focus-visible{outline:none}
 #mmcorps .statuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #mmcorps .statuts span{grid-column:1/-1;width:auto;margin:6px 2px 0;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
@@ -870,11 +873,12 @@ body.v3colle #p3defile::before{display:none}
 body.v3colle #p3volet{margin-top:12px}
 body.v3colle #scene{position:sticky;top:0;z-index:3;height:var(--h3d,130px);margin:0 calc(-16px - env(safe-area-inset-right)) 0 -16px}
 body.v3colle #p3bande{top:var(--h3d,130px)}
-body.v3colle #v3poignee{position:absolute;left:50%;bottom:0;margin-left:-36px}
 body.v3colle #prec{left:calc(6px + env(safe-area-inset-left))}
 body.v3colle #suiv{right:calc(6px + env(safe-area-inset-right))}
-/* « Ouvrir » : 34 px visibles (44 touchables), à gauche de la flèche ▶, sans toucher la poignée */
-body.v3colle #v3 #v3ouvrir{right:calc(52px + env(safe-area-inset-right));bottom:4px;height:44px;border-width:5px 2px;border-color:transparent;background-clip:padding-box;padding:0 12px 0 10px;box-shadow:none}
+/* étape 6 (croquis « Croquis-3D-reduite ») : la vitrine fait 120 px, sans poignée, rien dans son bas ; « Ouvrir » en haut à droite (36 px
+   visibles, 44 touchables) ; ▶ un peu plus bas que ◀, juste sous « Ouvrir », sans le toucher */
+body.v3colle #v3 #v3ouvrir{top:2px;right:calc(6px + env(safe-area-inset-right));bottom:auto;height:44px;border:4px solid transparent;background-clip:padding-box;padding:0 14px 0 12px;box-shadow:none}
+body.v3colle #suiv{top:48px;margin-top:0}
 /* le nom du modèle affiché dans la bande collée (quand sa ligne n'est pas à l'écran) */
 #p3 .p3bnom{margin-left:auto;min-width:0;padding-left:10px;font-size:13.5px;font-weight:550;letter-spacing:0;color:#8ea4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #p3 .p3bnom[hidden]{display:none}

@@ -13,6 +13,10 @@
 //   (au-delà : la page suivante ; un point par page) ; la liste ne bouge pas d'un pixel pendant le glissé ; « ＋ Nouveau modèle » : le nom
 //   obligatoire, un monde vierge (Retoucher, un cube, gardé au rechargement), une photo et un dessin de Planche (des fiches en attente),
 //   une fiche remplacée par le modèle qui porte son code (« fiche ») ;
+// - étape 6 : l'interrupteur [ Catégories | Projets ] au milieu de la ligne du volet (à la place du titre), les points à gauche,
+//   « Modifier » à droite ; deux volets séparés : le glissé ne change que la page du volet ouvert ; le bouton change de volet, sans que
+//   rien ne bouge dessous (0 px) ; toucher un projet ramène sur Catégories ; « Modifier » agit sur le volet ouvert ; le volet ouvert et sa
+//   page reviennent au rechargement ;
 // - 44 px partout, rien qui dépasse, aucune erreur.
 // Appelé par dessin/test.js (SEUL=volet), qui compte les OK et les ratés.
 const { devices } = require('playwright');
@@ -97,24 +101,26 @@ module.exports = async function testVolet(chromium, args, note) {
         const V = window.VIS.page3,
           d = document.querySelector('#p3pages');
         return {
+          vol: V.VOLET.vol,
           page: V.VOLET.page,
           u: Math.round((d.scrollLeft / d.clientWidth) * 100) / 100,
-          titre: document.querySelector('#p3vtitre').textContent,
-          point: (document.querySelector('.p3point.actif') || {}).dataset.p,
+          titre: document.querySelector('#p3bascule .p3seg.actif').getAttribute('aria-label'),
+          point: ((document.querySelector('.p3point.actif') || {}).dataset || {}).p,
           y: Math.round(document.querySelector('#p3defile').scrollTop)
         };
       });
 
-    // étape 5 : les pages du volet (catégories puis projets), et aller sur une page par son point
+    // étape 6 : les pages du volet ouvert ; l'interrupteur mène aux projets ou aux catégories
     const pagesV = () => ev(() => window.VIS.page3.VOLET.pages.map(q => q.t));
-    const pageProjets = async () => (await pagesV()).indexOf('p');
-    const versProjets = async () => tape('.p3point[data-p="' + (await pageProjets()) + '"]', 900);
+    const versProjets = () => tape('#p3vprojets', 600);
+    const versCats = () => tape('#p3vcats', 600);
+    const nbPoints = () => ev(() => document.querySelectorAll('.p3points .p3point').length);
     // la première ligne de la liste et la bande : leur place (rien ne doit bouger pendant un glissé du volet)
     const placeListe = () =>
       ev(() => {
         const l = document.querySelector('#p3lignes .alig'),
           b = document.querySelector('#p3bande');
-        return [l ? l.getBoundingClientRect().top : -1, b.getBoundingClientRect().top].map(x => Math.round(x * 10) / 10);
+        return [l ? l.getBoundingClientRect().top : -1, b.getBoundingClientRect().top];
       });
     // un glissé du volet, mesuré au milieu du geste
     const glisse = async (x0, y0, x1, y1, n = 12) => {
@@ -150,7 +156,7 @@ module.exports = async function testVolet(chromium, args, note) {
       const T = [...document.querySelectorAll('#p3tuiles .p3tuile[data-g]')];
       return {
         ctx: V.P3.ctx,
-        titre: document.querySelector('#p3vtitre').textContent,
+        titre: document.querySelector('#p3bascule .p3seg.actif').getAttribute('aria-label'),
         lots: window.VIS.tout.LOT.etat,
         brut,
         tuiles: T.map(t => [t.querySelector('b').textContent, +t.querySelector('.p3n').textContent]),
@@ -179,8 +185,9 @@ module.exports = async function testVolet(chromium, args, note) {
       JSON.stringify({ tuiles: tout.tuiles, nb: tout.nb, iles: tout.iles })
     );
     // le volet : chaque page a 2 rangées de 4 (des cases invisibles complètent) ; « ＋ Catégorie » au bout de la dernière page des
-    // catégories, « ＋ Nouvelle création » puis « Tout » en tête des projets ; un point par page
-    const pgs = await ev(() =>
+    // catégories, « ＋ Nouvelle création » puis « Tout » en tête des projets ; un point par page (étape 6 : du volet ouvert)
+    const pagesDuVolet = () =>
+      ev(() =>
       [...document.querySelectorAll('#p3pages .p3page[data-t]')].map(pg => {
         const r = pg.getBoundingClientRect(),
           T = [...pg.children];
@@ -193,26 +200,83 @@ module.exports = async function testVolet(chromium, args, note) {
           tuile: T[0] && Math.round(T[0].getBoundingClientRect().height)
         };
       })
-    );
-    const points = await ev(() => document.querySelectorAll('.p3points .p3point').length);
-    const pc = pgs.filter(q => q.t === 'c'),
-      pp = pgs.filter(q => q.t === 'p');
+      );
+    await ev(() => (document.querySelector('#p3defile').scrollTop = 0));
+    const pc = await pagesDuVolet(),
+      pointsC = await nbPoints(),
+      lC = await placeListe(),
+      teteC = await boite('#p3vtete');
+    await versProjets();
+    const pp = await pagesDuVolet(),
+      pointsP = await nbPoints(),
+      lP = await placeListe(),
+      etatP = await page();
+    const pgs = pc.concat(pp);
     verifie(
-      'le volet : 2 rangées de 4 sur chaque page, toutes de la même hauteur ; au-delà, une page de plus ; un point par page',
-      pgs.length >= 3 &&
+      'le volet : 2 rangées de 4 sur chaque page, toutes de la même hauteur ; au-delà, une page de plus ; un point par page du volet ouvert (aucun s’il n’en a qu’une)',
+      pc.length >= 2 &&
+        pc.every(q => q.t === 'c') &&
+        pp.length >= 1 &&
+        pp.every(q => q.t === 'p') &&
         pgs.every(q => q.n === 8 && q.rangs === 2 && q.h === pgs[0].h && q.tuile === pgs[0].tuile) &&
         pc.length === Math.ceil((tout.tuiles.length + 1) / 8) &&
-        points === pgs.length &&
+        pointsC === pc.length &&
+        pointsP === (pp.length > 1 ? pp.length : 0) &&
         pc[pc.length - 1].vus[pc[pc.length - 1].vus.length - 1] === 'p3ajoutcat' &&
         pp[0].vus.slice(0, 2).join() === 'p3nouvelle,tout',
-      JSON.stringify({ pgs, points })
+      JSON.stringify({ pgs, pointsC, pointsP })
     );
-    // la tuile « Tout » : le nombre des trois îles, juste après « ＋ Nouvelle création » ; allumée
+    // étape 6 : l'interrupteur, à la place du titre, au milieu de la ligne ; il bascule ; rien ne bouge dessous (0 px)
+    const bascule = await ev(() => {
+      const b = document.querySelector('#p3bascule'),
+        r = b.getBoundingClientRect(),
+        t = document.querySelector('#p3vtete').getBoundingClientRect(),
+        segs = [...b.querySelectorAll('.p3seg')].map(x => {
+          const q = x.getBoundingClientRect(),
+            av = getComputedStyle(x, '::before');
+          return { nom: x.textContent, on: x.classList.contains('actif'), h: q.height, w: q.width, vis: q.height - parseFloat(av.top) - parseFloat(av.bottom), fond: av.backgroundColor };
+        }),
+        m = document.querySelector('#p3modifier').getBoundingClientRect();
+      return { milieu: r.left + r.width / 2 - (t.left + t.width / 2), segs, titre: !!document.querySelector('#p3vtitre'), modif: m.right - t.right };
+    });
+    verifie(
+      'étape 6 : [ Catégories | Projets ] à la place du titre, au milieu de la ligne ; segments de 32 px (44 touchables), le choix allumé au fond clair ; « Modifier » à droite',
+      !bascule.titre &&
+        Math.abs(bascule.milieu) <= 1 &&
+        bascule.segs.map(x => x.nom).join() === 'Catégories,Projets' &&
+        bascule.segs.every(x => x.h >= 44 && x.w >= 44 && Math.abs(x.vis - 32) <= 0.5) &&
+        bascule.segs[1].on &&
+        !bascule.segs[0].on &&
+        bascule.segs[1].fond !== bascule.segs[0].fond &&
+        Math.abs(bascule.modif) <= 1,
+      JSON.stringify(bascule)
+    );
+    verifie(
+      'étape 6 : « Projets » ouvre le volet des projets (sa première page) ; la liste dessous ne bouge pas (0 px d’écart)',
+      etatP.vol === 'p' && etatP.page === 0 && etatP.u === 0 && /^Projets$/.test(etatP.titre) && Math.abs(lP[0] - lC[0]) < 0.01 && Math.abs(lP[1] - lC[1]) < 0.01,
+      JSON.stringify({ lC, lP, etatP })
+    );
+    await versCats();
+    const lC2 = await placeListe(),
+      etatC = await page();
+    verifie(
+      'étape 6 : « Catégories » revient au volet des catégories (sa première page, les points à gauche) ; 0 px d’écart',
+      etatC.vol === 'c' &&
+        etatC.page === 0 &&
+        etatC.point === '0' &&
+        /^Catégories · Tout$/.test(etatC.titre) &&
+        Math.abs(lC2[0] - lC[0]) < 0.01 &&
+        Math.abs((await boite('.p3points')).x - teteC.x) <= 1,
+      JSON.stringify({ lC, lC2, etatC })
+    );
+    // la tuile « Tout » (volet des projets) : le nombre des trois îles, juste après « ＋ Nouvelle création » ; allumée
+    await versProjets();
     const tTout = await ev(() => {
       const t = document.querySelector('#p3tout');
       return t && { n: +t.querySelector('.p3n').textContent, on: t.classList.contains('actif'), b: t.querySelector('b').textContent };
     });
     verifie('la tuile « Tout » : allumée, avec le nombre de modèles des trois îles', tTout && tTout.on && tTout.b === 'Tout' && tTout.n === tout.nb, JSON.stringify(tTout));
+    await versCats();
     // la liste ne bouge pas d'un pixel avant, pendant et après un glissé du volet
     if (plein) {
       await ev(() => (document.querySelector('#p3defile').scrollTop = 0));
@@ -226,7 +290,7 @@ module.exports = async function testVolet(chromium, args, note) {
       const l3 = await placeListe();
       verifie(
         'pendant un glissé du volet : la première ligne de la liste et la bande ne bougent pas (0 px), avant, pendant et après',
-        pg1.page === 1 && pg1.u === 1 && l0[0] > 0 && [l1, l2, l3].every(l => l && l[0] === l0[0] && l[1] === l0[1]),
+        pg1.vol === 'c' && pg1.page === 1 && pg1.u === 1 && l0[0] > 0 && [l1, l2, l3].every(l => l && l[0] === l0[0] && l[1] === l0[1]),
         JSON.stringify({ l0, l1, l2, l3, pg1 })
       );
       // un modèle d'une autre île dans la vitrine (sa ligne touchée) ; l'adresse le garde
@@ -273,7 +337,7 @@ module.exports = async function testVolet(chromium, args, note) {
         T = [...document.querySelectorAll('#p3tuiles .p3tuile')];
       const cre = C.find(k => k.g === 'Créatures');
       return {
-        titre: document.querySelector('#p3vtitre').textContent,
+        titre: document.querySelector('#p3bascule .p3seg.actif').getAttribute('aria-label'),
         tuiles: T.map(t => t.dataset.g || t.id),
         g: C.map(k => k.g),
         noms: C.map(k => k.nom),
@@ -354,52 +418,68 @@ module.exports = async function testVolet(chromium, args, note) {
     await ev(() => window.VIS.afficher('hero.braise', { recentrer: true }));
     await tape('.p3tuile[data-g="Héros"]', 300);
 
-    // ---------------------------------------------------------------- glisser au doigt vers la page 2, et revenir
+    // ---------------------------------------------------------------- étape 6 : glisser ne change que la page du volet ouvert
     await ev(() => (document.querySelector('#p3defile').scrollTop = 0));
     const pv = await boite('#p3pages');
     const yG = pv.y + Math.min(60, pv.h / 2);
     const avant = await page();
-    const PP = await pageProjets();
+    const nC = (await pagesV()).length;
     await doigt(pv.x + pv.w * 0.85, yG, pv.x + pv.w * 0.15, yG + 4);
     const apres = await page();
     verifie(
-      'glisser vers la gauche : la page suivante (les catégories qui débordent, puis « Projets »), les points suivent, la liste ne défile pas',
-      avant.page === 0 && apres.page === 1 && apres.u === 1 && (PP === 1 ? /^Projets$/i : /^Catégories/i).test(apres.titre) && apres.point === '1' && apres.y === avant.y,
-      JSON.stringify({ avant, apres, PP })
+      'glisser vers la gauche : la page suivante des catégories, les points suivent, la liste ne défile pas',
+      avant.vol === 'c' &&
+        avant.page === 0 &&
+        apres.vol === 'c' &&
+        (nC > 1 ? apres.page === 1 && apres.u === 1 && apres.point === '1' : apres.page === 0 && apres.u === 0) &&
+        /^Catégories/i.test(apres.titre) &&
+        apres.y === avant.y,
+      JSON.stringify({ avant, apres, nC })
+    );
+    // au bout des catégories, glisser encore ne mène jamais aux projets
+    for (let i = 0; i < nC; i++) await doigt(pv.x + pv.w * 0.85, yG, pv.x + pv.w * 0.15, yG + 4);
+    const bout = await page();
+    verifie(
+      'étape 6 : au bout des catégories, glisser ne mène pas aux projets (on change de volet par le bouton)',
+      bout.vol === 'c' && bout.page === nC - 1 && bout.u === nC - 1 && (await ev(() => !document.querySelector('#p3projets .p3tuile'))),
+      JSON.stringify({ bout, nC })
     );
     await versProjets();
     const prj = await ev(() => [...document.querySelectorAll('#p3projets .p3tuile')].map(t => t.dataset.p || t.id));
     verifie(
-      'la page des projets : « ＋ Nouvelle création » d’abord, puis « Tout » et les trois îles (Île céleste allumée)',
+      'le volet des projets : « ＋ Nouvelle création » d’abord, puis « Tout » et les trois îles (Île céleste allumée) ; pas de catégories',
       prj[0] === 'p3nouvelle' &&
         prj.slice(1, 5).join() === 'tout,index.html,ile.html,toit.html' &&
         /^Projets$/i.test((await page()).titre) &&
-        (await ev(() => document.querySelector('.p3prj[data-p="index.html"]').classList.contains('actif'))),
+        (await ev(() => document.querySelector('.p3prj[data-p="index.html"]').classList.contains('actif') && !document.querySelector('#p3tuiles .p3tuile'))),
       JSON.stringify(prj)
     );
     m = await mesure('#p3 button');
-    verifie('page 2 : 44 px au moins, rien ne dépasse', !m.petits.length && !m.dehors.length, JSON.stringify(m));
+    verifie('le volet des projets : 44 px au moins, rien ne dépasse', !m.petits.length && !m.dehors.length, JSON.stringify(m));
     const pv2 = await boite('#p3pages');
     // un doigt qui monte sur le volet fait défiler la liste, pas le volet
     const y0 = (await page()).y;
     await doigt(pv2.x + pv2.w / 2, pv2.y + pv2.h - 10, pv2.x + pv2.w / 2 + 3, pv2.y + pv2.h - 130);
     const haut = await page();
-    verifie('un doigt qui monte sur le volet fait défiler la liste, pas le volet', haut.page === PP && haut.u === PP && haut.y > y0, JSON.stringify({ y0, haut }));
+    verifie('un doigt qui monte sur le volet fait défiler la liste, pas le volet', haut.vol === 'p' && haut.page === 0 && haut.u === 0 && haut.y > y0, JSON.stringify({ y0, haut }));
     await ev(() => (document.querySelector('#p3defile').scrollTop = 0));
     await p.waitForTimeout(200);
     const pv3 = await boite('#p3pages');
     await doigt(pv3.x + pv3.w * 0.15, pv3.y + 40, pv3.x + pv3.w * 0.85, pv3.y + 44);
     const retour = await page();
     verifie(
-      'glisser vers la droite : retour à la page d’avant (les catégories)',
-      retour.page === PP - 1 && retour.u === PP - 1 && retour.point === String(PP - 1) && /^Catégories/i.test(retour.titre),
+      'étape 6 : glisser vers la droite sur les projets ne ramène pas aux catégories',
+      retour.vol === 'p' && retour.page === 0 && retour.u === 0 && /^Projets$/i.test(retour.titre),
       JSON.stringify(retour)
     );
-    // toucher un point mène à sa page
-    await versProjets();
-    const parPoint = await page();
-    await tape('.p3point[data-p="0"]', 900);
-    verifie('toucher un point mène à sa page', parPoint.page === PP && parPoint.u === PP && (await page()).u === 0, JSON.stringify(parPoint));
+    // toucher un point mène à sa page ; « Catégories » revient sur la première
+    await versCats();
+    if (nC > 1) {
+      await tape('.p3point[data-p="1"]', 900);
+      const parPoint = await page();
+      await tape('.p3point[data-p="0"]', 900);
+      verifie('toucher un point mène à sa page', parPoint.vol === 'c' && parPoint.page === 1 && parPoint.u === 1 && (await page()).u === 0, JSON.stringify(parPoint));
+    }
 
     // ---------------------------------------------------------------- un projet : ses catégories ; puis cette île
     const pid = await ev(() => {
@@ -413,14 +493,16 @@ module.exports = async function testVolet(chromium, args, note) {
     await tape('.p3prj[data-p="p:' + pid + '"]', 900);
     const dansPrj = await ev(() => ({
       ctx: window.VIS.page3.P3.ctx,
+      vol: window.VIS.page3.VOLET.vol,
       page: window.VIS.page3.VOLET.page,
-      titre: document.querySelector('#p3vtitre').textContent,
+      titre: document.querySelector('#p3bascule .p3seg.actif').getAttribute('aria-label'),
       g: window.VIS.page3.categories().map(k => k.g),
       it: window.VIS.etat.it.id
     }));
     verifie(
-      'toucher un projet : la page 1 sur ses catégories (Décor, Héros, l’autre île) ; la vitrine sur un de ses modèles',
+      'toucher un projet : retour sur « Catégories », ses catégories (Décor, Héros, l’autre île) ; la vitrine sur un de ses modèles',
       dansPrj.ctx === 'p:' + pid &&
+        dansPrj.vol === 'c' &&
         dansPrj.page === 0 &&
         /^Catégories · Forêt$/i.test(dansPrj.titre) &&
         ['Décor', 'Héros', 'Dernier Toit'].every(g => dansPrj.g.some(x => x.includes(g))) &&
@@ -429,7 +511,7 @@ module.exports = async function testVolet(chromium, args, note) {
     );
     await versProjets();
     await tape('.p3prj[data-p="index.html"]', 900);
-    verifie('toucher cette île : retour à ses catégories', (await ev(() => window.VIS.page3.P3.ctx)) === '' && (await page()).page === 0);
+    verifie('toucher cette île : retour à ses catégories', (await ev(() => window.VIS.page3.P3.ctx)) === '' && (await page()).page === 0 && (await page()).vol === 'c');
 
     // ---------------------------------------------------------------- Nouvelle création : le nom obligatoire, puis les trois façons
     const nbP = () => ev(() => window.VIS.rangement.RG.projets.length);
@@ -817,8 +899,44 @@ module.exports = async function testVolet(chromium, args, note) {
     if (paysage) {
       const cv = await boite('#cv'),
         vl = await boite('#p3volet');
-      verifie('en paysage : la vitrine à gauche (45 % de la largeur), le volet à droite', cv.x === 0 && Math.abs(cv.w - p.viewportSize().width * 0.45) <= 3 && vl.x >= cv.d, JSON.stringify({ cv, vl }));
+      verifie('en paysage : la vitrine à gauche (40 % de la largeur), le volet à droite', cv.x === 0 && Math.abs(cv.w - p.viewportSize().width * 0.4) <= 3 && vl.x >= cv.d, JSON.stringify({ cv, vl }));
     }
+
+    // ---------------------------------------------------------------- étape 6 : « Modifier » agit sur le volet ouvert ; le volet ouvert et sa
+    // page reviennent au rechargement
+    await ev(() => (document.querySelector('#p3defile').scrollTop = 0));
+    await versProjets();
+    await tape('#p3modifier', 500);
+    const modP = await ev(() => ({
+      modif: window.VIS.page3.VOLET.modif,
+      t: window.VIS.page3.VOLET.modifT,
+      lignes: document.querySelectorAll('#p3projets .aorg').length,
+      cats: document.querySelectorAll('#p3tuiles .aorg').length,
+      bouton: document.querySelector('#p3modifier').textContent
+    }));
+    await tape('#p3modifier', 500);
+    const finP = await page();
+    verifie(
+      'étape 6 : « Modifier » sur le volet des projets range les projets ; « Terminé » revient au même volet',
+      modP.modif && modP.t === 'p' && modP.lignes >= 3 && !modP.cats && modP.bouton === 'Terminé' && finP.vol === 'p' && finP.page === 0,
+      JSON.stringify({ modP, finP })
+    );
+    await p.waitForTimeout(1500);
+    await p.reload();
+    await pret();
+    const reP = await page();
+    await versCats();
+    const nC2 = (await pagesV()).length;
+    if (nC2 > 1) await tape('.p3point[data-p="' + (nC2 - 1) + '"]', 900);
+    await p.waitForTimeout(1500);
+    await p.reload();
+    await pret();
+    const reC = await page();
+    verifie(
+      'étape 6 : au rechargement, le volet ouvert revient (Projets), puis Catégories sur sa page',
+      reP.vol === 'p' && /^Projets$/.test(reP.titre) && reC.vol === 'c' && reC.page === nC2 - 1 && reC.u === nC2 - 1,
+      JSON.stringify({ reP, reC, nC2 })
+    );
 
     // ---------------------------------------------------------------- une autre île : sa page 3D, volet en page 1
     await versProjets();
@@ -827,12 +945,12 @@ module.exports = async function testVolet(chromium, args, note) {
     const toit = await ev(() => ({
       acc: !document.querySelector('#accueil').hidden,
       page: window.VIS.page3.VOLET.page,
-      titre: document.querySelector('#p3vtitre').textContent,
+      titre: document.querySelector('#p3bascule .p3seg.actif').getAttribute('aria-label'),
       ed: document.body.classList.contains('editeur')
     }));
     verifie(
       'toucher une autre île : elle s’ouvre directement sur sa page 3D, volet en page 1',
-      p.url().includes('toit.html') && !toit.acc && toit.page === 0 && /Dernier Toit/i.test(toit.titre) && !toit.ed,
+      p.url().includes('toit.html') && !toit.acc && toit.page === 0 && /^Catégories · Dernier Toit$/i.test(toit.titre) && !toit.ed,
       JSON.stringify(toit)
     );
 

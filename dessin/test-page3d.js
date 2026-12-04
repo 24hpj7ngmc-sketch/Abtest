@@ -4,8 +4,8 @@
 // tourne toute seule et s'arrête sous le doigt) ; les nombres des tuiles et la tuile allumée ; 44 px partout et rien qui dépasse ; toucher
 // une ligne charge le modèle ; les flèches suivent la liste et passent d'une catégorie à l'autre ; la liste défile, pas la vue ; la bande
 // collée et la remontée ; un geste sur la vue la fait tourner sans défiler la page ; l'éditeur (« Ouvrir » : tous les outils ; « ‹ Terminé » ;
-// un élément choisi dans l'éditeur reste sur la vitrine ; rouvert au rechargement) ; la poignée change la taille de la vue, gardée au
-// rechargement ; le panneau ⋯ ; Retoucher et Comparer s'ouvrent depuis l'éditeur et y reviennent ; choisir un modèle pour une scène ;
+// un élément choisi dans l'éditeur reste sur la vitrine ; rouvert au rechargement) ; étape 6 : plus de poignée, la vitrine a une hauteur fixe (120 px), même
+// avec une vieille taille gardée, et le modèle la remplit ; le panneau ⋯ ; Retoucher et Comparer s'ouvrent depuis l'éditeur et y reviennent ; choisir un modèle pour une scène ;
 // aucune erreur. Le volet (catégories, projets, Récemment, Nouvelle création, Modifier) : dessin/test-volet.js.
 // Appelé par dessin/test.js, qui compte les OK et les ratés.
 const os = require('os');
@@ -27,6 +27,8 @@ module.exports = async function testPage3d(chromium, args, note) {
         localStorage.setItem('atelier.aide', '1');
         // la vitrine ne tourne pas toute seule (le test l'essaie à part)
         if (!localStorage.getItem('atelier.vitrine')) localStorage.setItem('atelier.vitrine', 'fixe');
+        // étape 6 : une vieille taille de la poignée (étapes 3 à 5), mise exprès avant chaque chargement : elle doit être ignorée et effacée
+        localStorage.setItem('atelier.vue3d', JSON.stringify({ h: 0.34, l: 0.62 }));
       } catch (_) {}
     });
     const p = await ctx.newPage();
@@ -160,8 +162,10 @@ module.exports = async function testPage3d(chromium, args, note) {
     // étape 5 : on arrive sur « Tout » (les modèles des trois îles)
     verifie(
       'en arrivant sur la page 3D : le projet « Tout »',
-      (await ev(() => window.VIS.page3.P3.ctx)) === 'tout' && /^Catégories · Tout/i.test(await ev(() => document.querySelector('#p3vtitre').textContent)),
-      await ev(() => window.VIS.page3.P3.ctx + ' · ' + document.querySelector('#p3vtitre').textContent)
+      (await ev(() => window.VIS.page3.P3.ctx)) === 'tout' &&
+        (await ev(() => document.querySelector('#p3vcats').getAttribute('aria-label'))) === 'Catégories · Tout' &&
+        (await ev(() => document.querySelector('#p3bande .p3bprj').textContent)) === '· Tout',
+      await ev(() => window.VIS.page3.P3.ctx + ' · ' + document.querySelector('#p3vcats').getAttribute('aria-label'))
     );
     const vp = p.viewportSize();
     const cv = await boite('#cv'),
@@ -182,28 +186,34 @@ module.exports = async function testPage3d(chromium, args, note) {
     );
     if (paysage)
       verifie(
-        'en paysage : le bouton en haut de la colonne de gauche, la vue dessous (45 % de la largeur), le volet et la liste à droite',
+        'en paysage : le bouton en haut de la colonne de gauche, la vue dessous (40 % de la largeur), le volet et la liste à droite',
         Math.abs(nouv.x - 16) <= 1 &&
           nouv.d <= cv.d &&
           Math.abs(cv.y - nouv.b - 10) <= 1 &&
           cv.x === 0 &&
-          Math.abs(cv.w - vp.width * 0.45) <= 3 &&
+          Math.abs(cv.w - vp.width * 0.4) <= 3 &&
           liste.x >= cv.d &&
           volet.x >= cv.d,
         JSON.stringify({ nouv, cv, liste })
       );
     else
       verifie(
-        'en portrait : le bouton sur toute la largeur (16 px de marge), la vue 10 px dessous, 130 px de haut, le volet dessous',
+        'en portrait : le bouton sur toute la largeur (16 px de marge), la vue 10 px dessous, 120 px de haut (malgré une vieille taille gardée), le volet dessous',
         Math.abs(nouv.x - 16) <= 1 &&
           Math.abs(nouv.d - (vp.width - 16)) <= 1 &&
           cv.x === 0 &&
           cv.w === vp.width &&
           Math.abs(cv.y - nouv.b - 10) <= 1 &&
-          Math.abs(cv.h - 130) <= 2 &&
+          Math.abs(cv.h - 120) <= 0.5 &&
           volet.y >= cv.b,
         JSON.stringify({ nouv, cv, volet })
       );
+    // étape 6 : la vieille taille de la poignée est effacée au chargement ; plus de poignée
+    verifie(
+      'étape 6 : plus de poignée, la vieille taille « atelier.vue3d » effacée au chargement',
+      (await ev(() => localStorage.getItem('atelier.vue3d'))) === null && !(await ev(() => document.querySelector('#v3poignee'))),
+      String(await ev(() => localStorage.getItem('atelier.vue3d')))
+    );
     const sur = await ev(() => ({
       sur: document.querySelector('#v3sur').textContent,
       nom: document.querySelector('#nom').textContent,
@@ -221,39 +231,70 @@ module.exports = async function testPage3d(chromium, args, note) {
         return [r.left, r.right, r.top + r.height / 2, r.width, r.height].map(Math.round);
       })
     );
+    // étape 6 : en portrait, ▶ un peu plus bas (sous « Ouvrir », sans le toucher)
     verifie(
-      '◀ ▶ ronds de 44 px, au milieu des bords de la vue',
+      '◀ ▶ ronds de 44 px, au milieu des bords de la vue (▶ un peu plus bas en portrait)',
       fl[0][3] >= 44 &&
         fl[0][4] >= 44 &&
         Math.abs(fl[0][2] - fl[2][2]) <= 2 &&
-        Math.abs(fl[1][2] - fl[2][2]) <= 2 &&
+        (paysage ? Math.abs(fl[1][2] - fl[2][2]) <= 2 : fl[1][2] - fl[2][2] >= 0 && fl[1][2] - fl[2][2] <= 16) &&
         fl[0][0] - fl[2][0] < 24 &&
         fl[2][1] - fl[1][1] < 40,
       JSON.stringify(fl)
     );
-    // la vitrine : seulement le titre, ◀ ▶ et « Ouvrir » (en bas à droite) ; rien qui modifie, pas de rangée de réglages ni de repère
+    // la vitrine : seulement ◀ ▶ et « Ouvrir » (étape 6 : en haut à droite, 36 px visibles, 44 touchables) ; rien dans son bas ; rien
+    // qui se chevauche ; rien qui modifie, pas de rangée de réglages ni de repère
     const vitrine = await ev(() => {
       const c = document.querySelector('#cv').getBoundingClientRect(),
         o = document.querySelector('#v3ouvrir'),
-        r = o.getBoundingClientRect();
+        r = o.getBoundingClientRect(),
+        st = getComputedStyle(o),
+        B = [...document.querySelectorAll('#scene button,#scene [role=separator]')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect()),
+        dessus = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
       return {
         boutons: [...document.querySelectorAll('#v3 button')].filter(b => b.offsetParent).map(b => b.id),
-        ouvrir: { texte: o.textContent, droite: r.left > c.left + c.width / 2, bas: r.top > c.top + c.height / 2 },
+        ouvrir: {
+          texte: o.textContent,
+          droite: r.right >= c.right - 12,
+          haut: r.top <= c.top + 8,
+          visible: Math.round(r.height - parseFloat(st.borderTopWidth) - parseFloat(st.borderBottomWidth)),
+          touche: Math.round(r.height)
+        },
+        // le bas de la vitrine (son dernier cinquième, la bande barrée en rouge par Frédéric) : vide
+        enBas: B.filter(b => b.bottom > c.bottom - c.height / 5).map(b => Math.round(c.bottom - b.bottom)),
+        chevauche: B.some((a, i) => B.some((b, j) => i < j && dessus(a, b))),
         bas: !!document.querySelector('#bas').offsetParent,
         repere: window.VIS.page3.repere(),
         etiquettes: (window.__etq || []).map(e => e.t)
       };
     });
     verifie(
-      'la vitrine : le titre, ◀ ▶ et « Ouvrir » en bas à droite ; rien qui modifie ; pas de réglages, pas de repère de 1,70 m',
+      'la vitrine : ◀ ▶ et « Ouvrir » en haut à droite (36 px visibles, 44 touchables) ; rien dans son bas, rien ne se chevauche ; pas de réglages, pas de repère',
       vitrine.boutons.join() === 'prec,suiv,v3ouvrir' &&
         vitrine.ouvrir.texte === 'Ouvrir' &&
         vitrine.ouvrir.droite &&
-        vitrine.ouvrir.bas &&
+        vitrine.ouvrir.haut &&
+        vitrine.ouvrir.visible === 36 &&
+        vitrine.ouvrir.touche === 44 &&
+        !vitrine.enBas.length &&
+        !vitrine.chevauche &&
         !vitrine.bas &&
         !vitrine.repere &&
         !vitrine.etiquettes.includes('1,70 m'),
       JSON.stringify(vitrine)
+    );
+    // étape 6 : le modèle remplit la vitrine : sa boîte à l'écran (celle de tout son mouvement s'il bouge) prend au moins 70 % de la hauteur
+    // en portrait (en paysage, la vitrine est haute : 70 % de la hauteur ou de la largeur), sans sortir de la vitrine
+    const cadre = await ev(() => window.VIS.boiteEcran());
+    verifie(
+      'étape 6 : le modèle remplit la vitrine (sa boîte à l’écran : 70 % de la hauteur au moins), sans en sortir',
+      cadre &&
+        cadre.x >= -0.5 &&
+        cadre.y >= -0.5 &&
+        cadre.x + cadre.w <= cadre.W + 0.5 &&
+        cadre.y + cadre.h <= cadre.H + 0.5 &&
+        (paysage ? Math.max(cadre.h / cadre.H, cadre.w / cadre.W) >= 0.7 : cadre.h / cadre.H >= 0.7),
+      JSON.stringify(cadre) + ' ' + (await modele())
     );
     // elle tourne lentement toute seule ; un doigt l'arrête (elle reprend quelques secondes plus tard)
     const tour = await ev(async () => {
@@ -302,7 +343,7 @@ module.exports = async function testPage3d(chromium, args, note) {
       rang.slice(0, 4).every(r => r[0] === rang[0][0] && r[1] >= 60) && (rang.length < 5 || rang[4][0] > rang[0][0]),
       JSON.stringify(rang)
     );
-    let m = await mesure('#ahaut button,#v3 button,#v3poignee,#bas button,#bas select,#p3 button,#p3 input');
+    let m = await mesure('#ahaut button,#v3 button,#bas button,#bas select,#p3 button,#p3 input');
     verifie('page 3D : 44 px au moins pour tout ce qui se touche', m.petits.length === 0, m.petits.join(', '));
     verifie('page 3D : rien ne dépasse, aucun nom de tuile coupé', !m.dehors.length && !m.coupes.length, JSON.stringify(m));
 
@@ -500,7 +541,7 @@ module.exports = async function testPage3d(chromium, args, note) {
         haut: Math.round(h.bottom),
         outils: [o.left, o.top, o.right, o.bottom].map(Math.round),
         vus: ['#v3termine', '#bphoto', '#bplus', '#vcentre', '#vanim', '#prec', '#suiv', '#v3retoucher', '#v3comparer', '#v3scene', '#bas'].filter(vu),
-        caches: ['#ahaut', '#p3', '#v3ouvrir', '#v3poignee', '#v3titre'].filter(s => !vu(s)),
+        caches: ['#ahaut', '#p3', '#v3ouvrir', '#v3titre'].filter(s => !vu(s)),
         titre: document.querySelector('#v3edsur').textContent,
         nom: document.querySelector('#v3ednom').textContent,
         n: window.VIS.etat.it.n,
@@ -511,7 +552,7 @@ module.exports = async function testPage3d(chromium, args, note) {
       '« Ouvrir » : l’éditeur prend l’écran avec tous les outils (‹ Terminé, Photo, ⋯, Recentrer, Pause, ◀ ▶, réglages, Retoucher, Comparer, Ajouter à une scène)',
       ed.on &&
         ed.vus.length === 11 &&
-        ed.caches.length === 5 &&
+        ed.caches.length === 4 &&
         ed.cv[0] === 0 &&
         ed.cv[2] === vp.width &&
         Math.abs(ed.cv[1] - ed.haut) <= 1 &&
@@ -553,53 +594,21 @@ module.exports = async function testPage3d(chromium, args, note) {
     await p.waitForTimeout(300);
     verifie('P ouvre l’éditeur, Échap le ferme', parP && !(await ev(() => document.body.classList.contains('editeur'))));
 
-    // ---------------------------------------------------------------- la poignée : agrandir la vue, gardé au rechargement
-    const pg = await boite('#v3poignee');
-    const px = pg.x + pg.w / 2 + (paysage ? 6 : 0),
-      py = pg.y + pg.h / 2;
-    await doigt(px, py, px + (paysage ? 80 : 0), py + (paysage ? 0 : 100));
-    await p.waitForTimeout(200);
-    const cv3 = await boite('#cv'),
-      cle = await ev(() => JSON.parse(localStorage.getItem('atelier.vue3d') || 'null'));
-    verifie(
-      'glisser la poignée agrandit la vue (gardé sur le téléphone)',
-      paysage
-        ? Math.abs(cv3.w - cv0.w - 80) <= 8 && cle && cle.l > 0.5
-        : Math.abs(cv3.h - cv0.h - 100) <= 8 && cle && cle.h > 0.22,
-      JSON.stringify({ cv0, cv3, cle })
-    );
+    // ---------------------------------------------------------------- étape 6 : plus de poignée ; au rechargement, la même vitrine (sa hauteur
+    // fixe, malgré la vieille taille remise avant le chargement), la même page
     const catAvant = await ev(() => window.VIS.page3.P3.cat);
     await p.reload();
     await pret();
     const cv4 = await boite('#cv');
     verifie(
-      'au rechargement : la même taille de vue, la même page',
-      Math.abs(cv4.w - cv3.w) <= 1 &&
-        Math.abs(cv4.h - cv3.h) <= 1 &&
+      'au rechargement : la même taille de vitrine (la vieille taille ignorée et effacée), la même page',
+      Math.abs(cv4.w - cv0.w) <= 1 &&
+        Math.abs(cv4.h - cv0.h) <= 1 &&
+        (paysage || Math.abs(cv4.h - 120) <= 0.5) &&
+        (await ev(() => localStorage.getItem('atelier.vue3d'))) === null &&
         !(await vu('#accueil')) &&
         (await ev(() => window.VIS.page3.P3.cat)) === catAvant,
-      JSON.stringify({ cv3, cv4 })
-    );
-    // tirée très loin : 60 % au plus (70 % de la largeur en paysage)
-    const pg2 = await boite('#v3poignee');
-    await doigt(pg2.x + pg2.w / 2 + (paysage ? 6 : 0), pg2.y + pg2.h / 2, pg2.x + pg2.w / 2 + (paysage ? 600 : 0), pg2.y + pg2.h / 2 + (paysage ? 0 : 600));
-    const lim = await ev(() => {
-      const a = document.querySelector('#app').getBoundingClientRect(),
-        s = document.querySelector('#scene').getBoundingClientRect();
-      return { h: s.height / a.height, l: s.width / a.width, liste: document.querySelector('#p3').getBoundingClientRect().height };
-    });
-    verifie(
-      'la vue ne dépasse pas 60 % (70 % de la largeur en paysage) : la liste reste là',
-      (paysage ? lim.l <= 0.701 : lim.h <= 0.601) && lim.liste > 100,
-      JSON.stringify(lim)
-    );
-    await p.locator('#v3poignee').dblclick();
-    await p.waitForTimeout(300);
-    const cv5 = await boite('#cv');
-    verifie(
-      'deux touches sur la poignée : la taille de départ',
-      Math.abs(cv5.w - cv0.w) <= 1 && Math.abs(cv5.h - cv0.h) <= 1,
-      JSON.stringify({ cv0, cv5 })
+      JSON.stringify({ cv0, cv4 })
     );
 
     // ---------------------------------------------------------------- le panneau ⋯ (dans l'éditeur) : au style pro, 44 px

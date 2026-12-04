@@ -35,34 +35,26 @@
 // P3.ctx : '' (l'île), « p:<id> » (un projet) ou « tout » (les trois îles, 12-lots.js) ; P3.cat : la catégorie montrée (« @recent » : Récemment) ; P3.cherche, P3.q : la
 // recherche ; P3.C : les catégories montrées ; P3.vu : le modèle dont la page suit déjà la catégorie ; P3.pret : la page est prête
 const P3 = { ctx: '', cat: '', cherche: false, q: '', C: null, vu: null, pret: false };
-// la taille choisie de la vue, et ses limites
-const VUE3 = { h: 0, l: 0, lim: { h: [0.15, 0.6], l: [0.35, 0.7] } };
+// étape 6 (commande du 03/12, 23 h 05 ; croquis « Croquis-3D-reduite ») : plus de poignée, la vitrine a une hauteur fixe. L'ancienne taille
+// choisie à la poignée (localStorage « atelier.vue3d », étapes 3 à 5) est effacée au chargement et n'est plus jamais lue.
 try {
-  const t = JSON.parse(localStorage.getItem('atelier.vue3d') || '{}') || {};
-  if (+t.h > 0) VUE3.h = +t.h;
-  if (+t.l > 0) VUE3.l = +t.l;
+  localStorage.removeItem('atelier.vue3d');
 } catch (_) {}
-function sauverTaille3() {
-  try {
-    localStorage.setItem('atelier.vue3d', JSON.stringify({ h: VUE3.h, l: VUE3.l }));
-  } catch (_) {}
-}
 // le même test que le style (style.css : @media (orientation: landscape))
 const paysage3 = () => matchMedia('(orientation: landscape)').matches;
-const borne = (x, [mn, mx]) => Math.min(mx, Math.max(mn, x));
-// la hauteur (portrait) ou la largeur (paysage) de la vue, en pixels
+// la hauteur (portrait) ou la largeur (paysage) de la vitrine, en pixels : 120 px en portrait (iPhone 13 : 664 px de haut, Pixel 7 : 839),
+// de 110 px (écran de moins de 550 px) à 130 px (plus de 975 px), jamais plus ; 40 % de la largeur en paysage
 function taille3() {
   const a = $('#app'),
     H = a.clientHeight || innerHeight,
     W = a.clientWidth || innerWidth;
-  if (paysage3()) return Math.round(W * borne(VUE3.l || 0.45, VUE3.lim.l));
-  // étape 5 : 130 px sur un iPhone 13 (664 px de haut) et un Pixel 7 (839), entre 15,5 et 20 % de la hauteur ailleurs ; jamais moins de 110 px
-  // (les flèches et « Ouvrir » ne se touchent pas, le modèle reste visible)
-  const f = VUE3.h || Math.max(0.155, Math.min(130 / H, 0.2));
-  return Math.max(110, Math.round(H * borne(f, VUE3.lim.h)));
+  if (paysage3()) return Math.round(W * 0.4);
+  if (H < 600) return Math.max(110, Math.round(H * 0.2));
+  if (H > 900) return Math.min(130, Math.round(H * 0.1333));
+  return 120;
 }
-// étape 5 : en portrait, sur la page (ni l'éditeur ni un mode), le bouton « Nouveau modèle » et la vitrine (avec sa poignée) vont dans ce qui
-// défile (#p3defile) : le bouton sort par le haut, la vitrine reste collée sous l'en-tête ; sinon ils retournent dans la grille de #app
+// étape 5 : en portrait, sur la page (ni l'éditeur ni un mode), le bouton « Nouveau modèle » et la vitrine vont dans ce qui défile
+// (#p3defile) : le bouton sort par le haut, la vitrine reste collée sous l'en-tête ; sinon ils retournent dans la grille de #app
 // (appelé par taille, 06-camera.js, à chaque changement de taille ou d'écran)
 function placer3() {
   const b = document.body.classList,
@@ -71,16 +63,13 @@ function placer3() {
   const app = $('#app'),
     d = $('#p3defile'),
     sc = $('#scene'),
-    nv = $('#p3nouveau'),
-    pg = $('#v3poignee');
+    nv = $('#p3nouveau');
   if (colle) {
     if (nv.parentNode !== d) d.prepend(nv);
     if (sc.parentNode !== d) nv.after(sc);
-    if (pg.parentNode !== sc) sc.appendChild(pg);
   } else {
     if (sc.parentNode !== app) app.insertBefore(sc, $('#bas'));
     if (nv.parentNode !== app) app.insertBefore(nv, sc);
-    if (pg.parentNode !== app) app.insertBefore(pg, $('#p3'));
   }
 }
 // la vitrine est dans ce qui défile (portrait, sur la page)
@@ -93,62 +82,122 @@ function majCompact3() {
   const s = $('#scene');
   if (s && cv) s.classList.toggle('v3petit', cv.clientHeight < 168 || cv.clientWidth < 300);
 }
-// la poignée : glisser (au doigt ou à la souris), toucher deux fois pour revenir à la taille de départ, flèches du clavier
-(() => {
-  const p = $('#v3poignee');
-  let g = null,
-    raf = 0;
-  const poser = () => {
-    raf = 0;
-    appliquerTaille3();
-    taille();
-  };
-  p.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    try {
-      p.setPointerCapture(e.pointerId);
-    } catch (_) {}
-    const a = $('#app').getBoundingClientRect(),
-      s = $('#scene').getBoundingClientRect();
-    g = { id: e.pointerId, pays: paysage3(), a, x: e.clientX, y: e.clientY, h0: s.height, w0: s.width };
-    p.classList.add('tire');
-    VUE.toucher();
-  });
-  p.addEventListener('pointermove', e => {
-    if (!g || e.pointerId !== g.id) return;
-    e.preventDefault();
-    if (g.pays) VUE3.l = borne((g.w0 + e.clientX - g.x) / g.a.width, VUE3.lim.l);
-    else VUE3.h = borne((g.h0 + e.clientY - g.y) / g.a.height, VUE3.lim.h);
-    if (!raf) raf = requestAnimationFrame(poser);
-  });
-  const fin = e => {
-    if (!g || e.pointerId !== g.id) return;
-    g = null;
-    p.classList.remove('tire');
-    sauverTaille3();
-    poser();
-    noterEcranBientot();
-  };
-  p.addEventListener('pointerup', fin);
-  p.addEventListener('pointercancel', fin);
-  p.addEventListener('dblclick', () => {
-    if (paysage3()) VUE3.l = 0;
-    else VUE3.h = 0;
-    sauverTaille3();
-    poser();
-  });
-  p.addEventListener('keydown', e => {
-    const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-    if (!k) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const a = $('#app');
-    if (paysage3()) VUE3.l = borne(taille3() / a.clientWidth + k * 0.05, VUE3.lim.l);
-    else VUE3.h = borne(taille3() / a.clientHeight + k * 0.05, VUE3.lim.h);
-    sauverTaille3();
-    poser();
-  });
-})();
+// étape 6 : la caméra de la vitrine cadre le modèle serré : sa boîte, centrée, remplit la vue avec une marge d'environ 6 %, sous l'angle où
+// on le voit (un modèle long prend la largeur, les autres la hauteur). Il tourne lentement : le cadrage suit l'angle à chaque image (majCam,
+// 06-camera.js). Un modèle qui bouge (le dragon ondule) : la place qu'il prend la plupart du temps (boiteAnimee3). Un pincement ou la
+// molette rapprochent ou éloignent ce cadrage (CADRE3.k), jusqu'au prochain recentrage.
+// CADRE3.on : la vitrine suit ; CADRE3.d : la dernière distance posée ; CADRE3.b : la boîte cadrée, pour les modèles de CADRE3.objs
+const CADRE3 = { on: false, k: 1, d: 0, b: null, objs: null };
+const REMPLI3 = 0.88;
+// la boîte d'un modèle qui bouge (le dragon ondule beaucoup : le bout de sa queue balaie une place deux fois plus haute que lui) : la place
+// qu'il prend la plupart du temps, c'est-à-dire, sur chaque axe, la médiane de ses boîtes à 16 instants de son animation (K.pose, sans
+// toucher au temps de la vue ; par ses sommets, 30 000 au plus). Au plus fort de son mouvement, un bout peut sortir un instant du cadre,
+// comme sur le croquis de Frédéric. null s'il ne bouge pas (sa boîte au repos, vue.boite, est alors la bonne). Gardée sur l'objet
+// fabriqué (il reste dans le cache de 04-etat.js) : revenir sur le modèle ne la recalcule pas.
+function boiteAnimee3(objs) {
+  const bouge = o => Object.values((o.userData && o.userData.nodes) || {}).some(g => g.userData.anim && g.userData.anim.length);
+  if (!objs.some(bouge)) return null;
+  const cle = objs.map(o => o.id + ':' + o.position.x).join();
+  if (objs[0].userData.boite3 && objs[0].userData.boite3.cle === cle) return objs[0].userData.boite3.b;
+  const M = [];
+  let nb = 0;
+  for (const o of objs)
+    o.traverse(m => {
+      const p = m.geometry && m.geometry.attributes && m.geometry.attributes.position;
+      if (p && p.count && !m.isInstancedMesh) {
+        M.push([m, p.array]);
+        nb += p.count;
+      }
+    });
+  const pas = Math.max(1, Math.ceil(nb / 30000)) * 3,
+    B = [];
+  for (let n = 0; n < 16; n++) {
+    for (const o of objs) {
+      K.pose(o, n * 0.7, 0, 1);
+      o.updateMatrixWorld();
+    }
+    const mn = [1e9, 1e9, 1e9],
+      mx = [-1e9, -1e9, -1e9];
+    for (const [m, a] of M) {
+      const e = m.matrixWorld.elements;
+      for (let i = 0; i < a.length; i += pas)
+        for (let c = 0; c < 3; c++) {
+          const v = e[c] * a[i] + e[4 + c] * a[i + 1] + e[8 + c] * a[i + 2] + e[12 + c];
+          if (v < mn[c]) mn[c] = v;
+          if (v > mx[c]) mx[c] = v;
+        }
+    }
+    if (mn[0] < mx[0]) B.push([mn, mx]);
+  }
+  for (const o of objs) {
+    K.pose(o, S.t, 0, 1);
+    o.updateMatrixWorld();
+  }
+  const med = L => L.sort((x, y) => x - y)[L.length >> 1],
+    b = B.length ? { mn: [0, 1, 2].map(c => med(B.map(q => q[0][c]))), mx: [0, 1, 2].map(c => med(B.map(q => q[1][c]))) } : null;
+  objs[0].userData.boite3 = { cle, b };
+  return b;
+}
+// le cadrage de la boîte b dans une vue de cette forme (largeur / hauteur), sous l'angle de la vue : { t : le point visé, d : la distance }
+function cadrer3(b, aspect) {
+  const az = (vue.az * Math.PI) / 180,
+    el = (vue.el * Math.PI) / 180,
+    dir = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)],
+    dr = [Math.cos(az), 0, -Math.sin(az)],
+    up = [dir[1] * dr[2] - dir[2] * dr[1], dir[2] * dr[0] - dir[0] * dr[2], dir[0] * dr[1] - dir[1] * dr[0]],
+    tv = Math.tan((cam.fov * Math.PI) / 360),
+    th = tv * aspect,
+    pt = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  let t = [0, 1, 2].map(a => (b.mn[a] + b.mx[a]) / 2),
+    d = distanceBoite(b, vue.az, vue.el, aspect) / 1.08;
+  // trois fois : la boîte vue à l'écran est recentrée (la perspective la décale), puis la distance ajustée pour qu'elle remplisse la vue
+  for (let n = 0; n < 3; n++) {
+    let x0 = 1e9,
+      x1 = -1e9,
+      y0 = 1e9,
+      y1 = -1e9;
+    for (let i = 0; i < 8; i++) {
+      const q = [0, 1, 2].map(a => ((i >> a) & 1 ? b.mx[a] : b.mn[a]) - t[a]),
+        z = Math.max(1e-3, d - pt(q, dir)),
+        x = pt(q, dr) / (z * th),
+        y = pt(q, up) / (z * tv);
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+    }
+    const cx = ((x0 + x1) / 2) * d * th,
+      cy = ((y0 + y1) / 2) * d * tv;
+    t = t.map((v, a) => v + dr[a] * cx + up[a] * cy);
+    d *= Math.max(x1 - x0, y1 - y0) / 2 / REMPLI3;
+  }
+  return { t, d };
+}
+// appelé par recentrerVue (06-camera.js) : la distance de la vitrine (0 : pas sur la vitrine) ; le point visé suit
+function reculVitrine3(aspect) {
+  CADRE3.on = false;
+  if (!vue.boite || !enVitrine3()) return 0;
+  if (CADRE3.objs !== courant) {
+    CADRE3.objs = courant;
+    CADRE3.b = boiteAnimee3(courant);
+  }
+  Object.assign(CADRE3, { on: true, k: 1, d: 0 });
+  suivreVitrine3(aspect);
+  return CADRE3.d;
+}
+// appelé par majCam (06-camera.js), avant chaque image
+function suivreVitrine3(aspect) {
+  if (!CADRE3.on) return;
+  if (!enVitrine3() || !vue.boite || CADRE3.objs !== courant) return void (CADRE3.on = false);
+  const w = cv.clientWidth,
+    h = cv.clientHeight;
+  if (!aspect && (!w || !h)) return;
+  // la distance a changé depuis la dernière image : un pincement ou la molette
+  if (CADRE3.d > 0 && Math.abs(vue.d - CADRE3.d) > CADRE3.d * 1e-6) CADRE3.k = Math.max(0.2, Math.min(10, (CADRE3.k * vue.d) / CADRE3.d));
+  const c = cadrer3(CADRE3.b || vue.boite, aspect || w / h);
+  [vue.tx, vue.ty, vue.tz] = c.t;
+  vue.d = CADRE3.d = c.d * CADRE3.k;
+}
 
 // ---------------------------------------------------------------- l'en-tête de l'accueil, ici
 // l'en-tête va dans l'accueil quand il est ouvert, sinon en haut de la page 3D ; le segment allumé suit
@@ -314,6 +363,7 @@ function remplirBande3(C) {
     k ? ico(k.ic) : null,
     cree('b', '', k ? k.nom : 'Rien ici'),
     k ? cree('span', 'p3n', String(k.L.length)) : null,
+    cree('span', 'p3bprj', '· ' + nomCtx3()),
     nm
   );
   t.id = 'p3remonter';
@@ -644,13 +694,15 @@ function fermerRecherche3(sans) {
     garderVisible3();
   }
 }
-// l'état gardé pour un rechargement (12-ecran.js), et relu au démarrage (13-demarrage.js) ; v : la page du volet
+// l'état gardé pour un rechargement (12-ecran.js), et relu au démarrage (13-demarrage.js) ; vo : le volet ouvert ('c' ou 'p', étape 6),
+// v : sa page
 const etat3 = () => ({
   ctx: P3.ctx,
   cat: P3.cat,
   cherche: P3.cherche,
   q: P3.q,
-  v: VOLET.page,
+  vo: VOLET.modif ? VOLET.modifT : VOLET.vol,
+  v: VOLET.modif ? 0 : VOLET.page,
   y: Math.round($('#p3defile').scrollTop)
 });
 // EC : l'écran d'avant un rechargement ; volet1 : arrivé d'une autre île par son volet (la page 1 du volet, en haut)
@@ -666,6 +718,7 @@ function demarrer3(EC, volet1) {
     else P3.ctx = '';
     P3.cherche = !!o.cherche;
     P3.q = String(o.q || '');
+    VOLET.vol = o.vo === 'p' ? 'p' : 'c';
     VOLET.page = Math.max(0, +o.v | 0);
   } else {
     o = null;
