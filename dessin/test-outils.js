@@ -1419,7 +1419,7 @@ module.exports = async function testOutils(chromium, args, note) {
       );
       await tape('#pfonds button[data-f="studio"]');
       await tape('#pferme');
-      // le sol éclairé a la couleur du fond : un point du sol (en bas à gauche) et un point du fond (en haut) à moins de 4 près
+      // le sol éclairé a la couleur du fond : un point du sol (un coin du bas, hors de l'ombre) et un point du fond (en haut) à moins de 4 près
       await p.waitForTimeout(300);
       const horizon = await ev(
         () =>
@@ -1432,7 +1432,10 @@ module.exports = async function testOutils(chromium, args, note) {
               const g = c.getContext('2d');
               g.drawImage(im, 0, 0);
               const px = (x, y) => [...g.getImageData(x, y, 1, 1).data].slice(0, 3);
-              ok({ fond: px(Math.round(im.width / 2), 2), sol: px(4, im.height - 4) });
+              // le sol : le plus clair des deux coins du bas (l'ombre du modèle peut couvrir un coin quand la caméra est proche)
+              const g1 = px(4, im.height - 4),
+                g2 = px(im.width - 5, im.height - 4);
+              ok({ fond: px(Math.round(im.width / 2), 2), sol: g1[0] + g1[1] + g1[2] >= g2[0] + g2[1] + g2[2] ? g1 : g2 });
             };
             im.src = window.VIS.photo();
           })
@@ -1905,16 +1908,17 @@ module.exports = async function testOutils(chromium, args, note) {
     await geste(330, pj.y, 60, pj.y + 5);
     o = await ou();
     verifie('une ligne de liste glissée de côté change d’onglet', !o.acc && o.seg === 'aferme', JSON.stringify({ pj, o }));
-    // 5. 3D → 2D : Planche s'ouvre ; un trait sur la toile ne change pas de page ; la barre du haut glissée à droite revient à la 3D
+    // 5. 3D → 2D : Planche s'ouvre ; un trait sur la toile ne change pas de page ; « ‹ Terminé » ramène à la page 2D (étape 9 : plus de
+    // glissé dans l'éditeur), où l'en-tête glissé à droite revient à la 3D
     await enHaut();
     await geste(330, 60, 60, 64, { apres: 300 });
     await p.waitForFunction(() => window.PLANCHE && window.PLANCHE.pret, null, { timeout: 30000 });
     await p.waitForTimeout(400);
     verifie('3D → 2D en glissant vers la gauche : Planche s’ouvre', /planche\.html\?de=index\.html$/.test(p.url()), p.url());
-    await p.locator('#bNew').tap();
+    await p.locator('#p3nouv').tap();
     await p.waitForTimeout(250);
-    await p.locator('#fTitre').fill('Essai glissé');
-    await p.locator('.modal .mfoot .primary').tap();
+    await p.locator('#mmnom').fill('Essai · glissé');
+    await p.locator('#mmntoile').tap();
     await p.waitForFunction(() => window.PLANCHE.etat().vue === 'editeur', null, { timeout: 10000 });
     await p.waitForTimeout(300);
     const st = await centre('#stage');
@@ -1924,11 +1928,14 @@ module.exports = async function testOutils(chromium, args, note) {
     await p.locator('#bSave').tap();
     await p.waitForFunction(() => !window.PLANCHE.etat().nonEnregistre, null, { timeout: 10000 });
     await p.waitForTimeout(300);
-    const barre = await centre('.ebar');
-    await geste(60, barre.y, 330, barre.y + 4, { apres: 300 });
+    await p.locator('#bBack').tap();
+    await p.waitForFunction(() => window.PLANCHE.etat().vue !== 'editeur', null, { timeout: 10000 });
+    await p.waitForTimeout(300);
+    const h2 = await centre('#ahaut');
+    await geste(60, h2.y, 330, h2.y + 4, { apres: 300 });
     await pret();
     o = await ou();
-    verifie('dans Planche, la barre du haut glissée à droite revient à la 3D', o.url === 'index.html' && !o.acc && o.seg === 'aferme', JSON.stringify(o));
+    verifie('dans Planche, « ‹ Terminé » puis l’en-tête glissé à droite revient à la 3D', o.url === 'index.html' && !o.acc && o.seg === 'aferme', JSON.stringify(o));
     // partout : 44 px, aucune erreur
     const petits = await ev(() =>
       [...document.querySelectorAll('#ahaut button,#p3 button,#accueil button')]

@@ -31,4 +31,3 @@ function popMenu(anchor,items){return new Promise(res=>{
   setTimeout(()=>{document.addEventListener('pointerdown',out,true);document.addEventListener('keydown',kd,true);const f=m.querySelector('button');if(f)f.focus()},0);
   m.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)close(b.dataset.k)});
 })}
-const confirmBox=(title,text,okLabel,danger)=>modal({title,html:`<p>${esc(text)}</p>`,buttons:[{label:'Annuler',value:false},{label:okLabel,value:true,cls:danger?'primary danger-p':'primary'}]});

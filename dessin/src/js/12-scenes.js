@@ -30,7 +30,7 @@ const SCST = (() => {
   }
   return d;
 })();
-// la date de la dernière modification d'une scène (mq, pour « Reprendre » de l'accueil, 12-modifs.js) : son nom ou ses modèles ont
+// la date de la dernière modification d'une scène (mq, pour « Modifiés », 12-modifs.js) : son nom ou ses modèles ont
 // changé depuis la dernière sauvegarde, ou c'est une scène qu'on vient de créer (pas une scène partagée qui arrive du dépôt)
 const SC_SIG = new Map();
 const sigScene = s => JSON.stringify([s.nom, s.items]);

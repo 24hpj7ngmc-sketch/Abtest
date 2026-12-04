@@ -251,8 +251,6 @@ button.mod[data-fav]::after{content:'⭐';position:absolute;left:44px;top:2px;z-
 #mmcorps .statuts span{width:100%;margin:2px 2px 0}
 #mmcorps .statuts button{width:auto;flex:1 1 auto;min-height:42px;justify-content:center;border-left:5px solid var(--st)}
 #mmcorps .statuts button.on{background:var(--st);border-color:var(--st);color:#1a1405}
-#mmcorps .icones{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
-#mmcorps .icones button{min-height:44px;justify-content:center;font-size:22px;padding:0}
 /* les projets (03/12) : la couleur choisie (six sobres), la liste des projets où ranger, la phrase grise */
 #mmcorps .mmcouleurs{display:flex;flex-wrap:wrap;gap:10px;margin:12px 2px}
 #mmcorps .mmcouleurs button{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--pc);border:3px solid transparent;justify-content:center}
@@ -316,8 +314,6 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .aprim{background:var(--a-ac);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 :is(#accueil,.pro) .aprim:active{background:#4b6be6}
 :is(#accueil,.pro) .agris{background:var(--a-s2);border:1px solid var(--a-bd)}
-:is(#accueil,.pro) .apetit{width:16px;height:16px;opacity:.85;transition:transform .2s}
-:is(#accueil,.pro) .apetit.tourne{transform:rotate(180deg)}
 /* un bloc de lignes (projets, collections, nouveau, suggestions, scènes, réglages) */
 :is(#accueil,.pro) .agroupe{background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;overflow:hidden}
 :is(#accueil,.pro) .agroupe+.agroupe{margin-top:10px}
@@ -341,20 +337,6 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .arow .aimg img{display:block;width:100%;height:100%;object-fit:cover}
 :is(#accueil,.pro) .arow.aimgrow{min-height:60px}
 /* Reprendre : des cartes qui défilent de côté */
-:is(#accueil,.pro) .arep{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;padding-bottom:2px}
-:is(#accueil,.pro) .arep::-webkit-scrollbar{display:none}
-:is(#accueil,.pro) .acarte{flex:none;position:relative;width:168px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);overflow:hidden}
-:is(#accueil,.pro) .acmain{position:relative;display:flex;flex-direction:column;gap:3px;width:100%;padding:6px 6px 10px;border-radius:0}
-:is(#accueil,.pro) .acmain .vigw{width:100%;height:auto;aspect-ratio:4/3;border-radius:8px;margin-bottom:5px}
-:is(#accueil,.pro) .acmain>b{font-size:14px;font-weight:600;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:is(#accueil,.pro) .acmeta{display:flex;align-items:center;gap:6px;min-width:0;min-height:22px;padding:0 4px;font-size:12px;color:var(--a-tx2)}
-:is(#accueil,.pro) .acmeta .ail{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:is(#accueil,.pro) .acmeta.acmod{flex-direction:column;align-items:flex-start;gap:1px;min-height:34px}
-:is(#accueil,.pro) .acmeta.acmod .ail{color:var(--a-tx);max-width:100%}
-:is(#accueil,.pro) .acmeta .aqd{color:var(--a-tx3)}
-:is(#accueil,.pro) .acarte .aopt{position:absolute;right:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff;border-radius:0 12px 0 12px}
-:is(#accueil,.pro) .acarte .aopt .ico{width:28px;height:28px;padding:5px;border-radius:8px;background:rgba(14,16,20,.72)}
-:is(#accueil,.pro) .arepvide{margin:0;padding:14px 4px;text-align:left}
 /* « Dernières avancées » (étape 7) : une rangée de cartes étroites (84 px, 8 px entre elles) qui glisse de côté jusqu'au bord de l'écran ;
    dans chaque carte : le nom, la date, puis AVANT (son croquis), PENDANT (la première 3D), APRÈS (aujourd'hui, bord vert) */
 :is(#accueil,.pro) .aav{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;margin-right:calc(-16px - env(safe-area-inset-right));padding-right:calc(16px + env(safe-area-inset-right))}
@@ -442,7 +424,6 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .achips .apoint{width:8px;height:8px;border-radius:50%;background:var(--st)}
 :is(#accueil,.pro) .achips .anbp{color:var(--a-tx3);font-variant-numeric:tabular-nums}
 :is(#accueil,.pro) .achips button.actif .anbp{color:#aebcff}
-:is(#accueil,.pro) .achips .aajout{color:var(--a-ac);border-style:dashed;border-color:#3a4150}
 :is(#accueil,.pro) .atable{display:flex;align-items:center;gap:10px;margin-top:10px;padding:0 0 7px;border-bottom:1px solid var(--a-bd);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
 :is(#accueil,.pro) .atable span:first-child{flex:1;padding-left:68px}
 :is(#accueil,.pro) .atable span:last-child{flex:none;margin-right:48px}
@@ -578,9 +559,6 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 .aparcico .apas{display:inline-flex}
 .aparcico .apas .ico{width:14px;height:14px;color:var(--ori)}
 .aparcico .afl{font-size:11px;color:#6b7280;margin:0 1px}
-:is(#accueil,.pro) .acmeta .aqd{display:flex;align-items:center;gap:6px;white-space:nowrap}
-:is(#accueil,.pro) .acmeta .aparcico .apas .ico{width:14px;height:14px}
-:is(#accueil,.pro) .acmeta .aqd>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* ---------------------------------------------------------------- la page 3D (03/12, étape 3 de l'Atelier pro, maquette « Maquette-page-3D-v2 » :
    12-page3d.js). En portrait, de haut en bas : l'en-tête de l'accueil (3D allumé), la vue 3D (petite : --h3d, elle ne défile jamais, ses
    boutons par-dessus, la poignée en bas), la rangée des réglages du modèle (s'il en a), puis les tuiles des catégories, la bande collée et

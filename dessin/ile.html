@@ -266,8 +266,6 @@ button.mod[data-fav]::after{content:'⭐';position:absolute;left:44px;top:2px;z-
 #mmcorps .statuts span{width:100%;margin:2px 2px 0}
 #mmcorps .statuts button{width:auto;flex:1 1 auto;min-height:42px;justify-content:center;border-left:5px solid var(--st)}
 #mmcorps .statuts button.on{background:var(--st);border-color:var(--st);color:#1a1405}
-#mmcorps .icones{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
-#mmcorps .icones button{min-height:44px;justify-content:center;font-size:22px;padding:0}
 /* les projets (03/12) : la couleur choisie (six sobres), la liste des projets où ranger, la phrase grise */
 #mmcorps .mmcouleurs{display:flex;flex-wrap:wrap;gap:10px;margin:12px 2px}
 #mmcorps .mmcouleurs button{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--pc);border:3px solid transparent;justify-content:center}
@@ -331,8 +329,6 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .aprim{background:var(--a-ac);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 :is(#accueil,.pro) .aprim:active{background:#4b6be6}
 :is(#accueil,.pro) .agris{background:var(--a-s2);border:1px solid var(--a-bd)}
-:is(#accueil,.pro) .apetit{width:16px;height:16px;opacity:.85;transition:transform .2s}
-:is(#accueil,.pro) .apetit.tourne{transform:rotate(180deg)}
 /* un bloc de lignes (projets, collections, nouveau, suggestions, scènes, réglages) */
 :is(#accueil,.pro) .agroupe{background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;overflow:hidden}
 :is(#accueil,.pro) .agroupe+.agroupe{margin-top:10px}
@@ -356,20 +352,6 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .arow .aimg img{display:block;width:100%;height:100%;object-fit:cover}
 :is(#accueil,.pro) .arow.aimgrow{min-height:60px}
 /* Reprendre : des cartes qui défilent de côté */
-:is(#accueil,.pro) .arep{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;padding-bottom:2px}
-:is(#accueil,.pro) .arep::-webkit-scrollbar{display:none}
-:is(#accueil,.pro) .acarte{flex:none;position:relative;width:168px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);overflow:hidden}
-:is(#accueil,.pro) .acmain{position:relative;display:flex;flex-direction:column;gap:3px;width:100%;padding:6px 6px 10px;border-radius:0}
-:is(#accueil,.pro) .acmain .vigw{width:100%;height:auto;aspect-ratio:4/3;border-radius:8px;margin-bottom:5px}
-:is(#accueil,.pro) .acmain>b{font-size:14px;font-weight:600;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:is(#accueil,.pro) .acmeta{display:flex;align-items:center;gap:6px;min-width:0;min-height:22px;padding:0 4px;font-size:12px;color:var(--a-tx2)}
-:is(#accueil,.pro) .acmeta .ail{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:is(#accueil,.pro) .acmeta.acmod{flex-direction:column;align-items:flex-start;gap:1px;min-height:34px}
-:is(#accueil,.pro) .acmeta.acmod .ail{color:var(--a-tx);max-width:100%}
-:is(#accueil,.pro) .acmeta .aqd{color:var(--a-tx3)}
-:is(#accueil,.pro) .acarte .aopt{position:absolute;right:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff;border-radius:0 12px 0 12px}
-:is(#accueil,.pro) .acarte .aopt .ico{width:28px;height:28px;padding:5px;border-radius:8px;background:rgba(14,16,20,.72)}
-:is(#accueil,.pro) .arepvide{margin:0;padding:14px 4px;text-align:left}
 /* « Dernières avancées » (étape 7) : une rangée de cartes étroites (84 px, 8 px entre elles) qui glisse de côté jusqu'au bord de l'écran ;
    dans chaque carte : le nom, la date, puis AVANT (son croquis), PENDANT (la première 3D), APRÈS (aujourd'hui, bord vert) */
 :is(#accueil,.pro) .aav{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;margin-right:calc(-16px - env(safe-area-inset-right));padding-right:calc(16px + env(safe-area-inset-right))}
@@ -457,7 +439,6 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .achips .apoint{width:8px;height:8px;border-radius:50%;background:var(--st)}
 :is(#accueil,.pro) .achips .anbp{color:var(--a-tx3);font-variant-numeric:tabular-nums}
 :is(#accueil,.pro) .achips button.actif .anbp{color:#aebcff}
-:is(#accueil,.pro) .achips .aajout{color:var(--a-ac);border-style:dashed;border-color:#3a4150}
 :is(#accueil,.pro) .atable{display:flex;align-items:center;gap:10px;margin-top:10px;padding:0 0 7px;border-bottom:1px solid var(--a-bd);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
 :is(#accueil,.pro) .atable span:first-child{flex:1;padding-left:68px}
 :is(#accueil,.pro) .atable span:last-child{flex:none;margin-right:48px}
@@ -593,9 +574,6 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 .aparcico .apas{display:inline-flex}
 .aparcico .apas .ico{width:14px;height:14px;color:var(--ori)}
 .aparcico .afl{font-size:11px;color:#6b7280;margin:0 1px}
-:is(#accueil,.pro) .acmeta .aqd{display:flex;align-items:center;gap:6px;white-space:nowrap}
-:is(#accueil,.pro) .acmeta .aparcico .apas .ico{width:14px;height:14px}
-:is(#accueil,.pro) .acmeta .aqd>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* ---------------------------------------------------------------- la page 3D (03/12, étape 3 de l'Atelier pro, maquette « Maquette-page-3D-v2 » :
    12-page3d.js). En portrait, de haut en bas : l'en-tête de l'accueil (3D allumé), la vue 3D (petite : --h3d, elle ne défile jamais, ses
    boutons par-dessus, la poignée en bas), la rangée des réglages du modèle (s'il en a), puis les tuiles des catégories, la bande collée et
@@ -6601,7 +6579,7 @@ const SCENES_DEPOT={"depot-la-rencontre":{"nom":"La rencontre","page":"index.htm
 const IMAGES_DEPOT=["images/divers/dragon-feu-croquis.png","images/divers/dragon-feu-tete2-ecailles.jpg","images/divers/dragon-feu-tete2-face.jpg","images/divers/dragon-feu-tete2-gueule-face.jpg","images/divers/dragon-feu-tete2-gueule-profil.jpg","images/divers/dragon-feu-tete2-machoire-sans-flammes.jpg","images/divers/dragon-feu-tete2-machoire.jpg","images/divers/dragon-feu-tete2-oeil.jpg","images/divers/dragon-feu-tete2-pattes.jpg","images/divers/dragon-feu-tete2-profil.jpg","images/divers/requin-eau-croquis.jpg"];
 const VERSIONS_GZ="";
 // quand le Claude du dessinateur a créé ou changé ses propositions (m : « page|clé » → date) et quand chaque dessin a été envoyé (i : chemin
-// → date), tiré de git par fabriquer.py (dates()) : pour « Reprendre » de l'accueil (12-modifs.js)
+// → date), tiré de git par fabriquer.py (dates()) : pour « Modifiés » et « Récemment » (12-modifs.js, 12-volet.js)
 const DATES_DEPOT={"m":{"index.html|dragon.feu":"2026-12-02T21:16:44+00:00","index.html|dragon.feu.v2":"2026-12-02T21:16:44+00:00","index.html|dragon.feu.vol":"2026-12-02T21:16:44+00:00","index.html|inspi.raie":"2026-12-02T18:49:24+00:00","index.html|inspi.tortue":"2026-12-02T18:49:24+00:00","index.html|requin.eau.lisse":"2026-12-02T21:16:44+00:00","index.html|requin.six":"2026-12-02T18:49:24+00:00","index.html|requin.eau":"2026-12-02T21:16:44+00:00"},"i":{"images/divers/dragon-feu-croquis.png":"2026-12-02T00:03:21+00:00","images/divers/dragon-feu-tete2-ecailles.jpg":"2026-12-02T04:43:49+00:00","images/divers/dragon-feu-tete2-face.jpg":"2026-12-02T03:33:56+00:00","images/divers/dragon-feu-tete2-gueule-face.jpg":"2026-12-02T06:37:41+00:00","images/divers/dragon-feu-tete2-gueule-profil.jpg":"2026-12-02T06:37:41+00:00","images/divers/dragon-feu-tete2-machoire-sans-flammes.jpg":"2026-12-02T07:18:00+00:00","images/divers/dragon-feu-tete2-machoire.jpg":"2026-12-02T06:49:20+00:00","images/divers/dragon-feu-tete2-oeil.jpg":"2026-12-02T04:55:24+00:00","images/divers/dragon-feu-tete2-pattes.jpg":"2026-12-02T07:53:55+00:00","images/divers/dragon-feu-tete2-profil.jpg":"2026-12-02T03:33:56+00:00","images/divers/requin-eau-croquis.jpg":"2026-11-29T22:22:13+00:00"},"j":{"index.html|vil.hall":"2026-11-29T02:39:11+01:00","index.html|vil.armes":"2026-11-29T02:39:11+01:00","index.html|vil.musee":"2026-11-28T20:46:37+01:00","index.html|vil.maison":"2026-12-01T04:49:18+01:00","index.html|vil.taverne":"2026-11-28T21:37:35+01:00","index.html|vil.marchand":"2026-11-28T21:40:47+01:00","index.html|vil.mine":"2026-11-28T21:57:03+01:00","index.html|vil.elem":"2026-11-28T23:32:51+01:00","index.html|vil.fontaine":"2026-12-01T02:14:55+01:00","index.html|lob.astre":"2026-12-01T02:14:55+01:00","index.html|vil.dessous":"2026-12-01T02:14:55+01:00","index.html|hero.braise":"2026-11-28T10:48:59+01:00","index.html|hero.roc":"2026-11-28T10:48:59+01:00","index.html|hero.sylve":"2026-11-28T10:48:59+01:00","index.html|hero.volt":"2026-11-28T10:48:59+01:00","index.html|hero.ondine":"2026-11-28T10:48:59+01:00","index.html|hero.zephyr":"2026-11-28T10:48:59+01:00","index.html|vm.pistolet":"2026-11-28T04:50:32+01:00","index.html|vm.assaut":"2026-11-28T04:50:32+01:00","index.html|vm.sniper":"2026-11-28T04:50:32+01:00","index.html|vm.fusil":"2026-11-28T04:50:32+01:00","index.html|vm.pompe":"2026-11-28T04:50:32+01:00","index.html|vm.lance":"2026-11-28T04:50:32+01:00","index.html|vm.pelle":"2026-11-28T04:50:32+01:00","index.html|vm.marteau":"2026-11-28T04:50:32+01:00","index.html|vm.masse":"2026-11-28T04:50:32+01:00","index.html|vm.leurre":"2026-11-28T04:50:32+01:00","index.html|vm.radio":"2026-11-28T04:50:32+01:00","index.html|vm.grappin":"2026-11-28T04:50:32+01:00","index.html|nat.pin1":"2026-11-27T23:29:56+01:00","index.html|nat.pin2":"2026-11-27T23:29:56+01:00","index.html|nat.pin3":"2026-11-27T23:29:56+01:00","index.html|nat.arbre1":"2026-11-27T23:29:56+01:00","index.html|nat.arbre2":"2026-11-27T23:29:56+01:00","index.html|nat.arbre3":"2026-11-27T23:29:56+01:00","index.html|nat.palmier":"2026-11-27T23:29:56+01:00","index.html|nat.buisson1":"2026-11-27T23:29:56+01:00","index.html|nat.buisson2":"2026-11-27T23:29:56+01:00","index.html|nat.fleur1":"2026-11-27T23:29:56+01:00","index.html|nat.fleur2":"2026-11-27T23:29:56+01:00","index.html|nat.fleur3":"2026-11-27T23:29:56+01:00","index.html|nat.rocher1":"2026-11-27T23:29:56+01:00","index.html|nat.rocher2":"2026-11-27T23:29:56+01:00","index.html|nat.rocher3":"2026-11-27T23:29:56+01:00","index.html|nat.champi":"2026-11-27T23:29:56+01:00","index.html|nat.nuage1":"2026-11-27T23:29:56+01:00","index.html|nat.nuage2":"2026-11-27T23:29:56+01:00","index.html|set.portail":"2026-11-27T23:29:56+01:00","index.html|set.etal":"2026-11-27T23:29:56+01:00","index.html|set.marchand":"2026-11-27T23:29:56+01:00","index.html|set.lanterne":"2026-11-27T23:29:56+01:00","index.html|set.statue":"2026-11-27T23:29:56+01:00","index.html|set.colonne":"2026-11-27T23:29:56+01:00","index.html|set.arche":"2026-11-27T23:29:56+01:00","index.html|set.caisses":"2026-11-27T23:29:56+01:00","index.html|set.barriere":"2026-11-27T23:29:56+01:00","index.html|lob.banniere":"2026-12-01T02:14:55+01:00","index.html|lob.ilot":"2026-12-01T02:14:55+01:00","index.html|lob.sceau":"2026-12-01T02:14:55+01:00","index.html|pay.cel.arbre":"2026-11-27T23:29:56+01:00","index.html|pay.cel.roc":"2026-11-27T23:29:56+01:00","index.html|pay.cel.sol":"2026-11-27T23:29:56+01:00","index.html|pay.cel.grotte":"2026-11-27T23:29:56+01:00","index.html|pay.cel.monument":"2026-11-27T23:29:56+01:00","index.html|pay.cel.flot":"2026-11-27T23:29:56+01:00","index.html|pnj.villageois":"2026-11-27T23:29:56+01:00","index.html|pnj.animal":"2026-11-27T23:29:56+01:00","index.html|pnj.guide":"2026-11-27T23:29:56+01:00","index.html|hall.voile":"2026-11-29T02:39:11+01:00","index.html|arm.housse":"2026-11-29T02:39:11+01:00","index.html|arm.expo":"2026-11-29T02:39:11+01:00","index.html|mus.pieces":"2026-11-28T20:46:37+01:00","index.html|mar.articles":"2026-11-28T21:40:47+01:00","index.html|tav.trophees":"2026-11-28T21:37:35+01:00","index.html|mine.charge":"2026-11-28T21:57:03+01:00","index.html|elem.autels":"2026-11-28T23:32:51+01:00","index.html|lob.butin":"2026-12-01T02:14:55+01:00","toit.html|imm":"2026-11-30T01:39:48+01:00","toit.html|volets":"2026-11-30T01:39:48+01:00","toit.html|ville":"2026-11-30T01:39:48+01:00","toit.html|tyro":"2026-11-30T01:39:48+01:00","toit.html|barricade":"2026-11-30T01:39:48+01:00","toit.html|mur":"2026-11-30T01:39:48+01:00","toit.html|nid":"2026-11-30T01:39:48+01:00","toit.html|zombie":"2026-11-30T01:39:48+01:00","toit.html|heli":"2026-11-30T01:39:48+01:00","toit.html|boutique":"2026-11-30T01:39:48+01:00","toit.html|leurre":"2026-11-30T01:39:48+01:00","toit.html|missile":"2026-11-30T01:39:48+01:00","toit.html|cloison":"2026-11-30T01:39:48+01:00","toit.html|trou":"2026-11-30T01:39:48+01:00","toit.html|gravats":"2026-11-30T01:39:48+01:00","toit.html|planche":"2026-11-30T01:39:48+01:00","toit.html|hero.braise":"2026-11-28T10:48:59+01:00","toit.html|hero.roc":"2026-11-28T10:48:59+01:00","toit.html|hero.sylve":"2026-11-28T10:48:59+01:00","toit.html|hero.volt":"2026-11-28T10:48:59+01:00","toit.html|hero.ondine":"2026-11-28T10:48:59+01:00","toit.html|hero.zephyr":"2026-11-28T10:48:59+01:00","toit.html|vm.pistolet":"2026-11-28T04:50:32+01:00","toit.html|vm.assaut":"2026-11-28T04:50:32+01:00","toit.html|vm.sniper":"2026-11-28T04:50:32+01:00","toit.html|vm.fusil":"2026-11-28T04:50:32+01:00","toit.html|vm.pompe":"2026-11-28T04:50:32+01:00","toit.html|vm.lance":"2026-11-28T04:50:32+01:00","toit.html|vm.pelle":"2026-11-28T04:50:32+01:00","toit.html|vm.marteau":"2026-11-28T04:50:32+01:00","toit.html|vm.masse":"2026-11-28T04:50:32+01:00","toit.html|vm.leurre":"2026-11-28T04:50:32+01:00","toit.html|vm.radio":"2026-11-28T04:50:32+01:00","toit.html|vm.grappin":"2026-11-28T04:50:32+01:00","toit.html|pnj.villageois":"2026-11-28T00:38:20+01:00","toit.html|pnj.animal":"2026-11-28T00:38:20+01:00","toit.html|pnj.guide":"2026-11-28T00:38:20+01:00","ile.html|enemy.b":"2026-11-28T00:38:20+01:00","ile.html|enemy.tank":"2026-11-28T00:38:20+01:00","ile.html|enemy.air":"2026-11-28T00:38:20+01:00","ile.html|enemy.dig":"2026-11-28T00:38:20+01:00","ile.html|enemy.ste":"2026-11-28T00:38:20+01:00","ile.html|enemy.rng":"2026-11-28T00:38:20+01:00","ile.html|enemy.inc":"2026-11-28T00:38:20+01:00","ile.html|enemy.soi":"2026-11-28T00:38:20+01:00","ile.html|enemy.bro":"2026-11-28T00:38:20+01:00","ile.html|enemy.gol":"2026-11-28T00:38:20+01:00","ile.html|enemy.ecl":"2026-11-28T00:38:20+01:00","ile.html|enemy.sem":"2026-11-28T00:38:20+01:00","ile.html|enemy.tou":"2026-11-28T00:38:20+01:00","ile.html|enemy.gra":"2026-11-28T00:38:20+01:00","ile.html|boss.1":"2026-11-28T00:38:20+01:00","ile.html|boss.2":"2026-11-28T00:38:20+01:00","ile.html|boss.3":"2026-11-28T00:38:20+01:00","ile.html|tower.mortier":"2026-11-28T00:38:20+01:00","ile.html|tower.canon":"2026-11-28T00:38:20+01:00","ile.html|tower.archer":"2026-11-28T00:38:20+01:00","ile.html|wall":"2026-11-28T00:38:20+01:00","ile.html|shot.bomb":"2026-11-28T00:38:20+01:00","ile.html|shot.ball":"2026-11-28T00:38:20+01:00","ile.html|shot.arrow":"2026-11-28T00:38:20+01:00","ile.html|set.navire":"2026-11-28T00:38:20+01:00","ile.html|hero.braise":"2026-11-28T10:48:59+01:00","ile.html|hero.roc":"2026-11-28T10:48:59+01:00","ile.html|hero.sylve":"2026-11-28T10:48:59+01:00","ile.html|hero.volt":"2026-11-28T10:48:59+01:00","ile.html|hero.ondine":"2026-11-28T10:48:59+01:00","ile.html|hero.zephyr":"2026-11-28T10:48:59+01:00","ile.html|vm.pistolet":"2026-11-28T04:50:32+01:00","ile.html|vm.assaut":"2026-11-28T04:50:32+01:00","ile.html|vm.sniper":"2026-11-28T04:50:32+01:00","ile.html|vm.fusil":"2026-11-28T04:50:32+01:00","ile.html|vm.pompe":"2026-11-28T04:50:32+01:00","ile.html|vm.lance":"2026-11-28T04:50:32+01:00","ile.html|vm.pelle":"2026-11-28T04:50:32+01:00","ile.html|vm.marteau":"2026-11-28T04:50:32+01:00","ile.html|vm.grappin":"2026-11-28T04:50:32+01:00","ile.html|nat.pin1":"2026-11-28T00:38:20+01:00","ile.html|nat.pin2":"2026-11-28T00:38:20+01:00","ile.html|nat.pin3":"2026-11-28T00:38:20+01:00","ile.html|nat.arbre1":"2026-11-28T00:38:20+01:00","ile.html|nat.arbre2":"2026-11-28T00:38:20+01:00","ile.html|nat.arbre3":"2026-11-28T00:38:20+01:00","ile.html|nat.palmier":"2026-11-28T00:38:20+01:00","ile.html|nat.arbreMort":"2026-11-28T00:38:20+01:00","ile.html|nat.souche":"2026-11-28T00:38:20+01:00","ile.html|nat.tronc":"2026-11-28T00:38:20+01:00","ile.html|nat.buisson1":"2026-11-28T00:38:20+01:00","ile.html|nat.buisson2":"2026-11-28T00:38:20+01:00","ile.html|nat.fougere":"2026-11-28T00:38:20+01:00","ile.html|nat.herbe":"2026-11-28T00:38:20+01:00","ile.html|nat.fleur1":"2026-11-28T00:38:20+01:00","ile.html|nat.fleur2":"2026-11-28T00:38:20+01:00","ile.html|nat.fleur3":"2026-11-28T00:38:20+01:00","ile.html|nat.rocher1":"2026-11-28T00:38:20+01:00","ile.html|nat.rocher2":"2026-11-28T00:38:20+01:00","ile.html|nat.rocher3":"2026-11-28T00:38:20+01:00","ile.html|nat.caillou":"2026-11-28T00:38:20+01:00","ile.html|nat.rocherMousse":"2026-11-28T00:38:20+01:00","ile.html|nat.champi":"2026-11-28T00:38:20+01:00","ile.html|nat.roseaux":"2026-11-28T00:38:20+01:00","ile.html|nat.nuage1":"2026-11-28T00:38:20+01:00","ile.html|nat.nuage2":"2026-11-28T00:38:20+01:00","ile.html|nat.recif":"2026-11-28T00:38:20+01:00","ile.html|nat.ilot":"2026-11-28T00:38:20+01:00","ile.html|nat.mouette":"2026-11-28T00:38:20+01:00","ile.html|set.portail":"2026-11-28T00:38:20+01:00","ile.html|set.etal":"2026-11-28T00:38:20+01:00","ile.html|set.marchand":"2026-11-28T00:38:20+01:00","ile.html|set.lanterne":"2026-11-28T00:38:20+01:00","ile.html|set.statue":"2026-11-28T00:38:20+01:00","ile.html|set.colonne":"2026-11-28T00:38:20+01:00","ile.html|set.arche":"2026-11-28T00:38:20+01:00","ile.html|set.caisses":"2026-11-28T00:38:20+01:00","ile.html|set.barriere":"2026-11-28T00:38:20+01:00","ile.html|set.panneau":"2026-11-28T00:38:20+01:00","ile.html|set.ponton":"2026-11-28T00:38:20+01:00","ile.html|set.barque":"2026-11-28T00:38:20+01:00","ile.html|set.coeur":"2026-11-28T00:38:20+01:00","ile.html|obj.relique":"2026-11-28T00:38:20+01:00","ile.html|set.monolithe":"2026-11-28T00:38:20+01:00","ile.html|pnj.villageois":"2026-11-28T00:38:20+01:00","ile.html|pnj.animal":"2026-11-28T00:38:20+01:00","ile.html|pnj.guide":"2026-11-28T00:38:20+01:00"}};
 // la première version de chaque modèle de dessin/modeles/ (« page|clé » → [date de la première version, nombre de versions, empreinte de
 // son image dans dessin/vignettes/versions/ ou '', date où il apparaît], vignettes.js --versions puis fabriquer.py premieres()) : la case PENDANT des
@@ -11240,7 +11218,7 @@ function estRetouche(k) {
 const vide = t => !t || !Object.values(t.variantes || {}).some(v => !videR(v));
 return !vide(RET.local[k]) || !vide(RET.depot[k]);
 }
-// le parcours d'une chose de la liste ou de « Reprendre » : un modèle (de cette île ; d'une autre île : Claude), un dessin de Planche,
+// le parcours d'une chose de la liste ou de « Modifiés » : un modèle (de cette île ; d'une autre île : Claude), un dessin de Planche,
 // une scène (faite dans l'appli ; une scène partagée, comme « La rencontre », a été composée par Claude, puis peut-être modifiée ici),
 // un dessin envoyé
 function parcoursDe(e) {
@@ -11282,53 +11260,38 @@ b.appendChild(s);
 });
 return b;
 }
-// La page 3D (étape 3 de l'Atelier pro, commande de Frédéric du 03/12 à 17 h 47 ; la maquette qui fait foi : « Maquette-page-3D-v2 » ;
-// l'étape 4, commande du 03/12 à 19 h 33, croquis « Croquis-volet-1-categories » et « Croquis-volet-2-projets » : la vue en vitrine, le volet
-// qui glisse) : la page principale quand l'accueil est fermé. De haut en bas, en portrait :
-// - l'en-tête de l'accueil (#ahaut, 13-accueil.js), le même : il est déplacé ici quand l'accueil se ferme, avec « 3D » allumé ;
-// - la vitrine : la vue 3D, petite (22 % de la hauteur, au moins 190 px tant que ça ne dépasse pas 30 %), qui ne défile jamais et ne
-//   modifie rien. Par-dessus : « CATÉGORIE · 3 / 8 » et le nom (avec les icônes de son origine, 12-origine.js) en haut à gauche, les flèches
-//   rondes précédent et suivant au milieu des bords, « Ouvrir » (crayon) en bas à droite, la poignée en bas au milieu (la glisser agrandit
-//   ou réduit la vue, 15 à 60 % de la hauteur ; localStorage « atelier.vue3d » = { h, l }). Le modèle y tourne lentement tout seul (il
-//   s'arrête quand le doigt touche la vue, et reprend après quelques secondes ; pas du tout si le téléphone demande moins d'animations,
-//   ou si on l'a coupé dans les réglages de l'accueil : localStorage « atelier.vitrine » = « fixe »). Le doigt tourne et le pincement
-//   zoome, pour regarder seulement : pas de réglages, pas de repère de 1,70 m, pas d'emprise ;
-// - le volet (12-volet.js) : ses deux pages, catégories et projets, qu'on fait glisser de côté ; puis la bande de la catégorie (son nom,
-//   son nombre, la loupe, liste ou vignettes), qui reste collée sous la vue quand le volet est sorti par le haut (la toucher fait remonter
-//   au volet) ; puis les modèles de la catégorie, en lignes comme la liste de l'étape 2 (13-accueil-liste.js). Volet, bande et liste défilent
-//   ensemble sous la vitrine, qui reste en place.
-// En paysage : la vitrine à gauche (la moitié de la largeur ; la poignée, sur son bord droit, règle la largeur : 35 à 70 %), le volet et la
-// liste à droite.
-// « Ouvrir » ouvre l'éditeur (body.editeur ; c'est l'ancien plein écran) : la vue prend tout l'écran avec tous les outils : « ‹ Terminé » et le
-// titre en haut ; les flèches ; Photo et ⋯ (le panneau « Plus », 12-plus.js) en bas à gauche ; Recentrer et Pause en bas à droite ; la
-// rangée des réglages du modèle (09-dock.js), le repère de 1,70 m s'il est montré ; Retoucher, Comparer, Ajouter à une scène en bas
-// (en paysage : en haut à droite). « ‹ Terminé » revient à la page ; la vitrine montre le modèle comme l'éditeur l'a laissé (rien ne se
-// remet à zéro). Retoucher, une scène, Comparer s'ouvrent depuis l'éditeur (s'il n'est pas ouvert, il s'ouvre d'abord) et y reviennent.
-// Toucher une ligne charge le modèle sans quitter la page ; l'appui long ou ⋯ ouvre ses options (le rangement : favori, statut, projet,
-// catégorie). Les flèches suivent la liste et passent à la catégorie voisine au bout d'une catégorie (dans « Récemment » : les 12 récents).
-// La tuile allumée suit le modèle affiché ; toucher une autre tuile montre ses modèles sans changer le modèle. La loupe cherche dans toute
-// l'île (ou tout le projet). L'état de la page (projet, catégorie, page du volet, recherche, défilement) est gardé pour un rechargement :
-// sessionStorage « atelier.page3d.<page> » (12-ecran.js), et l'éditeur ouvert ou non dans « atelier.ecran.<page> ».
-// Étape 5 (commande du 03/12, 21 h 14 ; croquis « Croquis-3D-corrige », « Croquis-3D-defile », « Croquis-nouveau-modele ») : la bande du titre
-// de la vitrine (catégorie, position, nom) s'enlève ; à sa place, le bouton « ＋ Nouveau modèle » (12-nouveau.js), tout en haut de la page, sous
-// l'en-tête, dans sa propre bande (#p3nouveau), jamais sur la vitrine. La vitrine est plus basse (130 px sur un iPhone 13 ou un Pixel 7). En
-// portrait, le bouton et la vitrine sont dans ce qui défile (#p3defile, placer3) : en faisant défiler vers le bas, le bouton sort par le haut
-// et la vitrine se colle sous l'en-tête (position: sticky), puis la bande de la catégorie se colle sous la vitrine, avec le nom du modèle
-// affiché quand sa ligne n'est pas à l'écran. En paysage, le bouton est en haut de la colonne de gauche, la vitrine dessous (45 % de la
-// largeur). Le projet « Tout » (12-lots.js) est celui de l'arrivée sur la page.
+// La page 3D : la page principale quand l'accueil est fermé (segment « 3D » de l'en-tête). Son histoire (étapes 3 à 8 de l'Atelier pro,
+// commandes de Frédéric des 03 et 04/12) est dans JOURNAL.md ; ici, seulement ce qu'elle fait aujourd'hui.
+// En portrait, de haut en bas :
+// - l'en-tête (#ahaut, 13-accueil.js), le même que sur l'accueil, déplacé ici quand l'accueil se ferme, avec « 3D » allumé ;
+// - le bouton « ＋ Nouveau modèle » (#p3nouveau, 12-nouveau.js), sur toute la largeur : il défile avec la page et sort par le haut ;
+// - la vitrine (#scene, 155 px, taille3) : elle ne modifie rien. Elle se colle sous l'en-tête quand on fait défiler (position: sticky,
+//   placer3). Dessus : ◀ ▶ au milieu des bords, « Ouvrir » en haut à droite. Le modèle y tourne lentement tout seul (arrêté par le doigt,
+//   reprend après quelques secondes ; jamais si le téléphone demande moins d'animations, ni si les réglages de l'accueil l'ont coupé :
+//   localStorage « atelier.vitrine » = « fixe »). Le doigt tourne et le pincement zoome, pour regarder seulement ;
+// - le volet (12-volet.js) : l'interrupteur [ Catégories | Projets ] au milieu, ses pages de 2 rangées de 4 tuiles ; puis la bande de la
+//   catégorie (nom, nombre, loupe, liste ou vignettes), collée sous la vitrine quand le volet est sorti ; puis les modèles de la catégorie
+//   (les lignes de 13-accueil-liste.js).
+// En paysage : la vitrine à gauche (40 % de la largeur), le volet et la liste à droite.
+// « Ouvrir » ouvre l'éditeur (body.editeur) : la vue prend tout l'écran avec tous les outils (« ‹ Terminé », les flèches, Photo et ⋯ de
+// 12-plus.js, Recentrer, Pause, la rangée des réglages du modèle de 09-dock.js, Retoucher, Comparer, Ajouter à une scène). Retoucher, une
+// scène et Comparer s'ouvrent depuis l'éditeur et y reviennent ; « ‹ Terminé » ramène à la vitrine, qui montre le modèle comme
+// l'éditeur l'a laissé.
+// Toucher une ligne charge le modèle sans quitter la page ; l'appui long ou ⋯ ouvre ses options. Les flèches suivent la liste et passent
+// à la catégorie voisine au bout d'une catégorie. « Tout » (12-lots.js) est le projet de l'arrivée. L'état de la page (projet, catégorie,
+// page du volet, recherche, défilement) est gardé pour un rechargement : sessionStorage « atelier.page3d.<page> » (12-ecran.js), et
+// l'éditeur ouvert ou non dans « atelier.ecran.<page> ».
 // P3.ctx : '' (l'île), « p:<id> » (un projet) ou « tout » (les trois îles, 12-lots.js) ; P3.cat : la catégorie montrée (« @recent » : Récemment) ; P3.cherche, P3.q : la
 // recherche ; P3.C : les catégories montrées ; P3.vu : le modèle dont la page suit déjà la catégorie ; P3.pret : la page est prête
 const P3 = { ctx: '', cat: '', cherche: false, q: '', C: null, vu: null, pret: false };
-// étape 6 (commande du 03/12, 23 h 05 ; croquis « Croquis-3D-reduite ») : plus de poignée, la vitrine a une hauteur fixe. L'ancienne taille
-// choisie à la poignée (localStorage « atelier.vue3d », étapes 3 à 5) est effacée au chargement et n'est plus jamais lue.
+// l'ancienne taille choisie à la poignée (localStorage « atelier.vue3d », étapes 3 à 5, poignée retirée à l'étape 6) : effacée au chargement
 try {
 localStorage.removeItem('atelier.vue3d');
 } catch (_) {}
 // le même test que le style (style.css : @media (orientation: landscape))
 const paysage3 = () => matchMedia('(orientation: landscape)').matches;
-// la hauteur (portrait) ou la largeur (paysage) de la vitrine, en pixels : 155 px en portrait (étape 8 : « Passe la 3D à 155 px. » ;
-// iPhone 13 : 664 px de haut, Pixel 7 : 839), la règle de l'étape 6 (120 px) à l'échelle 155 / 120 : de 142 px (écran de moins de
-// 550 px) à 168 px (plus de 975 px), jamais plus ; 40 % de la largeur en paysage
+// la hauteur (portrait) ou la largeur (paysage) de la vitrine, en pixels : 155 px en portrait sur un iPhone 13 (664 px utiles) ou un
+// Pixel 7 (839) ; de 142 px (écran de moins de 600 px) à 168 px (plus de 900 px), jamais plus ; 40 % de la largeur en paysage
 function taille3() {
 const a = $('#app'),
 H = a.clientHeight || innerHeight,
@@ -11338,7 +11301,7 @@ if (H < 600) return Math.max(142, Math.round(H * 0.2583));
 if (H > 900) return Math.min(168, Math.round(H * 0.1722));
 return 155;
 }
-// étape 5 : en portrait, sur la page (ni l'éditeur ni un mode), le bouton « Nouveau modèle » et la vitrine vont dans ce qui défile
+// en portrait, sur la page (ni l'éditeur ni un mode), le bouton « Nouveau modèle » et la vitrine vont dans ce qui défile
 // (#p3defile) : le bouton sort par le haut, la vitrine reste collée sous l'en-tête ; sinon ils retournent dans la grille de #app
 // (appelé par taille, 06-camera.js, à chaque changement de taille ou d'écran)
 function placer3() {
@@ -11848,7 +11811,6 @@ if (re) re.disabled = !renderer || !!(sceneInfo && sceneInfo.erreur);
 // ---------------------------------------------------------------- la vitrine et l'éditeur
 // ED.on : l'éditeur est ouvert (il le reste pendant Retoucher, une scène, Comparer, qui y reviennent)
 const ED = { on: false };
-const editeurOuvert = () => ED.on;
 // la vitrine : la page 3D, sans l'éditeur ni un mode
 const enVitrine3 = () => !ED.on && !R.on && !SC.on && !CP.on;
 // sansScene : un mode va prendre la vue (il refait sa scène lui-même)
@@ -12895,7 +12857,7 @@ function changer(fn){R.hist.push(JSON.stringify(R.v));if(R.hist.length>80)R.hist
 function nettoyer(){for(const id in R.v.pieces){const e=R.v.pieces[id];if(e.pts&&!Object.keys(e.pts).length)delete e.pts;if(e.c===undefined||e.c===null)delete e.c;if(!Object.keys(e).length)delete R.v.pieces[id];}}
 function annulerR(){if(!R.hist.length)return;R.redo.push(JSON.stringify(R.v));R.v=JSON.parse(R.hist.pop());construireRetouche();sauverR();majBarresR();message('Annulé.',1200);}
 function retablirR(){if(!R.redo.length)return;R.hist.push(JSON.stringify(R.v));R.v=JSON.parse(R.redo.pop());construireRetouche();sauverR();majBarresR();message('Rétabli.',1200);}
-// page : l'île du modèle (pour « Reprendre » de l'accueil, 12-modifs.js)
+// page : l'île du modèle (pour « Modifiés », 12-modifs.js)
 function sauverR(){const B=R.base,t=RET.local[B.k]||(RET.local[B.k]={cle:B.k,nom:B.it.n,variantes:{}});t.page=PAGE;
 if(videR(R.v))delete t.variantes[B.vr];else t.variantes[B.vr]={empreinte:B.emp,ctx:B.ctx,quand:new Date().toISOString(),pieces:R.v.pieces,ajouts:R.v.ajouts};
 if(!Object.keys(t.variantes).length)delete RET.local[B.k];
@@ -13085,7 +13047,7 @@ d.importes.push(id);
 }
 return d;
 })();
-// la date de la dernière modification d'une scène (mq, pour « Reprendre » de l'accueil, 12-modifs.js) : son nom ou ses modèles ont
+// la date de la dernière modification d'une scène (mq, pour « Modifiés », 12-modifs.js) : son nom ou ses modèles ont
 // changé depuis la dernière sauvegarde, ou c'est une scène qu'on vient de créer (pas une scène partagée qui arrive du dépôt)
 const SC_SIG = new Map();
 const sigScene = s => JSON.stringify([s.nom, s.items]);
@@ -13965,33 +13927,24 @@ majBarresSc();
 $('#sccopie').addEventListener('click', copierItem);
 $('#screglages').addEventListener('click', reglagesItem);
 $('#scretire').addEventListener('click', retirerItem);
-// Le volet de la page 3D (étape 4 de l'Atelier pro, commande de Frédéric du 03/12, 19 h 33 à 19 h 41 ; croquis « Croquis-volet-1-categories »
-// et « Croquis-volet-2-projets ») : les tuiles de l'étape 3 deviennent un volet à deux pages qu'on fait glisser de côté au doigt (le
-// défilement natif du navigateur, aimanté : scroll-snap ; le doigt qui glisse en hauteur fait défiler la liste, jamais le volet).
-// - Page 1, « CATÉGORIES · <île ou projet> » : « Récemment » d'abord (les 12 derniers modèles créés ou modifiés, du plus récent au plus
-//   ancien), puis les catégories, puis « ＋ Catégorie » (au bord pointillé) qui en crée une sur ce téléphone.
-// - Page 2, « PROJETS » : « ＋ Nouvelle création » (au bord pointillé : un nouveau projet, feuille plus bas), les trois îles avec leur
-//   nombre de modèles, puis ses projets (étape 2) avec leur couleur. Le projet en cours est allumé. Toucher un projet (ou cette île)
-//   ramène le volet à la page 1, sur ses catégories ; une autre île s'ouvre sur sa page, directement sur la page 3D, volet en page 1.
-// Au-dessus du volet : son titre, « Modifier », deux points (le point allumé est un trait bleu ; toucher un point mène à sa page).
-// « Modifier » (ou l'appui long sur une tuile) passe la page en mode rangement, comme « Organiser » à l'étape 2 : la poignée pour l'ordre,
-// renommer et changer l'icône, l'œil pour cacher ou montrer, supprimer une catégorie créée sur ce téléphone (ses modèles reviennent à leur
-// catégorie d'origine) ; « Récemment » reste en tête, les catégories du catalogue ne se suppriment pas. Sur la page 2 : l'ordre et l'œil.
+// Le volet de la page 3D (sous la vitrine). Son histoire (étapes 4 à 6 de l'Atelier pro, 03/12) est dans JOURNAL.md ; aujourd'hui :
+// - deux volets séparés, Catégories et Projets ; on passe de l'un à l'autre par l'interrupteur [ Catégories | Projets ], au milieu de la
+//   ligne du volet ; les points des pages à gauche (celles du volet ouvert, aucun s'il n'en a qu'une), « Modifier » à droite ;
+// - chaque volet en pages de 2 rangées de 4 tuiles, toutes de la même hauteur (des cases invisibles remplissent une page à moitié vide) ;
+//   le glissé de côté (défilement natif aimanté, scroll-snap) change de page dans le volet ouvert ; rien ne bouge dessous ;
+// - Catégories : « Récemment » d'abord (les 12 derniers modèles créés ou modifiés), puis les catégories, puis « ＋ Catégorie » ;
+// - Projets : « ＋ Nouvelle création », « Tout », les trois îles, puis ses projets (étape 2). Toucher un projet repasse sur Catégories,
+//   avec les siennes ; une autre île s'ouvre sur sa page, directement sur la page 3D ;
+// - « Modifier » (ou l'appui long sur une tuile) : la poignée pour l'ordre, renommer et changer l'icône, l'œil pour cacher, supprimer une
+//   catégorie créée sur ce téléphone (ses modèles reviennent à leur catégorie d'origine) ; « Récemment » reste en tête, les catégories du
+//   catalogue ne se suppriment pas ; sur les projets : l'ordre et l'œil.
+// Le volet ouvert et sa page reviennent au rechargement (etat3 : vo, v).
 // Où c'est gardé, sur ce téléphone : l'ordre des catégories et des projets, comme à l'étape 2 (localStorage « atelier.ordre » : g, p) ;
 // le reste dans une clé nouvelle, « atelier.tuiles » = { n: compteur, c: { <île ou p:projet>: [{ g: 'c:3', nom, ic }] } (créées),
 // noms: { <ctx>: { <catégorie>: nom } }, ics: { <ctx>: { <catégorie>: icône } }, cache: { <ctx>: [catégories cachées] },
 // m: { <ctx>: { <référence>: catégorie } } (« Changer de catégorie… »), cacheP: [projets cachés du volet] }. Rien ne change dans les
 // clés d'avant. Pour qu'une catégorie soit la même sur tous les téléphones, le Claude du dessinateur l'écrit dans le modèle :
 // MODELS['clé'].categorie (et .categorieIcone), voir categorieBase (11-ranger.js) et LISEZMOI § 2.
-// Étape 5 (commande du 03/12, 21 h 14) : toutes les pages du volet ont la même hauteur, 2 rangées de 4 tuiles, jamais plus (une page à
-// moitié vide garde sa hauteur : des cases invisibles la remplissent) ; au-delà de 8, les tuiles passent sur une page suivante. Les pages :
-// les catégories (une ou plusieurs ; « ＋ Catégorie » en dernier), puis les projets (« ＋ Nouvelle création », « Tout », les îles, les
-// projets) ; un point par page. Rien sous le volet ne bouge pendant le glissé (plus de hauteur qui change).
-// Étape 6 (commande du 03/12, 23 h 05 ; croquis « Croquis-3D-reduite », « Croquis-volet-projets ») : deux volets séparés, Catégories et
-// Projets ; on passe de l'un à l'autre par l'interrupteur [ Catégories | Projets ], au milieu de la ligne du volet (à la place du titre),
-// les points des pages à gauche (seulement celles du volet ouvert, aucun s'il n'en a qu'une), « Modifier » à droite (sur le volet ouvert).
-// Le glissé de côté ne change que la page du volet ouvert. Toucher un projet repasse sur Catégories. Les deux volets ont la même hauteur
-// (2 rangées) : rien ne bouge dessous quand on bascule. Le volet ouvert et sa page reviennent au rechargement (etat3 : vo, v).
 const RECENT = '@recent';
 // VOLET.vol : le volet ouvert, 'c' (catégories) ou 'p' (projets) ; VOLET.page : sa page montrée (dans VOLET.pages : { t: 'c' ou 'p', i : son
 // rang }) ; VOLET.modif : le mode « Modifier » (sur les catégories, modifT 'c', ou les projets, 'p' : une seule page, la liste de
@@ -15090,9 +15043,9 @@ const GESTES = [
 ['Un doigt', 'Tourner autour du modèle'],
 ['Deux doigts', 'Pincer : zoom · glisser : déplacer la vue'],
 ['Toucher deux fois', 'Recentrer'],
-['Tirer l’en-tête vers le bas', 'Rafraîchir l’Atelier (ou la liste, remontée en haut)'],
-['Glisser la poignée', '(en bas de la vue) agrandir ou réduire la vue ; toucher deux fois : sa taille de départ'],
-['Glisser le volet de côté', '(sous la vue) des catégories aux projets, et retour'],
+['Tirer vers le bas, en haut de la page', 'Actualiser l’Atelier (tu retrouves le même écran)'],
+['Glisser la page de côté', 'Passer de l’accueil à la 3D, puis à la 2D, et retour'],
+['Glisser le volet de côté', '(sous la vue) ses autres pages ; l’interrupteur passe des catégories aux projets'],
 ['Appui long sur une tuile', '(dans le volet) ranger, renommer, cacher les tuiles'],
 ['Appui long sur un modèle', '(dans la liste) ses options : favori, projet, statut…'],
 ['Scène, un doigt', 'Déplacer, monter, tourner ou agrandir le modèle choisi']
@@ -16303,7 +16256,7 @@ bloc('Aide');
 g.appendChild(ligneAcc({ ic: 'aide', titre: 'Gestes et raccourcis', fn: () => aideRaccourcis() }));
 const m = cree('div', 'amode');
 m.innerHTML =
-'<b>Comment ça marche</b><ol><li>Dessine sur papier, ou dans Planche (2D) : tes dessins restent sur le téléphone.</li><li>Envoie la photo (Importer) ou, dans Planche, « Envoyer à Frédéric », et dis à ton Claude quoi en faire.</li><li>Il fabrique le modèle 3D en code. Tu le vois ici dès qu’il l’a publié. Il n’entre dans le jeu que si Frédéric le décide.</li></ol>';
+'<b>Comment ça marche</b><ol><li>Dessine sur papier, ou dans Planche (2D) : tes dessins restent sur le téléphone.</li><li>Envoie la photo (3D › « Nouveau modèle » › « Partir d’une photo ») ou, dans Planche, « Envoyer à Frédéric », et dis à ton Claude quoi en faire.</li><li>Il fabrique le modèle 3D en code. Tu le vois ici dès qu’il l’a publié. Il n’entre dans le jeu que si Frédéric le décide.</li></ol>';
 c.appendChild(m);
 bloc('Tes modèles');
 if (SUPPR.size)

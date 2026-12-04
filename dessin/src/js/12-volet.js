@@ -1,30 +1,21 @@
-// Le volet de la page 3D (étape 4 de l'Atelier pro, commande de Frédéric du 03/12, 19 h 33 à 19 h 41 ; croquis « Croquis-volet-1-categories »
-// et « Croquis-volet-2-projets ») : les tuiles de l'étape 3 deviennent un volet à deux pages qu'on fait glisser de côté au doigt (le
-// défilement natif du navigateur, aimanté : scroll-snap ; le doigt qui glisse en hauteur fait défiler la liste, jamais le volet).
-// - Page 1, « CATÉGORIES · <île ou projet> » : « Récemment » d'abord (les 12 derniers modèles créés ou modifiés, du plus récent au plus
-//   ancien), puis les catégories, puis « ＋ Catégorie » (au bord pointillé) qui en crée une sur ce téléphone.
-// - Page 2, « PROJETS » : « ＋ Nouvelle création » (au bord pointillé : un nouveau projet, feuille plus bas), les trois îles avec leur
-//   nombre de modèles, puis ses projets (étape 2) avec leur couleur. Le projet en cours est allumé. Toucher un projet (ou cette île)
-//   ramène le volet à la page 1, sur ses catégories ; une autre île s'ouvre sur sa page, directement sur la page 3D, volet en page 1.
-// Au-dessus du volet : son titre, « Modifier », deux points (le point allumé est un trait bleu ; toucher un point mène à sa page).
-// « Modifier » (ou l'appui long sur une tuile) passe la page en mode rangement, comme « Organiser » à l'étape 2 : la poignée pour l'ordre,
-// renommer et changer l'icône, l'œil pour cacher ou montrer, supprimer une catégorie créée sur ce téléphone (ses modèles reviennent à leur
-// catégorie d'origine) ; « Récemment » reste en tête, les catégories du catalogue ne se suppriment pas. Sur la page 2 : l'ordre et l'œil.
+// Le volet de la page 3D (sous la vitrine). Son histoire (étapes 4 à 6 de l'Atelier pro, 03/12) est dans JOURNAL.md ; aujourd'hui :
+// - deux volets séparés, Catégories et Projets ; on passe de l'un à l'autre par l'interrupteur [ Catégories | Projets ], au milieu de la
+//   ligne du volet ; les points des pages à gauche (celles du volet ouvert, aucun s'il n'en a qu'une), « Modifier » à droite ;
+// - chaque volet en pages de 2 rangées de 4 tuiles, toutes de la même hauteur (des cases invisibles remplissent une page à moitié vide) ;
+//   le glissé de côté (défilement natif aimanté, scroll-snap) change de page dans le volet ouvert ; rien ne bouge dessous ;
+// - Catégories : « Récemment » d'abord (les 12 derniers modèles créés ou modifiés), puis les catégories, puis « ＋ Catégorie » ;
+// - Projets : « ＋ Nouvelle création », « Tout », les trois îles, puis ses projets (étape 2). Toucher un projet repasse sur Catégories,
+//   avec les siennes ; une autre île s'ouvre sur sa page, directement sur la page 3D ;
+// - « Modifier » (ou l'appui long sur une tuile) : la poignée pour l'ordre, renommer et changer l'icône, l'œil pour cacher, supprimer une
+//   catégorie créée sur ce téléphone (ses modèles reviennent à leur catégorie d'origine) ; « Récemment » reste en tête, les catégories du
+//   catalogue ne se suppriment pas ; sur les projets : l'ordre et l'œil.
+// Le volet ouvert et sa page reviennent au rechargement (etat3 : vo, v).
 // Où c'est gardé, sur ce téléphone : l'ordre des catégories et des projets, comme à l'étape 2 (localStorage « atelier.ordre » : g, p) ;
 // le reste dans une clé nouvelle, « atelier.tuiles » = { n: compteur, c: { <île ou p:projet>: [{ g: 'c:3', nom, ic }] } (créées),
 // noms: { <ctx>: { <catégorie>: nom } }, ics: { <ctx>: { <catégorie>: icône } }, cache: { <ctx>: [catégories cachées] },
 // m: { <ctx>: { <référence>: catégorie } } (« Changer de catégorie… »), cacheP: [projets cachés du volet] }. Rien ne change dans les
 // clés d'avant. Pour qu'une catégorie soit la même sur tous les téléphones, le Claude du dessinateur l'écrit dans le modèle :
 // MODELS['clé'].categorie (et .categorieIcone), voir categorieBase (11-ranger.js) et LISEZMOI § 2.
-// Étape 5 (commande du 03/12, 21 h 14) : toutes les pages du volet ont la même hauteur, 2 rangées de 4 tuiles, jamais plus (une page à
-// moitié vide garde sa hauteur : des cases invisibles la remplissent) ; au-delà de 8, les tuiles passent sur une page suivante. Les pages :
-// les catégories (une ou plusieurs ; « ＋ Catégorie » en dernier), puis les projets (« ＋ Nouvelle création », « Tout », les îles, les
-// projets) ; un point par page. Rien sous le volet ne bouge pendant le glissé (plus de hauteur qui change).
-// Étape 6 (commande du 03/12, 23 h 05 ; croquis « Croquis-3D-reduite », « Croquis-volet-projets ») : deux volets séparés, Catégories et
-// Projets ; on passe de l'un à l'autre par l'interrupteur [ Catégories | Projets ], au milieu de la ligne du volet (à la place du titre),
-// les points des pages à gauche (seulement celles du volet ouvert, aucun s'il n'en a qu'une), « Modifier » à droite (sur le volet ouvert).
-// Le glissé de côté ne change que la page du volet ouvert. Toucher un projet repasse sur Catégories. Les deux volets ont la même hauteur
-// (2 rangées) : rien ne bouge dessous quand on bascule. Le volet ouvert et sa page reviennent au rechargement (etat3 : vo, v).
 const RECENT = '@recent';
 // VOLET.vol : le volet ouvert, 'c' (catégories) ou 'p' (projets) ; VOLET.page : sa page montrée (dans VOLET.pages : { t: 'c' ou 'p', i : son
 // rang }) ; VOLET.modif : le mode « Modifier » (sur les catégories, modifT 'c', ou les projets, 'p' : une seule page, la liste de

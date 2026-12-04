@@ -381,11 +381,22 @@ function cas(it) {
         return [r.left + r.width / 2, r.top + r.height / 2];
       });
       const idT = await p.evaluate(() => window.VIS.etat.it.id);
-      await p.evaluate(() => (window.__marque = 1));
+      // (étape 8 : on ne tire que depuis le haut de la page ; la liste a pu défiler plus haut dans ce test)
+      await p.evaluate(() => {
+        document.querySelector('#p3defile').scrollTop = 0;
+        window.__marque = 1;
+      });
+      await p.waitForTimeout(150);
       let vt = await tire(hb[0], hb[1], 70);
       verifie('tirer un peu l\'en-tête : la pastille descend, pas de rafraîchissement, pas de clic', vt.op > 0.5 && !vt.pret && (await p.evaluate(() => window.__marque === 1)) && !(await p.locator('#accueil').isVisible()), JSON.stringify(vt));
-      vt = await tire(vb.x + vb.w / 2, vb.y + 40, Math.max(60, vb.h - 70));
+      // (la vue, mesurée à nouveau : la page est remontée tout en haut, la vue est sous « ＋ Nouveau modèle »)
+      const vb2 = await p.evaluate(() => {
+        const r = document.querySelector('#cv').getBoundingClientRect();
+        return { x: r.left, y: r.top, w: r.width, h: r.height };
+      });
+      vt = await tire(vb2.x + vb2.w / 2, vb2.y + 40, Math.max(60, vb2.h - 70));
       verifie('tirer vers le bas sur la vue 3D ne rafraîchit pas', vt.op < 0.1 && (await p.evaluate(() => window.__marque === 1)), JSON.stringify(vt));
+      await p.evaluate(() => (document.querySelector('#p3defile').scrollTop = 0));
       vt = await tire(hb[0], hb[1], Math.min(200, vp.height - hb[1] - 20), true);
       verifie('tirer loin l\'en-tête rafraîchit la page (même modèle)', vt.pret && (await p.evaluate(() => window.__marque === undefined)) && (await p.evaluate(() => window.VIS.etat.it.id)) === idT, JSON.stringify(vt));
       const cat = await p.evaluate(() => {

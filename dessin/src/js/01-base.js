@@ -8,7 +8,7 @@ const SCENES_DEPOT=/*@SCENES@*/;
 const IMAGES_DEPOT=/*@IMAGES@*/;
 const VERSIONS_GZ=/*@VERSIONS@*/;
 // quand le Claude du dessinateur a créé ou changé ses propositions (m : « page|clé » → date) et quand chaque dessin a été envoyé (i : chemin
-// → date), tiré de git par fabriquer.py (dates()) : pour « Reprendre » de l'accueil (12-modifs.js)
+// → date), tiré de git par fabriquer.py (dates()) : pour « Modifiés » et « Récemment » (12-modifs.js, 12-volet.js)
 const DATES_DEPOT=/*@DATES@*/;
 // la première version de chaque modèle de dessin/modeles/ (« page|clé » → [date de la première version, nombre de versions, empreinte de
 // son image dans dessin/vignettes/versions/ ou '', date où il apparaît], vignettes.js --versions puis fabriquer.py premieres()) : la case PENDANT des

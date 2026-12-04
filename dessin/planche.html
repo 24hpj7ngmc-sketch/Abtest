@@ -51,8 +51,6 @@ body.scenes #app>#ahaut,body.scenes #bas,body.comparer #app>#ahaut,body.comparer
 #mmcorps .statuts span{width:100%;margin:2px 2px 0}
 #mmcorps .statuts button{width:auto;flex:1 1 auto;min-height:42px;justify-content:center;border-left:5px solid var(--st)}
 #mmcorps .statuts button.on{background:var(--st);border-color:var(--st);color:#1a1405}
-#mmcorps .icones{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
-#mmcorps .icones button{min-height:44px;justify-content:center;font-size:22px;padding:0}
 #mmcorps .mmcouleurs{display:flex;flex-wrap:wrap;gap:10px;margin:12px 2px}
 #mmcorps .mmcouleurs button{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--pc);border:3px solid transparent;justify-content:center}
 #mmcorps .mmcouleurs button.on{border-color:#fff;box-shadow:0 0 0 2px var(--pc)}
@@ -93,8 +91,6 @@ body.scenes #app>#ahaut,body.scenes #bas,body.comparer #app>#ahaut,body.comparer
 :is(#accueil,.pro) .aprim{background:var(--a-ac);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 :is(#accueil,.pro) .aprim:active{background:#4b6be6}
 :is(#accueil,.pro) .agris{background:var(--a-s2);border:1px solid var(--a-bd)}
-:is(#accueil,.pro) .apetit{width:16px;height:16px;opacity:.85;transition:transform .2s}
-:is(#accueil,.pro) .apetit.tourne{transform:rotate(180deg)}
 :is(#accueil,.pro) .agroupe{background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;overflow:hidden}
 :is(#accueil,.pro) .agroupe+.agroupe{margin-top:10px}
 :is(#accueil,.pro) .agroupe:empty{display:none}
@@ -116,20 +112,6 @@ body.scenes #app>#ahaut,body.scenes #bas,body.comparer #app>#ahaut,body.comparer
 :is(#accueil,.pro) .arow .aimg{flex:none;width:64px;height:40px;border-radius:7px;overflow:hidden;background:#2c3139}
 :is(#accueil,.pro) .arow .aimg img{display:block;width:100%;height:100%;object-fit:cover}
 :is(#accueil,.pro) .arow.aimgrow{min-height:60px}
-:is(#accueil,.pro) .arep{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;padding-bottom:2px}
-:is(#accueil,.pro) .arep::-webkit-scrollbar{display:none}
-:is(#accueil,.pro) .acarte{flex:none;position:relative;width:168px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);overflow:hidden}
-:is(#accueil,.pro) .acmain{position:relative;display:flex;flex-direction:column;gap:3px;width:100%;padding:6px 6px 10px;border-radius:0}
-:is(#accueil,.pro) .acmain .vigw{width:100%;height:auto;aspect-ratio:4/3;border-radius:8px;margin-bottom:5px}
-:is(#accueil,.pro) .acmain>b{font-size:14px;font-weight:600;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:is(#accueil,.pro) .acmeta{display:flex;align-items:center;gap:6px;min-width:0;min-height:22px;padding:0 4px;font-size:12px;color:var(--a-tx2)}
-:is(#accueil,.pro) .acmeta .ail{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:is(#accueil,.pro) .acmeta.acmod{flex-direction:column;align-items:flex-start;gap:1px;min-height:34px}
-:is(#accueil,.pro) .acmeta.acmod .ail{color:var(--a-tx);max-width:100%}
-:is(#accueil,.pro) .acmeta .aqd{color:var(--a-tx3)}
-:is(#accueil,.pro) .acarte .aopt{position:absolute;right:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff;border-radius:0 12px 0 12px}
-:is(#accueil,.pro) .acarte .aopt .ico{width:28px;height:28px;padding:5px;border-radius:8px;background:rgba(14,16,20,.72)}
-:is(#accueil,.pro) .arepvide{margin:0;padding:14px 4px;text-align:left}
 :is(#accueil,.pro) .aav{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;margin-right:calc(-16px - env(safe-area-inset-right));padding-right:calc(16px + env(safe-area-inset-right))}
 :is(#accueil,.pro) .aav::-webkit-scrollbar{display:none}
 :is(#accueil,.pro) .avc{flex:none;width:84px;display:flex;flex-direction:column;padding-bottom:3px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);overflow:hidden}
@@ -206,7 +188,6 @@ body.scenes #app>#ahaut,body.scenes #bas,body.comparer #app>#ahaut,body.comparer
 :is(#accueil,.pro) .achips .apoint{width:8px;height:8px;border-radius:50%;background:var(--st)}
 :is(#accueil,.pro) .achips .anbp{color:var(--a-tx3);font-variant-numeric:tabular-nums}
 :is(#accueil,.pro) .achips button.actif .anbp{color:#aebcff}
-:is(#accueil,.pro) .achips .aajout{color:var(--a-ac);border-style:dashed;border-color:#3a4150}
 :is(#accueil,.pro) .atable{display:flex;align-items:center;gap:10px;margin-top:10px;padding:0 0 7px;border-bottom:1px solid var(--a-bd);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--a-tx3)}
 :is(#accueil,.pro) .atable span:first-child{flex:1;padding-left:68px}
 :is(#accueil,.pro) .atable span:last-child{flex:none;margin-right:48px}
@@ -315,9 +296,6 @@ body.scenes #app>#ahaut,body.scenes #bas,body.comparer #app>#ahaut,body.comparer
 :is(#accueil,.pro) .alignes.grille .acor .aorimot{display:none}
 :is(#accueil,.pro) .alignes.grille .acst{width:auto}
 :is(#accueil,.pro) .achips button.achipo .ico{color:var(--ori)}
-:is(#accueil,.pro) .acmeta .aqd{display:flex;align-items:center;gap:6px;white-space:nowrap}
-:is(#accueil,.pro) .acmeta .aparcico .apas .ico{width:14px;height:14px}
-:is(#accueil,.pro) .acmeta .aqd>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #app>#ahaut{grid-row:1;grid-column:1/-1;z-index:5;color:var(--a-tx);font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 #ahaut .asegs button.actif .ico{color:var(--a-ac)}
 :is(#accueil,.pro,#ahaut,#v3) :where(button,a.abtn){font:inherit;color:inherit;background:transparent;border:0;border-radius:10px;padding:0;margin:0;min-width:0;min-height:44px;text-align:left;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -969,7 +947,6 @@ const cv=(w,h)=>{const c=mk(w,h);return{c,ctx:c.getContext('2d')}};
 const toBlob=(c,t='image/png',q)=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('encode')),t,q));
 async function toBitmap(b){if(window.createImageBitmap){try{return await createImageBitmap(b)}catch(e){}}return new Promise((res,rej)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),2000)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('image'))};im.src=u})}
 const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()||'dessin';
-function ago(t){if(!t)return'';const s=(now()-t)/1000;if(s<60)return'à l’instant';if(s<3600)return'il y a '+Math.floor(s/60)+' min';if(s<86400)return'il y a '+Math.floor(s/3600)+' h';if(s<172800)return'hier';return new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}
 const STATUTS={brouillon:'Brouillon',avalider:'À valider',valide:'Validé'};
 const assetsOf=m=>[...(m.calques||[]).map(c=>c.asset),m.image,m.vignette].filter(okId);
 const BLENDS=[['source-over','Normal'],['multiply','Produit'],['screen','Écran'],['overlay','Incrustation'],['soft-light','Lumière douce'],['color','Couleur'],['lighter','Ajout']];
@@ -1045,7 +1022,6 @@ function popMenu(anchor,items){return new Promise(res=>{
   setTimeout(()=>{document.addEventListener('pointerdown',out,true);document.addEventListener('keydown',kd,true);const f=m.querySelector('button');if(f)f.focus()},0);
   m.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)close(b.dataset.k)});
 })}
-const confirmBox=(title,text,okLabel,danger)=>modal({title,html:`<p>${esc(text)}</p>`,buttons:[{label:'Annuler',value:false},{label:okLabel,value:true,cls:danger?'primary danger-p':'primary'}]});
 // Le stockage sur le téléphone : IndexedDB (base « planche » : dessins, images, brouillons de secours).
 function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open('planche',1);r.onupgradeneeded=()=>{const d=r.result;['dessins','blobs','brouillons'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))}catch(e){rej(e)}})}
 async function makeKV(){
@@ -1177,7 +1153,7 @@ function savePalette(){LS.set('palette',APP.palette)}
 //   création », Tout (le projet de l'arrivée), les trois îles (les dessins faits par-dessus un de leurs modèles), les projets de l'Atelier ;
 // - la bande (collée sous la vitrine) et la liste des dessins façon gestionnaire ; ⋯ (ou l'appui long) : les options d'un dessin.
 // Ce qui est gardé : la catégorie choisie d'un dessin, son origine, le modèle sous lequel il a été dessiné, le fichier envoyé : dans le
-// dessin (des champs facultatifs, 04-galerie.js, extraDe) ; les catégories créées, leurs noms, leurs icônes, leur ordre, celles cachées :
+// dessin (des champs facultatifs, 04-dessins.js, extraDe) ; les catégories créées, leurs noms, leurs icônes, leur ordre, celles cachées :
 // localStorage « planche.tuiles » ; les projets : ceux de l'Atelier (localStorage « atelier.rangement », un dessin s'y note « d:<id> »,
 // comme à l'étape 2), leur ordre et ceux cachés du volet aussi (« atelier.ordre ».p, « atelier.tuiles ».cacheP : les mêmes tuiles qu'en 3D) ;
 // l'état de la page pour un rechargement : sessionStorage « planche.page ».
@@ -2916,7 +2892,7 @@ function feuilleCreation2() {
 }
 
 // ---------------------------------------------------------------- « ＋ Nouveau dessin »
-// les feuilles qu'on peut choisir (les mêmes que l'ancienne fenêtre « Nouveau dessin », 04-galerie.js) ; « Perso » : la dernière taille perso
+// les feuilles qu'on peut choisir (les mêmes que l'ancienne fenêtre « Nouveau dessin », 04-dessins.js) ; « Perso » : la dernière taille perso
 const FORMATS2 = [
   ['2048x2048', 'Carré 2048'],
   ['1024x1024', 'Carré 1024'],
@@ -3219,7 +3195,7 @@ function renommer2(m) {
     champ.select();
   } catch (_) {}
 }
-// la fenêtre des infos de l'ancienne galerie (titre, dossier, posture, statut, note : 04-galerie.js, infoDialog)
+// la fenêtre des infos de l'ancienne galerie (titre, dossier, posture, statut, note : 04-dessins.js, infoDialog)
 async function infos2(m) {
   const r = await infoDialog('edit', m);
   if (!r) return;
@@ -4118,7 +4094,7 @@ function envoyerDepuisPage(m){
 // On en fait un nouveau dessin : la capture devient un calque de référence (à moitié transparent, pas envoyé à Frédéric), en mode Transformer
 // pour la placer ; après « Valider », on dessine sur « Calque 1 », au-dessus.
 // étape 9 de l'Atelier pro : le même chemin pour une photo (« Nouveau dessin › Partir d'une photo », 04-page2d.js). o = { titre, dossier,
-// posture, nomRef (le nom du calque de référence), projet (« p:<id> » : le dessin y est rangé), extra (04-galerie.js, extraDe) }
+// posture, nomRef (le nom du calque de référence), projet (« p:<id> » : le dessin y est rangé), extra (04-dessins.js, extraDe) }
 async function dessinDeReference(blob,o){
   if(!APP.store||APP.store.readOnly){toast('Tu n’as pas les droits pour créer un dessin ici.');return}
   let bm;try{bm=await toBitmap(blob)}catch(e){toast('Impossible de lire l’image.');return}

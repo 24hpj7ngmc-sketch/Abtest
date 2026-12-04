@@ -2,7 +2,7 @@
 // On en fait un nouveau dessin : la capture devient un calque de référence (à moitié transparent, pas envoyé à Frédéric), en mode Transformer
 // pour la placer ; après « Valider », on dessine sur « Calque 1 », au-dessus.
 // étape 9 de l'Atelier pro : le même chemin pour une photo (« Nouveau dessin › Partir d'une photo », 04-page2d.js). o = { titre, dossier,
-// posture, nomRef (le nom du calque de référence), projet (« p:<id> » : le dessin y est rangé), extra (04-galerie.js, extraDe) }
+// posture, nomRef (le nom du calque de référence), projet (« p:<id> » : le dessin y est rangé), extra (04-dessins.js, extraDe) }
 async function dessinDeReference(blob,o){
   if(!APP.store||APP.store.readOnly){toast('Tu n’as pas les droits pour créer un dessin ici.');return}
   let bm;try{bm=await toBitmap(blob)}catch(e){toast('Impossible de lire l’image.');return}

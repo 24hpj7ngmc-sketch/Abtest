@@ -16,7 +16,7 @@
 //   création », Tout (le projet de l'arrivée), les trois îles (les dessins faits par-dessus un de leurs modèles), les projets de l'Atelier ;
 // - la bande (collée sous la vitrine) et la liste des dessins façon gestionnaire ; ⋯ (ou l'appui long) : les options d'un dessin.
 // Ce qui est gardé : la catégorie choisie d'un dessin, son origine, le modèle sous lequel il a été dessiné, le fichier envoyé : dans le
-// dessin (des champs facultatifs, 04-galerie.js, extraDe) ; les catégories créées, leurs noms, leurs icônes, leur ordre, celles cachées :
+// dessin (des champs facultatifs, 04-dessins.js, extraDe) ; les catégories créées, leurs noms, leurs icônes, leur ordre, celles cachées :
 // localStorage « planche.tuiles » ; les projets : ceux de l'Atelier (localStorage « atelier.rangement », un dessin s'y note « d:<id> »,
 // comme à l'étape 2), leur ordre et ceux cachés du volet aussi (« atelier.ordre ».p, « atelier.tuiles ».cacheP : les mêmes tuiles qu'en 3D) ;
 // l'état de la page pour un rechargement : sessionStorage « planche.page ».
@@ -1755,7 +1755,7 @@ function feuilleCreation2() {
 }
 
 // ---------------------------------------------------------------- « ＋ Nouveau dessin »
-// les feuilles qu'on peut choisir (les mêmes que l'ancienne fenêtre « Nouveau dessin », 04-galerie.js) ; « Perso » : la dernière taille perso
+// les feuilles qu'on peut choisir (les mêmes que l'ancienne fenêtre « Nouveau dessin », 04-dessins.js) ; « Perso » : la dernière taille perso
 const FORMATS2 = [
   ['2048x2048', 'Carré 2048'],
   ['1024x1024', 'Carré 1024'],
@@ -2058,7 +2058,7 @@ function renommer2(m) {
     champ.select();
   } catch (_) {}
 }
-// la fenêtre des infos de l'ancienne galerie (titre, dossier, posture, statut, note : 04-galerie.js, infoDialog)
+// la fenêtre des infos de l'ancienne galerie (titre, dossier, posture, statut, note : 04-dessins.js, infoDialog)
 async function infos2(m) {
   const r = await infoDialog('edit', m);
   if (!r) return;

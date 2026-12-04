@@ -297,9 +297,9 @@ const GESTES = [
   ['Un doigt', 'Tourner autour du modèle'],
   ['Deux doigts', 'Pincer : zoom · glisser : déplacer la vue'],
   ['Toucher deux fois', 'Recentrer'],
-  ['Tirer l’en-tête vers le bas', 'Rafraîchir l’Atelier (ou la liste, remontée en haut)'],
-  ['Glisser la poignée', '(en bas de la vue) agrandir ou réduire la vue ; toucher deux fois : sa taille de départ'],
-  ['Glisser le volet de côté', '(sous la vue) des catégories aux projets, et retour'],
+  ['Tirer vers le bas, en haut de la page', 'Actualiser l’Atelier (tu retrouves le même écran)'],
+  ['Glisser la page de côté', 'Passer de l’accueil à la 3D, puis à la 2D, et retour'],
+  ['Glisser le volet de côté', '(sous la vue) ses autres pages ; l’interrupteur passe des catégories aux projets'],
   ['Appui long sur une tuile', '(dans le volet) ranger, renommer, cacher les tuiles'],
   ['Appui long sur un modèle', '(dans la liste) ses options : favori, projet, statut…'],
   ['Scène, un doigt', 'Déplacer, monter, tourner ou agrandir le modèle choisi']

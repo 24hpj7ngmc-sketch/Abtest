@@ -17,7 +17,6 @@ const cv=(w,h)=>{const c=mk(w,h);return{c,ctx:c.getContext('2d')}};
 const toBlob=(c,t='image/png',q)=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('encode')),t,q));
 async function toBitmap(b){if(window.createImageBitmap){try{return await createImageBitmap(b)}catch(e){}}return new Promise((res,rej)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),2000)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('image'))};im.src=u})}
 const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()||'dessin';
-function ago(t){if(!t)return'';const s=(now()-t)/1000;if(s<60)return'à l’instant';if(s<3600)return'il y a '+Math.floor(s/60)+' min';if(s<86400)return'il y a '+Math.floor(s/3600)+' h';if(s<172800)return'hier';return new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}
 const STATUTS={brouillon:'Brouillon',avalider:'À valider',valide:'Validé'};
 const assetsOf=m=>[...(m.calques||[]).map(c=>c.asset),m.image,m.vignette].filter(okId);
 const BLENDS=[['source-over','Normal'],['multiply','Produit'],['screen','Écran'],['overlay','Incrustation'],['soft-light','Lumière douce'],['color','Couleur'],['lighter','Ajout']];

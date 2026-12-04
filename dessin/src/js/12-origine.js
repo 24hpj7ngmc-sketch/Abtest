@@ -37,7 +37,7 @@ function estRetouche(k) {
   const vide = t => !t || !Object.values(t.variantes || {}).some(v => !videR(v));
   return !vide(RET.local[k]) || !vide(RET.depot[k]);
 }
-// le parcours d'une chose de la liste ou de « Reprendre » : un modèle (de cette île ; d'une autre île : Claude), un dessin de Planche,
+// le parcours d'une chose de la liste ou de « Modifiés » : un modèle (de cette île ; d'une autre île : Claude), un dessin de Planche,
 // une scène (faite dans l'appli ; une scène partagée, comme « La rencontre », a été composée par Claude, puis peut-être modifiée ici),
 // un dessin envoyé
 function parcoursDe(e) {

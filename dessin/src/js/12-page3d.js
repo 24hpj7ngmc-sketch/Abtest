@@ -1,50 +1,35 @@
-// La page 3D (étape 3 de l'Atelier pro, commande de Frédéric du 03/12 à 17 h 47 ; la maquette qui fait foi : « Maquette-page-3D-v2 » ;
-// l'étape 4, commande du 03/12 à 19 h 33, croquis « Croquis-volet-1-categories » et « Croquis-volet-2-projets » : la vue en vitrine, le volet
-// qui glisse) : la page principale quand l'accueil est fermé. De haut en bas, en portrait :
-// - l'en-tête de l'accueil (#ahaut, 13-accueil.js), le même : il est déplacé ici quand l'accueil se ferme, avec « 3D » allumé ;
-// - la vitrine : la vue 3D, petite (22 % de la hauteur, au moins 190 px tant que ça ne dépasse pas 30 %), qui ne défile jamais et ne
-//   modifie rien. Par-dessus : « CATÉGORIE · 3 / 8 » et le nom (avec les icônes de son origine, 12-origine.js) en haut à gauche, les flèches
-//   rondes précédent et suivant au milieu des bords, « Ouvrir » (crayon) en bas à droite, la poignée en bas au milieu (la glisser agrandit
-//   ou réduit la vue, 15 à 60 % de la hauteur ; localStorage « atelier.vue3d » = { h, l }). Le modèle y tourne lentement tout seul (il
-//   s'arrête quand le doigt touche la vue, et reprend après quelques secondes ; pas du tout si le téléphone demande moins d'animations,
-//   ou si on l'a coupé dans les réglages de l'accueil : localStorage « atelier.vitrine » = « fixe »). Le doigt tourne et le pincement
-//   zoome, pour regarder seulement : pas de réglages, pas de repère de 1,70 m, pas d'emprise ;
-// - le volet (12-volet.js) : ses deux pages, catégories et projets, qu'on fait glisser de côté ; puis la bande de la catégorie (son nom,
-//   son nombre, la loupe, liste ou vignettes), qui reste collée sous la vue quand le volet est sorti par le haut (la toucher fait remonter
-//   au volet) ; puis les modèles de la catégorie, en lignes comme la liste de l'étape 2 (13-accueil-liste.js). Volet, bande et liste défilent
-//   ensemble sous la vitrine, qui reste en place.
-// En paysage : la vitrine à gauche (la moitié de la largeur ; la poignée, sur son bord droit, règle la largeur : 35 à 70 %), le volet et la
-// liste à droite.
-// « Ouvrir » ouvre l'éditeur (body.editeur ; c'est l'ancien plein écran) : la vue prend tout l'écran avec tous les outils : « ‹ Terminé » et le
-// titre en haut ; les flèches ; Photo et ⋯ (le panneau « Plus », 12-plus.js) en bas à gauche ; Recentrer et Pause en bas à droite ; la
-// rangée des réglages du modèle (09-dock.js), le repère de 1,70 m s'il est montré ; Retoucher, Comparer, Ajouter à une scène en bas
-// (en paysage : en haut à droite). « ‹ Terminé » revient à la page ; la vitrine montre le modèle comme l'éditeur l'a laissé (rien ne se
-// remet à zéro). Retoucher, une scène, Comparer s'ouvrent depuis l'éditeur (s'il n'est pas ouvert, il s'ouvre d'abord) et y reviennent.
-// Toucher une ligne charge le modèle sans quitter la page ; l'appui long ou ⋯ ouvre ses options (le rangement : favori, statut, projet,
-// catégorie). Les flèches suivent la liste et passent à la catégorie voisine au bout d'une catégorie (dans « Récemment » : les 12 récents).
-// La tuile allumée suit le modèle affiché ; toucher une autre tuile montre ses modèles sans changer le modèle. La loupe cherche dans toute
-// l'île (ou tout le projet). L'état de la page (projet, catégorie, page du volet, recherche, défilement) est gardé pour un rechargement :
-// sessionStorage « atelier.page3d.<page> » (12-ecran.js), et l'éditeur ouvert ou non dans « atelier.ecran.<page> ».
-// Étape 5 (commande du 03/12, 21 h 14 ; croquis « Croquis-3D-corrige », « Croquis-3D-defile », « Croquis-nouveau-modele ») : la bande du titre
-// de la vitrine (catégorie, position, nom) s'enlève ; à sa place, le bouton « ＋ Nouveau modèle » (12-nouveau.js), tout en haut de la page, sous
-// l'en-tête, dans sa propre bande (#p3nouveau), jamais sur la vitrine. La vitrine est plus basse (130 px sur un iPhone 13 ou un Pixel 7). En
-// portrait, le bouton et la vitrine sont dans ce qui défile (#p3defile, placer3) : en faisant défiler vers le bas, le bouton sort par le haut
-// et la vitrine se colle sous l'en-tête (position: sticky), puis la bande de la catégorie se colle sous la vitrine, avec le nom du modèle
-// affiché quand sa ligne n'est pas à l'écran. En paysage, le bouton est en haut de la colonne de gauche, la vitrine dessous (45 % de la
-// largeur). Le projet « Tout » (12-lots.js) est celui de l'arrivée sur la page.
+// La page 3D : la page principale quand l'accueil est fermé (segment « 3D » de l'en-tête). Son histoire (étapes 3 à 8 de l'Atelier pro,
+// commandes de Frédéric des 03 et 04/12) est dans JOURNAL.md ; ici, seulement ce qu'elle fait aujourd'hui.
+// En portrait, de haut en bas :
+// - l'en-tête (#ahaut, 13-accueil.js), le même que sur l'accueil, déplacé ici quand l'accueil se ferme, avec « 3D » allumé ;
+// - le bouton « ＋ Nouveau modèle » (#p3nouveau, 12-nouveau.js), sur toute la largeur : il défile avec la page et sort par le haut ;
+// - la vitrine (#scene, 155 px, taille3) : elle ne modifie rien. Elle se colle sous l'en-tête quand on fait défiler (position: sticky,
+//   placer3). Dessus : ◀ ▶ au milieu des bords, « Ouvrir » en haut à droite. Le modèle y tourne lentement tout seul (arrêté par le doigt,
+//   reprend après quelques secondes ; jamais si le téléphone demande moins d'animations, ni si les réglages de l'accueil l'ont coupé :
+//   localStorage « atelier.vitrine » = « fixe »). Le doigt tourne et le pincement zoome, pour regarder seulement ;
+// - le volet (12-volet.js) : l'interrupteur [ Catégories | Projets ] au milieu, ses pages de 2 rangées de 4 tuiles ; puis la bande de la
+//   catégorie (nom, nombre, loupe, liste ou vignettes), collée sous la vitrine quand le volet est sorti ; puis les modèles de la catégorie
+//   (les lignes de 13-accueil-liste.js).
+// En paysage : la vitrine à gauche (40 % de la largeur), le volet et la liste à droite.
+// « Ouvrir » ouvre l'éditeur (body.editeur) : la vue prend tout l'écran avec tous les outils (« ‹ Terminé », les flèches, Photo et ⋯ de
+// 12-plus.js, Recentrer, Pause, la rangée des réglages du modèle de 09-dock.js, Retoucher, Comparer, Ajouter à une scène). Retoucher, une
+// scène et Comparer s'ouvrent depuis l'éditeur et y reviennent ; « ‹ Terminé » ramène à la vitrine, qui montre le modèle comme
+// l'éditeur l'a laissé.
+// Toucher une ligne charge le modèle sans quitter la page ; l'appui long ou ⋯ ouvre ses options. Les flèches suivent la liste et passent
+// à la catégorie voisine au bout d'une catégorie. « Tout » (12-lots.js) est le projet de l'arrivée. L'état de la page (projet, catégorie,
+// page du volet, recherche, défilement) est gardé pour un rechargement : sessionStorage « atelier.page3d.<page> » (12-ecran.js), et
+// l'éditeur ouvert ou non dans « atelier.ecran.<page> ».
 // P3.ctx : '' (l'île), « p:<id> » (un projet) ou « tout » (les trois îles, 12-lots.js) ; P3.cat : la catégorie montrée (« @recent » : Récemment) ; P3.cherche, P3.q : la
 // recherche ; P3.C : les catégories montrées ; P3.vu : le modèle dont la page suit déjà la catégorie ; P3.pret : la page est prête
 const P3 = { ctx: '', cat: '', cherche: false, q: '', C: null, vu: null, pret: false };
-// étape 6 (commande du 03/12, 23 h 05 ; croquis « Croquis-3D-reduite ») : plus de poignée, la vitrine a une hauteur fixe. L'ancienne taille
-// choisie à la poignée (localStorage « atelier.vue3d », étapes 3 à 5) est effacée au chargement et n'est plus jamais lue.
+// l'ancienne taille choisie à la poignée (localStorage « atelier.vue3d », étapes 3 à 5, poignée retirée à l'étape 6) : effacée au chargement
 try {
   localStorage.removeItem('atelier.vue3d');
 } catch (_) {}
 // le même test que le style (style.css : @media (orientation: landscape))
 const paysage3 = () => matchMedia('(orientation: landscape)').matches;
-// la hauteur (portrait) ou la largeur (paysage) de la vitrine, en pixels : 155 px en portrait (étape 8 : « Passe la 3D à 155 px. » ;
-// iPhone 13 : 664 px de haut, Pixel 7 : 839), la règle de l'étape 6 (120 px) à l'échelle 155 / 120 : de 142 px (écran de moins de
-// 550 px) à 168 px (plus de 975 px), jamais plus ; 40 % de la largeur en paysage
+// la hauteur (portrait) ou la largeur (paysage) de la vitrine, en pixels : 155 px en portrait sur un iPhone 13 (664 px utiles) ou un
+// Pixel 7 (839) ; de 142 px (écran de moins de 600 px) à 168 px (plus de 900 px), jamais plus ; 40 % de la largeur en paysage
 function taille3() {
   const a = $('#app'),
     H = a.clientHeight || innerHeight,
@@ -54,7 +39,7 @@ function taille3() {
   if (H > 900) return Math.min(168, Math.round(H * 0.1722));
   return 155;
 }
-// étape 5 : en portrait, sur la page (ni l'éditeur ni un mode), le bouton « Nouveau modèle » et la vitrine vont dans ce qui défile
+// en portrait, sur la page (ni l'éditeur ni un mode), le bouton « Nouveau modèle » et la vitrine vont dans ce qui défile
 // (#p3defile) : le bouton sort par le haut, la vitrine reste collée sous l'en-tête ; sinon ils retournent dans la grille de #app
 // (appelé par taille, 06-camera.js, à chaque changement de taille ou d'écran)
 function placer3() {
@@ -564,7 +549,6 @@ function majBoutons3() {
 // ---------------------------------------------------------------- la vitrine et l'éditeur
 // ED.on : l'éditeur est ouvert (il le reste pendant Retoucher, une scène, Comparer, qui y reviennent)
 const ED = { on: false };
-const editeurOuvert = () => ED.on;
 // la vitrine : la page 3D, sans l'éditeur ni un mode
 const enVitrine3 = () => !ED.on && !R.on && !SC.on && !CP.on;
 // sansScene : un mode va prendre la vue (il refait sa scène lui-même)
