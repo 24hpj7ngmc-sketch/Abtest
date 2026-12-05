@@ -174,6 +174,7 @@ const path = require('path');
     g.save.vil.find(B => B.t === 'hall').l = 3;
     g.save.vil.find(B => B.t === 'marchand').l = 1;
     g.save.gold = 5000;
+    g.save.az = g.save.mb = 5000; // (ressources) améliorer coûte aussi de l'Alzium et du Marbrufle
     g.lobSync();
   });
   await W(200);
@@ -181,15 +182,20 @@ const path = require('path');
   await tap('#batV [data-a=action]');
   r = await G(() => ({
     or: __g().save.gold,
+    az: __g().save.az,
     l: __g().save.vil.find(B => B.t === 'marchand').l,
+    ch: (__g().save.vil.find(B => B.t === 'marchand').ch || {}).l,
     pg: document.querySelector('#batV .pm-carte').dataset.pm
   }));
+  // (ressources) améliorer lance un chantier : les trois prix sont payés, le niveau monte à la fin du chantier (tests/runchantiers.js)
   ok(
-    'Améliorer paie (400 or) et monte le Marchand, la page reste',
-    o0 - r.or === 400 && r.l === 2 && r.pg === 'amel',
+    'Améliorer paie (400 or, 60 Alzium) et lance le chantier du Marchand, la page reste',
+    o0 - r.or === 400 && r.az === 5000 - 60 && r.l === 1 && r.ch === 2 && r.pg === 'amel',
     r
   );
   await G(() => {
+    __g().save.vil.find(B => B.t === 'marchand').l = 2;
+    delete __g().save.vil.find(B => B.t === 'marchand').ch;
     __g().save.gold = 10;
     __g().lobSync();
   });

@@ -142,7 +142,18 @@ function pnjGoal(N) {
 // la signature de ce qui fait les villageois (répartition, habitants, Camp) : quand elle change, on les refait (lobby/metiers.js)
 function pnjSigne() {
   const camp = save.vil.find(B => B.t === 'camp' && !B.o);
-  return JSON.stringify(metRep()) + '|' + metHab() + '|' + (camp ? camp.id + ':' + lvOf(camp) : '');
+  return (
+    JSON.stringify(metRep()) +
+    '|' +
+    metHab() +
+    '|' +
+    (camp ? camp.id + ':' + lvOf(camp) : '') +
+    '|' +
+    save.vil
+      .filter(B => B.t === 'carriere' && !B.o)
+      .map(B => B.id + ':' + lvOf(B))
+      .join() // (ressources) les Carrières : les carriers sont sur leur plate-forme
+  );
 }
 function pnjMake() {
   const P = PAY,
@@ -187,6 +198,11 @@ function pnjMake() {
     vilB = t => save.vil.find(B => B.t === t && !B.o);
   let i = 0;
   for (const M of METIERS) {
+    // (ressources) les carriers montent sur l'échafaudage de leur Carrière (lobby/carrieres.js)
+    if (M.k === 'carrier') {
+      if (typeof carrHabitants === 'function') i = carrHabitants(R[M.k] || 0, i, base, mk, pose);
+      continue;
+    }
     const n = R[M.k] || 0,
       B = vilB(M.k === 'porteur' ? 'mine' : M.b),
       B2 = M.k === 'porteur' ? vilB('marchand') : null;
@@ -418,7 +434,7 @@ function pnjTick(dt, t) {
         N.w += (1 - N.w) * Math.min(1, dt * 6);
       }
     }
-    N.y += (walkAt(N.x, N.z, N.y) - N.y) * Math.min(1, dt * 12);
+    N.y += ((N.hy !== undefined ? N.hy : walkAt(N.x, N.z, N.y)) - N.y) * Math.min(1, dt * 12); // hy : sur une plate-forme (les carriers)
     if (face) {
       let da = Math.atan2(-face[0], -face[1]) - N.ry;
       da = Math.atan2(Math.sin(da), Math.cos(da));

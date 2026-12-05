@@ -35,11 +35,13 @@ const METIERS = [
     o: 'sac',
     eff: n => 'récolte de la mine +' + 10 * n + ' %'
   },
-  { k: 'garde', b: 'hall', un: 'garde', des: 'gardes', o: 'garde', eff: () => 'rondes autour de l’île' }
+  { k: 'garde', b: 'hall', un: 'garde', des: 'gardes', o: 'garde', eff: () => 'rondes autour de l’île' },
+  // (ressources) les carriers : ils taillent le nuage de la Carrière (lobby/carrieres.js) ; en dernier : une répartition d'avant n'en a pas
+  { k: 'carrier', b: 'carriere', un: 'carrier', des: 'carriers', o: 'pioche', eff: n => 'Marbrufle +' + 25 * n + ' %' }
 ];
 const METK = METIERS.map(m => m.k),
   METHAB = 12,
-  METB = { mine: 'Mine', armes: 'Arsenal', marchand: 'Marchand', hall: 'Hall des héros' };
+  METB = { mine: 'Mine', armes: 'Arsenal', marchand: 'Marchand', hall: 'Hall des héros', carriere: 'Carrière' };
 let metT = 0; // l'heure du dernier changement fait ici (l'écho du serveur qui suit est ignoré)
 // ---- les nombres
 const campTroupes = l => (l ? 2 + Math.max(1, Math.min(5, l)) : 0),
@@ -56,6 +58,11 @@ function metHab(vil, evo) {
 // les postes d'un métier sur une île (vil : ses bâtiments)
 function metPostes(k, vil) {
   vil = vil || save.vil;
+  // (ressources) les carriers : la moitié du niveau de CHAQUE Carrière de l'île (une de plus par évolution), plus ceux de la Mairie
+  if (k === 'carrier') {
+    const L = vil.filter(B => B.t === 'carriere' && !B.o);
+    return L.length ? L.reduce((a, B) => a + Math.ceil(lvOf(B) / 2), 0) + Math.max(0, metNiv(vil, 'mairie') - 1) : 0;
+  }
   const M = METIERS.find(m => m.k === k),
     l = M ? metNiv(vil, M.b) : 0;
   if (!l || (M.avec && !metNiv(vil, M.avec))) return 0;
@@ -76,7 +83,8 @@ function metLire(o) {
   return vu ? r : null;
 }
 // la répartition de départ : un villageois par métier (là où il y a un poste)
-const metDefaut = () => METK.reduce((o, k) => ((o[k] = 1), o), {});
+// (les carriers : aucun au départ, c'est à la Mairie de les engager ; ça ne bouge rien à une île d'avant)
+const metDefaut = () => METK.reduce((o, k) => ((o[k] = k === 'carrier' ? 0 : 1), o), {});
 // bornée aux postes et aux habitants de l'île (dans l'ordre des métiers)
 function metBorne(r, vil, evo) {
   const R = {};
@@ -191,7 +199,7 @@ function metInstall() {
       toast(
         dit
           ? 'Nouveau : ' + dit + ' · tes villageois ont un métier'
-          : 'Nouveau bâtiment : la Mairie, à poser avec le Marteau',
+          : 'Nouveau bâtiment : la Mairie, à bâtir à l’Atelier des bâtisseurs',
         { marque: 'new' }
       );
       toastT = 6;
@@ -222,24 +230,26 @@ function metCorps(d) {
           (CREW.on || (CREW.home && crewN() >= 2) ? ' Tout le crew peut répartir.' : '')
         : 'En visite : regarde, mais la Mairie se règle sur ton île ou sur celle de ton crew.'
     }</p>` +
-    METIERS.map(M => {
-      const P = metPostes(M.k),
-        n = R[M.k] || 0,
-        bat = M.avec ? 'Mine → Marchand' : METB[M.b],
-        gens =
-          Array.from({ length: n }, () => `<img src="${PNJPHOTO[M.o] || PNJPHOTO.libre}" alt="">`).join('') +
-          Array.from({ length: Math.max(0, P - n) }, () => '<i></i>').join('');
-      return (
-        `<div class="mt-l${P ? '' : ' off'}" data-k="${M.k}"><span class="mt-n"><b>${metEsc(bat)}</b><small>${metEsc(
-          P
-            ? (n > 1 ? M.des : M.un) + ' · ' + M.eff(Math.max(1, n))
-            : 'pas encore de ' + (M.avec ? 'mine ou de marchand' : METB[M.b])
-        )}</small></span><span class="mt-g">${gens}</span>` +
-        `<button type="button" class="mt-b" data-a="moins" data-m="${M.k}"${!peut || n <= 0 ? ' disabled' : ''}>−</button>` +
-        `<b class="mt-c">${n} / ${P}</b>` +
-        `<button type="button" class="mt-b plus" data-a="plus" data-m="${M.k}"${!peut || n >= P || L <= 0 ? ' disabled' : ''}>+</button></div>`
-      );
-    }).join('');
+    METIERS.filter(M => M.k !== 'carrier' || metPostes(M.k)) // pas de ligne « Carrière » sans Carrière
+      .map(M => {
+        const P = metPostes(M.k),
+          n = R[M.k] || 0,
+          bat = M.avec ? 'Mine → Marchand' : METB[M.b],
+          gens =
+            Array.from({ length: n }, () => `<img src="${PNJPHOTO[M.o] || PNJPHOTO.libre}" alt="">`).join('') +
+            Array.from({ length: Math.max(0, P - n) }, () => '<i></i>').join('');
+        return (
+          `<div class="mt-l${P ? '' : ' off'}" data-k="${M.k}"><span class="mt-n"><b>${metEsc(bat)}</b><small>${metEsc(
+            P
+              ? (n > 1 ? M.des : M.un) + ' · ' + M.eff(Math.max(1, n))
+              : 'pas encore de ' + (M.avec ? 'mine ou de marchand' : METB[M.b])
+          )}</small></span><span class="mt-g">${gens}</span>` +
+          `<button type="button" class="mt-b" data-a="moins" data-m="${M.k}"${!peut || n <= 0 ? ' disabled' : ''}>−</button>` +
+          `<b class="mt-c">${n} / ${P}</b>` +
+          `<button type="button" class="mt-b plus" data-a="plus" data-m="${M.k}"${!peut || n >= P || L <= 0 ? ' disabled' : ''}>+</button></div>`
+        );
+      })
+      .join('');
   d.querySelectorAll('button[data-m]').forEach(
     b => (b.onclick = () => metChanger(b.dataset.m, b.dataset.a === 'plus' ? 1 : -1))
   );

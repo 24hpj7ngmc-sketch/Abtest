@@ -12,6 +12,8 @@ const CREW = (window.__crew = {
   role: '',
   ile: null,
   caisse: 0,
+  az: 0, // (ressources) l'Alzium et le Marbrufle de la caisse (lobby/materiaux.js)
+  mb: 0,
   membres: {},
   dons: {},
   touch: null

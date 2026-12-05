@@ -11,9 +11,12 @@ function ldevDraw() {
     B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
     B('faux', 'Faux coéquipier : ' + (LN.faux ? 'oui' : 'non'), LN.faux) +
     B('hv', 'Remplir les récoltes') +
+    B('beb', 'Faire venir une bande de bébés dragons') +
     B('gold', '+1000 or') +
+    B('mat', '+500 Alzium et +500 Marbrufle') +
     B('ren', '+200 renom') +
     B('bmax', 'Bâtiments au max') +
+    B('chfin', 'Finir tous les chantiers') +
     B('sh', '+500 éclats (' + EL[tHero].hero + ')') +
     B('loot', all ? 'Vider le musée' : 'Tout le butin', all) +
     B('wmax', "Maxer l'arme en main") +
@@ -46,11 +49,23 @@ function ldevDraw() {
               if (o) save.hv.s[k] = hvCap(k, lvOf(o));
             }
             toast('Récoltes remplies');
+          } else if (a === 'mat') {
+            // (ressources) sur une île de crew d'au moins 2 : dans la caisse, comme un vrai gain (matGagner ne regarde pas le mode dev)
+            matGagner({ az: 500, mb: 500 });
+            toast('+500 Alzium et +500 Marbrufle');
           } else if (a === 'gold') {
             save.gold += 1000;
             toast('+1000 or');
+          } else if (a === 'beb') {
+            // (ressources) une bande de bébés dragons tout de suite (chez soi seulement)
+            bebVenir();
+            toast('Une bande de bébés dragons arrive');
           } else if (a === 'ren') {
             save.qd += 20;
+          } else if (a === 'chfin') {
+            // (ressources) tous les chantiers en cours se terminent tout de suite
+            const n = chanToutFinir();
+            toast(n ? n + ' chantier' + (n > 1 ? 's' : '') + ' fini' + (n > 1 ? 's' : '') : 'Aucun chantier en cours');
           } else if (a === 'bmax') {
             for (const o of save.vil) {
               const C = CAT[o.t];

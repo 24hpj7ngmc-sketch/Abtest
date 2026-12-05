@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V18.0</title>
+<title>Abtest. V18.1</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -2116,6 +2116,30 @@ html:not(.lobby) .ath {
   box-shadow: none;
   filter: drop-shadow(0 0 3px rgba(92, 200, 255, 0.8));
 }
+#volC .gv-az {
+  left: -6px;
+  top: -8px;
+  width: 12px;
+  height: 16px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(160deg, #e6fbff, #5fd4ff 45%, #1b5fd6);
+  clip-path: polygon(50% 0, 92% 30%, 78% 100%, 22% 100%, 8% 30%);
+  box-shadow: none;
+  filter: drop-shadow(0 0 3px rgba(95, 212, 255, 0.8));
+}
+#volC .gv-mb {
+  width: 13px;
+  height: 11px;
+  left: -6px;
+  top: -5px;
+  border: 1px solid #aab6c6;
+  border-radius: 2px;
+  background:
+    linear-gradient(35deg, transparent 44%, #8fcfe8 45%, #8fcfe8 55%, transparent 56%),
+    linear-gradient(180deg, #ffffff, #d9d3c5);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
 
 /* ---- Pastilles du lobby (V17.0, lobby/pastilles.js) : la couche des bulles « à récupérer » posée sur la vue 3D, sous les boutons de l'ATH ---- */
 #pastC {
@@ -2540,6 +2564,302 @@ html:not(.lobby) .ath {
   text-align: center;
   font: 800 15px var(--display);
   color: var(--fg);
+}
+/* (ressources) les matériaux : icônes (pièce d'or, cristal d'Alzium, bloc de Marbrufle) et prix à trois (lobby/materiaux.js) */
+.mat-ic {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 3px;
+  vertical-align: -1px;
+  flex: none;
+}
+.mat-or {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff2b0, #ffcf5a 55%, #b8862a);
+}
+.mat-az {
+  background: linear-gradient(160deg, #e6fbff, #5fd4ff 45%, #1b5fd6);
+  clip-path: polygon(50% 0, 92% 30%, 78% 100%, 22% 100%, 8% 30%);
+}
+.mat-mb {
+  border-radius: 2px;
+  background:
+    linear-gradient(35deg, transparent 44%, #8fcfe8 45%, #8fcfe8 55%, transparent 56%),
+    linear-gradient(180deg, #ffffff, #d9d3c5);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.ath-encart .s small .mat-ic {
+  width: 9px;
+  height: 9px;
+  margin-right: 3px;
+}
+.mat-prix {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+.mat-p {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mat-p.manque {
+  color: #ff6b5a;
+}
+/* (ressources) la vue du ciel : le calque, le haut (nom, prix, raison), les trois boutons (lobby/ciel.js) */
+html.cielon #hud,
+html.cielon .ath,
+html.cielon #toast {
+  display: none;
+}
+#cielV {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  touch-action: none;
+  user-select: none;
+}
+#cielV[hidden] {
+  display: none;
+}
+#cielV .cl-top {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 16px;
+  border-radius: 12px;
+  background: rgba(5, 18, 25, 0.8);
+  border: 1px solid var(--line, #2a4a55);
+  pointer-events: none;
+  max-width: 70vw;
+}
+#cielV .cl-nom {
+  font: 800 17px var(--display, system-ui);
+  color: #ffcf5a;
+}
+#cielV .cl-pr {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font: 700 14px var(--display, system-ui);
+}
+#cielV .cl-ch {
+  color: #cfe0ff;
+}
+#cielV .cl-why {
+  min-height: 14px;
+  font: 700 13px var(--display, system-ui);
+  color: #7cf07a;
+}
+#cielV.cl-rouge .cl-why {
+  color: #ff6b5a;
+}
+#cielV .cl-btns {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#cielV .cl-b {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  font: 800 30px var(--display, system-ui);
+  color: #fff;
+  background: rgba(20, 40, 50, 0.85);
+  touch-action: manipulation;
+}
+#cielV .cl-ok {
+  background: #2f9d4a;
+  width: 74px;
+  height: 74px;
+}
+#cielV .cl-non {
+  background: #b8433a;
+}
+#cielV.cl-sort .cl-top,
+#cielV.cl-sort .cl-btns {
+  display: none;
+}
+/* (ressources) l'Atelier des bâtisseurs : les cartes de la boutique */
+.at-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.at-c {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  min-height: 64px;
+}
+.at-c.off {
+  opacity: 0.6;
+}
+.at-c .at-im {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.07);
+}
+.at-c .at-im svg,
+.at-big .at-im svg {
+  width: 36px;
+  height: 36px;
+}
+.at-c .at-t {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.at-c b {
+  font: 800 14.5px var(--display);
+}
+.at-c small {
+  color: var(--mute);
+  font-size: 12px;
+}
+.at-c .at-ok {
+  color: #5fd068;
+}
+.at-c .at-lk {
+  color: #ffb070;
+}
+.at-big {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.at-big .at-im {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.at-big .at-im svg {
+  width: 50px;
+  height: 50px;
+}
+/* (ressources) les chantiers : la page Accélérer, la liste de l'Atelier, les prix de la page Améliorer (lobby/chantiers.js, lobby/batpanneau.js) */
+.ch-haut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0 2px;
+}
+.ch-haut small {
+  font: 600 14px var(--body, system-ui);
+  opacity: 0.8;
+}
+.ch-gros {
+  font: 800 38px var(--display);
+  color: #ffcf5a;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.ch-acc {
+  display: flex;
+  gap: 8px;
+}
+.ch-b {
+  flex: 1;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 207, 90, 0.55);
+  background: rgba(255, 207, 90, 0.1);
+  color: var(--fg, #ecf7f8);
+  font: 700 13px var(--body, system-ui);
+}
+.ch-b.fin {
+  background: linear-gradient(180deg, #ffd978, #e0a93a);
+  color: #2a1c05;
+  border-color: #ffe9a8;
+}
+.ch-b.fin .mat-p.manque {
+  color: #a31000;
+}
+.ch-b:disabled {
+  opacity: 0.55;
+}
+.ch-n {
+  font: 800 16px var(--display);
+}
+.ch-prix {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 14px;
+  font: 700 14px var(--body, system-ui);
+}
+.ch-tps {
+  color: #ffcf5a;
+}
+.ch-lib {
+  opacity: 0.8;
+}
+.ch-acc-go {
+  align-self: center;
+  min-height: 44px;
+}
+.ch-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ch-bat {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 4px;
+  font: 700 15px var(--body, system-ui);
+}
+.ch-r {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.ch-r small {
+  display: block;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+.ch-r i {
+  font-style: normal;
+  color: #ffcf5a;
 }
 </style>
 
@@ -23464,6 +23784,1086 @@ bake: {},
 scale: 1
 });
 }
+{
+const { PAL } = K,
+PI = Math.PI,
+TWO = 2 * PI;
+const MAR = 0xf6f0e4,
+MARD = 0xddd6c9,
+MARB = 0xc9c1b2,
+GRIS = 0xb8c3d6,
+DOR = 0xe6b84a,
+DORL = 0xffd970,
+VIT = 0x9c6bff,
+VITL = 0xd6bcff,
+PLAN = 0x2b70d6,
+PLANL = 0xd8f0ff,
+BLOC = 0xf6f3ec,
+BLOCD = 0xd9d3c5,
+VEINE = 0x8fcfe8,
+AZ = 0x36c6ff,
+AZL = 0xbff6ff,
+AZD = 0x1b5fd6,
+NUA = 0xffffff,
+NUAD = 0xdfe8f5,
+CYP = 0x2f5e3a,
+CYPL = 0x4f8a55;
+const arc = (cx, cy, r, t0, t1, n) => {
+const o = [];
+for (let i = 0; i <= n; i++) {
+const t = t0 + ((t1 - t0) * i) / n;
+o.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
+}
+return o;
+};
+const plat = (b, poly, z0, d, o) =>
+b.add(
+K.prism(
+poly.map(p => [p[0], -p[1]]),
+d,
+{ y0: z0 }
+),
+Object.assign({ r: [PI / 2, 0, 0] }, o)
+);
+const archP = (hw, hh, n) =>
+[
+[-hw, 0],
+[hw, 0]
+].concat(arc(0, hh, hw, 0, PI, n));
+const colonne = (b, p, h, r, or) =>
+b.group({ p }, b => {
+b.add(K.box(r * 2.7, 0.28, r * 2.7), { p: [0, 0.14, 0], c: MARD, jit: 0.02 });
+b.add(K.cyl(r * 1.05, r * 1.15, 0.16, 10), { p: [0, 0.36, 0], c: MAR, jit: 0 });
+b.add(K.cyl(r * 0.86, r, h - 0.74, 10, { open: true }), {
+p: [0, 0.44 + (h - 0.74) / 2, 0],
+c: MARD,
+c2: MAR,
+jit: 0.02
+});
+b.add(K.cyl(r * 1.25, r * 0.9, 0.18, 10), { p: [0, h - 0.39, 0], c: or ? DOR : MAR, ch: or ? 's' : 'm', jit: 0 });
+b.add(K.box(r * 2.7, 0.26, r * 2.7), {
+p: [0, h - 0.13, 0],
+c: or ? DOR : MAR,
+c2: or ? DORL : undefined,
+ch: or ? 's' : 'm',
+jit: 0.02
+});
+});
+const nuage = (b, p, s) => {
+for (const [dx, dy, dz, r] of [
+[0, 0, 0, 0.42],
+[0.38, -0.05, 0.1, 0.32],
+[-0.36, -0.04, -0.08, 0.34],
+[0.1, 0.12, -0.25, 0.28],
+[-0.12, -0.1, 0.28, 0.26]
+])
+b.add(K.ico(r * s, 1), {
+p: [p[0] + dx * s, p[1] + dy * s, p[2] + dz * s],
+s: [1, 0.62, 1],
+c: NUAD,
+c2: NUA,
+jit: 0.04
+});
+};
+const bloc = (b, p, s, ry) =>
+b.group({ p, r: [0, ry || 0, 0] }, b => {
+const h = s * 0.78;
+b.add(K.box(s, h, s * 0.9, 1, 0.92), { p: [0, h / 2, 0], c: BLOCD, c2: BLOC, jit: 0.05 });
+b.add(K.box(s * 0.7, 0.02, 0.05), { p: [-s * 0.05, h + 0.005, s * 0.1], r: [0, 0.5, 0], c: VEINE, jit: 0 });
+b.add(K.box(s * 0.45, 0.02, 0.04), { p: [s * 0.15, h + 0.005, -s * 0.2], r: [0, -0.7, 0], c: VEINE, jit: 0 });
+b.add(K.box(s * 0.55, 0.04, 0.02), { p: [0, h * 0.55, s * 0.455], r: [0, 0, 0.35], c: VEINE, jit: 0 });
+b.add(K.box(0.02, 0.04, s * 0.5), { p: [s * 0.505, h * 0.4, 0], r: [-0.3, 0, 0], c: VEINE, jit: 0 });
+});
+const cristal = (b, p, s, rx, rz, c, cl) => {
+b.add(K.cyl(0.07 * s, 0.11 * s, 0.34 * s, 6), {
+p: [p[0], p[1] + 0.17 * s, p[2]],
+r: [rx || 0, 0, rz || 0],
+c: c || AZD,
+c2: cl || AZ,
+ch: 'g',
+jit: 0
+});
+b.add(K.cone(0.07 * s, 0.18 * s, 6), {
+p: [p[0] - Math.sin(rz || 0) * 0.43 * s, p[1] + 0.43 * s, p[2] + Math.sin(rx || 0) * 0.43 * s],
+r: [rx || 0, 0, rz || 0],
+c: cl || AZ,
+c2: AZL,
+ch: 'g',
+jit: 0
+});
+};
+const cypres = (b, x, z, s) => {
+b.add(K.cyl(0.42 * s, 0.36 * s, 0.5 * s, 8), { p: [x, 0.25 * s + 0.4, z], c: MARD, c2: MAR, jit: 0.02 });
+b.add(K.cyl(0.44 * s, 0.44 * s, 0.07, 8), { p: [x, 0.5 * s + 0.4, z], c: DOR, ch: 's', jit: 0 });
+b.add(
+K.lathe(
+[
+[0.02, 0],
+[0.32, 0.3],
+[0.36, 1.0],
+[0.28, 1.8],
+[0.14, 2.5],
+[0.02, 2.9]
+].map(q => [q[0] * s, q[1] * s]),
+8
+),
+{ p: [x, 0.5 * s + 0.4, z], c: CYP, c2: CYPL, jit: 0.05 }
+);
+};
+const lanterne = (b, p, or, glow) => {
+b.add(K.cyl(0.06, 0.08, 1.9, 6), { p: [p[0], p[1] + 0.95, p[2]], c: or ? DOR : MARD, ch: or ? 's' : 'm', jit: 0 });
+b.add(K.oct(0.2), { p: [p[0], p[1] + 2.15, p[2]], s: [1, 1.5, 1], c: glow, c2: VITL, ch: 'g', jit: 0 });
+b.add(K.torus(0.18, 0.03, 4, 10), { p: [p[0], p[1] + 2.15, p[2]], r: [PI / 2, 0, 0], c: DOR, ch: 's', jit: 0 });
+b.add(K.cone(0.08, 0.2, 6), { p: [p[0], p[1] + 2.55, p[2]], c: DOR, ch: 's', jit: 0 });
+};
+const dome = (b, y, R, ner) => {
+const Q = R * 0.22,
+prof = [
+[R, y - 0.05],
+[R * 0.99, y + 0.5 * Q],
+[R * 0.9, y + 1.5 * Q],
+[R * 0.7, y + 2.7 * Q],
+[R * 0.45, y + 3.5 * Q],
+[R * 0.2, y + 3.9 * Q],
+[0.2 * R, y + 4.0 * Q]
+];
+b.add(K.lathe(prof, 16), { c: DOR, c2: DORL, ch: 's', jit: 0.03 });
+if (ner)
+for (let j = 0; j < 8; j++) {
+const t = (j * TWO) / 8;
+b.add(
+K.tube(
+prof
+.slice(1)
+.map(q => [Math.sin(t) * (q[0] * 1.03 + 0.04), q[1] + 0.03, Math.cos(t) * (q[0] * 1.03 + 0.04)]),
+0.05,
+3
+),
+{ c: DORL, ch: 's', jit: 0 }
+);
+}
+b.add(K.cyl(0.2 * R, 0.24 * R, 1.4 * Q, 8), { p: [0, y + 4.7 * Q, 0], c: MAR, jit: 0.02 });
+b.add(K.cone(0.28 * R, 0.9 * Q, 8), { p: [0, y + 5.8 * Q, 0], c: DOR, c2: DORL, ch: 's', jit: 0 });
+return y + 6.3 * Q;
+};
+const engrenage = (b, c, R, n, axe, ep, teinte) =>
+b.group({ p: c, r: axe === 'x' ? [0, PI / 2, 0] : [0, 0, 0] }, g => {
+const C = teinte || DOR,
+CL = teinte ? K.mix(teinte, 0xffffff, 0.35) : DORL,
+e = ep || 0.12,
+td = Math.max(0.1, R * 0.2);
+g.add(K.torus(R - td * 0.25, td * 0.55, 4, Math.max(16, n * 2)), { c: C, c2: CL, ch: 's', jit: 0 });
+for (let i = 0; i < n; i++) {
+const a = (i * TWO) / n;
+g.add(K.box(td * 1.1, td * 0.9, e), {
+p: [Math.cos(a) * (R + td * 0.35), Math.sin(a) * (R + td * 0.35), 0],
+r: [0, 0, a],
+c: C,
+c2: CL,
+ch: 's',
+jit: 0
+});
+}
+const ns = R > 0.6 ? 6 : 4;
+for (let i = 0; i < ns; i++)
+g.add(K.box(R * 1.9, td * 0.45, e * 0.8), { r: [0, 0, (i * PI) / ns], c: C, ch: 's', jit: 0 });
+g.add(K.cyl(R * 0.22, R * 0.22, e * 1.6, 10), { r: [PI / 2, 0, 0], c: CL, ch: 's', jit: 0 });
+g.add(K.oct(R * 0.12), { p: [0, 0, e * 0.9], c: VIT, ch: 'g', jit: 0 });
+});
+const MAQ = [
+[-2.3, -1.95],
+[-1.45, -1.95],
+[-0.6, -1.95],
+[0.25, -1.95],
+[1.1, -1.95],
+[-2.55, -1.05],
+[-2.55, -0.3],
+[-2.55, 0.45],
+[-2.55, 1.2],
+[2.55, -1.05],
+[2.55, -0.3],
+[2.55, 0.45],
+[2.55, 1.2]
+];
+MODELS['vil.atelier'] = ctx => {
+const L = Math.max(1, Math.min(5, Math.round(+ctx.lvl || 1))),
+or = L >= 5,
+b = K.make(733),
+fl = K.make(735),
+an = K.make(736),
+cr = K.make(737),
+parts = [];
+let ng = 0;
+const tourne = (c, R, n, axe, sp, ep, teinte) => {
+const g = K.make(760 + ng);
+engrenage(g, c, R, n, axe, ep, teinte);
+parts.push({
+name: 'eng' + ng++,
+b: g,
+parent: 'body',
+pivot: c,
+anim: [{ k: 'rot', axis: axe, spin: true, sp }]
+});
+};
+const Y0 = 0.6,
+W = 3.3,
+ZF = 1.9,
+ZB = -2.7,
+HM = 4.3,
+yT = Y0 + HM,
+col = [],
+T = 0.35,
+FY = Y0 + 0.5,
+DW = 1.3,
+DH = 2.35,
+cerc = (x, z, r) => col.push([+x.toFixed(2), +z.toFixed(2), r]);
+for (let k = 0; k < 3; k++)
+b.add(K.box(2 * W + 3.6 - k * 0.7, 0.2, ZF - ZB + 5.0 - k * 0.7), {
+p: [0, 0.1 + k * 0.2, 0.55 - k * 0.1],
+c: k === 2 ? MAR : MARD,
+c2: MAR,
+jit: 0.02
+});
+b.add(K.box(2 * W + 2.3, 0.02, 0.08), { p: [0, Y0 + 0.01, ZF + 2.6], c: DOR, ch: 's', jit: 0 });
+for (let i = 0; i < 5; i++)
+b.add(K.box(0.9, 0.02, 0.9), { p: [-2.0 + i, Y0 + 0.012, ZF + 1.9], r: [0, PI / 4, 0], c: GRIS, jit: 0 });
+const mur = (w, h, d, x, y, z) => b.add(K.box(w, h, d), { p: [x, y, z], c: MAR, c2: 0xfffaf0, jit: 0.02 });
+mur(2 * W, HM, T, 0, Y0 + HM / 2, ZB + T / 2);
+for (const sx of [-1, 1]) {
+mur(T, HM, ZF - ZB, sx * (W - T / 2), Y0 + HM / 2, (ZF + ZB) / 2);
+mur(W - DW, HM, T, (sx * (W + DW)) / 2, Y0 + HM / 2, ZF - T / 2);
+}
+mur(2 * DW, yT - FY - DH, T, 0, (yT + FY + DH) / 2, ZF - T / 2);
+for (let x = -W + 0.2; x <= W; x += 0.55) cerc(x, ZB + T / 2, 0.42);
+for (let z = ZB + 0.5; z < ZF - 0.2; z += 0.55) for (const sx of [-1, 1]) cerc(sx * (W - T / 2), z, 0.42);
+for (const x of [1.72, 2.27, 2.82, 3.2]) for (const sx of [-1, 1]) cerc(sx * x, ZF - T / 2, 0.42);
+b.add(K.box(2 * W + 0.3, 0.5, ZF - ZB + 0.3), { p: [0, Y0 + 0.25, (ZF + ZB) / 2], c: MARD, jit: 0.02 });
+for (const sx of [-1, 1])
+for (const z of [ZB + 0.15, (ZF + ZB) / 2, ZF - 0.15])
+b.add(K.box(0.34, HM - 0.5, 0.34), {
+p: [sx * (W + 0.05), Y0 + 0.5 + (HM - 0.5) / 2, z],
+c: MARD,
+c2: MAR,
+jit: 0.02
+});
+b.add(K.box(2 * W + 0.4, 0.32, ZF - ZB + 0.4), { p: [0, yT - 0.16, (ZF + ZB) / 2], c: MAR, jit: 0.02 });
+b.add(K.box(2 * W + 0.42, 0.1, ZF - ZB + 0.42), {
+p: [0, yT - 0.42, (ZF + ZB) / 2],
+c: DOR,
+c2: DORL,
+ch: 's',
+jit: 0
+});
+b.group({ p: [-W - 0.01, Y0 + 0.55, -0.45], r: [0, -PI / 2, 0] }, g => {
+plat(g, archP(1.75, 3.0, 10), -0.03, 0.16, { c: MARD, jit: 0.02 });
+plat(g, archP(1.55, 2.85, 10), 0.1, 0.04, { c: 0x2a2f5a, c2: 0x3a3f72, jit: 0 });
+g.add(K.box(3.4, 0.14, 0.4), { p: [0, 0.07, 0.2], c: DOR, ch: 's', jit: 0 });
+});
+{
+const x = -W - 0.22,
+zc = -0.45,
+yb = Y0 + 0.55;
+tourne([x, yb + 1.45, zc + 0.15], 0.95, 16, 'x', 0.35, 0.14);
+tourne([x - 0.02, yb + 2.45, zc - 1.0], 0.55, 10, 'x', -0.6, 0.12);
+tourne([x - 0.02, yb + 0.7, zc - 1.2], 0.42, 8, 'x', -0.8, 0.12);
+tourne([x - 0.04, yb + 2.85, zc + 0.95], 0.36, 8, 'x', -0.93, 0.1);
+tourne([x - 0.04, yb + 0.6, zc + 1.25], 0.4, 8, 'x', -0.83, 0.1, 0xc98a3a);
+}
+for (const sx of [1])
+for (const z of [-1.6, 0.6])
+b.group({ p: [sx * (W + 0.01), Y0 + 1.3, z], r: [0, (sx * PI) / 2, 0] }, g => {
+plat(g, archP(0.55, 1.4, 6), -0.03, 0.12, { c: MARD, jit: 0.02 });
+plat(g, archP(0.42, 1.28, 6), 0.06, 0.04, { c: VIT, c2: VITL, ch: 'g', jit: 0 });
+g.add(K.box(0.04, 1.65, 0.05), { p: [0, 0.82, 0.12], c: DOR, ch: 's', jit: 0 });
+});
+b.group({ p: [0, FY, ZF + 0.01] }, g => {
+const ext = arc(0, DH, DW + 0.2, 0, PI, 12),
+int = arc(0, DH, DW, 0, PI, 12).reverse();
+plat(g, ext.concat(int), -0.02, 0.3, { c: MARD, jit: 0.02 });
+for (const sx of [-1, 1]) g.add(K.box(0.2, DH, 0.3), { p: [sx * (DW + 0.1), DH / 2, 0.13], c: MARD, jit: 0.02 });
+plat(g, arc(0, DH, DW, 0, PI, 12), 0.04, 0.06, { c: PLAN, c2: 0x4a8ef0, ch: 'g', jit: 0 });
+for (const [x, y, w, h] of [
+[-0.5, 2.95, 0.55, 0.4],
+[-0.5, 3.17, 0.6, 0.025],
+[0.12, 2.95, 0.025, 0.45],
+[0.5, 3.1, 0.45, 0.025],
+[0.5, 2.92, 0.45, 0.025],
+[0.5, 2.75, 0.3, 0.025]
+])
+g.add(K.box(w, h, 0.02), { p: [x, y, 0.12], c: PLANL, ch: 'g', jit: 0 });
+});
+b.add(K.box(3.2, 0.06, 0.4), { p: [0, Y0 + 0.53, ZF + 0.2], c: DOR, ch: 's', jit: 0 });
+{
+const X0 = W - T,
+Z0 = ZB + T,
+Z1 = ZF - T,
+ZM = (Z0 + Z1) / 2;
+b.add(K.box(2 * X0, 0.03, Z1 - Z0 + 0.4), { p: [0, FY + 0.015, ZM + 0.2], c: MAR, c2: 0xfffaf0, jit: 0 });
+for (let i = -2; i <= 2; i++)
+for (let j = 0; j < 4; j++)
+b.add(K.box(0.7, 0.012, 0.7), {
+p: [i * 1.2, FY + 0.032, Z0 + 0.6 + j * 1.2],
+r: [0, PI / 4, 0],
+c: GRIS,
+jit: 0
+});
+b.add(K.torus(1.0, 0.03, 4, 28), {
+p: [0, FY + 0.04, 0.0],
+r: [PI / 2, 0, 0],
+c: DOR,
+c2: DORL,
+ch: 's',
+jit: 0
+});
+b.add(K.torus(0.55, 0.025, 4, 22), { p: [0, FY + 0.04, 0.0], r: [PI / 2, 0, 0], c: DOR, ch: 's', jit: 0 });
+for (const [w, d, x, z] of [
+[2 * X0, 0.06, 0, Z0 + 0.03],
+[0.06, Z1 - Z0, -X0 + 0.03, ZM],
+[0.06, Z1 - Z0, X0 - 0.03, ZM]
+]) {
+b.add(K.box(w, 0.9, d), { p: [x, FY + 0.45, z], c: MARD, jit: 0 });
+b.add(K.box(w + (w > d ? 0 : 0.04), 0.05, d + (w > d ? 0.04 : 0)), {
+p: [x, FY + 0.92, z],
+c: DOR,
+ch: 's',
+jit: 0
+});
+b.add(K.box(w + (w > d ? 0 : 0.06), 0.1, d + (w > d ? 0.06 : 0)), {
+p: [x, yT - 0.5, z],
+c: DOR,
+c2: DORL,
+ch: 's',
+jit: 0
+});
+}
+const planMur = (x, y, z, ry, w, h, k) =>
+b.group({ p: [x, y, z], r: [0, ry, 0] }, g => {
+g.add(K.box(w + 0.14, h + 0.14, 0.04), { p: [0, 0, 0], c: DOR, ch: 's', jit: 0 });
+g.add(K.box(w, h, 0.05), { p: [0, 0, 0.012], c: PLAN, c2: 0x4a8ef0, ch: 'g', jit: 0 });
+const L =
+k % 2
+? [
+[-0.25, 0.1, 0.4, 0.3],
+[-0.25, 0.28, 0.5, 0.02],
+[0.2, 0.0, 0.02, 0.4],
+[0.3, 0.2, 0.3, 0.02],
+[0.3, -0.1, 0.3, 0.02],
+[0, -0.3, 0.7, 0.02]
+]
+: [
+[0.2, 0.05, 0.45, 0.35],
+[-0.3, 0.25, 0.4, 0.02],
+[-0.3, 0.1, 0.03, 0.3],
+[-0.2, -0.2, 0.5, 0.02],
+[0.15, -0.3, 0.6, 0.02],
+[-0.35, -0.05, 0.25, 0.02]
+];
+for (const [lx, ly, lw, lh] of L)
+g.add(K.box(lw * (w / 1.2), lh * (h / 0.85), 0.02), {
+p: [lx * (w / 1.2), ly * (h / 0.85), 0.042],
+c: PLANL,
+ch: 'g',
+jit: 0
+});
+});
+planMur(-1.9, FY + 2.45, Z0 + 0.04, 0, 1.2, 0.85, 0);
+planMur(0.0, FY + 2.45, Z0 + 0.04, 0, 1.2, 0.85, 1);
+planMur(1.9, FY + 2.45, Z0 + 0.04, 0, 1.2, 0.85, 2);
+for (const z of [-0.85, 0.85]) {
+planMur(-X0 + 0.04, FY + 2.45, z, PI / 2, 1.2, 0.85, z > 0 ? 0 : 1);
+planMur(X0 - 0.04, FY + 2.45, z, -PI / 2, 1.2, 0.85, z > 0 ? 1 : 2);
+}
+const table = (x, z, L, P, ry) =>
+b.group({ p: [x, FY, z], r: [0, ry, 0] }, g => {
+g.add(K.box(L, 0.09, P), { p: [0, 0.84, 0], c: MAR, c2: 0xfffaf0, jit: 0 });
+g.add(K.box(L + 0.04, 0.03, P + 0.04), { p: [0, 0.78, 0], c: DOR, c2: DORL, ch: 's', jit: 0 });
+for (const sx of [-1, 1])
+g.add(K.box(0.14, 0.76, P - 0.15), { p: [sx * (L / 2 - 0.25), 0.38, 0], c: MARD, c2: MAR, jit: 0 });
+g.add(K.box(L - 0.5, 0.1, 0.1), { p: [0, 0.3, 0], c: MARD, jit: 0 });
+});
+table(-0.6, -1.95, 4.3, 0.7, 0);
+table(-2.55, 0.02, 2.95, 0.7, PI / 2);
+table(2.55, 0.02, 2.95, 0.7, PI / 2);
+for (let i = 0; i < 5; i++)
+b.add(K.torus(0.06, 0.018, 3, 6), {
+p: [0, yT - 0.48 - i * 0.2, 0.0],
+r: [0, (i % 2) * (PI / 2), PI / 2],
+c: DOR,
+ch: 's',
+jit: 0
+});
+b.add(K.torus(0.5, 0.04, 4, 18), { p: [0, yT - 1.55, 0], r: [PI / 2, 0, 0], c: DOR, c2: DORL, ch: 's', jit: 0 });
+for (let j = 0; j < 6; j++) {
+const t = (j * TWO) / 6;
+b.add(K.oct(0.09), {
+p: [Math.sin(t) * 0.5, yT - 1.72, Math.cos(t) * 0.5],
+s: [1, 1.7, 1],
+c: AZ,
+c2: AZL,
+ch: 'g',
+jit: 0
+});
+}
+b.add(K.oct(0.16), { p: [0, yT - 1.62, 0], s: [1, 1.6, 1], c: VIT, c2: VITL, ch: 'g', jit: 0 });
+for (const [x, z] of MAQ.map(m => [m[0], m[1]]))
+b.add(K.cyl(0.32, 0.35, 0.04, 10), { p: [x, FY + 0.9, z], c: DOR, ch: 's', jit: 0 });
+for (const [x, z] of MAQ) if (Math.abs(x) > 2.4) cerc(x, z, 0.5);
+for (const x of [-2.3, -1.45, -0.6, 0.25, 1.1]) cerc(x, -1.95, 0.45);
+cerc(2.3, -1.95, 0.35);
+}
+const zp = ZF + 1.35,
+hc = HM - 0.2;
+for (const x of [-2.75, -1.15, 1.15, 2.75]) {
+colonne(b, [x, Y0, zp], hc, 0.24, true);
+cerc(x, zp, 0.32);
+}
+b.add(K.box(2 * W + 0.6, 0.5, 1.6), { p: [0, Y0 + hc + 0.25, zp - 0.55], c: MAR, jit: 0.02 });
+b.add(K.box(2 * W + 0.62, 0.12, 1.62), { p: [0, Y0 + hc + 0.08, zp - 0.55], c: DOR, c2: DORL, ch: 's', jit: 0 });
+const yf = Y0 + hc + 0.5,
+fp = [
+[-W - 0.3, 0],
+[W + 0.3, 0],
+[0, 1.35]
+];
+b.group({ p: [0, yf, zp + 0.25] }, g => {
+plat(g, fp, -0.0, 0.5, { c: MAR, c2: 0xfffaf0, jit: 0.02 });
+for (const sd of [1, -1])
+g.add(K.box(Math.hypot(W + 0.3, 1.35) + 0.1, 0.16, 0.56), {
+p: [(sd * (W + 0.3)) / 2, 0.7, -0.25],
+r: [0, 0, -sd * Math.atan2(1.35, W + 0.3)],
+c: or ? DOR : MARD,
+ch: or ? 's' : 'm',
+jit: 0
+});
+g.add(K.cyl(0.62, 0.62, 0.05, 16), { p: [0, 0.6, 0.53], r: [PI / 2, 0, 0], c: 0x3f5fa8, jit: 0 });
+});
+tourne([0, yf + 0.6, zp + 0.84], 0.45, 12, 'z', 0.5, 0.1);
+for (const sd of [1, -1]) tourne([sd * 0.86, yf + 0.36, zp + 0.82], 0.26, 8, 'z', -0.87, 0.08);
+for (const [x, z, w, d] of [
+[0, ZF + 0.15, 2 * W + 0.3, 0.12],
+[0, ZB - 0.15, 2 * W + 0.3, 0.12],
+[W + 0.15, (ZF + ZB) / 2, 0.12, ZF - ZB + 0.3],
+[-W - 0.15, (ZF + ZB) / 2, 0.12, ZF - ZB + 0.3]
+]) {
+b.add(K.box(w, 0.1, d), { p: [x, yT + 0.6, z], c: MAR, jit: 0.02 });
+const n = Math.round(Math.max(w, d) / 0.45);
+for (let i = 0; i <= n; i++) {
+const u = -0.5 + i / n;
+b.add(K.cyl(0.05, 0.07, 0.5, 6), {
+p: [w > d ? x + u * w : x, yT + 0.3, w > d ? z : z + u * d],
+c: MARD,
+jit: 0
+});
+}
+}
+const zd = (ZF + ZB) / 2 - 0.2,
+RD = 1.75,
+HT = 1.3;
+b.group({ p: [0, 0, zd] }, g => {
+g.add(K.cyl(RD + 0.15, RD + 0.25, 0.3, 16), { p: [0, yT + 0.15, 0], c: MARD, jit: 0.02 });
+g.add(K.cyl(RD, RD, HT, 16), { p: [0, yT + 0.3 + HT / 2, 0], c: MAR, jit: 0.02 });
+for (let j = 0; j < 8; j++) {
+const t = (j * TWO) / 8 + PI / 8;
+g.group({ p: [Math.sin(t) * (RD - 0.02), yT + 0.55, Math.cos(t) * (RD - 0.02)], r: [0, t, 0] }, h => {
+plat(h, archP(0.22, 0.6, 4), -0.02, 0.06, { c: VIT, c2: VITL, ch: 'g', jit: 0 });
+});
+g.add(K.box(0.14, HT, 0.14), {
+p: [Math.sin(t + PI / 8) * RD, yT + 0.3 + HT / 2, Math.cos(t + PI / 8) * RD],
+r: [0, t, 0],
+c: MARD,
+jit: 0
+});
+}
+g.add(K.cyl(RD + 0.12, RD + 0.12, 0.14, 16), { p: [0, yT + 0.32 + HT, 0], c: DOR, ch: 's', jit: 0 });
+});
+let ytop;
+b.group({ p: [0, 0, zd] }, g => {
+ytop = dome(g, yT + 0.4 + HT, RD + 0.1, L >= 3);
+});
+const gx = W + 2.3,
+gz = 0.4,
+GH = 6.6;
+b.add(K.cyl(0.55, 0.65, 0.4, 10), { p: [gx, 0.2, gz], c: MARD, jit: 0.02 });
+b.add(K.cyl(0.32, 0.38, GH, 10), { p: [gx, GH / 2 + 0.2, gz], c: MAR, c2: 0xfffaf0, jit: 0.02 });
+for (const y of [1.2, 3.0, 4.8]) b.add(K.cyl(0.4, 0.4, 0.12, 10), { p: [gx, y, gz], c: DOR, ch: 's', jit: 0 });
+b.add(K.oct(0.3), { p: [gx, GH + 0.45, gz], s: [1, 1.5, 1], c: VIT, c2: VITL, ch: 'g', jit: 0 });
+b.add(K.box(0.24, 0.24, 3.4), { p: [gx, GH, gz + 1.3], c: DOR, c2: DORL, ch: 's', jit: 0 });
+b.add(K.box(0.12, 0.12, 2.0), { p: [gx, GH - 0.75, gz + 0.85], r: [-0.65, 0, 0], c: DOR, ch: 's', jit: 0 });
+const chaine = (x, y0, y1, z) => {
+const n = Math.max(2, Math.round((y0 - y1) / 0.22));
+for (let i = 0; i < n; i++)
+b.add(K.torus(0.07, 0.022, 3, 6), {
+p: [x, y0 - i * ((y0 - y1) / n), z],
+r: [0, (i % 2) * (PI / 2), PI / 2],
+c: DOR,
+ch: 's',
+jit: 0
+});
+};
+tourne([gx + 0.55, 1.55, gz], 1.25, 18, 'x', 0.3, 0.16);
+tourne([gx + 0.5, 3.05, gz + 0.35], 0.45, 8, 'x', -0.83, 0.12);
+b.add(K.box(0.12, 0.12, 0.9), { p: [gx + 0.42, 1.55, gz], r: [0, 0, 0], c: MARD, jit: 0 });
+b.add(K.cyl(0.08, 0.08, 0.7, 8), { p: [gx + 0.22, 1.55, gz], r: [0, 0, PI / 2], c: DOR, ch: 's', jit: 0 });
+const cz = gz + 2.85;
+chaine(gx, GH - 0.15, GH - 2.4, cz);
+if (or) chaine(gx, GH - 0.15, GH - 2.4, cz - 1.0);
+bloc(fl, [gx, GH - 3.15, cz - (or ? 0.5 : 0)], or ? 0.95 : 0.8, 0.3);
+nuage(fl, [gx, GH - 3.4, cz - (or ? 0.5 : 0)], 1.0);
+for (const [x, y, z, s, ry] of [
+[-W - 1.0, 2.2, ZF + 0.9, 0.7, 0.2],
+[-W - 2.0, 3.1, ZF - 0.5, 0.6, -0.4],
+[-W - 1.2, 4.1, ZF - 1.9, 0.5, 0.6]
+]) {
+bloc(fl, [x, y, z], s, ry);
+nuage(fl, [x, y - 0.18, z], s * 1.3);
+}
+parts.push({
+name: 'flotte',
+b: fl,
+parent: 'body',
+pivot: [0, 0, 0],
+anim: [{ k: 'pos', axis: 'y', amp: 0.35, sp: 0.45 }]
+});
+col.push([gx, gz, 0.8]);
+const vx = -W - 1.0,
+vz = ZF + 2.6;
+b.add(K.cyl(0.55, 0.35, 0.6, 10), { p: [vx, 0.3, vz], c: MARD, c2: MAR, jit: 0.02 });
+b.add(K.cyl(0.85, 0.6, 0.35, 12), { p: [vx, 0.78, vz], c: MAR, jit: 0.02 });
+b.add(K.torus(0.85, 0.05, 4, 16), { p: [vx, 0.96, vz], r: [PI / 2, 0, 0], c: DOR, ch: 's', jit: 0 });
+for (const [dx, dz, s, rx, rz] of [
+[0, 0, 1.6, 0, 0],
+[-0.35, -0.1, 1.2, 0.15, 0.35],
+[0.32, 0.12, 1.25, -0.1, -0.3],
+[0.05, 0.38, 1.0, 0.35, 0.05],
+[-0.1, -0.4, 1.0, -0.35, -0.1]
+])
+cristal(b, [vx + dx, 0.92, vz + dz], s, rx, rz);
+col.push([vx, vz, 0.9]);
+for (const sx of [-1, 1]) cypres(b, sx * (W + 1.15), ZF + 0.5 + (sx > 0 ? 1.6 : -0.2), 1.0);
+for (const sx of [-1, 1]) lanterne(b, [sx * 1.95, Y0, ZF + 2.7], or, VIT);
+if (L >= 2) {
+const px = -1.2,
+pz = ZB - 2.0;
+for (const dx of [-0.95, 0.95]) for (const dz of [-1.0, 1.0]) colonne(b, [px + dx, 0.0, pz + dz], 3.0, 0.16, or);
+for (const dx of [-0.95, 0.95])
+b.add(K.box(0.16, 0.18, 2.5), { p: [px + dx, 3.08, pz], c: DOR, ch: 's', jit: 0 });
+for (let i = 0; i < 5; i++)
+b.add(K.box(2.3, 0.1, 0.1), { p: [px, 3.22, pz - 0.9 + i * 0.45], c: DOR, c2: DORL, ch: 's', jit: 0 });
+b.add(K.box(1.5, 0.1, 1.3), { p: [px, 0.95, pz], c: MAR, jit: 0.02 });
+for (const dx of [-0.6, 0.6]) b.add(K.box(0.12, 0.9, 1.1), { p: [px + dx, 0.45, pz], c: MARD, jit: 0 });
+b.add(K.box(1.0, 0.03, 0.7), { p: [px - 0.1, 1.01, pz + 0.1], r: [0, 0.2, 0], c: PLAN, c2: 0x4a8ef0, jit: 0 });
+b.add(K.cyl(0.14, 0.16, 0.35, 8), { p: [px + 0.45, 1.18, pz - 0.3], c: MAR, jit: 0 });
+b.add(K.cone(0.18, 0.25, 8), { p: [px + 0.45, 1.48, pz - 0.3], c: DOR, ch: 's', jit: 0 });
+col.push([px, pz, 1.5]);
+}
+if (L >= 3) {
+const R = RD + 2.4,
+yc = yT + 0.4 + HT + 1.5;
+for (let j = 0; j < 6; j++) {
+const t = (j * TWO) / 6;
+bloc(an, [Math.sin(t) * R, yc - 0.3, zd + Math.cos(t) * R], 0.6, t);
+nuage(an, [Math.sin(t) * R, yc - 0.42, zd + Math.cos(t) * R], 0.75);
+an.add(K.oct(0.08), {
+p: [Math.sin(t + PI / 6) * R, yc, zd + Math.cos(t + PI / 6) * R],
+c: AZL,
+ch: 'g',
+jit: 0
+});
+}
+parts.push({
+name: 'anneau',
+b: an,
+parent: 'body',
+pivot: [0, yc, zd],
+anim: [{ k: 'rot', axis: 'y', spin: true, sp: -0.35 }]
+});
+}
+if (L >= 4) {
+for (const sx of [-1, 1]) {
+const tx = sx * (W - 0.1),
+tz = ZB + 0.1;
+b.add(K.cyl(0.55, 0.6, 1.6, 10), { p: [tx, yT + 0.8, tz], c: MAR, jit: 0.02 });
+b.add(K.cyl(0.62, 0.62, 0.1, 10), { p: [tx, yT + 1.62, tz], c: DOR, ch: 's', jit: 0 });
+b.group({ p: [tx, 0, tz] }, g => dome(g, yT + 1.65, 0.6, or));
+for (let j = 0; j < 4; j++) {
+const t = (j * TWO) / 4 + PI / 4;
+b.group({ p: [tx + Math.sin(t) * 0.58, yT + 0.6, tz + Math.cos(t) * 0.58], r: [0, t, 0] }, h =>
+plat(h, archP(0.13, 0.4, 4), -0.02, 0.05, { c: VIT, c2: VITL, ch: 'g', jit: 0 })
+);
+}
+}
+for (const sx of [-1, 1]) {
+const bx = sx * 1.95,
+bz = zp + 0.3;
+b.add(K.box(0.75, 1.5, 0.04), { p: [bx, Y0 + hc - 1.0, bz], c: VIT, c2: 0xb48cff, jit: 0.02 });
+b.add(K.box(0.8, 0.08, 0.06), { p: [bx, Y0 + hc - 0.22, bz], c: DOR, ch: 's', jit: 0 });
+b.add(K.oct(0.12), { p: [bx, Y0 + hc - 0.9, bz + 0.04], c: DORL, ch: 's', jit: 0 });
+}
+}
+if (or) {
+const yc = ytop + 1.2;
+cr.add(K.oct(0.55), { p: [0, yc, zd], s: [1, 1.7, 1], c: VIT, c2: VITL, ch: 'g', jit: 0 });
+for (let j = 0; j < 5; j++) {
+const t = (j * TWO) / 5;
+cr.add(K.oct(0.14), {
+p: [Math.sin(t) * 1.0, yc + (j % 2) * 0.3 - 0.15, zd + Math.cos(t) * 1.0],
+s: [1, 1.6, 1],
+c: AZ,
+c2: AZL,
+ch: 'g',
+jit: 0
+});
+}
+const ar = K.make(790);
+ar.add(K.torus(1.35, 0.05, 4, 28), {
+p: [0, yc, zd],
+r: [PI / 2 + 0.35, 0, 0],
+c: DOR,
+c2: DORL,
+ch: 's',
+jit: 0
+});
+ar.add(K.torus(1.15, 0.05, 4, 26), { p: [0, yc, zd], r: [0.4, 0, PI / 2], c: DOR, c2: DORL, ch: 's', jit: 0 });
+parts.push({
+name: 'armille',
+b: ar,
+parent: 'body',
+pivot: [0, yc, zd],
+anim: [{ k: 'rot', axis: 'y', spin: true, sp: -0.7 }]
+});
+parts.push({
+name: 'cristal',
+b: cr,
+parent: 'body',
+pivot: [0, yc, zd],
+anim: [
+{ k: 'rot', axis: 'y', spin: true, sp: 0.5 },
+{ k: 'pos', axis: 'y', amp: 0.15, sp: 1.1 }
+]
+});
+}
+const marche = [
+[-4.4, 4.4, 4.45, 5.35, Y0, 0],
+[-4.4, 4.4, -3.75, 4.45, Y0, Y0],
+[-W + T, W - T, ZB + T, ZF - T, FY, FY],
+[-DW, DW, ZF - T - 0.05, ZF + 0.5, FY, FY]
+];
+const voir = MAQ.map((m, i) => ({
+k: 'maquette',
+i,
+a: [m[0] - Math.sign(m[0]) * (Math.abs(m[0]) > 2 ? 0.55 : 0), m[1] + (Math.abs(m[0]) > 2 ? 0 : 0.55)],
+r: 1.0
+}));
+voir.push({ k: 'atelier', a: [1.7, -1.3], r: 1.5 });
+return {
+parts: [{ name: 'body', b }].concat(parts),
+bake: { ground: 0.15, groundH: 0.9 },
+col,
+marche,
+voir,
+maq: MAQ.map(m => [m[0], FY + 0.94, m[1]]),
+pnj: [2.25, FY, -1.9],
+porte: [0, ZF + 2.6],
+lab: [0, (ytop || yT) + 1.6, zd],
+rad: 6.0
+};
+};
+}
+{
+const { PAL } = K,
+PI = Math.PI,
+TWO = 2 * PI;
+const MAR = 0xf6f0e4,
+MARD = 0xddd6c9,
+GRIS = 0xb8c3d6,
+DOR = 0xe6b84a,
+DORL = 0xffd970,
+VIT = 0x9c6bff,
+VITL = 0xd6bcff,
+BLOC = 0xf6f3ec,
+BLOCD = 0xd9d3c5,
+VEINE = 0x8fcfe8,
+NOIR = 0x34324a,
+NOIRL = 0x57557a,
+NOIRD = 0x23223a,
+ECL = 0xfff3a0,
+PLUIE = 0x9fb6d8,
+BOIS = PAL.woodL,
+CORDE = 0xb89a6a;
+const poutre = (b, a, c, s, e, o) => {
+const dx = c[0] - a[0],
+dy = c[1] - a[1],
+dz = c[2] - a[2],
+l = Math.hypot(dx, dy, dz),
+h = Math.hypot(dx, dz);
+b.add(K.box(l, e, s), {
+p: [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2],
+r: [0, h > 1e-6 ? Math.atan2(-dz, dx) : 0, Math.atan2(dy, h)],
+c: o.c,
+c2: o.c2,
+ch: o.ch,
+jit: o.jit === undefined ? 0.03 : o.jit
+});
+};
+const bloc = (b, p, s, ry, gl) =>
+b.group({ p, r: [0, ry || 0, 0] }, b => {
+const h = s * 0.78,
+v = { c: VEINE, ch: gl ? 'g' : 'm', jit: 0 };
+b.add(K.box(s, h, s * 0.9, 1, 0.92), { p: [0, h / 2, 0], c: BLOCD, c2: BLOC, jit: 0.05 });
+b.add(K.box(s * 0.7, 0.02, 0.05), Object.assign({ p: [-s * 0.05, h + 0.005, s * 0.1], r: [0, 0.5, 0] }, v));
+b.add(K.box(s * 0.45, 0.02, 0.04), Object.assign({ p: [s * 0.15, h + 0.005, -s * 0.2], r: [0, -0.7, 0] }, v));
+b.add(K.box(s * 0.55, 0.04, 0.02), Object.assign({ p: [0, h * 0.55, s * 0.455], r: [0, 0, 0.35] }, v));
+b.add(K.box(0.02, 0.04, s * 0.5), Object.assign({ p: [s * 0.505, h * 0.4, 0], r: [-0.3, 0, 0] }, v));
+});
+const chaine = (b, a, c, mail) => {
+const l = Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]),
+n = Math.max(3, Math.round(l / (mail || 0.3)));
+for (let i = 0; i <= n; i++) {
+const u = i / n;
+b.add(K.torus(0.1, 0.03, 3, 6), { p: [a[0] + (c[0] - a[0]) * u, a[1] + (c[1] - a[1]) * u - Math.sin(u * PI) * 0.25, a[2] + (c[2] - a[2]) * u], r: [(i % 2) * (PI / 2), Math.atan2(c[0] - a[0], c[2] - a[2]), 0], c: DOR, ch: 's', jit: 0 });
+}
+};
+const pylone = (b, x, z, h, cour) => {
+b.add(K.box(0.9, 0.3, 0.9), { p: [x, 0.15, z], c: MARD, jit: 0.02 });
+b.add(K.cyl(0.22, 0.34, h, 4), { p: [x, 0.3 + h / 2, z], r: [0, PI / 4, 0], c: MARD, c2: MAR, jit: 0.02 });
+for (const y of [0.9, h * 0.6]) b.add(K.cyl(0.36, 0.36, 0.1, 8), { p: [x, y, z], c: DOR, ch: 's', jit: 0 });
+b.add(K.torus(0.18, 0.05, 4, 10), { p: [x, h + 0.1, z], c: DOR, ch: 's', jit: 0 });
+b.add(K.oct(0.22), { p: [x, h + 0.55, z], s: [1, 1.7, 1], c: VIT, c2: VITL, ch: 'g', jit: 0 });
+if (cour) for (let j = 0; j < 5; j++) b.add(K.cone(0.05, 0.22, 4), { p: [x + Math.sin((j * TWO) / 5) * 0.28, h + 0.95, z + Math.cos((j * TWO) / 5) * 0.28], c: DORL, ch: 's', jit: 0 });
+return [x, h + 0.1, z];
+};
+const lanterne = (b, p, or) => {
+b.add(K.cyl(0.06, 0.08, 1.9, 6), { p: [p[0], p[1] + 0.95, p[2]], c: or ? DOR : MARD, ch: or ? 's' : 'm', jit: 0 });
+b.add(K.oct(0.2), { p: [p[0], p[1] + 2.15, p[2]], s: [1, 1.5, 1], c: VIT, c2: VITL, ch: 'g', jit: 0 });
+b.add(K.torus(0.18, 0.03, 4, 10), { p: [p[0], p[1] + 2.15, p[2]], r: [PI / 2, 0, 0], c: DOR, ch: 's', jit: 0 });
+b.add(K.cone(0.08, 0.2, 6), { p: [p[0], p[1] + 2.55, p[2]], c: DOR, ch: 's', jit: 0 });
+};
+const pioche = (b, p, rz, masse) =>
+b.group({ p, r: [0, 0, rz] }, g => {
+g.add(K.box(0.05, 1.0, 0.05), { p: [0, 0.5, 0], c: MAR, jit: 0 });
+g.add(K.box(0.06, 0.08, 0.06), { p: [0, 0.82, 0], c: DOR, ch: 's', jit: 0 });
+if (masse) g.add(K.box(0.26, 0.14, 0.14), { p: [0, 1.0, 0], c: DOR, ch: 's', jit: 0 });
+else {
+g.add(K.box(0.5, 0.06, 0.06), { p: [0, 1.0, 0], c: DOR, ch: 's', jit: 0 });
+for (const sd of [1, -1]) g.add(K.cone(0.04, 0.14, 4), { p: [sd * 0.31, 1.0, 0], r: [0, 0, -sd * PI / 2], c: DORL, ch: 's', jit: 0 });
+}
+});
+MODELS['vil.carriere'] = ctx => {
+const L = Math.max(1, Math.min(5, Math.round(+ctx.lvl || 1))),
+or = L >= 5,
+b = K.make(911),
+nu = K.make(912),
+ec = K.make(913),
+an = K.make(914),
+parts = [],
+col = [];
+const RP = 4.3;
+for (let k = 0; k < 3; k++) b.add(K.cyl(RP + 0.6 - k * 0.3, RP + 0.7 - k * 0.3, 0.2, 24), { p: [0, 0.1 + k * 0.2, 0], c: k === 2 ? MAR : MARD, c2: MAR, jit: 0.02 });
+const Y0 = 0.6;
+b.add(K.torus(RP - 0.35, 0.05, 3, 32), { p: [0, Y0 + 0.01, 0], r: [PI / 2, 0, 0], c: DOR, ch: 's', jit: 0 });
+for (let j = 0; j < 8; j++) {
+const t = (j * TWO) / 8;
+b.add(K.box(0.08, 0.015, RP - 1.2), { p: [Math.sin(t) * (RP - 0.6) * 0.5, Y0 + 0.01, Math.cos(t) * (RP - 0.6) * 0.5], r: [0, t, 0], c: GRIS, jit: 0 });
+}
+b.add(K.cyl(1.1, 1.1, 0.03, 16), { p: [0, Y0 + 0.015, 0], c: GRIS, jit: 0 });
+for (let i = 0; i < 16; i++) {
+const j = b.rnd(),
+a = b.rnd() * TWO;
+b.add(K.box(0.1 + j * 0.15, 0.07, 0.1 + j * 0.12), { p: [Math.sin(a) * (0.6 + j * 2.4), Y0 + 0.035, Math.cos(a) * (0.6 + j * 2.4)], r: [0, a, 0], c: j > 0.5 ? BLOC : BLOCD, jit: 0.1 });
+}
+const NC = [0.2, 7.4 + (L - 1) * 0.25, -0.6],
+NS = 1 + (L >= 2 ? 0.25 : 0) + (L >= 4 ? 0.15 : 0);
+const boules = [[0, 0, 0, 1.7], [1.5, -0.2, 0.3, 1.35], [-1.6, -0.15, -0.2, 1.4], [0.6, 0.6, -0.8, 1.2], [-0.7, 0.55, 0.7, 1.15], [2.6, -0.5, -0.4, 0.95], [-2.6, -0.45, 0.4, 1.0], [0.2, -0.6, 1.3, 1.0], [-0.3, -0.55, -1.4, 1.05], [1.3, 0.9, 0.6, 0.85], [-1.4, 0.8, -0.7, 0.8]];
+for (const [dx, dy, dz, r] of boules)
+nu.add(K.ico(r * NS, 1), { p: [NC[0] + dx * NS, NC[1] + dy * NS, NC[2] + dz * NS], s: [1, 0.72, 1], c: NOIRL, c2: NOIR, jit: 0.05 });
+for (const [dx, dz, r] of [[0, 0, 1.9], [1.6, 0.2, 1.3], [-1.6, -0.1, 1.35], [0.3, 1.2, 1.1], [-0.2, -1.3, 1.1]])
+nu.add(K.ico(r * NS, 1), { p: [NC[0] + dx * NS, NC[1] - 0.75 * NS, NC[2] + dz * NS], s: [1, 0.35, 1], c: NOIRD, c2: NOIR, jit: 0.04 });
+if (or)
+for (let j = 0; j < 10; j++) {
+const t = (j * TWO) / 10,
+rr = (2.6 + (j % 2) * 0.4) * NS;
+nu.add(K.ico(0.22 * NS, 0), { p: [NC[0] + Math.sin(t) * rr, NC[1] - 0.2 * NS + (j % 3) * 0.2, NC[2] + Math.cos(t) * rr * 0.75], s: [1.6, 0.5, 1.6], c: DOR, c2: DORL, ch: 'g', jit: 0.05 });
+}
+for (const [dx, dz, s] of [[-0.4, 0.5, 0.9], [0.7, -0.1, 0.75]]) nu.add(K.box(s, 0.12, s * 0.8), { p: [NC[0] + dx, NC[1] - 0.95 * NS, NC[2] + dz], r: [0, dx, 0], c: BLOCD, c2: BLOC, jit: 0.03 });
+if (L >= 3)
+for (const [dx, dz, ry] of [[-0.9, 0.2, 0.3], [0.5, 0.7, -0.4], [0.9, -0.6, 0.8]]) {
+bloc(nu, [NC[0] + dx, NC[1] - 1.55 * NS, NC[2] + dz], 0.6, ry, or);
+nu.add(K.ico(0.35, 0), { p: [NC[0] + dx + 0.1, NC[1] - 1.0 * NS, NC[2] + dz], s: [1.3, 0.7, 1.3], c: NOIR, c2: NOIRL, jit: 0.05 });
+}
+parts.push({ name: 'nuage', b: nu, parent: 'body', pivot: [0, 0, 0], anim: [{ k: 'pos', axis: 'y', amp: 0.22, sp: 0.35 }] });
+if (L >= 3) {
+const zig = (x, y, z, n, s) => {
+let px = x,
+py = y;
+for (let i = 0; i < n; i++) {
+const nx = px + (i % 2 ? 0.28 : -0.28) * s,
+ny = py - 0.42 * s;
+poutre(ec, [px, py, z], [nx, ny, z], 0.05, 0.07, { c: ECL, ch: 'g', jit: 0 });
+px = nx;
+py = ny;
+}
+};
+zig(NC[0] - 0.8, NC[1] + 0.3, NC[2] + 1.6 * NS, 4, 1.1);
+zig(NC[0] + 1.4, NC[1] + 0.1, NC[2] + 1.2 * NS, 3, 0.9);
+for (let i = 0; i < 26; i++) {
+const j = (i * 0.618) % 1,
+a = i * 2.4,
+r = 0.4 + j * 2.0;
+ec.add(K.box(0.02, 0.5, 0.02), { p: [NC[0] + Math.sin(a) * r, NC[1] - 2.0 - j * 2.2, NC[2] + Math.cos(a) * r * 0.8], c: PLUIE, jit: 0 });
+}
+parts.push({ name: 'eclairs', b: ec, parent: 'body', pivot: [NC[0], NC[1], NC[2]], anim: [{ k: 'scl', axis: 'y', amp: 0.06, sp: 9 }] });
+}
+const PY = L >= 2 ? [[-3.6, -2.6], [3.6, -2.6], [-3.8, 2.0], [3.8, 2.0]] : [[-3.6, -2.4], [3.6, -2.4]];
+for (const [x, z] of PY) {
+const h = 3.6,
+top = pylone(b, x, z, h, or),
+to = [NC[0] + Math.sign(x) * 2.2 * NS, NC[1] - 0.4 * NS, NC[2] + Math.sign(z) * 0.9 * NS];
+chaine(b, top, to, 0.32);
+col.push([x, z, 0.6]);
+}
+const ex = -0.9,
+ez = -0.2,
+eh = NC[1] - 1.2 * NS - 0.2,
+ew = 2.2,
+ed = 1.6;
+for (const sx of [-1, 1])
+for (const sz of [-1, 1]) {
+b.add(K.cyl(0.08, 0.09, eh - Y0, 6), { p: [ex + (sx * ew) / 2, Y0 + (eh - Y0) / 2, ez + (sz * ed) / 2], c: MAR, jit: 0 });
+b.add(K.box(0.24, 0.2, 0.24), { p: [ex + (sx * ew) / 2, Y0 + 0.1, ez + (sz * ed) / 2], c: MARD, jit: 0 });
+}
+const etages = L >= 3 ? [eh * 0.5, eh] : [eh];
+for (const y of etages) {
+b.add(K.box(ew + 0.3, 0.1, ed + 0.3), { p: [ex, y, ez], c: BOIS, c2: 0xd8b98a, jit: 0.03 });
+b.add(K.box(ew + 0.32, 0.06, 0.06), { p: [ex, y + 0.55, ez + ed / 2 + 0.15], c: DOR, ch: 's', jit: 0 });
+b.add(K.box(0.06, 0.06, ed + 0.32), { p: [ex - ew / 2 - 0.15, y + 0.55, ez], c: DOR, ch: 's', jit: 0 });
+for (const dx of [-ew / 2 - 0.15, 0, ew / 2 + 0.15]) b.add(K.box(0.05, 0.55, 0.05), { p: [ex + dx, y + 0.28, ez + ed / 2 + 0.15], c: MARD, jit: 0 });
+}
+for (const sz of [-1, 1]) poutre(b, [ex - ew / 2, Y0 + 0.2, ez + (sz * ed) / 2], [ex + ew / 2, eh * 0.5 - 0.1, ez + (sz * ed) / 2], 0.05, 0.05, { c: DOR, ch: 's', jit: 0 });
+for (const dx of [-0.22, 0.22]) poutre(b, [ex + ew / 2 + 0.8 + dx, Y0, ez + 0.4], [ex + ew / 2 + 0.05 + dx, eh, ez + 0.4], 0.06, 0.06, { c: MAR, jit: 0 });
+for (let k = 1; k < Math.round((eh - Y0) / 0.38); k++) {
+const u = k / Math.round((eh - Y0) / 0.38);
+b.add(K.box(0.05, 0.04, 0.5), { p: [ex + ew / 2 + 0.8 - u * 0.75, Y0 + u * (eh - Y0), ez + 0.4], c: DOR, ch: 's', jit: 0 });
+}
+pioche(b, [ex - 0.5, eh + 0.05, ez - 0.3], 1.2, false);
+pioche(b, [ex + 0.4, eh + 0.05, ez + 0.4], -1.3, true);
+col.push([ex, ez, 1.6]);
+const qx = 1.6,
+qz = 0.3,
+qy = NC[1] - 1.0 * NS;
+b.add(K.cyl(0.22, 0.22, 0.12, 12), { p: [qx, qy, qz], r: [PI / 2, 0, 0], c: DOR, ch: 's', jit: 0 });
+b.add(K.torus(0.22, 0.04, 4, 12), { p: [qx, qy, qz], c: DORL, ch: 's', jit: 0 });
+chaine(b, [qx, qy + 0.2, qz], [NC[0] + 0.9, NC[1] - 0.5, NC[2] + 0.4], 0.28);
+b.add(K.cyl(0.02, 0.02, qy - 2.6, 4), { p: [qx + 0.2, (qy + 2.6) / 2, qz], c: CORDE, jit: 0 });
+bloc(b, [qx + 0.2, 1.75, qz], 0.8, 0.3, or);
+for (const sd of [1, -1]) poutre(b, [qx + 0.2, 2.62, qz], [qx + 0.2 + sd * 0.35, 2.3, qz], 0.02, 0.02, { c: CORDE, jit: 0 });
+const bx = 2.3,
+bz = 2.4;
+bloc(b, [bx, Y0, bz], 0.85, 0.1, or);
+bloc(b, [bx + 0.95, Y0, bz - 0.3], 0.8, -0.2, or);
+bloc(b, [bx + 0.45, Y0 + 0.66, bz - 0.1], 0.78, 0.35, or);
+col.push([bx + 0.5, bz, 1.0]);
+if (L >= 4) {
+bloc(b, [-2.6, Y0, 2.4], 0.82, 0.3, or);
+bloc(b, [-1.7, Y0, 2.7], 0.78, -0.1, or);
+bloc(b, [-2.2, Y0 + 0.64, 2.5], 0.74, 0.6, or);
+bloc(b, [-2.15, Y0 + 1.22, 2.5], 0.6, 0.1, or);
+col.push([-2.2, 2.5, 1.0]);
+}
+const rx = -3.0,
+rz = 0.2;
+for (const dz of [-0.6, 0.6]) b.add(K.cyl(0.07, 0.08, 1.4, 6), { p: [rx, Y0 + 0.7, rz + dz], c: MAR, jit: 0 });
+for (const y of [0.35, 1.25]) b.add(K.box(0.08, 0.08, 1.4), { p: [rx, Y0 + y, rz], c: DOR, ch: 's', jit: 0 });
+pioche(b, [rx + 0.08, Y0, rz - 0.4], -0.15, false);
+pioche(b, [rx + 0.08, Y0, rz - 0.02], -0.12, true);
+pioche(b, [rx + 0.08, Y0, rz + 0.35], -0.17, false);
+if (L >= 2) {
+b.group({ p: [0.6, Y0, 3.2], r: [0, -0.4, 0] }, g => {
+g.add(K.box(1.2, 0.12, 1.7), { p: [0, 0.6, 0], c: MAR, jit: 0.02 });
+for (const sx of [-1, 1]) g.add(K.box(0.06, 0.3, 1.7), { p: [sx * 0.6, 0.8, 0], c: DOR, ch: 's', jit: 0 });
+for (const sx of [-1, 1])
+g.group({ p: [sx * 0.7, 0.42, 0.1], r: [0, PI / 2, 0] }, w => {
+w.add(K.torus(0.4, 0.05, 4, 16), { c: DOR, ch: 's', jit: 0 });
+for (let i = 0; i < 3; i++) w.add(K.box(0.8, 0.04, 0.04), { r: [0, 0, (i * PI) / 3], c: MARD, jit: 0 });
+});
+bloc(g, [-0.25, 0.66, -0.35], 0.55, 0.1, or);
+bloc(g, [0.25, 0.66, 0.3], 0.55, -0.2, or);
+});
+col.push([0.6, 3.2, 1.0]);
+}
+if (L >= 4) {
+const px = 2.9,
+pz = -1.4,
+ph = NC[1] - 1.6;
+b.add(K.cyl(0.5, 0.6, 0.35, 8), { p: [px, Y0 + 0.17, pz], c: MARD, jit: 0.02 });
+b.add(K.cyl(0.08, 0.14, ph - Y0, 6), { p: [px, Y0 + (ph - Y0) / 2, pz], c: DOR, c2: DORL, ch: 's', jit: 0 });
+b.add(K.oct(0.35), { p: [px, ph + 0.4, pz], s: [1, 1.8, 1], c: VIT, c2: VITL, ch: 'g', jit: 0 });
+poutre(ec, [px, ph + 1.0, pz], [NC[0] + 1.8, NC[1] - 0.5, NC[2] - 0.6], 0.05, 0.07, { c: ECL, ch: 'g', jit: 0 });
+col.push([px, pz, 0.6]);
+for (const [x, z] of [[-1.6, 3.9], [1.9, 4.0]]) lanterne(b, [x, Y0, z], or);
+}
+if (or) {
+const R = 3.0,
+yc = NC[1] - 2.2;
+for (let j = 0; j < 6; j++) {
+const t = (j * TWO) / 6;
+bloc(an, [NC[0] + Math.sin(t) * R, yc, NC[2] + Math.cos(t) * R], 0.5, t, true);
+an.add(K.oct(0.1), { p: [NC[0] + Math.sin(t + PI / 6) * R, yc + 0.3, NC[2] + Math.cos(t + PI / 6) * R], c: VITL, ch: 'g', jit: 0 });
+}
+parts.push({ name: 'anneau', b: an, parent: 'body', pivot: [NC[0], yc, NC[2]], anim: [{ k: 'rot', axis: 'y', spin: true, sp: 0.3 }] });
+}
+return {
+parts: [{ name: 'body', b }].concat(parts),
+bake: { ground: 0.15, groundH: 0.9 },
+col,
+porte: [0, RP + 0.8],
+plate: [ex, L >= 3 ? eh * 0.5 + 0.05 : Y0 + 0.02, ez, ew, ed],
+lab: [0, NC[1] + 2.4 * NS, NC[2]],
+rad: RP + 0.8
+};
+};
+}
+{
+const PAL = {
+vert: { c: 0x4fae5a, d: 0x2f7d45, v: 0xe9d884, m: 0xff8a3a, a: 0x6fcf72, h: 0xcfe6a0 },
+bleu: { c: 0x3f8fe0, d: 0x24569e, v: 0xd3ebff, m: 0x7fe9ff, a: 0x7fbfff, h: 0xdff2ff },
+violet: { c: 0x8a52d6, d: 0x55309a, v: 0xeed3ff, m: 0xff6ad8, a: 0xb98cf0, h: 0xf0dcff },
+dore: { c: 0xe6b030, d: 0xa8741a, v: 0xfff1b8, m: 0xff6a1a, a: 0xffd45a, h: 0xfff6d0 }
+};
+MODELS['cel.bebe'] = ctx => {
+const P = PAL[ctx && ctx.col] || PAL.vert,
+OEIL = 0xff3b2a,
+CORNE = 0x2b2a2e,
+GRIFFE = 0x2a2a2e,
+parts = [];
+const b = K.make(951);
+b.add(
+K.tube(
+K.curve(
+[
+[0, 0.04, 0.6],
+[0, 0.03, 0.3],
+[0, 0.0, 0],
+[0, -0.02, -0.3]
+],
+6
+),
+[0.15, 0.2, 0.2, 0.15],
+8
+),
+{ c: P.c, flat: false, jit: 0.03 }
+);
+b.add(K.sph(0.17, 8, 6), { p: [0, -0.07, 0.05], s: [0.85, 0.55, 2.4], c: P.v, flat: false, jit: 0.02 });
+for (const s of [-1, 1]) {
+b.add(K.cyl(0.04, 0.05, 0.22, 5), { p: [s * 0.15, -0.17, 0.4], r: [0, 0, s * 0.25], c: P.d, jit: 0.02 });
+b.add(K.box(0.1, 0.04, 0.12), { p: [s * 0.17, -0.29, 0.43], c: P.d, jit: 0.02 });
+for (const q of [-1, 0, 1])
+b.add(K.cone(0.016, 0.07, 4), { p: [s * 0.17 + q * 0.03, -0.3, 0.5], r: [1.4, 0, 0], c: GRIFFE, jit: 0 });
+}
+for (let i = 0; i < 5; i++)
+b.add(K.cone(0.05, 0.16 - i * 0.015, 4), { p: [0, 0.21 - i * 0.01, 0.42 - i * 0.18], c: P.m, ch: 'g', jit: 0 });
+parts.push({ name: 'corps', b, anim: [{ k: 'pos', axis: 'y', amp: 0.02, sp: 9 }] });
+const t = K.make(952);
+t.add(K.sph(0.19, 9, 7), { p: [0, 0.03, 0.1], s: [1, 0.92, 1.1], c: P.h, c2: P.c, flat: false, jit: 0.02 });
+t.add(K.box(0.2, 0.12, 0.3, 0.75, 0.7), { p: [0, 0.01, 0.31], c: P.h, jit: 0.02 });
+t.add(K.box(0.18, 0.05, 0.27, 0.75, 0.7), { p: [0, -0.08, 0.3], c: P.v, jit: 0.02 });
+for (const s of [-1, 1]) {
+t.add(K.sph(0.035, 5, 4), { p: [s * 0.13, 0.09, 0.22], c: OEIL, ch: 'g', jit: 0 });
+t.add(K.cyl(0.015, 0.045, 0.3, 5), { p: [s * 0.1, 0.17, -0.05], r: [-0.9, 0, s * 0.35], c: CORNE, jit: 0 });
+t.add(K.cone(0.02, 0.07, 4), { p: [s * 0.05, 0.015, 0.47], r: [1.57, 0, 0], c: 0xffffff, jit: 0 });
+}
+for (let i = 0; i < 3; i++)
+t.add(K.cone(0.04, 0.17 - i * 0.03, 4), {
+p: [0, 0.2, 0.17 - i * 0.1],
+r: [-0.3, 0, 0],
+c: P.m,
+ch: 'g',
+jit: 0
+});
+parts.push({
+name: 'tete',
+b: t,
+parent: 'corps',
+pivot: [0, 0.06, 0.62],
+anim: [{ k: 'rot', axis: 'x', amp: 0.12, sp: 3 }]
+});
+for (const s of [-1, 1]) {
+const w = K.make(953 + s);
+w.add(
+K.tube(
+[
+[0, 0, 0],
+[s * 0.3, 0.12, -0.04],
+[s * 0.62, 0.12, -0.2]
+],
+[0.035, 0.028, 0.012],
+5
+),
+{ c: P.d, jit: 0 }
+);
+for (const [A, B, C] of [
+[
+[0, 0, 0],
+[s * 0.3, 0.12, -0.04],
+[s * 0.1, 0, -0.45]
+],
+[
+[s * 0.3, 0.12, -0.04],
+[s * 0.62, 0.12, -0.2],
+[s * 0.34, 0, -0.55]
+],
+[
+[s * 0.3, 0.12, -0.04],
+[s * 0.34, 0, -0.55],
+[s * 0.1, 0, -0.45]
+]
+])
+w.add(K.face(s > 0 ? [A, B, C] : [A, C, B], { dbl: true }), { c: P.a, c2: P.c, jit: 0.02 });
+parts.push({
+name: s > 0 ? 'aileG' : 'aileD',
+b: w,
+parent: 'corps',
+pivot: [s * 0.1, 0.17, 0.3],
+anim: [{ k: 'rot', axis: 'z', amp: s * 0.75, sp: 10, base: s * 0.1 }]
+});
+}
+const Z = [-0.3, -0.7, -1.05, -1.4];
+for (let i = 0; i < 3; i++) {
+const q = K.make(960 + i),
+r0 = [0.15, 0.1, 0.06, 0.02];
+q.add(
+K.tube(
+[
+[0, 0, Z[i]],
+[0, 0, (Z[i] + Z[i + 1]) / 2],
+[0, 0, Z[i + 1]]
+],
+[r0[i], (r0[i] + r0[i + 1]) / 2, r0[i + 1]],
+6
+),
+{ c: P.c, flat: false, jit: 0.03 }
+);
+if (i < 2)
+q.add(K.cone(0.04, 0.12, 4), { p: [0, r0[i + 1] + 0.05, (Z[i] + Z[i + 1]) / 2], c: P.m, ch: 'g', jit: 0 });
+parts.push({
+name: 'queue' + (i + 1),
+b: q,
+parent: i ? 'queue' + i : 'corps',
+pivot: [0, 0, Z[i]],
+anim: [{ k: 'rot', axis: 'y', amp: 0.34, sp: 4, ph: -i * 0.8 }]
+});
+}
+const f = K.make(970);
+f.add(K.cone(0.07, 0.3, 5), { p: [0, 0, Z[3] - 0.13], r: [-1.57, 0, 0], c: P.m, c2: 0xffe08a, ch: 'g', jit: 0 });
+parts.push({
+name: 'flammeQueue',
+b: f,
+parent: 'queue3',
+pivot: [0, 0, Z[3]],
+anim: [{ k: 'scl', axis: 'z', amp: 0.25, sp: 9 }]
+});
+return { parts, bake: {}, scale: 1 };
+};
+}
 const WPHOTO={fusil:'data:image/png;base64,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',pistolet:'data:image/png;base64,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',assaut:'data:image/png;base64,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',sniper:'data:image/png;base64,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',pompe:'data:image/png;base64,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',lance:'data:image/png;base64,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'};
 const HPHOTO = {
 braise_feu:
@@ -24857,6 +26257,8 @@ code: '',
 role: '',
 ile: null,
 caisse: 0,
+az: 0,
+mb: 0,
 membres: {},
 dons: {},
 touch: null
@@ -25034,6 +26436,150 @@ const a = i * 2.4 + 0.5,
 r = 150 + ((i * 53) % 110),
 g = lput(i % 2 ? 'nat.nuage1' : 'nat.nuage2', Math.cos(a) * r, -14 - ((i * 31) % 14), Math.sin(a) * r, a);
 g.scale.multiplyScalar(2.2 + ((i * 17) % 10) / 6);
+}
+const MAT = {
+or: { n: 'or', c: '#ffcf5a' },
+az: { n: 'Alzium', c: '#5fd4ff' },
+mb: { n: 'Marbrufle', c: '#e4ecf6' }
+},
+MATK = ['az', 'mb'];
+for (const m of MATK) if (!Number.isFinite(save[m]) || save[m] < 0) save[m] = 0;
+const BAR = {
+or: [0, 150, 400, 1000, 2500, 5000, 10000],
+az: [0, 20, 60, 150, 350, 700, 1400],
+mb: [0, 50, 150, 400, 900, 1800, 3500],
+min: [0, 1, 10, 45, 180, 480, 1440],
+atelier: 0.05,
+dragon: { vert: 8, bleu: 20, violet: 50, dore: 150 },
+chance: { vert: 0.6, bleu: 0.28, violet: 0.1, dore: 0.02 },
+carr: [0, 60, 90, 130, 180, 240],
+carrier: 0.25,
+carrCap: 4,
+acc: { or: 30, az: 4, mb: 8 },
+batisseurs: lvMairie => 1 + Math.max(1, lvMairie || 0)
+};
+const matPrix = o => ({
+or: Math.max(0, Math.round((o && o.or) || 0)),
+az: Math.max(0, Math.round((o && o.az) || 0)),
+mb: Math.max(0, Math.round((o && o.mb) || 0))
+});
+function matPrixNiv(k, l) {
+const C = CAT[k];
+if (!C) return matPrix();
+if (!C.up) return matPrix({ az: C.c || 0 });
+l = Math.max(1, Math.min(6, l | 0));
+return matPrix({ or: BAR.or[l], az: BAR.az[l], mb: BAR.mb[l] });
+}
+function matChrono(k, l) {
+const C = CAT[k];
+if (!C || !C.up) return 0;
+l = Math.max(1, Math.min(6, l | 0));
+const a = typeof bLv === 'function' ? bLv('atelier') : 0;
+return Math.round(BAR.min[l] * 60000 * (1 - BAR.atelier * Math.max(0, a - 1)));
+}
+function catReste(k) {
+const C = CAT[k];
+if (!C) return 0;
+const n = save.vil.filter(B => B.t === k && !B.o).length;
+if (C.u) return n ? 0 : 1;
+if (C.nb) return Math.max(0, C.nb() - n);
+return Infinity;
+}
+const matCrew = () => crewIci() && crewN() >= 2,
+matStock = m =>
+m === 'or'
+? Math.max(0, Math.floor(lobGold()))
+: Math.max(0, Math.floor((matCrew() ? +CREW[m] || 0 : 0) + (+save[m] || 0)));
+function matManque(p) {
+p = matPrix(p);
+const o = {};
+for (const m of ['or', 'az', 'mb']) o[m] = save.dev ? 0 : Math.max(0, p[m] - matStock(m));
+return o;
+}
+function matPourquoi(p) {
+const q = matManque(p),
+L = ['or', 'az', 'mb'].filter(m => q[m] > 0).map(m => matSep(q[m]) + ' ' + MAT[m].n);
+return L.length ? 'Il manque ' + L.join(' et ').replace(/ et (?=.* et )/, ', ') : '';
+}
+const matPeut = p => !matPourquoi(p),
+matSep = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+function matPayer(p, quoi) {
+p = matPrix(p);
+if (save.dev) return true;
+if (!matPeut(p)) return false;
+if (p.or) lobPay(-p.or, quoi);
+for (const m of MATK) {
+const n = p[m];
+if (!n) continue;
+if (matCrew()) {
+const from = Math.min(Math.max(0, +CREW[m] || 0), n),
+reste = n - from;
+if (reste > 0) {
+save[m] = Math.max(0, save[m] - reste);
+crewDonMat(m, reste);
+}
+crewSpendMat(m, n, quoi);
+} else save[m] = Math.max(0, save[m] - n);
+}
+persist();
+return true;
+}
+function matRendre(p, quoi) {
+p = matPrix(p);
+if (save.dev) return;
+if (p.or) lobPay(p.or, quoi);
+for (const m of MATK) {
+if (!p[m]) continue;
+if (matCrew()) crewSpendMat(m, -p[m], quoi);
+else save[m] += p[m];
+}
+persist();
+}
+function matGagner(o, de) {
+const g = { az: Math.max(0, Math.round((o && o.az) || 0)), mb: Math.max(0, Math.round((o && o.mb) || 0)) };
+if (!g.az && !g.mb) return g;
+for (const m of MATK) {
+if (!g[m]) continue;
+if (matCrew()) crewDonMat(m, g[m]);
+else save[m] += g[m];
+}
+persist();
+if (typeof gainsVol === 'function') gainsVol({ de, az: g.az, mb: g.mb });
+return g;
+}
+function matVerse() {
+if (!matCrew() || CREW.on || VISIT.on) return;
+for (const m of MATK)
+if (save[m] > 0) {
+crewDonMat(m, save[m]);
+save[m] = 0;
+}
+}
+const matIcone = m => '<i class="mat-ic mat-' + m + '"></i>';
+function matPrixHTML(p, opt) {
+p = matPrix(p);
+const q = opt && opt.stock === false ? { or: 0, az: 0, mb: 0 } : matManque(p);
+return (
+'<span class="mat-prix">' +
+['or', 'az', 'mb']
+.filter(m => p[m] > 0)
+.map(m => '<span class="mat-p' + (q[m] > 0 ? ' manque' : '') + '">' + matIcone(m) + matSep(p[m]) + '</span>')
+.join('') +
+(p.or || p.az || p.mb ? '' : '<span class="mat-p">gratuit</span>') +
+'</span>'
+);
+}
+const matEncart = () => [
+{ nom: 'Alzium', valeur: matSep(matStock('az')), couleur: MAT.az.c },
+{ nom: 'Marbrufle', valeur: matSep(matStock('mb')), couleur: MAT.mb.c }
+];
+function matEncartIcones() {
+const E = ath.el && ath.el.encart;
+if (!E) return;
+for (const s of E.querySelectorAll('.s small')) {
+const m = s.textContent === 'Alzium' ? 'az' : s.textContent === 'Marbrufle' ? 'mb' : '';
+if (m && !s.querySelector('.mat-ic')) s.insertAdjacentHTML('afterbegin', matIcone(m));
+}
 }
 const JX_ID = /^[a-z][a-z0-9]{1,11}$/,
 JX_CLE = /^[a-z][a-z0-9]{1,11}$/,
@@ -26502,6 +28048,32 @@ ly: 6,
 col: '#ff8a7a',
 d: 'Troupes'
 },
+atelier: {
+n: 'Atelier des bâtisseurs',
+m: 'vil.atelier',
+r: 6.2,
+u: 1,
+up: 1,
+mx: 5,
+fix: 1,
+act: 'atelier',
+ly: 11,
+col: '#ffcf5a',
+d: 'Bâtir'
+},
+carriere: {
+n: 'Carrière de Marbrufle',
+m: 'vil.carriere',
+r: 5.2,
+up: 1,
+mx: 5,
+fix: 1,
+act: 'carriere',
+ly: 12.5,
+col: '#cfe0ff',
+d: 'Marbrufle',
+nb: () => Math.max(1, Math.min(6, save.evo || 1))
+},
 fontaine: { n: 'Fontaine', lv: 2, m: 'vil.fontaine', r: 2.4, c: 60 },
 astre: { n: 'Astrolabe', lv: 4, m: 'lob.astre', r: 3.7, c: 120 },
 statue: { n: 'Statue', lv: 3, m: 'set.statue', r: 1, c: 40 },
@@ -27149,6 +28721,7 @@ g.userData.marche = pr.marche || null;
 g.userData.voir = pr.voir || null;
 }
 if (B.t === 'taverne') g.userData.tav = tavVue(B, inn, m.userData.prep);
+if (B.t === 'atelier' && typeof atelVue === 'function') g.userData.atel = atelVue(B, inn, m.userData.prep);
 if (B.t === 'armes') {
 const pr = m.userData.prep;
 g.userData.expo = (pr.spots || [])
@@ -27660,9 +29233,8 @@ const D = CAT[B.t];
 if (Math.hypot(B.x - x, B.z - z) < Math.max(0.5, (C.pass ? C.r : C.r + 0.3) + (D.pass ? D.r : rOf(B))))
 return 'Pas la place';
 }
-if (!libre && C.u && save.vil.some(B => B.t === k && !B.o)) return 'Déjà posé';
+if (!libre && C.u && save.vil.some(B => B !== sauf && B.t === k && !B.o)) return 'Déjà posé';
 if (save.vil.length >= VMAX) return 'Île pleine';
-if (!save.dev && (C.c || 0) > lobGold()) return "Pas assez d'or";
 return '';
 }
 function hallAv(H) {
@@ -27685,10 +29257,8 @@ function vilPlace(k, x, z, ry) {
 if (k === 'place') return placeBouger(x, z, ry);
 if (vilWhy(k, x, z)) return false;
 const C = CAT[k];
-if (C.c && !save.dev) lobPay(-C.c, CAT[k].n);
 const B = { t: k, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, r: Math.round(ry * 100) / 100 };
 if (C.el) B.el = elH(tHero);
-if (C.c && !save.dev) B.c = C.c;
 if (k === 'elem' && bLv('hall') > 1) B.l = Math.min(C.mx || 3, bLv('hall'));
 save.vil.push(B);
 const g = vilAdd(B);
@@ -27700,7 +29270,7 @@ persist();
 lobSync();
 SND.play('place');
 }
-return true;
+return B;
 }
 let lQuiet = false;
 const TPLOT = {
@@ -27713,9 +29283,12 @@ musee: 5,
 elem: 7,
 sanct: 6,
 mairie: 10,
-camp: 11
+camp: 11,
+atelier: 8,
+carriere: 9
 };
-function vilDemo(keep) {
+const NEUVE = ['carriere', 'atelier', 'mairie', 'sanct'];
+function vilDemo(keep, neuve) {
 for (const B of save.vil.slice()) vilDel(B);
 TH.fill(0);
 terraPlan();
@@ -27729,10 +29302,11 @@ save.dev = true;
 lQuiet = true;
 P('hall', 0, 0, Math.PI);
 for (const k in TPLOT)
-if (keep ? keep[k] : k !== 'mine' && k !== 'taverne' && k !== 'camp') {
+if (keep ? keep[k] : neuve ? NEUVE.includes(k) : k !== 'mine' && k !== 'taverne' && k !== 'camp') {
 const p = PLOTS[TPLOT[k]];
 P(k, p.x, p.z, -p.a);
 }
+if (!neuve) {
 const k = Math.min(1, (CIT.z + CIT.P.emprise + 5.5 + 17) / -16.5),
 av = z => -17 + (z + 17) * k;
 for (const sd of [1, -1]) {
@@ -27751,6 +29325,7 @@ for (let i = 0; i < 6; i++) {
 const a = i * 1.047 + 0.52;
 P('fleurs', Math.sin(a) * 17.5, -Math.cos(a) * 17.5, a);
 P('lanterne', Math.sin(a) * 15.6, -Math.cos(a) * 15.6, -a);
+}
 }
 if (keep)
 for (const B of save.vil) {
@@ -27802,6 +29377,7 @@ function vilClear() {
 for (const B of save.vil.slice()) {
 if (B.o) continue;
 if (B.c) save.gold += B.c;
+if (B.az) save.az = (save.az || 0) + B.az;
 vilDel(B);
 }
 terrLocks();
@@ -27811,6 +29387,7 @@ lobSync();
 }
 function vilTake(B) {
 if (B.c) lobPay(B.c, 'rangé ' + CAT[B.t].n);
+if (B.az && typeof matRendre === 'function') matRendre({ az: B.az }, 'rangé ' + CAT[B.t].n);
 vilDel(B);
 terrLocks();
 vilGround();
@@ -28025,7 +29602,12 @@ c = UPC[l + 1],
 lag =
 B.t === 'hall'
 ? save.vil.filter(
-o => o !== B && !o.o && CAT[o.t].up && !['sanct', 'mairie', 'camp'].includes(o.t) && lvOf(o) < l
+o =>
+o !== B &&
+!o.o &&
+CAT[o.t].up &&
+!['sanct', 'mairie', 'camp', 'atelier', 'carriere'].includes(o.t) &&
+lvOf(o) < l
 )
 : [],
 cond = mx
@@ -28044,8 +29626,21 @@ l +
 : l >= upHall()
 ? { ok: false, texte: "Fais d'abord évoluer le Hall des héros (niveau " + (l + 1) + ')' }
 : { ok: true, texte: 'Le Hall est au niveau ' + upHall() },
-why = mx || save.dev ? '' : !cond.ok ? cond.texte : upOr(B) < c ? 'Il te manque ' + (c - upOr(B)) + ' or' : '';
-return { C, l, mx, c, cond, why };
+p = mx ? matPrix() : matPrixNiv(B.t, l + 1),
+chrono = mx || B.o ? 0 : matChrono(B.t, l + 1),
+why =
+mx || save.dev
+? ''
+: !cond.ok
+? cond.texte
+: B.o
+? upPourquoi(B, p)
+: chanEnCours(B)
+? 'Déjà en chantier'
+: chanLibres() <= 0
+? 'Aucun bâtisseur libre'
+: upPourquoi(B, p);
+return { C, l, mx, c, p, chrono, cond, why };
 }
 function upRecolte(B) {
 const H = HV[B.t];
@@ -28062,33 +29657,43 @@ t: `Récolte : +${H.per(l)} ${H.u} à chaque partie terminée, et un peu avec le
 s: `en réserve : ${Math.floor(s)} sur ${hvCap(B.t, l)} · on ramasse en passant`
 };
 }
+function upPourquoi(B, p) {
+if (!B.o) return matPourquoi(p);
+const q = matManque(Object.assign({}, p, { or: 0 }));
+q.or = Math.max(0, p.or - Math.floor(save.gold));
+const L = ['or', 'az', 'mb'].filter(m => q[m] > 0).map(m => matSep(q[m]) + ' ' + MAT[m].n);
+return L.length ? 'Il manque ' + L.join(' et ').replace(/ et (?=.* et )/, ', ') : '';
+}
 function upFaire(B) {
 const E = upEtat(B),
 C = E.C,
-l = E.l,
-c = E.c;
+l = E.l;
 if (E.mx || E.why) return;
+const quoi = C.n + ' ' + (l + 1);
+if (B.o) {
 if (!save.dev) {
-if (!B.o) lobPay(-c, CAT[B.t].n + ' ' + (l + 1));
-else save.gold -= c;
+if (!matPayer(Object.assign({}, E.p, { or: 0 }), quoi)) return;
+save.gold -= E.p.or;
 }
 B.l = l + 1;
 vilRe(B);
-if (CREW.on && B.t === 'hall') crewEvo(B.l);
-if (CREW.on && B.o) crewMaisonMaj(B);
+crewMaisonMaj(B);
 persist();
-if (!save.dev && typeof journalNote === 'function') journalNote('amel', { k: B.t, l: B.l, m: B.o ? 1 : 0 });
-SND.play(B.t === 'hall' ? 'win' : 'pure');
-if (B.t === 'hall') {
-const nw = CATK.filter(k => CAT[k].lv === B.l).map(k => CAT[k].n);
-toast(
-'ÉVOLUTION ' + B.l + " : l'île s'agrandit, le relief monte" + (nw.length ? ' · nouveau : ' + nw.join(', ') : ''),
-{ marque: 'up' }
-);
-toastT = 6;
-batFermer();
-} else toast(C.n + ' : niveau ' + B.l, { marque: 'up' });
+SND.play('pure');
+toast(C.n + ' : niveau ' + B.l, { marque: 'up' });
 lobSync();
+return;
+}
+if (!matPayer(E.p, quoi)) return;
+if (!chanLancer(B, l + 1)) {
+matRendre(E.p, quoi);
+return;
+}
+if (B.ch) {
+SND.play('tick');
+toast('Chantier lancé : ' + C.n + ' niveau ' + (l + 1) + ' · ⏱ ' + chanDuree(E.chrono));
+if (typeof bpVu === 'function' && bpVu()) batSync();
+}
 }
 const SANCTB = [{ or: 50 }, { or: 80 }, { ecl: 100 }, { or: 150 }, { ecl: 150 }, { or: 250 }, { or: 500, ecl: 300 }],
 sanctK = () => 1 + 0.25 * bonus('sanct');
@@ -28196,7 +29801,7 @@ setTimeout(() => {
 toast(
 ok
 ? 'Nouveau bâtiment : le Sanctuaire, un coffre chaque jour'
-: 'Nouveau bâtiment : le Sanctuaire, à poser avec le Marteau',
+: 'Nouveau bâtiment : le Sanctuaire, à bâtir à l’Atelier des bâtisseurs',
 { marque: 'new' }
 );
 toastT = 6;
@@ -28794,7 +30399,7 @@ sig: '',
 seen: false,
 fov: 72,
 tool: 'main',
-item: CATK[0],
+item: '',
 rot: 0,
 mode: 'up',
 dig: false,
@@ -28849,7 +30454,9 @@ toast('Tu incarnes ' + EL[el].hero);
 }
 lobSync();
 }
-const LPAN = ['batV', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(JEUX.map(J => J.menu.el)),
+const LPAN = ['cielV', 'batV', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(
+JEUX.map(J => J.menu.el)
+),
 lobOv = () => LPAN.some(id => !$(id).hidden) || !$('tree').hidden || !$('mapV').hidden || !$('end').hidden;
 function lobSpawn(from) {
 const G = from === 'game' ? LGAMES[0] : from ? LGAMES.find(g => g.id === from) : null;
@@ -28887,8 +30494,11 @@ toastT = 7;
 }
 if (!save.demo) {
 save.demo = 1;
-if (!save.vil.length && !window.__nodemo) vilDemo();
-else persist();
+if (!save.vil.length && !window.__nodemo) {
+vilDemo(null, true);
+save.atel = 1;
+save.ve = save.ve2 = 1;
+} else persist();
 }
 if (!save.ve) {
 save.ve = 1;
@@ -28902,7 +30512,7 @@ setTimeout(() => {
 toast(
 ok
 ? "Nouveau bâtiment : le Hall des éléments, à l'est du village"
-: 'Nouveau bâtiment : le Hall des éléments, à poser avec le Marteau'
+: 'Nouveau bâtiment : le Hall des éléments, à bâtir à l’Atelier des bâtisseurs'
 );
 toastT = 6;
 }, 900);
@@ -28920,6 +30530,7 @@ vilRe(E);
 persist();
 }
 sanctInstall();
+if (typeof atelierInstall === 'function') atelierInstall();
 metInstall();
 hvGrow();
 ilCheck();
@@ -28936,7 +30547,7 @@ lobSync();
 if (premNeeded()) premOpen();
 else if (window.__autoPanel) portailOpen('ile');
 else if (!LB.seen && from !== 'game')
-toast(save.vil.length ? 'Bienvenue sur ton île' : 'Ton île est vide : prends le marteau pour bâtir');
+toast(save.vil.length ? 'Bienvenue sur ton île' : 'Ton île est vide : va à l’Atelier des bâtisseurs pour bâtir');
 LB.seen = true;
 }
 const GUIDE = { g: null, lab: null, pil: null, x: 0, z: 0, ry: 0, tp: null, s: 1 };
@@ -29005,6 +30616,12 @@ t: () =>
 'Bienvenue sur ton île ! Je suis le Guide. Je te fais faire le tour : à chaque arrêt, tu fais le geste toi-même. Suis la colonne de lumière dorée.'
 },
 {
+b: 'atelier',
+t: () =>
+'D’abord, bâtis une Maison à l’Atelier des bâtisseurs : touche sa maquette, puis Construire. Il te faut un peu d’Alzium (tire sur les bébés dragons) et de Marbrufle (récolte ta Carrière).',
+ok: () => hasB('maison') || save.dev
+},
+{
 b: 'hall',
 t: () =>
 "Le Hall des héros, notre cathédrale : les six héros y sont exposés, chacun sur son socle (celui qui n'est pas encore à toi est sous un drap : on le débloque ici, une place de plus à chaque évolution de l'île). Entre par la grande porte, approche-toi d'un héros et touche Action : son élément (le sien, ou un élément débloqué au Hall des éléments), sa voie, son arbre (payé avec les éclats qu'il gagne aux portails), et de quoi l'incarner. Regarde, puis referme.",
@@ -29059,13 +30676,14 @@ ok: () => batSeen('maison', 'amel')
 b: 'hall',
 side: -0.55,
 t: () =>
-"Un bâtiment ne dépasse jamais le Hall, et le Hall ne monte que si tout le village est à son niveau : c'est l'évolution de ton île, de 1 à 6. À chaque niveau la cathédrale s'embellit : vitraux, contreforts, tours, flèche, dorures. Maintenant prends le Marteau, dans la barre en haut à droite.",
-ok: () => LB.tool === 'marteau'
+"Un bâtiment ne dépasse jamais le Hall, et le Hall ne monte que si tout le village est à son niveau : c'est l'évolution de ton île, de 1 à 6. À chaque niveau la cathédrale s'embellit : vitraux, contreforts, tours, flèche, dorures. Pour bâtir, va à l’Atelier des bâtisseurs.",
+ok: () => true
 },
 {
+b: 'atelier',
 t: () =>
-'Le Marteau pose des décors et déplace tes bâtiments ; la Pelle, à côté, modèle le terrain, et l’outil Arme montre ton arme à la couleur de son élément. Reprends la Main pour continuer.',
-ok: () => LB.tool === 'main'
+'L’Atelier des bâtisseurs : on y bâtit. Touche une maquette sur les tables, ou ouvre le panneau : prix, chantier, puis on pose en vue du ciel. Ouvre, puis referme. Le Marteau déplace et range ; la Pelle modèle le terrain.',
+ok: () => batSeen('atelier')
 },
 {
 at: guideCour,
@@ -29211,7 +30829,7 @@ UPC.slice(2).join(', ') +
 ['Débloquer', dbRegle()],
 [
 'Bâtir',
-'Le Marteau pose des décors et déplace tes bâtiments (le bouton libre range ou tourne). La Pelle monte, creuse et aplanit le terrain. L’outil Arme sort ton arme, à la couleur de son élément : Action la montre, et les autres joueurs la voient dans la main de ton avatar.'
+'On bâtit à l’Atelier des bâtisseurs (vue du ciel). Le Marteau déplace tes bâtiments et les range (bouton libre). La Pelle monte, creuse et aplanit le terrain. L’outil Arme sort ton arme, à la couleur de son élément : Action la montre, et les autres joueurs la voient dans la main de ton avatar.'
 ]
 ]
 ],
@@ -31051,22 +32669,6 @@ lobDone = k => CAT[k].u && hasB(k);
 function lobBar() {
 let L = [];
 if (LB.tool === 'pelle') L = Object.keys(LMODES).map(k => ({ id: k, nom: LMODES[k], actif: k === LB.mode }));
-else if (LB.tool === 'marteau') {
-const C = CAT[LB.item],
-done = lobDone(LB.item),
-lock = lobLock(LB.item);
-L = [
-{ id: '<', nom: '◀' },
-{
-id: LB.item,
-nom: C.n,
-actif: true,
-valeur: lock ? 'évol. ' + C.lv : C.u ? (done ? 'posé' : undefined) : C.c,
-style: done || lock ? 'opacity:.55' : ''
-},
-{ id: '>', nom: '▶' }
-];
-}
 ath.sousMenu(L, lobSousChoix);
 }
 function lobSousChoix(k) {
@@ -31117,10 +32719,7 @@ LB.tool = k;
 LB.a = null;
 LB.sig = '';
 if (k === 'marteau') pastVu('evo');
-if (k === 'marteau' && CAT[LB.item].u && hasB(LB.item)) {
-const f = CATK.find(q => !(CAT[q].u && hasB(q)) && !(CAT[q].lv > (save.evo || 1) && !save.dev));
-if (f) LB.item = f;
-}
+if (k === 'marteau') LB.item = '';
 if (LB.dirty && k !== 'pelle') {
 terrSave();
 persist();
@@ -31253,32 +32852,27 @@ function lobAct(n) {
 const N = LB.near;
 if (lobOv()) return;
 if (LB.tool === 'marteau') {
+if (LB.item === 'place') {
 if (n === 1) {
-const kPose = LB.item;
-if (vilPlace(LB.item, LB.tx, LB.tz, LB.yaw + LB.rot)) {
-if (!save.dev && kPose !== 'place' && typeof journalNote === 'function') journalNote('bati', { k: kPose });
-const C = CAT[LB.item];
-if (kPose === 'place') {
-const f = CATK.find(
-q => q !== 'place' && !(CAT[q].u && hasB(q)) && !(CAT[q].lv > (save.evo || 1) && !save.dev)
-);
-if (f) LB.item = f;
+if (vilPlace('place', LB.tx, LB.tz, LB.yaw + LB.rot)) {
+LB.item = '';
 lobBar();
 toast('Place des portails : déplacée');
-} else if (C.u) {
-const f = CATK.find(q => !(CAT[q].u && hasB(q)) && !(CAT[q].lv > (save.evo || 1) && !save.dev));
-if (f) LB.item = f;
-lobBar();
-toast(C.n + ' : posé');
-}
 } else if (LB.why) toast(LB.why);
 } else if (n === 2) LB.rot += Math.PI / 4;
-else if (n === 3 && !LB.takeB && LB.takeP && (!VISIT.on || crewBatit())) {
+return;
+}
+if (n === 1 && LB.takeB) {
+if (typeof atelDeplacer === 'function') atelDeplacer(LB.takeB);
+} else if (n === 1 && LB.takeP && (!VISIT.on || crewBatit())) {
 LB.item = 'place';
 LB.rot = 0;
 lobBar();
 toast('Place des portails en main : vise où la poser, puis Poser');
 toastT = 3.5;
+} else if (n === 1) {
+toast('Pour bâtir, va à l’Atelier des bâtisseurs');
+toastT = 3;
 } else if (n === 3 && LB.takeB) {
 const B = LB.takeB;
 if (B.o) {
@@ -31287,7 +32881,7 @@ toastT = 3.5;
 return;
 }
 vilTake(B);
-toast(CAT[B.t].n + ' : rangé' + (B.c ? ' · +' + B.c + ' or' : ''));
+toast(CAT[B.t].n + ' : rangé' + (B.c ? ' · +' + B.c + ' or' : '') + (B.az ? ' · +' + B.az + ' Alzium' : ''));
 }
 return;
 }
@@ -31321,6 +32915,14 @@ if (N.k === 'guide') {
 guideTalk();
 return;
 }
+if (N.B && !N.B.o && typeof chanEnCours === 'function' && chanEnCours(N.B) && N.k !== 'heros') {
+if (chanPeutAcc()) chanAccOuvrir(N.B);
+else {
+toast(VISITNO);
+toastT = 3.5;
+}
+return;
+}
 if ((CREW.on || (N.B && N.B.o)) && (N.k === 'maison' || N.k === 'chez') && N.B) {
 crewMaisonOpen(N.B);
 return;
@@ -31346,7 +32948,11 @@ else if (N.k === 'wagon' || N.k === 'filon') mineVoir(N);
 else if (N.k === 'autel') elemOpen(N.i);
 else if (N.k === 'elem') elemOpen();
 else if (N.k === 'sanct') sanctOuvrir();
-else if (N.k === 'mairie' || N.k === 'camp')
+else if (N.k === 'atelier' || N.k === 'maquette') {
+if (typeof atelierAction === 'function') atelierAction(N);
+} else if (N.k === 'carriere') {
+if (typeof carriereAction === 'function') carriereAction(N);
+} else if (N.k === 'mairie' || N.k === 'camp')
 batOuvrir(N.k, '', { B: N.B });
 else if (N.k === 'musee') lootOpen();
 else if (N.k === 'shop') shopOpen();
@@ -31379,11 +32985,15 @@ ath.bandeau(GD ? 'Guide · étape ' + (GD.i + 1) + ' / ' + GD.L.length : '', [
 Object.assign(gvStat('or'), { nom: 'Or', couleur: '#ffcf5a' }),
 Object.assign(gvStat('ecl'), { nom: 'Éclats' })
 ]);
-ath.encart(crew ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île', [
+ath.encart(
+crew ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île',
+[
 { nom: 'Évolution', valeur: L + ' / 6' },
 { nom: 'Caisse', valeur: crew ? crewSep(CREW.caisse) : null, couleur: '#ffcf5a' },
 { nom: 'Membres', valeur: crew && crewN() ? crewN() : null }
-]);
+].concat(matEncart())
+);
+matEncartIcones();
 }
 function lobArmes() {
 ath.armes(
@@ -31487,7 +33097,12 @@ y = Math.max(12, Math.min(T.h - 12, p.sy));
 return [x, y];
 }
 function gvCible(k, T) {
-const e = ath.el.band.querySelector('[data-k="' + k + '"]');
+let e = null;
+if (k === 'az' || k === 'mb') {
+const nom = k === 'az' ? 'Alzium' : 'Marbrufle';
+for (const s of ath.el.encart.querySelectorAll('.s small')) if (s.textContent === nom) e = s.parentNode;
+if (e && !e.offsetParent) e = null;
+} else e = ath.el.band.querySelector('[data-k="' + k + '"]');
 if (!e || !e.offsetParent) return [T.w / 2, 20];
 let x = e.offsetWidth / 2,
 y = e.offsetHeight / 2;
@@ -31500,23 +33115,25 @@ return [x, y];
 function gainsVol(o) {
 o = o || {};
 const or = Math.max(0, Math.round(o.or || 0)),
-ecl = Math.max(0, Math.round(o.ecl || 0));
-if (!or && !ecl) return;
+ecl = Math.max(0, Math.round(o.ecl || 0)),
+az = Math.max(0, Math.round(o.az || 0)),
+mb = Math.max(0, Math.round(o.mb || 0));
+if (!or && !ecl && !az && !mb) return;
 if (document.hidden) return;
 const T = ath.taille(),
 now = performance.now(),
-v = { t0: now, or, ecl, rendu: false, ps: [] },
+v = { t0: now, or, ecl, az, mb, rendu: false, ps: [] },
 p0 = gvDepart(o.de, T);
 GV.retenu.or += or;
 GV.retenu.ecl += ecl;
-for (const k of ['or', 'ecl']) {
-const q = k === 'or' ? or : ecl;
+for (const k of ['or', 'ecl', 'az', 'mb']) {
+const q = { or, ecl, az, mb }[k];
 if (!q) continue;
 const p2 = gvCible(k, T),
 n = 5 + Math.min(3, Math.floor(q / 100));
 for (let i = 0; i < n; i++) {
 const el = document.createElement('i');
-el.className = k === 'or' ? 'gv-p' : 'gv-p gv-e';
+el.className = k === 'or' ? 'gv-p' : k === 'ecl' ? 'gv-p gv-e' : 'gv-p gv-' + k;
 el.style.visibility = 'hidden';
 gvC.appendChild(el);
 const sx = p0[0] + (Math.random() - 0.5) * 24,
@@ -32622,7 +34239,7 @@ el = wEl(w),
 he = elH(tHero),
 has = x => el === x || he === x,
 cibS = cbTargets(),
-cib = cibS.concat(drgCibles()),
+cib = cibS.concat(drgCibles(), bebCibles()),
 o = cbEye(),
 d0 = cbDir(o, cib),
 R = 51 * (1 + (m.hLife || 0)),
@@ -32791,7 +34408,7 @@ LB.tool === 'arme' &&
 ath.visee &&
 !WT[tWeap].scope &&
 CB.cd <= 0 &&
-cbOnTarget(cbEye(), cbTargets().concat(drgCibles()))
+cbOnTarget(cbEye(), cbTargets().concat(drgCibles(), bebCibles()))
 )
 cbFire(false);
 const kd = Math.exp(-dt * 6);
@@ -33905,6 +35522,7 @@ f = Math.min(1, (g.r * 0.9) / (Math.hypot(v[0], v[1], v[2]) || 1));
 return [c[0] + v[0] * f, c[1] + v[1] * f, c[2] + v[2] * f];
 }
 function drgHurt(g, dmg, el, o) {
+if (g.ref !== DRG) return bebHurt(g, dmg, el, o);
 const p = drgImpact(g);
 cbBurst(p[0], p[1], p[2], el, o && o.crit ? 14 : 9, 1.6);
 DRG.fr = performance.now();
@@ -33921,9 +35539,12 @@ B('fast', 'Vitesse ×3 : ' + (ldev.fast ? 'oui' : 'non'), ldev.fast) +
 B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
 B('faux', 'Faux coéquipier : ' + (LN.faux ? 'oui' : 'non'), LN.faux) +
 B('hv', 'Remplir les récoltes') +
+B('beb', 'Faire venir une bande de bébés dragons') +
 B('gold', '+1000 or') +
+B('mat', '+500 Alzium et +500 Marbrufle') +
 B('ren', '+200 renom') +
 B('bmax', 'Bâtiments au max') +
+B('chfin', 'Finir tous les chantiers') +
 B('sh', '+500 éclats (' + EL[tHero].hero + ')') +
 B('loot', all ? 'Vider le musée' : 'Tout le butin', all) +
 B('wmax', "Maxer l'arme en main") +
@@ -33956,11 +35577,20 @@ const o = hvB(k);
 if (o) save.hv.s[k] = hvCap(k, lvOf(o));
 }
 toast('Récoltes remplies');
+} else if (a === 'mat') {
+matGagner({ az: 500, mb: 500 });
+toast('+500 Alzium et +500 Marbrufle');
 } else if (a === 'gold') {
 save.gold += 1000;
 toast('+1000 or');
+} else if (a === 'beb') {
+bebVenir();
+toast('Une bande de bébés dragons arrive');
 } else if (a === 'ren') {
 save.qd += 20;
+} else if (a === 'chfin') {
+const n = chanToutFinir();
+toast(n ? n + ' chantier' + (n > 1 ? 's' : '') + ' fini' + (n > 1 ? 's' : '') : 'Aucun chantier en cours');
 } else if (a === 'bmax') {
 for (const o of save.vil) {
 const C = CAT[o.t];
@@ -34166,6 +35796,7 @@ g.strokeStyle = '#10202a';
 g.lineWidth = 1.5;
 }
 yaCarte(g, X, Z, big);
+if (typeof bebCarte === 'function') bebCarte(g, X, Z, big);
 for (const G of LGAMES) {
 const a = X(G.x),
 b = Z(G.z),
@@ -34386,7 +36017,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V18.0', secret: devSecret }
+version: { texte: 'V18.1', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -34949,7 +36580,9 @@ mine: ['Mine d’étoiles', 'la Mine d’étoiles'],
 maison: ['Maison', 'la Maison'],
 sanct: ['Sanctuaire', 'le Sanctuaire'],
 mairie: ['Mairie', 'la Mairie'],
-camp: ['Camp', 'le Camp']
+camp: ['Camp', 'le Camp'],
+atelier: ['Atelier des bâtisseurs', 'l’Atelier des bâtisseurs'],
+carriere: ['Carrière de Marbrufle', 'la Carrière de Marbrufle']
 },
 BPOR = () => ({ texte: String(save.gold) + ' or', couleur: '#ffcf5a' }),
 BPEC = e => ({ texte: save.sh[e] + ' éclats', couleur: '#3fa9ff' });
@@ -35019,7 +36652,7 @@ niveau: 'niv. ' + l,
 sous: D.sous,
 monnaies: [BPOR()].concat(D.mon || []),
 lignes: D.lignes.concat(LA),
-pages: Object.assign({}, D.pages, { amel: bpPageAmel(B) }),
+pages: Object.assign({}, D.pages, { amel: bpPageAmel(B), acc: chanPageAcc(B) }),
 jouer: null,
 largeur: 700,
 largeurLab: 150,
@@ -35053,7 +36686,7 @@ sous: D[0].replace(/^./, c => c.toLowerCase()) + ' ' + D[1](l) + (mx ? '' : ' �
 prix: mx
 ? undefined
 : {
-texte: save.dev ? 'dev' : UPC[l + 1] + ' or',
+texte: save.dev ? 'dev' : E ? E.p.or + ' or · ⏱ ' + chanDuree(E.chrono) : UPC[l + 1] + ' or',
 fait: () => PORTAILMENU.aller(bpEl(), 'amel')
 }
 };
@@ -35063,14 +36696,21 @@ const k = BATO.k;
 return {
 titre: 'Améliorer ' + BPN[k][1],
 largeur: 700,
-monnaies: [{ texte: (B ? upOr(B) : save.gold) + ' or', couleur: '#ffcf5a' }],
+monnaies: [{ texte: (B ? upOr(B) : save.gold) + ' or', couleur: '#ffcf5a' }].concat(
+B
+? [
+{ texte: matSep(matStock('az')) + ' Alzium', couleur: MAT.az.c },
+{ texte: matSep(matStock('mb')) + ' Marbrufle', couleur: MAT.mb.c }
+]
+: []
+),
 corps: d => bpCorpsAmel(d, B),
 action: () => {
 if (!B || !bpPeut(B)) return { texte: 'AMÉLIORER', desactive: true, raison: bpAmelRaison(B) };
 const E = upEtat(B);
 if (E.mx) return { texte: 'NIVEAU MAXIMUM', desactive: true, raison: 'Ce bâtiment est au maximum' };
 return {
-texte: save.dev ? 'AMÉLIORER' : 'AMÉLIORER · ' + E.c + ' OR',
+texte: 'AMÉLIORER',
 desactive: !!E.why,
 raison: E.why,
 id: 'batGo',
@@ -35094,6 +36734,11 @@ r = upRecolte(B);
 d.innerHTML =
 `<div class="bp-cartes">${carte('', 'Maintenant', l)}${E.mx ? '' : '<i>→</i>' + carte(' apres', 'Après', l + 1)}</div>` +
 (E.mx
+? ''
+: `<div class="ch-prix">${matPrixHTML(E.p)}${
+E.chrono ? `<span class="ch-tps">⏱ ${chanDuree(E.chrono)}</span>` : ''
+}${B.o ? '' : `<span class="ch-lib">${chanLibres()} / ${chanTotal()} bâtisseur${chanTotal() > 1 ? 's' : ''} libre${chanLibres() > 1 ? 's' : ''}</span>`}</div>`) +
+(E.mx
 ? `<div class="bp-cond ok">✓ Ce bâtiment est à son niveau maximum</div>`
 : E.cond
 ? `<div class="bp-cond ${E.cond.ok ? 'ok' : 'no'}">${E.cond.ok ? '✓ ' : ''}${bpEsc(E.cond.texte)}${
@@ -35102,11 +36747,16 @@ d.innerHTML =
 : '') +
 `<p class="pm-info">${
 crewIci() && !B.o
-? 'Payé avec la caisse du crew d’abord, puis ton or.'
+? 'Payé avec la caisse du crew d’abord, puis ton or. Un bâtisseur s’en occupe, le niveau monte à la fin du chantier.'
 : B.o
-? 'Payée avec ton or, pas avec la caisse.'
-: 'Payé avec ton or.'
-}${r ? ' ' + bpEsc(r.t) : ''}</p>`;
+? 'Payée avec ton or, pas avec la caisse. Elle monte tout de suite.'
+: 'Payé avec ton or, ton Alzium et ton Marbrufle. Un bâtisseur s’en occupe, le niveau monte à la fin du chantier.'
+}${r ? ' ' + bpEsc(r.t) : ''}</p>` +
+(chanEnCours(B)
+? `<button class="bp-b ch-acc-go" type="button" data-a="accpage">Accélérer le chantier ›</button>`
+: '');
+const ag = d.querySelector('[data-a=accpage]');
+if (ag) ag.onclick = () => PORTAILMENU.aller(bpEl(), 'acc');
 }
 const bpRow = (k, t, s, b) =>
 `<div class="bp-r${BATO.hl === String(k) ? ' vu' : ''}" data-k="${bpEsc(k)}"><span><b>${t}</b><small>${s}</small></span>${b || ''}</div>`,
@@ -35716,11 +37366,12 @@ des: 'porteurs',
 o: 'sac',
 eff: n => 'récolte de la mine +' + 10 * n + ' %'
 },
-{ k: 'garde', b: 'hall', un: 'garde', des: 'gardes', o: 'garde', eff: () => 'rondes autour de l’île' }
+{ k: 'garde', b: 'hall', un: 'garde', des: 'gardes', o: 'garde', eff: () => 'rondes autour de l’île' },
+{ k: 'carrier', b: 'carriere', un: 'carrier', des: 'carriers', o: 'pioche', eff: n => 'Marbrufle +' + 25 * n + ' %' }
 ];
 const METK = METIERS.map(m => m.k),
 METHAB = 12,
-METB = { mine: 'Mine', armes: 'Arsenal', marchand: 'Marchand', hall: 'Hall des héros' };
+METB = { mine: 'Mine', armes: 'Arsenal', marchand: 'Marchand', hall: 'Hall des héros', carriere: 'Carrière' };
 let metT = 0;
 const campTroupes = l => (l ? 2 + Math.max(1, Math.min(5, l)) : 0),
 metNiv = (vil, t) => {
@@ -35734,6 +37385,10 @@ return Math.min(METHAB, 4 + evo + vil.filter(B => B.t === 'maison').length);
 }
 function metPostes(k, vil) {
 vil = vil || save.vil;
+if (k === 'carrier') {
+const L = vil.filter(B => B.t === 'carriere' && !B.o);
+return L.length ? L.reduce((a, B) => a + Math.ceil(lvOf(B) / 2), 0) + Math.max(0, metNiv(vil, 'mairie') - 1) : 0;
+}
 const M = METIERS.find(m => m.k === k),
 l = M ? metNiv(vil, M.b) : 0;
 if (!l || (M.avec && !metNiv(vil, M.avec))) return 0;
@@ -35752,7 +37407,7 @@ vu = true;
 }
 return vu ? r : null;
 }
-const metDefaut = () => METK.reduce((o, k) => ((o[k] = 1), o), {});
+const metDefaut = () => METK.reduce((o, k) => ((o[k] = k === 'carrier' ? 0 : 1), o), {});
 function metBorne(r, vil, evo) {
 const R = {};
 let reste = metHab(vil, evo);
@@ -35858,7 +37513,7 @@ setTimeout(() => {
 toast(
 dit
 ? 'Nouveau : ' + dit + ' · tes villageois ont un métier'
-: 'Nouveau bâtiment : la Mairie, à poser avec le Marteau',
+: 'Nouveau bâtiment : la Mairie, à bâtir à l’Atelier des bâtisseurs',
 { marque: 'new' }
 );
 toastT = 6;
@@ -35887,7 +37542,8 @@ peut
 (CREW.on || (CREW.home && crewN() >= 2) ? ' Tout le crew peut répartir.' : '')
 : 'En visite : regarde, mais la Mairie se règle sur ton île ou sur celle de ton crew.'
 }</p>` +
-METIERS.map(M => {
+METIERS.filter(M => M.k !== 'carrier' || metPostes(M.k))
+.map(M => {
 const P = metPostes(M.k),
 n = R[M.k] || 0,
 bat = M.avec ? 'Mine → Marchand' : METB[M.b],
@@ -35904,7 +37560,8 @@ P
 `<b class="mt-c">${n} / ${P}</b>` +
 `<button type="button" class="mt-b plus" data-a="plus" data-m="${M.k}"${!peut || n >= P || L <= 0 ? ' disabled' : ''}>+</button></div>`
 );
-}).join('');
+})
+.join('');
 d.querySelectorAll('button[data-m]').forEach(
 b => (b.onclick = () => metChanger(b.dataset.m, b.dataset.a === 'plus' ? 1 : -1))
 );
@@ -36098,6 +37755,7 @@ annonce: C.n + ' : +' + R.n + (H.u === 'or' ? ' or' : ' éclats') + ' à récup�
 sig: 'rec:' + B.t
 });
 }
+if (typeof carrPastilles === 'function') L.push(...carrPastilles());
 {
 const E = sanctEtat();
 if (E.pret && E.B)
@@ -36249,6 +37907,8 @@ let ok = false;
 if (B.t === 'sanct')
 ok = sanctOuvrir();
 else if (B.t === 'taverne') ok = tavReclamerTout() > 0;
+else if (B.t === 'carriere' && typeof carrRecolter === 'function')
+ok = carrRecolter(B);
 else if (HV[B.t] && myB(B)) ok = hvTake(myB(B));
 pastMaj();
 return ok;
@@ -36272,6 +37932,8 @@ bourse:
 '<path d="M8.5 3h7l-2 4h-3z" fill="#8a5a2b" stroke="#6b4320" stroke-width="1.2" stroke-linejoin="round"/><path d="M10.5 7C4 10 3 20 12 21.5c9-1.5 8-11.5 1.5-14.5z" fill="#c98a3a" stroke="#7a4d1f" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="15" r="2.6" fill="#ffcf5a" stroke="#b8892a" stroke-width="1.2"/>',
 cadeau:
 '<rect x="3" y="10" width="18" height="11" rx="1.5" fill="#e0453a" stroke="#8f2018" stroke-width="1.3"/><rect x="2" y="7" width="20" height="4.5" rx="1.2" fill="#f2594c" stroke="#8f2018" stroke-width="1.3"/><rect x="10.5" y="7" width="3" height="14" fill="#ffd25a"/><path d="M12 7C9 7 7 5.5 7.6 4 8.4 2.2 11.2 4 12 7zM12 7c3 0 5-1.5 4.4-3-.8-1.8-3.6 0-4.4 3z" fill="#ffd25a" stroke="#b8892a" stroke-width="1.1"/>',
+marbre:
+'<path d="M3 9l9-5 9 5v8l-9 5-9-5z" fill="#f2f0e8" stroke="#8a93a6" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 9l9 5 9-5M12 14v8" fill="none" stroke="#8a93a6" stroke-width="1.2"/><path d="M6 11.2l3 1.4M15 13.4l3.4-1.8M11 17l1.4 2" fill="none" stroke="#5fb4e0" stroke-width="1.4" stroke-linecap="round"/>',
 aff: '<path d="M20 3l1.5 1.5-10 10-3-3z" fill="#cfd8dc" stroke="#607d8b" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.5 11.5l4 4-2.2 2.2-4-4z" fill="#8a5a2b" stroke="#6b4320" stroke-width="1.2" stroke-linejoin="round"/><path d="M4.5 19.5l2-2" stroke="#6b4320" stroke-width="2" stroke-linecap="round"/>'
 };
 const pastIcone = n => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${PICO[n] || PICO.or}</svg>`;
@@ -36357,6 +38019,1829 @@ if (pastC && !pastC.hidden && (!LB.on || jeuOuvert())) pastC.hidden = true;
 function pastTick(now) {
 if (now - PAST.t >= 250 || PAST.t === 0) pastMaj();
 pastPlace();
+}
+const CHAN = { t: 0, tv: 0, ph: 0, pn: new Map() },
+CHAN_MAT = new THREE.MeshLambertMaterial({ color: 0x9a7440 }),
+CHAN_MAT2 = new THREE.MeshLambertMaterial({ color: 0xc09a5c }),
+CHAN_BOX = new THREE.BoxGeometry(1, 1, 1);
+const chanEnCours = B => (B && B.ch && Number.isFinite(B.ch.f) && Number.isFinite(B.ch.l) ? B.ch : null),
+chanListe = () => save.vil.filter(B => !B.o && chanEnCours(B)),
+chanTotal = () => {
+const M = save.vil.find(B => B.t === 'mairie' && !B.o);
+return BAR.batisseurs(M ? lvOf(M) : 0);
+},
+chanLibres = () => Math.max(0, chanTotal() - chanListe().length),
+chanReste = B => (chanEnCours(B) ? Math.max(0, B.ch.f - Date.now()) : 0),
+chanPeutAcc = () => !VISIT.on || CREW.on;
+function chanFmt(ms) {
+const s = Math.max(0, Math.ceil(ms / 1000)),
+p = n => (n < 10 ? '0' : '') + n;
+if (s >= 86400) return Math.floor(s / 86400) + ' j ' + Math.floor((s % 86400) / 3600) + ' h';
+if (s >= 3600) return Math.floor(s / 3600) + ' h ' + p(Math.floor((s % 3600) / 60));
+if (s >= 600) return Math.ceil(s / 60) + ' min';
+if (s >= 60) return Math.floor(s / 60) + ' min ' + p(s % 60) + ' s';
+return s + ' s';
+}
+function chanDuree(ms) {
+const m = Math.round(ms / 60000);
+if (m <= 0) return 'tout de suite';
+if (m < 60) return m + ' min';
+if (m < 1440) return Math.round((m / 60) * 10) / 10 + ' h';
+return Math.round(m / 144) / 10 + ' jour' + (m >= 2880 ? 's' : '');
+}
+const chanCle = B => B.t + '_' + Math.round(B.x * 10) + '_' + Math.round(B.z * 10);
+function chanLancer(B, l) {
+if (!B || !CAT[B.t] || !CAT[B.t].up || chanEnCours(B) || chanLibres() <= 0) return false;
+l = Math.max(1, Math.min(CAT[B.t].mx || 3, l | 0));
+const now = Date.now(),
+dur = save.dev ? 0 : matChrono(B.t, l);
+B.ch = { l, d: now, f: now + dur };
+if (l <= 1) {
+B.ch.n = 1;
+B.l = B.l || 1;
+}
+persist();
+if (dur <= 0) chanFin(B);
+else {
+chanSync(true);
+lobSync();
+}
+return true;
+}
+function chanFin(B) {
+const ch = chanEnCours(B);
+if (!ch) {
+delete B.ch;
+return;
+}
+const neuf = !!ch.n || ch.l <= 1,
+tard = Date.now() - ch.f > 20000 || (VISIT.on && !CREW.on),
+C = CAT[B.t];
+B.l = Math.max(B.l || 1, ch.l);
+delete B.ch;
+vilRe(B);
+chanSync(true);
+if (!VISIT.on || CREW.on) {
+if (CREW.on && B.t === 'hall') crewEvo(B.l);
+if (CREW.on && B.o) crewMaisonMaj(B);
+}
+if (typeof ilCheck === 'function' && B.t === 'hall') ilCheck();
+if (!VISIT.on) {
+const f = (save.chf = Array.isArray(save.chf) ? save.chf : []);
+if (!B.o) f.push({ k: B.t, l: B.l, n: neuf ? 1 : 0, t: Date.now() });
+save.chf = f.filter(q => q && Date.now() - q.t < 7 * 864e5).slice(-8);
+}
+persist();
+if (!save.dev && !ch.x && (!VISIT.on || CREW.on) && typeof journalNote === 'function')
+journalNote(neuf ? 'bati' : 'amel', { k: B.t, l: B.l, m: B.o ? 1 : 0 });
+if (!tard) {
+SND.play(B.t === 'hall' ? 'win' : 'pure');
+if (B.t === 'hall' && !neuf) {
+const nw = CATK.filter(k => CAT[k].lv === B.l).map(k => CAT[k].n);
+toast(
+'Bâti ! ÉVOLUTION ' +
+B.l +
+" : l'île s'agrandit, le relief monte" +
+(nw.length ? ' · nouveau : ' + nw.join(', ') : ''),
+{ marque: 'up' }
+);
+toastT = 6;
+} else toast('Bâti ! · ' + C.n + ' niveau ' + B.l, { marque: 'up' });
+}
+if (typeof bpVu === 'function' && bpVu() && BATO.B === B) {
+if (bpPage() === 'acc') PORTAILMENU.aller(bpEl(), '');
+if (B.t === 'hall' && !neuf && !tard) batFermer();
+}
+lobSync();
+}
+function chanTick(dt, now) {
+CHAN.t += dt;
+const T = Date.now();
+for (const B of save.vil) {
+if (!B.ch) continue;
+if (!chanEnCours(B)) {
+delete B.ch;
+continue;
+}
+B.ch.l = Math.max(1, Math.min(CAT[B.t].mx || 3, B.ch.l | 0));
+if (T >= B.ch.f) chanFin(B);
+}
+chanAccLu();
+if (CHAN.t - CHAN.tv > 0.5) {
+CHAN.tv = CHAN.t;
+chanSync(false);
+}
+if (CHAN.pn.size || CHAN.poussiere) chanAnime(CHAN.t);
+}
+function chanAccLu() {
+const V = CREW.on ? CR.v : CREW.home && !VISIT.on ? CR.hv : null,
+A = V && V.acc && typeof V.acc === 'object' ? V.acc : null;
+if (!A) return;
+for (const B of save.vil) {
+const ch = chanEnCours(B),
+a = ch && A[chanCle(B)];
+if (a && +a.d === ch.d && Number.isFinite(+a.f) && +a.f < ch.f) {
+ch.f = Math.max(ch.d, +a.f);
+if (!(CREW.on && CREW.role === 'membre')) persist();
+}
+}
+}
+const CHAN_ACC = { 10: 1, 60: 1, fin: 1 };
+function chanAccPrix(B, sorte) {
+const ch = chanEnCours(B);
+if (!ch) return matPrix();
+const rest = chanReste(B),
+n10 = Math.max(1, Math.ceil(rest / 600000)),
+k = sorte === '60' ? 6 * 0.9 : sorte === 'fin' ? n10 * 0.85 : 1,
+o = {};
+for (const m of ['or', 'az', 'mb']) o[m] = Math.max(1, Math.round(BAR.acc[m] * ch.l * k));
+return matPrix(o);
+}
+function chanAccelerer(B, sorte) {
+const ch = chanEnCours(B);
+if (!ch || !CHAN_ACC[sorte]) return false;
+if (!chanPeutAcc()) {
+toast(VISITNO);
+return false;
+}
+const p = chanAccPrix(B, sorte),
+nom = CAT[B.t].n,
+quoi = 'Accélérer ' + nom;
+if (!matPayer(p, quoi)) {
+toast(matPourquoi(p));
+return false;
+}
+const T = Date.now(),
+f = sorte === 'fin' ? T : Math.max(T, ch.f - (sorte === '60' ? 3600000 : 600000));
+ch.f = Math.min(ch.f, f);
+if (CREW.on && CREW.role === 'membre') {
+const nu = NU();
+if (nu && nu.actif && CREW.code)
+nu.ecrire('iles/' + CREW.code + '/acc/' + chanCle(B), { f: ch.f, d: ch.d }).catch(() => {});
+} else persist();
+SND.play('pure');
+if (T >= ch.f) chanFin(B);
+else {
+toast(nom + ' : encore ' + chanFmt(chanReste(B)));
+if (bpVu()) batSync();
+}
+return true;
+}
+function chanEchafaudage(B, g) {
+const pr = g.userData.m && g.userData.m.userData.prep,
+R = Math.max(1.5, rOf(B) * 0.95),
+H = Math.max(2.4, Math.min(8, (pr && pr.max ? pr.max[1] * (pr.scale || 1) * kOf(B) : 3.6) * 0.85)),
+S = new THREE.Group(),
+N = 8,
+box = (mat, sx, sy, sz, x, y, z, ry) => {
+const m = new THREE.Mesh(CHAN_BOX, mat);
+m.scale.set(sx, sy, sz);
+m.position.set(x, y, z);
+m.rotation.y = ry || 0;
+S.add(m);
+};
+for (let i = 0; i < N; i++) {
+const a = (i / N) * 6.2832,
+b = ((i + 0.5) / N) * 6.2832;
+box(CHAN_MAT, 0.16, H, 0.16, Math.cos(a) * R, H / 2, Math.sin(a) * R);
+for (const h of [0.34, 0.68, 1])
+box(
+CHAN_MAT2,
+2 * R * Math.sin(Math.PI / N) + 0.16,
+0.12,
+0.2,
+Math.cos(b) * R,
+H * h * 0.97,
+Math.sin(b) * R,
+-b - Math.PI / 2
+);
+}
+for (const i of [0, 3, 5]) {
+const b = ((i + 0.5) / N) * 6.2832,
+L = Math.hypot(2 * R * Math.sin(Math.PI / N), H * 0.34);
+const m = new THREE.Mesh(CHAN_BOX, CHAN_MAT2);
+m.scale.set(L, 0.09, 0.14);
+m.position.set(Math.cos(b) * R, H * 0.34, Math.sin(b) * R);
+m.rotation.y = -b - Math.PI / 2;
+m.rotation.z = Math.atan2(H * 0.34, 2 * R * Math.sin(Math.PI / N));
+S.add(m);
+}
+S.position.y = 0.02;
+g.add(S);
+const D = [];
+for (let i = 0; i < 5; i++) {
+const s = new THREE.Sprite(glowM(0xe6d8b8, 0.32));
+s.scale.setScalar(1.6);
+s.position.set(0, 0.5, 0);
+g.add(s);
+D.push(s);
+}
+const lab = lobLabel(5.4),
+ly = g.userData.lab ? g.userData.lab.position.y + 1.9 : H + 1.5;
+lab.position.set(0, Math.max(ly, H + 1.2), 0);
+g.add(lab);
+return { S, D, lab, R, H, B };
+}
+function chanBatisseur(B, g, i) {
+const P = PAY;
+if (!P || !P.root || !P.pnj || typeof payHas !== 'function' || !payHas('pnj.villageois')) return null;
+const th = P.th,
+v = (B.id || 0) % 3,
+a = 0.6 + (B.id || 0) * 1.9,
+R = Math.max(1.5, rOf(B) * 0.95) + 0.55,
+x = B.x + Math.cos(a) * R,
+z = B.z + Math.sin(a) * R,
+N = {
+g: mdlOf('pnj.villageois', { th, v, o: 'marteau' }, 't' + th + 'v' + v + 'omarteau', { cast: false }),
+an: false,
+x,
+z,
+y: hAt(x, z),
+tx: x,
+tz: z,
+wait: 1e9,
+w: 0,
+ry: Math.atan2(-(B.x - x), -(B.z - z)),
+ph: i * 1.9 + 0.7,
+home: B.id,
+hx: x,
+hz: z,
+sp: 0,
+fixe: true,
+geste: 'marteau',
+job: { k: 'batisseur', o: 'marteau' },
+B,
+chan: B
+};
+P.root.add(N.g);
+P.pnj.push(N);
+return N;
+}
+function chanSync(force) {
+const P = typeof PAY === 'object' ? PAY : null,
+vus = new Set();
+let i = 0;
+for (const B of save.vil) {
+const ch = chanEnCours(B),
+g = vilV.get(B.id);
+if (!ch || !g) continue;
+vus.add(B);
+let E = g.userData.chan;
+if (!E) E = g.userData.chan = chanEchafaudage(B, g);
+const nom = CAT[B.t].n + (ch.n ? '' : ' · niv. ' + ch.l),
+rest = chanReste(B);
+lobText(E.lab, nom + ' · en chantier', '⏱ ' + chanFmt(rest) + (chanPeutAcc() ? ' · Accélérer ›' : ''), '#ffcf5a');
+if (ch.n) {
+const inn = g.children[0],
+p = ch.f > ch.d ? Math.max(0, Math.min(1, (Date.now() - ch.d) / (ch.f - ch.d))) : 1;
+if (inn) inn.scale.y = (CAT[B.t].up && !CAT[B.t].fix ? kOf(B) : 1) * (0.3 + 0.7 * p);
+}
+if (P && P.pnj) {
+let N = CHAN.pn.get(B);
+if (!N || !P.pnj.includes(N)) {
+N = chanBatisseur(B, g, i);
+if (N) CHAN.pn.set(B, N);
+else CHAN.pn.delete(B);
+}
+}
+i++;
+}
+for (const [B, N] of [...CHAN.pn]) {
+if (vus.has(B)) continue;
+if (P && P.root) P.root.remove(N.g);
+if (P && P.pnj) {
+const k = P.pnj.indexOf(N);
+if (k >= 0) P.pnj.splice(k, 1);
+}
+CHAN.pn.delete(B);
+}
+for (const g of vilV.values()) {
+const E = g.userData.chan;
+if (E && !vus.has(E.B)) {
+g.remove(E.S, E.lab);
+for (const s of E.D) g.remove(s);
+delete g.userData.chan;
+}
+}
+CHAN.poussiere = vus.size > 0;
+if (typeof bpEl === 'function') {
+for (const e of bpEl().querySelectorAll('[data-chrono]')) {
+const B = save.vil.find(o => String(o.id) === e.dataset.chrono);
+if (B) e.textContent = chanFmt(chanReste(B));
+}
+if (bpVu() && bpPage() === 'acc' && BATO.B) {
+const n = Math.ceil(chanReste(BATO.B) / 600000);
+if (n !== CHAN.n10) {
+CHAN.n10 = n;
+batSync();
+}
+}
+}
+void force;
+}
+function chanAnime(t) {
+for (const g of vilV.values()) {
+const E = g.userData.chan;
+if (!E) continue;
+E.D.forEach((s, i) => {
+const u = (t * 0.45 + i / E.D.length) % 1,
+a = i * 2.4 + 1;
+s.position.set(Math.cos(a) * E.R * (0.7 + u * 0.35), 0.3 + u * 1.6, Math.sin(a) * E.R * (0.7 + u * 0.35));
+s.material.opacity = 0.34 * Math.sin(u * Math.PI);
+s.scale.setScalar(1.1 + u * 1.5);
+});
+}
+}
+function chanPageAcc(B) {
+return {
+titre: 'Accélérer' + (B ? ' ' + BPN[B.t][1] : ''),
+largeur: 700,
+corps: d => chanCorpsAcc(d, B),
+action: null
+};
+}
+function chanCorpsAcc(d, B) {
+const ch = chanEnCours(B);
+if (!B || !ch) {
+d.innerHTML = '<p class="pm-info">Aucun chantier ici.</p>';
+return;
+}
+const rest = chanReste(B),
+peut = chanPeutAcc(),
+L = [
+['10', '−10 min', rest > 0],
+['60', '−1 h', rest > 3600000],
+['fin', 'Finir maintenant', true]
+].filter(q => q[2]);
+CHAN.n10 = Math.ceil(rest / 600000);
+d.innerHTML =
+`<div class="ch-haut"><small>${bpEsc(CAT[B.t].n)} · ${ch.n ? 'à bâtir' : 'niveau ' + ch.l}</small>` +
+`<b class="ch-gros" data-chrono="${B.id}">${chanFmt(rest)}</b></div>` +
+`<div class="ch-acc">${L.map(([id, nom]) => {
+const p = chanAccPrix(B, id),
+q = matPourquoi(p);
+return (
+`<button class="ch-b${id === 'fin' ? ' fin' : ''}" type="button" data-acc="${id}"${!peut || q ? ' disabled' : ''}>` +
+`<span class="ch-n">${nom}</span>${matPrixHTML(p)}</button>`
+);
+}).join('')}</div>` +
+`<p class="pm-info">${
+peut
+? crewIci() && crewN() >= 2
+? 'Payé avec la caisse du crew d’abord. Tout le monde peut accélérer.'
+: 'Donne de l’or, de l’Alzium et du Marbrufle pour faire baisser le temps, autant de fois que tu veux.'
+: bpEsc(VISITNO)
+}</p>`;
+d.querySelectorAll('[data-acc]').forEach(b => (b.onclick = () => chanAccelerer(B, b.dataset.acc)));
+}
+function chanAccOuvrir(B) {
+if (!B || !chanEnCours(B)) return false;
+batOuvrir(B.t, 'acc', { B });
+return true;
+}
+function chanPage() {
+const e = document.createElement('div'),
+L = chanListe(),
+tot = chanTotal(),
+lib = chanLibres();
+e.className = 'ch-page';
+e.innerHTML =
+`<div class="ch-bat"><b>Bâtisseurs</b><span>${lib} / ${tot} libre${lib > 1 ? 's' : ''}</span></div>` +
+(L.length
+? L.map(
+B =>
+`<div class="ch-r"><span><b>${bpEsc(CAT[B.t].n)}</b><small>${B.ch.n ? 'à bâtir' : 'niveau ' + B.ch.l} · ⏱ <i data-chrono="${B.id}">${chanFmt(chanReste(B))}</i></small></span>` +
+(chanPeutAcc() ? `<button class="bp-b" type="button" data-ch="${B.id}">Accélérer ›</button>` : '') +
+`</div>`
+).join('')
+: '<p class="pm-info">Aucun chantier en cours. Bâtis ou améliore un bâtiment : un bâtisseur s’en occupe.</p>');
+e.querySelectorAll('[data-ch]').forEach(b => {
+b.onclick = () => chanAccOuvrir(save.vil.find(o => String(o.id) === b.dataset.ch));
+});
+return e;
+}
+function chanDe(k) {
+const n = BPN[k] ? BPN[k][1] : CAT[k].n;
+return /^le /.test(n)
+? ['du ', n.slice(3)]
+: /^la /.test(n)
+? ['de la ', n.slice(3)]
+: /^l’/.test(n)
+? ['de l’', n.slice(2)]
+: ['de ', n];
+}
+function chanAbsence() {
+if (VISIT.on || !Array.isArray(save.chf)) return [];
+return save.chf
+.filter(q => q && CAT[q.k])
+.map(q => ({
+html: 'Ton chantier ' + chanDe(q.k)[0] + '<b>' + bpEsc(chanDe(q.k)[1]) + '</b> est fini',
+marque: 'up',
+bat: q.k,
+B: save.vil.find(B => B.t === q.k && !B.o),
+sig: 'chan:' + q.k + ':' + q.l + ':' + q.t,
+tel: 1,
+sous: 'niveau ' + q.l
+}));
+}
+function chanToutFinir() {
+let n = 0;
+for (const B of save.vil.slice())
+if (chanEnCours(B)) {
+B.ch.f = Date.now() - 1;
+chanFin(B);
+n++;
+}
+return n;
+}
+UPD.atelier = ['Durée des chantiers', l => '−' + 5 * (l - 1) + ' %'];
+const ATGRIS = new THREE.MeshLambertMaterial({ color: 0x9aa4b4 }),
+ATMATS = { m: ATGRIS, s: ATGRIS, g: ATGRIS, x: ATGRIS },
+atEsc = s => PORTAILMENU.esc(s);
+const atelListe = () => CATK.filter(k => CAT[k] && CAT[k].up),
+atelDecors = () => CATK.filter(k => CAT[k] && !CAT[k].up && !CAT[k].place && k !== 'place');
+function atelEtat(k) {
+const C = CAT[k],
+reste = catReste(k),
+lock = !!(C.lv && !save.dev && C.lv > (save.evo || 1)),
+p = matPrixNiv(k, 1);
+let why = '';
+if (VISIT.on && !crewBatit()) why = CREW.on ? CREWNO : VISITNO;
+else if (C.u && !reste) why = 'Déjà bâti';
+else if (!reste) why = 'Tu as toutes tes ' + C.n + 's : une de plus à chaque évolution';
+else if (lock) why = '🔒 évolution ' + C.lv;
+else if (C.up && typeof chanLibres === 'function' && chanLibres() <= 0) why = 'Aucun bâtisseur libre';
+else why = matPourquoi(p);
+return { C, reste, lock, why, pose: !!C.u && !reste, p };
+}
+function atelVue(B, inn, pr) {
+const hold = new THREE.Group();
+hold.visible = false;
+inn.add(hold);
+return { B, pr, hold, ms: [], npc: null, built: false, t: 0 };
+}
+function atelMaq(u, i, k) {
+const C = CAT[k],
+B = save.vil.find(b => b.t === k && !b.o),
+l = 1,
+m = mdlOf(
+C.ms[0],
+C.fix ? { lvl: l } : C.el ? elCtx(elH(tHero)) : undefined,
+C.fix ? 'n' + l : C.el ? elH(tHero) : undefined,
+B ? { cast: false, recv: false } : { cast: false, recv: false, mats: ATMATS }
+),
+w = new THREE.Group(),
+q = u.pr.maq[i];
+m.scale.multiplyScalar(0.34 / C.r);
+w.add(m);
+w.position.set(q[0], q[1], q[2]);
+w.rotation.y = i * 0.9;
+return w;
+}
+function atelBuild(u) {
+const ks = atelListe();
+u.ms = ks.slice(0, u.pr.maq.length).map((k, i) => ({ k, i, g: null, sig: '' }));
+const n = mdlOf('pnj.villageois', { th: 1, v: 1, o: 'marteau' }, 't1v1omarteau', { cast: false }),
+q = u.pr.pnj;
+n.position.set(q[0], q[1], q[2]);
+n.rotation.y = Math.PI - 0.75;
+u.hold.add(n);
+u.npc = n;
+u.built = true;
+}
+function atelRefresh(u) {
+for (const M of u.ms) {
+const B = save.vil.find(b => b.t === M.k && !b.o),
+sig = B ? 'c' : 'g';
+if (sig === M.sig) continue;
+M.sig = sig;
+if (M.g) u.hold.remove(M.g);
+M.g = atelMaq(u, M.i, M.k);
+u.hold.add(M.g);
+}
+}
+function atelTick(dt, now) {
+for (const g of vilV.values()) {
+const u = g.userData.atel;
+if (!u) continue;
+const near = Math.hypot(LB.x - u.B.x, LB.z - u.B.z) < 11;
+if (u.hold.visible !== near) u.hold.visible = near;
+if (!near) continue;
+if (!u.built) atelBuild(u);
+if (now - u.t > 800) {
+u.t = now;
+atelRefresh(u);
+}
+for (const M of u.ms) if (M.g) M.g.rotation.y += dt * 0.4;
+}
+}
+function atelierAction(N) {
+if (N.k === 'maquette') {
+const k = atelListe()[N.i];
+if (k) batOuvrir('atelier', 'carte', { B: N.B, sel: k });
+return;
+}
+batOuvrir('atelier', '', { B: N.B });
+}
+const atelLabel = () => 'Atelier des bâtisseurs · bâtir';
+function atelBatir(k) {
+const E = atelEtat(k);
+if (E.why) {
+toast(E.why);
+toastT = 3;
+return;
+}
+batFermer();
+cielPoser(k, {
+quand(x, z, ry) {
+const w = vilWhy(k, x, z);
+if (w) {
+toast(w);
+return false;
+}
+const p = matPrixNiv(k, 1);
+if (!matPayer(p, E.C.n)) {
+toast(matPourquoi(p));
+return false;
+}
+const B = vilPlace(k, x, z, ry);
+if (!B) {
+matRendre(p, E.C.n);
+return false;
+}
+if (typeof chanLancer === 'function') chanLancer(B, 1);
+if (typeof chanLancer !== 'function' && !save.dev && typeof journalNote === 'function')
+journalNote('bati', { k });
+toast(E.C.n + (typeof chanLancer === 'function' ? ' : le chantier commence' : ' : bâti'));
+return true;
+}
+});
+}
+function atelDecor(k) {
+const C = CAT[k];
+if (VISIT.on && !crewBatit()) {
+toast(CREW.on ? CREWNO : VISITNO);
+return;
+}
+if (C.lv && !save.dev && C.lv > (save.evo || 1)) {
+toast('🔒 évolution ' + C.lv);
+return;
+}
+batFermer();
+cielPoser(k, {
+encore: true,
+quand(x, z, ry) {
+const w = vilWhy(k, x, z);
+if (w) {
+toast(w);
+return false;
+}
+const p = matPrixNiv(k, 1);
+if (!matPayer(p, C.n)) {
+toast(matPourquoi(p));
+return false;
+}
+const B = vilPlace(k, x, z, ry);
+if (!B) {
+matRendre(p, C.n);
+return false;
+}
+B.az = C.c || 0;
+persist();
+toast(C.n + ' : posé');
+return true;
+}
+});
+}
+function atelDeplacer(B) {
+if (B.o) {
+toast('Cette maison est celle de ' + (B.on || 'un membre') + ' : lui seul la déplace');
+return;
+}
+cielPoser(B.t, {
+B,
+quand(x, z, ry) {
+B.x = x;
+B.z = z;
+B.r = Math.round(ry * 100) / 100;
+vilRe(B);
+TERQ = 0.15;
+persist();
+lobSync();
+SND.play('place');
+toast(CAT[B.t].n + ' : déplacé');
+return true;
+}
+});
+}
+const atelImg = k =>
+typeof absImBat === 'function'
+? absImBat(k).replace('class="ab-im ab-bat"', 'class="at-im"')
+: '<span class="at-im"></span>',
+atelMon = () => [
+{ texte: matSep(matStock('az')) + ' Alzium', couleur: MAT.az.c },
+{ texte: matSep(matStock('mb')) + ' Marbrufle', couleur: MAT.mb.c }
+];
+function atelCorpsBat(d) {
+d.className += ' bp-page';
+d.innerHTML =
+'<p class="pm-info">Touche un bâtiment : sa carte dit son prix et son chantier. Les bâtisseurs construisent pendant que tu joues.</p><div class="at-grid">' +
+atelListe()
+.map(k => {
+const E = atelEtat(k),
+ch = matChrono(k, 1),
+st = E.pose
+? '<small class="at-ok">✓ posé</small>'
+: E.lock
+? '<small class="at-lk">🔒 évolution ' + E.C.lv + '</small>'
+: CAT[k].u
+? ''
+: '<small>Il en reste ' + E.reste + ' à bâtir</small>';
+return (
+`<button type="button" class="at-c${E.pose || E.lock ? ' off' : ''}" data-k="${k}">${atelImg(k)}<span class="at-t"><b>${atEsc(E.C.n)}</b>` +
+(E.pose ? '' : matPrixHTML(E.p)) +
+`<small>⏱ ${atEsc(cielDuree(ch))}</small>${st}</span></button>`
+);
+})
+.join('') +
+'</div>';
+d.querySelectorAll('.at-c').forEach(
+b =>
+(b.onclick = () => {
+BATO.sel = b.dataset.k;
+batSync();
+PORTAILMENU.aller(bpEl(), 'carte');
+})
+);
+}
+function atelCorpsDec(d) {
+d.className += ' bp-page';
+d.innerHTML =
+'<p class="pm-info">Des décors pour ta belle île : payés en Alzium, posés tout de suite. Ranger un décor te rend son Alzium.</p>' +
+atelDecors()
+.map(k => {
+const C = CAT[k],
+lock = C.lv && !save.dev && C.lv > (save.evo || 1);
+return bpRow(
+k,
+atEsc(C.n),
+lock ? '🔒 évolution ' + C.lv : matPrixHTML(matPrixNiv(k, 1)),
+bpBtn('dec', 'Poser ›', lock, '') + ''
+);
+})
+.join('');
+d.querySelectorAll('.bp-r').forEach(r => {
+const k = r.dataset.k;
+r.querySelector('button').onclick = () => atelDecor(k);
+});
+}
+function atelCorpsChan(d) {
+d.className += ' bp-page';
+const e = typeof chanPage === 'function' ? chanPage() : null;
+if (e) d.appendChild(e);
+else d.innerHTML = '<p class="pm-info">Aucun chantier.</p>';
+}
+function atelCorpsCarte(d) {
+const k = CAT[BATO.sel] && CAT[BATO.sel].up ? BATO.sel : atelListe()[0],
+E = atelEtat(k);
+d.className += ' bp-page';
+d.innerHTML =
+`<div class="at-big">${atelImg(k)}<span><b>${atEsc(E.C.n)}</b><br><small>${atEsc(E.C.d || '')}</small></span></div>` +
+'<div class="bp-cond ok" style="background:none">' +
+matPrixHTML(E.p) +
+'</div>' +
+`<p class="pm-info">⏱ Chantier : ${atEsc(cielDuree(matChrono(k, 1)))} · 1 bâtisseur. ${E.C.u ? '' : 'Il en reste ' + E.reste + ' à bâtir. '}Tu poses le bâtiment en vue du ciel.</p>`;
+}
+BATD.atelier = () => {
+const lib = typeof chanLibres === 'function' ? chanLibres() : null,
+sel = CAT[BATO.sel] && CAT[BATO.sel].up ? BATO.sel : atelListe()[0],
+ES = atelEtat(sel),
+n = atelListe().filter(k => atelEtat(k).pose).length;
+return {
+sous: 'Ici on bâtit : choisis un bâtiment, pose-le en vue du ciel, les bâtisseurs font le reste. Chaque niveau de l’Atelier raccourcit les chantiers de 5 %.',
+mon: atelMon(),
+lignes: [
+{
+id: 'bat',
+nom: 'Bâtiments',
+titre: n + ' bâtis sur ' + atelListe().length,
+sous: 'prix, chantier, ce qu’il reste à bâtir'
+},
+{
+id: 'dec',
+nom: 'Décors',
+titre: 'Fontaines, arbres, lanternes…',
+sous: 'payés en Alzium, posés tout de suite'
+},
+{
+id: 'chan',
+nom: 'Chantiers',
+titre:
+lib === null ? 'Aucun chantier' : lib + ' bâtisseur' + (lib > 1 ? 's' : '') + ' libre' + (lib > 1 ? 's' : '')
+}
+],
+pages: {
+bat: { titre: 'Bâtiments', largeur: 760, monnaies: atelMon(), corps: atelCorpsBat, action: null },
+dec: { titre: 'Décors', largeur: 700, monnaies: atelMon(), corps: atelCorpsDec, action: null },
+chan: { titre: 'Chantiers', largeur: 700, monnaies: atelMon(), corps: atelCorpsChan, action: null },
+carte: {
+titre: ES.C.n,
+largeur: 560,
+monnaies: atelMon(),
+corps: atelCorpsCarte,
+action: () => ({
+texte: 'CONSTRUIRE ›',
+desactive: !!ES.why,
+raison: ES.why,
+id: 'atBat',
+fait: () => atelBatir(sel)
+})
+}
+}
+};
+};
+function atelierInstall() {
+if (save.atel || VISIT.on || window.__nodemo) return;
+save.atel = 1;
+const poser = k => {
+if (hasB(k) || !CAT[k]) return 0;
+const ps = [TPLOT[k]].concat(
+PLOTS.map((_, i) => i).filter(i => i >= 6 && i !== TPLOT[k] && !Object.values(TPLOT).includes(i))
+),
+i = ps.find(i => PLOTS[i] && !vilWhy(k, PLOTS[i].x, PLOTS[i].z));
+if (i === undefined) return -1;
+lQuiet = true;
+vilPlace(k, PLOTS[i].x, PLOTS[i].z, -PLOTS[i].a);
+lQuiet = false;
+return 1;
+};
+const a = poser('atelier'),
+c = poser('carriere');
+if (a || c) {
+vilGround();
+lobSync();
+setTimeout(() => {
+toast(
+a > 0
+? 'Nouveau bâtiment : l’Atelier des bâtisseurs' + (c > 0 ? ' et une Carrière' : '')
+: 'Nouveau bâtiment : l’Atelier des bâtisseurs, à retrouver dans la liste des bâtiments',
+{ marque: 'new' }
+);
+toastT = 6;
+}, 1500);
+}
+persist();
+}
+function atelMaqLab(i) {
+const k = atelListe()[i];
+if (!k) return 'Maquette';
+const E = atelEtat(k);
+return E.C.n + ' · ' + (E.pose ? 'déjà bâti' : E.lock ? '🔒 évolution ' + E.C.lv : 'à bâtir');
+}
+const CIEL = {
+on: false,
+k: 0,
+kind: '',
+o: null,
+x: 0,
+z: 0,
+ry: 0,
+fx: 0,
+fz: 0,
+h: 60,
+yaw: 0,
+pts: {},
+g: null,
+drag: null,
+why: '',
+sig: '',
+cach: null
+},
+CIELP = -0.98,
+CIELH = [22, 170];
+let cielEl = null,
+cielDisc = null;
+const cielEase = u => u * u * (3 - 2 * u);
+function cielDom() {
+if (cielEl) return cielEl;
+cielEl = document.createElement('div');
+cielEl.id = 'cielV';
+cielEl.hidden = true;
+cielEl.innerHTML =
+'<div class="cl-top"><b class="cl-nom"></b><span class="cl-pr"></span><small class="cl-why"></small></div>' +
+'<div class="cl-btns"><button type="button" class="cl-b cl-ok" data-a="ok" aria-label="Poser">✓</button>' +
+'<button type="button" class="cl-b cl-tourne" data-a="tourne" aria-label="Tourner">⟳</button>' +
+'<button type="button" class="cl-b cl-non" data-a="non" aria-label="Annuler">✕</button></div>';
+document.body.appendChild(cielEl);
+const bt = a => cielEl.querySelector('[data-a=' + a + ']');
+for (const a of ['ok', 'tourne', 'non'])
+bt(a).addEventListener('pointerdown', e => {
+e.preventDefault();
+e.stopPropagation();
+if (!CIEL.on) return;
+if (a === 'tourne') {
+CIEL.ry += Math.PI / 4;
+SND.play('tick');
+} else if (a === 'non') {
+if (CIEL.o.annule) CIEL.o.annule();
+cielSortir();
+} else cielOk();
+});
+cielEl.addEventListener('pointerdown', cielDown);
+cielEl.addEventListener('pointermove', cielMove);
+cielEl.addEventListener('pointerup', cielUp);
+cielEl.addEventListener('pointercancel', cielUp);
+cielDisc = new THREE.Mesh(
+new THREE.CircleGeometry(1, 40),
+new THREE.MeshBasicMaterial({ color: 0x7cf07a, transparent: true, opacity: 0.5, depthWrite: false })
+);
+cielDisc.rotation.x = -Math.PI / 2;
+cielDisc.renderOrder = 4;
+cielDisc.visible = false;
+lob.add(cielDisc);
+return cielEl;
+}
+function cielPoser(k, o) {
+if (CIEL.on || !CAT[k] || k === 'place') return false;
+o = o || {};
+cielDom();
+const B = o.B,
+C = CAT[k];
+CIEL.o = o;
+CIEL.kind = k;
+CIEL.x = B ? B.x : LB.x - Math.sin(LB.yaw) * 14;
+CIEL.z = B ? B.z : LB.z - Math.cos(LB.yaw) * 14;
+CIEL.ry = B ? B.r : LB.yaw;
+CIEL.fx = CIEL.x;
+CIEL.fz = CIEL.z;
+CIEL.h = Math.max(CIELH[0], Math.min(CIELH[1], 34 + C.r * 3));
+CIEL.yaw = LB.yaw;
+CIEL.pts = {};
+CIEL.g = null;
+CIEL.drag = null;
+CIEL.why = '';
+CIEL.sig = '';
+CIEL.on = true;
+CIEL.k = 0;
+const g = B && vilV.get(B.id);
+if (g) {
+g.visible = false;
+CIEL.cach = g;
+}
+cielEl.hidden = false;
+cielEl.classList.remove('cl-sort');
+document.documentElement.classList.add('cielon');
+for (const id of ['batV']) $(id).hidden = true;
+lGhostSet(k);
+cielTexte();
+return true;
+}
+function cielTexte() {
+const o = CIEL.o,
+k = CIEL.kind,
+C = CAT[k],
+el = cielEl;
+el.querySelector('.cl-nom').textContent = o.titre || (o.B ? 'Déplacer · ' : '') + C.n;
+let pr = o.prix;
+if (pr === undefined && !o.B && typeof matPrixNiv === 'function') {
+const p = matPrixNiv(k, 1),
+ms = matChrono(k, 1);
+pr = matPrixHTML(p) + (C.up ? '<span class="cl-ch">⏱ ' + cielDuree(ms) + ' · 1 bâtisseur</span>' : '');
+}
+el.querySelector('.cl-pr').innerHTML = pr || '';
+}
+function cielDuree(ms) {
+const m = Math.round(ms / 60000);
+if (m < 1) return 'tout de suite';
+if (m < 60) return m + ' min';
+if (m < 1440) return Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) : '');
+return Math.round(m / 1440) + ' j';
+}
+function cielOk() {
+if (!CIEL.on) return;
+const w = CIEL.why;
+if (w) {
+toast(w);
+SND.play('tick');
+return;
+}
+const o = CIEL.o,
+r = o.quand ? o.quand(Math.round(CIEL.x * 100) / 100, Math.round(CIEL.z * 100) / 100, CIEL.ry) : true;
+if (r === false) {
+CIEL.sig = '';
+cielTexte();
+return;
+}
+if (o.encore) {
+CIEL.sig = '';
+cielTexte();
+return;
+}
+cielSortir();
+}
+function cielSortir() {
+if (!CIEL.on) return;
+CIEL.on = false;
+CIEL.pts = {};
+CIEL.g = null;
+CIEL.drag = null;
+if (CIEL.cach) {
+CIEL.cach.visible = true;
+CIEL.cach = null;
+}
+lGhost.visible = false;
+cielDisc.visible = false;
+cielEl.classList.add('cl-sort');
+}
+const cielMpp = () =>
+(2 * (CIEL.h / Math.sin(-CIELP)) * Math.tan((lcam.fov * Math.PI) / 360)) / Math.max(1, innerHeight);
+function cielSol(x, y) {
+const W = innerWidth || 1,
+H = innerHeight || 1,
+nx = (x / W) * 2 - 1,
+ny = 1 - (y / H) * 2,
+ty = Math.tan((lcam.fov * Math.PI) / 360),
+yw = lcam.rotation.y,
+p = lcam.rotation.x,
+f = [-Math.cos(p) * Math.sin(yw), Math.sin(p), -Math.cos(p) * Math.cos(yw)],
+r = [Math.cos(yw), 0, -Math.sin(yw)],
+u = [Math.sin(p) * Math.sin(yw), Math.cos(p), Math.sin(p) * Math.cos(yw)],
+asp = W / H,
+dx = f[0] + r[0] * nx * ty * asp + u[0] * ny * ty,
+dy = f[1] + r[1] * nx * ty * asp + u[1] * ny * ty,
+dz = f[2] + r[2] * nx * ty * asp + u[2] * ny * ty;
+if (dy > -0.02) return null;
+let gy = hAt(CIEL.fx, CIEL.fz),
+P = null;
+for (let i = 0; i < 3; i++) {
+const t = (gy - lcam.position.y) / dy;
+P = [lcam.position.x + dx * t, lcam.position.z + dz * t];
+gy = hAt(P[0], P[1]);
+}
+return P;
+}
+function cielPan(dx, dy) {
+const m = cielMpp(),
+cy = Math.cos(CIEL.yaw),
+sy = Math.sin(CIEL.yaw),
+fwd = (dy * m) / Math.sin(-CIELP);
+CIEL.fx += -cy * dx * m - sy * fwd;
+CIEL.fz += sy * dx * m - cy * fwd;
+const l = Math.hypot(CIEL.fx, CIEL.fz);
+if (l > RI + 6) {
+CIEL.fx *= (RI + 6) / l;
+CIEL.fz *= (RI + 6) / l;
+}
+}
+function cielGlisse(x, y) {
+const G = cielSol(x, y);
+if (!G) return;
+const d = CIEL.drag || [0, 0];
+CIEL.x = G[0] + d[0];
+CIEL.z = G[1] + d[1];
+}
+function cielDown(e) {
+if (!CIEL.on || e.target.closest('.cl-btns')) return;
+e.preventDefault();
+try {
+cielEl.setPointerCapture(e.pointerId);
+} catch (_) {}
+CIEL.pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+const ids = Object.keys(CIEL.pts);
+if (ids.length === 2) {
+const [p, q] = ids.map(i => CIEL.pts[i]);
+CIEL.g = { d: Math.hypot(p.x - q.x, p.y - q.y) || 1, h: CIEL.h, mx: (p.x + q.x) / 2, my: (p.y + q.y) / 2 };
+CIEL.drag = null;
+return;
+}
+const G = cielSol(e.clientX, e.clientY);
+CIEL.drag =
+G && Math.hypot(CIEL.x - G[0], CIEL.z - G[1]) < CAT[CIEL.kind].r * 1.3 + 2
+? [CIEL.x - G[0], CIEL.z - G[1]]
+: [0, 0];
+cielGlisse(e.clientX, e.clientY);
+}
+function cielMove(e) {
+const p = CIEL.pts[e.pointerId];
+if (!p || !CIEL.on) return;
+p.x = e.clientX;
+p.y = e.clientY;
+const ids = Object.keys(CIEL.pts);
+if (ids.length >= 2 && CIEL.g) {
+const [a, b] = ids.slice(0, 2).map(i => CIEL.pts[i]),
+d = Math.hypot(a.x - b.x, a.y - b.y) || 1,
+mx = (a.x + b.x) / 2,
+my = (a.y + b.y) / 2;
+CIEL.h = Math.max(CIELH[0], Math.min(CIELH[1], (CIEL.g.h * CIEL.g.d) / d));
+cielPan(mx - CIEL.g.mx, my - CIEL.g.my);
+CIEL.g.mx = mx;
+CIEL.g.my = my;
+return;
+}
+if (CIEL.drag) cielGlisse(e.clientX, e.clientY);
+}
+function cielUp(e) {
+delete CIEL.pts[e.pointerId];
+if (Object.keys(CIEL.pts).length < 2) CIEL.g = null;
+if (!Object.keys(CIEL.pts).length) CIEL.drag = null;
+}
+function cielFrame(dt) {
+if (!cielEl || (!CIEL.on && CIEL.k <= 0)) return;
+CIEL.k = Math.max(0, Math.min(1, CIEL.k + (CIEL.on ? dt / 0.9 : -dt / 0.7)));
+if (CIEL.k <= 0 && !CIEL.on) {
+cielEl.hidden = true;
+cielEl.classList.remove('cl-sort');
+document.documentElement.classList.remove('cielon');
+return;
+}
+const e = cielEase(CIEL.k),
+d = CIEL.h / Math.tan(-CIELP),
+fy = hAt(CIEL.fx, CIEL.fz),
+S = [CIEL.fx + Math.sin(CIEL.yaw) * d, fy + CIEL.h, CIEL.fz + Math.cos(CIEL.yaw) * d],
+P0 = lcam.position,
+da = Math.atan2(Math.sin(CIEL.yaw - lcam.rotation.y), Math.cos(CIEL.yaw - lcam.rotation.y));
+lcam.position.set(P0.x + (S[0] - P0.x) * e, P0.y + (S[1] - P0.y) * e, P0.z + (S[2] - P0.z) * e);
+lcam.rotation.y += da * e;
+lcam.rotation.x += (CIELP - lcam.rotation.x) * e;
+lcam.rotation.z *= 1 - e;
+lsky.position.copy(lcam.position);
+const C = CAT[CIEL.kind],
+on = CIEL.on && CIEL.k > 0.35;
+if (!on) {
+lGhost.visible = false;
+cielDisc.visible = false;
+return;
+}
+const w = vilWhy(CIEL.kind, CIEL.x, CIEL.z, false, CIEL.o.B),
+y = hAt(CIEL.x, CIEL.z),
+col = w ? 0xff6b5a : 0x7cf07a;
+CIEL.why = w;
+lGhostSet(CIEL.kind);
+lGhost.visible = true;
+lGhost.position.set(CIEL.x, y, CIEL.z);
+lGhost.rotation.y = CIEL.ry;
+lGhostM.color.setHex(col);
+cielDisc.visible = true;
+cielDisc.position.set(CIEL.x, y + 0.2, CIEL.z);
+cielDisc.scale.setScalar(Math.max(1, C.r));
+cielDisc.material.color.setHex(col);
+if (CIEL.sig !== w) {
+CIEL.sig = w;
+const q = cielEl.querySelector('.cl-why');
+q.textContent = w;
+cielEl.classList.toggle('cl-rouge', !!w);
+}
+}
+cielDom();
+const CARR = { c: {}, t: 0 };
+const CARRH = 3600000,
+carrCle = B => (Math.round(B.x) + '_' + Math.round(B.z)).replace(/-/g, 'm'),
+carrBats = () => save.vil.filter(B => B.t === 'carriere' && !B.o),
+carrNiv = B => Math.max(1, Math.min(5, lvOf(B))),
+carrSep = n => matSep(n);
+function carrCtx() {
+if (VISIT.on && !CREW.on) return null;
+const code = CREW.on ? CREW.code : save.monCrew;
+if (matCrew() && code) return { code, v: CREW.on ? CR.v : CR.hv };
+return { code: '', v: null };
+}
+const carrSave = () =>
+save.carr && typeof save.carr === 'object' && !Array.isArray(save.carr) ? save.carr : (save.carr = {});
+function carrT(B) {
+const c = carrCtx(),
+k = carrCle(B),
+now = Date.now();
+if (!c) return now;
+if (c.code) {
+const ck = c.code + '/' + k,
+sv = c.v && c.v.carr && +c.v.carr[k],
+t = Math.max(+CARR.c[ck] || 0, Number.isFinite(sv) ? sv : 0);
+if (t) return t;
+if (!c.v) return now;
+CARR.c[ck] = now - CARRH;
+carrEcrire(c.code, k, CARR.c[ck]);
+return CARR.c[ck];
+}
+const s = carrSave();
+if (!(s[k] > 0)) {
+s[k] = now - CARRH;
+persist();
+}
+return s[k];
+}
+function carrPoser(B, t) {
+const c = carrCtx(),
+k = carrCle(B);
+if (!c) return;
+if (c.code) {
+CARR.c[c.code + '/' + k] = t;
+if (c.v) c.v.carr = Object.assign({}, c.v.carr, { [k]: t });
+carrEcrire(c.code, k, t);
+} else {
+carrSave()[k] = t;
+persist();
+}
+}
+function carrEcrire(code, k, t) {
+const nu = typeof NUAGE === 'object' && NUAGE && NUAGE.actif ? NUAGE : null;
+if (nu) nu.ecrire('iles/' + code + '/carr/' + k, t).catch(() => {});
+}
+function carrAffectes() {
+const L = carrBats(),
+R = typeof metRep === 'function' ? metRep() : {},
+o = new Map();
+let reste = R.carrier || 0;
+L.forEach((B, i) => {
+const n = Math.min(reste, Math.ceil(carrNiv(B) / 2) + (i ? 0 : Math.max(0, metNiv(save.vil, 'mairie') - 1)));
+o.set(B, n);
+reste -= n;
+});
+return o;
+}
+const carrNb = B => carrAffectes().get(B) || 0,
+carrPostes = B => Math.ceil(carrNiv(B) / 2) + (carrBats()[0] === B ? Math.max(0, metNiv(save.vil, 'mairie') - 1) : 0),
+carrRate = B => Math.round(BAR.carr[carrNiv(B)] * (1 + BAR.carrier * carrNb(B))),
+carrCap = B => carrRate(B) * BAR.carrCap;
+function carrStock(B) {
+if (!B || !carrCtx()) return 0;
+const h = Math.max(0, Math.min(BAR.carrCap, (Date.now() - carrT(B)) / CARRH));
+return Math.floor(carrRate(B) * h);
+}
+const carrPret = B => carrStock(B) >= Math.max(1, carrRate(B) / 2);
+function carrRecolter(B) {
+if (!B) return false;
+if (!carrCtx()) {
+toast('En visite : la Carrière est celle de ton ami');
+toastT = 3;
+return false;
+}
+const n = carrStock(B);
+if (n < 1) {
+SND.play('tick');
+return false;
+}
+carrPoser(B, Date.now());
+matGagner({ mb: n }, B);
+toast('Carrière · +' + carrSep(n) + ' Marbrufle', { marque: 'rec' });
+toastT = 3;
+SND.play('coin');
+if (typeof pastDirty === 'function') pastDirty();
+lobSync();
+if (typeof batSync === 'function') batSync();
+return true;
+}
+function carrPastilles() {
+if (!carrCtx()) return [];
+const L = [];
+for (const B of carrBats()) {
+const n = carrStock(B);
+if (n < Math.max(1, carrRate(B) / 2)) continue;
+L.push({
+sorte: 'rec',
+ou: 'bat',
+k: 'carriere:' + carrCle(B),
+B,
+n,
+icone: 'marbre',
+phrase: '+' + carrSep(n) + ' Marbrufle',
+annonce: 'Carrière : +' + carrSep(n) + ' Marbrufle à récupérer',
+sig: 'rec:carriere:' + carrCle(B)
+});
+}
+return L;
+}
+function carrLabel(B) {
+if (!carrCtx()) return 'Carrière de Marbrufle · chez ton ami';
+const n = carrStock(B);
+return (
+'Carrière · ' +
+(n >= 1 ? carrSep(n) + ' Marbrufle à récupérer' : '+' + carrSep(carrRate(B)) + ' Marbrufle par heure')
+);
+}
+function carriereAction(N) {
+batOuvrir('carriere', '', { B: N.B });
+}
+function carrTick(dt, now) {
+if (now - CARR.t < 4000) return;
+CARR.t = now;
+if (BATO.k === 'carriere' && bpVu() && !bpPage()) batSync();
+}
+function carrHabitants(n, i, base, mk, pose) {
+const A = carrAffectes();
+for (const B of carrBats()) {
+const g = vilV.get(B.id),
+pr = g && g.userData.m && g.userData.m.userData.prep,
+pl = pr && pr.plate,
+c = A.get(B) || 0;
+if (!pl || !c) continue;
+const s = pr.scale || 1,
+ny = (B.y || 0) + pl[1] * s,
+nb = vilMonde(B, 0.2, -0.6);
+for (let j = 0; j < c; j++, i++) {
+const dx = (j - (c - 1) / 2) * 0.62,
+q = vilMonde(B, pl[0] + dx, pl[2] + 0.1),
+N = base(i, mk(i % 3, 'pioche'), q[0], q[1], {
+job: { k: 'carrier', o: 'pioche' },
+B,
+fixe: true,
+geste: 'pioche',
+sp: 0,
+hy: ny
+});
+N.ry = Math.atan2(-(nb[0] - q[0]), -(nb[1] - q[1]));
+N.wait = 1e9;
+pose(N);
+N.y = ny;
+}
+}
+return i;
+}
+UPD.carriere = ['Marbrufle produit par heure', l => carrSep(BAR.carr[Math.max(1, Math.min(5, l))]) + ' par heure'];
+const carrEsc = s => PORTAILMENU.esc(s);
+function carrCorpsCarriers(d) {
+const B = BATO.B,
+n = B ? carrNb(B) : 0,
+P = B ? carrPostes(B) : 0,
+mairie = save.vil.find(o => o.t === 'mairie' && !o.o);
+d.className += ' bp-page';
+d.innerHTML =
+`<p class="pm-info">Les carriers montent sur l’échafaudage et taillent le nuage à la pioche. Chacun donne +${Math.round(BAR.carrier * 100)} % de Marbrufle. C’est à la Mairie qu’on choisit qui travaille où.</p>` +
+bpRow(
+'carriers',
+n + ' sur ' + P + ' poste' + (P > 1 ? 's' : ''),
+'Marbrufle +' + Math.round(BAR.carrier * 100 * n) + ' % sur cette Carrière'
+) +
+(mairie ? '' : bpRow('mairie', 'Pas de Mairie sur l’île', 'Sans elle, personne ne peut être carrier'));
+}
+function carrCorpsRecolte(d) {
+const B = BATO.B;
+d.className += ' bp-page';
+if (!B) {
+d.innerHTML = '<p class="pm-info">Cette Carrière n’est pas sur ton île.</p>';
+return;
+}
+d.innerHTML =
+`<p class="pm-info">Le Marbrufle s’accumule dans la Carrière, jusqu’à ${BAR.carrCap} heures de production. Touche la bulle ✓ au-dessus, ou le bouton doré, pour le récupérer${
+crewIci() && matCrew() ? ' : il va dans la caisse du crew' : ''
+}.</p>` +
+bpRow('stock', carrSep(carrStock(B)) + ' Marbrufle en réserve', 'sur ' + carrSep(carrCap(B)) + ' au plus') +
+bpRow(
+'heure',
+'+' + carrSep(carrRate(B)) + ' par heure',
+carrNb(B) + ' carrier' + (carrNb(B) > 1 ? 's' : '') + ' · niveau ' + carrNiv(B)
+) +
+bpRow('plafond', 'Pleine en ' + BAR.carrCap + ' h', 'après, elle attend que tu passes');
+}
+BATD.carriere = () => {
+const B = BATO.B,
+n = B ? carrStock(B) : 0,
+ni = B ? carrNb(B) : 0,
+P = B ? carrPostes(B) : 0,
+ok = !!B && !!carrCtx();
+return {
+sous: 'Un nuage d’orage captif : les carriers le taillent en blocs de Marbrufle.',
+mon: [{ texte: carrSep(matStock('mb')) + ' Marbrufle', couleur: MAT.mb.c }],
+lignes: [
+{
+id: 'carriers',
+nom: 'Carriers',
+titre: B ? ni + ' sur ' + P + ' poste' + (P > 1 ? 's' : '') : 'pas sur ton île',
+sous: 'chacun donne +' + Math.round(BAR.carrier * 100) + ' % · à répartir à la Mairie'
+},
+{
+id: 'recolte',
+nom: 'Récolte',
+pastille: B ? pastLigne('carriere:' + carrCle(B), 'recolte') : '',
+titre: B ? carrSep(n) + ' Marbrufle en réserve' : 'pas sur ton île',
+sous: B ? '+' + carrSep(carrRate(B)) + ' par heure · jusqu’à ' + carrSep(carrCap(B)) : '',
+prix: ok ? { texte: 'Récupérer', desactive: n < 1, fait: () => carrRecolter(B) } : undefined
+}
+],
+pages: {
+carriers: {
+titre: 'Carriers',
+largeur: 700,
+corps: carrCorpsCarriers,
+action: () => {
+const M = save.vil.find(o => o.t === 'mairie' && !o.o);
+return {
+texte: 'ALLER À LA MAIRIE',
+desactive: !M || typeof yAller !== 'function',
+raison: M ? '' : 'Pas de Mairie sur l’île',
+fait: () => {
+batFermer();
+yAller({ B: M });
+}
+};
+}
+},
+recolte: {
+titre: 'Récolte',
+largeur: 700,
+corps: carrCorpsRecolte,
+action: () => {
+const n = B ? carrStock(B) : 0;
+return {
+texte: n >= 1 ? 'RÉCUPÉRER · ' + carrSep(n) + ' MARBRUFLE' : 'RIEN À RÉCUPÉRER',
+desactive: !ok || n < 1,
+raison: !ok ? 'En visite : la Carrière est celle de ton ami' : n < 1 ? 'Reviens dans un moment' : '',
+fait: () => carrRecolter(B)
+};
+}
+}
+}
+};
+};
+const BEB = {
+slot: 1200,
+vie: 3600,
+avis: 300,
+max: 12,
+rd: {},
+inf: {},
+ann: {},
+mk: {},
+dev: [],
+fl: [],
+cd: 0,
+nTue: 0,
+nFlam: 0,
+vues: 0,
+mat: {},
+cols: ['vert', 'bleu', 'violet', 'dore'],
+coul: { vert: '#5fe06a', bleu: '#4aa8ff', violet: '#b06cff', dore: '#ffd23a' }
+};
+const VIE = { hp: 100, max: 100, t: -99, dev: 0, nT: 0 };
+if (!save.beb || typeof save.beb !== 'object') save.beb = {};
+const bebT = () => (window.__bebT !== undefined ? window.__bebT : Date.now() / 1000),
+bebCode = () => (crewIci() && CREW.code) || save.monCrew || 'solo',
+bebOn = () => !window.__nobebes && LB.on && (!VISIT.on || CREW.on);
+function bebR(s) {
+let h = 1779033703 ^ s.length;
+for (let i = 0; i < s.length; i++) {
+h = Math.imul(h ^ s.charCodeAt(i), 3432918353);
+h = (h << 13) | (h >>> 19);
+}
+let a = h >>> 0;
+return () => {
+a = (a + 0x6d2b79f5) >>> 0;
+let t = Math.imul(a ^ (a >>> 15), 1 | a);
+t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+}
+function bebBande(id, t0) {
+let B = BEB.inf[id];
+if (B) return B;
+const r = bebR(id),
+n = 4 + Math.floor(r() * 5),
+R0 = Math.min(RI * 0.3, 20 + r() * 20),
+ang = r() * 6.283,
+cx = Math.sin(ang) * R0 * r(),
+cz = Math.cos(ang) * R0 * r(),
+dr = [];
+for (let i = 0; i < n; i++) {
+let u = r(),
+col = 'vert';
+for (const c of BEB.cols) {
+if (u < BAR.chance[c]) {
+col = c;
+break;
+}
+u -= BAR.chance[c];
+}
+dr.push({
+col,
+need: 3 + Math.floor(r() * 3),
+a0: (i / n) * 6.283 + r() * 0.5,
+w: (0.28 + r() * 0.16) * (r() < 0.5 ? -1 : 1) * 0.85,
+R: 14 + r() * 14,
+h: 9 + r() * 9,
+ph: r() * 6.283,
+lp: 11 + r() * 9,
+lo: r() * 20
+});
+}
+const sens = r() < 0.5 ? -1 : 1;
+for (const d of dr) d.w = Math.abs(d.w) * sens;
+return (BEB.inf[id] = { id, t0, cx, cz, dr });
+}
+function bebActives(t) {
+const L = [],
+n1 = Math.floor(t / BEB.slot),
+code = bebCode();
+for (let n = n1; n >= n1 - 2; n--) {
+if (((n % 3) + 3) % 3 === 2) continue;
+const t0 = n * BEB.slot;
+if (t >= t0 && t < t0 + BEB.vie) L.push(bebBande(code + ':' + n, t0));
+}
+for (const D of BEB.dev) if (t >= D.t0 && t < D.t0 + BEB.vie) L.push(D);
+return L;
+}
+function bebMasque(B) {
+const dev = B.id.startsWith('dev');
+let m = BEB.mk[bebCode() + '|' + B.id] || 0;
+if (dev) return m;
+const n = B.id.slice(B.id.lastIndexOf(':') + 1);
+if (!CREW.on) m |= save.beb[n] | 0;
+const v = CREW.on ? CR.v : CR.hv,
+s = v && v.bebes && v.bebes[n];
+if (Number.isFinite(+s)) m |= +s | 0;
+return m;
+}
+function bebTuerMasque(B, i) {
+const k = bebCode() + '|' + B.id;
+BEB.mk[k] = BEB.mk[k] | 0 | (1 << i);
+if (B.id.startsWith('dev')) return;
+const n = B.id.slice(B.id.lastIndexOf(':') + 1),
+m = bebMasque(B) | BEB.mk[k];
+if (!CREW.on) {
+save.beb[n] = m;
+for (const q in save.beb) if (+q < +n - 6) delete save.beb[q];
+persist();
+}
+if (crewIci() && CREW.code && typeof NUAGE === 'object' && NUAGE && NUAGE.actif)
+NUAGE.ecrire('iles/' + CREW.code + '/bebes/' + n, m).catch(() => {});
+}
+function bebProg(B, d, t) {
+const a = d.a0 + d.w * t,
+sn = Math.sin(a),
+cs = Math.cos(a),
+R = d.R,
+x0 = B.cx + sn * R,
+z0 = B.cz + cs * R,
+gy = Math.hypot(x0, z0) < RI ? hAt(x0, z0) : 0,
+sg = d.w < 0 ? -1 : 1,
+hx = sg * cs,
+hz = -sg * sn,
+y0 = gy + d.h + 4 * Math.sin(t * 0.5 + d.ph);
+const u = (((t + d.lo) % d.lp) + d.lp) % d.lp,
+Ld = 3.2;
+let ph = 0,
+x = x0,
+y = y0,
+z = z0;
+if (u < Ld) {
+ph = (u / Ld) * 6.283;
+const Rl = 4;
+x += hx * Rl * Math.sin(ph);
+z += hz * Rl * Math.sin(ph);
+y += Rl * (1 - Math.cos(ph));
+}
+const c = Math.cos(ph),
+s = Math.sin(ph);
+return { x, y, z, f: [hx * c, s, hz * c], up: [-hx * s, c, -hz * s] };
+}
+const bebNorm = v => {
+const l = Math.hypot(v[0], v[1], v[2]) || 1;
+return [v[0] / l, v[1] / l, v[2] / l];
+};
+function bebEuler(g, f, up) {
+const x = bebNorm([up[1] * f[2] - up[2] * f[1], up[2] * f[0] - up[0] * f[2], up[0] * f[1] - up[1] * f[0]]),
+y = [f[1] * x[2] - f[2] * x[1], f[2] * x[0] - f[0] * x[2], f[0] * x[1] - f[1] * x[0]],
+m23 = f[1],
+m13 = f[0],
+m33 = f[2];
+g.rotation.order = 'YXZ';
+const ex = Math.asin(-Math.max(-1, Math.min(1, m23)));
+if (Math.abs(m23) < 0.99999) g.rotation.set(ex, Math.atan2(m13, m33), Math.atan2(x[1], y[1]));
+else g.rotation.set(ex, Math.atan2(-x[2], x[0]), 0);
+}
+function bebRD(B, i) {
+const k = B.id + ':' + i;
+let r = BEB.rd[k];
+if (!r) {
+const d = B.dr[i];
+r = BEB.rd[k] = {
+k,
+B,
+i,
+d,
+g: null,
+x: 0,
+y: 30,
+z: 0,
+mix: 0,
+fx: 0,
+fy: 30,
+fz: 0,
+ch: 0,
+hits: 0,
+mort: null,
+gone: false,
+f: [0, 0, 1],
+up: [0, 1, 0],
+px: 0,
+py: 0,
+pz: 0,
+atk: 0,
+sp: 0
+};
+const p = bebProg(B, d, bebT());
+Object.assign(r, { x: p.x, y: p.y, z: p.z, fx: p.x, fy: p.y, fz: p.z, px: p.x, py: p.y, pz: p.z });
+}
+return r;
+}
+function bebMesh(r) {
+if (r.g) return r.g;
+const g = (r.g = mdlOf('cel.bebe', { col: r.d.col }, 'beb-' + r.d.col, { cast: false, recv: false }));
+g.rotation.order = 'YXZ';
+lob.add(g);
+return g;
+}
+function bebRetire(r) {
+if (r.g) {
+lob.remove(r.g);
+r.g = null;
+}
+}
+function bebRetireTout(garde) {
+for (const k in BEB.rd) {
+if (garde && garde.has(k)) continue;
+bebRetire(BEB.rd[k]);
+delete BEB.rd[k];
+}
+}
+function bebHurt(g, dmg, el, o) {
+const r = g.ref,
+t = bebT();
+if (!r || r.mort || r.gone) return;
+r.hits++;
+cbBurst(r.x, r.y, r.z, el, o && o.crit ? 12 : 7, 1.3);
+r.fr = performance.now();
+for (const q of bebTous()) if (q.B === r.B && !q.mort) q.ch = t + 12;
+r.B.rage = t + 14;
+if (r.hits >= r.d.need) bebTue(r);
+}
+function bebTue(r) {
+r.mort = {
+t0: performance.now(),
+vx: (cbR() - 0.5) * 4,
+vy: 2 + cbR() * 2,
+vz: (cbR() - 0.5) * 4,
+sp: 5 + cbR() * 4
+};
+BEB.nTue++;
+BEB.last = { k: r.k, col: r.d.col, az: BAR.dragon[r.d.col] || 0 };
+bebTuerMasque(r.B, r.i);
+cbBurst(r.x, r.y, r.z, 'feu', 14, 1.6);
+SND.play('boom', 0.6);
+matGagner({ az: BAR.dragon[r.d.col] || 0 }, { x: r.x, y: r.y, z: r.z });
+}
+const bebTous = () => Object.values(BEB.rd);
+function bebCibles() {
+const L = [];
+if (!bebOn()) return L;
+for (const r of bebTous())
+if (r.g && !r.mort && !r.gone)
+L.push({ k: 'dra', ref: r, id: 'b' + r.k, x: r.x, y: r.y - 1.1, z: r.z, r: 1.1, h: 2.2, tete: 0 });
+return L;
+}
+const ileVie = () => ({ hp: VIE.hp, max: VIE.max });
+function ileVieTouche(n, de) {
+n = Math.max(0, Math.round(n));
+if (!n) return;
+VIE.hp = Math.max(0, VIE.hp - n);
+VIE.t = performance.now() / 1000;
+VIE.nT++;
+const ex = LB.x + Math.sin(LB.yaw) * 0.9,
+ez = LB.z + Math.cos(LB.yaw) * 0.9,
+ey = LB.eye + LB.y - 1.0;
+cbRecu(n, 'feu', 0, 0, false);
+cbSmoke(ex, ey, ez, 5);
+cbBurst(ex, ey, ez, 'feu', 6, 0.5);
+LB.vy = Math.max(LB.vy || 0, 4);
+SND.play('fire');
+if (VIE.hp <= 0) {
+VIE.hp = VIE.max;
+VIE.t = performance.now() / 1000;
+lobSpawn();
+toast('Tes fesses ont trop chauffé ! Te revoilà à ta Maison');
+}
+}
+function bebVieTick(dt) {
+const now = performance.now() / 1000;
+if (VIE.hp < VIE.max && now - VIE.t > 4) VIE.hp = Math.min(VIE.max, VIE.hp + 6 * dt);
+const vue = now - VIE.t < 5;
+if (ath.el && ath.el.vie) {
+const e = ath.el.vie;
+if (vue === !!e.hidden) e.hidden = !vue;
+e.style.display = vue ? '' : 'none';
+}
+if (vue) ath.vie(VIE.hp, VIE.max);
+}
+function bebCracher(r, cible) {
+const dx = cible[0] - r.x,
+dy = cible[1] - r.y,
+dz = cible[2] - r.z,
+l = Math.hypot(dx, dy, dz) || 1,
+v = 17,
+rage = bebT() < (r.B.rage || 0);
+BEB.fl.push({
+x: r.x,
+y: r.y,
+z: r.z,
+vx: (dx / l) * v,
+vy: (dy / l) * v,
+vz: (dz / l) * v,
+t: 0,
+dmg: rage ? 16 : 12
+});
+BEB.nFlam++;
+cbFlash(r.x, r.y, r.z, 1.4, 'feu');
+}
+function bebFlammes(dt) {
+const o = cbEye();
+for (let i = BEB.fl.length - 1; i >= 0; i--) {
+const f = BEB.fl[i];
+f.t += dt;
+f.x += f.vx * dt;
+f.y += f.vy * dt;
+f.z += f.vz * dt;
+cbPart(
+f.x,
+f.y,
+f.z,
+(cbR() - 0.5) * 1.2,
+(cbR() - 0.3) * 1.2,
+(cbR() - 0.5) * 1.2,
+cbGM(cbR() < 0.5 ? 'feu' : 'elec'),
+0.3,
+1.1,
+0
+);
+const dy = f.y - (LB.y + 0.9);
+if (Math.hypot(f.x - LB.x, f.z - LB.z) < 1.1 && Math.abs(dy) < 1.4 + 0.1) {
+BEB.fl.splice(i, 1);
+ileVieTouche(f.dmg, 'dragon');
+} else if (f.t > 1.8 || Math.hypot(o[0] - f.x, o[2] - f.z) > 120) BEB.fl.splice(i, 1);
+}
+}
+function bebTick(dt, now) {
+dt = Math.min(dt, 0.1);
+bebVieTick(dt);
+if (!bebOn()) {
+if (Object.keys(BEB.rd).length) bebRetireTout();
+BEB.fl.length = 0;
+BEB.vues = 0;
+return;
+}
+const t = bebT(),
+P = [LB.x, LB.eye + LB.y - 0.3, LB.z],
+act = bebActives(t),
+garde = new Set();
+for (const B of act) {
+const A = BEB.ann[B.id] || (BEB.ann[B.id] = { a: false, d: false }),
+reste = B.t0 + BEB.vie - t,
+vivants = B.dr.filter((_, i) => !(bebMasque(B) & (1 << i))).length;
+if (!A.a && vivants && reste > BEB.avis) {
+A.a = true;
+ath.alerte('🐉 Une bande de bébés dragons arrive · ' + vivants + ' dragons', { duree: 5, cle: 'beb' + B.id });
+}
+if (!A.d && vivants && reste <= BEB.avis) {
+A.d = true;
+A.a = true;
+ath.alerte('Les bébés dragons repartent dans 5 min', { niveau: 'orange', duree: 5, cle: 'bebd' + B.id });
+}
+}
+const L = [];
+for (const B of act) {
+const m = bebMasque(B),
+leave = Math.max(0, Math.min(1, (t - (B.t0 + BEB.vie - 8)) / 8));
+for (let i = 0; i < B.dr.length; i++) {
+const r = bebRD(B, i);
+garde.add(r.k);
+if (r.mort) {
+bebChute(r, dt);
+continue;
+}
+if (m & (1 << i)) {
+if (!r.gone && r.g) cbBurst(r.x, r.y, r.z, 'feu', 8, 1);
+r.gone = true;
+bebRetire(r);
+continue;
+}
+r.gone = false;
+const p = bebProg(B, r.d, t);
+const chase = t < r.ch || t < r.atk;
+if (chase) {
+const a = t * 1.7 + r.i * 1.3,
+tx = P[0] + Math.sin(a) * 6,
+ty = P[1] + 2 + Math.sin(a * 0.7) * 1.5,
+tz = P[2] + Math.cos(a) * 6,
+v = t < r.ch ? 15 : 13,
+dx = tx - r.fx,
+dy = ty - r.fy,
+dz = tz - r.fz,
+l = Math.hypot(dx, dy, dz) || 1,
+s = Math.min(l, v * dt);
+r.fx += (dx / l) * s;
+r.fy += (dy / l) * s;
+r.fz += (dz / l) * s;
+r.mix = Math.min(1, r.mix + 3 * dt);
+} else r.mix = Math.max(0, r.mix - 0.45 * dt);
+const k = r.mix,
+nx = p.x + (r.fx - p.x) * k,
+ny = p.y + (r.fy - p.y) * k + leave * leave * 140,
+nz = p.z + (r.fz - p.z) * k;
+const vx = (nx - r.x) / Math.max(dt, 0.001),
+vy = (ny - r.y) / Math.max(dt, 0.001),
+vz = (nz - r.z) / Math.max(dt, 0.001);
+r.x = nx;
+r.y = ny;
+r.z = nz;
+if (k > 0.02) {
+const fv = bebNorm([vx, vy, vz]),
+f = bebNorm([p.f[0] * (1 - k) + fv[0] * k, p.f[1] * (1 - k) + fv[1] * k, p.f[2] * (1 - k) + fv[2] * k]),
+up = bebNorm([p.up[0] * (1 - k), p.up[1] * (1 - k) + k, p.up[2] * (1 - k)]);
+r.f = f;
+r.up = up;
+} else {
+r.f = p.f;
+r.up = p.up;
+}
+L.push(r);
+}
+}
+for (const k in BEB.rd)
+if (!garde.has(k)) {
+bebRetire(BEB.rd[k]);
+delete BEB.rd[k];
+}
+L.sort((a, b) => Math.hypot(a.x - LB.x, a.z - LB.z) - Math.hypot(b.x - LB.x, b.z - LB.z));
+const tombes = bebTous().filter(r => r.mort && r.g).length;
+BEB.vues = 0;
+L.forEach((r, j) => {
+if (j < BEB.max - tombes) {
+const g = bebMesh(r);
+g.visible = true;
+g.position.set(r.x, r.y, r.z);
+bebEuler(g, r.f, r.up);
+K.pose(g, now / 1000, r.d.ph, 1 + (r.fr && performance.now() - r.fr < 300 ? 0.5 : 0));
+BEB.vues++;
+} else if (r.g) bebRetire(r);
+});
+BEB.cd -= dt;
+const rage = act.some(B => t < (B.rage || 0));
+if (BEB.cd <= 0) {
+BEB.cd = rage ? 1.6 + cbR() * 1.4 : 7 + cbR() * 7;
+const proches = L.filter(r => r.g && Math.hypot(r.x - LB.x, r.z - LB.z) < 80 && (!rage || t < r.ch));
+const r = proches.length ? proches[Math.floor(cbR() * proches.length)] : null;
+if (r) {
+r.atk = t + 2.6;
+r.sp = t + 1.2;
+}
+}
+for (const r of L)
+if (r.sp && t >= r.sp) {
+r.sp = 0;
+bebCracher(r, P);
+}
+bebFlammes(dt);
+}
+function bebChute(r, dt) {
+const M = r.mort,
+g = r.g;
+M.vy -= 14 * dt;
+r.x += M.vx * dt;
+r.y += M.vy * dt;
+r.z += M.vz * dt;
+const sol = Math.hypot(r.x, r.z) < RI ? hAt(r.x, r.z) : -40;
+if (g) {
+g.position.set(r.x, r.y, r.z);
+g.rotation.order = 'YXZ';
+const u = (performance.now() - M.t0) / 1000;
+g.rotation.set(u * M.sp * 0.7, u * M.sp, u * M.sp * 0.4);
+K.pose(g, performance.now() / 1000, 0, 0.2);
+}
+if (r.y < sol + 0.3 || performance.now() - M.t0 > 3500) {
+cbBurst(r.x, Math.max(r.y, sol + 0.5), r.z, 'feu', 10, 1);
+bebRetire(r);
+r.gone = true;
+delete BEB.rd[r.k];
+r.fin = true;
+}
+}
+function bebVenir() {
+const t = bebT(),
+B = bebBande('dev' + BEB.dev.length + ':' + Math.floor(t), t);
+BEB.dev.push(B);
+return B;
+}
+function bebCarte(g, X, Z, big) {
+if (!bebOn()) return;
+g.save();
+for (const r of bebTous()) {
+if (r.mort || r.gone) continue;
+g.fillStyle = BEB.coul[r.d.col] || '#fff';
+g.strokeStyle = 'rgba(8,28,38,.85)';
+g.lineWidth = 1.2;
+g.beginPath();
+g.arc(X(r.x), Z(r.z), big ? 2.4 : 3, 0, 7);
+g.fill();
+g.stroke();
+}
+g.restore();
 }
 const LOOTN = {};
 for (const L of LOOT) LOOTN[L[0]] = L[1];
@@ -36688,6 +40173,7 @@ lcam.rotation.x = LB.pitch;
 lcam.rotation.z = Math.sin(LB.bob * 0.5) * 0.014 * LB.spk;
 armeFrame(dt);
 lsky.position.copy(lcam.position);
+if (typeof cielFrame === 'function') cielFrame(dt);
 document.documentElement.classList.toggle('lfly', flying());
 if (!save.dev && !$('lDevP').hidden) $('lDevP').hidden = true;
 gvTic(dt);
@@ -36707,6 +40193,10 @@ hvSync();
 }
 yaTick(dt, now);
 pastTick(now);
+if (typeof chanTick === 'function') chanTick(dt, now);
+if (typeof carrTick === 'function') carrTick(dt, now);
+if (typeof bebTick === 'function') bebTick(dt, now);
+if (typeof atelTick === 'function') atelTick(dt, now);
 let near = null,
 nd = 1e9;
 LB.takeB = null;
@@ -36774,16 +40264,12 @@ if (!LB.takeB)
 LB.takeP =
 LGAMES.some(G => !G.y && Math.hypot(LB.tx - G.x, LB.tz - G.z) < 4.6) || citDist(LB.tx, LB.tz) < CIT.P.Rout;
 nd = 1e9;
-LB.why = free
-? LB.item === 'place'
-? placeWhy(LB.tx, LB.tz, LB.yaw + LB.rot)
-: vilWhy(LB.item, LB.tx, LB.tz)
-: '';
+LB.why = free ? (LB.item === 'place' ? placeWhy(LB.tx, LB.tz, LB.yaw + LB.rot) : '') : '';
 } else {
 lobAim();
 LB.why = '';
 }
-const gOn = free && LB.tool === 'marteau' && !(LB.takeB && CAT[LB.item].u && hasB(LB.item));
+const gOn = free && LB.tool === 'marteau' && LB.item === 'place';
 lGhost.visible = gOn;
 if (gOn) {
 lGhostSet(LB.item);
@@ -36855,6 +40341,7 @@ LB.mode +
 (near && near.a ? marLab(near.a) : '') +
 (near && (near.k === 'wagon' || near.k === 'filon') ? Math.floor(save.hv.s.mine || 0) : '') +
 (near && near.k === 'autel' ? elemLab(near.i) : '') +
+(near && near.k === 'carriere' ? carrStock(near.B) : '') +
 '|' +
 save.vil.length +
 '|' +
@@ -36876,13 +40363,26 @@ poor = false,
 w = 'Action';
 if (free) {
 if (LB.tool === 'marteau') {
-const C = CAT[LB.item];
-t1 = LB.why || 'Poser ' + C.n + (C.c && !save.dev ? ' · ' + C.c + ' or' : '');
+if (LB.item === 'place') {
+t1 = LB.why || 'Poser la place des portails';
 poor = !!LB.why;
 t2 = 'Tourner';
-if (LB.takeB) t3 = 'Ranger ' + CAT[LB.takeB.t].n + (LB.takeB.c ? ' · +' + LB.takeB.c + ' or' : '');
-else if (LB.takeP && LB.item !== 'place') t3 = 'Déplacer la place des portails';
 w = 'Poser';
+} else {
+t1 = LB.takeB
+? 'Déplacer ' + CAT[LB.takeB.t].n
+: LB.takeP
+? 'Déplacer la place des portails'
+: 'Vise un bâtiment pour le déplacer';
+poor = !LB.takeB && !LB.takeP;
+if (LB.takeB)
+t3 =
+'Ranger ' +
+CAT[LB.takeB.t].n +
+(LB.takeB.c ? ' · +' + LB.takeB.c + ' or' : '') +
+(LB.takeB.az ? ' · +' + LB.takeB.az + ' Alzium' : '');
+w = 'Déplacer';
+}
 } else if (LB.tool === 'pelle') {
 t1 = LMODES[LB.mode];
 w = t1;
@@ -36901,6 +40401,8 @@ near.k === 'vitrine' ||
 near.k === 'piece' ||
 near.k === 'chez' ||
 near.k === 'article'
+? 'Voir'
+: near.k === 'maquette'
 ? 'Voir'
 : 'Ouvrir';
 t1 =
@@ -36946,6 +40448,10 @@ ROLE[near.e] +
 ? 'Taverne · ' + save.q.filter(q => q.p >= q.n).length + ' défi(s) à réclamer'
 : near.k === 'sanct'
 ? 'Sanctuaire · ' + (sanctEtat().pret ? 'coffre du jour prêt' : 'reviens demain')
+: near.k === 'atelier'
+? atelLabel()
+: near.k === 'carriere'
+? carrLabel(near.B)
 : near.k === 'mairie' || near.k === 'camp'
 ? metLabel(near.k)
 : near.k === 'elem'
@@ -36971,6 +40477,10 @@ if (near.k === 'wagon' || near.k === 'filon') {
 w = 'Voir';
 t1 = mineLab(near);
 }
+if (near.k === 'maquette') {
+w = 'Voir';
+t1 = typeof atelMaqLab === 'function' ? atelMaqLab(near.i) : 'Maquette';
+}
 alt = near.k === 'portal' && !near.G.open;
 if (
 near.B &&
@@ -36985,7 +40495,8 @@ near.k !== 'record' &&
 near.k !== 'article' &&
 near.k !== 'wagon' &&
 near.k !== 'filon' &&
-near.k !== 'autel'
+near.k !== 'autel' &&
+near.k !== 'maquette'
 )
 t2 = lvOf(near.B) < (CAT[near.B.t].mx || 3) ? 'Améliorer · niv. ' + (lvOf(near.B) + 1) : 'Niveau maximum';
 }
@@ -37267,7 +40778,7 @@ return {
 e: Math.max(1, Math.min(6, save.evo || 1)),
 v: save.vil
 .filter(B => !B.o)
-.map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''])
+.map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''].concat(chanEnCours(B) ? [B.ch.f, B.ch.l, B.ch.d] : []))
 .concat(placePack()),
 t
 };
@@ -37339,6 +40850,15 @@ r: Math.round((q[3] % 6.2832) * 100) / 100
 if (C.up) B.l = Math.max(1, Math.min(C.mx || 3, Math.round(+q[4]) || 1));
 if (C.el && HEROS.includes(q[5])) B.el = q[5];
 if (prix && C.c) B.c = C.c;
+if (C.up && Number.isFinite(q[6]) && Number.isFinite(q[7]) && q[6] > 0)
+B.ch = Object.assign(
+{
+l: Math.max(1, Math.min(C.mx || 3, Math.round(q[7]) || 1)),
+f: Math.round(q[6]),
+d: Math.round(Number.isFinite(q[8]) ? q[8] : q[6])
+},
+Math.round(q[7]) <= 1 ? { n: 1, x: 1 } : { x: 1 }
+);
 if (q[0] === 'maison' && typeof q[6] === 'string' && q[6]) {
 B.o = q[6].replace(/[^\w-]/g, '').slice(0, 40);
 B.on = nmClean(q[7]);
@@ -38108,6 +41628,7 @@ hStop: null,
 away: false,
 hSalon: false,
 md: {},
+mm: {},
 creating: false,
 boot: 0,
 wrote: [],
@@ -38164,7 +41685,7 @@ return {
 e: Math.max(1, Math.min(6, save.evo || 1)),
 v: save.vil
 .filter(B => !B.o)
-.map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''])
+.map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''].concat(chanEnCours(B) ? [B.ch.f, B.ch.l, B.ch.d] : []))
 .concat(placePack()),
 t: /^M+$/.test(t) ? '' : rle(t)
 };
@@ -38211,12 +41732,43 @@ for (const o of CR.fly) if (o.c === code) dep += o.m;
 for (const o of CR.fileQ) if (o.c === code) dep += o.m;
 CREW.dons = D;
 CREW.caisse = Math.max(0, Math.round(don - dep));
+const dm = d.dmat && typeof d.dmat === 'object' ? Object.assign({}, d.dmat) : {};
+if (uid && CR.mm[code]) {
+const a = dm[uid] && typeof dm[uid] === 'object' ? dm[uid] : {};
+dm[uid] = {
+az: Math.max(+a.az || 0, CR.mm[code].az || 0),
+mb: Math.max(+a.mb || 0, CR.mm[code].mb || 0)
+};
+}
+for (const m of ['az', 'mb']) {
+let n = 0;
+for (const u in dm) n += Math.max(0, +(dm[u] && dm[u][m]) || 0);
+for (const k in dd) n -= +(dd[k] && dd[k][m]) || 0;
+for (const k of Object.keys(CR.posted)) if (CR.posted[k].c === code) n -= CR.posted[k][m] || 0;
+for (const L of [CR.pend, CR.fly, CR.fileQ]) for (const o of L) if (o.c === code) n -= o[m] || 0;
+CREW[m] = Math.max(0, Math.round(n));
+}
 }
 function crewSpend(n, quoi) {
 if (!crewIci() || !n) return;
 CR.pend.push({ m: n, quoi: quoi || '', c: CREW.code });
 crewCalc();
 crewPlan();
+}
+function crewSpendMat(m, n, quoi) {
+if (!crewIci() || !n || !['az', 'mb'].includes(m)) return;
+CR.pend.push({ m: 0, [m]: n, quoi: quoi || '', c: CREW.code });
+crewCalc();
+crewPlan();
+}
+function crewDonMat(m, n) {
+const nu = NU();
+if (!crewIci() || !nu || !(n > 0) || !['az', 'mb'].includes(m)) return;
+const code = CREW.code,
+o = (CR.mm[code] = CR.mm[code] || { az: 0, mb: 0 });
+o[m] = (o[m] || 0) + Math.round(n);
+crewCalc();
+nu.ecrire('iles/' + code + '/dmat/' + crewUid(), { az: o.az || 0, mb: o.mb || 0 }).catch(() => {});
 }
 function crewDon(n) {
 const nu = NU();
@@ -38245,6 +41797,13 @@ save.gold -= reste;
 crewDon(reste);
 }
 crewSpend(c, quoi);
+}
+function crewMmLire(code, v, uid) {
+const a = v && v.dmat && v.dmat[uid];
+if (!a || typeof a !== 'object') return;
+const o = (CR.mm[code] = CR.mm[code] || { az: 0, mb: 0 });
+o.az = Math.max(o.az || 0, +a.az || 0);
+o.mb = Math.max(o.mb || 0, +a.mb || 0);
 }
 function crewDonAuto(gold) {
 const n = Math.max(0, Math.round(gold * CREWPART));
@@ -38345,11 +41904,16 @@ for (const o of p) (par[o.c] = par[o.c] || []).push(o);
 for (const code of Object.keys(par)) {
 const L = par[code],
 m = L.reduce((a, o) => a + o.m, 0),
+az = L.reduce((a, o) => a + (o.az || 0), 0),
+mb = L.reduce((a, o) => a + (o.mb || 0), 0),
 quoi = [...new Set(L.map(o => o.quoi).filter(Boolean))].join(', ').slice(0, 60);
-if (!m) continue;
-const e = { m, c: code };
+if (!m && !az && !mb) continue;
+const e = { m, az, mb, c: code },
+dep = { qui: crewUid(), m, quoi, t: Date.now() };
+if (az) dep.az = az;
+if (mb) dep.mb = mb;
 CR.fly.push(e);
-nu.ajouter('iles/' + code + '/depenses', { qui: crewUid(), m, quoi, t: Date.now() })
+nu.ajouter('iles/' + code + '/depenses', dep)
 .then(r => {
 CR.fly.splice(CR.fly.indexOf(e), 1);
 if (typeof r === 'string') CR.posted[r] = e;
@@ -38424,6 +41988,7 @@ CREW.membres = v.membres && typeof v.membres === 'object' ? v.membres : {};
 CREW.role = role;
 if (typeof absRecu === 'function') absRecu(code);
 CR.md[code] = Math.max(CR.md[code] || 0, +(v.dons && v.dons[uid]) || 0);
+crewMmLire(code, v, uid);
 crewCalc();
 if (role === 'membre' && (LB.tool === 'marteau' || LB.tool === 'pelle')) lobTool('main');
 const rawI = crewCanon(v.ile),
@@ -38492,6 +42057,7 @@ CREW.role = 'chef';
 CREW.ile = v;
 CREW.membres = v.membres && typeof v.membres === 'object' ? v.membres : {};
 CR.md[code] = Math.max(CR.md[code] || 0, +(v.dons && v.dons[uid]) || 0);
+crewMmLire(code, v, uid);
 crewCalc();
 const rawI = crewCanon(v.ile),
 rawM = crewMC(v.maisons);
@@ -38729,7 +42295,7 @@ CREW.code = CREW.role = '';
 CREW.ile = null;
 CREW.membres = {};
 CREW.dons = {};
-CREW.caisse = 0;
+CREW.caisse = CREW.az = CREW.mb = 0;
 CR.v = null;
 CR.rawI = CR.rawM = CR.locC = '';
 if (!garde) save.crewIci = '';
@@ -39427,11 +42993,14 @@ if (p.B.t === 'taverne')
 html = '<b>' + absEsc(p.phrase.replace(/^(\d+) /, '$1 ')) + '</b> : à récupérer à la <b>Taverne</b>';
 else if (p.B.t === 'mine' && /^\+\d+ or$/.test(p.phrase))
 html = 'Ta <b>mine</b> a récolté <b>' + absEsc(p.phrase.slice(1)) + '</b> : à récupérer';
+else if (p.B.t === 'carriere')
+html = 'Ta <b>Carrière</b> a récolté <b>' + absEsc(p.phrase.slice(1)) + '</b> : à récupérer';
 else html = absBat(p.B.t) + ' : <b>' + absEsc(p.phrase) + '</b>, à récupérer';
 const sig = p.sig + (p.B.t !== 'taverne' && p.n > 1 ? ':' + Math.floor(Math.log2(p.n)) : '');
 L.push({ html, marque: 'rec', bat: p.B.t, B: p.B, sig, tel: 1, sous: 'prête à récupérer' });
 }
 }
+if (typeof chanAbsence === 'function') L.push(...chanAbsence());
 if (typeof sanctEtat === 'function') {
 let S = null;
 try {
@@ -40796,7 +44365,18 @@ return N.path.shift();
 }
 function pnjSigne() {
 const camp = save.vil.find(B => B.t === 'camp' && !B.o);
-return JSON.stringify(metRep()) + '|' + metHab() + '|' + (camp ? camp.id + ':' + lvOf(camp) : '');
+return (
+JSON.stringify(metRep()) +
+'|' +
+metHab() +
+'|' +
+(camp ? camp.id + ':' + lvOf(camp) : '') +
+'|' +
+save.vil
+.filter(B => B.t === 'carriere' && !B.o)
+.map(B => B.id + ':' + lvOf(B))
+.join()
+);
 }
 function pnjMake() {
 const P = PAY,
@@ -40840,6 +44420,10 @@ H = metHab(),
 vilB = t => save.vil.find(B => B.t === t && !B.o);
 let i = 0;
 for (const M of METIERS) {
+if (M.k === 'carrier') {
+if (typeof carrHabitants === 'function') i = carrHabitants(R[M.k] || 0, i, base, mk, pose);
+continue;
+}
 const n = R[M.k] || 0,
 B = vilB(M.k === 'porteur' ? 'mine' : M.b),
 B2 = M.k === 'porteur' ? vilB('marchand') : null;
@@ -41063,7 +44647,7 @@ face = mv > 1e-4 ? [mx, mz] : [dx, dz];
 N.w += (1 - N.w) * Math.min(1, dt * 6);
 }
 }
-N.y += (walkAt(N.x, N.z, N.y) - N.y) * Math.min(1, dt * 12);
+N.y += ((N.hy !== undefined ? N.hy : walkAt(N.x, N.z, N.y)) - N.y) * Math.min(1, dt * 12);
 if (face) {
 let da = Math.atan2(-face[0], -face[1]) - N.ry;
 da = Math.atan2(Math.sin(da), Math.cos(da));

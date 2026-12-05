@@ -157,7 +157,12 @@ function upEtat(B) {
     lag =
       B.t === 'hall'
         ? save.vil.filter(
-            o => o !== B && !o.o && CAT[o.t].up && !['sanct', 'mairie', 'camp'].includes(o.t) && lvOf(o) < l
+            o =>
+              o !== B &&
+              !o.o &&
+              CAT[o.t].up &&
+              !['sanct', 'mairie', 'camp', 'atelier', 'carriere'].includes(o.t) &&
+              lvOf(o) < l
           )
         : [], // le Sanctuaire (le coffre du jour), la Mairie et le Camp (île vivante) ne retiennent pas l'évolution du Hall
     cond = mx
@@ -176,8 +181,22 @@ function upEtat(B) {
         : l >= upHall()
           ? { ok: false, texte: "Fais d'abord évoluer le Hall des héros (niveau " + (l + 1) + ')' }
           : { ok: true, texte: 'Le Hall est au niveau ' + upHall() },
-    why = mx || save.dev ? '' : !cond.ok ? cond.texte : upOr(B) < c ? 'Il te manque ' + (c - upOr(B)) + ' or' : '';
-  return { C, l, mx, c, cond, why };
+    // (ressources) les trois prix (or, Alzium, Marbrufle), le chrono et un bâtisseur libre ; la Maison d'un membre (B.o) n'a ni chantier ni bâtisseur
+    p = mx ? matPrix() : matPrixNiv(B.t, l + 1),
+    chrono = mx || B.o ? 0 : matChrono(B.t, l + 1),
+    why =
+      mx || save.dev
+        ? ''
+        : !cond.ok
+          ? cond.texte
+          : B.o
+            ? upPourquoi(B, p)
+            : chanEnCours(B)
+              ? 'Déjà en chantier'
+              : chanLibres() <= 0
+                ? 'Aucun bâtisseur libre'
+                : upPourquoi(B, p);
+  return { C, l, mx, c, p, chrono, cond, why };
 }
 // la récolte ou le préparatif d'un bâtiment, en deux phrases : { t (pour la page Améliorer), s (la ligne Récolte de la Mine) } ; rien s'il n'en a pas
 function upRecolte(B) {
@@ -195,32 +214,44 @@ function upRecolte(B) {
         s: `en réserve : ${Math.floor(s)} sur ${hvCap(B.t, l)} · on ramasse en passant`
       };
 }
-// payer et monter d'un niveau (le bouton doré de la page Améliorer)
+// (ressources) ce qui manque pour payer p : « Il manque 48 Alzium » ; la Maison d'un membre (B.o) paie son or avec l'or de son propriétaire, pas avec la caisse
+function upPourquoi(B, p) {
+  if (!B.o) return matPourquoi(p);
+  const q = matManque(Object.assign({}, p, { or: 0 }));
+  q.or = Math.max(0, p.or - Math.floor(save.gold));
+  const L = ['or', 'az', 'mb'].filter(m => q[m] > 0).map(m => matSep(q[m]) + ' ' + MAT[m].n);
+  return L.length ? 'Il manque ' + L.join(' et ').replace(/ et (?=.* et )/, ', ') : '';
+}
+// payer les trois prix et lancer le chantier (le bouton doré de la page Améliorer) ; le niveau monte à la fin du chantier (lobby/chantiers.js)
 function upFaire(B) {
   const E = upEtat(B),
     C = E.C,
-    l = E.l,
-    c = E.c;
+    l = E.l;
   if (E.mx || E.why) return;
-  if (!save.dev) {
-    if (!B.o) lobPay(-c, CAT[B.t].n + ' ' + (l + 1));
-    else save.gold -= c;
+  const quoi = C.n + ' ' + (l + 1);
+  if (B.o) {
+    // la Maison d'un membre : son or à lui, les matériaux de l'île ; pas de chantier, elle monte tout de suite
+    if (!save.dev) {
+      if (!matPayer(Object.assign({}, E.p, { or: 0 }), quoi)) return;
+      save.gold -= E.p.or;
+    }
+    B.l = l + 1;
+    vilRe(B);
+    crewMaisonMaj(B);
+    persist();
+    SND.play('pure');
+    toast(C.n + ' : niveau ' + B.l, { marque: 'up' });
+    lobSync();
+    return;
   }
-  B.l = l + 1;
-  vilRe(B);
-  if (CREW.on && B.t === 'hall') crewEvo(B.l);
-  if (CREW.on && B.o) crewMaisonMaj(B);
-  persist();
-  if (!save.dev && typeof journalNote === 'function') journalNote('amel', { k: B.t, l: B.l, m: B.o ? 1 : 0 }); // (absence) les potes le liront
-  SND.play(B.t === 'hall' ? 'win' : 'pure');
-  if (B.t === 'hall') {
-    const nw = CATK.filter(k => CAT[k].lv === B.l).map(k => CAT[k].n);
-    toast(
-      'ÉVOLUTION ' + B.l + " : l'île s'agrandit, le relief monte" + (nw.length ? ' · nouveau : ' + nw.join(', ') : ''),
-      { marque: 'up' }
-    );
-    toastT = 6;
-    batFermer();
-  } else toast(C.n + ' : niveau ' + B.l, { marque: 'up' });
-  lobSync();
+  if (!matPayer(E.p, quoi)) return;
+  if (!chanLancer(B, l + 1)) {
+    matRendre(E.p, quoi);
+    return;
+  }
+  if (B.ch) {
+    SND.play('tick');
+    toast('Chantier lancé : ' + C.n + ' niveau ' + (l + 1) + ' · ⏱ ' + chanDuree(E.chrono));
+    if (typeof bpVu === 'function' && bpVu()) batSync();
+  }
 }

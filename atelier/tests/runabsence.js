@@ -228,6 +228,7 @@ const faux = require('./fauxnuage.js');
   // Bob : améliore le Hall puis l’Arsenal, cotise trois fois, pose deux caisses
   await G(Bp, () => {
     __g().save.gold = 200000;
+    __g().save.az = __g().save.mb = 200000; // (ressources) améliorer coûte aussi de l'Alzium et du Marbrufle
     __g().persist();
   });
   const bobFait = async (nom, f) => {
@@ -237,10 +238,12 @@ const faux = require('./fauxnuage.js');
   await bobFait('hall', () => {
     const g = __g();
     g.upFaire(g.save.vil.find(B => B.t === 'hall'));
+    g.chanToutFinir(); // (ressources) le chantier finit tout de suite : le journal le dit à ce moment-là
   });
   await bobFait('armes', () => {
     const g = __g();
     g.upFaire(g.save.vil.find(B => B.t === 'armes'));
+    g.chanToutFinir();
   });
   for (let i = 0; i < 3; i++) await bobFait('don', () => __g().crewCotiser(500));
   ok('Bob pose deux caisses', (await pose(Bp, 'caisses')) && (await pose(Bp, 'caisses')));

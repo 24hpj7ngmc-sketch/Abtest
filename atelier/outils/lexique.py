@@ -15,6 +15,7 @@ ANCIENS = [
     ('hôte', r'\b[Hh]ôtes?\b'),
     ('équipe', r'\b[ÉéEe]quipes?\b'),
     ('Rang', r'(?<![\w-])[Rr]angs?(?![\w-])'),
+    ('Azium', r'\bAzium\b'),  # (ressources, 5/12) son choix : le matériau des bébés dragons s'appelle « Alzium »
     ('effet (power-up, perk)', r'\b[Pp]ower-?ups?\b|\b[Pp]erks?\b'),  # (effets) le mot est « effet »  # pas les classes CSS (ath-rang, cm-rang)
 ]
 PAT = [(n, re.compile(p)) for n, p in ANCIENS]

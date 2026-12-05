@@ -100,3 +100,4 @@ La page : tables, base, arbres des héros et des armes, réglages du portail, co
 - `boucle.js` (37 lignes) : La boucle de la page : resize, frame() (une image du lobby, ou la pause quand un mini-jeu est ouvert dans son cadre), démarrage.
 
 L'ordre d'assemblage mêle les dossiers : tables et début de l'interface, modèles 3D, sons, rendu commun, commandes et multi, lobby, panneau du Guide et boucle (voir `ORDRE`).
+- `lobby/materiaux.js` (ressources) : l'Alzium et le Marbrufle (stocks, caisse du crew, payer, gagner, barème `BAR`, prix à trois, l'encart). Puis `lobby/chantiers.js`, `atelier.js`, `ciel.js`, `carrieres.js`, `bebes.js` : voir `docs/RESSOURCES-CONTRAT.md`.

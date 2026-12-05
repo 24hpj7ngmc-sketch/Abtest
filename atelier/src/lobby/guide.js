@@ -76,6 +76,12 @@ const GSTEPS = [
       'Bienvenue sur ton île ! Je suis le Guide. Je te fais faire le tour : à chaque arrêt, tu fais le geste toi-même. Suis la colonne de lumière dorée.'
   },
   {
+    b: 'atelier',
+    t: () =>
+      'D’abord, bâtis une Maison à l’Atelier des bâtisseurs : touche sa maquette, puis Construire. Il te faut un peu d’Alzium (tire sur les bébés dragons) et de Marbrufle (récolte ta Carrière).',
+    ok: () => hasB('maison') || save.dev
+  },
+  {
     b: 'hall',
     t: () =>
       "Le Hall des héros, notre cathédrale : les six héros y sont exposés, chacun sur son socle (celui qui n'est pas encore à toi est sous un drap : on le débloque ici, une place de plus à chaque évolution de l'île). Entre par la grande porte, approche-toi d'un héros et touche Action : son élément (le sien, ou un élément débloqué au Hall des éléments), sa voie, son arbre (payé avec les éclats qu'il gagne aux portails), et de quoi l'incarner. Regarde, puis referme.",
@@ -130,13 +136,14 @@ const GSTEPS = [
     b: 'hall',
     side: -0.55,
     t: () =>
-      "Un bâtiment ne dépasse jamais le Hall, et le Hall ne monte que si tout le village est à son niveau : c'est l'évolution de ton île, de 1 à 6. À chaque niveau la cathédrale s'embellit : vitraux, contreforts, tours, flèche, dorures. Maintenant prends le Marteau, dans la barre en haut à droite.",
-    ok: () => LB.tool === 'marteau'
+      "Un bâtiment ne dépasse jamais le Hall, et le Hall ne monte que si tout le village est à son niveau : c'est l'évolution de ton île, de 1 à 6. À chaque niveau la cathédrale s'embellit : vitraux, contreforts, tours, flèche, dorures. Pour bâtir, va à l’Atelier des bâtisseurs.",
+    ok: () => true
   },
   {
+    b: 'atelier',
     t: () =>
-      'Le Marteau pose des décors et déplace tes bâtiments ; la Pelle, à côté, modèle le terrain, et l’outil Arme montre ton arme à la couleur de son élément. Reprends la Main pour continuer.',
-    ok: () => LB.tool === 'main'
+      'L’Atelier des bâtisseurs : on y bâtit. Touche une maquette sur les tables, ou ouvre le panneau : prix, chantier, puis on pose en vue du ciel. Ouvre, puis referme. Le Marteau déplace et range ; la Pelle modèle le terrain.',
+    ok: () => batSeen('atelier')
   },
   {
     at: guideCour,
@@ -286,7 +293,7 @@ function guideTopics() {
         ['Débloquer', dbRegle()],
         [
           'Bâtir',
-          'Le Marteau pose des décors et déplace tes bâtiments (le bouton libre range ou tourne). La Pelle monte, creuse et aplanit le terrain. L’outil Arme sort ton arme, à la couleur de son élément : Action la montre, et les autres joueurs la voient dans la main de ton avatar.'
+          'On bâtit à l’Atelier des bâtisseurs (vue du ciel). Le Marteau déplace tes bâtiments et les range (bouton libre). La Pelle monte, creuse et aplanit le terrain. L’outil Arme sort ton arme, à la couleur de son élément : Action la montre, et les autres joueurs la voient dans la main de ton avatar.'
         ]
       ]
     ],

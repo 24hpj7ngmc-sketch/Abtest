@@ -2111,6 +2111,30 @@ html:not(.lobby) .ath {
   box-shadow: none;
   filter: drop-shadow(0 0 3px rgba(92, 200, 255, 0.8));
 }
+#volC .gv-az {
+  left: -6px;
+  top: -8px;
+  width: 12px;
+  height: 16px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(160deg, #e6fbff, #5fd4ff 45%, #1b5fd6);
+  clip-path: polygon(50% 0, 92% 30%, 78% 100%, 22% 100%, 8% 30%);
+  box-shadow: none;
+  filter: drop-shadow(0 0 3px rgba(95, 212, 255, 0.8));
+}
+#volC .gv-mb {
+  width: 13px;
+  height: 11px;
+  left: -6px;
+  top: -5px;
+  border: 1px solid #aab6c6;
+  border-radius: 2px;
+  background:
+    linear-gradient(35deg, transparent 44%, #8fcfe8 45%, #8fcfe8 55%, transparent 56%),
+    linear-gradient(180deg, #ffffff, #d9d3c5);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
 
 /* ---- Pastilles du lobby (V17.0, lobby/pastilles.js) : la couche des bulles « à récupérer » posée sur la vue 3D, sous les boutons de l'ATH ---- */
 #pastC {
@@ -2535,4 +2559,300 @@ html:not(.lobby) .ath {
   text-align: center;
   font: 800 15px var(--display);
   color: var(--fg);
+}
+/* (ressources) les matériaux : icônes (pièce d'or, cristal d'Alzium, bloc de Marbrufle) et prix à trois (lobby/materiaux.js) */
+.mat-ic {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 3px;
+  vertical-align: -1px;
+  flex: none;
+}
+.mat-or {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff2b0, #ffcf5a 55%, #b8862a);
+}
+.mat-az {
+  background: linear-gradient(160deg, #e6fbff, #5fd4ff 45%, #1b5fd6);
+  clip-path: polygon(50% 0, 92% 30%, 78% 100%, 22% 100%, 8% 30%);
+}
+.mat-mb {
+  border-radius: 2px;
+  background:
+    linear-gradient(35deg, transparent 44%, #8fcfe8 45%, #8fcfe8 55%, transparent 56%),
+    linear-gradient(180deg, #ffffff, #d9d3c5);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.ath-encart .s small .mat-ic {
+  width: 9px;
+  height: 9px;
+  margin-right: 3px;
+}
+.mat-prix {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+.mat-p {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mat-p.manque {
+  color: #ff6b5a;
+}
+/* (ressources) la vue du ciel : le calque, le haut (nom, prix, raison), les trois boutons (lobby/ciel.js) */
+html.cielon #hud,
+html.cielon .ath,
+html.cielon #toast {
+  display: none;
+}
+#cielV {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  touch-action: none;
+  user-select: none;
+}
+#cielV[hidden] {
+  display: none;
+}
+#cielV .cl-top {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 16px;
+  border-radius: 12px;
+  background: rgba(5, 18, 25, 0.8);
+  border: 1px solid var(--line, #2a4a55);
+  pointer-events: none;
+  max-width: 70vw;
+}
+#cielV .cl-nom {
+  font: 800 17px var(--display, system-ui);
+  color: #ffcf5a;
+}
+#cielV .cl-pr {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font: 700 14px var(--display, system-ui);
+}
+#cielV .cl-ch {
+  color: #cfe0ff;
+}
+#cielV .cl-why {
+  min-height: 14px;
+  font: 700 13px var(--display, system-ui);
+  color: #7cf07a;
+}
+#cielV.cl-rouge .cl-why {
+  color: #ff6b5a;
+}
+#cielV .cl-btns {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#cielV .cl-b {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  font: 800 30px var(--display, system-ui);
+  color: #fff;
+  background: rgba(20, 40, 50, 0.85);
+  touch-action: manipulation;
+}
+#cielV .cl-ok {
+  background: #2f9d4a;
+  width: 74px;
+  height: 74px;
+}
+#cielV .cl-non {
+  background: #b8433a;
+}
+#cielV.cl-sort .cl-top,
+#cielV.cl-sort .cl-btns {
+  display: none;
+}
+/* (ressources) l'Atelier des bâtisseurs : les cartes de la boutique */
+.at-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.at-c {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  min-height: 64px;
+}
+.at-c.off {
+  opacity: 0.6;
+}
+.at-c .at-im {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.07);
+}
+.at-c .at-im svg,
+.at-big .at-im svg {
+  width: 36px;
+  height: 36px;
+}
+.at-c .at-t {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.at-c b {
+  font: 800 14.5px var(--display);
+}
+.at-c small {
+  color: var(--mute);
+  font-size: 12px;
+}
+.at-c .at-ok {
+  color: #5fd068;
+}
+.at-c .at-lk {
+  color: #ffb070;
+}
+.at-big {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.at-big .at-im {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.at-big .at-im svg {
+  width: 50px;
+  height: 50px;
+}
+/* (ressources) les chantiers : la page Accélérer, la liste de l'Atelier, les prix de la page Améliorer (lobby/chantiers.js, lobby/batpanneau.js) */
+.ch-haut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0 2px;
+}
+.ch-haut small {
+  font: 600 14px var(--body, system-ui);
+  opacity: 0.8;
+}
+.ch-gros {
+  font: 800 38px var(--display);
+  color: #ffcf5a;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.ch-acc {
+  display: flex;
+  gap: 8px;
+}
+.ch-b {
+  flex: 1;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 207, 90, 0.55);
+  background: rgba(255, 207, 90, 0.1);
+  color: var(--fg, #ecf7f8);
+  font: 700 13px var(--body, system-ui);
+}
+.ch-b.fin {
+  background: linear-gradient(180deg, #ffd978, #e0a93a);
+  color: #2a1c05;
+  border-color: #ffe9a8;
+}
+.ch-b.fin .mat-p.manque {
+  color: #a31000;
+}
+.ch-b:disabled {
+  opacity: 0.55;
+}
+.ch-n {
+  font: 800 16px var(--display);
+}
+.ch-prix {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 14px;
+  font: 700 14px var(--body, system-ui);
+}
+.ch-tps {
+  color: #ffcf5a;
+}
+.ch-lib {
+  opacity: 0.8;
+}
+.ch-acc-go {
+  align-self: center;
+  min-height: 44px;
+}
+.ch-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ch-bat {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 4px;
+  font: 700 15px var(--body, system-ui);
+}
+.ch-r {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.ch-r small {
+  display: block;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+.ch-r i {
+  font-style: normal;
+  color: #ffcf5a;
 }

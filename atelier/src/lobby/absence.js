@@ -233,12 +233,15 @@ function absTelephone(a) {
         html = '<b>' + absEsc(p.phrase.replace(/^(\d+) /, '$1 ')) + '</b> : à récupérer à la <b>Taverne</b>';
       else if (p.B.t === 'mine' && /^\+\d+ or$/.test(p.phrase))
         html = 'Ta <b>mine</b> a récolté <b>' + absEsc(p.phrase.slice(1)) + '</b> : à récupérer';
+      else if (p.B.t === 'carriere')
+        html = 'Ta <b>Carrière</b> a récolté <b>' + absEsc(p.phrase.slice(1)) + '</b> : à récupérer'; // (ressources) « +180 Marbrufle »
       else html = absBat(p.B.t) + ' : <b>' + absEsc(p.phrase) + '</b>, à récupérer';
       // une réserve qui regrossit compte comme du neuf quand elle double (sinon un reste minuscule d'avant cacherait la récolte pleine)
       const sig = p.sig + (p.B.t !== 'taverne' && p.n > 1 ? ':' + Math.floor(Math.log2(p.n)) : '');
       L.push({ html, marque: 'rec', bat: p.B.t, B: p.B, sig, tel: 1, sous: 'prête à récupérer' });
     }
   }
+  if (typeof chanAbsence === 'function') L.push(...chanAbsence()); // (ressources) « Ton chantier de la Taverne est fini »
   if (typeof sanctEtat === 'function') {
     let S = null;
     try {

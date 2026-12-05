@@ -94,6 +94,8 @@ const path = require('path');
   await G(() => {
     const g = __g();
     g.vilDemo();
+    // (ressources) la Carrière du village d'exemple vient d'être récoltée : sa première récolte (1 h) n'est pas l'objet de ce test (runcarrieres.js)
+    g.save.carr = Object.fromEntries(g.carrBats().map(B => [g.carrCle(B), Date.now()]));
     // la Taverne et la Mine, absentes du village d'exemple, sur leurs parcelles réservées
     const d0 = g.save.dev;
     g.save.dev = true;
@@ -391,7 +393,7 @@ const path = require('path');
     const g = __g(),
       H = g.save.vil.find(B => B.t === 'hall');
     H.l = 5;
-    g.save.gold = 99999;
+    g.save.gold = g.save.az = g.save.mb = 99999; // (ressources) améliorer coûte aussi de l'Alzium et du Marbrufle
     delete g.save.pv.up;
     g.pastLire();
   });
@@ -473,7 +475,7 @@ const path = require('path');
   p = await ouvre();
   const G2 = await G(() => {
     const g = __g();
-    g.save.gold = 99999;
+    g.save.gold = g.save.az = g.save.mb = 99999; // (ressources) améliorer coûte aussi de l'Alzium et du Marbrufle
     const H = g.save.vil.find(B => B.t === 'hall');
     g.pastMaj();
     return {

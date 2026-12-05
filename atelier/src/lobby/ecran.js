@@ -13,11 +13,15 @@ function lobBandeau() {
     Object.assign(gvStat('or'), { nom: 'Or', couleur: '#ffcf5a' }),
     Object.assign(gvStat('ecl'), { nom: 'Éclats' })
   ]);
-  ath.encart(crew ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île', [
-    { nom: 'Évolution', valeur: L + ' / 6' },
-    { nom: 'Caisse', valeur: crew ? crewSep(CREW.caisse) : null, couleur: '#ffcf5a' },
-    { nom: 'Membres', valeur: crew && crewN() ? crewN() : null }
-  ]);
+  ath.encart(
+    crew ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île',
+    [
+      { nom: 'Évolution', valeur: L + ' / 6' },
+      { nom: 'Caisse', valeur: crew ? crewSep(CREW.caisse) : null, couleur: '#ffcf5a' },
+      { nom: 'Membres', valeur: crew && crewN() ? crewN() : null }
+    ].concat(matEncart())
+  ); // (ressources) l'Alzium et le Marbrufle de l'île (lobby/materiaux.js)
+  matEncartIcones();
 }
 // le sélecteur d'armes : les armes possédées (règle du déblocage), à la couleur de leur élément ; celle en main est celle des portails (tWeap)
 function lobArmes() {

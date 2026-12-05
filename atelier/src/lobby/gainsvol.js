@@ -46,7 +46,13 @@ function gvDepart(de, T) {
 }
 // le centre d'un compteur du bandeau dans le repère de l'ATH (décalages de mise en page : justes aussi page tournée)
 function gvCible(k, T) {
-  const e = ath.el.band.querySelector('[data-k="' + k + '"]');
+  let e = null;
+  if (k === 'az' || k === 'mb') {
+    // la ligne de l'encart de l'île dont la petite étiquette est « Alzium » / « Marbrufle »
+    const nom = k === 'az' ? 'Alzium' : 'Marbrufle';
+    for (const s of ath.el.encart.querySelectorAll('.s small')) if (s.textContent === nom) e = s.parentNode;
+    if (e && !e.offsetParent) e = null;
+  } else e = ath.el.band.querySelector('[data-k="' + k + '"]');
   if (!e || !e.offsetParent) return [T.w / 2, 20];
   let x = e.offsetWidth / 2,
     y = e.offsetHeight / 2;
@@ -60,23 +66,26 @@ function gvCible(k, T) {
 function gainsVol(o) {
   o = o || {};
   const or = Math.max(0, Math.round(o.or || 0)),
-    ecl = Math.max(0, Math.round(o.ecl || 0));
-  if (!or && !ecl) return;
+    ecl = Math.max(0, Math.round(o.ecl || 0)),
+    // (ressources) l'Alzium et le Marbrufle : de petits cristaux bleus et des blocs blancs qui volent jusqu'aux lignes « Alzium » et « Marbrufle » de l'encart (sans compteur retenu : ces lignes se redessinent seules)
+    az = Math.max(0, Math.round(o.az || 0)),
+    mb = Math.max(0, Math.round(o.mb || 0));
+  if (!or && !ecl && !az && !mb) return;
   if (document.hidden) return; // rien à voir : le compteur comptera seul
   const T = ath.taille(),
     now = performance.now(),
-    v = { t0: now, or, ecl, rendu: false, ps: [] },
+    v = { t0: now, or, ecl, az, mb, rendu: false, ps: [] },
     p0 = gvDepart(o.de, T);
   GV.retenu.or += or;
   GV.retenu.ecl += ecl;
-  for (const k of ['or', 'ecl']) {
-    const q = k === 'or' ? or : ecl;
+  for (const k of ['or', 'ecl', 'az', 'mb']) {
+    const q = { or, ecl, az, mb }[k];
     if (!q) continue;
     const p2 = gvCible(k, T),
       n = 5 + Math.min(3, Math.floor(q / 100));
     for (let i = 0; i < n; i++) {
       const el = document.createElement('i');
-      el.className = k === 'or' ? 'gv-p' : 'gv-p gv-e';
+      el.className = k === 'or' ? 'gv-p' : k === 'ecl' ? 'gv-p gv-e' : 'gv-p gv-' + k;
       el.style.visibility = 'hidden';
       gvC.appendChild(el);
       const sx = p0[0] + (Math.random() - 0.5) * 24,

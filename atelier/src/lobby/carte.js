@@ -146,6 +146,7 @@ function lobMini(g, px, big) {
     g.lineWidth = 1.5;
   }
   yaCarte(g, X, Z, big); // (Y aller) le point doré du but, et la bulle choisie sur la grande carte
+  if (typeof bebCarte === 'function') bebCarte(g, X, Z, big); // (ressources) les bébés dragons : un point de couleur chacun
   for (const G of LGAMES) {
     const a = X(G.x),
       b = Z(G.z),

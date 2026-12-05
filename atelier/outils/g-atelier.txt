@@ -1,0 +1,26 @@
+# (ressources) lobby/atelier.js, lobby/ciel.js
+CIEL
+cielPoser
+cielOk
+cielSortir
+cielFrame
+atelEtat
+atelListe
+atelBatir
+atelDecor
+atelDeplacer
+atelierInstall
+atelierAction
+BATD
+BATO
+vilDemo
+vilTake
+lGhost
+lGhostM
+cielDisc
+lobAct
+vilMonde
+PLOTS
+TPLOT
+bpPage
+vilV

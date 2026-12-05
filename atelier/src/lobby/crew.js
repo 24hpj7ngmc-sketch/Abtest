@@ -21,6 +21,7 @@ const CREWMAX = 6,
     away: false,
     hSalon: false,
     md: {},
+    mm: {}, // (ressources) mes dons d'Alzium et de Marbrufle par île : code → { az, mb } (iles/<code>/dmat/<uid>)
     creating: false,
     boot: 0,
     wrote: [], // les derniers états de mon île que j'ai écrits (empreinte, heure) : un écho en retard n'est pas un changement d'un adjoint
@@ -80,7 +81,7 @@ function crewPackNow() {
     e: Math.max(1, Math.min(6, save.evo || 1)),
     v: save.vil
       .filter(B => !B.o)
-      .map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''])
+      .map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''].concat(chanEnCours(B) ? [B.ch.f, B.ch.l, B.ch.d] : [])) // (ressources) le chantier : champs 6 à 8, seulement s'il y en a un
       .concat(placePack()),
     t: /^M+$/.test(t) ? '' : rle(t)
   };
@@ -130,6 +131,23 @@ function crewCalc() {
   for (const o of CR.fileQ) if (o.c === code) dep += o.m;
   CREW.dons = D;
   CREW.caisse = Math.max(0, Math.round(don - dep));
+  // (ressources) l'Alzium et le Marbrufle de la caisse : Σ dmat − Σ dépenses (champs az, mb des mêmes dépenses ; une version d'avant les ignore)
+  const dm = d.dmat && typeof d.dmat === 'object' ? Object.assign({}, d.dmat) : {};
+  if (uid && CR.mm[code]) {
+    const a = dm[uid] && typeof dm[uid] === 'object' ? dm[uid] : {};
+    dm[uid] = {
+      az: Math.max(+a.az || 0, CR.mm[code].az || 0),
+      mb: Math.max(+a.mb || 0, CR.mm[code].mb || 0)
+    };
+  }
+  for (const m of ['az', 'mb']) {
+    let n = 0;
+    for (const u in dm) n += Math.max(0, +(dm[u] && dm[u][m]) || 0);
+    for (const k in dd) n -= +(dd[k] && dd[k][m]) || 0;
+    for (const k of Object.keys(CR.posted)) if (CR.posted[k].c === code) n -= CR.posted[k][m] || 0;
+    for (const L of [CR.pend, CR.fly, CR.fileQ]) for (const o of L) if (o.c === code) n -= o[m] || 0;
+    CREW[m] = Math.max(0, Math.round(n));
+  }
 }
 // une dépense (n > 0) ou un remboursement (n < 0) de la caisse, regroupé : une écriture par seconde au plus
 function crewSpend(n, quoi) {
@@ -137,6 +155,23 @@ function crewSpend(n, quoi) {
   CR.pend.push({ m: n, quoi: quoi || '', c: CREW.code });
   crewCalc();
   crewPlan();
+}
+// (ressources) une dépense (n > 0) ou un remboursement (n < 0) d'Alzium (m = 'az') ou de Marbrufle ('mb') : la même file que l'or
+function crewSpendMat(m, n, quoi) {
+  if (!crewIci() || !n || !['az', 'mb'].includes(m)) return;
+  CR.pend.push({ m: 0, [m]: n, quoi: quoi || '', c: CREW.code });
+  crewCalc();
+  crewPlan();
+}
+// (ressources) mon don d'Alzium ou de Marbrufle à la caisse de l'île où je suis (cumulé : iles/<code>/dmat/<uid> = { az, mb })
+function crewDonMat(m, n) {
+  const nu = NU();
+  if (!crewIci() || !nu || !(n > 0) || !['az', 'mb'].includes(m)) return;
+  const code = CREW.code,
+    o = (CR.mm[code] = CR.mm[code] || { az: 0, mb: 0 });
+  o[m] = (o[m] || 0) + Math.round(n);
+  crewCalc();
+  nu.ecrire('iles/' + code + '/dmat/' + crewUid(), { az: o.az || 0, mb: o.mb || 0 }).catch(() => {});
 }
 function crewDon(n) {
   const nu = NU();
@@ -167,6 +202,14 @@ function crewPaie(n, quoi) {
     crewDon(reste);
   }
   crewSpend(c, quoi);
+}
+// (ressources) mes dons d'Alzium et de Marbrufle relus du serveur (jamais en baisse)
+function crewMmLire(code, v, uid) {
+  const a = v && v.dmat && v.dmat[uid];
+  if (!a || typeof a !== 'object') return;
+  const o = (CR.mm[code] = CR.mm[code] || { az: 0, mb: 0 });
+  o.az = Math.max(o.az || 0, +a.az || 0);
+  o.mb = Math.max(o.mb || 0, +a.mb || 0);
 }
 // V16.4 : la part automatique d'un gain de mini-jeu (payOut) : 20 %, dite par l'écran de fin
 function crewDonAuto(gold) {
@@ -276,11 +319,16 @@ function crewEcrit() {
   for (const code of Object.keys(par)) {
     const L = par[code],
       m = L.reduce((a, o) => a + o.m, 0),
+      az = L.reduce((a, o) => a + (o.az || 0), 0),
+      mb = L.reduce((a, o) => a + (o.mb || 0), 0),
       quoi = [...new Set(L.map(o => o.quoi).filter(Boolean))].join(', ').slice(0, 60);
-    if (!m) continue;
-    const e = { m, c: code };
+    if (!m && !az && !mb) continue;
+    const e = { m, az, mb, c: code },
+      dep = { qui: crewUid(), m, quoi, t: Date.now() };
+    if (az) dep.az = az; // (ressources) champs facultatifs : une version d'avant les ignore
+    if (mb) dep.mb = mb;
     CR.fly.push(e);
-    nu.ajouter('iles/' + code + '/depenses', { qui: crewUid(), m, quoi, t: Date.now() })
+    nu.ajouter('iles/' + code + '/depenses', dep)
       .then(r => {
         CR.fly.splice(CR.fly.indexOf(e), 1);
         if (typeof r === 'string') CR.posted[r] = e;
@@ -360,6 +408,7 @@ function crewRecu(code, v) {
   CREW.role = role;
   if (typeof absRecu === 'function') absRecu(code);
   CR.md[code] = Math.max(CR.md[code] || 0, +(v.dons && v.dons[uid]) || 0);
+  crewMmLire(code, v, uid);
   crewCalc();
   if (role === 'membre' && (LB.tool === 'marteau' || LB.tool === 'pelle')) lobTool('main');
   const rawI = crewCanon(v.ile),
@@ -432,6 +481,7 @@ function crewHomeFill() {
   CREW.ile = v;
   CREW.membres = v.membres && typeof v.membres === 'object' ? v.membres : {};
   CR.md[code] = Math.max(CR.md[code] || 0, +(v.dons && v.dons[uid]) || 0);
+  crewMmLire(code, v, uid);
   crewCalc();
   const rawI = crewCanon(v.ile),
     rawM = crewMC(v.maisons);
@@ -683,7 +733,7 @@ function crewRetour(msg, garde) {
   CREW.ile = null;
   CREW.membres = {};
   CREW.dons = {};
-  CREW.caisse = 0;
+  CREW.caisse = CREW.az = CREW.mb = 0;
   CR.v = null;
   CR.rawI = CR.rawM = CR.locC = '';
   if (!garde) save.crewIci = '';

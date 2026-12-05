@@ -84,12 +84,12 @@ const path = require('path');
   const r2 = await G(() => {
     const g = __g(),
       s = g.save,
-      pl = g.PLOTS[8];
+      pl = g.PLOTS[12];
     const pos = g.vilPlace('sanct', pl.x, pl.z, 0),
-      dejaPose = g.vilWhy('sanct', g.PLOTS[9].x, g.PLOTS[9].z);
+      dejaPose = g.vilWhy('sanct', g.PLOTS[13].x, g.PLOTS[13].z);
     const B = s.vil.find(B => B.t === 'sanct');
     g.vilTake(B);
-    const ailleurs = g.vilPlace('sanct', g.PLOTS[9].x, g.PLOTS[9].z, 0.5);
+    const ailleurs = g.vilPlace('sanct', g.PLOTS[13].x, g.PLOTS[13].z, 0.5);
     const B2 = s.vil.find(B => B.t === 'sanct');
     return {
       pos,
@@ -116,12 +116,14 @@ const path = require('path');
     const tris = l => g.mdlOf('vil.sanct', { lvl: l }, 'n' + l).userData.prep.tris;
     const T = [1, 2, 3, 4, 5].map(tris);
     s.gold = 20000;
+    s.az = s.mb = 99999; // (ressources) améliorer coûte aussi de l'Alzium et du Marbrufle
     hall.l = 6;
     const out = { prix: [], niv: [] };
     for (let i = 0; i < 4; i++) {
       const E = g.upEtat(B);
       out.prix.push(E.c);
       g.upFaire(B);
+      g.chanToutFinir(); // (ressources) améliorer lance un chantier : on le finit
       out.niv.push(g.lvOf(B));
     }
     // le Sanctuaire ne retient pas l'évolution du Hall

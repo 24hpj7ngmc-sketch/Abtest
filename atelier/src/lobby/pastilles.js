@@ -160,6 +160,8 @@ function pastCalc() {
         sig: 'rec:' + B.t
       });
   }
+  // (ressources) les Carrières : une pastille par Carrière qui a de quoi récolter (lobby/carrieres.js)
+  if (typeof carrPastilles === 'function') L.push(...carrPastilles());
   // (absence) le coffre du jour du Sanctuaire : prêt tant qu'il n'a pas été ouvert aujourd'hui ; la bulle ouvre la page de la série (sanctOuvrir), elle ne récupère rien toute seule
   {
     const E = sanctEtat();
@@ -323,6 +325,8 @@ function pastRecuperer(B) {
   if (B.t === 'sanct')
     ok = sanctOuvrir(); // le coffre du jour : la bulle ouvre la page de la série
   else if (B.t === 'taverne') ok = tavReclamerTout() > 0;
+  else if (B.t === 'carriere' && typeof carrRecolter === 'function')
+    ok = carrRecolter(B); // (ressources)
   else if (HV[B.t] && myB(B)) ok = hvTake(myB(B));
   pastMaj();
   return ok;
@@ -348,6 +352,8 @@ const PICO = {
     '<path d="M8.5 3h7l-2 4h-3z" fill="#8a5a2b" stroke="#6b4320" stroke-width="1.2" stroke-linejoin="round"/><path d="M10.5 7C4 10 3 20 12 21.5c9-1.5 8-11.5 1.5-14.5z" fill="#c98a3a" stroke="#7a4d1f" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="15" r="2.6" fill="#ffcf5a" stroke="#b8892a" stroke-width="1.2"/>',
   cadeau:
     '<rect x="3" y="10" width="18" height="11" rx="1.5" fill="#e0453a" stroke="#8f2018" stroke-width="1.3"/><rect x="2" y="7" width="20" height="4.5" rx="1.2" fill="#f2594c" stroke="#8f2018" stroke-width="1.3"/><rect x="10.5" y="7" width="3" height="14" fill="#ffd25a"/><path d="M12 7C9 7 7 5.5 7.6 4 8.4 2.2 11.2 4 12 7zM12 7c3 0 5-1.5 4.4-3-.8-1.8-3.6 0-4.4 3z" fill="#ffd25a" stroke="#b8892a" stroke-width="1.1"/>',
+  marbre:
+    '<path d="M3 9l9-5 9 5v8l-9 5-9-5z" fill="#f2f0e8" stroke="#8a93a6" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 9l9 5 9-5M12 14v8" fill="none" stroke="#8a93a6" stroke-width="1.2"/><path d="M6 11.2l3 1.4M15 13.4l3.4-1.8M11 17l1.4 2" fill="none" stroke="#5fb4e0" stroke-width="1.4" stroke-linecap="round"/>',
   aff: '<path d="M20 3l1.5 1.5-10 10-3-3z" fill="#cfd8dc" stroke="#607d8b" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.5 11.5l4 4-2.2 2.2-4-4z" fill="#8a5a2b" stroke="#6b4320" stroke-width="1.2" stroke-linejoin="round"/><path d="M4.5 19.5l2-2" stroke="#6b4320" stroke-width="2" stroke-linecap="round"/>'
 };
 const pastIcone = n => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${PICO[n] || PICO.or}</svg>`;

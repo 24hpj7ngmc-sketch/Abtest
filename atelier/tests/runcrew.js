@@ -30,6 +30,19 @@ const faux = require('./fauxnuage.js');
         reseau.push(name + ' ' + r.url().slice(0, 80));
     });
     // V16.8 : la fenêtre « Crew et îles » est au modèle du menu des portails (accueil + pages) : __crewTxt() rend le texte de l'accueil et de toutes ses pages, puis revient où l'on était
+    // (ressources) un décor se paie maintenant en Alzium et le Marteau ne bâtit plus : pour suivre l'or de la caisse, le test pose des caisses payées 10 or (matPayer, puis vilPlace qui ne paie plus ; B.c = l'or rendu au rangement)
+    await p.addInitScript(() => {
+      window.__poseOr = (k, x, z) => {
+        const g = __g();
+        if (!g.matPayer({ or: 10 }, 'Caisses')) return false;
+        const B = g.vilPlace(k, x, z, 0);
+        if (B && !g.save.dev) {
+          B.c = 10;
+          g.persist();
+        }
+        return !!B;
+      };
+    });
     await p.addInitScript(() => {
       window.__crewTxt = () => {
         const el = document.getElementById('crewV'),
@@ -236,7 +249,7 @@ const faux = require('./fauxnuage.js');
   const g0 = (await st(A)).gold,
     pA = await posLibre(A, 'caisses');
   await G(A, () => __g().lobTool('marteau'));
-  await G(A, p => __g().vilPlace('caisses', p[0], p[1], 0), pA);
+  await G(A, p => __poseOr('caisses', p[0], p[1]), pA);
   ok(
     'Alice seule pose des caisses : sa bourse paie (−10), la caisse reste à 0',
     (await st(A)).gold === g0 - 10 && (await st(A)).caisse === 0,
@@ -385,7 +398,7 @@ const faux = require('./fauxnuage.js');
       return null;
     });
   ok('l’adjoint prend le marteau', !!pos && pos[2] === 'marteau', pos);
-  await G(Bp, p => __g().vilPlace('caisses', p[0], p[1], 0), pos);
+  await G(Bp, p => __poseOr('caisses', p[0], p[1]), pos);
   ok(
     'Bob pose des caisses : payé par la caisse (990), pas par sa bourse',
     (await att(async () => (await st(Bp)).caisse === 990)) && (await st(Bp)).gold === gb0,
@@ -440,7 +453,7 @@ const faux = require('./fauxnuage.js');
   await G(A, () => __g().lobTool('marteau'));
   const pA2 = await posLibre(A, 'caisses'),
     ga = (await st(A)).gold;
-  await G(A, p => __g().vilPlace('caisses', p[0], p[1], 0), pA2);
+  await G(A, p => __poseOr('caisses', p[0], p[1]), pA2);
   ok(
     'Alice bâtit chez elle : la caisse paie (990), pas sa bourse',
     (await att(async () => (await st(A)).caisse === 990, 3000)) && (await st(A)).gold === ga,
@@ -468,7 +481,7 @@ const faux = require('./fauxnuage.js');
     const donsAvant = await G(A, c => __g().NUAGE.lire('iles/' + c + '/dons/' + __g().NUAGE.uid), code),
       gv = (await st(A)).gold,
       p3 = await posLibre(A, 'caisses');
-    await G(A, p => __g().vilPlace('caisses', p[0], p[1], 0), p3);
+    await G(A, p => __poseOr('caisses', p[0], p[1]), p3);
     ok(
       'Alice bâtit avec 4 dans la caisse : la caisse tombe à 0, sa bourse paie les 6 qui manquent',
       (await st(A)).caisse === 0 && (await st(A)).gold === gv - 6,
@@ -488,14 +501,10 @@ const faux = require('./fauxnuage.js');
     await G(A, () => {
       __g().save.gold = 3;
     });
-    const r = await G(
-      A,
-      p => ({ why: __g().vilWhy('caisses', p[0], p[1]), pose: __g().vilPlace('caisses', p[0], p[1], 0) }),
-      p4
-    );
+    const r = await G(A, p => ({ why: __g().matPourquoi({ or: 10 }), pose: __poseOr('caisses', p[0], p[1]) }), p4);
     ok(
-      'pas assez entre la caisse et la bourse : « Pas assez d’or »',
-      r.why === "Pas assez d'or" && r.pose === false,
+      'pas assez entre la caisse et la bourse : « Il manque … or »',
+      /^Il manque \d+ or$/.test(r.why) && r.pose === false,
       r
     );
     await G(A, () => {
@@ -606,7 +615,12 @@ const faux = require('./fauxnuage.js');
         hasB: g.save.vil.filter(B => B.t === 'maison').length
       };
     });
-    ok('Alice a toujours sa propre maison à côté de celle de Cléo', r.n === 1 && r.bl && r.hasB === 2, r);
+    // (ressources) une île neuve n'a plus de Maison d'office (elle se bâtit à l'Atelier) : seule celle de Cléo est là
+    ok(
+      'Alice garde la maison de Cléo (une île neuve n’a plus de Maison d’office)',
+      r.n === 1 && r.hasB === 1 + (r.bl ? 1 : 0),
+      r
+    );
   }
   // captures
   if (process.env.SHOT) {
@@ -648,7 +662,7 @@ const faux = require('./fauxnuage.js');
       const g = __g();
       g.lobTool('marteau');
       for (let x = -40; x < 40; x += 4)
-        for (let z = 20; z < 50; z += 4) if (!g.vilWhy('caisses', x, z)) return g.vilPlace('caisses', x, z, 0);
+        for (let z = 20; z < 50; z += 4) if (!g.vilWhy('caisses', x, z)) return __poseOr('caisses', x, z);
       return false;
     });
     await Bp.waitForTimeout(2500);
@@ -673,7 +687,7 @@ const faux = require('./fauxnuage.js');
     await A.ctx.setOffline(true);
     await G(A, () => __g().lobTool('marteau'));
     const p5 = await posLibre(A, 'caisses');
-    const q = await G(A, p => __g().vilPlace('caisses', p[0], p[1], 0), p5);
+    const q = await G(A, p => __poseOr('caisses', p[0], p[1]), p5);
     await A.waitForTimeout(1800);
     ok('Alice hors réseau : elle bâtit chez elle, Bob ne voit rien encore', q && (await st(Bp)).caisses === cs, [
       cs,
@@ -692,7 +706,7 @@ const faux = require('./fauxnuage.js');
     await A.ctx.setOffline(true);
     await G(Bp, () => __g().lobTool('marteau'));
     const p6 = await posLibre(Bp, 'caisses');
-    await G(Bp, p => __g().vilPlace('caisses', p[0], p[1], 0), p6);
+    await G(Bp, p => __poseOr('caisses', p[0], p[1]), p6);
     await Bp.waitForTimeout(2000);
     await A.ctx.setOffline(false);
     ok(
@@ -744,7 +758,7 @@ const faux = require('./fauxnuage.js');
       c0 = (await st(A)).caisse,
       gv = (await st(A)).gold;
     ok('(la caisse d’Alice a de l’or)', c0 >= 10, c0);
-    await G(A, p => __g().vilPlace('caisses', p[0], p[1], 0), p7);
+    await G(A, p => __poseOr('caisses', p[0], p[1]), p7);
     ok(
       'seule mais avec de l’or dans la caisse : la caisse paie d’abord',
       (await st(A)).caisse === c0 - 10 && (await st(A)).gold === gv,
@@ -778,7 +792,7 @@ const faux = require('./fauxnuage.js');
       return g.save.gold;
     });
     const pE = await posLibre(E, 'caisses');
-    await G(E, p => __g().vilPlace('caisses', p[0], p[1], 0), pE);
+    await G(E, p => __poseOr('caisses', p[0], p[1]), pE);
     ok('sans code, bâtir marche avec sa bourse', (await st(E)).gold === gE - 10, await st(E));
     await ctxE.setOffline(false);
     await G(E, () => __g().crewHomeBoot());
