@@ -245,7 +245,7 @@ const mdlFor = (C, B) => C.ms[Math.abs(Math.round(B.x * 7 + B.z * 13)) % C.ms.le
 // fix : le Hall (la cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison, la Taverne, le Marchand, la Mine d'étoiles et le Hall des éléments gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
 const lvOf = B => Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1)),
   kOf = B => (!CAT[B.t].up || CAT[B.t].fix ? 1 : 1 + 0.06 * (lvOf(B) - 1)),
-  rOf = B => CAT[B.t].r * kOf(B),
+  rOf = B => (RADS[B.t] ? RADS[B.t](lvOf(B)) : CAT[B.t].r * kOf(B)), // (géants) le rayon suit le modèle à son niveau : lobby/plan.js
   // les Maisons des membres du crew (B.o) ne sont pas à moi : elles ne comptent ni pour mes bonus ni pour mes récoltes
   mesB = a => (a.some(B => B.o) ? a.filter(B => !B.o) : a),
   myVil = () => mesB(VISIT.on ? VISIT.mine.vil : save.vil),

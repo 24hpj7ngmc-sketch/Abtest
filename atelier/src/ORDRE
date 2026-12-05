@@ -32,6 +32,7 @@ interface/multi.js
 interface/tactile.js
 lobby/base.js
 lobby/materiaux.js
+lobby/plan.js
 lobby/jeux.js
 lobby/terrain.js
 lobby/portails.js
@@ -68,6 +69,7 @@ lobby/atelier.js
 lobby/ciel.js
 lobby/carrieres.js
 lobby/bebes.js
+lobby/inventaire.js
 lobby/gains.js
 lobby/mini-jeu.js
 lobby/boucle.js

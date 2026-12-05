@@ -1,0 +1,10 @@
+# (géants) lobby/plan.js
+GEANT_G
+RADS
+ILR2
+PLAN
+PLANK
+VILR1
+vilR
+coeurR
+radAt
