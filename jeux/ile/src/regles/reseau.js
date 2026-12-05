@@ -55,8 +55,10 @@ function snap(s) {
     wl: s.walls.map(i => (i * 4 + s.wallSet[i]).toString(36)).join('.'),
     pi: s.pits.map(i => (i * 4 + s.pit[i]).toString(36)).join('.'),
     m: RUNK.map(k => s.m[k]),
-    pu: s.pups.map(p => [PUPK.indexOf(p.k), r1(p.x), r1(p.z), r1(p.t), p.id]),
-    bf: PUPT.map(k => r1(s.buff[k])),
+    pu: s.pups.map(p => [0, r1(p.x), r1(p.z), r1(p.t), p.id]), // les orbes d'effet (le 0 de tête : la forme d'avant, un vieux téléphone les dessine sans planter)
+    og: s.pupGot || 0, // effets : orbes ramassées dans la partie (le rattrapage d'un invité qui arrive) et qui a ramassé la dernière (« h », un identifiant, « b » + nom d'un bot)
+    op: s.pupBy || '',
+    cx: s.coreMax,
     nx: (s.next || [])
       .map(g =>
         [g.path, ELS.indexOf(g.el), g.count, g.hidden ? 1 : 0, g.boss ? g.bt || 1 : 0, KK.indexOf(g.k || 'b')].join(',')
@@ -187,14 +189,17 @@ function applySnap(s, o) {
   if (Array.isArray(o.pu))
     s.pups = o.pu
       .slice(0, 12)
-      .filter(v => Array.isArray(v) && PUPK[v[0]] && [v[1], v[2], v[3], v[4]].every(Number.isFinite))
-      .map(v => ({ k: PUPK[v[0]], x: v[1], z: v[2], t: v[3], id: v[4] }));
-  if (Array.isArray(o.bf))
-    PUPT.forEach((k, i) => {
-      const v = Math.max(0, Math.min(60, num(o.bf[i], 0)));
-      if (v > 0 && !(s.buff[k] > 0)) s.events.push({ k: 'pup', t: k, x: s.hero.x, z: s.hero.z, me: false, who: '' });
-      s.buff[k] = v;
-    });
+      .filter(v => Array.isArray(v) && [v[1], v[2], v[3], v[4]].every(Number.isFinite))
+      .map(v => ({ k: 'fx', x: v[1], z: v[2], t: v[3], id: v[4] }));
+  if (Number.isFinite(+o.cx) && o.cx > 0) s.coreMax = Math.min(999, +o.cx);
+  // effets : une orbe ramassée par un autre (le nombre grandit) = un choix de plus pour moi ; l'interface (interface/effets.js) lit s.fxNeuf
+  if (Number.isFinite(+o.og)) {
+    const og = Math.max(0, Math.min(9999, +o.og | 0));
+    if (s.ogSeen === undefined) s.fxNeuf = { n: og, rat: true, by: '' };
+    else if (og > s.ogSeen)
+      s.fxNeuf = { n: og - s.ogSeen, rat: false, by: typeof o.op === 'string' ? o.op.slice(0, 40) : '' };
+    s.ogSeen = og;
+  }
   s.storms = Array.isArray(o.sm)
     ? o.sm
         .slice(0, 4)

@@ -16,6 +16,7 @@ Le jeu est une seule page, assemblée par `build.py` à partir des fichiers ci-d
 - `regles/defenses.js` : Les défenses : points de vie, muret offert, réparation, ruines et reconstruction ; Renfort, pose libre, amélioration, spécialisation, zones d'effet, impact d'un tir.
 - `regles/armes.js` : Les armes du joueur dans la partie : l'élément de chaque arme, et les améliorations du marchand d'armes (tirs multiples, explosions, ricochets, chaînes…).
 - `regles/heros.js` : Les six héros : passif, compétence et ultime de chacun (le même kit dans tous les jeux du projet).
+- `regles/effets.js` : Les effets de la partie vus des règles (chantier « effets ») : `FX_PROPRES` (Défenses en furie, Charpentier), `fxVals` (ce que h.fx donne : une valeur par effet, avec `EFFETS.totalDe`), `fxSet` (donner à un héros ce qu'il a pris), `fxBot`, `fxCoeur` (Charpentier), `fxOnde` (onde de choc), `heroOfId`.
 - `regles/joueur.js` : Le joueur dans la partie : objectifs de vague, héros blessé ou à terre, lance-flammes, déplacement et tir (heroStep).
 - `regles/bots-chantier.js` : Les bots joueurs (mode dev, esclaves) — ce qu'ils bâtissent : avant-poste, couloirs, choix du prochain chantier.
 - `regles/bots.js` : Les bots joueurs — le chef de chantier, et ce que fait un bot à chaque instant (botTick).
@@ -35,6 +36,8 @@ Le jeu est une seule page, assemblée par `build.py` à partir des fichiers ci-d
 - `interface/ath.js` : le modèle commun de l'écran de jeu (copie de `atelier/ath/ath.js`, on ne la modifie pas ici : voir `atelier/ath/LISEZMOI.md`). Il tient mini-carte, bandeau, alertes, barre d'outils, sélecteur d'armes, joystick, vie, coin de commandes, visée et caméra au doigt.
 - `interface/marche.js` : le déplacement commun (copie de `atelier/commun/marche.js`, `MARCHE`, on ne la modifie pas ici) ; assemblé en tête du bloc `@sim` car `heroStep` s'en sert (vitesse, direction, saut, gravité, œil) ; `interface/boucle.js` lui demande le sprint et le saut auto.
 - `interface/carte-menu.js` : le menu de la grande carte, commun à tous les jeux (copie de `atelier/commun/carte-menu.js`, `CARTEMENU`, on ne la modifie pas ici) ; assemblé juste après `@ouvre`, avant `base.js` (qui lit `CARTEMENU.camera`).
+- `interface/effets.js` : EFFETS, le module commun des effets (copie de `atelier/commun/effets.js`, on ne la modifie pas ici) : catalogue, tirage des 3 cartes, file, chrono de 8 s, totaux, build. Dans `@sim` : les règles s'en servent.
+- `interface/effets-jeu.js` : l'instance `EFX` du module (branchée sur l'ATH, `fxSet` et le son), `effetsRamasse` (une orbe ramassée : mon choix, ou « X a ramassé un effet · choisis le tien »), `effetsRecu` (chez l'invité : orbes ramassées lues dans l'état de l'hôte, rattrapage), `effetsRaz`.
 - `interface/hud.js` : l'état de la partie côté page (sim, outil en main), la création de l'ATH (`ath`), ce que la partie écrit dans ses cases (bandeau, boutons, alliés), la roulette des éléments, les entrées.
 - `interface/commandes.js` : ce que la partie fait des commandes du coin : Viser (visée tenue, tir auto sur ennemi dans le viseur, coup du sniper au relâcher), Sneak, Compétence, Ultime, Renfort, bouton libre.
 - `interface/tutoriel.js` : Le tutoriel pas à pas de L'Île des Cinq : une vraie partie guidée, cœur invincible.
@@ -63,7 +66,7 @@ Le jeu est une seule page, assemblée par `build.py` à partir des fichiers ci-d
 - `affichage/armurier.js` : L'étal du marchand d'armes : à 12 m du cœur, loin des chemins et des autres étals. On s'en approche, le bouton « Armes » apparaît (interface/arsenal.js).
 - `affichage/themes.js` : Les thèmes de la campagne : un décor par type (Feu, Eau, Terre, Élec, Nature, Vent) — ciel, lumière, sol, volcans, étangs, cristaux.
 - `affichage/ambiance.js` : Autour du joueur : pollen, défenses et leurs signes, fantôme de pose, murs et fosses affichés, l'arme en main (setGun, handsTick).
-- `affichage/entites.js` : Les entités : tirs, barres de vie, ruines, bonus à ramasser, ennemis (enemyView).
+- `affichage/entites.js` : Les entités : tirs, barres de vie, ruines, orbes d'effet à ramasser, ennemis (enemyView).
 - `affichage/animations.js` : Animations des ennemis et des défenses, rayons, éclairs, orage (calculées à l'affichage : les règles n'en dépendent pas).
 - `affichage/effets.js` : Effets : gerbes, flammes, éclaboussures, canons, fumée, zones au sol, coéquipiers ; sync() aligne les vues sur l'état de la partie.
 - `affichage/vie.js` : La vie du décor et des vues, appelée à chaque image par la boucle (worldTick, skyTick, viewsTick).

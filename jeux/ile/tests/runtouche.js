@@ -77,6 +77,7 @@ const path = require('path');
           rev: 0,
           atk: 0,
           bur: false,
+          up: o.k === 'dig' ? 99 : 0, // le foreur ne s'enfouit pas (son enfouissement dépend de l'identifiant : le test ne doit pas en dépendre)
           ang: 0,
           boss: !!o.boss,
           bt: o.boss ? 1 : 0,

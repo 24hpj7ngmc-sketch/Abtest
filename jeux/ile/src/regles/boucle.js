@@ -2,9 +2,11 @@
 function step(s, dt, inp) {
   if (s.over) return;
   s.t += dt;
+  FXS = s;
   WHO = undefined;
   purseSync(s); // V3.2 : les bourses des joueurs présents
   pupStep(s, dt);
+  fxCoeur(s);
   const h0 = s.hero;
   WHO = 'h';
   if (heroLife(s, h0, dt)) heroStep(s, h0, inp, dt, true);
@@ -530,7 +532,7 @@ function step(s, dt, inp) {
           ef: ef > 1 ? 2 : ef < 1 ? 0 : 1
         }); // ef : l'élément de la balle contre celui de l'ennemi (2 efficace, 0 peu efficace), pour les chiffres à l'écran
         e.mark = BAL.markT;
-        if (b.mine) s.hero.ult = Math.min(100, s.hero.ult + BAL.ultHit * (1 + s.hero.m.uCharge));
+        if (b.mine) s.hero.ult = Math.min(100, s.hero.ult + BAL.ultHit * (1 + s.hero.m.uCharge + fvOf(s.hero).ult));
         if (b.pois) {
           e.poi = Math.max(e.poi || 0, b.pois);
           e.pk = b.pk || 1;
@@ -592,7 +594,7 @@ function step(s, dt, inp) {
       t.off -= dt;
       continue;
     }
-    t.cd -= dt * (s.buff.fren > 0 ? 2 : 1);
+    t.cd -= dt * (1 + fvOf(heroOfId(s, t.w) || s.hero).furie);
     if (t.cd > 0) continue;
     const T = TYPES[t.type],
       m = s.m,
@@ -676,7 +678,7 @@ function step(s, dt, inp) {
             ? 120 * (e.bt || 1)
             : (KINDS[e.k] || KINDS.b).g + s.m.goldKill + (e.lastH ? s.hero.m.hGold || 0 : 0)) *
             bal(s).goldK *
-            (s.buff.or > 0 ? 2 : 1)
+            (1 + fvOf(heroOfId(s, e.lw)).pieces)
         )
       );
       pupDrop(s, e);
@@ -689,6 +691,7 @@ function step(s, dt, inp) {
       if (!s.client && e.lw) {
         s.kBy = s.kBy || {}; // Squelette : tués par joueur (e.lw : « h » ou l'identifiant d'un invité), pour l'écran de fin
         s.kBy[e.lw] = (s.kBy[e.lw] || 0) + 1;
+        if (e.lastH) fxOnde(s, e.lw); // onde de choc (effet) : une onde tous les N ennemis abattus par ce joueur
       }
       if (e.bomb && !s.client) {
         s.pend.push({ x: e.x, z: e.z, r: 7, d: e.max * 0.35 });

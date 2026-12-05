@@ -27,6 +27,10 @@ function frame(now) {
   netTick(dt);
   multiEnvoi(now);
   statTick();
+  if (sim && running) {
+    if (sim.fxNeuf) effetsRecu();
+    EFX.tick(dt);
+  }
   if (sim) {
     const h = sim.hero;
     if (tuto && running && !ov()) tutoTick(h);
@@ -320,29 +324,16 @@ function frame(now) {
           ringFx(ev.x, ev.z, 3, 'elec', 0.5);
           if (!pupTold) {
             pupTold = 1;
-            toast('Un bonus est tombé : marche dessus !');
+            toast('Une orbe d\u2019effet est tombée : marche dessus !');
             toastT = 4;
           }
         } else if (ev.k === 'pup') {
-          const P = PUPS[ev.t];
-          toast((ev.who ? ev.who + ' · ' : '') + P.n + ' ! ' + P.d.charAt(0).toUpperCase() + P.d.slice(1));
-          toastT = 3.6;
           burst(ev.x, 1.6, ev.z, 'elec', 16, 1.6);
           ringFx(ev.x, ev.z, 6, 'elec', 0.6);
-          if (ev.t === 'bombe') {
-            ringFx(ev.x, ev.z, 45, 'feu', 1);
-            ringFx(0, 0, R_ISLE, 'feu', 1.4);
-            if (!calm) shake = Math.max(shake, 0.6);
-            const bf = $('boomF');
-            bf.style.transition = 'none';
-            bf.style.opacity = calm ? '.25' : '.7';
-            requestAnimationFrame(() =>
-              requestAnimationFrame(() => {
-                bf.style.transition = 'opacity .8s';
-                bf.style.opacity = '0';
-              })
-            );
-          }
+          effetsRamasse(ev.me, ev.by, ev.who); // chaque joueur choisit SON effet (interface/effets.js)
+        } else if (ev.k === 'chance') {
+          if (ev.me) toast('Seconde chance : tu te relèves !');
+          ringFx(ev.x, ev.z, 5, 'vent', 0.6);
         } else if (ev.k === 'zap') ringFx(ev.x, ev.z, 1.3, ev.el, 0.2);
         else if (ev.k === 'summon') ringFx(ev.x, ev.z, 5, ev.el, 0.5);
         else if (ev.k === 'shift') {
@@ -443,20 +434,6 @@ function frame(now) {
     }
     viewsTick(dt, now, h);
     // HUD
-    {
-      const bk = running ? PUPT.map(k => Math.ceil(sim.buff[k])).join(',') : '';
-      if (bk !== buffKey) {
-        buffKey = bk;
-        $('buffs').innerHTML = running
-          ? PUPT.filter(k => sim.buff[k] > 0)
-              .map(
-                k =>
-                  `<span style="--c:${PUPS[k].c}"><b>${PUPS[k].i}</b>${PUPS[k].n}<i>${Math.ceil(sim.buff[k])}</i></span>`
-              )
-              .join('')
-          : '';
-      }
-    }
     athEcran(now);
     if (!running || !save.dev) $('devP').hidden = true;
     if (wavePhase !== sim.phase + sim.wave) {

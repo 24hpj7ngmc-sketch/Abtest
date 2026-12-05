@@ -222,6 +222,7 @@ function netTick(dt) {
             const v = +pr.hm[i];
             o.m[k] = Number.isFinite(v) ? Math.max(-3, Math.min(k[0] === 's' && k[1] === 'p' ? 100 : 12, v)) : 0; // les cases des voies (spA1…) peuvent valoir 25 ou 15
           });
+        fxSet(o, pr.fx && typeof pr.fx === 'object' && !Array.isArray(pr.fx) ? pr.fx : null); // effets : ce que ce joueur a pris (l'hôte joue ses coups avec)
         o.vp = Number.isFinite(+pr.vp) ? Math.max(0, Math.min(100, +pr.vp)) : 100;
         o.ce = ELV.includes(pr.ce) ? pr.ce : undefined; // son élément choisi (un vieux téléphone ne l'envoie pas : sa clé)
         armPeer(o, pr, p.peer); // son arme en main, son élément, ses améliorations
@@ -299,6 +300,7 @@ function netTick(dt) {
             hl: net.hl && (Date.now() % 1e9) - net.hl[0] < 2500 ? net.hl : null, // un soin ne reste annoncé que 2,5 s
             a: net.acts.slice(),
             hm: HK.map(k => sim.m[k]),
+            fx: EFX.pris ? EFX.etat() : null, // effets : ce que j'ai pris (champ facultatif : un vieux téléphone l'ignore)
             rd: sim.phase === 'prep' && ciel.me ? ciel.rw || 0 : 0
           };
         pa.pg = PG.cur; // V3.5 : mon ping en cours (7 s), sinon null

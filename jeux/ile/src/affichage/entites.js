@@ -98,13 +98,13 @@ function orbView(p) {
   scene.add(g);
   return g;
 }
-// un bonus au sol : une pastille qui flotte et tourne, un halo, un anneau et une colonne de lumière pour le repérer de loin. Tout est partagé par type : rien à libérer.
+// une orbe d'effet au sol : une pastille qui flotte et tourne, un halo, un anneau et une colonne de lumière pour le repérer de loin. Tout est partagé par type : rien à libérer.
 const PUPV = {},
   pupColG = new THREE.CylinderGeometry(0.55, 0.55, 26, 10, 1, true),
   pupRingG = new THREE.TorusGeometry(1.25, 0.07, 6, 28);
 function pupKit(k) {
   if (PUPV[k]) return PUPV[k];
-  const P = PUPS[k],
+  const P = { c: '#ffcf5a', i: '?' }, // l'orbe d'effet : dorée, avec un « ? »
     c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d');

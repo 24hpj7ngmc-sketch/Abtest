@@ -73,6 +73,7 @@ const HDMG = { b: 4, tank: 14, dig: 7, ste: 10 },
 function hurtHero(s, h, d) {
   if (h.down > 0 || s.heroGod || h.inv > 0) return;
   d *= 1 + BAL.hDmgG * (lvl(s, s.wave) - 1);
+  d *= 1 - fvOf(h).peau; // effet Peau dure
   // V2.2, les voies qui protègent : Mage de bataille (spB2), un Roc Gardien tout près, puis le bouclier d'eau de la Soigneuse
   if (h.el === 'feu' && h.m.voB && h.m.spB2) d *= 1 - BAL.auraK;
   if (gardNear(s, h)) d *= 1 - BAL.gardK;
@@ -83,10 +84,15 @@ function hurtHero(s, h, d) {
     if (d <= 0) return;
   }
   h.hp -= d;
-  h.ult = Math.min(100, h.ult + d * BAL.ultHurt * (1 + h.m.uCharge));
+  h.ult = Math.min(100, h.ult + d * BAL.ultHurt * (1 + h.m.uCharge + fvOf(h).ult));
   h.hurtT = 0;
   if (h === s.hero) s.events.push({ k: 'ouch' });
-  if (h.hp <= 0) {
+  if (h.hp <= 0 && fvOf(h).chance && !h.fxCh) {
+    h.fxCh = 1; // effet Seconde chance : une seule fois, relevé à mi-vie
+    h.hp = h.maxHp * 0.5;
+    h.inv = 1.5;
+    s.events.push({ k: 'chance', x: h.x, z: h.z, me: h === s.hero });
+  } else if (h.hp <= 0) {
     h.hp = 0;
     h.down = BAL.respawn;
     h.rev = 0;
@@ -146,10 +152,11 @@ function heroLife(s, h, dt) {
   }
   h.hurtT += dt;
   if (h.inv > 0) h.inv -= dt;
-  if (s.phase === 'wave') h.ult = Math.min(100, h.ult + BAL.ultTick * (1 + h.m.uCharge) * dt);
+  if (s.phase === 'wave') h.ult = Math.min(100, h.ult + BAL.ultTick * (1 + h.m.uCharge + fvOf(h).ult) * dt);
   const fast = h.el === 'eau';
   if (h.hurtT > (fast ? BAL.ondWait : BAL.regenWait) && h.hp < h.maxHp)
     h.hp = Math.min(h.maxHp, h.hp + (fast ? BAL.ondRegen + h.m.pA : BAL.regen) * dt);
+  if (fvOf(h).regen > 0 && h.hp < h.maxHp) h.hp = Math.min(h.maxHp, h.hp + fvOf(h).regen * dt); // effet Régénération
   return true;
 }
 // un héros : déplacement (seulement le sien) puis tir. Les coéquipiers arrivent déjà placés par le réseau.
@@ -193,7 +200,7 @@ function flameShot(s, h, d, ey) {
       if ((el === 'vent' || elOf(h) === 'vent') && liftable(e))
         lift(e, BAL.ventLift * 0.5 + (el === 'vent' ? m.eLift || 0 : 0));
     }
-  if (n && h === s.hero) h.ult = Math.min(100, h.ult + BAL.ultHit * 0.35 * (1 + m.uCharge));
+  if (n && h === s.hero) h.ult = Math.min(100, h.ult + BAL.ultHit * 0.35 * (1 + m.uCharge + fvOf(h).ult));
   s.events.push({ k: 'flame', x: h.x, y: ey, z: h.z, dx: d[0], dy: d[1], dz: d[2], r: R, m: h === s.hero, n, el });
 }
 // plombs : pleins jusqu'à 6 m, puis de moins en moins, jusqu'à 30 % en bout de portée (comme dans Dernier Toit)
@@ -205,6 +212,7 @@ const fallK = b => {
 };
 function heroStep(s, h, inp, dt, move) {
   const m = h.m,
+    FV = fvOf(h),
     fx = -Math.sin(h.yaw),
     fz = -Math.cos(h.yaw);
   if (move) {
@@ -218,7 +226,7 @@ function heroStep(s, h, inp, dt, move) {
           sprint: h.sprint,
           accroupi: !!inp.sneak,
           vol: !!inp.fly,
-          bonus: m,
+          bonus: fvOf(h).vit ? { hSpd: m.hSpd + fvOf(h).vit, hSprint: m.hSprint } : m,
           multSprint: h.el === 'elec' ? BAL.voltSprint : 1
         })
       ),
@@ -268,7 +276,7 @@ function heroStep(s, h, inp, dt, move) {
     h.eye = MARCHE.oeil(h.eye, !!inp.sneak, dt);
   }
   h.cd -= dt;
-  h.ab = Math.max(0, h.ab - dt);
+  h.ab = Math.max(0, h.ab - dt * (1 + FV.compV));
   if (h.shT > 0 && (h.shT -= dt) <= 0) h.shd = 0; // le bouclier d'eau s'efface
   // vitesse mesurée (aussi pour un coéquipier, dont on ne reçoit que la position), temps depuis le dernier tir, durée du tir continu
   const mvd =
@@ -286,7 +294,7 @@ function heroStep(s, h, inp, dt, move) {
           : 1, // Zéphyr Mitrailleur : plus vite en courant, et de plus en plus vite en tirant (spB2)
       chg = h.el === 'vent' && m.voA && m.spA2 && h.lsT >= BAL.chargeT; // Zéphyr Sniper : après une pause, le tir est chargé
     h.lsT = 0;
-    h.cd = Math.max(h.cd, -dt) + (0.26 * (1 - m.hCd)) / (1 + ARMK.cad * armL(h, 'cad')) / mit; // cadence : le profil de l'arme et du lobby, puis le marchand d'armes ; le reste de l'image est gardé
+    h.cd = Math.max(h.cd, -dt) + (0.26 * (1 - m.hCd)) / (1 + ARMK.cad * armL(h, 'cad') + FV.cadence) / mit; // cadence : le profil de l'arme et du lobby, puis le marchand d'armes ; le reste de l'image est gardé
     const cp = Math.cos(h.pitch),
       sy = Math.sin(h.pitch);
     let d = [fx * cp, sy, fz * cp],
@@ -314,7 +322,7 @@ function heroStep(s, h, inp, dt, move) {
     if (be && !h.bot && bl * bl - bt * bt < rOf(be) ** 2) d = [fx * cp, sy, fz * cp];
     if (m.hFlame > 0) flameShot(s, h, d, ey);
     else {
-      const ML = armL(h, 'multi'),
+      const ML = armL(h, 'multi') + FV.multi,
         NP = m.hPel > 0 ? Math.round(m.hPel) + ARMK.pelL * ML : 1,
         NF = m.hPel > 0 ? 0 : ML, // tirs multiples : des balles en plus, en éventail de part et d'autre (le fusil à pompe gagne des plombs)
         el = h.wEl || elOf(h),
@@ -360,12 +368,12 @@ function heroStep(s, h, inp, dt, move) {
           q: pn > 0 ? 1 : 0,
           el,
           dmg: BAL.gun * (1 + m.hDmg) * (pn >= NP ? ARMK.multiK : 1) * predOf(h) * (chg ? BAL.chargeK : 1), // prédilection : arme de l'élément du héros, +10 % ; tir chargé du Sniper
-          left: 1 + m.hPierce + (has('vent') ? 1 + (we === 'vent' ? m.ePierce || 0 : 0) : 0), // Vent : la balle traverse un ennemi de plus (et ePierce)
+          left: 1 + m.hPierce + FV.perfo + (has('vent') ? 1 + (we === 'vent' ? m.ePierce || 0 : 0) : 0), // Vent : la balle traverse un ennemi de plus (et ePierce)
           lift: has('vent') ? BAL.ventLift + (we === 'vent' ? m.eLift || 0 : 0) : 0, // Vent : soulève les petits ennemis touchés
           ox: h.x,
           oz: h.z,
           zf: h.el === 'vent' ? BAL.zephK + (h.m.pA || 0) : 0, // Zéphyr : plus de dégâts au-delà de BAL.zephFar m (passif)
-          cr: BAL.crit + m.hCrit,
+          cr: BAL.crit + m.hCrit + FV.oeil,
           ck: BAL.critK + m.hCritD,
           mk: m.hMark,
           hit: [],
@@ -393,6 +401,10 @@ function heroStep(s, h, inp, dt, move) {
           bb: m.hBoss
         };
         const sb = armShot(h, sh, pn > 0);
+        if (pn === 0) {
+          sb.rc = (sb.rc || 0) + FV.rico; // effets : ricochet et balles explosives = les mécaniques du marchand d'armes (armHit)
+          sb.xp = (sb.xp || 0) + FV.explo;
+        }
         sb.w = ownerOf(s, h);
         s.shots.push(sb);
       }
