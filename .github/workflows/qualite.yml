@@ -59,6 +59,7 @@ jobs:
           sudo mkdir -p /opt/npm-tools && sudo chown "$USER" /opt/npm-tools
           cd /opt/npm-tools && npm init -y >/dev/null && npm install esbuild@0.28.2 playwright@1.63.0
           npx playwright install --with-deps chromium
+          sudo mkdir -p /home/claude/captures-multi /home/claude/captures-combat && sudo chown -R "$USER" /home/claude   # quelques tests y écrivent leurs captures
       - name: Séries
         run: python3 qualite/tests.py ${{ github.event.inputs.mode || 'rapide' }} ile jeux commun
       - name: Bilan

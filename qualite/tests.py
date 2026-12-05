@@ -98,7 +98,7 @@ def serie(partie, cmd, cwd, journal, syntaxe=False):
 def seul(partie, cwd, test, journal=None, env=None):
     """un test lancé seul : (vert, ligne)"""
     t0 = time.time()
-    j = journal or ('seul-%s-%s.log' % (partie, test))
+    j = journal or ('seul-%s-%s.log' % (partie, os.path.basename(test).replace('.js', '')))
     e = dict(E, **(env or {}))
     with open(os.path.join(T, j), 'w') as f:
         p = subprocess.run('node ' + test, shell=True, cwd=os.path.join(R, cwd), env=e, stdout=f, stderr=subprocess.STDOUT)
