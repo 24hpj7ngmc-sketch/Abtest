@@ -1,0 +1,10 @@
+# (géants) lobby/terrain.js, portails.js : l île
+ILR2
+VN
+VH
+VC
+NV
+VW
+terrMigre
+coeurR
+getTIDX:()=>TIDX

@@ -73,7 +73,7 @@ function pnjPoste(B, i, n) {
 }
 function pnjRonde(i) {
   const W = [],
-    R = Math.min(RI - 12, 46 + (i % 2) * 7);
+    R = Math.min(RI - 12, 0.6 * vilR(save.evo) + (i % 2) * 7); // (géants) la ronde suit la taille du village
   for (let k = 0; k < 12; k++) {
     const a = ((k + i * 0.5) / 12) * 6.2832;
     let x = Math.sin(a) * R,

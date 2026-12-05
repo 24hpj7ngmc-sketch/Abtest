@@ -127,13 +127,12 @@ for (const G of LGAMES) {
 // change le rayon de l'île : bord, parvis, maillage, roche du dessous, eau et portails suivent
 // la montagne : un seul grand massif en terrasses, dont le sommet reste plat. Elle s'efface vers le bord de l'île et devant les portails.
 // ================= LE TERRAFORMAGE =================
-// Le cœur de l'île (rayon ~74 m) porte le village : Grand-Place du Hall au centre, deux anneaux de parcelles, portails au nord.
-// Autour, la « couronne sauvage » (TERRA[1], les Prairies). Elle s'élargit et prend de la hauteur quand l'île grandit.
+// Le cœur de l'île porte le village : Grand-Place du Hall au centre, portails au nord. Il est plat jusqu'à coeurR(évolution) (lobby/plan.js : le rayon du village + 15 m, 136 m à l'évolution 1, 210 m à la 6).
+// Autour, la « couronne sauvage » (TERRA[1], les Prairies) : entre le cœur et le bord, avec la montagne, le massif, les rivières, le lac et la grotte. Elle s'élargit et prend de la hauteur quand l'île grandit.
 // MH0 = relief brut de l'évolution ; MH = relief après aménagement (terrasses sous les bâtiments et les parcelles, routes nivelées).
 // Angles : a = atan2(x, −z), 0 au nord (portails), π au sud. q = position dans la couronne (0 au bord du cœur, 1 au bord de l'île).
 const MH0 = new Float32Array(NV),
   TW = new Float32Array(NV),
-  CORE = 74,
   MASS = { x: 0, z: 60, r: 30, h: 0, riv: [], cave: [0, 60, 30] };
 let VILOK = false,
   TERQ = 0;
@@ -163,13 +162,13 @@ const tnz = (x, z, f, s) => vn(x * f + s, z * f + s * 1.7),
 const TERRA = [
   null,
   // 1 · CÉLESTE — les Prairies : collines douces, mont sacré en terrasses au sud, lac au sud-est, colline à l'ouest
-  (R, A, bw) => {
-    const H = Math.min(64, 12 + 0.42 * bw) * A,
+  (R, A, bw, CORE) => {
+    const H = Math.min(64, 12 + 0.5 * bw) * A,
       rs = CORE + 0.5 * bw,
-      LK = tpol(2.25, CORE + 0.42 * bw),
-      lR = 10 + 0.2 * bw,
+      LK = tpol(2.25, CORE + 0.5 * bw),
+      lR = 8 + 0.18 * bw,
       WH = tpol(-1.75, CORE + 0.5 * bw),
-      wR = 0.42 * bw + 6,
+      wR = 0.38 * bw + 4,
       d = tdir(0, rs, LK[0], LK[1]);
     Object.assign(MASS, {
       x: 0,
@@ -184,9 +183,8 @@ const TERRA = [
       cave: [0, rs, 0.5 * bw + 4]
     });
     return (x, z, r, a, q) => {
-      const w = sst(CORE - 2, CORE + 22, r);
+      const w = sst(CORE, CORE + 22, r); // à plat (0) dans tout le cœur : rien de sauvage dans le village
       let h =
-        2.5 * sst(60, 0, r) +
         Math.max(-0.25, 7 * A * (tfbm(x, z, 0.02, 3) - 0.4)) * w +
         9 * A * Math.pow(trdg(x, z, 0.012, 9), 2) * sst(0.1, 0.5, q) * sst(0.5, 1.2, tad(a, Math.PI));
       const m = sst(1.25, 0.3, tad(a, Math.PI)),
@@ -204,11 +202,12 @@ const TERRA = [
 function terraBase() {
   const R = RI,
     A = 0.7 + 0.3 * Math.min(1, MHc / 30),
+    CORE = coeurR(save.evo || 1),
     bw = Math.max(20, R - 8 - CORE);
   MASS.riv = [];
   MASS.h = 0;
   MASS.s0 = 0;
-  const F = window.__flat ? null : TERRA[1](R, A, bw);
+  const F = window.__flat ? null : TERRA[1](R, A, bw, CORE);
   for (let i = 0; i < NV; i++) {
     const x = -VH + (i % VW) * VC,
       z = -VH + Math.floor(i / VW) * VC,
