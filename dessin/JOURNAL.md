@@ -3,6 +3,22 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-05 — « J » : la fiche F44RCS devient un modèle 3D (le Claude de Frédéric)
+- **Pour le dessinateur** : la première fiche envoyée depuis la 2D (« Faire en 3D… ») est faite. **J** est une tête de lapin qui flotte et se balance doucement. Elle a deux longues oreilles qui bougent un peu : celle de droite monte puis retombe, celle de gauche part de côté et pend, comme sur le dessin. Elle a aussi un masque blanc en pointe avec deux yeux ovales et le trait entre eux, deux grosses joues, trois moustaches de chaque côté et deux grandes dents.
+  - Le visage est symétrique (le dessin est un peu de trois quarts).
+  - Le dessin n'a pas de couleurs : la fourrure caramel clair, le blanc et le rose dans les oreilles sont des choix de Claude, à changer si tu veux.
+  - Rendu cel shading, comme les requins et le dragon.
+- Demandé par Frédéric : la fiche F44RCS (nom J, Créatures, Île céleste), envoyée par le partage du téléphone.
+- **Fichiers** :
+  - `modeles/lobby/creature-j.js` (nouveau, `creature.j`) : `fiche = 'F44RCS'`, `origine = { de: 'app', dessin: 'divers/fiche-F44RCS-j.png' }`, `categorie = 'Créatures'` ;
+  - `images/divers/fiche-F44RCS-j.png` (le dessin) ;
+  - `vignettes/index/creature.j.jpg`.
+- 8 098 triangles, 3 pièces (la tête et deux oreilles). Environ 2,5 m d'envergure avec les moustaches, de 0,34 à 2,2 m du sol. Pas de collisions : c'est une proposition, pas une entité du jeu.
+- Vérifié :
+  - les captures (face, trois quarts, profil, dos) ont été regardées ;
+  - la fiche F44RCS en attente sur un téléphone est remplacée par le modèle à l'ouverture (`atelier.fichesfaites` : F44RCS → `index.html|creature.j`) ;
+  - le test des modèles (`SEUL=modeles`) : 467 OK, 0 raté.
+
 ## 2026-12-05 — Étape 11 : du dessin à la 3D (le Claude de Frédéric)
 - **Pour le dessinateur** : dans la 2D, le ⋯ d'un dessin a maintenant **« Faire en 3D… »**.
   - Il prépare une fiche pour ton Claude : le nom, la catégorie de la 3D, l'île ou le projet.
