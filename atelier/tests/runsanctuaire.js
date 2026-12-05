@@ -457,8 +457,8 @@ const path = require('path');
     for (const v of document.querySelectorAll('.veil')) v.hidden = true;
     const B = s.vil.find(B => B.t === 'sanct'),
       d = Math.hypot(B.x, B.z) || 1,
-      x = B.x - (B.x / d) * 13,
-      z = B.z - (B.z / d) * 13;
+      x = B.x - (B.x / d) * (g.rOf(B) + 30), // (géants) le Sanctuaire fait ≈ 40 m : on se tient à 30 m de son bord (l’étiquette est tout en haut de l’arche), comme avant à 13 m de son centre
+      z = B.z - (B.z / d) * (g.rOf(B) + 30);
     clearInterval(window.__hold);
     window.__hold = setInterval(() => {
       g.LB.x = x;
@@ -466,7 +466,7 @@ const path = require('path');
       g.LB.y = g.hAt(x, z);
       g.LB.vy = 0;
       g.LB.yaw = Math.atan2(x - B.x, z - B.z);
-      g.LB.pitch = 0.3;
+      g.LB.pitch = 0.6;
     }, 8);
   });
   await p.waitForTimeout(900);
