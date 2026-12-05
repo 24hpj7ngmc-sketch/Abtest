@@ -6,12 +6,14 @@
 # L'ordre compte : un fichier peut se servir de ce qui est déclaré au-dessus de lui dès son chargement.
 @sim
 interface/marche.js
+interface/effets.js
 regles/tables.js
 regles/carte.js
 regles/terrassement.js
 regles/ennemis.js
 regles/defenses.js
 regles/heros.js
+regles/effets.js
 regles/joueur.js
 regles/armes.js
 regles/bots-chantier.js
@@ -44,6 +46,7 @@ affichage/animations.js
 affichage/effets.js
 affichage/vie.js
 interface/hud.js
+interface/effets-jeu.js
 interface/commandes.js
 interface/tutoriel.js
 interface/stats.js

@@ -127,7 +127,8 @@ function statFin(moi, humains) {
     duree: moi.duree,
     'vagues tenues': moi.passees + ' / ' + sim.maxW,
     'défenses posées': pm[2] === undefined ? '—' : pm[2],
-    'pièces dépensées': pm[1] === undefined ? '—' : pm[1]
+    'pièces dépensées': pm[1] === undefined ? '—' : pm[1],
+    effets: EFX.pris // (effets) mon nombre pour le tableau à plusieurs ; le détail de mon build est dans stats.effets (partie.js)
   };
   return {
     st,
@@ -142,7 +143,7 @@ function statFin(moi, humains) {
 }
 // ce que je publie pour les autres en fin de partie (champ facultatif `fs` de ma présence : un vieux téléphone l'ignore)
 function statEnvoi(st, par) {
-  const fs = { mo: st.morts, du: st.duree, vg: parseInt(st['vagues tenues'], 10) || 0 };
+  const fs = { mo: st.morts, du: st.duree, vg: parseInt(st['vagues tenues'], 10) || 0, ef: EFX.pris };
   if (net.host && par) {
     fs.par = {};
     let n = 0;
@@ -171,10 +172,12 @@ function statJoueurs(fin) {
     if (f) {
       const mo = fsN(f.mo, 999),
         du = fsN(f.du, 99999),
-        vg = fsN(f.vg, 99);
+        vg = fsN(f.vg, 99),
+        ef = fsN(f.ef, 999);
       if (mo !== undefined) o.stats.morts = mo;
       if (du !== undefined) o.stats.duree = du;
       if (vg !== undefined) o.stats['vagues tenues'] = vg + ' / ' + sim.maxW;
+      if (ef !== undefined) o.stats.effets = ef;
     }
     if (q && f) {
       if (q[0] !== undefined) o.stats.tues = q[0];

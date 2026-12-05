@@ -39,6 +39,7 @@ function drawOpt(force) {
       save.snd,
       save.aj,
       save.cam,
+      ileOng === 'zone' ? EFX.pris : '',
       ileOng === 'zone' ? [sim.autoNew, na, sim.towers.length].join('/') : '',
       J.map(q => q.nom + q.couleur).join()
     ].join();
@@ -109,7 +110,8 @@ function drawOpt(force) {
               }
             ]
           },
-          !nm && { note: 'Rien à régler dans ce mode.' }
+          !nm && { note: 'Rien à régler dans ce mode.' },
+          { effets: EFX.page('vague ' + sim.wave) }
         ]
       },
       {

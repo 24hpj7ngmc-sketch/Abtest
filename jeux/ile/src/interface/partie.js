@@ -75,6 +75,7 @@ function begin(el, mode) {
     botSync();
   }
   clearViews();
+  effetsRaz(); // effets : plus rien d'une partie à l'autre
   FIN.fermer(); // Squelette : l'écran de fin commun (une partie qui recommence le ferme)
   finStop();
   statReset();
@@ -205,7 +206,7 @@ function finish() {
           unite: 'vague'
         }
       : null,
-    stats: { communes: f.communes, jeu: f.jeu },
+    stats: { communes: f.communes, jeu: f.jeu, effets: EFX.stats() },
     joueurs: humains > 1 ? statJoueurs(f) : null,
     boutons: HORS_LOBBY
       ? [{ id: 'rejouer', texte: 'Rejouer', principal: true, fait: () => begin(save.last || tHero) }]

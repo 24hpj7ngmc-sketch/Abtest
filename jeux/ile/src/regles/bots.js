@@ -173,7 +173,7 @@ function botThink(s, o, dt) {
     } else if (ob.car === B.key) goal = [0, 0, 5, 1];
     else if (!ob.car && first(ob.x, ob.z)) goal = [ob.x, ob.z, 0.8, 1];
   }
-  // 2 bis) un bonus traîne au sol : il le laisse d'abord au joueur, puis va le chercher s'il est le mieux placé (un bonus profite à toute l'équipe)
+  // 2 bis) une orbe d'effet traîne au sol : il la laisse d'abord au joueur, puis va la chercher s'il est le mieux placé (une orbe ramassée donne un effet à chaque joueur)
   if (!goal && !low && s.pups.length) {
     let bp = null,
       bd = 60;
@@ -189,7 +189,7 @@ function botThink(s, o, dt) {
       goal = [bp.x, bp.z, 1, 1];
       if (!B.toldP) {
         B.toldP = 1;
-        botSay(s, o, 'je ramasse le bonus : il profite à tous les coéquipiers');
+        botSay(s, o, 'je ramasse l\u2019orbe : chacun de vous aura un effet');
       }
     }
   }

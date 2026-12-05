@@ -57,85 +57,33 @@ function sees(type, e, d2) {
   if (e.k === 'ste' && !(e.rev > 0) && d2 > 49) return false;
   return true;
 }
-// LES BONUS À RAMASSER (les « power-ups » d'un mode zombie) : un ennemi abattu sur l'île laisse parfois tomber un bonus, un boss toujours.
-// Le premier héros qui marche dessus le déclenche pour toute l'équipe. t = durée de l'effet en secondes (0 : effet immédiat).
-const PUPS = {
-  or: { n: 'Pièces doubles', d: 'les pièces des ennemis comptent double', t: 30, w: 3, i: '×2', c: '#ffcf5a' },
-  fatal: { n: 'Coup fatal', d: "tes tirs et tes pouvoirs abattent d'un coup", t: 15, w: 3, i: '☠', c: '#ff7a6b' },
-  fren: { n: 'Frénésie', d: 'les défenses tirent deux fois plus vite', t: 20, w: 3, i: '»', c: '#7ff3ff' },
-  bombe: { n: 'Bombe', d: 'tous les ennemis présents sont balayés', t: 0, w: 2, i: '✹', c: '#ff9d3c' },
-  plein: { n: 'Plein pouvoir', d: 'vie, compétence et ultime rechargés', t: 0, w: 2, i: '✚', c: '#7ddc8a' },
-  charp: {
-    n: 'Charpentier',
-    d: 'le cœur est réparé, les défenses en panne repartent',
-    t: 0,
-    w: 1.5,
-    i: '⚒',
-    c: '#c9a877'
-  }
-};
-const PUPK = Object.keys(PUPS),
-  PUPT = PUPK.filter(k => PUPS[k].t > 0);
-let FATAL = false; // FATAL : « Coup fatal » en cours, lu par hurtE et remis à jour à chaque pas
+// LES ORBES D'EFFET (chantier « effets ») : un ennemi abattu sur l'île laisse parfois une orbe dorée « ? », un boss toujours. La première personne qui marche dessus (un joueur, ou un bot allié)
+// l'ouvre pour toute l'équipe : chaque joueur humain choisit alors SON effet (interface/effets.js, regles/effets.js). Rythme : 2 à 3 orbes par vague pour l'équipe (BAL.orbQ), plus avec « Chanceux ».
+// La chance monte à chaque ennemi abattu sans orbe : (orbes dues − déjà tombées) / (ennemis qui restent + 1), donc la dernière victime en lâche une si la vague en doit encore.
 function pupDrop(s, e) {
-  if (s.client || e.sea || e.nd) return;
+  if (s.client || s.cNoT || e.sea || e.nd) return;
   const i = cellOf(e.x, e.z),
     r = Math.hypot(e.x, e.z);
   if (!WALK[i] || s.pit[i] || s.wallSet[i] || s.tmpSet[i] || r > R_ISLE - 8 || r < 7) return;
   if (!e.boss) {
-    if (s.pupN >= BAL.pupMax || s.rng() >= BAL.pupP) return;
+    if (s.orbBase === undefined) s.orbBase = BAL.orbQ[0];
+    let due = s.orbBase * (1 + fxTeam(s, 'chanceux')) - s.pupN,
+      rest = s.queue.length;
+    if (due <= 0) return;
+    for (const o of s.enemies) if (o.hp > 0) rest++;
+    if (s.rng() >= due / (rest + 1)) return;
     s.pupN++;
   }
-  const ok = PUPK.filter(k => k !== s.pupLast && (k !== 'charp' || s.core < s.coreMax));
-  let tot = 0;
-  for (const k of ok) tot += PUPS[k].w;
-  let v = s.rng() * tot,
-    k = ok[0];
-  for (const q of ok) {
-    v -= PUPS[q].w;
-    if (v <= 0) {
-      k = q;
-      break;
-    }
-  }
-  s.pupLast = k;
-  s.pups.push({ id: s.nid++, k, x: e.x, z: e.z, t: BAL.pupLife });
-  s.events.push({ k: 'pupdrop', x: e.x, z: e.z, t: k });
+  s.pups.push({ id: s.nid++, k: 'fx', x: e.x, z: e.z, t: BAL.pupLife });
+  s.events.push({ k: 'pupdrop', x: e.x, z: e.z, t: 'fx' });
 }
 function pupTake(s, p, h) {
-  const P = PUPS[p.k],
-    hs = [s.hero];
-  for (const k in s.others) hs.push(s.others[k]);
   s.pupGot = (s.pupGot || 0) + 1;
-  if (P.t) s.buff[p.k] = P.t;
-  else if (p.k === 'bombe') {
-    for (const e of s.enemies) {
-      if (e.hp <= 0) continue;
-      e.lastH = true;
-      e.lw = ownerOf(s, h);
-      e.nd = 1;
-      if (e.boss) e.hp = Math.max(1, e.hp - e.max * BAL.pupBoss);
-      else e.hp = 0;
-    }
-  } else if (p.k === 'plein') {
-    for (const o of hs) {
-      if (o.down > 0) {
-        o.down = 0;
-        o.rev = 0;
-      }
-      o.hp = o.maxHp;
-      o.ab = 0;
-      o.ult = 100;
-    }
-  } else if (p.k === 'charp') {
-    s.core = Math.min(s.coreMax, s.core + BAL.pupCore);
-    for (const t of s.towers) t.off = 0;
-  }
-  s.events.push({ k: 'pup', t: p.k, x: p.x, z: p.z, me: h === s.hero, who: h.bot ? EL[h.el].hero : '' });
+  s.pupBy = h.bot ? 'b' + EL[h.el].hero : ownerOf(s, h) || 'h';
+  if (h.bot) fxBot(s, h);
+  s.events.push({ k: 'pup', t: 'fx', x: p.x, z: p.z, me: h === s.hero, by: s.pupBy, who: h.bot ? EL[h.el].hero : '' });
 }
 function pupStep(s, dt) {
-  for (const k of PUPT) if (s.buff[k] > 0) s.buff[k] = Math.max(0, s.buff[k] - dt);
-  FATAL = s.buff.fatal > 0;
   if (s.client) return;
   const hs = [s.hero];
   for (const k in s.others) hs.push(s.others[k]);
@@ -150,14 +98,23 @@ function pupStep(s, dt) {
       }
   }
   s.pups = s.pups.filter(p => p.t > 0);
-  FATAL = s.buff.fatal > 0;
 }
 function hurtE(e, d, pierce, hero) {
-  if (hero && FATAL) {
-    if (e.boss) d *= 3;
-    else {
-      d = e.hp + 1;
-      pierce = true;
+  if (hero && WHO && FXS) {
+    // les effets du joueur qui frappe : dégâts, coup de grâce, vampire (le soin va au héros de CE téléphone)
+    const H = heroOfId(FXS, WHO),
+      V = fvOf(H);
+    if (H && V !== FV0) {
+      d *= 1 + V.degats;
+      if (V.grace > 0 && e.hp <= e.max * V.grace) {
+        if (e.boss) d *= 2;
+        else {
+          d = e.hp + 1;
+          pierce = true;
+        }
+      }
+      if (V.vamp > 0 && H === FXS.hero && !(H.down > 0) && e.hp > 0)
+        H.hp = Math.min(H.maxHp, H.hp + Math.min(d, e.hp) * V.vamp);
     }
   }
   if (!hero && e.mark > 0) d *= 1 + BAL.markK + (e.mk || 0);
@@ -178,7 +135,7 @@ function genWave(s, n) {
     B = bal(s),
     L = lvl(s, n),
     L0 = n > 1 ? lvl(s, n - 1) : 0,
-    total = Math.round(B.cnt0 + B.cntG * L);
+    total = Math.round((B.cnt0 + B.cntG * L) * (1 + B.fxCnt * Math.max(0, n - B.fxW)));
   const pool = KK.filter(k => k !== 'b' && L >= KUNLOCK[k]);
   let fresh = pool.find(k => KUNLOCK[k] > L0);
   const kind = () => {
@@ -292,8 +249,7 @@ function newSim(heroEl, rng, mods, mode) {
       players: 1,
       pups: [],
       pupN: 0,
-      pupLast: '',
-      buff: { or: 0, fatal: 0, fren: 0 },
+      orbBase: undefined,
       obj: null,
       pend: [],
       tmp: [],
@@ -342,6 +298,7 @@ function startWave(s) {
   s.phase = 'wave';
   s.horns = [];
   s.pupN = 0;
+  s.orbBase = BAL.orbQ[0] + (s.rng() < 0.5 ? 1 : 0); // 2 ou 3 orbes dues pour l'équipe cette vague
   const B = bal(s),
     n = s.wave,
     gap = Math.max(0.4, B.gap - B.gapG * lvl(s, n)) * VAGUES.flow, // une seule file pour toute l'île : la vague s'étale (avant, trois chemins lâchaient chacun ses meutes)

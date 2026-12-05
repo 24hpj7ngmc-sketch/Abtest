@@ -76,7 +76,7 @@ const ath = ATH.creer($('stage'), {
 });
 $('stage').insertBefore(ath.racine, $('hud')); // sous les panneaux du jeu (la roulette des éléments passe par-dessus)
 ath.zones.panneaux.append($('wave'), $('cDown'));
-ath.zones.gauche.append($('buffs'), $('tutoB'));
+ath.zones.gauche.append($('tutoB'));
 ath.outils(Object.keys(TOOLS).map(k => ({ id: k, nom: TOOLS[k], icone: iconeOutil(k) })));
 // Changer d'arme en partie : le profil et l'arbre de l'ancienne arme sortent des réglages du héros, ceux de la nouvelle y entrent. Les armes proposées sont celles choisies au début.
 function gameWeap(w) {
