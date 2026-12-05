@@ -1476,7 +1476,9 @@ module.exports = async function testOutils(chromium, args, note) {
           types: [...new Set(C.etats.map(e => e.type))],
           choix: C.choix.slice(),
           places: C.choix.map(i => (C.etats[i] ? C.etats[i].type + ':' + (C.etats[i].k || '') : '')),
-          puces: [...document.querySelectorAll('#cpchoix .place button:first-child span')].map(b => b.textContent)
+          puces: [...document.querySelectorAll('#cpchoix .place button:first-child span')].map(b => b.textContent),
+          // l'origine de chaque étape : une icône au trait (étape 10), plus d'émoji
+          icones: [...document.querySelectorAll('#cpchoix .place button:first-child span svg.qui')].map(s => s.dataset.ico)
         };
       });
       verifie(
@@ -1487,7 +1489,7 @@ module.exports = async function testOutils(chromium, args, note) {
       verifie(
         'comparer, la famille du dragon : Avant son dessin, Pendant la tête 1, Après la tête 2',
         cp.places.join() === 'dessin:,maintenant:dragon.feu,maintenant:dragon.feu.v2' &&
-          cp.puces.join() === '✍️ Ton dessin,🤖 Tête 1,🤖 Tête 2',
+          cp.puces.join() === 'Ton dessin,Tête 1,Tête 2' && cp.icones.join() === 'main,etincelle,etincelle',
         JSON.stringify(cp)
       );
       await p.screenshot({ path: path.join(captures, 'outils-comparer.png') });

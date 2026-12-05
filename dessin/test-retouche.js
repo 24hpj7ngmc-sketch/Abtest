@@ -99,7 +99,7 @@ module.exports = async function testRetouche(chromium, args, note) {
     await entrerParPlus();
     let e = await et();
     v('« Retoucher ce modèle » ouvre le mode Retoucher', e.on && (await p.evaluate(() => document.body.classList.contains('retouche'))));
-    v('ses barres remplacent celles de la visionneuse', await p.evaluate(() => getComputedStyle(document.querySelector('#edhaut')).display === 'flex' && getComputedStyle(document.querySelector('#ahaut')).display === 'none' && getComputedStyle(document.querySelector('#bas')).display === 'none' && getComputedStyle(document.querySelector('#p3')).display === 'none'));
+    v('ses barres remplacent celles de la visionneuse', await p.evaluate(() => getComputedStyle(document.querySelector('#edhaut')).display === 'grid' /* étape 10 : une grille (titre, puis l'interrupteur dessous) */ && getComputedStyle(document.querySelector('#ahaut')).display === 'none' && getComputedStyle(document.querySelector('#bas')).display === 'none' && getComputedStyle(document.querySelector('#p3')).display === 'none'));
     const ck = await p.evaluate(() => window.VIS.retouche.verifCuisson());
     v('la cuisson recopiée donne exactement K.bake (Roc)', ck.ok, JSON.stringify(ck));
     const vis = await p.evaluate(() => window.VIS.retouche.visibles());

@@ -3,6 +3,31 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-05 — Étape 10 : la même finition partout (le Claude de Frédéric)
+- **Pour le dessinateur** : Retoucher, Comparer, Scène et l'éditeur de dessin ont maintenant le même look que les pages 3D et 2D. **Aucun outil ne change**, seulement leur apparence :
+  - en haut, « ‹ Terminé » en bleu (à la place du « ✓ Fini » jaune), puis le nom ;
+  - les interrupteurs Pièces | Points, Côte à côte | Rideau | Un par un et Outil | Couleur | Calques ont le style de « Catégories | Projets » ;
+  - l'outil choisi est en bleu, plus en jaune ;
+  - les menus ⋯ ont le style de « Nouveau modèle » ;
+  - il n'y a plus d'émoji : ✍ 🤖 🛠 🎮 🎬 📷 📂 🏷 📤 🗑 sont remplacés par des icônes au trait ;
+  - dans un dessin, en thème sombre, les gris et la police sont ceux de l'Atelier.
+- Demandé par Frédéric (croquis du 05/12, validés, faits avec son pote).
+- **Code** :
+  - `src/page.html` : les barres du haut des trois modes (`.mterm`, `.mtitre`, l'icône ⋯) ;
+  - `src/style.css` : le bloc « étape 10 » à la fin (grille de la barre du haut, interrupteurs, barre du bas, puces de la scène, choix et étiquettes de Comparer, pastilles `#edinfo`/`#scinfo`, feuilles `#edsheet`), et `#gl2d` en sombre ;
+  - `12-retouche.js` : le nom dans la barre, l'aide raccourcie (« Touche une pièce pour la choisir. »), les lignes du menu ⋯ avec une icône, « Comment ça marche » dépliable ;
+  - `12-scenes.js` : le titre « SCÈNE · n modèles », les lignes du menu avec une icône, l'anneau du modèle choisi en bleu ;
+  - `12-comparer.js` : `QUI` donne des icônes (`quiEt`, `legendeCp`), le titre « COMPARER · n versions », les séparations sombres, AVANT gris, PENDANT bleu, APRÈS vert ;
+  - `src/planche/style.css` : les gris sombres de l'Atelier, Inter, `--barre`, `--seg`, `--segon`, `--tuile`, le titre en deux lignes, les onglets en interrupteur, `.tb.on` et `.ib.on` en bleu teinté.
+- Tests :
+  - `test-outils.js` : les puces de Comparer sont lues sans émoji (« Ton dessin, Tête 1, Tête 2 »), avec leurs icônes (`main`, `etincelle`) ;
+  - `test-retouche.js` : la barre du haut est une grille.
+- Vérifié :
+  - `SEUL=retoucher,planche,outils,page3d` : 565 OK et 2 ratés, tous deux venant du test de la barre du haut (elle est maintenant une grille, plus un flex). Relancé seul après correction : Retoucher 56 OK, 0 raté ;
+  - `SEUL=volet` : 162 OK, 0 raté ;
+  - la partie `interface` et les modèles n'ont pas été relancés : ni l'accueil, ni la page 3D, ni les modèles ne changent.
+- Le reste : Les captures des trois modes, du menu ⋯ et de l'éditeur de dessin (portrait, paysage) ont été regardées. Pas vu sur un vrai téléphone. Le thème clair de Planche n'est vérifié qu'en lisant le code.
+
 ## 2026-12-05 — Les barres du haut sous la bande floue de l'iPhone (le Claude de Frédéric)
 - **Pour le dessinateur** : sur iPhone, dans l'appli posée sur l'écran d'accueil, iOS floute une bande d'environ 20 px sous l'heure. C'est un défaut d'iOS 26.1 et plus, et aucun réglage de la page ne l'enlève. La petite ligne du haut de l'éditeur 3D y était floue. Les barres du haut (Atelier, éditeur 3D, Retoucher, scène, Comparer, liste, Planche) descendent donc de 20 px de plus, seulement dans cette appli et seulement quand il y a une encoche. Sur Android et dans un navigateur, rien ne change.
 - Demandé par Frédéric (capture du 04/12, 23 h 57 : « la ligne du haut est encore floue »). Mesuré sur sa capture : flou jusqu'à environ 78 px du haut, net à partir de 80 px.

@@ -211,7 +211,7 @@ L'Atelier t'appartient : interface, outils, nouvelles vues, nouveaux réglages�
 | `dessin/manifest.webmanifest`, `icon-*.png`, `icones.py` | l'appli installable sur l'écran d'accueil (nom « Abtest Atelier ») ; `python3 dessin/icones.py` redessine les icônes |
 
 
-### L'Atelier aujourd'hui (04/12, après les étapes 1 à 9 de l'« Atelier pro »)
+### L'Atelier aujourd'hui (05/12, après les étapes 1 à 10 de l'« Atelier pro »)
 
 Une appli à part du jeu, au style « pro » (sombre neutre, accent bleu `#5b7cfa`, icônes au trait de `12-icones.js`, aucun émoji, 44 px au
 moins pour tout ce qui se touche). Trois onglets dans l'en-tête, **Accueil | 3D | 2D**, et on glisse de l'un à l'autre au doigt
@@ -221,8 +221,8 @@ moins pour tout ce qui se touche). Trois onglets dans l'en-tête, **Accueil | 3D
 |---|---|---|
 | **Accueil** (`#accueil`) | recherche ; « Dernières avancées » (une carte étroite par création récente du dessinateur : AVANT son croquis, PENDANT la 1re 3D, APRÈS aujourd'hui) ; Projets (les trois îles et ses projets) ; Collections (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude) ; Réglages | `13-accueil`, `13-accueil-liste` (les listes façon gestionnaire), `12-avancees`, `12-modifs` (« Modifiés », dans « Tout voir »), `12-organiser` |
 | **Page 3D** (`#p3`) | « ＋ Nouveau modèle », la vitrine (155 px, coins arrondis, alignée sur le bouton, collée en haut quand on défile ; ◀ ▶, « Ouvrir »), le volet [ Catégories \| Projets ] (pages de 2 × 4 tuiles), la bande collée, la liste des modèles. « Tout » (les trois îles) en arrivant | `12-page3d`, `12-volet`, `12-lots` (« Tout » : les modèles des autres îles chargés à la demande), `12-nouveau` |
-| **Éditeur 3D** (`body.editeur`, par « Ouvrir ») | la vue sur tout l'écran, avec tous les outils : Photo, ⋯ (le panneau Plus), Recentrer, Pause, les réglages du modèle, Retoucher, Comparer, Ajouter à une scène | `12-vue`, `12-plus`, `09-dock`, `10-photo`, `12-retouche` (§ 11), `12-comparer`, `12-scenes` |
-| **Page 2D** (`planche.html`) | la même page que la 3D, avec les dessins : « ＋ Nouveau dessin », la vitrine du dessin, le volet, la liste ; « Ouvrir » mène à l'éditeur de dessin (« ‹ Terminé » pour revenir) | `src/planche/js/04-page2d.js`, `04-dessins.js`, § 10 |
+| **Éditeur 3D** (`body.editeur`, par « Ouvrir ») | la vue sur tout l'écran, avec tous les outils : Photo, ⋯ (le panneau Plus), Recentrer, Pause, les réglages du modèle, Retoucher, Comparer, Ajouter à une scène. Depuis l'étape 10, **Retoucher, Comparer et Scène ont la même finition** : barre du haut « ‹ Terminé » (bleu, retour à l'éditeur) · petite ligne en capitales · nom · boutons ; l'interrupteur (Pièces \| Points, Côte à côte \| Rideau \| Un par un) dessous ; l'outil choisi en bleu ; leurs feuilles (`#edsheet`) comme « Nouveau modèle » ; plus d'émoji (les origines de Comparer : icônes `main`, `etincelle`, `outil`, `globe`) | `12-vue`, `12-plus`, `09-dock`, `10-photo`, `12-retouche` (§ 11), `12-comparer`, `12-scenes` |
+| **Page 2D** (`planche.html`) | la même page que la 3D, avec les dessins : « ＋ Nouveau dessin », la vitrine du dessin, le volet, la liste ; « Ouvrir » mène à l'éditeur de dessin (« ‹ Terminé » pour revenir). Depuis l'étape 10, l'éditeur de dessin a, en sombre, les gris et la police de l'Atelier (`--bg` #0e1014, `--sf` #15181d, Inter ; le thème clair reste), la barre du haut comme l'éditeur 3D, Outil \| Couleur \| Calques en interrupteur, l'outil choisi en bleu teinté | `src/planche/js/04-page2d.js`, `04-dessins.js`, § 10 |
 | **Feuilles** (`#mmenu`) | les options d'un modèle (⋯ ou appui long), « Nouveau modèle », « Nouvelle création », « ＋ Catégorie », « Changer de catégorie… » | `11-options`, `11-ranger`, `12-nouveau`, `12-volet` |
 
 **Les fichiers de `src/js/`** (assemblés dans l'ordre des numéros, dans une même fonction) :
@@ -270,7 +270,7 @@ Planche est l'appli de dessin du dessinateur (faite le 24/11 comme une page clau
 
 L'idée du dessinateur : **tu fais le gros du travail** (un modèle 3D en code, d'après ses photos), **il peaufine à la main** dans l'Atelier, sur son téléphone, comme dans Blender, puis **tu recopies ses retouches dans le code**. Tu es sa passerelle.
 
-- **L'ouvrir** : ⋯ → « Retoucher » (Outils), ou « Retoucher » dans les options d'un modèle. Ses deux barres remplacent l'en-tête et la page 3D ; « ✓ Fini » ramène à la page 3D.
+- **L'ouvrir** : ⋯ → « Retoucher » (Outils), ou « Retoucher » dans les options d'un modèle. Ses deux barres remplacent l'en-tête et la page 3D ; « ‹ Terminé » (« ✓ Fini » avant l'étape 10) ramène à l'éditeur 3D.
 - **Ce qu'il y fait** :
   - mode **Pièces** : toucher une pièce la choisit (arêtes orange) ; outils **Vue** (un doigt tourne la vue), **Déplacer**, **Tourner**, **Taille** (un doigt qui glisse) ; **X / Y / Z** bloquent un axe (Y = la hauteur ; pour Taille, ce sont les axes de la pièce) ; **Couleur** (couleurs de l'élément, palette `K.PAL`, ou n'importe quelle couleur), **Copier**, **Suppr.**, **Forme** (cube, cylindre, cône, boule, pierre, pyramide, toit, et l'**œil triangulaire** : « Œil », un cadre en relief, pointe vers l'extérieur, retourné à gauche et doublé en miroir, puis « Verre d'œil », qui se pose tout seul dans le creux de l'œil choisi) ;
   - mode **Points** (comme le mode Édition de Blender) : les sommets de la pièce choisie (ronds blancs) ; il en touche un ou plusieurs (Tous / Aucun), puis Déplacer, Tourner ou Taille ;

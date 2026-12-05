@@ -1,7 +1,8 @@
-/* Planche, l'appli de dessin 2D de l'Atelier : graphite et blanc, accent bleu de l'Atelier (#5b7cfa, depuis le 04/12 ; vermillon avant) ; la feuille au centre, les outils dans la marge (sur téléphone, en bas). */
-:root{color-scheme:light dark;--bg:#ebeae6;--sf:#fff;--sf2:#f3f2ef;--ln:#d9d7d1;--ink:#16171a;--mu:#5f6168;--stage:#cfcdc7;--acc:#5b7cfa;--acc2:#4a69e6;--ok:#167a49;--wait:#a35f00;--bad:#d92d20;--shadow:0 12px 32px rgba(20,20,25,.18)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121316;--sf:#1b1c20;--sf2:#25262c;--ln:#32343b;--ink:#ededeb;--mu:#9c9ea6;--stage:#0b0c0e;--ok:#3fcf8e;--wait:#ffb547;--bad:#ff6b5e;--shadow:0 12px 32px rgba(0,0,0,.55)}}
-:root[data-theme=dark]{--bg:#121316;--sf:#1b1c20;--sf2:#25262c;--ln:#32343b;--ink:#ededeb;--mu:#9c9ea6;--stage:#0b0c0e;--ok:#3fcf8e;--wait:#ffb547;--bad:#ff6b5e;--shadow:0 12px 32px rgba(0,0,0,.55)}
+/* Planche, l'appli de dessin 2D de l'Atelier : graphite et blanc, accent bleu de l'Atelier (#5b7cfa, depuis le 04/12 ; vermillon avant) ;
+   en sombre, depuis l'étape 10 (05/12), les gris et la police de l'Atelier (#0e1014, #15181d, #1c2027, #262b34, Inter) ; la feuille au centre, les outils dans la marge (sur téléphone, en bas). */
+:root{color-scheme:light dark;--bg:#ebeae6;--sf:#fff;--sf2:#f3f2ef;--ln:#d9d7d1;--ink:#16171a;--mu:#5f6168;--stage:#cfcdc7;--acc:#5b7cfa;--acc2:#4a69e6;--barre:#fff;--seg:#ebeae6;--segon:#fff;--tuile:#f3f2ef;--ok:#167a49;--wait:#a35f00;--bad:#d92d20;--shadow:0 12px 32px rgba(20,20,25,.18)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1014;--sf:#15181d;--sf2:#1c2027;--ln:#262b34;--ink:#e7e9ec;--mu:#9aa1ad;--stage:#0b0c0f;--barre:#0e1014;--seg:#0e1014;--segon:#252a33;--tuile:#1c2027;--ok:#3fcf8e;--wait:#ffb547;--bad:#ff6b5e;--shadow:0 12px 32px rgba(0,0,0,.55)}}
+:root[data-theme=dark]{--bg:#0e1014;--sf:#15181d;--sf2:#1c2027;--ln:#262b34;--ink:#e7e9ec;--mu:#9aa1ad;--stage:#0b0c0f;--barre:#0e1014;--seg:#0e1014;--segon:#252a33;--tuile:#1c2027;--ok:#3fcf8e;--wait:#ffb547;--bad:#ff6b5e;--shadow:0 12px 32px rgba(0,0,0,.55)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 /* le haut de l'écran : sur l'iPhone, dans l'appli posée sur l'écran d'accueil (html.appli, posé par le petit script du <head>),
@@ -10,13 +11,14 @@
 :root{--sat:env(safe-area-inset-top)}
 html.appli{--sat:calc(env(safe-area-inset-top) + min(20px, env(safe-area-inset-top)))}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-user-select:none;user-select:none}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .view{position:fixed;inset:0;display:flex;flex-direction:column}
 .grow{flex:1}
+.ebar .grow{flex:0 0 0}
 .btn{height:42px;padding:0 16px;border-radius:11px;border:1px solid var(--ln);background:var(--sf);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .btn:hover{background:var(--sf2)}
 .btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -28,7 +30,7 @@ button{cursor:pointer;-webkit-user-select:none;user-select:none}
 .ib{width:44px;height:44px;border:0;border-radius:11px;background:transparent;display:inline-grid;place-items:center;flex:none}
 .ib:hover{background:var(--sf2)}
 .ib:disabled{opacity:.3;cursor:default;background:transparent}
-.ib.on{background:var(--ink);color:var(--sf)}
+.ib.on{background:rgba(91,124,250,.16);color:var(--acc)}
 .ib.sm{width:36px;height:36px}
 .lnk{border:0;background:none;color:var(--acc);font-weight:800;font-size:12.5px;padding:4px 2px}
 
@@ -63,23 +65,24 @@ a.envoi{display:flex;width:100%;height:48px;margin:4px 0 2px}
 #ed{background:var(--stage)}
 /* la barre du haut de l'éditeur sous la barre d'état de l'iPhone (04/12 : dans l'appli installée, elle passait dessous et « ‹ Terminé »
    ne se touchait plus) */
-.ebar{height:calc(56px + var(--sat));display:flex;align-items:center;gap:4px;padding:var(--sat) calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));background:var(--sf);border-bottom:1px solid var(--ln);flex:none}
-.eterm{display:inline-flex;align-items:center;gap:0;height:44px;padding:0 8px 0 2px;border:0;border-radius:11px;background:transparent;color:var(--acc);font-weight:800;font-size:15px;flex:none}
+.ebar{height:calc(56px + var(--sat));display:flex;align-items:center;gap:4px;padding:var(--sat) calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left));background:var(--barre);border-bottom:1px solid var(--ln);flex:none}
+.eterm{display:inline-flex;align-items:center;gap:0;height:44px;padding:0 8px 0 2px;border:0;border-radius:12px;background:transparent;color:var(--acc);font-weight:600;font-size:16px;flex:none}
 .eterm:hover{background:var(--sf2)}
 .ebar .btn{flex:none}
-.etitle{display:flex;flex-direction:column;align-items:flex-start;border:0;background:transparent;padding:4px 8px;border-radius:10px;max-width:34vw;text-align:left;line-height:1.25}
+/* étape 10 : le titre comme dans l'éditeur 3D, la petite ligne en capitales au-dessus (dossier · posture · statut), le nom dessous */
+.etitle{display:flex;flex-direction:column-reverse;align-items:flex-start;border:0;background:transparent;padding:4px 6px;border-radius:10px;flex:1 1 auto;max-width:none;text-align:left;line-height:1.25}
 .etitle:hover{background:var(--sf2)}
-#eTitle{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#eSub{font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#eTitle{font-weight:650;font-size:16px;letter-spacing:-.01em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#eSub{font-size:11px;font-weight:600;line-height:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .estate{font-size:12.5px;font-weight:700;color:var(--mu);white-space:nowrap;padding:0 6px}
 .estate.dirty{color:var(--acc)}
 .zchip{height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--ln);background:var(--sf);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ebody{flex:1;display:flex;min-height:0;position:relative}
-.rail{width:62px;flex:none;background:var(--sf);border-right:1px solid var(--ln);display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;overflow-y:auto;overflow-x:hidden}
+.rail{width:62px;flex:none;background:var(--barre);border-right:1px solid var(--ln);display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;overflow-y:auto;overflow-x:hidden}
 .tools{display:flex;flex-direction:column;gap:3px}
 .tb{width:46px;height:44px;border-radius:11px;border:0;background:transparent;display:grid;place-items:center;color:var(--ink)}
 .tb:hover{background:var(--sf2)}
-.tb.on{background:var(--acc);color:#fff}
+.tb.on{background:rgba(91,124,250,.16);color:var(--acc)}
 .sep{width:30px;height:1px;background:var(--ln);margin:6px 0;flex:none}
 .vs-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;margin:4px 0}
 .vs-wrap.off{visibility:hidden}
@@ -103,15 +106,16 @@ a.envoi{display:flex;width:100%;height:48px;margin:4px 0 2px}
 .cb-l{font-size:13px;font-weight:800;color:var(--mu);padding:0 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .busy{position:absolute;inset:0;display:grid;place-items:center;background:var(--stage);font-weight:800;color:var(--mu);z-index:4}
 .panel{width:304px;flex:none;background:var(--sf);border-left:1px solid var(--ln);display:flex;flex-direction:column;min-height:0}
-.tabs{display:flex;padding:8px;gap:4px;border-bottom:1px solid var(--ln);flex:none}
-.tabs button{flex:1;height:38px;border:0;border-radius:9px;background:transparent;font-weight:800;color:var(--mu)}
-.tabs button.on{background:var(--sf2);color:var(--ink)}
+/* étape 10 : l'interrupteur Outil | Couleur | Calques, comme « Catégories | Projets » */
+.tabs{display:flex;align-self:center;width:max-content;max-width:calc(100% - 20px);margin:10px auto 4px;padding:3px;gap:0;border:1px solid var(--ln);border-radius:12px;background:var(--seg);flex:none}
+.tabs button{flex:none;height:36px;padding:0 16px;border:0;border-radius:9px;background:transparent;font-size:14px;font-weight:550;color:var(--mu)}
+.tabs button.on{background:var(--segon);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--ln)}
 .pbody{flex:1;overflow-y:auto;padding:6px 14px 28px;-webkit-overflow-scrolling:touch}
-.pbody h3{font-size:13px;font-weight:800;color:var(--mu);margin:18px 0 8px;display:flex;align-items:center;justify-content:space-between}
+.pbody h3{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);margin:18px 0 8px;display:flex;align-items:center;justify-content:space-between}
 .presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pre{border:1px solid var(--ln);background:var(--sf);border-radius:11px;padding:4px 4px 6px;display:grid;gap:1px;font-weight:700;font-size:13px}
+.pre{border:1px solid var(--ln);background:var(--tuile);border-radius:12px;padding:4px 4px 6px;display:grid;gap:1px;font-weight:700;font-size:13px}
 .pre canvas{width:100%;height:40px;display:block}
-.pre.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.pre.on{border-color:var(--acc);background:rgba(91,124,250,.13);box-shadow:inset 0 0 0 1px var(--acc)}
 .sl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;margin:8px 0}
 .sl label{font-weight:700;font-size:13.5px}
 .sl output{font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
@@ -195,12 +199,14 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .swatch{margin:0 4px}
   .panel{position:absolute;left:0;right:0;bottom:62px;width:auto;height:min(66%,540px);border-left:0;border-top:1px solid var(--ln);border-radius:20px 20px 0 0;box-shadow:var(--shadow);z-index:6}
   .hide-sm{display:none!important}
-  .etitle{max-width:30vw}
   .estate{display:none}
   .ebar{gap:0;padding:var(--sat) calc(4px + env(safe-area-inset-right)) 0 calc(4px + env(safe-area-inset-left))}
   /* (« ‹ Terminé » prend plus de place que l'ancienne flèche : un peu moins de marge autour du titre et d'Enregistrer) */
   .ebar .etitle{padding:4px 4px}
   .ebar #bSave{padding:0 12px}
+  /* étape 10 : des boutons un peu plus étroits pour laisser de la place au titre */
+  .ebar .ib{width:38px}
+  .ebar #bSave{width:40px;padding:0;margin:0 2px}
 }
 @media (max-width:480px){.two{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -209,7 +215,7 @@ html,body{overscroll-behavior:none}
 /* le fond de la page = celui de la barre du haut (l'iPhone teinte le haut de l'écran avec, en fondu) : l'en-tête de l'Atelier sur la page 2D,
    la barre de l'éditeur dans un dessin (04/12) */
 html,body{background:#0e1014}
-html:has(#ed:not([hidden])),html:has(#ed:not([hidden])) body{background:var(--sf)}
+html:has(#ed:not([hidden])),html:has(#ed:not([hidden])) body{background:var(--barre)}
 #gl3d{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#0e1014;color:#9aa1ad;font:13px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #gl3d.vu{display:flex}
 #gl3d svg{color:#5b7cfa;margin-bottom:6px}

@@ -144,7 +144,7 @@ body.glisse #accueil .apanneau{background:var(--a-bg)}
 #gl2d.vu{display:flex}
 #gl2d .ico{width:28px;height:28px;color:#5b7cfa;margin-bottom:6px}
 #gl2d b{color:#16171a;font-size:17px;font-weight:600}
-@media (prefers-color-scheme:dark){#gl2d{background:#121316;color:#9c9ea6}#gl2d b{color:#ededeb}}
+@media (prefers-color-scheme:dark){#gl2d{background:#0e1014;color:#9aa1ad}#gl2d b{color:#e7e9ec}}
 html.glarrive body{animation:glfondu .2s ease-out}
 @keyframes glfondu{from{opacity:0}}
 /* ---------------------------------------------------------------- les outils du 02/12 : accueil, rangement, scènes, comparer, outils de la vue */
@@ -926,3 +926,97 @@ body.v3colle #suiv{top:max(48px,calc(50% - 16px));margin-top:0}
 #mmcorps .mmfvig{display:block;width:100%;height:160px;object-fit:contain;border-radius:10px;background:var(--a-s1)}
 #mmcorps .vigw.mmfvig img{object-fit:contain}
 .alig.afiche .ameta{color:#d9b25a}
+/* ---------------------------------------------------------------- étape 10 (05/12) : la même finition partout
+   Retoucher, Scène et Comparer prennent le look de l'éditeur 3D (#v3ed, #v3outils) : barres sombres, « ‹ Terminé » bleu à gauche, le
+   nom du modèle sous une petite ligne en capitales, les interrupteurs comme « Catégories | Projets » (sous la barre), l'outil choisi en
+   bleu (fini le jaune), les feuilles comme « Nouveau modèle », des pastilles sombres, plus d'émoji. Les outils ne changent pas. */
+:is(#edhaut,#schaut,#cphaut,#edbas,#scbas,#cpbas,#edsheet,#edinfo,#scinfo,#cplab,#cpmsg){font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+:is(#edhaut,#schaut,#cphaut,#edbas,#scbas,#cpbas){background:var(--a-bg);color:var(--a-tx)}
+/* la barre du haut : Terminé | le titre | les boutons ; l'interrupteur dessous, centré */
+:is(#edhaut,#schaut){grid-template-columns:auto minmax(0,1fr) auto auto auto}#cphaut{grid-template-columns:auto minmax(0,1fr) auto}
+:is(#edhaut,#schaut,#cphaut){align-items:center;column-gap:2px;row-gap:6px;min-height:57px;padding:calc(6px + var(--sat)) calc(6px + env(safe-area-inset-right)) 6px calc(4px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd)}
+body.retouche #edhaut,body.scenes #schaut,body.comparer #cphaut{display:grid}
+:is(#edfini,#scfini,#cpfini){grid-row:1;display:flex;align-items:center;gap:2px;height:44px;min-height:44px;min-width:0;padding:0 8px 0 4px;border:0;border-radius:12px;background:transparent;color:var(--a-ac);font-size:16px;font-weight:600;white-space:nowrap}
+:is(#edfini,#scfini,#cpfini):active{background:var(--a-s2)}
+:is(#edhaut,#schaut,#cphaut) :is(#edfini,#scfini,#cpfini) svg{width:20px;height:20px}
+.mtitre{grid-row:1;min-width:0;display:block;padding:0 0 0 6px;text-align:left}
+.mtitre .msur{display:block;font-size:11px;font-weight:600;line-height:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--a-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtitre b{display:block;margin-top:2px;font-size:16px;font-weight:650;line-height:1.2;letter-spacing:-.01em;color:var(--a-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtitre b .ico{width:16px;height:16px;margin-left:4px;vertical-align:-3px;color:var(--a-tx2)}
+#schaut #scnom{flex:none;height:auto;min-height:44px;border:0;border-radius:12px;background:transparent;font-weight:inherit}
+#schaut #scnom:active{background:var(--a-s2)}
+#cphaut #cptitre{display:block;text-align:left;font-size:inherit}
+:is(#edannule,#edrefait,#edplus,#scannule,#screfait,#scplus,#cpinfo){grid-row:1;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--a-tx2);display:flex;align-items:center;justify-content:center}
+:is(#edannule,#edrefait,#edplus,#scannule,#screfait,#scplus,#cpinfo):active{background:var(--a-s2)}
+:is(#edannule,#edrefait,#edplus,#scannule,#screfait,#scplus,#cpinfo):disabled{opacity:.35}
+:is(#edhaut,#schaut,#cphaut) :is(#edannule,#edrefait,#edplus,#scannule,#screfait,#scplus,#cpinfo) svg{width:20px;height:20px}
+/* les interrupteurs, comme « Catégories | Projets » de la page 3D */
+:is(#edmode,#cpmode){grid-row:2;grid-column:1/-1;justify-self:center;flex:none;display:flex;gap:0;padding:3px;border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s1)}
+:is(#edmode,#cpmode) button{flex:none;min-width:0;height:36px;min-height:36px;padding:0 16px;border:0!important;border-radius:9px!important;background:transparent;color:var(--a-tx2);font-size:14px;font-weight:550}
+:is(#edmode,#cpmode) button.on{background:var(--a-s3);color:var(--a-tx);font-weight:600;box-shadow:inset 0 0 0 1px #353c48}
+/* la barre du bas : icônes au trait, l'outil choisi en bleu */
+:is(#edbas,#scbas,#cpbas){gap:4px;padding:6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));border-top:1px solid var(--a-bd)}
+:is(#edbas .rang,#scoutils) button{min-height:52px;gap:3px;border:0;border-radius:12px;background:transparent;color:var(--a-tx2);font-size:11px}
+:is(#edbas .rang,#scoutils) button svg{width:20px;height:20px}
+:is(#edbas .rang,#scoutils) button:active{background:var(--a-s2)}
+:is(#edbas .rang,#scoutils) button.on{background:rgba(91,124,250,.16);color:#9db0ff;font-weight:600}
+:is(#edbas .rang,#scoutils) button.on svg{color:var(--a-ac)}
+#edbas .rang button.axe{background:var(--a-s2);font-size:16px;font-weight:750}
+#edbas .rang button.axe.x{color:#ff7b7b}#edbas .rang button.axe.y{color:#3ecf8e}#edbas .rang button.axe.z{color:#7fa2ff}
+#edbas .rang button.axe.x.on{background:#e5484d;color:#fff}#edbas .rang button.axe.y.on{background:#2f9e6a;color:#fff}#edbas .rang button.axe.z.on{background:#4a6ee8;color:#fff}
+#scoutils button.sel:first-of-type{margin-left:0}
+/* la scène : les modèles posés, en puces ; celui qui est choisi en bleu (ses étiquettes et son anneau aussi) */
+#scitems button{height:40px;min-height:40px;padding:0 12px;border:1px solid var(--a-bd);border-radius:11px;background:var(--a-s2);color:var(--a-tx);font-size:13.5px;font-weight:500}
+#scitems button.on{background:rgba(91,124,250,.16);border-color:var(--a-ac);color:#c9d3ff;font-weight:600}
+#scitems button.ajout{background:transparent;border-color:rgba(91,124,250,.45);color:#9db0ff;font-weight:600}
+.etiq.choisie{background:var(--a-ac);color:#fff}
+/* comparer : les trois choix du bas, AVANT gris, PENDANT bleu, APRÈS vert (comme les cartes « Dernières avancées ») */
+#cpchoix .place>button:first-child{min-height:50px;padding:3px 8px 3px 10px;border:1px solid var(--a-bd);border-right:0;border-radius:12px 0 0 12px;background:var(--a-s2);color:var(--a-tx)}
+#cpchoix .place>button:first-child.on{background:rgba(91,124,250,.16);border-color:var(--a-ac)}
+#cpchoix .place>button:first-child b{font-size:10px;font-weight:750;letter-spacing:.08em;color:#c4c9d2}
+#cpchoix .place>button[data-p="1"] b{color:#8fa5ff}#cpchoix .place>button[data-p="2"] b{color:#3ecf8e}
+#cpchoix .place>button:first-child span{display:block;opacity:1;color:var(--a-tx)}
+#cpchoix button.pick{min-height:50px;border:1px solid var(--a-bd);border-left:0;border-radius:0 12px 12px 0;background:var(--a-s2);color:var(--a-tx3)}
+#cpchoix button.pick svg{width:16px;height:16px}
+#cpchoix button.alt{min-height:50px;border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s2);color:var(--a-tx2)}
+#cpchoix button.alt.on{background:rgba(91,124,250,.16);border-color:var(--a-ac);color:#9db0ff}
+svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--a-tx2);flex:none}
+/* les étiquettes des panneaux, la poignée du rideau, le message */
+.cpet{gap:2px;padding:6px 10px 7px;border:1px solid rgba(255,255,255,.06);border-radius:10px;background:rgba(14,16,20,.86);color:var(--a-tx)}
+.cpet b{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:750;letter-spacing:.09em;color:#c4c9d2}
+.cpet b::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:currentColor}
+.cpet.p1 b{color:#8fa5ff}.cpet.p2 b{color:#3ecf8e}
+.cpet.droite b{justify-content:flex-end}
+#cprideau span{background:var(--a-ac);color:#fff}
+#cpmsg{border:1px solid rgba(255,255,255,.06);border-radius:12px;background:rgba(14,16,20,.88);color:var(--a-tx2)}
+/* les petites infos sur la vue (Retoucher, Scène) : une pastille sombre, à gauche, de la taille de son texte */
+#edinfo,#scinfo{left:calc(12px + env(safe-area-inset-left));right:auto;top:12px;max-width:calc(100% - 76px);padding:7px 11px;border:1px solid rgba(255,255,255,.06);border-radius:12px;background:rgba(14,16,20,.86);color:var(--a-tx2);font-size:12.5px;line-height:1.35;text-align:left}
+#edinfo:empty,#scinfo:empty{display:none!important}
+/* les feuilles des trois modes (⋯, choisir une étape, mes scènes…) : comme « Nouveau modèle » */
+#edsfeuille{background:var(--a-s1);border-top:1px solid var(--a-bd);border-radius:18px 18px 0 0;color:var(--a-tx)}
+#edsfeuille::before{content:'';flex:none;align-self:center;width:36px;height:4px;margin:8px 0 2px;border-radius:2px;background:#3a404b}
+#edsent{padding:4px 10px 8px 18px}
+#edsent b{font-size:18px;font-weight:700}
+#edsheet #edsferme{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:50%;background:var(--a-s2);color:var(--a-tx2);font-size:16px}
+#edscorps{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+#edscorps>button,#edscorps a.lien{gap:12px;min-height:54px;margin-bottom:8px;padding:0 12px;border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s2);color:var(--a-tx);font-size:15px;justify-content:flex-start}
+#edscorps>button:active{background:var(--a-s3)}
+#edscorps>button.on{background:rgba(91,124,250,.16);border-color:var(--a-ac);color:#c9d3ff;font-weight:600}
+#edscorps .ico{width:20px;height:20px;flex:none}
+#edscorps>button>.ico{width:32px;height:32px;padding:6px;border-radius:9px;background:var(--a-s3);color:var(--a-tx2)}
+#edscorps>button.bleu>.ico{background:rgba(91,124,250,.16);color:var(--a-ac)}
+#edscorps>button.rouge{color:#ff8a8a}
+#edscorps>button.rouge>.ico{background:rgba(255,107,107,.12);color:#ff7b7b}
+#edscorps>button.danger{color:#ff8a8a;border-color:rgba(255,107,107,.35)}
+#edscorps .mode,#edscorps .infos{border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s2);color:var(--a-tx2)}
+#edscorps .mode b,#edscorps .infos b{color:var(--a-tx)}
+#edscorps details summary{display:flex;align-items:center;justify-content:space-between;min-height:30px;list-style:none;color:var(--a-tx);font-weight:600;cursor:pointer}
+#edscorps details summary::-webkit-details-marker{display:none}
+#edscorps details summary::after{content:'›';color:var(--a-tx3);font-size:20px;transition:transform .15s}
+#edscorps details[open] summary::after{transform:rotate(90deg)}
+#edscorps p{color:var(--a-tx2)}
+#edscorps .cpleg{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+#edscorps .cpleg svg.qui{width:15px;height:15px}
+#edscorps button.etape b{display:block}
+#edscorps button.etape span,#edscorps button.etape.on span{color:var(--a-tx2)}
+#edscorps label.autre{border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s2)}

@@ -161,7 +161,7 @@ body.glisse #accueil .apanneau{background:var(--a-bg)}
 #gl2d.vu{display:flex}
 #gl2d .ico{width:28px;height:28px;color:#5b7cfa;margin-bottom:6px}
 #gl2d b{color:#16171a;font-size:17px;font-weight:600}
-@media (prefers-color-scheme:dark){#gl2d{background:#121316;color:#9c9ea6}#gl2d b{color:#ededeb}}
+@media (prefers-color-scheme:dark){#gl2d{background:#0e1014;color:#9aa1ad}#gl2d b{color:#e7e9ec}}
 html.glarrive body{animation:glfondu .2s ease-out}
 @keyframes glfondu{from{opacity:0}}
 /* ---------------------------------------------------------------- les outils du 02/12 : accueil, rangement, scènes, comparer, outils de la vue */
@@ -943,6 +943,100 @@ body.v3colle #suiv{top:max(48px,calc(50% - 16px));margin-top:0}
 #mmcorps .mmfvig{display:block;width:100%;height:160px;object-fit:contain;border-radius:10px;background:var(--a-s1)}
 #mmcorps .vigw.mmfvig img{object-fit:contain}
 .alig.afiche .ameta{color:#d9b25a}
+/* ---------------------------------------------------------------- étape 10 (05/12) : la même finition partout
+   Retoucher, Scène et Comparer prennent le look de l'éditeur 3D (#v3ed, #v3outils) : barres sombres, « ‹ Terminé » bleu à gauche, le
+   nom du modèle sous une petite ligne en capitales, les interrupteurs comme « Catégories | Projets » (sous la barre), l'outil choisi en
+   bleu (fini le jaune), les feuilles comme « Nouveau modèle », des pastilles sombres, plus d'émoji. Les outils ne changent pas. */
+:is(#edhaut,#schaut,#cphaut,#edbas,#scbas,#cpbas,#edsheet,#edinfo,#scinfo,#cplab,#cpmsg){font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+:is(#edhaut,#schaut,#cphaut,#edbas,#scbas,#cpbas){background:var(--a-bg);color:var(--a-tx)}
+/* la barre du haut : Terminé | le titre | les boutons ; l'interrupteur dessous, centré */
+:is(#edhaut,#schaut){grid-template-columns:auto minmax(0,1fr) auto auto auto}#cphaut{grid-template-columns:auto minmax(0,1fr) auto}
+:is(#edhaut,#schaut,#cphaut){align-items:center;column-gap:2px;row-gap:6px;min-height:57px;padding:calc(6px + var(--sat)) calc(6px + env(safe-area-inset-right)) 6px calc(4px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd)}
+body.retouche #edhaut,body.scenes #schaut,body.comparer #cphaut{display:grid}
+:is(#edfini,#scfini,#cpfini){grid-row:1;display:flex;align-items:center;gap:2px;height:44px;min-height:44px;min-width:0;padding:0 8px 0 4px;border:0;border-radius:12px;background:transparent;color:var(--a-ac);font-size:16px;font-weight:600;white-space:nowrap}
+:is(#edfini,#scfini,#cpfini):active{background:var(--a-s2)}
+:is(#edhaut,#schaut,#cphaut) :is(#edfini,#scfini,#cpfini) svg{width:20px;height:20px}
+.mtitre{grid-row:1;min-width:0;display:block;padding:0 0 0 6px;text-align:left}
+.mtitre .msur{display:block;font-size:11px;font-weight:600;line-height:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--a-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtitre b{display:block;margin-top:2px;font-size:16px;font-weight:650;line-height:1.2;letter-spacing:-.01em;color:var(--a-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtitre b .ico{width:16px;height:16px;margin-left:4px;vertical-align:-3px;color:var(--a-tx2)}
+#schaut #scnom{flex:none;height:auto;min-height:44px;border:0;border-radius:12px;background:transparent;font-weight:inherit}
+#schaut #scnom:active{background:var(--a-s2)}
+#cphaut #cptitre{display:block;text-align:left;font-size:inherit}
+:is(#edannule,#edrefait,#edplus,#scannule,#screfait,#scplus,#cpinfo){grid-row:1;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--a-tx2);display:flex;align-items:center;justify-content:center}
+:is(#edannule,#edrefait,#edplus,#scannule,#screfait,#scplus,#cpinfo):active{background:var(--a-s2)}
+:is(#edannule,#edrefait,#edplus,#scannule,#screfait,#scplus,#cpinfo):disabled{opacity:.35}
+:is(#edhaut,#schaut,#cphaut) :is(#edannule,#edrefait,#edplus,#scannule,#screfait,#scplus,#cpinfo) svg{width:20px;height:20px}
+/* les interrupteurs, comme « Catégories | Projets » de la page 3D */
+:is(#edmode,#cpmode){grid-row:2;grid-column:1/-1;justify-self:center;flex:none;display:flex;gap:0;padding:3px;border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s1)}
+:is(#edmode,#cpmode) button{flex:none;min-width:0;height:36px;min-height:36px;padding:0 16px;border:0!important;border-radius:9px!important;background:transparent;color:var(--a-tx2);font-size:14px;font-weight:550}
+:is(#edmode,#cpmode) button.on{background:var(--a-s3);color:var(--a-tx);font-weight:600;box-shadow:inset 0 0 0 1px #353c48}
+/* la barre du bas : icônes au trait, l'outil choisi en bleu */
+:is(#edbas,#scbas,#cpbas){gap:4px;padding:6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));border-top:1px solid var(--a-bd)}
+:is(#edbas .rang,#scoutils) button{min-height:52px;gap:3px;border:0;border-radius:12px;background:transparent;color:var(--a-tx2);font-size:11px}
+:is(#edbas .rang,#scoutils) button svg{width:20px;height:20px}
+:is(#edbas .rang,#scoutils) button:active{background:var(--a-s2)}
+:is(#edbas .rang,#scoutils) button.on{background:rgba(91,124,250,.16);color:#9db0ff;font-weight:600}
+:is(#edbas .rang,#scoutils) button.on svg{color:var(--a-ac)}
+#edbas .rang button.axe{background:var(--a-s2);font-size:16px;font-weight:750}
+#edbas .rang button.axe.x{color:#ff7b7b}#edbas .rang button.axe.y{color:#3ecf8e}#edbas .rang button.axe.z{color:#7fa2ff}
+#edbas .rang button.axe.x.on{background:#e5484d;color:#fff}#edbas .rang button.axe.y.on{background:#2f9e6a;color:#fff}#edbas .rang button.axe.z.on{background:#4a6ee8;color:#fff}
+#scoutils button.sel:first-of-type{margin-left:0}
+/* la scène : les modèles posés, en puces ; celui qui est choisi en bleu (ses étiquettes et son anneau aussi) */
+#scitems button{height:40px;min-height:40px;padding:0 12px;border:1px solid var(--a-bd);border-radius:11px;background:var(--a-s2);color:var(--a-tx);font-size:13.5px;font-weight:500}
+#scitems button.on{background:rgba(91,124,250,.16);border-color:var(--a-ac);color:#c9d3ff;font-weight:600}
+#scitems button.ajout{background:transparent;border-color:rgba(91,124,250,.45);color:#9db0ff;font-weight:600}
+.etiq.choisie{background:var(--a-ac);color:#fff}
+/* comparer : les trois choix du bas, AVANT gris, PENDANT bleu, APRÈS vert (comme les cartes « Dernières avancées ») */
+#cpchoix .place>button:first-child{min-height:50px;padding:3px 8px 3px 10px;border:1px solid var(--a-bd);border-right:0;border-radius:12px 0 0 12px;background:var(--a-s2);color:var(--a-tx)}
+#cpchoix .place>button:first-child.on{background:rgba(91,124,250,.16);border-color:var(--a-ac)}
+#cpchoix .place>button:first-child b{font-size:10px;font-weight:750;letter-spacing:.08em;color:#c4c9d2}
+#cpchoix .place>button[data-p="1"] b{color:#8fa5ff}#cpchoix .place>button[data-p="2"] b{color:#3ecf8e}
+#cpchoix .place>button:first-child span{display:block;opacity:1;color:var(--a-tx)}
+#cpchoix button.pick{min-height:50px;border:1px solid var(--a-bd);border-left:0;border-radius:0 12px 12px 0;background:var(--a-s2);color:var(--a-tx3)}
+#cpchoix button.pick svg{width:16px;height:16px}
+#cpchoix button.alt{min-height:50px;border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s2);color:var(--a-tx2)}
+#cpchoix button.alt.on{background:rgba(91,124,250,.16);border-color:var(--a-ac);color:#9db0ff}
+svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--a-tx2);flex:none}
+/* les étiquettes des panneaux, la poignée du rideau, le message */
+.cpet{gap:2px;padding:6px 10px 7px;border:1px solid rgba(255,255,255,.06);border-radius:10px;background:rgba(14,16,20,.86);color:var(--a-tx)}
+.cpet b{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:750;letter-spacing:.09em;color:#c4c9d2}
+.cpet b::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:currentColor}
+.cpet.p1 b{color:#8fa5ff}.cpet.p2 b{color:#3ecf8e}
+.cpet.droite b{justify-content:flex-end}
+#cprideau span{background:var(--a-ac);color:#fff}
+#cpmsg{border:1px solid rgba(255,255,255,.06);border-radius:12px;background:rgba(14,16,20,.88);color:var(--a-tx2)}
+/* les petites infos sur la vue (Retoucher, Scène) : une pastille sombre, à gauche, de la taille de son texte */
+#edinfo,#scinfo{left:calc(12px + env(safe-area-inset-left));right:auto;top:12px;max-width:calc(100% - 76px);padding:7px 11px;border:1px solid rgba(255,255,255,.06);border-radius:12px;background:rgba(14,16,20,.86);color:var(--a-tx2);font-size:12.5px;line-height:1.35;text-align:left}
+#edinfo:empty,#scinfo:empty{display:none!important}
+/* les feuilles des trois modes (⋯, choisir une étape, mes scènes…) : comme « Nouveau modèle » */
+#edsfeuille{background:var(--a-s1);border-top:1px solid var(--a-bd);border-radius:18px 18px 0 0;color:var(--a-tx)}
+#edsfeuille::before{content:'';flex:none;align-self:center;width:36px;height:4px;margin:8px 0 2px;border-radius:2px;background:#3a404b}
+#edsent{padding:4px 10px 8px 18px}
+#edsent b{font-size:18px;font-weight:700}
+#edsheet #edsferme{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;border:0;border-radius:50%;background:var(--a-s2);color:var(--a-tx2);font-size:16px}
+#edscorps{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+#edscorps>button,#edscorps a.lien{gap:12px;min-height:54px;margin-bottom:8px;padding:0 12px;border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s2);color:var(--a-tx);font-size:15px;justify-content:flex-start}
+#edscorps>button:active{background:var(--a-s3)}
+#edscorps>button.on{background:rgba(91,124,250,.16);border-color:var(--a-ac);color:#c9d3ff;font-weight:600}
+#edscorps .ico{width:20px;height:20px;flex:none}
+#edscorps>button>.ico{width:32px;height:32px;padding:6px;border-radius:9px;background:var(--a-s3);color:var(--a-tx2)}
+#edscorps>button.bleu>.ico{background:rgba(91,124,250,.16);color:var(--a-ac)}
+#edscorps>button.rouge{color:#ff8a8a}
+#edscorps>button.rouge>.ico{background:rgba(255,107,107,.12);color:#ff7b7b}
+#edscorps>button.danger{color:#ff8a8a;border-color:rgba(255,107,107,.35)}
+#edscorps .mode,#edscorps .infos{border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s2);color:var(--a-tx2)}
+#edscorps .mode b,#edscorps .infos b{color:var(--a-tx)}
+#edscorps details summary{display:flex;align-items:center;justify-content:space-between;min-height:30px;list-style:none;color:var(--a-tx);font-weight:600;cursor:pointer}
+#edscorps details summary::-webkit-details-marker{display:none}
+#edscorps details summary::after{content:'›';color:var(--a-tx3);font-size:20px;transition:transform .15s}
+#edscorps details[open] summary::after{transform:rotate(90deg)}
+#edscorps p{color:var(--a-tx2)}
+#edscorps .cpleg{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+#edscorps .cpleg svg.qui{width:15px;height:15px}
+#edscorps button.etape b{display:block}
+#edscorps button.etape span,#edscorps button.etape.on span{color:var(--a-tx2)}
+#edscorps label.autre{border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s2)}
 </style>
 </head>
 <body>
@@ -955,24 +1049,25 @@ body.v3colle #suiv{top:max(48px,calc(50% - 16px));margin-top:0}
   </header>
   <nav id="v3outils" class="pro" aria-label="Outils qui modifient le modèle"></nav>
   <header id="edhaut" class="barre">
-    <button id="edfini">&#10003; Fini</button>
+    <button id="edfini" class="mterm" aria-label="Terminé : revenir à l’éditeur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg><span>Terminé</span></button>
+    <div id="edtitre" class="mtitre"><div class="msur">Retoucher</div><b id="ednom"></b></div>
     <div id="edmode" role="group" aria-label="Ce que tu touches"><button data-m="objet" class="on">Pièces</button><button data-m="points">Points</button></div>
     <button id="edannule" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
     <button id="edrefait" aria-label="Rétablir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
-    <button id="edplus" aria-label="Plus (envoyer, tout remettre, aide)">&#8943;</button>
+    <button id="edplus" aria-label="Plus (envoyer, tout remettre, aide)"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
   </header>
   <header id="schaut" class="barre">
-    <button id="scfini">&#10003; Fini</button>
-    <button id="scnom" aria-label="Mes scènes">🎬 Scène</button>
+    <button id="scfini" class="mterm" aria-label="Terminé : revenir à l’éditeur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg><span>Terminé</span></button>
+    <button id="scnom" class="mtitre" aria-label="Mes scènes"><span class="msur">Scène</span><b>…</b></button>
     <button id="scannule" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
     <button id="screfait" aria-label="Rétablir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
-    <button id="scplus" aria-label="Plus (photo, mes scènes, envoyer)">&#8943;</button>
+    <button id="scplus" aria-label="Plus (photo, mes scènes, envoyer)"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg></button>
   </header>
   <header id="cphaut" class="barre">
-    <button id="cpfini">&#10003; Fini</button>
-    <b id="cptitre">⇆ Comparer</b>
+    <button id="cpfini" class="mterm" aria-label="Terminé : revenir à l’éditeur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg><span>Terminé</span></button>
+    <div id="cptitre" class="mtitre"><div class="msur">Comparer</div><b>…</b></div>
     <div id="cpmode" role="group" aria-label="Façon de comparer"><button data-m="cote">Côte à côte</button><button data-m="rideau">Rideau</button><button data-m="un">Un par un</button></div>
-    <button id="cpinfo" aria-label="Les étapes de ce modèle">&#9432;</button>
+    <button id="cpinfo" aria-label="Les étapes de ce modèle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg></button>
   </header>
   <!-- étape 5 : « ＋ Nouveau modèle », en haut de la page 3D, dans sa propre bande (12-nouveau.js ; placé par placer3, 12-page3d.js) -->
   <div id="p3nouveau" class="pro"><button id="p3nouv" aria-label="Nouveau modèle : trois façons de commencer"></button></div>
@@ -8918,7 +9013,27 @@ cherche: false,
 boite: null
 };
 const PLACES = ['Avant', 'Pendant', 'Après'];
-const QUI = { dessin: '✍️', retouches: '🛠', jeu: '🎮', version: '🤖', maintenant: '🤖' };
+// d'où vient chaque étape : une icône au trait (étape 10 : plus d'émoji), les mêmes que les origines de la page 3D
+const QUI = { dessin: 'main', retouches: 'outil', jeu: 'globe', version: 'etincelle', maintenant: 'etincelle' };
+// une icône d'origine suivie de son texte
+const quiEt = (type, t) => {
+const f = document.createDocumentFragment();
+const i = ico(QUI[type] || 'etincelle', 'qui');
+i.dataset.ico = QUI[type] || 'etincelle';
+f.append(i, t);
+return f;
+};
+// la légende des icônes, sous la liste des étapes
+function legendeCp(c, suite) {
+const p = texteM(c, '');
+p.className = 'cpleg';
+for (const [type, t] of [['dessin', 'ton dessin'], ['retouches', 'tes retouches'], ['version', 'ton Claude'], ['jeu', 'le jeu']]) {
+const s = cree('span');
+s.append(quiEt(type, t));
+p.appendChild(s);
+}
+if (suite) p.append(suite);
+}
 const dateCourte = iso => {
 try {
 return new Date(iso)
@@ -9412,7 +9527,7 @@ else g.drawImage(cv, X, Y, PW, PH, X, Y, PW, PH);
 }
 cam.aspect = asp;
 // les séparations
-g.fillStyle = '#ffcf5a';
+g.fillStyle = '#0e1014'; // la séparation : une ligne sombre (étape 10 ; dorée avant)
 for (const p of CP.panneaux.slice(1)) {
 if (p.x > 0) g.fillRect(p.x * k - 1.5 * k, 0, 3 * k, H);
 else if (p.y > 0) g.fillRect(0, p.y * k - 1.5 * k, W, 3 * k);
@@ -9428,7 +9543,7 @@ c.dataset.cle = cle;
 c.innerHTML = '';
 for (const p of CP.panneaux) {
 const e = CP.etats[p.i],
-d = cree('div', 'cpet');
+d = cree('div', 'cpet p' + p.p);
 d.style.left = p.x + 8 + 'px';
 d.style.top = p.y + 8 + 'px';
 d.style.maxWidth = Math.max(80, p.w - 16) + 'px';
@@ -9438,17 +9553,16 @@ d.style.right = '8px';
 d.classList.add('droite');
 }
 d.appendChild(cree('b', '', PLACES[p.p].toUpperCase()));
-d.appendChild(
-cree(
-'span',
-'',
-QUI[e.type] +
-' ' +
+const et = cree('span');
+et.append(
+quiEt(
+e.type,
 (e.nom ? e.nom + ' · ' : '') +
 (e.date ? dateCourte(e.date) + ' · ' : '') +
 (e.type === 'dessin' ? e.detail : e.type === 'version' || e.type === 'maintenant' ? e.detail : e.titre)
 )
 );
+d.appendChild(et);
 if (e.erreur) d.appendChild(cree('span', 'err', 'Ne s’affiche pas : ' + e.erreur));
 c.appendChild(d);
 }
@@ -9483,8 +9597,11 @@ c.appendChild(r);
 }
 
 // ---------------------------------------------------------------- les barres
+// la barre du haut (étape 10) : « COMPARER · n versions », puis le nom du modèle
 function majTitreCp(t) {
-$('#cptitre').textContent = t || (CP.it ? '⇆ ' + nomCourt(CP.it.n) : '⇆ Comparer');
+const n = CP.etats ? CP.etats.length : 0;
+$('#cptitre .msur').textContent = 'Comparer' + (n > 1 ? ' · ' + n + ' versions' : '');
+$('#cptitre b').textContent = t || (CP.it ? nomCourt(CP.it.n) : 'Comparer');
 }
 function messageCp(t, ms) {
 const m = $('#cpmsg');
@@ -9513,20 +9630,14 @@ markDirty();
 } else choisirEtape(p);
 });
 b.appendChild(cree('b', '', nom));
-b.appendChild(
-cree(
-'span',
-'',
-e
-? QUI[e.type] + ' ' + (e.puce && e.type !== 'version' ? e.puce : e.date ? dateCourte(e.date) : e.titre)
-: p === 1
-? '— rien'
-: '…'
-)
-);
+const sp = cree('span');
+if (e) sp.append(quiEt(e.type, e.puce && e.type !== 'version' ? e.puce : e.date ? dateCourte(e.date) : e.titre));
+else sp.textContent = p === 1 ? '— rien' : '…';
+b.appendChild(sp);
 b.dataset.p = p;
 w.appendChild(b);
-const v = bouton('▾', false, () => choisirEtape(p), 'pick');
+const v = bouton('', false, () => choisirEtape(p), 'pick');
+v.appendChild(ico('bas'));
 v.setAttribute('aria-label', 'Choisir l’étape ' + nom);
 w.appendChild(v);
 c.appendChild(w);
@@ -9544,11 +9655,13 @@ if (p === 1)
 c.appendChild(bouton('— Rien (comparer seulement Avant et Après)', CP.choix[1] < 0, () => mettreEtape(p, -1)));
 CP.etats.forEach((e, i) => {
 const b = bouton('', CP.choix[p] === i, () => mettreEtape(p, i), 'etape');
-b.appendChild(cree('b', '', QUI[e.type] + ' ' + e.titre + (e.date ? ' · ' + dateCourte(e.date) : '')));
+const t = cree('b');
+t.append(quiEt(e.type, e.titre + (e.date ? ' · ' + dateCourte(e.date) : '')));
+b.appendChild(t);
 b.appendChild(cree('span', '', e.type === 'dessin' ? e.detail : e.detail || ''));
 c.appendChild(b);
 });
-texteM(c, '✍️ ton dessin · 🛠 tes retouches · 🤖 ton Claude · 🎮 le jeu');
+legendeCp(c);
 });
 }
 async function mettreEtape(p, i) {
@@ -9560,21 +9673,13 @@ await preparerChoisis(false);
 }
 function infosCp() {
 feuilleSc('Les étapes de ce modèle', c => {
-texteM(c, '✍️ ton dessin · 🛠 tes retouches · 🤖 ton Claude · 🎮 le jeu. Du plus ancien au plus récent :');
+legendeCp(c, ' Du plus ancien au plus récent :');
 CP.etats.forEach((e, i) => {
 const d = cree('div', 'infos');
 const pl = CP.choix.indexOf(i);
-d.appendChild(
-cree(
-'b',
-'',
-QUI[e.type] +
-' ' +
-e.titre +
-(e.date ? ' · ' + dateCourte(e.date) : '') +
-(pl >= 0 ? ' — ' + PLACES[pl].toUpperCase() : '')
-)
-);
+const t = cree('b');
+t.append(quiEt(e.type, e.titre + (e.date ? ' · ' + dateCourte(e.date) : '') + (pl >= 0 ? ' — ' + PLACES[pl].toUpperCase() : '')));
+d.appendChild(t);
 d.appendChild(cree('div', '', e.msg ? messageCourt(e.msg) : e.detail || ''));
 c.appendChild(d);
 });
@@ -12703,6 +12808,8 @@ const parts=piecesDe(rec);if(!parts.length)return false;
 // Retoucher s'ouvre depuis l'éditeur de la page 3D, et y revient (12-page3d.js)
 ouvrirEditeur(true);
 R.base={k,it,ctx,c2,vr:variante(ctx),parts,bo:rec.bake||{},sc:+rec.scale||1,emp:empreinte(parts)};
+// la barre du haut (étape 10) : « RETOUCHER » puis le nom du modèle
+$('#ednom').textContent=it.n;
 const r=retouchesDe(k,R.base.vr);R.ancien=!!(r&&r.v.empreinte!==R.base.emp);
 R.v=r&&!R.ancien?JSON.parse(JSON.stringify({pieces:r.v.pieces||{},ajouts:r.v.ajouts||[]})):{pieces:{},ajouts:[]};
 R.b0=new Map();R.hist=[];R.redo=[];R.sel=null;R.selM=null;R.pts=new Set();R.outil='vue';R.axe=null;R.mode='objet';R.g=null;R.apercu=null;
@@ -12909,7 +13016,7 @@ function aideOutil(){if(R.mode==='points'&&!R.pts.size)return'touche les points 
 function majInfoR(){if(!R.on)return;let t;
 if(R.msg&&performance.now()<R.msgT)t=R.msg;
 else if(R.g&&R.g.xf&&R.g.txt)t=R.g.txt;
-else if(!R.sel)t=R.mode==='points'?'Points : touche d’abord une pièce pour la choisir.':'Touche une pièce pour la choisir. Un doigt : tourner autour · deux doigts : zoom.';
+else if(!R.sel)t=R.mode==='points'?'Points : touche d’abord une pièce pour la choisir.':'Touche une pièce pour la choisir.';
 else{const o=R.objets.get(R.sel);t=nomPiece(R.sel)+' · '+nb(o.tri)+' triangle'+(o.tri>1?'s':'');
 if(R.mode==='points')t+=' · '+R.pts.size+' point'+(R.pts.size>1?'s':'')+' choisi'+(R.pts.size>1?'s':'')+' sur '+soudure(o.base.shape).U.length;
 if(R.miroir)t+=R.selM&&R.selM!==R.sel?' · miroir : '+nomPiece(R.selM):R.selM===R.sel?' · pièce centrée':' · pas de jumelle';
@@ -12939,11 +13046,13 @@ i.addEventListener('change',()=>colorerR(i.value));l.appendChild(i);c.appendChil
 function ouvrirFormes(){feuilleR('Ajouter une forme',c=>{for(const f in FORMES)c.appendChild(bouton(FORMES[f][0],false,()=>ajouterForme(f)));
 texteR(c,'Elle apparaît à côté de la pièce choisie (ou au centre de la vue), de la couleur de cette pièce. Ensuite : Déplacer, Tourner, Taille.'+(R.miroir?' Miroir mis : une deuxième forme apparaît de l’autre côté.':'')+
 ' L’œil a sa pointe vers l’extérieur ; place-le, puis, l’œil choisi, « Verre d’œil » pose son verre dans le creux.');});}
+// étape 10 : chaque ligne a son icône (au trait, comme les feuilles de la page 3D) ; « Comment ça marche » se déplie au toucher
+function ligneR(c,ic,t,fn,cls){const b=bouton('',false,fn,cls);b.append(ico(ic),cree('span','',t));c.appendChild(b);return b;}
 function ouvrirPlusR(){feuilleR('Retouches',c=>{
-c.appendChild(bouton('Envoyer mes retouches à mon Claude',false,envoyerR));
-c.appendChild(bouton('Recentrer la vue',false,()=>{recentrerVue();fermerFeuilleR();}));
-c.appendChild(bouton('Tout remettre comme avant',false,toutRemettreR));
-texteR(c,'<b>Comment ça marche</b><ol><li>Touche une pièce : elle s’entoure d’orange. En mode <b>Points</b>, touche ses points (ronds blancs).</li><li>Choisis un outil (Déplacer, Tourner, Taille) et glisse un doigt. X, Y, Z bloquent un axe (Y = la hauteur). Un doigt sur l’outil Vue : tourner autour ; deux doigts : zoom.</li><li><b>Miroir</b> : la pièce jumelle de l’autre côté bouge pareil.</li><li>Tes retouches restent sur ce téléphone, même si tu fermes l’appli. « Envoyer » les donne à ton Claude, qui les recopie dans le vrai modèle.</li></ol>');
+ligneR(c,'envoi','Envoyer mes retouches à mon Claude',envoyerR,'bleu');
+ligneR(c,'cible','Recentrer la vue',()=>{recentrerVue();fermerFeuilleR();});
+ligneR(c,'annuler','Tout remettre comme avant',toutRemettreR,'rouge');
+texteR(c,'<details><summary>Comment ça marche</summary><ol><li>Touche une pièce : elle s’entoure d’orange. En mode <b>Points</b>, touche ses points (ronds blancs).</li><li>Choisis un outil (Déplacer, Tourner, Taille) et glisse un doigt. X, Y, Z bloquent un axe (Y = la hauteur). Un doigt sur l’outil Vue : tourner autour ; deux doigts : zoom.</li><li><b>Miroir</b> : la pièce jumelle de l’autre côté bouge pareil.</li><li>Tes retouches restent sur ce téléphone, même si tu fermes l’appli. « Envoyer » les donne à ton Claude, qui les recopie dans le vrai modèle.</li></ol></details>');
 texteR(c,'<b>Ce modèle</b><div>'+esc(R.base.it.n)+' · '+esc(R.base.vr==='-'?'une seule version':R.base.vr.replace(/&/g,' · '))+'<br>'+nb(R.tris)+' triangles · '+Object.keys(R.v.pieces).length+' pièce(s) retouchée(s) · '+R.v.ajouts.length+' ajout(s)</div>','infos');});}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LIEN_RETOUCHES=LIEN_DESSIN.replace(/\/images$/,'/retouches');
@@ -13333,7 +13442,7 @@ if (recentrer) recentrerVue({ az: 30, el: 20 });
 markDirty();
 }
 // l'anneau doré au sol sous le modèle choisi
-SC.anneau = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 64), new THREE.MeshBasicMaterial({ color: 0xffcf5a }));
+SC.anneau = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 64), new THREE.MeshBasicMaterial({ color: 0x5b7cfa }));
 SC.anneau.rotation.x = -Math.PI / 2;
 function majAnneau() {
 const s = sceneCourante(),
@@ -13599,7 +13708,10 @@ setTimeout(majInfoSc, (ms || 2500) + 40);
 function majBarresSc() {
 const s = sceneCourante();
 if (!s) return;
-$('#scnom').textContent = '🎬 ' + s.nom + ' ▾';
+// la barre du haut (étape 10) : « SCÈNE · n modèles », puis son nom et une petite flèche (toucher : mes scènes)
+const nm = cree('b', '', s.nom);
+nm.appendChild(ico('bas'));
+$('#scnom').replaceChildren(cree('span', 'msur', 'Scène · ' + s.items.length + (s.items.length > 1 ? ' modèles' : ' modèle')), nm);
 $('#scannule').disabled = !SC.hist.length;
 $('#screfait').disabled = !SC.redo.length;
 const l = $('#scitems');
@@ -13797,7 +13909,8 @@ synchroniser(true);
 }
 }
 );
-const x = bouton('🗑', false, () => effacerScene(s), 'danger');
+const x = bouton('', false, () => effacerScene(s), 'danger');
+x.appendChild(ico('corbeille'));
 x.setAttribute('aria-label', 'Effacer la scène ' + s.nom);
 l.appendChild(b);
 l.appendChild(x);
@@ -13882,19 +13995,25 @@ champ.focus();
 champ.select();
 } catch (_) {}
 }
+// une ligne de feuille avec son icône au trait (étape 10 : plus d'émoji)
+function ligneSc(ic, t, fn, cls) {
+const b = bouton('', false, fn, cls);
+b.append(ico(ic), cree('span', '', t));
+return b;
+}
 function plusScene() {
 const s = sceneCourante();
 feuilleSc('Scène : ' + s.nom, c => {
 c.appendChild(
-bouton('📷 Photo de la scène', false, () => {
+ligneSc('camera', 'Photo de la scène', () => {
 fermerFeuilleSc();
 ouvrirPhoto();
 })
 );
-c.appendChild(bouton('📂 Mes scènes (' + scenesIci().length + ')', false, mesScenes));
-c.appendChild(bouton('🏷 Renommer la scène', false, renommerScene));
+c.appendChild(ligneSc('dossier', 'Mes scènes (' + scenesIci().length + ')', mesScenes));
+c.appendChild(ligneSc('crayon', 'Renommer la scène', renommerScene));
 c.appendChild(
-bouton('⧉ Faire une copie de cette scène', false, () => {
+ligneSc('copier', 'Faire une copie de cette scène', () => {
 const n = nouvelleScene('Copie de ' + s.nom);
 n.items = JSON.parse(JSON.stringify(s.items));
 sauverScenes();
@@ -13918,7 +14037,7 @@ markDirty();
 plusScene();
 })
 );
-c.appendChild(bouton('📤 Envoyer la scène à mon Claude', false, envoyerScene));
+c.appendChild(ligneSc('envoi', 'Envoyer la scène à mon Claude', envoyerScene, 'bleu'));
 const m = cree('div', 'mode');
 m.innerHTML =
 '<b>Comment ça marche</b><ol><li>« ＋ Ajouter » : choisis un modèle dans la liste.</li><li>Touche un modèle pour le choisir (anneau doré), puis glisse un doigt : Déplacer, Hauteur, Tourner ou Taille.</li><li>Deux doigts : zoom et déplacement de la vue. « Vue » : un doigt fait tourner la vue.</li><li>La scène reste sur ce téléphone ; « Envoyer » la donne à ton Claude.</li></ol>';

@@ -303,7 +303,7 @@ function cadrerScene(recentrer) {
   markDirty();
 }
 // l'anneau doré au sol sous le modèle choisi
-SC.anneau = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 64), new THREE.MeshBasicMaterial({ color: 0xffcf5a }));
+SC.anneau = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 64), new THREE.MeshBasicMaterial({ color: 0x5b7cfa }));
 SC.anneau.rotation.x = -Math.PI / 2;
 function majAnneau() {
   const s = sceneCourante(),
@@ -569,7 +569,10 @@ function messageSc(t, ms) {
 function majBarresSc() {
   const s = sceneCourante();
   if (!s) return;
-  $('#scnom').textContent = '🎬 ' + s.nom + ' ▾';
+  // la barre du haut (étape 10) : « SCÈNE · n modèles », puis son nom et une petite flèche (toucher : mes scènes)
+  const nm = cree('b', '', s.nom);
+  nm.appendChild(ico('bas'));
+  $('#scnom').replaceChildren(cree('span', 'msur', 'Scène · ' + s.items.length + (s.items.length > 1 ? ' modèles' : ' modèle')), nm);
   $('#scannule').disabled = !SC.hist.length;
   $('#screfait').disabled = !SC.redo.length;
   const l = $('#scitems');
@@ -767,7 +770,8 @@ function mesScenes() {
             }
           }
         );
-      const x = bouton('🗑', false, () => effacerScene(s), 'danger');
+      const x = bouton('', false, () => effacerScene(s), 'danger');
+      x.appendChild(ico('corbeille'));
       x.setAttribute('aria-label', 'Effacer la scène ' + s.nom);
       l.appendChild(b);
       l.appendChild(x);
@@ -852,19 +856,25 @@ function renommerScene() {
     champ.select();
   } catch (_) {}
 }
+// une ligne de feuille avec son icône au trait (étape 10 : plus d'émoji)
+function ligneSc(ic, t, fn, cls) {
+  const b = bouton('', false, fn, cls);
+  b.append(ico(ic), cree('span', '', t));
+  return b;
+}
 function plusScene() {
   const s = sceneCourante();
   feuilleSc('Scène : ' + s.nom, c => {
     c.appendChild(
-      bouton('📷 Photo de la scène', false, () => {
+      ligneSc('camera', 'Photo de la scène', () => {
         fermerFeuilleSc();
         ouvrirPhoto();
       })
     );
-    c.appendChild(bouton('📂 Mes scènes (' + scenesIci().length + ')', false, mesScenes));
-    c.appendChild(bouton('🏷 Renommer la scène', false, renommerScene));
+    c.appendChild(ligneSc('dossier', 'Mes scènes (' + scenesIci().length + ')', mesScenes));
+    c.appendChild(ligneSc('crayon', 'Renommer la scène', renommerScene));
     c.appendChild(
-      bouton('⧉ Faire une copie de cette scène', false, () => {
+      ligneSc('copier', 'Faire une copie de cette scène', () => {
         const n = nouvelleScene('Copie de ' + s.nom);
         n.items = JSON.parse(JSON.stringify(s.items));
         sauverScenes();
@@ -888,7 +898,7 @@ function plusScene() {
         plusScene();
       })
     );
-    c.appendChild(bouton('📤 Envoyer la scène à mon Claude', false, envoyerScene));
+    c.appendChild(ligneSc('envoi', 'Envoyer la scène à mon Claude', envoyerScene, 'bleu'));
     const m = cree('div', 'mode');
     m.innerHTML =
       '<b>Comment ça marche</b><ol><li>« ＋ Ajouter » : choisis un modèle dans la liste.</li><li>Touche un modèle pour le choisir (anneau doré), puis glisse un doigt : Déplacer, Hauteur, Tourner ou Taille.</li><li>Deux doigts : zoom et déplacement de la vue. « Vue » : un doigt fait tourner la vue.</li><li>La scène reste sur ce téléphone ; « Envoyer » la donne à ton Claude.</li></ol>';

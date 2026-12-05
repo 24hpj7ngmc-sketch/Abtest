@@ -151,6 +151,8 @@ function entrerRetouche(){
   // Retoucher s'ouvre depuis l'éditeur de la page 3D, et y revient (12-page3d.js)
   ouvrirEditeur(true);
   R.base={k,it,ctx,c2,vr:variante(ctx),parts,bo:rec.bake||{},sc:+rec.scale||1,emp:empreinte(parts)};
+  // la barre du haut (étape 10) : « RETOUCHER » puis le nom du modèle
+  $('#ednom').textContent=it.n;
   const r=retouchesDe(k,R.base.vr);R.ancien=!!(r&&r.v.empreinte!==R.base.emp);
   R.v=r&&!R.ancien?JSON.parse(JSON.stringify({pieces:r.v.pieces||{},ajouts:r.v.ajouts||[]})):{pieces:{},ajouts:[]};
   R.b0=new Map();R.hist=[];R.redo=[];R.sel=null;R.selM=null;R.pts=new Set();R.outil='vue';R.axe=null;R.mode='objet';R.g=null;R.apercu=null;
@@ -357,7 +359,7 @@ function aideOutil(){if(R.mode==='points'&&!R.pts.size)return'touche les points 
 function majInfoR(){if(!R.on)return;let t;
   if(R.msg&&performance.now()<R.msgT)t=R.msg;
   else if(R.g&&R.g.xf&&R.g.txt)t=R.g.txt;
-  else if(!R.sel)t=R.mode==='points'?'Points : touche d’abord une pièce pour la choisir.':'Touche une pièce pour la choisir. Un doigt : tourner autour · deux doigts : zoom.';
+  else if(!R.sel)t=R.mode==='points'?'Points : touche d’abord une pièce pour la choisir.':'Touche une pièce pour la choisir.';
   else{const o=R.objets.get(R.sel);t=nomPiece(R.sel)+' · '+nb(o.tri)+' triangle'+(o.tri>1?'s':'');
     if(R.mode==='points')t+=' · '+R.pts.size+' point'+(R.pts.size>1?'s':'')+' choisi'+(R.pts.size>1?'s':'')+' sur '+soudure(o.base.shape).U.length;
     if(R.miroir)t+=R.selM&&R.selM!==R.sel?' · miroir : '+nomPiece(R.selM):R.selM===R.sel?' · pièce centrée':' · pas de jumelle';
@@ -387,11 +389,13 @@ function ouvrirCouleur(){if(!R.sel)return;feuilleR('Couleur de la pièce',c=>{
 function ouvrirFormes(){feuilleR('Ajouter une forme',c=>{for(const f in FORMES)c.appendChild(bouton(FORMES[f][0],false,()=>ajouterForme(f)));
   texteR(c,'Elle apparaît à côté de la pièce choisie (ou au centre de la vue), de la couleur de cette pièce. Ensuite : Déplacer, Tourner, Taille.'+(R.miroir?' Miroir mis : une deuxième forme apparaît de l’autre côté.':'')+
     ' L’œil a sa pointe vers l’extérieur ; place-le, puis, l’œil choisi, « Verre d’œil » pose son verre dans le creux.');});}
+// étape 10 : chaque ligne a son icône (au trait, comme les feuilles de la page 3D) ; « Comment ça marche » se déplie au toucher
+function ligneR(c,ic,t,fn,cls){const b=bouton('',false,fn,cls);b.append(ico(ic),cree('span','',t));c.appendChild(b);return b;}
 function ouvrirPlusR(){feuilleR('Retouches',c=>{
-  c.appendChild(bouton('Envoyer mes retouches à mon Claude',false,envoyerR));
-  c.appendChild(bouton('Recentrer la vue',false,()=>{recentrerVue();fermerFeuilleR();}));
-  c.appendChild(bouton('Tout remettre comme avant',false,toutRemettreR));
-  texteR(c,'<b>Comment ça marche</b><ol><li>Touche une pièce : elle s’entoure d’orange. En mode <b>Points</b>, touche ses points (ronds blancs).</li><li>Choisis un outil (Déplacer, Tourner, Taille) et glisse un doigt. X, Y, Z bloquent un axe (Y = la hauteur). Un doigt sur l’outil Vue : tourner autour ; deux doigts : zoom.</li><li><b>Miroir</b> : la pièce jumelle de l’autre côté bouge pareil.</li><li>Tes retouches restent sur ce téléphone, même si tu fermes l’appli. « Envoyer » les donne à ton Claude, qui les recopie dans le vrai modèle.</li></ol>');
+  ligneR(c,'envoi','Envoyer mes retouches à mon Claude',envoyerR,'bleu');
+  ligneR(c,'cible','Recentrer la vue',()=>{recentrerVue();fermerFeuilleR();});
+  ligneR(c,'annuler','Tout remettre comme avant',toutRemettreR,'rouge');
+  texteR(c,'<details><summary>Comment ça marche</summary><ol><li>Touche une pièce : elle s’entoure d’orange. En mode <b>Points</b>, touche ses points (ronds blancs).</li><li>Choisis un outil (Déplacer, Tourner, Taille) et glisse un doigt. X, Y, Z bloquent un axe (Y = la hauteur). Un doigt sur l’outil Vue : tourner autour ; deux doigts : zoom.</li><li><b>Miroir</b> : la pièce jumelle de l’autre côté bouge pareil.</li><li>Tes retouches restent sur ce téléphone, même si tu fermes l’appli. « Envoyer » les donne à ton Claude, qui les recopie dans le vrai modèle.</li></ol></details>');
   texteR(c,'<b>Ce modèle</b><div>'+esc(R.base.it.n)+' · '+esc(R.base.vr==='-'?'une seule version':R.base.vr.replace(/&/g,' · '))+'<br>'+nb(R.tris)+' triangles · '+Object.keys(R.v.pieces).length+' pièce(s) retouchée(s) · '+R.v.ajouts.length+' ajout(s)</div>','infos');});}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LIEN_RETOUCHES=LIEN_DESSIN.replace(/\/images$/,'/retouches');

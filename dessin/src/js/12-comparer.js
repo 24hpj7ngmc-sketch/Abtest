@@ -26,7 +26,27 @@ const CP = {
   boite: null
 };
 const PLACES = ['Avant', 'Pendant', 'Après'];
-const QUI = { dessin: '✍️', retouches: '🛠', jeu: '🎮', version: '🤖', maintenant: '🤖' };
+// d'où vient chaque étape : une icône au trait (étape 10 : plus d'émoji), les mêmes que les origines de la page 3D
+const QUI = { dessin: 'main', retouches: 'outil', jeu: 'globe', version: 'etincelle', maintenant: 'etincelle' };
+// une icône d'origine suivie de son texte
+const quiEt = (type, t) => {
+  const f = document.createDocumentFragment();
+  const i = ico(QUI[type] || 'etincelle', 'qui');
+  i.dataset.ico = QUI[type] || 'etincelle';
+  f.append(i, t);
+  return f;
+};
+// la légende des icônes, sous la liste des étapes
+function legendeCp(c, suite) {
+  const p = texteM(c, '');
+  p.className = 'cpleg';
+  for (const [type, t] of [['dessin', 'ton dessin'], ['retouches', 'tes retouches'], ['version', 'ton Claude'], ['jeu', 'le jeu']]) {
+    const s = cree('span');
+    s.append(quiEt(type, t));
+    p.appendChild(s);
+  }
+  if (suite) p.append(suite);
+}
 const dateCourte = iso => {
   try {
     return new Date(iso)
@@ -520,7 +540,7 @@ function rendreComparer() {
   }
   cam.aspect = asp;
   // les séparations
-  g.fillStyle = '#ffcf5a';
+  g.fillStyle = '#0e1014'; // la séparation : une ligne sombre (étape 10 ; dorée avant)
   for (const p of CP.panneaux.slice(1)) {
     if (p.x > 0) g.fillRect(p.x * k - 1.5 * k, 0, 3 * k, H);
     else if (p.y > 0) g.fillRect(0, p.y * k - 1.5 * k, W, 3 * k);
@@ -536,7 +556,7 @@ function majEtiquettesCp() {
   c.innerHTML = '';
   for (const p of CP.panneaux) {
     const e = CP.etats[p.i],
-      d = cree('div', 'cpet');
+      d = cree('div', 'cpet p' + p.p);
     d.style.left = p.x + 8 + 'px';
     d.style.top = p.y + 8 + 'px';
     d.style.maxWidth = Math.max(80, p.w - 16) + 'px';
@@ -546,17 +566,16 @@ function majEtiquettesCp() {
       d.classList.add('droite');
     }
     d.appendChild(cree('b', '', PLACES[p.p].toUpperCase()));
-    d.appendChild(
-      cree(
-        'span',
-        '',
-        QUI[e.type] +
-          ' ' +
-          (e.nom ? e.nom + ' · ' : '') +
+    const et = cree('span');
+    et.append(
+      quiEt(
+        e.type,
+        (e.nom ? e.nom + ' · ' : '') +
           (e.date ? dateCourte(e.date) + ' · ' : '') +
           (e.type === 'dessin' ? e.detail : e.type === 'version' || e.type === 'maintenant' ? e.detail : e.titre)
       )
     );
+    d.appendChild(et);
     if (e.erreur) d.appendChild(cree('span', 'err', 'Ne s’affiche pas : ' + e.erreur));
     c.appendChild(d);
   }
@@ -591,8 +610,11 @@ function majEtiquettesCp() {
 }
 
 // ---------------------------------------------------------------- les barres
+// la barre du haut (étape 10) : « COMPARER · n versions », puis le nom du modèle
 function majTitreCp(t) {
-  $('#cptitre').textContent = t || (CP.it ? '⇆ ' + nomCourt(CP.it.n) : '⇆ Comparer');
+  const n = CP.etats ? CP.etats.length : 0;
+  $('#cptitre .msur').textContent = 'Comparer' + (n > 1 ? ' · ' + n + ' versions' : '');
+  $('#cptitre b').textContent = t || (CP.it ? nomCourt(CP.it.n) : 'Comparer');
 }
 function messageCp(t, ms) {
   const m = $('#cpmsg');
@@ -621,20 +643,14 @@ function majBarresCp() {
       } else choisirEtape(p);
     });
     b.appendChild(cree('b', '', nom));
-    b.appendChild(
-      cree(
-        'span',
-        '',
-        e
-          ? QUI[e.type] + ' ' + (e.puce && e.type !== 'version' ? e.puce : e.date ? dateCourte(e.date) : e.titre)
-          : p === 1
-            ? '— rien'
-            : '…'
-      )
-    );
+    const sp = cree('span');
+    if (e) sp.append(quiEt(e.type, e.puce && e.type !== 'version' ? e.puce : e.date ? dateCourte(e.date) : e.titre));
+    else sp.textContent = p === 1 ? '— rien' : '…';
+    b.appendChild(sp);
     b.dataset.p = p;
     w.appendChild(b);
-    const v = bouton('▾', false, () => choisirEtape(p), 'pick');
+    const v = bouton('', false, () => choisirEtape(p), 'pick');
+    v.appendChild(ico('bas'));
     v.setAttribute('aria-label', 'Choisir l’étape ' + nom);
     w.appendChild(v);
     c.appendChild(w);
@@ -652,11 +668,13 @@ function choisirEtape(p) {
       c.appendChild(bouton('— Rien (comparer seulement Avant et Après)', CP.choix[1] < 0, () => mettreEtape(p, -1)));
     CP.etats.forEach((e, i) => {
       const b = bouton('', CP.choix[p] === i, () => mettreEtape(p, i), 'etape');
-      b.appendChild(cree('b', '', QUI[e.type] + ' ' + e.titre + (e.date ? ' · ' + dateCourte(e.date) : '')));
+      const t = cree('b');
+      t.append(quiEt(e.type, e.titre + (e.date ? ' · ' + dateCourte(e.date) : '')));
+      b.appendChild(t);
       b.appendChild(cree('span', '', e.type === 'dessin' ? e.detail : e.detail || ''));
       c.appendChild(b);
     });
-    texteM(c, '✍️ ton dessin · 🛠 tes retouches · 🤖 ton Claude · 🎮 le jeu');
+    legendeCp(c);
   });
 }
 async function mettreEtape(p, i) {
@@ -668,21 +686,13 @@ async function mettreEtape(p, i) {
 }
 function infosCp() {
   feuilleSc('Les étapes de ce modèle', c => {
-    texteM(c, '✍️ ton dessin · 🛠 tes retouches · 🤖 ton Claude · 🎮 le jeu. Du plus ancien au plus récent :');
+    legendeCp(c, ' Du plus ancien au plus récent :');
     CP.etats.forEach((e, i) => {
       const d = cree('div', 'infos');
       const pl = CP.choix.indexOf(i);
-      d.appendChild(
-        cree(
-          'b',
-          '',
-          QUI[e.type] +
-            ' ' +
-            e.titre +
-            (e.date ? ' · ' + dateCourte(e.date) : '') +
-            (pl >= 0 ? ' — ' + PLACES[pl].toUpperCase() : '')
-        )
-      );
+      const t = cree('b');
+      t.append(quiEt(e.type, e.titre + (e.date ? ' · ' + dateCourte(e.date) : '') + (pl >= 0 ? ' — ' + PLACES[pl].toUpperCase() : '')));
+      d.appendChild(t);
       d.appendChild(cree('div', '', e.msg ? messageCourt(e.msg) : e.detail || ''));
       c.appendChild(d);
     });
