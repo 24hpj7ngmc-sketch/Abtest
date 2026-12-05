@@ -456,6 +456,25 @@ def styles_atelier():
     return '/* les règles de l\'Atelier (dessin/src/style.css), recopiées par fabriquer.py (styles_atelier) */\n' + h
 
 
+NUMERO = 0  # main() le calcule (numero()) avant de fabriquer les pages
+
+
+def numero():
+    # le numéro de version de l'Atelier (demandé par Frédéric le 05/12 : « la version en haut de l'entête, à côté du Abtest ») : le nombre de
+    # commits qui ont changé l'Atelier (dessin/, sans les pages fabriquées ni les lots), plus un si des changements attendent encore leur
+    # commit (une page est fabriquée juste avant son commit). Refaite juste après le commit (le « --amend » du LISEZMOI § 2), elle garde le
+    # même numéro. Chaque publication de l'Atelier a donc le sien, un de plus que la précédente. 0 (rien d'affiché) sans historique git.
+    spec = ['--', 'dessin'] + [':(exclude)dessin/' + f for f in ('index.html', 'toit.html', 'ile.html', 'planche.html', 'lots')]
+    try:
+        n = int(git('rev-list', '--count', 'HEAD', *spec).strip())
+        if git('status', '--porcelain', *spec).strip():
+            n += 1
+        return n
+    except Exception as e:
+        print('numéro de version : indisponible (%s)' % e)
+        return 0
+
+
 def planche():
     # Planche : une page à part dans le même dossier (donc dans le périmètre de l'appli Atelier installée), autonome (pas de réseau)
     src = os.path.join(ICI, 'src', 'planche')
@@ -471,6 +490,8 @@ def planche():
     lien = re.search(r"^const LIEN_DESSIN='([^']+)';", lire(os.path.join(ICI, 'src', 'js', '12-plus.js')), re.M).group(1)
     assert js.count('/*@LIEN_DESSIN@*/') == 1
     js = js.replace('/*@LIEN_DESSIN@*/', json.dumps(lien))
+    assert js.count('/*@NUMERO@*/') == 1
+    js = js.replace('/*@NUMERO@*/', str(NUMERO))
     assert '</script' not in js, 'une chaîne « </script » dans Planche'
     h = lire(os.path.join(src, 'page.html'))
     for tag, val in (('/*@STYLE@*/', styles_atelier() + lire(os.path.join(src, 'style.css'))), ('/*@CODE@*/', "{\n'use strict';\n" + js + '\n}\n')):
@@ -482,13 +503,16 @@ def planche():
 
 
 def main():
+    global NUMERO
+    NUMERO = numero()
+    print('Atelier : version %d' % NUMERO)
     tpl = lire(os.path.join(ICI, 'src', 'page.html')).replace('/*@STYLE@*/', lire(os.path.join(ICI, 'src', 'style.css')))
     tpl = tpl.replace('/*@VISIONNEUSE@*/', visionneuse())
     assert tpl.count('/*@RETOUCHES@*/') == 1
     ret = retouches()
     tpl = tpl.replace('/*@RETOUCHES@*/', json.dumps(ret, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
     for tag, val in (('/*@SCENES@*/', scenes()), ('/*@IMAGES@*/', images()), ('/*@VIGNETTES@*/', vignettes()), ('/*@DATES@*/', dates()),
-                     ('/*@PREMIERES@*/', premieres())):
+                     ('/*@PREMIERES@*/', premieres()), ('/*@NUMERO@*/', NUMERO)):
         assert tpl.count(tag) == 1, tag
         tpl = tpl.replace(tag, json.dumps(val, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
     moteur = lire(os.path.join(A, 'gfx', 'three-lite.js'))

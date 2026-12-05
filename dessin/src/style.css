@@ -300,6 +300,8 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #ahaut .alogo .ico{width:18px;height:18px;stroke-width:2}
 #ahaut .anom{font-size:17px;font-weight:650;letter-spacing:-.01em}
 #ahaut .aprojet{margin-left:auto;flex:none;font-size:12.5px;font-weight:550;color:var(--a-tx2);padding:4px 9px;border-radius:6px;background:var(--a-s2)}
+/* le numéro de version de l'Atelier, à côté de « Abtest » (demandé par Frédéric le 05/12) */
+#ahaut .aver{margin-left:6px;font-weight:500;color:var(--a-tx3);font-variant-numeric:tabular-nums}
 #areglages{flex:none;width:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
 #areglages.actif{color:var(--a-tx);background:var(--a-s2)}
 #ahaut .asegs{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd)}

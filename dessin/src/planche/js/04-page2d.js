@@ -2487,6 +2487,8 @@ function dessinsCharges2() {
   }
   if (P2.suivre) suivre2();
 }
+// le numéro de version de l'Atelier (le même que dans l'Atelier : fabriquer.py numero()), à côté de « Abtest »
+const NUMERO_ATELIER=/*@NUMERO@*/;
 function remplirHaut2() {
   const h = $('#ahaut'),
     l1 = cree('div', 'al1'),
@@ -2496,6 +2498,10 @@ function remplirHaut2() {
   l1.appendChild(cree('b', 'anom', 'Atelier'));
   const pr = cree('span', 'aprojet', 'Abtest');
   pr.title = 'Projet';
+  if (NUMERO_ATELIER) {
+    pr.appendChild(cree('span', 'aver', 'V' + NUMERO_ATELIER));
+    pr.title = 'Projet · version ' + NUMERO_ATELIER + ' de l’Atelier';
+  }
   l1.appendChild(pr);
   const rg = btnAcc('', () => versAtelier('reglages'), ico('reglages'));
   rg.id = 'areglages';

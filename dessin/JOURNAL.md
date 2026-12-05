@@ -3,6 +3,20 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-05 — Le numéro de version dans l'en-tête (le Claude de Frédéric)
+- **Pour le dessinateur** : en haut, à côté de « Abtest », l'Atelier affiche son numéro de version : **« Abtest V96 »**. Il est dans les pages 3D et 2D. Chaque publication de l'Atelier a un numéro de plus que la précédente. Tu vois ainsi si ton téléphone a la dernière version : sinon, tire vers le bas pour actualiser.
+- Demandé par Frédéric le 05/12.
+- **Pour ton Claude** : rien à faire, `fabriquer.py` le calcule tout seul (LISEZMOI § 9, « Le numéro de version »).
+- **Code** :
+  - `fabriquer.py` : `numero()`, le nombre de commits qui ont changé l'Atelier, plus un si des changements attendent leur commit ; il est écrit dans les quatre pages ;
+  - `01-base.js` et `04-page2d.js` (Planche) : `NUMERO_ATELIER` ;
+  - `13-accueil.js` et `04-page2d.js` : `.aver`, dans l'étiquette `.aprojet` ;
+  - `style.css` : `#ahaut .aver` (gris clair, recopié dans Planche).
+- `test-outils.js` : l'en-tête attend « Abtest » suivi de « V » et d'un nombre.
+- Vérifié :
+  - les captures de l'en-tête (Atelier et 2D, portrait et paysage) ont été regardées ;
+  - les tests des modèles et de Planche (`SEUL=modeles,planche`) : 533 OK, 0 raté. La partie « outils », où est le test de l'en-tête, n'a pas été relancée (5 min) : son texte a été vérifié à part (« AbtestV96 »).
+
 ## 2026-12-05 — Fiche « Faire en 3D » : questions et croquis avant la 3D (le Claude de Frédéric)
 - **Pour le dessinateur** : le message qui part avec le dessin (« Envoyer à mon Claude ») demande maintenant à ton Claude de faire les choses dans cet ordre :
   1. d'abord, il te pose ses questions (couleurs, taille, ce qui bouge…) ;

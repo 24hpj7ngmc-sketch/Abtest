@@ -74,6 +74,7 @@ body.scenes #app>#ahaut,body.scenes #bas,body.comparer #app>#ahaut,body.comparer
 #ahaut .alogo .ico{width:18px;height:18px;stroke-width:2}
 #ahaut .anom{font-size:17px;font-weight:650;letter-spacing:-.01em}
 #ahaut .aprojet{margin-left:auto;flex:none;font-size:12.5px;font-weight:550;color:var(--a-tx2);padding:4px 9px;border-radius:6px;background:var(--a-s2)}
+#ahaut .aver{margin-left:6px;font-weight:500;color:var(--a-tx3);font-variant-numeric:tabular-nums}
 #areglages{flex:none;width:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
 #areglages.actif{color:var(--a-tx);background:var(--a-s2)}
 #ahaut .asegs{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd)}
@@ -3855,6 +3856,8 @@ function dessinsCharges2() {
   }
   if (P2.suivre) suivre2();
 }
+// le numéro de version de l'Atelier (le même que dans l'Atelier : fabriquer.py numero()), à côté de « Abtest »
+const NUMERO_ATELIER=96;
 function remplirHaut2() {
   const h = $('#ahaut'),
     l1 = cree('div', 'al1'),
@@ -3864,6 +3867,10 @@ function remplirHaut2() {
   l1.appendChild(cree('b', 'anom', 'Atelier'));
   const pr = cree('span', 'aprojet', 'Abtest');
   pr.title = 'Projet';
+  if (NUMERO_ATELIER) {
+    pr.appendChild(cree('span', 'aver', 'V' + NUMERO_ATELIER));
+    pr.title = 'Projet · version ' + NUMERO_ATELIER + ' de l’Atelier';
+  }
   l1.appendChild(pr);
   const rg = btnAcc('', () => versAtelier('reglages'), ico('reglages'));
   rg.id = 'areglages';

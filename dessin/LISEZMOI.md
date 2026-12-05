@@ -228,6 +228,8 @@ Une appli à part du jeu, au style « pro » (sombre neutre, accent bleu `#5b7cf
 moins pour tout ce qui se touche). Trois onglets dans l'en-tête, **Accueil | 3D | 2D**, et on glisse de l'un à l'autre au doigt
 (`12-glisser.js`). Tirer vers le bas en haut d'une page actualise (`12-rafraichir.js`) ; un rechargement rend le même écran (`12-ecran.js`).
 
+**Le numéro de version** (demandé par Frédéric le 05/12) est dans l'en-tête, à côté de « Abtest » : « Abtest V96 ». C'est le nombre de commits qui ont changé l'Atelier (`dessin/`, sans les pages fabriquées ni `lots/`), plus un si des changements attendent leur commit : chaque publication a le sien, un de plus que la précédente. `fabriquer.py` le calcule (`numero()`, il l'affiche : « Atelier : version 96 ») et l'écrit dans les quatre pages (`NUMERO_ATELIER` : `01-base.js`, et `04-page2d.js` pour la 2D). **Rien à faire de ta part** : fabrique les pages juste avant ton commit, comme d'habitude (§ 2). Sans historique git, rien ne s'affiche. Si deux publications partent du même commit (la tienne et celle de Frédéric), elles peuvent avoir le même numéro. La suivante remet le compte juste.
+
 | écran | ce qu'on y voit | fichiers |
 |---|---|---|
 | **Accueil** (`#accueil`) | recherche ; « Dernières avancées » (une carte étroite par création récente du dessinateur : AVANT son croquis, PENDANT la 1re 3D, APRÈS aujourd'hui) ; Projets (les trois îles et ses projets) ; Collections (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude) ; Réglages | `13-accueil`, `13-accueil-liste` (les listes façon gestionnaire), `12-avancees`, `12-modifs` (« Modifiés », dans « Tout voir »), `12-organiser` |
