@@ -12,7 +12,9 @@ const LMC = {
   mine: '#ffe9a8',
   taverne: '#ffb26b',
   elem: '#ff8fd0',
-  sanct: '#ffd25a'
+  sanct: '#ffd25a',
+  mairie: '#7fb2ff',
+  camp: '#ff8a7a'
 };
 function lobView() {
   let r = 50;
@@ -257,6 +259,16 @@ function lobMapDraw() {
         nom: 'Paramètres',
         lignes: CARTEMENU.generaux({
           son: [() => save.snd !== false, () => sndToggle()],
+          // (île vivante) la musique, séparée du son : non = plus de musique, les bruitages restent
+          musique: [
+            () => save.mus !== false,
+            v => {
+              if (v) delete save.mus;
+              else save.mus = false;
+              persist();
+              MUSIQUE.set(v);
+            }
+          ],
           sautAuto: [
             () => save.aj === true,
             v => {

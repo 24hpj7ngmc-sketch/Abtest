@@ -397,19 +397,21 @@ function lobbyTick(dt, now) {
                           : near.k === 'shop'
                             ? 'Marchand · ' + save.gold + ' or'
                             : near.k === 'mine'
-                              ? "Mine d'étoiles · +" + mineG() + ' or par partie'
+                              ? "Mine d'étoiles · +" + HV.mine.per(bLv('mine')) + ' or par partie'
                               : near.k === 'taverne'
                                 ? 'Taverne · ' + save.q.filter(q => q.p >= q.n).length + ' défi(s) à réclamer'
                                 : near.k === 'sanct'
                                   ? 'Sanctuaire · ' + (sanctEtat().pret ? 'coffre du jour prêt' : 'reviens demain')
-                                  : near.k === 'elem'
-                                    ? 'Hall des éléments · ' +
-                                      elNb() +
-                                      ' élément' +
-                                      (elNb() > 1 ? 's' : '') +
-                                      ' acheté' +
-                                      (elNb() > 1 ? 's' : '')
-                                    : 'Entrer chez toi';
+                                  : near.k === 'mairie' || near.k === 'camp'
+                                    ? metLabel(near.k)
+                                    : near.k === 'elem'
+                                      ? 'Hall des éléments · ' +
+                                        elNb() +
+                                        ' élément' +
+                                        (elNb() > 1 ? 's' : '') +
+                                        ' acheté' +
+                                        (elNb() > 1 ? 's' : '')
+                                      : 'Entrer chez toi';
         // à la Taverne : l'affiche du tableau des défis, le mur des records (Action : « Voir »)
         if (near.k === 'defi' || near.k === 'record') {
           w = 'Voir';

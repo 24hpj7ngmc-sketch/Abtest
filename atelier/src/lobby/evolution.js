@@ -50,7 +50,8 @@ function armesK() {
   return 1 - 0.1 * bonus('armes');
 }
 function shopK() {
-  return 1 - 0.1 * bonus('marchand');
+  // (île vivante) les marchandes : −5 % chacune (lobby/metiers.js)
+  return (1 - 0.1 * bonus('marchand')) * metPrix();
 }
 const MINEG = [0, 20, 40, 70, 110, 160, 220],
   mineG = () => MINEG[bLv('mine')],
@@ -65,5 +66,8 @@ const UPD = {
   taverne: ['Récompense des défis', l => '+' + 25 * (l - 1) + ' %'],
   elem: ['Prix de la maîtrise des éléments', l => '−' + 10 * (l - 1) + ' %'],
   // (absence, V17.3) le coffre du jour : +25 % par niveau (sanctK, lobby/sanctuaire.js)
-  sanct: ['Taille du coffre du jour', l => '+' + 25 * (l - 1) + ' %']
+  sanct: ['Taille du coffre du jour', l => '+' + 25 * (l - 1) + ' %'],
+  // (île vivante) la Mairie : un poste de plus par bâtiment à chaque niveau ; le Camp : plus de troupes (lobby/metiers.js)
+  mairie: ['Postes de travail en plus par bâtiment', l => '+' + (l - 1)],
+  camp: ['Troupes à l’entraînement', l => String(campTroupes(l))]
 };

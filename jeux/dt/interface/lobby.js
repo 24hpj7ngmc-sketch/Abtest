@@ -15,6 +15,8 @@ const LOBBY = (() => {
 // V6.4 : le saut auto (opts.sautAuto, le réglage « Saut auto » du lobby) : oui par défaut (absent) ; seul « faux » le coupe.
 // V7.0 : il se change dans l'onglet Paramètres de la carte (carte.js) : renvoyé au lobby (dt: 'reglages'), ou gardé dans save.aj sur la page seule
 let sautAutoOn = LOBBY ? LOBBY.sautAuto !== false : save.aj !== false;
+// (île vivante) le réglage « Musique » (opts.musique du lobby, absent = oui) : c'est le lobby qui joue la musique ; la ligne n'existe que dans le lobby
+let musiqueOn = !LOBBY || LOBBY.musique !== false;
 // V5.7 : les armes que le joueur possède (opts.armes, la règle des places du lobby V14.1) : les seules de la barre des armes en partie ; absent, vide ou sans clé connue : les six, comme avant
 // V7.5 (portail) : opts.arsenal = [{ arme, element }] (1 à 3, la 1re en main) : avec une liste valide, la barre n'a que ces armes, dans cet ordre (+ la Masse)
 let arsenalLobby = null;

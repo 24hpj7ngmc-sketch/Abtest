@@ -2,6 +2,8 @@
 
 À lire en 5 minutes. L'historique version par version, les décisions anciennes et les vieux contrats sont dans `HISTORIQUE.md`. Plan des dossiers : `ARCHITECTURE.md` ; contrat avec le lobby : `LOBBY.md` ; multi : `MULTI.md` ; guides par dossier : `regles/`, `affichage/`, `interface/` `LISEZMOI.md`.
 
+Prochaine version (île vivante, 05/12, branche `ile-vivante`) : la musique est jouée par le lobby (thème tendu de Dernier Toit) ; le jeu dit seulement quand le jour de horde commence et finit (message `{ dt: 'musique', combat }`, `interface/boucle.js`, annoncé par `'musique'` dans `accepte`) et montre la ligne « Musique : oui / non » dans Paramètres **dans le cadre du lobby seulement** (`opts.musique`, `musiqueOn` dans `interface/lobby.js`, renvoyé avec les réglages généraux). Copies refaites : `carte-menu.js`, `pont.js`.
+
 V7.6 (01/12, squelette, publiée avec le lobby V16.8) : l'écran de fin est le module commun `FIN` (`interface/fin.js`, copie : ne pas la modifier) avec « Repartir plus fort · jour N » / « Retour au lobby » / « Améliorer l'immeuble » ; la paie du lobby arrive par `DernierToit.paie(lignes)` (`{ dt: 'paie', lignes }`) ; stats de fin (tués, morts, jour atteint, fuyards, argent dépensé dans l'immeuble) envoyées aux autres joueurs (champ facultatif `p.E`) et comparées en colonnes ; jours joués par chaque joueur (`joue` dans `fin`) pour qui rejoint en cours de partie ; `PONT` (`interface/pont.js`) pour « fin » une seule fois et l'envoi protégé. Aucun numéro de version changé ; sauvegardes et vieux messages inchangés.
 
 ## V7.8 (touche) — le retour quand on touche un zombie

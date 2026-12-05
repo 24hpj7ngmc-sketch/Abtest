@@ -33,6 +33,8 @@ const CARTEMENU = (() => {
 .cm .cm-ouvre b{margin-left:auto}
 .cm .cm-ouvre i{font-style:normal;font-size:20px;line-height:1;color:var(--mute,#a2c0c7);margin-left:2px}
 .cm .cm-corps{display:flex;flex-direction:column;gap:7px;flex:none}
+.cm .cm-corps:has(> :nth-child(6)){gap:5px}
+.cm .cm-corps:has(> :nth-child(6)) > .cm-l{min-height:37px;padding-top:7px;padding-bottom:7px}
 .cm .cm-l{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:42px;margin:0;text-align:left;border:1px solid var(--line,rgba(255,255,255,.18));border-radius:9px;background:var(--panel-solid,#0d2a37);color:var(--fg,#ecf7f8);padding:9px 12px;font:600 13px var(--body,system-ui);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cm .cm-l b{font-family:var(--display,inherit);font-weight:700;color:var(--gold,#ffcf5a);white-space:nowrap}
 .cm .cm-l small{color:var(--mute,#a2c0c7);font-weight:500}
@@ -68,11 +70,18 @@ const CARTEMENU = (() => {
     st.textContent = CSS;
     document.head.appendChild(st);
   }
-  // Les réglages généraux : toujours les mêmes, dans le même ordre, partout. r = { son: [lire, écrire], sautAuto: [lire, écrire], camera: [lire, écrire] }
+  // Les réglages généraux : toujours les mêmes, dans le même ordre, partout. r = { son: [lire, écrire], musique: [lire, écrire] (facultatif), sautAuto: [lire, écrire], camera: [lire, écrire] }
   // (lire() rend la valeur, écrire(v) la change, la garde et la transmet : c'est au jeu de le faire).
+  // (île vivante) « Musique : oui / non », juste sous le Son et séparé de lui : couper la musique garde les bruitages ; un jeu d'avant qui ne donne pas `musique` n'a pas la ligne.
   function generaux(r) {
     return [
       { id: 'snd', nom: 'Son', val: r.son[0]() ? 'activé' : 'coupé', fait: () => r.son[1](!r.son[0]()) },
+      r.musique && {
+        id: 'mus',
+        nom: 'Musique',
+        val: r.musique[0]() ? 'oui' : 'non',
+        fait: () => r.musique[1](!r.musique[0]())
+      },
       { id: 'aj', nom: 'Saut auto', val: r.sautAuto[0]() ? 'oui' : 'non', fait: () => r.sautAuto[1](!r.sautAuto[0]()) },
       { id: 'cam', nom: 'Caméra', val: camNom(r.camera[0]()), fait: () => r.camera[1](camSuivante(r.camera[0]())) }
     ];

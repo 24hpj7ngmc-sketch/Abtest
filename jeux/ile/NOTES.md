@@ -2,6 +2,8 @@
 
 Fiche courte, à lire en 5 minutes. Tout l'historique (ce qui a été demandé et fait, version par version, avec les mesures et les « non vérifié ») est dans `HISTORIQUE.md`. Le contrat avec le lobby est dans `LOBBY.md`. Le détail fichier par fichier du code est dans `src/LISEZMOI.md`.
 
+**Prochaine version (île vivante, 05/12, branche `ile-vivante`) :** la musique est jouée par le lobby (thème héroïque de L'Île des Cinq) ; le jeu dit seulement quand une vague commence et finit (message `{ ile: 'musique', combat }`, `src/interface/boucle.js`, annoncé par `'musique'` dans `accepte`) et montre la ligne « Musique : oui / non » dans Paramètres **dans le cadre du lobby seulement** (`save.mus`, renvoyé par `reglages` comme `mus`). Copies refaites : `carte-menu.js` (ligne Musique facultative), `pont.js` (`PONT.reglages` lit `musique`/`mus`).
+
 **V3.22 (absence, 02/12, publiée avec le lobby V17.3) :** rien ne change dans le jeu ; seule la copie de l'ATH commun (`src/interface/ath.js`) est refaite : les annonces acceptent une action (`ath.toast(t, { action })`), `ath.annonceVive` / `ath.annonceFerme`, la marque `va`. L'Île des Cinq ne s'en sert pas.
 
 **V3.21 (lexique, 02/12, publiée avec le lobby V17.2) :** textes visibles alignés sur `atelier/commun/LEXIQUE.md` : l'argent de partie devient « pièces » (HUD, défenses, marchands, Guide, bonus « Pièces doubles », stat de fin « pièces dépensées », toasts), l'or ramené reste « or » (plus d'« or céleste »), « Retour sur l'île », « chef » pour l'hôte, « coéquipiers ». Rien dans le code ni les messages ne change (la clé de stat suit son libellé : FIN affiche la clé).

@@ -19,7 +19,9 @@ const BPN = {
     musee: ['Musée', 'le Musée'],
     mine: ['Mine d’étoiles', 'la Mine d’étoiles'],
     maison: ['Maison', 'la Maison'],
-    sanct: ['Sanctuaire', 'le Sanctuaire']
+    sanct: ['Sanctuaire', 'le Sanctuaire'],
+    mairie: ['Mairie', 'la Mairie'],
+    camp: ['Camp', 'le Camp']
   },
   BPOR = () => ({ texte: String(save.gold) + ' or', couleur: '#ffcf5a' }),
   BPEC = e => ({ texte: save.sh[e] + ' éclats', couleur: '#3fa9ff' });
@@ -718,7 +720,7 @@ BATD.mine = () => {
         id: 'recolte',
         nom: 'Récolte',
         pastille: pastLigne('mine', 'recolte'), // (pastilles) ✓ quand la récolte est prête
-        titre: B ? '+' + MINEG[lvOf(B)] + ' or par partie' : 'pas sur ton île',
+        titre: B ? '+' + HV.mine.per(lvOf(B)) + ' or par partie' : 'pas sur ton île', // (île vivante) avec les mineurs et les porteurs
         sous: r ? r.s : ''
       }
     ],
