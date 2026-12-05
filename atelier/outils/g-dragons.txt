@@ -1,0 +1,14 @@
+# (ressources, dragons) lobby/bebes.js
+BEB
+VIE
+bebT
+bebActives
+bebMasque
+bebVenir
+bebCibles
+bebTick
+ileVie
+ileVieTouche
+bebTous
+cbFire1
+bebProg

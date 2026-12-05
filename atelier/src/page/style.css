@@ -2111,6 +2111,30 @@ html:not(.lobby) .ath {
   box-shadow: none;
   filter: drop-shadow(0 0 3px rgba(92, 200, 255, 0.8));
 }
+#volC .gv-az {
+  left: -6px;
+  top: -8px;
+  width: 12px;
+  height: 16px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(160deg, #e6fbff, #5fd4ff 45%, #1b5fd6);
+  clip-path: polygon(50% 0, 92% 30%, 78% 100%, 22% 100%, 8% 30%);
+  box-shadow: none;
+  filter: drop-shadow(0 0 3px rgba(95, 212, 255, 0.8));
+}
+#volC .gv-mb {
+  width: 13px;
+  height: 11px;
+  left: -6px;
+  top: -5px;
+  border: 1px solid #aab6c6;
+  border-radius: 2px;
+  background:
+    linear-gradient(35deg, transparent 44%, #8fcfe8 45%, #8fcfe8 55%, transparent 56%),
+    linear-gradient(180deg, #ffffff, #d9d3c5);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
 
 /* ---- Pastilles du lobby (V17.0, lobby/pastilles.js) : la couche des bulles « à récupérer » posée sur la vue 3D, sous les boutons de l'ATH ---- */
 #pastC {

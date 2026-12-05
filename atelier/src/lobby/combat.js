@@ -609,7 +609,7 @@ function cbFire1(release) {
     has = x => el === x || he === x,
     // (V17.5) cibS : les cibles au sol (mannequins, joueurs) ; cib : avec le dragon du ciel, que seuls les tirs touchent (ni le lance-flammes, ni les passifs, ni les zones au sol)
     cibS = cbTargets(),
-    cib = cibS.concat(drgCibles()),
+    cib = cibS.concat(drgCibles(), bebCibles()),
     o = cbEye(),
     d0 = cbDir(o, cib),
     R = 51 * (1 + (m.hLife || 0)),
@@ -790,7 +790,7 @@ function cbTick(dt, now) {
     ath.visee &&
     !WT[tWeap].scope &&
     CB.cd <= 0 &&
-    cbOnTarget(cbEye(), cbTargets().concat(drgCibles()))
+    cbOnTarget(cbEye(), cbTargets().concat(drgCibles(), bebCibles()))
   )
     cbFire(false);
   // le recul subi retombe vite ; un ralentissement dure un instant
