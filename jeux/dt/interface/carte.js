@@ -170,7 +170,13 @@ function openMap() {
 // V7.0 : un réglage général changé ici : gardé, et renvoyé au lobby qui le garde pour tous les jeux
 function reglageGeneral() {
   store();
-  versLobby({ dt: 'reglages', son: save.snd !== false, sautAuto: sautAutoOn, camera: CARTEMENU.camera(save.sens) });
+  versLobby({
+    dt: 'reglages',
+    son: save.snd !== false,
+    musique: musiqueOn,
+    sautAuto: sautAutoOn,
+    camera: CARTEMENU.camera(save.sens)
+  });
 }
 // dessine la grande carte et refait le menu commun de la carte (CARTEMENU, carte-menu.js, copie de l'original du lobby) :
 // V7.0 (lobby V16.1, demande de Frédéric) : « Paramètres » = les réglages généraux, les mêmes partout (Son, Saut auto, Caméra), et en bas le numéro
@@ -199,6 +205,16 @@ function mapDraw() {
               reglageGeneral();
             }
           ],
+          // (île vivante) la musique, séparée du son (jouée par le lobby : pas de ligne sur la page seule)
+          musique: LOBBY
+            ? [
+                () => musiqueOn,
+                v => {
+                  musiqueOn = v;
+                  reglageGeneral();
+                }
+              ]
+            : null,
           sautAuto: [
             () => sautAutoOn,
             v => {

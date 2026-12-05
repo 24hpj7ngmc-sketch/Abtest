@@ -138,7 +138,12 @@ const fs = require('fs');
   );
 
   // ---- 5. les effets dans les règles (h.fx / h.fv)
-  await G(() => __g().EFX.raz());
+  // raz : vide aussi ce que le héros garde de la section 4 (les 4 effets pris au hasard pouvaient contenir Dégâts)
+  await G(() => {
+    const g = __g();
+    g.EFX.raz();
+    g.fxSet(g.sim.hero, g.EFX.etat());
+  });
   const r5 = await G(() => {
     const g = __g(),
       s = g.sim,

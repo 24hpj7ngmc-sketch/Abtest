@@ -311,6 +311,8 @@ function lobAct(n) {
   else if (N.k === 'autel') elemOpen(N.i);
   else if (N.k === 'elem') elemOpen();
   else if (N.k === 'sanct') sanctOuvrir();
+  else if (N.k === 'mairie' || N.k === 'camp')
+    batOuvrir(N.k, '', { B: N.B }); // (île vivante) lobby/metiers.js
   else if (N.k === 'musee') lootOpen();
   else if (N.k === 'shop') shopOpen();
   else if (N.k === 'maison') homeOpen();

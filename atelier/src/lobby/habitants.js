@@ -1,4 +1,7 @@
 // [lobby/habitants.js] Les habitants du village : ils vont d'un bâtiment à l'autre par les chemins.
+// (île vivante, déc. 2026) Ils ont un métier (lobby/metiers.js : la Mairie les répartit) : chacun travaille devant SON bâtiment avec son outil et son geste (pioche à la Mine,
+// marteau à l'Arsenal, balance au Marchand), puis repart un moment par les chemins ; le porteur fait la navette de la Mine au Marchand, sac au dos ; les gardes font la ronde autour du village ;
+// les troupes s'entraînent devant les mannequins du Camp (elles ne bougent pas). Les libres se promènent comme avant. Ils parlent quand on passe près d'eux (lobby/paroles.js).
 // ---- les habitants
 const pnjDoor = B => {
   const R = rOf(B) + 1.5,
@@ -60,9 +63,63 @@ function pnjRoute(N, B) {
   pts.push(pnjDoor(B));
   return pts;
 }
+
+// ---- les métiers : la place de travail (devant le bâtiment, côte à côte), la ronde des gardes
+function pnjPoste(B, i, n) {
+  const a = B.r + (i - (n - 1) / 2) * 0.3,
+    R = rOf(B) + 1.4;
+  return [B.x + Math.sin(a) * R, B.z + Math.cos(a) * R];
+}
+function pnjRonde(i) {
+  const W = [],
+    R = Math.min(RI - 12, 46 + (i % 2) * 7);
+  for (let k = 0; k < 12; k++) {
+    const a = ((k + i * 0.5) / 12) * 6.2832;
+    let x = Math.sin(a) * R,
+      z = Math.cos(a) * R;
+    for (let e = 0; e < 6 && !pnjFree(x, z); e++) {
+      x *= 1.06;
+      z *= 1.06;
+    }
+    if (pnjFree(x, z)) W.push([x, z]);
+  }
+  return W.length ? W : [[0, -12]];
+}
+// un trajet par les chemins jusqu'au bâtiment B, qui finit à la place p (au lieu d'un point au hasard devant la porte)
+function pnjVers(N, B, p) {
+  const r = pnjRoute(N, B);
+  if (p) r[r.length - 1] = p;
+  return r;
+}
 function pnjGoal(N) {
   const role = save.vil.filter(B => CAT[B.t].up),
-    home = role.find(B => B.id === N.home);
+    home = role.find(B => B.id === N.home),
+    J = N.job;
+  N.geste = null;
+  if (J && J.k === 'garde') {
+    N.wp = (N.wp + 1) % N.ronde.length;
+    return N.ronde[N.wp];
+  }
+  if (J && J.k === 'porteur') {
+    N.cote = 1 - N.cote;
+    const B = N.cote ? N.B2 : N.B;
+    N.path = pnjVers(N, B, pnjPoste(B, 2 + N.i, 5));
+    return N.path.shift();
+  }
+  if (J) {
+    // au travail : de temps en temps on part se promener (un autre bâtiment), puis on revient à son poste
+    if (N.etat === 'travail' && role.length > 1 && Math.random() < 0.35) {
+      N.etat = 'balade';
+      const autres = role.filter(B => B !== N.B);
+      N.path = pnjRoute(N, autres[Math.floor(Math.random() * autres.length)]);
+      return N.path.shift();
+    }
+    const near = Math.hypot(N.x - N.sx, N.z - N.sz) < 1.2;
+    N.etat = near ? 'travail' : 'retour';
+    if (near) return [N.sx, N.sz];
+    N.path = pnjVers(N, N.B, [N.sx, N.sz]);
+    return N.path.shift();
+  }
   if (N.an) {
     for (let k = 0; k < 8; k++) {
       const a = Math.random() * 6.2832,
@@ -81,6 +138,11 @@ function pnjGoal(N) {
   N.path = pnjRoute(N, home && Math.random() < 0.4 ? home : role[Math.floor(Math.random() * role.length)]);
   return N.path.shift();
 }
+// la signature de ce qui fait les villageois (répartition, habitants, Camp) : quand elle change, on les refait (lobby/metiers.js)
+function pnjSigne() {
+  const camp = save.vil.find(B => B.t === 'camp' && !B.o);
+  return JSON.stringify(metRep()) + '|' + metHab() + '|' + (camp ? camp.id + ':' + lvOf(camp) : '');
+}
 function pnjMake() {
   const P = PAY,
     th = P.th,
@@ -90,48 +152,197 @@ function pnjMake() {
   const mv = 'pnj.villageois',
     ma = 'pnj.animal';
   if (!payHas(mv)) return;
-  const n = Math.min(12, 4 + role.length);
-  for (let i = 0; i < n + 3; i++) {
-    const an = i >= n;
-    if (an && !payHas(ma)) break;
+  P.pnjSig = pnjSigne();
+  const mk = (v, o) => mdlOf(mv, { th, v, o }, 't' + th + 'v' + v + (o ? 'o' + o : ''), { cast: false }),
+    base = (i, g, x, z, o) =>
+      Object.assign(
+        {
+          g,
+          an: false,
+          x,
+          z,
+          y: 0,
+          tx: x,
+          tz: z,
+          wait: hsh(i, 7) * 3,
+          w: 0,
+          ry: hsh(i, 8) * 6.28,
+          ph: i * 1.9,
+          home: -1,
+          hx: x,
+          hz: z,
+          sp: 1.25 + hsh(i, 9) * 0.5
+        },
+        o
+      ),
+    pose = N => {
+      N.y = hAt(N.x, N.z);
+      P.root.add(N.g);
+      P.pnj.push(N);
+    };
+  // les habitants : d'abord ceux qui ont un métier (dans l'ordre de la Mairie), puis les libres
+  const R = metRep(),
+    H = metHab(),
+    vilB = t => save.vil.find(B => B.t === t && !B.o);
+  let i = 0;
+  for (const M of METIERS) {
+    const n = R[M.k] || 0,
+      B = vilB(M.k === 'porteur' ? 'mine' : M.b),
+      B2 = M.k === 'porteur' ? vilB('marchand') : null;
+    if (!B || (M.k === 'porteur' && !B2)) continue;
+    for (let j = 0; j < n; j++, i++) {
+      const v = i % 3,
+        sp = M.k === 'porteur' ? pnjPoste(B, 2 + j, 5) : pnjPoste(B, j, n),
+        N = base(i, mk(v, M.o), sp[0], sp[1], {
+          job: M,
+          B,
+          B2,
+          i: j,
+          sx: sp[0],
+          sz: sp[1],
+          home: B.id,
+          etat: 'travail',
+          cote: 0
+        });
+      if (M.k === 'garde') {
+        N.ronde = pnjRonde(j);
+        N.wp = Math.floor(hsh(i, 3) * N.ronde.length);
+        N.x = N.tx = N.ronde[N.wp][0];
+        N.z = N.tz = N.ronde[N.wp][1];
+        N.sp = 1.05;
+      } else if (M.k === 'porteur') N.sp = 1.15;
+      else {
+        N.wait = 3 + hsh(i, 7) * 8; // déjà au travail en arrivant sur l'île
+        N.geste = M.o;
+      }
+      pose(N);
+    }
+  }
+  for (; i < H; i++) {
     const v = i % 3,
-      g = an ? mdlOf(ma, { th }, 't' + th, { cast: false }) : mdlOf(mv, { th, v }, 't' + th + 'v' + v, { cast: false }),
       B = role.length ? role[i % role.length] : null,
       p = B ? pnjDoor(B) : [(hsh(i, 5) - 0.5) * 20, -10 + (hsh(i, 6) - 0.5) * 14];
-    const N = {
-      g,
-      an,
-      x: p[0],
-      z: p[1],
-      y: 0,
-      tx: p[0],
-      tz: p[1],
-      wait: hsh(i, 7) * 5,
-      w: 0,
-      ry: hsh(i, 8) * 6.28,
-      ph: i * 1.9,
-      home: B ? B.id : -1,
-      hx: p[0],
-      hz: p[1],
-      sp: an ? 2.1 : 1.25 + hsh(i, 9) * 0.5
-    };
-    N.y = hAt(N.x, N.z);
-    P.root.add(g);
-    P.pnj.push(N);
+    pose(base(i, mk(v), p[0], p[1], { home: B ? B.id : -1 }));
+  }
+  // les troupes du Camp : à leur place devant les mannequins, tournées vers eux ; elles s'entraînent sans bouger
+  const camp = vilB('camp'),
+    cg = camp && vilV.get(camp.id),
+    pl = cg && cg.userData.m && cg.userData.m.userData.prep.troupes;
+  if (camp && pl)
+    for (let j = 0; j < Math.min(pl.length, campTroupes(lvOf(camp))); j++, i++) {
+      const q = vilMonde(camp, pl[j][0], pl[j][1]),
+        N = base(i, mk(j % 3, 'troupe'), q[0], q[1], {
+          job: { k: 'troupe', o: 'epee' },
+          B: camp,
+          fixe: true,
+          geste: 'epee',
+          sp: 0
+        });
+      N.ry = camp.r;
+      N.wait = 1e9;
+      pose(N);
+    }
+  // les animaux
+  if (payHas(ma))
+    for (let k = 0; k < 3; k++, i++) {
+      const B = role.length ? role[k % role.length] : null,
+        p = B ? pnjDoor(B) : [(hsh(i, 5) - 0.5) * 20, -10 + (hsh(i, 6) - 0.5) * 14];
+      pose(
+        base(i, mdlOf(ma, { th }, 't' + th, { cast: false }), p[0], p[1], { an: true, sp: 2.1, home: B ? B.id : -1 })
+      );
+    }
+}
+// arrivé au bout du trajet : on attend, ou on travaille (au poste)
+function pnjArrive(N) {
+  N.path = null;
+  N.stuck = 0;
+  const J = N.job;
+  if (N.an) N.wait = 1 + Math.random() * 3;
+  else if (!J) N.wait = 2.5 + Math.random() * 7;
+  else if (J.k === 'garde') N.wait = 0.8 + Math.random() * 1.6;
+  else if (J.k === 'porteur') {
+    N.wait = 2.6;
+    N.geste = 'porte'; // il pose ou reprend son sac
+  } else if (N.etat === 'balade') N.wait = 2 + Math.random() * 4;
+  else {
+    N.etat = 'travail';
+    N.wait = 9 + Math.random() * 9;
+    N.geste = J.o;
   }
 }
+// le geste de travail : les bras (et un peu le corps) ; posé après la marche (K.pose)
+function pnjGeste(N, t) {
+  const nd = N.g.userData.nodes,
+    aR = nd.armR,
+    aL = nd.armL,
+    c = nd.corps,
+    u = (f, d) => (((t * f + N.ph * d) % 1) + 1) % 1,
+    frappe = (v, hautF) => (v < hautF ? 0.35 + 2.25 * (v / hautF) : 2.6 - 2.25 * ((v - hautF) / (1 - hautF)));
+  N.lean = true;
+  if (N.geste === 'pioche') {
+    const v = u(0.85, 0.37),
+      a = frappe(v, 0.68);
+    aR.rotation.x = aL.rotation.x = a;
+    c.rotation.x = v < 0.68 ? 0.05 : 0.05 + 0.22 * Math.sin(((v - 0.68) / 0.32) * Math.PI);
+  } else if (N.geste === 'marteau') {
+    const v = u(1.5, 0.29);
+    aR.rotation.x = frappe(v, 0.6) * 0.85;
+    aL.rotation.x = 0.55;
+    c.rotation.x = 0.08;
+  } else if (N.geste === 'balance') {
+    aR.rotation.x = 0.45 + 0.14 * Math.sin(t * 2.1 + N.ph);
+    aL.rotation.x = 0.7 + 0.55 * Math.max(0, Math.sin(t * 1.3 + N.ph));
+    c.rotation.x = 0;
+  } else if (N.geste === 'porte') {
+    const k = Math.sin(Math.min(1, (2.6 - N.wait) / 2.6) * Math.PI);
+    c.rotation.x = 0.45 * k;
+    aR.rotation.x = aL.rotation.x = 0.9 * k;
+  } else if (N.geste === 'epee') {
+    const v = u(1.1, 0.41),
+      a = frappe(v, 0.55);
+    aR.rotation.x = a * 0.9;
+    aR.rotation.z = -0.35 * Math.sin(v * Math.PI);
+    aL.rotation.x = 0.8;
+    c.rotation.y = 0.18 * Math.sin(v * 6.2832);
+    c.rotation.x = 0.05;
+  }
+}
+function pnjRepos(N) {
+  if (!N.lean) return;
+  N.lean = false;
+  const nd = N.g.userData.nodes;
+  nd.corps.rotation.x = nd.corps.rotation.y = 0;
+  nd.armR.rotation.z = 0;
+}
 function pnjTick(dt, t) {
-  const P = PAY;
+  const P = PAY,
+    now = performance.now();
+  // la Mairie a changé, une maison ou une évolution a amené du monde, le Camp a monté : on refait les villageois
+  if (now - (P.pnjT || 0) > 500) {
+    P.pnjT = now;
+    if (P.pnjSig !== undefined && pnjSigne() !== P.pnjSig) pnjMake();
+  }
+  let parle = null,
+    pd = 3.4;
   for (const N of P.pnj) {
     const dp = Math.hypot(LB.x - N.x, LB.z - N.z);
     let face = null;
     if (!N.an && dp < 3.4 && LB.on) {
-      N.wait = Math.max(N.wait, 0.6);
-      face = [LB.x - N.x, LB.z - N.z];
+      if (dp < pd) {
+        pd = dp;
+        parle = N;
+      }
+      if (!N.fixe || dp < 2.2) {
+        N.wait = Math.max(N.wait, 0.6);
+        face = [LB.x - N.x, LB.z - N.z];
+      }
     }
-    if (N.wait > 0) {
+    if (N.fixe) {
+      // une troupe : elle reste à sa place et s'entraîne (elle se tourne vers toi si tu es tout près)
+    } else if (N.wait > 0) {
       N.wait -= dt;
       N.w += (0 - N.w) * Math.min(1, dt * 8);
+      if (!face && N.geste && N.B && N.geste !== 'porte') face = [N.B.x - N.x, N.B.z - N.z];
       if (N.wait <= 0) {
         const q = pnjGoal(N);
         N.tx = q[0];
@@ -146,11 +357,8 @@ function pnjTick(dt, t) {
         N.tx = q[0];
         N.tz = q[1];
         N.stuck = 0;
-      } else if (d < 0.5 || (N.stuck || 0) > 3) {
-        N.wait = N.an ? 1 + Math.random() * 3 : 2.5 + Math.random() * 7;
-        N.stuck = 0;
-        N.path = null;
-      } else {
+      } else if (d < 0.5 || (N.stuck || 0) > 3) pnjArrive(N);
+      else {
         dx /= d;
         dz /= d;
         let nx = N.x + dx * N.sp * dt,
@@ -207,6 +415,12 @@ function pnjTick(dt, t) {
     N.g.position.set(N.x, N.y, N.z);
     N.g.rotation.y = N.ry;
     N.g.visible = dp < 60;
-    if (N.g.visible) K.pose(N.g, t, N.ph, N.an ? 0.35 + 0.65 * N.w : N.w);
+    if (N.g.visible) {
+      K.pose(N.g, t, N.ph, N.an ? 0.35 + 0.65 * N.w : N.w);
+      // le geste de travail : au poste (ou à l'entraînement), pas pendant qu'il te parle
+      if (N.geste && (N.fixe || N.wait > 0) && !(face && dp < 3.4 && !N.fixe)) pnjGeste(N, t);
+      else pnjRepos(N);
+    }
   }
+  parTick(parle, now); // (île vivante) la bulle du villageois le plus proche (lobby/paroles.js)
 }

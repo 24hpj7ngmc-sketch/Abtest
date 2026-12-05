@@ -409,6 +409,7 @@ function crewApplique(v, rawI, rawM) {
 function crewHomeRecu(v) {
   if (!v || typeof v !== 'object' || !v.ile) return;
   CR.hv = v;
+  if (typeof metRecuChez === 'function') metRecuChez(v); // (île vivante) la répartition des villageois : la plus récente gagne
   if (typeof absRecu === 'function') absRecu(save.monCrew);
   if (NU() && NU().etat === 'ok') journalElague(save.monCrew, v.journal);
   crewHomeSync();

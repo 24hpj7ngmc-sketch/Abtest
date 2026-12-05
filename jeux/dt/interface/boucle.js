@@ -16,7 +16,8 @@ let saveT = 10,
   capNow = 1400,
   prT = 0,
   miniT = 0,
-  stepT = 0;
+  stepT = 0,
+  musCb = false; // (île vivante) le dernier « combat » dit au lobby (le jour de horde) pour la musique
 // V6.4 : le joystick vu par MARCHE.sprint ({ f, r, full : le temps passé à fond vers l'avant })
 const sprJ = { f: 0, r: 0, full: 0 };
 function frame(now) {
@@ -25,6 +26,14 @@ function frame(now) {
   let dt = Math.min(0.05, dtReel);
   last = now;
   if (!S) return;
+  // (île vivante) la musique (jouée par le lobby) monte pendant le jour de horde et redescend entre deux
+  {
+    const cb = !!(running && S.phase === 'day');
+    if (cb !== musCb) {
+      musCb = cb;
+      versLobby({ dt: 'musique', combat: cb });
+    }
+  }
   multiAvant();
   devTick(dtReel);
   fpsA += (1 / Math.max(dt, 1e-3) - fpsA) * 0.05;

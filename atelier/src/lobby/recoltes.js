@@ -6,7 +6,7 @@ const HVH = 6,
   HVI = 8; // heures pour remplir une réserve de ressources vide sans jouer ; heures pour qu'un préparatif soit prêt sans jouer (sinon : deux parties)
 const artN = () => LOOT.filter(A => save.loot[A[0]] > 0).length;
 const HV = {
-  mine: { u: 'or', per: l => MINEG[l] },
+  mine: { u: 'or', per: l => Math.round(MINEG[l] * metMine()) }, // (île vivante) mineurs et porteurs : +20 % et +10 % chacun (lobby/metiers.js)
   musee: { u: 'or', per: l => 5 * l + 5 * artN() },
   hall: { u: 'éclats', per: l => 20 + 10 * l },
   marchand: { it: 'boost', n: 'Bourse de départ', v: () => BOOST_G, t: v => '+' + v + ' or au départ' },
@@ -22,6 +22,7 @@ const hvB = k => myVil().find(B => B.t === k),
 function hvAdd(k, f) {
   const B = hvB(k);
   if (!B) return;
+  if (k === 'armes') f *= metForge(); // (île vivante) les forgerons : l'affûtage prêt plus vite (lobby/metiers.js)
   const l = lvOf(B),
     H = HV[k];
   if (typeof save.hv.s[k] !== 'number') save.hv.s[k] = H.it ? 1 : H.per(l);
@@ -96,7 +97,7 @@ function mineLab(N) {
   const Bm = myB(N.B),
     s = Math.floor(save.hv.s.mine || 0),
     R = Bm && hvReady(Bm);
-  if (N.k === 'filon') return 'Grand filon · niv. ' + lvOf(N.B) + ' · +' + MINEG[lvOf(N.B)] + ' or par partie';
+  if (N.k === 'filon') return 'Grand filon · niv. ' + lvOf(N.B) + ' · +' + HV.mine.per(lvOf(N.B)) + ' or par partie';
   return !Bm
     ? 'Wagonnet · pas de mine sur ton île'
     : R
@@ -153,7 +154,12 @@ function upEtat(B) {
     l = lvOf(B),
     mx = l >= (C.mx || 3),
     c = UPC[l + 1],
-    lag = B.t === 'hall' ? save.vil.filter(o => o !== B && !o.o && CAT[o.t].up && o.t !== 'sanct' && lvOf(o) < l) : [], // le Sanctuaire (le coffre du jour) ne retient pas l'évolution du Hall
+    lag =
+      B.t === 'hall'
+        ? save.vil.filter(
+            o => o !== B && !o.o && CAT[o.t].up && !['sanct', 'mairie', 'camp'].includes(o.t) && lvOf(o) < l
+          )
+        : [], // le Sanctuaire (le coffre du jour), la Mairie et le Camp (île vivante) ne retiennent pas l'évolution du Hall
     cond = mx
       ? null
       : B.t === 'hall'

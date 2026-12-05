@@ -30,6 +30,7 @@ La page : tables, base, arbres des héros et des armes, réglages du portail, co
 Les sons du lobby.
 
 - `sound.js` (184 lignes) : Les sons du lobby : un fond sonore et quelques bruitages, tous fabriqués à la volée par le navigateur (aucun fichier son).
+- `musique.js` : (île vivante) la musique, composée en code (`MUSIQUE`) : paisible sur l'île, un thème par jeu (L'Île des Cinq héroïque, Dernier Toit tendu) joué par le lobby, la couche du combat qui monte et redescend, fondus, réglage « Musique » (`save.mus`) séparé du Son, `MUSIQUE.rendre` (hors ligne, tests).
 
 ## affichage/
 
@@ -58,6 +59,7 @@ L'Île céleste : le lobby, son village, ses bâtiments, le Guide, les deux port
 - `evolution.js` : Le renom (la maîtrise des éléments compte) et la seule progression : l'évolution de l'île (niveau du Hall), qui agrandit l'île.
 - `recoltes.js` (173 lignes) : Les récoltes : chaque bâtiment qui produit a une réserve, qu'on ramasse en passant ; préparatifs pour la prochaine partie ; à la Mine d'étoiles, « Voir » sur le wagonnet ou le grand filon (mineVoir, mineLab).
 - `sanctuaire.js` : Le Sanctuaire, le coffre du jour (absence, chantier S) : la série de sept jours (`save.coffre`), `sanctEtat`, `sanctOuvrir` (la page), `sanctPrendre` (crédite), `sanctInstall`, la page de la série du panneau commun (`sanctDesc`), `sanctTick` (lueur du coffre prêt).
+- `metiers.js` : (île vivante) les métiers des villageois (`METIERS`), les habitants (`metHab`), les postes (`metPostes`), la répartition de l'île (`metRep`, `save.met`, `iles/<code>/metiers` : tout le crew peut la changer, `metChanger`, `metRecuChez`), les effets (`metMine`, `metForge`, `metPrix`), la Mairie et le Camp posés dans une île d'avant (`metInstall`), leurs panneaux (`BATD.mairie`, `BATD.camp`), `campTroupes`.
 - `taverne.js` : La taverne et ses défis ; le panneau du renom (renOpen('rec') : les records surlignés) ; dans la Taverne où l'on entre, le tableau des défis (trois affiches peintes sur une toile, cochées quand le défi est réussi), le mur des records, les trophées (tavVue à la pose, tavTick à chaque image ; tavOpen(i) : le panneau surligne le défi de l'affiche).
 - `etat.js` (187 lignes) : L'état du lobby (LB), ce qu'affiche le haut de l'écran, l'entrée et la sortie du lobby, le point d'apparition.
 - `guide.js` (452 lignes) : Le Guide du lobby : la visite pas à pas du village, ses sujets quand on lui reparle.
@@ -85,7 +87,8 @@ L'Île céleste : le lobby, son village, ses bâtiments, le Guide, les deux port
 - `ile.js` : L'Île des Cinq derrière le premier portail : le jeu tourne dans son cadre (ile/ile-pour-lobby.js) ; le lobby l'ouvre, lui donne ses bonus (dont la maîtrise des éléments et les éléments ouverts, V14.0), paie au message « fin », fait le facteur du multi.
 - `paysage.js` (303 lignes) : Le paysage de l'île : végétation, rochers, rivières et cascades, semés selon le relief.
 - `paysage-chemins.js` : Le paysage : rubans pavés des chemins, parvis (un bâtiment qui pave son sol lui-même, `par` dans CAT : la Mine d'étoiles, n'a son parvis qu'au-delà de ce rayon), montagne, rochers qui planent, monument, astre.
-- `habitants.js` (212 lignes) : Les habitants du village : ils vont d'un bâtiment à l'autre par les chemins.
+- `habitants.js` : Les habitants du village : ils vont d'un bâtiment à l'autre par les chemins ; (île vivante) chacun son métier, son outil et son geste devant son bâtiment (`pnjGeste`), le porteur fait la navette Mine → Marchand, les gardes la ronde (`pnjRonde`), les troupes s'entraînent au Camp ; refaits quand la répartition change (`pnjSigne`).
+- `paroles.js` : (île vivante) la bulle d'un villageois quand on passe près de lui (`parTick`, `parPhrase`) : nouvelles de l'île (pastilles, journal du crew), conseils, blagues du métier.
 - `paysage-vie.js` (76 lignes) : Le paysage : reconstruction quand l'île change, et sa vie à chaque image.
 
 ## interface/

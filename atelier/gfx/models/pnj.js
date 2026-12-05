@@ -25,6 +25,37 @@ const bras=(a,sd,x,o)=>{a.add(K.cyl(.074,.062,.4,5),{p:[sd*x,1.0,0],c:o.man,c2:o
 const buste=(b,G,c,c2)=>b.add(K.cyl(.25*G,.215*G,.62,6,{a0:PI/6}),{p:[0,.93,0],s:[1,1,.8],c,c2:c2===undefined?c:c2,jit:.05});
 const anneau=(b,y,rt,rb,h,c,o={})=>b.add(K.cyl(rt,rb,h,o.seg||6,{open:true,a0:PI/6}),{p:[0,y,o.z||0],s:[1,1,o.sz||.8],c,c2:o.c2===undefined?c:o.c2,ch:o.ch||'m',jit:o.jit===undefined?.04:o.jit});
 
+// ---------------------------------------------------------------- les outils des métiers (île vivante) : ctx.o = 'pioche' | 'marteau' | 'balance' | 'sac' | 'garde' | 'troupe'
+// Tenus dans le prolongement du bras (pièce armR / armL, main en x = ±ax, y ≈ 0,755) : le geste de travail fait tourner le bras, l'outil suit.
+const FER=PAL.iron,FERL=PAL.ironL,ACIER=PAL.steel,BOISO=PAL.wood,BLEUG=0x3a5aa8;
+const casque=b=>{b.add(K.dome(HR+.035,8,3),{p:[0,HY+.03,0],c:FERL,c2:ACIER,jit:0});b.add(K.cyl(HR+.05,HR+.05,.035,8,{open:true}),{p:[0,HY+.03,0],c:FER,jit:0});
+  b.add(K.box(.04,.12,.3),{p:[0,HY+.24,.02],c:0xd9503f,jit:.03});};
+const tabard=(b,G)=>{b.add(K.box(.3*G,.46,.035),{p:[0,.98,-.17*G],c:BLEUG,c2:0x4a6ac8,jit:.02});b.add(K.oct(.05),{p:[0,1.06,-.19*G],s:[1,1.2,.5],c:OR,jit:0});};
+function outil(o,b,aL,aR,ax,G){
+  if(o==='pioche'){aR.add(K.cyl(.022,.022,.68,5),{p:[ax,.47,-.04],c:BOISO,jit:.03});                  // manche de bois, tête de fer pointue des deux côtés
+    aR.add(K.box(.055,.06,.42),{p:[ax,.15,-.04],c:FER,c2:FERL,jit:0});
+    for(const sz of[1,-1])aR.add(K.cone(.03,.14,4),{p:[ax,.15,-.04+sz*.27],r:[sz*PI/2,0,0],c:ACIER,jit:0});
+    aL.add(K.cyl(.024,.024,.1,5),{p:[-ax,.72,-.03],c:BOISO,jit:0});}
+  else if(o==='marteau'){aR.add(K.cyl(.02,.02,.44,5),{p:[ax,.55,-.04],c:BOISO,jit:.03});              // marteau de forgeron, tablier de cuir
+    aR.add(K.box(.1,.1,.22),{p:[ax,.33,-.04],c:FER,c2:FERL,jit:0});
+    b.add(K.box(.3*G,.5,.03),{p:[0,.72,-.18*G],c:0x6b4320,c2:0x8a5a2b,jit:.03});}
+  else if(o==='balance'){aR.add(K.box(.02,.14,.02),{p:[ax,.66,-.02],c:PAL.bronze,jit:0});           // balance à deux plateaux, pendue à la main
+    aR.add(K.box(.36,.025,.025),{p:[ax,.59,-.02],c:PAL.bronzeL,jit:0});
+    for(const sx of[1,-1]){aR.add(K.box(.008,.12,.008),{p:[ax+sx*.16,.53,-.02],c:PAL.bronze,jit:0});
+      aR.add(K.cyl(.075,.055,.025,8),{p:[ax+sx*.16,.47,-.02],c:OR,c2:ORD,jit:0});}
+    b.add(K.cyl(.27*G,.3*G,.06,6,{open:true,a0:PI/6}),{p:[0,.78,0],s:[1,1,.8],c:0x2f8a5c,jit:0});}        // une ceinture verte de marchande
+  else if(o==='sac'){b.add(K.sph(.2,6,5),{p:[0,1.02,.2*G+.05],s:[1,1.25,.8],c:0xb58a52,c2:0xcfa56a,jit:.06});   // le sac de minerai sur le dos, sa sangle
+    b.add(K.box(.05,.62,.04),{p:[0,1.05,0],r:[0,0,.55],s:[1,1,1],c:0x6b4320,jit:0});
+    for(let i=0;i<3;i++)b.add(K.oct(.045),{p:[(i-1)*.08,1.27,.2*G+.02],c:0x8fd6ff,ch:'g',jit:0});}            // des éclats d'étoile qui dépassent
+  else if(o==='garde'){casque(b);tabard(b,G);                                                           // casque, tabard bleu, lance et bouclier rond
+    aR.add(K.cyl(.02,.02,1.9,5),{p:[ax,.92,-.05],c:BOISO,jit:.02});aR.add(K.cone(.045,.2,4),{p:[ax,1.96,-.05],c:ACIER,jit:0});
+    aL.add(K.cyl(.23,.23,.05,10),{p:[-ax-.07,.86,-.02],r:[0,0,PI/2],c:BLEUG,c2:0x4a6ac8,jit:0});
+    aL.add(K.cyl(.07,.07,.07,8),{p:[-ax-.1,.86,-.02],r:[0,0,PI/2],c:OR,jit:0});}
+  else if(o==='troupe'){casque(b);tabard(b,G);                                                          // casque, tabard, épée et petit bouclier
+    aR.add(K.box(.05,.62,.016),{p:[ax,.36,-.06],c:ACIER,c2:0xe8eef2,ch:'s',jit:0});
+    aR.add(K.box(.17,.03,.045),{p:[ax,.69,-.06],c:OR,jit:0});
+    aL.add(K.cyl(.17,.17,.045,8),{p:[-ax-.07,.86,-.02],r:[0,0,PI/2],c:0xd9503f,c2:0xe86a4f,jit:0});}
+}
 // ---------------------------------------------------------------- pnj.villageois
 MODELS['pnj.villageois']=ctx=>{const th=1,v=borne(Math.round(+ctx.v||0),0,2),b=K.make(800+th*10+v),lL=K.make(801+th*10+v),lR=K.make(802+th*10+v),aL=K.make(803+th*10+v),aR=K.make(804+th*10+v);
   const G=[1,1.16,.9][v],sk=PEAUX[(th*2+v)%4];let L,A;     // G : corpulence · L, A : habits des jambes et des bras
@@ -50,6 +81,7 @@ MODELS['pnj.villageois']=ctx=>{const th=1,v=borne(Math.round(+ctx.v||0),0,2),b=K
   }
   // --- jambes et bras (pièces animées : la marche)
   jambe(lL,-1,L);jambe(lR,1,L);const ax=.25*G+.07;bras(aL,-1,ax,A);bras(aR,1,ax,A);
+  outil(ctx.o,b,aL,aR,ax,G);
   const an=ph=>[{k:'rot',axis:'x',amp:.5,sp:6,ph}];
   return{parts:[{name:'corps',b},
       {name:'legL',b:lL,parent:'corps',pivot:[-.115,.62,0],anim:an(0)},{name:'legR',b:lR,parent:'corps',pivot:[.115,.62,0],anim:an(PI)},

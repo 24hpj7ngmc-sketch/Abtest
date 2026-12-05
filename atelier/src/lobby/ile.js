@@ -76,7 +76,13 @@ function ileOpts(el, x) {
       bonus: { mods, prep, or: save.boost ? BOOST_G : 0 },
       gains: Object.assign({ rangs: PAYK.slice() }, GAINS),
       // V16.1 : cam = le réglage général « Caméra » (vitesse, CARTEMENU.CAMERA) ; l'Île le renvoie avec les autres quand on le change en partie
-      reglages: { snd: save.snd, aj: save.aj === true, cam: CARTEMENU.camera(save.cam), devOpt: save.devOpt || {} }
+      reglages: {
+        snd: save.snd,
+        mus: save.mus !== false,
+        aj: save.aj === true,
+        cam: CARTEMENU.camera(save.cam),
+        devOpt: save.devOpt || {}
+      }
     },
     mjMulti(),
     x || {}
@@ -102,8 +108,10 @@ function ileGo(el, x) {
   IR = { el, n: 0, pret: false, gold: 0, sh: 0 };
   for (const id of LPAN) $(id).hidden = true;
   mjPause();
+  MUSIQUE.jouer('ile5'); // (île vivante) le thème de L'Île des Cinq : héroïque ; il monte pendant les vagues (message `musique` du jeu)
   IleDesCinq.ouvrir(o, {
     etat: toitEtat,
+    musique: m => MUSIQUE.combat(!!(m && m.combat === true)),
     pret: m => {
       ileSos(false);
       PORTAILMENU.chargementFin();

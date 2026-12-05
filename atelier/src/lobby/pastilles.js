@@ -33,7 +33,9 @@ const pastCle = B => (B.o ? 'maison:' + B.o : B.t),
     mine: 'La Mine d’étoiles',
     taverne: 'La Taverne',
     elem: 'Le Hall des éléments',
-    sanct: 'Le Sanctuaire'
+    sanct: 'Le Sanctuaire',
+    mairie: 'La Mairie',
+    camp: 'Le Camp'
   };
 // ---- le vu (save.pv), lu prudemment : une sauvegarde sans save.pv (ou avec des champs absents) compte tout ce qui existe déjà comme vu pour les nouveautés (rien de neuf), pas pour 'up'
 const pastCamp = () => CAMPO.reduce((n, e) => n + Math.max(0, Math.min(CAMPN, +(save.camp || {})[e] || 0)), 0),
