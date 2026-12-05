@@ -14,7 +14,7 @@ const JeuEssai = (() => {
       if (!PONT.uneFois('fin')) return false;
       FIN.ouvrir(document.body, {
         issue: victoire === false ? 'defaite' : 'victoire',
-        jeu: o.fiche ? o.fiche.id : 'essai',
+        jeu: o.fiche ? o.fiche.nom || o.fiche.id : 'essai',
         partie: 'manche unique',
         stats: {
           communes: { tues: tues === undefined ? 12 : tues, duree: 30, morts: 0 },
@@ -51,7 +51,7 @@ const JeuEssai = (() => {
     const L = window.__ESSAI_LIBS || {},
       json = JSON.stringify(opts || {}).replace(/</g, '\\u003c');
     return (
-      '<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#0b0d10;color:#fff;font:14px system-ui">' +
+      '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;height:100vh;position:relative;overflow:hidden;background:#0b0d10;color:#fff;font:14px system-ui">' +
       '<script>' +
       (L.fin || '') +
       '<\/script><script>' +

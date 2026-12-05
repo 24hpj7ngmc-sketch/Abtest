@@ -166,6 +166,62 @@ const pre = process.argv[2] || 'shots/jeux-';
   });
   await vue('place', c[0], c[1] + 32, c[0], c[1], 0.12);
   await vue('place-haut', c[0], c[1] + 26, c[0], c[1], -0.75, 26);
+  await p.context().close();
+  // ---- 4. (après le chantier « jeux ») le jeu d'essai des tests : sa fiche ajoute un 3e portail sur la place ; son menu ; son écran de fin payé par l'île.
+  // Ce jeu n'existe que dans les tests (tests/jeu-essai/) : jamais dans la page publiée.
+  const fs = require('fs');
+  if (fs.existsSync('tests/jeu-essai/fiche.js')) {
+    const lib = f => fs.readFileSync(f, 'utf8'),
+      essai = [
+        'window.__ESSAI_LIBS = ' + JSON.stringify({ fin: lib('commun/fin.js'), pont: lib('commun/pont.js') }) + ';',
+        lib('tests/jeu-essai/fiche.js'),
+        lib('tests/jeu-essai/essai-pour-lobby.js'),
+        'window.JeuEssai = JeuEssai;'
+      ].join('\n');
+    const avec = async (fichier, init) => {
+      const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+      const q = await ctx.newPage();
+      q.on('pageerror', e => errs.push('essai ' + e.message.slice(0, 200)));
+      await q.addInitScript(init);
+      await q.addInitScript({ content: essai });
+      await q.goto('file://' + path.resolve('construit/' + fichier));
+      await q.waitForTimeout(1500);
+      return q;
+    };
+    p = await avec('test3d.html', () => {
+      if (!localStorage.getItem('ile5-save'))
+        localStorage.setItem('ile5-save', '{"shards":300,"lv":{},"hwAll":1,"last":"eau","gold":500}');
+      window.__keep = true;
+      window.__autoPanel = false;
+      window.__nodemo = true;
+      window.__noabs = true;
+      window.__nodragon = true;
+    });
+    await p.evaluate(() => {
+      for (const v of document.querySelectorAll('.veil')) v.hidden = true;
+      const s = document.createElement('style');
+      s.textContent = '.ath,#hud{display:none!important}';
+      document.head.appendChild(s);
+    });
+    await p.waitForTimeout(800);
+    await vue('essai-place', 0, -46 + 30, 0, -46, -0.62, 24);
+    await p.context().close();
+    p = await avec('test.html', base);
+    await p.evaluate(() => {
+      for (const v of document.querySelectorAll('.veil')) v.hidden = true;
+      __g().portailOpen('essai');
+    });
+    await p.waitForTimeout(600);
+    await p.screenshot({ path: pre + 'essai-menu.png' });
+    await p.locator('#essaiGo').first().tap();
+    await attend(p, () => p.evaluate(() => !!document.getElementById('jeuEssai')), 8000);
+    await p.waitForTimeout(800);
+    f = p.frames().find(x => x !== p.mainFrame() && x.url() === 'about:srcdoc');
+    await f.evaluate(() => window.__terminer(true, 3, 12));
+    await attend(p, () => f.evaluate(() => !!document.querySelector('[data-fin=gains][data-fini]')), 15000);
+    await p.waitForTimeout(400);
+    await p.screenshot({ path: pre + 'essai-fin.png' });
+  }
   console.log('erreurs', errs.length);
   if (errs.length) console.log(errs.slice(0, 6).join('\n'));
   await b.close();

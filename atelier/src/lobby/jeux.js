@@ -265,7 +265,7 @@ function jeuOpts(J, el) {
         camera: CARTEMENU.camera(save.cam)
       },
       records: { [m ? m.id : 'normal']: (save.rec && save.rec[id]) || 0 },
-      fiche: { id, unite: J.unite, stats: J.stats, rejouer: J.rejouer, boutons: J.boutons }
+      fiche: { id, nom: J.nom, unite: J.unite, stats: J.stats, rejouer: J.rejouer, boutons: J.boutons }
     },
     mjMulti()
   );
