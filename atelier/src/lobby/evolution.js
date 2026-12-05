@@ -32,6 +32,7 @@ function ilCheck() {
   save.evo = L;
   MHc = mountH();
   terrSetR(ILR[L - 1]);
+  citGrandit(); // (citadelle) la Citadelle des portails grandit si elle a la place
   terrLocks();
   vilGround();
   if (LB.on) LB.y = Math.max(LB.y, hAt(LB.x, LB.z));

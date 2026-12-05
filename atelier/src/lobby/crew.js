@@ -78,7 +78,10 @@ function crewPackNow() {
   for (let i = 0; i < NV; i++) t += String.fromCharCode(77 + Math.round(TH[i] * 4));
   return {
     e: Math.max(1, Math.min(6, save.evo || 1)),
-    v: save.vil.filter(B => !B.o).map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || '']),
+    v: save.vil
+      .filter(B => !B.o)
+      .map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''])
+      .concat(placePack()),
     t: /^M+$/.test(t) ? '' : rle(t)
   };
 }
@@ -479,7 +482,7 @@ function crewHomeApply(v, rawI, rawM) {
   CR.applying = true;
   try {
     const P = islParse(crewIleMaisons(v), true);
-    islApply(P.v, P.terr, P.evo);
+    islApply(P.v, P.terr, P.evo, P.place);
     terrSave();
     ilCheck();
     if (Math.hypot(LB.x, LB.z) > RI - 2) lobSpawn();

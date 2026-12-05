@@ -4,7 +4,9 @@ const ROADS = { nodes: [], edges: [], adj: [] };
 function roadPlan() {
   const N = [],
     E = [];
-  N.push({ x: 0, z: PZ, R: PADR + 2, b: null, gate: 1 });
+  // le nœud d'entrée de la Citadelle : devant la porte, à Rout + 4 du centre dans l'axe avant (les chemins y arrivent)
+  const ge = citMonde(0, CIT.P.Rout + 4);
+  N.push({ x: ge[0], z: ge[1], R: 1.5, b: null, gate: 1 });
   for (const B of save.vil) {
     const C = CAT[B.t];
     if (!C || !C.up) continue;
@@ -195,7 +197,7 @@ function terrSetR(R) {
       k = r > RI ? RI / r : 1;
     VPX[i] = x * k;
     VPZ[i] = z * k;
-    TFIX[i] = r > RI - 5 || LGAMES.some(G => Math.hypot(G.x - x, G.z - z) < PADR) ? 1 : 0;
+    TFIX[i] = r > RI - 5 || citDist(x, z) < CIT.P.sol ? 1 : 0;
     if (TFIX[i]) TH[i] = 0;
   }
   TIDX = [];
@@ -235,15 +237,68 @@ function terrSetR(R) {
   }
   lWater.scale.setScalar(RI - 1.2);
   LOBS.length = 0;
+  placeGardes();
+  mountSet(MHc);
+  terrDraw();
+}
+// les portails (modèle, étiquette, obstacles de part et d'autre) et la Citadelle suivent la place : à leur étage, la tour bloque partout
+function placeGardes() {
+  LOBS.length = 0;
   for (const G of LGAMES) {
-    G.v.position.set(G.x, 0, G.z);
-    G.lab.position.set(G.x, 10.9, G.z);
+    G.v.position.set(G.x, G.y, G.z);
+    G.v.rotation.y = G.ry;
+    G.lab.position.set(G.x, G.y + 10.9, G.z);
     const c = Math.cos(G.ry),
       s = Math.sin(G.ry);
-    for (const sd of [1, -1]) LOBS.push([G.x + c * sd * 4.1, G.z - s * sd * 4.1, 1.3]);
+    for (const sd of [1, -1]) LOBS.push([G.x + c * sd * 4.1, G.z - s * sd * 4.1, 1.3, G.y]); // le 4e : l'étage du pilier (obstacle à cette hauteur seulement)
+  }
+  for (const o of citObs()) LOBS.push([o[0], o[1], o[2], o[3], o[4]]); // les obstacles du plan : le 4e et le 5e valeurs sont leur hauteur (y0, y1)
+  citVue();
+}
+// pourquoi la place ne peut pas être posée avec la porte en (x, z) tournée de r ('' si elle peut) : la Citadelle (au niveau posé) tient dans l'île, pas dans l'eau, et ne touche aucun bâtiment ni décor
+function placeWhy(x, z, r) {
+  const c = citCentreDe(x, z, r, CITE),
+    P = CIT.P;
+  if (Math.hypot(c[0], c[1]) + P.emprise > RI - 4) return 'Trop près du bord';
+  // l'eau : le centre, la porte et le tour des remparts (hors de ce que la Citadelle aplanit déjà)
+  const pts = [c, [x, z]];
+  for (let k = 0; k < 8; k++)
+    pts.push([c[0] + Math.sin(k * 0.7854) * P.Rout * 0.8, c[1] + Math.cos(k * 0.7854) * P.Rout * 0.8]);
+  for (const o of pts) if (hAt(o[0], o[1]) < -0.6 && citDist(o[0], o[1]) > P.sol) return "Dans l'eau";
+  for (const B of save.vil) if (Math.hypot(B.x - c[0], B.z - c[1]) < P.emprise + rOf(B)) return 'Pas la place';
+  return '';
+}
+// déplace la place d'un bloc : le sol se met à plat sous les nouveaux portails (et reprend sa forme là où ils étaient), les chemins et le paysage se refont
+function placeSuit() {
+  placeMettre();
+  placeGardes();
+  for (let i = 0; i < NV; i++) {
+    const x = -VH + (i % VW) * VC,
+      z = -VH + Math.floor(i / VW) * VC;
+    TFIX[i] = Math.hypot(x, z) > RI - 5 || citDist(x, z) < CIT.P.sol ? 1 : 0;
+    if (TFIX[i]) TH[i] = 0;
   }
   mountSet(MHc);
   terrDraw();
+  terrLocks();
+  vilGround();
+  payMark();
+  if (LB.on) LB.y = Math.max(LB.y, walkAt(LB.x, LB.z, 1e9));
+}
+// le geste du Marteau : poser la place en (x, z), tournée de ry (comme un bâtiment, avec les mêmes droits que lui : l'appelant les a vérifiés)
+function placeBouger(x, z, ry) {
+  if (placeWhy(x, z, ry)) return false;
+  const p = placeLue({ x, z, r: ry });
+  PLACE.x = p.x;
+  PLACE.z = p.z;
+  PLACE.r = p.r;
+  CITE = Math.max(1, citEchelle(p.x, p.z, p.r, Math.max(1, Math.min(6, save.evo || 1)), RI)); // la nouvelle place tient au moins au niveau posé ; elle peut tenir plus grand
+  placeSuit();
+  terrSave();
+  persist();
+  lobSync();
+  SND.play('place');
+  return true;
 }
 MHc = MTH[Math.max(1, Math.min(6, save.evo || 1))];
 terrSetR(ILR[Math.max(1, Math.min(6, save.evo || 1)) - 1]);

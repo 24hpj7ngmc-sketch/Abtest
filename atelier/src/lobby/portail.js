@@ -5,21 +5,19 @@
 // Rien ne change des règles : les choix gardés sont ceux d'avant (save.last, tWeap, save.stage, save.mode, save.toit.sel, save.wek / wel, save.hek / hel) ; le seul champ nouveau est save.ars (les 3 armes par jeu).
 // ---- l'état du menu
 const PT = {
-  slot: { ile: 0, toit: 0 }, // la place d'arme dont on voit les éléments
+  slot: Object.fromEntries(JEUX.map(J => [J.id, 0])), // la place d'arme dont on voit les éléments (une par jeu)
   onglet: 'camp', // « camp » ou « libre » : l'onglet de la page Partie de L'Île
-  dernier: 'ile', // le dernier portail ouvert (les armes que la présence annonce au salon)
+  dernier: jeuPremier, // le dernier portail ouvert (les armes que la présence annonce au salon)
   potesSig: '', // la rangée des potes telle qu'elle est dessinée (pour ne redessiner que si elle change)
   join: null // { jeu, hote: { nm, pa }, noms: [...] } : le menu a été ouvert par « Rejoindre » (Partie verrouillée, JOUER = rejoindre)
 };
-// les jeux qui ont un portail : leur conteneur, les ids de leurs boutons (les tests s'y tiennent), leur nom
-const PTJ = {
-  ile: { el: 'start', ids: { jouer: 'sGo', fermer: 'sBack', aide: 'sAide' }, nom: "L'Île des Cinq" },
-  toit: { el: 'toitV', ids: { jouer: 'dtGo', fermer: 'dtBack', aide: 'dtAide' }, nom: 'Dernier Toit' }
-};
+// les jeux qui ont un portail : leur conteneur, les ids de leurs boutons (les tests s'y tiennent), leur nom : lus dans les fiches (jeux/<id>.js)
+const PTJ = {};
+for (const J of JEUX) PTJ[J.id] = { el: J.menu.el, ids: J.menu.ids, nom: J.nom };
 const ptEl = j => $(PTJ[j].el),
   ptTic = () => SND.play('tick'),
-  ptOuvert = () => (!$('start').hidden ? 'ile' : !$('toitV').hidden ? 'toit' : ''),
-  ptVer = j => (j === 'ile' ? IleDesCinq : DernierToit).version || '';
+  ptOuvert = () => (JEUX.find(J => !$(J.menu.el).hidden) || { id: '' }).id,
+  ptVer = j => (jeuJ(j) || {}).version || '';
 // « de » devant un nom : « d'Ondine », « de Roc », « du pistolet »
 const ptDe = n => (/^[AEIOUYÉÈÊ]/i.test(n) ? "d'" + n : 'de ' + n),
   ptNoms = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1]),
@@ -83,29 +81,17 @@ function ptIleDefaut() {
 }
 // ---- les textes de la ligne Partie (accueil) et de la phrase du jeu
 function ptPartie(jeu) {
-  if (jeu === 'toit') {
-    const r = toitRang(),
-      j = toitReprise(r);
-    return {
-      titre: 'Niveau ' + r + (j ? ' · tu reprends au jour ' + j : ''),
-      sous: j ? '' : 'sois secouru au jour 10'
-    };
-  }
-  const cp = campOf(),
-    m = gameMode();
-  if (cp) {
-    const fait = (save.camp[cp.el] || 0) >= cp.l;
-    return {
-      titre: 'Campagne ' + campN(cp),
-      sous: (fait ? 'déjà fini, à rejouer' : 'la suite de ta campagne') + (m === 'hard' ? ' · Difficile' : '')
-    };
-  }
-  return { titre: 'Partie libre · ' + MODES[m], sous: MODED[m][0] };
+  const c = jeuC(jeu);
+  if (c.partie) return c.partie();
+  const J = jeuF(jeu),
+    m = J && jeuMode(J);
+  return { titre: m ? m.nom : 'Partie', sous: m ? m.sous : '' };
 }
 // ce que le jeu lancé annonce aux autres (présence `pa`, 60 caractères au plus)
 const ptTexte = jeu => {
-  const p = ptPartie(jeu);
-  return (jeu === 'toit' ? p.titre.split(' · ')[0] : p.titre).slice(0, 60);
+  const p = ptPartie(jeu),
+    c = jeuC(jeu);
+  return (c.texte ? c.texte(p) : p.titre).slice(0, 60);
 };
 // ---- le salon : les potes en petite rangée en haut du menu (présence : LN.list ; `ar` et `pa` sont facultatifs, un téléphone plus ancien ne les envoie pas)
 function ptPotes() {
@@ -201,10 +187,7 @@ function ptDesc(jeu) {
     ids: J.ids,
     titre: J.nom,
     version: ptVer(jeu),
-    sous:
-      jeu === 'ile'
-        ? "Défends le cœur de l'île pendant 20 vagues."
-        : 'Tiens dix jours sans laisser les zombies filer vers la ville.',
+    sous: jeuF(jeu).phrase,
     potes,
     lignes: [
       {
@@ -252,8 +235,8 @@ function ptDesc(jeu) {
       heros: { titre: 'Ton héros', corps: d => ptHeros(d) },
       armes: { titre: 'Tes ' + A.length + ' arme' + (A.length > 1 ? 's' : ''), corps: d => ptArmes(d, jeu) },
       partie: {
-        titre: jeu === 'toit' ? 'Partie · Dernier Toit' : 'Partie',
-        corps: d => (jeu === 'toit' ? ptPartieToit(d) : ptPartieIle(d))
+        titre: jeuC(jeu).pageTitre || 'Partie',
+        corps: d => (jeuC(jeu).pagePartie || (d2 => ptPartieGen(d2, jeu)))(d)
       },
       bonus: { titre: 'Bonus', corps: d => ptBonus(d, jeu) },
       aide: { titre: 'Comment jouer', corps: d => ptAide(d, jeu) }
@@ -261,7 +244,7 @@ function ptDesc(jeu) {
     jouer: {
       texte: 'JOUER',
       sous: join ? 'tu rejoins ' + ptNoms(join.noms) : '',
-      fait: () => (jeu === 'toit' ? toitGo(tHero) : ileGo(tHero))
+      fait: () => jeuGo(jeu, tHero)
     },
     tic: ptTic,
     // (pastilles) la page Partie ouverte : le nouveau niveau a été vu
@@ -289,10 +272,7 @@ function portailOpen(jeu, page, join) {
   PT.join = join || null;
   PT.dernier = jeu;
   PT.slot[jeu] = 0;
-  if (jeu === 'ile') {
-    ptIleDefaut();
-    PT.onglet = campOf() ? 'camp' : 'libre';
-  }
+  if (jeuC(jeu).ouvre) jeuC(jeu).ouvre();
   // la place 1 suit l'arme en main : on garde ce que la lecture a rendu
   arsSet(jeu, arsOf(jeu));
   PORTAILMENU.ouvrir(ptEl(jeu), ptDesc(jeu), page);
@@ -495,6 +475,29 @@ function ptPartieIle(d) {
       })
   );
 }
+// ---- page Partie d'un jeu sans page propre : les cartes de ses `modes` (le choix est gardé dans save.jm[id])
+function ptPartieGen(d, jeu) {
+  const J = jeuF(jeu),
+    cur = jeuMode(J);
+  d.innerHTML = J.modes.length
+    ? `<div class="pm-cartes" style="grid-template-columns:repeat(${Math.min(J.modes.length, 4)},1fr)">${J.modes
+        .map(
+          m =>
+            `<button class="pm-choix${cur && m.id === cur.id ? ' cur' : ''}" type="button" data-k="${m.id}"><b>${m.nom}</b><em>${m.sous}</em></button>`
+        )
+        .join('')}</div>`
+    : `<p class="pm-info">${J.phrase}</p>`;
+  d.querySelectorAll('.pm-choix[data-k]').forEach(
+    b =>
+      (b.onclick = () => {
+        if (!save.jm || typeof save.jm !== 'object') save.jm = {};
+        save.jm[jeu] = b.dataset.k;
+        persist();
+        ptTic();
+        lobSync();
+      })
+  );
+}
 // ---- page Partie, Dernier Toit : quatre cartes de niveau (fait, ouvert, cadenas), le but et le record
 function ptPartieToit(d) {
   const rs = toitRang(),
@@ -559,48 +562,17 @@ function cycleHtml() {
     .join('<span>bat</span>');
 }
 function ptAide(d, jeu) {
-  const R =
-    jeu === 'toit'
-      ? [
-          "Tiens <b>dix jours</b> sur ton immeuble : l'hélicoptère vient te chercher.",
-          'Les zombies montent de la rue : <b>ne les laisse pas filer</b> vers la ville.',
-          'Si tu tombes, <b>tu te relèves</b> : seule la ville peut tomber.',
-          // (effets) les effets de la partie (commun/effets.js)
-          'Ramasse les <b>effets</b> : choisis-en 1 sur 3, ils durent toute la partie.'
-        ]
-      : [
-          "Les ennemis sortent de la mer, tout autour. <b>Défends le cœur</b> au centre de l'île.",
-          'Entre deux vagues, <b>vue du ciel</b> : pose et améliore tes défenses, puis « Prêt ».',
-          "Tire avec l'<b>élément qui bat</b> celui de l'ennemi : dégâts en plus.",
-          'Ramasse les <b>effets</b> : choisis-en 1 sur 3, ils durent toute la partie.'
-        ];
-  d.innerHTML =
-    `<div class="pm-regles">${R.map((t, i) => `<div><i>${i + 1}</i><span>${t}</span></div>`).join('')}</div>` +
-    (jeu === 'ile'
-      ? `<div class="pm-cycle">${cycleHtml()}</div><button class="pm-lig" type="button" data-a="tuto"><span><b>Tutoriel guidé</b>3 min, le cœur ne peut pas tomber</span><i>›</i></button>`
-      : '');
-  const t = d.querySelector('[data-a=tuto]');
-  if (t)
-    t.onclick = () => {
-      ptTic();
-      ileTuto();
-    };
+  const R = jeuF(jeu).regles;
+  d.innerHTML = `<div class="pm-regles">${R.map((t, i) => `<div><i>${i + 1}</i><span>${t}</span></div>`).join('')}</div>`;
+  if (jeuC(jeu).aidePlus) jeuC(jeu).aidePlus(d);
 }
 // ---- l'écran de chargement (maquette « ch ») : du toucher sur JOUER au message « prêt » du jeu ; ileSos / toitSos restent au-dessus
 const ptArt = { eau: "l'", feu: 'le ', bois: 'la ', terre: 'la ', elec: "l'", vent: 'le ' };
 function ptCharge(jeu, el, x) {
-  const tuto = !!(x && x.tuto),
-    cp = jeu === 'ile' && !tuto ? campOf() : null,
-    j = PT.join && PT.join.jeu === jeu ? PT.join : null;
-  let ligne = tuto ? 'Tutoriel guidé' : ptPartie(jeu).titre,
-    astuce;
-  if (cp) {
-    const b = Object.keys(BEATS).find(k => BEATS[k] === cp.el);
-    astuce = `Astuce : ${ptArt[b]}${dot(b)} bat ${ptArt[cp.el]}${dot(cp.el)}. Ce niveau en est plein.${
-      CAMPS[cp.el] ? ' Attaquant spécial : ' + KINDS[CAMPS[cp.el]].n + ' (' + CAMPD[CAMPS[cp.el]] + ').' : ''
-    }`;
-  } else if (jeu === 'toit') astuce = 'Astuce : si tu tombes, tu te relèves. Seule la ville peut tomber.';
-  else astuce = 'Astuce : entre deux vagues, passe en vue du ciel pour poser tes défenses.';
+  const j = PT.join && PT.join.jeu === jeu ? PT.join : null,
+    c = jeuC(jeu).charge ? jeuC(jeu).charge(x) || {} : {};
+  let ligne = c.ligne || ptPartie(jeu).titre,
+    astuce = c.astuce || jeuF(jeu).astuce;
   if (j) {
     ligne = 'Tu rejoins ' + ptNoms(j.noms);
     astuce = '';

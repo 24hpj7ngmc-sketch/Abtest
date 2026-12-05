@@ -15,6 +15,7 @@ const pnjFree = (x, z) => {
     if (Math.hypot(x - B.x, z - B.z) < Math.max(0.5, rOf(B) * (B.t === 'hall' ? 1 : 0.8)) + 1) return false;
   }
   for (const o of LOBS) if (Math.hypot(x - o[0], z - o[1]) < o[2] + 1) return false;
+  if (citProche(x, z, -4)) return false; // la Citadelle des portails : ni dans les remparts ni dans la cour
   for (const o of PAY.obs) if (Math.hypot(x - o[0], z - o[1]) < o[2] + 1) return false;
   return true;
 };
@@ -387,6 +388,17 @@ function pnjTick(dt, t) {
               nz = o[1] + (ez / e) * br;
             }
           }
+        // la Citadelle des portails : les habitants n'entrent pas dans les remparts, ils les contournent
+        {
+          const ex = nx - CIT.x,
+            ez = nz - CIT.z,
+            e = Math.hypot(ex, ez),
+            br = CIT.P.Rout + 1.5;
+          if (e < br && e > 1e-3) {
+            nx = CIT.x + (ex / e) * br;
+            nz = CIT.z + (ez / e) * br;
+          }
+        }
         const r = Math.hypot(nx, nz);
         if (r > RI - 3.5) {
           nx *= (RI - 3.5) / r;

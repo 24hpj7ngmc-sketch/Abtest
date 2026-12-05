@@ -47,8 +47,11 @@ function pastLire() {
   if (!v || typeof v !== 'object' || Array.isArray(v)) v = save.pv = {};
   if (!v.up || typeof v.up !== 'object' || Array.isArray(v.up)) v.up = {};
   if (!v.crew || typeof v.crew !== 'object' || Array.isArray(v.crew)) v.crew = {};
-  if (!Number.isFinite(v.camp)) v.camp = pastCamp();
-  if (!Number.isFinite(v.toit)) v.toit = pastToit();
+  // un jeu qui a une pastille « nouveau niveau » (crochet `nouveau` de jeuCode) : ce qui existe déjà compte comme vu, sous la clé de son choix (camp pour L'Île, toit pour Dernier Toit)
+  for (const J of JEUX) {
+    const nv = jeuC(J.id).nouveau && jeuC(J.id).nouveau();
+    if (nv && !Number.isFinite(v[nv.pv])) v[nv.pv] = nv.n;
+  }
   if (!Number.isFinite(v.evo)) v.evo = pastEvo();
   return v;
 }
@@ -67,10 +70,9 @@ function pastVu(sorte, x) {
       }
     }
   } else if (sorte === 'camp') {
-    const n = x === 'toit' ? pastToit() : pastCamp(),
-      k = x === 'toit' ? 'toit' : 'camp';
-    if (v[k] !== n) {
-      v[k] = n;
+    const nv = jeuC(x).nouveau && jeuC(x).nouveau();
+    if (nv && v[nv.pv] !== nv.n) {
+      v[nv.pv] = nv.n;
       ch = true;
     }
   } else if (sorte === 'evo') {
@@ -193,34 +195,21 @@ function pastCalc() {
         sig: 'up:' + pastCleVu(B) + ':' + l
       });
     }
-  // nouveautés : un nouveau niveau de campagne (L'Île) ou de rang (Dernier Toit)
-  {
-    const cs = pastCamp(),
-      tr = pastToit(),
-      G = id => LGAMES.find(o => o.id === id) || null;
-    if (cs < v.camp) v.camp = cs;
-    if (tr < v.toit) v.toit = tr;
-    if (cs > v.camp && pastCampDispo())
+  // nouveautés : un nouveau niveau de campagne (L'Île) ou de rang (Dernier Toit), pour chaque jeu qui le dit (crochet `nouveau`)
+  for (const G of LGAMES) {
+    const nv = jeuC(G.id).nouveau && jeuC(G.id).nouveau();
+    if (!nv) continue;
+    if (nv.n < v[nv.pv]) v[nv.pv] = nv.n;
+    if (nv.n > v[nv.pv] && nv.dispo)
       L.push({
         sorte: 'new',
         ou: 'portail',
-        k: 'ile',
-        G: G('ile'),
-        n: cs,
+        k: G.id,
+        G,
+        n: nv.n,
         phrase: 'nouveau niveau',
-        annonce: 'Nouveau niveau de campagne à L’Île des Cinq',
-        sig: 'new:ile:' + cs
-      });
-    if (tr > v.toit && tr < PAYK.length)
-      L.push({
-        sorte: 'new',
-        ou: 'portail',
-        k: 'toit',
-        G: G('toit'),
-        n: tr,
-        phrase: 'nouveau niveau',
-        annonce: 'Nouveau niveau à Dernier Toit',
-        sig: 'new:toit:' + tr
+        annonce: nv.annonce,
+        sig: 'new:' + G.id + ':' + nv.n
       });
   }
   // nouveau bâtiment disponible après une évolution (sur le Hall ; vu = le marteau en main)
@@ -278,9 +267,7 @@ function pastMaj() {
           duree: p.B || p.G ? 6 : undefined,
           // (Y aller) une annonce qui parle d'un bâtiment (ou d'un portail) : le petit bouton « Y aller › » dans la pilule
           action:
-            yaOn() && (p.B || p.G)
-              ? { nom: 'Y aller ›', f: () => yAller(p.B ? { B: p.B } : { x: p.G.x, z: p.G.z, nom: p.G.t }) }
-              : undefined
+            yaOn() && (p.B || p.G) ? { nom: 'Y aller ›', f: () => yAller(p.B ? { B: p.B } : citCible(p.G)) } : undefined
         });
   }
   PAST.init = on;
@@ -413,8 +400,7 @@ function pastBulles() {
 }
 // à chaque image : les bulles suivent leur étiquette ; cachées derrière la caméra, hors de l'écran, trop loin, sous un panneau, en partie
 function pastPlace() {
-  const jeu =
-      (typeof IleDesCinq === 'object' && IleDesCinq.ouvert) || (typeof DernierToit === 'object' && DernierToit.ouvert),
+  const jeu = jeuOuvert(),
     vis = pastOn() && LB.on && !lobOv() && !jeu && !VITRINE.ouverte && PAST.bulles.size > 0;
   if (!pastC) return;
   if (pastC.hidden === vis) pastC.hidden = !vis;
@@ -446,14 +432,7 @@ function pastPlace() {
 }
 // quand un jeu s'ouvre ou qu'on quitte le lobby, la boucle du lobby ne tourne plus : on cache la couche d'ici
 setInterval(() => {
-  if (
-    pastC &&
-    !pastC.hidden &&
-    (!LB.on ||
-      (typeof IleDesCinq === 'object' && IleDesCinq.ouvert) ||
-      (typeof DernierToit === 'object' && DernierToit.ouvert))
-  )
-    pastC.hidden = true;
+  if (pastC && !pastC.hidden && (!LB.on || jeuOuvert())) pastC.hidden = true;
 }, 200);
 // appelée à chaque image par la boucle du lobby (lobby/boucle.js) : le calcul au plus 4 fois par seconde, les bulles à chaque image
 function pastTick(now) {

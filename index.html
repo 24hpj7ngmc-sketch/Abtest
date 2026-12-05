@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V17.9</title>
+<title>Abtest. V18.0</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -2600,6 +2600,104 @@ html:not(.lobby) .ath {
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script id="fiche-ile">
+(window.JEUX_FICHES = window.JEUX_FICHES || []).push({
+  id: 'ile',
+  ordre: 1,
+  nom: "L'Île des Cinq",
+  court: 'Île',
+  mot: 'île',
+  genre: 'Tower defense',
+  phrase: "Défends le cœur de l'île pendant 20 vagues.",
+  guide:
+    "Défends le cœur de l'île, vague après vague. Partie libre (Normal, Difficile) ou campagne : cinq types, quatre niveaux chacun.",
+  couleur: '#5fc6e8',
+  image: '',
+  objet: 'IleDesCinq',
+  fichier: 'ile/ile-pour-lobby.js',
+  etat: 'play',
+  enPartie: 'en partie',
+  menu: { el: 'start', ids: { jouer: 'sGo', fermer: 'sBack', aide: 'sAide' } },
+  modes: [
+    { id: 'normal', nom: 'Normal', sous: '20 vagues, gains normaux' },
+    { id: 'hard', nom: 'Difficile', sous: '20 vagues, ennemis plus solides, gains ×1,5' }
+  ],
+  unite: { nom: 'vague', pluriel: 'vagues', max: 20 },
+  stats: [
+    { cle: 'vagues', nom: 'Vagues tenues' },
+    { cle: 'defenses', nom: 'Défenses posées' },
+    { cle: 'pieces', nom: 'Pièces dépensées' }
+  ],
+  gains: { k: 'niveau' },
+  rejouer: false,
+  boutons: ["Retour sur l'île"],
+  regles: [
+    "Les ennemis sortent de la mer, tout autour. <b>Défends le cœur</b> au centre de l'île.",
+    'Entre deux vagues, <b>vue du ciel</b> : pose et améliore tes défenses, puis « Prêt ».',
+    "Tire avec l'<b>élément qui bat</b> celui de l'ennemi : dégâts en plus.",
+    'Ramasse les <b>effets</b> : choisis-en 1 sur 3, ils durent toute la partie.'
+  ],
+  astuce: 'Astuce : entre deux vagues, passe en vue du ciel pour poser tes défenses.',
+  defis: [
+    {
+      cle: 'waves',
+      n: [12, 25, 40],
+      g: [80, 130, 200],
+      texte: n => 'Repousse ' + n + " vagues sur l'île",
+      compte: 'units'
+    },
+    { cle: 'hard', n: [1], g: [200], texte: () => "Gagne une partie en Difficile sur l'île", compte: 'win', si: 'hard' }
+  ],
+  code: 'src/lobby/ile.js'
+});
+</script>
+<script id="fiche-toit">
+(window.JEUX_FICHES = window.JEUX_FICHES || []).push({
+  id: 'toit',
+  ordre: 2,
+  nom: 'Dernier Toit',
+  court: 'Toit',
+  mot: 'toit',
+  genre: 'Survie · zombies',
+  phrase: 'Tiens dix jours sans laisser les zombies filer vers la ville.',
+  guide:
+    "Tiens dix jours sur ton immeuble sans laisser les zombies s'échapper. Si tu tombes, tu te relèves : seule la ville peut tomber. Quatre niveaux : être secouru ouvre le suivant.",
+  couleur: '#d9b36a',
+  image: '',
+  objet: 'DernierToit',
+  fichier: 'dt/dt-pour-lobby.js',
+  etat: 'toit',
+  enPartie: 'sur le toit',
+  menu: { el: 'toitV', ids: { jouer: 'dtGo', fermer: 'dtBack', aide: 'dtAide' } },
+  modes: [
+    { id: 'niveau1', nom: 'Niveau 1', sous: 'zombies de base, gains ×1' },
+    { id: 'niveau2', nom: 'Niveau 2', sous: 'plus de vie aux zombies, gains plus gros' },
+    { id: 'niveau3', nom: 'Niveau 3', sous: 'encore plus solides, gains plus gros' },
+    { id: 'niveau4', nom: 'Niveau 4', sous: 'le plus dur, le mieux payé' }
+  ],
+  unite: { nom: 'jour', pluriel: 'jours', max: 999 },
+  stats: [
+    { cle: 'jour', nom: 'Jour atteint' },
+    { cle: 'fuyards', nom: 'Fuyards' },
+    { cle: 'depense', nom: 'Pièces dépensées dans l’immeuble' }
+  ],
+  gains: { k: 'niveau' },
+  rejouer: true,
+  boutons: ['Repartir plus fort · jour N', "Retour sur l'île", "Arbre de l'immeuble"],
+  regles: [
+    "Tiens <b>dix jours</b> sur ton immeuble : l'hélicoptère vient te chercher.",
+    'Les zombies montent de la rue : <b>ne les laisse pas filer</b> vers la ville.',
+    'Si tu tombes, <b>tu te relèves</b> : seule la ville peut tomber.',
+    'Ramasse les <b>effets</b> : choisis-en 1 sur 3, ils durent toute la partie.'
+  ],
+  astuce: 'Astuce : si tu tombes, tu te relèves. Seule la ville peut tomber.',
+  defis: [
+    { cle: 'jours', n: [4, 8, 14], g: [80, 130, 200], texte: n => 'Tiens ' + n + ' jours sur le toit', compte: 'days' },
+    { cle: 'secours', n: [1], g: [200], texte: () => 'Sois secouru sur le toit', compte: 'win' }
+  ],
+  code: 'src/lobby/toit.js'
+});
+</script>
 <script id="ile">
 // ===================== L'ÎLE DES CINQ — le pont vers le lobby (ile-pour-lobby.js) =====================
 // Ce fichier n'est PAS collé dans la page du jeu : build.py y met la page du jeu (PAGE), sa version et ses tables publiques, et écrit
@@ -5860,7 +5958,20 @@ camp: r.camp,
 toit: r.toit,
 ars:
 r.ars && typeof r.ars === 'object' && !Array.isArray(r.ars)
-? { ile: arsLu(r.ars.ile), toit: arsLu(r.ars.toit) }
+? Object.keys(r.ars).reduce((o, k) => (/^[a-z][a-z0-9]{1,11}$/.test(k) ? ((o[k] = arsLu(r.ars[k])), o) : o), {
+ile: arsLu(r.ars.ile),
+toit: arsLu(r.ars.toit)
+})
+: undefined,
+jm:
+r.jm && typeof r.jm === 'object' && !Array.isArray(r.jm)
+? Object.keys(r.jm).reduce(
+(o, k) =>
+/^[a-z][a-z0-9]{1,11}$/.test(k) && typeof r.jm[k] === 'string' && /^[a-z][a-z0-9]{1,11}$/.test(r.jm[k])
+? ((o[k] = r.jm[k]), o)
+: o,
+{}
+)
 : undefined,
 guide: r.guide,
 wel: r.wel,
@@ -5880,6 +5991,7 @@ crewIci: typeof r.crewIci === 'string' ? r.crewIci : '',
 crews: Array.isArray(r.crews) ? r.crews : [],
 monCrew: typeof r.monCrew === 'string' ? r.monCrew : '',
 monSync: typeof r.monSync === 'string' ? r.monSync : '',
+place: r.place && typeof r.place === 'object' && !Array.isArray(r.place) ? r.place : undefined,
 pv: r.pv && typeof r.pv === 'object' && !Array.isArray(r.pv) ? r.pv : undefined,
 past: r.past === false ? false : undefined,
 abs: r.abs && typeof r.abs === 'object' && !Array.isArray(r.abs) ? r.abs : undefined,
@@ -7477,7 +7589,7 @@ PORTAILMENU.dessiner(d, {});
 }
 $('tCur').style.setProperty('--c', mode === 'hero' ? '#3fa9ff' : '#ffcf5a');
 $('tree').hidden = false;
-$('start').hidden = $('toitV').hidden = true;
+for (const J of JEUX) $(J.menu.el).hidden = true;
 $('end').hidden = true;
 drawTree();
 const sc = $('tScroll');
@@ -8568,6 +8680,1013 @@ b.add(K.cyl(.11,.11,.07,4,{open:true}),{p:[x,.88,.02],r:[0,PI/4,0],c:PAL.rope});
 [[-.95,.45,.03,.02],[.93,.47,-.035,-.03],[-.93,.86,-.03,.03],[.95,.84,.045,.01]].forEach((q,i)=>b.add(K.box(2+i%2*.06,.11,.045),{p:[q[0],q[1],.085],r:[0,q[3],q[2]],c:i%2?PAL.plank:PAL.wood,jit:.06}));
 b.add(K.box(.9,.1,.04),{p:[.6,.3,.16],r:[.25,.1,.5],c:PAL.plank});
 return fixe(b);};
+}
+const CITPLAN = (n, evo) => {
+n = Math.max(0, Math.round(+n) || 0);
+evo = Math.max(1, Math.min(6, Math.round(+evo) || 1));
+const PI = Math.PI,
+s = 1 + (evo - 1) / 5,
+Rin = Math.round(19.5 * s * 10) / 10,
+Rout = Math.round((Rin + 9) * 10) / 10,
+cd = Math.round((Rin - 1.7) * 10) / 10,
+ca = Math.min(0.42, 7.3 / cd),
+er = Math.round((Rout + 2) * 10) / 10,
+eh = Math.asin(Math.min(0.9, 9.5 / er)),
+eb = eh + 2 * Math.asin(Math.min(0.9, 7.2 / er)),
+P = {
+n,
+evo,
+s,
+Rc: Math.round(16 * s * 10) / 10,
+Rr: Math.round((Rout - 2.5) * 10) / 10,
+Rin,
+Rout,
+H: 9.5,
+porte: { a: 0, w: 6, h: 7 },
+tour: { r: 10, h: [48, 56, 64, 72, 80, 88][evo - 1] },
+colonnes: [
+{ a: -ca, d: cd, r: 1.5 },
+{ a: ca, d: cd, r: 1.5 }
+],
+escaliers: [
+{ bas: -eb, haut: -eh, r: er, l: 3.5 },
+{ bas: eb, haut: eh, r: er, l: 3.5 }
+],
+sol: Rout + 7.5,
+emprise: Rout + 8.5
+};
+const RDC = 8,
+ETG = 10,
+dR = (2 * PI - 2 * 0.86) / (RDC - 1),
+dE = (2 * PI - 2 * 0.72) / (ETG - 1),
+rang = (k, d) => {
+const o = [];
+for (let i = 0; i < k; i++) o.push(PI + (i - (k - 1) / 2) * d);
+return o;
+};
+const k0 = Math.min(n, RDC),
+k1 = Math.min(Math.max(0, n - RDC), ETG),
+A = rang(k0, dR)
+.map(a => ({ a, r: P.Rc, y: 0, etage: 0 }))
+.concat(rang(k1, dE).map(a => ({ a, r: P.Rr, y: P.H, etage: 1 })));
+for (let i = RDC + ETG; i < n; i++)
+A.push({ a: PI + (i - RDC - ETG - (n - RDC - ETG - 1) / 2) * 0.42, r: P.Rout - 1.2, y: P.H, etage: 1 });
+P.portails = A.map(p => ({
+x: Math.sin(p.a) * p.r,
+z: Math.cos(p.a) * p.r,
+y: p.y,
+ry: p.a + PI,
+a: p.a,
+etage: p.etage,
+reveil: {
+x: Math.sin(p.a) * (p.r - (p.etage ? 1.9 : 3.5)),
+z: Math.cos(p.a) * (p.r - (p.etage ? 1.9 : 3.5)),
+y: p.y
+}
+}));
+P.etages = k1 > 0 || n > RDC ? 2 : 1;
+{
+const TWO = 2 * PI,
+Rc = P.Rc,
+Rin = P.Rin,
+Rout = P.Rout,
+H = P.H,
+RIM = Rin - 1.8,
+NB = Math.round(36 * s),
+rngK = seed => {
+let q = (seed | 0) || 1;
+q = (q * 2654435761) >>> 0 || 1;
+return () => {
+q ^= q << 13;
+q >>>= 0;
+q ^= q >>> 17;
+q ^= q << 5;
+q >>>= 0;
+return q / 4294967296;
+};
+},
+rnd = rngK(501),
+PL = rang(8, dR).map(a => ({ a, x: Math.sin(a) * Rc, z: Math.cos(a) * Rc })),
+PE = rang(10, dE).map(a => ({ a, x: Math.sin(a) * P.Rr, z: Math.cos(a) * P.Rr })),
+cols = P.colonnes.map(c => [Math.sin(c.a) * c.d, Math.cos(c.a) * c.d]),
+I = { cypres: [], bancs: [], braseros: [], fontaines: [], statues: [], obelisques: [], mats: [], gardiens: [], cypresExt: [], rempart: [], balistes: [] },
+O = [],
+ob = (x, z, r, y0, y1) => O.push([Math.round(x * 100) / 100, Math.round(z * 100) / 100, r, y0, y1]);
+const ok = (x, z, m) => {
+const r = Math.hypot(x, z);
+if (r < 15.4 || r > RIM) return false;
+if (z > 0 && Math.abs(x) < 4.2 + m) return false;
+for (const c of cols) if (Math.hypot(x - c[0], z - c[1]) < 3.6 + m) return false;
+for (const p of PL) {
+const sa = Math.sin(p.a),
+ca = Math.cos(p.a),
+t = x * sa + z * ca,
+q = Math.abs(x * ca - z * sa);
+for (const rr of [Rc, Rc - 1.5, Rc - 3, Rc - 4.5]) if (Math.hypot(x - sa * rr, z - ca * rr) < (rr === Rc ? 4.2 : 3.4) + m) return false;
+if (t > 13.5 && t < Rc && q < 2.1 + m) return false;
+}
+return true;
+};
+const pair = (m, fn, rs) => {
+for (const r of rs)
+for (let t = 0.3; t < 1.25; t += 0.06) {
+const x = Math.sin(t) * r,
+z = Math.cos(t) * r;
+if (ok(x, z, m) && ok(-x, z, m)) return fn(x, z), fn(-x, z), true;
+}
+return false;
+};
+const step = 4.4;
+for (let r = 16; r < RIM; r += step) {
+const n = Math.floor((TWO * r) / step);
+for (let j = 0; j < n; j++) {
+const t = (j * TWO) / n + (r % 7) * 0.1,
+x = Math.sin(t) * r,
+z = Math.cos(t) * r,
+q = rnd();
+if (q < 0.42 && ok(x, z, 0.9)) {
+const sc = 0.9 + rnd() * 0.5;
+I.cypres.push({ x, z, s: sc });
+ob(x, z, 0.9 * sc, 0, 6);
+} else if (q < 0.5 && ok(x, z, 0.6)) {
+I.bancs.push({ x, z, ry: t + PI / 2 });
+ob(x, z, 1.3, 0, 0.7);
+} else if (q < 0.56 && ok(x, z, 0.5)) {
+I.braseros.push({ x, z });
+ob(x, z, 0.7, 0, 2.8);
+}
+}
+}
+const nf = [0, 2, 2, 2, 4, 4][evo - 1],
+ns2 = [2, 2, 4, 4, 6, 6][evo - 1],
+no = [0, 2, 2, 2, 4, 4][evo - 1],
+st = (x, z, ry) => (I.statues.push({ x, z, ry }), ob(x, z, 1.1, 0, 6.6));
+for (let i = 0; i < nf / 2; i++) pair(2.4, (x, z) => (I.fontaines.push({ x, z }), ob(x, z, 3.8, 0, 7)), [Rin - 4 - i * 6, Rin - 9 - i * 6, 19 + i * 5]);
+st(-6.2, 15.2, 0.2);
+st(6.2, 15.2, -0.2);
+for (let i = 0; i < (ns2 - 2) / 2; i++) pair(1.8, (x, z) => st(x, z, Math.atan2(-x, -z) + PI), [Rin - 3 - i * 4, Rin - 7 - i * 4]);
+for (let i = 0; i < no / 2; i++) pair(1.6, (x, z) => (I.obelisques.push({ x, z }), ob(x, z, 1.2, 0, 12.7)), [Rin - 3.5 - i * 5, Rin - 8 - i * 5]);
+for (let z = 20; z < RIM - 2; z += 14) for (const sd of [1, -1]) (I.mats.push({ x: sd * 4.2, z }), ob(sd * 4.2, z, 0.3, 0, 6.5));
+const D10 = TWO / NB;
+for (let m = 0; m < NB; m++) {
+const am = m * D10 + 0.05;
+if (Math.abs(((am + PI) % TWO) - PI) < 0.45) continue;
+if (m % 2 === 0) {
+const x = Math.sin(am) * (Rout + 2.4),
+z = Math.cos(am) * (Rout + 2.4);
+I.cypresExt.push({ x, z, s: 1.0 });
+ob(x, z, 0.9, 0, 6);
+}
+}
+for (const sd of [1, -1]) (I.gardiens.push({ x: sd * 14.5, z: Rout + 4.8 }), ob(sd * 14.5, Rout + 4.8, 1.1, 0, 6.6));
+const kinds = ['brasero', 'banc', 'mat', 'garde', 'bac', 'lanterne', 'banc', 'brasero', 'bac', 'mat', 'lanterne', 'garde'],
+hk = { brasero: [0.7, 2.8], banc: [1.3, 0.8], mat: [0.3, 6.2], garde: [0.9, 3.8], bac: [0.9, 2.4] },
+nI = Math.floor((TWO * (Rin + 1.4)) / 4.6);
+for (let i = 0; i < nI; i++) {
+const a = (i * TWO) / nI + 0.12,
+x = Math.sin(a) * (Rin + 1.5),
+z = Math.cos(a) * (Rin + 1.5);
+if (P.colonnes.some(c => Math.abs((((a - c.a + PI) % TWO) + TWO) % TWO - PI) < 3.2 / Rin + 0.1)) continue;
+const kd = kinds[i % kinds.length];
+I.rempart.push({ k: kd, a, x, z });
+if (hk[kd]) ob(x, z, hk[kd][0], H, H + hk[kd][1]);
+}
+for (const a of evo >= 5 ? [PI / 4, -PI / 4, (3 * PI) / 4, (-3 * PI) / 4] : evo >= 3 ? [PI / 4, -PI / 4] : []) {
+const x = Math.sin(a) * (Rin + 2.4),
+z = Math.cos(a) * (Rin + 2.4);
+I.balistes.push({ a, x, z });
+ob(x, z, 1.4, H, H + 2);
+}
+const NT = [4, 4, 6, 6, 8, 8][evo - 1],
+rT = [3.5, 3.7, 4, 4.3, 4.7, 5][evo - 1],
+hT = [18, 20, 22, 25, 28, 30][evo - 1],
+eb = Math.abs(P.escaliers[0].bas),
+okT = a => {
+const x = Math.sin(a) * (Rout + 1),
+z = Math.cos(a) * (Rout + 1);
+if (Math.abs((((a + PI) % TWO) + TWO) % TWO - PI) < eb + 0.12 + rT / Rout) return false;
+for (const p of PE) if (Math.hypot(x - p.x, z - p.z) < 6 + rT) return false;
+return true;
+},
+tmin = eb + 0.25 + rT / Rout,
+half = NT / 2;
+P.tourelles = [];
+for (let j = 0; j < half; j++) {
+const t0 = tmin + ((j + 0.5) * (PI - tmin)) / half;
+for (let k = 0; k < 30; k++) {
+const t = t0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.02;
+if (t < tmin || t > PI - 0.05) continue;
+if (okT(t) && okT(-t)) {
+P.tourelles.push({ a: t, d: Rout + 1, r: rT, h: hT }, { a: -t, d: Rout + 1, r: rT, h: hT });
+break;
+}
+}
+}
+for (const q of P.tourelles) ob(Math.sin(q.a) * q.d, Math.cos(q.a) * q.d, q.r * 1.2, 0, q.h);
+O.unshift([0, 0, 10.9, 0, P.tour.h]);
+P.items = I;
+P.obstacles = O;
+P.eau = { r0: 12.2, r1: 14.0, ponts: [0, 1, 2, 3].map(j => ({ a: (j * TWO) / 4, l: 2.7 })) };
+}
+return P;
+};
+{
+const { PAL } = K,
+PI = Math.PI,
+PIERRE = 0xa9aab8,
+PIERRED = 0x80818f,
+PIERREL = 0xc6c7d4,
+BLEU = 0x3f5d8a,
+BLEUD = 0x2c4468,
+VIOLET = 0xb07cff,
+ARETE = 0xeadcff,
+OR = 0xe3a92f,
+ORL = 0xffd25a,
+FEN = 0xffd36b;
+const secteur = (b, r0, r1, a0, a1, y0, h, o) =>
+b.add(
+K.prism(
+[
+[r0 * Math.sin(a0), r0 * Math.cos(a0)],
+[r1 * Math.sin(a0), r1 * Math.cos(a0)],
+[r1 * Math.sin(a1), r1 * Math.cos(a1)],
+[r0 * Math.sin(a1), r0 * Math.cos(a1)]
+],
+h,
+{ y0 }
+),
+o
+);
+const bloc = (b, poly, z0, d, o) => b.add(K.prism(poly.map(p => [p[0], -p[1]]), d, { y0: z0 }), Object.assign({ r: [PI / 2, 0, 0] }, o));
+const arc = (cx, cy, r, t0, t1, n) => {
+const o = [];
+for (let i = 0; i <= n; i++) {
+const t = t0 + ((t1 - t0) * i) / n;
+o.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
+}
+return o;
+};
+const tourCoin = or => {
+const t = K.make(77),
+R = 3,
+HB = 14.5;
+t.add(K.cyl(R + 0.5, R + 0.7, 1.2, 14), { p: [0, 0.6, 0], c: PIERRED, jit: 0.04 });
+for (let k = 0; k < 6; k++) t.add(K.cyl(R - k * 0.03, R - k * 0.03 + 0.03, 2.2, 14), { p: [0, 1.2 + 1.1 + k * 2.2, 0], c: K.shade(k % 2 ? PIERRE : PIERRED, 0.95 + t.rnd() * 0.1), jit: 0.04 });
+for (const y of [5, 9.5]) for (let j = 0; j < 3; j++) {
+const a = (j * 2 * PI) / 3 + 0.5;
+t.group({ p: [Math.sin(a) * R * 0.97, y, Math.cos(a) * R * 0.97], r: [0, a, 0] }, t => {
+t.add(K.box(0.9, 1.6, 0.4), { c: PIERREL, jit: 0.03 });
+t.add(K.box(0.55, 1.2, 0.5), { p: [0, 0, 0.05], c: FEN, ch: 'g', jit: 0 });
+});
+}
+t.add(K.cyl(R + 0.8, R, 1.3, 14), { p: [0, HB, 0], c: PIERREL, jit: 0.03 });
+t.add(K.cone(R + 1.0, 5.6, 14), { p: [0, HB + 0.65 + 2.8, 0], c: BLEUD, c2: BLEU, jit: 0.05 });
+t.add(K.cyl(R + 1.05, R + 1.05, 0.25, 14), { p: [0, HB + 0.8, 0], c: or ? OR : PIERRED, ch: or ? 's' : 'm' });
+if (or) {
+t.add(K.cone(0.28, 3.6, 6), { p: [0, HB + 6.25 + 1.8, 0], c: OR, c2: ORL, ch: 's', jit: 0 });
+t.add(K.sph(0.45, 8, 6), { p: [0, HB + 6.25, 0], c: ORL, ch: 's', flat: false, jit: 0 });
+}
+return t;
+};
+MODELS['set.citadelle'] = ctx => {
+if (ctx.style !== 'pierre') return celeste(ctx);
+const lvl = Math.max(1, Math.min(6, Math.round(+ctx.lvl) || 1)),
+P = CITPLAN(2, lvl),
+{ Rin, Rout, H, porte } = P,
+b = K.make(401),
+TWO = 2 * PI,
+N = Math.round(48 * P.s),
+da = TWO / N,
+HW = H - 0.12,
+NC = 6;
+for (let c = 0; c < NC; c++)
+for (let i = 0; i < N; i++) {
+if (i < 2 || i > N - 3) continue;
+const k = (i + c) % 2 ? 0.05 : 0,
+h = HW / NC;
+secteur(b, Rin - k, Rout + k, i * da, (i + 1) * da, c * h, h, { c: K.mix(PIERRED, PIERRE, c / (NC - 1)), jit: 0.05, ao: 0.1 });
+}
+const aI = Math.asin(porte.w / 2 / Rin),
+aO = Math.asin(porte.w / 2 / Rout);
+for (const sd of [1, -1]) {
+const pts = [];
+for (let i = 0; i <= 3; i++) {
+const a = aI + ((2 * da - aI) * i) / 3;
+pts.push([sd * Rin * Math.sin(a), Rin * Math.cos(a)]);
+}
+for (let i = 3; i >= 0; i--) {
+const a = aO + ((2 * da - aO) * i) / 3;
+pts.push([sd * Rout * Math.sin(a), Rout * Math.cos(a)]);
+}
+b.add(K.prism(pts, HW), { c: PIERRE, c2: PIERRE, jit: 0.05, ao: 0.1 });
+}
+const hw = porte.w / 2,
+cy = porte.h - hw;
+bloc(b, arc(0, cy, hw, PI, 0, 10).concat([[hw, HW], [-hw, HW]]), 19.2, 5.4, { c: PIERRE, jit: 0.05 });
+const or6 = lvl >= 6,
+cf = or6 ? OR : PIERREL,
+fr = arc(0, cy, hw + 0.7, PI, 0, 10).concat([[hw + 0.7, 0], [hw, 0]], arc(0, cy, hw, 0, PI, 10), [[-hw, 0], [-hw - 0.7, 0]]);
+bloc(b, fr, Rout - 0.6, 1.1, { c: cf, ch: or6 ? 's' : 'm', jit: 0.03 });
+bloc(b, fr, Rin - 0.6, 1.1, { c: cf, ch: or6 ? 's' : 'm', jit: 0.03 });
+b.add(K.box(1.2, 1.1, 1.2, 0.8, 0.8), { p: [0, porte.h + 0.9, Rout - 0.1], c: or6 ? ORL : PIERREL, ch: or6 ? 's' : 'm' });
+if (or6) {
+b.add(K.oct(0.5), { p: [0, porte.h + 1.9, Rout + 0.1], s: [0.8, 1.1, 0.8], c: VIOLET, ch: 's' });
+for (const sd of [1, -1]) b.add(K.box(0.5, 2.2, 0.5), { p: [sd * (hw + 1.4), 1.1, Rout - 0.3], c: OR, c2: ORL, ch: 's' });
+bloc(b, [[-hw - 1.2, porte.h + 0.2], [hw + 1.2, porte.h + 0.2], [hw + 1.2, porte.h + 0.5], [-hw - 1.2, porte.h + 0.5]], Rout - 0.45, 0.8, { c: OR, ch: 's' });
+}
+for (let i = 0; i < N; i++) {
+secteur(b, Rin, 22, i * da, (i + 1) * da, HW, 0.12, { c: K.shade(PIERREL, 0.9 + ((i * 7) % 5) * 0.03), jit: 0.03 });
+secteur(b, 22, Rout, i * da, (i + 1) * da, HW, 0.12, { c: K.shade(PIERREL, 0.88 + ((i * 3) % 5) * 0.03), jit: 0.03 });
+}
+const NI = Math.round(96 * P.s),
+di = TWO / NI,
+ouvert = a => P.colonnes.some(c => Math.abs((((a - c.a + PI) % TWO) + TWO) % TWO - PI) < 2.4 / Rin);
+for (let i = 0; i < NI; i++) {
+const am = (i + 0.5) * di;
+if (ouvert(am)) continue;
+secteur(b, Rin, Rin + 0.5, i * di, (i + 1) * di, H, 1, { c: K.shade(PIERRE, 0.92 + ((i * 5) % 4) * 0.03), jit: 0.04 });
+secteur(b, Rin - 0.08, Rin + 0.58, i * di, (i + 1) * di, H + 0.95, 0.12, { c: PIERREL, jit: 0.02 });
+}
+if (lvl < 2) for (let i = 0; i < NI; i++) secteur(b, Rout - 0.55, Rout, i * di, (i + 1) * di, H, 1.1, { c: K.shade(PIERRE, 0.92 + ((i * 5) % 4) * 0.03), jit: 0.04 });
+else {
+for (let i = 0; i < NI; i++) secteur(b, Rout - 0.55, Rout, i * di, (i + 1) * di, H, 0.75, { c: K.shade(PIERRE, 0.92 + ((i * 5) % 4) * 0.03), jit: 0.04 });
+const NM = Math.round(64 * P.s),
+dm = TWO / NM;
+for (let i = 0; i < NM; i++) secteur(b, Rout - 0.6, Rout + 0.05, i * dm + dm * 0.22, i * dm + dm * 0.78, H + 0.75, 0.75, { c: PIERREL, jit: 0.04 });
+}
+for (const c of P.colonnes) {
+const x = Math.sin(c.a) * c.d,
+z = Math.cos(c.a) * c.d,
+hc = H + 3 - 0.4;
+b.add(K.cyl(c.r + 0.5, c.r + 0.65, 0.4, 16), { p: [x, 0.2, z], c: OR, c2: ORL, ch: 's', jit: 0.02 });
+b.add(K.cyl(c.r + 0.1, c.r + 0.1, 0.1, 16), { p: [x, 0.45, z], c: 0xfff0b0, ch: 'g', jit: 0 });
+b.add(K.cyl(c.r, c.r, hc, 16, { open: true }), { p: [x, 0.4 + hc / 2, z], c: 0x30245f, c2: 0x6a58b8, ch: 'x', jit: 0 });
+b.add(K.cyl(c.r * 0.5, c.r * 0.5, hc, 10, { open: true }), { p: [x, 0.4 + hc / 2, z], c: 0x2c2060, c2: 0x6a58b8, ch: 'x', jit: 0 });
+b.add(K.cyl(c.r + 0.35, c.r + 0.35, 0.3, 16), { p: [x, H - 0.15, z], c: OR, c2: ORL, ch: 's', jit: 0.02 });
+b.add(K.cyl(c.r + 0.1, c.r + 0.1, 0.1, 16), { p: [x, H + 0.03, z], c: 0xfff0b0, ch: 'g', jit: 0 });
+b.add(K.cyl(c.r + 0.2, 0.7, 2.2, 12), { p: [x, H - 1.4, z], c: PIERRED, c2: PIERRE, jit: 0.04 });
+b.group({ r: [0, c.a, 0] }, b => {
+const L = Rin + 0.1 - c.d;
+b.add(K.box(2.6, 0.3, L), { p: [0, H - 0.27, c.d + L / 2], c: PIERRE, jit: 0.04 });
+b.add(K.box(2.6, 0.1, L), { p: [0, H - 0.07, c.d + L / 2], c: PIERREL, jit: 0.03 });
+});
+}
+const ra = (ys, ph) => {
+const m = K.make(402 + ph);
+for (const c of P.colonnes) for (const y of ys) m.add(K.torus(c.r + 0.02, 0.09, 4, 18), { p: [Math.sin(c.a) * c.d, y, Math.cos(c.a) * c.d], r: [PI / 2, 0, 0], c: 0xe6d8ff, ch: 'g', jit: 0 });
+return m;
+};
+const h = P.tour.h,
+cH = [5.0, 6.0, 7.0, 8.0, 9.2, 11.0][lvl - 1],
+yc = h - cH / 2,
+yb = h - cH - 8,
+rr = y => 9.4 - (1.7 * y) / yb,
+a0 = -PI / 16;
+b.add(K.cyl(10.4, 10.9, 1.2, 20, { a0 }), { p: [0, 0.6, 0], c: PIERRED, jit: 0.04 });
+b.add(K.cyl(9.9, 10.4, 1.0, 20, { a0 }), { p: [0, 1.7, 0], c: PIERRE, jit: 0.04 });
+const nb = Math.round((yb - 2.2) / 2.4),
+hb = (yb - 2.2) / nb;
+for (let k = 0; k < nb; k++) {
+const y0 = 2.2 + k * hb;
+b.add(K.cyl(rr(y0 + hb), rr(y0), hb, 20, { a0 }), { p: [0, y0 + hb / 2, 0], c: K.mix(PIERRED, PIERRE, (k % 2) * 0.5 + 0.25), jit: 0.05, ao: 0.1 });
+}
+for (const f of [0.38, 0.72]) b.add(K.cyl(rr(yb * f) + 0.5, rr(yb * f) + 0.5, 0.6, 20, { a0 }), { p: [0, yb * f, 0], c: PIERREL, jit: 0.03 });
+for (let k = 0, y = 8; y < yb - 4; k++, y += 6.6)
+for (let j = k % 2 ? 1 : 0; j < 20; j += 3) {
+if (j === 0 && k === 0) continue;
+const t = (j * TWO) / 20,
+ap = rr(y) * Math.cos(PI / 20);
+b.group({ p: [Math.sin(t) * ap, y, Math.cos(t) * ap], r: [0, t, 0] }, b => {
+b.add(K.box(1.9, 3.6, 0.6), { c: PIERREL, jit: 0.03 });
+b.add(K.box(1.2, 2.9, 0.8), { p: [0, 0, 0.05], c: FEN, ch: 'g', jit: 0 });
+});
+}
+b.group({ p: [0, 2.2, rr(2.5) * Math.cos(PI / 20) - 0.2] }, b => {
+b.add(K.box(5.0, 6.4, 1.0), { p: [0, 3.2, 0.3], c: PIERREL, jit: 0.03 });
+b.add(K.box(3.4, 5.4, 1.1), { p: [0, 2.7, 0.35], c: 0x3a4249, jit: 0 });
+});
+b.add(K.cyl(10.0, 7.6, 2.2, 20, { a0 }), { p: [0, yb + 1.1, 0], c: PIERREL, jit: 0.03 });
+b.add(K.cyl(10.0, 10.0, 0.5, 20, { a0 }), { p: [0, yb + 2.45, 0], c: PIERRE, jit: 0.03 });
+for (let j = 0; j < 20; j++) {
+const t = (j * TWO) / 20;
+b.add(K.box(2.2, 1.7, 1.2), { p: [Math.sin(t) * 9.5, yb + 3.55, Math.cos(t) * 9.5], r: [0, t, 0], c: PIERREL, jit: 0.04 });
+}
+b.add(K.cyl(2.8, 4.2, 1.6, 12), { p: [0, yb + 2.7 + 0.8, 0], c: PIERRE, jit: 0.04 });
+for (let j = 0; j < 4; j++) {
+const t = (j * TWO) / 4 + PI / 4;
+b.add(K.cone(0.6, 4.6, 5), { p: [Math.sin(t) * 3.0, yb + 4.3 + 2.3, Math.cos(t) * 3.0], c: OR, c2: ORL, ch: 's', jit: 0 });
+}
+if (lvl >= 5)
+for (let j = 0; j < 4; j++) {
+const t = (j * TWO) / 4 + PI / 4,
+yt = yb - 2,
+bh = 11,
+ap = rr(yt) * Math.cos(PI / 20) + 0.4,
+tilt = Math.atan(1.7 / yb);
+b.group({ p: [Math.sin(t) * ap, yt, Math.cos(t) * ap], r: [0, t, 0] }, b => {
+b.add(K.cyl(0.14, 0.14, 4.2, 5), { r: [0, 0, PI / 2], c: OR, ch: 's', jit: 0 });
+b.group({ r: [-tilt, 0, 0] }, b => {
+const pg = (w, y0, y1, yp) => [[-w, y0], [w, y0], [w, y1], [0, yp], [-w, y1]];
+bloc(b, pg(1.95, -0.1, -bh, -bh - 2.2).reverse(), 0, 0.15, { c: OR, ch: 's', jit: 0 });
+bloc(b, pg(1.6, -0.45, -bh + 0.3, -bh - 1.5).reverse(), 0.03, 0.22, { c: 0x7a3fd0, c2: 0x9c62f0, jit: 0.03 });
+b.add(K.oct(0.5), { p: [0, -4.5, 0.3], s: [0.8, 1.3, 0.5], c: ORL, ch: 'g', jit: 0 });
+});
+});
+}
+if (lvl >= 3) {
+const tc = tourCoin(lvl >= 6);
+for (const a of [PI / 4, -PI / 4, (3 * PI) / 4, (-3 * PI) / 4]) b.use(tc, { p: [Math.sin(a) * (Rout + 1.5), 0, Math.cos(a) * (Rout + 1.5)], r: [0, a, 0] });
+}
+const cr = K.make(403),
+w = cH * 0.27;
+cr.group({ p: [0, yc, 0] }, cr => {
+cr.add(K.oct(1), { s: [w, cH / 2, w], c: 0x7a45e0, c2: VIOLET, ch: 's', jit: 0.06 });
+const V = [[0, cH / 2, 0], [w, 0, 0], [0, 0, w], [-w, 0, 0], [0, 0, -w], [0, -cH / 2, 0]];
+for (const [i, j] of [[0, 1], [0, 2], [0, 3], [0, 4], [5, 1], [5, 2], [5, 3], [5, 4], [1, 2], [2, 3], [3, 4], [4, 1]])
+cr.add(K.tube([V[i], V[j]], 0.05, 3), { c: ARETE, ch: 'g', jit: 0 });
+cr.add(K.oct(1), { s: [w * 1.35, cH * 0.62, w * 1.35], c: 0x6a3cc0, c2: 0xb890ff, ch: 'x', jit: 0 });
+});
+const parts = [
+{ name: 'body', b, bake: { ground: 0.12, groundH: 0.8 } },
+{ name: 'cristal', b: cr, parent: 'body', pivot: [0, yc, 0], anim: [{ k: 'rot', axis: 'y', spin: true, sp: 0.5 }, { k: 'pos', axis: 'y', amp: 0.18, sp: 1.1 }] },
+{ name: 'monte1', b: ra([1.7, 8.1], 0), parent: 'body', pivot: [0, 0, 0], anim: [{ k: 'pos', axis: 'y', amp: 1.2, sp: 1.0 }] },
+{ name: 'monte2', b: ra([4.9, 11.3], 1), parent: 'body', pivot: [0, 0, 0], anim: [{ k: 'pos', axis: 'y', amp: 1.2, sp: 1.0, ph: PI }] }
+];
+let anneau = null;
+if (lvl >= 3) {
+const R = [0, 0, 2.7, 4.3, 5.0, 6.4][lvl - 1],
+an = K.make(404);
+an.group({ p: [0, yc, 0], r: [0.3, 0, 0.12] }, an => {
+an.add(K.torus(R, 0.13 + R * 0.02, 5, 28), { r: [PI / 2, 0, 0], c: OR, c2: ORL, ch: 's', jit: 0.03 });
+for (let j = 0; j < 8; j++) {
+const t = (j * TWO) / 8;
+an.add(K.oct(0.16 + R * 0.03), { p: [Math.sin(t) * R, 0, Math.cos(t) * R], c: 0xfff0b0, ch: 'g', jit: 0 });
+}
+});
+parts.push({ name: 'anneau', b: an, parent: 'body', pivot: [0, yc, 0], anim: [{ k: 'rot', axis: 'y', spin: true, sp: lvl >= 4 ? -0.35 : -0.5 }] });
+anneau = { part: 'anneau', p: [0, yc, 0], R };
+}
+return { parts, lueur: [0, yc, 0], cristal: { part: 'cristal', p: [0, yc, 0], h: cH }, anneau, scale: 1 };
+};
+const MAR = 0xf6f0e4,
+MARD = 0xddd6c9,
+DOR = 0xe6b84a,
+DORL = 0xffd970,
+VIT = 0x9c6bff;
+const colonne = (b, p, h, r, or) => {
+b.group({ p }, b => {
+b.add(K.box(r * 2.7, 0.3, r * 2.7), { p: [0, 0.15, 0], c: MARD, jit: 0.02 });
+b.add(K.cyl(r * 0.86, r, h - 0.6, r < 0.9 ? 6 : 8, { open: true }), { p: [0, 0.3 + (h - 0.6) / 2, 0], c: MARD, c2: MAR, jit: 0.02 });
+b.add(K.box(r * 2.7, 0.3, r * 2.7), { p: [0, h - 0.15, 0], c: or ? DOR : MAR, ch: or ? 's' : 'm', jit: 0.02 });
+});
+};
+const tourelle = (r, ht, lvl, or) => {
+const T = K.make(601 + lvl),
+TWO = 2 * PI,
+R = 1.08 * r,
+f = R / 6.9,
+Q = 1.5 * f,
+ct = 0.15 * ht,
+y4 = ht - ct - 1.8 * f - 6.4 * Q,
+y0 = 0.7,
+h1 = 0.55 * (y4 - y0),
+y1 = y0 + h1,
+nw = lvl >= 3 ? 6 : 4,
+OSx = or ? 's' : 'm',
+aw = (hw, hh, n) => [[-hw, 0], [hw, 0]].concat(arc(0, hh, hw, 0, PI, n));
+T.add(K.cyl(r * 1.22, r * 1.26, 0.4, 12), { p: [0, 0.2, 0], c: MARD, jit: 0.02 });
+T.add(K.cyl(r * 1.1, r * 1.2, 0.3, 12), { p: [0, 0.55, 0], c: MAR, jit: 0.02 });
+T.add(K.cyl(r, r, h1, 12), { p: [0, y0 + h1 / 2, 0], c: MAR, jit: 0.02 });
+const hw = 0.2 * r,
+hh = h1 * 0.45,
+ap = r * Math.cos(PI / 12);
+for (let j = 0; j < nw; j++) {
+const t = (j * TWO) / nw + PI / nw;
+T.group({ p: [Math.sin(t) * ap, y0 + h1 * 0.28, Math.cos(t) * ap], r: [0, t, 0] }, T => {
+bloc(T, aw(hw + 0.12, hh + 0.1, 4), -0.05, 0.25, { c: MARD, jit: 0.02 });
+bloc(T, aw(hw, hh, 4), 0, 0.27, { c: VIT, c2: 0xd6bcff, ch: 'g', jit: 0 });
+});
+}
+T.add(K.cyl(r * 1.16, r * 1.16, 0.5, 12), { p: [0, y1 + 0.25, 0], c: MAR, jit: 0.02 });
+if (or) T.add(K.cyl(r * 1.18, r * 1.18, 0.14, 12), { p: [0, y1 + 0.4, 0], c: DOR, ch: 's', jit: 0 });
+const yl = y1 + 0.5,
+hl = y4 - 0.7 - yl,
+nc = lvl >= 3 ? 8 : 6;
+T.add(K.cyl(r * 0.6, r * 0.6, hl, 10), { p: [0, yl + hl / 2, 0], c: K.shade(MARD, 0.8), jit: 0.02 });
+for (let j = 0; j < nc; j++) {
+const t = (j * TWO) / nc + PI / nc;
+colonne(T, [Math.sin(t) * r * 0.9, yl, Math.cos(t) * r * 0.9], hl, Math.max(0.26, 0.085 * r), or);
+}
+T.add(K.cyl(r * 1.04, r * 1.04, 0.7, 12), { p: [0, y4 - 0.35, 0], c: MAR, jit: 0.02 });
+if (or) T.add(K.cyl(r * 1.06, r * 1.06, 0.14, 12), { p: [0, y4 - 0.5, 0], c: DOR, ch: 's', jit: 0 });
+const prof = [[R, y4 - 0.1], [R * 0.99, y4 + 0.5 * Q], [R * 0.9, y4 + 1.5 * Q], [R * 0.7, y4 + 2.7 * Q], [R * 0.45, y4 + 3.5 * Q], [R * 0.2, y4 + 3.9 * Q], [0.2 * R, y4 + 4.0 * Q]];
+T.add(K.lathe(prof, 14), { c: DOR, c2: DORL, ch: 's', jit: 0.03 });
+if (lvl >= 3)
+for (let j = 0; j < 6; j++) {
+const t = (j * TWO) / 6;
+T.add(K.tube(prof.slice(1).map(q => [Math.sin(t) * (q[0] * 1.03 + 0.05), q[1] + 0.03, Math.cos(t) * (q[0] * 1.03 + 0.05)]), 0.07, 3), { c: DORL, ch: 's', jit: 0 });
+}
+T.add(K.cyl(0.2 * R, 0.24 * R, 1.6 * Q, 8), { p: [0, y4 + 4.8 * Q, 0], c: MAR, jit: 0.02 });
+T.add(K.cone(0.28 * R, 0.9 * Q, 8), { p: [0, y4 + 6.0 * Q, 0], c: DOR, c2: DORL, ch: 's', jit: 0 });
+T.add(K.sph(0.07 * R, 6, 4), { p: [0, y4 + 6.55 * Q, 0], c: DORL, ch: 'g', flat: false, jit: 0 });
+return { T, yc: ht - ct / 2, ct };
+};
+const celeste = ctx => {
+const lvl = Math.max(1, Math.min(6, Math.round(+ctx.lvl) || 1)),
+P = CITPLAN(2, lvl),
+{ Rin, Rout, H, porte } = P,
+b = K.make(501),
+TWO = 2 * PI,
+NB = Math.round(36 * P.s),
+D10 = TWO / NB,
+HW = H - 0.12,
+or = lvl >= 2,
+E = 3 * D10 / 2 * 1;
+const gold = (x, extra) => Object.assign({ c: DOR, c2: ORL, ch: 's', jit: 0.02 }, extra || {});
+for (let i = 0; i < NB - 3; i++) {
+const a0 = E + i * D10,
+a1 = a0 + D10;
+secteur(b, Rin - 0.2, Rout + 0.3, a0, a1, 0, 0.8, { c: MARD, jit: 0.03 });
+secteur(b, Rin, Rout, a0, a1, 0.8, 7.5, { c: MAR, jit: 0.02 });
+secteur(b, Rin - 0.12, Rout + 0.12, a0, a1, 8.3, HW - 8.3, { c: MAR, jit: 0.02 });
+if (or) secteur(b, Rin - 0.14, Rout + 0.14, a0, a1, 8.7, 0.14, gold(0));
+const am = (a0 + a1) / 2;
+for (const [R, sg, hw] of [[Rout, 1, 1.55]]) {
+const ap = R * Math.cos(D10 / 2) + 0.02 * sg;
+b.group({ p: [Math.sin(am) * ap, 0, Math.cos(am) * ap], r: [0, am + (sg > 0 ? 0 : PI), 0] }, b => {
+bloc(b, [[-hw, 1.2], [hw, 1.2]].concat(arc(0, 5.6, hw, 0, PI, 6)), 0, 0.08, { c: K.shade(MARD, 0.9), jit: 0.02 });
+});
+}
+}
+for (let j = 0; j <= NB - 3; j++) {
+const a = E + j * D10;
+colonne(b, [Math.sin(a) * (Rout - 0.2), 0.8, Math.cos(a) * (Rout - 0.2)], 7.5, 0.5, or);
+}
+const aI = Math.asin(porte.w / 2 / Rin),
+aO = Math.asin(porte.w / 2 / Rout);
+for (const sd of [1, -1]) {
+const pts = [];
+for (let i = 0; i <= 3; i++) {
+const a = aI + ((E - aI) * i) / 3;
+pts.push([sd * Rin * Math.sin(a), Rin * Math.cos(a)]);
+}
+for (let i = 3; i >= 0; i--) {
+const a = aO + ((E - aO) * i) / 3;
+pts.push([sd * Rout * Math.sin(a), Rout * Math.cos(a)]);
+}
+b.add(K.prism(pts, HW), { c: MARD, c2: MAR, jit: 0.03 });
+}
+const hw = porte.w / 2,
+cy = porte.h - hw;
+bloc(b, arc(0, cy, hw, PI, 0, 12).concat([[hw, HW], [-hw, HW]]), Rin - 0.3, Rout - Rin + 0.1, { c: MAR, jit: 0.03 });
+const or6 = lvl >= 6,
+fr = arc(0, cy, hw + 0.6, PI, 0, 12).concat([[hw + 0.6, 0], [hw, 0]], arc(0, cy, hw, 0, PI, 12), [[-hw, 0], [-hw - 0.6, 0]]);
+bloc(b, fr, Rout - 0.6, 1.1, or6 ? gold(0) : { c: MAR, jit: 0.02 });
+bloc(b, fr, Rin - 0.6, 1.1, or6 ? gold(0) : { c: MAR, jit: 0.02 });
+b.add(K.box(1.0, 1.4, 1.2, 0.7, 0.8), { p: [0, porte.h + 0.7, Rout - 0.1], c: DOR, c2: ORL, ch: 's', jit: 0 });
+b.add(K.oct(0.5), { p: [0, porte.h + 1.9, Rout + 0.1], s: [0.7, 1.0, 0.7], c: VIOLET, ch: 's' });
+{
+const z0 = Rout - 1.5;
+bloc(b, [[-8, 0], [-3, 0]].concat(arc(0, 4, 3, PI, 0, 10), [[3, 0], [8, 0], [8, 10.4], [-8, 10.4]]), z0, 4.5, { c: MAR, jit: 0.02 });
+bloc(b, [[-8.6, 10.4], [8.6, 10.4], [8.6, 11.5], [-8.6, 11.5]], z0, 6.3, { c: MAR, jit: 0.02 });
+if (or) bloc(b, [[-8.7, 10.9], [8.7, 10.9], [8.7, 11.15], [-8.7, 11.15]], z0, 6.4, { c: DOR, ch: 's', jit: 0 });
+bloc(b, [[-8.8, 11.5], [8.8, 11.5], [0, 15.6]], Rout + 2.4, 2.4, { c: MAR, jit: 0.02 });
+bloc(b, [[-6.6, 11.9], [6.6, 11.9], [0, 14.6]], Rout + 2.2, 2.55, { c: MARD, jit: 0.02 });
+b.add(K.oct(1), { p: [0, 13.0, Rout + 5.0], s: [0.9, 1.5, 0.6], c: DOR, c2: DORL, ch: 's', jit: 0 });
+b.add(K.oct(1), { p: [0, 13.0, Rout + 5.15], s: [0.45, 0.9, 0.4], c: VIT, ch: 'g', jit: 0 });
+for (const x of [-6.9, -4.5, 4.5, 6.9]) colonne(b, [x, 0, Rout + 3.8], 10.4, 0.85, true);
+for (const sd of [1, -1]) {
+b.add(K.box(0.3, 6.3, 2.8), { p: [sd * 2.6, 3.3, Rout + 1.0], r: [0, sd * 0.9, 0], c: DOR, c2: DORL, ch: 's', jit: 0 });
+b.group({ p: [sd * 5.7, 10.2, Rout + 3.3] }, b => {
+b.add(K.cyl(0.1, 0.1, 1.8, 5), { r: [0, 0, PI / 2], c: DOR, ch: 's', jit: 0 });
+bloc(b, [[-0.8, 0], [0.8, 0], [0.8, -6.2], [0, -7.4], [-0.8, -6.2]].reverse(), 0, 0.12, { c: 0x7a3fd0, c2: 0x9c62f0, jit: 0.03 });
+});
+}
+}
+for (const sd of [1, -1]) for (const [R, hh] of [[Rout - 0.3, 0.55], [Rin + 0.3, 0.45]]) colonne(b, [sd * 4.6, 0, Math.sqrt(R * R - 4.6 * 4.6)], 8.3, hh, or);
+bloc(b, [[-5.6, 8.4], [5.6, 8.4], [5.6, 8.9], [-5.6, 8.9]], Rout - 0.9, 1.3, or ? gold(0) : { c: MAR });
+const skip = [];
+for (let m = 0; m < NB; m++) {
+const a0 = -D10 / 2 + m * D10,
+a1 = a0 + D10;
+secteur(b, Rin, Rout, a0, a1, HW, 0.12, { c: K.shade(MAR, 0.94 + (m % 3) * 0.03), jit: 0.02 });
+const op = P.colonnes.some(c => ((((c.a - a0) % TWO) + TWO) % TWO) < D10 + 0.1 && ((((c.a - a0) % TWO) + TWO) % TWO) > -0.1 ? true : Math.abs(((((c.a - (a0 + a1) / 2) + PI) % TWO) + TWO) % TWO - PI) < D10 / 2 + 0.105);
+skip.push(op);
+const am_ = (a0 + a1) / 2,
+ope = P.escaliers.some(e => Math.abs((((am_ - e.haut + PI) % TWO) + TWO) % TWO - PI) < D10 / 2 + 2.8 / Rout);
+if (!op) secteur(b, Rin, Rin + 0.7, a0, a1, H + 0.95, 0.15, { c: MAR, jit: 0.02 });
+if (!ope) secteur(b, Rout - 0.7, Rout, a0, a1, H + 0.95, 0.15, { c: MAR, jit: 0.02 });
+if (!op) b.add(K.box(0.4, 1.0, 0.4), { p: [Math.sin(a0) * (Rin + 0.35), H + 0.5, Math.cos(a0) * (Rin + 0.35)], r: [0, a0, 0], c: MAR, jit: 0.02 });
+if (!ope) b.add(K.box(0.4, 1.0, 0.4), { p: [Math.sin(a0) * (Rout - 0.35), H + 0.5, Math.cos(a0) * (Rout - 0.35)], r: [0, a0, 0], c: MAR, jit: 0.02 });
+for (let k = 1; k < 2; k++) {
+const a = a0 + (k * D10) / 2;
+if (!op) b.add(K.cyl(0.08, 0.11, 0.75, 5, { open: true }), { p: [Math.sin(a) * (Rin + 0.35), H + 0.575, Math.cos(a) * (Rin + 0.35)], c: MAR, jit: 0.02 });
+if (!ope) b.add(K.cyl(0.08, 0.11, 0.75, 5, { open: true }), { p: [Math.sin(a) * (Rout - 0.35), H + 0.575, Math.cos(a) * (Rout - 0.35)], c: MAR, jit: 0.02 });
+}
+}
+for (const e of P.escaliers) {
+const A = [Math.sin(e.bas) * e.r, Math.cos(e.bas) * e.r],
+B = [Math.sin(e.haut) * e.r, Math.cos(e.haut) * e.r],
+Lh = Math.hypot(B[0] - A[0], B[1] - A[1]),
+ry = Math.atan2(B[0] - A[0], B[1] - A[1]),
+NS = 26,
+rs = H / NS;
+b.group({ p: [A[0], 0, A[1]], r: [0, ry, 0] }, b => {
+for (let k = 1; k <= NS; k++) b.add(K.box(e.l, k * rs, Lh / NS + 0.02), { p: [0, (k * rs) / 2, ((k - 0.5) * Lh) / NS], c: k % 2 ? MAR : 0xe6dfd0, jit: 0.015 });
+for (const sd of [1, -1]) {
+b.add(K.tube([[sd * (e.l / 2 + 0.1), 1.0, 0], [sd * (e.l / 2 + 0.1), H + 1.0, Lh]], 0.09, 4), { c: or ? DOR : MARD, ch: or ? 's' : 'm', jit: 0 });
+for (let k = 0; k <= NS; k += 5) b.add(K.box(0.22, 1.0, 0.22), { p: [sd * (e.l / 2 + 0.1), k * rs + 0.5, (k * Lh) / NS], c: MAR, jit: 0.02 });
+}
+});
+b.group({ r: [0, e.haut, 0] }, b => {
+const r0 = Rout - 1.5,
+r1 = e.r + 1.9;
+b.add(K.box(4.4, H - 0.1, r1 - r0), { p: [0, (H - 0.1) / 2, (r0 + r1) / 2], c: MAR, jit: 0.02 });
+b.add(K.box(4.6, 0.2, r1 - r0), { p: [0, H - 0.1, (r0 + r1) / 2], c: 0xe6dfd0, jit: 0.02 });
+for (const sd of [1, -1]) b.add(K.box(0.3, 1.0, r1 - Rout), { p: [sd * 2.2, H + 0.5, (Rout + r1) / 2], c: MAR, jit: 0.02 });
+});
+}
+{
+for (const it of P.items.rempart) {
+const { a, x, z, k: kd } = it;
+b.group({ p: [x, H, z], r: [0, a, 0] }, b => {
+if (kd === 'brasero') {
+b.add(K.cyl(0.2, 0.3, 1.1, 5), { p: [0, 0.55, 0], c: 0x4a4f5e, jit: 0.03 });
+b.add(K.cyl(0.7, 0.32, 0.45, 7), { p: [0, 1.3, 0], c: 0x5a6074, jit: 0.03 });
+b.add(K.cone(0.55, 1.4, 5), { p: [0, 2.2, 0], c: VIT, c2: 0xd6bcff, ch: 'g', jit: 0 });
+} else if (kd === 'lanterne') {
+b.add(K.cyl(0.1, 0.16, 2.6, 5), { p: [0, 1.3, 0], c: 0x4a4f5e, jit: 0.03 });
+b.add(K.oct(0.35), { p: [0, 2.9, 0], s: [0.8, 1.4, 0.8], c: 0xcfb5ff, ch: 'g', jit: 0 });
+} else if (kd === 'banc') {
+b.add(K.box(2.6, 0.2, 0.7), { p: [0, 0.55, 0], c: MAR, jit: 0.02 });
+for (const sd of [1, -1]) b.add(K.box(0.3, 0.5, 0.6), { p: [sd * 1.0, 0.25, 0], c: MARD, jit: 0.02 });
+} else if (kd === 'mat') {
+b.add(K.cyl(0.08, 0.08, 6.2, 5), { p: [0, 3.1, 0], c: DOR, ch: 's', jit: 0 });
+bloc(b, [[0.1, 5.9], [1.6, 5.9], [1.6, 2.4], [0.85, 1.7], [0.1, 2.4]].reverse(), 0, 0.1, { c: 0x6b3fc0, c2: 0x8a58e0, jit: 0.03 });
+} else if (kd === 'bac') {
+b.add(K.box(1.8, 0.9, 1.8, 0.9, 0.9), { p: [0, 0.45, 0], c: MARD, jit: 0.02 });
+b.add(K.ico(0.9, 0), { p: [0, 1.5, 0], s: [1, 1.1, 1], c: 0x2f5d3a, c2: 0x3f7a4c, jit: 0.06 });
+} else {
+b.add(K.box(1.5, 0.8, 1.5, 0.9, 0.9), { p: [0, 0.4, 0], c: MARD, jit: 0.02 });
+b.add(K.cyl(0.35, 0.6, 2.2, 6), { p: [0, 1.9, 0], c: MAR, jit: 0.02 });
+b.add(K.sph(0.38, 8, 6), { p: [0, 3.3, 0], c: MAR, flat: false, jit: 0 });
+b.add(K.cone(0.1, 2.4, 4), { p: [0.55, 2.8, 0], c: DOR, ch: 's', jit: 0 });
+}
+});
+}
+for (const { a, x: bx, z: bz } of P.items.balistes)
+b.group({ p: [bx, H, bz], r: [0, a, 0] }, b => {
+b.add(K.cyl(0.6, 0.8, 0.9, 6), { p: [0, 0.45, 0], c: 0x5a6074, jit: 0.03 });
+b.add(K.box(0.3, 0.3, 3.0), { p: [0, 1.2, 0.4], r: [-0.25, 0, 0], c: 0x7b5a3a, jit: 0.03 });
+b.add(K.box(3.4, 0.2, 0.3), { p: [0, 1.5, 1.6], c: 0x7b5a3a, jit: 0.03 });
+b.add(K.tube([[-1.7, 1.5, 1.6], [0, 1.4, 0.7], [1.7, 1.5, 1.6]], 0.04, 3), { c: 0xcfd6e6, jit: 0 });
+b.add(K.cone(0.12, 1.4, 4), { p: [0, 1.5, 2.0], r: [PI / 2 - 0.25, 0, 0], c: DOR, ch: 's', jit: 0 });
+});
+}
+for (const c of P.colonnes) {
+const x = Math.sin(c.a) * c.d,
+z = Math.cos(c.a) * c.d,
+hc = H + 3 - 0.4;
+b.add(K.cyl(c.r + 0.5, c.r + 0.65, 0.4, 16), { p: [x, 0.2, z], c: DOR, c2: ORL, ch: 's', jit: 0.02 });
+b.add(K.cyl(c.r + 0.1, c.r + 0.1, 0.1, 16), { p: [x, 0.45, z], c: 0xfff0b0, ch: 'g', jit: 0 });
+b.add(K.cyl(c.r, c.r, hc, 16, { open: true }), { p: [x, 0.4 + hc / 2, z], c: 0x30245f, c2: 0x6a58b8, ch: 'x', jit: 0 });
+b.add(K.cyl(c.r * 0.5, c.r * 0.5, hc, 10, { open: true }), { p: [x, 0.4 + hc / 2, z], c: 0x2c2060, c2: 0x6a58b8, ch: 'x', jit: 0 });
+b.add(K.cyl(c.r + 0.35, c.r + 0.35, 0.3, 16), { p: [x, H - 0.15, z], c: DOR, c2: ORL, ch: 's', jit: 0.02 });
+b.add(K.cyl(c.r + 0.1, c.r + 0.1, 0.1, 16), { p: [x, H + 0.03, z], c: 0xfff0b0, ch: 'g', jit: 0 });
+b.add(K.cyl(c.r + 0.2, 0.7, 2.2, 12), { p: [x, H - 1.4, z], c: MARD, c2: MAR, jit: 0.03 });
+b.group({ r: [0, c.a, 0] }, b => {
+const L = Rin + 0.1 - c.d;
+b.add(K.box(2.6, 0.3, L), { p: [0, H - 0.27, c.d + L / 2], c: MARD, jit: 0.03 });
+b.add(K.box(2.6, 0.1, L), { p: [0, H - 0.07, c.d + L / 2], c: MAR, jit: 0.02 });
+});
+}
+const ra = (ys, ph) => {
+const m = K.make(502 + ph);
+for (const c of P.colonnes) for (const y of ys) m.add(K.torus(c.r + 0.02, 0.09, 4, 18), { p: [Math.sin(c.a) * c.d, y, Math.cos(c.a) * c.d], r: [PI / 2, 0, 0], c: 0xe6d8ff, ch: 'g', jit: 0 });
+return m;
+};
+const h = P.tour.h,
+cH = [5.0, 6.0, 7.0, 8.0, 9.2, 11.0][lvl - 1],
+yc = h - cH / 2,
+Q = 1.5,
+yd0 = h - cH - 1.8 - 6.4 * Q,
+A = yd0 - 3.0,
+y0 = 3.0,
+y1 = y0 + 0.38 * A,
+y2 = y1 + 0.24 * A,
+y3 = y2 + 0.22 * A,
+y4 = yd0,
+OS = or ? 's' : 'm';
+const bal = (R, y, n) => {
+b.add(K.torus(R, 0.12, 4, 28), { p: [0, y + 0.95, 0], r: [PI / 2, 0, 0], c: MAR, jit: 0.02 });
+for (let j = 0; j < n; j++) {
+const t = (j * TWO) / n;
+b.add(K.cyl(0.08, 0.11, 0.85, 5, { open: true }), { p: [Math.sin(t) * R, y + 0.45, Math.cos(t) * R], c: MAR, jit: 0.02 });
+}
+};
+const archP = (hw, hh, n) => [[-hw, 0], [hw, 0]].concat(arc(0, hh, hw, 0, PI, n));
+for (let k = 0; k < 3; k++) b.add(K.cyl(11.6 - k * 0.6, 11.6 - k * 0.6, 0.5, 28), { p: [0, 0.25 + k * 0.5, 0], c: k % 2 ? MAR : MARD, jit: 0.02 });
+b.add(K.cyl(9.8, 10.0, 1.5, 28), { p: [0, 2.25, 0], c: MAR, jit: 0.02 });
+for (let j = 0; j < 8; j++) {
+const t = (j * TWO) / 8 + PI / 8;
+b.add(K.box(1.7, 3.6, 2.6, 1, 0.5), { p: [Math.sin(t) * 9.9, 1.8, Math.cos(t) * 9.9], r: [0, t, 0], c: MAR, jit: 0.02 });
+}
+const h1 = y1 - y0;
+b.add(K.cyl(8.6, 8.6, h1, 24), { p: [0, y0 + h1 / 2, 0], c: MAR, jit: 0.02 });
+const hh = Math.min(h1 * 0.55, 11),
+ap1 = 8.6 * Math.cos(PI / 24);
+for (let j = 0; j < 12; j++) {
+const t = (j * TWO) / 12,
+t2 = t + PI / 12,
+wy = y0 + 1.0 + (h1 - 2.4 - hh) * 0.5;
+if (j > 0)
+b.group({ p: [Math.sin(t) * ap1, wy, Math.cos(t) * ap1], r: [0, t, 0] }, b => {
+bloc(b, archP(1.7, hh + 0.2, 6), -0.1, 0.35, { c: MARD, jit: 0.02 });
+bloc(b, archP(1.25, hh, 6), -0.05, 0.33, { c: VIT, c2: 0xd6bcff, ch: 'g', jit: 0 });
+});
+b.group({ p: [Math.sin(t2) * 8.5, y0 + (h1 - 0.5) / 2, Math.cos(t2) * 8.5], r: [0, t2, 0] }, b => {
+b.add(K.box(1.3, h1 - 0.5, 1.2), { c: MAR, jit: 0.02 });
+b.add(K.box(1.7, 0.4, 1.6), { p: [0, (h1 - 0.5) / 2 + 0.05, 0], c: or ? DOR : MARD, ch: OS, jit: 0 });
+});
+}
+b.group({ p: [0, y0, ap1] }, b => {
+bloc(b, archP(2.7, 5.2, 8), -0.1, 0.4, { c: or ? DOR : MARD, ch: OS, jit: 0 });
+bloc(b, archP(2.2, 4.8, 8), 0, 0.5, { c: 0x2a2440, jit: 0 });
+});
+b.add(K.cyl(10.0, 10.0, 0.8, 28), { p: [0, y1 + 0.4, 0], c: MAR, jit: 0.02 });
+if (or) b.add(K.cyl(10.1, 10.1, 0.2, 28), { p: [0, y1 + 0.55, 0], c: DOR, ch: 's', jit: 0 });
+bal(9.5, y1 + 0.8, 28);
+const yl = y1 + 0.8,
+hl = y2 - 1.0 - yl;
+b.add(K.cyl(5.6, 5.6, hl, 20), { p: [0, yl + hl / 2, 0], c: K.shade(MARD, 0.8), jit: 0.02 });
+for (let j = 0; j < 6; j++) {
+const t = (j * TWO) / 6 + PI / 12;
+b.group({ p: [Math.sin(t) * 5.55, yl + hl / 2, Math.cos(t) * 5.55], r: [0, t, 0] }, b => bloc(b, archP(0.7, hl * 0.4, 5), 0, 0.2, { c: VIT, ch: 'g', jit: 0 }));
+}
+for (let j = 0; j < 12; j++) {
+const t = (j * TWO) / 12 + PI / 12;
+colonne(b, [Math.sin(t) * 8.0, yl, Math.cos(t) * 8.0], hl, 0.8, or);
+}
+b.add(K.cyl(9.0, 9.0, 1.0, 28), { p: [0, y2 - 0.5, 0], c: MAR, jit: 0.02 });
+if (or) b.add(K.cyl(9.1, 9.1, 0.2, 28), { p: [0, y2 - 0.7, 0], c: DOR, ch: 's', jit: 0 });
+const h3 = y3 - y2 - 0.8;
+b.add(K.cyl(6.2, 6.4, h3, 24), { p: [0, y2 + h3 / 2, 0], c: MAR, jit: 0.02 });
+for (let j = 0; j < 8; j++) {
+const t = (j * TWO) / 8,
+ap = 6.25 * Math.cos(PI / 24);
+b.group({ p: [Math.sin(t) * ap, y2 + h3 * 0.6, Math.cos(t) * ap], r: [0, t, 0] }, b => {
+b.add(K.cyl(1.5, 1.5, 0.4, 10), { r: [PI / 2, 0, 0], c: or ? DOR : MARD, ch: OS, jit: 0 });
+b.add(K.cyl(1.1, 1.1, 0.5, 10), { p: [0, 0, 0.05], r: [PI / 2, 0, 0], c: VIT, ch: 'g', jit: 0 });
+});
+if (lvl >= 5 && j % 2 === 1)
+b.group({ p: [Math.sin(t) * (6.3 + 0.3), y3 - 1.6, Math.cos(t) * (6.3 + 0.3)], r: [0, t, 0] }, b => {
+const pg = (w, a1, a2, yp) => [[-w, a1], [w, a1], [w, a2], [0, yp], [-w, a2]];
+bloc(b, pg(1.7, -0.1, -h3 * 0.6, -h3 * 0.6 - 2).reverse(), 0, 0.15, { c: DOR, ch: 's', jit: 0 });
+bloc(b, pg(1.4, -0.4, -h3 * 0.6 + 0.3, -h3 * 0.6 - 1.4).reverse(), 0.03, 0.22, { c: 0x7a3fd0, c2: 0x9c62f0, jit: 0.03 });
+});
+}
+b.add(K.cyl(8.0, 8.0, 0.8, 24), { p: [0, y3 - 0.4, 0], c: MAR, jit: 0.02 });
+if (or) b.add(K.cyl(8.1, 8.1, 0.2, 24), { p: [0, y3 - 0.55, 0], c: DOR, ch: 's', jit: 0 });
+bal(7.6, y3, 24);
+const h4 = y4 - y3 - 0.9;
+b.add(K.cyl(4.0, 4.0, h4, 16), { p: [0, y3 + h4 / 2, 0], c: K.shade(MARD, 0.8), jit: 0.02 });
+for (let j = 0; j < 8; j++) {
+const t = (j * TWO) / 8 + PI / 8;
+colonne(b, [Math.sin(t) * 5.6, y3, Math.cos(t) * 5.6], h4, 0.65, or);
+}
+b.add(K.cyl(6.8, 6.8, 0.9, 24), { p: [0, y4 - 0.45, 0], c: MAR, jit: 0.02 });
+if (or) b.add(K.cyl(6.9, 6.9, 0.2, 24), { p: [0, y4 - 0.6, 0], c: DOR, ch: 's', jit: 0 });
+const R = 6.9,
+yb = y4,
+prof = [[R, yb - 0.1], [R * 0.99, yb + 0.5 * Q], [R * 0.9, yb + 1.5 * Q], [R * 0.7, yb + 2.7 * Q], [R * 0.45, yb + 3.5 * Q], [R * 0.2, yb + 3.9 * Q], [1.0, yb + 4.0 * Q]];
+b.add(K.lathe(prof, 24), { c: DOR, c2: DORL, ch: 's', jit: 0.03 });
+for (let j = 0; j < 12; j++) {
+const t = (j * TWO) / 12;
+b.add(K.tube(prof.slice(1).map(q => [Math.sin(t) * (q[0] * 1.03 + 0.1), q[1] + 0.05, Math.cos(t) * (q[0] * 1.03 + 0.1)]), 0.13, 4), { c: DORL, ch: 's', jit: 0 });
+}
+b.add(K.cyl(1.3, 1.5, 1.6 * Q, 10), { p: [0, yb + 4.0 * Q + 0.8 * Q, 0], c: MAR, jit: 0.02 });
+for (let j = 0; j < 4; j++) {
+const t = (j * TWO) / 4;
+b.add(K.box(0.5, 1.4 * Q, 0.3), { p: [Math.sin(t) * 1.45, yb + 4.0 * Q + 0.8 * Q, Math.cos(t) * 1.45], r: [0, t, 0], c: FEN, ch: 'g', jit: 0 });
+}
+b.add(K.cone(1.5, 0.9 * Q, 10), { p: [0, yb + 4.0 * Q + 1.6 * Q + 0.45 * Q, 0], c: DOR, c2: DORL, ch: 's', jit: 0 });
+b.add(K.sph(0.4, 8, 6), { p: [0, yb + 6.55 * Q, 0], c: DORL, ch: 'g', flat: false, jit: 0 });
+b.add(K.cone(0.22, 2.2, 6), { p: [0, yb + 6.55 * Q + 1.1, 0], c: DOR, ch: 's', jit: 0 });
+const tcParts = [];
+{
+const tw = tourelle(P.tourelles.length ? P.tourelles[0].r : 3.5, P.tourelles.length ? P.tourelles[0].h : 18, lvl, or),
+angs = P.tourelles.map(q => q.a);
+angs.forEach((a, i) => {
+const x = Math.sin(a) * (Rout + 1),
+z = Math.cos(a) * (Rout + 1);
+b.use(tw.T, { p: [x, 0, z], r: [0, a, 0] });
+const cb = K.make(700 + i),
+w = 0.27 * tw.ct;
+cb.group({ p: [x, tw.yc, z] }, cb => {
+cb.add(K.oct(1), { s: [w, tw.ct / 2, w], c: 0x7a45e0, c2: VIOLET, ch: 's', jit: 0.06 });
+cb.add(K.oct(1), { s: [w * 1.4, tw.ct * 0.62, w * 1.4], c: 0x6a3cc0, c2: 0xb890ff, ch: 'x', jit: 0 });
+});
+tcParts.push({ name: 'tc' + i, b: cb, parent: 'body', pivot: [x, tw.yc, z], anim: [{ k: 'rot', axis: 'y', spin: true, sp: 0.9 }] });
+});
+}
+{
+const Rc = P.Rc,
+PL = CITPLAN(18, lvl).portails.filter(p => p.etage === 0),
+cols = P.colonnes.map(c => [Math.sin(c.a) * c.d, Math.cos(c.a) * c.d]),
+RIM = Rin - 1.8,
+PIERG = 0x8f9bb0,
+VERT = 0x2f5d3a,
+ring = (r0, r1, y, c, o) => b.add(K.lathe([[r1, y], [r0, y]], 56), Object.assign({ c, jit: 0.01 }, o || {}));
+b.add(K.cyl(Rin - 0.15, Rin - 0.15, 0.06, 64), { p: [0, 0.03, 0], c: MAR, jit: 0.02 });
+for (let r = 15, k = 0; r < Rin - 1; r += 3.2, k++) ring(r, r + 1.6, 0.075, k % 2 ? 0xc3cdda : 0xaab7c8);
+for (let r = 16.8, k = 0; r < Rin - 1; r += 3.2, k++) ring(r, r + 0.12, 0.08, DOR, { ch: 's' });
+for (let j = 0; j < 24; j++) {
+const t = (j * TWO) / 24 + PI / 24,
+r0 = 15.2,
+r1 = Rin - 2.5;
+b.group({ r: [0, t, 0] }, b => b.add(K.box(0.14, 0.03, r1 - r0), { p: [0, 0.09, (r0 + r1) / 2], c: DOR, ch: 's', jit: 0 }));
+}
+ring(12.2, 14.0, 0.06, 0x24527f, { ch: 's', jit: 0 });
+b.add(K.lathe([[12.5, 0.0], [12.5, 0.4], [12.2, 0.4], [12.2, 0.0]], 56), { c: MAR, jit: 0.02 });
+b.add(K.lathe([[14.0, 0.0], [14.0, 0.4], [13.6, 0.4], [13.6, 0.0]], 56), { c: MAR, jit: 0.02 });
+for (let j = 0; j < 4; j++) {
+const t = (j * TWO) / 4;
+b.group({ p: [Math.sin(t) * 13.1, 0, Math.cos(t) * 13.1], r: [0, t, 0] }, b => {
+b.add(K.box(3.2, 0.35, 2.7), { p: [0, 0.3, 0], c: MAR, jit: 0.02 });
+for (const sd of [1, -1]) b.add(K.box(0.25, 0.6, 2.7), { p: [sd * 1.5, 0.7, 0], c: MARD, jit: 0 });
+});
+}
+for (const p of PL) {
+const L = Rc - 4 - 13.9;
+if (L > 1) b.group({ r: [0, p.a, 0] }, b => b.add(K.box(2.6, 0.08, L), { p: [0, 0.07, 13.9 + L / 2], c: 0xd6dce6, jit: 0.02 }));
+}
+b.add(K.box(5, 0.08, Rin - 13.9), { p: [0, 0.07, (Rin + 13.9) / 2], c: 0xd6dce6, jit: 0.02 });
+for (const sd of [1, -1]) b.add(K.box(0.14, 0.09, Rin - 13.9), { p: [sd * 2.5, 0.075, (Rin + 13.9) / 2], c: DOR, ch: 's', jit: 0 });
+const ok = (x, z, m) => {
+const r = Math.hypot(x, z);
+if (r < 15.4 || r > RIM) return false;
+if (z > 0 && Math.abs(x) < 4.2 + m) return false;
+for (const c of cols) if (Math.hypot(x - c[0], z - c[1]) < 3.6 + m) return false;
+for (const p of PL) {
+const sa = Math.sin(p.a),
+ca = Math.cos(p.a),
+t = x * sa + z * ca,
+q = Math.abs(x * ca - z * sa);
+for (const rr of [Rc, Rc - 1.5, Rc - 3, Rc - 4.5]) if (Math.hypot(x - sa * rr, z - ca * rr) < (rr === Rc ? 4.2 : 3.4) + m) return false;
+if (t > 13.5 && t < Rc && q < 2.1 + m) return false;
+}
+return true;
+};
+const cypres = (x, z, s) => {
+b.add(K.cyl(0.8 * s, 0.6 * s, 0.9, 8), { p: [x, 0.45, z], c: MARD, jit: 0.02 });
+b.add(K.cone(1.0 * s, 5.2 * s, 7), { p: [x, 0.9 + 2.6 * s, z], c: VERT, c2: 0x3f7a4c, jit: 0.06 });
+};
+const brasero = (x, z) => {
+b.add(K.cyl(0.18, 0.28, 1.2, 5), { p: [x, 0.6, z], c: 0x4a4f5e, jit: 0.03 });
+b.add(K.cyl(0.65, 0.3, 0.45, 7), { p: [x, 1.4, z], c: 0x5a6074, jit: 0.03 });
+b.add(K.cone(0.5, 1.2, 5), { p: [x, 2.2, z], c: VIT, c2: 0xd6bcff, ch: 'g', jit: 0 });
+};
+const lant = (x, z) => {
+b.add(K.cyl(0.1, 0.15, 2.8, 5), { p: [x, 1.4, z], c: 0x4a4f5e, jit: 0.03 });
+b.add(K.oct(0.3), { p: [x, 3.0, z], s: [0.8, 1.3, 0.8], c: 0xcfb5ff, ch: 'g', jit: 0 });
+};
+const banc = (x, z, ry) =>
+b.group({ p: [x, 0, z], r: [0, ry, 0] }, b => {
+b.add(K.box(2.4, 0.2, 0.7), { p: [0, 0.55, 0], c: MAR, jit: 0.02 });
+for (const sd of [1, -1]) b.add(K.box(0.3, 0.5, 0.6), { p: [sd * 0.9, 0.25, 0], c: MARD, jit: 0.02 });
+});
+const mat = (x, z, ry) =>
+b.group({ p: [x, 0, z], r: [0, ry, 0] }, b => {
+b.add(K.cyl(0.08, 0.08, 6.5, 5), { p: [0, 3.25, 0], c: DOR, ch: 's', jit: 0 });
+bloc(b, [[0.1, 6.2], [1.7, 6.2], [1.7, 2.6], [0.9, 1.9], [0.1, 2.6]].reverse(), 0, 0.1, { c: 0x6b3fc0, c2: 0x8a58e0, jit: 0.03 });
+});
+const obelisque = (x, z) => {
+b.add(K.box(2.3, 0.9, 2.3), { p: [x, 0.45, z], c: MARD, jit: 0.02 });
+b.add(K.box(1.3, 9, 1.3, 0.55, 0.55), { p: [x, 5.4, z], c: MAR, jit: 0.02 });
+b.add(K.cone(0.9, 1.2, 4), { p: [x, 10.5, z], r: [0, PI / 4, 0], c: DOR, ch: 's', jit: 0 });
+b.add(K.oct(0.5), { p: [x, 12.2, z], s: [0.7, 1.4, 0.7], c: 0x7a45e0, c2: VIOLET, ch: 's', jit: 0.05 });
+b.add(K.oct(0.5), { p: [x, 12.2, z], s: [1.1, 2.0, 1.1], c: 0x6a3cc0, c2: 0xb890ff, ch: 'x', jit: 0 });
+};
+const statue = (x, z, ry) =>
+b.group({ p: [x, 0, z], r: [0, ry || 0, 0] }, b => {
+b.add(K.box(2.1, 0.7, 2.1), { p: [0, 0.35, 0], c: MARD, jit: 0.02 });
+b.add(K.box(1.5, 2.8, 1.5, 0.85, 0.85), { p: [0, 2.1, 0], c: MAR, jit: 0.02 });
+b.add(K.cyl(0.4, 0.7, 2.6, 6), { p: [0, 4.7, 0], c: 0xe9e4d8, jit: 0.02 });
+b.add(K.sph(0.42, 8, 6), { p: [0, 6.2, 0], c: 0xe9e4d8, flat: false, jit: 0 });
+b.add(K.cone(0.14, 3.2, 4), { p: [0.9, 6.2, 0], r: [0, 0, -0.1], c: DOR, ch: 's', jit: 0 });
+b.add(K.cyl(0.04, 0.9, 2.2, 4), { p: [-0.7, 4.8, 0.2], c: VIT, ch: 'g', jit: 0 });
+});
+const fountain = (x, z) =>
+b.group({ p: [x, 0, z] }, b => {
+b.add(K.cyl(3.6, 3.8, 0.8, 16), { p: [0, 0.4, 0], c: MAR, jit: 0.02 });
+b.add(K.cyl(3.2, 3.2, 0.1, 16), { p: [0, 0.82, 0], c: 0x24527f, ch: 's', jit: 0 });
+b.add(K.cyl(0.5, 0.7, 2.4, 7), { p: [0, 2.0, 0], c: MAR, jit: 0.02 });
+b.add(K.lathe([[0.3, 2.6], [2.0, 3.0], [2.2, 3.4], [1.8, 3.0], [0.3, 2.5]], 12), { c: MAR, jit: 0.02 });
+b.add(K.cyl(0.35, 0.5, 1.8, 6), { p: [0, 3.9, 0], c: MAR, jit: 0.02 });
+b.add(K.lathe([[0.2, 4.7], [1.2, 5.0], [1.3, 5.3], [1.0, 5.0], [0.2, 4.6]], 10), { c: MAR, jit: 0.02 });
+b.add(K.cone(0.4, 1.6, 5), { p: [0, 6.0, 0], c: 0xbfe9ff, ch: 'x', jit: 0 });
+});
+const I = P.items;
+for (const c of I.cypres) cypres(c.x, c.z, c.s);
+for (const c of I.bancs) banc(c.x, c.z, c.ry);
+for (const c of I.braseros) brasero(c.x, c.z);
+for (const c of I.fontaines) fountain(c.x, c.z);
+for (const c of I.statues) statue(c.x, c.z, c.ry);
+for (const c of I.obelisques) obelisque(c.x, c.z);
+for (const c of I.mats) mat(c.x, c.z, 0);
+for (let z = 15; z < RIM; z += 9) for (const sd of [1, -1]) lant(sd * 3.4, z);
+for (const p of PL) for (let t = 15.5; t < Rc - 5.5; t += 8) for (const sd of [1, -1]) lant(Math.sin(p.a) * t + Math.cos(p.a) * sd * 1.9, Math.cos(p.a) * t - Math.sin(p.a) * sd * 1.9);
+const Ria = Rin * Math.cos(D10 / 2);
+for (let m = 0; m < NB; m++) {
+const am = m * D10;
+if (Math.abs(((am + PI) % TWO) - PI) < 0.3 || m % 4 !== 2) continue;
+b.group({ p: [Math.sin(am) * (Ria - 0.1), 7.4, Math.cos(am) * (Ria - 0.1)], r: [0, am + PI, 0] }, b => {
+bloc(b, [[-0.7, 0], [0.7, 0], [0.7, -4.8], [0, -5.8], [-0.7, -4.8]].reverse(), 0, 0.1, { c: DOR, ch: 's', jit: 0 });
+bloc(b, [[-0.55, -0.15], [0.55, -0.15], [0.55, -4.6], [0, -5.3], [-0.55, -4.6]].reverse(), 0.02, 0.14, { c: 0x5b34a8, c2: 0x7a4fd0, jit: 0.03 });
+});
+}
+for (const c of I.cypresExt) cypres(c.x, c.z, c.s);
+for (const c of I.gardiens) statue(c.x, c.z, 0);
+b.add(K.box(16, 0.25, 1.4), { p: [0, 0.125, Rout + 6.3], c: MAR, jit: 0.02 });
+b.add(K.box(14, 0.5, 1.2), { p: [0, 0.25, Rout + 5.4], c: MARD, jit: 0.02 });
+}
+const cr = K.make(504),
+w = cH * 0.27;
+cr.group({ p: [0, yc, 0] }, cr => {
+cr.add(K.oct(1), { s: [w, cH / 2, w], c: 0x7a45e0, c2: VIOLET, ch: 's', jit: 0.06 });
+const V = [[0, cH / 2, 0], [w, 0, 0], [0, 0, w], [-w, 0, 0], [0, 0, -w], [0, -cH / 2, 0]];
+for (const [i, j] of [[0, 1], [0, 2], [0, 3], [0, 4], [5, 1], [5, 2], [5, 3], [5, 4], [1, 2], [2, 3], [3, 4], [4, 1]]) cr.add(K.tube([V[i], V[j]], 0.05, 3), { c: ARETE, ch: 'g', jit: 0 });
+cr.add(K.oct(1), { s: [w * 1.35, cH * 0.62, w * 1.35], c: 0x6a3cc0, c2: 0xb890ff, ch: 'x', jit: 0 });
+});
+const parts = [
+{ name: 'body', b, bake: { ground: 0.1, groundH: 0.8 } },
+{ name: 'cristal', b: cr, parent: 'body', pivot: [0, yc, 0], anim: [{ k: 'rot', axis: 'y', spin: true, sp: 0.5 }, { k: 'pos', axis: 'y', amp: 0.18, sp: 1.1 }] },
+{ name: 'monte1', b: ra([1.7, 8.1], 0), parent: 'body', pivot: [0, 0, 0], anim: [{ k: 'pos', axis: 'y', amp: 1.2, sp: 1.0 }] },
+{ name: 'monte2', b: ra([4.9, 11.3], 1), parent: 'body', pivot: [0, 0, 0], anim: [{ k: 'pos', axis: 'y', amp: 1.2, sp: 1.0, ph: PI }] }
+];
+for (const p of tcParts) parts.push(p);
+{
+const ec = K.make(506),
+ne = lvl >= 5 ? 4 : 3,
+re = cH * 0.55 + 3.5;
+ec.group({ p: [0, yc, 0] }, ec => {
+for (let j = 0; j < ne; j++) {
+const t = (j * TWO) / ne,
+y = (j % 2 ? 1 : -1) * cH * 0.25;
+ec.add(K.oct(1), { p: [Math.sin(t) * re, y, Math.cos(t) * re], r: [0.4, t, 0.3], s: [0.55, 1.0 + (j % 2) * 0.4, 0.55], c: 0x7a45e0, c2: VIOLET, ch: 's', jit: 0.06 });
+ec.add(K.oct(1), { p: [Math.sin(t) * re, y, Math.cos(t) * re], r: [0.4, t, 0.3], s: [0.9, 1.6 + (j % 2) * 0.6, 0.9], c: 0x6a3cc0, c2: 0xb890ff, ch: 'x', jit: 0 });
+}
+});
+parts.push({ name: 'eclats', b: ec, parent: 'body', pivot: [0, yc, 0], anim: [{ k: 'rot', axis: 'y', spin: true, sp: 0.8 }, { k: 'pos', axis: 'y', amp: 0.3, sp: 1.3 }] });
+const il = K.make(507),
+pos = [[0.9, 0.5, 20], [-0.8, 0.45, 24], [2.4, 0.5, 22]].slice(0, lvl >= 4 ? 3 : 2);
+for (const [a, f, y] of pos) {
+const x = Math.sin(a) * Rin * f * 1.2,
+z = Math.cos(a) * Rin * f * 1.2 - 0;
+il.add(K.cone(2.2, 3.2, 6), { p: [x, y - 1.6, z], r: [PI, 0, 0], c: 0x8a90a6, c2: 0xb8bdd0, jit: 0.06 });
+il.add(K.cyl(2.3, 2.3, 0.5, 8), { p: [x, y + 0.2, z], c: 0x86a98f, c2: 0x9cbfa4, jit: 0.05 });
+il.add(K.ico(0.8, 0), { p: [x + 1.0, y + 1.3, z], c: 0x2f5d3a, jit: 0.08 });
+il.add(K.oct(1), { p: [x - 0.4, y + 2.1, z], s: [0.5, 1.1, 0.5], c: 0x7a45e0, c2: VIOLET, ch: 's', jit: 0.05 });
+}
+parts.push({ name: 'ilots', b: il, parent: 'body', pivot: [0, 0, 0], anim: [{ k: 'pos', axis: 'y', amp: 0.7, sp: 0.6 }] });
+}
+let anneau = null;
+if (lvl >= 3) {
+const Ra = [0, 0, 2.7, 4.3, 5.0, 6.4][lvl - 1],
+an = K.make(505);
+an.group({ p: [0, yc, 0], r: [0.3, 0, 0.12] }, an => {
+an.add(K.torus(Ra, 0.13 + Ra * 0.02, 5, 28), { r: [PI / 2, 0, 0], c: DOR, c2: ORL, ch: 's', jit: 0.03 });
+for (let j = 0; j < 8; j++) {
+const t = (j * TWO) / 8;
+an.add(K.oct(0.16 + Ra * 0.03), { p: [Math.sin(t) * Ra, 0, Math.cos(t) * Ra], c: 0xfff0b0, ch: 'g', jit: 0 });
+}
+});
+parts.push({ name: 'anneau', b: an, parent: 'body', pivot: [0, yc, 0], anim: [{ k: 'rot', axis: 'y', spin: true, sp: lvl >= 4 ? -0.35 : -0.5 }] });
+anneau = { part: 'anneau', p: [0, yc, 0], R: Ra };
+}
+return { parts, lueur: [0, yc, 0], cristal: { part: 'cristal', p: [0, yc, 0], h: cH }, anneau, scale: 1 };
+};
+MODELS['apercu.citadelle'] = ctx => {
+const lvl = Math.max(1, Math.min(6, Math.round(+ctx.lvl) || 1)),
+n = ctx.n === undefined ? 2 : +ctx.n,
+rec = MODELS['set.citadelle'](ctx),
+P = CITPLAN(n, lvl),
+sol = K.make(405),
+po = K.make(406),
+cs = K.make(407);
+sol.add(K.cyl(P.Rout + 5.5, P.Rout + 6.1, 0.4, 72), { p: [0, -0.2, 0], c: PAL.grass, c2: PAL.grassL, jit: 0.05 });
+sol.add(K.cyl(P.Rin - 0.1, P.Rin - 0.1, 0.06, 64), { p: [0, 0.02, 0], c: 0xb9a98a, jit: 0.04 });
+sol.add(K.box(6, 0.07, 22), { p: [0, 0.03, P.Rout + 6], c: 0xb39062 });
+let pv = [0, 0, 0];
+for (const q of P.portails) {
+const pt = MODELS['set.portail']({ lvl });
+po.use(pt.parts[0].b, { p: [q.x, q.y, q.z], r: [0, q.ry, 0] });
+cs.use(pt.parts[1].b, { p: [q.x, q.y, q.z], r: [0, q.ry, 0] });
+}
+const parts = rec.parts.slice();
+parts.push({ name: 'sol', b: sol, parent: 'body', pivot: [0, 0, 0] }, { name: 'portails', b: po, parent: 'body', pivot: [0, 0, 0], bake: { ground: 0.18, groundH: 0.8 } }, { name: 'cristaux', b: cs, parent: 'body', pivot: [0, 0, 0], anim: [{ k: 'pos', axis: 'y', amp: 0.15, sp: 2 }] });
+return Object.assign({}, rec, { parts });
+};
 }
 {
 const { PAL } = K,
@@ -23916,6 +25035,368 @@ r = 150 + ((i * 53) % 110),
 g = lput(i % 2 ? 'nat.nuage1' : 'nat.nuage2', Math.cos(a) * r, -14 - ((i * 31) % 14), Math.sin(a) * r, a);
 g.scale.multiplyScalar(2.2 + ((i * 17) % 10) / 6);
 }
+const JX_ID = /^[a-z][a-z0-9]{1,11}$/,
+JX_CLE = /^[a-z][a-z0-9]{1,11}$/,
+JX_COMPTE = ['units', 'kills', 'days', 'boss', 'obj', 'win'],
+jxT = (v, d, n) => (typeof v === 'string' && v.trim() ? v.slice(0, n || 80) : d),
+jxN = (v, lo, hi, d) =>
+Number.isFinite(+v) && v !== null && v !== '' ? Math.max(lo, Math.min(hi, Math.round(+v))) : d;
+function jeuLire(f) {
+if (!f || typeof f !== 'object' || typeof f.id !== 'string' || !JX_ID.test(f.id) || typeof f.nom !== 'string')
+return null;
+const nom = jxT(f.nom, '', 40);
+if (!nom) return null;
+const id = f.id,
+J = {
+id,
+ordre: jxN(f.ordre, -999, 999, 99),
+nom,
+court: jxT(f.court, nom.slice(0, 8), 12),
+mot: jxT(f.mot, nom.toLowerCase().slice(0, 12), 16),
+genre: jxT(f.genre, '', 40),
+phrase: jxT(f.phrase, '', 140),
+guide: jxT(f.guide, jxT(f.phrase, '', 140), 400),
+couleur: typeof f.couleur === 'string' && /^#[0-9a-f]{6}$/i.test(f.couleur) ? f.couleur : '#8a5cff',
+image: jxT(f.image, '', 400),
+objet: typeof f.objet === 'string' && /^[A-Za-z_$][\w$]{0,31}$/.test(f.objet) ? f.objet : '',
+fichier: jxT(f.fichier, '', 120),
+etat: typeof f.etat === 'string' && JX_ID.test(f.etat) && f.etat !== 'lob' ? f.etat : id,
+enPartie: jxT(f.enPartie, 'en partie', 30),
+rejouer: f.rejouer === true,
+astuce: jxT(f.astuce, '', 200),
+armes: f.armes === 'toutes' ? 'toutes' : '',
+code: jxT(f.code, '', 80),
+regles: (Array.isArray(f.regles) ? f.regles : [])
+.filter(t => typeof t === 'string')
+.slice(0, 3)
+.map(t => t.slice(0, 220)),
+boutons: (Array.isArray(f.boutons) ? f.boutons : [])
+.filter(t => typeof t === 'string')
+.slice(0, 4)
+.map(t => t.slice(0, 40)),
+modes: (Array.isArray(f.modes) ? f.modes : [])
+.filter(
+m =>
+m &&
+typeof m === 'object' &&
+typeof m.id === 'string' &&
+JX_CLE.test(m.id.slice(0, 12)) &&
+typeof m.nom === 'string'
+)
+.slice(0, 6)
+.map(m => ({ id: m.id.slice(0, 12), nom: jxT(m.nom, m.id, 30), sous: jxT(m.sous, '', 100) })),
+stats: (Array.isArray(f.stats) ? f.stats : [])
+.filter(s => s && typeof s === 'object' && typeof s.nom === 'string')
+.slice(0, 3)
+.map(s => ({ cle: jxT(s.cle, '', 12), nom: jxT(s.nom, '', 40) })),
+gains: f.gains && typeof f.gains === 'object' && f.gains.k === 'niveau' ? { k: 'niveau' } : {},
+defis: (Array.isArray(f.defis) ? f.defis : [])
+.filter(
+d =>
+d &&
+typeof d === 'object' &&
+typeof d.cle === 'string' &&
+JX_CLE.test(d.cle) &&
+Array.isArray(d.n) &&
+d.n.length &&
+Array.isArray(d.g) &&
+d.g.length >= d.n.length &&
+JX_COMPTE.includes(d.compte) &&
+(typeof d.texte === 'function' || typeof d.texte === 'string')
+)
+.slice(0, 2)
+.map(d => ({
+cle: d.cle,
+n: d.n.slice(0, 3).map(v => jxN(v, 1, 99999, 1)),
+g: d.g.slice(0, d.n.slice(0, 3).length).map(v => jxN(v, 0, 5000, 0)),
+texte: d.texte,
+compte: d.compte,
+si: d.si === 'hard' ? 'hard' : ''
+}))
+},
+u = f.unite;
+J.unite =
+u && typeof u === 'object'
+? {
+nom: jxT(u.nom, 'manche', 16),
+pluriel: jxT(u.pluriel, jxT(u.nom, 'manche', 16) + 's', 16),
+max: jxN(u.max, 1, 999, 20)
+}
+: { nom: 'manche', pluriel: 'manches', max: 20 };
+const m = f.menu && typeof f.menu === 'object' ? f.menu : {},
+ids = m.ids && typeof m.ids === 'object' ? m.ids : {},
+ok = v => typeof v === 'string' && /^[A-Za-z][\w-]{0,30}$/.test(v);
+J.menu = {
+el: ok(m.el) ? m.el : 'pt-' + id,
+ids: {
+jouer: ok(ids.jouer) ? ids.jouer : id + 'Go',
+fermer: ok(ids.fermer) ? ids.fermer : id + 'Back',
+aide: ok(ids.aide) ? ids.aide : id + 'Aide'
+}
+};
+return J;
+}
+const JEUX = [];
+for (const f of Array.isArray(window.JEUX_FICHES) ? window.JEUX_FICHES : []) {
+const J = jeuLire(f);
+if (J && !JEUX.some(o => o.id === J.id)) JEUX.push(J);
+}
+JEUX.sort((a, b) => a.ordre - b.ordre);
+for (const J of JEUX)
+if (J.armes === 'toutes') for (const w in WT) if (!WT[w].games.includes(J.id)) WT[w].games.push(J.id);
+for (const J of JEUX)
+if (!$(J.menu.el)) {
+const e = document.createElement('div');
+e.id = J.menu.el;
+e.className = 'veil pm';
+e.hidden = true;
+const a = $('start');
+if (a && a.parentNode) a.parentNode.insertBefore(e, a.nextSibling);
+else document.body.appendChild(e);
+}
+const LGAMES = JEUX.map(J => ({
+id: J.id,
+n: J.nom.toUpperCase(),
+t: J.nom,
+tag: J.court,
+d: J.genre,
+x: 0,
+z: -46,
+ry: 0,
+open: true,
+f: J
+}));
+const jeuF = id => JEUX.find(J => J.id === id) || null,
+jeuPremier = JEUX.length ? JEUX[0].id : 'ile';
+const JX_OBJ = {};
+function jeuJ(id) {
+const J = jeuF(id);
+if (!J || !J.objet) return null;
+const c = JX_OBJ[id];
+if (c && (c.o || c.t > performance.now())) return c.o;
+let o = null;
+try {
+o = (0, eval)('typeof ' + J.objet + " === 'object' ? " + J.objet + ' : null');
+} catch (_) {}
+JX_OBJ[id] = { o, t: performance.now() + 1000 };
+return o;
+}
+function jeuOuvert() {
+for (const J of JEUX) {
+const o = jeuJ(J.id);
+if (o && o.ouvert) return J.id;
+}
+return '';
+}
+const JC = {};
+function jeuCode(id, o) {
+JC[id] = o && typeof o === 'object' ? o : {};
+}
+const jeuC = id => JC[id] || {};
+const jeuMode = J => J.modes.find(m => m.id === ((save.jm || {})[J.id] || '')) || J.modes[0] || null,
+jeuNiveau = J => Math.max(1, J.modes.indexOf(jeuMode(J)) + 1);
+function jeuNet(id, now) {
+if (now - LN.tnT < 100) return;
+LN.tnT = now;
+const J = jeuF(id),
+Jo = jeuJ(id),
+r = net.room;
+if (!J || !Jo || !r) return;
+let peers = [];
+try {
+peers = r.peers() || [];
+} catch (_) {}
+const me = peers.find(p => p.isMe && p.sameTab),
+L = [];
+for (const p of peers) {
+const pr = p.presence;
+if ((p.isMe && p.sameTab) || !pr || pr.st !== J.etat || !(+pr.tt > 0)) continue;
+let etat = null;
+try {
+const s = JSON.stringify(pr.dn);
+if (typeof s === 'string' && s.length <= dnMax()) etat = pr.dn;
+} catch (_) {}
+L.push({
+id: String(p.peer),
+nom: nmClean(pr.nm),
+heros: HEROS.includes(pr.el) ? pr.el : 'feu',
+rang: 1,
+depuis: +pr.tt,
+etat
+});
+}
+try {
+if (typeof Jo.pairs === 'function') Jo.pairs(L, { id: me ? String(me.peer) : '', nom: LN.nm, depuis: LN.tt || 0 });
+} catch (e) {
+console.error(e);
+}
+}
+function jeuGo(id, el, x) {
+const c = jeuC(id);
+if (c.go) c.go(el, x);
+else jeuGoGen(id, el);
+}
+let JG = null,
+jgT = 0;
+function jeuOpts(J, el) {
+const id = J.id,
+A = armsOk(id),
+ars = arsenalOf(id),
+m = jeuMode(J);
+return Object.assign(
+{
+heros: el,
+elHeros: elH(el),
+arsenal: ars,
+arme: ars.length ? ars[0].arme : A.includes(tWeap) ? tWeap : A[0],
+armes: A.slice(),
+elements: A.reduce((o, w) => ((o[w] = wEl(w, el)), o), {}),
+ouverts: elOuverts(el),
+elArmes: A.reduce((o, w) => ((o[w] = elListeW(w)), o), {}),
+maitrise: maTable(),
+role: ROLE[el],
+voie: voieOf(el) ? { id: voieOf(el), nom: VOIES[el][voieOf(el)].n } : null,
+mode: m ? m.id : '',
+niveau: jeuNiveau(J),
+dev: save.dev === true && save.devOk === true,
+devOk: save.devOk === true,
+sautAuto: save.aj === true,
+son: save.snd !== false,
+camera: CARTEMENU.camera(save.cam),
+reglages: {
+snd: save.snd !== false,
+aj: save.aj === true,
+cam: CARTEMENU.camera(save.cam),
+devOpt: save.devOpt || {},
+son: save.snd !== false,
+sautAuto: save.aj === true,
+camera: CARTEMENU.camera(save.cam)
+},
+records: { [m ? m.id : 'normal']: (save.rec && save.rec[id]) || 0 },
+fiche: { id, nom: J.nom, unite: J.unite, stats: J.stats, rejouer: J.rejouer, boutons: J.boutons }
+},
+mjMulti()
+);
+}
+function jeuGoGen(id, el) {
+const J = jeuF(id),
+Jo = jeuJ(id);
+if (!J || !Jo || typeof Jo.ouvrir !== 'function') return;
+if (premNeeded()) {
+premOpen();
+return;
+}
+if (!hOk(el)) el = tHero;
+if (jeuOuvert()) return;
+mjDepart(J.etat, el, { ar: arsOf(id), pa: ptTexte(id) });
+const o = jeuOpts(J, el);
+tHero = el;
+save.last = el;
+persist();
+ptCharge(id, el);
+JG = { id, el, n: 0, pret: false, gold: 0, sh: 0, caisse: 0 };
+for (const p of LPAN) $(p).hidden = true;
+mjPause();
+Jo.ouvrir(o, {
+etat: toitEtat,
+pret: m => {
+jeuSos(false);
+PORTAILMENU.chargementFin();
+if (!JG) return;
+JG.pret = true;
+if (m && HEROS.includes(m.heros)) JG.el = m.heros;
+},
+fin: jeuFin,
+retour: jeuBack,
+reglages: jeuRegl,
+dev: () => devBascule(),
+arme: m => {
+if (m && typeof m.arme === 'string' && armsOk(id).includes(m.arme)) setWeap(m.arme);
+}
+});
+clearTimeout(jgT);
+jgT = mjSecours(() => JG && !JG.pret && Jo.ouvert, jeuSos);
+}
+const jeuSos = on => {
+const J = jeuF(JG ? JG.id : jgDernier),
+Jo = J && jeuJ(J.id);
+mjSos(
+on,
+'jeuSos',
+J ? J.nom : 'Le jeu',
+() => {
+PORTAILMENU.chargementFin(true);
+if (Jo && Jo.fermer) Jo.fermer();
+},
+() => jeuBack()
+);
+};
+let jgDernier = '';
+function jeuRegl(m) {
+if (!m || typeof m !== 'object') return;
+if (m.devBascule === true) devBascule();
+if (mjRegl(m)) persist();
+}
+function jeuFin(m) {
+if (!JG || !m || typeof m !== 'object' || Array.isArray(m)) return;
+const J = jeuF(JG.id),
+Jo = jeuJ(JG.id);
+if (!J) return;
+if (m.dev === true) {
+JG.n++;
+mjPaie(Jo, [mjTexte("Partie en mode dev : rien n'est compté.")]);
+return;
+}
+const el = HEROS.includes(m.heros) ? m.heros : JG.el,
+win = m.victoire === true,
+mx = J.unite.max,
+jo = mjJoue(m.joue, mx),
+units = Math.min(mjN(m.unites, 0, mx), jo ? jo.n : mx),
+boss = mjN(m.boss, 0, jo ? Math.min(12, units) : 12),
+kills = mjN(m.tues, 0, 1e7),
+pk = J.gains.k === 'niveau' ? PAYK[jeuNiveau(J) - 1] || 1 : 1;
+JG.n++;
+JG.el = el;
+if (units <= 0 && !win) {
+qGame({ game: J.id, kills, units: 0, days: 0, win: false, fini: false, el });
+persist();
+mjPaie(Jo, [mjTexte('Aucune ' + J.unite.nom + ' tenue cette fois : rien à rapporter.')]);
+return;
+}
+const P = payOut(el, units, boss, win, pk, jo ? jo.part : 1);
+save.rec[J.id] = Math.max(save.rec[J.id] || 0, units);
+qGame({ game: J.id, kills, boss, units, days: units, win, hard: false, obj: 0, fini: units >= 3, el });
+if (units > 0) {
+hvGrow();
+hvGame();
+}
+mjCumul(JG, P);
+persist();
+syncHeroes();
+const hv = myVil()
+.filter(B => hvLabel(B))
+.map(B => CAT[B.t].n);
+mjPaie(Jo, mjLignes({ el, gold: P.gold, sh: P.sh, caisse: P.caisse, pk, ramasser: hv }));
+}
+function jeuBack() {
+PORTAILMENU.chargementFin(true);
+PT.join = null;
+const T = JG;
+if (T) jgDernier = T.id;
+JG = null;
+mjReprise(T ? T.id : jgDernier, jgT, jeuSos);
+if (T && T.n && (T.gold || T.sh))
+toast(
+'De retour sur ton île · +' +
+T.gold +
+' or' +
+(T.caisse ? ' (dont ' + T.caisse + ' pour la caisse du crew)' : '') +
+' · +' +
+T.sh +
+' éclats pour ' +
+EL[T.el].hero
+);
+}
 const VN = 120,
 VC = 4,
 VH = (VN * VC) / 2,
@@ -23943,20 +25424,7 @@ TIDX = [],
 TP = null,
 TNo = null,
 TCo = null;
-const LGAMES = [
-{
-id: 'ile',
-n: "L'ÎLE DES CINQ",
-t: "L'Île des Cinq",
-tag: 'Île',
-d: 'Tower defense',
-x: -7.6,
-z: -46,
-open: true
-},
-{ id: 'toit', n: 'DERNIER TOIT', t: 'Dernier Toit', tag: 'Toit', d: 'Survie · zombies', x: 7.6, z: -46, open: true }
-],
-LOBS = [];
+const LOBS = [];
 if (typeof save.terr === 'string') {
 const t = save.terr,
 rd = c => Math.max(TMIN, Math.min(TMAX, (c - 77) / 4));
@@ -24049,9 +25517,7 @@ c = K.mix(c, TC.snow, sst(19, 26, h + n2 * 4));
 c = K.mix(c, TC.sand, sst(-0.25, -0.8, h));
 c = K.mix(c, TC.mud, sst(-1.6, -2.6, h));
 c = K.mix(c, TC.rim, sst(RI - 4.5, RI - 1.5, r) * 0.8);
-let pd = 1e9;
-for (const G of LGAMES) pd = Math.min(pd, Math.hypot(G.x - x, G.z - z));
-c = K.mix(c, TC.pad, sst(PADR + 1, PADR - 2.5, pd));
+c = K.mix(c, TC.pad, sst(PADR + 1, PADR - 2.5, citDist(x, z) - CIT.P.Rin + PADR));
 VCo[q * 3] = c[0];
 VCo[q * 3 + 1] = c[1];
 VCo[q * 3 + 2] = c[2];
@@ -24085,13 +25551,82 @@ depthWrite: false
 lWater.rotation.x = -Math.PI / 2;
 lWater.position.y = -0.75;
 lob.add(lWater);
+const PLACE0 = { x: 0, z: -44, r: 0 },
+PLACE_V0 = { x: 0, z: -46, r: 0 },
+placeLue = p => {
+const q = p &&
+typeof p === 'object' &&
+[p.x, p.z, p.r].every(Number.isFinite) &&
+Math.hypot(p.x, p.z) <= ILR[5] && {
+x: Math.round(p.x * 100) / 100,
+z: Math.round(p.z * 100) / 100,
+r: Math.round((p.r % 6.2832) * 100) / 100
+};
+return q && q.x === PLACE_V0.x && q.z === PLACE_V0.z && q.r === PLACE_V0.r ? Object.assign({}, PLACE0) : q;
+};
+let PLACE = (save.place = placeLue(save.place) || Object.assign({}, PLACE0)),
+CITE = 1,
+CIT = null;
+const placeCentre = () => ({ x: PLACE.x, z: PLACE.z, r: PLACE.r }),
+placeOrigine = p => p.x === PLACE0.x && p.z === PLACE0.z && p.r === PLACE0.r,
+citCentreDe = (x, z, r, e) => {
+const R = CITPLAN(LGAMES.length, e).Rout;
+return [x - Math.sin(r) * R, z - Math.cos(r) * R];
+};
+function citMaj() {
+const P = CITPLAN(LGAMES.length, CITE),
+s = Math.sin(PLACE.r),
+c = Math.cos(PLACE.r);
+CIT = {
+P,
+e: CITE,
+x: PLACE.x - s * P.Rout,
+z: PLACE.z - c * P.Rout,
+r: PLACE.r,
+s,
+c,
+mont: CIT && CIT.mont,
+dehors: CIT && CIT.dehors
+};
+return CIT;
+}
+const citMonde = (lx, lz) => [CIT.x + lx * CIT.c + lz * CIT.s, CIT.z - lx * CIT.s + lz * CIT.c],
+citLocal = (x, z) => {
+const dx = x - CIT.x,
+dz = z - CIT.z;
+return [dx * CIT.c - dz * CIT.s, dx * CIT.s + dz * CIT.c];
+},
+citDist = (x, z) => Math.hypot(x - CIT.x, z - CIT.z),
+citProche = (x, z, m) => citDist(x, z) < CIT.P.emprise + (m || 0),
+placePos = (x, z, r, n, e) => {
+const P = CITPLAN(n, e || CITE),
+s = Math.sin(r),
+c = Math.cos(r),
+cx = x - s * P.Rout,
+cz = z - c * P.Rout;
+return P.portails.map(q => [cx + q.x * c + q.z * s, cz - q.x * s + q.z * c, q.ry + r, q.y]);
+};
+function placeMettre() {
+citMaj();
+LGAMES.forEach((G, i) => {
+const q = CIT.P.portails[i],
+w = citMonde(q.x, q.z),
+v = citMonde(q.reveil.x, q.reveil.z);
+G.x = w[0];
+G.z = w[1];
+G.y = q.y;
+G.ry = q.ry + PLACE.r;
+G.etage = q.etage;
+G.reveil = { x: v[0], z: v[1], y: q.reveil.y };
+});
+}
+placeMettre();
 for (const G of LGAMES) {
-const ry = Math.atan2(-G.x * 0.35, 8),
-v = lput('set.portail', G.x, 0, G.z, ry),
+const ry = G.ry,
+v = lput('set.portail', G.x, G.y, G.z, ry),
 cy = (v.userData.prep.center || [0, 3.2, 0])[1],
 u = { t: { value: 0 }, on: { value: G.open ? 1 : 0 } };
 G.u = u;
-G.ry = ry;
 G.v = v;
 if (G.open) {
 const disc = new THREE.Mesh(
@@ -24132,7 +25667,6 @@ G.lab = l;
 const MH0 = new Float32Array(NV),
 TW = new Float32Array(NV),
 CORE = 74,
-PZ = -46,
 MASS = { x: 0, z: 60, r: 30, h: 0, riv: [], cave: [0, 60, 30] };
 let VILOK = false,
 TERQ = 0;
@@ -24214,18 +25748,279 @@ let h = 0;
 if (F && r < R + 6) {
 h = F(x, z, r, Math.atan2(x, -z), (r - CORE) / bw);
 if (h > 0) h *= sst(R - 4, R - 13, r);
-let pd = 1e9;
-for (const G of LGAMES) pd = Math.min(pd, Math.hypot(G.x - x, G.z - z));
-h *= sst(PADR + 1, PADR + 10, pd);
+h *= sst(PADR + 1, PADR + 10, citDist(x, z) - CIT.P.sol + PADR);
 }
 MH0[i] = h;
+}
+}
+function citTient(px, pz, pr, e, R) {
+const P = CITPLAN(LGAMES.length, e),
+c = citCentreDe(px, pz, pr, e);
+if (Math.hypot(c[0], c[1]) + P.emprise > R - 4) return false;
+for (const B of save.vil) if (Math.hypot(B.x - c[0], B.z - c[1]) < P.emprise + rOf(B)) return false;
+return true;
+}
+function citEchelle(px, pz, pr, evo, R) {
+for (let e = Math.max(1, Math.min(6, evo)); e >= 1; e--) if (citTient(px, pz, pr, e, R)) return e;
+return 0;
+}
+function citRecule(R) {
+for (const dx of [0, 8, -8, 16, -16, 24, -24, 32, -32])
+for (let d = 0; d <= 40; d += 4) {
+const x = PLACE0.x + dx,
+z = PLACE0.z - d;
+if (citTient(x, z, 0, 1, R) && !(Math.hypot(x, z) > ILR[5] - 8)) return { x, z, r: 0 };
+}
+return null;
+}
+function citSol() {
+for (let i = 0; i < NV; i++) {
+const x = -VH + (i % VW) * VC,
+z = -VH + Math.floor(i / VW) * VC;
+TFIX[i] = Math.hypot(x, z) > RI - 5 || citDist(x, z) < CIT.P.sol ? 1 : 0;
+if (TFIX[i]) TH[i] = 0;
+}
+}
+function citInit() {
+const evo = Math.max(1, Math.min(6, save.evo || 1)),
+R = ILR[evo - 1],
+avant = PLACE.x + ':' + PLACE.z + ':' + CITE;
+let e = citEchelle(PLACE.x, PLACE.z, PLACE.r, evo, R);
+if (e < 1) {
+const q = citRecule(R);
+if (q) {
+PLACE.x = q.x;
+PLACE.z = q.z;
+PLACE.r = q.r;
+e = citEchelle(PLACE.x, PLACE.z, PLACE.r, evo, R);
+persist();
+} else {
+e = 1;
+setTimeout(() => {
+toast("La Citadelle des portails n'a pas toute sa place : déplace-la avec le Marteau");
+toastT = 6;
+}, 1500);
+}
+}
+CITE = Math.max(1, e);
+if (avant === PLACE.x + ':' + PLACE.z + ':' + CITE) return;
+placeMettre();
+placeGardes();
+citSol();
+terraBase();
+}
+function citGrandit() {
+if (VISIT.on) return;
+const evo = Math.max(1, Math.min(6, save.evo || 1)),
+e = citEchelle(PLACE.x, PLACE.z, PLACE.r, evo, RI);
+if (e > CITE) {
+CITE = e;
+placeSuit();
+}
+if (CITE < evo) {
+toast("La Citadelle des portails n'a pas la place de grandir");
+toastT = 5;
+}
+}
+function citNiveau(evo) {
+CITE = Math.max(1, citEchelle(PLACE.x, PLACE.z, PLACE.r, evo, ILR[evo - 1]));
+}
+let CITV = null;
+function citVue() {
+const ok = !!MODELS['set.citadelle'];
+if (CITV && (!ok || CITV.userData.cite !== CITE)) {
+lob.remove(CITV);
+const i = llive.indexOf(CITV);
+if (i >= 0) llive.splice(i, 1);
+CITV = null;
+}
+if (!ok) return;
+if (!CITV) {
+CITV = lput('set.citadelle', CIT.x, 0, CIT.z, CIT.r, { lvl: CITE }, 'citadelle' + CITE);
+CITV.userData.cite = CITE;
+const q = CITV.userData.prep.lueur;
+if (q) {
+const gl = new THREE.Sprite(glowM(0xb78cff, 0.8));
+gl.position.set(q[0], q[1], q[2]);
+gl.scale.setScalar(14);
+CITV.add(gl);
+CITV.userData.halo = gl;
+}
+}
+CITV.position.set(CIT.x, 0, CIT.z);
+CITV.rotation.y = CIT.r;
+}
+function citEsc() {
+if (CIT.esc) return CIT.esc;
+const P = CIT.P;
+CIT.esc = P.escaliers.map(q => {
+const b = citMonde(Math.sin(q.bas) * q.r, Math.cos(q.bas) * q.r),
+h = citMonde(Math.sin(q.haut) * q.r, Math.cos(q.haut) * q.r),
+L = Math.hypot(h[0] - b[0], h[1] - b[1]),
+ux = (h[0] - b[0]) / L,
+uz = (h[1] - b[1]) / L,
+vx = -(h[0] - CIT.x) / q.r,
+vz = -(h[1] - CIT.z) / q.r;
+return { o: b, h, L, l: q.l, u: [ux, uz], v: [vx, vz], pz: q.r - P.Rout + 1 };
+});
+return CIT.esc;
+}
+function citObs() {
+if (!CIT.obs)
+CIT.obs = CIT.P.obstacles.map(o => {
+const w = citMonde(o[0], o[1]);
+return [w[0], w[1], o[2], o[3], o[4]];
+});
+return CIT.obs;
+}
+function citEau(x, z) {
+const E = CIT.P.eau,
+l = citLocal(x, z),
+d = Math.hypot(l[0], l[1]);
+if (d < E.r0 - 0.3 || d > E.r1 + 0.3) return false;
+for (const b of E.ponts) {
+const s = Math.sin(b.a),
+c = Math.cos(b.a);
+if (l[0] * s + l[1] * c > 0 && Math.abs(l[0] * c - l[1] * s) < b.l) return false;
+}
+return true;
+}
+const citEscF = (E, x, z) => {
+const dx = x - E.o[0],
+dz = z - E.o[1];
+return [dx * E.u[1] - dz * E.u[0], dx * E.u[0] + dz * E.u[1]];
+},
+citEscP = (E, x, z) => {
+const dx = x - E.h[0],
+dz = z - E.h[1];
+return [dx * E.v[1] - dz * E.v[0], dx * E.v[0] + dz * E.v[1]];
+};
+function citWalk() {
+const P = CIT.P,
+W = [{ ring: 1, x: CIT.x, z: CIT.z, r0: P.Rin, r1: P.Rout, y: P.H }];
+for (const E of citEsc()) {
+W.push({ q: [E.o[0], E.o[1], E.u[1], E.u[0]], x0: -E.l / 2, x1: E.l / 2, z0: 0, z1: E.L, ya: 0, yb: P.H });
+W.push({
+q: [E.h[0], E.h[1], E.v[1], E.v[0]],
+x0: -E.l / 2 - 0.6,
+x1: E.l / 2 + 0.6,
+z0: -1.75,
+z1: E.pz,
+ya: P.H,
+yb: P.H
+});
+}
+return W;
+}
+const citCol = k => {
+const q = CIT.P.colonnes[k];
+return citMonde(Math.sin(q.a) * q.d, Math.cos(q.a) * q.d);
+};
+const citHaut = y => y > CIT.P.H - 1.5;
+function citBloque(x, z, y, m) {
+const P = CIT.P,
+d = citDist(x, z);
+if (d < P.emprise) {
+for (const o of citObs())
+if (y < o[4] && y + 1.8 > o[3] && Math.hypot(x - o[0], z - o[1]) < o[2] + 0.1) return true;
+if (!citHaut(y) && d < P.eau.r1 + 0.5 && citEau(x, z)) return true;
+}
+if (d > P.Rout - 0.6 && d < P.Rout + 6) {
+for (const E of citEsc()) {
+const f = citEscF(E, x, z),
+p = citEscP(E, x, z);
+if (citHaut(y) && p[1] > -1.75 && p[1] < E.pz && Math.abs(p[0]) < E.l / 2 + 0.6) return false;
+if (f[1] > 0 && f[1] < E.L - 1.5 && Math.abs(f[0]) < E.l / 2 + 0.4) return Math.abs(f[0]) > E.l / 2 - 0.25;
+}
+}
+if (d > P.Rout + 0.5 || d < P.Rin - 0.5) return false;
+const l = citLocal(x, z);
+if (!citHaut(y)) {
+if (d < P.Rin || d > P.Rout) return false;
+return !(l[1] > 0 && Math.abs(l[0]) < P.porte.w / 2 - 0.4 - (m || 0));
+}
+if (d > P.Rout - 0.6) return true;
+if (d < P.Rin + 0.6) {
+for (let k = 0; k < P.colonnes.length; k++) {
+const c = citCol(k);
+if (Math.hypot(x - c[0], z - c[1]) < P.colonnes[k].r + 1.6) return false;
+}
+return true;
+}
+return false;
+}
+const citGrille = (x, z, haut) =>
+haut ? citDist(x, z) < CIT.P.Rin + 0.6 || citDist(x, z) > CIT.P.Rout - 0.6 : citBloque(x, z, 0, 1.2);
+function citCible(G) {
+const haut = citHaut(LB.y);
+if (!!G.etage === haut) return { x: G.x, z: G.z, nom: G.t };
+let b = null,
+bd = 1e9;
+for (let k = 0; k < CIT.P.colonnes.length; k++) {
+const c = citCol(k),
+d = Math.hypot(c[0] - LB.x, c[1] - LB.z);
+if (d < bd) {
+bd = d;
+b = c;
+}
+}
+return { x: b[0], z: b[1], nom: G.t, col: haut ? 'descend' : 'monte' };
+}
+function citTick(dt) {
+const P = CIT.P;
+let M = CIT.mont;
+if (M) {
+M.t += dt;
+const u = Math.min(1, M.t / 1.5),
+k = u * u * (3 - 2 * u),
+w = Math.max(0, (u - 0.7) / 0.3),
+v = Math.min(1, u / 0.25);
+LB.vy = 0;
+LB.y = M.y0 + (M.y1 - M.y0) * k;
+LB.x = w > 0 ? M.cx + (M.ex - M.cx) * w * w * (3 - 2 * w) : M.sx + (M.cx - M.sx) * v;
+LB.z = w > 0 ? M.cz + (M.ez - M.cz) * w * w * (3 - 2 * w) : M.sz + (M.cz - M.sz) * v;
+if (u >= 1) {
+LB.x = M.ex;
+LB.z = M.ez;
+LB.y = M.y1;
+CIT.mont = null;
+CIT.dehors = true;
+}
+return true;
+}
+let dedans = false;
+for (let k = 0; k < P.colonnes.length; k++) {
+const q = P.colonnes[k],
+c = citCol(k),
+d = Math.hypot(LB.x - c[0], LB.z - c[1]);
+if (d < q.r + (CIT.dehors ? 0.4 : 0)) dedans = true;
+if (CIT.dehors || d >= q.r) continue;
+const bas = LB.y < 2,
+haut = LB.y > P.H - 2 && LB.y < P.H + 3;
+if (!bas && !haut) continue;
+const rr = haut ? q.d - q.r - 2 : q.d + q.r + 2,
+e = citMonde(Math.sin(q.a) * rr, Math.cos(q.a) * rr);
+CIT.mont = { t: 0, sx: LB.x, sz: LB.z, y0: LB.y, y1: bas ? P.H : 0, cx: c[0], cz: c[1], ex: e[0], ez: e[1] };
+if (haut) CIT.mont.y1 = walkAt(e[0], e[1], 0);
+SND.play('clear');
+return true;
+}
+if (!dedans) CIT.dehors = false;
+return false;
+}
+function citAnime(t) {
+if (CITV && CITV.userData.halo) {
+const h = CITV.userData.halo;
+h.scale.setScalar(14 + 1.6 * Math.sin(t * 2.1));
+h.material.opacity = 0.8 + 0.2 * Math.sin(t * 2.1);
 }
 }
 const ROADS = { nodes: [], edges: [], adj: [] };
 function roadPlan() {
 const N = [],
 E = [];
-N.push({ x: 0, z: PZ, R: PADR + 2, b: null, gate: 1 });
+const ge = citMonde(0, CIT.P.Rout + 4);
+N.push({ x: ge[0], z: ge[1], R: 1.5, b: null, gate: 1 });
 for (const B of save.vil) {
 const C = CAT[B.t];
 if (!C || !C.up) continue;
@@ -24414,7 +26209,7 @@ r = Math.hypot(x, z),
 k = r > RI ? RI / r : 1;
 VPX[i] = x * k;
 VPZ[i] = z * k;
-TFIX[i] = r > RI - 5 || LGAMES.some(G => Math.hypot(G.x - x, G.z - z) < PADR) ? 1 : 0;
+TFIX[i] = r > RI - 5 || citDist(x, z) < CIT.P.sol ? 1 : 0;
 if (TFIX[i]) TH[i] = 0;
 }
 TIDX = [];
@@ -24454,15 +26249,63 @@ I.g.position.z = I.p[2] * k;
 }
 lWater.scale.setScalar(RI - 1.2);
 LOBS.length = 0;
+placeGardes();
+mountSet(MHc);
+terrDraw();
+}
+function placeGardes() {
+LOBS.length = 0;
 for (const G of LGAMES) {
-G.v.position.set(G.x, 0, G.z);
-G.lab.position.set(G.x, 10.9, G.z);
+G.v.position.set(G.x, G.y, G.z);
+G.v.rotation.y = G.ry;
+G.lab.position.set(G.x, G.y + 10.9, G.z);
 const c = Math.cos(G.ry),
 s = Math.sin(G.ry);
-for (const sd of [1, -1]) LOBS.push([G.x + c * sd * 4.1, G.z - s * sd * 4.1, 1.3]);
+for (const sd of [1, -1]) LOBS.push([G.x + c * sd * 4.1, G.z - s * sd * 4.1, 1.3, G.y]);
+}
+for (const o of citObs()) LOBS.push([o[0], o[1], o[2], o[3], o[4]]);
+citVue();
+}
+function placeWhy(x, z, r) {
+const c = citCentreDe(x, z, r, CITE),
+P = CIT.P;
+if (Math.hypot(c[0], c[1]) + P.emprise > RI - 4) return 'Trop près du bord';
+const pts = [c, [x, z]];
+for (let k = 0; k < 8; k++)
+pts.push([c[0] + Math.sin(k * 0.7854) * P.Rout * 0.8, c[1] + Math.cos(k * 0.7854) * P.Rout * 0.8]);
+for (const o of pts) if (hAt(o[0], o[1]) < -0.6 && citDist(o[0], o[1]) > P.sol) return "Dans l'eau";
+for (const B of save.vil) if (Math.hypot(B.x - c[0], B.z - c[1]) < P.emprise + rOf(B)) return 'Pas la place';
+return '';
+}
+function placeSuit() {
+placeMettre();
+placeGardes();
+for (let i = 0; i < NV; i++) {
+const x = -VH + (i % VW) * VC,
+z = -VH + Math.floor(i / VW) * VC;
+TFIX[i] = Math.hypot(x, z) > RI - 5 || citDist(x, z) < CIT.P.sol ? 1 : 0;
+if (TFIX[i]) TH[i] = 0;
 }
 mountSet(MHc);
 terrDraw();
+terrLocks();
+vilGround();
+payMark();
+if (LB.on) LB.y = Math.max(LB.y, walkAt(LB.x, LB.z, 1e9));
+}
+function placeBouger(x, z, ry) {
+if (placeWhy(x, z, ry)) return false;
+const p = placeLue({ x, z, r: ry });
+PLACE.x = p.x;
+PLACE.z = p.z;
+PLACE.r = p.r;
+CITE = Math.max(1, citEchelle(p.x, p.z, p.r, Math.max(1, Math.min(6, save.evo || 1)), RI));
+placeSuit();
+terrSave();
+persist();
+lobSync();
+SND.play('place');
+return true;
 }
 MHc = MTH[Math.max(1, Math.min(6, save.evo || 1))];
 terrSetR(ILR[Math.max(1, Math.min(6, save.evo || 1)) - 1]);
@@ -24682,6 +26525,7 @@ C.k = k;
 C.ms = (Array.isArray(C.m) ? C.m : [C.m]).filter(m => MODELS[m]);
 if (!C.ms.length) delete CAT[k];
 }
+CAT.place = { k: 'place', n: 'Place des portails', ms: [], r: PADR, place: 1 };
 const CATK = Object.keys(CAT),
 VMAX = 140,
 HVK = ['mine', 'musee', 'hall', 'marchand', 'armes', 'taverne'];
@@ -25690,13 +27534,17 @@ ya: B.y + q[4],
 yb: B.y + q[5]
 });
 }
+LWALK.push(...citWalk());
 payMark();
 }
 function walkAt(x, z, y) {
 let g = hAt(x, z);
 for (const W of LWALK) {
 let h = -1e9;
-if (W.R) {
+if (W.ring) {
+const d = Math.hypot(x - W.x, z - W.z);
+if (d >= W.r0 && d <= W.r1) h = W.y;
+} else if (W.R) {
 if (Math.hypot(x - W.x, z - W.z) < W.R) h = W.y;
 } else if (W.q) {
 const dx = x - W.q[0],
@@ -25790,6 +27638,7 @@ persist();
 }
 for (const B of save.vil) vilAdd(B);
 VILOK = true;
+citInit();
 terraPlan();
 terrDraw();
 for (const B of save.vil) {
@@ -25803,7 +27652,7 @@ const C = CAT[k],
 r = Math.hypot(x, z);
 if (!libre && C.lv && !save.dev && C.lv > (save.evo || 1)) return 'Évolution ' + C.lv + ' requise';
 if (r > RI - 4 - C.r * 0.6) return 'Trop près du bord';
-if (LGAMES.some(G => Math.hypot(G.x - x, G.z - z) < PADR - 1 + C.r)) return 'Trop près des portails';
+if (citProche(x, z, C.r)) return 'Trop près de la Citadelle des portails';
 if (hAt(x, z) < -0.6 && C.r > 0.5) return "Dans l'eau";
 for (const B of save.vil) {
 if (B === sauf) continue;
@@ -25833,6 +27682,7 @@ H.beam.material.color.setHex(col);
 H.glow.material = glowM(col, 0.5);
 }
 function vilPlace(k, x, z, ry) {
+if (k === 'place') return placeBouger(x, z, ry);
 if (vilWhy(k, x, z)) return false;
 const C = CAT[k];
 if (C.c && !save.dev) lobPay(-C.c, CAT[k].n);
@@ -25883,16 +27733,18 @@ if (keep ? keep[k] : k !== 'mine' && k !== 'taverne' && k !== 'camp') {
 const p = PLOTS[TPLOT[k]];
 P(k, p.x, p.z, -p.a);
 }
+const k = Math.min(1, (CIT.z + CIT.P.emprise + 5.5 + 17) / -16.5),
+av = z => -17 + (z + 17) * k;
 for (const sd of [1, -1]) {
-for (const z of [-17, -23, -29]) P('lanterne', sd * 3.6, z, sd * 1.57);
-P('banniere', sd * 4.4, -32);
-P('statue', sd * 7, -15.5, Math.PI);
-P('colonne', sd * 5.2, -33.5);
-P('fleurs', sd * 5, -20, sd);
-P('fleurs', sd * 5, -26, sd * 2);
-P('buisson', sd * 6.2, -23, sd);
+for (const z of [-17, -23, -29]) P('lanterne', sd * 3.6, av(z), sd * 1.57);
+P('banniere', sd * 4.4, av(-32));
+P('statue', sd * 7, av(-15.5), Math.PI);
+P('colonne', sd * 5.2, av(-33.5));
+P('fleurs', sd * 5, av(-20), sd);
+P('fleurs', sd * 5, av(-26), sd * 2);
+P('buisson', sd * 6.2, av(-23), sd);
 }
-P('arche', 0, -31.5);
+P('arche', 0, av(-31.5));
 P('fontaine', -15.5, 9.5);
 P('astre', 15.5, 9.5);
 for (let i = 0; i < 6; i++) {
@@ -25995,6 +27847,7 @@ if (L === save.evo && RI === ILR[L - 1] && MHc === mountH()) return;
 save.evo = L;
 MHc = mountH();
 terrSetR(ILR[L - 1]);
+citGrandit();
 terrLocks();
 vilGround();
 if (LB.on) LB.y = Math.max(LB.y, hAt(LB.x, LB.z));
@@ -26406,31 +28259,71 @@ raison: E.pret ? 'Pas de Sanctuaire sur ton île' : ''
 }
 };
 }
-const QT = {
-kills: { n: [80, 150, 250], g: [80, 130, 200], t: n => 'Élimine ' + n + " ennemis sur l'île" },
-boss: { n: [2, 4, 6], g: [90, 150, 220], t: n => 'Bats ' + n + " boss sur l'île" },
-waves: { n: [12, 25, 40], g: [80, 130, 200], t: n => 'Repousse ' + n + " vagues sur l'île" },
+const QMOTS = () => {
+const m = JEUX.map(J => J.mot);
+return ' (' + (m.length > 1 ? m.slice(0, -1).join(', ') + ' ou ' + m[m.length - 1] : m.join('')) + ')';
+},
+QT = {
+kills: {
+n: [80, 150, 250],
+g: [80, 130, 200],
+t: n => 'Élimine ' + n + " ennemis sur l'île",
+vieux: true,
+compte: 'kills',
+jeu: 'ile'
+},
+boss: {
+n: [2, 4, 6],
+g: [90, 150, 220],
+t: n => 'Bats ' + n + " boss sur l'île",
+vieux: true,
+compte: 'boss',
+jeu: 'ile'
+},
 win: {
 n: [1, 2],
 g: [120, 220],
-t: n => (n > 1 ? 'Gagne ' + n + ' parties' : 'Gagne une partie') + ' (île ou toit)'
+t: n => (n > 1 ? 'Gagne ' + n + ' parties' : 'Gagne une partie') + QMOTS()
 },
-hard: { n: [1], g: [200], t: () => "Gagne une partie en Difficile sur l'île" },
-obj: { n: [2, 4], g: [100, 170], t: n => 'Réussis ' + n + " objectifs de vague sur l'île" },
+tues: { n: [150, 500, 1500], g: [80, 130, 200], t: n => 'Élimine ' + n + ' ennemis' + QMOTS() },
+obj: {
+n: [2, 4],
+g: [100, 170],
+t: n => 'Réussis ' + n + " objectifs de vague sur l'île",
+vieux: true,
+compte: 'obj',
+jeu: 'ile'
+},
 hero: {
 n: [1, 2],
 g: [70, 120],
 t: (n, el) => (n > 1 ? 'Termine ' + n + ' parties' : 'Termine une partie') + ' avec ' + EL[el].hero
 },
-zomb: { n: [400, 1200, 3000], g: [80, 130, 200], t: n => 'Abats ' + n + ' zombies sur le toit' },
-jours: { n: [4, 8, 14], g: [80, 130, 200], t: n => 'Tiens ' + n + ' jours sur le toit' },
-secours: { n: [1], g: [200], t: () => 'Sois secouru sur le toit' }
+zomb: {
+n: [400, 1200, 3000],
+g: [80, 130, 200],
+t: n => 'Abats ' + n + ' zombies sur le toit',
+vieux: true,
+compte: 'kills',
+jeu: 'toit'
+}
+};
+for (const J of JEUX)
+for (const d of J.defis)
+if (!QT[d.cle])
+QT[d.cle] = {
+n: d.n,
+g: d.g,
+t: typeof d.texte === 'function' ? n => String(d.texte(n)) : () => d.texte,
+jeu: J.id,
+compte: d.compte,
+si: d.si
 };
 function qFill() {
 if (!hasB('taverne')) return;
 save.q = save.q.filter(q => q && QT[q.k]);
 while (save.q.length < 3) {
-const ks = Object.keys(QT).filter(k => !save.q.some(q => q.k === k)),
+const ks = Object.keys(QT).filter(k => !QT[k].vieux && !save.q.some(q => q.k === k)),
 k = ks[Math.floor(Math.random() * ks.length)],
 T = QT[k],
 i = Math.floor(Math.random() * T.n.length),
@@ -26442,49 +28335,31 @@ save.q.push(q);
 function qGame(o) {
 if (!hasB('taverne')) return;
 qFill();
-const I = o.game === 'ile',
-T = o.game === 'toit';
 for (const q of save.q) {
-const d =
-q.k === 'kills'
-? I
-? o.kills
+const T = QT[q.k];
+let d = 0;
+if (q.k === 'win') d = o.win ? 1 : 0;
+else if (q.k === 'tues') d = o.kills;
+else if (q.k === 'hero') d = o.el === q.el && o.fini ? 1 : 0;
+else if (T.jeu === o.game) {
+const c = T.compte;
+d =
+c === 'win'
+? o.win && (T.si !== 'hard' || o.hard)
+? 1
 : 0
-: q.k === 'boss'
-? I
-? o.boss
-: 0
-: q.k === 'waves'
-? I
+: c === 'units'
 ? o.units
-: 0
-: q.k === 'win'
-? o.win
-? 1
-: 0
-: q.k === 'hard'
-? I && o.win && o.hard
-? 1
-: 0
-: q.k === 'obj'
-? I
-? o.obj
-: 0
-: q.k === 'zomb'
-? T
-? o.kills
-: 0
-: q.k === 'jours'
-? T
+: c === 'days'
 ? o.days
-: 0
-: q.k === 'secours'
-? T && o.win
-? 1
-: 0
-: o.el === q.el && o.fini
-? 1
+: c === 'kills'
+? o.kills
+: c === 'boss'
+? o.boss
+: c === 'obj'
+? o.obj
 : 0;
+}
 q.p = Math.min(q.n, q.p + Math.round(d || 0));
 }
 }
@@ -26974,13 +28849,13 @@ toast('Tu incarnes ' + EL[el].hero);
 }
 lobSync();
 }
-const LPAN = ['start', 'batV', 'upV', 'renV', 'toitV', 'guideV', 'netV', 'crewV', 'premV', 'absV'],
+const LPAN = ['batV', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(JEUX.map(J => J.menu.el)),
 lobOv = () => LPAN.some(id => !$(id).hidden) || !$('tree').hidden || !$('mapV').hidden || !$('end').hidden;
 function lobSpawn(from) {
-if (from === 'game' || from === 'toit') {
-const G = LGAMES[from === 'toit' ? 1 : 0];
-LB.x = G.x + Math.sin(G.ry) * 6.5;
-LB.z = G.z + Math.cos(G.ry) * 6.5;
+const G = from === 'game' ? LGAMES[0] : from ? LGAMES.find(g => g.id === from) : null;
+if (G) {
+LB.x = G.reveil.x;
+LB.z = G.reveil.z;
 LB.yaw = G.ry + Math.PI;
 } else {
 const H = save.vil.find(B => B.t === 'maison');
@@ -27081,6 +28956,16 @@ return [x + Math.sin(a) * d, z + Math.cos(a) * d];
 },
 gB = k => save.vil.find(B => B.t === k),
 gDoor = (B, side) => gSpot(B.x, B.z, B.r + (side || 0.55), rOf(B) + 2.6);
+function guideCour() {
+const p = citMonde(0, -(CIT.P.Rc - 3.5));
+return [p[0], p[1]];
+}
+function guideCotes() {
+return LGAMES.filter(G => !G.etage)
+.map(G => [citLocal(G.x, G.z)[0], G])
+.sort((a, b) => a[0] - b[0])
+.map(q => q[1]);
+}
 function guideHome() {
 const H = gB('maison');
 return H ? gSpot(H.x, H.z, H.r + 0.42, rOf(H) + 5.4) : gSpot(0, -19, 2.6, 4);
@@ -27183,22 +29068,20 @@ t: () =>
 ok: () => LB.tool === 'main'
 },
 {
-at: () => {
-const G = LGAMES[0],
-H = LGAMES[1];
-return [(G.x + H.x) / 2, (G.z + H.z) / 2 + 7];
-},
+at: guideCour,
 t: () =>
-"Au nord, les portails : c'est là que tout se gagne. L'Île des Cinq à gauche, Dernier Toit à droite. Va devant l'un des deux.",
-ok: () => LGAMES.some(G => Math.hypot(LB.x - G.x, LB.z - G.z) < 9.5)
+"Au nord, les portails : c'est là que tout se gagne. " +
+guideCotes()
+.map((G, i, L) => G.t + (i === 0 ? ' à gauche' : i === L.length - 1 ? ' à droite' : ' au milieu'))
+.join(', ') +
+'. Va devant ' +
+(LGAMES.length === 2 ? "l'un des deux" : "l'un d'eux") +
+'.',
+ok: () => LGAMES.some(G => Math.abs(LB.y - G.y) < 3 && Math.hypot(LB.x - G.x, LB.z - G.z) < 9.5)
 },
 {
 btn: 'Terminer',
-at: () => {
-const G = LGAMES[0],
-H = LGAMES[1];
-return [(G.x + H.x) / 2, (G.z + H.z) / 2 + 7];
-},
+at: guideCour,
 t: () =>
 "Chaque partie rapporte de l'or, pour le village et les armes, et des éclats, pour ton héros. Voici " +
 GUIDEG +
@@ -27440,14 +29323,7 @@ dbEtat('w').tot +
 [
 'Portails',
 [
-[
-"L'Île des Cinq",
-"Défends le cœur de l'île, vague après vague. Partie libre (Normal, Difficile) ou campagne : cinq types, quatre niveaux chacun."
-],
-[
-'Dernier Toit',
-"Tiens dix jours sur ton immeuble sans laisser les zombies s'échapper. Si tu tombes, tu te relèves : seule la ville peut tomber. Quatre niveaux : être secouru ouvre le suivant."
-],
+...JEUX.map(J => [J.nom, J.guide]),
 [
 'À plusieurs',
 (net.ext
@@ -27561,8 +29437,7 @@ YAMAXP = 700,
 YAND = 90,
 YAREG = new Map(),
 yaOn = () => save.ya !== false,
-yaJeu = () =>
-(typeof IleDesCinq === 'object' && IleDesCinq.ouvert) || (typeof DernierToit === 'object' && DernierToit.ouvert),
+yaJeu = () => !!jeuOuvert(),
 yaPeut = () => yaOn() && LB.on && !yaJeu() && !flying() && !VITRINE.ouverte,
 yaContexte = () => (VISIT.on ? 'v' : 'h') + (CREW.on ? 'o' : '') + (CREW.code || '');
 function yaNomB(B) {
@@ -27588,7 +29463,7 @@ if (c.B) B = save.vil.includes(c.B) ? c.B : null;
 else if (c.t) B = save.vil.find(o => o.t === c.t && !o.o) || null;
 else if (Number.isFinite(c.x) && Number.isFinite(c.z)) {
 const n = String(c.nom || 'là-bas');
-return { but: [c.x, c.z], nom: n, art: n, B: null };
+return { but: [c.x, c.z], nom: n, art: n, B: null, col: c.col };
 } else return null;
 if (!B) return null;
 const n = yaNomB(B);
@@ -27625,7 +29500,17 @@ for (let j = j0; j <= j1; j++)
 for (let i = i0; i <= i1; i++) if (Math.hypot(x0 + i + 0.5 - cx, z0 + j + 0.5 - cz) < r) bl[i + j * w] = 1;
 };
 for (const B of save.vil) if (!CAT[B.t].pass) poser(B.x, B.z, rOf(B) + 0.9);
-for (const o of lobCercles(true)) poser(o[0], o[1], o[2] + 0.8);
+{
+const haut = citHaut(LB.y),
+R = CIT.P.Rout + 1.5,
+i0 = Math.max(0, Math.floor(CIT.x - R - x0)),
+i1 = Math.min(w - 1, Math.ceil(CIT.x + R - x0)),
+j0 = Math.max(0, Math.floor(CIT.z - R - z0)),
+j1 = Math.min(h - 1, Math.ceil(CIT.z + R - z0));
+for (let j = j0; j <= j1; j++)
+for (let i = i0; i <= i1; i++) if (citGrille(x0 + i + 0.5, z0 + j + 0.5, haut)) bl[i + j * w] = 1;
+}
+for (const o of lobCercles(true)) poser(o[0], o[1], o[2] + (o.length > 3 ? 0.3 : 0.8));
 return { x0, z0, w, h, bl, hy };
 }
 const yaCase = (G, x, z) => {
@@ -28045,11 +29930,19 @@ YA.k = bk;
 YA.d = Math.sqrt(bd);
 YA.rest = (YA.n - 1 - bk) * YA.pas + YA.d;
 }
-const yaSig = () => save.vil.map(B => B.id + ':' + B.x.toFixed(0) + ':' + B.z.toFixed(0)).join('|');
+const yaSig = () =>
+save.vil.map(B => B.id + ':' + B.x.toFixed(0) + ':' + B.z.toFixed(0)).join('|') +
+'|' +
+[PLACE.x, PLACE.z, PLACE.r].map(v => v.toFixed(1)).join(':');
 function yaArrive() {
-const nom = YA.art;
+const nom = YA.art,
+col = YA.cible && YA.cible.col;
 if (YA.mode === 'manuel' && typeof ath === 'object' && ath.annonceVive('ya'))
-ath.toast('Tu y es · ' + nom, { marque: 'va', cle: 'ya', duree: 2.5 });
+ath.toast(col ? (col === 'monte' ? 'Monte' : 'Descends') + ' par la colonne de lumière' : 'Tu y es · ' + nom, {
+marque: 'va',
+cle: 'ya',
+duree: 2.5
+});
 yAllerStop(true);
 SND.play('pure');
 }
@@ -28207,7 +30100,7 @@ for (const G of LGAMES) {
 const d = Math.hypot(G.x - wx, G.z - wz);
 if (d < bd) {
 bd = d;
-best = { x: G.x, z: G.z, G, cible: { x: G.x, z: G.z, nom: G.t } };
+best = { x: G.x, z: G.z, G, cible: citCible(G) };
 }
 }
 if (!best) {
@@ -28301,8 +30194,8 @@ premOpen();
 return;
 }
 if (!hOk(el)) el = tHero;
-mjDepart('toit', el, { tr: toitRang(), ar: arsOf('toit'), pa: ptTexte('toit') });
-if (DernierToit.ouvert) return;
+mjDepart(jeuF('toit').etat, el, { tr: toitRang(), ar: arsOf('toit'), pa: ptTexte('toit') });
+if (jeuOuvert()) return;
 const A = armsOk('toit'),
 ars = arsenalOf('toit'),
 w = ars.length ? ars[0].arme : A.includes(tWeap) ? tWeap : A[0],
@@ -28541,21 +30434,43 @@ $('end').hidden = false;
 $('eAgain').onclick = () => {
 $('end').hidden = true;
 };
+function toitPartie() {
+const r = toitRang(),
+j = toitReprise(r);
+return {
+titre: 'Niveau ' + r + (j ? ' · tu reprends au jour ' + j : ''),
+sous: j ? '' : 'sois secouru au jour 10'
+};
+}
+jeuCode('toit', {
+go: toitGo,
+partie: toitPartie,
+texte: p => p.titre.split(' · ')[0],
+pagePartie: ptPartieToit,
+pageTitre: 'Partie · Dernier Toit',
+nouveau: () => ({
+n: pastToit(),
+dispo: pastToit() < PAYK.length,
+pv: 'toit',
+annonce: 'Nouveau niveau à Dernier Toit'
+}),
+net: toitNet,
+pause: '__dtPause',
+dev: () => save.devOk === true
+});
 const PT = {
-slot: { ile: 0, toit: 0 },
+slot: Object.fromEntries(JEUX.map(J => [J.id, 0])),
 onglet: 'camp',
-dernier: 'ile',
+dernier: jeuPremier,
 potesSig: '',
 join: null
 };
-const PTJ = {
-ile: { el: 'start', ids: { jouer: 'sGo', fermer: 'sBack', aide: 'sAide' }, nom: "L'Île des Cinq" },
-toit: { el: 'toitV', ids: { jouer: 'dtGo', fermer: 'dtBack', aide: 'dtAide' }, nom: 'Dernier Toit' }
-};
+const PTJ = {};
+for (const J of JEUX) PTJ[J.id] = { el: J.menu.el, ids: J.menu.ids, nom: J.nom };
 const ptEl = j => $(PTJ[j].el),
 ptTic = () => SND.play('tick'),
-ptOuvert = () => (!$('start').hidden ? 'ile' : !$('toitV').hidden ? 'toit' : ''),
-ptVer = j => (j === 'ile' ? IleDesCinq : DernierToit).version || '';
+ptOuvert = () => (JEUX.find(J => !$(J.menu.el).hidden) || { id: '' }).id,
+ptVer = j => (jeuJ(j) || {}).version || '';
 const ptDe = n => (/^[AEIOUYÉÈÊ]/i.test(n) ? "d'" + n : 'de ' + n),
 ptNoms = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1]),
 ptHpUrl = (e, ee) =>
@@ -28611,28 +30526,16 @@ persist();
 }
 }
 function ptPartie(jeu) {
-if (jeu === 'toit') {
-const r = toitRang(),
-j = toitReprise(r);
-return {
-titre: 'Niveau ' + r + (j ? ' · tu reprends au jour ' + j : ''),
-sous: j ? '' : 'sois secouru au jour 10'
-};
-}
-const cp = campOf(),
-m = gameMode();
-if (cp) {
-const fait = (save.camp[cp.el] || 0) >= cp.l;
-return {
-titre: 'Campagne ' + campN(cp),
-sous: (fait ? 'déjà fini, à rejouer' : 'la suite de ta campagne') + (m === 'hard' ? ' · Difficile' : '')
-};
-}
-return { titre: 'Partie libre · ' + MODES[m], sous: MODED[m][0] };
+const c = jeuC(jeu);
+if (c.partie) return c.partie();
+const J = jeuF(jeu),
+m = J && jeuMode(J);
+return { titre: m ? m.nom : 'Partie', sous: m ? m.sous : '' };
 }
 const ptTexte = jeu => {
-const p = ptPartie(jeu);
-return (jeu === 'toit' ? p.titre.split(' · ')[0] : p.titre).slice(0, 60);
+const p = ptPartie(jeu),
+c = jeuC(jeu);
+return (c.texte ? c.texte(p) : p.titre).slice(0, 60);
 };
 function ptPotes() {
 if (!net.room || !LN.up || !LN.list || LN.list.length < 2) return [];
@@ -28723,10 +30626,7 @@ id: jeu,
 ids: J.ids,
 titre: J.nom,
 version: ptVer(jeu),
-sous:
-jeu === 'ile'
-? "Défends le cœur de l'île pendant 20 vagues."
-: 'Tiens dix jours sans laisser les zombies filer vers la ville.',
+sous: jeuF(jeu).phrase,
 potes,
 lignes: [
 {
@@ -28774,8 +30674,8 @@ pages: {
 heros: { titre: 'Ton héros', corps: d => ptHeros(d) },
 armes: { titre: 'Tes ' + A.length + ' arme' + (A.length > 1 ? 's' : ''), corps: d => ptArmes(d, jeu) },
 partie: {
-titre: jeu === 'toit' ? 'Partie · Dernier Toit' : 'Partie',
-corps: d => (jeu === 'toit' ? ptPartieToit(d) : ptPartieIle(d))
+titre: jeuC(jeu).pageTitre || 'Partie',
+corps: d => (jeuC(jeu).pagePartie || (d2 => ptPartieGen(d2, jeu)))(d)
 },
 bonus: { titre: 'Bonus', corps: d => ptBonus(d, jeu) },
 aide: { titre: 'Comment jouer', corps: d => ptAide(d, jeu) }
@@ -28783,7 +30683,7 @@ aide: { titre: 'Comment jouer', corps: d => ptAide(d, jeu) }
 jouer: {
 texte: 'JOUER',
 sous: join ? 'tu rejoins ' + ptNoms(join.noms) : '',
-fait: () => (jeu === 'toit' ? toitGo(tHero) : ileGo(tHero))
+fait: () => jeuGo(jeu, tHero)
 },
 tic: ptTic,
 surPage: id => {
@@ -28808,10 +30708,7 @@ function portailOpen(jeu, page, join) {
 PT.join = join || null;
 PT.dernier = jeu;
 PT.slot[jeu] = 0;
-if (jeu === 'ile') {
-ptIleDefaut();
-PT.onglet = campOf() ? 'camp' : 'libre';
-}
+if (jeuC(jeu).ouvre) jeuC(jeu).ouvre();
 arsSet(jeu, arsOf(jeu));
 PORTAILMENU.ouvrir(ptEl(jeu), ptDesc(jeu), page);
 if (page === 'partie') pastVu('camp', jeu);
@@ -29009,6 +30906,28 @@ lobSync();
 })
 );
 }
+function ptPartieGen(d, jeu) {
+const J = jeuF(jeu),
+cur = jeuMode(J);
+d.innerHTML = J.modes.length
+? `<div class="pm-cartes" style="grid-template-columns:repeat(${Math.min(J.modes.length, 4)},1fr)">${J.modes
+.map(
+m =>
+`<button class="pm-choix${cur && m.id === cur.id ? ' cur' : ''}" type="button" data-k="${m.id}"><b>${m.nom}</b><em>${m.sous}</em></button>`
+)
+.join('')}</div>`
+: `<p class="pm-info">${J.phrase}</p>`;
+d.querySelectorAll('.pm-choix[data-k]').forEach(
+b =>
+(b.onclick = () => {
+if (!save.jm || typeof save.jm !== 'object') save.jm = {};
+save.jm[jeu] = b.dataset.k;
+persist();
+ptTic();
+lobSync();
+})
+);
+}
 function ptPartieToit(d) {
 const rs = toitRang(),
 R0 = save.toit.r || 0,
@@ -29069,46 +30988,16 @@ return L.filter(e => EL[e])
 .join('<span>bat</span>');
 }
 function ptAide(d, jeu) {
-const R =
-jeu === 'toit'
-? [
-"Tiens <b>dix jours</b> sur ton immeuble : l'hélicoptère vient te chercher.",
-'Les zombies montent de la rue : <b>ne les laisse pas filer</b> vers la ville.',
-'Si tu tombes, <b>tu te relèves</b> : seule la ville peut tomber.',
-'Ramasse les <b>effets</b> : choisis-en 1 sur 3, ils durent toute la partie.'
-]
-: [
-"Les ennemis sortent de la mer, tout autour. <b>Défends le cœur</b> au centre de l'île.",
-'Entre deux vagues, <b>vue du ciel</b> : pose et améliore tes défenses, puis « Prêt ».',
-"Tire avec l'<b>élément qui bat</b> celui de l'ennemi : dégâts en plus.",
-'Ramasse les <b>effets</b> : choisis-en 1 sur 3, ils durent toute la partie.'
-];
-d.innerHTML =
-`<div class="pm-regles">${R.map((t, i) => `<div><i>${i + 1}</i><span>${t}</span></div>`).join('')}</div>` +
-(jeu === 'ile'
-? `<div class="pm-cycle">${cycleHtml()}</div><button class="pm-lig" type="button" data-a="tuto"><span><b>Tutoriel guidé</b>3 min, le cœur ne peut pas tomber</span><i>›</i></button>`
-: '');
-const t = d.querySelector('[data-a=tuto]');
-if (t)
-t.onclick = () => {
-ptTic();
-ileTuto();
-};
+const R = jeuF(jeu).regles;
+d.innerHTML = `<div class="pm-regles">${R.map((t, i) => `<div><i>${i + 1}</i><span>${t}</span></div>`).join('')}</div>`;
+if (jeuC(jeu).aidePlus) jeuC(jeu).aidePlus(d);
 }
 const ptArt = { eau: "l'", feu: 'le ', bois: 'la ', terre: 'la ', elec: "l'", vent: 'le ' };
 function ptCharge(jeu, el, x) {
-const tuto = !!(x && x.tuto),
-cp = jeu === 'ile' && !tuto ? campOf() : null,
-j = PT.join && PT.join.jeu === jeu ? PT.join : null;
-let ligne = tuto ? 'Tutoriel guidé' : ptPartie(jeu).titre,
-astuce;
-if (cp) {
-const b = Object.keys(BEATS).find(k => BEATS[k] === cp.el);
-astuce = `Astuce : ${ptArt[b]}${dot(b)} bat ${ptArt[cp.el]}${dot(cp.el)}. Ce niveau en est plein.${
-CAMPS[cp.el] ? ' Attaquant spécial : ' + KINDS[CAMPS[cp.el]].n + ' (' + CAMPD[CAMPS[cp.el]] + ').' : ''
-}`;
-} else if (jeu === 'toit') astuce = 'Astuce : si tu tombes, tu te relèves. Seule la ville peut tomber.';
-else astuce = 'Astuce : entre deux vagues, passe en vue du ciel pour poser tes défenses.';
+const j = PT.join && PT.join.jeu === jeu ? PT.join : null,
+c = jeuC(jeu).charge ? jeuC(jeu).charge(x) || {} : {};
+let ligne = c.ligne || ptPartie(jeu).titre,
+astuce = c.astuce || jeuF(jeu).astuce;
 if (j) {
 ligne = 'Tu rejoins ' + ptNoms(j.noms);
 astuce = '';
@@ -29269,9 +31158,29 @@ lRingA.visible = lBar3.visible = false;
 lob.add(lRingA);
 lob.add(lBar3);
 function lGhostSet(k) {
+if (k === 'place') k += LGAMES.length + '_' + CITE;
 if (lGhost.userData.k === k) return;
 lGhost.userData.k = k;
 while (lGhost.children.length) lGhost.remove(lGhost.children[0]);
+if (k.startsWith('place')) {
+const n = LGAMES.length,
+P = CITPLAN(n, CITE),
+ring = new THREE.Mesh(new THREE.RingGeometry(P.Rout - 0.5, P.Rout, 64), lGhostM),
+tour = new THREE.Mesh(new THREE.CircleGeometry(P.tour.r, 32), lGhostM),
+porte = new THREE.Mesh(new THREE.PlaneGeometry(P.porte.w, 1.4), lGhostM);
+ring.rotation.x = tour.rotation.x = porte.rotation.x = -Math.PI / 2;
+ring.position.set(0, 0.05, -P.Rout);
+tour.position.set(0, 0.05, -P.Rout);
+porte.position.set(0, 0.06, 0);
+lGhost.add(ring, tour, porte);
+for (const o of placePos(0, 0, 0, n, CITE)) {
+const disc = new THREE.Mesh(new THREE.CircleGeometry(3.3, 24), lGhostM);
+disc.position.set(o[0], o[3] + 3.3, o[1]);
+disc.rotation.y = o[2];
+lGhost.add(disc);
+}
+return;
+}
 const C = CAT[k],
 g = K.inst(prepOf(C.ms[0], C.el ? elCtx(elH(tHero)) : undefined, C.el ? elH(tHero) : undefined), {
 cast: false,
@@ -29347,9 +31256,16 @@ if (LB.tool === 'marteau') {
 if (n === 1) {
 const kPose = LB.item;
 if (vilPlace(LB.item, LB.tx, LB.tz, LB.yaw + LB.rot)) {
-if (!save.dev && typeof journalNote === 'function') journalNote('bati', { k: kPose });
+if (!save.dev && kPose !== 'place' && typeof journalNote === 'function') journalNote('bati', { k: kPose });
 const C = CAT[LB.item];
-if (C.u) {
+if (kPose === 'place') {
+const f = CATK.find(
+q => q !== 'place' && !(CAT[q].u && hasB(q)) && !(CAT[q].lv > (save.evo || 1) && !save.dev)
+);
+if (f) LB.item = f;
+lobBar();
+toast('Place des portails : déplacée');
+} else if (C.u) {
 const f = CATK.find(q => !(CAT[q].u && hasB(q)) && !(CAT[q].lv > (save.evo || 1) && !save.dev));
 if (f) LB.item = f;
 lobBar();
@@ -29357,7 +31273,13 @@ toast(C.n + ' : posé');
 }
 } else if (LB.why) toast(LB.why);
 } else if (n === 2) LB.rot += Math.PI / 4;
-else if (n === 3 && LB.takeB) {
+else if (n === 3 && !LB.takeB && LB.takeP && (!VISIT.on || crewBatit())) {
+LB.item = 'place';
+LB.rot = 0;
+lobBar();
+toast('Place des portails en main : vise où la poser, puis Poser');
+toastT = 3.5;
+} else if (n === 3 && LB.takeB) {
 const B = LB.takeB;
 if (B.o) {
 toast('Cette maison est celle de ' + (B.on || 'un membre') + ' : lui seul la range');
@@ -29410,8 +31332,7 @@ return;
 }
 if (N.k === 'portal') {
 if (!N.G.open) toast('Ce portail est encore scellé');
-else if (N.G.id === 'toit') toitOpen();
-else portailOpen('ile');
+else portailOpen(N.G.id);
 } else if (N.k === 'hall') hallOpen();
 else if (N.k === 'heros') hallOpen(N.e);
 else if (N.k === 'armes') batOuvrir('armes', '', { B: N.B });
@@ -29496,7 +31417,7 @@ ath.boutons([{ id: 'lGrp', nom: LN.grpTxt || '', visible: !!LN.grpShow, sur: lob
 function lobGrp() {
 lGuard = performance.now() + 450;
 if (LB.on && !lobOv()) {
-const jeu = LN.grp === 'toit' ? 'toit' : 'ile';
+const jeu = jeuF(LN.grp) ? LN.grp : jeuPremier;
 portailOpen(jeu, '', {
 jeu,
 hote: LN.grpH || { nm: 'un joueur', pa: '' },
@@ -29544,8 +31465,8 @@ const gvC = document.createElement('div');
 gvC.id = 'volC';
 ath.racine.appendChild(gvC);
 setInterval(() => {
-if (typeof IleDesCinq === 'object' && IleDesCinq.ouvert) GV.jeu = 'ile';
-else if (typeof DernierToit === 'object' && DernierToit.ouvert) GV.jeu = 'toit';
+const j = jeuOuvert();
+if (j) GV.jeu = j;
 }, 100);
 function gvHeros() {
 if (GV.h === tHero) return;
@@ -29652,8 +31573,7 @@ if (!GV.vols.length) GV.retenu.or = GV.retenu.ecl = 0;
 function gvRetour() {
 if (!GV.jeu) return;
 if (lobOv() || PORTAILMENU.charge()) return;
-if ((typeof IleDesCinq === 'object' && IleDesCinq.ouvert) || (typeof DernierToit === 'object' && DernierToit.ouvert))
-return;
+if (jeuOuvert()) return;
 const G = LGAMES.find(g => g.id === GV.jeu);
 GV.jeu = null;
 const or = save.gold - Math.round(GV.f.or) - GV.retenu.or,
@@ -32125,7 +34045,7 @@ const d = Math.hypot(x, z) + 16;
 if (d > r) r = d;
 };
 for (const B of save.vil) if (CAT[B.t].act) f(B.x, B.z);
-for (const G of LGAMES) f(G.x, G.z);
+r = Math.max(r, Math.hypot(CIT.x, CIT.z) + CIT.P.Rout + 6);
 f(LB.x, LB.z);
 return Math.min(r, RI + 8);
 }
@@ -32160,6 +34080,25 @@ g.moveTo(X(e.ax), Z(e.az));
 g.lineTo(X(e.bx), Z(e.bz));
 }
 g.stroke();
+{
+const cx = X(CIT.x),
+cz = Z(CIT.z),
+R = CIT.P.Rout * k;
+g.fillStyle = 'rgba(226,214,255,.28)';
+g.strokeStyle = '#c9b6ff';
+g.lineWidth = big ? 2 : 3;
+g.beginPath();
+g.arc(cx, cz, R, 0, 7);
+g.fill();
+g.stroke();
+g.fillStyle = '#b79cff';
+g.beginPath();
+g.arc(cx, cz, CIT.P.tour.r * k, 0, 7);
+g.fill();
+const pt = citMonde(0, CIT.P.Rout);
+g.fillStyle = '#ffffff';
+g.fillRect(X(pt[0]) - (big ? 2 : 3), Z(pt[1]) - (big ? 2 : 3), big ? 4 : 6, big ? 4 : 6);
+}
 g.strokeStyle = '#10202a';
 g.lineWidth = 1.5;
 for (const B of save.vil) {
@@ -32268,7 +34207,7 @@ return;
 }
 }
 };
-for (const G of LGAMES) lab(G.n, X(G.x), Z(G.z));
+for (const G of LGAMES) lab(G.etage ? G.n + ' ↑' : G.n, X(G.x), Z(G.z));
 for (const B of save.vil) {
 const C = CAT[B.t];
 if (C.act) lab(C.n.toUpperCase(), X(B.x), Z(B.z));
@@ -32315,9 +34254,10 @@ devPousse();
 }
 function devPousse() {
 try {
-if (typeof IleDesCinq === 'object' && IleDesCinq.ouvert && IleDesCinq.dev)
-IleDesCinq.dev(save.devOk === true && save.dev === true);
-if (typeof DernierToit === 'object' && DernierToit.ouvert && DernierToit.dev) DernierToit.dev(save.devOk === true);
+for (const J of JEUX) {
+const o = jeuJ(J.id);
+if (o && o.ouvert && o.dev) o.dev(jeuC(J.id).dev ? jeuC(J.id).dev() : save.devOk === true && save.dev === true);
+}
 } catch (_) {}
 }
 let lobOng = '';
@@ -32446,7 +34386,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V17.9', secret: devSecret }
+version: { texte: 'V18.0', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -34050,8 +35990,10 @@ let v = save.pv;
 if (!v || typeof v !== 'object' || Array.isArray(v)) v = save.pv = {};
 if (!v.up || typeof v.up !== 'object' || Array.isArray(v.up)) v.up = {};
 if (!v.crew || typeof v.crew !== 'object' || Array.isArray(v.crew)) v.crew = {};
-if (!Number.isFinite(v.camp)) v.camp = pastCamp();
-if (!Number.isFinite(v.toit)) v.toit = pastToit();
+for (const J of JEUX) {
+const nv = jeuC(J.id).nouveau && jeuC(J.id).nouveau();
+if (nv && !Number.isFinite(v[nv.pv])) v[nv.pv] = nv.n;
+}
 if (!Number.isFinite(v.evo)) v.evo = pastEvo();
 return v;
 }
@@ -34069,10 +36011,9 @@ ch = true;
 }
 }
 } else if (sorte === 'camp') {
-const n = x === 'toit' ? pastToit() : pastCamp(),
-k = x === 'toit' ? 'toit' : 'camp';
-if (v[k] !== n) {
-v[k] = n;
+const nv = jeuC(x).nouveau && jeuC(x).nouveau();
+if (nv && v[nv.pv] !== nv.n) {
+v[nv.pv] = nv.n;
 ch = true;
 }
 } else if (sorte === 'evo') {
@@ -34190,33 +36131,20 @@ annonce: (B.o ? 'Ta maison' : ART[B.t] || CAT[B.t].n) + ' peut passer au niveau 
 sig: 'up:' + pastCleVu(B) + ':' + l
 });
 }
-{
-const cs = pastCamp(),
-tr = pastToit(),
-G = id => LGAMES.find(o => o.id === id) || null;
-if (cs < v.camp) v.camp = cs;
-if (tr < v.toit) v.toit = tr;
-if (cs > v.camp && pastCampDispo())
+for (const G of LGAMES) {
+const nv = jeuC(G.id).nouveau && jeuC(G.id).nouveau();
+if (!nv) continue;
+if (nv.n < v[nv.pv]) v[nv.pv] = nv.n;
+if (nv.n > v[nv.pv] && nv.dispo)
 L.push({
 sorte: 'new',
 ou: 'portail',
-k: 'ile',
-G: G('ile'),
-n: cs,
+k: G.id,
+G,
+n: nv.n,
 phrase: 'nouveau niveau',
-annonce: 'Nouveau niveau de campagne à L’Île des Cinq',
-sig: 'new:ile:' + cs
-});
-if (tr > v.toit && tr < PAYK.length)
-L.push({
-sorte: 'new',
-ou: 'portail',
-k: 'toit',
-G: G('toit'),
-n: tr,
-phrase: 'nouveau niveau',
-annonce: 'Nouveau niveau à Dernier Toit',
-sig: 'new:toit:' + tr
+annonce: nv.annonce,
+sig: 'new:' + G.id + ':' + nv.n
 });
 }
 if (!VISIT.on) {
@@ -34270,9 +36198,7 @@ toast(p.annonce, {
 marque: p.sorte,
 duree: p.B || p.G ? 6 : undefined,
 action:
-yaOn() && (p.B || p.G)
-? { nom: 'Y aller ›', f: () => yAller(p.B ? { B: p.B } : { x: p.G.x, z: p.G.z, nom: p.G.t }) }
-: undefined
+yaOn() && (p.B || p.G) ? { nom: 'Y aller ›', f: () => yAller(p.B ? { B: p.B } : citCible(p.G)) } : undefined
 });
 }
 PAST.init = on;
@@ -34396,8 +36322,7 @@ PAST.bulles.delete(key);
 }
 }
 function pastPlace() {
-const jeu =
-(typeof IleDesCinq === 'object' && IleDesCinq.ouvert) || (typeof DernierToit === 'object' && DernierToit.ouvert),
+const jeu = jeuOuvert(),
 vis = pastOn() && LB.on && !lobOv() && !jeu && !VITRINE.ouverte && PAST.bulles.size > 0;
 if (!pastC) return;
 if (pastC.hidden === vis) pastC.hidden = !vis;
@@ -34427,14 +36352,7 @@ b.el.style.display = show ? '' : 'none';
 }
 }
 setInterval(() => {
-if (
-pastC &&
-!pastC.hidden &&
-(!LB.on ||
-(typeof IleDesCinq === 'object' && IleDesCinq.ouvert) ||
-(typeof DernierToit === 'object' && DernierToit.ouvert))
-)
-pastC.hidden = true;
+if (pastC && !pastC.hidden && (!LB.on || jeuOuvert())) pastC.hidden = true;
 }, 200);
 function pastTick(now) {
 if (now - PAST.t >= 250 || PAST.t === 0) pastMaj();
@@ -34701,8 +36619,15 @@ cercles = lobCercles(),
 hit = (x, z) => {
 if (fly || (dv && ldev.clip)) return Math.hypot(x, z) > RI + 150;
 if (Math.hypot(x, z) > RI - 1.6) return true;
+if (citBloque(x, z, LB.y) && !citBloque(LB.x, LB.z, LB.y)) return true;
 for (const o of cercles)
-if (Math.hypot(x - o[0], z - o[1]) < o[2] && Math.hypot(LB.x - o[0], LB.z - o[1]) >= o[2]) return true;
+if (
+Math.hypot(x - o[0], z - o[1]) < o[2] &&
+Math.hypot(LB.x - o[0], LB.z - o[1]) >= o[2] &&
+!(o.length === 4 && Math.abs(LB.y - o[3]) > 3) &&
+!(o.length > 4 && !(LB.y < o[4] && LB.y + 1.8 > o[3]))
+)
+return true;
 return false;
 };
 if (!hit(LB.x + mx, LB.z + mz)) {
@@ -34741,6 +36666,7 @@ SND.play('step');
 }
 }
 ath.joyEtat(spr);
+citTick(dt);
 }
 jumpQ = false;
 LB.spk += ((LB.spr ? 1 : 0) - LB.spk) * Math.min(1, dt * 7);
@@ -34784,6 +36710,7 @@ pastTick(now);
 let near = null,
 nd = 1e9;
 LB.takeB = null;
+LB.takeP = false;
 const see = (o, x, z, r) => {
 const d = Math.hypot(LB.x - x, LB.z - z);
 if (d < r && d / r < nd) {
@@ -34793,7 +36720,7 @@ near = o;
 };
 if (LB.tool === 'main') {
 if (GUIDE.g && !GUIDE.tp) see({ k: 'guide', id: 'guide' }, GUIDE.x, GUIDE.z, 4.4);
-for (const G of LGAMES) see({ k: 'portal', G, id: G.id }, G.x, G.z, 7.5);
+for (const G of LGAMES) if (Math.abs(LB.y - G.y) < 3) see({ k: 'portal', G, id: G.id }, G.x, G.z, 7.5);
 for (const B of save.vil) {
 const C = CAT[B.t],
 u = C.fix && vilV.get(B.id) && vilV.get(B.id).userData;
@@ -34843,8 +36770,15 @@ nd = d;
 LB.takeB = B;
 }
 }
+if (!LB.takeB)
+LB.takeP =
+LGAMES.some(G => !G.y && Math.hypot(LB.tx - G.x, LB.tz - G.z) < 4.6) || citDist(LB.tx, LB.tz) < CIT.P.Rout;
 nd = 1e9;
-LB.why = free ? vilWhy(LB.item, LB.tx, LB.tz) : '';
+LB.why = free
+? LB.item === 'place'
+? placeWhy(LB.tx, LB.tz, LB.yaw + LB.rot)
+: vilWhy(LB.item, LB.tx, LB.tz)
+: '';
 } else {
 lobAim();
 LB.why = '';
@@ -34912,6 +36846,7 @@ LB.mode +
 (LB.a ? 1 : 0) +
 '|' +
 (LB.takeB ? LB.takeB.id : '') +
+(LB.takeP ? 'P' : '') +
 (near && near.e ? elH(near.e) : '') +
 (near && near.w ? wEl(near.w) + wLevel(near.w) : '') +
 (near && near.p ? (save.loot[near.p] || 0) + elH(musK(near.p) || 'feu') : '') +
@@ -34946,6 +36881,7 @@ t1 = LB.why || 'Poser ' + C.n + (C.c && !save.dev ? ' · ' + C.c + ' or' : '');
 poor = !!LB.why;
 t2 = 'Tourner';
 if (LB.takeB) t3 = 'Ranger ' + CAT[LB.takeB.t].n + (LB.takeB.c ? ' · +' + LB.takeB.c + ' or' : '');
+else if (LB.takeP && LB.item !== 'place') t3 = 'Déplacer la place des portails';
 w = 'Poser';
 } else if (LB.tool === 'pelle') {
 t1 = LMODES[LB.mode];
@@ -35059,7 +36995,9 @@ const ft = t3 || t2,
 fw = !ft
 ? ''
 : t3
+? LB.takeB
 ? 'Ranger'
+: 'Déplacer'
 : ft === 'Tourner' || ft === 'Montrer'
 ? ft
 : ft.startsWith('Améliorer')
@@ -35084,6 +37022,7 @@ payTick(dt, t);
 lskyU.t.value = t;
 lcldU.t.value = t;
 for (const g of llive) K.pose(g, t, 0, 1);
+citAnime(t);
 drgTick();
 for (const g of vilV.values()) {
 const u = g.userData;
@@ -35326,12 +37265,18 @@ function islPack() {
 const t = typeof save.terr === 'string' && save.terr.length === NV && !/^M+$/.test(save.terr) ? rle(save.terr) : '';
 return {
 e: Math.max(1, Math.min(6, save.evo || 1)),
-v: save.vil.filter(B => !B.o).map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || '']),
+v: save.vil
+.filter(B => !B.o)
+.map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''])
+.concat(placePack()),
 t
 };
 }
 const lobIsle = () => (VISIT.on ? VISIT.peer : crewSalonOn() ? 'crew:' + CREW.code : LN.me);
-function islApply(vil, terr, evo) {
+const placePack = () => (placeOrigine(PLACE) ? [] : [['place', PLACE.x, PLACE.z, PLACE.r, 1, '']]);
+function islApply(vil, terr, evo, place) {
+PLACE = placeLue(place) || Object.assign({}, PLACE0);
+if (!VISIT.on) save.place = PLACE;
 for (const g of vilV.values()) lob.remove(g);
 vilV.clear();
 hallV = museeV = null;
@@ -35342,6 +37287,8 @@ LB.near = null;
 LB.a = null;
 save.vil = vil;
 save.evo = evo;
+citNiveau(evo);
+placeMettre();
 TH.fill(0);
 if (typeof terr === 'string' && terr.length === NV)
 for (let i = 0; i < NV; i++) TH[i] = Math.max(TMIN, Math.min(TMAX, (terr.charCodeAt(i) - 77) / 4));
@@ -35367,7 +37314,13 @@ lobSync();
 }
 function islParse(isl, prix) {
 const v = [];
-for (const q of (Array.isArray(isl.v) ? isl.v : []).slice(0, VMAX)) {
+let place = null;
+for (const q of (Array.isArray(isl.v) ? isl.v : []).slice(0, VMAX + 1)) {
+if (Array.isArray(q) && q[0] === 'place') {
+place = placeLue({ x: q[1], z: q[2], r: q[3] }) || place;
+continue;
+}
+if (v.length >= VMAX) break;
 if (
 !Array.isArray(q) ||
 typeof q[0] !== 'string' ||
@@ -35394,12 +37347,14 @@ v.push(B);
 }
 return {
 v,
+place,
 terr: typeof isl.t === 'string' && isl.t ? unrle(isl.t) : '',
 evo: Math.max(1, Math.min(6, Math.round(+isl.e) || 1))
 };
 }
 function islVisit(peer, isl, who) {
-const v = islParse(isl, CREW.on).v;
+const P = islParse(isl, CREW.on),
+v = P.v;
 const first = !VISIT.on || VISIT.peer !== peer;
 if (!VISIT.on) {
 if (LB.dirty) {
@@ -35413,7 +37368,7 @@ $('gBub').hidden = true;
 if (GUIDE.pil) GUIDE.pil.visible = false;
 }
 for (const id of ['upV', 'lDevP', 'batV']) $(id).hidden = true;
-VISIT.mine = { vil: save.vil, evo: save.evo };
+VISIT.mine = { vil: save.vil, evo: save.evo, place: save.place };
 VISIT.on = true;
 }
 VISIT.peer = peer;
@@ -35426,7 +37381,8 @@ try {
 islApply(
 v,
 typeof isl.t === 'string' && isl.t ? unrle(isl.t) : '',
-Math.max(1, Math.min(6, Math.round(+isl.e) || 1))
+Math.max(1, Math.min(6, Math.round(+isl.e) || 1)),
+P.place
 );
 } catch (e) {
 console.error(e);
@@ -35447,7 +37403,7 @@ const m = VISIT.mine;
 VISIT.on = false;
 VISIT.mine = null;
 VISIT.peer = '';
-islApply(m.vil, save.terr, Math.max(1, Math.min(6, m.evo || 1)));
+islApply(m.vil, save.terr, Math.max(1, Math.min(6, m.evo || 1)), m.place);
 ilCheck();
 lobSpawn();
 crewHomeSync();
@@ -35500,6 +37456,10 @@ tz: 0,
 tyaw: 0,
 w: 0
 };
+}
+function jeuEnPartie(st) {
+const J = JEUX.find(o => o.etat === st);
+return J ? (J.enPartie === 'en partie' ? 'en partie sur ' + J.nom : J.enPartie + ', dans ' + J.nom) : '';
 }
 function lobNetSt(st, x) {
 npub(Object.assign({ st }, x || {}));
@@ -35648,7 +37608,7 @@ $('netL').innerHTML =
 : LN.list
 .map(
 o =>
-`<div class="pm-bl"><b style="color:${elc(o.ee || o.el)}">${o.nm ? o.nm + ' · ' : ''}${EL[o.el].hero}${o.me ? ' · toi' : ''}</b><small>${(o.host ? 'chef · ' : '') + (o.st === 'play' ? "en partie sur L'Île des Cinq" : o.st === 'toit' ? 'sur le toit, dans Dernier Toit' : o.here ? "sur l'île" : 'arrive…')}</small></div>`
+`<div class="pm-bl"><b style="color:${elc(o.ee || o.el)}">${o.nm ? o.nm + ' · ' : ''}${EL[o.el].hero}${o.me ? ' · toi' : ''}</b><small>${(o.host ? 'chef · ' : '') + (jeuEnPartie(o.st) || (o.here ? "sur l'île" : 'arrive…'))}</small></div>`
 )
 .join('');
 }
@@ -35756,7 +37716,7 @@ I.t = '';
 s = JSON.stringify(I);
 }
 if (s.length > cap) {
-I.v = I.v.filter(q => CAT[q[0]].up);
+I.v = I.v.filter(q => q[0] === 'place' || CAT[q[0]].up);
 s = JSON.stringify(I);
 }
 if (s !== LN.islStr) {
@@ -35781,7 +37741,7 @@ const io = lobIsle(),
 lp = [r1(LB.x), r1(LB.y), r1(LB.z), Math.round(LB.yaw * 100) / 100],
 aw = armePub(),
 ix = aw && LA.ins >= 0 ? 1 : 0,
-ar = arsOf(PT.dernier || 'ile'),
+ar = arsOf(PT.dernier || jeuPremier),
 s = lp.join() + tHero + elH(tHero) + io + LN.ls + LN.nm + aw + ix + ar.join();
 if (s !== LN.pubS || LN.pubF > 1) {
 LN.pubS = s;
@@ -35817,10 +37777,10 @@ me: 1,
 nm: LN.nm,
 el: tHero,
 ee: elH(tHero),
-st: IR ? 'play' : 'lob',
+st: jeuOuvert() ? jeuF(jeuOuvert()).etat : 'lob',
 here: 1,
 host: mineFirst,
-ar: arsOf(PT.dernier || 'ile')
+ar: arsOf(PT.dernier || jeuPremier)
 }
 ];
 for (const p of oth) {
@@ -35915,12 +37875,17 @@ cbNetOubli(k);
 }
 lobPgMaj(now);
 if (LB.on) {
-const pi = oth.filter(p => p.presence.st === 'play'),
-pt = oth.filter(p => p.presence.st === 'toit'),
-toit = pt.length > pi.length,
-pl = toit ? pt : pi;
+let pl = [],
+jg = JEUX[0];
+for (const J of JEUX) {
+const l = oth.filter(p => p.presence.st === J.etat);
+if (l.length > pl.length) {
+pl = l;
+jg = J;
+}
+}
 LN.grpShow = pl.length > 0 && !lobOv();
-LN.grp = toit ? 'toit' : 'ile';
+LN.grp = jg.id;
 if (pl.length) {
 const q = pl.slice().sort((a, b) => (+a.presence.tt || 0) - (+b.presence.tt || 0));
 LN.grpH = {
@@ -35932,7 +37897,8 @@ LN.grpN = q.map(netWho);
 if (LN.grpShow)
 LN.grpTxt =
 (pl.length > 1 ? pl.length + ' joueurs sont' : netWho(pl[0]) + ' est') +
-(toit ? ' sur le toit' : ' en partie') +
+' ' +
+jg.enPartie +
 ' · Rejoindre avec ' +
 EL[tHero].hero;
 if (ptOuvert()) {
@@ -36196,7 +38162,10 @@ let t = '';
 for (let i = 0; i < NV; i++) t += String.fromCharCode(77 + Math.round(TH[i] * 4));
 return {
 e: Math.max(1, Math.min(6, save.evo || 1)),
-v: save.vil.filter(B => !B.o).map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || '']),
+v: save.vil
+.filter(B => !B.o)
+.map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''])
+.concat(placePack()),
 t: /^M+$/.test(t) ? '' : rle(t)
 };
 }
@@ -36568,7 +38537,7 @@ return;
 CR.applying = true;
 try {
 const P = islParse(crewIleMaisons(v), true);
-islApply(P.v, P.terr, P.evo);
+islApply(P.v, P.terr, P.evo, P.place);
 terrSave();
 ilCheck();
 if (Math.hypot(LB.x, LB.z) > RI - 2) lobSpawn();
@@ -37292,8 +39261,7 @@ typeof LB === 'object' &&
 LB.on &&
 !lobOv() &&
 document.visibilityState !== 'hidden' &&
-!(typeof IleDesCinq === 'object' && IleDesCinq.ouvert) &&
-!(typeof DernierToit === 'object' && DernierToit.ouvert) &&
+!jeuOuvert() &&
 !(typeof VITRINE === 'object' && VITRINE && VITRINE.ouverte) &&
 !PORTAILMENU.charge();
 const ABN = {
@@ -37838,8 +39806,8 @@ premOpen();
 return;
 }
 if (!hOk(el)) el = tHero;
-if (IleDesCinq.ouvert || DernierToit.ouvert) return;
-mjDepart('play', el, { ar: arsOf('ile'), pa: x && x.tuto ? 'Tutoriel' : ptTexte('ile') });
+if (jeuOuvert()) return;
+mjDepart(jeuF('ile').etat, el, { ar: arsOf('ile'), pa: x && x.tuto ? 'Tutoriel' : ptTexte('ile') });
 const o = ileOpts(el, x),
 usePrep = o.bonus.prep.noms.length > 0 && !o.tuto,
 useBoost = o.bonus.or > 0 && !o.tuto;
@@ -37984,7 +39952,7 @@ PORTAILMENU.chargementFin(true);
 PT.join = null;
 const T = IR;
 IR = null;
-mjReprise('game', ileT, ileSos);
+mjReprise('ile', ileT, ileSos);
 if (T && T.n && (T.gold || T.sh))
 toast(
 'De retour sur ton île · +' +
@@ -37997,40 +39965,58 @@ T.sh +
 EL[T.el].hero
 );
 }
-function ileNet(now) {
-if (now - LN.tnT < 100) return;
-LN.tnT = now;
-const r = net.room;
-if (!r) return;
-let peers = [];
-try {
-peers = r.peers() || [];
-} catch (_) {}
-const me = peers.find(p => p.isMe && p.sameTab),
-L = [];
-for (const p of peers) {
-const pr = p.presence;
-if ((p.isMe && p.sameTab) || !pr || pr.st !== 'play' || !(+pr.tt > 0)) continue;
-let etat = null;
-try {
-const s = JSON.stringify(pr.dn);
-if (typeof s === 'string' && s.length <= dnMax()) etat = pr.dn;
-} catch (_) {}
-L.push({
-id: String(p.peer),
-nom: nmClean(pr.nm),
-heros: HEROS.includes(pr.el) ? pr.el : 'feu',
-rang: 1,
-depuis: +pr.tt,
-etat
+const ileNet = now => jeuNet('ile', now);
+function ilePartie() {
+const cp = campOf(),
+m = gameMode();
+if (cp) {
+const fait = (save.camp[cp.el] || 0) >= cp.l;
+return {
+titre: 'Campagne ' + campN(cp),
+sous: (fait ? 'déjà fini, à rejouer' : 'la suite de ta campagne') + (m === 'hard' ? ' · Difficile' : '')
+};
+}
+return { titre: 'Partie libre · ' + MODES[m], sous: MODED[m][0] };
+}
+jeuCode('ile', {
+go: ileGo,
+partie: ilePartie,
+pagePartie: ptPartieIle,
+ouvre: () => {
+ptIleDefaut();
+PT.onglet = campOf() ? 'camp' : 'libre';
+},
+aidePlus: d => {
+d.insertAdjacentHTML(
+'beforeend',
+`<div class="pm-cycle">${cycleHtml()}</div><button class="pm-lig" type="button" data-a="tuto"><span><b>Tutoriel guidé</b>3 min, le cœur ne peut pas tomber</span><i>›</i></button>`
+);
+d.querySelector('[data-a=tuto]').onclick = () => {
+ptTic();
+ileTuto();
+};
+},
+charge: x => {
+const tuto = !!(x && x.tuto),
+cp = tuto ? null : campOf();
+if (!cp) return { ligne: tuto ? 'Tutoriel guidé' : undefined };
+const b = Object.keys(BEATS).find(k => BEATS[k] === cp.el);
+return {
+astuce: `Astuce : ${ptArt[b]}${dot(b)} bat ${ptArt[cp.el]}${dot(cp.el)}. Ce niveau en est plein.${
+CAMPS[cp.el] ? ' Attaquant spécial : ' + KINDS[CAMPS[cp.el]].n + ' (' + CAMPD[CAMPS[cp.el]] + ').' : ''
+}`
+};
+},
+nouveau: () => ({
+n: pastCamp(),
+dispo: pastCampDispo(),
+pv: 'camp',
+annonce: 'Nouveau niveau de campagne à L’Île des Cinq'
+}),
+net: ileNet,
+pause: '__ilePause',
+dev: () => save.devOk === true && save.dev === true
 });
-}
-try {
-IleDesCinq.pairs(L, { id: me ? String(me.peer) : '', nom: LN.nm, depuis: LN.tt || 0 });
-} catch (e) {
-console.error(e);
-}
-}
 var PAY = null;
 function payMark() {
 if (PAY) PAY.dirty = Math.max(PAY.dirty, 0.25);
@@ -38262,7 +40248,7 @@ r = Math.hypot(x, z),
 S = by[kn + v];
 if (!S || r > RI - (kn === 'roc' && v === 2 ? 12 : 7)) continue;
 const big = kn === 'roc' ? [1.8, 3.2, 4.2][v] : kn === 'arbre' ? 1.6 : 0.6;
-if (LGAMES.some(G => Math.hypot(G.x - x, G.z - z) < PADR + 2.5 + big)) continue;
+if (citProche(x, z, 2.5 + big)) continue;
 const h = hAt(x, z);
 if (h < -0.3) continue;
 const sl = Math.max(Math.abs(hAt(x + 2, z) - hAt(x - 2, z)), Math.abs(hAt(x, z + 2) - hAt(x, z - 2))) / 4;
@@ -38600,7 +40586,7 @@ bx = x - d[0] * 4,
 bz = z - d[1] * 4;
 if (Math.hypot(x, z) > RI - 14) continue;
 if (payNearRoad(x, z, 7)) continue;
-if (LGAMES.some(G => Math.hypot(G.x - x, G.z - z) < PADR + 12)) continue;
+if (citProche(x, z, 6)) continue;
 if (save.vil.some(B => Math.hypot(B.x - bx, B.z - bz) < (rOf(B) > 1.5 ? rOf(B) * 1.25 + 6 : 3.5))) continue;
 const sl = (hAt(x - d[0] * 5, z - d[1] * 5) - hAt(x + d[0] * 5, z + d[1] * 5)) / 10;
 if (sl < 0.12) continue;
@@ -38689,6 +40675,7 @@ if (CAT[B.t].pass) continue;
 if (Math.hypot(x - B.x, z - B.z) < Math.max(0.5, rOf(B) * (B.t === 'hall' ? 1 : 0.8)) + 1) return false;
 }
 for (const o of LOBS) if (Math.hypot(x - o[0], z - o[1]) < o[2] + 1) return false;
+if (citProche(x, z, -4)) return false;
 for (const o of PAY.obs) if (Math.hypot(x - o[0], z - o[1]) < o[2] + 1) return false;
 return true;
 };
@@ -39047,6 +41034,16 @@ nx = o[0] + (ex / e) * br;
 nz = o[1] + (ez / e) * br;
 }
 }
+{
+const ex = nx - CIT.x,
+ez = nz - CIT.z,
+e = Math.hypot(ex, ez),
+br = CIT.P.Rout + 1.5;
+if (e < br && e > 1e-3) {
+nx = CIT.x + (ex / e) * br;
+nz = CIT.z + (ez / e) * br;
+}
+}
 const r = Math.hypot(nx, nz);
 if (r > RI - 3.5) {
 nx *= (RI - 3.5) / r;
@@ -39361,16 +41358,14 @@ aspect = w / h;
 let last = performance.now();
 function frame(now) {
 requestAnimationFrame(frame);
-if (DernierToit.ouvert) {
+const jo = jeuOuvert();
+if (jo) {
+const c = jeuC(jo),
+pv = c.pause || '__jeuPause';
 last = now;
-window.__dtPause = (window.__dtPause || 0) + 1;
-toitNet(now);
-return;
-}
-if (IleDesCinq.ouvert) {
-last = now;
-window.__ilePause = (window.__ilePause || 0) + 1;
-ileNet(now);
+window[pv] = (window[pv] || 0) + 1;
+if (c.net) c.net(now);
+else jeuNet(jo, now);
 return;
 }
 const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));

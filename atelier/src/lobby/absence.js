@@ -59,8 +59,7 @@ const absLibre = () =>
   LB.on &&
   !lobOv() &&
   document.visibilityState !== 'hidden' &&
-  !(typeof IleDesCinq === 'object' && IleDesCinq.ouvert) &&
-  !(typeof DernierToit === 'object' && DernierToit.ouvert) &&
+  !jeuOuvert() &&
   !(typeof VITRINE === 'object' && VITRINE && VITRINE.ouverte) &&
   !PORTAILMENU.charge();
 // ---------- les mots : bâtiments, temps, phrases

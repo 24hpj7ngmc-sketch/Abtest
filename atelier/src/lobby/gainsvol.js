@@ -21,8 +21,8 @@ gvC.id = 'volC';
 ath.racine.appendChild(gvC);
 // le jeu ouvert se voit à ses drapeaux (la boucle du lobby ne tourne pas pendant une partie : c'est le retour qui compte)
 setInterval(() => {
-  if (typeof IleDesCinq === 'object' && IleDesCinq.ouvert) GV.jeu = 'ile';
-  else if (typeof DernierToit === 'object' && DernierToit.ouvert) GV.jeu = 'toit';
+  const j = jeuOuvert();
+  if (j) GV.jeu = j;
 }, 100);
 // un autre héros : ses éclats sautent à la bonne valeur, sans animation
 function gvHeros() {
@@ -137,8 +137,7 @@ function gvVole(now) {
 function gvRetour() {
   if (!GV.jeu) return;
   if (lobOv() || PORTAILMENU.charge()) return;
-  if ((typeof IleDesCinq === 'object' && IleDesCinq.ouvert) || (typeof DernierToit === 'object' && DernierToit.ouvert))
-    return;
+  if (jeuOuvert()) return;
   const G = LGAMES.find(g => g.id === GV.jeu);
   GV.jeu = null;
   const or = save.gold - Math.round(GV.f.or) - GV.retenu.or,

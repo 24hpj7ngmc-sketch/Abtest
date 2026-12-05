@@ -1,5 +1,7 @@
 # Brancher un mini-jeu au lobby : le contrat commun
 
+> **Chantier « jeux » (déc. 2026)** : un mini-jeu se branche sur l'île par **une fiche**, `atelier/jeux/<id>.js` (nom, petite phrase, couleur, objet et fichier collé, modes, unité de partie, stats de fin, barème, rejouer, boutons, règles du « ? », défis de la Taverne). L'île lit la fiche pour le portail sur la place des portails, le menu, le chargement, la paie, l'écran de fin, la Taverne, la grande carte, les pastilles et le multi. Mode d'emploi : `atelier/commun/SQUELETTE.md` (« Ajouter un mini-jeu à l'île ») ; champs : `atelier/docs/JEUX-CONTRAT.md` §1 ; preuve : `tests/runjeux.js`. Plus besoin d'écrire le panneau ni la paie à la main, sauf règles propres (`jeuCode`).
+>
 > **Squelette (1er déc. 2026)** : écran de fin, paie, pont vers le lobby, outils de test : voir d'abord `atelier/commun/SQUELETTE.md` (ce qu'un nouveau mini-jeu recopie, branche et écrit lui-même) et `atelier/docs/CONTRAT-SQUELETTE.md`.
 
 Écrit le 23 novembre 2026 par la conversation du lobby (Abtest. V10.8), mis à jour le soir même (V11.0 : L'Île des Cinq a sa propre conversation et suit ce contrat ; son `LOBBY.md` est un second modèle, pour un jeu qui ne garde aucune sauvegarde). À lire par toute conversation qui fabrique un mini-jeu du projet Jv.
@@ -85,7 +87,7 @@ Le jeu, dans son cadre, ne voit pas le réseau : **le lobby fait le facteur** en
 - Chaque téléphone envoie son propre `fin`.
 
 ## Ce que le lobby fait pour chaque jeu branché
-Un portail sur l'île et son panneau (arme, héros, rang, ce qu'on emporte, record), l'ouverture du jeu, la paie et l'écran de retour, les défis de la taverne, le record dans le renom, le bouton « X est en partie · Rejoindre » pour le groupe, la ligne du joueur dans la liste du salon.
+Tout cela vient maintenant de sa fiche (`atelier/jeux/<id>.js`) : un portail sur la place des portails et son menu (arme, héros, rang, ce qu'on emporte, record), l'ouverture du jeu, la paie et l'écran de retour, les défis de la taverne, le record dans le renom, le bouton « X est en partie · Rejoindre » pour le groupe, la ligne du joueur dans la liste du salon.
 
 ## Portail : arsenal et reprise
 Le menu du portail (`atelier/commun/portail-menu.js`, `PORTAILMENU` ; son contenu : `src/lobby/portail.js`) remplace l'ancien panneau : accueil de quatre lignes (Héros, Armes, Partie, Bonus), une page par ligne, JOUER, « ? » et ✕. Ce qui change pour un mini-jeu :

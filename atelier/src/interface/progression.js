@@ -204,9 +204,24 @@ try {
       camp: r.camp,
       toit: r.toit,
       // V16.7 : les 3 armes de départ de chaque jeu { ile: [...], toit: [...] } ; la lecture prudente (armes du jeu, possédées, sans doublon, 3 au plus) est faite par arsOf (lobby/portail.js)
+      // toutes les clés : un jeu de plus a la sienne (ids de fiche : lettres et chiffres, 12 au plus) ; L'Île et Dernier Toit y sont toujours
       ars:
         r.ars && typeof r.ars === 'object' && !Array.isArray(r.ars)
-          ? { ile: arsLu(r.ars.ile), toit: arsLu(r.ars.toit) }
+          ? Object.keys(r.ars).reduce((o, k) => (/^[a-z][a-z0-9]{1,11}$/.test(k) ? ((o[k] = arsLu(r.ars[k])), o) : o), {
+              ile: arsLu(r.ars.ile),
+              toit: arsLu(r.ars.toit)
+            })
+          : undefined,
+      // le mode choisi de chaque jeu sans page Partie propre { id de jeu : id de mode } (lobby/jeux.js) ; seulement des mots courts
+      jm:
+        r.jm && typeof r.jm === 'object' && !Array.isArray(r.jm)
+          ? Object.keys(r.jm).reduce(
+              (o, k) =>
+                /^[a-z][a-z0-9]{1,11}$/.test(k) && typeof r.jm[k] === 'string' && /^[a-z][a-z0-9]{1,11}$/.test(r.jm[k])
+                  ? ((o[k] = r.jm[k]), o)
+                  : o,
+              {}
+            )
           : undefined,
       guide: r.guide,
       wel: r.wel,
@@ -226,6 +241,8 @@ try {
       crews: Array.isArray(r.crews) ? r.crews : [],
       monCrew: typeof r.monCrew === 'string' ? r.monCrew : '',
       monSync: typeof r.monSync === 'string' ? r.monSync : '',
+      // place : la place des portails { x, z, r } (centre et sens, comme un bâtiment), lue prudemment par lobby/portails.js (placeLue) ; absente dans une vieille sauvegarde : elle est posée à l'ancienne place
+      place: r.place && typeof r.place === 'object' && !Array.isArray(r.place) ? r.place : undefined,
       // (pastilles, V17.0) pv : ce que le joueur a déjà vu (améliorable, nouveautés), lu prudemment par lobby/pastilles.js (pastLire) ;
       // past : le réglage « Pastilles : oui / non » de la page Paramètres de la carte (absent = oui), gardé comme le son et la caméra
       pv: r.pv && typeof r.pv === 'object' && !Array.isArray(r.pv) ? r.pv : undefined,

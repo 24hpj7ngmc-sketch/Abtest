@@ -187,6 +187,8 @@ for (const k in CAT) {
   C.ms = (Array.isArray(C.m) ? C.m : [C.m]).filter(m => MODELS[m]);
   if (!C.ms.length) delete CAT[k];
 }
+// la place des portails : pas un bâtiment (elle n'est pas dans save.vil : elle vit dans save.place, voir lobby/portails.js), seulement un cran de plus du Marteau pour la déplacer d'un bloc avec ses portails
+CAT.place = { k: 'place', n: 'Place des portails', ms: [], r: PADR, place: 1 };
 const CATK = Object.keys(CAT),
   VMAX = 140,
   HVK = ['mine', 'musee', 'hall', 'marchand', 'armes', 'taverne']; // HVK : les bâtiments qui peuvent avoir quelque chose pour le joueur (voir « LES RÉCOLTES »)
@@ -1255,6 +1257,7 @@ function vilGround() {
           yb: B.y + q[5]
         });
   }
+  LWALK.push(...citWalk()); // le chemin de ronde de la Citadelle et ses escaliers
   payMark();
 }
 // hauteur où l'on marche : le sol, ou une plateforme / une passerelle si l'on peut y monter d'un pas
@@ -1262,7 +1265,10 @@ function walkAt(x, z, y) {
   let g = hAt(x, z);
   for (const W of LWALK) {
     let h = -1e9;
-    if (W.R) {
+    if (W.ring) {
+      const d = Math.hypot(x - W.x, z - W.z);
+      if (d >= W.r0 && d <= W.r1) h = W.y; // le chemin de ronde de la Citadelle des portails
+    } else if (W.R) {
       if (Math.hypot(x - W.x, z - W.z) < W.R) h = W.y;
     } else if (W.q) {
       const dx = x - W.q[0],
@@ -1358,6 +1364,7 @@ for (const t of ['armes', 'musee', 'maison', 'taverne', 'marchand', 'mine', 'ele
 }
 for (const B of save.vil) vilAdd(B);
 VILOK = true;
+citInit(); // la Citadelle des portails : son niveau, et une porte libre si besoin (lobby/citadelle.js)
 terraPlan();
 terrDraw();
 for (const B of save.vil) {
@@ -1373,7 +1380,7 @@ function vilWhy(k, x, z, libre, sauf) {
     r = Math.hypot(x, z);
   if (!libre && C.lv && !save.dev && C.lv > (save.evo || 1)) return 'Évolution ' + C.lv + ' requise';
   if (r > RI - 4 - C.r * 0.6) return 'Trop près du bord';
-  if (LGAMES.some(G => Math.hypot(G.x - x, G.z - z) < PADR - 1 + C.r)) return 'Trop près des portails';
+  if (citProche(x, z, C.r)) return 'Trop près de la Citadelle des portails';
   if (hAt(x, z) < -0.6 && C.r > 0.5) return "Dans l'eau";
   for (const B of save.vil) {
     if (B === sauf) continue;
@@ -1405,6 +1412,7 @@ function hallAv(H) {
   H.glow.material = glowM(col, 0.5);
 }
 function vilPlace(k, x, z, ry) {
+  if (k === 'place') return placeBouger(x, z, ry);
   if (vilWhy(k, x, z)) return false;
   const C = CAT[k];
   if (C.c && !save.dev) lobPay(-C.c, CAT[k].n);
@@ -1459,16 +1467,19 @@ function vilDemo(keep) {
       P(k, p.x, p.z, -p.a);
     }
   // l'avenue des portails : lanternes, bannières, statues, colonnes, arche ; fontaine et astrolabe dans l'axe sud ; fleurs autour de la Grand-Place
+  // (citadelle) l'avenue s'arrête devant l'emprise de la Citadelle : elle est resserrée vers le Hall (k) pour que tout tienne
+  const k = Math.min(1, (CIT.z + CIT.P.emprise + 5.5 + 17) / -16.5),
+    av = z => -17 + (z + 17) * k;
   for (const sd of [1, -1]) {
-    for (const z of [-17, -23, -29]) P('lanterne', sd * 3.6, z, sd * 1.57);
-    P('banniere', sd * 4.4, -32);
-    P('statue', sd * 7, -15.5, Math.PI);
-    P('colonne', sd * 5.2, -33.5);
-    P('fleurs', sd * 5, -20, sd);
-    P('fleurs', sd * 5, -26, sd * 2);
-    P('buisson', sd * 6.2, -23, sd);
+    for (const z of [-17, -23, -29]) P('lanterne', sd * 3.6, av(z), sd * 1.57);
+    P('banniere', sd * 4.4, av(-32));
+    P('statue', sd * 7, av(-15.5), Math.PI);
+    P('colonne', sd * 5.2, av(-33.5));
+    P('fleurs', sd * 5, av(-20), sd);
+    P('fleurs', sd * 5, av(-26), sd * 2);
+    P('buisson', sd * 6.2, av(-23), sd);
   }
-  P('arche', 0, -31.5);
+  P('arche', 0, av(-31.5));
   P('fontaine', -15.5, 9.5);
   P('astre', 15.5, 9.5);
   for (let i = 0; i < 6; i++) {

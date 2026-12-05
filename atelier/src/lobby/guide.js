@@ -21,6 +21,18 @@ const gFree = (x, z) =>
   },
   gB = k => save.vil.find(B => B.t === k),
   gDoor = (B, side) => gSpot(B.x, B.z, B.r + (side || 0.55), rOf(B) + 2.6);
+// (citadelle) où le Guide attend aux portails : dans la cour, devant les portails du fond (entre eux et la tour)
+function guideCour() {
+  const p = citMonde(0, -(CIT.P.Rc - 3.5));
+  return [p[0], p[1]];
+}
+// les portails de la cour, de gauche à droite vus de la porte (le plan met le premier jeu à droite : l'ordre est celui qu'on voit)
+function guideCotes() {
+  return LGAMES.filter(G => !G.etage)
+    .map(G => [citLocal(G.x, G.z)[0], G])
+    .sort((a, b) => a[0] - b[0])
+    .map(q => q[1]);
+}
 function guideHome() {
   const H = gB('maison');
   return H ? gSpot(H.x, H.z, H.r + 0.42, rOf(H) + 5.4) : gSpot(0, -19, 2.6, 4);
@@ -127,22 +139,20 @@ const GSTEPS = [
     ok: () => LB.tool === 'main'
   },
   {
-    at: () => {
-      const G = LGAMES[0],
-        H = LGAMES[1];
-      return [(G.x + H.x) / 2, (G.z + H.z) / 2 + 7];
-    },
+    at: guideCour,
     t: () =>
-      "Au nord, les portails : c'est là que tout se gagne. L'Île des Cinq à gauche, Dernier Toit à droite. Va devant l'un des deux.",
-    ok: () => LGAMES.some(G => Math.hypot(LB.x - G.x, LB.z - G.z) < 9.5)
+      "Au nord, les portails : c'est là que tout se gagne. " +
+      guideCotes()
+        .map((G, i, L) => G.t + (i === 0 ? ' à gauche' : i === L.length - 1 ? ' à droite' : ' au milieu'))
+        .join(', ') +
+      '. Va devant ' +
+      (LGAMES.length === 2 ? "l'un des deux" : "l'un d'eux") +
+      '.',
+    ok: () => LGAMES.some(G => Math.abs(LB.y - G.y) < 3 && Math.hypot(LB.x - G.x, LB.z - G.z) < 9.5)
   },
   {
     btn: 'Terminer',
-    at: () => {
-      const G = LGAMES[0],
-        H = LGAMES[1];
-      return [(G.x + H.x) / 2, (G.z + H.z) / 2 + 7];
-    },
+    at: guideCour,
     t: () =>
       "Chaque partie rapporte de l'or, pour le village et les armes, et des éclats, pour ton héros. Voici " +
       GUIDEG +
@@ -388,14 +398,7 @@ function guideTopics() {
     [
       'Portails',
       [
-        [
-          "L'Île des Cinq",
-          "Défends le cœur de l'île, vague après vague. Partie libre (Normal, Difficile) ou campagne : cinq types, quatre niveaux chacun."
-        ],
-        [
-          'Dernier Toit',
-          "Tiens dix jours sur ton immeuble sans laisser les zombies s'échapper. Si tu tombes, tu te relèves : seule la ville peut tomber. Quatre niveaux : être secouru ouvre le suivant."
-        ],
+        ...JEUX.map(J => [J.nom, J.guide]),
         [
           'À plusieurs',
           (net.ext

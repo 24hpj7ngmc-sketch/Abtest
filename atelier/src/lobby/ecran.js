@@ -55,7 +55,7 @@ function lobBoutons() {
 function lobGrp() {
   lGuard = performance.now() + 450;
   if (LB.on && !lobOv()) {
-    const jeu = LN.grp === 'toit' ? 'toit' : 'ile';
+    const jeu = jeuF(LN.grp) ? LN.grp : jeuPremier;
     portailOpen(jeu, '', {
       jeu,
       hote: LN.grpH || { nm: 'un joueur', pa: '' },

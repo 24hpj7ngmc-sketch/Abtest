@@ -10,7 +10,7 @@ import re,sys,os,subprocess
 # V13.2 : roc, sylve, volt, ondine, zephyr = les cinq autres héros (MODELS['hero.roc'] …), communs aux trois jeux ; hero.avatar aiguille vers les six modèles par identité
 # V12.8 : braise.js = Braise, le Mage de feu (MODELS['hero.braise']), fichier commun aux trois jeux ; hero.avatar (mains.js) le rend quand el = 'feu'
 # V12.7 : armes.js = copie de jeux/dt/gfx/models/mains.js (les armes en main vm.*) ; il passe AVANT mains.js pour que le hero.avatar du lobby l'emporte sur le sien
-ORDER=['shared.js','nature.js','monde.js','armes.js','braise.js','roc.js','sylve.js','volt.js','ondine.js','zephyr.js','mains.js','lobby.js','cathedrale.js','arsenal.js','musee.js','maison.js','taverne.js','marchand.js','mine.js','sanctuaire.js','mairie.js','elements.js','pay_a.js','pnj.js','dragon.js']   # V11.1 : les modèles de l'ancienne partie intégrée (ennemis, boss, défenses, navire) sont retirés ; ils vivent dans l'atelier de L'Île des Cinq
+ORDER=['shared.js','nature.js','monde.js','citadelle-plan.js','citadelle.js','armes.js','braise.js','roc.js','sylve.js','volt.js','ondine.js','zephyr.js','mains.js','lobby.js','cathedrale.js','arsenal.js','musee.js','maison.js','taverne.js','marchand.js','mine.js','sanctuaire.js','mairie.js','elements.js','pay_a.js','pnj.js','dragon.js']   # V11.1 : les modèles de l'ancienne partie intégrée (ennemis, boss, défenses, navire) sont retirés ; ils vivent dans l'atelier de L'Île des Cinq
 def strip(js):   # retire les lignes de commentaire entières (les commentaires en fin de ligne restent)
     return '\n'.join(l for l in js.split('\n') if not l.strip().startswith('//'))
 kit=open('gfx/kit.js').read().replace("if(typeof module!=='undefined')module.exports=K;","")
@@ -107,15 +107,24 @@ def squeeze(js):
     code(False);return ''.join(out)
 a0=h.index('<script>\n')+9;b0=h.rindex('</script>');raw=len(h)
 h=h[:a0]+squeeze(h[a0:b0])+h[b0:]
-# V10.1 : Dernier Toit, collé tel quel dans son propre <script> (une seule variable globale : DernierToit), avant le script du jeu. Nouvelle version de Dernier Toit = remplacer dt/dt-pour-lobby.js.
-dt=open('dt/dt-pour-lobby.js').read()
-assert '</script' not in dt.lower(),'dt-pour-lobby.js contient une balise de fin de script'
-h=h[:a0-9]+'<script id="dt">\n'+dt.rstrip('\n')+'\n</script>\n'+h[a0-9:]
-# V11.0 : L'Île des Cinq, collée de la même façon (une seule variable globale : IleDesCinq). Nouvelle version du jeu = remplacer ile/ile-pour-lobby.js.
-ile=open('ile/ile-pour-lobby.js').read()
-assert '</script' not in ile.lower(),'ile-pour-lobby.js contient une balise de fin de script'
-a0=h.index('<script id="dt">')+9
-h=h[:a0-9]+'<script id="ile">\n'+ile.rstrip('\n')+'\n</script>\n'+h[a0-9:]
+# Chantier « jeux » : une fiche par mini-jeu (jeux/<id>.js, docs/JEUX-CONTRAT.md §1) : toutes les fiches sont collées (ordre alphabétique) dans leur propre <script>, puis, pour chaque fiche, le fichier de jeu qu'elle nomme (`fichier`), tel quel
+# dans son propre <script> (une seule variable globale : IleDesCinq, DernierToit…), avant le script du lobby. Nouvelle version d'un jeu = remplacer son fichier (ile/ile-pour-lobby.js, dt/dt-pour-lobby.js).
+# Ids des balises : `fiche-<id>` pour une fiche ; <id> du jeu pour son fichier, sauf Dernier Toit qui garde `dt` (les tests s'y tiennent : tests/shotjeux.js et outils/mk3d.py remplacent le bloc `ile`).
+fiches=[];jeux_coll=[]
+for f in sorted(os.listdir('jeux')) if os.path.isdir('jeux') else []:
+    if not f.endswith('.js'):continue
+    src=lire('jeux/'+f)
+    assert '</script' not in src.lower(),'jeux/'+f+' contient une balise de fin de script'
+    if subprocess.run(['node','--check','jeux/'+f],capture_output=True).returncode!=0:sys.exit('  ! jeux/'+f+' : erreur de syntaxe')
+    mid=re.search(r"^\s*id:\s*['\"]([a-z][a-z0-9]*)['\"]",src,re.M);mfi=re.search(r"^\s*fichier:\s*['\"]([^'\"]+)['\"]",src,re.M)
+    assert mid,'jeux/'+f+' : pas de champ id'
+    fiches.append('<script id="fiche-'+mid.group(1)+'">\n'+strip(src).strip()+'\n</script>\n')
+    if mfi:jeux_coll.append((mid.group(1),mfi.group(1)))
+for fid,fp in jeux_coll:
+    code=lire(fp)
+    assert '</script' not in code.lower(),fp+' contient une balise de fin de script'
+    fiches.append('<script id="'+('dt' if fid=='toit' else fid)+'">\n'+code.rstrip('\n')+'\n</script>\n')
+h=h[:a0-9]+''.join(fiches)+h[a0-9:]
 os.makedirs('construit',exist_ok=True)
 out=sys.argv[1] if len(sys.argv)>1 else 'construit/ile-des-cinq.html'
 open(out,'w').write(h)

@@ -289,7 +289,7 @@ function payCave() {
         bz = z - d[1] * 4;
       if (Math.hypot(x, z) > RI - 14) continue;
       if (payNearRoad(x, z, 7)) continue;
-      if (LGAMES.some(G => Math.hypot(G.x - x, G.z - z) < PADR + 12)) continue;
+      if (citProche(x, z, 6)) continue;
       if (save.vil.some(B => Math.hypot(B.x - bx, B.z - bz) < (rOf(B) > 1.5 ? rOf(B) * 1.25 + 6 : 3.5))) continue;
       const sl = (hAt(x - d[0] * 5, z - d[1] * 5) - hAt(x + d[0] * 5, z + d[1] * 5)) / 10;
       if (sl < 0.12) continue;

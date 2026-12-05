@@ -1,31 +1,73 @@
 // [lobby/taverne.js] La taverne et ses défis ; le panneau du renom ; dans la Taverne où l'on entre, le tableau des défis, le mur des records et les trophées (tavVue, tavTick).
 // ---- taverne : trois défis en cours, qui avancent à chaque partie. On vient y chercher la récompense ; un nouveau défi prend la place.
-// LES DÉFIS COMPTENT LES DEUX PORTAILS : kills, boss, waves, hard, obj se font sur l'île ; zomb, jours, secours sur le toit ; win et hero partout.
-const QT = {
-  kills: { n: [80, 150, 250], g: [80, 130, 200], t: n => 'Élimine ' + n + " ennemis sur l'île" },
-  boss: { n: [2, 4, 6], g: [90, 150, 220], t: n => 'Bats ' + n + " boss sur l'île" },
-  waves: { n: [12, 25, 40], g: [80, 130, 200], t: n => 'Repousse ' + n + " vagues sur l'île" },
-  win: {
-    n: [1, 2],
-    g: [120, 220],
-    t: n => (n > 1 ? 'Gagne ' + n + ' parties' : 'Gagne une partie') + ' (île ou toit)'
+// LES DÉFIS COMPTENT TOUS LES JEUX (chantier « jeux », docs/JEUX-CONTRAT.md §4) : trois sont communs (win, hero, tues) ; les autres sont propres à un jeu et viennent de sa fiche (`defis` : L'Île waves et hard, Dernier Toit jours et secours).
+// Les anciens défis kills, boss, obj (L'Île) et zomb (Dernier Toit) ne sont plus tirés, mais un défi en cours de ce type dans une sauvegarde est encore lu, compté et réclamé comme avant.
+const QMOTS = () => {
+    const m = JEUX.map(J => J.mot);
+    return ' (' + (m.length > 1 ? m.slice(0, -1).join(', ') + ' ou ' + m[m.length - 1] : m.join('')) + ')';
   },
-  hard: { n: [1], g: [200], t: () => "Gagne une partie en Difficile sur l'île" },
-  obj: { n: [2, 4], g: [100, 170], t: n => 'Réussis ' + n + " objectifs de vague sur l'île" },
-  hero: {
-    n: [1, 2],
-    g: [70, 120],
-    t: (n, el) => (n > 1 ? 'Termine ' + n + ' parties' : 'Termine une partie') + ' avec ' + EL[el].hero
-  },
-  zomb: { n: [400, 1200, 3000], g: [80, 130, 200], t: n => 'Abats ' + n + ' zombies sur le toit' },
-  jours: { n: [4, 8, 14], g: [80, 130, 200], t: n => 'Tiens ' + n + ' jours sur le toit' },
-  secours: { n: [1], g: [200], t: () => 'Sois secouru sur le toit' }
-};
+  QT = {
+    kills: {
+      n: [80, 150, 250],
+      g: [80, 130, 200],
+      t: n => 'Élimine ' + n + " ennemis sur l'île",
+      vieux: true,
+      compte: 'kills',
+      jeu: 'ile'
+    },
+    boss: {
+      n: [2, 4, 6],
+      g: [90, 150, 220],
+      t: n => 'Bats ' + n + " boss sur l'île",
+      vieux: true,
+      compte: 'boss',
+      jeu: 'ile'
+    },
+    win: {
+      n: [1, 2],
+      g: [120, 220],
+      t: n => (n > 1 ? 'Gagne ' + n + ' parties' : 'Gagne une partie') + QMOTS()
+    },
+    tues: { n: [150, 500, 1500], g: [80, 130, 200], t: n => 'Élimine ' + n + ' ennemis' + QMOTS() },
+    obj: {
+      n: [2, 4],
+      g: [100, 170],
+      t: n => 'Réussis ' + n + " objectifs de vague sur l'île",
+      vieux: true,
+      compte: 'obj',
+      jeu: 'ile'
+    },
+    hero: {
+      n: [1, 2],
+      g: [70, 120],
+      t: (n, el) => (n > 1 ? 'Termine ' + n + ' parties' : 'Termine une partie') + ' avec ' + EL[el].hero
+    },
+    zomb: {
+      n: [400, 1200, 3000],
+      g: [80, 130, 200],
+      t: n => 'Abats ' + n + ' zombies sur le toit',
+      vieux: true,
+      compte: 'kills',
+      jeu: 'toit'
+    }
+  };
+// les défis propres à chaque jeu (fiches) : { n, g, t, jeu, compte, si }
+for (const J of JEUX)
+  for (const d of J.defis)
+    if (!QT[d.cle])
+      QT[d.cle] = {
+        n: d.n,
+        g: d.g,
+        t: typeof d.texte === 'function' ? n => String(d.texte(n)) : () => d.texte,
+        jeu: J.id,
+        compte: d.compte,
+        si: d.si
+      };
 function qFill() {
   if (!hasB('taverne')) return;
   save.q = save.q.filter(q => q && QT[q.k]);
   while (save.q.length < 3) {
-    const ks = Object.keys(QT).filter(k => !save.q.some(q => q.k === k)),
+    const ks = Object.keys(QT).filter(k => !QT[k].vieux && !save.q.some(q => q.k === k)),
       k = ks[Math.floor(Math.random() * ks.length)],
       T = QT[k],
       i = Math.floor(Math.random() * T.n.length),
@@ -34,53 +76,36 @@ function qFill() {
     save.q.push(q);
   }
 }
-// o : ce qu'une partie finie apporte aux défis — { game:'ile'|'toit', kills, boss, units (niveau de vague sur l'île), days, win, hard, obj, fini (trois vagues ou trois jours tenus), el }
+// o : ce qu'une partie finie apporte aux défis : { game (l'id du jeu), kills, boss, units (niveau de vague sur l'île, jours sur le toit…), days, win, hard, obj, fini (trois vagues ou trois jours tenus), el }
 function qGame(o) {
   if (!hasB('taverne')) return;
   qFill();
-  const I = o.game === 'ile',
-    T = o.game === 'toit';
   for (const q of save.q) {
-    const d =
-      q.k === 'kills'
-        ? I
-          ? o.kills
-          : 0
-        : q.k === 'boss'
-          ? I
-            ? o.boss
+    const T = QT[q.k];
+    let d = 0;
+    if (q.k === 'win') d = o.win ? 1 : 0;
+    else if (q.k === 'tues') d = o.kills;
+    else if (q.k === 'hero') d = o.el === q.el && o.fini ? 1 : 0;
+    else if (T.jeu === o.game) {
+      // un défi d'un jeu ne compte que dans ce jeu ; les anciens comptent comme avant (kills, boss, obj sur l'île ; zomb sur le toit)
+      const c = T.compte;
+      d =
+        c === 'win'
+          ? o.win && (T.si !== 'hard' || o.hard)
+            ? 1
             : 0
-          : q.k === 'waves'
-            ? I
-              ? o.units
-              : 0
-            : q.k === 'win'
-              ? o.win
-                ? 1
-                : 0
-              : q.k === 'hard'
-                ? I && o.win && o.hard
-                  ? 1
-                  : 0
-                : q.k === 'obj'
-                  ? I
+          : c === 'units'
+            ? o.units
+            : c === 'days'
+              ? o.days
+              : c === 'kills'
+                ? o.kills
+                : c === 'boss'
+                  ? o.boss
+                  : c === 'obj'
                     ? o.obj
-                    : 0
-                  : q.k === 'zomb'
-                    ? T
-                      ? o.kills
-                      : 0
-                    : q.k === 'jours'
-                      ? T
-                        ? o.days
-                        : 0
-                      : q.k === 'secours'
-                        ? T && o.win
-                          ? 1
-                          : 0
-                        : o.el === q.el && o.fini
-                          ? 1
-                          : 0;
+                    : 0;
+    }
     q.p = Math.min(q.n, q.p + Math.round(d || 0));
   }
 }
