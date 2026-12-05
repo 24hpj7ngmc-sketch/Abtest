@@ -29089,8 +29089,8 @@ const logo = cree('span', 'alogo');
 logo.appendChild(ico('cube'));
 l1.appendChild(logo);
 l1.appendChild(cree('b', 'anom', 'Atelier'));
-// le numéro de version de l'Atelier (01-base.js), à gauche, juste après « Atelier » (Frédéric, 05/12)
-if (NUMERO_ATELIER) l1.appendChild(cree('span', 'aver', 'V' + NUMERO_ATELIER));
+// le numéro de version de l'Atelier (01-base.js), à gauche, juste après « Atelier », avec un point avant le dernier chiffre : 97 → « V9.7 » (Frédéric, 05/12)
+if (NUMERO_ATELIER) l1.appendChild(cree('span', 'aver', 'V' + Math.floor(NUMERO_ATELIER / 10) + '.' + (NUMERO_ATELIER % 10)));
 // le projet : une simple étiquette (un seul projet pour l'instant, pas de menu qui ne ferait rien)
 const pr = cree('span', 'aprojet', 'Abtest');
 pr.title = 'Projet';

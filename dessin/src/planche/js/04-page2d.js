@@ -2496,7 +2496,7 @@ function remplirHaut2() {
   logo.appendChild(ico('cube'));
   l1.appendChild(logo);
   l1.appendChild(cree('b', 'anom', 'Atelier'));
-  if (NUMERO_ATELIER) l1.appendChild(cree('span', 'aver', 'V' + NUMERO_ATELIER));
+  if (NUMERO_ATELIER) l1.appendChild(cree('span', 'aver', 'V' + Math.floor(NUMERO_ATELIER / 10) + '.' + (NUMERO_ATELIER % 10)));
   const pr = cree('span', 'aprojet', 'Abtest');
   pr.title = 'Projet';
   l1.appendChild(pr);

@@ -4,7 +4,7 @@ Une entrée par livraison, la plus récente en haut. Écrite par le Claude du de
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
 ## 2026-12-05 — Le numéro de version dans l'en-tête (le Claude de Frédéric)
-- **Pour le dessinateur** : en haut à gauche, juste après « Atelier », l'Atelier affiche son numéro de version : **« Atelier V96 »** (d'abord à côté de « Abtest », déplacé à gauche à la demande de Frédéric). Il est dans les pages 3D et 2D. Chaque publication de l'Atelier a un numéro de plus que la précédente. Tu vois ainsi si ton téléphone a la dernière version : sinon, tire vers le bas pour actualiser.
+- **Pour le dessinateur** : en haut à gauche, juste après « Atelier », l'Atelier affiche son numéro de version : **« Atelier V9.7 »** (le numéro 97 avec un point : puis V9.8, V9.9, V10.0… ; d'abord « V96 » à côté de « Abtest », puis à gauche et au format 9.7 à la demande de Frédéric). Il est dans les pages 3D et 2D. Chaque publication de l'Atelier a un numéro de plus que la précédente. Tu vois ainsi si ton téléphone a la dernière version : sinon, tire vers le bas pour actualiser.
 - Demandé par Frédéric le 05/12.
 - **Pour ton Claude** : rien à faire, `fabriquer.py` le calcule tout seul (LISEZMOI § 9, « Le numéro de version »).
 - **Code** :

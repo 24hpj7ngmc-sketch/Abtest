@@ -466,7 +466,8 @@ def numero():
     # même numéro. Chaque publication de l'Atelier a donc le sien, un de plus que la précédente. 0 (rien d'affiché) sans historique git.
     spec = ['--', 'dessin'] + [':(exclude)dessin/' + f for f in ('index.html', 'toit.html', 'ile.html', 'planche.html', 'lots')]
     try:
-        n = int(git('rev-list', '--count', 'HEAD', *spec).strip())
+        # moins un : la publication du 05/12 qui a mis le format « 9.7 » est la 9.7 (demandé par Frédéric)
+        n = int(git('rev-list', '--count', 'HEAD', *spec).strip()) - 1
         if git('status', '--porcelain', *spec).strip():
             n += 1
         return n
