@@ -93,8 +93,8 @@ function lobSpawn(from) {
   } else {
     const H = save.vil.find(B => B.t === 'maison');
     if (H) {
-      LB.x = H.x + Math.sin(H.r) * 6.2;
-      LB.z = H.z + Math.cos(H.r) * 6.2;
+      LB.x = H.x + Math.sin(H.r) * (rOf(H) + 3); // (géants) devant le bâtiment, hors de son emprise
+      LB.z = H.z + Math.cos(H.r) * (rOf(H) + 3);
       LB.yaw = H.r + Math.PI;
     } else {
       LB.x = 0;
@@ -112,6 +112,7 @@ function lobbyEnter(from) {
     if (save.vil.length && !window.__nodemo) {
       save.demo = 1;
       vilMigrate();
+      save.geants = 1; // (géants) réinstallé sur le plan
       setTimeout(() => {
         toast('Nouvelle île, dix fois plus grande : ton village est réinstallé sur le nouveau plan');
         toastT = 7;
@@ -121,7 +122,8 @@ function lobbyEnter(from) {
   if (!save.demo) {
     save.demo = 1;
     if (!save.vil.length && !window.__nodemo) {
-      vilDemo(null, true); // (ressources) île neuve : le Hall, une Carrière, l'Atelier, la Mairie et le Sanctuaire (plus le village d'exemple)
+      vilDemo(null, true); // (ressources) île neuve : le Hall, une Carrière, l'Atelier, la Mairie et le Sanctuaire (plus le village d'exemple), sur le plan (géants)
+      save.geants = 1; // une île neuve est déjà sur le plan
       save.atel = 1;
       save.ve = save.ve2 = 1; // pas de Hall des éléments offert à une île neuve : on le bâtit à l'Atelier
     } else persist();
@@ -130,10 +132,10 @@ function lobbyEnter(from) {
   if (!save.ve) {
     save.ve = 1;
     if (save.vil.length && CAT.elem && !hasB('elem') && !window.__nodemo) {
-      const p = PLOTS[TPLOT.elem],
+      const p = planCherche('elem'), // (géants) la place du plan, ou la première libre autour du Hall
         d0 = save.dev;
       save.dev = true;
-      const ok = !vilWhy('elem', p.x, p.z) && vilPlace('elem', p.x, p.z, -p.a);
+      const ok = !!p && !!vilPlace('elem', p[0], p[1], p[2]);
       save.dev = d0;
       setTimeout(() => {
         toast(
@@ -156,6 +158,15 @@ function lobbyEnter(from) {
       vilRe(E);
     }
     persist();
+  }
+  // (géants) une île d'avant : une seule fois, ses bâtiments s'écartent autour du Hall (niveaux et chantiers gardés), les décors gênants rentrent dans l'inventaire
+  if (!save.geants && !window.__nodemo) {
+    const m = vilGeants();
+    if (m)
+      setTimeout(() => {
+        toast(m);
+        toastT = 8;
+      }, 1300);
   }
   sanctInstall(); // (absence) le Sanctuaire, posé tout seul dans une île d'avant (une seule fois)
   if (typeof atelierInstall === 'function') atelierInstall(); // (ressources) l'Atelier des bâtisseurs, posé tout seul dans une île d'avant (une seule fois : lobby/atelier.js)

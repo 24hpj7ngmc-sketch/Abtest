@@ -75,6 +75,11 @@ function chanFin(B) {
     if (CREW.on && B.o) crewMaisonMaj(B);
   }
   if (typeof ilCheck === 'function' && B.t === 'hall') ilCheck();
+  // (géants) un bâtiment agrandi qui touche un voisin : le voisin le plus loin du Hall recule juste ce qu'il faut ; un décor sous lui rentre dans l'inventaire
+  else if (typeof vilEcarte === 'function' && B.t !== 'hall' && !B.o) {
+    const r = vilEcarte(save.evo || 1, save.evo || 1, { ancre: B });
+    if (r.n) vilMsgInv(r.n);
+  }
   if (!VISIT.on) {
     const f = (save.chf = Array.isArray(save.chf) ? save.chf : []);
     if (!B.o) f.push({ k: B.t, l: B.l, n: neuf ? 1 : 0, t: Date.now() });

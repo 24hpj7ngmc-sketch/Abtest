@@ -158,21 +158,27 @@ const SHOT = !!process.env.SHOT;
     s.gold = 5000;
     s.az = 100;
     s.mb = 200;
-    const spot = [];
-    for (let a = 0; a < 6.28 && !spot.length; a += 0.3)
-      for (let r = 30; r < 70 && !spot.length; r += 4)
-        if (!g.vilWhy('maison', Math.sin(a) * r, Math.cos(a) * r)) spot.push(Math.sin(a) * r, Math.cos(a) * r);
+    // (géants) la vue du ciel s'ouvre sur la place conseillée du plan (planSpot) : on la garde, comme un joueur qui n'y touche pas
+    const spot = g.planSpot('maison').slice(0, 2);
     g.atelBatir('maison');
-    const on = g.CIEL.on;
-    g.CIEL.x = spot[0];
-    g.CIEL.z = spot[1];
+    const on = g.CIEL.on,
+      ouvre = Math.hypot(g.CIEL.x - spot[0], g.CIEL.z - spot[1]) < 0.01; // (géants) la vue s'est ouverte sur la place conseillée
     g.CIEL.k = 1;
     g.cielOk();
-    return { on, spot, or: s.gold, az: s.az, mb: s.mb, maison: s.vil.some(B => B.t === 'maison'), ciel: g.CIEL.on };
+    return {
+      on,
+      ouvre,
+      spot,
+      or: s.gold,
+      az: s.az,
+      mb: s.mb,
+      maison: s.vil.some(B => B.t === 'maison'),
+      ciel: g.CIEL.on
+    };
   });
   ok(
     'bâtir : la vue du ciel s’ouvre, ✓ paie les trois prix et pose, la vue se ferme',
-    t5.on && t5.or === 4850 && t5.az === 80 && t5.mb === 150 && t5.maison && !t5.ciel,
+    t5.on && t5.ouvre && t5.or === 4850 && t5.az === 80 && t5.mb === 150 && t5.maison && !t5.ciel,
     t5
   );
   // pas assez : rien n'est pris

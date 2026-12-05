@@ -23,6 +23,7 @@ Choix de Frédéric (2/12/2026, « un seul mot pour chaque chose, un petit lexiq
 | **Bâtisseur** | Le villageois qui bâtit et améliore ; un chantier par bâtisseur | (nouveau mot) |
 | **Carrier** | Le villageois qui taille le nuage d'une Carrière | (nouveau mot ; le mineur reste celui de la Mine) |
 | **Chantier** | Un bâtiment qui se bâtit ou s'améliore, avec son chrono (« en chantier », « Chantiers › ») | (nouveau mot) |
+| **Inventaire** | Là où rentrent les décors quand le village s'écarte, dans l'Atelier des bâtisseurs ; on les repose gratuitement (« 4 décors sont rentrés dans l'inventaire », géants 6/12) | (nouveau mot) |
 | **Effet** | Ce qu'on ramasse au sol pendant une partie et qu'on cumule jusqu'à la fin (« Choisis un effet », « Tes effets · 19 pris », « effets pris ») : `commun/effets.js` | « power-up », « perk », « bonus » au sol (la page « Bonus › » du portail, ce qu'on emporte depuis l'île, garde son nom) |
 
 **Gardés tels quels** : **Niveau** (héros, armes, bâtiments, campagne ; plus aucun « Rang » visible), **Évolution** (le niveau de l'île, celui du Hall), **Renom** (le score), **Éclats**, **Caisse** (du crew), **Portail**, **Partie**, **Vague** (L'Île des Cinq), **Jour** (Dernier Toit), **Hall des héros**, **Hall des éléments**.

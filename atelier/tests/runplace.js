@@ -127,8 +127,8 @@ const fs = require('fs');
     const g = __g();
     g.save.dev = true;
     const a = g.vilPlace('hall', 0, 0, Math.PI),
-      b = g.vilPlace('maison', 20, 20, 0),
-      c = g.vilPlace('fontaine', -22, 8, 0);
+      b = g.vilPlace('maison', 95, 25, 0), // (géants) des bâtiments plus grands : des places plus loin du Hall
+      c = g.vilPlace('fontaine', -50, 40, 0);
     g.save.dev = false;
     return [a, b, c, g.save.vil.length];
   });

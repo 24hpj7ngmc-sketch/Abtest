@@ -179,13 +179,10 @@ function metInstall() {
   m.p = 1;
   const poser = k => {
     if (hasB(k) || !CAT[k]) return 0;
-    const ps = [TPLOT[k]].concat(
-        PLOTS.map((_, i) => i).filter(i => i >= 6 && i !== TPLOT[k] && !Object.values(TPLOT).includes(i))
-      ),
-      i = ps.find(i => PLOTS[i] && !vilWhy(k, PLOTS[i].x, PLOTS[i].z));
-    if (i === undefined) return -1;
+    const q = planCherche(k); // (géants) la place du plan, ou la première libre autour du Hall
+    if (!q) return -1;
     lQuiet = true;
-    vilPlace(k, PLOTS[i].x, PLOTS[i].z, -PLOTS[i].a);
+    vilPlace(k, q[0], q[1], q[2]);
     lQuiet = false;
     return 1;
   };

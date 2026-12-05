@@ -87,9 +87,12 @@ const lobIsle = () => (VISIT.on ? VISIT.peer : crewSalonOn() ? 'crew:' + CREW.co
 // la place des portails dans l'île en paquet : une entrée ['place', x, z, r, 1, ''] (une version d'avant l'ignore), absente tant que la place est à sa place d'origine
 const placePack = () => (placeOrigine(PLACE) ? [] : [['place', PLACE.x, PLACE.z, PLACE.r, 1, '']]);
 // place : la place de l'île affichée (rien : la place d'origine) ; chez soi, c'est save.place
-function islApply(vil, terr, evo, place) {
+function islApply(vil, terr, evo, place, inv) {
   PLACE = placeLue(place) || Object.assign({}, PLACE0);
   if (!VISIT.on) save.place = PLACE;
+  if (VISIT.on)
+    INVV = inv || {}; // (géants) l'inventaire de l'île visitée (crew) ; chez soi, celui d'un paquet reçu (chef qui applique le travail d'un adjoint)
+  else if (inv) save.inv = inv;
   for (const g of vilV.values()) lob.remove(g);
   vilV.clear();
   hallV = museeV = null;
@@ -129,8 +132,13 @@ function islApply(vil, terr, evo, place) {
 // prix : sur une île de crew, un bâtiment payant garde son prix (ce que rend le rangement)
 function islParse(isl, prix) {
   const v = [];
-  let place = null;
-  for (const q of (Array.isArray(isl.v) ? isl.v : []).slice(0, VMAX + 1)) {
+  let place = null,
+    inv; // (géants) inv : l'inventaire de l'île (paquet de crew), indéfini si le paquet vient d'une version d'avant
+  for (const q of (Array.isArray(isl.v) ? isl.v : []).slice(0, VMAX + 2)) {
+    if (Array.isArray(q) && q[0] === 'inv') {
+      inv = invLire(q[5]);
+      continue;
+    }
     if (Array.isArray(q) && q[0] === 'place') {
       place = placeLue({ x: q[1], z: q[2], r: q[3] }) || place;
       continue;
@@ -174,6 +182,7 @@ function islParse(isl, prix) {
   return {
     v,
     place,
+    inv,
     terr: typeof isl.t === 'string' && isl.t ? unrle(isl.t) : '',
     evo: Math.max(1, Math.min(6, Math.round(+isl.e) || 1))
   };
@@ -208,7 +217,8 @@ function islVisit(peer, isl, who) {
       v,
       typeof isl.t === 'string' && isl.t ? unrle(isl.t) : '',
       Math.max(1, Math.min(6, Math.round(+isl.e) || 1)),
-      P.place
+      P.place,
+      P.inv
     );
   } catch (e) {
     console.error(e);

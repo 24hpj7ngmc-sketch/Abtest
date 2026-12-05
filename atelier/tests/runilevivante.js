@@ -47,7 +47,7 @@ const path = require('path');
       M = g.save.vil.filter(B => B.t === 'mairie');
     return {
       n: M.length,
-      plot: M[0] && Math.hypot(M[0].x - g.PLOTS[g.TPLOT.mairie].x, M[0].z - g.PLOTS[g.TPLOT.mairie].z) < 0.05,
+      plot: M[0] && Math.hypot(M[0].x - g.planPlace('mairie', 1)[0], M[0].z - g.planPlace('mairie', 1)[1]) < 0.05, // (géants) sa place du plan
       p: g.save.met && g.save.met.p,
       camp: g.save.vil.some(B => B.t === 'camp'),
       rep: (({ carrier, ...r }) => r)(g.metRep()), // (ressources) le métier carrier a son propre test (runcarrieres.js)
@@ -102,9 +102,12 @@ const path = require('path');
       camp: s.vil.filter(B => B.t === 'camp').length,
       or: s.gold,
       // (ressources) l'Atelier des bâtisseurs et une première Carrière sont aussi posés tout seuls sur une île d'avant (atelierInstall)
+      // (géants) l'île d'avant est écartée autour du Hall une fois (lobby/plan.js, vilGeants) : mêmes bâtiments et mêmes niveaux, les places changent, rien ne se touche
       autres: s.vil
         .filter(B => !['mairie', 'camp', 'sanct', 'elem', 'atelier', 'carriere'].includes(B.t))
-        .map(B => [B.t, B.x, B.z, B.l || 1]),
+        .map(B => [B.t, B.l || 1]),
+      touche: g.vilTouche(s.evo),
+      geants: s.geants,
       p: s.met.p,
       niv: g.lvOf(s.vil.find(B => B.t === 'mairie'))
     };
@@ -115,8 +118,17 @@ const path = require('path');
     r
   );
   ok(
-    "île d'avant : rien d'écrasé (mêmes bâtiments, mêmes places, même or)",
-    r.or === 1234 && JSON.stringify(r.autres) === JSON.stringify(vieux.vil.map(B => [B.t, B.x, B.z, B.l || 1])),
+    "île d'avant : rien d'écrasé (mêmes bâtiments et niveaux, même or ; les places s'écartent, rien ne se touche)",
+    r.or === 1234 &&
+      !r.touche &&
+      r.geants === 1 &&
+      JSON.stringify(r.autres.slice().sort()) ===
+        JSON.stringify(
+          vieux.vil
+            .filter(B => B.t !== 'fontaine')
+            .map(B => [B.t, B.l || 1])
+            .sort()
+        ),
     r
   );
   r = await G(() => {

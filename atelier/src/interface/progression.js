@@ -256,7 +256,10 @@ try {
       // (île vivante) mus : le réglage « Musique : oui / non » de la page Paramètres de la carte (absent = oui), gardé pour tous les jeux comme le son ;
       // met : les métiers des villageois (la répartition de la Mairie { r: { métier: nombre } }, p : 1 une fois la Mairie posée dans une île d'avant), lus prudemment par lobby/metiers.js
       mus: r.mus === false ? false : undefined,
-      met: r.met && typeof r.met === 'object' && !Array.isArray(r.met) ? r.met : undefined
+      met: r.met && typeof r.met === 'object' && !Array.isArray(r.met) ? r.met : undefined,
+      // (géants) inv : l'inventaire des décors { type: nombre } (lobby/inventaire.js, relu prudemment) ; geants : 1 une fois l'île d'avant écartée autour du Hall (lobby/etat.js)
+      inv: r.inv && typeof r.inv === 'object' && !Array.isArray(r.inv) ? r.inv : undefined,
+      geants: r.geants ? 1 : undefined
     };
 } catch (_) {}
 // chaque héros a sa propre progression ; une ancienne sauvegarde commune est recopiée sur les cinq pour les cases Tir et Corps

@@ -16,6 +16,8 @@ function ldevDraw() {
     B('mat', '+500 Alzium et +500 Marbrufle') +
     B('ren', '+200 renom') +
     B('bmax', 'Bâtiments au max') +
+    B('evo', 'Évolution +1 (le village s’écarte)') +
+    B('btout', 'Tous les bâtiments +1 niveau') +
     B('chfin', 'Finir tous les chantiers') +
     B('sh', '+500 éclats (' + EL[tHero].hero + ')') +
     B('loot', all ? 'Vider le musée' : 'Tout le butin', all) +
@@ -23,6 +25,8 @@ function ldevDraw() {
     B('hmax', 'Maxer ' + EL[tHero].hero) +
     B('zero', 'Arbres à zéro') +
     B('demo', "Village d'exemple") +
+    B('demoniv', "Village d'exemple au niveau de l'île") +
+    B('inv5', '5 décors dans l’inventaire') +
     B('clear', 'Tout ranger') +
     B('flat', 'Aplanir le relief') +
     B('home', 'Aller à la maison') +
@@ -75,6 +79,42 @@ function ldevDraw() {
               }
             }
             toast('Tous les bâtiments au niveau maximum');
+          } else if (a === 'evo') {
+            // (géants) le Hall monte d'un niveau, chantier fini : l'évolution suit (ilCheck) et le village s'écarte
+            const H = save.vil.find(o => o.t === 'hall' && !o.o);
+            if (!H || lvOf(H) >= (CAT.hall.mx || 6))
+              toast(H ? 'Le Hall est au niveau maximum' : 'Pas de Hall sur l’île');
+            else {
+              H.l = lvOf(H) + 1;
+              delete H.ch;
+              vilRe(H);
+              toast('Évolution ' + H.l);
+            }
+          } else if (a === 'btout') {
+            // (géants) chaque bâtiment monte d'un niveau sans dépasser celui du Hall ; ceux qui touchent un voisin le font reculer
+            const hl = bLv('hall');
+            let n = 0;
+            for (const o of save.vil)
+              if (CAT[o.t].up && !o.o && o.t !== 'hall' && lvOf(o) < Math.min(hl, CAT[o.t].mx || 3)) {
+                o.l = lvOf(o) + 1;
+                delete o.ch;
+                vilRe(o);
+                n++;
+              }
+            const r = vilEcarte(save.evo || 1, save.evo || 1);
+            vilMsgInv(r.n);
+            toast(
+              n
+                ? n + ' bâtiment' + (n > 1 ? 's' : '') + ' monté' + (n > 1 ? 's' : '') + ' d’un niveau'
+                : 'Tous au niveau du Hall'
+            );
+          } else if (a === 'demoniv') {
+            vilDemo(null, false, true);
+            lobSpawn();
+            toast("Village d'exemple au niveau de l'île");
+          } else if (a === 'inv5') {
+            for (const k of ['lanterne', 'fleurs', 'arbre', 'statue', 'fontaine']) invAjoute(k);
+            toast('5 décors dans l’inventaire');
           } else if (a === 'sh') {
             save.sh[tHero] += 500;
             toast('+500 éclats pour ' + EL[tHero].hero);
