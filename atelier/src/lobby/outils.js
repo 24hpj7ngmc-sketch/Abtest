@@ -152,9 +152,24 @@ lRingA.visible = lBar3.visible = false;
 lob.add(lRingA);
 lob.add(lBar3);
 function lGhostSet(k) {
+  if (k === 'place') k += LGAMES.length;
   if (lGhost.userData.k === k) return;
   lGhost.userData.k = k;
   while (lGhost.children.length) lGhost.remove(lGhost.children[0]);
+  if (k.startsWith('place')) {
+    // la place : un parvis et un disque par portail, côte à côte (le fantôme tourne avec le regard)
+    const n = LGAMES.length;
+    for (const o of placePos(0, 0, 0, n)) {
+      const pad = new THREE.Mesh(new THREE.CircleGeometry(PADR - 1, 28), lGhostM),
+        disc = new THREE.Mesh(new THREE.CircleGeometry(3.3, 24), lGhostM);
+      pad.rotation.x = -Math.PI / 2;
+      pad.position.set(o[0], 0.05, o[1]);
+      disc.position.set(o[0], 3.3, o[1]);
+      disc.rotation.y = o[2];
+      lGhost.add(pad, disc);
+    }
+    return;
+  }
   const C = CAT[k],
     g = K.inst(prepOf(C.ms[0], C.el ? elCtx(elH(tHero)) : undefined, C.el ? elH(tHero) : undefined), {
       cast: false,
@@ -232,9 +247,17 @@ function lobAct(n) {
     if (n === 1) {
       const kPose = LB.item;
       if (vilPlace(LB.item, LB.tx, LB.tz, LB.yaw + LB.rot)) {
-        if (!save.dev && typeof journalNote === 'function') journalNote('bati', { k: kPose }); // (absence) les potes le liront
+        if (!save.dev && kPose !== 'place' && typeof journalNote === 'function') journalNote('bati', { k: kPose }); // (absence) les potes le liront (pas la place des portails)
         const C = CAT[LB.item];
-        if (C.u) {
+        if (kPose === 'place') {
+          // la place est posée : le Marteau reprend le premier bâtiment à poser
+          const f = CATK.find(
+            q => q !== 'place' && !(CAT[q].u && hasB(q)) && !(CAT[q].lv > (save.evo || 1) && !save.dev)
+          );
+          if (f) LB.item = f;
+          lobBar();
+          toast('Place des portails : déplacée');
+        } else if (C.u) {
           const f = CATK.find(q => !(CAT[q].u && hasB(q)) && !(CAT[q].lv > (save.evo || 1) && !save.dev));
           if (f) LB.item = f;
           lobBar();
@@ -242,7 +265,14 @@ function lobAct(n) {
         }
       } else if (LB.why) toast(LB.why);
     } else if (n === 2) LB.rot += Math.PI / 4;
-    else if (n === 3 && LB.takeB) {
+    else if (n === 3 && !LB.takeB && LB.takeP && (!VISIT.on || crewBatit())) {
+      // toucher un portail avec le Marteau prend la place entière : on vise le nouvel endroit, puis Poser
+      LB.item = 'place';
+      LB.rot = 0;
+      lobBar();
+      toast('Place des portails en main : vise où la poser, puis Poser');
+      toastT = 3.5;
+    } else if (n === 3 && LB.takeB) {
       const B = LB.takeB;
       if (B.o) {
         toast('Cette maison est celle de ' + (B.on || 'un membre') + ' : lui seul la range');

@@ -138,7 +138,7 @@ for (const J of JEUX)
     if (a && a.parentNode) a.parentNode.insertBefore(e, a.nextSibling);
     else document.body.appendChild(e);
   }
-// les portails de la place : { id, n (étiquette), t (nom), tag (court), d (genre), x, z, ry, open, f (la fiche) }. x, z, ry viennent de la place (placeMettre ; ry est calculé par lobby/portails.js)
+// les portails de la place : { id, n (étiquette), t (nom), tag (court), d (genre), x, z, ry, open, f (la fiche) }. x, z, ry sont posés par la place des portails (placeMettre, lobby/portails.js)
 const LGAMES = JEUX.map(J => ({
   id: J.id,
   n: J.nom.toUpperCase(),
@@ -151,15 +151,6 @@ const LGAMES = JEUX.map(J => ({
   open: true,
   f: J
 }));
-// disposition provisoire de la place (remplacée par la place de l'agent P) : côte à côte, 15,2 m entre deux, centrés en (0, −46) : avec 2 jeux (−7,6 ; −46) et (7,6 ; −46), comme toujours
-function placeMettre() {
-  const n = LGAMES.length;
-  LGAMES.forEach((G, i) => {
-    G.x = (i - (n - 1) / 2) * 15.2;
-    G.z = -46;
-  });
-}
-placeMettre();
 const jeuF = id => JEUX.find(J => J.id === id) || null,
   jeuPremier = JEUX.length ? JEUX[0].id : 'ile';
 // l'objet global du jeu collé (IleDesCinq, DernierToit : des `const` de script, pas des propriétés de window) : lu au niveau global ; retenu une fois trouvé

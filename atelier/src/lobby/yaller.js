@@ -543,7 +543,10 @@ function yaProgres() {
   YA.rest = (YA.n - 1 - bk) * YA.pas + YA.d;
 }
 // ce qui change l'île : les bâtiments (nombre, place), pour recalculer
-const yaSig = () => save.vil.map(B => B.id + ':' + B.x.toFixed(0) + ':' + B.z.toFixed(0)).join('|');
+const yaSig = () =>
+  save.vil.map(B => B.id + ':' + B.x.toFixed(0) + ':' + B.z.toFixed(0)).join('|') +
+  '|' +
+  [PLACE.x, PLACE.z, PLACE.r].map(v => v.toFixed(1)).join(':');
 function yaArrive() {
   const nom = YA.art;
   if (YA.mode === 'manuel' && typeof ath === 'object' && ath.annonceVive('ya'))

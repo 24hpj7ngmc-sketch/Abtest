@@ -1,12 +1,48 @@
 // [lobby/portails.js] Les portails sur leur parvis au nord, la montagne, les parcelles et le relief de base de l'île (terraBase).
 // ---- les portails, au nord, sur leur parvis de marbre : un par mini-jeu. Le second mène à Dernier Toit depuis la V10.1 (voir « DERNIER TOIT » plus bas). Ils reculent quand l'île grandit.
+// ---- LA PLACE DES PORTAILS : une seule place porte tous les portails (un par mini-jeu), côte à côte. Elle se déplace d'un bloc, comme un bâtiment (Marteau), et se garde dans save.place = { x, z, r } (centre, sens comme un bâtiment).
+// PLACE : la place de l'île où l'on est (la sienne, ou celle de l'île visitée) ; save.place reste toujours la sienne. Une vieille sauvegarde la reçoit une fois, à l'ancienne place des portails (0, −46), face au sud. Une île visitée sans place (écrite par une version d'avant) : la place d'origine.
+const PLACE0 = { x: 0, z: -46, r: 0 },
+  PGAP = 15.2, // l'écart entre deux portails, en mètres
+  placeLue = p =>
+    p &&
+    typeof p === 'object' &&
+    [p.x, p.z, p.r].every(Number.isFinite) &&
+    Math.hypot(p.x, p.z) <= ILR[5] && {
+      x: Math.round(p.x * 100) / 100,
+      z: Math.round(p.z * 100) / 100,
+      r: Math.round((p.r % 6.2832) * 100) / 100
+    };
+let PLACE = (save.place = placeLue(save.place) || Object.assign({}, PLACE0));
+const placeCentre = () => ({ x: PLACE.x, z: PLACE.z, r: PLACE.r }),
+  placeOrigine = p => p.x === PLACE0.x && p.z === PLACE0.z && p.r === PLACE0.r,
+  // où seraient les n portails si la place était en (x, z) tournée de r : [[x, z, ry], …], dans l'ordre de la liste
+  placePos = (x, z, r, n) => {
+    const c = Math.cos(r),
+      s = Math.sin(r),
+      o = [];
+    for (let i = 0; i < n; i++) {
+      const lx = (i - (n - 1) / 2) * PGAP;
+      o.push([x + lx * c, z - lx * s, Math.atan2(-lx * 0.35, 8) + r]);
+    }
+    return o;
+  };
+// pose x, z, ry de chaque entrée de LGAMES d'après la place (avant de dessiner les portails, et après chaque déplacement)
+function placeMettre() {
+  const o = placePos(PLACE.x, PLACE.z, PLACE.r, LGAMES.length);
+  LGAMES.forEach((G, i) => {
+    G.x = o[i][0];
+    G.z = o[i][1];
+    G.ry = o[i][2];
+  });
+}
+placeMettre();
 for (const G of LGAMES) {
-  const ry = Math.atan2(-G.x * 0.35, 8),
+  const ry = G.ry,
     v = lput('set.portail', G.x, 0, G.z, ry),
     cy = (v.userData.prep.center || [0, 3.2, 0])[1],
     u = { t: { value: 0 }, on: { value: G.open ? 1 : 0 } };
   G.u = u;
-  G.ry = ry;
   G.v = v;
   if (G.open) {
     const disc = new THREE.Mesh(
@@ -54,7 +90,6 @@ for (const G of LGAMES) {
 const MH0 = new Float32Array(NV),
   TW = new Float32Array(NV),
   CORE = 74,
-  PZ = -46,
   MASS = { x: 0, z: 60, r: 30, h: 0, riv: [], cave: [0, 60, 30] };
 let VILOK = false,
   TERQ = 0;

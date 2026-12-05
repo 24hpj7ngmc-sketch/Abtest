@@ -4,7 +4,8 @@ const ROADS = { nodes: [], edges: [], adj: [] };
 function roadPlan() {
   const N = [],
     E = [];
-  N.push({ x: 0, z: PZ, R: PADR + 2, b: null, gate: 1 });
+  const PC = placeCentre();
+  N.push({ x: PC.x, z: PC.z, R: PADR + 2 + Math.max(0, LGAMES.length - 2) * 7.6, b: null, gate: 1 }); // le parvis de la place des portails (il s'élargit avec leur nombre)
   for (const B of save.vil) {
     const C = CAT[B.t];
     if (!C || !C.up) continue;
@@ -235,15 +236,61 @@ function terrSetR(R) {
   }
   lWater.scale.setScalar(RI - 1.2);
   LOBS.length = 0;
+  placeGardes();
+  mountSet(MHc);
+  terrDraw();
+}
+// les portails (modèle, étiquette, obstacles de part et d'autre) suivent la place
+function placeGardes() {
+  LOBS.length = 0;
   for (const G of LGAMES) {
     G.v.position.set(G.x, 0, G.z);
+    G.v.rotation.y = G.ry;
     G.lab.position.set(G.x, 10.9, G.z);
     const c = Math.cos(G.ry),
       s = Math.sin(G.ry);
     for (const sd of [1, -1]) LOBS.push([G.x + c * sd * 4.1, G.z - s * sd * 4.1, 1.3]);
   }
+}
+// pourquoi la place ne peut pas être posée en (x, z) tournée de r ('' si elle peut) : les portails ne sortent pas de l'île, ni dans l'eau, ni sur un bâtiment (sauf un décor qui la gêne : « Pas la place »)
+function placeWhy(x, z, r) {
+  for (const o of placePos(x, z, r, LGAMES.length)) {
+    if (Math.hypot(o[0], o[1]) > RI - 4 - 5) return 'Trop près du bord';
+    if (hAt(o[0], o[1]) < -0.6 && !LGAMES.some(G => Math.hypot(G.x - o[0], G.z - o[1]) < PADR)) return "Dans l'eau";
+    for (const B of save.vil) if (Math.hypot(B.x - o[0], B.z - o[1]) < PADR - 1 + rOf(B)) return 'Pas la place';
+  }
+  return '';
+}
+// déplace la place d'un bloc : le sol se met à plat sous les nouveaux portails (et reprend sa forme là où ils étaient), les chemins et le paysage se refont
+function placeSuit() {
+  placeMettre();
+  placeGardes();
+  for (let i = 0; i < NV; i++) {
+    const x = -VH + (i % VW) * VC,
+      z = -VH + Math.floor(i / VW) * VC;
+    TFIX[i] = Math.hypot(x, z) > RI - 5 || LGAMES.some(G => Math.hypot(G.x - x, G.z - z) < PADR) ? 1 : 0;
+    if (TFIX[i]) TH[i] = 0;
+  }
   mountSet(MHc);
   terrDraw();
+  terrLocks();
+  vilGround();
+  payMark();
+  if (LB.on) LB.y = Math.max(LB.y, walkAt(LB.x, LB.z, 1e9));
+}
+// le geste du Marteau : poser la place en (x, z), tournée de ry (comme un bâtiment, avec les mêmes droits que lui : l'appelant les a vérifiés)
+function placeBouger(x, z, ry) {
+  if (placeWhy(x, z, ry)) return false;
+  const p = placeLue({ x, z, r: ry });
+  PLACE.x = p.x;
+  PLACE.z = p.z;
+  PLACE.r = p.r;
+  placeSuit();
+  terrSave();
+  persist();
+  lobSync();
+  SND.play('place');
+  return true;
 }
 MHc = MTH[Math.max(1, Math.min(6, save.evo || 1))];
 terrSetR(ILR[Math.max(1, Math.min(6, save.evo || 1)) - 1]);

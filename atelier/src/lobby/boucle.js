@@ -171,6 +171,7 @@ function lobbyTick(dt, now) {
   let near = null,
     nd = 1e9;
   LB.takeB = null;
+  LB.takeP = false;
   const see = (o, x, z, r) => {
     const d = Math.hypot(LB.x - x, LB.z - z);
     if (d < r && d / r < nd) {
@@ -234,8 +235,14 @@ function lobbyTick(dt, now) {
         LB.takeB = B;
       }
     }
+    // un portail visé : le Marteau prend toute la place des portails (on ne déplace pas un portail seul)
+    if (!LB.takeB) LB.takeP = LGAMES.some(G => Math.hypot(LB.tx - G.x, LB.tz - G.z) < 4.6);
     nd = 1e9;
-    LB.why = free ? vilWhy(LB.item, LB.tx, LB.tz) : '';
+    LB.why = free
+      ? LB.item === 'place'
+        ? placeWhy(LB.tx, LB.tz, LB.yaw + LB.rot)
+        : vilWhy(LB.item, LB.tx, LB.tz)
+      : '';
   } else {
     lobAim();
     LB.why = '';
@@ -303,6 +310,7 @@ function lobbyTick(dt, now) {
     (LB.a ? 1 : 0) +
     '|' +
     (LB.takeB ? LB.takeB.id : '') +
+    (LB.takeP ? 'P' : '') +
     (near && near.e ? elH(near.e) : '') +
     (near && near.w ? wEl(near.w) + wLevel(near.w) : '') +
     (near && near.p ? (save.loot[near.p] || 0) + elH(musK(near.p) || 'feu') : '') +
@@ -338,6 +346,7 @@ function lobbyTick(dt, now) {
         poor = !!LB.why;
         t2 = 'Tourner';
         if (LB.takeB) t3 = 'Ranger ' + CAT[LB.takeB.t].n + (LB.takeB.c ? ' · +' + LB.takeB.c + ' or' : '');
+        else if (LB.takeP && LB.item !== 'place') t3 = 'Déplacer la place des portails';
         w = 'Poser';
       } else if (LB.tool === 'pelle') {
         t1 = LMODES[LB.mode];
@@ -453,7 +462,9 @@ function lobbyTick(dt, now) {
       fw = !ft
         ? ''
         : t3
-          ? 'Ranger'
+          ? LB.takeB
+            ? 'Ranger'
+            : 'Déplacer'
           : ft === 'Tourner' || ft === 'Montrer'
             ? ft
             : ft.startsWith('Améliorer')

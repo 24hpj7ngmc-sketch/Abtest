@@ -241,6 +241,8 @@ try {
       crews: Array.isArray(r.crews) ? r.crews : [],
       monCrew: typeof r.monCrew === 'string' ? r.monCrew : '',
       monSync: typeof r.monSync === 'string' ? r.monSync : '',
+      // place : la place des portails { x, z, r } (centre et sens, comme un bâtiment), lue prudemment par lobby/portails.js (placeLue) ; absente dans une vieille sauvegarde : elle est posée à l'ancienne place
+      place: r.place && typeof r.place === 'object' && !Array.isArray(r.place) ? r.place : undefined,
       // (pastilles, V17.0) pv : ce que le joueur a déjà vu (améliorable, nouveautés), lu prudemment par lobby/pastilles.js (pastLire) ;
       // past : le réglage « Pastilles : oui / non » de la page Paramètres de la carte (absent = oui), gardé comme le son et la caméra
       pv: r.pv && typeof r.pv === 'object' && !Array.isArray(r.pv) ? r.pv : undefined,
