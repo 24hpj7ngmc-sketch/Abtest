@@ -158,6 +158,8 @@ for (const k in CAT) {
   C.ms = (Array.isArray(C.m) ? C.m : [C.m]).filter(m => MODELS[m]);
   if (!C.ms.length) delete CAT[k];
 }
+// la place des portails : pas un bâtiment (elle n'est pas dans save.vil : elle vit dans save.place, voir lobby/portails.js), seulement un cran de plus du Marteau pour la déplacer d'un bloc avec ses portails
+CAT.place = { k: 'place', n: 'Place des portails', ms: [], r: PADR, place: 1 };
 const CATK = Object.keys(CAT),
   VMAX = 140,
   HVK = ['mine', 'musee', 'hall', 'marchand', 'armes', 'taverne']; // HVK : les bâtiments qui peuvent avoir quelque chose pour le joueur (voir « LES RÉCOLTES »)
@@ -1376,6 +1378,7 @@ function hallAv(H) {
   H.glow.material = glowM(col, 0.5);
 }
 function vilPlace(k, x, z, ry) {
+  if (k === 'place') return placeBouger(x, z, ry);
   if (vilWhy(k, x, z)) return false;
   const C = CAT[k];
   if (C.c && !save.dev) lobPay(-C.c, CAT[k].n);

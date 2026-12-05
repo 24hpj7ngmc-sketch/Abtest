@@ -74,14 +74,23 @@ function islPack() {
   const t = typeof save.terr === 'string' && save.terr.length === NV && !/^M+$/.test(save.terr) ? rle(save.terr) : '';
   return {
     e: Math.max(1, Math.min(6, save.evo || 1)),
-    v: save.vil.filter(B => !B.o).map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || '']),
+    v: save.vil
+      .filter(B => !B.o)
+      .map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''])
+      .concat(placePack()),
     t
   };
 }
 // l'identifiant de l'île où je suis : celle de mon hôte, celle du crew (visite, ou chez moi quand le crew est en salon), ou la mienne
 const lobIsle = () => (VISIT.on ? VISIT.peer : crewSalonOn() ? 'crew:' + CREW.code : LN.me);
 // remplace l'île affichée : village, relief, taille. `terr` : le relief sous sa forme de sauvegarde (une lettre par sommet), ou rien pour un relief intact.
-function islApply(vil, terr, evo) {
+// la place des portails dans l'île en paquet : une entrée ['place', x, z, r, 1, ''] (une version d'avant l'ignore), absente tant que la place est à sa place d'origine
+const placePack = () => (placeOrigine(PLACE) ? [] : [['place', PLACE.x, PLACE.z, PLACE.r, 1, '']]);
+// place : la place de l'île affichée (rien : la place d'origine) ; chez soi, c'est save.place
+function islApply(vil, terr, evo, place) {
+  PLACE = placeLue(place) || Object.assign({}, PLACE0);
+  if (!VISIT.on) save.place = PLACE;
+  placeMettre();
   for (const g of vilV.values()) lob.remove(g);
   vilV.clear();
   hallV = museeV = null;
@@ -119,7 +128,13 @@ function islApply(vil, terr, evo) {
 // prix : sur une île de crew, un bâtiment payant garde son prix (ce que rend le rangement)
 function islParse(isl, prix) {
   const v = [];
-  for (const q of (Array.isArray(isl.v) ? isl.v : []).slice(0, VMAX)) {
+  let place = null;
+  for (const q of (Array.isArray(isl.v) ? isl.v : []).slice(0, VMAX + 1)) {
+    if (Array.isArray(q) && q[0] === 'place') {
+      place = placeLue({ x: q[1], z: q[2], r: q[3] }) || place;
+      continue;
+    }
+    if (v.length >= VMAX) break;
     if (
       !Array.isArray(q) ||
       typeof q[0] !== 'string' ||
@@ -147,12 +162,14 @@ function islParse(isl, prix) {
   }
   return {
     v,
+    place,
     terr: typeof isl.t === 'string' && isl.t ? unrle(isl.t) : '',
     evo: Math.max(1, Math.min(6, Math.round(+isl.e) || 1))
   };
 }
 function islVisit(peer, isl, who) {
-  const v = islParse(isl, CREW.on).v;
+  const P = islParse(isl, CREW.on),
+    v = P.v;
   const first = !VISIT.on || VISIT.peer !== peer;
   if (!VISIT.on) {
     if (LB.dirty) {
@@ -166,7 +183,7 @@ function islVisit(peer, isl, who) {
       if (GUIDE.pil) GUIDE.pil.visible = false;
     }
     for (const id of ['upV', 'lDevP', 'batV']) $(id).hidden = true;
-    VISIT.mine = { vil: save.vil, evo: save.evo };
+    VISIT.mine = { vil: save.vil, evo: save.evo, place: save.place };
     VISIT.on = true;
   }
   VISIT.peer = peer;
@@ -179,7 +196,8 @@ function islVisit(peer, isl, who) {
     islApply(
       v,
       typeof isl.t === 'string' && isl.t ? unrle(isl.t) : '',
-      Math.max(1, Math.min(6, Math.round(+isl.e) || 1))
+      Math.max(1, Math.min(6, Math.round(+isl.e) || 1)),
+      P.place
     );
   } catch (e) {
     console.error(e);
@@ -200,7 +218,7 @@ function islHome(why) {
   VISIT.on = false;
   VISIT.mine = null;
   VISIT.peer = '';
-  islApply(m.vil, save.terr, Math.max(1, Math.min(6, m.evo || 1)));
+  islApply(m.vil, save.terr, Math.max(1, Math.min(6, m.evo || 1)), m.place);
   ilCheck();
   lobSpawn();
   crewHomeSync(); // V16.1 : ce que le crew a changé sur mon île pendant que j'étais ailleurs
@@ -519,7 +537,7 @@ function lobNet(dt) {
           s = JSON.stringify(I);
         }
         if (s.length > cap) {
-          I.v = I.v.filter(q => CAT[q[0]].up);
+          I.v = I.v.filter(q => q[0] === 'place' || CAT[q[0]].up);
           s = JSON.stringify(I);
         }
         if (s !== LN.islStr) {
