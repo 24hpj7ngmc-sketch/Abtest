@@ -5,14 +5,18 @@
 const fs = require('fs'),
   vm = require('vm'),
   path = require('path');
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'regles.js'), 'utf8');
+// Options (variables d'environnement) : FX=1 le joueur simulé ramasse toutes les orbes (au bout de 2 s) et choisit 1 effet parmi 3 au hasard (chantier effets) ;
+// DIFF=0.07 règle DIFF_PAR_JOUR (la vie des zombies × (1 + DIFF × (jour − 1)) : regles/effets.js)
+let SRC = fs.readFileSync(path.join(__dirname, '..', 'regles.js'), 'utf8');
+if (process.env.DIFF !== undefined) SRC = SRC.replace(/const DIFF_PAR_JOUR = [0-9.]+;/, 'const DIFF_PAR_JOUR = ' + +process.env.DIFF + ';');
+const FX = process.env.FX === '1';
 const PREC = +process.argv[2] || 0.6,
   PARTIES = +process.argv[3] || 8,
   GRAINE = +process.argv[4] || 1;
 const c = { console, Math };
 vm.createContext(c);
 vm.runInContext(
-  SRC + ';this.A={newRun,step,startDay,H,BX,BZ,NODES,nodeCost,derive,SLOTS,slotOn,buildTurrets,useHeroSkill,useHeroUlt,HELI,eyeP,TKEYS,ZT,NLV}',
+  SRC + ';this.A={newRun,step,startDay,H,BX,BZ,NODES,nodeCost,derive,SLOTS,slotOn,buildTurrets,useHeroSkill,useHeroUlt,HELI,eyeP,TKEYS,ZT,NLV,EFFETS,fxMaj}',
   c
 );
 const A = c.A;
@@ -59,6 +63,10 @@ function partie(n) {
   const S = A.newRun(save, 1, GRAINE * 1000 + n);
   S.save = save;
   Object.assign(S.p, { x: 2, z: -A.BZ + 0.55, y: A.H });
+  // effets : le module (sans affichage) ; les orbes sont ramassées 2 s après leur chute, 1 choix au hasard parmi 3 (le hasard du banc, pas celui de la partie)
+  const E = A.EFFETS.creer({ hasard: rnd, propres: [{ k: 'ville', ic: 'v', nom: 'Ville', d: 'x', r: 'r', v: 0.15, max: 0.6 }, { k: 'masse', ic: 'm', nom: 'Masse', d: 'x', r: 'c', v: 0.3 }], applique: k => A.fxMaj(S, k, E.total(k)) });
+  const parJour = [];
+  let attente = 0;
   let t = 0,
     jourT = 0,
     bloque = false;
@@ -128,6 +136,18 @@ function partie(n) {
       if (S.ult >= 1) A.useHeroUlt(S);
     }
     A.step(S, 1 / 30, { f: 0, r: 0, yaw, pitch, fire: best >= 0 });
+    if (FX && S.orbes.length) {
+      attente += 1 / 30;
+      if (attente > 2) {
+        attente = 0;
+        const o = S.orbes[0];
+        S.orbes.shift();
+        S.fxN++;
+        parJour[S.day] = (parJour[S.day] || 0) + 1;
+        E.proposer(1, '');
+        E.choisir(Math.floor(rnd() * 3));
+      }
+    }
     S.ev.length = 0;
     t += 1 / 30;
     if (S.phase === 'day') jourT += 1 / 30;
@@ -142,7 +162,9 @@ function partie(n) {
     fin: S.why || (bloque ? 'bloqué (jour de plus de 15 min)' : ''),
     min: Math.round(t / 60),
     s: Math.round((Date.now() - t0) / 1000),
-    tues: S.kills
+    tues: S.kills,
+    effets: E.pris,
+    orbes: parJour.slice(1).map(n => n || 0).join(' ')
   };
 }
 let premiere = 0;
@@ -160,7 +182,8 @@ for (let n = 1; n <= PARTIES; n++) {
       ' tués · ' +
       r.s +
       ' s de calcul · argent ' +
-      Math.round(save.cash)
+      Math.round(save.cash) +
+      (FX ? ' · effets ' + r.effets + ' (orbes par jour : ' + r.orbes + ')' : '')
   );
   if (r.gagne && !premiere) {
     premiere = n;

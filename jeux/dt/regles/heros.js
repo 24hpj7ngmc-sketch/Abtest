@@ -117,7 +117,9 @@ const elH = S => (S && ELOK.includes(S.elHeros) ? S.elHeros : S && S.hero);
 const heroRole = h => (HEROS[h] ? HEROS[h].n + ', ' + HEROS[h].role : '');
 // la vie du joueur avec son héros
 // (V4.9 : Colosse, la voie a de Sylve : +25, + spA1)
-const heroHp = S => S.P.hp + (S.hero === 'terre' ? 50 : S.hero === 'elec' ? -15 : 0) + (voieDe(S, 'bois', 'a') ? 25 + S.hm.spA1 : 0);
+const heroHp = S =>
+  (S.P.hp + (S.hero === 'terre' ? 50 : S.hero === 'elec' ? -15 : 0) + (voieDe(S, 'bois', 'a') ? 25 + S.hm.spA1 : 0)) *
+  (1 + (S.fx ? S.fx.sante : 0));
 // puissance de la compétence (Ogive : 1 au niveau 0) et de l'ultime (Souffle)
 const hPow = S => S.P.mis.dmg / 160,
   uPow = S => S.P.onde.pw;
@@ -331,7 +333,7 @@ function useHeroSkill(S) {
   if (h === 'vent' && (S.p.clb || S.p.zip)) return false;
   const hero = HEROS[h],
     pw = hPow(S),
-    cd = (hero.cd * S.P.mis.cd) / 22,
+    cd = ((hero.cd * S.P.mis.cd) / 22) * (1 - Math.min(0.7, S.fx.comp)),
     Z = S.z,
     m = S.hm,
     // V5.3 : l'élément choisi qui remplace celui du sort (null : comme avant)

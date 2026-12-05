@@ -27,7 +27,7 @@ function hurtZ(S, i, dmg, src) {
 function killZ(S, i, src, vx, vy, vz) {
   const Z = S.z,
     T = ZT[Z.ty[i]],
-    cash = T.cash * S.P.cash * (src === 'p' ? 2 : 1),
+    cash = T.cash * S.P.cash * (src === 'p' ? 2 : 1) * (S.mOwn ? 1 : 1 + (S.fx ? S.fx.pieces : 0)),
     // V4.4 : multi, chez l'hôte : un tué par l'effet d'un invité (sa compétence, son ultime, sa frappe…) est mis à son compte
     // (S.mCredits[id], publié à l'invité), pas à celui de l'hôte ; sans multi, S.mOwn est toujours vide
     own = S.mOwn;
@@ -39,12 +39,15 @@ function killZ(S, i, src, vx, vy, vz) {
     S.save.cash = (S.save.cash || 0) + cash;
     S.runCash += cash;
     S.runKills++;
-    if (S.P.onde.on || S.hero) S.ult = Math.min(1, S.ult + (1 + S.hm.uCharge) / S.P.onde.need);
+    if (S.P.onde.on || S.hero) S.ult = Math.min(1, S.ult + (1 + S.hm.uCharge + S.fx.ultime) / S.P.onde.need);
   }
   // V4.9 : les voies (Escarmoucheur, recharge rendue ; Plongeur, le poison passe aux voisins)
   if (S.voie) voieTue(S, i, own);
   S.kills++;
   S.left--;
+  // effets : l'orbe que lâche ce zombie (effets.js), l'onde de choc qui se charge
+  if (!S.invite) orbeTue(S, i);
+  if (!own && S.fx.onde > 0) fxMort(S, src);
   const st = Z.st[i],
     faceN = st === 2 ? FACES[Z.f[i]] : null;
   addCorpse(
@@ -120,8 +123,16 @@ function hurtP(S, dmg) {
   const p = S.p;
   if (p.dead || p.down > 0 || S.god || p.inv > 0) return;
   // V4.9 : les voies (Mage de bataille, coups amortis ; Soigneuse, bouclier)
-  p.hp -= voieCoup(S, dmg * S.P.armor * (S.hero === 'terre' ? Math.max(0.4, 0.75 - S.hm.pA) : 1));
+  p.hp -= voieCoup(S, dmg * S.P.armor * (1 - Math.min(0.6, S.fx.peau)) * (S.hero === 'terre' ? Math.max(0.4, 0.75 - S.hm.pA) : 1));
   p.hurtT = 0;
+  // effet Seconde chance : une fois, au lieu de tomber, relevé à mi-vie
+  if (p.hp <= 0 && S.fx.chance > 0 && !p.chanceU) {
+    p.chanceU = true;
+    p.hp = p.hpMax / 2;
+    p.inv = 1.5;
+    S.ev.push({ k: 'chance' });
+    return;
+  }
   if (p.hp <= 0 && S.mode === 'out') {
     p.hp = 0;
     p.down = RELEVE;
@@ -142,7 +153,7 @@ function hurtP(S, dmg) {
 // mode fuite : la ville abîmée par un fuyard (le Blindage protège aussi la ville) ; à 0, défaite (why = 'ville')
 function hurtCity(S, dmg) {
   if (S.god || S.p.dead) return;
-  S.city -= dmg * S.P.armor;
+  S.city -= dmg * S.P.armor * (1 - Math.min(0.6, S.fx ? S.fx.ville : 0));
   if (S.city <= 0) {
     S.city = 0;
     S.p.down = 0;

@@ -41,6 +41,8 @@ Dans l'ordre de `ordre.txt` (lignes après mise en forme prettier) :
 | `fin.js` | — | Squelette : copie de l'écran de fin commun (`FIN`, original `atelier/commun/fin.js`, refaite par `communs.sh` : ne pas la modifier ici) ; `menu.js` (`showEnd`) l'ouvre |
 | `pont.js` | — | Squelette : copie des petits gestes communs vers le lobby (`PONT` : appel protégé, « fin » une seule fois, `joue`) ; `lobby.js` s'en sert |
 | `carte.js` | 219 | `drawMap` (mini-carte et grande carte), `openMap`, `mapDraw` (menu commun à onglets : Paramètres Son / Saut auto / Caméra, Partie Règles / Abandonner, Multi) |
+| `effets.js` | — | Copie du module commun `EFFETS` (original `atelier/commun/effets.js`, refaite par `communs.sh` : ne pas la modifier). Collé par `build.py` avec `marche.js`, AVANT les règles (pas dans `ordre.txt`) |
+| `effets-jeu.js` | 100 | Les effets dans Dernier Toit : `E` (créé par `effetsInit`), effets propres (Ville renforcée, Masse lourde), `fxRattrape`, `fxEvenement`, état réseau `fxCodeEtat` / `fxLitEtat`, `fxBonusEquipe` |
 | `dev.js` | 201 | Le bouton DEV et son panneau (`devO`, `devBuild`, `devTick`, `devSpawn`, `devFill`, `devDay`, `devKill`), `flying` |
 | `arbre.js` | 277 | L'arbre : `nodeVal` (valeurs affichées), `openTree`, `treeDraw`, la fiche `tInfo` (Acheter), le glisser de la carte |
 | `evenements.js` | 155 | `events` : chaque événement des règles (`S.ev`) → affichage (`gfxEvent`), sons, messages, fin de partie |

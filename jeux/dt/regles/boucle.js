@@ -55,5 +55,6 @@ function step(S, dt, inp) {
   heroStep(S, dt);
   compact(S);
   corpsesStep(S, dt);
+  orbesStep(S, dt);
   dayEndStep(S, dt);
 }

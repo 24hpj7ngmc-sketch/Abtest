@@ -122,7 +122,7 @@ const mQx = v => (v + 128) * 4,
 // un nombre venu d'un autre joueur : fini et dans [a, b], sinon def
 const mNb = (v, a, b, def) => (typeof v === 'number' && isFinite(v) ? (v < a ? a : v > b ? b : v) : def);
 // la vie pleine d'un zombie de type ty au jour de l'hôte (même calcul que spawnOne, avec le rang de l'hôte)
-const mVie = (S, ty) => ZT[ty].hp * hpMul(S.day) * (ty === 3 ? 1 + 0.15 * (S.day - 5) : 1) * (S.mRangK || 1);
+const mVie = (S, ty) => ZT[ty].hp * hpMul(S.day) * (ty === 3 ? 1 + 0.15 * (S.day - 5) : 1) * (S.mRangK || 1) * diffK(S);
 
 // ---------------------------------------------------------------- l'instantané, chez l'hôte
 // encodeInstantane(S, invites, max) : l'état de l'hôte en une chaîne dont JSON.stringify ne dépasse jamais max caractères (chaîne vide si

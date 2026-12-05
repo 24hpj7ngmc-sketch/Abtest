@@ -10,6 +10,7 @@ outils.js
 commandes.js
 carte.js
 dev.js
+effets-jeu.js
 arbre.js
 evenements.js
 tutoriel.js

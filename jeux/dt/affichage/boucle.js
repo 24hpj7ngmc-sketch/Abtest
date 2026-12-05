@@ -45,6 +45,7 @@ function gfxInit(cv) {
   mainsInit(); // armes.js : objets en main
   guideInit(); // guide.js : le Guide « Règles » sur le toit (V4.2)
   joueursInit(); // joueurs.js : les autres joueurs (multi, V4.3)
+  orbesInit(); // orbes.js : les orbes d'effet
   // effets de caméra : coup de masse (mk), secousse (shake) ; horloge de l'affichage (time) ; heure du ciel (sky)
   G.mk = 0;
   G.time = 0;
@@ -74,6 +75,7 @@ function gfxFrame(S, dt, V) {
   grappinFrame(S); // armes.js : la corde du grappin (V4.7)
   guideFrame(S, dt); // guide.js : le Guide « Règles » (V4.2 ; aucun tirage au hasard)
   joueursFrame(S, dt); // joueurs.js : les autres joueurs (multi, V4.3 ; aucun tirage au hasard)
+  orbesFrame(S); // orbes.js : les orbes d'effet (aucun tirage au hasard)
   decorFrame(S); // decor.js : volets, barricades, murs d'avenue
   porteeFrame(S, V); // tourelles.js : portée et emplacements (marteau en main)
   ondeFrame(dt); // decor.js

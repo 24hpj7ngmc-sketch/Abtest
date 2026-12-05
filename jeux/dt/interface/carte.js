@@ -224,7 +224,7 @@ function mapDraw() {
           S && S.mode === 'out'
             ? { id: 'regles', nom: 'Règles <small>(le Guide)</small>', fait: () => rulesOpen('carte') }
             : { note: 'Rien à régler dans ce mode.' }
-        ]
+        ].concat(S && S.mode === 'out' ? [{ effets: E.page('jour ' + S.day) }] : [])
       },
       {
         id: 'multi',
