@@ -97,7 +97,7 @@ function sanctTick(u, t) {
   if (gl.visible !== on) gl.visible = on;
   if (!on) return;
   const k = Math.sin(t * 2.4);
-  gl.scale.setScalar(3.3 + 0.35 * k);
+  gl.scale.setScalar((3.3 + 0.35 * k) * (u.sanct.k || 1));
   gl.material.opacity = 0.85 + 0.15 * k;
 }
 // le Sanctuaire dans une île d'avant : posé tout seul, une seule fois, sur une parcelle libre (le coffre p de la série le retient) ; une île neuve l'a déjà par vilDemo.
