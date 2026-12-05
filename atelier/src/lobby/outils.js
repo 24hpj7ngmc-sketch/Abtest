@@ -152,21 +152,27 @@ lRingA.visible = lBar3.visible = false;
 lob.add(lRingA);
 lob.add(lBar3);
 function lGhostSet(k) {
-  if (k === 'place') k += LGAMES.length;
+  if (k === 'place') k += LGAMES.length + '_' + CITE;
   if (lGhost.userData.k === k) return;
   lGhost.userData.k = k;
   while (lGhost.children.length) lGhost.remove(lGhost.children[0]);
   if (k.startsWith('place')) {
-    // la place : un parvis et un disque par portail, côte à côte (le fantôme tourne avec le regard)
-    const n = LGAMES.length;
-    for (const o of placePos(0, 0, 0, n)) {
-      const pad = new THREE.Mesh(new THREE.CircleGeometry(PADR - 1, 28), lGhostM),
-        disc = new THREE.Mesh(new THREE.CircleGeometry(3.3, 24), lGhostM);
-      pad.rotation.x = -Math.PI / 2;
-      pad.position.set(o[0], 0.05, o[1]);
-      disc.position.set(o[0], 3.3, o[1]);
+    // la place : la porte est au point visé ; le fantôme montre l'emprise de la Citadelle (un cercle de rayon Rout derrière la porte), la tour, la porte et un disque par portail, à leur hauteur (il tourne avec le regard)
+    const n = LGAMES.length,
+      P = CITPLAN(n, CITE),
+      ring = new THREE.Mesh(new THREE.RingGeometry(P.Rout - 0.5, P.Rout, 64), lGhostM),
+      tour = new THREE.Mesh(new THREE.CircleGeometry(P.tour.r, 32), lGhostM),
+      porte = new THREE.Mesh(new THREE.PlaneGeometry(P.porte.w, 1.4), lGhostM);
+    ring.rotation.x = tour.rotation.x = porte.rotation.x = -Math.PI / 2;
+    ring.position.set(0, 0.05, -P.Rout);
+    tour.position.set(0, 0.05, -P.Rout);
+    porte.position.set(0, 0.06, 0);
+    lGhost.add(ring, tour, porte);
+    for (const o of placePos(0, 0, 0, n, CITE)) {
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(3.3, 24), lGhostM);
+      disc.position.set(o[0], o[3] + 3.3, o[1]);
       disc.rotation.y = o[2];
-      lGhost.add(pad, disc);
+      lGhost.add(disc);
     }
     return;
   }

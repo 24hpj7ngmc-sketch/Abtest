@@ -85,8 +85,8 @@ function lobSpawn(from) {
   // 'game' : devant le premier portail ; un id de jeu : devant le sien
   const G = from === 'game' ? LGAMES[0] : from ? LGAMES.find(g => g.id === from) : null;
   if (G) {
-    LB.x = G.x + Math.sin(G.ry) * 6.5;
-    LB.z = G.z + Math.cos(G.ry) * 6.5;
+    LB.x = G.reveil.x; // devant le portail, à son étage (CITPLAN : reveil)
+    LB.z = G.reveil.z;
     LB.yaw = G.ry + Math.PI;
   } else {
     const H = save.vil.find(B => B.t === 'maison');

@@ -90,7 +90,6 @@ const placePack = () => (placeOrigine(PLACE) ? [] : [['place', PLACE.x, PLACE.z,
 function islApply(vil, terr, evo, place) {
   PLACE = placeLue(place) || Object.assign({}, PLACE0);
   if (!VISIT.on) save.place = PLACE;
-  placeMettre();
   for (const g of vilV.values()) lob.remove(g);
   vilV.clear();
   hallV = museeV = null;
@@ -101,6 +100,8 @@ function islApply(vil, terr, evo, place) {
   LB.a = null;
   save.vil = vil;
   save.evo = evo;
+  citNiveau(evo); // (citadelle) le niveau de la Citadelle de cette île : le plus grand qui tient
+  placeMettre();
   TH.fill(0);
   if (typeof terr === 'string' && terr.length === NV)
     for (let i = 0; i < NV; i++) TH[i] = Math.max(TMIN, Math.min(TMAX, (terr.charCodeAt(i) - 77) / 4));

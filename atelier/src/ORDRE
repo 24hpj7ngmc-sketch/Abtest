@@ -33,6 +33,7 @@ lobby/base.js
 lobby/jeux.js
 lobby/terrain.js
 lobby/portails.js
+lobby/citadelle.js
 lobby/chemins.js
 lobby/village.js
 lobby/evolution.js

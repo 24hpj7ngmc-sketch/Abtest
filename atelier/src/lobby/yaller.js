@@ -67,7 +67,7 @@ function yaCible(c) {
   else if (c.t) B = save.vil.find(o => o.t === c.t && !o.o) || null;
   else if (Number.isFinite(c.x) && Number.isFinite(c.z)) {
     const n = String(c.nom || 'là-bas');
-    return { but: [c.x, c.z], nom: n, art: n, B: null };
+    return { but: [c.x, c.z], nom: n, art: n, B: null, col: c.col };
   } else return null;
   if (!B) return null;
   const n = yaNomB(B);
@@ -105,7 +105,18 @@ function yaGrille(ax, az, bx, bz) {
       for (let i = i0; i <= i1; i++) if (Math.hypot(x0 + i + 0.5 - cx, z0 + j + 0.5 - cz) < r) bl[i + j * w] = 1;
   };
   for (const B of save.vil) if (!CAT[B.t].pass) poser(B.x, B.z, rOf(B) + 0.9);
-  for (const o of lobCercles(true)) poser(o[0], o[1], o[2] + 0.8);
+  // (citadelle) les remparts (sauf la porte) ; si l'on est sur le chemin de ronde, tout sauf le chemin de ronde
+  {
+    const haut = citHaut(LB.y),
+      R = CIT.P.Rout + 1.5,
+      i0 = Math.max(0, Math.floor(CIT.x - R - x0)),
+      i1 = Math.min(w - 1, Math.ceil(CIT.x + R - x0)),
+      j0 = Math.max(0, Math.floor(CIT.z - R - z0)),
+      j1 = Math.min(h - 1, Math.ceil(CIT.z + R - z0));
+    for (let j = j0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++) if (citGrille(x0 + i + 0.5, z0 + j + 0.5, haut)) bl[i + j * w] = 1;
+  }
+  for (const o of lobCercles(true)) poser(o[0], o[1], o[2] + (o.length > 3 ? 0.3 : 0.8)); // (citadelle) les piliers et le mobilier de la Citadelle : une marge plus mince, la cour est serrée
   return { x0, z0, w, h, bl, hy };
 }
 const yaCase = (G, x, z) => {
@@ -548,9 +559,14 @@ const yaSig = () =>
   '|' +
   [PLACE.x, PLACE.z, PLACE.r].map(v => v.toFixed(1)).join(':');
 function yaArrive() {
-  const nom = YA.art;
+  const nom = YA.art,
+    col = YA.cible && YA.cible.col; // (citadelle) le but est une colonne de lumière : monter ou descendre
   if (YA.mode === 'manuel' && typeof ath === 'object' && ath.annonceVive('ya'))
-    ath.toast('Tu y es · ' + nom, { marque: 'va', cle: 'ya', duree: 2.5 });
+    ath.toast(col ? (col === 'monte' ? 'Monte' : 'Descends') + ' par la colonne de lumière' : 'Tu y es · ' + nom, {
+      marque: 'va',
+      cle: 'ya',
+      duree: 2.5
+    });
   yAllerStop(true);
   SND.play('pure');
 }
@@ -714,7 +730,7 @@ function yaCarteTouche(ev) {
     const d = Math.hypot(G.x - wx, G.z - wz);
     if (d < bd) {
       bd = d;
-      best = { x: G.x, z: G.z, G, cible: { x: G.x, z: G.z, nom: G.t } };
+      best = { x: G.x, z: G.z, G, cible: citCible(G) };
     }
   }
   if (!best) {

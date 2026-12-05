@@ -122,9 +122,7 @@ function terrDraw() {
       c = K.mix(c, TC.sand, sst(-0.25, -0.8, h));
       c = K.mix(c, TC.mud, sst(-1.6, -2.6, h));
       c = K.mix(c, TC.rim, sst(RI - 4.5, RI - 1.5, r) * 0.8);
-      let pd = 1e9;
-      for (const G of LGAMES) pd = Math.min(pd, Math.hypot(G.x - x, G.z - z));
-      c = K.mix(c, TC.pad, sst(PADR + 1, PADR - 2.5, pd));
+      c = K.mix(c, TC.pad, sst(PADR + 1, PADR - 2.5, citDist(x, z) - CIT.P.Rin + PADR)); // le dallage : dans la cour seulement
       VCo[q * 3] = c[0];
       VCo[q * 3 + 1] = c[1];
       VCo[q * 3 + 2] = c[2];

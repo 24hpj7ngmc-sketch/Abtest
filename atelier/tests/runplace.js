@@ -1,8 +1,8 @@
-// La place des portails (chantier « jeux », morceau P) : une seule place porte tous les portails de LGAMES et se déplace d'un bloc au Marteau, comme un bâtiment.
-// vieille sauvegarde (la place est posée une fois à l'ancienne place : portails à (±7,6 ; −46), même sens qu'avant, rien d'écrasé) ; le geste (toucher un portail avec le Marteau prend la place entière, on vise, Poser) ;
-// les deux portails bougent ensemble et gardent leur écart ; obstacles, sol aplani, chemins, arbres et « Trop près des portails » suivent (on ne bâtit plus là où elle arrive, on peut là où elle était) ;
+// La place des portails (chantier « jeux », morceau P ; depuis le chantier « citadelle », la place gardée est la PORTE de la Citadelle des portails : docs/CITADELLE-CONTRAT.md) : une seule place porte tous les portails de LGAMES et se déplace d'un bloc au Marteau, comme un bâtiment.
+// vieille sauvegarde (la place (0, −46) d'avant la Citadelle passe à la porte par défaut (0, −44)) ; le geste (viser la Citadelle avec le Marteau prend la place entière, on vise, Poser) ;
+// les portails bougent ensemble, à leur place du plan (CITPLAN) ; obstacles, sol aplani, chemins, arbres et « Trop près de la Citadelle des portails » suivent (on ne bâtit plus là où elle arrive, on peut là où elle était) ;
 // rien dans save.vil (ni rangée, ni comptée) ; gardée au rechargement ; dans le paquet de l'île (crew, multi) et lue par islParse (une version d'avant l'ignore : type inconnu) ; en visite : l'île visitée a la sienne,
-// le Marteau est refusé (visiteur, membre simple), accepté pour le chef et les adjoints ; 3 portails (une entrée de LGAMES ajoutée le temps du test) à 15,2 m l'un de l'autre ; aucune erreur de page.
+// le Marteau est refusé (visiteur, membre simple), accepté pour le chef et les adjoints ; 3 portails (une entrée de LGAMES ajoutée le temps du test), au plan ; aucune erreur de page.
 // Capture : shots/place-deplacee.png (test3d).   usage : ./mktest.sh puis node tests/runplace.js (≈ 40 s)
 const { chromium } = require('playwright');
 const path = require('path');
@@ -75,44 +75,53 @@ const fs = require('fs');
           lz: G.lab.position.z
         })),
         lobs: g.LOBS.map(o => o.slice()),
-        vil: g.save.vil.length
+        vil: g.save.vil.length,
+        // chaque portail à sa place du plan (centre + repère local tourné de r), modèle et étiquette avec lui
+        plan: (() => {
+          const C = g.getCIT(),
+            Q = g.CITPLAN(g.LGAMES.length, g.getCITE()),
+            r = g.getPlace().r,
+            s = Math.sin(r),
+            c = Math.cos(r);
+          return g.LGAMES.every((G, i) => {
+            const q = Q.portails[i];
+            return (
+              Math.abs(G.x - (C.x + q.x * c + q.z * s)) < 0.01 &&
+              Math.abs(G.z - (C.z - q.x * s + q.z * c)) < 0.01 &&
+              Math.abs(G.ry - (q.ry + r)) < 1e-6 &&
+              G.v.position.x === G.x &&
+              G.v.position.z === G.z &&
+              G.v.rotation.y === G.ry &&
+              G.lab.position.x === G.x &&
+              G.lab.position.z === G.z
+            );
+          });
+        })()
       };
     });
   const E0 = 0.0001;
   // ---- 1. vieille sauvegarde : la place est posée à l'ancienne place
   let p = await ouvre('test.html');
-  const dessus = await p.evaluate(() => {
-    const g = __g();
-    // les portails d'avant : (−7,6 ; −46) et (7,6 ; −46), ry = atan2(−x × 0,35, 8)
-    return { avant: [-7.6, 7.6].map(x => [x, -46, Math.atan2(-x * 0.35, 8)]), cat: g.CATK.includes('place') };
-  });
   let e = await etat(p);
   ok(
-    'vieille sauvegarde : la place est posée à (0, −46), face au sud',
-    e.save && e.save.x === 0 && e.save.z === -46 && e.save.r === 0 && e.place.x === 0 && e.centre.z === -46,
+    'place par défaut : la porte en (0, −44), face au sud',
+    e.save && e.save.x === 0 && e.save.z === -44 && e.save.r === 0 && e.place.x === 0 && e.centre.z === -44,
     e
   );
   ok(
-    'les deux portails sont exactement où ils étaient (±7,6 ; −46) avec le même sens, modèle et étiquette avec eux',
-    e.G.length === 2 &&
-      e.G.every(
-        (G, i) =>
-          G.x === dessus.avant[i][0] &&
-          G.z === -46 &&
-          G.ry === dessus.avant[i][2] &&
-          G.vx === G.x &&
-          G.vz === G.z &&
-          G.vry === G.ry &&
-          G.lx === G.x &&
-          G.lz === G.z
-      ),
+    'les deux portails sont à leur place du plan (au fond de la cour), modèle et étiquette avec eux',
+    e.G.length === 2 && e.plan,
     e.G
   );
-  ok('quatre obstacles, deux de part et d’autre de chaque portail', e.lobs.length === 4, e.lobs);
+  ok(
+    'cinq obstacles : deux piliers de part et d’autre de chaque portail, et la tour',
+    e.lobs.filter(o => o.length === 4).length === 4 && e.lobs.some(o => o[2] > 10),
+    e.lobs
+  );
   ok('la place n’est pas dans save.vil (ni rangée, ni comptée)', e.vil === 0, e.vil);
   await p.waitForTimeout(300);
   const st1 = await p.evaluate(() => JSON.parse(localStorage.getItem('ile5-save')).place);
-  ok('elle est dans la sauvegarde dès le premier enregistrement', st1 && st1.x === 0 && st1.z === -46, st1);
+  ok('elle est dans la sauvegarde dès le premier enregistrement', st1 && st1.x === 0 && st1.z === -44, st1);
   // la sauvegarde d'une île qui a des bâtiments : rien n'est écrasé
   const sans = await p.evaluate(() => {
     const g = __g();
@@ -132,8 +141,8 @@ const fs = require('fs');
       G0 = g.LGAMES[0];
     g.lobTool('marteau');
     L.item = 'fontaine';
-    L.x = G0.x;
-    L.z = G0.z + 5;
+    L.x = g.getCIT().x;
+    L.z = g.getCIT().z + 14; // dans la cour, face aux portails du fond
     L.yaw = 0;
     L.y = g.hAt(L.x, L.z);
     let vise = false;
@@ -151,7 +160,7 @@ const fs = require('fs');
     const item = L.item;
     return { vise, takeP, item, libelle: libelle || '', n: g.LGAMES.length };
   });
-  ok('Marteau visant un portail : « Déplacer la place des portails »', geste.vise && geste.takeP, geste);
+  ok('Marteau visant la Citadelle : « Déplacer la place des portails »', geste.vise && geste.takeP, geste);
   ok('le geste prend la place entière (le Marteau passe sur « Place des portails »)', geste.item === 'place', geste);
   // on se met ailleurs (au nord-est), on vise, on pose
   const pose = await p.evaluate(async () => {
@@ -178,27 +187,16 @@ const fs = require('fs');
     { pose, centre: e.centre }
   );
   ok('le Marteau reprend un bâtiment à poser (plus la place en main)', pose.item !== 'place', pose);
-  const [A, B] = e.G;
   ok(
-    'les deux portails ont bougé ensemble et gardent leur écart de 15,2 m',
-    Math.abs(Math.hypot(A.x - B.x, A.z - B.z) - 15.2) < E0 &&
-      Math.abs((A.x + B.x) / 2 - cx) < E0 &&
-      Math.abs((A.z + B.z) / 2 - cz) < E0,
-    e.G
-  );
-  ok(
-    'tournée comme on tourne un bâtiment : le sens des portails suit la place (ry = atan2(−x × 0,35, 8) + r)',
-    e.G.every((G, i) => {
-      const lx = (i - 0.5) * 15.2;
-      return Math.abs(G.ry - (Math.atan2(-lx * 0.35, 8) + e.centre.r)) < E0 && G.vry === G.ry;
-    }) && Math.abs(e.centre.r - (pose.yaw + pose.rot)) < 0.011,
+    'les portails ont bougé ensemble : tous à leur place du plan, tournés comme la place',
+    e.plan && Math.abs(e.centre.r - (pose.yaw + pose.rot)) < 0.011,
     { G: e.G, r: e.centre.r, pose }
   );
   ok(
     'modèles, étiquettes et obstacles suivent',
     e.G.every(G => G.vx === G.x && G.vz === G.z && G.lx === G.x && G.lz === G.z) &&
-      e.lobs.length === 4 &&
-      e.lobs.every(o => e.G.some(G => Math.hypot(o[0] - G.x, o[1] - G.z) < 4.2)),
+      e.lobs.filter(o => o.length === 4).length === 4 &&
+      e.G.every(G => e.lobs.filter(o => o.length === 4 && Math.hypot(o[0] - G.x, o[1] - G.z) < 4.2).length === 2),
     { G: e.G, lobs: e.lobs }
   );
   ok('la place n’est toujours pas dans save.vil', e.vil === 3, e.vil);
@@ -210,22 +208,24 @@ const fs = require('fs');
         G = g.LGAMES,
         c = g.placeCentre(),
         gate = g.ROADS.nodes.find(n => n.gate),
-        arbres = (g.PAY && g.PAY.val ? g.PAY.val : []).filter(v =>
-          G.some(Q => Math.hypot(Q.x - v[0][0], Q.z - v[0][1]) < g.PADR + 2.5)
+        C = g.getCIT(),
+        arbres = (g.PAY && g.PAY.val ? g.PAY.val : []).filter(
+          v => Math.hypot(C.x - v[0][0], C.z - v[0][1]) < C.P.emprise
         ).length;
       return {
         haut: G.map(Q => g.hAt(Q.x, Q.z)),
         gate: gate && [gate.x, gate.z],
         centre: [c.x, c.z],
+        porteAv: g.citMonde(0, C.P.Rout + 4),
         reliées: g.ROADS.edges.filter(e => e.i === 0 || e.j === 0).length,
-        ici: g.vilWhy('lanterne', G[0].x, G[0].z + 1),
+        ici: g.vilWhy('lanterne', C.x, C.z),
         la: g.vilWhy('lanterne', ox, oz),
-        ancien: g.vilWhy('caisses', ox + 7.6, oz),
+        ancien: g.vilWhy('caisses', ox - 7.6, oz + 10),
         arbres,
         locks: g.TLOCK.reduce((n, v) => n + v, 0)
       };
     },
-    [0, -46]
+    [-22, -50]
   );
   ok(
     'sol aplani sous les portails arrivés',
@@ -233,28 +233,28 @@ const fs = require('fs');
     sol.haut
   );
   ok(
-    'le nœud des portails du réseau de chemins est au centre de la place',
-    sol.gate && Math.hypot(sol.gate[0] - sol.centre[0], sol.gate[1] - sol.centre[1]) < 0.001 && sol.reliées >= 1,
+    'le nœud des portails du réseau de chemins est devant la porte (à Rout + 4 du centre), relié',
+    sol.gate && Math.hypot(sol.gate[0] - sol.porteAv[0], sol.gate[1] - sol.porteAv[1]) < 0.001 && sol.reliées >= 1,
     sol
   );
   ok(
-    'on ne peut plus bâtir là où elle est arrivée : « Trop près des portails »',
-    sol.ici === 'Trop près des portails',
+    'on ne peut plus bâtir là où elle est arrivée : « Trop près de la Citadelle des portails »',
+    sol.ici === 'Trop près de la Citadelle des portails',
     sol.ici
   );
   ok('on peut bâtir là où elle était', sol.la === '' && sol.ancien === '', sol);
   ok('aucun arbre ni rocher semé sur la nouvelle place', sol.arbres === 0, sol.arbres);
   const sup = await p.evaluate(() => {
     const g = __g();
-    return { demo: g.save.vil.length, why: g.placeWhy(0, 0, 0) };
+    return { demo: g.save.vil.length, why: g.placeWhy(0, 0, 0) }; // la porte au Hall : la Citadelle derrière couvre le village
   });
   ok('une place posée sur le Hall est refusée (« Pas la place »)', sup.why === 'Pas la place', sup);
   // refus : au bord, dans l'eau
   const refus = await p.evaluate(() => {
     const g = __g();
-    return { bord: g.placeWhy(0, g.getRI() - 6, 0), eau: g.placeWhy(60, 80, 0), ok: g.placeWhy(0, -46, 0) };
+    return { bord: g.placeWhy(0, g.getRI() - 6, 0), eau: g.placeWhy(60, 80, 0), ok: g.placeWhy(0, -44, 0) };
   });
-  ok('refus au bord de l’île', refus.bord === 'Trop près du bord', refus);
+  ok('refus au bord de l’île (la Citadelle entière doit tenir)', refus.bord === 'Trop près du bord', refus);
   ok(
     'refus sur l’eau, ou sinon un endroit libre',
     refus.eau === "Dans l'eau" || refus.eau === 'Pas la place' || refus.eau === '',
@@ -347,14 +347,14 @@ const fs = require('fs');
     const g = __g(),
       G = g.LGAMES;
     return {
-      lobs: g.LOBS.every(o => G.some(Q => Math.hypot(o[0] - Q.x, o[1] - Q.z) < 4.2)),
-      why: g.vilWhy('lanterne', G[0].x, G[0].z + 1),
-      la: g.vilWhy('lanterne', 0, -46)
+      lobs: g.LOBS.filter(o => o.length === 4).every(o => G.some(Q => Math.hypot(o[0] - Q.x, o[1] - Q.z) < 4.2)),
+      why: g.vilWhy('lanterne', g.getCIT().x, g.getCIT().z),
+      la: g.vilWhy('lanterne', -22, -50)
     };
   });
   ok(
     'et le sol, les obstacles suivent après rechargement (rien bâti où elle est, on peut où elle était)',
-    reld.lobs && reld.why === 'Trop près des portails' && reld.la === '',
+    reld.lobs && reld.why === 'Trop près de la Citadelle des portails' && reld.la === '',
     reld
   );
   // ---- 5. en visite : la place de l'île visitée, le Marteau refusé ; au retour, la mienne
@@ -383,7 +383,11 @@ const fs = require('fs');
     vis
   );
   ok('en visite : Marteau refusé (visiteur)', vis.outil1 === 'main', vis);
-  ok('visite d’une île sans place : la place d’origine', vis.v2.x === 0 && vis.v2.z === -46 && vis.v2.r === 0, vis.v2);
+  ok(
+    'visite d’une île sans place : la place par défaut (la porte en (0, −44))',
+    vis.v2.x === 0 && vis.v2.z === -44 && vis.v2.r === 0,
+    vis.v2
+  );
   ok(
     'retour chez soi : ma place est revenue',
     Math.abs(vis.home.x - vis.mine.x) < E0 &&
@@ -435,33 +439,44 @@ const fs = require('fs');
       raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))),
       lire = () =>
         g.LGAMES.map(G => ({ x: G.x, z: G.z, ry: G.ry, vx: G.v.position.x, vz: G.v.position.z, lx: G.lab.position.x }));
-    const a = lire(),
+    const plan = () => {
+        const C = g.getCIT(),
+          Q = g.CITPLAN(g.LGAMES.length, g.getCITE()),
+          r = g.getPlace().r,
+          s = Math.sin(r),
+          c = Math.cos(r);
+        return g.LGAMES.every((G, i) => {
+          const q = Q.portails[i];
+          return (
+            Math.abs(G.x - (C.x + q.x * c + q.z * s)) < 0.01 &&
+            Math.abs(G.z - (C.z - q.x * s + q.z * c)) < 0.01 &&
+            Math.abs(G.ry - (q.ry + r)) < 1e-6
+          );
+        });
+      },
+      a = lire(),
+      plan0 = plan(),
+      ry0 = g.LGAMES[0].ry,
       lobs = g.LOBS.length;
     g.save.dev = true;
-    const pose = g.vilPlace('place', -40, -50, 1.1);
+    const pose = g.vilPlace('place', -30, -40, 1.1);
     g.save.dev = false;
     await raf();
-    return { n: g.LGAMES.length, a, lobs, pose, b: lire(), c: g.placeCentre() };
+    return { n: g.LGAMES.length, a, lobs, pose, b: lire(), c: g.placeCentre(), plan0, plan1: plan(), ry0 };
   });
-  ok('trois entrées dans LGAMES : trois portails', t3.n === 3 && t3.lobs === 6, t3);
   ok(
-    'à la place d’origine : −15,2 / 0 / +15,2 autour de (0, −46), dans l’ordre de la liste',
-    t3.a.length === 3 &&
-      [-15.2, 0, 15.2].every(
-        (x, i) => Math.abs(t3.a[i].x - x) < E0 && Math.abs(t3.a[i].z + 46) < E0 && t3.a[i].vx === t3.a[i].x
-      ),
+    'trois entrées dans LGAMES : trois portails (les trois piliers par deux, et la tour)',
+    t3.n === 3 && t3.lobs >= 7,
+    t3
+  );
+  ok(
+    'à la place par défaut : trois portails au fond de la cour, à leur place du plan',
+    t3.n === 3 && t3.plan0 && t3.a.every(G => G.vx === G.x && G.vz === G.z),
     t3.a
   );
-  const dd = (a, c) => Math.hypot(a.x - c.x, a.z - c.z);
   ok(
-    'déplacée et tournée : toujours 15,2 m entre deux, centrée sur la place, modèles avec eux',
-    t3.pose &&
-      Math.abs(dd(t3.b[0], t3.b[1]) - 15.2) < E0 &&
-      Math.abs(dd(t3.b[1], t3.b[2]) - 15.2) < E0 &&
-      Math.abs(t3.b[1].x + 40) < 0.011 &&
-      Math.abs(t3.b[1].z + 50) < 0.011 &&
-      t3.b.every(G => G.vx === G.x && G.vz === G.z) &&
-      Math.abs(t3.b[1].ry - 1.1) < E0,
+    'déplacée et tournée : les trois suivent, à leur place du plan, modèles avec eux',
+    t3.pose && t3.plan1 && t3.b.every(G => G.vx === G.x && G.vz === G.z) && Math.abs(t3.b[0].ry - t3.ry0 - 1.1) < E0,
     t3.b
   );
   await p.close();

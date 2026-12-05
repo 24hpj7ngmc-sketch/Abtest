@@ -21,7 +21,7 @@ function lobView() {
     if (d > r) r = d;
   };
   for (const B of save.vil) if (CAT[B.t].act) f(B.x, B.z);
-  for (const G of LGAMES) f(G.x, G.z);
+  r = Math.max(r, Math.hypot(CIT.x, CIT.z) + CIT.P.Rout + 6); // (citadelle) tout le cercle des remparts
   f(LB.x, LB.z);
   return Math.min(r, RI + 8);
 }
@@ -56,6 +56,26 @@ function lobMini(g, px, big) {
     g.lineTo(X(e.bx), Z(e.bz));
   }
   g.stroke();
+  // (citadelle) le cercle des remparts, la tour au milieu et la porte (le cercle grandit avec l'évolution)
+  {
+    const cx = X(CIT.x),
+      cz = Z(CIT.z),
+      R = CIT.P.Rout * k;
+    g.fillStyle = 'rgba(226,214,255,.28)';
+    g.strokeStyle = '#c9b6ff';
+    g.lineWidth = big ? 2 : 3;
+    g.beginPath();
+    g.arc(cx, cz, R, 0, 7);
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#b79cff';
+    g.beginPath();
+    g.arc(cx, cz, CIT.P.tour.r * k, 0, 7);
+    g.fill();
+    const pt = citMonde(0, CIT.P.Rout);
+    g.fillStyle = '#ffffff';
+    g.fillRect(X(pt[0]) - (big ? 2 : 3), Z(pt[1]) - (big ? 2 : 3), big ? 4 : 6, big ? 4 : 6);
+  }
   g.strokeStyle = '#10202a';
   g.lineWidth = 1.5;
   for (const B of save.vil) {
@@ -167,7 +187,7 @@ function lobMini(g, px, big) {
           }
         }
       };
-    for (const G of LGAMES) lab(G.n, X(G.x), Z(G.z));
+    for (const G of LGAMES) lab(G.etage ? G.n + ' ↑' : G.n, X(G.x), Z(G.z)); // ↑ : sur le chemin de ronde (l'étage)
     for (const B of save.vil) {
       const C = CAT[B.t];
       if (C.act) lab(C.n.toUpperCase(), X(B.x), Z(B.z));

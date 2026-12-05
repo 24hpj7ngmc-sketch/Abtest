@@ -1,45 +1,89 @@
 // [lobby/portails.js] Les portails sur leur parvis au nord, la montagne, les parcelles et le relief de base de l'île (terraBase).
 // ---- les portails, au nord, sur leur parvis de marbre : un par mini-jeu. Le second mène à Dernier Toit depuis la V10.1 (voir « DERNIER TOIT » plus bas). Ils reculent quand l'île grandit.
-// ---- LA PLACE DES PORTAILS : une seule place porte tous les portails (un par mini-jeu), côte à côte. Elle se déplace d'un bloc, comme un bâtiment (Marteau), et se garde dans save.place = { x, z, r } (centre, sens comme un bâtiment).
-// PLACE : la place de l'île où l'on est (la sienne, ou celle de l'île visitée) ; save.place reste toujours la sienne. Une vieille sauvegarde la reçoit une fois, à l'ancienne place des portails (0, −46), face au sud. Une île visitée sans place (écrite par une version d'avant) : la place d'origine.
-const PLACE0 = { x: 0, z: -46, r: 0 },
-  PGAP = 15.2, // l'écart entre deux portails, en mètres
-  placeLue = p =>
-    p &&
-    typeof p === 'object' &&
-    [p.x, p.z, p.r].every(Number.isFinite) &&
-    Math.hypot(p.x, p.z) <= ILR[5] && {
-      x: Math.round(p.x * 100) / 100,
-      z: Math.round(p.z * 100) / 100,
-      r: Math.round((p.r % 6.2832) * 100) / 100
-    };
-let PLACE = (save.place = placeLue(save.place) || Object.assign({}, PLACE0));
+// ---- LA PLACE DES PORTAILS (chantier « citadelle », docs/CITADELLE-CONTRAT.md) : une seule place porte tous les portails (un par mini-jeu) ; c'est désormais la PORTE de la Citadelle des portails (le cercle de remparts part vers le fond, derrière elle).
+// Elle se déplace d'un bloc, comme un bâtiment (Marteau), et se garde dans save.place = { x, z, r } (la porte, sens comme un bâtiment : r = 0, la porte regarde vers le sud, le village).
+// PLACE : la place de l'île où l'on est (la sienne, ou celle de l'île visitée) ; save.place reste toujours la sienne. Une vieille sauvegarde la reçoit une fois, à la place par défaut (la porte en (0, −44)).
+// Celle d'avant la Citadelle (0, −46, 0), qui était le centre de la rangée de portails, passe à la nouvelle. Une île visitée sans place (écrite par une version d'avant) : la place par défaut.
+const PLACE0 = { x: 0, z: -44, r: 0 },
+  PLACE_V0 = { x: 0, z: -46, r: 0 }, // l'ancienne origine (chantier « jeux » : le centre de la rangée)
+  placeLue = p => {
+    const q = p &&
+      typeof p === 'object' &&
+      [p.x, p.z, p.r].every(Number.isFinite) &&
+      Math.hypot(p.x, p.z) <= ILR[5] && {
+        x: Math.round(p.x * 100) / 100,
+        z: Math.round(p.z * 100) / 100,
+        r: Math.round((p.r % 6.2832) * 100) / 100
+      };
+    return q && q.x === PLACE_V0.x && q.z === PLACE_V0.z && q.r === PLACE_V0.r ? Object.assign({}, PLACE0) : q;
+  };
+let PLACE = (save.place = placeLue(save.place) || Object.assign({}, PLACE0)),
+  CITE = 1, // le niveau de la Citadelle posée (1 à 6 : le plus grand niveau ≤ save.evo qui tient, lobby/citadelle.js)
+  CIT = null; // la Citadelle d'à présent : { P: CITPLAN(n, CITE), e, x, z (le centre), r, s, c }
 const placeCentre = () => ({ x: PLACE.x, z: PLACE.z, r: PLACE.r }),
   placeOrigine = p => p.x === PLACE0.x && p.z === PLACE0.z && p.r === PLACE0.r,
-  // où seraient les n portails si la place était en (x, z) tournée de r : [[x, z, ry], …], dans l'ordre de la liste
-  placePos = (x, z, r, n) => {
-    const c = Math.cos(r),
-      s = Math.sin(r),
-      o = [];
-    for (let i = 0; i < n; i++) {
-      const lx = (i - (n - 1) / 2) * PGAP;
-      o.push([x + lx * c, z - lx * s, Math.atan2(-lx * 0.35, 8) + r]);
-    }
-    return o;
+  // le centre de la Citadelle dont la porte est en (x, z) tournée de r, au niveau e : la porte reste, le cercle part derrière
+  citCentreDe = (x, z, r, e) => {
+    const R = CITPLAN(LGAMES.length, e).Rout;
+    return [x - Math.sin(r) * R, z - Math.cos(r) * R];
   };
-// pose x, z, ry de chaque entrée de LGAMES d'après la place (avant de dessiner les portails, et après chaque déplacement)
+// refait CIT d'après PLACE et CITE
+function citMaj() {
+  const P = CITPLAN(LGAMES.length, CITE),
+    s = Math.sin(PLACE.r),
+    c = Math.cos(PLACE.r);
+  CIT = {
+    P,
+    e: CITE,
+    x: PLACE.x - s * P.Rout,
+    z: PLACE.z - c * P.Rout,
+    r: PLACE.r,
+    s,
+    c,
+    mont: CIT && CIT.mont,
+    dehors: CIT && CIT.dehors
+  };
+  return CIT;
+}
+// du repère de la Citadelle (origine au centre, +Z = la porte) au monde, et retour
+const citMonde = (lx, lz) => [CIT.x + lx * CIT.c + lz * CIT.s, CIT.z - lx * CIT.s + lz * CIT.c],
+  citLocal = (x, z) => {
+    const dx = x - CIT.x,
+      dz = z - CIT.z;
+    return [dx * CIT.c - dz * CIT.s, dx * CIT.s + dz * CIT.c];
+  },
+  // la distance d'un point au centre de la Citadelle
+  citDist = (x, z) => Math.hypot(x - CIT.x, z - CIT.z),
+  // vrai si (x, z) est à moins de m mètres de l'emprise (rien d'autre ne s'y bâtit ni n'y pousse)
+  citProche = (x, z, m) => citDist(x, z) < CIT.P.emprise + (m || 0),
+  // où seraient les n portails si la porte était en (x, z) tournée de r, au niveau e : [[x, z, ry, y], …], dans l'ordre de la liste
+  placePos = (x, z, r, n, e) => {
+    const P = CITPLAN(n, e || CITE),
+      s = Math.sin(r),
+      c = Math.cos(r),
+      cx = x - s * P.Rout,
+      cz = z - c * P.Rout;
+    return P.portails.map(q => [cx + q.x * c + q.z * s, cz - q.x * s + q.z * c, q.ry + r, q.y]);
+  };
+// pose x, z, y, ry (et etage, reveil) de chaque entrée de LGAMES d'après la place (avant de dessiner les portails, et après chaque déplacement)
 function placeMettre() {
-  const o = placePos(PLACE.x, PLACE.z, PLACE.r, LGAMES.length);
+  citMaj();
   LGAMES.forEach((G, i) => {
-    G.x = o[i][0];
-    G.z = o[i][1];
-    G.ry = o[i][2];
+    const q = CIT.P.portails[i],
+      w = citMonde(q.x, q.z),
+      v = citMonde(q.reveil.x, q.reveil.z);
+    G.x = w[0];
+    G.z = w[1];
+    G.y = q.y;
+    G.ry = q.ry + PLACE.r;
+    G.etage = q.etage;
+    G.reveil = { x: v[0], z: v[1], y: q.reveil.y };
   });
 }
 placeMettre();
 for (const G of LGAMES) {
   const ry = G.ry,
-    v = lput('set.portail', G.x, 0, G.z, ry),
+    v = lput('set.portail', G.x, G.y, G.z, ry),
     cy = (v.userData.prep.center || [0, 3.2, 0])[1],
     u = { t: { value: 0 }, on: { value: G.open ? 1 : 0 } };
   G.u = u;
@@ -173,9 +217,7 @@ function terraBase() {
     if (F && r < R + 6) {
       h = F(x, z, r, Math.atan2(x, -z), (r - CORE) / bw);
       if (h > 0) h *= sst(R - 4, R - 13, r);
-      let pd = 1e9;
-      for (const G of LGAMES) pd = Math.min(pd, Math.hypot(G.x - x, G.z - z));
-      h *= sst(PADR + 1, PADR + 10, pd);
+      h *= sst(PADR + 1, PADR + 10, citDist(x, z) - CIT.P.sol + PADR); // à plat sous la Citadelle (rayon sol), puis le relief revient
     }
     MH0[i] = h;
   }

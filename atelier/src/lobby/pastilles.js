@@ -265,9 +265,7 @@ function pastMaj() {
           duree: p.B || p.G ? 6 : undefined,
           // (Y aller) une annonce qui parle d'un bâtiment (ou d'un portail) : le petit bouton « Y aller › » dans la pilule
           action:
-            yaOn() && (p.B || p.G)
-              ? { nom: 'Y aller ›', f: () => yAller(p.B ? { B: p.B } : { x: p.G.x, z: p.G.z, nom: p.G.t }) }
-              : undefined
+            yaOn() && (p.B || p.G) ? { nom: 'Y aller ›', f: () => yAller(p.B ? { B: p.B } : citCible(p.G)) } : undefined
         });
   }
   PAST.init = on;
