@@ -441,11 +441,12 @@ function musExpo(o) {
   const f = o.P.filter(P => !musK(P.k) && musLo()[P.k] > 0).map(P => P.k),
     st = HEROS.map(e => [elH(e), musLo()['etoile_' + e] ? 1 : 0]),
     h = lvOf(o.B) >= 4 ? 1 : 0,
-    key = f.join() + '|' + st.join(';') + '|' + h,
+    l = lvOf(o.B),
+    key = f.join() + '|' + st.join(';') + '|' + h + '|' + l,
     sp = o.P.map(P => musLo()[P.k] || 0).join() + st.join(';');
   if (key !== o.key) {
     if (o.m) o.inn.remove(o.m);
-    o.m = mdlOf('mus.pieces', { f, st, h }, key, { cast: false });
+    o.m = mdlOf('mus.pieces', { f, st, h, l }, key, { cast: false });
     o.inn.add(o.m);
     o.key = key;
   }
@@ -762,10 +763,11 @@ function marPlaques(o) {
 // le modèle exposé (dès la pose) ; les plaques, qui disent les prix, à chaque image où la boutique est assez près (marExpo)
 function marModele(o) {
   const st = HEROS.map(e => elH(e)),
-    key = st.join() + '|' + (save.boost ? 1 : 0);
+    l = lvOf(o.B),
+    key = st.join() + '|' + (save.boost ? 1 : 0) + '|' + l;
   if (key !== o.key) {
     if (o.m) o.inn.remove(o.m);
-    o.m = mdlOf('mar.articles', { st, bo: save.boost ? 1 : 0 }, key, { cast: false });
+    o.m = mdlOf('mar.articles', { st, bo: save.boost ? 1 : 0, l }, key, { cast: false });
     o.inn.add(o.m);
     o.key = key;
   }

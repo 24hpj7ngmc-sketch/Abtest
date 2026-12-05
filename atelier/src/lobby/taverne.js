@@ -249,7 +249,15 @@ function tavVue(B, inn, pr) {
     inn.add(me);
     return { cv, tex, me, sig: '' };
   };
-  return { B, inn, D: pr.defis ? toile(pr.defis) : null, R: pr.records ? toile(pr.records) : null, tro: null, tk: '' };
+  return {
+    B,
+    inn,
+    D: pr.defis ? toile(pr.defis) : null,
+    R: pr.records ? toile(pr.records) : null,
+    tro: null,
+    tk: '',
+    pt: pr.trophees
+  };
 }
 // les trophées gagnés : l'île en Normal, l'île en Difficile, le toit, les défis
 function tavTro() {
@@ -483,7 +491,7 @@ function tavTick(u, g) {
       vd,
     sr = [r.normal || 0, r.hard || 0, r.toit || 0, save.qd || 0, vr].join(),
     t = tavTro(),
-    tk = t.join('');
+    tk = t.join('') + '|' + (o.pt || []).join(); // (géants) le manteau change de place avec le niveau
   if (o.D && sd !== o.D.sig) {
     o.D.sig = sd;
     tavDefis(o.D, vd);
@@ -494,7 +502,7 @@ function tavTick(u, g) {
   }
   if (tk !== o.tk) {
     if (o.tro) o.inn.remove(o.tro);
-    o.tro = mdlOf('tav.trophees', { t }, tk, { cast: false });
+    o.tro = mdlOf('tav.trophees', { t, p: o.pt }, tk, { cast: false });
     o.inn.add(o.tro);
     o.tk = tk;
   }
