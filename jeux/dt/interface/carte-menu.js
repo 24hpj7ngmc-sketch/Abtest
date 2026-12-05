@@ -46,6 +46,16 @@ const CARTEMENU = (() => {
 .cm .cm-j i{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--c,#cfe);color:#10202a;font:700 12px var(--display,system-ui);font-style:normal}
 .cm .cm-j span{flex:1;min-width:0;color:var(--fg,#ecf7f8);font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm .cm-j small{flex:none;color:var(--mute,#a2c0c7);font-size:11px}
+.cm .cm-ef{display:flex;flex-direction:column;gap:4px}
+.cm .cm-ef-t{display:flex;justify-content:space-between;margin:2px 0 0;font:700 11px var(--display,system-ui);color:var(--mute,#a2c0c7);text-transform:uppercase;letter-spacing:.06em}
+.cm .cm-ef-l{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.cm .cm-ef-l div{display:flex;align-items:center;gap:7px;min-width:0;padding:3px 8px 3px 4px;border:1px solid var(--line,rgba(255,255,255,.18));border-radius:9px;background:rgba(0,0,0,.18)}
+.cm .cm-ef-l i{--r:#c9d6db;width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font:900 12px/1 var(--display,system-ui);font-style:normal;color:var(--r);background:rgba(8,24,32,.88);border:2px solid var(--r);box-sizing:border-box}
+.cm .cm-ef-l span{flex:1;min-width:0;line-height:1.15}
+.cm .cm-ef-l b{display:block;font:800 12.5px var(--display,system-ui);color:var(--fg,#ecf7f8)}
+.cm .cm-ef-l small{display:block;color:var(--mute,#a2c0c7);font-size:11px}
+.cm .cm-ef-l em{flex:none;font-style:normal;font:800 12.5px var(--display,system-ui);color:var(--gold,#ffcf5a);white-space:nowrap}
+.cm .cm-ef p{margin:0;color:var(--mute,#a2c0c7);font-size:12px}
 .cm{position:relative;overflow-x:hidden!important}
 .cm-entre{animation:cmEntre .2s cubic-bezier(.2,.8,.25,1) backwards}
 .cm-sort{position:absolute;left:0;top:0;width:100%;min-height:100%;box-sizing:border-box;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:7px;padding:inherit;background:var(--panel-solid,#0d2a37);animation:cmSort .2s cubic-bezier(.5,0,.8,.4) both}
@@ -83,7 +93,24 @@ const CARTEMENU = (() => {
     if (note) L.push({ note });
     return L;
   }
+  // (effets, commun/effets.js) le détail des effets de la partie, dans la page « Partie » : { effets: E.page(droite) } = { titre, droite, liste: [{ ic, couleur, nom, d, tot }] }
+  function blocEffets(f) {
+    const L = Array.isArray(f.liste) ? f.liste : [];
+    return (
+      `<div class="cm-ef" data-ef="${L.length}"><p class="cm-ef-t"><span>${esc(f.titre || 'Tes effets')}</span><span>${esc(f.droite || '')}</span></p>` +
+      (L.length
+        ? `<div class="cm-ef-l">${L.map(
+            x =>
+              `<div><i style="--r:${couleurSure(x.couleur)}">${esc(String(x.ic || '?').slice(0, 2))}</i><span><b>${esc(x.nom)}</b><small>${esc(
+                x.d || ''
+              )}</small></span><em>${esc(x.tot || '')}</em></div>`
+          ).join('')}</div>`
+        : '<p>Ramasse les effets au sol : choisis-en 1 sur 3, ils durent toute la partie.</p>') +
+      '</div>'
+    );
+  }
   function ligne(l) {
+    if (l.effets) return blocEffets(l.effets);
     if (l.note != null) return `<p class="cm-note">${l.note}</p>`;
     if (l.joueur) {
       const j = l.joueur,

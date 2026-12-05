@@ -117,6 +117,37 @@ const ATH = (() => {
 .ath-joy.sprint{border-color:var(--a-gold)}
 .ath-joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,255,255,.5)}
 .ath-joy.sprint i{background:var(--a-gold)}
+.ath-choix{align-self:flex-start;margin-left:6px;width:var(--ath-ch,480px);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.ath-choix[hidden]{display:none}
+.ath-choix .ct{display:flex;align-items:center;gap:7px;max-width:100%;padding:3px 11px 3px 4px;border-radius:999px;background:rgba(8,20,26,.9);border:1.5px solid rgba(255,207,90,.7);font:600 12px/1.2 var(--a-disp);color:#eaf6f8;white-space:nowrap;overflow:hidden}
+.ath-choix .ct .ai{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--a-gold);color:#1b1505;font:900 11px var(--a-disp)}
+.ath-choix .ct span{overflow:hidden;text-overflow:ellipsis}
+.ath-choix .ct small{color:var(--a-mute);font-weight:600}
+.ath-choix .ct .fi{flex:none;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.14);font:800 11px var(--a-disp)}
+.ath-choix .ct .ch{flex:none;width:64px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.ath-choix .ct .ch i{display:block;height:100%;width:100%;background:var(--a-gold);transform-origin:0 50%}
+.ath-choix .ct b{flex:none;font:800 12px var(--a-disp);font-variant-numeric:tabular-nums;min-width:22px;text-align:right}
+.ath-choix .cs{display:flex;gap:7px;width:100%}
+.ath-choix .ca{--r:#c9d6db;flex:1 1 0;min-width:0;position:relative;margin:0;padding:19px 6px 6px;border-radius:11px;background:rgba(8,24,32,.93);border:2px solid var(--r);color:#eaf6f8;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;box-shadow:0 0 12px color-mix(in srgb,var(--r) 40%,transparent);pointer-events:auto;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:athCa .2s ease-out backwards}
+.ath-choix .ca:nth-child(2){animation-delay:.05s}.ath-choix .ca:nth-child(3){animation-delay:.1s}
+.ath-choix .ca:active{transform:translateY(-2px);box-shadow:0 0 0 2px #fff,0 0 16px var(--r)}
+.ath-choix .ca .rar{position:absolute;top:0;left:0;right:0;padding:2px 0;border-radius:8px 8px 0 0;background:color-mix(in srgb,var(--r) 30%,transparent);color:var(--r);font:800 9px var(--a-disp);letter-spacing:.12em;text-transform:uppercase}
+.ath-choix .ca .ic{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font:900 17px var(--a-disp);color:#10202a;background:var(--r)}
+.ath-choix .ca b{font:800 13.5px/1.1 var(--a-disp)}
+.ath-choix .ca small{color:var(--a-mute);font:500 11px/1.22 var(--a-body,system-ui)}
+.ath-choix .ca em{margin-top:auto;font-style:normal;padding:1px 8px;border-radius:999px;border:1px solid var(--a-line);font:700 10.5px var(--a-disp)}
+.ath-choix .ca em.neuf{border-color:#2f8cff;color:#8fc3ff}
+@keyframes athCa{from{opacity:0;transform:translateY(-8px)}}
+.ath-build{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:4px;pointer-events:none}
+.ath-build[hidden]{display:none}
+.ath-build span{--r:#c9d6db;position:relative;width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(8,24,32,.88);border:2px solid var(--r);color:var(--r);font:900 12px/1 var(--a-disp);box-sizing:border-box}
+.ath-build span sup{position:absolute;right:-6px;top:-7px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#fff;color:#10202a;font:900 9px/14px var(--a-disp);text-align:center;box-sizing:border-box}
+.ath-build span.neuf{box-shadow:0 0 0 2px #fff,0 0 10px var(--r);animation:athNeuf .5s ease-out 3}
+.ath-build span.plus{border-style:dashed;border-color:var(--a-mute);color:#eaf6f8;font-size:10px}
+@keyframes athNeuf{50%{transform:scale(1.25)}}
+.sm .ath-build{bottom:15px;gap:3px}
+.sm .ath-build span{width:21px;height:21px;font-size:10.5px}
+.ath-alertes div .ath-ef{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(8,24,32,.9);border:2px solid var(--ab);color:var(--ab);font:900 10.5px/1 var(--a-disp);box-sizing:border-box;margin-left:-8px}
 .ath-vie{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:180px;height:6px;border-radius:3px;background:rgba(8,28,38,.8);border:1px solid var(--a-line);overflow:hidden}
 .ath-vie i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--a-good)}
 .ath-vie.low i{background:var(--a-bad)}
@@ -563,6 +594,7 @@ const ATH = (() => {
     // ----- haut centre : bandeau, alertes, panneaux du jeu -----
     const hc = mk('div', 'ath-hc', IN),
       band = mk('div', 'ath-band ath-p', hc, 'band'),
+      choixE = mk('div', 'ath-choix', hc, 'effetChoix'), // (effets) le choix d'un effet : 3 cartes sous le bandeau, au-dessus des alertes
       alertes = mk('div', 'ath-alertes', hc),
       panneaux = mk('div', 'ath-panneaux', hc);
     // ----- haut droite : barre d'outils, sous-menu, boutons du jeu -----
@@ -599,7 +631,8 @@ const ATH = (() => {
         gl = encart.hidden ? gm : el + encart.offsetWidth + 10,
         cx = (gl + W - wb - 12) / 2,
         pan = Math.max(160, Math.round(2 * Math.min(cx - gl, W - wh - 12 - cx))),
-        k = wb + '|' + wh + '|' + W + '|' + sm + '|' + gl + '|' + el + '|' + et;
+        ch = Math.max(260, Math.min(560, W - gl - wh - 20)),
+        k = wb + '|' + wh + '|' + W + '|' + sm + '|' + gl + '|' + el + '|' + et + '|' + ch;
       if (k !== A._hd) {
         A._hd = k;
         B.style.setProperty('--ath-el', el + 'px');
@@ -607,6 +640,7 @@ const ATH = (() => {
         B.style.setProperty('--ath-hd', wb + 'px');
         B.style.setProperty('--ath-gl', gl + 'px');
         B.style.setProperty('--ath-pan', pan + 'px');
+        B.style.setProperty('--ath-ch', ch + 'px');
       }
     };
     if (typeof ResizeObserver !== 'undefined') {
@@ -629,6 +663,7 @@ const ATH = (() => {
     const joyE = mk('div', 'ath-joy', IN, 'joy'),
       knob = mk('i', '', joyE, 'knob'),
       vie = mk('div', 'ath-vie', IN, 'hp'),
+      buildE = mk('div', 'ath-build', IN, 'effetBuild'), // (effets) la rangée du build, juste au-dessus de la vie
       vieF = mk('i', '', vie, 'hpF'),
       viseur = mk('div', 'ath-viseur', IN, 'cross'),
       touche = mk('div', 'ath-touche', IN), // (touche) le X autour du viseur
@@ -680,6 +715,8 @@ const ATH = (() => {
     A.visee = false; // la visée est active
     A.main = 'arme'; // ce qu'on tient : 'arme' ou 'outil'
     const looks = {};
+    // (effets) une couleur venue du jeu, vérifiée (sinon le gris des effets communs)
+    const couleurSure = c => (/^#[0-9a-f]{3,8}$|^rgba?\([0-9., ]+\)$/i.test(String(c || '')) ? c : '#c9d6db');
     let armes = [],
       armeId = null,
       outils = [],
@@ -1188,7 +1225,8 @@ const ATH = (() => {
       else setTimeout(() => moi.t === now && dgFin(moi), 600);
     };
     // pour les tests : les chiffres en vie (texte, couleur, critique)
-    A.degatsListe = () => dgs.map(d => ({ cle: d.cle, n: Math.round(d.n), sorte: d.sorte, crit: d.crit, texte: d.el.textContent }));
+    A.degatsListe = () =>
+      dgs.map(d => ({ cle: d.cle, n: Math.round(d.n), sorte: d.sorte, crit: d.crit, texte: d.el.textContent }));
     A.multi = oui => {
       bping.hidden = !oui;
       if (!oui) fermeRoue(false);
@@ -1488,16 +1526,19 @@ const ATH = (() => {
         const vivantes = [...alertes.children].filter(x => !x.classList.contains('sort'));
         while (vivantes.length > 3) vivantes.shift().remove();
       }
-      e.className = (M ? 'mq ' : '') + (p.niveau === 'orange' ? 'orange' : p.niveau === 'rouge' ? 'rouge' : '');
-      e.style.setProperty('--ab', M ? M.bord : !p.niveau && o.couleur ? o.couleur : ''); // vide : le CSS (gris, rouge ou orange)
+      const EF = p.effet && typeof p.effet === 'object' ? p.effet : null; // (effets) { ic, couleur } : l'icône ronde de l'effet à gauche, le bord de la couleur de sa rareté
+      e.className = (M || EF ? 'mq ' : '') + (p.niveau === 'orange' ? 'orange' : p.niveau === 'rouge' ? 'rouge' : '');
+      e.style.setProperty('--ab', EF ? couleurSure(EF.couleur) : M ? M.bord : !p.niveau && o.couleur ? o.couleur : ''); // vide : le CSS (gris, rouge ou orange)
       // (absence, « Y aller ») p.action = { nom, f } : un petit bouton à droite dans la pilule ; le toucher lance f (et ferme la pilule, sauf si f rend false), le reste de la pilule ferme comme avant.
       // Même clé, même marque, même nom d'action : seul le texte change (le bouton reste en place : une distance qui baisse ne fait pas sauter un toucher).
       const ac = p.action && typeof p.action.f === 'function' ? p.action : null,
-        sig = (p.marque || '') + '|' + (ac ? ac.nom : '');
+        sig = (p.marque || '') + '|' + (ac ? ac.nom : '') + '|' + (EF ? EF.ic + EF.couleur : '');
       e._ac = ac;
       if (e._sig !== sig || !e.lastChild) {
         e._sig = sig;
-        e.innerHTML = (M ? marque(p.marque, { petit: true }) : '') + '<span></span>';
+        e.innerHTML =
+          (M ? marque(p.marque, { petit: true }) : '') + (EF ? '<i class="ath-ef"></i>' : '') + '<span></span>';
+        if (EF) e.querySelector('.ath-ef').textContent = String(EF.ic || '?').slice(0, 2);
         if (ac) {
           const bt = mk('button', 'ath-act', e);
           bt.type = 'button';
@@ -1548,7 +1589,7 @@ const ATH = (() => {
     A.toast = (t, opt) => {
       const p = opt || {};
       toastE.textContent = t;
-      annonce(t, { marque: p.marque, duree: p.duree, action: p.action }, p.cle);
+      annonce(t, { marque: p.marque, duree: p.duree, action: p.action, effet: p.effet }, p.cle);
     };
     A.gros = t => {
       gros.hidden = !t;
@@ -1646,6 +1687,77 @@ const ATH = (() => {
     A.dev = (visible, sur2) => {
       bdev.hidden = !visible;
       if (sur2) sur.dev = sur2;
+    };
+    // ---------- (effets, commun/effets.js) le choix d'un effet et le build ----------
+    // ath.effetChoix(c) : c = null cache ; sinon { titre, sous, file ('1 / 3'), reste, total (secondes), cartes: [{ ic, nom, d, rar, couleur, pied, neuf }], choisir(i) }.
+    // Trois cartes sous le bandeau, SANS pause : le jeu continue, rien au milieu de l'écran (le viseur reste libre). Toucher une carte appelle choisir(i) (ni caméra ni tir derrière).
+    choixE.hidden = true;
+    let choixSig = '';
+    A.effetChoix = c => {
+      if (!c || !Array.isArray(c.cartes) || !c.cartes.length) {
+        choixE.hidden = true;
+        choixE.innerHTML = '';
+        choixSig = '';
+        return;
+      }
+      const sig = JSON.stringify([c.titre, c.sous, c.file, c.cartes.map(x => [x.k || x.nom, x.pied])]);
+      choixE._choisir = typeof c.choisir === 'function' ? c.choisir : null;
+      if (sig !== choixSig) {
+        choixSig = sig;
+        choixE.innerHTML = '';
+        const ct = mk('div', 'ct', choixE);
+        mk('span', 'ai', ct).textContent = '✦';
+        const tx = mk('span', '', ct);
+        mk('b', '', tx).textContent = String(c.titre || 'Choisis un effet');
+        if (c.sous) mk('small', '', tx).textContent = ' · ' + c.sous;
+        if (c.file) mk('span', 'fi', ct).textContent = c.file;
+        mk('i', '', mk('span', 'ch', ct));
+        mk('b', 'sec', ct);
+        const cs = mk('div', 'cs', choixE);
+        c.cartes.forEach((x, i) => {
+          const b = mk('button', 'ca', cs);
+          b.type = 'button';
+          b.style.setProperty('--r', couleurSure(x.couleur));
+          mk('span', 'rar', b).textContent = String(x.rar || '');
+          mk('span', 'ic', b).textContent = String(x.ic || '?').slice(0, 2);
+          mk('b', '', b).textContent = String(x.nom || '');
+          mk('small', '', b).textContent = String(x.d || '');
+          const pi = mk('em', x.neuf ? 'neuf' : '', b);
+          pi.textContent = String(x.pied || '');
+          b.dataset.i = i;
+          b.addEventListener('pointerdown', ev => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (choixE._choisir) choixE._choisir(i);
+          });
+        });
+      }
+      choixE.hidden = false;
+      A.effetChrono(c.reste, c.total);
+    };
+    // le chrono du choix ouvert : la barre et les secondes qui restent
+    A.effetChrono = (reste, total) => {
+      const i = choixE.querySelector('.ch i'),
+        b = choixE.querySelector('.sec');
+      if (!i || !b) return;
+      const f = Math.max(0, Math.min(1, (+reste || 0) / (+total || 8)));
+      i.style.transform = 'scaleX(' + f.toFixed(3) + ')';
+      const t = Math.max(0, Math.ceil(+reste || 0)) + ' s';
+      if (b.textContent !== t) b.textContent = t;
+    };
+    // ath.build(liste, neuf) : la rangée du build au-dessus de la vie : [{ k, ic, couleur, n }] dans l'ordre d'importance ; les 10 premiers, puis « +N » ; neuf = la clé qui brille un instant
+    A.build = (liste, neuf) => {
+      const L = Array.isArray(liste) ? liste : [];
+      if (!change('build', JSON.stringify([L.map(x => [x.k, x.n, x.couleur]), neuf || '']))) return;
+      buildE.innerHTML = '';
+      buildE.hidden = !L.length;
+      L.slice(0, 10).forEach(x => {
+        const s = mk('span', x.k && x.k === neuf ? 'neuf' : '', buildE);
+        s.style.setProperty('--r', couleurSure(x.couleur));
+        s.textContent = String(x.ic || '?').slice(0, 2);
+        if (x.n > 1) mk('sup', '', s).textContent = '×' + Math.min(99, x.n);
+      });
+      if (L.length > 10) mk('span', 'plus', buildE).textContent = '+' + (L.length - 10);
     };
     A.vie = (hp, max) => {
       const f = Math.max(0, Math.min(1, hp / (max || 1)));

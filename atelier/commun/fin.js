@@ -40,6 +40,11 @@ const FIN = (() => {
 .fin-attente{padding:14px 12px;border:1px solid var(--line,rgba(170,225,235,.24));border-radius:10px;background:rgba(0,0,0,.18);color:var(--mute,#a2c0c7);text-align:center;font:600 14px var(--body,'Fira Sans',sans-serif)}
 .fin-st{margin:0;font:700 11.5px var(--display,'Fira Sans',sans-serif);color:var(--mute,#a2c0c7);text-transform:uppercase;letter-spacing:.06em}
 .fin-tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fin-tuiles.q4{grid-template-columns:repeat(4,1fr)}
+.fin-build{display:flex;flex-wrap:wrap;gap:5px 12px;padding:6px 10px;border:1px solid var(--line,rgba(170,225,235,.24));border-radius:10px;background:rgba(0,0,0,.18)}
+.fin-bf{display:flex;align-items:center;gap:5px;font:700 12px var(--display,'Fira Sans',sans-serif);white-space:nowrap}
+.fin-bf i{--r:#c9d6db;width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font:900 12px/1 var(--display,'Fira Sans',sans-serif);font-style:normal;color:var(--r);background:rgba(8,24,32,.88);border:2px solid var(--r);box-sizing:border-box}
+.fin-bf small{color:var(--mute,#a2c0c7);font-weight:600}
 .fin-tu{display:flex;flex-direction:column;min-width:0;padding:6px 10px;border:1px solid var(--line,rgba(170,225,235,.24));border-radius:10px;background:rgba(0,0,0,.18)}
 .fin-tu b{font:800 21px var(--display,'Fira Sans',sans-serif);white-space:nowrap}
 .fin-tu small{color:var(--mute,#a2c0c7);font-size:11.5px}
@@ -309,28 +314,52 @@ const FIN = (() => {
   // ---------- Stats ----------
   const tuile = (v, nom) => `<div class="fin-tu"><b>${esc(aff(v))}</b><small>${esc(nom)}</small></div>`;
   const maj1 = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+  // (effets, commun/effets.js) stats.effets = { pris, build: [{ ic, nom, n, couleur }] } (facultatif) : une tuile « effets pris » et le bloc « Ton build » ;
+  // à plusieurs, chaque joueur peut avoir stats.effets = un nombre : une ligne « Effets pris » dans le tableau
+  const couleurOk = c => (/^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? c : '#c9d6db');
+  function htmlBuild(ef) {
+    const B = Array.isArray(ef.build) ? ef.build.slice(0, 24) : [];
+    if (!B.length) return '';
+    return (
+      '<h3 class="fin-st">Ton build</h3><div class="fin-build" data-fin="build">' +
+      B.map(
+        b =>
+          `<span class="fin-bf"><i style="--r:${couleurOk(b.couleur)}">${esc(String(b.ic || '?').slice(0, 2))}</i>${esc(b.nom || '')}${
+            b.n > 1 ? ` <small>×${esc(b.n)}</small>` : ''
+          }</span>`
+      ).join('') +
+      '</div>'
+    );
+  }
   function htmlStats() {
     const o = E.o,
       s = o.stats || {},
       c = s.communes || {},
-      js = Array.isArray(s.jeu) ? s.jeu : [];
+      js = Array.isArray(s.jeu) ? s.jeu : [],
+      ef = s.effets && typeof s.effets === 'object' ? s.effets : null;
     if (Array.isArray(o.joueurs) && o.joueurs.length >= 2) return htmlTableau(o.joueurs, js);
     return (
-      '<h3 class="fin-st">Dans tous les jeux</h3><div class="fin-tuiles">' +
+      `<h3 class="fin-st">Dans tous les jeux</h3><div class="fin-tuiles${ef ? ' q4' : ''}">` +
       tuile(c.tues, 'ennemis tués') +
       tuile(c.duree == null ? null : duree(c.duree), 'durée') +
       tuile(c.morts, 'morts') +
+      (ef ? tuile(ef.pris, 'effets pris') : '') +
       '</div>' +
       (js.length
         ? `<h3 class="fin-st">${esc(o.jeu || 'Le jeu')}</h3><div class="fin-tuiles">${js.map(x => tuile(x.val, x.nom)).join('')}</div>`
-        : '')
+        : '') +
+      (ef ? htmlBuild(ef) : '')
     );
   }
   function htmlTableau(J, js) {
     const lignes = [
       { nom: 'Ennemis tués', cle: 'tues', min: false },
       { nom: 'Morts', cle: 'morts', min: true }
-    ].concat(js.map(x => ({ nom: maj1(x.nom), cle: x.nom, min: /mort|chute/i.test(x.nom) })));
+    ]
+      .concat(js.map(x => ({ nom: maj1(x.nom), cle: x.nom, min: /mort|chute/i.test(x.nom) })))
+      .concat(
+        J.some(j => j.stats && j.stats.effets != null) ? [{ nom: 'Effets pris', cle: 'effets', min: false }] : []
+      );
     const tete = J.map(j => {
       const c = coulDe(j.el || j.heros),
         img = E.o.portrait ? safe(() => E.o.portrait(j.heros)) : '';
