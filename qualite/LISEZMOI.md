@@ -1,8 +1,8 @@
 # Qualité : les outils du master qualité
 
-Le rôle (dans le projet Claude « Jv ») : `claude/prompt-master-qualite.md`. Les masters et le legendarymaster publient vite ; le master qualité passe derrière (tests complets, réparations, nettoyage).
+Le rôle (dans le projet Claude « Jv ») : `claude/prompt-master-qualite.md`. Les masters prod et le LEGENDARY master Abtest publient vite ; le master qualité passe derrière (tests complets, réparations, nettoyage).
 
-## Pour tout le monde (masters, legendarymaster)
+## Pour tout le monde (masters prod, LEGENDARY master)
 - **Avant de pousser : `python3 qualite/garde-fou.py`** (≈ 10 s). Il doit finir par « garde-fou : OK ». Il vérifie sans rien lancer en jeu : syntaxe des trois pages, mise en forme, commentaires qui avalent du code, noms manquants, copies des modules communs, lexique, jeux collés dans le lobby à jour, `index.html` = les sources, numéro de version, pages de l'Atelier à jour (seulement avec tout l'historique : `git fetch --unshallow origin main`), restes de fusion, `debugger` oublié. Pour chaque raté, il dit quoi faire.
 - **Dans la fiche `claude/maj-*.md`** : une ligne « Garde-fou : OK » et une ligne **« Tests sautés : … »** (les séries et tests que tu n'as pas lancés). Le master qualité commence par là.
 - **GitHub relance tout seul** le garde-fou et les séries rapides à chaque push, sur `main` et sur les branches (`.github/workflows/qualite.yml`) : rond vert ou croix rouge à côté du commit, bilan en bas de la page du run (onglet « Actions »). Lire les derniers résultats depuis une session : `gh api 'repos/24hpj7ngmc-sketch/Abtest/actions/runs?per_page=5' --jq '.workflow_runs[] | [.name, .head_branch, .conclusion, .html_url] | @tsv'`.
