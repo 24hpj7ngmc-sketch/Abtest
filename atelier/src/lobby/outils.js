@@ -44,22 +44,7 @@ const lobLock = k => CAT[k].lv && !save.dev && CAT[k].lv > (save.evo || 1),
 function lobBar() {
   let L = [];
   if (LB.tool === 'pelle') L = Object.keys(LMODES).map(k => ({ id: k, nom: LMODES[k], actif: k === LB.mode }));
-  else if (LB.tool === 'marteau') {
-    const C = CAT[LB.item],
-      done = lobDone(LB.item),
-      lock = lobLock(LB.item);
-    L = [
-      { id: '<', nom: '◀' },
-      {
-        id: LB.item,
-        nom: C.n,
-        actif: true,
-        valeur: lock ? 'évol. ' + C.lv : C.u ? (done ? 'posé' : undefined) : C.c,
-        style: done || lock ? 'opacity:.55' : ''
-      },
-      { id: '>', nom: '▶' }
-    ];
-  }
+  // (ressources) le Marteau ne bâtit plus (il faut aller à l'Atelier des bâtisseurs) : plus de sélection de bâtiment, il déplace et range
   ath.sousMenu(L, lobSousChoix);
 }
 function lobSousChoix(k) {
@@ -110,10 +95,7 @@ function lobTool(k) {
   LB.a = null;
   LB.sig = '';
   if (k === 'marteau') pastVu('evo'); // (pastilles) le marteau en main : le nouveau bâtiment a été vu
-  if (k === 'marteau' && CAT[LB.item].u && hasB(LB.item)) {
-    const f = CATK.find(q => !(CAT[q].u && hasB(q)) && !(CAT[q].lv > (save.evo || 1) && !save.dev));
-    if (f) LB.item = f;
-  }
+  if (k === 'marteau') LB.item = '';
   if (LB.dirty && k !== 'pelle') {
     terrSave();
     persist();
@@ -250,34 +232,30 @@ function lobAct(n) {
   const N = LB.near;
   if (lobOv()) return;
   if (LB.tool === 'marteau') {
-    if (n === 1) {
-      const kPose = LB.item;
-      if (vilPlace(LB.item, LB.tx, LB.tz, LB.yaw + LB.rot)) {
-        if (!save.dev && kPose !== 'place' && typeof journalNote === 'function') journalNote('bati', { k: kPose }); // (absence) les potes le liront (pas la place des portails)
-        const C = CAT[LB.item];
-        if (kPose === 'place') {
-          // la place est posée : le Marteau reprend le premier bâtiment à poser
-          const f = CATK.find(
-            q => q !== 'place' && !(CAT[q].u && hasB(q)) && !(CAT[q].lv > (save.evo || 1) && !save.dev)
-          );
-          if (f) LB.item = f;
+    if (LB.item === 'place') {
+      // la place des portails en main : Poser (elle change d'endroit), Tourner
+      if (n === 1) {
+        if (vilPlace('place', LB.tx, LB.tz, LB.yaw + LB.rot)) {
+          LB.item = '';
           lobBar();
           toast('Place des portails : déplacée');
-        } else if (C.u) {
-          const f = CATK.find(q => !(CAT[q].u && hasB(q)) && !(CAT[q].lv > (save.evo || 1) && !save.dev));
-          if (f) LB.item = f;
-          lobBar();
-          toast(C.n + ' : posé');
-        }
-      } else if (LB.why) toast(LB.why);
-    } else if (n === 2) LB.rot += Math.PI / 4;
-    else if (n === 3 && !LB.takeB && LB.takeP && (!VISIT.on || crewBatit())) {
-      // toucher un portail avec le Marteau prend la place entière : on vise le nouvel endroit, puis Poser
+        } else if (LB.why) toast(LB.why);
+      } else if (n === 2) LB.rot += Math.PI / 4;
+      return;
+    }
+    if (n === 1 && LB.takeB) {
+      // déplacer le bâtiment touché : la vue du ciel
+      if (typeof atelDeplacer === 'function') atelDeplacer(LB.takeB);
+    } else if (n === 1 && LB.takeP && (!VISIT.on || crewBatit())) {
+      // toucher un portail prend la place entière : on vise le nouvel endroit, puis Poser
       LB.item = 'place';
       LB.rot = 0;
       lobBar();
       toast('Place des portails en main : vise où la poser, puis Poser');
       toastT = 3.5;
+    } else if (n === 1) {
+      toast('Pour bâtir, va à l’Atelier des bâtisseurs');
+      toastT = 3;
     } else if (n === 3 && LB.takeB) {
       const B = LB.takeB;
       if (B.o) {
@@ -286,7 +264,7 @@ function lobAct(n) {
         return;
       }
       vilTake(B);
-      toast(CAT[B.t].n + ' : rangé' + (B.c ? ' · +' + B.c + ' or' : ''));
+      toast(CAT[B.t].n + ' : rangé' + (B.c ? ' · +' + B.c + ' or' : '') + (B.az ? ' · +' + B.az + ' Azium' : ''));
     }
     return;
   }

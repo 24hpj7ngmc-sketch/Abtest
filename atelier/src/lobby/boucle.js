@@ -156,6 +156,7 @@ function lobbyTick(dt, now) {
   lcam.rotation.z = Math.sin(LB.bob * 0.5) * 0.014 * LB.spk;
   armeFrame(dt);
   lsky.position.copy(lcam.position);
+  if (typeof cielFrame === 'function') cielFrame(dt); // (ressources) la vue du ciel pour poser : lobby/ciel.js
   document.documentElement.classList.toggle('lfly', flying());
   if (!save.dev && !$('lDevP').hidden) $('lDevP').hidden = true;
   gvTic(dt); // (pastilles G) les gains qui volent et les compteurs du bandeau
@@ -180,6 +181,7 @@ function lobbyTick(dt, now) {
   if (typeof chanTick === 'function') chanTick(dt, now);
   if (typeof carrTick === 'function') carrTick(dt, now);
   if (typeof bebTick === 'function') bebTick(dt, now);
+  if (typeof atelTick === 'function') atelTick(dt, now); // (ressources) les maquettes de l'Atelier : lobby/atelier.js
   // outils
   let near = null,
     nd = 1e9;
@@ -253,16 +255,12 @@ function lobbyTick(dt, now) {
       LB.takeP =
         LGAMES.some(G => !G.y && Math.hypot(LB.tx - G.x, LB.tz - G.z) < 4.6) || citDist(LB.tx, LB.tz) < CIT.P.Rout;
     nd = 1e9;
-    LB.why = free
-      ? LB.item === 'place'
-        ? placeWhy(LB.tx, LB.tz, LB.yaw + LB.rot)
-        : vilWhy(LB.item, LB.tx, LB.tz)
-      : '';
+    LB.why = free ? (LB.item === 'place' ? placeWhy(LB.tx, LB.tz, LB.yaw + LB.rot) : '') : '';
   } else {
     lobAim();
     LB.why = '';
   }
-  const gOn = free && LB.tool === 'marteau' && !(LB.takeB && CAT[LB.item].u && hasB(LB.item));
+  const gOn = free && LB.tool === 'marteau' && LB.item === 'place';
   lGhost.visible = gOn;
   if (gOn) {
     lGhostSet(LB.item);
@@ -356,13 +354,27 @@ function lobbyTick(dt, now) {
       w = 'Action'; // w : le mot du bouton Action ; t1 : son étiquette ; t2, t3 : le bouton libre
     if (free) {
       if (LB.tool === 'marteau') {
-        const C = CAT[LB.item];
-        t1 = LB.why || 'Poser ' + C.n + (C.c && !save.dev ? ' · ' + C.c + ' or' : '');
-        poor = !!LB.why;
-        t2 = 'Tourner';
-        if (LB.takeB) t3 = 'Ranger ' + CAT[LB.takeB.t].n + (LB.takeB.c ? ' · +' + LB.takeB.c + ' or' : '');
-        else if (LB.takeP && LB.item !== 'place') t3 = 'Déplacer la place des portails';
-        w = 'Poser';
+        if (LB.item === 'place') {
+          t1 = LB.why || 'Poser la place des portails';
+          poor = !!LB.why;
+          t2 = 'Tourner';
+          w = 'Poser';
+        } else {
+          // (ressources) le Marteau déplace (Action) et range (bouton libre) ; on bâtit à l'Atelier des bâtisseurs
+          t1 = LB.takeB
+            ? 'Déplacer ' + CAT[LB.takeB.t].n
+            : LB.takeP
+              ? 'Déplacer la place des portails'
+              : 'Vise un bâtiment pour le déplacer';
+          poor = !LB.takeB && !LB.takeP;
+          if (LB.takeB)
+            t3 =
+              'Ranger ' +
+              CAT[LB.takeB.t].n +
+              (LB.takeB.c ? ' · +' + LB.takeB.c + ' or' : '') +
+              (LB.takeB.az ? ' · +' + LB.takeB.az + ' Azium' : '');
+          w = 'Déplacer';
+        }
       } else if (LB.tool === 'pelle') {
         t1 = LMODES[LB.mode];
         w = t1;
@@ -382,7 +394,9 @@ function lobbyTick(dt, now) {
                   near.k === 'chez' ||
                   near.k === 'article'
                 ? 'Voir'
-                : 'Ouvrir';
+                : near.k === 'maquette'
+                  ? 'Voir'
+                  : 'Ouvrir';
         t1 =
           near.k === 'heros'
             ? EL[near.e].hero +
@@ -426,16 +440,18 @@ function lobbyTick(dt, now) {
                                 ? 'Taverne · ' + save.q.filter(q => q.p >= q.n).length + ' défi(s) à réclamer'
                                 : near.k === 'sanct'
                                   ? 'Sanctuaire · ' + (sanctEtat().pret ? 'coffre du jour prêt' : 'reviens demain')
-                                  : near.k === 'mairie' || near.k === 'camp'
-                                    ? metLabel(near.k)
-                                    : near.k === 'elem'
-                                      ? 'Hall des éléments · ' +
-                                        elNb() +
-                                        ' élément' +
-                                        (elNb() > 1 ? 's' : '') +
-                                        ' acheté' +
-                                        (elNb() > 1 ? 's' : '')
-                                      : 'Entrer chez toi';
+                                  : near.k === 'atelier'
+                                    ? atelLabel()
+                                    : near.k === 'mairie' || near.k === 'camp'
+                                      ? metLabel(near.k)
+                                      : near.k === 'elem'
+                                        ? 'Hall des éléments · ' +
+                                          elNb() +
+                                          ' élément' +
+                                          (elNb() > 1 ? 's' : '') +
+                                          ' acheté' +
+                                          (elNb() > 1 ? 's' : '')
+                                        : 'Entrer chez toi';
         // à la Taverne : l'affiche du tableau des défis, le mur des records (Action : « Voir »)
         if (near.k === 'defi' || near.k === 'record') {
           w = 'Voir';
@@ -454,6 +470,10 @@ function lobbyTick(dt, now) {
           w = 'Voir';
           t1 = mineLab(near);
         }
+        if (near.k === 'maquette') {
+          w = 'Voir';
+          t1 = typeof atelMaqLab === 'function' ? atelMaqLab(near.i) : 'Maquette';
+        }
         alt = near.k === 'portal' && !near.G.open;
         if (
           near.B &&
@@ -468,7 +488,8 @@ function lobbyTick(dt, now) {
           near.k !== 'article' &&
           near.k !== 'wagon' &&
           near.k !== 'filon' &&
-          near.k !== 'autel'
+          near.k !== 'autel' &&
+          near.k !== 'maquette'
         )
           t2 = lvOf(near.B) < (CAT[near.B.t].mx || 3) ? 'Améliorer · niv. ' + (lvOf(near.B) + 1) : 'Niveau maximum';
       }

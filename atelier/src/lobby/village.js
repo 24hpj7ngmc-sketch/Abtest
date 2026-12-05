@@ -884,6 +884,8 @@ function vilView(B) {
   }
   // la Taverne : ses deux toiles peintes (le tableau des défis, le mur des records) et les trophées du manteau (lobby/taverne.js)
   if (B.t === 'taverne') g.userData.tav = tavVue(B, inn, m.userData.prep);
+  // l'Atelier des bâtisseurs : les maquettes sur les tables et le bâtisseur, faits à l'approche (lobby/atelier.js)
+  if (B.t === 'atelier' && typeof atelVue === 'function') g.userData.atel = atelVue(B, inn, m.userData.prep);
   // l'Arsenal : les six armes du joueur exposées comme des pièces de collection, chacune sur son présentoir, dans l'élément choisi pour elle :
   // elle tourne lentement sous un cône de lumière de sa couleur, avec son halo et sa plaque ; la forge du fond rougeoie (halo qui palpite)
   if (B.t === 'armes') {
@@ -1416,9 +1418,8 @@ function vilWhy(k, x, z, libre, sauf) {
     if (Math.hypot(B.x - x, B.z - z) < Math.max(0.5, (C.pass ? C.r : C.r + 0.3) + (D.pass ? D.r : rOf(B))))
       return 'Pas la place';
   }
-  if (!libre && C.u && save.vil.some(B => B.t === k && !B.o)) return 'Déjà posé';
+  if (!libre && C.u && save.vil.some(B => B !== sauf && B.t === k && !B.o)) return 'Déjà posé';
   if (save.vil.length >= VMAX) return 'Île pleine';
-  if (!save.dev && (C.c || 0) > lobGold()) return "Pas assez d'or";
   return '';
 }
 
@@ -1443,10 +1444,9 @@ function vilPlace(k, x, z, ry) {
   if (k === 'place') return placeBouger(x, z, ry);
   if (vilWhy(k, x, z)) return false;
   const C = CAT[k];
-  if (C.c && !save.dev) lobPay(-C.c, CAT[k].n);
+  // (ressources) vilPlace ne fait plus rien payer : c'est l'appelant (l'Atelier : lobby/atelier.js) qui paie les trois prix ou l'Azium du décor
   const B = { t: k, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, r: Math.round(ry * 100) / 100 };
   if (C.el) B.el = elH(tHero);
-  if (C.c && !save.dev) B.c = C.c;
   // V14.1 : le Hall des éléments arrive au niveau du Hall des héros (l'évolution de l'île), dans une île évoluée comme sur un village de départ (niveau 1)
   if (k === 'elem' && bLv('hall') > 1) B.l = Math.min(C.mx || 3, bLv('hall'));
   save.vil.push(B);
@@ -1459,7 +1459,7 @@ function vilPlace(k, x, z, ry) {
     lobSync();
     SND.play('place');
   }
-  return true;
+  return B; // le bâtiment posé (vrai) : l'Atelier lui ajoute son Azium (décor) ou lance son chantier
 }
 // village d'exemple : un relief (colline à l'est, mare à l'ouest, butte au sud) et tous les bâtiments posés, pour voir ce que donne une île aménagée
 let lQuiet = false;
@@ -1478,7 +1478,9 @@ const TPLOT = {
   carriere: 9
 }; // parcelle réservée à chaque bâtiment du plan de départ (le Hall des éléments : la parcelle 7, sur l'anneau 2, celle de l'ancien Verger ; le Sanctuaire : la parcelle 6, à côté, sur le même anneau ;
 // île vivante : la Mairie et le Camp, parcelles 10 et 11, au sud de l'anneau 2 (les 8 et 9 restent libres pour le marteau)
-function vilDemo(keep) {
+// neuve : une île neuve (le Hall, une Carrière, l'Atelier, la Mairie et le Sanctuaire sur leurs parcelles, sans l'avenue du village d'exemple)
+const NEUVE = ['carriere', 'atelier', 'mairie', 'sanct'];
+function vilDemo(keep, neuve) {
   for (const B of save.vil.slice()) vilDel(B); // les Maisons des membres du crew aussi : crewMaisonsRestore les remet à la fin
   TH.fill(0);
   terraPlan();
@@ -1492,30 +1494,32 @@ function vilDemo(keep) {
   lQuiet = true;
   P('hall', 0, 0, Math.PI);
   for (const k in TPLOT)
-    if (keep ? keep[k] : k !== 'mine' && k !== 'taverne' && k !== 'camp') {
+    if (keep ? keep[k] : neuve ? NEUVE.includes(k) : k !== 'mine' && k !== 'taverne' && k !== 'camp') {
       const p = PLOTS[TPLOT[k]];
       P(k, p.x, p.z, -p.a);
     }
-  // l'avenue des portails : lanternes, bannières, statues, colonnes, arche ; fontaine et astrolabe dans l'axe sud ; fleurs autour de la Grand-Place
-  // (citadelle) l'avenue s'arrête devant l'emprise de la Citadelle : elle est resserrée vers le Hall (k) pour que tout tienne
-  const k = Math.min(1, (CIT.z + CIT.P.emprise + 5.5 + 17) / -16.5),
-    av = z => -17 + (z + 17) * k;
-  for (const sd of [1, -1]) {
-    for (const z of [-17, -23, -29]) P('lanterne', sd * 3.6, av(z), sd * 1.57);
-    P('banniere', sd * 4.4, av(-32));
-    P('statue', sd * 7, av(-15.5), Math.PI);
-    P('colonne', sd * 5.2, av(-33.5));
-    P('fleurs', sd * 5, av(-20), sd);
-    P('fleurs', sd * 5, av(-26), sd * 2);
-    P('buisson', sd * 6.2, av(-23), sd);
-  }
-  P('arche', 0, av(-31.5));
-  P('fontaine', -15.5, 9.5);
-  P('astre', 15.5, 9.5);
-  for (let i = 0; i < 6; i++) {
-    const a = i * 1.047 + 0.52;
-    P('fleurs', Math.sin(a) * 17.5, -Math.cos(a) * 17.5, a);
-    P('lanterne', Math.sin(a) * 15.6, -Math.cos(a) * 15.6, -a);
+  if (!neuve) {
+    // l'avenue des portails : lanternes, bannières, statues, colonnes, arche ; fontaine et astrolabe dans l'axe sud ; fleurs autour de la Grand-Place
+    // (citadelle) l'avenue s'arrête devant l'emprise de la Citadelle : elle est resserrée vers le Hall (k) pour que tout tienne
+    const k = Math.min(1, (CIT.z + CIT.P.emprise + 5.5 + 17) / -16.5),
+      av = z => -17 + (z + 17) * k;
+    for (const sd of [1, -1]) {
+      for (const z of [-17, -23, -29]) P('lanterne', sd * 3.6, av(z), sd * 1.57);
+      P('banniere', sd * 4.4, av(-32));
+      P('statue', sd * 7, av(-15.5), Math.PI);
+      P('colonne', sd * 5.2, av(-33.5));
+      P('fleurs', sd * 5, av(-20), sd);
+      P('fleurs', sd * 5, av(-26), sd * 2);
+      P('buisson', sd * 6.2, av(-23), sd);
+    }
+    P('arche', 0, av(-31.5));
+    P('fontaine', -15.5, 9.5);
+    P('astre', 15.5, 9.5);
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.047 + 0.52;
+      P('fleurs', Math.sin(a) * 17.5, -Math.cos(a) * 17.5, a);
+      P('lanterne', Math.sin(a) * 15.6, -Math.cos(a) * 15.6, -a);
+    }
   }
   if (keep)
     for (const B of save.vil) {
@@ -1568,6 +1572,7 @@ function vilClear() {
   for (const B of save.vil.slice()) {
     if (B.o) continue; // la Maison d'un membre reste : elle est à lui
     if (B.c) save.gold += B.c;
+    if (B.az) save.az = (save.az || 0) + B.az; // (ressources) l'Azium d'un décor
     vilDel(B);
   }
   terrLocks();
@@ -1577,6 +1582,7 @@ function vilClear() {
 }
 function vilTake(B) {
   if (B.c) lobPay(B.c, 'rangé ' + CAT[B.t].n);
+  if (B.az && typeof matRendre === 'function') matRendre({ az: B.az }, 'rangé ' + CAT[B.t].n); // (ressources) ranger un décor rend son Azium
   vilDel(B);
   terrLocks();
   vilGround();

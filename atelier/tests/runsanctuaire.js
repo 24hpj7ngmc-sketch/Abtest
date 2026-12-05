@@ -84,12 +84,12 @@ const path = require('path');
   const r2 = await G(() => {
     const g = __g(),
       s = g.save,
-      pl = g.PLOTS[8];
+      pl = g.PLOTS[12];
     const pos = g.vilPlace('sanct', pl.x, pl.z, 0),
-      dejaPose = g.vilWhy('sanct', g.PLOTS[9].x, g.PLOTS[9].z);
+      dejaPose = g.vilWhy('sanct', g.PLOTS[13].x, g.PLOTS[13].z);
     const B = s.vil.find(B => B.t === 'sanct');
     g.vilTake(B);
-    const ailleurs = g.vilPlace('sanct', g.PLOTS[9].x, g.PLOTS[9].z, 0.5);
+    const ailleurs = g.vilPlace('sanct', g.PLOTS[13].x, g.PLOTS[13].z, 0.5);
     const B2 = s.vil.find(B => B.t === 'sanct');
     return {
       pos,
