@@ -79,11 +79,12 @@ function lobHero(el) {
   }
   lobSync();
 }
-const LPAN = ['start', 'batV', 'upV', 'renV', 'toitV', 'guideV', 'netV', 'crewV', 'premV', 'absV'],
+const LPAN = ['batV', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(JEUX.map(J => J.menu.el)),
   lobOv = () => LPAN.some(id => !$(id).hidden) || !$('tree').hidden || !$('mapV').hidden || !$('end').hidden;
 function lobSpawn(from) {
-  if (from === 'game' || from === 'toit') {
-    const G = LGAMES[from === 'toit' ? 1 : 0];
+  // 'game' : devant le premier portail ; un id de jeu : devant le sien
+  const G = from === 'game' ? LGAMES[0] : from ? LGAMES.find(g => g.id === from) : null;
+  if (G) {
     LB.x = G.x + Math.sin(G.ry) * 6.5;
     LB.z = G.z + Math.cos(G.ry) * 6.5;
     LB.yaw = G.ry + Math.PI;

@@ -28,20 +28,7 @@ let RI = 38,
   TP = null,
   TNo = null,
   TCo = null;
-const LGAMES = [
-    {
-      id: 'ile',
-      n: "L'ÎLE DES CINQ",
-      t: "L'Île des Cinq",
-      tag: 'Île',
-      d: 'Tower defense',
-      x: -7.6,
-      z: -46,
-      open: true
-    },
-    { id: 'toit', n: 'DERNIER TOIT', t: 'Dernier Toit', tag: 'Toit', d: 'Survie · zombies', x: 7.6, z: -46, open: true }
-  ],
-  LOBS = []; // LOBS : obstacles fixes [x, z, rayon]
+const LOBS = []; // LOBS : obstacles fixes [x, z, rayon]
 if (typeof save.terr === 'string') {
   const t = save.terr,
     rd = c => Math.max(TMIN, Math.min(TMAX, (c - 77) / 4));

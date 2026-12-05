@@ -38,8 +38,7 @@ const YAPENTE = 1.25, // pente (m de haut par m) au-delà de laquelle on ne marc
   YAND = 90, // points qui avancent au plus
   YAREG = new Map(), // les cibles des boutons « Y aller › » donnés (data-ya = le numéro), les plus vieilles oubliées
   yaOn = () => save.ya !== false,
-  yaJeu = () =>
-    (typeof IleDesCinq === 'object' && IleDesCinq.ouvert) || (typeof DernierToit === 'object' && DernierToit.ouvert),
+  yaJeu = () => !!jeuOuvert(),
   yaPeut = () => yaOn() && LB.on && !yaJeu() && !flying() && !VITRINE.ouverte,
   yaContexte = () => (VISIT.on ? 'v' : 'h') + (CREW.on ? 'o' : '') + (CREW.code || '');
 // ---- les noms : « Arsenal » (le lexique), « l'Arsenal » après « vers »

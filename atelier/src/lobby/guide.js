@@ -129,18 +129,24 @@ const GSTEPS = [
   {
     at: () => {
       const G = LGAMES[0],
-        H = LGAMES[1];
+        H = LGAMES[LGAMES.length - 1];
       return [(G.x + H.x) / 2, (G.z + H.z) / 2 + 7];
     },
     t: () =>
-      "Au nord, les portails : c'est là que tout se gagne. L'Île des Cinq à gauche, Dernier Toit à droite. Va devant l'un des deux.",
+      "Au nord, les portails : c'est là que tout se gagne. " +
+      LGAMES.map((G, i) => G.t + (i === 0 ? ' à gauche' : i === LGAMES.length - 1 ? ' à droite' : ' au milieu')).join(
+        ', '
+      ) +
+      '. Va devant ' +
+      (LGAMES.length === 2 ? "l'un des deux" : "l'un d'eux") +
+      '.',
     ok: () => LGAMES.some(G => Math.hypot(LB.x - G.x, LB.z - G.z) < 9.5)
   },
   {
     btn: 'Terminer',
     at: () => {
       const G = LGAMES[0],
-        H = LGAMES[1];
+        H = LGAMES[LGAMES.length - 1];
       return [(G.x + H.x) / 2, (G.z + H.z) / 2 + 7];
     },
     t: () =>
@@ -388,14 +394,7 @@ function guideTopics() {
     [
       'Portails',
       [
-        [
-          "L'Île des Cinq",
-          "Défends le cœur de l'île, vague après vague. Partie libre (Normal, Difficile) ou campagne : cinq types, quatre niveaux chacun."
-        ],
-        [
-          'Dernier Toit',
-          "Tiens dix jours sur ton immeuble sans laisser les zombies s'échapper. Si tu tombes, tu te relèves : seule la ville peut tomber. Quatre niveaux : être secouru ouvre le suivant."
-        ],
+        ...JEUX.map(J => [J.nom, J.guide]),
         [
           'À plusieurs',
           (net.ext

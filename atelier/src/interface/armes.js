@@ -933,7 +933,7 @@ function openTree(mode, voir) {
   }
   $('tCur').style.setProperty('--c', mode === 'hero' ? '#3fa9ff' : '#ffcf5a');
   $('tree').hidden = false;
-  $('start').hidden = $('toitV').hidden = true;
+  for (const J of JEUX) $(J.menu.el).hidden = true;
   $('end').hidden = true;
   drawTree();
   const sc = $('tScroll');

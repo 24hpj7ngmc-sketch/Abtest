@@ -14,17 +14,15 @@ function resize() {
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
-  if (DernierToit.ouvert) {
+  // un jeu est ouvert dans son cadre (lobby/jeux.js : jeuOuvert) : le lobby est en pause (ni boucle, ni rendu, ni sons), le facteur du multi continue
+  const jo = jeuOuvert();
+  if (jo) {
+    const c = jeuC(jo),
+      pv = c.pause || '__jeuPause';
     last = now;
-    window.__dtPause = (window.__dtPause || 0) + 1;
-    toitNet(now);
-    return;
-  }
-  // L'Île des Cinq est ouverte dans son cadre : même pause (ni boucle, ni rendu, ni sons du lobby), le facteur du multi continue
-  if (IleDesCinq.ouvert) {
-    last = now;
-    window.__ilePause = (window.__ilePause || 0) + 1;
-    ileNet(now);
+    window[pv] = (window[pv] || 0) + 1;
+    if (c.net) c.net(now);
+    else jeuNet(jo, now);
     return;
   }
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));

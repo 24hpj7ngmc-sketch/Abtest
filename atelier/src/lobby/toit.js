@@ -48,8 +48,8 @@ function toitGo(el) {
   }
   if (!hOk(el)) el = tHero;
   // V16.7 (contrat §5) : les armes choisies et la partie lancée, facultatifs (un téléphone plus ancien ne les envoie pas)
-  mjDepart('toit', el, { tr: toitRang(), ar: arsOf('toit'), pa: ptTexte('toit') });
-  if (DernierToit.ouvert) return;
+  mjDepart(jeuF('toit').etat, el, { tr: toitRang(), ar: arsOf('toit'), pa: ptTexte('toit') });
+  if (jeuOuvert()) return;
   // V16.7 : les 3 armes choisies au portail ; la 1re est l'arme en main au départ (contrat §1 : `arme` = arsenal[0].arme, `armes` = toutes les armes possédées)
   const A = armsOk('toit'),
     ars = arsenalOf('toit'),
@@ -313,3 +313,28 @@ function toitBack() {
 $('eAgain').onclick = () => {
   $('end').hidden = true;
 };
+// ---- ce qui est propre à Dernier Toit dans le menu du portail (lobby/portail.js, lobby/jeux.js) : la ligne Partie (niveau, jour de reprise), la page des niveaux, la pastille « nouveau niveau »
+function toitPartie() {
+  const r = toitRang(),
+    j = toitReprise(r);
+  return {
+    titre: 'Niveau ' + r + (j ? ' · tu reprends au jour ' + j : ''),
+    sous: j ? '' : 'sois secouru au jour 10'
+  };
+}
+jeuCode('toit', {
+  go: toitGo,
+  partie: toitPartie,
+  texte: p => p.titre.split(' · ')[0],
+  pagePartie: ptPartieToit,
+  pageTitre: 'Partie · Dernier Toit',
+  nouveau: () => ({
+    n: pastToit(),
+    dispo: pastToit() < PAYK.length,
+    pv: 'toit',
+    annonce: 'Nouveau niveau à Dernier Toit'
+  }),
+  net: toitNet,
+  pause: '__dtPause',
+  dev: () => save.devOk === true
+});

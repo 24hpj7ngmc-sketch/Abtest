@@ -89,9 +89,9 @@ function ileGo(el, x) {
     return;
   }
   if (!hOk(el)) el = tHero;
-  if (IleDesCinq.ouvert || DernierToit.ouvert) return;
+  if (jeuOuvert()) return;
   // V16.7 (contrat §5) : les armes choisies et la partie lancée, facultatifs (un téléphone plus ancien ne les envoie pas)
-  mjDepart('play', el, { ar: arsOf('ile'), pa: x && x.tuto ? 'Tutoriel' : ptTexte('ile') });
+  mjDepart(jeuF('ile').etat, el, { ar: arsOf('ile'), pa: x && x.tuto ? 'Tutoriel' : ptTexte('ile') });
   const o = ileOpts(el, x),
     usePrep = o.bonus.prep.noms.length > 0 && !o.tuto,
     useBoost = o.bonus.or > 0 && !o.tuto;
@@ -244,7 +244,7 @@ function ileBack() {
   PT.join = null;
   const T = IR;
   IR = null;
-  mjReprise('game', ileT, ileSos);
+  mjReprise('ile', ileT, ileSos);
   if (T && T.n && (T.gold || T.sh))
     toast(
       'De retour sur ton île · +' +
@@ -257,38 +257,60 @@ function ileBack() {
         EL[T.el].hero
     );
 }
-// le facteur du multi : dix fois par seconde, les états des autres joueurs du salon qui sont dans ce jeu sont donnés au jeu (l'état du joueur d'ici part par toitEtat, clé dn)
-function ileNet(now) {
-  if (now - LN.tnT < 100) return;
-  LN.tnT = now;
-  const r = net.room;
-  if (!r) return;
-  let peers = [];
-  try {
-    peers = r.peers() || [];
-  } catch (_) {}
-  const me = peers.find(p => p.isMe && p.sameTab),
-    L = [];
-  for (const p of peers) {
-    const pr = p.presence;
-    if ((p.isMe && p.sameTab) || !pr || pr.st !== 'play' || !(+pr.tt > 0)) continue;
-    let etat = null;
-    try {
-      const s = JSON.stringify(pr.dn);
-      if (typeof s === 'string' && s.length <= dnMax()) etat = pr.dn;
-    } catch (_) {}
-    L.push({
-      id: String(p.peer),
-      nom: nmClean(pr.nm),
-      heros: HEROS.includes(pr.el) ? pr.el : 'feu',
-      rang: 1,
-      depuis: +pr.tt,
-      etat
-    });
+// le facteur du multi : dix fois par seconde, les états des autres joueurs du salon qui sont dans ce jeu sont donnés au jeu (lobby/jeux.js : jeuNet ; l'état du joueur d'ici part par toitEtat, clé dn)
+const ileNet = now => jeuNet('ile', now);
+// ---- ce qui est propre à L'Île dans le menu du portail (lobby/portail.js, lobby/jeux.js) : la ligne Partie (campagne ou partie libre), le tutoriel du « ? », l'astuce de la campagne, la pastille « nouveau niveau »
+function ilePartie() {
+  const cp = campOf(),
+    m = gameMode();
+  if (cp) {
+    const fait = (save.camp[cp.el] || 0) >= cp.l;
+    return {
+      titre: 'Campagne ' + campN(cp),
+      sous: (fait ? 'déjà fini, à rejouer' : 'la suite de ta campagne') + (m === 'hard' ? ' · Difficile' : '')
+    };
   }
-  try {
-    IleDesCinq.pairs(L, { id: me ? String(me.peer) : '', nom: LN.nm, depuis: LN.tt || 0 });
-  } catch (e) {
-    console.error(e);
-  }
+  return { titre: 'Partie libre · ' + MODES[m], sous: MODED[m][0] };
 }
+jeuCode('ile', {
+  go: ileGo,
+  partie: ilePartie,
+  pagePartie: ptPartieIle,
+  // le portail s'ouvre sur la campagne (le prochain niveau est choisi d'avance) ou, sinon, sur la partie libre
+  ouvre: () => {
+    ptIleDefaut();
+    PT.onglet = campOf() ? 'camp' : 'libre';
+  },
+  // « ? » : la boucle des faiblesses et le tutoriel guidé
+  aidePlus: d => {
+    d.insertAdjacentHTML(
+      'beforeend',
+      `<div class="pm-cycle">${cycleHtml()}</div><button class="pm-lig" type="button" data-a="tuto"><span><b>Tutoriel guidé</b>3 min, le cœur ne peut pas tomber</span><i>›</i></button>`
+    );
+    d.querySelector('[data-a=tuto]').onclick = () => {
+      ptTic();
+      ileTuto();
+    };
+  },
+  // chargement : le tutoriel a sa ligne ; un niveau de campagne dit quel élément y bat quel autre
+  charge: x => {
+    const tuto = !!(x && x.tuto),
+      cp = tuto ? null : campOf();
+    if (!cp) return { ligne: tuto ? 'Tutoriel guidé' : undefined };
+    const b = Object.keys(BEATS).find(k => BEATS[k] === cp.el);
+    return {
+      astuce: `Astuce : ${ptArt[b]}${dot(b)} bat ${ptArt[cp.el]}${dot(cp.el)}. Ce niveau en est plein.${
+        CAMPS[cp.el] ? ' Attaquant spécial : ' + KINDS[CAMPS[cp.el]].n + ' (' + CAMPD[CAMPS[cp.el]] + ').' : ''
+      }`
+    };
+  },
+  nouveau: () => ({
+    n: pastCamp(),
+    dispo: pastCampDispo(),
+    pv: 'camp',
+    annonce: 'Nouveau niveau de campagne à L’Île des Cinq'
+  }),
+  net: ileNet,
+  pause: '__ilePause',
+  dev: () => save.devOk === true && save.dev === true
+});
