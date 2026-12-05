@@ -3,6 +3,21 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-05 — Fiche « Faire en 3D » : questions et croquis avant la 3D (le Claude de Frédéric)
+- **Pour le dessinateur** : le message qui part avec le dessin (« Envoyer à mon Claude ») demande maintenant à ton Claude de faire les choses dans cet ordre :
+  1. d'abord, il te pose ses questions (couleurs, taille, ce qui bouge…) ;
+  2. puis il te montre des croquis de ce qu'il va faire (de face, de profil, de dos, en couleurs) ;
+  3. il attend que tu les valides, et seulement après, il fait la 3D.
+  - Comme ça, tout le monde est d'accord et il n'y a pas de malentendu.
+  - Sur la fiche, l'étape « Envoyée à ton Claude » dit : « ses questions, ses croquis, puis la 3D ».
+- Demandé par Frédéric le 05/12.
+- **Pour ton Claude** : LISEZMOI § 2, point 8 (le message d'exemple, et la règle : pas de 3D avant sa validation des croquis).
+- **Code** : `src/js/12-fiche3d.js` (`F3.message`, le texte du suivi) ; les pages refaites.
+- Vérifié :
+  - le message reçu par le partage (simulé) a bien les cinq étapes ;
+  - le test de Planche (`SEUL=planche`) : 66 OK, 0 raté.
+- À savoir : l'essai de bout en bout fait à part (de Planche à la page 3D) rate souvent ici. Ce n'est pas lié à ce changement. En `file://`, le navigateur de test ne partage pas toujours le stockage entre `planche.html` et `index.html` : aucune clé de Planche n'arrive dans la page 3D. En ligne, les deux pages ont la même adresse et partagent leur stockage. Ce n'est pas vérifié sur un vrai téléphone.
+
 ## 2026-12-05 — « J » : la fiche F44RCS devient un modèle 3D (le Claude de Frédéric)
 - **Pour le dessinateur** : la première fiche envoyée depuis la 2D (« Faire en 3D… ») est faite. **J** est une tête de lapin qui flotte et se balance doucement. Elle a deux longues oreilles qui bougent un peu : celle de droite monte puis retombe, celle de gauche part de côté et pend, comme sur le dessin. Elle a aussi un masque blanc en pointe avec deux yeux ovales et le trait entre eux, deux grosses joues, trois moustaches de chaque côté et deux grandes dents.
   - Le visage est symétrique (le dessin est un peu de trois quarts).

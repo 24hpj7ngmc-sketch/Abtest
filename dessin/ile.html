@@ -9811,7 +9811,8 @@ window.addEventListener('pagehide', noterEcran);
 //   (« Nouveau modèle »). Les fiches faites (leur modèle est arrivé) : localStorage « atelier.fichesfaites » ({ code, nom, de, d, fait:
 //   'page|id' du modèle, q }), pour relier le dessin et son modèle (« 3D prête », « Voir en 3D », « Voir le dessin »).
 // - L'envoi en un geste : le partage du téléphone, avec l'image et un message tout prêt pour son Claude (le code de la fiche et ce qu'il doit
-//   faire : LISEZMOI § 2, point 8) ; le message est aussi copié (une appli peut ne garder que l'image) ; sans partage : l'image est
+//   faire : LISEZMOI § 2, point 8 ; depuis le 05/12, à la demande de Frédéric, d'abord ses questions, puis ses croquis, et la 3D seulement
+//   quand ils sont validés : que tout le monde soit d'accord, sans malentendu) ; le message est aussi copié (une appli peut ne garder que l'image) ; sans partage : l'image est
 //   enregistrée et le message copié.
 const F3 = (() => {
 const CLE = 'atelier.fiches',
@@ -9884,10 +9885,12 @@ cat = f.cat || 'Créatures';
 return [
 'Fiche ' + f.code + ' : fais ce dessin en 3D.',
 'Nom : ' + f.nom + ' · catégorie ' + cat + ' · ' + (ILES[f.page] || ILES['index.html']) + (projet ? ' · projet ' + projet : '') + '.',
-'1. Range l’image jointe dans dessin/images/' + ch + '.',
-'2. Fabrique le modèle (une proposition de dessin/modeles/, LISEZMOI § 3 bis), avec ces lignes (LISEZMOI § 2, points 6 à 8) :',
+'1. D’abord, pose-moi tes questions sur ce qui n’est pas clair (couleurs, taille, ce qui bouge…).',
+'2. Puis montre-moi ici des croquis de ce que tu vas faire (de face, de profil, de dos, en couleurs). Attends que je les valide : pas de 3D avant.',
+'3. Une fois validé, range l’image jointe dans dessin/images/' + ch + '.',
+'4. Fabrique le modèle (une proposition de dessin/modeles/, LISEZMOI § 3 bis), avec ces lignes (LISEZMOI § 2, points 6 à 8) :',
 "   fiche = '" + f.code + "' ; origine = { de: '" + (f.de === 'photo' ? 'main' : 'app') + "', dessin: '" + ch + "' } ; categorie = '" + cat + "'.",
-'3. Publie : le modèle prend la place de la fiche tout seul dans mon Atelier.'
+'5. Publie : le modèle prend la place de la fiche tout seul dans mon Atelier.'
 ].join('\n');
 }
 async function copier(t) {
@@ -9930,7 +9933,7 @@ d.className = 'f3suivi';
 const q = t => (t && quand ? quand(t) : '');
 const L = [
 ['Fiche prête', q(f && f.q)],
-['Envoyée à ton Claude', f && f.env ? q(f.env) + ' · il fabrique le modèle' : 'pas encore'],
+['Envoyée à ton Claude', f && f.env ? q(f.env) + ' · ses questions, ses croquis, puis la 3D' : 'pas encore'],
 ['Modèle 3D prêt', etat === 'faite' ? q(f && f.q) : 'il apparaît tout seul, à la place de la fiche']
 ];
 const n = etat === 'faite' ? 3 : etat === 'envoyee' ? 2 : 1;

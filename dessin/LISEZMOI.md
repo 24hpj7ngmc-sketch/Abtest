@@ -66,12 +66,14 @@ C'est celle que Frédéric a fixée avec son Claude ; garde-la avec le dessinate
    ```
    Fiche F7K2QX : fais ce dessin en 3D.
    Nom : Dragon, type feu · catégorie Créatures · Île céleste.
-   1. Range l’image jointe dans dessin/images/divers/fiche-F7K2QX-dragon-type-feu.png.
-   2. Fabrique le modèle (une proposition de dessin/modeles/, LISEZMOI § 3 bis), avec ces lignes (LISEZMOI § 2, points 6 à 8) :
+   1. D’abord, pose-moi tes questions sur ce qui n’est pas clair (couleurs, taille, ce qui bouge…).
+   2. Puis montre-moi ici des croquis de ce que tu vas faire (de face, de profil, de dos, en couleurs). Attends que je les valide : pas de 3D avant.
+   3. Une fois validé, range l’image jointe dans dessin/images/divers/fiche-F7K2QX-dragon-type-feu.png.
+   4. Fabrique le modèle (une proposition de dessin/modeles/, LISEZMOI § 3 bis), avec ces lignes (LISEZMOI § 2, points 6 à 8) :
       fiche = 'F7K2QX' ; origine = { de: 'app', dessin: 'divers/fiche-F7K2QX-dragon-type-feu.png' } ; categorie = 'Créatures'.
-   3. Publie : le modèle prend la place de la fiche tout seul dans mon Atelier.
+   5. Publie : le modèle prend la place de la fiche tout seul dans mon Atelier.
    ```
-   Fais ce qu'il dit : range l'image à ce chemin (le dossier vient de la catégorie : `heros/`, `batiments/`, `cartes/`, sinon `divers/`), fais le modèle, mets les trois lignes. Avec `origine.dessin`, le croquis est l'AVANT de Comparer et des « Dernières avancées ». S'il n'y a que l'image (une appli a pu perdre le texte), demande-lui de coller le message : il est aussi copié sur son téléphone. Quand tu fais son modèle 3D (une proposition, § 3 bis), ajoute **sur une seule ligne**, à côté de son origine et de sa catégorie :
+   Fais ce qu'il dit, dans l'ordre. **D'abord tes questions**, sur ce que le dessin ne dit pas. **Puis tes croquis**, dans la conversation : ce que tu vas faire, de face, de profil, de dos, en couleurs. **Attends sa validation : pas de 3D avant** (demandé par Frédéric le 05/12, pour que tout le monde soit d'accord et qu'il n'y ait pas de malentendu). Ensuite : range l'image à ce chemin (le dossier vient de la catégorie : `heros/`, `batiments/`, `cartes/`, sinon `divers/`), fais le modèle, mets les trois lignes. Avec `origine.dessin`, le croquis est l'AVANT de Comparer et des « Dernières avancées ». S'il n'y a que l'image (une appli a pu perdre le texte), demande-lui de coller le message : il est aussi copié sur son téléphone. Quand tu fais son modèle 3D (une proposition, § 3 bis), ajoute **sur une seule ligne**, à côté de son origine et de sa catégorie :
    ```js
    MODELS['chevalier.glace'].fiche = 'F7K2QX';
    ```
