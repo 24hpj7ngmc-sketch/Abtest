@@ -679,11 +679,11 @@ const path = require('path');
     [base, apres]
   );
   await G(() => __g().yAllerStop());
-  // ---- performance : le chemin le plus long de l'île (la plus grande : évolution 6, 236 m de rayon)
+  // ---- performance : le chemin le plus long de l'île (la plus grande : évolution 6, 300 m de rayon)
   const perf = await G(() => {
     const g = __g(),
       out = [];
-    for (const R of [126, 236]) {
+    for (const R of [200, 300]) {
       g.terrSetR(R);
       let max = 0,
         qui = '';
@@ -711,7 +711,7 @@ const path = require('path');
         }
       out.push({ R, max: +max.toFixed(1), qui });
     }
-    g.terrSetR(126);
+    g.terrSetR(200);
     return out;
   });
   ok(

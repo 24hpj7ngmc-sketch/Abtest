@@ -1,6 +1,7 @@
 // [lobby/terrain.js] Le terrain de l'île : grille de sommets sculptable, hauteurs, rayon selon l'évolution, la liste des mini-jeux (LGAMES), couleurs du sol, mer de nuages.
-// ---- l'île : un terrain que le joueur sculpte. Grille de sommets tous les 2 m (65 × 65), hauteurs de -3 à +10 m. Le rayon de l'île grandit avec son niveau (38 → 62 m) ; le bord et le parvis des portails restent à 0.
-const VN = 120,
+// ---- l'île : un terrain que le joueur sculpte. Grille de sommets tous les 4 m (161 × 161, 640 m de large : géants), hauteurs de -3 à +10 m. Le rayon de l'île grandit avec son évolution (200 → 300 m, ILR2 de lobby/plan.js) ; le bord et le parvis des portails restent à 0.
+// L'ancienne grille (VN 120, 121 × 121 sommets, 480 m) tenait dans la nouvelle, 20 sommets plus loin de chaque bord : terrMigre la recentre, le même point du monde garde sa hauteur.
+const VN = 160,
   VC = 4,
   VH = (VN * VC) / 2,
   VW = VN + 1,
@@ -8,7 +9,8 @@ const VN = 120,
   TMIN = -3,
   TMAX = 10,
   PADR = 11.5,
-  ILR = [126, 148, 170, 192, 214, 236];
+  VNOLD = 120,
+  ILR = ILR2; // (géants) 200, 220, 240, 260, 280, 300 : le nom ILR reste pour le code qui le lit (et __g)
 // TH = le relief sculpté par le joueur (sauvegardé) ; MH = la montagne, qui pousse avec le niveau de l'île ; HTT = hauteur réelle du sol = TH + MH
 const MH = new Float32Array(NV),
   HTT = new Float32Array(NV),
@@ -23,17 +25,34 @@ const TH = new Float32Array(NV),
   VPZ = new Float32Array(NV),
   VNo = new Float32Array(NV * 3),
   VCo = new Float32Array(NV * 3);
-let RI = 38,
+let RI = ILR2[0],
   TIDX = [],
   TP = null,
   TNo = null,
   TCo = null;
 const LOBS = []; // LOBS : obstacles fixes [x, z, rayon]
+// un relief sous sa forme de sauvegarde (une lettre par sommet, 'M' = plat) rendu au format d'à présent : l'ancienne grille (121 × 121 lettres) est recentrée à la même place ; autre longueur : rien
+function terrMigre(t) {
+  if (typeof t !== 'string') return '';
+  if (t.length === NV) return t;
+  const O = VNOLD + 1;
+  if (t.length !== O * O) return '';
+  const d = (VN - VNOLD) / 2,
+    rows = [];
+  for (let j = 0; j < VW; j++)
+    rows.push(
+      j >= d && j < d + O
+        ? 'M'.repeat(d) + t.slice((j - d) * O, (j - d + 1) * O) + 'M'.repeat(VW - d - O)
+        : 'M'.repeat(VW)
+    );
+  return rows.join('');
+}
 if (typeof save.terr === 'string') {
+  save.terr = terrMigre(save.terr) || save.terr; // une vieille sauvegarde est réécrite au nouveau format (le reste de save.terr ne change pas)
   const t = save.terr,
     rd = c => Math.max(TMIN, Math.min(TMAX, (c - 77) / 4));
   if (t.length === NV) for (let i = 0; i < NV; i++) TH[i] = rd(t.charCodeAt(i));
-} // les anciens reliefs (grilles plus petites) sont recentrés dans la nouvelle
+}
 function terrSave() {
   if (VISIT.on) return;
   let t = '';

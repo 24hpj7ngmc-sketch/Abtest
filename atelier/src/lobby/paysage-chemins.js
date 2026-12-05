@@ -163,7 +163,12 @@ function payRivers() {
         rim = true;
         break;
       }
-      if (pts.length > 230 || s - s0 > mx || (s - s0 > 8 && r < CORE && Math.hypot(V[0], V[1]) > CORE)) break;
+      if (
+        pts.length > 230 ||
+        s - s0 > mx ||
+        (s - s0 > 8 && r < coeurR(save.evo || 1) && Math.hypot(V[0], V[1]) > coeurR(save.evo || 1))
+      )
+        break;
       if (s - s0 > 8 && hAt(x, z) < -0.7) {
         pts.push([x, z, 2.2]);
         break;
