@@ -441,11 +441,12 @@ function musExpo(o) {
   const f = o.P.filter(P => !musK(P.k) && musLo()[P.k] > 0).map(P => P.k),
     st = HEROS.map(e => [elH(e), musLo()['etoile_' + e] ? 1 : 0]),
     h = lvOf(o.B) >= 4 ? 1 : 0,
-    key = f.join() + '|' + st.join(';') + '|' + h,
+    l = lvOf(o.B),
+    key = f.join() + '|' + st.join(';') + '|' + h + '|' + l,
     sp = o.P.map(P => musLo()[P.k] || 0).join() + st.join(';');
   if (key !== o.key) {
     if (o.m) o.inn.remove(o.m);
-    o.m = mdlOf('mus.pieces', { f, st, h }, key, { cast: false });
+    o.m = mdlOf('mus.pieces', { f, st, h, l }, key, { cast: false });
     o.inn.add(o.m);
     o.key = key;
   }
@@ -762,10 +763,11 @@ function marPlaques(o) {
 // le modèle exposé (dès la pose) ; les plaques, qui disent les prix, à chaque image où la boutique est assez près (marExpo)
 function marModele(o) {
   const st = HEROS.map(e => elH(e)),
-    key = st.join() + '|' + (save.boost ? 1 : 0);
+    l = lvOf(o.B),
+    key = st.join() + '|' + (save.boost ? 1 : 0) + '|' + l;
   if (key !== o.key) {
     if (o.m) o.inn.remove(o.m);
-    o.m = mdlOf('mar.articles', { st, bo: save.boost ? 1 : 0 }, key, { cast: false });
+    o.m = mdlOf('mar.articles', { st, bo: save.boost ? 1 : 0, l }, key, { cast: false });
     o.inn.add(o.m);
     o.key = key;
   }
@@ -876,7 +878,15 @@ function vilView(B) {
   // chacun sur son socle, dans l'élément choisi par le joueur : pose figée, cône de lumière de sa couleur, halo, plaque à son nom
   if (C.fix && m.userData.prep.col) {
     const pr = m.userData.prep;
-    g.userData.cols = pr.col.map(o => vilMonde(B, o[0], o[1]).concat(o[2]));
+    // un cercle [x, z, r] barre tout ; [x, z, r, y0, y1] (hauteurs du repère du modèle) ne barre que le joueur dont la hauteur y rencontre [y0, y1] (un mur du rez-de-chaussée ne barre pas la terrasse au-dessus) ; vilGround les remet à la hauteur du bâtiment
+    g.userData.cols = pr.col.map(o => {
+      const c = vilMonde(B, o[0], o[1]).concat(o[2]);
+      if (o.length > 4) {
+        c.push(B.y + o[3], B.y + o[4]);
+        c.dy = [o[3], o[4]];
+      }
+      return c;
+    });
     g.userData.porte = pr.porte || [0, rOf(B)];
     g.userData.marche = pr.marche || null;
     // voir : les places d'où l'on regarde quelque chose dedans (à la Taverne : chaque affiche du tableau des défis, le mur des records)
@@ -1275,8 +1285,19 @@ function vilGround() {
     if (g.userData.deck) LWALK.push(g.userData.deck);
     if (g.userData.ramp) LWALK.push(g.userData.ramp);
     // le Musée est posé sur un soubassement : on marche sur son sol et on monte ses marches (rectangles de son repère, hauteur de z0 à z1) ; la Mine, sur le sol de sa galerie
+    // (géants) une entrée de 4 valeurs [x, z, R, y] est un disque plat (le socle rond), de 5 valeurs [x, z, r0, r1, y] une couronne plate (le chemin de ronde)
+    if (g.userData.cols) for (const o of g.userData.cols) if (o.dy) o.splice(3, 2, B.y + o.dy[0], B.y + o.dy[1]);
     if (g.userData.marche)
-      for (const q of g.userData.marche)
+      for (const q of g.userData.marche) {
+        if (q.length < 6) {
+          const w = vilMonde(B, q[0], q[1]);
+          LWALK.push(
+            q.length === 4
+              ? { x: w[0], z: w[1], R: q[2], y: B.y + q[3] }
+              : { ring: 1, x: w[0], z: w[1], r0: q[2], r1: q[3], y: B.y + q[4] }
+          );
+          continue;
+        }
         LWALK.push({
           q: [B.x, B.z, Math.cos(B.r), Math.sin(B.r)],
           x0: q[0],
@@ -1286,6 +1307,7 @@ function vilGround() {
           ya: B.y + q[4],
           yb: B.y + q[5]
         });
+      }
   }
   LWALK.push(...citWalk()); // le chemin de ronde de la Citadelle et ses escaliers
   payMark();
