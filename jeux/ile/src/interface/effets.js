@@ -135,7 +135,7 @@ const EFFETS = (() => {
   // ---- une partie : EFFETS.creer(o) rend une instance. Options :
   //   ath : l'ATH du jeu (cartes, build, annonces) ; propres : [effets propres au jeu, même forme que COMMUNS] ; exclus : [clés des effets communs qui ne sortent pas dans ce jeu] ;
   //   applique(k, n, E) : appelée après chaque prise (le jeu met à jour ses règles : il peut aussi lire E.total(k) à tout moment) ;
-  //   son(sorte) : 'choix' (les cartes s'ouvrent), 'pris' (un effet pris) — le jeu joue ses sons (rien si le son est coupé) ; actif() : faux = pas de choix (menu, fin, tutoriel) ;
+  //   son(sorte) : 'choix' (les cartes s'ouvrent), 'pris' (un effet pris) — le jeu joue ses sons (rien si le son est coupé) ; actif() : faux = le choix attend en file et le chrono aussi (menu de la carte, fin) ;
   //   hasard() : un nombre au hasard de 0 à 1 (Math.random par défaut : chaque joueur tire ses cartes chez lui) ;
   //   retenir(k) : faux = l'effet k ne sort pas maintenant (ex. Charpentier quand le cœur est plein) ; absent = tout peut sortir.
   function creer(o) {
@@ -248,13 +248,13 @@ const EFFETS = (() => {
         return n;
       },
       // un choix (ou n) de plus dans la file ; texte : l'en-tête (« Léa a ramassé un effet · choisis le tien »), vide = « Choisis un effet »
+      // pendant que le jeu n'est pas actif (menu de la carte ouvert…), le choix attend dans la file : il s'ouvre dès que le jeu reprend (E.tick)
       proposer(nbChoix, texte) {
-        if (o.actif && !o.actif()) return false;
         const m = Math.max(1, Math.min(99, Math.round(+nbChoix || 1)));
         for (let i = 0; i < m; i++) file.push({ texte: texte || '' });
         serie.tot += m;
-        if (!cur) suivant();
-        else montrer();
+        if (!cur && (!o.actif || o.actif())) suivant();
+        else if (cur) montrer();
         return true;
       },
       // prendre la carte i du choix ouvert (le toucher, ou le hasard au bout du chrono)
@@ -304,8 +304,9 @@ const EFFETS = (() => {
           neufT -= dt;
           if (neufT <= 0) majBuild();
         }
+        if (o.actif && !o.actif()) return; // menu ou fin : le chrono attend, un choix en file aussi
+        if (!cur && file.length) suivant();
         if (!cur) return;
-        if (o.actif && !o.actif()) return; // menu ou fin : le chrono attend
         cur.reste -= dt;
         const a = A();
         if (cur.reste <= 0) E.choisir(Math.floor(rnd() * cur.cartes.length));

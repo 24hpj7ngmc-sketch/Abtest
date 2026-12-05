@@ -48,7 +48,7 @@ const CARTEMENU = (() => {
 .cm .cm-j small{flex:none;color:var(--mute,#a2c0c7);font-size:11px}
 .cm .cm-ef{display:flex;flex-direction:column;gap:4px}
 .cm .cm-ef-t{display:flex;justify-content:space-between;margin:2px 0 0;font:700 11px var(--display,system-ui);color:var(--mute,#a2c0c7);text-transform:uppercase;letter-spacing:.06em}
-.cm .cm-ef-l{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.cm .cm-ef-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:4px 8px}
 .cm .cm-ef-l div{display:flex;align-items:center;gap:7px;min-width:0;padding:3px 8px 3px 4px;border:1px solid var(--line,rgba(255,255,255,.18));border-radius:9px;background:rgba(0,0,0,.18)}
 .cm .cm-ef-l i{--r:#c9d6db;width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font:900 12px/1 var(--display,system-ui);font-style:normal;color:var(--r);background:rgba(8,24,32,.88);border:2px solid var(--r);box-sizing:border-box}
 .cm .cm-ef-l span{flex:1;min-width:0;line-height:1.15}

@@ -1630,10 +1630,3 @@ button:focus-visible {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-/* effets : la colonne du menu de la carte est étroite (la carte tient le reste) : une seule colonne d'effets, sans le détail de chaque prise (le total à droite suffit) */
-#mapOpt .cm-ef-l {
-  grid-template-columns: 1fr;
-}
-#mapOpt .cm-ef-l small {
-  display: none;
-}

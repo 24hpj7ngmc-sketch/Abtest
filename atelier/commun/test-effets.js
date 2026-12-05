@@ -130,8 +130,14 @@ K.charger(Object.assign({ inconnu: 3 }, et));
 ok('état et rechargement (un effet inconnu est ignoré)', K.pris === 4 && K.nb('degats') === 2 && !K.nb('inconnu'));
 J.raz();
 ok('raz : plus rien', J.pris === 0 && J.build().length === 0 && !J.ouvert());
-const T = E0.creer({ ath, hasard, actif: () => false });
-ok('actif() faux : pas de choix', T.proposer(1) === false && !T.ouvert());
+let actif = false;
+const T2 = E0.creer({ ath, hasard, actif: () => actif });
+T2.proposer(1);
+const t1 = !T2.ouvert() && T2.enAttente() === 1;
+T2.tick(0.1);
+actif = true;
+T2.tick(0.1);
+ok('actif() faux : le choix attend en file, et s’ouvre quand le jeu reprend', t1 && T2.ouvert());
 ok(
   'annonce d’un effet pris : l’icône et la couleur de sa rareté',
   (() => {

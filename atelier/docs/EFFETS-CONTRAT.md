@@ -17,7 +17,7 @@ const E = EFFETS.creer({
   exclus: ['ricochet'],                  // les effets communs qui ne sortent pas dans ce jeu
   applique: (k, n, E) => {},             // après CHAQUE prise : le jeu met à jour ses règles (il peut lire E.total(k) à tout moment)
   son: sorte => {},                      // 'choix' (les cartes s'ouvrent), 'pris' (un effet pris) : le jeu joue ses sons (rien si coupé)
-  actif: () => true,                     // faux : pas de nouveau choix, et le chrono attend (menu de la carte ouvert, écran de fin, tutoriel)
+  actif: () => true,                     // faux : le choix attend en file (il s'ouvre quand le jeu reprend) et le chrono attend (menu de la carte ouvert, écran de fin)
   retenir: k => true,                    // faux : l'effet k ne sort pas maintenant (ex. Charpentier, cœur plein)
   hasard: Math.random                    // chaque joueur tire ses cartes chez lui
 });
