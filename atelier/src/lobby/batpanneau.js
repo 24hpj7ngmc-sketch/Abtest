@@ -99,7 +99,7 @@ function batDesc() {
     sous: D.sous,
     monnaies: [BPOR()].concat(D.mon || []),
     lignes: D.lignes.concat(LA),
-    pages: Object.assign({}, D.pages, { amel: bpPageAmel(B) }),
+    pages: Object.assign({}, D.pages, { amel: bpPageAmel(B), acc: chanPageAcc(B) }), // (ressources) acc : Accélérer (lobby/chantiers.js)
     jouer: null,
     largeur: 700,
     largeurLab: 150,
@@ -136,7 +136,7 @@ function bpLigneAmel(B) {
     prix: mx
       ? undefined
       : {
-          texte: save.dev ? 'dev' : UPC[l + 1] + ' or',
+          texte: save.dev ? 'dev' : E ? E.p.or + ' or · ⏱ ' + chanDuree(E.chrono) : UPC[l + 1] + ' or',
           fait: () => PORTAILMENU.aller(bpEl(), 'amel')
         }
   };
@@ -146,14 +146,21 @@ function bpPageAmel(B) {
   return {
     titre: 'Améliorer ' + BPN[k][1],
     largeur: 700,
-    monnaies: [{ texte: (B ? upOr(B) : save.gold) + ' or', couleur: '#ffcf5a' }],
+    monnaies: [{ texte: (B ? upOr(B) : save.gold) + ' or', couleur: '#ffcf5a' }].concat(
+      B
+        ? [
+            { texte: matSep(matStock('az')) + ' Azium', couleur: MAT.az.c },
+            { texte: matSep(matStock('mb')) + ' Marbrufle', couleur: MAT.mb.c }
+          ]
+        : []
+    ),
     corps: d => bpCorpsAmel(d, B),
     action: () => {
       if (!B || !bpPeut(B)) return { texte: 'AMÉLIORER', desactive: true, raison: bpAmelRaison(B) };
       const E = upEtat(B);
       if (E.mx) return { texte: 'NIVEAU MAXIMUM', desactive: true, raison: 'Ce bâtiment est au maximum' };
       return {
-        texte: save.dev ? 'AMÉLIORER' : 'AMÉLIORER · ' + E.c + ' OR',
+        texte: 'AMÉLIORER',
         desactive: !!E.why,
         raison: E.why,
         id: 'batGo',
@@ -176,6 +183,12 @@ function bpCorpsAmel(d, B) {
     r = upRecolte(B);
   d.innerHTML =
     `<div class="bp-cartes">${carte('', 'Maintenant', l)}${E.mx ? '' : '<i>→</i>' + carte(' apres', 'Après', l + 1)}</div>` +
+    // (ressources) les trois prix, le chrono et les bâtisseurs libres
+    (E.mx
+      ? ''
+      : `<div class="ch-prix">${matPrixHTML(E.p)}${
+          E.chrono ? `<span class="ch-tps">⏱ ${chanDuree(E.chrono)}</span>` : ''
+        }${B.o ? '' : `<span class="ch-lib">${chanLibres()} / ${chanTotal()} bâtisseur${chanTotal() > 1 ? 's' : ''} libre${chanLibres() > 1 ? 's' : ''}</span>`}</div>`) +
     (E.mx
       ? `<div class="bp-cond ok">✓ Ce bâtiment est à son niveau maximum</div>`
       : E.cond
@@ -186,11 +199,16 @@ function bpCorpsAmel(d, B) {
         : '') +
     `<p class="pm-info">${
       crewIci() && !B.o
-        ? 'Payé avec la caisse du crew d’abord, puis ton or.'
+        ? 'Payé avec la caisse du crew d’abord, puis ton or. Un bâtisseur s’en occupe, le niveau monte à la fin du chantier.'
         : B.o
-          ? 'Payée avec ton or, pas avec la caisse.'
-          : 'Payé avec ton or.'
-    }${r ? ' ' + bpEsc(r.t) : ''}</p>`;
+          ? 'Payée avec ton or, pas avec la caisse. Elle monte tout de suite.'
+          : 'Payé avec ton or, ton Azium et ton Marbrufle. Un bâtisseur s’en occupe, le niveau monte à la fin du chantier.'
+    }${r ? ' ' + bpEsc(r.t) : ''}</p>` +
+    (chanEnCours(B)
+      ? `<button class="bp-b ch-acc-go" type="button" data-a="accpage">Accélérer le chantier ›</button>`
+      : '');
+  const ag = d.querySelector('[data-a=accpage]');
+  if (ag) ag.onclick = () => PORTAILMENU.aller(bpEl(), 'acc');
 }
 // ---- les petites briques des pages simples
 const bpRow = (k, t, s, b) =>

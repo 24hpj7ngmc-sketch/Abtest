@@ -76,7 +76,7 @@ function islPack() {
     e: Math.max(1, Math.min(6, save.evo || 1)),
     v: save.vil
       .filter(B => !B.o)
-      .map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''])
+      .map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''].concat(chanEnCours(B) ? [B.ch.f, B.ch.l, B.ch.d] : [])) // (ressources) le chantier : champs 6 à 8, seulement s'il y en a un
       .concat(placePack()),
     t
   };
@@ -154,6 +154,16 @@ function islParse(isl, prix) {
     if (C.up) B.l = Math.max(1, Math.min(C.mx || 3, Math.round(+q[4]) || 1));
     if (C.el && HEROS.includes(q[5])) B.el = q[5];
     if (prix && C.c) B.c = C.c;
+    // (ressources) un chantier en cours : fin, niveau visé, début (champs 6 à 8 ; une version d'avant les ignore ; la Maison d'un membre y met un texte, pas un nombre)
+    if (C.up && Number.isFinite(q[6]) && Number.isFinite(q[7]) && q[6] > 0)
+      B.ch = Object.assign(
+        {
+          l: Math.max(1, Math.min(C.mx || 3, Math.round(q[7]) || 1)),
+          f: Math.round(q[6]),
+          d: Math.round(Number.isFinite(q[8]) ? q[8] : q[6])
+        },
+        Math.round(q[7]) <= 1 ? { n: 1, x: 1 } : { x: 1 } // x : venu d'un paquet, pas lancé sur ce téléphone
+      );
     // la Maison d'un membre du crew (V16.0) : l'identifiant de son propriétaire et son nom
     if (q[0] === 'maison' && typeof q[6] === 'string' && q[6]) {
       B.o = q[6].replace(/[^\w-]/g, '').slice(0, 40);

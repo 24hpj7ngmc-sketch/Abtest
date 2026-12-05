@@ -2580,3 +2580,101 @@ html:not(.lobby) .ath {
 .mat-p.manque {
   color: #ff6b5a;
 }
+/* (ressources) les chantiers : la page Accélérer, la liste de l'Atelier, les prix de la page Améliorer (lobby/chantiers.js, lobby/batpanneau.js) */
+.ch-haut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0 2px;
+}
+.ch-haut small {
+  font: 600 14px var(--body, system-ui);
+  opacity: 0.8;
+}
+.ch-gros {
+  font: 800 38px var(--display);
+  color: #ffcf5a;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.ch-acc {
+  display: flex;
+  gap: 8px;
+}
+.ch-b {
+  flex: 1;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 207, 90, 0.55);
+  background: rgba(255, 207, 90, 0.1);
+  color: var(--fg, #ecf7f8);
+  font: 700 13px var(--body, system-ui);
+}
+.ch-b.fin {
+  background: linear-gradient(180deg, #ffd978, #e0a93a);
+  color: #2a1c05;
+  border-color: #ffe9a8;
+}
+.ch-b.fin .mat-p.manque {
+  color: #a31000;
+}
+.ch-b:disabled {
+  opacity: 0.55;
+}
+.ch-n {
+  font: 800 16px var(--display);
+}
+.ch-prix {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 14px;
+  font: 700 14px var(--body, system-ui);
+}
+.ch-tps {
+  color: #ffcf5a;
+}
+.ch-lib {
+  opacity: 0.8;
+}
+.ch-acc-go {
+  align-self: center;
+  min-height: 44px;
+}
+.ch-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ch-bat {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 4px;
+  font: 700 15px var(--body, system-ui);
+}
+.ch-r {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.ch-r small {
+  display: block;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+.ch-r i {
+  font-style: normal;
+  color: #ffcf5a;
+}
