@@ -68,8 +68,8 @@ const SHOT = !!process.env.SHOT;
     g.vilDemo();
     s.dev = true;
     for (const t of ['mine', 'taverne']) {
-      const q = g.PLOTS[g.TPLOT[t]];
-      g.vilPlace(t, q.x, q.z, -q.a);
+      const q = g.planPlace(t, 1); // (géants) les places du plan, plus les parcelles d'avant
+      g.vilPlace(t, q[0], q[1], q[2]);
     }
     s.dev = false;
     for (const B of s.vil) {
@@ -139,6 +139,7 @@ const SHOT = !!process.env.SHOT;
     a1.libres === 0 && a1.why === 'Aucun bâtisseur libre' && a1.rien && a1.up === a1.why,
     a1
   );
+  await W(600); // (géants) la liste des pastilles est refaite à l'image suivante : on lui laisse le temps (le test comptait sur un rendu plus rapide)
   const a2 = await G(() => {
     const g = __g(),
       s = g.save,
@@ -412,9 +413,9 @@ const SHOT = !!process.env.SHOT;
     const g = __g(),
       s = g.save;
     for (const B of s.vil.filter(B => B.t === 'camp')) g.vilTake(B);
-    const x = g.PLOTS[11];
+    const x = g.planPlace('camp', g.save.evo); // (géants) la place du plan à l'évolution de l'île (le village est écarté d'autant)
     g.save.evo = 6;
-    g.vilPlace('camp', x.x, x.z, 0);
+    g.vilPlace('camp', x[0], x[1], x[2]);
     const B = s.vil.find(B => B.t === 'camp'),
       r = g.chanLancer(B, 1),
       c = B.ch && { l: B.ch.l, n: B.ch.n, dur: B.ch.f - B.ch.d };

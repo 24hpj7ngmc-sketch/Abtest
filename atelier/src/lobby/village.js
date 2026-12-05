@@ -1427,15 +1427,17 @@ terrLocks();
 // libre : la Maison d'un membre du crew (pas d'unicité ni d'évolution requise) ; sauf : le bâtiment qu'on déplace
 function vilWhy(k, x, z, libre, sauf) {
   const C = CAT[k],
-    r = Math.hypot(x, z);
+    r = Math.hypot(x, z),
+    // (géants) le rayon du bâtiment qu'on pose : celui de son modèle à son niveau (celui qu'on déplace garde le sien ; un neuf est au niveau 1, le Hall des éléments à celui du Hall)
+    R0 = sauf ? rOf(sauf) : C.up ? radAt(k, k === 'elem' ? Math.max(1, bLv('hall')) : 1) : C.r;
   if (!libre && C.lv && !save.dev && C.lv > (save.evo || 1)) return 'Évolution ' + C.lv + ' requise';
-  if (r > RI - 4 - C.r * 0.6) return 'Trop près du bord';
-  if (citProche(x, z, C.r)) return 'Trop près de la Citadelle des portails';
-  if (hAt(x, z) < -0.6 && C.r > 0.5) return "Dans l'eau";
+  if (r > RI - 4 - R0 * 0.6) return 'Trop près du bord';
+  if (citProche(x, z, R0)) return 'Trop près de la Citadelle des portails';
+  if (hAt(x, z) < -0.6 && R0 > 0.5) return "Dans l'eau";
   for (const B of save.vil) {
     if (B === sauf) continue;
     const D = CAT[B.t];
-    if (Math.hypot(B.x - x, B.z - z) < Math.max(0.5, (C.pass ? C.r : C.r + 0.3) + (D.pass ? D.r : rOf(B))))
+    if (Math.hypot(B.x - x, B.z - z) < Math.max(0.5, (C.pass ? R0 : R0 + 0.3) + (D.pass ? D.r : rOf(B))))
       return 'Pas la place';
   }
   if (!libre && C.u && save.vil.some(B => B !== sauf && B.t === k && !B.o)) return 'Déjà posé';
@@ -1483,6 +1485,8 @@ function vilPlace(k, x, z, ry) {
 }
 // village d'exemple : un relief (colline à l'est, mare à l'ouest, butte au sud) et tous les bâtiments posés, pour voir ce que donne une île aménagée
 let lQuiet = false;
+// (géants) les parcelles d'avant (TPLOT, PLOTS) ne servent plus à poser : le village suit le plan (lobby/plan.js, planPlace) au rapport de l'évolution de l'île.
+// TPLOT et PLOTS ne sont plus lus que par le dessin du terrain (parcelles vides) et par les anciens tests : les installateurs d'îles d'avant (Hall des éléments, Sanctuaire, Mairie, Atelier) posent par planSpot.
 const TPLOT = {
   maison: 0,
   armes: 1,
@@ -1494,52 +1498,48 @@ const TPLOT = {
   sanct: 6,
   mairie: 10,
   camp: 11,
-  atelier: 8, // (ressources) les parcelles 8 et 9, restées libres : l'Atelier des bâtisseurs et la première Carrière
+  atelier: 8,
   carriere: 9
-}; // parcelle réservée à chaque bâtiment du plan de départ (le Hall des éléments : la parcelle 7, sur l'anneau 2, celle de l'ancien Verger ; le Sanctuaire : la parcelle 6, à côté, sur le même anneau ;
-// île vivante : la Mairie et le Camp, parcelles 10 et 11, au sud de l'anneau 2 (les 8 et 9 restent libres pour le marteau)
-// neuve : une île neuve (le Hall, une Carrière, l'Atelier, la Mairie et le Sanctuaire sur leurs parcelles, sans l'avenue du village d'exemple)
-const NEUVE = ['carriere', 'atelier', 'mairie', 'sanct'];
-function vilDemo(keep, neuve) {
+};
+// neuve : une île neuve (le Hall, une Carrière, l'Atelier, la Mairie et le Sanctuaire sur leurs places du plan, sans l'avenue du village d'exemple)
+const NEUVE = ['carriere', 'atelier', 'mairie', 'sanct'],
+  DEMO = ['maison', 'armes', 'musee', 'marchand', 'elem', 'sanct', 'mairie', 'atelier', 'carriere'];
+// niv : « au niveau de l'île » = tous les bâtiments que l'évolution permet, chacun au niveau de l'évolution (au plus son maximum)
+function vilDemo(keep, neuve, niv) {
   for (const B of save.vil.slice()) vilDel(B); // les Maisons des membres du crew aussi : crewMaisonsRestore les remet à la fin
   TH.fill(0);
   terraPlan();
   terrLocks();
   terrDraw();
   const d0 = save.dev,
+    e = planE(save.evo || 1),
     P = (k, x, z, r) => {
       if (CAT[k]) vilPlace(k, x, z, r || 0);
     };
   save.dev = true;
   lQuiet = true;
-  P('hall', 0, 0, Math.PI);
-  for (const k in TPLOT)
-    if (keep ? keep[k] : neuve ? NEUVE.includes(k) : k !== 'mine' && k !== 'taverne' && k !== 'camp') {
-      const p = PLOTS[TPLOT[k]];
-      P(k, p.x, p.z, -p.a);
+  for (const k of Object.keys(PLAN))
+    if (
+      CAT[k] &&
+      CAT[k].up &&
+      (k === 'hall' ||
+        (keep ? keep[k] : neuve ? NEUVE.includes(k) : niv ? !CAT[k].lv || CAT[k].lv <= e : DEMO.includes(k)))
+    ) {
+      const q = planPlace(k, e);
+      P(k, q[0], q[1], q[2]);
     }
   if (!neuve) {
-    // l'avenue des portails : lanternes, bannières, statues, colonnes, arche ; fontaine et astrolabe dans l'axe sud ; fleurs autour de la Grand-Place
-    // (citadelle) l'avenue s'arrête devant l'emprise de la Citadelle : elle est resserrée vers le Hall (k) pour que tout tienne
-    const k = Math.min(1, (CIT.z + CIT.P.emprise + 5.5 + 17) / -16.5),
-      av = z => -17 + (z + 17) * k;
+    // l'avenue des portails : entre le perron du Hall (z −24) et l'emprise de la Citadelle (z −35,5 au plus près) : lanternes, bannières, statues, fleurs, buisson ; fontaine et astrolabe de chaque côté
     for (const sd of [1, -1]) {
-      for (const z of [-17, -23, -29]) P('lanterne', sd * 3.6, av(z), sd * 1.57);
-      P('banniere', sd * 4.4, av(-32));
-      P('statue', sd * 7, av(-15.5), Math.PI);
-      P('colonne', sd * 5.2, av(-33.5));
-      P('fleurs', sd * 5, av(-20), sd);
-      P('fleurs', sd * 5, av(-26), sd * 2);
-      P('buisson', sd * 6.2, av(-23), sd);
+      for (const z of [-28, -32]) P('lanterne', sd * 3.6, z, sd * 1.57);
+      P('banniere', sd * 4.4, -34);
+      P('statue', sd * 8, -29.5, Math.PI);
+      P('fleurs', sd * 5.5, -26.5, sd);
+      P('fleurs', sd * 5.5, -30.5, sd * 2);
+      P('buisson', sd * 6.4, -33, sd);
     }
-    P('arche', 0, av(-31.5));
-    P('fontaine', -15.5, 9.5);
-    P('astre', 15.5, 9.5);
-    for (let i = 0; i < 6; i++) {
-      const a = i * 1.047 + 0.52;
-      P('fleurs', Math.sin(a) * 17.5, -Math.cos(a) * 17.5, a);
-      P('lanterne', Math.sin(a) * 15.6, -Math.cos(a) * 15.6, -a);
-    }
+    P('fontaine', -15.5, -30);
+    P('astre', 15.5, -30);
   }
   if (keep)
     for (const B of save.vil) {
@@ -1549,11 +1549,17 @@ function vilDemo(keep, neuve) {
         if (o.el) B.el = o.el;
       }
     }
+  if (niv)
+    for (const B of save.vil)
+      if (CAT[B.t].up) {
+        B.l = Math.min(CAT[B.t].mx || 3, e);
+        if (CAT[B.t].el) B.el = B.el || elH(tHero);
+      }
   save.dev = d0;
   lQuiet = false;
-  if (keep)
+  if (keep || niv)
     for (const B of save.vil.slice())
-      if (keep[B.t] && CAT[B.t].up) {
+      if ((niv || keep[B.t]) && CAT[B.t].up) {
         const old = vilV.get(B.id);
         if (old) lob.remove(old);
         const g = vilView(B);

@@ -107,14 +107,11 @@ function sanctInstall() {
   if (c.p || VISIT.on) return;
   c.p = 1;
   if (!hasB('sanct') && CAT.sanct && !window.__nodemo) {
-    const ps = [TPLOT.sanct].concat(
-        PLOTS.map((_, i) => i).filter(i => i >= 6 && i !== TPLOT.sanct && i !== TPLOT.elem)
-      ),
-      i = ps.find(i => !vilWhy('sanct', PLOTS[i].x, PLOTS[i].z)),
-      ok = i !== undefined;
+    const q = planCherche('sanct'), // (géants) la place du plan, ou la première libre autour du Hall
+      ok = !!q;
     if (ok) {
       lQuiet = true;
-      vilPlace('sanct', PLOTS[i].x, PLOTS[i].z, -PLOTS[i].a);
+      vilPlace('sanct', q[0], q[1], q[2]);
       lQuiet = false;
       vilGround();
       lobSync();

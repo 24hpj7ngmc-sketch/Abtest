@@ -134,7 +134,9 @@ const faux = require('./fauxnuage.js');
       p,
       k => {
         const g = __g();
-        for (let x = -40; x < 40; x += 4) for (let z = 20; z < 50; z += 4) if (!g.vilWhy(k, x, z, false)) return [x, z];
+        // (géants) des bâtiments plus grands : on cherche plus large
+        for (let z = 20; z < 90; z += 4)
+          for (let x = -100; x < 100; x += 4) if (!g.vilWhy(k, x, z, false)) return [x, z];
         return null;
       },
       k
@@ -214,7 +216,7 @@ const faux = require('./fauxnuage.js');
       Object.keys(srvI.membres).length === 1 &&
       srvI.membres[sa.uid].role === 'chef' &&
       srvI.ile &&
-      srvI.ile.v.length === a0.n,
+      srvI.ile.v.length === a0.n + 1, // (géants) + l'entrée « inv » de l'inventaire de l'île
     srvI
   );
   ok(
@@ -257,7 +259,7 @@ const faux = require('./fauxnuage.js');
   );
   ok(
     'l’île bâtie est publiée dans iles/<code>/ile (regroupé)',
-    await att(async () => (await G(A, c => __g().NUAGE.lire('iles/' + c + '/ile/v'), code)).length === a0.n + 1, 6000)
+    await att(async () => (await G(A, c => __g().NUAGE.lire('iles/' + c + '/ile/v'), code)).length === a0.n + 2, 6000) // (géants) + l'entrée « inv »
   );
   ok(
     'seule, rien n’est écrit dans dons ni dépenses',
@@ -278,7 +280,10 @@ const faux = require('./fauxnuage.js');
     });
     ok(
       'ranger est publié aussi',
-      await att(async () => (await G(A, c => __g().NUAGE.lire('iles/' + c + '/ile/v'), code)).length === a0.n, 6000),
+      await att(
+        async () => (await G(A, c => __g().NUAGE.lire('iles/' + c + '/ile/v'), code)).length === a0.n + 1,
+        6000
+      ),
       await G(
         A,
         c => [__g().CR.dirty, __g().CR.locC.length, __g().CR.rawI.length, __g().CREW.home, __g().NUAGE.etat],
@@ -566,16 +571,29 @@ const faux = require('./fauxnuage.js');
   await G(C, () => __g().crewCotiser('tout'));
   ok('Cléo cotise « tout » : sa bourse est vide', (await st(C)).gold === 0);
   // maison de Cléo
-  const mp = await G(C, () => {
-    const g = __g();
-    g.save.gold = 500;
-    g.LB.x = -80;
-    g.LB.z = 10;
-    g.LB.yaw = -Math.PI / 2;
-    g.LB.pitch = 0;
-    g.crewMaisonPoser();
-    return g.save.vil.some(B => B.o) ? 1 : -1;
+  // (géants) les bâtiments sont grands : deux places libres pour une maison (libre), à plus de 30 m l'une de l'autre, cherchées au lieu d'être écrites en dur
+  const sp = await G(C, () => {
+    const g = __g(),
+      L = [];
+    for (let z = 0; z < 100; z += 6)
+      for (let x = -120; x <= 120; x += 6)
+        if (!g.vilWhy('maison', x, z, true) && L.every(q => Math.hypot(q[0] - x, q[1] - z) > 30)) L.push([x, z]);
+    return L.slice(0, 2);
   });
+  const mp = await G(
+    C,
+    sp => {
+      const g = __g();
+      g.save.gold = 500;
+      g.LB.x = sp[0][0] - 16; // viser 16 m devant : la place libre
+      g.LB.z = sp[0][1];
+      g.LB.yaw = -Math.PI / 2;
+      g.LB.pitch = 0;
+      g.crewMaisonPoser();
+      return g.save.vil.some(B => B.o) ? 1 : -1;
+    },
+    sp
+  );
   ok('Cléo pose sa maison', mp >= 0, mp);
   ok(
     'la maison de Cléo est chez Alice (chez elle), à son nom ; jamais dans la sauvegarde d’Alice',
@@ -585,10 +603,15 @@ const faux = require('./fauxnuage.js');
       !(await st(A)).vis,
     [await st(A)]
   );
-  await G(C, () => {
-    __g().LB.z = 40;
-    __g().crewMaisonPoser();
-  });
+  await G(
+    C,
+    sp => {
+      __g().LB.x = sp[1][0] - 16;
+      __g().LB.z = sp[1][1];
+      __g().crewMaisonPoser();
+    },
+    sp
+  );
   ok('(déplacer) toujours une seule maison de Cléo', (await st(C)).mais.filter(m => m[0]).length === 1, await st(C));
   await G(A, () => {
     const g = __g(),
@@ -802,7 +825,7 @@ const faux = require('./fauxnuage.js');
       'le code d’Éva publie l’île telle qu’elle est maintenant (avec ses caisses)',
       await att(async () => {
         const v = await G(E, c => __g().NUAGE.lire('iles/' + c + '/ile/v'), sE.mon);
-        return v && v.length === sE.n;
+        return v && v.length === sE.n + 1; // (géants) + l'entrée « inv »
       }, 8000),
       sE
     );
