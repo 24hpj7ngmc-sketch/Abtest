@@ -296,8 +296,7 @@ function lobAct(n) {
   }
   if (N.k === 'portal') {
     if (!N.G.open) toast('Ce portail est encore scellé');
-    else if (N.G.id === 'toit') toitOpen();
-    else portailOpen('ile');
+    else portailOpen(N.G.id);
   } else if (N.k === 'hall') hallOpen();
   else if (N.k === 'heros') hallOpen(N.e);
   else if (N.k === 'armes') batOuvrir('armes', '', { B: N.B });

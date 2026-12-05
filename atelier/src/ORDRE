@@ -30,6 +30,7 @@ interface/commandes.js
 interface/multi.js
 interface/tactile.js
 lobby/base.js
+lobby/jeux.js
 lobby/terrain.js
 lobby/portails.js
 lobby/chemins.js

@@ -204,9 +204,24 @@ try {
       camp: r.camp,
       toit: r.toit,
       // V16.7 : les 3 armes de départ de chaque jeu { ile: [...], toit: [...] } ; la lecture prudente (armes du jeu, possédées, sans doublon, 3 au plus) est faite par arsOf (lobby/portail.js)
+      // toutes les clés : un jeu de plus a la sienne (ids de fiche : lettres et chiffres, 12 au plus) ; L'Île et Dernier Toit y sont toujours
       ars:
         r.ars && typeof r.ars === 'object' && !Array.isArray(r.ars)
-          ? { ile: arsLu(r.ars.ile), toit: arsLu(r.ars.toit) }
+          ? Object.keys(r.ars).reduce((o, k) => (/^[a-z][a-z0-9]{1,11}$/.test(k) ? ((o[k] = arsLu(r.ars[k])), o) : o), {
+              ile: arsLu(r.ars.ile),
+              toit: arsLu(r.ars.toit)
+            })
+          : undefined,
+      // le mode choisi de chaque jeu sans page Partie propre { id de jeu : id de mode } (lobby/jeux.js) ; seulement des mots courts
+      jm:
+        r.jm && typeof r.jm === 'object' && !Array.isArray(r.jm)
+          ? Object.keys(r.jm).reduce(
+              (o, k) =>
+                /^[a-z][a-z0-9]{1,11}$/.test(k) && typeof r.jm[k] === 'string' && /^[a-z][a-z0-9]{1,11}$/.test(r.jm[k])
+                  ? ((o[k] = r.jm[k]), o)
+                  : o,
+              {}
+            )
           : undefined,
       guide: r.guide,
       wel: r.wel,

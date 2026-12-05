@@ -219,9 +219,10 @@ function devBascule() {
 // le jeu ouvert (L'Île, Dernier Toit) apprend tout de suite l'état du mode dev
 function devPousse() {
   try {
-    if (typeof IleDesCinq === 'object' && IleDesCinq.ouvert && IleDesCinq.dev)
-      IleDesCinq.dev(save.devOk === true && save.dev === true);
-    if (typeof DernierToit === 'object' && DernierToit.ouvert && DernierToit.dev) DernierToit.dev(save.devOk === true);
+    for (const J of JEUX) {
+      const o = jeuJ(J.id);
+      if (o && o.ouvert && o.dev) o.dev(jeuC(J.id).dev ? jeuC(J.id).dev() : save.devOk === true && save.dev === true);
+    }
   } catch (_) {}
 }
 // V16.1 (demande de Frédéric) : le menu de la carte est le menu commun (CARTEMENU, commun/carte-menu.js) : trois lignes comme avant, chacune ouvre sa page :

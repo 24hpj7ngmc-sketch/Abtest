@@ -256,6 +256,11 @@ function avMake(el, ee, aw) {
     w: 0
   };
 }
+// ce que dit la liste du salon d'un joueur dont la présence `st` est celle d'un jeu : « en partie sur L'Île des Cinq », « sur le toit, dans Dernier Toit » ('' si ce n'est pas un jeu)
+function jeuEnPartie(st) {
+  const J = JEUX.find(o => o.etat === st);
+  return J ? (J.enPartie === 'en partie' ? 'en partie sur ' + J.nom : J.enPartie + ', dans ' + J.nom) : '';
+}
 function lobNetSt(st, x) {
   npub(Object.assign({ st }, x || {}));
   LN.pubS = '';
@@ -407,7 +412,7 @@ function netFill() {
       : LN.list
           .map(
             o =>
-              `<div class="pm-bl"><b style="color:${elc(o.ee || o.el)}">${o.nm ? o.nm + ' · ' : ''}${EL[o.el].hero}${o.me ? ' · toi' : ''}</b><small>${(o.host ? 'chef · ' : '') + (o.st === 'play' ? "en partie sur L'Île des Cinq" : o.st === 'toit' ? 'sur le toit, dans Dernier Toit' : o.here ? "sur l'île" : 'arrive…')}</small></div>`
+              `<div class="pm-bl"><b style="color:${elc(o.ee || o.el)}">${o.nm ? o.nm + ' · ' : ''}${EL[o.el].hero}${o.me ? ' · toi' : ''}</b><small>${(o.host ? 'chef · ' : '') + (jeuEnPartie(o.st) || (o.here ? "sur l'île" : 'arrive…'))}</small></div>`
           )
           .join('');
 }
@@ -545,7 +550,7 @@ function lobNet(dt) {
         lp = [r1(LB.x), r1(LB.y), r1(LB.z), Math.round(LB.yaw * 100) / 100],
         aw = armePub(),
         ix = aw && LA.ins >= 0 ? 1 : 0,
-        ar = arsOf(PT.dernier || 'ile'),
+        ar = arsOf(PT.dernier || jeuPremier),
         s = lp.join() + tHero + elH(tHero) + io + LN.ls + LN.nm + aw + ix + ar.join();
       if (s !== LN.pubS || LN.pubF > 1) {
         LN.pubS = s;
@@ -585,10 +590,10 @@ function lobNet(dt) {
       nm: LN.nm,
       el: tHero,
       ee: elH(tHero),
-      st: IR ? 'play' : 'lob',
+      st: jeuOuvert() ? jeuF(jeuOuvert()).etat : 'lob',
       here: 1,
       host: mineFirst,
-      ar: arsOf(PT.dernier || 'ile')
+      ar: arsOf(PT.dernier || jeuPremier)
     }
   ];
   for (const p of oth) {
@@ -688,12 +693,18 @@ function lobNet(dt) {
   lobPgMaj(now);
   // passer le portail en groupe : quelqu'un du salon est en partie → un bouton pour le rejoindre avec son héros du moment
   if (LB.on) {
-    const pi = oth.filter(p => p.presence.st === 'play'),
-      pt = oth.filter(p => p.presence.st === 'toit'),
-      toit = pt.length > pi.length,
-      pl = toit ? pt : pi;
+    // le jeu où il y a le plus de monde (le premier, à égalité) : « Rejoindre » mène à son portail
+    let pl = [],
+      jg = JEUX[0];
+    for (const J of JEUX) {
+      const l = oth.filter(p => p.presence.st === J.etat);
+      if (l.length > pl.length) {
+        pl = l;
+        jg = J;
+      }
+    }
     LN.grpShow = pl.length > 0 && !lobOv();
-    LN.grp = toit ? 'toit' : 'ile';
+    LN.grp = jg.id;
     // V16.7 : celui qui a lancé la partie (le plus ancien, `tt`) et les joueurs qui y sont : « choisie par Léa », « tu rejoins Léa et Max »
     if (pl.length) {
       const q = pl.slice().sort((a, b) => (+a.presence.tt || 0) - (+b.presence.tt || 0));
@@ -706,7 +717,8 @@ function lobNet(dt) {
     if (LN.grpShow)
       LN.grpTxt =
         (pl.length > 1 ? pl.length + ' joueurs sont' : netWho(pl[0]) + ' est') +
-        (toit ? ' sur le toit' : ' en partie') +
+        ' ' +
+        jg.enPartie +
         ' · Rejoindre avec ' +
         EL[tHero].hero;
     // V16.7 : la rangée des potes du menu d'un portail ouvert suit le salon (arrivées, départs, héros, armes)
