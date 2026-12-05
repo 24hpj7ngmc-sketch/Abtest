@@ -443,18 +443,18 @@ function lobbyTick(dt, now) {
                                   ? 'Sanctuaire · ' + (sanctEtat().pret ? 'coffre du jour prêt' : 'reviens demain')
                                   : near.k === 'atelier'
                                     ? atelLabel()
-                                  : near.k === 'carriere'
-                                    ? carrLabel(near.B)
-                                    : near.k === 'mairie' || near.k === 'camp'
-                                      ? metLabel(near.k)
-                                      : near.k === 'elem'
-                                        ? 'Hall des éléments · ' +
-                                          elNb() +
-                                          ' élément' +
-                                          (elNb() > 1 ? 's' : '') +
-                                          ' acheté' +
-                                          (elNb() > 1 ? 's' : '')
-                                        : 'Entrer chez toi';
+                                    : near.k === 'carriere'
+                                      ? carrLabel(near.B)
+                                      : near.k === 'mairie' || near.k === 'camp'
+                                        ? metLabel(near.k)
+                                        : near.k === 'elem'
+                                          ? 'Hall des éléments · ' +
+                                            elNb() +
+                                            ' élément' +
+                                            (elNb() > 1 ? 's' : '') +
+                                            ' acheté' +
+                                            (elNb() > 1 ? 's' : '')
+                                          : 'Entrer chez toi';
         // à la Taverne : l'affiche du tableau des défis, le mur des records (Action : « Voir »)
         if (near.k === 'defi' || near.k === 'record') {
           w = 'Voir';
