@@ -317,8 +317,8 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #ahaut .alogo .ico{width:18px;height:18px;stroke-width:2}
 #ahaut .anom{font-size:17px;font-weight:650;letter-spacing:-.01em}
 #ahaut .aprojet{margin-left:auto;flex:none;font-size:12.5px;font-weight:550;color:var(--a-tx2);padding:4px 9px;border-radius:6px;background:var(--a-s2)}
-/* le numéro de version de l'Atelier, à côté de « Abtest » (demandé par Frédéric le 05/12) */
-#ahaut .aver{margin-left:6px;font-weight:500;color:var(--a-tx3);font-variant-numeric:tabular-nums}
+/* le numéro de version de l'Atelier, à gauche, juste après « Atelier » (demandé par Frédéric le 05/12) */
+#ahaut .aver{margin-left:-4px;font-size:12.5px;font-weight:500;color:var(--a-tx3);font-variant-numeric:tabular-nums}
 #areglages{flex:none;width:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
 #areglages.actif{color:var(--a-tx);background:var(--a-s2)}
 #ahaut .asegs{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd)}
@@ -504,7 +504,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
   #ahaut{flex-direction:row;align-items:center;gap:12px;padding-top:calc(4px + var(--sat));padding-bottom:4px}
   #ahaut>*{width:auto;margin:0}
   #ahaut .al1{display:contents}
-  #ahaut .alogo{order:1}#ahaut .anom{order:2}
+  #ahaut .alogo{order:1}#ahaut .anom,#ahaut .aver{order:2}
   #ahaut .asegs{order:3;flex:1 1 auto;max-width:440px;margin:0 auto}
   #ahaut .aprojet{order:4;margin-left:0}#areglages{order:5}
   :is(#accueil,.pro) .apanneau{padding-top:10px}
@@ -19521,7 +19521,7 @@ const DATES_DEPOT={"m":{"index.html|creature.j":"2026-12-05T03:13:46+01:00","ind
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=96;
+const NUMERO_ATELIER=97;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -29089,14 +29089,11 @@ const logo = cree('span', 'alogo');
 logo.appendChild(ico('cube'));
 l1.appendChild(logo);
 l1.appendChild(cree('b', 'anom', 'Atelier'));
+// le numéro de version de l'Atelier (01-base.js), à gauche, juste après « Atelier » (Frédéric, 05/12)
+if (NUMERO_ATELIER) l1.appendChild(cree('span', 'aver', 'V' + NUMERO_ATELIER));
 // le projet : une simple étiquette (un seul projet pour l'instant, pas de menu qui ne ferait rien)
 const pr = cree('span', 'aprojet', 'Abtest');
 pr.title = 'Projet';
-// le numéro de version de l'Atelier (01-base.js), dans l'étiquette : « Abtest V96 »
-if (NUMERO_ATELIER) {
-pr.appendChild(cree('span', 'aver', 'V' + NUMERO_ATELIER));
-pr.title = 'Projet · version ' + NUMERO_ATELIER + ' de l’Atelier';
-}
 l1.appendChild(pr);
 // sur la page 3D (l'en-tête y est aussi, 12-page3d.js), Réglages et Accueil rouvrent l'accueil ; 3D remonte aux catégories
 const rg = btnAcc(

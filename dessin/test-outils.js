@@ -959,17 +959,17 @@ module.exports = async function testOutils(chromium, args, note) {
         ':' +
         (document.querySelector('#ahaut .aprojet') || {}).textContent,
       // le numéro de version de l'Atelier, dans l'étiquette (demandé par Frédéric le 05/12)
-      version: (document.querySelector('#ahaut .aprojet .aver') || {}).textContent,
+      version: (document.querySelector('#ahaut .anom + .aver') || {}).textContent,
       nom: (document.querySelector('#ahaut .anom') || {}).textContent,
       reglages: !!document.querySelector('#areglages'),
       tabs: !!document.querySelector('#atabs')
     }));
     verifie(
-      'en-tête : Atelier, « Abtest » en simple étiquette avec le numéro de version (« V96 »), Réglages ; 3 segments Accueil · 3D · 2D (Accueil allumé) ; plus d’onglets en bas',
+      'en-tête : Atelier, le numéro de version (« V96 ») à côté, « Abtest » en simple étiquette, Réglages ; 3 segments Accueil · 3D · 2D (Accueil allumé) ; plus d’onglets en bas',
       haut.segs === 'aaccueil:Accueil,aferme:3D,a2d:2D' &&
         haut.actif === 'aaccueil' &&
         /^V[1-9]\d*$/.test(haut.version || '') &&
-        haut.projet === 'SPAN:Abtest' + haut.version &&
+        haut.projet === 'SPAN:Abtest' &&
         haut.nom === 'Atelier' &&
         haut.reglages &&
         !haut.tabs,

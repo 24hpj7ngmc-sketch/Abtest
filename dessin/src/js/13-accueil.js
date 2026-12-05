@@ -223,14 +223,11 @@ function remplirHautAcc() {
     logo.appendChild(ico('cube'));
     l1.appendChild(logo);
     l1.appendChild(cree('b', 'anom', 'Atelier'));
+    // le numéro de version de l'Atelier (01-base.js), à gauche, juste après « Atelier » (Frédéric, 05/12)
+    if (NUMERO_ATELIER) l1.appendChild(cree('span', 'aver', 'V' + NUMERO_ATELIER));
     // le projet : une simple étiquette (un seul projet pour l'instant, pas de menu qui ne ferait rien)
     const pr = cree('span', 'aprojet', 'Abtest');
     pr.title = 'Projet';
-    // le numéro de version de l'Atelier (01-base.js), dans l'étiquette : « Abtest V96 »
-    if (NUMERO_ATELIER) {
-      pr.appendChild(cree('span', 'aver', 'V' + NUMERO_ATELIER));
-      pr.title = 'Projet · version ' + NUMERO_ATELIER + ' de l’Atelier';
-    }
     l1.appendChild(pr);
     // sur la page 3D (l'en-tête y est aussi, 12-page3d.js), Réglages et Accueil rouvrent l'accueil ; 3D remonte aux catégories
     const rg = btnAcc(

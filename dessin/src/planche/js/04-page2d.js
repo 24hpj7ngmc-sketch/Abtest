@@ -2496,12 +2496,9 @@ function remplirHaut2() {
   logo.appendChild(ico('cube'));
   l1.appendChild(logo);
   l1.appendChild(cree('b', 'anom', 'Atelier'));
+  if (NUMERO_ATELIER) l1.appendChild(cree('span', 'aver', 'V' + NUMERO_ATELIER));
   const pr = cree('span', 'aprojet', 'Abtest');
   pr.title = 'Projet';
-  if (NUMERO_ATELIER) {
-    pr.appendChild(cree('span', 'aver', 'V' + NUMERO_ATELIER));
-    pr.title = 'Projet · version ' + NUMERO_ATELIER + ' de l’Atelier';
-  }
   l1.appendChild(pr);
   const rg = btnAcc('', () => versAtelier('reglages'), ico('reglages'));
   rg.id = 'areglages';
