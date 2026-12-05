@@ -1,0 +1,77 @@
+# Master qualité : à chaque push (main et branches des masters), GitHub lance tout seul le garde-fou puis les séries rapides.
+# Résultat : l'onglet « Actions » du dépôt (rond vert / croix rouge à côté de chaque commit), le bilan est en bas de la page du run,
+# les journaux complets dans l'archive « qualite ». Ça ne publie rien et ne change rien au dépôt. Voir qualite/LISEZMOI.md.
+name: Qualité
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['qualite/poids.csv', '**.md']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'rapide ou complete'
+        default: 'rapide'
+
+concurrency:
+  group: qualite-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  garde-fou:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tout l'historique : le numéro de version et les dates de l'Atelier en dépendent
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Outils (les mêmes versions et les mêmes chemins qu'en session Claude)
+        run: |
+          npm install -g prettier@3.8.1 typescript@6.0.2
+          sudo mkdir -p /opt/npm-tools && sudo chown "$USER" /opt/npm-tools
+          cd /opt/npm-tools && npm init -y >/dev/null && npm install esbuild@0.28.2
+      - name: Garde-fou
+        run: |
+          set -o pipefail
+          python3 qualite/garde-fou.py | tee /tmp/garde-fou.txt
+      - name: Bilan
+        if: always()
+        run: |
+          echo '### Garde-fou' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/garde-fou.txt >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Outils (les mêmes versions et les mêmes chemins qu'en session Claude, Chromium compris)
+        run: |
+          npm install -g prettier@3.8.1 typescript@6.0.2
+          sudo mkdir -p /opt/npm-tools && sudo chown "$USER" /opt/npm-tools
+          cd /opt/npm-tools && npm init -y >/dev/null && npm install esbuild@0.28.2 playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo mkdir -p /home/claude/captures-multi /home/claude/captures-combat && sudo chown -R "$USER" /home/claude   # quelques tests y écrivent leurs captures
+      - name: Séries
+        run: python3 qualite/tests.py ${{ github.event.inputs.mode || 'rapide' }} ile jeux commun
+      - name: Bilan
+        if: always()
+        run: |
+          echo '### Bilan des tests' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat /tmp/qualite/bilan.txt >> "$GITHUB_STEP_SUMMARY" || echo 'pas de bilan : la série a planté, voir les journaux' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualite
+          path: /tmp/qualite
+          retention-days: 14
