@@ -123,7 +123,7 @@ function sanctInstall() {
       toast(
         ok
           ? 'Nouveau bâtiment : le Sanctuaire, un coffre chaque jour'
-          : 'Nouveau bâtiment : le Sanctuaire, à poser avec le Marteau',
+          : 'Nouveau bâtiment : le Sanctuaire, à bâtir à l’Atelier des bâtisseurs',
         { marque: 'new' }
       );
       toastT = 6;

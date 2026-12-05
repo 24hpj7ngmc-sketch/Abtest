@@ -191,7 +191,7 @@ function metInstall() {
       toast(
         dit
           ? 'Nouveau : ' + dit + ' · tes villageois ont un métier'
-          : 'Nouveau bâtiment : la Mairie, à poser avec le Marteau',
+          : 'Nouveau bâtiment : la Mairie, à bâtir à l’Atelier des bâtisseurs',
         { marque: 'new' }
       );
       toastT = 6;

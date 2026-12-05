@@ -21,7 +21,7 @@ const LB = {
   seen: false,
   fov: 72,
   tool: 'main',
-  item: CATK[0],
+  item: '', // (ressources) le Marteau ne bâtit plus : 'place' seulement quand on déplace la place des portails
   rot: 0,
   mode: 'up',
   dig: false,
@@ -79,7 +79,9 @@ function lobHero(el) {
   }
   lobSync();
 }
-const LPAN = ['batV', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(JEUX.map(J => J.menu.el)),
+const LPAN = ['cielV', 'batV', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(
+    JEUX.map(J => J.menu.el)
+  ),
   lobOv = () => LPAN.some(id => !$(id).hidden) || !$('tree').hidden || !$('mapV').hidden || !$('end').hidden;
 function lobSpawn(from) {
   // 'game' : devant le premier portail ; un id de jeu : devant le sien
@@ -118,8 +120,11 @@ function lobbyEnter(from) {
   }
   if (!save.demo) {
     save.demo = 1;
-    if (!save.vil.length && !window.__nodemo) vilDemo();
-    else persist();
+    if (!save.vil.length && !window.__nodemo) {
+      vilDemo(null, true); // (ressources) île neuve : le Hall, une Carrière, l'Atelier, la Mairie et le Sanctuaire (plus le village d'exemple)
+      save.atel = 1;
+      save.ve = save.ve2 = 1; // pas de Hall des éléments offert à une île neuve : on le bâtit à l'Atelier
+    } else persist();
   }
   // V14.0 : un village déjà installé reçoit le Hall des éléments sur la parcelle de l'ancien Verger, une seule fois (sinon, à poser au Marteau)
   if (!save.ve) {
@@ -134,7 +139,7 @@ function lobbyEnter(from) {
         toast(
           ok
             ? "Nouveau bâtiment : le Hall des éléments, à l'est du village"
-            : 'Nouveau bâtiment : le Hall des éléments, à poser avec le Marteau'
+            : 'Nouveau bâtiment : le Hall des éléments, à bâtir à l’Atelier des bâtisseurs'
         );
         toastT = 6;
       }, 900);
@@ -153,6 +158,7 @@ function lobbyEnter(from) {
     persist();
   }
   sanctInstall(); // (absence) le Sanctuaire, posé tout seul dans une île d'avant (une seule fois)
+  if (typeof atelierInstall === 'function') atelierInstall(); // (ressources) l'Atelier des bâtisseurs, posé tout seul dans une île d'avant (une seule fois : lobby/atelier.js)
   metInstall(); // (île vivante) la Mairie (et le Camp dès l'évolution 2), posés tout seuls dans une île d'avant (une seule fois)
   hvGrow();
   ilCheck();
@@ -170,6 +176,6 @@ function lobbyEnter(from) {
   if (premNeeded()) premOpen();
   else if (window.__autoPanel) portailOpen('ile');
   else if (!LB.seen && from !== 'game')
-    toast(save.vil.length ? 'Bienvenue sur ton île' : 'Ton île est vide : prends le marteau pour bâtir');
+    toast(save.vil.length ? 'Bienvenue sur ton île' : 'Ton île est vide : va à l’Atelier des bâtisseurs pour bâtir');
   LB.seen = true;
 }
