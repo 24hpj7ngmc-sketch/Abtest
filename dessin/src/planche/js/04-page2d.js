@@ -2042,6 +2042,16 @@ function optionsDessin2(id) {
 // src/js/12-fiche3d.js) ; « Juste préparer la fiche » : elle attend dans la page 3D. Quand une fiche existe : son suivi.
 const CATS3D = ['Créatures', 'Héros', 'Bâtiments', 'Armes', 'Décor', 'Habitants'];
 const IMG3D = new Map();
+// l'icône du cube pour le ⋯ de l'éditeur (11-barre.js, ses icônes IC), prise dans celles de l'Atelier
+IC.cube = ICO.cube;
+// depuis le ⋯ de l'éditeur : d'abord enregistrer s'il y a du neuf, puis la même feuille que sur la page 2D
+async function faire3dEditeur() {
+  if (!D) return;
+  if (E.unsaved && !(await save())) return;
+  const id = D.id;
+  for (let i = 0; i < 20 && !APP.items.some(x => x.id === id); i++) await new Promise(r => setTimeout(r, 100));
+  faire3d2(id);
+}
 // l'image envoyée : les calques visibles (sans ceux de référence), recadrée (comme « Envoyer à Frédéric ») ; sinon l'image enregistrée
 async function image3d2(m) {
   if (IMG3D.has(m.id)) return IMG3D.get(m.id);
@@ -2109,6 +2119,7 @@ function faire3d2(id) {
   const prjs = Object.entries(F3.ILES)
     .map(([v, nom]) => ({ v, nom }))
     .concat(projetsRG().map(p => ({ v: 'p:' + p.id, nom: p.nom })));
+  IMG3D.delete(m.id);
   image3d2(m);
   feuilleM('Faire en 3D', c => {
     c.classList.add('mmfaire3d');
@@ -2177,7 +2188,10 @@ async function envoyer3d2(m, f) {
 function suivi3d2(m, e3) {
   if (!e3) return faire3d2(m.id);
   const f = e3.f;
-  if (e3.etat !== 'faite') image3d2(m);
+  if (e3.etat !== 'faite') {
+    IMG3D.delete(m.id);
+    image3d2(m);
+  }
   feuilleM(e3.etat === 'faite' ? 'La 3D de « ' + m.titre + ' »' : 'Fiche ' + f.code, c => {
     c.classList.add('mmfaire3d');
     vig3d2(c, m, f.nom + ' · ' + (f.cat || 'Créatures'));

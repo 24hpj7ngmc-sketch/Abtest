@@ -7,12 +7,12 @@ $('#bSave').addEventListener('click',()=>save());
 $('#bInfo').addEventListener('click',editInfo);
 $('#bBack').addEventListener('click',closeEditor);
 $('#bMore').addEventListener('click',async e=>{if(!D)return;const ro=!APP.store||APP.store.readOnly;const items=[];
-  if(!ro)items.push({k:'info',label:'Infos et statut',ic:'info'},{k:'send',label:'Envoyer à Frédéric',ic:'send'});
+  if(!ro)items.push({k:'info',label:'Infos et statut',ic:'info'},{k:'send',label:'Envoyer à Frédéric',ic:'send'},{k:'f3d',label:F3.pourDessin(D.id)?'Sa 3D…':'Faire en 3D…',ic:'cube'});
   items.push({k:'export',label:'Exporter (PNG, JPEG, calques)',ic:'download'},{k:'import',label:'Importer une image',ic:'image'});
   if(!ro)items.push({k:'copy',label:'Enregistrer une copie',ic:'copy'});
   items.push({k:'flip',label:'Vue miroir',ic:'flip'},{k:'fit',label:'Ajuster à l’écran',ic:'move'},{k:'keys',label:'Raccourcis et gestes',ic:'keys'});
   const k=await popMenu(e.currentTarget,items);
-  if(k==='info')editInfo();else if(k==='send')envoyer();else if(k==='export')exportDialog();else if(k==='import')$('#fileIn').click();else if(k==='copy')save({copy:true});
+  if(k==='info')editInfo();else if(k==='send')envoyer();else if(k==='f3d')faire3dEditeur();else if(k==='export')exportDialog();else if(k==='import')$('#fileIn').click();else if(k==='copy')save({copy:true});
   else if(k==='flip')$('#bFlip').click();else if(k==='fit')fit();else if(k==='keys')helpBox()});
 function renderTitle(){if(!D)return;$('#eTitle').textContent=D.info.titre||'Sans titre';$('#eSub').textContent=[D.info.dossier,D.info.posture,STATUTS[D.info.statut]].filter(Boolean).join(' · ')}
 function renderState(){const st=APP.store,el=$('#eState');let t,cls='estate';if(saving)t='Enregistrement…';else if(!st||st.readOnly)t='Lecture seule';else if(E.unsaved){t='Non enregistré';cls+=' dirty'}else t='Enregistré';el.textContent=t;el.className=cls;$('#bSave').disabled=saving;$('#bSave').hidden=!st||st.readOnly}
