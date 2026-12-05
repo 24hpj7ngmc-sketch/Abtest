@@ -32,7 +32,7 @@ function atelVue(B, inn, pr) {
 function atelMaq(u, i, k) {
   const C = CAT[k],
     B = save.vil.find(b => b.t === k && !b.o),
-    l = B ? lvOf(B) : 1,
+    l = 1, // (master prod 6) toujours le niveau 1, le plus léger : 13 modèles entiers au niveau du village pesaient ≈ 80 000 triangles
     m = mdlOf(
       C.ms[0],
       C.fix ? { lvl: l } : C.el ? elCtx(elH(tHero)) : undefined,
@@ -61,7 +61,7 @@ function atelBuild(u) {
 function atelRefresh(u) {
   for (const M of u.ms) {
     const B = save.vil.find(b => b.t === M.k && !b.o),
-      sig = B ? 'c' + lvOf(B) : 'g';
+      sig = B ? 'c' : 'g';
     if (sig === M.sig) continue;
     M.sig = sig;
     if (M.g) u.hold.remove(M.g);
@@ -73,7 +73,7 @@ function atelTick(dt, now) {
   for (const g of vilV.values()) {
     const u = g.userData.atel;
     if (!u) continue;
-    const near = Math.hypot(LB.x - u.B.x, LB.z - u.B.z) < 36;
+    const near = Math.hypot(LB.x - u.B.x, LB.z - u.B.z) < 11; // (master prod 6) seulement dedans ou sur le seuil : les murs les cachent de plus loin
     if (u.hold.visible !== near) u.hold.visible = near;
     if (!near) continue;
     if (!u.built) atelBuild(u);

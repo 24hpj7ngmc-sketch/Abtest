@@ -431,11 +431,13 @@ const SHOT = !!process.env.SHOT;
         B = g.save.vil.find(B => B.t === 'camp') || g.save.vil.find(B => B.ch);
       g.batFermer();
       for (const v of document.querySelectorAll('.veil')) v.hidden = true;
+      g.save.past = false; // la capture : sans bulles ni annonces devant l'étiquette du chantier
+      for (const e of document.querySelectorAll('.ath-alertes > div')) e.remove();
       const L = g.LB;
-      L.x = B.x + 6;
-      L.z = B.z + 7;
+      L.x = B.x + 8;
+      L.z = B.z + 9.5;
       L.yaw = Math.atan2(L.x - B.x, L.z - B.z);
-      L.pitch = 0.05;
+      L.pitch = 0.16;
       L.y = g.hAt(L.x, L.z);
     });
     await W(1500);

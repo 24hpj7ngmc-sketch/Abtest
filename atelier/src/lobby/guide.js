@@ -77,7 +77,8 @@ const GSTEPS = [
   },
   {
     b: 'atelier',
-    t: () => 'D’abord, bâtis une Maison à l’Atelier des bâtisseurs : touche sa maquette, puis Construire. Il te faut un peu d’Alzium (tire sur les bébés dragons) et de Marbrufle (récolte ta Carrière).',
+    t: () =>
+      'D’abord, bâtis une Maison à l’Atelier des bâtisseurs : touche sa maquette, puis Construire. Il te faut un peu d’Alzium (tire sur les bébés dragons) et de Marbrufle (récolte ta Carrière).',
     ok: () => hasB('maison') || save.dev
   },
   {
