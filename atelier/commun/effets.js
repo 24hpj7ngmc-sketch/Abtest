@@ -28,7 +28,7 @@ const EFFETS = (() => {
     { k: 'oeil', ic: '✦', nom: 'Œil vif', d: '+8 % de coups critiques', r: 'c', v: 0.08, max: 0.6, aff: plus },
     {
       k: 'multi',
-      ic: '⁂',
+      ic: '⇶', // (pas « ⁂ » : sur le téléphone il ressemble au trèfle de Chanceux)
       nom: 'Tir multiple',
       d: '+1 balle en éventail',
       r: 'e',
