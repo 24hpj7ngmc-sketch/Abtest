@@ -1,0 +1,1 @@
+// [lobby/chantiers.js] (ressources, 5/12/2026, contrat docs/RESSOURCES-CONTRAT.md) Les chantiers : bâtir et améliorer prennent du temps (chrono, bâtisseurs, échafaudage, « Bâti ! »), la page Accélérer (agent « chantiers »).

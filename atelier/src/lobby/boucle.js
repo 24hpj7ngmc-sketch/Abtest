@@ -176,6 +176,10 @@ function lobbyTick(dt, now) {
   }
   yaTick(dt, now); // (Y aller) le chemin au sol, la distance, l'arrivée (lobby/yaller.js)
   pastTick(now); // (pastilles) l'état au plus 4 fois par seconde, les bulles à chaque image (lobby/pastilles.js)
+  // (ressources) les chantiers, les Carrières, les bébés dragons (chacun dans son fichier ; gardés par typeof le temps que les chantiers se rejoignent)
+  if (typeof chanTick === 'function') chanTick(dt, now);
+  if (typeof carrTick === 'function') carrTick(dt, now);
+  if (typeof bebTick === 'function') bebTick(dt, now);
   // outils
   let near = null,
     nd = 1e9;

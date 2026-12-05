@@ -12,6 +12,7 @@ function ldevDraw() {
     B('faux', 'Faux coéquipier : ' + (LN.faux ? 'oui' : 'non'), LN.faux) +
     B('hv', 'Remplir les récoltes') +
     B('gold', '+1000 or') +
+    B('mat', '+500 Azium et +500 Marbrufle') +
     B('ren', '+200 renom') +
     B('bmax', 'Bâtiments au max') +
     B('sh', '+500 éclats (' + EL[tHero].hero + ')') +
@@ -46,6 +47,10 @@ function ldevDraw() {
               if (o) save.hv.s[k] = hvCap(k, lvOf(o));
             }
             toast('Récoltes remplies');
+          } else if (a === 'mat') {
+            // (ressources) sur une île de crew d'au moins 2 : dans la caisse, comme un vrai gain (matGagner ne regarde pas le mode dev)
+            matGagner({ az: 500, mb: 500 });
+            toast('+500 Azium et +500 Marbrufle');
           } else if (a === 'gold') {
             save.gold += 1000;
             toast('+1000 or');

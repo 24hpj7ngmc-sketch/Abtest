@@ -1,0 +1,21 @@
+# (ressources) lobby/materiaux.js
+MAT
+MATK
+BAR
+matPrix
+matPrixNiv
+matChrono
+matCrew
+matStock
+matManque
+matPourquoi
+matPeut
+matPayer
+matRendre
+matGagner
+matVerse
+matPrixHTML
+matEncart
+matEncartIcones
+crewSpendMat
+crewDonMat

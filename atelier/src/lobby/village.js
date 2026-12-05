@@ -164,6 +164,34 @@ const CAT = {
     col: '#ff8a7a',
     d: 'Troupes'
   },
+  // (ressources) l'Atelier des bâtisseurs : la boutique de construction, un vrai bâtiment où l'on entre (lobby/atelier.js) ; unique, là dès le début (île neuve et îles d'avant)
+  atelier: {
+    n: 'Atelier des bâtisseurs',
+    m: 'vil.atelier',
+    r: 6.2,
+    u: 1,
+    up: 1,
+    mx: 5,
+    fix: 1,
+    act: 'atelier',
+    ly: 11,
+    col: '#ffcf5a',
+    d: 'Bâtir'
+  },
+  // (ressources) la Carrière de Marbrufle : un nuage d'orage captif que les carriers taillent (lobby/carrieres.js) ; une de plus à chaque évolution (nb), pas unique
+  carriere: {
+    n: 'Carrière de Marbrufle',
+    m: 'vil.carriere',
+    r: 5.2,
+    up: 1,
+    mx: 5,
+    fix: 1,
+    act: 'carriere',
+    ly: 12.5,
+    col: '#cfe0ff',
+    d: 'Marbrufle',
+    nb: () => Math.max(1, Math.min(6, save.evo || 1))
+  },
   fontaine: { n: 'Fontaine', lv: 2, m: 'vil.fontaine', r: 2.4, c: 60 },
   astre: { n: 'Astrolabe', lv: 4, m: 'lob.astre', r: 3.7, c: 120 },
   statue: { n: 'Statue', lv: 3, m: 'set.statue', r: 1, c: 40 },
@@ -1445,7 +1473,9 @@ const TPLOT = {
   elem: 7,
   sanct: 6,
   mairie: 10,
-  camp: 11
+  camp: 11,
+  atelier: 8, // (ressources) les parcelles 8 et 9, restées libres : l'Atelier des bâtisseurs et la première Carrière
+  carriere: 9
 }; // parcelle réservée à chaque bâtiment du plan de départ (le Hall des éléments : la parcelle 7, sur l'anneau 2, celle de l'ancien Verger ; le Sanctuaire : la parcelle 6, à côté, sur le même anneau ;
 // île vivante : la Mairie et le Camp, parcelles 10 et 11, au sud de l'anneau 2 (les 8 et 9 restent libres pour le marteau)
 function vilDemo(keep) {

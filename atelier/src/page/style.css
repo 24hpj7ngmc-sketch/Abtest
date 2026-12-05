@@ -2536,3 +2536,47 @@ html:not(.lobby) .ath {
   font: 800 15px var(--display);
   color: var(--fg);
 }
+/* (ressources) les matériaux : icônes (pièce d'or, cristal d'Azium, bloc de Marbrufle) et prix à trois (lobby/materiaux.js) */
+.mat-ic {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 3px;
+  vertical-align: -1px;
+  flex: none;
+}
+.mat-or {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff2b0, #ffcf5a 55%, #b8862a);
+}
+.mat-az {
+  background: linear-gradient(160deg, #e6fbff, #5fd4ff 45%, #1b5fd6);
+  clip-path: polygon(50% 0, 92% 30%, 78% 100%, 22% 100%, 8% 30%);
+}
+.mat-mb {
+  border-radius: 2px;
+  background:
+    linear-gradient(35deg, transparent 44%, #8fcfe8 45%, #8fcfe8 55%, transparent 56%),
+    linear-gradient(180deg, #ffffff, #d9d3c5);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.ath-encart .s small .mat-ic {
+  width: 9px;
+  height: 9px;
+  margin-right: 3px;
+}
+.mat-prix {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+.mat-p {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mat-p.manque {
+  color: #ff6b5a;
+}

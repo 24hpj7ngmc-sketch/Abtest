@@ -21,7 +21,9 @@ const BPN = {
     maison: ['Maison', 'la Maison'],
     sanct: ['Sanctuaire', 'le Sanctuaire'],
     mairie: ['Mairie', 'la Mairie'],
-    camp: ['Camp', 'le Camp']
+    camp: ['Camp', 'le Camp'],
+    atelier: ['Atelier des bâtisseurs', 'l’Atelier des bâtisseurs'], // (ressources) BATD.atelier : lobby/atelier.js
+    carriere: ['Carrière de Marbrufle', 'la Carrière de Marbrufle'] // (ressources) BATD.carriere : lobby/carrieres.js
   },
   BPOR = () => ({ texte: String(save.gold) + ' or', couleur: '#ffcf5a' }),
   BPEC = e => ({ texte: save.sh[e] + ' éclats', couleur: '#3fa9ff' });

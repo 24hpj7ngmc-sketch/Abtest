@@ -1,0 +1,1 @@
+// [lobby/atelier.js] (ressources, 5/12/2026, contrat docs/RESSOURCES-CONTRAT.md) L'Atelier des bâtisseurs : on y entre, les maquettes, son panneau (Bâtiments, Décors, Chantiers, Améliorer) ; le Marteau ne fait plus que déplacer et ranger ; île neuve, Atelier posé sur les îles d'avant (agent « atelier »).

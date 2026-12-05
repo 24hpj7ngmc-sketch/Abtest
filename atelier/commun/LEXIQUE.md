@@ -17,6 +17,12 @@ Choix de Frédéric (2/12/2026, « un seul mot pour chaque chose, un petit lexiq
 | **Crew** | Le groupe d'une île (6 joueurs au plus) | « équipe » |
 | **Salon** | Ceux qui sont connectés avec toi en ce moment | « équipe » |
 | **Coéquipiers** | Ceux qui jouent la même partie que toi | « équipe » |
+| **Azium** | Le matériau bleu des bébés dragons : on l'abat en tirant sur eux (ressources, 5/12) | (nouveau mot) |
+| **Marbrufle** | Le matériau blanc veiné de bleu des Carrières (un nuage d'orage figé en blocs) | (nouveau mot) |
+| **Atelier des bâtisseurs** | Le bâtiment où l'on choisit quoi bâtir (la boutique de construction) | (nouveau mot) |
+| **Bâtisseur** | Le villageois qui bâtit et améliore ; un chantier par bâtisseur | (nouveau mot) |
+| **Carrier** | Le villageois qui taille le nuage d'une Carrière | (nouveau mot ; le mineur reste celui de la Mine) |
+| **Chantier** | Un bâtiment qui se bâtit ou s'améliore, avec son chrono (« en chantier », « Chantiers › ») | (nouveau mot) |
 | **Effet** | Ce qu'on ramasse au sol pendant une partie et qu'on cumule jusqu'à la fin (« Choisis un effet », « Tes effets · 19 pris », « effets pris ») : `commun/effets.js` | « power-up », « perk », « bonus » au sol (la page « Bonus › » du portail, ce qu'on emporte depuis l'île, garde son nom) |
 
 **Gardés tels quels** : **Niveau** (héros, armes, bâtiments, campagne ; plus aucun « Rang » visible), **Évolution** (le niveau de l'île, celui du Hall), **Renom** (le score), **Éclats**, **Caisse** (du crew), **Portail**, **Partie**, **Vague** (L'Île des Cinq), **Jour** (Dernier Toit), **Hall des héros**, **Hall des éléments**.

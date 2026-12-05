@@ -157,7 +157,12 @@ function upEtat(B) {
     lag =
       B.t === 'hall'
         ? save.vil.filter(
-            o => o !== B && !o.o && CAT[o.t].up && !['sanct', 'mairie', 'camp'].includes(o.t) && lvOf(o) < l
+            o =>
+              o !== B &&
+              !o.o &&
+              CAT[o.t].up &&
+              !['sanct', 'mairie', 'camp', 'atelier', 'carriere'].includes(o.t) &&
+              lvOf(o) < l
           )
         : [], // le Sanctuaire (le coffre du jour), la Mairie et le Camp (île vivante) ne retiennent pas l'évolution du Hall
     cond = mx
