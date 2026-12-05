@@ -4,6 +4,8 @@ Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a
 
 V17.2 (lexique, 02/12, publiée avec L’Île des Cinq V3.21 et Dernier Toit V7.9) : textes visibles alignés sur `commun/LEXIQUE.md` dans l’île : « or céleste » → « or », « Salle d’armes » → « Arsenal », « ta bourse » → « ton or », « hôte » → « chef », « Retour au lobby » → « Retour sur l’île » (écran de fin), « améliorations » → « arbre ». Clés, ids et messages inchangés.
 
+Prochaine version (chantier jeux, fiches) : une fiche par mini-jeu (`jeux/ile.js`, `jeux/toit.js`, collées par `build.py`) et `src/lobby/jeux.js` (`JEUX`, `LGAMES`, `jeuCode`, chemin générique) ; le lobby (portails, menus, paie, multi, Guide, défis de la Taverne : communs `win`, `hero`, `tues` + ceux des fiches) lit les fiches ; preuve : `tests/runjeux.js` et le jeu d'essai `tests/jeu-essai/` (jamais publié).
+
 ## 1. Où ça vit
 
 Le jeu est une seule page HTML servie par GitHub Pages : `index.html` à la racine du dépôt, **fabriqué** par `atelier/publier.sh` (ne jamais le modifier à la main). Le lobby est l'« Île céleste » : un village à bâtir, des bâtiments où l'on entre, deux portails vers les mini-jeux. Les mini-jeux sont collés tels quels dans la page.

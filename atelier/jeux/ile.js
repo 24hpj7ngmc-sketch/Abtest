@@ -37,7 +37,13 @@
   ],
   astuce: 'Astuce : entre deux vagues, passe en vue du ciel pour poser tes défenses.',
   defis: [
-    { cle: 'waves', n: [12, 25, 40], g: [80, 130, 200], texte: n => 'Repousse ' + n + " vagues sur l'île", compte: 'units' },
+    {
+      cle: 'waves',
+      n: [12, 25, 40],
+      g: [80, 130, 200],
+      texte: n => 'Repousse ' + n + " vagues sur l'île",
+      compte: 'units'
+    },
     { cle: 'hard', n: [1], g: [200], texte: () => "Gagne une partie en Difficile sur l'île", compte: 'win', si: 'hard' }
   ],
   code: 'src/lobby/ile.js'

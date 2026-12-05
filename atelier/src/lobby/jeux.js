@@ -265,7 +265,7 @@ function jeuOpts(J, el) {
       son: save.snd !== false,
       camera: CARTEMENU.camera(save.cam),
       reglages: {
-        snd: save.snd,
+        snd: save.snd !== false,
         aj: save.aj === true,
         cam: CARTEMENU.camera(save.cam),
         devOpt: save.devOpt || {},
