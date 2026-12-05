@@ -6318,7 +6318,13 @@ abs: r.abs && typeof r.abs === 'object' && !Array.isArray(r.abs) ? r.abs : undef
 ya: r.ya === false ? false : undefined,
 coffre: r.coffre && typeof r.coffre === 'object' && !Array.isArray(r.coffre) ? r.coffre : undefined,
 mus: r.mus === false ? false : undefined,
-met: r.met && typeof r.met === 'object' && !Array.isArray(r.met) ? r.met : undefined
+met: r.met && typeof r.met === 'object' && !Array.isArray(r.met) ? r.met : undefined,
+az: Number.isFinite(r.az) && r.az > 0 ? r.az : undefined,
+mb: Number.isFinite(r.mb) && r.mb > 0 ? r.mb : undefined,
+atel: r.atel ? 1 : undefined,
+chf: Array.isArray(r.chf) ? r.chf : undefined,
+carr: r.carr && typeof r.carr === 'object' && !Array.isArray(r.carr) ? r.carr : undefined,
+beb: r.beb && typeof r.beb === 'object' && !Array.isArray(r.beb) ? r.beb : undefined
 };
 } catch (_) {}
 if (!save.hl || typeof save.hl !== 'object') {
