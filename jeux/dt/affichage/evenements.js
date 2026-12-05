@@ -75,6 +75,14 @@ function gfxEvent(ev, S) {
     if (ev.y > 1) splatAt(ev.x, ev.y, ev.z, ev.big ? 1.5 : 1);
     else if (Math.random() < 0.7) splatAt(ev.x, 0, ev.z, ev.big ? 1.6 : 1);
     if (Math.random() < 0.5) bloodBurst(ev.x, ev.y + 0.2, ev.z, 3, false);
+  } else if (k === 'orbe' || k === 'orbePris') {
+    // effets : l'orbe qui tombe ou qu'on ramasse, un éclair doré (aucun tirage au hasard)
+    flashAt(ev.x, ev.y + 1.6, ev.z, k === 'orbe' ? 3 : 4.5, 0xffcf5a, k === 'orbe' ? 0.35 : 0.3);
+  } else if (k === 'ondeFx') {
+    // effets : l'onde de choc du joueur, un anneau doré qui s'élargit autour de lui
+    hxRing(ev.x, ev.y + 0.3, ev.z, 0.6, ev.r, 0.4, 0xffcf5a, 0.9);
+    flashAt(ev.x, ev.y + 1, ev.z, 5, 0xffe08a, 0.25);
+    G.shake = Math.max(G.shake, 0.25);
   } else if (k === 'onde') {
     // l'onde de choc : l'anneau (decor.js), une forte secousse, de la poussière soufflée hors des façades
     G.ringT = 0;

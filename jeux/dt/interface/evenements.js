@@ -35,8 +35,9 @@ function events() {
     gfxEvent(ev, S);
     // k : la sorte d'événement
     const k = ev.k;
+    if (k === 'orbePris' || k === 'chance') fxEvenement(ev); // effets-jeu.js
     if (k === 'shot') {
-      SND.play('shot', ev.w);
+      if (!ev.extra) SND.play('shot', ev.w); // (une balle de Tir multiple n'a pas son propre son)
       // V4.9 : Sniper, tir chargé
       if (ev.charge) SND.play('percant');
       // (touche, V7.8) le retour de touche : le X du viseur et les chiffres, pour MES tirs seulement (chez un invité du multi, ce

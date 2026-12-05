@@ -62,12 +62,16 @@ function newGame(day, endless) {
   S.endless = !!endless;
   S.bestAvant = save.bestF || 0; // Squelette : le record de jours d'avant cette partie (écran de fin : « Nouveau record »)
   finPaie = null; // (la paie de la partie d'avant ne vaut plus)
-  MULTI.dpG = undefined; // Squelette : le premier jour de la partie du groupe (connu par l'hôte, voir multi.js)
+  MULTI.dpG = undefined;
+  MULTI.oeVu = undefined; // effets : un nouveau rattrapage au premier instantané de l'hôte (multi.js, fxInvite)
+  MULTI.og.clear();
+  MULTI.oeLog.length = 0; // Squelette : le premier jour de la partie du groupe (connu par l'hôte, voir multi.js)
   godMode = !!(save.dev && devO.god);
   S.god = godMode;
   S.cap = capNow;
   lastHp = S.p.hp;
   tool = bras = 'fusil';
+  E.raz(); // effets : plus rien d'une partie à l'autre
   ath.enMain(null);
   ath.viser(false);
   aimSlot = aimDoor = -1;
@@ -86,6 +90,7 @@ function newGame(day, endless) {
   store();
   prepUI();
   bigMsg('JOUR ' + S.day, dayLine(S.day), '');
+  fxRattrape(); // effets : « Repartir plus fort · jour N » rattrape les choix des jours sautés, avant « Lancer le jour »
   // V5.9 : l'argent de l'ancienne case « Raccourci », rendu une fois (sauvegarde.js)
   if (save.raccourciRendu) {
     const rendu = save.raccourciRendu;
@@ -323,14 +328,25 @@ function statsJoueur(E) {
 function joueursFin() {
   if (!MULTI.actif || !MULTI.pairs.size) return null;
   const el = k => (k && (HEROS[k] || k === 'neutre') ? k : '');
-  const L = [{ pseudo: 'Toi', heros: HEROS[S.hero] ? heroRole(S.hero) : '', el: elH(S), moi: true, stats: statsJoueur(statsFin()) }];
+  // effets : la ligne « Effets pris » du tableau n'existe que si quelqu'un en a pris (sinon : rien de plus qu'avant)
+  const nbFx = p => (p && p.fx ? Object.values(p.fx).reduce((a, n) => a + n, 0) : 0),
+    avecEffets = E.pris > 0 || [...MULTI.pairs.values()].some(j => nbFx(j.etat && j.etat.p) > 0);
+  const L = [
+    {
+      pseudo: 'Toi',
+      heros: HEROS[S.hero] ? heroRole(S.hero) : '',
+      el: elH(S),
+      moi: true,
+      stats: Object.assign(statsJoueur(statsFin()), avecEffets ? { effets: E.pris } : {})
+    }
+  ];
   for (const j of MULTI.pairs.values()) {
     const p = j.etat ? j.etat.p : null;
     L.push({
       pseudo: j.nom,
       heros: HEROS[j.heros] ? heroRole(j.heros) : '',
       el: el(p && p.eh) || el(j.heros),
-      stats: statsJoueur(p ? p.E : null)
+      stats: Object.assign(statsJoueur(p ? p.E : null), avecEffets ? { effets: nbFx(p) } : {})
     });
   }
   return L;
@@ -407,6 +423,8 @@ function ouvreFin(won, onglet) {
     tard: tard ? { debut: tard.debut, joues: tard.n, total: tard.total, unite: 'jour' } : null,
     stats: {
       communes: { tues: S.runKills, duree: S.jeuT, morts: S.chutes },
+      // effets : les effets pris et le build (écran de fin commun)
+      effets: S.mode === 'out' && E.pris ? E.stats() : undefined,
       jeu: [
         { nom: STAT_JOUR, val: jour },
         { nom: STAT_FUYARDS, val: S.escaped },

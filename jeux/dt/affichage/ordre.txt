@@ -15,3 +15,4 @@ heros-image.js
 variantes.js
 guide.js
 joueurs.js
+orbes.js

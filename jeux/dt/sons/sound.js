@@ -264,6 +264,17 @@ const SND = (() => {
         tone('sine', 1980, 1980, 0.1, 0.04, { d: 0.04 });
       }
     },
+    // effets : un petit appel quand les trois cartes s'ouvrent, un petit « ding » quand un effet est pris
+    fxchoix() {
+      if (!cadence('fxchoix', 150)) return;
+      tone('sine', 660, 880, 0.12, 0.05);
+      tone('sine', 990, 990, 0.14, 0.04, { d: 0.09 });
+    },
+    fxpris() {
+      if (!cadence('fxpris', 100)) return;
+      tone('sine', 1175, 1175, 0.1, 0.06);
+      tone('sine', 1760, 1760, 0.22, 0.05, { d: 0.07 });
+    },
     groan() {
       const f = 70 + Math.random() * 50;
       tone('sawtooth', f, f * 0.7, 0.9 + Math.random() * 0.6, 0.05, { lp: 500, a: 0.15 });

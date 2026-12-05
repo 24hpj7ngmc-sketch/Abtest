@@ -33,6 +33,7 @@ Dans l'ordre de `ordre.txt` (lignes après mise en forme prettier ; 18 fichiers 
 | `zombies-dedans.js` | 351 | Dans l'immeuble : chasse (`insideStep`), invasion (`invadeStep`), escalier (`stairStep`), morsure (`zBite`), portes et planches (`doorPick`, `plankStep`, `tearDoor`, `doorGate`) | `doorPick`, `plankStep` |
 | `joueur.js` | 343 | Le pas du joueur (`playerStep`, `finishP`), le regard (`viewDir`, `eyeP`, `aimPoint`), l'escalier qui porte (`SP`, `glideStep`), les boutiques (`shopNear`) | `viewDir`, `eyeP`, `shopNear` |
 | `escalade.js` | 276 | Tyroliennes (`zipSpot`…), échelles des passerelles (`LADDERS`, `ladderAuto`), escalade (`climbSpot`, `startClimb`, `climbStep`) | `zipSpot`, `climbSpot` |
+| `effets.js` | 170 | Les effets : `S.fx` (totaux), `fxMaj`, orbes au sol (`orbeTue`, `orbesStep`, `orbePrise`), onde de choc, `diffK` (difficulté) | `fxMaj`, `FX_CLES`, `orbePrise`, `diffK`, `ORBE_PORTEE` |
 | `capacites.js` | 181 | Missile, onde de choc, leurre, frappe aérienne ; ce qui est en vol (`projStep`) | `useMissile`, `useOnde`, `useLeurre`, `useAir` |
 | `boucle.js` | 55 | `step` : un pas de jeu | `step` |
 | `multi.js` | 1423 | Le multi : l'instantané de l'hôte (`encodeInstantane` / `appliqueInstantane`), le pas de l'invité (`stepInvite`), ses gestes en actions (`hurtInvite`, `skillInvite`…), les actions chez l'hôte (`appliqueActions`), la reprise (`reprendHote`) | `encodeInstantane`, `appliqueInstantane`, `stepInvite`, `appliqueActions`, `actionsInvite`, `reprendHote`, `hordeK` (interface) |
