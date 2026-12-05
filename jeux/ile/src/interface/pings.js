@@ -43,6 +43,12 @@ function fauxTick(now) {
     yaw: Math.atan2(-q.dx, -q.dz),
     vp: 100
   };
+  // (effets) Léa ramasse les orbes qu'elle croise : l'orbe disparaît et TON choix s'ouvre avec son pseudo (comme si un vrai coéquipier l'avait ramassée)
+  for (const p of sim.pups)
+    if (p.t > 0 && Math.hypot(p.x - x, p.z - z) < BAL.pupR) {
+      p.t = 0;
+      effetsRamasse(false, 'faux', '');
+    }
   const g = FK.f.ping(dt);
   if (g) {
     const [px, pz] = cl(g.x, g.z);

@@ -21,7 +21,7 @@ function toitVitesse(S, sprinting, crouch, fly) {
       sprint: sprinting,
       accroupi: crouch,
       vol: false,
-      bonus: S.hm,
+      bonus: S.fx.vitesse ? Object.assign({}, S.hm, { hSpd: (S.hm.hSpd || 0) + S.fx.vitesse }) : S.hm,
       multSprint: S.hero === 'elec' ? TOIT_MARCHE.voltSprint : 1,
       mult: fly ? TOIT_MARCHE.vol : 1
     }) *
@@ -224,14 +224,14 @@ function finishP(S, dt, inp, climbing) {
   p.hurtT += dt;
   {
     // V4.9 : Soigneuse (voies.js : soinK)
-    const regen = S.P.regen + (S.hero === 'eau' ? (5 + S.hm.pA) * soinK(S) : 0);
+    const regen = S.P.regen + S.fx.regen + (S.hero === 'eau' ? (5 + S.hm.pA) * soinK(S) : 0);
     if (regen && p.hurtT > (S.hero === 'eau' ? 1.5 : 3)) p.hp = Math.min(p.hpMax, p.hp + regen * dt);
   }
   // V4.9 : les voies (visée du Sniper, tir continu du Mitrailleur, bouclier, aura du Mage de bataille : voies.js)
   if (S.voie) voieJoueur(S, dt, inp);
   p.fireT -= dt;
   if (inp.fire && !climbing && p.fireT <= 0) {
-    p.fireT = Math.max(0, p.fireT) + 1 / (S.P.rRate * weapOf(S).rate * (S.voie ? cadenceVoie(S) : 1));
+    p.fireT = Math.max(0, p.fireT) + 1 / (S.P.rRate * weapOf(S).rate * (1 + S.fx.cadence) * (S.voie ? cadenceVoie(S) : 1));
     // Sniper, Tir chargé : ce tir-ci, s'il est chargé
     p.tirCh = S.voie ? tirCharge(S) : false;
     shoot(S);

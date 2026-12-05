@@ -236,10 +236,15 @@ const SND = (() => {
       arp([523, 659, 784, 1047, 1319], 0.065, 0.26, 0.17);
       tone('sine', 1568, 1568, 0.5, 0.08, { d: 0.33 });
     },
-    pupboom() {
-      tone('sine', 140, 28, 1.2, 0.5);
-      noise(1.3, 0.36, 'lowpass', 2200, 110);
-      arp([523, 659, 784, 1047, 1319], 0.065, 0.26, 0.12);
+    choix() {
+      if (!ok('choix', 250)) return;
+      tone('sine', 880, 1175, 0.12, 0.08);
+      tone('sine', 1319, 1760, 0.16, 0.07, { d: 0.07 });
+    },
+    pris() {
+      if (!ok('pris', 150)) return;
+      tone('sine', 1319, 1319, 0.1, 0.1);
+      tone('sine', 1976, 1976, 0.28, 0.09, { d: 0.06 });
     },
     coin() {
       if (ok('coin', 80)) {
@@ -485,7 +490,7 @@ function feel(ev) {
   else if (k === 'guard') {
     SND.play(sortSon(ev, 'wood', true));
     slowT = 0.35;
-  } else if (k === 'pup') SND.play(ev.t === 'bombe' ? 'pupboom' : 'pup');
+  } else if (k === 'pup') SND.play('pup');
   else if (k === 'horn' || k === 'raid') SND.play('horn');
   else if (k === 'wallup' || k === 'smash' || k === 'murbreak' || k === 'slam') A('stone');
   else if (k === 'erupt' || k === 'rebuilt') A('stone');

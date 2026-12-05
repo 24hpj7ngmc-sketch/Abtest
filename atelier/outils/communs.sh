@@ -6,6 +6,7 @@
 #   - le menu de la grande carte (V16.1) : atelier/commun/carte-menu.js -> jeux/ile/src/interface/carte-menu.js et jeux/dt/interface/carte-menu.js
 #   - le déplacement commun (V15.1) : atelier/commun/marche.js -> jeux/ile/src/interface/marche.js et jeux/dt/interface/marche.js (le lobby le lit à l'original ; les jeux le branchent en phase 2)
 #   - l'écran de fin (Squelette) : atelier/commun/fin.js -> jeux/ile/src/interface/fin.js et jeux/dt/interface/fin.js ; le pont vers le lobby : atelier/commun/pont.js -> .../pont.js (mêmes dossiers)
+#   - les effets d'une partie (effets) : atelier/commun/effets.js -> jeux/ile/src/interface/effets.js et jeux/dt/interface/effets.js
 # usage (depuis atelier/ ou n'importe où) :  outils/communs.sh            recopie les originaux sur les copies
 #                                            outils/communs.sh --verifie   ne copie rien ; code de sortie 1 si une copie diffère (appelé par tout.sh)
 cd "$(dirname "$0")/.." || exit 1
@@ -20,6 +21,7 @@ PAIRES="$PAIRES commun/marche.js:$J/ile/src/interface/marche.js commun/marche.js
 PAIRES="$PAIRES commun/carte-menu.js:$J/ile/src/interface/carte-menu.js commun/carte-menu.js:$J/dt/interface/carte-menu.js"
 PAIRES="$PAIRES commun/fin.js:$J/ile/src/interface/fin.js commun/fin.js:$J/dt/interface/fin.js"
 PAIRES="$PAIRES commun/pont.js:$J/ile/src/interface/pont.js commun/pont.js:$J/dt/interface/pont.js"
+PAIRES="$PAIRES commun/effets.js:$J/ile/src/interface/effets.js commun/effets.js:$J/dt/interface/effets.js"
 bad=0
 for p in $PAIRES; do
   o=${p%%:*}

@@ -159,6 +159,14 @@ function devBuild() {
     const n = devSpawn(20, { devInv: S.mode === 'out' });
     toast(n + (S.mode === 'out' ? ' envahisseurs dans le hall' : ' zombies'));
   });
+  bouton('Ouvrir un choix d’effet', () => {
+    if (S.mode !== 'out') return toast("Effets : mode « Ils s'échappent »");
+    E.proposer(1, '');
+  });
+  bouton('Donner 10 effets au hasard', () => {
+    if (S.mode !== 'out') return toast("Effets : mode « Ils s'échappent »");
+    E.hasard(10);
+  });
   bouton('Un mastodonte', () => {
     devSpawn(1, { devTy: 3 });
     toast('Un mastodonte arrive');

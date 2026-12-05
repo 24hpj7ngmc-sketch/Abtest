@@ -104,7 +104,8 @@ function drawDev() {
     B('zoo', "Tous les types d'ennemis") +
     B('ult', "Charger l'ultime") +
     B('ob', 'Lancer un objectif') +
-    B('pup', 'Faire tomber les 6 bonus') +
+    B('fxc', "Ouvrir un choix d'effet") +
+    B('fx10', 'Donner 10 effets au hasard') +
     B('b2', 'Faire venir un boss moyen') +
     B('b3', 'Faire venir le Big Boss') +
     B('faux', 'Faux coéquipier : ' + (FK.on ? 'oui' : 'non'), FK.on) +
@@ -143,7 +144,10 @@ function drawDev() {
           } else if (a === 'set') {
             const n = devSetup();
             toast(n ? n + ' défenses posées' : 'Plus de place libre');
-          } else if (a === 'botp' || a === 'botm') {
+          } else if (a === 'fxc') {
+            if (!EFX.proposer(1, '')) toast('Ferme le menu pour ouvrir un choix');
+          } else if (a === 'fx10') EFX.hasard(10);
+          else if (a === 'botp' || a === 'botm') {
             dev.bots = Math.max(0, Math.min(4, (dev.bots | 0) + (a === 'botp' ? 1 : -1)));
             botSync();
             toast(

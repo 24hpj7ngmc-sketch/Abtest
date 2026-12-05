@@ -39,7 +39,16 @@ const MULTI = (() => {
     pgN: 0,
     pg: null,
     pgT: 0,
-    pgL: []
+    pgL: [],
+    // effets : oeLog = les dernières orbes ramassées que l'hôte annonce [[n, id du joueur]] ; og = les orbes que JE ramasse (invité) : Map id → heure ;
+    // obHote / oeHote / onHote : ce que l'hôte a publié (orbes au sol, annonces, nombre de choix accordés) ; oeVu : la dernière annonce prise en compte
+    oeLog: [],
+    og: new Map(),
+    obHote: null,
+    obT: 0,
+    oeHote: null,
+    onHote: null,
+    oeVu: undefined
   };
 })();
 // un nom affichable : lettres, chiffres, espace, tiret ; 12 caractères au plus (« Joueur » si rien ne reste)
@@ -124,8 +133,32 @@ function etatPropre(d) {
       // V6.4 : son ping (même forme qu'au lobby : { n, t, x, y, z }), ou rien
       pg: pingPropre(p.pg),
       // Squelette : ses stats de fin (une fois sa partie finie), ou rien
-      E: statsFinLit(p.E)
+      E: statsFinLit(p.E),
+      // effets : ce qu'il a pris (« degats2,multi1 », fxLitEtat) et les orbes qu'il ramasse (numéros, 6 au plus) : champs facultatifs
+      fx: fxLitEtat(p.fx),
+      og: Array.isArray(p.og) ? p.og.slice(0, 6).filter(v => Number.isInteger(v) && v > 0 && v < 1e9) : []
     },
+    // effets (hôte) : les orbes au sol [[numéro, x, z, secondes restantes]], les annonces de ramassage [[n, id]], le nombre de choix accordés
+    ob: Array.isArray(d.ob)
+      ? d.ob
+          .slice(0, 10)
+          .filter(
+            o =>
+              Array.isArray(o) &&
+              o.length === 4 &&
+              Number.isInteger(o[0]) &&
+              o[0] > 0 &&
+              o.slice(1).every(v => typeof v === 'number' && Number.isFinite(v))
+          )
+          .map(o => [o[0], mNb(o[1], -500, 500, 0), mNb(o[2], -500, 500, 0), mNb(o[3], 0, 60, 0)])
+      : null,
+    oe: Array.isArray(d.oe)
+      ? d.oe
+          .slice(-6)
+          .filter(o => Array.isArray(o) && Number.isInteger(o[0]) && o[0] > 0 && typeof o[1] === 'string')
+          .map(o => [o[0], o[1].slice(0, 64)])
+      : null,
+    on: Number.isInteger(d.on) && d.on >= 0 && d.on < 1e4 ? d.on : null,
     // Squelette : le premier jour de la partie de l'hôte (pour compter les jours de quelqu'un qui arrive en cours de route)
     dp: Number.isInteger(d.dp) && d.dp >= 1 && d.dp <= 10 ? d.dp : null,
     g: typeof d.g === 'string' && d.g.length <= MULTI.max ? d.g : null,
@@ -175,7 +208,8 @@ function multiHoteId() {
   return best.id;
 }
 // le nom d'un joueur (moi ou un pair)
-const nomDe = id => (id === MULTI.moi.id ? MULTI.moi.nom : MULTI.pairs.has(id) ? MULTI.pairs.get(id).nom : 'Joueur');
+const nomDe = id =>
+  id === MULTI.moi.id ? MULTI.moi.nom : MULTI.pairs.has(id) ? MULTI.pairs.get(id).nom : id === 'faux' && FAUX.f ? FAUX.f.nom : 'Joueur';
 // une liste arrive (10 fois par seconde) : les pairs mis à jour, les arrivées et départs, le rôle
 function multiPairs(liste, moi) {
   if (moi && typeof moi === 'object') {
@@ -242,6 +276,15 @@ function multiPairs(liste, moi) {
     }
     if (h && h.etat && h.etat.ca !== null) MULTI.caHote = h.etat.ca;
     if (h && h.etat && h.etat.dp) MULTI.dpG = h.etat.dp;
+    // effets : les orbes, les annonces et le compte de l'hôte (appliqués par fxInvite, multiAvant)
+    if (h && h.etat) {
+      if (h.etat.ob) {
+        MULTI.obHote = h.etat.ob;
+        MULTI.obT = performance.now();
+      }
+      MULTI.oeHote = h.etat.oe;
+      MULTI.onHote = h.etat.on;
+    }
     // V4.4 : mes tués faits chez l'hôte (compétence, ultime, frappe…) : ajoutés à mes tués et à mon argent
     const cr = h && h.etat ? h.etat.cr : null;
     if (cr) {
@@ -336,6 +379,7 @@ function multiAvant() {
       if (!Number.isFinite(S.mSeq)) S.mSeq = 0;
     }
     arbreInvite();
+    fxInvite();
     if (MULTI.gNeuf && running && !ov()) {
       const g = MULTI.gNeuf;
       MULTI.gNeuf = null;
@@ -351,6 +395,9 @@ function multiAvant() {
       console.error('reprendHote', err);
     }
     S.invite = false;
+    // effets : le nouveau chef continue les numéros d'orbes et de choix là où l'ancien en était
+    S.orbId = Math.max(S.orbId, ...S.orbes.map(o => o.id), 0);
+    S.fxN = Math.max(S.fxN, MULTI.onHote || 0);
     S.mTurSig = null; // ses tourelles et celles des autres seront reposées d'après les plans (plus d'après l'instantané)
     // V6.1 : je deviens l'hôte : la partie se joue avec mon arbre, et mon argent reste à moi
     if (S.mLvSig) {
@@ -360,6 +407,11 @@ function multiAvant() {
     MULTI.cashBase = undefined;
   }
   S.nJoueurs = 1 + MULTI.pairs.size;
+  // effets : le Chanceux de l'équipe, et les orbes que les invités annoncent ramasser (l'hôte décide : une orbe n'est prise qu'une fois)
+  fxBonusEquipe();
+  for (const j of MULTI.pairs.values())
+    if (j.etat && j.etat.p.og.length && S.phase !== 'dead' && S.phase !== 'won')
+      for (const id of j.etat.p.og) orbePrise(S, id, String(j.id).slice(0, 64));
   // V6.1 : l'argent versé par chaque invité à ma caisse (son compteur V, cumulé ; vu la première fois : rien à ajouter)
   for (const j of MULTI.pairs.values()) {
     if (!j.etat) continue;
@@ -408,6 +460,33 @@ function multiAvant() {
       j.vu = haut;
     }
   }
+}
+// effets, chez l'invité : les orbes de l'hôte (je les ramasse en marchant dessus : j'en préviens l'hôte, qui les retire), et les annonces de ramassage
+// de tous (le mien et ceux des autres) : chacun reçoit SON choix. Arrivé en cours de partie : le nombre de choix déjà accordés, une fois.
+function fxInvite() {
+  if (!E || !S || S.mode !== 'out' || !S.mVu) return;
+  const maintenant = performance.now();
+  if (MULTI.obHote) {
+    const dt = (maintenant - MULTI.obT) / 1000;
+    S.orbes = MULTI.obHote.filter(o => !MULTI.og.has(o[0]) && o[3] - dt > 0).map(o => ({ id: o[0], x: o[1], y: H, z: o[2], t: o[3] - dt }));
+    if (running && !ov() && !S.p.dead && !(S.p.down > 0))
+      for (const o of S.orbes)
+        if (Math.abs(S.p.y - o.y) < 2.4 && Math.hypot(S.p.x - o.x, S.p.z - o.z) < ORBE_PORTEE) MULTI.og.set(o.id, maintenant);
+  } else S.orbes = [];
+  const on = MULTI.onHote;
+  if (on === null || MULTI.oeHote === null) return;
+  if (MULTI.oeVu === undefined) {
+    // première fois : tout ce qui est déjà accordé se rattrape d'un coup
+    MULTI.oeVu = on;
+    if (on > 0) E.proposer(on, 'Rattrapage : choisis tes effets');
+    return;
+  }
+  if (on < MULTI.oeVu) MULTI.oeVu = on; // (l'hôte a relancé une partie : ses numéros repartent de zéro)
+  for (const [n, id] of MULTI.oeHote.slice().sort((a, b) => a[0] - b[0]))
+    if (n > MULTI.oeVu) {
+      MULTI.oeVu = n;
+      E.proposer(1, id === MULTI.moi.id ? '' : nomDe(id) + ' a ramassé un effet · choisis le tien');
+    }
 }
 // l'invité applique l'instantané g de l'hôte ; les changements de phase donnent les messages que l'hôte reçoit de ses événements ;
 // la fin de partie de l'hôte (phase dead / won) donne l'écran de fin, une fois, si la partie a été vue en cours depuis newGame
@@ -533,6 +612,16 @@ function multiPublie() {
     k: S.runKills | 0,
     A
   };
+  // effets : ce que j'ai pris, et (invité) les orbes que je ramasse, gardées 4 s dans l'état (champs facultatifs)
+  const fxs = fxCodeEtat();
+  if (fxs) P.fx = fxs;
+  if (!MULTI.hote) {
+    const ids = [];
+    for (const [id, t] of MULTI.og)
+      if (performance.now() - t < 4000) ids.push(id);
+      else MULTI.og.delete(id);
+    if (ids.length) P.og = ids.slice(-6);
+  }
   // V6.4 : mon ping, gardé 7 s (champ facultatif : une version plus ancienne l'ignore)
   if (MULTI.pg && performance.now() - MULTI.pgT < PG_DUREE) P.pg = MULTI.pg;
   else MULTI.pg = null;
@@ -553,6 +642,12 @@ function multiPublie() {
     d.dp = MULTI.dpG || S.depart || 1; // Squelette : le premier jour de la partie du groupe
     d.lv = arbreCode(save.lv);
     d.ca = Math.floor(save.cash || 0);
+    // effets : les orbes au sol, les annonces de ramassage et le nombre de choix accordés (le pote qui arrive en cours de partie les rattrape)
+    if (S.mode === 'out') {
+      if (S.orbes.length) d.ob = S.orbes.slice(0, 10).map(o => [o.id, mR2(o.x), mR2(o.z), Math.round(o.t * 10) / 10]);
+      if (MULTI.oeLog.length) d.oe = MULTI.oeLog;
+      if (S.fxN) d.on = S.fxN;
+    }
   }
   // V4.4 : l'hôte publie ce qu'il doit à chaque invité présent : { id: [tués, argent] } (S.mCredits, regles/degats.js killZ)
   if (MULTI.hote && S.mCredits) {
@@ -635,6 +730,9 @@ function fauxMaj() {
     aTerre: false,
     hp: 100
   };
+  // effets : le faux coéquipier ramasse les orbes qu'il croise (son pseudo ouvre ton choix : « Léa (faux) a ramassé un effet · choisis le tien »)
+  if (S.orbes && S.mode === 'out' && !S.invite)
+    for (const o of S.orbes.slice()) if (Math.hypot(o.x - x, o.z - z) < ORBE_PORTEE) orbePrise(S, o.id, 'faux');
   const g = FAUX.f.ping(dt);
   if (g) {
     const [px, pz] = cl(g.x, g.z),

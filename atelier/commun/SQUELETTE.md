@@ -2,7 +2,7 @@
 
 Frédéric : « quand on crée un mini-jeu, t'as déjà tout, t'auras juste à remplir en fonction du mini-jeu » ; « je veux que l'appli soit en harmonie totale : ce squelette va être appliqué à ce qui est déjà construit, et à ce qu'on construira dans le futur ». Appliqué d'abord à **L'Île des Cinq** et **Dernier Toit** (pas de mini-jeu d'essai). Contrat d'origine : `atelier/docs/CONTRAT-SQUELETTE.md` ; détails des modules : `commun/LISEZMOI.md`.
 
-## Les 9 morceaux
+## Les 10 morceaux
 | # | Morceau | Où | Commun / propre au jeu |
 |---|---|---|---|
 | 1 | Écran de jeu (ATH) | `ath/ath.js` (`ath/LISEZMOI.md`) | commun, copié |
@@ -14,6 +14,7 @@ Frédéric : « quand on crée un mini-jeu, t'as déjà tout, t'auras juste à r
 | 7 | **Branchement au lobby** | côté jeu `commun/pont.js` (`PONT`) ; côté lobby `src/lobby/mini-jeu.js` (`mj…`) ; messages (`LOBBY.md` de chaque jeu) | gestes communs ; la règle de paie de chaque jeu reste au lobby |
 | 8 | Multi | `…/interface/multi.js` de chaque jeu | **propre à chaque jeu** (voir plus bas) ; pseudos et pings dans l'ATH |
 | 9 | Outils de test | mode dev (débloqué au lobby), vol libre (deux appuis sur Saut), faux coéquipier « Léa » (menu DEV) | présents et testés dans les deux jeux (`runfaux`, `runfin` pour le vol libre de L'Île ; `devtest`, `faux` de Dernier Toit) |
+| 10 | **Effets d'une partie** | `commun/effets.js` (`EFFETS`), contrat `docs/EFFETS-CONTRAT.md` | commun, copié : catalogue, choix 1 parmi 3, build, page Partie, stats de fin ; les orbes, les effets propres et leur branchement sur les règles, au jeu |
 
 ## Pour un nouveau mini-jeu
 **Les mots** : tous les textes visibles suivent le lexique commun, `commun/LEXIQUE.md` (l'île, Arsenal, or, pièces, arbre, chef, crew, salon, coéquipiers…) ; `python3 atelier/outils/lexique.py` le vérifie.
@@ -26,6 +27,8 @@ Frédéric : « quand on crée un mini-jeu, t'as déjà tout, t'auras juste à r
 - **Côté lobby** (`src/lobby/<jeu>.js`) : `mjSos` / `mjSecours` (issue de secours à 12 s), `mjDepart` / `mjMulti` (annonce au multi), `mjPause` / `mjReprise`, `mjRegl` (réglages reçus), `mjJoue` (lit `joue`, borné), `payOut(el, unités, boss, victoire, k, part)` (`part` = `n / total` ne touche que le bonus de victoire), `mjCumul` (cumul de la visite et caisse du crew), `mjLignes` + `mjPaie` (lignes de gains, envoyées si le jeu annonce `paie`).
 
 - **Le retour de touche** (touche, V17.1) : un nouveau jeu appelle `ath.touche` et `ath.degats` à chaque coup du joueur sur un ennemi, passe l'option `son` à `ATH.creer`, et donne à ses ennemis une zone de tête (× 1,5, × 2 au sniper) : voir `docs/TOUCHE-CONTRAT.md`.
+
+- **Les effets** (effets, déc. 2026) : un nouveau jeu les a d'office : `EFFETS.creer({ ath, propres, exclus, applique, son, actif })`, `E.tick(dt)` à chaque image, `E.raz()` à chaque partie ; ses ennemis lâchent des orbes (28 s, ≈ 2 à 6 par vague ou par jour pour l'équipe, le boss toujours) ; ramasser = `E.proposer(1, texte)` chez chaque joueur ; chaque prise met à jour ses règles ; la page « Partie » (`{ effets: E.page(…) }`), la fin (`stats.effets = E.stats()`), le rattrapage d'un pote qui rejoint, les deux outils DEV (« Ouvrir un choix d'effet », « Donner 10 effets au hasard ») : voir `docs/EFFETS-CONTRAT.md`.
 
 **Ce qu'il écrit lui-même** : ses règles et son but, sa carte, ses ennemis, sa monnaie de partie, **son unité de jeu pour le prorata** (vague, jour…) et le compte de celles que chaque joueur a jouées, **2 ou 3 stats** (`stats.jeu`), s'il se rejoue ou non et ses boutons propres, ses 3 règles du « ? », ses bonus emportés et sa règle de paie au lobby. Le squelette ne sait rien des règles : ce sont elles qui font le jeu.
 

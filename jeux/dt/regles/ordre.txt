@@ -16,5 +16,6 @@ zombies-dedans.js
 joueur.js
 escalade.js
 capacites.js
+effets.js
 boucle.js
 multi.js

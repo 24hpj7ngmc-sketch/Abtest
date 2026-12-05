@@ -139,7 +139,7 @@ function spawnOne(S) {
     }
   }
   // la vie : ×1,3 par jour (et +15 % par jour après le 5e pour les mastodontes)
-  Z.hm[i] = Z.hp[i] = T.hp * hpMul(d) * (ty === 3 ? 1 + 0.15 * (d - 5) : 1) * S.rangK;
+  Z.hm[i] = Z.hp[i] = T.hp * hpMul(d) * (ty === 3 ? 1 + 0.15 * (d - 5) : 1) * S.rangK * diffK(S);
   Z.sp[i] = T.sp * (0.85 + S.rnd() * 0.3);
   Z.ph[i] = S.rnd() * 6.28;
   Z.burn[i] = 0;

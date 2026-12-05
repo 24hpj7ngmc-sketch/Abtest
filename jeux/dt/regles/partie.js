@@ -75,7 +75,8 @@ function mkZ() {
 // une nouvelle partie : save (la sauvegarde : mode, héros, arme, arbre, plan des tourelles…), jour de départ, graine du hasard
 // (au hasard si absente). L'immeuble est remis à neuf (resetBuilding) : il n'y a qu'une partie à la fois.
 function newRun(save, startDay, seed) {
-  const P = derive(save.lv || {});
+  const P = derive(save.lv || {}),
+    graine = seed || (Math.random() * 1e9) | 0;
   // V5.8 : les routes et les nids des murs du mode de la partie (fuite.js)
   applyMode(save.mode);
   const S = {
@@ -85,7 +86,21 @@ function newRun(save, startDay, seed) {
     day: startDay || 1,
     phase: 'prep',
     t: 0,
-    rnd: mkRng(seed || (Math.random() * 1e9) | 0),
+    rnd: mkRng(graine),
+    // effets (effets.js) : fx = les totaux des effets pris ; rndO : le hasard des orbes (à part : S.rnd ne bouge pas) ; orbes au sol, compteurs du jour (orbCible, orbN, orbT)
+    // et de la partie (orbId, orbTotal, orbPris, fxN : choix accordés) ; orbBonus : Chanceux de l'équipe ; fxOndeN : zombies tués depuis la dernière onde
+    fx: fxZero(),
+    rndO: mkRng(graine ^ 0x5bd1e995),
+    orbes: [],
+    orbId: 0,
+    orbTotal: 0,
+    orbPris: 0,
+    fxN: 0,
+    orbBonus: 0,
+    orbCible: 0,
+    orbN: 0,
+    orbT: 0,
+    fxOndeN: 0,
     // les zombies (Z) : act[0…nAct−1] = places occupées, free = places libres ; cap : foule simultanée maximale (l'interface l'ajuste)
     z: mkZ(),
     act: new Int32Array(MAXZ),
@@ -283,6 +298,8 @@ function startDay(S) {
   // (mode fuite : une seule avenue, ouverte dès le premier jour ; les autres restent barricadées : pas d'annonce de route)
   if (S.mode !== 'out') for (let r = 0; r < ROADS.length; r++) if (ROADS[r].day === d) S.ev.push({ k: 'road', r });
   S.ev.push({ k: 'dawn', d });
+  // effets : le lot d'orbes du jour (mode fuite)
+  if (S.mode === 'out') orbesJour(S);
 }
 
 // ---------------------------------------------------------------- la grille de voisinage (explosions, flammes, mortiers, héros)

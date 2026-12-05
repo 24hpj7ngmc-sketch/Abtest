@@ -15,7 +15,8 @@ def lit(dossier):
 kit=open('gfx/kit.js').read().replace("if(typeof module!=='undefined')module.exports=K;","")
 gfx='\n'.join([strip(kit).strip(),'const MODELS={};',strip(open('gfx/models/shared.js').read()).strip(),strip(open('gfx/models/mains.js').read()).strip(),strip(open('gfx/models/braise.js').read()).strip(),strip(open('gfx/models/roc.js').read()).strip(),strip(open('gfx/models/sylve.js').read()).strip(),strip(open('gfx/models/volt.js').read()).strip(),strip(open('gfx/models/ondine.js').read()).strip(),strip(open('gfx/models/zephyr.js').read()).strip(),strip(open('gfx/models/toit.js').read()).strip(),strip(open('gfx/models/pnj.js').read()).strip(),open('gfx/photos.js').read().strip()])
 # V6.4 : le déplacement commun (copie de atelier/commun/marche.js, refaite par communs.sh) est collé AVANT les règles : playerStep l'appelle (et les tests Node aussi)
-regles=open('interface/marche.js').read().rstrip('\n')+'\n'+lit('regles')
+# chantier effets : le module commun EFFETS (copie de atelier/commun/effets.js, pur) est collé là aussi, UNE seule fois (les règles lisent son catalogue dans les tests Node) ; interface/effets-jeu.js s'en sert
+regles=open('interface/marche.js').read().rstrip('\n')+'\n'+open('interface/effets.js').read().rstrip('\n')+'\n'+lit('regles')
 open('regles.js','w').write(regles+'\n')
 h=open('interface/page.html').read()
 parts=[('/*@GFX@*/',gfx),('/*@SIM@*/',regles),('/*@SOUND@*/',lit('sons')),('/*@SCENE@*/',lit('affichage'))]

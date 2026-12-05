@@ -138,6 +138,7 @@ function frame(now) {
     events();
     uiTick(dt);
     tutoTick(dt);
+    if (S.mode === 'out') E.tick(dt); // effets : le chrono du choix, la lueur du dernier effet
     // un grognement au hasard dans la foule toutes les 1,2 à 3,7 s
     groanT -= dt;
     if (groanT <= 0 && S.nAct > 0) {
@@ -199,6 +200,7 @@ function frame(now) {
 queueMicrotask(() => {
   gfxInit(canvas);
   fit();
+  effetsInit(); // effets-jeu.js : le module EFFETS (collé après l'interface, donc créé ici)
   S = newRun(save, 1);
   running = false;
   // V4.1 : lancé depuis le lobby (lobby.js), la partie démarre tout de suite ; sinon, le menu de départ

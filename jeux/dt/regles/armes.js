@@ -144,9 +144,11 @@ function flameShoot(S, W) {
     nHit++;
     // V16.2 (Neutre) : un lance-flammes neutre ne brûle pas (aucun effet d'élément)
     if (S.elArme !== 'neutre') Z.burn[i] = Math.max(Z.burn[i], 2.5);
-    const dg = P.rDmg * W.dmg * predilK(S);
+    const dg = P.rDmg * W.dmg * predilK(S) * (1 + S.fx.degats);
     if (S.hero) heroOnHit(S, i, dg, Z.x[i], Z.y[i] + 1, Z.z[i]);
-    const mort = hurtZ(S, i, dg, 'p');
+    const hp0 = Z.hp[i],
+      mort = hurtZ(S, i, dg, 'p');
+    fxApres(S, i, hp0, dg, mort);
     if (mort) kill = true;
     toucheNote(S, tch, i, dg, false, false, mort);
   });
@@ -178,7 +180,8 @@ function shoot(S) {
       firstEv = null;
     const tch = [];
     // chaque plomb part dans une direction tirée au hasard dans un disque de rayon spread autour du regard
-    for (let k = 0; k < W.pellets; k++) {
+    // (effet Tir multiple à la pompe : 4 plombs de plus par prise)
+    for (let k = 0, np = W.pellets + 4 * Math.min(3, Math.round(S.fx.multi)); k < np; k++) {
       const a = S.rnd() * 6.283,
         r = W.spread * Math.sqrt(S.rnd());
       p.yaw = yaw0 + Math.cos(a) * r;
@@ -207,6 +210,32 @@ function shoot(S) {
   }
   const e = shootOne(S, W, -1, []);
   S.ev.push(e);
+  // effet Tir multiple : une balle de plus par prise, en éventail (±0,05 rad), mêmes dégâts ; chacune a son événement (traçante, touche)
+  const n = Math.min(3, Math.round(S.fx.multi));
+  if (n > 0) {
+    const yaw0 = p.yaw;
+    for (let k = 1; k <= n; k++) {
+      p.yaw = yaw0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.05;
+      const e2 = shootOne(S, W, -1, []);
+      e2.extra = 1;
+      S.ev.push(e2);
+    }
+    p.yaw = yaw0;
+  }
+}
+// effets, après un coup du joueur sur le zombie i (vie avant : hp0 ; dégâts dmg) : Vampire (une part des dégâts, au plus sa vie, soigne), Coup de grâce
+// (un zombie sous le seuil de vie meurt ; le mastodonte prend ×2 à la place : rien de plus ici, géré dans fxGrace)
+function fxApres(S, i, hp0, dmg, mort) {
+  const f = S.fx;
+  if (f.vampire > 0 && !S.p.dead && S.p.down <= 0) S.p.hp = Math.min(S.p.hpMax, S.p.hp + Math.min(dmg, Math.max(0, hp0)) * f.vampire);
+}
+// Coup de grâce : renvoie les dégâts à infliger au zombie i (vie hp, vie de départ hm) : s'il est sous le seuil, ce qu'il lui faut pour mourir ; le mastodonte : ×2
+function fxGrace(S, i, dmg) {
+  const g = S.fx.grace,
+    Z = S.z;
+  if (!(g > 0) || Z.hp[i] <= 0) return dmg;
+  if (Z.ty[i] === 3) return Z.hp[i] < Z.hm[i] * g ? dmg * 2 : dmg;
+  return Z.hp[i] <= Z.hm[i] * g ? Math.max(dmg, Z.hp[i] + 1) : dmg;
 }
 // une balle (ou un plomb du fusil à pompe : pellet ≥ 0, son numéro) ; renvoie l'événement du tir sans le pousser.
 // La balle s'arrête au premier mur (ou au sol) ; elle touche les zombies proches de sa ligne, du plus près au plus loin, jusqu'à pierce
@@ -218,7 +247,7 @@ function shootOne(S, W, pellet, tch) {
     o = eyeP(p),
     Z = S.z,
     // V4.8 : les balles de Vent traversent un zombie de plus (+ ePierce, la branche du lobby)
-    pierce0 = P.rPierce + W.pierce + (S.elArme === 'vent' ? 1 + (S.hm.ePierce || 0) : 0),
+    pierce0 = P.rPierce + Math.round(S.fx.perfo) + W.pierce + (S.elArme === 'vent' ? 1 + (S.hm.ePierce || 0) : 0),
     // V4.8 : prédilection (arme de l'élément du héros : +10 %) ; Zéphyr frappe plus fort de loin (+20 % au-delà de 30 m, +5 points par pA)
     predil = predilK(S),
     loinK = S.hero === 'vent' ? 1.2 + 0.05 * (S.hm.pA || 0) : 1,
@@ -256,7 +285,7 @@ function shootOne(S, W, pellet, tch) {
     tue = -1;
   for (let h = 0; h < hits.length && h < pierce; h++) {
     const i = hits[h][1],
-      c = S.rnd() < P.rCrit + W.crit;
+      c = S.rnd() < P.rCrit + W.crit + S.fx.oeil;
     crit = crit || c;
     // (touche) tir dans la tête : la hauteur de l'impact = celle du rayon au point le plus proche de l'axe vertical du zombie
     let tete = false;
@@ -267,8 +296,9 @@ function shootOne(S, W, pellet, tch) {
       tete = yr >= TETE_H[Z.ty[i]] * sc && yr <= TETE_TOP * sc;
     }
     // plombs : pleins jusqu'à 6 m, puis de moins en moins jusqu'à 30 % à la portée
-    const dmg =
+    let dmg =
       P.rDmg *
+      (1 + S.fx.degats) *
       W.dmg *
       (c ? W.critK : 1) *
       pierceMul *
@@ -279,6 +309,7 @@ function shootOne(S, W, pellet, tch) {
       (W.pellets ? Math.max(0.3, 1 - (Math.max(0, hits[h][0] - 6) / (W.range - 6)) * 0.7) : 1) *
       (tete ? (W === WEAP.sniper ? TETE_SNIPER : TETE_MULT) : 1);
     pierceMul *= 0.75;
+    dmg = fxGrace(S, i, dmg);
     if (S.hero) heroOnHit(S, i, dmg, Z.x[i], Z.y[i] + 1, Z.z[i]);
     const x = Z.x[i],
       y = Z.y[i] + 1.05 * ZT[Z.ty[i]].sc,
@@ -291,18 +322,44 @@ function shootOne(S, W, pellet, tch) {
       S.ev.push({ k: 'allume', x, y, z });
     }
     // V4.9 : Lame, Exécution (voies.js)
-    const mort = hurtZ(S, i, dmg, 'p') || (S.voie && voieAcheve(S, i));
+    const hp0 = Z.hp[i],
+      mort = hurtZ(S, i, dmg, 'p') || (S.voie && voieAcheve(S, i));
+    fxApres(S, i, hp0, dmg, mort);
     if (mort) {
       kill = true;
       tue = i;
     }
     toucheNote(S, tch, i, dmg, tete, c, mort);
     if (P.rExp) boom(S, x, y, z, 1.7, P.rDmg * W.dmg * P.rExp * (c ? W.critK : 1), 'p', 's');
+    // effet Balles explosives : petite (1) ou grosse (2) explosion à l'impact, en plus de celles de l'arbre
+    if (S.fx.explosif > 0)
+      boom(
+        S,
+        x,
+        y,
+        z,
+        S.fx.explosif > 1 ? 2.6 : 1.9,
+        P.rDmg * (1 + S.fx.degats) * W.dmg * (S.fx.explosif > 1 ? 0.6 : 0.35) * (c ? W.critK : 1),
+        'p',
+        's'
+      );
   }
   // V4.7 : ricochet et arc électrique (mode fuite ; pour la pompe, seul le premier plomb)
   if (S.mode === 'out' && pellet <= 0 && hits.length) {
     const deja = hits.slice(0, pierce).map(h => h[1]);
-    if (P.rRico && tue >= 0) balleSaute(S, tue, P.rRico, P.rDmg * W.dmg * 0.7, 0.7, deja, true);
+    // (effet Ricochet : des rebonds en plus, comme ceux de l'arbre ; il part aussi d'un zombie touché mais pas tué)
+    const rico = P.rRico + Math.round(S.fx.ricochet);
+    if (rico && tue >= 0) balleSaute(S, tue, rico, P.rDmg * (1 + S.fx.degats) * W.dmg * 0.7, 0.7, deja, true);
+    else if (S.fx.ricochet > 0 && hits.length)
+      balleSaute(
+        S,
+        hits[Math.min(hits.length, pierce) - 1][1],
+        Math.round(S.fx.ricochet),
+        P.rDmg * (1 + S.fx.degats) * W.dmg * 0.7,
+        0.7,
+        deja,
+        true
+      );
     if (P.rArc && (S.arcN = (S.arcN || 0) + 1) % 5 === 0) balleSaute(S, hits[0][1], P.rArc, P.rDmg * W.dmg * 0.8, 1, deja, false);
   }
   if (!end) {
@@ -395,8 +452,11 @@ function masseHit(S) {
     // pas à travers un mur
     if (rayWall(eye[0], eye[1] - 0.4, eye[2], dx / (dh || 1), 0, dz / (dh || 1), dh) < dh - T.r - 0.1) continue;
     nHit++;
-    const mort = hurtZ(S, i, P.masse.dmg, 'p');
-    toucheNote(S, tch, i, P.masse.dmg, false, false, mort);
+    const md = P.masse.dmg * (1 + S.fx.degats) * (1 + S.fx.masse),
+      hp0 = Z.hp[i],
+      mort = hurtZ(S, i, md, 'p');
+    fxApres(S, i, hp0, md, mort);
+    toucheNote(S, tch, i, md, false, false, mort);
     if (!mort && st === 3) {
       const room = 0.5 + T.r,
         c = cellI(Z.x[i] + fx * 0.5, Z.z[i] + fz * 0.5);

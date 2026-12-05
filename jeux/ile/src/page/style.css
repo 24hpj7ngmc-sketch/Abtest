@@ -733,53 +733,6 @@ button:focus-visible {
   opacity: 0.38;
   border-style: dashed;
 }
-#buffs {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-#buffs:empty {
-  display: none;
-}
-#buffs span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 9px 4px 5px;
-  border-radius: 14px;
-  background: rgba(8, 28, 38, 0.82);
-  border: 1px solid var(--c);
-  font-weight: 600;
-  font-size: 12px;
-  color: var(--fg);
-  white-space: nowrap;
-}
-#buffs b {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--c);
-  color: #10202a;
-  font-family: var(--display);
-  font-size: 13px;
-}
-#buffs i {
-  font-style: normal;
-  font-family: var(--display);
-  font-weight: 700;
-  color: var(--c);
-  font-variant-numeric: tabular-nums;
-}
-#boomF {
-  position: absolute;
-  inset: 0;
-  background: #fff;
-  opacity: 0;
-  pointer-events: none;
-}
 #guTabs {
   justify-content: flex-start;
   gap: 6px;

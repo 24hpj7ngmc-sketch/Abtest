@@ -564,12 +564,15 @@ function ptAide(d, jeu) {
       ? [
           "Tiens <b>dix jours</b> sur ton immeuble : l'hélicoptère vient te chercher.",
           'Les zombies montent de la rue : <b>ne les laisse pas filer</b> vers la ville.',
-          'Si tu tombes, <b>tu te relèves</b> : seule la ville peut tomber.'
+          'Si tu tombes, <b>tu te relèves</b> : seule la ville peut tomber.',
+          // (effets) les effets de la partie (commun/effets.js)
+          'Ramasse les <b>effets</b> : choisis-en 1 sur 3, ils durent toute la partie.'
         ]
       : [
           "Les ennemis sortent de la mer, tout autour. <b>Défends le cœur</b> au centre de l'île.",
           'Entre deux vagues, <b>vue du ciel</b> : pose et améliore tes défenses, puis « Prêt ».',
-          "Tire avec l'<b>élément qui bat</b> celui de l'ennemi : dégâts en plus."
+          "Tire avec l'<b>élément qui bat</b> celui de l'ennemi : dégâts en plus.",
+          'Ramasse les <b>effets</b> : choisis-en 1 sur 3, ils durent toute la partie.'
         ];
   d.innerHTML =
     `<div class="pm-regles">${R.map((t, i) => `<div><i>${i + 1}</i><span>${t}</span></div>`).join('')}</div>` +

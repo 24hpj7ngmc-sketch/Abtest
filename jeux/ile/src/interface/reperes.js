@@ -8,8 +8,7 @@ const mk = $('mark'),
 const floats = [],
   fxHp = new Map();
 let fxTick = 0,
-  pupTold = 0,
-  buffKey = '';
+  pupTold = 0;
 // chaque nouveau chiffre est décalé à gauche, au milieu ou à droite : ils ne s'empilent plus au même endroit
 let floatN = 0;
 function floater(x, y, z, txt, col, size, life) {

@@ -205,12 +205,12 @@ const BAL = {
   gapG: 0, // ennemis par vague (base + par vague), écart entre deux sorties et sa baisse par vague
   goldK: 1,
   ptsW: 2, // or par ennemi (multiplicateur), points de grille par vague
-  pupP: 0.035,
-  pupMax: 3,
   pupLife: 28,
   pupR: 2.6,
-  pupCore: 6,
-  pupBoss: 0.2, // bonus à ramasser : chance par ennemi abattu, nombre maximum par vague (hors boss), secondes au sol, rayon de ramassage, points rendus au cœur (Charpentier), part de vie retirée à un boss (Bombe)
+  orbQ: [2, 3], // effets à ramasser : secondes au sol, rayon de ramassage, orbes dues par vague pour l'équipe (2 ou 3, plus avec « Chanceux » ; le boss en lâche toujours en plus)
+  fxHp: 0.18,
+  fxW: 3,
+  fxCnt: 0.05, // la difficulté suit les effets (Difficile, 10 vagues) : dès la vague 4, la vie des ennemis monte de 18 % par vague en plus (×2,3 à la vague 10) et leur nombre de 5 % (+ 35 %)
   lvK: 1,
   gold0: 130,
   wbK: 1,
@@ -233,6 +233,8 @@ const BAL = {
 // Or : ce que tuent les défenses va au pot (potK = la moitié de la valeur), qui paie l'autonomie (défenses automatiques, améliorations auto, bots et esclaves) ; ce que tuent les joueurs et les bots va en entier aux joueurs. L'or du joueur n'est dépensé que par lui.
 const BALN = Object.assign({}, BAL, {
   waves: 20,
+  fxHp: 0.06,
+  fxCnt: 0.025, // Normal, 20 vagues (le niveau va jusqu'à 35) : +6 % de vie par niveau dès le niveau 4 (×1,85 à la vague 10, ×2,9 à la vague 20), +2,5 % d'ennemis par vague (+ 42 % à la vague 20)
   lvK: 34 / 19,
   gold0: 200,
   wbK: 2,
@@ -529,7 +531,8 @@ function placeCost(s, type) {
 function enemyHp(B, n, k, boss, pl) {
   return (
     (boss ? B.bossHp * (n / 5) : B.hp0 * (1 + B.hpG * (n - 1)) * (KINDS[k] || KINDS.b).hp) *
-    (1 + B.multi * ((pl || 1) - 1))
+    (1 + B.multi * ((pl || 1) - 1)) *
+    (1 + B.fxHp * Math.max(0, n - B.fxW))
   );
 }
 function rangeOf(type, lv, m) {

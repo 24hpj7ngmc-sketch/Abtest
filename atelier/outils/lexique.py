@@ -14,7 +14,8 @@ ANCIENS = [
     ('améliorations', r'\b[Aa]méliorations\b'),
     ('hôte', r'\b[Hh]ôtes?\b'),
     ('équipe', r'\b[ÉéEe]quipes?\b'),
-    ('Rang', r'(?<![\w-])[Rr]angs?(?![\w-])'),  # pas les classes CSS (ath-rang, cm-rang)
+    ('Rang', r'(?<![\w-])[Rr]angs?(?![\w-])'),
+    ('effet (power-up, perk)', r'\b[Pp]ower-?ups?\b|\b[Pp]erks?\b'),  # (effets) le mot est « effet »  # pas les classes CSS (ath-rang, cm-rang)
 ]
 PAT = [(n, re.compile(p)) for n, p in ANCIENS]
 # copies des modules communs dans les jeux : on lit l'original seulement

@@ -117,7 +117,7 @@ function drawMini(mg, px, big) {
     const a = X(p.x),
       b = Z(p.z),
       r = 7 + Math.sin(sim.t * 5) * 1.5;
-    mg.fillStyle = PUPS[p.k].c;
+    mg.fillStyle = '#ffcf5a';
     mg.strokeStyle = '#10202a';
     mg.lineWidth = 1.5;
     mg.beginPath();

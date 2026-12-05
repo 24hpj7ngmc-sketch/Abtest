@@ -17,6 +17,7 @@ Choix de Frédéric (2/12/2026, « un seul mot pour chaque chose, un petit lexiq
 | **Crew** | Le groupe d'une île (6 joueurs au plus) | « équipe » |
 | **Salon** | Ceux qui sont connectés avec toi en ce moment | « équipe » |
 | **Coéquipiers** | Ceux qui jouent la même partie que toi | « équipe » |
+| **Effet** | Ce qu'on ramasse au sol pendant une partie et qu'on cumule jusqu'à la fin (« Choisis un effet », « Tes effets · 19 pris », « effets pris ») : `commun/effets.js` | « power-up », « perk », « bonus » au sol (la page « Bonus › » du portail, ce qu'on emporte depuis l'île, garde son nom) |
 
 **Gardés tels quels** : **Niveau** (héros, armes, bâtiments, campagne ; plus aucun « Rang » visible), **Évolution** (le niveau de l'île, celui du Hall), **Renom** (le score), **Éclats**, **Caisse** (du crew), **Portail**, **Partie**, **Vague** (L'Île des Cinq), **Jour** (Dernier Toit), **Hall des héros**, **Hall des éléments**.
 
