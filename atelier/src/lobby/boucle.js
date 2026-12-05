@@ -334,6 +334,7 @@ function lobbyTick(dt, now) {
     (near && near.a ? marLab(near.a) : '') +
     (near && (near.k === 'wagon' || near.k === 'filon') ? Math.floor(save.hv.s.mine || 0) : '') +
     (near && near.k === 'autel' ? elemLab(near.i) : '') +
+    (near && near.k === 'carriere' ? carrStock(near.B) : '') +
     '|' +
     save.vil.length +
     '|' +
@@ -426,16 +427,18 @@ function lobbyTick(dt, now) {
                                 ? 'Taverne · ' + save.q.filter(q => q.p >= q.n).length + ' défi(s) à réclamer'
                                 : near.k === 'sanct'
                                   ? 'Sanctuaire · ' + (sanctEtat().pret ? 'coffre du jour prêt' : 'reviens demain')
-                                  : near.k === 'mairie' || near.k === 'camp'
-                                    ? metLabel(near.k)
-                                    : near.k === 'elem'
-                                      ? 'Hall des éléments · ' +
-                                        elNb() +
-                                        ' élément' +
-                                        (elNb() > 1 ? 's' : '') +
-                                        ' acheté' +
-                                        (elNb() > 1 ? 's' : '')
-                                      : 'Entrer chez toi';
+                                  : near.k === 'carriere'
+                                    ? carrLabel(near.B)
+                                    : near.k === 'mairie' || near.k === 'camp'
+                                      ? metLabel(near.k)
+                                      : near.k === 'elem'
+                                        ? 'Hall des éléments · ' +
+                                          elNb() +
+                                          ' élément' +
+                                          (elNb() > 1 ? 's' : '') +
+                                          ' acheté' +
+                                          (elNb() > 1 ? 's' : '')
+                                        : 'Entrer chez toi';
         // à la Taverne : l'affiche du tableau des défis, le mur des records (Action : « Voir »)
         if (near.k === 'defi' || near.k === 'record') {
           w = 'Voir';

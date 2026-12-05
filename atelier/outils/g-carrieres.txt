@@ -1,0 +1,26 @@
+# (ressources) lobby/carrieres.js
+CARR
+carrCle
+carrBats
+carrCtx
+carrT
+carrPoser
+carrAffectes
+carrNb
+carrPostes
+carrRate
+carrCap
+carrStock
+carrPret
+carrRecolter
+carrPastilles
+carrLabel
+carriereAction
+carrHabitants
+absTelephone
+catReste
+bLv
+metNiv
+pnjMake
+bpVu
+bpPage
