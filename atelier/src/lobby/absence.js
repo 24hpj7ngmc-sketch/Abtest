@@ -241,6 +241,7 @@ function absTelephone(a) {
       L.push({ html, marque: 'rec', bat: p.B.t, B: p.B, sig, tel: 1, sous: 'prête à récupérer' });
     }
   }
+  if (typeof chanAbsence === 'function') L.push(...chanAbsence()); // (ressources) « Ton chantier de la Taverne est fini »
   if (typeof sanctEtat === 'function') {
     let S = null;
     try {

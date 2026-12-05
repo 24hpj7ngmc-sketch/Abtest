@@ -1,0 +1,21 @@
+# (ressources) lobby/chantiers.js
+chanEnCours
+chanListe
+chanTotal
+chanLibres
+chanReste
+chanLancer
+chanFin
+chanFmt
+chanAccPrix
+chanAccelerer
+chanToutFinir
+chanPage
+chanAbsence
+CHAN
+chanAccOuvrir
+chanSync
+bpEl
+
+chanTick
+chanDe

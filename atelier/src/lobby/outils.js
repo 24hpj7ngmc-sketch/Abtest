@@ -299,6 +299,15 @@ function lobAct(n) {
     guideTalk();
     return;
   }
+  // (ressources) un bâtiment en chantier : Action ouvre « Accélérer » (lobby/chantiers.js) ; en visite d'un crew, tout le monde peut
+  if (N.B && !N.B.o && typeof chanEnCours === 'function' && chanEnCours(N.B) && N.k !== 'heros') {
+    if (chanPeutAcc()) chanAccOuvrir(N.B);
+    else {
+      toast(VISITNO);
+      toastT = 3.5;
+    }
+    return;
+  }
   if ((CREW.on || (N.B && N.B.o)) && (N.k === 'maison' || N.k === 'chez') && N.B) {
     crewMaisonOpen(N.B);
     return;

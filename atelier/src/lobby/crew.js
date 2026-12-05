@@ -81,7 +81,7 @@ function crewPackNow() {
     e: Math.max(1, Math.min(6, save.evo || 1)),
     v: save.vil
       .filter(B => !B.o)
-      .map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''])
+      .map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''].concat(chanEnCours(B) ? [B.ch.f, B.ch.l, B.ch.d] : [])) // (ressources) le chantier : champs 6 à 8, seulement s'il y en a un
       .concat(placePack()),
     t: /^M+$/.test(t) ? '' : rle(t)
   };

@@ -16,6 +16,7 @@ function ldevDraw() {
     B('mat', '+500 Azium et +500 Marbrufle') +
     B('ren', '+200 renom') +
     B('bmax', 'Bâtiments au max') +
+    B('chfin', 'Finir tous les chantiers') +
     B('sh', '+500 éclats (' + EL[tHero].hero + ')') +
     B('loot', all ? 'Vider le musée' : 'Tout le butin', all) +
     B('wmax', "Maxer l'arme en main") +
@@ -61,6 +62,10 @@ function ldevDraw() {
             toast('Une bande de bébés dragons arrive');
           } else if (a === 'ren') {
             save.qd += 20;
+          } else if (a === 'chfin') {
+            // (ressources) tous les chantiers en cours se terminent tout de suite
+            const n = chanToutFinir();
+            toast(n ? n + ' chantier' + (n > 1 ? 's' : '') + ' fini' + (n > 1 ? 's' : '') : 'Aucun chantier en cours');
           } else if (a === 'bmax') {
             for (const o of save.vil) {
               const C = CAT[o.t];
