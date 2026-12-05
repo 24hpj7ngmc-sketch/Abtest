@@ -1020,3 +1020,33 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #edscorps button.etape b{display:block}
 #edscorps button.etape span,#edscorps button.etape.on span{color:var(--a-tx2)}
 #edscorps label.autre{border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s2)}
+/* ---------------------------------------------------------------- étape 11 (05/12) : du dessin à la 3D (src/js/12-fiche3d.js, 12-nouveau.js ;
+   Planche : src/planche/js/04-page2d.js). Ces règles visent #v3, #p3…, #mm… : fabriquer.py les recopie aussi dans Planche. */
+#v3 #v3voir3d{position:absolute;left:8px;top:6px;z-index:2;display:flex;align-items:center;width:auto;height:44px;min-height:44px;gap:7px;padding:0 14px 0 12px;border:4px solid transparent;background-clip:padding-box;border-radius:22px;background:rgba(14,16,20,.78);color:#fff;font-size:15px;font-weight:600;white-space:nowrap}
+#v3 #v3voir3d .ico{width:18px;height:18px;color:#3ecf8e}
+#v3 #v3voir3d[hidden]{display:none}
+#p3lignes .e3d{display:inline-flex;align-items:center;gap:4px;margin-right:6px;color:var(--a-tx2);font-weight:600}
+#p3lignes .e3d .ico{width:13px;height:13px;flex:none}
+#p3lignes .e3d-envoyee{color:#8fa5ff}
+#p3lignes .e3d-faite{color:#3ecf8e}
+#p3lignes .f3bleu{color:#8fa5ff;font-weight:600}
+#mmcorps .f3vig{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s2)}
+#mmcorps .f3vig .vigw{flex:none;width:96px;height:64px;border-radius:9px;background:#fff;overflow:hidden}
+#mmcorps .f3vig .vigw img{width:100%;height:100%;object-fit:contain}
+#mmcorps .f3vtx{display:flex;flex-direction:column;gap:2px;min-width:0;color:var(--a-tx2);font-size:13px}
+#mmcorps .f3vtx b{color:var(--a-tx);font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mmcorps .f3suivi{display:flex;flex-direction:column;margin:2px 0 12px;padding:12px 14px 4px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s2)}
+#mmcorps .f3et{display:flex;align-items:flex-start;gap:12px;min-height:46px}
+#mmcorps .f3rond{flex:none;width:20px;height:20px;margin-top:1px;border:2px solid #3a404b;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#mmcorps .f3rond svg{width:13px;height:13px}
+#mmcorps .f3et.fait .f3rond{border:0;background:#3ecf8e;color:#0e1014}
+#mmcorps .f3et.en .f3rond{border:0;background:var(--a-ac)}
+#mmcorps .f3et.en .f3rond::after{content:'';width:7px;height:7px;border-radius:50%;background:#fff}
+#mmcorps .f3tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+#mmcorps .f3tx b{color:var(--a-tx2);font-size:15px;font-weight:600}
+#mmcorps .f3et.fait .f3tx b,#mmcorps .f3et.en .f3tx b{color:var(--a-tx)}
+#mmcorps .f3tx span{color:var(--a-tx2);font-size:12.5px}
+#mmcorps #f3envoyer.mmgros{justify-content:center;gap:10px;min-height:54px;margin:14px 0 8px;border-color:var(--a-ac);background:var(--a-ac);color:#fff;font-size:16px;font-weight:650}
+#mmcorps #f3envoyer.mmgros .ico{color:#fff}
+#mmcorps #f3fiche{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0 0 4px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s2);color:var(--a-tx);font-size:15px;font-weight:550}
+#mmcorps #f3envoyer.mmgros .mmtx{flex:none}

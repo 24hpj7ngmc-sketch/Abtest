@@ -1037,6 +1037,36 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #edscorps button.etape b{display:block}
 #edscorps button.etape span,#edscorps button.etape.on span{color:var(--a-tx2)}
 #edscorps label.autre{border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s2)}
+/* ---------------------------------------------------------------- étape 11 (05/12) : du dessin à la 3D (src/js/12-fiche3d.js, 12-nouveau.js ;
+   Planche : src/planche/js/04-page2d.js). Ces règles visent #v3, #p3…, #mm… : fabriquer.py les recopie aussi dans Planche. */
+#v3 #v3voir3d{position:absolute;left:8px;top:6px;z-index:2;display:flex;align-items:center;width:auto;height:44px;min-height:44px;gap:7px;padding:0 14px 0 12px;border:4px solid transparent;background-clip:padding-box;border-radius:22px;background:rgba(14,16,20,.78);color:#fff;font-size:15px;font-weight:600;white-space:nowrap}
+#v3 #v3voir3d .ico{width:18px;height:18px;color:#3ecf8e}
+#v3 #v3voir3d[hidden]{display:none}
+#p3lignes .e3d{display:inline-flex;align-items:center;gap:4px;margin-right:6px;color:var(--a-tx2);font-weight:600}
+#p3lignes .e3d .ico{width:13px;height:13px;flex:none}
+#p3lignes .e3d-envoyee{color:#8fa5ff}
+#p3lignes .e3d-faite{color:#3ecf8e}
+#p3lignes .f3bleu{color:#8fa5ff;font-weight:600}
+#mmcorps .f3vig{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s2)}
+#mmcorps .f3vig .vigw{flex:none;width:96px;height:64px;border-radius:9px;background:#fff;overflow:hidden}
+#mmcorps .f3vig .vigw img{width:100%;height:100%;object-fit:contain}
+#mmcorps .f3vtx{display:flex;flex-direction:column;gap:2px;min-width:0;color:var(--a-tx2);font-size:13px}
+#mmcorps .f3vtx b{color:var(--a-tx);font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mmcorps .f3suivi{display:flex;flex-direction:column;margin:2px 0 12px;padding:12px 14px 4px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s2)}
+#mmcorps .f3et{display:flex;align-items:flex-start;gap:12px;min-height:46px}
+#mmcorps .f3rond{flex:none;width:20px;height:20px;margin-top:1px;border:2px solid #3a404b;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#mmcorps .f3rond svg{width:13px;height:13px}
+#mmcorps .f3et.fait .f3rond{border:0;background:#3ecf8e;color:#0e1014}
+#mmcorps .f3et.en .f3rond{border:0;background:var(--a-ac)}
+#mmcorps .f3et.en .f3rond::after{content:'';width:7px;height:7px;border-radius:50%;background:#fff}
+#mmcorps .f3tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+#mmcorps .f3tx b{color:var(--a-tx2);font-size:15px;font-weight:600}
+#mmcorps .f3et.fait .f3tx b,#mmcorps .f3et.en .f3tx b{color:var(--a-tx)}
+#mmcorps .f3tx span{color:var(--a-tx2);font-size:12.5px}
+#mmcorps #f3envoyer.mmgros{justify-content:center;gap:10px;min-height:54px;margin:14px 0 8px;border-color:var(--a-ac);background:var(--a-ac);color:#fff;font-size:16px;font-weight:650}
+#mmcorps #f3envoyer.mmgros .ico{color:#fff}
+#mmcorps #f3fiche{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0 0 4px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s2);color:var(--a-tx);font-size:15px;font-weight:550}
+#mmcorps #f3envoyer.mmgros .mmtx{flex:none}
 </style>
 </head>
 <body>
@@ -9773,6 +9803,184 @@ document.addEventListener('visibilitychange', () => {
 if (document.visibilityState === 'hidden') noterEcran();
 });
 window.addEventListener('pagehide', noterEcran);
+// « Du dessin à la 3D » (étape 11 de l'Atelier pro, 05/12, croquis validés par Frédéric et son pote) : ce que l'Atelier (12-nouveau.js) et
+// Planche (src/planche/js/04-page2d.js) partagent pour les fiches en attente de la 3D. fabriquer.py recopie ce fichier au début de
+// Planche, comme 12-icones.js : rien ici ne dépend de l'un ou de l'autre (seulement le navigateur), et tout est rangé dans F3.
+// - Les fiches en attente : localStorage « atelier.fiches » (une liste : { code, nom, de: 'photo' | 'dessin', d: l'id du dessin de Planche,
+//   page, projet, cat, q, env: quand elle est partie vers son Claude }) ; Planche en crée (« Faire en 3D… ») et l'Atelier aussi
+//   (« Nouveau modèle »). Les fiches faites (leur modèle est arrivé) : localStorage « atelier.fichesfaites » ({ code, nom, de, d, fait:
+//   'page|id' du modèle, q }), pour relier le dessin et son modèle (« 3D prête », « Voir en 3D », « Voir le dessin »).
+// - L'envoi en un geste : le partage du téléphone, avec l'image et un message tout prêt pour son Claude (le code de la fiche et ce qu'il doit
+//   faire : LISEZMOI § 2, point 8) ; le message est aussi copié (une appli peut ne garder que l'image) ; sans partage : l'image est
+//   enregistrée et le message copié.
+const F3 = (() => {
+const CLE = 'atelier.fiches',
+FAITES = 'atelier.fichesfaites';
+const liste = k => {
+try {
+const l = JSON.parse(localStorage.getItem(k) || '[]');
+return Array.isArray(l) ? l.filter(f => f && typeof f.code === 'string') : [];
+} catch (_) {
+return [];
+}
+};
+const ecrire = (k, L) => {
+try {
+localStorage.setItem(k, JSON.stringify(L));
+return true;
+} catch (_) {
+return false;
+}
+};
+// un code facile à dicter (sans 0/O ni 1/I/L), jamais déjà pris
+function code(L) {
+const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
+pris = new Set((L || liste(CLE)).concat(liste(FAITES)).map(f => f.code));
+let c;
+do {
+c = 'F';
+for (let i = 0; i < 5; i++) c += A[Math.floor(Math.random() * A.length)];
+} while (pris.has(c));
+return c;
+}
+// une fiche faite : gardée (200 au plus), pour relier le dessin et son modèle
+function noterFaite(f, ref) {
+const L = liste(FAITES).filter(x => x.code !== f.code);
+L.unshift({ code: f.code, nom: f.nom, de: f.de, d: f.d || '', fait: ref, q: Date.now() });
+ecrire(FAITES, L.slice(0, 200));
+}
+// où en est la 3D d'un dessin de Planche : la fiche faite ({ etat: 'faite', fait }), sinon celle en attente ('envoyee' ou 'prete'), sinon null
+function pourDessin(id) {
+if (!id) return null;
+const ff = liste(FAITES).find(f => f.d === id);
+if (ff) return { etat: 'faite', f: ff, fait: ff.fait };
+const f = liste(CLE).find(x => x.de === 'dessin' && x.d === id);
+return f ? { etat: f.env ? 'envoyee' : 'prete', f } : null;
+}
+// la fiche faite d'un modèle ('page|id'), s'il vient d'une fiche
+const pourModele = ref => liste(FAITES).find(f => f.fait === ref) || null;
+const ETATS = {
+prete: ['Fiche prête', '#9aa1ad'],
+envoyee: ['Envoyé à ton Claude', '#8fa5ff'],
+faite: ['3D prête', '#3ecf8e']
+};
+// le nom de l'image et son chemin dans dessin/images/ (le dossier d'après la catégorie)
+const slug = s =>
+String(s || '')
+.normalize('NFD')
+.replace(/[̀-ͯ]/g, '')
+.toLowerCase()
+.replace(/[^a-z0-9]+/g, '-')
+.replace(/^-+|-+$/g, '')
+.slice(0, 40);
+const dossier = cat => (/h[eé]ros/i.test(cat || '') ? 'heros' : /b[aâ]timent/i.test(cat || '') ? 'batiments' : /carte/i.test(cat || '') ? 'cartes' : 'divers');
+const nomImage = (f, type) => 'fiche-' + f.code + '-' + (slug(f.nom) || 'modele') + (/jpe?g/.test(type || '') ? '.jpg' : '.png');
+const chemin = (f, type) => dossier(f.cat) + '/' + nomImage(f, type);
+const ILES = { 'index.html': 'Île céleste', 'toit.html': 'Dernier Toit', 'ile.html': 'L’Île des Cinq' };
+// le message pour son Claude
+function message(f, type, projet) {
+const ch = chemin(f, type),
+cat = f.cat || 'Créatures';
+return [
+'Fiche ' + f.code + ' : fais ce dessin en 3D.',
+'Nom : ' + f.nom + ' · catégorie ' + cat + ' · ' + (ILES[f.page] || ILES['index.html']) + (projet ? ' · projet ' + projet : '') + '.',
+'1. Range l’image jointe dans dessin/images/' + ch + '.',
+'2. Fabrique le modèle (une proposition de dessin/modeles/, LISEZMOI § 3 bis), avec ces lignes (LISEZMOI § 2, points 6 à 8) :',
+"   fiche = '" + f.code + "' ; origine = { de: '" + (f.de === 'photo' ? 'main' : 'app') + "', dessin: '" + ch + "' } ; categorie = '" + cat + "'.",
+'3. Publie : le modèle prend la place de la fiche tout seul dans mon Atelier.'
+].join('\n');
+}
+async function copier(t) {
+try {
+await navigator.clipboard.writeText(t);
+return true;
+} catch (_) {
+return false;
+}
+}
+// l'envoi : 'partage' (le partage du téléphone a servi), 'enregistre' (pas de partage : l'image téléchargée), 'annule'
+async function partager(blob, f, texte) {
+const fichier = new File([blob], nomImage(f, blob.type), { type: blob.type || 'image/png' });
+await copier(texte);
+try {
+if (navigator.canShare && navigator.share) {
+const d = { files: [fichier], text: texte, title: 'Fiche ' + f.code };
+if (navigator.canShare(d)) {
+await navigator.share(d);
+return 'partage';
+}
+}
+} catch (e) {
+if (e && e.name === 'AbortError') return 'annule';
+}
+const a = document.createElement('a'),
+u = URL.createObjectURL(blob);
+a.href = u;
+a.download = fichier.name;
+document.body.appendChild(a);
+a.click();
+a.remove();
+setTimeout(() => URL.revokeObjectURL(u), 4000);
+return 'enregistre';
+}
+// le suivi en trois étapes (la fiche des deux côtés) : un bloc <div class="f3suivi">
+function suivi(etat, f, quand) {
+const d = document.createElement('div');
+d.className = 'f3suivi';
+const q = t => (t && quand ? quand(t) : '');
+const L = [
+['Fiche prête', q(f && f.q)],
+['Envoyée à ton Claude', f && f.env ? q(f.env) + ' · il fabrique le modèle' : 'pas encore'],
+['Modèle 3D prêt', etat === 'faite' ? q(f && f.q) : 'il apparaît tout seul, à la place de la fiche']
+];
+const n = etat === 'faite' ? 3 : etat === 'envoyee' ? 2 : 1;
+L.forEach(([t, s], i) => {
+const e = document.createElement('div');
+e.className = 'f3et' + (i < n ? ' fait' : i === n ? ' en' : '');
+const r = document.createElement('span');
+r.className = 'f3rond';
+if (i < n) r.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const tx = document.createElement('span');
+tx.className = 'f3tx';
+const b = document.createElement('b');
+b.textContent = t;
+const p = document.createElement('span');
+p.textContent = s;
+tx.append(b, p);
+e.append(r, tx);
+d.appendChild(e);
+});
+return d;
+}
+// « Voir en 3D » : le modèle dans la page 3D de son île ('page|id')
+function voirEn3D(ref) {
+const i = String(ref || '').indexOf('|');
+if (i < 0) return;
+try {
+sessionStorage.setItem('atelier.ouvrir', 'p3');
+sessionStorage.setItem('atelier.accueil', 'vu');
+} catch (_) {}
+location.href = ref.slice(0, i) + '#m=' + encodeURIComponent(ref.slice(i + 1));
+}
+return {
+lire: () => liste(CLE),
+ecrire: L => ecrire(CLE, L),
+faites: () => liste(FAITES),
+code,
+noterFaite,
+pourDessin,
+pourModele,
+ETATS,
+nomImage,
+chemin,
+message,
+copier,
+partager,
+suivi,
+voirEn3D,
+ILES
+};
+})();
 // Glisser entre Accueil, 3D et 2D (étape 8, commande de Frédéric du 04/12 : « Ajoute un slide gauche-droite pour passer de l'accueil à
 // la 3D, puis à la 2D, et inversement »). Un doigt qui glisse vers la gauche passe à l'onglet suivant (Accueil → 3D → 2D), vers la droite
 // il revient (3D → Accueil) ; le segment allumé de l'en-tête suit. La page suit le doigt : celle d'où l'on part s'en va de côté, la
@@ -10597,13 +10805,7 @@ return false;
 }
 // un code facile à dicter (sans 0/O ni 1/I/L)
 function codeFiche() {
-const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-let c;
-do {
-c = 'F';
-for (let i = 0; i < 5; i++) c += A[Math.floor(Math.random() * A.length)];
-} while (FICHES.some(f => f.code === c));
-return c;
+return F3.code(FICHES);
 }
 // les fiches que son Claude a faites en 3D : un modèle (de cette île, ou d'un lot chargé) porte leur code dans son champ « fiche »
 function fichesFaites() {
@@ -10623,6 +10825,7 @@ let n = 0;
 for (let i = FICHES.length - 1; i >= 0; i--) {
 const r = faites.get(FICHES[i].code);
 if (!r) continue;
+F3.noterFaite(FICHES[i], r);
 const fr = 'f:' + FICHES[i].code;
 for (const p of RG.projets) {
 const j = p.m.indexOf(fr);
@@ -10670,7 +10873,11 @@ if (!b.firstChild) b.appendChild(w);
 const tx = cree('span', 'atx');
 const nm = cree('span', 'anm');
 nm.appendChild(cree('b', '', f.nom));
-tx.append(nm, cree('span', 'ameta', 'En attente de la 3D'));
+// étape 11 : une fiche envoyée à son Claude le dit (en bleu), avec quand
+const mt = cree('span', 'ameta');
+if (f.env) mt.append(cree('span', 'f3bleu', 'Envoyée à ton Claude'), ' · ' + quandModif(f.env));
+else mt.textContent = 'En attente de la 3D';
+tx.append(nm, mt);
 const c = cree('span', 'acor');
 c.appendChild(marqueOrigine(f.de === 'photo' ? 'main' : 'app', true));
 const st = cree('span', 'acst');
@@ -10789,12 +10996,15 @@ w.classList.add('mmfvig');
 c.appendChild(w);
 }
 texteM(c, 'En attente de la 3D · ' + (f.de === 'photo' ? 'une photo' : 'un dessin de Planche')).className = 'mmgris';
+// étape 11 : où elle en est (Fiche prête → Envoyée à ton Claude → Modèle 3D prêt) ; l'image est préparée pour l'envoi en un geste
+c.appendChild(F3.suivi(f.env ? 'envoyee' : 'prete', f, quandModif));
+imageFiche(f).then(b => b && IMG_FICHES.set(f.code, b), () => {});
 const b1 = boutonIc(f.de === 'photo' ? 'crayon' : 'image', f.de === 'photo' ? 'Dessiner par-dessus en 2D' : 'Rouvrir le dessin dans Planche', false, () =>
 rouvrirFiche(f)
 );
 b1.id = 'mmfrouvrir';
 c.appendChild(b1);
-const b2 = boutonIc('envoi', 'Envoyer à ton Claude', false, () => envoyerFiche(f));
+const b2 = boutonIc('envoi', f.env ? 'Renvoyer à mon Claude' : 'Envoyer à mon Claude', false, () => envoyerFiche(f), 'oui');
 b2.id = 'mmfenvoyer';
 c.appendChild(b2);
 c.appendChild(codeFicheBloc(f));
@@ -10838,10 +11048,36 @@ function messageFiche(t) {
 const p = $('#mmcorps .mmerreur') || $('#mmcorps').appendChild(cree('p', 'mmerreur'));
 p.textContent = t;
 }
-// « Envoyer à ton Claude » : 1. l'image (enregistrer ou partager ; son nom porte le code), 2. la page d'envoi
-function envoyerFiche(f) {
+// étape 11 : « Envoyer à mon Claude » en un geste : le partage du téléphone, avec l'image et un message tout prêt (12-fiche3d.js) ; sans
+// partage, l'image est enregistrée et le message copié, puis les étapes d'avant (la page d'envoi)
+const IMG_FICHES = new Map();
+async function envoyerFiche(f) {
+let blob = IMG_FICHES.get(f.code) || null;
+if (!blob)
+try {
+blob = await imageFiche(f);
+} catch (_) {}
+if (!blob) return messageFiche('L’image n’est pas sur ce téléphone.');
+const p = f.projet && projetDe(f.projet);
+const r = await F3.partager(blob, f, F3.message(f, blob.type, p ? p.nom : ''));
+if (r === 'annule') return;
+f.env = Date.now();
+sauverFiches();
+rafraichir3();
+rafraichirAcc();
+if (r === 'partage') {
+ouvrirFiche(f);
+messageFiche('Envoyé. Le message est aussi copié, au cas où ton Claude ne le verrait pas.');
+} else envoyerFicheEtapes(f, true);
+}
+// « Envoyer à ton Claude » d'avant (sans partage) : 1. l'image (enregistrer ou partager ; son nom porte le code), 2. la page d'envoi
+function envoyerFicheEtapes(f, deja) {
 feuilleM('Envoyer à ton Claude', c => {
-texteM(c, '1. Enregistre l’image (son nom porte le code ' + f.code + '). 2. Ouvre la page d’envoi et dépose-la. 3. Dis à ton Claude le code de la fiche.').className = 'mmgris';
+texteM(
+c,
+(deja ? 'L’image est enregistrée et le message pour ton Claude est copié : colle-les dans ta conversation avec lui. Ou bien : ' : '') +
+'1. Enregistre l’image (son nom porte le code ' + f.code + '). 2. Ouvre la page d’envoi et dépose-la. 3. Dis à ton Claude le code de la fiche.'
+).className = 'mmgris';
 const b = boutonIc('telecharger', 'Enregistrer ou partager l’image', false, async () => {
 let blob = null;
 try {
@@ -10884,6 +11120,42 @@ rafraichirAcc();
 oui.id = 'mmsupprimer';
 c.appendChild(oui);
 c.appendChild(bouton('Annuler', false, () => ouvrirFiche(f)));
+});
+}
+
+// étape 11 : « Voir le dessin » dans le ⋯ du modèle (12-plus.js), sous son parcours : le dessin de Planche d'où vient sa fiche (rouvert dans
+// Planche) ; sinon le croquis que le modèle nomme (origine.dessin, .dessins : Comparer le montre en AVANT) ; sinon rien
+function ligneVoirDessin(it) {
+if (!it) return null;
+const page = it.lot ? it.page : PAGE,
+ff = F3.pourModele(page + '|' + it.id);
+if (ff && ff.de === 'dessin' && ff.d) {
+chargerPlanche();
+const d = dessinPlanche(ff.d);
+return ligneAcc({
+titre: 'Voir le dessin',
+sous: (d ? d.titre : ff.nom) + ' · fiche ' + ff.code,
+tuile: imgPlanche(d),
+id: 'pvoirdessin',
+cls: 'f3voir',
+fn: () => {
+noterEcran();
+versPlanche('&d=' + encodeURIComponent(ff.d));
+}
+});
+}
+const L = croquisNommes(fonctionAv(page, cleModele(it)));
+if (!L.length) return null;
+return ligneAcc({
+titre: 'Voir le dessin',
+sous: nomCroquis(L[0]) + ' · AVANT dans Comparer',
+img: L[0],
+id: 'pvoirdessin',
+cls: 'f3voir',
+fn: () => {
+fermerPlus();
+entrerComparer();
+}
 });
 }
 
@@ -12226,6 +12498,13 @@ rapide(S.anim ? 'pause' : 'lecture', S.anim ? 'Pause' : 'Lecture', () => bascule
 c.appendChild(rap);
 // d'où vient ce modèle : son parcours (12-origine.js)
 c.appendChild(blocParcours(parcoursModele(it), 'mmparcours'));
+// étape 11 : le dessin d'où il vient (12-nouveau.js)
+const vd = ligneVoirDessin(it);
+if (vd) {
+const g = cree('div', 'agroupe f3groupe');
+g.appendChild(vd);
+c.appendChild(g);
+}
 // les outils
 bloc('Outils');
 const re = ligneAcc({

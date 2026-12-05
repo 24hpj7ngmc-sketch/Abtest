@@ -62,11 +62,20 @@ C'est celle que Frédéric a fixée avec son Claude ; garde-la avec le dessinate
    MODELS['requin.eau'].categorie = 'Créatures';
    ```
    Une catégorie du catalogue, par son nom court (celui des tuiles : « Bâtiments », « Héros », « Créatures »…) ou complet ; ou un nom nouveau : la catégorie est alors **créée pour tous les téléphones**, avec l'icône d'un cube, ou celle que tu choisis (une seule fois suffit, sur un de ses modèles) : `MODELS['clé'].categorieIcone = 'creature';` (les 16 icônes : `creature`, `personne`, `maison`, `immeuble`, `epee`, `bouclier`, `arbre`, `bateau`, `boite`, `etincelle`, `horloge`, `globe`, `cube`, `calques`, `image`, `crayon` ; liste `ICONES_CAT` de `src/js/12-volet.js`). **Sans cette ligne : « Créatures »** (les dragons et les requins y sont). Comme `origine`, ces lignes ne comptent ni comme une modification (Reprendre, Récemment) ni comme une version (Comparer). Sur son téléphone, le dessinateur peut toujours ranger un modèle ailleurs (⋯ › « Changer de catégorie… ») : son choix gagne, sur ce téléphone seulement. Exemples : `lobby/dragon.js`, `lobby/requin.js` (code : `categorieBase()`, `src/js/11-ranger.js`).
-8. **Une fiche en attente devenue un modèle** (étape 5 de l'Atelier pro, 03/12) : sur son téléphone, « ＋ Nouveau modèle » › « Partir d'une photo » ou « Importer un dessin 2D » crée une **fiche en attente** (pas encore de 3D) avec un code de six signes, par exemple `F7K2QX`. Il te l'envoie (« Envoyer à ton Claude » : l'image `fiche-F7K2QX-<nom>.jpg` ou `.png`, à ranger dans `dessin/images/` comme ses autres dessins, et la phrase « Donne ce code à ton Claude : F7K2QX »). Quand tu fais son modèle 3D (une proposition, § 3 bis), ajoute **sur une seule ligne**, à côté de son origine et de sa catégorie :
+8. **Une fiche en attente devenue un modèle** (étape 5 de l'Atelier pro, 03/12 ; étape 11, 05/12 : « du dessin à la 3D ») : sur son téléphone, « ＋ Nouveau modèle » › « Partir d'une photo » ou « Importer un dessin 2D », ou, dans Planche, le ⋯ d'un dessin › **« Faire en 3D… »**, crée une **fiche en attente** (pas encore de 3D) avec un code de six signes, par exemple `F7K2QX`. Il te l'envoie en un geste (« Envoyer à mon Claude » : le partage du téléphone) : **l'image** `fiche-F7K2QX-<nom>.png` (ou `.jpg`) **et un message tout prêt**, par exemple :
+   ```
+   Fiche F7K2QX : fais ce dessin en 3D.
+   Nom : Dragon, type feu · catégorie Créatures · Île céleste.
+   1. Range l’image jointe dans dessin/images/divers/fiche-F7K2QX-dragon-type-feu.png.
+   2. Fabrique le modèle (une proposition de dessin/modeles/, LISEZMOI § 3 bis), avec ces lignes (LISEZMOI § 2, points 6 à 8) :
+      fiche = 'F7K2QX' ; origine = { de: 'app', dessin: 'divers/fiche-F7K2QX-dragon-type-feu.png' } ; categorie = 'Créatures'.
+   3. Publie : le modèle prend la place de la fiche tout seul dans mon Atelier.
+   ```
+   Fais ce qu'il dit : range l'image à ce chemin (le dossier vient de la catégorie : `heros/`, `batiments/`, `cartes/`, sinon `divers/`), fais le modèle, mets les trois lignes. Avec `origine.dessin`, le croquis est l'AVANT de Comparer et des « Dernières avancées ». S'il n'y a que l'image (une appli a pu perdre le texte), demande-lui de coller le message : il est aussi copié sur son téléphone. Quand tu fais son modèle 3D (une proposition, § 3 bis), ajoute **sur une seule ligne**, à côté de son origine et de sa catégorie :
    ```js
    MODELS['chevalier.glace'].fiche = 'F7K2QX';
    ```
-   À la prochaine ouverture de l'Atelier, la fiche disparaît de son téléphone et ton modèle prend sa place (dans ses projets aussi). Origine : `{ de: 'main', dessin: '<chemin dans dessin/images/>' }` pour une photo, `{ de: 'app' }` pour un dessin de Planche ; sa catégorie : celle qu'il a choisie (elle est dans son message, sinon demande-la).
+   À la prochaine ouverture de l'Atelier, la fiche disparaît de son téléphone et ton modèle prend sa place (dans ses projets aussi) ; le dessin de Planche affiche « 3D prête » et « Voir en 3D », et le ⋯ du modèle « Voir le dessin » (le lien est gardé sur son téléphone : localStorage `atelier.fichesfaites`). Origine : `{ de: 'main', dessin: '<chemin dans dessin/images/>' }` pour une photo, `{ de: 'app' }` pour un dessin de Planche ; sa catégorie : celle qu'il a choisie (elle est dans son message, sinon demande-la).
 9. **Les lots des îles** (étape 5) : `fabriquer.py` écrit aussi `dessin/lots/index.js`, `toit.js` et `ile.js` (les modèles, propositions et catalogue de chaque île, pour le projet « Tout » de la page 3D ; § 9). Ce sont des fichiers fabriqués comme les pages : ne les écris jamais à la main, et range-les avec elles (`git add dessin/*.html dessin/lots/`).
 
 ## 3. Ce que tu peux modifier, et ce que tu ne touches pas
@@ -211,7 +220,7 @@ L'Atelier t'appartient : interface, outils, nouvelles vues, nouveaux réglages�
 | `dessin/manifest.webmanifest`, `icon-*.png`, `icones.py` | l'appli installable sur l'écran d'accueil (nom « Abtest Atelier ») ; `python3 dessin/icones.py` redessine les icônes |
 
 
-### L'Atelier aujourd'hui (05/12, après les étapes 1 à 10 de l'« Atelier pro »)
+### L'Atelier aujourd'hui (05/12, après les étapes 1 à 11 de l'« Atelier pro »)
 
 Une appli à part du jeu, au style « pro » (sombre neutre, accent bleu `#5b7cfa`, icônes au trait de `12-icones.js`, aucun émoji, 44 px au
 moins pour tout ce qui se touche). Trois onglets dans l'en-tête, **Accueil | 3D | 2D**, et on glisse de l'un à l'autre au doigt
@@ -222,7 +231,7 @@ moins pour tout ce qui se touche). Trois onglets dans l'en-tête, **Accueil | 3D
 | **Accueil** (`#accueil`) | recherche ; « Dernières avancées » (une carte étroite par création récente du dessinateur : AVANT son croquis, PENDANT la 1re 3D, APRÈS aujourd'hui) ; Projets (les trois îles et ses projets) ; Collections (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude) ; Réglages | `13-accueil`, `13-accueil-liste` (les listes façon gestionnaire), `12-avancees`, `12-modifs` (« Modifiés », dans « Tout voir »), `12-organiser` |
 | **Page 3D** (`#p3`) | « ＋ Nouveau modèle », la vitrine (155 px, coins arrondis, alignée sur le bouton, collée en haut quand on défile ; ◀ ▶, « Ouvrir »), le volet [ Catégories \| Projets ] (pages de 2 × 4 tuiles), la bande collée, la liste des modèles. « Tout » (les trois îles) en arrivant | `12-page3d`, `12-volet`, `12-lots` (« Tout » : les modèles des autres îles chargés à la demande), `12-nouveau` |
 | **Éditeur 3D** (`body.editeur`, par « Ouvrir ») | la vue sur tout l'écran, avec tous les outils : Photo, ⋯ (le panneau Plus), Recentrer, Pause, les réglages du modèle, Retoucher, Comparer, Ajouter à une scène. Depuis l'étape 10, **Retoucher, Comparer et Scène ont la même finition** : barre du haut « ‹ Terminé » (bleu, retour à l'éditeur) · petite ligne en capitales · nom · boutons ; l'interrupteur (Pièces \| Points, Côte à côte \| Rideau \| Un par un) dessous ; l'outil choisi en bleu ; leurs feuilles (`#edsheet`) comme « Nouveau modèle » ; plus d'émoji (les origines de Comparer : icônes `main`, `etincelle`, `outil`, `globe`) | `12-vue`, `12-plus`, `09-dock`, `10-photo`, `12-retouche` (§ 11), `12-comparer`, `12-scenes` |
-| **Page 2D** (`planche.html`) | la même page que la 3D, avec les dessins : « ＋ Nouveau dessin », la vitrine du dessin, le volet, la liste ; « Ouvrir » mène à l'éditeur de dessin (« ‹ Terminé » pour revenir). Depuis l'étape 10, l'éditeur de dessin a, en sombre, les gris et la police de l'Atelier (`--bg` #0e1014, `--sf` #15181d, Inter ; le thème clair reste), la barre du haut comme l'éditeur 3D, Outil \| Couleur \| Calques en interrupteur, l'outil choisi en bleu teinté | `src/planche/js/04-page2d.js`, `04-dessins.js`, § 10 |
+| **Page 2D** (`planche.html`) | la même page que la 3D, avec les dessins : « ＋ Nouveau dessin », la vitrine du dessin, le volet, la liste ; « Ouvrir » mène à l'éditeur de dessin (« ‹ Terminé » pour revenir). Depuis l'étape 11, le ⋯ d'un dessin a « Faire en 3D… » (une fiche pour son Claude, envoyée en un geste, puis son suivi) ; sa ligne dit où en est sa 3D (Fiche prête, Envoyé à ton Claude, 3D prête) et la vitrine a « Voir en 3D » quand le modèle est là (`src/js/12-fiche3d.js`, partagé avec l'Atelier). Depuis l'étape 10, l'éditeur de dessin a, en sombre, les gris et la police de l'Atelier (`--bg` #0e1014, `--sf` #15181d, Inter ; le thème clair reste), la barre du haut comme l'éditeur 3D, Outil \| Couleur \| Calques en interrupteur, l'outil choisi en bleu teinté | `src/planche/js/04-page2d.js`, `04-dessins.js`, § 10 |
 | **Feuilles** (`#mmenu`) | les options d'un modèle (⋯ ou appui long), « Nouveau modèle », « Nouvelle création », « ＋ Catégorie », « Changer de catégorie… » | `11-options`, `11-ranger`, `12-nouveau`, `12-volet` |
 
 **Les fichiers de `src/js/`** (assemblés dans l'ordre des numéros, dans une même fonction) :
@@ -239,14 +248,15 @@ moins pour tout ce qui se touche). Trois onglets dans l'en-tête, **Accueil | 3D
 | `12-comparer` · `12-retouche` · `12-scenes` | Comparer (avant / pendant / après), Retoucher (§ 11), les scènes |
 | `12-glisser` · `12-rafraichir` | glisser entre onglets ; tirer pour actualiser |
 | `12-icones` | les icônes au trait (partagées avec Planche par `fabriquer.py`) |
+| `12-fiche3d` | (étape 11) les fiches « du dessin à la 3D », partagées avec Planche (`F3`) : le code, le message pour son Claude, l'envoi en un geste, le suivi, les fiches faites |
 | `12-lots` · `12-nouveau` · `12-origine` · `12-organiser` | « Tout » ; « Nouveau modèle », mondes vierges et fiches en attente ; d'où vient chaque chose (À la main, Dans l'appli, Claude) ; ranger au doigt |
 | `12-page3d` · `12-volet` · `12-plus` · `12-vue` | la page 3D ; son volet ; le panneau Plus ; l'espace 3D de l'éditeur (rail, aide, clavier) |
 | `13-accueil` · `13-accueil-liste` · `13-demarrage` | l'accueil et ses listes ; le démarrage (et `window.VIS` pour les tests) |
 
 **Ce qui est gardé sur le téléphone** (rien ne part sur internet) : localStorage `atelier.rangement` (favoris, projets, statuts, noms,
-récents), `atelier.ordre`, `atelier.tuiles`, `atelier.ajouts`, `atelier.retouches`, `atelier.scenes`, `atelier.vitrine`, `atelier.fond`…
+récents), `atelier.ordre`, `atelier.tuiles`, `atelier.ajouts`, `atelier.retouches`, `atelier.scenes`, `atelier.vitrine`, `atelier.fond`, `atelier.fiches` (les fiches en attente de la 3D) et `atelier.fichesfaites` (étape 11 : le lien dessin ↔ modèle)…
 (un nouveau champ ou une nouvelle clé, jamais un format changé) ; sessionStorage `atelier.ecran.<page>`, `atelier.page3d.<page>` (le
-rechargement) ; IndexedDB `planche` (les dessins de Planche) et `atelier-passage` (Dessiner par-dessus).
+rechargement) ; IndexedDB `planche` (les dessins de Planche), `atelier-fiches` (les photos des fiches) et `atelier-passage` (Dessiner par-dessus).
 
 L'histoire de chaque étape (ce qui a été remplacé, et pourquoi) : `dessin/HISTORIQUE.md` et `dessin/JOURNAL.md`.
 

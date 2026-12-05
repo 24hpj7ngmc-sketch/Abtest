@@ -744,6 +744,13 @@ function ligne2(m, date) {
       [infoCat2(catDe(m)).nom, m.dossier, m.posture, n + ' calque' + (n > 1 ? 's' : '')].filter(Boolean).join(' · ')
     );
   if (date && m.q) meta.prepend(cree('span', 'p3date', quandModif(m.q)), ' · ');
+  // étape 11 : où en est sa 3D (Fiche prête, Envoyé à ton Claude, 3D prête)
+  const e3 = F3.pourDessin(m.id);
+  if (e3) {
+    const t = cree('span', 'e3d e3d-' + e3.etat);
+    t.append(ico('cube'), F3.ETATS[e3.etat][0]);
+    meta.prepend(t);
+  }
   tx.appendChild(meta);
   b.appendChild(tx);
   const co = cree('span', 'acor');
@@ -902,6 +909,8 @@ function montrerVitrine2() {
     im = $('#v2img'),
     v = $('#v2vide');
   for (const id of ['#prec', '#suiv', '#v3ouvrir']) $(id).hidden = !m;
+  const e3 = m && F3.pourDessin(m.id);
+  $('#v3voir3d').hidden = !(e3 && e3.etat === 'faite');
   v.hidden = !!m || !APP.loaded;
   if (!m) {
     im.hidden = true;
@@ -2006,6 +2015,8 @@ function optionsDessin2(id) {
       c.appendChild(b);
     };
     ligne('sortie', 'Ouvrir dans l’éditeur', () => ouvrirDessin2(id), 'mmouvrir');
+    // étape 11 : du dessin à la 3D (la fiche pour son Claude ; son suivi quand elle existe)
+    ligne('cube', F3.pourDessin(id) ? 'Sa 3D…' : 'Faire en 3D…', () => faire3d2(id), 'mmfaire3d');
     if (!ro) {
       ligne('crayon', 'Renommer…', () => renommer2(m), 'mmrenommer');
       ligne('personne', 'Dossier, posture et statut…', () => infos2(m), 'mminfos');
@@ -2021,6 +2032,170 @@ function optionsDessin2(id) {
       ligne('envoi', 'Envoyer à Frédéric…', () => envoyerDepuisPage(m), 'mmenvoyer');
       ligne('copier', 'Dupliquer', () => dupliquer2(m), 'mmdupliquer');
       ligne('corbeille', 'Supprimer…', () => supprimer2(m), 'mmsuppr', 'danger');
+    }
+    c.appendChild(bouton('Fermer', false, fermerM));
+  });
+}
+// ---------------------------------------------------------------- étape 11 : du dessin à la 3D
+// « Faire en 3D… » : une fiche en attente de la 3D (comme « Nouveau modèle › Importer un dessin 2D » dans la page 3D), avec le nom, la
+// catégorie de la 3D et l'île ou le projet ; « Envoyer à mon Claude » : le partage du téléphone (l'image du dessin et un message tout prêt,
+// src/js/12-fiche3d.js) ; « Juste préparer la fiche » : elle attend dans la page 3D. Quand une fiche existe : son suivi.
+const CATS3D = ['Créatures', 'Héros', 'Bâtiments', 'Armes', 'Décor', 'Habitants'];
+const IMG3D = new Map();
+// l'image envoyée : les calques visibles (sans ceux de référence), recadrée (comme « Envoyer à Frédéric ») ; sinon l'image enregistrée
+async function image3d2(m) {
+  if (IMG3D.has(m.id)) return IMG3D.get(m.id);
+  let b = null;
+  try {
+    const c = await pngDepuisStock(m);
+    if (c) {
+      b = await toBlob(c);
+      c.width = 0;
+    }
+  } catch (_) {}
+  if (!b && m.image)
+    try {
+      b = await APP.store.blob(m.image);
+    } catch (_) {}
+  if (b) IMG3D.set(m.id, b);
+  return b;
+}
+function choixSel2(id, titre, L, val, fn) {
+  const l = cree('label', 'mmsel');
+  const v = cree('b', 'mmval');
+  l.append(cree('span', '', titre + ' : '), v, ico('bas'));
+  const s = cree('select');
+  s.id = id;
+  s.setAttribute('aria-label', titre);
+  for (const o of L) {
+    const x = cree('option', '', o.nom);
+    x.value = o.v;
+    if (o.v === val) x.selected = true;
+    s.appendChild(x);
+  }
+  const voir = () => (v.textContent = (s.selectedOptions[0] || { textContent: '' }).textContent);
+  s.addEventListener('change', () => {
+    voir();
+    fn(s.value);
+  });
+  voir();
+  l.appendChild(s);
+  return l;
+}
+// le dessin en haut de la feuille : sa vignette, son nom, une ligne grise
+function vig3d2(c, m, sous) {
+  const d = cree('div', 'f3vig');
+  const w = cree('span', 'vigw'),
+    i = cree('img', 'vig');
+  i.alt = '';
+  if (m.vignette) i.dataset.asset = m.vignette;
+  w.appendChild(i);
+  const tx = cree('span', 'f3vtx');
+  tx.append(cree('b', '', m.titre), cree('span', '', sous));
+  d.append(w, tx);
+  c.appendChild(d);
+  if (m.vignette) hydrateImgs(d);
+  return d;
+}
+function faire3d2(id) {
+  const m = APP.items.find(x => x.id === id);
+  if (!m) return;
+  const e3 = F3.pourDessin(id);
+  if (e3) return suivi3d2(m, e3);
+  const c2 = catDe(m);
+  let cat = c2 === 'heros' ? 'Héros' : c2 === 'batiments' ? 'Bâtiments' : 'Créatures',
+    projet = P2.ctx && (P2.ctx.startsWith('p:') || F3.ILES[P2.ctx]) ? P2.ctx : 'index.html',
+    champ = null;
+  const prjs = Object.entries(F3.ILES)
+    .map(([v, nom]) => ({ v, nom }))
+    .concat(projetsRG().map(p => ({ v: 'p:' + p.id, nom: p.nom })));
+  image3d2(m);
+  feuilleM('Faire en 3D', c => {
+    c.classList.add('mmfaire3d');
+    vig3d2(c, m, 'Ton dessin · ' + infoCat2(catDe(m)).nom + ' · ' + m.calques.length + ' calque' + (m.calques.length > 1 ? 's' : ''));
+    const ligne = cree('div', 'mmchoix');
+    ligne.append(
+      choixSel2('f3cat', 'Catégorie', CATS3D.map(v => ({ v, nom: v })), cat, v => (cat = v)),
+      choixSel2('f3projet', 'Projet', prjs, projet, v => (projet = v))
+    );
+    c.appendChild(ligne);
+    titreSection(c, 'Nom du modèle');
+    champ = champNom(c, m.dossier && m.dossier !== m.titre ? m.dossier : m.titre, 'Ex. Dragon, type feu', 'Nom du modèle 3D');
+    const creer = () => {
+      const nom = champ.lire();
+      if (!nom) return null;
+      const L = F3.lire(),
+        pid = projet.startsWith('p:') ? projet.slice(2) : '';
+      const f = { code: F3.code(L), nom: nom.slice(0, 60), de: 'dessin', d: m.id, titre: m.titre, page: pid ? 'index.html' : projet, projet: pid, cat, q: Date.now() };
+      L.push(f);
+      F3.ecrire(L);
+      if (pid) basculerProjet2(pid, 'f:' + f.code, f.nom);
+      return f;
+    };
+    const env = btnAcc('mmgros f3env', async () => {
+      const f = creer();
+      if (f) await envoyer3d2(m, f);
+    }, ico('envoi'), cree('span', 'mmtx', 'Envoyer à mon Claude'));
+    env.id = 'f3envoyer';
+    const fic = btnAcc('f3fiche', () => {
+      const f = creer();
+      if (!f) return;
+      rafraichir2();
+      suivi3d2(m, F3.pourDessin(m.id));
+      toast('Fiche prête : elle t’attend aussi dans la page 3D.');
+    }, cree('span', '', 'Juste préparer la fiche'));
+    fic.id = 'f3fiche';
+    c.append(env, fic);
+    texteM(c, 'Ton Claude reçoit le dessin et un message tout prêt (il est aussi copié). Le code de la fiche relie le dessin au modèle : tu suis où il en est, ici et dans la page 3D.').className = 'mmgris';
+  });
+}
+// l'envoi en un geste : le partage du téléphone (l'image et le message) ; sans partage, l'image s'enregistre et le message est copié
+async function envoyer3d2(m, f) {
+  const blob = await image3d2(m);
+  if (!blob) {
+    toast('Ce dessin est vide : rien à envoyer.');
+    return;
+  }
+  const p = f.projet && projetsRG().find(x => x.id === f.projet);
+  const r = await F3.partager(blob, f, F3.message(f, blob.type, p ? p.nom : ''));
+  if (r === 'annule') {
+    rafraichir2();
+    suivi3d2(m, F3.pourDessin(m.id));
+    return;
+  }
+  const L = F3.lire(),
+    g = L.find(x => x.code === f.code);
+  if (g) {
+    g.env = Date.now();
+    F3.ecrire(L);
+  }
+  rafraichir2();
+  suivi3d2(m, F3.pourDessin(m.id));
+  toast(r === 'partage' ? 'Envoyé. Le message est aussi copié.' : 'Image enregistrée, message copié : colle-les dans ta conversation avec ton Claude.', 4200);
+}
+// le suivi : les trois étapes, puis ce qu'on peut faire
+function suivi3d2(m, e3) {
+  if (!e3) return faire3d2(m.id);
+  const f = e3.f;
+  if (e3.etat !== 'faite') image3d2(m);
+  feuilleM(e3.etat === 'faite' ? 'La 3D de « ' + m.titre + ' »' : 'Fiche ' + f.code, c => {
+    c.classList.add('mmfaire3d');
+    vig3d2(c, m, f.nom + ' · ' + (f.cat || 'Créatures'));
+    c.appendChild(F3.suivi(e3.etat, f, quandModif));
+    if (e3.etat === 'faite') {
+      const v = boutonIc('cube', 'Voir en 3D', false, () => {
+        noterPage2();
+        F3.voirEn3D(e3.fait);
+      }, 'oui');
+      v.id = 'f3voir3d';
+      c.appendChild(v);
+    } else {
+      const env = boutonIc('envoi', e3.etat === 'envoyee' ? 'Renvoyer à mon Claude' : 'Envoyer à mon Claude', false, () => envoyer3d2(m, f), 'oui');
+      env.id = 'f3envoyer';
+      c.appendChild(env);
+      const t = cree('p', 'mmgris');
+      t.append('Le code de la fiche : ', cree('b', '', f.code), '. Elle t’attend aussi dans la page 3D (« ⋯ › Supprimer la fiche » s’y trouve).');
+      c.appendChild(t);
     }
     c.appendChild(bouton('Fermer', false, fermerM));
   });
@@ -2253,6 +2428,15 @@ function demarrer2() {
   $('#v3ouvrir').append(ico('crayon'), cree('span', '', 'Ouvrir'));
   $('#v3ouvrir').title = 'Ouvrir dans l’éditeur';
   $('#v3ouvrir').addEventListener('click', () => P2.cur && ouvrirDessin2(P2.cur));
+  // étape 11 : « Voir en 3D » (le modèle fait d'après ce dessin, dans la page 3D de son île)
+  $('#v3voir3d').append(ico('cube'), cree('span', '', 'Voir en 3D'));
+  $('#v3voir3d').addEventListener('click', () => {
+    const e3 = P2.cur && F3.pourDessin(P2.cur);
+    if (e3 && e3.etat === 'faite') {
+      noterPage2();
+      F3.voirEn3D(e3.fait);
+    }
+  });
   $('#mmferme').replaceChildren(ico('fermer'));
   $('#mmferme').addEventListener('click', fermerM);
   $('#mmfond').addEventListener('click', fermerM);

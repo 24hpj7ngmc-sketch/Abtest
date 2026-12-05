@@ -3,6 +3,31 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-05 — Étape 11 : du dessin à la 3D (le Claude de Frédéric)
+- **Pour le dessinateur** : dans la 2D, le ⋯ d'un dessin a maintenant **« Faire en 3D… »**.
+  - Il prépare une fiche pour ton Claude : le nom, la catégorie de la 3D, l'île ou le projet.
+  - **« Envoyer à mon Claude »** ouvre le partage du téléphone. Le dessin part avec un message tout prêt : le code de la fiche, où ranger l'image, les lignes à mettre dans le modèle. Partage-le dans ta conversation avec ton Claude. Le message est aussi copié, au cas où l'appli ne garderait que l'image.
+  - Ensuite, tu suis où en est la 3D. Sur la ligne du dessin : Fiche prête, puis Envoyé à ton Claude, puis 3D prête. Sur la fiche : les trois étapes.
+  - Quand le modèle arrive, la vitrine du dessin a **« Voir en 3D »**, et le ⋯ du modèle (dans l'éditeur 3D) a **« Voir le dessin »**.
+  - Côté 3D, « Nouveau modèle › Importer un dessin 2D » fait la même fiche, et sa fiche s'envoie de la même façon.
+- **Pour ton Claude** : le message à suivre est décrit dans LISEZMOI § 2, point 8 (l'image à ranger, puis `fiche`, `origine.dessin` et `categorie`).
+- Demandé par Frédéric (croquis du 05/12, validés).
+- **Code** :
+  - `src/js/12-fiche3d.js` (nouveau, `F3`) : le code de la fiche, le message, l'envoi (partage, sinon l'image enregistrée et le message copié), le suivi en trois étapes, les fiches faites (localStorage `atelier.fichesfaites`), « Voir en 3D ». `fabriquer.py` le recopie aussi au début de Planche, comme `12-icones.js` ;
+  - `12-nouveau.js` :
+    - une fiche faite est notée avant de quitter la liste ;
+    - la ligne d'une fiche dit « Envoyée à ton Claude · il y a… » ;
+    - la fiche affiche le suivi ;
+    - « Envoyer à mon Claude » se fait en un geste ; les étapes d'avant restent pour un téléphone sans partage ;
+    - `ligneVoirDessin` ;
+  - `12-plus.js` : « Voir le dessin » sous le parcours du modèle. C'est le dessin de Planche de sa fiche ; sinon le croquis qu'il nomme, qui ouvre Comparer ;
+  - Planche (`04-page2d.js`) : « Faire en 3D… » / « Sa 3D… », `faire3d2`, `envoyer3d2`, `suivi3d2`, l'état sur la ligne, `#v3voir3d` (`page.html`) ;
+  - `src/style.css` : le bloc « étape 11 » (recopié dans Planche).
+- Vérifié :
+  - un essai de bout en bout, fait à part (Planche, puis la fiche, puis le partage simulé, puis la page 3D, puis le modèle qui arrive, puis « Voir le dessin », puis « 3D prête » et « Voir en 3D ») : 12 OK, 0 raté ;
+  - `SEUL=planche,outils,volet` : 497 OK, 0 raté (environ 10 min).
+- **Pas vérifié** : le vrai partage d'un téléphone (Android, iPhone), c'est-à-dire si l'appli Claude reçoit l'image *et* le texte. Rien n'a été vu sur un vrai téléphone.
+
 ## 2026-12-05 — Étape 10 : la même finition partout (le Claude de Frédéric)
 - **Pour le dessinateur** : Retoucher, Comparer, Scène et l'éditeur de dessin ont maintenant le même look que les pages 3D et 2D. **Aucun outil ne change**, seulement leur apparence :
   - en haut, « ‹ Terminé » en bleu (à la place du « ✓ Fini » jaune), puis le nom ;

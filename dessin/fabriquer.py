@@ -462,6 +462,8 @@ def planche():
     js = '\n'.join(lire(f).rstrip('\n') for f in sorted(glob.glob(os.path.join(src, 'js', '*.js'))))
     # étape 9 : les icônes de l'Atelier (ICO, ico()), pour la page 2D ; elles ne heurtent pas celles de Planche (IC, icon())
     js = lire(os.path.join(ICI, 'src', 'js', '12-icones.js')).rstrip('\n') + '\n' + js
+    # étape 11 : les fiches « du dessin à la 3D » (F3), partagées avec l'Atelier (src/js/12-fiche3d.js)
+    js = lire(os.path.join(ICI, 'src', 'js', '12-fiche3d.js')).rstrip('\n') + '\n' + js
     # étape 9 : les dessins arrivés dans dessin/images/ (un dessin envoyé par Planche y est : « Envoyé »)
     assert js.count('/*@IMAGES@*/') == 1
     js = js.replace('/*@IMAGES@*/', json.dumps(images(), ensure_ascii=False))

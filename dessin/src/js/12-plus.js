@@ -83,6 +83,13 @@ function majPlus() {
   c.appendChild(rap);
   // d'où vient ce modèle : son parcours (12-origine.js)
   c.appendChild(blocParcours(parcoursModele(it), 'mmparcours'));
+  // étape 11 : le dessin d'où il vient (12-nouveau.js)
+  const vd = ligneVoirDessin(it);
+  if (vd) {
+    const g = cree('div', 'agroupe f3groupe');
+    g.appendChild(vd);
+    c.appendChild(g);
+  }
   // les outils
   bloc('Outils');
   const re = ligneAcc({

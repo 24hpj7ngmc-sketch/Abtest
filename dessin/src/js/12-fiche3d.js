@@ -1,0 +1,178 @@
+// « Du dessin à la 3D » (étape 11 de l'Atelier pro, 05/12, croquis validés par Frédéric et son pote) : ce que l'Atelier (12-nouveau.js) et
+// Planche (src/planche/js/04-page2d.js) partagent pour les fiches en attente de la 3D. fabriquer.py recopie ce fichier au début de
+// Planche, comme 12-icones.js : rien ici ne dépend de l'un ou de l'autre (seulement le navigateur), et tout est rangé dans F3.
+// - Les fiches en attente : localStorage « atelier.fiches » (une liste : { code, nom, de: 'photo' | 'dessin', d: l'id du dessin de Planche,
+//   page, projet, cat, q, env: quand elle est partie vers son Claude }) ; Planche en crée (« Faire en 3D… ») et l'Atelier aussi
+//   (« Nouveau modèle »). Les fiches faites (leur modèle est arrivé) : localStorage « atelier.fichesfaites » ({ code, nom, de, d, fait:
+//   'page|id' du modèle, q }), pour relier le dessin et son modèle (« 3D prête », « Voir en 3D », « Voir le dessin »).
+// - L'envoi en un geste : le partage du téléphone, avec l'image et un message tout prêt pour son Claude (le code de la fiche et ce qu'il doit
+//   faire : LISEZMOI § 2, point 8) ; le message est aussi copié (une appli peut ne garder que l'image) ; sans partage : l'image est
+//   enregistrée et le message copié.
+const F3 = (() => {
+  const CLE = 'atelier.fiches',
+    FAITES = 'atelier.fichesfaites';
+  const liste = k => {
+    try {
+      const l = JSON.parse(localStorage.getItem(k) || '[]');
+      return Array.isArray(l) ? l.filter(f => f && typeof f.code === 'string') : [];
+    } catch (_) {
+      return [];
+    }
+  };
+  const ecrire = (k, L) => {
+    try {
+      localStorage.setItem(k, JSON.stringify(L));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+  // un code facile à dicter (sans 0/O ni 1/I/L), jamais déjà pris
+  function code(L) {
+    const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
+      pris = new Set((L || liste(CLE)).concat(liste(FAITES)).map(f => f.code));
+    let c;
+    do {
+      c = 'F';
+      for (let i = 0; i < 5; i++) c += A[Math.floor(Math.random() * A.length)];
+    } while (pris.has(c));
+    return c;
+  }
+  // une fiche faite : gardée (200 au plus), pour relier le dessin et son modèle
+  function noterFaite(f, ref) {
+    const L = liste(FAITES).filter(x => x.code !== f.code);
+    L.unshift({ code: f.code, nom: f.nom, de: f.de, d: f.d || '', fait: ref, q: Date.now() });
+    ecrire(FAITES, L.slice(0, 200));
+  }
+  // où en est la 3D d'un dessin de Planche : la fiche faite ({ etat: 'faite', fait }), sinon celle en attente ('envoyee' ou 'prete'), sinon null
+  function pourDessin(id) {
+    if (!id) return null;
+    const ff = liste(FAITES).find(f => f.d === id);
+    if (ff) return { etat: 'faite', f: ff, fait: ff.fait };
+    const f = liste(CLE).find(x => x.de === 'dessin' && x.d === id);
+    return f ? { etat: f.env ? 'envoyee' : 'prete', f } : null;
+  }
+  // la fiche faite d'un modèle ('page|id'), s'il vient d'une fiche
+  const pourModele = ref => liste(FAITES).find(f => f.fait === ref) || null;
+  const ETATS = {
+    prete: ['Fiche prête', '#9aa1ad'],
+    envoyee: ['Envoyé à ton Claude', '#8fa5ff'],
+    faite: ['3D prête', '#3ecf8e']
+  };
+  // le nom de l'image et son chemin dans dessin/images/ (le dossier d'après la catégorie)
+  const slug = s =>
+    String(s || '')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40);
+  const dossier = cat => (/h[eé]ros/i.test(cat || '') ? 'heros' : /b[aâ]timent/i.test(cat || '') ? 'batiments' : /carte/i.test(cat || '') ? 'cartes' : 'divers');
+  const nomImage = (f, type) => 'fiche-' + f.code + '-' + (slug(f.nom) || 'modele') + (/jpe?g/.test(type || '') ? '.jpg' : '.png');
+  const chemin = (f, type) => dossier(f.cat) + '/' + nomImage(f, type);
+  const ILES = { 'index.html': 'Île céleste', 'toit.html': 'Dernier Toit', 'ile.html': 'L’Île des Cinq' };
+  // le message pour son Claude
+  function message(f, type, projet) {
+    const ch = chemin(f, type),
+      cat = f.cat || 'Créatures';
+    return [
+      'Fiche ' + f.code + ' : fais ce dessin en 3D.',
+      'Nom : ' + f.nom + ' · catégorie ' + cat + ' · ' + (ILES[f.page] || ILES['index.html']) + (projet ? ' · projet ' + projet : '') + '.',
+      '1. Range l’image jointe dans dessin/images/' + ch + '.',
+      '2. Fabrique le modèle (une proposition de dessin/modeles/, LISEZMOI § 3 bis), avec ces lignes (LISEZMOI § 2, points 6 à 8) :',
+      "   fiche = '" + f.code + "' ; origine = { de: '" + (f.de === 'photo' ? 'main' : 'app') + "', dessin: '" + ch + "' } ; categorie = '" + cat + "'.",
+      '3. Publie : le modèle prend la place de la fiche tout seul dans mon Atelier.'
+    ].join('\n');
+  }
+  async function copier(t) {
+    try {
+      await navigator.clipboard.writeText(t);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+  // l'envoi : 'partage' (le partage du téléphone a servi), 'enregistre' (pas de partage : l'image téléchargée), 'annule'
+  async function partager(blob, f, texte) {
+    const fichier = new File([blob], nomImage(f, blob.type), { type: blob.type || 'image/png' });
+    await copier(texte);
+    try {
+      if (navigator.canShare && navigator.share) {
+        const d = { files: [fichier], text: texte, title: 'Fiche ' + f.code };
+        if (navigator.canShare(d)) {
+          await navigator.share(d);
+          return 'partage';
+        }
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return 'annule';
+    }
+    const a = document.createElement('a'),
+      u = URL.createObjectURL(blob);
+    a.href = u;
+    a.download = fichier.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+    return 'enregistre';
+  }
+  // le suivi en trois étapes (la fiche des deux côtés) : un bloc <div class="f3suivi">
+  function suivi(etat, f, quand) {
+    const d = document.createElement('div');
+    d.className = 'f3suivi';
+    const q = t => (t && quand ? quand(t) : '');
+    const L = [
+      ['Fiche prête', q(f && f.q)],
+      ['Envoyée à ton Claude', f && f.env ? q(f.env) + ' · il fabrique le modèle' : 'pas encore'],
+      ['Modèle 3D prêt', etat === 'faite' ? q(f && f.q) : 'il apparaît tout seul, à la place de la fiche']
+    ];
+    const n = etat === 'faite' ? 3 : etat === 'envoyee' ? 2 : 1;
+    L.forEach(([t, s], i) => {
+      const e = document.createElement('div');
+      e.className = 'f3et' + (i < n ? ' fait' : i === n ? ' en' : '');
+      const r = document.createElement('span');
+      r.className = 'f3rond';
+      if (i < n) r.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      const tx = document.createElement('span');
+      tx.className = 'f3tx';
+      const b = document.createElement('b');
+      b.textContent = t;
+      const p = document.createElement('span');
+      p.textContent = s;
+      tx.append(b, p);
+      e.append(r, tx);
+      d.appendChild(e);
+    });
+    return d;
+  }
+  // « Voir en 3D » : le modèle dans la page 3D de son île ('page|id')
+  function voirEn3D(ref) {
+    const i = String(ref || '').indexOf('|');
+    if (i < 0) return;
+    try {
+      sessionStorage.setItem('atelier.ouvrir', 'p3');
+      sessionStorage.setItem('atelier.accueil', 'vu');
+    } catch (_) {}
+    location.href = ref.slice(0, i) + '#m=' + encodeURIComponent(ref.slice(i + 1));
+  }
+  return {
+    lire: () => liste(CLE),
+    ecrire: L => ecrire(CLE, L),
+    faites: () => liste(FAITES),
+    code,
+    noterFaite,
+    pourDessin,
+    pourModele,
+    ETATS,
+    nomImage,
+    chemin,
+    message,
+    copier,
+    partager,
+    suivi,
+    voirEn3D,
+    ILES
+  };
+})();

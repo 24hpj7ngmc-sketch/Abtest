@@ -79,13 +79,7 @@ function sauverFiches() {
 }
 // un code facile à dicter (sans 0/O ni 1/I/L)
 function codeFiche() {
-  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  let c;
-  do {
-    c = 'F';
-    for (let i = 0; i < 5; i++) c += A[Math.floor(Math.random() * A.length)];
-  } while (FICHES.some(f => f.code === c));
-  return c;
+  return F3.code(FICHES);
 }
 // les fiches que son Claude a faites en 3D : un modèle (de cette île, ou d'un lot chargé) porte leur code dans son champ « fiche »
 function fichesFaites() {
@@ -105,6 +99,7 @@ function remplacerFichesFaites() {
   for (let i = FICHES.length - 1; i >= 0; i--) {
     const r = faites.get(FICHES[i].code);
     if (!r) continue;
+    F3.noterFaite(FICHES[i], r);
     const fr = 'f:' + FICHES[i].code;
     for (const p of RG.projets) {
       const j = p.m.indexOf(fr);
@@ -152,7 +147,11 @@ function ligneFiche(e) {
   const tx = cree('span', 'atx');
   const nm = cree('span', 'anm');
   nm.appendChild(cree('b', '', f.nom));
-  tx.append(nm, cree('span', 'ameta', 'En attente de la 3D'));
+  // étape 11 : une fiche envoyée à son Claude le dit (en bleu), avec quand
+  const mt = cree('span', 'ameta');
+  if (f.env) mt.append(cree('span', 'f3bleu', 'Envoyée à ton Claude'), ' · ' + quandModif(f.env));
+  else mt.textContent = 'En attente de la 3D';
+  tx.append(nm, mt);
   const c = cree('span', 'acor');
   c.appendChild(marqueOrigine(f.de === 'photo' ? 'main' : 'app', true));
   const st = cree('span', 'acst');
@@ -271,12 +270,15 @@ function ouvrirFiche(f) {
       c.appendChild(w);
     }
     texteM(c, 'En attente de la 3D · ' + (f.de === 'photo' ? 'une photo' : 'un dessin de Planche')).className = 'mmgris';
+    // étape 11 : où elle en est (Fiche prête → Envoyée à ton Claude → Modèle 3D prêt) ; l'image est préparée pour l'envoi en un geste
+    c.appendChild(F3.suivi(f.env ? 'envoyee' : 'prete', f, quandModif));
+    imageFiche(f).then(b => b && IMG_FICHES.set(f.code, b), () => {});
     const b1 = boutonIc(f.de === 'photo' ? 'crayon' : 'image', f.de === 'photo' ? 'Dessiner par-dessus en 2D' : 'Rouvrir le dessin dans Planche', false, () =>
       rouvrirFiche(f)
     );
     b1.id = 'mmfrouvrir';
     c.appendChild(b1);
-    const b2 = boutonIc('envoi', 'Envoyer à ton Claude', false, () => envoyerFiche(f));
+    const b2 = boutonIc('envoi', f.env ? 'Renvoyer à mon Claude' : 'Envoyer à mon Claude', false, () => envoyerFiche(f), 'oui');
     b2.id = 'mmfenvoyer';
     c.appendChild(b2);
     c.appendChild(codeFicheBloc(f));
@@ -320,10 +322,36 @@ function messageFiche(t) {
   const p = $('#mmcorps .mmerreur') || $('#mmcorps').appendChild(cree('p', 'mmerreur'));
   p.textContent = t;
 }
-// « Envoyer à ton Claude » : 1. l'image (enregistrer ou partager ; son nom porte le code), 2. la page d'envoi
-function envoyerFiche(f) {
+// étape 11 : « Envoyer à mon Claude » en un geste : le partage du téléphone, avec l'image et un message tout prêt (12-fiche3d.js) ; sans
+// partage, l'image est enregistrée et le message copié, puis les étapes d'avant (la page d'envoi)
+const IMG_FICHES = new Map();
+async function envoyerFiche(f) {
+  let blob = IMG_FICHES.get(f.code) || null;
+  if (!blob)
+    try {
+      blob = await imageFiche(f);
+    } catch (_) {}
+  if (!blob) return messageFiche('L’image n’est pas sur ce téléphone.');
+  const p = f.projet && projetDe(f.projet);
+  const r = await F3.partager(blob, f, F3.message(f, blob.type, p ? p.nom : ''));
+  if (r === 'annule') return;
+  f.env = Date.now();
+  sauverFiches();
+  rafraichir3();
+  rafraichirAcc();
+  if (r === 'partage') {
+    ouvrirFiche(f);
+    messageFiche('Envoyé. Le message est aussi copié, au cas où ton Claude ne le verrait pas.');
+  } else envoyerFicheEtapes(f, true);
+}
+// « Envoyer à ton Claude » d'avant (sans partage) : 1. l'image (enregistrer ou partager ; son nom porte le code), 2. la page d'envoi
+function envoyerFicheEtapes(f, deja) {
   feuilleM('Envoyer à ton Claude', c => {
-    texteM(c, '1. Enregistre l’image (son nom porte le code ' + f.code + '). 2. Ouvre la page d’envoi et dépose-la. 3. Dis à ton Claude le code de la fiche.').className = 'mmgris';
+    texteM(
+      c,
+      (deja ? 'L’image est enregistrée et le message pour ton Claude est copié : colle-les dans ta conversation avec lui. Ou bien : ' : '') +
+        '1. Enregistre l’image (son nom porte le code ' + f.code + '). 2. Ouvre la page d’envoi et dépose-la. 3. Dis à ton Claude le code de la fiche.'
+    ).className = 'mmgris';
     const b = boutonIc('telecharger', 'Enregistrer ou partager l’image', false, async () => {
       let blob = null;
       try {
@@ -366,6 +394,42 @@ function supprimerFiche(f) {
     oui.id = 'mmsupprimer';
     c.appendChild(oui);
     c.appendChild(bouton('Annuler', false, () => ouvrirFiche(f)));
+  });
+}
+
+// étape 11 : « Voir le dessin » dans le ⋯ du modèle (12-plus.js), sous son parcours : le dessin de Planche d'où vient sa fiche (rouvert dans
+// Planche) ; sinon le croquis que le modèle nomme (origine.dessin, .dessins : Comparer le montre en AVANT) ; sinon rien
+function ligneVoirDessin(it) {
+  if (!it) return null;
+  const page = it.lot ? it.page : PAGE,
+    ff = F3.pourModele(page + '|' + it.id);
+  if (ff && ff.de === 'dessin' && ff.d) {
+    chargerPlanche();
+    const d = dessinPlanche(ff.d);
+    return ligneAcc({
+      titre: 'Voir le dessin',
+      sous: (d ? d.titre : ff.nom) + ' · fiche ' + ff.code,
+      tuile: imgPlanche(d),
+      id: 'pvoirdessin',
+      cls: 'f3voir',
+      fn: () => {
+        noterEcran();
+        versPlanche('&d=' + encodeURIComponent(ff.d));
+      }
+    });
+  }
+  const L = croquisNommes(fonctionAv(page, cleModele(it)));
+  if (!L.length) return null;
+  return ligneAcc({
+    titre: 'Voir le dessin',
+    sous: nomCroquis(L[0]) + ' · AVANT dans Comparer',
+    img: L[0],
+    id: 'pvoirdessin',
+    cls: 'f3voir',
+    fn: () => {
+      fermerPlus();
+      entrerComparer();
+    }
   });
 }
 
