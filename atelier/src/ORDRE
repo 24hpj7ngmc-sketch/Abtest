@@ -24,6 +24,7 @@ lobby/deblocage.js
 interface/modes.js
 @gfx
 sons/sound.js
+sons/musique.js
 affichage/scene.js
 affichage/modeles.js
 interface/commandes.js
@@ -57,6 +58,7 @@ lobby/carte.js
 lobby/fiches.js
 lobby/batiments.js
 lobby/batpanneau.js
+lobby/metiers.js
 lobby/pastilles.js
 lobby/gains.js
 lobby/mini-jeu.js
@@ -69,6 +71,7 @@ lobby/ile.js
 lobby/paysage.js
 lobby/paysage-chemins.js
 lobby/habitants.js
+lobby/paroles.js
 lobby/paysage-vie.js
 interface/guide.js
 interface/boucle.js

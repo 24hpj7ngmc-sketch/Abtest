@@ -84,7 +84,10 @@ const IleDesCinq = (() => {
       const r = rappels.retour;
       fermer();
       if (r) r();
-    } else if ((m.ile === 'pret' || m.ile === 'fin' || m.ile === 'reglages' || m.ile === 'arme') && rappels[m.ile])
+    } else if (
+      (m.ile === 'pret' || m.ile === 'fin' || m.ile === 'reglages' || m.ile === 'arme' || m.ile === 'musique') &&
+      rappels[m.ile]
+    )
       rappels[m.ile](m);
   }
   // téléphone tourné : l'encoche change de côté, on la renvoie au jeu
@@ -144,8 +147,9 @@ const IleDesCinq = (() => {
       'armes',
       'neutre',
       'elArmes',
-      'arsenal'
-    ], // 'elements' : opts.elements, et les six branches « Élément des balles » dans bonus.mods ; 'voie' : opts.voie et ses cases spA1…spB2 ; 'ouverts', 'maitrise' : V3.0 (Hall des éléments) ; 'armes' : V3.1 (armes possédées) ; 'arsenal' : V3.17 (les armes du portail)
+      'arsenal',
+      'musique'
+    ], // 'musique' : île vivante (le jeu dit « combat » ou non au lobby, qui joue la musique ; reglages.mus = le réglage « Musique ») ; 'elements' : opts.elements, et les six branches « Élément des balles » dans bonus.mods ; 'voie' : opts.voie et ses cases spA1…spB2 ; 'ouverts', 'maitrise' : V3.0 (Hall des éléments) ; 'armes' : V3.1 (armes possédées) ; 'arsenal' : V3.17 (les armes du portail)
     tables: TABLES,
     ouvrir,
     fermer,

@@ -62,6 +62,17 @@ function drawOpt(force) {
               persist();
             }
           ],
+          // (île vivante) la ligne n'existe que dans le lobby (c'est lui qui joue la musique)
+          musique:
+            parent !== window
+              ? [
+                  () => save.mus !== false,
+                  v => {
+                    save.mus = v;
+                    persist();
+                  }
+                ]
+              : null,
           sautAuto: [
             () => save.aj,
             v => {

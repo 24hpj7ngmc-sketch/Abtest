@@ -83,10 +83,10 @@ const path = require('path');
   );
   r = await etat();
   ok(
-    'Paramètres : « ‹ Retour », Son, Saut auto, Caméra, Pastilles, Y aller (absence) ; le numéro de version reste en haut à droite',
+    'Paramètres : « ‹ Retour », Son, Musique (île vivante), Saut auto, Caméra, Pastilles, Y aller (absence) ; le numéro de version reste en haut à droite',
     r.vue === 'param' &&
       r.titre === 'Paramètres' &&
-      r.a.join() === 'snd,aj,cam,past,ya' &&
+      r.a.join() === 'snd,mus,aj,cam,past,ya' &&
       r.coin &&
       /‹ Retour/.test(r.txt),
     r

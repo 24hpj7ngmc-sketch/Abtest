@@ -235,7 +235,11 @@ try {
       // coffre : la série du coffre du jour du Sanctuaire (jour de la série, date du dernier coffre ouvert), lue prudemment par lobby/sanctuaire.js
       abs: r.abs && typeof r.abs === 'object' && !Array.isArray(r.abs) ? r.abs : undefined,
       ya: r.ya === false ? false : undefined,
-      coffre: r.coffre && typeof r.coffre === 'object' && !Array.isArray(r.coffre) ? r.coffre : undefined
+      coffre: r.coffre && typeof r.coffre === 'object' && !Array.isArray(r.coffre) ? r.coffre : undefined,
+      // (île vivante) mus : le réglage « Musique : oui / non » de la page Paramètres de la carte (absent = oui), gardé pour tous les jeux comme le son ;
+      // met : les métiers des villageois (la répartition de la Mairie { r: { métier: nombre } }, p : 1 une fois la Mairie posée dans une île d'avant), lus prudemment par lobby/metiers.js
+      mus: r.mus === false ? false : undefined,
+      met: r.met && typeof r.met === 'object' && !Array.isArray(r.met) ? r.met : undefined
     };
 } catch (_) {}
 // chaque héros a sa propre progression ; une ancienne sauvegarde commune est recopiée sur les cinq pour les cases Tir et Corps

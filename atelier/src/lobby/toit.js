@@ -70,6 +70,7 @@ function toitGo(el) {
   TR = { el, w, r: rg, n: 0, gold: 0, sh: 0, loot: [], days: 0, best: 0, tues: 0, win: false, prime: 0, up: 0 };
   $('toitV').hidden = true;
   mjPause();
+  MUSIQUE.jouer('toit'); // (île vivante) le thème de Dernier Toit : tendu ; il monte pendant le jour de horde (message `musique` du jeu)
   DernierToit.ouvrir(
     Object.assign(
       {
@@ -93,6 +94,8 @@ function toitGo(el) {
         sautAuto: save.aj === true,
         // V16.1 : les autres réglages généraux (onglet Paramètres, les mêmes partout) : le son et la vitesse de la caméra
         son: save.snd !== false,
+        // (île vivante) le réglage « Musique » : c'est le lobby qui la joue, le jeu montre seulement la ligne et renvoie le choix
+        musique: save.mus !== false,
         camera: CARTEMENU.camera(save.cam),
         voie: voieOf(el) ? { id: voieOf(el), nom: VOIES[el][voieOf(el)].n } : null
       },
@@ -100,6 +103,8 @@ function toitGo(el) {
     ),
     {
       etat: toitEtat,
+      // (île vivante) le jour de horde : la musique monte ; entre deux jours, elle redescend
+      musique: m => MUSIQUE.combat(!!(m && m.combat === true)),
       pret: () => {
         toitSos(false);
         PORTAILMENU.chargementFin();

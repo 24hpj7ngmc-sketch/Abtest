@@ -81,9 +81,9 @@ const fs = require('fs');
   await tape('#mapOpt [data-onglet=param]');
   r = await etat();
   T(
-    'Paramètres : Son, Saut auto, Caméra et le numéro de version',
+    'Paramètres : Son, Musique (V8.1 : dans le cadre du lobby), Saut auto, Caméra et le numéro de version',
     r.vue === 'param' &&
-      r.a.join() === 'snd,aj,cam' &&
+      r.a.join() === 'snd,mus,aj,cam' &&
       r.ver &&
       /Son coupé/.test(r.txt) &&
       /Saut auto non/.test(r.txt) &&

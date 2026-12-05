@@ -39,10 +39,13 @@ const PONT = (() => {
     o = o || {};
     const pick = (a, b) => (o[a] !== undefined ? o[a] : o[b]);
     const son = pick('son', 'snd'),
+      mus = pick('musique', 'mus'),
       aj = pick('sautAuto', 'aj'),
       cam = nombre(pick('camera', 'cam'));
     return {
       son: son === undefined ? undefined : !!son,
+      // (île vivante) le réglage « Musique » : absent = undefined (le jeu garde sa valeur)
+      musique: mus === undefined ? undefined : !!mus,
       sautAuto: aj === undefined ? undefined : !!aj,
       camera: cam != null && cam > 0 ? cam : undefined
     };

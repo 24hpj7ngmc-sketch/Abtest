@@ -152,6 +152,7 @@ function lobbyEnter(from) {
     persist();
   }
   sanctInstall(); // (absence) le Sanctuaire, posé tout seul dans une île d'avant (une seule fois)
+  metInstall(); // (île vivante) la Mairie (et le Camp dès l'évolution 2), posés tout seuls dans une île d'avant (une seule fois)
   hvGrow();
   ilCheck();
   LB.on = true;

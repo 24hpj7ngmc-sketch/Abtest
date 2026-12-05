@@ -135,6 +135,35 @@ const CAT = {
     col: '#ffd25a',
     d: ''
   },
+  // (île vivante) la Mairie : on y répartit les villageois entre les métiers (lobby/metiers.js) ; là dès le début, gratuite, unique, déplaçable ; un poste de plus par bâtiment à chaque niveau
+  mairie: {
+    n: 'Mairie',
+    m: 'vil.mairie',
+    r: 4.7,
+    u: 1,
+    up: 1,
+    mx: 5,
+    fix: 1,
+    act: 'mairie',
+    ly: 9,
+    col: '#7fb2ff',
+    d: 'Villageois'
+  },
+  // (île vivante) le Camp : des troupes s'entraînent devant les mannequins (du décor pour l'instant ; plus tard, le raid) ; débloqué à l'évolution 2 ; plus de troupes à chaque niveau
+  camp: {
+    n: 'Camp',
+    m: 'vil.camp',
+    r: 5.1,
+    u: 1,
+    up: 1,
+    mx: 5,
+    fix: 1,
+    lv: 2,
+    act: 'camp',
+    ly: 6,
+    col: '#ff8a7a',
+    d: 'Troupes'
+  },
   fontaine: { n: 'Fontaine', lv: 2, m: 'vil.fontaine', r: 2.4, c: 60 },
   astre: { n: 'Astrolabe', lv: 4, m: 'lob.astre', r: 3.7, c: 120 },
   statue: { n: 'Statue', lv: 3, m: 'set.statue', r: 1, c: 40 },
@@ -1313,7 +1342,7 @@ function terrLocks() {
   }
 }
 // la salle d'armes est devenue l'Arsenal (V13.5), le Musée un grand musée (V13.6), la Maison un chez-soi, la Taverne une auberge, le Marchand une boutique, la Mine d'étoiles une galerie sous sa butte, plus grands qu'avant ; le Hall des éléments arrive (V14.0) : un décor resté dans leur emprise est rangé aussi, et son or rendu
-for (const t of ['armes', 'musee', 'maison', 'taverne', 'marchand', 'mine', 'elem', 'sanct']) {
+for (const t of ['armes', 'musee', 'maison', 'taverne', 'marchand', 'mine', 'elem', 'sanct', 'mairie', 'camp']) {
   const A = save.vil.find(B => B.t === t);
   if (A) {
     const R = CAT[t].r + 0.4,
@@ -1398,7 +1427,19 @@ function vilPlace(k, x, z, ry) {
 }
 // village d'exemple : un relief (colline à l'est, mare à l'ouest, butte au sud) et tous les bâtiments posés, pour voir ce que donne une île aménagée
 let lQuiet = false;
-const TPLOT = { maison: 0, armes: 1, taverne: 2, mine: 3, marchand: 4, musee: 5, elem: 7, sanct: 6 }; // parcelle réservée à chaque bâtiment du plan de départ (le Hall des éléments : la parcelle 7, sur l'anneau 2, celle de l'ancien Verger ; le Sanctuaire : la parcelle 6, à côté, sur le même anneau)
+const TPLOT = {
+  maison: 0,
+  armes: 1,
+  taverne: 2,
+  mine: 3,
+  marchand: 4,
+  musee: 5,
+  elem: 7,
+  sanct: 6,
+  mairie: 10,
+  camp: 11
+}; // parcelle réservée à chaque bâtiment du plan de départ (le Hall des éléments : la parcelle 7, sur l'anneau 2, celle de l'ancien Verger ; le Sanctuaire : la parcelle 6, à côté, sur le même anneau ;
+// île vivante : la Mairie et le Camp, parcelles 10 et 11, au sud de l'anneau 2 (les 8 et 9 restent libres pour le marteau)
 function vilDemo(keep) {
   for (const B of save.vil.slice()) vilDel(B); // les Maisons des membres du crew aussi : crewMaisonsRestore les remet à la fin
   TH.fill(0);
@@ -1413,7 +1454,7 @@ function vilDemo(keep) {
   lQuiet = true;
   P('hall', 0, 0, Math.PI);
   for (const k in TPLOT)
-    if (keep ? keep[k] : k !== 'mine' && k !== 'taverne') {
+    if (keep ? keep[k] : k !== 'mine' && k !== 'taverne' && k !== 'camp') {
       const p = PLOTS[TPLOT[k]];
       P(k, p.x, p.z, -p.a);
     }

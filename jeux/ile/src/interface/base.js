@@ -33,6 +33,7 @@ const save = (() => {
   const r = LOBBY.reglages && typeof LOBBY.reglages === 'object' ? LOBBY.reglages : {};
   return {
     snd: r.snd === false ? false : undefined,
+    mus: r.mus !== false, // (île vivante) le réglage « Musique » : le lobby joue la musique, le jeu montre la ligne et renvoie le choix
     aj: typeof LOBBY.sautAuto === 'boolean' ? LOBBY.sautAuto : typeof r.aj === 'boolean' ? r.aj : true, // V3.5 : saut auto activé par défaut (opts.sautAuto du lobby ; absent : oui)
     cam: CARTEMENU.camera(r.cam), // V3.12 : le réglage général « Caméra » (vitesse au doigt), gardé par le lobby
     devOpt: r.devOpt && typeof r.devOpt === 'object' ? r.devOpt : {},
@@ -57,6 +58,7 @@ const persist = () =>
   versLobby({
     ile: 'reglages',
     snd: save.snd,
+    mus: save.mus,
     aj: save.aj,
     cam: save.cam,
     devOpt: save.devOpt,

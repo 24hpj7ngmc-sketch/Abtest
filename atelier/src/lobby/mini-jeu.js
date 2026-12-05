@@ -55,6 +55,7 @@ function mjPause() {
 function mjReprise(portail, minuterie, sos) {
   SND.hold(false);
   SND.set(save.snd !== false);
+  MUSIQUE.jouer('ile'); // (île vivante) retour sur l'île : fondu vers la musique paisible
   clearTimeout(minuterie);
   sos(false);
   lobSpawn(portail);
@@ -62,11 +63,18 @@ function mjReprise(portail, minuterie, sos) {
   syncHeroes();
 }
 
-// ---- les réglages généraux changés en partie : le lobby les garde pour tous les jeux. Les deux formes reçues : { snd, aj, cam } (L'Île) et { son, sautAuto, camera } (Dernier Toit) ; seuls les booléens et les vitesses connues passent. Ne sauvegarde pas : à l'appelant.
+// ---- les réglages généraux changés en partie : le lobby les garde pour tous les jeux. Les deux formes reçues : { snd, mus, aj, cam } (L'Île) et { son, musique, sautAuto, camera } (Dernier Toit) ; seuls les booléens et les vitesses connues passent. Ne sauvegarde pas : à l'appelant.
 function mjRegl(m) {
   if (!m || typeof m !== 'object') return false;
   if (typeof m.snd === 'boolean') save.snd = m.snd;
   if (typeof m.son === 'boolean') save.snd = m.son;
+  // (île vivante) « Musique : oui / non » changé en partie (L'Île : mus ; Dernier Toit : musique) : la musique est jouée par le lobby, elle se coupe tout de suite
+  for (const k of ['mus', 'musique'])
+    if (typeof m[k] === 'boolean') {
+      if (m[k]) delete save.mus;
+      else save.mus = false;
+      MUSIQUE.set(m[k]);
+    }
   if (typeof m.aj === 'boolean') save.aj = m.aj;
   if (typeof m.sautAuto === 'boolean') save.aj = m.sautAuto;
   if (m.cam !== undefined) save.cam = CARTEMENU.camera(m.cam);

@@ -72,6 +72,8 @@ const DernierToit = (() => {
     else if (m.dt === 'dev' && rappels.dev) rappels.dev(m);
     // V7.0 : un réglage général changé dans l'onglet Paramètres de la carte : { son, sautAuto, camera }
     else if (m.dt === 'reglages' && rappels.reglages) rappels.reglages(m);
+    // (île vivante) le jour de horde commence ou finit : le lobby fait monter ou redescendre la musique
+    else if (m.dt === 'musique' && rappels.musique) rappels.musique(m);
     // V4.3 : l'état du joueur (multi), jeté s'il dépasse la taille permise (le jeu la respecte déjà)
     else if (m.dt === 'etat' && rappels.etat) {
       let n = Infinity;
@@ -186,7 +188,8 @@ const DernierToit = (() => {
       'elementsArmes',
       'arsenal',
       'reprise',
-      'paie'
+      'paie',
+      'musique' // (île vivante) opts.musique (le réglage) et le message « musique » (combat ou non)
     ],
     ouvrir,
     fermer,

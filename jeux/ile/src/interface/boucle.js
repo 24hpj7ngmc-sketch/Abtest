@@ -12,7 +12,8 @@ function resize() {
 }
 let last = performance.now(),
   bob = 0,
-  spk = 0;
+  spk = 0,
+  musCb = false; // (île vivante) le dernier « combat » dit au lobby pour la musique
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
@@ -458,6 +459,14 @@ function frame(now) {
       }
     }
     athEcran(now);
+    // (île vivante) la musique (jouée par le lobby) monte pendant une vague et redescend entre deux : on lui dit quand ça change
+    {
+      const cb = !!(running && sim.phase === 'wave' && !sim.over);
+      if (cb !== musCb) {
+        musCb = cb;
+        versLobby({ ile: 'musique', combat: cb });
+      }
+    }
     if (!running || !save.dev) $('devP').hidden = true;
     if (wavePhase !== sim.phase + sim.wave) {
       const was = wavePhase;
