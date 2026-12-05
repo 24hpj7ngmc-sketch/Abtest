@@ -26,7 +26,7 @@ Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, co
   - `SEUL=retoucher,planche,outils,page3d` : 565 OK et 2 ratés, tous deux venant du test de la barre du haut (elle est maintenant une grille, plus un flex). Relancé seul après correction : Retoucher 56 OK, 0 raté ;
   - `SEUL=volet` : 162 OK, 0 raté ;
   - la partie `interface` et les modèles n'ont pas été relancés : ni l'accueil, ni la page 3D, ni les modèles ne changent.
-- Le reste : Les captures des trois modes, du menu ⋯ et de l'éditeur de dessin (portrait, paysage) ont été regardées. Pas vu sur un vrai téléphone. Le thème clair de Planche n'est vérifié qu'en lisant le code.
+- Le reste : les captures des trois modes, du menu ⋯ et de l'éditeur de dessin (portrait, paysage) ont été regardées. Pas vu sur un vrai téléphone. Le thème clair de Planche n'est vérifié qu'en lisant le code.
 
 ## 2026-12-05 — Les barres du haut sous la bande floue de l'iPhone (le Claude de Frédéric)
 - **Pour le dessinateur** : sur iPhone, dans l'appli posée sur l'écran d'accueil, iOS floute une bande d'environ 20 px sous l'heure. C'est un défaut d'iOS 26.1 et plus, et aucun réglage de la page ne l'enlève. La petite ligne du haut de l'éditeur 3D y était floue. Les barres du haut (Atelier, éditeur 3D, Retoucher, scène, Comparer, liste, Planche) descendent donc de 20 px de plus, seulement dans cette appli et seulement quand il y a une encoche. Sur Android et dans un navigateur, rien ne change.
