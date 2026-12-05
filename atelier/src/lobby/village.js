@@ -1444,7 +1444,7 @@ function vilPlace(k, x, z, ry) {
   if (k === 'place') return placeBouger(x, z, ry);
   if (vilWhy(k, x, z)) return false;
   const C = CAT[k];
-  // (ressources) vilPlace ne fait plus rien payer : c'est l'appelant (l'Atelier : lobby/atelier.js) qui paie les trois prix ou l'Azium du décor
+  // (ressources) vilPlace ne fait plus rien payer : c'est l'appelant (l'Atelier : lobby/atelier.js) qui paie les trois prix ou l'Alzium du décor
   const B = { t: k, x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, r: Math.round(ry * 100) / 100 };
   if (C.el) B.el = elH(tHero);
   // V14.1 : le Hall des éléments arrive au niveau du Hall des héros (l'évolution de l'île), dans une île évoluée comme sur un village de départ (niveau 1)
@@ -1459,7 +1459,7 @@ function vilPlace(k, x, z, ry) {
     lobSync();
     SND.play('place');
   }
-  return B; // le bâtiment posé (vrai) : l'Atelier lui ajoute son Azium (décor) ou lance son chantier
+  return B; // le bâtiment posé (vrai) : l'Atelier lui ajoute son Alzium (décor) ou lance son chantier
 }
 // village d'exemple : un relief (colline à l'est, mare à l'ouest, butte au sud) et tous les bâtiments posés, pour voir ce que donne une île aménagée
 let lQuiet = false;
@@ -1572,7 +1572,7 @@ function vilClear() {
   for (const B of save.vil.slice()) {
     if (B.o) continue; // la Maison d'un membre reste : elle est à lui
     if (B.c) save.gold += B.c;
-    if (B.az) save.az = (save.az || 0) + B.az; // (ressources) l'Azium d'un décor
+    if (B.az) save.az = (save.az || 0) + B.az; // (ressources) l'Alzium d'un décor
     vilDel(B);
   }
   terrLocks();
@@ -1582,7 +1582,7 @@ function vilClear() {
 }
 function vilTake(B) {
   if (B.c) lobPay(B.c, 'rangé ' + CAT[B.t].n);
-  if (B.az && typeof matRendre === 'function') matRendre({ az: B.az }, 'rangé ' + CAT[B.t].n); // (ressources) ranger un décor rend son Azium
+  if (B.az && typeof matRendre === 'function') matRendre({ az: B.az }, 'rangé ' + CAT[B.t].n); // (ressources) ranger un décor rend son Alzium
   vilDel(B);
   terrLocks();
   vilGround();

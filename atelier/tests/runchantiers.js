@@ -268,7 +268,7 @@ const SHOT = !!process.env.SHOT;
     s.az = 5000;
     return { r, rien: av === s.gold };
   });
-  ok('Accélérer sans assez d’Azium : refusé, rien de pris', pas.r === false && pas.rien, pas);
+  ok('Accélérer sans assez d’Alzium : refusé, rien de pris', pas.r === false && pas.rien, pas);
   // ---- le temps passe : les chantiers de 10 min se terminent
   await avance(10 * 60000 + 2500);
   const fi = await G(() => {

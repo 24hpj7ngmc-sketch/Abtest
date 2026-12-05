@@ -5,21 +5,21 @@ Quatre chantiers en parallèle (dragons, carrières, atelier, chantiers) partent
 
 ## 1. Le socle (fait, ne pas réécrire)
 - `src/lobby/materiaux.js` :
-  - `MAT` (`or`, `az` = Azium, `mb` = Marbrufle : nom et couleur), `MATK = ['az', 'mb']`, `save.az`, `save.mb` (entiers ≥ 0 ; vieille sauvegarde : 0).
-  - **Barème `BAR`** (le seul endroit des chiffres) : `BAR.or/az/mb/min[l]` = prix et chrono (minutes) pour ATTEINDRE le niveau `l` (1 = bâtir) ; `BAR.atelier` (−5 % de chrono par niveau d'Atelier) ; `BAR.dragon` (Azium par couleur : `vert`, `bleu`, `violet`, `dore`) et `BAR.chance` ; `BAR.carr[l]` (Marbrufle par heure d'une Carrière de niveau l), `BAR.carrier` (+25 % par carrier), `BAR.carrCap` (plafond = 4 h) ; `BAR.acc` (prix de −10 min × niveau visé) ; `BAR.batisseurs(lvMairie)` (2, +1 par niveau de Mairie au-dessus du 1er).
+  - `MAT` (`or`, `az` = Alzium, `mb` = Marbrufle : nom et couleur), `MATK = ['az', 'mb']`, `save.az`, `save.mb` (entiers ≥ 0 ; vieille sauvegarde : 0).
+  - **Barème `BAR`** (le seul endroit des chiffres) : `BAR.or/az/mb/min[l]` = prix et chrono (minutes) pour ATTEINDRE le niveau `l` (1 = bâtir) ; `BAR.atelier` (−5 % de chrono par niveau d'Atelier) ; `BAR.dragon` (Alzium par couleur : `vert`, `bleu`, `violet`, `dore`) et `BAR.chance` ; `BAR.carr[l]` (Marbrufle par heure d'une Carrière de niveau l), `BAR.carrier` (+25 % par carrier), `BAR.carrCap` (plafond = 4 h) ; `BAR.acc` (prix de −10 min × niveau visé) ; `BAR.batisseurs(lvMairie)` (2, +1 par niveau de Mairie au-dessus du 1er).
   - `matPrixNiv(k, l)` → `{ or, az, mb }` (un décor : `{ az: C.c }`) ; `matChrono(k, l)` → ms (un décor : 0).
-  - `matStock(m)` (`'or' | 'az' | 'mb'` : l'île où l'on est ; crew d'au moins 2 membres = caisse + son stock) ; `matManque(p)`, `matPourquoi(p)` (« Il manque 48 Azium », vide = on peut), `matPeut(p)`.
+  - `matStock(m)` (`'or' | 'az' | 'mb'` : l'île où l'on est ; crew d'au moins 2 membres = caisse + son stock) ; `matManque(p)`, `matPourquoi(p)` (« Il manque 48 Alzium », vide = on peut), `matPeut(p)`.
   - `matPayer(p, quoi)` → `true` / `false` (rien pris s'il manque ; gratuit en mode dev) ; `matRendre(p, quoi)` ; **`matGagner({ az, mb }, de)`** (crédite la caisse d'une île de crew d'au moins 2, sinon soi ; puis `gainsVol({ de, az, mb })`) ; `matVerse()` (stock perso → caisse chez soi quand le crew passe à 2).
   - `matPrixHTML(p, { stock })` (les trois prix côte à côte, celui qui manque en rouge, classes `.mat-prix`, `.mat-p`, `.manque`) ; `matIcone(m)` ; `matSep(n)` (1 380).
   - `catReste(k)` : combien on peut encore en bâtir (unique : 0 / 1 ; Carrière : `CAT.carriere.nb()` = l'évolution, moins celles posées).
-  - L'encart de l'île montre « Azium » et « Marbrufle » avec leurs icônes (`lobby/ecran.js`).
+  - L'encart de l'île montre « Alzium » et « Marbrufle » avec leurs icônes (`lobby/ecran.js`).
 - `CAT.atelier` (`act: 'atelier'`, unique, `mx: 5`, `fix: 1`, `r: 6.2`) et `CAT.carriere` (`act: 'carriere'`, PAS unique, `nb()`, `mx: 5`, `fix: 1`, `r: 5.2`) dans `lobby/village.js` ; `TPLOT.atelier = 8`, `TPLOT.carriere = 9` ; `BPN.atelier`, `BPN.carriere` (noms du panneau) ; Carrière et Atelier ne retiennent pas l'évolution du Hall (`upEtat`).
 - **Crew** (`lobby/crew.js`) : `CREW.az`, `CREW.mb` = la caisse en matériaux ; `crewDonMat(m, n)` (cumul dans `iles/<code>/dmat/<uid> = { az, mb }`) ; `crewSpendMat(m, n, quoi)` (même file que l'or : champs facultatifs `az`, `mb` dans `iles/<code>/depenses/<id>` ; une version d'avant les ignore).
 - **Crochets déjà posés** (gardés par `typeof`) : `lobby/boucle.js` appelle `chanTick(dt, now)`, `carrTick(dt, now)`, `bebTick(dt, now)` à chaque image du lobby (après `pastTick`) ; `lobby/outils.js` (`lobAct`, Action sans outil) appelle `atelierAction(N)` pour `N.k === 'atelier' | 'maquette'` et `carriereAction(N)` pour `N.k === 'carriere'`.
 - **Fichiers vides déjà dans `src/ORDRE`** (juste après `lobby/pastilles.js`, donc après `batpanneau.js`, `metiers.js`, `combat.js`, `dragon.js`) : `lobby/chantiers.js`, `lobby/atelier.js`, `lobby/ciel.js`, `lobby/carrieres.js`, `lobby/bebes.js`. **Ne pas toucher `ORDRE`.**
 - **`__g()` des tests** : chaque chantier liste ses noms dans SON fichier `outils/g-<chantier>.txt` (un nom par ligne, ou `cle:()=>expr` ; `#` = commentaire), lu par `outils/mk3d.py`. **Ne pas toucher la grande ligne de `mk3d.py`.**
-- DEV : « +500 Azium et +500 Marbrufle » (`lobby/dev.js`, `data-a="mat"`).
-- Lexique : Azium, Marbrufle, Atelier des bâtisseurs, bâtisseur, carrier, chantier (`commun/LEXIQUE.md`).
+- DEV : « +500 Alzium et +500 Marbrufle » (`lobby/dev.js`, `data-a="mat"`).
+- Lexique : Alzium, Marbrufle, Atelier des bâtisseurs, bâtisseur, carrier, chantier (`commun/LEXIQUE.md`).
 
 ## 2. Les quatre chantiers et ce qu'ils se donnent
 ### Dragons (`lobby/bebes.js`, modèle allégé dans un nouveau `gfx/models/bebe.js` ajouté à la fin de `ORDER` de `build.py`)
@@ -32,7 +32,7 @@ Quatre chantiers en parallèle (dragons, carrières, atelier, chantiers) partent
 
 ### Atelier (`lobby/atelier.js`, `lobby/ciel.js`)
 - Donne : `atelierAction(N)`, `BATD.atelier` (Bâtiments ›, Décors ›, Chantiers ›, Améliorer), l'intérieur et les maquettes, **`cielPoser(k, o)`** (la vue du ciel : `o = { B (un bâtiment à déplacer), quand(x, z, ry), annule() }`), le Marteau qui ne fait plus que déplacer et ranger, l'île neuve (Hall, Carrière, Atelier, Mairie, Sanctuaire), `atelierInstall()` (posé une fois sur une île d'avant), les étapes du Guide.
-- Bâtir = carte → `cielPoser` → ✓ : `matPayer(matPrixNiv(k, 1), nom)` puis `vilPlace(k, x, z, ry)` (qui ne fait plus payer : c'est l'appelant) puis **`chanLancer(B, 1)`** (chantiers). Un décor : `matPayer({ az })`, posé tout de suite (ni chrono ni bâtisseur) ; ranger un décor rend son Azium (`B.az`), un vieux décor rend son or (`B.c`).
+- Bâtir = carte → `cielPoser` → ✓ : `matPayer(matPrixNiv(k, 1), nom)` puis `vilPlace(k, x, z, ry)` (qui ne fait plus payer : c'est l'appelant) puis **`chanLancer(B, 1)`** (chantiers). Un décor : `matPayer({ az })`, posé tout de suite (ni chrono ni bâtisseur) ; ranger un décor rend son Alzium (`B.az`), un vieux décor rend son or (`B.c`).
 - Utilise : `chanLancer`, `chanLibres()`, **`chanPage()`** (le corps de la page « Chantiers » : un élément DOM) et `chanEnCours(B)`.
 
 ### Chantiers (`lobby/chantiers.js`)

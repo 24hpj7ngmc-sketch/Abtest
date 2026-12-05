@@ -264,7 +264,7 @@ function lobAct(n) {
         return;
       }
       vilTake(B);
-      toast(CAT[B.t].n + ' : rangé' + (B.c ? ' · +' + B.c + ' or' : '') + (B.az ? ' · +' + B.az + ' Azium' : ''));
+      toast(CAT[B.t].n + ' : rangé' + (B.c ? ' · +' + B.c + ' or' : '') + (B.az ? ' · +' + B.az + ' Alzium' : ''));
     }
     return;
   }

@@ -21,7 +21,7 @@ const CREWMAX = 6,
     away: false,
     hSalon: false,
     md: {},
-    mm: {}, // (ressources) mes dons d'Azium et de Marbrufle par île : code → { az, mb } (iles/<code>/dmat/<uid>)
+    mm: {}, // (ressources) mes dons d'Alzium et de Marbrufle par île : code → { az, mb } (iles/<code>/dmat/<uid>)
     creating: false,
     boot: 0,
     wrote: [], // les derniers états de mon île que j'ai écrits (empreinte, heure) : un écho en retard n'est pas un changement d'un adjoint
@@ -131,7 +131,7 @@ function crewCalc() {
   for (const o of CR.fileQ) if (o.c === code) dep += o.m;
   CREW.dons = D;
   CREW.caisse = Math.max(0, Math.round(don - dep));
-  // (ressources) l'Azium et le Marbrufle de la caisse : Σ dmat − Σ dépenses (champs az, mb des mêmes dépenses ; une version d'avant les ignore)
+  // (ressources) l'Alzium et le Marbrufle de la caisse : Σ dmat − Σ dépenses (champs az, mb des mêmes dépenses ; une version d'avant les ignore)
   const dm = d.dmat && typeof d.dmat === 'object' ? Object.assign({}, d.dmat) : {};
   if (uid && CR.mm[code]) {
     const a = dm[uid] && typeof dm[uid] === 'object' ? dm[uid] : {};
@@ -156,14 +156,14 @@ function crewSpend(n, quoi) {
   crewCalc();
   crewPlan();
 }
-// (ressources) une dépense (n > 0) ou un remboursement (n < 0) d'Azium (m = 'az') ou de Marbrufle ('mb') : la même file que l'or
+// (ressources) une dépense (n > 0) ou un remboursement (n < 0) d'Alzium (m = 'az') ou de Marbrufle ('mb') : la même file que l'or
 function crewSpendMat(m, n, quoi) {
   if (!crewIci() || !n || !['az', 'mb'].includes(m)) return;
   CR.pend.push({ m: 0, [m]: n, quoi: quoi || '', c: CREW.code });
   crewCalc();
   crewPlan();
 }
-// (ressources) mon don d'Azium ou de Marbrufle à la caisse de l'île où je suis (cumulé : iles/<code>/dmat/<uid> = { az, mb })
+// (ressources) mon don d'Alzium ou de Marbrufle à la caisse de l'île où je suis (cumulé : iles/<code>/dmat/<uid> = { az, mb })
 function crewDonMat(m, n) {
   const nu = NU();
   if (!crewIci() || !nu || !(n > 0) || !['az', 'mb'].includes(m)) return;
@@ -203,7 +203,7 @@ function crewPaie(n, quoi) {
   }
   crewSpend(c, quoi);
 }
-// (ressources) mes dons d'Azium et de Marbrufle relus du serveur (jamais en baisse)
+// (ressources) mes dons d'Alzium et de Marbrufle relus du serveur (jamais en baisse)
 function crewMmLire(code, v, uid) {
   const a = v && v.dmat && v.dmat[uid];
   if (!a || typeof a !== 'object') return;

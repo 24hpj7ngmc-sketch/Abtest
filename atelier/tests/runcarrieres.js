@@ -183,7 +183,7 @@ const path = require('path');
     s.dev = false;
     s.gold = 5000;
     const prix = g.matPrixNiv('carriere', 2),
-      pq = g.matPourquoi(prix); // 400 or ? non : 150 or, 60 Azium, 150 Marbrufle (l'Azium manque)
+      pq = g.matPourquoi(prix); // 400 or ? non : 150 or, 60 Alzium, 150 Marbrufle (l'Alzium manque)
     s.az = 100;
     const pq2 = g.matPourquoi(prix),
       mb0 = s.mb,
@@ -191,8 +191,8 @@ const path = require('path');
     return { prix, pq, pq2, pay, mb: mb0 - s.mb, az: s.az };
   });
   ok(
-    "le vrai paiement : il manque l'Azium, puis ça passe et le Marbrufle est pris",
-    /Azium/.test(r5.pq) && r5.pq2 === '' && r5.pay && r5.mb === r5.prix.mb,
+    "le vrai paiement : il manque l'Alzium, puis ça passe et le Marbrufle est pris",
+    /Alzium/.test(r5.pq) && r5.pq2 === '' && r5.pay && r5.mb === r5.prix.mb,
     r5
   );
   // ---- les carriers de la Mairie : +25 % chacun, sur la plate-forme

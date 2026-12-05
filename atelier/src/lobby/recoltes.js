@@ -181,7 +181,7 @@ function upEtat(B) {
         : l >= upHall()
           ? { ok: false, texte: "Fais d'abord évoluer le Hall des héros (niveau " + (l + 1) + ')' }
           : { ok: true, texte: 'Le Hall est au niveau ' + upHall() },
-    // (ressources) les trois prix (or, Azium, Marbrufle), le chrono et un bâtisseur libre ; la Maison d'un membre (B.o) n'a ni chantier ni bâtisseur
+    // (ressources) les trois prix (or, Alzium, Marbrufle), le chrono et un bâtisseur libre ; la Maison d'un membre (B.o) n'a ni chantier ni bâtisseur
     p = mx ? matPrix() : matPrixNiv(B.t, l + 1),
     chrono = mx || B.o ? 0 : matChrono(B.t, l + 1),
     why =
@@ -214,7 +214,7 @@ function upRecolte(B) {
         s: `en réserve : ${Math.floor(s)} sur ${hvCap(B.t, l)} · on ramasse en passant`
       };
 }
-// (ressources) ce qui manque pour payer p : « Il manque 48 Azium » ; la Maison d'un membre (B.o) paie son or avec l'or de son propriétaire, pas avec la caisse
+// (ressources) ce qui manque pour payer p : « Il manque 48 Alzium » ; la Maison d'un membre (B.o) paie son or avec l'or de son propriétaire, pas avec la caisse
 function upPourquoi(B, p) {
   if (!B.o) return matPourquoi(p);
   const q = matManque(Object.assign({}, p, { or: 0 }));

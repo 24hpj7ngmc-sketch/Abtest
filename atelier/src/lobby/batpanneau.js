@@ -149,7 +149,7 @@ function bpPageAmel(B) {
     monnaies: [{ texte: (B ? upOr(B) : save.gold) + ' or', couleur: '#ffcf5a' }].concat(
       B
         ? [
-            { texte: matSep(matStock('az')) + ' Azium', couleur: MAT.az.c },
+            { texte: matSep(matStock('az')) + ' Alzium', couleur: MAT.az.c },
             { texte: matSep(matStock('mb')) + ' Marbrufle', couleur: MAT.mb.c }
           ]
         : []
@@ -202,7 +202,7 @@ function bpCorpsAmel(d, B) {
         ? 'Payé avec la caisse du crew d’abord, puis ton or. Un bâtisseur s’en occupe, le niveau monte à la fin du chantier.'
         : B.o
           ? 'Payée avec ton or, pas avec la caisse. Elle monte tout de suite.'
-          : 'Payé avec ton or, ton Azium et ton Marbrufle. Un bâtisseur s’en occupe, le niveau monte à la fin du chantier.'
+          : 'Payé avec ton or, ton Alzium et ton Marbrufle. Un bâtisseur s’en occupe, le niveau monte à la fin du chantier.'
     }${r ? ' ' + bpEsc(r.t) : ''}</p>` +
     (chanEnCours(B)
       ? `<button class="bp-b ch-acc-go" type="button" data-a="accpage">Accélérer le chantier ›</button>`

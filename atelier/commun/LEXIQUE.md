@@ -17,7 +17,7 @@ Choix de Frédéric (2/12/2026, « un seul mot pour chaque chose, un petit lexiq
 | **Crew** | Le groupe d'une île (6 joueurs au plus) | « équipe » |
 | **Salon** | Ceux qui sont connectés avec toi en ce moment | « équipe » |
 | **Coéquipiers** | Ceux qui jouent la même partie que toi | « équipe » |
-| **Azium** | Le matériau bleu des bébés dragons : on l'abat en tirant sur eux (ressources, 5/12) | (nouveau mot) |
+| **Alzium** | Le matériau bleu des bébés dragons : on l'abat en tirant sur eux (ressources, 5/12) | « Azium » (premier nom, changé par Frédéric le 5/12) |
 | **Marbrufle** | Le matériau blanc veiné de bleu des Carrières (un nuage d'orage figé en blocs) | (nouveau mot) |
 | **Atelier des bâtisseurs** | Le bâtiment où l'on choisit quoi bâtir (la boutique de construction) | (nouveau mot) |
 | **Bâtisseur** | Le villageois qui bâtit et améliore ; un chantier par bâtisseur | (nouveau mot) |

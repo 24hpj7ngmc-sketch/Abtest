@@ -1,4 +1,4 @@
-// [lobby/bebes.js] (ressources, 5/12/2026, commande § 2 « L'Azium : les bandes de bébés dragons ») Les bandes de bébés dragons du ciel de l'île, et la vie du joueur sur l'île.
+// [lobby/bebes.js] (ressources, 5/12/2026, commande § 2 « L'Alzium : les bandes de bébés dragons ») Les bandes de bébés dragons du ciel de l'île, et la vie du joueur sur l'île.
 // Une bande arrive toutes les 20 min, reste 1 h (annonce 5 min avant le départ) ; deux au plus en même temps. Tout se tire de l'heure du téléphone et du code de l'île (comme le grand dragon, lobby/dragon.js) :
 // la bande numéro n (n = l'heure / 20 min) existe si n n'est pas un multiple de 3 plus 2 (deux bandes par heure se chevauchent : jamais trois), son nombre de dragons, leurs couleurs (BAR.chance), leurs tours et leurs
 // loopings sortent d'un tirage au hasard fixé par « code de l'île : n » : tous les joueurs d'une île voient les mêmes dragons au même endroit, sans rien envoyer.
@@ -6,7 +6,7 @@
 // Pas chez un autre hors crew (VISIT.on sans CREW.on), pas dans les mini-jeux (la boucle du lobby ne tourne pas). window.__nobebes : pas de bandes (les pages de test) ; window.__bebT : l'heure imposée (s).
 // Les dragons : un seul modèle allégé (MODELS['cel.bebe']) par couleur, au plus BEB.max à l'écran (les plus proches) ; ils volent en cercle au-dessus du village et font un looping de temps en temps ; l'un d'eux pique sur
 // le joueur et crache une petite flamme (vrais dégâts : la vie sur l'île, ileVie) ; si on en touche un, toute la bande fonce sur le tireur et crache plus souvent. 3 à 5 tirs abattent un dragon (le chiffre est fixé par dragon).
-// Le dragon abattu tombe en tournoyant ; son Azium (BAR.dragon) vole jusqu'au compteur (matGagner → gainsVol).
+// Le dragon abattu tombe en tournoyant ; son Alzium (BAR.dragon) vole jusqu'au compteur (matGagner → gainsVol).
 const BEB = {
   slot: 1200, // s : une bande toutes les 20 min
   vie: 3600, // s : une bande reste 1 h
@@ -257,7 +257,7 @@ function bebTue(r) {
   bebTuerMasque(r.B, r.i);
   cbBurst(r.x, r.y, r.z, 'feu', 14, 1.6);
   SND.play('boom', 0.6);
-  // son Azium vole jusqu'au compteur (par couleur : BAR.dragon)
+  // son Alzium vole jusqu'au compteur (par couleur : BAR.dragon)
   matGagner({ az: BAR.dragon[r.d.col] || 0 }, { x: r.x, y: r.y, z: r.z });
 }
 const bebTous = () => Object.values(BEB.rd);

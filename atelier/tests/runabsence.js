@@ -228,7 +228,7 @@ const faux = require('./fauxnuage.js');
   // Bob : améliore le Hall puis l’Arsenal, cotise trois fois, pose deux caisses
   await G(Bp, () => {
     __g().save.gold = 200000;
-    __g().save.az = __g().save.mb = 200000; // (ressources) améliorer coûte aussi de l'Azium et du Marbrufle
+    __g().save.az = __g().save.mb = 200000; // (ressources) améliorer coûte aussi de l'Alzium et du Marbrufle
     __g().persist();
   });
   const bobFait = async (nom, f) => {

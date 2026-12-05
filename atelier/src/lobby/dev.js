@@ -13,7 +13,7 @@ function ldevDraw() {
     B('hv', 'Remplir les récoltes') +
     B('beb', 'Faire venir une bande de bébés dragons') +
     B('gold', '+1000 or') +
-    B('mat', '+500 Azium et +500 Marbrufle') +
+    B('mat', '+500 Alzium et +500 Marbrufle') +
     B('ren', '+200 renom') +
     B('bmax', 'Bâtiments au max') +
     B('chfin', 'Finir tous les chantiers') +
@@ -52,7 +52,7 @@ function ldevDraw() {
           } else if (a === 'mat') {
             // (ressources) sur une île de crew d'au moins 2 : dans la caisse, comme un vrai gain (matGagner ne regarde pas le mode dev)
             matGagner({ az: 500, mb: 500 });
-            toast('+500 Azium et +500 Marbrufle');
+            toast('+500 Alzium et +500 Marbrufle');
           } else if (a === 'gold') {
             save.gold += 1000;
             toast('+1000 or');

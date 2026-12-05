@@ -393,7 +393,7 @@ const path = require('path');
     const g = __g(),
       H = g.save.vil.find(B => B.t === 'hall');
     H.l = 5;
-    g.save.gold = g.save.az = g.save.mb = 99999; // (ressources) améliorer coûte aussi de l'Azium et du Marbrufle
+    g.save.gold = g.save.az = g.save.mb = 99999; // (ressources) améliorer coûte aussi de l'Alzium et du Marbrufle
     delete g.save.pv.up;
     g.pastLire();
   });
@@ -475,7 +475,7 @@ const path = require('path');
   p = await ouvre();
   const G2 = await G(() => {
     const g = __g();
-    g.save.gold = g.save.az = g.save.mb = 99999; // (ressources) améliorer coûte aussi de l'Azium et du Marbrufle
+    g.save.gold = g.save.az = g.save.mb = 99999; // (ressources) améliorer coûte aussi de l'Alzium et du Marbrufle
     const H = g.save.vil.find(B => B.t === 'hall');
     g.pastMaj();
     return {

@@ -2560,7 +2560,7 @@ html:not(.lobby) .ath {
   font: 800 15px var(--display);
   color: var(--fg);
 }
-/* (ressources) les matériaux : icônes (pièce d'or, cristal d'Azium, bloc de Marbrufle) et prix à trois (lobby/materiaux.js) */
+/* (ressources) les matériaux : icônes (pièce d'or, cristal d'Alzium, bloc de Marbrufle) et prix à trois (lobby/materiaux.js) */
 .mat-ic {
   display: inline-block;
   width: 11px;

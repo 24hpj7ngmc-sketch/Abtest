@@ -20,7 +20,7 @@ function lobBandeau() {
       { nom: 'Caisse', valeur: crew ? crewSep(CREW.caisse) : null, couleur: '#ffcf5a' },
       { nom: 'Membres', valeur: crew && crewN() ? crewN() : null }
     ].concat(matEncart())
-  ); // (ressources) l'Azium et le Marbrufle de l'île (lobby/materiaux.js)
+  ); // (ressources) l'Alzium et le Marbrufle de l'île (lobby/materiaux.js)
   matEncartIcones();
 }
 // le sélecteur d'armes : les armes possédées (règle du déblocage), à la couleur de leur élément ; celle en main est celle des portails (tWeap)

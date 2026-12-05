@@ -373,7 +373,7 @@ function lobbyTick(dt, now) {
               'Ranger ' +
               CAT[LB.takeB.t].n +
               (LB.takeB.c ? ' · +' + LB.takeB.c + ' or' : '') +
-              (LB.takeB.az ? ' · +' + LB.takeB.az + ' Azium' : '');
+              (LB.takeB.az ? ' · +' + LB.takeB.az + ' Alzium' : '');
           w = 'Déplacer';
         }
       } else if (LB.tool === 'pelle') {

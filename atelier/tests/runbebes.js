@@ -1,4 +1,4 @@
-// Les bébés dragons (ressources, § 2) : une bande vient (DEV, annonce), elle vole et fait des loopings, un dragon touché 5 fois tombe et son Azium arrive au compteur (pièces + encart), la bande riposte,
+// Les bébés dragons (ressources, § 2) : une bande vient (DEV, annonce), elle vole et fait des loopings, un dragon touché 5 fois tombe et son Alzium arrive au compteur (pièces + encart), la bande riposte,
 // une flamme enlève de la vie (barre visible seulement alors), à zéro on revient à la Maison, la bande part au bout d'1 h (annonce 5 min avant ; faux `Date` comme runsanctuaire.js), pas chez un autre,
 // un dragon abattu chez les autres (masque du crew) disparaît.   usage : ./mktest.sh puis node tests/runbebes.js   (SHOT=1 : captures shots/res-bande.png et shots/res-flamme.png, rendu 3D)
 const { chromium } = require('playwright');
@@ -145,7 +145,7 @@ const SHOT = !!process.env.SHOT;
       pt
     );
   }
-  // ---- les coups : un dragon touché 5 fois tombe, son Azium arrive ; la bande riposte
+  // ---- les coups : un dragon touché 5 fois tombe, son Alzium arrive ; la bande riposte
   const tire = () =>
     G(() => {
       const g = __g(),
@@ -216,11 +216,11 @@ const SHOT = !!process.env.SHOT;
     r3,
     tirs
   });
-  ok('son Azium (' + r3.last.col + ' : ' + r3.last.az + ') est crédité', r3.az - az0 === r3.last.az && r3.last.az > 0, {
+  ok('son Alzium (' + r3.last.col + ' : ' + r3.last.az + ') est crédité', r3.az - az0 === r3.last.az && r3.last.az > 0, {
     az0,
     r3
   });
-  ok("des cristaux d'Azium volent vers l'encart", r3.vols > 0, r3);
+  ok("des cristaux d'Alzium volent vers l'encart", r3.vols > 0, r3);
   ok(
     'le dragon abattu est dans le masque, la bande riposte',
     r3.masque !== 0 && (r3.masque & (r3.masque - 1)) === 0 && r3.ch >= 2,

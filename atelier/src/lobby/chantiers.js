@@ -46,7 +46,7 @@ function chanLancer(B, l) {
   B.ch = { l, d: now, f: now + dur };
   if (l <= 1) {
     B.ch.n = 1;
-    B.l = 1; // un bâtiment neuf en chantier est au niveau 1
+    B.l = B.l || 1; // un bâtiment neuf en chantier est au niveau 1 (ou à celui que vilPlace lui a donné)
   }
   persist();
   if (dur <= 0) chanFin(B);
@@ -66,7 +66,7 @@ function chanFin(B) {
   const neuf = !!ch.n || ch.l <= 1,
     tard = Date.now() - ch.f > 20000 || (VISIT.on && !CREW.on), // fini pendant que l'appli était fermée : pas d'annonce ni de son (« Pendant ton absence » le dira)
     C = CAT[B.t];
-  B.l = Math.max(neuf ? 1 : B.l || 1, ch.l);
+  B.l = Math.max(B.l || 1, ch.l); // (un neuf qui arrive plus haut, comme le Hall des éléments au niveau du Hall, garde son niveau)
   delete B.ch;
   vilRe(B);
   chanSync(true);
@@ -394,7 +394,7 @@ function chanCorpsAcc(d, B) {
       peut
         ? crewIci() && crewN() >= 2
           ? 'Payé avec la caisse du crew d’abord. Tout le monde peut accélérer.'
-          : 'Donne de l’or, de l’Azium et du Marbrufle pour faire baisser le temps, autant de fois que tu veux.'
+          : 'Donne de l’or, de l’Alzium et du Marbrufle pour faire baisser le temps, autant de fois que tu veux.'
         : bpEsc(VISITNO)
     }</p>`;
   d.querySelectorAll('[data-acc]').forEach(b => (b.onclick = () => chanAccelerer(B, b.dataset.acc)));

@@ -1,5 +1,5 @@
 // L'Atelier des bâtisseurs (ressources, 5/12/2026) : île neuve (Hall, Carrière, Atelier, Mairie, Sanctuaire), île d'avant (l'Atelier une fois), on entre, une maquette ouvre sa carte, le panneau (Bâtiments, Décors, Chantiers, Améliorer),
-// bâtir paie les trois prix et pose, un décor coûte de l'Azium et le rend, le Marteau ne bâtit plus, la vue du ciel (vert / rouge).   usage : ./mktest.sh puis node tests/runatelier.js   (SHOT=1 : captures shots/res-*.png)
+// bâtir paie les trois prix et pose, un décor coûte de l'Alzium et le rend, le Marteau ne bâtit plus, la vue du ciel (vert / rouge).   usage : ./mktest.sh puis node tests/runatelier.js   (SHOT=1 : captures shots/res-*.png)
 const { chromium } = require('playwright');
 const path = require('path');
 const SHOT = !!process.env.SHOT;
@@ -184,7 +184,7 @@ const SHOT = !!process.env.SHOT;
     return { why: r.why };
   });
   ok('pas assez : « Il manque … »', /Il manque/.test(t5b.why), t5b);
-  // ---- un décor : de l'Azium, rendu quand on le range
+  // ---- un décor : de l'Alzium, rendu quand on le range
   const t6 = await G(() => {
     const g = __g(),
       s = g.save;
@@ -206,7 +206,7 @@ const SHOT = !!process.env.SHOT;
     return { encore, az: B.az, apres, rendu: s.az, or: s.gold };
   });
   ok(
-    'un décor coûte de l’Azium (pas d’or), reste en vue, et ranger le rend',
+    'un décor coûte de l’Alzium (pas d’or), reste en vue, et ranger le rend',
     t6.apres === 90 && t6.az === 10 && t6.rendu === 100 && t6.or === 4850 && t6.encore,
     t6
   );

@@ -48,8 +48,8 @@ function gvDepart(de, T) {
 function gvCible(k, T) {
   let e = null;
   if (k === 'az' || k === 'mb') {
-    // la ligne de l'encart de l'île dont la petite étiquette est « Azium » / « Marbrufle »
-    const nom = k === 'az' ? 'Azium' : 'Marbrufle';
+    // la ligne de l'encart de l'île dont la petite étiquette est « Alzium » / « Marbrufle »
+    const nom = k === 'az' ? 'Alzium' : 'Marbrufle';
     for (const s of ath.el.encart.querySelectorAll('.s small')) if (s.textContent === nom) e = s.parentNode;
     if (e && !e.offsetParent) e = null;
   } else e = ath.el.band.querySelector('[data-k="' + k + '"]');
@@ -67,7 +67,7 @@ function gainsVol(o) {
   o = o || {};
   const or = Math.max(0, Math.round(o.or || 0)),
     ecl = Math.max(0, Math.round(o.ecl || 0)),
-    // (ressources) l'Azium et le Marbrufle : de petits cristaux bleus et des blocs blancs qui volent jusqu'aux lignes « Azium » et « Marbrufle » de l'encart (sans compteur retenu : ces lignes se redessinent seules)
+    // (ressources) l'Alzium et le Marbrufle : de petits cristaux bleus et des blocs blancs qui volent jusqu'aux lignes « Alzium » et « Marbrufle » de l'encart (sans compteur retenu : ces lignes se redessinent seules)
     az = Math.max(0, Math.round(o.az || 0)),
     mb = Math.max(0, Math.round(o.mb || 0));
   if (!or && !ecl && !az && !mb) return;

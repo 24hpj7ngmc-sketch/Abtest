@@ -60,10 +60,15 @@ const path = require('path');
     r.n === 1 && r.plot && r.p === 1 && !r.camp,
     r
   );
-  ok('6 habitants (4 + évolution 1 + 1 maison), tous sur l’île en 3D', r.hab === 6 && r.pnj === 6, r);
   ok(
-    'répartition de départ : un forgeron, une marchande, un garde (pas de mine encore)',
-    JSON.stringify(r.rep) === '{"mineur":0,"forgeron":1,"marchande":1,"porteur":0,"garde":1}',
+    '5 habitants (4 + évolution 1 ; une île neuve n’a plus de Maison d’office), tous sur l’île en 3D',
+    r.hab === 5 && r.pnj === 5,
+    r
+  );
+  ok(
+    // (ressources) une île neuve n'a plus que le Hall, une Carrière, l'Atelier, la Mairie et le Sanctuaire : ni Arsenal ni Marchand, donc un garde seulement
+    'répartition de départ (île neuve : Hall, Carrière, Atelier, Mairie, Sanctuaire) : un garde',
+    JSON.stringify(r.rep) === '{"mineur":0,"forgeron":0,"marchande":0,"porteur":0,"garde":1}',
     r.rep
   );
   await p.context().close();
@@ -96,7 +101,10 @@ const path = require('path');
       mairie: s.vil.filter(B => B.t === 'mairie').length,
       camp: s.vil.filter(B => B.t === 'camp').length,
       or: s.gold,
-      autres: s.vil.filter(B => !['mairie', 'camp', 'sanct', 'elem'].includes(B.t)).map(B => [B.t, B.x, B.z, B.l || 1]),
+      // (ressources) l'Atelier des bâtisseurs et une première Carrière sont aussi posés tout seuls sur une île d'avant (atelierInstall)
+      autres: s.vil
+        .filter(B => !['mairie', 'camp', 'sanct', 'elem', 'atelier', 'carriere'].includes(B.t))
+        .map(B => [B.t, B.x, B.z, B.l || 1]),
       p: s.met.p,
       niv: g.lvOf(s.vil.find(B => B.t === 'mairie'))
     };
@@ -211,7 +219,8 @@ const path = require('path');
   }));
   ok(
     'page Répartir : 5 lignes, les vrais villageois et les places vides en pointillé ; « 8 habitants · 1 libre » en haut',
-    r.l.length === 5 && r.img === 7 && r.vide === 6 && /8 habitants · 1 libre/.test(r.haut),
+    // (ressources) + la ligne des carriers (l'île d'avant a reçu une Carrière : 0 / 2, deux places vides de plus)
+    r.l.length === 6 && r.img === 7 && r.vide === 8 && /8 habitants · 1 libre/.test(r.haut),
     r
   );
   const tap = async sel => {

@@ -2,10 +2,10 @@
 // Style céleste, comme la Citadelle (gfx/models/citadelle.js) : marbre blanc, colonnes à chapiteaux dorés, vitraux violets, dôme doré, cristaux.
 // Un pavillon de marbre sur trois marches, un portique à quatre colonnes et fronton (le marteau et le compas d'or), la grande arche d'entrée
 // où brille un plan bleu, une terrasse à balustres et un dôme doré sur tambour ; à droite la grue céleste : une colonne, un bras d'or, une chaîne
-// et un bloc de Marbrufle qui flotte ; à gauche des blocs qui lévitent sur de petits nuages ; une vasque de cristaux d'Azium ; des cyprès.
+// et un bloc de Marbrufle qui flotte ; à gauche des blocs qui lévitent sur de petits nuages ; une vasque de cristaux d'Alzium ; des cyprès.
 // Des engrenages d'or tournent (sa demande : « j'aimais bien quand ça tournait, des engrenages genre ») : la baie des engrenages à gauche,
 // l'engrenage du fronton, la grande roue dentée de la grue. La porte côté +Z. ctx.lvl (1 à 5) :
-//   1 le pavillon, le portique, le dôme, la grue céleste, les blocs qui flottent, la vasque d'Azium, deux cyprès, deux lanternes de cristal
+//   1 le pavillon, le portique, le dôme, la grue céleste, les blocs qui flottent, la vasque d'Alzium, deux cyprès, deux lanternes de cristal
 //   2 la pergola de l'établi (colonnes, poutres dorées, maquettes sur la table)
 //   3 le dôme à nervures d'or et l'anneau de blocs de Marbrufle qui tourne autour
 //   4 deux tourelles à dôme aux angles arrière, des bannières violettes
@@ -428,7 +428,7 @@
       table(-0.6, -1.95, 4.3, 0.7, 0);
       table(-2.55, 0.02, 2.95, 0.7, PI / 2);
       table(2.55, 0.02, 2.95, 0.7, PI / 2);
-      // le lustre : une chaîne d'or, une couronne d'or, des cristaux d'Azium
+      // le lustre : une chaîne d'or, une couronne d'or, des cristaux d'Alzium
       for (let i = 0; i < 5; i++)
         b.add(K.torus(0.06, 0.018, 3, 6), {
           p: [0, yT - 0.48 - i * 0.2, 0.0],
@@ -576,7 +576,7 @@
       anim: [{ k: 'pos', axis: 'y', amp: 0.35, sp: 0.45 }]
     });
     col.push([gx, gz, 0.8]);
-    // ---- la vasque de cristaux d'Azium (à gauche, devant) ----
+    // ---- la vasque de cristaux d'Alzium (à gauche, devant) ----
     const vx = -W - 1.0,
       vz = ZF + 2.6;
     b.add(K.cyl(0.55, 0.35, 0.6, 10), { p: [vx, 0.3, vz], c: MARD, c2: MAR, jit: 0.02 });

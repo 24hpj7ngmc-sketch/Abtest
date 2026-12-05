@@ -116,12 +116,14 @@ const path = require('path');
     const tris = l => g.mdlOf('vil.sanct', { lvl: l }, 'n' + l).userData.prep.tris;
     const T = [1, 2, 3, 4, 5].map(tris);
     s.gold = 20000;
+    s.az = s.mb = 99999; // (ressources) améliorer coûte aussi de l'Alzium et du Marbrufle
     hall.l = 6;
     const out = { prix: [], niv: [] };
     for (let i = 0; i < 4; i++) {
       const E = g.upEtat(B);
       out.prix.push(E.c);
       g.upFaire(B);
+      g.chanToutFinir(); // (ressources) améliorer lance un chantier : on le finit
       out.niv.push(g.lvOf(B));
     }
     // le Sanctuaire ne retient pas l'évolution du Hall

@@ -1,10 +1,10 @@
-// [lobby/materiaux.js] (ressources, 5/12/2026, commande claude/prompt-ressources.md, contrat docs/RESSOURCES-CONTRAT.md) Les deux matériaux de l'île : l'Azium (les bébés dragons) et le Marbrufle (les Carrières).
-// Bâtir et améliorer coûtent les trois (or + Azium + Marbrufle) ; un décor se paie en Azium seulement. Seul sur son île : le stock est à soi (save.az, save.mb).
-// Sur une île de crew d'au moins 2 membres : l'Azium et le Marbrufle gagnés vont TOUT à la caisse de l'île (choix de Frédéric) ; on dépense la caisse d'abord, puis son propre stock (comme l'or).
-// Une vieille sauvegarde n'a ni l'un ni l'autre : zéro (son choix : pas de stock offert). Le barème (prix, chronos, Azium par dragon, Marbrufle par heure) est ici, en un seul endroit : BAR.
+// [lobby/materiaux.js] (ressources, 5/12/2026, commande claude/prompt-ressources.md, contrat docs/RESSOURCES-CONTRAT.md) Les deux matériaux de l'île : l'Alzium (les bébés dragons) et le Marbrufle (les Carrières).
+// Bâtir et améliorer coûtent les trois (or + Alzium + Marbrufle) ; un décor se paie en Alzium seulement. Seul sur son île : le stock est à soi (save.az, save.mb).
+// Sur une île de crew d'au moins 2 membres : l'Alzium et le Marbrufle gagnés vont TOUT à la caisse de l'île (choix de Frédéric) ; on dépense la caisse d'abord, puis son propre stock (comme l'or).
+// Une vieille sauvegarde n'a ni l'un ni l'autre : zéro (son choix : pas de stock offert). Le barème (prix, chronos, Alzium par dragon, Marbrufle par heure) est ici, en un seul endroit : BAR.
 const MAT = {
     or: { n: 'or', c: '#ffcf5a' },
-    az: { n: 'Azium', c: '#5fd4ff' },
+    az: { n: 'Alzium', c: '#5fd4ff' },
     mb: { n: 'Marbrufle', c: '#e4ecf6' }
   },
   MATK = ['az', 'mb'];
@@ -17,7 +17,7 @@ const BAR = {
   mb: [0, 50, 150, 400, 900, 1800, 3500],
   min: [0, 1, 10, 45, 180, 480, 1440], // 1 min au début, 1 jour au niveau 6 (« comme CoC »)
   atelier: 0.05, // chaque niveau de l'Atelier des bâtisseurs au-dessus du 1er : chantiers 5 % plus courts
-  // l'Azium d'un bébé dragon selon sa couleur (couleur = rareté) et la chance de chaque couleur
+  // l'Alzium d'un bébé dragon selon sa couleur (couleur = rareté) et la chance de chaque couleur
   dragon: { vert: 8, bleu: 20, violet: 50, dore: 150 },
   chance: { vert: 0.6, bleu: 0.28, violet: 0.1, dore: 0.02 },
   // la Carrière : Marbrufle par heure selon son niveau (1 à 5), +25 % par carrier, plafond = 4 h de production
@@ -35,7 +35,7 @@ const matPrix = o => ({
   az: Math.max(0, Math.round((o && o.az) || 0)),
   mb: Math.max(0, Math.round((o && o.mb) || 0))
 });
-// le prix pour amener le bâtiment k au niveau l (l = 1 : le bâtir) ; un décor : son ancien prix, en Azium
+// le prix pour amener le bâtiment k au niveau l (l = 1 : le bâtir) ; un décor : son ancien prix, en Alzium
 function matPrixNiv(k, l) {
   const C = CAT[k];
   if (!C) return matPrix();
@@ -73,7 +73,7 @@ function matManque(p) {
   for (const m of ['or', 'az', 'mb']) o[m] = save.dev ? 0 : Math.max(0, p[m] - matStock(m));
   return o;
 }
-// la phrase du bouton grisé : « Il manque 48 Azium » (vide : on peut payer)
+// la phrase du bouton grisé : « Il manque 48 Alzium » (vide : on peut payer)
 function matPourquoi(p) {
   const q = matManque(p),
     L = ['or', 'az', 'mb'].filter(m => q[m] > 0).map(m => matSep(q[m]) + ' ' + MAT[m].n);
@@ -115,7 +115,7 @@ function matRendre(p, quoi) {
   }
   persist();
 }
-// gagner de l'Azium ou du Marbrufle ({ az, mb }) ; de = d'où partent les pièces qui volent (un bâtiment, un point du monde, ou rien)
+// gagner de l'Alzium ou du Marbrufle ({ az, mb }) ; de = d'où partent les pièces qui volent (un bâtiment, un point du monde, ou rien)
 function matGagner(o, de) {
   const g = { az: Math.max(0, Math.round((o && o.az) || 0)), mb: Math.max(0, Math.round((o && o.mb) || 0)) };
   if (!g.az && !g.mb) return g;
@@ -138,7 +138,7 @@ function matVerse() {
     }
 }
 // ---- l'affichage
-// une petite icône : l'or (pièce), l'Azium (cristal bleu), le Marbrufle (bloc de marbre blanc veiné de bleu)
+// une petite icône : l'or (pièce), l'Alzium (cristal bleu), le Marbrufle (bloc de marbre blanc veiné de bleu)
 const matIcone = m => '<i class="mat-ic mat-' + m + '"></i>';
 // les trois prix côte à côte ; celui qui manque en rouge (opt.stock : false = sans comparer au stock)
 function matPrixHTML(p, opt) {
@@ -154,16 +154,16 @@ function matPrixHTML(p, opt) {
     '</span>'
   );
 }
-// l'encart de l'île : deux lignes en plus (« Azium 352 », « Marbrufle 1 380 »), avec leurs icônes (posées après le dessin de l'ATH : il n'écrit que du texte)
+// l'encart de l'île : deux lignes en plus (« Alzium 352 », « Marbrufle 1 380 »), avec leurs icônes (posées après le dessin de l'ATH : il n'écrit que du texte)
 const matEncart = () => [
-  { nom: 'Azium', valeur: matSep(matStock('az')), couleur: MAT.az.c },
+  { nom: 'Alzium', valeur: matSep(matStock('az')), couleur: MAT.az.c },
   { nom: 'Marbrufle', valeur: matSep(matStock('mb')), couleur: MAT.mb.c }
 ];
 function matEncartIcones() {
   const E = ath.el && ath.el.encart;
   if (!E) return;
   for (const s of E.querySelectorAll('.s small')) {
-    const m = s.textContent === 'Azium' ? 'az' : s.textContent === 'Marbrufle' ? 'mb' : '';
+    const m = s.textContent === 'Alzium' ? 'az' : s.textContent === 'Marbrufle' ? 'mb' : '';
     if (m && !s.querySelector('.mat-ic')) s.insertAdjacentHTML('afterbegin', matIcone(m));
   }
 }

@@ -121,7 +121,9 @@ function atelBatir(k) {
         return false;
       }
       if (typeof chanLancer === 'function') chanLancer(B, 1);
-      if (!save.dev && typeof journalNote === 'function') journalNote('bati', { k });
+      // (le journal « bati » s'écrit à la fin du chantier : chanFin, lobby/chantiers.js)
+      if (typeof chanLancer !== 'function' && !save.dev && typeof journalNote === 'function')
+        journalNote('bati', { k });
       toast(E.C.n + (typeof chanLancer === 'function' ? ' : le chantier commence' : ' : bâti'));
       return true;
     }
@@ -191,7 +193,7 @@ const atelImg = k =>
       ? absImBat(k).replace('class="ab-im ab-bat"', 'class="at-im"')
       : '<span class="at-im"></span>',
   atelMon = () => [
-    { texte: matSep(matStock('az')) + ' Azium', couleur: MAT.az.c },
+    { texte: matSep(matStock('az')) + ' Alzium', couleur: MAT.az.c },
     { texte: matSep(matStock('mb')) + ' Marbrufle', couleur: MAT.mb.c }
   ];
 function atelCorpsBat(d) {
@@ -229,7 +231,7 @@ function atelCorpsBat(d) {
 function atelCorpsDec(d) {
   d.className += ' bp-page';
   d.innerHTML =
-    '<p class="pm-info">Des décors pour ta belle île : payés en Azium, posés tout de suite. Ranger un décor te rend son Azium.</p>' +
+    '<p class="pm-info">Des décors pour ta belle île : payés en Alzium, posés tout de suite. Ranger un décor te rend son Alzium.</p>' +
     atelDecors()
       .map(k => {
         const C = CAT[k],
@@ -279,7 +281,12 @@ BATD.atelier = () => {
         titre: n + ' bâtis sur ' + atelListe().length,
         sous: 'prix, chantier, ce qu’il reste à bâtir'
       },
-      { id: 'dec', nom: 'Décors', titre: 'Fontaines, arbres, lanternes…', sous: 'payés en Azium, posés tout de suite' },
+      {
+        id: 'dec',
+        nom: 'Décors',
+        titre: 'Fontaines, arbres, lanternes…',
+        sous: 'payés en Alzium, posés tout de suite'
+      },
       {
         id: 'chan',
         nom: 'Chantiers',
