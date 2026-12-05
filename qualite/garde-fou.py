@@ -92,7 +92,9 @@ controle('numéro de version : V%s en tête de atelier/NOTES.md' % v, ('V' + v) 
 
 # 7. pages de l'Atelier (dessin/) à jour : seulement avec tout l'historique (sinon son numéro de version tombe)
 c, o = sh('git rev-parse --is-shallow-repository')
-if o.strip() == 'true':
+if os.environ.get('GITHUB_ACTIONS') == 'true':
+    print("—     pages de l'Atelier : pas contrôlées sur GitHub (sa compression zlib n'est pas celle des sessions Claude : les pages diffèrent toujours)")
+elif o.strip() == 'true':
     print("—     pages de l'Atelier : pas contrôlées (clone partiel ; git fetch --unshallow origin main pour les contrôler)")
 else:
     c0, avant = sh('git status --porcelain -- dessin')

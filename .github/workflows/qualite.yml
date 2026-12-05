@@ -28,7 +28,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install -g prettier@3.8.1
+      - name: Outils (les mêmes versions et les mêmes chemins qu'en session Claude)
+        run: |
+          npm install -g prettier@3.8.1 typescript@6.0.2
+          sudo mkdir -p /opt/npm-tools && sudo chown "$USER" /opt/npm-tools
+          cd /opt/npm-tools && npm init -y >/dev/null && npm install esbuild@0.28.2
       - name: Garde-fou
         run: |
           set -o pipefail
@@ -49,14 +53,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Outils (prettier, Playwright et Chromium, les mêmes versions qu'en session Claude)
+      - name: Outils (les mêmes versions et les mêmes chemins qu'en session Claude, Chromium compris)
         run: |
-          npm install -g prettier@3.8.1
-          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm install playwright@1.63.0
+          npm install -g prettier@3.8.1 typescript@6.0.2
+          sudo mkdir -p /opt/npm-tools && sudo chown "$USER" /opt/npm-tools
+          cd /opt/npm-tools && npm init -y >/dev/null && npm install esbuild@0.28.2 playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Séries
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: python3 qualite/tests.py ${{ github.event.inputs.mode || 'rapide' }} ile jeux commun
       - name: Bilan
         if: always()
