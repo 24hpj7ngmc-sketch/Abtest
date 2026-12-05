@@ -30,7 +30,13 @@ const path = require('path');
     ok = (n, c, d) => console.log((c ? 'ok  ' : 'RATÉ ') + n + (c || d === undefined ? '' : ' · ' + JSON.stringify(d)));
   await G(() => {
     const g = __g();
-    g.vilDemo();
+    // (géants) vilDemo ne place plus que le plan du village : on pose le bâtiment seul, au sud du centre
+    for (const B of g.save.vil.slice()) g.vilDel(B);
+    const B0 = { t: 'maison', x: 0, z: 70, r: 0, l: 1 };
+    g.save.vil.push(B0);
+    g.vilAdd(B0);
+    g.terrLocks();
+    g.vilGround();
     g.save.snd = true;
     g.save.dev = false;
     g.save.devOk = true;
@@ -333,11 +339,7 @@ const path = require('path');
   );
   await niveau(3);
   r = await devant('or');
-  ok(
-    'le coffre suit le niveau de la Maison (niveau 3 : +20 %)',
-    r.lab === "Ton coffre · +20 % d'or en partie",
-    r
-  );
+  ok('le coffre suit le niveau de la Maison (niveau 3 : +20 %)', r.lab === "Ton coffre · +20 % d'or en partie", r);
   // ---- la maquette suit le relief : une butte sculptée la change, remettre l'île à plat (panneau, deux appuis) la rend plate
   const maq = () =>
     G(() => {

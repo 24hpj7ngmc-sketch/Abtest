@@ -29,7 +29,13 @@ const path = require('path');
     ok = (n, c, d) => console.log((c ? 'ok  ' : 'RATÉ ') + n + (c || d === undefined ? '' : ' · ' + JSON.stringify(d)));
   await G(() => {
     const g = __g();
-    g.vilDemo();
+    // (géants) vilDemo ne place plus que le plan du village : on pose le bâtiment seul, au sud du centre
+    for (const B of g.save.vil.slice()) g.vilDel(B);
+    const B0 = { t: 'armes', x: 0, z: 70, r: 0, l: 1 };
+    g.save.vil.push(B0);
+    g.vilAdd(B0);
+    g.terrLocks();
+    g.vilGround();
     for (const v of document.querySelectorAll('.veil')) v.hidden = true;
   });
   // se poser à un point du repère du Hall (la porte côté +Z), regarder vers un autre ; « tenir » rejoue la pose à chaque image
@@ -180,7 +186,10 @@ const path = require('path');
     v: !document.getElementById('batV').hidden,
     main: __g().getWeap(),
     sel: (document.querySelector('#batV .fi-it.sel') || {}).dataset,
-    t: (document.querySelector('#batV .fi-nom') || {}).textContent + '|' + (document.querySelector('#batV .fi-role') || {}).textContent
+    t:
+      (document.querySelector('#batV .fi-nom') || {}).textContent +
+      '|' +
+      (document.querySelector('#batV .fi-role') || {}).textContent
   }));
   ok(
     'Action ouvre le panneau de la salle d’armes sur le fusil d’assaut, qui passe en main',
@@ -236,7 +245,11 @@ const path = require('path');
     o.sel = (document.querySelector('#batV .fi-it.sel') || {}).dataset;
     return o;
   });
-  ok('Action à la porte ouvre le panneau (accueil), sa page Armes montre l’arme en main', r.v && r.accueil && r.sel && r.sel.fi === 'assaut', r);
+  ok(
+    'Action à la porte ouvre le panneau (accueil), sa page Armes montre l’arme en main',
+    r.v && r.accueil && r.sel && r.sel.fi === 'assaut',
+    r
+  );
   await G(() => __g().batFermer());
   // ---- l'affûtage se ramasse toujours en passant devant
   r = await G(async () => {
