@@ -94,6 +94,8 @@ const path = require('path');
   await G(() => {
     const g = __g();
     g.vilDemo();
+    // (ressources) la Carrière du village d'exemple vient d'être récoltée : sa première récolte (1 h) n'est pas l'objet de ce test (runcarrieres.js)
+    g.save.carr = Object.fromEntries(g.carrBats().map(B => [g.carrCle(B), Date.now()]));
     // la Taverne et la Mine, absentes du village d'exemple, sur leurs parcelles réservées
     const d0 = g.save.dev;
     g.save.dev = true;

@@ -332,6 +332,7 @@ function lobbyTick(dt, now) {
     (near && near.a ? marLab(near.a) : '') +
     (near && (near.k === 'wagon' || near.k === 'filon') ? Math.floor(save.hv.s.mine || 0) : '') +
     (near && near.k === 'autel' ? elemLab(near.i) : '') +
+    (near && near.k === 'carriere' ? carrStock(near.B) : '') +
     '|' +
     save.vil.length +
     '|' +
@@ -442,6 +443,8 @@ function lobbyTick(dt, now) {
                                   ? 'Sanctuaire · ' + (sanctEtat().pret ? 'coffre du jour prêt' : 'reviens demain')
                                   : near.k === 'atelier'
                                     ? atelLabel()
+                                  : near.k === 'carriere'
+                                    ? carrLabel(near.B)
                                     : near.k === 'mairie' || near.k === 'camp'
                                       ? metLabel(near.k)
                                       : near.k === 'elem'

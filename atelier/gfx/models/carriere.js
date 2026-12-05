@@ -271,6 +271,7 @@
       bake: { ground: 0.15, groundH: 0.9 },
       col,
       porte: [0, RP + 0.8],
+      plate: [ex, L >= 3 ? eh * 0.5 + 0.05 : Y0 + 0.02, ez, ew, ed], // (ressources) où les carriers se tiennent (lobby/carrieres.js) : le 1er étage de l'échafaudage (niveau 3+), sinon le pied ; le plateau du haut est collé au nuage
       lab: [0, NC[1] + 2.4 * NS, NC[2]],
       rad: RP + 0.8
     };

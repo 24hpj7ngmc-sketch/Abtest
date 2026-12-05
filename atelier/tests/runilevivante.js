@@ -50,7 +50,7 @@ const path = require('path');
       plot: M[0] && Math.hypot(M[0].x - g.PLOTS[g.TPLOT.mairie].x, M[0].z - g.PLOTS[g.TPLOT.mairie].z) < 0.05,
       p: g.save.met && g.save.met.p,
       camp: g.save.vil.some(B => B.t === 'camp'),
-      rep: g.metRep(),
+      rep: (({ carrier, ...r }) => r)(g.metRep()), // (ressources) le métier carrier a son propre test (runcarrieres.js)
       hab: g.metHab(),
       pnj: g.PAY.pnj.filter(N => !N.an).length
     };
@@ -115,7 +115,7 @@ const path = require('path');
     const g = __g();
     return {
       hab: g.metHab(),
-      post: g.METIERS.map(M => g.metPostes(M.k)),
+      post: g.METIERS.filter(M => M.k !== 'carrier').map(M => g.metPostes(M.k)),
       rep: g.metRep(),
       lib: g.metLibres(g.metRep())
     };
@@ -185,7 +185,11 @@ const path = require('path');
     const g = __g(),
       B = g.save.vil.find(B => B.t === 'mairie');
     B.l = 2;
-    return { post: g.METIERS.map(M => g.metPostes(M.k)), up: g.UPD.mairie[1](2), camp: g.UPD.camp[1](3) };
+    return {
+      post: g.METIERS.filter(M => M.k !== 'carrier').map(M => g.metPostes(M.k)),
+      up: g.UPD.mairie[1](2),
+      camp: g.UPD.camp[1](3)
+    };
   });
   ok(
     'Mairie niveau 2 : +1 poste partout ; Améliorer dit « +1 », le Camp « 5 » troupes au niveau 3',
