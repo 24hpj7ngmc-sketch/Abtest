@@ -17,7 +17,7 @@ const EFFETS = (() => {
   };
   const DECROIT = 0.9, // une prise d'un effet simple vaut 90 % de la précédente (Dégâts : +15 %, +13,5 %, +12,2 %…)
     CHRONO = 8; // secondes pour choisir ; ensuite, une carte au hasard
-  const pc = x => Math.round(x * 100) + ' %',
+  const pc = x => Math.round(x * 100 + 1e-9) + ' %',
     plus = x => '+' + pc(x),
     moins = x => '−' + pc(x);
   // ---- le catalogue commun. k : la clé (réseau, tests) ; v : ce que vaut UNE prise (la 1re pour un effet simple) ; lim : 0 = simple (sans limite, de moins en moins) ;

@@ -119,6 +119,14 @@ Le même retour dans tous les jeux quand **le joueur** touche un ennemi (pas les
 
 La **zone de tête** est au jeu : un tir (pas la mêlée) dont le point d'impact est dans le haut de l'ennemi fait × 1,5 (× 2 au sniper : `TETE_MULT`, `TETE_SNIPER`), multiplié avec le reste. Un jeu dont l'aide à la visée ramène le tir vers le milieu du corps doit la laisser de côté quand le regard touche déjà la cible, sinon la tête est impossible à viser. Test de référence : `tests/runtouche.js` (lobby), `node ath/test.js` (le module).
 
+## Les effets d'une partie (contrat `docs/EFFETS-CONTRAT.md`, module `commun/effets.js`)
+
+Le module `EFFETS` s'en sert tout seul (le jeu lui passe son `ath`) ; un jeu n'a pas à les appeler lui-même.
+- `ath.effetChoix(c | null)` : le choix d'un effet, **3 cartes sous le bandeau** (dans la case du haut centre, entre le bandeau et les alertes, de la mini-carte jusqu'au bloc de droite sans passer dessous : `--ath-ch`), **sans pause** ; `c = { titre, sous, file ('1 / 3'), reste, total, cartes: [{ k, ic, nom, d, rar, couleur, pied, neuf }], choisir(i) }`. Toucher une carte appelle `choisir(i)` (ni caméra ni tir derrière). Rien au milieu de l'écran.
+- `ath.effetChrono(reste, total)` : la barre et les secondes du choix ouvert.
+- `ath.build(liste, neuf)` : la rangée du build **juste au-dessus de la vie** : `[{ k, ic, couleur, n }]` dans l'ordre d'importance ; les 10 premiers puis « +N » ; « ×N » en pastille blanche ; `neuf` = la clé qui brille un instant. Elle se resserre en `.sm` (667 × 375).
+- `ath.toast(texte, { effet: { ic, couleur } })` : l'annonce d'un effet pris, l'icône ronde à gauche et le bord de la couleur de sa rareté.
+
 ## Pièges
 
 - Le bandeau (haut centre) s'arrête avant le bloc de droite : le module mesure sa vraie largeur (variable CSS `--ath-hd`), quel que soit le nombre d'outils.

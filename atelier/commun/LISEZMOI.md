@@ -5,6 +5,9 @@ Décision de Frédéric (V15.1) : « le système de marche / déplacement / saut
 - L'original est `atelier/commun/marche.js`. **On ne le modifie jamais dans un jeu** : les copies (`jeux/ile/src/interface/marche.js`, `jeux/dt/interface/marche.js`) sont refaites par `atelier/outils/communs.sh`. Le lobby lit l'original (`src/ORDRE`).
 - Le module est **pur** : il ne sait rien du monde, ne garde rien. Chaque jeu garde ses collisions et lui passe ce qu'il faut. Les valeurs sont dans `MARCHE.C` (à lire, pas à recopier).
 
+## Les effets d'une partie (`commun/effets.js`, `EFFETS`, contrat `docs/EFFETS-CONTRAT.md`)
+Le build façon roguelite des mini-jeux (commande `claude/prompt-effets.md`) : le catalogue commun (19 effets, 4 raretés), le tirage des 3 cartes, la file des choix (« 1 / 3 »), le chrono de 8 s, les totaux (les simples s'empilent sans limite à 90 % de la précédente, les spéciaux ont une limite), le build, le détail de la page « Partie » (`CARTEMENU` : ligne `{ effets: E.page(droite) }`), les stats de fin (`FIN` : `stats.effets`). Pur (ni DOM au chargement, ni réseau) : chaque jeu ajoute ses effets propres, les branche sur ses règles, fait tomber les orbes et transporte les choix en multi. Copié par `outils/communs.sh` (`interface/effets.js` des deux jeux). Test : `node atelier/commun/test-effets.js`.
+
 ## Ce qu'il contient
 
 | Appel | Rôle |

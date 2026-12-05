@@ -119,9 +119,11 @@ const ATH = (() => {
 .ath-joy.sprint i{background:var(--a-gold)}
 .ath-choix{align-self:flex-start;margin-left:6px;width:var(--ath-ch,480px);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
 .ath-choix[hidden]{display:none}
-.ath-choix .ct{display:flex;align-items:center;gap:7px;max-width:100%;padding:3px 11px 3px 4px;border-radius:999px;background:rgba(8,20,26,.9);border:1.5px solid rgba(255,207,90,.7);font:600 12px/1.2 var(--a-disp);color:#eaf6f8;white-space:nowrap;overflow:hidden}
+.ath-choix .ct{display:flex;align-items:center;gap:7px;max-width:100%;padding:3px 11px 3px 4px;border-radius:16px;background:rgba(8,20,26,.9);border:1.5px solid rgba(255,207,90,.7);font:600 12px/1.2 var(--a-disp);color:#eaf6f8;white-space:nowrap;overflow:hidden;box-sizing:border-box}
 .ath-choix .ct .ai{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--a-gold);color:#1b1505;font:900 11px var(--a-disp)}
-.ath-choix .ct span{overflow:hidden;text-overflow:ellipsis}
+.ath-choix .ct span{overflow:hidden;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}
+.sm .ath-choix .ct small{display:none}
+.sm .ath-choix .ct .ch{width:40px}
 .ath-choix .ct small{color:var(--a-mute);font-weight:600}
 .ath-choix .ct .fi{flex:none;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.14);font:800 11px var(--a-disp)}
 .ath-choix .ct .ch{flex:none;width:64px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
@@ -138,7 +140,7 @@ const ATH = (() => {
 .ath-choix .ca em{margin-top:auto;font-style:normal;padding:1px 8px;border-radius:999px;border:1px solid var(--a-line);font:700 10.5px var(--a-disp)}
 .ath-choix .ca em.neuf{border-color:#2f8cff;color:#8fc3ff}
 @keyframes athCa{from{opacity:0;transform:translateY(-8px)}}
-.ath-build{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:4px;pointer-events:none}
+.ath-build{position:absolute;left:40%;bottom:16px;display:flex;gap:4px;pointer-events:none}
 .ath-build[hidden]{display:none}
 .ath-build span{--r:#c9d6db;position:relative;width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(8,24,32,.88);border:2px solid var(--r);color:var(--r);font:900 12px/1 var(--a-disp);box-sizing:border-box}
 .ath-build span sup{position:absolute;right:-6px;top:-7px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#fff;color:#10202a;font:900 9px/14px var(--a-disp);text-align:center;box-sizing:border-box}
@@ -1745,19 +1747,50 @@ const ATH = (() => {
       const t = Math.max(0, Math.ceil(+reste || 0)) + ' s';
       if (b.textContent !== t) b.textContent = t;
     };
-    // ath.build(liste, neuf) : la rangée du build au-dessus de la vie : [{ k, ic, couleur, n }] dans l'ordre d'importance ; les 10 premiers, puis « +N » ; neuf = la clé qui brille un instant
+    // ath.build(liste, neuf) : la rangée du build au-dessus de la vie : [{ k, ic, couleur, n }] dans l'ordre d'importance ; les 10 premiers (moins si la place manque, en 667 × 375), puis « +N » ; neuf = la clé qui brille un instant
+    // la place qu'il y a au-dessus de la vie : entre le bord droit du joystick et le premier bouton visible du coin (bouton libre, Sneak…), centrée sur l'écran
+    const gaucheDe = e => {
+      let x = 0;
+      for (let n = e; n && n !== IN && n !== B; n = n.offsetParent) x += n.offsetLeft;
+      return Math.round(x);
+    };
+    function buildPlace() {
+      const W = IN.offsetWidth || 844,
+        jd = joyE.offsetWidth ? gaucheDe(joyE) + joyE.offsetWidth + 8 : 130;
+      let cd = W;
+      for (const b of [bFree, bSneak, bAb, bExtra, main])
+        if (b && b.offsetWidth && !b.hidden && getComputedStyle(b).display !== 'none')
+          cd = Math.min(cd, gaucheDe(b) - 8);
+      const pas = document.documentElement.classList.contains('sm') ? 24 : 28;
+      return { W, jd, cd, pas, max: Math.max(3, Math.min(11, Math.floor((cd - jd + 4) / pas))) };
+    }
+    let buildL = [],
+      buildN = '';
+    addEventListener('resize', () => {
+      A.build(buildL, buildN);
+    });
     A.build = (liste, neuf) => {
       const L = Array.isArray(liste) ? liste : [];
-      if (!change('build', JSON.stringify([L.map(x => [x.k, x.n, x.couleur]), neuf || '']))) return;
+      buildL = L;
+      buildN = neuf || '';
+      const P = buildPlace(),
+        max = P.max,
+        vus = L.length > max ? max - 1 : L.length,
+        // centrée sur l'écran (au-dessus de la vie) si elle tient, sinon décalée juste ce qu'il faut pour rester entre le joystick et le coin
+        w = Math.min(L.length, max) * P.pas,
+        x = Math.round(Math.max(P.jd, Math.min(P.cd - w, P.W / 2 - w / 2)));
+      if (!change('build', JSON.stringify([L.map(x => [x.k, x.n, x.couleur]), neuf || '', max, x]))) return;
+      buildE.style.left = x + 'px';
       buildE.innerHTML = '';
       buildE.hidden = !L.length;
-      L.slice(0, 10).forEach(x => {
+      L.slice(0, Math.min(10, vus)).forEach(x => {
         const s = mk('span', x.k && x.k === neuf ? 'neuf' : '', buildE);
         s.style.setProperty('--r', couleurSure(x.couleur));
         s.textContent = String(x.ic || '?').slice(0, 2);
         if (x.n > 1) mk('sup', '', s).textContent = '×' + Math.min(99, x.n);
       });
-      if (L.length > 10) mk('span', 'plus', buildE).textContent = '+' + (L.length - 10);
+      const montres = Math.min(10, vus);
+      if (L.length > montres) mk('span', 'plus', buildE).textContent = '+' + (L.length - montres);
     };
     A.vie = (hp, max) => {
       const f = Math.max(0, Math.min(1, hp / (max || 1)));
