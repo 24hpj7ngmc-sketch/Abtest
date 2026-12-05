@@ -1571,6 +1571,7 @@ function vilMigrate() {
 function vilClear() {
   for (const B of save.vil.slice()) {
     if (B.o) continue; // la Maison d'un membre reste : elle est à lui
+    if (B.t === 'atelier') continue; // (V18.2) l'Atelier des bâtisseurs reste : sans lui, plus rien ne se bâtit
     if (B.c) save.gold += B.c;
     if (B.az) save.az = (save.az || 0) + B.az; // (ressources) l'Alzium d'un décor
     vilDel(B);

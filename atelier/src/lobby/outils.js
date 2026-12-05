@@ -263,6 +263,12 @@ function lobAct(n) {
         toastT = 3.5;
         return;
       }
+      if (B.t === 'atelier') {
+        // (V18.2) sans lui, plus rien ne se bâtit : il se déplace (Action) mais ne se range pas
+        toast('L’Atelier des bâtisseurs ne se range pas : c’est là qu’on bâtit. Déplace-le avec Action');
+        toastT = 3.5;
+        return;
+      }
       vilTake(B);
       toast(CAT[B.t].n + ' : rangé' + (B.c ? ' · +' + B.c + ' or' : '') + (B.az ? ' · +' + B.az + ' Alzium' : ''));
     }

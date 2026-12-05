@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V18.1</title>
+<title>Abtest. V18.2</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -29376,6 +29376,7 @@ return back;
 function vilClear() {
 for (const B of save.vil.slice()) {
 if (B.o) continue;
+if (B.t === 'atelier') continue;
 if (B.c) save.gold += B.c;
 if (B.az) save.az = (save.az || 0) + B.az;
 vilDel(B);
@@ -32880,6 +32881,11 @@ toast('Cette maison est celle de ' + (B.on || 'un membre') + ' : lui seul la ran
 toastT = 3.5;
 return;
 }
+if (B.t === 'atelier') {
+toast('L’Atelier des bâtisseurs ne se range pas : c’est là qu’on bâtit. Déplace-le avec Action');
+toastT = 3.5;
+return;
+}
 vilTake(B);
 toast(CAT[B.t].n + ' : rangé' + (B.c ? ' · +' + B.c + ' or' : '') + (B.az ? ' · +' + B.az + ' Alzium' : ''));
 }
@@ -36017,7 +36023,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V18.1', secret: devSecret }
+version: { texte: 'V18.2', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -38761,30 +38767,49 @@ fait: () => atelBatir(sel)
 };
 };
 function atelierInstall() {
-if (save.atel || VISIT.on || window.__nodemo) return;
+if (VISIT.on || window.__nodemo || (typeof CR !== 'undefined' && CR.away)) return;
+const premiere = !save.atel;
+if (!premiere && hasB('atelier')) return;
 save.atel = 1;
-const poser = k => {
+const mettre = (k, x, z, r) => {
+lQuiet = true;
+vilPlace(k, x, z, r);
+lQuiet = false;
+return 1;
+};
+const poser = (k, partout) => {
 if (hasB(k) || !CAT[k]) return 0;
 const ps = [TPLOT[k]].concat(
 PLOTS.map((_, i) => i).filter(i => i >= 6 && i !== TPLOT[k] && !Object.values(TPLOT).includes(i))
 ),
 i = ps.find(i => PLOTS[i] && !vilWhy(k, PLOTS[i].x, PLOTS[i].z));
-if (i === undefined) return -1;
-lQuiet = true;
-vilPlace(k, PLOTS[i].x, PLOTS[i].z, -PLOTS[i].a);
-lQuiet = false;
-return 1;
+if (i !== undefined) return mettre(k, PLOTS[i].x, PLOTS[i].z, -PLOTS[i].a);
+if (partout)
+for (let R = 40; R < RI - 10; R += 6)
+for (let n = Math.round((2 * Math.PI * R) / 8), j = 0; j < n; j++) {
+const a = (j / n) * 2 * Math.PI,
+x = Math.sin(a) * R,
+z = -Math.cos(a) * R;
+if (!vilWhy(k, x, z)) return mettre(k, x, z, -a);
+}
+return -1;
 };
-const a = poser('atelier'),
-c = poser('carriere');
+const a = poser('atelier', true),
+c = premiere ? poser('carriere') : 0;
 if (a || c) {
+if (a > 0 || c > 0) {
 vilGround();
 lobSync();
+}
 setTimeout(() => {
 toast(
 a > 0
+? premiere
 ? 'Nouveau bâtiment : l’Atelier des bâtisseurs' + (c > 0 ? ' et une Carrière' : '')
-: 'Nouveau bâtiment : l’Atelier des bâtisseurs, à retrouver dans la liste des bâtiments',
+: 'L’Atelier des bâtisseurs est revenu sur ton île : c’est là qu’on bâtit'
+: a < 0
+? 'Plus de place pour l’Atelier des bâtisseurs : range un bâtiment au Marteau, il reviendra au prochain chargement'
+: 'Nouveau bâtiment : une Carrière',
 { marque: 'new' }
 );
 toastT = 6;

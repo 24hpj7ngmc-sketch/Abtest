@@ -314,32 +314,54 @@ BATD.atelier = () => {
     }
   };
 };
-// ---- l'Atelier (et une première Carrière) posés tout seuls dans une île d'avant : une seule fois, sur une parcelle libre, rien d'écrasé (comme la Mairie)
+// ---- l'Atelier (et une première Carrière) posés tout seuls dans une île d'avant, sur une parcelle libre, rien d'écrasé (comme la Mairie).
+// (V18.2) L'Atelier est la seule façon de bâtir : s'il manque sur ton île (pas de parcelle libre à son arrivée, une vieille version qui l'a rangé…),
+// il est reposé à chaque chargement, sur une parcelle ou, faute de mieux, à la première place libre autour du village. La Carrière, elle, une seule fois.
 function atelierInstall() {
-  if (save.atel || VISIT.on || window.__nodemo) return;
+  if (VISIT.on || window.__nodemo || (typeof CR !== 'undefined' && CR.away)) return;
+  const premiere = !save.atel;
+  if (!premiere && hasB('atelier')) return;
   save.atel = 1;
-  const poser = k => {
+  const mettre = (k, x, z, r) => {
+    lQuiet = true;
+    vilPlace(k, x, z, r);
+    lQuiet = false;
+    return 1;
+  };
+  const poser = (k, partout) => {
     if (hasB(k) || !CAT[k]) return 0;
     const ps = [TPLOT[k]].concat(
         PLOTS.map((_, i) => i).filter(i => i >= 6 && i !== TPLOT[k] && !Object.values(TPLOT).includes(i))
       ),
       i = ps.find(i => PLOTS[i] && !vilWhy(k, PLOTS[i].x, PLOTS[i].z));
-    if (i === undefined) return -1;
-    lQuiet = true;
-    vilPlace(k, PLOTS[i].x, PLOTS[i].z, -PLOTS[i].a);
-    lQuiet = false;
-    return 1;
+    if (i !== undefined) return mettre(k, PLOTS[i].x, PLOTS[i].z, -PLOTS[i].a);
+    // plus de parcelle libre : des cercles autour du village, du plus près au plus loin, le bâtiment tourné vers le centre (comme sur une parcelle)
+    if (partout)
+      for (let R = 40; R < RI - 10; R += 6)
+        for (let n = Math.round((2 * Math.PI * R) / 8), j = 0; j < n; j++) {
+          const a = (j / n) * 2 * Math.PI,
+            x = Math.sin(a) * R,
+            z = -Math.cos(a) * R;
+          if (!vilWhy(k, x, z)) return mettre(k, x, z, -a);
+        }
+    return -1;
   };
-  const a = poser('atelier'),
-    c = poser('carriere'); // une Carrière aussi : sans elle, pas de Marbrufle pour bâtir quoi que ce soit
+  const a = poser('atelier', true),
+    c = premiere ? poser('carriere') : 0; // une Carrière aussi, la première fois : sans elle, pas de Marbrufle pour bâtir quoi que ce soit
   if (a || c) {
-    vilGround();
-    lobSync();
+    if (a > 0 || c > 0) {
+      vilGround();
+      lobSync();
+    }
     setTimeout(() => {
       toast(
         a > 0
-          ? 'Nouveau bâtiment : l’Atelier des bâtisseurs' + (c > 0 ? ' et une Carrière' : '')
-          : 'Nouveau bâtiment : l’Atelier des bâtisseurs, à retrouver dans la liste des bâtiments',
+          ? premiere
+            ? 'Nouveau bâtiment : l’Atelier des bâtisseurs' + (c > 0 ? ' et une Carrière' : '')
+            : 'L’Atelier des bâtisseurs est revenu sur ton île : c’est là qu’on bâtit'
+          : a < 0
+            ? 'Plus de place pour l’Atelier des bâtisseurs : range un bâtiment au Marteau, il reviendra au prochain chargement'
+            : 'Nouveau bâtiment : une Carrière',
         { marque: 'new' }
       );
       toastT = 6;
