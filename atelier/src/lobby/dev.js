@@ -11,6 +11,7 @@ function ldevDraw() {
     B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
     B('faux', 'Faux coéquipier : ' + (LN.faux ? 'oui' : 'non'), LN.faux) +
     B('hv', 'Remplir les récoltes') +
+    B('beb', 'Faire venir une bande de bébés dragons') +
     B('gold', '+1000 or') +
     B('mat', '+500 Azium et +500 Marbrufle') +
     B('ren', '+200 renom') +
@@ -54,6 +55,10 @@ function ldevDraw() {
           } else if (a === 'gold') {
             save.gold += 1000;
             toast('+1000 or');
+          } else if (a === 'beb') {
+            // (ressources) une bande de bébés dragons tout de suite (chez soi seulement)
+            bebVenir();
+            toast('Une bande de bébés dragons arrive');
           } else if (a === 'ren') {
             save.qd += 20;
           } else if (a === 'bmax') {
