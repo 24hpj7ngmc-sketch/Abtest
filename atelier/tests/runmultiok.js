@@ -122,7 +122,7 @@ const SHOT = !!process.env.SHOT,
     });
     await S.reload();
     await S.waitForFunction(() => window.__g && __g().save && document.getElementById('mini'));
-    await W(S, 600);
+    await W(S, 2500); // (géants) la page met plus longtemps à se poser après le rechargement
     ok(
       'réglage coupé, gardé au rechargement (aj2 dit que la décision est prise)',
       await G(S, () => {

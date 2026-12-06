@@ -464,7 +464,13 @@ const SHOT = !!process.env.SHOT;
     window.__tt = [];
   });
   await p2.goto('file://' + path.resolve('construit/test-plan.html'));
-  await p2.waitForTimeout(900);
+  // (géants) la page est plus lourde : on attend qu'elle ait relu la sauvegarde, pas un temps fixe
+  await p2
+    .waitForFunction(() => typeof __g === 'function' && __g().save && __g().save.vil.length > 6, null, {
+      timeout: 20000
+    })
+    .catch(() => {});
+  await p2.waitForTimeout(600);
   const v2 = await p2.evaluate(() => {
     const g = __g(),
       s = g.save;
