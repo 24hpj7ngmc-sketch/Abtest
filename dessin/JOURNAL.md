@@ -3,6 +3,11 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-06 — « Braise essai » allégé pour le jeu
+- **Pour le dessinateur** : Braise essai passe de 12 172 à 3 576 triangles (les héros du jeu : 2 000 à 3 100), à son aspect presque identique : moins de faces sur les pièces rondes (le lissage garde l'arrondi), des liserés plus simples, des bords de plaques moins découpés. Le col doré est aussi recollé à l'armure dans le dos (il en était décollé).
+- Demandé par le dessinateur : « il faut qu'il rentre dans le jeu absolument ». **Pour Frédéric** : il souhaite que Braise essai (`hero.braise.essai`) entre dans le jeu ; 3 576 triangles (body 2 576, bras 2 × 500), recette de héros (`jambes`, `mainD`, `labelY`, `pas`). Pas de `ctx.arme` propre (bras le long du corps) ni de palette d'élément : à adapter à l'entrée.
+- Fichier : `modeles/lobby/braise-essai.js` (même clé).
+
 ## 2026-12-06 — « Braise essai » : la fiche FWQQNQ devient un héros en 3D
 - **Pour le dessinateur** : Braise essai est dans Héros : armure argentée aux liserés dorés, col doré, mentonnière percée de trous dorés, cornes noires sur disques dorés, casque arrondi (le dessus monte vers l'arrière), plastron qui finit en pointe sur le rouge, plaque du ventre gris foncé dessous et protège-bassin argenté par-dessus (une seule pièce), body rouge d'une seule pièce sous toute l'armure, poings gantés aux losanges en or, ses pieds. Corps affiné (poitrine ≈ 35 cm). Rendu lisse avec une touche dessin animé (contour fin, ombres douces). L'armure ne bouge pas. Braise en armure ne change pas.
 - Demandé par le dessinateur : la fiche FWQQNQ (Braise essai, Héros, Île céleste). Questions puis premiers jets en 3D (non publiés) corrigés avec lui jusqu'à son « ok » du 06/12.

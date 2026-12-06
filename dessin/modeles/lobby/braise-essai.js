@@ -161,7 +161,7 @@
   };
   // galette : un contour de face [[x, y], …] épais de d (de z0 − d à z0), bords arrondis en quart de cercle de rayon r ;
   // les faces avant et arrière restent planes (on y pose liserés et motifs)
-  const galette = (pts, z0, d, r, n = 4) => {
+  const galette = (pts, z0, d, r, n = 2) => {
     const S = [],
       zf = z0 - d,
       bord = (t, z) =>
@@ -175,8 +175,8 @@
   // l'épaulière (côté sd) : de face une pointe (bord du haut presque droit, bord du bas qui remonte vers la pointe) ;
   // de profil un dôme (dessus arrondi, dessous plat) ; dessous, son rebord noir, en V vers le bas (comme sur le profil)
   const epauliere = (sd) => {
-    const N = 18,
-      M = 16,
+    const N = 7,
+      M = 5,
       dome = [],
       rebord = [],
       arete = [],
@@ -240,10 +240,10 @@
           { ...metal },
         ),
       );
-      b.add(K.sph(0.058, 20, 14), { ...rond, p: P });
-      b.add(K.tube([P, G], [0.05, 0.078], 20), rond);
-      b.add(K.sph(0.078, 20, 14), { ...rond, p: G, s: [1, 1, 0.95] });
-      b.add(K.tube([G, H], [0.07, 0.085], 20), rond);
+      b.add(K.sph(0.058, 8, 5), { ...rond, p: P });
+      b.add(K.tube([P, G], [0.05, 0.078], 7), rond);
+      b.add(K.sph(0.078, 8, 5), { ...rond, p: G, s: [1, 1, 0.95] });
+      b.add(K.tube([G, H], [0.07, 0.085], 7), rond);
     });
     const jambes = b.items.length;
     // --- d'après son dessin du torse (06/12) : de haut en bas, le plastron argenté (il finit en pointe vers le haut, avec des
@@ -283,11 +283,11 @@
         0.075,
         0.15,
         0.012,
-        3,
+        1,
       ),
       fonce,
     );
-    b.add(galette(PB, 0.09, 0.18, 0.014, 4), {
+    b.add(galette(PB, 0.09, 0.18, 0.014, 1), {
       c: 0x7c828a,
       c2: GR_L,
       ch: "m",
@@ -302,7 +302,7 @@
           [0.122, 0.953, -0.0905],
         ],
         0.003,
-        5,
+        3,
       ),
       { c: 0x2e3136, jit: 0 },
     );
@@ -317,7 +317,7 @@
           [0.148, 0.879],
         ].map(([x, y]) => [x, y, -0.0905]),
         0.0055,
-        6,
+        3,
       ),
       dore,
     );
@@ -338,7 +338,7 @@
         0.055,
         0.11,
         0.025,
-        4,
+        1,
       ),
       {
         c: ROUGE_D,
@@ -359,23 +359,23 @@
         [0.01, 1.1925],
       ]),
     );
-    b.add(galette(TORSE, 0.1, 0.2, 0.014, 4), rond);
+    b.add(galette(TORSE, 0.1, 0.2, 0.014, 1), rond);
     b.add(K.box(0.01, 0.12, 0.008), { ...dore, p: [0, 1.37, -0.103] });
     // --- le dos : une plaque à arête
     b.add(K.box(0.25, 0.3, 0.02), { ...metal, p: [0, 1.28, 0.105] });
     b.add(K.box(0.01, 0.3, 0.008), { ...dore, p: [0, 1.28, 0.117] });
     // --- le cou
     // le col de l'armure : un col court qui se tient debout autour du cou (plus bas devant, plus haut derrière), doré ; dedans, la sous-couche rouge sous le menton
-    b.group({ p: [0, 1.462, 0], r: [-0.3, 0, 0] }, (g) => {
-      g.add(K.cyl(0.118, 0.124, 0.05, 32, { open: true }), { ...dore });
-      g.add(K.cyl(0.104, 0.11, 0.05, 32, { open: true }), { ...dore });
-      g.add(K.torus(0.112, 0.008, 6, 32), {
+    b.group({ p: [0, 1.447, 0.005], r: [-0.14, 0, 0] }, (g) => {
+      g.add(K.cyl(0.118, 0.124, 0.05, 12, { open: true }), { ...dore });
+      g.add(K.cyl(0.104, 0.11, 0.05, 12, { open: true }), { ...dore });
+      g.add(K.torus(0.112, 0.008, 3, 12), {
         ...dore,
         p: [0, 0.025, 0],
         r: [PI / 2, 0, 0],
       });
     });
-    b.add(K.cyl(0.092, 0.095, 0.05, 28), {
+    b.add(K.cyl(0.092, 0.095, 0.05, 12), {
       c: ROUGE,
       flat: false,
       jit: 0,
@@ -386,8 +386,8 @@
       const E = epauliere(sd);
       b.add(E.dome, rond);
       b.add(E.rebord, { c: NOIR, c2: NOIR_L, ch: "s", flat: false, jit: 0 });
-      b.add(K.tube(E.arete, 0.007, 5), dore);
-      b.add(K.tube(E.bord, 0.006, 5), dore);
+      b.add(K.tube(E.arete, 0.007, 3), dore);
+      b.add(K.tube(E.bord, 0.006, 3), dore);
     });
     // --- le casque (de face : haut et anguleux, il se rétrécit vers le menton) : le bloc, puis un cadre devant, percé de
     // l'ouverture du visage (large en haut, deux pointes qui descendent de part et d'autre de la mentonnière)
@@ -402,8 +402,8 @@
       [0.01, 1.462],
     ]);
     const sections = [];
-    for (let k = 0; k <= 16; k++) {
-      const t = k / 16,
+    for (let k = 0; k <= 4; k++) {
+      const t = k / 4,
         z = -0.095 + 0.205 * t,
         monte = 0.05 * Math.sin((PI / 2) * Math.min(1, t / 0.8)),
         coin = t > 0.75 ? Math.sin((PI / 2) * ((t - 0.75) / 0.25)) : 0;
@@ -473,7 +473,7 @@
           [0.05, 1.646, -0.108],
         ],
         0.0035,
-        5,
+        3,
       ),
       dore,
     );
@@ -484,7 +484,7 @@
           [0, 1.632, -0.11],
         ],
         0.0035,
-        5,
+        3,
       ),
       dore,
     );
@@ -503,7 +503,7 @@
       K.tube(
         OUV.map(([x, y]) => [x, y, -0.11]),
         0.0035,
-        5,
+        3,
       ),
       dore,
     );
@@ -515,7 +515,7 @@
       [0.014, 1.481],
       [0, 1.47],
     ].forEach(([x, y]) =>
-      b.add(K.cyl(0.0045, 0.0045, 0.004, 24), {
+      b.add(K.cyl(0.0045, 0.0045, 0.004, 6), {
         ...dore,
         p: [x, y, -0.1155],
         r: [PI / 2, 0, 0],
@@ -523,7 +523,7 @@
     );
     b.sym((sd) =>
       [1.5, 1.485, 1.47].forEach((y) =>
-        b.add(K.cyl(0.004, 0.004, 0.004, 16), {
+        b.add(K.cyl(0.004, 0.004, 0.004, 6), {
           ...dore,
           p: [sd * 0.079, y, -0.075],
           r: [0, 0, PI / 2],
@@ -554,7 +554,7 @@
         c: BLANC,
         jit: 0,
       });
-      b.add(K.cyl(0.0085, 0.0085, 0.002, 24), {
+      b.add(K.cyl(0.0085, 0.0085, 0.002, 6), {
         c: TRAIT,
         p: [sd * 0.026, 1.538, -0.0995],
         r: [PI / 2, 0, 0],
@@ -576,9 +576,9 @@
     b.sym((sd) => {
       const D = [sd * 0.098, 1.655, 0.01],
         r = [0, 0, -sd * 0.78];
-      b.add(K.cyl(0.032, 0.034, 0.014, 18), { ...dore, p: D, r });
+      b.add(K.cyl(0.032, 0.034, 0.014, 8), { ...dore, p: D, r });
       b.group({ p: D, r }, (g) =>
-        g.add(K.cone(0.02, 0.11, 14), {
+        g.add(K.cone(0.02, 0.11, 8), {
           c: NOIR,
           c2: NOIR_L,
           ch: "s",
@@ -604,15 +604,15 @@
         ),
         { c: ROUGE_D, c2: ROUGE, flat: false, jit: 0 },
       );
-      a.add(K.cyl(0.08, 0.068, 0.14, 24), { ...rond, p: [x1, 1.12, 0] });
-      a.add(K.cyl(0.084, 0.084, 0.014, 24), { ...dore, p: [x1, 1.19, 0] });
-      a.add(K.cyl(0.058, 0.058, 0.045, 24), {
+      a.add(K.cyl(0.08, 0.068, 0.14, 10), { ...rond, p: [x1, 1.12, 0] });
+      a.add(K.cyl(0.084, 0.084, 0.014, 10), { ...dore, p: [x1, 1.19, 0] });
+      a.add(K.cyl(0.058, 0.058, 0.045, 10), {
         flat: false,
         c: ROUGE,
         p: [x2, 1.03, 0],
       });
-      a.add(K.cyl(0.078, 0.058, 0.27, 24), { ...rond, p: [x2, 0.875, 0] });
-      a.add(K.cyl(0.082, 0.082, 0.014, 24), {
+      a.add(K.cyl(0.078, 0.058, 0.27, 10), { ...rond, p: [x2, 0.875, 0] });
+      a.add(K.cyl(0.082, 0.082, 0.014, 10), {
         c: GR_L,
         ch: "s",
         p: [x2, 1.005, 0],
@@ -622,12 +622,12 @@
       a.group({ p: [x2, 0.705, 0] }, (h) => {
         h.add(K.box(0.06, 0.09, 0.085), { ...rond, p: [0, 0.005, 0] });
         [-0.03, -0.01, 0.01, 0.03].forEach((z, i) => {
-          h.add(K.cyl(0.011, 0.011, 0.05, 24), {
+          h.add(K.cyl(0.011, 0.011, 0.05, 5), {
             ...rond,
             p: [-sd * 0.004, -0.04 + 0.006 * Math.abs(i - 1.5), z],
             r: [0, 0, PI / 2],
           });
-          h.add(K.cyl(0.0125, 0.0125, 0.004, 24), {
+          h.add(K.cyl(0.0125, 0.0125, 0.004, 4), {
             c: GR_D,
             ch: "s",
             flat: false,
@@ -648,7 +648,7 @@
           jit: 0,
           p: [sd * 0.031, -0.012, 0],
         });
-        h.add(K.cyl(0.011, 0.011, 0.055, 24), {
+        h.add(K.cyl(0.011, 0.011, 0.055, 5), {
           ...rond,
           p: [-sd * 0.02, -0.025, -0.045],
           r: [PI / 2, 0, 0.5 * sd],
