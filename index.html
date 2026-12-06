@@ -692,6 +692,137 @@ button:focus-visible {
   touch-action: pan-y;
   background: var(--panel-solid);
 }
+/* (îles d'essai, partie C) « Remettre mon île à zéro » : la double confirmation (lobby/raz.js), téléphone couché */
+#razV {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px max(18px, env(safe-area-inset-right, 0px)) 10px max(18px, env(safe-area-inset-left, 0px));
+  color: var(--fg);
+  font-family: var(--body);
+}
+#razV[hidden] {
+  display: none;
+}
+#razV * {
+  box-sizing: border-box;
+}
+.raz-voile {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 20, 28, 0.72);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.raz-carte {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  background: rgba(8, 28, 38, 0.94);
+  border: 1px solid var(--danger);
+  box-shadow: 0 0 0 1px var(--danger) inset;
+  border-radius: 12px;
+  padding: 10px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.raz-carte.raz-e2 {
+  width: min(460px, 100%);
+}
+.raz-carte h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 19px;
+  color: var(--danger);
+}
+.raz-sous {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mute);
+}
+.raz-sous b {
+  color: var(--fg);
+}
+.raz-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+.raz-col {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.raz-col > b {
+  font-family: var(--display);
+  font-size: 13px;
+}
+.raz-perdu > b {
+  color: var(--danger);
+}
+.raz-garde > b {
+  color: var(--bois);
+}
+.raz-col ul {
+  margin: 4px 0 0;
+  padding-left: 15px;
+}
+.raz-col i {
+  color: var(--danger);
+  font-style: normal;
+}
+#razNom {
+  width: 100%;
+  font: 600 16px var(--body);
+  color: var(--fg);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  outline: none;
+}
+#razNom:focus {
+  border-color: var(--danger);
+}
+.raz-bas {
+  display: flex;
+  gap: 10px;
+}
+.raz-bas button {
+  flex: 1;
+  border-radius: 8px;
+  padding: 8px 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15px;
+}
+.raz-creux {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+}
+.raz-rouge {
+  border: 0;
+  background: var(--danger);
+  color: #2a0905;
+}
+.raz-rouge:disabled {
+  opacity: 0.4;
+}
+.raz-msg {
+  margin: 0;
+  min-height: 15px;
+  font-size: 12px;
+  color: var(--gold);
+  text-align: center;
+}
 .lobby .veil {
   background: rgba(8, 10, 34, 0.6);
 }
@@ -3243,6 +3374,102 @@ html.cielon #toast {
   flex: 2;
   margin: 0;
 }
+/* (îles d'essai) croquis validé du sélecteur (6/12) : la pastille DEV du titre, les cartes ÎLE D'ESSAI (bord bleu), « + Nouvelle île d'essai » et ses trois départs ;
+   la question avant d'aller sur l'île d'essai d'un pote, la confirmation du ✕ ; la ligne « Îles d'essai » du menu DEV ; la pastille de l'encart en jeu */
+.sel-devb {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: #3fd0ff;
+  color: #06222c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  vertical-align: middle;
+}
+.sel-past.dv {
+  background: #3fd0ff;
+  color: #06222c;
+}
+.sel-carte.dv {
+  border-color: rgba(63, 208, 255, 0.75);
+}
+.sel-pasts {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  display: flex;
+  gap: 4px;
+}
+.sel-pasts .sel-past {
+  position: static;
+}
+.sel-ch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  width: 100%;
+}
+.sel-ch .sel-solid,
+.sel-ch .sel-creux {
+  margin: 0;
+  padding: 7px 0;
+  font-size: 14px;
+}
+.sel-ess .sel-pst {
+  position: static;
+  align-self: flex-start;
+}
+.dv-ess {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border: 1px solid rgba(63, 208, 255, 0.75);
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.dv-ess b {
+  color: #3fd0ff;
+}
+.dv-ess input {
+  flex: 1;
+  min-width: 90px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg);
+  padding: 5px 8px;
+  font-size: 13px;
+  outline: none;
+}
+.dv-eb {
+  border: 0;
+  border-radius: 6px;
+  background: #3fd0ff;
+  color: #06222c;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.dv-essm {
+  color: var(--mute);
+}
+.ess-enc {
+  align-self: flex-start;
+  margin-bottom: 2px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #3fd0ff;
+  color: #06222c;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
 .sel-msg {
   margin: 0;
   min-height: 0;
@@ -3424,6 +3651,220 @@ html.cielon #toast {
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script id="bascule">
+// [interface/bascule.js] (îles d'essai, commande claude/prompt-iles-essai.md, contrat docs/ILES-ESSAI-CONTRAT.md) Les sauvegardes du téléphone : la vraie île et les îles d'essai.
+// Son propre <script>, AVANT les jeux et le lobby (build.py) : il remet d'aplomb un changement d'île coupé avant que quiconque lise sa sauvegarde.
+// La sauvegarde CHARGÉE est toujours dans les clés de toujours (CLES : `ile5-save`, `dernier-toit-v1`) : le lobby et Dernier Toit n'en savent rien.
+// Les autres attendent dans `ile5-slot/<id>/<clé>` : id 'vraie' (la vraie île, quand une île d'essai est chargée), 'e1', 'e2'… (une île d'essai à soi), 'p1'… (le perso d'essai d'un pote).
+// `ile5-actif` : l'id chargé ('' = la vraie île). `ile5-essais` : la liste (commune à toutes les sauvegardes) [{ id, nom, sorte: 'mien'|'pote', code, role, depart, cree }].
+// Changer d'île (ESSAI.aller) : un journal `ile5-bascule` { de, vers, etape } : 1) la sauvegarde chargée est copiée dans son tiroir (étape 2 écrite ensuite), 2) celle d'arrivée est posée
+// dans les clés de toujours, 3) `ile5-actif` = vers, le journal est effacé, la page est rechargée. Coupé à l'étape 1 : on reste où l'on était (rien n'a bougé) ; à l'étape 2 : on refait 2 et 3.
+// Pendant ce temps plus rien n'écrit la sauvegarde (window.__bascule : persist() s'arrête), même la page qui part.
+// Communs à toutes les sauvegardes : le nom (`ile5-nom`), le compte du serveur (`ile5-nuage*`), le mode DEV (dev, devOk, devOpt, recopiés d'une sauvegarde à l'autre), le mot secret (`ile5-essai-mot`), la liste.
+(function () {
+  const LS = window.localStorage,
+    CLES = ['ile5-save', 'dernier-toit-v1'],
+    KA = 'ile5-actif',
+    KB = 'ile5-bascule',
+    KL = 'ile5-essais',
+    KP = 'ile5-apres',
+    KM = 'ile5-essai-mot',
+    MAXMIEN = 6,
+    // l'empreinte (SHA-256) du mot secret de Frédéric : le mot n'est écrit nulle part ; un test peut en poser une autre (window.__essaiEmpreinte)
+    EMPREINTE = window.__essaiEmpreinte || '4654d793972c3b6a1d48fb0ab58d9cb0de46c3d33d605f9222c283dfaa12d420';
+  const tiroir = (id, k) => 'ile5-slot/' + id + '/' + k;
+  const lit = k => {
+    try {
+      return LS.getItem(k);
+    } catch (_) {
+      return null;
+    }
+  };
+  const met = (k, v) => {
+    if (v === null || v === undefined) LS.removeItem(k);
+    else LS.setItem(k, v);
+  };
+  const json = (s, d) => {
+    try {
+      const v = JSON.parse(s);
+      return v === null || v === undefined ? d : v;
+    } catch (_) {
+      return d;
+    }
+  };
+  const actif = () => lit(KA) || '';
+  // la sauvegarde d'arrivée posée dans les clés de toujours, avec le mode DEV de celle qui part
+  function poser(vers, dev) {
+    for (const k of CLES) {
+      let v = lit(tiroir(vers || 'vraie', k));
+      if (k === 'ile5-save') {
+        const o = json(v, null) || { shards: 300, lv: {} }; // rien dans le tiroir : comme un joueur qui ouvre le jeu pour la première fois
+        if (dev) Object.assign(o, dev);
+        v = JSON.stringify(o);
+      }
+      met(k, v);
+    }
+  }
+  // (au chargement) un changement d'île coupé : on le termine ou on l'oublie
+  function reprendre() {
+    const B = json(lit(KB), null);
+    if (!B || typeof B !== 'object') return;
+    if (B.etape >= 2) {
+      poser(B.vers, B.dev);
+      met(KA, B.vers || null);
+    }
+    met(KB, null);
+  }
+  try {
+    reprendre();
+  } catch (_) {}
+  const liste = () => {
+    const L = json(lit(KL), []);
+    return Array.isArray(L) ? L.filter(o => o && typeof o.id === 'string' && /^[ep]\d+$/.test(o.id)) : [];
+  };
+  const ecrireListe = L => met(KL, JSON.stringify(L));
+  const info = id => liste().find(o => o.id === id) || null;
+  const neuf = p => {
+    const L = liste();
+    for (let i = 1; i < 99; i++) if (!L.some(o => o.id === p + i)) return p + i;
+    return p + Date.now();
+  };
+  // une copie de la vraie sauvegarde, sans ce qui la lie à ses îles en ligne (un nouveau code viendra tout seul) ; sansVillage : le perso seul (le perso d'essai d'un pote)
+  function copieVraie(sansVillage) {
+    const s = json(actif() ? lit(tiroir('vraie', 'ile5-save')) : lit('ile5-save'), null);
+    if (!s) return null;
+    Object.assign(s, { monCrew: '', monSync: '', crews: [], invites: [], apd: {}, rendus: {}, crewIci: '', selVu: {} });
+    if (sansVillage)
+      for (const k of ['vil', 'terr', 'evo', 'place', 'chf', 'carr', 'met', 'beb', 'geants']) delete s[k];
+    return s;
+  }
+  const dtVraie = () => (actif() ? lit(tiroir('vraie', 'dernier-toit-v1')) : lit('dernier-toit-v1'));
+  const E = {
+    CLES,
+    MAXMIEN,
+    actif,
+    liste,
+    info,
+    ecrireListe,
+    // l'île chargée est-elle une île d'essai ? et laquelle (l'entrée de la liste)
+    essai: () => (actif() ? info(actif()) : null),
+    // la vraie sauvegarde (l'objet), où qu'elle soit ; null si c'est elle qui est chargée (lire `save`)
+    vraie: () => (actif() ? json(lit(tiroir('vraie', 'ile5-save')), {}) : null),
+    // le mot secret a-t-il été tapé sur ce téléphone ?
+    motOk: () => lit(KM) === EMPREINTE,
+    // essaie un mot : vrai s'il est bon (gardé dans le téléphone) ; SHA-256 (crypto.subtle)
+    async tester(mot) {
+      const m = String(mot || '').trim();
+      if (!m || !(window.crypto && crypto.subtle)) return false;
+      const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m)),
+        x = Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join('');
+      if (x !== EMPREINTE) return false;
+      met(KM, x);
+      return true;
+    },
+    // une nouvelle île d'essai à soi : depart 'neuve' | 'copie' | 'max' ; rend son entrée (ou null : 6 au plus)
+    creer(depart, nom) {
+      const L = liste();
+      if (L.filter(o => o.sorte === 'mien').length >= MAXMIEN) return null;
+      const id = neuf('e'),
+        n = L.filter(o => o.sorte === 'mien').length + 1,
+        o = {
+          id,
+          sorte: 'mien',
+          depart,
+          code: '',
+          nom: String(
+            nom || 'Essai ' + n + ' · ' + { neuve: 'île neuve', copie: 'copie', max: 'au maximum' }[depart]
+          ).slice(0, 30),
+          cree: Date.now()
+        };
+      for (const k of CLES) met(tiroir(id, k), null);
+      if (depart === 'copie') {
+        met(tiroir(id, 'ile5-save'), JSON.stringify(copieVraie(false) || { shards: 300, lv: {} }));
+        met(tiroir(id, 'dernier-toit-v1'), dtVraie());
+      }
+      L.push(o);
+      ecrireListe(L);
+      return o;
+    },
+    // le perso d'essai d'un pote pour l'île d'essai `code` (une copie de son vrai perso, sans son village) ; rend l'entrée (déjà là : la même)
+    creerPote(code, nom, role) {
+      const L = liste(),
+        d = L.find(o => o.sorte === 'pote' && o.code === code);
+      if (d) {
+        if (role) d.role = role;
+        ecrireListe(L);
+        return d;
+      }
+      const id = neuf('p'),
+        o = {
+          id,
+          sorte: 'pote',
+          code,
+          role: role || 'invite',
+          nom: String(nom || 'Île d’essai').slice(0, 30),
+          cree: Date.now()
+        };
+      met(tiroir(id, 'ile5-save'), JSON.stringify(copieVraie(true) || { shards: 300, lv: {} }));
+      met(tiroir(id, 'dernier-toit-v1'), dtVraie());
+      L.push(o);
+      ecrireListe(L);
+      return o;
+    },
+    // changer une entrée de la liste (nom, code, rôle)
+    maj(id, champs) {
+      const L = liste(),
+        o = L.find(x => x.id === id);
+      if (!o) return;
+      Object.assign(o, champs);
+      ecrireListe(L);
+    },
+    // jeter une île d'essai (ou un perso d'essai) : sa sauvegarde et son entrée ; jamais celle qui est chargée ni la vraie
+    jeter(id) {
+      if (!id || id === 'vraie' || id === actif()) return false;
+      for (const k of CLES) met(tiroir(id, k), null);
+      ecrireListe(liste().filter(o => o.id !== id));
+      return true;
+    },
+    // ce qu'il faut faire en arrivant (posé par aller) : lu une seule fois
+    apres() {
+      const a = json(lit(KP), null);
+      met(KP, null);
+      return a && typeof a === 'object' ? a : null;
+    },
+    // aller sur la sauvegarde `vers` ('' = la vraie île), puis faire `apres` en arrivant ({ aller: code }, { rejoindre: code }, { inviter: code }, { max: 1 }…) ;
+    // o.coupe (tests) : s'arrêter juste après cette étape, comme une page coupée ; o.sansRecharger (tests)
+    aller(vers, apres, o) {
+      o = o || {};
+      vers = vers || '';
+      const de = actif();
+      if (vers && !info(vers)) return false;
+      window.__bascule = true; // plus aucune écriture de la sauvegarde d'ici au rechargement
+      const cur = json(lit('ile5-save'), {}),
+        dev = { dev: !!cur.dev, devOk: !!cur.devOk, devOpt: cur.devOpt || {} };
+      if (vers === de) {
+        met(KP, apres ? JSON.stringify(apres) : null);
+        if (!o.sansRecharger) location.reload();
+        return true;
+      }
+      met(KB, JSON.stringify({ de, vers, etape: 1, dev }));
+      if (o.coupe === 1) return true;
+      for (const k of CLES) met(tiroir(de || 'vraie', k), lit(k));
+      met(KB, JSON.stringify({ de, vers, etape: 2, dev }));
+      if (o.coupe === 2) return true;
+      poser(vers, dev);
+      if (o.coupe === 3) return true;
+      met(KA, vers || null);
+      met(KP, apres ? JSON.stringify(apres) : null);
+      met(KB, null);
+      for (const k of CLES) met(tiroir(vers || 'vraie', k), null); // la sauvegarde chargée ne reste pas en double (après le journal : coupé ici, rien ne manque)
+      if (!o.sansRecharger) location.reload();
+      return true;
+    }
+  };
+  window.ESSAI = E;
+})();
+</script>
 <script id="fiche-ile">
 (window.JEUX_FICHES = window.JEUX_FICHES || []).push({
   id: 'ile',
@@ -6835,6 +7276,7 @@ monSync: typeof r.monSync === 'string' ? r.monSync : '',
 invites: ilesLu(r.invites),
 selVu: nbLu(r.selVu),
 rendus: nbLu(r.rendus),
+razVu: nbLu(r.razVu),
 place: r.place && typeof r.place === 'object' && !Array.isArray(r.place) ? r.place : undefined,
 pv: r.pv && typeof r.pv === 'object' && !Array.isArray(r.pv) ? r.pv : undefined,
 past: r.past === false ? false : undefined,
@@ -6865,6 +7307,7 @@ for (const e of HEROS) if (!save.hl[e]) save.hl[e] = {};
 if (!save.sh || typeof save.sh !== 'object') save.sh = {};
 for (const e of HEROS) if (!Number.isFinite(save.sh[e])) save.sh[e] = save.shards;
 const persist = () => {
+if (window.__bascule) return;
 try {
 const V = window.__visit;
 const sv = a => (Array.isArray(a) && a.some(B => B.o) ? a.filter(B => !B.o) : a);
@@ -39547,7 +39990,8 @@ lobTool('main');
 ath.raz();
 ath.joyEtat(false);
 lobSync();
-const sel = !LB.seen && from !== 'game' && typeof selDemarrage === 'function' && selDemarrage();
+const ess = !LB.seen && from !== 'game' && essaiArrivee();
+const sel = !ess && !LB.seen && from !== 'game' && typeof selDemarrage === 'function' && selDemarrage();
 if (!sel) {
 if (premNeeded()) premOpen();
 else if (window.__autoPanel) portailOpen('ile');
@@ -42017,6 +42461,7 @@ crew || CREW.on ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île',
 ].concat(matEncart())
 );
 matEncartIcones();
+essaiEncart();
 }
 function lobArmes() {
 ath.armes(
@@ -44569,6 +45014,7 @@ VISIT.on && LDEV_ILE.includes(id) ? '' : `<button class="dv${on ? ' on' : ''}" d
 all = LOOT.every(L => save.loot[L[0]] > 0) && HEROS.every(e => save.loot['etoile_' + e]);
 $('lDevP').innerHTML =
 B('x', 'Fermer ✕') +
+essaiDevHtml() +
 B('fly', 'Vol libre : ' + (dev.fly ? 'oui' : 'non'), dev.fly) +
 B('fast', 'Vitesse ×3 : ' + (ldev.fast ? 'oui' : 'non'), ldev.fast) +
 B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
@@ -44591,6 +45037,7 @@ B('loot', all ? 'Vider le musée' : 'Tout le butin', all) +
 B('wmax', "Maxer l'arme en main") +
 B('hmax', 'Maxer ' + EL[tHero].hero) +
 B('zero', 'Arbres à zéro') +
+(razPeut() ? B('raz', 'Remettre mon île à zéro') : '') +
 B('demo', "Village d'exemple") +
 B('demoniv', "Village d'exemple au niveau de l'île") +
 B('inv5', '5 décors dans l’inventaire') +
@@ -44606,6 +45053,7 @@ b =>
 (b.onclick = () => {
 const a = b.dataset.a;
 if (VISIT.on && LDEV_ILE.includes(a)) return;
+if (a === 'raz') return razOuvrir();
 if (a === 'x') {
 $('lDevP').hidden = true;
 return;
@@ -44751,6 +45199,7 @@ lobSync();
 if (save.dev) ldevDraw();
 })
 );
+essaiDevLier();
 }
 const mg = $('mini').getContext('2d'),
 mapC = $('mapC'),
@@ -50992,6 +51441,374 @@ Object.assign({ id: o.id, auteur: o.auteur, nom: o.nom, type: o.type }, lobProj(
 )
 );
 }
+const ESS = {
+q: null,
+jeter: '',
+mot: '',
+ici: !!ESSAI.actif(),
+part: false
+};
+function essaiMoi() {
+return !!save.dev && ESSAI.motOk();
+}
+function essaiPote() {
+const e = ESS.ici ? ESSAI.essai() : null;
+return e && e.sorte === 'pote' ? e : null;
+}
+function essaiMien() {
+const e = ESS.ici ? ESSAI.essai() : null;
+return e && e.sorte === 'mien' ? e : null;
+}
+function essaiVraie() {
+return ESSAI.vraie() || save;
+}
+function essaiNomCourt(s) {
+return String(s == null ? '' : s).slice(0, 30);
+}
+function essaiHeros(n) {
+return !(n > 0) ? '' : n >= HEROS.length ? 'tous les héros' : n <= 1 ? 'héros de départ' : n + ' héros';
+}
+function essaiResume() {
+const o = { evo: Math.max(1, Math.min(6, save.evo || 1)), nh: HEROS.filter(hOk).length };
+if (CR.hv && CR.hv.nom && !CREW.on) o.nom = essaiNomCourt(CR.hv.nom);
+return o;
+}
+async function essaiAller(vers, apres) {
+if (window.__bascule || ESS.part) return false;
+ESS.part = true;
+const e = ESSAI.essai();
+if (e && e.sorte === 'mien' && !CREW.on && !VISIT.on) ESSAI.maj(e.id, essaiResume());
+try {
+if (typeof selQuitte === 'function') selQuitte();
+crewIciQuitte();
+persist();
+if (crewIci() && (CR.dirty || CR.pend.length)) {
+crewEcrit();
+await new Promise(r => setTimeout(r, 1200));
+}
+} catch (_) {}
+persist();
+const r = ESSAI.aller(vers, apres || {}, { sansRecharger: !!window.__sansRecharger });
+if (!r) ESS.part = false;
+return r;
+}
+function essaiArrivee() {
+const a = ESSAI.apres();
+if (!a) return false;
+if (a.jeter) essaiJeterLocal(a.jeter);
+if (a.max) essaiMax();
+setTimeout(() => essaiFaire(a), 60);
+return true;
+}
+async function essaiFaire(a) {
+if (a.msg) {
+toast(a.msg);
+toastT = 5;
+}
+if (a.aller) crewAller(a.aller, !!a.inv);
+else if (a.rejoindre || a.inviter) {
+const code = a.rejoindre || a.inviter;
+if (a.rejoindre) await crewRejoindre(code);
+else await crewInviter(code);
+if (CREW.code === code || window.__bascule) return;
+const p = essaiPote();
+if (p) {
+const garde = save.crews.some(c => c.c === p.code) || crewInvites().some(c => c.c === p.code);
+essaiAller('', { msg: CR.msg || 'Tu n’as pas pu y aller', jeter: garde ? '' : p.id });
+} else if (CR.msg) {
+toast(CR.msg);
+toastT = 5;
+}
+}
+}
+function essaiMax() {
+const d0 = save.dev;
+save.dev = true;
+try {
+save.evo = 6;
+ilCheck();
+vilDemo(null, false, true);
+for (const o of save.vil) {
+const C = CAT[o.t];
+if (C && C.up) {
+o.l = C.mx || 3;
+delete o.ch;
+vilRe(o);
+}
+}
+ilCheck();
+save.hwAll = 1;
+for (const h of HEROS) {
+if (!save.hl[h] || typeof save.hl[h] !== 'object') save.hl[h] = {};
+HT[h].nodes.forEach(n => (save.hl[h][n.id] = n.max));
+save.sh[h] = (save.sh[h] || 0) + 20000;
+}
+for (const w of ARMES) {
+if (!save.wl[w] || typeof save.wl[w] !== 'object') save.wl[w] = {};
+armNodes(w).forEach(n => (save.wl[w][n.id] = n.max));
+}
+ET.nodes.forEach(n => (save.we[n.id] = n.max));
+save.gold = (save.gold || 0) + 100000;
+for (const m of MATK) save[m] = (save[m] || 0) + 20000;
+} catch (e) {
+console.error(e);
+}
+save.dev = d0;
+lobSpawn();
+persist();
+syncHeroes();
+lobSync();
+setTimeout(() => {
+toast('Île d’essai au maximum : évolution 6, tous les bâtiments, héros et armes');
+toastT = 5;
+}, 700);
+}
+async function essaiRoute(code, mode) {
+const e = ESSAI.essai(),
+L = ESSAI.liste(),
+apres = mode === 'rejoindre' ? { rejoindre: code } : { inviter: code },
+m = L.find(o => o.sorte === 'mien' && o.code === code);
+if (m) {
+if (e && e.id === m.id) return false;
+essaiAller(m.id, {});
+return true;
+}
+const V = ESSAI.vraie();
+if (V && V.monCrew === code) {
+essaiAller('', {});
+return true;
+}
+const p = L.find(o => o.sorte === 'pote' && o.code === code);
+if (p) {
+if (e && e.id === p.id) return false;
+essaiAller(p.id, apres);
+return true;
+}
+if (!e && (code === save.monCrew || save.crews.some(c => c.c === code) || crewInvites().some(c => c.c === code)))
+return false;
+if (e && V && ((V.crews || []).some(c => c && c.c === code) || (V.invites || []).some(c => c && c.c === code))) {
+essaiAller('', apres);
+return true;
+}
+const nu = await crewPret();
+if (!nu) return true;
+let v;
+try {
+v = await crewPublic(code);
+} catch (_) {
+crewMsgRefus('Le serveur ne répond pas : réessaie dans un instant');
+return true;
+}
+if (!v || typeof v !== 'object') {
+crewMsg('Code inconnu : vérifie les 10 caractères');
+return true;
+}
+if (!v.essai) {
+if (!e) return false;
+essaiAller('', apres);
+return true;
+}
+const uid = nu.uid,
+membre = !!(v.membres && v.membres[uid]);
+if (mode === 'rejoindre' && !membre) {
+if (!crewCel(v)) {
+crewMsg(
+"Cette île n'est pas un crew céleste : on ne peut pas la rejoindre" +
+(v.ouverte ? '. Tu peux y venir en invité.' : '.')
+);
+return true;
+}
+if (Object.keys(v.membres || {}).length >= CREWMAX) {
+crewMsg('Ce crew est complet (' + CREWMAX + ' au plus)');
+return true;
+}
+}
+if (mode === 'inviter' && !membre && !v.ouverte) {
+crewMsg('Cette île est fermée aux invités');
+return true;
+}
+ESS.q = { code, nom: essaiNomCourt(v.nom || 'Île d’essai'), mode: membre ? 'rejoindre' : mode };
+CR.msg = '';
+if (typeof selOuvert === 'function') {
+if (selOuvert()) selDraw();
+else selOuvrir({ enJeu: true, force: true });
+}
+return true;
+}
+function essaiOui() {
+const q = ESS.q;
+ESS.q = null;
+if (!q) return;
+const p = ESSAI.creerPote(q.code, q.nom, q.mode === 'rejoindre' ? 'membre' : 'invite');
+if (!p) return;
+essaiAller(p.id, q.mode === 'rejoindre' ? { rejoindre: q.code } : { inviter: q.code });
+}
+function essaiRetour(msg) {
+const p = essaiPote();
+if (!p || window.__bascule || ESS.part) return false;
+const garde = save.crews.some(c => c.c === p.code) || crewInvites().some(c => c.c === p.code),
+plus = /n'existe plus|n’existe plus/.test(msg || '');
+essaiAller('', {
+msg: plus ? 'L’île d’essai « ' + p.nom + ' » n’existe plus' : msg || 'Te revoilà sur ton île',
+jeter: garde && !plus ? '' : p.id
+});
+return true;
+}
+function essaiOubliCarte(k) {
+delete SEL.res[k];
+delete SEL.v[k];
+for (const K of [SELIMG, SELINFO]) {
+const o = selLs(K, {});
+if (k in o) {
+delete o[k];
+selLsSet(K, o);
+}
+}
+}
+function essaiJeterLocal(id) {
+if (ESSAI.jeter(id)) essaiOubliCarte(id);
+}
+function essaiJeter(id) {
+const e = ESSAI.info(id);
+if (!e || e.sorte !== 'mien' || id === ESSAI.actif()) return false;
+const nu = NU(),
+uid = crewUid();
+if (e.code && nu && nu.actif) {
+nu.effacer('iles/' + e.code).catch(() => {});
+if (uid) nu.effacer('joueurs/' + uid + '/iles/' + e.code).catch(() => {});
+}
+essaiJeterLocal(id);
+toast('L’île d’essai « ' + e.nom + ' » est jetée');
+toastT = 3;
+return true;
+}
+function essaiJeterPote(e, quitter) {
+if (!e || e.sorte !== 'pote' || e.id === ESSAI.actif()) return false;
+const nu = NU(),
+uid = crewUid();
+if (quitter && e.code && nu && nu.actif && uid && e.role !== 'invite') {
+journalEcrire(e.code, 'parti');
+for (const k of ['membres/', 'maisons/', 'apparts/']) nu.effacer('iles/' + e.code + '/' + k + uid).catch(() => {});
+nu.effacer('joueurs/' + uid + '/iles/' + e.code).catch(() => {});
+}
+essaiJeterLocal(e.id);
+return true;
+}
+function selPlusEssai() {
+const n = ESSAI.liste().filter(o => o.sorte === 'mien').length;
+return (
+`<div class="sel-carte sel-plus sel-pless"><div class="sel-gros">+</div><b class="sel-nomi">Nouvelle île d’essai</b>` +
+(n >= ESSAI.MAXMIEN
+? `<div class="sel-li">${ESSAI.MAXMIEN} îles d’essai au plus : jettes-en une d’abord.</div>`
+: `<div class="sel-ch"><button class="sel-solid" data-a="ecreer:neuve" type="button">Île neuve</button><button class="sel-creux" data-a="ecreer:copie" type="button">Copie de mon île</button><button class="sel-creux" data-a="ecreer:max" type="button">Tout au maximum</button></div>`) +
+`</div>`
+);
+}
+function selEssaiQHtml() {
+const q = ESS.q;
+return (
+`<div class="sel-carte sel-dev sel-ess dv"><span class="sel-past dv sel-pst">ÎLE D’ESSAI</span><b class="sel-nomi sel-grand">${selEsc(q.nom)}</b>` +
+`<div class="sel-li sel-t13">C’est une île d’essai. Tu y joues avec un perso d’essai : ton vrai perso ne bouge pas.</div>` +
+`<div class="sel-bas"><button class="sel-creux" data-a="eq:non" type="button">Annuler</button><button class="sel-solid" data-a="eq:oui" type="button">Y aller</button></div></div>`
+);
+}
+function selEssaiJeterHtml() {
+const e = ESSAI.info(ESS.jeter) || { nom: '' };
+return (
+`<div class="sel-carte sel-dev sel-ess dv"><b class="sel-nomi sel-grand">Jeter l’île d’essai « ${selEsc(e.nom)} » ?</b>` +
+`<div class="sel-li sel-t13">Elle sera effacée pour de bon.</div>` +
+`<div class="sel-bas"><button class="sel-creux" data-a="ej:non" type="button">Annuler</button><button class="sel-solid" data-a="ej:oui" type="button">Jeter</button></div></div>`
+);
+}
+function selEssaiAction(a) {
+if (a === 'eq:oui') {
+essaiOui();
+return true;
+}
+if (a === 'eq:non') {
+ESS.q = null;
+selDraw();
+return true;
+}
+if (a.startsWith('ejet:')) {
+ESS.jeter = a.slice(5);
+selDraw();
+return true;
+}
+if (a === 'ej:oui' || a === 'ej:non') {
+if (a === 'ej:oui') essaiJeter(ESS.jeter);
+ESS.jeter = '';
+selDraw();
+return true;
+}
+if (a.startsWith('penl:')) {
+essaiJeterPote(ESSAI.info(a.slice(5)), true);
+selDraw();
+return true;
+}
+if (a.startsWith('ecreer:')) {
+const dep = a.slice(7);
+if (!essaiMoi()) return true;
+const o = ESSAI.creer(dep);
+if (!o) {
+selMsg(ESSAI.MAXMIEN + ' îles d’essai au plus : jettes-en une d’abord');
+return true;
+}
+selMsg('…');
+essaiAller(o.id, dep === 'max' ? { max: 1 } : { neuve: 1 });
+return true;
+}
+return false;
+}
+function essaiDevHtml() {
+return (
+`<div class="dv-ess"><b>Îles d’essai</b>` +
+(ESSAI.motOk()
+? `<span class="dv-essm">Le mot est tapé : tes îles d’essai sont dans le sélecteur d’île.</span><button class="dv-eb" data-e="sel" type="button">Ouvrir</button>`
+: `<input id="lDevMot" type="password" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="le mot secret"><button class="dv-eb" data-e="mot" type="button">OK</button><span class="dv-essm">${selEsc(ESS.mot)}</span>`) +
+`</div>`
+);
+}
+function essaiDevLier() {
+const P = $('lDevP'),
+i = P.querySelector('#lDevMot');
+for (const b of P.querySelectorAll('[data-e]')) b.onclick = () => essaiDevAction(b.dataset.e);
+if (i)
+i.addEventListener('keydown', e => {
+if (e.key === 'Enter') essaiDevAction('mot');
+});
+}
+async function essaiDevAction(a) {
+if (a === 'sel') {
+$('lDevP').hidden = true;
+lobSelecteur();
+return;
+}
+if (a === 'mot') {
+const i = $('lDevMot'),
+ok = await ESSAI.tester(i ? i.value : '');
+if (i) i.value = '';
+ESS.mot = ok ? '' : 'Ce n’est pas le mot';
+if (ok) {
+toast('Îles d’essai : elles sont dans le sélecteur d’île');
+toastT = 4;
+}
+if (save.dev) ldevDraw();
+}
+}
+function essaiEncart() {
+const el = ath.el.encart;
+if (!el) return;
+const b = el.querySelector('.ess-enc');
+if (ESS.ici && !el.hidden) {
+if (!b) {
+const s = document.createElement('span');
+s.className = 'ess-enc';
+s.textContent = 'ÎLE D’ESSAI';
+el.insertBefore(s, el.firstChild);
+}
+} else if (b) b.remove();
+}
 const CREWMAX = 6,
 CREWILES = 3,
 CREWPART = 0.2,
@@ -51455,6 +52272,7 @@ return;
 }
 crewRendu(code, v);
 crewMaisonRendu(code, v);
+razRecu(code, v);
 const membre = !!uid && ((v.membres && typeof v.membres === 'object' && !!v.membres[uid]) || v.chef === uid);
 if (CR.inv && !membre) {
 if (!v.ouverte) {
@@ -51657,7 +52475,8 @@ CR.hStop = nu.ecouter('iles/' + save.monCrew, crewHomeRecu);
 }
 async function crewHomeCreer() {
 const nu = NU();
-if (!nu || !nu.actif || save.monCrew || CR.creating) return false;
+if (!nu || !nu.actif || save.monCrew || CR.creating || essaiPote()) return false;
+const ess = essaiMien();
 CR.creating = true;
 CR.essais = (CR.essais || 0) + 1;
 try {
@@ -51667,9 +52486,9 @@ const uid = nu.uid,
 code = crewCode(),
 nom = crewNom(),
 t = Date.now(),
-titre = 'Île de ' + nom,
-I = crewPackNow();
-const r = await nu.ecrire('iles/' + code, {
+titre = ess ? ess.nom : 'Île de ' + nom,
+I = crewPackNow(),
+O = {
 nom: titre,
 chef: uid,
 cree: t,
@@ -51678,12 +52497,19 @@ celeste: 0,
 ouverte: false,
 membres: { [uid]: { nom, role: 'chef', depuis: t } },
 ile: I
-});
+};
+if (ess) {
+O.essai = 1;
+O.membres[uid].essai = 1;
+}
+const r = await nu.ecrire('iles/' + code, O);
 if (r && r.file) throw new Error('hors réseau');
 await nu.ecrire('joueurs/' + uid + '/nom', nom);
 await nu.ecrire('joueurs/' + uid + '/iles/' + code, { nom: titre, chef: uid });
+if (window.__bascule) return false;
 save.monCrew = code;
 save.monSync = crewEmpr(crewCanon(I));
+if (ess) ESSAI.maj(ess.id, { code });
 persist();
 CR.err = null;
 crewHomeListen();
@@ -51748,7 +52574,7 @@ function crewHomeBoot() {
 clearTimeout(CR.boot);
 CR.boot = 0;
 const nu = NU();
-if (!nu || !nu.actif) return;
+if (!nu || !nu.actif || essaiPote()) return;
 if (save.monCrew) {
 crewHomeListen();
 return;
@@ -51821,6 +52647,7 @@ CR.v = null;
 CR.rawI = CR.locC = '';
 if (!garde) save.crewIci = '';
 persist();
+if (essaiRetour(msg)) return;
 crewSalon('');
 CR.hSalon = false;
 if (VISIT.on) {
@@ -51915,16 +52742,18 @@ async function crewPublic(code) {
 const nu = NU(),
 uid = crewUid(),
 b = 'iles/' + code + '/';
-const [nom, chef, celeste, ouverte, membres, r] = await Promise.all([
+const [nom, chef, celeste, ouverte, membres, r, essai] = await Promise.all([
 nu.lire(b + 'nom'),
 nu.lire(b + 'chef'),
 nu.lire(b + 'celeste'),
 nu.lire(b + 'ouverte'),
 nu.lire(b + 'membres'),
-uid ? nu.lire(b + 'rendu/' + uid).catch(() => null) : null
+uid ? nu.lire(b + 'rendu/' + uid).catch(() => null) : null,
+nu.lire(b + 'essai').catch(() => null)
 ]);
 if (chef == null && (membres == null || typeof membres !== 'object')) return null;
 const v = { nom, chef, membres: membres && typeof membres === 'object' ? membres : {}, pub: 1 };
+if (essai === 1 || (chef && v.membres[chef] && v.membres[chef].essai === 1)) v.essai = 1;
 if (celeste != null) v.celeste = celeste;
 if (ouverte != null) v.ouverte = ouverte;
 if (r && typeof r === 'object') v.rendu = { [uid]: r };
@@ -51980,6 +52809,7 @@ if (!code) {
 crewMsg('Code inconnu : un code a 10 caractères');
 return;
 }
+if (await essaiRoute(code, 'rejoindre')) return;
 if (code === save.monCrew || save.crews.some(c => c.c === code)) {
 crewAller(code);
 return;
@@ -52045,6 +52875,7 @@ if (!code) {
 crewMsg('Code inconnu : un code a 10 caractères');
 return false;
 }
+if (await essaiRoute(code, 'inviter')) return false;
 if (code === save.monCrew || save.crews.some(c => c.c === code)) {
 crewAller(code);
 return true;
@@ -53147,21 +53978,40 @@ localStorage.setItem(k, JSON.stringify(o));
 LPAN.push('selV');
 SEL.res = selLs(SELINFO, {});
 function selListe() {
-const L = [{ k: 'moi', c: save.monCrew || '', sorte: 'moi', n: '' }],
-vu = new Set([save.monCrew]);
-for (const c of save.crews || [])
+const V = essaiVraie(),
+act = ESSAI.actif(),
+E = ESSAI.liste(),
+L = [{ k: 'moi', c: V.monCrew || '', sorte: 'moi', n: '' }],
+vu = new Set([V.monCrew]);
+for (const e of E)
+if (e.sorte === 'mien' && (essaiMoi() || e.id === act)) {
+if (e.code) vu.add(e.code);
+L.push({ k: e.id, c: e.code || '', sorte: 'essai', n: e.nom, ess: e });
+}
+for (const c of Array.isArray(V.crews) ? V.crews : [])
 if (c && c.c && !vu.has(c.c)) {
 vu.add(c.c);
 L.push({ k: c.c, c: c.c, sorte: 'membre', n: c.n || '' });
 }
-for (const c of crewInvites())
+for (const c of Array.isArray(V.invites) ? V.invites : [])
 if (c && c.c && !vu.has(c.c)) {
 vu.add(c.c);
 L.push({ k: c.c, c: c.c, sorte: 'invite', n: c.n || '' });
 }
+for (const e of E)
+if (e.sorte === 'pote' && e.code && !vu.has(e.code)) {
+vu.add(e.code);
+L.push({ k: e.id, c: e.code, sorte: e.role === 'invite' ? 'invite' : 'membre', n: e.nom, ess: e });
+}
 return L;
 }
-const selIci = () => (CREW.on ? CREW.code : VISIT.on ? '' : 'moi');
+const selIci = () => {
+const e = ESS.ici ? ESSAI.essai() : null;
+if (CREW.on) return e && e.sorte === 'pote' && e.code === CREW.code ? e.id : CREW.code;
+if (VISIT.on) return '';
+return e ? (e.sorte === 'mien' ? e.id : '') : 'moi';
+};
+const selChez = it => (it.k === 'moi' ? !ESS.ici : it.sorte === 'essai' && it.k === ESSAI.actif());
 function selDemarrage() {
 if (window.__nosel) return false;
 selOuvrir({ depart: true });
@@ -53178,7 +54028,8 @@ SEL.enJeu = !o.depart;
 SEL.devenir = !!o.devenir;
 SEL.nomEd = false;
 SEL.msg = '';
-SEL.vu = Object.assign({}, save.selVu && typeof save.selVu === 'object' ? save.selVu : {});
+const V = essaiVraie();
+SEL.vu = Object.assign({}, V.selVu && typeof V.selVu === 'object' ? V.selVu : {});
 $('selV').hidden = false;
 selDraw();
 selLire();
@@ -53193,6 +54044,8 @@ function selFermer() {
 $('selV').hidden = true;
 SEL.ouvert = false;
 SEL.devenir = false;
+ESS.q = null;
+ESS.jeter = '';
 SEL.nomEd = false;
 const d = SEL.depart;
 SEL.depart = false;
@@ -53214,9 +54067,32 @@ SEL.lit[it.k] = false;
 }
 function selRecu(it, v, frais) {
 const uid = crewUid();
-if (it.k === 'moi') {
-if (v && typeof v === 'object') SEL.v.moi = v;
-} else if (frais && NU() && NU().etat === 'ok' && it.sorte === 'membre' && uid) {
+if (it.k === 'moi' || it.sorte === 'essai') {
+if (v && typeof v === 'object') {
+SEL.v[it.k] = v;
+if (it.sorte === 'essai' && v.nom && it.ess.nom !== essaiNomCourt(v.nom))
+ESSAI.maj(it.k, { nom: essaiNomCourt(v.nom) });
+}
+} else if (it.ess) {
+const fini =
+frais && NU() && NU().etat === 'ok' && uid && it.k !== ESSAI.actif()
+? !v || typeof v !== 'object'
+? 'n’existe plus'
+: it.sorte === 'membre' && !v.pub && (!(v.membres && v.membres[uid]) || !crewCel(v))
+? 'plus'
+: ''
+: '';
+if (fini) {
+essaiJeterPote(it.ess, false);
+toast(
+fini === 'plus'
+? 'Tu ne fais plus partie de « ' + it.ess.nom + ' » : ton perso d’essai est jeté'
+: 'L’île d’essai « ' + it.ess.nom + ' » n’existe plus'
+);
+toastT = 5;
+} else if (v && typeof v === 'object')
+SEL.v[it.k] = v.pub && SEL.v[it.k] ? Object.assign({}, SEL.v[it.k], v, { ici: null }) : v;
+} else if (frais && !ESS.ici && NU() && NU().etat === 'ok' && it.sorte === 'membre' && uid) {
 if (!v || typeof v !== 'object') {
 crewOubli(it.c);
 toast('« ' + (it.n || 'Une île') + ' » n’existe plus : elle sort de ta liste');
@@ -53267,7 +54143,8 @@ const now = Date.now(),
 uid = crewUid();
 let nch = 0;
 if (it.k === 'moi') {
-for (const q of Array.isArray(save.chf) ? save.chf : []) if (q && +q.t > vu) nch++;
+const V = essaiVraie();
+for (const q of Array.isArray(V.chf) ? V.chf : []) if (q && +q.t > vu) nch++;
 } else
 for (const q of crewArr(v && v.ile && v.ile.v)) {
 const a = crewArr(q),
@@ -53321,18 +54198,35 @@ function selResume(it) {
 const uid = crewUid(),
 nu = NU(),
 reseau = !!(nu && nu.actif && nu.etat !== 'hors' && nu.etat !== 'off'),
-v = it.k === 'moi' ? CR.hv || SEL.v.moi || null : SEL.v[it.k] || null,
+chez = selChez(it),
+v = chez ? CR.hv || SEL.v[it.k] || null : SEL.v[it.k] || null,
 R = Object.assign({}, SEL.res[it.k] || {});
-if (it.k === 'moi') {
+if (chez) {
 const cel = crewCelChez();
 R.cel = cel;
-R.nom = (v && v.nom) || (CREW.simCel ? 'Crew de ' + crewNom() : 'Île de ' + crewNom());
+R.nom =
+(v && v.nom) || (it.sorte === 'essai' ? it.n : CREW.simCel ? 'Crew de ' + crewNom() : 'Île de ' + crewNom());
 R.e = Math.max(1, Math.min(6, (VISIT.on && VISIT.mine ? VISIT.mine.evo : save.evo) || 1));
 R.n = cel ? Math.max(1, v ? Object.keys(crewMembresDe(v)).length : 1) : 1;
 R.ouv = !!(v && v.ouverte);
-R.past = cel ? 'MON ÎLE · CHEF' : 'MON ÎLE · SEULE';
+R.past = it.sorte === 'essai' ? 'ÎLE D’ESSAI' : cel ? 'MON ÎLE · CHEF' : 'MON ÎLE · SEULE';
 R.caisse =
 CREW.home && !VISIT.on ? { or: CREW.caisse, az: CREW.az, mb: CREW.mb } : v ? crewCaisseDe(v) : R.caisse || null;
+if (it.sorte === 'essai') R.h = essaiHeros(HEROS.filter(hOk).length);
+} else if (it.k === 'moi' || it.sorte === 'essai') {
+const cel = crewCel(v),
+V = essaiVraie();
+R.cel = cel;
+R.nom = (v && v.nom) || (it.sorte === 'essai' ? it.n : R.nom || 'Île de ' + crewNom());
+R.e = Math.max(
+1,
+Math.min(6, (it.k === 'moi' ? V.evo : it.ess.evo || (v && v.ile && Math.round(+v.ile.e))) || R.e || 1)
+);
+R.n = cel && v ? Math.max(1, Object.keys(crewMembresDe(v)).length) : 1;
+R.ouv = !!(v && v.ouverte);
+R.past = it.sorte === 'essai' ? 'ÎLE D’ESSAI' : cel ? 'MON ÎLE · CHEF' : 'MON ÎLE · SEULE';
+R.caisse = v ? crewCaisseDe(v) : R.caisse || null;
+if (it.sorte === 'essai') R.h = essaiHeros(it.ess.nh || { neuve: 1, max: HEROS.length }[it.ess.depart] || 0);
 } else if (v) {
 const me = v.membres && v.membres[uid];
 R.nom = String(v.nom || it.n || 'Île').slice(0, 30);
@@ -53354,22 +54248,34 @@ R.nom = R.nom || it.n || 'Île';
 R.past = it.sorte === 'invite' ? 'INVITÉ' : R.past || 'MEMBRE';
 if (it.sorte === 'invite') R.caisse = null;
 }
-if (CREW.on && CREW.code === it.k && CR.v === v && it.sorte !== 'invite' && crewIci())
+if (CREW.on && it.c && CREW.code === it.c && (CR.v === v || it.ess) && it.sorte !== 'invite' && crewIci())
 R.caisse = { or: CREW.caisse, az: CREW.az, mb: CREW.mb };
-if (it.sorte === 'invite')
+if (it.sorte === 'essai') R.dp = '';
+else if (it.sorte === 'invite')
 R.dp = v && !v.ouverte ? 'Fermée aux invités pour l’instant.' : 'Tu t’y promènes et tu y joues. Tu ne bâtis pas.';
+else if (it.ess) R.dp = 'Tu y joues avec ton perso d’essai : ton vrai perso ne bouge pas.';
 else if (v) R.dp = selDepuis(it, v);
 else if (it.k === 'moi') R.dp = selDepuis(it, null);
 const q = it.c || it.k !== 'moi' ? selQui(it, v) : CREW.simPote === 'moi' ? ['Pote'] : null;
 R.qui = !reseau ? (CREW.simPote === it.k ? ['Pote'] : 'hors') : q;
-SEL.res[it.k] = { nom: R.nom, e: R.e, n: R.n, cel: R.cel, ouv: R.ouv, past: R.past, caisse: R.caisse, dp: R.dp };
+SEL.res[it.k] = {
+nom: R.nom,
+e: R.e,
+n: R.n,
+cel: R.cel,
+ouv: R.ouv,
+past: R.past,
+caisse: R.caisse,
+dp: R.dp,
+h: R.h
+};
 return R;
 }
 const selImgs = () => selLs(SELIMG, {});
 function selPhoto(k) {
 if (!k || window.__norender || !LB.on || typeof renderer !== 'object' || !renderer || jeuOuvert()) return false;
 if (typeof VITRINE === 'object' && VITRINE && VITRINE.ouverte) return false;
-if (k !== (CREW.on ? CREW.code : VISIT.on ? '' : 'moi')) return false;
+if (k !== selIci()) return false;
 const F = lob.fog,
 f0 = F ? [F.near, F.far] : null;
 try {
@@ -53426,9 +54332,14 @@ const SELLIGNES = [
 function selCarte(it, img) {
 const R = selResume(it),
 moi = it.k === 'moi',
+chez = selChez(it),
+ess = !!it.ess,
+charge = ess && it.k === ESSAI.actif(),
 ici = selIci() === it.k && !SEL.depart,
 fond = img
 ? `background-image:url(${img})`
+: it.ess
+? `background-image:linear-gradient(180deg,#0f3d5a 0%,#2a8ab0 55%,#bfefff 100%)`
 : `background-image:linear-gradient(180deg,#0f123d 0%,#5447a3 55%,#ffbda3 100%)`,
 qui =
 R.qui === 'hors'
@@ -53440,17 +54351,40 @@ cs =
 R.caisse && (R.cel || R.caisse.or > 0 || R.caisse.az > 0 || R.caisse.mb > 0)
 ? `<div class="sel-cs"><span class="o">${crewSep(R.caisse.or || 0)} or</span><span class="a">${crewSep(R.caisse.az || 0)} Alzium</span><span class="m">${crewSep(R.caisse.mb || 0)} Marbrufle</span></div>`
 : '',
-evo = 'Évolution <i>' + (R.e || '?') + '</i>' + (R.cel && R.n ? ' · <i>' + R.n + '</i> sur ' + CREWMAX : ''),
-code = moi && save.monCrew && crewActif();
-let h = `<div class="sel-carte${moi ? ' sel-mien' : ''}${ici ? ' sel-la' : ''}" data-k="${selEsc(it.k)}">`;
-h += `<div class="sel-img" style="${fond}">${img ? '' : `<span class="sel-evo">Évolution ${R.e || 1}</span>`}<span class="sel-past${moi ? '' : ' m'}">${selEsc(R.past || '')}</span>${it.sorte === 'invite' ? `<button class="sel-enl" data-a="enl:${selEsc(it.c)}" type="button" aria-label="Enlever cette île">✕</button>` : ''}</div>`;
-h += `<b class="sel-nomi">${selEsc(R.nom)}</b><div class="sel-li">${evo}<br>${qui}</div>`;
-if (moi && crewActif()) {
+evo =
+'Évolution <i>' +
+(R.e || '?') +
+'</i>' +
+(it.sorte === 'essai' && R.h ? ' · ' + R.h : '') +
+(R.cel && R.n ? ' · <i>' + R.n + '</i> sur ' + CREWMAX : ''),
+code = chez && save.monCrew && crewActif(),
+past =
+it.sorte === 'essai'
+? `<span class="sel-past dv">ÎLE D’ESSAI</span>`
+: ess
+? `<span class="sel-pasts"><span class="sel-past dv">ÎLE D’ESSAI</span><span class="sel-past m">${selEsc(R.past || '')}</span></span>`
+: `<span class="sel-past${moi ? '' : ' m'}">${selEsc(R.past || '')}</span>`,
+x =
+it.sorte === 'essai'
+? charge
+? ''
+: `<button class="sel-enl" data-a="ejet:${selEsc(it.k)}" type="button" aria-label="Jeter cette île d’essai">✕</button>`
+: ess
+? charge
+? ''
+: `<button class="sel-enl" data-a="penl:${selEsc(it.k)}" type="button" aria-label="Enlever cette île">✕</button>`
+: it.sorte === 'invite' && !ESS.ici
+? `<button class="sel-enl" data-a="enl:${selEsc(it.c)}" type="button" aria-label="Enlever cette île">✕</button>`
+: '';
+let h = `<div class="sel-carte${moi ? ' sel-mien' : ''}${ess ? ' dv' : ''}${ici ? ' sel-la' : ''}" data-k="${selEsc(it.k)}">`;
+h += `<div class="sel-img" style="${fond}">${img ? '' : `<span class="sel-evo">Évolution ${R.e || 1}</span>`}${past}${x}</div>`;
+h += `<b class="sel-nomi">${selEsc(R.nom)}</b><div class="sel-li">${evo}<br>${it.sorte === 'essai' ? 'sauvegarde à part' : qui}</div>`;
+if (chez && crewActif()) {
 h += `<div class="sel-sw"><span>Ouverte aux invités</span><button class="sel-tog${R.ouv ? ' on' : ''}" data-a="ouvre" type="button" role="switch" aria-checked="${R.ouv ? 'true' : 'false'}"${code ? '' : ' disabled'}><i></i></button></div>`;
 if (!R.cel && !SEL.devenir)
 h += `<button class="sel-creux sel-orb" data-a="devenir" type="button">Devenir un crew céleste</button>`;
 }
-if (!(moi && SEL.devenir)) h += cs + (R.dp ? `<div class="sel-dp">${R.dp}</div>` : '');
+if (!(chez && SEL.devenir)) h += cs + (R.dp ? `<div class="sel-dp">${R.dp}</div>` : '');
 h += `<button class="sel-solid" data-a="go:${selEsc(it.k)}" type="button">${ici ? 'Rester ici' : 'Y aller'}</button></div>`;
 return h;
 }
@@ -53485,17 +54419,24 @@ const I = selImgs(),
 L = selListe(),
 nom = LN.nm || '',
 haut =
-`<div class="sel-haut"><h1>Sur quelle île tu vas ?</h1><span class="sel-dr">` +
+`<div class="sel-haut"><h1>Sur quelle île tu vas ?${essaiMoi() ? '<span class="sel-devb">DEV</span>' : ''}</h1><span class="sel-dr">` +
 (SEL.nomEd
 ? `<span class="sel-nom sel-nomed"><input id="selNom" maxlength="12" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" value="${selEsc(nom)}" placeholder="ton nom"><button data-a="nomok" type="button">OK</button></span>`
 : `<button class="sel-nom" data-a="nom" type="button">${selEsc(nom || 'Ton nom')} · changer mon nom</button>`) +
 (SEL.enJeu ? `<button class="sel-x" data-a="x" type="button" aria-label="Fermer">✕</button>` : '') +
 `</span></div>`;
 let rang;
-if (SEL.devenir) rang = selCarte(L[0], I.moi) + selDevenirHtml();
-else rang = L.map(it => selCarte(it, I[it.k])).join('') + selPlus();
+const ch = L.find(selChez) || L[0];
+if (ESS.q) rang = selEssaiQHtml();
+else if (ESS.jeter) rang = selEssaiJeterHtml();
+else if (SEL.devenir) rang = selCarte(ch, I[ch.k]) + selDevenirHtml();
+else {
+const H = L.map(it => selCarte(it, I[it.k]));
+if (essaiMoi()) H.splice(1 + L.filter(it => it.sorte === 'essai').length, 0, selPlusEssai());
+rang = H.join('') + selPlus();
+}
 el.innerHTML =
-`<div class="sel-voile"></div>${haut}<div class="sel-rang${SEL.devenir ? ' sel-rdev' : ''}">${rang}</div>` +
+`<div class="sel-voile"></div>${haut}<div class="sel-rang${SEL.devenir || ESS.q || ESS.jeter ? ' sel-rdev' : ''}">${rang}</div>` +
 `<p class="sel-msg" aria-live="polite">${selEsc(SEL.msg)}</p>`;
 selLsSet(SELINFO, SEL.res);
 for (const id of Object.keys(garde)) {
@@ -53536,7 +54477,9 @@ if (m) m.textContent = SEL.msg;
 }
 async function selAction(a) {
 SND.play('tick');
+if (window.__bascule) return;
 if (a === 'x') return selFermer();
+if (selEssaiAction(a)) return;
 if (a === 'nom') {
 SEL.nomEd = true;
 return selDraw();
@@ -53590,11 +54533,31 @@ if (a.startsWith('go:')) {
 const k = a.slice(3),
 it = selListe().find(o => o.k === k);
 if (!it) return;
-if (k === 'moi') {
+if (selChez(it)) {
 if (CREW.on || VISIT.on) crewRetour('Te revoilà sur ton île');
 return selFermer();
 }
 if (selIci() === k) return selFermer();
+const act = ESSAI.actif();
+if (k === 'moi' || it.sorte === 'essai') return essaiAller(k === 'moi' ? '' : k, {});
+if (it.ess) {
+if (it.sorte === 'invite') {
+selMsg('…');
+const w = await crewPublic(it.c).catch(() => undefined);
+if (w && !w.ouverte && !(w.membres && w.membres[crewUid()])) return selMsg('Cette île est fermée aux invités');
+if (w === null) {
+essaiJeterPote(it.ess, false);
+selMsg('L’île d’essai « ' + it.ess.nom + ' » n’existe plus');
+return selDraw();
+}
+}
+if (k === act) {
+crewAller(it.c, it.sorte === 'invite');
+return selFermer();
+}
+return essaiAller(k, { aller: it.c, inv: it.sorte === 'invite' });
+}
+if (act) return essaiAller('', it.sorte === 'invite' ? { inviter: it.c } : { aller: it.c });
 if (it.sorte === 'invite') {
 CR.msg = '';
 selMsg('…');
@@ -54148,6 +55111,338 @@ decoViser();
 DECO.el.hidden = lobOv();
 decoPanneau();
 }
+const RAZ = { el: null, etape: 0, msg: '', enCours: false, nom: '', n: 0 },
+RAZCHAMPS = ['dons', 'dmat', 'depenses', 'acc', 'carr', 'metiers', 'journal', 'bebes', 'apparts'],
+RAZCLE = 'ile5-raz',
+razAttends = ms => new Promise(r => setTimeout(r, ms)),
+razFile = () => {
+try {
+const f = JSON.parse(localStorage.getItem('ile5-nuage-f') || '[]');
+return Array.isArray(f) ? f.length : 0;
+} catch (_) {
+return 0;
+}
+},
+razPlat = s =>
+String(s || '')
+.normalize('NFD')
+.replace(/[̀-ͯ]/g, '')
+.replace(/[’`]/g, "'")
+.replace(/\s+/g, ' ')
+.trim()
+.toLowerCase(),
+razVus = () => {
+if (!save.razVu || typeof save.razVu !== 'object' || Array.isArray(save.razVu)) save.razVu = {};
+return save.razVu;
+};
+function razPeut() {
+const E = typeof ESSAI === 'object' && ESSAI ? ESSAI : null,
+uid = crewUid();
+return !(E && E.actif()) && !VISIT.on && !CREW.on && !CR.away && !(CR.hv && CR.hv.chef && uid && CR.hv.chef !== uid);
+}
+function razPotes() {
+const uid = crewUid(),
+v = CR.hv;
+return v ? Object.keys(crewMembresDe(v)).filter(u => u !== uid && u !== v.chef).length : 0;
+}
+const razNom = () => String((CR.hv && CR.hv.nom) || 'Île de ' + crewNom()).slice(0, 30);
+function razOuvrir() {
+if (!razPeut()) {
+toast('Seulement sur ta vraie île, chez toi');
+return false;
+}
+$('lDevP').hidden = true;
+if (!RAZ.el) {
+RAZ.el = document.createElement('div');
+RAZ.el.id = 'razV';
+RAZ.el.hidden = true;
+document.body.appendChild(RAZ.el);
+RAZ.el.addEventListener('click', e => {
+const b = e.target.closest('[data-a]');
+if (b && !b.disabled) razAction(b.dataset.a);
+});
+RAZ.el.addEventListener('input', razTape);
+RAZ.el.addEventListener('keydown', e => {
+e.stopPropagation();
+if (e.key === 'Enter') razAction('valider');
+});
+}
+RAZ.etape = 1;
+RAZ.msg = '';
+RAZ.nom = razNom();
+RAZ.n = razPotes();
+RAZ.el.hidden = false;
+razDessin();
+return true;
+}
+function razFermer() {
+RAZ.etape = 0;
+if (RAZ.el) RAZ.el.hidden = true;
+}
+const razEsc = s =>
+String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function razDessin() {
+const el = RAZ.el;
+if (!el || el.hidden) return;
+const n = RAZ.n,
+nom = razEsc(RAZ.nom),
+li = L => '<ul>' + L.map(t => '<li>' + t + '</li>').join('') + '</ul>',
+potes = n
+? li([
+'le village du crew repart de zéro',
+'la caisse est vidée : <i>leurs dons sont perdus</i>',
+'leurs décors d’appart reviennent dans leur Inventaire',
+'ils restent membres, avec leur rôle ; leur perso ne bouge pas'
+])
+: li(['personne d’autre n’est touché : ton île n’a pas d’autre membre']);
+let corps;
+if (RAZ.etape === 1)
+corps =
+`<h2>Remettre mon île à zéro ?</h2><p class="raz-sous">« ${nom} » repart de rien, comme au premier jour. On ne revient pas en arrière.</p>` +
+`<div class="raz-cols"><div class="raz-col raz-perdu"><b>Pour toi : tout est perdu</b>` +
+li([
+'tes héros, tes armes et leurs arbres',
+'ton or, tes éclats, ton Alzium, ton Marbrufle',
+'ton Inventaire et les décors de tes apparts',
+'ta partie de Dernier Toit',
+'ton village et ton terrain : l’île repart à l’évolution 1'
+]) +
+`</div><div class="raz-col raz-perdu"><b>Pour ${n === 1 ? 'ton pote' : n ? 'tes ' + n + ' potes' : 'tes potes'}</b>${potes}</div>` +
+`<div class="raz-col raz-garde"><b>Ce qui reste</b>` +
+li([
+'le code de l’île, son nom, crew céleste ou non, ouverte ou non',
+'ton nom, ton compte, le mode DEV, le mot secret',
+'tes îles d’essai, tes crews chez les autres, tes invitations'
+]) +
+`</div></div><div class="raz-bas"><button class="raz-creux" data-a="annuler" type="button">Annuler</button>` +
+`<button class="raz-rouge" data-a="suite" type="button">Continuer</button></div>`;
+else
+corps =
+`<h2>Dernière étape</h2><p class="raz-sous">Pour valider, tape le nom de ton île : <b>${nom}</b></p>` +
+`<input id="razNom" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${nom}">` +
+`<div class="raz-bas"><button class="raz-creux" data-a="annuler" type="button">Annuler</button>` +
+`<button class="raz-rouge" data-a="valider" type="button" disabled>${RAZ.enCours ? 'Remise à zéro…' : 'Tout remettre à zéro'}</button></div>`;
+el.innerHTML =
+`<div class="raz-voile"></div><div class="raz-carte raz-e${RAZ.etape}">${corps}` +
+`<p class="raz-msg" aria-live="polite">${razEsc(RAZ.msg)}</p></div>`;
+const i = el.querySelector('#razNom');
+if (i) i.focus();
+}
+function razTape() {
+const i = RAZ.el && RAZ.el.querySelector('#razNom'),
+b = RAZ.el && RAZ.el.querySelector('[data-a="valider"]');
+if (i && b) b.disabled = RAZ.enCours || razPlat(i.value) !== razPlat(RAZ.nom);
+}
+function razDit(t) {
+RAZ.msg = t || '';
+const m = RAZ.el && RAZ.el.querySelector('.raz-msg');
+if (m) m.textContent = RAZ.msg;
+}
+async function razAction(a) {
+if (typeof SND === 'object' && SND.play) SND.play('tick');
+if (a === 'annuler') return razFermer();
+if (a === 'suite') {
+RAZ.etape = 2;
+RAZ.msg = '';
+return razDessin();
+}
+if (a === 'valider') {
+const i = RAZ.el.querySelector('#razNom');
+if (RAZ.etape !== 2 || RAZ.enCours || !i || razPlat(i.value) !== razPlat(RAZ.nom)) return;
+const b = RAZ.el.querySelector('[data-a="valider"]');
+if (b) {
+b.disabled = true;
+b.textContent = 'Remise à zéro…';
+}
+const ok = await razFaire();
+if (!ok && b) {
+b.textContent = 'Tout remettre à zéro';
+razTape();
+}
+}
+}
+async function razFaire(o) {
+o = o || {};
+if (RAZ.enCours) return false;
+if (!razPeut()) {
+razDit('Seulement sur ta vraie île, chez toi');
+return false;
+}
+RAZ.enCours = true;
+try {
+const code = save.monCrew || '';
+if (code && !(await razServeur(code))) return false;
+razLocal(code, o);
+return true;
+} catch (e) {
+console.error(e);
+window.__bascule = false;
+if (!CR.hStop) crewHomeListen();
+razDit('Ça n’a pas marché : réessaie avec du réseau');
+return false;
+} finally {
+RAZ.enCours = false;
+}
+}
+async function razServeur(code) {
+const nu = NU(),
+sans = () => (razDit('Pas de réseau : la remise à zéro attendra'), false);
+if (!nu || !nu.actif) return sans();
+try {
+await nu.pret();
+} catch (_) {
+return sans();
+}
+for (let i = 0; i < 20 && razFile(); i++) await razAttends(150);
+let v;
+try {
+v = await nu.lire('iles/' + code);
+} catch (_) {
+return sans();
+}
+if (nu.etat !== 'ok' || razFile()) return sans();
+if (!v) return true;
+if (v.chef && v.chef !== nu.uid) {
+razDit('Ce n’est pas ton île : rien n’a bougé');
+return false;
+}
+window.__bascule = true;
+if (CR.hStop) CR.hStop();
+CR.hStop = null;
+clearTimeout(CR.wt);
+clearTimeout(CR.rt);
+CR.wt = CR.rt = 0;
+CR.dirty = false;
+CR.pend = [];
+for (let i = 0; i < 30 && (CR.fly.length || performance.now() - CR.lastW < 1200); i++) await razAttends(150);
+const patch = { ile: { e: 1, v: [], t: '' }, raz: Date.now() };
+for (const k of RAZCHAMPS) patch[k] = null;
+try {
+await nu.maj('iles/' + code, patch);
+} catch (e) {
+window.__bascule = false;
+crewHomeListen();
+razDit('Le serveur a refusé : rien n’a bougé');
+return false;
+}
+const uid = nu.uid;
+await Promise.all(
+(Array.isArray(save.crews) ? save.crews : []).map(c =>
+nu.effacer('iles/' + c.c + '/apparts/' + uid).catch(() => {})
+)
+);
+try {
+await nu.lire('iles/' + code);
+} catch (_) {}
+return true;
+}
+function razLocal(code, o) {
+const s = save,
+neuve = {
+shards: 300,
+lv: {},
+dev: !!s.dev,
+devOk: !!s.devOk,
+devOpt: s.devOpt || {},
+monCrew: code,
+monSync: code ? '-' : '',
+crews: Array.isArray(s.crews) ? s.crews : [],
+invites: Array.isArray(s.invites) ? s.invites : [],
+rendus: s.rendus || {},
+razVu: razVus()
+};
+window.__bascule = true;
+localStorage.setItem('ile5-save', JSON.stringify(neuve));
+localStorage.removeItem('dernier-toit-v1');
+localStorage.setItem(RAZCLE, '1');
+for (const k of ['ile5-selimg', 'ile5-selinfo'])
+try {
+const d = JSON.parse(localStorage.getItem(k) || 'null');
+if (d && typeof d === 'object') {
+delete d.moi;
+if (code) delete d[code];
+localStorage.setItem(k, JSON.stringify(d));
+}
+} catch (_) {}
+if (!o.sansRecharger) location.reload();
+}
+function razRecu(code, v) {
+const t = Math.round(+(v && v.raz) || 0),
+uid = crewUid();
+if (!t || !code || !uid || v.chef === uid) return false;
+const R = razVus();
+if ((R[code] || 0) >= t) return false;
+R[code] = t;
+const ici = CREW.on && CREW.code === code,
+live = ici && !!CR.v && CR.v.raz !== v.raz,
+me = v.membres && typeof v.membres === 'object' ? v.membres[uid] : null,
+avant = me ? (+me.depuis || 0) < t : live;
+if (avant) {
+CR.md[code] = 0;
+CR.mm[code] = { az: 0, mb: 0 };
+for (const k of Object.keys(CR.posted)) if (CR.posted[k].c === code) delete CR.posted[k];
+CR.fileQ = CR.fileQ.filter(e => e.c !== code);
+if (ici) {
+clearTimeout(CR.wt);
+CR.wt = 0;
+CR.dirty = false;
+CR.pend = CR.pend.filter(e => e.c !== code);
+}
+const n = razDecos(code, uid);
+toast(
+(ici
+? 'Le chef a remis l’île à zéro'
+: 'Le chef de « ' + String(v.nom || '').slice(0, 30) + ' » a remis l’île à zéro') +
+(n
+? ' : ' +
+(n > 1 ? 'tes ' + n + ' décors de l’appart sont revenus' : 'ton décor de l’appart est revenu') +
+' dans ton Inventaire'
+: '')
+);
+toastT = 6;
+}
+persist();
+return avant;
+}
+function razDecos(code, uid) {
+const L = save.apd && Array.isArray(save.apd[code]) ? save.apd[code] : [];
+let n = 0;
+for (const it of L) if (decoInvPlus(it.t)) n++;
+if (save.apd) delete save.apd[code];
+delete DECO.pub[code];
+const nu = NU();
+if (nu && nu.actif) nu.effacer('iles/' + code + '/apparts/' + uid).catch(() => {});
+return n;
+}
+function razBoot() {
+const nu = NU();
+if (!nu || !nu.actif || !Array.isArray(save.crews) || !save.crews.length) return;
+nu.pret()
+.then(() => {
+for (const c of save.crews.slice())
+crewLire(c.c)
+.then(v => {
+if (v && !v.pub && save.crews.some(o => o.c === c.c)) razRecu(c.c, v);
+})
+.catch(() => {});
+})
+.catch(() => {});
+}
+setTimeout(razBoot, 3000);
+setTimeout(() => {
+let t = null;
+try {
+t = localStorage.getItem(RAZCLE);
+localStorage.removeItem(RAZCLE);
+} catch (_) {}
+if (!t) return;
+const m = 'Ton île est remise à zéro : tu repars comme au premier jour';
+if (typeof selOuvert === 'function' && selOuvert()) selMsg(m);
+else {
+toast(m);
+toastT = 5;
+}
+}, 1500);
 const dnMax = () => (net.ext ? 24000 : 2800);
 function toitEtat(d) {
 let s = '';
