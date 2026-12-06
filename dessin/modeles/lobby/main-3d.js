@@ -68,38 +68,18 @@
     // la paume carrée, la racine du pouce (les ronds des jointures du croquis étaient des repères : pas de pièce)
     const B = P(870, 1540),
       H = P(870, 1060);
-    // la paume : une plaque aux bords arrondis (un cylindre sur chaque bord, une boule à chaque coin), lisse
+    // la paume : une plaque aux bords nets, comme sur son dessin (06/12 : sans le bourrelet des bords arrondis)
     const PW = 560 * K_PX,
       PH = (1540 - 1060) * K_PX,
       R = EP / 2,
       cy = (B[1] + H[1]) / 2,
       lisse = { c: PEAU, flat: false, jit: 0 };
-    paume.add(K.box(PW, PH, EP), { ...lisse, p: [B[0], cy, 0] });
-    [-1, 1].forEach((u) => {
-      paume.add(K.cyl(R, R, PH, 12), {
-        ...lisse,
-        p: [B[0] + (u * PW) / 2, cy, 0],
-      });
-      paume.add(K.cyl(R, R, PW, 12), {
-        ...lisse,
-        p: [B[0], cy + (u * PH) / 2, 0],
-        r: [0, 0, Math.PI / 2],
-      });
-      [-1, 1].forEach((v) =>
-        paume.add(K.sph(R, 12, 8), {
-          ...lisse,
-          p: [B[0] + (u * PW) / 2, cy + (v * PH) / 2, 0],
-        }),
-      );
-    });
-    const T = P(640, 1420);
-    paume.add(K.sph(0.02, 8, 6), {
-      p: [T[0], T[1], 0.003],
-      s: [0.75, 1.6, 0.6],
-      flat: false,
-      r: [0, 0, sd * 0.35],
-      c: PEAU,
-      jit: 0,
+    // (06/12) côté pouce, la paume s'arrête au ras de l'index (x 600 du dessin) ; côté petit doigt, elle va jusqu'à lui (x 1234)
+    const G = P(600, 1060),
+      D = P(1234, 1060);
+    paume.add(K.box(Math.abs(D[0] - G[0]), PH + EP, EP), {
+      ...lisse,
+      p: [(G[0] + D[0]) / 2, cy, 0],
     });
     parts.push({ name: nm, b: paume });
     // les quatre doigts : trois pièces chacun, accrochées l'une à l'autre ; elles se plient vers la paume (+Z), en vague
@@ -142,7 +122,22 @@
         c = P(...POUCE.pts[s + 1]),
         b = K.make(graine + 30 + s),
         nom = nm + ".p." + s;
-      segment(b, a, c, POUCE.l * K_PX, s === 1);
+      segment(b, a, c, POUCE.l * K_PX, s === 1, s === 0);
+      // la palmure (06/12, d'après la photo de sa main) : une peau plate entre le pouce et le côté de la paume,
+      // à la place de la boule de la racine du pouce ; elle suit le pouce
+      if (s === 0) {
+        const E = P(592, 1150),
+          W = [c, E, a].map((q) => [q[0], q[1]]);
+        b.group({ p: [0, 0, EP * 0.38] }, (g) =>
+          g.add(K.prism(sd > 0 ? W : W.slice().reverse(), EP * 0.76), {
+            r: [-Math.PI / 2, 0, 0],
+            c: PEAU,
+            ch: "s",
+            flat: false,
+            jit: 0,
+          }),
+        );
+      }
       parts.push({
         name: nom,
         b,
@@ -173,8 +168,8 @@
   const PI_2 = Math.PI / 2;
   MODELS["main.3d"] = () => {
     parts.length = 0;
-    main(-1, -0.075, "gauche", 3601);
-    main(1, 0.075, "droite", 3651);
+    main(-1, -0.14, "gauche", 3601);
+    main(1, 0.14, "droite", 3651);
     return {
       parts: parts.slice(),
       bake: { ground: 0, map: { s: "m" } },
