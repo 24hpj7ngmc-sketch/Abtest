@@ -3,6 +3,16 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-06 — « Braise en armure » : la fiche FB49CD devient un héros en 3D
+- **Pour le dessinateur** : ton guerrier en armure (le même dessin que Gg) devient **Braise en armure**, dans Créatures : armure noir charbon fissurée de braises, yeux, cœur dans le dos et étincelles qui pulsent.
+- Demandé par le dessinateur : la fiche FB49CD (nom Braise, Créatures, Île céleste). Réponses : « choisis » pour les couleurs et le reste, puis croquis (face, profil, dos, en couleurs) validés le 06/12 avant la 3D. La forme reprend `gg.js` (même dessin), Gg n'est pas touché.
+- Fichiers :
+  - `modeles/lobby/braise-armure.js` (nouveau, `hero.braise.armure`) : `fiche = 'FB49CD'`, `origine = { de: 'app', dessin: 'divers/fiche-FB49CD-braise.png' }`, `categorie = 'Créatures'`, `heros = true`, `el0 = 'feu'`, `cel = true` ;
+  - `images/divers/fiche-FB49CD-braise.png` (le dessin, version nette) ; vignette `vignettes/index/hero.braise.armure.jpg`.
+- Triangles : 3 270 (body 2 350, bras 2 × 420, halos et étincelles 80). Hauteur 2,3 m au casque (2,67 m avec les étincelles), largeur 1,9 m (épaulières). Pas de collisions ni d'emprise (héros proposé).
+- Recette comme `gg.js` : `jambes`, `mainD` (tout le bras droit), `labelY` 2,6, `pas` 0,9 ; il ne flotte pas (pas de `vol`). Pièces `lueur`, `coeur`, `etincelles` : seulement pour l'Atelier.
+- Pour Frédéric : c'est une autre version de Braise, pas un remplacement de `hero.braise` ; le dessinateur te dira s'il la veut dans le jeu.
+
 ## 2026-12-06 — Fiche « Faire en 3D » : des questions plus précises (le Claude de Frédéric)
 - **Pour le dessinateur** : le message pour ton Claude (en texte et écrit sur l'image) est plus précis.
   - Il te pose **toutes ses questions d'un coup**, numérotées, chacune avec sa proposition : tu réponds « ok » ou tu changes.
