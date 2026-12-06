@@ -3,6 +3,10 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-06 — Le test « renommer puis recharger » ne rate plus au hasard
+- **Pour le dessinateur** : rien ne change dans ton Atelier ; c'est le test qui ralentissait chaque publication.
+- La cause : le test d'interface ouvrait l'Atelier en fichier (`file://`) ; dans ce mode, Chromium remettait parfois localStorage dans un état ancien au rechargement (après le rechargement, il n'avait plus que 4 clés : le nom donné au requin était perdu, même 6 s après). Le test passe maintenant par le petit serveur local, comme en ligne et comme les autres tests (`serveur()` de `test-outils.js`) ; il attend aussi que le nom soit enregistré et affiché. 8 essais sur 8 réussis (avant : 3 ratés sur 4).
+- Fichier : `test.js` (partie interface : la page servie en http, l'étape Renommer).
 ## 2026-12-06 — Plus de limite de triangles (le Claude de Frédéric)
 - **Pour le dessinateur** : il n'y a plus de limite de triangles pour tes modèles, héros compris. Ton Claude n'allège plus un modèle « pour le jeu », sauf si toi ou Frédéric le demandez.
 - Demandé par Frédéric le 06/12 : « Supprime les limites ! »

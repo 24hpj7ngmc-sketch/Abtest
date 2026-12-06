@@ -177,7 +177,11 @@ function cas(it) {
       await e.tap();
       await p.waitForTimeout(250);
     };
-    await p.goto('file://' + path.join(__dirname, 'index.html'));
+    // (06/12) servie par le petit serveur local, comme en ligne et comme les autres tests : ouverte en fichier (file://), Chromium
+    // remettait parfois localStorage dans un état ancien au rechargement (le test « renommer puis recharger » ratait au hasard)
+    const srv = await require('./test-outils.js').serveur(__dirname);
+    srv.unref();
+    await p.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
     await p.waitForFunction(() => window.VIS && window.VIS.info);
     // la page d'accueil s'ouvre au démarrage (13-accueil.js) : le segment « 3D » de l'en-tête la ferme ; depuis l'étape 3 du 03/12, la page
     // 3D a le même en-tête, la vue en haut et la liste des modèles dessous (12-page3d.js ; ses propres tests : dessin/test-page3d.js)
@@ -327,11 +331,17 @@ function cas(it) {
     const ligneBleu = '#p3lignes .alig:has(.anm b:text-is("Requin bleu du test"))';
     verifie('le nouveau nom est dans la liste (sur ce téléphone)', !(await p.locator('#mmenu').isVisible()) && (await p.locator(ligneBleu).count()) === 1 && (await p.locator(ligneRequin).count()) === 0 && (await p.evaluate(() => localStorage.getItem('atelier.noms'))) === '{"requin.eau":"Requin bleu du test"}');
     await p.evaluate(() => window.VIS.afficher('requin.eau', { recentrer: true }));
-    // (Chromium enregistre localStorage un peu après : un rechargement dans la seconde peut le perdre ; vérifié : 3 fois sur 3 avec 2 s)
-    await p.waitForTimeout(1500);
+    // (Chromium recopie localStorage sur le disque en différé, jusqu'à 5 s après l'écriture : un rechargement avant peut le perdre.
+    // 06/12 : 1,5 s ratait souvent quand la machine est chargée (après le rechargement, localStorage était vide) : on attend que le nom
+    // soit enregistré et le modèle affiché, puis 6 s, au-delà de ce délai ; après le rechargement, on attend que la vue montre le nom)
+    await p.waitForFunction(() => /Requin bleu du test/.test(localStorage.getItem('atelier.noms') || ''), null, { timeout: 20000 }).catch(() => null);
+    await p.waitForFunction(() => window.VIS.etat.it && window.VIS.etat.it.id === 'requin.eau', null, { timeout: 20000 }).catch(() => null);
+    await p.waitForTimeout(6000);
     await p.reload();
     await p.waitForFunction(() => window.VIS && window.VIS.info);
-    verifie('le nouveau nom reste au rechargement (sur la vue)', (await p.locator('#nom').textContent()) === 'Requin bleu du test');
+    await p.waitForFunction(() => (document.querySelector('#nom') || {}).textContent === 'Requin bleu du test', null, { timeout: 20000 }).catch(() => null);
+    verifie('le nouveau nom reste au rechargement (sur la vue)', (await p.locator('#nom').textContent()) === 'Requin bleu du test', JSON.stringify(await p.evaluate(() => ({ nom: document.querySelector('#nom').textContent, noms: localStorage.getItem('atelier.noms') }))));
+    await p.locator(ligneBleu).first().waitFor({ timeout: 20000 }).catch(() => null);
     await tape(ligneBleu + ' .aopt');
     await tape('#mmcorps button:has-text("Renommer")');
     await tape('#mmcorps button:has-text("Remettre le nom")');
