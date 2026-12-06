@@ -163,7 +163,33 @@ const TREES = {
 // V15.1 : le saut auto est activé par défaut (aj) ; `aj2` dit que cette décision a été prise une fois pour toutes (les anciennes sauvegardes passent à oui, une seule fois)
 // une liste d'armes lue de la sauvegarde : des chaînes, 3 au plus (le reste du tri est fait par arsOf, qui connaît les armes et ce qui est possédé)
 const arsLu = a => (Array.isArray(a) ? a.filter(w => typeof w === 'string').slice(0, 3) : []);
-let save = { shards: 300, lv: {}, hl: null, aj: true, aj2: 1, crewIci: '', crews: [], monCrew: '', monSync: '' };
+let save = {
+  shards: 300,
+  lv: {},
+  hl: null,
+  aj: true,
+  aj2: 1,
+  crewIci: '',
+  crews: [],
+  monCrew: '',
+  monSync: '',
+  invites: [],
+  selVu: {},
+  rendus: {}
+};
+// (crew céleste) une liste d'îles lue de la sauvegarde : [{ c (code de 10 caractères), n (nom, 30 au plus) }]
+const ilesLu = a =>
+  Array.isArray(a)
+    ? a
+        .filter(o => o && typeof o === 'object' && typeof o.c === 'string' && /^[A-Z0-9]{10}$/.test(o.c))
+        .map(o => ({ c: o.c, n: typeof o.n === 'string' ? o.n.slice(0, 30) : '' }))
+        .slice(0, 12)
+    : [];
+// un objet { clé : nombre } lu de la sauvegarde
+const nbLu = o =>
+  o && typeof o === 'object' && !Array.isArray(o)
+    ? Object.keys(o).reduce((r, k) => (Number.isFinite(o[k]) ? ((r[k] = o[k]), r) : r), {})
+    : {};
 try {
   const r = JSON.parse(localStorage.getItem('ile5-save'));
   if (r && typeof r.shards === 'number')
@@ -241,6 +267,11 @@ try {
       crews: Array.isArray(r.crews) ? r.crews : [],
       monCrew: typeof r.monCrew === 'string' ? r.monCrew : '',
       monSync: typeof r.monSync === 'string' ? r.monSync : '',
+      // (crew céleste) invites : les îles où l'on est venu en invité [{ c, n }] (gardées jusqu'à ce qu'on les enlève) ; selVu : l'heure de la dernière visite de chaque île
+      // ('moi' = la sienne ; « Depuis hier » du sélecteur) ; rendus : les parts de caisse déjà prises ('r:<code>' → heure) et les Maisons d'avant déjà rendues ('m:<code>' → 1)
+      invites: ilesLu(r.invites),
+      selVu: nbLu(r.selVu),
+      rendus: nbLu(r.rendus),
       // place : la place des portails { x, z, r } (centre et sens, comme un bâtiment), lue prudemment par lobby/portails.js (placeLue) ; absente dans une vieille sauvegarde : elle est posée à l'ancienne place
       place: r.place && typeof r.place === 'object' && !Array.isArray(r.place) ? r.place : undefined,
       // (pastilles, V17.0) pv : ce que le joueur a déjà vu (améliorable, nouveautés), lu prudemment par lobby/pastilles.js (pastLire) ;

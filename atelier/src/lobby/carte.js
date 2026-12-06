@@ -250,7 +250,7 @@ function devPousse() {
 }
 // V16.1 (demande de Frédéric) : le menu de la carte est le menu commun (CARTEMENU, commun/carte-menu.js) : trois lignes comme avant, chacune ouvre sa page :
 // « Paramètres » (les réglages généraux, les mêmes dans tous les jeux : Son, Saut auto, Caméra ; en bas le numéro de version, et son secret),
-// « Île » (« Lobby » avant la V17.4 ; ce qui ne regarde que l'île : Tout ranger, Village d'exemple), « Multi » (le salon et les joueurs).
+// « Île » (« Lobby » avant la V17.4 ; ce qui ne regarde que l'île : Tout ranger, Village d'exemple), « Multi » (changer d'île, « Crew et îles », les joueurs sur l'île).
 // Plus de « Mode dev » ni d'« Outils dev » ici : le bouton DEV sous la mini-carte ouvre les outils (l'établi de la Maison garde son interrupteur).
 let lobOng = ''; // '' = l'accueil du menu (les lignes Paramètres, Lobby, Multi), sinon la page ouverte
 function lobMapDraw() {
@@ -337,6 +337,7 @@ function lobMapDraw() {
         ])
       },
       { id: 'zone', nom: 'Île', lignes: zone }, // V17.4 : « Île » (lexique : le mot « lobby » ne se lit plus nulle part)
+      // (crew céleste) plus de page « Salon » ni de mot de salon : jouer ensemble, c'est être sur la même île ; « Changer d'île » ouvre le sélecteur (le mot de salon est dans les outils DEV)
       {
         id: 'multi',
         nom: 'Multi',
@@ -344,12 +345,12 @@ function lobMapDraw() {
         resume: netLine(),
         lignes: [
           {
-            id: 'net',
-            nom: 'Salon',
-            val: netLine(),
+            id: 'ile',
+            nom: 'Changer d’île',
+            val: crewActif() ? (CREW.on ? crewNomIle() : 'Mon île') : 'bientôt',
             fait: () => {
               $('mapV').hidden = true;
-              netOpen();
+              selOuvrir({ enJeu: true });
               return false;
             }
           },

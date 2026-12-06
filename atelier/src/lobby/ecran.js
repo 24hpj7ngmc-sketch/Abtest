@@ -13,12 +13,13 @@ function lobBandeau() {
     Object.assign(gvStat('or'), { nom: 'Or', couleur: '#ffcf5a' }),
     Object.assign(gvStat('ecl'), { nom: 'Éclats' })
   ]);
+  // (crew céleste) le nom du crew remplace « Île de Fred » ; un invité voit le nom de l'île et ses membres, pas la caisse
   ath.encart(
-    crew ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île',
+    crew || CREW.on ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île',
     [
       { nom: 'Évolution', valeur: L + ' / 6' },
       { nom: 'Caisse', valeur: crew ? crewSep(CREW.caisse) : null, couleur: '#ffcf5a' },
-      { nom: 'Membres', valeur: crew && crewN() ? crewN() : null }
+      { nom: 'Membres', valeur: (crew || CREW.on) && crewN() ? crewN() : null }
     ].concat(matEncart())
   ); // (ressources) l'Alzium et le Marbrufle de l'île (lobby/materiaux.js)
   matEncartIcones();
@@ -83,11 +84,17 @@ function lobEcran() {
   ath.dev(!!save.dev, null); // (V18.6) aussi sur l'île d'un autre (les potes sur ton île) : dev.js n'y garde que les outils qui ne touchent pas à son île
   ath.tic();
 }
-// toucher le bandeau (comme l'ancien encadré du haut) ou l'encart de l'île ouvre le renom de l'île
+// toucher le bandeau (comme l'ancien encadré du haut) ouvre le renom de l'île ; (crew céleste) toucher l'encart de l'île (à droite de la mini-carte) rouvre le sélecteur d'île
 for (const e of [ath.el.band, ath.el.encart]) {
   e.style.pointerEvents = 'auto';
   e.addEventListener('pointerdown', ev => {
     ev.preventDefault();
-    lobRenom();
+    if (e === ath.el.encart) lobSelecteur();
+    else lobRenom();
   });
+}
+function lobSelecteur() {
+  if (lobOv() || !LB.on || typeof selOuvrir !== 'function') return;
+  lGuard = performance.now() + 450;
+  selOuvrir({ enJeu: true });
 }

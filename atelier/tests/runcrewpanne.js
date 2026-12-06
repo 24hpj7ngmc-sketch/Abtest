@@ -113,8 +113,8 @@ const SHOT = !!process.env.SHOT;
   await att(() => G(A, () => !!__g().save.monCrew));
   t = await monIle(A);
   ok(
-    'serveur bien réglé : le code arrive, plus de message d’erreur',
-    /Code à partager/.test(t) && !/Pas de code/.test(t),
+    'serveur bien réglé : le code arrive (île seule : « Code de ton île »), plus de message d’erreur',
+    /Code de ton île/.test(t) && !/Pas de code/.test(t),
     t.slice(0, 300)
   );
   if (SHOT) await A.waitForTimeout(900);

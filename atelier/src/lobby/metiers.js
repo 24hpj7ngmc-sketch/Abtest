@@ -115,7 +115,7 @@ const metMine = () => 1 + 0.2 * metN('mineur') + 0.1 * metN('porteur'),
   metPrix = () => Math.max(0.5, 1 - 0.05 * metN('marchande'));
 // ---- changer : + ou − sur un métier (la Mairie)
 function metPeut() {
-  return !VISIT.on || CREW.on;
+  return !VISIT.on || crewIci(); // (crew céleste) pas un invité
 }
 function metChanger(k, d) {
   if (!metPeut()) {
