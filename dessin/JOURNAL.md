@@ -3,6 +3,12 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-06 — « Mains de Braise » : les mains articulées, d'après son croquis
+- **Pour le dessinateur** : ta main (et la gauche, en miroir) en 3D, dans Créatures : chaque doigt plie à ses deux articulations et à sa jointure, le pouce à ses deux ; elles se ferment en poing puis se rouvrent, en boucle.
+- Demandé par le dessinateur : modéliser ses croquis de main droite et gauche dans l'Atelier, pour articuler plus tard les mains de Braise en armure (la nouvelle version, armure grise, est en préparation : il dessine encore l'armure des mains et des pieds).
+- Fichiers : `modeles/lobby/braise-mains.js` (nouveau, `braise.mains`, `origine = { de: 'main', dessin: 'divers/braise-main-droite.jpg' }`, `dessins` = les deux mains) ; `images/divers/braise-main-droite.jpg` (son croquis) et `braise-main-gauche.jpg` (le même en miroir, fait par Claude à sa demande).
+- 4 312 triangles, 30 pièces (une paume + 14 segments par main), 19 cm du poignet au bout du majeur (taille d'une main pour 1,70 m). Seulement pour l'Atelier.
+
 ## 2026-12-06 — « Braise en armure » : la fiche FB49CD devient un héros en 3D
 - **Pour le dessinateur** : ton guerrier en armure (le même dessin que Gg) devient **Braise en armure**, dans Créatures : armure noir charbon fissurée de braises, yeux, cœur dans le dos et étincelles qui pulsent.
 - Demandé par le dessinateur : la fiche FB49CD (nom Braise, Créatures, Île céleste). Réponses : « choisis » pour les couleurs et le reste, puis croquis (face, profil, dos, en couleurs) validés le 06/12 avant la 3D. La forme reprend `gg.js` (même dessin), Gg n'est pas touché.

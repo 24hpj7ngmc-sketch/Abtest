@@ -23635,6 +23635,200 @@ try{(()=>{
 })();}catch(e){PROPOS_ERR.push("modeles/lobby/braise-armure.js"+' : '+e.message);}
 try{(()=>{
 {
+  const K_PX = 0.000155,
+    PEAU = 0xe6c59b,
+    PEAU_D = 0xcfa77a,
+    PEAU_L = 0xf1d6b2,
+    EP = 0.026;
+  const px = (x, y) => [(x - 870) * K_PX, (1540 - y) * K_PX];
+  const DOIGTS = [
+    { x0: 660, ys: [1010, 825, 595, 365], x1: 655, l: 118 },
+    { x0: 858, ys: [1010, 820, 575, 318], x1: 858, l: 116 },
+    { x0: 1050, ys: [1010, 830, 600, 432], x1: 1050, l: 112 },
+    { x0: 1198, ys: [1040, 850, 680, 555], x1: 1238, l: 104 },
+  ];
+  const POUCE = {
+    pts: [
+      [585, 1330],
+      [478, 1120],
+      [318, 952],
+    ],
+    l: 92,
+  };
+  const parts = [];
+  const segment = (b, a, c, l, dernier) => {
+    const dx = c[0] - a[0],
+      dy = c[1] - a[1],
+      L = Math.hypot(dx, dy),
+      rz = -Math.atan2(dx, dy),
+      r = l / 2;
+    b.add(K.cyl(r * 0.92, r, L - (dernier ? r * 0.6 : 0), 8), {
+      p: [
+        a[0] + dx / 2 - (dernier ? (dx / L) * r * 0.3 : 0),
+        a[1] + dy / 2 - (dernier ? (dy / L) * r * 0.3 : 0),
+        0,
+      ],
+      r: [0, 0, rz],
+      s: [1, 1, 0.82],
+      c: PEAU_D,
+      c2: PEAU,
+      jit: 0.02,
+    });
+    if (dernier)
+      b.add(K.sph(r * 0.92, 8, 5), {
+        p: [c[0] - (dx / L) * r * 0.6, c[1] - (dy / L) * r * 0.6, 0],
+        s: [1, 1, 0.82],
+        c: PEAU,
+        c2: PEAU_L,
+        flat: false,
+        jit: 0,
+      });
+    b.add(K.sph(r * 0.96, 8, 5), {
+      p: [a[0], a[1], 0],
+      s: [1, 0.7, 0.86],
+      c: PEAU_D,
+      c2: PEAU,
+      flat: false,
+      jit: 0,
+    });
+  };
+  const main = (sd, ox, nm, graine) => {
+    const P = (x, y) => {
+      const q = px(x, y);
+      return [ox + sd * q[0], q[1] + 1.1];
+    };
+    const paume = K.make(graine);
+    const B = P(870, 1540),
+      H = P(870, 1060);
+    paume.add(K.box(560 * K_PX, (1540 - 1060) * K_PX, EP, 1.06, 1), {
+      p: [B[0], (B[1] + H[1]) / 2, 0],
+      c: PEAU_D,
+      c2: PEAU,
+      jit: 0.02,
+    });
+    const T = P(640, 1420);
+    paume.add(K.sph(0.02, 8, 6), {
+      p: [T[0], T[1], 0.003],
+      s: [0.75, 1.6, 0.6],
+      flat: false,
+      r: [0, 0, sd * 0.35],
+      c: PEAU_D,
+      c2: PEAU,
+      jit: 0,
+    });
+    [
+      [680, 1100],
+      [860, 1100],
+      [1040, 1100],
+      [1190, 1110],
+    ].forEach(([x, y]) => {
+      const J = P(x, y);
+      paume.add(K.sph(82 * K_PX, 10, 6), {
+        p: [J[0], J[1], -0.002],
+        s: [1, 1, 0.42],
+        c: PEAU,
+        c2: PEAU_L,
+        flat: false,
+        jit: 0,
+      });
+    });
+    parts.push({ name: nm, b: paume });
+    DOIGTS.forEach((d, i) => {
+      let parent = nm;
+      for (let s = 0; s < 3; s++) {
+        const xa =
+            d.x0 + (d.x1 - d.x0) * ((d.ys[0] - d.ys[s]) / (d.ys[0] - d.ys[3])),
+          xb =
+            d.x0 +
+            (d.x1 - d.x0) * ((d.ys[0] - d.ys[s + 1]) / (d.ys[0] - d.ys[3])),
+          a = P(xa, d.ys[s]),
+          c = P(xb, d.ys[s + 1]),
+          b = K.make(graine + 10 + i * 3 + s),
+          nom = nm + ".d" + i + "." + s;
+        segment(b, a, c, d.l * K_PX, s === 2);
+        parts.push({
+          name: nom,
+          b,
+          parent,
+          pivot: [a[0], a[1], 0],
+          anim: [
+            {
+              k: "rot",
+              axis: "x",
+              base: 0.5 + 0.08 * s,
+              amp: 0.5 + 0.08 * s,
+              sp: 1.1,
+              ph: -0.35 * i - PI_2,
+            },
+          ],
+        });
+        parent = nom;
+      }
+    });
+    let parent = nm;
+    for (let s = 0; s < 2; s++) {
+      const a = P(...POUCE.pts[s]),
+        c = P(...POUCE.pts[s + 1]),
+        b = K.make(graine + 30 + s),
+        nom = nm + ".p." + s;
+      segment(b, a, c, POUCE.l * K_PX, s === 1);
+      parts.push({
+        name: nom,
+        b,
+        parent,
+        pivot: [a[0], a[1], 0],
+        anim: [
+          {
+            k: "rot",
+            axis: "z",
+            base: -sd * 0.35,
+            amp: -sd * 0.35,
+            sp: 1.1,
+            ph: 0.35 - PI_2,
+          },
+          {
+            k: "rot",
+            axis: "x",
+            base: 0.3,
+            amp: 0.3,
+            sp: 1.1,
+            ph: 0.35 - PI_2,
+          },
+        ],
+      });
+      parent = nom;
+    }
+  };
+  const PI_2 = Math.PI / 2;
+  MODELS["braise.mains"] = () => {
+    parts.length = 0;
+    main(-1, -0.075, "gauche", 3501);
+    main(1, 0.075, "droite", 3551);
+    return {
+      parts: parts.slice(),
+      bake: { ground: 0, map: { s: "m" } },
+      scale: 1,
+    };
+  };
+  MODELS["braise.mains"].nom = "Mains de Braise (articulées)";
+  MODELS["braise.mains"].court = "Mains de Braise";
+  MODELS["braise.mains"].ref = 0;
+  MODELS["braise.mains"].sol = 0;
+  MODELS["braise.mains"].az = 180;
+  MODELS["braise.mains"].el = 10;
+  MODELS["braise.mains"].dessins = [
+    "divers/braise-main-droite.jpg",
+    "divers/braise-main-gauche.jpg",
+  ];
+  MODELS["braise.mains"].origine = {
+    de: "main",
+    dessin: "divers/braise-main-droite.jpg",
+  };
+  MODELS["braise.mains"].categorie = "Créatures";
+}
+})();}catch(e){PROPOS_ERR.push("modeles/lobby/braise-mains.js"+' : '+e.message);}
+try{(()=>{
+{
   const Y0 = 1.3,
     KP = 0.0015;
   const px = (x, y) => [(x - 778) * KP, Y0 - (y - 595) * KP];
