@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V18.4</title>
+<title>Abtest. V18.5</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -36259,6 +36259,7 @@ function vilClear() {
 for (const B of save.vil.slice()) {
 if (B.o) continue;
 if (B.t === 'atelier') continue;
+if (B.t === 'carriere' && B === save.vil.find(V => V.t === 'carriere')) continue;
 if (B.c) save.gold += B.c;
 if (B.az) save.az = (save.az || 0) + B.az;
 vilDel(B);
@@ -39780,6 +39781,11 @@ toast('Cette maison est celle de ' + (B.on || 'un membre') + ' : lui seul la ran
 toastT = 3.5;
 return;
 }
+if (B.t === 'carriere' && save.vil.filter(V => V.t === 'carriere').length < 2) {
+toast('C’est ta seule Carrière : elle ne se range pas. Déplace-la avec Action');
+toastT = 3.5;
+return;
+}
 if (B.t === 'atelier') {
 toast('L’Atelier des bâtisseurs ne se range pas : c’est là qu’on bâtit. Déplace-le avec Action');
 toastT = 3.5;
@@ -42960,7 +42966,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V18.4', secret: devSecret }
+version: { texte: 'V18.5', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -45767,7 +45773,7 @@ fait: () => atelBatir(sel)
 function atelierInstall() {
 if (VISIT.on || window.__nodemo || (typeof CR !== 'undefined' && CR.away)) return;
 const premiere = !save.atel;
-if (!premiere && hasB('atelier')) return;
+if (!premiere && hasB('atelier') && hasB('carriere')) return;
 save.atel = 1;
 const mettre = (k, x, z, r) => {
 lQuiet = true;
@@ -45781,7 +45787,7 @@ const q = planCherche(k);
 return q ? mettre(k, q[0], q[1], q[2]) : -1;
 };
 const a = poser('atelier'),
-c = premiere ? poser('carriere') : 0;
+c = poser('carriere');
 if (a || c) {
 if (a > 0 || c > 0) {
 vilGround();
@@ -49198,6 +49204,7 @@ CR.rawM = rawM;
 CR.dirty = false;
 crewAccord(crewCanon(crewPackNow()));
 persist();
+if (typeof atelierInstall === 'function') atelierInstall();
 }
 function crewMaisonsRestore() {
 if (!CREW.home || VISIT.on || !CR.hv || CR.away) return;

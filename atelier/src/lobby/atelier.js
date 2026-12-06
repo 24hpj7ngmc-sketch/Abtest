@@ -377,11 +377,12 @@ BATD.atelier = () => {
 };
 // ---- l'Atelier (et une première Carrière) posés tout seuls dans une île d'avant, sur une parcelle libre, rien d'écrasé (comme la Mairie).
 // (V18.2) L'Atelier est la seule façon de bâtir : s'il manque sur ton île (pas de parcelle libre à son arrivée, une vieille version qui l'a rangé…),
-// il est reposé à chaque chargement, sur une parcelle ou, faute de mieux, à la première place libre autour du village. La Carrière, elle, une seule fois.
+// il est reposé à chaque chargement, sur une parcelle ou, faute de mieux, à la première place libre autour du village. (V18.5) Pareil pour une Carrière s'il n'y en a
+// aucune, et aussi quand l'île de crew arrive du serveur (crew.js, crewHomeApply : une copie d'avant les effaçait) ; persist() l'envoie alors au crew (CREW.touch).
 function atelierInstall() {
   if (VISIT.on || window.__nodemo || (typeof CR !== 'undefined' && CR.away)) return;
   const premiere = !save.atel;
-  if (!premiere && hasB('atelier')) return;
+  if (!premiere && hasB('atelier') && hasB('carriere')) return;
   save.atel = 1;
   const mettre = (k, x, z, r) => {
     lQuiet = true;
@@ -394,8 +395,9 @@ function atelierInstall() {
     const q = planCherche(k); // (géants) la place du plan, ou, faute de mieux, des cercles autour du Hall, du plus près au plus loin, le bâtiment tourné vers lui
     return q ? mettre(k, q[0], q[1], q[2]) : -1;
   };
+  // (V18.5) une Carrière aussi s'il n'y en a aucune (pas seulement la première fois) : sans elle, pas de Marbrufle, donc plus rien à bâtir
   const a = poser('atelier'),
-    c = premiere ? poser('carriere') : 0; // une Carrière aussi, la première fois : sans elle, pas de Marbrufle pour bâtir quoi que ce soit
+    c = poser('carriere');
   if (a || c) {
     if (a > 0 || c > 0) {
       vilGround();

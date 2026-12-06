@@ -263,6 +263,12 @@ function lobAct(n) {
         toastT = 3.5;
         return;
       }
+      if (B.t === 'carriere' && save.vil.filter(V => V.t === 'carriere').length < 2) {
+        // (V18.5) la dernière Carrière : sans Marbrufle, plus rien ne se bâtit
+        toast('C’est ta seule Carrière : elle ne se range pas. Déplace-la avec Action');
+        toastT = 3.5;
+        return;
+      }
       if (B.t === 'atelier') {
         // (V18.2) sans lui, plus rien ne se bâtit : il se déplace (Action) mais ne se range pas
         toast('L’Atelier des bâtisseurs ne se range pas : c’est là qu’on bâtit. Déplace-le avec Action');

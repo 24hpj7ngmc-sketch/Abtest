@@ -50,13 +50,25 @@ const path = require('path');
     o.horsParcelle = !!B && !P.some(q => Math.hypot(q.x - B.x, q.z - B.z) < 0.5);
     o.place = B ? [Math.round(B.x), Math.round(B.z)] : null;
     o.unSeul = g.save.vil.filter(B => B.t === 'atelier').length;
+    // (V18.5) plus aucune Carrière : une revient ; la dernière ne se range pas
+    for (const C of g.save.vil.filter(B => B.t === 'carriere')) g.vilDel(C);
+    g.atelierInstall();
+    o.carriere = g.save.vil.filter(B => B.t === 'carriere').length;
+    g.LB.takeB = g.save.vil.find(B => B.t === 'carriere');
+    g.lobAct(3);
+    o.carriereReste = g.save.vil.filter(B => B.t === 'carriere').length;
     return o;
   });
   ok('au départ, l’Atelier est sur l’île', r.depart, r);
-  ok('« Tout ranger » garde l’Atelier (et seulement lui)', r.rangerTout && r.resteSeul.join() === 'atelier', r.resteSeul);
+  ok(
+    '« Tout ranger » garde l’Atelier et une Carrière (et seulement eux)',
+    r.rangerTout && r.resteSeul.sort().join() === 'atelier,carriere',
+    r.resteSeul
+  );
   ok('le Marteau ne range pas l’Atelier', r.marteau);
   ok('s’il manque, il revient au chargement', r.parti && r.revenu, r);
   ok('plus de parcelle libre : posé ailleurs, une seule fois', r.horsParcelle && r.unSeul === 1, r);
+  ok('plus aucune Carrière : une revient ; la dernière ne se range pas', r.carriere === 1 && r.carriereReste === 1, r);
   for (const e of errs) console.log(e);
   console.log(bad || errs.length ? bad + ' raté(s), ' + errs.length + ' erreur(s)' : 'tout est bon');
   await b.close();

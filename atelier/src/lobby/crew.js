@@ -549,6 +549,8 @@ function crewHomeApply(v, rawI, rawM) {
   CR.dirty = false;
   crewAccord(crewCanon(crewPackNow()));
   persist();
+  // (V18.5) une copie de l'île d'avant l'Atelier des bâtisseurs (ou sans Carrière) ne les efface plus : ils reviennent, et partent au crew
+  if (typeof atelierInstall === 'function') atelierInstall();
 }
 // les Maisons des membres sont dans la vue de mon île (pas dans la sauvegarde) : on les remet comme le nuage les dit
 function crewMaisonsRestore() {
