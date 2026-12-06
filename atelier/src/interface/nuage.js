@@ -452,6 +452,13 @@ const NUAGE = (() => {
     if (etat !== 'ok') ok();
     notifie(L);
   }
+  // (crew céleste) prévient une fois celui qui écoute que les règles lui refusent ce chemin (`ecouter(chemin, f, refus)`)
+  function refuse(L) {
+    if (!L.refus || L.fin) return;
+    try {
+      L.refus();
+    } catch (e) {}
+  }
   function ouvrir(L) {
     if (L.fin || L.es || L.ouvre) return;
     L.ouvre = true;
@@ -471,6 +478,7 @@ const NUAGE = (() => {
         es.addEventListener('cancel', () => {
           if (L.es !== es) return;
           ferme(L);
+          refuse(L); // (crew céleste) les règles ne nous laissent plus lire ce chemin (île fermée aux invités, plus membre)
           replanifie(L);
         });
         es.addEventListener('auth_revoked', () => {
@@ -483,7 +491,15 @@ const NUAGE = (() => {
         es.onerror = () => {
           if (L.es !== es) return;
           ferme(L);
-          sonde().catch(hors);
+          sonde()
+            .then(() => {
+              // (crew céleste) le réseau est là : un flux refusé dès l'ouverture (règles) ne se voit que par une lecture simple
+              if (L.refus && !L.fin)
+                req('GET', L.chemin.join('/')).catch(e => {
+                  if (e && (e.statut === 401 || e.statut === 403)) refuse(L);
+                });
+            })
+            .catch(hors);
           replanifie(L);
         };
       },
@@ -533,7 +549,7 @@ const NUAGE = (() => {
     const j = await op('POST', p, v);
     return j && j.file ? j : j && j.name;
   };
-  N.ecouter = (p, f) => {
+  N.ecouter = (p, f, refus) => {
     if (!N.actif || typeof f !== 'function') return () => {};
     const k = norm(p),
       L = {
@@ -546,7 +562,8 @@ const NUAGE = (() => {
         fin: false,
         ouvre: false,
         val: null,
-        last: undefined
+        last: undefined,
+        refus: typeof refus === 'function' ? refus : null
       };
     const c = depuisCache(k);
     if (c !== undefined) {

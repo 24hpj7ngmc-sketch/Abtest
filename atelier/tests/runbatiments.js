@@ -79,7 +79,7 @@ const path = require('path');
     taverne: 'Taverne',
     musee: 'Musée',
     mine: 'Mine d’étoiles',
-    maison: 'Maison'
+    maison: 'Palais' // (crew céleste) la Maison est devenue le palais du crew
   };
   // ---------- chaque bâtiment : le panneau, son nom, son niveau, l'or, Améliorer en dernier, ✕ ferme
   for (const k of KS) {

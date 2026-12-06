@@ -256,7 +256,7 @@ function mqJoin() {
   net.why = '';
   net.wasPlay = null;
 }
-// le mot de salon et le serveur se choisissent sur la carte, bouton « Multi »
+// le mot de salon et le serveur se choisissent dans l'outil DEV « Salon par mot » (crew céleste : plus dans la carte)
 const mqLab = () => {
   const b = $('mq2Srv');
   if (b) b.textContent = 'Serveur ' + (mqSrvI + 1);
@@ -269,6 +269,8 @@ function mqNext() {
   mqLab();
   if (net.room) mqJoin();
 }
+// (crew céleste) plus de mot de salon pour les joueurs : on se retrouve sur la même île (salon crew-<code>, lobby/crew.js). Le mot de salon gardé ne sert plus qu'au mode DEV débloqué
+// (l'outil « Salon par mot », les tests) : sans lui, l'ancien mot n'est pas repris au démarrage.
 if (net.ext) {
   let c0 = '';
   try {
@@ -276,7 +278,7 @@ if (net.ext) {
     mqSrvI = (+localStorage.getItem('ile5-mqs') || 0) % MQURLS.length;
   } catch (_) {}
   mqLab();
-  if (c0) {
+  if (c0 && save.devOk) {
     mqCode = c0;
     mqJoin();
   }
@@ -292,7 +294,7 @@ function netTick(dt) {
         : net.why === 'erreur'
           ? 'Multi en erreur au chargement : partie solo. Recharge la page.'
           : net.ext
-            ? 'Multi : touche la carte en haut à gauche, puis « Multi », pour choisir un mot de salon.'
+            ? 'Multi : va sur la même île que tes potes (touche le nom de l’île, à droite de la carte).'
             : 'Multi indisponible ici (page ouverte hors de Claude) : partie solo.';
   if (r) {
     let peers = [];
@@ -309,7 +311,15 @@ function netTick(dt) {
           (play.length > 1 ? ' joueurs sont' : ' joueur est') +
           ' en partie. Lance la partie pour rejoindre.'
         : 'Multi prêt : ceux qui ouvrent cette page en même temps que toi jouent sur la même île.';
-    if (net.ext)
+    if (net.ext && /^crew-/.test(r.code || ''))
+      info = !r.connected()
+        ? 'Connexion à l’île…'
+        : play.length
+          ? info
+          : peers.length > 1
+            ? peers.length + ' joueurs sur l’île. Le premier qui lance la partie est le chef, les autres le rejoignent.'
+            : 'Seul sur l’île pour l’instant : tes potes te rejoignent s’ils viennent sur ton île.';
+    else if (net.ext)
       info = !r.connected()
         ? 'Connexion au salon « ' +
           r.code +

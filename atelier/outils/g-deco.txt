@@ -1,0 +1,23 @@
+# (crew céleste, partie C) lobby/deco.js : décorer son appart (tests/rundeco.js)
+DECO
+DECOMAX
+decoPeut
+decoEntrer
+decoSortir
+decoBascule
+decoPoser
+decoRanger
+decoViser
+decoRefait
+decoRendus
+decoPub
+decoMes
+decoCle
+decoLis
+decoCercles
+decoTick
+decoPanneau
+decoChoix
+decoPlace
+decoInvN
+decoPourquoi

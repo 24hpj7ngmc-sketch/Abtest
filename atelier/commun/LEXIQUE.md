@@ -24,6 +24,10 @@ Choix de Frédéric (2/12/2026, « un seul mot pour chaque chose, un petit lexiq
 | **Carrier** | Le villageois qui taille le nuage d'une Carrière | (nouveau mot ; le mineur reste celui de la Mine) |
 | **Chantier** | Un bâtiment qui se bâtit ou s'améliore, avec son chrono (« en chantier », « Chantiers › ») | (nouveau mot) |
 | **Inventaire** | Là où rentrent les décors quand le village s'écarte, dans l'Atelier des bâtisseurs ; on les repose gratuitement (« 4 décors sont rentrés dans l'inventaire », géants 6/12) | (nouveau mot) |
+| **Crew céleste** | Une île devenue la base d'un crew : ses potes la rejoignent comme membres avec son code (« Devenir un crew céleste », crew céleste 6/12). Une île qui ne l'est pas est une **île seule** (« MON ÎLE · SEULE ») | (nouveau mot ; avant, chaque île était d'office une île de crew) |
+| **Invité** | Un pote qui vient sur une île ouverte aux invités sans en être membre : il se promène et joue, il ne bâtit pas (« Venir en invité », « INVITÉ », « Ouverte aux invités ») | (nouveau mot) |
+| **Palais du crew** | La Maison de l'île devenue un palais : le grand hall en bas, un étage par membre, le chef tout en haut | « Maisons des membres » (chaque membre posait la sienne) |
+| **Appart** | L'étage d'un membre dans le palais du crew, qui grandit avec l'évolution (« Appart de Léa », « Ton appart ») | « Maison de X » (la Maison d'un membre) |
 | **Effet** | Ce qu'on ramasse au sol pendant une partie et qu'on cumule jusqu'à la fin (« Choisis un effet », « Tes effets · 19 pris », « effets pris ») : `commun/effets.js` | « power-up », « perk », « bonus » au sol (la page « Bonus › » du portail, ce qu'on emporte depuis l'île, garde son nom) |
 
 **Gardés tels quels** : **Niveau** (héros, armes, bâtiments, campagne ; plus aucun « Rang » visible), **Évolution** (le niveau de l'île, celui du Hall), **Renom** (le score), **Éclats**, **Caisse** (du crew), **Portail**, **Partie**, **Vague** (L'Île des Cinq), **Jour** (Dernier Toit), **Hall des héros**, **Hall des éléments**.

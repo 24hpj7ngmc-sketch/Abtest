@@ -184,9 +184,13 @@ function lobbyEnter(from) {
   ath.joyEtat(false);
   lobSync();
   // V14.1 : une sauvegarde neuve choisit son premier héros avant tout (le Guide attend que le panneau soit refermé)
-  if (premNeeded()) premOpen();
-  else if (window.__autoPanel) portailOpen('ile');
-  else if (!LB.seen && from !== 'game')
-    toast(save.vil.length ? 'Bienvenue sur ton île' : 'Ton île est vide : va à l’Atelier des bâtisseurs pour bâtir');
+  // (crew céleste) à l'ouverture de l'appli, le sélecteur d'île vient d'abord (lobby/selecteur.js) ; le premier héros attend qu'on ait choisi son île
+  const sel = !LB.seen && from !== 'game' && typeof selDemarrage === 'function' && selDemarrage();
+  if (!sel) {
+    if (premNeeded()) premOpen();
+    else if (window.__autoPanel) portailOpen('ile');
+    else if (!LB.seen && from !== 'game')
+      toast(save.vil.length ? 'Bienvenue sur ton île' : 'Ton île est vide : va à l’Atelier des bâtisseurs pour bâtir');
+  }
   LB.seen = true;
 }

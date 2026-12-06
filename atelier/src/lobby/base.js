@@ -2,9 +2,10 @@
 // ---------- l'Île céleste : le lobby. Chaque joueur y bâtit son village, sculpte son relief, et part de là pour les mini-jeux ----------
 // Une scène à part (sa lumière, son ciel, sa caméra). On s'y promène avec les mêmes commandes que dans les mini-jeux.
 // VISIT : en visite sur l'île d'un autre joueur, save.vil et save.evo sont ceux de l'hôte le temps de la visite ; les siens attendent dans VISIT.mine. Voir « LE LOBBY À PLUSIEURS ».
-const VISIT = (window.__visit = { on: false, mine: null, peer: '' });
-// CREW (V16.1, lobby/crew.js) : on = en visite sur l'île de crew d'un autre (VISIT.on est vrai aussi, la sauvegarde du joueur n'est jamais touchée) ; home = chez soi, sur son île qui est d'office une île de crew (son code existe et ses données sont là) ;
-// caisse = l'or commun ; role = chef | adjoint | membre ; code, ile, membres, dons, caisse décrivent l'île où l'on est (la sienne chez soi)
+const VISIT = (window.__visit = { on: false, mine: null, peer: '', nom: '' });
+// CREW (V16.1, lobby/crew.js) : on = sur l'île d'un autre par le serveur (crew ou invité ; VISIT.on est vrai aussi, la sauvegarde du joueur n'est jamais touchée) ; home = chez soi, son île a un code et ses données sont là ;
+// caisse = l'or commun ; role = chef | adjoint | membre | invite (crew céleste : un invité n'est pas membre) ; code, ile, membres, dons, caisse décrivent l'île où l'on est (la sienne chez soi)
+// simMembres (outil DEV « Simuler 5 membres dans mon crew ») : [{ u, nom, depuis }] ajoutés aux étages du palais chez soi seulement (palaisEtages)
 const CREW = (window.__crew = {
   on: false,
   home: false,
@@ -16,13 +17,18 @@ const CREW = (window.__crew = {
   mb: 0,
   membres: {},
   dons: {},
-  touch: null
+  touch: null,
+  simMembres: null,
+  simCel: false, // (outil DEV « Devenir / arrêter le crew sans réseau ») son île vue comme un crew céleste, chez soi, sans rien écrire
+  simPote: '' // (outil DEV « Simuler un pote sur l'île ») l'île ('moi' ou un code) où un faux pote est « dessus » (sélecteur)
 });
-// crewIci : sur une île de crew (en visite, ou chez soi) ; l'or pour bâtir (V16.1) : la caisse d'abord, la bourse de celui qui bâtit paie le reste ; lobPay(n) : rend (n > 0) ou dépense (n < 0) au bon endroit (crewPaie)
+// crewIci : sur une île de crew où l'on compte (membre en visite, ou chez soi) ; un invité n'y est pas « ici » : ni caisse, ni 20 %, ni Cotiser, rien n'est écrit dans l'île (crew céleste) ;
+// l'or pour bâtir (V16.1) : la caisse d'abord, la bourse de celui qui bâtit paie le reste ; lobPay(n) : rend (n > 0) ou dépense (n < 0) au bon endroit (crewPaie)
 const CREWNO = 'Seuls le chef et les adjoints bâtissent ici';
-const crewIci = () => CREW.on || (CREW.home && !VISIT.on),
+const crewIci = () => (CREW.on && CREW.role !== 'invite') || (CREW.home && !VISIT.on),
   lobGold = () => (crewIci() ? CREW.caisse + save.gold : save.gold),
-  crewBatit = () => CREW.on && CREW.role !== 'membre';
+  // (crew céleste) en visite sur une île du serveur, seuls le chef et les adjoints bâtissent ; un membre et un invité non
+  crewBatit = () => CREW.on && (CREW.role === 'chef' || CREW.role === 'adjoint');
 function lobPay(n, quoi) {
   if (crewIci()) crewPaie(n, quoi);
   else save.gold += n;

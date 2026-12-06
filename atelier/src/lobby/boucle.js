@@ -14,6 +14,7 @@ function lobCercles(sansCombat) {
   if (!sansCombat) for (const o of CB.cols) L.push(o);
   for (const o of CB.tmp) L.push(o);
   if (PAY) for (const o of PAY.obs) L.push(o);
+  if (typeof decoCercles === 'function') for (const o of decoCercles()) L.push(o); // (crew céleste, partie C) les décors des apparts, à leur étage
   for (const B of save.vil) {
     const C = CAT[B.t];
     if (C.pass) continue;
@@ -182,6 +183,8 @@ function lobbyTick(dt, now) {
   if (typeof carrTick === 'function') carrTick(dt, now);
   if (typeof bebTick === 'function') bebTick(dt, now);
   if (typeof atelTick === 'function') atelTick(dt, now); // (ressources) les maquettes de l'Atelier : lobby/atelier.js
+  palaisTick(dt, now); // (crew céleste) le palais suit les étages du crew et l'évolution : lobby/palais.js
+  if (typeof decoTick === 'function') decoTick(dt, now); // (crew céleste, partie C) les décors des apparts, le mode Décorer : lobby/deco.js
   // outils
   let near = null,
     nd = 1e9;
@@ -217,12 +220,26 @@ function lobbyTick(dt, now) {
             const a = vilMonde(B, q[0], q[1]);
             see({ k: 'piece', p: P.k, id: 'piece' + P.k, B }, a[0], a[1], P.et !== undefined ? 0.95 : 1.15);
           }
-        // à la Maison, chaque objet du panneau (lit, coffre, phonographe, établi, maquette de l'île) se regarde de près
-        for (const O of u.chez ? u.chez.C : [])
+        // à la Maison, chaque objet du panneau (lit, coffre, phonographe, établi, maquette de l'île) se regarde de près ;
+        // (palais) chaque appart a les siens, à son étage (et : l'étage, −1 le hall ; sol : la hauteur de son plancher) : on ne voit que ceux de l'étage où l'on est
+        for (const O of u.chez ? u.chez.C : []) {
+          if (O.sol !== undefined && Math.abs(LB.y - B.y - O.sol) > 2.2) continue;
           for (const q of O.a) {
             const a = vilMonde(B, q[0], q[1]);
-            see({ k: 'chez', ch: O.k, id: 'chez' + O.k, B }, a[0], a[1], 1.15);
+            see(
+              {
+                k: 'chez',
+                ch: O.k,
+                id: 'chez' + O.k + (O.et === undefined ? '' : O.et),
+                B,
+                et: O.et === undefined ? null : O.et
+              },
+              a[0],
+              a[1],
+              1.15
+            );
           }
+        }
         // à la Taverne : devant une affiche du tableau des défis (k = 'defi', i = son numéro) ou devant le mur des records (k = 'record')
         for (const V of u.voir || []) {
           const a = vilMonde(B, V.a[0], V.a[1]);
@@ -327,7 +344,7 @@ function lobbyTick(dt, now) {
     (near && near.e ? elH(near.e) : '') +
     (near && near.w ? wEl(near.w) + wLevel(near.w) : '') +
     (near && near.p ? (save.loot[near.p] || 0) + elH(musK(near.p) || 'feu') : '') +
-    (near && near.ch ? chezLab(near.ch) : '') +
+    (near && near.ch ? palaisLab(near) : '') +
     (near && near.k === 'record' ? tavTro().join('') : '') +
     (near && near.a ? marLab(near.a) : '') +
     (near && (near.k === 'wagon' || near.k === 'filon') ? Math.floor(save.hv.s.mine || 0) : '') +
@@ -409,7 +426,7 @@ function lobbyTick(dt, now) {
                   (dbEtat('h').nb < dbEtat('h').pl ? dbEtat('h').prix + ' or' : 'évolution ' + dbEtat('h').evoNext))
             : near.k === 'piece' || near.k === 'chez' || near.k === 'article'
               ? near.k === 'chez'
-                ? chezLab(near.ch)
+                ? palaisLab(near)
                 : near.k === 'article'
                   ? marLab(near.a)
                   : musLab(near.p)
@@ -455,6 +472,8 @@ function lobbyTick(dt, now) {
                                             ' acheté' +
                                             (elNb() > 1 ? 's' : '')
                                           : 'Entrer chez toi';
+        // (palais) la porte : « Entrer chez toi » seul, « Palais du crew · 4 apparts » à plusieurs
+        if (near.k === 'maison') t1 = palaisPorteLab(near.B);
         // à la Taverne : l'affiche du tableau des défis, le mur des records (Action : « Voir »)
         if (near.k === 'defi' || near.k === 'record') {
           w = 'Voir';
@@ -494,7 +513,12 @@ function lobbyTick(dt, now) {
           near.k !== 'autel' &&
           near.k !== 'maquette'
         )
-          t2 = lvOf(near.B) < (CAT[near.B.t].mx || 3) ? 'Améliorer · niv. ' + (lvOf(near.B) + 1) : 'Niveau maximum';
+          t2 =
+            near.B.t === 'maison'
+              ? 'Évolution · niv. ' + lvOf(near.B) // (palais) il grandit avec l'île : le petit bouton montre ce que l'évolution lui donne
+              : lvOf(near.B) < (CAT[near.B.t].mx || 3)
+                ? 'Améliorer · niv. ' + (lvOf(near.B) + 1)
+                : 'Niveau maximum';
       }
     }
     // marteau : le bouton libre range le bâtiment visé s'il y en a un, sinon il tourne celui qu'on pose
@@ -510,7 +534,9 @@ function lobbyTick(dt, now) {
             ? ft
             : ft.startsWith('Améliorer')
               ? 'Améliorer'
-              : 'Niv. max';
+              : ft.startsWith('Évolution')
+                ? 'Évolution'
+                : 'Niv. max';
     ath.pad('tir', { texte: w, sous: '', go: !!t1 && !poor && !alt, poor: !!t1 && (poor || alt), idle: !t1 });
     ath.pad('libre', { texte: fw, sous: '', visible: !!fw });
     ath.etiquette(

@@ -129,7 +129,7 @@ const GSTEPS = [
   {
     b: 'maison',
     t: () =>
-      "Améliorer : devant la porte de la Maison, deux appuis sur le petit bouton « Améliorer ». Chaque niveau de la Maison augmente l'or gagné, et elle s'embellit : colombages, étage et balcon, tourelle, jardin, manoir. Regarde le prix, puis referme.",
+      "Améliorer : ton palais n'a rien à payer, il grandit avec l'évolution de l'île. Devant sa porte, le petit bouton « Évolution » montre ce qu'elle lui donne : plus d'or gagné, une pièce de plus dans ton appart. Regarde, puis referme.",
     ok: () => batSeen('maison', 'amel')
   },
   {
@@ -308,9 +308,11 @@ function guideTopics() {
         ),
         B(
           'maison',
-          "Chez toi, là où tu te réveilles. Entre : ton lit, ton coffre (l'or en plus), le phonographe (le son), l'établi et la maquette de ton île (la remettre à plat) ; approche-toi de l'un d'eux et touche Action. " +
-            up('maison') +
-            '.'
+          "Chez toi, là où tu te réveilles : un étage d'appart par membre du crew, le chef tout en haut. Dans le hall, l'établi ; monte l'escalier de la tour jusqu'à ton appart : ton lit, ton coffre (l'or en plus), le phonographe (le son), la maquette de ton île, tes portraits ; approche-toi de l'un d'eux et touche Action. Il grandit avec l'évolution de l'île, sans rien payer : " +
+            UPD.maison[0].toLowerCase() +
+            ' ' +
+            UPD.maison[1](2) +
+            ' par évolution.'
         ),
         B(
           'armes',
