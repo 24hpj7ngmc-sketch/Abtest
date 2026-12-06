@@ -687,6 +687,137 @@ button:focus-visible {
   touch-action: pan-y;
   background: var(--panel-solid);
 }
+/* (îles d'essai, partie C) « Remettre mon île à zéro » : la double confirmation (lobby/raz.js), téléphone couché */
+#razV {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px max(18px, env(safe-area-inset-right, 0px)) 10px max(18px, env(safe-area-inset-left, 0px));
+  color: var(--fg);
+  font-family: var(--body);
+}
+#razV[hidden] {
+  display: none;
+}
+#razV * {
+  box-sizing: border-box;
+}
+.raz-voile {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 20, 28, 0.72);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.raz-carte {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  background: rgba(8, 28, 38, 0.94);
+  border: 1px solid var(--danger);
+  box-shadow: 0 0 0 1px var(--danger) inset;
+  border-radius: 12px;
+  padding: 10px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.raz-carte.raz-e2 {
+  width: min(460px, 100%);
+}
+.raz-carte h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 19px;
+  color: var(--danger);
+}
+.raz-sous {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mute);
+}
+.raz-sous b {
+  color: var(--fg);
+}
+.raz-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+.raz-col {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.raz-col > b {
+  font-family: var(--display);
+  font-size: 13px;
+}
+.raz-perdu > b {
+  color: var(--danger);
+}
+.raz-garde > b {
+  color: var(--bois);
+}
+.raz-col ul {
+  margin: 4px 0 0;
+  padding-left: 15px;
+}
+.raz-col i {
+  color: var(--danger);
+  font-style: normal;
+}
+#razNom {
+  width: 100%;
+  font: 600 16px var(--body);
+  color: var(--fg);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  outline: none;
+}
+#razNom:focus {
+  border-color: var(--danger);
+}
+.raz-bas {
+  display: flex;
+  gap: 10px;
+}
+.raz-bas button {
+  flex: 1;
+  border-radius: 8px;
+  padding: 8px 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15px;
+}
+.raz-creux {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+}
+.raz-rouge {
+  border: 0;
+  background: var(--danger);
+  color: #2a0905;
+}
+.raz-rouge:disabled {
+  opacity: 0.4;
+}
+.raz-msg {
+  margin: 0;
+  min-height: 15px;
+  font-size: 12px;
+  color: var(--gold);
+  text-align: center;
+}
 .lobby .veil {
   background: rgba(8, 10, 34, 0.6);
 }

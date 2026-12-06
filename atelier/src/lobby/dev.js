@@ -34,6 +34,7 @@ function ldevDraw() {
     B('wmax', "Maxer l'arme en main") +
     B('hmax', 'Maxer ' + EL[tHero].hero) +
     B('zero', 'Arbres à zéro') +
+    (razPeut() ? B('raz', 'Remettre mon île à zéro') : '') + // (îles d'essai, partie C) sa vraie île, chez lui, chef : lobby/raz.js
     B('demo', "Village d'exemple") +
     B('demoniv', "Village d'exemple au niveau de l'île") +
     B('inv5', '5 décors dans l’inventaire') +
@@ -49,6 +50,7 @@ function ldevDraw() {
         (b.onclick = () => {
           const a = b.dataset.a;
           if (VISIT.on && LDEV_ILE.includes(a)) return; // (V18.6) pas sur l'île d'un autre
+          if (a === 'raz') return razOuvrir(); // (îles d'essai) la double confirmation, lobby/raz.js
           if (a === 'x') {
             $('lDevP').hidden = true;
             return;
