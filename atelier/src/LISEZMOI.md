@@ -101,3 +101,4 @@ La page : tables, base, arbres des héros et des armes, réglages du portail, co
 
 L'ordre d'assemblage mêle les dossiers : tables et début de l'interface, modèles 3D, sons, rendu commun, commandes et multi, lobby, panneau du Guide et boucle (voir `ORDRE`).
 - `lobby/materiaux.js` (ressources) : l'Alzium et le Marbrufle (stocks, caisse du crew, payer, gagner, barème `BAR`, prix à trois, l'encart). Puis `lobby/chantiers.js`, `atelier.js`, `ciel.js`, `carrieres.js`, `bebes.js` : voir `docs/RESSOURCES-CONTRAT.md`.
+- `lobby/plan.js` (géants) : les tailles des bâtiments par niveau (`GEANT_G`, `RADS`, `radAt`), l'île 200 → 300 m (`ILR2`), le plan du village (`PLAN`, `PLANK`, `planPlace`, `planSpot`), « le village s'écarte » (`vilEcarte`, `vilDegage`), les îles d'avant (`vilGeants`), la place pour améliorer (`upPlaceWhy`). Puis `lobby/inventaire.js` : l'Inventaire des décors (`save.inv`). Voir `docs/GEANTS-CONTRAT.md`.
