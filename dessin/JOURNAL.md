@@ -3,6 +3,10 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-06 — « Main en 3D » : sans les boules des jointures
+- **Pour le dessinateur** : les boules à la base des doigts (celle que tu as montrée en orange dans Retoucher) et les petites bosses des jointures sont enlevées : sur ton croquis, ces ronds étaient des repères de construction. Chaque doigt part maintenant de la paume ; les doigts plient toujours.
+- Fichier : `modeles/lobby/main-3d.js` (même clé `main.3d`). 8 296 triangles. Ses retouches éventuelles sur ce modèle ne s'appliquent plus (le code a changé).
+
 ## 2026-12-06 — « Braise en armure », version 2 : d'après ses nouveaux dessins
 - **Pour le dessinateur** : Braise en armure est refait d'après tes dessins de face, de profil et du casque : armure gris métallisé, ton rouge (bras, chevron de la poitrine, bords du bassin), épaulières en dôme et leur rebord noir, cornes noir brillant dans des disques en or, visage beige et yeux en colère dans l'ouverture du casque, 1,70 m. L'armure ne bouge pas. Les pieds suivent ton croquis du pied (talon droit, semelle plate, dessus en pente, bout coupé droit, la boule de la cheville). **Provisoire** : les mains (des poings gris), en attendant ton dessin de leur armure.
 - Pas fait : les yeux qui clignent (les animations de l'Atelier ne font que des va-et-vient réguliers ; il faudrait un clignement par à-coups).

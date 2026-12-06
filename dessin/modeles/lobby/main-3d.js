@@ -15,6 +15,7 @@
     EP = 0.026;
   // un point du dessin (pixels de la main droite) → repère de la main (x vers la droite du dessin, y vers le haut, poignet à y = 0)
   const px = (x, y) => [(x - 870) * K_PX, (1540 - y) * K_PX];
+  // (06/12, sa demande : sans les boules à la base des doigts ni les bosses des jointures : le doigt part de la paume)
   // les doigts : x du milieu à la base, puis base, deux articulations et bout (y du dessin), x du bout, largeur (pixels)
   const DOIGTS = [
     { x0: 660, ys: [1010, 825, 595, 365], x1: 655, l: 118 },
@@ -33,7 +34,7 @@
   };
   const parts = [];
   // un segment de doigt (pièce animée) : de a à b (repère de la main), largeur l ; bout arrondi si dernier
-  const segment = (b, a, c, l, dernier) => {
+  const segment = (b, a, c, l, dernier, premier) => {
     const dx = c[0] - a[0],
       dy = c[1] - a[1],
       L = Math.hypot(dx, dy),
@@ -41,13 +42,18 @@
       r = l / 2,
       lisse = { s: [1, 1, 0.82], c: PEAU, flat: false, jit: 0 };
     // le segment : un cylindre rond, d'une seule couleur (pas de dégradé : pas de couture entre les pièces)
-    b.add(K.cyl(r * 0.96, r, L, 12), {
+    const bas = premier ? 0.005 : 0;
+    b.add(K.cyl(r * 0.96, r, L + bas, 12), {
       ...lisse,
-      p: [a[0] + dx / 2, a[1] + dy / 2, 0],
+      p: [
+        a[0] + ((dx / L) * (L - bas)) / 2,
+        a[1] + ((dy / L) * (L - bas)) / 2,
+        0,
+      ],
       r: [0, 0, rz],
     });
     // l'articulation au pied du segment : une boule de la même largeur (le doigt reste d'une seule coulée quand il plie)
-    b.add(K.sph(r, 12, 8), { ...lisse, p: [a[0], a[1], 0] });
+    if (!premier) b.add(K.sph(r, 12, 8), { ...lisse, p: [a[0], a[1], 0] });
     // le bout du doigt, arrondi
     if (dernier)
       b.add(K.sph(r * 0.96, 12, 8), { ...lisse, p: [c[0], c[1], 0] });
@@ -59,7 +65,7 @@
       return [ox + sd * q[0], q[1] + 1.1];
     };
     const paume = K.make(graine);
-    // la paume carrée (un peu plus large en haut), la racine du pouce, les quatre jointures
+    // la paume carrée, la racine du pouce (les ronds des jointures du croquis étaient des repères : pas de pièce)
     const B = P(870, 1540),
       H = P(870, 1060);
     // la paume : une plaque aux bords arrondis (un cylindre sur chaque bord, une boule à chaque coin), lisse
@@ -95,21 +101,6 @@
       c: PEAU,
       jit: 0,
     });
-    [
-      [680, 1100],
-      [860, 1100],
-      [1040, 1100],
-      [1190, 1110],
-    ].forEach(([x, y]) => {
-      const J = P(x, y);
-      paume.add(K.sph(82 * K_PX, 12, 8), {
-        p: [J[0], J[1], -0.007],
-        s: [1, 1, 0.55],
-        c: PEAU,
-        flat: false,
-        jit: 0,
-      });
-    });
     parts.push({ name: nm, b: paume });
     // les quatre doigts : trois pièces chacun, accrochées l'une à l'autre ; elles se plient vers la paume (+Z), en vague
     DOIGTS.forEach((d, i) => {
@@ -124,7 +115,7 @@
           c = P(xb, d.ys[s + 1]),
           b = K.make(graine + 10 + i * 3 + s),
           nom = nm + ".d" + i + "." + s;
-        segment(b, a, c, d.l * K_PX, s === 2);
+        segment(b, a, c, d.l * K_PX, s === 2, s === 0);
         parts.push({
           name: nom,
           b,
