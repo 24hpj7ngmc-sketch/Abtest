@@ -82,7 +82,7 @@ function crewPackNow() {
     v: save.vil
       .filter(B => !B.o)
       .map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''].concat(chanEnCours(B) ? [B.ch.f, B.ch.l, B.ch.d] : [])) // (ressources) le chantier : champs 6 à 8, seulement s'il y en a un
-      .concat(placePack()),
+      .concat(placePack(), invPack()), // (géants) l'inventaire de l'île voyage avec elle : une entrée ['inv', …] qu'une version d'avant ignore
     t: /^M+$/.test(t) ? '' : rle(t)
   };
 }
@@ -351,9 +351,11 @@ CREW.touch = function () {
 };
 // l'évolution du Hall d'une île de crew : l'île s'agrandit (comme ilCheck, qui ne marche pas en visite)
 function crewEvo(L) {
+  const e0 = save.evo || 1;
   save.evo = Math.max(1, Math.min(6, L));
   MHc = mountH();
   terrSetR(ILR[save.evo - 1]);
+  if (save.evo > e0) vilMsgInv(vilEcarte(e0, save.evo).n); // (géants) le village s'écarte ; seuls le chef et les adjoints écrivent l'île (vilEcarte ne fait rien pour un membre)
   terrLocks();
   vilGround();
   if (LB.on) LB.y = Math.max(LB.y, hAt(LB.x, LB.z));
@@ -532,7 +534,7 @@ function crewHomeApply(v, rawI, rawM) {
   CR.applying = true;
   try {
     const P = islParse(crewIleMaisons(v), true);
-    islApply(P.v, P.terr, P.evo, P.place);
+    islApply(P.v, P.terr, P.evo, P.place, P.inv);
     terrSave();
     ilCheck();
     if (Math.hypot(LB.x, LB.z) > RI - 2) lobSpawn();

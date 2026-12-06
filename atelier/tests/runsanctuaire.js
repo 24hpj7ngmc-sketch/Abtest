@@ -51,7 +51,7 @@ const path = require('path');
     return {
       B: !!B,
       niv: B && g.lvOf(B),
-      parcelle: B && Math.hypot(B.x - g.PLOTS[g.TPLOT.sanct].x, B.z - g.PLOTS[g.TPLOT.sanct].z) < 0.05,
+      parcelle: B && Math.hypot(B.x - g.planPlace('sanct', 1)[0], B.z - g.planPlace('sanct', 1)[1]) < 0.05, // (géants) sa place du plan
       p: g.save.coffre && g.save.coffre.p,
       u: g.CAT.sanct.u,
       lv: g.CAT.sanct.lv,
@@ -84,12 +84,20 @@ const path = require('path');
   const r2 = await G(() => {
     const g = __g(),
       s = g.save,
-      pl = g.PLOTS[12];
+      pl = { x: -20, z: 60 }, // (géants) deux places libres cherchées (les parcelles d'avant ne servent plus)
+      pl2 = { x: 0, z: 0 };
+    for (let z = 20; z < 120; z += 4)
+      for (let x = -120; x < 120; x += 4)
+        if (!g.vilWhy('sanct', x, z) && !pl2.ok && (pl2.ok = 1)) ((pl.x = x), (pl.z = z));
+    for (let z = 20; z < 120; z += 4)
+      for (let x = 120; x > -120; x -= 4)
+        if (!g.vilWhy('sanct', x, z) && Math.hypot(x - pl.x, z - pl.z) > 60 && !pl2.ok2 && (pl2.ok2 = 1))
+          ((pl2.x = x), (pl2.z = z));
     const pos = g.vilPlace('sanct', pl.x, pl.z, 0),
-      dejaPose = g.vilWhy('sanct', g.PLOTS[13].x, g.PLOTS[13].z);
+      dejaPose = g.vilWhy('sanct', pl2.x, pl2.z);
     const B = s.vil.find(B => B.t === 'sanct');
     g.vilTake(B);
-    const ailleurs = g.vilPlace('sanct', g.PLOTS[13].x, g.PLOTS[13].z, 0.5);
+    const ailleurs = g.vilPlace('sanct', pl2.x, pl2.z, 0.5);
     const B2 = s.vil.find(B => B.t === 'sanct');
     return {
       pos,
@@ -444,9 +452,9 @@ const path = require('path');
   await G(() => {
     const g = __g(),
       s = g.save,
-      pl = g.PLOTS[6];
+      pl = g.planPlace('sanct', 1);
     s.dev = true;
-    g.vilPlace('sanct', pl.x, pl.z, -pl.a);
+    g.vilPlace('sanct', pl[0], pl[1], pl[2]);
     s.dev = false;
     s.gold = 0;
     s.coffre = { j: 3, d: '', p: 1 };
@@ -457,8 +465,8 @@ const path = require('path');
     for (const v of document.querySelectorAll('.veil')) v.hidden = true;
     const B = s.vil.find(B => B.t === 'sanct'),
       d = Math.hypot(B.x, B.z) || 1,
-      x = B.x - (B.x / d) * 13,
-      z = B.z - (B.z / d) * 13;
+      x = B.x - (B.x / d) * (g.rOf(B) + 30), // (géants) le Sanctuaire fait ≈ 40 m : on se tient à 30 m de son bord (l’étiquette est tout en haut de l’arche), comme avant à 13 m de son centre
+      z = B.z - (B.z / d) * (g.rOf(B) + 30);
     clearInterval(window.__hold);
     window.__hold = setInterval(() => {
       g.LB.x = x;
@@ -466,7 +474,7 @@ const path = require('path');
       g.LB.y = g.hAt(x, z);
       g.LB.vy = 0;
       g.LB.yaw = Math.atan2(x - B.x, z - B.z);
-      g.LB.pitch = 0.3;
+      g.LB.pitch = 0.6;
     }, 8);
   });
   await p.waitForTimeout(900);

@@ -44,14 +44,14 @@ float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hh(
 void main(){vec2 p=vW.xz*0.011+vec2(t*0.012,t*0.005);float v=nn(p)*0.5+nn(p*2.1+3.0)*0.3+nn(p*4.3+7.0)*0.2;
   vec3 col=mix(cLo,cHi,smoothstep(0.3,0.74,v));
   col=mix(col,cGl,smoothstep(0.62,0.9,v)*0.5);
-  col=mix(col,fogCol,smoothstep(110.0,520.0,length(vW.xz)));
+  col=mix(col,fogCol,smoothstep(140.0,660.0,length(vW.xz)));
   gl_FragColor=vec4(col,1.0);}`;
 const LFOG = 0xb9a0cf,
   LSUN = new THREE.Vector3(-0.42, 0.1, -0.9).normalize();
 const lob = new THREE.Scene();
 lob.background = new THREE.Color(LFOG);
-lob.fog = new THREE.Fog(LFOG, 110, 680);
-const lcam = new THREE.PerspectiveCamera(72, 1, 0.1, 900);
+lob.fog = new THREE.Fog(LFOG, 140, 860);
+const lcam = new THREE.PerspectiveCamera(72, 1, 0.1, 1100);
 lcam.rotation.order = 'YXZ';
 lob.add(lcam);
 const lHemi = new THREE.HemisphereLight(0xd9dcff, 0x7a6aa0, 0.82),
@@ -77,7 +77,7 @@ const V3 = h => {
     kStar: { value: 1 }
   },
   lsky = new THREE.Mesh(
-    new THREE.SphereGeometry(700, 24, 12),
+    new THREE.SphereGeometry(900, 24, 12),
     new THREE.ShaderMaterial({
       uniforms: lskyU,
       vertexShader: SKY_V,
@@ -99,7 +99,7 @@ const lcldU = {
 };
 {
   const m = new THREE.Mesh(
-    new THREE.CircleGeometry(800, 40),
+    new THREE.CircleGeometry(1000, 40),
     new THREE.ShaderMaterial({ uniforms: lcldU, vertexShader: SEA_V, fragmentShader: LCLD_F })
   );
   m.rotation.x = -Math.PI / 2;
@@ -196,7 +196,7 @@ const lIsles = [
 });
 for (let i = 0; i < 16; i++) {
   const a = i * 2.4 + 0.5,
-    r = 150 + ((i * 53) % 110),
+    r = 250 + ((i * 53) % 140), // (géants) autour d'une île de 200 à 300 m
     g = lput(i % 2 ? 'nat.nuage1' : 'nat.nuage2', Math.cos(a) * r, -14 - ((i * 31) % 14), Math.sin(a) * r, a);
-  g.scale.multiplyScalar(2.2 + ((i * 17) % 10) / 6);
+  g.scale.multiplyScalar((2.2 + ((i * 17) % 10) / 6) * 1.4);
 }

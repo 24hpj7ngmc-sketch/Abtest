@@ -195,7 +195,7 @@ function upEtat(B) {
               ? 'Déjà en chantier'
               : chanLibres() <= 0
                 ? 'Aucun bâtisseur libre'
-                : upPourquoi(B, p);
+                : upPlaceWhy(B) || upPourquoi(B, p); // (géants) pas la place : refusé avant de payer
   return { C, l, mx, c, p, chrono, cond, why };
 }
 // la récolte ou le préparatif d'un bâtiment, en deux phrases : { t (pour la page Améliorer), s (la ligne Récolte de la Mine) } ; rien s'il n'en a pas

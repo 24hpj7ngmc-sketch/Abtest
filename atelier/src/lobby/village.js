@@ -245,7 +245,7 @@ const mdlFor = (C, B) => C.ms[Math.abs(Math.round(B.x * 7 + B.z * 13)) % C.ms.le
 // fix : le Hall (la cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison, la Taverne, le Marchand, la Mine d'étoiles et le Hall des éléments gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
 const lvOf = B => Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1)),
   kOf = B => (!CAT[B.t].up || CAT[B.t].fix ? 1 : 1 + 0.06 * (lvOf(B) - 1)),
-  rOf = B => CAT[B.t].r * kOf(B),
+  rOf = B => (RADS[B.t] ? RADS[B.t](lvOf(B)) : CAT[B.t].r * kOf(B)), // (géants) le rayon suit le modèle à son niveau : lobby/plan.js
   // les Maisons des membres du crew (B.o) ne sont pas à moi : elles ne comptent ni pour mes bonus ni pour mes récoltes
   mesB = a => (a.some(B => B.o) ? a.filter(B => !B.o) : a),
   myVil = () => mesB(VISIT.on ? VISIT.mine.vil : save.vil),
@@ -441,11 +441,12 @@ function musExpo(o) {
   const f = o.P.filter(P => !musK(P.k) && musLo()[P.k] > 0).map(P => P.k),
     st = HEROS.map(e => [elH(e), musLo()['etoile_' + e] ? 1 : 0]),
     h = lvOf(o.B) >= 4 ? 1 : 0,
-    key = f.join() + '|' + st.join(';') + '|' + h,
+    l = lvOf(o.B),
+    key = f.join() + '|' + st.join(';') + '|' + h + '|' + l,
     sp = o.P.map(P => musLo()[P.k] || 0).join() + st.join(';');
   if (key !== o.key) {
     if (o.m) o.inn.remove(o.m);
-    o.m = mdlOf('mus.pieces', { f, st, h }, key, { cast: false });
+    o.m = mdlOf('mus.pieces', { f, st, h, l }, key, { cast: false });
     o.inn.add(o.m);
     o.key = key;
   }
@@ -762,10 +763,11 @@ function marPlaques(o) {
 // le modèle exposé (dès la pose) ; les plaques, qui disent les prix, à chaque image où la boutique est assez près (marExpo)
 function marModele(o) {
   const st = HEROS.map(e => elH(e)),
-    key = st.join() + '|' + (save.boost ? 1 : 0);
+    l = lvOf(o.B),
+    key = st.join() + '|' + (save.boost ? 1 : 0) + '|' + l;
   if (key !== o.key) {
     if (o.m) o.inn.remove(o.m);
-    o.m = mdlOf('mar.articles', { st, bo: save.boost ? 1 : 0 }, key, { cast: false });
+    o.m = mdlOf('mar.articles', { st, bo: save.boost ? 1 : 0, l }, key, { cast: false });
     o.inn.add(o.m);
     o.key = key;
   }
@@ -858,10 +860,10 @@ function vilView(B) {
       const q = m.userData.prep.lueur,
         gl = new THREE.Sprite(glowM(0xffcf5a, 0.85));
       gl.position.set(q[0], q[1], q[2]);
-      gl.scale.setScalar(3.3);
+      gl.scale.setScalar(3.3 * (q[3] || 1)); // q[3] : la taille du halo selon le coffre (géants : le coffre grossit avec le Sanctuaire)
       gl.visible = false;
       inn.add(gl);
-      g.userData.sanct = { glow: gl };
+      g.userData.sanct = { glow: gl, k: q[3] || 1 };
     }
     if (HVK.includes(B.t)) {
       const h = lobLabel(4.2);
@@ -876,7 +878,15 @@ function vilView(B) {
   // chacun sur son socle, dans l'élément choisi par le joueur : pose figée, cône de lumière de sa couleur, halo, plaque à son nom
   if (C.fix && m.userData.prep.col) {
     const pr = m.userData.prep;
-    g.userData.cols = pr.col.map(o => vilMonde(B, o[0], o[1]).concat(o[2]));
+    // un cercle [x, z, r] barre tout ; [x, z, r, y0, y1] (hauteurs du repère du modèle) ne barre que le joueur dont la hauteur y rencontre [y0, y1] (un mur du rez-de-chaussée ne barre pas la terrasse au-dessus) ; vilGround les remet à la hauteur du bâtiment
+    g.userData.cols = pr.col.map(o => {
+      const c = vilMonde(B, o[0], o[1]).concat(o[2]);
+      if (o.length > 4) {
+        c.push(B.y + o[3], B.y + o[4]);
+        c.dy = [o[3], o[4]];
+      }
+      return c;
+    });
     g.userData.porte = pr.porte || [0, rOf(B)];
     g.userData.marche = pr.marche || null;
     // voir : les places d'où l'on regarde quelque chose dedans (à la Taverne : chaque affiche du tableau des défis, le mur des records)
@@ -1275,8 +1285,19 @@ function vilGround() {
     if (g.userData.deck) LWALK.push(g.userData.deck);
     if (g.userData.ramp) LWALK.push(g.userData.ramp);
     // le Musée est posé sur un soubassement : on marche sur son sol et on monte ses marches (rectangles de son repère, hauteur de z0 à z1) ; la Mine, sur le sol de sa galerie
+    // (géants) une entrée de 4 valeurs [x, z, R, y] est un disque plat (le socle rond), de 5 valeurs [x, z, r0, r1, y] une couronne plate (le chemin de ronde)
+    if (g.userData.cols) for (const o of g.userData.cols) if (o.dy) o.splice(3, 2, B.y + o.dy[0], B.y + o.dy[1]);
     if (g.userData.marche)
-      for (const q of g.userData.marche)
+      for (const q of g.userData.marche) {
+        if (q.length < 6) {
+          const w = vilMonde(B, q[0], q[1]);
+          LWALK.push(
+            q.length === 4
+              ? { x: w[0], z: w[1], R: q[2], y: B.y + q[3] }
+              : { ring: 1, x: w[0], z: w[1], r0: q[2], r1: q[3], y: B.y + q[4] }
+          );
+          continue;
+        }
         LWALK.push({
           q: [B.x, B.z, Math.cos(B.r), Math.sin(B.r)],
           x0: q[0],
@@ -1286,6 +1307,7 @@ function vilGround() {
           ya: B.y + q[4],
           yb: B.y + q[5]
         });
+      }
   }
   LWALK.push(...citWalk()); // le chemin de ronde de la Citadelle et ses escaliers
   payMark();
@@ -1407,15 +1429,17 @@ terrLocks();
 // libre : la Maison d'un membre du crew (pas d'unicité ni d'évolution requise) ; sauf : le bâtiment qu'on déplace
 function vilWhy(k, x, z, libre, sauf) {
   const C = CAT[k],
-    r = Math.hypot(x, z);
+    r = Math.hypot(x, z),
+    // (géants) le rayon du bâtiment qu'on pose : celui de son modèle à son niveau (celui qu'on déplace garde le sien ; un neuf est au niveau 1, le Hall des éléments à celui du Hall)
+    R0 = sauf ? rOf(sauf) : C.up ? radAt(k, k === 'elem' ? Math.max(1, bLv('hall')) : 1) : C.r;
   if (!libre && C.lv && !save.dev && C.lv > (save.evo || 1)) return 'Évolution ' + C.lv + ' requise';
-  if (r > RI - 4 - C.r * 0.6) return 'Trop près du bord';
-  if (citProche(x, z, C.r)) return 'Trop près de la Citadelle des portails';
-  if (hAt(x, z) < -0.6 && C.r > 0.5) return "Dans l'eau";
+  if (r > RI - 4 - R0 * 0.6) return 'Trop près du bord';
+  if (citProche(x, z, R0)) return 'Trop près de la Citadelle des portails';
+  if (hAt(x, z) < -0.6 && R0 > 0.5) return "Dans l'eau";
   for (const B of save.vil) {
     if (B === sauf) continue;
     const D = CAT[B.t];
-    if (Math.hypot(B.x - x, B.z - z) < Math.max(0.5, (C.pass ? C.r : C.r + 0.3) + (D.pass ? D.r : rOf(B))))
+    if (Math.hypot(B.x - x, B.z - z) < Math.max(0.5, (C.pass ? R0 : R0 + 0.3) + (D.pass ? D.r : rOf(B))))
       return 'Pas la place';
   }
   if (!libre && C.u && save.vil.some(B => B !== sauf && B.t === k && !B.o)) return 'Déjà posé';
@@ -1463,6 +1487,8 @@ function vilPlace(k, x, z, ry) {
 }
 // village d'exemple : un relief (colline à l'est, mare à l'ouest, butte au sud) et tous les bâtiments posés, pour voir ce que donne une île aménagée
 let lQuiet = false;
+// (géants) les parcelles d'avant (TPLOT, PLOTS) ne servent plus à poser : le village suit le plan (lobby/plan.js, planPlace) au rapport de l'évolution de l'île.
+// TPLOT et PLOTS ne sont plus lus que par le dessin du terrain (parcelles vides) et par les anciens tests : les installateurs d'îles d'avant (Hall des éléments, Sanctuaire, Mairie, Atelier) posent par planSpot.
 const TPLOT = {
   maison: 0,
   armes: 1,
@@ -1474,52 +1500,48 @@ const TPLOT = {
   sanct: 6,
   mairie: 10,
   camp: 11,
-  atelier: 8, // (ressources) les parcelles 8 et 9, restées libres : l'Atelier des bâtisseurs et la première Carrière
+  atelier: 8,
   carriere: 9
-}; // parcelle réservée à chaque bâtiment du plan de départ (le Hall des éléments : la parcelle 7, sur l'anneau 2, celle de l'ancien Verger ; le Sanctuaire : la parcelle 6, à côté, sur le même anneau ;
-// île vivante : la Mairie et le Camp, parcelles 10 et 11, au sud de l'anneau 2 (les 8 et 9 restent libres pour le marteau)
-// neuve : une île neuve (le Hall, une Carrière, l'Atelier, la Mairie et le Sanctuaire sur leurs parcelles, sans l'avenue du village d'exemple)
-const NEUVE = ['carriere', 'atelier', 'mairie', 'sanct'];
-function vilDemo(keep, neuve) {
+};
+// neuve : une île neuve (le Hall, une Carrière, l'Atelier, la Mairie et le Sanctuaire sur leurs places du plan, sans l'avenue du village d'exemple)
+const NEUVE = ['carriere', 'atelier', 'mairie', 'sanct'],
+  DEMO = ['maison', 'armes', 'musee', 'marchand', 'elem', 'sanct', 'mairie', 'atelier', 'carriere'];
+// niv : « au niveau de l'île » = tous les bâtiments que l'évolution permet, chacun au niveau de l'évolution (au plus son maximum)
+function vilDemo(keep, neuve, niv) {
   for (const B of save.vil.slice()) vilDel(B); // les Maisons des membres du crew aussi : crewMaisonsRestore les remet à la fin
   TH.fill(0);
   terraPlan();
   terrLocks();
   terrDraw();
   const d0 = save.dev,
+    e = planE(save.evo || 1),
     P = (k, x, z, r) => {
       if (CAT[k]) vilPlace(k, x, z, r || 0);
     };
   save.dev = true;
   lQuiet = true;
-  P('hall', 0, 0, Math.PI);
-  for (const k in TPLOT)
-    if (keep ? keep[k] : neuve ? NEUVE.includes(k) : k !== 'mine' && k !== 'taverne' && k !== 'camp') {
-      const p = PLOTS[TPLOT[k]];
-      P(k, p.x, p.z, -p.a);
+  for (const k of Object.keys(PLAN))
+    if (
+      CAT[k] &&
+      CAT[k].up &&
+      (k === 'hall' ||
+        (keep ? keep[k] : neuve ? NEUVE.includes(k) : niv ? !CAT[k].lv || CAT[k].lv <= e : DEMO.includes(k)))
+    ) {
+      const q = planPlace(k, e);
+      P(k, q[0], q[1], q[2]);
     }
   if (!neuve) {
-    // l'avenue des portails : lanternes, bannières, statues, colonnes, arche ; fontaine et astrolabe dans l'axe sud ; fleurs autour de la Grand-Place
-    // (citadelle) l'avenue s'arrête devant l'emprise de la Citadelle : elle est resserrée vers le Hall (k) pour que tout tienne
-    const k = Math.min(1, (CIT.z + CIT.P.emprise + 5.5 + 17) / -16.5),
-      av = z => -17 + (z + 17) * k;
+    // l'avenue des portails : entre le perron du Hall (z −24) et l'emprise de la Citadelle (z −35,5 au plus près) : lanternes, bannières, statues, fleurs, buisson ; fontaine et astrolabe de chaque côté
     for (const sd of [1, -1]) {
-      for (const z of [-17, -23, -29]) P('lanterne', sd * 3.6, av(z), sd * 1.57);
-      P('banniere', sd * 4.4, av(-32));
-      P('statue', sd * 7, av(-15.5), Math.PI);
-      P('colonne', sd * 5.2, av(-33.5));
-      P('fleurs', sd * 5, av(-20), sd);
-      P('fleurs', sd * 5, av(-26), sd * 2);
-      P('buisson', sd * 6.2, av(-23), sd);
+      for (const z of [-28, -32]) P('lanterne', sd * 3.6, z, sd * 1.57);
+      P('banniere', sd * 4.4, -34);
+      P('statue', sd * 8, -29.5, Math.PI);
+      P('fleurs', sd * 5.5, -26.5, sd);
+      P('fleurs', sd * 5.5, -30.5, sd * 2);
+      P('buisson', sd * 6.4, -33, sd);
     }
-    P('arche', 0, av(-31.5));
-    P('fontaine', -15.5, 9.5);
-    P('astre', 15.5, 9.5);
-    for (let i = 0; i < 6; i++) {
-      const a = i * 1.047 + 0.52;
-      P('fleurs', Math.sin(a) * 17.5, -Math.cos(a) * 17.5, a);
-      P('lanterne', Math.sin(a) * 15.6, -Math.cos(a) * 15.6, -a);
-    }
+    P('fontaine', -15.5, -30);
+    P('astre', 15.5, -30);
   }
   if (keep)
     for (const B of save.vil) {
@@ -1529,11 +1551,17 @@ function vilDemo(keep, neuve) {
         if (o.el) B.el = o.el;
       }
     }
+  if (niv)
+    for (const B of save.vil)
+      if (CAT[B.t].up) {
+        B.l = Math.min(CAT[B.t].mx || 3, e);
+        if (CAT[B.t].el) B.el = B.el || elH(tHero);
+      }
   save.dev = d0;
   lQuiet = false;
-  if (keep)
+  if (keep || niv)
     for (const B of save.vil.slice())
-      if (keep[B.t] && CAT[B.t].up) {
+      if ((niv || keep[B.t]) && CAT[B.t].up) {
         const old = vilV.get(B.id);
         if (old) lob.remove(old);
         const g = vilView(B);

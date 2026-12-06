@@ -41,7 +41,7 @@ function atelMaq(u, i, k) {
     ),
     w = new THREE.Group(),
     q = u.pr.maq[i];
-  m.scale.multiplyScalar(0.34 / C.r);
+  m.scale.multiplyScalar(0.34 / radAt(k, 1)); // (géants) la taille du modèle au niveau 1 (rad de sa recette), plus le r fixe de CAT
   w.add(m);
   w.position.set(q[0], q[1], q[2]);
   w.rotation.y = i * 0.9;
@@ -103,7 +103,9 @@ function atelBatir(k) {
     return;
   }
   batFermer();
+  const q = planSpot(k); // (géants) la vue du ciel s'ouvre sur la place conseillée du plan, si elle est libre ; le joueur reste libre
   cielPoser(k, {
+    pos: q,
     quand(x, z, ry) {
       const w = vilWhy(k, x, z);
       if (w) {
@@ -249,6 +251,56 @@ function atelCorpsDec(d) {
     r.querySelector('button').onclick = () => atelDecor(k);
   });
 }
+// (géants) l'inventaire : les décors rentrés quand le village s'est écarté ; les reposer est gratuit (ils sont déjà payés)
+function atelCorpsInv(d) {
+  d.className += ' bp-page';
+  const L = invListe();
+  d.innerHTML =
+    '<p class="pm-info">Les décors rentrés quand ton village s’est écarté. Les reposer ne coûte rien : ils sont déjà payés.</p>' +
+    (L.length
+      ? L.map(([k, n]) =>
+          bpRow(k, atEsc(CAT[k].n) + ' · ' + n, 'Gratuit', bpBtn('inv', 'Poser ›', false, '') + '')
+        ).join('')
+      : '<p class="pm-info">Ton inventaire est vide.</p>');
+  d.querySelectorAll('.bp-r').forEach(r => {
+    const k = r.dataset.k;
+    r.querySelector('button').onclick = () => atelInv(k);
+  });
+}
+function atelInv(k) {
+  const C = CAT[k];
+  if (!C || invN(k) <= 0) return;
+  if (VISIT.on && !crewBatit()) {
+    toast(CREW.on ? CREWNO : VISITNO);
+    return;
+  }
+  batFermer();
+  const o = {
+    encore: true,
+    titre: 'Inventaire · ' + C.n,
+    prix: '<span class="cl-ch">Gratuit · il en reste ' + invN(k) + '</span>',
+    quand(x, z, ry) {
+      const w = vilWhy(k, x, z);
+      if (w) {
+        toast(w);
+        return false;
+      }
+      if (!invRetire(k)) return false;
+      const B = vilPlace(k, x, z, ry);
+      if (!B) {
+        invAjoute(k);
+        return false;
+      }
+      B.az = C.c || 0; // déjà payé : le ranger au Marteau rendra son Alzium comme avant
+      persist();
+      toast(C.n + ' : posé' + (invN(k) ? ' · il en reste ' + invN(k) : ''));
+      o.encore = invN(k) > 0; // le dernier posé ferme la vue du ciel
+      o.prix = '<span class="cl-ch">Gratuit · il en reste ' + invN(k) + '</span>';
+      return true;
+    }
+  };
+  cielPoser(k, o);
+}
 function atelCorpsChan(d) {
   d.className += ' bp-page';
   const e = typeof chanPage === 'function' ? chanPage() : null;
@@ -288,6 +340,14 @@ BATD.atelier = () => {
         sous: 'payés en Alzium, posés tout de suite'
       },
       {
+        id: 'inv',
+        nom: 'Inventaire',
+        titre: invTotal()
+          ? invTotal() + ' décor' + (invTotal() > 1 ? 's' : '') + ' rentré' + (invTotal() > 1 ? 's' : '')
+          : 'Aucun décor',
+        sous: 'les reposer ne coûte rien'
+      },
+      {
         id: 'chan',
         nom: 'Chantiers',
         titre:
@@ -297,6 +357,7 @@ BATD.atelier = () => {
     pages: {
       bat: { titre: 'Bâtiments', largeur: 760, monnaies: atelMon(), corps: atelCorpsBat, action: null },
       dec: { titre: 'Décors', largeur: 700, monnaies: atelMon(), corps: atelCorpsDec, action: null },
+      inv: { titre: 'Inventaire', largeur: 700, monnaies: atelMon(), corps: atelCorpsInv, action: null },
       chan: { titre: 'Chantiers', largeur: 700, monnaies: atelMon(), corps: atelCorpsChan, action: null },
       carte: {
         titre: ES.C.n,
@@ -328,25 +389,12 @@ function atelierInstall() {
     lQuiet = false;
     return 1;
   };
-  const poser = (k, partout) => {
+  const poser = k => {
     if (hasB(k) || !CAT[k]) return 0;
-    const ps = [TPLOT[k]].concat(
-        PLOTS.map((_, i) => i).filter(i => i >= 6 && i !== TPLOT[k] && !Object.values(TPLOT).includes(i))
-      ),
-      i = ps.find(i => PLOTS[i] && !vilWhy(k, PLOTS[i].x, PLOTS[i].z));
-    if (i !== undefined) return mettre(k, PLOTS[i].x, PLOTS[i].z, -PLOTS[i].a);
-    // plus de parcelle libre : des cercles autour du village, du plus près au plus loin, le bâtiment tourné vers le centre (comme sur une parcelle)
-    if (partout)
-      for (let R = 40; R < RI - 10; R += 6)
-        for (let n = Math.round((2 * Math.PI * R) / 8), j = 0; j < n; j++) {
-          const a = (j / n) * 2 * Math.PI,
-            x = Math.sin(a) * R,
-            z = -Math.cos(a) * R;
-          if (!vilWhy(k, x, z)) return mettre(k, x, z, -a);
-        }
-    return -1;
+    const q = planCherche(k); // (géants) la place du plan, ou, faute de mieux, des cercles autour du Hall, du plus près au plus loin, le bâtiment tourné vers lui
+    return q ? mettre(k, q[0], q[1], q[2]) : -1;
   };
-  const a = poser('atelier', true),
+  const a = poser('atelier'),
     c = premiere ? poser('carriere') : 0; // une Carrière aussi, la première fois : sans elle, pas de Marbrufle pour bâtir quoi que ce soit
   if (a || c) {
     if (a > 0 || c > 0) {

@@ -1,6 +1,6 @@
 // [lobby/ciel.js] (ressources, 5/12/2026, contrat docs/RESSOURCES-CONTRAT.md) Poser en vue du ciel : la caméra monte au-dessus de l'île, on glisse le bâtiment au doigt, socle vert ou rouge, ✓ ⟳ ✕ (agent « atelier »).
 // Modèle : jeux/ile/src/interface/ciel.js (L'Île des Cinq : caméra qui monte, un doigt, deux doigts pour bouger et zoomer), refait pour l'île du lobby sans le modifier.
-// cielPoser(k, o) : k = la clé du bâtiment (CAT) ; o = { B (un bâtiment à déplacer : le fantôme part de sa place), quand(x, z, ry) (appelé par ✓ ; faux = on reste), annule() (✕), encore (✓ garde la vue : poser plusieurs décors), titre, prix (html), sous (html) }.
+// cielPoser(k, o) : k = la clé du bâtiment (CAT) ; o = { B (un bâtiment à déplacer : le fantôme part de sa place), pos ([x, z, ry] : la place conseillée où la vue s'ouvre), quand(x, z, ry) (appelé par ✓ ; faux = on reste), annule() (✕), encore (✓ garde la vue : poser plusieurs décors), titre, prix (html), sous (html) }.
 // Les commandes du joueur sont coupées pendant ce temps (le calque #cielV compte comme un panneau pour lobOv) ; ✓ ou ✕ ramène la vue normale.
 const CIEL = {
     on: false,
@@ -79,9 +79,15 @@ function cielPoser(k, o) {
   CIEL.x = B ? B.x : LB.x - Math.sin(LB.yaw) * 14;
   CIEL.z = B ? B.z : LB.z - Math.cos(LB.yaw) * 14;
   CIEL.ry = B ? B.r : LB.yaw;
+  // (géants) une place conseillée (planSpot) : la vue s'ouvre dessus ; le joueur la glisse où il veut
+  if (!B && o.pos) {
+    CIEL.x = o.pos[0];
+    CIEL.z = o.pos[1];
+    CIEL.ry = o.pos[2];
+  }
   CIEL.fx = CIEL.x;
   CIEL.fz = CIEL.z;
-  CIEL.h = Math.max(CIELH[0], Math.min(CIELH[1], 34 + C.r * 3));
+  CIEL.h = Math.max(CIELH[0], Math.min(CIELH[1], 34 + (C.up ? radAt(k, 1) : C.r) * 3)); // (géants) la taille du modèle à son niveau
   CIEL.yaw = LB.yaw;
   CIEL.pts = {};
   CIEL.g = null;

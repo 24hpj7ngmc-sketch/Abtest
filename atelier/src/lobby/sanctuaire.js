@@ -97,7 +97,7 @@ function sanctTick(u, t) {
   if (gl.visible !== on) gl.visible = on;
   if (!on) return;
   const k = Math.sin(t * 2.4);
-  gl.scale.setScalar(3.3 + 0.35 * k);
+  gl.scale.setScalar((3.3 + 0.35 * k) * (u.sanct.k || 1));
   gl.material.opacity = 0.85 + 0.15 * k;
 }
 // le Sanctuaire dans une île d'avant : posé tout seul, une seule fois, sur une parcelle libre (le coffre p de la série le retient) ; une île neuve l'a déjà par vilDemo.
@@ -107,14 +107,11 @@ function sanctInstall() {
   if (c.p || VISIT.on) return;
   c.p = 1;
   if (!hasB('sanct') && CAT.sanct && !window.__nodemo) {
-    const ps = [TPLOT.sanct].concat(
-        PLOTS.map((_, i) => i).filter(i => i >= 6 && i !== TPLOT.sanct && i !== TPLOT.elem)
-      ),
-      i = ps.find(i => !vilWhy('sanct', PLOTS[i].x, PLOTS[i].z)),
-      ok = i !== undefined;
+    const q = planCherche('sanct'), // (géants) la place du plan, ou la première libre autour du Hall
+      ok = !!q;
     if (ok) {
       lQuiet = true;
-      vilPlace('sanct', PLOTS[i].x, PLOTS[i].z, -PLOTS[i].a);
+      vilPlace('sanct', q[0], q[1], q[2]);
       lQuiet = false;
       vilGround();
       lobSync();

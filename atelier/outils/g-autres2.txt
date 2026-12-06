@@ -1,0 +1,3 @@
+# (géants, autres 2) tests/rungautres2.js : poser un bâtiment au niveau voulu
+vilAdd
+HTT

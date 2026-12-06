@@ -702,10 +702,10 @@ const { installeFiches } = require('./fichesshim.js');
     v = await q.evaluate(() => {
       const g = __g(),
         E = g.save.vil.find(B => B.t === 'elem'),
-        p = g.PLOTS[7];
+        p = g.planPlace('elem', g.save.evo || 1); // (géants) sa place du plan (les parcelles d'avant tombent sous les géants)
       g.vilDel(E);
       g.save.dev = true;
-      const ok1 = g.vilPlace('elem', p.x, p.z, -p.a),
+      const ok1 = g.vilPlace('elem', p[0], p[1], p[2] || 0),
         B = g.save.vil.find(B => B.t === 'elem');
       g.save.dev = false;
       return { ok1, l: B && g.lvOf(B), n: g.save.vil.filter(B => B.t === 'elem').length };

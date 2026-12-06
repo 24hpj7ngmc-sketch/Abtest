@@ -64,10 +64,10 @@ PAY = (() => {
     cand: []
   };
   lob.add(P.root);
-  // points candidats du semis, tirés une fois pour toutes (l'île peut grandir jusqu'à 76 m) : [x, z, genre, variante, angle, taille]
-  for (let i = 0; i < 900; i++) {
+  // points candidats du semis, tirés une fois pour toutes (l'île peut grandir jusqu'à 300 m) : [x, z, genre, variante, angle, taille]
+  for (let i = 0; i < 1400; i++) {
     const a = hsh(i, 71) * 6.2832,
-      r = 12 + Math.sqrt(hsh(i, 72)) * 220,
+      r = 12 + Math.sqrt(hsh(i, 72)) * 290,
       q = hsh(i, 73),
       kd = q < 0.42 ? 0 : q < 0.54 ? 1 : q < 0.62 ? 2 : q < 0.65 ? 3 : 4;
     P.cand.push([
@@ -253,6 +253,7 @@ function payScatter() {
     if (kn === 'arbre' && sl > 0.6) continue;
     if (kn === 'sol' && sl > 1) continue;
     if (kn === 'roc' && sl > 1.6) continue;
+    if (kn === 'roc' && r < coeurR(save.evo || 1)) continue; // (géants) pas de rocher dans le village plat
     if (save.vil.some(B => Math.hypot(B.x - x, B.z - z) < rOf(B) * 1.25 + big + 1.2)) continue;
     if (payNearRoad(x, z, big)) continue;
     if (payNearRiv(x, z, big + 0.6)) continue;

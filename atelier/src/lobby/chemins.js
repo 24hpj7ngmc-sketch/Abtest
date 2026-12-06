@@ -144,9 +144,7 @@ function terraPlan() {
           const d = Math.hypot(px - x, pz - z);
           if (d < R2) TW[q] = tlerp(TW[q], h, d < R1 ? 1 : sst(R2, R1, d));
         });
-    for (const P of PLOTS)
-      if (!save.vil.some(B => Math.hypot(B.x - P.x, B.z - P.z) < 11))
-        flat(P.x, P.z, 8, 17, Math.max(0.45, smp(P.x, P.z)));
+    // (géants) plus de parcelles vides aplanies : on bâtit sur le plan (lobby/plan.js) ou où l'on veut, en vue du ciel ; une parcelle d'avant tomberait sous un géant
     const FL = [];
     for (const B of save.vil) {
       const R = rOf(B);

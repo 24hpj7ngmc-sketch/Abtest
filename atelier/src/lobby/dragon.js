@@ -17,7 +17,7 @@ const DRG = {
   v: 60, // sa vitesse à plat, en m/s (il met une dizaine de secondes à passer)
   vague: 0.35, // la part gardée de l'ondulation du corps du modèle
   bat: 0.35, // la vitesse de ses animations (un colosse bouge lentement)
-  R: 300, // le rayon du grand tour autour de l'île (la plus grande île fait 236 m) ; la boucle du milieu fait la moitié
+  R: 300, // le rayon du grand tour autour de l'île (au moins ; il passe à 64 m au large de l'île si elle est plus grande : 300 m à la 6e évolution) ; la boucle du milieu fait la moitié
   portee: 3, // les tirs portent trois fois plus loin contre lui (153 m au lieu de 51 : il est si gros qu'il passe haut ; lobby/combat.js, cbRay)
   ri: 0, // le rayon de l'île quand le circuit a été tracé (elle grandit : le relief change, on le retrace)
   P: null, // les points du circuit, tous les ds mètres : [x, y, z, x, y, z, …]
@@ -49,7 +49,7 @@ function drgBas(x, z) {
 }
 // trace le circuit sur le relief actuel de l'île : le grand tour puis la boucle du milieu, un point tous les 4 m environ
 function drgChemin() {
-  const R = DRG.R,
+  const R = Math.max(DRG.R, RI + 64), // (géants) au large de l'île, quelle que soit sa taille
     aT = (-120 * Math.PI) / 180, // là où les deux cercles se touchent : au sud-ouest, au large
     D = [],
     haut = 220,

@@ -1036,7 +1036,7 @@
   MODELS['tav.trophees'] = ctx => {
     const b = K.make(721),
       t = ctx.t || [],
-      [x0, y0, z0] = TRO,
+      [x0, y0, z0] = ctx.p || TRO, // (géants) la Taverne céleste donne la place de son manteau (ctx.p)
       X = [-0.95, -0.32, 0.32, 0.95];
     X.forEach((dx, i) => {
       const on = !!t[i],

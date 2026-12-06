@@ -257,6 +257,9 @@ try {
       // met : les métiers des villageois (la répartition de la Mairie { r: { métier: nombre } }, p : 1 une fois la Mairie posée dans une île d'avant), lus prudemment par lobby/metiers.js
       mus: r.mus === false ? false : undefined,
       met: r.met && typeof r.met === 'object' && !Array.isArray(r.met) ? r.met : undefined,
+      // (géants) inv : l'inventaire des décors { type: nombre } (lobby/inventaire.js, relu prudemment) ; geants : 1 une fois l'île d'avant écartée autour du Hall (lobby/etat.js)
+      inv: r.inv && typeof r.inv === 'object' && !Array.isArray(r.inv) ? r.inv : undefined,
+      geants: r.geants ? 1 : undefined,
       // (ressources, correctif) relus au chargement, sinon perdus à chaque rechargement : az, mb = l'Alzium et le Marbrufle (lobby/materiaux.js) ; atel : l'Atelier des bâtisseurs posé une fois (lobby/atelier.js) ;
       // chf : les chantiers finis pour « Pendant ton absence » (lobby/chantiers.js) ; carr : la dernière récolte de chaque Carrière (lobby/carrieres.js) ; beb : les bébés dragons abattus (lobby/bebes.js)
       az: Number.isFinite(r.az) && r.az > 0 ? r.az : undefined,

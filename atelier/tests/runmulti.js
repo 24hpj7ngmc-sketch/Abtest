@@ -10,15 +10,15 @@ const {chromium}=require('playwright');const path=require('path');const broker=r
  // audit : une île trafiquée (types « constructor », coordonnées énormes) ne casse rien, et on rentre chez soi intact
  {const h=await G(A,()=>{const g=__g(),n0=g.save.vil.length;g.islVisit('x',{e:3,v:[['constructor',0,0,0],['__proto__',0,0,0],['hall',1e300,0,0],['hall',0,0,3.1,99],['taverne',30,30,0,2]],t:'A99999999'},'test');const r={vis:g.VISIT.on,n:g.save.vil.length,views:g.vilV.size,evo:g.save.evo,ri:g.getRI(),tav:g.save.q.length};g.lobAct;g.islHome();return Object.assign(r,{n0,n1:g.save.vil.length,back:!g.VISIT.on});});
   ok('île trafiquée : seuls les deux bâtiments valides sont posés, sans erreur ; retour chez soi intact',h.vis&&h.n===2&&h.views===2&&h.evo===3&&h.back&&h.n1===h.n0,h);}
- // A rend son île reconnaissable : deux fontaines de plus et une butte. (Le relief se compare après un réaménagement chez A : une butte toute fraîche est un peu rabotée au prochain aménagement, chez l'hôte comme chez le visiteur.)
- const a0=await G(A,()=>{const g=__g(),s=g.save;s.dev=true;const n0=s.vil.length;let put=0;for(let x=20;x<60&&put<2;x+=6)if(g.vilPlace('fontaine',x,34,0))put++;s.dev=false;g.lobLine(-40,30,-40,30,'up',0);g.lobLine(-40,30,-40,30,'up',0);g.persist();return{n0,n:s.vil.length,put,h:g.hAt(-40,30)};});
- const b0=await G(Bp,()=>{const g=__g();g.persist();return{n:g.save.vil.length,font:g.save.vil.filter(B=>B.t==='fontaine').length,h:g.hAt(-40,30),evo:g.save.evo};});
+ // A rend son île reconnaissable : deux fontaines de plus et une butte (géants : la butte dans la couronne sauvage, le cœur du village est plat et tenu). (Le relief se compare après un réaménagement chez A : une butte toute fraîche est un peu rabotée au prochain aménagement, chez l'hôte comme chez le visiteur.)
+ const a0=await G(A,()=>{const g=__g(),s=g.save;s.dev=true;const n0=s.vil.length;let put=0;for(let x=20;x<60&&put<2;x+=6)if(g.vilPlace('fontaine',x,34,0))put++;s.dev=false;g.lobLine(-165,40,-165,40,'up',0);g.lobLine(-165,40,-165,40,'up',0);g.persist();return{n0,n:s.vil.length,put,h:g.hAt(-165,40)};});
+ const b0=await G(Bp,()=>{const g=__g();g.persist();return{n:g.save.vil.length,font:g.save.vil.filter(B=>B.t==='fontaine').length,h:g.hAt(-165,40),evo:g.save.evo};});
  ok('préparation : l\'île de A a deux fontaines de plus et une butte que B n\'a pas',a0.put===2&&a0.n===a0.n0+2&&a0.h>b0.h+1,[a0,b0]);
  await G(A,()=>{const g=__g();g.netOpen();const i=document.getElementById('netName');i.value='Fred<b>!';i.dispatchEvent(new Event('input'));document.getElementById('netV').hidden=true;});
  await join(A,'ami56');await A.waitForTimeout(2600);let sa=await st(A);
  ok('A ouvre le salon : seul, chez lui («'+sa.line+'»)',!sa.vis&&sa.nn===1&&/seul/.test(sa.line),sa);
  await join(Bp,'ami56');await Bp.waitForTimeout(8500);sa=await st(A);let sb=await st(Bp);
- ok('B tape le même mot : il arrive sur l\'île de A (village et relief de A), A reste chez lui',sb.vis&&!sa.vis&&sb.n===a0.n&&sb.font===b0.font+2&&sa.host&&!sb.host&&sa.nn===2&&sb.nn===2&&Math.abs(await G(Bp,()=>__g().hAt(-40,30))-await G(A,()=>{const g=__g();g.terraPlan();g.terrDraw();return g.hAt(-40,30);}))<.05&&await G(Bp,()=>__g().hAt(-40,30))>b0.h+.5,[sa,sb,a0.h,b0.h]);
+ ok('B tape le même mot : il arrive sur l\'île de A (village et relief de A), A reste chez lui',sb.vis&&!sa.vis&&sb.n===a0.n&&sb.font===b0.font+2&&sa.host&&!sb.host&&sa.nn===2&&sb.nn===2&&Math.abs(await G(Bp,()=>__g().hAt(-165,40))-await G(A,()=>{const g=__g();g.terraPlan();g.terrDraw();return g.hAt(-165,40);}))<.05&&await G(Bp,()=>__g().hAt(-165,40))>b0.h+.5,[sa,sb,a0.h,b0.h]);
  ok('la sauvegarde de B garde SON village, pas celui de A',await G(Bp,()=>{__g().persist();return true;})&&(sb=await st(Bp)).ls===b0.n&&sb.lsF===b0.font,sb);
  ok('chacun voit l\'autre : un personnage chez A (« en visite »), un chez B (« chef »)',sa.av===1&&sb.av===1&&/en visite/.test(sa.lab)&&/chef/.test(sb.lab),[sa.lab,sb.lab]);
  // l'écran de jeu commun : l'autre joueur est un allié sous la mini-carte (portrait, nom) ; en visite, marteau et pelle sont verrouillés (grisés)
@@ -32,7 +32,7 @@ const {chromium}=require('playwright');const path=require('path');const broker=r
  ok('A pose une statue : elle arrive chez B',await G(Bp,()=>__g().save.vil.some(B=>B.t==='statue')&&__g().VISIT.on));
  // A quitte le salon : B rentre chez lui ; A revient : c'est maintenant B l'hôte
  await G(A,()=>{__g().netOpen();document.getElementById('mq2Out').click();document.getElementById('netV').hidden=true;});await Bp.waitForTimeout(7500);sb=await st(Bp);
- ok('A quitte le salon : B se retrouve sur sa propre île, intacte',!sb.vis&&sb.n===b0.n&&sb.font===b0.font&&sb.av===0&&Math.abs(await G(Bp,()=>__g().hAt(-40,30))-b0.h)<.3,sb);
+ ok('A quitte le salon : B se retrouve sur sa propre île, intacte',!sb.vis&&sb.n===b0.n&&sb.font===b0.font&&sb.av===0&&Math.abs(await G(Bp,()=>__g().hAt(-165,40))-b0.h)<.3,sb);
  await join(A,'ami56');await A.waitForTimeout(9000);sa=await st(A);sb=await st(Bp);
  ok('A revient : cette fois c\'est lui le visiteur, sur l\'île de B ; sa sauvegarde garde ses fontaines',sa.vis&&!sb.vis&&sa.n===b0.n&&sb.host&&(await G(A,()=>{__g().persist();return true;}))&&(sa=await st(A)).lsF===b0.font+2,[sa,sb]);
  // le portail en groupe : B lance une partie, A voit le bouton et le rejoint

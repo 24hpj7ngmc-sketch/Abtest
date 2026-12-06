@@ -90,11 +90,7 @@ function payRoads() {
       ring(n.x, n.z, n.R - 3.6, n.R - 3.1, drk, drk, 0.13);
     }
   }
-  for (const p of PLOTS)
-    if (Math.hypot(p.x, p.z) < RI - 16 && !save.vil.some(B => Math.hypot(B.x - p.x, B.z - p.z) < 11)) {
-      ring(p.x, p.z, 6.5, 7.3, edge, edge, 0.1);
-      ring(p.x, p.z, 0.6, 1.5, drk, drk, 0.1);
-    }
+  // (géants) plus de ronds de parcelles vides : on bâtit sur le plan (lobby/plan.js) ou où l'on veut, en vue du ciel
   if (!pos.length) return;
   const g = new THREE.BufferGeometry(),
     nor = new Float32Array(pos.length);
@@ -163,7 +159,12 @@ function payRivers() {
         rim = true;
         break;
       }
-      if (pts.length > 230 || s - s0 > mx || (s - s0 > 8 && r < CORE && Math.hypot(V[0], V[1]) > CORE)) break;
+      if (
+        pts.length > 230 ||
+        s - s0 > mx ||
+        (s - s0 > 8 && r < coeurR(save.evo || 1) && Math.hypot(V[0], V[1]) > coeurR(save.evo || 1))
+      )
+        break;
       if (s - s0 > 8 && hAt(x, z) < -0.7) {
         pts.push([x, z, 2.2]);
         break;
