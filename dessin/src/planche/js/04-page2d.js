@@ -2168,7 +2168,7 @@ async function envoyer3d2(m, f) {
     return;
   }
   const p = f.projet && projetsRG().find(x => x.id === f.projet);
-  const r = await F3.partager(blob, f, F3.message(f, blob.type, p ? p.nom : ''));
+  const r = await F3.partager(blob, f, p ? p.nom : '');
   if (r === 'annule') {
     rafraichir2();
     suivi3d2(m, F3.pourDessin(m.id));

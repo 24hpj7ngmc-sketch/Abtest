@@ -333,7 +333,7 @@ async function envoyerFiche(f) {
     } catch (_) {}
   if (!blob) return messageFiche('L’image n’est pas sur ce téléphone.');
   const p = f.projet && projetDe(f.projet);
-  const r = await F3.partager(blob, f, F3.message(f, blob.type, p ? p.nom : ''));
+  const r = await F3.partager(blob, f, p ? p.nom : '');
   if (r === 'annule') return;
   f.env = Date.now();
   sauverFiches();

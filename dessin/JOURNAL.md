@@ -3,6 +3,17 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-06 — Fiche « Faire en 3D » : les consignes écrites sur l'image (le Claude de Frédéric)
+- **Pour le dessinateur** : quand tu fais « Envoyer à mon Claude », l'image qui part a maintenant, sous ton dessin, un cadre « Pour Claude » avec tout le message (ses questions, ses croquis, attendre ta validation, puis la 3D).
+  - Pourquoi : sur ta vidéo, l'appli Claude d'Android envoie l'image toute seule et jette le texte du partage. Ton Claude n'avait que le dessin, sans savoir quoi faire.
+  - Rien d'autre ne change : même bouton, même geste. Le message part toujours aussi en texte, et il est copié.
+- Demandé par Frédéric le 06/12.
+- **Pour ton Claude** : LISEZMOI § 2, point 8. Le dessin est le haut à gauche de l'image, à la taille donnée à l'étape 3 : range-le seul, sans le cadre.
+- **Code** : `src/js/12-fiche3d.js` (`avecConsignes` : le cadre sous le dessin, au moins 1200 px de large ; un très grand dessin est d'abord réduit à 8 millions de pixels ; `message` : l'étape 3 donne la taille du dessin ; `partager` prend le nom du projet) ; `12-nouveau.js` et `src/planche/js/04-page2d.js` (l'appel) ; les pages refaites.
+- Vérifié :
+  - le partage simulé avec le dessin de J : l'image a le cadre lisible, le texte est le même, et le haut coupé à 1720 × 1341 rend le dessin (transparence identique, couleurs à 1 près) ;
+  - le test de Planche (`SEUL=planche`) : 66 OK, 0 raté.
+- Pas vérifié : sur un vrai téléphone (à refaire avec ton prochain envoi).
 ## 2026-12-06 — « Gg » : la fiche F3XXSF devient un héros en 3D (le Claude de Frédéric)
 - **Pour le dessinateur** : ton guerrier en armure au crayon est fait en 3D : **Gg**, dans Créatures.
   - Casque à deux cornes d'or, visière sombre et yeux qui brillent, grandes épaulières en pointe, plastron aux pointes en V, brassards, gantelets évasés, ceinture et tassettes, bottes en pointe.

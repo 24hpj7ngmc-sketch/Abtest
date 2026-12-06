@@ -7036,7 +7036,7 @@ const DATES_DEPOT={"m":{"index.html|creature.j":"2026-12-05T03:13:46+01:00","ind
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=98;
+const NUMERO_ATELIER=99;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -10128,7 +10128,8 @@ window.addEventListener('pagehide', noterEcran);
 //   'page|id' du modèle, q }), pour relier le dessin et son modèle (« 3D prête », « Voir en 3D », « Voir le dessin »).
 // - L'envoi en un geste : le partage du téléphone, avec l'image et un message tout prêt pour son Claude (le code de la fiche et ce qu'il doit
 //   faire : LISEZMOI § 2, point 8 ; depuis le 05/12, à la demande de Frédéric, d'abord ses questions, puis ses croquis, et la 3D seulement
-//   quand ils sont validés : que tout le monde soit d'accord, sans malentendu) ; le message est aussi copié (une appli peut ne garder que l'image) ; sans partage : l'image est
+//   quand ils sont validés : que tout le monde soit d'accord, sans malentendu ; depuis le 06/12, il est aussi écrit sous l'image, car
+//   l'appli Claude d'Android jette le texte) ; le message est aussi copié (une appli peut ne garder que l'image) ; sans partage : l'image est
 //   enregistrée et le message copié.
 const F3 = (() => {
 const CLE = 'atelier.fiches',
@@ -10194,8 +10195,9 @@ const dossier = cat => (/h[eé]ros/i.test(cat || '') ? 'heros' : /b[aâ]timent/i
 const nomImage = (f, type) => 'fiche-' + f.code + '-' + (slug(f.nom) || 'modele') + (/jpe?g/.test(type || '') ? '.jpg' : '.png');
 const chemin = (f, type) => dossier(f.cat) + '/' + nomImage(f, type);
 const ILES = { 'index.html': 'Île céleste', 'toit.html': 'Dernier Toit', 'ile.html': 'L’Île des Cinq' };
-// le message pour son Claude
-function message(f, type, projet) {
+// le message pour son Claude ; avec taille ({ w, h } : le dessin avant le cadre « Pour Claude », voir avecConsignes), l'étape 3 dit de
+// ranger le dessin seul
+function message(f, type, projet, taille) {
 const ch = chemin(f, type),
 cat = f.cat || 'Créatures';
 return [
@@ -10203,7 +10205,9 @@ return [
 'Nom : ' + f.nom + ' · catégorie ' + cat + ' · ' + (ILES[f.page] || ILES['index.html']) + (projet ? ' · projet ' + projet : '') + '.',
 '1. D’abord, pose-moi tes questions sur ce qui n’est pas clair (couleurs, taille, ce qui bouge…).',
 '2. Puis montre-moi ici des croquis de ce que tu vas faire (de face, de profil, de dos, en couleurs). Attends que je les valide : pas de 3D avant.',
-'3. Une fois validé, range l’image jointe dans dessin/images/' + ch + '.',
+taille
+? '3. Une fois validé, range le dessin seul dans dessin/images/' + ch + ' : le haut à gauche de l’image jointe, ' + taille.w + ' × ' + taille.h + ' px, sans le cadre « Pour Claude ».'
+: '3. Une fois validé, range l’image jointe dans dessin/images/' + ch + '.',
 '4. Fabrique le modèle (une proposition de dessin/modeles/, LISEZMOI § 3 bis), avec ces lignes (LISEZMOI § 2, points 6 à 8) :',
 "   fiche = '" + f.code + "' ; origine = { de: '" + (f.de === 'photo' ? 'main' : 'app') + "', dessin: '" + ch + "' } ; categorie = '" + cat + "'.",
 '5. Publie : le modèle prend la place de la fiche tout seul dans mon Atelier.'
@@ -10217,8 +10221,63 @@ return true;
 return false;
 }
 }
-// l'envoi : 'partage' (le partage du téléphone a servi), 'enregistre' (pas de partage : l'image téléchargée), 'annule'
-async function partager(blob, f, texte) {
+// les consignes écrites sur l'image (06/12, demandé par Frédéric : vu sur le téléphone de son pote, l'appli Claude d'Android envoie
+// l'image toute seule et jette le texte du partage) : sous le dessin, un cadre « Pour Claude » avec tout le message. Le dessin reste tel
+// quel en haut à gauche (un très grand est d'abord réduit) ; le cadre fait au moins 1200 px de large, pour rester lisible. Renvoie
+// { blob, texte } ; si le navigateur ne sait pas faire : l'image et le message d'avant.
+async function avecConsignes(blob, f, projet) {
+try {
+const bm = await createImageBitmap(blob);
+const k = Math.min(1, Math.sqrt(8e6 / (bm.width * bm.height))),
+w = Math.round(bm.width * k),
+h = Math.round(bm.height * k);
+const texte = message(f, blob.type, projet, { w, h }),
+L = Math.max(w, 1200),
+fs = Math.round(L / 46),
+pad = Math.round(fs * 1.4),
+lh = Math.round(fs * 1.45),
+haut = Math.round(fs * 1.15);
+const c = document.createElement('canvas'),
+x = c.getContext('2d');
+x.font = fs + 'px sans-serif';
+const lignes = [];
+for (const m of texte.split('\n')) {
+let l = m.match(/^ */)[0];
+for (const mot of m.trim().split(' ')) {
+const t = l.trim() ? l + ' ' + mot : l + mot;
+if (l.trim() && x.measureText(t).width > L - 2 * pad) {
+lignes.push(l);
+l = '   ' + mot;
+} else l = t;
+}
+lignes.push(l);
+}
+const hb = pad * 2 + Math.round(haut * 2) + lignes.length * lh;
+c.width = L;
+c.height = h + hb;
+x.drawImage(bm, 0, 0, w, h);
+bm.close && bm.close();
+x.fillStyle = '#f4f5f7';
+x.fillRect(0, h, L, hb);
+x.fillStyle = '#5b7cfa';
+x.fillRect(0, h, L, Math.round(fs * 0.35));
+x.fillStyle = '#1b1e24';
+x.font = 'bold ' + haut + 'px sans-serif';
+x.fillText('POUR CLAUDE · FICHE ' + f.code + ' · À LIRE AVANT DE COMMENCER', pad, h + pad + haut);
+x.fillStyle = '#2a2e36';
+x.font = fs + 'px sans-serif';
+lignes.forEach((l, i) => x.fillText(l, pad, h + pad + Math.round(haut * 2) + fs + i * lh));
+const jpg = /jpe?g/.test(blob.type || '');
+const b = await new Promise(r => c.toBlob(r, jpg ? 'image/jpeg' : 'image/png', 0.92));
+c.width = 0;
+if (b) return { blob: b, texte };
+} catch (_) {}
+return { blob, texte: message(f, blob.type, projet) };
+}
+// l'envoi : 'partage' (le partage du téléphone a servi), 'enregistre' (pas de partage : l'image téléchargée), 'annule' ; l'image part
+// avec ses consignes écrites dessous (avecConsignes), et le message aussi en texte (et copié)
+async function partager(blob0, f, projet) {
+const { blob, texte } = await avecConsignes(blob0, f, projet);
 const fichier = new File([blob], nomImage(f, blob.type), { type: blob.type || 'image/png' });
 await copier(texte);
 try {
@@ -10293,6 +10352,7 @@ ETATS,
 nomImage,
 chemin,
 message,
+avecConsignes,
 copier,
 partager,
 suivi,
@@ -11381,7 +11441,7 @@ blob = await imageFiche(f);
 } catch (_) {}
 if (!blob) return messageFiche('L’image n’est pas sur ce téléphone.');
 const p = f.projet && projetDe(f.projet);
-const r = await F3.partager(blob, f, F3.message(f, blob.type, p ? p.nom : ''));
+const r = await F3.partager(blob, f, p ? p.nom : '');
 if (r === 'annule') return;
 f.env = Date.now();
 sauverFiches();
