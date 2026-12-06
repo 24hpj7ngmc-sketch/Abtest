@@ -162,6 +162,8 @@ module.exports = async function testVolet(chromium, args, note) {
         tuiles: T.map(t => [t.querySelector('b').textContent, +t.querySelector('.p3n').textContent]),
         nb: window.VIS.tout.nb(),
         iles: ['index.html', 'toit.html', 'ile.html'].map(q => window.VIS.accueil.nb(q)),
+        // les propositions rangées dans Héros par leur ligne categorie (hors des groupes Héros du catalogue : Braise essai…)
+        herosProp: window.VIS.tous.filter(it => !/^Héros/.test(it.groupe) && MODELS[it.id] && MODELS[it.id].categorie === 'Héros').length,
         ilesDe: C.filter(k => k.g !== '@recent').reduce((a, k) => (k.L.forEach(e => a.add(e.page || 'index.html')), a), new Set()).size,
         it: window.VIS.etat.it.id
       };
@@ -175,14 +177,14 @@ module.exports = async function testVolet(chromium, args, note) {
     );
     verifie(
       'Tout : les catégories réunies par nom, les nombres additionnés (Héros, Armes, Habitants, Décor) ; chaque modèle une fois',
-      nT('Héros') === nB(/^Héros/) &&
-        nT('Héros') === 18 &&
+      nT('Héros') === nB(/^Héros/) + tout.herosProp &&
+        nT('Héros') === 18 + tout.herosProp &&
         nT('Armes') === nB(/^Armes/) &&
         nT('Habitants') === nB(/^Habitants/) &&
         nT('Décor') === nB(/^Décors/) &&
         tout.tuiles.filter(t => t[0] !== 'Récemment').reduce((a, t) => a + t[1], 0) === tout.nb &&
         tout.nb === tout.iles.reduce((a, n) => a + n, 0),
-      JSON.stringify({ tuiles: tout.tuiles, nb: tout.nb, iles: tout.iles })
+      JSON.stringify({ tuiles: tout.tuiles, nb: tout.nb, iles: tout.iles, herosProp: tout.herosProp })
     );
     // le volet : chaque page a 2 rangées de 4 (des cases invisibles complètent) ; « ＋ Catégorie » au bout de la dernière page des
     // catégories, « ＋ Nouvelle création » puis « Tout » en tête des projets ; un point par page (étape 6 : du volet ouvert)

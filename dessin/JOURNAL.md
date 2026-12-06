@@ -3,6 +3,14 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-06 — « Braise essai » : la fiche FWQQNQ devient un héros en 3D
+- **Pour le dessinateur** : Braise essai est dans Héros : armure argentée aux liserés dorés, col doré, mentonnière percée de trous dorés, cornes noires sur disques dorés, casque arrondi (le dessus monte vers l'arrière), plastron qui finit en pointe sur le rouge, plaque du ventre gris foncé dessous et protège-bassin argenté par-dessus (une seule pièce), body rouge d'une seule pièce sous toute l'armure, poings gantés aux losanges en or, ses pieds. Corps affiné (poitrine ≈ 35 cm). Rendu lisse avec une touche dessin animé (contour fin, ombres douces). L'armure ne bouge pas. Braise en armure ne change pas.
+- Demandé par le dessinateur : la fiche FWQQNQ (Braise essai, Héros, Île céleste). Questions puis premiers jets en 3D (non publiés) corrigés avec lui jusqu'à son « ok » du 06/12.
+- Pas fait : les yeux qui clignent (animations de l'Atelier : va-et-vient réguliers seulement) ; l'emblème (losange et flamme) : plus tard, à sa demande.
+- Fichiers : `modeles/lobby/braise-essai.js` (nouveau, `hero.braise.essai`) : `fiche = 'FWQQNQ'`, `origine = { de: 'app', dessin: 'heros/fiche-FWQQNQ-braise-essai.png' }`, `categorie = 'Héros'`, `heros = true`, `cel` doux ; `images/heros/fiche-FWQQNQ-braise-essai.png` (le dessin, réduit à 1 100 px de large pour tenir sous 1 Mo), `braise-essai-profil.jpg`, `braise-essai-casque.jpg`, `braise-essai-torse.jpg`, `braise-essai-plastron.jpg`, `braise-essai-protege-bassin.jpg` (ses gros plans).
+- Tests : `test-volet.js` compte aussi les propositions rangées dans Héros par leur ligne `categorie` (le nombre 18 était fixe) ; `test-page3d.js` affiche un autre héros avant Braise à l'étape de l'éditeur (si Braise est déjà affiché, la page ne change pas de catégorie : sa ligne manquait).
+- ≈ 12 000 triangles (plus que les héros du jeu, 2 000 à 3 100 : à alléger s'il entre dans le jeu). 1,70 m au casque devant, 1,75 m au dos du casque. Recette de héros : `jambes`, `mainD`, `labelY` 2,0, `pas` 0,9.
+
 ## 2026-12-06 — « Main en 3D » : le pouce accroché à la paume
 - **Pour le dessinateur** : la racine du pouce flottait à côté de la paume (son articulation était pile sur le bord, et le pouce pivote autour). Elle est maintenant dans la paume : le pouce en sort et y reste accroché quand il plie (il se replie sur la paume en poing). La palmure plate, qui flottait avec lui, est enlevée.
 - Fichier : `modeles/lobby/main-3d.js` (même clé `main.3d`). 6 072 triangles.

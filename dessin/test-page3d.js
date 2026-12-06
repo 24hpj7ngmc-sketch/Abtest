@@ -527,6 +527,9 @@ module.exports = async function testPage3d(chromium, args, note) {
     );
 
     // ---------------------------------------------------------------- l'éditeur : « Ouvrir » donne tous les outils, « ‹ Terminé » revient
+    // (un autre modèle d'abord : si Braise est déjà affiché, la page ne change pas de catégorie et sa ligne n'est pas dans la liste)
+    await ev(() => window.VIS.afficher('hero.roc', { recentrer: true }));
+    await p.waitForTimeout(300);
     await ev(() => window.VIS.afficher('hero.braise', { recentrer: true }));
     await p.waitForTimeout(300);
     await tape('#v3ouvrir', 600);
