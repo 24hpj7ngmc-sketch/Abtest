@@ -726,7 +726,8 @@ function crewHomeListen() {
 }
 async function crewHomeCreer() {
   const nu = NU();
-  if (!nu || !nu.actif || save.monCrew || CR.creating) return false;
+  if (!nu || !nu.actif || save.monCrew || CR.creating || essaiPote()) return false; // (îles d'essai) le perso d'essai d'un pote n'a pas d'île à lui
+  const ess = essaiMien(); // (îles d'essai) l'île d'une sauvegarde d'essai à soi : la marque `essai: 1` (aussi dans son entrée de membre : lisible avec les règles d'avant), son nom d'essai
   CR.creating = true;
   CR.essais = (CR.essais || 0) + 1;
   try {
@@ -736,23 +737,30 @@ async function crewHomeCreer() {
       code = crewCode(),
       nom = crewNom(),
       t = Date.now(),
-      titre = 'Île de ' + nom,
-      I = crewPackNow();
-    const r = await nu.ecrire('iles/' + code, {
-      nom: titre,
-      chef: uid,
-      cree: t,
-      v: 1,
-      celeste: 0, // (crew céleste) une île commence seule : personne ne la rejoint comme membre tant que son chef ne l'a pas fait devenir un crew céleste
-      ouverte: false, // fermée aux invités au départ
-      membres: { [uid]: { nom, role: 'chef', depuis: t } },
-      ile: I
-    });
+      titre = ess ? ess.nom : 'Île de ' + nom,
+      I = crewPackNow(),
+      O = {
+        nom: titre,
+        chef: uid,
+        cree: t,
+        v: 1,
+        celeste: 0, // (crew céleste) une île commence seule : personne ne la rejoint comme membre tant que son chef ne l'a pas fait devenir un crew céleste
+        ouverte: false, // fermée aux invités au départ
+        membres: { [uid]: { nom, role: 'chef', depuis: t } },
+        ile: I
+      };
+    if (ess) {
+      O.essai = 1;
+      O.membres[uid].essai = 1;
+    }
+    const r = await nu.ecrire('iles/' + code, O);
     if (r && r.file) throw new Error('hors réseau');
     await nu.ecrire('joueurs/' + uid + '/nom', nom);
     await nu.ecrire('joueurs/' + uid + '/iles/' + code, { nom: titre, chef: uid });
+    if (window.__bascule) return false; // (îles d'essai) on a changé de sauvegarde entre-temps : l'île créée reste sans propriétaire
     save.monCrew = code;
     save.monSync = crewEmpr(crewCanon(I));
+    if (ess) ESSAI.maj(ess.id, { code });
     persist();
     CR.err = null;
     crewHomeListen();
@@ -821,7 +829,7 @@ function crewHomeBoot() {
   clearTimeout(CR.boot);
   CR.boot = 0;
   const nu = NU();
-  if (!nu || !nu.actif) return;
+  if (!nu || !nu.actif || essaiPote()) return;
   if (save.monCrew) {
     crewHomeListen();
     return;
@@ -897,6 +905,7 @@ function crewRetour(msg, garde) {
   CR.rawI = CR.locC = '';
   if (!garde) save.crewIci = '';
   persist();
+  if (essaiRetour(msg)) return; // (îles d'essai) le perso d'essai d'un pote quitte l'île d'essai : retour sur sa vraie île (lobby/essais.js)
   crewSalon('');
   CR.hSalon = false;
   if (VISIT.on) {
@@ -1000,16 +1009,18 @@ async function crewPublic(code) {
   const nu = NU(),
     uid = crewUid(),
     b = 'iles/' + code + '/';
-  const [nom, chef, celeste, ouverte, membres, r] = await Promise.all([
+  const [nom, chef, celeste, ouverte, membres, r, essai] = await Promise.all([
     nu.lire(b + 'nom'),
     nu.lire(b + 'chef'),
     nu.lire(b + 'celeste'),
     nu.lire(b + 'ouverte'),
     nu.lire(b + 'membres'),
-    uid ? nu.lire(b + 'rendu/' + uid).catch(() => null) : null
+    uid ? nu.lire(b + 'rendu/' + uid).catch(() => null) : null,
+    nu.lire(b + 'essai').catch(() => null) // (îles d'essai) refusé par les règles d'avant : la marque de l'entrée du chef suffit
   ]);
   if (chef == null && (membres == null || typeof membres !== 'object')) return null;
   const v = { nom, chef, membres: membres && typeof membres === 'object' ? membres : {}, pub: 1 };
+  if (essai === 1 || (chef && v.membres[chef] && v.membres[chef].essai === 1)) v.essai = 1;
   if (celeste != null) v.celeste = celeste;
   if (ouverte != null) v.ouverte = ouverte;
   if (r && typeof r === 'object') v.rendu = { [uid]: r };
@@ -1067,6 +1078,7 @@ async function crewRejoindre(raw) {
     crewMsg('Code inconnu : un code a 10 caractères');
     return;
   }
+  if (await essaiRoute(code, 'rejoindre')) return; // (îles d'essai) une île d'essai (la question, puis un perso d'essai), ou une autre sauvegarde (lobby/essais.js)
   if (code === save.monCrew || save.crews.some(c => c.c === code)) {
     crewAller(code);
     return;
@@ -1135,6 +1147,7 @@ async function crewInviter(raw) {
     crewMsg('Code inconnu : un code a 10 caractères');
     return false;
   }
+  if (await essaiRoute(code, 'inviter')) return false; // (îles d'essai) lobby/essais.js
   if (code === save.monCrew || save.crews.some(c => c.c === code)) {
     crewAller(code);
     return true;

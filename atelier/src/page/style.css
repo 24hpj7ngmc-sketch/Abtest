@@ -3369,6 +3369,102 @@ html.cielon #toast {
   flex: 2;
   margin: 0;
 }
+/* (îles d'essai) croquis validé du sélecteur (6/12) : la pastille DEV du titre, les cartes ÎLE D'ESSAI (bord bleu), « + Nouvelle île d'essai » et ses trois départs ;
+   la question avant d'aller sur l'île d'essai d'un pote, la confirmation du ✕ ; la ligne « Îles d'essai » du menu DEV ; la pastille de l'encart en jeu */
+.sel-devb {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: #3fd0ff;
+  color: #06222c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  vertical-align: middle;
+}
+.sel-past.dv {
+  background: #3fd0ff;
+  color: #06222c;
+}
+.sel-carte.dv {
+  border-color: rgba(63, 208, 255, 0.75);
+}
+.sel-pasts {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  display: flex;
+  gap: 4px;
+}
+.sel-pasts .sel-past {
+  position: static;
+}
+.sel-ch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  width: 100%;
+}
+.sel-ch .sel-solid,
+.sel-ch .sel-creux {
+  margin: 0;
+  padding: 7px 0;
+  font-size: 14px;
+}
+.sel-ess .sel-pst {
+  position: static;
+  align-self: flex-start;
+}
+.dv-ess {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border: 1px solid rgba(63, 208, 255, 0.75);
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+.dv-ess b {
+  color: #3fd0ff;
+}
+.dv-ess input {
+  flex: 1;
+  min-width: 90px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fg);
+  padding: 5px 8px;
+  font-size: 13px;
+  outline: none;
+}
+.dv-eb {
+  border: 0;
+  border-radius: 6px;
+  background: #3fd0ff;
+  color: #06222c;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.dv-essm {
+  color: var(--mute);
+}
+.ess-enc {
+  align-self: flex-start;
+  margin-bottom: 2px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #3fd0ff;
+  color: #06222c;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
 .sel-msg {
   margin: 0;
   min-height: 0;

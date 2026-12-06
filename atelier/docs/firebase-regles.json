@@ -8,6 +8,7 @@
         "chef": { ".read": "auth != null" },
         "celeste": { ".read": "auth != null" },
         "ouverte": { ".read": "auth != null" },
+        "essai": { ".read": "auth != null" },
         "membres": {
           ".read": "auth != null",
           "$uid": {
