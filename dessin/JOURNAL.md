@@ -3,6 +3,26 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-06 — « Gg » : la fiche F3XXSF devient un héros en 3D (le Claude de Frédéric)
+- **Pour le dessinateur** : ton guerrier en armure au crayon est fait en 3D : **Gg**, dans Créatures.
+  - Casque à deux cornes d'or, visière sombre et yeux qui brillent, grandes épaulières en pointe, plastron aux pointes en V, brassards, gantelets évasés, ceinture et tassettes, bottes en pointe.
+  - Armure blanc et or, sous-couche bleu nuit. Il mesure 2,2 m et flotte à 20 cm du sol. Il respire (il monte et descend doucement) et ses yeux pulsent.
+  - Ce que le dessin ne montrait pas (choix de Claude, validés sur les croquis) : les poings en gantelets, les bottes en pointe, le nez-de-garde de la visière.
+  - Il est fait comme les six héros, pour pouvoir devenir jouable : dans l'Atelier, il a les boutons d'élément et **Armé**. L'élément colore ses yeux et ses quatre gemmes (torse, ceinture, avant-bras) ; sans élément, bleu ciel. L'armure reste blanc et or.
+  - Rendu cel shading, comme J, les requins et le dragon.
+- Demandé par Frédéric : la fiche F3XXSF (nom Gg, Créatures, Île céleste), envoyée par le partage du téléphone. Ses réponses aux questions : blanc et or, taille d'un héros, épaulières rigides, il respire, ses yeux pulsent, il flotte, personnage jouable ; il glisse en flottant quand il se déplace. Croquis (face, profil, dos, en couleurs) validés le 06/12 avant la 3D.
+- **Fichiers** :
+  - `modeles/lobby/gg.js` (nouveau, `hero.gg`) : `fiche = 'F3XXSF'`, `origine = { de: 'app', dessin: 'divers/fiche-F3XXSF-gg.png' }`, `categorie = 'Créatures'`, `heros = true`, `el0 = 'neutre'` ;
+  - `images/divers/fiche-F3XXSF-gg.png` (le dessin) ;
+  - `vignettes/index/hero.gg.jpg` ; les vignettes de 12 bâtiments et objets du jeu changés depuis la dernière publication de l'Atelier, refaites par `vignettes.js` ;
+  - `src/js/02-catalogue.js` et `src/js/12-lots.js` : `heros()`, un nouveau modèle avec `.heros = true` devient un héros de l'Atelier (réglages Élément et Armé, élément de départ `.el0`) ; LISEZMOI § 3 bis ;
+  - `test-outils.js` : le filtre « Dans l'appli » attend aussi les fiches faites en 3D d'après un dessin de l'appli (J, Gg).
+- 2 686 triangles (les héros : 2 200 à 3 100). Pièces : body, armL, armR (pivots aux épaules), lueur (le halo des yeux, seulement pour l'Atelier). De 0,2 à 2,53 m du sol (cornes comprises), 1,9 m d'envergure avec les épaulières. Regarde vers −Z.
+- **Pour Frédéric** : s'il entre dans le jeu comme héros jouable, sa recette suit celle des héros (`jambes`, `mainD`, `labelY`, `pas` = 0,25 : il glisse). Deux choses à adapter : ses hanches sont plus hautes que celles des autres (`hancheY` = 1,3 m, au lieu du pivot fixe 0,76 de `joueur.corps`), et il flotte (`vol` = 0,2 m sous ses pieds). Sa pièce `lueur` (4e) est seulement un décor de l'Atelier. Ses épaulières (1,9 m d'envergure) sont plus larges que tous les héros actuels.
+- Vérifié :
+  - les captures (planche de héros : face, trois quarts, profil, dos ; dans l'Atelier : neutre, Feu, Armé) ont été regardées ;
+  - `node dessin/test.js` complet : 1 292 OK, 0 raté ; garde-fou : OK.
+
 ## 2026-12-05 — Le numéro de version dans l'en-tête (le Claude de Frédéric)
 - **Pour le dessinateur** : en haut à gauche, juste après « Atelier », l'Atelier affiche son numéro de version : **« Atelier V9.7 »** (le numéro 97 avec un point : puis V9.8, V9.9, V10.0… ; d'abord « V96 » à côté de « Abtest », puis à gauche et au format 9.7 à la demande de Frédéric). Il est dans les pages 3D et 2D. Chaque publication de l'Atelier a un numéro de plus que la précédente. Tu vois ainsi si ton téléphone a la dernière version : sinon, tire vers le bas pour actualiser.
 - Demandé par Frédéric le 05/12.

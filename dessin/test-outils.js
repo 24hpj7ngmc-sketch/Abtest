@@ -494,9 +494,17 @@ module.exports = async function testOutils(chromium, args, note) {
       JSON.stringify(fm)
     );
     const fa = await filtre('o:app');
+    // plus les fiches faites en 3D par son Claude d'après un dessin de l'appli (origine 'app' : creature.j, hero.gg…)
+    const ficheApp = await ev(() =>
+      (typeof PROPOS !== 'undefined' ? PROPOS : []).filter(k => MODELS[k] && MODELS[k].origine && MODELS[k].origine.de === 'app')
+    );
     verifie(
       'filtre « Dans l’appli » : la taverne retouchée, le dessin de Planche, la scène',
-      fa.r.sort().join() === ['d:tx1', 'index.html|vil.taverne', 's:' + sid].sort().join(),
+      fa.r.sort().join() ===
+        ['d:tx1', 'index.html|vil.taverne', 's:' + sid]
+          .concat(ficheApp.map(k => 'index.html|' + k))
+          .sort()
+          .join(),
       JSON.stringify(fa)
     );
     await taille44('la liste filtrée « Dans l’appli »');

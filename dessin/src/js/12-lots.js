@@ -66,7 +66,10 @@ function preparerLot(page) {
     for (const c of ['az', 'el', 'zoom', 'sol', 'ref']) if (M[k] && typeof M[k][c] === 'number') o[c] = M[k][c];
     return o;
   };
-  const item = k => Object.assign(ex(k) ? { k, id: k, n: nom(k), t: 'bat', ex: ex(k), nmax: ex(k) } : { k, id: k, n: nom(k), t: 'obj' }, depart(k));
+  // un héros proposé (MODELS['…'].heros = true) : réglages Élément et Armé, comme dans 02-catalogue.js
+  const heros = k => (M[k] && M[k].heros === true ? { t: 'hero', el0: typeof M[k].el0 === 'string' ? M[k].el0 : 'feu' } : {});
+  const item = k =>
+    Object.assign(ex(k) ? { k, id: k, n: nom(k), t: 'bat', ex: ex(k), nmax: ex(k) } : { k, id: k, n: nom(k), t: 'obj' }, heros(k), depart(k));
   const inspi = k => M[k] && M[k].inspiration === true;
   for (const [g, L2] of [
     ['Propositions : nouveaux modèles', nouveaux.filter(k => !inspi(k))],

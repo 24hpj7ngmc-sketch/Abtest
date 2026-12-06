@@ -15,7 +15,9 @@ const PROP=new Set(typeof PROPOS!=='undefined'?PROPOS:[]);
     const nom=k=>MODELS[k]&&typeof MODELS[k].nom==='string'&&MODELS[k].nom||k;
     const ex=k=>{const n=MODELS[k]&&MODELS[k].exemplaires|0;return n>1?Math.min(6,n):0;};
     const depart=k=>{const o={};for(const c of ['az','el','zoom','sol','ref'])if(MODELS[k]&&typeof MODELS[k][c]==='number')o[c]=MODELS[k][c];return o;};
-    const item=k=>Object.assign(ex(k)?{k,id:k,n:nom(k),t:'bat',ex:ex(k),nmax:ex(k)}:{k,id:k,n:nom(k),t:'obj'},depart(k));
+    // MODELS['…'].heros = true : un héros proposé (réglages Élément et Armé, comme les six héros) ; .el0 : son élément de départ
+    const heros=k=>MODELS[k]&&MODELS[k].heros===true?{t:'hero',el0:typeof MODELS[k].el0==='string'?MODELS[k].el0:'feu'}:{};
+    const item=k=>Object.assign(ex(k)?{k,id:k,n:nom(k),t:'bat',ex:ex(k),nmax:ex(k)}:{k,id:k,n:nom(k),t:'obj'},heros(k),depart(k));
     // MODELS['…'].inspiration = true : un visuel d'inspiration fait par son Claude (13-accueil.js), dans son propre groupe, après ceux du dessinateur
     const inspi=k=>MODELS[k]&&MODELS[k].inspiration===true;
     const gs=[{nom:'Propositions : nouveaux modèles',items:nouveaux.filter(k=>!inspi(k)).map(item)},{nom:'Inspiration : créé par ton Claude',items:nouveaux.filter(inspi).map(item)}].filter(g=>g.items.length);
