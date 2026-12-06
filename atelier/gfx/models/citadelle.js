@@ -289,7 +289,6 @@
       h1 = 0.55 * (y4 - y0),
       y1 = y0 + h1,
       nw = lvl >= 3 ? 6 : 4,
-      OSx = or ? 's' : 'm',
       aw = (hw, hh, n) => [[-hw, 0], [hw, 0]].concat(arc(0, hh, hw, 0, PI, n));
     T.add(K.cyl(r * 1.22, r * 1.26, 0.4, 12), { p: [0, 0.2, 0], c: MARD, jit: 0.02 });
     T.add(K.cyl(r * 1.1, r * 1.2, 0.3, 12), { p: [0, 0.55, 0], c: MAR, jit: 0.02 });
@@ -652,7 +651,6 @@
         PL = CITPLAN(18, lvl).portails.filter(p => p.etage === 0),
         cols = P.colonnes.map(c => [Math.sin(c.a) * c.d, Math.cos(c.a) * c.d]),
         RIM = Rin - 1.8,
-        PIERG = 0x8f9bb0,
         VERT = 0x2f5d3a,
         ring = (r0, r1, y, c, o) => b.add(K.lathe([[r1, y], [r0, y]], 56), Object.assign({ c, jit: 0.01 }, o || {}));
       b.add(K.cyl(Rin - 0.15, Rin - 0.15, 0.06, 64), { p: [0, 0.03, 0], c: MAR, jit: 0.02 });

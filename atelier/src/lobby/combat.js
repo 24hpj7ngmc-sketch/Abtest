@@ -129,27 +129,6 @@ function cbBeam(x1, y1, z1, x2, y2, z2, el, w, dur, col) {
   lob.add(m);
   CB.fx.push({ m, t: 0, dur: dur || 0.1, k: 'beam', w: w || 0.05 });
 }
-// un volume qui grandit, tient puis s'éteint (nuage d'orage, dôme d'eau, météore…) ; geo : la forme, p : sa place, s : son échelle finale
-function cbBlob(geo, el, p, s, dur, op, col) {
-  if (CB.fx.length > 70) return null;
-  const m = new THREE.Mesh(
-    geo,
-    new THREE.MeshBasicMaterial({
-      color: col || cbCol(el),
-      transparent: true,
-      opacity: op === undefined ? 0.5 : op,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending
-    })
-  );
-  m.position.set(p[0], p[1], p[2]);
-  m.scale.set(s[0], s[1], s[2]);
-  lob.add(m);
-  const f = { m, t: 0, dur, k: 'blob', op: op === undefined ? 0.5 : op, s };
-  CB.fx.push(f);
-  return f;
-}
 // les chiffres flottants : un sprite par coup, texture partagée par texte et couleur
 const cbNumTex = new Map();
 function cbNumTexOf(txt, col, big) {

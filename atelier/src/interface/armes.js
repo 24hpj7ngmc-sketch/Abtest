@@ -541,32 +541,6 @@ function welRow(id, w, redraw) {
         })
     );
 }
-// la rangée « Son élément » d'un héros, au Hall : Neutre et les éléments achetés pour LUI ; les autres : grisés, cadenas, « Hall des éléments »
-function helRow(id, h, redraw) {
-  const cur = elH(h),
-    nom = EL[h].hero;
-  $(id).innerHTML =
-    '<span>Son élément</span>' +
-    ['neutre']
-      .concat(HEROS)
-      .map(e =>
-        elAchH(h, e)
-          ? `<button class="tchip${e === cur ? ' sel' : ''}" data-hel="${e}" style="border-color:${elc(e)};color:${elc(e)}">${EL[e].n}</button>`
-          : elLockChip(e, nom)
-      )
-      .join('') +
-    (HEROS.some(e => !elAchH(h, e)) ? '<small class="elk">les autres : à acheter au Hall des éléments</small>' : '');
-  elLockHook($(id));
-  $(id)
-    .querySelectorAll('.tchip[data-hel]')
-    .forEach(
-      b =>
-        (b.onclick = () => {
-          setHEl(h, b.dataset.hel);
-          redraw();
-        })
-    );
-}
 if (!save.we || typeof save.we !== 'object') save.we = {};
 const elMods = (el, m) => {
     if (el === 'neutre') return m; // V16.2 : le neutre n’a aucune branche

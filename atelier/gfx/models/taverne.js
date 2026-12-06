@@ -48,7 +48,6 @@
     FEUILL = 0x76b04e,
     RAISIN = 0x5a2e78,
     RAISINL = 0x9a63c0,
-    BIERE = 0xe8a33a,
     MOUSSE = 0xfff4dc;
   const ELK = ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'];
   // les mesures (repère du modèle, la porte côté +Z) : plancher Y0, hauteur du rez-de-chaussée HM, demi-largeur intérieure W, murs T, façade ZF, fond ZB,

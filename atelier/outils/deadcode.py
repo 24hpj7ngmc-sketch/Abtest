@@ -23,7 +23,7 @@ cnt={}
 for m in re.finditer(r'[A-Za-z_$][\w$]*',code):cnt[m.group()]=cnt.get(m.group(),0)+1
 decl={}
 for m in re.finditer(r'\bfunction\s+([A-Za-z_$][\w$]*)',code):decl[m.group(1)]='function'
-for m in re.finditer(r'(?:\b(?:const|let|var)\s+|,)([A-Za-z_$][\w$]*)\s*=(?!=|>)',code):decl.setdefault(m.group(1),'variable')
+for m in re.finditer(r'(?:\b(?:const|let|var)\s+|,\s*)([A-Za-z_$][\w$]*)\s*=(?!=|>)',code):decl.setdefault(m.group(1),'variable')
 dead=[(k,v) for k,v in decl.items() if cnt.get(k,0)==1 and k not in html]
 print(len(dead),'noms déclarés et jamais relus :')
 for k,v in sorted(dead,key=lambda x:x[1]):

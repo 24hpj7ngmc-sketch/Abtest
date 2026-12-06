@@ -106,7 +106,7 @@ MODELS['lob.sceau']=ctx=>{const b=K.make(381);
   b.add(K.oct(.13),{p:[0,-.1,.32],s:[1,1.4,.5],c:0xb48cff,ch:'g',jit:0});
   return{parts:[{name:'body',b}],bake:{}};};
 
-const TOIT=0x33457f,TOITL=0x4b61a6,CREPI=0xefe6d2,CREPID=0xd8ccb2;
+const TOIT=0x33457f,CREPI=0xefe6d2,CREPID=0xd8ccb2;
 // ---------------------------------------------------------------- lob.mannequin : mannequin d'entraînement près de l'Arsenal (V15.4) : socle et poteau fixes, corps de paille (cible peinte sur la poitrine) qui vacille sur son pivot
 MODELS['lob.mannequin']=ctx=>{const b=K.make(461),c=K.make(462),PIV=.55;
   b.add(K.cyl(.62,.7,.16,14),{p:[0,.08,0],c:PAL.stoneD,c2:PAL.stone,jit:.04});

@@ -1,13 +1,5 @@
-// [interface/progression.js] La base de la page : $, setTxt, toast, couleurs, icônes ; la grille d'amélioration et l'arbre de chaque héros ; la sauvegarde (save, persist).
+// [interface/progression.js] La base de la page : $, toast, couleurs, icônes ; la grille d'amélioration et l'arbre de chaque héros ; la sauvegarde (save, persist).
 const $ = id => document.getElementById(id);
-// un texte de l'écran n'est réécrit que s'il a changé
-const cache = {};
-function setTxt(id, sel, v) {
-  const k = id + sel;
-  if (cache[k] === v) return;
-  cache[k] = v;
-  (sel ? $(id).querySelector(sel) : $(id)).textContent = v;
-}
 // le message qui passe en bas de l'écran ; toastT : les secondes qu'il lui reste (décomptées par la boucle du lobby)
 let toastT = 0;
 // opt : { marque: 'rec' | 'up' | 'new', duree, cle } (l'annonce commune de l'ATH, V17.0 (pastilles))

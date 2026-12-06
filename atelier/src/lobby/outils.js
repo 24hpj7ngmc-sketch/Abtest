@@ -39,8 +39,6 @@ function athOutils() {
   );
 }
 // le sous-menu de l'outil en main (case sous la barre d'outils). Pelle : le mode. Marteau : le bâtiment à poser, d'un cran à l'autre (◀ ▶ : il y en a trop pour les montrer tous). « Tout ranger » et « Village d'exemple » sont dans les réglages de la carte (la mini-carte).
-const lobLock = k => CAT[k].lv && !save.dev && CAT[k].lv > (save.evo || 1),
-  lobDone = k => CAT[k].u && hasB(k);
 function lobBar() {
   let L = [];
   if (LB.tool === 'pelle') L = Object.keys(LMODES).map(k => ({ id: k, nom: LMODES[k], actif: k === LB.mode }));

@@ -85,8 +85,6 @@ function carrStock(B) {
   const h = Math.max(0, Math.min(BAR.carrCap, (Date.now() - carrT(B)) / CARRH));
   return Math.floor(carrRate(B) * h);
 }
-// la bulle ✓ apparaît à partir d'une demi-heure de production
-const carrPret = B => carrStock(B) >= Math.max(1, carrRate(B) / 2);
 // ---- la récolte : tout part à soi, ou à la caisse sur une île de crew (matGagner)
 function carrRecolter(B) {
   if (!B) return false;
@@ -182,7 +180,6 @@ function carrHabitants(n, i, base, mk, pose) {
 }
 // ---- le panneau de la Carrière (modèle : BATD.mairie) : Carriers, Récolte ; Améliorer est ajouté par le panneau commun
 UPD.carriere = ['Marbrufle produit par heure', l => carrSep(BAR.carr[Math.max(1, Math.min(5, l))]) + ' par heure'];
-const carrEsc = s => PORTAILMENU.esc(s);
 function carrCorpsCarriers(d) {
   const B = BATO.B,
     n = B ? carrNb(B) : 0,

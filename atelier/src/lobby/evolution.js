@@ -57,7 +57,6 @@ function shopK() {
   return (1 - 0.1 * bonus('marchand')) * metPrix();
 }
 const MINEG = [0, 20, 40, 70, 110, 160, 220],
-  mineG = () => MINEG[bLv('mine')],
   tavK = () => 1 + 0.25 * bonus('taverne');
 const UPD = {
   hall: ['Éclats gagnés en partie', l => '+' + 10 * (l - 1) + ' %'],

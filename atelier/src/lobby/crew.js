@@ -1442,37 +1442,8 @@ function crewNomMaj() {
   for (const c of L) nu.ecrire('iles/' + c + '/membres/' + uid + '/nom', nom).catch(() => {});
   if (CR.iciC) CR.iciT = 0; // « je suis dessus » avec le nouveau nom
 }
-// ---------- les Maisons des membres d'avant : plus posées (crew céleste) ; ce qui reste ici sert encore aux pages d'une Maison du village ----------
+// ---------- les Maisons des membres d'avant : plus posées (crew céleste) ; crewMaisonMaj reste (appelée par les chantiers et le plan) ----------
 function crewMaisonMaj() {}
-// la porte ou un objet de la Maison du village : le panneau « Maison de X » (on visite ; chef et adjoints : améliorer)
-let crewMB = null;
-function crewMaisonOpen(B) {
-  crewMB = B;
-  $('upV').hidden = false;
-  SND.play('tick');
-  crewMaisonDraw();
-}
-function crewMaisonDraw() {
-  const B = crewMB,
-    chefB = !B.o && crewBatit(),
-    l = lvOf(B);
-  $('upT').textContent = 'Maison de ' + crewMaisonNom(B) + ' · niveau ' + l;
-  $('upB').innerHTML =
-    `<div class="srow"><span><b>Maison de ${crewMaisonNom(B)}</b><small>Niveau ${l} : ${UPD.maison[1](l)} d’or gagné en partie pour son propriétaire. On visite, rien à changer ici.</small></span></div>` +
-    (chefB
-      ? `<div class="srow"><span><b>Maison du village</b><small>Elle s’améliore avec la caisse du crew.</small></span><button class="solid" data-a="up">Améliorer</button></div>`
-      : '');
-  // (pastilles) le bouton qui ouvre l'amélioration porte la flèche verte quand elle est là
-  pastSur($('upB').querySelector('button[data-a=up]'), pastLigne(pastCle(B), 'amel'));
-  $('upB')
-    .querySelectorAll('button[data-a]')
-    .forEach(
-      b =>
-        (b.onclick = () => {
-          if (b.dataset.a === 'up') upOpen(B);
-        })
-    );
-}
 // ---------- le panneau « Crew et îles » ----------
 const crewLine = () =>
     !crewActif()

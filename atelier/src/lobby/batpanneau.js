@@ -71,12 +71,6 @@ const batAller = id => {
   BATO.onglet = id === 'armes' ? 'armes' : 'heros';
   PORTAILMENU.aller(bpEl(), id);
 };
-// les noms d'avant : ils redessinent le panneau
-const hallDraw = batSync,
-  elemDraw = batSync,
-  homeDraw = batSync,
-  shopDraw = batSync,
-  tavDraw = batSync;
 // la ligne qui brille : sur l'accueil la ligne ; sur une page, la rangée (data-k) ; amenée sous les yeux à l'ouverture
 function bpApres(ouvre) {
   if (!BATO.hl) return;
