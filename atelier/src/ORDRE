@@ -78,6 +78,7 @@ lobby/multi.js
 lobby/crew.js
 lobby/absence.js
 lobby/selecteur.js
+lobby/deco.js
 lobby/toit-multi.js
 lobby/ile.js
 lobby/paysage.js

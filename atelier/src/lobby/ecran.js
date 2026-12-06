@@ -53,8 +53,19 @@ function lobAllies() {
   ath.allies(L.slice(0, 5));
 }
 // les boutons du jeu, sous la barre d'outils : rejoindre les joueurs en partie (le renom de l'île s'ouvre en touchant le bandeau)
+// (crew céleste, partie C) dans son appart : « Décorer » (lobby/deco.js), « Fini » pendant qu'on décore
 function lobBoutons() {
-  ath.boutons([{ id: 'lGrp', nom: LN.grpTxt || '', visible: !!LN.grpShow, sur: lobGrp }]);
+  const dc = typeof decoPeut === 'function' && (DECO.on || decoPeut());
+  ath.boutons([
+    { id: 'lGrp', nom: LN.grpTxt || '', visible: !!LN.grpShow, sur: lobGrp },
+    {
+      id: 'lDeco',
+      nom: dc && DECO.on ? 'Fini' : 'Décorer',
+      visible: dc,
+      actif: dc && DECO.on,
+      sur: () => decoBascule()
+    }
+  ]);
 }
 // « Rejoindre » ouvre le menu du portail du bon jeu (V16.7) : on choisit son héros, ses armes, leurs éléments ; la Partie est celle de l'hôte (verrouillée) ; JOUER rejoint
 function lobGrp() {

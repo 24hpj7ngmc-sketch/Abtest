@@ -1120,6 +1120,7 @@ async function crewQuitter(code) {
   try {
     await nu.effacer('iles/' + code + '/membres/' + uid);
     await nu.effacer('iles/' + code + '/maisons/' + uid);
+    await nu.effacer('iles/' + code + '/apparts/' + uid); // (partie C) ses décors d'appart : ils reviennent dans son Inventaire (decoRendus)
     await nu.effacer('joueurs/' + uid + '/iles/' + code);
   } catch (_) {}
   save.crews = save.crews.filter(c => c.c !== code);
@@ -1142,6 +1143,7 @@ function crewExclure(u) {
   journalEcrire(CREW.code, 'parti', { cu: u, cn: nmClean(CREW.membres[u].nom), x: 1 });
   nu.effacer('iles/' + CREW.code + '/membres/' + u).catch(() => {});
   nu.effacer('iles/' + CREW.code + '/maisons/' + u).catch(() => {});
+  nu.effacer('iles/' + CREW.code + '/apparts/' + u).catch(() => {}); // (partie C) son téléphone remet ses décors dans son Inventaire (decoRendus)
   delete CREW.membres[u];
   if (CR.hv && CR.hv.membres && CREW.home) delete CR.hv.membres[u];
   crewPalais();
@@ -1253,6 +1255,7 @@ async function crewSeul() {
       if (u === uid) continue;
       n++;
       patch['membres/' + u] = null;
+      patch['apparts/' + u] = null; // (partie C) leurs décors d'appart : leur téléphone les remet dans leur Inventaire (decoRendus)
       const p = P[u];
       if (p && (p.or || p.az || p.mb)) patch['rendu/' + u] = { or: p.or, az: p.az, mb: p.mb, t, n: nomCrew };
     }
