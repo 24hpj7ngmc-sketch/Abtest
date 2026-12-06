@@ -27,7 +27,7 @@ C'est celle que Frédéric a fixée avec son Claude ; garde-la avec le dessinate
 - **Le dessinateur et toi** : il dessine (à la main ou sur tablette), tu transformes ses dessins en **modèles 3D écrits en code** (le « kit » `K`, pas de fichiers 3D, pas de textures) et tu ranges ses dessins **tels quels** dans `dessin/images/` (portraits, cartes, affiches pour plus tard).
 - **L'Atelier est au dessinateur** : il y fait ce qu'il veut, et tu le publies directement (§ 2), sans demander à personne. Frédéric peut aussi y ajouter des choses de son côté.
 - **Le jeu passe par Frédéric** : tes modèles sont des **propositions** (§ 3 bis) que l'Atelier affiche ; ils n'entrent dans le jeu que quand Frédéric le décide (son Claude les y recopie).
-- Le jeu est joué sur téléphone (iPhone surtout) : tout ce que tu fais doit rester léger et lisible de loin.
+- Le jeu est joué sur téléphone (iPhone surtout) : tout ce que tu fais doit rester lisible de loin. Pas de limite de triangles (§ 4.1).
 
 ## 2. Règles Git (obligatoires)
 
@@ -131,7 +131,7 @@ Contraintes communes à tous (elles viennent de `atelier/NOTES.md`, `atelier/src
 - **Plus bas que la cathédrale** : la cathédrale (flèche à 28 m au niveau 5) est le plus haut bâtiment de l'île ; les autres restent nettement plus bas (aujourd'hui de 12 à 19,5 m).
 - Pièces animées (`dedans`, `feu`, `fumee`, `soufflet`, `patron`, `molette`, `coeur`…) : le jeu les retrouve **par leur nom**. Ne les renomme pas. `dedans` est la pièce de l'intérieur : elle n'est pas dessinée à plus de 60 m.
 
-**Budget de triangles** (mesuré aujourd'hui, niveau 1 → niveau 6, la visionneuse les affiche aussi) ; le jeu tourne sur téléphone, **ne dépasse pas le niveau 6 actuel de plus de ~10 %** sans prévenir :
+**Pas de limite de triangles** (Frédéric, 06/12 : « Supprime les limites ! ») : ne réduis pas un modèle pour son nombre de triangles, et ne l'allège pas « pour le jeu », sauf si Frédéric ou le dessinateur te le demande. Les chiffres ci-dessous sont seulement des repères (mesurés le 1/12, niveau 1 → niveau 6, la visionneuse les affiche aussi) :
 
 | bâtiment | niv. 1 | 2 | 3 | 4 | 5 | 6 | hauteur niv. 6 |
 |---|---|---|---|---|---|---|---|
@@ -144,7 +144,7 @@ Contraintes communes à tous (elles viennent de `atelier/NOTES.md`, `atelier/src
 | Mine d'étoiles | 5 455 | 7 859 | 10 431 | 11 143 | 11 888 | 12 936 | 17,0 m |
 | Hall des éléments | 4 144 | 6 916 | 9 696 | 11 472 | 14 436 | 15 084 | 14,5 m |
 
-(Cathédrale : même nombre de triangles aux niveaux 1 et 2.) Héros : 2 000 à 3 100 triangles (voir § 4.2). Pour comparer les six niveaux d'un coup : visionneuse, « Les 6 niveaux côte à côte », ou `node atelier/gfx/preview.js … lvl=N` (§ 6).
+(Cathédrale : même nombre de triangles aux niveaux 1 et 2.) Héros du jeu : 2 000 à 3 100 triangles (voir § 4.2), un repère, pas une limite. Pour comparer les six niveaux d'un coup : visionneuse, « Les 6 niveaux côte à côte », ou `node atelier/gfx/preview.js … lvl=N` (§ 6).
 
 ### 4.2 Les héros
 
@@ -155,7 +155,7 @@ Six héros : **Braise** (feu, `braise.js`), **Roc** (terre), **Sylve** (bois), *
 - regarde vers **−Z**, mesure environ 1,85 à 2,3 m (le joueur : 1,70 m), origine aux pieds.
 
 Les copies dans les autres jeux (`jeux/dt/gfx/models/`, `jeux/ile/gfx/models/`) sont identiques à l'original et recopiées par le Claude de Frédéric (`atelier/outils/communs.sh`). **Toi, tu proposes un héros dans `dessin/modeles/lobby/`** (copie de `atelier/gfx/models/<héros>.js`) : il se voit dans l'onglet Île céleste ; s'il entre dans le jeu, il sera recopié partout. Pareil pour les armes en main (`vm.*`, original `jeux/dt/gfx/models/mains.js`) : propose-les dans `dessin/modeles/toit/`.
-Budget de triangles actuel (nu / armé) : Braise 2 704 / 2 516 · Roc 2 507 / 2 367 · Sylve 2 318 / 2 134 · Volt 2 192 / 1 888 · Ondine 2 850 / 2 506 · Zéphyr 3 069 / 2 561. Vise le même ordre de grandeur.
+Triangles des héros du jeu, pour repère (nu / armé ; pas une limite, voir § 4.1) : Braise 2 704 / 2 516 · Roc 2 507 / 2 367 · Sylve 2 318 / 2 134 · Volt 2 192 / 1 888 · Ondine 2 850 / 2 506 · Zéphyr 3 069 / 2 561.
 
 ### 4.3 Les autres modèles
 
@@ -211,7 +211,7 @@ Pour montrer un résultat au dessinateur : donne-lui les captures (planches PNG)
 
 ## 8. En cas de doute
 
-Un doute sur une règle du jeu, une collision, un branchement, un budget : **demande à Frédéric** (il demandera à son Claude). Mieux vaut une question qu'un bâtiment dont la porte ne s'ouvre plus.
+Un doute sur une règle du jeu, une collision, un branchement : **demande à Frédéric** (il demandera à son Claude). Mieux vaut une question qu'un bâtiment dont la porte ne s'ouvre plus.
 
 ## 9. Faire évoluer l'Atelier (la visionneuse)
 
