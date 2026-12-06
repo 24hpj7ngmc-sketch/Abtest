@@ -22997,18 +22997,19 @@ try{(()=>{
 {
   const { PAL } = K,
     PI = Math.PI,
-    VOL = 0,
-    BL = 0x5a4e49,
-    BL_D = 0x463c39,
-    BL_L = 0x74665f,
-    OR = 0x8a4a2a,
-    OR_D = 0x5e2e1a,
-    SOUS = 0x3c3736,
-    SOUS_D = 0x2d2829;
-  const accent = (el) => {
-    const E = K.EL[el && el !== "neutre" && K.EL[el] ? el : "feu"];
-    return { c: E.main, g: E.glow, l: E.light, d: E.dark };
-  };
+    GR = 0x8a939b,
+    GR_D = 0x646d75,
+    GR_L = 0xaab3bb,
+    ROUGE = 0xc4505a,
+    ROUGE_D = 0x9c3a42,
+    NOIR = 0x17181c,
+    NOIR_L = 0x3a3e46,
+    OR = PAL.gold,
+    OR_D = PAL.goldD,
+    PEAU = 0xe6c59b,
+    BLANC = 0xfbfbf8,
+    TRAIT = 0x141414;
+  const metal = { c: GR_D, c2: GR_L, ch: "s", jit: 0.02 };
   const plaque = (b, pts, ep, o) =>
     b.group({ p: o.p, r: o.r || [0, 0, 0], s: o.s || 1 }, (b) =>
       b.add(K.prism(pts, ep, { taper: o.taper }), {
@@ -23016,15 +23017,15 @@ try{(()=>{
         c: o.c,
         c2: o.c2,
         ch: o.ch,
-        jit: o.jit === undefined ? 0.03 : o.jit,
+        jit: o.jit === undefined ? 0.02 : o.jit,
       }),
     );
-  const miroir = (D) => {
-    const R = D.filter((p) => p[0] > 0),
-      L = R.map((p) => [-p[0], p[1]]).reverse(),
-      bas = D.filter((p) => p[0] === 0 && p[1] < 0);
-    return [...R, ...bas, ...L];
-  };
+  const miroir = (D) => [
+    ...D,
+    ...D.slice()
+      .reverse()
+      .map((p) => [-p[0], p[1]]),
+  ];
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
     cr = (a, b) => [
       a[1] * b[2] - a[2] * b[1],
@@ -23047,572 +23048,340 @@ try{(()=>{
     }
     return { v, n: null };
   };
-  const bez = (a, c, b, u) => [
-    (1 - u) * (1 - u) * a[0] + 2 * u * (1 - u) * c[0] + u * u * b[0],
-    (1 - u) * (1 - u) * a[1] + 2 * u * (1 - u) * c[1] + u * u * b[1],
-  ];
-  const lame = (sd) => {
-    const N = 8,
-      A = [0.27, 1.82],
-      CA = [0.63, 2.01],
-      TIP = [0.95, 1.8],
-      B = [0.47, 1.57],
-      CB = [0.69, 1.69],
-      haut = [],
-      bas = [],
-      av = [],
-      ar = [],
-      mil = [];
-    for (let k = 0; k <= N; k++) {
-      const u = k / N,
-        t = bez(A, CA, TIP, u),
-        m = bez(B, CB, TIP, u),
-        z = 0.07 * u * u,
-        d = 0.15 * Math.pow(1 - u, 0.85) + 0.008,
-        my = (t[1] + m[1]) / 2 + 0.015 * (1 - u),
-        mx = (t[0] + m[0]) / 2;
-      haut.push([sd * t[0], t[1], z]);
-      bas.push([sd * m[0], m[1], z]);
-      av.push([sd * mx, my, z - d]);
-      ar.push([sd * mx, my, z + d]);
-      mil.push([sd * mx, my, z]);
-    }
-    const T = [];
-    for (let k = 0; k < N; k++) {
-      const o = mil[k];
-      for (const [P, Q] of [
-        [haut, av],
-        [av, bas],
-        [bas, ar],
-        [ar, haut],
-      ]) {
-        T.push([P[k], P[k + 1], Q[k + 1], o], [P[k], Q[k + 1], Q[k], o]);
+  const loft = (S) => {
+    const T = [],
+      ctr = (R) =>
+        R.reduce(
+          (s, p) => [
+            s[0] + p[0] / R.length,
+            s[1] + p[1] / R.length,
+            s[2] + p[2] / R.length,
+          ],
+          [0, 0, 0],
+        );
+    for (let i = 0; i < S.length - 1; i++) {
+      const A = S[i],
+        B = S[i + 1],
+        o = ctr([...A, ...B]);
+      for (let j = 0; j < A.length; j++) {
+        const j1 = (j + 1) % A.length;
+        T.push([A[j], B[j], B[j1], o], [A[j], B[j1], A[j1], o]);
       }
     }
-    T.push([haut[0], av[0], bas[0], mil[1]], [haut[0], bas[0], ar[0], mil[1]]);
-    return { forme: solide(T), haut, bas };
+    for (const R of [S[0], S[S.length - 1]]) {
+      const c = ctr(R),
+        o = ctr(
+          S.flat().length
+            ? [...S[0], ...S[S.length - 1], ...S[Math.floor(S.length / 2)]]
+            : R,
+        );
+      for (let j = 0; j < R.length; j++)
+        T.push([c, R[j], R[(j + 1) % R.length], o]);
+    }
+    return solide(T);
+  };
+  const epauliere = (sd) => {
+    const N = 10,
+      M = 8,
+      dome = [],
+      rebord = [];
+    for (let k = 0; k <= N; k++) {
+      const u = k / N,
+        x = sd * (0.2 + 0.29 * u),
+        yt = 1.452 - 0.012 * Math.sin(PI * u),
+        yb = 1.29 + 0.15 * Math.pow(u, 1.25),
+        rz = 0.115 * Math.pow(1 - u, 0.55) + 0.004,
+        R = [];
+      for (let j = 0; j <= M; j++) {
+        const t = (j / M) * PI;
+        R.push([x, yb + (yt - yb) * Math.sin(t), -rz * Math.cos(t)]);
+      }
+      dome.push(R);
+      if (u <= 0.5)
+        rebord.push([
+          [x, yb, -rz],
+          [x, yb, rz],
+          [x, yb - 0.028, rz],
+          [x, yb - 0.048, 0],
+          [x, yb - 0.028, -rz],
+        ]);
+    }
+    return { dome: loft(dome), rebord: loft(rebord) };
   };
 
   MODELS["hero.braise.armure"] = (ctx) => {
-    const A = accent(ctx && ctx.el),
-      arme = !!(ctx && ctx.arme && ctx.arme !== "0"),
-      b = K.make(3401),
-      aL = K.make(3402),
-      aR = K.make(3403),
-      lu = K.make(3404),
-      co = K.make(3405),
-      et = K.make(3406);
-    const gemme = (bb, p, r, o = {}) =>
-      bb.add(K.oct(r), {
-        p,
-        r: o.r,
-        s: o.s || [0.8, 1.2, 0.55],
-        c: A.c,
-        c2: A.g,
-        ch: "g",
-        jit: 0,
-      });
-    const fissure = (bb, pts, r = 0.009) =>
-      bb.add(K.tube(pts, r, 4), { c: A.c, c2: A.l, ch: "g", jit: 0 });
+    const arme = !!(ctx && ctx.arme && ctx.arme !== "0"),
+      b = K.make(3701),
+      aL = K.make(3702),
+      aR = K.make(3703);
     b.sym((sd) => {
-      const x = sd * 0.165;
-      b.add(K.box(0.13, 0.13, 0.22, 0.8, 0.75), {
-        p: [x, 0.08, -0.01],
-        c: BL_D,
-        c2: BL,
-      });
-      b.add(K.box(0.13, 0.08, 0.1, 0.85, 0.6), {
-        p: [x, 0.04, -0.15],
-        c: BL_D,
-        c2: BL,
-      });
-      b.add(K.cyl(0.088, 0.07, 0.42, 8), { p: [x, 0.37, 0], c: BL_D, c2: BL });
-      b.add(K.cyl(0.095, 0.095, 0.04, 8), { p: [x, 0.58, 0], c: OR, ch: "s" });
-      b.add(K.ico(0.082, 0), {
-        p: [x, 0.635, -0.035],
-        s: [1, 0.95, 0.9],
-        c: BL,
-        c2: BL_L,
-      });
-      b.add(K.cyl(0.042, 0.042, 0.02, 8), {
-        p: [x, 0.635, -0.11],
-        r: [PI / 2, 0, 0],
-        c: A.c,
-        c2: A.g,
-        ch: "g",
-        jit: 0,
-      });
-      b.add(K.cyl(0.108, 0.088, 0.44, 8), {
-        p: [x, 0.88, 0],
-        c: SOUS_D,
-        c2: SOUS,
-      });
-      b.add(K.box(0.17, 0.3, 0.07, 0.85, 1), {
-        p: [x, 0.9, -0.08],
-        r: [0.06, 0, 0],
-        c: BL_D,
-        c2: BL,
-      });
+      const H = [sd * 0.115, 0.8, 0],
+        G = [sd * 0.2, 0.4, 0],
+        P = [sd * 0.235, 0.105, 0];
+      b.group({ p: [P[0] - 0.055, 0, 0], r: [0, 0, -PI / 2] }, (g) =>
+        g.add(
+          K.prism(
+            [
+              [0, 0.065],
+              [-0.11, 0.065],
+              [-0.075, -0.035],
+              [-0.038, -0.185],
+              [0, -0.185],
+            ],
+            0.11,
+          ),
+          { ...metal },
+        ),
+      );
+      b.add(K.sph(0.058, 12, 8), { ...metal, p: P });
+      b.add(K.tube([P, G], [0.05, 0.078], 10), metal);
+      b.add(K.sph(0.078, 10, 7), { ...metal, p: G, s: [1, 1, 0.95] });
+      b.add(K.tube([G, H], [0.08, 0.1], 10), metal);
     });
     const jambes = b.items.length;
+    plaque(
+      b,
+      miroir([
+        [0.19, 0.92],
+        [0.17, 0.85],
+        [0.01, 0.648],
+      ]),
+      0.2,
+      { p: [0, 0, 0.1], ...metal },
+    );
     b.sym((sd) => {
-      fissure(
-        b,
-        [
-          [sd * 0.14, 1.0, -0.12],
-          [sd * 0.18, 0.93, -0.125],
-          [sd * 0.16, 0.85, -0.122],
-        ],
-        0.007,
-      );
-      fissure(
-        b,
-        [
-          [sd * 0.15, 0.5, -0.088],
-          [sd * 0.18, 0.42, -0.082],
-          [sd * 0.165, 0.3, -0.08],
-        ],
-        0.007,
-      );
-    });
-    b.add(K.cyl(0.26, 0.25, 0.22, 8), {
-      p: [0, 1.12, 0],
-      s: [1, 1, 0.75],
-      c: SOUS_D,
-    });
-    b.add(K.cyl(0.285, 0.37, 0.25, 8), {
-      p: [0, 1.07, 0],
-      s: [1, 1, 0.7],
-      c: BL_D,
-      c2: BL,
-    });
-    b.add(K.cyl(0.374, 0.378, 0.03, 8), {
-      p: [0, 0.955, 0],
-      s: [1, 1, 0.71],
-      c: OR,
-      ch: "s",
+      const A = [sd * 0.18, 0.895, -0.104],
+        B = [sd * 0.018, 0.662, -0.104];
+      b.add(K.tube([A, B], 0.011, 5), { c: ROUGE, ch: "m", jit: 0 });
     });
     plaque(
       b,
-      [
-        [-0.09, 0],
-        [0.09, 0],
-        [0.07, -0.24],
-        [0, -0.29],
-        [-0.07, -0.24],
-      ],
-      0.03,
-      { p: [0, 1.19, -0.235], r: [0.1, 0, 0], c: BL, c2: BL_L },
+      miroir([
+        [0.165, 0.95],
+        [0.165, 0.915],
+        [0.05, 0.915],
+        [0.035, 0.93],
+        [0.01, 0.93],
+      ]),
+      0.21,
+      { p: [0, 0, 0.105], c: GR_D, c2: GR, ch: "s" },
     );
     plaque(
       b,
-      [
-        [-0.04, 0],
-        [0.04, 0],
-        [0, -0.09],
-      ],
-      0.012,
-      { p: [0, 1.07, -0.258], r: [0.1, 0, 0], c: A.c, c2: A.g, ch: "g" },
+      miroir([
+        [0.15, 1.1],
+        [0.15, 0.95],
+      ]),
+      0.2,
+      { p: [0, 0, 0.1], ...metal },
     );
-    b.add(K.cyl(0.25, 0.28, 0.3, 8), {
-      p: [0, 1.34, 0],
-      s: [1, 1, 0.72],
-      c: SOUS_D,
-      c2: SOUS,
-    });
-    b.sym((sd) => {
-      [1.43, 1.36, 1.29].forEach((y, i) =>
-        b.add(K.box(0.15, 0.06, 0.04, 0.92, 1), {
-          p: [sd * 0.085, y, -0.19 - 0.004 * i],
-          c: BL_D,
-          c2: BL,
-        }),
-      );
-    });
-    fissure(
-      b,
-      [
-        [0.05, 1.46, -0.213],
-        [0.1, 1.4, -0.215],
-        [0.07, 1.33, -0.217],
-        [0.11, 1.27, -0.219],
-      ],
-      0.007,
+    b.sym((sd) =>
+      [1.06, 0.99].forEach((y) =>
+        b.add(K.box(0.12, 0.05, 0.02), { ...metal, p: [sd * 0.07, y, -0.105] }),
+      ),
     );
-    b.add(K.cyl(0.33, 0.33, 0.075, 8), {
-      p: [0, 1.205, 0],
-      s: [1, 1, 0.72],
-      c: OR_D,
-      c2: OR,
-      ch: "s",
-    });
-    b.add(K.box(0.15, 0.12, 0.04), { p: [0, 1.205, -0.245], c: BL, c2: BL_L });
-    gemme(b, [0, 1.205, -0.27], 0.04);
     const TORSE = miroir([
-      [0, 0.19],
-      [0.295, 0.19],
-      [0.42, 0.125],
-      [0.395, -0.085],
-      [0.29, -0.19],
-      [0.19, -0.12],
-      [0.04, -0.228],
-      [0, -0.184],
+      [0.13, 1.455],
+      [0.205, 1.42],
+      [0.215, 1.3],
+      [0.2, 1.16],
+      [0.16, 1.1],
+      [0.1, 1.14],
+      [0.01, 1.09],
     ]);
-    plaque(b, TORSE, 0.36, { p: [0, 1.64, 0.17], c: BL_D, c2: BL });
-    plaque(b, TORSE, 0.05, {
-      p: [0, 1.64, -0.19],
-      s: [0.95, 0.95, 1],
-      taper: 0.88,
-      c: BL,
-      c2: BL_L,
-    });
-    b.add(K.box(0.74, 0.024, 0.03), { p: [0, 1.65, -0.226], c: OR, ch: "s" });
-    b.add(K.box(0.016, 0.33, 0.012), { p: [0, 1.63, -0.232], c: BL_D });
-    gemme(b, [0, 1.65, -0.25], 0.055, { s: [0.9, 1.15, 0.6] });
-    b.sym((sd) => {
-      fissure(b, [
-        [sd * 0.1, 1.79, -0.242],
-        [sd * 0.16, 1.73, -0.244],
-        [sd * 0.13, 1.69, -0.245],
-      ]);
-      fissure(b, [
-        [sd * 0.2, 1.62, -0.243],
-        [sd * 0.26, 1.56, -0.24],
-        [sd * 0.22, 1.5, -0.236],
-      ]);
-    });
-    plaque(b, TORSE, 0.04, {
-      p: [0, 1.64, 0.21],
-      s: [0.92, 0.92, 1],
-      c: BL_D,
-      c2: BL,
-    });
-    b.add(K.box(0.06, 0.32, 0.04), { p: [0, 1.64, 0.225], c: BL_D, c2: BL });
-    [1.76, 1.5].forEach((y) =>
-      b.add(K.box(0.6, 0.022, 0.02), { p: [0, y, 0.222], c: OR_D, ch: "s" }),
+    plaque(b, TORSE, 0.25, { p: [0, 0, 0.12], ...metal });
+    b.add(K.box(0.012, 0.13, 0.01), { c: GR_D, p: [0, 1.36, -0.132] });
+    plaque(
+      b,
+      miroir([
+        [0.01, 1.255],
+        [0.205, 1.16],
+        [0.2, 1.115],
+        [0.13, 1.145],
+        [0.11, 1.12],
+        [0.01, 1.19],
+      ]),
+      0.012,
+      { p: [0, 0, -0.128], c: ROUGE_D, c2: ROUGE, jit: 0.02 },
     );
-    b.add(K.cyl(0.1, 0.1, 0.04, 8), {
-      p: [0, 1.63, 0.25],
-      r: [PI / 2, 0, 0],
-      c: A.d,
-      ch: "s",
+    b.add(K.box(0.3, 0.3, 0.02), { ...metal, p: [0, 1.28, 0.13] });
+    b.add(K.cyl(0.115, 0.1, 0.09, 12, { open: true }), {
+      ...metal,
+      p: [0, 1.445, 0],
     });
-    b.add(K.oct(0.075), {
-      p: [0, 1.63, 0.27],
-      s: [1, 1, 0.6],
-      c: A.c,
-      c2: A.g,
-      ch: "g",
+    b.add(K.cyl(0.1, 0.1, 0.06, 12), { c: GR_D, p: [0, 1.46, 0] });
+    b.sym((sd) => {
+      const E = epauliere(sd);
+      b.add(E.dome, { ...metal, jit: 0.015 });
+      b.add(E.rebord, { c: NOIR, c2: NOIR_L, ch: "s", jit: 0 });
+    });
+    const CASQUE = miroir([
+      [0.01, 1.7],
+      [0.05, 1.7],
+      [0.088, 1.675],
+      [0.106, 1.62],
+      [0.103, 1.555],
+      [0.078, 1.49],
+      [0.046, 1.466],
+      [0.01, 1.462],
+    ]);
+    plaque(b, CASQUE, 0.2, { p: [0, 0, 0.105], ...metal });
+    plaque(
+      b,
+      [
+        [-0.046, 1.466],
+        [-0.078, 1.49],
+        [-0.103, 1.555],
+        [-0.106, 1.62],
+        [-0.088, 1.675],
+        [-0.05, 1.7],
+        [0.05, 1.7],
+        [0.088, 1.675],
+        [0.106, 1.62],
+        [0.103, 1.555],
+        [0.078, 1.49],
+        [0.046, 1.466],
+        [0.037, 1.481],
+        [0.062, 1.519],
+        [0.068, 1.572],
+        [-0.068, 1.572],
+        [-0.062, 1.519],
+        [-0.037, 1.481],
+      ],
+      0.014,
+      { p: [0, 0, -0.095], c: GR_D, c2: GR_L, ch: "s" },
+    );
+    plaque(
+      b,
+      [
+        [-0.032, 1.466],
+        [0.032, 1.466],
+        [0.037, 1.481],
+        [0.024, 1.499],
+        [-0.024, 1.499],
+        [-0.037, 1.481],
+      ],
+      0.02,
+      { p: [0, 0, -0.095], c: GR, c2: GR_L, ch: "s" },
+    );
+    b.add(K.box(0.004, 0.03, 0.004), { c: GR_D, p: [0, 1.665, -0.11] });
+    b.sym((sd) =>
+      b.add(K.box(0.028, 0.004, 0.004), {
+        c: GR_D,
+        p: [sd * 0.012, 1.647, -0.11],
+        r: [0, 0, sd * 0.45],
+      }),
+    );
+    plaque(
+      b,
+      miroir([
+        [0.068, 1.572],
+        [0.062, 1.519],
+        [0.037, 1.481],
+        [0.024, 1.499],
+      ]),
+      0.004,
+      { p: [0, 0, -0.093], c: PEAU, jit: 0 },
+    );
+    b.sym((sd) => {
+      const oeil = [
+        [-0.0585, 1.5545],
+        [-0.015, 1.5425],
+        [-0.0165, 1.5275],
+        [-0.0525, 1.529],
+      ].map((p) => [sd * -p[0], p[1]]);
+      plaque(b, sd > 0 ? oeil.slice().reverse() : oeil, 0.002, {
+        p: [0, 0, -0.097],
+        c: BLANC,
+        jit: 0,
+      });
+      b.add(K.cyl(0.0055, 0.0055, 0.002, 8), {
+        c: TRAIT,
+        p: [sd * 0.024, 1.537, -0.0995],
+        r: [PI / 2, 0, 0],
+        jit: 0,
+      });
+      b.add(K.box(0.054, 0.008, 0.004), {
+        c: TRAIT,
+        p: [sd * 0.043, 1.56, -0.1],
+        r: [0, 0, sd * 0.45],
+        jit: 0,
+      });
+    });
+    b.add(K.box(0.004, 0.026, 0.004), {
+      c: 0xc9a47a,
+      p: [0, 1.515, -0.097],
       jit: 0,
     });
+    b.add(K.box(0.19, 0.05, 0.12, 0.9, 0.5), {
+      ...metal,
+      p: [0, 1.71, 0.05],
+      r: [-0.25, 0, 0],
+    });
     b.sym((sd) => {
-      fissure(b, [
-        [sd * 0.08, 1.68, 0.255],
-        [sd * 0.17, 1.74, 0.252],
-        [sd * 0.24, 1.72, 0.248],
-        [sd * 0.3, 1.8, 0.24],
-      ]);
-      fissure(b, [
-        [sd * 0.08, 1.58, 0.255],
-        [sd * 0.15, 1.52, 0.253],
-        [sd * 0.22, 1.54, 0.248],
-        [sd * 0.27, 1.47, 0.24],
-      ]);
-    });
-    b.add(K.cyl(0.19, 0.245, 0.14, 8), {
-      p: [0, 1.87, 0],
-      s: [1, 1, 0.88],
-      c: BL_D,
-      c2: BL,
-    });
-    b.sym((sd) =>
-      b.add(K.box(0.08, 0.15, 0.13, 1, 0.6), {
-        p: [sd * 0.17, 1.93, -0.07],
-        r: [0, sd * 0.35, -sd * 0.28],
+      const D = [sd * 0.098, 1.655, 0.01],
+        r = [0, 0, -sd * 0.78];
+      b.add(K.cyl(0.032, 0.034, 0.014, 14), {
         c: OR_D,
         c2: OR,
         ch: "s",
-      }),
-    );
-    b.add(K.cyl(0.085, 0.095, 0.1, 8), { p: [0, 1.95, 0], c: SOUS_D });
-    b.add(K.cyl(0.165, 0.15, 0.13, 8), {
-      p: [0, 1.985, 0],
-      s: [1, 1, 1.08],
-      c: BL_D,
-      c2: BL,
-    });
-    b.add(K.dome(0.166, 8, 4), {
-      p: [0, 2.05, 0],
-      s: [1, 0.92, 1.08],
-      c: BL,
-      c2: BL_L,
-    });
-    b.add(K.cyl(0.173, 0.173, 0.03, 8), {
-      p: [0, 2.05, 0],
-      s: [1, 1, 1.09],
-      c: OR,
-      ch: "s",
-    });
-    b.add(
-      K.tube(
-        K.curve(
-          [
-            [0, 2.06, -0.17],
-            [0, 2.17, -0.12],
-            [0, 2.212, 0],
-            [0, 2.17, 0.12],
-            [0, 2.07, 0.17],
-          ],
-          8,
-        ),
-        0.02,
-        5,
-      ),
-      { c: OR_D, c2: OR, ch: "s" },
-    );
-    plaque(
-      b,
-      [
-        [-0.12, 0],
-        [0.12, 0],
-        [0.1, -0.07],
-        [0.04, -0.1],
-        [0, -0.13],
-        [-0.04, -0.1],
-        [-0.1, -0.07],
-      ],
-      0.03,
-      { p: [0, 2.035, -0.168], c: 0x141011, jit: 0 },
-    );
-    b.add(K.box(0.032, 0.12, 0.03), { p: [0, 1.98, -0.2], c: BL, c2: BL_L });
-    b.sym((sd) =>
-      b.add(K.box(0.072, 0.024, 0.02), {
-        p: [sd * 0.057, 2.005, -0.2],
-        r: [0, 0, sd * 0.13],
-        c: K.mix(A.c, A.g, 0.45),
-        ch: "g",
         jit: 0,
-      }),
-    );
-    plaque(
-      b,
-      [
-        [-0.15, 0],
-        [-0.1, 0],
-        [-0.04, -0.03],
-        [0, -0.06],
-        [0.04, -0.03],
-        [0.1, 0],
-        [0.15, 0],
-        [0.11, -0.08],
-        [0, -0.135],
-        [-0.11, -0.08],
-      ],
-      0.08,
-      {
-        p: [0, 1.965, -0.11],
-        c: BL_D,
-        c2: BL,
-      },
-    );
-    b.sym((sd) => {
-      const P = K.curve(
-        [
-          [sd * 0.13, 2.1, 0],
-          [sd * 0.24, 2.11, 0],
-          [sd * 0.31, 2.19, 0.02],
-          [sd * 0.305, 2.33, 0.045],
-        ],
-        8,
-      );
-      b.add(
-        K.tube(
-          P,
-          P.map((_, i) => 0.055 * (1 - i / (P.length - 1)) + 0.001),
-          6,
-        ),
-        { c: 0x1e1a1a, c2: BL_L },
-      );
-      const Q = P.slice(-3);
-      b.add(
-        K.tube(
-          Q,
-          Q.map((_, i) => 0.02 * (1 - i / (Q.length - 1)) + 0.001),
-          6,
-        ),
-        { c: A.c, c2: A.g, ch: "g", jit: 0 },
-      );
-    });
-    b.sym((sd) => {
-      const L = lame(sd);
-      b.add(L.forme, { p: [0, 0, 0], c: BL_D, c2: BL_L, jit: 0.035 });
-      b.add(
-        K.tube(
-          L.haut,
-          L.haut.map((_, i) => 0.024 * (1 - i / L.haut.length) + 0.006),
-          4,
-        ),
-        { c: OR, ch: "s" },
-      );
-      b.add(
-        K.tube(
-          L.bas,
-          L.bas.map((_, i) => 0.02 * (1 - i / L.bas.length) + 0.005),
-          4,
-        ),
-        { c: A.c, c2: A.l, ch: "g", jit: 0 },
+        p: D,
+        r,
+      });
+      b.group({ p: D, r }, (g) =>
+        g.add(K.cone(0.02, 0.11, 10), {
+          c: NOIR,
+          c2: NOIR_L,
+          ch: "s",
+          jit: 0,
+          p: [0, 0.062, 0],
+        }),
       );
     });
     const bras = (a, sd) => {
-      const ex = arme ? 0.47 : 0.5,
-        G = [sd * (arme ? 0.475 : 0.51), 1.1, arme ? 0 : -0.01],
-        H = [sd * (arme ? 0.48 : 0.53), 0.86, arme ? 0 : -0.02],
-        rz = arme ? sd * 0.02 : sd * 0.07;
-      a.add(K.ico(0.12, 1), { p: [sd * 0.44, 1.7, 0], c: BL_D, c2: BL });
+      const x0 = sd * 0.255,
+        x1 = sd * (arme ? 0.27 : 0.29),
+        x2 = sd * (arme ? 0.28 : 0.31);
       a.add(
         K.tube(
           [
-            [sd * 0.45, 1.66, 0],
-            [sd * ex, 1.32, 0],
+            [x0, 1.36, 0],
+            [x1, 1.16, 0],
           ],
-          [0.075, 0.07],
-          6,
+          [0.062, 0.058],
+          10,
         ),
-        { c: SOUS_D, c2: SOUS },
+        { c: ROUGE_D, c2: ROUGE, jit: 0.02 },
       );
-      a.add(K.cyl(0.092, 0.088, 0.13, 8), {
-        p: [sd * 0.468, 1.52, 0],
-        r: [0, 0, sd * 0.08],
-        c: BL_D,
-        c2: BL,
+      a.add(K.cyl(0.08, 0.068, 0.14, 12), { ...metal, p: [x1, 1.12, 0] });
+      a.add(K.cyl(0.084, 0.084, 0.014, 12), {
+        c: GR_L,
+        ch: "s",
+        p: [x1, 1.19, 0],
       });
-      [1.565, 1.48].forEach((y) =>
-        a.add(K.cyl(0.096, 0.096, 0.018, 8), {
-          p: [sd * (0.46 + (1.6 - y) * 0.08), y, 0],
-          r: [0, 0, sd * 0.08],
-          c: OR,
-          ch: "s",
-        }),
-      );
-      a.add(K.ico(0.07, 0), { p: [sd * ex, 1.3, 0], c: BL, c2: BL_L });
-      a.group({ p: G, r: [0, 0, rz] }, (a) => {
-        a.add(K.cyl(0.118, 0.064, 0.32, 8), { c: BL_D, c2: BL });
-        a.add(K.torus(0.112, 0.02, 4, 10), {
-          p: [0, 0.155, 0],
-          r: [PI / 2, 0, 0],
-          c: OR,
-          ch: "s",
-        });
-        a.add(K.cyl(0.07, 0.07, 0.03, 8), {
-          p: [0, -0.15, 0],
-          c: OR_D,
-          ch: "s",
-        });
-        gemme(a, [sd * 0.058, 0.02, -0.075], 0.036, { r: [0, -sd * 0.65, 0] });
-        fissure(
-          a,
-          [
-            [-sd * 0.03, 0.12, -0.103],
-            [-sd * 0.05, 0.04, -0.094],
-            [-sd * 0.025, -0.05, -0.082],
-          ],
-          0.007,
-        );
+      a.add(K.cyl(0.058, 0.058, 0.045, 10), { c: ROUGE, p: [x2, 1.03, 0] });
+      a.add(K.cyl(0.078, 0.058, 0.27, 12), { ...metal, p: [x2, 0.875, 0] });
+      a.add(K.cyl(0.082, 0.082, 0.014, 12), {
+        c: GR_L,
+        ch: "s",
+        p: [x2, 1.005, 0],
       });
-      a.group({ p: H, r: [0, 0, rz] }, (a) => {
-        a.add(K.box(0.12, 0.14, 0.13, 0.85, 0.85), { c: BL_D, c2: BL });
-        a.add(K.box(0.126, 0.035, 0.05), {
-          p: [0, 0.03, -0.055],
-          c: OR,
-          ch: "s",
-        });
-      });
+      a.add(K.box(0.075, 0.085, 0.09, 0.9, 0.9), { ...metal, p: [x2, 0.7, 0] });
     };
     bras(aL, -1);
     bras(aR, 1);
     const mainD = aR.items.length;
-    lu.sym((sd) =>
-      lu.add(K.oct(0.05), {
-        p: [sd * 0.057, 2.005, -0.215],
-        s: [1.6, 0.55, 0.3],
-        c: K.mix(A.c, A.l, 0.3),
-        ch: "x",
-        jit: 0,
-      }),
-    );
-    co.add(K.oct(0.13), {
-      p: [0, 1.63, 0.29],
-      s: [1, 1, 0.35],
-      c: K.mix(A.c, A.l, 0.3),
-      ch: "x",
-      jit: 0,
-    });
-    [
-      [0.62, 1.95, 0.05],
-      [-0.58, 2.1, -0.08],
-      [0.38, 2.4, 0.12],
-      [-0.3, 2.5, 0.05],
-      [0.12, 2.65, -0.1],
-      [-0.7, 1.7, 0.15],
-      [0.75, 1.55, -0.05],
-    ].forEach((p, i) =>
-      et.add(K.oct(0.018 + 0.006 * (i % 3)), {
-        p,
-        r: [i, i * 2, 0],
-        c: i % 2 ? A.g : A.l,
-        ch: "g",
-        jit: 0,
-      }),
-    );
-    const souffle = { k: "pos", axis: "y", amp: 0.02, sp: 1.7 };
-    const halo = (sp, amp) =>
-      ["x", "y", "z"].map((axis) => ({ k: "scl", axis, amp, sp }));
     const parts = [
-      { name: "body", b, anim: [souffle] },
-      {
-        name: "armL",
-        b: aL,
-        parent: "body",
-        pivot: [-0.43, 1.7, 0],
-        anim: [{ k: "rot", axis: "x", amp: 0.06, sp: 1.7, ph: 0.6 }],
-      },
-      {
-        name: "armR",
-        b: aR,
-        parent: "body",
-        pivot: [0.43, 1.7, 0],
-        anim: [{ k: "rot", axis: "x", amp: 0.06, sp: 1.7, ph: 0.6 + PI }],
-      },
-      {
-        name: "lueur",
-        b: lu,
-        parent: "body",
-        pivot: [0, 2.005, -0.215],
-        anim: halo(3.4, 0.35),
-      },
-      {
-        name: "coeur",
-        b: co,
-        parent: "body",
-        pivot: [0, 1.63, 0.29],
-        anim: halo(2.2, 0.3),
-      },
-      {
-        name: "etincelles",
-        b: et,
-        parent: "body",
-        pivot: [0, 2, 0],
-        anim: [
-          { k: "pos", axis: "y", amp: 0.18, sp: 1.3 },
-          { k: "rot", axis: "y", spin: true, sp: 0.5 },
-        ],
-      },
+      { name: "body", b },
+      { name: "armL", b: aL, parent: "body", pivot: [-0.255, 1.36, 0] },
+      { name: "armR", b: aR, parent: "body", pivot: [0.255, 1.36, 0] },
     ];
     return {
       parts,
       bake: { ground: 0.2, map: { s: "m" } },
       scale: 1,
-      labelY: 2.6,
+      labelY: 2.0,
       jambes,
       pas: 0.9,
       mainD,
@@ -23624,11 +23393,20 @@ try{(()=>{
   MODELS["hero.braise.armure"].el0 = "feu";
   MODELS["hero.braise.armure"].az = 205;
   MODELS["hero.braise.armure"].cel = true;
-  MODELS["hero.braise.armure"].depuis = "hero.gg";
+  MODELS["hero.braise.armure"].dessins = [
+    "divers/braise-face.jpg",
+    "divers/braise-face-couleurs.jpg",
+    "divers/braise-profil.jpg",
+    "divers/braise-profil-couleurs.jpg",
+    "divers/braise-casque-face.jpg",
+    "divers/braise-casque-profil.jpg",
+    "divers/braise-pied.jpg",
+    "divers/fiche-FB49CD-braise.png",
+  ];
   MODELS["hero.braise.armure"].fiche = "FB49CD";
   MODELS["hero.braise.armure"].origine = {
-    de: "app",
-    dessin: "divers/fiche-FB49CD-braise.png",
+    de: "main",
+    dessin: "divers/braise-face.jpg",
   };
   MODELS["hero.braise.armure"].categorie = "Créatures";
 }

@@ -3925,7 +3925,7 @@ function dessinsCharges2() {
   if (P2.suivre) suivre2();
 }
 // le numéro de version de l'Atelier (le même que dans l'Atelier : fabriquer.py numero()), à côté de « Abtest »
-const NUMERO_ATELIER=103;
+const NUMERO_ATELIER=104;
 function remplirHaut2() {
   const h = $('#ahaut'),
     l1 = cree('div', 'al1'),
@@ -4548,7 +4548,7 @@ async function zipBlob(files){const enc=new TextEncoder(),parts=[],cen=[],d=new 
 const LIEN_DESSIN="https://github.com/24hpj7ngmc-sketch/Abtest/upload/main/dessin/images";
 // étape 9 de l'Atelier pro : les dessins arrivés dans dessin/images/ (« heros/x.png »…), recopiés par fabriquer.py ; un dessin envoyé qui y est
 // se dit « Envoyé » sur la page 2D (04-page2d.js)
-const IMAGES_DEPOT=new Set(["images/divers/braise-main-droite.jpg", "images/divers/braise-main-gauche.jpg", "images/divers/dragon-feu-croquis.png", "images/divers/dragon-feu-tete2-ecailles.jpg", "images/divers/dragon-feu-tete2-face.jpg", "images/divers/dragon-feu-tete2-gueule-face.jpg", "images/divers/dragon-feu-tete2-gueule-profil.jpg", "images/divers/dragon-feu-tete2-machoire-sans-flammes.jpg", "images/divers/dragon-feu-tete2-machoire.jpg", "images/divers/dragon-feu-tete2-oeil.jpg", "images/divers/dragon-feu-tete2-pattes.jpg", "images/divers/dragon-feu-tete2-profil.jpg", "images/divers/fiche-F3XXSF-gg.png", "images/divers/fiche-F44RCS-j.png", "images/divers/fiche-FB49CD-braise.png", "images/divers/requin-eau-croquis.jpg"]);
+const IMAGES_DEPOT=new Set(["images/divers/braise-casque-face.jpg", "images/divers/braise-casque-profil.jpg", "images/divers/braise-face-couleurs.jpg", "images/divers/braise-face.jpg", "images/divers/braise-main-droite.jpg", "images/divers/braise-main-gauche.jpg", "images/divers/braise-pied.jpg", "images/divers/braise-profil-couleurs.jpg", "images/divers/braise-profil.jpg", "images/divers/dragon-feu-croquis.png", "images/divers/dragon-feu-tete2-ecailles.jpg", "images/divers/dragon-feu-tete2-face.jpg", "images/divers/dragon-feu-tete2-gueule-face.jpg", "images/divers/dragon-feu-tete2-gueule-profil.jpg", "images/divers/dragon-feu-tete2-machoire-sans-flammes.jpg", "images/divers/dragon-feu-tete2-machoire.jpg", "images/divers/dragon-feu-tete2-oeil.jpg", "images/divers/dragon-feu-tete2-pattes.jpg", "images/divers/dragon-feu-tete2-profil.jpg", "images/divers/fiche-F3XXSF-gg.png", "images/divers/fiche-F44RCS-j.png", "images/divers/fiche-FB49CD-braise.png", "images/divers/requin-eau-croquis.jpg"]);
 const SOUS_DOSSIERS=[['heros','Héros'],['batiments','Bâtiments'],['cartes','Cartes'],['divers','Divers']];
 const NOMS_HEROS=['braise','roc','sylve','volt','ondine','zephyr'],NOMS_BATIMENTS=['cathedrale','arsenal','musee','maison','taverne','marchand','mine','elements','hall'];
 // le sous-dossier proposé : d'après le héros (dossier) du dessin, sinon le dernier choisi

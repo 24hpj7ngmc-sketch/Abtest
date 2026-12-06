@@ -3,6 +3,12 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-06 — « Braise en armure », version 2 : d'après ses nouveaux dessins
+- **Pour le dessinateur** : Braise en armure est refait d'après tes dessins de face, de profil et du casque : armure gris métallisé, ton rouge (bras, chevron de la poitrine, bords du bassin), épaulières en dôme et leur rebord noir, cornes noir brillant dans des disques en or, visage beige et yeux en colère dans l'ouverture du casque, 1,70 m. L'armure ne bouge pas. Les pieds suivent ton croquis du pied (talon droit, semelle plate, dessus en pente, bout coupé droit, la boule de la cheville). **Provisoire** : les mains (des poings gris), en attendant ton dessin de leur armure.
+- Pas fait : les yeux qui clignent (les animations de l'Atelier ne font que des va-et-vient réguliers ; il faudrait un clignement par à-coups).
+- Fichiers : `modeles/lobby/braise-armure.js` (même clé `hero.braise.armure`, réécrit ; plus de braises ni d'étincelles ; `origine = { de: 'main', dessin: 'divers/braise-face.jpg' }`, `fiche = 'FB49CD'` gardée) ; `images/divers/braise-face.jpg`, `braise-profil.jpg`, `braise-casque-face.jpg`, `braise-casque-profil.jpg`, `braise-pied.jpg` (ses dessins) et `braise-face-couleurs.jpg`, `braise-profil-couleurs.jpg` (ses dessins coloriés par Claude sur ses traits, validés comme base).
+- 2 700 triangles, 1,70 m au haut du casque, 1,74 m aux cornes, 0,98 m d'une pointe d'épaulière à l'autre. Recette de héros : `jambes`, `mainD`, `labelY` 2,0, `pas` 0,9.
+
 ## 2026-12-06 — « Main en 3D » : les mains lissées, en modèle à part
 - **Pour le dessinateur** : tes mains lissées sont dans un nouveau modèle, **Main en 3D** (Créatures) : plus de facettes, chaque doigt d'une seule coulée (les articulations ont la largeur du doigt), paume aux bords arrondis ; elles plient comme avant. Les Mains de Braise restent telles quelles.
 - Fichier : `modeles/lobby/main-3d.js` (nouveau, `main.3d`, copie de `braise-mains.js` lissée) : ombrage lisse, une seule couleur de peau (pas de couture entre les pièces), cylindres de 12 côtés ; mêmes dessins et même origine. 10 984 triangles : seulement pour l'Atelier, à alléger s'il entre dans le jeu.
