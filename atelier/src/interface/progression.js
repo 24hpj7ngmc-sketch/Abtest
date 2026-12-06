@@ -256,7 +256,15 @@ try {
       // (île vivante) mus : le réglage « Musique : oui / non » de la page Paramètres de la carte (absent = oui), gardé pour tous les jeux comme le son ;
       // met : les métiers des villageois (la répartition de la Mairie { r: { métier: nombre } }, p : 1 une fois la Mairie posée dans une île d'avant), lus prudemment par lobby/metiers.js
       mus: r.mus === false ? false : undefined,
-      met: r.met && typeof r.met === 'object' && !Array.isArray(r.met) ? r.met : undefined
+      met: r.met && typeof r.met === 'object' && !Array.isArray(r.met) ? r.met : undefined,
+      // (ressources, correctif) relus au chargement, sinon perdus à chaque rechargement : az, mb = l'Alzium et le Marbrufle (lobby/materiaux.js) ; atel : l'Atelier des bâtisseurs posé une fois (lobby/atelier.js) ;
+      // chf : les chantiers finis pour « Pendant ton absence » (lobby/chantiers.js) ; carr : la dernière récolte de chaque Carrière (lobby/carrieres.js) ; beb : les bébés dragons abattus (lobby/bebes.js)
+      az: Number.isFinite(r.az) && r.az > 0 ? r.az : undefined,
+      mb: Number.isFinite(r.mb) && r.mb > 0 ? r.mb : undefined,
+      atel: r.atel ? 1 : undefined,
+      chf: Array.isArray(r.chf) ? r.chf : undefined,
+      carr: r.carr && typeof r.carr === 'object' && !Array.isArray(r.carr) ? r.carr : undefined,
+      beb: r.beb && typeof r.beb === 'object' && !Array.isArray(r.beb) ? r.beb : undefined
     };
 } catch (_) {}
 // chaque héros a sa propre progression ; une ancienne sauvegarde commune est recopiée sur les cinq pour les cases Tir et Corps

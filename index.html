@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V18.2</title>
+<title>Abtest. V18.3</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -6318,7 +6318,13 @@ abs: r.abs && typeof r.abs === 'object' && !Array.isArray(r.abs) ? r.abs : undef
 ya: r.ya === false ? false : undefined,
 coffre: r.coffre && typeof r.coffre === 'object' && !Array.isArray(r.coffre) ? r.coffre : undefined,
 mus: r.mus === false ? false : undefined,
-met: r.met && typeof r.met === 'object' && !Array.isArray(r.met) ? r.met : undefined
+met: r.met && typeof r.met === 'object' && !Array.isArray(r.met) ? r.met : undefined,
+az: Number.isFinite(r.az) && r.az > 0 ? r.az : undefined,
+mb: Number.isFinite(r.mb) && r.mb > 0 ? r.mb : undefined,
+atel: r.atel ? 1 : undefined,
+chf: Array.isArray(r.chf) ? r.chf : undefined,
+carr: r.carr && typeof r.carr === 'object' && !Array.isArray(r.carr) ? r.carr : undefined,
+beb: r.beb && typeof r.beb === 'object' && !Array.isArray(r.beb) ? r.beb : undefined
 };
 } catch (_) {}
 if (!save.hl || typeof save.hl !== 'object') {
@@ -36023,7 +36029,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V18.2', secret: devSecret }
+version: { texte: 'V18.3', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
