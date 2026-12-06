@@ -28,7 +28,7 @@ function palaisEtagesSecours() {
     nom = crewNom();
   } catch (_) {}
   if (VISIT.on) {
-    let n = 'ton hôte';
+    let n = 'le chef'; // (lexique) le chef de l'île où l'on est en visite
     try {
       if (CREW.on) n = crewChefNom();
     } catch (_) {}
