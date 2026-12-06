@@ -115,39 +115,25 @@ const faux = require('./fauxnuage.js');
       },
       v
     );
-  // une pose avec le Marteau, comme le doigt (lobAct) : le journal est écrit par ce chemin
+  // une pose comme le doigt (V18.1 : l'Atelier des bâtisseurs, la vue du ciel, ✓) : le journal est écrit par ce chemin
   const pose = (p, k) =>
     G(
       p,
       k => {
         const g = __g();
-        g.lobTool('marteau');
+        g.save.az = Math.max(g.save.az || 0, 50000); // un décor se paie en Alzium
         for (let x = 36; x > -40; x -= 4)
           for (let z = 48; z > 20; z -= 4)
             if (!g.vilWhy(k, x, z)) {
-              g.LB.item = k;
-              g.LB.tx = x;
-              g.LB.tz = z;
-              g.LB.rot = 0;
               const n0 = g.save.vil.length;
-              g.lobAct(1);
+              g.atelDecor(k);
+              g.CIEL.x = x;
+              g.CIEL.z = z;
+              g.CIEL.ry = 0;
+              g.cielOk();
+              if (g.CIEL.on) g.cielSortir();
               return (
-                g.save.vil.length === n0 + 1 || [
-                  'échec',
-                  g.lobOv(),
-                  [...document.querySelectorAll('.veil')]
-                    .filter(v => !v.hidden)
-                    .map(v => v.id)
-                    .join(),
-                  g.LB.why,
-                  g.LB.tool,
-                  x,
-                  z,
-                  g.save.gold,
-                  g.CREW.role,
-                  g.CREW.on,
-                  g.CREW.home
-                ]
+                g.save.vil.length === n0 + 1 || ['échec', g.CIEL.why, x, z, g.save.gold, g.save.az, g.CREW.role, g.CREW.on, g.CREW.home]
               );
             }
         return false;

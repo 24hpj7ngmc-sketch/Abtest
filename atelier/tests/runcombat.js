@@ -115,6 +115,16 @@ const SHOT = !!process.env.SHOT,
   // ---------- un téléphone seul : les mannequins, le tir, les compétences ----------
   const A = await mk('A');
   await W(A, 1200);
+  // (qualité) depuis la V18.1, une île neuve n'a pas d'Arsenal : on le pose à sa place du plan (les mannequins le suivent)
+  await G(A, () => {
+    const g = __g();
+    if (g.save.vil.some(B => B.t === 'armes')) return;
+    const d0 = g.save.dev;
+    g.save.dev = true;
+    g.vilPlace('armes', ...g.planPlace('armes'));
+    g.save.dev = d0;
+  });
+  await W(A, 600);
   const man = await G(A, () => {
     const g = __g(),
       ars = g.save.vil.find(v => v.t === 'armes');

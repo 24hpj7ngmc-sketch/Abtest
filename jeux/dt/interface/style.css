@@ -115,6 +115,9 @@ button {
   display: block;
 }
 #devP {
+  /* (qualité) au-dessus du panneau de la vague et des annonces, qui couvraient sa colonne de droite (« + 100 000 pièces », « Arbre au max ») */
+  position: relative;
+  z-index: 3;
   width: 384px;
   display: none;
   grid-template-columns: 1fr 1fr 1fr;

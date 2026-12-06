@@ -104,7 +104,13 @@ function yaGrille(ax, az, bx, bz) {
     for (let j = j0; j <= j1; j++)
       for (let i = i0; i <= i1; i++) if (Math.hypot(x0 + i + 0.5 - cx, z0 + j + 0.5 - cz) < r) bl[i + j * w] = 1;
   };
-  for (const B of save.vil) if (!CAT[B.t].pass) poser(B.x, B.z, rOf(B) + 0.9);
+  for (const B of save.vil) {
+    if (CAT[B.t].pass) continue;
+    // (qualité) un bâtiment où l'on entre : ses murs sont dans lobCercles, plus bas ; un disque plein cachait la porte des géants (« Pas de chemin »)
+    const g = CAT[B.t].fix && vilV.get(B.id);
+    if (g && g.userData.cols) continue;
+    poser(B.x, B.z, rOf(B) + 0.9);
+  }
   // (citadelle) les remparts (sauf la porte) ; si l'on est sur le chemin de ronde, tout sauf le chemin de ronde
   {
     const haut = citHaut(LB.y),

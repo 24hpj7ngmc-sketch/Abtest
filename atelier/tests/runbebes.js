@@ -293,9 +293,10 @@ const SHOT = !!process.env.SHOT;
     g.VIE.hp = 5;
     g.ileVieTouche(30, 'test');
     const H = g.save.vil.find(B => B.t === 'maison');
-    return { hp: g.ileVie().hp, d: Math.hypot(L.x - H.x, L.z - H.z) };
+    return { hp: g.ileVie().hp, d: Math.hypot(L.x - H.x, L.z - H.z), r: g.rOf(H) };
   });
-  ok('à zéro : retour à la Maison, vie pleine', r4.hp === 100 && r4.d < 8, r4);
+  // (qualité) la Maison est un géant depuis la V18.6 : on revient devant sa porte, à son rayon près
+  ok('à zéro : retour à la Maison, vie pleine', r4.hp === 100 && r4.d < r4.r + 8, r4);
   // ---- chez un autre (hors crew) : pas de dragons
   const r5 = await G(() => {
     const g = __g();

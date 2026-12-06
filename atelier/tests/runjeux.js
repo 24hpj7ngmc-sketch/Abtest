@@ -46,10 +46,9 @@ const path = require('path');
   await G(() => {
     const g = __g();
     g.vilDemo();
-    const d0 = g.save.dev,
-      P = g.PLOTS[2];
+    const d0 = g.save.dev;
     g.save.dev = true;
-    g.vilPlace('taverne', P.x, P.z, -P.a);
+    g.vilPlace('taverne', ...g.planPlace('taverne')); // (qualité) sa place du plan (géants)
     g.save.dev = d0;
     g.terraPlan();
     g.terrDraw();

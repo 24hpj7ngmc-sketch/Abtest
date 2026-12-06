@@ -482,7 +482,7 @@ const SHOT = !!process.env.SHOT;
     v2
   );
   await p2.close();
-  // ---- amélioration refusée faute de place
+  // ---- amélioration refusée faute de place (qualité : avec l'Arsenal ; depuis le crew céleste, la Maison suit l'évolution et ne s'améliore plus seule)
   p = await ouvre(false);
   G = (f, a) => p.evaluate(f, a);
   const u0 = await G(() => {
@@ -493,8 +493,8 @@ const SHOT = !!process.env.SHOT;
     g.terrSetR(g.ILR[0]);
     g.vilDemo(null, true);
     s.dev = true;
-    const q = g.planPlace('maison', 1);
-    const M = g.vilPlace('maison', q[0], q[1], q[2]);
+    const q = g.planPlace('armes', 1);
+    const M = g.vilPlace('armes', q[0], q[1], q[2]);
     s.dev = false;
     s.gold = 1e6;
     s.az = 1e6;
@@ -507,7 +507,7 @@ const SHOT = !!process.env.SHOT;
     g.lobSync();
     const cit = g.planCit(s.evo),
       E1 = g.upEtat(M);
-    // la Maison au bord de la Citadelle : même après tous les reculs, le niveau 2 y toucherait
+    // l'Arsenal au bord de la Citadelle : même après tous les reculs, le niveau 2 y toucherait
     const dir = [Math.cos(0.3), Math.sin(0.3)];
     M.x = cit.x + dir[0] * (cit.R + g.rOf(M) + 1.5);
     M.z = cit.z + dir[1] * (cit.R + g.rOf(M) + 1.5) + 0;
@@ -530,7 +530,7 @@ const SHOT = !!process.env.SHOT;
   const u1 = await G(() => {
     const g = __g(),
       s = g.save,
-      M = s.vil.find(B => B.t === 'maison'),
+      M = s.vil.find(B => B.t === 'armes'),
       or0 = s.gold,
       az0 = g.matStock('az');
     g.upFaire(M);
@@ -541,7 +541,7 @@ const SHOT = !!process.env.SHOT;
   const u2 = await G(() => {
     const g = __g(),
       s = g.save,
-      M = s.vil.find(B => B.t === 'maison');
+      M = s.vil.find(B => B.t === 'armes');
     M.x = -60.8;
     M.z = -9.1;
     M.l = 1;

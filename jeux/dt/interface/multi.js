@@ -872,7 +872,8 @@ function multiCarte(partie) {
     pings = [];
   {
     for (const j of joueursDistants())
-      joueurs.push({ id: j.id, nom: j.nom, couleur: col[j.id], x: j.x, y: j.z, cap: -j.yaw - Math.PI / 2 });
+      if (j && typeof j.id === 'string')
+        joueurs.push({ id: j.id, nom: j.nom, couleur: col[j.id], x: j.x, y: j.z, cap: -j.yaw - Math.PI / 2 });
     const now = performance.now();
     for (const o of MULTI.pgL) if (now - o.t0 < PG_DUREE) pings.push({ type: o.type, x: o.x, y: o.z });
   }
@@ -891,9 +892,10 @@ function multiEcran() {
     col = multiCouleurs(),
     now = performance.now();
   ath.pseudos(
-    joueursDistants().map(j =>
-      Object.assign({ id: j.id, nom: j.nom, couleur: col[j.id] }, multiProj(j.x, j.y + (j.aTerre ? 0.8 : 2.1), j.z, T.w, T.h))
-    )
+    // (qualité) une liste abîmée (null, id qui n'est pas un texte) ne casse pas les pseudos : comme pour les corps (affichage/joueurs.js)
+    joueursDistants()
+      .filter(j => j && typeof j.id === 'string')
+      .map(j => Object.assign({ id: j.id, nom: j.nom, couleur: col[j.id] }, multiProj(j.x, j.y + (j.aTerre ? 0.8 : 2.1), j.z, T.w, T.h)))
   );
   MULTI.pgL = MULTI.pgL.filter(o => now - o.t0 < PG_DUREE + 500);
   ath.pings(

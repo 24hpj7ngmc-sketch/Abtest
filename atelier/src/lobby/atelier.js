@@ -162,6 +162,8 @@ function atelDecor(k) {
       }
       B.az = C.c || 0;
       persist();
+      // (qualité) le journal du crew (« Pendant ton absence ») note aussi les décors, comme le faisait le Marteau avant la V18.1
+      if (!save.dev && typeof journalNote === 'function') journalNote('bati', { k });
       toast(C.n + ' : posé');
       return true;
     }

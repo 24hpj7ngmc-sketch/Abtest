@@ -126,7 +126,7 @@ const path = require('path');
         JSON.stringify(
           vieux.vil
             .filter(B => B.t !== 'fontaine')
-            .map(B => [B.t, B.l || 1])
+            .map(B => [B.t, B.t === 'maison' ? vieux.evo : B.l || 1]) // (crew céleste, V18.7) la Maison devient le palais, à la taille de l'évolution
             .sort()
         ),
     r

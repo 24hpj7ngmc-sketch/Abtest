@@ -123,7 +123,7 @@ const path = require('path');
       ['taverne', 2],
       ['mine', 3]
     ])
-      g.vilPlace(t, g.PLOTS[i].x, g.PLOTS[i].z, -g.PLOTS[i].a);
+      g.vilPlace(t, ...g.planPlace(t)); // (qualité) leur place du plan (géants) : les parcelles d'avant tombent dans les géants
     g.save.dev = d0;
     g.terraPlan();
     g.terrDraw();

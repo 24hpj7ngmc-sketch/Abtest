@@ -15,13 +15,13 @@ const {chromium}=require('playwright');const path=require('path');const broker=r
    return{tool:g.LB.tool,vis:!!o&&o.visible,inCam:!!o&&o.parent===g.lcam,key:L.key,up:L.up,col:col.map(v=>n?v/n:0),n,label:document.getElementById('wheelL').textContent,act:document.getElementById('bFire').textContent,err:window.__mdlErr||[]};});
  let s0=await st();
  ok('prendre l\'outil Arme : le pistolet est devant la caméra, levé («'+s0.label+'»)',s0.tool==='arme'&&s0.vis&&s0.inCam&&s0.up>.99&&/Pistolet/.test(s0.label)&&/Montrer/.test(s0.act)&&!s0.err.length,s0);
- ok('sans choix d\'élément : l\'élément du héros joué (feu)',/^pistolet\|feu\|feu$/.test(s0.key),s0.key);
+ ok('sans choix d\'élément : l\'arme est neutre (V16.2, Neutre)',/^pistolet\|neutre\|/.test(s0.key),s0.key);
  // ---------- la couleur selon l'élément ----------
- const cols={};for(const e of['feu','eau','bois','terre','elec','vent']){await G(A,e=>{__g().save.wel.pistolet=e;},e);await A.waitForTimeout(250);const s=await st();cols[e]=s.col;ok('élément '+e+' : l\'arme est refaite à sa couleur («'+s.key+'»)',s.key.startsWith('pistolet|'+e+'|'),s.key);}
+ const cols={};for(const e of['feu','eau','bois','terre','elec','vent']){await G(A,e=>{const g=__g();g.save.wek.pistolet=['feu','eau','bois','terre','elec','vent'];g.save.wel.pistolet=e;},e);await A.waitForTimeout(250);const s=await st();cols[e]=s.col;ok('élément '+e+' : l\'arme est refaite à sa couleur («'+s.key+'»)',s.key.startsWith('pistolet|'+e+'|'),s.key);}
  const ds=(a,c)=>Math.hypot(a[0]-c[0],a[1]-c[1],a[2]-c[2]);const es=Object.keys(cols);let mn=9;for(let i=0;i<es.length;i++)for(let j=i+1;j<es.length;j++)mn=Math.min(mn,ds(cols[es[i]],cols[es[j]]));
  ok('les six éléments donnent six couleurs d\'arme différentes (écart minimal '+mn.toFixed(3)+')',mn>.004,cols);
- await G(A,()=>{const g=__g();g.setWeap('sniper');g.save.wel={sniper:'vent'};});await A.waitForTimeout(250);s0=await st();
- ok('le choix de la salle d\'armes suit : sniper de Vent',/^sniper\|vent\|feu$/.test(s0.key)&&s0.vis,s0.key);
+ await G(A,()=>{const g=__g();g.setWeap('sniper');g.save.wek.sniper=['vent'];g.save.wel={sniper:'vent'};});await A.waitForTimeout(250);s0=await st();
+ ok('le choix de la salle d\'armes suit : sniper de Vent',/^sniper\|vent\|/.test(s0.key)&&s0.vis,s0.key);
  // ---------- Montrer ----------
  await G(A,()=>{const g=__g();g.setWeap('pistolet');g.save.wel={pistolet:'eau'};});await A.waitForTimeout(300);
  const r0=await G(A,()=>{const o=__g().LA.g;return[o.position.x,o.rotation.y];});

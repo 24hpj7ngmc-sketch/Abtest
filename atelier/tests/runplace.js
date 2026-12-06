@@ -139,8 +139,7 @@ const fs = require('fs');
       L = g.LB,
       raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))),
       G0 = g.LGAMES[0];
-    g.lobTool('marteau');
-    L.item = 'fontaine';
+    g.lobTool('marteau'); // (qualité) depuis la V18.1, le Marteau ne tient plus de bâtiment : il déplace et range
     L.x = g.getCIT().x;
     L.z = g.getCIT().z + 14; // dans la cour, face aux portails du fond
     L.yaw = 0;
@@ -156,7 +155,7 @@ const fs = require('fs');
     }
     const takeP = L.takeP,
       libelle = document.querySelector('#wheelL') && document.querySelector('#wheelL').textContent;
-    g.lobAct(3);
+    g.lobAct(1); // (V18.1) toucher un portail avec le Marteau = action 1
     const item = L.item;
     return { vise, takeP, item, libelle: libelle || '', n: g.LGAMES.length };
   });

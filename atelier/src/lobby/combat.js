@@ -263,7 +263,21 @@ function cbManMake(s) {
 function cbManSync() {
   const B = save.vil.find(b => b.t === 'armes'),
     g = B && vilV.get(B.id),
-    sig = B && g ? [B.id, B.x, B.z, B.r, RI, save.vil.length, VISIT.on ? 1 : 0, g.userData.porte ? 1 : 0].join() : '';
+    // (qualité) les chemins aussi : ceux du nouvel Arsenal arrivent après lui ; sans eux, des mannequins restaient plantés sur le chemin
+    sig =
+      B && g
+        ? [
+            B.id,
+            B.x,
+            B.z,
+            B.r,
+            RI,
+            save.vil.length,
+            VISIT.on ? 1 : 0,
+            g.userData.porte ? 1 : 0,
+            ROADS.edges.length
+          ].join()
+        : '';
   if (sig === CB.manSig) return;
   CB.manSig = sig;
   for (const M of CB.mans) lob.remove(M.g);

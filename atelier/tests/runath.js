@@ -221,28 +221,11 @@ const path = require('path');
     __g().lobTool('main');
   });
   await W(200);
-  // ---------- Marteau : sous-menu en un cran, ◀ ▶ ----------
+  // ---------- Marteau (V18.1, ressources) : il ne bâtit plus (on bâtit à l'Atelier des bâtisseurs), il déplace et range : pas de sous-menu ----------
   await tap('#outils [data-o=marteau]');
   ok('Marteau en main', (await tool()) === 'marteau' && (await lec()).main === 'outil');
-  let ch = await p.locator('#sous .ath-chip').allInnerTexts();
-  ok(
-    'sous-menu du marteau : ◀ le bâtiment ▶ («' + ch.join('|').replace(/\n/g, ' ') + '»)',
-    ch.length === 3 && ch[0] === '◀' && ch[2] === '▶'
-  );
-  const it0 = await G(() => __g().LB.item);
-  await tap('#sous [data-k=">"]');
-  const it1 = await G(() => __g().LB.item);
-  await tap('#sous [data-k="<"]');
-  await tap('#sous [data-k="<"]');
-  const it2 = await G(() => __g().LB.item);
-  ok(
-    '▶ passe au bâtiment suivant, ◀ revient puis recule (' + it0 + ' → ' + it1 + ' → ' + it2 + ')',
-    it1 !== it0 && it2 !== it0 && it2 !== it1
-  );
-  ok(
-    "le bâtiment du sous-menu est celui qu'on pose (action Poser, étiquette)",
-    (await txt('#bFire')).startsWith('Poser') && (await txt('#wheelL')).length > 0
-  );
+  const ch = await p.locator('#sous .ath-chip').allInnerTexts();
+  ok('Marteau : pas de sous-menu de bâtiments (« ' + ch.join('|') + ' »)', ch.length === 0);
   // retoucher le marteau remet l'arme en main
   await tap('#outils [data-o=marteau]');
   ok(
