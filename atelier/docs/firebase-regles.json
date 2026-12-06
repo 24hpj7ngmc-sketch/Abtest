@@ -11,7 +11,7 @@
         "membres": {
           ".read": "auth != null",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && (data.exists() || ((root.child('iles/' + $ile + '/celeste').val() === 1 || !root.child('iles/' + $ile + '/celeste').exists()) && root.child('iles/' + $ile + '/membres').numChildren() < 6))",
+            ".write": "auth != null && auth.uid === $uid && (data.exists() || ((root.child('iles/' + $ile + '/celeste').val() === 1 || !root.child('iles/' + $ile + '/celeste').exists())))",
             "role": {
               ".validate": "newData.val() === data.val() || newData.parent().parent().parent().child('chef').val() === auth.uid || (!data.exists() && newData.val() === 'membre')"
             }

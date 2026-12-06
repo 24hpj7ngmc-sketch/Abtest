@@ -2,7 +2,7 @@
 // Il lit le même fichier que Frédéric colle dans sa console (docs/firebase-regles.json) et l'applique comme Firebase, pour ce que le jeu utilise :
 //   .read / .write en cascade (accordé à un niveau = accordé dessous), $variables, .validate sur ce qu'on écrit et dessous (jamais sur un effacement),
 //   une écriture multiple (PATCH) vérifiée clé par clé et refusée en entier si une clé l'est.
-// Les expressions sont celles de Firebase (auth, data, newData, root, now, $variables ; .child, .val, .exists, .hasChild, .hasChildren, .numChildren,
+// Les expressions sont celles de Firebase (auth, data, newData, root, now, $variables ; .child, .val, .exists, .hasChild, .hasChildren,
 // .parent, .isNumber, .isString, .isBoolean ; && || ! === !== < > + ?:) : elles s'écrivent aussi en JavaScript, c'est JavaScript qui les calcule.
 const segs = p => (Array.isArray(p) ? p : String(p).split('/')).filter(s => s !== '');
 const prendre = (t, s) => {
@@ -37,10 +37,7 @@ class Snap {
     const v = this.val();
     return !!v && typeof v === 'object' && Object.keys(v).length > 0;
   }
-  numChildren() {
-    const v = this.val();
-    return v && typeof v === 'object' ? Object.keys(v).length : 0;
-  }
+  // pas de numChildren : Firebase ne l'a pas (« No such method/property 'numChildren' », 6/12)
   isNumber() {
     return typeof this.val() === 'number';
   }
