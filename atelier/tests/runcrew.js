@@ -122,13 +122,34 @@ const faux = require('./fauxnuage.js');
   const recharge = async p => {
     await G(p, () => __g().persist());
     const dump = await G(p, () => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
-    await p.reload();
-    await p.waitForTimeout(2500);
-    if (!(await G(p, d => localStorage.getItem('ile5-nuage') === JSON.parse(d)['ile5-nuage'], dump))) {
-      // (crew céleste) la même identité, pas une nouvelle créée par la page vidée
-      await G(p, d => Object.entries(JSON.parse(d)).forEach(([k, v]) => localStorage.setItem(k, v)), dump);
+    // (crew céleste) jusqu'à 3 essais : la même identité et la même sauvegarde (code, crews, invités) qu'avant ; sinon le stockage a été vidé, on le remet
+    for (let essai = 0; essai < 3; essai++) {
       await p.reload();
       await p.waitForTimeout(2500);
+      if (
+        await G(
+          p,
+          d => {
+            const D = JSON.parse(d),
+              a = JSON.parse(localStorage.getItem('ile5-save') || '{}'),
+              b = JSON.parse(D['ile5-save'] || '{}'),
+              k = o =>
+                JSON.stringify([o.monCrew || '', (o.crews || []).map(c => c.c), (o.invites || []).map(c => c.c)]);
+            return localStorage.getItem('ile5-nuage') === D['ile5-nuage'] && k(a) === k(b);
+          },
+          dump
+        )
+      )
+        break;
+      await G(
+        p,
+        d => {
+          Object.entries(JSON.parse(d)).forEach(([k, v]) => localStorage.setItem(k, v));
+          // la page encore ouverte réécrirait sa sauvegarde en partant : plus d'écriture jusqu'au rechargement
+          Storage.prototype.setItem = Storage.prototype.removeItem = () => {};
+        },
+        dump
+      );
     }
   };
   const posLibre = (p, k) =>
