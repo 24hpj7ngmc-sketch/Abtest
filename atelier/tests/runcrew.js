@@ -123,11 +123,12 @@ const faux = require('./fauxnuage.js');
     await G(p, () => __g().persist());
     const dump = await G(p, () => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
     await p.reload();
-    await p.waitForTimeout(800);
-    if (!(await G(p, () => !!localStorage.getItem('ile5-nuage')))) {
+    await p.waitForTimeout(2500);
+    if (!(await G(p, d => localStorage.getItem('ile5-nuage') === JSON.parse(d)['ile5-nuage'], dump))) {
+      // (crew céleste) la même identité, pas une nouvelle créée par la page vidée
       await G(p, d => Object.entries(JSON.parse(d)).forEach(([k, v]) => localStorage.setItem(k, v)), dump);
       await p.reload();
-      await p.waitForTimeout(800);
+      await p.waitForTimeout(2500);
     }
   };
   const posLibre = (p, k) =>

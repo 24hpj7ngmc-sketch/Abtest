@@ -342,11 +342,12 @@ const broker = require('./mqbroker.js');
     await G(C, () => __g().persist());
     const dump = await G(C, () => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
     await C.reload();
-    await C.waitForTimeout(900);
-    if (!(await G(C, () => !!localStorage.getItem('ile5-nuage')))) {
+    await C.waitForTimeout(2500);
+    if (!(await G(C, d => localStorage.getItem('ile5-nuage') === JSON.parse(d)['ile5-nuage'], dump))) {
+      // (crew céleste) la même identité, pas une nouvelle créée par la page vidée
       await G(C, d => Object.entries(JSON.parse(d)).forEach(([k, v]) => localStorage.setItem(k, v)), dump);
       await C.reload();
-      await C.waitForTimeout(900);
+      await C.waitForTimeout(2500);
     }
     const s = await sel(C);
     ok(
