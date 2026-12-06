@@ -82,8 +82,16 @@ const F3 = (() => {
     return [
       'Fiche ' + f.code + ' : fais ce dessin en 3D.',
       'Nom : ' + f.nom + ' · catégorie ' + cat + ' · ' + (ILES[f.page] || ILES['index.html']) + (projet ? ' · projet ' + projet : '') + '.',
-      '1. D’abord, pose-moi tes questions sur ce qui n’est pas clair (couleurs, taille, ce qui bouge…).',
-      '2. Puis montre-moi ici des croquis de ce que tu vas faire (de face, de profil, de dos, en couleurs). Attends que je les valide : pas de 3D avant.',
+      '1. D’abord, pose-moi toutes tes questions d’un coup, numérotées, avec pour chacune ta proposition (je réponds « ok » ou je change) :',
+      '   – les couleurs de chaque partie ;',
+      '   – sa taille à côté d’un joueur de 1,70 m ;',
+      '   – ce que le dessin ne montre pas (le dos, les côtés, le dessous) ;',
+      '   – symétrique ou pas ;',
+      '   – ce qui bouge, et comment (flotte, marche, respire…) ;',
+      '   – le rendu : dessin animé (cel shading) ou normal, lisse ou en facettes ;',
+      '   – les détails qui peuvent se lire de deux façons (un trait, un accessoire, un motif).',
+      '   Ne devine pas : si une réponse manque, redemande.',
+      '2. Puis montre-moi ici des croquis de ce que tu vas faire : de face, de profil, de dos et de trois quarts, en couleurs, à côté d’un personnage de 1,70 m. Tant que je n’ai pas dit « ok », refais les croquis : pas de 3D avant.',
       taille
         ? '3. Une fois validé, range le dessin seul dans dessin/images/' + ch + ' : le haut à gauche de l’image jointe, ' + taille.w + ' × ' + taille.h + ' px, sans le cadre « Pour Claude ».'
         : '3. Une fois validé, range l’image jointe dans dessin/images/' + ch + '.',

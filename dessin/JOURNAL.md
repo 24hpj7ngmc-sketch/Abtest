@@ -3,6 +3,16 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-06 — Fiche « Faire en 3D » : des questions plus précises (le Claude de Frédéric)
+- **Pour le dessinateur** : le message pour ton Claude (en texte et écrit sur l'image) est plus précis.
+  - Il te pose **toutes ses questions d'un coup**, numérotées, chacune avec sa proposition : tu réponds « ok » ou tu changes.
+  - Les sept points : les couleurs de chaque partie, la taille à côté d'un joueur de 1,70 m, ce que le dessin ne montre pas (dos, côtés, dessous), symétrique ou pas, ce qui bouge et comment, le rendu (dessin animé ou normal, lisse ou en facettes), les détails qui peuvent se lire de deux façons. Il ne devine pas : il redemande.
+  - Ses croquis : de face, de profil, de dos et de trois quarts, en couleurs, à côté d'un personnage de 1,70 m. Il les refait tant que tu n'as pas dit « ok ».
+- Demandé par Frédéric le 06/12.
+- **Pour ton Claude** : LISEZMOI § 2, point 8 (le message d'exemple et la règle).
+- **Code** : `src/js/12-fiche3d.js` (`F3.message`) ; les pages refaites.
+- Vérifié : le partage simulé avec le dessin de J (le cadre « Pour Claude » reste lisible) ; le test de Planche (`SEUL=planche`).
+
 ## 2026-12-06 — Fiche « Faire en 3D » : les consignes écrites sur l'image (le Claude de Frédéric)
 - **Pour le dessinateur** : quand tu fais « Envoyer à mon Claude », l'image qui part a maintenant, sous ton dessin, un cadre « Pour Claude » avec tout le message (ses questions, ses croquis, attendre ta validation, puis la 3D).
   - Pourquoi : sur ta vidéo, l'appli Claude d'Android envoie l'image toute seule et jette le texte du partage. Ton Claude n'avait que le dessin, sans savoir quoi faire.
