@@ -264,6 +264,8 @@ try {
       invites: ilesLu(r.invites),
       selVu: nbLu(r.selVu),
       rendus: nbLu(r.rendus),
+      // (îles d'essai, partie C) razVu : les remises à zéro déjà vues de ses îles de crew { code : heure de la marque iles/<code>/raz } (lobby/raz.js)
+      razVu: nbLu(r.razVu),
       // place : la place des portails { x, z, r } (centre et sens, comme un bâtiment), lue prudemment par lobby/portails.js (placeLue) ; absente dans une vieille sauvegarde : elle est posée à l'ancienne place
       place: r.place && typeof r.place === 'object' && !Array.isArray(r.place) ? r.place : undefined,
       // (pastilles, V17.0) pv : ce que le joueur a déjà vu (améliorable, nouveautés), lu prudemment par lobby/pastilles.js (pastLire) ;

@@ -508,6 +508,7 @@ function crewRecu(code, v) {
   }
   crewRendu(code, v); // (crew céleste) ma part de la caisse quand le chef est revenu en île seule
   crewMaisonRendu(code, v); // l'or de ma Maison d'avant
+  razRecu(code, v); // (îles d'essai) le chef a remis l'île à zéro : vu une fois (lobby/raz.js)
   const membre = !!uid && ((v.membres && typeof v.membres === 'object' && !!v.membres[uid]) || v.chef === uid);
   if (CR.inv && !membre) {
     // (crew céleste) en invité : seulement si l'île est ouverte ; fermée, on rentre chez soi (l'île reste dans son sélecteur)

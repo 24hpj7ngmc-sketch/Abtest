@@ -1,0 +1,8 @@
+# (îles d'essai, partie C) lobby/raz.js : « Remettre mon île à zéro » (tests/runraz.js, tests/shotraz.js)
+RAZ
+razPeut
+razOuvrir
+razAction
+razFaire
+razRecu
+razPlat
