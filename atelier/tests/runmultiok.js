@@ -141,6 +141,7 @@ const SHOT = !!process.env.SHOT,
       g.save.aj = false;
       g.persist();
     });
+    await W(V, 500); // (qualité) laisser Chromium écrire le stockage avant de recharger (ratés « après rechargement » sur file://)
     await V.reload();
     await V.waitForFunction(() => window.__g && __g().save && document.getElementById('mini'));
     await W(V, 600);

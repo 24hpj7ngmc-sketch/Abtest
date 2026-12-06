@@ -165,7 +165,7 @@ const fs = require('fs');
     fin.t === 'DÉFAITE' &&
       fin.btns.some(x => /^Repartir plus fort · jour 1$/.test(x)) &&
       fin.btns.includes('Retour sur l’île') &&
-      fin.btns.includes("Améliorer l'immeuble"),
+      fin.btns.includes("Arbre de l'immeuble"), // (lexique, V17.2)
     JSON.stringify(fin)
   );
   T('sous-titre : jeu, niveau, jour', /^Dernier Toit · Niveau 3 · tombé au jour 1$/.test(fin.sous), fin.sous);

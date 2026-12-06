@@ -65,7 +65,9 @@ const path = require('path');
   // « Rejouer » : une nouvelle partie garde les armes, toujours sans écran
   await p.evaluate(() => {
     __g().gameWeap('pistolet');
-    document.getElementById('eReplay').click();
+    // (qualité) depuis l'écran de fin commun (V16.8, Squelette), « Rejouer » de la page seule = begin(save.last || tHero) : le même chemin
+    const g = __g();
+    g.begin(g.save ? g.save.last : undefined);
   });
   await p.waitForTimeout(300);
   A = await etat(p);

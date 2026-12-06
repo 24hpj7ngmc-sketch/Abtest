@@ -186,7 +186,7 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
     'Le but : 10 jours, hélicoptère, plus de « sans fin » (V6.3)',
     textes[0].join(' ').includes('10 jours') && textes[0].join(' ').includes('hélicoptère') && !textes[0].join(' ').includes('sans fin')
   );
-  T('hors lobby : la ligne « Depuis le lobby »', textes[4].length === 2 && textes[4][1].startsWith('Depuis le lobby'));
+  T('hors de l’île : la ligne « Depuis l’île »', textes[4].length === 2 && /^Depuis l.île/.test(textes[4][1])); // (lexique, V17.2)
   const t0 = await p.evaluate(() => [__dt.S.t, running, G.time]);
   await p.waitForTimeout(600);
   const t1 = await p.evaluate(() => [__dt.S.t, running, G.time]);
@@ -280,8 +280,8 @@ const ONGLETS = ['Le but', 'Perdre', 'Commandes', 'Ce jeu', 'Ce que ça rapporte
   const L = await ouvre({ heros: 'eau', arme: 'pompe' });
   const gains = await L.p.evaluate(() => RULES_TOIT()[4][1].map(r => r[0]));
   T(
-    'depuis le lobby : Ton argent, Pour ton île, Plus dur mieux payé, Le butin, Ton village',
-    JSON.stringify(gains) === JSON.stringify(['Ton argent', 'Pour ton île', 'Plus dur, mieux payé', 'Le butin', 'Ton village']),
+    'depuis l’île : Tes pièces, Pour ton île, Plus dur mieux payé, Le butin, Ton village (lexique, V17.2)',
+    JSON.stringify(gains) === JSON.stringify(['Tes pièces', 'Pour ton île', 'Plus dur, mieux payé', 'Le butin', 'Ton village']),
     gains.join(' · ')
   );
   T('depuis le lobby : le Guide est sur le toit', await L.p.evaluate(() => __dt.S.mode === 'out' && G.guide.visible));

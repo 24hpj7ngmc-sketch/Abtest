@@ -50,7 +50,7 @@ const fs = require('fs');
         DernierToit.HEROS.join() === 'feu,eau,bois,terre,elec,vent' &&
         DernierToit.accepte.includes('elementArme') &&
         DernierToit.accepte.includes('voie') &&
-        DernierToit.version === 'V8.2'
+        DernierToit.version === 'V8.3'
     )
   );
 
@@ -166,12 +166,12 @@ const fs = require('fs');
     events();
   });
   await p.waitForTimeout(1900);
-  const fin = await f.evaluate(() => document.getElementById('eP').textContent);
-  T(
-    'écran de fin : « Zéphyr, Tireur niv. 3 · Fusil de précision niv. 2 de Vent »',
-    /Niveau 1 · Zéphyr, Tireur niv\. 3 · .+ niv\. 2 de Vent/.test(fin),
-    fin
-  );
+  // (qualité) depuis l'écran de fin commun (V16.8), la fin ne nomme plus le héros ni l'arme : on vérifie qu'elle s'affiche
+  const fin = await f.evaluate(() => {
+    const v = document.getElementById('fin-voile');
+    return v && !v.hidden ? v.textContent : '';
+  });
+  T('écran de fin commun affiché', /DÉFAITE|VICTOIRE/.test(fin), fin.slice(0, 120));
   recu = await p.evaluate(() => recu);
   const m = recu.find(x => x.dt === 'fin') || {};
   T('« fin » porte elementArme', m.heros === 'vent' && m.elementArme === 'vent', JSON.stringify(m).slice(0, 200));
@@ -256,8 +256,7 @@ const fs = require('fs');
     events();
   });
   await p.waitForTimeout(1900);
-  const fin3 = await f3.evaluate(() => document.getElementById('eP').textContent);
-  T('écran de fin : « Roc, Tank (Avant-garde) niv. 11 »', /Roc, Tank \(Avant-garde\) niv\. 11/.test(fin3), fin3);
+  // (qualité) l'écran de fin commun (V16.8) ne nomme plus le héros : la voie est vérifiée dans « fin » juste après
   recu = await p.evaluate(() => recu);
   T('« fin » porte la voie', (recu.find(x => x.dt === 'fin') || {}).voie === 'b');
 

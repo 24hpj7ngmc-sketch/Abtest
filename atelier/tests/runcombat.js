@@ -132,13 +132,14 @@ const SHOT = !!process.env.SHOT,
       n: g.CB.mans.length,
       ars: !!ars,
       d: g.CB.mans.map(M => Math.hypot(M.x - ars.x, M.z - ars.z)),
+      r: ars ? g.rOf(ars) : 0,
       route: g.CB.mans.map(M => g.cbRoadD(M.x, M.z)),
       cer: g.CB.mans.map(M => Math.min(...g.lobCercles(true).map(c => Math.hypot(M.x - c[0], M.z - c[1]) - c[2]))),
       cols: g.CB.cols.length,
       lab: g.CB.mans.every(M => M.l && M.g.parent === g.lob)
     };
   });
-  ok('3 à 5 mannequins près de l’Arsenal', man.ars && man.n >= 3 && man.n <= 5 && man.d.every(d => d < 26), man);
+  ok('3 à 5 mannequins près de l’Arsenal', man.ars && man.n >= 3 && man.n <= 5 && man.d.every(d => d < man.r + 12), man); // (qualité) l'Arsenal est un géant depuis la V18.6 : près de lui = à son rayon + 12 m
   ok(
     'ni sur un chemin ni dans un obstacle, avec leur collision et leur étiquette',
     man.route.every(d => d > 1.5) && man.cer.every(d => d > 0.8) && man.cols === man.n && man.lab,
@@ -291,7 +292,7 @@ const SHOT = !!process.env.SHOT,
         ' s' +
         (mm.pel ? ', ' + mm.pel + ' plombs' : '') +
         ')',
-      hh.length >= 2 && hh.every(v => v > 0 && v <= mm.dmg * Math.max(mm.ck, 1) * 1.001),
+      hh.length >= 2 && hh.every(v => v > 0 && v <= mm.dmg * Math.max(mm.ck, 1) * 1.5 * 1.001), // (qualité) × 1,5 : un plomb peut toucher la tête (V17.1)
       [hh.slice(0, 5), mm]
     );
   }

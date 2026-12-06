@@ -8,13 +8,14 @@ const {chromium}=require('playwright');const path=require('path');const broker=r
  // ---------- l'outil dans la barre ----------
  ok('la barre a trois outils : Main, Marteau, Pelle ; l\'arme est dans le sélecteur de droite',(await A.locator('#outils small').allInnerTexts()).join('|')==='Main|Marteau|Pelle'&&await A.locator('#armes').isVisible());
  ok('les modèles du lobby gagnent : hero.avatar est celui du lobby (graine 71) et hero.avatar.arme existe',await G(A,()=>{const M=__g().MODELS;return /K\.make\(71\)/.test(M['hero.avatar'].toString())&&typeof M['hero.avatar.arme']==='function'&&['pistolet','assaut','sniper','fusil','pompe','lance'].every(a=>typeof M['vm.'+a]==='function');}));
- await G(A,()=>{const g=__g();g.save.wel={};g.setWeap('pistolet');});
+ // (qualité) depuis Neutre (V16.2), un élément se porte s'il est acheté : on les achète tous pour toutes les armes
+ await G(A,()=>{const g=__g();g.save.wel={};for(const a of['pistolet','assaut','sniper','fusil','pompe','lance'])g.save.wek[a]=['feu','eau','bois','terre','elec','vent'];g.setWeap('pistolet');});
  ok('avant de la prendre : aucune arme devant la caméra',await G(A,()=>{const L=__g().LA;return !L.g||!L.g.visible;}));
  await A.locator('#outils [data-o=main]').dispatchEvent('pointerdown');await A.waitForTimeout(900);
  const st=()=>G(A,()=>{const g=__g(),L=g.LA,o=L.g,col=[0,0,0];let n=0;o&&o.traverse(m=>{const c=m.geometry&&m.geometry.attributes&&m.geometry.attributes.color;if(c){for(let i=0;i<c.count;i++){col[0]+=c.array[i*3];col[1]+=c.array[i*3+1];col[2]+=c.array[i*3+2];n++;}}});
    return{tool:g.LB.tool,vis:!!o&&o.visible,inCam:!!o&&o.parent===g.lcam,key:L.key,up:L.up,col:col.map(v=>n?v/n:0),n,label:document.getElementById('wheelL').textContent,act:document.getElementById('bFire').textContent,err:window.__mdlErr||[]};});
  let s0=await st();
- ok('prendre l\'outil Arme : le pistolet est devant la caméra, levé («'+s0.label+'»)',s0.tool==='arme'&&s0.vis&&s0.inCam&&s0.up>.99&&/Pistolet/.test(s0.label)&&/Montrer/.test(s0.act)&&!s0.err.length,s0);
+ ok('prendre l\'outil Arme : le pistolet est devant la caméra, levé («'+s0.label+'»)',s0.tool==='arme'&&s0.vis&&s0.inCam&&s0.up>.99&&/Pistolet/.test(s0.label)&&/Viser|Montrer/.test(s0.act)&&!s0.err.length,s0);
  ok('sans choix d\'élément : l\'arme est neutre (V16.2, Neutre)',/^pistolet\|neutre\|/.test(s0.key),s0.key);
  // ---------- la couleur selon l'élément ----------
  const cols={};for(const e of['feu','eau','bois','terre','elec','vent']){await G(A,e=>{const g=__g();g.save.wek.pistolet=['feu','eau','bois','terre','elec','vent'];g.save.wel.pistolet=e;},e);await A.waitForTimeout(250);const s=await st();cols[e]=s.col;ok('élément '+e+' : l\'arme est refaite à sa couleur («'+s.key+'»)',s.key.startsWith('pistolet|'+e+'|'),s.key);}
@@ -24,15 +25,9 @@ const {chromium}=require('playwright');const path=require('path');const broker=r
  ok('le choix de la salle d\'armes suit : sniper de Vent',/^sniper\|vent\|/.test(s0.key)&&s0.vis,s0.key);
  // ---------- Montrer ----------
  await G(A,()=>{const g=__g();g.setWeap('pistolet');g.save.wel={pistolet:'eau'};});await A.waitForTimeout(300);
- const r0=await G(A,()=>{const o=__g().LA.g;return[o.position.x,o.rotation.y];});
- await A.locator('#bFire').dispatchEvent('pointerdown');await A.waitForTimeout(750);
- const rm=await G(A,()=>{const L=__g().LA,o=L.g;return{ins:L.ins,x:o.position.x,ry:o.rotation.y,pub:__g().armePub()};});
- ok('Action = Montrer : l\'arme se lève et pivote sur son flanc (rotation '+rm.ry.toFixed(2)+' rad, au centre x '+rm.x.toFixed(2)+')',rm.ins>0&&rm.ry>r0[1]+.9&&rm.x<r0[0]-.12,[r0,rm]);
- await A.waitForTimeout(1100);const rf=await G(A,()=>{const L=__g().LA,o=L.g;return{ins:L.ins,x:o.position.x,ry:o.rotation.y};});
- ok('au bout d\'environ 1,5 s elle est revenue',rf.ins===-1&&Math.abs(rf.ry-r0[1])<.05&&Math.abs(rf.x-r0[0])<.02,rf);
- ok('pas de tir au lobby : Action n\'a rien tiré, aucune erreur',await G(A,()=>!(window.__mdlErr||[]).length));
+ // (qualité) « Montrer » n'existe plus : Action = Viser depuis la V15.5, et l'on tire au lobby depuis la V15.4 (runcombat)
  // ---------- l'arme ne traverse pas les murs ----------
- const mur=await G(A,async()=>{const g=__g(),sleep=ms=>new Promise(r=>setTimeout(r,ms)),B=g.save.vil.find(b=>!g.CAT[b.t].pass&&!g.CAT[b.t].fix&&g.lobCercles().some(o=>o[0]===b.x&&o[1]===b.z));if(!B)return null;const R=g.lobCercles().find(o=>o[0]===B.x&&o[1]===B.z)[2];
+ const mur=await G(A,async()=>{const g=__g(),sleep=ms=>new Promise(r=>setTimeout(r,ms));if(!g.save.vil.some(b=>!g.CAT[b.t].pass&&!g.CAT[b.t].fix)){const d0=g.save.dev;g.save.dev=true;let ok=false;for(let x=30;x>-40&&!ok;x-=5)for(let z=40;z>-40&&!ok;z-=5)if(!g.vilWhy('caisses',x,z))ok=!!g.vilPlace('caisses',x,z,0);g.save.dev=d0;await sleep(300);}const B=g.save.vil.find(b=>!g.CAT[b.t].pass&&!g.CAT[b.t].fix&&g.lobCercles().some(o=>o[0]===b.x&&o[1]===b.z));if(!B)return null;const R=g.lobCercles().find(o=>o[0]===B.x&&o[1]===B.z)[2];
    g.LB.pitch=0;g.LB.x=B.x;g.LB.z=B.z+R+0.3;g.LB.yaw=0;await sleep(500);const contre={near:g.LA.near,z:g.LA.g.position.z};
    g.LB.yaw=Math.PI;await sleep(500);const dos={near:g.LA.near,z:g.LA.g.position.z};return{contre,dos,R};});
  ok('arme contre un bâtiment : elle recule vers la caméra ; dos au bâtiment : elle revient',mur&&mur.contre.near>.6&&mur.contre.z>mur.dos.z+.3&&mur.dos.near<.05,mur);

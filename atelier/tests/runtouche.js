@@ -50,6 +50,16 @@ const SHOT = !!process.env.SHOT,
   const G = (f, a) => p.evaluate(f, a),
     W = ms => p.waitForTimeout(ms);
   await W(SHOT ? 3000 : 1500);
+  // (qualité) depuis la V18.1, une île neuve n'a pas d'Arsenal : on le pose à sa place du plan (les mannequins le suivent)
+  await G(() => {
+    const g = __g();
+    if (g.save.vil.some(B => B.t === 'armes')) return;
+    const d0 = g.save.dev;
+    g.save.dev = true;
+    g.vilPlace('armes', ...g.planPlace('armes'));
+    g.save.dev = d0;
+  });
+  await W(600);
   const shot = async n => {
     if (!SHOT) return;
     // (le X est déjà éteint quand la lecture est finie : on le rallume tel qu'il était, sans toucher aux compteurs du test)

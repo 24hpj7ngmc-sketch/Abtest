@@ -63,7 +63,7 @@ const path = require('path');
   await p.waitForTimeout(400);
   A = await p.evaluate(() => {
     const g = __g();
-    return { sub: document.getElementById('sub').hidden, tw: g.sim && g.sim.hero.wk, vis: document.getElementById('arsV').hidden };
+    return { sub: !document.getElementById('sub') /* (qualité) #sub n'existe plus (ATH commun) */, tw: g.sim && g.sim.hero.wk, vis: document.getElementById('arsV').hidden };
   });
   ok('la partie démarre avec le pistolet, sans barre de choix d’armes', A.vis && A.tw === 'pistolet' && A.sub, A);
   await p.close();

@@ -714,14 +714,15 @@ const { installeFiches } = require('./fichesshim.js');
     await q.close();
   }
   {
-    // un village de départ (évolution 1) : le Hall des éléments y est au niveau 1
+    // un village de départ (évolution 1) : depuis la V18.1, pas de Hall des éléments au départ
     const q = await page(null, { __nodemo: false });
     const v = await q.evaluate(() => {
       const g = __g(),
         E = g.save.vil.find(B => B.t === 'elem');
       return { posee: !!E, l: E && g.lvOf(E), evo: g.save.evo };
     });
-    ok('village de départ neuf : le Hall des éléments au niveau 1 (évolution 1)', v.posee && v.l === 1 && v.evo === 1, v);
+    // (qualité) depuis la V18.1, l'île neuve n'a que le Hall, la Mairie, le Sanctuaire, l'Atelier et une Carrière : le Hall des éléments se bâtit à l'Atelier
+    ok('village de départ neuf (V18.1) : évolution 1, pas encore de Hall des éléments', !v.posee && v.evo === 1, v);
     await q.close();
   }
 

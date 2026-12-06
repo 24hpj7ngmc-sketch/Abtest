@@ -613,7 +613,6 @@ const SHOT = !!process.env.SHOT;
     g.ldevDraw();
     const bs = [...document.querySelectorAll('#lDevP .dv')].map(b => b.dataset.a);
     const clic = a => document.querySelector('#lDevP .dv[data-a="' + a + '"]').click();
-    s.vil.find(B => B.t === 'maison').x += 0; // la Maison revient sur le plan avec le village d'exemple
     clic('demoniv');
     const niv = {
       evo: s.evo,

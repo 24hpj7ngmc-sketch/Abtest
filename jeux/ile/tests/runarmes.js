@@ -41,7 +41,7 @@ const {chromium}=require('playwright');const path=require('path');
  ok('l\'étal du marchand d\'armes est à 12 m du cœur ; tout près, le bouton « Armes » apparaît',Math.abs(A-12)<.1&&await p.locator('#bArmes').isVisible());
  await G(()=>{window.__noCiel=false;});await p.waitForTimeout(200);
  await down('#bArmes');await p.waitForTimeout(150);
- A=await G(()=>({v:!document.getElementById('armV').hidden,tabs:document.querySelectorAll('#armTabs .tchip').length,cards:document.querySelectorAll('#armB .au').length,ov:__g().sim&&document.getElementById('act').hidden}));
+ A=await G(()=>({v:!document.getElementById('armV').hidden,tabs:document.querySelectorAll('#armTabs .tchip').length,cards:document.querySelectorAll('#armB .au').length}));
  ok('le marchand d\'armes s\'ouvre : un onglet par arme choisie ('+A.tabs+'), '+A.cards+' améliorations',A.v&&A.tabs===3&&A.cards>=3);
  await G(()=>{__g().sim.gold=400;});await p.waitForTimeout(100);
  const w0=await G(()=>__g().getWeap());
