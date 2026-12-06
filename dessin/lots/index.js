@@ -26415,7 +26415,7 @@ try{(()=>{
   ];
   const POUCE = {
     pts: [
-      [585, 1330],
+      [665, 1420],
       [478, 1120],
       [318, 952],
     ],
@@ -26502,19 +26502,6 @@ try{(()=>{
         b = K.make(graine + 30 + s),
         nom = nm + ".p." + s;
       segment(b, a, c, POUCE.l * K_PX, s === 1, s === 0);
-      if (s === 0) {
-        const E = P(592, 1150),
-          W = [c, E, a].map((q) => [q[0], q[1]]);
-        b.group({ p: [0, 0, EP * 0.38] }, (g) =>
-          g.add(K.prism(sd > 0 ? W : W.slice().reverse(), EP * 0.76), {
-            r: [-Math.PI / 2, 0, 0],
-            c: PEAU,
-            ch: "s",
-            flat: false,
-            jit: 0,
-          }),
-        );
-      }
       parts.push({
         name: nom,
         b,

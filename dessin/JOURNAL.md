@@ -3,6 +3,10 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-06 — « Main en 3D » : le pouce accroché à la paume
+- **Pour le dessinateur** : la racine du pouce flottait à côté de la paume (son articulation était pile sur le bord, et le pouce pivote autour). Elle est maintenant dans la paume : le pouce en sort et y reste accroché quand il plie (il se replie sur la paume en poing). La palmure plate, qui flottait avec lui, est enlevée.
+- Fichier : `modeles/lobby/main-3d.js` (même clé `main.3d`). 6 072 triangles.
+
 ## 2026-12-06 — « Main en 3D » : la paume sans bourrelet
 - **Pour le dessinateur** : le bourrelet sur les bords de la paume (les bords arrondis du lissage) est enlevé : la paume est une plaque aux bords nets, comme sur ton dessin. La boule à la racine du pouce est remplacée par une palmure (une peau plate entre le pouce et le côté de la paume, d'après la photo de ta main). Les deux mains sont plus écartées : leurs pouces ne se croisent plus. Côté pouce, la paume s'arrête au ras de l'index (plus de coin entre l'index et le pouce) ; côté petit doigt, elle va jusqu'à lui, pour qu'il reste attaché à la main. Les doigts restent lisses et plient toujours.
 - Fichier : `modeles/lobby/main-3d.js` (même clé `main.3d`). 6 088 triangles.
