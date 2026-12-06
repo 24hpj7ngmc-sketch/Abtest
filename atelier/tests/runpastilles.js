@@ -69,22 +69,30 @@ const path = require('path');
       await W(150);
       return true;
     },
-    // se poser à 12 m d'un bâtiment, face à lui, le sol sous les pieds ; tenu à chaque image
+    // se poser à 45 m de l'étiquette d'un bâtiment (côté centre de l'île), face à elle, le sol sous les pieds ; tenu à chaque image
+    // (qualité) les bâtiments sont des géants (étiquette à 30 m de haut et plus) : avant, on se posait à 13 m du centre ; on calcule la place de l'étiquette comme le fait pastPlace
     devant = t =>
       G(t => {
         const g = __g(),
           B = g.save.vil.find(B => B.t === t),
-          d = Math.hypot(B.x, B.z) || 1,
-          x = B.x - (B.x / d) * 13,
-          z = B.z - (B.z / d) * 13;
+          v = g.vilV.get(B.id),
+          lab = v.userData.lab,
+          c = Math.cos(v.rotation.y),
+          sn = Math.sin(v.rotation.y),
+          wx = v.position.x + lab.position.x * c + lab.position.z * sn,
+          wz = v.position.z - lab.position.x * sn + lab.position.z * c,
+          haut = v.position.y + lab.position.y + lab.scale.y * (1 - lab.center.y),
+          d = Math.hypot(wx, wz) || 1,
+          x = wx - (wx / d) * 45,
+          z = wz - (wz / d) * 45;
         clearInterval(window.__hold);
         const f = () => {
           g.LB.x = x;
           g.LB.z = z;
           g.LB.y = g.hAt(x, z);
           g.LB.vy = 0;
-          g.LB.yaw = Math.atan2(x - B.x, z - B.z);
-          g.LB.pitch = 0.3;
+          g.LB.yaw = Math.atan2(x - wx, z - wz);
+          g.LB.pitch = Math.max(0, Math.min(1.2, Math.atan2(haut - (g.LB.y + 1.7), 45))); // l'étiquette au milieu de l'écran
         };
         f();
         window.__hold = setInterval(f, 8);

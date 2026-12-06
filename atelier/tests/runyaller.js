@@ -93,6 +93,27 @@ const path = require('path');
         },
         [x, z]
       ),
+    // (qualité) un point de départ libre (sol sec, hors des bâtiments) à au moins dmin mètres de la porte du bâtiment t, avec un chemin possible : les géants d'aujourd'hui font que (0, 40) est tout près de leur porte
+    depart = (t, dmin) =>
+      G(
+        q => {
+          const g = __g(),
+            T = g.yaCible({ t: q[0] }),
+            R = g.getRI() - 14,
+            C = [];
+          for (let x = -R; x <= R; x += 8)
+            for (let z = -R; z <= R; z += 8) {
+              if (Math.hypot(x, z) > R || g.hAt(x, z) < 0.3) continue;
+              if (g.save.vil.some(B => !g.CAT[B.t].pass && Math.hypot(x - B.x, z - B.z) < g.rOf(B) + 4)) continue;
+              const d = Math.hypot(x - T.but[0], z - T.but[1]);
+              if (d >= q[1]) C.push([d, x, z]);
+            }
+          C.sort((a, b) => a[0] - b[0]);
+          for (const c of C.slice(0, 60)) if (g.yaTrace(c[1], c[2], T.but[0], T.but[1])) return [c[1], c[2]];
+          return null;
+        },
+        [t, dmin]
+      ),
     // le chemin en cours : aucun point dans le rayon d'un bâtiment, ni dans l'eau, ni hors de l'île
     valide = () =>
       G(() => {
@@ -106,7 +127,15 @@ const path = require('path');
           if (Math.hypot(x - Y.but[0], z - Y.but[1]) < 3.5) continue;
           for (const B of g.save.vil) {
             if (g.CAT[B.t].pass) continue;
-            if (Math.hypot(x - B.x, z - B.z) < g.rOf(B)) bad.push(['bat', B.t, i]);
+            // (qualité) un géant où l'on entre : ses murs (cols) comptent, pas tout son disque (sa porte est dedans)
+            const v = g.vilV.get(B.id),
+              cols = g.CAT[B.t].fix && v && v.userData.cols;
+            if (cols) {
+              // (qualité) un cercle à 5 valeurs a une hauteur [y0, y1] : il ne bloque qu'un corps de 1,8 m qui le croise (comme dans lobby/boucle.js)
+              const y = g.hAt(x, z);
+              if (cols.some(o => Math.hypot(x - o[0], z - o[1]) < o[2] && (o.length < 5 || (y < o[4] && y + 1.8 > o[3]))))
+                bad.push(['mur', B.t, i]);
+            } else if (Math.hypot(x - B.x, z - B.z) < g.rOf(B)) bad.push(['bat', B.t, i]);
           }
           if (g.hAt(x, z) < -0.7) bad.push(['eau', i]);
           if (Math.hypot(x, z) > g.getRI() - 1.6) bad.push(['bord', i]);
@@ -117,6 +146,8 @@ const path = require('path');
   await G(() => {
     const g = __g();
     g.vilDemo();
+    // (qualité) les Carrières vides : leur annonce « à récupérer » ne se mêle pas à celles du guidage
+    g.save.carr = Object.fromEntries(g.carrBats().map(B => [g.carrCle(B), Date.now()]));
     const d0 = g.save.dev;
     g.save.dev = true;
     for (const [t, i] of [
@@ -135,10 +166,10 @@ const path = require('path');
     g.save.q = [];
     if (g.sanctDate) g.save.coffre = { j: 1, d: g.sanctDate(), p: 1 }; // (fusion) le coffre du jour du Sanctuaire est déjà pris : pas d'annonce « Coffre du jour prêt »
     for (const v of document.querySelectorAll('.veil')) v.hidden = true;
-    g.LB.x = 0;
-    g.LB.z = 40;
-    g.LB.y = g.hAt(0, 40);
   });
+  // (qualité) le joueur part d'un point libre à ≥ 70 m de la porte de l'Arsenal (le point d'avant, (0, 40), est tout près de sa porte)
+  const S0 = await depart('armes', 70);
+  await poser(S0[0], S0[1]);
   await W(400);
   ok('réglage par défaut : oui ; rien en cours', (await G(() => __g().yaOn())) && !(await etat()).on);
   // ---- la grande carte : toucher un bâtiment → la bulle « Arsenal · niv. 2 · 85 m · Y ALLER › »
@@ -180,7 +211,28 @@ const path = require('path');
     bu
   );
   // toucher ailleurs la ferme
-  await p.touchscreen.tap(q.x + 0, q.y + 120 > 380 ? q.y - 120 : q.y + 120);
+  // (qualité) un endroit de la carte sans bâtiment ni portail (ni la bulle), cherché sur la carte d'aujourd'hui
+  const vide = await G(() => {
+    const g = __g(),
+      r = document.getElementById('mapC').getBoundingClientRect(),
+      k = 104 / g.lobView(),
+      bu = document.getElementById('yaBulle').getBoundingClientRect(),
+      m = 24 / k; // la zone de touche d'un bâtiment (16 px de carte) plus une marge
+    for (let R = g.getRI() * 0.5; R < g.getRI() - 20; R += 5)
+      for (let a = 0; a < 6.28; a += 0.2) {
+        const x = Math.cos(a) * R,
+          z = Math.sin(a) * R;
+        if (g.save.vil.some(B => g.CAT[B.t].act && Math.hypot(B.x - x, B.z - z) < m)) continue;
+        if (g.LGAMES.some(G => Math.hypot(G.x - x, G.z - z) < m)) continue;
+        const sx = r.left + ((104 + x * k) / 208) * r.width,
+          sy = r.top + ((104 + z * k) / 208) * r.height;
+        if (sx > bu.left - 10 && sx < bu.right + 10 && sy > bu.top - 10 && sy < bu.bottom + 10) continue;
+        if (sx < r.left + 8 || sx > r.right - 8 || sy < r.top + 8 || sy > r.bottom - 8) continue;
+        return { x: sx, y: sy, wx: x, wz: z };
+      }
+    return null;
+  });
+  await p.touchscreen.tap(vide.x, vide.y);
   await W(250);
   ok('toucher ailleurs (la ferme) ferme la bulle', await G(() => document.getElementById('yaBulle').hidden));
   await p.touchscreen.tap(q.x, q.y);
@@ -192,14 +244,15 @@ const path = require('path');
   await p.touchscreen.tap(bt.x, bt.y);
   await W(600);
   let e = await etat();
-  const lis = await annonces();
+  // (qualité) d'autres annonces peuvent être là (une récolte de la Carrière) : on garde celle du guidage
+  const lis = (await annonces()).filter(l => /En route/.test(l.t));
   ok(
     'Y ALLER › : la carte se ferme, le guidage part vers l’Arsenal (mode manuel, pas de téléportation)',
     e.on && e.mode === 'manuel' && (await G(() => document.getElementById('mapV').hidden)) && e.art === 'l’Arsenal',
     e
   );
   const lb0 = await G(() => [__g().LB.x, __g().LB.z]);
-  ok('on n’est pas téléporté : le joueur est resté où il était', lb0[0] === 0 && lb0[1] === 40, lb0);
+  ok('on n’est pas téléporté : le joueur est resté où il était', lb0[0] === S0[0] && lb0[1] === S0[1], [lb0, S0]);
   ok(
     'l’annonce « En route vers l’Arsenal · N m » avec ✕',
     lis.length === 1 && /^➜En route vers l’Arsenal · \d+ m✕$/.test(lis[0].t) && lis[0].act === '✕',
@@ -208,8 +261,8 @@ const path = require('path');
   const d0 = +lis[0].t.match(/· (\d+) m/)[1];
   ok(
     'la distance de l’annonce est celle du chemin (≈ ' + Math.round(e.L) + ' m)',
-    Math.abs(d0 - e.L) < 6 && d0 >= Math.round(Math.hypot(30 - 8.7 - 0, 0 - 40)) - 2,
-    [d0, e.L]
+    Math.abs(d0 - e.L) < 6 && d0 >= Math.round(Math.hypot(e.but[0] - S0[0], e.but[1] - S0[1])) - 2 && d0 >= 60,
+    [d0, e.L, S0]
   );
   // ---- le chemin : évite les bâtiments, l'eau
   let v = await valide();
@@ -221,10 +274,16 @@ const path = require('path');
   const but = await G(() => {
     const g = __g(),
       B = g.save.vil.find(B => B.t === 'armes'),
-      u = g.YA.but;
-    return { d: Math.hypot(u[0] - B.x, u[1] - B.z), r: g.rOf(B) };
+      u = g.YA.but,
+      pt = g.vilV.get(B.id).userData.porte,
+      P = g.vilMonde(B, pt[0], pt[1]); // (qualité) la vraie porte du géant (repère local → monde), plus « le rayon »
+    return { d: Math.hypot(u[0] - P[0], u[1] - P[1]), dc: Math.hypot(u[0] - B.x, u[1] - B.z), r: g.rOf(B) };
   });
-  ok('le but est la porte du bâtiment (à son pied, pas au milieu)', but.d > but.r - 3 && but.d < but.r + 3, but);
+  ok(
+    'le but est la porte du bâtiment (à son pied, pas au milieu)',
+    but.d < 1.5 && but.dc > 3,
+    but
+  );
   // la traînée et les points : un seul maillage, un lot, jamais recréés
   const vis = await G(() => {
     const g = __g(),
@@ -274,8 +333,13 @@ const path = require('path');
   ok('le point doré est sur la mini-carte (le rond doré autour du but)', dore(px), px);
   await tape('#mini');
   await W(400);
+  // (qualité) sur la grande carte, la pastille ✓ de l'Arsenal (à 12 m de sa porte, 9 px) recouvre le point ; on vérifie le point doré sur un lieu sans bâtiment, puis on reprend le chemin de l'Arsenal
+  await G(v => __g().yAller({ x: v[0], z: v[1], nom: 'le point' }), [vide.wx, vide.wz]);
+  await tape('#mini'); // yAller ferme la carte : on la rouvre
+  await W(400);
   px = await pix('mapC', true);
-  ok('… et sur la grande carte (le rond doré autour du but)', dore(px), px);
+  ok('… et sur la grande carte (le rond doré autour du but, ici un point sans bâtiment)', dore(px), px);
+  await G(() => __g().yAller({ t: 'armes' }));
   await G(() => {
     document.getElementById('mapV').hidden = true;
   });
@@ -299,17 +363,16 @@ const path = require('path');
   });
   const libre = await G(A => {
     const g = __g();
-    for (const o of [
-      [-14, 3],
-      [14, -3],
-      [3, 14],
-      [-3, -14],
-      [-20, 10],
-      [20, -10]
-    ]) {
+    const offs = [];
+    for (const r of [12, 16, 22]) for (let a = 0; a < 6.28; a += 0.4) offs.push([Math.cos(a) * r, Math.sin(a) * r]);
+    for (const o of offs) {
       const x = A[0] + o[0],
         z = A[1] + o[1];
+      // (qualité) assez loin de tout le chemin (sinon on reste « sur le chemin » et rien n'est recalculé)
+      let dm = 1e9;
+      for (let i = 0; i < g.YA.n; i++) dm = Math.min(dm, Math.hypot(x - g.YA.pts[i * 2], z - g.YA.pts[i * 2 + 1]));
       if (
+        dm > 8 &&
         Math.hypot(x, z) < g.getRI() - 6 &&
         !g.save.vil.some(B => !g.CAT[B.t].pass && Math.hypot(x - B.x, z - B.z) < g.rOf(B) + 2)
       )
@@ -346,7 +409,7 @@ const path = require('path');
     cr2 - cr
   );
   // ---- arrivée → fin
-  await poser(0, 40);
+  await poser(S0[0], S0[1]);
   await W(500);
   await G(() => __g().yAller({ t: 'armes' }));
   await W(300);
@@ -368,7 +431,7 @@ const path = require('path');
   await W(2600);
   ok('… et disparaît toute seule', (await annonces()).length === 0);
   // ---- ✕
-  await poser(0, 40);
+  await poser(S0[0], S0[1]);
   await G(() => __g().yAller({ t: 'marchand' }));
   await W(400);
   ok('un nouveau guidage (le Marchand)', (await etat()).on && /Marchand/.test((await annonces())[0].t));
@@ -397,9 +460,9 @@ const path = require('path');
   // ---- cibles : un point, introuvable
   ok(
     'cible { x, z, nom } : un point ; une cible introuvable rend false',
-    (await G(() => {
+    (await G(v => {
       const g = __g();
-      const a = g.yAller({ x: -40, z: 30, nom: 'le point' });
+      const a = g.yAller({ x: v[0], z: v[1], nom: 'le point' });
       const nom = g.YA.art;
       g.yAllerStop();
       return (
@@ -409,29 +472,53 @@ const path = require('path');
         g.yAller({}) === false &&
         g.yAller(null) === false
       );
-    })) === true
+    }, [vide.wx, vide.wz])) === true
   );
   // ---- l'eau : un étang creusé en travers de la route
-  await G(() => {
+  // (qualité) le Hall est devenu un géant entouré de décors : on creuse l'étang sur une route de 45 m entre deux points libres de l'île (on cherche une route droite sèche, hors de tout bâtiment, où le sol se creuse)
+  const route = await G(() => {
     const g = __g();
-    for (let j = 0; j < 121; j++)
-      for (let i = 0; i < 121; i++) if (Math.hypot(i * 4 - 240, j * 4 - 240 - 24) < 13) g.TH[i + j * 121] = -3;
-    g.terrDraw();
+    for (let qx = -120; qx <= 120; qx += 12)
+      for (let qz = -120; qz <= 120; qz += 12)
+        for (let a = 0; a < 6.28; a += 0.8) {
+          const u = [Math.cos(a), Math.sin(a)],
+            S = [qx, qz],
+            D = [qx + u[0] * 45, qz + u[1] * 45],
+            C = [qx + u[0] * 22.5, qz + u[1] * 22.5];
+          if (Math.hypot(D[0], D[1]) > g.getRI() - 16) continue;
+          let libre = true;
+          for (let t = -8; t <= 53 && libre; t += 3) {
+            const x = qx + u[0] * t,
+              z = qz + u[1] * t;
+            if (g.hAt(x, z) < 0.3 || g.save.vil.some(B => !g.CAT[B.t].pass && Math.hypot(x - B.x, z - B.z) < g.rOf(B) + 8))
+              libre = false;
+          }
+          if (!libre) continue;
+          // (qualité) la grille du relief : 161 × 161 points de 4 m, de -320 à 320 (avant : 121 × 121, de -240 à 240)
+          for (let j = 0; j < 161; j++)
+            for (let i = 0; i < 161; i++) if (Math.hypot(i * 4 - 320 - C[0], j * 4 - 320 - C[1]) < 16) g.TH[i + j * 161] = -4;
+          g.terrDraw();
+          // le creux doit barrer la route : sous l'eau (-0,7 m) au centre et à 6 m de chaque côté de la route
+          if ([[0, 0], [-u[1] * 6, u[0] * 6], [u[1] * 6, -u[0] * 6]].every(o => g.hAt(C[0] + o[0], C[1] + o[1]) < -0.75)) return { S, C, D };
+          g.TH.fill(0); // le sol est verrouillé ici : on essaie ailleurs
+          g.terrDraw();
+        }
+    return null;
   });
-  await poser(0, 60);
-  const eau = await G(() => {
+  await poser(route.S[0], route.S[1]);
+  const eau = await G(r => {
     const g = __g();
-    const a = g.yAller({ t: 'hall' });
-    return { a, creux: g.hAt(0, 24), L: g.YA.L };
-  });
+    const a = g.yAller({ x: r.D[0], z: r.D[1], nom: 'l’autre rive' });
+    return { a, creux: g.hAt(r.C[0], r.C[1]), L: g.YA.L };
+  }, route);
   v = await valide();
   ok(
-    'un étang entre le joueur et le Hall : le chemin le contourne (sol à ' +
+    'un étang entre le joueur et le but : le chemin le contourne (sol à ' +
       eau.creux.toFixed(1) +
       ' m, ' +
       Math.round(eau.L) +
-      ' m au lieu de 70)',
-    eau.a && eau.creux < -0.75 && eau.L > 74 && v.nb === 0,
+      ' m au lieu de 45)',
+    eau.a && eau.creux < -0.75 && eau.L > 45 + 4 && v.nb === 0,
     [eau, v]
   );
   await G(() => __g().yAllerStop());
@@ -442,7 +529,7 @@ const path = require('path');
     g.terrDraw();
   });
   // ---- une annonce de pastille : « Y aller › »
-  await poser(0, 40);
+  await poser(S0[0], S0[1]);
   await G(() => {
     const g = __g();
     g.pastMaj();
@@ -508,9 +595,10 @@ const path = require('path');
   // ---- une ligne de panneau qui parle d'un autre endroit : « Fais d'abord évoluer le Hall » → « Y aller › »
   await G(() => {
     const g = __g();
-    g.save.vil.find(B => B.t === 'maison').l = 1;
+    // (qualité) la Maison (palais) ne s'améliore plus seule : on prend l'Arsenal, qui attend le Hall
+    g.save.vil.find(B => B.t === 'armes').l = 1;
     g.save.vil.find(B => B.t === 'hall').l = 1;
-    g.batOuvrir('maison', 'amel');
+    g.batOuvrir('armes', 'amel');
   });
   await W(700);
   const cond = await G(() => {
@@ -518,7 +606,7 @@ const path = require('path');
     return e ? { t: e.textContent, b: !!e.querySelector('.ya-btn') } : null;
   });
   ok(
-    'Améliorer la Maison, le Hall d’abord : la condition porte « Y aller › »',
+    'Améliorer l’Arsenal, le Hall d’abord : la condition porte « Y aller › »',
     !!cond && cond.b && /Hall des héros/.test(cond.t),
     cond
   );
@@ -660,7 +748,7 @@ const path = require('path');
     __g().persist();
   });
   // ---- les enfants du lobby ne sont pas recréés à chaque calcul
-  await poser(0, 40);
+  await poser(S0[0], S0[1]);
   await G(() => {
     const g = __g();
     g.yAller({ t: 'elem' });

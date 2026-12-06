@@ -292,7 +292,10 @@ function yaTrace(ax, az, bx, bz) {
           );
         }
         N.push(W[W.length - 1]);
-        if (N.slice(1, -1).every(p => yaLibre(G, p[0], p[1]))) W = N;
+        // (qualité) les segments aussi, pas seulement les points : l'arrondi coupait les coins à travers les piliers et les murs des géants
+        let segOk = true;
+        for (let k = 1; segOk && k + 2 < N.length; k++) segOk = yaVue(G, N[k][0], N[k][1], N[k + 1][0], N[k + 1][1]);
+        if (segOk && N.slice(1, -1).every(p => yaLibre(G, p[0], p[1]))) W = N;
         else break;
       }
       // un point tous les `pas` mètres
