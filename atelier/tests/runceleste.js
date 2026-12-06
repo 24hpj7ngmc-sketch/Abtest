@@ -13,7 +13,7 @@ const broker = require('./mqbroker.js');
 (async () => {
   const PORT = 19300 + Math.floor(Math.random() * 200),
     MQ = 18700 + Math.floor(Math.random() * 100),
-    srv = faux(PORT),
+    srv = faux(PORT, process.env.REGLES ? { regles: require('../docs/firebase-regles.json') } : undefined), // REGLES=1 : avec les règles du serveur à coller dans Firebase
     B = await broker.start(MQ),
     b = await chromium.launch(),
     errs = [];
@@ -640,29 +640,27 @@ const broker = require('./mqbroker.js');
   // b) l'île d'un pote, d'avant : Bob y est membre, avec sa Maison niveau 3
   const vieux = 'VIEUXCREW2',
     ub = (await st(Bp)).uid;
-  await G(
-    Bp,
-    ([c, ub]) =>
-      __g().NUAGE.ecrire('iles/' + c, {
-        nom: 'Île de Zoé',
-        chef: 'uZoe',
-        cree: 1,
-        v: 1,
-        membres: { uZoe: { nom: 'Zoe', role: 'chef', depuis: 1 }, [ub]: { nom: 'Bob', role: 'membre', depuis: 2 } },
-        ile: {
-          e: 2,
-          v: [
-            ['hall', 0, 0, 0, 2, ''],
-            ['fontaine', 30, 30, 0, 1, '']
-          ],
-          t: ''
-        },
-        maisons: { [ub]: { x: 40, z: 40, r: 0, l: 3 } },
-        dons: { uZoe: 900, [ub]: 100 },
-        depenses: { a: { qui: 'uZoe', m: 250, quoi: 'hall 2', t: 1 } }
-      }),
-    [vieux, ub]
-  );
+  const vieuxIle = {
+    nom: 'Île de Zoé',
+    chef: 'uZoe',
+    cree: 1,
+    v: 1,
+    membres: { uZoe: { nom: 'Zoe', role: 'chef', depuis: 1 }, [ub]: { nom: 'Bob', role: 'membre', depuis: 2 } },
+    ile: {
+      e: 2,
+      v: [
+        ['hall', 0, 0, 0, 2, ''],
+        ['fontaine', 30, 30, 0, 1, '']
+      ],
+      t: ''
+    },
+    maisons: { [ub]: { x: 40, z: 40, r: 0, l: 3 } },
+    dons: { uZoe: 900, [ub]: 100 },
+    depenses: { a: { qui: 'uZoe', m: 250, quoi: 'hall 2', t: 1 } }
+  };
+  // (REGLES=1) l'île d'un autre chef ne s'écrit pas depuis le téléphone de Bob : posée directement sur le faux serveur
+  if (process.env.REGLES) srv.etat.d.iles[vieux] = vieuxIle;
+  else await G(Bp, ([c, o]) => __g().NUAGE.ecrire('iles/' + c, o), [vieux, vieuxIle]);
   await G(
     Bp,
     c => {

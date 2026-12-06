@@ -1,0 +1,88 @@
+{
+  "rules": {
+    "iles": {
+      "$ile": {
+        ".read": "auth != null && (!data.exists() || data.child('chef').val() === auth.uid || data.child('membres').hasChild(auth.uid) || data.child('ouverte').val() === true)",
+        ".write": "auth != null && ((data.exists() && data.child('chef').val() === auth.uid) || (!data.exists() && newData.child('chef').val() === auth.uid))",
+        "nom": { ".read": "auth != null" },
+        "chef": { ".read": "auth != null" },
+        "celeste": { ".read": "auth != null" },
+        "ouverte": { ".read": "auth != null" },
+        "membres": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (data.exists() || ((root.child('iles/' + $ile + '/celeste').val() === 1 || !root.child('iles/' + $ile + '/celeste').exists()) && root.child('iles/' + $ile + '/membres').numChildren() < 6))",
+            "role": {
+              ".validate": "newData.val() === data.val() || newData.parent().parent().parent().child('chef').val() === auth.uid || (!data.exists() && newData.val() === 'membre')"
+            }
+          }
+        },
+        "ile": {
+          ".write": "auth != null && root.child('iles/' + $ile + '/membres/' + auth.uid + '/role').val() === 'adjoint'"
+        },
+        "ici": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('iles/' + $ile + '/membres').hasChild(auth.uid) || root.child('iles/' + $ile + '/ouverte').val() === true)"
+          }
+        },
+        "journal": {
+          "$id": {
+            ".write": "auth != null && !data.exists() && newData.child('qui').val() === auth.uid && (root.child('iles/' + $ile + '/membres').hasChild(auth.uid) || root.child('iles/' + $ile + '/ouverte').val() === true)"
+          }
+        },
+        "bebes": {
+          "$n": {
+            ".write": "auth != null && (root.child('iles/' + $ile + '/membres').hasChild(auth.uid) || root.child('iles/' + $ile + '/ouverte').val() === true)"
+          }
+        },
+        "dons": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('iles/' + $ile + '/membres').hasChild(auth.uid)",
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "dmat": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('iles/' + $ile + '/membres').hasChild(auth.uid)"
+          }
+        },
+        "depenses": {
+          "$id": {
+            ".write": "auth != null && !data.exists() && root.child('iles/' + $ile + '/membres').hasChild(auth.uid)"
+          }
+        },
+        "acc": {
+          "$k": { ".write": "auth != null && root.child('iles/' + $ile + '/membres').hasChild(auth.uid)" }
+        },
+        "carr": {
+          "$k": { ".write": "auth != null && root.child('iles/' + $ile + '/membres').hasChild(auth.uid)" }
+        },
+        "metiers": {
+          ".write": "auth != null && root.child('iles/' + $ile + '/membres').hasChild(auth.uid)"
+        },
+        "maisons": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('iles/' + $ile + '/membres').hasChild(auth.uid))"
+          }
+        },
+        "apparts": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('iles/' + $ile + '/membres').hasChild(auth.uid))"
+          }
+        },
+        "rendu": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && !newData.exists()"
+          }
+        }
+      }
+    },
+    "joueurs": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}

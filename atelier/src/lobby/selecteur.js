@@ -106,7 +106,7 @@ function selLire() {
   for (const it of selListe()) {
     if (!it.c || SEL.lit[it.k]) continue;
     SEL.lit[it.k] = true;
-    nu.lire('iles/' + it.c)
+    crewLire(it.c) // (règles du serveur) une île fermée dont on n'est pas membre : sa partie publique seulement
       .then(v => selRecu(it, v, true))
       .catch(() => {})
       .then(() => {
@@ -145,7 +145,8 @@ function selRecu(it, v, frais) {
       }
     }
   } else if (v && typeof v === 'object') {
-    SEL.v[it.k] = v;
+    // (règles) une partie publique (île fermée aux invités) complète ce qu'on savait déjà de l'île (évolution, petite vue) ; qui est dessus : on ne le sait plus
+    SEL.v[it.k] = v.pub && SEL.v[it.k] ? Object.assign({}, SEL.v[it.k], v, { ici: null }) : v;
     if (it.sorte === 'invite' && v.nom) {
       const c = crewInvites().find(o => o.c === it.c);
       if (c) c.n = String(v.nom).slice(0, 30);

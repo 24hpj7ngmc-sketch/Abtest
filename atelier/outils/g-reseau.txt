@@ -35,3 +35,5 @@ lobSelecteur
 mqJoin
 crewCalc
 crewHomeListen
+crewPublic
+crewLire

@@ -8,7 +8,7 @@ const path = require('path');
 const faux = require('./fauxnuage.js');
 (async () => {
   const PORT = 19700 + Math.floor(Math.random() * 200),
-    srv = faux(PORT),
+    srv = faux(PORT, process.env.REGLES ? { regles: require('../docs/firebase-regles.json') } : undefined), // REGLES=1 : avec les règles du serveur à coller dans Firebase
     b = await chromium.launch(),
     errs = [],
     reseau = [];

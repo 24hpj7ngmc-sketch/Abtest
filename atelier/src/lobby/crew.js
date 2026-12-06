@@ -523,8 +523,7 @@ function crewRecu(code, v) {
     // la copie du téléphone peut dater d'avant mon arrivée : on vérifie auprès du serveur avant de me mettre dehors
     if (CR.verif !== code) {
       CR.verif = code;
-      NU()
-        .lire('iles/' + code)
+      crewLire(code)
         .then(w => {
           CR.verif = '';
           if (code !== CREW.code) return;
@@ -861,7 +860,11 @@ function crewAller(code, inv) {
   CR.to = setTimeout(() => {
     if (!CREW.on && CREW.code === code) crewRetour("Pas de réseau : l'île n'a pas pu être chargée", true);
   }, 9000);
-  CR.stop = nu.ecouter('iles/' + code, v => crewRecu(code, v));
+  CR.stop = nu.ecouter(
+    'iles/' + code,
+    v => crewRecu(code, v),
+    () => crewRefus(code) // (règles du serveur) l'île ne se lit plus : fermée aux invités, plus membre…
+  );
   $('crewV').hidden = true;
 }
 function crewArret() {
@@ -990,6 +993,73 @@ function crewCodeLu(raw) {
     .replace(/[^A-Z0-9]/g, '');
   return code.length === 10 && [...code].every(c => CREWAL.includes(c)) ? code : '';
 }
+// (crew céleste, règles du serveur) ce que tout connecté peut lire d'une île, même fermée : son nom, son chef, crew céleste ou non, ouverte ou non, ses membres ;
+// et ma part rendue (rendu/<moi>). null : pas d'île à ce code. docs/firebase-regles.json : l'île entière ne se lit que par son chef, ses membres, ou tous si elle est ouverte.
+async function crewPublic(code) {
+  const nu = NU(),
+    uid = crewUid(),
+    b = 'iles/' + code + '/';
+  const [nom, chef, celeste, ouverte, membres, r] = await Promise.all([
+    nu.lire(b + 'nom'),
+    nu.lire(b + 'chef'),
+    nu.lire(b + 'celeste'),
+    nu.lire(b + 'ouverte'),
+    nu.lire(b + 'membres'),
+    uid ? nu.lire(b + 'rendu/' + uid).catch(() => null) : null
+  ]);
+  if (chef == null && (membres == null || typeof membres !== 'object')) return null;
+  const v = { nom, chef, membres: membres && typeof membres === 'object' ? membres : {}, pub: 1 };
+  if (celeste != null) v.celeste = celeste;
+  if (ouverte != null) v.ouverte = ouverte;
+  if (r && typeof r === 'object') v.rendu = { [uid]: r };
+  return v;
+}
+// lire une île : toute l'île si les règles le permettent, sinon sa partie publique (`pub: 1`) ; hors réseau : la copie du téléphone (NUAGE.lire)
+async function crewLire(code) {
+  try {
+    return await NU().lire('iles/' + code);
+  } catch (e) {
+    if (!(e && (e.statut === 401 || e.statut === 403))) throw e;
+    return crewPublic(code);
+  }
+}
+// le flux de l'île où l'on est a été refusé par les règles du serveur : on regarde pourquoi (fermée aux invités, plus membre, plus d'île) et on rentre chez soi
+function crewRefus(code) {
+  if (code !== CREW.code || CR.refus === code) return;
+  CR.refus = code;
+  crewPublic(code)
+    .then(w => {
+      CR.refus = '';
+      if (code !== CREW.code) return;
+      const uid = crewUid(),
+        m = !!(w && uid && w.membres && w.membres[uid]);
+      if (m && crewCel(w)) return; // toujours membre : le flux se rouvre tout seul
+      clearTimeout(CR.to);
+      if (CR.inv && !m) {
+        crewRetour(
+          CREW.on
+            ? 'Le chef a fermé son île aux invités : te revoilà sur ton île'
+            : 'Cette île est fermée aux invités : te revoilà sur ton île'
+        );
+        return;
+      }
+      if (!w) {
+        crewOubli(code);
+        crewRetour("Cette île n'existe plus : te revoilà sur ton île");
+        return;
+      }
+      crewRendu(code, w);
+      crewOubli(code);
+      crewRetour(
+        !crewCel(w)
+          ? 'Le chef a remis son île en île seule : te revoilà sur ton île'
+          : 'Tu ne fais plus partie de ce crew : te revoilà sur ton île'
+      );
+    })
+    .catch(() => {
+      CR.refus = '';
+    });
+}
 async function crewRejoindre(raw) {
   const code = crewCodeLu(raw);
   if (!code) {
@@ -1012,7 +1082,7 @@ async function crewRejoindre(raw) {
   if (!nu) return;
   let v;
   try {
-    v = await nu.lire('iles/' + code);
+    v = await crewPublic(code); // (règles) on n'a pas le droit de lire toute l'île avant d'en être membre
   } catch (_) {
     crewMsgRefus('Le serveur ne répond pas : réessaie dans un instant');
     return;
@@ -1072,12 +1142,12 @@ async function crewInviter(raw) {
   if (!nu) return false;
   let v;
   try {
-    v = await nu.lire('iles/' + code);
+    v = await crewPublic(code); // (règles) une île fermée ne se lit pas en entier : son nom, ouverte ou non et ses membres suffisent
   } catch (_) {
     crewMsgRefus('Le serveur ne répond pas : réessaie dans un instant');
     return false;
   }
-  if (!v || typeof v !== 'object' || !v.ile) {
+  if (!v || typeof v !== 'object') {
     crewMsg('Code inconnu : vérifie les 10 caractères');
     return false;
   }

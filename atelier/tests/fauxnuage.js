@@ -1,7 +1,8 @@
 // faux serveur Firebase pour les tests du module réseau (src/interface/nuage.js) : connexion anonyme, jetons, base en mémoire (GET/PUT/PATCH/POST/DELETE) et flux SSE. Node seul, aucun paquet.
 //   node tests/fauxnuage.js <port>            (à la main)
 //   const f = require('./fauxnuage')(port, opts)  →  { port, pret, fermer(), donnees, etat }
-// opts : expiresIn (secondes de vie des jetons, 3600 par défaut ; réglable ensuite : f.etat.expiresIn = 6), reprendre (un ancien serveur : on garde ses données et ses jetons, comme un vrai serveur relancé).
+// opts : expiresIn (secondes de vie des jetons, 3600 par défaut ; réglable ensuite : f.etat.expiresIn = 6), reprendre (un ancien serveur : on garde ses données et ses jetons, comme un vrai serveur relancé),
+//   regles (crew céleste : l'objet des règles Firebase, ex. require('../docs/firebase-regles.json') ; jugées par tests/regles.js : 401 si refusé, `cancel` sur un flux qu'on n'a plus le droit de lire).
 // adresses : /auth/v1/accounts:signUp, /auth/v1/token, /db/<chemin>.json?auth=<jeton>
 const http = require('http');
 const crypto = require('crypto');
@@ -9,6 +10,7 @@ const rnd = n => crypto.randomBytes(n).toString('hex');
 
 function faux(port, opts) {
   opts = opts || {};
+  const J = opts.regles ? require('./regles.js').juge(opts.regles) : null;
   const S = opts.reprendre
     ? opts.reprendre.etat
     : {
@@ -74,6 +76,15 @@ function faux(port, opts) {
   // après une écriture en W : chaque flux dont le chemin touche W reçoit un put ou un patch
   const diffuse = (W, patch) => {
     for (const l of ecouteurs) {
+      if (J && !J.peutLire(S.d, l.path, l.auth)) {
+        // (règles) comme Firebase : un flux qu'on n'a plus le droit de lire reçoit `cancel` et se ferme
+        envoie(l, 'cancel', 'Permission denied');
+        ecouteurs.delete(l);
+        try {
+          l.res.end();
+        } catch (e) {}
+        continue;
+      }
       const L = l.path;
       if (W.length >= L.length && L.every((s, i) => s === W[i])) {
         const rel = '/' + W.slice(L.length).join('/');
@@ -131,7 +142,13 @@ function faux(port, opts) {
             return json(res, 401, { error: 'Permission denied' });
           }
           const chemin = segs(p.slice(4).replace(/\.json$/, ''));
-          const m = req.method;
+          const m = req.method,
+            auth = { uid: jt.uid, provider: 'anonymous' },
+            refus = () => {
+              S.stats.refus++;
+              return json(res, 401, { error: 'Permission denied' });
+            };
+          if (J && m === 'GET' && !J.peutLire(S.d, chemin, auth)) return refus();
           if (m === 'GET' && /event-stream/.test(req.headers.accept || '')) {
             res.writeHead(
               200,
@@ -140,7 +157,7 @@ function faux(port, opts) {
                 cors
               )
             );
-            const l = { res, path: chemin };
+            const l = { res, path: chemin, auth };
             ecouteurs.add(l);
             envoie(l, 'put', { path: '/', data: prendre(chemin) });
             const ka = setInterval(() => res.write('event: keep-alive\ndata: null\n\n'), 15000),
@@ -170,26 +187,46 @@ function faux(port, opts) {
               return json(res, 400, { error: 'JSON invalide' });
             }
           }
+          // (règles) l'écriture est faite sur une copie, jugée, puis gardée ou défaite
+          const avant = S.d,
+            essai = (chemins, faire) => {
+              if (!J) return (faire(), true);
+              S.d = avant === null ? null : JSON.parse(JSON.stringify(avant));
+              faire();
+              const apres = S.d;
+              if (chemins.every(c => J.peutEcrire(avant, apres, c, auth))) return true;
+              S.d = avant;
+              return false;
+            };
           S.stats.ecritures++;
+          if (m === 'PUT' && !essai([chemin], () => poser(chemin, v))) return refus();
+          if (m === 'DELETE' && !essai([chemin], () => poser(chemin, null))) return refus();
+          if (
+            m === 'PATCH' &&
+            v &&
+            typeof v === 'object' &&
+            !essai(
+              Object.keys(v).map(k => chemin.concat(segs(k))),
+              () => Object.keys(v).forEach(k => poser(chemin.concat(segs(k)), v[k]))
+            )
+          )
+            return refus();
           if (m === 'PUT') {
-            poser(chemin, v);
             diffuse(chemin);
             return json(res, 200, v);
           }
           if (m === 'DELETE') {
-            poser(chemin, null);
             diffuse(chemin);
             return json(res, 200, null);
           }
           if (m === 'PATCH') {
             if (!v || typeof v !== 'object') return json(res, 400, { error: 'objet attendu' });
-            Object.keys(v).forEach(k => poser(chemin.concat(segs(k)), v[k]));
             diffuse(chemin, v);
             return json(res, 200, v);
           }
           if (m === 'POST') {
             const id = '-N' + Date.now().toString(36) + (++S.nb).toString(36).padStart(4, '0');
-            poser(chemin.concat(id), v);
+            if (!essai([chemin.concat(id)], () => poser(chemin.concat(id), v))) return refus();
             diffuse(chemin.concat(id));
             return json(res, 200, { name: id });
           }
