@@ -290,6 +290,8 @@ try {
       met: r.met && typeof r.met === 'object' && !Array.isArray(r.met) ? r.met : undefined,
       // (géants) inv : l'inventaire des décors { type: nombre } (lobby/inventaire.js, relu prudemment) ; geants : 1 une fois l'île d'avant écartée autour du Hall (lobby/etat.js)
       inv: r.inv && typeof r.inv === 'object' && !Array.isArray(r.inv) ? r.inv : undefined,
+      // (crew céleste, partie C) apd : les décors de ses apparts { 'moi' | code d'île : [{ t, p, u, v, r, e }] }, relus prudemment par lobby/deco.js (decoTout)
+      apd: r.apd && typeof r.apd === 'object' && !Array.isArray(r.apd) ? r.apd : undefined,
       geants: r.geants ? 1 : undefined,
       // (ressources, correctif) relus au chargement, sinon perdus à chaque rechargement : az, mb = l'Alzium et le Marbrufle (lobby/materiaux.js) ; atel : l'Atelier des bâtisseurs posé une fois (lobby/atelier.js) ;
       // chf : les chantiers finis pour « Pendant ton absence » (lobby/chantiers.js) ; carr : la dernière récolte de chaque Carrière (lobby/carrieres.js) ; beb : les bébés dragons abattus (lobby/bebes.js)

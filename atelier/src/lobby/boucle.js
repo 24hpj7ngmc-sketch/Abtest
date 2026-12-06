@@ -14,6 +14,7 @@ function lobCercles(sansCombat) {
   if (!sansCombat) for (const o of CB.cols) L.push(o);
   for (const o of CB.tmp) L.push(o);
   if (PAY) for (const o of PAY.obs) L.push(o);
+  if (typeof decoCercles === 'function') for (const o of decoCercles()) L.push(o); // (crew céleste, partie C) les décors des apparts, à leur étage
   for (const B of save.vil) {
     const C = CAT[B.t];
     if (C.pass) continue;
@@ -183,6 +184,7 @@ function lobbyTick(dt, now) {
   if (typeof bebTick === 'function') bebTick(dt, now);
   if (typeof atelTick === 'function') atelTick(dt, now); // (ressources) les maquettes de l'Atelier : lobby/atelier.js
   palaisTick(dt, now); // (crew céleste) le palais suit les étages du crew et l'évolution : lobby/palais.js
+  if (typeof decoTick === 'function') decoTick(dt, now); // (crew céleste, partie C) les décors des apparts, le mode Décorer : lobby/deco.js
   // outils
   let near = null,
     nd = 1e9;

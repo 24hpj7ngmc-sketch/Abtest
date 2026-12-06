@@ -3252,3 +3252,109 @@ html.cielon #toast {
 .cr-nomc input {
   width: 160px;
 }
+/* (crew céleste, partie C) Décorer son appart : le panneau du bas (lobby/deco.js) */
+#decoV {
+  position: absolute;
+  left: 50%;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 7;
+  width: min(440px, 50vw);
+  padding: 6px 8px 8px;
+  border-radius: 14px;
+  background: rgba(5, 18, 25, 0.84);
+  border: 1px solid var(--line, #2a4a55);
+  color: #fff;
+  font: 600 13px var(--body, system-ui);
+  touch-action: manipulation;
+  user-select: none;
+}
+#decoV[hidden] {
+  display: none;
+}
+#decoV .dc-haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+#decoV .dc-haut b {
+  font: 800 15px var(--display, system-ui);
+  color: #ffcf5a;
+}
+#decoV .dc-n {
+  font: 700 13px var(--display, system-ui);
+  color: #cfe0ff;
+}
+#decoV .dc-why {
+  display: block;
+  min-height: 15px;
+  font: 700 12px var(--display, system-ui);
+  color: #7cf07a;
+}
+#decoV.dc-rouge .dc-why {
+  color: #ff6b5a;
+}
+#decoV .dc-liste {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 0;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+#decoV .dc-c {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 4px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #2a4a55);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font: 700 12px var(--display, system-ui);
+}
+#decoV .dc-c small {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font: 600 11px var(--body, system-ui);
+  color: #cfe0ff;
+}
+#decoV .dc-c.inv small {
+  color: #7cf07a;
+}
+#decoV .dc-c.on {
+  border-color: #ffcf5a;
+  background: rgba(255, 207, 90, 0.18);
+}
+#decoV .dc-c[disabled] {
+  opacity: 0.5;
+}
+#decoV .dc-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 4px;
+}
+#decoV .dc-b {
+  min-width: 46px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: rgba(20, 40, 50, 0.85);
+  color: #fff;
+  font: 800 15px var(--display, system-ui);
+}
+#decoV .dc-ok {
+  background: #2f9d4a;
+}
+#decoV .dc-non {
+  background: #b8433a;
+}
+#decoV .dc-b[disabled] {
+  opacity: 0.4;
+}
