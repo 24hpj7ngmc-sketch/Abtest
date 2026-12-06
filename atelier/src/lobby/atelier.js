@@ -41,7 +41,7 @@ function atelMaq(u, i, k) {
     ),
     w = new THREE.Group(),
     q = u.pr.maq[i];
-  m.scale.multiplyScalar(0.34 / C.r);
+  m.scale.multiplyScalar(0.34 / radAt(k, 1)); // (géants) la taille du modèle au niveau 1 (rad de sa recette), plus le r fixe de CAT
   w.add(m);
   w.position.set(q[0], q[1], q[2]);
   w.rotation.y = i * 0.9;
