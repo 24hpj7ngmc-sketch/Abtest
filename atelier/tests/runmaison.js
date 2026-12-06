@@ -1,7 +1,8 @@
-// test de la Maison : on y entre à pied par la porte (et par le portail du jardin au niveau 5), ses murs et ses meubles arrêtent, chacun des cinq objets du panneau
-// (lit, coffre, phonographe, établi, maquette de l'île) a son étiquette et ouvre le panneau de la Maison sur sa ligne, l'état est suivi (son, mode dev, relief,
-// portraits des héros), la porte ouvre toujours le panneau, on se réveille devant la porte, l'intérieur n'est pas dessiné de loin, chaque niveau tient à sa place,
-// la visite chez un autre joueur.
+// test de la Maison, devenue le palais du crew (crew céleste, 6/12/2026) : seul sur son île, le grand hall et un appart. On se réveille devant la porte, on entre à pied,
+// les murs et les meubles du hall arrêtent, l'établi du hall et les cinq objets de l'appart (lit, coffre, phonographe, maquette de l'île, portraits) ont leur étiquette
+// et ouvrent le panneau du palais sur leur ligne, l'état est suivi (son, mode dev, relief, portraits des héros, le coffre suit l'évolution), la porte ouvre le panneau,
+// l'intérieur n'est pas dessiné de loin, chaque évolution se construit, on marche sur les marches et les planchers, la visite chez un autre joueur.
+// Les étages, l'escalier de la tour et les apparts des autres membres : tests/runpalais.js.
 //   usage : ./mktest.sh puis node tests/runmaison.js (≈ 40 s)
 const { chromium } = require('playwright');
 const path = require('path');
@@ -10,6 +11,8 @@ const path = require('path');
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
   });
   const errs = [];
+  let bad = 0,
+    n = 0;
   const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
   const p = await ctx.newPage();
   p.on('pageerror', e => errs.push('ERREUR ' + e.message.slice(0, 220)));
@@ -22,16 +25,29 @@ const path = require('path');
     window.__autoPanel = false;
     window.__nodemo = true;
     window.__nohv = true;
+    window.__nobebes = true;
   });
   await p.goto('file://' + path.resolve('construit/test.html'));
   await p.waitForTimeout(800);
   const G = (f, a) => p.evaluate(f, a),
     W = ms => p.waitForTimeout(ms),
-    ok = (n, c, d) => console.log((c ? 'ok  ' : 'RATÉ ') + n + (c || d === undefined ? '' : ' · ' + JSON.stringify(d)));
+    ok = (nom, c, d) => {
+      n++;
+      if (!c) bad++;
+      console.log((c ? 'ok  ' : 'RATÉ ') + nom + (c || d === undefined ? '' : ' · ' + JSON.stringify(d).slice(0, 500)));
+    },
+    lab = () =>
+      G(() =>
+        document
+          .querySelector('#wheelL')
+          .textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum|Évolution · niv\. \d+)$/, '')
+      );
   await G(() => {
     const g = __g();
-    // (géants) vilDemo ne place plus que le plan du village : on pose le bâtiment seul, au sud du centre
+    // le palais seul, au sud du centre, à l'évolution 1 ; seul sur son île : le hall et un appart
     for (const B of g.save.vil.slice()) g.vilDel(B);
+    g.save.evo = 1;
+    g.CREW.simMembres = [];
     const B0 = { t: 'maison', x: 0, z: 70, r: 0, l: 1 };
     g.save.vil.push(B0);
     g.vilAdd(B0);
@@ -40,12 +56,21 @@ const path = require('path');
     g.save.snd = true;
     g.save.dev = false;
     g.save.devOk = true;
+    if (g.LB.tool !== 'main') g.lobTool('main');
     for (const v of document.querySelectorAll('.veil')) v.hidden = true;
   });
-  // se poser à un point du repère de la Maison (la porte côté +Z), regarder vers un autre ; « tenir » rejoue la pose à chaque image
-  const pose = (o, c, tenir) =>
+  const R = await G(() => {
+    const g = __g(),
+      B = g.save.vil.find(B => B.t === 'maison'),
+      pr = g.vilV.get(B.id).userData.m.userData.prep;
+    return { pal: pr.palais, essai: pr.essai, porte: pr.porte, chez: pr.chez };
+  });
+  const P = R.pal.portes,
+    zm = (P.zbi + P.zci) / 2;
+  // se poser à un point du repère du palais (à la hauteur y du repère, ou sur le sol le plus haut), regarder vers un autre ; « tenir » rejoue la pose à chaque image
+  const pose = (o, c, tenir, y) =>
     G(
-      ([o, c, tenir]) => {
+      ([o, c, tenir, y]) => {
         const g = __g(),
           L = g.LB,
           B = g.save.vil.find(B => B.t === 'maison'),
@@ -55,7 +80,7 @@ const path = require('path');
         const f = () => {
           L.x = a[0];
           L.z = a[1];
-          L.y = g.walkAt(a[0], a[1], 1e9);
+          L.y = y === null || y === undefined ? g.walkAt(a[0], a[1], 1e9) : B.y + y;
           L.vy = 0;
           L.yaw = Math.atan2(a[0] - d[0], a[1] - d[1]);
           L.pitch = 0;
@@ -63,29 +88,27 @@ const path = require('path');
         f();
         if (tenir) window.__hold = setInterval(f, 8);
       },
-      [o, c, tenir]
+      [o, c, tenir, y]
     );
-  // pousser le joystick (avant, droite) pendant ms millisecondes, en relevant la position dans le repère de la Maison
-  const marche = async (f, r, ms) => {
-    await G(
-      ([f, r]) => {
-        clearInterval(window.__hold);
-        window.__trace = [];
-        window.__hold = setInterval(() => {
-          const g = __g(),
-            L = g.LB,
-            B = g.save.vil.find(B => B.t === 'maison'),
-            dx = L.x - B.x,
-            dz = L.z - B.z,
-            c = Math.cos(B.r),
-            s = Math.sin(B.r);
-          g.joy.f = f;
-          g.joy.r = r;
-          window.__trace.push([dx * c - dz * s, dx * s + dz * c]);
-        }, 16);
-      },
-      [f, r]
-    );
+  // pousser le joystick vers l'avant pendant ms millisecondes, en relevant la position (repère du palais) et la hauteur
+  const marche = async (ms, zStop) => {
+    await G(zStop => {
+      clearInterval(window.__hold);
+      window.__trace = [];
+      window.__hold = setInterval(() => {
+        const g = __g(),
+          L = g.LB,
+          B = g.save.vil.find(B => B.t === 'maison'),
+          dx = L.x - B.x,
+          dz = L.z - B.z,
+          c = Math.cos(B.r),
+          s = Math.sin(B.r);
+        const q = [dx * c - dz * s, dx * s + dz * c, L.y - B.y];
+        g.joy.f = zStop !== undefined && zStop !== null && q[1] < zStop ? 0 : 1;
+        g.joy.r = 0;
+        window.__trace.push(q);
+      }, 16);
+    }, zStop);
     await W(ms);
     return G(() => {
       clearInterval(window.__hold);
@@ -94,146 +117,96 @@ const path = require('path');
       return window.__trace;
     });
   };
-  const niveau = l =>
-    G(l => {
-      const g = __g(),
-        B = g.save.vil.find(B => B.t === 'maison'),
-        H = g.save.vil.find(B => B.t === 'hall');
-      H.l = Math.max(H.l || 1, l);
-      g.vilRe(H);
-      B.l = l;
-      g.vilRe(B);
-      g.vilGround();
-    }, l);
   const info = await G(() => {
     const g = __g(),
       B = g.save.vil.find(B => B.t === 'maison'),
       v = g.vilV.get(B.id);
     return {
-      l: B.l || 1,
       fix: !!g.CAT.maison.fix,
+      nom: g.CAT.maison.n,
       cols: v.userData.cols.length,
       objets: v.userData.chez.C.map(P => P.k).join(),
-      r: g.rOf(B)
+      r: g.rOf(B),
+      lv: g.lvOf(B)
     };
   });
   ok(
-    'la maison est un bâtiment où l’on entre : murs et meubles en obstacles, cinq objets, emprise de 8,2 m (au plus 8,5)',
-    info.fix && info.cols > 60 && info.objets === 'lit,or,flat,snd,dev' && info.r === 8.2,
+    'le Palais est un bâtiment où l’on entre : murs et meubles en obstacles, l’établi du hall et les cinq objets de l’appart, rayon 21 m à l’évolution 1',
+    info.fix &&
+      info.nom === 'Palais' &&
+      info.cols > 200 &&
+      info.objets === 'dev,lit,or,flat,snd,toiles' &&
+      info.r === 21 &&
+      info.lv === 1,
     info
   );
-  const haut = () =>
-    G(() => {
-      const g = __g(),
-        B = g.save.vil.find(B => B.t === 'maison');
-      return +(g.LB.y - B.y).toFixed(2);
-    });
-
-  // ---- on se réveille devant la porte, dehors, et la porte ouvre le panneau comme avant
+  // ---- on se réveille devant la porte, dehors, et la porte ouvre le panneau
   let r = await G(() => {
     const g = __g(),
-      B = g.save.vil.find(B => B.t === 'maison'),
-      dx = (g.lobSpawn(), g.LB.x - B.x),
+      B = g.save.vil.find(B => B.t === 'maison');
+    g.lobSpawn();
+    const dx = g.LB.x - B.x,
       dz = g.LB.z - B.z,
-      c = Math.cos(B.r),
-      s = Math.sin(B.r),
-      q = [dx * c - dz * s, dx * s + dz * c],
       dans = g.lobCercles().filter(o => Math.hypot(g.LB.x - o[0], g.LB.z - o[1]) < o[2]).length;
-    return new Promise(f =>
-      setTimeout(
-        () =>
-          f({
-            q: q.map(v => +v.toFixed(2)),
-            dans,
-            k: g.LB.near && g.LB.near.k,
-            lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '')
-          }),
-        300
-      )
-    );
+    return new Promise(f => setTimeout(() => f({ q: [+dx.toFixed(2), +dz.toFixed(2)], dans }), 300));
   });
   ok(
-    'au réveil : devant la porte (6,2 m), dehors, dans aucun obstacle, « Entrer chez toi »',
-    Math.abs(r.q[0]) < 0.1 &&
-      Math.abs(r.q[1] - 6.2) < 0.1 &&
-      r.dans === 0 &&
-      r.k === 'maison' &&
-      r.lab === 'Entrer chez toi',
+    'au réveil : devant la cour (24 m du centre, dehors), dans aucun obstacle',
+    Math.abs(r.q[0]) < 0.1 && Math.abs(r.q[1] - 24) < 0.1 && r.dans === 0,
     r
   );
-
-  // ---- on monte les deux marches et on entre par la porte, à pied
-  await pose([0, 9], [0, 0]);
-  const t1 = await marche(1, 0, 1600),
-    z1 = t1[t1.length - 1],
-    y1 = await haut();
+  // ---- on monte le perron et on entre à pied jusqu'au milieu du hall
+  await pose([0, R.porte[1] + 2], [0, 0]);
+  let T = await marche(2600, zm);
+  let fin = T[T.length - 1];
   ok(
-    'on monte les marches et on entre à pied (repère de la Maison : ' + z1.map(v => v.toFixed(1)).join(' ; ') + ')',
-    z1[1] < 3.0 &&
-      Math.abs(z1[0]) < 3.6 &&
-      y1 > 0.25 &&
-      y1 < 0.35 &&
-      // la ligne de la façade (z = 3,4) est franchie entre les deux montants de la porte
-      t1.some(
-        (q, i) =>
-          i &&
-          t1[i - 1][1] > 3.4 &&
-          q[1] <= 3.4 &&
-          Math.abs(q[0] + ((t1[i - 1][0] - q[0]) * (3.4 - q[1])) / (t1[i - 1][1] - q[1] || 1)) < 0.75
-      ),
-    { z1, y1 }
+    'on monte le perron et on entre à pied dans le hall (repère : ' + fin.map(v => v.toFixed(1)).join(' ; ') + ')',
+    fin[1] < P.zci - 1 &&
+      Math.abs(fin[0]) < 1.6 &&
+      Math.abs(fin[2] - R.pal.hall) < 0.05 &&
+      T.some((q, i) => i && T[i - 1][1] > P.zc && q[1] <= P.zc && Math.abs(q[0]) < 2.4),
+    fin
   );
-  // ---- dedans, les murs arrêtent : on pousse dans huit directions, on ne sort que par la porte
+  // ---- dans le hall, les murs arrêtent : on pousse dans huit directions ; on n'en sort que par la grande porte ou par celle de la tour
   let dehors = [];
   for (let k = 0; k < 8; k++) {
     const a = (k * Math.PI) / 4;
-    await pose([0, 2.0], [Math.sin(a) * 10, 2.0 + Math.cos(a) * 10]);
-    const T = await marche(1, 0, 1300);
+    await pose([-3, zm], [-3 + Math.sin(a) * 10, zm + Math.cos(a) * 10], false, R.pal.hall);
+    T = await marche(1300);
     let sorti = false;
     for (const q of T) {
-      const dansSalle = Math.abs(q[0]) < 3.8 && q[1] < 3.2 && q[1] > -3.2,
-        porte = Math.abs(q[0]) < 0.75 && q[1] >= 3.2 && q[1] <= 3.7;
-      if (porte) sorti = true;
-      if (!dansSalle && !porte && !(sorti && q[1] > 3.7)) dehors.push([k, q.map(v => +v.toFixed(2))]);
+      const dansHall = Math.abs(q[0]) < 10.5 && q[1] < P.zc && q[1] > P.zb - 0.1,
+        porte = Math.abs(q[0]) < 2.1 && q[1] >= P.zci - 0.1 && q[1] <= P.zc + 0.2,
+        tour = Math.abs(q[0]) < 1.0 && q[1] <= P.zbi + 0.1 && q[1] >= P.zb - 0.2;
+      if (porte || tour) sorti = true;
+      if (!dansHall && !porte && !tour && !sorti) dehors.push([k, q.map(v => +v.toFixed(2))]);
     }
   }
-  ok('dedans, personne ne passe à travers les murs (huit directions)', dehors.length === 0, dehors.slice(0, 4));
-  // les meubles arrêtent : la table ronde, le lit, l'établi
-  await pose([0, 2.0], [0, -10]);
-  let T = await marche(1, 0, 1000);
+  ok('dans le hall, personne ne passe à travers les murs (huit directions)', dehors.length === 0, dehors.slice(0, 4));
+  // les meubles du hall arrêtent : la table du crew, la grande cheminée
+  await pose([4, zm - 2.0], [4, zm + 10], false, R.pal.hall);
+  T = await marche(1000);
   ok(
-    'la table arrête (on n’entre pas dans son cercle)',
-    T.every(q => Math.hypot(q[0], q[1] - 0.7) > 0.65),
+    'la table du crew arrête',
+    T.every(q => q[1] < zm + 0.3 - 1.1),
     T[T.length - 1]
   );
-  await pose([-1.6, -2.0], [-10, -2.0]);
-  T = await marche(1, 0, 1000);
+  await pose([-5.5, zm], [-5.5, -40], false, R.pal.hall);
+  T = await marche(1200);
   ok(
-    'le lit arrête',
-    T.every(q => q[0] > -2.45),
+    'la grande cheminée arrête',
+    T.every(q => q[1] > P.zb + 1.6),
     T[T.length - 1]
   );
-  await pose([2.0, -2.2], [10, -2.2]);
-  T = await marche(1, 0, 1000);
-  ok(
-    'l’établi arrête',
-    T.every(q => q[0] < 3.1),
-    T[T.length - 1]
-  );
-  // de dehors, on ne traverse pas non plus : le mur de gauche
-  await pose([-12, -1.0], [0, -1.0]);
-  T = await marche(1, 0, 1600);
-  ok('de dehors, le mur de la maison arrête', Math.max(...T.map(q => q[0])) < -4.2, T[T.length - 1]);
+  // de dehors, on ne traverse pas : l'aile de gauche
+  await pose([-24, -4], [0, -4]);
+  T = await marche(1600);
+  ok('de dehors, l’aile du palais arrête', Math.max(...T.map(q => q[0])) < -18.5, T[T.length - 1]);
 
-  // ---- les cinq objets : l'étiquette, « Voir », puis Action ouvre le panneau de la Maison sur leur ligne
+  // ---- les objets : l'étiquette, « Voir », la lueur, puis Action ouvre le panneau du palais sur leur ligne
   const devant = async k => {
-    const o = await G(k => {
-      const g = __g(),
-        B = g.save.vil.find(B => B.t === 'maison'),
-        P = g.vilV.get(B.id).userData.chez.C.find(q => q.k === k);
-      return { a: P.a[0], x: P.x, z: P.z };
-    }, k);
-    await pose(o.a, [o.x, o.z], true);
+    const O = R.chez.find(q => q.k === k);
+    await pose(O.a[0], [O.x, O.z], true, O.sol);
     await W(450);
     return G(() => {
       const g = __g(),
@@ -242,7 +215,7 @@ const path = require('path');
       return {
         k: n && n.k,
         ch: n && n.ch,
-        lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, ''),
+        lab: document.querySelector('#wheelL').textContent,
         b: document.querySelector('#bFire').textContent,
         lueur: +g.vilV.get(B.id).userData.chez.k.toFixed(2)
       };
@@ -265,9 +238,10 @@ const path = require('path');
     or: /^Ton coffre · l'or de tes parties$/,
     snd: /^Le phonographe · son activé$/,
     dev: /^L'établi · mode dev désactivé$/,
-    flat: /^La maquette de l'île · son relief, ses bâtiments$/
+    flat: /^La maquette de l'île · son relief, ses bâtiments$/,
+    toiles: /^Tes portraits · tes héros, chacun dans son élément$/
   };
-  for (const k of ['lit', 'or', 'snd', 'dev', 'flat']) {
+  for (const k of ['dev', 'lit', 'or', 'snd', 'flat', 'toiles']) {
     r = await devant(k);
     const o = await ouvre();
     ok(
@@ -284,17 +258,17 @@ const path = require('path');
       Object.assign(r, o)
     );
   }
-  // ---- l'état suivi : son coupé (le disque s'arrête), mode dev (la lampe de l'établi), le coffre suit le niveau de la Maison
-  r = await devant('snd');
+  // ---- l'état suivi : son coupé (le disque s'arrête), mode dev (la lampe de l'établi), le coffre suit l'évolution de l'île
+  await devant('snd');
   const disque = () =>
     G(() => {
       const g = __g(),
         B = g.save.vil.find(B => B.t === 'maison');
       return g.vilV.get(B.id).userData.m.userData.nodes.disque.rotation.y;
     });
-  let d0 = await disque();
+  const d0 = await disque();
   await W(300);
-  let d1 = await disque();
+  const d1 = await disque();
   await G(() => {
     __g().save.snd = false;
   });
@@ -302,9 +276,7 @@ const path = require('path');
   const d2 = await disque();
   await W(300);
   const d3 = await disque(),
-    l2 = await G(() =>
-      document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '')
-    );
+    l2 = await lab();
   await G(() => {
     __g().save.snd = true;
   });
@@ -313,15 +285,12 @@ const path = require('path');
     d1 !== d0 && d3 === d2 && l2 === 'Le phonographe · son coupé',
     { d0, d1, d2, d3, l2 }
   );
-  r = await devant('dev');
+  await devant('dev');
   const lampe = () =>
     G(() => {
       const g = __g(),
         B = g.save.vil.find(B => B.t === 'maison');
-      return {
-        dl: g.vilV.get(B.id).userData.chez.dl.visible,
-        lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '')
-      };
+      return { dl: g.vilV.get(B.id).userData.chez.dl.visible, lab: document.querySelector('#wheelL').textContent };
     });
   const e0 = await lampe();
   await G(() => {
@@ -334,27 +303,51 @@ const path = require('path');
   });
   ok(
     'la lampe de l’établi s’allume en mode dev, l’étiquette suit',
-    !e0.dl && e1.dl && e1.lab === "L'établi · mode dev activé",
+    !e0.dl && e1.dl && /^L'établi · mode dev activé/.test(e1.lab),
     { e0, e1 }
   );
-  await niveau(3);
+  await G(() => {
+    const g = __g();
+    g.save.evo = 3;
+    g.palaisMaj();
+  });
+  await W(200);
+  const R3 = await G(() => {
+    const g = __g(),
+      B = g.save.vil.find(B => B.t === 'maison');
+    return g.vilV.get(B.id).userData.m.userData.prep.chez;
+  });
+  R.chez = R3;
   r = await devant('or');
-  ok('le coffre suit le niveau de la Maison (niveau 3 : +20 %)', r.lab === "Ton coffre · +20 % d'or en partie", r);
+  ok(
+    'le coffre suit l’évolution de l’île (évolution 3 : +20 %), sans rien payer',
+    /^Ton coffre · \+20 % d'or en partie$/.test(r.lab),
+    r
+  );
+  await G(() => {
+    const g = __g();
+    g.save.evo = 1;
+    g.palaisMaj();
+  });
+  R.chez = await G(() => {
+    const g = __g(),
+      B = g.save.vil.find(B => B.t === 'maison');
+    return g.vilV.get(B.id).userData.m.userData.prep.chez;
+  });
   // ---- la maquette suit le relief : une butte sculptée la change, remettre l'île à plat (panneau, deux appuis) la rend plate
   const maq = () =>
     G(() => {
       const g = __g(),
         B = g.save.vil.find(B => B.t === 'maison'),
         o = g.vilV.get(B.id).userData.chez;
-      // la hauteur (en quarts de mètre) du point de la maquette le plus proche du milieu de la butte (70 ; 20)
       const R = g.getRI(),
         i = Math.round(((70 + R) / (2 * R)) * 24),
         j = Math.round(((20 + R) / (2 * R)) * 24);
       return { h: +o.ik.split('|')[1].split(',')[i + j * 25], tris: o.tris, vis: o.ile.visible };
     });
+  await devant('flat');
   await W(1100);
   const m0 = await maq();
-  // une butte de 6 m, 30 m de rayon, à l'est du village
   await G(() => {
     const g = __g(),
       VW = Math.round(Math.sqrt(g.TH.length)),
@@ -368,7 +361,6 @@ const path = require('path');
   });
   await W(1300);
   const m1 = await maq();
-  r = await devant('flat');
   await G(() => __g().lobAct(1));
   await W(200);
   await G(() => {
@@ -382,7 +374,7 @@ const path = require('path');
   await W(1300);
   const m2 = await maq();
   ok(
-    'la maquette suit le relief de l’île : une butte de 6 m s’y voit, remettre l’île à plat (panneau) l’efface',
+    'la maquette de l’appart suit le relief de l’île : une butte de 6 m s’y voit, remettre l’île à plat (panneau) l’efface',
     m0.tris > 500 && m0.vis && m1.h >= m0.h + 20 && m2.h <= m1.h - 20,
     { m0, m1, m2 }
   );
@@ -394,7 +386,6 @@ const path = require('path');
       return g.vilV.get(B.id).userData.chez.pk;
     });
   const p0 = await toile();
-  // V16.2 (Neutre) : un élément se porte seulement s'il a été acheté pour ce héros
   await G(() => {
     const g = __g();
     g.save.hek.eau = ['feu'];
@@ -407,196 +398,96 @@ const path = require('path');
     delete __g().save.hek.eau;
   });
   ok('les portraits suivent l’élément choisi d’un héros', p0 && p1 !== p0 && /ondine_feu/.test(p1), { p0, p1 });
-  // ---- la porte : l'ancien accès ouvre le panneau, sans ligne surlignée
-  await pose([0, 7.4], [0, 0], true);
+  // ---- la porte : le panneau du palais, sans ligne surlignée ; « Évolution » à la place d'« Améliorer »
+  await pose([0, R.porte[1] - 0.6], [0, 0], true);
   await W(400);
-  r = await G(() => ({
-    k: __g().LB.near && __g().LB.near.k,
-    lab: document.querySelector('#wheelL').textContent.replace(/ · (Améliorer · niv\. \d+|Niveau maximum)$/, '')
-  }));
+  r = await G(() => ({ k: __g().LB.near && __g().LB.near.k, lab: document.querySelector('#wheelL').textContent }));
   const o2 = await ouvre();
   ok(
-    'devant la porte : « Entrer chez toi », Action ouvre le panneau',
-    r.k === 'maison' && r.lab === 'Entrer chez toi' && o2.v && o2.vu === null && o2.row === '',
+    'devant la porte : « Entrer chez toi · Évolution · niv. 1 », Action ouvre le panneau du palais',
+    r.k === 'maison' && r.lab === 'Entrer chez toi · Évolution · niv. 1' && o2.v && o2.vu === null && o2.row === '',
     Object.assign(r, o2)
   );
-  // ---- au niveau 5 : on entre dans le jardin par le portail, la clôture arrête
-  await niveau(5);
-  await pose([0, 11], [0, 0]);
-  T = await marche(1, 0, 1600);
-  ok('au niveau 5, on entre par le portail du jardin jusque dans la maison', T[T.length - 1][1] < 3.0, T[T.length - 1]);
-  await pose([-9.5, -4], [0, -4]);
-  T = await marche(1, 0, 1200);
-  ok(
-    'la clôture du jardin arrête',
-    Math.max(...T.map(q => Math.hypot(q[0], q[1]))) > 7.9 && T.every(q => Math.hypot(q[0], q[1]) > 7.4),
-    T[T.length - 1]
-  );
   // ---- de loin, l'intérieur n'est pas dessiné
-  await pose([0, 75], [0, 0], true);
+  await pose([0, 95], [0, 0], true);
   await W(300);
   r = await G(() => {
     const g = __g(),
       B = g.save.vil.find(B => B.t === 'maison'),
       u = g.vilV.get(B.id).userData,
-      o = u.chez;
+      o = u.chez,
+      nd = u.m.userData.nodes;
     return {
-      dedans: u.m.userData.nodes.dedans.visible,
+      dedans: nd.dedans.visible,
+      app: nd.app0.visible,
+      esc: nd.esc.visible,
       maquette: o.ile.visible,
       portraits: o.tl.visible,
       feu: o.feu.visible
     };
   });
   ok(
-    'à 75 m, ni l’intérieur, ni la maquette, ni les portraits, ni le feu ne sont dessinés',
-    !r.dedans && !r.maquette && !r.portraits && !r.feu,
+    'à 95 m, ni le hall, ni l’appart, ni l’escalier, ni la maquette, ni les portraits, ni le feu ne sont dessinés',
+    !r.dedans && !r.app && !r.esc && !r.maquette && !r.portraits && !r.feu,
     r
   );
   await G(() => clearInterval(window.__hold));
-
-  // ---- les six niveaux : même place ; rien ne déborde sur les autres bâtiments, les chemins, les portails, ni sur les deux voisins de l'anneau supposés à 8,5 m ;
-  // toujours sous la cathédrale ; triangles (modèle + maquette) sous 20 000
+  // ---- les six évolutions : le modèle, sa taille, ses triangles (seul sur son île)
   r = await G(() => {
     const g = __g(),
       B = g.save.vil.find(B => B.t === 'maison'),
-      H = g.save.vil.find(B => B.t === 'hall'),
       out = [];
-    // les deux parcelles voisines sur l'anneau (60° de part et d'autre)
-    const pi = g.PLOTS.map((q, i) => [Math.hypot(q.x - B.x, q.z - B.z), i]).sort((a, b) => a[0] - b[0])[0][1],
-      vois = [(pi + 1) % 6, (pi + 5) % 6].map(i => g.PLOTS[i]);
-    for (let l = 1; l <= 6; l++) {
-      H.l = l;
-      g.vilRe(H);
-      B.l = l;
-      g.vilRe(B);
-      g.terraPlan();
+    for (let e = 1; e <= 6; e++) {
+      g.save.evo = e;
+      g.palaisMaj();
       const v = g.vilV.get(B.id),
-        pr = v.userData.m.userData.prep,
-        hp = g.vilV.get(H.id).userData.m.userData.prep,
-        R = g.rOf(B),
-        coins = [],
-        m = v.userData.m,
-        o = v.userData.chez;
-      g.chezIle(o);
-      let haut = 0,
-        objets = 0;
-      // (sans la fumée de la cheminée)
-      const fu = m.userData.nodes.fumee;
-      m.traverse(q => {
-        const A = q.geometry && q.geometry.attributes && q.geometry.attributes.position;
-        if (!A || q.parent === fu) return;
-        let p = q,
-          dx = 0,
-          dy = 0,
-          dz = 0;
-        while (p && p !== m) {
-          dx += p.position.x;
-          dy += p.position.y;
-          dz += p.position.z;
-          p = p.parent;
-        }
-        for (let i = 0; i < A.array.length; i += 3) {
-          const y = A.array[i + 1] + dy;
-          if (y < 4) coins.push([A.array[i] + dx, A.array[i + 2] + dz]);
-          haut = Math.max(haut, y);
-        }
-      });
-      v.traverse(q => {
-        if (q.isMesh || q.isSprite) objets++;
-      });
-      const bord = Math.max(...v.userData.cols.map(o => Math.hypot(o[0] - B.x, o[1] - B.z) + o[2] * 0.4)),
-        autres = g.save.vil.filter(o => o !== B && !g.CAT[o.t].pass && Math.hypot(o.x - B.x, o.z - B.z) < R + g.rOf(o)),
-        portails = g.LGAMES.filter(G => Math.hypot(G.x - B.x, G.z - B.z) < R + 11.5),
-        voisins = vois.filter(q => Math.hypot(q.x - B.x, q.z - B.z) < R + 8.5),
-        chemins = g.ROADS.edges.filter(e => {
-          const vx = e.bx - e.ax,
-            vz = e.bz - e.az,
-            l2 = vx * vx + vz * vz || 1,
-            t = Math.max(0, Math.min(1, ((B.x - e.ax) * vx + (B.z - e.az) * vz) / l2));
-          return Math.hypot(e.ax + vx * t - B.x, e.az + vz * t - B.z) < R + 1;
-        });
+        pr = v.userData.m.userData.prep;
       out.push({
-        l,
+        e,
         tris: pr.tris,
-        expo: o.tris + 14,
-        objets,
-        haut: +haut.toFixed(1),
-        hall: +hp.max[1].toFixed(1),
-        coin: +Math.max(...coins.map(q => Math.hypot(q[0], q[1]))).toFixed(2),
-        bord: +bord.toFixed(2),
-        autres: autres.map(o => o.t).join(),
-        portails: portails.length,
-        voisins: voisins.length,
-        chemins: chemins.length,
-        chez: o.C.length,
-        cols: v.userData.cols.length
+        haut: +(pr.max[1] - pr.min[1]).toFixed(1),
+        large: +(pr.max[0] - pr.min[0]).toFixed(1),
+        r: g.rOf(B),
+        chez: v.userData.chez.C.length,
+        err: !!window.__mdlErr
       });
     }
-    B.l = 1;
-    g.vilRe(B);
-    H.l = 1;
-    g.vilRe(H);
+    g.save.evo = 1;
+    g.palaisMaj();
     return out;
   });
   console.log(
-    '   niveaux : ' +
-      r
-        .map(
-          q =>
-            'niv. ' +
-            q.l +
-            ' ' +
-            q.tris +
-            ' + ' +
-            q.expo +
-            ' tri., ' +
-            q.objets +
-            ' objets, ' +
-            q.cols +
-            ' cercles, ' +
-            q.haut +
-            ' m (Hall ' +
-            q.hall +
-            ' m), coin à ' +
-            q.coin +
-            ' m'
-        )
-        .join(' · ')
+    '   évolutions (seul) : ' +
+      r.map(q => 'évo ' + q.e + ' ' + q.large + ' × ' + q.haut + ' m, ' + q.tris + ' tri.').join(' · ')
   );
   ok(
-    'à chaque niveau la Maison tient dans son cercle (8,2 m), sans toucher bâtiment, chemin, portail, ni ses deux voisins de l’anneau à 8,5 m',
-    r.every(
-      q => q.coin <= 8.3 && q.bord <= 8.3 && !q.autres && !q.portails && !q.voisins && !q.chemins && q.chez === 5
-    ),
+    'à chaque évolution il se construit, grandit (rayon 21 → 42 m), garde ses six objets',
+    r.every((q, i) => !q.err && q.chez === 6 && (!i || (q.haut > r[i - 1].haut && q.r > r[i - 1].r))) &&
+      r[0].r === 21 &&
+      r[5].r === 42,
     r
   );
-  ok(
-    'elle s’embellit avec le niveau, moins haute que la cathédrale du même niveau, moins de 20 000 triangles',
-    r[0].haut > 5 &&
-      r[5].tris > r[0].tris &&
-      r[2].haut > r[1].haut &&
-      r[3].haut > r[2].haut &&
-      r.every(q => q.haut < q.hall && q.tris + q.expo <= 20000),
-    r.map(q => [q.haut, q.hall, q.tris + q.expo])
-  );
-  // le sol où l'on marche suit la maison posée ailleurs : le plancher, les marches à mi-hauteur
+  // le sol où l'on marche : les marches du perron, le plancher du hall, celui de l'appart
   r = await G(() => {
     const g = __g(),
       B = g.save.vil.find(B => B.t === 'maison'),
-      a = g.vilMonde(B, 0, 4.55),
-      b = g.vilMonde(B, -2, 0);
+      pr = g.vilV.get(B.id).userData.m.userData.prep,
+      P = pr.palais,
+      a = g.vilMonde(B, 0, 6 + 4 + 0.75 * 1.5),
+      h = g.vilMonde(B, -2, (P.portes.zbi + P.portes.zci) / 2);
     return {
       marche: +(g.walkAt(a[0], a[1], 1e9) - B.y).toFixed(2),
-      salle: +(g.walkAt(b[0], b[1], 1e9) - B.y).toFixed(2)
+      hall: +(g.walkAt(h[0], h[1], B.y + 1) - B.y).toFixed(2),
+      appart: +(g.walkAt(h[0], h[1], 1e9) - B.y).toFixed(2),
+      att: [P.hall, P.niv[0]].map(v => +v.toFixed(2))
     };
   });
   ok(
-    'on marche sur les marches (à mi-hauteur) et sur le plancher',
-    r.marche > 0.1 && r.marche < 0.25 && r.salle > 0.28 && r.salle < 0.32,
+    'on marche sur les marches du perron (à mi-hauteur), le plancher du hall, celui de l’appart',
+    r.marche > 0.3 && r.marche < 1.4 && r.hall === r.att[0] && r.appart === r.att[1],
     r
   );
-
-  // ---- en visite chez un autre joueur : sa Maison à son niveau, nos propres réglages dans les étiquettes
+  // ---- en visite chez un autre joueur : son palais au niveau de son île, ses six objets, nos réglages, puis retour
   r = await G(() => {
     const g = __g();
     g.save.snd = false;
@@ -606,7 +497,7 @@ const path = require('path');
         e: 4,
         v: [
           ['hall', 0, 0, 3.14, 4],
-          ['maison', 30, 0, -1.57, 3]
+          ['maison', 30, 60, -1.57, 1]
         ],
         t: 'A99999999'
       },
@@ -619,7 +510,6 @@ const path = require('path');
         l: B && g.lvOf(B),
         chez: v && v.userData.chez.C.length,
         cols: v && v.userData.cols.length,
-        marche: g.LWALK.filter(W => W.q).length,
         lab: g.chezLab('snd')
       };
     g.islHome();
@@ -627,18 +517,14 @@ const path = require('path');
     return Object.assign(o, { back: !g.VISIT.on });
   });
   ok(
-    'en visite : la Maison de l’hôte (niveau 3), ses cinq objets, ses marches, nos réglages, puis retour',
-    r.vis &&
-      r.l === 3 &&
-      r.chez === 5 &&
-      r.cols > 60 &&
-      r.marche === 3 &&
-      r.lab === 'Le phonographe · son coupé' &&
-      r.back,
+    'en visite : le palais de l’hôte au niveau de son île (4), ses six objets, nos réglages, puis retour',
+    r.vis && r.l === 4 && r.chez === 6 && r.cols > 200 && r.lab === 'Le phonographe · son coupé' && r.back,
     r
   );
-
   console.log('erreurs', errs.length);
   if (errs.length) console.log([...new Set(errs)].slice(0, 8).join('\n'));
+  ok('aucune erreur de console', errs.length === 0, errs);
+  console.log(`${n - bad} / ${n} ok`);
   await b.close();
+  process.exit(bad ? 1 : 0);
 })();

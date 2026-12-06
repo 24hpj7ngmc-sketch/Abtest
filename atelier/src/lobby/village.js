@@ -25,8 +25,9 @@ const CAT = {
     col: '#ffcf5a',
     d: 'Choisir son héros'
   },
+  // (crew céleste) la Maison est devenue le palais du crew : un étage d'appart par membre, son niveau est l'évolution de l'île (lvOf ; lobby/palais.js)
   maison: {
-    n: 'Maison',
+    n: 'Palais',
     m: 'vil.maison',
     r: 8.2,
     u: 1,
@@ -243,7 +244,10 @@ let vilId = 1,
 const mdlFor = (C, B) => C.ms[Math.abs(Math.round(B.x * 7 + B.z * 13)) % C.ms.length];
 // un bâtiment améliorable monte jusqu'au niveau `mx` (6) : chaque niveau l'agrandit de 6 % et augmente son bonus
 // fix : le Hall (la cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison, la Taverne, le Marchand, la Mine d'étoiles et le Hall des éléments gardent leur taille, à l'échelle du joueur qui y entre ; leur modèle s'embellit avec le niveau (ctx.lvl)
-const lvOf = B => Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1)),
+// (crew céleste) le palais (la Maison) n'a plus de niveau à lui : c'est l'évolution de son île (la mienne quand je suis ailleurs : VISIT.mine)
+const evoDe = B =>
+    Math.max(1, Math.min(6, (VISIT.on && VISIT.mine && VISIT.mine.vil.includes(B) ? VISIT.mine.evo : save.evo) || 1)),
+  lvOf = B => (B.t === 'maison' ? evoDe(B) : Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1))),
   kOf = B => (!CAT[B.t].up || CAT[B.t].fix ? 1 : 1 + 0.06 * (lvOf(B) - 1)),
   rOf = B => (RADS[B.t] ? RADS[B.t](lvOf(B)) : CAT[B.t].r * kOf(B)), // (géants) le rayon suit le modèle à son niveau : lobby/plan.js
   // les Maisons des membres du crew (B.o) ne sont pas à moi : elles ne comptent ni pour mes bonus ni pour mes récoltes
@@ -463,7 +467,8 @@ const CHEZN = {
     or: 'Ton coffre',
     snd: 'Le phonographe',
     dev: "L'établi",
-    flat: "La maquette de l'île"
+    flat: "La maquette de l'île",
+    toiles: 'Tes portraits'
   },
   chezM = new THREE.MeshLambertMaterial({ vertexColors: true }),
   chezImg = new Map();
@@ -488,7 +493,9 @@ function chezLab(k) {
                 ? 'mode dev activé'
                 : 'mode dev désactivé'
               : 'rien à y régler'
-            : 'son relief, ses bâtiments')
+            : k === 'toiles'
+              ? 'tes héros, chacun dans son élément'
+              : 'son relief, ses bâtiments')
   );
 }
 // la maquette : toute l'île sur une grille de 24 × 24, en couleurs (eau, herbe, roche, neige), la montagne comprise,
@@ -662,6 +669,7 @@ function chezToileG(L) {
     ix = [];
   L.forEach((S, i) => {
     const [px, py, pz, ry, w, h] = S,
+      cs = S[6] === undefined ? i : S[6], // (palais) la case de la toile : chaque appart a ses sept portraits, les mêmes cases
       c = Math.cos(ry),
       s = Math.sin(ry);
     for (const [qx, qy] of [
@@ -672,7 +680,7 @@ function chezToileG(L) {
     ]) {
       pos.push(px + ((qx * w) / 2) * c, py + (qy * h) / 2, pz - ((qx * w) / 2) * s);
       nor.push(s, 0, c);
-      uv.push((i + (qx > 0 ? 1 : 0)) / 8, qy > 0 ? 1 : 0);
+      uv.push((cs + (qx > 0 ? 1 : 0)) / 8, qy > 0 ? 1 : 0);
     }
     ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
   });
@@ -691,12 +699,35 @@ function chezTick(u, t, dt) {
     vu = !!g && Math.hypot(LB.x - g.position.x, LB.z - g.position.z) < 60,
     nd = u.m.userData.nodes;
   nd.dedans.visible = nd.feu.visible = nd.disque.visible = o.ile.visible = o.tl.visible = o.feu.visible = vu;
+  // (palais) l'escalier de la tour ; l'intérieur de chaque appart seulement quand on est à son étage (ou dans l'escalier tout près) ;
+  // la maquette et la lueur du foyer suivent l'étage où l'on est (le hall : le grand foyer, pas de maquette)
+  const P = u.pal;
+  if (P) {
+    const yl = LB.y - g.position.y;
+    let ici = -1;
+    if (nd.esc) nd.esc.visible = vu;
+    for (let i = 0; i < P.et.length; i++) {
+      const y = P.et[i].y,
+        n = nd['app' + i];
+      if (n) n.visible = vu && yl > y - 4 && yl < y + P.de - 1;
+      if (Math.abs(yl - y) < P.de / 2) ici = i;
+    }
+    if (ici !== o.et) {
+      o.et = ici;
+      const q = ici >= 0 ? o.mqs[ici] : null,
+        f = ici >= 0 ? o.feux[ici] : o.feuH;
+      if (q) o.ile.position.set(q[0], q[1], q[2]);
+      o.feu.position.set(f[0], f[1], f[2]);
+      o.feu.scale.setScalar(ici >= 0 ? 1.6 : 2.5);
+    }
+    if (ici < 0) o.ile.visible = false;
+  }
   if (!vu) {
     o.glow.visible = o.dl.visible = false;
     return;
   }
   o.feu.material.opacity = 0.5 + 0.14 * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 13.1);
-  o.feu.scale.setScalar(2.5 + 0.25 * Math.sin(t * 5.3));
+  o.feu.scale.setScalar((P && o.et >= 0 ? 1.6 : 2.5) + 0.25 * Math.sin(t * 5.3));
   if (save.snd !== false) nd.disque.rotation.y -= dt * 3.4;
   o.dl.visible = !!save.dev;
   if (!(t - o.tq < 1)) {
@@ -704,12 +735,18 @@ function chezTick(u, t, dt) {
     chezIle(o);
   }
   chezToiles(o);
-  const P = LB.near && LB.near.k === 'chez' && LB.near.B === o.B && o.C.find(q => q.k === LB.near.ch);
-  if (P && o.vu !== P.k) {
-    o.vu = P.k;
-    o.glow.position.set(P.x, P.y, P.z);
+  // l'objet regardé (au palais : celui de son étage)
+  const N = LB.near,
+    Q =
+      N &&
+      N.k === 'chez' &&
+      N.B === o.B &&
+      o.C.find(q => q.k === N.ch && (q.et === undefined || N.et === undefined || N.et === null || q.et === N.et));
+  if (Q && o.vu !== Q.k + Q.et) {
+    o.vu = Q.k + Q.et;
+    o.glow.position.set(Q.x, Q.y, Q.z);
   }
-  o.k += ((P ? 1 : 0) - o.k) * Math.min(1, dt * 5);
+  o.k += ((Q ? 1 : 0) - o.k) * Math.min(1, dt * 5);
   o.glow.visible = o.k > 0.02;
   o.glow.scale.setScalar(1.3 + 0.5 * o.k + Math.sin(t * 2.2) * 0.08);
   o.glow.material.opacity = 0.42 * o.k;
@@ -828,10 +865,12 @@ function vilView(B) {
     g = new THREE.Group(),
     inn = new THREE.Group(),
     lv = lvOf(B),
+    // (crew céleste) le palais : son niveau (l'évolution), un étage par membre, leurs couleurs (lobby/palais.js)
+    pal = B.t === 'maison' ? palaisCtx(B, lv) : null,
     m = mdlOf(
       mdlFor(C, B),
-      C.fix ? { lvl: lv } : C.el ? elCtx(B.el || 'feu') : undefined,
-      C.fix ? 'n' + lv : C.el ? B.el : undefined,
+      pal ? pal.ctx : C.fix ? { lvl: lv } : C.el ? elCtx(B.el || 'feu') : undefined,
+      pal ? 'p' + pal.cle : C.fix ? 'n' + lv : C.el ? B.el : undefined,
       { cast: false }
     );
   inn.add(m);
@@ -846,12 +885,11 @@ function vilView(B) {
       if (pr.lab) l.position.set(pr.lab[0], pr.lab[1], pr.lab[2]);
     }
     g.add(l);
+    const tt = pal ? palaisTitre(pal) : null;
     lobText(
       l,
-      C.n.toUpperCase(),
-      [B.t === 'maison' && (CREW.on || B.o) ? 'Maison de ' + crewMaisonNom(B) : C.d, C.up ? 'niv. ' + lv : '']
-        .filter(Boolean)
-        .join(' · '),
+      tt ? tt[0] : C.n.toUpperCase(),
+      [tt ? tt[1] : C.d, C.up ? 'niv. ' + lv : ''].filter(Boolean).join(' · '),
       C.col
     );
     g.userData.lab = l;
@@ -1093,6 +1131,28 @@ function vilView(B) {
       tris: 0
     };
     g.userData.chez = o;
+    // (palais) les étages : leurs planchers et leurs pièces, la tour ; la maquette et le foyer de chaque appart ; les noms aux portes (une toile, un rang par étage)
+    if (pal && pr.palais) {
+      const cvn = document.createElement('canvas');
+      cvn.width = 512;
+      cvn.height = 1024;
+      const texn = new THREE.CanvasTexture(cvn),
+        P = {
+          E: pal.E,
+          cle: pal.cle,
+          nc: palaisNomsCle(pal.E),
+          et: pr.palais.etages,
+          niv: pr.palais.niv,
+          de: pr.palais.de,
+          tour: pr.palais.tour,
+          cv: cvn,
+          tex: texn
+        };
+      palNomsPeint(P);
+      inn.add(new THREE.Mesh(palNomsG(pr.noms || []), new THREE.MeshBasicMaterial({ map: texn })));
+      Object.assign(o, { mqs: pr.mqs || [pr.mq], feux: pr.feux || [pr.feu], feuH: pr.feu, et: -2 });
+      g.userData.pal = P;
+    }
   }
   // le Marchand derrière son comptoir (q[2] : la hauteur de son plancher) ; ses marchandises exposées (sept places de la recette : les éclats de chaque héros, la bourse),
   // leurs plaques, la lueur de celle qu'on regarde. Les plaques sont peintes à la première image (marExpo : les prix ne sont connus qu'après le chargement)
@@ -1289,6 +1349,22 @@ function vilGround() {
     if (g.userData.cols) for (const o of g.userData.cols) if (o.dy) o.splice(3, 2, B.y + o.dy[0], B.y + o.dy[1]);
     if (g.userData.marche)
       for (const q of g.userData.marche) {
+        // (palais) 8 valeurs [x, z, r0, r1, y, a0, da, dy] : un secteur de couronne qui monte (l'escalier tournant de la tour) ; qv : la place et le sens du bâtiment
+        if (q.length === 8) {
+          LWALK.push({
+            vis: 1,
+            qv: [B.x, B.z, Math.cos(B.r), Math.sin(B.r)],
+            cx: q[0],
+            cz: q[1],
+            r0: q[2],
+            r1: q[3],
+            y: B.y + q[4],
+            a0: q[5],
+            da: q[6],
+            dy: q[7]
+          });
+          continue;
+        }
         if (q.length < 6) {
           const w = vilMonde(B, q[0], q[1]);
           LWALK.push(
@@ -1317,7 +1393,19 @@ function walkAt(x, z, y) {
   let g = hAt(x, z);
   for (const W of LWALK) {
     let h = -1e9;
-    if (W.ring) {
+    if (W.vis) {
+      // (palais) l'escalier tournant : la hauteur suit l'angle autour du noyau
+      const dx = x - W.qv[0],
+        dz = z - W.qv[1],
+        lx = dx * W.qv[2] - dz * W.qv[3] - W.cx,
+        lz = dx * W.qv[3] + dz * W.qv[2] - W.cz,
+        d = Math.hypot(lx, lz);
+      if (d >= W.r0 && d <= W.r1) {
+        let t = Math.atan2(lx, lz) - W.a0;
+        t = ((t % 6.283185307179586) + 6.283185307179586) % 6.283185307179586;
+        if (t <= W.da) h = W.y + (W.dy * t) / (W.da || 1);
+      }
+    } else if (W.ring) {
       const d = Math.hypot(x - W.x, z - W.z);
       if (d >= W.r0 && d <= W.r1) h = W.y; // le chemin de ronde de la Citadelle des portails
     } else if (W.R) {
@@ -1431,7 +1519,11 @@ function vilWhy(k, x, z, libre, sauf) {
   const C = CAT[k],
     r = Math.hypot(x, z),
     // (géants) le rayon du bâtiment qu'on pose : celui de son modèle à son niveau (celui qu'on déplace garde le sien ; un neuf est au niveau 1, le Hall des éléments à celui du Hall)
-    R0 = sauf ? rOf(sauf) : C.up ? radAt(k, k === 'elem' ? Math.max(1, bLv('hall')) : 1) : C.r;
+    R0 = sauf
+      ? rOf(sauf)
+      : C.up
+        ? radAt(k, k === 'elem' ? Math.max(1, bLv('hall')) : k === 'maison' ? save.evo || 1 : 1) // (palais) le palais arrive à la taille de l'évolution
+        : C.r;
   if (!libre && C.lv && !save.dev && C.lv > (save.evo || 1)) return 'Évolution ' + C.lv + ' requise';
   if (r > RI - 4 - R0 * 0.6) return 'Trop près du bord';
   if (citProche(x, z, R0)) return 'Trop près de la Citadelle des portails';
@@ -1577,7 +1669,7 @@ function vilDemo(keep, neuve, niv) {
     g.scale.setScalar(1);
   }
   vilGround();
-  crewMaisonsRestore();
+  if (typeof crewMaisonsRestore === 'function') crewMaisonsRestore();
   terrSave();
   persist();
   lobSync();

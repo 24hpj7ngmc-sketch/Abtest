@@ -38,6 +38,7 @@ lobby/terrain.js
 lobby/portails.js
 lobby/citadelle.js
 lobby/chemins.js
+lobby/palais.js
 lobby/village.js
 lobby/evolution.js
 lobby/recoltes.js

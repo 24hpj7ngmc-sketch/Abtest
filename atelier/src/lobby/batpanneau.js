@@ -4,7 +4,7 @@
 // Les pages des halls (Héros, Armes) viennent de lobby/fiches.js (chantier H) : tant que ses fonctions n'existent pas, des pages de secours simples tiennent leur place.
 // Les anciens noms (hallOpen, shopOpen, elemOpen, lootOpen, homeOpen, tavOpen, upOpen, armesVoir) restent, dans batiments.js et les fichiers de chaque bâtiment, et appellent batOuvrir.
 // BATO : l'état lu par les pages de H { k (clé du bâtiment), B (le bâtiment), sel (le héros ou l'arme regardé), onglet (Hall des éléments : 'heros' | 'armes'), hl (ce qui brille) }.
-const BATO = { k: '', B: null, sel: '', onglet: 'heros', hl: '' },
+const BATO = { k: '', B: null, sel: '', onglet: 'heros', hl: '', app: null }, // app : (palais) l'étage de l'appart regardé, ou null
   bpEl = () => $('batV'),
   bpVu = () => !bpEl().hidden,
   bpPage = () => (bpVu() ? PORTAILMENU.actif(bpEl()) : ''),
@@ -18,7 +18,7 @@ const BPN = {
     taverne: ['Taverne', 'la Taverne'],
     musee: ['Musée', 'le Musée'],
     mine: ['Mine d’étoiles', 'la Mine d’étoiles'],
-    maison: ['Maison', 'la Maison'],
+    maison: ['Palais', 'le Palais'], // (crew céleste) la Maison est devenue le palais du crew (lobby/palais.js)
     sanct: ['Sanctuaire', 'le Sanctuaire'],
     mairie: ['Mairie', 'la Mairie'],
     camp: ['Camp', 'le Camp'],
@@ -45,6 +45,7 @@ function batOuvrir(k, page, o) {
   BATO.B = nb && nb.t === k ? nb : VISIT.on ? null : myVil().find(B => B.t === k) || null;
   BATO.sel = o.sel || '';
   BATO.hl = o.hl === undefined || o.hl === null ? '' : String(o.hl);
+  BATO.app = o.app === undefined || o.app === null ? null : o.app;
   BATO.onglet = k === 'elem' && page === 'armes' ? 'armes' : 'heros';
   if (page === 'amel' && BATO.B) pastVu('up', BATO.B); // (pastilles) ouverte tout de suite sur Améliorer : vue avant de dessiner (pas de flèche au retour à l'accueil)
   PORTAILMENU.ouvrir(bpEl(), batDesc(), page || '');
@@ -64,6 +65,7 @@ function batFermer() {
   BATO.B = null;
   BATO.sel = '';
   BATO.hl = '';
+  BATO.app = null;
 }
 const batAller = id => {
   BATO.onglet = id === 'armes' ? 'armes' : 'heros';
@@ -94,11 +96,11 @@ function batDesc() {
   return {
     id: 'bat-' + k,
     ids: { fermer: 'batX' },
-    titre: BPN[k][0],
+    titre: D.titre || BPN[k][0], // (palais) « Ton appart », « Appart de Léa », « Palais du crew »
     niveau: 'niv. ' + l,
     sous: D.sous,
     monnaies: [BPOR()].concat(D.mon || []),
-    lignes: D.lignes.concat(LA),
+    lignes: D.lignes.concat(D.sansAmel ? [] : [LA]),
     pages: Object.assign({}, D.pages, { amel: bpPageAmel(B), acc: chanPageAcc(B) }), // (ressources) acc : Accélérer (lobby/chantiers.js)
     jouer: null,
     largeur: 700,
@@ -120,6 +122,7 @@ function batDesc() {
 const bpPeut = B => !!B && (!VISIT.on || (crewBatit() && !B.o)),
   bpAmelRaison = B => (!B ? 'Ce bâtiment n’est pas sur cette île' : CREW.on ? CREWNO : VISITNO);
 function bpLigneAmel(B) {
+  if (BATO.k === 'maison') return palaisLigneEvo(B);
   const k = BATO.k,
     l = B ? lvOf(B) : bLv(k) || 1,
     D = UPD[k],
@@ -142,6 +145,7 @@ function bpLigneAmel(B) {
   };
 }
 function bpPageAmel(B) {
+  if (BATO.k === 'maison') return palaisPageEvo(B);
   const k = BATO.k;
   return {
     titre: 'Améliorer ' + BPN[k][1],
@@ -749,62 +753,180 @@ BATD.mine = () => {
 };
 // ---- Sanctuaire : Coffre du jour (la page de la série, lobby/sanctuaire.js) ; Améliorer ensuite, comme les autres
 BATD.sanct = () => sanctDesc();
-// ---- Maison : Chez toi (le lit, le coffre, le son, l'établi, l'île à plat)
-BATD.maison = () => ({
-  sous: 'Chez toi. Le lit, le coffre, le phonographe, l’établi et la maquette de l’île.',
-  lignes: [{ id: 'chez', nom: 'Chez toi', titre: 'Lit, coffre, son, établi', sous: 'réglages et point de réveil' }],
-  pages: {
-    chez: {
-      titre: 'Chez toi',
-      largeur: 700,
-      corps: d => {
-        d.className += ' bp-page';
-        d.innerHTML =
-          bpRow('lit', 'Ton lit', 'C’est ici que tu te réveilles quand tu reviens sur ton île.') +
-          bpRow('or', 'Ton coffre', 'Or gagné en partie : ' + UPD.maison[1](bLv('maison') || 1) + '.') +
-          bpRow(
-            'snd',
-            'Son',
-            'Bruitages du jeu et disque du phonographe.',
-            bpBtn('snd', save.snd === false ? 'Coupé' : 'Activé')
-          ) +
-          (save.devOk
-            ? bpRow(
-                'dev',
-                'Mode dev',
-                'Raccourcis de test ; ici tout se pose gratuitement.',
-                bpBtn('dev', save.dev ? 'Activé' : 'Désactivé')
-              )
-            : bpRow('dev', 'L’établi', 'Un établi de bois, rien à y régler.')) +
-          bpRow(
-            'flat',
-            'Remettre l’île à plat',
-            'Efface le relief. Les bâtiments restent en place.',
-            bpBtn('flat', LB.flatArm ? 'Confirmer' : 'Aplanir tout')
-          );
-        d.querySelectorAll('button[data-a]').forEach(
-          b =>
-            (b.onclick = () => {
-              const a = b.dataset.a;
-              if (a === 'snd') sndToggle();
-              else if (a === 'dev' && save.devOk) devToggle();
-              else if (a === 'flat') {
-                if (!LB.flatArm) LB.flatArm = true;
-                else {
-                  LB.flatArm = false;
-                  TH.fill(0);
-                  terrDraw();
-                  terrSave();
-                  vilGround();
-                  persist();
-                  toast('Île remise à plat');
+// ---- (crew céleste) le Palais : Chez toi (le lit, le coffre, le son, l'établi, la maquette, les portraits), Les apparts, Évolution (il suit l'île, rien à payer).
+// Ouvert depuis l'appart d'un autre membre (BATO.app) : « Appart de Léa », on visite sans rien changer.
+BATD.maison = () => {
+  const B = BATO.B || (typeof palaisB === 'function' ? palaisB() : null),
+    P = B && typeof palaisVue === 'function' ? palaisVue(B) : null,
+    E = P ? P.E : [],
+    ap = P && BATO.app !== null && P.E[BATO.app] ? P.E[BATO.app] : null,
+    et = ap ? P.et[BATO.app] : null,
+    pcs = et ? et.pieces.map(q => q.nom) : [];
+  // l'appart d'un autre : sa place dans le palais, ses pièces
+  if (ap && !ap.moi)
+    return {
+      titre: 'Appart de ' + ap.nom,
+      sous: 'On visite : ici, rien ne change.',
+      sansAmel: true,
+      lignes: [
+        {
+          id: 'app',
+          nom: 'Son appart',
+          titre:
+            (ap.chef ? 'Tout en haut, le chef' : 'Étage ' + (BATO.app + 1) + ' sur ' + E.length) +
+            ' · ' +
+            pcs.length +
+            (pcs.length > 1 ? ' pièces' : ' pièce'),
+          sous: pcs.join(', ')
+        }
+      ],
+      pages: {
+        app: {
+          titre: 'Appart de ' + ap.nom,
+          largeur: 700,
+          corps: d => {
+            d.className += ' bp-page';
+            d.innerHTML =
+              pcs
+                .map(n => bpRow(n, bpEsc(n), 'L’appart grandit avec l’île : une pièce de plus à chaque évolution.'))
+                .join('') +
+              `<p class="pm-info">Son lit, son coffre et ses réglages sont à lui. Chez toi, ce sont les tiens.</p>`;
+          },
+          action: null
+        }
+      }
+    };
+  const moi = E.findIndex(e => e.moi),
+    pcsMoi = P && moi >= 0 ? P.et[moi].pieces.map(q => q.nom) : [];
+  return {
+    titre: ap ? 'Ton appart' : E.length > 1 ? 'Palais du crew' : BPN.maison[0],
+    sous:
+      E.length > 1
+        ? 'Un étage par membre, le chef tout en haut. Ton appart grandit avec l’île.'
+        : 'Chez toi. Le lit, le coffre, le phonographe, l’établi, la maquette de l’île, tes portraits.',
+    lignes: [
+      { id: 'chez', nom: 'Chez toi', titre: 'Lit, coffre, son, établi, maquette', sous: 'réglages et point de réveil' }
+    ].concat(
+      E.length > 1
+        ? [
+            {
+              id: 'apparts',
+              nom: 'Les apparts',
+              titre:
+                E.length + ' apparts · ' + pcsMoi.length + (pcsMoi.length > 1 ? ' pièces chacun' : ' pièce chacun'),
+              sous: E.slice()
+                .reverse()
+                .map(e => e.nom)
+                .join(', ')
+            }
+          ]
+        : []
+    ),
+    pages: {
+      chez: {
+        titre: 'Chez toi',
+        largeur: 700,
+        corps: d => {
+          d.className += ' bp-page';
+          d.innerHTML =
+            bpRow('lit', 'Ton lit', 'C’est ici que tu te réveilles quand tu reviens sur ton île.') +
+            bpRow('or', 'Ton coffre', 'Or gagné en partie : ' + UPD.maison[1](bLv('maison') || 1) + '.') +
+            bpRow(
+              'snd',
+              'Son',
+              'Bruitages du jeu et disque du phonographe.',
+              bpBtn('snd', save.snd === false ? 'Coupé' : 'Activé')
+            ) +
+            (save.devOk
+              ? bpRow(
+                  'dev',
+                  'Mode dev',
+                  'L’établi, dans le hall. Raccourcis de test ; ici tout se pose gratuitement.',
+                  bpBtn('dev', save.dev ? 'Activé' : 'Désactivé')
+                )
+              : bpRow('dev', 'L’établi', 'Un établi de bois, dans le hall : rien à y régler.')) +
+            (VISIT.on
+              ? bpRow('flat', 'La maquette de l’île', 'Le relief et les bâtiments de l’île où tu es.')
+              : bpRow(
+                  'flat',
+                  'Remettre l’île à plat',
+                  'Efface le relief. Les bâtiments restent en place.',
+                  bpBtn('flat', LB.flatArm ? 'Confirmer' : 'Aplanir tout')
+                )) +
+            bpRow('toiles', 'Tes portraits', 'Tes héros, chacun dans son élément.', bpBtn('heros', 'Héros ›'));
+          d.querySelectorAll('button[data-a]').forEach(
+            b =>
+              (b.onclick = () => {
+                const a = b.dataset.a;
+                if (a === 'snd') sndToggle();
+                else if (a === 'dev' && save.devOk) devToggle();
+                else if (a === 'heros') {
+                  batFermer();
+                  hallOpen();
+                  return;
+                } else if (a === 'flat' && !VISIT.on) {
+                  if (!LB.flatArm) LB.flatArm = true;
+                  else {
+                    LB.flatArm = false;
+                    TH.fill(0);
+                    terrDraw();
+                    terrSave();
+                    vilGround();
+                    persist();
+                    toast('Île remise à plat');
+                  }
                 }
-              }
-              lobSync();
-            })
-        );
+                lobSync();
+              })
+          );
+        },
+        action: null
       },
-      action: null
+      apparts: {
+        titre: 'Les apparts',
+        largeur: 700,
+        corps: d => {
+          d.className += ' bp-page';
+          d.innerHTML =
+            E.map((e, i) => ({ e, i }))
+              .reverse()
+              .map(({ e, i }) =>
+                bpRow(
+                  'app' + i,
+                  bpEsc((e.moi ? 'Toi · ' : '') + e.nom) + (e.chef ? ' <em>chef</em>' : ''),
+                  (i === E.length - 1 ? 'Tout en haut' : 'Étage ' + (i + 1)) + ' · ' + pcsMoi.join(', ')
+                )
+              )
+              .join('') +
+            `<p class="pm-info">Un pote qui rejoint le crew ajoute un étage, en bas. On monte à pied par l’escalier de la tour, au fond du hall.</p>`;
+        },
+        action: null
+      }
     }
-  }
-});
+  };
+};
+// ---- (palais) la ligne « Évolution » à la place d'« Améliorer » : le palais prend le niveau de l'évolution de l'île, rien à payer
+function palaisLigneEvo(B) {
+  const l = B ? lvOf(B) : Math.max(1, save.evo || 1);
+  return {
+    id: 'amel',
+    nom: 'Évolution',
+    titre: 'Niveau ' + l + ', celui de l’île',
+    sous: 'or gagné en partie ' + UPD.maison[1](l) + ' · il grandit avec l’île'
+  };
+}
+function palaisPageEvo(B) {
+  const l = B ? lvOf(B) : Math.max(1, save.evo || 1),
+    carte = (cl, quand, niv) =>
+      `<div class="bp-carte${cl}"><small>${quand}</small><b>Niveau ${niv}</b><span>Or gagné en partie</span><strong>${bpEsc(UPD.maison[1](niv))}</strong></div>`;
+  return {
+    titre: 'Le palais grandit avec l’île',
+    largeur: 700,
+    corps: d => {
+      d.innerHTML =
+        `<div class="bp-cartes">${carte('', 'Maintenant', l)}${l < 6 ? '<i>→</i>' + carte(' apres', 'Évolution ' + (l + 1), l + 1) : ''}</div>` +
+        `<p class="pm-info">Rien à payer : le palais prend le niveau de l’évolution de l’île. À chaque évolution, il grandit et chaque appart gagne une pièce. Pour le faire grandir, fais évoluer le Hall des héros.</p>`;
+    },
+    action: null
+  };
+}

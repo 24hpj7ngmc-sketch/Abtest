@@ -152,7 +152,7 @@ const upWhy = B => {
 function upEtat(B) {
   const C = CAT[B.t],
     l = lvOf(B),
-    mx = l >= (C.mx || 3),
+    mx = l >= (C.mx || 3) || B.t === 'maison', // (crew céleste) le palais ne s'améliore plus : il prend le niveau de l'évolution de l'île
     c = UPC[l + 1],
     lag =
       B.t === 'hall'

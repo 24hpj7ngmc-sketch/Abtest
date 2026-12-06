@@ -2,7 +2,8 @@
 // à partir des mêmes mesures que le dessin. Repère du modèle (origine au sol au centre, la porte vers +Z). Après cel-commun.js.
 // col : [x, z, r] (arrête à toute hauteur) ou [x, z, r, ymin, ymax] (arrête seulement qui se tient entre ymin et ymax : repère du modèle, le jeu y ajoute la hauteur du bâtiment) ;
 // un mur qu'on longe dehors est un rang de cercles serrés ; un mur sur lequel on marche (terrasse, chemin de ronde) donne ymax = le haut du garde-corps, il arrête sur la terrasse aussi.
-// marche : [x0, x1, z0, z1, hauteur en z0, hauteur en z1] (le jeu rampe de l'une à l'autre le long de z).
+// marche : [x0, x1, z0, z1, hauteur en z0, hauteur en z1] (le jeu rampe de l'une à l'autre le long de z) ; [x, z, R, y] un disque ; [x, z, r0, r1, y] une couronne ;
+// [x, z, r0, r1, y, a0, da, dy] un secteur de couronne qui monte (l'escalier tournant du palais).
 const PRAT = (() => {
   const PI = Math.PI;
   // un rang de cercles de (x0, z0) à (x1, z1), rayon r, tous les 1,5 r ; y = [ymin, ymax] ; sauf(x, z) vrai : pas de cercle ici (une porte, un passage)
@@ -111,15 +112,48 @@ const PRAT = (() => {
     }
     return { zl: z0 - dz * 1.1, xp: (b0 + b1) / 2 };
   };
+  // (palais) un secteur de couronne qui monte (escalier tournant, palier) : [x, z, r0, r1, y, a0, da, dy] ; l'angle a = atan2(x − cx, z − cz) (de +z vers +x),
+  // la hauteur monte de dy entre a0 et a0 + da (dy = 0 : un palier plat)
+  const secteur = (marche, cx, cz, r0, r1, y, a0, da, dy) => marche.push([cx, cz, r0, r1, y, a0, da, dy || 0]);
+  // la hauteur d'un secteur à (x, z), ou -1e9 hors de lui (le même calcul que walkAt)
+  const hautSecteur = (q, x, z) => {
+    const dx = x - q[0],
+      dz = z - q[1],
+      d = Math.hypot(dx, dz);
+    if (d < q[2] || d > q[3]) return -1e9;
+    let t = Math.atan2(dx, dz) - q[5];
+    t = ((t % (2 * PI)) + 2 * PI) % (2 * PI);
+    return t <= q[6] ? q[4] + (q[7] * t) / (q[6] || 1) : -1e9;
+  };
   // la hauteur du sol d'un modèle à (x, z) selon marche (le même calcul que walkAt, sans le terrain) ; rend -1e9 s'il n'y a rien. Sert aux tests.
   const hautMarche = (marche, x, z, y) => {
     let h = -1e9;
-    for (const q of marche)
-      if (x > q[0] && x < q[1] && z > q[2] && z < q[3]) {
-        const v = q[4] + ((q[5] - q[4]) * (z - q[2])) / (q[3] - q[2]);
-        if (v - y < 1.4 && v > h) h = v;
-      }
+    for (const q of marche) {
+      let v = -1e9;
+      if (q.length === 8) v = hautSecteur(q, x, z);
+      else if (q.length === 4) v = Math.hypot(x - q[0], z - q[1]) < q[2] ? q[3] : -1e9;
+      else if (q.length === 5) {
+        const dd = Math.hypot(x - q[0], z - q[1]);
+        v = dd >= q[2] && dd <= q[3] ? q[4] : -1e9;
+      } else if (x > q[0] && x < q[1] && z > q[2] && z < q[3]) v = q[4] + ((q[5] - q[4]) * (z - q[2])) / (q[3] - q[2]);
+      if (v - y < 1.4 && v > h) h = v;
+    }
     return h;
   };
-  return { PI, mur, cadre, rond, anneau, disque, couronne, rampe, sol, perron, monte, hautMarche };
+  return {
+    PI,
+    mur,
+    cadre,
+    rond,
+    anneau,
+    disque,
+    couronne,
+    rampe,
+    sol,
+    perron,
+    monte,
+    secteur,
+    hautSecteur,
+    hautMarche
+  };
 })();
