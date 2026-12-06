@@ -3,6 +3,10 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-06 — « Main en 3D » : les mains lissées, en modèle à part
+- **Pour le dessinateur** : tes mains lissées sont dans un nouveau modèle, **Main en 3D** (Créatures) : plus de facettes, chaque doigt d'une seule coulée (les articulations ont la largeur du doigt), paume aux bords arrondis ; elles plient comme avant. Les Mains de Braise restent telles quelles.
+- Fichier : `modeles/lobby/main-3d.js` (nouveau, `main.3d`, copie de `braise-mains.js` lissée) : ombrage lisse, une seule couleur de peau (pas de couture entre les pièces), cylindres de 12 côtés ; mêmes dessins et même origine. 10 984 triangles : seulement pour l'Atelier, à alléger s'il entre dans le jeu.
+
 ## 2026-12-06 — « Mains de Braise » : les mains articulées, d'après son croquis
 - **Pour le dessinateur** : ta main (et la gauche, en miroir) en 3D, dans Créatures : chaque doigt plie à ses deux articulations et à sa jointure, le pouce à ses deux ; elles se ferment en poing puis se rouvrent, en boucle.
 - Demandé par le dessinateur : modéliser ses croquis de main droite et gauche dans l'Atelier, pour articuler plus tard les mains de Braise en armure (la nouvelle version, armure grise, est en préparation : il dessine encore l'armure des mains et des pieds).
