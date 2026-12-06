@@ -61,7 +61,8 @@ const faux = require('./fauxnuage.js');
     const dump = await G(p, () => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
     await p.reload();
     await p.waitForTimeout(2500);
-    if (!(await G(p, d => localStorage.getItem('ile5-nuage') === JSON.parse(d)['ile5-nuage'], dump))) {
+    // (qualité) la sauvegarde aussi, pas seulement l'identité : une page relue sans ile5-save repartait d'une île vide
+    if (!(await G(p, d => ['ile5-nuage', 'ile5-save'].every(k => localStorage.getItem(k) === JSON.parse(d)[k]), dump))) {
       await G(p, d => Object.entries(JSON.parse(d)).forEach(([k, v]) => localStorage.setItem(k, v)), dump);
       await p.reload();
       await p.waitForTimeout(2500);

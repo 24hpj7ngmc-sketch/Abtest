@@ -148,8 +148,16 @@ const faux = require('./fauxnuage.js');
   await att(async () => (await st(A)).home, 5000);
   const code = (await st(A)).mon;
   await G(A, () => {
-    __g().save.gold = 50000;
-    __g().persist();
+    const g = __g();
+    g.save.gold = 50000;
+    // (qualité) depuis la V18.1, une île neuve n'a pas d'Arsenal : Alice en pose un (Bob l'améliore plus bas)
+    if (!g.save.vil.some(B => B.t === 'armes')) {
+      const d0 = g.save.dev;
+      g.save.dev = true;
+      g.vilPlace('armes', ...g.planPlace('armes'));
+      g.save.dev = d0;
+    }
+    g.persist();
   });
   const pz = await pose(A, 'caisses');
   ok('Alice seule pose des caisses', pz === true, pz);
