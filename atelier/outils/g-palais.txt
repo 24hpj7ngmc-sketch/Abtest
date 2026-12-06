@@ -1,0 +1,18 @@
+# (crew céleste, partie B) lobby/palais.js : le palais du crew, ses étages, ses apparts (tests/runpalais.js)
+palaisMaj
+palaisListe
+palaisEtagesSecours
+palaisIci
+palaisIciEtage
+palaisAppart
+palaisOu
+palaisB
+palaisVue
+palaisLab
+palaisAction
+palaisPorteLab
+palaisTick
+palaisCtx
+chezTick
+evoDe
+palaisMenage

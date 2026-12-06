@@ -287,7 +287,7 @@ function lobAct(n) {
   }
   if (LB.tool === 'main' && n === 2) {
     if (N && N.B && N.k !== 'heros') {
-      if (VISIT.on && !(crewBatit() && !N.B.o)) {
+      if (VISIT.on && N.B.t !== 'maison' && !(crewBatit() && !N.B.o)) {
         toast(CREW.on ? CREWNO : VISITNO);
         toastT = 3.5;
       } else upOpen(N.B);
@@ -320,8 +320,9 @@ function lobAct(n) {
     }
     return;
   }
-  if ((CREW.on || (N.B && N.B.o)) && (N.k === 'maison' || N.k === 'chez') && N.B) {
-    crewMaisonOpen(N.B);
+  // (crew céleste) le palais : sa porte et les objets de chaque appart ouvrent le panneau du palais, chez soi comme ailleurs (son appart : « Chez toi » ; celui d'un autre : « Appart de X »)
+  if ((N.k === 'maison' || N.k === 'chez') && N.B && N.B.t === 'maison') {
+    palaisAction(N);
     return;
   }
   if (VISIT.on && N.B && !myB(N.B)) {

@@ -44,6 +44,7 @@ const path = require('path');
         ([t, L]) => {
           const g = __g();
           for (const B of g.save.vil.slice()) g.vilDel(B);
+          if (t === 'maison') g.save.evo = L; // (crew céleste) le palais a le niveau de l'évolution de l'île
           const B = { t, x: 0, z: 70, r: 0, l: L };
           g.save.vil.push(B);
           g.vilAdd(B);
@@ -83,8 +84,13 @@ const path = require('path');
       ]);
       if (t === 'hall') ok(tag + ' : six socles de héros', info.spots === 6, info.spots);
       if (t === 'armes') ok(tag + ' : six présentoirs et la forge', info.spots === 6 && info.forge, info);
+      // (crew céleste) la Maison est le palais du crew : seul sur l'île, le hall et un appart (lit, coffre, phonographe, maquette, portraits) et l'établi du hall
       if (t === 'maison')
-        ok(tag + ' : les cinq objets, les sept portraits', info.chez === 5 && info.toiles === 7, info);
+        ok(
+          tag + ' : les six objets (l’appart et l’établi du hall), les sept portraits',
+          info.chez === 6 && info.toiles === 7,
+          info
+        );
       if (t === 'elem') ok(tag + ' : six autels, six regards', info.autels === 6 && info.voir === 6, info);
       // entrer : de la porte, par les points que le modèle donne (ou tout droit), jusqu'à l'intérieur
       const dedans = await G(
@@ -177,6 +183,7 @@ const path = require('path');
         ([t, L]) => {
           const g = __g();
           for (const B of g.save.vil.slice()) g.vilDel(B);
+          if (t === 'maison') g.save.evo = L; // (crew céleste) le palais a le niveau de l'évolution de l'île
           const B = { t, x: 0, z: 70, r: 0, l: L };
           g.save.vil.push(B);
           g.vilAdd(B);
@@ -196,15 +203,15 @@ const path = require('path');
             L = [];
           if (t === 'hall') for (const S of pr.spots) L.push(['heros', S.el, [S.x - Math.sign(S.x) * 1.6, S.z]]);
           if (t === 'armes') for (const S of pr.spots) L.push(['vitrine', S.w, [S.x - S.sd * 1.55, S.z]]);
-          if (t === 'maison') for (const O of pr.chez) L.push(['chez', O.k, O.a[0]]);
+          if (t === 'maison') for (const O of pr.chez) L.push(['chez', O.k, O.a[0], O.sol]);
           if (t === 'elem') for (const V of pr.voir) L.push(['autel', V.i, V.a]);
           L.push(['porte', null, pr.porte]);
           const out = [];
-          for (const [k, id, q] of L) {
+          for (const [k, id, q, sol] of L) {
             const a = g.vilMonde(B, q[0], q[1]);
             g.LB.x = a[0];
             g.LB.z = a[1];
-            g.LB.y = g.walkAt(a[0], a[1], 1e9);
+            g.LB.y = sol === undefined ? g.walkAt(a[0], a[1], 1e9) : B.y + sol; // (palais) chaque objet à son étage
             g.LB.vy = 0;
             g.joy.f = g.joy.r = 0;
             await sleep(160);
