@@ -101,9 +101,10 @@ const path = require('path');
     s.actif === e1 && s.gold !== 777 && !s.mon && s.crews === 0 && s.dt === null && s.dev,
     s
   );
+  // (fusion avec les parties A et B) le lobby prend lui-même ce qu'il y avait à faire en arrivant (lobbyEnter → essaiArrivee) : lu une seule fois, il n'y est plus
   ok(
-    'en arrivant : ce qu’il fallait faire est là, une seule fois (ESSAI.apres)',
-    (await G(() => JSON.stringify(ESSAI.apres()))) === '{"test":1}' && (await G(() => ESSAI.apres())) === null
+    'en arrivant : ce qu’il fallait faire a été pris par le jeu, une seule fois (ESSAI.apres)',
+    (await G(() => localStorage.getItem('ile5-apres'))) === null && (await G(() => ESSAI.apres())) === null
   );
   ok('la vraie sauvegarde attend dans son tiroir (ESSAI.vraie)', (await G(() => ESSAI.vraie().gold)) === 777);
   // il dépense, il joue à Dernier Toit, sur l'île d'essai

@@ -474,7 +474,7 @@ const broker = require('./mqbroker.js');
   await att(async () => (await st(A)).caisse === 700, 6000);
   await G(A, () => {
     const g = __g();
-    g.save.selVu.moi = Date.now() - 26 * 3600e3; // sa dernière visite : hier
+    g.save.selVu.moi = new Date(new Date().setHours(-12, 0, 0, 0)).getTime(); // sa dernière visite : hier à midi (« hier » à toute heure, même juste après minuit)
   });
   await G(A, () => __g().selOuvrir({ enJeu: true }));
   ok(
