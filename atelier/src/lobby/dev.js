@@ -1,8 +1,11 @@
 // [lobby/dev.js] Le mode dev du lobby : raccourcis de test.
 // ---- mode dev du lobby : raccourcis de test (le mode dev s'active dans la maison ou dans le panneau du portail ; tout se pose alors gratuitement)
 const ldev = { fast: false, clip: false };
+// (V18.6) sur l'île d'un autre (visite, île du crew d'un pote) : seulement les outils à soi (vol, vitesse, or, éclats, armes, héros…), pas ceux qui changent son île
+const LDEV_ILE = ['hv', 'bmax', 'evo', 'btout', 'chfin', 'demo', 'demoniv', 'inv5', 'clear', 'flat'];
 function ldevDraw() {
-  const B = (id, txt, on) => `<button class="dv${on ? ' on' : ''}" data-a="${id}">${txt}</button>`,
+  const B = (id, txt, on) =>
+      VISIT.on && LDEV_ILE.includes(id) ? '' : `<button class="dv${on ? ' on' : ''}" data-a="${id}">${txt}</button>`,
     all = LOOT.every(L => save.loot[L[0]] > 0) && HEROS.every(e => save.loot['etoile_' + e]);
   $('lDevP').innerHTML =
     B('x', 'Fermer ✕') +
@@ -38,6 +41,7 @@ function ldevDraw() {
       b =>
         (b.onclick = () => {
           const a = b.dataset.a;
+          if (VISIT.on && LDEV_ILE.includes(a)) return; // (V18.6) pas sur l'île d'un autre
           if (a === 'x') {
             $('lDevP').hidden = true;
             return;

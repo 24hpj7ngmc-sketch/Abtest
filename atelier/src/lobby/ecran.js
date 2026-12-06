@@ -80,7 +80,7 @@ function lobEcran() {
   lobAllies();
   lobBoutons();
   lobMulti();
-  ath.dev(!!save.dev && !VISIT.on, null);
+  ath.dev(!!save.dev, null); // (V18.6) aussi sur l'île d'un autre (les potes sur ton île) : dev.js n'y garde que les outils qui ne touchent pas à son île
   ath.tic();
 }
 // toucher le bandeau (comme l'ancien encadré du haut) ou l'encart de l'île ouvre le renom de l'île

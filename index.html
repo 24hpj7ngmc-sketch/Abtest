@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V18.5</title>
+<title>Abtest. V18.6</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -39959,7 +39959,7 @@ lobArmes();
 lobAllies();
 lobBoutons();
 lobMulti();
-ath.dev(!!save.dev && !VISIT.on, null);
+ath.dev(!!save.dev, null);
 ath.tic();
 }
 for (const e of [ath.el.band, ath.el.encart]) {
@@ -42440,8 +42440,10 @@ DRG.fr = performance.now();
 DRG.nb++;
 }
 const ldev = { fast: false, clip: false };
+const LDEV_ILE = ['hv', 'bmax', 'evo', 'btout', 'chfin', 'demo', 'demoniv', 'inv5', 'clear', 'flat'];
 function ldevDraw() {
-const B = (id, txt, on) => `<button class="dv${on ? ' on' : ''}" data-a="${id}">${txt}</button>`,
+const B = (id, txt, on) =>
+VISIT.on && LDEV_ILE.includes(id) ? '' : `<button class="dv${on ? ' on' : ''}" data-a="${id}">${txt}</button>`,
 all = LOOT.every(L => save.loot[L[0]] > 0) && HEROS.every(e => save.loot['etoile_' + e]);
 $('lDevP').innerHTML =
 B('x', 'Fermer ✕') +
@@ -42477,6 +42479,7 @@ $('lDevP')
 b =>
 (b.onclick = () => {
 const a = b.dataset.a;
+if (VISIT.on && LDEV_ILE.includes(a)) return;
 if (a === 'x') {
 $('lDevP').hidden = true;
 return;
@@ -42966,7 +42969,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V18.5', secret: devSecret }
+version: { texte: 'V18.6', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -48305,7 +48308,6 @@ console.error(e);
 }
 }
 }
-if (VISIT.on && !$('lDevP').hidden) $('lDevP').hidden = true;
 }
 if (r && up) {
 LN.islT += dt;

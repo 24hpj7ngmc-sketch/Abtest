@@ -548,7 +548,7 @@ function lobNet(dt) {
         }
       }
     }
-    if (VISIT.on && !$('lDevP').hidden) $('lDevP').hidden = true;
+    // (V18.6) le panneau dev reste ouvert en visite : dev.js n'y montre que les outils à soi
   }
   // l'hôte publie son île : quand elle change (au plus toutes les 2 s) ; les autres retirent la leur
   if (r && up) {
