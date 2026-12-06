@@ -124,6 +124,9 @@ for fid,fp in jeux_coll:
     code=lire(fp)
     assert '</script' not in code.lower(),fp+' contient une balise de fin de script'
     fiches.append('<script id="'+('dt' if fid=='toit' else fid)+'">\n'+code.rstrip('\n')+'\n</script>\n')
+# (îles d'essai) src/interface/bascule.js dans son propre <script>, avant les jeux et le lobby : il termine un changement d'île coupé avant que quiconque lise sa sauvegarde
+_bascule=lire('src/interface/bascule.js');assert '</script' not in _bascule.lower()
+fiches.insert(0,'<script id="bascule">\n'+_bascule.rstrip('\n')+'\n</script>\n')
 h=h[:a0-9]+''.join(fiches)+h[a0-9:]
 os.makedirs('construit',exist_ok=True)
 out=sys.argv[1] if len(sys.argv)>1 else 'construit/ile-des-cinq.html'
