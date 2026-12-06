@@ -1,0 +1,12 @@
+# (îles d'essai, agent « essais ») lobby/essais.js et le sélecteur
+ESS
+essaiAller
+essaiRoute
+essaiMax
+essaiJeter
+essaiJeterPote
+essaiMoi
+essaiPote
+essaiMien
+selChez
+selIci

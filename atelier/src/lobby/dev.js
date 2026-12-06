@@ -11,6 +11,7 @@ function ldevDraw() {
     all = LOOT.every(L => save.loot[L[0]] > 0) && HEROS.every(e => save.loot['etoile_' + e]);
   $('lDevP').innerHTML =
     B('x', 'Fermer ✕') +
+    essaiDevHtml() + // (îles d'essai) la ligne « Îles d'essai » et le champ du mot secret (lobby/essais.js)
     B('fly', 'Vol libre : ' + (dev.fly ? 'oui' : 'non'), dev.fly) +
     B('fast', 'Vitesse ×3 : ' + (ldev.fast ? 'oui' : 'non'), ldev.fast) +
     B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
@@ -199,4 +200,5 @@ function ldevDraw() {
           if (save.dev) ldevDraw();
         })
     );
+  essaiDevLier();
 }
