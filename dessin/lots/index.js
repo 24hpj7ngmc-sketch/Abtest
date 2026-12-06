@@ -912,7 +912,6 @@ const CITPLAN = (n, evo) => {
       h1 = 0.55 * (y4 - y0),
       y1 = y0 + h1,
       nw = lvl >= 3 ? 6 : 4,
-      OSx = or ? 's' : 'm',
       aw = (hw, hh, n) => [[-hw, 0], [hw, 0]].concat(arc(0, hh, hw, 0, PI, n));
     T.add(K.cyl(r * 1.22, r * 1.26, 0.4, 12), { p: [0, 0.2, 0], c: MARD, jit: 0.02 });
     T.add(K.cyl(r * 1.1, r * 1.2, 0.3, 12), { p: [0, 0.55, 0], c: MAR, jit: 0.02 });
@@ -1254,7 +1253,6 @@ const CITPLAN = (n, evo) => {
         PL = CITPLAN(18, lvl).portails.filter(p => p.etage === 0),
         cols = P.colonnes.map(c => [Math.sin(c.a) * c.d, Math.cos(c.a) * c.d]),
         RIM = Rin - 1.8,
-        PIERG = 0x8f9bb0,
         VERT = 0x2f5d3a,
         ring = (r0, r1, y, c, o) => b.add(K.lathe([[r1, y], [r0, y]], 56), Object.assign({ c, jit: 0.01 }, o || {}));
       b.add(K.cyl(Rin - 0.15, Rin - 0.15, 0.06, 64), { p: [0, 0.03, 0], c: MAR, jit: 0.02 });
@@ -5025,7 +5023,7 @@ MODELS['lob.sceau']=ctx=>{const b=K.make(381);
   b.add(K.oct(.13),{p:[0,-.1,.32],s:[1,1.4,.5],c:0xb48cff,ch:'g',jit:0});
   return{parts:[{name:'body',b}],bake:{}};};
 
-const TOIT=0x33457f,TOITL=0x4b61a6,CREPI=0xefe6d2,CREPID=0xd8ccb2;
+const TOIT=0x33457f,CREPI=0xefe6d2,CREPID=0xd8ccb2;
 MODELS['lob.mannequin']=ctx=>{const b=K.make(461),c=K.make(462),PIV=.55;
   b.add(K.cyl(.62,.7,.16,14),{p:[0,.08,0],c:PAL.stoneD,c2:PAL.stone,jit:.04});
   b.add(K.cyl(.1,.12,PIV-.12,8),{p:[0,.16+(PIV-.12)/2,0],c:PAL.woodD,c2:PAL.wood});
@@ -9528,7 +9526,6 @@ MODELS['vil.fontaine']=ctx=>{const b=K.make(451),st=K.make(452);
     FEUILL = 0x76b04e,
     RAISIN = 0x5a2e78,
     RAISINL = 0x9a63c0,
-    BIERE = 0xe8a33a,
     MOUSSE = 0xfff4dc;
   const ELK = ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'];
   const Y0 = 0.12,
