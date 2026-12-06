@@ -2861,6 +2861,508 @@ html.cielon #toast {
   font-style: normal;
   color: #ffcf5a;
 }
+/* (crew céleste) le sélecteur d'île « Sur quelle île tu vas ? » (lobby/selecteur.js ; croquis sel2 et sel3, aux couleurs du jeu) */
+#selV {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  color: var(--fg);
+  font-family: var(--body);
+  padding-block: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#selV[hidden] {
+  display: none;
+}
+#selV * {
+  box-sizing: border-box;
+}
+.sel-voile {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 20, 28, 0.66);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  z-index: -1;
+}
+.sel-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+}
+.sel-haut h1 {
+  font-family: var(--display);
+  font-size: 22px;
+  margin: 0;
+  font-weight: 700;
+  color: var(--fg);
+}
+.sel-dr {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.sel-nom {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 4px 12px;
+  background: rgba(8, 28, 38, 0.86);
+  color: var(--fg);
+}
+.sel-nomed {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 4px 2px 10px;
+}
+.sel-nomed input {
+  width: 120px;
+  background: transparent;
+  border: 0;
+  color: var(--fg);
+  font: inherit;
+  outline: none;
+}
+.sel-nomed button,
+.sel-x {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--gold);
+  font-family: var(--display);
+  font-weight: 700;
+  padding: 3px 10px;
+}
+.sel-x {
+  color: var(--fg);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  padding: 0;
+  background: rgba(8, 28, 38, 0.86);
+}
+.sel-rang {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  touch-action: pan-x;
+  padding-bottom: 2px;
+}
+.sel-rang > :first-child {
+  margin-left: auto;
+}
+.sel-rang > :last-child {
+  margin-right: auto;
+}
+.sel-carte {
+  flex: 1 0 180px;
+  max-width: 260px;
+  scroll-snap-align: start;
+  background: rgba(8, 28, 38, 0.86);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.sel-carte.sel-mien {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold) inset;
+}
+.sel-rdev .sel-carte.sel-mien {
+  flex: 0 0 190px;
+}
+.sel-img {
+  height: 74px;
+  flex: 0 0 74px;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+.sel-evo {
+  position: absolute;
+  right: 8px;
+  bottom: 5px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 12px;
+  color: rgba(255, 245, 230, 0.85);
+}
+.sel-past {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  background: rgba(6, 20, 28, 0.82);
+  border-radius: 20px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--gold);
+}
+.sel-past.m {
+  color: var(--fg);
+}
+.sel-enl {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(6, 20, 28, 0.82);
+  color: var(--fg);
+  font-size: 11px;
+  padding: 0;
+}
+.sel-nomi {
+  font-family: var(--display);
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg);
+}
+.sel-li {
+  font-size: 12px;
+  color: var(--mute);
+  line-height: 1.4;
+}
+.sel-li i {
+  font-style: normal;
+  color: var(--fg);
+}
+.sel-pt {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5fd068;
+  margin-right: 5px;
+  vertical-align: 1px;
+}
+.sel-pt.g {
+  background: #5d7078;
+}
+.sel-cs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 9px;
+  font-size: 11.5px;
+  font-family: var(--display);
+  font-weight: 700;
+}
+.sel-cs span {
+  white-space: nowrap;
+}
+.sel-cs .o {
+  color: var(--gold);
+}
+.sel-cs .a {
+  color: #7fe8ff;
+}
+.sel-cs .m {
+  color: #cfe0ff;
+}
+.sel-dp {
+  font-size: 11.5px;
+  color: var(--mute);
+  line-height: 1.35;
+  border-top: 1px solid var(--line);
+  padding-top: 5px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.sel-solid,
+.sel-creux {
+  margin-top: auto;
+  border-radius: 8px;
+  padding: 9px 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+  width: 100%;
+}
+.sel-solid {
+  background: var(--gold);
+  color: #1b1505;
+  border: 0;
+}
+.sel-creux {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+}
+.sel-creux.sel-orb {
+  margin-top: 0;
+  color: var(--gold);
+  border-color: var(--gold);
+  padding: 7px 0;
+  font-size: 13px;
+}
+.sel-sw {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--fg);
+}
+.sel-tog {
+  width: 34px;
+  height: 18px;
+  border-radius: 10px;
+  background: #3a4a52;
+  position: relative;
+  border: 0;
+  padding: 0;
+}
+.sel-tog i {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--mute);
+  transition: left 0.15s;
+}
+.sel-tog.on {
+  background: #3f8f4a;
+}
+.sel-tog.on i {
+  left: 18px;
+  background: #fff;
+}
+.sel-tog:disabled {
+  opacity: 0.45;
+}
+.sel-plus {
+  border-style: dashed;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+.sel-gros {
+  font-family: var(--display);
+  font-size: 40px;
+  color: var(--gold);
+  line-height: 1;
+}
+.sel-code {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: var(--display);
+  letter-spacing: 2px;
+  color: var(--fg);
+  font-size: 13px;
+  width: 100%;
+  background: transparent;
+  outline: none;
+}
+.sel-deux {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+.sel-deux .sel-solid,
+.sel-deux .sel-creux {
+  margin: 0;
+}
+.sel-dev {
+  flex: 1 1 auto;
+  max-width: none;
+  padding: 14px 16px;
+  gap: 9px;
+  border-color: var(--gold);
+}
+.sel-grand {
+  font-size: 19px;
+}
+.sel-t13 {
+  font-size: 13px;
+}
+.sel-nomcrew {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0;
+  padding: 7px 12px;
+}
+.sel-nomcrew input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: var(--fg);
+  font: 700 15px var(--display);
+  outline: none;
+}
+.sel-nomcrew small {
+  color: var(--mute);
+  font-size: 12px;
+  font-family: var(--body);
+  white-space: nowrap;
+}
+.sel-lignes {
+  font-size: 12.5px;
+}
+.sel-bas {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+}
+.sel-bas .sel-creux {
+  flex: 1;
+  margin: 0;
+}
+.sel-bas .sel-solid {
+  flex: 2;
+  margin: 0;
+}
+.sel-msg {
+  margin: 0;
+  min-height: 0;
+  font-size: 12.5px;
+  color: var(--gold);
+  text-align: center;
+}
+.sel-msg:empty {
+  display: none;
+}
+/* (crew céleste) le nom du crew dans « Crew et îles » */
+.cr-nomc input {
+  width: 160px;
+}
+/* (crew céleste, partie C) Décorer son appart : le panneau du bas (lobby/deco.js) */
+#decoV {
+  position: absolute;
+  left: 50%;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 7;
+  width: min(440px, 50vw);
+  padding: 6px 8px 8px;
+  border-radius: 14px;
+  background: rgba(5, 18, 25, 0.84);
+  border: 1px solid var(--line, #2a4a55);
+  color: #fff;
+  font: 600 13px var(--body, system-ui);
+  touch-action: manipulation;
+  user-select: none;
+}
+#decoV[hidden] {
+  display: none;
+}
+#decoV .dc-haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+#decoV .dc-haut b {
+  font: 800 15px var(--display, system-ui);
+  color: #ffcf5a;
+}
+#decoV .dc-n {
+  font: 700 13px var(--display, system-ui);
+  color: #cfe0ff;
+}
+#decoV .dc-why {
+  display: block;
+  min-height: 15px;
+  font: 700 12px var(--display, system-ui);
+  color: #7cf07a;
+}
+#decoV.dc-rouge .dc-why {
+  color: #ff6b5a;
+}
+#decoV .dc-liste {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 0;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+#decoV .dc-c {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 4px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #2a4a55);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font: 700 12px var(--display, system-ui);
+}
+#decoV .dc-c small {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font: 600 11px var(--body, system-ui);
+  color: #cfe0ff;
+}
+#decoV .dc-c.inv small {
+  color: #7cf07a;
+}
+#decoV .dc-c.on {
+  border-color: #ffcf5a;
+  background: rgba(255, 207, 90, 0.18);
+}
+#decoV .dc-c[disabled] {
+  opacity: 0.5;
+}
+#decoV .dc-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 4px;
+}
+#decoV .dc-b {
+  min-width: 46px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: rgba(20, 40, 50, 0.85);
+  color: #fff;
+  font: 800 15px var(--display, system-ui);
+}
+#decoV .dc-ok {
+  background: #2f9d4a;
+}
+#decoV .dc-non {
+  background: #b8433a;
+}
+#decoV .dc-b[disabled] {
+  opacity: 0.4;
+}
 </style>
 
 <div id="stage">
@@ -2904,6 +3406,8 @@ html.cielon #toast {
 <div id="netV" class="veil pm" hidden></div>
 <div id="crewV" class="veil pm" hidden></div>
 <div id="absV" class="veil pm" hidden></div>
+<!-- (crew céleste) le sélecteur d'île : « Sur quelle île tu vas ? » (lobby/selecteur.js) -->
+<div id="selV" hidden></div>
 
 <div id="upV" class="veil" hidden><div class="card">
   <div class="row"><h1 id="upT"></h1><button class="solid" id="upX">Retour</button></div>
@@ -6236,7 +6740,31 @@ N('v4', 'v', 3, 0, 'v2', 'heart', 'Points de vie', 3, 70, 'hHp', 20, L => BAL.he
 }
 };
 const arsLu = a => (Array.isArray(a) ? a.filter(w => typeof w === 'string').slice(0, 3) : []);
-let save = { shards: 300, lv: {}, hl: null, aj: true, aj2: 1, crewIci: '', crews: [], monCrew: '', monSync: '' };
+let save = {
+shards: 300,
+lv: {},
+hl: null,
+aj: true,
+aj2: 1,
+crewIci: '',
+crews: [],
+monCrew: '',
+monSync: '',
+invites: [],
+selVu: {},
+rendus: {}
+};
+const ilesLu = a =>
+Array.isArray(a)
+? a
+.filter(o => o && typeof o === 'object' && typeof o.c === 'string' && /^[A-Z0-9]{10}$/.test(o.c))
+.map(o => ({ c: o.c, n: typeof o.n === 'string' ? o.n.slice(0, 30) : '' }))
+.slice(0, 12)
+: [];
+const nbLu = o =>
+o && typeof o === 'object' && !Array.isArray(o)
+? Object.keys(o).reduce((r, k) => (Number.isFinite(o[k]) ? ((r[k] = o[k]), r) : r), {})
+: {};
 try {
 const r = JSON.parse(localStorage.getItem('ile5-save'));
 if (r && typeof r.shards === 'number')
@@ -6311,6 +6839,9 @@ crewIci: typeof r.crewIci === 'string' ? r.crewIci : '',
 crews: Array.isArray(r.crews) ? r.crews : [],
 monCrew: typeof r.monCrew === 'string' ? r.monCrew : '',
 monSync: typeof r.monSync === 'string' ? r.monSync : '',
+invites: ilesLu(r.invites),
+selVu: nbLu(r.selVu),
+rendus: nbLu(r.rendus),
 place: r.place && typeof r.place === 'object' && !Array.isArray(r.place) ? r.place : undefined,
 pv: r.pv && typeof r.pv === 'object' && !Array.isArray(r.pv) ? r.pv : undefined,
 past: r.past === false ? false : undefined,
@@ -6320,6 +6851,7 @@ coffre: r.coffre && typeof r.coffre === 'object' && !Array.isArray(r.coffre) ? r
 mus: r.mus === false ? false : undefined,
 met: r.met && typeof r.met === 'object' && !Array.isArray(r.met) ? r.met : undefined,
 inv: r.inv && typeof r.inv === 'object' && !Array.isArray(r.inv) ? r.inv : undefined,
+apd: r.apd && typeof r.apd === 'object' && !Array.isArray(r.apd) ? r.apd : undefined,
 geants: r.geants ? 1 : undefined,
 az: Number.isFinite(r.az) && r.az > 0 ? r.az : undefined,
 mb: Number.isFinite(r.mb) && r.mb > 0 ? r.mb : undefined,
@@ -28920,16 +29452,46 @@ sol(marche, Math.min(b0, b1) - 0.1, Math.max(b0, b1) + 0.1, zlo2, zhi2, y1);
 }
 return { zl: z0 - dz * 1.1, xp: (b0 + b1) / 2 };
 };
+const secteur = (marche, cx, cz, r0, r1, y, a0, da, dy) => marche.push([cx, cz, r0, r1, y, a0, da, dy || 0]);
+const hautSecteur = (q, x, z) => {
+const dx = x - q[0],
+dz = z - q[1],
+d = Math.hypot(dx, dz);
+if (d < q[2] || d > q[3]) return -1e9;
+let t = Math.atan2(dx, dz) - q[5];
+t = ((t % (2 * PI)) + 2 * PI) % (2 * PI);
+return t <= q[6] ? q[4] + (q[7] * t) / (q[6] || 1) : -1e9;
+};
 const hautMarche = (marche, x, z, y) => {
 let h = -1e9;
-for (const q of marche)
-if (x > q[0] && x < q[1] && z > q[2] && z < q[3]) {
-const v = q[4] + ((q[5] - q[4]) * (z - q[2])) / (q[3] - q[2]);
+for (const q of marche) {
+let v = -1e9;
+if (q.length === 8) v = hautSecteur(q, x, z);
+else if (q.length === 4) v = Math.hypot(x - q[0], z - q[1]) < q[2] ? q[3] : -1e9;
+else if (q.length === 5) {
+const dd = Math.hypot(x - q[0], z - q[1]);
+v = dd >= q[2] && dd <= q[3] ? q[4] : -1e9;
+} else if (x > q[0] && x < q[1] && z > q[2] && z < q[3]) v = q[4] + ((q[5] - q[4]) * (z - q[2])) / (q[3] - q[2]);
 if (v - y < 1.4 && v > h) h = v;
 }
 return h;
 };
-return { PI, mur, cadre, rond, anneau, disque, couronne, rampe, sol, perron, monte, hautMarche };
+return {
+PI,
+mur,
+cadre,
+rond,
+anneau,
+disque,
+couronne,
+rampe,
+sol,
+perron,
+monte,
+secteur,
+hautSecteur,
+hautMarche
+};
 })();
 {
 const HEROS = [0xff6a3a, 0x4aa8ff, 0x5ccf6a, 0xffd84a, 0xbfefff, 0xb08a5a];
@@ -30834,6 +31396,1176 @@ rad: 21 * g
 MODELS['vil.maison'] = MODELS['cel.maison'];
 }
 {
+const PALC = [0xffcf5a, 0x4aa8ff, 0x5ccf6a, 0xff7aa8, 0xb07cff, 0xff8a3a];
+const murX = (b, x0, x1, zc, y0, H, e, baies, c, c2) => {
+let x = x0;
+for (const [xa, xb, h] of (baies || []).slice().sort((p, q) => p[0] - q[0])) {
+if (xa > x + 0.01) b.add(K.box(xa - x, H, e), { p: [(x + xa) / 2, y0 + H / 2, zc], c, c2, jit: 0.02 });
+if (h < H - 0.01)
+b.add(K.box(xb - xa, H - h, e), { p: [(xa + xb) / 2, y0 + h + (H - h) / 2, zc], c, c2, jit: 0.02 });
+x = xb;
+}
+if (x1 > x + 0.01) b.add(K.box(x1 - x, H, e), { p: [(x + x1) / 2, y0 + H / 2, zc], c, c2, jit: 0.02 });
+};
+const murZ = (b, z0, z1, xc, y0, H, e, baies, c, c2) => {
+let z = z0;
+for (const [za, zb, h] of (baies || []).slice().sort((p, q) => p[0] - q[0])) {
+if (za > z + 0.01) b.add(K.box(e, H, za - z), { p: [xc, y0 + H / 2, (z + za) / 2], c, c2, jit: 0.02 });
+if (h < H - 0.01)
+b.add(K.box(e, H - h, zb - za), { p: [xc, y0 + h + (H - h) / 2, (za + zb) / 2], c, c2, jit: 0.02 });
+z = zb;
+}
+if (z1 > z + 0.01) b.add(K.box(e, H, z1 - z), { p: [xc, y0 + H / 2, (z + z1) / 2], c, c2, jit: 0.02 });
+};
+const colMur = (col, x0, z0, x1, z1, r, y, trous) => {
+const L = Math.hypot(x1 - x0, z1 - z0),
+ux = (x1 - x0) / (L || 1),
+uz = (z1 - z0) / (L || 1);
+let segs = [[0, L]];
+for (const [a, bb] of trous || []) {
+const A = a - r,
+Bq = bb + r,
+n = [];
+for (const [s, e] of segs) {
+if (Bq <= s || A >= e) {
+n.push([s, e]);
+continue;
+}
+if (A > s) n.push([s, A]);
+if (Bq < e) n.push([Bq, e]);
+}
+segs = n;
+}
+for (const [s, e] of segs) {
+const n = Math.max(1, Math.ceil((e - s) / (r * 1.5)));
+for (let i = 0; i <= n; i++) {
+const t = s + ((e - s) * i) / n,
+x = x0 + ux * t,
+z = z0 + uz * t;
+col.push(y ? [x, z, r, y[0], y[1]] : [x, z, r]);
+}
+}
+};
+const secPoly = (cx, cz, r0, r1, a0, a1, n) => {
+const o = [];
+for (let i = 0; i <= n; i++) {
+const a = a0 + ((a1 - a0) * i) / n;
+o.push([cx + Math.sin(a) * r1, cz + Math.cos(a) * r1]);
+}
+for (let i = n; i >= 0; i--) {
+const a = a0 + ((a1 - a0) * i) / n;
+o.push([cx + Math.sin(a) * r0, cz + Math.cos(a) * r0]);
+}
+return o;
+};
+const PIECES = { gp: 'Grande pièce', ch: 'Chambre', tr: 'Salon des trophées', ba: 'Bassin', ja: "Jardin d'hiver" };
+const pieces = (L, XI) => {
+const Wi = 2 * XI,
+R = [],
+add = (k, x0, x1) => R.push({ k, nom: PIECES[k], x0, x1 });
+if (L <= 1) add('gp', -XI, XI);
+else if (L === 2) {
+const w = 0.36 * Wi;
+add('ch', -XI, -XI + w);
+add('gp', -XI + w, XI);
+} else {
+const gw = (L === 3 ? 0.44 : L === 4 ? 0.36 : 0.32) * Wi,
+s = (Wi - gw) / 2,
+g0 = -gw / 2,
+g1 = gw / 2;
+if (L === 3) {
+add('ch', -XI, g0);
+add('gp', g0, g1);
+add('tr', g1, XI);
+} else if (L === 4) {
+const wc = Math.max(6.3, s * 0.58);
+add('ch', -XI, -XI + wc);
+add('ba', -XI + wc, g0);
+add('gp', g0, g1);
+add('tr', g1, XI);
+} else {
+add('ch', -XI, -XI + s / 2);
+add('ba', -XI + s / 2, g0);
+add('gp', g0, g1);
+add('tr', g1, g1 + s / 2);
+add('ja', g1 + s / 2, XI);
+}
+}
+return R;
+};
+MODELS['cel.palais'] = ctx => {
+const { PI, TWO, C } = CEL,
+L = Math.max(1, Math.min(6, Math.round(+ctx.lvl || 1))),
+g = +ctx.g || 1 + (L - 1) * 0.2,
+N = Math.max(1, Math.min(6, Math.round(+ctx.n || 1))),
+COLS = Array.isArray(ctx.cols) ? ctx.cols : null,
+or = L >= 6,
+b = K.make(931),
+parts = [];
+const F = 1.0 + 0.5 * g,
+FY = F + 0.12,
+XC = 11 * g,
+ZB = -10 * g,
+ZC = -2.5 * g,
+XI = XC - 0.6,
+ZBI = ZB + 0.6,
+ZCI = ZC - 0.6,
+HR = 5 + 2 * g,
+HE = 5.5 + 1.5 * g,
+DE = HE + 0.9,
+T0 = F + HR + 0.9,
+Y = i => T0 + i * DE,
+S = i => Y(i) + 0.06,
+T = T0 + N * DE,
+XW = 18 * g,
+ZW = 6 * g,
+HW = HR,
+TW = F + HW + 0.9,
+FLE = [0xff7aa8, 0xffd84a, 0xb07cff, 0xff9a4a],
+AMB = { glow: C.AMB, glowl: C.AMBL },
+pw = Math.min(5.5, 3 + g),
+ph = Math.min(8.5, 4.4 + 1.6 * g),
+PLATRE = 0xf3e6d0,
+PLATRED = 0xe2cfb2,
+RT = 3.4 + 1.3 * g,
+TZ = ZB - RT + 0.9,
+RIN = RT - 0.6,
+RN = 0.6 + 0.3 * g,
+AL = 0.3,
+DW = 1.8,
+DH = Math.min(HE - 1.6, 3.2 + 0.4 * g),
+hPF = HE - 3.6,
+HB = T + 5 + 3 * g,
+couleur = i => (COLS && COLS[i] !== undefined && COLS[i] !== null ? +COLS[i] : PALC[i === N - 1 ? 0 : N - 1 - i]),
+col = [],
+marche = [],
+yHall = [-3, T0 - 0.6],
+yEt = i => [Y(i) - 0.5, Y(i) + HE + 0.3];
+const NIV = [FY];
+for (let i = 0; i < N; i++) NIV.push(S(i));
+CEL.socle(b, 2 * XW + 12, ZW + 4 - (ZB - 3), (ZW + 4 + ZB - 3) / 2, F, 2 * XC - 2);
+b.group({ p: [0, 0, TZ] }, q => CEL.socleRond(q, RT + 1.2, F, 0));
+const facade = (face, z, y0, H, m, o) => {
+for (const s of [-1, 1]) {
+const u0 = s > 0 ? m : -XC,
+u1 = s > 0 ? XC : -m;
+CEL.mur(b, face, u0, u1, z, y0, H, Object.assign({ n: Math.max(1, Math.round((u1 - u0) / 4.6)) }, o));
+}
+const sg = face === 'f' ? 1 : -1;
+b.add(K.box(2 * m, 0.75, 0.16), {
+p: [0, y0 + H - 0.62, z + sg * 0.06],
+c: o.frise || C.NUIT,
+c2: o.frise ? K.mix(o.frise, 0xffffff, 0.2) : C.NUITL,
+jit: 0
+});
+b.add(K.box(2 * m + 0.2, 0.1, 0.26), { p: [0, y0 + H - 1.04, z + sg * 0.08], c: C.DOR, ch: 's', jit: 0 });
+};
+const cadrePorte = (z, y0, w, h, ep) => {
+for (const sz of [-1, 1]) {
+const zz = z + sz * (ep / 2 + 0.08);
+for (const s of [-1, 1])
+b.add(K.box(0.28, h, 0.18), {
+p: [s * (w / 2 + 0.14), y0 + h / 2, zz],
+c: C.DOR,
+c2: C.DORL,
+ch: 's',
+jit: 0
+});
+b.add(K.box(w + 0.56, 0.3, 0.18), { p: [0, y0 + h + 0.15, zz], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+}
+};
+b.add(K.box(2 * XC, 0.12, ZC - ZB), { p: [0, F + 0.06, (ZB + ZC) / 2], c: C.MARD, c2: C.MAR, jit: 0.02 });
+murX(b, -XC, XC, ZB + 0.3, F, HR, 0.6, [[-DW / 2, DW / 2, DH]], C.MARD, C.MAR);
+for (const s of [-1, 1]) murZ(b, ZB, ZC, s * (XC - 0.3), F, HR, 0.6, null, C.MARD, C.MAR);
+murX(b, -XC, XC, ZC - 0.3, F, HR, 0.6, [[-pw / 2 - 0.1, pw / 2 + 0.1, ph]], C.MARD, C.MAR);
+for (const s of [-1, 1]) {
+for (const z of [ZB, ZC]) b.add(K.box(1.1, HR + 0.2, 1.1), { p: [s * XC, F + HR / 2, z], c: C.MAR, jit: 0.02 });
+b.add(K.box(0.7, ph, 0.3), {
+p: [s * (pw / 2 + 0.25), F + ph / 2, ZC + 0.12],
+c: C.DOR,
+c2: C.DORL,
+ch: 's',
+jit: 0
+});
+}
+{
+const lr = Math.min(pw / 2 - 0.6, HR - ph - 0.5);
+if (lr > 0.6)
+b.group({ p: [0, F + ph, ZC + 0.02] }, q => {
+CEL.plat(
+q,
+[
+[-lr, 0],
+[lr, 0]
+].concat(CEL.arc(0, 0, lr, 0, PI, 10)),
+0,
+0.06,
+{ c: C.AMB, c2: C.AMBL, ch: 'g', jit: 0 }
+);
+q.add(K.torus(lr + 0.15, 0.16, 4, 18, PI), { p: [0, 0, 0.1], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+});
+}
+if (XC - pw / 2 - 0.1 > 4)
+for (const s of [-1, 1])
+CEL.mur(b, 'f', s > 0 ? pw / 2 + 1.0 : -XC, s > 0 ? XC : -pw / 2 - 1.0, ZC, F, HR, Object.assign({ or }, AMB));
+facade('a', ZB, F, HR, DW / 2 + 0.9, Object.assign({ or }, AMB));
+cadrePorte(ZB + 0.3, F, DW, DH, 0.6);
+b.add(K.box(2 * XC + 1.2, 0.9, ZC - ZB + 1.2), { p: [0, F + HR + 0.45, (ZB + ZC) / 2], c: C.MAR, jit: 0.02 });
+b.add(K.box(2 * XC + 1.3, 0.22, ZC - ZB + 1.3), {
+p: [0, F + HR + 0.2, (ZB + ZC) / 2],
+c: C.DOR,
+c2: C.DORL,
+ch: 's',
+jit: 0
+});
+const noms = [],
+etages = [];
+for (let i = 0; i < N; i++) {
+const chef = i === N - 1,
+cl = couleur(i),
+y0 = Y(i),
+oo = Object.assign({ or: or || chef, rows: 1, fh: HE - 3.6, frise: chef ? 0x6a3fd0 : undefined }, AMB);
+murX(b, -XC, XC, ZB + 0.3, y0, HE, 0.6, [[-DW / 2, DW / 2, DH]], C.MARD, C.MAR);
+murX(b, -XC, XC, ZC - 0.3, y0, HE, 0.6, [[-1.3, 1.3, hPF]], C.MARD, C.MAR);
+for (const s of [-1, 1]) murZ(b, ZB, ZC, s * (XC - 0.3), y0, HE, 0.6, null, C.MARD, C.MAR);
+facade('f', ZC, y0, HE, 2.2, oo);
+facade('a', ZB, y0, HE, DW / 2 + 0.9, oo);
+for (const s of [-1, 1])
+CEL.mur(
+b,
+s > 0 ? 'd' : 'g',
+ZB,
+ZC,
+s * XC,
+y0,
+HE,
+Object.assign({}, oo, { n: Math.max(1, Math.round((ZC - ZB) / 4.6)) })
+);
+cadrePorte(ZB + 0.3, y0, DW, DH, 0.6);
+b.add(K.box(2 * XC + 1.2, 0.9, ZC - ZB + 1.2), { p: [0, y0 + HE + 0.45, (ZB + ZC) / 2], c: C.MAR, jit: 0.02 });
+b.add(K.box(2 * XC + 1.3, 0.22, ZC - ZB + 1.3), {
+p: [0, y0 + HE + 0.2, (ZB + ZC) / 2],
+c: C.DOR,
+c2: C.DORL,
+ch: 's',
+jit: 0
+});
+b.add(K.box(2 * XC + 1.2, 0.36, 2.6), { p: [0, y0 - 0.12, ZC + 1.3], c: C.MAR, jit: 0 });
+b.add(K.box(2 * XC + 1.3, 0.14, 2.7), { p: [0, y0 - 0.32, ZC + 1.3], c: C.DOR, ch: 's', jit: 0 });
+for (let k = 0; k <= Math.round(4 * g); k++)
+b.add(K.box(0.5, 0.9, 2.2, 1, 0.3), {
+p: [-XC + (2 * XC * k) / Math.round(4 * g), y0 - 0.75, ZC + 1.1],
+c: C.MAR,
+jit: 0
+});
+CEL.balustrade(b, -XC - 0.5, ZC + 2.5, XC + 0.5, ZC + 2.5, y0 + 0.06, or || chef);
+for (const sx of [-1, 1])
+CEL.balustrade(b, sx * (XC + 0.5), ZC + 0.3, sx * (XC + 0.5), ZC + 2.5, y0 + 0.06, or || chef);
+CEL.plat(
+b,
+[
+[-1.3, 0],
+[1.3, 0]
+].concat(CEL.arc(0, 0, 1.3, 0, PI, 8)),
+ZC + 0.04,
+0.06,
+{ p: [0, y0 + hPF, 0], c: C.AMB, c2: C.AMBL, ch: 'g', jit: 0 }
+);
+b.add(K.torus(1.45, 0.16, 4, 14, PI), { p: [0, y0 + hPF, ZC + 0.16], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+for (const s of [-1, 1]) {
+b.add(K.box(0.3, hPF, 0.3), { p: [s * 1.45, y0 + hPF / 2, ZC + 0.1], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+b.add(K.box(0.08, hPF - 0.1, 1.25), {
+p: [s * 1.25, y0 + hPF / 2, ZCI - 0.66],
+c: C.AMBL,
+c2: 0xffffff,
+ch: 'g',
+jit: 0
+});
+b.add(K.box(0.12, hPF, 0.1), { p: [s * 1.25, y0 + hPF / 2, ZCI - 1.3], c: C.DOR, ch: 's', jit: 0 });
+}
+b.group({ p: [0, y0 - 0.3, ZC + 2.75], s: [1.5 * Math.sqrt(g), 1.2, 1] }, q =>
+CEL.banniere(q, [0, 0, 0], 0, Math.min(3.4, HE * 0.42), cl)
+);
+const wn = 3.2 + 0.4 * g,
+hn = 0.82;
+b.add(K.box(wn + 0.2, hn + 0.2, 0.12), { p: [0, y0 + 0.62, ZC + 2.64], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+noms.push({ et: i, p: [0, y0 + 0.62, ZC + 2.71], ry: 0, w: wn, h: hn });
+b.add(K.oct(0.5), { p: [0, y0 + HE - 1.0, ZC + 0.3], s: [1, 1, 0.4], c: cl, ch: 'g', jit: 0 });
+b.add(K.box(2.0, 0.66, 0.1), { p: [0, S(i) + DH + 0.62, ZB - 0.05], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+noms.push({ et: i, p: [0, S(i) + DH + 0.62, ZB - 0.11], ry: PI, w: 1.8, h: 0.5 });
+etages.push({ y0, col: cl });
+}
+const hr = 3.6 * g,
+dz = ZC - ZB;
+b.group({ p: [0, T, (ZB + ZC) / 2], r: [0, PI / 2, 0] }, q =>
+CEL.plat(
+q,
+[
+[-dz / 2 - 0.7, 0],
+[dz / 2 + 0.7, 0],
+[0, hr]
+],
+-XC - 0.4,
+2 * XC + 0.8,
+{ c: C.ARD, c2: C.ARDL, jit: 0.02 }
+)
+);
+b.add(K.box(2 * XC + 1.2, 0.5, 0.5), { p: [0, T + hr, (ZB + ZC) / 2], c: C.DOR, ch: 's', jit: 0 });
+{
+const CH = L >= 5 ? [-0.7, -0.25, 0.25, 0.7] : [0.55],
+fu = K.make(932);
+CH.forEach((t, i) => {
+const x = t * XC,
+z = (ZB + ZC) / 2 - 0.6 * g,
+yt = T + hr + 1.5 * g;
+b.add(K.box(1.5 * Math.sqrt(g), yt - T, 1.5 * Math.sqrt(g)), {
+p: [x, (yt + T) / 2, z],
+c: C.MARD,
+c2: C.MAR,
+jit: 0.02
+});
+b.add(K.box(1.9 * Math.sqrt(g), 0.4, 1.9 * Math.sqrt(g)), { p: [x, yt + 0.2, z], c: C.DOR, ch: 's', jit: 0 });
+for (let k = 0; k < 4; k++)
+fu.add(K.ico((0.5 + k * 0.2) * Math.sqrt(g), 1), {
+p: [x + k * 0.3, yt + 1.0 + k * 1.0 * Math.sqrt(g), z - k * 0.15 + (i % 2) * 0.2],
+c: C.FUM,
+c2: C.FUML,
+jit: 0.06
+});
+});
+parts.push({
+name: 'fumee',
+b: fu,
+parent: 'body',
+pivot: [0, T + hr, (ZB + ZC) / 2],
+anim: [{ k: 'pos', axis: 'y', amp: 0.5, sp: 0.5 }]
+});
+if (L >= 5) {
+const nl = Math.round(4 * g);
+for (let i = 0; i < nl; i++)
+b.group({ p: [-XC + (2 * XC * (i + 0.5)) / nl, T + hr * 0.42, ZC - dz * 0.24] }, q => {
+q.add(K.box(1.9, 2.2, 2.4), { p: [0, 0.2, -1.0], c: C.MAR, jit: 0 });
+CEL.plat(q, CEL.archP(0.6, 0.9, 6), 0.22, 0.05, { p: [0, -0.4, 0], c: C.AMB, c2: C.AMBL, ch: 'g', jit: 0 });
+q.add(K.cone(1.5, 1.2, 4), { p: [0, 1.9, -1.0], r: [0, PI / 4, 0], c: C.ARD, jit: 0 });
+});
+}
+}
+{
+const np = g >= 1.5 ? 6 : 4,
+XP = (np === 6 ? 5.2 : 3.6) * Math.sqrt(g),
+HP = HR - 0.9;
+CEL.portique(b, {
+X: XP,
+zf: ZC,
+zp: ZC + 3.2 + 1.2 * g,
+F,
+H: HP,
+n: np,
+or,
+r: 0.42 * Math.pow(g, 0.7),
+hf: 2.4 * Math.sqrt(g),
+tympan: 0x8a4a2a
+});
+for (let i = 0; i < np; i++)
+PRAT.rond(col, -XP + 1 + ((2 * XP - 2) * i) / (np - 1), ZC + 2.3 + 1.2 * g, 0.42 * Math.pow(g, 0.7) + 0.1, [
+-3,
+F + HR
+]);
+}
+let topB = 0;
+{
+const NB = 22,
+wp = (TWO * RT) / NB + 0.12;
+for (let k = 0; k < NB; k++) {
+const a = ((k + 0.5) * TWO) / NB,
+x = Math.sin(a) * (RT - 0.3),
+z = TZ + Math.cos(a) * (RT - 0.3),
+y0 = z > ZB - 0.35 ? T : F;
+b.add(K.box(wp, HB - y0, 0.6), { p: [x, (y0 + HB) / 2, z], r: [0, a, 0], c: C.MARD, c2: C.MAR, jit: 0.02 });
+}
+const sauf = { open: true, a0: 0.95, arc: TWO - 1.9 };
+b.add(K.cyl(RT + 0.5, RT + 0.7, 1.2, 20, sauf), { p: [0, F + 0.6, TZ], c: C.MARD, jit: 0.02 });
+const yf = [];
+for (let y = F + 3; y < HB - 5; y += 7) yf.push(y);
+for (const y of yf.concat([T, HB - 0.3]))
+b.add(K.cyl(RT + 0.25, RT + 0.25, 0.35, 22, y < T + 0.5 ? sauf : { open: true }), {
+p: [0, y, TZ],
+c: C.DOR,
+c2: C.DORL,
+ch: 's',
+jit: 0
+});
+for (const y of yf)
+for (let k = 0; k < 6; k++) {
+const a = (k * TWO) / 6 + PI / 6;
+if (y < T && Math.cos(a) > 0.55) continue;
+CEL.fenetre(
+b,
+[Math.sin(a) * (RT + 0.02), y, TZ + Math.cos(a) * (RT + 0.02)],
+a,
+Math.min(0.75, RT * 0.22),
+Math.min(2.6, RT * 0.7),
+or,
+C.AMB,
+C.AMBL
+);
+}
+b.add(K.cyl(RT + 0.5, RT + 0.5, 0.5, 22), { p: [0, HB + 0.25, TZ], c: C.MAR, jit: 0 });
+b.group({ p: [0, 0, TZ] }, q => (topB = CEL.dome(q, HB + 0.5, RT + 0.2, true, false)));
+b.add(K.cyl(RT + 1.3, RT + 0.3, 0.6, 22), { p: [0, HB - 3.3, TZ], c: C.MAR, jit: 0 });
+const nb = Math.round((TWO * (RT + 1.1)) / 0.85);
+for (let i = 0; i < nb; i++)
+b.add(K.cyl(0.07, 0.1, 0.85, 5), {
+p: [Math.sin((i * TWO) / nb) * (RT + 1.1), HB - 2.55, TZ + Math.cos((i * TWO) / nb) * (RT + 1.1)],
+c: C.MAR,
+jit: 0
+});
+b.add(K.torus(RT + 1.1, 0.09, 4, 32), { p: [0, HB - 2.1, TZ], r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+const gy = topB + 0.3,
+gs = g;
+CEL.tourne(parts, 933, 'girouette', [0, gy, TZ], 'y', 0.4, q => {
+q.add(K.cyl(0.05 * gs, 0.05 * gs, 1.4 * gs, 4), { p: [0, gy + 0.4 * gs, TZ], c: C.DOR, jit: 0 });
+q.add(K.box(2.0 * gs, 0.08 * gs, 0.08 * gs), { p: [0, gy + 0.8 * gs, TZ], c: C.DOR, ch: 's', jit: 0 });
+q.add(K.cone(0.25 * gs, 0.6 * gs, 4), {
+p: [1.1 * gs, gy + 0.8 * gs, TZ],
+r: [0, 0, -PI / 2],
+c: C.DORL,
+ch: 's',
+jit: 0
+});
+CEL.plat(
+q,
+[
+[0, 0],
+[0.7 * gs, 0.35 * gs],
+[0.7 * gs, -0.35 * gs]
+],
+TZ - 0.03,
+0.06,
+{ p: [-1.2 * gs, gy + 0.8 * gs, 0], c: C.DOR, ch: 's', jit: 0 }
+);
+});
+topB += 1.4 * gs;
+}
+const es = K.make(939);
+{
+es.add(K.cyl(RIN, RIN, 0.12, 22), { p: [0, F + 0.06, TZ], c: C.MARD, c2: C.MAR, jit: 0.02 });
+const yTop = S(N - 1) + HE - 0.2;
+es.add(K.cyl(RN, RN, yTop - F, 12), { p: [0, (F + yTop) / 2, TZ], c: C.MARD, c2: C.MAR, jit: 0.02 });
+es.add(K.cyl(RIN + 0.05, RIN + 0.05, 0.3, 22), { p: [0, yTop + 0.15, TZ], c: C.MAR, jit: 0 });
+for (let k = 1; k <= N; k++) {
+const y = NIV[k];
+es.add(K.prism(secPoly(0, TZ, RN, RIN, -AL - 0.05, AL + 0.05, 5), 0.32, { y0: y - 0.32 }), {
+c: C.MAR,
+jit: 0
+});
+es.add(K.cyl(RN + 0.12, RN + 0.12, 0.2, 12), { p: [0, y + 0.9, TZ], c: C.DOR, ch: 's', jit: 0 });
+}
+for (let k = 0; k < N; k++) {
+const y0 = NIV[k],
+rise = NIV[k + 1] - y0,
+ns = Math.ceil(rise / 0.3),
+da = (TWO - 2 * AL) / ns,
+rail = [];
+for (let j = 0; j < ns; j++) {
+const a0 = AL + j * da,
+yt = y0 + (rise * (j + 1)) / ns;
+es.add(K.prism(secPoly(0, TZ, RN, RIN, a0, a0 + da + 0.01, 1), 0.34, { y0: yt - 0.34 }), {
+c: j % 2 ? C.MAR : C.MARD,
+jit: 0
+});
+}
+for (let j = 0; j <= 16; j++) {
+const a = AL + ((TWO - 2 * AL) * j) / 16,
+rr = RIN - 0.15;
+rail.push([Math.sin(a) * rr, y0 + (rise * j) / 16 + 1.0, TZ + Math.cos(a) * rr]);
+}
+es.add(K.tube(rail, 0.06, 4), { c: C.DOR, ch: 's', jit: 0 });
+for (const a of [PI - 0.7, PI + 0.7])
+es.add(K.oct(0.3), {
+p: [Math.sin(a) * (RIN - 0.1), NIV[k + 1] + 2.6, TZ + Math.cos(a) * (RIN - 0.1)],
+s: [1, 1.5, 1],
+c: C.AMB,
+c2: C.AMBL,
+ch: 'g',
+jit: 0
+});
+}
+PRAT.disque(marche, 0, TZ, RIN, FY);
+for (let k = 1; k <= N; k++) marche.push([0, TZ, RN, RIN, NIV[k], -AL, 2 * AL, 0]);
+for (let k = 0; k < N; k++) marche.push([0, TZ, RN, RIN, NIV[k], AL, TWO - 2 * AL, NIV[k + 1] - NIV[k]]);
+PRAT.rond(col, 0, TZ, RN + 0.12);
+PRAT.anneau(col, 0, TZ, RIN + 0.45, 0.55, null, (x, z) => z > ZB - 0.35);
+PRAT.anneau(col, 0, TZ, RT + 1.6, 0.7, [-3, F - 0.3], (x, z) => z > ZB - 3.7);
+PRAT.disque(marche, 0, TZ, RT + 1.2, F);
+}
+const d = K.make(936),
+fe = K.make(937),
+di = K.make(938),
+chez = [],
+toiles = [],
+mqs = [],
+feux = [],
+zm = (ZB + ZC) / 2,
+xh = -XC * 0.5,
+cw = Math.min(4.5 * g, XC - 3.5);
+{
+b.add(K.box(cw, 3.6 * g, 1.0), { p: [xh, F + 1.8 * g, ZB + 1.1], c: C.MAR, jit: 0 });
+CEL.plat(b, CEL.archP(1.3 * g, 0.9 * g, 8), ZB + 1.62, 0.06, { p: [xh, F, 0], c: 0x3b2a2a, jit: 0 });
+fe.add(K.ico(0.6 * g, 1), {
+p: [xh, FY + 0.5 * g, ZB + 1.5],
+s: [1, 1.3, 0.8],
+c: C.FEU,
+c2: C.FEUL,
+ch: 'g',
+jit: 0.08
+});
+b.add(K.box(cw + 0.5, 0.25, 1.4), { p: [xh, F + 2.6 * g, ZB + 1.3], c: C.DOR, ch: 's', jit: 0 });
+colMur(col, xh - cw / 2, ZB + 1.1, xh + cw / 2, ZB + 1.1, 0.8, yHall);
+const hban = Math.min(2.2, (HR - 0.9 - 3.6 * g) / 1.1 - 0.5);
+if (hban > 0.8)
+b.group({ p: [xh, F + HR - 0.6, ZB + 1.65], s: [1.4, 1.1, 1] }, q =>
+CEL.banniere(q, [0, 0, 0], 0, hban, couleur(N - 1))
+);
+d.add(K.box(3.0, 0.03, ZCI - ZBI), { p: [0, FY + 0.02, zm], c: 0xa82a45, c2: 0xc04258, jit: 0.02 });
+d.add(K.box(3.2, 0.035, ZCI - ZBI), { p: [0, FY + 0.01, zm], c: C.DOR, ch: 's', jit: 0 });
+d.add(K.cyl(Math.min(3.2, (ZCI - ZBI) / 2 - 1), Math.min(3.2, (ZCI - ZBI) / 2 - 1), 0.03, 20), {
+p: [xh, FY + 0.02, ZB + 1.6 + Math.min(3.2, (ZCI - ZBI) / 2 - 1)],
+c: 0x6a3fd0,
+c2: 0x8a5fe0,
+jit: 0.02
+});
+const tx0 = 2.6,
+tx1 = Math.max(tx0 + 2, XI - 4.2),
+tz = zm + 0.3;
+d.add(K.box(tx1 - tx0, 0.14, 1.6), { p: [(tx0 + tx1) / 2, FY + 0.95, tz], c: C.BOIS, jit: 0.02 });
+for (const sx of [tx0 + 0.4, tx1 - 0.4])
+d.add(K.box(0.3, 0.9, 1.2), { p: [sx, FY + 0.45, tz], c: C.BOISD, jit: 0 });
+for (const sz of [-1, 1])
+d.add(K.box(tx1 - tx0, 0.12, 0.5), { p: [(tx0 + tx1) / 2, FY + 0.5, tz + sz * 1.25], c: C.BOISD, jit: 0 });
+for (let i = 0; i < Math.round((tx1 - tx0) / 1.6); i++)
+d.add(K.cyl(0.18, 0.15, 0.3, 8), { p: [tx0 + 0.8 + i * 1.6, FY + 1.17, tz], c: C.DOR, ch: 's', jit: 0 });
+colMur(col, tx0, tz, tx1, tz, 1.2, yHall);
+const ex = XI - 0.7,
+ez = zm;
+d.add(K.box(1.2, 0.14, 3.2), { p: [ex, FY + 1.0, ez], c: C.BOIS, jit: 0.02 });
+for (const sx of [-1, 1])
+for (const sz of [-1, 1])
+d.add(K.box(0.14, 1.0, 0.14), { p: [ex + sx * 0.5, FY + 0.5, ez + sz * 1.45], c: C.BOISD, jit: 0 });
+d.add(K.box(0.3, 0.3, 0.4), { p: [ex, FY + 1.25, ez - 1.0], c: 0x5a6070, ch: 's', jit: 0 });
+d.add(K.cyl(0.3, 0.3, 0.9, 8), { p: [ex, FY + 1.5, ez + 0.9], r: [PI / 2, 0, 0], c: 0xf1e6cf, jit: 0 });
+d.add(K.cyl(0.08, 0.1, 0.3, 6), { p: [ex - 0.3, FY + 1.2, ez + 1.2], c: C.DOR, ch: 's', jit: 0 });
+colMur(col, ex, ez - 1.2, ex, ez + 1.2, 0.7, yHall);
+chez.push({ k: 'dev', x: ex, y: FY + 1.4, z: ez, a: [[ex - 1.7, ez]], et: -1, sol: FY });
+for (const x of [-XC * 0.5, XC * 0.5]) {
+d.add(K.torus(1.6, 0.08, 4, 20), { p: [x, F + HR - 2.2, zm], r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+d.add(K.oct(0.5), { p: [x, F + HR - 2.4, zm], s: [1, 1.4, 1], c: C.AMB, c2: C.AMBL, ch: 'g', jit: 0 });
+}
+}
+const PCS = pieces(L, XI),
+zd1 = ZCI - 1.0,
+zd0 = ZCI - 3.2,
+hDoor = Math.min(HE - 1.5, 3.0 + 0.3 * g),
+gp = PCS.find(P => P.k === 'gp'),
+gx0 = gp.x0 + 0.15,
+gx1 = gp.x1 - 0.15,
+appParts = [];
+const lieu = (() => {
+const P = {},
+ch = PCS.find(q => q.k === 'ch'),
+tr = PCS.find(q => q.k === 'tr'),
+zb = ZBI + 1.9;
+P.lit = { x0: (ch ? ch.x0 : -XI) + 0.05, zb };
+const cwA = 3.4 + 0.4 * g;
+if (L <= 2) {
+P.chem = { x: 1.6 + 0.4 + cwA / 2, w: cwA };
+P.gal = { x: Math.min(gx1 - 1.8, P.chem.x + cwA / 2 + 2.3) };
+P.table = { x: P.chem.x + 2.0, z: ZCI - (L === 1 ? 1.9 : 2.2) };
+P.phono = L === 1 ? { x: -3.2, z: ZBI + 0.9 } : { x: (gx0 - 1.6) / 2, z: ZBI + 0.9 };
+} else {
+const wl = -1.6 - gx0;
+P.chem = { x: (gx0 - 1.6) / 2, w: Math.min(cwA, wl - 0.6) };
+P.table = { x: (1.6 + gx1) / 2 - 0.4, z: ZBI + 3.2 + 0.1 * g };
+P.phono = { x: gx1 - 0.6, z: ZBI + 0.9 };
+P.gal = { x: (tr.x0 + tr.x1) / 2 };
+}
+return P;
+})();
+for (let i = 0; i < N; i++) {
+const a = K.make(940 + i),
+sol = S(i),
+y0 = Y(i),
+yr = yEt(i),
+cl = couleur(i),
+tir = [];
+a.add(K.box(2 * XI, 0.06, ZCI - ZBI), {
+p: [0, y0 + 0.03, (ZBI + ZCI) / 2],
+c: 0xc99a62,
+c2: 0xd9ae78,
+jit: 0.03
+});
+for (const [zf, ry] of [
+[ZCI - 0.04, 1],
+[ZBI + 0.04, -1]
+])
+for (const s of [-1, 1]) {
+const m = ry > 0 ? 2.2 : DW / 2 + 0.9,
+u0 = s > 0 ? m : -XC,
+u1 = s > 0 ? XC : -m,
+n = Math.max(1, Math.round((u1 - u0) / 4.6)),
+dd = (u1 - u0) / n,
+hw = Math.min(1.15, dd * 0.26),
+hh = Math.max(1.2, Math.min(HE - 3.6, HE - 2.6 - 2.3 - hw));
+for (let k = 0; k < n; k++) {
+const x = u0 + dd * (k + 0.5);
+if (Math.abs(x) > XI - 0.8) continue;
+CEL.plat(a, CEL.archP(hw, hh, 8), zf - 0.03, 0.03, {
+p: [x, y0 + 1.7, 0],
+c: C.AMB,
+c2: C.AMBL,
+ch: 'g',
+jit: 0
+});
+}
+}
+a.add(K.box(2.6, 0.025, ZCI - ZBI - 0.4), {
+p: [0, sol + 0.012, (ZBI + ZCI) / 2],
+c: cl,
+c2: K.mix(cl, 0xffffff, 0.3),
+jit: 0.02
+});
+a.add(K.torus(1.3, 0.07, 4, 18), {
+p: [0, sol + HE - 1.9, (ZBI + ZCI) / 2],
+r: [PI / 2, 0, 0],
+c: C.DOR,
+ch: 's',
+jit: 0
+});
+a.add(K.oct(0.42), {
+p: [0, sol + HE - 2.1, (ZBI + ZCI) / 2],
+s: [1, 1.4, 1],
+c: C.AMB,
+c2: C.AMBL,
+ch: 'g',
+jit: 0
+});
+for (let k = 1; k < PCS.length; k++) {
+const x = PCS[k].x0;
+murZ(a, ZBI, ZCI, x, y0, HE, 0.3, [[zd0, zd1, hDoor]], PLATRE, PLATRED);
+for (const s of [-1, 1]) {
+a.add(K.box(0.4, hDoor, 0.16), {
+p: [x, sol + hDoor / 2 - 0.03, (s > 0 ? zd1 : zd0) + s * 0.04],
+c: C.DOR,
+ch: 's',
+jit: 0
+});
+a.add(K.box(0.34, 0.12, ZCI - ZBI), { p: [x, sol + 0.06, (ZBI + ZCI) / 2], c: C.DORL, ch: 's', jit: 0 });
+}
+a.add(K.box(0.4, 0.2, zd1 - zd0 + 0.3), {
+p: [x, sol + hDoor + 0.05, (zd0 + zd1) / 2],
+c: C.DOR,
+ch: 's',
+jit: 0
+});
+colMur(col, x, ZBI, x, ZCI, 0.4, yr, [[zd0 - ZBI, zd1 - ZBI]]);
+}
+{
+const x0 = lieu.lit.x0,
+zb = lieu.lit.zb,
+bx = x0 + 2.2;
+a.add(K.box(4.2, 0.7, 3.0), { p: [bx, sol + 0.35, zb], c: C.BOISD, jit: 0 });
+a.add(K.box(3.9, 0.4, 2.8), { p: [bx + 0.1, sol + 0.9, zb], c: 0xfff4e6, jit: 0 });
+a.add(K.box(2.4, 0.06, 2.9), { p: [bx + 0.85, sol + 1.12, zb], c: cl, c2: K.mix(cl, 0xffffff, 0.35), jit: 0 });
+for (const s of [-1, 1])
+a.add(K.box(0.7, 0.25, 1.1), { p: [x0 + 0.85, sol + 1.2, zb + s * 0.7], c: 0xffffff, jit: 0 });
+a.add(K.box(0.3, 2.0, 3.0), { p: [x0 + 0.2, sol + 1.0, zb], c: C.BOISD, jit: 0 });
+a.add(K.box(0.35, 0.15, 3.1), { p: [x0 + 0.2, sol + 2.05, zb], c: C.DOR, ch: 's', jit: 0 });
+a.add(K.box(0.8, 0.8, 0.8), { p: [x0 + 0.6, sol + 0.4, zb - 2.0], c: C.BOIS, jit: 0 });
+a.add(K.oct(0.22), { p: [x0 + 0.6, sol + 1.0, zb - 2.0], s: [1, 1.4, 1], c: C.AMB, ch: 'g', jit: 0 });
+a.add(K.box(4.6, 0.025, 3.6), { p: [bx + 0.4, sol + 0.01, zb + 0.3], c: 0xa82a45, c2: 0xc04258, jit: 0.02 });
+colMur(col, x0 + 0.5, zb, x0 + 4.0, zb, 1.35, yr);
+chez.push({ k: 'lit', x: bx, y: sol + 0.9, z: zb, a: [[x0 + 2.6, zb + 3.4]], et: i, sol });
+const cfx = x0 + 5.0,
+cfz = zb;
+a.add(K.box(1.0, 1.0, 1.5), { p: [cfx, sol + 0.5, cfz], c: C.BOISD, c2: C.BOIS, jit: 0.03 });
+for (const k of [-0.4, 0.4])
+a.add(K.box(1.02, 1.02, 0.1), { p: [cfx, sol + 0.5, cfz + k], c: 0x5a6070, ch: 's', jit: 0 });
+a.add(K.box(1.0, 0.16, 1.5), { p: [cfx, sol + 1.1, cfz], c: C.BOIS, jit: 0 });
+for (let k = 0; k < 4 + 3 * L; k++)
+a.add(K.cyl(0.1, 0.1, 0.03, 7), {
+p: [cfx + Math.cos(k * 2.39) * 0.3, sol + 1.2 + (k % 3) * 0.02, cfz + Math.sin(k * 2.39) * 0.45],
+c: C.DORL,
+ch: 's',
+jit: 0
+});
+PRAT.rond(col, cfx, cfz, 0.95, yr);
+chez.push({ k: 'or', x: cfx, y: sol + 0.9, z: cfz, a: [[cfx, cfz + 1.9]], et: i, sol });
+}
+{
+const xc = lieu.chem.x,
+wc = lieu.chem.w,
+hc = 2.4 + 0.3 * g;
+a.add(K.box(wc, hc, 0.9), { p: [xc, sol + hc / 2, ZBI + 0.45], c: C.MAR, c2: C.BLANC, jit: 0.02 });
+CEL.plat(a, CEL.archP(0.55 + 0.15 * g, 0.5 + 0.2 * g, 8), ZBI + 0.91, 0.04, {
+p: [xc, sol, 0],
+c: 0x3b2a2a,
+jit: 0
+});
+a.add(K.ico(0.42, 1), {
+p: [xc, sol + 0.45, ZBI + 0.75],
+s: [1, 1.3, 0.8],
+c: C.FEU,
+c2: C.FEUL,
+ch: 'g',
+jit: 0.08
+});
+a.add(K.box(wc + 0.4, 0.2, 1.1), { p: [xc, sol + hc, ZBI + 0.5], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+a.add(K.box(wc - 0.6, HE - hc - 0.1, 0.6), {
+p: [xc, sol + hc + (HE - hc) / 2 - 0.1, ZBI + 0.3],
+c: C.MARD,
+c2: C.MAR,
+jit: 0.02
+});
+a.add(K.box(1.5, 1.8, 0.06), { p: [xc, sol + hc + 1.5, ZBI + 0.6], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+toiles.push([xc, sol + hc + 1.5, ZBI + 0.65, 0, 1.2, 1.5, 0]);
+colMur(col, xc - wc / 2 + 0.3, ZBI + 0.45, xc + wc / 2 - 0.3, ZBI + 0.45, 0.75, yr);
+feux.push([xc, sol + 0.5, ZBI + 1.1]);
+}
+{
+const tx = lieu.table.x,
+tz = lieu.table.z;
+a.add(K.cyl(1.6, 1.6, 0.14, 16), { p: [tx, sol + 0.95, tz], c: C.BOIS, jit: 0 });
+a.add(K.cyl(0.25, 0.45, 0.95, 6), { p: [tx, sol + 0.48, tz], c: C.BOISD, jit: 0 });
+PRAT.rond(col, tx, tz, 1.7, yr);
+mqs.push([tx, sol + 1.1, tz, 1.35]);
+chez.push({ k: 'flat', x: tx, y: sol + 1.1, z: tz, a: [[tx - 2.4, tz]], et: i, sol });
+}
+{
+const px = lieu.phono.x,
+pz = lieu.phono.z;
+a.add(K.box(0.9, 1.0, 0.8), { p: [px, sol + 0.5, pz], c: C.BOISD, c2: C.BOIS, jit: 0.02 });
+a.add(K.cyl(0.4, 0.4, 0.04, 14), { p: [px, sol + 1.02, pz], c: 0x2a2420, jit: 0 });
+di.add(K.cyl(0.36, 0.36, 0.03, 14), { p: [px, sol + 1.06, pz], c: 0x1c1a1e, ch: 's', jit: 0 });
+di.add(K.cyl(0.12, 0.12, 0.035, 10), { p: [px, sol + 1.07, pz], c: 0xc0453a, jit: 0 });
+di.add(K.box(0.08, 0.04, 0.2), { p: [px, sol + 1.09, pz + 0.06], c: 0xffcf5a, jit: 0 });
+a.group({ p: [px + 0.3, sol + 1.1, pz + 0.3], r: [0, PI, 1.05] }, q =>
+q.add(
+K.lathe(
+[
+[0.06, 0],
+[0.09, 0.3],
+[0.16, 0.6],
+[0.3, 0.9],
+[0.5, 1.05],
+[0.72, 1.12]
+],
+12
+),
+{ c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
+)
+);
+PRAT.rond(col, px, pz, 0.85, yr);
+chez.push({ k: 'snd', x: px, y: sol + 1.35, z: pz, a: [[px, pz + 1.7]], et: i, sol });
+}
+{
+const xg = lieu.gal.x;
+for (let k = 0; k < 6; k++) {
+const x = xg + ((k % 3) - 1) * 1.15,
+y = sol + (k < 3 ? 3.75 : 2.5);
+a.add(K.box(0.98, 1.19, 0.05), { p: [x, y, ZBI + 0.01], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+toiles.push([x, y, ZBI + 0.045, 0, 0.84, 1.05, k + 1]);
+}
+a.add(K.box(3.9, 0.12, 0.25), { p: [xg, sol + 1.75, ZBI + 0.12], c: C.DOR, ch: 's', jit: 0 });
+if (L >= 3)
+for (const s of [-1, 1]) {
+const x = xg + s * 2.6;
+a.add(K.box(0.9, 1.1, 0.9), { p: [x, sol + 0.55, ZBI + 1.0], c: C.MAR, c2: C.BLANC, jit: 0 });
+a.add(K.box(1.05, 0.12, 1.05), { p: [x, sol + 1.16, ZBI + 1.0], c: C.DOR, ch: 's', jit: 0 });
+a.add(
+K.lathe(
+[
+[0.05, 0],
+[0.18, 0.05],
+[0.08, 0.2],
+[0.1, 0.35],
+[0.32, 0.6],
+[0.36, 0.85]
+],
+12
+),
+{ p: [x, sol + 1.22, ZBI + 1.0], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
+);
+PRAT.rond(col, x, ZBI + 1.0, 0.8, yr);
+}
+chez.push({ k: 'toiles', x: xg, y: sol + 3.1, z: ZBI + 0.1, a: [[xg, ZBI + 2.4]], et: i, sol });
+}
+const ba = PCS.find(q => q.k === 'ba');
+if (ba) {
+const x0 = ba.x0 + 0.95,
+x1 = ba.x1 - 0.95,
+z0 = ZBI + 0.8,
+z1 = zd0 - 0.5,
+xm = (x0 + x1) / 2,
+zz = (z0 + z1) / 2;
+a.add(K.box(x1 - x0, 0.5, z1 - z0), { p: [xm, sol + 0.25, zz], c: C.MARD, c2: C.MAR, jit: 0.02 });
+a.add(K.box(x1 - x0 - 0.5, 0.06, z1 - z0 - 0.5), {
+p: [xm, sol + 0.47, zz],
+c: 0x5fd1ff,
+c2: 0xbff2ff,
+ch: 'g',
+jit: 0
+});
+a.add(K.cyl(0.12, 0.3, 1.6, 6), { p: [xm, sol + 1.2, zz], c: 0xbff2ff, ch: 'g', jit: 0 });
+for (const x of [x0, x1])
+for (const z of [z0, z1])
+a.add(K.cyl(0.22, 0.28, HE - 0.1, 8), { p: [x, sol + HE / 2 - 0.05, z], c: C.MAR, jit: 0.02 });
+PRAT.cadre(col, x0 + 0.1, x1 - 0.1, z0 + 0.1, z1 - 0.1, 0.45, yr);
+}
+const ja = PCS.find(q => q.k === 'ja');
+if (ja) {
+const x0 = ja.x0 + 0.6,
+x1 = ja.x1 - 0.6,
+xm = (x0 + x1) / 2;
+a.add(K.box(x1 - x0, 0.08, ZCI - ZBI - 1.2), {
+p: [xm, sol + HE - 0.15, (ZBI + ZCI) / 2],
+c: 0xdff4ff,
+c2: 0xffffff,
+ch: 'g',
+jit: 0
+});
+for (const x of [x0 + 1.0, x1 - 1.0]) {
+const z0 = ZBI + 0.9,
+z1 = zd0 - 0.6;
+a.add(K.box(1.4, 0.6, z1 - z0), { p: [x, sol + 0.3, (z0 + z1) / 2], c: C.MARD, jit: 0 });
+a.add(K.box(1.2, 0.08, z1 - z0 - 0.2), { p: [x, sol + 0.62, (z0 + z1) / 2], c: 0x6a4a2a, jit: 0 });
+const nc = Math.max(1, Math.round((z1 - z0) / 2.4));
+for (let k = 0; k < nc; k++) CEL.cypres(a, x, sol + 0.6, z0 + ((z1 - z0) * (k + 0.5)) / nc, 1.1);
+for (let k = 0; k < 2 * nc + 2; k++)
+a.add(K.ico(0.26, 0), {
+p: [x + (k % 2 ? 0.4 : -0.4), sol + 0.8, z0 + 0.3 + ((z1 - z0 - 0.6) * k) / (2 * nc + 1)],
+c: FLE[k % 4],
+ch: 'g',
+jit: 0.12
+});
+colMur(col, x, z0, x, z1, 0.8, yr);
+}
+a.add(K.box(Math.min(2.4, x1 - x0 - 3.6), 0.5, 0.7), { p: [xm, sol + 0.45, ZBI + 0.8], c: C.BOIS, jit: 0 });
+}
+const chp = PCS.find(q => q.k === 'ch');
+if (chp && chp.x1 - chp.x0 > 7) {
+const x = chp.x1 - 1.0;
+a.add(K.box(1.4, 2.6, 0.8), { p: [x, sol + 1.3, ZBI + 0.45], c: C.BOISD, c2: C.BOIS, jit: 0.02 });
+a.add(K.box(0.06, 2.2, 0.82), { p: [x, sol + 1.3, ZBI + 0.46], c: C.DOR, ch: 's', jit: 0 });
+PRAT.rond(col, x, ZBI + 0.5, 0.8, yr);
+}
+appParts.push({ name: 'app' + i, b: a, parent: 'body' });
+PRAT.sol(marche, -XI, XI, ZBI, ZCI, sol);
+PRAT.sol(marche, -DW / 2 - 0.1, DW / 2 + 0.1, ZB - 1.0, ZBI + 0.1, sol);
+PRAT.sol(marche, -1.4, 1.4, ZCI - 0.1, ZC + 0.1, sol);
+PRAT.sol(marche, -XC - 0.5, XC + 0.5, ZC, ZC + 2.5, sol);
+colMur(col, -XC, ZB + 0.3, XC, ZB + 0.3, 0.9, yr, [[XC - DW / 2, XC + DW / 2]]);
+colMur(col, -XC, ZC - 0.3, XC, ZC - 0.3, 0.9, yr, [[XC - 1.3, XC + 1.3]]);
+for (const s of [-1, 1]) colMur(col, s * (XC - 0.3), ZB, s * (XC - 0.3), ZC, 0.9, yr);
+colMur(col, -XC - 0.6, ZC + 2.55, XC + 0.6, ZC + 2.55, 0.5, [Y(i) - 0.5, Y(i) + 1.6]);
+for (const s of [-1, 1])
+colMur(col, s * (XC + 0.6), ZC - 0.2, s * (XC + 0.6), ZC + 2.55, 0.5, [Y(i) - 0.5, Y(i) + 1.6]);
+etages[i] = {
+y: sol,
+col: cl,
+x0: -XI,
+x1: XI,
+z0: ZBI,
+z1: ZCI,
+balcon: [-XC - 0.5, XC + 0.5, ZC, ZC + 2.5],
+pieces: PCS.map(P => ({ k: P.k, nom: P.nom, x0: P.x0, x1: P.x1, z0: ZBI, z1: ZCI }))
+};
+}
+for (const s of [-1, 1]) {
+const x0 = s > 0 ? XC : -XW,
+x1 = s > 0 ? XW : -XC;
+CEL.bloc(b, x0, x1, ZB, ZW, F, HW, Object.assign({ faces: 'fa' + (s > 0 ? 'd' : 'g'), or }, AMB));
+CEL.mur(b, s > 0 ? 'g' : 'd', ZC + 0.6, ZW, s * XC, F, HW, Object.assign({ or }, AMB));
+CEL.terrasse(b, x0 - (s > 0 ? 0 : 0.5), x1 + (s > 0 ? 0.5 : 0), ZB - 0.5, ZW + 0.5, TW, or, s > 0 ? 'dg' : 'd');
+if (s > 0) {
+CEL.balustrade(b, XW + 0.5, ZB + 3.4, XW + 0.5, ZW + 0.5, TW, or);
+CEL.balustrade(b, XC, ZC + 1, XC, ZW + 0.5, TW, or);
+} else CEL.balustrade(b, -XC, ZC + 1, -XC, ZW + 0.5, TW, or);
+CEL.plat(
+b,
+[
+[-2.2, 0],
+[2.2, 0],
+[0, 1.8]
+],
+ZW + 0.3,
+0.5,
+{ p: [(x0 + x1) / 2, TW, 0], c: C.MAR, jit: 0 }
+);
+b.add(K.oct(0.35), { p: [(x0 + x1) / 2, TW + 0.7, ZW + 0.85], c: C.DORL, ch: 's', jit: 0 });
+if (L >= 3)
+for (let i = 0; i < Math.round(2 * g); i++) {
+const z = ZC + 1.5 + ((ZW - ZC - 2) * (i + 0.5)) / Math.round(2 * g);
+b.add(K.box(0.6, 0.5, 2.4), { p: [s * (XC - 0.5), F + 1.3, z], c: C.MARD, jit: 0 });
+for (let k = 0; k < 4; k++)
+b.add(K.ico(0.28, 0), {
+p: [s * (XC - 0.55), F + 1.7, z - 0.9 + k * 0.6],
+c: FLE[(k + i) % 4],
+ch: 'g',
+jit: 0.1
+});
+}
+if (L >= 5) {
+for (const z of [ZB - 0.5, ZW + 0.5]) {
+const x = s * (XW + 0.5);
+b.add(K.box(1.2, 1.2, 1.2), { p: [x, TW + 1.9, z], c: C.MAR, jit: 0 });
+b.add(K.cyl(0.35, 0.5, 2.2, 8), { p: [x, TW + 3.6, z], c: C.MARD, c2: C.MAR, jit: 0.03 });
+b.add(K.ico(0.38, 1), { p: [x, TW + 5.0, z], c: C.MAR, jit: 0 });
+b.add(K.oct(0.3), { p: [x, TW + 5.9, z], c: C.AMB, ch: 'g', jit: 0 });
+}
+b.group({ p: [(x0 + x1) / 2, F + HW - 1.4, ZW + 0.4], s: [Math.sqrt(g), Math.sqrt(g), 1] }, q =>
+CEL.banniere(q, [0, 0, 0], 0, 3.4, 0xb5632a)
+);
+}
+}
+let topP = TW;
+if (L >= 3) {
+const x0 = -XW + 1.2,
+x1 = -XC - 1.2,
+z0 = ZB + 2 * g,
+z1 = ZW - 1.5,
+nx = 2,
+nz = Math.round(3 * g);
+for (let i = 0; i <= nx; i++)
+for (let j = 0; j <= nz; j++)
+b.add(K.cyl(0.16, 0.18, 3, 6), {
+p: [x0 + ((x1 - x0) * i) / nx, TW + 1.5, z0 + ((z1 - z0) * j) / nz],
+c: C.MAR,
+jit: 0
+});
+for (const x of [x0, x1])
+b.add(K.box(0.22, 0.2, z1 - z0 + 0.5), { p: [x, TW + 3.1, (z0 + z1) / 2], c: C.DOR, ch: 's', jit: 0 });
+const nt = Math.round((z1 - z0) / 1.4);
+for (let i = 0; i <= nt; i++)
+b.add(K.box(x1 - x0 + 0.6, 0.12, 0.12), {
+p: [(x0 + x1) / 2, TW + 3.25, z0 + ((z1 - z0) * i) / nt],
+c: C.DOR,
+ch: 's',
+jit: 0
+});
+for (let i = 0; i < Math.round(14 * g); i++) {
+const u = (i * 0.618) % 1,
+v = (i * 0.37 + 0.13) % 1;
+b.add(K.ico(0.75, 0), {
+p: [x0 + (x1 - x0) * u, TW + 3.45, z0 + (z1 - z0) * v],
+s: [1.2, 0.5, 1.2],
+c: C.VIGD,
+c2: C.VIG,
+jit: 0.15
+});
+if (i % 3 === 0)
+b.add(K.ico(0.2, 0), {
+p: [x0 + (x1 - x0) * u, TW + 2.9, z0 + (z1 - z0) * v],
+c: FLE[i % 4],
+ch: 'g',
+jit: 0.1
+});
+}
+topP = CEL.rotonde(b, { x: (XC + XW) / 2, z: ZW - 3.2 * g, R: 2.3 * g, y0: TW, h: 3.6 * Math.sqrt(g), n: 8, or });
+PRAT.rond(col, (XC + XW) / 2, ZW - 3.2 * g, 2.3 * g + 0.5, [TW - 0.5, TW + 12]);
+}
+const zc = (ZC + 3.2 + 1.2 * g + ZW) / 2 + 0.6 * g;
+b.add(K.box(2 * XC - 1, 0.08, ZW - ZC + 3), {
+p: [0, F + 0.04, (ZC + ZW) / 2 + 1.5],
+c: C.MARD,
+c2: C.MAR,
+jit: 0.02
+});
+b.add(K.box(pw + 0.6, 0.05, ZW - ZC + 3), { p: [0, F + 0.09, (ZC + ZW) / 2 + 1.5], c: C.MAR, jit: 0 });
+if (L >= 2) {
+const rb = 2.4 * g;
+b.add(K.cyl(rb, rb + 0.25, 0.7, 24), { p: [0, F + 0.35, zc], c: C.MARD, c2: C.MAR, jit: 0 });
+b.add(K.torus(rb, 0.12, 4, 28), { p: [0, F + 0.7, zc], r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+b.add(K.cyl(rb - 0.25, rb - 0.25, 0.1, 24), { p: [0, F + 0.62, zc], c: 0x5fd1ff, c2: 0xbff2ff, ch: 'g', jit: 0 });
+b.add(K.cyl(0.25 * g, 0.4 * g, 1.6 * g, 8), { p: [0, F + 0.8 * g + 0.3, zc], c: C.MAR, jit: 0 });
+b.add(K.cyl(1.0 * g, 0.25 * g, 0.35 * g, 12), {
+p: [0, F + 1.75 * g + 0.3, zc],
+c: C.DOR,
+c2: C.DORL,
+ch: 's',
+jit: 0
+});
+b.add(K.cyl(0.1, 0.25, 1.4 * g, 6), { p: [0, F + 2.6 * g + 0.3, zc], c: 0xbff2ff, ch: 'g', jit: 0 });
+for (const sx of [-1, 1])
+for (const sz of [-1, 1]) {
+const x = sx * (XC * 0.56),
+z = zc + sz * (ZW - ZC) * 0.2,
+wx = XC * 0.5,
+wz = (ZW - ZC) * 0.26;
+b.add(K.box(wx, 0.5, wz), { p: [x, F + 0.25, z], c: C.VIGD, c2: C.VIG, jit: 0.03 });
+const nf = Math.round(5 * g);
+for (let i = 0; i < nf; i++)
+for (let j = 0; j < 2; j++)
+b.add(K.ico(0.34, 0), {
+p: [x - wx * 0.38 + (wx * 0.76 * i) / (nf - 1), F + 0.62, z - wz * 0.22 + j * wz * 0.44],
+c: FLE[(i + j + (sx > 0 ? 1 : 0)) % 4],
+ch: 'g',
+jit: 0.12
+});
+CEL.cypres(b, x + sx * wx * 0.42, F, z + sz * wz * 0.3, 1.5 * Math.sqrt(g));
+PRAT.mur(col, x - wx / 2 + wz / 2, z, x + wx / 2 - wz / 2, z, wz / 2 + 0.2, [-3, F + 3]);
+}
+for (const s of [-1, 1]) {
+const xa = s * (pw / 2 + 1.5),
+xb2 = s * (XC - 0.4),
+n = Math.round(Math.abs(xb2 - xa) / 0.7);
+b.add(K.box(Math.abs(xb2 - xa), 0.7, 0.5), { p: [(xa + xb2) / 2, F + 0.35, ZW + 1.4], c: C.MAR, jit: 0 });
+for (let i = 0; i <= n; i++) {
+const x = xa + ((xb2 - xa) * i) / n;
+b.add(K.cyl(0.05, 0.05, 2.0, 4), { p: [x, F + 1.7, ZW + 1.4], c: C.DOR, ch: 's', jit: 0 });
+b.add(K.cone(0.1, 0.3, 4), { p: [x, F + 2.85, ZW + 1.4], c: C.DORL, ch: 's', jit: 0 });
+}
+b.add(K.box(Math.abs(xb2 - xa), 0.08, 0.08), {
+p: [(xa + xb2) / 2, F + 2.4, ZW + 1.4],
+c: C.DOR,
+ch: 's',
+jit: 0
+});
+b.add(K.box(1.2, 3.4, 1.2), { p: [xa, F + 1.7, ZW + 1.4], c: C.MAR, c2: C.BLANC, jit: 0 });
+b.add(K.box(1.4, 0.25, 1.4), { p: [xa, F + 3.5, ZW + 1.4], c: C.DOR, ch: 's', jit: 0 });
+b.add(K.oct(0.4), { p: [xa, F + 4.2, ZW + 1.4], s: [1, 1.4, 1], c: C.AMB, c2: C.AMBL, ch: 'g', jit: 0 });
+PRAT.mur(col, xa, ZW + 1.4, xb2, ZW + 1.4, 0.6, [-3, F + 3]);
+}
+PRAT.rond(col, 0, zc, rb + 0.4, [-3, F + 3]);
+}
+const esc = (() => {
+const rise = TW - F,
+z1 = ZB + 1.6;
+return { s: 1, xi: XW + 1.2, xb: XW + 0.5, w: 3, z0: Math.min(ZW - 1, z1 + rise * 1.5), z1, y0: F, y1: TW };
+})();
+CEL.monte(b, esc);
+for (const s of [-1, 1])
+for (let i = 0; i < Math.round(2 * g); i++)
+CEL.lanterne(b, [s * (pw / 2 + 1.5), F, ZW + 3.2 - (i + 1) * ((ZW - ZC) / (Math.round(2 * g) + 1)) - 2], or);
+if (L >= 6) CEL.cristalFl(parts, 935, [0, topB + 6, TZ], 2);
+const XI0 = XI;
+PRAT.sol(marche, -(XW + 6), XW + 6, ZB - 3, ZW + 4, F);
+PRAT.perron(marche, F, 2 * XC - 2, ZW + 4);
+PRAT.sol(marche, -XI0, XI0, ZBI, ZCI, FY);
+PRAT.sol(marche, -pw / 2, pw / 2, ZCI - 0.1, ZC + 0.4, FY);
+PRAT.sol(marche, -DW / 2 - 0.1, DW / 2 + 0.1, ZB - 1.0, ZBI + 0.1, FY);
+PRAT.sol(marche, XC, XW + 0.5, ZB - 0.5, ZW + 0.5, TW);
+PRAT.monte(col, marche, esc);
+PRAT.cadre(
+col,
+-(XW + 6.6),
+XW + 6.6,
+ZB - 3.6,
+ZW + 4.6,
+1.6,
+[-3, F - 0.3],
+(x, z) => (z > ZW && Math.abs(x) < XC) || (z < ZB - 3 && Math.abs(x) < RT + 1.4)
+);
+colMur(col, -XC, ZB + 0.3, XC, ZB + 0.3, 0.9, yHall, [[XC - DW / 2, XC + DW / 2]]);
+for (const sd of [-1, 1]) colMur(col, sd * (XC - 0.3), ZB, sd * (XC - 0.3), ZC, 0.9, yHall);
+colMur(col, -XC, ZC - 0.3, XC, ZC - 0.3, 0.9, yHall, [[XC - pw / 2, XC + pw / 2]]);
+for (const sd of [-1, 1])
+PRAT.cadre(col, sd > 0 ? XC : -XW, sd > 0 ? XW : -XC, ZB + 0.5, ZW - 0.2, 1.0, [-3, TW - 0.3]);
+PRAT.cadre(
+col,
+XC + 0.5,
+XW + 0.1,
+ZB - 0.1,
+ZW + 0.1,
+0.7,
+[TW - 0.5, TW + 1.5],
+(x, z) => (x > XW - 1 && z < ZB + 3.6) || (z < ZB + 1 && x > XW - 3),
+'g'
+);
+const cheminSimple = (e, fin) => {
+const dz = Math.sign(e.z1 - e.z0),
+xc = e.xi + (e.s * e.w) / 2;
+return [
+[e.xi + e.s * 0.3, e.z0 - dz * 1.5],
+[xc, e.z0 - dz * 0.2],
+[xc, e.z1],
+[xc, e.z1 + dz * 1.1],
+[e.xb - e.s * 1.5, e.z1 + dz * 1.1],
+fin
+];
+};
+return {
+parts: [
+{ name: 'body', b },
+{ name: 'dedans', b: d, parent: 'body' },
+{ name: 'esc', b: es, parent: 'body' },
+{
+name: 'feu',
+b: fe,
+parent: 'body',
+pivot: [xh, FY + 0.25, ZB + 1.5],
+anim: [{ k: 'scl', axis: 'y', amp: 0.14, sp: 10 }]
+},
+{ name: 'disque', b: di, parent: 'body', pivot: [lieu.phono.x, S(0) + 1.06, lieu.phono.z] }
+]
+.concat(appParts)
+.concat(parts),
+bake: { ground: 0.15, groundH: 0.9 },
+chez,
+toiles,
+mqs,
+mq: mqs[0],
+feux,
+feu: [xh, FY + 0.5, ZB + 1.9],
+devl: [XI - 1.0, FY + 1.6, zm + 1.2],
+lamp: [-pw / 2 - 1.5, FY + 2.6, ZC - 1.0],
+noms,
+col,
+marche,
+palais: {
+n: N,
+lvl: L,
+de: DE,
+he: HE,
+hall: FY,
+niv: NIV.slice(1),
+tour: { x: 0, z: TZ, r0: RN + 0.15, r1: RIN - 0.1, rm: (RN + RIN) / 2 + 0.2, al: AL },
+portes: { x: 0, zb: ZB, zbi: ZBI, zci: ZCI, zc: ZC },
+etages
+},
+porte: [0, ZW + 3],
+lab: [0, Math.max(topB, topP, T + 3.6 * g) + 3, -2],
+essai: {
+entree: (() => {
+const rb = 2.4 * g,
+R1 = rb + 1.0,
+xg = (rb + 0.4 + 0.31 * XC) / 2;
+return L >= 2
+? [
+[0, ZW + 3],
+[0, ZW + 1.4],
+[0.7 * R1, zc + 0.7 * R1],
+[xg, zc],
+[0.7 * R1, zc - 0.7 * R1],
+[0, zc - rb - 0.8],
+[0, zm]
+]
+: [
+[0, ZW + 3],
+[0, zm]
+];
+})(),
+esc,
+haut: TW - 0.3,
+dedans: [-XI + 2, XI - 2, ZB + 2, ZC - 2],
+chemin: cheminSimple(esc, [(XC + XW) / 2, ZB + 6 * g]),
+porte: [0, ZW + 3]
+},
+rad: 21 * g
+};
+};
+MODELS['vil.maison'] = MODELS['cel.palais'];
+}
+{
 MODELS['cel.armes'] = ctx => {
 const { PI, TWO, C } = CEL,
 L = Math.max(1, Math.min(6, Math.round(+ctx.lvl || 1))),
@@ -32702,7 +34434,7 @@ c0 = localStorage.getItem('ile5-mq') || '';
 mqSrvI = (+localStorage.getItem('ile5-mqs') || 0) % MQURLS.length;
 } catch (_) {}
 mqLab();
-if (c0) {
+if (c0 && save.devOk) {
 mqCode = c0;
 mqJoin();
 }
@@ -32717,7 +34449,7 @@ net.why === 'wait'
 : net.why === 'erreur'
 ? 'Multi en erreur au chargement : partie solo. Recharge la page.'
 : net.ext
-? 'Multi : touche la carte en haut à gauche, puis « Multi », pour choisir un mot de salon.'
+? 'Multi : va sur la même île que tes potes (touche le nom de l’île, à droite de la carte).'
 : 'Multi indisponible ici (page ouverte hors de Claude) : partie solo.';
 if (r) {
 let peers = [];
@@ -32734,7 +34466,15 @@ info = !r.connected()
 (play.length > 1 ? ' joueurs sont' : ' joueur est') +
 ' en partie. Lance la partie pour rejoindre.'
 : 'Multi prêt : ceux qui ouvrent cette page en même temps que toi jouent sur la même île.';
-if (net.ext)
+if (net.ext && /^crew-/.test(r.code || ''))
+info = !r.connected()
+? 'Connexion à l’île…'
+: play.length
+? info
+: peers.length > 1
+? peers.length + ' joueurs sur l’île. Le premier qui lance la partie est le chef, les autres le rejoignent.'
+: 'Seul sur l’île pour l’instant : tes potes te rejoignent s’ils viennent sur ton île.';
+else if (net.ext)
 info = !r.connected()
 ? 'Connexion au salon « ' +
 r.code +
@@ -32771,7 +34511,7 @@ addEventListener('resize', fit);
 addEventListener('orientationchange', () => setTimeout(fit, 200));
 fit();
 canvas.addEventListener('contextmenu', e => e.preventDefault());
-const VISIT = (window.__visit = { on: false, mine: null, peer: '' });
+const VISIT = (window.__visit = { on: false, mine: null, peer: '', nom: '' });
 const CREW = (window.__crew = {
 on: false,
 home: false,
@@ -32783,12 +34523,15 @@ az: 0,
 mb: 0,
 membres: {},
 dons: {},
-touch: null
+touch: null,
+simMembres: null,
+simCel: false,
+simPote: ''
 });
 const CREWNO = 'Seuls le chef et les adjoints bâtissent ici';
-const crewIci = () => CREW.on || (CREW.home && !VISIT.on),
+const crewIci = () => (CREW.on && CREW.role !== 'invite') || (CREW.home && !VISIT.on),
 lobGold = () => (crewIci() ? CREW.caisse + save.gold : save.gold),
-crewBatit = () => CREW.on && CREW.role !== 'membre';
+crewBatit = () => CREW.on && (CREW.role === 'chef' || CREW.role === 'adjoint');
 function lobPay(n, quoi) {
 if (crewIci()) crewPaie(n, quoi);
 else save.gold += n;
@@ -34746,6 +36489,303 @@ lob.add(m);
 lShoot.push({ m, t: 0, T: 1, p: [0, 0, 0], v: [0, 0, 0] });
 }
 let lShootT = 3;
+const PALT = { t: 0, mig: false, np: 0 },
+PAL_COUL = [0xffcf5a, 0x4aa8ff, 0x5ccf6a, 0xff7aa8, 0xb07cff, 0xff8a3a],
+palNom = s =>
+String(s || '')
+.replace(/[<>&"]/g, '')
+.trim()
+.slice(0, 14);
+function palCouls() {
+try {
+if (Array.isArray(PALCOL)) return PALCOL;
+} catch (_) {}
+return PAL_COUL;
+}
+function palaisEtagesSecours() {
+const C = palCouls();
+let uid = '',
+nom = 'Toi';
+try {
+uid = crewUid();
+nom = crewNom();
+} catch (_) {}
+if (VISIT.on) {
+let n = 'le chef';
+try {
+if (CREW.on) n = crewChefNom();
+} catch (_) {}
+return [{ u: '', nom: n, col: C[0], chef: true, moi: false }];
+}
+const sim = (Array.isArray(CREW.simMembres) ? CREW.simMembres : []).filter(m => m && m.u),
+rang = sim.slice().sort((a, b) => (+a.depuis || 0) - (+b.depuis || 0)),
+autres = rang.map((m, k) => ({
+u: String(m.u),
+nom: palNom(m.nom) || 'Membre',
+col: C[(k + 1) % C.length],
+chef: false,
+moi: false
+}));
+return autres
+.reverse()
+.concat([{ u: uid, nom, col: C[0], chef: true, moi: true }])
+.slice(-6);
+}
+function palaisListe(B) {
+if (B && B.o) return [{ u: B.o, nom: palNom(B.on) || 'Un membre', col: palCouls()[0], chef: false, moi: false }];
+let E = null;
+try {
+if (typeof palaisEtages === 'function') E = palaisEtages();
+} catch (_) {
+E = null;
+}
+if (!Array.isArray(E) || !E.length) E = palaisEtagesSecours();
+return E.slice(0, 6).map(e => ({
+u: String((e && e.u) || ''),
+nom: palNom(e && e.nom) || 'Membre',
+col: e && Number.isFinite(+e.col) ? +e.col : palCouls()[0],
+chef: !!(e && e.chef),
+moi: !!(e && e.moi)
+}));
+}
+const palaisCle = (lv, E) => lv + '|' + E.map(e => e.col).join('.'),
+palaisNomsCle = E => E.map(e => e.u + ':' + e.nom + ':' + (e.chef ? 1 : 0) + (e.moi ? 1 : 0)).join(',');
+function palaisCtx(B, lv) {
+const E = palaisListe(B);
+return { E, ctx: { lvl: lv, n: E.length, cols: E.map(e => e.col) }, cle: palaisCle(lv, E) };
+}
+function palaisTitre(P) {
+const n = P.E.length;
+return [
+n > 1 ? 'PALAIS DU CREW' : 'PALAIS',
+n > 1 ? n + ' apparts' : P.E[0].moi ? 'Chez toi' : 'Appart de ' + P.E[0].nom
+];
+}
+function palNomsPeint(P) {
+const g = P.cv.getContext('2d');
+g.clearRect(0, 0, 512, 1024);
+g.textAlign = 'center';
+g.textBaseline = 'middle';
+P.E.forEach((e, i) => {
+const y = i * 128,
+c = '#' + (e.col >>> 0).toString(16).padStart(6, '0');
+g.fillStyle = '#2a1e14';
+g.fillRect(0, y, 512, 128);
+g.fillStyle = c;
+g.fillRect(0, y, 30, 128);
+g.fillRect(482, y, 30, 128);
+g.fillStyle = '#ffe6a6';
+g.font = "700 72px 'Chakra Petch',sans-serif";
+g.fillText((e.chef ? '★ ' : '') + e.nom, 256, y + 68, 430);
+});
+P.tex.needsUpdate = true;
+}
+function palNomsG(L) {
+const pos = [],
+nor = [],
+uv = [],
+ix = [];
+L.forEach((q, i) => {
+const [px, py, pz] = q.p,
+c = Math.cos(q.ry),
+s = Math.sin(q.ry),
+v0 = 1 - (q.et + 1) / 8,
+v1 = 1 - q.et / 8;
+for (const [qx, qy] of [
+[-1, -1],
+[1, -1],
+[1, 1],
+[-1, 1]
+]) {
+pos.push(px + ((qx * q.w) / 2) * c, py + (qy * q.h) / 2, pz - ((qx * q.w) / 2) * s);
+nor.push(s, 0, c);
+uv.push(qx > 0 ? 1 : 0, qy > 0 ? v1 : v0);
+}
+ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
+});
+const g = new THREE.BufferGeometry();
+g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+g.setIndex(ix);
+return g;
+}
+const palaisB = () => save.vil.find(B => B.t === 'maison' && !B.o) || null,
+palaisVue = B => {
+const g = B && vilV.get(B.id);
+return g && g.userData.pal ? g.userData.pal : null;
+};
+function palaisOu(B) {
+const P = palaisVue(B);
+if (!P) return null;
+const c = Math.cos(B.r),
+s = Math.sin(B.r),
+dx = LB.x - B.x,
+dz = LB.z - B.z,
+x = dx * c - dz * s,
+z = dx * s + dz * c,
+y = LB.y - B.y;
+for (let i = 0; i < P.et.length; i++) {
+const A = P.et[i];
+if (Math.abs(y - A.y) > 2) continue;
+if (x > A.x0 - 0.7 && x < A.x1 + 0.7 && z > A.z0 - 0.7 && z < A.z1 + 0.7) return { et: i, zone: 'appart' };
+const b = A.balcon;
+if (x > b[0] - 0.3 && x < b[1] + 0.3 && z > b[2] - 0.3 && z < b[3] + 0.3) return { et: i, zone: 'balcon' };
+}
+const T = P.tour;
+if (Math.hypot(x - T.x, z - T.z) < T.r1 + 0.4) return { et: -1, zone: 'tour' };
+const A = P.et[0];
+if (A && x > A.x0 - 0.7 && x < A.x1 + 0.7 && z > A.z0 - 0.7 && z < A.z1 + 0.7 && y < P.niv[0] - 2)
+return { et: -1, zone: 'hall' };
+return null;
+}
+function palaisIci() {
+const B = palaisB(),
+o = B && palaisOu(B),
+P = palaisVue(B);
+return o && o.et >= 0 && P ? P.E[o.et].u : '';
+}
+function palaisIciEtage() {
+const B = palaisB(),
+o = B && palaisOu(B);
+return o ? o.et : -1;
+}
+function palaisAppart(u) {
+const B = palaisB(),
+P = palaisVue(B);
+if (!P) return null;
+const i = u === undefined ? P.E.findIndex(e => e.moi) : P.E.findIndex(e => e.u === String(u));
+if (i < 0) return null;
+const A = P.et[i],
+c = Math.cos(B.r),
+s = Math.sin(B.r),
+monde = (x, z) => [B.x + x * c + z * s, B.z - x * s + z * c],
+versLocal = (wx, wz) => [(wx - B.x) * c - (wz - B.z) * s, (wx - B.x) * s + (wz - B.z) * c],
+boite = (x0, x1, z0, z1) => {
+const q = [monde(x0, z0), monde(x1, z0), monde(x0, z1), monde(x1, z1)];
+return {
+x0: Math.min(...q.map(p => p[0])),
+x1: Math.max(...q.map(p => p[0])),
+z0: Math.min(...q.map(p => p[1])),
+z1: Math.max(...q.map(p => p[1]))
+};
+};
+return Object.assign(boite(A.x0, A.x1, A.z0, A.z1), {
+u: P.E[i].u,
+nom: P.E[i].nom,
+et: i,
+y: B.y + A.y,
+pieces: A.pieces.map(p => Object.assign({ k: p.k, nom: p.nom }, boite(p.x0, p.x1, p.z0, p.z1))),
+r: B.r,
+local: { x0: A.x0, x1: A.x1, z0: A.z0, z1: A.z1, pieces: A.pieces.map(p => Object.assign({}, p)) },
+monde,
+versLocal
+});
+}
+function palaisMaj() {
+try {
+for (const B of save.vil) if (B.t === 'maison') palaisVerif(B);
+} catch (e) {
+console.error(e);
+}
+}
+function palaisVerif(B) {
+const g = vilV.get(B.id);
+if (!g || !g.userData.pal) return false;
+const P = g.userData.pal,
+E = palaisListe(B);
+if (palaisCle(lvOf(B), E) !== P.cle) {
+palaisRefait(B, P);
+return true;
+}
+const nc = palaisNomsCle(E);
+if (nc !== P.nc) {
+P.E = E;
+P.nc = nc;
+palNomsPeint(P);
+const t = palaisTitre(P);
+if (g.userData.lab) lobText(g.userData.lab, t[0], t[1] + ' · niv. ' + lvOf(B), CAT.maison.col);
+}
+return false;
+}
+function palaisRefait(B, P) {
+const o = palaisOu(B),
+u = o && o.et >= 0 ? P.E[o.et].u : null,
+y0 = o && o.et >= 0 ? P.et[o.et].y : 0,
+old = vilV.get(B.id);
+if (old) lob.remove(old);
+const g = vilView(B);
+vilV.set(B.id, g);
+terrLocks();
+vilGround();
+palaisMenage();
+const N = g.userData.pal;
+if (u !== null && N) {
+const j = N.E.findIndex(e => e.u === u);
+if (j >= 0) {
+LB.y += N.et[j].y - y0;
+LB.vy = 0;
+}
+}
+}
+function palaisTick(dt, now) {
+if (now - PALT.t < 500) return;
+PALT.t = now;
+if (!PALT.mig && !VISIT.on) {
+PALT.mig = true;
+const B = palaisB();
+if (B && (B.l || 1) !== lvOf(B)) {
+B.l = lvOf(B);
+if (typeof vilEcarte === 'function') {
+const r = vilEcarte(save.evo || 1, save.evo || 1, { ancre: B });
+if (r && r.n && typeof vilMsgInv === 'function') vilMsgInv(r.n);
+}
+persist();
+}
+}
+palaisMaj();
+if (PREP.size !== PALT.np) palaisMenage();
+}
+function palaisMenage() {
+const vus = new Set();
+for (const g of vilV.values()) if (g.userData.pal) vus.add(g.userData.m.userData.prep);
+for (const [id, p] of PREP)
+if (/^vil\.maison\|p/.test(id) && !vus.has(p)) {
+for (const q of p.parts) for (const k in q.gs) q.gs[k].dispose();
+PREP.delete(id);
+}
+PALT.np = PREP.size;
+}
+const PALOBJ = {
+lit: 'son lit',
+or: 'son coffre',
+snd: 'son phonographe',
+flat: "la maquette de l'île",
+toiles: 'ses portraits'
+};
+function palaisEtageDe(N) {
+const P = N && N.B ? palaisVue(N.B) : null;
+return P && N.et !== null && N.et !== undefined && N.et >= 0 && P.E[N.et] ? { E: P.E[N.et], i: N.et, P } : null;
+}
+function palaisLab(N) {
+const q = palaisEtageDe(N);
+if (q && !q.E.moi) return 'Appart de ' + q.E.nom + ' · ' + (PALOBJ[N.ch] || 'à visiter');
+return chezLab(N.ch);
+}
+function palaisPorteLab(B) {
+const P = palaisVue(B);
+if (!P || P.E.length < 2) return P && !P.E[0].moi ? 'Palais · appart de ' + P.E[0].nom : 'Entrer chez toi';
+return 'Palais du crew · ' + P.E.length + ' apparts';
+}
+function palaisAction(N) {
+const q = palaisEtageDe(N);
+if (q && !q.E.moi) return batOuvrir('maison', '', { B: N.B, app: q.i });
+batOuvrir('maison', N.k === 'chez' ? 'chez' : '', {
+B: N.B,
+hl: N.k === 'chez' ? N.ch : '',
+app: q ? q.i : null
+});
+}
 const LOOT = [
 ['feu', 'Corne de braise', 'Sur un boss de Feu.'],
 ['eau', 'Écaille des marées', "Sur un boss d'Eau."],
@@ -34772,7 +36812,7 @@ col: '#ffcf5a',
 d: 'Choisir son héros'
 },
 maison: {
-n: 'Maison',
+n: 'Palais',
 m: 'vil.maison',
 r: 8.2,
 u: 1,
@@ -34979,7 +37019,9 @@ let vilId = 1,
 hallV = null,
 museeV = null;
 const mdlFor = (C, B) => C.ms[Math.abs(Math.round(B.x * 7 + B.z * 13)) % C.ms.length];
-const lvOf = B => Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1)),
+const evoDe = B =>
+Math.max(1, Math.min(6, (VISIT.on && VISIT.mine && VISIT.mine.vil.includes(B) ? VISIT.mine.evo : save.evo) || 1)),
+lvOf = B => (B.t === 'maison' ? evoDe(B) : Math.max(1, Math.min(CAT[B.t].mx || 3, B.l || 1))),
 kOf = B => (!CAT[B.t].up || CAT[B.t].fix ? 1 : 1 + 0.06 * (lvOf(B) - 1)),
 rOf = B => (RADS[B.t] ? RADS[B.t](lvOf(B)) : CAT[B.t].r * kOf(B)),
 mesB = a => (a.some(B => B.o) ? a.filter(B => !B.o) : a),
@@ -35181,7 +37223,8 @@ lit: 'Ton lit',
 or: 'Ton coffre',
 snd: 'Le phonographe',
 dev: "L'établi",
-flat: "La maquette de l'île"
+flat: "La maquette de l'île",
+toiles: 'Tes portraits'
 },
 chezM = new THREE.MeshLambertMaterial({ vertexColors: true }),
 chezImg = new Map();
@@ -35206,6 +37249,8 @@ CHEZN[k] +
 ? 'mode dev activé'
 : 'mode dev désactivé'
 : 'rien à y régler'
+: k === 'toiles'
+? 'tes héros, chacun dans son élément'
 : 'son relief, ses bâtiments')
 );
 }
@@ -35373,6 +37418,7 @@ uv = [],
 ix = [];
 L.forEach((S, i) => {
 const [px, py, pz, ry, w, h] = S,
+cs = S[6] === undefined ? i : S[6],
 c = Math.cos(ry),
 s = Math.sin(ry);
 for (const [qx, qy] of [
@@ -35383,7 +37429,7 @@ for (const [qx, qy] of [
 ]) {
 pos.push(px + ((qx * w) / 2) * c, py + (qy * h) / 2, pz - ((qx * w) / 2) * s);
 nor.push(s, 0, c);
-uv.push((i + (qx > 0 ? 1 : 0)) / 8, qy > 0 ? 1 : 0);
+uv.push((cs + (qx > 0 ? 1 : 0)) / 8, qy > 0 ? 1 : 0);
 }
 ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
 });
@@ -35400,12 +37446,33 @@ g = vilV.get(o.B.id),
 vu = !!g && Math.hypot(LB.x - g.position.x, LB.z - g.position.z) < 60,
 nd = u.m.userData.nodes;
 nd.dedans.visible = nd.feu.visible = nd.disque.visible = o.ile.visible = o.tl.visible = o.feu.visible = vu;
+const P = u.pal;
+if (P) {
+const yl = LB.y - g.position.y;
+let ici = -1;
+if (nd.esc) nd.esc.visible = vu;
+for (let i = 0; i < P.et.length; i++) {
+const y = P.et[i].y,
+n = nd['app' + i];
+if (n) n.visible = vu && yl > y - 4 && yl < y + P.de - 1;
+if (Math.abs(yl - y) < P.de / 2) ici = i;
+}
+if (ici !== o.et) {
+o.et = ici;
+const q = ici >= 0 ? o.mqs[ici] : null,
+f = ici >= 0 ? o.feux[ici] : o.feuH;
+if (q) o.ile.position.set(q[0], q[1], q[2]);
+o.feu.position.set(f[0], f[1], f[2]);
+o.feu.scale.setScalar(ici >= 0 ? 1.6 : 2.5);
+}
+if (ici < 0) o.ile.visible = false;
+}
 if (!vu) {
 o.glow.visible = o.dl.visible = false;
 return;
 }
 o.feu.material.opacity = 0.5 + 0.14 * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 13.1);
-o.feu.scale.setScalar(2.5 + 0.25 * Math.sin(t * 5.3));
+o.feu.scale.setScalar((P && o.et >= 0 ? 1.6 : 2.5) + 0.25 * Math.sin(t * 5.3));
 if (save.snd !== false) nd.disque.rotation.y -= dt * 3.4;
 o.dl.visible = !!save.dev;
 if (!(t - o.tq < 1)) {
@@ -35413,12 +37480,17 @@ o.tq = t;
 chezIle(o);
 }
 chezToiles(o);
-const P = LB.near && LB.near.k === 'chez' && LB.near.B === o.B && o.C.find(q => q.k === LB.near.ch);
-if (P && o.vu !== P.k) {
-o.vu = P.k;
-o.glow.position.set(P.x, P.y, P.z);
+const N = LB.near,
+Q =
+N &&
+N.k === 'chez' &&
+N.B === o.B &&
+o.C.find(q => q.k === N.ch && (q.et === undefined || N.et === undefined || N.et === null || q.et === N.et));
+if (Q && o.vu !== Q.k + Q.et) {
+o.vu = Q.k + Q.et;
+o.glow.position.set(Q.x, Q.y, Q.z);
 }
-o.k += ((P ? 1 : 0) - o.k) * Math.min(1, dt * 5);
+o.k += ((Q ? 1 : 0) - o.k) * Math.min(1, dt * 5);
 o.glow.visible = o.k > 0.02;
 o.glow.scale.setScalar(1.3 + 0.5 * o.k + Math.sin(t * 2.2) * 0.08);
 o.glow.material.opacity = 0.42 * o.k;
@@ -35528,10 +37600,11 @@ const C = CAT[B.t],
 g = new THREE.Group(),
 inn = new THREE.Group(),
 lv = lvOf(B),
+pal = B.t === 'maison' ? palaisCtx(B, lv) : null,
 m = mdlOf(
 mdlFor(C, B),
-C.fix ? { lvl: lv } : C.el ? elCtx(B.el || 'feu') : undefined,
-C.fix ? 'n' + lv : C.el ? B.el : undefined,
+pal ? pal.ctx : C.fix ? { lvl: lv } : C.el ? elCtx(B.el || 'feu') : undefined,
+pal ? 'p' + pal.cle : C.fix ? 'n' + lv : C.el ? B.el : undefined,
 { cast: false }
 );
 inn.add(m);
@@ -35546,12 +37619,11 @@ l.position.y = C.up && pr.max ? pr.max[1] * (pr.scale || 1) * kOf(B) + 1.7 : C.l
 if (pr.lab) l.position.set(pr.lab[0], pr.lab[1], pr.lab[2]);
 }
 g.add(l);
+const tt = pal ? palaisTitre(pal) : null;
 lobText(
 l,
-C.n.toUpperCase(),
-[B.t === 'maison' && (CREW.on || B.o) ? 'Maison de ' + crewMaisonNom(B) : C.d, C.up ? 'niv. ' + lv : '']
-.filter(Boolean)
-.join(' · '),
+tt ? tt[0] : C.n.toUpperCase(),
+[tt ? tt[1] : C.d, C.up ? 'niv. ' + lv : ''].filter(Boolean).join(' · '),
 C.col
 );
 g.userData.lab = l;
@@ -35777,6 +37849,27 @@ vu: '',
 tris: 0
 };
 g.userData.chez = o;
+if (pal && pr.palais) {
+const cvn = document.createElement('canvas');
+cvn.width = 512;
+cvn.height = 1024;
+const texn = new THREE.CanvasTexture(cvn),
+P = {
+E: pal.E,
+cle: pal.cle,
+nc: palaisNomsCle(pal.E),
+et: pr.palais.etages,
+niv: pr.palais.niv,
+de: pr.palais.de,
+tour: pr.palais.tour,
+cv: cvn,
+tex: texn
+};
+palNomsPeint(P);
+inn.add(new THREE.Mesh(palNomsG(pr.noms || []), new THREE.MeshBasicMaterial({ map: texn })));
+Object.assign(o, { mqs: pr.mqs || [pr.mq], feux: pr.feux || [pr.feu], feuH: pr.feu, et: -2 });
+g.userData.pal = P;
+}
 }
 if (B.t === 'marchand') {
 const pr = m.userData.prep,
@@ -35965,6 +38058,21 @@ if (g.userData.ramp) LWALK.push(g.userData.ramp);
 if (g.userData.cols) for (const o of g.userData.cols) if (o.dy) o.splice(3, 2, B.y + o.dy[0], B.y + o.dy[1]);
 if (g.userData.marche)
 for (const q of g.userData.marche) {
+if (q.length === 8) {
+LWALK.push({
+vis: 1,
+qv: [B.x, B.z, Math.cos(B.r), Math.sin(B.r)],
+cx: q[0],
+cz: q[1],
+r0: q[2],
+r1: q[3],
+y: B.y + q[4],
+a0: q[5],
+da: q[6],
+dy: q[7]
+});
+continue;
+}
 if (q.length < 6) {
 const w = vilMonde(B, q[0], q[1]);
 LWALK.push(
@@ -35992,7 +38100,18 @@ function walkAt(x, z, y) {
 let g = hAt(x, z);
 for (const W of LWALK) {
 let h = -1e9;
-if (W.ring) {
+if (W.vis) {
+const dx = x - W.qv[0],
+dz = z - W.qv[1],
+lx = dx * W.qv[2] - dz * W.qv[3] - W.cx,
+lz = dx * W.qv[3] + dz * W.qv[2] - W.cz,
+d = Math.hypot(lx, lz);
+if (d >= W.r0 && d <= W.r1) {
+let t = Math.atan2(lx, lz) - W.a0;
+t = ((t % 6.283185307179586) + 6.283185307179586) % 6.283185307179586;
+if (t <= W.da) h = W.y + (W.dy * t) / (W.da || 1);
+}
+} else if (W.ring) {
 const d = Math.hypot(x - W.x, z - W.z);
 if (d >= W.r0 && d <= W.r1) h = W.y;
 } else if (W.R) {
@@ -36101,7 +38220,11 @@ terrLocks();
 function vilWhy(k, x, z, libre, sauf) {
 const C = CAT[k],
 r = Math.hypot(x, z),
-R0 = sauf ? rOf(sauf) : C.up ? radAt(k, k === 'elem' ? Math.max(1, bLv('hall')) : 1) : C.r;
+R0 = sauf
+? rOf(sauf)
+: C.up
+? radAt(k, k === 'elem' ? Math.max(1, bLv('hall')) : k === 'maison' ? save.evo || 1 : 1)
+: C.r;
 if (!libre && C.lv && !save.dev && C.lv > (save.evo || 1)) return 'Évolution ' + C.lv + ' requise';
 if (r > RI - 4 - R0 * 0.6) return 'Trop près du bord';
 if (citProche(x, z, R0)) return 'Trop près de la Citadelle des portails';
@@ -36237,7 +38360,7 @@ g.userData.pop = undefined;
 g.scale.setScalar(1);
 }
 vilGround();
-crewMaisonsRestore();
+if (typeof crewMaisonsRestore === 'function') crewMaisonsRestore();
 terrSave();
 persist();
 lobSync();
@@ -36483,7 +38606,7 @@ return { mx: E.mx, c: E.c, why: E.why };
 function upEtat(B) {
 const C = CAT[B.t],
 l = lvOf(B),
-mx = l >= (C.mx || 3),
+mx = l >= (C.mx || 3) || B.t === 'maison',
 c = UPC[l + 1],
 lag =
 B.t === 'hall'
@@ -37445,10 +39568,13 @@ lobTool('main');
 ath.raz();
 ath.joyEtat(false);
 lobSync();
+const sel = !LB.seen && from !== 'game' && typeof selDemarrage === 'function' && selDemarrage();
+if (!sel) {
 if (premNeeded()) premOpen();
 else if (window.__autoPanel) portailOpen('ile');
 else if (!LB.seen && from !== 'game')
 toast(save.vil.length ? 'Bienvenue sur ton île' : 'Ton île est vide : va à l’Atelier des bâtisseurs pour bâtir');
+}
 LB.seen = true;
 }
 const GUIDE = { g: null, lab: null, pil: null, x: 0, z: 0, ry: 0, tp: null, s: 1 };
@@ -37570,7 +39696,7 @@ ok: () => batSeen('taverne')
 {
 b: 'maison',
 t: () =>
-"Améliorer : devant la porte de la Maison, deux appuis sur le petit bouton « Améliorer ». Chaque niveau de la Maison augmente l'or gagné, et elle s'embellit : colombages, étage et balcon, tourelle, jardin, manoir. Regarde le prix, puis referme.",
+"Améliorer : ton palais n'a rien à payer, il grandit avec l'évolution de l'île. Devant sa porte, le petit bouton « Évolution » montre ce qu'elle lui donne : plus d'or gagné, une pièce de plus dans ton appart. Regarde, puis referme.",
 ok: () => batSeen('maison', 'amel')
 },
 {
@@ -37745,9 +39871,11 @@ up('hall') +
 ),
 B(
 'maison',
-"Chez toi, là où tu te réveilles. Entre : ton lit, ton coffre (l'or en plus), le phonographe (le son), l'établi et la maquette de ton île (la remettre à plat) ; approche-toi de l'un d'eux et touche Action. " +
-up('maison') +
-'.'
+"Chez toi, là où tu te réveilles : un étage d'appart par membre du crew, le chef tout en haut. Dans le hall, l'établi ; monte l'escalier de la tour jusqu'à ton appart : ton lit, ton coffre (l'or en plus), le phonographe (le son), la maquette de ton île, tes portraits ; approche-toi de l'un d'eux et touche Action. Il grandit avec l'évolution de l'île, sans rien payer : " +
+UPD.maison[0].toLowerCase() +
+' ' +
+UPD.maison[1](2) +
+' par évolution.'
 ),
 B(
 'armes',
@@ -39802,7 +41930,7 @@ return;
 }
 if (LB.tool === 'main' && n === 2) {
 if (N && N.B && N.k !== 'heros') {
-if (VISIT.on && !(crewBatit() && !N.B.o)) {
+if (VISIT.on && N.B.t !== 'maison' && !(crewBatit() && !N.B.o)) {
 toast(CREW.on ? CREWNO : VISITNO);
 toastT = 3.5;
 } else upOpen(N.B);
@@ -39834,8 +41962,8 @@ toastT = 3.5;
 }
 return;
 }
-if ((CREW.on || (N.B && N.B.o)) && (N.k === 'maison' || N.k === 'chez') && N.B) {
-crewMaisonOpen(N.B);
+if ((N.k === 'maison' || N.k === 'chez') && N.B && N.B.t === 'maison') {
+palaisAction(N);
 return;
 }
 if (VISIT.on && N.B && !myB(N.B)) {
@@ -39897,11 +42025,11 @@ Object.assign(gvStat('or'), { nom: 'Or', couleur: '#ffcf5a' }),
 Object.assign(gvStat('ecl'), { nom: 'Éclats' })
 ]);
 ath.encart(
-crew ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île',
+crew || CREW.on ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île',
 [
 { nom: 'Évolution', valeur: L + ' / 6' },
 { nom: 'Caisse', valeur: crew ? crewSep(CREW.caisse) : null, couleur: '#ffcf5a' },
-{ nom: 'Membres', valeur: crew && crewN() ? crewN() : null }
+{ nom: 'Membres', valeur: (crew || CREW.on) && crewN() ? crewN() : null }
 ].concat(matEncart())
 );
 matEncartIcones();
@@ -39933,7 +42061,17 @@ L.push({ id: p.nm || k, nom: p.nm || EL[p.el].hero, hp: 1, max: 1, couleur: elc(
 ath.allies(L.slice(0, 5));
 }
 function lobBoutons() {
-ath.boutons([{ id: 'lGrp', nom: LN.grpTxt || '', visible: !!LN.grpShow, sur: lobGrp }]);
+const dc = typeof decoPeut === 'function' && (DECO.on || decoPeut());
+ath.boutons([
+{ id: 'lGrp', nom: LN.grpTxt || '', visible: !!LN.grpShow, sur: lobGrp },
+{
+id: 'lDeco',
+nom: dc && DECO.on ? 'Fini' : 'Décorer',
+visible: dc,
+actif: dc && DECO.on,
+sur: () => decoBascule()
+}
+]);
 }
 function lobGrp() {
 lGuard = performance.now() + 450;
@@ -39966,8 +42104,14 @@ for (const e of [ath.el.band, ath.el.encart]) {
 e.style.pointerEvents = 'auto';
 e.addEventListener('pointerdown', ev => {
 ev.preventDefault();
-lobRenom();
+if (e === ath.el.encart) lobSelecteur();
+else lobRenom();
 });
+}
+function lobSelecteur() {
+if (lobOv() || !LB.on || typeof selOuvrir !== 'function') return;
+lGuard = performance.now() + 450;
+selOuvrir({ enJeu: true });
 }
 const GV = {
 aff: { or: save.gold, ecl: save.sh[tHero] || 0 },
@@ -42440,7 +44584,8 @@ DRG.fr = performance.now();
 DRG.nb++;
 }
 const ldev = { fast: false, clip: false };
-const LDEV_ILE = ['hv', 'bmax', 'evo', 'btout', 'chfin', 'demo', 'demoniv', 'inv5', 'clear', 'flat'];
+const LDEV_ILE = ['hv', 'bmax', 'evo', 'btout', 'chfin', 'demo', 'demoniv', 'inv5', 'clear', 'flat', 'celsim', 'sim5'];
+const LDEV_SIM = ['Maxou', 'Léa', 'Tom', 'Inès', 'Sacha'];
 function ldevDraw() {
 const B = (id, txt, on) =>
 VISIT.on && LDEV_ILE.includes(id) ? '' : `<button class="dv${on ? ' on' : ''}" data-a="${id}">${txt}</button>`,
@@ -42451,6 +44596,10 @@ B('fly', 'Vol libre : ' + (dev.fly ? 'oui' : 'non'), dev.fly) +
 B('fast', 'Vitesse ×3 : ' + (ldev.fast ? 'oui' : 'non'), ldev.fast) +
 B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
 B('faux', 'Faux coéquipier : ' + (LN.faux ? 'oui' : 'non'), LN.faux) +
+B('pote', 'Simuler un pote sur l’île : ' + (CREW.simPote ? 'oui' : 'non'), !!CREW.simPote) +
+B('celsim', CREW.simCel ? 'Arrêter le crew sans réseau' : 'Devenir un crew sans réseau', !!CREW.simCel) +
+B('sim5', 'Simuler 5 membres dans mon crew : ' + (CREW.simMembres ? 'oui' : 'non'), !!CREW.simMembres) +
+B('salon', 'Salon par mot (outil DEV)') +
 B('hv', 'Remplir les récoltes') +
 B('beb', 'Faire venir une bande de bébés dragons') +
 B('gold', '+1000 or') +
@@ -42489,7 +44638,28 @@ dev.fly = !dev.fly;
 devKeep();
 } else if (a === 'fast' || a === 'clip') ldev[a] = !ldev[a];
 else if (a === 'faux') LN.faux = !LN.faux;
-else if (a === 'hv') {
+else if (a === 'pote') {
+CREW.simPote = CREW.simPote ? '' : CREW.on ? CREW.code : VISIT.on ? '' : 'moi';
+LN.faux = !!CREW.simPote;
+toast(CREW.simPote ? 'Un pote (simulé) est sur l’île' : 'Le pote simulé est parti');
+} else if (a === 'celsim') {
+CREW.simCel = !CREW.simCel;
+crewPalais(true);
+toast(
+CREW.simCel ? 'Ton île est un crew (sans réseau, pour voir)' : 'Ton île est redevenue seule (sans réseau)'
+);
+} else if (a === 'sim5') {
+const t = Date.now();
+CREW.simMembres = CREW.simMembres
+? null
+: LDEV_SIM.map((nom, i) => ({ u: 'sim' + (i + 1), nom, depuis: t - (LDEV_SIM.length - i) * 864e5 }));
+crewPalais(true);
+toast(CREW.simMembres ? '5 membres simulés : le palais a 6 étages' : 'Plus de membres simulés');
+} else if (a === 'salon') {
+$('lDevP').hidden = true;
+netOpen();
+return;
+} else if (a === 'hv') {
 for (const k in HV) {
 const o = hvB(k);
 if (o) save.hv.s[k] = hvCap(k, lvOf(o));
@@ -42595,6 +44765,7 @@ else if (a === 'off') {
 save.dev = false;
 ldev.fast = ldev.clip = false;
 LN.faux = false;
+CREW.simPote = '';
 $('lDevP').hidden = true;
 }
 persist();
@@ -42931,12 +45102,12 @@ pastille: pastLigne('crew', 'multi'),
 resume: netLine(),
 lignes: [
 {
-id: 'net',
-nom: 'Salon',
-val: netLine(),
+id: 'ile',
+nom: 'Changer d’île',
+val: crewActif() ? (CREW.on ? crewNomIle() : 'Mon île') : 'bientôt',
 fait: () => {
 $('mapV').hidden = true;
-netOpen();
+selOuvrir({ enJeu: true });
 return false;
 }
 },
@@ -43515,7 +45686,7 @@ if (!WT[w]) return;
 if (wOk(w)) setWeap(w);
 batOuvrir('armes', 'armes', { sel: w });
 }
-const BATO = { k: '', B: null, sel: '', onglet: 'heros', hl: '' },
+const BATO = { k: '', B: null, sel: '', onglet: 'heros', hl: '', app: null },
 bpEl = () => $('batV'),
 bpVu = () => !bpEl().hidden,
 bpPage = () => (bpVu() ? PORTAILMENU.actif(bpEl()) : ''),
@@ -43529,7 +45700,7 @@ marchand: ['Marchand', 'le Marchand'],
 taverne: ['Taverne', 'la Taverne'],
 musee: ['Musée', 'le Musée'],
 mine: ['Mine d’étoiles', 'la Mine d’étoiles'],
-maison: ['Maison', 'la Maison'],
+maison: ['Palais', 'le Palais'],
 sanct: ['Sanctuaire', 'le Sanctuaire'],
 mairie: ['Mairie', 'la Mairie'],
 camp: ['Camp', 'le Camp'],
@@ -43553,6 +45724,7 @@ const nb = o.B || (LB.near && LB.near.B);
 BATO.B = nb && nb.t === k ? nb : VISIT.on ? null : myVil().find(B => B.t === k) || null;
 BATO.sel = o.sel || '';
 BATO.hl = o.hl === undefined || o.hl === null ? '' : String(o.hl);
+BATO.app = o.app === undefined || o.app === null ? null : o.app;
 BATO.onglet = k === 'elem' && page === 'armes' ? 'armes' : 'heros';
 if (page === 'amel' && BATO.B) pastVu('up', BATO.B);
 PORTAILMENU.ouvrir(bpEl(), batDesc(), page || '');
@@ -43572,6 +45744,7 @@ BATO.k = '';
 BATO.B = null;
 BATO.sel = '';
 BATO.hl = '';
+BATO.app = null;
 }
 const batAller = id => {
 BATO.onglet = id === 'armes' ? 'armes' : 'heros';
@@ -43599,11 +45772,11 @@ LA = bpLigneAmel(B);
 return {
 id: 'bat-' + k,
 ids: { fermer: 'batX' },
-titre: BPN[k][0],
+titre: D.titre || BPN[k][0],
 niveau: 'niv. ' + l,
 sous: D.sous,
 monnaies: [BPOR()].concat(D.mon || []),
-lignes: D.lignes.concat(LA),
+lignes: D.lignes.concat(D.sansAmel ? [] : [LA]),
 pages: Object.assign({}, D.pages, { amel: bpPageAmel(B), acc: chanPageAcc(B) }),
 jouer: null,
 largeur: 700,
@@ -43623,6 +45796,7 @@ if (k === 'elem' && (id === 'heros' || id === 'armes')) BATO.onglet = id;
 const bpPeut = B => !!B && (!VISIT.on || (crewBatit() && !B.o)),
 bpAmelRaison = B => (!B ? 'Ce bâtiment n’est pas sur cette île' : CREW.on ? CREWNO : VISITNO);
 function bpLigneAmel(B) {
+if (BATO.k === 'maison') return palaisLigneEvo(B);
 const k = BATO.k,
 l = B ? lvOf(B) : bLv(k) || 1,
 D = UPD[k],
@@ -43644,6 +45818,7 @@ fait: () => PORTAILMENU.aller(bpEl(), 'amel')
 };
 }
 function bpPageAmel(B) {
+if (BATO.k === 'maison') return palaisPageEvo(B);
 const k = BATO.k;
 return {
 titre: 'Améliorer ' + BPN[k][1],
@@ -44233,9 +46408,72 @@ pages: {}
 };
 };
 BATD.sanct = () => sanctDesc();
-BATD.maison = () => ({
-sous: 'Chez toi. Le lit, le coffre, le phonographe, l’établi et la maquette de l’île.',
-lignes: [{ id: 'chez', nom: 'Chez toi', titre: 'Lit, coffre, son, établi', sous: 'réglages et point de réveil' }],
+BATD.maison = () => {
+const B = BATO.B || (typeof palaisB === 'function' ? palaisB() : null),
+P = B && typeof palaisVue === 'function' ? palaisVue(B) : null,
+E = P ? P.E : [],
+ap = P && BATO.app !== null && P.E[BATO.app] ? P.E[BATO.app] : null,
+et = ap ? P.et[BATO.app] : null,
+pcs = et ? et.pieces.map(q => q.nom) : [];
+if (ap && !ap.moi)
+return {
+titre: 'Appart de ' + ap.nom,
+sous: 'On visite : ici, rien ne change.',
+sansAmel: true,
+lignes: [
+{
+id: 'app',
+nom: 'Son appart',
+titre:
+(ap.chef ? 'Tout en haut, le chef' : 'Étage ' + (BATO.app + 1) + ' sur ' + E.length) +
+' · ' +
+pcs.length +
+(pcs.length > 1 ? ' pièces' : ' pièce'),
+sous: pcs.join(', ')
+}
+],
+pages: {
+app: {
+titre: 'Appart de ' + ap.nom,
+largeur: 700,
+corps: d => {
+d.className += ' bp-page';
+d.innerHTML =
+pcs
+.map(n => bpRow(n, bpEsc(n), 'L’appart grandit avec l’île : une pièce de plus à chaque évolution.'))
+.join('') +
+`<p class="pm-info">Son lit, son coffre et ses réglages sont à lui. Chez toi, ce sont les tiens.</p>`;
+},
+action: null
+}
+}
+};
+const moi = E.findIndex(e => e.moi),
+pcsMoi = P && moi >= 0 ? P.et[moi].pieces.map(q => q.nom) : [];
+return {
+titre: ap ? 'Ton appart' : E.length > 1 ? 'Palais du crew' : BPN.maison[0],
+sous:
+E.length > 1
+? 'Un étage par membre, le chef tout en haut. Ton appart grandit avec l’île.'
+: 'Chez toi. Le lit, le coffre, le phonographe, l’établi, la maquette de l’île, tes portraits.',
+lignes: [
+{ id: 'chez', nom: 'Chez toi', titre: 'Lit, coffre, son, établi, maquette', sous: 'réglages et point de réveil' }
+].concat(
+E.length > 1
+? [
+{
+id: 'apparts',
+nom: 'Les apparts',
+titre:
+E.length + ' apparts · ' + pcsMoi.length + (pcsMoi.length > 1 ? ' pièces chacun' : ' pièce chacun'),
+sous: E.slice()
+.reverse()
+.map(e => e.nom)
+.join(', ')
+}
+]
+: []
+),
 pages: {
 chez: {
 titre: 'Chez toi',
@@ -44255,23 +46493,30 @@ bpBtn('snd', save.snd === false ? 'Coupé' : 'Activé')
 ? bpRow(
 'dev',
 'Mode dev',
-'Raccourcis de test ; ici tout se pose gratuitement.',
+'L’établi, dans le hall. Raccourcis de test ; ici tout se pose gratuitement.',
 bpBtn('dev', save.dev ? 'Activé' : 'Désactivé')
 )
-: bpRow('dev', 'L’établi', 'Un établi de bois, rien à y régler.')) +
-bpRow(
+: bpRow('dev', 'L’établi', 'Un établi de bois, dans le hall : rien à y régler.')) +
+(VISIT.on
+? bpRow('flat', 'La maquette de l’île', 'Le relief et les bâtiments de l’île où tu es.')
+: bpRow(
 'flat',
 'Remettre l’île à plat',
 'Efface le relief. Les bâtiments restent en place.',
 bpBtn('flat', LB.flatArm ? 'Confirmer' : 'Aplanir tout')
-);
+)) +
+bpRow('toiles', 'Tes portraits', 'Tes héros, chacun dans son élément.', bpBtn('heros', 'Héros ›'));
 d.querySelectorAll('button[data-a]').forEach(
 b =>
 (b.onclick = () => {
 const a = b.dataset.a;
 if (a === 'snd') sndToggle();
 else if (a === 'dev' && save.devOk) devToggle();
-else if (a === 'flat') {
+else if (a === 'heros') {
+batFermer();
+hallOpen();
+return;
+} else if (a === 'flat' && !VISIT.on) {
 if (!LB.flatArm) LB.flatArm = true;
 else {
 LB.flatArm = false;
@@ -44288,9 +46533,54 @@ lobSync();
 );
 },
 action: null
+},
+apparts: {
+titre: 'Les apparts',
+largeur: 700,
+corps: d => {
+d.className += ' bp-page';
+d.innerHTML =
+E.map((e, i) => ({ e, i }))
+.reverse()
+.map(({ e, i }) =>
+bpRow(
+'app' + i,
+bpEsc((e.moi ? 'Toi · ' : '') + e.nom) + (e.chef ? ' <em>chef</em>' : ''),
+(i === E.length - 1 ? 'Tout en haut' : 'Étage ' + (i + 1)) + ' · ' + pcsMoi.join(', ')
+)
+)
+.join('') +
+`<p class="pm-info">Un pote qui rejoint le crew ajoute un étage, en bas. On monte à pied par l’escalier de la tour, au fond du hall.</p>`;
+},
+action: null
 }
 }
-});
+};
+};
+function palaisLigneEvo(B) {
+const l = B ? lvOf(B) : Math.max(1, save.evo || 1);
+return {
+id: 'amel',
+nom: 'Évolution',
+titre: 'Niveau ' + l + ', celui de l’île',
+sous: 'or gagné en partie ' + UPD.maison[1](l) + ' · il grandit avec l’île'
+};
+}
+function palaisPageEvo(B) {
+const l = B ? lvOf(B) : Math.max(1, save.evo || 1),
+carte = (cl, quand, niv) =>
+`<div class="bp-carte${cl}"><small>${quand}</small><b>Niveau ${niv}</b><span>Or gagné en partie</span><strong>${bpEsc(UPD.maison[1](niv))}</strong></div>`;
+return {
+titre: 'Le palais grandit avec l’île',
+largeur: 700,
+corps: d => {
+d.innerHTML =
+`<div class="bp-cartes">${carte('', 'Maintenant', l)}${l < 6 ? '<i>→</i>' + carte(' apres', 'Évolution ' + (l + 1), l + 1) : ''}</div>` +
+`<p class="pm-info">Rien à payer : le palais prend le niveau de l’évolution de l’île. À chaque évolution, il grandit et chaque appart gagne une pièce. Pour le faire grandir, fais évoluer le Hall des héros.</p>`;
+},
+action: null
+};
+}
 const METIERS = [
 { k: 'mineur', b: 'mine', un: 'mineur', des: 'mineurs', o: 'pioche', eff: n => 'récolte +' + 20 * n + ' %' },
 {
@@ -44385,7 +46675,7 @@ const metMine = () => 1 + 0.2 * metN('mineur') + 0.1 * metN('porteur'),
 metForge = () => 1 + 0.25 * metN('forgeron'),
 metPrix = () => Math.max(0.5, 1 - 0.05 * metN('marchande'));
 function metPeut() {
-return !VISIT.on || CREW.on;
+return !VISIT.on || crewIci();
 }
 function metChanger(k, d) {
 if (!metPeut()) {
@@ -44981,7 +47271,7 @@ return BAR.batisseurs(M ? lvOf(M) : 0);
 },
 chanLibres = () => Math.max(0, chanTotal() - chanListe().length),
 chanReste = B => (chanEnCours(B) ? Math.max(0, B.ch.f - Date.now()) : 0),
-chanPeutAcc = () => !VISIT.on || CREW.on;
+chanPeutAcc = () => !VISIT.on || crewIci();
 function chanFmt(ms) {
 const s = Math.max(0, Math.ceil(ms / 1000)),
 p = n => (n < 10 ? '0' : '') + n;
@@ -45095,7 +47385,7 @@ const ch = chanEnCours(B),
 a = ch && A[chanCle(B)];
 if (a && +a.d === ch.d && Number.isFinite(+a.f) && +a.f < ch.f) {
 ch.f = Math.max(ch.d, +a.f);
-if (!(CREW.on && CREW.role === 'membre')) persist();
+if (!(CREW.on && !crewBatit())) persist();
 }
 }
 }
@@ -45127,7 +47417,7 @@ return false;
 const T = Date.now(),
 f = sorte === 'fin' ? T : Math.max(T, ch.f - (sorte === '60' ? 3600000 : 600000));
 ch.f = Math.min(ch.f, f);
-if (CREW.on && CREW.role === 'membre') {
+if (CREW.on && !crewBatit()) {
 const nu = NU();
 if (nu && nu.actif && CREW.code)
 nu.ecrire('iles/' + CREW.code + '/acc/' + chanCle(B), { f: ch.f, d: ch.d }).catch(() => {});
@@ -46125,7 +48415,7 @@ carrBats = () => save.vil.filter(B => B.t === 'carriere' && !B.o),
 carrNiv = B => Math.max(1, Math.min(5, lvOf(B))),
 carrSep = n => matSep(n);
 function carrCtx() {
-if (VISIT.on && !CREW.on) return null;
+if (VISIT.on && !crewIci()) return null;
 const code = CREW.on ? CREW.code : save.monCrew;
 if (matCrew() && code) return { code, v: CREW.on ? CR.v : CR.hv };
 return { code: '', v: null };
@@ -47117,6 +49407,7 @@ const L = LOBS.slice();
 if (!sansCombat) for (const o of CB.cols) L.push(o);
 for (const o of CB.tmp) L.push(o);
 if (PAY) for (const o of PAY.obs) L.push(o);
+if (typeof decoCercles === 'function') for (const o of decoCercles()) L.push(o);
 for (const B of save.vil) {
 const C = CAT[B.t];
 if (C.pass) continue;
@@ -47273,6 +49564,8 @@ if (typeof chanTick === 'function') chanTick(dt, now);
 if (typeof carrTick === 'function') carrTick(dt, now);
 if (typeof bebTick === 'function') bebTick(dt, now);
 if (typeof atelTick === 'function') atelTick(dt, now);
+palaisTick(dt, now);
+if (typeof decoTick === 'function') decoTick(dt, now);
 let near = null,
 nd = 1e9;
 LB.takeB = null;
@@ -47306,10 +49599,23 @@ for (const q of P.a) {
 const a = vilMonde(B, q[0], q[1]);
 see({ k: 'piece', p: P.k, id: 'piece' + P.k, B }, a[0], a[1], P.et !== undefined ? 0.95 : 1.15);
 }
-for (const O of u.chez ? u.chez.C : [])
+for (const O of u.chez ? u.chez.C : []) {
+if (O.sol !== undefined && Math.abs(LB.y - B.y - O.sol) > 2.2) continue;
 for (const q of O.a) {
 const a = vilMonde(B, q[0], q[1]);
-see({ k: 'chez', ch: O.k, id: 'chez' + O.k, B }, a[0], a[1], 1.15);
+see(
+{
+k: 'chez',
+ch: O.k,
+id: 'chez' + O.k + (O.et === undefined ? '' : O.et),
+B,
+et: O.et === undefined ? null : O.et
+},
+a[0],
+a[1],
+1.15
+);
+}
 }
 for (const V of u.voir || []) {
 const a = vilMonde(B, V.a[0], V.a[1]);
@@ -47412,7 +49718,7 @@ LB.mode +
 (near && near.e ? elH(near.e) : '') +
 (near && near.w ? wEl(near.w) + wLevel(near.w) : '') +
 (near && near.p ? (save.loot[near.p] || 0) + elH(musK(near.p) || 'feu') : '') +
-(near && near.ch ? chezLab(near.ch) : '') +
+(near && near.ch ? palaisLab(near) : '') +
 (near && near.k === 'record' ? tavTro().join('') : '') +
 (near && near.a ? marLab(near.a) : '') +
 (near && (near.k === 'wagon' || near.k === 'filon') ? Math.floor(save.hv.s.mine || 0) : '') +
@@ -47492,7 +49798,7 @@ ROLE[near.e] +
 (dbEtat('h').nb < dbEtat('h').pl ? dbEtat('h').prix + ' or' : 'évolution ' + dbEtat('h').evoNext))
 : near.k === 'piece' || near.k === 'chez' || near.k === 'article'
 ? near.k === 'chez'
-? chezLab(near.ch)
+? palaisLab(near)
 : near.k === 'article'
 ? marLab(near.a)
 : musLab(near.p)
@@ -47538,6 +49844,7 @@ elNb() +
 ' acheté' +
 (elNb() > 1 ? 's' : '')
 : 'Entrer chez toi';
+if (near.k === 'maison') t1 = palaisPorteLab(near.B);
 if (near.k === 'defi' || near.k === 'record') {
 w = 'Voir';
 t1 =
@@ -47574,7 +49881,12 @@ near.k !== 'filon' &&
 near.k !== 'autel' &&
 near.k !== 'maquette'
 )
-t2 = lvOf(near.B) < (CAT[near.B.t].mx || 3) ? 'Améliorer · niv. ' + (lvOf(near.B) + 1) : 'Niveau maximum';
+t2 =
+near.B.t === 'maison'
+? 'Évolution · niv. ' + lvOf(near.B)
+: lvOf(near.B) < (CAT[near.B.t].mx || 3)
+? 'Améliorer · niv. ' + (lvOf(near.B) + 1)
+: 'Niveau maximum';
 }
 }
 LB.fk = t3 ? 3 : 2;
@@ -47589,6 +49901,8 @@ fw = !ft
 ? ft
 : ft.startsWith('Améliorer')
 ? 'Améliorer'
+: ft.startsWith('Évolution')
+? 'Évolution'
 : 'Niv. max';
 ath.pad('tir', { texte: w, sous: '', go: !!t1 && !poor && !alt, poor: !!t1 && (poor || alt), idle: !t1 });
 ath.pad('libre', { texte: fw, sous: '', visible: !!fw });
@@ -47978,6 +50292,7 @@ VISIT.mine = { vil: save.vil, evo: save.evo, place: save.place };
 VISIT.on = true;
 }
 VISIT.peer = peer;
+VISIT.nom = who || '';
 if (LB.tool !== 'main' && LB.tool !== 'arme' && !crewBatit()) {
 LB.tool = 'main';
 LB.a = null;
@@ -47998,6 +50313,7 @@ return;
 }
 if (first) {
 lobSpawn();
+if (!CREW.on && typeof crewPalais === 'function') crewPalais(true);
 toast("Tu arrives sur l'île de " + who);
 toastT = 4;
 SND.play('pure');
@@ -48010,10 +50326,12 @@ const m = VISIT.mine;
 VISIT.on = false;
 VISIT.mine = null;
 VISIT.peer = '';
+VISIT.nom = '';
 islApply(m.vil, save.terr, Math.max(1, Math.min(6, m.evo || 1)), m.place);
 ilCheck();
 lobSpawn();
 crewHomeSync();
+if (typeof crewPalais === 'function') crewPalais(true);
 if (why) {
 toast(why);
 toastT = 4;
@@ -48078,16 +50396,21 @@ e = HEROS.includes(pr.el) ? pr.el : null;
 return nmClean(pr.nm) || (e ? EL[e].hero : 'un joueur');
 };
 function netLine() {
-const r = net.room;
+const r = net.room,
+mot = !!r && !/^crew-/.test(r.code || '') && net.ext;
 return !r
 ? net.ext
-? 'pas de salon'
+? 'seul sur l’île'
 : 'indisponible ici'
 : !LN.up
 ? 'connexion…'
-: LN.n < 2
+: mot
+? LN.n < 2
 ? 'salon ouvert · seul'
-: LN.n + ' joueurs · ' + (VISIT.on ? 'en visite' : 'chez toi');
+: LN.n + ' joueurs · ' + (VISIT.on ? 'en visite' : 'chez toi')
+: LN.n < 2
+? 'seul sur l’île'
+: LN.n + ' joueurs sur l’île';
 }
 function netOpen() {
 for (const id of LPAN) $(id).hidden = true;
@@ -48099,7 +50422,7 @@ function netPText() {
 const r = net.room;
 return !r
 ? net.ext
-? 'Tapez tous le même mot de salon, puis « Rejoindre ». Le premier arrivé accueille les autres sur son île ; ensuite vous passez les portails ensemble.'
+? 'Outil DEV : tapez tous le même mot de salon, puis « Rejoindre ». Le premier arrivé accueille les autres sur son île. Pour jouer, il suffit d’être sur la même île.'
 : net.why === 'wait'
 ? 'Recherche du multi…'
 : "Le multi n'est pas disponible sur cette page."
@@ -48118,7 +50441,7 @@ function netDesc() {
 const el = $('netV');
 return {
 ids: { fermer: 'netX' },
-titre: 'Jouer à plusieurs',
+titre: 'Salon par mot (DEV)',
 sous: netPText(),
 largeurLab: 80,
 lignes: [
@@ -48718,7 +51041,6 @@ mm: {},
 creating: false,
 boot: 0,
 wrote: [],
-rawM: '',
 locC: '',
 dirty: false,
 lastW: 0,
@@ -48732,7 +51054,15 @@ fileQ: [],
 salonAvant: null,
 msg: '',
 vu: false,
-jEl: false
+jEl: false,
+iEl: false,
+inv: false,
+iciC: '',
+iciT: 0,
+palSig: '',
+celW: '',
+confSeul: false,
+seulEnCours: false
 },
 NU = () => (typeof NUAGE === 'object' && NUAGE ? NUAGE : null),
 crewActif = () => !!(NU() && NU().actif),
@@ -48740,7 +51070,119 @@ crewUid = () => (NU() && NU().uid) || '',
 crewNom = () => LN.nm || 'Joueur',
 crewSep = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '),
 crewN = () => Object.keys(CREW.membres || {}).length,
-crewSalonOn = () => CREW.on || CR.hSalon;
+crewSalonOn = () => CREW.on || CR.hSalon,
+crewCel = v =>
+!!v &&
+typeof v === 'object' &&
+(v.celeste === 1 ||
+v.celeste === true ||
+(v.celeste == null && Object.keys(v.membres && typeof v.membres === 'object' ? v.membres : {}).length >= 2)),
+crewInvite = () => CREW.on && CREW.role === 'invite',
+crewNomPropre = s =>
+String(s == null ? '' : s)
+.replace(/[^\p{L}\p{N} '’-]/gu, '')
+.replace(/\s+/g, ' ')
+.trim()
+.slice(0, 24);
+function crewMembresDe(v) {
+const M = v && v.membres && typeof v.membres === 'object' ? v.membres : {};
+if (crewCel(v)) return M;
+const c = v && v.chef;
+return c ? { [c]: M[c] || { nom: '', role: 'chef', depuis: +v.cree || 0 } } : {};
+}
+function crewCaisseDe(v) {
+const d = v && typeof v === 'object' ? v : {},
+don = { or: {}, az: {}, mb: {} },
+tot = { or: 0, az: 0, mb: 0 };
+for (const u in d.dons || {}) don.or[u] = Math.max(0, +d.dons[u] || 0);
+for (const u in d.dmat || {}) {
+const a = d.dmat[u] && typeof d.dmat[u] === 'object' ? d.dmat[u] : {};
+don.az[u] = Math.max(0, +a.az || 0);
+don.mb[u] = Math.max(0, +a.mb || 0);
+}
+for (const m of ['or', 'az', 'mb']) for (const u in don[m]) tot[m] += don[m][u];
+const dd = d.depenses && typeof d.depenses === 'object' ? d.depenses : {};
+for (const k in dd) {
+const e = dd[k] || {};
+tot.or -= +e.m || 0;
+tot.az -= +e.az || 0;
+tot.mb -= +e.mb || 0;
+}
+for (const m of ['or', 'az', 'mb']) tot[m] = Math.max(0, Math.round(tot[m]));
+return { or: tot.or, az: tot.az, mb: tot.mb, don };
+}
+function crewParts(C, membres, chef) {
+const P = {};
+for (const u of membres) P[u] = { or: 0, az: 0, mb: 0 };
+if (chef && !P[chef]) P[chef] = { or: 0, az: 0, mb: 0 };
+for (const m of ['or', 'az', 'mb']) {
+const tot = C[m] || 0,
+D = C.don[m] || {},
+s = Object.keys(P).reduce((a, u) => a + (D[u] || 0), 0);
+if (!(tot > 0)) continue;
+let reste = tot;
+if (s > 0)
+for (const u of Object.keys(P)) {
+if (u === chef) continue;
+const n = Math.floor((tot * (D[u] || 0)) / s);
+P[u][m] = n;
+reste -= n;
+}
+if (chef) P[chef][m] += reste;
+}
+return P;
+}
+const PALCOL = [0xffcf5a, 0x4aa8ff, 0x5ccf6a, 0xff7aa8, 0xb07cff, 0xff8a3a];
+function palaisEtages() {
+const uid = crewUid(),
+chez = !VISIT.on,
+sim = chez && Array.isArray(CREW.simMembres) ? CREW.simMembres : [],
+v = CREW.on ? CR.v : chez && CREW.home ? CR.hv : null,
+seul = (u, nom, moi) => [{ u: u || '', nom: nmClean(nom) || 'Joueur', col: PALCOL[0], chef: true, moi: !!moi }];
+let M = {},
+chef = '';
+if (v && crewCel(v)) {
+M = Object.assign({}, crewMembresDe(v));
+chef = v.chef || '';
+} else if (CREW.on && v) {
+const m = (v.membres || {})[v.chef];
+return seul(v.chef, m && m.nom, v.chef === uid);
+} else if (VISIT.on) return seul('', VISIT.nom || 'le chef', false);
+if (chez && !chef) {
+chef = uid || '';
+M = { [chef]: { nom: crewNom(), role: 'chef', depuis: 0 } };
+}
+for (const s of sim) if (s && s.u && !M[s.u]) M[s.u] = { nom: s.nom, role: 'membre', depuis: +s.depuis || 0 };
+const autres = Object.keys(M)
+.filter(u => u !== chef)
+.sort((a, b) => (+M[a].depuis || 0) - (+M[b].depuis || 0) || (a < b ? -1 : 1)),
+L = autres.map((u, i) => ({
+u,
+nom: nmClean(M[u].nom) || 'Joueur',
+col: PALCOL[(i + 1) % PALCOL.length],
+chef: false,
+moi: !!uid && u === uid
+}));
+L.reverse();
+const mc = M[chef] || {};
+L.push({
+u: chef,
+nom: nmClean(mc.nom) || (chef === uid || !chef ? crewNom() : 'le chef'),
+col: PALCOL[0],
+chef: true,
+moi: chef === uid || (!chef && chez)
+});
+return L;
+}
+function crewPalais(force) {
+let s = '';
+try {
+s = JSON.stringify(palaisEtages());
+} catch (_) {}
+if (!force && s === CR.palSig) return;
+CR.palSig = s;
+if (typeof palaisMaj === 'function') palaisMaj();
+}
 function crewCode() {
 const a = new Uint8Array(10);
 try {
@@ -48781,19 +51223,6 @@ crewR = x => (typeof x === 'number' ? Math.round(x * 100) / 100 : x);
 function crewCanon(I) {
 I = I || {};
 return JSON.stringify([+I.e || 1, String(I.t || ''), crewArr(I.v).map(q => crewArr(q).map(crewR))]);
-}
-const crewMC = M => {
-const o = [];
-for (const u of Object.keys(M || {}).sort()) {
-const m = M[u];
-if (m) o.push([u, crewR(+m.x), crewR(+m.z), crewR(+m.r), +m.l || 1]);
-}
-return JSON.stringify(o);
-};
-function crewMaisonsLoc() {
-const M = {};
-for (const B of save.vil) if (B.o) M[B.o] = { x: B.x, z: B.z, r: B.r, l: lvOf(B) };
-return M;
 }
 function crewCalc() {
 if (!CREW.on && !CREW.home) return;
@@ -48932,19 +51361,29 @@ function journalNote(quoi, data) {
 if (!crewIci() || !CREW.code || crewN() < 2) return false;
 return journalEcrire(CREW.code, quoi, data);
 }
-function journalElague(code, J) {
+function journalElague(code, J, ici) {
 const nu = NU();
-if (CR.jEl || !nu || !J || typeof J !== 'object') return;
-CR.jEl = true;
-const lim = Date.now() - JGARDE,
-vieux = {};
+if (!nu) return;
+const vieux = {};
 let n = 0;
+if (!CR.jEl && J && typeof J === 'object') {
+CR.jEl = true;
+const lim = Date.now() - JGARDE;
 for (const k of Object.keys(J))
 if (!J[k] || !(+J[k].t > lim)) {
-vieux[k] = null;
+vieux['journal/' + k] = null;
 n++;
 }
-if (n) nu.maj('iles/' + code + '/journal', vieux).catch(() => {});
+}
+if (!CR.iEl && ici && typeof ici === 'object') {
+CR.iEl = true;
+for (const u of Object.keys(ici))
+if (!ici[u] || !(+ici[u].t > Date.now() - 864e5)) {
+vieux['ici/' + u] = null;
+n++;
+}
+}
+if (n) nu.maj('iles/' + code, vieux).catch(() => {});
 }
 function journalVisite(code) {
 let m = {};
@@ -48953,7 +51392,7 @@ m = JSON.parse(localStorage.getItem('ile5-jvis') || '{}') || {};
 } catch (_) {}
 const t = Date.now();
 if (!(t - (+m[code] || 0) > 3 * 36e5)) return;
-if (!journalNote('visite')) return;
+if (!(crewInvite() && CREW.code === code ? journalEcrire(code, 'visite') : journalNote('visite'))) return;
 m[code] = t;
 try {
 localStorage.setItem('ile5-jvis', JSON.stringify(m));
@@ -48979,7 +51418,7 @@ const nu = NU();
 if (!nu) return;
 const p = CR.pend.splice(0);
 CR.lastW = performance.now();
-if (CR.dirty && crewIci() && !(CREW.on && CREW.role === 'membre')) {
+if (CR.dirty && crewIci() && !(CREW.on && !crewBatit())) {
 const I = crewPackNow();
 CR.dirty = false;
 nu.ecrire('iles/' + CREW.code + '/ile', I).catch(() => {});
@@ -49014,7 +51453,7 @@ CR.fileQ.push(e);
 }
 }
 CREW.touch = function () {
-if (CR.applying || !crewIci() || (CREW.on && CREW.role === 'membre')) return;
+if (CR.applying || !crewIci() || (CREW.on && !crewBatit())) return;
 if (crewCanon(crewPackNow()) === CR.locC) return;
 CR.dirty = true;
 crewPlan();
@@ -49030,16 +51469,8 @@ vilGround();
 if (LB.on) LB.y = Math.max(LB.y, hAt(LB.x, LB.z));
 }
 function crewIleMaisons(v) {
-const I = Object.assign({}, v.ile),
-M = v.maisons && typeof v.maisons === 'object' ? v.maisons : {},
-mem = v.membres && typeof v.membres === 'object' ? v.membres : {};
+const I = Object.assign({}, v.ile);
 I.v = crewArr(v.ile.v).map(q => crewArr(q));
-for (const u of Object.keys(M).sort()) {
-const m = M[u],
-mb = mem[u];
-if (u === v.chef || !m || !mb) continue;
-I.v.push(['maison', +m.x, +m.z, +m.r, +m.l || 1, '', u, mb.nom]);
-}
 return I;
 }
 function crewRecu(code, v) {
@@ -49048,19 +51479,38 @@ clearTimeout(CR.to);
 const uid = crewUid();
 if (!v || typeof v !== 'object' || !v.ile) {
 crewOubli(code);
-crewRetour("Cette île de crew n'existe plus : te revoilà sur ton île");
+crewRetour("Cette île n'existe plus : te revoilà sur ton île");
 return;
 }
-if (uid && v.membres && typeof v.membres === 'object' && !v.membres[uid] && v.chef !== uid) {
+crewRendu(code, v);
+crewMaisonRendu(code, v);
+const membre = !!uid && ((v.membres && typeof v.membres === 'object' && !!v.membres[uid]) || v.chef === uid);
+if (CR.inv && !membre) {
+if (!v.ouverte) {
+crewRetour(
+CREW.on
+? 'Le chef a fermé son île aux invités : te revoilà sur ton île'
+: 'Cette île est fermée aux invités : te revoilà sur ton île'
+);
+return;
+}
+} else if (uid && (!membre || !crewCel(v))) {
 if (CR.verif !== code) {
 CR.verif = code;
 NU()
-.lire('iles/' + code + '/membres/' + uid)
-.then(m => {
+.lire('iles/' + code)
+.then(w => {
 CR.verif = '';
-if (m || code !== CREW.code) return;
+if (code !== CREW.code) return;
+const m = w && w.membres && w.membres[uid];
+if (m && crewCel(w)) return;
+crewRendu(code, w);
 crewOubli(code);
-crewRetour('Tu ne fais plus partie de ce crew : te revoilà sur ton île');
+crewRetour(
+w && !crewCel(w)
+? 'Le chef a remis son île en île seule : te revoilà sur ton île'
+: 'Tu ne fais plus partie de ce crew : te revoilà sur ton île'
+);
 })
 .catch(() => {
 CR.verif = '';
@@ -49068,29 +51518,36 @@ CR.verif = '';
 }
 return;
 }
-const me = v.membres && v.membres[uid],
-role = me && ['chef', 'adjoint', 'membre'].includes(me.role) ? me.role : v.chef === uid ? 'chef' : 'membre';
+const me = membre && v.membres && v.membres[uid],
+role = !membre
+? 'invite'
+: me && ['chef', 'adjoint', 'membre'].includes(me.role)
+? me.role
+: v.chef === uid
+? 'chef'
+: 'membre';
 CR.v = v;
 CREW.ile = v;
-CREW.membres = v.membres && typeof v.membres === 'object' ? v.membres : {};
+CREW.membres = crewMembresDe(v);
 CREW.role = role;
 if (typeof absRecu === 'function') absRecu(code);
 CR.md[code] = Math.max(CR.md[code] || 0, +(v.dons && v.dons[uid]) || 0);
 crewMmLire(code, v, uid);
 crewCalc();
-if (role === 'membre' && (LB.tool === 'marteau' || LB.tool === 'pelle')) lobTool('main');
-const rawI = crewCanon(v.ile),
-rawM = crewMC(v.maisons);
-if (CREW.on && role !== 'membre' && (CR.dirty || CR.pend.length || performance.now() - CR.lastW < 2500)) {
+if (!crewBatit() && (LB.tool === 'marteau' || LB.tool === 'pelle')) lobTool('main');
+const rawI = crewCanon(v.ile);
+if (CREW.on && crewBatit() && (CR.dirty || CR.pend.length || performance.now() - CR.lastW < 2500)) {
 if (!CR.rt)
 CR.rt = setTimeout(() => {
 CR.rt = 0;
 if (CR.v && CREW.on) crewRecu(CREW.code, CR.v);
 }, 2700);
-} else if (!CREW.on || rawI !== CR.rawI || rawM !== CR.rawM) crewApplique(v, rawI, rawM);
+} else if (!CREW.on || rawI !== CR.rawI) crewApplique(v, rawI);
+crewPalais();
 crewDraw();
+if (typeof selOuvert === 'function' && selOuvert()) selDraw();
 }
-function crewApplique(v, rawI, rawM) {
+function crewApplique(v, rawI) {
 const uid = crewUid(),
 I = crewIleMaisons(v),
 first = !CREW.on;
@@ -49104,12 +51561,11 @@ console.error(e);
 CR.applying = false;
 if (!VISIT.on) {
 CREW.on = false;
-crewRetour("L'île du crew n'a pas pu être chargée : tu restes chez toi");
+crewRetour("L'île n'a pas pu être chargée : tu restes chez toi");
 return;
 }
 for (const B of save.vil) if (B.t === 'maison' && !B.o) B.on = crewChefNom();
 CR.rawI = rawI;
-CR.rawM = rawM;
 CR.locC = crewCanon(crewPackNow());
 CR.dirty = false;
 if (first) {
@@ -49117,7 +51573,9 @@ save.crewIci = CREW.code;
 persist();
 crewSalon(CREW.code);
 LN.sig = '';
-if (crewN() >= 2) journalVisite(CREW.code);
+if (crewN() >= 2 || crewInvite()) journalVisite(CREW.code);
+crewIciTick(true);
+crewPalais(true);
 }
 lobSync();
 if (uid) CR.vu = true;
@@ -49127,7 +51585,7 @@ if (!v || typeof v !== 'object' || !v.ile) return;
 CR.hv = v;
 if (typeof metRecuChez === 'function') metRecuChez(v);
 if (typeof absRecu === 'function') absRecu(save.monCrew);
-if (NU() && NU().etat === 'ok') journalElague(save.monCrew, v.journal);
+if (NU() && NU().etat === 'ok') journalElague(save.monCrew, v.journal, v.ici);
 crewHomeSync();
 }
 function crewHomeSync() {
@@ -49139,49 +51597,48 @@ const v = CR.hv,
 uid = crewUid(),
 code = save.monCrew;
 if (uid && v.chef && v.chef !== uid) return;
+const premier = !CREW.home;
 CREW.home = true;
 CREW.code = code;
 CREW.role = 'chef';
 CREW.ile = v;
-CREW.membres = v.membres && typeof v.membres === 'object' ? v.membres : {};
+CREW.membres = crewMembresDe(v);
+if (v.celeste == null && uid && v.chef === uid && CR.celW !== code && NU() && NU().etat === 'ok') {
+CR.celW = code;
+const c = crewCel(v) ? 1 : 0;
+v.celeste = c;
+NU()
+.maj('iles/' + code, { celeste: c })
+.catch(() => {});
+}
 CR.md[code] = Math.max(CR.md[code] || 0, +(v.dons && v.dons[uid]) || 0);
 crewMmLire(code, v, uid);
 crewCalc();
-const rawI = crewCanon(v.ile),
-rawM = crewMC(v.maisons);
+const rawI = crewCanon(v.ile);
 if (CR.dirty || CR.pend.length || performance.now() - CR.lastW < 2500) {
 if (!CR.rt)
 CR.rt = setTimeout(() => {
 CR.rt = 0;
 crewHomeSync();
 }, 2700);
-} else if (
-(rawI !== CR.rawI && !CR.wrote.some(w => w[0] === rawI && performance.now() - w[1] < 8000)) ||
-rawM !== CR.rawM
-)
-crewHomeApply(v, rawI, rawM);
+} else if (rawI !== CR.rawI && !CR.wrote.some(w => w[0] === rawI && performance.now() - w[1] < 8000))
+crewHomeApply(v, rawI);
 crewHomeSalon();
+if (premier) crewIciTick(true);
+crewPalais(premier);
 crewDraw();
+if (typeof selOuvert === 'function' && selOuvert()) selDraw();
 }
-function crewHomeApply(v, rawI, rawM) {
+function crewHomeApply(v, rawI) {
 const loc = crewCanon(crewPackNow());
-if (rawI !== loc && rawI !== CR.rawI && CR.wrote.some(w => w[0] === rawI && performance.now() - w[1] < 8000)) {
-if (rawM !== CR.rawM) {
-CR.rawM = rawM;
-crewMaisonsRestore();
-}
-return;
-}
+if (rawI !== loc && rawI !== CR.rawI && CR.wrote.some(w => w[0] === rawI && performance.now() - w[1] < 8000)) return;
 if (rawI === loc) {
-const m = rawM !== CR.rawM;
-CR.rawM = rawM;
 crewAccord(rawI);
-if (m) crewMaisonsRestore();
+crewMaisonsRestore();
 return;
 }
 if (!CR.rawI && save.monSync && crewEmpr(loc) !== save.monSync) {
 CR.rawI = rawI;
-CR.rawM = rawM;
 CR.locC = '';
 CR.dirty = true;
 crewPlan();
@@ -49202,29 +51659,22 @@ toastT = 3;
 console.error(e);
 }
 CR.applying = false;
-CR.rawM = rawM;
 CR.dirty = false;
 crewAccord(crewCanon(crewPackNow()));
 persist();
 if (typeof atelierInstall === 'function') atelierInstall();
 }
 function crewMaisonsRestore() {
-if (!CREW.home || VISIT.on || !CR.hv || CR.away) return;
+if (!CREW.home || VISIT.on || CR.away || !save.vil.some(B => B.o)) return;
 CR.applying = true;
 for (const B of save.vil.slice()) if (B.o) vilDel(B);
-const I = crewIleMaisons(CR.hv);
-I.v = I.v.filter(q => q[6]);
-for (const B of islParse(I, true).v) {
-save.vil.push(B);
-vilAdd(B);
-}
 terrLocks();
 vilGround();
 lobSync();
 CR.applying = false;
 }
 function crewHomeSalon() {
-const ok = CREW.home && !VISIT.on && !CR.away && crewN() >= 2;
+const ok = CREW.home && !VISIT.on && !CR.away && (crewN() >= 2 || !!(CR.hv && CR.hv.ouverte));
 if (ok === CR.hSalon) return;
 CR.hSalon = ok;
 crewSalon(ok ? CREW.code : '');
@@ -49254,6 +51704,8 @@ nom: titre,
 chef: uid,
 cree: t,
 v: 1,
+celeste: 0,
+ouverte: false,
 membres: { [uid]: { nom, role: 'chef', depuis: t } },
 ile: I
 });
@@ -49335,7 +51787,7 @@ crewHomeCreer().then(ok => {
 if (!ok && !save.monCrew) CR.boot = setTimeout(crewHomeBoot, 45000);
 });
 }
-function crewAller(code) {
+function crewAller(code, inv) {
 const nu = NU();
 if (!nu || !nu.actif) {
 crewMsg("Le serveur n'est pas encore branché");
@@ -49350,16 +51802,19 @@ if (CREW.on && CREW.code === code) {
 $('crewV').hidden = true;
 return;
 }
+if (typeof selQuitte === 'function') selQuitte();
+crewIciQuitte();
 crewArret();
 CR.away = true;
+CR.inv = !!inv;
 CREW.home = false;
 CR.hSalon = false;
 CREW.code = code;
 CR.v = null;
-CR.rawI = CR.rawM = CR.locC = '';
+CR.rawI = CR.locC = '';
 CR.msg = '';
 CR.to = setTimeout(() => {
-if (!CREW.on && CREW.code === code) crewRetour("Pas de réseau : l'île du crew n'a pas pu être chargée", true);
+if (!CREW.on && CREW.code === code) crewRetour("Pas de réseau : l'île n'a pas pu être chargée", true);
 }, 9000);
 CR.stop = nu.ecouter('iles/' + code, v => crewRecu(code, v));
 $('crewV').hidden = true;
@@ -49377,8 +51832,11 @@ CR.dirty = false;
 CREW.on = false;
 }
 function crewRetour(msg, garde) {
+if (CREW.on && typeof selQuitte === 'function') selQuitte();
+crewIciQuitte();
 crewArret();
 CR.away = false;
+CR.inv = false;
 CREW.home = false;
 CREW.code = CREW.role = '';
 CREW.ile = null;
@@ -49386,7 +51844,7 @@ CREW.membres = {};
 CREW.dons = {};
 CREW.caisse = CREW.az = CREW.mb = 0;
 CR.v = null;
-CR.rawI = CR.rawM = CR.locC = '';
+CR.rawI = CR.locC = '';
 if (!garde) save.crewIci = '';
 persist();
 crewSalon('');
@@ -49399,7 +51857,38 @@ toast(msg);
 toastT = 4;
 }
 crewHomeSync();
+crewPalais(true);
 crewDraw();
+if (typeof selDraw === 'function') selDraw();
+}
+const crewIciCode = () =>
+document.visibilityState === 'hidden' ? '' : CREW.on ? CREW.code : !VISIT.on && !CR.away ? save.monCrew || '' : '';
+function crewIciTick(force) {
+const nu = NU(),
+uid = crewUid(),
+code = crewIciCode(),
+t = Date.now();
+const k = CREW.on ? CREW.code : !VISIT.on && !CR.away ? 'moi' : '';
+if (k && !(typeof selOuvert === 'function' && selOuvert())) {
+if (!save.selVu || typeof save.selVu !== 'object' || Array.isArray(save.selVu)) save.selVu = {};
+save.selVu[k] = t;
+}
+if (!nu || !nu.actif || !uid) return;
+if (CR.iciC && CR.iciC !== code) crewIciQuitte();
+if (!code || (!force && CR.iciC === code && t - CR.iciT < 60000)) return;
+CR.iciC = code;
+CR.iciT = t;
+nu.ecrire('iles/' + code + '/ici/' + uid, { nom: crewNom(), t, r: CREW.on ? CREW.role || 'membre' : 'chef' }).catch(
+() => {}
+);
+}
+function crewIciQuitte() {
+const nu = NU(),
+uid = crewUid();
+if (!CR.iciC) return;
+if (nu && nu.actif && uid) nu.effacer('iles/' + CR.iciC + '/ici/' + uid).catch(() => {});
+CR.iciC = '';
+CR.iciT = 0;
 }
 function crewOubli(code) {
 save.crews = save.crews.filter(c => c.c !== code);
@@ -49442,11 +51931,15 @@ return null;
 }
 return nu;
 }
-async function crewRejoindre(raw) {
+function crewCodeLu(raw) {
 const code = String(raw || '')
 .toUpperCase()
 .replace(/[^A-Z0-9]/g, '');
-if (code.length !== 10 || [...code].some(c => !CREWAL.includes(c))) {
+return code.length === 10 && [...code].every(c => CREWAL.includes(c)) ? code : '';
+}
+async function crewRejoindre(raw) {
+const code = crewCodeLu(raw);
+if (!code) {
 crewMsg('Code inconnu : un code a 10 caractères');
 return;
 }
@@ -49476,6 +51969,13 @@ crewMsg('Code inconnu : vérifie les 10 caractères');
 return;
 }
 const uid = nu.uid;
+if (!crewCel(v) && !v.membres[uid]) {
+crewMsg(
+"Cette île n'est pas un crew céleste : on ne peut pas la rejoindre" +
+(v.ouverte ? '. Tu peux y venir en invité.' : '.')
+);
+return;
+}
 if (!v.membres[uid] && Object.keys(v.membres).length >= CREWMAX) {
 crewMsg('Ce crew est complet (' + CREWMAX + ' au plus)');
 return;
@@ -49492,10 +51992,63 @@ return;
 }
 journalEcrire(code, 'rejoint');
 save.crews.push({ c: code, n: titre });
+save.invites = crewInvites().filter(c => c.c !== code);
 persist();
 toast('Tu as rejoint « ' + titre + ' »');
 toastT = 4;
 crewAller(code);
+}
+function crewInvites() {
+if (!Array.isArray(save.invites)) save.invites = [];
+return save.invites;
+}
+async function crewInviter(raw) {
+const code = crewCodeLu(raw);
+if (!code) {
+crewMsg('Code inconnu : un code a 10 caractères');
+return false;
+}
+if (code === save.monCrew || save.crews.some(c => c.c === code)) {
+crewAller(code);
+return true;
+}
+const nu = await crewPret();
+if (!nu) return false;
+let v;
+try {
+v = await nu.lire('iles/' + code);
+} catch (_) {
+crewMsgRefus('Le serveur ne répond pas : réessaie dans un instant');
+return false;
+}
+if (!v || typeof v !== 'object' || !v.ile) {
+crewMsg('Code inconnu : vérifie les 10 caractères');
+return false;
+}
+if (v.membres && v.membres[nu.uid]) {
+if (!save.crews.some(c => c.c === code))
+save.crews.push({ c: code, n: String(v.nom || 'Île de crew').slice(0, 30) });
+crewAller(code);
+return true;
+}
+if (!v.ouverte) {
+crewMsg('Cette île est fermée aux invités');
+return false;
+}
+const L = crewInvites(),
+n = String(v.nom || 'Île').slice(0, 30),
+o = L.find(c => c.c === code);
+if (o) o.n = n;
+else L.push({ c: code, n });
+if (L.length > 12) L.splice(0, L.length - 12);
+persist();
+crewAller(code, true);
+return true;
+}
+function crewInviteEnlever(code) {
+save.invites = crewInvites().filter(c => c.c !== code);
+persist();
+if (CREW.on && CREW.code === code && crewInvite()) crewRetour('Te revoilà sur ton île');
 }
 async function crewQuitter(code) {
 code = code || CREW.code;
@@ -49510,6 +52063,7 @@ journalEcrire(code, 'parti');
 try {
 await nu.effacer('iles/' + code + '/membres/' + uid);
 await nu.effacer('iles/' + code + '/maisons/' + uid);
+await nu.effacer('iles/' + code + '/apparts/' + uid);
 await nu.effacer('joueurs/' + uid + '/iles/' + code);
 } catch (_) {}
 save.crews = save.crews.filter(c => c.c !== code);
@@ -49531,66 +52085,225 @@ if (!crewIci() || CREW.role !== 'chef' || !nu || !CREW.membres[u] || u === crewU
 journalEcrire(CREW.code, 'parti', { cu: u, cn: nmClean(CREW.membres[u].nom), x: 1 });
 nu.effacer('iles/' + CREW.code + '/membres/' + u).catch(() => {});
 nu.effacer('iles/' + CREW.code + '/maisons/' + u).catch(() => {});
+nu.effacer('iles/' + CREW.code + '/apparts/' + u).catch(() => {});
 delete CREW.membres[u];
+if (CR.hv && CR.hv.membres && CREW.home) delete CR.hv.membres[u];
+crewPalais();
 crewDraw();
 }
-function crewMaisonPoser() {
+const crewCelChez = () => !!CREW.simCel || (!!CR.hv && crewCel(CR.hv) && !!save.monCrew);
+function crewChefChez() {
+if (!crewActif()) {
+crewMsg("Le serveur n'est pas encore branché");
+return false;
+}
+if (!save.monCrew) {
+crewMsg('Ton code arrive dès que le réseau répond');
+return false;
+}
+return true;
+}
+async function crewDevenir(nom) {
+const n = crewNomPropre(nom);
+if (n.length < 2) {
+crewMsg('Donne un nom à ton crew (2 lettres au moins)');
+return false;
+}
+if (!crewChefChez()) return false;
 const nu = NU(),
+code = save.monCrew,
 uid = crewUid();
-if (!CREW.on || !nu) return;
-if (CREW.role === 'chef') {
-crewMsg('Ta maison est celle du village du crew');
-return;
+nu.maj('iles/' + code, { celeste: 1, nom: n }).catch(() => {});
+if (uid) nu.ecrire('joueurs/' + uid + '/iles/' + code, { nom: n, chef: uid }).catch(() => {});
+if (CR.hv) {
+CR.hv.celeste = 1;
+CR.hv.nom = n;
 }
-const mine = save.vil.find(B => B.o === uid);
-lobAim();
-const x = LB.tx,
-z = LB.tz,
-why = vilWhy('maison', x, z, true, mine);
-if (why) {
-crewMsg(why);
-return;
+crewHomeSync();
+crewPalais(true);
+SND.play('pure');
+crewMsg('Ton île est un crew céleste : « ' + n + ' ». Donne ton code à tes potes !');
+return true;
 }
-if (mine) vilDel(mine);
-const B = {
-t: 'maison',
-x: Math.round(x * 100) / 100,
-z: Math.round(z * 100) / 100,
-r: Math.round(LB.yaw * 100) / 100,
-l: mine ? lvOf(mine) : 1,
-o: uid,
-on: crewNom()
-};
-save.vil.push(B);
-const g = vilAdd(B);
-g.userData.pop = 0;
-terrLocks();
-vilGround();
-lobSync();
-SND.play('place');
-crewMaisonMaj(B);
-if (!mine) journalNote('bati', { k: 'maison', m: 1 });
-crewMsg(mine ? 'Ta maison est déplacée' : 'Ta maison est posée');
+function crewRenommer(nom) {
+const n = crewNomPropre(nom);
+if (n.length < 2) {
+crewMsg('Le nom du crew : 2 lettres au moins');
+return false;
 }
-function crewMaisonMaj(B) {
-const nu = NU();
-if (!nu || !CREW.on || !B.o) return;
-nu.ecrire('iles/' + CREW.code + '/maisons/' + B.o, { x: B.x, z: B.z, r: B.r, l: lvOf(B) }).catch(() => {});
-CR.rawM = crewMC(crewMaisonsLoc());
+if (!crewChefChez() || !crewCelChez()) return false;
+NU()
+.maj('iles/' + save.monCrew, { nom: n })
+.catch(() => {});
+if (CR.hv) CR.hv.nom = n;
+crewMsg('Ton crew s’appelle maintenant « ' + n + ' »');
+return true;
 }
-function crewMaisonRanger() {
-const nu = NU(),
-mine = save.vil.find(B => B.o === crewUid());
-if (!mine || !nu) return;
-vilDel(mine);
-terrLocks();
-vilGround();
-lobSync();
+function crewOuvrir(on) {
+if (!crewChefChez()) return false;
+NU()
+.ecrire('iles/' + save.monCrew + '/ouverte', !!on)
+.catch(() => {});
+if (CR.hv) CR.hv.ouverte = !!on;
+crewHomeSalon();
 SND.play('tick');
-nu.effacer('iles/' + CREW.code + '/maisons/' + crewUid()).catch(() => {});
-CR.rawM = crewMC(crewMaisonsLoc());
-crewMsg('Ta maison est rangée');
+crewMsg(on ? 'Ton île est ouverte aux invités' : 'Ton île est fermée aux invités');
+return true;
 }
+async function crewSeul() {
+if (CR.seulEnCours || !crewChefChez()) return false;
+if (!CREW.home || VISIT.on) {
+crewMsg('Va sur ton île pour ça');
+return false;
+}
+const nu = await crewPret();
+if (!nu) return false;
+if (nu.etat !== 'ok') {
+crewMsg('Il faut du réseau pour revenir en île seule');
+return false;
+}
+CR.seulEnCours = true;
+try {
+const code = save.monCrew,
+uid = nu.uid;
+if (CR.pend.length || CR.dirty) crewEcrit();
+for (let i = 0; i < 30 && (CR.fly.length || CR.pend.length); i++) await new Promise(r => setTimeout(r, 150));
+const v = await nu.lire('iles/' + code);
+if (!v || v.chef !== uid) throw new Error('pas ton île');
+const M = v.membres && typeof v.membres === 'object' ? v.membres : {},
+C = crewCaisseDe(v);
+if (CR.md[code]) C.don.or[uid] = Math.max(C.don.or[uid] || 0, CR.md[code]);
+const P = crewParts(C, Object.keys(M), uid),
+t = Date.now(),
+nomCrew = String(v.nom || '').slice(0, 30),
+patch = {
+celeste: 0,
+nom: 'Île de ' + crewNom(),
+dons: null,
+dmat: null,
+depenses: null,
+maisons: null,
+acc: null
+};
+let n = 0;
+for (const u of Object.keys(M)) {
+if (u === uid) continue;
+n++;
+patch['membres/' + u] = null;
+patch['apparts/' + u] = null;
+const p = P[u];
+if (p && (p.or || p.az || p.mb)) patch['rendu/' + u] = { or: p.or, az: p.az, mb: p.mb, t, n: nomCrew };
+}
+const r = await nu.maj('iles/' + code, patch);
+if (r && r.file) throw new Error('hors réseau');
+const moi = P[uid] || { or: 0, az: 0, mb: 0 };
+save.gold = (save.gold || 0) + moi.or;
+save.az = (save.az || 0) + moi.az;
+save.mb = (save.mb || 0) + moi.mb;
+CR.md[code] = 0;
+CR.mm[code] = { az: 0, mb: 0 };
+for (const k of Object.keys(CR.posted)) if (CR.posted[k].c === code) delete CR.posted[k];
+CR.fileQ = CR.fileQ.filter(o => o.c !== code);
+CR.confSeul = false;
+if (CR.hv) {
+for (const k of Object.keys(patch)) {
+const [a, b] = k.split('/');
+if (b) {
+if (patch[k] === null) {
+if (CR.hv[a]) delete CR.hv[a][b];
+} else (CR.hv[a] = CR.hv[a] || {})[b] = patch[k];
+} else if (patch[k] === null) delete CR.hv[a];
+else CR.hv[a] = patch[k];
+}
+}
+persist();
+lobSync();
+crewHomeSync();
+crewPalais(true);
+SND.play('coin');
+const L = ['or', 'az', 'mb'].filter(m => moi[m] > 0).map(m => crewSep(moi[m]) + ' ' + MAT[m].n);
+crewMsg(
+'Ton île est redevenue une île seule' +
+(n ? ' : ' + n + ' membre' + (n > 1 ? 's renvoyés' : ' renvoyé') + ' chez ' + (n > 1 ? 'eux' : 'lui') : '') +
+(L.length ? '. Ta part de la caisse : ' + L.join(', ') : '')
+);
+return true;
+} catch (e) {
+crewMsgRefus("Ça n'a pas marché : réessaie avec du réseau");
+return false;
+} finally {
+CR.seulEnCours = false;
+}
+}
+function crewRendu(code, v) {
+const uid = crewUid(),
+r = v && v.rendu && uid ? v.rendu[uid] : null;
+if (!r || typeof r !== 'object') return false;
+const R = crewRendus(),
+t = +r.t || 1;
+if (R['r:' + code] === t) return false;
+R['r:' + code] = t;
+const p = {
+or: Math.max(0, Math.round(+r.or || 0)),
+az: Math.max(0, Math.round(+r.az || 0)),
+mb: Math.max(0, Math.round(+r.mb || 0))
+};
+save.gold = (save.gold || 0) + p.or;
+save.az = (save.az || 0) + p.az;
+save.mb = (save.mb || 0) + p.mb;
+persist();
+const nu = NU();
+if (nu) nu.effacer('iles/' + code + '/rendu/' + uid).catch(() => {});
+const L = ['or', 'az', 'mb'].filter(m => p[m] > 0).map(m => crewSep(p[m]) + ' ' + MAT[m].n);
+if (L.length) {
+toast(
+'Ta part de la caisse de « ' + String(r.n || v.nom || 'ton ancien crew').slice(0, 30) + ' » : ' + L.join(', '),
+{
+marque: 'rec'
+}
+);
+toastT = 5;
+}
+if (typeof lobSync === 'function') lobSync();
+return true;
+}
+const crewRendus = () => {
+if (!save.rendus || typeof save.rendus !== 'object' || Array.isArray(save.rendus)) save.rendus = {};
+return save.rendus;
+};
+function crewMaisonRendu(code, v) {
+const uid = crewUid(),
+m = v && v.maisons && uid ? v.maisons[uid] : null;
+if (!m || typeof m !== 'object' || v.chef === uid) return false;
+const R = crewRendus(),
+nu = NU();
+if (nu) nu.effacer('iles/' + code + '/maisons/' + uid).catch(() => {});
+if (R['m:' + code]) return false;
+R['m:' + code] = 1;
+const l = Math.max(1, Math.min(6, Math.round(+m.l) || 1));
+let or = 0;
+for (let k = 2; k <= l; k++) or += UPC[k] || 0;
+if (or > 0) {
+save.gold = (save.gold || 0) + or;
+toast('Ta maison devient ton étage dans le palais du crew : ' + crewSep(or) + ' or te sont rendus', {
+marque: 'rec'
+});
+toastT = 5;
+}
+persist();
+return true;
+}
+function crewNomMaj() {
+const nu = NU(),
+uid = crewUid(),
+nom = crewNom();
+if (!nu || !nu.actif || !uid) return;
+nu.ecrire('joueurs/' + uid + '/nom', nom).catch(() => {});
+const L = (save.monCrew ? [save.monCrew] : []).concat(save.crews.map(c => c.c));
+for (const c of L) nu.ecrire('iles/' + c + '/membres/' + uid + '/nom', nom).catch(() => {});
+if (CR.iciC) CR.iciT = 0;
+}
+function crewMaisonMaj() {}
 let crewMB = null;
 function crewMaisonOpen(B) {
 crewMB = B;
@@ -49600,16 +52313,12 @@ crewMaisonDraw();
 }
 function crewMaisonDraw() {
 const B = crewMB,
-uid = crewUid(),
-mien = !!B.o && B.o === uid,
 chefB = !B.o && crewBatit(),
 l = lvOf(B);
 $('upT').textContent = 'Maison de ' + crewMaisonNom(B) + ' · niveau ' + l;
 $('upB').innerHTML =
-`<div class="srow"><span><b>Maison de ${crewMaisonNom(B)}</b><small>Niveau ${l} : ${UPD.maison[1](l)} d’or gagné en partie pour son propriétaire. ${mien ? 'C’est la tienne : tu la paies avec ton or.' : 'On visite, rien à changer ici.'}</small></span></div>` +
-(mien
-? `<div class="srow"><span><b>Ta maison</b><small>Elle se pose où tu regardes (utilise le panneau « Crew et îles »).</small></span><button class="solid" data-a="up">Améliorer</button><button class="ghost" data-a="bouge">Déplacer ici</button><button class="ghost" data-a="range">Ranger</button></div>`
-: chefB
+`<div class="srow"><span><b>Maison de ${crewMaisonNom(B)}</b><small>Niveau ${l} : ${UPD.maison[1](l)} d’or gagné en partie pour son propriétaire. On visite, rien à changer ici.</small></span></div>` +
+(chefB
 ? `<div class="srow"><span><b>Maison du village</b><small>Elle s’améliore avec la caisse du crew.</small></span><button class="solid" data-a="up">Améliorer</button></div>`
 : '');
 pastSur($('upB').querySelector('button[data-a=up]'), pastLigne(pastCle(B), 'amel'));
@@ -49618,15 +52327,7 @@ $('upB')
 .forEach(
 b =>
 (b.onclick = () => {
-const a = b.dataset.a;
-if (a === 'up') upOpen(B);
-else if (a === 'bouge') {
-crewMaisonPoser();
-crewMaisonDraw();
-} else if (a === 'range') {
-crewMaisonRanger();
-$('upV').hidden = true;
-}
+if (b.dataset.a === 'up') upOpen(B);
 })
 );
 }
@@ -49634,19 +52335,20 @@ const crewLine = () =>
 !crewActif()
 ? 'bientôt'
 : CREW.on
-? crewNomIle()
+? crewNomIle() + (crewInvite() ? ' · invité' : '')
 : !save.monCrew
 ? 'ton code arrive'
-: crewN() >= 2 && CREW.home
-? 'ton île · ' + crewN() + ' membres'
-: 'ton île',
+: crewCelChez() && CREW.home
+? 'ton crew · ' + crewN() + ' membre' + (crewN() > 1 ? 's' : '')
+: 'ton île · seule',
 crewNomIle = () => (CREW.ile && CREW.ile.nom ? String(CREW.ile.nom).slice(0, 30) : 'île de crew');
-function crewOpen() {
+function crewOpen(page) {
 pastVu('crew');
 for (const id of LPAN) $(id).hidden = true;
 CR.msg = '';
+CR.confSeul = false;
 SND.play('tick');
-PORTAILMENU.ouvrir($('crewV'), crewDesc(), '');
+PORTAILMENU.ouvrir($('crewV'), crewDesc(), page || '');
 }
 const crewEsc = s =>
 String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -49655,7 +52357,7 @@ const M = CREW.membres,
 uid = crewUid(),
 chef = CREW.role === 'chef',
 rang = { chef: 0, adjoint: 1, membre: 2 },
-ids = Object.keys(M).sort((a, b) => rang[M[a].role] - rang[M[b].role]),
+ids = Object.keys(M).sort((a, b) => (rang[M[a].role] || 2) - (rang[M[b].role] || 2)),
 enLigne = u => u === uid || (LN.list || []).some(p => p.cu === u),
 Ls = [];
 for (const u of ids) {
@@ -49663,12 +52365,18 @@ const m = M[u],
 don = CREW.dons[u] || 0,
 moi = u === uid;
 Ls.push(
-`<div class="cr-r"><span><b>${crewEsc(nmClean(m.nom) || 'Joueur')}${moi ? ' · toi' : ''} · ${m.role === 'adjoint' ? 'adjoint' : m.role === 'chef' ? 'chef' : 'membre'}</b><small>${enLigne(u) ? 'en ligne' : 'pas là'} · a donné ${crewSep(don)} or</small></span>${
-chef && !moi
+`<div class="cr-r"><span><b>${crewEsc(nmClean(m.nom) || 'Joueur')}${moi ? ' · toi' : ''} · ${m.role === 'adjoint' ? 'adjoint' : m.role === 'chef' ? 'chef' : 'membre'}</b><small>${enLigne(u) ? 'en ligne' : 'pas là'}${crewInvite() ? '' : ' · a donné ' + crewSep(don) + ' or'}</small></span>${
+chef && !moi && crewIci()
 ? `<button class="pm-bt2" data-a="role:${u}:${m.role === 'adjoint' ? 'membre' : 'adjoint'}">${m.role === 'adjoint' ? 'Retirer adjoint' : 'Nommer adjoint'}</button><button class="pm-bt2" data-a="excl:${u}">Exclure</button>`
 : ''
 }</div>`
 );
+}
+if (crewInvite()) {
+Ls.push(
+`<div class="cr-r"><span><b>Tu es invité</b><small>Tu t’y promènes et tu y joues. Tu ne bâtis pas ; ce que tu gagnes reste à toi.</small></span></div>`
+);
+return Ls.join('');
 }
 Ls.push(
 `<div class="cr-r"><span><b>Caisse du crew : ${crewSep(CREW.caisse)} or</b><small>${chez ? 'Tu bâtis avec la caisse, puis avec ton or.' : 'Chef et adjoints bâtissent avec.'} ${CREWPART * 100} % de l’or gagné en partie y va aussi quand l’île a au moins 2 membres. Ton or : ${crewSep(save.gold)}.</small></span></div>`
@@ -49676,18 +52384,14 @@ Ls.push(
 Ls.push(
 `<div class="cr-r"><span><b>Cotiser</b></span>${[100, 500, 1000, 'tout'].map(n => `<button class="pm-bt3" data-a="cot:${n}"${(n === 'tout' ? save.gold : n) > save.gold || save.gold < 1 ? ' disabled' : ''}>${n === 'tout' ? 'Tout' : n}</button>`).join('')}</div>`
 );
-if (CREW.role !== 'chef') {
-const mine = save.vil.some(B => B.o === uid);
-Ls.push(
-`<div class="cr-r"><span><b>Ma maison</b><small>${mine ? 'Elle est posée sur l’île.' : 'Pose la tienne : elle porte ton nom, tu la paies et l’améliores avec ton or.'} Regarde où la mettre.</small></span><button class="pm-bt3" data-a="maison">${mine ? 'Déplacer ici' : 'Poser ici'}</button>${mine ? '<button class="pm-bt2" data-a="range">Ranger</button>' : ''}</div>`
-);
-}
 return Ls.join('');
 }
 function crewDraw() {
 const el = $('crewV');
 if (!el || el.hidden) return;
-if (PORTAILMENU.actif(el) === 'rejoindre' && $('crewCode')) {
+const pg = PORTAILMENU.actif(el),
+f = document.activeElement;
+if ((pg === 'rejoindre' && $('crewCode')) || (f && f.id === 'crewNomC' && el.contains(f))) {
 const m = $('crewMsg');
 if (m) m.textContent = CR.msg;
 return;
@@ -49702,13 +52406,30 @@ b =>
 const a = b.dataset.a;
 if (a === 'home') crewChezMoi();
 else if (a.startsWith('go:')) crewAller(a.slice(3));
-else if (a === 'rejoindre') crewRejoindre($('crewCode').value);
+else if (a.startsWith('goi:')) crewAller(a.slice(4), true);
+else if (a.startsWith('enl:')) {
+crewInviteEnlever(a.slice(4));
+crewDraw();
+} else if (a === 'rejoindre') crewRejoindre($('crewCode').value);
+else if (a === 'invite') crewInviter($('crewCode').value);
 else if (a === 'copie') crewCopie();
 else if (a.startsWith('role:')) crewRole(a.split(':')[1], a.split(':')[2]);
 else if (a.startsWith('excl:')) crewExclure(a.slice(5));
 else if (a.startsWith('cot:')) crewCotiser(a.slice(4) === 'tout' ? 'tout' : +a.slice(4));
-else if (a === 'maison') crewMaisonPoser();
-else if (a === 'range') crewMaisonRanger();
+else if (a === 'ouvre') {
+crewOuvrir(!(CR.hv && CR.hv.ouverte));
+crewDraw();
+} else if (a === 'devenir') {
+el0().hidden = true;
+if (typeof selOuvrir === 'function') selOuvrir({ devenir: true });
+} else if (a === 'renom') crewRenommer(($('crewNomC') || {}).value);
+else if (a === 'seul') {
+CR.confSeul = true;
+crewDraw();
+} else if (a === 'seulNon') {
+CR.confSeul = false;
+crewDraw();
+} else if (a === 'seulOui') crewSeul().then(() => crewDraw());
 else if (a === 'reessai') {
 CR.err = null;
 crewDraw();
@@ -49717,7 +52438,8 @@ crewHomeBoot();
 })
 );
 }
-const crewChezMoi = () => {
+const el0 = () => $('crewV'),
+crewChezMoi = () => {
 if (CREW.on || VISIT.on) crewRetour('Te revoilà sur ton île');
 else $('crewV').hidden = true;
 };
@@ -49727,7 +52449,10 @@ nu = crewActif(),
 on = CREW.on,
 chez = crewIci() && !on,
 ici0 = !on && !VISIT.on,
-nb = CR.hv && CR.hv.membres ? Object.keys(CR.hv.membres).length : 1,
+cel = crewCelChez(),
+nb = cel && CR.hv && CR.hv.membres ? Object.keys(crewMembresDe(CR.hv)).length : 1,
+ouv = !!(CR.hv && CR.hv.ouverte),
+inv = crewInvites(),
 o = {
 ids: { fermer: 'crewX' },
 titre: 'Crew et îles',
@@ -49746,17 +52471,27 @@ o.lignes = [{ id: 'mon', nom: 'Mon île', titre: 'Mon île', sous: 'Chez toi, co
 return o;
 }
 o.sous = CR.msg;
-const monSous =
-save.monCrew && CR.hv && CR.hv.membres
-? nb + ' sur ' + CREWMAX + ' · tu en es le chef'
-: 'Chez toi, ton village à toi';
+const monSous = !save.monCrew
+? 'Chez toi, ton village à toi'
+: cel
+? (CR.hv && CR.hv.nom ? String(CR.hv.nom).slice(0, 30) + ' · ' : '') +
+nb +
+' sur ' +
+CREWMAX +
+' · tu en es le chef'
+: 'Île seule' + (ouv ? ' · ouverte aux invités' : '');
 o.lignes = [
 { id: 'mon', nom: 'Mon île', titre: 'Mon île' + (ici0 ? ' · ici' : ''), sous: monSous },
 {
 id: 'iles',
 nom: 'Membre',
 titre: 'Îles où je suis membre',
-sous: save.crews.length + ' sur ' + CREWILES + (on ? ' · tu es sur ' + crewNomIle() : '')
+sous:
+save.crews.length +
+' sur ' +
+CREWILES +
+(inv.length ? ' · ' + inv.length + ' en invité' : '') +
+(on ? ' · tu es sur ' + crewNomIle() : '')
 },
 {
 id: 'rejoindre',
@@ -49770,25 +52505,44 @@ titre: 'Mon île',
 largeur: 700,
 action: ici0 ? null : { texte: 'ALLER SUR MON ÎLE', fait: () => crewChezMoi() },
 corps: d => {
-const L = [
-crewMsgHtml(),
-`<div class="cr-r"><span><b>Mon île${ici0 ? ' · ici' : ''}</b><small>${crewEsc(monSous)}</small></span></div>`
-];
-if (save.monCrew)
+const L = [crewMsgHtml()];
+if (CR.confSeul && chez && cel)
 L.push(
-`<div class="cr-r"><span><b>Code à partager : ${crewEsc(save.monCrew)}</b><small>Donne ce code à tes potes pour qu’ils rejoignent ton île (${nb} sur ${CREWMAX}).</small></span><button class="pm-bt2" data-a="copie">Copier</button></div>`
+`<div class="cr-r cr-err"><span><b>Revenir en île seule ?</b><small>Tes membres sont renvoyés chez eux, leur étage du palais disparaît, et la caisse est rendue à chacun selon ce qu’il a donné.</small></span><button class="pm-bt2" data-a="seulNon">Annuler</button><button class="pm-bt3" data-a="seulOui">Confirmer</button></div>`
 );
-else {
+L.push(
+`<div class="cr-r"><span><b>Mon île${ici0 ? ' · ici' : ''}</b><small>${crewEsc(monSous)}</small></span></div>`
+);
+if (save.monCrew) {
+L.push(
+cel
+? `<div class="cr-r"><span><b>Code à partager : ${crewEsc(save.monCrew)}</b><small>Donne ce code à tes potes pour qu’ils rejoignent ton crew (${nb} sur ${CREWMAX}).</small></span><button class="pm-bt2" data-a="copie">Copier</button></div>`
+: `<div class="cr-r"><span><b>Code de ton île : ${crewEsc(save.monCrew)}</b><small>Ton île est seule : personne ne la rejoint comme membre. Ce code sert à tes invités${ouv ? '' : ' quand ton île est ouverte'}.</small></span><button class="pm-bt2" data-a="copie">Copier</button></div>`,
+`<div class="cr-r"><span><b>Ouverte aux invités : ${ouv ? 'oui' : 'non'}</b><small>Un invité se promène et joue avec toi ; il ne bâtit pas et ne voit pas la caisse.</small></span><button class="pm-bt2" data-a="ouvre">${ouv ? 'Fermer' : 'Ouvrir'}</button></div>`
+);
+if (!cel)
+L.push(
+`<div class="cr-r"><span><b>Devenir un crew céleste</b><small>Ton île devient la base de ton crew : tes potes la rejoignent avec ton code.</small></span><button class="pm-bt3" data-a="devenir">Devenir un crew céleste</button></div>`
+);
+} else {
 const P = !CR.creating && crewPourquoi();
 L.push(
 P && P.calme
 ? `<div class="cr-r"><span><b>Ton code arrive dès que le réseau répond</b><small>${crewEsc(P.titre + ' : ' + P.quoi)}</small><small class="cr-brut">${crewEsc(P.brut)} · essai ${CR.essais || 0}</small></span><button class="pm-bt2" data-a="reessai">Réessayer</button></div>`
 : P
 ? `<div class="cr-r cr-err"><span><b>Pas de code : ${crewEsc(P.titre)}</b><small>${crewEsc(P.quoi)}</small><small class="cr-brut">${crewEsc(P.brut)} · essai ${CR.essais || 0}</small></span><button class="pm-bt2" data-a="reessai">Réessayer</button></div>`
-: `<div class="cr-r"><span><b>Ton code arrive dès que le réseau répond</b><small>${CR.creating ? 'Connexion au serveur…' : 'Ton île est déjà une île de crew : dès que tu as ton code, donne-le à tes potes pour qu’ils la rejoignent.'}</small></span></div>`
+: `<div class="cr-r"><span><b>Ton code arrive dès que le réseau répond</b><small>${CR.creating ? 'Connexion au serveur…' : 'Dès que tu as ton code, tes invités pourront venir, et ton île pourra devenir un crew céleste.'}</small></span></div>`
 );
 }
-if (chez && save.monCrew) L.push(crewDetail(true));
+if (chez && save.monCrew && cel) {
+L.push(crewDetail(true));
+L.push(
+`<div class="cr-r"><span><b>Le nom du crew</b><small>Il remplace « Île de ${crewEsc(crewNom())} » partout.</small></span><span class="pm-champ cr-nomc"><input id="crewNomC" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false" value="${crewEsc((CR.hv && CR.hv.nom) || '')}"></span><button class="pm-bt2" data-a="renom">Renommer</button></div>`,
+CR.confSeul
+? ''
+: `<div class="cr-r"><span><b>Revenir en île seule</b><small>Quand tu veux : tes membres rentrent chez eux avec leur part de la caisse.</small></span><button class="pm-bt2" data-a="seul">Revenir en île seule</button></div>`
+);
+}
 d.innerHTML = '<div class="pm-defile">' + L.join('') + '</div>';
 crewLier(d);
 }
@@ -49808,6 +52562,13 @@ L.push(
 );
 if (ici) L.push(crewDetail(false), `<button class="pm-bt2" data-a="quitte:${c.c}">Quitter ce crew</button>`);
 }
+for (const c of inv) {
+const ici = on && CREW.code === c.c;
+L.push(
+`<div class="cr-r"><span><b>${crewEsc(c.n || 'Île')}${ici ? ' · ici' : ''}</b><small>${crewEsc('Tu y viens en invité · code ' + c.c)}</small></span>${ici ? '' : `<button class="pm-bt2" data-a="goi:${c.c}">Y aller</button>`}<button class="pm-bt2" data-a="enl:${c.c}">Enlever</button></div>`
+);
+if (ici) L.push(crewDetail(false));
+}
 d.innerHTML = '<div class="pm-defile">' + L.join('') + '</div>';
 crewLier(d);
 }
@@ -49818,12 +52579,13 @@ action: { texte: 'REJOINDRE', fait: () => crewRejoindre($('crewCode').value) },
 corps: d => {
 d.innerHTML =
 crewMsgHtml() +
-`<p class="pm-info">Tape le code que ton pote t’a donné (${CREWILES} îles de crew au plus).</p>` +
-`<div class="pm-champ"><input id="crewCode" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="code"></div>`;
+`<p class="pm-info">Tape le code que ton pote t’a donné (${CREWILES} îles de crew au plus). Une île seule ne se rejoint pas : viens-y en invité si elle est ouverte.</p>` +
+`<div class="pm-champ"><input id="crewCode" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="code"><button class="pm-bt2" data-a="invite" type="button">Venir en invité</button></div>`;
 const i = d.querySelector('#crewCode');
 i.addEventListener('keydown', e => {
 if (e.key === 'Enter') crewRejoindre(i.value);
 });
+crewLier(d);
 }
 };
 return o;
@@ -49840,10 +52602,14 @@ toast('Code : ' + t);
 }
 toastT = 3;
 }
-if (save.crewIci) {
+if (save.crewIci && window.__nosel) {
 CR.away = true;
 setTimeout(() => {
-if (crewActif() && save.crewIci && !CREW.on && save.crewIci !== save.monCrew) crewAller(save.crewIci);
+if (crewActif() && save.crewIci && !CREW.on && save.crewIci !== save.monCrew)
+crewAller(
+save.crewIci,
+!save.crews.some(c => c.c === save.crewIci) && crewInvites().some(c => c.c === save.crewIci)
+);
 else {
 CR.away = false;
 crewHomeSync();
@@ -49853,6 +52619,9 @@ crewHomeSync();
 if (crewActif()) {
 setTimeout(crewHomeListen, 800);
 CR.boot = setTimeout(crewHomeBoot, 5000);
+setInterval(() => crewIciTick(false), 5000);
+document.addEventListener('visibilitychange', () => crewIciTick(true));
+addEventListener('pagehide', () => crewIciQuitte());
 }
 if (NU() && NU().surEtat)
 NU().surEtat(e => {
@@ -50333,6 +53102,1041 @@ if (ABS.ouv && e.target && e.target.closest && e.target.closest('#absV [data-ya]
 };
 window.addEventListener('click', yaFin, true);
 window.addEventListener('pointerup', yaFin, true);
+}
+const SEL = {
+ouvert: false,
+depart: false,
+enJeu: false,
+devenir: false,
+nomEd: false,
+vu: {},
+v: {},
+res: {},
+lit: {},
+msg: '',
+photoT: 0
+},
+SELIMG = 'ile5-selimg',
+SELINFO = 'ile5-selinfo',
+selEsc = s =>
+String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]),
+selOuvert = () => SEL.ouvert && !$('selV').hidden,
+selLs = (k, d) => {
+try {
+const o = JSON.parse(localStorage.getItem(k) || 'null');
+return o && typeof o === 'object' && !Array.isArray(o) ? o : d;
+} catch (_) {
+return d;
+}
+},
+selLsSet = (k, o) => {
+try {
+localStorage.setItem(k, JSON.stringify(o));
+} catch (_) {}
+};
+LPAN.push('selV');
+SEL.res = selLs(SELINFO, {});
+function selListe() {
+const L = [{ k: 'moi', c: save.monCrew || '', sorte: 'moi', n: '' }],
+vu = new Set([save.monCrew]);
+for (const c of save.crews || [])
+if (c && c.c && !vu.has(c.c)) {
+vu.add(c.c);
+L.push({ k: c.c, c: c.c, sorte: 'membre', n: c.n || '' });
+}
+for (const c of crewInvites())
+if (c && c.c && !vu.has(c.c)) {
+vu.add(c.c);
+L.push({ k: c.c, c: c.c, sorte: 'invite', n: c.n || '' });
+}
+return L;
+}
+const selIci = () => (CREW.on ? CREW.code : VISIT.on ? '' : 'moi');
+function selDemarrage() {
+if (window.__nosel) return false;
+selOuvrir({ depart: true });
+return true;
+}
+function selOuvrir(o) {
+o = o || {};
+if (window.__nosel && !o.force && o.depart) return false;
+for (const id of LPAN) if (id !== 'selV') $(id).hidden = true;
+$('mapV').hidden = true;
+SEL.ouvert = true;
+SEL.depart = !!o.depart;
+SEL.enJeu = !o.depart;
+SEL.devenir = !!o.devenir;
+SEL.nomEd = false;
+SEL.msg = '';
+SEL.vu = Object.assign({}, save.selVu && typeof save.selVu === 'object' ? save.selVu : {});
+$('selV').hidden = false;
+selDraw();
+selLire();
+clearTimeout(SEL.photoT);
+SEL.photoT = setTimeout(() => {
+if (selPhoto(selIci())) selDraw();
+}, 900);
+if (!o.depart) SND.play('tick');
+return true;
+}
+function selFermer() {
+$('selV').hidden = true;
+SEL.ouvert = false;
+SEL.devenir = false;
+SEL.nomEd = false;
+const d = SEL.depart;
+SEL.depart = false;
+if (d && premNeeded()) premOpen();
+}
+function selLire() {
+const nu = NU();
+if (!nu || !nu.actif) return;
+for (const it of selListe()) {
+if (!it.c || SEL.lit[it.k]) continue;
+SEL.lit[it.k] = true;
+nu.lire('iles/' + it.c)
+.then(v => selRecu(it, v, true))
+.catch(() => {})
+.then(() => {
+SEL.lit[it.k] = false;
+});
+}
+}
+function selRecu(it, v, frais) {
+const uid = crewUid();
+if (it.k === 'moi') {
+if (v && typeof v === 'object') SEL.v.moi = v;
+} else if (frais && NU() && NU().etat === 'ok' && it.sorte === 'membre' && uid) {
+if (!v || typeof v !== 'object') {
+crewOubli(it.c);
+toast('« ' + (it.n || 'Une île') + ' » n’existe plus : elle sort de ta liste');
+toastT = 4;
+} else if (!(v.membres && v.membres[uid]) || !crewCel(v)) {
+crewRendu(it.c, v);
+crewOubli(it.c);
+toast(
+!crewCel(v)
+? '« ' +
+String(v.nom || it.n || 'Ton crew').slice(0, 30) +
+' » est redevenue une île seule : elle sort de ta liste'
+: 'Tu ne fais plus partie de « ' + String(v.nom || it.n).slice(0, 30) + ' »'
+);
+toastT = 5;
+} else {
+crewMaisonRendu(it.c, v);
+SEL.v[it.k] = v;
+const c = save.crews.find(o => o.c === it.c);
+if (c && v.nom && c.n !== String(v.nom).slice(0, 30)) {
+c.n = String(v.nom).slice(0, 30);
+persist();
+}
+}
+} else if (v && typeof v === 'object') {
+SEL.v[it.k] = v;
+if (it.sorte === 'invite' && v.nom) {
+const c = crewInvites().find(o => o.c === it.c);
+if (c) c.n = String(v.nom).slice(0, 30);
+}
+}
+selDraw();
+}
+function selQuand(t) {
+const d = new Date(t),
+n = new Date(),
+j0 = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(),
+dj = Math.round((j0(n) - j0(d)) / 864e5);
+if (dj <= 0) return Date.now() - t < 36e5 ? 'Depuis tout à l’heure' : 'Depuis ' + d.getHours() + ' h';
+if (dj === 1) return 'Depuis hier';
+if (dj < 7) return 'Depuis ' + JOURS[d.getDay()];
+return 'Depuis le ' + d.getDate() + ' ' + MOIS[d.getMonth()];
+}
+function selDepuis(it, v) {
+const vu = +SEL.vu[it.k] || 0;
+if (!vu) return '';
+const now = Date.now(),
+uid = crewUid();
+let nch = 0;
+if (it.k === 'moi') {
+for (const q of Array.isArray(save.chf) ? save.chf : []) if (q && +q.t > vu) nch++;
+} else
+for (const q of crewArr(v && v.ile && v.ile.v)) {
+const a = crewArr(q),
+f = +a[6];
+if (Number.isFinite(f) && f > vu && f <= now) nch++;
+}
+let ph = [];
+try {
+ph = absGroupes(
+absEntrees(v && v.journal).filter(e => e.t > vu),
+uid,
+it.k === 'moi'
+)
+.sort((a, b) => b.t - a.t)
+.map(r => r.html.replace(/<[^>]+>/g, ''));
+} catch (_) {}
+const L = (nch ? [nch + ' chantier' + (nch > 1 ? 's' : '') + ' fini' + (nch > 1 ? 's' : '')] : []).concat(ph),
+vus = L.slice(0, 2),
+reste = L.length - vus.length;
+return (
+selQuand(vu) +
+' : ' +
+(vus.length
+? vus.join(', ') + (reste > 0 ? ' et ' + reste + ' autre' + (reste > 1 ? 's' : '') : '')
+: 'rien de neuf') +
+'.'
+);
+}
+function selQui(it, v) {
+const L = [],
+uid = crewUid(),
+now = Date.now(),
+I = v && v.ici && typeof v.ici === 'object' ? v.ici : null;
+if (CREW.simPote && CREW.simPote === it.k) L.push('Pote');
+if (!I) return v ? L : L.length ? L : null;
+for (const u of Object.keys(I)) {
+const e = I[u];
+if (u === uid || !e || !(+e.t > now - 180000) || +e.t > now + 6e5) continue;
+L.push(nmClean(e.nom) || 'Un pote');
+}
+return L;
+}
+function selQuiTexte(L) {
+if (!L || !L.length) return 'Personne dessus';
+const b = L.map(n => '<i>' + selEsc(n) + '</i>');
+if (L.length === 1) return b[0] + ' y est';
+if (L.length === 2) return b[0] + ' et ' + b[1] + ' y sont';
+return b[0] + ', ' + b[1] + ' et ' + (L.length - 2) + ' autre' + (L.length > 3 ? 's' : '') + ' y sont';
+}
+function selResume(it) {
+const uid = crewUid(),
+nu = NU(),
+reseau = !!(nu && nu.actif && nu.etat !== 'hors' && nu.etat !== 'off'),
+v = it.k === 'moi' ? CR.hv || SEL.v.moi || null : SEL.v[it.k] || null,
+R = Object.assign({}, SEL.res[it.k] || {});
+if (it.k === 'moi') {
+const cel = crewCelChez();
+R.cel = cel;
+R.nom = (v && v.nom) || (CREW.simCel ? 'Crew de ' + crewNom() : 'Île de ' + crewNom());
+R.e = Math.max(1, Math.min(6, (VISIT.on && VISIT.mine ? VISIT.mine.evo : save.evo) || 1));
+R.n = cel ? Math.max(1, v ? Object.keys(crewMembresDe(v)).length : 1) : 1;
+R.ouv = !!(v && v.ouverte);
+R.past = cel ? 'MON ÎLE · CHEF' : 'MON ÎLE · SEULE';
+R.caisse =
+CREW.home && !VISIT.on ? { or: CREW.caisse, az: CREW.az, mb: CREW.mb } : v ? crewCaisseDe(v) : R.caisse || null;
+} else if (v) {
+const me = v.membres && v.membres[uid];
+R.nom = String(v.nom || it.n || 'Île').slice(0, 30);
+R.e = Math.max(1, Math.min(6, Math.round(+(v.ile && v.ile.e)) || 1));
+R.cel = crewCel(v);
+R.n = Object.keys(crewMembresDe(v)).length;
+R.ouv = !!v.ouverte;
+R.past =
+it.sorte === 'invite'
+? 'INVITÉ'
+: me && me.role === 'adjoint'
+? 'ADJOINT'
+: me && me.role === 'chef'
+? 'CHEF'
+: 'MEMBRE';
+R.caisse = it.sorte === 'invite' ? null : crewCaisseDe(v);
+} else {
+R.nom = R.nom || it.n || 'Île';
+R.past = it.sorte === 'invite' ? 'INVITÉ' : R.past || 'MEMBRE';
+if (it.sorte === 'invite') R.caisse = null;
+}
+if (CREW.on && CREW.code === it.k && CR.v === v && it.sorte !== 'invite' && crewIci())
+R.caisse = { or: CREW.caisse, az: CREW.az, mb: CREW.mb };
+if (it.sorte === 'invite')
+R.dp = v && !v.ouverte ? 'Fermée aux invités pour l’instant.' : 'Tu t’y promènes et tu y joues. Tu ne bâtis pas.';
+else if (v) R.dp = selDepuis(it, v);
+else if (it.k === 'moi') R.dp = selDepuis(it, null);
+const q = it.c || it.k !== 'moi' ? selQui(it, v) : CREW.simPote === 'moi' ? ['Pote'] : null;
+R.qui = !reseau ? (CREW.simPote === it.k ? ['Pote'] : 'hors') : q;
+SEL.res[it.k] = { nom: R.nom, e: R.e, n: R.n, cel: R.cel, ouv: R.ouv, past: R.past, caisse: R.caisse, dp: R.dp };
+return R;
+}
+const selImgs = () => selLs(SELIMG, {});
+function selPhoto(k) {
+if (!k || window.__norender || !LB.on || typeof renderer !== 'object' || !renderer || jeuOuvert()) return false;
+if (typeof VITRINE === 'object' && VITRINE && VITRINE.ouverte) return false;
+if (k !== (CREW.on ? CREW.code : VISIT.on ? '' : 'moi')) return false;
+const F = lob.fog,
+f0 = F ? [F.near, F.far] : null;
+try {
+const cv = renderer.domElement,
+W = cv.width,
+H = cv.height;
+if (!W || !H) return false;
+const R = Math.max(120, RI || 200),
+cam = new THREE.PerspectiveCamera(38, W / H, 1, 4000);
+cam.position.set(R * 0.45, R * 0.95, R * 1.75);
+cam.lookAt(0, -R * 0.08, 0);
+if (F) {
+F.near = 3000;
+F.far = 6000;
+}
+renderer.render(lob, cam);
+const c = document.createElement('canvas');
+c.width = 320;
+c.height = 136;
+const g = c.getContext('2d'),
+sh = Math.min(H, (W * 136) / 320);
+g.drawImage(cv, 0, (H - sh) / 2, W, sh, 0, 0, 320, 136);
+if (F) {
+F.near = f0[0];
+F.far = f0[1];
+}
+renderer.render(lob, lcam);
+const url = c.toDataURL('image/jpeg', 0.72);
+if (!/^data:image\/jpeg/.test(url) || url.length < 400) return false;
+const I = selImgs();
+delete I[k];
+I[k] = url;
+const ks = Object.keys(I);
+while (ks.length > 10) delete I[ks.shift()];
+selLsSet(SELIMG, I);
+return true;
+} catch (_) {
+if (F && f0) {
+F.near = f0[0];
+F.far = f0[1];
+}
+return false;
+}
+}
+function selQuitte() {
+selPhoto(selIci());
+}
+const SELLIGNES = [
+'Jusqu’à <i>6 membres</i> ; toi et tes adjoints bâtissez.',
+'Une <i>caisse commune</i> : or, Alzium, Marbrufle.',
+'Ta Maison devient le <i>palais du crew</i> : un étage par membre.',
+'Tu peux revenir en île seule quand tu veux.'
+];
+function selCarte(it, img) {
+const R = selResume(it),
+moi = it.k === 'moi',
+ici = selIci() === it.k && !SEL.depart,
+fond = img
+? `background-image:url(${img})`
+: `background-image:linear-gradient(180deg,#0f123d 0%,#5447a3 55%,#ffbda3 100%)`,
+qui =
+R.qui === 'hors'
+? '<span class="sel-pt g"></span>hors réseau'
+: R.qui === null || R.qui === undefined
+? '<span class="sel-pt g"></span>…'
+: `<span class="sel-pt${R.qui.length ? '' : ' g'}"></span>${selQuiTexte(R.qui)}`,
+cs =
+R.caisse && (R.cel || R.caisse.or > 0 || R.caisse.az > 0 || R.caisse.mb > 0)
+? `<div class="sel-cs"><span class="o">${crewSep(R.caisse.or || 0)} or</span><span class="a">${crewSep(R.caisse.az || 0)} Alzium</span><span class="m">${crewSep(R.caisse.mb || 0)} Marbrufle</span></div>`
+: '',
+evo = 'Évolution <i>' + (R.e || '?') + '</i>' + (R.cel && R.n ? ' · <i>' + R.n + '</i> sur ' + CREWMAX : ''),
+code = moi && save.monCrew && crewActif();
+let h = `<div class="sel-carte${moi ? ' sel-mien' : ''}${ici ? ' sel-la' : ''}" data-k="${selEsc(it.k)}">`;
+h += `<div class="sel-img" style="${fond}">${img ? '' : `<span class="sel-evo">Évolution ${R.e || 1}</span>`}<span class="sel-past${moi ? '' : ' m'}">${selEsc(R.past || '')}</span>${it.sorte === 'invite' ? `<button class="sel-enl" data-a="enl:${selEsc(it.c)}" type="button" aria-label="Enlever cette île">✕</button>` : ''}</div>`;
+h += `<b class="sel-nomi">${selEsc(R.nom)}</b><div class="sel-li">${evo}<br>${qui}</div>`;
+if (moi && crewActif()) {
+h += `<div class="sel-sw"><span>Ouverte aux invités</span><button class="sel-tog${R.ouv ? ' on' : ''}" data-a="ouvre" type="button" role="switch" aria-checked="${R.ouv ? 'true' : 'false'}"${code ? '' : ' disabled'}><i></i></button></div>`;
+if (!R.cel && !SEL.devenir)
+h += `<button class="sel-creux sel-orb" data-a="devenir" type="button">Devenir un crew céleste</button>`;
+}
+if (!(moi && SEL.devenir)) h += cs + (R.dp ? `<div class="sel-dp">${R.dp}</div>` : '');
+h += `<button class="sel-solid" data-a="go:${selEsc(it.k)}" type="button">${ici ? 'Rester ici' : 'Y aller'}</button></div>`;
+return h;
+}
+function selPlus() {
+return (
+`<div class="sel-carte sel-plus"><div class="sel-gros">+</div><b class="sel-nomi">Une autre île</b>` +
+`<input class="sel-code" id="selCode" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="CODE · · · · · ·">` +
+`<div class="sel-deux"><button class="sel-solid" data-a="rejoindre" type="button">Rejoindre le crew</button><button class="sel-creux" data-a="invite" type="button">Venir en invité</button></div></div>`
+);
+}
+function selDevenirHtml() {
+return (
+`<div class="sel-carte sel-dev"><b class="sel-nomi sel-grand">Devenir un crew céleste</b>` +
+`<div class="sel-li sel-t13">Ton île devient la base de ton crew : tes potes la rejoignent avec ton code.</div>` +
+`<label class="sel-code sel-nomcrew"><input id="selCrewNom" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Les Dragons du Ciel"><small>le nom du crew</small></label>` +
+`<div class="sel-li sel-lignes">${SELLIGNES.map(l => '· ' + l).join('<br>')}</div>` +
+`<div class="sel-bas"><button class="sel-creux" data-a="plustard" type="button">Plus tard</button><button class="sel-solid" data-a="creer" type="button">Créer le crew</button></div></div>`
+);
+}
+function selDraw() {
+const el = $('selV');
+if (!el || el.hidden) return;
+const f = document.activeElement;
+if (f && el.contains(f) && f.tagName === 'INPUT') {
+const m = el.querySelector('.sel-msg');
+if (m) m.textContent = SEL.msg;
+return;
+}
+const garde = {};
+for (const i of el.querySelectorAll('input[id]')) garde[i.id] = i.value;
+const I = selImgs(),
+L = selListe(),
+nom = LN.nm || '',
+haut =
+`<div class="sel-haut"><h1>Sur quelle île tu vas ?</h1><span class="sel-dr">` +
+(SEL.nomEd
+? `<span class="sel-nom sel-nomed"><input id="selNom" maxlength="12" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" value="${selEsc(nom)}" placeholder="ton nom"><button data-a="nomok" type="button">OK</button></span>`
+: `<button class="sel-nom" data-a="nom" type="button">${selEsc(nom || 'Ton nom')} · changer mon nom</button>`) +
+(SEL.enJeu ? `<button class="sel-x" data-a="x" type="button" aria-label="Fermer">✕</button>` : '') +
+`</span></div>`;
+let rang;
+if (SEL.devenir) rang = selCarte(L[0], I.moi) + selDevenirHtml();
+else rang = L.map(it => selCarte(it, I[it.k])).join('') + selPlus();
+el.innerHTML =
+`<div class="sel-voile"></div>${haut}<div class="sel-rang${SEL.devenir ? ' sel-rdev' : ''}">${rang}</div>` +
+`<p class="sel-msg" aria-live="polite">${selEsc(SEL.msg)}</p>`;
+selLsSet(SELINFO, SEL.res);
+for (const id of Object.keys(garde)) {
+const i = el.querySelector('#' + id);
+if (i && id !== 'selNom') i.value = garde[id];
+}
+const n = el.querySelector('#selNom');
+if (n) {
+n.focus();
+n.addEventListener('keydown', e => {
+if (e.key === 'Enter') selNomOk();
+});
+}
+const c = el.querySelector('#selCode');
+if (c)
+c.addEventListener('keydown', e => {
+if (e.key === 'Enter') selAction('rejoindre');
+});
+}
+function selNomOk() {
+const i = $('selNom');
+if (i) {
+LN.nm = nmClean(i.value);
+try {
+localStorage.setItem('ile5-nom', LN.nm);
+} catch (_) {}
+LN.pubS = '';
+crewNomMaj();
+}
+SEL.nomEd = false;
+if (i) i.blur();
+selDraw();
+}
+function selMsg(t) {
+SEL.msg = t || '';
+const m = $('selV').querySelector('.sel-msg');
+if (m) m.textContent = SEL.msg;
+}
+async function selAction(a) {
+SND.play('tick');
+if (a === 'x') return selFermer();
+if (a === 'nom') {
+SEL.nomEd = true;
+return selDraw();
+}
+if (a === 'nomok') return selNomOk();
+if (a === 'ouvre') {
+const v = CR.hv;
+if (crewOuvrir(!(v && v.ouverte))) selMsg(CR.msg);
+else selMsg(CR.msg);
+return selDraw();
+}
+if (a === 'devenir') {
+if (!save.monCrew || !crewActif())
+return selMsg('Ton code arrive dès que le réseau répond : réessaie dans un instant');
+SEL.devenir = true;
+selMsg('');
+selDraw();
+const i = $('selCrewNom');
+if (i) i.focus();
+return;
+}
+if (a === 'plustard') {
+SEL.devenir = false;
+return selDraw();
+}
+if (a === 'creer') {
+const ok = await crewDevenir(($('selCrewNom') || {}).value);
+selMsg(CR.msg);
+if (ok) {
+SEL.devenir = false;
+const i = $('selCrewNom');
+if (i) i.blur();
+}
+return selDraw();
+}
+if (a.startsWith('enl:')) {
+crewInviteEnlever(a.slice(4));
+delete SEL.res[a.slice(4)];
+return selDraw();
+}
+if (a === 'rejoindre' || a === 'invite') {
+const code = ($('selCode') || {}).value || '';
+CR.msg = '';
+selMsg('…');
+if (a === 'rejoindre') await crewRejoindre(code);
+else await crewInviter(code);
+if (CREW.code === crewCodeLu(code) && CR.away) return selFermer();
+return selMsg(CR.msg);
+}
+if (a.startsWith('go:')) {
+const k = a.slice(3),
+it = selListe().find(o => o.k === k);
+if (!it) return;
+if (k === 'moi') {
+if (CREW.on || VISIT.on) crewRetour('Te revoilà sur ton île');
+return selFermer();
+}
+if (selIci() === k) return selFermer();
+if (it.sorte === 'invite') {
+CR.msg = '';
+selMsg('…');
+const ok = await crewInviter(it.c);
+if (ok) return selFermer();
+return selMsg(CR.msg);
+}
+crewAller(it.c);
+return selFermer();
+}
+}
+$('selV').addEventListener('click', e => {
+const b = e.target.closest('[data-a]');
+if (!b || b.disabled || !$('selV').contains(b)) return;
+e.preventDefault();
+selAction(b.dataset.a);
+});
+if (NU() && NU().surEtat)
+NU().surEtat(() => {
+if (selOuvert()) {
+selLire();
+selDraw();
+}
+});
+setInterval(() => {
+if (selOuvert()) {
+selLire();
+selDraw();
+}
+}, 20000);
+const DECOMAX = 12,
+DECO = {
+on: false,
+k: '',
+s: '',
+ry: 0,
+why: '',
+vise: null,
+x: 0,
+z: 0,
+lx: 0,
+lz: 0,
+pc: null,
+t1: 0,
+t2: 0,
+sig: '',
+vus: [],
+grp: null,
+gh: null,
+gm: null,
+ghk: null,
+el: null,
+lk: '',
+pub: {}
+},
+decoOkT = t => !!CAT[t] && !CAT[t].up && !CAT[t].place && t !== 'place' && CAT[t].r <= 2.5,
+decoR3 = n => Math.round(Math.max(0, Math.min(1, +n || 0)) * 1000) / 1000,
+decoLis = L =>
+(Array.isArray(L) ? L : L && typeof L === 'object' ? Object.values(L) : [])
+.filter(o => o && typeof o === 'object' && decoOkT(o.t) && /^[a-z]{2}$/.test(o.p) && Number.isFinite(+o.u + +o.v))
+.slice(0, DECOMAX)
+.map(o => {
+const q = {
+t: o.t,
+p: o.p,
+u: decoR3(o.u),
+v: decoR3(o.v),
+r: Number.isFinite(+o.r) ? Math.round(+o.r * 100) / 100 : 0
+};
+if (typeof o.e === 'string' && /^[a-z]{2,8}$/.test(o.e)) q.e = o.e;
+return q;
+}),
+decoTout = o => {
+const r = {};
+if (o && typeof o === 'object' && !Array.isArray(o))
+for (const k in o) if (k === 'moi' || /^[A-Za-z0-9]{4,16}$/.test(k)) r[k] = decoLis(o[k]);
+return r;
+},
+decoCle = () => (!VISIT.on ? 'moi' : CREW.on && CREW.code && CREW.role !== 'invite' ? CREW.code : ''),
+decoMes = cle => {
+if (!save.apd || typeof save.apd !== 'object' || Array.isArray(save.apd)) save.apd = {};
+if (!cle) return [];
+if (!Array.isArray(save.apd[cle])) save.apd[cle] = [];
+return save.apd[cle];
+},
+decoIle = () => (CREW.on ? CR.v : !VISIT.on && CREW.home ? CR.hv : null),
+decoInvN = k => (save.inv && save.inv[k]) || 0;
+save.apd = decoTout(save.apd);
+function decoInvPlus(k) {
+if (!save.inv || typeof save.inv !== 'object' || Array.isArray(save.inv)) save.inv = {};
+if (!CAT[k] || CAT[k].up) return false;
+save.inv[k] = Math.min(99, (save.inv[k] || 0) + 1);
+return true;
+}
+function decoInvMoins(k) {
+if (!(decoInvN(k) > 0)) return false;
+if (--save.inv[k] <= 0) delete save.inv[k];
+return true;
+}
+const decoPrix = k => matPrix(matPrixNiv(k, 1));
+function decoManque(k) {
+if (save.dev) return '';
+const p = decoPrix(k),
+L = [];
+for (const m of ['or', 'az', 'mb']) {
+const a = Math.floor(m === 'or' ? save.gold || 0 : save[m] || 0);
+if (p[m] > a) L.push(matSep(p[m] - a) + ' ' + MAT[m].n);
+}
+return L.length ? 'Il te manque ' + L.join(' et ') : '';
+}
+function decoPayer(k) {
+const w = decoManque(k);
+if (w || save.dev) return w;
+const p = decoPrix(k);
+if (p.or) save.gold = Math.max(0, (save.gold || 0) - p.or);
+for (const m of ['az', 'mb']) if (p[m]) save[m] = Math.max(0, (save[m] || 0) - p[m]);
+return '';
+}
+function decoPlace(A, it) {
+const L = A.local.pieces,
+pc = L.find(p => p.k === it.p) || L.find(p => p.k === 'gp') || L[0];
+if (!pc) return null;
+const r = CAT[it.t].r,
+mx = Math.min(r + 0.05, (pc.x1 - pc.x0) / 2),
+mz = Math.min(r + 0.05, (pc.z1 - pc.z0) / 2),
+lx = Math.max(pc.x0 + mx, Math.min(pc.x1 - mx, pc.x0 + it.u * (pc.x1 - pc.x0))),
+lz = Math.max(pc.z0 + mz, Math.min(pc.z1 - mz, pc.z0 + it.v * (pc.z1 - pc.z0))),
+w = A.monde(lx, lz);
+return { lx, lz, x: w[0], z: w[1], y: A.y, ry: A.r + it.r, pc: pc.k };
+}
+function decoListes() {
+const P = palaisVue(palaisB());
+if (!P) return [];
+const v = decoIle(),
+ap = v && v.apparts && typeof v.apparts === 'object' ? v.apparts : {},
+cle = decoCle();
+return P.E.map((E, i) => ({
+i,
+E,
+L: E.moi ? (cle ? decoMes(cle) : []) : E.u && ap[E.u] && typeof ap[E.u] === 'object' ? decoLis(ap[E.u].deco) : []
+}));
+}
+function decoRefait() {
+if (!DECO.grp) {
+DECO.grp = new THREE.Group();
+lob.add(DECO.grp);
+}
+const B = palaisB(),
+P = palaisVue(B),
+LL = P ? decoListes() : [],
+sig = P
+? [P.cle, B.x, B.z, B.r, B.y.toFixed(2)].concat(LL.map(q => q.E.u + ':' + JSON.stringify(q.L))).join('|')
+: '';
+if (sig === DECO.sig) return;
+DECO.sig = sig;
+for (const q of DECO.vus) DECO.grp.remove(q.g);
+DECO.vus = [];
+for (const { i, E, L } of LL) {
+if (!L.length) continue;
+const A = E.moi ? palaisAppart() : palaisAppart(E.u);
+if (!A) continue;
+for (const it of L) {
+const q = decoPlace(A, it);
+if (!q) continue;
+const C = CAT[it.t],
+e = it.e || 'feu',
+g = mdlOf(
+C.ms[Math.abs(Math.round(it.u * 70 + it.v * 130)) % C.ms.length],
+C.el ? elCtx(e) : undefined,
+C.el ? e : undefined,
+{ cast: false }
+);
+g.position.set(q.x, q.y, q.z);
+g.rotation.y = q.ry;
+DECO.grp.add(g);
+DECO.vus.push(Object.assign(q, { g, it, et: i, moi: !!E.moi, u: E.u, r: C.r, pass: !!C.pass }));
+}
+}
+decoVisibles();
+}
+function decoVisibles() {
+for (const q of DECO.vus) q.g.visible = Math.abs(LB.y - q.y) < 9 && Math.hypot(LB.x - q.x, LB.z - q.z) < 60;
+}
+function decoCercles() {
+const o = [];
+for (const q of DECO.vus) if (!q.pass) o.push([q.x, q.z, Math.max(0.3, q.r * 0.8), q.y - 0.5, q.y + 2.5]);
+return o;
+}
+function decoPeut() {
+if (!LB.on || CIEL.on || !decoCle()) return false;
+const i = palaisIciEtage();
+if (i < 0) return false;
+const P = palaisVue(palaisB());
+return !!(P && P.E[i] && P.E[i].moi);
+}
+function decoBascule() {
+lGuard = performance.now() + 450;
+if (DECO.on) decoSortir();
+else decoEntrer();
+}
+function decoEntrer() {
+if (DECO.on || !decoPeut()) return false;
+DECO.on = true;
+const L = decoChoix();
+const c = L.find(q => q.s === 'inv') || L.find(q => q.k === 'lanterne') || L[0];
+DECO.k = c ? c.k : '';
+DECO.s = c ? c.s : '';
+DECO.ry = 0;
+DECO.vise = null;
+decoDom().hidden = false;
+decoPanneau(true);
+return true;
+}
+function decoSortir() {
+DECO.on = false;
+DECO.vise = null;
+if (DECO.el) DECO.el.hidden = true;
+if (DECO.gh) DECO.gh.visible = false;
+}
+function decoVise(A) {
+const cp = Math.cos(LB.pitch),
+dy = Math.sin(LB.pitch),
+ey = LB.y + LB.eye;
+let h = 5;
+if (dy < -0.03) h = ((A.y - ey) / dy) * cp;
+h = Math.max(1.5, Math.min(10, h));
+return [LB.x - Math.sin(LB.yaw) * h, LB.z - Math.cos(LB.yaw) * h];
+}
+function decoPourquoi(A, wx, wz, k, L) {
+if (L.length >= DECOMAX) return DECOMAX + ' décors au plus dans ton appart';
+const C = CAT[k],
+r = C.r,
+[lx, lz] = A.versLocal(wx, wz),
+Ps = A.local.pieces,
+pc = Ps.find(p => lx >= p.x0 && lx <= p.x1 && lz >= p.z0 && lz <= p.z1) || null;
+DECO.pc = pc;
+DECO.lx = lx;
+DECO.lz = lz;
+if (!pc) return 'Hors de ton appart';
+if (lx - r < pc.x0 + 0.05 || lx + r > pc.x1 - 0.05 || lz - r < pc.z0 + 0.05 || lz + r > pc.z1 - 0.05)
+return 'Contre un mur';
+if (!C.pass) {
+if (Math.abs(lx) < 1.6 + r) return 'Pas sur le passage du milieu';
+for (const p of Ps)
+for (const xb of [p.x0, p.x1])
+if (xb > A.local.x0 + 0.5 && xb < A.local.x1 - 0.5 && Math.abs(lx - xb) < r + 1.3 && lz > p.z1 - 3.5 - r)
+return 'Devant une porte';
+}
+const g = vilV.get(palaisB().id),
+cols = (g && g.userData.cols) || [];
+for (const c of cols) {
+if (c.length < 5 || !(A.y + 0.5 > c[3] && A.y + 0.5 < c[4])) continue;
+if (Math.hypot(wx - c[0], wz - c[1]) < c[2] + r * 0.8) return 'Pas la place : un meuble ou un mur';
+}
+for (const q of DECO.vus)
+if (q.moi && Math.hypot(wx - q.x, wz - q.z) < r + q.r + 0.15) return 'Trop près d’un autre décor';
+return '';
+}
+function decoCible(wx, wz) {
+let best = null,
+bd = 1e9;
+for (const q of DECO.vus) {
+if (!q.moi) continue;
+const d = Math.hypot(wx - q.x, wz - q.z);
+if (d < q.r + 0.7 && d < bd) {
+bd = d;
+best = q;
+}
+}
+return best;
+}
+function decoFantome(k) {
+if (!DECO.gh) {
+DECO.gm = new THREE.MeshBasicMaterial({ color: 0x7cf07a, transparent: true, opacity: 0.5, depthWrite: false });
+DECO.gh = new THREE.Group();
+DECO.gh.visible = false;
+lob.add(DECO.gh);
+}
+if (DECO.ghk === k) return;
+DECO.ghk = k;
+while (DECO.gh.children.length) DECO.gh.remove(DECO.gh.children[0]);
+if (!k) return;
+const C = CAT[k],
+e = elH(tHero),
+M = { m: DECO.gm, s: DECO.gm, g: DECO.gm, x: DECO.gm },
+g = K.inst(prepOf(C.ms[0], C.el ? elCtx(e) : undefined, C.el ? e : undefined), {
+cast: false,
+recv: false,
+mats: M
+}),
+p = g.userData.prep;
+if (p.scale) g.scale.setScalar(p.scale);
+const d = new THREE.Mesh(new THREE.CircleGeometry(Math.max(0.3, C.r), 32), DECO.gm);
+d.rotation.x = -Math.PI / 2;
+d.position.y = 0.05;
+DECO.gh.add(g, d);
+}
+function decoViser() {
+const A = palaisAppart();
+if (!A) {
+DECO.why = 'Hors de ton appart';
+DECO.vise = null;
+if (DECO.gh) DECO.gh.visible = false;
+return;
+}
+const [wx, wz] = decoVise(A),
+k = DECO.k,
+L = decoMes(decoCle());
+DECO.x = wx;
+DECO.z = wz;
+DECO.vise = decoCible(wx, wz);
+DECO.why = !k ? 'Choisis un décor' : decoPourquoi(A, wx, wz, k, L);
+if (!DECO.why && k)
+DECO.why =
+DECO.s === 'inv' ? (decoInvN(k) > 0 ? '' : 'Plus de ' + CAT[k].n + ' dans ton Inventaire') : decoManque(k);
+decoFantome(k);
+DECO.gh.visible = !!k && !lobOv();
+DECO.gh.position.set(wx, A.y, wz);
+DECO.gh.rotation.y = A.r + DECO.ry;
+DECO.gm.color.setHex(DECO.why ? 0xff6b5a : 0x7cf07a);
+}
+function decoPoser() {
+if (!DECO.on || !DECO.k) return false;
+decoViser();
+const k = DECO.k,
+C = CAT[k],
+pc = DECO.pc,
+L = decoMes(decoCle());
+if (DECO.why || !pc) {
+toast(DECO.why || 'Hors de ton appart');
+return false;
+}
+if (DECO.s === 'inv') {
+if (!decoInvMoins(k)) {
+toast('Plus de ' + C.n + ' dans ton Inventaire');
+return false;
+}
+} else {
+const w = decoPayer(k);
+if (w) {
+toast(w);
+return false;
+}
+}
+const it = {
+t: k,
+p: pc.k,
+u: decoR3((DECO.lx - pc.x0) / (pc.x1 - pc.x0)),
+v: decoR3((DECO.lz - pc.z0) / (pc.z1 - pc.z0)),
+r: Math.round(DECO.ry * 100) / 100
+};
+if (C.el) it.e = elH(tHero);
+L.push(it);
+persist();
+SND.play('place');
+toast(C.n + ' : posé dans ton appart (' + L.length + ' sur ' + DECOMAX + ')');
+DECO.t2 = 0;
+decoRefait();
+if (DECO.s === 'inv' && decoInvN(k) <= 0) {
+const c = decoChoix().find(q => q.s === 'inv');
+DECO.k = c ? c.k : '';
+DECO.s = c ? 'inv' : '';
+}
+decoPanneau(true);
+return true;
+}
+function decoRanger() {
+if (!DECO.on) return false;
+if (!DECO.vise) decoViser();
+const q = DECO.vise;
+if (!q || !q.moi) {
+toast('Vise un de tes décors pour le ranger');
+return false;
+}
+const L = decoMes(decoCle()),
+i = L.indexOf(q.it);
+if (i < 0) return false;
+L.splice(i, 1);
+decoInvPlus(q.it.t);
+persist();
+SND.play('place');
+toast(CAT[q.it.t].n + ' : rangé dans ton Inventaire');
+DECO.vise = null;
+DECO.t2 = 0;
+decoRefait();
+decoPanneau(true);
+return true;
+}
+function decoChoix() {
+const ok = k => decoOkT(k),
+at = typeof atelDecors === 'function' ? atelDecors() : CATK;
+return CATK.filter(k => ok(k) && decoInvN(k) > 0)
+.map(k => ({ k, s: 'inv' }))
+.concat(at.filter(ok).map(k => ({ k, s: 'at' })));
+}
+function decoDom() {
+if (DECO.el) return DECO.el;
+const d = document.createElement('div');
+d.id = 'decoV';
+d.hidden = true;
+d.innerHTML =
+'<div class="dc-haut"><b>Décorer ton appart</b><span class="dc-n"></span></div><small class="dc-why"></small><div class="dc-liste"></div>' +
+'<div class="dc-btns"><button type="button" class="dc-b dc-ok" data-a="ok">✓ Poser</button><button type="button" class="dc-b" data-a="tourne" aria-label="Tourner">⟳</button>' +
+'<button type="button" class="dc-b dc-rg" data-a="ranger">Ranger</button><button type="button" class="dc-b dc-non" data-a="fin" aria-label="Sortir">✕</button></div>';
+($('stage') || document.body).appendChild(d);
+d.addEventListener('pointerdown', e => e.stopPropagation());
+d.addEventListener('click', e => {
+const b = e.target.closest('button');
+if (!b || b.disabled) return;
+e.preventDefault();
+e.stopPropagation();
+if (b.dataset.k) {
+DECO.k = b.dataset.k;
+DECO.s = b.dataset.s;
+DECO.ry = 0;
+SND.play('tick');
+decoPanneau(true);
+return;
+}
+const a = b.dataset.a;
+if (a === 'ok') decoPoser();
+else if (a === 'tourne') {
+DECO.ry += Math.PI / 4;
+SND.play('tick');
+} else if (a === 'ranger') decoRanger();
+else if (a === 'fin') decoSortir();
+});
+DECO.el = d;
+return d;
+}
+function decoPanneau(force) {
+const d = decoDom(),
+L = decoMes(decoCle()),
+cle =
+decoChoix()
+.map(q => q.k + q.s + (q.s === 'inv' ? decoInvN(q.k) : ''))
+.join() +
+'|' +
+DECO.k +
+DECO.s +
+'|' +
+(save.evo || 1) +
+'|' +
+(save.az || 0) +
+'|' +
+(save.gold || 0);
+if (force || cle !== DECO.lk) {
+DECO.lk = cle;
+d.querySelector('.dc-liste').innerHTML = decoChoix()
+.map(({ k, s }) => {
+const C = CAT[k],
+lock = s === 'at' && C.lv && !save.dev && C.lv > (save.evo || 1),
+p = decoPrix(k),
+sous =
+s === 'inv'
+? 'Gratuit · ' + decoInvN(k)
+: lock
+? '🔒 évolution ' + C.lv
+: ['or', 'az', 'mb']
+.filter(m => p[m] > 0)
+.map(m => matIcone(m) + matSep(p[m]))
+.join(' ') || 'gratuit';
+return (
+`<button type="button" class="dc-c${s === 'inv' ? ' inv' : ''}${k === DECO.k && s === DECO.s ? ' on' : ''}" data-k="${k}" data-s="${s}"${lock ? ' disabled' : ''}>` +
+`<b>${atEsc(C.n)}</b><small>${sous}</small></button>`
+);
+})
+.join('');
+}
+const n = L.length + ' / ' + DECOMAX,
+why = DECO.why || 'Vise le sol de ton appart, puis ✓',
+rg = !!DECO.vise;
+if (d.querySelector('.dc-n').textContent !== n) d.querySelector('.dc-n').textContent = n;
+if (d.querySelector('.dc-why').textContent !== why) d.querySelector('.dc-why').textContent = why;
+d.classList.toggle('dc-rouge', !!DECO.why);
+const b = d.querySelector('.dc-rg');
+if (b.disabled === rg) b.disabled = !rg;
+const t = rg ? 'Ranger · ' + CAT[DECO.vise.it.t].n : 'Ranger';
+if (b.textContent !== t) b.textContent = t;
+}
+function decoRendus() {
+const crews = new Set((Array.isArray(save.crews) ? save.crews : []).map(c => c && c.c)),
+codes = [];
+let n = 0;
+for (const cle of Object.keys(save.apd || {})) {
+if (cle === 'moi' || crews.has(cle) || (CREW.on && CREW.code === cle && CREW.role !== 'invite')) continue;
+for (const it of save.apd[cle]) if (decoInvPlus(it.t)) n++;
+delete save.apd[cle];
+codes.push(cle);
+}
+if (!codes.length) return 0;
+const nu = NU(),
+uid = crewUid();
+if (nu && nu.actif && uid) for (const c of codes) nu.effacer('iles/' + c + '/apparts/' + uid).catch(() => {});
+persist();
+if (n) {
+toast(
+'Tes ' +
+n +
+' décor' +
+(n > 1 ? 's' : '') +
+' de l’appart ' +
+(n > 1 ? 'sont revenus' : 'est revenu') +
+' dans ton Inventaire',
+{
+marque: 'rec'
+}
+);
+toastT = 5;
+}
+return n;
+}
+function decoPub() {
+const nu = NU(),
+uid = crewUid();
+if (!nu || !nu.actif || !uid) return;
+const crews = new Set((Array.isArray(save.crews) ? save.crews : []).map(c => c && c.c));
+for (const cle of Object.keys(save.apd || {})) {
+const code = cle === 'moi' ? save.monCrew : crews.has(cle) ? cle : '';
+if (!code) continue;
+const L = save.apd[cle],
+s = JSON.stringify(L);
+if (DECO.pub[code] === s) continue;
+if (DECO.pub[code] === undefined && !L.length) {
+DECO.pub[code] = s;
+continue;
+}
+DECO.pub[code] = s;
+nu.ecrire('iles/' + code + '/apparts/' + uid + '/deco', L.length ? L : null).catch(() => {
+DECO.pub[code] = '';
+});
+}
+}
+function decoTick(dt, now) {
+if (now - DECO.t1 > 250) {
+DECO.t1 = now;
+decoRefait();
+decoVisibles();
+}
+if (now - DECO.t2 > 1500) {
+DECO.t2 = now;
+decoRendus();
+decoPub();
+}
+if (!DECO.on) return;
+if (!decoPeut()) {
+decoSortir();
+return;
+}
+decoViser();
+DECO.el.hidden = lobOv();
+decoPanneau();
 }
 const dnMax = () => (net.ext ? 24000 : 2800);
 function toitEtat(d) {
