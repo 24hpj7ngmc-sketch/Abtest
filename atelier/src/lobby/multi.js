@@ -208,6 +208,7 @@ function islVisit(peer, isl, who) {
     VISIT.on = true;
   }
   VISIT.peer = peer;
+  VISIT.nom = who || ''; // (crew céleste) le nom de l'hôte : son étage du palais (palaisEtages)
   if (LB.tool !== 'main' && LB.tool !== 'arme' && !crewBatit()) {
     LB.tool = 'main';
     LB.a = null;
@@ -228,6 +229,7 @@ function islVisit(peer, isl, who) {
   }
   if (first) {
     lobSpawn();
+    if (!CREW.on && typeof crewPalais === 'function') crewPalais(true); // (crew céleste) le salon d'un hôte : son étage à lui
     toast("Tu arrives sur l'île de " + who);
     toastT = 4;
     SND.play('pure');
@@ -240,10 +242,12 @@ function islHome(why) {
   VISIT.on = false;
   VISIT.mine = null;
   VISIT.peer = '';
+  VISIT.nom = '';
   islApply(m.vil, save.terr, Math.max(1, Math.min(6, m.evo || 1)), m.place);
   ilCheck();
   lobSpawn();
   crewHomeSync(); // V16.1 : ce que le crew a changé sur mon île pendant que j'étais ailleurs
+  if (typeof crewPalais === 'function') crewPalais(true); // (crew céleste) de retour chez soi : ses étages à soi
   if (why) {
     toast(why);
     toastT = 4;
@@ -310,20 +314,27 @@ const netWho = p => {
     e = HEROS.includes(pr.el) ? pr.el : null;
   return nmClean(pr.nm) || (e ? EL[e].hero : 'un joueur');
 };
+// (crew céleste) la ligne « Multi » de la carte : qui est sur l'île avec moi (le salon de l'île, crew-<code>) ; un salon par mot (outil DEV) le dit comme avant
 function netLine() {
-  const r = net.room;
+  const r = net.room,
+    mot = !!r && !/^crew-/.test(r.code || '') && net.ext;
   return !r
     ? net.ext
-      ? 'pas de salon'
+      ? 'seul sur l’île'
       : 'indisponible ici'
     : !LN.up
       ? 'connexion…'
-      : LN.n < 2
-        ? 'salon ouvert · seul'
-        : LN.n + ' joueurs · ' + (VISIT.on ? 'en visite' : 'chez toi');
+      : mot
+        ? LN.n < 2
+          ? 'salon ouvert · seul'
+          : LN.n + ' joueurs · ' + (VISIT.on ? 'en visite' : 'chez toi')
+        : LN.n < 2
+          ? 'seul sur l’île'
+          : LN.n + ' joueurs sur l’île';
 }
 // V16.8 : la fenêtre du salon au modèle du menu des portails (PORTAILMENU) : l'accueil dit où l'on en est (une ligne « Salon › »), la page « Salon » a tout ce qu'avait l'ancienne fenêtre
 // (l'état, le nom, le mot de salon avec Serveur et Quitter, les joueurs) et le bouton doré « REJOINDRE LE SALON » ; netOpen() ouvre directement cette page. Les champs gardent leurs ids (netName, mq2, mq2Srv, mq2Out, mq2Go, netL).
+// (crew céleste) Plus de mot de salon pour les joueurs : cette page n'est plus dans la carte, elle est un outil DEV (« Salon par mot », lobby/dev.js) ; les tests et la page ouverte depuis Claude s'en servent pour se retrouver à plusieurs.
 function netOpen() {
   for (const id of LPAN) $(id).hidden = true;
   SND.play('tick');
@@ -334,7 +345,7 @@ function netPText() {
   const r = net.room;
   return !r
     ? net.ext
-      ? 'Tapez tous le même mot de salon, puis « Rejoindre ». Le premier arrivé accueille les autres sur son île ; ensuite vous passez les portails ensemble.'
+      ? 'Outil DEV : tapez tous le même mot de salon, puis « Rejoindre ». Le premier arrivé accueille les autres sur son île. Pour jouer, il suffit d’être sur la même île.'
       : net.why === 'wait'
         ? 'Recherche du multi…'
         : "Le multi n'est pas disponible sur cette page."
@@ -353,7 +364,7 @@ function netDesc() {
   const el = $('netV');
   return {
     ids: { fermer: 'netX' },
-    titre: 'Jouer à plusieurs',
+    titre: 'Salon par mot (DEV)',
     sous: netPText(),
     largeurLab: 80,
     lignes: [

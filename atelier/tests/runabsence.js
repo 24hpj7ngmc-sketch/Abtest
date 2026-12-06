@@ -174,6 +174,9 @@ const faux = require('./fauxnuage.js');
     !(await ouvert(A)) && !(await G(A, () => __g().absCalc(__g().absSource(), false, false).rows.length))
   );
   // ---------- Bob rejoint (et visite), Alice le nomme adjoint ----------
+  // (crew céleste) une île commence seule : Alice en fait d'abord un crew céleste, sinon personne ne la rejoint
+  await G(A, () => __g().crewDevenir('Crew de Alice'));
+  await att(async () => await G(A, () => __g().crewCelChez()), 4000);
   await att(async () => (await st(Bp)).mon, 15000);
   await G(Bp, c => __g().crewRejoindre(c), code);
   ok('Bob rejoint', await att(async () => (await st(Bp)).on));

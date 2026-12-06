@@ -363,6 +363,9 @@ const faux = require('./fauxnuage.js');
     for (let i = 0; i < 60 && !(await C(() => __g().save.monCrew)); i++) await c.waitForTimeout(300);
     const code = await C(() => __g().save.monCrew);
     ok(T + 'crew : l’île a son code', !!code, code);
+    // (crew céleste) une île commence seule : elle devient un crew céleste pour avoir la caisse et Cotiser
+    await C(() => __g().crewDevenir('Crew test'));
+    for (let i = 0; i < 20 && !(await C(() => __g().crewCelChez())); i++) await c.waitForTimeout(150);
     await C(() => __g().crewOpen());
     await c.waitForTimeout(300);
     const etatC = async () =>

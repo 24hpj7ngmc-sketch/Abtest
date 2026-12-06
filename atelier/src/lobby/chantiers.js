@@ -16,7 +16,7 @@ const chanEnCours = B => (B && B.ch && Number.isFinite(B.ch.f) && Number.isFinit
   },
   chanLibres = () => Math.max(0, chanTotal() - chanListe().length),
   chanReste = B => (chanEnCours(B) ? Math.max(0, B.ch.f - Date.now()) : 0),
-  chanPeutAcc = () => !VISIT.on || CREW.on; // visiter l'île d'un ami : non ; l'île d'un crew : oui, tout le monde
+  chanPeutAcc = () => !VISIT.on || crewIci(); // visiter l'île d'un ami : non ; l'île d'un crew : oui, tout le crew (pas un invité)
 // « 2 h 14 », « 12 min », « 4 min 05 s », « 30 s », « 1 j 3 h »
 function chanFmt(ms) {
   const s = Math.max(0, Math.ceil(ms / 1000)),
@@ -139,7 +139,7 @@ function chanAccLu() {
       a = ch && A[chanCle(B)];
     if (a && +a.d === ch.d && Number.isFinite(+a.f) && +a.f < ch.f) {
       ch.f = Math.max(ch.d, +a.f);
-      if (!(CREW.on && CREW.role === 'membre')) persist();
+      if (!(CREW.on && !crewBatit())) persist();
     }
   }
 }
@@ -172,7 +172,7 @@ function chanAccelerer(B, sorte) {
   const T = Date.now(),
     f = sorte === 'fin' ? T : Math.max(T, ch.f - (sorte === '60' ? 3600000 : 600000));
   ch.f = Math.min(ch.f, f);
-  if (CREW.on && CREW.role === 'membre') {
+  if (CREW.on && !crewBatit()) {
     // un membre n'écrit pas le paquet de l'île : son accélération passe par acc/<clé> (le plus simple qui marche)
     const nu = NU();
     if (nu && nu.actif && CREW.code)

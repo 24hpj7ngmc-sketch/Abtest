@@ -1,5 +1,5 @@
 // V16.1 (1/12, demande de Frédéric) : le menu de la carte du lobby est le menu commun (CARTEMENU), présenté comme avant : trois lignes qui ouvrent
-// chacune sa page : Paramètres (Son, Saut auto, Caméra, numéro de version), Lobby (Tout ranger, Village d'exemple), Multi (salon, joueurs) ; jamais de « Mode dev » ni d'« Outils dev ».
+// chacune sa page : Paramètres (Son, Saut auto, Caméra, numéro de version), Lobby (Tout ranger, Village d'exemple), Multi (changer d'île, crew, joueurs ; crew céleste : plus de salon) ; jamais de « Mode dev » ni d'« Outils dev ».
 //   usage : ./mktest.sh puis node tests/runcartemenu.js   (SHOT=1 : captures dans shots/)
 const { chromium, devices } = require('playwright');
 const path = require('path');
@@ -67,7 +67,11 @@ const path = require('path');
     r.vue === 'accueil' && r.lignes.join() === 'Paramètres,Île,Multi' && r.close && r.coin,
     r
   );
-  ok('la ligne Multi dit où en est le salon', /Multi pas de salon|Multi indisponible ici/.test(r.txt), r.txt);
+  ok(
+    'la ligne Multi dit qui est sur l’île (crew céleste : plus de mot de salon)',
+    /Multi seul sur l’île|Multi indisponible ici/.test(r.txt),
+    r.txt
+  );
   ok('mode dev débloqué : ni « Mode dev » ni « Outils dev » dans le menu', !r.dev, r.txt);
   ok('le bouton DEV sous la mini-carte est là', await G(() => !document.getElementById('bDev').hidden));
   if (process.env.SHOT) await p.screenshot({ path: 'shots/carte-accueil.png' });
@@ -175,8 +179,8 @@ const path = require('path');
   await tape('#mapOpt [data-onglet=multi]');
   r = await etat();
   ok(
-    'page Multi : le salon, le crew (V16.4) et moi dans la liste des joueurs',
-    r.vue === 'multi' && r.a.join() === 'net,crew' && /\(toi\)/.test(r.txt),
+    'page Multi : changer d’île (le sélecteur), le crew (V16.4) et moi dans la liste des joueurs ; plus de salon',
+    r.vue === 'multi' && r.a.join() === 'ile,crew' && /\(toi\)/.test(r.txt),
     r
   );
   if (process.env.SHOT) await p.screenshot({ path: 'shots/carte-multi.png' });

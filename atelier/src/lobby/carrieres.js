@@ -15,7 +15,7 @@ const CARRH = 3600000,
   carrSep = n => matSep(n);
 // où est la réserve : null = en visite chez un ami (la Carrière n'est pas à nous) ; { code, v } = île de crew (serveur) ; { code: '' } = chez soi (save.carr)
 function carrCtx() {
-  if (VISIT.on && !CREW.on) return null;
+  if (VISIT.on && !crewIci()) return null; // (crew céleste) un invité ne récolte pas la Carrière de l'île
   const code = CREW.on ? CREW.code : save.monCrew;
   if (matCrew() && code) return { code, v: CREW.on ? CR.v : CR.hv };
   return { code: '', v: null };

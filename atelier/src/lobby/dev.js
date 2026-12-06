@@ -2,7 +2,9 @@
 // ---- mode dev du lobby : raccourcis de test (le mode dev s'active dans la maison ou dans le panneau du portail ; tout se pose alors gratuitement)
 const ldev = { fast: false, clip: false };
 // (V18.6) sur l'île d'un autre (visite, île du crew d'un pote) : seulement les outils à soi (vol, vitesse, or, éclats, armes, héros…), pas ceux qui changent son île
-const LDEV_ILE = ['hv', 'bmax', 'evo', 'btout', 'chfin', 'demo', 'demoniv', 'inv5', 'clear', 'flat'];
+const LDEV_ILE = ['hv', 'bmax', 'evo', 'btout', 'chfin', 'demo', 'demoniv', 'inv5', 'clear', 'flat', 'celsim', 'sim5'];
+// (crew céleste) les cinq faux membres de « Simuler 5 membres dans mon crew » (CREW.simMembres, lus par palaisEtages et par les tests du palais)
+const LDEV_SIM = ['Maxou', 'Léa', 'Tom', 'Inès', 'Sacha'];
 function ldevDraw() {
   const B = (id, txt, on) =>
       VISIT.on && LDEV_ILE.includes(id) ? '' : `<button class="dv${on ? ' on' : ''}" data-a="${id}">${txt}</button>`,
@@ -13,6 +15,11 @@ function ldevDraw() {
     B('fast', 'Vitesse ×3 : ' + (ldev.fast ? 'oui' : 'non'), ldev.fast) +
     B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
     B('faux', 'Faux coéquipier : ' + (LN.faux ? 'oui' : 'non'), LN.faux) +
+    // (crew céleste) les outils du crew : un pote sur l'île (le faux coéquipier, et « qui est dessus » dans le sélecteur), le crew sans réseau, 5 membres de plus au palais, le salon par mot
+    B('pote', 'Simuler un pote sur l’île : ' + (CREW.simPote ? 'oui' : 'non'), !!CREW.simPote) +
+    B('celsim', CREW.simCel ? 'Arrêter le crew sans réseau' : 'Devenir un crew sans réseau', !!CREW.simCel) +
+    B('sim5', 'Simuler 5 membres dans mon crew : ' + (CREW.simMembres ? 'oui' : 'non'), !!CREW.simMembres) +
+    B('salon', 'Salon par mot (outil DEV)') +
     B('hv', 'Remplir les récoltes') +
     B('beb', 'Faire venir une bande de bébés dragons') +
     B('gold', '+1000 or') +
@@ -51,7 +58,28 @@ function ldevDraw() {
             devKeep();
           } else if (a === 'fast' || a === 'clip') ldev[a] = !ldev[a];
           else if (a === 'faux') LN.faux = !LN.faux;
-          else if (a === 'hv') {
+          else if (a === 'pote') {
+            CREW.simPote = CREW.simPote ? '' : CREW.on ? CREW.code : VISIT.on ? '' : 'moi';
+            LN.faux = !!CREW.simPote;
+            toast(CREW.simPote ? 'Un pote (simulé) est sur l’île' : 'Le pote simulé est parti');
+          } else if (a === 'celsim') {
+            CREW.simCel = !CREW.simCel;
+            crewPalais(true);
+            toast(
+              CREW.simCel ? 'Ton île est un crew (sans réseau, pour voir)' : 'Ton île est redevenue seule (sans réseau)'
+            );
+          } else if (a === 'sim5') {
+            const t = Date.now();
+            CREW.simMembres = CREW.simMembres
+              ? null
+              : LDEV_SIM.map((nom, i) => ({ u: 'sim' + (i + 1), nom, depuis: t - (LDEV_SIM.length - i) * 864e5 }));
+            crewPalais(true);
+            toast(CREW.simMembres ? '5 membres simulés : le palais a 6 étages' : 'Plus de membres simulés');
+          } else if (a === 'salon') {
+            $('lDevP').hidden = true;
+            netOpen();
+            return;
+          } else if (a === 'hv') {
             for (const k in HV) {
               const o = hvB(k);
               if (o) save.hv.s[k] = hvCap(k, lvOf(o));
@@ -162,6 +190,7 @@ function ldevDraw() {
             save.dev = false;
             ldev.fast = ldev.clip = false;
             LN.faux = false;
+            CREW.simPote = '';
             $('lDevP').hidden = true;
           }
           persist();

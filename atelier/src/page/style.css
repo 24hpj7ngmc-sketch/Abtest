@@ -2856,3 +2856,399 @@ html.cielon #toast {
   font-style: normal;
   color: #ffcf5a;
 }
+/* (crew céleste) le sélecteur d'île « Sur quelle île tu vas ? » (lobby/selecteur.js ; croquis sel2 et sel3, aux couleurs du jeu) */
+#selV {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  color: var(--fg);
+  font-family: var(--body);
+  padding-block: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#selV[hidden] {
+  display: none;
+}
+#selV * {
+  box-sizing: border-box;
+}
+.sel-voile {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 20, 28, 0.66);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  z-index: -1;
+}
+.sel-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+}
+.sel-haut h1 {
+  font-family: var(--display);
+  font-size: 22px;
+  margin: 0;
+  font-weight: 700;
+  color: var(--fg);
+}
+.sel-dr {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.sel-nom {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 4px 12px;
+  background: rgba(8, 28, 38, 0.86);
+  color: var(--fg);
+}
+.sel-nomed {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 4px 2px 10px;
+}
+.sel-nomed input {
+  width: 120px;
+  background: transparent;
+  border: 0;
+  color: var(--fg);
+  font: inherit;
+  outline: none;
+}
+.sel-nomed button,
+.sel-x {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--gold);
+  font-family: var(--display);
+  font-weight: 700;
+  padding: 3px 10px;
+}
+.sel-x {
+  color: var(--fg);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  padding: 0;
+  background: rgba(8, 28, 38, 0.86);
+}
+.sel-rang {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  touch-action: pan-x;
+  padding-bottom: 2px;
+}
+.sel-rang > :first-child {
+  margin-left: auto;
+}
+.sel-rang > :last-child {
+  margin-right: auto;
+}
+.sel-carte {
+  flex: 1 0 180px;
+  max-width: 260px;
+  scroll-snap-align: start;
+  background: rgba(8, 28, 38, 0.86);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.sel-carte.sel-mien {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold) inset;
+}
+.sel-rdev .sel-carte.sel-mien {
+  flex: 0 0 190px;
+}
+.sel-img {
+  height: 74px;
+  flex: 0 0 74px;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+.sel-evo {
+  position: absolute;
+  right: 8px;
+  bottom: 5px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 12px;
+  color: rgba(255, 245, 230, 0.85);
+}
+.sel-past {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  background: rgba(6, 20, 28, 0.82);
+  border-radius: 20px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--gold);
+}
+.sel-past.m {
+  color: var(--fg);
+}
+.sel-enl {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(6, 20, 28, 0.82);
+  color: var(--fg);
+  font-size: 11px;
+  padding: 0;
+}
+.sel-nomi {
+  font-family: var(--display);
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg);
+}
+.sel-li {
+  font-size: 12px;
+  color: var(--mute);
+  line-height: 1.4;
+}
+.sel-li i {
+  font-style: normal;
+  color: var(--fg);
+}
+.sel-pt {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5fd068;
+  margin-right: 5px;
+  vertical-align: 1px;
+}
+.sel-pt.g {
+  background: #5d7078;
+}
+.sel-cs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 9px;
+  font-size: 11.5px;
+  font-family: var(--display);
+  font-weight: 700;
+}
+.sel-cs span {
+  white-space: nowrap;
+}
+.sel-cs .o {
+  color: var(--gold);
+}
+.sel-cs .a {
+  color: #7fe8ff;
+}
+.sel-cs .m {
+  color: #cfe0ff;
+}
+.sel-dp {
+  font-size: 11.5px;
+  color: var(--mute);
+  line-height: 1.35;
+  border-top: 1px solid var(--line);
+  padding-top: 5px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.sel-solid,
+.sel-creux {
+  margin-top: auto;
+  border-radius: 8px;
+  padding: 9px 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+  width: 100%;
+}
+.sel-solid {
+  background: var(--gold);
+  color: #1b1505;
+  border: 0;
+}
+.sel-creux {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+}
+.sel-creux.sel-orb {
+  margin-top: 0;
+  color: var(--gold);
+  border-color: var(--gold);
+  padding: 7px 0;
+  font-size: 13px;
+}
+.sel-sw {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--fg);
+}
+.sel-tog {
+  width: 34px;
+  height: 18px;
+  border-radius: 10px;
+  background: #3a4a52;
+  position: relative;
+  border: 0;
+  padding: 0;
+}
+.sel-tog i {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--mute);
+  transition: left 0.15s;
+}
+.sel-tog.on {
+  background: #3f8f4a;
+}
+.sel-tog.on i {
+  left: 18px;
+  background: #fff;
+}
+.sel-tog:disabled {
+  opacity: 0.45;
+}
+.sel-plus {
+  border-style: dashed;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+.sel-gros {
+  font-family: var(--display);
+  font-size: 40px;
+  color: var(--gold);
+  line-height: 1;
+}
+.sel-code {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: var(--display);
+  letter-spacing: 2px;
+  color: var(--fg);
+  font-size: 13px;
+  width: 100%;
+  background: transparent;
+  outline: none;
+}
+.sel-deux {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+.sel-deux .sel-solid,
+.sel-deux .sel-creux {
+  margin: 0;
+}
+.sel-dev {
+  flex: 1 1 auto;
+  max-width: none;
+  padding: 14px 16px;
+  gap: 9px;
+  border-color: var(--gold);
+}
+.sel-grand {
+  font-size: 19px;
+}
+.sel-t13 {
+  font-size: 13px;
+}
+.sel-nomcrew {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0;
+  padding: 7px 12px;
+}
+.sel-nomcrew input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: var(--fg);
+  font: 700 15px var(--display);
+  outline: none;
+}
+.sel-nomcrew small {
+  color: var(--mute);
+  font-size: 12px;
+  font-family: var(--body);
+  white-space: nowrap;
+}
+.sel-lignes {
+  font-size: 12.5px;
+}
+.sel-bas {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+}
+.sel-bas .sel-creux {
+  flex: 1;
+  margin: 0;
+}
+.sel-bas .sel-solid {
+  flex: 2;
+  margin: 0;
+}
+.sel-msg {
+  margin: 0;
+  min-height: 0;
+  font-size: 12.5px;
+  color: var(--gold);
+  text-align: center;
+}
+.sel-msg:empty {
+  display: none;
+}
+/* (crew céleste) le nom du crew dans « Crew et îles » */
+.cr-nomc input {
+  width: 160px;
+}

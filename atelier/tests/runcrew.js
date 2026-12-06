@@ -1,6 +1,7 @@
-// test du crew (V16.4, docs/CREW-CONTRAT.md) : « chaque île est une île de crew ». Des téléphones simulés sur le faux serveur (tests/fauxnuage.js) :
-// Alice a un code toute seule sans rien faire, son île est publiée (bâtir seule : sa bourse paie, rien dans la caisse, payOut entier) ; Bob rejoint, devient adjoint, bâtit sur l'île d'Alice
-// qui, chez elle (pas en visite), le voit dans sa sauvegarde après rechargement ; Alice bâtit chez elle : la caisse d'abord, puis sa bourse ; membre qui ne bâtit pas, 20 % de payOut, maison de membre, quitter, exclure, hors réseau puis retour.
+// test du crew (V16.4, docs/CREW-CONTRAT.md ; crew céleste : une île commence seule, son chef en fait un crew céleste). Des téléphones simulés sur le faux serveur (tests/fauxnuage.js) :
+// Alice a un code toute seule sans rien faire, son île est publiée (bâtir seule : sa bourse paie, rien dans la caisse, payOut entier) ; elle devient un crew céleste ; Bob rejoint, devient adjoint, bâtit sur l'île d'Alice
+// qui, chez elle (pas en visite), le voit dans sa sauvegarde après rechargement ; Alice bâtit chez elle : la caisse d'abord, puis sa bourse ; membre qui ne bâtit pas, 20 % de payOut, plus de Maison de membre, quitter, exclure, hors réseau puis retour.
+// Le sélecteur d'île, les invités, « Revenir en île seule » : tests/runceleste.js.
 // usage : node tests/runcrew.js   (≈ 2 min)   SHOT=1 : captures dans shots/crew-*.png
 const { chromium } = require('playwright');
 const path = require('path');
@@ -220,7 +221,7 @@ const faux = require('./fauxnuage.js');
     srvI
   );
   ok(
-    'le panneau : Mon île, son code, la phrase « N sur 6 », Copier ; pas de « Créer mon crew »',
+    'le panneau : Mon île, son code (île seule : pour les invités), Copier, « Devenir un crew céleste » ; pas de « Créer mon crew »',
     await G(
       A,
       c => {
@@ -229,8 +230,9 @@ const faux = require('./fauxnuage.js');
         return (
           t.includes('Mon île') &&
           t.includes(c) &&
-          /Donne ce code à tes potes pour qu’ils rejoignent ton île \(1 sur 6\)/.test(t) &&
+          /Ton île est seule : personne ne la rejoint comme membre/.test(t) &&
           t.includes('Copier') &&
+          /Devenir un crew céleste/.test(t) &&
           !/Créer mon crew/.test(t)
         );
       },
@@ -315,7 +317,21 @@ const faux = require('./fauxnuage.js');
   );
   await G(Bp, () => __g().crewRejoindre('abc'));
   ok('code trop court : refus', /Code inconnu/.test(await G(Bp, () => document.getElementById('toast').textContent)));
-  // ---------- Bob rejoint ----------
+  // ---------- (crew céleste) Alice fait de son île un crew céleste ; Bob rejoint ----------
+  await G(A, () => __g().crewDevenir('Crew de Alice'));
+  ok(
+    'Alice devient un crew céleste « Crew de Alice » : la phrase « N sur 6 » du panneau',
+    await att(
+      async () =>
+        await G(A, () => {
+          __g().crewOpen();
+          const t = window.__crewTxt();
+          document.getElementById('crewV').hidden = true;
+          return /Donne ce code à tes potes pour qu’ils rejoignent ton crew \(1 sur 6\)/.test(t);
+        }),
+      4000
+    )
+  );
   await att(async () => (await st(Bp)).mon, 15000);
   await G(Bp, c => __g().crewRejoindre(c), code);
   ok('Bob rejoint par le code : même île (village, évolution), membre', await att(async () => (await st(Bp)).on));
@@ -336,7 +352,7 @@ const faux = require('./fauxnuage.js');
   ok(
     'Alice, chez elle, voit son équipe : 2 membres, le salon devient celui du crew, l’encart dit l’île et la caisse',
     (await att(async () => (await st(A)).nm === 2 && (await st(A)).salon)) &&
-      (await att(async () => /Île de Alice .*Caisse 0\b/i.test(await encart(A)))) &&
+      (await att(async () => /Crew de Alice .*Caisse 0\b/i.test(await encart(A)))) &&
       !(await st(A)).vis,
     [await st(A), await encart(A)]
   );
@@ -389,8 +405,8 @@ const faux = require('./fauxnuage.js');
   );
   ok(
     'l’encart dit l’île et la caisse (chez Bob et chez Alice) : les mêmes chiffres pour tous',
-    (await att(async () => /Île de Alice .*Caisse 1 000/i.test(await encart(Bp)))) &&
-      (await att(async () => /Île de Alice .*Caisse 1 000/i.test(await encart(A)))),
+    (await att(async () => /Crew de Alice .*Caisse 1 000/i.test(await encart(Bp)))) &&
+      (await att(async () => /Crew de Alice .*Caisse 1 000/i.test(await encart(A)))),
     [await encart(Bp), await encart(A)]
   );
   // Bob (adjoint) bâtit avec la caisse sur l'île d'Alice
@@ -570,78 +586,18 @@ const faux = require('./fauxnuage.js');
   // Cléo cotise
   await G(C, () => __g().crewCotiser('tout'));
   ok('Cléo cotise « tout » : sa bourse est vide', (await st(C)).gold === 0);
-  // maison de Cléo
-  // (géants) les bâtiments sont grands : deux places libres pour une maison (libre), à plus de 30 m l'une de l'autre, cherchées au lieu d'être écrites en dur
-  const sp = await G(C, () => {
-    const g = __g(),
-      L = [];
-    for (let z = 0; z < 100; z += 6)
-      for (let x = -120; x <= 120; x += 6)
-        if (!g.vilWhy('maison', x, z, true) && L.every(q => Math.hypot(q[0] - x, q[1] - z) > 30)) L.push([x, z]);
-    return L.slice(0, 2);
-  });
-  const mp = await G(
-    C,
-    sp => {
-      const g = __g();
-      g.save.gold = 500;
-      g.LB.x = sp[0][0] - 16; // viser 16 m devant : la place libre
-      g.LB.z = sp[0][1];
-      g.LB.yaw = -Math.PI / 2;
-      g.LB.pitch = 0;
-      g.crewMaisonPoser();
-      return g.save.vil.some(B => B.o) ? 1 : -1;
-    },
-    sp
-  );
-  ok('Cléo pose sa maison', mp >= 0, mp);
-  ok(
-    'la maison de Cléo est chez Alice (chez elle), à son nom ; jamais dans la sauvegarde d’Alice',
-    (await att(async () => (await st(A)).mais.some(m => m[1] === 'Cleo'), 9000)) &&
-      (await G(A, () => (__g().persist(), true))) &&
-      (await st(A)).lsMaisonsM === 0 &&
-      !(await st(A)).vis,
-    [await st(A)]
-  );
-  await G(
-    C,
-    sp => {
-      __g().LB.x = sp[1][0] - 16;
-      __g().LB.z = sp[1][1];
-      __g().crewMaisonPoser();
-    },
-    sp
-  );
-  ok('(déplacer) toujours une seule maison de Cléo', (await st(C)).mais.filter(m => m[0]).length === 1, await st(C));
-  await G(A, () => {
-    const g = __g(),
-      B = g.save.vil.find(B => B.o);
-    g.crewMaisonOpen(B);
-  });
-  const pm = await G(A, () => ({
-    t: document.getElementById('upT').textContent,
-    b: document.getElementById('upB').textContent
-  }));
-  ok(
-    'chez Alice la maison de Cléo ouvre « Maison de Cleo », sans rien à changer',
-    /Maison de Cleo/.test(pm.t) && !/Améliorer/.test(pm.b),
-    pm
-  );
-  await shot(A, 'maison');
-  await G(A, () => (document.getElementById('upV').hidden = true));
+  // (crew céleste) plus de Maison de membre : le panneau ne la propose plus, aucune n'est posée ; chacun a son étage au palais du crew
   {
-    const r = await G(A, () => {
+    const r = await G(C, () => {
       const g = __g();
-      return {
-        n: g.save.vil.filter(B => B.o).length,
-        bl: !!g.save.vil.find(B => B.t === 'maison' && !B.o),
-        hasB: g.save.vil.filter(B => B.t === 'maison').length
-      };
+      g.crewOpen();
+      const t = window.__crewTxt();
+      document.getElementById('crewV').hidden = true;
+      return { t, o: g.save.vil.filter(B => B.o).length, et: g.palaisEtages().map(e => e.nom) };
     });
-    // (ressources) une île neuve n'a plus de Maison d'office (elle se bâtit à l'Atelier) : seule celle de Cléo est là
     ok(
-      'Alice garde la maison de Cléo (une île neuve n’a plus de Maison d’office)',
-      r.n === 1 && r.hasB === 1 + (r.bl ? 1 : 0),
+      'plus de « Ma maison » dans le panneau de Cléo, aucune Maison de membre posée ; le palais a un étage par membre (3)',
+      !/Ma maison/.test(r.t) && r.o === 0 && r.et.length === 3 && r.et[2] === 'Alice',
       r
     );
   }
@@ -749,8 +705,8 @@ const faux = require('./fauxnuage.js');
     await st(C)
   );
   ok(
-    'sa maison disparaît de l’île d’Alice, elle n’est plus membre',
-    await att(async () => (await st(A)).nm === 2 && !(await st(A)).mais.some(m => m[0]), 9000),
+    'elle n’est plus membre : son étage disparaît du palais d’Alice',
+    await att(async () => (await st(A)).nm === 2 && (await G(A, () => __g().palaisEtages().length)) === 2, 9000),
     await st(A)
   );
   // le chef ne quitte pas sa propre île
