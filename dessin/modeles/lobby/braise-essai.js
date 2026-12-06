@@ -15,7 +15,7 @@
   const { PAL } = K,
     PI = Math.PI,
     GR = 0xa3abb3,
-    GR_D = 0x7a828a,
+    GR_D = 0x5f676f,
     GR_L = 0xc2c8ce,
     ROUGE = 0xc4505a,
     ROUGE_D = 0x9c3a42,
@@ -26,7 +26,7 @@
     PEAU = 0xe6c59b,
     BLANC = 0xfbfbf8,
     TRAIT = 0x141414;
-  const metal = { c: GR_D, c2: GR_L, ch: "m", jit: 0 };
+  const metal = { c: GR_D, c2: GR_L, ch: "m", jit: 0, ao: 0.3 };
   const rond = { ...metal, flat: false };
   const dore = { c: OR_D, c2: OR, ch: "s", flat: false, jit: 0 };
   // plaque : polygone [[x, y], …] dans le plan de face, épaisseur ep vers l'avant (−Z) à partir de o.p
@@ -679,9 +679,12 @@
   MODELS["hero.braise.essai"].heros = true;
   MODELS["hero.braise.essai"].el0 = "feu";
   MODELS["hero.braise.essai"].az = 205;
+  // (06/12 : de dos, il paraissait plat, tout dans une seule teinte d'ombre) : le seuil plus bas éclaire aussi les flancs tournés
+  // de côté, les creux entre les pièces s'assombrissent davantage ; avec l'ombre douce au bas de chaque pièce (ao), le relief revient
   MODELS["hero.braise.essai"].cel = {
-    ombre: [0.74, 0.76, 0.86],
-    creux: 0.15,
+    seuil: -0.45,
+    ombre: [0.66, 0.68, 0.8],
+    creux: 0.7,
     contour: 1.5,
   };
   MODELS["hero.braise.essai"].dessins = [

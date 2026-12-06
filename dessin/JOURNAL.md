@@ -4,7 +4,7 @@ Une entrée par livraison, la plus récente en haut. Écrite par le Claude du de
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
 ## 2026-12-06 — « Braise essai » allégé pour le jeu
-- **Pour le dessinateur** : Braise essai passe de 12 172 à 3 576 triangles (les héros du jeu : 2 000 à 3 100), à son aspect presque identique : moins de faces sur les pièces rondes (le lissage garde l'arrondi), des liserés plus simples, des bords de plaques moins découpés. Le col doré est aussi recollé à l'armure dans le dos (il en était décollé).
+- **Pour le dessinateur** : Braise essai passe de 12 172 à 3 576 triangles (les héros du jeu : 2 000 à 3 100), à son aspect presque identique : moins de faces sur les pièces rondes (le lissage garde l'arrondi), des liserés plus simples, des bords de plaques moins découpés. Le col doré est aussi recollé à l'armure dans le dos (il en était décollé). De dos, il paraissait plat (une seule teinte d'ombre) : sans triangle de plus, le rendu éclaire aussi les flancs de côté (`cel.seuil` −0,45), assombrit les creux (`creux` 0,7) et chaque pièce a un dégradé plus marqué, foncé en bas et clair en haut.
 - Demandé par le dessinateur : « il faut qu'il rentre dans le jeu absolument ». **Pour Frédéric** : il souhaite que Braise essai (`hero.braise.essai`) entre dans le jeu ; 3 576 triangles (body 2 576, bras 2 × 500), recette de héros (`jambes`, `mainD`, `labelY`, `pas`). Pas de `ctx.arme` propre (bras le long du corps) ni de palette d'élément : à adapter à l'entrée.
 - Fichier : `modeles/lobby/braise-essai.js` (même clé).
 
