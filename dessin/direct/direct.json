@@ -1,25 +1,15 @@
 {
  "v": 1,
  "etat": "encours",
- "n": 23,
+ "n": 24,
  "cle": "studio.rabbit-head",
  "page": "index.html",
  "nom": "Lapin roi (maquette)",
  "qui": "Claude du dessinateur",
- "phrase": "La tête, d'après ton dessin de face : joues, yeux, oreilles, moustaches, nœud papillon",
- "heure": "2026-12-07T18:54:34Z",
+ "phrase": "Le roi : cape, col, couronne et sceptre (maquette finie)",
+ "heure": "2026-12-07T18:55:00Z",
  "source": "dessin/modeles/lobby/studio-rabbit-head.js",
  "etapes": [
-  {
-   "n": 19,
-   "fichier": "etapes/19.js",
-   "heure": "2026-12-07T10:44:58Z",
-   "phrase": "Étape Animation du Studio : les quatre ailes et le moyeu du Moulin tournent autour du moyeu, un tour en 8 secondes.",
-   "cle": "studio.moulin-a-vent",
-   "page": "index.html",
-   "nom": "Moulin à vent",
-   "source": "dessin/modeles/lobby/studio-moulin-a-vent.js"
-  },
   {
    "n": 20,
    "fichier": "etapes/20.js",
@@ -55,6 +45,16 @@
    "fichier": "etapes/23.js",
    "heure": "2026-12-07T18:54:34Z",
    "phrase": "La tête, d'après ton dessin de face : joues, yeux, oreilles, moustaches, nœud papillon",
+   "cle": "studio.rabbit-head",
+   "page": "index.html",
+   "nom": "Lapin roi (maquette)",
+   "source": "dessin/modeles/lobby/studio-rabbit-head.js"
+  },
+  {
+   "n": 24,
+   "fichier": "etapes/24.js",
+   "heure": "2026-12-07T18:55:00Z",
+   "phrase": "Le roi : cape, col, couronne et sceptre (maquette finie)",
    "cle": "studio.rabbit-head",
    "page": "index.html",
    "nom": "Lapin roi (maquette)",
