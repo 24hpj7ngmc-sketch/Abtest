@@ -116,7 +116,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       'bâtiments',
       JSON.stringify(
         await A.evaluate(() =>
-          __g().save.vil.map(B => [B.t, Math.round(B.x), Math.round(B.z), Math.round(__g().rOf(B))])
+          __g()
+            .save.vil.map(B => [B.t, Math.round(B.x), Math.round(B.z), Math.round(__g().rOf(B))])
+            .concat([['citadelle', Math.round(__g().getCIT().x), Math.round(__g().getCIT().z), __g().getCITE()]])
         )
       )
     ); // VIL=1 : la place des bâtiments (pour choisir les vues)

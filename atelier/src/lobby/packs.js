@@ -1361,6 +1361,9 @@ float pkMoellon(vec2 p, out float id){ vec2 i = floor(p), f = fract(p); float d1
   float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = (mx - mn) / max(mx, 0.001);
   float loin = 1.0 - smoothstep(70.0, 170.0, vPkD), pres = 1.0 - smoothstep(30.0, 90.0, vPkD);
   float clair = smoothstep(0.5, 0.62, mn) * (1.0 - smoothstep(0.16, 0.26, sat));
+  // (V19.15) les rochers (gris lavande froid : la Mine, les rochers sous les maisons) gardent leur couleur d'origine
+  float rb = c.r / max(c.b, 0.001), gb = c.g / max(c.b, 0.001);
+  clair *= 1.0 - step(0.8, rb) * step(rb, 0.91) * step(0.77, gb) * step(gb, 0.88) * step(c.g, c.r);
   float ard = step(c.r * 1.2, c.b) * step(c.r, c.g) * step(mx, 0.8);
   float h = an.x > an.z ? vPkP.z : vPkP.x;
   vec2 uv = an.y > 0.6 ? vPkP.xz : vec2(h, vPkP.y);
@@ -1455,7 +1458,7 @@ float pkMoellon(vec2 p, out float id){ vec2 i = floor(p), f = fract(p); float d1
   float or17 = (1.0 - smoothstep(0.0, 0.05, v17)) * 0.75 + (1.0 - smoothstep(0.0, 0.26, v17)) * 0.2;
   or17 *= (0.55 + 0.45 * sin(uv.x * 0.7 + uv.y * 0.45 + w17 * 0.6 - pkT * 0.6)) * (0.85 + 0.15 * sin(pkT * 1.3));
   // le sol et le socle (tout ce qui regarde vers le haut, et le pied des murs sous 1,7 m) : des moellons bleutés ; l'or court dans une partie des joints
-  float bas17 = max(step(0.6, normalize(vPkN).y), 1.0 - smoothstep(1.62, 1.7, y)), id17 = 0.0, jm17 = pkMoellon(uv * 1.05, id17);
+  float bas17 = max(step(0.6, normalize(vPkN).y), 1.0 - smoothstep(1.62, 1.7, y)), id17 = 0.0, jm17 = pkMoellon(uv * mix(1.05, 1.8, sol), id17); // (V19.15) au sol, des moellons plus petits
   float km17 = 0.98 + (id17 - 0.5) * 0.3 + (veine - 0.5) * 0.14 - jm17 * pres * 0.4;
   float om17 = smoothstep(0.55, 1.0, jm17) * smoothstep(0.45, 0.7, pkB(uv * 0.3 + 2.0)) * (0.6 + 0.4 * sin(uv.x * 0.7 + uv.y * 0.45 - pkT * 0.6)) * (0.85 + 0.15 * sin(pkT * 1.3));
   k = mix(k, km17, bas17);
