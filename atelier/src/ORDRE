@@ -75,10 +75,12 @@ lobby/gains.js
 lobby/mini-jeu.js
 lobby/boucle.js
 lobby/multi.js
+lobby/essais.js
 lobby/crew.js
 lobby/absence.js
 lobby/selecteur.js
 lobby/deco.js
+lobby/raz.js
 lobby/toit-multi.js
 lobby/ile.js
 lobby/paysage.js

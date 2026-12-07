@@ -11,6 +11,7 @@ function ldevDraw() {
     all = LOOT.every(L => save.loot[L[0]] > 0) && HEROS.every(e => save.loot['etoile_' + e]);
   $('lDevP').innerHTML =
     B('x', 'Fermer ✕') +
+    essaiDevHtml() + // (îles d'essai) la ligne « Îles d'essai » et le champ du mot secret (lobby/essais.js)
     B('fly', 'Vol libre : ' + (dev.fly ? 'oui' : 'non'), dev.fly) +
     B('fast', 'Vitesse ×3 : ' + (ldev.fast ? 'oui' : 'non'), ldev.fast) +
     B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
@@ -34,6 +35,7 @@ function ldevDraw() {
     B('wmax', "Maxer l'arme en main") +
     B('hmax', 'Maxer ' + EL[tHero].hero) +
     B('zero', 'Arbres à zéro') +
+    (razPeut() ? B('raz', 'Remettre mon île à zéro') : '') + // (îles d'essai, partie C) sa vraie île, chez lui, chef : lobby/raz.js
     B('demo', "Village d'exemple") +
     B('demoniv', "Village d'exemple au niveau de l'île") +
     B('inv5', '5 décors dans l’inventaire') +
@@ -49,6 +51,7 @@ function ldevDraw() {
         (b.onclick = () => {
           const a = b.dataset.a;
           if (VISIT.on && LDEV_ILE.includes(a)) return; // (V18.6) pas sur l'île d'un autre
+          if (a === 'raz') return razOuvrir(); // (îles d'essai) la double confirmation, lobby/raz.js
           if (a === 'x') {
             $('lDevP').hidden = true;
             return;
@@ -199,4 +202,5 @@ function ldevDraw() {
           if (save.dev) ldevDraw();
         })
     );
+  essaiDevLier();
 }

@@ -185,7 +185,9 @@ function lobbyEnter(from) {
   lobSync();
   // V14.1 : une sauvegarde neuve choisit son premier héros avant tout (le Guide attend que le panneau soit refermé)
   // (crew céleste) à l'ouverture de l'appli, le sélecteur d'île vient d'abord (lobby/selecteur.js) ; le premier héros attend qu'on ait choisi son île
-  const sel = !LB.seen && from !== 'game' && typeof selDemarrage === 'function' && selDemarrage();
+  // (îles d'essai) on arrive après un changement de sauvegarde (ESSAI.aller) : ce qu'il y avait à faire, et pas de sélecteur (on vient de choisir) ; lobby/essais.js
+  const ess = !LB.seen && from !== 'game' && essaiArrivee();
+  const sel = !ess && !LB.seen && from !== 'game' && typeof selDemarrage === 'function' && selDemarrage();
   if (!sel) {
     if (premNeeded()) premOpen();
     else if (window.__autoPanel) portailOpen('ile');

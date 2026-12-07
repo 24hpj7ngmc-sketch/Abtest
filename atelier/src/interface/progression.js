@@ -264,6 +264,8 @@ try {
       invites: ilesLu(r.invites),
       selVu: nbLu(r.selVu),
       rendus: nbLu(r.rendus),
+      // (îles d'essai, partie C) razVu : les remises à zéro déjà vues de ses îles de crew { code : heure de la marque iles/<code>/raz } (lobby/raz.js)
+      razVu: nbLu(r.razVu),
       // place : la place des portails { x, z, r } (centre et sens, comme un bâtiment), lue prudemment par lobby/portails.js (placeLue) ; absente dans une vieille sauvegarde : elle est posée à l'ancienne place
       place: r.place && typeof r.place === 'object' && !Array.isArray(r.place) ? r.place : undefined,
       // (pastilles, V17.0) pv : ce que le joueur a déjà vu (améliorable, nouveautés), lu prudemment par lobby/pastilles.js (pastLire) ;
@@ -308,6 +310,7 @@ for (const e of HEROS) if (!save.hl[e]) save.hl[e] = {};
 if (!save.sh || typeof save.sh !== 'object') save.sh = {};
 for (const e of HEROS) if (!Number.isFinite(save.sh[e])) save.sh[e] = save.shards;
 const persist = () => {
+  if (window.__bascule) return; // (îles d'essai) un changement d'île est en route (interface/bascule.js) : la sauvegarde ne s'écrit plus
   try {
     const V = window.__visit;
     // les Maisons des membres du crew (B.o) ne vont jamais dans la sauvegarde : elles viennent du nuage
