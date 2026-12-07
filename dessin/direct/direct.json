@@ -1,29 +1,15 @@
 {
  "v": 1,
  "etat": "encours",
- "n": 16,
- "cle": "studio.moulin-a-vent",
+ "n": 17,
+ "cle": "studio.fontaine-des-voeux",
  "page": "index.html",
- "nom": "Moulin à vent",
+ "nom": "Fontaine des vœux",
  "qui": "Claude du Studio",
- "phrase": "Un exemple pour la colonne Animation : le moulin à vent, fait avec l'éditeur du Studio",
- "heure": "2026-12-07T08:33:38Z",
- "source": "dessin/modeles/lobby/studio-moulin-a-vent.js",
+ "phrase": "Un exemple pour la colonne Au jeu : la fontaine des vœux",
+ "heure": "2026-12-07T08:34:08Z",
+ "source": "dessin/modeles/lobby/studio-fontaine-des-voeux.js",
  "etapes": [
-  {
-   "n": 12,
-   "fichier": "etapes/12.js",
-   "heure": "2026-12-07T08:23:57Z",
-   "phrase": "Tour de guet (refaite proprement) : le socle de pierre et le fût de marbre",
-   "cle": "studio.tour-de-guet",
-   "page": "index.html",
-   "nom": "Tour de guet",
-   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
-   "ctx": {
-    "lvl": 6,
-    "el": "eau"
-   }
-  },
   {
    "n": 13,
    "fichier": "etapes/13.js",
@@ -78,9 +64,22 @@
    "ctx": {
     "el": "vent"
    }
+  },
+  {
+   "n": 17,
+   "fichier": "etapes/17.js",
+   "heure": "2026-12-07T08:34:08Z",
+   "phrase": "Un exemple pour la colonne Au jeu : la fontaine des vœux",
+   "cle": "studio.fontaine-des-voeux",
+   "page": "index.html",
+   "nom": "Fontaine des vœux",
+   "source": "dessin/modeles/lobby/studio-fontaine-des-voeux.js",
+   "ctx": {
+    "el": "eau"
+   }
   }
  ],
  "ctx": {
-  "el": "vent"
+  "el": "eau"
  }
 }
