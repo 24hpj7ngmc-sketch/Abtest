@@ -57,6 +57,14 @@ function studioOuvert() {
   return document.body.classList.contains('studio');
 }
 // ---------------------------------------------------------------- les données
+// les créations d'exemple (demandées le 07/12 : « tout est vide ») : une par colonne sans modèle publié ; les exemples des colonnes Modèle,
+// Animation et Au jeu sont de vrais modèles publiés (dessin/modeles/lobby/studio-*.js, 12-studio2-modele.js). Supprimées, elles ne reviennent pas.
+const EXEMPLES_STUDIO = [{"id": "SEXCMD", "nom": "Lanterne céleste", "etape": 0, "qui": "toi", "sert": "Une lanterne qui flotte au-dessus des chemins : elle éclaire la nuit et montre la route du hall.", "taille": 2, "element": "elec", "budget": 800, "jeu": "lobby", "exemple": true, "notes": {"commande": "La fiche est complète : elle peut passer au Concept."}}, {"id": "SEXCON", "nom": "Pont de corde", "etape": 1, "qui": "pote", "sert": "Relie l’île à l’îlot du marchand. Il se balance un peu quand on marche dessus.", "taille": 8, "element": "bois", "budget": 1500, "jeu": "lobby", "exemple": true, "notes": {"concept": "Croquis de face fait sur papier. Il manque le profil et le détail des nœuds."}}, {"notes": {"maquette": "Les volumes en gris : deux piliers, un linteau, deux marches. Un joueur de 1,80 m passe dessous."}, "id": "SEXMAQ", "nom": "Portail des nuages", "etape": 2, "qui": "toi", "budget": 2500, "taille": 5, "sert": "L’entrée de l’île : on passe dessous pour arriver sur la place.", "jeu": "lobby", "element": "vent", "exemple": true, "modele": {"v": 1, "pieces": [{"id": "p1", "nom": "Pilier", "f": "cube", "p": [1.6, 2, 0], "r": [0, 0, 0], "s": [0.8, 4, 0.8], "c": "#8b93a1", "mat": "pierre", "niv": 1, "sym": 1}, {"id": "p2", "nom": "Linteau", "f": "cube", "p": [0, 4.3, 0], "r": [0, 0, 0], "s": [4.6, 0.6, 1], "c": "#a3a9b5", "mat": "pierre", "niv": 1}, {"id": "p3", "nom": "Marche basse", "f": "cube", "p": [0, 0.12, 1], "r": [0, 0, 0], "s": [3, 0.24, 1], "c": "#70778a", "mat": "pierre", "niv": 1}, {"id": "p4", "nom": "Marche haute", "f": "cube", "p": [0, 0.36, 0.5], "r": [0, 0, 0], "s": [2.6, 0.24, 1], "c": "#70778a", "mat": "pierre", "niv": 1}], "groupes": []}}];
+function semerExemplesStudio(d) {
+  const o = d.oublies || [];
+  if (o.includes('*')) return;
+  for (const e of EXEMPLES_STUDIO) if (!o.includes(e.id) && !d.cartes.some(c => c.id === e.id)) d.cartes.push(carteSaineStudio(Object.assign(JSON.parse(JSON.stringify(e)), { cree: 1796630400000, modif: 1796630400000 })));
+}
 function lireStudio() {
   if (STU.data) return STU.data;
   let d = null;
@@ -67,6 +75,7 @@ function lireStudio() {
   d.cartes = d.cartes.filter(c => c && typeof c === 'object' && c.id).map(carteSaineStudio);
   // les créations publiées (un modèle de la page avec sa ligne « .studio », 12-studio2-modele.js) que ce téléphone n'a pas
   importerModelesStudio(d);
+  semerExemplesStudio(d);
   return (STU.data = d);
 }
 function ecrireStudio() {
@@ -119,6 +128,8 @@ function nouvelleCarteStudio(nom, etape) {
 function slugStudio(nom) {
   return (
     String(nom || '')
+      .replace(/œ/gi, 'oe')
+      .replace(/æ/gi, 'ae')
       .normalize('NFD')
       .replace(/[̀-ͯ]/g, '')
       .toLowerCase()
@@ -272,10 +283,12 @@ function pastilleStudio(qui) {
 function vignetteStudio(c) {
   const v = cree('div', 'stvg'),
     el = ELEMENTS_STUDIO.find(e => e[0] === c.element) || ELEMENTS_STUDIO[0];
-  if (c.refs.length && c.refs[0].vig) {
+  // (sa première image de référence, sinon la photo de son modèle, sinon la vignette de son modèle publié)
+  const src = (c.refs.length && c.refs[0].vig) || c.vig || (c.publie && typeof vignetteDe === 'function' && vignetteDe(PAGE + '|' + c.publie)) || '';
+  if (src) {
     const im = cree('img');
     im.alt = '';
-    im.src = c.refs[0].vig;
+    im.src = src;
     v.appendChild(im);
   } else {
     v.style.background = 'linear-gradient(135deg,' + el[2] + '55,' + el[2] + '18)';
@@ -763,7 +776,7 @@ function supprimerCarteStudio(c) {
   const d = lireStudio();
   d.cartes = d.cartes.filter(x => x.id !== c.id);
   // une création publiée (12-studio2-modele.js) ne revient pas au prochain chargement
-  if (c.publie) d.oublies = (d.oublies || []).filter(o => o !== c.id).concat(c.id);
+  if (c.publie || c.exemple) d.oublies = (d.oublies || []).filter(o => o !== c.id).concat(c.id);
   ecrireStudio();
   STU.histo.delete(c.id);
   for (const r of c.refs) baseStudio('readwrite', s => s.delete(r.id)).catch(() => {});

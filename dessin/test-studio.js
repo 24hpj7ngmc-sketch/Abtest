@@ -402,9 +402,9 @@ module.exports = async function testStudio(chromium, args, note) {
       S.STU.data = null;
       const c = S.carte('SPUBL1');
       delete MODELS['studio.publiee'];
-      return c ? c.modele.pieces.length + ':' + c.publie : '';
+      return c ? c.modele.pieces.length + ':' + c.publie + (S.carte('SEXCMD') && S.carte('SEXMAQ').modele.pieces.length === 4 && S.carte('STMOUL').etape === 4 ? '' : ':exemples absents') : '';
     }, bilan.code);
-    verifie('une création publiée (ligne .studio) devient une carte de ce téléphone', importe === '5:studio.publiee', importe);
+    verifie('une création publiée (ligne .studio) devient une carte de ce téléphone, et les exemples sont là', importe === '5:studio.publiee', importe);
     await tape('#stetape .stret', 300);
     for (let i = 0; i < 2; i++) {
       if (!(await ev(() => document.querySelector('#studio .stcol[data-e=modele] .stcarte').classList.contains('on')))) await tape('#studio .stcol[data-e=modele] .stcarte', 300);

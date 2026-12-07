@@ -1170,6 +1170,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #studio .stsuite .ico{width:16px;height:16px}
 #studio .stfx{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
 #studio .stfdefile{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px;padding:10px calc(12px + env(safe-area-inset-right)) 12px calc(12px + env(safe-area-inset-left))}
+#studio .stfdefile>*{flex:none}
 #studio .stfbas{flex:none;display:flex;gap:8px;padding:8px calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));border-top:1px solid var(--a-bd)}
 #studio .stfbas .stgros{flex:1 1 auto;min-width:0}
 #studio .stfbas .stgros span{min-width:0;overflow:hidden;text-overflow:ellipsis}
