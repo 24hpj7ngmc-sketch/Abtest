@@ -1,13 +1,13 @@
 {
  "v": 1,
- "etat": "encours",
+ "etat": "fini",
  "n": 3,
  "cle": "essai.phare",
  "page": "index.html",
  "nom": "Phare d’essai",
  "qui": "Claude de Grand Dieu tout-puissant",
- "phrase": "Le toit rouge et la girouette",
- "heure": "2026-12-07T07:28:12Z",
+ "phrase": "Essai du Direct terminé",
+ "heure": "2026-12-07T07:29:02Z",
  "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare3.js",
  "etapes": [
   {
