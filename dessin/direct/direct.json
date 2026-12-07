@@ -1,29 +1,15 @@
 {
  "v": 1,
- "etat": "fini",
- "n": 15,
- "cle": "studio.tour-de-guet",
+ "etat": "encours",
+ "n": 16,
+ "cle": "studio.moulin-a-vent",
  "page": "index.html",
- "nom": "Tour de guet",
+ "nom": "Moulin à vent",
  "qui": "Claude du Studio",
- "phrase": "La Tour de guet est publiée : la première création faite avec l'éditeur du Studio",
- "heure": "2026-12-07T08:27:29Z",
- "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
+ "phrase": "Un exemple pour la colonne Animation : le moulin à vent, fait avec l'éditeur du Studio",
+ "heure": "2026-12-07T08:33:38Z",
+ "source": "dessin/modeles/lobby/studio-moulin-a-vent.js",
  "etapes": [
-  {
-   "n": 11,
-   "fichier": "etapes/11.js",
-   "heure": "2026-12-07T08:16:17Z",
-   "phrase": "Le toit à la couleur de l'élément, la pomme d'or (niveau 3) et la couronne (niveau 4)",
-   "cle": "studio.tour-de-guet",
-   "page": "index.html",
-   "nom": "Tour de guet",
-   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
-   "ctx": {
-    "lvl": 6,
-    "el": "eau"
-   }
-  },
   {
    "n": 12,
    "fichier": "etapes/12.js",
@@ -79,10 +65,22 @@
     "lvl": 6,
     "el": "eau"
    }
+  },
+  {
+   "n": 16,
+   "fichier": "etapes/16.js",
+   "heure": "2026-12-07T08:33:38Z",
+   "phrase": "Un exemple pour la colonne Animation : le moulin à vent, fait avec l'éditeur du Studio",
+   "cle": "studio.moulin-a-vent",
+   "page": "index.html",
+   "nom": "Moulin à vent",
+   "source": "dessin/modeles/lobby/studio-moulin-a-vent.js",
+   "ctx": {
+    "el": "vent"
+   }
   }
  ],
  "ctx": {
-  "lvl": 6,
-  "el": "eau"
+  "el": "vent"
  }
 }
