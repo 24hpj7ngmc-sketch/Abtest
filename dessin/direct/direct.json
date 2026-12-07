@@ -1,25 +1,15 @@
 {
  "v": 1,
  "etat": "encours",
- "n": 5,
+ "n": 6,
  "cle": "essai.fontaine",
  "page": "index.html",
  "nom": "Fontaine céleste d’essai",
  "qui": "Claude de Grand Dieu tout-puissant",
- "phrase": "J'ajoute l'eau du bassin et la colonne cannelée",
- "heure": "2026-12-07T07:46:51Z",
- "source": "../direct-essai/fontaine2.js",
+ "phrase": "La vasque du haut, les filets d'eau et le petit dôme doré",
+ "heure": "2026-12-07T07:59:58Z",
+ "source": "../direct-essai/fontaine3.js",
  "etapes": [
-  {
-   "n": 1,
-   "fichier": "etapes/1.js",
-   "heure": "2026-12-07T07:27:08Z",
-   "phrase": "Je pose le rocher et la tour rayée",
-   "cle": "essai.phare",
-   "page": "index.html",
-   "nom": "Phare d’essai",
-   "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare1.js"
-  },
   {
    "n": 2,
    "fichier": "etapes/2.js",
@@ -59,6 +49,16 @@
    "page": "index.html",
    "nom": "Fontaine céleste d’essai",
    "source": "../direct-essai/fontaine2.js"
+  },
+  {
+   "n": 6,
+   "fichier": "etapes/6.js",
+   "heure": "2026-12-07T07:59:58Z",
+   "phrase": "La vasque du haut, les filets d'eau et le petit dôme doré",
+   "cle": "essai.fontaine",
+   "page": "index.html",
+   "nom": "Fontaine céleste d’essai",
+   "source": "../direct-essai/fontaine3.js"
   }
  ]
 }
