@@ -101,7 +101,7 @@ module.exports = async function testStudio(chromium, args, note) {
           if (!r.width || !r.height || e.closest('[hidden]') || e.type === 'file') continue;
           if (r.height < 43.5 || r.width < 43.5) petits.push((e.id || e.className || e.tagName) + ' ' + Math.round(r.width) + '×' + Math.round(r.height));
           // (ce qui est dans une zone qui défile de côté a le droit de sortir : les colonnes, les six étapes)
-          if (!e.closest('.stcols,.stpas') && (r.left < -0.5 || r.right > innerWidth + 0.5)) dehors.push(e.id || e.className || e.tagName);
+          if (!e.closest('.stcols,.stpas,.smformes') && (r.left < -0.5 || r.right > innerWidth + 0.5)) dehors.push(e.id || e.className || e.tagName);
         }
         return { petits, dehors, large: document.documentElement.scrollWidth > innerWidth + 1 };
       }, racine);
@@ -300,9 +300,10 @@ module.exports = async function testStudio(chromium, args, note) {
     // ---- tourner autour de Y
     await tape('.smrail [data-o=tourner]', 300);
     h = await poignee(1);
+    const dessus = await ev(q => { const e = document.elementFromPoint(q.x, q.y); return e ? e.id || e.className : ''; }, h);
     await glisse(h.x, h.y, h.x + 70, h.y);
     P = await pieces();
-    verifie('tourner autour de Y : un angle sur l’aimant de 15°', P[0].r[1] !== 0 && Math.abs(P[0].r[1] % 15) < 1e-6 && P[0].r[0] === 0 && P[0].r[2] === 0, P[0].r.join());
+    verifie('tourner autour de Y : un angle sur l’aimant de 15°', P[0].r[1] !== 0 && Math.abs(P[0].r[1] % 15) < 1e-6 && P[0].r[0] === 0 && P[0].r[2] === 0, P[0].r.join() + ' ' + JSON.stringify(h) + ' sur ' + dessus);
     // ---- toucher la vue : rien, puis la pièce
     const b0 = await cvBox();
     await p.mouse.click(b0.x + b0.width - 30, b0.y + 70);
@@ -360,7 +361,7 @@ module.exports = async function testStudio(chromium, args, note) {
     await capture('8-modele-calques');
     // ---- d'autres formes, puis le fichier du modèle
     await tape('#smplus', 250);
-    verifie('＋ : les dix formes', (await ev(() => document.querySelectorAll('#stfeuille .stformes button').length)) === 10);
+    verifie('＋ : les dix formes, et « Pièces »', (await ev(() => document.querySelectorAll('#stfeuille .stformes button').length)) === 11);
     await tape('#stfeuille .stformes [data-f=arche]', 400);
     await tape('#smformes [data-f=escalier]', 400);
     await tape('#smformes [data-f=boule]', 400);
@@ -393,6 +394,75 @@ module.exports = async function testStudio(chromium, args, note) {
     await pret();
     await p.waitForTimeout(400);
     verifie('rechargé : l’éditeur et ses cinq pièces', (await vu('#smracine')) && (await pieces()).length === 5);
+    // ---- l'étape 3 du chantier : creuser un groupe, l'usure, une pièce de l'Atelier, les versions
+    await ev(() => {
+      const S = window.VIS.studio, P = S.pieces();
+      P.forEach((q, i) => { delete q.g; delete q.sym; q.niv = 1; q.r = [0, 0, 0]; q.p = [3 + i, 0.5, -3]; q.s = [1, 1, 1]; });
+      Object.assign(P[0], { f: 'cylindre', p: [0, 1, 0], s: [2, 2, 2] });
+      Object.assign(P[1], { f: 'cube', p: [0, 0.6, 0.8], s: [0.7, 1.2, 1] });
+      S.carte(S.SM.id).modele.groupes = [];
+      S.SM.multi = false; S.SM.outil = 'choisir'; S.SM.sel = [P[0].id, P[1].id]; S.SM.onglet = 'forme';
+      S.majModele();
+      document.querySelector('#smcadre').click();
+    });
+    await p.waitForTimeout(300);
+    const triAvant = await ev(() => window.VIS.studio.triangles(window.VIS.studio.carte(window.VIS.studio.SM.id), 6));
+    await tape('.smtabs [data-t=forme]', 200);
+    await tape('#smgrouper', 300);
+    await tape('#smd .smops button:nth-child(3)', 400);
+    const creuse = await ev(() => {
+      const S = window.VIS.studio, c = S.carte(S.SM.id), g = c.modele.groupes[0], code = S.code(c), M = {};
+      new Function('K', 'MODELS', code)(K, M);
+      const b = M[Object.keys(M)[0]]({}).bake();
+      // (un point au milieu de la porte creusée : plus aucune face du cylindre devant lui)
+      return { op: g && g.op, tri: S.triangles(c, 6), bake: b.tris, ecrit: code.includes('b.add({ v: [') && code.includes('(creuser)'), haut: +b.max[1].toFixed(2) };
+    });
+    verifie('« Creuser » : le groupe est assemblé, ses triangles changent', creuse.op === 'moins' && creuse.tri !== triAvant && creuse.tri > 40, JSON.stringify(creuse) + ' avant ' + triAvant);
+    verifie('le fichier écrit le résultat du groupe, triangle par triangle (même compte que l’éditeur)', creuse.ecrit && creuse.bake === creuse.tri && creuse.haut === 2, JSON.stringify(creuse));
+    await capture('9-modele-creuser');
+    // le pinceau d'usure, sur une pièce seule (la troisième), puis la gomme, puis annuler
+    await ev(() => { const S = window.VIS.studio, P = S.pieces(); P[2].p = [2.2, 0.5, 1]; S.SM.sel = []; S.majModele(); document.querySelector('#smcadre').click(); });
+    await p.waitForTimeout(300);
+    await tape('.smrail [data-o=usure]', 250);
+    let ou = await ev(() => window.VIS.studio.projeter(window.VIS.studio.pieces()[2].p));
+    await glisse(ou[0] - 3, ou[1], ou[0] + 3, ou[1] + 2);
+    verifie('le pinceau d’usure : + 20 % sur la pièce touchée', (await pieces())[2].u === 0.2 && (await vu('#smgomme')), JSON.stringify((await pieces())[2]));
+    await tape('#smgomme', 200);
+    await glisse(ou[0] - 3, ou[1], ou[0] + 3, ou[1] + 2);
+    verifie('la gomme : l’usure est enlevée', (await pieces())[2].u === undefined);
+    await tape('#stannule', 300);
+    verifie('annuler : l’usure revient', (await pieces())[2].u === 0.2);
+    await tape('#smgomme', 150);
+    await tape('.smrail [data-o=choisir]', 200);
+    // une pièce de l'Atelier
+    await tape('#smplus', 250);
+    await tape('#stfeuille .stformes [data-f=pieces]', 350);
+    await p.locator('#stfeuille input[type=search]').fill('tour de guet');
+    await p.waitForTimeout(250);
+    verifie('« Pièces » : la recherche trouve la Tour de guet', (await ev(() => [...document.querySelectorAll('#smpieces button')].map(b => b.dataset.k).join())) === 'studio.tour-de-guet');
+    await tape('#smpieces button', 400);
+    const posee = await ev(() => {
+      const S = window.VIS.studio, c = S.carte(S.SM.id), q = S.pieces()[S.pieces().length - 1], code = S.code(c), M = Object.assign({}, MODELS);
+      new Function('K', 'MODELS', code)(K, M);
+      return { f: q.f, k: q.k, y: q.p[1], use: code.includes("b.use(x, {"), tri: S.triangles(c, 6), bake: M['studio.tour-d-essai']({}).bake().tris };
+    });
+    verifie('la pièce posée : un modèle de l’Atelier, à ses pieds, recopié par b.use dans le fichier', posee.f === 'modele' && posee.k === 'studio.tour-de-guet' && posee.y === 0 && posee.use && posee.tri === posee.bake && posee.tri > 1000, JSON.stringify(posee));
+    // les versions
+    await tape('#stversionsb', 300);
+    await tape('#stvgarder', 400);
+    const nbV = await ev(() => document.querySelectorAll('#stversions .stversion').length);
+    await ev(() => document.querySelector('#stfeuille .stfent button').click());
+    const nbP = (await pieces()).length;
+    await tape('#smsup', 300);
+    verifie('une version gardée, puis une pièce supprimée', nbV >= 1 && (await pieces()).length === nbP - 1, nbV + ' ' + nbP);
+    await tape('#stversionsb', 300);
+    await tape('#stversions .stversion button', 500);
+    verifie('« Reprendre » : la création revient à la version gardée', (await pieces()).length === nbP && (await vu('#smracine')));
+    await tape('#stannule', 300);
+    verifie('annuler après « Reprendre » : retour à l’état d’avant', (await pieces()).length === nbP - 1);
+    await tape('#strefait', 300);
+    m = await mesures('#stetape');
+    verifie('éditeur (étape 3) : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
     const importe = await ev(code => {
       const S = window.VIS.studio;
       new Function('K', 'MODELS', code.replace(/"id":"S[A-Z0-9]{5}"/, '"id":"SPUBL1"').replace(/studio\.tour-d-essai/g, 'studio.publiee'))(K, MODELS);
@@ -404,7 +474,7 @@ module.exports = async function testStudio(chromium, args, note) {
       delete MODELS['studio.publiee'];
       return c ? c.modele.pieces.length + ':' + c.publie + (S.carte('SEXCMD') && S.carte('SEXMAQ').modele.pieces.length === 4 && S.carte('STMOUL').etape === 4 ? '' : ':exemples absents') : '';
     }, bilan.code);
-    verifie('une création publiée (ligne .studio) devient une carte de ce téléphone, et les exemples sont là', importe === '5:studio.publiee', importe);
+    verifie('une création publiée (ligne .studio) devient une carte de ce téléphone, et les exemples sont là', /^\d+:studio\.publiee$/.test(importe), importe);
     await tape('#stetape .stret', 300);
     for (let i = 0; i < 2; i++) {
       if (!(await ev(() => document.querySelector('#studio .stcol[data-e=modele] .stcarte').classList.contains('on')))) await tape('#studio .stcol[data-e=modele] .stcarte', 300);

@@ -84,7 +84,11 @@ const SM = {
   doigts: new Map(),
   sf: null,
   racine: null,
-  groupesFermes: new Set()
+  groupesFermes: new Set(),
+  // (12-studio3-plus.js) les résultats des groupes assemblés, la gomme du pinceau d'usure, la profondeur des pièces de l'Atelier
+  ops: new Map(),
+  gomme: false,
+  pile: 0
 };
 const AXES_STUDIO = [
   [1, 0, 0],
@@ -141,12 +145,23 @@ function optionsPieceStudio(p, P, jumelle) {
       c
     };
   if (m.haut) o.c2 = K.hex(K.shade(c, m.haut));
-  return Object.assign(o, m.o);
+  Object.assign(o, m.o);
+  // l'usure (0 à 1) : le bas plus sombre, les faces plus inégales
+  if (p.u) {
+    o.ao = arrondiStudio(0.5 * p.u);
+    o.jit = arrondiStudio((o.jit === undefined ? 0.05 : o.jit) + 0.22 * p.u);
+  }
+  return o;
 }
 // le nombre de triangles du modèle, au niveau donné
 function trianglesStudio2(c, niveau) {
   let t = 0;
-  for (const p of modeleStudio(c).pieces) if ((p.niv || 1) <= niveau) t += trianglesFormeStudio(p.f) * (p.sym ? 2 : 1);
+  const m = modeleStudio(c),
+    ops = groupesOpStudio(m),
+    dans = dansOpStudio(m);
+  for (const p of m.pieces) if (!dans.has(p.id) && (p.niv || 1) <= niveau) t += (formePieceStudio(p).v.length / 9) * (p.sym ? 2 : 1);
+  // (un groupe assemblé : les triangles de son résultat)
+  for (const x of ops) if ((x.base.niv || 1) <= niveau) for (const v of resultatOpStudio(x).values()) t += v.length / 9;
   return t;
 }
 // ---------------------------------------------------------------- le fichier du modèle (recette du kit K)
@@ -160,7 +175,20 @@ function codeModeleStudio(c) {
     hex = n => '0x' + n.toString(16).padStart(6, '0'),
     q = s => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[\r\n]+/g, ' ') + "'",
     niveaux = m.pieces.some(p => (p.niv || 1) > 1),
-    sf = m.pieces.some(p => /^SF\./.test((FORMES_STUDIO[p.f] || FORMES_STUDIO.cube).k));
+    ops = groupesOpStudio(m),
+    dans = dansOpStudio(m),
+    sf = m.pieces.some(p => !dans.has(p.id) && p.f !== 'modele' && /^SF\./.test((FORMES_STUDIO[p.f] || FORMES_STUDIO.cube).k));
+  // la fin des options d'une pièce : sa matière et son usure (comme optionsPieceStudio)
+  const matiere = (p, mat) => {
+    let o = '';
+    const mo = Object.assign({}, mat.o);
+    if (p.u) {
+      mo.ao = arrondiStudio(0.5 * p.u);
+      mo.jit = arrondiStudio((mo.jit === undefined ? 0.05 : mo.jit) + 0.22 * p.u);
+    }
+    for (const k of Object.keys(mo)) o += ', ' + k + ': ' + (typeof mo[k] === 'string' ? q(mo[k]) : mo[k]);
+    return o;
+  };
   const ligne = (p, jumelle) => {
     const mat = MATIERES_STUDIO[p.mat] || MATIERES_STUDIO.pierre,
       s = jumelle ? [-p.s[0], p.s[1], p.s[2]] : p.s,
@@ -170,10 +198,18 @@ function codeModeleStudio(c) {
       coul = el ? 'P.' + String(p.c).slice(3) : hex(couleurStudio(p, K.EL.neutre));
     let o = 'p: ' + tri(pos);
     if (r.some(x => x)) o += ', r: [' + r.map(x => (x ? nb(x) + ' * D' : '0')).join(', ') + ']';
-    o += ', s: ' + tri(s) + ', c: ' + coul;
+    o += ', s: ' + tri(s);
+    const si = (p.niv || 1) > 1 ? 'if (L >= ' + p.niv + ') ' : '';
+    // une pièce de l'Atelier : son modèle recopié (b.use), à sa place
+    if (p.f === 'modele') {
+      const it = TOUS.find(i => i.k === p.k),
+        cx = it && it.ctx && Object.keys(it.ctx).length ? 'Object.assign(' + JSON.stringify(it.ctx) + ', ctx)' : 'ctx';
+      return '    ' + si + '{ const o = MODELS[' + q(p.k) + '] && MODELS[' + q(p.k) + '](' + cx + '); for (const x of !o ? [] : o.items ? [o] : (o.parts || []).map(k => k.b)) b.use(x, { ' + o + ' }); }';
+    }
+    o += ', c: ' + coul;
     if (mat.haut) o += ', c2: K.hex(K.shade(' + coul + ', ' + mat.haut + '))';
-    for (const k of Object.keys(mat.o)) o += ', ' + k + ': ' + (typeof mat.o[k] === 'string' ? q(mat.o[k]) : mat.o[k]);
-    return '    ' + ((p.niv || 1) > 1 ? 'if (L >= ' + p.niv + ') ' : '') + 'b.add(' + (FORMES_STUDIO[p.f] || FORMES_STUDIO.cube).k + ', { ' + o + ' });';
+    o += matiere(p, mat);
+    return '    ' + si + 'b.add(' + (FORMES_STUDIO[p.f] || FORMES_STUDIO.cube).k + ', { ' + o + ' });';
   };
   const L = [
     '// ' + c.nom + ' (' + cle + ') : une création du Studio de l’Atelier (carte ' + c.id + '), écrite par le Studio (dessin/LISEZMOI.md § 13).',
@@ -188,7 +224,29 @@ function codeModeleStudio(c) {
     niveaux ? '      L = Math.max(1, Math.min(6, Math.round(+ctx.lvl || 6))),' : '',
     '      D = Math.PI / 180;'
   ];
+  const faits = new Set();
   for (const p of m.pieces) {
+    if (dans.has(p.id)) {
+      // un groupe assemblé (souder, creuser, garder le commun) : son résultat, triangle par triangle, à la place de sa première pièce
+      const x = ops.find(k => k.membres.includes(p));
+      if (faits.has(x.g.id)) continue;
+      faits.add(x.g.id);
+      const R = resultatOpStudio(x),
+        nomOp = (OPS_STUDIO.find(k => k[0] === x.g.op) || OPS_STUDIO[0])[1].toLowerCase();
+      L.push('    // ' + x.g.nom + ' (' + nomOp + ') : ' + x.membres.map(k => k.nom).join(', ') + '. Le résultat calculé par le Studio ; pour le changer : rouvre la création dans le Studio.');
+      for (const k of x.membres) {
+        const v = R.get(k.id);
+        if (!v || !v.length) continue;
+        const mat = MATIERES_STUDIO[k.mat] || MATIERES_STUDIO.pierre,
+          el = String(k.c).startsWith('el:'),
+          coul = el ? 'P.' + String(k.c).slice(3) : hex(couleurStudio(k, K.EL.neutre));
+        let o = 'c: ' + coul;
+        if (mat.haut) o += ', c2: K.hex(K.shade(' + coul + ', ' + mat.haut + '))';
+        o += matiere(k, mat);
+        L.push('    ' + ((x.base.niv || 1) > 1 ? 'if (L >= ' + x.base.niv + ') ' : '') + 'b.add({ v: [' + v.map(nb).join(',') + '], n: null }, { ' + o + ' });');
+      }
+      continue;
+    }
     L.push('    // ' + p.nom + (p.sym ? ' (et sa jumelle, de l’autre côté)' : ''));
     L.push(ligne(p, false));
     if (p.sym) L.push(ligne(p, true));
@@ -264,11 +322,16 @@ function sceneModeleStudio() {
 // la géométrie d'une pièce (forme, couleur, matière ; jumelle : en miroir), gardée
 function geoPieceStudio(p, P, jumelle) {
   const c = couleurStudio(p, P),
-    cle = [p.f, c, p.mat, jumelle ? 1 : 0].join('|');
+    x = p.f === 'modele' ? ctxPieceStudio() : null,
+    cle = [p.f, c, p.mat, jumelle ? 1 : 0, p.u || 0, x ? p.k + '/' + x.lvl + '/' + x.el : ''].join('|');
   if (!SM.geos.has(cle)) {
     const o = optionsPieceStudio(p, P, false),
       b = K.make(11);
-    b.add(formeStudio(p.f), Object.assign(o, { p: [0, 0, 0], r: [0, 0, 0], s: jumelle ? [-1, 1, 1] : [1, 1, 1] }));
+    if (x) {
+      const L = constructeursModeleStudio(p.k, x);
+      for (const k of L) b.use(k, { s: jumelle ? [-1, 1, 1] : [1, 1, 1] });
+      if (!L.length) b.add(formeStudio('cube'), { c: 0x8b93a1 });
+    } else b.add(formeStudio(p.f), Object.assign(o, { p: [0, 0, 0], r: [0, 0, 0], s: jumelle ? [-1, 1, 1] : [1, 1, 1] }));
     SM.geos.set(cle, K.geos(b.bake({})));
   }
   return { cle, gs: SM.geos.get(cle) };
@@ -279,8 +342,27 @@ function synchroniserModeleStudio() {
   if (!c || !SM.scene) return;
   const P = K.EL[c.element || 'neutre'] || K.EL.neutre,
     d = Math.PI / 180,
-    vus = new Set();
-  for (const p of modeleStudio(c).pieces) {
+    vus = new Set(),
+    mod = modeleStudio(c),
+    dans = dansOpStudio(mod);
+  // les groupes assemblés : un objet pour le résultat (ses pièces d'origine ne sont pas montrées)
+  for (const x of groupesOpStudio(mod)) {
+    const k = 'G' + x.g.id;
+    resultatOpStudio(x);
+    const cle2 = SM.ops.get(x.g.id + '!cle') + JSON.stringify(x.membres.map(p => [p.c, p.mat, p.u || 0])) + (c.element || '');
+    vus.add(k);
+    let o = SM.objets.get(k);
+    if (!o || o.userData.cle !== cle2) {
+      if (o) SM.groupe3d.remove(o);
+      o = K.obj(K.geos(constructeurOpStudio(x, P, K.make(11)).bake({})), { cast: false, recv: false });
+      o.userData.cle = cle2;
+      SM.groupe3d.add(o);
+      SM.objets.set(k, o);
+    }
+    o.visible = !x.base.cache && (x.base.niv || 1) <= SM.niveau;
+  }
+  for (const p of mod.pieces) {
+    if (dans.has(p.id)) continue;
     for (const j of p.sym ? [0, 1] : [0]) {
       const k = p.id + (j ? '~' : ''),
         g = geoPieceStudio(p, P, !!j);
@@ -333,7 +415,7 @@ function boiteModeleStudio(liste) {
     for (const j of p.sym ? [false, true] : [false]) {
       const m = matricePieceStudio(p, j);
       for (let k = 0; k < 8; k++) {
-        const q = appliquerStudio(m, [k & 1 ? 0.5 : -0.5, k & 2 ? 0.5 : -0.5, k & 4 ? 0.5 : -0.5], 1);
+        const q = appliquerStudio(m, coinPieceStudio(p, k), 1);
         for (let a = 0; a < 3; a++) {
           mn[a] = Math.min(mn[a], q[a]);
           mx[a] = Math.max(mx[a], q[a]);
@@ -388,7 +470,7 @@ function viserStudio(sx, sy) {
       const inv = inverseStudio(matricePieceStudio(p, j)),
         o = appliquerStudio(inv, R.o, 1),
         d = appliquerStudio(inv, R.d, 0),
-        v = formeStudio(p.f).v;
+        v = formePieceStudio(p).v;
       for (let i = 0; i < v.length; i += 9) {
         // Möller-Trumbore, des deux côtés (une jumelle est retournée)
         const e1 = [v[i + 3] - v[i], v[i + 4] - v[i + 1], v[i + 5] - v[i + 2]],
@@ -470,7 +552,7 @@ function calqueModeleStudio(x) {
     for (const j of p.sym ? [false, true] : [false]) {
       const m = matricePieceStudio(p, j),
         P = [];
-      for (let k = 0; k < 8; k++) P.push(projeterStudio(appliquerStudio(m, [k & 1 ? 0.5 : -0.5, k & 2 ? 0.5 : -0.5, k & 4 ? 0.5 : -0.5], 1)));
+      for (let k = 0; k < 8; k++) P.push(projeterStudio(appliquerStudio(m, coinPieceStudio(p, k), 1)));
       if (P.some(q => !q)) continue;
       x.strokeStyle = j ? 'rgba(142,164,255,.45)' : '#8ea4ff';
       x.lineWidth = j ? 1 : 1.6;
@@ -493,6 +575,20 @@ function calqueModeleStudio(x) {
   axes.forEach((ax, a) => {
     const b = projeterStudio([o[0] + ax[0] * long, o[1] + ax[1] * long, o[2] + ax[2] * long]);
     if (!b) return;
+    // une flèche qui sortirait de la vue est raccourcie : sa poignée reste sous le doigt
+    {
+      const cvs = $('#smcv'),
+        W = cvs.clientWidth,
+        H = cvs.clientHeight;
+      let t = 1;
+      for (const [v, d, mx] of [[c[0], b[0] - c[0], W], [c[1], b[1] - c[1], H]]) {
+        if (d > 0 && v + d > mx - 14) t = Math.min(t, (mx - 14 - v) / d);
+        if (d < 0 && v + d < 14) t = Math.min(t, (14 - v) / d);
+      }
+      t = Math.max(0.3, t);
+      b[0] = c[0] + (b[0] - c[0]) * t;
+      b[1] = c[1] + (b[1] - c[1]) * t;
+    }
     const ang = Math.atan2(b[1] - c[1], b[0] - c[0]),
       actif = SM.geste && SM.geste.axe === a;
     x.strokeStyle = x.fillStyle = COUL_AXES_STUDIO[a];
@@ -584,6 +680,13 @@ function gestesModeleStudio(cvs) {
       // (le corps d'une pièce choisie, avec Déplacer : elle glisse sur le sol)
       if (!g && SM.outil === 'deplacer' && SM.sel.includes(viserStudio(x, y))) g = { type: 'outil', axe: -1 };
     }
+    // le pinceau d'usure : sur une pièce, il la marque (dans le vide, le doigt tourne la vue)
+    if (!g && SM.outil === 'usure' && viserStudio(x, y)) {
+      g = { type: 'usure', vus: new Set(), avant: JSON.stringify(carteModeleStudio()) };
+      SM.geste = g;
+      userPieceStudio(g, viserStudio(x, y));
+      return;
+    }
     if (g) debuterGesteStudio(g, x, y);
     else SM.geste = { type: 'vue', x0: x, y0: y, bouge: false, vue: Object.assign({}, SM.vue) };
   });
@@ -611,7 +714,8 @@ function gestesModeleStudio(cvs) {
       SM.vue.az = g.vue.az - (x - g.x0) * 0.45;
       SM.vue.el = Math.max(-5, Math.min(88, g.vue.el + (y - g.y0) * 0.35));
       SM.dirty = true;
-    } else if (g.type === 'outil') suivreGesteStudio(g, x, y);
+    } else if (g.type === 'usure') userPieceStudio(g, viserStudio(x, y));
+    else if (g.type === 'outil') suivreGesteStudio(g, x, y);
   });
   const fin = e => {
     if (!SM.doigts.has(e.pointerId)) return;
@@ -625,7 +729,7 @@ function gestesModeleStudio(cvs) {
     }
     SM.geste = null;
     if (g.type === 'vue' && !g.bouge && e.type === 'pointerup') toucherVueStudio(x, y);
-    else if (g.type === 'outil') finirGesteStudio(g);
+    else if (g.type === 'outil' || g.type === 'usure') finirGesteStudio(g);
     SM.dirty = true;
   };
   cvs.addEventListener('pointerup', fin);
@@ -888,6 +992,7 @@ function construireModeleStudio() {
   outil('tourner', 'tourne', 'Tourner', 'R');
   outil('etirer', 'etirer', 'Étirer', 'S');
   outil('pivot', 'pivot', 'Pivot : le point autour duquel la pièce tourne', 'P');
+  outil('usure', 'pinceau', 'Pinceau d’usure : passe sur une pièce pour la vieillir', 'U');
   rail.appendChild(cree('span', 'smsep'));
   const action = (id, ic, nom, fn) => {
     const b = btnAcc('', fn, ico(ic));
@@ -936,6 +1041,13 @@ function construireModeleStudio() {
   }, cree('b', '', ''), cree('span', '', ''));
   hd.id = 'smniv';
   hg.appendChild(hd);
+  // (avec le pinceau d'usure) user ou gommer
+  const go = btnAcc('smchip', () => {
+    SM.gomme = !SM.gomme;
+    majModeleStudio();
+  }, ico('pinceau'), cree('span', '', ''));
+  go.id = 'smgomme';
+  hg.appendChild(go);
   const tri = cree('div', 'smtri');
   tri.id = 'smtri';
   tri.append(cree('div', 'l'), cree('div', 'b'));
@@ -947,6 +1059,9 @@ function construireModeleStudio() {
     b.dataset.f = f;
     formes.appendChild(b);
   }
+  const bp = btnAcc('', () => feuillePiecesStudio(), ico('pieces'), cree('span', '', 'Pièces'));
+  bp.dataset.f = 'pieces';
+  formes.appendChild(bp);
   const vide = cree('div', 'smvide', 'Touche une forme pour commencer.');
   vide.id = 'smvide';
   v.append(c, hg, tri, vide, formes);
@@ -1045,6 +1160,11 @@ function majModeleStudio() {
   jo.lastChild.textContent = '1,80';
   jo.setAttribute('aria-label', (SM.joueur ? 'Cacher' : 'Montrer') + ' le joueur de 1,80 m');
   $('#smcadre').lastChild.textContent = '';
+  const go = $('#smgomme');
+  go.hidden = SM.outil !== 'usure';
+  go.classList.toggle('on', !SM.gomme);
+  go.lastChild.textContent = SM.gomme ? 'gomme' : 'user';
+  go.setAttribute('aria-label', SM.gomme ? 'Le pinceau enlève l’usure (toucher pour user)' : 'Le pinceau use (toucher pour gommer)');
   $('#smvide').hidden = m.pieces.length > 0;
   // le niveau montré (seulement si des pièces attendent un niveau)
   const nv = $('#smniv');
@@ -1085,6 +1205,7 @@ function remplirCalquesStudio(m) {
     pt.style.background = '#' + couleurStudio(p, K.EL[carteModeleStudio().element || 'neutre'] || K.EL.neutre).toString(16).padStart(6, '0');
     b.append(pt, cree('span', '', p.nom));
     if (p.sym) b.appendChild(cree('em', '', '×2'));
+    if (p.u) b.appendChild(cree('em', '', 'usé ' + Math.round(p.u * 100) + ' %'));
     if ((p.niv || 1) > 1) b.appendChild(cree('em', '', 'N' + p.niv));
     const oe = btnAcc('smoeil', () => {
       const c = carteModeleStudio();
@@ -1121,7 +1242,7 @@ function remplirCalquesStudio(m) {
     const b = btnAcc('smnom', () => {
       SM.sel = membres.map(k => k.id);
       majModeleStudio();
-    }, ico('dossier'), cree('span', '', g.nom), cree('em', '', '×' + membres.length));
+    }, ico('dossier'), cree('span', '', g.nom), cree('em', '', g.op ? (OPS_STUDIO.find(k => k[0] === g.op) || OPS_STUDIO[0])[1].toLowerCase() : '×' + membres.length));
     r.append(fl, b);
     l.appendChild(r);
     if (!ferme) for (const k of membres) ligne(k, true);
@@ -1207,6 +1328,19 @@ function majProprietesStudio(enGeste) {
       ic.addEventListener('change', () => reglerPiecesStudio(p => (p.c = ic.value)));
       autre.append(cree('span', '', 'Une autre couleur'), ic);
       d.appendChild(autre);
+      // l'usure : la réglette (le pinceau du rail fait la même chose, pièce par pièce)
+      const uSel = Math.round((L[0].u || 0) * 100);
+      titre('Usure', uSel + ' %');
+      const ru = cree('input', 'smusure');
+      ru.type = 'range';
+      ru.min = 0;
+      ru.max = 100;
+      ru.step = 10;
+      ru.value = uSel;
+      ru.id = 'smusure';
+      ru.setAttribute('aria-label', 'Usure, en pour cent');
+      ru.addEventListener('change', () => reglerPiecesStudio(p => (+ru.value ? (p.u = +ru.value / 100) : delete p.u)));
+      d.appendChild(ru);
     }
     d.scrollTop = y;
     return;
@@ -1252,6 +1386,11 @@ function majProprietesStudio(enGeste) {
   d.appendChild(choixStudio([1, 2, 3, 4, 5, 6].map(n => [n, String(n)]), nivSel, n => reglerPiecesStudio(p => (p.niv = n)), 'smnivs'));
   const act = cree('div', 'smactions');
   const deja = L[0].g && L.every(p => p.g === L[0].g);
+  if (deja && L.length >= 2) {
+    const g = modeleStudio(c).groupes.find(k => k.id === L[0].g);
+    titre('Assembler le groupe', L[0].nom + ' d’abord');
+    d.appendChild(choixStudio(OPS_STUDIO.map(k => [k[0], k[1]]), (g && g.op) || '', reglerOpStudio, 'smops'));
+  }
   const gr = btnAcc('', grouperStudio, ico('dossier'), cree('span', '', deja ? 'Dégrouper' : 'Grouper'));
   gr.id = 'smgrouper';
   const sy = btnAcc(L.every(p => p.sym) ? 'on' : '', () => reglerPiecesStudio(p => (p.sym = p.sym ? 0 : 1)), ico('miroir'), cree('span', '', 'Symétrie X'));
@@ -1272,6 +1411,12 @@ function feuilleFormesStudio() {
       b.dataset.f = k;
       g.appendChild(b);
     }
+    const bp = btnAcc('', () => {
+      fermerFeuilleStudio();
+      feuillePiecesStudio();
+    }, ico('pieces'), cree('span', '', 'Pièces'));
+    bp.dataset.f = 'pieces';
+    g.appendChild(bp);
     f.appendChild(g);
   });
 }
@@ -1330,7 +1475,7 @@ document.addEventListener('keydown', e => {
     return dupliquerStudio();
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const o = { v: 'choisir', g: 'deplacer', r: 'tourner', s: 'etirer', p: 'pivot' }[k];
+  const o = { v: 'choisir', g: 'deplacer', r: 'tourner', s: 'etirer', p: 'pivot', u: 'usure' }[k];
   if (o) outilStudio(o);
   else if (k === 'delete' || k === 'backspace') supprimerPiecesStudio();
 });

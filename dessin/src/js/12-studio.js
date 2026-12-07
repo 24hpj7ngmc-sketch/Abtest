@@ -366,7 +366,11 @@ function construireStudio() {
   const cl = btnAcc('stclaude', () => feuilleClaudeStudio(carteStudio(STU.ouverte), STU.etape), ico('etincelle'), cree('span', '', 'Claude'));
   cl.id = 'stclaude';
   cl.setAttribute('aria-label', 'Demander à Claude');
-  haut.append(ret, titre, pas, an, re, cl);
+  // l'historique des versions de la création (12-studio3-plus.js)
+  const ve = btnAcc('stico', () => feuilleVersionsStudio(carteStudio(STU.ouverte)), ico('horloge'));
+  ve.id = 'stversionsb';
+  ve.setAttribute('aria-label', 'Versions de la création');
+  haut.append(ret, titre, pas, an, re, ve, cl);
   const corps = cree('div', 'stecorps');
   corps.id = 'stecorps';
   e.append(haut, corps);
@@ -779,6 +783,10 @@ function supprimerCarteStudio(c) {
   if (c.publie || c.exemple) d.oublies = (d.oublies || []).filter(o => o !== c.id).concat(c.id);
   ecrireStudio();
   STU.histo.delete(c.id);
+  delete lireVersionsStudio()[c.id];
+  try {
+    localStorage.setItem(VERSIONS_STUDIO.cle, JSON.stringify(lireVersionsStudio()));
+  } catch (_) {}
   for (const r of c.refs) baseStudio('readwrite', s => s.delete(r.id)).catch(() => {});
   if (STU.choisie === c.id) STU.choisie = '';
   if (STU.ouverte === c.id) fermerEtapeStudio();
@@ -790,6 +798,8 @@ function ouvrirEtapeStudio(id, n) {
   const c = carteStudio(id);
   if (!c) return;
   STU.ouverte = STU.choisie = id;
+  // une version est gardée à chaque ouverture d'une étape (si la création a changé)
+  garderVersionStudio(c, '');
   STU.etape = Number.isInteger(n) && n >= 0 && n < ETAPES_STUDIO.length ? n : c.etape;
   document.body.classList.add('studioetape');
   $('#stetape').hidden = false;

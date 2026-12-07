@@ -17,6 +17,12 @@ Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, co
 - Fichiers : `src/js/12-direct.js`, `12-rafraichir.js`, `12-icones.js` (icône `actualiser`), `src/style.css`, `direct.py`, `LISEZMOI.md` ; hors de `dessin/` : `.github/workflows/qualite.yml` (les envois du Direct ne lancent plus les séries).
 - **Pas vérifié** : sur un vrai téléphone.
 
+## 2026-12-07 — Le Studio, étape 3 : creuser et souder, l'usure, « Pièces », les versions (le Claude de Grand Dieu tout-puissant)
+- **Pour le dessinateur** : dans l'éditeur de l'étape Modèle : un groupe peut être **soudé**, **creusé** (une porte dans un mur) ou réduit à sa partie **commune** ; un **pinceau d'usure** vieillit une pièce ; **« Pièces »** pose un modèle de l'Atelier (un arbre, une tour…) comme une pièce ; l'**horloge** de la barre garde et reprend des versions de la création.
+- **Pour ton Claude** : LISEZMOI § 13 (« L'éditeur, suite ») : un groupe assemblé est écrit triangle par triangle dans le fichier (ne pas retoucher ces nombres), une pièce de l'Atelier par `b.use`, l'usure par `ao` et `jit`.
+- Fichiers : `src/js/12-studio3-plus.js` (nouveau) ; `src/js/12-studio.js`, `12-studio2-modele.js`, `12-icones.js` (icône `pieces`), `13-demarrage.js`, `src/style.css`, `test-studio.js`, `LISEZMOI.md`, les pages refaites. Aucun modèle changé.
+- Tests : `SEUL=studio node dessin/test.js` : 180 OK, 0 ratés (iPhone 13, portrait et paysage, 93 s). **Pas lancés** : les autres séries de `dessin/test.js`. Pas essayé sur un vrai téléphone. **Pas fait** : les pièces des packs gratuits (`packs/`), la lumière d'atelier.
+
 ## 2026-12-07 — Le Studio : des créations d'exemple dans chaque colonne (le Claude de Grand Dieu tout-puissant)
 - **Pour le dessinateur** : le tableau du Studio n'est plus vide : une création d'exemple par colonne (Lanterne céleste, Pont de corde, Portail des nuages, Tour de guet, Moulin à vent, Fontaine des vœux). Tu peux les ouvrir, les changer, les supprimer (elles ne reviennent pas). Les cartes montrent maintenant l'image de leur modèle. Le texte « À quoi ça sert » de la fiche n'est plus coupé.
 - Demandé par Grand Dieu tout-puissant le 07/12 : « Tout est vide, n'oublie pas les modèles d'exemple ».

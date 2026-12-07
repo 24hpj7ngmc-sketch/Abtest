@@ -96,6 +96,7 @@ const ICO = {
   toit: '<path d="M3 17l5-9h11l2 9z"/><path d="M8 8l3 9"/>',
   anneau: '<ellipse cx="12" cy="12" rx="9" ry="5"/><ellipse cx="12" cy="11.5" rx="3.5" ry="1.6"/>',
   rocher: '<path d="M4 17l2-8 5-4 6 2 3 7-3 5H7z"/><path d="M11 5l1 6 5 3M12 11l-5 3"/>',
+  pieces: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M17 14v6M14 17h6"/>',
   moins: '<path d="M5 12h14"/>',
   plusloupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M10.5 7.5v6M7.5 10.5h6"/>',
   moinsloupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M7.5 10.5h6"/>'

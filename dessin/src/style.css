@@ -1215,7 +1215,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 :is(#studio,#stetape,#stfeuille) .stligne .stchamp{flex:1 1 auto;min-width:0}
 /* l'écran d'une étape : la barre (‹ · STUDIO / nom · les six étapes · annuler · rétablir · Claude), puis les outils de l'étape */
 #stetape{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--a-bg)}
-#stetape .sthaut{flex:none;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px auto;grid-template-areas:"ret titre an re cl" "pas pas pas pas pas";align-items:center;gap:4px 2px;padding:calc(4px + var(--sat)) calc(8px + env(safe-area-inset-right)) 6px calc(4px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd)}
+#stetape .sthaut{flex:none;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px 44px auto;grid-template-areas:"ret titre an re ve cl" "pas pas pas pas pas pas";align-items:center;gap:4px 2px;padding:calc(4px + var(--sat)) calc(8px + env(safe-area-inset-right)) 6px calc(4px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd)}
 #stetape .stret{grid-area:ret;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--st-ac2)}
 #stetape .sttitre{grid-area:titre;display:flex;flex-direction:column;min-width:0;line-height:1.15}
 #stetape .sttitre small{color:var(--a-tx3);font-size:10.5px;font-weight:700;letter-spacing:.09em}
@@ -1269,7 +1269,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
   #stetape .sttitre{max-width:140px}
   #studio .stliste{padding:5px}
   #studio .stct b{font-size:12.5px}
-  #stetape .sthaut{grid-template-columns:44px minmax(90px,auto) minmax(0,1fr) 44px 44px auto;grid-template-areas:"ret titre pas an re cl";padding-bottom:4px}
+  #stetape .sthaut{grid-template-columns:44px minmax(90px,auto) minmax(0,1fr) 44px 44px 44px auto;grid-template-areas:"ret titre pas an re ve cl";padding-bottom:4px}
   #stetape .stpas{margin:0 8px}
   #stetape .stpas button{padding:0 9px;font-size:13px}
 }
@@ -1301,7 +1301,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #stetape .smtri[data-e=juste] .b i{background:#e0b34a}
 #stetape .smtri[data-e=trop] .b i{background:#e5484d}
 #stetape .smtri[data-e=trop] .l b{color:#ff8f86}
-#stetape .smformes{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:2px;max-width:calc(100% - 12px);padding:3px;border-radius:13px;background:rgba(21,24,29,.92);border:1px solid var(--st-bd2);overflow-x:auto;scrollbar-width:none}
+#stetape .smformes{position:absolute;left:56px;right:6px;bottom:8px;width:fit-content;margin:0 auto;display:flex;gap:2px;max-width:calc(100% - 62px);padding:3px;border-radius:13px;background:rgba(21,24,29,.92);border:1px solid var(--st-bd2);overflow-x:auto;scrollbar-width:none}
 #stetape .smformes::-webkit-scrollbar{display:none}
 #stetape .smformes button{flex:none;width:50px;height:46px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--a-tx2);font-size:9.5px;font-weight:600}
 #stetape .smformes .ico{width:19px;height:19px}
@@ -1377,3 +1377,23 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
   #stetape .smligne.dans .smnom{padding-left:18px}
   #stetape .smformes button{width:46px}
 }
+/* le Studio, étape 3 : assembler un groupe, l'usure, les pièces de l'Atelier, les versions (12-studio3-plus.js) */
+#stetape .stchoix.smops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#stetape .stchoix.smops button{padding:0 4px}
+#stetape .stchoix.smops button.on{background:var(--a-ac);border-color:var(--a-ac);color:#fff}
+#stetape .smusure{display:block;width:100%;height:44px;margin:0;accent-color:var(--a-ac);touch-action:pan-x}
+#stetape .smformes button[data-f=pieces]{color:var(--st-ac2);border-left:1px solid var(--st-bd2);border-radius:0 10px 10px 0;width:54px}
+#stfeuille .stpieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:8px}
+#stfeuille .stpieces button{display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:44px;padding:0;border-radius:11px;overflow:hidden;background:var(--a-s2);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:12px;font-weight:600;text-align:left}
+#stfeuille .stpieces button img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--a-s3)}
+#stfeuille .stpieces button .ico{width:22px;height:22px;margin:18px auto}
+#stfeuille .stpieces button span{display:block;padding:6px 8px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stfeuille .stpieces .sttx{grid-column:1/-1}
+#stfeuille .stversions{display:flex;flex-direction:column;gap:6px}
+#stfeuille .stversion{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 4px 4px 12px;border-radius:11px;background:var(--a-s2);border:1px solid var(--a-bd)}
+#stfeuille .stversion>div{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+#stfeuille .stversion b{font-size:14px;font-weight:650;color:var(--a-tx)}
+#stfeuille .stversion span{font-size:12px;color:var(--a-tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stfeuille .stversion button{flex:none;min-width:44px;height:44px;padding:0 12px;border-radius:9px;background:var(--a-s3);color:var(--st-ac2);font-size:13px;font-weight:650}
+#stfeuille .stversion button span{color:inherit;font-size:inherit}
+#stversionsb{grid-area:ve}

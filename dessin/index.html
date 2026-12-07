@@ -1232,7 +1232,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 :is(#studio,#stetape,#stfeuille) .stligne .stchamp{flex:1 1 auto;min-width:0}
 /* l'écran d'une étape : la barre (‹ · STUDIO / nom · les six étapes · annuler · rétablir · Claude), puis les outils de l'étape */
 #stetape{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--a-bg)}
-#stetape .sthaut{flex:none;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px auto;grid-template-areas:"ret titre an re cl" "pas pas pas pas pas";align-items:center;gap:4px 2px;padding:calc(4px + var(--sat)) calc(8px + env(safe-area-inset-right)) 6px calc(4px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd)}
+#stetape .sthaut{flex:none;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px 44px auto;grid-template-areas:"ret titre an re ve cl" "pas pas pas pas pas pas";align-items:center;gap:4px 2px;padding:calc(4px + var(--sat)) calc(8px + env(safe-area-inset-right)) 6px calc(4px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd)}
 #stetape .stret{grid-area:ret;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--st-ac2)}
 #stetape .sttitre{grid-area:titre;display:flex;flex-direction:column;min-width:0;line-height:1.15}
 #stetape .sttitre small{color:var(--a-tx3);font-size:10.5px;font-weight:700;letter-spacing:.09em}
@@ -1286,7 +1286,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
   #stetape .sttitre{max-width:140px}
   #studio .stliste{padding:5px}
   #studio .stct b{font-size:12.5px}
-  #stetape .sthaut{grid-template-columns:44px minmax(90px,auto) minmax(0,1fr) 44px 44px auto;grid-template-areas:"ret titre pas an re cl";padding-bottom:4px}
+  #stetape .sthaut{grid-template-columns:44px minmax(90px,auto) minmax(0,1fr) 44px 44px 44px auto;grid-template-areas:"ret titre pas an re ve cl";padding-bottom:4px}
   #stetape .stpas{margin:0 8px}
   #stetape .stpas button{padding:0 9px;font-size:13px}
 }
@@ -1318,7 +1318,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #stetape .smtri[data-e=juste] .b i{background:#e0b34a}
 #stetape .smtri[data-e=trop] .b i{background:#e5484d}
 #stetape .smtri[data-e=trop] .l b{color:#ff8f86}
-#stetape .smformes{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:2px;max-width:calc(100% - 12px);padding:3px;border-radius:13px;background:rgba(21,24,29,.92);border:1px solid var(--st-bd2);overflow-x:auto;scrollbar-width:none}
+#stetape .smformes{position:absolute;left:56px;right:6px;bottom:8px;width:fit-content;margin:0 auto;display:flex;gap:2px;max-width:calc(100% - 62px);padding:3px;border-radius:13px;background:rgba(21,24,29,.92);border:1px solid var(--st-bd2);overflow-x:auto;scrollbar-width:none}
 #stetape .smformes::-webkit-scrollbar{display:none}
 #stetape .smformes button{flex:none;width:50px;height:46px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--a-tx2);font-size:9.5px;font-weight:600}
 #stetape .smformes .ico{width:19px;height:19px}
@@ -1394,6 +1394,26 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
   #stetape .smligne.dans .smnom{padding-left:18px}
   #stetape .smformes button{width:46px}
 }
+/* le Studio, étape 3 : assembler un groupe, l'usure, les pièces de l'Atelier, les versions (12-studio3-plus.js) */
+#stetape .stchoix.smops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#stetape .stchoix.smops button{padding:0 4px}
+#stetape .stchoix.smops button.on{background:var(--a-ac);border-color:var(--a-ac);color:#fff}
+#stetape .smusure{display:block;width:100%;height:44px;margin:0;accent-color:var(--a-ac);touch-action:pan-x}
+#stetape .smformes button[data-f=pieces]{color:var(--st-ac2);border-left:1px solid var(--st-bd2);border-radius:0 10px 10px 0;width:54px}
+#stfeuille .stpieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:8px}
+#stfeuille .stpieces button{display:flex;flex-direction:column;align-items:stretch;gap:0;min-height:44px;padding:0;border-radius:11px;overflow:hidden;background:var(--a-s2);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:12px;font-weight:600;text-align:left}
+#stfeuille .stpieces button img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--a-s3)}
+#stfeuille .stpieces button .ico{width:22px;height:22px;margin:18px auto}
+#stfeuille .stpieces button span{display:block;padding:6px 8px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stfeuille .stpieces .sttx{grid-column:1/-1}
+#stfeuille .stversions{display:flex;flex-direction:column;gap:6px}
+#stfeuille .stversion{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 4px 4px 12px;border-radius:11px;background:var(--a-s2);border:1px solid var(--a-bd)}
+#stfeuille .stversion>div{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+#stfeuille .stversion b{font-size:14px;font-weight:650;color:var(--a-tx)}
+#stfeuille .stversion span{font-size:12px;color:var(--a-tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stfeuille .stversion button{flex:none;min-width:44px;height:44px;padding:0 12px;border-radius:9px;background:var(--a-s3);color:var(--st-ac2);font-size:13px;font-weight:650}
+#stfeuille .stversion button span{color:inherit;font-size:inherit}
+#stversionsb{grid-area:ve}
 </style>
 </head>
 <body>
@@ -31706,7 +31726,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=122;
+const NUMERO_ATELIER=123;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -36273,6 +36293,7 @@ pyramide: '<path d="M12 4L3.5 18h17z"/><path d="M12 4l3 14"/>',
 toit: '<path d="M3 17l5-9h11l2 9z"/><path d="M8 8l3 9"/>',
 anneau: '<ellipse cx="12" cy="12" rx="9" ry="5"/><ellipse cx="12" cy="11.5" rx="3.5" ry="1.6"/>',
 rocher: '<path d="M4 17l2-8 5-4 6 2 3 7-3 5H7z"/><path d="M11 5l1 6 5 3M12 11l-5 3"/>',
+pieces: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M17 14v6M14 17h6"/>',
 moins: '<path d="M5 12h14"/>',
 plusloupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M10.5 7.5v6M7.5 10.5h6"/>',
 moinsloupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M7.5 10.5h6"/>'
@@ -40702,7 +40723,11 @@ re.setAttribute('aria-label', 'Rétablir');
 const cl = btnAcc('stclaude', () => feuilleClaudeStudio(carteStudio(STU.ouverte), STU.etape), ico('etincelle'), cree('span', '', 'Claude'));
 cl.id = 'stclaude';
 cl.setAttribute('aria-label', 'Demander à Claude');
-haut.append(ret, titre, pas, an, re, cl);
+// l'historique des versions de la création (12-studio3-plus.js)
+const ve = btnAcc('stico', () => feuilleVersionsStudio(carteStudio(STU.ouverte)), ico('horloge'));
+ve.id = 'stversionsb';
+ve.setAttribute('aria-label', 'Versions de la création');
+haut.append(ret, titre, pas, an, re, ve, cl);
 const corps = cree('div', 'stecorps');
 corps.id = 'stecorps';
 e.append(haut, corps);
@@ -41115,6 +41140,10 @@ d.cartes = d.cartes.filter(x => x.id !== c.id);
 if (c.publie || c.exemple) d.oublies = (d.oublies || []).filter(o => o !== c.id).concat(c.id);
 ecrireStudio();
 STU.histo.delete(c.id);
+delete lireVersionsStudio()[c.id];
+try {
+localStorage.setItem(VERSIONS_STUDIO.cle, JSON.stringify(lireVersionsStudio()));
+} catch (_) {}
 for (const r of c.refs) baseStudio('readwrite', s => s.delete(r.id)).catch(() => {});
 if (STU.choisie === c.id) STU.choisie = '';
 if (STU.ouverte === c.id) fermerEtapeStudio();
@@ -41126,6 +41155,8 @@ function ouvrirEtapeStudio(id, n) {
 const c = carteStudio(id);
 if (!c) return;
 STU.ouverte = STU.choisie = id;
+// une version est gardée à chaque ouverture d'une étape (si la création a changé)
+garderVersionStudio(c, '');
 STU.etape = Number.isInteger(n) && n >= 0 && n < ETAPES_STUDIO.length ? n : c.etape;
 document.body.classList.add('studioetape');
 $('#stetape').hidden = false;
@@ -41442,7 +41473,11 @@ geste: null,
 doigts: new Map(),
 sf: null,
 racine: null,
-groupesFermes: new Set()
+groupesFermes: new Set(),
+// (12-studio3-plus.js) les résultats des groupes assemblés, la gomme du pinceau d'usure, la profondeur des pièces de l'Atelier
+ops: new Map(),
+gomme: false,
+pile: 0
 };
 const AXES_STUDIO = [
 [1, 0, 0],
@@ -41499,12 +41534,23 @@ s: jumelle ? [-p.s[0], p.s[1], p.s[2]] : p.s.slice(),
 c
 };
 if (m.haut) o.c2 = K.hex(K.shade(c, m.haut));
-return Object.assign(o, m.o);
+Object.assign(o, m.o);
+// l'usure (0 à 1) : le bas plus sombre, les faces plus inégales
+if (p.u) {
+o.ao = arrondiStudio(0.5 * p.u);
+o.jit = arrondiStudio((o.jit === undefined ? 0.05 : o.jit) + 0.22 * p.u);
+}
+return o;
 }
 // le nombre de triangles du modèle, au niveau donné
 function trianglesStudio2(c, niveau) {
 let t = 0;
-for (const p of modeleStudio(c).pieces) if ((p.niv || 1) <= niveau) t += trianglesFormeStudio(p.f) * (p.sym ? 2 : 1);
+const m = modeleStudio(c),
+ops = groupesOpStudio(m),
+dans = dansOpStudio(m);
+for (const p of m.pieces) if (!dans.has(p.id) && (p.niv || 1) <= niveau) t += (formePieceStudio(p).v.length / 9) * (p.sym ? 2 : 1);
+// (un groupe assemblé : les triangles de son résultat)
+for (const x of ops) if ((x.base.niv || 1) <= niveau) for (const v of resultatOpStudio(x).values()) t += v.length / 9;
 return t;
 }
 // ---------------------------------------------------------------- le fichier du modèle (recette du kit K)
@@ -41518,7 +41564,20 @@ tri = a => '[' + a.map(nb).join(', ') + ']',
 hex = n => '0x' + n.toString(16).padStart(6, '0'),
 q = s => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[\r\n]+/g, ' ') + "'",
 niveaux = m.pieces.some(p => (p.niv || 1) > 1),
-sf = m.pieces.some(p => /^SF\./.test((FORMES_STUDIO[p.f] || FORMES_STUDIO.cube).k));
+ops = groupesOpStudio(m),
+dans = dansOpStudio(m),
+sf = m.pieces.some(p => !dans.has(p.id) && p.f !== 'modele' && /^SF\./.test((FORMES_STUDIO[p.f] || FORMES_STUDIO.cube).k));
+// la fin des options d'une pièce : sa matière et son usure (comme optionsPieceStudio)
+const matiere = (p, mat) => {
+let o = '';
+const mo = Object.assign({}, mat.o);
+if (p.u) {
+mo.ao = arrondiStudio(0.5 * p.u);
+mo.jit = arrondiStudio((mo.jit === undefined ? 0.05 : mo.jit) + 0.22 * p.u);
+}
+for (const k of Object.keys(mo)) o += ', ' + k + ': ' + (typeof mo[k] === 'string' ? q(mo[k]) : mo[k]);
+return o;
+};
 const ligne = (p, jumelle) => {
 const mat = MATIERES_STUDIO[p.mat] || MATIERES_STUDIO.pierre,
 s = jumelle ? [-p.s[0], p.s[1], p.s[2]] : p.s,
@@ -41528,10 +41587,18 @@ el = String(p.c).startsWith('el:'),
 coul = el ? 'P.' + String(p.c).slice(3) : hex(couleurStudio(p, K.EL.neutre));
 let o = 'p: ' + tri(pos);
 if (r.some(x => x)) o += ', r: [' + r.map(x => (x ? nb(x) + ' * D' : '0')).join(', ') + ']';
-o += ', s: ' + tri(s) + ', c: ' + coul;
+o += ', s: ' + tri(s);
+const si = (p.niv || 1) > 1 ? 'if (L >= ' + p.niv + ') ' : '';
+// une pièce de l'Atelier : son modèle recopié (b.use), à sa place
+if (p.f === 'modele') {
+const it = TOUS.find(i => i.k === p.k),
+cx = it && it.ctx && Object.keys(it.ctx).length ? 'Object.assign(' + JSON.stringify(it.ctx) + ', ctx)' : 'ctx';
+return '    ' + si + '{ const o = MODELS[' + q(p.k) + '] && MODELS[' + q(p.k) + '](' + cx + '); for (const x of !o ? [] : o.items ? [o] : (o.parts || []).map(k => k.b)) b.use(x, { ' + o + ' }); }';
+}
+o += ', c: ' + coul;
 if (mat.haut) o += ', c2: K.hex(K.shade(' + coul + ', ' + mat.haut + '))';
-for (const k of Object.keys(mat.o)) o += ', ' + k + ': ' + (typeof mat.o[k] === 'string' ? q(mat.o[k]) : mat.o[k]);
-return '    ' + ((p.niv || 1) > 1 ? 'if (L >= ' + p.niv + ') ' : '') + 'b.add(' + (FORMES_STUDIO[p.f] || FORMES_STUDIO.cube).k + ', { ' + o + ' });';
+o += matiere(p, mat);
+return '    ' + si + 'b.add(' + (FORMES_STUDIO[p.f] || FORMES_STUDIO.cube).k + ', { ' + o + ' });';
 };
 const L = [
 '// ' + c.nom + ' (' + cle + ') : une création du Studio de l’Atelier (carte ' + c.id + '), écrite par le Studio (dessin/LISEZMOI.md § 13).',
@@ -41546,7 +41613,29 @@ sf ? SF_STUDIO_SRC : '',
 niveaux ? '      L = Math.max(1, Math.min(6, Math.round(+ctx.lvl || 6))),' : '',
 '      D = Math.PI / 180;'
 ];
+const faits = new Set();
 for (const p of m.pieces) {
+if (dans.has(p.id)) {
+// un groupe assemblé (souder, creuser, garder le commun) : son résultat, triangle par triangle, à la place de sa première pièce
+const x = ops.find(k => k.membres.includes(p));
+if (faits.has(x.g.id)) continue;
+faits.add(x.g.id);
+const R = resultatOpStudio(x),
+nomOp = (OPS_STUDIO.find(k => k[0] === x.g.op) || OPS_STUDIO[0])[1].toLowerCase();
+L.push('    // ' + x.g.nom + ' (' + nomOp + ') : ' + x.membres.map(k => k.nom).join(', ') + '. Le résultat calculé par le Studio ; pour le changer : rouvre la création dans le Studio.');
+for (const k of x.membres) {
+const v = R.get(k.id);
+if (!v || !v.length) continue;
+const mat = MATIERES_STUDIO[k.mat] || MATIERES_STUDIO.pierre,
+el = String(k.c).startsWith('el:'),
+coul = el ? 'P.' + String(k.c).slice(3) : hex(couleurStudio(k, K.EL.neutre));
+let o = 'c: ' + coul;
+if (mat.haut) o += ', c2: K.hex(K.shade(' + coul + ', ' + mat.haut + '))';
+o += matiere(k, mat);
+L.push('    ' + ((x.base.niv || 1) > 1 ? 'if (L >= ' + x.base.niv + ') ' : '') + 'b.add({ v: [' + v.map(nb).join(',') + '], n: null }, { ' + o + ' });');
+}
+continue;
+}
 L.push('    // ' + p.nom + (p.sym ? ' (et sa jumelle, de l’autre côté)' : ''));
 L.push(ligne(p, false));
 if (p.sym) L.push(ligne(p, true));
@@ -41622,11 +41711,16 @@ Object.assign(SM, { scene: s, cam: new THREE.PerspectiveCamera(45, 1, 0.05, 400)
 // la géométrie d'une pièce (forme, couleur, matière ; jumelle : en miroir), gardée
 function geoPieceStudio(p, P, jumelle) {
 const c = couleurStudio(p, P),
-cle = [p.f, c, p.mat, jumelle ? 1 : 0].join('|');
+x = p.f === 'modele' ? ctxPieceStudio() : null,
+cle = [p.f, c, p.mat, jumelle ? 1 : 0, p.u || 0, x ? p.k + '/' + x.lvl + '/' + x.el : ''].join('|');
 if (!SM.geos.has(cle)) {
 const o = optionsPieceStudio(p, P, false),
 b = K.make(11);
-b.add(formeStudio(p.f), Object.assign(o, { p: [0, 0, 0], r: [0, 0, 0], s: jumelle ? [-1, 1, 1] : [1, 1, 1] }));
+if (x) {
+const L = constructeursModeleStudio(p.k, x);
+for (const k of L) b.use(k, { s: jumelle ? [-1, 1, 1] : [1, 1, 1] });
+if (!L.length) b.add(formeStudio('cube'), { c: 0x8b93a1 });
+} else b.add(formeStudio(p.f), Object.assign(o, { p: [0, 0, 0], r: [0, 0, 0], s: jumelle ? [-1, 1, 1] : [1, 1, 1] }));
 SM.geos.set(cle, K.geos(b.bake({})));
 }
 return { cle, gs: SM.geos.get(cle) };
@@ -41637,8 +41731,27 @@ const c = carteModeleStudio();
 if (!c || !SM.scene) return;
 const P = K.EL[c.element || 'neutre'] || K.EL.neutre,
 d = Math.PI / 180,
-vus = new Set();
-for (const p of modeleStudio(c).pieces) {
+vus = new Set(),
+mod = modeleStudio(c),
+dans = dansOpStudio(mod);
+// les groupes assemblés : un objet pour le résultat (ses pièces d'origine ne sont pas montrées)
+for (const x of groupesOpStudio(mod)) {
+const k = 'G' + x.g.id;
+resultatOpStudio(x);
+const cle2 = SM.ops.get(x.g.id + '!cle') + JSON.stringify(x.membres.map(p => [p.c, p.mat, p.u || 0])) + (c.element || '');
+vus.add(k);
+let o = SM.objets.get(k);
+if (!o || o.userData.cle !== cle2) {
+if (o) SM.groupe3d.remove(o);
+o = K.obj(K.geos(constructeurOpStudio(x, P, K.make(11)).bake({})), { cast: false, recv: false });
+o.userData.cle = cle2;
+SM.groupe3d.add(o);
+SM.objets.set(k, o);
+}
+o.visible = !x.base.cache && (x.base.niv || 1) <= SM.niveau;
+}
+for (const p of mod.pieces) {
+if (dans.has(p.id)) continue;
 for (const j of p.sym ? [0, 1] : [0]) {
 const k = p.id + (j ? '~' : ''),
 g = geoPieceStudio(p, P, !!j);
@@ -41691,7 +41804,7 @@ if (!liste && (p.cache || (p.niv || 1) > SM.niveau)) continue;
 for (const j of p.sym ? [false, true] : [false]) {
 const m = matricePieceStudio(p, j);
 for (let k = 0; k < 8; k++) {
-const q = appliquerStudio(m, [k & 1 ? 0.5 : -0.5, k & 2 ? 0.5 : -0.5, k & 4 ? 0.5 : -0.5], 1);
+const q = appliquerStudio(m, coinPieceStudio(p, k), 1);
 for (let a = 0; a < 3; a++) {
 mn[a] = Math.min(mn[a], q[a]);
 mx[a] = Math.max(mx[a], q[a]);
@@ -41746,7 +41859,7 @@ for (const j of p.sym ? [false, true] : [false]) {
 const inv = inverseStudio(matricePieceStudio(p, j)),
 o = appliquerStudio(inv, R.o, 1),
 d = appliquerStudio(inv, R.d, 0),
-v = formeStudio(p.f).v;
+v = formePieceStudio(p).v;
 for (let i = 0; i < v.length; i += 9) {
 // Möller-Trumbore, des deux côtés (une jumelle est retournée)
 const e1 = [v[i + 3] - v[i], v[i + 4] - v[i + 1], v[i + 5] - v[i + 2]],
@@ -41828,7 +41941,7 @@ for (const p of L) {
 for (const j of p.sym ? [false, true] : [false]) {
 const m = matricePieceStudio(p, j),
 P = [];
-for (let k = 0; k < 8; k++) P.push(projeterStudio(appliquerStudio(m, [k & 1 ? 0.5 : -0.5, k & 2 ? 0.5 : -0.5, k & 4 ? 0.5 : -0.5], 1)));
+for (let k = 0; k < 8; k++) P.push(projeterStudio(appliquerStudio(m, coinPieceStudio(p, k), 1)));
 if (P.some(q => !q)) continue;
 x.strokeStyle = j ? 'rgba(142,164,255,.45)' : '#8ea4ff';
 x.lineWidth = j ? 1 : 1.6;
@@ -41851,6 +41964,20 @@ axes = axesActionStudio();
 axes.forEach((ax, a) => {
 const b = projeterStudio([o[0] + ax[0] * long, o[1] + ax[1] * long, o[2] + ax[2] * long]);
 if (!b) return;
+// une flèche qui sortirait de la vue est raccourcie : sa poignée reste sous le doigt
+{
+const cvs = $('#smcv'),
+W = cvs.clientWidth,
+H = cvs.clientHeight;
+let t = 1;
+for (const [v, d, mx] of [[c[0], b[0] - c[0], W], [c[1], b[1] - c[1], H]]) {
+if (d > 0 && v + d > mx - 14) t = Math.min(t, (mx - 14 - v) / d);
+if (d < 0 && v + d < 14) t = Math.min(t, (14 - v) / d);
+}
+t = Math.max(0.3, t);
+b[0] = c[0] + (b[0] - c[0]) * t;
+b[1] = c[1] + (b[1] - c[1]) * t;
+}
 const ang = Math.atan2(b[1] - c[1], b[0] - c[0]),
 actif = SM.geste && SM.geste.axe === a;
 x.strokeStyle = x.fillStyle = COUL_AXES_STUDIO[a];
@@ -41942,6 +42069,13 @@ g = { type: 'outil', axe: p.axe };
 // (le corps d'une pièce choisie, avec Déplacer : elle glisse sur le sol)
 if (!g && SM.outil === 'deplacer' && SM.sel.includes(viserStudio(x, y))) g = { type: 'outil', axe: -1 };
 }
+// le pinceau d'usure : sur une pièce, il la marque (dans le vide, le doigt tourne la vue)
+if (!g && SM.outil === 'usure' && viserStudio(x, y)) {
+g = { type: 'usure', vus: new Set(), avant: JSON.stringify(carteModeleStudio()) };
+SM.geste = g;
+userPieceStudio(g, viserStudio(x, y));
+return;
+}
 if (g) debuterGesteStudio(g, x, y);
 else SM.geste = { type: 'vue', x0: x, y0: y, bouge: false, vue: Object.assign({}, SM.vue) };
 });
@@ -41969,7 +42103,8 @@ g.bouge = true;
 SM.vue.az = g.vue.az - (x - g.x0) * 0.45;
 SM.vue.el = Math.max(-5, Math.min(88, g.vue.el + (y - g.y0) * 0.35));
 SM.dirty = true;
-} else if (g.type === 'outil') suivreGesteStudio(g, x, y);
+} else if (g.type === 'usure') userPieceStudio(g, viserStudio(x, y));
+else if (g.type === 'outil') suivreGesteStudio(g, x, y);
 });
 const fin = e => {
 if (!SM.doigts.has(e.pointerId)) return;
@@ -41983,7 +42118,7 @@ return;
 }
 SM.geste = null;
 if (g.type === 'vue' && !g.bouge && e.type === 'pointerup') toucherVueStudio(x, y);
-else if (g.type === 'outil') finirGesteStudio(g);
+else if (g.type === 'outil' || g.type === 'usure') finirGesteStudio(g);
 SM.dirty = true;
 };
 cvs.addEventListener('pointerup', fin);
@@ -42246,6 +42381,7 @@ outil('deplacer', 'deplacer', 'Déplacer', 'G');
 outil('tourner', 'tourne', 'Tourner', 'R');
 outil('etirer', 'etirer', 'Étirer', 'S');
 outil('pivot', 'pivot', 'Pivot : le point autour duquel la pièce tourne', 'P');
+outil('usure', 'pinceau', 'Pinceau d’usure : passe sur une pièce pour la vieillir', 'U');
 rail.appendChild(cree('span', 'smsep'));
 const action = (id, ic, nom, fn) => {
 const b = btnAcc('', fn, ico(ic));
@@ -42294,6 +42430,13 @@ majModeleStudio();
 }, cree('b', '', ''), cree('span', '', ''));
 hd.id = 'smniv';
 hg.appendChild(hd);
+// (avec le pinceau d'usure) user ou gommer
+const go = btnAcc('smchip', () => {
+SM.gomme = !SM.gomme;
+majModeleStudio();
+}, ico('pinceau'), cree('span', '', ''));
+go.id = 'smgomme';
+hg.appendChild(go);
 const tri = cree('div', 'smtri');
 tri.id = 'smtri';
 tri.append(cree('div', 'l'), cree('div', 'b'));
@@ -42305,6 +42448,9 @@ const b = btnAcc('', () => ajouterPieceStudio(f), ico(FORMES_STUDIO[f].i), cree(
 b.dataset.f = f;
 formes.appendChild(b);
 }
+const bp = btnAcc('', () => feuillePiecesStudio(), ico('pieces'), cree('span', '', 'Pièces'));
+bp.dataset.f = 'pieces';
+formes.appendChild(bp);
 const vide = cree('div', 'smvide', 'Touche une forme pour commencer.');
 vide.id = 'smvide';
 v.append(c, hg, tri, vide, formes);
@@ -42403,6 +42549,11 @@ jo.classList.toggle('on', SM.joueur);
 jo.lastChild.textContent = '1,80';
 jo.setAttribute('aria-label', (SM.joueur ? 'Cacher' : 'Montrer') + ' le joueur de 1,80 m');
 $('#smcadre').lastChild.textContent = '';
+const go = $('#smgomme');
+go.hidden = SM.outil !== 'usure';
+go.classList.toggle('on', !SM.gomme);
+go.lastChild.textContent = SM.gomme ? 'gomme' : 'user';
+go.setAttribute('aria-label', SM.gomme ? 'Le pinceau enlève l’usure (toucher pour user)' : 'Le pinceau use (toucher pour gommer)');
 $('#smvide').hidden = m.pieces.length > 0;
 // le niveau montré (seulement si des pièces attendent un niveau)
 const nv = $('#smniv');
@@ -42443,6 +42594,7 @@ const pt = cree('i', 'smpt');
 pt.style.background = '#' + couleurStudio(p, K.EL[carteModeleStudio().element || 'neutre'] || K.EL.neutre).toString(16).padStart(6, '0');
 b.append(pt, cree('span', '', p.nom));
 if (p.sym) b.appendChild(cree('em', '', '×2'));
+if (p.u) b.appendChild(cree('em', '', 'usé ' + Math.round(p.u * 100) + ' %'));
 if ((p.niv || 1) > 1) b.appendChild(cree('em', '', 'N' + p.niv));
 const oe = btnAcc('smoeil', () => {
 const c = carteModeleStudio();
@@ -42479,7 +42631,7 @@ fl.setAttribute('aria-label', (ferme ? 'Ouvrir ' : 'Fermer ') + g.nom);
 const b = btnAcc('smnom', () => {
 SM.sel = membres.map(k => k.id);
 majModeleStudio();
-}, ico('dossier'), cree('span', '', g.nom), cree('em', '', '×' + membres.length));
+}, ico('dossier'), cree('span', '', g.nom), cree('em', '', g.op ? (OPS_STUDIO.find(k => k[0] === g.op) || OPS_STUDIO[0])[1].toLowerCase() : '×' + membres.length));
 r.append(fl, b);
 l.appendChild(r);
 if (!ferme) for (const k of membres) ligne(k, true);
@@ -42565,6 +42717,19 @@ ic.setAttribute('aria-label', 'Une autre couleur');
 ic.addEventListener('change', () => reglerPiecesStudio(p => (p.c = ic.value)));
 autre.append(cree('span', '', 'Une autre couleur'), ic);
 d.appendChild(autre);
+// l'usure : la réglette (le pinceau du rail fait la même chose, pièce par pièce)
+const uSel = Math.round((L[0].u || 0) * 100);
+titre('Usure', uSel + ' %');
+const ru = cree('input', 'smusure');
+ru.type = 'range';
+ru.min = 0;
+ru.max = 100;
+ru.step = 10;
+ru.value = uSel;
+ru.id = 'smusure';
+ru.setAttribute('aria-label', 'Usure, en pour cent');
+ru.addEventListener('change', () => reglerPiecesStudio(p => (+ru.value ? (p.u = +ru.value / 100) : delete p.u)));
+d.appendChild(ru);
 }
 d.scrollTop = y;
 return;
@@ -42610,6 +42775,11 @@ const nivSel = L.every(p => (p.niv || 1) === (L[0].niv || 1)) ? L[0].niv || 1 : 
 d.appendChild(choixStudio([1, 2, 3, 4, 5, 6].map(n => [n, String(n)]), nivSel, n => reglerPiecesStudio(p => (p.niv = n)), 'smnivs'));
 const act = cree('div', 'smactions');
 const deja = L[0].g && L.every(p => p.g === L[0].g);
+if (deja && L.length >= 2) {
+const g = modeleStudio(c).groupes.find(k => k.id === L[0].g);
+titre('Assembler le groupe', L[0].nom + ' d’abord');
+d.appendChild(choixStudio(OPS_STUDIO.map(k => [k[0], k[1]]), (g && g.op) || '', reglerOpStudio, 'smops'));
+}
 const gr = btnAcc('', grouperStudio, ico('dossier'), cree('span', '', deja ? 'Dégrouper' : 'Grouper'));
 gr.id = 'smgrouper';
 const sy = btnAcc(L.every(p => p.sym) ? 'on' : '', () => reglerPiecesStudio(p => (p.sym = p.sym ? 0 : 1)), ico('miroir'), cree('span', '', 'Symétrie X'));
@@ -42630,6 +42800,12 @@ ajouterPieceStudio(k);
 b.dataset.f = k;
 g.appendChild(b);
 }
+const bp = btnAcc('', () => {
+fermerFeuilleStudio();
+feuillePiecesStudio();
+}, ico('pieces'), cree('span', '', 'Pièces'));
+bp.dataset.f = 'pieces';
+g.appendChild(bp);
 f.appendChild(g);
 });
 }
@@ -42688,10 +42864,492 @@ e.preventDefault();
 return dupliquerStudio();
 }
 if (e.ctrlKey || e.metaKey || e.altKey) return;
-const o = { v: 'choisir', g: 'deplacer', r: 'tourner', s: 'etirer', p: 'pivot' }[k];
+const o = { v: 'choisir', g: 'deplacer', r: 'tourner', s: 'etirer', p: 'pivot', u: 'usure' }[k];
 if (o) outilStudio(o);
 else if (k === 'delete' || k === 'backspace') supprimerPiecesStudio();
 });
+// Le Studio, étape 3 du chantier (07/12) : ce qui s'ajoute à l'éditeur de l'étape Modèle (12-studio2-modele.js).
+// - les groupes assemblés : « Souder », « Creuser », « Garder le commun » (les booléens) : la première pièce du groupe est la base,
+//   les autres la complètent, la creusent ou la coupent ; le résultat est calculé ici (un arbre de plans, comme csg.js) et écrit
+//   tel quel dans le fichier du modèle (ses triangles), la création gardant les pièces d'origine sur sa ligne « .studio » ;
+// - l'usure (0 à 100 % par pièce) : le pinceau du rail, ou la réglette de l'onglet Matière ;
+// - « Pièces » : un modèle de l'Atelier (du jeu ou du dessinateur) posé comme une pièce (b.use dans le fichier écrit) ;
+// - l'historique des versions d'une création (gardé dans le téléphone, à part du tableau).
+// ---------------------------------------------------------------- les booléens
+const OPS_STUDIO = [
+['', 'Simple', 'Un groupe ordinaire : les pièces restent telles quelles.'],
+['plus', 'Souder', 'Les pièces ne font plus qu’une : les faces cachées à l’intérieur sont enlevées.'],
+['moins', 'Creuser', 'La première pièce est creusée par les autres.'],
+['inter', 'Commun', 'Il ne reste que ce que la première pièce partage avec les autres.']
+];
+const CSG_STUDIO = (() => {
+const EPS = 1e-5,
+sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+plan = v => {
+// (le premier coin qui n'est pas aligné avec ses voisins)
+for (let i = 0; i < v.length; i++) {
+const a = v[i], b = v[(i + 1) % v.length], c = v[(i + 2) % v.length],
+u = sub(b, a), w = sub(c, a),
+n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]],
+l = Math.hypot(n[0], n[1], n[2]);
+if (l > 1e-10) return { n: [n[0] / l, n[1] / l, n[2] / l], w: dot(n, a) / l };
+}
+return null;
+},
+retourne = q => ({ v: q.v.slice().reverse(), t: q.t, p: { n: q.p.n.map(x => -x), w: -q.p.w } });
+// coupe le polygone q par le plan pl : devant, derrière, ou dans le plan (du même côté ou non)
+function couper(pl, q, cf, cb, f, b) {
+let tout = 0;
+const ty = [];
+for (const x of q.v) {
+const d = dot(pl.n, x) - pl.w,
+t = d < -EPS ? 2 : d > EPS ? 1 : 0;
+tout |= t;
+ty.push(t);
+}
+if (tout === 0) (dot(pl.n, q.p.n) > 0 ? cf : cb).push(q);
+else if (tout === 1) f.push(q);
+else if (tout === 2) b.push(q);
+else {
+const fv = [], bv = [];
+for (let i = 0; i < q.v.length; i++) {
+const j = (i + 1) % q.v.length, vi = q.v[i], vj = q.v[j];
+if (ty[i] !== 2) fv.push(vi);
+if (ty[i] !== 1) bv.push(vi);
+if ((ty[i] | ty[j]) === 3) {
+const k = (pl.w - dot(pl.n, vi)) / dot(pl.n, sub(vj, vi)),
+x = [vi[0] + (vj[0] - vi[0]) * k, vi[1] + (vj[1] - vi[1]) * k, vi[2] + (vj[2] - vi[2]) * k];
+fv.push(x);
+bv.push(x);
+}
+}
+if (fv.length >= 3) f.push({ v: fv, t: q.t, p: q.p });
+if (bv.length >= 3) b.push({ v: bv, t: q.t, p: q.p });
+}
+}
+const noeud = polys => {
+const n = { p: null, f: null, b: null, q: [] };
+if (polys && polys.length) batir(n, polys);
+return n;
+};
+function batir(n, polys) {
+if (!polys.length) return;
+if (!n.p) n.p = polys[0].p;
+const f = [], b = [];
+for (const q of polys) couper(n.p, q, n.q, n.q, f, b);
+if (f.length) batir(n.f || (n.f = noeud()), f);
+if (b.length) batir(n.b || (n.b = noeud()), b);
+}
+function inverser(n) {
+n.q = n.q.map(retourne);
+if (n.p) n.p = { n: n.p.n.map(x => -x), w: -n.p.w };
+if (n.f) inverser(n.f);
+if (n.b) inverser(n.b);
+[n.f, n.b] = [n.b, n.f];
+}
+function rogner(n, polys) {
+if (!n.p) return polys.slice();
+let f = [], b = [];
+for (const q of polys) couper(n.p, q, f, b, f, b);
+if (n.f) f = rogner(n.f, f);
+b = n.b ? rogner(n.b, b) : [];
+return f.concat(b);
+}
+function rognerPar(a, b) {
+a.q = rogner(b, a.q);
+if (a.f) rognerPar(a.f, b);
+if (a.b) rognerPar(a.b, b);
+}
+const tous = n => n.q.concat(n.f ? tous(n.f) : [], n.b ? tous(n.b) : []);
+// moins de morceaux : les polygones d'un même plan (et d'une même marque) qui forment ensemble un polygone convexe n'en font plus qu'un
+function fusionner(polys) {
+const cle = x => Math.round(x[0] * 1e4) + ',' + Math.round(x[1] * 1e4) + ',' + Math.round(x[2] * 1e4),
+G = new Map();
+for (const q of polys) {
+const k = q.t + '|' + q.p.n.map(x => Math.round(x * 1e3)).join(',') + '|' + Math.round(q.p.w * 1e3);
+if (!G.has(k)) G.set(k, []);
+G.get(k).push(q);
+}
+const R = [];
+for (const L of G.values()) {
+if (L.length < 2) {
+R.push(...L);
+continue;
+}
+// les arêtes du bord : celles qui ne sont pas parcourues dans l'autre sens par un voisin
+const E = new Map(), pts = new Map();
+for (const q of L)
+for (let i = 0; i < q.v.length; i++) {
+const a = cle(q.v[i]), b = cle(q.v[(i + 1) % q.v.length]);
+pts.set(a, q.v[i]);
+if (E.get(b + '>' + a)) E.delete(b + '>' + a);
+else E.set(a + '>' + b, [a, b]);
+}
+const suiv = new Map();
+let simple = E.size >= 3;
+for (const [a, b] of E.values()) {
+if (suiv.has(a)) simple = false;
+suiv.set(a, b);
+}
+let v = [];
+if (simple) {
+const d = suiv.keys().next().value;
+let k = d;
+do {
+v.push(pts.get(k));
+k = suiv.get(k);
+} while (k !== undefined && k !== d && v.length <= suiv.size);
+simple = k === d && v.length === suiv.size;
+}
+if (simple) {
+// (les points alignés partent, puis le tour doit être convexe et dans le bon sens)
+const n = L[0].p.n;
+const tourne = (a, b, c) => {
+const u = sub(b, a), w = sub(c, b);
+return dot([u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], n);
+};
+v = v.filter((x, i) => Math.abs(tourne(v[(i + v.length - 1) % v.length], x, v[(i + 1) % v.length])) > 1e-9);
+simple = v.length >= 3 && v.every((x, i) => tourne(v[(i + v.length - 1) % v.length], x, v[(i + 1) % v.length]) > 0);
+}
+if (simple) R.push({ v, t: L[0].t, p: L[0].p });
+else R.push(...L);
+}
+return R;
+}
+// des triangles à plat [x, y, z, …] et leur marque (la pièce d'origine) → des polygones
+const polygones = (v, t) => {
+const L = [];
+for (let i = 0; i < v.length; i += 9) {
+const q = [[v[i], v[i + 1], v[i + 2]], [v[i + 3], v[i + 4], v[i + 5]], [v[i + 6], v[i + 7], v[i + 8]]],
+p = plan(q);
+if (p) L.push({ v: q, t, p });
+}
+return fusionner(L);
+};
+function operer(op, A, B) {
+const a = noeud(A), b = noeud(B);
+if (op === 'plus') {
+rognerPar(a, b); rognerPar(b, a); inverser(b); rognerPar(b, a); inverser(b); batir(a, tous(b));
+} else if (op === 'moins') {
+inverser(a); rognerPar(a, b); rognerPar(b, a); inverser(b); rognerPar(b, a); inverser(b); batir(a, tous(b)); inverser(a);
+} else {
+inverser(a); rognerPar(b, a); inverser(b); rognerPar(a, b); rognerPar(b, a); batir(a, tous(b)); inverser(a);
+}
+return tous(a);
+}
+// les polygones du résultat → des triangles à plat, rangés par marque
+function triangles(polys) {
+const R = new Map(),
+a3 = x => Math.round(x * 1000) / 1000;
+for (const q of fusionner(fusionner(polys))) {
+let v = R.get(q.t);
+if (!v) R.set(q.t, (v = []));
+for (let i = 1; i < q.v.length - 1; i++) {
+const T = [q.v[0], q.v[i], q.v[i + 1]].map(x => x.map(a3)),
+u = sub(T[1], T[0]), w = sub(T[2], T[0]);
+// (un triangle écrasé par l'arrondi est laissé)
+if (Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) < 1e-6) continue;
+v.push(...T[0], ...T[1], ...T[2]);
+}
+}
+return R;
+}
+return { polygones, operer, triangles };
+})();
+// les groupes assemblés d'un modèle : { g, membres (la base d'abord), base }
+function groupesOpStudio(m) {
+const L = [];
+for (const g of m.groupes || []) {
+if (!g.op) continue;
+const membres = m.pieces.filter(p => p.g === g.id);
+if (membres.length >= 2) L.push({ g, membres, base: membres[0] });
+}
+return L;
+}
+const dansOpStudio = m => new Set([].concat(...groupesOpStudio(m).map(x => x.membres.map(p => p.id))));
+// les triangles d'une pièce dans le repère du modèle (jumelle : son double de l'autre côté de l'axe X)
+function trianglesMondeStudio(p, jumelle) {
+const m = matricePieceStudio(p, jumelle),
+v = formePieceStudio(p).v,
+o = new Array(v.length),
+det = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) + m[2] * (m[4] * m[9] - m[5] * m[8]);
+for (let i = 0; i < v.length; i += 3) {
+const q = appliquerStudio(m, [v[i], v[i + 1], v[i + 2]], 1);
+o[i] = q[0]; o[i + 1] = q[1]; o[i + 2] = q[2];
+}
+// (une matrice en miroir retourne les faces : on les remet à l'endroit)
+if (det < 0) for (let i = 0; i < o.length; i += 9) for (let a = 0; a < 3; a++) [o[i + 3 + a], o[i + 6 + a]] = [o[i + 6 + a], o[i + 3 + a]];
+return o;
+}
+// le résultat d'un groupe assemblé : Map(id de la pièce d'origine → ses triangles à plat), gardé tant que rien ne change
+function resultatOpStudio(x) {
+const cle = x.g.op + '|' + JSON.stringify(x.membres.map(p => [p.id, p.f, p.k, p.p, p.r, p.s, p.sym, p.cache ? 1 : 0])) + '|' + (SM.niveau || 6);
+if (SM.ops.get(x.g.id + '!cle') === cle) return SM.ops.get(x.g.id);
+const polys = p => [].concat(...(p.sym ? [false, true] : [false]).map(j => CSG_STUDIO.polygones(trianglesMondeStudio(p, j), p.id)));
+let R;
+try {
+let A = polys(x.base);
+for (const p of x.membres.slice(1)) if (!p.cache) A = CSG_STUDIO.operer(x.g.op, A, polys(p));
+R = CSG_STUDIO.triangles(A);
+} catch (_) {
+// (un calcul qui déborde : le groupe est montré sans être assemblé)
+R = new Map(x.membres.map(p => [p.id, [].concat(...(p.sym ? [false, true] : [false]).map(j => trianglesMondeStudio(p, j)))]));
+}
+SM.ops.set(x.g.id + '!cle', cle);
+SM.ops.set(x.g.id, R);
+return R;
+}
+// le constructeur d'un groupe assemblé (une forme par pièce d'origine, à sa matière)
+function constructeurOpStudio(x, P, b) {
+const R = resultatOpStudio(x);
+for (const p of x.membres) {
+const v = R.get(p.id);
+if (!v || !v.length) continue;
+const o = optionsPieceStudio(p, P, false);
+delete o.p; delete o.r; delete o.s;
+b.add({ v, n: null }, o);
+}
+return b;
+}
+function reglerOpStudio(op) {
+const c = carteModeleStudio(),
+L = choisiesStudio(),
+gid = L[0] && L[0].g;
+if (!c || !gid) return;
+changerStudio(c, x => {
+const g = modeleStudio(x).groupes.find(k => k.id === gid);
+if (g) g.op = op;
+});
+const o = OPS_STUDIO.find(k => k[0] === op);
+if (op) direStudio(o[1] + ' : ' + o[2]);
+}
+// ---------------------------------------------------------------- les pièces de l'Atelier (un modèle posé comme une pièce)
+// les modèles de la page qu'on peut poser : une recette simple (pas celle de la création elle-même)
+function piecesAtelierStudio(c) {
+const moi = cleModeleStudio(c);
+return TOUS.filter(it => it.k && !it.tpl && !(it.lot && it.page !== PAGE) && typeof MODELS[it.k] === 'function' && it.k !== moi);
+}
+// les constructeurs d'un modèle de la page (ses pièces articulées sont posées au repos)
+function constructeursModeleStudio(k, ctx) {
+if (SM.pile > 6) return [];
+SM.pile = (SM.pile || 0) + 1;
+try {
+const it = TOUS.find(i => i.k === k),
+o = typeof MODELS[k] === 'function' ? MODELS[k](Object.assign({}, (it && it.ctx) || {}, ctx)) : null;
+return !o ? [] : o.items ? [o] : (o.parts || []).map(q => q.b).filter(q => q && q.items);
+} catch (_) {
+return [];
+} finally {
+SM.pile--;
+}
+}
+const ctxPieceStudio = () => {
+const c = carteModeleStudio(),
+el = (c && c.element) || 'neutre';
+return { lvl: SM.niveau || 6, el: el === 'neutre' ? 'feu' : el };
+};
+// la forme d'une pièce : une forme du Studio, ou tous les triangles d'un modèle de l'Atelier (dans son propre repère)
+function formePieceStudio(p) {
+if (p.f !== 'modele') return formeStudio(p.f);
+const x = ctxPieceStudio(),
+cle = 'modele|' + p.k + '|' + x.lvl + '|' + x.el;
+if (!SM.formes.has(cle)) {
+const v = [];
+let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+for (const b of constructeursModeleStudio(p.k, x))
+for (const it of b.items) {
+const s = it.shape.v, m = it.m;
+for (let i = 0; i < s.length; i += 3) {
+const q = appliquerStudio(m, [s[i], s[i + 1], s[i + 2]], 1);
+v.push(q[0], q[1], q[2]);
+for (let a = 0; a < 3; a++) {
+mn[a] = Math.min(mn[a], q[a]);
+mx[a] = Math.max(mx[a], q[a]);
+}
+}
+}
+if (!v.length) {
+// (un modèle absent de cette page : un cube d'un mètre à sa place)
+v.push(...formeStudio('cube').v);
+mn = [-0.5, -0.5, -0.5];
+mx = [0.5, 0.5, 0.5];
+}
+SM.formes.set(cle, { v, n: null, mn, mx, absent: mn[0] === -0.5 && v.length === formeStudio('cube').v.length });
+}
+return SM.formes.get(cle);
+}
+// un coin (0 à 7) de la boîte d'une pièce, dans son repère : un cube d'un mètre pour une forme du Studio
+function coinPieceStudio(p, k) {
+if (p.f !== 'modele') return [k & 1 ? 0.5 : -0.5, k & 2 ? 0.5 : -0.5, k & 4 ? 0.5 : -0.5];
+const f = formePieceStudio(p);
+return [k & 1 ? f.mx[0] : f.mn[0], k & 2 ? f.mx[1] : f.mn[1], k & 4 ? f.mx[2] : f.mn[2]];
+}
+function ajouterModeleStudio(k) {
+const c = carteModeleStudio(),
+it = TOUS.find(i => i.k === k);
+if (!c || !it) return;
+let id = '';
+changerStudio(c, x => {
+const m = modeleStudio(x),
+pas = SM.aimant || 0.25;
+id = idPieceStudio(m);
+// posée sur le sol (l'origine d'un modèle de l'Atelier est à ses pieds), à sa taille
+m.pieces.push({ id, nom: String(it.n || k).slice(0, 40), f: 'modele', k, p: [aimanterStudio(SM.vue.tx, pas), 0, aimanterStudio(SM.vue.tz, pas)].map(q => arrondiStudio(q)), r: [0, 0, 0], s: [1, 1, 1], c: '#cccccc', mat: 'pierre', niv: 1 });
+});
+SM.sel = [id];
+if (SM.outil === 'choisir' || SM.outil === 'usure') SM.outil = 'deplacer';
+fermerFeuilleStudio();
+majModeleStudio();
+cadrerModeleStudio();
+}
+// la feuille « Pièces » : chercher, puis toucher un modèle pour le poser
+function feuillePiecesStudio() {
+const c = carteModeleStudio();
+if (!c) return;
+feuilleStudio('Pièces de l’Atelier', corps => {
+corps.appendChild(cree('p', 'sttx', 'Un modèle du jeu ou du dessinateur, posé comme une pièce : tu le déplaces, le tournes, l’étires. Il reste lié à son modèle : s’il change, ta création change avec lui.'));
+const ch = cree('input', 'stchamp');
+ch.type = 'search';
+ch.placeholder = 'Chercher : arbre, mur, fontaine…';
+ch.setAttribute('aria-label', 'Chercher une pièce');
+ch.setAttribute('enterkeyhint', 'search');
+const liste = cree('div', 'stpieces');
+liste.id = 'smpieces';
+const tous = piecesAtelierStudio(c),
+simple = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const remplir = () => {
+const q = simple(ch.value.trim());
+liste.innerHTML = '';
+const L = tous.filter(it => !q || simple(it.n + ' ' + it.k + ' ' + (it.groupe || '')).includes(q)).slice(0, 60);
+if (!L.length) liste.appendChild(cree('p', 'sttx', 'Aucun modèle de ce nom.'));
+for (const it of L) {
+const b = btnAcc('', () => ajouterModeleStudio(it.k));
+b.dataset.k = it.k;
+const src = vignetteDe(PAGE + '|' + it.k);
+if (src) {
+const im = cree('img');
+im.alt = '';
+im.loading = 'lazy';
+im.src = src;
+b.appendChild(im);
+} else b.appendChild(ico('cube'));
+b.appendChild(cree('span', '', it.n || it.k));
+liste.appendChild(b);
+}
+if (tous.length > L.length && !q) liste.appendChild(cree('p', 'sttx', 'Les 60 premiers sur ' + tous.length + ' : cherche par nom pour les autres.'));
+};
+ch.addEventListener('input', remplir);
+corps.append(ch, liste);
+corps.appendChild(cree('p', 'sttx', 'Les packs gratuits (kit médiéval, nature) ne sont pas encore ici : leurs pièces ont des images collées dessus, que les modèles de code ne savent pas porter.'));
+remplir();
+});
+}
+// ---------------------------------------------------------------- l'usure
+// le pinceau passe sur une pièce : + 20 % d'usure (ou − 20 % avec la gomme), une fois par geste et par pièce
+function userPieceStudio(g, id) {
+if (!id || g.vus.has(id)) return;
+g.vus.add(id);
+const p = pieceStudio(id);
+if (!p || p.f === 'modele') return;
+p.u = Math.round(Math.max(0, Math.min(1, (p.u || 0) + (SM.gomme ? -0.2 : 0.2))) * 100) / 100;
+if (!p.u) delete p.u;
+synchroniserModeleStudio();
+remplirCalquesStudio(modeleStudio(carteModeleStudio()));
+}
+// ---------------------------------------------------------------- l'historique des versions
+// rangé à part du tableau (localStorage « atelier.studio.versions » : { <code de la carte> : [ { t, n, c } … ] }, 12 au plus par carte)
+const VERSIONS_STUDIO = { cle: 'atelier.studio.versions', max: 12, data: null };
+function lireVersionsStudio() {
+if (VERSIONS_STUDIO.data) return VERSIONS_STUDIO.data;
+let d = null;
+try {
+d = JSON.parse(localStorage.getItem(VERSIONS_STUDIO.cle) || 'null');
+} catch (_) {}
+return (VERSIONS_STUDIO.data = d && typeof d === 'object' ? d : {});
+}
+// ce qu'une version garde d'une carte (sans les vignettes des images, qui restent sur la carte)
+const figerStudio = c => JSON.stringify(Object.assign({}, c, { refs: c.refs.map(r => ({ id: r.id })), demandes: undefined }));
+// garde une version de la carte (nom : « Avant de reprendre… », ou vide pour une version automatique) ; rien si elle n'a pas changé
+function garderVersionStudio(c, nom) {
+const d = lireVersionsStudio(),
+L = d[c.id] || (d[c.id] = []),
+f = figerStudio(c);
+if (L.length && L[0].c === f) return false;
+L.unshift({ t: Date.now(), n: nom || '', c: f });
+// (les versions automatiques les plus vieilles partent d'abord)
+while (L.length > VERSIONS_STUDIO.max) {
+let i = L.length - 1;
+while (i > 0 && L[i].n) i--;
+L.splice(i || L.length - 1, 1);
+}
+for (let essai = 0; essai < 6; essai++) {
+try {
+localStorage.setItem(VERSIONS_STUDIO.cle, JSON.stringify(d));
+return true;
+} catch (_) {
+// (plus de place : la plus vieille version de la carte la plus chargée s'en va)
+const k = Object.keys(d).sort((a, b) => d[b].length - d[a].length)[0];
+if (!k || d[k].length < 2) break;
+d[k].pop();
+}
+}
+return false;
+}
+function reprendreVersionStudio(c, v) {
+let x = null;
+try {
+x = JSON.parse(v.c);
+} catch (_) {}
+if (!x) return;
+garderVersionStudio(c, 'Avant de reprendre une version');
+changerStudio(c, k => {
+const refs = k.refs, demandes = k.demandes, id = k.id;
+for (const a of Object.keys(k)) delete k[a];
+Object.assign(k, x, { id, demandes, refs: (x.refs || []).map(r => refs.find(q => q.id === r.id)).filter(Boolean) });
+});
+SM.sel = [];
+SM.ops.clear();
+fermerFeuilleStudio();
+remplirEtapeStudio();
+direStudio('Version reprise. « Annuler » revient à celle d’avant.');
+}
+function feuilleVersionsStudio(c) {
+feuilleStudio('Versions de « ' + c.nom + ' »', corps => {
+const d = lireVersionsStudio(),
+L = d[c.id] || [];
+const garder = btnAcc('stgros', () => {
+const ok = garderVersionStudio(c, 'Version gardée à la main');
+direStudio(ok ? 'Version gardée.' : 'Rien n’a changé depuis la dernière version.');
+fermerFeuilleStudio();
+feuilleVersionsStudio(c);
+}, ico('coche'), cree('span', '', 'Garder cette version'));
+garder.id = 'stvgarder';
+corps.appendChild(garder);
+corps.appendChild(cree('p', 'sttx', L.length ? 'Une version est aussi gardée toute seule quand tu ouvres une étape. Les ' + VERSIONS_STUDIO.max + ' dernières restent dans ce téléphone.' : 'Aucune version encore : une version est gardée quand tu ouvres une étape, ou avec le bouton ci-dessus.'));
+const liste = cree('div', 'stversions');
+liste.id = 'stversions';
+const quand = t => {
+const j = new Date(t),
+deux = n => String(n).padStart(2, '0');
+return deux(j.getDate()) + '/' + deux(j.getMonth() + 1) + ' à ' + deux(j.getHours()) + ' h ' + deux(j.getMinutes());
+};
+for (const v of L) {
+let x = null;
+try {
+x = JSON.parse(v.c);
+} catch (_) {}
+if (!x) continue;
+const n = x.modele && x.modele.pieces ? x.modele.pieces.length : 0,
+r = cree('div', 'stversion');
+const tx = cree('div', '');
+tx.append(cree('b', '', quand(v.t)), cree('span', '', (v.n ? v.n + ' · ' : '') + 'étape ' + ETAPES_STUDIO[Math.max(0, Math.min(5, x.etape | 0))].n + (n ? ' · ' + n + ' pièce' + (n > 1 ? 's' : '') : '')));
+r.append(tx, btnAcc('', () => reprendreVersionStudio(c, v), cree('span', '', 'Reprendre')));
+liste.appendChild(r);
+}
+corps.appendChild(liste);
+});
+}
 // Le volet de la page 3D (sous la vitrine). Son histoire (étapes 4 à 6 de l'Atelier pro, 03/12) est dans JOURNAL.md ; aujourd'hui :
 // - deux volets séparés, Catégories et Projets ; on passe de l'un à l'autre par l'interrupteur [ Catégories | Projets ], au milieu de la
 //   ligne du volet ; les points des pages à gauche (celles du volet ouvert, aucun s'il n'en a qu'une), « Modifier » à droite ;
@@ -45060,7 +45718,7 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{taille();if(SC.o
 // .ecran (l'étape 2 du 03/12), .page3 (la page 3D, l'étape 3), pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
 // de l'animation à l'instant t (pour des captures image par image) ; window.VIS.empreinte() : l'empreinte du modèle affiché (dessin/vignettes.js
 // refait la vignette d'un modèle quand elle change) ; window.VIS.serrer() : la vue au plus près de tout le modèle (pour sa vignette).
-window.VIS={studio:{SM,code:codeModeleStudio,projeter:projeterStudio,pieces:piecesStudio,ajouter:ajouterPieceStudio,majModele:majModeleStudio,STU,lire:lireStudio,carte:carteStudio,ouvrir:ouvrirStudio,fermer:fermerStudio,ouvert:studioOuvert,etape:ouvrirEtapeStudio,message:messageClaudeStudio,maj:majStudio,ETAPES:ETAPES_STUDIO},cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},boiteEcran:()=>{majCam();const b=CADRE3.on&&CADRE3.b||vue.boite;if(!b)return null;const az=vue.az*Math.PI/180,el=vue.el*Math.PI/180,dir=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)],dr=[Math.cos(az),0,-Math.sin(az)],up=[dir[1]*dr[2]-dir[2]*dr[1],dir[2]*dr[0]-dir[0]*dr[2],dir[0]*dr[1]-dir[1]*dr[0]],w=cv.clientWidth,h=cv.clientHeight,tv=Math.tan(cam.fov*Math.PI/360),th=tv*w/Math.max(1,h),t=[vue.tx,vue.ty,vue.tz],pt=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<8;i++){const q=[0,1,2].map(a=>((i>>a)&1?b.mx[a]:b.mn[a])-t[a]),z=vue.d-pt(q,dir),x=(pt(q,dr)/(z*th)+1)*w/2,y=(1-pt(q,up)/(z*tv))*h/2;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}return{x:x0,y:y0,w:x1-x0,h:y1-y0,W:w,H:h};},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
+window.VIS={studio:{SM,versions:lireVersionsStudio,garder:garderVersionStudio,resultatOp:resultatOpStudio,groupesOp:groupesOpStudio,triangles:trianglesStudio2,code:codeModeleStudio,projeter:projeterStudio,pieces:piecesStudio,ajouter:ajouterPieceStudio,majModele:majModeleStudio,STU,lire:lireStudio,carte:carteStudio,ouvrir:ouvrirStudio,fermer:fermerStudio,ouvert:studioOuvert,etape:ouvrirEtapeStudio,message:messageClaudeStudio,maj:majStudio,ETAPES:ETAPES_STUDIO},cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},boiteEcran:()=>{majCam();const b=CADRE3.on&&CADRE3.b||vue.boite;if(!b)return null;const az=vue.az*Math.PI/180,el=vue.el*Math.PI/180,dir=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)],dr=[Math.cos(az),0,-Math.sin(az)],up=[dir[1]*dr[2]-dir[2]*dr[1],dir[2]*dr[0]-dir[0]*dr[2],dir[0]*dr[1]-dir[1]*dr[0]],w=cv.clientWidth,h=cv.clientHeight,tv=Math.tan(cam.fov*Math.PI/360),th=tv*w/Math.max(1,h),t=[vue.tx,vue.ty,vue.tz],pt=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<8;i++){const q=[0,1,2].map(a=>((i>>a)&1?b.mx[a]:b.mn[a])-t[a]),z=vue.d-pt(q,dir),x=(pt(q,dr)/(z*th)+1)*w/2,y=(1-pt(q,up)/(z*tv))*h/2;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}return{x:x0,y:y0,w:x1-x0,h:y1-y0,W:w,H:h};},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
 scene:{SC,SCST,entrer:entrerScene,sortir:sortirScene,ajouter:ajouterAScene,courante:sceneCourante,synchroniser,boite:boiteScene,viser:viserSc},
 comparer:{CP,entrer:entrerComparer,sortir:sortirComparer,versions:versionsDecodees,mettre:mettreEtape},
 rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauProjet,basculerProjet,projetDe,supprimerProjet,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},
