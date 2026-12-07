@@ -1,13 +1,13 @@
 {
  "v": 1,
- "etat": "encours",
+ "etat": "fini",
  "n": 19,
  "cle": "studio.moulin-a-vent",
  "page": "index.html",
  "nom": "Moulin à vent",
  "qui": "le Claude de Grand Dieu tout-puissant (Studio)",
- "phrase": "Étape Animation du Studio : les quatre ailes et le moyeu du Moulin tournent autour du moyeu, un tour en 8 secondes.",
- "heure": "2026-12-07T10:44:58Z",
+ "phrase": "Le Moulin à vent tourne : l'étape Animation du Studio est publiée.",
+ "heure": "2026-12-07T10:46:48Z",
  "source": "dessin/modeles/lobby/studio-moulin-a-vent.js",
  "etapes": [
   {
