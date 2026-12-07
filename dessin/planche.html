@@ -1210,6 +1210,8 @@ const ICO = {
   lecture: '<path d="M8 5.5v13l10.5-6.5z"/>',
   plein: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   reduire: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
+  // le Direct (12-direct.js) : relire tout de suite (deux flèches, pour ne pas la confondre avec « tourne »)
+  actualiser: '<path d="M4.5 11a7.5 7.5 0 0 1 13-4L20 9.5"/><path d="M20 4.5v5h-5"/><path d="M19.5 13a7.5 7.5 0 0 1-13 4L4 14.5"/><path d="M4 19.5v-5h5"/>',
   vues: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   tourne: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5V9H15"/>',
   outil:
@@ -3945,7 +3947,7 @@ function dessinsCharges2() {
   if (P2.suivre) suivre2();
 }
 // le numéro de version de l'Atelier (le même que dans l'Atelier : fabriquer.py numero()), à côté de « Abtest »
-const NUMERO_ATELIER=116;
+const NUMERO_ATELIER=117;
 function remplirHaut2() {
   const h = $('#ahaut'),
     l1 = cree('div', 'al1'),

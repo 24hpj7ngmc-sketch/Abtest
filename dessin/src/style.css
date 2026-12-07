@@ -1085,6 +1085,21 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct .dioutils button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:rgba(14,16,20,.72);color:var(--a-tx2)}
 #direct .dioutils button.on{color:var(--a-ac)}
 #direct.sansmodele .dioutils{display:none}
+/* le bouton « Actualiser » (la flèche tourne pendant la relecture) et le bouton du plein écran (deux icônes : entrer, sortir) */
+#direct .dioutils #diactu.charge .ico{animation:tourne .7s linear infinite}
+#direct .dioutils #diplein .ico:last-child,#direct .dioutils #diplein.on .ico:first-child{display:none}
+#direct .dioutils #diplein.on .ico:last-child{display:block}
+/* le plein écran (07/12, pleinDirect) : la vue seule, par-dessus l'en-tête de l'Atelier ; l'état, le nom et la phrase restent en haut,
+   par-dessus l'image (on ne les touche pas : un doigt fait tourner le modèle dessous) ; sans modèle, les boutons restent (pour sortir) */
+#direct.plein{display:block;z-index:60;padding-bottom:0}
+#direct.plein .divue{position:absolute;inset:0;margin:0;border:0;border-radius:0}
+#direct.plein .ditete{position:absolute;left:0;right:0;top:0;z-index:2;padding:calc(10px + var(--sat)) calc(16px + env(safe-area-inset-right)) 26px calc(16px + env(safe-area-inset-left));background:linear-gradient(rgba(14,16,20,.82),rgba(14,16,20,.5) 62%,rgba(14,16,20,0));pointer-events:none}
+#direct.plein .dihisto{display:none}
+#direct.plein .dioutils{right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:3}
+#direct.plein.sansmodele .dioutils{display:flex}
+#direct.plein.sansmodele .dioutils #dicentre,#direct.plein.sansmodele .dioutils #ditourne{display:none}
+#direct.plein .dimsg,#direct.plein .diancien{top:auto;bottom:calc(118px + env(safe-area-inset-bottom))}
+#direct.plein .dineuf{top:auto;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3}
 #direct .dineuf{position:absolute;left:50%;top:12px;padding:7px 13px;border-radius:999px;background:var(--a-ac);color:#fff;font-size:13px;font-weight:600;opacity:0;transform:translate(-50%,8px);pointer-events:none}
 #direct .dineuf.vu{animation:dineuf 2.6s ease-out}
 @keyframes dineuf{0%{opacity:0;transform:translate(-50%,8px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}

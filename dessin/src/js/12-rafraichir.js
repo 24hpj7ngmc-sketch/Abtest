@@ -1,5 +1,6 @@
 // Tirer pour actualiser (demandé par le dessinateur le 30/11 ; refait à l'étape 8, commande de Frédéric du 04/12 : « Refais
-// l'actualisation, rends-la plus fluide et dans le thème de l'appli »). Sur l'accueil, la page 3D et la liste plein écran : un doigt
+// l'actualisation, rends-la plus fluide et dans le thème de l'appli »). Sur l'accueil, la page 3D, la liste plein écran et le Direct
+// (07/12 : depuis son en-tête) : un doigt
 // qui descend alors que la page est tout en haut (posé sur l'en-tête ou sur la page) tire le contenu avec lui, avec de la résistance
 // (environ la moitié du mouvement du doigt, de plus en plus dur). Sous l'en-tête descend un rond de 36 px, au thème de l'appli, avec
 // une flèche circulaire au trait (bleu) qui tourne avec la distance tirée et une petite ligne grise dessous (« Tire pour actualiser »).
@@ -37,7 +38,9 @@ const TIRER = { seuil: 70, mort: 6 };
   };
   // la page qui défile sous ce doigt, ou null (pas de tirage ici)
   function defileur(t) {
-    if (!t || !t.closest || t.closest('#scene,.apoignee') || document.body.classList.contains('direct') || studioOuvert()) return null;
+    if (!t || !t.closest || t.closest('#scene,.apoignee') || studioOuvert()) return null;
+    // le Direct (07/12) : on tire depuis l'en-tête ou le haut de l'onglet (pas sur la 3D, qu'un doigt fait tourner), sauf en plein écran
+    if (document.body.classList.contains('direct')) return !DI.plein && t.closest('#ahaut,#direct .ditete') ? $('#direct') : null;
     if (!t.closest('#lhaut,#lcherche,#lcorps,#ahaut,.apanneau,#p3defile')) return null;
     if (t.closest('#liste')) return $('#lcorps');
     if (t.closest('#accueil')) return [...document.querySelectorAll('#accueil .apanneau')].find(x => !x.hidden) || null;
@@ -163,7 +166,15 @@ const TIRER = { seuil: 70, mort: 6 };
   if (ajour)
     requestAnimationFrame(() =>
       setTimeout(() => {
-        const c = !$('#liste').hidden ? $('#lcorps') : accOuvert() ? $(PAGES_ACC[ACC.page]) : $('#p3defile');
+        const c = document.body.classList.contains('direct')
+          ? DI.plein
+            ? null
+            : $('#direct')
+          : !$('#liste').hidden
+            ? $('#lcorps')
+            : accOuvert()
+              ? $(PAGES_ACC[ACC.page])
+              : $('#p3defile');
         if (!c || GESTE.qui) return;
         placer(c);
         etat('ajour');

@@ -1102,6 +1102,21 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct .dioutils button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:rgba(14,16,20,.72);color:var(--a-tx2)}
 #direct .dioutils button.on{color:var(--a-ac)}
 #direct.sansmodele .dioutils{display:none}
+/* le bouton « Actualiser » (la flèche tourne pendant la relecture) et le bouton du plein écran (deux icônes : entrer, sortir) */
+#direct .dioutils #diactu.charge .ico{animation:tourne .7s linear infinite}
+#direct .dioutils #diplein .ico:last-child,#direct .dioutils #diplein.on .ico:first-child{display:none}
+#direct .dioutils #diplein.on .ico:last-child{display:block}
+/* le plein écran (07/12, pleinDirect) : la vue seule, par-dessus l'en-tête de l'Atelier ; l'état, le nom et la phrase restent en haut,
+   par-dessus l'image (on ne les touche pas : un doigt fait tourner le modèle dessous) ; sans modèle, les boutons restent (pour sortir) */
+#direct.plein{display:block;z-index:60;padding-bottom:0}
+#direct.plein .divue{position:absolute;inset:0;margin:0;border:0;border-radius:0}
+#direct.plein .ditete{position:absolute;left:0;right:0;top:0;z-index:2;padding:calc(10px + var(--sat)) calc(16px + env(safe-area-inset-right)) 26px calc(16px + env(safe-area-inset-left));background:linear-gradient(rgba(14,16,20,.82),rgba(14,16,20,.5) 62%,rgba(14,16,20,0));pointer-events:none}
+#direct.plein .dihisto{display:none}
+#direct.plein .dioutils{right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:3}
+#direct.plein.sansmodele .dioutils{display:flex}
+#direct.plein.sansmodele .dioutils #dicentre,#direct.plein.sansmodele .dioutils #ditourne{display:none}
+#direct.plein .dimsg,#direct.plein .diancien{top:auto;bottom:calc(118px + env(safe-area-inset-bottom))}
+#direct.plein .dineuf{top:auto;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3}
 #direct .dineuf{position:absolute;left:50%;top:12px;padding:7px 13px;border-radius:999px;background:var(--a-ac);color:#fff;font-size:13px;font-weight:600;opacity:0;transform:translate(-50%,8px);pointer-events:none}
 #direct .dineuf.vu{animation:dineuf 2.6s ease-out}
 @keyframes dineuf{0%{opacity:0;transform:translate(-50%,8px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
@@ -7242,7 +7257,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=116;
+const NUMERO_ATELIER=117;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -10275,6 +10290,8 @@ recentrerComparer();
 // copie gardée en cache), charge le fichier d'une étape nouvelle et la montre. Le fichier tourne à part, comme une ancienne version de
 // Comparer (modelesDe, 12-comparer.js) : avec un MODELS à lui, qui voit ceux de son île (le lot de l'île, 12-lots.js, si ce n'est pas
 // celle de cette page).
+// Depuis le 07/12 (son essai) : la relecture se fait aussi dans le dépôt lui-même, plus rapide que la page publiée (sourcesDirect) ;
+// un bouton « Actualiser », un plein écran (pleinDirect) et le geste « tirer pour actualiser » depuis l'en-tête (12-rafraichir.js).
 // C'est la seule partie de l'Atelier qui a besoin du réseau : sans lui, l'onglet le dit et réessaie ; tout le reste marche hors ligne.
 // Le dessin : la même 3D que la page (un seul contexte WebGL, comme Comparer) ; pendant que le Direct est ouvert, la boucle
 // (08-boucle.js) dessine sa scène à lui (DI.scene) dans le canvas commun, puis la recopie dans #dicv. En le quittant, taille() rend au
@@ -10309,7 +10326,13 @@ tPrec: 0,
 vigs: [],
 nouveau: 0,
 reveil: null,
-scene: null
+scene: null,
+// d'où lire le Direct (sourcesDirect) et la source de la dernière réponse gardée
+sources: null,
+src: null,
+// le plein écran (pleinDirect) : la vue seule, la phrase par-dessus ; natif : le vrai plein écran du navigateur (pas sur iPhone)
+plein: false,
+natif: false
 };
 // ---------------------------------------------------------------- l'heure, en français
 function ilYaDirect(iso) {
@@ -10373,7 +10396,13 @@ rc.setAttribute('aria-label', 'Recentrer');
 const tr = btnAcc('on', () => tournerDirect(!DI.tourne), ico('tourne'));
 tr.id = 'ditourne';
 tr.setAttribute('aria-label', 'Tourner tout seul');
-outils.append(rc, tr);
+const ac = btnAcc('', () => actualiserDirect(), ico('actualiser'));
+ac.id = 'diactu';
+ac.setAttribute('aria-label', 'Actualiser');
+const pl = btnAcc('', () => pleinDirect(!DI.plein), ico('plein'), ico('reduire'));
+pl.id = 'diplein';
+pl.setAttribute('aria-label', 'Plein écran');
+outils.append(ac, rc, tr, pl);
 const neuf = cree('div', 'dineuf', 'Nouvelle étape');
 neuf.id = 'dineuf';
 v.append(c, vide, msg, ancien, outils, neuf);
@@ -10408,6 +10437,11 @@ try {
 history.replaceState(null, '', '#direct');
 } catch (_) {}
 DI.dirty = true;
+let plein = false;
+try {
+plein = localStorage.getItem('atelier.direct.plein') === '1';
+} catch (_) {}
+if (plein) pleinDirect(true, true);
 majDirect();
 verifierDirect();
 clearInterval(DI.minuterie);
@@ -10423,6 +10457,7 @@ if (!DI.on) return;
 DI.on = false;
 clearInterval(DI.minuterie);
 garderEcranDirect(false);
+if (DI.plein) pleinDirect(false, true);
 document.body.classList.remove('direct');
 $('#direct').hidden = true;
 placerEntete();
@@ -10436,8 +10471,68 @@ noterEcranBientot();
 function placerDirect() {
 const p = $('#direct');
 if (!p || !DI.on) return;
-p.style.top = Math.round($('#ahaut').getBoundingClientRect().bottom) + 'px';
+p.style.top = DI.plein ? '0px' : Math.round($('#ahaut').getBoundingClientRect().bottom) + 'px';
 DI.dirty = true;
+}
+// ---------------------------------------------------------------- le plein écran et le bouton « Actualiser » (07/12)
+// Le plein écran : la vue prend tout l'écran (par-dessus l'en-tête de l'Atelier), l'état, le nom et la phrase du Claude restent
+// en haut, par-dessus l'image ; les étapes continuent d'arriver toutes seules (la même relecture toutes les 10 s). Là où le
+// navigateur le permet (Android), c'est aussi son vrai plein écran ; sur iPhone, l'onglet couvre toute la page. Gardé pour la
+// prochaine ouverture (localStorage « atelier.direct.plein ») ; sansGarder : à l'ouverture et à la fermeture de l'onglet.
+function pleinDirect(oui, sansGarder) {
+const p = $('#direct');
+if (!p) return;
+DI.plein = !!oui;
+p.classList.toggle('plein', DI.plein);
+document.body.classList.toggle('diplein', DI.plein);
+const b = $('#diplein');
+if (b) {
+b.classList.toggle('on', DI.plein);
+b.setAttribute('aria-label', DI.plein ? 'Quitter le plein écran' : 'Plein écran');
+}
+if (!sansGarder) {
+try {
+localStorage.setItem('atelier.direct.plein', DI.plein ? '1' : '0');
+} catch (_) {}
+const e = document.documentElement;
+try {
+if (DI.plein && e.requestFullscreen && !document.fullscreenElement) {
+DI.natif = true;
+e.requestFullscreen().catch(() => (DI.natif = false));
+} else if (!DI.plein && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+} catch (_) {
+DI.natif = false;
+}
+}
+if (!DI.plein) DI.natif = false;
+placerDirect();
+requestAnimationFrame(placerDirect);
+}
+// sorti du vrai plein écran par le geste du téléphone : on quitte aussi le nôtre
+document.addEventListener('fullscreenchange', () => {
+if (!document.fullscreenElement && DI.on && DI.plein && DI.natif) pleinDirect(false);
+});
+// « Actualiser » : relire tout de suite (sans recharger la page, la vue ne bouge pas), puis le dire
+async function actualiserDirect() {
+const b = $('#diactu'),
+avant = DI.sig;
+if (!b || b.classList.contains('charge')) return;
+b.classList.add('charge');
+const t0 = Date.now();
+await verifierDirect(true);
+await new Promise(r => setTimeout(r, Math.max(0, 500 - (Date.now() - t0))));
+b.classList.remove('charge');
+if (DI.reseau === 'horsligne') signalDirect('Pas de réseau');
+else if (DI.sig === avant) signalDirect('À jour');
+}
+// le petit mot qui passe en haut de la vue (« Nouvelle étape », « À jour »)
+function signalDirect(mot) {
+const b = $('#dineuf');
+if (!b) return;
+b.textContent = mot;
+b.classList.remove('vu');
+void b.offsetWidth;
+b.classList.add('vu');
 }
 window.addEventListener('resize', () => requestAnimationFrame(placerDirect));
 // l'écran reste allumé pendant qu'on regarde (là où le navigateur le permet : Safari 16.4 et plus)
@@ -10470,20 +10565,48 @@ if (DI.on && e.target && e.target.closest && e.target.closest('#aaccueil,#aferme
 true
 );
 // ---------------------------------------------------------------- relire direct.json
-async function verifierDirect() {
-if (DI.charge) return;
+// D'où lire le Direct. La page publiée (GitHub Pages) n'a une étape que 30 à 40 s après son envoi : GitHub republie tout le site à
+// chaque envoi, il ne sait pas en republier un morceau. En ligne (….github.io/<dépôt>/), on lit donc aussi les mêmes fichiers dans le
+// dépôt lui-même (raw.githubusercontent.com, sans attendre la republication), et on garde la réponse la plus récente : si le dépôt
+// répond en retard, pas du tout, ou refuse (trop de demandes), la page publiée fait le travail comme avant.
+function sourcesDirect() {
+const L = [{ nom: 'page', base: 'direct/' }],
+m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname),
+depot = location.pathname.split('/')[1];
+if (m && depot) L.unshift({ nom: 'depot', base: 'https://raw.githubusercontent.com/' + m[1] + '/' + depot + '/main/dessin/direct/' });
+return L;
+}
+// a est-elle plus récente que b ? (le numéro de l'étape, puis l'heure : « fini » garde le numéro et change l'heure)
+function plusRecentDirect(a, b) {
+if (!b) return true;
+const na = +a.n || 0,
+nb_ = +b.n || 0;
+return na !== nb_ ? na > nb_ : String(a.heure || '') > String(b.heure || '');
+}
+async function lireDirect(src) {
+const r = await fetch(src.base + 'direct.json?t=' + Date.now(), { cache: 'no-store' });
+if (r.status === 404) return { src, d: null };
+if (!r.ok) throw new Error('HTTP ' + r.status);
+const d = await r.json();
+return { src, d: d && typeof d === 'object' ? d : null };
+}
+async function verifierDirect(attendre) {
+if (DI.charge) {
+// « Actualiser » pendant une relecture : on attend qu'elle finisse
+if (attendre) while (DI.charge) await new Promise(r => setTimeout(r, 80));
+return;
+}
 DI.charge = true;
 try {
-const r = await fetch(DI.url + '?t=' + Date.now(), { cache: 'no-store' });
-if (r.status === 404) {
+if (!DI.sources) DI.sources = sourcesDirect();
+const R = (await Promise.allSettled(DI.sources.map(lireDirect))).filter(x => x.status === 'fulfilled').map(x => x.value);
+if (!R.length) throw new Error('pas de réponse');
 DI.reseau = 'ok';
-await recevoirDirect(null);
-} else if (!r.ok) throw new Error('HTTP ' + r.status);
-else {
-const d = await r.json();
-DI.reseau = 'ok';
-await recevoirDirect(d && typeof d === 'object' ? d : null);
-}
+let m = null;
+for (const x of R) if (x.d && plusRecentDirect(x.d, m && m.d)) m = x;
+// rien nulle part : plus de Direct ; sinon la plus récente, jamais une plus ancienne que celle qu'on montre déjà
+if (!m) await recevoirDirect(null, null);
+else if (!DI.data || !plusRecentDirect(DI.data, m.d)) await recevoirDirect(m.d, m.src);
 DI.verifie = Date.now();
 } catch (e) {
 DI.reseau = 'horsligne';
@@ -10493,12 +10616,14 @@ majDirect();
 }
 }
 // les données reçues : les étapes nouvelles sont chargées, la dernière est montrée (sauf si l'on regarde une étape plus ancienne)
-async function recevoirDirect(d) {
+async function recevoirDirect(d, src) {
 const sig = d ? JSON.stringify([d.n, d.heure, d.etat, d.phrase]) : '';
 if (sig === DI.sig) return;
 const avant = DI.data;
+let arelire = false;
 DI.sig = sig;
 DI.data = d;
+DI.src = src || null;
 const L = d && Array.isArray(d.etapes) ? d.etapes.filter(e => e && Number.isFinite(+e.n) && typeof e.fichier === 'string') : [];
 for (const [n] of DI.etapes) if (!L.some(e => +e.n === n)) DI.etapes.delete(n);
 for (const e of L) {
@@ -10518,14 +10643,22 @@ vig: ''
 };
 DI.etapes.set(n, q);
 await chargerEtapeDirect(q, e.fichier);
+// son fichier n'est encore nulle part (la page pas encore republiée, le dépôt en retard) : on réessaiera à la prochaine relecture
+if (q.absent) {
+DI.etapes.delete(n);
+arelire = true;
+continue;
+}
 DI.vigs.push(q);
 }
+if (arelire) DI.sig = '';
 // une étape de plus : on la montre (si l'on regardait le direct), avec un petit signal
 const dern = derniereDirect();
 if (avant && dern && DI.montre === null && dern.n !== DI.affiche) {
 DI.nouveau = Date.now();
 const b = $('#dineuf');
 if (b) {
+b.textContent = 'Nouvelle étape';
 b.classList.remove('vu');
 void b.offsetWidth;
 b.classList.add('vu');
@@ -10534,11 +10667,23 @@ b.classList.add('vu');
 if (DI.montre !== null && !DI.etapes.has(DI.montre)) DI.montre = null;
 afficherEtapeDirect();
 }
+// le fichier d'une étape : d'abord là où l'on vient de lire direct.json, puis dans l'autre source
 async function chargerEtapeDirect(q, fichier) {
+const L = (DI.sources || sourcesDirect()).slice().sort((a, b) => (b === DI.src) - (a === DI.src));
+let texte = null;
+for (const src of L) {
 try {
-const r = await fetch('direct/' + fichier.replace(/^\/+/, '') + '?n=' + q.n, { cache: 'no-store' });
-if (!r.ok) throw new Error('fichier introuvable (' + r.status + ')');
-const texte = await r.text();
+const r = await fetch(src.base + fichier.replace(/^\/+/, '') + '?h=' + encodeURIComponent(q.heure || q.n), { cache: 'no-store' });
+if (!r.ok) continue;
+texte = await r.text();
+break;
+} catch (_) {}
+}
+if (texte === null) {
+q.absent = true;
+return;
+}
+try {
 const base = await baseDirect(q.page);
 const M = Object.create(base);
 new Function('K', 'SH', 'MODELS', texte)(K, typeof SH !== 'undefined' ? SH : undefined, M);
@@ -10806,7 +10951,7 @@ let g = null;
 p.addEventListener('pointerdown', e => {
 const t = e.target;
 g =
-e.pointerType === 'touch' && e.isPrimary && e.clientX >= GL.bord && !GESTE.qui && !(t.closest && t.closest('#dicv,.dietapes'))
+e.pointerType === 'touch' && e.isPrimary && e.clientX >= GL.bord && !GESTE.qui && !DI.plein && !(t.closest && t.closest('#dicv,.dietapes'))
 ? { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, dx: 0, t0: e.timeStamp }
 : null;
 });
@@ -11026,6 +11171,8 @@ b.append(im, t, cree('span', 'dip', q.phrase || ''));
 r.appendChild(b);
 }
 }
+// pour les essais (l'état, relire tout de suite, la dernière étape)
+window.DIRECT = { DI, verifier: verifierDirect, derniere: derniereDirect, plein: pleinDirect };
 // L'écran où l'on est, gardé pour le rechargement (demandé par Frédéric le 03/12 : « rafraîchi ≠ page précédente ? BUG! »).
 // À chaque changement d'écran (un toucher, une touche, un défilement, un nouveau modèle) et quand la page se cache ou se recharge,
 // sessionStorage « atelier.ecran.<page> » garde : l'écran (accueil et sa page, son filtre, sa recherche, son tri, l'endroit où l'on avait
@@ -11649,6 +11796,8 @@ pause: '<path d="M9 6v12M15 6v12"/>',
 lecture: '<path d="M8 5.5v13l10.5-6.5z"/>',
 plein: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
 reduire: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
+// le Direct (12-direct.js) : relire tout de suite (deux flèches, pour ne pas la confondre avec « tourne »)
+actualiser: '<path d="M4.5 11a7.5 7.5 0 0 1 13-4L20 9.5"/><path d="M20 4.5v5h-5"/><path d="M19.5 13a7.5 7.5 0 0 1-13 4L4 14.5"/><path d="M4 19.5v-5h5"/>',
 vues: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
 tourne: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5V9H15"/>',
 outil:
@@ -14125,7 +14274,8 @@ $('#bplus').addEventListener('click', ouvrirPlus);
 $('#pferme').addEventListener('click', fermerPlus);
 $('#pfond').addEventListener('click', fermerPlus);
 // Tirer pour actualiser (demandé par le dessinateur le 30/11 ; refait à l'étape 8, commande de Frédéric du 04/12 : « Refais
-// l'actualisation, rends-la plus fluide et dans le thème de l'appli »). Sur l'accueil, la page 3D et la liste plein écran : un doigt
+// l'actualisation, rends-la plus fluide et dans le thème de l'appli »). Sur l'accueil, la page 3D, la liste plein écran et le Direct
+// (07/12 : depuis son en-tête) : un doigt
 // qui descend alors que la page est tout en haut (posé sur l'en-tête ou sur la page) tire le contenu avec lui, avec de la résistance
 // (environ la moitié du mouvement du doigt, de plus en plus dur). Sous l'en-tête descend un rond de 36 px, au thème de l'appli, avec
 // une flèche circulaire au trait (bleu) qui tourne avec la distance tirée et une petite ligne grise dessous (« Tire pour actualiser »).
@@ -14163,7 +14313,9 @@ ind.dataset.e = e;
 };
 // la page qui défile sous ce doigt, ou null (pas de tirage ici)
 function defileur(t) {
-if (!t || !t.closest || t.closest('#scene,.apoignee') || document.body.classList.contains('direct') || studioOuvert()) return null;
+if (!t || !t.closest || t.closest('#scene,.apoignee') || studioOuvert()) return null;
+// le Direct (07/12) : on tire depuis l'en-tête ou le haut de l'onglet (pas sur la 3D, qu'un doigt fait tourner), sauf en plein écran
+if (document.body.classList.contains('direct')) return !DI.plein && t.closest('#ahaut,#direct .ditete') ? $('#direct') : null;
 if (!t.closest('#lhaut,#lcherche,#lcorps,#ahaut,.apanneau,#p3defile')) return null;
 if (t.closest('#liste')) return $('#lcorps');
 if (t.closest('#accueil')) return [...document.querySelectorAll('#accueil .apanneau')].find(x => !x.hidden) || null;
@@ -14289,7 +14441,15 @@ sessionStorage.removeItem('atelier.ajour');
 if (ajour)
 requestAnimationFrame(() =>
 setTimeout(() => {
-const c = !$('#liste').hidden ? $('#lcorps') : accOuvert() ? $(PAGES_ACC[ACC.page]) : $('#p3defile');
+const c = document.body.classList.contains('direct')
+? DI.plein
+? null
+: $('#direct')
+: !$('#liste').hidden
+? $('#lcorps')
+: accOuvert()
+? $(PAGES_ACC[ACC.page])
+: $('#p3defile');
 if (!c || GESTE.qui) return;
 placer(c);
 etat('ajour');

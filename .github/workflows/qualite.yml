@@ -6,7 +6,9 @@ name: Qualité
 on:
   push:
     branches: ['**']
-    paths-ignore: ['qualite/poids.csv', '**.md']
+    # dessin/direct/** : les étapes du Direct de l'Atelier (dessin/direct.py) ne changent ni le jeu ni les pages : pas de séries pour elles
+    # (elles annulaient en plus la série du vrai commit d'avant, par « cancel-in-progress »)
+    paths-ignore: ['qualite/poids.csv', '**.md', 'dessin/direct/**']
   workflow_dispatch:
     inputs:
       mode:
