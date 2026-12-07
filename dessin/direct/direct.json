@@ -1,25 +1,15 @@
 {
  "v": 1,
  "etat": "encours",
- "n": 22,
+ "n": 23,
  "cle": "studio.rabbit-head",
  "page": "index.html",
  "nom": "Lapin roi (maquette)",
  "qui": "Claude du dessinateur",
- "phrase": "Le socle et le corps du lapin (maquette en blocs gris)",
- "heure": "2026-12-07T18:54:13Z",
+ "phrase": "La tête, d'après ton dessin de face : joues, yeux, oreilles, moustaches, nœud papillon",
+ "heure": "2026-12-07T18:54:34Z",
  "source": "dessin/modeles/lobby/studio-rabbit-head.js",
  "etapes": [
-  {
-   "n": 18,
-   "fichier": "etapes/18.js",
-   "heure": "2026-12-07T09:28:45Z",
-   "phrase": "Le camion, ses flammes et sa fumée : premier jet",
-   "cle": "camion.feu",
-   "page": "toit.html",
-   "nom": "Camion en feu",
-   "source": "dessin/modeles/toit/camion-feu.js"
-  },
   {
    "n": 19,
    "fichier": "etapes/19.js",
@@ -55,6 +45,16 @@
    "fichier": "etapes/22.js",
    "heure": "2026-12-07T18:54:13Z",
    "phrase": "Le socle et le corps du lapin (maquette en blocs gris)",
+   "cle": "studio.rabbit-head",
+   "page": "index.html",
+   "nom": "Lapin roi (maquette)",
+   "source": "dessin/modeles/lobby/studio-rabbit-head.js"
+  },
+  {
+   "n": 23,
+   "fichier": "etapes/23.js",
+   "heure": "2026-12-07T18:54:34Z",
+   "phrase": "La tête, d'après ton dessin de face : joues, yeux, oreilles, moustaches, nœud papillon",
    "cle": "studio.rabbit-head",
    "page": "index.html",
    "nom": "Lapin roi (maquette)",
