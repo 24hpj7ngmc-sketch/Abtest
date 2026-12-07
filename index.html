@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V19.3</title>
+<title>Abtest. V19.4</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -45857,7 +45857,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V19.3', secret: devSecret }
+version: { texte: 'V19.4', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -56307,6 +56307,8 @@ P.obs.length = 0;
 P.val = [];
 const by = {};
 for (const S of P.sc) by[S.kn + S.v] = S;
+const pk = PKS && PKS.on;
+if (PKS) PKS.anciens = [];
 for (const c of P.cand) {
 const [x, z] = c,
 r = Math.hypot(x, z),
@@ -56315,7 +56317,7 @@ S = by[kn + v];
 if (!S || r > RI - (kn === 'roc' && v === 2 ? 12 : 7)) continue;
 const big = kn === 'roc' ? [1.8, 3.2, 4.2][v] : kn === 'arbre' ? 1.6 : 0.6;
 if (citProche(x, z, 2.5 + big)) continue;
-if (PKS && PKS.on && packsDans(x, z, 4)) continue;
+if (pk && packsDans(x, z, 4)) continue;
 const h = hAt(x, z);
 if (h < -0.3) continue;
 const sl = Math.max(Math.abs(hAt(x + 2, z) - hAt(x - 2, z)), Math.abs(hAt(x, z + 2) - hAt(x, z - 2))) / 4;
@@ -56331,6 +56333,10 @@ P.caveAt &&
 (Math.hypot(P.caveAt[0] - x, P.caveAt[1] - z) < 8 + big || Math.hypot(P.caveF[0] - x, P.caveF[1] - z) < 9 + big)
 )
 continue;
+if (pk && !(kn === 'roc' && v === 2)) {
+PKS.anciens.push([x, z, kn, v]);
+continue;
+}
 P.val.push([
 c,
 S,
@@ -56340,6 +56346,7 @@ kn === 'sol' ? 62 : kn === 'roc' && v === 2 ? 210 : 112
 if (kn === 'roc' && v > 0) P.obs.push([x, z, v === 2 ? 1.9 : 1.5]);
 }
 payScatterShow();
+if (pk) packsPaysage();
 }
 function payScatterShow() {
 const P = PAY;
@@ -57417,6 +57424,9 @@ nh: null,
 foret: null,
 tuiles: [],
 obs: [],
+anciens: [],
+sig: '',
+refaire: 0,
 herbe: null,
 masque: null,
 sol0: null,
@@ -57579,16 +57589,18 @@ if (max > 1 && max < 30) for (let q = 0; q < NV; q++) nh[q] = Math.min(31, nh[q]
 return nh;
 }
 function pksMasque() {
-const [zx, zz, zr] = PKS.zone,
-n = Math.ceil((zr * 2) / 2) + 1,
+const n = Math.ceil(RI) + 1,
 M = new Uint8Array(n * n);
 for (let j = 0; j < n; j++)
 for (let i = 0; i < n; i++) {
-const x = zx - zr + i * 2,
-z = zz - zr + j * 2;
-M[i + j * n] = pksLibre(x, z, 0.3) ? 1 : 0;
+const x = -RI + i * 2,
+z = -RI + j * 2;
+if (!pksLibre(x, z, 0.3, true)) continue;
+const h = hAt(x, z);
+if (h < -0.2 || Math.max(Math.abs(hAt(x + 2, z) - h), Math.abs(hAt(x, z + 2) - h)) > 2.2) continue;
+M[i + j * n] = 1;
 }
-PKS.masque = { M, n, x0: zx - zr, z0: zz - zr };
+PKS.masque = { M, n, x0: -RI, z0: -RI };
 }
 function pksMasqueOk(x, z) {
 const K = PKS.masque,
@@ -57596,13 +57608,13 @@ i = Math.round((x - K.x0) / 2),
 j = Math.round((z - K.z0) / 2);
 return i >= 0 && j >= 0 && i < K.n && j < K.n && K.M[i + j * K.n] === 1;
 }
-function pksLibre(x, z, pad) {
-if (!packsDans(x, z, -2)) return false;
+function pksLibre(x, z, pad, partout) {
+if (!partout && !packsDans(x, z, -2)) return false;
 if (Math.hypot(x, z) > RI - 5) return false;
 if (citProche(x, z, pad + 4)) return false;
 if (payNearRoad(x, z, pad)) return false;
 if (payNearRiv(x, z, pad + 1)) return false;
-if (pksCheminD(x, z) < pad + 2.2) return false;
+if (packsDans(x, z, 6) && pksCheminD(x, z) < pad + 2.2) return false;
 for (const B of save.vil) if (Math.hypot(B.x - x, B.z - z) < rOf(B) + pad) return false;
 return true;
 }
@@ -57810,7 +57822,7 @@ const rnd = pksRnd(5);
 for (let j = 768; j < 1024; j++)
 for (let i = 768; i < 1024; i++) {
 const q = (j * 1024 + i) * 4,
-v = 0.86 + rnd() * 0.2;
+v = 0.68 + rnd() * 0.16;
 D[q] = moy.Pine[0] * v;
 D[q + 1] = moy.Pine[1] * v;
 D[q + 2] = moy.Pine[2] * v;
@@ -58060,7 +58072,23 @@ z2 = z + Math.sin(b) * 3.5;
 if (pksLibre(x2, z2, 1)) add(pick(PKS_SOUS), x2, z2, 0.8 + rnd() * 0.4);
 }
 }
-return { pose, obs, arbres: nArbres, bosquets: nB };
+let nIle = 0;
+for (const [x, z, kn, v] of PKS.anciens) {
+nIle++;
+if (kn === 'arbre') {
+add(pick(PKS_ARBRES), x, z, 0.8 + rnd() * 0.4);
+nArbres++;
+for (let k = 0; k < 2; k++) {
+const b = rnd() * 6.28,
+x2 = x + Math.cos(b) * 3.5,
+z2 = z + Math.sin(b) * 3.5;
+if (pksLibre(x2, z2, 1, true)) add(pick(PKS_SOUS), x2, z2, 0.8 + rnd() * 0.4);
+}
+} else if (kn === 'roc')
+add('Rock_' + (v ? 3 + Math.floor(rnd() * 3) : 1 + Math.floor(rnd() * 2)), x, z, 0.8 + rnd() * 0.6);
+else add(pick(PKS_SOUS), x, z, 0.8 + rnd() * 0.5);
+}
+return { pose, obs, arbres: nArbres, bosquets: nB, ile: nIle };
 }
 function pksForet(lib, S) {
 const grp = new THREE.Group(),
@@ -58244,7 +58272,7 @@ n = {};
 H.sx = LB.x;
 H.sz = LB.z;
 for (const k in H.lots) n[k] = 0;
-if (packsDans(LB.x, LB.z, R)) {
+{
 const i0 = Math.floor((LB.x - R) / c),
 i1 = Math.ceil((LB.x + R) / c),
 j0 = Math.floor((LB.z - R) / c),
@@ -58678,23 +58706,30 @@ if (u.lab) u.lab.position.y = o.labY;
 if (u.hv) u.hv.position.y = o.hvY;
 u.pks = null;
 }
-async function packsAllumer() {
-PKS.part = true;
-PKS.err = '';
-const t0 = performance.now();
-try {
-pksChemin();
-PKS.nh = pksCollines();
-PKS.on = true;
-terrDraw();
+function pksSig() {
+let s = PKS.anciens.length + '|' + Math.round(RI);
+for (const B of save.vil) s += '|' + B.id + ',' + Math.round(B.x) + ',' + Math.round(B.z) + ',' + Math.round(rOf(B));
+return s;
+}
+function pksOter() {
+if (!PKS.foret) return;
+lob.remove(PKS.foret);
+for (const U of PKS.tuiles) for (const m of [U.loin, U.rocs]) if (m && m.geometry.dispose) m.geometry.dispose();
+if (PKS.ruban && PKS.ruban.geometry.dispose) PKS.ruban.geometry.dispose();
+PKS.foret = null;
+PKS.tuiles = [];
+PKS.res = null;
+PKS.herbe = null;
+}
+function pksPoser() {
+const lib = PKS.lib,
+t0 = performance.now();
+pksOter();
+PKS.pose = true;
+payScatter();
+PKS.pose = false;
+PKS.sig = pksSig();
 pksMasque();
-PKS.sol0 = terrM.material.map;
-PKS.sol = PKS.sol || pksSolTexture();
-terrM.material.map = PKS.sol;
-terrM.material.needsUpdate = true;
-for (const B of save.vil) if (B.t === 'marchand') packsMarchand(B, vilV.get(B.id));
-const lib = await pksBiblio();
-if (!PKS.on) return;
 const S = pksSemer(lib),
 F = pksForet(lib, S),
 grp = new THREE.Group();
@@ -58714,21 +58749,37 @@ for (let q = 0; q < NV; q++) if (PKS.nh[q] > max) max = PKS.nh[q];
 Object.assign(PKS.info, {
 arbres: S.arbres,
 bosquets: S.bosquets,
+ile: S.ile,
 objets: S.pose.length,
 tuiles: F.tuiles.length,
 triangles: Math.round(F.tri),
 trianglesLoin: Math.round(F.triLoin),
-modeles: Object.keys(lib)
-.filter(k => lib[k].moyen || lib[k].lointain)
-.map(k => [
-k,
-lib[k].tri,
-lib[k].moyen ? lib[k].moyen.tri : 0,
-lib[k].lointain ? lib[k].lointain.I.length / 3 : 0
-]),
 collineMax: +max.toFixed(1),
-ms: Math.round(performance.now() - t0)
+msPose: Math.round(performance.now() - t0)
 });
+}
+function packsPaysage() {
+if (!PKS.on || PKS.pose || !PKS.foret) return;
+if (pksSig() !== PKS.sig) PKS.refaire = 0.8;
+}
+async function packsAllumer() {
+PKS.part = true;
+PKS.err = '';
+const t0 = performance.now();
+try {
+pksChemin();
+PKS.nh = pksCollines();
+PKS.on = true;
+terrDraw();
+PKS.sol0 = terrM.material.map;
+PKS.sol = PKS.sol || pksSolTexture();
+terrM.material.map = PKS.sol;
+terrM.material.needsUpdate = true;
+for (const B of save.vil) if (B.t === 'marchand') packsMarchand(B, vilV.get(B.id));
+PKS.lib = await pksBiblio();
+if (!PKS.on) return;
+pksPoser();
+PKS.info.ms = Math.round(performance.now() - t0);
 payMark();
 } catch (e) {
 PKS.err = e.message;
@@ -58739,12 +58790,9 @@ PKS.part = false;
 }
 function packsEteindre() {
 PKS.on = false;
-if (PKS.foret) lob.remove(PKS.foret);
-PKS.foret = null;
-PKS.tuiles = [];
-PKS.res = null;
+pksOter();
 PKS.obs = [];
-PKS.herbe = null;
+PKS.anciens = [];
 PKS.nh = null;
 if (PKS.sol0) {
 terrM.material.map = PKS.sol0;
@@ -58777,6 +58825,14 @@ return;
 }
 if (!v && PKS.on) return packsEteindre();
 if (!PKS.on || !PKS.foret) return;
+if (PKS.refaire > 0) {
+PKS.refaire -= dt;
+if (PKS.refaire <= 0) {
+if (PAY.dirty > 0)
+PKS.refaire = 0.3;
+else if (pksSig() !== PKS.sig) pksPoser();
+}
+}
 const cy = LB.y + (LB.eye || 1.6),
 fx = -Math.sin(LB.yaw) * Math.cos(LB.pitch),
 fy = Math.sin(LB.pitch),

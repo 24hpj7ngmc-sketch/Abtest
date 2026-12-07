@@ -239,6 +239,8 @@ function payScatter() {
   P.val = [];
   const by = {};
   for (const S of P.sc) by[S.kn + S.v] = S;
+  const pk = PKS && PKS.on; // (nature partout) l'essai des packs allumé : arbres, plantes et rochers (sauf les grands pitons) laissent leur place à la nature des packs
+  if (PKS) PKS.anciens = [];
   for (const c of P.cand) {
     const [x, z] = c,
       r = Math.hypot(x, z),
@@ -247,7 +249,7 @@ function payScatter() {
     if (!S || r > RI - (kn === 'roc' && v === 2 ? 12 : 7)) continue;
     const big = kn === 'roc' ? [1.8, 3.2, 4.2][v] : kn === 'arbre' ? 1.6 : 0.6;
     if (citProche(x, z, 2.5 + big)) continue; // rien ne pousse dans l'emprise de la Citadelle des portails
-    if (PKS && PKS.on && packsDans(x, z, 4)) continue; // (socle des packs) la forêt de l'essai a la zone pour elle (lobby/packs.js)
+    if (pk && packsDans(x, z, 4)) continue; // (socle des packs) la forêt de l'essai a la zone pour elle (lobby/packs.js)
     const h = hAt(x, z);
     if (h < -0.3) continue;
     const sl = Math.max(Math.abs(hAt(x + 2, z) - hAt(x - 2, z)), Math.abs(hAt(x, z + 2) - hAt(x, z - 2))) / 4;
@@ -263,6 +265,10 @@ function payScatter() {
       (Math.hypot(P.caveAt[0] - x, P.caveAt[1] - z) < 8 + big || Math.hypot(P.caveF[0] - x, P.caveF[1] - z) < 9 + big)
     )
       continue;
+    if (pk && !(kn === 'roc' && v === 2)) {
+      PKS.anciens.push([x, z, kn, v]);
+      continue;
+    }
     P.val.push([
       c,
       S,
@@ -272,6 +278,7 @@ function payScatter() {
     if (kn === 'roc' && v > 0) P.obs.push([x, z, v === 2 ? 1.9 : 1.5]);
   }
   payScatterShow();
+  if (pk) packsPaysage();
 }
 // n'affiche que ce qui est assez près du joueur (les grands pitons se voient de loin)
 function payScatterShow() {

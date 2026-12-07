@@ -22,6 +22,9 @@ var PKS = {
   foret: null, // le groupe de la forêt et ses tuiles
   tuiles: [],
   obs: [], // troncs et rochers : cercles d'obstacle [x, z, r]
+  anciens: [], // (nature partout) les arbres, rochers et plantes du paysage d'avant que la nature des packs remplace : [x, z, genre, variante], rempli par payScatter
+  sig: '', // ce que la nature a suivi (paysage d'avant, bâtiments, taille de l'île) : elle est refaite quand ça change
+  refaire: 0,
   herbe: null, // les touffes autour du joueur
   masque: null, // la grille (2 m) des places libres de la zone (ni chemin, ni route, ni rivière, ni bâtiment)
   sol0: null, // la texture du terrain d'avant
@@ -193,18 +196,21 @@ function pksCollines() {
   if (max > 1 && max < 30) for (let q = 0; q < NV; q++) nh[q] = Math.min(31, nh[q] * Math.min(1.9, 30 / max));
   return nh;
 }
-// la grille (2 m) des places libres de la zone : 1 = on peut y semer (ni chemin, ni route, ni rivière, ni bâtiment, ni Citadelle)
+// (nature partout) la grille (2 m) des places libres de toute l'île : 1 = les touffes peuvent y pousser (ni chemin, ni route, ni rivière, ni bâtiment, ni Citadelle,
+// ni eau, ni pente raide)
 function pksMasque() {
-  const [zx, zz, zr] = PKS.zone,
-    n = Math.ceil((zr * 2) / 2) + 1,
+  const n = Math.ceil(RI) + 1,
     M = new Uint8Array(n * n);
   for (let j = 0; j < n; j++)
     for (let i = 0; i < n; i++) {
-      const x = zx - zr + i * 2,
-        z = zz - zr + j * 2;
-      M[i + j * n] = pksLibre(x, z, 0.3) ? 1 : 0;
+      const x = -RI + i * 2,
+        z = -RI + j * 2;
+      if (!pksLibre(x, z, 0.3, true)) continue;
+      const h = hAt(x, z);
+      if (h < -0.2 || Math.max(Math.abs(hAt(x + 2, z) - h), Math.abs(hAt(x, z + 2) - h)) > 2.2) continue;
+      M[i + j * n] = 1;
     }
-  PKS.masque = { M, n, x0: zx - zr, z0: zz - zr };
+  PKS.masque = { M, n, x0: -RI, z0: -RI };
 }
 function pksMasqueOk(x, z) {
   const K = PKS.masque,
@@ -212,13 +218,14 @@ function pksMasqueOk(x, z) {
     j = Math.round((z - K.z0) / 2);
   return i >= 0 && j >= 0 && i < K.n && j < K.n && K.M[i + j * K.n] === 1;
 }
-function pksLibre(x, z, pad) {
-  if (!packsDans(x, z, -2)) return false;
+// libre pour semer ? Dans la zone de la forêt seulement, ou sur toute l'île (partout)
+function pksLibre(x, z, pad, partout) {
+  if (!partout && !packsDans(x, z, -2)) return false;
   if (Math.hypot(x, z) > RI - 5) return false;
   if (citProche(x, z, pad + 4)) return false;
   if (payNearRoad(x, z, pad)) return false;
   if (payNearRiv(x, z, pad + 1)) return false;
-  if (pksCheminD(x, z) < pad + 2.2) return false;
+  if (packsDans(x, z, 6) && pksCheminD(x, z) < pad + 2.2) return false;
   for (const B of save.vil) if (Math.hypot(B.x - x, B.z - z) < rOf(B) + pad) return false;
   return true;
 }
@@ -436,7 +443,7 @@ function pksAtlas(lib) {
   for (let j = 768; j < 1024; j++)
     for (let i = 768; i < 1024; i++) {
       const q = (j * 1024 + i) * 4,
-        v = 0.86 + rnd() * 0.2;
+        v = 0.68 + rnd() * 0.16; // plus sombre que la moyenne : de loin, un sapin est à l'ombre de ses branches
       D[q] = moy.Pine[0] * v;
       D[q + 1] = moy.Pine[1] * v;
       D[q + 2] = moy.Pine[2] * v;
@@ -694,7 +701,24 @@ function pksSemer(lib) {
       if (pksLibre(x2, z2, 1)) add(pick(PKS_SOUS), x2, z2, 0.8 + rnd() * 0.4);
     }
   }
-  return { pose, obs, arbres: nArbres, bosquets: nB };
+  // (nature partout) hors de la forêt : chaque arbre, rocher et plante du paysage d'avant (PKS.anciens, déjà à une place permise) devient un modèle des packs
+  let nIle = 0;
+  for (const [x, z, kn, v] of PKS.anciens) {
+    nIle++;
+    if (kn === 'arbre') {
+      add(pick(PKS_ARBRES), x, z, 0.8 + rnd() * 0.4);
+      nArbres++;
+      for (let k = 0; k < 2; k++) {
+        const b = rnd() * 6.28,
+          x2 = x + Math.cos(b) * 3.5,
+          z2 = z + Math.sin(b) * 3.5;
+        if (pksLibre(x2, z2, 1, true)) add(pick(PKS_SOUS), x2, z2, 0.8 + rnd() * 0.4);
+      }
+    } else if (kn === 'roc')
+      add('Rock_' + (v ? 3 + Math.floor(rnd() * 3) : 1 + Math.floor(rnd() * 2)), x, z, 0.8 + rnd() * 0.6);
+    else add(pick(PKS_SOUS), x, z, 0.8 + rnd() * 0.5);
+  }
+  return { pose, obs, arbres: nArbres, bosquets: nB, ile: nIle };
 }
 // (forêt allégée) les tuiles (40 m) : la liste de leurs objets (matrice prête), et leur maillage « de loin » fondu (arbres : 1 appel ; rochers : 1 appel)
 function pksForet(lib, S) {
@@ -883,7 +907,7 @@ function pksHerbePoser(dem) {
   H.sx = LB.x;
   H.sz = LB.z;
   for (const k in H.lots) n[k] = 0;
-  if (packsDans(LB.x, LB.z, R)) {
+  {
     const i0 = Math.floor((LB.x - R) / c),
       i1 = Math.ceil((LB.x + R) / c),
       j0 = Math.floor((LB.z - R) / c),
@@ -1326,6 +1350,65 @@ function pksMarchandRendre(g) {
   if (u.hv) u.hv.position.y = o.hvY;
   u.pks = null;
 }
+// ---- (nature partout) la nature posée (ou reposée) : le paysage d'avant refait d'abord (payScatter remplit PKS.anciens), puis le masque des touffes,
+// le semis, les tuiles, le chemin, les touffes. Refait quand l'île a changé (bâtiment posé ou déplacé, île agrandie) : pksSig, packsPaysage.
+function pksSig() {
+  let s = PKS.anciens.length + '|' + Math.round(RI);
+  for (const B of save.vil) s += '|' + B.id + ',' + Math.round(B.x) + ',' + Math.round(B.z) + ',' + Math.round(rOf(B));
+  return s;
+}
+function pksOter() {
+  if (!PKS.foret) return;
+  lob.remove(PKS.foret);
+  for (const U of PKS.tuiles) for (const m of [U.loin, U.rocs]) if (m && m.geometry.dispose) m.geometry.dispose();
+  if (PKS.ruban && PKS.ruban.geometry.dispose) PKS.ruban.geometry.dispose();
+  PKS.foret = null;
+  PKS.tuiles = [];
+  PKS.res = null;
+  PKS.herbe = null;
+}
+function pksPoser() {
+  const lib = PKS.lib,
+    t0 = performance.now();
+  pksOter();
+  PKS.pose = true;
+  payScatter();
+  PKS.pose = false;
+  PKS.sig = pksSig();
+  pksMasque();
+  const S = pksSemer(lib),
+    F = pksForet(lib, S),
+    grp = new THREE.Group();
+  grp.add(F.grp);
+  PKS.ruban = pksRuban();
+  grp.add(PKS.ruban);
+  PKS.herbe = pksHerbeFaire(lib);
+  grp.add(PKS.herbe.grp);
+  lob.add(grp);
+  PKS.foret = grp;
+  PKS.tuiles = F.tuiles;
+  PKS.res = F.res;
+  PKS.rx = PKS.rz = 1e9;
+  PKS.obs = S.obs;
+  let max = 0;
+  for (let q = 0; q < NV; q++) if (PKS.nh[q] > max) max = PKS.nh[q];
+  Object.assign(PKS.info, {
+    arbres: S.arbres,
+    bosquets: S.bosquets,
+    ile: S.ile,
+    objets: S.pose.length,
+    tuiles: F.tuiles.length,
+    triangles: Math.round(F.tri),
+    trianglesLoin: Math.round(F.triLoin),
+    collineMax: +max.toFixed(1),
+    msPose: Math.round(performance.now() - t0)
+  });
+}
+// appelé par payScatter (lobby/paysage.js) quand il a fini : si l'île a changé, la nature est reposée un peu plus tard (le temps que tout soit en place)
+function packsPaysage() {
+  if (!PKS.on || PKS.pose || !PKS.foret) return;
+  if (pksSig() !== PKS.sig) PKS.refaire = 0.8;
+}
 // ---- allumer / éteindre
 async function packsAllumer() {
   PKS.part = true;
@@ -1336,49 +1419,16 @@ async function packsAllumer() {
     PKS.nh = pksCollines();
     PKS.on = true; // dès maintenant : terrDraw ajoute les collines, payScatter laisse la zone libre, vilView pose le Marchand en kit
     terrDraw();
-    pksMasque();
     // le sol : la texture d'herbe
     PKS.sol0 = terrM.material.map;
     PKS.sol = PKS.sol || pksSolTexture();
     terrM.material.map = PKS.sol;
     terrM.material.needsUpdate = true;
     for (const B of save.vil) if (B.t === 'marchand') packsMarchand(B, vilV.get(B.id));
-    const lib = await pksBiblio();
+    PKS.lib = await pksBiblio();
     if (!PKS.on) return;
-    const S = pksSemer(lib),
-      F = pksForet(lib, S),
-      grp = new THREE.Group();
-    grp.add(F.grp);
-    PKS.ruban = pksRuban();
-    grp.add(PKS.ruban);
-    PKS.herbe = pksHerbeFaire(lib);
-    grp.add(PKS.herbe.grp);
-    lob.add(grp);
-    PKS.foret = grp;
-    PKS.tuiles = F.tuiles;
-    PKS.res = F.res;
-    PKS.rx = PKS.rz = 1e9;
-    PKS.obs = S.obs;
-    let max = 0;
-    for (let q = 0; q < NV; q++) if (PKS.nh[q] > max) max = PKS.nh[q];
-    Object.assign(PKS.info, {
-      arbres: S.arbres,
-      bosquets: S.bosquets,
-      objets: S.pose.length,
-      tuiles: F.tuiles.length,
-      triangles: Math.round(F.tri),
-      trianglesLoin: Math.round(F.triLoin),
-      modeles: Object.keys(lib)
-        .filter(k => lib[k].moyen || lib[k].lointain)
-        .map(k => [
-          k,
-          lib[k].tri,
-          lib[k].moyen ? lib[k].moyen.tri : 0,
-          lib[k].lointain ? lib[k].lointain.I.length / 3 : 0
-        ]),
-      collineMax: +max.toFixed(1),
-      ms: Math.round(performance.now() - t0)
-    });
+    pksPoser();
+    PKS.info.ms = Math.round(performance.now() - t0);
     payMark();
   } catch (e) {
     PKS.err = e.message;
@@ -1389,12 +1439,9 @@ async function packsAllumer() {
 }
 function packsEteindre() {
   PKS.on = false;
-  if (PKS.foret) lob.remove(PKS.foret);
-  PKS.foret = null;
-  PKS.tuiles = [];
-  PKS.res = null;
+  pksOter();
   PKS.obs = [];
-  PKS.herbe = null;
+  PKS.anciens = [];
   PKS.nh = null;
   if (PKS.sol0) {
     terrM.material.map = PKS.sol0;
@@ -1430,6 +1477,14 @@ function packsTick(dt) {
   }
   if (!v && PKS.on) return packsEteindre();
   if (!PKS.on || !PKS.foret) return;
+  if (PKS.refaire > 0) {
+    PKS.refaire -= dt;
+    if (PKS.refaire <= 0) {
+      if (PAY.dirty > 0)
+        PKS.refaire = 0.3; // le paysage se refait : on attend
+      else if (pksSig() !== PKS.sig) pksPoser();
+    }
+  }
   const cy = LB.y + (LB.eye || 1.6),
     fx = -Math.sin(LB.yaw) * Math.cos(LB.pitch),
     fy = Math.sin(LB.pitch),

@@ -147,6 +147,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     I.info.marchand
   );
   ok('la forêt est posée (arbres, bosquets)', I.info.arbres > 40 && I.info.bosquets > 2, I.info);
+  // (nature partout) hors de la forêt, les arbres, rochers et plantes du paysage d'avant sont remplacés par ceux des packs ; l'herbe pousse sur toute l'île
+  const NP = await A.evaluate(() => {
+    const g = __g(),
+      K = g.PKS.masque;
+    let libres = 0;
+    for (let i = 0; i < K.M.length; i++) libres += K.M[i];
+    return {
+      ile: g.PKS.info.ile,
+      anciens: g.PKS.anciens.length,
+      vieux: g.PAY.val.filter(V => !(V[1].kn === 'roc' && V[1].v === 2)).length,
+      libres,
+      ouest: g.PKS.tuiles.filter(U => U.x < -100).length
+    };
+  });
+  ok(
+    'la nature des packs remplace le paysage d’avant sur toute l’île',
+    NP.ile > 100 && NP.ile === NP.anciens && NP.vieux === 0 && NP.ouest > 5 && NP.libres > 5000,
+    NP
+  );
   ok('les collines montent vers 30 m', I.info.collineMax > 20 && I.info.collineMax < 36, I.info.collineMax);
   // les collines : vertes (la couleur sans NH), dans HTT, jamais dans la sauvegarde
   const C = await A.evaluate(() => {

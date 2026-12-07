@@ -114,8 +114,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ['chemin', [205, 18, 258, 26]],
     ['village', [138, 28, 230, 15]],
     ['haut', [200, -40, 240, 30]],
-    ['bosquet', [240, 0, 250, -12]]
+    ['bosquet', [240, 0, 250, -12]],
+    ['centre', [75, 70, 0, 0]],
+    ['place', [-40, 95, 10, 20]],
+    ['ouest', [-150, 40, -220, 0]],
+    ['sud', [20, 170, -40, 260]],
+    ['nord', [-60, -150, 0, -260]]
   ];
+  if (process.env.VUES) vues.splice(0, vues.length, ...vues.filter(v => process.env.VUES.split(',').includes(v[0])));
   const TR = {};
   for (const [n, v] of vues) {
     await A.evaluate(v => {
