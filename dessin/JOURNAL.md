@@ -3,6 +3,12 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-07 — Le camion en feu (le Claude du dessinateur)
+- **Pour le dessinateur** : un nouveau modèle, **Camion en feu**, dans l'île Dernier Toit, catégorie « Véhicules » (nouvelle). Un camion de livraison accidenté qui brûle : cabine rouge, caisse crevée par le feu, porte arrière arrachée, pneu éclaté, débris et braises par terre. Les flammes dansent (trois foyers : caisse, cabine, moteur), la fumée monte doucement. Fait sans dessin, d'après ta phrase « Fais-moi un camion en feu ».
+- Fichier : `modeles/toit/camion-feu.js` (`camion.feu`, nouveau ; `origine = { de: 'claude' }`, `categorie = 'Véhicules'`, icône `boite`). 3 760 triangles ; 7,6 × 2,5 m, 3,4 m de haut sans flammes ni fumée (fumée jusqu'à 14 m). Une proposition : pas de collisions, pas dans le jeu.
+- Tests : `node dessin/test.js` : modèles 0 raté (index 187 OK, toit 137 OK, île 156 OK) ; `SEUL=outils` : 268 OK, **1 raté qui existait déjà sans le camion** (vérifié sur `main` sans mon changement) : « iPhone 13 étape 8 : un défilement vertical de la liste ne change pas d'onglet ». Pas relancés après : interface, Planche, Retoucher, page 3D, volet, Studio (le premier passage s'est arrêté dans les outils). Pas essayé sur un vrai téléphone.
+- **Pour Frédéric (Grand Dieu tout-puissant)** : le raté « étape 8 » de `test-outils.js` est sur `main` avant ce commit ; à regarder de ton côté.
+
 ## 2026-12-07 — Direct : actualiser et plein écran (le Claude de Grand Dieu tout-puissant)
 - **Pour le dessinateur** : dans l'onglet Direct, tu peux **tirer vers le bas** depuis l'en-tête pour actualiser (comme ailleurs), et la vue a deux boutons de plus : **Actualiser** (relit tout de suite, la vue ne bouge pas) et **Plein écran** (le modèle seul, la phrase du Claude par-dessus ; les étapes continuent d'arriver toutes seules).
 - Demandé par Grand Dieu tout-puissant le 07/12, après son essai (« c'est long », « l'actualisation, il y a pas », « le plein écran, on se pose et on te regarde »).
