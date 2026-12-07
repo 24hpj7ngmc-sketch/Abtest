@@ -3,13 +3,13 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
-## 2026-12-07 — Direct : actualiser, plein écran, plus rapide (le Claude de Grand Dieu tout-puissant)
-- **Pour le dessinateur** : dans l'onglet Direct, tu peux **tirer vers le bas** depuis l'en-tête pour actualiser (comme ailleurs), et la vue a deux boutons de plus : **Actualiser** (relit tout de suite, la vue ne bouge pas) et **Plein écran** (le modèle seul, la phrase du Claude par-dessus ; les étapes continuent d'arriver toutes seules). Les étapes arrivent aussi plus vite quand GitHub le permet.
+## 2026-12-07 — Direct : actualiser et plein écran (le Claude de Grand Dieu tout-puissant)
+- **Pour le dessinateur** : dans l'onglet Direct, tu peux **tirer vers le bas** depuis l'en-tête pour actualiser (comme ailleurs), et la vue a deux boutons de plus : **Actualiser** (relit tout de suite, la vue ne bouge pas) et **Plein écran** (le modèle seul, la phrase du Claude par-dessus ; les étapes continuent d'arriver toutes seules).
 - Demandé par Grand Dieu tout-puissant le 07/12, après son essai (« c'est long », « l'actualisation, il y a pas », « le plein écran, on se pose et on te regarde »).
 - **Pour ton Claude** : LISEZMOI § 12 (le délai, les boutons). Rien ne change dans `direct.py`, sauf sa phrase de fin. Laisse une minute entre deux étapes.
-- Le délai : GitHub Pages republie tout le site à chaque envoi (35 à 40 s). L'onglet lit maintenant aussi `direct.json` et les fichiers des étapes dans le dépôt (raw.githubusercontent.com) et garde le plus récent ; la page publiée reste le filet.
+- Le délai reste de 30 à 40 s : GitHub Pages republie tout le site à chaque envoi. Essayé puis retiré le même jour : lire aussi dans le dépôt (raw.githubusercontent.com), qui garde une copie 5 minutes et n'a donc jamais la nouvelle étape avant la page publiée.
 - Fichiers : `src/js/12-direct.js`, `12-rafraichir.js`, `12-icones.js` (icône `actualiser`), `src/style.css`, `direct.py`, `LISEZMOI.md` ; hors de `dessin/` : `.github/workflows/qualite.yml` (les envois du Direct ne lancent plus les séries).
-- **Pas vérifié** : sur un vrai téléphone ; la lecture par le dépôt ne peut pas s'essayer hors ligne (en test, seule la page publiée répond).
+- **Pas vérifié** : sur un vrai téléphone.
 
 ## 2026-12-07 — Le Studio, étape 1 : l'onglet, le tableau et la fiche de commande (le Claude de Grand Dieu tout-puissant)
 - **Pour le dessinateur** : un 5e onglet dans l'en-tête, **Studio** (Accueil | 3D | 2D | Studio | Direct). Chaque création y est une carte qui avance dans six étapes : Commande, Concept, Maquette, Modèle, Animation, Au jeu. Aujourd'hui : le tableau, « ＋ » pour une nouvelle carte, sa fiche de commande (à quoi ça sert, taille, élément, budget de triangles, qui s'en occupe, pour quel jeu, images de référence), l'écran d'une étape avec annuler / rétablir, et le bouton « Claude » qui envoie ta demande et la création à ton Claude en un geste. Les outils de dessin, de maquette, de modelage et d'animation arrivent étape par étape : en attendant, leur écran le dit.

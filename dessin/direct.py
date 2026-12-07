@@ -87,7 +87,7 @@ def pousser(construire, message, essai=False):
             shutil.rmtree(tmp, ignore_errors=True)
         try:
             git('push', '-q', 'origin', commit + ':refs/heads/main')
-            print('Direct : étape poussée sur main (%s). Elle apparaît dans l’onglet Direct en moins d’une minute (souvent bien plus vite).' % commit[:9])
+            print('Direct : étape poussée sur main (%s). Elle apparaît dans l’onglet Direct en moins d’une minute.' % commit[:9])
             return data
         except RuntimeError as e:
             print('Direct : main a bougé ou le réseau a raté (%s) ; nouvel essai…' % str(e)[:160])

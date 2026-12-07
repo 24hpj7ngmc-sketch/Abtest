@@ -7257,7 +7257,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=117;
+const NUMERO_ATELIER=118;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -10290,8 +10290,7 @@ recentrerComparer();
 // copie gardée en cache), charge le fichier d'une étape nouvelle et la montre. Le fichier tourne à part, comme une ancienne version de
 // Comparer (modelesDe, 12-comparer.js) : avec un MODELS à lui, qui voit ceux de son île (le lot de l'île, 12-lots.js, si ce n'est pas
 // celle de cette page).
-// Depuis le 07/12 (son essai) : la relecture se fait aussi dans le dépôt lui-même, plus rapide que la page publiée (sourcesDirect) ;
-// un bouton « Actualiser », un plein écran (pleinDirect) et le geste « tirer pour actualiser » depuis l'en-tête (12-rafraichir.js).
+// Depuis le 07/12 (son essai) : un bouton « Actualiser », un plein écran (pleinDirect) et le geste « tirer pour actualiser » depuis l'en-tête (12-rafraichir.js).
 // C'est la seule partie de l'Atelier qui a besoin du réseau : sans lui, l'onglet le dit et réessaie ; tout le reste marche hors ligne.
 // Le dessin : la même 3D que la page (un seul contexte WebGL, comme Comparer) ; pendant que le Direct est ouvert, la boucle
 // (08-boucle.js) dessine sa scène à lui (DI.scene) dans le canvas commun, puis la recopie dans #dicv. En le quittant, taille() rend au
@@ -10565,16 +10564,13 @@ if (DI.on && e.target && e.target.closest && e.target.closest('#aaccueil,#aferme
 true
 );
 // ---------------------------------------------------------------- relire direct.json
-// D'où lire le Direct. La page publiée (GitHub Pages) n'a une étape que 30 à 40 s après son envoi : GitHub republie tout le site à
-// chaque envoi, il ne sait pas en republier un morceau. En ligne (….github.io/<dépôt>/), on lit donc aussi les mêmes fichiers dans le
-// dépôt lui-même (raw.githubusercontent.com, sans attendre la republication), et on garde la réponse la plus récente : si le dépôt
-// répond en retard, pas du tout, ou refuse (trop de demandes), la page publiée fait le travail comme avant.
+// D'où lire le Direct : la page publiée (GitHub Pages). Une étape y arrive 30 à 40 s après son envoi : GitHub republie tout le site
+// à chaque envoi, il ne sait pas en republier un morceau. Essayé le 07/12 : lire aussi les mêmes fichiers dans le dépôt
+// (raw.githubusercontent.com) ne gagne rien, GitHub y garde une copie pendant 5 minutes, même avec « ?t=… » (mesuré : 56 s après
+// l'envoi, encore l'ancienne étape, alors que la page publiée avait la nouvelle au bout de 32 s). La liste reste une liste : une
+// source plus rapide s'ajoute ici, la relecture garde la réponse la plus récente et ne revient jamais en arrière.
 function sourcesDirect() {
-const L = [{ nom: 'page', base: 'direct/' }],
-m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname),
-depot = location.pathname.split('/')[1];
-if (m && depot) L.unshift({ nom: 'depot', base: 'https://raw.githubusercontent.com/' + m[1] + '/' + depot + '/main/dessin/direct/' });
-return L;
+return [{ nom: 'page', base: 'direct/' }];
 }
 // a est-elle plus récente que b ? (le numéro de l'étape, puis l'heure : « fini » garde le numéro et change l'heure)
 function plusRecentDirect(a, b) {
