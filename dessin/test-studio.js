@@ -522,9 +522,9 @@ module.exports = async function testStudio(chromium, args, note) {
       S.STU.data = null;
       const c = S.carte('SPUBL1');
       delete MODELS['studio.publiee'];
-      return c ? c.modele.pieces.length + ':' + c.publie + (S.carte('SEXCMD') && S.carte('SEXMAQ').maquette.pieces.length === 4 && S.carte('STMOUL').etape === 4 ? '' : ':exemples absents') : '';
+      return c ? c.modele.pieces.length + ':' + c.publie + (!S.carte('SEXCMD') && !S.carte('STGUET') && S.carte('STMOUL') && S.carte('STMOUL').etape === 5 ? '' : ':exemple absent') : '';
     }, bilan.code);
-    verifie('une création publiée (ligne .studio) devient une carte de ce téléphone, et les exemples sont là', /^\d+:studio\.publiee$/.test(importe), importe);
+    verifie('une création publiée (ligne .studio) devient une carte de ce téléphone, et l’exemple unique (le Moulin) est là', /^\d+:studio\.publiee$/.test(importe), importe);
     await tape('#stetape .stret', 300);
     for (let i = 0; i < 2; i++) {
       if (!(await ev(() => document.querySelector('#studio .stcol[data-e=modele] .stcarte').classList.contains('on')))) await tape('#studio .stcol[data-e=modele] .stcarte', 300);
@@ -533,6 +533,38 @@ module.exports = async function testStudio(chromium, args, note) {
       await tape('#stfeuille .stgros.danger', 400);
     }
     verifie('une création publiée supprimée ne reviendra pas (oublies)', await ev(() => { const S = window.VIS.studio, o = S.STU.data.oublies || []; S.STU.data = null; return o.length >= 1 && o.every(i => !S.carte(i)); }));
+    // ---- une ligne = un modèle ; l'exemple unique (le Moulin à vent, le même aux six étapes) ; les anciens exemples retirés
+    const lg = await ev(() => {
+      const S = window.VIS.studio, d = S.lire();
+      d.cartes.push({ id: 'SCONC1', nom: 'Pont de corde', etape: 1, qui: 'pote', sert: 'Relie l’île à l’îlot du marchand.', taille: 8, element: 'bois', budget: 1500, jeu: 'lobby', refs: [], notes: {}, demandes: [], cree: 5, modif: 5 });
+      S.maj();
+      const noms = [...document.querySelectorAll('#stcols .stnom')].map(x => x.dataset.id + ':' + x.textContent),
+        mo = [...document.querySelectorAll('#stcols .stcase[data-id=STMOUL]')].map(x => x.dataset.e + ':' + x.dataset.r + ':' + (x.querySelector('.stfait') ? 'coche' : x.querySelector('.stcarte') ? 'carte' : 'point')),
+        po = [...document.querySelectorAll('#stcols .stcase[data-id=SCONC1]')].map(x => x.dataset.r).join(),
+        c = S.carte('STMOUL');
+      return { n: d.cartes.length, noms, mo: mo.join(), po, exemple: !!(c && c.exemple && c.etape === 5 && c.maquette.pieces.length === 5 && c.modele.parties.length === 1 && Object.keys(c.notes).length === 6), plus: document.querySelectorAll('#stcols .stbas .stajout').length };
+    });
+    verifie('une ligne par création, l’exemple d’abord, son nom et son étape sur la ligne',
+      lg.noms.length === lg.n && /^STMOUL:.*Moulin à vent.*exemple · étape 6 sur 6 : Au jeu/.test(lg.noms[0]) && lg.noms.some(t => /^SCONC1:.*Pont de corde.*étape 2 sur 6 : Concept/.test(t)) && lg.plus === 6, JSON.stringify(lg));
+    verifie('la ligne du Moulin : cinq étapes faites (une coche chacune) puis sa carte ; celle du pont : faite, ici, puis quatre à venir',
+      lg.mo === 'commande:fait:coche,concept:fait:coche,maquette:fait:coche,modele:fait:coche,animation:fait:coche,jeu:ici:carte' && lg.po === 'fait,ici,avenir,avenir,avenir,avenir', JSON.stringify(lg));
+    verifie('l’exemple est complet : fiche, notes des six étapes, maquette (5 blocs), modèle, un mouvement, à l’étape Au jeu', lg.exemple);
+    m = await mesures('#studio');
+    verifie('tableau en lignes : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
+    await capture('lignes');
+    await tape('#stcols .stcase[data-id=STMOUL][data-e=concept] .stfait', 900);
+    const cx = await ev(() => ({ e: document.querySelector('#stetape').dataset.e, t: document.querySelector('#stetape .sttitre b').textContent, f: [...document.querySelectorAll('#stconcept .stfeuillec')].map(x => x.querySelector('.stftx span').textContent + ':' + x.querySelectorAll('img').length).join() }));
+    verifie('la coche « Concept » du Moulin rouvre cette étape : trois croquis d’exemple', cx.e === 'concept' && cx.t === 'Moulin à vent' && cx.f === 'Croquis d’exemple:1,Croquis d’exemple:1,Croquis d’exemple:1', JSON.stringify(cx));
+    await capture('exemple-concept');
+    const mig = await ev(() => {
+      const S = window.VIS.studio;
+      localStorage.setItem('atelier.studio', JSON.stringify({ v: 1, oublies: ['STMOUL'], cartes: [{ id: 'SEXCMD', nom: 'Lanterne céleste', etape: 0, exemple: true }, { id: 'STGUET', nom: 'Tour de guet', etape: 3 }, { id: 'STMOUL', nom: 'Moulin à vent', etape: 4 }, { id: 'SAMOI1', nom: 'À moi', etape: 2 }, { id: 'SCONC1', nom: 'Pont de corde', etape: 1, qui: 'pote', taille: 8 }] }));
+      S.STU.data = null;
+      const d = S.lire();
+      return d.cartes.map(c => c.id + c.etape).sort().join();
+    });
+    verifie('un téléphone qui avait les anciens exemples : ils sont retirés, ses créations restent, le Moulin arrive complet', mig === 'SAMOI12,SCONC11,STMOUL5', mig);
+    await ev(() => { const S = window.VIS.studio, d = S.lire(); d.cartes = d.cartes.filter(c => c.id !== 'SAMOI1'); S.maj(); });
     // ---- l'étape 6 du chantier : l'Animation (le modèle joué par le kit, une frise, des mouvements réguliers)
     await ev(() => {
       const S = window.VIS.studio, d = S.lire();
@@ -603,7 +635,7 @@ module.exports = async function testStudio(chromium, args, note) {
     await p.waitForTimeout(400);
     const an4 = await ev(() => { const S = window.VIS.studio.SM; return { mode: document.querySelector('#smracine').dataset.mode, rail: getComputedStyle(document.querySelector('.smrail')).display, frise: getComputedStyle(document.querySelector('#safrise')).display, g: S.groupe3d.visible, a: !!S.anim3d }; });
     verifie('retour à l’étape Modèle : l’éditeur, ses outils, sans la frise', an4.mode === 'modele' && an4.rail !== 'none' && an4.frise === 'none' && an4.g && !an4.a, JSON.stringify(an4));
-    await ev(() => { const S = window.VIS.studio, d = S.lire(); d.cartes = d.cartes.filter(c => c.id !== 'SANIM1'); S.etape('SEXCON', 1); });
+    await ev(() => { const S = window.VIS.studio, d = S.lire(); d.cartes = d.cartes.filter(c => c.id !== 'SANIM1'); S.etape('SCONC1', 1); });
     // ---- l'étape 7 du chantier : Au jeu (les vérifications, les collisions, la version de loin, l'envoi)
     await ev(() => {
       const S = window.VIS.studio, d = S.lire();
@@ -657,9 +689,9 @@ module.exports = async function testStudio(chromium, args, note) {
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), tape('#sjenvoi', 600)]);
     const je3 = await ev(() => { const S = window.VIS.studio, c = S.carte('SJEU01'), t = S.messageJeu(c); return { envoye: !!c.envoye, dit: !!document.querySelector('#sjenvoye'), msg: t.includes('SJEU01') && t.includes('« Essai porche »') && t.includes('étape 6 sur 6 : Au jeu') && t.includes('studio-essai-porche.js') && t.includes('– Collisions : 8 cercles') && t.includes('Grand Dieu tout-puissant') && t.includes('dessin/modeles/lobby/') }; });
     verifie('envoyé : le fichier du modèle, le message (vérifications, collisions, qui décide), la carte le dit', !!dl && dl.suggestedFilename() === 'studio-essai-porche.js' && je3.envoye && je3.dit && je3.msg, JSON.stringify([dl && dl.suggestedFilename(), je3]));
-    await ev(() => { const S = window.VIS.studio, d = S.lire(); d.cartes = d.cartes.filter(c => c.id !== 'SJEU01'); S.etape('SEXCON', 1); });
+    await ev(() => { const S = window.VIS.studio, d = S.lire(); d.cartes = d.cartes.filter(c => c.id !== 'SJEU01'); S.etape('SCONC1', 1); });
     // ---- l'étape 5 du chantier : le Concept (trois feuilles guides, dessinées dans Planche, liées à la création)
-    await ev(() => window.VIS.studio.etape('SEXCON', 1));
+    await ev(() => window.VIS.studio.etape('SCONC1', 1));
     await p.waitForTimeout(500);
     const con0 = await ev(() => [...document.querySelectorAll('#stconcept .stfeuillec')].map(x => x.dataset.v + ':' + x.querySelector('.stftx span').textContent + ':' + x.querySelectorAll('img').length).join());
     verifie('Concept : trois feuilles (face, profil, dos) à dessiner, et les notes', con0 === 'face:Dessiner:0,profil:Dessiner:0,dos:Dessiner:0' && (await vu('#stetape textarea')), con0);
@@ -690,14 +722,14 @@ module.exports = async function testStudio(chromium, args, note) {
     await p.waitForTimeout(600);
     await p.goto(base + 'index.html#studio');
     await pret();
-    await ev(() => window.VIS.studio.etape('SEXCON', 1));
+    await ev(() => window.VIS.studio.etape('SCONC1', 1));
     await p.waitForFunction(() => document.querySelector('#stconcept [data-v=face] img'), null, { timeout: 10000 }).catch(() => {});
     await p.waitForTimeout(300);
     const con1 = await ev(async () => {
-      const S = window.VIS.studio, c = S.carte('SEXCON'), F = await S.fichiersConcept(c);
+      const S = window.VIS.studio, c = S.carte('SCONC1'), F = await S.fichiersConcept(c);
       return [...document.querySelectorAll('#stconcept .stfeuillec')].map(x => x.dataset.v + ':' + x.querySelector('.stftx span').textContent + ':' + x.querySelectorAll('img').length).join() + ' | ' + F.map(f => f.name + (f.size > 2000 ? '' : ' (vide)')).join();
     });
-    verifie('de retour au Studio : la feuille Face montre le dessin (« Continuer »), et il partira avec la demande à Claude', con1 === 'face:Continuer:1,profil:Dessiner:0,dos:Dessiner:0 | studio-SEXCON-concept-face.png', con1);
+    verifie('de retour au Studio : la feuille Face montre le dessin (« Continuer »), et il partira avec la demande à Claude', con1 === 'face:Continuer:1,profil:Dessiner:0,dos:Dessiner:0 | studio-SCONC1-concept-face.png', con1);
     await capture('concept');
     await tape('#stconcept [data-v=face]');
     await p.waitForURL(/planche\.html/);

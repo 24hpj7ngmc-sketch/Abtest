@@ -1,5 +1,5 @@
 // Fontaine des vœux (studio.fontaine-des-voeux) : une création du Studio de l’Atelier (carte STFONT), écrite par le Studio (dessin/LISEZMOI.md § 13).
-// Pour la changer : rouvre-la dans le Studio (la création est rangée sur la ligne « .studio »), ou change ce code et enlève cette ligne.
+// Fait avec le Studio le 07/12 comme démonstration ; sa ligne « .studio » est retirée (il n’est plus une carte du Studio : l’exemple unique est le Moulin à vent).
 // À quoi ça sert : Au milieu de la place : on y jette une pièce pour un vœu. Elle s’embellit avec le niveau.
 {
   MODELS['studio.fontaine-des-voeux'] = ctx => {
@@ -33,5 +33,4 @@
   MODELS['studio.fontaine-des-voeux'].nom = 'Fontaine des vœux';
   MODELS['studio.fontaine-des-voeux'].origine = { de: 'app' };
   MODELS['studio.fontaine-des-voeux'].categorie = 'Studio';
-  MODELS['studio.fontaine-des-voeux'].studio = {"id":"STFONT","nom":"Fontaine des vœux","etape":5,"qui":"toi","sert":"Au milieu de la place : on y jette une pièce pour un vœu. Elle s’embellit avec le niveau.","taille":3,"element":"eau","budget":2000,"jeu":"lobby","notes":{"jeu":"Vérifiée dans le Studio : 6 sur 6. Deux cercles de collision (le bassin, la pierre moussue), emprise 2,4 m, une version de loin sans la pomme d’or."},"modif":1796630400000,"modele":{"v":1,"pieces":[{"id":"p1","nom":"Bassin","f":"cylindre","p":[0,0.3,0],"r":[0,0,0],"s":[3.2,0.6,3.2],"c":"#8b93a1","mat":"pierre","niv":1},{"id":"p2","nom":"Eau du bassin","f":"cylindre","p":[0,0.56,0],"r":[0,0,0],"s":[2.8,0.12,2.8],"c":"el:main","mat":"metal","niv":1},{"id":"p3","nom":"Colonne","f":"cylindre","p":[0,1.2,0],"r":[0,0,0],"s":[0.5,1.4,0.5],"c":"#ece6da","mat":"marbre","niv":1},{"id":"p4","nom":"Vasque","f":"cylindre","p":[0,1.95,0],"r":[0,0,0],"s":[1.5,0.26,1.5],"c":"#ece6da","mat":"marbre","niv":1},{"id":"p5","nom":"Eau de la vasque","f":"cylindre","p":[0,2.06,0],"r":[0,0,0],"s":[1.2,0.1,1.2],"c":"el:light","mat":"metal","niv":1},{"id":"p6","nom":"Pomme d’or","f":"boule","p":[0,2.4,0],"r":[0,0,0],"s":[0.34,0.34,0.34],"c":"#e0b34a","mat":"or","niv":2},{"id":"p7","nom":"Margelle d’or","f":"anneau","p":[0,0.62,0],"r":[90,0,0],"s":[3.25,3.25,0.2],"c":"#e0b34a","mat":"or","niv":4},{"id":"p8","nom":"Pierre moussue","f":"rocher","p":[1.9,0.2,0.6],"r":[0,0,0],"s":[0.6,0.4,0.6],"c":"#4e9a4e","mat":"pierre","niv":3}],"groupes":[],"parties":[]}};
 }

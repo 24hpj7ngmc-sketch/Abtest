@@ -171,11 +171,76 @@ function feuilleConceptStudio(c, vue) {
   if (c.sert) x.fillText(String(c.sert).slice(0, 84) + (c.sert.length > 84 ? '…' : ''), 70, sol + 126);
   return k;
 }
+// le croquis d'exemple d'une vue (la création d'exemple) : la feuille guide, et par-dessus le contour de chaque pièce du modèle
+function croquisConceptStudio(c, vue) {
+  const k = feuilleConceptStudio(c, vue),
+    x = k.getContext('2d'),
+    W = k.width,
+    sol = k.height - 260,
+    pm = 1450 / Math.max(c.taille > 0 ? c.taille : 4, 2),
+    m = c.modele && Array.isArray(c.modele.pieces) ? c.modele : { pieces: [] },
+    gris = SM.gris;
+  SM.gris = false;
+  x.strokeStyle = '#1c1d22';
+  x.lineWidth = 5;
+  x.lineJoin = 'round';
+  for (const p of m.pieces) {
+    if (p.cache) continue;
+    for (const j of p.sym ? [false, true] : [false]) {
+      const M = matricePieceStudio(p, j),
+        P = [];
+      // (les sommets de sa forme ; une pièce de l'Atelier : les coins de sa boîte)
+      const F = p.f === 'modele' ? null : formePieceStudio(p).v,
+        S = [];
+      if (F) for (let i = 0; i < F.length; i += 3) S.push([F[i], F[i + 1], F[i + 2]]);
+      else for (let i = 0; i < 8; i++) S.push(coinPieceStudio(p, i));
+      for (const v of S) {
+        const q = appliquerStudio(M, v, 1);
+        P.push([W / 2 + (vue === 'profil' ? -q[2] : vue === 'dos' ? -q[0] : q[0]) * pm, sol - q[1] * pm]);
+      }
+      // l'enveloppe des huit coins
+      P.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]),
+        bas = [],
+        haut = [];
+      for (const q of P) {
+        while (bas.length >= 2 && cr(bas[bas.length - 2], bas[bas.length - 1], q) <= 0) bas.pop();
+        bas.push(q);
+      }
+      for (const q of P.slice().reverse()) {
+        while (haut.length >= 2 && cr(haut[haut.length - 2], haut[haut.length - 1], q) <= 0) haut.pop();
+        haut.push(q);
+      }
+      const E = bas.slice(0, -1).concat(haut.slice(0, -1));
+      if (E.length < 3) continue;
+      x.beginPath();
+      E.forEach((q, i) => (i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])));
+      x.closePath();
+      x.stroke();
+    }
+  }
+  SM.gris = gris;
+  return k;
+}
+const aCroquisStudio = c => !!(c.exemple && c.modele && c.modele.pieces && c.modele.pieces.length);
+// (sa petite image, sur fond blanc)
+function vignetteCroquisStudio(c, vue) {
+  const g = croquisConceptStudio(c, vue),
+    k = document.createElement('canvas');
+  k.width = 360;
+  k.height = 480;
+  const x = k.getContext('2d');
+  x.fillStyle = '#fff';
+  x.fillRect(0, 0, 360, 480);
+  x.drawImage(g, 0, 0, 360, 480);
+  return k.toDataURL('image/jpeg', 0.8);
+}
 // « Dessiner » : rouvrir le dessin de la vue s'il existe, sinon passer une feuille guide à Planche
 async function dessinerConceptStudio(c, vue) {
   const D = await dessinsConceptStudio(c);
   if (D[vue]) return versPlanche('&d=' + encodeURIComponent(D[vue].id));
-  const k = feuilleConceptStudio(c, vue),
+  // (la création d'exemple : son croquis est déjà sur la feuille, on dessine par-dessus)
+  const k = aCroquisStudio(c) ? croquisConceptStudio(c, vue) : feuilleConceptStudio(c, vue),
     nomVue = (VUES_CONCEPT_STUDIO.find(v => v[0] === vue) || VUES_CONCEPT_STUDIO[0])[1];
   try {
     const blob = await new Promise((res, rej) => k.toBlob(b => (b ? res(b) : rej(new Error('image'))), 'image/png'));
@@ -210,6 +275,18 @@ function conceptStudio(w, c) {
     let premiere = '';
     for (const [k, n] of VUES_CONCEPT_STUDIO) {
       const m = D[k];
+      if (!m && aCroquisStudio(c) && cases[k].isConnected) {
+        // la création d'exemple : un croquis tracé d'après son modèle
+        const b = cases[k],
+          i = cree('img');
+        i.alt = '';
+        i.src = vignetteCroquisStudio(c, k);
+        b.classList.add('fait');
+        b.dataset.x = '1';
+        b.querySelector('.stftx span').textContent = 'Croquis d’exemple';
+        b.setAttribute('aria-label', n + ' : le croquis d’exemple ; toucher pour dessiner par-dessus dans Planche');
+        b.querySelector('.stfim').replaceChildren(i);
+      }
       if (!m) continue;
       const u = await imagePlancheStudio(m.vignette || m.image);
       if (jeton !== CONCEPT_STUDIO.jeton || !cases[k].isConnected) return;

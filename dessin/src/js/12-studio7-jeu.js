@@ -48,8 +48,10 @@ function collisionsStudio(m) {
   const C = [],
     libres = new Set(m.traverse || []),
     r2 = x => Math.round(x * 100) / 100;
+  // (une pièce qui bouge, 12-studio6-animation.js, n'arrête pas le joueur)
+  const V = partiesValidesStudio(m);
   for (const p of m.pieces) {
-    if (p.cache || libres.has(p.id)) continue;
+    if (p.cache || libres.has(p.id) || partieDePieceStudio(V, p)) continue;
     for (const q of boitesPieceStudio(p)) {
       if (q.mn[1] > 1.9 || q.mx[1] < 0.3) continue;
       const w = q.mx[0] - q.mn[0],

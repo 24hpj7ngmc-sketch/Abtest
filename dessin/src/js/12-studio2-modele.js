@@ -285,6 +285,9 @@ function codeModele2Studio(c) {
   }
   // la création, pour la rouvrir dans le Studio (sans les images, les notes ni les demandes)
   const garde = { id: c.id, nom: c.nom, etape: c.etape, qui: c.qui, sert: c.sert, taille: c.taille, element: c.element, budget: c.budget, jeu: c.jeu, notes: c.notes, modif: c.modif, modele: m };
+  // (sa maquette, si elle en a une, et la marque de l'exemple : pour retrouver la création entière sur un autre téléphone)
+  if (c.maquette && c.maquette.pieces && c.maquette.pieces.length) garde.maquette = c.maquette;
+  if (c.exemple) garde.exemple = true;
   // (des parties qui bougent : une recette à pièces, que le kit anime avec K.pose ; sinon un simple constructeur)
   const obj = o => '{ ' + Object.keys(o).map(k => k + ': ' + (typeof o[k] === 'string' ? q(o[k]) : o[k])).join(', ') + ' }';
   if (V.length || auJeu) {

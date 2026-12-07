@@ -57,18 +57,16 @@ function studioOuvert() {
   return document.body.classList.contains('studio');
 }
 // ---------------------------------------------------------------- les données
-// les créations d'exemple (demandées le 07/12 : « tout est vide ») : une par colonne sans modèle publié ; les exemples des colonnes Modèle,
-// Animation et Au jeu sont de vrais modèles publiés (dessin/modeles/lobby/studio-*.js, 12-studio2-modele.js). Supprimées, elles ne reviennent pas.
-const EXEMPLES_STUDIO = [{"id": "SEXCMD", "nom": "Lanterne céleste", "etape": 0, "qui": "toi", "sert": "Une lanterne qui flotte au-dessus des chemins : elle éclaire la nuit et montre la route du hall.", "taille": 2, "element": "elec", "budget": 800, "jeu": "lobby", "exemple": true, "notes": {"commande": "La fiche est complète : elle peut passer au Concept."}}, {"id": "SEXCON", "nom": "Pont de corde", "etape": 1, "qui": "pote", "sert": "Relie l’île à l’îlot du marchand. Il se balance un peu quand on marche dessus.", "taille": 8, "element": "bois", "budget": 1500, "jeu": "lobby", "exemple": true, "notes": {"concept": "Croquis de face fait sur papier. Il manque le profil et le détail des nœuds."}}, {"notes": {"maquette": "Les volumes en gris : deux piliers, un linteau, deux marches. Un joueur de 1,80 m passe dessous."}, "id": "SEXMAQ", "nom": "Portail des nuages", "etape": 2, "qui": "toi", "budget": 2500, "taille": 5, "sert": "L’entrée de l’île : on passe dessous pour arriver sur la place.", "jeu": "lobby", "element": "vent", "exemple": true, "maquette": {"v": 1, "pieces": [{"id": "p1", "nom": "Pilier", "f": "cube", "p": [1.6, 2, 0], "r": [0, 0, 0], "s": [0.8, 4, 0.8], "c": "#8b93a1", "mat": "pierre", "niv": 1, "sym": 1}, {"id": "p2", "nom": "Linteau", "f": "cube", "p": [0, 4.3, 0], "r": [0, 0, 0], "s": [4.6, 0.6, 1], "c": "#a3a9b5", "mat": "pierre", "niv": 1}, {"id": "p3", "nom": "Marche basse", "f": "cube", "p": [0, 0.12, 1], "r": [0, 0, 0], "s": [3, 0.24, 1], "c": "#70778a", "mat": "pierre", "niv": 1}, {"id": "p4", "nom": "Marche haute", "f": "cube", "p": [0, 0.36, 0.5], "r": [0, 0, 0], "s": [2.6, 0.24, 1], "c": "#70778a", "mat": "pierre", "niv": 1}], "groupes": []}}];
+// l'exemple (07/12, « ton seul et unique exemple doit remplir les six étapes ») : une seule création d'exemple, le Moulin à vent, la même
+// d'un bout à l'autre : un vrai modèle publié (dessin/modeles/lobby/studio-moulin-a-vent.js) dont la ligne « .studio » porte la fiche, les
+// notes de chaque étape, la maquette, le modèle, ses mouvements et ses collisions ; ses croquis de concept sont tracés d'après le modèle
+// (12-studio5-concept.js). Les anciens exemples (un par colonne) sont retirés des téléphones qui les avaient reçus, une fois.
+const ANCIENS_EXEMPLES_STUDIO = ['SEXCMD', 'SEXCON', 'SEXMAQ', 'STGUET', 'STFONT', 'STMOUL'];
 function semerExemplesStudio(d) {
-  // (l'exemple « Portail des nuages » d'avant l'étape Maquette : ses blocs étaient rangés comme un modèle)
-  for (const c of d.cartes) if (c.id === 'SEXMAQ' && c.exemple && c.modele && !c.maquette && c.etape === 2) {
-    c.maquette = c.modele;
-    delete c.modele;
-  }
-  const o = d.oublies || [];
-  if (o.includes('*')) return;
-  for (const e of EXEMPLES_STUDIO) if (!o.includes(e.id) && !d.cartes.some(c => c.id === e.id)) d.cartes.push(carteSaineStudio(Object.assign(JSON.parse(JSON.stringify(e)), { cree: 1796630400000, modif: 1796630400000 })));
+  if (d.ex === 2) return;
+  d.ex = 2;
+  d.cartes = d.cartes.filter(c => !ANCIENS_EXEMPLES_STUDIO.includes(c.id));
+  if (Array.isArray(d.oublies)) d.oublies = d.oublies.filter(o => o !== 'STMOUL');
 }
 function lireStudio() {
   if (STU.data) return STU.data;
@@ -79,8 +77,8 @@ function lireStudio() {
   if (!d || typeof d !== 'object' || !Array.isArray(d.cartes)) d = { v: 1, cartes: [] };
   d.cartes = d.cartes.filter(c => c && typeof c === 'object' && c.id).map(carteSaineStudio);
   // les créations publiées (un modèle de la page avec sa ligne « .studio », 12-studio2-modele.js) que ce téléphone n'a pas
-  importerModelesStudio(d);
   semerExemplesStudio(d);
+  importerModelesStudio(d);
   return (STU.data = d);
 }
 function ecrireStudio() {
@@ -448,38 +446,70 @@ function majStudio() {
   if (STU.ouverte) remplirEtapeStudio();
 }
 // ---------------------------------------------------------------- le tableau
+// (07/12, « une ligne = un modèle, pour ne pas s'y perdre ») : six colonnes (les étapes), une ligne par création ; sa carte est dans la
+// case de son étape, les étapes faites portent une coche (un toucher les rouvre), les suivantes un tiret ; en bas, la ligne des « ＋ »
 function remplirTableauStudio() {
   const cols = $('#stcols'),
     x = cols.scrollLeft,
-    ys = [...cols.querySelectorAll('.stliste')].map(l => l.scrollTop);
+    y = cols.scrollTop;
   cols.innerHTML = '';
-  const d = lireStudio();
+  const d = lireStudio(),
+    // (l'exemple d'abord, puis les créations dans l'ordre où elles ont été faites : une ligne ne change pas de place)
+    L = d.cartes.slice().sort((a, b) => (b.exemple ? 1 : 0) - (a.exemple ? 1 : 0) || a.cree - b.cree || (a.id < b.id ? -1 : 1));
   ETAPES_STUDIO.forEach((et, n) => {
-    const L = d.cartes.filter(c => c.etape === n).sort((a, b) => b.modif - a.modif);
-    const col = cree('div', 'stcol');
+    const col = cree('div', 'stcol sttete');
     col.dataset.e = et.k;
     const h = cree('h3', 'stch');
-    h.append(ico(et.i), cree('span', '', et.n), cree('i', '', String(L.length)));
-    const liste = cree('div', 'stliste');
-    for (const c of L) {
-      const b = btnAcc('stcarte' + (c.id === STU.choisie ? ' on' : ''), () => choisirCarteStudio(c.id), vignetteStudio(c));
-      b.dataset.id = c.id;
-      const t = cree('div', 'stct');
-      const q = cree('div', 'stcq');
-      q.append(pastilleStudio(c.qui), cree('span', '', QUI_STUDIO[c.qui][0]));
-      t.append(cree('b', '', c.nom), q);
-      b.appendChild(t);
-      b.setAttribute('aria-pressed', c.id === STU.choisie ? 'true' : 'false');
-      liste.appendChild(b);
-    }
-    const plus = btnAcc('stajout', () => feuilleNouvelleStudio(n), ico('plus'));
-    plus.setAttribute('aria-label', 'Nouvelle création, à l’étape ' + et.n);
-    liste.appendChild(plus);
-    col.append(h, liste);
+    h.append(ico(et.i), cree('span', '', et.n), cree('i', '', String(d.cartes.filter(c => c.etape === n).length)));
+    col.appendChild(h);
     cols.appendChild(col);
   });
+  for (const c of L) {
+    // le nom de la ligne, toujours visible (il reste à gauche quand le tableau défile de côté)
+    const nom = cree('div', 'stnom' + (c.id === STU.choisie ? ' choisie' : ''));
+    nom.dataset.id = c.id;
+    const nl = cree('div', 'stnoml');
+    nl.append(pastilleStudio(c.qui), cree('b', '', c.nom), cree('span', '', (c.exemple ? 'exemple · ' : '') + 'étape ' + (c.etape + 1) + ' sur 6 : ' + ETAPES_STUDIO[c.etape].n));
+    nom.appendChild(nl);
+    cols.appendChild(nom);
+    ETAPES_STUDIO.forEach((et, n) => {
+      const k = cree('div', 'stcol stcase' + (c.id === STU.choisie ? ' choisie' : ''));
+      k.dataset.e = et.k;
+      k.dataset.id = c.id;
+      k.dataset.r = n < c.etape ? 'fait' : n === c.etape ? 'ici' : 'avenir';
+      if (n === 0) k.classList.add('deb');
+      if (n === ETAPES_STUDIO.length - 1) k.classList.add('fin');
+      if (n === c.etape) {
+        const b = btnAcc('stcarte' + (c.id === STU.choisie ? ' on' : ''), () => choisirCarteStudio(c.id), vignetteStudio(c));
+        b.dataset.id = c.id;
+        const t = cree('div', 'stct');
+        const q = cree('div', 'stcq');
+        q.append(pastilleStudio(c.qui), cree('span', '', QUI_STUDIO[c.qui][0]));
+        t.append(cree('b', '', c.nom), q);
+        b.appendChild(t);
+        b.setAttribute('aria-pressed', c.id === STU.choisie ? 'true' : 'false');
+        k.appendChild(b);
+      } else if (n < c.etape) {
+        const b = btnAcc('stfait', () => {
+          STU.choisie = c.id;
+          ouvrirEtapeStudio(c.id, n);
+        }, ico('coche'));
+        b.setAttribute('aria-label', c.nom + ' : l’étape ' + et.n + ' est faite (toucher pour la rouvrir)');
+        k.appendChild(b);
+      } else k.appendChild(cree('span', 'stavenir'));
+      cols.appendChild(k);
+    });
+  }
+  ETAPES_STUDIO.forEach((et, n) => {
+    const k = cree('div', 'stcol stbas');
+    k.dataset.e = et.k;
+    const plus = btnAcc('stajout', () => feuilleNouvelleStudio(n), ico('plus'));
+    plus.setAttribute('aria-label', 'Nouvelle création, à l’étape ' + et.n);
+    k.appendChild(plus);
+    cols.appendChild(k);
+  });
   cols.scrollLeft = x;
-  cols.querySelectorAll('.stliste').forEach((l, i) => (l.scrollTop = ys[i] || 0));
+  cols.scrollTop = y;
 }
 function choisirCarteStudio(id) {
   // un second toucher sur la carte choisie l'ouvre à son étape
