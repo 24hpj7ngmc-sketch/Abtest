@@ -170,12 +170,12 @@ uniform mat4 modelMatrix,viewMatrix,projectionMatrix;uniform vec2 uvRep;out vec3
 void main(){mat4 m=modelMatrix*instanceMatrix;vec4 w=m*vec4(position,1.0);vW=w.xyz;vN=normalize(transpose(inverse(mat3(m)))*normal);vUv=uv*uvRep;vCol=color;vec4 mv=viewMatrix*w;vDepth=-mv.z;gl_Position=projectionMatrix*mv;}`;
 const STD_F=`#version 300 es
 precision highp float;in vec3 vW;in vec3 vN;in vec2 vUv;in vec3 vCol;in float vDepth;out vec4 o;
-uniform int lit;uniform vec3 diffuse,emissive,specular;uniform float opacity,shininess;uniform bool useMap,useVC,flatS,useFog,recv,hasSh,dbl;uniform sampler2D map;
+uniform int lit;uniform vec3 diffuse,emissive,specular;uniform float opacity,shininess,alphaT;uniform bool useMap,useVC,flatS,useFog,recv,hasSh,dbl;uniform sampler2D map;
 uniform vec3 hemiSky,hemiGround,ambient,dirDir,dirColor,ptPos,ptColor;uniform float ptDist,ptDecay;uniform vec3 fogColor;uniform float fogNear,fogFar;uniform vec3 cameraPosition;
 uniform highp sampler2D shMap;uniform mat4 shMat;uniform float shBias,shNB,shTexel;
 float shadow(vec3 N){if(!hasSh||!recv)return 1.0;vec4 c=shMat*vec4(vW+N*shNB,1.0);vec3 p=c.xyz/c.w*0.5+0.5;if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0)return 1.0;float s=0.0;
   for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){float d=texture(shMap,p.xy+vec2(float(x),float(y))*shTexel).r;s+=(p.z+shBias>d)?0.0:1.0;}return s/9.0;}
-void main(){vec4 d=vec4(diffuse,opacity);if(useMap)d*=texture(map,vUv);if(useVC)d.rgb*=vCol;vec3 col;
+void main(){vec4 d=vec4(diffuse,opacity);if(useMap){vec4 tx_=texture(map,vUv);if(tx_.a<alphaT)discard;d*=tx_;}if(useVC)d.rgb*=vCol;vec3 col;
   if(lit==0)col=d.rgb;else{vec3 N=flatS?normalize(cross(dFdx(vW),dFdy(vW))):normalize(vN);if(dbl&&!flatS&&!gl_FrontFacing)N=-N;
     vec3 irr=ambient+mix(hemiGround,hemiSky,0.5*N.y+0.5);float ndl=max(dot(N,dirDir),0.0),sh=shadow(N);vec3 direct=dirColor*ndl*sh;
     vec3 pl=ptPos-vW;float pd=length(pl);vec3 pt=vec3(0.0);if(ptDist>0.0&&pd<ptDist){pt=ptColor*max(dot(N,pl/pd),0.0)*pow(clamp(1.0-pd/ptDist,0.0,1.0),ptDecay);}
@@ -261,7 +261,7 @@ class WebGLRenderer{constructor(o={}){const canvas=o.canvas||document.createElem
         let unit=0;for(const k in m.uniforms){const v=m.uniforms[k].value;if(v&&v.isTexture){gl.activeTexture(gl.TEXTURE0+unit);this._tex(v);this._uni(pr,k,unit++);}else this._uni(pr,k,v);}
         this._attrs(o,true);this._draw(o);continue;}
       const pr=this._std;gl.useProgram(pr.p);this._state(m,flip);this._uni(pr,'modelMatrix',o.matrixWorld);this._uni(pr,'viewMatrix',view);this._uni(pr,'projectionMatrix',proj);this._uni(pr,'cameraPosition',camPos);
-      this._uni(pr,'lit',m.lit|0);this._uni(pr,'diffuse',m.color);this._uni(pr,'opacity',m.opacity);const em=m.emissive?m.emissive.clone().multiplyScalar(m.emissiveIntensity===undefined?1:m.emissiveIntensity):new Color(0);this._uni(pr,'emissive',em);this._uni(pr,'specular',m.specular||new Color(0));this._uni(pr,'shininess',m.shininess||30);
+      this._uni(pr,'lit',m.lit|0);this._uni(pr,'diffuse',m.color);this._uni(pr,'opacity',m.opacity);const em=m.emissive?m.emissive.clone().multiplyScalar(m.emissiveIntensity===undefined?1:m.emissiveIntensity):new Color(0);this._uni(pr,'emissive',em);this._uni(pr,'specular',m.specular||new Color(0));this._uni(pr,'shininess',m.shininess||30);this._uni(pr,'alphaT',m.alphaTest||0);
       this._uni(pr,'useMap',!!m.map);this._uni(pr,'useVC',!!m.vertexColors);this._uni(pr,'flatS',!!m.flatShading);this._uni(pr,'dbl',m.side===2);this._uni(pr,'uvRep',m.map?m.map.repeat:new Vector2(1,1));
       gl.activeTexture(gl.TEXTURE0);if(m.map)this._tex(m.map);else gl.bindTexture(gl.TEXTURE_2D,this._white);this._uni(pr,'map',0);
       for(const k in L)this._uni(pr,k,L[k]);this._uni(pr,'useFog',!!(fog&&m.fog));if(fog){this._uni(pr,'fogColor',fog.color);this._uni(pr,'fogNear',fog.near);this._uni(pr,'fogFar',fog.far);}

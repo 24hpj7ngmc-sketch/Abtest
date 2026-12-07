@@ -3585,3 +3585,23 @@ html.cielon #toast {
 #decoV .dc-b[disabled] {
   opacity: 0.4;
 }
+/* (socle des packs) le compteur DEV : images/s, triangles, appels de dessin, textures (lobby/packs.js) */
+#pkCpt {
+  position: fixed;
+  z-index: 60;
+  left: calc(env(safe-area-inset-left, 0px) + 16px);
+  top: calc(env(safe-area-inset-top, 0px) + 146px); /* sous la mini-carte et le bouton DEV */
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(14, 12, 30, 0.72);
+  color: #c8ffb0;
+  font:
+    600 10px/1.3 ui-monospace,
+    Menlo,
+    monospace;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#pkCpt[hidden] {
+  display: none;
+}

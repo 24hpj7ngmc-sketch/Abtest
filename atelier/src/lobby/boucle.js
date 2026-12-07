@@ -14,6 +14,7 @@ function lobCercles(sansCombat) {
   if (!sansCombat) for (const o of CB.cols) L.push(o);
   for (const o of CB.tmp) L.push(o);
   if (PAY) for (const o of PAY.obs) L.push(o);
+  if (PKS && PKS.on) for (const o of PKS.obs) L.push(o); // (socle des packs) les troncs et les rochers de la forêt (lobby/packs.js)
   if (typeof decoCercles === 'function') for (const o of decoCercles()) L.push(o); // (crew céleste, partie C) les décors des apparts, à leur étage
   for (const B of save.vil) {
     const C = CAT[B.t];
@@ -554,6 +555,7 @@ function lobbyTick(dt, now) {
     vilGround();
   }
   payTick(dt, t);
+  packsTick(dt); // (socle des packs) l'essai des packs, le compteur DEV (lobby/packs.js)
   lskyU.t.value = t;
   lcldU.t.value = t;
   for (const g of llive) K.pose(g, t, 0, 1);

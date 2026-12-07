@@ -12,6 +12,7 @@ function ldevDraw() {
   $('lDevP').innerHTML =
     B('x', 'Fermer ✕') +
     essaiDevHtml() + // (îles d'essai) la ligne « Îles d'essai » et le champ du mot secret (lobby/essais.js)
+    packsDevHtml(B) + // (socle des packs) « Essai des packs : oui / non », sur une île d'essai (lobby/packs.js)
     B('fly', 'Vol libre : ' + (dev.fly ? 'oui' : 'non'), dev.fly) +
     B('fast', 'Vitesse ×3 : ' + (ldev.fast ? 'oui' : 'non'), ldev.fast) +
     B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
@@ -61,6 +62,8 @@ function ldevDraw() {
             devKeep();
           } else if (a === 'fast' || a === 'clip') ldev[a] = !ldev[a];
           else if (a === 'faux') LN.faux = !LN.faux;
+          else if (a === 'pks')
+            packsBascule(); // (socle des packs) lobby/packs.js
           else if (a === 'pote') {
             CREW.simPote = CREW.simPote ? '' : CREW.on ? CREW.code : VISIT.on ? '' : 'moi';
             LN.faux = !!CREW.simPote;

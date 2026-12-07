@@ -13,6 +13,7 @@
 ../commun/marche.js
 ../commun/carte-menu.js
 ../commun/portail-menu.js
+../commun/glb.js
 interface/tables.js
 interface/roles.js
 interface/progression.js
@@ -88,6 +89,7 @@ lobby/paysage-chemins.js
 lobby/habitants.js
 lobby/paroles.js
 lobby/paysage-vie.js
+lobby/packs.js
 interface/guide.js
 interface/boucle.js
 @ferme
