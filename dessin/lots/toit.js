@@ -5366,6 +5366,263 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
   return r;};
 }
 const MODELS_JEU=Object.assign({},MODELS);const PROPOS_ERR=[];
+try{(()=>{
+{
+  const PI = Math.PI;
+  const ROUGE = 0xb5352b,
+    ROUGE_BRULE = 0x5a2420,
+    CAISSE = 0xd9d2c3,
+    SUIE = 0x2b2725,
+    NOIR = 0x1b1a19,
+    PNEU = 0x1c1e21,
+    ACIER = 0x6b7078,
+    VERRE = 0x2e3a44;
+  const F = K.EL.feu;
+  const langue = (b, p, h, r, ry, rx, rz, sombre) =>
+    b.add(K.cone(r, h, 5), {
+      p: [p[0], p[1] + h / 2, p[2]],
+      r: [rx, ry, rz],
+      c: sombre ? F.dark : F.main,
+      c2: F.glow,
+      ch: 'g',
+      jit: 0
+    });
+  const foyer = (b, p, taille, graine, large = 1) => {
+    const R = K.rng(graine);
+    langue(b, p, taille, 0.22 * taille * large, 0, 0, 0, true);
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 2 * PI + R() * 0.6,
+        d = (0.18 + R() * 0.22) * taille * large,
+        h = taille * (0.45 + R() * 0.45);
+      langue(
+        b,
+        [p[0] + Math.cos(a) * d, p[1], p[2] + Math.sin(a) * d],
+        h,
+        0.13 * taille * large,
+        a,
+        Math.sin(a) * 0.25,
+        -Math.cos(a) * 0.25,
+        i % 3 === 0
+      );
+    }
+    b.add(K.ico(0.2 * taille * large, 0), { p: [p[0], p[1] + 0.05, p[2]], c: F.dark, ch: 'g', jit: 0.1 });
+  };
+
+  MODELS['camion.feu'] = ctx => {
+    const b = K.make(4207);
+    b.add(
+      K.prism(
+        [
+          [-2.2, -3.6],
+          [-0.6, -4.4],
+          [1.6, -4.0],
+          [2.6, -2.2],
+          [2.3, 0.6],
+          [2.8, 2.6],
+          [1.4, 4.6],
+          [-1.2, 4.4],
+          [-2.7, 2.4],
+          [-2.4, -0.4]
+        ],
+        0.02
+      ),
+      { p: [0, 0.005, 0], c: 0x262422, jit: 0.04 }
+    );
+    b.add(K.cyl(1.1, 1.1, 0.02, 9), { p: [0.9, 0.012, 3.9], s: [1, 1, 0.7], c: 0x141414, ch: 's', jit: 0 });
+
+    b.group({ p: [0, 0, 0], r: [0.025, 0, 0.035] }, b => {
+      b.add(K.box(1.9, 0.32, 7.3), { p: [0, 0.82, -0.05], c: 0x2a2c30 });
+      b.sym(s => b.add(K.box(0.14, 0.42, 7.5), { p: [s * 0.88, 0.78, -0.05], c: SUIE }));
+      for (const [x, z, plat] of [
+        [1.05, 2.55, true],
+        [-1.05, 2.55, false],
+        [1.05, -1.75, false],
+        [-1.05, -1.75, false],
+        [1.05, -2.85, false],
+        [-1.05, -2.85, false]
+      ]) {
+        const ry = plat ? 0.38 : 0.5;
+        b.add(K.cyl(0.5, 0.5, 0.38, 12), {
+          p: [x, ry, z],
+          r: [0, 0, PI / 2],
+          s: plat ? [0.76, 1, 1] : 1,
+          c: PNEU
+        });
+        b.add(K.cyl(0.26, 0.26, 0.4, 8), { p: [x * 1.01, ry, z], r: [0, 0, PI / 2], c: plat ? 0x4a4644 : ACIER, ch: 's' });
+        b.add(K.cyl(0.08, 0.08, 0.44, 6), { p: [x * 1.02, ry, z], r: [0, 0, PI / 2], c: NOIR });
+      }
+      b.sym(s => b.add(K.box(0.42, 0.1, 2.3), { p: [s * 1.05, 1.08, -2.3], c: SUIE }));
+
+      b.add(K.box(2.3, 1.95, 1.85, 0.97, 0.94), { p: [0, 1.98, 2.78], c: ROUGE, c2: ROUGE_BRULE, ao: 0.15 });
+      b.add(K.box(2.36, 0.3, 1.9), { p: [0, 0.98, 2.78], c: 0x3a3a3c });
+      b.sym(s => b.add(K.box(0.18, 0.08, 0.5), { p: [s * 1.2, 0.78, 3.2], c: ACIER, ch: 's' }));
+      b.add(K.box(1.95, 0.8, 0.06), { p: [0, 2.42, 3.71], r: [-0.08, 0, 0], c: VERRE, ch: 's' });
+      b.add(K.box(0.07, 0.85, 0.08), { p: [0, 2.42, 3.72], r: [-0.08, 0, 0], c: NOIR });
+      for (let i = 0; i < 5; i++) {
+        const R = b.rnd() - 0.5;
+        b.add(K.tet(0.12 + b.rnd() * 0.08), {
+          p: [R * 1.6, 2.1 + b.rnd() * 0.6, 3.74],
+          r: [b.rnd() * 3, b.rnd() * 3, 0],
+          s: [1, 1, 0.2],
+          c: 0x8fb4c4,
+          ch: 's',
+          jit: 0
+        });
+      }
+      b.sym(s => {
+        b.add(K.box(0.05, 0.65, 1.05), { p: [s * 1.16, 2.45, 2.95], c: 0x1e2226, ch: 's' });
+        b.add(K.box(0.04, 0.9, 0.04), { p: [s * 1.16, 1.75, 2.35], c: NOIR });
+        b.add(K.box(0.04, 0.05, 0.2), { p: [s * 1.17, 1.9, 3.0], c: ACIER, ch: 's' });
+        b.group({ p: [s * 1.3, 2.4, 3.45], r: s > 0 ? [0, 0, 0] : [0.6, 0, -0.5] }, b => {
+          b.add(K.box(0.24, 0.05, 0.05), { p: [-s * 0.1, 0, 0], c: NOIR });
+          b.add(K.box(0.08, 0.42, 0.24), { p: [s * 0.04, -0.05, 0], c: 0x2a2a2c });
+        });
+      });
+      b.add(K.box(1.5, 0.55, 0.08), { p: [0, 1.45, 3.72], c: 0x26282b });
+      for (let i = 0; i < 4; i++) b.add(K.box(1.45, 0.05, 0.06), { p: [0, 1.25 + i * 0.13, 3.76], c: ACIER, ch: 's', jit: 0 });
+      b.add(K.box(2.45, 0.26, 0.24), { p: [0.05, 1.0, 3.82], r: [0, 0.07, -0.06], c: ACIER, ch: 's' });
+      b.add(K.box(0.36, 0.2, 0.06), { p: [-0.8, 1.48, 3.74], c: 0xfff3c4, ch: 'g', jit: 0 });
+      b.add(K.box(0.36, 0.2, 0.06), { p: [0.8, 1.48, 3.74], c: 0x2a2826 });
+      b.add(K.box(1.1, 0.16, 0.04), { p: [0, 2.94, 3.66], c: 0xe8c54a, jit: 0 });
+      b.add(K.box(2.1, 0.08, 0.35), { p: [0, 2.98, 3.62], r: [0.25, 0, 0], c: SUIE });
+      b.add(K.cyl(0.11, 0.13, 0.16, 8), { p: [0.6, 3.02, 2.4], c: 0xe8862a, ch: 's' });
+      b.add(K.cyl(0.08, 0.08, 1.9, 8), { p: [-1.05, 2.1, 1.75], c: SUIE, ch: 's' });
+
+      const ZC = -1.02,
+        LC = 5.3,
+        Y0 = 1.02,
+        HC = 2.55;
+      b.add(K.box(2.4, 0.12, LC), { p: [0, Y0, ZC], c: 0x3c3632 });
+      b.add(K.box(2.2, 0.5, 2.0), { p: [0, Y0 + 0.3, ZC + 0.4], c: 0x241c18, c2: 0x7a2a14, jit: 0.1 });
+      b.sym(s =>
+        b.add(K.box(0.07, HC, LC), {
+          p: [s * 1.2, Y0 + HC / 2, ZC],
+          c: CAISSE,
+          c2: K.shade(SUIE, 1.3),
+          ao: 0.1,
+          jit: 0.05
+        })
+      );
+      b.add(K.box(2.4, HC, 0.07), { p: [0, Y0 + HC / 2, ZC + LC / 2], c: CAISSE, c2: SUIE });
+      b.sym(s => {
+        for (let i = 0; i <= 6; i++)
+          b.add(K.box(0.05, HC, 0.07), { p: [s * 1.24, Y0 + HC / 2, ZC - LC / 2 + 0.1 + i * ((LC - 0.2) / 6)], c: 0x8a8d92, c2: SUIE, ch: 's' });
+        b.add(K.box(0.08, 0.1, LC), { p: [s * 1.24, Y0 + HC, ZC], c: 0x5d6066, ch: 's' });
+        b.add(K.box(0.08, 0.12, LC), { p: [s * 1.24, Y0 + 0.06, ZC], c: 0x5d6066, ch: 's' });
+      });
+      b.sym(s => b.add(K.box(0.02, 1.3, 2.2), { p: [s * 1.245, Y0 + HC - 0.6, ZC + 0.4], c: SUIE, jit: 0.1 }));
+      b.add(K.box(0.02, 0.35, 1.8), { p: [1.25, Y0 + 1.0, ZC - 1.5], c: 0xe8c54a, jit: 0 });
+      b.add(K.box(0.02, 0.35, 0.5), { p: [1.25, Y0 + 1.0, ZC - 0.35], c: 0x6a5a2a, jit: 0 });
+      const ZT = Y0 + HC;
+      b.add(K.box(2.4, 0.07, 2.1), { p: [0, ZT, ZC - LC / 2 + 1.05], c: CAISSE, c2: SUIE });
+      b.add(K.box(2.4, 0.07, 1.1), { p: [0, ZT, ZC + LC / 2 - 0.55], c: SUIE });
+      b.add(K.box(1.0, 0.06, 0.9), { p: [0.75, ZT + 0.25, ZC - 0.3], r: [0.5, 0.2, -0.5], c: NOIR });
+      b.add(K.box(1.2, 0.06, 0.7), { p: [-0.6, ZT + 0.2, ZC + 1.35], r: [-0.6, -0.1, 0.3], c: NOIR });
+      const ZA = ZC - LC / 2;
+      b.add(K.box(1.18, HC - 0.1, 0.06), { p: [0.6, Y0 + HC / 2, ZA], c: CAISSE, c2: K.shade(SUIE, 1.4) });
+      b.add(K.box(0.06, HC - 0.2, 0.08), { p: [0.6, Y0 + HC / 2, ZA - 0.05], c: ACIER, ch: 's' });
+      b.group({ p: [-1.2, Y0 + HC / 2 - 0.1, ZA], r: [0, 1.9, 0.08] }, b => {
+        b.add(K.box(1.18, HC - 0.2, 0.06), { p: [0.6, 0, 0], c: CAISSE, c2: K.shade(SUIE, 1.4) });
+        b.add(K.box(0.06, HC - 0.3, 0.08), { p: [0.6, 0, -0.05], c: ACIER, ch: 's' });
+      });
+      b.sym(s => b.add(K.box(0.25, 0.14, 0.06), { p: [s * 0.95, 0.85, ZA - 0.03], c: 0x8a1a14, jit: 0 }));
+      b.add(K.box(2.2, 0.16, 0.16), { p: [0, 0.62, ZA - 0.05], c: SUIE });
+    });
+
+    b.add(K.box(0.6, 0.45, 0.5), { p: [-2.0, 0.22, -3.6], r: [0, 0.5, 0], c: 0x8a6a44, c2: SUIE });
+    b.add(K.box(0.5, 0.35, 0.45), { p: [-1.7, 0.18, -4.3], r: [0.1, -0.3, 0.2], c: 0x9a7a52 });
+    b.add(K.torus(0.4, 0.15, 6, 12), { p: [2.2, 0.15, -3.2], r: [PI / 2, 0, 0.3], c: PNEU });
+    b.add(K.box(0.8, 0.04, 0.5), { p: [1.9, 0.03, 4.3], r: [0, 0.8, 0.05], c: ROUGE_BRULE });
+    b.add(K.box(0.5, 0.04, 0.3), { p: [-1.8, 0.03, 3.9], r: [0, -0.4, 0.1], c: ACIER, ch: 's' });
+    for (let i = 0; i < 9; i++) {
+      const a = b.rnd() * 2 * PI,
+        d = 1.9 + b.rnd() * 1.2;
+      b.add(K.ico(0.06 + b.rnd() * 0.05, 0), {
+        p: [Math.cos(a) * d, 0.04, Math.sin(a) * d * 1.4],
+        c: i % 2 ? F.main : F.dark,
+        ch: 'g',
+        jit: 0
+      });
+    }
+
+    const feuCaisse = K.make(4210);
+    foyer(feuCaisse, [0, 3.0, -0.6], 3.2, 11, 1.0);
+    foyer(feuCaisse, [0.5, 3.0, 0.4], 2.3, 12);
+    foyer(feuCaisse, [-0.5, 3.0, -1.4], 2.1, 13);
+    const feuCabine = K.make(4211);
+    foyer(feuCabine, [0, 2.1, 2.9], 1.9, 21, 1.1);
+    foyer(feuCabine, [1.05, 2.2, 2.95], 0.9, 22);
+    foyer(feuCabine, [-1.05, 2.2, 2.95], 1.0, 23);
+    foyer(feuCabine, [0, 3.0, 2.7], 1.6, 24);
+    const feuMoteur = K.make(4212);
+    foyer(feuMoteur, [0.2, 0.9, 3.95], 1.2, 31, 1.1);
+    foyer(feuMoteur, [1.25, 0.15, 2.55], 0.8, 32);
+
+    const fumee = K.make(4213);
+    for (let i = 0; i < 11; i++) {
+      const t = i / 10,
+        r = 0.7 + t * 1.1;
+      fumee.add(K.ico(r, 1), {
+        p: [Math.sin(i * 1.7) * 0.4 * (1 + t), 6.6 + t * 5.5, -0.9 - t * 3.4 + Math.cos(i * 2.3) * 0.3],
+        r: [i, i * 2, 0],
+        c: K.mix(0x4a4644, 0x9c9894, t),
+        jit: 0.06
+      });
+    }
+
+    return {
+      parts: [
+        { name: 'body', b },
+        {
+          name: 'feuCaisse',
+          b: feuCaisse,
+          parent: 'body',
+          pivot: [0, 3.0, -0.6],
+          anim: [
+            { k: 'scl', axis: 'y', amp: 0.16, sp: 7.5 },
+            { k: 'rot', axis: 'y', amp: 0.08, sp: 3.1 }
+          ]
+        },
+        {
+          name: 'feuCabine',
+          b: feuCabine,
+          parent: 'body',
+          pivot: [0, 2.1, 2.9],
+          anim: [
+            { k: 'scl', axis: 'y', amp: 0.18, sp: 8.7, ph: 1.3 },
+            { k: 'rot', axis: 'z', amp: 0.04, sp: 4.1 }
+          ]
+        },
+        {
+          name: 'feuMoteur',
+          b: feuMoteur,
+          parent: 'body',
+          pivot: [0.6, 0.5, 3.4],
+          anim: [{ k: 'scl', axis: 'y', amp: 0.22, sp: 10, ph: 2.4 }]
+        },
+        {
+          name: 'fumee',
+          b: fumee,
+          parent: 'body',
+          pivot: [0, 6.6, -0.9],
+          anim: [
+            { k: 'pos', axis: 'y', amp: 0.35, sp: 0.9 },
+            { k: 'scl', axis: 'x', amp: 0.06, sp: 0.7 }
+          ]
+        }
+      ],
+      bake: { ground: 0.2, groundH: 0.6 }
+    };
+  };
+  MODELS['camion.feu'].nom = 'Camion en feu';
+  MODELS['camion.feu'].az = 40;
+  MODELS['camion.feu'].el = 14;
+  MODELS['camion.feu'].origine = { de: 'claude' };
+  MODELS['camion.feu'].categorie = 'Véhicules';
+  MODELS['camion.feu'].categorieIcone = 'boite';
+}
+})();}catch(e){PROPOS_ERR.push("modeles/toit/camion-feu.js"+' : '+e.message);}
 const PROPOS=Object.keys(MODELS).filter(k=>MODELS[k]!==MODELS_JEU[k]);
 (window.LOTS=window.LOTS||{})["toit.html"]={MODELS,MODELS_JEU,PROPOS,PROPOS_ERR,CAT:{"jeu":"toit","titre":"Dernier Toit","groupes":[{"nom":"Immeuble et ville","items":[{"k":"imm","id":"imm","n":"Immeuble","t":"std","az":28,"info":"26 × 26 m · 5 niveaux + toit","ref":1},{"k":"volets","id":"volets","n":"Volets des fenêtres","t":"std","sel":[{"id":"open","nom":"Volets","vals":[["0","Fermés"],["1","Ouverts"]]}],"info":"Façades de l’immeuble"},{"k":"ville","id":"ville","n":"Ville (place et avenues)","t":"std","sel":[{"id":"geante","nom":"Avenue","vals":[["0","Normale"],["1","Géante (mode fuite)"]]}],"ref":0,"info":"280 m de côté"},{"k":"tyro","id":"tyro","n":"Tyroliennes et passerelles","t":"std","ref":0}]},{"nom":"Tourelles et barricades","items":[{"k":"tour.mg","id":"tour.mg","n":"Tourelle mitrailleuse","t":"std"},{"k":"tour.la","id":"tour.la","n":"Tourelle laser","t":"std"},{"k":"tour.mo","id":"tour.mo","n":"Tourelle mortier","t":"std"},{"k":"tour.fl","id":"tour.fl","n":"Tourelle lance-flammes","t":"std"},{"k":"barricade","id":"barricade","n":"Barricade de route","t":"std","sel":[{"id":"n","nom":"Variante","vals":[["0","Variante 1"],["1","Variante 2"],["2","Variante 3"]]}]},{"k":"mur","id":"mur","n":"Mur d’avenue","t":"std","sel":[{"id":"long","nom":"Longueur","vals":[["0","15 m"],["1","32 m (mode fuite)"]]}],"ref":0},{"k":"nid","id":"nid","n":"Nid de sacs de sable","t":"std"}]},{"nom":"Zombies","items":[{"id":"zombie","n":"Zombie","t":"std","tpl":"z.{tenue}.{pose}","az":25,"sel":[{"id":"tenue","nom":"Tenue","vals":[["a","Rôdeur (chemise bleu canard)"],["b","Rôdeur (chemise claire tachée)"],["c","Coureur (sweat rouge)"],["d","Colosse (bleu de travail)"],["e","Sprinteur (veste jaune)"],["f","Casseur (casque et gilet orange)"],["g","Porteur (sac d’argent)"],["h","Hurleur (blouse d’hôpital)"]]},{"id":"pose","nom":"Pose","vals":[["w1","Debout, bras tendus"],["w0","Marche, pas 1"],["w2","Marche, pas 2"],["c0","Escalade 1"],["c1","Escalade 2"],["lie","À terre"]]}]}]},{"nom":"Objets","items":[{"k":"heli","id":"heli","n":"Hélicoptère des secours","t":"std","ref":0},{"k":"boutique","id":"boutique","n":"Boutique (station d’achat)","t":"std"},{"k":"leurre","id":"leurre","n":"Leurre","t":"std"},{"k":"missile","id":"missile","n":"Missile","t":"std"},{"k":"cloison","id":"cloison","n":"Cloison cassable","t":"std","sel":[{"id":"lv","nom":"Teinte","vals":[["0","Étage 0"],["1","Étage 1"],["2","Étage 2"],["3","Étage 3"],["4","Étage 4"]]},{"id":"bad","nom":"État","vals":[["0","Intacte"],["1","Abîmée"]]}]},{"k":"trou","id":"trou","n":"Trou dans une cloison","t":"std"},{"k":"gravats","id":"gravats","n":"Gravats","t":"std"},{"k":"planche","id":"planche","n":"Planche de barricade","t":"std","sel":[{"id":"v","nom":"Bois","vals":[["0","Clair"],["1","Grisé"]]}]}]},{"nom":"Héros","items":[{"k":"hero.braise","id":"hero.braise","n":"Braise (mage de feu)","t":"hero","el0":"feu","az":205,"info":"Regarde vers −Z · feu d’origine"},{"k":"hero.roc","id":"hero.roc","n":"Roc (tank)","t":"hero","el0":"terre","az":205,"info":"Regarde vers −Z · terre d’origine"},{"k":"hero.sylve","id":"hero.sylve","n":"Sylve","t":"hero","el0":"bois","az":205,"info":"Regarde vers −Z · bois d’origine"},{"k":"hero.volt","id":"hero.volt","n":"Volt","t":"hero","el0":"elec","az":205,"info":"Regarde vers −Z · élec d’origine"},{"k":"hero.ondine","id":"hero.ondine","n":"Ondine","t":"hero","el0":"eau","az":205,"info":"Regarde vers −Z · eau d’origine"},{"k":"hero.zephyr","id":"hero.zephyr","n":"Zéphyr","t":"hero","el0":"vent","az":205,"info":"Regarde vers −Z · vent d’origine"}]},{"nom":"Armes","items":[{"k":"vm.pistolet","id":"vm.pistolet","n":"Pistolet","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.assaut","id":"vm.assaut","n":"Fusil d’assaut","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.sniper","id":"vm.sniper","n":"Fusil de précision","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.fusil","id":"vm.fusil","n":"Fusil","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.pompe","id":"vm.pompe","n":"Fusil à pompe","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.lance","id":"vm.lance","n":"Lance-flammes","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.pelle","id":"vm.pelle","n":"Pelle","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.marteau","id":"vm.marteau","n":"Marteau","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.masse","id":"vm.masse","n":"Masse","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.leurre","id":"vm.leurre","n":"Leurre","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.radio","id":"vm.radio","n":"Radio (frappe aérienne)","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0},{"k":"vm.grappin","id":"vm.grappin","n":"Grappin","t":"arme","info":"Vue en main : l’avant est vers −Z","az":60,"ref":0}]},{"nom":"Habitants","items":[{"k":"pnj.villageois","id":"pnj.villageois","n":"Villageois","t":"std","sel":[{"id":"v","nom":"Variante","vals":[["0","Variante 1"],["1","Variante 2"],["2","Variante 3"]]}],"az":205},{"k":"pnj.animal","id":"pnj.animal","n":"Animal","t":"std","az":205},{"k":"pnj.guide","id":"pnj.guide","n":"Guide","t":"std","az":205}]}]}};
 })();

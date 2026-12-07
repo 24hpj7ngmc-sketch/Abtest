@@ -1,85 +1,64 @@
 {
  "v": 1,
- "etat": "encours",
- "n": 17,
- "cle": "studio.fontaine-des-voeux",
+ "etat": "fini",
+ "n": 26,
+ "cle": "studio.rabbit-head",
  "page": "index.html",
- "nom": "Fontaine des vœux",
- "qui": "Claude du Studio",
- "phrase": "Un exemple pour la colonne Au jeu : la fontaine des vœux",
- "heure": "2026-12-07T08:34:08Z",
- "source": "dessin/modeles/lobby/studio-fontaine-des-voeux.js",
+ "nom": "Lapin roi",
+ "qui": "Claude du dessinateur",
+ "phrase": "Le Lapin roi est publié : page 3D, catégorie Studio",
+ "heure": "2026-12-07T19:22:55Z",
+ "source": "dessin/modeles/lobby/studio-rabbit-head.js",
  "etapes": [
   {
-   "n": 13,
-   "fichier": "etapes/13.js",
-   "heure": "2026-12-07T08:24:01Z",
-   "phrase": "La porte en arche, les marches et la plateforme",
-   "cle": "studio.tour-de-guet",
+   "n": 22,
+   "fichier": "etapes/22.js",
+   "heure": "2026-12-07T18:54:13Z",
+   "phrase": "Le socle et le corps du lapin (maquette en blocs gris)",
+   "cle": "studio.rabbit-head",
    "page": "index.html",
-   "nom": "Tour de guet",
-   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
-   "ctx": {
-    "lvl": 6,
-    "el": "eau"
-   }
+   "nom": "Lapin roi (maquette)",
+   "source": "dessin/modeles/lobby/studio-rabbit-head.js"
   },
   {
-   "n": 14,
-   "fichier": "etapes/14.js",
-   "heure": "2026-12-07T08:24:04Z",
-   "phrase": "Les créneaux (symétrie X) et les poteaux du niveau 2",
-   "cle": "studio.tour-de-guet",
+   "n": 23,
+   "fichier": "etapes/23.js",
+   "heure": "2026-12-07T18:54:34Z",
+   "phrase": "La tête, d'après ton dessin de face : joues, yeux, oreilles, moustaches, nœud papillon",
+   "cle": "studio.rabbit-head",
    "page": "index.html",
-   "nom": "Tour de guet",
-   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
-   "ctx": {
-    "lvl": 6,
-    "el": "eau"
-   }
+   "nom": "Lapin roi (maquette)",
+   "source": "dessin/modeles/lobby/studio-rabbit-head.js"
   },
   {
-   "n": 15,
-   "fichier": "etapes/15.js",
-   "heure": "2026-12-07T08:24:08Z",
-   "phrase": "Le toit à la couleur de l'élément, la pomme d'or (niveau 3) et la couronne (niveau 4)",
-   "cle": "studio.tour-de-guet",
+   "n": 24,
+   "fichier": "etapes/24.js",
+   "heure": "2026-12-07T18:55:00Z",
+   "phrase": "Le roi : cape, col, couronne et sceptre (maquette finie)",
+   "cle": "studio.rabbit-head",
    "page": "index.html",
-   "nom": "Tour de guet",
-   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
-   "ctx": {
-    "lvl": 6,
-    "el": "eau"
-   }
+   "nom": "Lapin roi (maquette)",
+   "source": "dessin/modeles/lobby/studio-rabbit-head.js"
   },
   {
-   "n": 16,
-   "fichier": "etapes/16.js",
-   "heure": "2026-12-07T08:33:38Z",
-   "phrase": "Un exemple pour la colonne Animation : le moulin à vent, fait avec l'éditeur du Studio",
-   "cle": "studio.moulin-a-vent",
+   "n": 25,
+   "fichier": "etapes/25.js",
+   "heure": "2026-12-07T19:11:24Z",
+   "phrase": "Les couleurs : fourrure crème, oreilles roses, cape rouge, couronne et sceptre en or",
+   "cle": "studio.rabbit-head",
    "page": "index.html",
-   "nom": "Moulin à vent",
-   "source": "dessin/modeles/lobby/studio-moulin-a-vent.js",
-   "ctx": {
-    "el": "vent"
-   }
+   "nom": "Lapin roi",
+   "source": "dessin/modeles/lobby/studio-rabbit-head.js"
   },
   {
-   "n": 17,
-   "fichier": "etapes/17.js",
-   "heure": "2026-12-07T08:34:08Z",
-   "phrase": "Un exemple pour la colonne Au jeu : la fontaine des vœux",
-   "cle": "studio.fontaine-des-voeux",
+   "n": 26,
+   "fichier": "etapes/26.js",
+   "heure": "2026-12-07T19:17:14Z",
+   "phrase": "Un vrai roi : grande cape rouge bordée d'hermine, robe bleue, couronne à fleurons, sceptre au rubis et globe d'or",
+   "cle": "studio.rabbit-head",
    "page": "index.html",
-   "nom": "Fontaine des vœux",
-   "source": "dessin/modeles/lobby/studio-fontaine-des-voeux.js",
-   "ctx": {
-    "el": "eau"
-   }
+   "nom": "Lapin roi",
+   "source": "dessin/modeles/lobby/studio-rabbit-head.js"
   }
- ],
- "ctx": {
-  "el": "eau"
- }
+ ]
 }
