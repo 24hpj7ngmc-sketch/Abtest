@@ -1,28 +1,15 @@
 {
  "v": 1,
- "etat": "fini",
- "n": 20,
- "cle": "studio.fontaine-des-voeux",
+ "etat": "encours",
+ "n": 21,
+ "cle": "studio.moulin-a-vent",
  "page": "index.html",
- "nom": "Fontaine des vœux",
+ "nom": "Moulin à vent",
  "qui": "le Claude de Grand Dieu tout-puissant (Studio)",
- "phrase": "La Fontaine des vœux est prête pour le jeu : les sept étapes du Studio sont publiées.",
- "heure": "2026-12-07T10:57:10Z",
- "source": "dessin/modeles/lobby/studio-fontaine-des-voeux.js",
+ "phrase": "Le Moulin à vent devient l'unique exemple du Studio : le même modèle aux six étapes (fiche, croquis, maquette, modèle, ailes qui tournent, collisions).",
+ "heure": "2026-12-07T11:45:33Z",
+ "source": "dessin/modeles/lobby/studio-moulin-a-vent.js",
  "etapes": [
-  {
-   "n": 16,
-   "fichier": "etapes/16.js",
-   "heure": "2026-12-07T08:33:38Z",
-   "phrase": "Un exemple pour la colonne Animation : le moulin à vent, fait avec l'éditeur du Studio",
-   "cle": "studio.moulin-a-vent",
-   "page": "index.html",
-   "nom": "Moulin à vent",
-   "source": "dessin/modeles/lobby/studio-moulin-a-vent.js",
-   "ctx": {
-    "el": "vent"
-   }
-  },
   {
    "n": 17,
    "fichier": "etapes/17.js",
@@ -65,6 +52,16 @@
    "page": "index.html",
    "nom": "Fontaine des vœux",
    "source": "dessin/modeles/lobby/studio-fontaine-des-voeux.js"
+  },
+  {
+   "n": 21,
+   "fichier": "etapes/21.js",
+   "heure": "2026-12-07T11:45:33Z",
+   "phrase": "Le Moulin à vent devient l'unique exemple du Studio : le même modèle aux six étapes (fiche, croquis, maquette, modèle, ailes qui tournent, collisions).",
+   "cle": "studio.moulin-a-vent",
+   "page": "index.html",
+   "nom": "Moulin à vent",
+   "source": "dessin/modeles/lobby/studio-moulin-a-vent.js"
   }
  ]
 }
