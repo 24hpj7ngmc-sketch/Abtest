@@ -1,6 +1,8 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V19.11 (fichier `VERSION`).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V19.12 (fichier `VERSION`).
+
+V19.12 (07/12, « et si on partait sur un aspect marbré, en gardant la couleur bleutée ») : matière n° 15 (marbre poli : grands nuages, deux familles de veines ondulées, grandes plaques à peine jointes, teinte pierre de lune), devenue celle du Marchand de l'île d'essai (`PKS.matVar || 15`).
 
 V19.11 (07/12, « garde l'enduit, enlève la mousse, appuie plus sur l'aspect enduit ») : matière n° 14 (grandes nuances, coups de taloche en biais, grain fin, quelques fissures fines, teinte pierre de lune, sans mousse), devenue celle du Marchand de l'île d'essai (`PKS.matVar || 14`).
 

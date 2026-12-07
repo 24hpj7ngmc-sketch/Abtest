@@ -1322,7 +1322,7 @@ function pksMatiereMat(M0) {
   if (M) return M;
   M = M0.clone();
   M.name = 'pks_matiere';
-  M.defines = { PK_VAR: PKS.matVar || 14 }; // la matière choisie (14 : celle du jeu, enduit bleuté bien marqué ; 13 : avec mousse au pied ; 1 à 12 : la planche d'essais, tests/planchematiere.js)
+  M.defines = { PK_VAR: PKS.matVar || 15 }; // la matière choisie (15 : celle du jeu, marbre bleuté veiné ; 14 : enduit bleuté bien marqué ; 13 : avec mousse au pied ; 1 à 12 : la planche d'essais, tests/planchematiere.js)
   M.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vPkP;\nvarying vec3 vPkN;\nvarying float vPkD;')
@@ -1421,6 +1421,14 @@ float pkMoellon(vec2 p, out float id){ vec2 i = floor(p), f = fract(p); float d1
   float tal = pkB(vec2(uv.x * 0.7 + uv.y * 0.35, uv.y * 3.6 - uv.x * 1.3)) * 0.6 + pkB(vec2(uv.x * 3.1 + uv.y * 1.2, uv.y * 0.8 - uv.x * 0.4) + 9.0) * 0.4;
   float fis = (1.0 - smoothstep(0.0, 0.014, abs(pkB(uv * 0.55 + 3.0) - 0.5))) * smoothstep(0.5, 0.7, pkB(uv * 0.21 + 11.0)) * pres;
   k = 1.06 - (1.0 - smoothstep(0.0, 9.0, y)) * 0.16 + (pkB(uv * 0.33) - 0.5) * 0.36 + (tal - 0.5) * 0.3 + (pkB(uv * 16.0) - 0.5) * 0.14 * pres - fis * 0.3;
+  ton = vec3(0.8, 0.9, 1.1);
+#elif PK_VAR == 15
+  // le marbre bleuté : de grands nuages doux, deux familles de veines qui ondulent (une marquée avec son halo, une fine), de grandes plaques à peine jointes ; pas de grain (poli)
+  float w15 = pkB(uv * 0.4) * 4.0 + pkB(uv * 1.1 + 5.0) * 1.5;
+  float v15 = abs(sin(uv.x * 0.6 + uv.y * 0.9 + w15)), u15 = abs(sin(uv.x * 1.3 - uv.y * 0.7 + w15 * 1.7 + 2.0));
+  jt = pkJoint(uv, sol > 0.5 ? vec2(3.0) : vec2(4.2, 2.8), 0.012, 0.04, id);
+  k = 1.12 + (pkB(uv * 0.3) - 0.5) * 0.24 + (id - 0.5) * 0.05 - (1.0 - smoothstep(0.0, 0.09, v15)) * 0.3 - (1.0 - smoothstep(0.0, 0.55, v15)) * 0.1
+    - (1.0 - smoothstep(0.0, 0.05, u15)) * 0.16 * pres - jt * pres * 0.1;
   ton = vec3(0.8, 0.9, 1.1);
 #endif
   c = mix(c, c * k * ton, clair * loin);
