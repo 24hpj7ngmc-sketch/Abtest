@@ -237,7 +237,7 @@ const SHOT = !!process.env.SHOT;
   });
   await W(7000);
   const fl = await G(() => __g().BEB.nFlam);
-  ok('la bande en colère crache des flammes (≥ 2 en 7 s)', fl >= 2, fl);
+  ok('la bande en colère ne crache plus (sa demande, V19.0)', fl === 0, fl);
   // ---- la vie : une flamme enlève de la vie, la barre n'est visible qu'alors
   await G(() => {
     const g = __g();
@@ -248,6 +248,8 @@ const SHOT = !!process.env.SHOT;
   const v0 = await G(() => ({ vis: __g().ath.el.vie.offsetParent !== null, hp: __g().ileVie().hp }));
   await G(() => {
     const g = __g();
+    g.BEB.crache = true; // la vie sur l'île marche encore (une flamme posée à la main) ; plus de flamme crachée depuis la V19.0
+    g.BEB.cd = 99;
     g.BEB.fl.length = 0;
     g.BEB.fl.push({ x: g.LB.x, y: g.LB.y + 0.9, z: g.LB.z, vx: 0, vy: 0, vz: 0, t: 0, dmg: 12 });
   });
@@ -256,6 +258,7 @@ const SHOT = !!process.env.SHOT;
     const g = __g();
     return { vis: g.ath.el.vie.offsetParent !== null, hp: g.ileVie().hp, f: g.ath.el.vie.firstChild.style.width };
   });
+  await G(() => (__g().BEB.crache = false));
   ok('la barre de vie est cachée en temps normal', !v0.vis, v0);
   ok('une flamme enlève de la vie et montre la barre', v1.vis && v1.hp < 100 && v1.hp >= 80, v1);
   if (SHOT) {

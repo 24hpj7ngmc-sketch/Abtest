@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V18.9</title>
+<title>Abtest. V19.0</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -45566,7 +45566,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V18.9', secret: devSecret }
+version: { texte: 'V19.0', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -49092,6 +49092,7 @@ slot: 1200,
 vie: 3600,
 avis: 300,
 max: 12,
+crache: false,
 rd: {},
 inf: {},
 ann: {},
@@ -49518,6 +49519,11 @@ BEB.vues++;
 });
 BEB.cd -= dt;
 const rage = act.some(B => t < (B.rage || 0));
+if (!BEB.crache) {
+BEB.fl.length = 0;
+bebFlammes(dt);
+return;
+}
 if (BEB.cd <= 0) {
 BEB.cd = rage ? 1.6 + cbR() * 1.4 : 7 + cbR() * 7;
 const proches = L.filter(r => r.g && Math.hypot(r.x - LB.x, r.z - LB.z) < 80 && (!rage || t < r.ch));

@@ -5,13 +5,14 @@
 // Un dragon abattu : sur une île de crew, `iles/<code>/bebes/<n> = masque des dragons tués` (un bit par dragon, lu dans CR.v / CR.hv, qui contiennent toute l'île) ; sinon chez soi seulement (save.beb = { n : masque }).
 // Pas chez un autre hors crew (VISIT.on sans CREW.on), pas dans les mini-jeux (la boucle du lobby ne tourne pas). window.__nobebes : pas de bandes (les pages de test) ; window.__bebT : l'heure imposée (s).
 // Les dragons : un seul modèle allégé (MODELS['cel.bebe']) par couleur, au plus BEB.max à l'écran (les plus proches) ; ils volent en cercle au-dessus du village et font un looping de temps en temps ; l'un d'eux pique sur
-// le joueur et crache une petite flamme (vrais dégâts : la vie sur l'île, ileVie) ; si on en touche un, toute la bande fonce sur le tireur et crache plus souvent. 3 à 5 tirs abattent un dragon (le chiffre est fixé par dragon).
+// le joueur et crache une petite flamme (vrais dégâts : la vie sur l'île, ileVie ; depuis la V19.0 plus de flamme : BEB.crache) ; si on en touche un, toute la bande fonce sur le tireur et crache plus souvent. 3 à 5 tirs abattent un dragon (le chiffre est fixé par dragon).
 // Le dragon abattu tombe en tournoyant ; son Alzium (BAR.dragon) vole jusqu'au compteur (matGagner → gainsVol).
 const BEB = {
   slot: 1200, // s : une bande toutes les 20 min
   vie: 3600, // s : une bande reste 1 h
   avis: 300, // s : l'annonce du départ, 5 min avant
   max: 12, // dragons montrés au plus
+  crache: false, // (V19.0, sa demande : « Je veux qu'ils ne crachent pas, ça me saoule de me faire attaquer h24 ») plus aucune flamme ; true les remet
   rd: {}, // l'état de chaque dragon : clé « id bande : i »
   inf: {}, // les bandes calculées : id → { id, t0, dr: [{ col, need, … }] }
   ann: {}, // les annonces déjà faites : id → { a: arrivée, d: départ }
@@ -471,6 +472,11 @@ function bebTick(dt, now) {
   // les flammes : de temps en temps l'un pique sur le joueur ; la bande en colère crache plus souvent
   BEB.cd -= dt;
   const rage = act.some(B => t < (B.rage || 0));
+  if (!BEB.crache) {
+    BEB.fl.length = 0;
+    bebFlammes(dt);
+    return;
+  }
   if (BEB.cd <= 0) {
     BEB.cd = rage ? 1.6 + cbR() * 1.4 : 7 + cbR() * 7;
     const proches = L.filter(r => r.g && Math.hypot(r.x - LB.x, r.z - LB.z) < 80 && (!rage || t < r.ch));
