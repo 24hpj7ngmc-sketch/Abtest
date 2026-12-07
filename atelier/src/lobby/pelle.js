@@ -23,6 +23,7 @@ function pelleMenu() {
   } else PEINTS.forEach((n, i) => L.push({ id: 'p:c' + i, nom: n, actif: PELLE.peint === i }));
   L.push({ id: 'p:taille', nom: 'Pinceau ' + PELLE_T[PELLE.taille] });
   if (PELLE.annul.length) L.push({ id: 'p:annul', nom: 'Annuler' });
+  if (pelleOn()) L.push(archBouton()); // (V19.19) lobby/archi.js
   return L;
 }
 const pelleMot = k => (k === 'lisse' ? 'Lisser' : LMODES[k]);
@@ -47,8 +48,10 @@ function pelleCouleur(col) {
 // ---- un coup de pelle : au premier (le doigt se pose), l'île d'avant est gardée pour Annuler ; puis on sculpte ou on peint au point visé
 function pelleCoup(x, z, debut) {
   if (debut && pelleOn()) pelleGarde();
-  if (pelleOn() && PELLE.tab === 'peindre') return pellePeindre(x, z);
-  return lobLine(x, z, x, z, LB.mode, LB.flatH);
+  const ok = pelleOn() && PELLE.tab === 'peindre' ? pellePeindre(x, z) : lobLine(x, z, x, z, LB.mode, LB.flatH);
+  // (V19.19) un peu de poussière, de la couleur du sol (lobby/archi.js)
+  if (ok && pelleOn()) pelleFx(x, z, pelleRayon(), PELLE.tab === 'peindre' ? PEINTC[PELLE.peint] : 0xb98a5c);
+  return ok;
 }
 function pelleGarde() {
   if (!pelleOn()) return;

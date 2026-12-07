@@ -53,7 +53,7 @@ function lobBar() {
   ath.sousMenu(L, lobSousChoix);
 }
 function lobSousChoix(k) {
-  if (consChoix(k) || pelleChoix(k)) {
+  if (consChoix(k) || pelleChoix(k) || archChoix(k)) {
     lobBar();
     LB.sig = '';
     return;
@@ -183,6 +183,7 @@ function lGhostSet(k) {
 }
 // point visé sur le terrain : on suit le regard jusqu'à toucher le sol (au plus `max` mètres devant soi)
 function lobAim() {
+  if (archAim()) return; // (V19.19) d'en haut : le point visé est au milieu de l'écran
   const cp = Math.cos(LB.pitch),
     dx = -Math.sin(LB.yaw),
     dz = -Math.cos(LB.yaw),

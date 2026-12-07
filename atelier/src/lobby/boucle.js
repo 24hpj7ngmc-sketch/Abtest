@@ -2,6 +2,7 @@
 // ---- la boucle du lobby
 function lobTurn(dx, dy) {
   const k = (0.0055 * CARTEMENU.camera(save.cam)) / Math.pow(aimZoom(), 0.8); // en visée la caméra tourne moins vite, à proportion du zoom ; V16.1 : × le réglage « Caméra » (save.cam)
+  if (archTourner(dx, dy, k)) return; // (V19.19) la vue d'en haut (lobby/archi.js)
   LB.yaw -= dx * k;
   LB.pitch = Math.max(-1.3, Math.min(1.3, LB.pitch - dy * k));
 }
@@ -156,6 +157,8 @@ function lobbyTick(dt, now) {
   lcam.rotation.y = LB.yaw;
   lcam.rotation.x = LB.pitch;
   lcam.rotation.z = Math.sin(LB.bob * 0.5) * 0.014 * LB.spk;
+  archCamera(dt); // (V19.19) la vue d'en haut et les effets de construction (lobby/archi.js)
+  archTick(dt);
   armeFrame(dt);
   lsky.position.copy(lcam.position);
   if (typeof cielFrame === 'function') cielFrame(dt); // (ressources) la vue du ciel pour poser : lobby/ciel.js

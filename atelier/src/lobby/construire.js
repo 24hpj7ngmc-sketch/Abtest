@@ -54,6 +54,7 @@ function consMenu() {
     L.push({ id: 'c:dec', nom: 'Décors' });
   }
   if (CONS.annul.length) L.push({ id: 'c:annul', nom: 'Annuler' });
+  if (consOn()) L.push(archBouton()); // (V19.19) lobby/archi.js
   return L;
 }
 function consChoix(k) {
@@ -137,6 +138,7 @@ function consAnnuler() {
     persist();
     lobSync();
     SND.play('place');
+    consFx(B.x, B.z, rOf(B), true);
     toast(CAT[B.t].n + ' : reposé');
   }
 }
@@ -228,12 +230,14 @@ function consAct(n) {
     lobSync();
     SND.play('place');
     LB.item = '';
+    consFx(B.x, B.z, rOf(B), true); // (V19.19) l'onde, la poussière, les éclats dorés (lobby/archi.js)
     toast(CAT[B.t].n + ' : déplacé');
   } else {
     const k = LB.item,
       B = vilPlace(k, CONS.x, CONS.z, CONS.ry);
     if (!B) return true;
     consNote('pose', B);
+    consFx(B.x, B.z, rOf(B), true);
     toast(CAT[k].n + ' : posé');
     // un bâtiment se pose une fois ; un décor reste en main (on en pose à la chaîne)
     if (CAT[k].up) {

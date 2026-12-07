@@ -53,6 +53,7 @@ lobby/portail.js
 lobby/outils.js
 lobby/construire.js
 lobby/pelle.js
+lobby/archi.js
 lobby/ecran.js
 lobby/gainsvol.js
 lobby/arme.js

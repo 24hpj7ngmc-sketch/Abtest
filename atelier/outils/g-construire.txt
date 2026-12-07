@@ -20,3 +20,10 @@ lobBar
 VPX
 VPZ
 HTT
+ARCH
+archChoix
+archOn
+consFx
+FXC
+archTick
+archCamera
