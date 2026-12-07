@@ -1,25 +1,15 @@
 {
  "v": 1,
  "etat": "encours",
- "n": 8,
+ "n": 9,
  "cle": "studio.tour-de-guet",
  "page": "index.html",
  "nom": "Tour de guet",
  "qui": "Claude du Studio",
- "phrase": "Tour de guet, faite avec l'éditeur du Studio : le socle de pierre et le fût de marbre",
- "heure": "2026-12-07T08:16:06Z",
+ "phrase": "La porte en arche, les marches et la plateforme",
+ "heure": "2026-12-07T08:16:10Z",
  "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
  "etapes": [
-  {
-   "n": 4,
-   "fichier": "etapes/4.js",
-   "heure": "2026-12-07T07:45:42Z",
-   "phrase": "Je pose le socle en marbre et le grand bassin",
-   "cle": "essai.fontaine",
-   "page": "index.html",
-   "nom": "Fontaine céleste d’essai",
-   "source": "../direct-essai/fontaine1.js"
-  },
   {
    "n": 5,
    "fichier": "etapes/5.js",
@@ -55,6 +45,20 @@
    "fichier": "etapes/8.js",
    "heure": "2026-12-07T08:16:06Z",
    "phrase": "Tour de guet, faite avec l'éditeur du Studio : le socle de pierre et le fût de marbre",
+   "cle": "studio.tour-de-guet",
+   "page": "index.html",
+   "nom": "Tour de guet",
+   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
+   "ctx": {
+    "lvl": 6,
+    "el": "eau"
+   }
+  },
+  {
+   "n": 9,
+   "fichier": "etapes/9.js",
+   "heure": "2026-12-07T08:16:10Z",
+   "phrase": "La porte en arche, les marches et la plateforme",
    "cle": "studio.tour-de-guet",
    "page": "index.html",
    "nom": "Tour de guet",
