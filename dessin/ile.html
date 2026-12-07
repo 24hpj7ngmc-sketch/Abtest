@@ -1417,6 +1417,16 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 /* le Studio, étape 4 : la maquette (12-studio4-maquette.js) : ni matière, ni usure, ni pièces de l'Atelier */
 #stetape .sm[data-mode=maquette] .smtabs [data-t=matiere],#stetape .sm[data-mode=maquette] .smrail [data-o=usure],#stetape .sm[data-mode=maquette] .smformes [data-f=pieces]{display:none}
 #stetape .sm[data-mode=maquette] .smtri .l b{font-size:12.5px}
+/* le Studio, étape 5 : le Concept, trois feuilles dessinées dans Planche (12-studio5-concept.js) */
+#stetape .stconcept{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+#stetape .stfeuillec{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:0;border-radius:12px;overflow:hidden;background:var(--a-s2);border:1px solid var(--a-bd);color:var(--a-tx2);text-align:left}
+#stetape .stfeuillec .stfim{display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;max-height:38vh;background:var(--a-s3);color:var(--a-tx3)}
+#stetape .stfeuillec.fait .stfim{background:#fff}
+#stetape .stfeuillec .stfim .ico{width:26px;height:26px}
+#stetape .stfeuillec .stfim img{display:block;width:100%;height:100%;object-fit:contain}
+#stetape .stfeuillec .stftx{display:flex;flex-direction:column;gap:1px;padding:8px 10px 9px;min-height:44px;box-sizing:border-box}
+#stetape .stfeuillec .stftx b{color:var(--a-tx);font-size:14px;font-weight:650}
+#stetape .stfeuillec .stftx span{color:var(--st-ac2);font-size:12.5px;font-weight:600}
 </style>
 </head>
 <body>
@@ -7074,7 +7084,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=124;
+const NUMERO_ATELIER=125;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -15994,7 +16004,7 @@ function vignetteStudio(c) {
 const v = cree('div', 'stvg'),
 el = ELEMENTS_STUDIO.find(e => e[0] === c.element) || ELEMENTS_STUDIO[0];
 // (sa première image de référence, sinon la photo de son modèle, sinon la vignette de son modèle publié)
-const src = (c.refs.length && c.refs[0].vig) || c.vig || (c.publie && typeof vignetteDe === 'function' && vignetteDe(PAGE + '|' + c.publie)) || '';
+const src = (c.refs.length && c.refs[0].vig) || c.vig || c.vigc || (c.publie && typeof vignetteDe === 'function' && vignetteDe(PAGE + '|' + c.publie)) || '';
 if (src) {
 const im = cree('img');
 im.alt = '';
@@ -16571,6 +16581,9 @@ corps.innerHTML = '';
 const w = cree('div', 'stecol');
 if (n === 0) ficheStudio(w, c);
 else {
+// l'étape Concept : ses trois feuilles (12-studio5-concept.js)
+if (et.k === 'concept') conceptStudio(w, c);
+else {
 // les outils de cette étape ne sont pas encore là : on le dit, et l'on garde des notes
 const v = cree('div', 'stbientot');
 v.append(
@@ -16579,6 +16592,7 @@ cree('b', '', et.n),
 cree('span', '', 'Les outils de cette étape arrivent dans une prochaine version du Studio. La carte peut déjà y avancer, et tu peux noter ici où tu en es.')
 );
 w.appendChild(v);
+}
 w.appendChild(cree('label', 'stlab', 'Notes de l’étape'));
 const ta = cree('textarea', 'stchamp');
 ta.rows = 3;
@@ -16659,6 +16673,8 @@ const texte = messageClaudeStudio(c, n, demande),
 fichiers = [fichierStudio(c)];
 // le modèle fait dans l'étape Modèle : son fichier .js, prêt pour dessin/modeles/ (12-studio2-modele.js)
 if (c.modele && c.modele.pieces && c.modele.pieces.length) fichiers.push(fichierModeleStudio(c));
+// les dessins du concept faits dans Planche (12-studio5-concept.js) : studio-<code>-concept-face.png…
+fichiers.push(...(await fichiersConceptStudio(c)));
 for (const [i, r] of c.refs.entries()) {
 const b = await imageStudio(r.id);
 if (b) fichiers.push(new File([b], 'studio-' + c.id + '-reference-' + (i + 1) + '.jpg', { type: 'image/jpeg' }));
@@ -18846,6 +18862,266 @@ SM.ops.clear();
 majModeleStudio();
 cadrerModeleStudio();
 direStudio('Les blocs de la maquette sont là : donne-leur une matière, une couleur, des détails.');
+}
+// Le Studio, étape 5 du chantier (07/12) : l'étape Concept, par-dessus Planche (l'appli de dessin 2D, dessin/planche.html).
+// Trois feuilles par création : face, profil, dos. « Dessiner » fabrique une feuille guide (le sol, l'axe de symétrie, une règle en
+// mètres à la taille de la fiche, un joueur de 1,80 m) et la passe à Planche par le chemin de « Dessiner par-dessus » (IndexedDB
+// « atelier-passage », 10-photo.js) : Planche ouvre un dessin neuf, la feuille en calque de référence, la symétrie allumée (face et
+// dos), et le garde lié à la carte (champ « studio » du dessin : { id, vue }). Au retour, le Studio relit les dessins de Planche
+// (IndexedDB « planche », en lecture seule) et montre ceux de la carte ; un toucher rouvre le dessin dans Planche (?d=…).
+const VUES_CONCEPT_STUDIO = [
+['face', 'Face', 'La vue de devant. La symétrie est allumée : un côté dessine l’autre.'],
+['profil', 'Profil', 'La vue de côté, à la même échelle.'],
+['dos', 'Dos', 'La vue de derrière. La symétrie est allumée.']
+];
+const CONCEPT_STUDIO = { urls: new Map(), jeton: 0 };
+// la base de Planche, ouverte comme elle (mêmes rangements) pour ne rien casser si elle n'existe pas encore
+function basePlancheStudio() {
+return new Promise((res, rej) => {
+try {
+const r = indexedDB.open('planche', 1);
+r.onupgradeneeded = () => {
+for (const n of ['dessins', 'blobs', 'brouillons']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n);
+};
+r.onsuccess = () => res(r.result);
+r.onerror = () => rej(r.error);
+r.onblocked = () => rej(new Error('blocked'));
+} catch (e) {
+rej(e);
+}
+});
+}
+function lirePlancheStudio(rangement, cle) {
+return basePlancheStudio().then(
+d =>
+new Promise((res, rej) => {
+try {
+const tx = d.transaction(rangement, 'readonly'),
+o = tx.objectStore(rangement),
+g = cle === undefined ? o.getAll() : o.get(cle);
+tx.oncomplete = () => {
+d.close();
+res(g.result);
+};
+tx.onerror = tx.onabort = () => {
+d.close();
+rej(tx.error);
+};
+} catch (e) {
+d.close();
+rej(e);
+}
+})
+);
+}
+// les dessins de Planche liés à la carte : { face, profil, dos } (le plus récent de chaque vue), chacun { id, titre, modifieLe, vignette, image }
+async function dessinsConceptStudio(c) {
+const R = {};
+let L = [];
+try {
+L = (await lirePlancheStudio('dessins')) || [];
+} catch (_) {}
+for (const m of L) {
+const s = m && m.studio;
+if (!s || s.id !== c.id || !VUES_CONCEPT_STUDIO.some(v => v[0] === s.vue)) continue;
+if (!R[s.vue] || (+m.modifieLe || 0) > (+R[s.vue].modifieLe || 0)) R[s.vue] = m;
+}
+return R;
+}
+async function imagePlancheStudio(id) {
+if (!id) return '';
+if (CONCEPT_STUDIO.urls.has(id)) return CONCEPT_STUDIO.urls.get(id);
+let b = null;
+try {
+b = await lirePlancheStudio('blobs', id);
+} catch (_) {}
+if (!b) return '';
+const u = URL.createObjectURL(b);
+CONCEPT_STUDIO.urls.set(id, u);
+return u;
+}
+// la feuille guide d'une vue (1500 × 2000) : sur fond transparent, pour être le calque de référence du dessin
+function feuilleConceptStudio(c, vue) {
+const W = 1500,
+H = 2000,
+k = document.createElement('canvas');
+k.width = W;
+k.height = H;
+const x = k.getContext('2d'),
+nomVue = (VUES_CONCEPT_STUDIO.find(v => v[0] === vue) || VUES_CONCEPT_STUDIO[0])[1],
+haut = c.taille > 0 ? c.taille : 4,
+sol = H - 260,
+// (la création tient dans 1 450 px de haut : l'échelle, en pixels par mètre)
+pm = 1450 / Math.max(haut, 2),
+trait = '#3b4a8c';
+x.lineCap = 'round';
+x.strokeStyle = x.fillStyle = trait;
+// le titre
+x.font = '600 44px Inter, system-ui, sans-serif';
+x.textBaseline = 'top';
+x.fillText(nomVue.toUpperCase() + ' · ' + c.nom, 70, 60);
+x.font = '400 30px Inter, system-ui, sans-serif';
+x.fillText((c.taille ? '≈ ' + String(c.taille).replace('.', ',') + ' m de haut' : 'taille libre') + ' · un carreau = 1 m', 70, 122);
+// le sol
+x.lineWidth = 5;
+x.beginPath();
+x.moveTo(60, sol);
+x.lineTo(W - 60, sol);
+x.stroke();
+// les carreaux d'un mètre, en pointillé léger
+x.lineWidth = 1.5;
+x.globalAlpha = 0.35;
+x.setLineDash([6, 12]);
+for (let m = 1; sol - m * pm > 190; m++) {
+x.beginPath();
+x.moveTo(60, sol - m * pm);
+x.lineTo(W - 60, sol - m * pm);
+x.stroke();
+}
+for (let m = 1; W / 2 + m * pm < W - 60; m++)
+for (const s of [-1, 1]) {
+x.beginPath();
+x.moveTo(W / 2 + s * m * pm, 190);
+x.lineTo(W / 2 + s * m * pm, sol);
+x.stroke();
+}
+x.globalAlpha = 1;
+// l'axe de symétrie (face et dos) ou l'axe du milieu (profil)
+x.lineWidth = 3;
+x.setLineDash([22, 16]);
+x.beginPath();
+x.moveTo(W / 2, 190);
+x.lineTo(W / 2, sol + 40);
+x.stroke();
+x.setLineDash([]);
+// la règle, à gauche : un trait par mètre, le chiffre, et la hauteur de la fiche
+x.font = '600 30px Inter, system-ui, sans-serif';
+x.textBaseline = 'middle';
+x.lineWidth = 3;
+for (let m = 0; sol - m * pm > 190; m++) {
+x.beginPath();
+x.moveTo(60, sol - m * pm);
+x.lineTo(92, sol - m * pm);
+x.stroke();
+if (m) x.fillText(m + ' m', 102, sol - m * pm);
+}
+if (c.taille) {
+x.strokeStyle = x.fillStyle = '#c0453a';
+x.setLineDash([14, 10]);
+x.beginPath();
+x.moveTo(60, sol - haut * pm);
+x.lineTo(W - 60, sol - haut * pm);
+x.stroke();
+x.setLineDash([]);
+x.textAlign = 'right';
+x.fillText('hauteur de la fiche', W - 70, sol - haut * pm - 26);
+x.textAlign = 'left';
+x.strokeStyle = x.fillStyle = trait;
+}
+// le joueur de 1,80 m, à droite : une tête, un corps
+const jx = W - 150,
+jh = 1.8 * pm;
+x.globalAlpha = 0.55;
+x.fillRect(jx - 0.23 * pm, sol - 0.83 * jh, 0.46 * pm, 0.83 * jh);
+x.fillRect(jx - 0.13 * pm, sol - jh, 0.26 * pm, 0.15 * jh);
+x.globalAlpha = 1;
+x.textAlign = 'center';
+x.textBaseline = 'top';
+x.font = '400 26px Inter, system-ui, sans-serif';
+x.fillText('1,80 m', jx, sol + 14);
+x.textAlign = 'left';
+// le pied de page
+x.font = '400 28px Inter, system-ui, sans-serif';
+x.fillText(vue === 'profil' ? 'Profil : l’avant à gauche.' : 'Symétrie : dessine un côté, l’autre suit.', 70, sol + 80);
+if (c.sert) x.fillText(String(c.sert).slice(0, 84) + (c.sert.length > 84 ? '…' : ''), 70, sol + 126);
+return k;
+}
+// « Dessiner » : rouvrir le dessin de la vue s'il existe, sinon passer une feuille guide à Planche
+async function dessinerConceptStudio(c, vue) {
+const D = await dessinsConceptStudio(c);
+if (D[vue]) return versPlanche('&d=' + encodeURIComponent(D[vue].id));
+const k = feuilleConceptStudio(c, vue),
+nomVue = (VUES_CONCEPT_STUDIO.find(v => v[0] === vue) || VUES_CONCEPT_STUDIO[0])[1];
+try {
+const blob = await new Promise((res, rej) => k.toBlob(b => (b ? res(b) : rej(new Error('image'))), 'image/png'));
+await passageDeposer({ blob, nom: c.nom, dossier: c.nom, posture: vue, cle: 'studio-' + c.id, studio: { id: c.id, vue, nom: c.nom, vueNom: nomVue }, quand: Date.now() });
+} catch (e) {
+return direStudio('Impossible de passer la feuille à Planche sur ce navigateur.');
+}
+versPlanche('&calque=1');
+}
+// l'écran de l'étape Concept : les trois feuilles
+function conceptStudio(w, c) {
+const jeton = ++CONCEPT_STUDIO.jeton,
+g = cree('div', 'stconcept');
+g.id = 'stconcept';
+w.appendChild(cree('p', 'sttx', 'Le concept se dessine dans Planche (l’onglet 2D), sur une feuille guide : le sol, une règle en mètres, un joueur de 1,80 m. Chaque dessin reste lié à cette création.'));
+const cases = {};
+for (const [k, n, aide] of VUES_CONCEPT_STUDIO) {
+const b = btnAcc('stfeuillec', () => dessinerConceptStudio(c, k));
+b.dataset.v = k;
+const im = cree('div', 'stfim');
+im.appendChild(ico('pinceau'));
+const tx = cree('div', 'stftx');
+tx.append(cree('b', '', n), cree('span', '', 'Dessiner'));
+b.append(im, tx);
+b.setAttribute('aria-label', n + ' : dessiner dans Planche. ' + aide);
+cases[k] = b;
+g.appendChild(b);
+}
+w.appendChild(g);
+// les dessins déjà faits (lus dans Planche) : leur vignette, et « Continuer »
+dessinsConceptStudio(c).then(async D => {
+let premiere = '';
+for (const [k, n] of VUES_CONCEPT_STUDIO) {
+const m = D[k];
+if (!m) continue;
+const u = await imagePlancheStudio(m.vignette || m.image);
+if (jeton !== CONCEPT_STUDIO.jeton || !cases[k].isConnected) return;
+const b = cases[k];
+b.classList.add('fait');
+b.querySelector('.stftx span').textContent = 'Continuer';
+b.setAttribute('aria-label', n + ' : continuer le dessin dans Planche');
+if (u) {
+const i = cree('img');
+i.alt = '';
+i.src = u;
+b.querySelector('.stfim').replaceChildren(i);
+if (!premiere) premiere = u;
+}
+}
+// la carte du tableau montre le concept (tant qu'elle n'a ni image de référence ni photo de son modèle)
+if (premiere && !c.vig && !(c.modele && c.modele.pieces && c.modele.pieces.length)) {
+try {
+const i = new Image();
+i.src = premiere;
+await i.decode();
+const k = document.createElement('canvas');
+k.width = 240;
+k.height = 160;
+const x = k.getContext('2d'),
+e = Math.max(240 / i.width, 160 / i.height);
+x.fillStyle = '#fff';
+x.fillRect(0, 0, 240, 160);
+x.drawImage(i, (240 - i.width * e) / 2, (160 - i.height * e) / 2, i.width * e, i.height * e);
+c.vigc = k.toDataURL('image/jpeg', 0.72);
+ecrireStudio();
+} catch (_) {}
+}
+});
+}
+// les dessins du concept, en fichiers PNG, pour l'envoi à Claude
+async function fichiersConceptStudio(c) {
+const D = await dessinsConceptStudio(c),
+F = [];
+for (const [k] of VUES_CONCEPT_STUDIO) {
+if (!D[k] || !D[k].image) continue;
+try {
+const b = await lirePlancheStudio('blobs', D[k].image);
+if (b) F.push(new File([b], 'studio-' + c.id + '-concept-' + k + '.png', { type: 'image/png' }));
+} catch (_) {}
+}
+return F;
 }
 // Le volet de la page 3D (sous la vitrine). Son histoire (étapes 4 à 6 de l'Atelier pro, 03/12) est dans JOURNAL.md ; aujourd'hui :
 // - deux volets séparés, Catégories et Projets ; on passe de l'un à l'autre par l'interrupteur [ Catégories | Projets ], au milieu de la
@@ -21215,7 +21491,7 @@ window.addEventListener('orientationchange',()=>setTimeout(()=>{taille();if(SC.o
 // .ecran (l'étape 2 du 03/12), .page3 (la page 3D, l'étape 3), pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
 // de l'animation à l'instant t (pour des captures image par image) ; window.VIS.empreinte() : l'empreinte du modèle affiché (dessin/vignettes.js
 // refait la vignette d'un modèle quand elle change) ; window.VIS.serrer() : la vue au plus près de tout le modèle (pour sa vignette).
-window.VIS={studio:{SM,versions:lireVersionsStudio,garder:garderVersionStudio,resultatOp:resultatOpStudio,groupesOp:groupesOpStudio,triangles:trianglesStudio2,code:codeModeleStudio,projeter:projeterStudio,pieces:piecesStudio,ajouter:ajouterPieceStudio,majModele:majModeleStudio,STU,lire:lireStudio,carte:carteStudio,ouvrir:ouvrirStudio,fermer:fermerStudio,ouvert:studioOuvert,etape:ouvrirEtapeStudio,message:messageClaudeStudio,maj:majStudio,ETAPES:ETAPES_STUDIO},cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},boiteEcran:()=>{majCam();const b=CADRE3.on&&CADRE3.b||vue.boite;if(!b)return null;const az=vue.az*Math.PI/180,el=vue.el*Math.PI/180,dir=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)],dr=[Math.cos(az),0,-Math.sin(az)],up=[dir[1]*dr[2]-dir[2]*dr[1],dir[2]*dr[0]-dir[0]*dr[2],dir[0]*dr[1]-dir[1]*dr[0]],w=cv.clientWidth,h=cv.clientHeight,tv=Math.tan(cam.fov*Math.PI/360),th=tv*w/Math.max(1,h),t=[vue.tx,vue.ty,vue.tz],pt=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<8;i++){const q=[0,1,2].map(a=>((i>>a)&1?b.mx[a]:b.mn[a])-t[a]),z=vue.d-pt(q,dir),x=(pt(q,dr)/(z*th)+1)*w/2,y=(1-pt(q,up)/(z*tv))*h/2;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}return{x:x0,y:y0,w:x1-x0,h:y1-y0,W:w,H:h};},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
+window.VIS={studio:{SM,fichiersConcept:fichiersConceptStudio,versions:lireVersionsStudio,garder:garderVersionStudio,resultatOp:resultatOpStudio,groupesOp:groupesOpStudio,triangles:trianglesStudio2,code:codeModeleStudio,projeter:projeterStudio,pieces:piecesStudio,ajouter:ajouterPieceStudio,majModele:majModeleStudio,STU,lire:lireStudio,carte:carteStudio,ouvrir:ouvrirStudio,fermer:fermerStudio,ouvert:studioOuvert,etape:ouvrirEtapeStudio,message:messageClaudeStudio,maj:majStudio,ETAPES:ETAPES_STUDIO},cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},boiteEcran:()=>{majCam();const b=CADRE3.on&&CADRE3.b||vue.boite;if(!b)return null;const az=vue.az*Math.PI/180,el=vue.el*Math.PI/180,dir=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)],dr=[Math.cos(az),0,-Math.sin(az)],up=[dir[1]*dr[2]-dir[2]*dr[1],dir[2]*dr[0]-dir[0]*dr[2],dir[0]*dr[1]-dir[1]*dr[0]],w=cv.clientWidth,h=cv.clientHeight,tv=Math.tan(cam.fov*Math.PI/360),th=tv*w/Math.max(1,h),t=[vue.tx,vue.ty,vue.tz],pt=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<8;i++){const q=[0,1,2].map(a=>((i>>a)&1?b.mx[a]:b.mn[a])-t[a]),z=vue.d-pt(q,dir),x=(pt(q,dr)/(z*th)+1)*w/2,y=(1-pt(q,up)/(z*tv))*h/2;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}return{x:x0,y:y0,w:x1-x0,h:y1-y0,W:w,H:h};},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
 scene:{SC,SCST,entrer:entrerScene,sortir:sortirScene,ajouter:ajouterAScene,courante:sceneCourante,synchroniser,boite:boiteScene,viser:viserSc},
 comparer:{CP,entrer:entrerComparer,sortir:sortirComparer,versions:versionsDecodees,mettre:mettreEtape},
 rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauProjet,basculerProjet,projetDe,supprimerProjet,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},

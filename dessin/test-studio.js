@@ -12,6 +12,7 @@
 // - l'étape Modèle (l'éditeur 3D) : une forme, les flèches (déplacer sur l'aimant, étirer, tourner), annuler / rétablir, toucher la vue,
 //   les propriétés, « Apparaît au niveau », matière et palette, symétrie, dupliquer, grouper, cacher, les dix formes, le fichier du modèle
 //   (il tourne seul avec le kit K, mêmes pièces et mêmes triangles), « Enregistrer le modèle », une création publiée devenue une carte ;
+// - l'étape Concept : trois feuilles guides, « Face » ouvre Planche sur un dessin lié à la création, le retour montre sa vignette ;
 // - Direct, 3D et Accueil quittent le Studio ; depuis Planche (2D), le segment Studio y ramène ;
 // - 44 px pour tout ce qui se touche, rien qui dépasse de l'écran, aucune erreur.
 // Appelé par dessin/test.js (SEUL=studio), qui compte les OK et les ratés. CAPTURES=<dossier> : des captures de chaque écran.
@@ -156,7 +157,7 @@ module.exports = async function testStudio(chromium, args, note) {
     verifie('« Ouvrir » : l’écran de l’étape, par-dessus l’en-tête', (await vu('#stetape')) && (await ev(() => document.querySelector('#stetape .sttitre b').textContent === 'Tourelle de feu' && document.querySelector('#stetape').dataset.e === 'concept')));
     const pas = await ev(() => [...document.querySelectorAll('#stpas button')].map(x => x.className.trim() + ':' + x.textContent));
     verifie('la barre : Commande faite, Concept en cours, quatre à venir', pas.length === 6 && /^fait:Commande/.test(pas[0]) && /ici on:2Concept/.test(pas[1]) && pas[5] === ':6Au jeu', pas.join(' / '));
-    verifie('l’étape sans outils le dit', /arrivent dans une prochaine version/.test(await p.locator('#stetape .stbientot').textContent()));
+    verifie('l’étape Concept montre ses trois feuilles guides', (await p.locator('#stconcept .stfeuillec').count()) === 3);
     m = await mesures('#stetape');
     verifie('écran d’étape : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
     await capture('3-etape');
@@ -528,6 +529,53 @@ module.exports = async function testStudio(chromium, args, note) {
       await tape('#stfeuille .stgros.danger', 400);
     }
     verifie('une création publiée supprimée ne reviendra pas (oublies)', await ev(() => { const S = window.VIS.studio, o = S.STU.data.oublies || []; S.STU.data = null; return o.length >= 1 && o.every(i => !S.carte(i)); }));
+    // ---- l'étape 5 du chantier : le Concept (trois feuilles guides, dessinées dans Planche, liées à la création)
+    await ev(() => window.VIS.studio.etape('SEXCON', 1));
+    await p.waitForTimeout(500);
+    const con0 = await ev(() => [...document.querySelectorAll('#stconcept .stfeuillec')].map(x => x.dataset.v + ':' + x.querySelector('.stftx span').textContent + ':' + x.querySelectorAll('img').length).join());
+    verifie('Concept : trois feuilles (face, profil, dos) à dessiner, et les notes', con0 === 'face:Dessiner:0,profil:Dessiner:0,dos:Dessiner:0' && (await vu('#stetape textarea')), con0);
+    m = await mesures('#stetape');
+    verifie('concept : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
+    await capture('concept-vide');
+    await tape('#stconcept [data-v=face]');
+    await p.waitForURL(/planche\.html/);
+    await p.waitForFunction(() => window.PLANCHE && window.PLANCHE.pret && window.PLANCHE.etat().vue === 'editeur', null, { timeout: 20000 });
+    await p.waitForTimeout(1200);
+    const pd = await ev(() => window.PLANCHE.etat().dessin);
+    verifie('« Face » ouvre Planche : un dessin « Concept · Pont de corde · Face » sur sa feuille guide (calque de référence), prêt sur Calque 1',
+      pd && pd.titre === 'Concept · Pont de corde · Face' && pd.W === 1500 && pd.H === 2000 && pd.dossier === 'Pont de corde' && pd.calques.length === 2 && pd.calques[0].ref && pd.calques[0].remplis > 1000 && pd.calques[1].actif && !pd.calques[1].remplis, JSON.stringify(pd));
+    {
+      const vp = p.viewportSize();
+      await p.mouse.move(vp.width * 0.42, vp.height * 0.45);
+      await p.mouse.down();
+      for (let i = 1; i <= 12; i++) await p.mouse.move(vp.width * 0.42 - i * 2, vp.height * 0.45 + i * 7);
+      await p.mouse.up();
+      await p.waitForTimeout(400);
+    }
+    await capture('concept-planche');
+    const trait = await ev(() => window.PLANCHE.etat().dessin.calques[1].remplis);
+    verifie('un trait se pose sur Calque 1 (pas sur la feuille guide)', trait > 500, String(trait));
+    await tape('#bBack', 800); // (la fenêtre « Quitter ce dessin ? » finit d'arriver)
+    await p.getByText('Enregistrer et quitter').tap();
+    await p.waitForFunction(() => window.PLANCHE.etat().vue !== 'editeur', null, { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(600);
+    await p.goto(base + 'index.html#studio');
+    await pret();
+    await ev(() => window.VIS.studio.etape('SEXCON', 1));
+    await p.waitForFunction(() => document.querySelector('#stconcept [data-v=face] img'), null, { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const con1 = await ev(async () => {
+      const S = window.VIS.studio, c = S.carte('SEXCON'), F = await S.fichiersConcept(c);
+      return [...document.querySelectorAll('#stconcept .stfeuillec')].map(x => x.dataset.v + ':' + x.querySelector('.stftx span').textContent + ':' + x.querySelectorAll('img').length).join() + ' | ' + F.map(f => f.name + (f.size > 2000 ? '' : ' (vide)')).join();
+    });
+    verifie('de retour au Studio : la feuille Face montre le dessin (« Continuer »), et il partira avec la demande à Claude', con1 === 'face:Continuer:1,profil:Dessiner:0,dos:Dessiner:0 | studio-SEXCON-concept-face.png', con1);
+    await capture('concept');
+    await tape('#stconcept [data-v=face]');
+    await p.waitForURL(/planche\.html/);
+    await p.waitForFunction(() => window.PLANCHE && window.PLANCHE.pret && window.PLANCHE.etat().vue === 'editeur', null, { timeout: 20000 });
+    await p.waitForTimeout(800);
+    const pd2 = await ev(() => window.PLANCHE.etat().dessin);
+    verifie('« Continuer » rouvre le même dessin, avec son trait', pd2 && pd2.id === pd.id && pd2.calques[1].remplis > 500, JSON.stringify(pd2));
     verifie('aucune erreur', !errs.length, errs.slice(0, 3).join(' | '));
     await ctx.close();
   }

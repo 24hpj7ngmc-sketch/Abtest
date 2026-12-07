@@ -289,7 +289,7 @@ function vignetteStudio(c) {
   const v = cree('div', 'stvg'),
     el = ELEMENTS_STUDIO.find(e => e[0] === c.element) || ELEMENTS_STUDIO[0];
   // (sa première image de référence, sinon la photo de son modèle, sinon la vignette de son modèle publié)
-  const src = (c.refs.length && c.refs[0].vig) || c.vig || (c.publie && typeof vignetteDe === 'function' && vignetteDe(PAGE + '|' + c.publie)) || '';
+  const src = (c.refs.length && c.refs[0].vig) || c.vig || c.vigc || (c.publie && typeof vignetteDe === 'function' && vignetteDe(PAGE + '|' + c.publie)) || '';
   if (src) {
     const im = cree('img');
     im.alt = '';
@@ -866,14 +866,18 @@ function remplirEtapeStudio() {
   const w = cree('div', 'stecol');
   if (n === 0) ficheStudio(w, c);
   else {
-    // les outils de cette étape ne sont pas encore là : on le dit, et l'on garde des notes
-    const v = cree('div', 'stbientot');
+    // l'étape Concept : ses trois feuilles (12-studio5-concept.js)
+    if (et.k === 'concept') conceptStudio(w, c);
+    else {
+      // les outils de cette étape ne sont pas encore là : on le dit, et l'on garde des notes
+      const v = cree('div', 'stbientot');
     v.append(
       ico(et.i),
       cree('b', '', et.n),
       cree('span', '', 'Les outils de cette étape arrivent dans une prochaine version du Studio. La carte peut déjà y avancer, et tu peux noter ici où tu en es.')
     );
     w.appendChild(v);
+    }
     w.appendChild(cree('label', 'stlab', 'Notes de l’étape'));
     const ta = cree('textarea', 'stchamp');
     ta.rows = 3;
@@ -954,6 +958,8 @@ async function envoyerClaudeStudio(c, n, demande) {
     fichiers = [fichierStudio(c)];
   // le modèle fait dans l'étape Modèle : son fichier .js, prêt pour dessin/modeles/ (12-studio2-modele.js)
   if (c.modele && c.modele.pieces && c.modele.pieces.length) fichiers.push(fichierModeleStudio(c));
+  // les dessins du concept faits dans Planche (12-studio5-concept.js) : studio-<code>-concept-face.png…
+  fichiers.push(...(await fichiersConceptStudio(c)));
   for (const [i, r] of c.refs.entries()) {
     const b = await imageStudio(r.id);
     if (b) fichiers.push(new File([b], 'studio-' + c.id + '-reference-' + (i + 1) + '.jpg', { type: 'image/jpeg' }));

@@ -1400,3 +1400,13 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 /* le Studio, étape 4 : la maquette (12-studio4-maquette.js) : ni matière, ni usure, ni pièces de l'Atelier */
 #stetape .sm[data-mode=maquette] .smtabs [data-t=matiere],#stetape .sm[data-mode=maquette] .smrail [data-o=usure],#stetape .sm[data-mode=maquette] .smformes [data-f=pieces]{display:none}
 #stetape .sm[data-mode=maquette] .smtri .l b{font-size:12.5px}
+/* le Studio, étape 5 : le Concept, trois feuilles dessinées dans Planche (12-studio5-concept.js) */
+#stetape .stconcept{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+#stetape .stfeuillec{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:0;border-radius:12px;overflow:hidden;background:var(--a-s2);border:1px solid var(--a-bd);color:var(--a-tx2);text-align:left}
+#stetape .stfeuillec .stfim{display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;max-height:38vh;background:var(--a-s3);color:var(--a-tx3)}
+#stetape .stfeuillec.fait .stfim{background:#fff}
+#stetape .stfeuillec .stfim .ico{width:26px;height:26px}
+#stetape .stfeuillec .stfim img{display:block;width:100%;height:100%;object-fit:contain}
+#stetape .stfeuillec .stftx{display:flex;flex-direction:column;gap:1px;padding:8px 10px 9px;min-height:44px;box-sizing:border-box}
+#stetape .stfeuillec .stftx b{color:var(--a-tx);font-size:14px;font-weight:650}
+#stetape .stfeuillec .stftx span{color:var(--st-ac2);font-size:12.5px;font-weight:600}

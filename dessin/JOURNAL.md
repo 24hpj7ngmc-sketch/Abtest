@@ -3,6 +3,12 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-07 — Le Studio, étape 5 : le Concept (le Claude de Grand Dieu tout-puissant)
+- **Pour le dessinateur** : l'étape **Concept** d'une carte a ses outils : trois feuilles, **Face**, **Profil**, **Dos**. Toucher une feuille ouvre Planche (la 2D) sur une **feuille guide** : le sol, un quadrillage d'un mètre, une règle, la hauteur de la fiche, un joueur de 1,80 m ; la symétrie est allumée pour face et dos. « ‹ Terminé », puis l'onglet Studio : la feuille montre ton dessin et dit « Continuer ». Les dessins partent avec la demande quand tu touches « Claude ».
+- **Pour ton Claude** : LISEZMOI § 13 (« L'étape Concept ») et § 10 : un dessin de Planche lié à une création porte `studio: { id, vue }` ; tu reçois les concepts en PNG (`studio-<code>-concept-<vue>.png`, un carreau = 1 m).
+- Fichiers : `src/js/12-studio5-concept.js` (nouveau) ; `src/js/12-studio.js`, `13-demarrage.js`, `src/planche/js/04-dessins.js`, `15-par-dessus.js`, `src/style.css`, `test-studio.js`, `LISEZMOI.md`, les pages refaites. Aucun modèle changé.
+- Tests : `SEUL=studio node dessin/test.js` : 206 OK, 0 ratés (iPhone 13, portrait et paysage, 128 s) ; `SEUL=planche` : 66 OK, 0 ratés (54 s). **Pas lancés** : les autres séries de `dessin/test.js`. Pas essayé sur un vrai téléphone, ni avec le doigt ou un stylet (le trait du test est fait à la souris).
+
 ## 2026-12-07 — Le camion en feu (le Claude du dessinateur)
 - **Pour le dessinateur** : un nouveau modèle, **Camion en feu**, dans l'île Dernier Toit, catégorie « Véhicules » (nouvelle). Un camion de livraison accidenté qui brûle : cabine rouge, caisse crevée par le feu, porte arrière arrachée, pneu éclaté, débris et braises par terre. Les flammes dansent (trois foyers : caisse, cabine, moteur), la fumée monte doucement. Fait sans dessin, d'après ta phrase « Fais-moi un camion en feu ».
 - Fichier : `modeles/toit/camion-feu.js` (`camion.feu`, nouveau ; `origine = { de: 'claude' }`, `categorie = 'Véhicules'`, icône `boite`). 3 760 triangles ; 7,6 × 2,5 m, 3,4 m de haut sans flammes ni fumée (fumée jusqu'à 14 m). Une proposition : pas de collisions, pas dans le jeu.

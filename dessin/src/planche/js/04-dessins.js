@@ -11,7 +11,9 @@ function normMeta(m){const n=v=>Math.round(clamp(+v||1,1,4096));return{id:String
 function extraDe(m){const x=m||{},d=x.dessus&&typeof x.dessus==='object'?x.dessus:null;
   return{categorie:typeof x.categorie==='string'&&/^(heros|batiments|cartes|divers|c:\d{1,6})$/.test(x.categorie)?x.categorie:'',origine:x.origine==='main'?'main':'app',
     dessus:d?{page:['index.html','toit.html','ile.html'].includes(d.page)?d.page:'',cle:String(d.cle||'').slice(0,120),nom:String(d.nom||'').slice(0,80)}:null,
-    envoi:typeof x.envoi==='string'?x.envoi.slice(0,160):''}}
+    envoi:typeof x.envoi==='string'?x.envoi.slice(0,160):'',
+    // (le Studio de l'Atelier, étape Concept : la création et la vue que ce dessin montre, dessin/src/js/12-studio5-concept.js)
+    studio:x.studio&&typeof x.studio==='object'&&/^S[A-Z0-9]{5}$/.test(String(x.studio.id))&&['face','profil','dos'].includes(x.studio.vue)?{id:String(x.studio.id),vue:x.studio.vue}:null}}
 
 // la phrase sous la liste de la page 2D : où sont les dessins, et s'ils sont protégés
 function renderBadge(){const p=$('#v2stock'),st=APP.store;if(!st){p.textContent='';return}
