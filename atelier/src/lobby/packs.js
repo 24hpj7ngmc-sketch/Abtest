@@ -1487,7 +1487,7 @@ function pksMatiere(g) {
   if (!g || g.userData.pkMat || window.__pkLisse) return; // __pkLisse : la photo « avant » des tests
   g.userData.pkMat = 1;
   g.traverse(o => {
-    if (o.isMesh && o.userData.ch === 'm' && o.material && !o.material.map) {
+    if (o.isMesh && o.userData.ch === 'm' && o.material && !o.material.map && o.material.clone) {
       o.userData.pkM0 = o.material; // la matière d'origine, remise à l'extinction (pksMatiereOter)
       o.material = pksMatiereMat(o.material);
     }
