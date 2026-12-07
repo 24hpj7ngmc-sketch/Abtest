@@ -1,13 +1,13 @@
 {
  "v": 1,
- "etat": "encours",
+ "etat": "fini",
  "n": 7,
  "cle": "essai.fontaine",
  "page": "index.html",
  "nom": "Fontaine céleste d’essai",
  "qui": "Claude de Grand Dieu tout-puissant",
- "phrase": "Le cristal violet qui flotte et brille au-dessus du dôme",
- "heure": "2026-12-07T08:02:05Z",
+ "phrase": "La fontaine d'essai est finie",
+ "heure": "2026-12-07T08:04:26Z",
  "source": "../direct-essai/fontaine4.js",
  "etapes": [
   {
