@@ -1,0 +1,136 @@
+// [lobby/pelle.js] (V19.18, deuxième étape de « construire en se promenant », demande de Grand Dieu tout-puissant : « go next ») La Pelle, sur son île d'essai à soi (consOn) :
+// en bas « Sculpter » (Monter, Creuser, Aplanir, Lisser, et « Tout à plat », « Relief de base ») ou « Peindre » (Herbe, Sable, Terre, Pavés) ; « Pinceau » change la taille
+// (petit 3,5 m, moyen 6,4 m, grand 12 m : le cercle au sol la montre) ; doigt maintenu sur Action en marchant : on sculpte ou on peint à la chaîne (un chemin se trace derrière soi) ;
+// « Annuler » défait le dernier coup de pelle (un appui et tout ce qui suit tant que le doigt reste posé ; 8 au plus, oubliés au rechargement).
+// Le sol peint (PEINT, lobby/terrain.js) est sauvegardé dans save.peint ; sans les packs, une couleur par sommet ; avec three.js r128, pelleShader le dessine (grain du sable,
+// terre, pavés bleutés comme le socle des bâtiments, l'or dans une partie des joints). Les vraies îles gardent la Pelle d'avant.
+const PELLE = { tab: 'sculpter', taille: 1, peint: 1, annul: [] },
+  PELLE_R = [3.5, 6.4, 12],
+  PELLE_T = ['petit', 'moyen', 'grand'],
+  PEINTS = ['Herbe', 'Sable', 'Terre', 'Pavés'],
+  PEINTC = [0x7cf07a, 0xf0d898, 0xb98a5c, 0xbfd0ff];
+const pelleOn = () => consOn();
+// le rayon du pinceau (sur une vraie île : celui d'avant)
+const pelleRayon = () => (pelleOn() ? PELLE_R[PELLE.taille] : LBR);
+function pelleMenu() {
+  const L = [
+    { id: 'p:sculpter', nom: 'Sculpter', actif: PELLE.tab === 'sculpter' },
+    { id: 'p:peindre', nom: 'Peindre', actif: PELLE.tab === 'peindre' }
+  ];
+  if (PELLE.tab === 'sculpter') {
+    for (const k of ['up', 'down', 'flat', 'lisse']) L.push({ id: k, nom: pelleMot(k), actif: k === LB.mode });
+    L.push(...packsPelleMenu());
+  } else PEINTS.forEach((n, i) => L.push({ id: 'p:c' + i, nom: n, actif: PELLE.peint === i }));
+  L.push({ id: 'p:taille', nom: 'Pinceau ' + PELLE_T[PELLE.taille] });
+  if (PELLE.annul.length) L.push({ id: 'p:annul', nom: 'Annuler' });
+  return L;
+}
+const pelleMot = k => (k === 'lisse' ? 'Lisser' : LMODES[k]);
+function pelleChoix(k) {
+  if (typeof k !== 'string' || !k.startsWith('p:')) return false;
+  const a = k.slice(2);
+  if (a === 'sculpter' || a === 'peindre') PELLE.tab = a;
+  else if (a === 'taille') PELLE.taille = (PELLE.taille + 1) % PELLE_R.length;
+  else if (a === 'annul') pelleAnnuler();
+  else if (a[0] === 'c') PELLE.peint = +a[1] || 0;
+  return true;
+}
+// l'étiquette du bouton Action, la Pelle en main
+function pelleEtiquette() {
+  if (pelleOn() && PELLE.tab === 'peindre') return 'Peindre · ' + PEINTS[PELLE.peint];
+  return pelleMot(LB.mode);
+}
+// la couleur du cercle au sol
+function pelleCouleur(col) {
+  return pelleOn() && PELLE.tab === 'peindre' && !LB.why ? PEINTC[PELLE.peint] : col;
+}
+// ---- un coup de pelle : au premier (le doigt se pose), l'île d'avant est gardée pour Annuler ; puis on sculpte ou on peint au point visé
+function pelleCoup(x, z, debut) {
+  if (debut && pelleOn()) pelleGarde();
+  if (pelleOn() && PELLE.tab === 'peindre') return pellePeindre(x, z);
+  return lobLine(x, z, x, z, LB.mode, LB.flatH);
+}
+function pelleGarde() {
+  if (!pelleOn()) return;
+  PELLE.annul.push({ TH: TH.slice(), P: PEINT.slice() });
+  if (PELLE.annul.length > 8) PELLE.annul.shift();
+  lobBar();
+}
+function pelleAnnuler() {
+  const A = PELLE.annul.pop();
+  if (!A) return;
+  TH.set(A.TH);
+  PEINT.set(A.P);
+  save.peint = peintTexte();
+  terrDraw();
+  terrSave();
+  vilGround();
+  persist();
+  SND.play('tick');
+  toast('Dernier coup de pelle annulé');
+}
+// peindre le sol autour de (x, z), dans le rayon du pinceau
+function pellePeindre(x, z) {
+  const R = pelleRayon(),
+    v = PELLE.peint,
+    i0 = Math.max(0, Math.floor((x - R + VH) / VC)),
+    i1 = Math.min(VN, Math.ceil((x + R + VH) / VC)),
+    j0 = Math.max(0, Math.floor((z - R + VH) / VC)),
+    j1 = Math.min(VN, Math.ceil((z + R + VH) / VC));
+  let ch = false;
+  for (let j = j0; j <= j1; j++)
+    for (let i = i0; i <= i1; i++) {
+      const q = i + j * VW;
+      if (Math.hypot(VPX[q] - x, VPZ[q] - z) > R || PEINT[q] === v) continue;
+      PEINT[q] = v;
+      ch = true;
+    }
+  if (ch) {
+    save.peint = peintTexte();
+    terrDraw();
+    if (typeof PKS !== 'undefined' && PKS && PKS.herbe) pksHerbePoser();
+    persist();
+    SND.play('stone');
+  }
+  return ch;
+}
+// ---- le dessin du sol peint (three.js r128) : la part de sable, de terre et de pavés arrive par sommet (pkw) ; le bord suit un bruit (pas les triangles de la grille)
+function pelleShader(sh) {
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute vec3 pkw;\nvarying vec3 vPw;\nvarying vec3 vPp;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPw = pkw;\nvPp = position;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace(
+      '#include <common>',
+      `#include <common>
+varying vec3 vPw;
+varying vec3 vPp;
+float ppH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ppB(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(ppH(i), ppH(i + vec2(1.0, 0.0)), f.x), mix(ppH(i + vec2(0.0, 1.0)), ppH(i + vec2(1.0, 1.0)), f.x), f.y); }
+float ppMoel(vec2 p, out float id){ vec2 i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0; id = 0.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 o = vec2(float(x), float(y)), c = i + o;
+    vec2 pt = o + vec2(ppH(c), ppH(c + 17.3)) * 0.8 + 0.1 - f; float d = dot(pt, pt);
+    if (d < d1) { d2 = d1; d1 = d; id = ppH(c + 5.1); } else if (d < d2) d2 = d; }
+  return 1.0 - smoothstep(0.03, 0.12, sqrt(d2) - sqrt(d1)); }`
+    )
+    .replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+{
+  float s = vPw.x + vPw.y + vPw.z;
+  if (s > 0.01) {
+    vec2 p = vPp.xz;
+    float n = ppB(p * 0.6) * 0.6 + ppB(p * 2.1) * 0.4, g = ppB(p * 9.0);
+    vec3 sable = vec3(0.95, 0.86, 0.64) * (0.9 + n * 0.16 + (g - 0.5) * 0.08);
+    vec3 terre = vec3(0.56, 0.42, 0.29) * (0.78 + n * 0.36 + (g - 0.5) * 0.12);
+    float id = 0.0, j = ppMoel(p * 1.15, id);
+    vec3 pave = vec3(0.62, 0.66, 0.78) * (0.86 + (id - 0.5) * 0.34 + (n - 0.5) * 0.14) * (1.0 - j * 0.5);
+    vec3 col = (sable * vPw.x + terre * vPw.y + pave * vPw.z) / s;
+    float k = smoothstep(0.32, 0.62, s + (n - 0.5) * 0.36);
+    diffuseColor.rgb = mix(diffuseColor.rgb, col, k);
+    totalEmissiveRadiance += vec3(1.0, 0.74, 0.28) * smoothstep(0.55, 1.0, j) * smoothstep(0.5, 0.7, ppB(p * 0.3 + 2.0)) * 0.5 * k * vPw.z / s;
+  }
+}`
+    );
+}

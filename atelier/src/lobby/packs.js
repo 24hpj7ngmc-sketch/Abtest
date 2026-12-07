@@ -972,6 +972,7 @@ function pksHerbePoser(dem) {
           z = (j + pksHash(i, j, 2)) * c;
         const dj = Math.hypot(x - LB.x, z - LB.z);
         if (dj > R || !pksMasqueOk(x, z)) continue;
+        if (PEINT[Math.round((x + VH) / VC) + Math.round((z + VH) / VC) * VW]) continue; // (V19.18) pas d'herbe sur le sol peint (sable, terre, pavés)
         if (dj > 5 && ((x - LB.x) * fx + (z - LB.z) * fz) / dj < cosM) continue; // hors de l'écran
         const r = pksHash(i, j, 3),
           k =

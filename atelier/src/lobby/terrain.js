@@ -29,12 +29,15 @@ const TH = new Float32Array(NV),
   VPX = new Float32Array(NV),
   VPZ = new Float32Array(NV),
   VNo = new Float32Array(NV * 3),
-  VCo = new Float32Array(NV * 3);
+  VCo = new Float32Array(NV * 3),
+  PEINT = new Uint8Array(NV), // (V19.18) le sol peint à la Pelle, sur son île d'essai : 0 l'herbe, 1 le sable, 2 la terre, 3 les pavés (lobby/pelle.js)
+  TPEC = [null, K.rgb(0xe8d39a), K.rgb(0x8f6d4a), K.rgb(0xc9d3ec)]; // leur couleur sans les packs (le dessin fin : pelleShader)
 let RI = ILR2[0],
   TIDX = [],
   TP = null,
   TNo = null,
-  TCo = null;
+  TCo = null,
+  TPk = null; // (V19.18) la part de sable, de terre et de pavés de chaque sommet dessiné (attribut 'pkw')
 const LOBS = []; // LOBS : obstacles fixes [x, z, rayon]
 // un relief sous sa forme de sauvegarde (une lettre par sommet, 'M' = plat) rendu au format d'à présent : l'ancienne grille (121 × 121 lettres) est recentrée à la même place ; autre longueur : rien
 function terrMigre(t) {
@@ -82,6 +85,38 @@ if (typeof save.terr === 'string') {
     save.terr = terrTexte(ileGrandeMien()); // une vieille sauvegarde (121 × 121) est réécrite au format d'à présent
   }
 }
+// (V19.18) le sol peint sous sa forme de sauvegarde : des suites « valeur, longueur en base 36, virgule » (une île toute en herbe : une seule suite)
+function peintTexte() {
+  let t = '',
+    v = PEINT[0],
+    n = 0;
+  for (let i = 0; i <= NV; i++) {
+    if (i < NV && PEINT[i] === v) {
+      n++;
+      continue;
+    }
+    t += v + n.toString(36) + ',';
+    if (i < NV) {
+      v = PEINT[i];
+      n = 1;
+    }
+  }
+  return t;
+}
+function peintLire(t) {
+  PEINT.fill(0);
+  if (typeof t !== 'string') return;
+  let i = 0;
+  for (const s of t.split(',')) {
+    if (!s) continue;
+    const v = Math.min(3, +s[0] || 0),
+      n = parseInt(s.slice(1), 36) || 0;
+    if (i + n > NV) return PEINT.fill(0);
+    PEINT.fill(v, i, i + n);
+    i += n;
+  }
+}
+if (typeof save.peint === 'string') peintLire(save.peint);
 function hAt(x, z) {
   const fx = Math.max(0, Math.min(VN - 1e-4, (x + VH) / VC)),
     fz = Math.max(0, Math.min(VN - 1e-4, (z + VH) / VC)),
@@ -137,6 +172,7 @@ const terrM = new THREE.Mesh(
   })
 );
 terrM.frustumCulled = false;
+terrM.material.onBeforeCompile = sh => pelleShader(sh); // (V19.18) le sol peint : sable, terre, pavés (lobby/pelle.js ; three.js r128 seulement)
 lob.add(terrM);
 function terrDraw() {
   // (relief de base) sur une île où l'essai des packs est allumé, le relief du joueur (TH) monte jusqu'à 30 m et reste vert : la roche et la neige
@@ -170,6 +206,7 @@ function terrDraw() {
       c = K.mix(c, TC.mud, sst(-1.6, -2.6, h));
       c = K.mix(c, TC.rim, sst(RI - 4.5, RI - 1.5, r) * 0.8);
       c = K.mix(c, TC.pad, sst(PADR + 1, PADR - 2.5, citDist(x, z) - CIT.P.Rin + PADR)); // le dallage : dans la cour seulement
+      if (PEINT[q]) c = K.mix(c, TPEC[PEINT[q]], 0.9); // (V19.18) le sol peint à la Pelle
       VCo[q * 3] = c[0];
       VCo[q * 3 + 1] = c[1];
       VCo[q * 3 + 2] = c[2];
@@ -183,8 +220,15 @@ function terrDraw() {
     TCo[k * 3] = VCo[i * 3];
     TCo[k * 3 + 1] = VCo[i * 3 + 1];
     TCo[k * 3 + 2] = VCo[i * 3 + 2];
+    if (TPk) {
+      const p = PEINT[i];
+      TPk[k * 3] = p === 1 ? 1 : 0;
+      TPk[k * 3 + 1] = p === 2 ? 1 : 0;
+      TPk[k * 3 + 2] = p === 3 ? 1 : 0;
+    }
   }
-  for (const n of ['position', 'normal', 'color']) terrM.geometry.getAttribute(n).needsUpdate = true;
+  for (const n of ['position', 'normal', 'color', 'pkw'])
+    if (terrM.geometry.getAttribute(n)) terrM.geometry.getAttribute(n).needsUpdate = true;
   payMark();
 }
 const lUnder = lput('vil.dessous', 0, 0, 0, 0),

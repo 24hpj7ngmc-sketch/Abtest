@@ -41,7 +41,9 @@ function athOutils() {
 // le sous-menu de l'outil en main (case sous la barre d'outils). Pelle : le mode. Marteau : le bâtiment à poser, d'un cran à l'autre (◀ ▶ : il y en a trop pour les montrer tous). « Tout ranger » et « Village d'exemple » sont dans les réglages de la carte (la mini-carte).
 function lobBar() {
   let L = [];
-  if (LB.tool === 'pelle')
+  if (LB.tool === 'pelle' && pelleOn())
+    L = pelleMenu(); // (V19.18) sur son île d'essai : Sculpter / Peindre, Pinceau, Annuler (lobby/pelle.js)
+  else if (LB.tool === 'pelle')
     L = Object.keys(LMODES)
       .map(k => ({ id: k, nom: LMODES[k], actif: k === LB.mode }))
       .concat(packsPelleMenu()); // (relief de base) « Tout à plat », « Relief de base » (lobby/packs.js)
@@ -51,7 +53,7 @@ function lobBar() {
   ath.sousMenu(L, lobSousChoix);
 }
 function lobSousChoix(k) {
-  if (consChoix(k)) {
+  if (consChoix(k) || pelleChoix(k)) {
     lobBar();
     LB.sig = '';
     return;
@@ -64,6 +66,7 @@ function lobSousChoix(k) {
       return;
     }
     LB.arm = '';
+    if ((a === 'plat' || a === 'base') && pelleOn()) pelleGarde(); // (V19.18) Annuler le rend
     if (a === 'plat' || a === 'base') packsRelief(a);
     else if (a === 'demo') {
       vilDemo();
@@ -208,7 +211,8 @@ function lobLine(ax, az, bx, bz, m, href) {
   const vx = bx - ax,
     vz = bz - az,
     l2 = vx * vx + vz * vz,
-    hA = href === undefined ? hAt(ax, az) : href;
+    hA = href === undefined ? hAt(ax, az) : href,
+    BR = pelleRayon(); // (V19.18) la taille du pinceau (lobby/pelle.js) ; sur une vraie île, LBR
   let ch = false;
   for (let i = 0; i < TH.length; i++) {
     if (TLOCK[i]) continue;
@@ -217,10 +221,14 @@ function lobLine(ax, az, bx, bz, m, href) {
     let t = l2 > 0 ? ((x - ax) * vx + (z - az) * vz) / l2 : 0;
     t = Math.max(0, Math.min(1, t));
     const d = Math.hypot(x - ax - vx * t, z - az - vz * t);
-    if (d >= LBR) continue;
-    const w = 0.5 + 0.5 * Math.cos((Math.PI * d) / LBR);
+    if (d >= BR) continue;
+    const w = 0.5 + 0.5 * Math.cos((Math.PI * d) / BR);
     let hh = TH[i];
-    if (m === 'up') hh += LSTEP * w;
+    if (m === 'lisse') {
+      // (V19.18) Lisser : chaque sommet va vers la moyenne de ses voisins (les bosses et les marches s'adoucissent)
+      const av = (HTT[i - 1] + HTT[i + 1] + HTT[i - VW] + HTT[i + VW]) / 4;
+      if (Number.isFinite(av)) hh += (av - HTT[i]) * w * 0.7;
+    } else if (m === 'up') hh += LSTEP * w;
     else if (m === 'down') hh -= LSTEP * w;
     else hh += (hA - MH[i] - hh) * Math.min(1, w * 1.6);
     hh = Math.max(TMIN, Math.min(tMax(), hh));
@@ -315,7 +323,7 @@ function lobAct(n) {
     }
     LB.flatH = LB.y;
     LB.last = [LB.tx, LB.tz];
-    if (!lobLine(LB.tx, LB.tz, LB.tx, LB.tz, LB.mode, LB.flatH)) toast('Rien à modifier ici');
+    if (!pelleCoup(LB.tx, LB.tz, true)) toast('Rien à modifier ici'); // (V19.18) sculpter ou peindre (lobby/pelle.js)
     return;
   }
   if (!N) return;

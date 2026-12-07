@@ -290,10 +290,10 @@ function lobbyTick(dt, now) {
     if (!free || LB.tool !== 'pelle') LB.hold = false;
     else if (
       LB.last &&
-      Math.hypot(LB.tx - LB.last[0], LB.tz - LB.last[1]) >= 4.4 &&
+      Math.hypot(LB.tx - LB.last[0], LB.tz - LB.last[1]) >= Math.min(4.4, pelleRayon()) &&
       !lobLineWhy(LB.tx, LB.tz, LB.tx, LB.tz)
     ) {
-      lobLine(LB.tx, LB.tz, LB.tx, LB.tz, LB.mode, LB.flatH);
+      pelleCoup(LB.tx, LB.tz); // (V19.18) sculpter ou peindre à la chaîne, en marchant (lobby/pelle.js)
       LB.last = [LB.tx, LB.tz];
     }
   }
@@ -303,7 +303,8 @@ function lobbyTick(dt, now) {
     lRing.visible = on;
     lRingA.visible = lBar3.visible = on && !!LB.a;
     if (on) {
-      lRing.material.color.setHex(col);
+      lRing.material.color.setHex(pelleCouleur(col)); // (V19.18) la couleur de la peinture, la taille du pinceau
+      lRing.scale.setScalar(pelleRayon() / BRUSH);
       const ty = hAt(LB.tx, LB.tz) + 0.25;
       lRing.position.set(LB.tx, ty, LB.tz);
       if (LB.a) {
@@ -406,8 +407,8 @@ function lobbyTick(dt, now) {
           }
         }
       } else if (LB.tool === 'pelle') {
-        t1 = LMODES[LB.mode];
-        w = t1;
+        t1 = pelleEtiquette(); // (V19.18) Lisser, Peindre · Sable…
+        w = t1.startsWith('Peindre') ? 'Peindre' : t1;
       } else if (LB.tool === 'arme') {
         t1 = WT[tWeap].short + ' · ' + (WT[tWeap].scope ? 'garde Viser, lâche pour tirer' : EL[wEl(tWeap)].n);
         t2 = 'Montrer';

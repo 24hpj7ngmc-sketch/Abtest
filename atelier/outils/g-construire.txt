@@ -8,3 +8,15 @@ consAnnuler
 consEtiquette
 lobAct
 consPrendre
+PELLE
+pelleChoix
+pelleCoup
+pelleMenu
+pelleRayon
+PEINT
+peintTexte
+peintLire
+lobBar
+VPX
+VPZ
+HTT

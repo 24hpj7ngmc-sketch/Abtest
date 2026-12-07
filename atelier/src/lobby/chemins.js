@@ -214,6 +214,7 @@ function terrSetR(R) {
   TP = new Float32Array(n * 3);
   TNo = new Float32Array(n * 3);
   TCo = new Float32Array(n * 3);
+  TPk = new Float32Array(n * 3);
   for (let k = 0; k < n; k++) {
     const i = TIDX[k];
     TP[k * 3] = VPX[i];
@@ -224,6 +225,7 @@ function terrSetR(R) {
   g.setAttribute('position', new THREE.BufferAttribute(TP, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(TNo, 3));
   g.setAttribute('color', new THREE.BufferAttribute(TCo, 3));
+  g.setAttribute('pkw', new THREE.BufferAttribute(TPk, 3)); // (V19.18) le sol peint à la Pelle
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   terrM.geometry.dispose();
   terrM.geometry = g;
