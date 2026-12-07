@@ -8,6 +8,8 @@ const VN = 160,
   NV = VW * VW,
   TMIN = -3,
   TMAX = 10,
+  TMAXP = 30, // (relief de base) la Pelle monte jusque-là sur une île où l'essai des packs est allumé (tMax)
+  TMAXL = 32, // ce qu'on accepte en relisant un relief (sauvegarde, réseau)
   PADR = 11.5,
   VNOLD = 120,
   ILR = ILR2; // (géants) 200, 220, 240, 260, 280, 300 : le nom ILR reste pour le code qui le lit (et __g)
@@ -50,9 +52,10 @@ function terrMigre(t) {
 if (typeof save.terr === 'string') {
   save.terr = terrMigre(save.terr) || save.terr; // une vieille sauvegarde est réécrite au nouveau format (le reste de save.terr ne change pas)
   const t = save.terr,
-    rd = c => Math.max(TMIN, Math.min(TMAX, (c - 77) / 4));
+    rd = c => Math.max(TMIN, Math.min(TMAXL, (c - 77) / 4));
   if (t.length === NV) for (let i = 0; i < NV; i++) TH[i] = rd(t.charCodeAt(i));
 }
+const tMax = () => (PKS && PKS.on ? TMAXP : TMAX);
 function terrSave() {
   if (VISIT.on) return;
   let t = '';
@@ -116,16 +119,11 @@ const terrM = new THREE.Mesh(
 terrM.frustumCulled = false;
 lob.add(terrM);
 function terrDraw() {
-  // (socle des packs) les collines de l'essai (PKS.nh, lobby/packs.js) : dans le relief, pas dans la couleur (elles restent vertes : ni roche ni neige)
-  const NHc = PKS && PKS.on && PKS.nh;
-  for (let i = 0; i < NV; i++) HTT[i] = TFIX[i] ? 0 : TH[i] + MH[i] + (NHc ? NHc[i] : 0);
-  const H = (i, j) => HTT[Math.max(0, Math.min(VN, i)) + Math.max(0, Math.min(VN, j)) * VW],
-    H0 = NHc
-      ? (i, j) => {
-          const q = Math.max(0, Math.min(VN, i)) + Math.max(0, Math.min(VN, j)) * VW;
-          return HTT[q] - NHc[q];
-        }
-      : H;
+  // (relief de base) sur une île où l'essai des packs est allumé, le relief du joueur (TH) monte jusqu'à 30 m et reste vert : la roche et la neige
+  // ne viennent que de la montagne (la couleur se calcule sans la partie haute de TH) et des pentes raides
+  const vert = !!(PKS && PKS.on);
+  for (let i = 0; i < NV; i++) HTT[i] = TFIX[i] ? 0 : TH[i] + MH[i];
+  const H = (i, j) => HTT[Math.max(0, Math.min(VN, i)) + Math.max(0, Math.min(VN, j)) * VW];
   for (let j = 0; j < VW; j++)
     for (let i = 0; i < VW; i++) {
       const q = i + j * VW,
@@ -137,10 +135,8 @@ function terrDraw() {
         nx = -(H(i + 1, j) - H(i - 1, j)) / (2 * VC),
         nz = -(H(i, j + 1) - H(i, j - 1)) / (2 * VC),
         l0 = 1 / Math.hypot(nx, 1, nz),
-        h = NHc ? h0 - NHc[q] : h0, // la couleur : la hauteur et la pente sans les collines de l'essai
-        l = NHc
-          ? 1 / Math.hypot((H0(i + 1, j) - H0(i - 1, j)) / (2 * VC), 1, (H0(i, j + 1) - H0(i, j - 1)) / (2 * VC))
-          : l0;
+        h = vert && !TFIX[q] ? h0 - Math.max(0, TH[q]) : h0,
+        l = vert ? Math.min(1, l0 * 1.25) : l0; // des collines vertes : la roche seulement sur les vraies falaises
       VNo[q * 3] = nx * l0;
       VNo[q * 3 + 1] = l0;
       VNo[q * 3 + 2] = nz * l0;

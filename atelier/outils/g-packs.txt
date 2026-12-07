@@ -17,3 +17,17 @@ HTT
 MH
 renderer
 lcam
+packsRelief
+pksCollines
+packsPelleMenu
+TH
+TLOCK
+TFIX
+lobBar
+lobSousChoix
+lobLine
+VPX
+VPZ
+ILR2
+coeurR
+tMax

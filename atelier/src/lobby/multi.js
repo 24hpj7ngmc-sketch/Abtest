@@ -108,7 +108,7 @@ function islApply(vil, terr, evo, place, inv) {
   TH.fill(0);
   terr = terrMigre(terr); // (géants) l'île d'une version d'avant arrive sur l'ancienne grille : recentrée dans la nouvelle
   if (typeof terr === 'string' && terr.length === NV)
-    for (let i = 0; i < NV; i++) TH[i] = Math.max(TMIN, Math.min(TMAX, (terr.charCodeAt(i) - 77) / 4));
+    for (let i = 0; i < NV; i++) TH[i] = Math.max(TMIN, Math.min(TMAXL, (terr.charCodeAt(i) - 77) / 4));
   MHc = mountH();
   VILOK = false;
   for (const B of save.vil) vilAdd(B);

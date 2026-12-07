@@ -3,7 +3,8 @@
 // Allumé seulement sur une île d'essai « au maximum » à soi (ou chez un pote venu sur une île d'essai), jamais sur une vraie île ; bouton DEV « Essai des packs ».
 // Ce qu'il fait : le Marchand en pièces du kit (il grandit avec son niveau), un coin de forêt dense à l'est (collines vertes jusqu'à ≈ 30 m, chemin de terre,
 // bosquets, herbe au sol), une texture d'herbe sur tout le terrain ; et, sur toutes les îles en mode DEV, le compteur (images/s, triangles, appels de dessin, textures).
-// Rien ne va dans la sauvegarde ni sur le réseau : les collines (PKS.nh) sont une couche à part, ajoutée à HTT par terrDraw ; les fichiers viennent de packs/ (GLB).
+// Les collines (relief de base, V19.5) sont posées dans le relief du joueur (TH, sauvegardé : il les aplanit et les refait à la Pelle) ; le reste ne va ni dans
+// la sauvegarde ni sur le réseau ; les fichiers viennent de packs/ (GLB).
 var PKS = {
   on: false, // l'essai est allumé (et tout est posé : forêt, Marchand, sol)
   part: false, // en train de s'allumer ou de s'éteindre
@@ -18,7 +19,6 @@ var PKS = {
     [282, 34]
   ],
   pts: [], // le chemin lissé (un point par mètre)
-  nh: null, // les collines : Float32Array(NV), ajoutée à HTT seulement quand l'essai est allumé
   foret: null, // le groupe de la forêt et ses tuiles
   tuiles: [],
   obs: [], // troncs et rochers : cercles d'obstacle [x, z, r]
@@ -160,20 +160,33 @@ function pksRivD(x, z) {
     }
   return m;
 }
-// les collines (recette relief2 du master créa) : hors du village (pleines à 215 m du centre), jusqu'à ≈ 30 m, qui s'effacent près des rivières,
-// des routes, de la Citadelle, des bâtiments (TLOCK), de la montagne, le long du chemin (≤ 3 m) et au bord de la zone
-function pksCollines() {
+// ---- (relief de base) le relief de base d'une évolution de l'île : des collines vertes jusqu'à 30 m hors du village (plat jusqu'à coeurR(évolution)),
+// des prés entre elles, des vallées le long des rivières (celles d'aujourd'hui et celles que la montagne donnera) ; il s'efface près des routes, des parcelles,
+// de la Citadelle, des bâtiments, de la montagne, du chemin de terre et du bord de l'île. Le même dessin pour toutes les évolutions : l'île qui grandit
+// garde ses collines et en gagne dans son nouvel anneau. Rendu : Float32Array(NV), à mettre dans TH (le relief du joueur : il l'aplanit et le refait à la Pelle).
+function pksRivD2(x, z) {
+  let m = pksRivD(x, z);
+  for (const V of MASS.riv || []) {
+    const t = Math.max(MASS.s0 || 3, (x - V[0]) * V[2] + (z - V[1]) * V[3]),
+      d = Math.hypot(x - V[0] - V[2] * t, z - V[1] - V[3] * t) - 4.4;
+    if (t < (V[4] || 1e9) + (MASS.s0 || 3) && d < m) m = d;
+  }
+  return m;
+}
+function pksCollines(evo) {
   const nh = new Float32Array(NV),
-    [zx, zz, zr] = PKS.zone;
+    e = Math.max(1, Math.min(6, evo || 1)),
+    Re = ILR2[e - 1],
+    C = coeurR(e);
   for (let q = 0; q < NV; q++) {
     const x = VPX[q],
       z = VPZ[q],
-      r = Math.hypot(x, z),
-      dz = Math.hypot(x - zx, z - zz);
-    if (dz > zr || r < 165 || r > RI - 2 || TLOCK[q] || TFIX[q]) continue;
-    let k = pksSst(165, 215, r) * Math.min(1, (RI - r) / 30 + 0.25) * pksSst(zr, zr - 22, dz) * pksSst(6, 0, MH[q]);
+      r = Math.hypot(x, z);
+    if (r < C - 45 || r > Re - 3 || TLOCK[q] || TFIX[q]) continue;
+    // elles commencent un peu dans le cœur (45 m avant son bord, loin des routes, des parcelles et des bâtiments), pleines à son bord
+    let k = pksSst(C - 45, C + 5, r) * pksSst(Re - 3, Re - 30, r) * pksSst(6, 0, MH[q]);
     if (k <= 0) continue;
-    k *= pksSst(8, 40, pksRivD(x, z));
+    k *= pksSst(7, 38, pksRivD2(x, z));
     if (k <= 0 || citProche(x, z, 30)) continue;
     if (payNearRoad(x, z, 6)) continue;
     if (payNearRoad(x, z, 16)) k *= 0.35;
@@ -186,15 +199,55 @@ function pksCollines() {
         Math.sin(x * 0.026 + 1.3) * Math.cos(z * 0.022 - 0.7) * 0.5 +
         Math.sin(x * 0.009 - z * 0.013 + 2) * 0.35 +
         Math.sin(x * 0.061 + z * 0.047) * 0.15,
-      kp = pksSst(4, 30, pksCheminD(x, z)),
-      h = k * Math.max(0.6, 13 + n * 19);
-    nh[q] = h * kp + Math.min(h, 3) * (1 - kp);
+      kp = packsDans(x, z, 8) ? pksSst(4, 30, pksCheminD(x, z)) : 1,
+      // des prés bas (≈ 1 m, un peu vallonnés) et de vraies collines là où le dessin monte
+      h =
+        k * (1 + Math.sin(x * 0.05 - 0.4) * Math.cos(z * 0.043 + 1.1) * 0.9) +
+        Math.min(1, k * 1.9) *
+          pksSst(-0.3, 0.7, n) *
+          (20 + 9 * (0.5 + 0.5 * Math.sin(x * 0.083 + 1) * Math.cos(z * 0.071 - 2))); // des sommets ronds de 20 à 29 m, pas de plateau
+    nh[q] = Math.min(TMAXP, h * kp + Math.min(h, 3) * (1 - kp));
   }
-  // les plus hautes ramenées à ≈ 30 m (les effacements autour de la zone, des routes et des bâtiments les tassent)
-  let max = 0;
-  for (let q = 0; q < NV; q++) if (nh[q] > max) max = nh[q];
-  if (max > 1 && max < 30) for (let q = 0; q < NV; q++) nh[q] = Math.min(31, nh[q] * Math.min(1.9, 30 / max));
   return nh;
+}
+// le relief de base posé dans le relief du joueur. « base » : TH = le relief de base de l'évolution ; « plat » : TH = 0 ; « grandir » : l'île a évolué,
+// TH gagne ce que la nouvelle évolution ajoute (ce que le joueur a sculpté reste). Seulement le chef, chez lui.
+function pksReliefMien() {
+  const E = window.ESSAI && window.ESSAI.essai();
+  return !!(PKS.on && !VISIT.on && E && E.sorte === 'mien');
+}
+function packsRelief(quoi) {
+  if (!pksReliefMien()) return false;
+  const evo = Math.max(1, Math.min(6, save.evo || 1)),
+    base = quoi === 'plat' ? null : pksCollines(evo),
+    vieux = quoi === 'grandir' && save.relief ? pksCollines(save.relief) : null;
+  for (let q = 0; q < NV; q++) {
+    if (TLOCK[q] || TFIX[q]) continue;
+    TH[q] =
+      quoi === 'plat'
+        ? 0
+        : quoi === 'base'
+          ? base[q]
+          : Math.max(TMIN, Math.min(TMAXP, TH[q] + base[q] - (vieux ? vieux[q] : 0))); // première pose, île qui grandit : ce qui est sculpté reste
+  }
+  save.relief = evo; // l'évolution dont le relief de base a été posé (0 ou absent : jamais)
+  terrDraw();
+  terrSave();
+  vilGround();
+  persist();
+  if (quoi === 'plat') toast('Terrain remis à plat');
+  else if (quoi === 'base') toast('Relief de base : collines et vallées reposées');
+  PKS.sig = ''; // la nature suit le nouveau relief
+  PKS.refaire = 0.8;
+  return true;
+}
+// les deux boutons de la Pelle (lobby/outils.js : lobBar, lobSousChoix) : un premier appui arme (« Sûr ? »), le second agit
+function packsPelleMenu() {
+  if (!PKS || !pksReliefMien()) return [];
+  return [
+    { id: '!plat', nom: LB.arm === 'plat' ? 'Sûr ? Tout à plat' : 'Tout à plat', actif: LB.arm === 'plat' },
+    { id: '!base', nom: LB.arm === 'base' ? 'Sûr ? Relief de base' : 'Relief de base', actif: LB.arm === 'base' }
+  ];
 }
 // (nature partout) la grille (2 m) des places libres de toute l'île : 1 = les touffes peuvent y pousser (ni chemin, ni route, ni rivière, ni bâtiment, ni Citadelle,
 // ni eau, ni pente raide)
@@ -1391,7 +1444,7 @@ function pksPoser() {
   PKS.rx = PKS.rz = 1e9;
   PKS.obs = S.obs;
   let max = 0;
-  for (let q = 0; q < NV; q++) if (PKS.nh[q] > max) max = PKS.nh[q];
+  for (let q = 0; q < NV; q++) if (TH[q] > max) max = TH[q];
   Object.assign(PKS.info, {
     arbres: S.arbres,
     bosquets: S.bosquets,
@@ -1416,9 +1469,11 @@ async function packsAllumer() {
   const t0 = performance.now();
   try {
     pksChemin();
-    PKS.nh = pksCollines();
-    PKS.on = true; // dès maintenant : terrDraw ajoute les collines, payScatter laisse la zone libre, vilView pose le Marchand en kit
-    terrDraw();
+    PKS.on = true; // dès maintenant : payScatter laisse sa place à la nature des packs, vilView pose le Marchand en kit, la Pelle monte à 30 m
+    // (relief de base) chez soi : le relief de base de l'évolution, posé une fois dans le relief du joueur (save.relief), complété quand l'île a évolué
+    if (pksReliefMien() && !save.relief) packsRelief('pose');
+    else if (pksReliefMien() && save.relief < (save.evo || 1)) packsRelief('grandir');
+    else terrDraw();
     // le sol : la texture d'herbe
     PKS.sol0 = terrM.material.map;
     PKS.sol = PKS.sol || pksSolTexture();
@@ -1442,7 +1497,6 @@ function packsEteindre() {
   pksOter();
   PKS.obs = [];
   PKS.anciens = [];
-  PKS.nh = null;
   if (PKS.sol0) {
     terrM.material.map = PKS.sol0;
     terrM.material.needsUpdate = true;
@@ -1477,6 +1531,7 @@ function packsTick(dt) {
   }
   if (!v && PKS.on) return packsEteindre();
   if (!PKS.on || !PKS.foret) return;
+  if (save.relief && save.relief < (save.evo || 1) && pksReliefMien()) packsRelief('grandir'); // l'île vient d'évoluer
   if (PKS.refaire > 0) {
     PKS.refaire -= dt;
     if (PKS.refaire <= 0) {

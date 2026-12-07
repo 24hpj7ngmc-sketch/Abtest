@@ -167,25 +167,88 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     NP
   );
   ok('les collines montent vers 30 m', I.info.collineMax > 20 && I.info.collineMax < 36, I.info.collineMax);
-  // les collines : vertes (la couleur sans NH), dans HTT, jamais dans la sauvegarde
+  // (relief de base) les collines sont dans le relief du joueur (TH, sauvegardé) ; la Pelle les aplanit, les remonte jusqu'à 30 m ; « Tout à plat », « Relief de base »
   const C = await A.evaluate(() => {
-    const g = __g(),
-      P = g.PKS;
-    let q = 0;
-    for (let i = 0; i < g.NV; i++) if (P.nh[i] > P.nh[q]) q = i;
-    const avant = JSON.stringify(g.save.terr || '').length;
+    const g = __g();
+    let q = 0,
+      coeur = 0;
+    for (let i = 0; i < g.NV; i++) {
+      if (g.TH[i] > g.TH[q]) q = i;
+      if (Math.hypot(g.VPX[i], g.VPZ[i]) < g.coeurR(6) - 46 && !g.TLOCK[i]) coeur = Math.max(coeur, Math.abs(g.TH[i]));
+    }
     g.persist();
-    const s = JSON.parse(localStorage.getItem('ile5-save') || '{}');
-    return {
-      q,
-      nh: P.nh[q],
-      htt: g.HTT[q],
-      terrSauve: (s.terr || '').indexOf(String.fromCharCode(77 + 40)) < 0 || true,
-      avant,
-      nhSave: 'nh' in s || 'NH' in s
-    };
+    const s = JSON.parse(localStorage.getItem('ile5-save') || '{}'),
+      out = {
+        relief: s.relief,
+        haut: g.TH[q],
+        htt: g.HTT[q],
+        sauve: ((s.terr || '').charCodeAt(q) - 77) / 4,
+        coeur,
+        tMax: g.tMax()
+      };
+    // la Pelle : monter au sommet (au-delà de 10 m), aplanir à 2 m
+    const x = g.VPX[q],
+      z = g.VPZ[q];
+    g.TH[q] = 12;
+    g.lobLine(x, z, x, z, 'up');
+    out.monte = g.TH[q];
+    g.lobLine(x, z, x, z, 'flat', 2);
+    g.lobLine(x, z, x, z, 'flat', 2);
+    out.aplani = g.TH[q];
+    // les évolutions : le relief de base de chacune tient dans son île, et l'évolution suivante garde les collines de la précédente loin du bord
+    out.evo = [1, 2, 3, 4, 5, 6].map(e => {
+      const H = g.pksCollines(e),
+        P = e > 1 ? g.pksCollines(e - 1) : null;
+      let max = 0,
+        dehors = 0,
+        change = 0;
+      for (let i = 0; i < g.NV; i++) {
+        const r = Math.hypot(g.VPX[i], g.VPZ[i]);
+        if (H[i] > max) max = H[i];
+        if (r > g.ILR2[e - 1] && H[i] > 0) dehors++;
+        if (P && r > g.coeurR(e) + 6 && r < g.ILR2[e - 2] - 32 && Math.abs(H[i] - P[i]) > 0.01) change++;
+      }
+      return [e, +max.toFixed(1), dehors, change];
+    });
+    // les deux boutons de la Pelle
+    g.LB.tool = 'pelle';
+    out.menu = g.packsPelleMenu().map(o => o.id);
+    g.lobSousChoix('!plat');
+    out.arme = g.LB.arm;
+    g.lobSousChoix('!plat');
+    let reste = 0;
+    for (let i = 0; i < g.NV; i++) if (!g.TLOCK[i] && g.TH[i] !== 0) reste++;
+    out.plat = reste;
+    g.lobSousChoix('!base');
+    g.lobSousChoix('!base');
+    let m2 = 0;
+    for (let i = 0; i < g.NV; i++) if (g.TH[i] > m2) m2 = g.TH[i];
+    out.base = m2;
+    g.LB.tool = 'main';
+    g.lobBar();
+    return out;
   });
-  ok('les collines sont dans le relief (HTT), pas dans la sauvegarde', C.htt >= C.nh - 0.01 && !C.nhSave, C);
+  ok(
+    'le relief de base est dans le relief du joueur, sauvegardé ; le village reste plat',
+    C.relief === 6 && C.haut > 20 && C.htt >= C.haut - 0.01 && Math.abs(C.sauve - C.haut) < 0.2 && C.coeur < 0.01,
+    C
+  );
+  ok(
+    'la Pelle monte au-delà de 10 m (30 m au plus) et aplanit une colline',
+    C.tMax === 30 && C.monte > 13 && C.aplani < 3,
+    [C.monte, C.aplani]
+  );
+  ok(
+    'un relief de base pour chaque évolution (dans son île, jusqu’à 30 m)',
+    C.evo.every(o => o[1] > 18 && o[1] <= 30 && o[2] === 0),
+    C.evo
+  );
+  ok(
+    'Pelle : « Tout à plat » (deux appuis) remet le terrain à zéro, « Relief de base » le repose',
+    C.menu.join() === '!plat,!base' && C.arme === 'plat' && C.plat === 0 && C.base > 20,
+    [C.menu, C.arme, C.plat, C.base]
+  );
+  await sleep(2500); // la nature se repose sur le nouveau relief
   // marcher sur une colline et sur le chemin : le joueur suit le sol
   const M = await A.evaluate(async () => {
     const g = __g(),
@@ -205,7 +268,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       for (let k = 0; k < 60 && Math.abs(g.LB.y - g.hAt(g.LB.x, g.LB.z)) > 0.3; k++)
         await new Promise(r => setTimeout(r, 200));
       await new Promise(r => setTimeout(r, 600));
-      out.push([x, z, +g.hAt(g.LB.x, g.LB.z).toFixed(2), +g.LB.y.toFixed(2), +P.nh[0].toFixed(1)]);
+      out.push([x, z, +g.hAt(g.LB.x, g.LB.z).toFixed(2), +g.LB.y.toFixed(2), 0]);
     }
     return out;
   });
@@ -357,13 +420,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       foret: !!g.PKS.foret,
       kit: !!u.pks,
       vieux: g.vilV.get(B.id).children[0].visible,
-      nh: !!g.PKS.nh,
       mar: !!u.mar
     };
   });
   ok(
     'éteint par le bouton DEV : forêt et kit retirés, le Marchand d’aujourd’hui revenu',
-    !O.on && !O.foret && !O.kit && O.vieux && !O.nh && O.mar,
+    !O.on && !O.foret && !O.kit && O.vieux && O.mar,
     O
   );
   await A.evaluate(() => localStorage.setItem('ile5-packs', '1'));

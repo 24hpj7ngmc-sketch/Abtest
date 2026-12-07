@@ -41,7 +41,10 @@ function athOutils() {
 // le sous-menu de l'outil en main (case sous la barre d'outils). Pelle : le mode. Marteau : le bâtiment à poser, d'un cran à l'autre (◀ ▶ : il y en a trop pour les montrer tous). « Tout ranger » et « Village d'exemple » sont dans les réglages de la carte (la mini-carte).
 function lobBar() {
   let L = [];
-  if (LB.tool === 'pelle') L = Object.keys(LMODES).map(k => ({ id: k, nom: LMODES[k], actif: k === LB.mode }));
+  if (LB.tool === 'pelle')
+    L = Object.keys(LMODES)
+      .map(k => ({ id: k, nom: LMODES[k], actif: k === LB.mode }))
+      .concat(packsPelleMenu()); // (relief de base) « Tout à plat », « Relief de base » (lobby/packs.js)
   // (ressources) le Marteau ne bâtit plus (il faut aller à l'Atelier des bâtisseurs) : plus de sélection de bâtiment, il déplace et range
   ath.sousMenu(L, lobSousChoix);
 }
@@ -54,7 +57,8 @@ function lobSousChoix(k) {
       return;
     }
     LB.arm = '';
-    if (a === 'demo') {
+    if (a === 'plat' || a === 'base') packsRelief(a);
+    else if (a === 'demo') {
       vilDemo();
       lobSpawn();
       toast("Village d'exemple installé");
@@ -211,7 +215,7 @@ function lobLine(ax, az, bx, bz, m, href) {
     if (m === 'up') hh += LSTEP * w;
     else if (m === 'down') hh -= LSTEP * w;
     else hh += (hA - MH[i] - hh) * Math.min(1, w * 1.6);
-    hh = Math.max(TMIN, Math.min(TMAX, hh));
+    hh = Math.max(TMIN, Math.min(tMax(), hh));
     if (hh !== TH[i]) {
       TH[i] = hh;
       ch = true;

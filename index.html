@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V19.4</title>
+<title>Abtest. V19.5</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -36237,6 +36237,8 @@ VW = VN + 1,
 NV = VW * VW,
 TMIN = -3,
 TMAX = 10,
+TMAXP = 30,
+TMAXL = 32,
 PADR = 11.5,
 VNOLD = 120,
 ILR = ILR2;
@@ -36277,9 +36279,10 @@ return rows.join('');
 if (typeof save.terr === 'string') {
 save.terr = terrMigre(save.terr) || save.terr;
 const t = save.terr,
-rd = c => Math.max(TMIN, Math.min(TMAX, (c - 77) / 4));
+rd = c => Math.max(TMIN, Math.min(TMAXL, (c - 77) / 4));
 if (t.length === NV) for (let i = 0; i < NV; i++) TH[i] = rd(t.charCodeAt(i));
 }
+const tMax = () => (PKS && PKS.on ? TMAXP : TMAX);
 function terrSave() {
 if (VISIT.on) return;
 let t = '';
@@ -36342,15 +36345,9 @@ map: tex(256, '#f1f4ea', ['#dfe7d2', '#ffffff', '#d0dcc2', '#f7fbef'], 900, 1.2,
 terrM.frustumCulled = false;
 lob.add(terrM);
 function terrDraw() {
-const NHc = PKS && PKS.on && PKS.nh;
-for (let i = 0; i < NV; i++) HTT[i] = TFIX[i] ? 0 : TH[i] + MH[i] + (NHc ? NHc[i] : 0);
-const H = (i, j) => HTT[Math.max(0, Math.min(VN, i)) + Math.max(0, Math.min(VN, j)) * VW],
-H0 = NHc
-? (i, j) => {
-const q = Math.max(0, Math.min(VN, i)) + Math.max(0, Math.min(VN, j)) * VW;
-return HTT[q] - NHc[q];
-}
-: H;
+const vert = !!(PKS && PKS.on);
+for (let i = 0; i < NV; i++) HTT[i] = TFIX[i] ? 0 : TH[i] + MH[i];
+const H = (i, j) => HTT[Math.max(0, Math.min(VN, i)) + Math.max(0, Math.min(VN, j)) * VW];
 for (let j = 0; j < VW; j++)
 for (let i = 0; i < VW; i++) {
 const q = i + j * VW,
@@ -36362,10 +36359,8 @@ const h0 = HTT[q],
 nx = -(H(i + 1, j) - H(i - 1, j)) / (2 * VC),
 nz = -(H(i, j + 1) - H(i, j - 1)) / (2 * VC),
 l0 = 1 / Math.hypot(nx, 1, nz),
-h = NHc ? h0 - NHc[q] : h0,
-l = NHc
-? 1 / Math.hypot((H0(i + 1, j) - H0(i - 1, j)) / (2 * VC), 1, (H0(i, j + 1) - H0(i, j - 1)) / (2 * VC))
-: l0;
+h = vert && !TFIX[q] ? h0 - Math.max(0, TH[q]) : h0,
+l = vert ? Math.min(1, l0 * 1.25) : l0;
 VNo[q * 3] = nx * l0;
 VNo[q * 3 + 1] = l0;
 VNo[q * 3 + 2] = nz * l0;
@@ -42413,7 +42408,10 @@ msg: CREW.on ? CREWNO : VISITNO
 }
 function lobBar() {
 let L = [];
-if (LB.tool === 'pelle') L = Object.keys(LMODES).map(k => ({ id: k, nom: LMODES[k], actif: k === LB.mode }));
+if (LB.tool === 'pelle')
+L = Object.keys(LMODES)
+.map(k => ({ id: k, nom: LMODES[k], actif: k === LB.mode }))
+.concat(packsPelleMenu());
 ath.sousMenu(L, lobSousChoix);
 }
 function lobSousChoix(k) {
@@ -42425,7 +42423,8 @@ lobBar();
 return;
 }
 LB.arm = '';
-if (a === 'demo') {
+if (a === 'plat' || a === 'base') packsRelief(a);
+else if (a === 'demo') {
 vilDemo();
 lobSpawn();
 toast("Village d'exemple installé");
@@ -42578,7 +42577,7 @@ let hh = TH[i];
 if (m === 'up') hh += LSTEP * w;
 else if (m === 'down') hh -= LSTEP * w;
 else hh += (hA - MH[i] - hh) * Math.min(1, w * 1.6);
-hh = Math.max(TMIN, Math.min(TMAX, hh));
+hh = Math.max(TMIN, Math.min(tMax(), hh));
 if (hh !== TH[i]) {
 TH[i] = hh;
 ch = true;
@@ -45857,7 +45856,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V19.4', secret: devSecret }
+version: { texte: 'V19.5', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -50915,7 +50914,7 @@ placeMettre();
 TH.fill(0);
 terr = terrMigre(terr);
 if (typeof terr === 'string' && terr.length === NV)
-for (let i = 0; i < NV; i++) TH[i] = Math.max(TMIN, Math.min(TMAX, (terr.charCodeAt(i) - 77) / 4));
+for (let i = 0; i < NV; i++) TH[i] = Math.max(TMIN, Math.min(TMAXL, (terr.charCodeAt(i) - 77) / 4));
 MHc = mountH();
 VILOK = false;
 for (const B of save.vil) vilAdd(B);
@@ -57420,7 +57419,6 @@ chemin: [
 [282, 34]
 ],
 pts: [],
-nh: null,
 foret: null,
 tuiles: [],
 obs: [],
@@ -57555,18 +57553,28 @@ if (d < m) m = d;
 }
 return m;
 }
-function pksCollines() {
+function pksRivD2(x, z) {
+let m = pksRivD(x, z);
+for (const V of MASS.riv || []) {
+const t = Math.max(MASS.s0 || 3, (x - V[0]) * V[2] + (z - V[1]) * V[3]),
+d = Math.hypot(x - V[0] - V[2] * t, z - V[1] - V[3] * t) - 4.4;
+if (t < (V[4] || 1e9) + (MASS.s0 || 3) && d < m) m = d;
+}
+return m;
+}
+function pksCollines(evo) {
 const nh = new Float32Array(NV),
-[zx, zz, zr] = PKS.zone;
+e = Math.max(1, Math.min(6, evo || 1)),
+Re = ILR2[e - 1],
+C = coeurR(e);
 for (let q = 0; q < NV; q++) {
 const x = VPX[q],
 z = VPZ[q],
-r = Math.hypot(x, z),
-dz = Math.hypot(x - zx, z - zz);
-if (dz > zr || r < 165 || r > RI - 2 || TLOCK[q] || TFIX[q]) continue;
-let k = pksSst(165, 215, r) * Math.min(1, (RI - r) / 30 + 0.25) * pksSst(zr, zr - 22, dz) * pksSst(6, 0, MH[q]);
+r = Math.hypot(x, z);
+if (r < C - 45 || r > Re - 3 || TLOCK[q] || TFIX[q]) continue;
+let k = pksSst(C - 45, C + 5, r) * pksSst(Re - 3, Re - 30, r) * pksSst(6, 0, MH[q]);
 if (k <= 0) continue;
-k *= pksSst(8, 40, pksRivD(x, z));
+k *= pksSst(7, 38, pksRivD2(x, z));
 if (k <= 0 || citProche(x, z, 30)) continue;
 if (payNearRoad(x, z, 6)) continue;
 if (payNearRoad(x, z, 16)) k *= 0.35;
@@ -57579,14 +57587,51 @@ const n =
 Math.sin(x * 0.026 + 1.3) * Math.cos(z * 0.022 - 0.7) * 0.5 +
 Math.sin(x * 0.009 - z * 0.013 + 2) * 0.35 +
 Math.sin(x * 0.061 + z * 0.047) * 0.15,
-kp = pksSst(4, 30, pksCheminD(x, z)),
-h = k * Math.max(0.6, 13 + n * 19);
-nh[q] = h * kp + Math.min(h, 3) * (1 - kp);
+kp = packsDans(x, z, 8) ? pksSst(4, 30, pksCheminD(x, z)) : 1,
+h =
+k * (1 + Math.sin(x * 0.05 - 0.4) * Math.cos(z * 0.043 + 1.1) * 0.9) +
+Math.min(1, k * 1.9) *
+pksSst(-0.3, 0.7, n) *
+(20 + 9 * (0.5 + 0.5 * Math.sin(x * 0.083 + 1) * Math.cos(z * 0.071 - 2)));
+nh[q] = Math.min(TMAXP, h * kp + Math.min(h, 3) * (1 - kp));
 }
-let max = 0;
-for (let q = 0; q < NV; q++) if (nh[q] > max) max = nh[q];
-if (max > 1 && max < 30) for (let q = 0; q < NV; q++) nh[q] = Math.min(31, nh[q] * Math.min(1.9, 30 / max));
 return nh;
+}
+function pksReliefMien() {
+const E = window.ESSAI && window.ESSAI.essai();
+return !!(PKS.on && !VISIT.on && E && E.sorte === 'mien');
+}
+function packsRelief(quoi) {
+if (!pksReliefMien()) return false;
+const evo = Math.max(1, Math.min(6, save.evo || 1)),
+base = quoi === 'plat' ? null : pksCollines(evo),
+vieux = quoi === 'grandir' && save.relief ? pksCollines(save.relief) : null;
+for (let q = 0; q < NV; q++) {
+if (TLOCK[q] || TFIX[q]) continue;
+TH[q] =
+quoi === 'plat'
+? 0
+: quoi === 'base'
+? base[q]
+: Math.max(TMIN, Math.min(TMAXP, TH[q] + base[q] - (vieux ? vieux[q] : 0)));
+}
+save.relief = evo;
+terrDraw();
+terrSave();
+vilGround();
+persist();
+if (quoi === 'plat') toast('Terrain remis à plat');
+else if (quoi === 'base') toast('Relief de base : collines et vallées reposées');
+PKS.sig = '';
+PKS.refaire = 0.8;
+return true;
+}
+function packsPelleMenu() {
+if (!PKS || !pksReliefMien()) return [];
+return [
+{ id: '!plat', nom: LB.arm === 'plat' ? 'Sûr ? Tout à plat' : 'Tout à plat', actif: LB.arm === 'plat' },
+{ id: '!base', nom: LB.arm === 'base' ? 'Sûr ? Relief de base' : 'Relief de base', actif: LB.arm === 'base' }
+];
 }
 function pksMasque() {
 const n = Math.ceil(RI) + 1,
@@ -58745,7 +58790,7 @@ PKS.res = F.res;
 PKS.rx = PKS.rz = 1e9;
 PKS.obs = S.obs;
 let max = 0;
-for (let q = 0; q < NV; q++) if (PKS.nh[q] > max) max = PKS.nh[q];
+for (let q = 0; q < NV; q++) if (TH[q] > max) max = TH[q];
 Object.assign(PKS.info, {
 arbres: S.arbres,
 bosquets: S.bosquets,
@@ -58768,9 +58813,10 @@ PKS.err = '';
 const t0 = performance.now();
 try {
 pksChemin();
-PKS.nh = pksCollines();
 PKS.on = true;
-terrDraw();
+if (pksReliefMien() && !save.relief) packsRelief('pose');
+else if (pksReliefMien() && save.relief < (save.evo || 1)) packsRelief('grandir');
+else terrDraw();
 PKS.sol0 = terrM.material.map;
 PKS.sol = PKS.sol || pksSolTexture();
 terrM.material.map = PKS.sol;
@@ -58793,7 +58839,6 @@ PKS.on = false;
 pksOter();
 PKS.obs = [];
 PKS.anciens = [];
-PKS.nh = null;
 if (PKS.sol0) {
 terrM.material.map = PKS.sol0;
 terrM.material.needsUpdate = true;
@@ -58825,6 +58870,7 @@ return;
 }
 if (!v && PKS.on) return packsEteindre();
 if (!PKS.on || !PKS.foret) return;
+if (save.relief && save.relief < (save.evo || 1) && pksReliefMien()) packsRelief('grandir');
 if (PKS.refaire > 0) {
 PKS.refaire -= dt;
 if (PKS.refaire <= 0) {
