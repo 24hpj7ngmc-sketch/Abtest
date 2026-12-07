@@ -1484,8 +1484,29 @@ function pksMatiere(g) {
   if (!g || g.userData.pkMat || window.__pkLisse) return; // __pkLisse : la photo « avant » des tests
   g.userData.pkMat = 1;
   g.traverse(o => {
-    if (o.isMesh && o.userData.ch === 'm' && o.material && !o.material.map) o.material = pksMatiereMat(o.material);
+    if (o.isMesh && o.userData.ch === 'm' && o.material && !o.material.map) {
+      o.userData.pkM0 = o.material; // la matière d'origine, remise à l'extinction (pksMatiereOter)
+      o.material = pksMatiereMat(o.material);
+    }
   });
+}
+// (V19.15) la matière ôtée : chaque morceau retrouve sa matière d'origine
+function pksMatiereOter(g) {
+  if (!g || !g.userData.pkMat) return;
+  g.userData.pkMat = 0;
+  g.traverse(o => {
+    if (o.isMesh && o.userData.pkM0) {
+      o.material = o.userData.pkM0;
+      o.userData.pkM0 = null;
+    }
+  });
+}
+// (V19.15) tous les bâtiments de l'île d'essai dans le style du Marchand (appelé par vilView, lobby/village.js, et à l'allumage) ; la Citadelle aussi (citVue)
+function packsBatiment(B, g) {
+  if (!PKS || !PKS.on || !g) return;
+  if (B && B.t === 'marchand') return packsMarchand(B, g);
+  if (B && !(CAT[B.t] && CAT[B.t].up)) return; // les décors (statues, fontaine, lanternes…) : pas encore, à lui montrer d'abord
+  pksMatiere(g);
 }
 function packsMarchand(B, g) {
   if (!PKS || !PKS.on || !g || B.t !== 'marchand') return;
@@ -1658,7 +1679,8 @@ async function packsAllumer() {
     PKS.sol = PKS.sol || pksSolTexture();
     terrM.material.map = PKS.sol;
     terrM.material.needsUpdate = true;
-    for (const B of save.vil) if (B.t === 'marchand') packsMarchand(B, vilV.get(B.id));
+    for (const B of save.vil) packsBatiment(B, vilV.get(B.id));
+    if (typeof CITV !== 'undefined' && CITV) pksMatiere(CITV);
     PKS.lib = await pksBiblio();
     if (!PKS.on) return;
     pksPoser();
@@ -1680,7 +1702,13 @@ function packsEteindre() {
     terrM.material.map = PKS.sol0;
     terrM.material.needsUpdate = true;
   }
-  for (const B of save.vil) if (B.t === 'marchand' && vilV.get(B.id)) pksMarchandRendre(vilV.get(B.id));
+  for (const B of save.vil) {
+    const g = vilV.get(B.id);
+    if (!g) continue;
+    if (B.t === 'marchand') pksMarchandRendre(g);
+    pksMatiereOter(g);
+  }
+  if (typeof CITV !== 'undefined') pksMatiereOter(CITV);
   terrDraw();
   vilGround();
   payMark();

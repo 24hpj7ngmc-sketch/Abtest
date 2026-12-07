@@ -97,6 +97,7 @@ function citVue() {
   if (!CITV) {
     CITV = lput('set.citadelle', CIT.x, 0, CIT.z, CIT.r, { lvl: CITE }, 'citadelle' + CITE);
     CITV.userData.cite = CITE;
+    packsBatiment(null, CITV); // (V19.15) le style du Marchand, sur l'île d'essai « au maximum »
     // le halo du cristal : un sprite posé à l'endroit que donne le modèle (prep.lueur), qui palpite (citTick)
     const q = CITV.userData.prep.lueur;
     if (q) {

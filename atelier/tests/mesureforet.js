@@ -111,6 +111,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     timeout: 120000
   });
   console.log(JSON.stringify(await A.evaluate(() => [__g().PKS.err, __g().PKS.info])));
+  if (process.env.VIL)
+    console.log(
+      'bâtiments',
+      JSON.stringify(
+        await A.evaluate(() =>
+          __g().save.vil.map(B => [B.t, Math.round(B.x), Math.round(B.z), Math.round(__g().rOf(B))])
+        )
+      )
+    ); // VIL=1 : la place des bâtiments (pour choisir les vues)
   // les triangles dans la forêt, vue la plus chargée (debout dans la forêt, vers le cœur ; du village vers la forêt)
   const vues = [
     ['foret', [236, 32, 232, -20]],

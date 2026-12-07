@@ -1192,7 +1192,7 @@ function vilView(B) {
   g.position.set(B.x, B.y || 0, B.z);
   g.rotation.y = B.r;
   lob.add(g);
-  if (B.t === 'marchand') packsMarchand(B, g); // (socle des packs) sur une île d'essai « au maximum » : la maison en pièces du kit (lobby/packs.js)
+  packsBatiment(B, g); // (V19.15) sur une île d'essai « au maximum » : le marbre bleuté aux veines d'or, sol et socle en moellons (lobby/packs.js)
   return g;
 }
 // Sur une pente, un bâtiment reste de niveau : il se cale sur le point le plus haut de son emprise, et le vide dessous est comblé selon la hauteur —
