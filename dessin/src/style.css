@@ -1114,3 +1114,147 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
   #direct .dit{flex-direction:row;justify-content:space-between;align-items:baseline;gap:6px}
   #direct .dip{min-height:0}
 }
+
+/* ================================================================ le Studio (07/12, 12-studio.js ; maquette : maquettes/studio/)
+   l'onglet (#studio, sous l'en-tête) : le tableau des cartes et la fiche de commande ; l'écran d'une étape (#stetape, par-dessus tout) ;
+   sa feuille (#stfeuille). Sombre neutre, accent bleu, 44 px pour tout ce qui se touche. */
+#studio,#stetape,#stfeuille{--st-ac2:#8ea4ff;--st-acf:rgba(91,124,250,.16);--st-vert:#3ecf8e;--st-bd2:#2f3540;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--a-tx);-webkit-tap-highlight-color:transparent}
+#studio [hidden],#stetape [hidden],#studio[hidden],#stetape[hidden],#stfeuille[hidden]{display:none!important}
+#studio button,#stetape button,#stfeuille button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;min-height:0}
+#studio .ico,#stetape .ico,#stfeuille .ico{width:20px;height:20px;flex:none}
+#studio{position:fixed;left:0;right:0;bottom:0;top:100px;z-index:20;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:var(--a-bg)}
+#ahaut .asegs #astudio.actif{box-shadow:0 1px 2px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.05),inset 0 -2px 0 var(--a-ac)}
+/* les six colonnes : elles défilent de côté quand elles ne tiennent pas */
+#studio .stcols{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:8px;min-height:0;overflow-x:auto;overflow-y:hidden;padding:10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior:contain;scroll-snap-type:x proximity;scroll-padding:0 10px}
+#studio .stcols::-webkit-scrollbar{display:none}
+#studio .stcol{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;overflow:hidden;scroll-snap-align:start}
+#studio .stch{flex:none;display:flex;align-items:center;gap:6px;height:38px;margin:0;padding:0 8px;border-bottom:1px solid var(--a-bd);color:var(--a-tx2);font-size:12.5px;font-weight:700;white-space:nowrap}
+#studio .stch .ico{width:16px;height:16px}
+#studio .stch span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#studio .stch i{margin-left:auto;font-style:normal;font-size:11px;color:var(--a-tx3);background:var(--a-s3);border-radius:7px;padding:1px 6px;font-variant-numeric:tabular-nums}
+#studio .stliste{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:7px;scrollbar-width:none;touch-action:pan-x pan-y}
+#studio .stliste::-webkit-scrollbar{display:none}
+#studio .stcarte{flex:none;display:flex;flex-direction:column;width:100%;text-align:left;border-radius:10px;background:var(--a-s2);border:1px solid var(--a-bd);overflow:hidden}
+#studio .stcarte.on{border-color:var(--a-ac);box-shadow:0 0 0 1px var(--a-ac)}
+#studio .stvg{height:56px;display:flex;align-items:center;justify-content:center;background:var(--a-s3);color:var(--a-tx2);overflow:hidden}
+#studio .stvg img{width:100%;height:100%;object-fit:cover;display:block}
+#studio .stvg .ico{width:22px;height:22px}
+#studio .stct{display:flex;flex-direction:column;gap:4px;padding:7px 8px 8px;min-width:0}
+#studio .stct b{font-size:13px;font-weight:650;line-height:1.2;overflow-wrap:anywhere}
+#studio .stcq{display:flex;align-items:center;gap:5px;min-width:0;color:var(--a-tx3);font-size:11.5px;font-weight:600;white-space:nowrap}
+#studio .stcq span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+:is(#studio,#stetape,#stfeuille) .stav{flex:none;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:9.5px;font-weight:800}
+#studio .stajout{flex:none;display:flex;align-items:center;justify-content:center;width:100%;height:44px;border-radius:10px;border:1px dashed var(--st-bd2);color:var(--a-tx3)}
+/* le panneau de la fiche : à droite en paysage, en bas en portrait (quand une carte est choisie) */
+#studio .stpan{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--a-s1);border-top:1px solid var(--a-bd)}
+#studio:not(.choisie) .stpan{display:none}
+#studio.choisie{grid-template-rows:minmax(150px,38%) minmax(0,1fr)}
+#studio .stfh{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 4px 0 calc(12px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd)}
+#studio .stfh b{flex:1 1 auto;min-width:0;font-size:15px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#studio .stsuite{flex:none;display:flex;align-items:center;gap:2px;height:44px;padding:0 4px 0 8px;color:var(--st-ac2);font-size:13.5px;font-weight:650;white-space:nowrap}
+#studio .stsuite .ico{width:16px;height:16px}
+#studio .stfx{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
+#studio .stfdefile{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px;padding:10px calc(12px + env(safe-area-inset-right)) 12px calc(12px + env(safe-area-inset-left))}
+#studio .stfbas{flex:none;display:flex;gap:8px;padding:8px calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));border-top:1px solid var(--a-bd)}
+#studio .stfbas .stgros{flex:1 1 auto;min-width:0}
+#studio .stfbas .stgros span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#studio .stvide{margin:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px;max-width:300px;text-align:center;color:var(--a-tx2);font-size:13.5px;line-height:1.45}
+#studio .stvide .ico{width:30px;height:30px;color:var(--a-ac);margin-bottom:4px}
+#studio .stvide b{color:var(--a-tx);font-size:16px;font-weight:650}
+/* les champs de la fiche (panneau, étape Commande, feuilles) */
+:is(#studio,#stetape,#stfeuille) .stlab{display:block;margin-top:4px;color:var(--a-tx3);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+:is(#studio,#stetape,#stfeuille) .stchamp{display:block;width:100%;min-height:44px;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:var(--a-s2);border:1px solid var(--a-bd);color:var(--a-tx);font:inherit;font-size:16px;line-height:1.4;resize:none;outline:0;-webkit-appearance:none;appearance:none}
+:is(#studio,#stetape,#stfeuille) .stchamp:focus{border-color:var(--a-ac)}
+:is(#studio,#stetape,#stfeuille) .stchamp::placeholder{color:var(--a-tx3)}
+:is(#studio,#stetape,#stfeuille) :is(.stpuces,.stchoix,.stidees){display:flex;flex-wrap:wrap;gap:6px}
+:is(#studio,#stetape,#stfeuille) :is(.stpuces,.stchoix,.stidees) button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border-radius:10px;background:var(--a-s2);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:14px;font-weight:600;white-space:nowrap}
+:is(#studio,#stetape,#stfeuille) .stpuces button.rempli{color:var(--a-tx)}
+:is(#studio,#stetape,#stfeuille) .stchoix button.on{background:var(--st-acf);border-color:rgba(142,164,255,.45);color:var(--st-ac2)}
+:is(#studio,#stetape,#stfeuille) .stpt{flex:none;width:10px;height:10px;border-radius:50%}
+:is(#studio,#stetape,#stfeuille) .stchoix.stgrille{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+:is(#studio,#stetape,#stfeuille) .stchoix.stgrille.large{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+:is(#studio,#stetape,#stfeuille) .strefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+:is(#studio,#stetape,#stfeuille) .stref{position:relative;display:flex;align-items:center;justify-content:center;height:56px;border-radius:9px;overflow:hidden;background:var(--a-s3)}
+:is(#studio,#stetape,#stfeuille) .stref img{width:100%;height:100%;object-fit:cover;display:block}
+:is(#studio,#stetape,#stfeuille) .stajref{border:1px dashed var(--st-bd2);background:none;color:var(--a-tx3);cursor:pointer}
+:is(#studio,#stetape,#stfeuille) .stajref input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+:is(#studio,#stetape,#stfeuille) .stetat{display:flex;align-items:center;gap:8px;margin-top:4px;padding:9px 11px;border-radius:10px;background:var(--a-s2);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13.5px;line-height:1.35}
+:is(#studio,#stetape,#stfeuille) .stetat .ico{width:18px;height:18px;color:#e0b34a}
+:is(#studio,#stetape,#stfeuille) .stetat.ok{color:var(--a-tx)}
+:is(#studio,#stetape,#stfeuille) .stetat.ok .ico{color:var(--st-vert)}
+:is(#studio,#stetape,#stfeuille) .stbulle{padding:9px 11px;border-radius:10px;background:var(--a-s2);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
+:is(#studio,#stetape,#stfeuille) .stbulle b{color:var(--a-tx);font-weight:600}
+:is(#studio,#stetape,#stfeuille) .stlien{display:flex;align-items:center;gap:7px;min-height:44px;color:var(--st-vert);font-size:13.5px;font-weight:600}
+:is(#studio,#stetape,#stfeuille) .stlien .ico{width:18px;height:18px}
+:is(#studio,#stetape,#stfeuille) .sttx{margin:0;color:var(--a-tx2);font-size:14px;line-height:1.45}
+:is(#studio,#stetape,#stfeuille) .stgros{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:12px;background:var(--a-ac);color:#fff;font-size:15px;font-weight:700;white-space:nowrap}
+:is(#studio,#stetape,#stfeuille) .stgros .ico{width:18px;height:18px}
+:is(#studio,#stetape,#stfeuille) .stgros:disabled{opacity:.45}
+:is(#studio,#stetape,#stfeuille) .stgros.contour{background:none;border:1px solid var(--st-bd2);color:var(--a-tx)}
+:is(#studio,#stetape,#stfeuille) .stgros.danger{background:none;border:1px solid rgba(229,72,77,.45);color:#ff8f86}
+:is(#studio,#stetape,#stfeuille) .stgros.danger.sur{background:#e5484d;color:#fff}
+:is(#studio,#stetape,#stfeuille) .stico{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;color:var(--a-tx2)}
+:is(#studio,#stetape,#stfeuille) .stico:disabled{opacity:.35}
+:is(#studio,#stetape,#stfeuille) .stligne{display:flex;gap:8px}
+:is(#studio,#stetape,#stfeuille) .stligne .stchamp{flex:1 1 auto;min-width:0}
+/* l'écran d'une étape : la barre (‹ · STUDIO / nom · les six étapes · annuler · rétablir · Claude), puis les outils de l'étape */
+#stetape{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--a-bg)}
+#stetape .sthaut{flex:none;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px auto;grid-template-areas:"ret titre an re cl" "pas pas pas pas pas";align-items:center;gap:4px 2px;padding:calc(4px + var(--sat)) calc(8px + env(safe-area-inset-right)) 6px calc(4px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd)}
+#stetape .stret{grid-area:ret;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--st-ac2)}
+#stetape .sttitre{grid-area:titre;display:flex;flex-direction:column;min-width:0;line-height:1.15}
+#stetape .sttitre small{color:var(--a-tx3);font-size:10.5px;font-weight:700;letter-spacing:.09em}
+#stetape .sttitre b{font-size:15.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stetape #stannule{grid-area:an}#stetape #strefait{grid-area:re}
+#stetape .stclaude{grid-area:cl;display:flex;align-items:center;gap:6px;height:44px;margin:0 0 0 4px;padding:0 13px;border-radius:11px;border:1px solid rgba(142,164,255,.45);background:var(--st-acf);color:var(--st-ac2);font-size:14.5px;font-weight:700}
+#stetape .stclaude .ico{width:18px;height:18px}
+#stetape .stpas{grid-area:pas;display:flex;gap:2px;min-width:0;margin:0 4px;padding:3px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+#stetape .stpas::-webkit-scrollbar{display:none}
+#stetape .stpas button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 10px;border-radius:9px;color:var(--a-tx3);font-size:13.5px;font-weight:600;white-space:nowrap}
+#stetape .stpas i{flex:none;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:800;background:var(--a-s3);color:var(--a-tx2)}
+#stetape .stpas i .ico{width:13px;height:13px;stroke-width:2.6}
+#stetape .stpas .fait{color:var(--a-tx2)}
+#stetape .stpas .fait i{background:rgba(62,207,142,.18);color:var(--st-vert)}
+#stetape .stpas .ici i{background:var(--a-ac);color:#fff}
+#stetape .stpas .on{background:var(--a-s3);color:var(--a-tx);box-shadow:inset 0 0 0 1px var(--st-bd2)}
+#stetape .stecorps{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:14px calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+#stetape .stecol{display:flex;flex-direction:column;gap:8px;width:100%;max-width:620px;margin:0 auto}
+#stetape .stbientot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px;border-radius:14px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:14px;line-height:1.45;text-align:center}
+#stetape .stbientot .ico{width:30px;height:30px;color:var(--a-ac)}
+#stetape .stbientot b{color:var(--a-tx);font-size:17px;font-weight:650}
+#stetape .stbientot span{max-width:420px}
+#stetape .stebas{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:8px}
+#stetape .stebas .sttx{flex:1 1 180px}
+/* la feuille du Studio */
+#stfeuille{position:fixed;inset:0;z-index:60}
+#stfeuille .stffond{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+#stfeuille .stfboite{position:absolute;left:0;right:0;bottom:0;max-height:86vh;max-height:86dvh;display:flex;flex-direction:column;margin:0 auto;max-width:560px;background:var(--a-s1);border:1px solid var(--a-bd);border-bottom:0;border-radius:16px 16px 0 0}
+#stfeuille .stfent{flex:none;display:flex;align-items:center;height:50px;padding:0 4px 0 16px;border-bottom:1px solid var(--a-bd)}
+#stfeuille .stftitre{flex:1 1 auto;min-width:0;font-size:16px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stfeuille .stfent button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
+#stfeuille .stfcorps{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:14px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+#stfeuille .stgrande{display:block;width:100%;max-height:46vh;object-fit:contain;border-radius:10px;background:var(--a-s3)}
+#stdire{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:70;max-width:min(92vw,460px);padding:10px 14px;border-radius:12px;background:rgba(21,24,29,.96);border:1px solid #2f3540;color:#e7e9ec;font:600 14px/1.35 Inter,system-ui,sans-serif;text-align:center;opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:opacity .2s,transform .2s}
+#stdire.vu{opacity:1;transform:translate(-50%,0)}
+/* cinq onglets dans l'en-tête : sur un téléphone étroit, des segments plus serrés */
+@media (max-width:430px){#ahaut .asegs button{gap:5px;font-size:13px}#ahaut .asegs .ico{width:16px;height:16px}}
+@media (max-width:360px){#ahaut .asegs .ico{display:none}}
+/* large (paysage d'un téléphone, tablette) : la fiche à droite, toujours là ; les six colonnes tiennent */
+@media (min-width:700px){
+  #studio,#studio.choisie{grid-template-columns:minmax(0,1fr) clamp(220px,30%,340px);grid-template-rows:minmax(0,1fr)}
+  #studio .stpan,#studio:not(.choisie) .stpan{display:flex;border-top:0;border-left:1px solid var(--a-bd)}
+  #studio .stcols{grid-template-columns:repeat(6,minmax(76px,1fr));gap:5px;padding-left:calc(8px + env(safe-area-inset-left));padding-right:6px}
+  #studio .stfh{padding-left:12px}
+  #studio .stfx{display:none}
+  #studio .stfdefile{padding-left:12px}
+  #studio .stfbas{padding-left:12px}
+  #studio .stch{padding:0 5px 0 7px;font-size:11px;gap:3px}
+  #studio .stch .ico{width:14px;height:14px}
+  #studio .stch i{padding:1px 5px;font-size:10px}
+  #stetape .sttitre{max-width:140px}
+  #studio .stliste{padding:5px}
+  #studio .stct b{font-size:12.5px}
+  #stetape .sthaut{grid-template-columns:44px minmax(90px,auto) minmax(0,1fr) 44px 44px auto;grid-template-areas:"ret titre pas an re cl";padding-bottom:4px}
+  #stetape .stpas{margin:0 8px}
+  #stetape .stpas button{padding:0 9px;font-size:13px}
+}
+@media (min-width:700px) and (max-width:1000px){#studio .stch .ico{display:none}#studio .stch{font-size:10px;padding:0 5px;letter-spacing:-.01em}#studio .stcq{font-size:10.5px;gap:4px}#studio .stch i{background:none;padding:0}#studio .stliste{padding:4px}#studio .stct{padding:6px 6px 7px}#studio .stfbas .stgros{padding:0 8px;font-size:14px;gap:4px}}

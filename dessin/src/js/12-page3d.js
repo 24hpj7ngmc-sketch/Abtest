@@ -195,8 +195,9 @@ function placerEntete() {
   if (h.parentNode !== parent) parent.prepend(h);
   // (le Direct ouvert : son segment, 12-direct.js)
   for (const [id, on] of [
-    ['#aaccueil', acc && !DI.on],
-    ['#aferme', !acc && !DI.on],
+    ['#aaccueil', acc && !DI.on && !studioOuvert()],
+    ['#aferme', !acc && !DI.on && !studioOuvert()],
+    ['#astudio', studioOuvert()],
     ['#adirect', DI.on]
   ]) {
     const b = $(id);

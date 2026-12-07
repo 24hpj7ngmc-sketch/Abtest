@@ -543,6 +543,14 @@ body.v3colle #suiv{top:max(48px,calc(50% - 16px));margin-top:0}
 #mmcorps #f3envoyer.mmgros .ico{color:#fff}
 #mmcorps #f3fiche{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0 0 4px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s2);color:var(--a-tx);font-size:15px;font-weight:550}
 #mmcorps #f3envoyer.mmgros .mmtx{flex:none}
+#ahaut .asegs #astudio.actif{box-shadow:0 1px 2px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.05),inset 0 -2px 0 var(--a-ac)}
+@media (max-width:430px){
+#ahaut .asegs button{gap:5px;font-size:13px}
+#ahaut .asegs .ico{width:16px;height:16px}
+}
+@media (max-width:360px){
+#ahaut .asegs .ico{display:none}
+}
 @keyframes tirer-tourne{to{transform:rotate(360deg)}}
 /* Planche, l'appli de dessin 2D de l'Atelier : graphite et blanc, accent bleu de l'Atelier (#5b7cfa, depuis le 04/12 ; vermillon avant) ;
    en sombre, depuis l'étape 10 (05/12), les gris et la police de l'Atelier (#0e1014, #15181d, #1c2027, #262b34, Inter) ; la feuille au centre, les outils dans la marge (sur téléphone, en bas). */
@@ -1209,6 +1217,13 @@ const ICO = {
   comparer: '<path d="M4 8h14M14.5 4.5L18 8l-3.5 3.5M20 16H6M9.5 12.5L6 16l3.5 3.5"/>',
   fermer: '<path d="M6 6l12 12M18 6L6 18"/>',
   annuler: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  // le Studio (12-studio.js) : son onglet (un tableau de cartes), rétablir, et les étapes (fiche, pinceau, sculpture, animation)
+  studio: '<rect x="3.5" y="4" width="4.6" height="16" rx="1.4"/><rect x="9.7" y="4" width="4.6" height="10.5" rx="1.4"/><rect x="15.9" y="4" width="4.6" height="13.5" rx="1.4"/>',
+  refaire: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+  fiche: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  pinceau: '<path d="M14 4l6 6-8 8H6v-6z"/><path d="M11 7l6 6"/>',
+  sculpt: '<path d="M4 20c2-6 6-9 10-10l4-6 2 2-6 4c-1 4-4 8-10 10z"/>',
+  os: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8 16l8-8"/>',
   moins: '<path d="M5 12h14"/>',
   plusloupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M10.5 7.5v6M7.5 10.5h6"/>',
   moinsloupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M7.5 10.5h6"/>'
@@ -1775,6 +1790,7 @@ function versAtelier(quoi, glisse) {
     if (quoi === 'reglages') sessionStorage.setItem('atelier.ouvrir', 'accueil:reglages');
     // le Direct (07/12, dessin/src/js/12-direct.js)
     else if (quoi === 'direct') sessionStorage.setItem('atelier.ouvrir', 'direct');
+    else if (quoi === 'studio') sessionStorage.setItem('atelier.ouvrir', 'studio');
     else if (quoi === 'accueil') {
       // l'accueil, sur la page où on l'avait laissé ; sinon sa première page
       if (!(o && o.e === 'accueil')) sessionStorage.setItem('atelier.ouvrir', 'accueil:accueil');
@@ -3929,7 +3945,7 @@ function dessinsCharges2() {
   if (P2.suivre) suivre2();
 }
 // le numéro de version de l'Atelier (le même que dans l'Atelier : fabriquer.py numero()), à côté de « Abtest »
-const NUMERO_ATELIER=115;
+const NUMERO_ATELIER=116;
 function remplirHaut2() {
   const h = $('#ahaut'),
     l1 = cree('div', 'al1'),
@@ -3961,7 +3977,11 @@ function remplirHaut2() {
   const d4 = btnAcc('', () => versAtelier('direct'), ico('direct'), cree('span', '', 'Direct'));
   d4.id = 'adirect';
   d4.setAttribute('aria-label', 'Direct : le modèle en cours de fabrication (Atelier)');
-  n.append(acc, d3, d2, d4);
+  // le Studio (07/12) : un onglet de l'Atelier (dessin/src/js/12-studio.js)
+  const d5 = btnAcc('', () => versAtelier('studio'), ico('studio'), cree('span', '', 'Studio'));
+  d5.id = 'astudio';
+  d5.setAttribute('aria-label', 'Studio : créer un modèle, de la commande au jeu (Atelier)');
+  n.append(acc, d3, d2, d5, d4);
   h.appendChild(n);
 }
 $('#p3defile').addEventListener(

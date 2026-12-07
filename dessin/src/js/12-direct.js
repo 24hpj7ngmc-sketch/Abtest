@@ -197,7 +197,7 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener(
   'click',
   e => {
-    if (DI.on && e.target && e.target.closest && e.target.closest('#aaccueil,#aferme,#a2d,#areglages')) fermerDirect();
+    if (DI.on && e.target && e.target.closest && e.target.closest('#aaccueil,#aferme,#a2d,#areglages,#astudio')) fermerDirect();
   },
   true
 );

@@ -6,7 +6,7 @@
 // scènes, comparer, barre de la vue : dessin/test-outils.js) comme sur un Pixel 7, la page 3D (étape 3 du 03/12 : dessin/test-page3d.js) comme
 // sur un iPhone 13 et un Pixel 7, son volet (étape 4 : dessin/test-volet.js) aussi, et finit par « N OK, M ratés ».
 //   export NODE_PATH=/opt/npm-tools/node_modules ; python3 dessin/fabriquer.py ; node dessin/test.js
-// Pour ne refaire qu'une partie : SEUL=modeles,interface,planche,retoucher,outils,page3d,volet (séparées par des virgules) node dessin/test.js
+// Pour ne refaire qu'une partie : SEUL=modeles,interface,planche,retoucher,outils,page3d,volet,studio (séparées par des virgules) node dessin/test.js
 const { chromium, devices } = require('playwright');
 const path = require('path');
 const PAGES = ['index.html', 'toit.html', 'ile.html'];
@@ -528,6 +528,17 @@ function cas(it) {
       }
     });
   console.log('Volet : ' + (ok + rates - avantVolet) + ' vérifications');
+  // le Studio (07/12 : dessin/src/js/12-studio.js) comme sur un iPhone 13, en portrait et en paysage : dessin/test-studio.js
+  const avantStudio = ok + rates;
+  if (partie('studio'))
+    await require('./test-studio.js')(chromium, ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'], (nom, cond, detail) => {
+      if (cond) ok++;
+      else {
+        rates++;
+        console.log('RATÉ ' + nom + (detail ? ' (' + detail + ')' : ''));
+      }
+    });
+  console.log('Studio : ' + (ok + rates - avantStudio) + ' vérifications');
   await b.close();
   console.log(ok + ' OK, ' + rates + ' ratés (' + Math.round((Date.now() - t0) / 1000) + ' s)');
   process.exit(rates ? 1 : 0);
