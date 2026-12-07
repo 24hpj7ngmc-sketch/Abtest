@@ -1,6 +1,8 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V19.14 (fichier `VERSION`).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V19.15 (fichier `VERSION`).
+
+V19.15 (07/12, « reprends le chantier : tous les bâtiments dans le style du Marchand » ; « rochers d'origine et moellons plus petits ») : sur l'île d'essai « au maximum », la matière n° 17 posée sur **tous les bâtiments** (`packsBatiment(B, g)`, appelé par `vilView` et à l'allumage ; ceux qui ont `CAT[t].up`) et sur la Citadelle (`citVue`) ; les décors (statues, fontaine, lanternes) pas encore, à lui montrer. À l'extinction, chaque morceau retrouve sa matière (`pksMatiereOter`, `userData.pkM0`). Les rochers (gris lavande froid : rapports r/b 0,8 à 0,91, g/b 0,77 à 0,88) gardent leur couleur. Moellons du sol plus petits (`uv * 1.8` au lieu de 1,05 ; le socle des murs inchangé). `tests/mesureforet.js` : `VIL=1` donne la place des bâtiments et de la Citadelle. Pas vu sur un vrai téléphone ; fluidité à juger sur son iPhone (compteur DEV). Le dessin grandit avec les bâtiments mis à l'échelle (socle jusqu'à ≈ 2,5 m au niveau max) : à surveiller.
 
 V19.14 (07/12, « parfait ; pour la partie sol / socle : en moellons, toujours bleuté, toujours avec les veines dorées ») : matière n° 17 = la 16 sur les murs ; tout ce qui est à plat et le pied des murs sous 1,7 m en moellons bleutés (`pkMoellon`), l'or dans une partie des joints ; celle du Marchand de l'île d'essai (`PKS.matVar || 17`).
 

@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V19.14</title>
+<title>Abtest. V19.15</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -36707,6 +36707,7 @@ if (!ok) return;
 if (!CITV) {
 CITV = lput('set.citadelle', CIT.x, 0, CIT.z, CIT.r, { lvl: CITE }, 'citadelle' + CITE);
 CITV.userData.cite = CITE;
+packsBatiment(null, CITV);
 const q = CITV.userData.prep.lueur;
 if (q) {
 const gl = new THREE.Sprite(glowM(0xb78cff, 0.8));
@@ -38627,7 +38628,7 @@ inn.add(s);
 g.position.set(B.x, B.y || 0, B.z);
 g.rotation.y = B.r;
 lob.add(g);
-if (B.t === 'marchand') packsMarchand(B, g);
+packsBatiment(B, g);
 return g;
 }
 const SUPM = [new THREE.MeshLambertMaterial({ color: 0xcfc8ba }), new THREE.MeshLambertMaterial({ color: 0xa59d8a })];
@@ -45871,7 +45872,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V19.14', secret: devSecret }
+version: { texte: 'V19.15', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -58740,6 +58741,9 @@ float pkMoellon(vec2 p, out float id){ vec2 i = floor(p), f = fract(p); float d1
   float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = (mx - mn) / max(mx, 0.001);
   float loin = 1.0 - smoothstep(70.0, 170.0, vPkD), pres = 1.0 - smoothstep(30.0, 90.0, vPkD);
   float clair = smoothstep(0.5, 0.62, mn) * (1.0 - smoothstep(0.16, 0.26, sat));
+  // (V19.15) les rochers (gris lavande froid : la Mine, les rochers sous les maisons) gardent leur couleur d'origine
+  float rb = c.r / max(c.b, 0.001), gb = c.g / max(c.b, 0.001);
+  clair *= 1.0 - step(0.8, rb) * step(rb, 0.91) * step(0.77, gb) * step(gb, 0.88) * step(c.g, c.r);
   float ard = step(c.r * 1.2, c.b) * step(c.r, c.g) * step(mx, 0.8);
   float h = an.x > an.z ? vPkP.z : vPkP.x;
   vec2 uv = an.y > 0.6 ? vPkP.xz : vec2(h, vPkP.y);
@@ -58834,7 +58838,7 @@ float pkMoellon(vec2 p, out float id){ vec2 i = floor(p), f = fract(p); float d1
   float or17 = (1.0 - smoothstep(0.0, 0.05, v17)) * 0.75 + (1.0 - smoothstep(0.0, 0.26, v17)) * 0.2;
   or17 *= (0.55 + 0.45 * sin(uv.x * 0.7 + uv.y * 0.45 + w17 * 0.6 - pkT * 0.6)) * (0.85 + 0.15 * sin(pkT * 1.3));
   // le sol et le socle (tout ce qui regarde vers le haut, et le pied des murs sous 1,7 m) : des moellons bleutés ; l'or court dans une partie des joints
-  float bas17 = max(step(0.6, normalize(vPkN).y), 1.0 - smoothstep(1.62, 1.7, y)), id17 = 0.0, jm17 = pkMoellon(uv * 1.05, id17);
+  float bas17 = max(step(0.6, normalize(vPkN).y), 1.0 - smoothstep(1.62, 1.7, y)), id17 = 0.0, jm17 = pkMoellon(uv * mix(1.05, 1.8, sol), id17); // (V19.15) au sol, des moellons plus petits
   float km17 = 0.98 + (id17 - 0.5) * 0.3 + (veine - 0.5) * 0.14 - jm17 * pres * 0.4;
   float om17 = smoothstep(0.55, 1.0, jm17) * smoothstep(0.45, 0.7, pkB(uv * 0.3 + 2.0)) * (0.6 + 0.4 * sin(uv.x * 0.7 + uv.y * 0.45 - pkT * 0.6)) * (0.85 + 0.15 * sin(pkT * 1.3));
   k = mix(k, km17, bas17);
@@ -58863,8 +58867,27 @@ function pksMatiere(g) {
 if (!g || g.userData.pkMat || window.__pkLisse) return;
 g.userData.pkMat = 1;
 g.traverse(o => {
-if (o.isMesh && o.userData.ch === 'm' && o.material && !o.material.map) o.material = pksMatiereMat(o.material);
+if (o.isMesh && o.userData.ch === 'm' && o.material && !o.material.map) {
+o.userData.pkM0 = o.material;
+o.material = pksMatiereMat(o.material);
+}
 });
+}
+function pksMatiereOter(g) {
+if (!g || !g.userData.pkMat) return;
+g.userData.pkMat = 0;
+g.traverse(o => {
+if (o.isMesh && o.userData.pkM0) {
+o.material = o.userData.pkM0;
+o.userData.pkM0 = null;
+}
+});
+}
+function packsBatiment(B, g) {
+if (!PKS || !PKS.on || !g) return;
+if (B && B.t === 'marchand') return packsMarchand(B, g);
+if (B && !(CAT[B.t] && CAT[B.t].up)) return;
+pksMatiere(g);
 }
 function packsMarchand(B, g) {
 if (!PKS || !PKS.on || !g || B.t !== 'marchand') return;
@@ -59028,7 +59051,8 @@ PKS.sol0 = terrM.material.map;
 PKS.sol = PKS.sol || pksSolTexture();
 terrM.material.map = PKS.sol;
 terrM.material.needsUpdate = true;
-for (const B of save.vil) if (B.t === 'marchand') packsMarchand(B, vilV.get(B.id));
+for (const B of save.vil) packsBatiment(B, vilV.get(B.id));
+if (typeof CITV !== 'undefined' && CITV) pksMatiere(CITV);
 PKS.lib = await pksBiblio();
 if (!PKS.on) return;
 pksPoser();
@@ -59050,7 +59074,13 @@ if (PKS.sol0) {
 terrM.material.map = PKS.sol0;
 terrM.material.needsUpdate = true;
 }
-for (const B of save.vil) if (B.t === 'marchand' && vilV.get(B.id)) pksMarchandRendre(vilV.get(B.id));
+for (const B of save.vil) {
+const g = vilV.get(B.id);
+if (!g) continue;
+if (B.t === 'marchand') pksMarchandRendre(g);
+pksMatiereOter(g);
+}
+if (typeof CITV !== 'undefined') pksMatiereOter(CITV);
 terrDraw();
 vilGround();
 payMark();
