@@ -197,7 +197,13 @@ function codeModele2Studio(c) {
     niveaux = m.pieces.some(p => (p.niv || 1) > 1),
     ops = groupesOpStudio(m),
     dans = dansOpStudio(m),
-    sf = m.pieces.some(p => !dans.has(p.id) && p.f !== 'modele' && /^SF\./.test((FORMES_STUDIO[p.f] || FORMES_STUDIO.cube).k));
+    sf = m.pieces.some(p => !dans.has(p.id) && p.f !== 'modele' && /^SF\./.test((FORMES_STUDIO[p.f] || FORMES_STUDIO.cube).k)),
+    // (12-studio6-animation.js) les parties qui bougent : chacune a son constructeur (a1, a2…), le reste va dans b (« body »)
+    V = partiesValidesStudio(m),
+    cons = p => {
+      const x = partieDePieceStudio(V, p);
+      return x ? 'a' + (V.indexOf(x) + 1) : 'b';
+    };
   // la fin des options d'une pièce : sa matière et son usure (comme optionsPieceStudio)
   const matiere = (p, mat) => {
     let o = '';
@@ -224,12 +230,12 @@ function codeModele2Studio(c) {
     if (p.f === 'modele') {
       const it = TOUS.find(i => i.k === p.k),
         cx = it && it.ctx && Object.keys(it.ctx).length ? 'Object.assign(' + JSON.stringify(it.ctx) + ', ctx)' : 'ctx';
-      return '    ' + si + '{ const o = MODELS[' + q(p.k) + '] && MODELS[' + q(p.k) + '](' + cx + '); for (const x of !o ? [] : o.items ? [o] : (o.parts || []).map(k => k.b)) b.use(x, { ' + o + ' }); }';
+      return '    ' + si + '{ const o = MODELS[' + q(p.k) + '] && MODELS[' + q(p.k) + '](' + cx + '); for (const x of !o ? [] : o.items ? [o] : (o.parts || []).map(k => k.b)) ' + cons(p) + '.use(x, { ' + o + ' }); }';
     }
     o += ', c: ' + coul;
     if (mat.haut) o += ', c2: K.hex(K.shade(' + coul + ', ' + mat.haut + '))';
     o += matiere(p, mat);
-    return '    ' + si + 'b.add(' + (FORMES_STUDIO[p.f] || FORMES_STUDIO.cube).k + ', { ' + o + ' });';
+    return '    ' + si + cons(p) + '.add(' + (FORMES_STUDIO[p.f] || FORMES_STUDIO.cube).k + ', { ' + o + ' });';
   };
   const L = [
     '// ' + c.nom + ' (' + cle + ') : une création du Studio de l’Atelier (carte ' + c.id + '), écrite par le Studio (dessin/LISEZMOI.md § 13).',
@@ -239,6 +245,7 @@ function codeModele2Studio(c) {
     sf ? SF_STUDIO_SRC : '',
     '  MODELS[' + q(cle) + '] = ctx => {',
     '    const b = K.make(11),',
+    ...V.map((x, i) => '      a' + (i + 1) + ' = K.make(' + (12 + i) + '), // ' + x.titre + ' : ' + x.pt.mouv.map(v => (TYPES_ANIM_STUDIO.find(k => k[0] === v.t) || TYPES_ANIM_STUDIO[0])[1].toLowerCase()).join(', ')),
     // (les couleurs de l'élément : celui qu'on lui donne, sinon celui de la fiche)
     '      P = ctx.P || K.EL[ctx.el] || K.EL.' + (K.EL[c.element] ? c.element : 'neutre') + ',',
     niveaux ? '      L = Math.max(1, Math.min(6, Math.round(+ctx.lvl || 6))),' : '',
@@ -263,7 +270,7 @@ function codeModele2Studio(c) {
         let o = 'c: ' + coul;
         if (mat.haut) o += ', c2: K.hex(K.shade(' + coul + ', ' + mat.haut + '))';
         o += matiere(k, mat);
-        L.push('    ' + ((x.base.niv || 1) > 1 ? 'if (L >= ' + x.base.niv + ') ' : '') + 'b.add({ v: [' + v.map(nb).join(',') + '], n: null }, { ' + o + ' });');
+        L.push('    ' + ((x.base.niv || 1) > 1 ? 'if (L >= ' + x.base.niv + ') ' : '') + cons(x.base) + '.add({ v: [' + v.map(nb).join(',') + '], n: null }, { ' + o + ' });');
       }
       continue;
     }
@@ -273,8 +280,15 @@ function codeModele2Studio(c) {
   }
   // la création, pour la rouvrir dans le Studio (sans les images, les notes ni les demandes)
   const garde = { id: c.id, nom: c.nom, etape: c.etape, qui: c.qui, sert: c.sert, taille: c.taille, element: c.element, budget: c.budget, jeu: c.jeu, notes: c.notes, modif: c.modif, modele: m };
+  // (des parties qui bougent : une recette à pièces, que le kit anime avec K.pose ; sinon un simple constructeur)
+  const obj = o => '{ ' + Object.keys(o).map(k => k + ': ' + (typeof o[k] === 'string' ? q(o[k]) : o[k])).join(', ') + ' }';
+  if (V.length) {
+    L.push("    return { parts: [", "      { name: 'body', b },");
+    V.forEach((x, i) => L.push('      { name: ' + q(x.nom) + ', b: a' + (i + 1) + ', pivot: ' + tri((x.pt.pivot || [0, 0, 0]).map(n => +n || 0)) + ', anim: [' + animKStudio(x.pt).map(obj).join(', ') + '] }' + (i < V.length - 1 ? ',' : '')));
+    L.push('    ] };');
+  }
   L.push(
-    '    return b;',
+    V.length ? '' : '    return b;',
     '  };',
     '  MODELS[' + q(cle) + '].nom = ' + q(c.nom) + ';',
     '  MODELS[' + q(cle) + "].origine = { de: 'app' };",
@@ -535,6 +549,7 @@ function axesActionStudio() {
 }
 // ---------------------------------------------------------------- le dessin
 function dessinerModeleStudio() {
+  if (SM.on) tictacAnimationStudio();
   if (!SM.on || !renderer || !SM.scene || !SM.dirty) return;
   const c = $('#smcv'),
     w = c.clientWidth,
@@ -562,6 +577,7 @@ function dessinerModeleStudio() {
   x.setTransform(1, 0, 0, 1, 0, 0);
   x.drawImage(cv, 0, 0);
   x.setTransform(k, 0, 0, k, 0, 0);
+  if (SM.animation) return calqueAnimationStudio(x);
   calqueModeleStudio(x);
   cotesMaquetteStudio(x, choisiesStudio());
 }
@@ -1091,6 +1107,7 @@ function construireModeleStudio() {
   bp.dataset.f = 'pieces';
   formes.appendChild(bp);
   const vide = cree('div', 'smvide', 'Touche une forme pour commencer.');
+  vide.dataset.t = vide.textContent;
   vide.id = 'smvide';
   v.append(c, hg, tri, vide, formes);
   // les propriétés : Calques (portrait seulement) | Forme | Matière
@@ -1117,14 +1134,18 @@ function montrerModeleStudio(c, corps, champ) {
     corps.innerHTML = '';
     corps.appendChild(r);
   }
+  // (l'étape Animation, 12-studio6-animation.js : le modèle, joué par le kit, avec sa frise)
+  const animation = champ === 'animation';
   champ = champ === 'maquette' ? 'maquette' : 'modele';
-  const neuf = !SM.on || SM.id !== c.id || SM.champ !== champ;
+  const neuf = !SM.on || SM.id !== c.id || SM.champ !== champ || SM.animation !== animation;
+  if (!animation) quitterAnimationStudio();
+  else if (!SM.animation) Object.assign(SM, { animation: true, at: 0, ajoue: true, aquand: 0, animCle: '' });
   if (SM.on && neuf) photoModeleStudio();
   SM.on = true;
   SM.id = c.id;
   SM.champ = champ;
   SM.gris = champ === 'maquette';
-  r.dataset.mode = champ;
+  r.dataset.mode = animation ? 'animation' : champ;
   modeleStudio(c);
   if (neuf) {
     SM.ops.clear();
@@ -1165,6 +1186,7 @@ function photoModeleStudio() {
 function quitterModeleStudio() {
   if (!SM.on) return;
   photoModeleStudio();
+  quitterAnimationStudio();
   SM.on = false;
   SM.geste = null;
   SM.doigts.clear();
@@ -1238,6 +1260,8 @@ function majModeleStudio() {
   } else tri.removeAttribute('aria-label');
   remplirCalquesStudio(m);
   majProprietesStudio(false);
+  if (SM.animation) majAnimationStudio(c);
+  else if ($('#smvide').dataset.t) $('#smvide').textContent = $('#smvide').dataset.t;
   SM.dirty = true;
 }
 function remplirCalquesStudio(m) {

@@ -13,6 +13,8 @@
 //   les propriétés, « Apparaît au niveau », matière et palette, symétrie, dupliquer, grouper, cacher, les dix formes, le fichier du modèle
 //   (il tourne seul avec le kit K, mêmes pièces et mêmes triangles), « Enregistrer le modèle », une création publiée devenue une carte ;
 // - l'étape Concept : trois feuilles guides, « Face » ouvre Planche sur un dessin lié à la création, le retour montre sa vignette ;
+// - l'étape Animation : choisir un groupe, « Animer », le type, l'axe, la durée, le sens, le pivot, lecture / pause, la frise, le fichier
+//   écrit (une recette à pièces que le kit anime), « Enlever ce mouvement » ;
 // - Direct, 3D et Accueil quittent le Studio ; depuis Planche (2D), le segment Studio y ramène ;
 // - 44 px pour tout ce qui se touche, rien qui dépasse de l'écran, aucune erreur.
 // Appelé par dessin/test.js (SEUL=studio), qui compte les OK et les ratés. CAPTURES=<dossier> : des captures de chaque écran.
@@ -529,6 +531,77 @@ module.exports = async function testStudio(chromium, args, note) {
       await tape('#stfeuille .stgros.danger', 400);
     }
     verifie('une création publiée supprimée ne reviendra pas (oublies)', await ev(() => { const S = window.VIS.studio, o = S.STU.data.oublies || []; S.STU.data = null; return o.length >= 1 && o.every(i => !S.carte(i)); }));
+    // ---- l'étape 6 du chantier : l'Animation (le modèle joué par le kit, une frise, des mouvements réguliers)
+    await ev(() => {
+      const S = window.VIS.studio, d = S.lire();
+      const pc = (id, nom, f, pos, sz, g) => ({ id, nom, f, p: pos, r: [0, 0, 0], s: sz, c: '#8b93a1', mat: 'pierre', niv: 1, g });
+      d.cartes.push({ id: 'SANIM1', nom: 'Essai hélice', etape: 4, qui: 'toi', sert: '', taille: 2, element: '', budget: 0, jeu: 'lobby', refs: [], notes: {}, demandes: [], cree: 1, modif: 1,
+        modele: { v: 1, pieces: [pc('p1', 'Mât', 'cube', [0, 1, 0], [0.4, 2, 0.4]), pc('p2', 'Pale haute', 'cube', [0, 2.6, 0.3], [0.3, 1, 0.1], 'gH'), pc('p3', 'Pale basse', 'cube', [0, 1.4, 0.3], [0.3, 1, 0.1], 'gH')], groupes: [{ id: 'gH', nom: 'Hélice', op: '' }] } });
+      S.etape('SANIM1', 4);
+    });
+    await p.waitForTimeout(500);
+    const an0 = await ev(() => ({ mode: document.querySelector('#smracine').dataset.mode, frise: !!document.querySelector('#safrise') && getComputedStyle(document.querySelector('#safrise')).display !== 'none', rail: getComputedStyle(document.querySelector('.smrail')).display, plus: document.querySelector('#saplus').disabled, parts: window.VIS.studio.recette(window.VIS.studio.carte('SANIM1'), 6).parts.length }));
+    verifie('Animation : la vue, la frise, sans le rail des outils ; rien ne bouge encore', an0.mode === 'animation' && an0.frise && an0.rail === 'none' && an0.plus && an0.parts === 1, JSON.stringify(an0));
+    await ev(() => { const S = window.VIS.studio; S.SM.sel = ['p2', 'p3']; S.majModele(); });
+    await p.waitForTimeout(200);
+    verifie('une pièce d’un groupe choisie : « Animer « Hélice » »', await ev(() => !document.querySelector('#saplus').disabled && /Animer « Hélice »/.test(document.querySelector('#saplus').textContent) && !!document.querySelector('#saanimer')));
+    await tape('#saplus', 300);
+    await tape('#saaxes [data-a=z]', 200);
+    await p.locator('.sapas[data-k=per] button').nth(1).tap();
+    await p.waitForTimeout(200);
+    await tape('#sasens', 300);
+    const an1 = await ev(() => {
+      const S = window.VIS.studio, c = S.carte('SANIM1'), R = S.recette(c, 6).parts;
+      return { parties: c.modele.parties.length, pivot: c.modele.parties[0].pivot.join(), pistes: document.querySelectorAll('#sanoms .sapiste').length, courbes: document.querySelectorAll('#sacourbes canvas').length, type: document.querySelector('#satypes .on').dataset.t,
+        parts: R.map(x => x.name + ':' + x.b.items.length).join(), anim: JSON.stringify(R[1] && R[1].anim) };
+    });
+    verifie('« Animer » : l’hélice tourne autour de Z, un tour en 6 s, sens inverse, pivot au centre (une recette à deux pièces)',
+      an1.parties === 1 && an1.pivot === '0,2,0.3' && an1.pistes === 1 && an1.courbes === 1 && an1.type === 'tourne' && an1.parts === 'body:1,helice:2' && an1.anim === '[{"k":"rot","axis":"z","spin":true,"sp":-1.0472}]', JSON.stringify(an1));
+    m = await mesures('#stetape');
+    verifie('animation : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
+    const t1 = await ev(() => window.VIS.studio.SM.at);
+    await p.waitForTimeout(700);
+    const joue = await ev(() => { const S = window.VIS.studio.SM; return { at: S.at, rz: S.anim3d.userData.nodes.helice.rotation.z }; });
+    verifie('l’animation joue : le temps avance, l’hélice a tourné (K.pose)', joue.at > t1 + 0.3 && Math.abs(joue.rz) > 0.2, JSON.stringify([t1, joue]));
+    await capture('animation');
+    await tape('#salecture', 250);
+    const t2 = await ev(() => window.VIS.studio.SM.at);
+    await p.waitForTimeout(400);
+    verifie('pause : le temps s’arrête', (await ev(() => window.VIS.studio.SM.at)) === t2 && (await ev(() => !window.VIS.studio.SM.ajoue)));
+    {
+      const r = await ev(() => { const q = document.querySelector('#sazone').getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; });
+      await p.mouse.move(r[0] + r[2] * 0.5, r[1] + 10);
+      await p.mouse.down();
+      await p.mouse.up();
+      await p.waitForTimeout(200);
+    }
+    const t3 = await ev(() => window.VIS.studio.SM.at);
+    verifie('toucher la frise choisit l’instant (le milieu : 3 s sur 6)', Math.abs(t3 - 3) < 0.15 && /^3(,0)? s \/ 6 s$/.test(await p.locator('#satemps').textContent()), t3 + ' ' + (await p.locator('#satemps').textContent()));
+    // un autre mouvement : se balancer
+    await tape('#satypes [data-t=balance]', 300);
+    await p.locator('.sapas[data-k=amp] button').nth(1).tap();
+    await p.waitForTimeout(250);
+    const an2 = await ev(() => JSON.stringify(window.VIS.studio.recette(window.VIS.studio.carte('SANIM1'), 6).parts[1].anim));
+    verifie('« Balance » : 20° d’amplitude, un aller-retour en 6 s', an2 === '[{"k":"rot","axis":"z","amp":0.3491,"sp":1.0472}]', an2);
+    await tape('#stannule', 300);
+    verifie('annuler : l’amplitude revient à 15°', (await ev(() => window.VIS.studio.carte('SANIM1').modele.parties[0].mouv[0].amp)) === 15);
+    // le fichier écrit : une recette à pièces, qui tourne seule avec le kit
+    const anf = await ev(() => {
+      const S = window.VIS.studio, c = S.carte('SANIM1'), code = S.code(c), M = {};
+      new Function('K', 'MODELS', code)(K, M);
+      const r = M['studio.essai-helice']({}), pr = K.prep(r);
+      return { parts: r.parts.map(x => x.name + ':' + x.b.items.length + ':' + (x.pivot || '') + ':' + JSON.stringify(x.anim || 0)).join(' | '), tris: pr.tris, attendu: S.triangles(c, 6), garde: !!(M['studio.essai-helice'].studio.modele.parties || []).length };
+    });
+    verifie('le fichier écrit : { parts: [body, helice (pivot, anim)] }, mêmes triangles, la création gardée avec ses mouvements',
+      anf.parts === 'body:1:: 0 | helice:2:0,2,0.3:[{"k":"rot","axis":"z","amp":0.2618,"sp":1.0472}]'.replace(':: 0', '::0') && anf.tris === anf.attendu && anf.garde, JSON.stringify(anf));
+    await tape('#sasup', 300);
+    const an3 = await ev(() => { const S = window.VIS.studio, c = S.carte('SANIM1'); return { parties: c.modele.parties.length, pistes: document.querySelectorAll('#sanoms .sapiste').length, simple: /\n    return b;\n/.test(S.code(c)) }; });
+    verifie('« Enlever ce mouvement » : plus rien ne bouge, le fichier redevient un simple constructeur', an3.parties === 0 && an3.pistes === 0 && an3.simple, JSON.stringify(an3));
+    await ev(() => window.VIS.studio.etape('SANIM1', 3));
+    await p.waitForTimeout(400);
+    const an4 = await ev(() => { const S = window.VIS.studio.SM; return { mode: document.querySelector('#smracine').dataset.mode, rail: getComputedStyle(document.querySelector('.smrail')).display, frise: getComputedStyle(document.querySelector('#safrise')).display, g: S.groupe3d.visible, a: !!S.anim3d }; });
+    verifie('retour à l’étape Modèle : l’éditeur, ses outils, sans la frise', an4.mode === 'modele' && an4.rail !== 'none' && an4.frise === 'none' && an4.g && !an4.a, JSON.stringify(an4));
+    await ev(() => { const S = window.VIS.studio, d = S.lire(); d.cartes = d.cartes.filter(c => c.id !== 'SANIM1'); S.etape('SEXCON', 1); });
     // ---- l'étape 5 du chantier : le Concept (trois feuilles guides, dessinées dans Planche, liées à la création)
     await ev(() => window.VIS.studio.etape('SEXCON', 1));
     await p.waitForTimeout(500);
