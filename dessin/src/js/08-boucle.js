@@ -8,8 +8,8 @@ function boucle(now){
   animerVue(dt);
   // le Direct (12-direct.js) dessine sa scène à lui
   if(DI.on){boucleDirect(now);return;}
-  // le Studio (12-studio.js) couvre la vue : rien à dessiner dessous
-  if(studioOuvert())return;
+  // le Studio (12-studio.js) couvre la vue : rien à dessiner dessous, sauf son éditeur 3D (12-studio2-modele.js)
+  if(studioOuvert()){dessinerModeleStudio();return;}
   if(!dirty||!renderer)return;
   dirty=false;
   if(CP.on){rendreComparer();return;}
