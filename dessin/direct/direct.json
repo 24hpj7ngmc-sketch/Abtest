@@ -1,14 +1,14 @@
 {
  "v": 1,
  "etat": "encours",
- "n": 1,
+ "n": 2,
  "cle": "essai.phare",
  "page": "index.html",
  "nom": "Phare d’essai",
  "qui": "Claude de Grand Dieu tout-puissant",
- "phrase": "Je pose le rocher et la tour rayée",
- "heure": "2026-12-07T07:27:08Z",
- "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare1.js",
+ "phrase": "J’ajoute la lanterne et sa galerie",
+ "heure": "2026-12-07T07:27:39Z",
+ "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare2.js",
  "etapes": [
   {
    "n": 1,
@@ -19,6 +19,16 @@
    "page": "index.html",
    "nom": "Phare d’essai",
    "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare1.js"
+  },
+  {
+   "n": 2,
+   "fichier": "etapes/2.js",
+   "heure": "2026-12-07T07:27:39Z",
+   "phrase": "J’ajoute la lanterne et sa galerie",
+   "cle": "essai.phare",
+   "page": "index.html",
+   "nom": "Phare d’essai",
+   "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare2.js"
   }
  ]
 }
