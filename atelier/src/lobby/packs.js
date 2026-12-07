@@ -1322,8 +1322,10 @@ function pksMatiereMat(M0) {
   if (M) return M;
   M = M0.clone();
   M.name = 'pks_matiere';
-  M.defines = { PK_VAR: PKS.matVar || 15 }; // la matière choisie (15 : celle du jeu, marbre bleuté veiné ; 14 : enduit bleuté bien marqué ; 13 : avec mousse au pied ; 1 à 12 : la planche d'essais, tests/planchematiere.js)
+  M.defines = { PK_VAR: PKS.matVar || 16 }; // la matière choisie (16 : celle du jeu, marbre bleuté aux veines d'or qui luisent ; 15 : sans la lueur ; 14 : enduit bleuté bien marqué ; 13 : avec mousse au pied ; 1 à 12 : la planche d'essais, tests/planchematiere.js)
+  PKS.matT = PKS.matT || { value: 0 }; // l'heure de la lueur des veines (packsTick)
   M.onBeforeCompile = sh => {
+    sh.uniforms.pkT = PKS.matT;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vPkP;\nvarying vec3 vPkN;\nvarying float vPkD;')
       .replace(
@@ -1337,6 +1339,7 @@ function pksMatiereMat(M0) {
 varying vec3 vPkP;
 varying vec3 vPkN;
 varying float vPkD;
+uniform float pkT;
 float pkH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float pkB(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(pkH(i), pkH(i + vec2(1.0, 0.0)), f.x), mix(pkH(i + vec2(0.0, 1.0)), pkH(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -1430,6 +1433,17 @@ float pkMoellon(vec2 p, out float id){ vec2 i = floor(p), f = fract(p); float d1
   k = 1.12 + (pkB(uv * 0.3) - 0.5) * 0.24 + (id - 0.5) * 0.05 - (1.0 - smoothstep(0.0, 0.09, v15)) * 0.3 - (1.0 - smoothstep(0.0, 0.55, v15)) * 0.1
     - (1.0 - smoothstep(0.0, 0.05, u15)) * 0.16 * pres - jt * pres * 0.1;
   ton = vec3(0.8, 0.9, 1.1);
+#elif PK_VAR == 16
+  // le marbre bleuté de la 15, et une fine lueur d'or au cœur de la grande veine (la pierre pleine d'énergie) : elle respire et glisse lentement le long des veines
+  float w16 = pkB(uv * 0.4) * 4.0 + pkB(uv * 1.1 + 5.0) * 1.5;
+  float v16 = abs(sin(uv.x * 0.6 + uv.y * 0.9 + w16)), u16 = abs(sin(uv.x * 1.3 - uv.y * 0.7 + w16 * 1.7 + 2.0));
+  jt = pkJoint(uv, sol > 0.5 ? vec2(3.0) : vec2(4.2, 2.8), 0.012, 0.04, id);
+  k = 1.12 + (pkB(uv * 0.3) - 0.5) * 0.24 + (id - 0.5) * 0.05 - (1.0 - smoothstep(0.0, 0.09, v16)) * 0.3 - (1.0 - smoothstep(0.0, 0.55, v16)) * 0.1
+    - (1.0 - smoothstep(0.0, 0.05, u16)) * 0.16 * pres - jt * pres * 0.1;
+  ton = vec3(0.8, 0.9, 1.1);
+  float or16 = (1.0 - smoothstep(0.0, 0.05, v16)) * 0.75 + (1.0 - smoothstep(0.0, 0.26, v16)) * 0.2;
+  or16 *= (0.55 + 0.45 * sin(uv.x * 0.7 + uv.y * 0.45 + w16 * 0.6 - pkT * 0.6)) * (0.85 + 0.15 * sin(pkT * 1.3));
+  totalEmissiveRadiance += vec3(1.0, 0.74, 0.28) * or16 * 0.85 * clair * loin;
 #endif
   c = mix(c, c * k * ton, clair * loin);
   // les tuiles : des lignes qui suivent la hauteur, décalées d'une ligne à l'autre, chaque tuile sa nuance ; à partir de 5 : en écailles rondes, plus marquées
@@ -1671,6 +1685,7 @@ function packsBascule() {
 // ---- à chaque image : allumer ou éteindre si besoin, découper les tuiles (hors de l'écran ou trop loin), reposer les touffes, le compteur DEV
 function packsTick(dt) {
   pksCompteur(dt);
+  if (PKS.matT) PKS.matT.value = (PKS.matT.value + dt) % 600;
   if (PKS.part) return;
   const v = packsVoulu();
   if (v && !PKS.on) {
