@@ -183,7 +183,8 @@ function codeModeleStudio(c) {
     sf ? SF_STUDIO_SRC : '',
     '  MODELS[' + q(cle) + '] = ctx => {',
     '    const b = K.make(11),',
-    '      P = ctx.P || K.EL.neutre,',
+    // (les couleurs de l'élément : celui qu'on lui donne, sinon celui de la fiche)
+    '      P = ctx.P || K.EL[ctx.el] || K.EL.' + (K.EL[c.element] ? c.element : 'neutre') + ',',
     niveaux ? '      L = Math.max(1, Math.min(6, Math.round(+ctx.lvl || 6))),' : '',
     '      D = Math.PI / 180;'
   ];
@@ -193,7 +194,7 @@ function codeModeleStudio(c) {
     if (p.sym) L.push(ligne(p, true));
   }
   // la création, pour la rouvrir dans le Studio (sans les images, les notes ni les demandes)
-  const garde = { id: c.id, nom: c.nom, etape: c.etape, qui: c.qui, sert: c.sert, taille: c.taille, element: c.element, budget: c.budget, jeu: c.jeu, modif: c.modif, modele: m };
+  const garde = { id: c.id, nom: c.nom, etape: c.etape, qui: c.qui, sert: c.sert, taille: c.taille, element: c.element, budget: c.budget, jeu: c.jeu, notes: c.notes, modif: c.modif, modele: m };
   L.push(
     '    return b;',
     '  };',
@@ -987,8 +988,30 @@ function montrerModeleStudio(c, corps) {
   }
   majModeleStudio();
 }
+// la photo de la création pour sa carte du tableau (c.vig, un petit JPEG), prise sans les flèches de l'outil
+function photoModeleStudio() {
+  try {
+    const c = carteStudio(SM.id),
+      src = $('#smcv');
+    if (!c || !src || !src.width || !modeleStudio(c).pieces.length) return;
+    const sel = SM.sel;
+    SM.sel = [];
+    SM.dirty = true;
+    dessinerModeleStudio();
+    const k = document.createElement('canvas');
+    k.width = 240;
+    k.height = 160;
+    const e = Math.min(src.width / 3, src.height / 2);
+    k.getContext('2d').drawImage(src, (src.width - e * 3) / 2, (src.height - e * 2) / 2, e * 3, e * 2, 0, 0, 240, 160);
+    c.vig = k.toDataURL('image/jpeg', 0.72);
+    SM.sel = sel;
+    SM.dirty = true;
+    ecrireStudio();
+  } catch (_) {}
+}
 function quitterModeleStudio() {
   if (!SM.on) return;
+  photoModeleStudio();
   SM.on = false;
   SM.geste = null;
   SM.doigts.clear();

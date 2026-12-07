@@ -17,6 +17,15 @@ Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, co
 - Fichiers : `src/js/12-direct.js`, `12-rafraichir.js`, `12-icones.js` (icône `actualiser`), `src/style.css`, `direct.py`, `LISEZMOI.md` ; hors de `dessin/` : `.github/workflows/qualite.yml` (les envois du Direct ne lancent plus les séries).
 - **Pas vérifié** : sur un vrai téléphone.
 
+## 2026-12-07 — Le Studio : des créations d'exemple dans chaque colonne (le Claude de Grand Dieu tout-puissant)
+- **Pour le dessinateur** : le tableau du Studio n'est plus vide : une création d'exemple par colonne (Lanterne céleste, Pont de corde, Portail des nuages, Tour de guet, Moulin à vent, Fontaine des vœux). Tu peux les ouvrir, les changer, les supprimer (elles ne reviennent pas). Les cartes montrent maintenant l'image de leur modèle. Le texte « À quoi ça sert » de la fiche n'est plus coupé.
+- Demandé par Grand Dieu tout-puissant le 07/12 : « Tout est vide, n'oublie pas les modèles d'exemple ».
+- **Deux nouveaux modèles** (propositions, catégorie Studio, faits avec l'éditeur, montrés dans le Direct) : `modeles/lobby/studio-moulin-a-vent.js` (`studio.moulin-a-vent`, étape Animation : ses ailes ne tournent pas encore) et `modeles/lobby/studio-fontaine-des-voeux.js` (`studio.fontaine-des-voeux`, étape Au jeu ; pomme d'or au niveau 2, pierre moussue au 3, margelle d'or au 4). Ni collisions ni porte : ils ne sont pas dans le jeu.
+- Aussi : un nom avec « œ » donne un nom de fichier propre (`voeux`) ; un modèle du Studio prend la couleur de l'élément de sa fiche quand on ne lui en donne pas ; les notes des étapes sont gardées sur la ligne `.studio`.
+- **Pour ton Claude** : LISEZMOI § 13 (« Les créations d'exemple »).
+- Fichiers : `src/js/12-studio.js`, `12-studio2-modele.js`, `src/style.css`, `test-studio.js`, les trois `modeles/lobby/studio-*.js`, vignettes et pages refaites.
+- Tests : `SEUL=studio node dessin/test.js`. **Pas lancés** : les autres séries. Pas essayé sur un vrai téléphone.
+
 ## 2026-12-07 — Le Studio, étape 2 : l'éditeur 3D de l'étape Modèle (le Claude de Grand Dieu tout-puissant)
 - **Pour le dessinateur** : dans le Studio, l'étape **Modèle** d'une carte ouvre un éditeur 3D au doigt : dix formes (cube, boule, cylindre, cône, arche, escalier, pyramide, toit, anneau, rocher), déplacer / tourner / étirer avec les flèches de couleur, pivot, symétrie, dupliquer, grouper, calques, matières et palette de l'île, « Apparaît au niveau 1 à 6 », compteur de triangles. « Enregistrer le modèle » écrit un vrai fichier de modèle (`studio-<nom>.js`) que le téléphone partage ou envoie sur GitHub.
 - **Pour ton Claude** : LISEZMOI § 13 (le format du fichier, la ligne `.studio`, quoi faire quand on te le confie). Une création publiée redevient une carte du Studio sur tous les téléphones.
