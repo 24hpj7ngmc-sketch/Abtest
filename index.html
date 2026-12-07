@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V19.16</title>
+<title>Abtest. V19.17</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -42428,9 +42428,15 @@ if (LB.tool === 'pelle')
 L = Object.keys(LMODES)
 .map(k => ({ id: k, nom: LMODES[k], actif: k === LB.mode }))
 .concat(packsPelleMenu());
+if (LB.tool === 'marteau' && consOn()) L = consMenu();
 ath.sousMenu(L, lobSousChoix);
 }
 function lobSousChoix(k) {
+if (consChoix(k)) {
+lobBar();
+LB.sig = '';
+return;
+}
 if (k[0] === '!') {
 const a = k.slice(1);
 if (LB.arm !== a) {
@@ -42474,6 +42480,7 @@ toastT = 3.5;
 k = 'main';
 }
 if (k !== LB.tool) ath.viser(false);
+if (CONS.B) consLacher();
 LB.arm = '';
 LB.tool = k;
 LB.a = null;
@@ -42488,7 +42495,7 @@ LB.dirty = 0;
 ath.enMain(k === 'arme' ? null : k);
 lobBar();
 }
-const lGhostM = new THREE.MeshBasicMaterial({ color: 0x7cf07a, transparent: true, opacity: 0.5, depthWrite: false }),
+const lGhostM = new THREE.MeshBasicMaterial({ color: 0x7cf07a, transparent: true, opacity: 0.72, depthWrite: false }),
 lGhostMs = { m: lGhostM, s: lGhostM, g: lGhostM, x: lGhostM },
 lGhost = new THREE.Group();
 lGhost.visible = false;
@@ -42612,6 +42619,7 @@ function lobAct(n) {
 const N = LB.near;
 if (lobOv()) return;
 if (LB.tool === 'marteau') {
+if (consAct(n)) return;
 if (LB.item === 'place') {
 if (n === 1) {
 if (vilPlace('place', LB.tx, LB.tz, LB.yaw + LB.rot)) {
@@ -42650,6 +42658,7 @@ toast('L’Atelier des bâtisseurs ne se range pas : c’est là qu’on bâtit.
 toastT = 3.5;
 return;
 }
+consNote('range', B);
 vilTake(B);
 toast(CAT[B.t].n + ' : rangé' + (B.c ? ' · +' + B.c + ' or' : '') + (B.az ? ' · +' + B.az + ' Alzium' : ''));
 }
@@ -42746,6 +42755,256 @@ e.preventDefault();
 },
 true
 );
+const CONS = { cat: '', annul: [], B: null, x0: 0, z0: 0, r0: 0, x: 0, z: 0, ry: 0 },
+consRingM = new THREE.MeshBasicMaterial({
+color: 0x7cf07a,
+transparent: true,
+opacity: 0.85,
+depthWrite: false,
+depthTest: false,
+fog: false,
+side: THREE.DoubleSide
+}),
+consRing = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.2, 64), consRingM);
+consRing.rotation.x = -Math.PI / 2;
+consRing.renderOrder = 5;
+consRing.visible = false;
+lob.add(consRing);
+function consOn() {
+const E = window.ESSAI && window.ESSAI.essai();
+return !!E && E.sorte === 'mien' && !VISIT.on;
+}
+function consListe(c) {
+return CATK.filter(k => {
+const C = CAT[k];
+if (!C || C.place) return false;
+if ((c === 'bat') !== !!C.up) return false;
+if (C.nb && save.vil.filter(B => B.t === k).length >= C.nb()) return false;
+return !(C.u && save.vil.some(B => B.t === k && !B.o));
+});
+}
+function consRayon() {
+if (CONS.B) return rOf(CONS.B);
+const C = CAT[LB.item];
+return C.up ? radAt(LB.item, LB.item === 'elem' ? Math.max(1, bLv('hall')) : 1) : C.r;
+}
+function consMenu() {
+const L = [];
+if (CONS.B) L.push({ id: 'c:lacher', nom: 'Lâcher ' + CAT[CONS.B.t].n });
+else if (LB.item && LB.item !== 'place') {
+L.push({ id: 'c:<', nom: '‹' });
+L.push({ id: 'c:item', nom: CAT[LB.item].n, actif: true });
+L.push({ id: 'c:>', nom: '›' });
+L.push({ id: 'c:fermer', nom: 'Fermer' });
+} else {
+L.push({ id: 'c:bat', nom: 'Bâtiments' });
+L.push({ id: 'c:dec', nom: 'Décors' });
+}
+if (CONS.annul.length) L.push({ id: 'c:annul', nom: 'Annuler' });
+return L;
+}
+function consChoix(k) {
+if (typeof k !== 'string' || !k.startsWith('c:')) return false;
+const a = k.slice(2);
+if (a === 'bat' || a === 'dec') {
+const L = consListe(a);
+if (!L.length) {
+toast(a === 'bat' ? 'Tous les bâtiments sont déjà posés' : 'Aucun décor à poser');
+return true;
+}
+CONS.cat = a;
+LB.item = L[0];
+LB.rot = 0;
+} else if (a === '<' || a === '>') {
+const L = consListe(CONS.cat);
+if (L.length) {
+const i = L.indexOf(LB.item);
+LB.item = L[(i + (a === '>' ? 1 : L.length - 1) + (i < 0 ? 1 : 0)) % L.length];
+}
+} else if (a === 'fermer') LB.item = '';
+else if (a === 'lacher') consLacher();
+else if (a === 'annul') consAnnuler();
+return true;
+}
+function consPrendre(B) {
+if (B.o) {
+toast('Cette maison est celle de ' + (B.on || 'un membre') + ' : lui seul la déplace');
+return;
+}
+CONS.B = B;
+CONS.x0 = B.x;
+CONS.z0 = B.z;
+CONS.r0 = B.r;
+LB.item = B.t;
+LB.rot = 0;
+SND.play('tick');
+lobBar();
+}
+function consLacher() {
+const B = CONS.B;
+if (!B) return;
+CONS.B = null;
+LB.item = '';
+const g = vilV.get(B.id);
+if (g) {
+g.position.set(B.x, B.y, B.z);
+g.rotation.y = B.r;
+}
+consRing.visible = false;
+}
+function consNote(t, B) {
+if (!consOn()) return;
+CONS.annul.push({ t, B, x: B.x, z: B.z, r: B.r, copie: t === 'range' ? JSON.parse(JSON.stringify(B)) : null });
+if (CONS.annul.length > 30) CONS.annul.shift();
+}
+function consAnnuler() {
+const A = CONS.annul.pop();
+if (!A) return;
+if (A.t === 'pose') {
+if (save.vil.includes(A.B)) vilTake(A.B);
+toast(CAT[A.B.t].n + ' : retiré');
+} else if (A.t === 'move') {
+if (!save.vil.includes(A.B)) return;
+Object.assign(A.B, { x: A.x, z: A.z, r: A.r });
+A.B.y = baseY(A.B);
+vilRe(A.B);
+persist();
+lobSync();
+toast(CAT[A.B.t].n + ' : remis à sa place');
+} else if (A.t === 'range') {
+const B = A.copie;
+delete B.id;
+save.vil.push(B);
+vilAdd(B).userData.pop = 0;
+terrLocks();
+vilGround();
+persist();
+lobSync();
+SND.play('place');
+toast(CAT[B.t].n + ' : reposé');
+}
+}
+function consTick(free) {
+const tient = free && LB.tool === 'marteau' && LB.item && LB.item !== 'place' && CAT[LB.item] && consOn();
+if (!tient) {
+consRing.visible = false;
+if (CONS.B && LB.tool !== 'marteau') consLacher();
+return false;
+}
+const R = consRayon(),
+dx = -Math.sin(LB.yaw),
+dz = -Math.cos(LB.yaw),
+vise = Math.hypot(LB.tx - LB.x, LB.tz - LB.z),
+d = R < 4 ? Math.max(R + 3, Math.min(vise, 6 + R)) : Math.max(vise, R + 3);
+CONS.x = LB.x + dx * d;
+CONS.z = LB.z + dz * d;
+CONS.ry = LB.yaw + LB.rot;
+LB.why = vilWhy(LB.item, CONS.x, CONS.z, !!CONS.B, CONS.B || undefined);
+const y = hAt(CONS.x, CONS.z);
+if (CONS.B) {
+lGhost.visible = false;
+const g = vilV.get(CONS.B.id);
+if (g) {
+g.position.set(CONS.x, y, CONS.z);
+g.rotation.y = CONS.ry;
+}
+} else {
+lGhostSet(LB.item);
+lGhost.visible = true;
+lGhost.position.set(CONS.x, y, CONS.z);
+lGhost.rotation.y = CONS.ry;
+lGhostM.color.setHex(LB.why ? 0xff6b5a : 0x7cf07a);
+}
+consRing.visible = true;
+const rr = Math.max(1.2, R + 0.3);
+if (CONS.rr !== rr) {
+CONS.rr = rr;
+consRing.geometry.dispose();
+consRing.geometry = new THREE.RingGeometry(rr - 0.35, rr, 64);
+}
+consRing.position.set(CONS.x, y + 0.25, CONS.z);
+consRingM.color.setHex(LB.why ? 0xff6b5a : 0x7cf07a);
+return true;
+}
+function consAct(n) {
+if (!consOn() || LB.tool !== 'marteau' || LB.item === 'place') return false;
+if (!LB.item) {
+if (n === 1 && LB.takeB) {
+consPrendre(LB.takeB);
+return true;
+}
+if (n === 1 && !LB.takeP) {
+consChoix('c:dec');
+lobBar();
+LB.sig = '';
+return true;
+}
+return false;
+}
+if (n === 2) {
+LB.rot += Math.PI / 8;
+return true;
+}
+if (n !== 1) return true;
+if (LB.why) {
+toast(LB.why);
+return true;
+}
+if (CONS.B) {
+const B = CONS.B;
+consNote('move', { x: CONS.x0, z: CONS.z0, r: CONS.r0 });
+CONS.annul[CONS.annul.length - 1].B = B;
+CONS.B = null;
+B.x = Math.round(CONS.x * 100) / 100;
+B.z = Math.round(CONS.z * 100) / 100;
+B.r = Math.round(CONS.ry * 100) / 100;
+B.y = baseY(B);
+vilRe(B);
+TERQ = 0.15;
+persist();
+lobSync();
+SND.play('place');
+LB.item = '';
+toast(CAT[B.t].n + ' : déplacé');
+} else {
+const k = LB.item,
+B = vilPlace(k, CONS.x, CONS.z, CONS.ry);
+if (!B) return true;
+consNote('pose', B);
+toast(CAT[k].n + ' : posé');
+if (CAT[k].up) {
+LB.item = '';
+const L = consListe('bat');
+if (!L.length) CONS.cat = '';
+}
+}
+lobBar();
+LB.sig = '';
+return true;
+}
+function consEtiquette() {
+if (!consOn() || LB.tool !== 'marteau') return null;
+if (LB.item && LB.item !== 'place' && CAT[LB.item]) {
+const nom = CAT[LB.item].n;
+return {
+t1: LB.why || (CONS.B ? 'Poser ' + nom + ' ici' : 'Poser ' + nom + ' · gratuit'),
+t2: 'Tourner',
+w: 'Poser',
+poor: !!LB.why
+};
+}
+if (LB.item === 'place') return null;
+return {
+t1: LB.takeB
+? 'Prendre ' + CAT[LB.takeB.t].n
+: LB.takeP
+? 'Déplacer la place des portails'
+: 'Bâtir un décor, ou vise un bâtiment pour le prendre',
+w: LB.takeB ? 'Prendre' : LB.takeP ? 'Déplacer' : 'Bâtir',
+poor: false,
+t3: null
+};
+}
 function lobBandeau() {
 const cur = tHero,
 L = save.evo || 1,
@@ -45872,7 +46131,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V19.16', secret: devSecret }
+version: { texte: 'V19.17', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -50385,7 +50644,7 @@ lobAim();
 LB.why = '';
 }
 const gOn = free && LB.tool === 'marteau' && LB.item === 'place';
-lGhost.visible = gOn;
+if (!consTick(free)) lGhost.visible = gOn;
 if (gOn) {
 lGhostSet(LB.item);
 lGhost.position.set(LB.tx, hAt(LB.tx, LB.tz), LB.tz);
@@ -50497,6 +50756,16 @@ CAT[LB.takeB.t].n +
 (LB.takeB.c ? ' · +' + LB.takeB.c + ' or' : '') +
 (LB.takeB.az ? ' · +' + LB.takeB.az + ' Alzium' : '');
 w = 'Déplacer';
+}
+const ce = consEtiquette();
+if (ce) {
+t1 = ce.t1;
+w = ce.w;
+poor = ce.poor;
+if (ce.t2) {
+t2 = ce.t2;
+t3 = '';
+}
 }
 } else if (LB.tool === 'pelle') {
 t1 = LMODES[LB.mode];
