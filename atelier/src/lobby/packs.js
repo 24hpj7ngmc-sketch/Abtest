@@ -1313,8 +1313,74 @@ async function pksKitConstruire(L) {
   return { meshes, etals, bb, porte, murs, tri, haut: Math.max(top + 5, tour ? tour + 6 : 0) };
 }
 // le Marchand d'aujourd'hui caché, la maison du kit à sa place (dans son groupe : elle suit sa place et son sens). Appelé par vilView (lobby/village.js) et à l'allumage
+// ---- (V19.9, essai) la matière des bâtiments du jeu : pierres taillées sur le marbre clair, tuiles sur les toits d'ardoise bleue. Rien n'est dessiné dans les modèles :
+// c'est la matière « mate » (canal 'm' du kit K) qui le calcule à l'écran, d'après la place et la couleur de chaque point (three.js r128 seulement ; le petit three des tests l'ignore).
+// S'efface au loin (pas de fourmillement). Essai : le Marchand seul, sur l'île d'essai.
+function pksMatiereMat(M0) {
+  PKS.mat = PKS.mat || new Map();
+  let M = PKS.mat.get(M0);
+  if (M) return M;
+  M = M0.clone();
+  M.name = 'pks_matiere';
+  M.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vPkP;\nvarying vec3 vPkN;\nvarying float vPkD;')
+      .replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\nvPkP = position;\nvPkN = normal;\nvPkD = length(mvPosition.xyz);'
+      );
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vPkP;
+varying vec3 vPkN;
+varying float vPkD;
+float pkH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float pkB(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(pkH(i), pkH(i + vec2(1.0, 0.0)), f.x), mix(pkH(i + vec2(0.0, 1.0)), pkH(i + vec2(1.0, 1.0)), f.x), f.y); }`
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+{
+  vec3 c = diffuseColor.rgb, an = abs(normalize(vPkN));
+  float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = (mx - mn) / max(mx, 0.001);
+  float loin = 1.0 - smoothstep(70.0, 170.0, vPkD), pres = 1.0 - smoothstep(30.0, 90.0, vPkD);
+  float clair = smoothstep(0.5, 0.62, mn) * (1.0 - smoothstep(0.16, 0.26, sat));
+  float ard = step(c.r * 1.2, c.b) * step(c.r, c.g) * step(mx, 0.8);
+  float h = an.x > an.z ? vPkP.z : vPkP.x;
+  // les pierres taillées : assises de 1 m, blocs de 2,1 m en quinconce ; au sol : des dalles
+  vec2 uv = an.y > 0.6 ? vPkP.xz : vec2(h, vPkP.y), t = an.y > 0.6 ? vec2(1.4, 1.4) : vec2(2.1, 1.0);
+  vec2 q = uv / t; q.x += 0.5 * mod(floor(q.y), 2.0);
+  vec2 f = fract(q), e = min(f, 1.0 - f) * t;
+  float joint = (1.0 - smoothstep(0.015, 0.06, min(e.x, e.y))) * pres;
+  float veine = pkB(uv * 0.9) * 0.6 + pkB(uv * 2.7 + 7.0) * 0.4;
+  float k = 1.0 + (pkH(floor(q)) - 0.5) * 0.08 + (veine - 0.5) * 0.16 - joint * 0.13;
+  c = mix(c, c * k * vec3(1.0, 0.985, 0.96), clair * loin);
+  // les tuiles : des lignes qui suivent la hauteur, décalées d'une ligne à l'autre, chaque tuile sa nuance
+  vec2 r = vec2(h / 0.7, vPkP.y / 0.5); r.x += 0.5 * mod(floor(r.y), 2.0);
+  vec2 g = fract(r);
+  float fente = (1.0 - smoothstep(0.03, 0.09, min(g.x, 1.0 - g.x))) * pres;
+  float tk = (0.8 + 0.3 * g.y) * (1.0 + (pkH(floor(r)) - 0.5) * 0.22) - fente * 0.18;
+  c = mix(c, c * tk, ard * loin * (1.0 - step(0.97, an.y)));
+  diffuseColor.rgb = c;
+}`
+      );
+  };
+  PKS.mat.set(M0, M);
+  return M;
+}
+function pksMatiere(g) {
+  if (!g || g.userData.pkMat || window.__pkLisse) return; // __pkLisse : la photo « avant » des tests
+  g.userData.pkMat = 1;
+  g.traverse(o => {
+    if (o.isMesh && o.userData.ch === 'm' && o.material && !o.material.map) o.material = pksMatiereMat(o.material);
+  });
+}
 function packsMarchand(B, g) {
   if (!PKS || !PKS.on || !g || B.t !== 'marchand') return;
+  if (!window.__pkKit) return pksMatiere(g); // (V19.9) le kit médiéval est abandonné : le Marchand du jeu, avec sa matière (le kit reste lisible par les tests : __pkKit)
   const L = lvOf(B);
   if (!PKS.kit[L]) {
     PKS.kit[L] = pksKitConstruire(L);

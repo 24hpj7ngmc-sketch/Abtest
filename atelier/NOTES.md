@@ -1,6 +1,8 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V19.8 (fichier `VERSION`).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V19.9 (fichier `VERSION`).
+
+V19.9 (07/12, son choix « style du jeu, texturé » ; le sol de la place : plus tard) : **essai de matière sur le Marchand**, île d'essai seulement. Le kit médiéval n'est plus posé (il reste lisible avec `window.__pkKit`, que `runpacks.js` met) : le Marchand céleste du jeu revient, avec `pksMatiere(g)` : la matière mate (canal 'm') clonée et son `onBeforeCompile` (`pksMatiereMat`) dessinent à l'écran des pierres taillées (assises de 1 m) sur les couleurs claires peu saturées et des tuiles sur l'ardoise bleue, d'après la place et la normale du modèle ; s'efface de 70 à 170 m. three.js r128 seulement (le petit three des tests l'ignore). `tests/mesureforet.js` : `VUES_PLUS`, `NU=1`, `KIT=1`, `LISSE=1`. Pas vu sur un vrai téléphone. Suite si validé : `pksMatiere` sur tous les bâtiments.
 
 V19.8 (07/12, « Ton code arrive dès que le réseau répond » qui reste dans « Sur quelle île tu vas ? ») : le bouton « Devenir un crew céleste » sans code redemande le code tout de suite (`crewHomeCreer`) et affiche la vraie raison (`crewPourquoi`) au lieu du message d'attente ; s'il arrive, la fenêtre s'ouvre. Panne non reproduite ici (runessai, runcrewpanne verts).
 

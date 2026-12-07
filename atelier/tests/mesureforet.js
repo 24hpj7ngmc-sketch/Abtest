@@ -71,7 +71,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     });
     await p.route(/^https?:\/\/(?!jv\.test)/, r => r.abort());
     await p.addInitScript(
-      ([nm, init]) => {
+      ([nm, init, kit]) => {
         if (!localStorage.getItem('ile5-nom')) {
           localStorage.setItem('ile5-nom', nm);
           for (const [k, v] of Object.entries(init))
@@ -84,8 +84,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         window.__nobebes = true;
         window.__nodragon = true;
         window.__packsURL = '/packs/';
+        window.__pkKit = kit === 1;
+        window.__pkLisse = kit === 2;
       },
-      [nm, init]
+      [nm, init, process.env.KIT ? 1 : process.env.LISSE ? 2 : 0]
     );
     await p.goto('http://jv.test/jeu.html');
     await p.waitForFunction(() => typeof __g === 'function' && __g().save, null, { timeout: 120000 });
@@ -105,7 +107,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     'ile5-apres': { max: 1 }
   });
   const A = E.p;
-  await A.waitForFunction(() => __g().PKS.on && __g().PKS.foret && __g().PKS.info.marchand, null, { timeout: 120000 });
+  await A.waitForFunction(() => __g().PKS.on && __g().PKS.foret && (!window.__pkKit || __g().PKS.info.marchand), null, {
+    timeout: 120000
+  });
   console.log(JSON.stringify(await A.evaluate(() => [__g().PKS.err, __g().PKS.info])));
   // les triangles dans la forêt, vue la plus chargée (debout dans la forêt, vers le cœur ; du village vers la forêt)
   const vues = [
@@ -127,6 +131,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ['loin-nord', [60, -300, 0, -420]],
     ['bord', [-250, -250, -100, -100]]
   ];
+  if (process.env.VUES_PLUS) vues.push(...JSON.parse(process.env.VUES_PLUS)); // des vues en plus : [["nom",[x,z,versX,versZ]],…]
+  if (process.env.NU)
+    await A.addStyleTag({ content: 'body *{visibility:hidden!important} canvas{visibility:visible!important}' }); // NU=1 : la capture sans l'interface
   if (process.env.VUES) vues.splice(0, vues.length, ...vues.filter(v => process.env.VUES.split(',').includes(v[0])));
   const TR = {};
   for (const [n, v] of vues) {

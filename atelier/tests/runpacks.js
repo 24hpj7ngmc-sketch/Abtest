@@ -86,6 +86,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         window.__nobebes = true;
         window.__nodragon = true;
         window.__packsURL = '/packs/';
+        window.__pkKit = true; // (V19.9) le Marchand en kit n'est plus posé d'office : ce test le garde
       },
       [nm, init]
     );
