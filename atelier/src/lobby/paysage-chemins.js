@@ -160,7 +160,7 @@ function payRivers() {
         break;
       }
       if (
-        pts.length > 230 ||
+        pts.length > (ILG ? 340 : 230) ||
         s - s0 > mx ||
         (s - s0 > 8 && r < coeurR(save.evo || 1) && Math.hypot(V[0], V[1]) > coeurR(save.evo || 1))
       )

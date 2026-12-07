@@ -71,15 +71,15 @@ const rle = s => {
   };
 // l'île en peu d'octets : évolution, village (type, place, sens, niveau, élément), relief sculpté (rien s'il est intact)
 function islPack() {
-  const t = typeof save.terr === 'string' && save.terr.length === NV && !/^M+$/.test(save.terr) ? rle(save.terr) : '';
-  return {
+  const t = typeof save.terr === 'string' && terrMigre(save.terr) && !/^M+$/.test(save.terr) ? rle(save.terr) : '';
+  return Object.assign(ileGrandeMien() ? { g: 1 } : {}, {
     e: Math.max(1, Math.min(6, save.evo || 1)),
     v: save.vil
       .filter(B => !B.o)
       .map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''].concat(chanEnCours(B) ? [B.ch.f, B.ch.l, B.ch.d] : [])) // (ressources) le chantier : champs 6 à 8, seulement s'il y en a un
       .concat(placePack()),
     t
-  };
+  });
 }
 // l'identifiant de l'île où je suis : celle de mon hôte, celle du crew (visite, ou chez moi quand le crew est en salon), ou la mienne
 const lobIsle = () => (VISIT.on ? VISIT.peer : crewSalonOn() ? 'crew:' + CREW.code : LN.me);
@@ -87,7 +87,8 @@ const lobIsle = () => (VISIT.on ? VISIT.peer : crewSalonOn() ? 'crew:' + CREW.co
 // la place des portails dans l'île en paquet : une entrée ['place', x, z, r, 1, ''] (une version d'avant l'ignore), absente tant que la place est à sa place d'origine
 const placePack = () => (placeOrigine(PLACE) ? [] : [['place', PLACE.x, PLACE.z, PLACE.r, 1, '']]);
 // place : la place de l'île affichée (rien : la place d'origine) ; chez soi, c'est save.place
-function islApply(vil, terr, evo, place, inv) {
+function islApply(vil, terr, evo, place, inv, grand) {
+  ILG = VISIT.on ? !!grand : ileGrandeMien(); // (grande île) la taille de l'île affichée
   PLACE = placeLue(place) || Object.assign({}, PLACE0);
   if (!VISIT.on) save.place = PLACE;
   if (VISIT.on)
@@ -113,7 +114,7 @@ function islApply(vil, terr, evo, place, inv) {
   VILOK = false;
   for (const B of save.vil) vilAdd(B);
   VILOK = true;
-  terrSetR(ILR[evo - 1]);
+  terrSetR(ilR(evo));
   terraPlan();
   terrDraw();
   terrLocks();
@@ -150,7 +151,7 @@ function islParse(isl, prix) {
       typeof q[0] !== 'string' ||
       !Object.prototype.hasOwnProperty.call(CAT, q[0]) ||
       ![q[1], q[2], q[3]].every(Number.isFinite) ||
-      Math.hypot(q[1], q[2]) > ILR[5]
+      Math.hypot(q[1], q[2]) > ILR[5] * 1.5
     )
       continue;
     const C = CAT[q[0]],
@@ -185,7 +186,8 @@ function islParse(isl, prix) {
     place,
     inv,
     terr: typeof isl.t === 'string' && isl.t ? unrle(isl.t) : '',
-    evo: Math.max(1, Math.min(6, Math.round(+isl.e) || 1))
+    evo: Math.max(1, Math.min(6, Math.round(+isl.e) || 1)),
+    grand: isl.g ? 1 : 0
   };
 }
 function islVisit(peer, isl, who) {
@@ -220,7 +222,8 @@ function islVisit(peer, isl, who) {
       typeof isl.t === 'string' && isl.t ? unrle(isl.t) : '',
       Math.max(1, Math.min(6, Math.round(+isl.e) || 1)),
       P.place,
-      P.inv
+      P.inv,
+      P.grand
     );
   } catch (e) {
     console.error(e);

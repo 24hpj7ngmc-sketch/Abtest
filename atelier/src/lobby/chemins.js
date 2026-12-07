@@ -299,7 +299,8 @@ function placeBouger(x, z, ry) {
   return true;
 }
 MHc = MTH[Math.max(1, Math.min(6, save.evo || 1))];
-terrSetR(ILR[Math.max(1, Math.min(6, save.evo || 1)) - 1]);
+ILG = ileGrandeMien(); // (grande île)
+terrSetR(ilR(save.evo));
 // poussières d'étoiles qui montent, et étoiles filantes
 const lmotes = (() => {
   const n = 110,

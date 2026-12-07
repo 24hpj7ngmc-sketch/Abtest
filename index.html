@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V19.5</title>
+<title>Abtest. V19.6</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -35840,7 +35840,7 @@ try {
 const hall = B.t === 'hall',
 e0 = planE(save.evo || 1),
 e1 = hall ? planE(l + 1) : e0;
-if (hall) RI = Math.max(RI, ILR2[e1 - 1]);
+if (hall) RI = Math.max(RI, ilR(e1));
 const m = hall ? PASSAGE : 0.3,
 n0 = vilTouche(e1, m);
 B.l = l + 1;
@@ -36230,7 +36230,7 @@ T.sh +
 EL[T.el].hero
 );
 }
-const VN = 160,
+const VN = 240,
 VC = 4,
 VH = (VN * VC) / 2,
 VW = VN + 1,
@@ -36240,7 +36240,7 @@ TMAX = 10,
 TMAXP = 30,
 TMAXL = 32,
 PADR = 11.5,
-VNOLD = 120,
+VNS = 160,
 ILR = ILR2;
 const MH = new Float32Array(NV),
 HTT = new Float32Array(NV),
@@ -36264,9 +36264,9 @@ const LOBS = [];
 function terrMigre(t) {
 if (typeof t !== 'string') return '';
 if (t.length === NV) return t;
-const O = VNOLD + 1;
-if (t.length !== O * O) return '';
-const d = (VN - VNOLD) / 2,
+const O = Math.round(Math.sqrt(t.length));
+if (O * O !== t.length || O > VW || O < 3 || (VW - O) % 2) return '';
+const d = (VW - O) / 2,
 rows = [];
 for (let j = 0; j < VW; j++)
 rows.push(
@@ -36276,18 +36276,32 @@ j >= d && j < d + O
 );
 return rows.join('');
 }
-if (typeof save.terr === 'string') {
-save.terr = terrMigre(save.terr) || save.terr;
-const t = save.terr,
-rd = c => Math.max(TMIN, Math.min(TMAXL, (c - 77) / 4));
-if (t.length === NV) for (let i = 0; i < NV; i++) TH[i] = rd(t.charCodeAt(i));
-}
 const tMax = () => (PKS && PKS.on ? TMAXP : TMAX);
 function terrSave() {
 if (VISIT.on) return;
+save.terr = terrTexte();
+}
+function terrTexte(grand) {
+const O = (grand === undefined ? RI > VNS * 2 : grand) ? VW : VNS + 1,
+d = (VW - O) / 2;
 let t = '';
-for (let i = 0; i < NV; i++) t += String.fromCharCode(77 + Math.round(TH[i] * 4));
-save.terr = t;
+for (let j = d; j < d + O; j++)
+for (let i = d; i < d + O; i++) t += String.fromCharCode(77 + Math.round(TH[i + j * VW] * 4));
+return t;
+}
+let ILG = false;
+const ileGrandeMien = () => {
+const E = window.ESSAI && window.ESSAI.essai();
+return !!(E && E.sorte === 'mien' && E.depart === 'max');
+},
+ilR = e => ILR2[Math.max(1, Math.min(6, e || 1)) - 1] * (ILG ? 1.5 : 1);
+if (typeof save.terr === 'string') {
+const t = terrMigre(save.terr),
+rd = c => Math.max(TMIN, Math.min(TMAXL, (c - 77) / 4));
+if (t.length === NV) {
+for (let i = 0; i < NV; i++) TH[i] = rd(t.charCodeAt(i));
+save.terr = terrTexte(ileGrandeMien());
+}
 }
 function hAt(x, z) {
 const fx = Math.max(0, Math.min(VN - 1e-4, (x + VH) / VC)),
@@ -36413,7 +36427,7 @@ placeLue = p => {
 const q = p &&
 typeof p === 'object' &&
 [p.x, p.z, p.r].every(Number.isFinite) &&
-Math.hypot(p.x, p.z) <= ILR[5] && {
+Math.hypot(p.x, p.z) <= ilR(6) && {
 x: Math.round(p.x * 100) / 100,
 z: Math.round(p.z * 100) / 100,
 r: Math.round((p.r % 6.2832) * 100) / 100
@@ -36624,7 +36638,7 @@ for (const dx of [0, 8, -8, 16, -16, 24, -24, 32, -32])
 for (let d = 0; d <= 40; d += 4) {
 const x = PLACE0.x + dx,
 z = PLACE0.z - d;
-if (citTient(x, z, 0, 1, R) && !(Math.hypot(x, z) > ILR[5] - 8)) return { x, z, r: 0 };
+if (citTient(x, z, 0, 1, R) && !(Math.hypot(x, z) > ilR(6) - 8)) return { x, z, r: 0 };
 }
 return null;
 }
@@ -36638,7 +36652,7 @@ if (TFIX[i]) TH[i] = 0;
 }
 function citInit() {
 const evo = Math.max(1, Math.min(6, save.evo || 1)),
-R = ILR[evo - 1],
+R = ilR(evo),
 avant = PLACE.x + ':' + PLACE.z + ':' + CITE;
 let e = citEchelle(PLACE.x, PLACE.z, PLACE.r, evo, R);
 if (e < 1) {
@@ -36678,7 +36692,7 @@ toastT = 5;
 }
 }
 function citNiveau(evo) {
-CITE = Math.max(1, citEchelle(PLACE.x, PLACE.z, PLACE.r, evo, ILR[evo - 1]));
+CITE = Math.max(1, citEchelle(PLACE.x, PLACE.z, PLACE.r, evo, ilR(evo)));
 }
 let CITV = null;
 function citVue() {
@@ -37160,7 +37174,8 @@ SND.play('place');
 return true;
 }
 MHc = MTH[Math.max(1, Math.min(6, save.evo || 1))];
-terrSetR(ILR[Math.max(1, Math.min(6, save.evo || 1)) - 1]);
+ILG = ileGrandeMien();
+terrSetR(ilR(save.evo));
 const lmotes = (() => {
 const n = 110,
 im = new THREE.InstancedMesh(
@@ -39133,11 +39148,11 @@ return MTH[Math.max(1, Math.min(6, save.evo || 1))];
 function ilCheck() {
 if (VISIT.on) return;
 const L = Math.max(1, Math.min(6, Math.max(save.evo || 0, bLv('hall'))));
-if (L === save.evo && RI === ILR[L - 1] && MHc === mountH()) return;
+if (L === save.evo && RI === ilR(L) && MHc === mountH()) return;
 const e0 = save.evo;
 save.evo = L;
 MHc = mountH();
-terrSetR(ILR[L - 1]);
+terrSetR(ilR(L));
 if (e0 && L > e0 && save.vil.length) vilMsgInv(vilEcarte(e0, L).n);
 citGrandit();
 terrLocks();
@@ -45856,7 +45871,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V19.5', secret: devSecret }
+version: { texte: 'V19.6', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -50881,19 +50896,20 @@ for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
 return h;
 };
 function islPack() {
-const t = typeof save.terr === 'string' && save.terr.length === NV && !/^M+$/.test(save.terr) ? rle(save.terr) : '';
-return {
+const t = typeof save.terr === 'string' && terrMigre(save.terr) && !/^M+$/.test(save.terr) ? rle(save.terr) : '';
+return Object.assign(ileGrandeMien() ? { g: 1 } : {}, {
 e: Math.max(1, Math.min(6, save.evo || 1)),
 v: save.vil
 .filter(B => !B.o)
 .map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''].concat(chanEnCours(B) ? [B.ch.f, B.ch.l, B.ch.d] : []))
 .concat(placePack()),
 t
-};
+});
 }
 const lobIsle = () => (VISIT.on ? VISIT.peer : crewSalonOn() ? 'crew:' + CREW.code : LN.me);
 const placePack = () => (placeOrigine(PLACE) ? [] : [['place', PLACE.x, PLACE.z, PLACE.r, 1, '']]);
-function islApply(vil, terr, evo, place, inv) {
+function islApply(vil, terr, evo, place, inv, grand) {
+ILG = VISIT.on ? !!grand : ileGrandeMien();
 PLACE = placeLue(place) || Object.assign({}, PLACE0);
 if (!VISIT.on) save.place = PLACE;
 if (VISIT.on)
@@ -50919,7 +50935,7 @@ MHc = mountH();
 VILOK = false;
 for (const B of save.vil) vilAdd(B);
 VILOK = true;
-terrSetR(ILR[evo - 1]);
+terrSetR(ilR(evo));
 terraPlan();
 terrDraw();
 terrLocks();
@@ -50954,7 +50970,7 @@ if (
 typeof q[0] !== 'string' ||
 !Object.prototype.hasOwnProperty.call(CAT, q[0]) ||
 ![q[1], q[2], q[3]].every(Number.isFinite) ||
-Math.hypot(q[1], q[2]) > ILR[5]
+Math.hypot(q[1], q[2]) > ILR[5] * 1.5
 )
 continue;
 const C = CAT[q[0]],
@@ -50987,7 +51003,8 @@ v,
 place,
 inv,
 terr: typeof isl.t === 'string' && isl.t ? unrle(isl.t) : '',
-evo: Math.max(1, Math.min(6, Math.round(+isl.e) || 1))
+evo: Math.max(1, Math.min(6, Math.round(+isl.e) || 1)),
+grand: isl.g ? 1 : 0
 };
 }
 function islVisit(peer, isl, who) {
@@ -51022,7 +51039,8 @@ v,
 typeof isl.t === 'string' && isl.t ? unrle(isl.t) : '',
 Math.max(1, Math.min(6, Math.round(+isl.e) || 1)),
 P.place,
-P.inv
+P.inv,
+P.grand
 );
 } catch (e) {
 console.error(e);
@@ -52293,16 +52311,15 @@ function crewMaisonNom(B) {
 return B.o ? B.on || 'un membre' : crewIci() ? crewChefNom() : '';
 }
 function crewPackNow() {
-let t = '';
-for (let i = 0; i < NV; i++) t += String.fromCharCode(77 + Math.round(TH[i] * 4));
-return {
+const t = terrTexte();
+return Object.assign(ILG ? { g: 1 } : {}, {
 e: Math.max(1, Math.min(6, save.evo || 1)),
 v: save.vil
 .filter(B => !B.o)
 .map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''].concat(chanEnCours(B) ? [B.ch.f, B.ch.l, B.ch.d] : []))
 .concat(placePack(), invPack()),
 t: /^M+$/.test(t) ? '' : rle(t)
-};
+});
 }
 const crewArr = a => (Array.isArray(a) ? a : a && typeof a === 'object' ? Object.values(a) : []),
 crewR = x => (typeof x === 'number' ? Math.round(x * 100) / 100 : x);
@@ -52548,7 +52565,7 @@ function crewEvo(L) {
 const e0 = save.evo || 1;
 save.evo = Math.max(1, Math.min(6, L));
 MHc = mountH();
-terrSetR(ILR[save.evo - 1]);
+terrSetR(ilR(save.evo));
 if (save.evo > e0) vilMsgInv(vilEcarte(e0, save.evo).n);
 terrLocks();
 vilGround();
@@ -52734,7 +52751,7 @@ return;
 CR.applying = true;
 try {
 const P = islParse(crewIleMaisons(v), true);
-islApply(P.v, P.terr, P.evo, P.place, P.inv);
+islApply(P.v, P.terr, P.evo, P.place, P.inv, P.grand);
 terrSave();
 ilCheck();
 if (Math.hypot(LB.x, LB.z) > RI - 2) lobSpawn();
@@ -56135,9 +56152,9 @@ sky: null,
 cand: []
 };
 lob.add(P.root);
-for (let i = 0; i < 1400; i++) {
+for (let i = 0; i < 3200; i++) {
 const a = hsh(i, 71) * 6.2832,
-r = 12 + Math.sqrt(hsh(i, 72)) * 290,
+r = i < 1400 ? 12 + Math.sqrt(hsh(i, 72)) * 290 : Math.sqrt(302 * 302 + hsh(i, 72) * (442 * 442 - 302 * 302)),
 q = hsh(i, 73),
 kd = q < 0.42 ? 0 : q < 0.54 ? 1 : q < 0.62 ? 2 : q < 0.65 ? 3 : 4;
 P.cand.push([
@@ -56531,7 +56548,7 @@ rim = true;
 break;
 }
 if (
-pts.length > 230 ||
+pts.length > (ILG ? 340 : 230) ||
 s - s0 > mx ||
 (s - s0 > 8 && r < coeurR(save.evo || 1) && Math.hypot(V[0], V[1]) > coeurR(save.evo || 1))
 )
@@ -57562,10 +57579,10 @@ if (t < (V[4] || 1e9) + (MASS.s0 || 3) && d < m) m = d;
 }
 return m;
 }
-function pksCollines(evo) {
+function pksCollines(evo, rayon) {
 const nh = new Float32Array(NV),
 e = Math.max(1, Math.min(6, evo || 1)),
-Re = ILR2[e - 1],
+Re = rayon || ilR(e),
 C = coeurR(e);
 for (let q = 0; q < NV; q++) {
 const x = VPX[q],
@@ -57605,7 +57622,7 @@ function packsRelief(quoi) {
 if (!pksReliefMien()) return false;
 const evo = Math.max(1, Math.min(6, save.evo || 1)),
 base = quoi === 'plat' ? null : pksCollines(evo),
-vieux = quoi === 'grandir' && save.relief ? pksCollines(save.relief) : null;
+vieux = quoi === 'grandir' && save.relief ? pksCollines(save.relief, save.reliefR || ILR2[save.relief - 1]) : null;
 for (let q = 0; q < NV; q++) {
 if (TLOCK[q] || TFIX[q]) continue;
 TH[q] =
@@ -57616,6 +57633,7 @@ quoi === 'plat'
 : Math.max(TMIN, Math.min(TMAXP, TH[q] + base[q] - (vieux ? vieux[q] : 0)));
 }
 save.relief = evo;
+save.reliefR = RI;
 terrDraw();
 terrSave();
 vilGround();
@@ -58066,7 +58084,7 @@ const centres = [
 [225, 45],
 [262, 60]
 ];
-for (const R of [205, 245, 280])
+for (const R of ILG ? [205, 245, 280, 320, 365, 410] : [205, 245, 280])
 for (let a = 0; a < 360; a += 13) {
 const t = ((a + R) * Math.PI) / 180;
 centres.push([Math.sin(t) * R, Math.cos(t) * R]);
@@ -58102,9 +58120,9 @@ z = cz + Math.sin(a) * d;
 if (pksLibre(x, z, 2)) add('Rock_' + (1 + Math.floor(rnd() * 5)), x, z, 0.7 + rnd() * 0.8);
 }
 }
-for (let i = 0; i < 700 && nArbres < 2000; i++) {
+for (let i = 0; i < (ILG ? 1500 : 700) && nArbres < 2000; i++) {
 const a = rnd() * 6.28,
-r = 135 + rnd() * 160,
+r = 135 + rnd() * (ILG ? 300 : 160),
 x = Math.sin(a) * r,
 z = Math.cos(a) * r;
 if (!packsDans(x, z) || !pksLibre(x, z, 3)) continue;
@@ -58815,6 +58833,8 @@ try {
 pksChemin();
 PKS.on = true;
 if (pksReliefMien() && !save.relief) packsRelief('pose');
+else if (pksReliefMien() && Math.abs((save.reliefR || ILR2[save.relief - 1]) - ilR(save.relief)) > 1)
+packsRelief('base');
 else if (pksReliefMien() && save.relief < (save.evo || 1)) packsRelief('grandir');
 else terrDraw();
 PKS.sol0 = terrM.material.map;

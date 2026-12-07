@@ -207,16 +207,15 @@ function crewMaisonNom(B) {
 }
 // ---------- l'île, en peu d'octets (comme islPack, mais le relief vient de TH : la sauvegarde du joueur n'est pas celle de l'île de crew) ----------
 function crewPackNow() {
-  let t = '';
-  for (let i = 0; i < NV; i++) t += String.fromCharCode(77 + Math.round(TH[i] * 4));
-  return {
+  const t = terrTexte();
+  return Object.assign(ILG ? { g: 1 } : {}, {
     e: Math.max(1, Math.min(6, save.evo || 1)),
     v: save.vil
       .filter(B => !B.o)
       .map(B => [B.t, B.x, B.z, B.r, lvOf(B), B.el || ''].concat(chanEnCours(B) ? [B.ch.f, B.ch.l, B.ch.d] : [])) // (ressources) le chantier : champs 6 à 8, seulement s'il y en a un
       .concat(placePack(), invPack()), // (géants) l'inventaire de l'île voyage avec elle : une entrée ['inv', …] qu'une version d'avant ignore
     t: /^M+$/.test(t) ? '' : rle(t)
-  };
+  });
 }
 const crewArr = a => (Array.isArray(a) ? a : a && typeof a === 'object' ? Object.values(a) : []),
   crewR = x => (typeof x === 'number' ? Math.round(x * 100) / 100 : x);
@@ -484,7 +483,7 @@ function crewEvo(L) {
   const e0 = save.evo || 1;
   save.evo = Math.max(1, Math.min(6, L));
   MHc = mountH();
-  terrSetR(ILR[save.evo - 1]);
+  terrSetR(ilR(save.evo));
   if (save.evo > e0) vilMsgInv(vilEcarte(e0, save.evo).n); // (géants) le village s'écarte ; seuls le chef et les adjoints écrivent l'île (vilEcarte ne fait rien pour un membre)
   terrLocks();
   vilGround();
@@ -683,7 +682,7 @@ function crewHomeApply(v, rawI) {
   CR.applying = true;
   try {
     const P = islParse(crewIleMaisons(v), true);
-    islApply(P.v, P.terr, P.evo, P.place, P.inv);
+    islApply(P.v, P.terr, P.evo, P.place, P.inv, P.grand);
     terrSave();
     ilCheck();
     if (Math.hypot(LB.x, LB.z) > RI - 2) lobSpawn();

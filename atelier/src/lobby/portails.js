@@ -10,7 +10,7 @@ const PLACE0 = { x: 0, z: -44, r: 0 },
     const q = p &&
       typeof p === 'object' &&
       [p.x, p.z, p.r].every(Number.isFinite) &&
-      Math.hypot(p.x, p.z) <= ILR[5] && {
+      Math.hypot(p.x, p.z) <= ilR(6) && {
         x: Math.round(p.x * 100) / 100,
         z: Math.round(p.z * 100) / 100,
         r: Math.round((p.r % 6.2832) * 100) / 100

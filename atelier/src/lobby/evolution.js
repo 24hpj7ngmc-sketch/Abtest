@@ -28,11 +28,11 @@ function mountH() {
 function ilCheck() {
   if (VISIT.on) return;
   const L = Math.max(1, Math.min(6, Math.max(save.evo || 0, bLv('hall'))));
-  if (L === save.evo && RI === ILR[L - 1] && MHc === mountH()) return;
+  if (L === save.evo && RI === ilR(L) && MHc === mountH()) return;
   const e0 = save.evo;
   save.evo = L;
   MHc = mountH();
-  terrSetR(ILR[L - 1]);
+  terrSetR(ilR(L));
   if (e0 && L > e0 && save.vil.length) vilMsgInv(vilEcarte(e0, L).n); // (géants) le village s'écarte autour du Hall ; avant que la Citadelle grandisse
   citGrandit(); // (citadelle) la Citadelle des portails grandit si elle a la place
   terrLocks();

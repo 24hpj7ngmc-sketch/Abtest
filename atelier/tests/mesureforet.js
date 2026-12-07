@@ -122,7 +122,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     ['nord', [-60, -150, 0, -260]],
     ['collines', [-150, -60, -230, -120]],
     ['vallee', [150, 215, 215, 245]],
-    ['est', [215, -70, 250, 40]]
+    ['est', [215, -70, 250, 40]],
+    ['loin-ouest', [-330, 40, -420, -20]],
+    ['loin-nord', [60, -300, 0, -420]],
+    ['bord', [-250, -250, -100, -100]]
   ];
   if (process.env.VUES) vues.splice(0, vues.length, ...vues.filter(v => process.env.VUES.split(',').includes(v[0])));
   const TR = {};

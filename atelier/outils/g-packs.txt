@@ -31,3 +31,8 @@ VPZ
 ILR2
 coeurR
 tMax
+ilR
+terrTexte
+terrMigre
+ILG:ILG
+RI:RI

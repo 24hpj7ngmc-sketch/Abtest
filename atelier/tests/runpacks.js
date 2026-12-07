@@ -205,8 +205,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       for (let i = 0; i < g.NV; i++) {
         const r = Math.hypot(g.VPX[i], g.VPZ[i]);
         if (H[i] > max) max = H[i];
-        if (r > g.ILR2[e - 1] && H[i] > 0) dehors++;
-        if (P && r > g.coeurR(e) + 6 && r < g.ILR2[e - 2] - 32 && Math.abs(H[i] - P[i]) > 0.01) change++;
+        if (r > g.ilR(e) && H[i] > 0) dehors++;
+        if (P && r > g.coeurR(e) + 6 && r < g.ilR(e - 1) - 32 && Math.abs(H[i] - P[i]) > 0.01) change++;
       }
       return [e, +max.toFixed(1), dehors, change];
     });

@@ -22,7 +22,7 @@ function citRecule(R) {
     for (let d = 0; d <= 40; d += 4) {
       const x = PLACE0.x + dx,
         z = PLACE0.z - d;
-      if (citTient(x, z, 0, 1, R) && !(Math.hypot(x, z) > ILR[5] - 8)) return { x, z, r: 0 };
+      if (citTient(x, z, 0, 1, R) && !(Math.hypot(x, z) > ilR(6) - 8)) return { x, z, r: 0 };
     }
   return null;
 }
@@ -38,7 +38,7 @@ function citSol() {
 // au chargement (juste avant le premier terraPlan, village.js) : le niveau posé, et si même le niveau 1 ne tient pas, une porte libre
 function citInit() {
   const evo = Math.max(1, Math.min(6, save.evo || 1)),
-    R = ILR[evo - 1],
+    R = ilR(evo),
     avant = PLACE.x + ':' + PLACE.z + ':' + CITE;
   let e = citEchelle(PLACE.x, PLACE.z, PLACE.r, evo, R);
   if (e < 1) {
@@ -80,7 +80,7 @@ function citGrandit() {
 }
 // le niveau d'une île qu'on affiche (la sienne ou celle d'un autre) : rien n'est déplacé chez les autres
 function citNiveau(evo) {
-  CITE = Math.max(1, citEchelle(PLACE.x, PLACE.z, PLACE.r, evo, ILR[evo - 1]));
+  CITE = Math.max(1, citEchelle(PLACE.x, PLACE.z, PLACE.r, evo, ilR(evo)));
 }
 
 // ---- le modèle : refait quand le niveau change, posé avec la place (rien si MODELS['set.citadelle'] n'existe pas)

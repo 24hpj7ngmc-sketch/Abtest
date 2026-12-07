@@ -115,11 +115,11 @@ const vieux = bos => {
       m.mass[3] > 8 && m.mass[1] - m.mass[2] >= m.core - 6,
       m.mass
     );
-    ok('la grille grandit : 161 × 161 sommets (au moins 620 m)', m.NV === 161 * 161, m.NV);
+    ok('la grille grandit : 241 × 241 sommets (960 m : grande île)', m.NV === 241 * 241, m.NV);
     ok('le relief est réécrit au nouveau format (25 921 lettres)', m.terrLen === 161 * 161, m.terrLen);
     const r = await p.evaluate(() => {
       const g = __g(),
-        t = (x, z) => g.TH[Math.round((x + 320) / 4) + Math.round((z + 320) / 4) * 161];
+        t = (x, z) => g.TH[Math.round((x + 480) / 4) + Math.round((z + 480) / 4) * 241];
       return { a: t(40, 0), b: t(-100, -40), c: t(0, 160), d: t(60, 0), e: t(-300, 0) };
     });
     ok(
@@ -149,7 +149,7 @@ const vieux = bos => {
     );
     const r6 = await p.evaluate(() => {
       const g = __g();
-      return g.TH[Math.round((40 + 320) / 4) + Math.round((0 + 320) / 4) * 161];
+      return g.TH[Math.round((40 + 480) / 4) + Math.round((0 + 480) / 4) * 241];
     });
     ok('… et le relief sculpté n’a pas bougé', Math.abs(r6 - 5) < 0.01, r6);
     // une île de crew d'une version d'avant (relief sur l'ancienne grille) arrive recentrée
@@ -157,7 +157,7 @@ const vieux = bos => {
       v => {
         const g = __g();
         g.islApply([], v, 1, null);
-        const t = (x, z) => g.TH[Math.round((x + 320) / 4) + Math.round((z + 320) / 4) * 161];
+        const t = (x, z) => g.TH[Math.round((x + 480) / 4) + Math.round((z + 480) / 4) * 241];
         return { a: t(40, 0), tl: g.save.terr && g.save.terr.length };
       },
       vieux([[70, 60, 4]])

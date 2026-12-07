@@ -65,9 +65,10 @@ PAY = (() => {
   };
   lob.add(P.root);
   // points candidats du semis, tirés une fois pour toutes (l'île peut grandir jusqu'à 300 m) : [x, z, genre, variante, angle, taille]
-  for (let i = 0; i < 1400; i++) {
+  // (grande île) 1 800 points de plus dans l'anneau de 300 à 450 m (les 1 400 premiers ne changent pas : une île de taille normale garde son semis)
+  for (let i = 0; i < 3200; i++) {
     const a = hsh(i, 71) * 6.2832,
-      r = 12 + Math.sqrt(hsh(i, 72)) * 290,
+      r = i < 1400 ? 12 + Math.sqrt(hsh(i, 72)) * 290 : Math.sqrt(302 * 302 + hsh(i, 72) * (442 * 442 - 302 * 302)),
       q = hsh(i, 73),
       kd = q < 0.42 ? 0 : q < 0.54 ? 1 : q < 0.62 ? 2 : q < 0.65 ? 3 : 4;
     P.cand.push([

@@ -335,7 +335,7 @@ function upPlaceWhy(B) {
     const hall = B.t === 'hall',
       e0 = planE(save.evo || 1),
       e1 = hall ? planE(l + 1) : e0;
-    if (hall) RI = Math.max(RI, ILR2[e1 - 1]);
+    if (hall) RI = Math.max(RI, ilR(e1));
     const m = hall ? PASSAGE : 0.3,
       n0 = vilTouche(e1, m);
     B.l = l + 1;

@@ -173,10 +173,10 @@ function pksRivD2(x, z) {
   }
   return m;
 }
-function pksCollines(evo) {
+function pksCollines(evo, rayon) {
   const nh = new Float32Array(NV),
     e = Math.max(1, Math.min(6, evo || 1)),
-    Re = ILR2[e - 1],
+    Re = rayon || ilR(e),
     C = coeurR(e);
   for (let q = 0; q < NV; q++) {
     const x = VPX[q],
@@ -220,7 +220,7 @@ function packsRelief(quoi) {
   if (!pksReliefMien()) return false;
   const evo = Math.max(1, Math.min(6, save.evo || 1)),
     base = quoi === 'plat' ? null : pksCollines(evo),
-    vieux = quoi === 'grandir' && save.relief ? pksCollines(save.relief) : null;
+    vieux = quoi === 'grandir' && save.relief ? pksCollines(save.relief, save.reliefR || ILR2[save.relief - 1]) : null;
   for (let q = 0; q < NV; q++) {
     if (TLOCK[q] || TFIX[q]) continue;
     TH[q] =
@@ -230,7 +230,8 @@ function packsRelief(quoi) {
           ? base[q]
           : Math.max(TMIN, Math.min(TMAXP, TH[q] + base[q] - (vieux ? vieux[q] : 0))); // première pose, île qui grandit : ce qui est sculpté reste
   }
-  save.relief = evo; // l'évolution dont le relief de base a été posé (0 ou absent : jamais)
+  save.relief = evo; // l'évolution dont le relief de base a été posé (0 ou absent : jamais), et le rayon de l'île ce jour-là
+  save.reliefR = RI;
   terrDraw();
   terrSave();
   vilGround();
@@ -702,7 +703,7 @@ function pksSemer(lib) {
     [225, 45],
     [262, 60]
   ];
-  for (const R of [205, 245, 280])
+  for (const R of ILG ? [205, 245, 280, 320, 365, 410] : [205, 245, 280])
     for (let a = 0; a < 360; a += 13) {
       const t = ((a + R) * Math.PI) / 180;
       centres.push([Math.sin(t) * R, Math.cos(t) * R]);
@@ -739,9 +740,9 @@ function pksSemer(lib) {
     }
   }
   // arbres isolés dans les prés (dans la zone)
-  for (let i = 0; i < 700 && nArbres < 2000; i++) {
+  for (let i = 0; i < (ILG ? 1500 : 700) && nArbres < 2000; i++) {
     const a = rnd() * 6.28,
-      r = 135 + rnd() * 160,
+      r = 135 + rnd() * (ILG ? 300 : 160),
       x = Math.sin(a) * r,
       z = Math.cos(a) * r;
     if (!packsDans(x, z) || !pksLibre(x, z, 3)) continue;
@@ -1471,7 +1472,10 @@ async function packsAllumer() {
     pksChemin();
     PKS.on = true; // dès maintenant : payScatter laisse sa place à la nature des packs, vilView pose le Marchand en kit, la Pelle monte à 30 m
     // (relief de base) chez soi : le relief de base de l'évolution, posé une fois dans le relief du joueur (save.relief), complété quand l'île a évolué
+    // (grande île) l'île a changé de taille depuis (la montagne et les rivières ont bougé) : le relief de base est refait en entier
     if (pksReliefMien() && !save.relief) packsRelief('pose');
+    else if (pksReliefMien() && Math.abs((save.reliefR || ILR2[save.relief - 1]) - ilR(save.relief)) > 1)
+      packsRelief('base');
     else if (pksReliefMien() && save.relief < (save.evo || 1)) packsRelief('grandir');
     else terrDraw();
     // le sol : la texture d'herbe

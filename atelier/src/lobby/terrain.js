@@ -1,7 +1,10 @@
 // [lobby/terrain.js] Le terrain de l'île : grille de sommets sculptable, hauteurs, rayon selon l'évolution, la liste des mini-jeux (LGAMES), couleurs du sol, mer de nuages.
-// ---- l'île : un terrain que le joueur sculpte. Grille de sommets tous les 4 m (161 × 161, 640 m de large : géants), hauteurs de -3 à +10 m. Le rayon de l'île grandit avec son évolution (200 → 300 m, ILR2 de lobby/plan.js) ; le bord et le parvis des portails restent à 0.
+// (grande île, V19.6) La grille passe à 241 × 241 sommets (960 m de large) pour la grande île (rayon × 1,5 : 300 → 450 m, ilR ; aujourd'hui seulement l'île d'essai
+// « au maximum », ILG). Une île de taille normale garde sa sauvegarde et son paquet réseau d'avant (161 × 161 lettres, le milieu de la grille : terrTexte) ;
+// terrMigre relit les trois tailles (121, 161, 241).
+// ---- l'île : un terrain que le joueur sculpte. Grille de sommets tous les 4 m (241 × 241, 960 m de large ; 161 × 161 jusqu'à la V19.5 : géants), hauteurs de -3 à +10 m. Le rayon de l'île grandit avec son évolution (200 → 300 m, ILR2 de lobby/plan.js) ; le bord et le parvis des portails restent à 0.
 // L'ancienne grille (VN 120, 121 × 121 sommets, 480 m) tenait dans la nouvelle, 20 sommets plus loin de chaque bord : terrMigre la recentre, le même point du monde garde sa hauteur.
-const VN = 160,
+const VN = 240,
   VC = 4,
   VH = (VN * VC) / 2,
   VW = VN + 1,
@@ -11,7 +14,7 @@ const VN = 160,
   TMAXP = 30, // (relief de base) la Pelle monte jusque-là sur une île où l'essai des packs est allumé (tMax)
   TMAXL = 32, // ce qu'on accepte en relisant un relief (sauvegarde, réseau)
   PADR = 11.5,
-  VNOLD = 120,
+  VNS = 160, // la grille d'une île de taille normale, telle qu'elle est sauvegardée et envoyée (161 × 161 lettres)
   ILR = ILR2; // (géants) 200, 220, 240, 260, 280, 300 : le nom ILR reste pour le code qui le lit (et __g)
 // TH = le relief sculpté par le joueur (sauvegardé) ; MH = la montagne, qui pousse avec le niveau de l'île ; HTT = hauteur réelle du sol = TH + MH
 const MH = new Float32Array(NV),
@@ -37,9 +40,9 @@ const LOBS = []; // LOBS : obstacles fixes [x, z, rayon]
 function terrMigre(t) {
   if (typeof t !== 'string') return '';
   if (t.length === NV) return t;
-  const O = VNOLD + 1;
-  if (t.length !== O * O) return '';
-  const d = (VN - VNOLD) / 2,
+  const O = Math.round(Math.sqrt(t.length));
+  if (O * O !== t.length || O > VW || O < 3 || (VW - O) % 2) return '';
+  const d = (VW - O) / 2,
     rows = [];
   for (let j = 0; j < VW; j++)
     rows.push(
@@ -49,18 +52,35 @@ function terrMigre(t) {
     );
   return rows.join('');
 }
-if (typeof save.terr === 'string') {
-  save.terr = terrMigre(save.terr) || save.terr; // une vieille sauvegarde est réécrite au nouveau format (le reste de save.terr ne change pas)
-  const t = save.terr,
-    rd = c => Math.max(TMIN, Math.min(TMAXL, (c - 77) / 4));
-  if (t.length === NV) for (let i = 0; i < NV; i++) TH[i] = rd(t.charCodeAt(i));
-}
 const tMax = () => (PKS && PKS.on ? TMAXP : TMAX);
 function terrSave() {
   if (VISIT.on) return;
+  save.terr = terrTexte();
+}
+// le relief du joueur sous sa forme de sauvegarde et de réseau : une lettre par sommet ('M' = plat) ; toute la grille pour une grande île,
+// son milieu (161 × 161, comme avant) pour une île de taille normale
+function terrTexte(grand) {
+  const O = (grand === undefined ? RI > VNS * 2 : grand) ? VW : VNS + 1,
+    d = (VW - O) / 2;
   let t = '';
-  for (let i = 0; i < NV; i++) t += String.fromCharCode(77 + Math.round(TH[i] * 4));
-  save.terr = t;
+  for (let j = d; j < d + O; j++)
+    for (let i = d; i < d + O; i++) t += String.fromCharCode(77 + Math.round(TH[i + j * VW] * 4));
+  return t;
+}
+// ---- (grande île) ILG : l'île affichée est une grande île (rayon × 1,5). Chez soi : l'île d'essai « au maximum » ; en visite : le paquet de l'île le dit (g: 1)
+let ILG = false;
+const ileGrandeMien = () => {
+    const E = window.ESSAI && window.ESSAI.essai();
+    return !!(E && E.sorte === 'mien' && E.depart === 'max');
+  },
+  ilR = e => ILR2[Math.max(1, Math.min(6, e || 1)) - 1] * (ILG ? 1.5 : 1);
+if (typeof save.terr === 'string') {
+  const t = terrMigre(save.terr), // la sauvegarde reste telle quelle (une île de taille normale garde ses 161 × 161 lettres)
+    rd = c => Math.max(TMIN, Math.min(TMAXL, (c - 77) / 4));
+  if (t.length === NV) {
+    for (let i = 0; i < NV; i++) TH[i] = rd(t.charCodeAt(i));
+    save.terr = terrTexte(ileGrandeMien()); // une vieille sauvegarde (121 × 121) est réécrite au format d'à présent
+  }
 }
 function hAt(x, z) {
   const fx = Math.max(0, Math.min(VN - 1e-4, (x + VH) / VC)),
