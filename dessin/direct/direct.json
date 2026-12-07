@@ -1,25 +1,15 @@
 {
  "v": 1,
  "etat": "encours",
- "n": 9,
+ "n": 10,
  "cle": "studio.tour-de-guet",
  "page": "index.html",
  "nom": "Tour de guet",
  "qui": "Claude du Studio",
- "phrase": "La porte en arche, les marches et la plateforme",
- "heure": "2026-12-07T08:16:10Z",
+ "phrase": "Les créneaux (symétrie X) et les poteaux du niveau 2",
+ "heure": "2026-12-07T08:16:13Z",
  "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
  "etapes": [
-  {
-   "n": 5,
-   "fichier": "etapes/5.js",
-   "heure": "2026-12-07T07:46:51Z",
-   "phrase": "J'ajoute l'eau du bassin et la colonne cannelée",
-   "cle": "essai.fontaine",
-   "page": "index.html",
-   "nom": "Fontaine céleste d’essai",
-   "source": "../direct-essai/fontaine2.js"
-  },
   {
    "n": 6,
    "fichier": "etapes/6.js",
@@ -59,6 +49,20 @@
    "fichier": "etapes/9.js",
    "heure": "2026-12-07T08:16:10Z",
    "phrase": "La porte en arche, les marches et la plateforme",
+   "cle": "studio.tour-de-guet",
+   "page": "index.html",
+   "nom": "Tour de guet",
+   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
+   "ctx": {
+    "lvl": 6,
+    "el": "eau"
+   }
+  },
+  {
+   "n": 10,
+   "fichier": "etapes/10.js",
+   "heure": "2026-12-07T08:16:13Z",
+   "phrase": "Les créneaux (symétrie X) et les poteaux du niveau 2",
    "cle": "studio.tour-de-guet",
    "page": "index.html",
    "nom": "Tour de guet",
