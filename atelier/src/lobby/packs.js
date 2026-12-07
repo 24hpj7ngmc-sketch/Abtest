@@ -1322,6 +1322,7 @@ function pksMatiereMat(M0) {
   if (M) return M;
   M = M0.clone();
   M.name = 'pks_matiere';
+  M.defines = { PK_VAR: PKS.matVar || 1 }; // la matière choisie (1 : celle du jeu ; 0 : lisse ; 2 à 12 : la planche d'essais, tests/planchematiere.js)
   M.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vPkP;\nvarying vec3 vPkN;\nvarying float vPkD;')
@@ -1338,7 +1339,16 @@ varying vec3 vPkN;
 varying float vPkD;
 float pkH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float pkB(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(pkH(i), pkH(i + vec2(1.0, 0.0)), f.x), mix(pkH(i + vec2(0.0, 1.0)), pkH(i + vec2(1.0, 1.0)), f.x), f.y); }`
+  return mix(mix(pkH(i), pkH(i + vec2(1.0, 0.0)), f.x), mix(pkH(i + vec2(0.0, 1.0)), pkH(i + vec2(1.0, 1.0)), f.x), f.y); }
+// des blocs de taille t en quinconce : rend le joint (1 dans le joint), id : la nuance du bloc
+float pkJoint(vec2 uv, vec2 t, float a, float b, out float id){ vec2 q = uv / t; q.x += 0.5 * mod(floor(q.y), 2.0);
+  vec2 f = fract(q), e = min(f, 1.0 - f) * t; id = pkH(floor(q)); return 1.0 - smoothstep(a, b, min(e.x, e.y)); }
+// des moellons (pierres de toutes formes) : rend le joint, id : la nuance de la pierre
+float pkMoellon(vec2 p, out float id){ vec2 i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0; id = 0.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 o = vec2(float(x), float(y)), c = i + o;
+    vec2 pt = o + vec2(pkH(c), pkH(c + 17.3)) * 0.8 + 0.1 - f; float d = dot(pt, pt);
+    if (d < d1) { d2 = d1; d1 = d; id = pkH(c + 5.1); } else if (d < d2) d2 = d; }
+  return 1.0 - smoothstep(0.03, 0.14, sqrt(d2) - sqrt(d1)); }`
       )
       .replace(
         '#include <color_fragment>',
@@ -1350,19 +1360,70 @@ float pkB(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   float clair = smoothstep(0.5, 0.62, mn) * (1.0 - smoothstep(0.16, 0.26, sat));
   float ard = step(c.r * 1.2, c.b) * step(c.r, c.g) * step(mx, 0.8);
   float h = an.x > an.z ? vPkP.z : vPkP.x;
-  // les pierres taillées : assises de 1 m, blocs de 2,1 m en quinconce ; au sol : des dalles
-  vec2 uv = an.y > 0.6 ? vPkP.xz : vec2(h, vPkP.y), t = an.y > 0.6 ? vec2(1.4, 1.4) : vec2(2.1, 1.0);
-  vec2 q = uv / t; q.x += 0.5 * mod(floor(q.y), 2.0);
-  vec2 f = fract(q), e = min(f, 1.0 - f) * t;
-  float joint = (1.0 - smoothstep(0.015, 0.06, min(e.x, e.y))) * pres;
-  float veine = pkB(uv * 0.9) * 0.6 + pkB(uv * 2.7 + 7.0) * 0.4;
-  float k = 1.0 + (pkH(floor(q)) - 0.5) * 0.08 + (veine - 0.5) * 0.16 - joint * 0.13;
-  c = mix(c, c * k * vec3(1.0, 0.985, 0.96), clair * loin);
-  // les tuiles : des lignes qui suivent la hauteur, décalées d'une ligne à l'autre, chaque tuile sa nuance
+  vec2 uv = an.y > 0.6 ? vPkP.xz : vec2(h, vPkP.y);
+  float sol = step(0.6, an.y), id = 0.0, jt = 0.0, y = vPkP.y;
+  float veine = pkB(uv * 0.9) * 0.6 + pkB(uv * 2.7 + 7.0) * 0.4, k = 1.0;
+  vec3 ton = vec3(1.0, 0.985, 0.96);
+  // PK_VAR : la matière choisie (1 : celle du jeu ; les autres : la planche d'essais, PKS.matVar)
+#if PK_VAR == 1
+  jt = pkJoint(uv, sol > 0.5 ? vec2(1.4) : vec2(2.1, 1.0), 0.015, 0.06, id);
+  k = 1.0 + (id - 0.5) * 0.08 + (veine - 0.5) * 0.16 - jt * pres * 0.13;
+#elif PK_VAR == 2
+  jt = pkJoint(uv, sol > 0.5 ? vec2(1.2) : vec2(1.6, 0.8), 0.02, 0.07, id);
+  k = 1.0 + (id - 0.5) * 0.24 + (veine - 0.5) * 0.2 - jt * pres * 0.38;
+#elif PK_VAR == 3
+  jt = pkJoint(uv, sol > 0.5 ? vec2(2.6) : vec2(3.4, 1.7), 0.02, 0.09, id);
+  k = 1.0 + (id - 0.5) * 0.14 + (veine - 0.5) * 0.38 - jt * pres * 0.26;
+#elif PK_VAR == 4
+  jt = pkJoint(uv, sol > 0.5 ? vec2(0.6, 0.3) : vec2(0.72, 0.3), 0.012, 0.035, id);
+  k = 1.0 + (id - 0.5) * 0.3 + (veine - 0.5) * 0.12 - jt * pres * 0.3;
+  ton = vec3(1.0, 0.93, 0.86);
+#elif PK_VAR == 5
+  jt = pkMoellon(uv * 1.1, id);
+  k = 1.0 + (id - 0.5) * 0.3 + (veine - 0.5) * 0.14 - jt * pres * 0.4;
+#elif PK_VAR == 6
+  float m6 = abs(sin(uv.x * 0.9 + uv.y * 0.5 + pkB(uv * 0.5) * 7.0));
+  k = 1.06 - (1.0 - smoothstep(0.0, 0.16, m6)) * 0.3 * pres + (pkB(uv * 0.35) - 0.5) * 0.3;
+  ton = vec3(1.0, 0.98, 1.0);
+#elif PK_VAR == 7
+  float bas7 = 1.0 - smoothstep(2.4, 2.5, y);
+  jt = pkMoellon(uv * 1.2, id) * bas7;
+  k = mix(1.04 + (pkB(uv * 6.0) - 0.5) * 0.1 + (pkB(uv * 0.4) - 0.5) * 0.14, 0.86 + (id - 0.5) * 0.3, bas7) - jt * pres * 0.4;
+  k -= (1.0 - smoothstep(0.0, 0.12, abs(y - 2.55))) * 0.25 * (1.0 - sol);
+#elif PK_VAR == 8
+  jt = pkJoint(uv, sol > 0.5 ? vec2(1.2) : vec2(1.6, 0.8), 0.02, 0.07, id);
+  k = 1.0 + (id - 0.5) * 0.24 + (veine - 0.5) * 0.2 - jt * pres * 0.36;
+  ton = vec3(1.06, 0.9, 0.66);
+#elif PK_VAR == 9
+  jt = pkJoint(uv, sol > 0.5 ? vec2(1.4) : vec2(2.1, 1.0), 0.015, 0.06, id);
+  k = 1.0 + (id - 0.5) * 0.16 + (veine - 0.5) * 0.3 - jt * pres * 0.26;
+  ton = vec3(0.8, 0.9, 1.1);
+#elif PK_VAR == 10
+  float bas10 = 1.0 - smoothstep(0.0, 9.0, y);
+  k = 1.08 - bas10 * 0.3 + (pkB(uv * 0.5) - 0.5) * 0.22 + (pkB(uv * 5.0) - 0.5) * 0.06;
+  ton = mix(vec3(1.0, 0.97, 0.9), vec3(0.78, 0.95, 0.7), (1.0 - smoothstep(0.0, 2.2, y + (pkB(uv * 1.5) - 0.5) * 1.6)) * 0.75);
+#elif PK_VAR == 11
+  jt = pkJoint(uv, sol > 0.5 ? vec2(1.4) : vec2(2.1, 1.0), 0.02, 0.07, id);
+  float coul = pkB(vec2(uv.x * 2.2, uv.y * 0.18)) * (1.0 - sol);
+  k = 1.0 + (id - 0.5) * 0.2 + (veine - 0.5) * 0.2 - jt * pres * 0.3 - smoothstep(0.5, 0.9, coul) * 0.3;
+  ton = mix(vec3(1.0, 0.96, 0.9), vec3(0.6, 0.85, 0.5), (1.0 - smoothstep(0.0, 3.0, y + (pkB(uv * 1.3) - 0.5) * 3.0)) * 0.8 * (1.0 - sol));
+#elif PK_VAR == 12
+  jt = pkJoint(uv, sol > 0.5 ? vec2(2.0) : vec2(2.6, 1.3), 0.03, 0.12, id);
+  float bos = pkJoint(uv, sol > 0.5 ? vec2(2.0) : vec2(2.6, 1.3), 0.1, 0.3, id);
+  k = 1.08 + (id - 0.5) * 0.12 + (veine - 0.5) * 0.14 - bos * pres * 0.16 - jt * pres * 0.34;
+  ton = vec3(1.02, 0.97, 0.9);
+#endif
+  c = mix(c, c * k * ton, clair * loin);
+  // les tuiles : des lignes qui suivent la hauteur, décalées d'une ligne à l'autre, chaque tuile sa nuance ; à partir de 5 : en écailles rondes, plus marquées
   vec2 r = vec2(h / 0.7, vPkP.y / 0.5); r.x += 0.5 * mod(floor(r.y), 2.0);
   vec2 g = fract(r);
+#if PK_VAR < 5
   float fente = (1.0 - smoothstep(0.03, 0.09, min(g.x, 1.0 - g.x))) * pres;
   float tk = (0.8 + 0.3 * g.y) * (1.0 + (pkH(floor(r)) - 0.5) * 0.22) - fente * 0.18;
+#else
+  float ec = length(vec2(g.x - 0.5, (1.0 - g.y) * 0.9));
+  float tk = (0.72 + 0.42 * g.y) * (1.0 + (pkH(floor(r)) - 0.5) * 0.4) - smoothstep(0.42, 0.56, ec) * 0.3 * pres;
+#endif
   c = mix(c, c * tk, ard * loin * (1.0 - step(0.97, an.y)));
   diffuseColor.rgb = c;
 }`
