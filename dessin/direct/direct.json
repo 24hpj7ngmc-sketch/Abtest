@@ -1,28 +1,15 @@
 {
  "v": 1,
- "etat": "fini",
- "n": 21,
- "cle": "studio.moulin-a-vent",
+ "etat": "encours",
+ "n": 22,
+ "cle": "studio.rabbit-head",
  "page": "index.html",
- "nom": "Moulin à vent",
- "qui": "le Claude de Grand Dieu tout-puissant (Studio)",
- "phrase": "Le Moulin à vent est l'exemple unique du Studio, complet aux six étapes.",
- "heure": "2026-12-07T11:46:57Z",
- "source": "dessin/modeles/lobby/studio-moulin-a-vent.js",
+ "nom": "Lapin roi (maquette)",
+ "qui": "Claude du dessinateur",
+ "phrase": "Le socle et le corps du lapin (maquette en blocs gris)",
+ "heure": "2026-12-07T18:54:13Z",
+ "source": "dessin/modeles/lobby/studio-rabbit-head.js",
  "etapes": [
-  {
-   "n": 17,
-   "fichier": "etapes/17.js",
-   "heure": "2026-12-07T08:34:08Z",
-   "phrase": "Un exemple pour la colonne Au jeu : la fontaine des vœux",
-   "cle": "studio.fontaine-des-voeux",
-   "page": "index.html",
-   "nom": "Fontaine des vœux",
-   "source": "dessin/modeles/lobby/studio-fontaine-des-voeux.js",
-   "ctx": {
-    "el": "eau"
-   }
-  },
   {
    "n": 18,
    "fichier": "etapes/18.js",
@@ -62,6 +49,16 @@
    "page": "index.html",
    "nom": "Moulin à vent",
    "source": "dessin/modeles/lobby/studio-moulin-a-vent.js"
+  },
+  {
+   "n": 22,
+   "fichier": "etapes/22.js",
+   "heure": "2026-12-07T18:54:13Z",
+   "phrase": "Le socle et le corps du lapin (maquette en blocs gris)",
+   "cle": "studio.rabbit-head",
+   "page": "index.html",
+   "nom": "Lapin roi (maquette)",
+   "source": "dessin/modeles/lobby/studio-rabbit-head.js"
   }
  ]
 }
