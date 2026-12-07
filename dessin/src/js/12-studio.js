@@ -65,6 +65,8 @@ function lireStudio() {
   } catch (_) {}
   if (!d || typeof d !== 'object' || !Array.isArray(d.cartes)) d = { v: 1, cartes: [] };
   d.cartes = d.cartes.filter(c => c && typeof c === 'object' && c.id).map(carteSaineStudio);
+  // les créations publiées (un modèle de la page avec sa ligne « .studio », 12-studio2-modele.js) que ce téléphone n'a pas
+  importerModelesStudio(d);
   return (STU.data = d);
 }
 function ecrireStudio() {
@@ -760,6 +762,8 @@ function supprimerCarteStudio(c) {
   fermerFeuilleStudio();
   const d = lireStudio();
   d.cartes = d.cartes.filter(x => x.id !== c.id);
+  // une création publiée (12-studio2-modele.js) ne revient pas au prochain chargement
+  if (c.publie) d.oublies = (d.oublies || []).filter(o => o !== c.id).concat(c.id);
   ecrireStudio();
   STU.histo.delete(c.id);
   for (const r of c.refs) baseStudio('readwrite', s => s.delete(r.id)).catch(() => {});
@@ -782,6 +786,7 @@ function ouvrirEtapeStudio(id, n) {
 function fermerEtapeStudio() {
   if (!STU.ouverte) return;
   STU.ouverte = '';
+  quitterModeleStudio();
   document.body.classList.remove('studioetape');
   $('#stetape').hidden = true;
   majStudio();
@@ -818,6 +823,12 @@ function remplirEtapeStudio() {
   const h = histoStudio(c.id);
   $('#stannule').disabled = !h.av.length;
   $('#strefait').disabled = !h.ap.length;
+  // l'étape Modèle : son éditeur 3D (12-studio2-modele.js), qui reste en place d'un changement à l'autre
+  if (et.k === 'modele') {
+    $('#stecorps').dataset.e = et.k + c.id;
+    return montrerModeleStudio(c, $('#stecorps'));
+  }
+  quitterModeleStudio();
   // le corps
   const corps = $('#stecorps'),
     y = corps.dataset.e === et.k + c.id ? corps.scrollTop : 0,
@@ -894,6 +905,9 @@ function messageClaudeStudio(c, n, demande) {
     '– ' + (c.refs.length ? c.refs.length + ' image' + (c.refs.length > 1 ? 's' : '') + ' de référence, jointe' + (c.refs.length > 1 ? 's' : '') : 'pas d’image de référence') + '.',
     c.notes[et.k] ? 'Mes notes de l’étape : ' + c.notes[et.k] : '',
     'Le fichier joint studio-' + c.id + '-' + slugStudio(c.nom) + '.json est la création telle qu’elle est sur mon téléphone.',
+    c.modele && c.modele.pieces && c.modele.pieces.length
+      ? 'Le fichier joint ' + nomFichierModeleStudio(c) + ' est son modèle, écrit par le Studio (' + c.modele.pieces.length + ' pièces) : range-le tel quel dans dessin/modeles/' + jeu[0] + '/, ou pars de lui.'
+      : '',
     'Comment faire : dessin/LISEZMOI.md § 13 (le Studio). Si une réponse manque, pose-moi tes questions d’abord. Pendant que tu',
     'travailles sur le modèle, montre chaque étape dans le Direct (python3 dessin/direct.py, LISEZMOI § 12).'
   ]
@@ -910,6 +924,8 @@ function fichierStudio(c) {
 async function envoyerClaudeStudio(c, n, demande) {
   const texte = messageClaudeStudio(c, n, demande),
     fichiers = [fichierStudio(c)];
+  // le modèle fait dans l'étape Modèle : son fichier .js, prêt pour dessin/modeles/ (12-studio2-modele.js)
+  if (c.modele && c.modele.pieces && c.modele.pieces.length) fichiers.push(fichierModeleStudio(c));
   for (const [i, r] of c.refs.entries()) {
     const b = await imageStudio(r.id);
     if (b) fichiers.push(new File([b], 'studio-' + c.id + '-reference-' + (i + 1) + '.jpg', { type: 'image/jpeg' }));

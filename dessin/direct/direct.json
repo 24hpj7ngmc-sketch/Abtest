@@ -1,43 +1,19 @@
 {
  "v": 1,
  "etat": "encours",
- "n": 11,
- "cle": "studio.tour-de-guet",
+ "n": 17,
+ "cle": "studio.fontaine-des-voeux",
  "page": "index.html",
- "nom": "Tour de guet",
+ "nom": "Fontaine des vœux",
  "qui": "Claude du Studio",
- "phrase": "Le toit à la couleur de l'élément, la pomme d'or (niveau 3) et la couronne (niveau 4)",
- "heure": "2026-12-07T08:16:17Z",
- "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
+ "phrase": "Un exemple pour la colonne Au jeu : la fontaine des vœux",
+ "heure": "2026-12-07T08:34:08Z",
+ "source": "dessin/modeles/lobby/studio-fontaine-des-voeux.js",
  "etapes": [
   {
-   "n": 7,
-   "fichier": "etapes/7.js",
-   "heure": "2026-12-07T08:02:05Z",
-   "phrase": "Le cristal violet qui flotte et brille au-dessus du dôme",
-   "cle": "essai.fontaine",
-   "page": "index.html",
-   "nom": "Fontaine céleste d’essai",
-   "source": "../direct-essai/fontaine4.js"
-  },
-  {
-   "n": 8,
-   "fichier": "etapes/8.js",
-   "heure": "2026-12-07T08:16:06Z",
-   "phrase": "Tour de guet, faite avec l'éditeur du Studio : le socle de pierre et le fût de marbre",
-   "cle": "studio.tour-de-guet",
-   "page": "index.html",
-   "nom": "Tour de guet",
-   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
-   "ctx": {
-    "lvl": 6,
-    "el": "eau"
-   }
-  },
-  {
-   "n": 9,
-   "fichier": "etapes/9.js",
-   "heure": "2026-12-07T08:16:10Z",
+   "n": 13,
+   "fichier": "etapes/13.js",
+   "heure": "2026-12-07T08:24:01Z",
    "phrase": "La porte en arche, les marches et la plateforme",
    "cle": "studio.tour-de-guet",
    "page": "index.html",
@@ -49,9 +25,9 @@
    }
   },
   {
-   "n": 10,
-   "fichier": "etapes/10.js",
-   "heure": "2026-12-07T08:16:13Z",
+   "n": 14,
+   "fichier": "etapes/14.js",
+   "heure": "2026-12-07T08:24:04Z",
    "phrase": "Les créneaux (symétrie X) et les poteaux du niveau 2",
    "cle": "studio.tour-de-guet",
    "page": "index.html",
@@ -63,9 +39,9 @@
    }
   },
   {
-   "n": 11,
-   "fichier": "etapes/11.js",
-   "heure": "2026-12-07T08:16:17Z",
+   "n": 15,
+   "fichier": "etapes/15.js",
+   "heure": "2026-12-07T08:24:08Z",
    "phrase": "Le toit à la couleur de l'élément, la pomme d'or (niveau 3) et la couronne (niveau 4)",
    "cle": "studio.tour-de-guet",
    "page": "index.html",
@@ -75,10 +51,35 @@
     "lvl": 6,
     "el": "eau"
    }
+  },
+  {
+   "n": 16,
+   "fichier": "etapes/16.js",
+   "heure": "2026-12-07T08:33:38Z",
+   "phrase": "Un exemple pour la colonne Animation : le moulin à vent, fait avec l'éditeur du Studio",
+   "cle": "studio.moulin-a-vent",
+   "page": "index.html",
+   "nom": "Moulin à vent",
+   "source": "dessin/modeles/lobby/studio-moulin-a-vent.js",
+   "ctx": {
+    "el": "vent"
+   }
+  },
+  {
+   "n": 17,
+   "fichier": "etapes/17.js",
+   "heure": "2026-12-07T08:34:08Z",
+   "phrase": "Un exemple pour la colonne Au jeu : la fontaine des vœux",
+   "cle": "studio.fontaine-des-voeux",
+   "page": "index.html",
+   "nom": "Fontaine des vœux",
+   "source": "dessin/modeles/lobby/studio-fontaine-des-voeux.js",
+   "ctx": {
+    "el": "eau"
+   }
   }
  ],
  "ctx": {
-  "lvl": 6,
   "el": "eau"
  }
 }

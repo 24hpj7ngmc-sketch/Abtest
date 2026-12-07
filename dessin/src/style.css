@@ -1273,3 +1273,106 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
   #stetape .stpas button{padding:0 9px;font-size:13px}
 }
 @media (min-width:700px) and (max-width:1000px){#studio .stch .ico{display:none}#studio .stch{font-size:10px;padding:0 5px;letter-spacing:-.01em}#studio .stcq{font-size:10.5px;gap:4px}#studio .stch i{background:none;padding:0}#studio .stliste{padding:4px}#studio .stct{padding:6px 6px 7px}#studio .stfbas .stgros{padding:0 8px;font-size:14px;gap:4px}}
+/* ---------------------------------------------------------------- le Studio, étape Modèle : l'éditeur 3D (12-studio2-modele.js)
+   portrait : le rail et la vue en haut, puis les onglets Calques | Forme | Matière ; large : rail | calques | vue | Forme, Matière */
+#stetape[data-e=modele] .stecorps{padding:0;overflow:hidden;display:flex}
+#stetape .sm{--x:#ef5b5b;--y:#5fd38a;--z:#5b8cfa;flex:1 1 auto;min-width:0;min-height:0;display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:minmax(0,46%) 46px minmax(0,1fr);grid-template-areas:"rail vue" "tabs tabs" "bas bas"}
+#stetape .smrail{grid-area:rail;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 calc(4px + env(safe-area-inset-bottom));padding-left:env(safe-area-inset-left);border-right:1px solid var(--a-bd);background:var(--a-bg);overflow-y:auto;scrollbar-width:none;touch-action:pan-y}
+#stetape .smrail::-webkit-scrollbar{display:none}
+#stetape .smrail button{position:relative;flex:none;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
+#stetape .smrail button.on{background:var(--st-acf);color:var(--st-ac2);box-shadow:inset 0 0 0 1px rgba(142,164,255,.35)}
+#stetape .smrail button:disabled{opacity:.3}
+#stetape .smrail button i{position:absolute;right:4px;bottom:3px;font-style:normal;font-size:8.5px;font-weight:700;color:var(--a-tx3)}
+#stetape .smsep{flex:none;width:26px;height:1px;margin:3px 0;background:var(--a-bd)}
+#stetape .smvue{grid-area:vue;position:relative;min-width:0;min-height:0;overflow:hidden;background:#12151c}
+#stetape #smcv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#stetape .smchips{position:absolute;left:6px;top:6px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#stetape .smchip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:44px;height:44px;padding:0;border-radius:11px;background:rgba(21,24,29,.86);border:1px solid var(--st-bd2);color:var(--a-tx2);font-size:9.5px;font-weight:650;white-space:nowrap}
+#stetape .smchip b{font-size:14px;font-weight:700;line-height:1}
+#stetape .smchip .ico{width:17px;height:17px}
+#stetape .smchip.on{color:var(--st-ac2);border-color:rgba(142,164,255,.45)}
+#stetape .smchip span:empty{display:none}
+#stetape .smtri{position:absolute;right:6px;top:6px;min-width:118px;padding:7px 10px;border-radius:10px;background:rgba(21,24,29,.86);border:1px solid var(--st-bd2);pointer-events:none}
+#stetape .smtri .l{display:flex;justify-content:space-between;gap:8px;color:var(--a-tx2);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#stetape .smtri .l b{color:var(--a-tx);font-weight:650}
+#stetape .smtri .b{height:4px;margin-top:5px;border-radius:3px;background:var(--a-s3);overflow:hidden}
+#stetape .smtri .b i{display:block;height:100%;border-radius:3px;background:var(--st-vert)}
+#stetape .smtri[data-e=juste] .b i{background:#e0b34a}
+#stetape .smtri[data-e=trop] .b i{background:#e5484d}
+#stetape .smtri[data-e=trop] .l b{color:#ff8f86}
+#stetape .smformes{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:2px;max-width:calc(100% - 12px);padding:3px;border-radius:13px;background:rgba(21,24,29,.92);border:1px solid var(--st-bd2);overflow-x:auto;scrollbar-width:none}
+#stetape .smformes::-webkit-scrollbar{display:none}
+#stetape .smformes button{flex:none;width:50px;height:46px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--a-tx2);font-size:9.5px;font-weight:600}
+#stetape .smformes .ico{width:19px;height:19px}
+#stetape .smvide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:8px 12px;border-radius:10px;background:rgba(21,24,29,.8);color:var(--a-tx2);font-size:13.5px;white-space:nowrap;pointer-events:none}
+#stetape .smtabs{grid-area:tabs;display:flex;align-items:stretch;gap:4px;padding:0 8px;border-top:1px solid var(--a-bd);border-bottom:1px solid var(--a-bd);background:var(--a-s1)}
+#stetape .smtabs button{flex:1 1 0;min-height:44px;color:var(--a-tx3);font-size:14.5px;font-weight:650}
+#stetape .smtabs button.on{color:var(--a-tx);box-shadow:inset 0 -2px 0 var(--a-ac)}
+#stetape .smg,#stetape .smd{grid-area:bas;min-width:0;min-height:0;background:var(--a-s1)}
+#stetape .smg{display:flex;flex-direction:column}
+#stetape .smd{display:flex;flex-direction:column;gap:7px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:10px calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) 12px}
+#stetape .sm[data-o=calques] .smd,#stetape .sm:not([data-o=calques]) .smg{display:none}
+#stetape .smph{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;height:44px;padding:0 6px 0 12px;border-bottom:1px solid var(--a-bd);font-size:14px}
+#stetape .smph b{font-weight:650}
+#stetape .smmulti{height:44px;padding:0 8px;color:var(--a-tx3);font-size:12.5px;font-weight:600}
+#stetape .smmulti.on{color:var(--st-ac2)}
+#stetape .smcalques{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom)}
+#stetape .smligne{display:flex;align-items:stretch;min-height:44px;color:var(--a-tx2);font-size:13.5px}
+#stetape .smligne.on{background:var(--st-acf);color:var(--a-tx);box-shadow:inset 2px 0 0 var(--a-ac)}
+#stetape .smligne.cache .smnom{opacity:.45}
+#stetape .smligne .smnom{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px;padding:0 4px 0 12px;text-align:left}
+#stetape .smligne.dans .smnom{padding-left:26px}
+#stetape .smligne.smgroupe .smnom{padding-left:0}
+#stetape .smligne .smnom span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stetape .smligne .smnom em{flex:none;font-style:normal;font-size:10.5px;color:var(--a-tx3);background:var(--a-s3);padding:1px 5px;border-radius:6px}
+#stetape .smligne .smnom .ico{width:15px;height:15px}
+#stetape .smpt{flex:none;width:10px;height:10px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#stetape .smoeil,#stetape .smfl{flex:none;width:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx3)}
+#stetape .smoeil .ico,#stetape .smfl .ico{width:17px;height:17px}
+#stetape .smligne.on .smoeil{color:var(--st-ac2)}
+#stetape .smaide{margin:0;padding:10px 12px;color:var(--a-tx3);font-size:13px;line-height:1.45}
+#stetape .smd .smaide{padding:0}
+#stetape .smh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0 0;color:var(--a-tx3);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#stetape .smh em{font-style:normal;letter-spacing:0;text-transform:none;color:var(--st-ac2);font-weight:600;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stetape .smtrio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#stetape .smnb{display:flex;align-items:center;gap:3px;min-width:0;height:44px;padding:0 4px 0 7px;border-radius:9px;background:var(--a-s2);border:1px solid var(--a-bd)}
+#stetape .smnb:focus-within{border-color:var(--a-ac)}
+#stetape .smnb i{flex:none;font-style:normal;font-weight:800;font-size:11px}
+#stetape .smnb .a0{color:var(--x)}#stetape .smnb .a1{color:var(--y)}#stetape .smnb .a2{color:var(--z)}
+#stetape .smnb input{flex:1 1 auto;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:none;color:var(--a-tx);font:inherit;font-size:14px;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+#stetape .smnb input::-webkit-outer-spin-button,#stetape .smnb input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#stetape .stchoix.smnivs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#stetape .stchoix.smnivs button{padding:0}
+#stetape .stchoix.smnivs button.on{background:var(--a-ac);border-color:var(--a-ac);color:#fff}
+#stetape .smactions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}
+#stetape .smactions button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 6px;border-radius:10px;background:var(--a-s2);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13px;font-weight:600;white-space:nowrap}
+#stetape .smactions .ico{width:16px;height:16px}
+#stetape .smactions button.on{background:var(--st-acf);border-color:rgba(142,164,255,.45);color:var(--st-ac2)}
+#stetape .smactions button.danger{color:#ff8f86}
+#stetape .smmats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#stetape .smmats button{display:flex;align-items:flex-end;height:52px;padding:5px 7px;border-radius:10px;color:#fff;font-size:12px;font-weight:650;text-shadow:0 1px 2px rgba(0,0,0,.65);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+#stetape .smmats button.on{box-shadow:0 0 0 2px var(--a-s1),0 0 0 4px var(--st-ac2)}
+#stetape .smpal{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:2px}
+#stetape .smpal button{position:relative;height:44px}
+#stetape .smpal button::before{content:"";position:absolute;inset:7px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+#stetape .smpal button.on::before{box-shadow:0 0 0 2px var(--a-s1),0 0 0 4px var(--st-ac2)}
+#stetape .smautre{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;color:var(--a-tx2);font-size:13.5px}
+#stetape .smautre input{width:56px;height:36px;padding:0;border:1px solid var(--a-bd);border-radius:8px;background:none}
+#stetape .smd .stgros{min-height:46px;font-size:14px;padding:0 10px}
+#stfeuille .stformes{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+#stfeuille .stformes button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:68px;border-radius:11px;background:var(--a-s2);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:12.5px;font-weight:600}
+#stfeuille a.stgros{text-decoration:none}
+@media (min-width:700px){
+  #stetape .sm{grid-template-columns:48px 168px minmax(0,1fr) 214px;grid-template-rows:44px minmax(0,1fr);grid-template-areas:"rail g vue tabs" "rail g vue d"}
+  #stetape .smg{grid-area:g;border-right:1px solid var(--a-bd)}
+  #stetape .smd{grid-area:d;border-left:1px solid var(--a-bd);padding:8px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) 10px}
+  #stetape .sm[data-o] .smg{display:flex}
+  #stetape .smtabs{border-top:0;border-left:1px solid var(--a-bd);padding:0 6px}
+  #stetape .smtabs button[data-t=calques]{display:none}
+  #stetape .smtabs button{flex:0 0 auto;padding:0 8px}
+  #stetape .smligne{font-size:12.5px}
+  #stetape .stchoix.smnivs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #stetape .smligne .smnom{padding-left:8px;gap:5px}
+  #stetape .smligne.dans .smnom{padding-left:18px}
+  #stetape .smformes button{width:46px}
+}
