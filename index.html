@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V19.18</title>
+<title>Abtest. V19.19</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -42479,7 +42479,7 @@ if (LB.tool === 'marteau' && consOn()) L = consMenu();
 ath.sousMenu(L, lobSousChoix);
 }
 function lobSousChoix(k) {
-if (consChoix(k) || pelleChoix(k)) {
+if (consChoix(k) || pelleChoix(k) || archChoix(k)) {
 lobBar();
 LB.sig = '';
 return;
@@ -42606,6 +42606,7 @@ if (p.scale) g.scale.setScalar(p.scale);
 lGhost.add(g);
 }
 function lobAim() {
+if (archAim()) return;
 const cp = Math.cos(LB.pitch),
 dx = -Math.sin(LB.yaw),
 dz = -Math.cos(LB.yaw),
@@ -42853,6 +42854,7 @@ L.push({ id: 'c:bat', nom: 'Bâtiments' });
 L.push({ id: 'c:dec', nom: 'Décors' });
 }
 if (CONS.annul.length) L.push({ id: 'c:annul', nom: 'Annuler' });
+if (consOn()) L.push(archBouton());
 return L;
 }
 function consChoix(k) {
@@ -42933,6 +42935,7 @@ vilGround();
 persist();
 lobSync();
 SND.play('place');
+consFx(B.x, B.z, rOf(B), true);
 toast(CAT[B.t].n + ' : reposé');
 }
 }
@@ -43017,12 +43020,14 @@ persist();
 lobSync();
 SND.play('place');
 LB.item = '';
+consFx(B.x, B.z, rOf(B), true);
 toast(CAT[B.t].n + ' : déplacé');
 } else {
 const k = LB.item,
 B = vilPlace(k, CONS.x, CONS.z, CONS.ry);
 if (!B) return true;
 consNote('pose', B);
+consFx(B.x, B.z, rOf(B), true);
 toast(CAT[k].n + ' : posé');
 if (CAT[k].up) {
 LB.item = '';
@@ -43075,6 +43080,7 @@ L.push(...packsPelleMenu());
 } else PEINTS.forEach((n, i) => L.push({ id: 'p:c' + i, nom: n, actif: PELLE.peint === i }));
 L.push({ id: 'p:taille', nom: 'Pinceau ' + PELLE_T[PELLE.taille] });
 if (PELLE.annul.length) L.push({ id: 'p:annul', nom: 'Annuler' });
+if (pelleOn()) L.push(archBouton());
 return L;
 }
 const pelleMot = k => (k === 'lisse' ? 'Lisser' : LMODES[k]);
@@ -43096,8 +43102,9 @@ return pelleOn() && PELLE.tab === 'peindre' && !LB.why ? PEINTC[PELLE.peint] : c
 }
 function pelleCoup(x, z, debut) {
 if (debut && pelleOn()) pelleGarde();
-if (pelleOn() && PELLE.tab === 'peindre') return pellePeindre(x, z);
-return lobLine(x, z, x, z, LB.mode, LB.flatH);
+const ok = pelleOn() && PELLE.tab === 'peindre' ? pellePeindre(x, z) : lobLine(x, z, x, z, LB.mode, LB.flatH);
+if (ok && pelleOn()) pelleFx(x, z, pelleRayon(), PELLE.tab === 'peindre' ? PEINTC[PELLE.peint] : 0xb98a5c);
+return ok;
 }
 function pelleGarde() {
 if (!pelleOn()) return;
@@ -43180,6 +43187,213 @@ float ppMoel(vec2 p, out float id){ vec2 i = floor(p), f = fract(p); float d1 = 
   }
 }`
 );
+}
+const ARCH = { on: false, h: 34, k: 0 },
+archMark = new THREE.Group();
+{
+const m = new THREE.MeshBasicMaterial({ color: 0x5fb8ff, fog: false, depthTest: false, transparent: true });
+const c = new THREE.Mesh(new THREE.ConeGeometry(1.3, 3, 4), m);
+c.rotation.x = Math.PI;
+c.position.y = 4;
+const r = new THREE.Mesh(
+new THREE.RingGeometry(1.1, 1.5, 32),
+new THREE.MeshBasicMaterial({
+color: 0x5fb8ff,
+fog: false,
+depthTest: false,
+transparent: true,
+opacity: 0.8,
+side: THREE.DoubleSide
+})
+);
+r.rotation.x = -Math.PI / 2;
+r.position.y = 0.2;
+c.renderOrder = r.renderOrder = 6;
+archMark.add(c, r);
+archMark.visible = false;
+lob.add(archMark);
+}
+const archOn = () => ARCH.on && LB.tool !== 'main' && LB.tool !== 'arme' && consOn();
+function archBouton() {
+return { id: 'v:archi', nom: ARCH.on ? 'Vue normale' : "Vue d'en haut", actif: ARCH.on };
+}
+function archChoix(k) {
+if (k !== 'v:archi') return false;
+ARCH.on = !ARCH.on;
+ARCH.k = 0;
+SND.play('tick');
+return true;
+}
+function archTourner(dx, dy, k) {
+if (!archOn()) return false;
+LB.yaw -= dx * k;
+ARCH.h = Math.max(18, Math.min(80, ARCH.h + dy * k * 14));
+return true;
+}
+const archAngle = () => 0.85 + ((ARCH.h - 18) / 62) * 0.45;
+const archVise = () => Math.max(9, ARCH.h * 0.36);
+function archAim() {
+if (!archOn()) return false;
+const g = archVise();
+LB.tx = LB.x - Math.sin(LB.yaw) * g;
+LB.tz = LB.z - Math.cos(LB.yaw) * g;
+return true;
+}
+function archCamera(dt) {
+const on = archOn();
+ARCH.k = Math.max(0, Math.min(1, ARCH.k + (on ? 1 : -1) * dt * 2.4));
+archMark.visible = on;
+if (on) {
+archMark.position.set(LB.x, LB.y, LB.z);
+archMark.children[0].position.y = 4 + Math.sin(performance.now() / 260) * 0.35;
+archMark.scale.setScalar(ARCH.h / 34);
+}
+if (ARCH.k <= 0) return false;
+const e = ARCH.k * ARCH.k * (3 - 2 * ARCH.k),
+g = archVise(),
+fx = -Math.sin(LB.yaw),
+fz = -Math.cos(LB.yaw),
+tx = LB.x + fx * g,
+tz = LB.z + fz * g,
+a = archAngle(),
+b = ARCH.h / Math.tan(a),
+ty = hAt(tx, tz),
+p0 = lcam.position;
+lcam.position.set(p0.x + (tx - fx * b - p0.x) * e, p0.y + (ty + ARCH.h - p0.y) * e, p0.z + (tz - fz * b - p0.z) * e);
+lcam.rotation.x = LB.pitch + (-a - LB.pitch) * e;
+lcam.rotation.z = 0;
+return true;
+}
+const FXC = {
+L: [],
+O: [],
+g: new THREE.IcosahedronGeometry(0.6, 0),
+go: new THREE.OctahedronGeometry(0.6, 0),
+og: new THREE.RingGeometry(0.8, 1, 48)
+};
+function fxEclat() {
+for (const o of FXC.L) if (!o.visible) return o;
+if (FXC.L.length >= 90) return null;
+const o = new THREE.Mesh(
+FXC.g,
+new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false })
+);
+o.visible = false;
+o.userData.v = [0, 0, 0];
+FXC.L.push(o);
+lob.add(o);
+return o;
+}
+function fxOnde() {
+for (const o of FXC.O) if (!o.visible) return o;
+if (FXC.O.length >= 6) return null;
+const o = new THREE.Mesh(
+FXC.og,
+new THREE.MeshBasicMaterial({
+color: 0xffe6a0,
+transparent: true,
+depthWrite: false,
+side: THREE.DoubleSide,
+fog: false
+})
+);
+o.rotation.x = -Math.PI / 2;
+o.visible = false;
+o.renderOrder = 4;
+FXC.O.push(o);
+lob.add(o);
+return o;
+}
+function consFx(x, z, r, or) {
+const y = hAt(x, z),
+O = fxOnde();
+if (O) {
+O.visible = true;
+O.position.set(x, y + 0.3, z);
+O.userData = { t: 0, d: 1.1, r0: Math.max(1, r * 0.6), r1: r + 4 };
+O.scale.setScalar(O.userData.r0);
+O.material.opacity = 1;
+}
+const n = Math.min(60, 24 + Math.round(r * 3));
+for (let i = 0; i < n; i++) {
+const o = fxEclat();
+if (!o) break;
+const a = Math.random() * 6.2832,
+q = r * (0.6 + Math.random() * 0.5),
+dore = or && i % 3 === 0,
+s = dore ? 0.4 + Math.random() * 0.3 : 0.8 + Math.random() * 0.9;
+o.visible = true;
+o.geometry = dore ? FXC.go : FXC.g;
+o.position.set(x + Math.cos(a) * q, y + 0.3 + Math.random() * 0.6, z + Math.sin(a) * q);
+o.scale.setScalar(s);
+o.rotation.set(Math.random() * 3, Math.random() * 3, 0);
+o.material.color.setHex(dore ? 0xffd36a : [0xe8dcc4, 0xd8cdb6, 0xf2ead8][i % 3]);
+o.material.opacity = dore ? 1 : 0.75;
+const v = dore ? 3 + Math.random() * 3 : 1.5 + Math.random() * 2;
+o.userData = {
+t: 0,
+d: dore ? 1.1 + Math.random() * 0.5 : 0.9 + Math.random() * 0.5,
+v: [Math.cos(a) * v, dore ? 6 + Math.random() * 5 : 1.5 + Math.random() * 2, Math.sin(a) * v],
+s,
+dore
+};
+}
+}
+function pelleFx(x, z, r, col) {
+const y = hAt(x, z);
+for (let i = 0; i < 6; i++) {
+const o = fxEclat();
+if (!o) break;
+const a = Math.random() * 6.2832,
+q = r * Math.random() * 0.8,
+s = 0.45 + Math.random() * 0.5;
+o.visible = true;
+o.position.set(x + Math.cos(a) * q, y + 0.2, z + Math.sin(a) * q);
+o.scale.setScalar(s);
+o.material.color.setHex(col);
+o.geometry = FXC.g;
+o.material.opacity = 0.8;
+o.userData = {
+t: 0,
+d: 0.6 + Math.random() * 0.3,
+v: [Math.cos(a) * 0.8, 2 + Math.random() * 2, Math.sin(a) * 0.8],
+s,
+dore: false
+};
+}
+}
+function archTick(dt) {
+for (const o of FXC.L) {
+if (!o.visible) continue;
+const u = o.userData;
+u.t += dt;
+if (u.t >= u.d) {
+o.visible = false;
+continue;
+}
+const f = u.t / u.d;
+o.position.x += u.v[0] * dt;
+o.position.y += u.v[1] * dt;
+o.position.z += u.v[2] * dt;
+u.v[1] -= (u.dore ? 9 : 1.5) * dt;
+o.rotation.x += dt * 4;
+o.rotation.y += dt * 3;
+o.scale.setScalar(u.s * (u.dore ? 1 - f * 0.5 : 1 + f * 1.8));
+o.material.opacity = u.dore ? 1 - f * f : 0.75 * (1 - f);
+}
+for (const o of FXC.O) {
+if (!o.visible) continue;
+const u = o.userData;
+u.t += dt;
+if (u.t >= u.d) {
+o.visible = false;
+continue;
+}
+const f = u.t / u.d,
+e = 1 - (1 - f) * (1 - f);
+o.scale.setScalar(u.r0 + (u.r1 - u.r0) * e);
+o.material.opacity = 1 - f;
+}
 }
 function lobBandeau() {
 const cur = tHero,
@@ -46307,7 +46521,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V19.18', secret: devSecret }
+version: { texte: 'V19.19', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -50566,6 +50780,7 @@ return false;
 }
 function lobTurn(dx, dy) {
 const k = (0.0055 * CARTEMENU.camera(save.cam)) / Math.pow(aimZoom(), 0.8);
+if (archTourner(dx, dy, k)) return;
 LB.yaw -= dx * k;
 LB.pitch = Math.max(-1.3, Math.min(1.3, LB.pitch - dy * k));
 }
@@ -50706,6 +50921,8 @@ lcam.position.set(LB.x, LB.eye + LB.y + Math.sin(LB.bob) * (LB.spr ? 0.06 : 0.03
 lcam.rotation.y = LB.yaw;
 lcam.rotation.x = LB.pitch;
 lcam.rotation.z = Math.sin(LB.bob * 0.5) * 0.014 * LB.spk;
+archCamera(dt);
+archTick(dt);
 armeFrame(dt);
 lsky.position.copy(lcam.position);
 if (typeof cielFrame === 'function') cielFrame(dt);
