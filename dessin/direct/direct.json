@@ -1,29 +1,15 @@
 {
  "v": 1,
  "etat": "encours",
- "n": 17,
- "cle": "studio.fontaine-des-voeux",
- "page": "index.html",
- "nom": "Fontaine des vœux",
- "qui": "Claude du Studio",
- "phrase": "Un exemple pour la colonne Au jeu : la fontaine des vœux",
- "heure": "2026-12-07T08:34:08Z",
- "source": "dessin/modeles/lobby/studio-fontaine-des-voeux.js",
+ "n": 18,
+ "cle": "camion.feu",
+ "page": "toit.html",
+ "nom": "Camion en feu",
+ "qui": "Claude du dessinateur",
+ "phrase": "Le camion, ses flammes et sa fumée : premier jet",
+ "heure": "2026-12-07T09:28:45Z",
+ "source": "dessin/modeles/toit/camion-feu.js",
  "etapes": [
-  {
-   "n": 13,
-   "fichier": "etapes/13.js",
-   "heure": "2026-12-07T08:24:01Z",
-   "phrase": "La porte en arche, les marches et la plateforme",
-   "cle": "studio.tour-de-guet",
-   "page": "index.html",
-   "nom": "Tour de guet",
-   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
-   "ctx": {
-    "lvl": 6,
-    "el": "eau"
-   }
-  },
   {
    "n": 14,
    "fichier": "etapes/14.js",
@@ -77,9 +63,16 @@
    "ctx": {
     "el": "eau"
    }
+  },
+  {
+   "n": 18,
+   "fichier": "etapes/18.js",
+   "heure": "2026-12-07T09:28:45Z",
+   "phrase": "Le camion, ses flammes et sa fumée : premier jet",
+   "cle": "camion.feu",
+   "page": "toit.html",
+   "nom": "Camion en feu",
+   "source": "dessin/modeles/toit/camion-feu.js"
   }
- ],
- "ctx": {
-  "el": "eau"
- }
+ ]
 }
