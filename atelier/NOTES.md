@@ -1,6 +1,8 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V19.6 (fichier `VERSION`).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V19.7 (fichier `VERSION`).
+
+V19.7 (07/12, sa capture : le compteur DEV passait par-dessus les cartes de « Sur quelle île tu vas ? ») : le compteur DEV est caché tant que le sélecteur d'îles est ouvert (`pksCompteur`, `#selV`).
 
 V19.6 (07/12, sa demande « N'hésite pas à agrandir l'île !! Il faut le faire même » ; ses choix : 1,5 fois plus grande, île d'essai d'abord ; le Claude de Frédéric) : **la grande île**. Sur l'île d'essai « au maximum » (et pour le pote qui la visite : `gr: 1` dans le paquet), le rayon passe de 200–300 m à **300–450 m** (`ILG`, `ilR(évolution)` dans `lobby/terrain.js` ; tous les `ILR[…]` du code passent par `ilR`). **La grille du terrain passe à 241 × 241 sommets** (`VN` 240, 960 m) pour tout le monde ; une île de taille normale garde sa sauvegarde et son paquet réseau de 161 × 161 lettres (`terrTexte` ; `terrMigre` relit 121, 161, 241) : rien ne change pour les vraies îles ni pour un téléphone resté à la version d'avant. Le village ne bouge pas ; la couronne sauvage grandit (montagne jusqu'à 64 m, lac, rivières plus longues, collines, forêts). Sur l'île d'essai déjà créée, le relief de base est refait en entier au premier chargement (ce qui y avait été sculpté à la Pelle est perdu). Tests : `runpacks`, `runile2` (grille). Pas essayé sur un iPhone. À voir avec lui : étendre aux vraies îles.
 
