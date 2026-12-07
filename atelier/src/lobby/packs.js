@@ -84,10 +84,14 @@ const PKS_H = {
     ['Plant_Flowers', 2],
     ['Plant_1', 2]
   ],
-  // distances de dessin par sorte (m, au bord de la tuile) : les arbres et rochers se voient de loin (les feuillus en version « de loin » après PKS_PRES),
-  // le sous-bois de près, les touffes d'herbe tout près ; une tuile = 40 m
-  PKS_LOIN = { arbre: 300, loin: 300, sous: 70, herbe: 55 },
-  PKS_PRES = 15,
+  // (forêt allégée) trois niveaux de détail : « près » (le modèle entier, à moins de PKS_PRES m du joueur), « moyen » (une carte de feuilles sur 5, jusqu'aux
+  // tuiles voisines : PKS_VOISIN m du centre de la tuile), « loin » (toute la tuile fondue en un seul maillage, une carte sur 10 et des troncs à 5 côtés) ;
+  // le sous-bois se voit jusqu'à PKS_SOUS_R m ; une tuile = 40 m
+  PKS_LOIN = { loin: 300, rocs: 170 },
+  PKS_PRES = 18,
+  PKS_MARGE = 0.3,
+  PKS_VOISIN = 76,
+  PKS_SOUS_R = 46,
   PKS_TUILE = 40,
   PKS_HERBE_R = 35, // rayon des touffes autour du joueur
   PKS_HERBE_C = 1.8, // pas de la grille fixe des touffes
@@ -300,9 +304,9 @@ function pksRuban() {
   m.frustumCulled = false;
   return m;
 }
-// ---- la version « de loin » d'un feuillu (bouleaux, arbres normaux), faite au chargement, rien à télécharger de plus :
-// une carte de feuilles sur quatre, agrandie autour de son centre (la silhouette reste), et seulement les 4 plus grosses branches (le reste est caché par les feuilles)
-function pksLoin(G) {
+// ---- la version allégée d'un modèle, faite au chargement, rien à télécharger de plus : une carte de feuilles sur `pas`, agrandie ×k autour de son centre
+// (la silhouette reste), et seulement les `nbr` plus grosses branches (le reste est caché par les feuilles)
+function pksLoin(G, pas, k, nbr) {
   const out = new THREE.Group();
   let tri = 0;
   for (const m of G.children) {
@@ -330,17 +334,18 @@ function pksLoin(G) {
           ni.push(map.get(v));
         }
       };
-    if (/Leaves/.test(m.material.name)) {
+    if (/Leaves|Flowers/.test(m.material.name) && P.length / 3 === (I.length / 3) * 2) {
       // les cartes : deux triangles qui se suivent (un quadrilatère du FBX)
       for (let t = 0, c = 0; t + 6 <= I.length; t += 6, c++) {
-        if (c % 4) continue;
+        if (c % pas) continue;
         const ids = Array.from(I.subarray(t, t + 6)),
           ctr = [0, 0, 0];
         for (const v of ids) for (let a = 0; a < 3; a++) ctr[a] += P[v * 3 + a] / 6;
-        copie(ids, 1.85, ctr);
+        copie(ids, k, ctr);
       }
-    } else {
-      // les branches : composantes connexes, on garde les 4 plus grandes (taille de leur boîte)
+    } else if (!/Bark/.test(m.material.name)) copie(Array.from(I), 1, null);
+    else if (nbr > 0) {
+      // les branches : composantes connexes, on garde les plus grandes (taille de leur boîte)
       const par = new Int32Array(P.length / 3).map((_, i) => i),
         f = x => {
           while (par[x] !== x) x = par[x] = par[par[x]];
@@ -364,20 +369,223 @@ function pksLoin(G) {
       const tailles = [...bb.entries()]
           .map(([r, b]) => [r, Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2])])
           .sort((a, b) => b[1] - a[1]),
-        garde = new Set(tailles.slice(0, 4).map(q => q[0]));
+        garde = new Set(tailles.slice(0, nbr).map(q => q[0]));
       const ids = [];
       for (let t = 0; t < I.length; t += 3) if (garde.has(f(I[t]))) ids.push(I[t], I[t + 1], I[t + 2]);
       copie(ids, 1, null);
     }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(np), 3));
-    geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nn), 3));
-    geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(nu), 2));
-    geo.setIndex(new THREE.BufferAttribute(np.length / 3 > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), 1));
-    out.add(new THREE.Mesh(geo, m.material));
+    if (!ni.length) continue;
+    out.add(new THREE.Mesh(pksGeo(np, nn, nu, ni), m.material));
     tri += ni.length / 3;
   }
   return { G: out, tri };
+}
+function pksGeo(np, nn, nu, ni) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(np), 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nn), 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(nu), 2));
+  geo.setIndex(new THREE.BufferAttribute(np.length / 3 > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), 1));
+  return geo;
+}
+// ---- (forêt allégée) l'image commune des arbres vus de loin : les trois feuillages (cases de 512), les trois écorces (256) et le vert des sapins,
+// dans une seule texture de 1024 : une tuile lointaine = un seul appel de dessin. Les pixels transparents prennent la couleur moyenne des feuilles
+// (pas de liseré sombre quand l'image rétrécit).
+const PKS_ESP = { Normal: [0, 0], Birch: [1, 0], Pine: [0, 1] },
+  PKS_ECO = { Normal: [0, 0], Birch: [1, 0], Pine: [0, 1] };
+function pksAtlas(lib) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 1024;
+  const x = c.getContext('2d'),
+    img = n => {
+      for (const k in lib) for (const m of lib[k].G.children) if (m.material.name === n) return m.material.map.image;
+    };
+  for (const e in PKS_ESP) {
+    x.drawImage(img(e + 'Tree_Leaves'), PKS_ESP[e][0] * 512, PKS_ESP[e][1] * 512, 512, 512);
+    x.drawImage(img(e + 'Tree_Bark'), 512 + PKS_ECO[e][0] * 256, 512 + PKS_ECO[e][1] * 256, 256, 256);
+  }
+  const D = new Uint8Array(x.getImageData(0, 0, 1024, 1024).data.buffer),
+    moy = {};
+  for (const e in PKS_ESP) {
+    const x0 = PKS_ESP[e][0] * 512,
+      y0 = PKS_ESP[e][1] * 512,
+      s = [0, 0, 0, 0];
+    for (let j = 0; j < 512; j++)
+      for (let i = 0; i < 512; i++) {
+        const q = ((y0 + j) * 1024 + x0 + i) * 4;
+        if (D[q + 3] > 200) {
+          s[0] += D[q];
+          s[1] += D[q + 1];
+          s[2] += D[q + 2];
+          s[3]++;
+        }
+      }
+    const m = (moy[e] = [s[0] / s[3], s[1] / s[3], s[2] / s[3]]);
+    for (let j = 0; j < 512; j++)
+      for (let i = 0; i < 512; i++) {
+        const q = ((y0 + j) * 1024 + x0 + i) * 4;
+        if (D[q + 3] < 8) {
+          D[q] = m[0];
+          D[q + 1] = m[1];
+          D[q + 2] = m[2];
+        }
+      }
+  }
+  // le vert des sapins (case 768, 768), un peu moucheté
+  const rnd = pksRnd(5);
+  for (let j = 768; j < 1024; j++)
+    for (let i = 768; i < 1024; i++) {
+      const q = (j * 1024 + i) * 4,
+        v = 0.86 + rnd() * 0.2;
+      D[q] = moy.Pine[0] * v;
+      D[q + 1] = moy.Pine[1] * v;
+      D[q + 2] = moy.Pine[2] * v;
+      D[q + 3] = 255;
+    }
+  const t = new THREE.DataTexture(D, 1024, 1024, THREE.RGBAFormat || 1023);
+  t.flipY = false;
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter || 1008;
+  t.magFilter = THREE.LinearFilter || 1006;
+  t.needsUpdate = true;
+  const M = new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide, alphaTest: 0.35 });
+  M.name = 'pks_loin';
+  return M;
+}
+// l'arbre vu de loin, dans le repère du modèle, sur l'image commune : feuillus = une carte de feuilles sur 10, agrandie ; sapins = trois cônes à 6 côtés ;
+// le tronc = un prisme à 5 côtés qui suit le vrai tronc jusqu'à mi-hauteur
+function pksLointain(k, G) {
+  const e = k.replace(/Tree.*/, ''),
+    np = [],
+    nn = [],
+    nu = [],
+    ni = [],
+    F = G.children.find(m => /Leaves/.test(m.material.name)),
+    B = G.children.find(m => /Bark/.test(m.material.name)),
+    sommet = (x, y, z, a, b, c, u, v) => {
+      np.push(x, y, z);
+      nn.push(a, b, c);
+      nu.push(u, v);
+      return np.length / 3 - 1;
+    };
+  if (B) {
+    const P = B.geometry.getAttribute('position').array;
+    let y0 = 1e9,
+      y1 = -1e9;
+    for (let i = 1; i < P.length; i += 3) {
+      y0 = Math.min(y0, P[i]);
+      y1 = Math.max(y1, P[i]);
+    }
+    const bande = (a, b) => {
+      const s = [0, 0, 0, 0];
+      for (let i = 0; i < P.length; i += 3) {
+        const t = (P[i + 1] - y0) / (y1 - y0);
+        if (t >= a && t <= b) {
+          s[0] += P[i];
+          s[1] += P[i + 1];
+          s[2] += P[i + 2];
+          s[3]++;
+        }
+      }
+      if (!s[3]) return null;
+      const c = [s[0] / s[3], s[1] / s[3], s[2] / s[3]];
+      let r = 0;
+      for (let i = 0; i < P.length; i += 3) {
+        const t = (P[i + 1] - y0) / (y1 - y0);
+        if (t >= a && t <= b) r += Math.hypot(P[i] - c[0], P[i + 2] - c[2]) / s[3];
+      }
+      return [c[0], c[1], c[2], r];
+    };
+    const bas = bande(0, 0.06) || [0, y0, 0, 0.3],
+      haut = bande(0.42, 0.52) || [bas[0], (y0 + y1) / 2, bas[2], bas[3] * 0.5],
+      u0 = 0.5 + PKS_ECO[e][0] * 0.125 + 0.01,
+      v0 = 0.5 + PKS_ECO[e][1] * 0.125 + 0.01,
+      rb = bas[3] * 1.05,
+      rh = Math.min(bas[3] * 0.6, Math.max(bas[3] * 0.3, haut[3]));
+    const base = np.length / 3;
+    for (let i = 0; i <= 5; i++) {
+      const a = (i / 5) * 6.2832,
+        ca = Math.cos(a),
+        sa = Math.sin(a);
+      sommet(bas[0] + ca * rb, y0, bas[2] + sa * rb, ca, 0, sa, u0 + (i / 5) * 0.1, v0);
+      sommet(haut[0] + ca * rh, haut[1], haut[2] + sa * rh, ca, 0, sa, u0 + (i / 5) * 0.1, v0 + 0.1);
+    }
+    for (let i = 0; i < 5; i++) {
+      const q = base + i * 2;
+      ni.push(q, q + 1, q + 2, q + 2, q + 1, q + 3);
+    }
+  }
+  if (F) {
+    const P = F.geometry.getAttribute('position').array,
+      N = F.geometry.getAttribute('normal').array,
+      U = F.geometry.getAttribute('uv').array,
+      I = F.geometry.index.array,
+      cu = PKS_ESP[e][0] * 0.5,
+      cv = PKS_ESP[e][1] * 0.5;
+    if (P.length / 3 === (I.length / 3) * 2) {
+      for (let t = 0, c = 0; t + 6 <= I.length; t += 6, c++) {
+        if (c % 10 !== 3) continue;
+        const ctr = [0, 0, 0],
+          map = new Map();
+        for (let q = 0; q < 6; q++) for (let a = 0; a < 3; a++) ctr[a] += P[I[t + q] * 3 + a] / 6;
+        for (let q = 0; q < 6; q++) {
+          const v = I[t + q];
+          if (!map.has(v))
+            map.set(
+              v,
+              sommet(
+                ctr[0] + (P[v * 3] - ctr[0]) * 2.9,
+                ctr[1] + (P[v * 3 + 1] - ctr[1]) * 2.9,
+                ctr[2] + (P[v * 3 + 2] - ctr[2]) * 2.9,
+                N[v * 3],
+                N[v * 3 + 1],
+                N[v * 3 + 2],
+                cu + Math.min(0.998, Math.max(0.002, U[v * 2])) * 0.5,
+                cv + Math.min(0.998, Math.max(0.002, U[v * 2 + 1])) * 0.5
+              )
+            );
+          ni.push(map.get(v));
+        }
+      }
+    } else {
+      // un sapin : trois cônes empilés, à la taille du feuillage
+      let y0 = 1e9,
+        y1 = -1e9,
+        cx = 0,
+        cz = 0,
+        r = 0;
+      const n = P.length / 3;
+      for (let i = 0; i < P.length; i += 3) {
+        y0 = Math.min(y0, P[i + 1]);
+        y1 = Math.max(y1, P[i + 1]);
+        cx += P[i] / n;
+        cz += P[i + 2] / n;
+      }
+      for (let i = 0; i < P.length; i += 3)
+        if (P[i + 1] < y0 + (y1 - y0) * 0.25) r = Math.max(r, Math.hypot(P[i] - cx, P[i + 2] - cz));
+      const h = y1 - y0;
+      for (let c = 0; c < 3; c++) {
+        const yb = y0 + c * h * 0.27,
+          ya = c === 2 ? y1 : yb + h * 0.5,
+          rc = r * (0.92 - c * 0.24),
+          base = np.length / 3,
+          pente = rc / (ya - yb);
+        for (let i = 0; i <= 6; i++) {
+          const a = (i / 6) * 6.2832 + c,
+            ca = Math.cos(a),
+            sa = Math.sin(a),
+            l = Math.hypot(1, pente);
+          sommet(cx + ca * rc, yb, cz + sa * rc, ca / l, pente / l, sa / l, 0.9 + (i % 2) * 0.05, 0.9 + c * 0.03);
+          sommet(cx, ya, cz, ca / l, pente / l, sa / l, 0.93, 0.95);
+        }
+        for (let i = 0; i < 6; i++) {
+          const q = base + i * 2;
+          ni.push(q, q + 1, q + 2);
+        }
+      }
+    }
+  }
+  return { P: np, N: nn, U: nu, I: ni };
 }
 // ---- les modèles de la nature : chargés une fois (GLB, cache commun), mis à la hauteur visée
 async function pksBiblio() {
@@ -392,7 +600,15 @@ async function pksBiblio() {
         tri: r.tri,
         bb: r.bb
       };
-      if (/Normal|Birch/.test(k)) lib[k].loin = pksLoin(r.G); // les feuillus ont leur version de loin
+      // (forêt allégée) la version « moyenne » : feuillus = 1 carte sur 5 et les 3 plus grosses branches ; buissons et fleurs lourds = 1 carte sur 2
+      if (/Normal|Birch/.test(k)) lib[k].moyen = pksLoin(r.G, 5, 2.05, 3);
+      else if (/Pine/.test(k))
+        lib[k].moyen = pksLoin(r.G, 1, 1, 1); // un sapin : le tronc sans ses petites branches
+      else if (!arbre && !/Rock|Grass/.test(k) && r.tri >= 500) {
+        const m = pksLoin(r.G, 2, 1.4, 0);
+        if (m.tri < r.tri * 0.8) lib[k].moyen = m;
+      }
+      if (arbre) lib[k].lointain = pksLointain(k, r.G);
     })
   );
   return lib;
@@ -461,13 +677,6 @@ function pksSemer(lib) {
         z = cz + Math.sin(a) * d;
       if (pksLibre(x, z, 2)) add('Rock_' + (1 + Math.floor(rnd() * 5)), x, z, 0.7 + rnd() * 0.8);
     }
-    for (let i = 0; i < 90; i++) {
-      const a = rnd() * 6.28,
-        d = Math.sqrt(rnd()) * (R + 8),
-        x = cx + Math.cos(a) * d,
-        z = cz + Math.sin(a) * d;
-      if (pksLibre(x, z, 0.5)) add(rnd() < 0.6 ? 'Grass_Large' : 'Grass_Small', x, z, 0.8 + rnd() * 0.6);
-    }
   }
   // arbres isolés dans les prés (dans la zone)
   for (let i = 0; i < 700 && nArbres < 2000; i++) {
@@ -487,57 +696,152 @@ function pksSemer(lib) {
   }
   return { pose, obs, arbres: nArbres, bosquets: nB };
 }
-const pksSorte = k => (/Tree|Rock/.test(k) ? 'arbre' : /Grass/.test(k) ? 'herbe' : 'sous');
+// (forêt allégée) les tuiles (40 m) : la liste de leurs objets (matrice prête), et leur maillage « de loin » fondu (arbres : 1 appel ; rochers : 1 appel)
 function pksForet(lib, S) {
   const grp = new THREE.Group(),
     D = new THREE.Object3D(),
-    par = new Map(); // tuile -> modèle -> poses
+    par = new Map(),
+    compte = {};
   for (const p of S.pose) {
     const tx = Math.floor(p[1] / PKS_TUILE),
       tz = Math.floor(p[3] / PKS_TUILE),
       cle = tx + ',' + tz;
-    if (!par.has(cle)) par.set(cle, { tx, tz, m: new Map() });
-    const T = par.get(cle);
-    if (!T.m.has(p[0])) T.m.set(p[0], []);
-    T.m.get(p[0]).push(p);
+    if (!par.has(cle)) par.set(cle, { tx, tz, L: [] });
+    par.get(cle).L.push(p);
+    compte[p[0]] = (compte[p[0]] || 0) + 1;
   }
-  const tuiles = [];
-  let tri = 0;
+  const tuiles = [],
+    atlas = pksAtlas(lib);
+  let tri = 0,
+    triLoin = 0;
   for (const T of par.values()) {
     const cx = (T.tx + 0.5) * PKS_TUILE,
       cz = (T.tz + 0.5) * PKS_TUILE,
-      U = { x: cx, z: cz, y: hAt(cx, cz), ims: [] };
-    for (const [k, L] of T.m) {
-      const so0 = pksSorte(k),
-        versions = lib[k].loin
-          ? [
-              [lib[k].G, 'arbre'],
-              [lib[k].loin.G, 'loin']
-            ]
-          : [[lib[k].G, so0]];
-      for (const [Gv, so] of versions)
-        for (const m of Gv.children) {
-          const im = new THREE.InstancedMesh(m.geometry, m.material, L.length);
-          L.forEach((p, i) => {
-            D.position.set(p[1], p[2], p[3]);
-            D.rotation.set(0, p[4], 0);
-            D.scale.set(p[5], p[5], p[5]);
-            D.updateMatrix();
-            im.setMatrixAt(i, D.matrix);
-          });
-          im.instanceMatrix.needsUpdate = true;
-          im.frustumCulled = false; // la tuile entière est découpée par packsTick (three.js r128 ne sait pas découper une instance seule)
-          im.receiveShadow = true;
-          grp.add(im);
-          const idx = m.geometry.index,
-            t3 = ((idx ? idx.count : m.geometry.getAttribute('position').count) / 3) * L.length;
-          U.ims.push({ im, so, tri: t3, feuillu: !!lib[k].loin });
-          tri += t3;
-        }
+      U = { x: cx, z: cz, y: hAt(cx, cz), objs: [], loin: null, rocs: null, pres: false, tl: 0, tr: 0 },
+      A = { P: [], N: [], U: [], I: [] }, // les arbres de loin
+      R = { P: [], N: [], U: [], I: [] }; // les rochers
+    let matR = null;
+    const fondre = (O, g, p) => {
+      const c = Math.cos(p[4]),
+        s = Math.sin(p[4]),
+        sc = p[5],
+        base = O.P.length / 3;
+      for (let i = 0; i < g.P.length; i += 3) {
+        const x = g.P[i],
+          y = g.P[i + 1],
+          z = g.P[i + 2];
+        O.P.push(p[1] + (x * c + z * s) * sc, p[2] + y * sc, p[3] + (-x * s + z * c) * sc);
+        O.N.push(g.N[i] * c + g.N[i + 2] * s, g.N[i + 1], -g.N[i] * s + g.N[i + 2] * c);
+      }
+      for (let i = 0; i < g.U.length; i++) O.U.push(g.U[i]);
+      for (let i = 0; i < g.I.length; i++) O.I.push(base + g.I[i]);
+    };
+    for (const p of T.L) {
+      const k = p[0];
+      D.position.set(p[1], p[2], p[3]);
+      D.rotation.set(0, p[4], 0);
+      D.scale.set(p[5], p[5], p[5]);
+      D.updateMatrix();
+      U.objs.push({ k, x: p[1], z: p[3], M: new Float32Array(D.matrix.elements), sous: !/Tree|Rock/.test(k) });
+      tri += lib[k].tri;
+      if (lib[k].lointain) fondre(A, lib[k].lointain, p);
+      else if (/Rock/.test(k)) {
+        const m = lib[k].G.children[0],
+          g = m.geometry;
+        matR = m.material;
+        fondre(
+          R,
+          {
+            P: g.getAttribute('position').array,
+            N: g.getAttribute('normal').array,
+            U: g.getAttribute('uv').array,
+            I: g.index.array
+          },
+          p
+        );
+      }
+    }
+    for (const [O, mat, nom] of [
+      [A, atlas, 'loin'],
+      [R, matR, 'rocs']
+    ]) {
+      if (!O.I.length) continue;
+      const m = new THREE.Mesh(pksGeo(O.P, O.N, O.U, O.I), mat);
+      m.frustumCulled = false; // la tuile est découpée par packsTick
+      m.visible = false;
+      grp.add(m);
+      U[nom] = m;
+      U[nom === 'loin' ? 'tl' : 'tr'] = O.I.length / 3;
+      triLoin += O.I.length / 3;
     }
     tuiles.push(U);
   }
-  return { grp, tuiles, tri };
+  // les réserves des objets proches : un maillage instancié par modèle, par matière et par niveau (près, moyen), pour toute l'île ; packsTick les remplit
+  const res = {};
+  for (const k in compte) {
+    const cap = Math.min(compte[k], /Tree/.test(k) ? 320 : 420),
+      faire = G =>
+        G.children.map(m => {
+          const im = new THREE.InstancedMesh(m.geometry, m.material, cap);
+          im.count = 0;
+          im.visible = false;
+          im.frustumCulled = false;
+          im.receiveShadow = true;
+          grp.add(im);
+          return im;
+        });
+    res[k] = {
+      cap,
+      pres: faire(lib[k].G),
+      moyen: lib[k].moyen ? faire(lib[k].moyen.G) : null,
+      tp: lib[k].tri,
+      tm: lib[k].moyen ? lib[k].moyen.tri : lib[k].tri
+    };
+  }
+  return { grp, tuiles, tri, triLoin, res };
+}
+// les réserves remplies avec les objets des tuiles voisines : le modèle entier à moins de PKS_PRES m, la version moyenne au-delà ; le sous-bois jusqu'à PKS_SOUS_R m ;
+// seulement ce qui est devant la caméra (à l'horizontale, avec une marge de PKS_MARGE rad : packsTick les remplit de nouveau quand on a tourné de la moitié)
+function pksRemplir(dem) {
+  const R = PKS.res,
+    n = {},
+    tv = { pres: 0, moyen: 0, sous: 0 },
+    fx = -Math.sin(LB.yaw),
+    fz = -Math.cos(LB.yaw);
+  PKS.rx = LB.x;
+  PKS.rz = LB.z;
+  PKS.ryaw = LB.yaw;
+  for (const k in R) n[k] = [0, 0];
+  for (const U of PKS.tuiles) {
+    if (!U.pres) continue;
+    for (const o of U.objs) {
+      const d = Math.hypot(o.x - LB.x, o.z - LB.z),
+        r = R[o.k];
+      if (o.sous && d > PKS_SOUS_R) continue;
+      if (d > 8 && ((o.x - LB.x) * fx + (o.z - LB.z) * fz) / d < Math.cos(Math.min(3.1, dem + PKS_MARGE + 6 / d)))
+        continue; // hors de l'écran (un arbre est large de ≈ 6 m)
+      const v = r.moyen && d > PKS_PRES ? 1 : 0,
+        L = v ? r.moyen : r.pres,
+        i = n[o.k][v];
+      if (i >= r.cap) continue;
+      for (const im of L) im.instanceMatrix.array.set(o.M, i * 16);
+      n[o.k][v]++;
+      tv[o.sous ? 'sous' : v || d > PKS_PRES ? 'moyen' : 'pres'] += v ? r.tm : r.tp;
+    }
+  }
+  for (const k in R)
+    for (const [L, c] of [
+      [R[k].pres, n[k][0]],
+      [R[k].moyen, n[k][1]]
+    ])
+      if (L)
+        for (const im of L) {
+          im.count = c;
+          im.visible = c > 0;
+          if (im.instanceMatrix.updateRange) im.instanceMatrix.updateRange.count = c * 16; // three.js : seulement la partie utilisée
+          if (c) im.instanceMatrix.needsUpdate = true;
+        }
+  PKS.tv = tv;
 }
 // ---- les touffes d'herbe et de fleurs autour du joueur : une réserve fixe, reposée quand il a bougé de plus de 8 m (grille fixe : elles ne sautent pas)
 function pksHerbeFaire(lib) {
@@ -567,8 +871,11 @@ const pksHash = (i, j, s) => {
   const v = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453;
   return v - Math.floor(v);
 };
-function pksHerbePoser() {
+function pksHerbePoser(dem) {
   const H = PKS.herbe,
+    fx = -Math.sin(LB.yaw),
+    fz = -Math.cos(LB.yaw),
+    cosM = Math.cos(Math.min(3.1, (dem || 3.1) + PKS_MARGE)),
     D = new THREE.Object3D(),
     c = PKS_HERBE_C,
     R = PKS_HERBE_R,
@@ -585,7 +892,9 @@ function pksHerbePoser() {
       for (let i = i0; i <= i1; i++) {
         const x = (i + pksHash(i, j, 1)) * c,
           z = (j + pksHash(i, j, 2)) * c;
-        if (Math.hypot(x - LB.x, z - LB.z) > R || !pksMasqueOk(x, z)) continue;
+        const dj = Math.hypot(x - LB.x, z - LB.z);
+        if (dj > R || !pksMasqueOk(x, z)) continue;
+        if (dj > 5 && ((x - LB.x) * fx + (z - LB.z) * fz) / dj < cosM) continue; // hors de l'écran
         const r = pksHash(i, j, 3),
           k =
             r < 0.55
@@ -1047,8 +1356,9 @@ async function packsAllumer() {
     lob.add(grp);
     PKS.foret = grp;
     PKS.tuiles = F.tuiles;
+    PKS.res = F.res;
+    PKS.rx = PKS.rz = 1e9;
     PKS.obs = S.obs;
-    pksHerbePoser();
     let max = 0;
     for (let q = 0; q < NV; q++) if (PKS.nh[q] > max) max = PKS.nh[q];
     Object.assign(PKS.info, {
@@ -1057,6 +1367,15 @@ async function packsAllumer() {
       objets: S.pose.length,
       tuiles: F.tuiles.length,
       triangles: Math.round(F.tri),
+      trianglesLoin: Math.round(F.triLoin),
+      modeles: Object.keys(lib)
+        .filter(k => lib[k].moyen || lib[k].lointain)
+        .map(k => [
+          k,
+          lib[k].tri,
+          lib[k].moyen ? lib[k].moyen.tri : 0,
+          lib[k].lointain ? lib[k].lointain.I.length / 3 : 0
+        ]),
       collineMax: +max.toFixed(1),
       ms: Math.round(performance.now() - t0)
     });
@@ -1073,6 +1392,7 @@ function packsEteindre() {
   if (PKS.foret) lob.remove(PKS.foret);
   PKS.foret = null;
   PKS.tuiles = [];
+  PKS.res = null;
   PKS.obs = [];
   PKS.herbe = null;
   PKS.nh = null;
@@ -1117,8 +1437,9 @@ function packsTick(dt) {
     // le cône de la caméra (demi-angle le plus large : en paysage, l'horizontal) ; une tuile = une boule de rayon 34 m
     dg = (lcam.fov * Math.PI) / 360,
     dem = Math.atan(Math.tan(dg) * Math.max(1, lcam.aspect || 1)) + 0.05;
-  let vues = 0;
-  const tv = { arbre: 0, loin: 0, sous: 0, herbe: 0 };
+  let vues = 0,
+    change = false,
+    tl = 0;
   for (const U of PKS.tuiles) {
     const dx = U.x - LB.x,
       dy = U.y + 8 - cy,
@@ -1127,20 +1448,32 @@ function packsTick(dt) {
       R = 34,
       dedans =
         d < R ||
-        Math.acos(Math.max(-1, Math.min(1, (dx * fx + dy * fy + dz * fz) / d))) < dem + Math.asin(Math.min(1, R / d));
-    for (const o of U.ims) {
-      o.im.visible =
-        dedans &&
-        d - R < PKS_LOIN[o.so] &&
-        (o.so === 'loin' ? d - R >= PKS_PRES : o.so !== 'arbre' || !o.feuillu || d - R < PKS_PRES);
-      if (o.im.visible) tv[o.so] += o.tri;
+        Math.acos(Math.max(-1, Math.min(1, (dx * fx + dy * fy + dz * fz) / d))) < dem + Math.asin(Math.min(1, R / d)),
+      // voisine du joueur : ses objets passent dans les réserves (un peu d'élan pour ne pas clignoter à la limite)
+      pres = Math.hypot(dx, dz) < PKS_VOISIN + (U.pres ? 8 : 0);
+    if (pres !== U.pres) {
+      U.pres = pres;
+      change = true;
+    }
+    if (U.loin) {
+      U.loin.visible = !pres && dedans && d - R < PKS_LOIN.loin;
+      if (U.loin.visible) tl += U.tl;
+    }
+    if (U.rocs) {
+      U.rocs.visible = !pres && dedans && d - R < PKS_LOIN.rocs;
+      if (U.rocs.visible) tl += U.tr;
     }
     if (dedans) vues++;
   }
+  let dyaw = Math.abs(LB.yaw - PKS.ryaw) % 6.2832;
+  if (dyaw > 3.1416) dyaw = 6.2832 - dyaw;
+  const tourne = dyaw > PKS_MARGE / 2 || !(dyaw >= 0);
+  if (change || tourne || Math.hypot(LB.x - PKS.rx, LB.z - PKS.rz) > 4) {
+    pksRemplir(dem);
+    if (PKS.herbe) pksHerbePoser(dem);
+  }
   PKS.info.tuilesVues = vues;
-  PKS.info.triVus = tv; // les triangles de la forêt envoyés au dessin, par sorte (sans les touffes autour du joueur)
-  const H = PKS.herbe;
-  if (H && Math.hypot(LB.x - H.sx, LB.z - H.sz) > 8) pksHerbePoser();
+  PKS.info.triVus = Object.assign({ loin: tl }, PKS.tv); // les triangles de la forêt envoyés au dessin, par niveau (sans les touffes autour du joueur)
 }
 // ---- le compteur DEV (mode DEV ouvert, toutes les îles) : images par seconde (moyenne sur 1 s), triangles dessinés, appels de dessin, textures
 function pksCompteur(dt) {

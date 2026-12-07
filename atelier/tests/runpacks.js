@@ -271,6 +271,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (SHOT) await A.screenshot({ path: 'shots/packs-' + n + (R128 ? '-r128' : '') + '.png' });
   }
   console.log('triangles dessinés', JSON.stringify(TR));
+  // (forêt allégée) le budget de la forêt : moins de 520 000 triangles envoyés au dessin dans chaque vue (1,1 à 1,3 million en V19.1)
+  const somme = o => (o.foret ? o.foret.loin + o.foret.pres + o.foret.moyen + o.foret.sous : 1e9);
+  ok(
+    'la forêt allégée tient son budget de triangles dans chaque vue',
+    Object.values(TR).every(o => somme(o) < 520000),
+    Object.fromEntries(Object.entries(TR).map(([n, o]) => [n, somme(o)]))
+  );
   ok(
     'le compte des triangles est lu dans chaque vue',
     Object.values(TR).every(o => o.tri > 0),
