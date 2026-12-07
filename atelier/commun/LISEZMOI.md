@@ -105,3 +105,6 @@ Côté jeu, les petits gestes identiques dans L'Île et Dernier Toit ; les messa
 | `PONT.element(v, cleHeros)` | une des six clés ou `'neutre'` si `v` la porte, sinon la clé du héros |
 | `PONT.reglages(o)` | lit `{ snd, aj, cam }` ou `{ son, sautAuto, camera }` → `{ son, sautAuto, camera }` (une clé absente reste `undefined` : le jeu garde sa valeur) |
 | `PONT.joue(debut, fin, total)` | le champ `joue: { debut, n, total }` du message `fin` ; `null` (champ à omettre) si le joueur a tout joué ou si les nombres ne tiennent pas |
+
+# Le chargeur de modèles .glb (`glb.js`, variable `GLB`) — socle des packs, master prod 7
+`GLB.charger(url)` → `{ G, bb, tri }` : lit un `.glb` (JSON + BIN), cuit les transformations des nœuds dans les sommets, matières Lambert (couleur de base en sRGB, texture `flipY = false`, répétée, mipmaps ; `alphaMode: MASK` → `alphaTest`), normales en octets acceptées (KHR_mesh_quantization). Cache par adresse (fichiers et textures). Marche avec three.js r128 et three-lite. Lu par l'île (`src/ORDRE`) ; **pas encore recopié dans les jeux** (`outils/communs.sh` ne le connaît pas : l'y ajouter le jour où un mini-jeu s'en sert). Les fichiers : `packs/` à la racine (`packs/LICENCES.md`), fabriqués par `outils/packs.py` et `outils/fbx2glb.py`.

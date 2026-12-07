@@ -116,8 +116,16 @@ const terrM = new THREE.Mesh(
 terrM.frustumCulled = false;
 lob.add(terrM);
 function terrDraw() {
-  for (let i = 0; i < NV; i++) HTT[i] = TFIX[i] ? 0 : TH[i] + MH[i];
-  const H = (i, j) => HTT[Math.max(0, Math.min(VN, i)) + Math.max(0, Math.min(VN, j)) * VW];
+  // (socle des packs) les collines de l'essai (PKS.nh, lobby/packs.js) : dans le relief, pas dans la couleur (elles restent vertes : ni roche ni neige)
+  const NHc = PKS && PKS.on && PKS.nh;
+  for (let i = 0; i < NV; i++) HTT[i] = TFIX[i] ? 0 : TH[i] + MH[i] + (NHc ? NHc[i] : 0);
+  const H = (i, j) => HTT[Math.max(0, Math.min(VN, i)) + Math.max(0, Math.min(VN, j)) * VW],
+    H0 = NHc
+      ? (i, j) => {
+          const q = Math.max(0, Math.min(VN, i)) + Math.max(0, Math.min(VN, j)) * VW;
+          return HTT[q] - NHc[q];
+        }
+      : H;
   for (let j = 0; j < VW; j++)
     for (let i = 0; i < VW; i++) {
       const q = i + j * VW,
@@ -125,13 +133,17 @@ function terrDraw() {
         z = VPZ[q],
         r = Math.hypot(x, z);
       if (r > RI + 3) continue;
-      const h = HTT[q],
+      const h0 = HTT[q],
         nx = -(H(i + 1, j) - H(i - 1, j)) / (2 * VC),
         nz = -(H(i, j + 1) - H(i, j - 1)) / (2 * VC),
-        l = 1 / Math.hypot(nx, 1, nz);
-      VNo[q * 3] = nx * l;
-      VNo[q * 3 + 1] = l;
-      VNo[q * 3 + 2] = nz * l;
+        l0 = 1 / Math.hypot(nx, 1, nz),
+        h = NHc ? h0 - NHc[q] : h0, // la couleur : la hauteur et la pente sans les collines de l'essai
+        l = NHc
+          ? 1 / Math.hypot((H0(i + 1, j) - H0(i - 1, j)) / (2 * VC), 1, (H0(i, j + 1) - H0(i, j - 1)) / (2 * VC))
+          : l0;
+      VNo[q * 3] = nx * l0;
+      VNo[q * 3 + 1] = l0;
+      VNo[q * 3 + 2] = nz * l0;
       const n1 = vn(x * 0.07 + 3, z * 0.07 + 9),
         n2 = vn(x * 0.23 + 11, z * 0.23 + 5);
       let c = K.mix(K.mix(TC.a, TC.b, sst(0.25, 0.8, n1)), TC.c, sst(0.55, 0.95, n2) * 0.6);

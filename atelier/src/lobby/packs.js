@@ -1,0 +1,1187 @@
+// [lobby/packs.js] (socle des packs, master prod 7, commande claude/prompt-socle-packs.md, contrat docs/PACKS-CONTRAT.md) L'essai des packs gratuits
+// (Medieval Village MegaKit, Ultimate Stylized Nature : Quaternius, CC0) dans le vrai jeu, pour voir ce qu'un téléphone tient avant de refaire toute l'île.
+// Allumé seulement sur une île d'essai « au maximum » à soi (ou chez un pote venu sur une île d'essai), jamais sur une vraie île ; bouton DEV « Essai des packs ».
+// Ce qu'il fait : le Marchand en pièces du kit (il grandit avec son niveau), un coin de forêt dense à l'est (collines vertes jusqu'à ≈ 30 m, chemin de terre,
+// bosquets, herbe au sol), une texture d'herbe sur tout le terrain ; et, sur toutes les îles en mode DEV, le compteur (images/s, triangles, appels de dessin, textures).
+// Rien ne va dans la sauvegarde ni sur le réseau : les collines (PKS.nh) sont une couche à part, ajoutée à HTT par terrDraw ; les fichiers viennent de packs/ (GLB).
+var PKS = {
+  on: false, // l'essai est allumé (et tout est posé : forêt, Marchand, sol)
+  part: false, // en train de s'allumer ou de s'éteindre
+  url: window.__packsURL || 'packs/',
+  zone: [220, 15, 85], // la forêt : centre (x, z) et rayon (à l'est du Hall des éléments)
+  chemin: [
+    [150, 15],
+    [178, 10],
+    [205, 20],
+    [232, 12],
+    [258, 26],
+    [282, 34]
+  ],
+  pts: [], // le chemin lissé (un point par mètre)
+  nh: null, // les collines : Float32Array(NV), ajoutée à HTT seulement quand l'essai est allumé
+  foret: null, // le groupe de la forêt et ses tuiles
+  tuiles: [],
+  obs: [], // troncs et rochers : cercles d'obstacle [x, z, r]
+  herbe: null, // les touffes autour du joueur
+  masque: null, // la grille (2 m) des places libres de la zone (ni chemin, ni route, ni rivière, ni bâtiment)
+  sol0: null, // la texture du terrain d'avant
+  sol: null,
+  kit: {}, // le Marchand en kit, par niveau : Promise<{ meshes, bb, porte, tri }>
+  err: '',
+  info: {} // ce que l'essai a posé (pour les tests et la fiche)
+};
+// les hauteurs visées des modèles de la nature (m, avant ×1,6 pour les arbres, ×1,2 pour le reste ; master créa)
+const PKS_H = {
+    NormalTree_1: 13,
+    NormalTree_2: 12,
+    NormalTree_3: 11,
+    NormalTree_4: 11,
+    BirchTree_1: 12,
+    BirchTree_2: 14,
+    BirchTree_3: 12,
+    PineTree_1: 12,
+    PineTree_2: 16,
+    PineTree_3: 7,
+    Rock_1: 2.2,
+    Rock_2: 2.6,
+    Rock_3: 3,
+    Rock_4: 4.5,
+    Rock_5: 3.5,
+    Bush: 1.4,
+    Bush_Flowers: 1.5,
+    Bush_Large: 1.6,
+    Bush_Small: 1.1,
+    Flower_1_Clump: 0.8,
+    Flower_2_Clump: 0.6,
+    Flower_3_Clump: 0.6,
+    Flower_4_Clump: 0.6,
+    Plant_Flowers: 1.4,
+    Plant_1: 1.3,
+    Grass_Large: 0.75,
+    Grass_Small: 0.5
+  },
+  PKS_ARBRES = [
+    ['PineTree_1', 2],
+    ['PineTree_2', 3],
+    ['PineTree_3', 1],
+    ['BirchTree_1', 2],
+    ['BirchTree_2', 2],
+    ['BirchTree_3', 1],
+    ['NormalTree_1', 2],
+    ['NormalTree_2', 2],
+    ['NormalTree_3', 1],
+    ['NormalTree_4', 1]
+  ],
+  PKS_SOUS = [
+    ['Bush', 3],
+    ['Bush_Flowers', 3],
+    ['Bush_Large', 2],
+    ['Bush_Small', 2],
+    ['Flower_1_Clump', 2],
+    ['Flower_2_Clump', 2],
+    ['Flower_3_Clump', 2],
+    ['Flower_4_Clump', 2],
+    ['Plant_Flowers', 2],
+    ['Plant_1', 2]
+  ],
+  // distances de dessin par sorte (m, au bord de la tuile) : les arbres et rochers se voient de loin (les feuillus en version « de loin » après PKS_PRES),
+  // le sous-bois de près, les touffes d'herbe tout près ; une tuile = 40 m
+  PKS_LOIN = { arbre: 300, loin: 300, sous: 70, herbe: 55 },
+  PKS_PRES = 15,
+  PKS_TUILE = 40,
+  PKS_HERBE_R = 35, // rayon des touffes autour du joueur
+  PKS_HERBE_C = 1.8, // pas de la grille fixe des touffes
+  PKS_CLE = 'ile5-packs'; // '0' : l'essai éteint par le bouton DEV (dans le téléphone, jamais dans la sauvegarde)
+const pksSst = (a, b, v) => {
+  const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+// l'essai doit-il être allumé ici ? Une île d'essai « au maximum » à soi, ou chez un pote venu sur une île d'essai ; jamais sur une vraie île
+function packsVoulu() {
+  if (window.__nopacks) return false;
+  if (location.protocol === 'file:' && !window.__packsURL) return false; // une page ouverte du disque (les tests) ne peut pas lire packs/
+  const E = window.ESSAI && window.ESSAI.essai();
+  if (!E || !(E.sorte === 'pote' || (E.sorte === 'mien' && E.depart === 'max'))) return false;
+  try {
+    return localStorage.getItem(PKS_CLE) !== '0';
+  } catch (_) {
+    return true;
+  }
+}
+// le point (x, z) est-il dans la zone de la forêt (avec une marge) ?
+function packsDans(x, z, m) {
+  return Math.hypot(x - PKS.zone[0], z - PKS.zone[1]) < PKS.zone[2] + (m || 0);
+}
+const pksRnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+// le chemin : polyligne lissée (Catmull-Rom), un point par mètre
+function pksChemin() {
+  const L = PKS.chemin,
+    pts = [];
+  for (let i = 0; i < L.length - 1; i++) {
+    const p0 = L[Math.max(0, i - 1)],
+      p1 = L[i],
+      p2 = L[i + 1],
+      p3 = L[Math.min(L.length - 1, i + 2)],
+      n = Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]));
+    for (let k = 0; k < n; k++) {
+      const t = k / n,
+        t2 = t * t,
+        t3 = t2 * t,
+        f = (a, b, c, d) =>
+          0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      pts.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  pts.push(L[L.length - 1].slice());
+  PKS.pts = pts;
+}
+function pksCheminD(x, z) {
+  let m = 1e9;
+  for (let i = 0; i < PKS.pts.length; i += 2) {
+    const p = PKS.pts[i],
+      d = Math.hypot(p[0] - x, p[1] - z);
+    if (d < m) m = d;
+  }
+  return m;
+}
+function pksRivD(x, z) {
+  let m = 1e9;
+  for (const R of PAY.riv)
+    for (const p of R.pts) {
+      const d = Math.hypot(p[0] - x, p[1] - z) - p[2];
+      if (d < m) m = d;
+    }
+  return m;
+}
+// les collines (recette relief2 du master créa) : hors du village (pleines à 215 m du centre), jusqu'à ≈ 30 m, qui s'effacent près des rivières,
+// des routes, de la Citadelle, des bâtiments (TLOCK), de la montagne, le long du chemin (≤ 3 m) et au bord de la zone
+function pksCollines() {
+  const nh = new Float32Array(NV),
+    [zx, zz, zr] = PKS.zone;
+  for (let q = 0; q < NV; q++) {
+    const x = VPX[q],
+      z = VPZ[q],
+      r = Math.hypot(x, z),
+      dz = Math.hypot(x - zx, z - zz);
+    if (dz > zr || r < 165 || r > RI - 2 || TLOCK[q] || TFIX[q]) continue;
+    let k = pksSst(165, 215, r) * Math.min(1, (RI - r) / 30 + 0.25) * pksSst(zr, zr - 22, dz) * pksSst(6, 0, MH[q]);
+    if (k <= 0) continue;
+    k *= pksSst(8, 40, pksRivD(x, z));
+    if (k <= 0 || citProche(x, z, 30)) continue;
+    if (payNearRoad(x, z, 6)) continue;
+    if (payNearRoad(x, z, 16)) k *= 0.35;
+    else if (payNearRoad(x, z, 26)) k *= 0.7;
+    let pb = 1e9; // un bâtiment proche : la colline descend vers lui
+    for (const B of save.vil) pb = Math.min(pb, Math.hypot(B.x - x, B.z - z) - rOf(B));
+    k *= pksSst(2, 24, pb);
+    if (k <= 0) continue;
+    const n =
+        Math.sin(x * 0.026 + 1.3) * Math.cos(z * 0.022 - 0.7) * 0.5 +
+        Math.sin(x * 0.009 - z * 0.013 + 2) * 0.35 +
+        Math.sin(x * 0.061 + z * 0.047) * 0.15,
+      kp = pksSst(4, 30, pksCheminD(x, z)),
+      h = k * Math.max(0.6, 13 + n * 19);
+    nh[q] = h * kp + Math.min(h, 3) * (1 - kp);
+  }
+  // les plus hautes ramenées à ≈ 30 m (les effacements autour de la zone, des routes et des bâtiments les tassent)
+  let max = 0;
+  for (let q = 0; q < NV; q++) if (nh[q] > max) max = nh[q];
+  if (max > 1 && max < 30) for (let q = 0; q < NV; q++) nh[q] = Math.min(31, nh[q] * Math.min(1.9, 30 / max));
+  return nh;
+}
+// la grille (2 m) des places libres de la zone : 1 = on peut y semer (ni chemin, ni route, ni rivière, ni bâtiment, ni Citadelle)
+function pksMasque() {
+  const [zx, zz, zr] = PKS.zone,
+    n = Math.ceil((zr * 2) / 2) + 1,
+    M = new Uint8Array(n * n);
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const x = zx - zr + i * 2,
+        z = zz - zr + j * 2;
+      M[i + j * n] = pksLibre(x, z, 0.3) ? 1 : 0;
+    }
+  PKS.masque = { M, n, x0: zx - zr, z0: zz - zr };
+}
+function pksMasqueOk(x, z) {
+  const K = PKS.masque,
+    i = Math.round((x - K.x0) / 2),
+    j = Math.round((z - K.z0) / 2);
+  return i >= 0 && j >= 0 && i < K.n && j < K.n && K.M[i + j * K.n] === 1;
+}
+function pksLibre(x, z, pad) {
+  if (!packsDans(x, z, -2)) return false;
+  if (Math.hypot(x, z) > RI - 5) return false;
+  if (citProche(x, z, pad + 4)) return false;
+  if (payNearRoad(x, z, pad)) return false;
+  if (payNearRiv(x, z, pad + 1)) return false;
+  if (pksCheminD(x, z) < pad + 2.2) return false;
+  for (const B of save.vil) if (Math.hypot(B.x - x, B.z - z) < rOf(B) + pad) return false;
+  return true;
+}
+// ---- le sol : une texture d'herbe (multipliée par les couleurs du terrain), recette du master créa
+function pksSolTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const x = c.getContext('2d'),
+    rnd = pksRnd(7);
+  x.fillStyle = '#dfe9cf';
+  x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9000; i++) {
+    x.strokeStyle = ['#c3d6a4', '#eef5dc', '#b5cc92', '#e3edc8', '#a9c286', '#f2f0c8'][i % 6];
+    x.lineWidth = 1 + rnd() * 1.5;
+    const px = rnd() * 512,
+      py = rnd() * 512,
+      a = -1.57 + (rnd() - 0.5) * 0.9,
+      l = 4 + rnd() * 9;
+    x.beginPath();
+    x.moveTo(px, py);
+    x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l);
+    x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1.8, 1.8); // les UV du terrain sont la position / 9 : une répétition tous les 5 m
+  t.anisotropy = 4;
+  return t;
+}
+// ---- le chemin de terre : un ruban qui suit le sol, bords déchirés (découpés par alphaTest)
+function pksRuban() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 512;
+  const x = c.getContext('2d'),
+    im = x.createImageData(128, 512),
+    rnd = pksRnd(19);
+  for (let j = 0; j < 512; j++)
+    for (let i = 0; i < 128; i++) {
+      const u = Math.abs(i - 64) / 64,
+        nz = (Math.sin(j * 0.21 + i * 0.05) + Math.sin(j * 0.057 + 1.7) + rnd() * 0.8) * 0.12,
+        k = (j * 128 + i) * 4,
+        d = rnd(),
+        base = d < 0.12 ? [122, 96, 64] : d < 0.25 ? [176, 146, 104] : [150, 121, 84];
+      im.data[k] = base[0];
+      im.data[k + 1] = base[1];
+      im.data[k + 2] = base[2];
+      im.data[k + 3] = u + nz < 0.78 ? 255 : 0;
+    }
+  x.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  const mat = new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide, alphaTest: 0.5 }),
+    P = PKS.pts,
+    pos = [],
+    nrm = [],
+    uv = [],
+    idx = [],
+    wd = 3.6;
+  for (let i = 0; i < P.length; i++) {
+    const a = P[Math.max(0, i - 1)],
+      b = P[Math.min(P.length - 1, i + 1)];
+    let dx = b[0] - a[0],
+      dz = b[1] - a[1];
+    const l = Math.hypot(dx, dz) || 1;
+    dx /= l;
+    dz /= l;
+    for (const sg of [-1, 1]) {
+      const px = P[i][0] - (dz * sg * wd) / 2,
+        pz = P[i][1] + (dx * sg * wd) / 2;
+      pos.push(px, hAt(px, pz) + 0.12, pz);
+      nrm.push(0, 1, 0);
+      uv.push(sg < 0 ? 0 : 1, i / 6);
+    }
+    if (i < P.length - 1) idx.push(2 * i, 2 * i + 2, 2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nrm), 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
+  geo.setIndex(new THREE.BufferAttribute(new Uint16Array(idx), 1));
+  const m = new THREE.Mesh(geo, mat);
+  m.frustumCulled = false;
+  return m;
+}
+// ---- la version « de loin » d'un feuillu (bouleaux, arbres normaux), faite au chargement, rien à télécharger de plus :
+// une carte de feuilles sur quatre, agrandie autour de son centre (la silhouette reste), et seulement les 4 plus grosses branches (le reste est caché par les feuilles)
+function pksLoin(G) {
+  const out = new THREE.Group();
+  let tri = 0;
+  for (const m of G.children) {
+    const g = m.geometry,
+      P = g.getAttribute('position').array,
+      N = g.getAttribute('normal').array,
+      U = g.getAttribute('uv').array,
+      I = g.index.array,
+      np = [],
+      nn = [],
+      nu = [],
+      ni = [],
+      copie = (ids, k, c) => {
+        const base = np.length / 3,
+          map = new Map();
+        for (const v of ids) {
+          if (!map.has(v)) {
+            map.set(v, base + map.size);
+            for (let a = 0; a < 3; a++) {
+              np.push(c ? c[a] + (P[v * 3 + a] - c[a]) * k : P[v * 3 + a]);
+              nn.push(N[v * 3 + a]);
+            }
+            nu.push(U[v * 2], U[v * 2 + 1]);
+          }
+          ni.push(map.get(v));
+        }
+      };
+    if (/Leaves/.test(m.material.name)) {
+      // les cartes : deux triangles qui se suivent (un quadrilatère du FBX)
+      for (let t = 0, c = 0; t + 6 <= I.length; t += 6, c++) {
+        if (c % 4) continue;
+        const ids = Array.from(I.subarray(t, t + 6)),
+          ctr = [0, 0, 0];
+        for (const v of ids) for (let a = 0; a < 3; a++) ctr[a] += P[v * 3 + a] / 6;
+        copie(ids, 1.85, ctr);
+      }
+    } else {
+      // les branches : composantes connexes, on garde les 4 plus grandes (taille de leur boîte)
+      const par = new Int32Array(P.length / 3).map((_, i) => i),
+        f = x => {
+          while (par[x] !== x) x = par[x] = par[par[x]];
+          return x;
+        };
+      for (let t = 0; t < I.length; t += 3) {
+        const a = f(I[t]);
+        par[f(I[t + 1])] = a;
+        par[f(I[t + 2])] = a;
+      }
+      const bb = new Map();
+      for (let v = 0; v < P.length / 3; v++) {
+        const r = f(v);
+        if (!bb.has(r)) bb.set(r, [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]);
+        const b = bb.get(r);
+        for (let a = 0; a < 3; a++) {
+          b[a] = Math.min(b[a], P[v * 3 + a]);
+          b[a + 3] = Math.max(b[a + 3], P[v * 3 + a]);
+        }
+      }
+      const tailles = [...bb.entries()]
+          .map(([r, b]) => [r, Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2])])
+          .sort((a, b) => b[1] - a[1]),
+        garde = new Set(tailles.slice(0, 4).map(q => q[0]));
+      const ids = [];
+      for (let t = 0; t < I.length; t += 3) if (garde.has(f(I[t]))) ids.push(I[t], I[t + 1], I[t + 2]);
+      copie(ids, 1, null);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(np), 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nn), 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(nu), 2));
+    geo.setIndex(new THREE.BufferAttribute(np.length / 3 > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), 1));
+    out.add(new THREE.Mesh(geo, m.material));
+    tri += ni.length / 3;
+  }
+  return { G: out, tri };
+}
+// ---- les modèles de la nature : chargés une fois (GLB, cache commun), mis à la hauteur visée
+async function pksBiblio() {
+  const lib = {};
+  await Promise.all(
+    Object.keys(PKS_H).map(async k => {
+      const r = await GLB.charger(PKS.url + 'nat/' + k + '.glb'),
+        arbre = /Tree/.test(k);
+      lib[k] = {
+        G: r.G,
+        s: (PKS_H[k] * (arbre ? 1.6 : 1.2)) / Math.max(0.01, r.bb[4] - r.bb[1]),
+        tri: r.tri,
+        bb: r.bb
+      };
+      if (/Normal|Birch/.test(k)) lib[k].loin = pksLoin(r.G); // les feuillus ont leur version de loin
+    })
+  );
+  return lib;
+}
+// ---- la forêt (recette kitNature du master créa, dans la zone seulement) : bosquets serrés (≈ 16 arbres, 26 buissons et fleurs, 4 rochers, des touffes),
+// arbres isolés dans les prés ; un maillage instancié par modèle, par matière et par tuile de 40 m
+function pksSemer(lib) {
+  const rnd = pksRnd(7),
+    pick = L => {
+      let s = 0;
+      for (const [, w] of L) s += w;
+      let r = rnd() * s;
+      for (const [k, w] of L) {
+        r -= w;
+        if (r <= 0) return k;
+      }
+      return L[0][0];
+    },
+    pose = [], // [modèle, x, y, z, angle, échelle]
+    obs = [];
+  const add = (k, x, z, sc) => {
+    const a = rnd() * 6.2832;
+    pose.push([k, x, hAt(x, z) - 0.08, z, a, lib[k].s * sc]);
+    if (/Tree/.test(k)) obs.push([x, z, 0.55 * sc]);
+    else if (/Rock/.test(k))
+      obs.push([x, z, Math.max(0.6, ((lib[k].bb[3] - lib[k].bb[0]) / 2) * lib[k].s * sc * 0.75)]);
+  };
+  let nArbres = 0;
+  const centres = [
+    [245, -5],
+    [225, 45],
+    [262, 60]
+  ];
+  for (const R of [205, 245, 280])
+    for (let a = 0; a < 360; a += 13) {
+      const t = ((a + R) * Math.PI) / 180;
+      centres.push([Math.sin(t) * R, Math.cos(t) * R]);
+    }
+  let nB = 0;
+  for (const [cx, cz] of centres) {
+    if (!packsDans(cx, cz) || !pksLibre(cx, cz, 4)) continue;
+    nB++;
+    const R = 15 + rnd() * 8,
+      pts = [];
+    for (let i = 0; i < 40 && pts.length < 16; i++) {
+      const a = rnd() * 6.28,
+        d = Math.sqrt(rnd()) * R,
+        x = cx + Math.cos(a) * d,
+        z = cz + Math.sin(a) * d;
+      if (!pksLibre(x, z, 2.5) || pts.some(p => Math.hypot(p[0] - x, p[1] - z) < 4.2)) continue;
+      pts.push([x, z]);
+      add(pick(PKS_ARBRES), x, z, 0.8 + rnd() * 0.45);
+      nArbres++;
+    }
+    for (let i = 0; i < 26; i++) {
+      const a = rnd() * 6.28,
+        d = Math.sqrt(rnd()) * (R + 5),
+        x = cx + Math.cos(a) * d,
+        z = cz + Math.sin(a) * d;
+      if (pksLibre(x, z, 1)) add(pick(PKS_SOUS), x, z, 0.8 + rnd() * 0.5);
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = rnd() * 6.28,
+        d = rnd() * R,
+        x = cx + Math.cos(a) * d,
+        z = cz + Math.sin(a) * d;
+      if (pksLibre(x, z, 2)) add('Rock_' + (1 + Math.floor(rnd() * 5)), x, z, 0.7 + rnd() * 0.8);
+    }
+    for (let i = 0; i < 90; i++) {
+      const a = rnd() * 6.28,
+        d = Math.sqrt(rnd()) * (R + 8),
+        x = cx + Math.cos(a) * d,
+        z = cz + Math.sin(a) * d;
+      if (pksLibre(x, z, 0.5)) add(rnd() < 0.6 ? 'Grass_Large' : 'Grass_Small', x, z, 0.8 + rnd() * 0.6);
+    }
+  }
+  // arbres isolés dans les prés (dans la zone)
+  for (let i = 0; i < 700 && nArbres < 2000; i++) {
+    const a = rnd() * 6.28,
+      r = 135 + rnd() * 160,
+      x = Math.sin(a) * r,
+      z = Math.cos(a) * r;
+    if (!packsDans(x, z) || !pksLibre(x, z, 3)) continue;
+    add(pick(PKS_ARBRES), x, z, 0.8 + rnd() * 0.4);
+    nArbres++;
+    for (let k = 0; k < 3; k++) {
+      const b = rnd() * 6.28,
+        x2 = x + Math.cos(b) * 3.5,
+        z2 = z + Math.sin(b) * 3.5;
+      if (pksLibre(x2, z2, 1)) add(pick(PKS_SOUS), x2, z2, 0.8 + rnd() * 0.4);
+    }
+  }
+  return { pose, obs, arbres: nArbres, bosquets: nB };
+}
+const pksSorte = k => (/Tree|Rock/.test(k) ? 'arbre' : /Grass/.test(k) ? 'herbe' : 'sous');
+function pksForet(lib, S) {
+  const grp = new THREE.Group(),
+    D = new THREE.Object3D(),
+    par = new Map(); // tuile -> modèle -> poses
+  for (const p of S.pose) {
+    const tx = Math.floor(p[1] / PKS_TUILE),
+      tz = Math.floor(p[3] / PKS_TUILE),
+      cle = tx + ',' + tz;
+    if (!par.has(cle)) par.set(cle, { tx, tz, m: new Map() });
+    const T = par.get(cle);
+    if (!T.m.has(p[0])) T.m.set(p[0], []);
+    T.m.get(p[0]).push(p);
+  }
+  const tuiles = [];
+  let tri = 0;
+  for (const T of par.values()) {
+    const cx = (T.tx + 0.5) * PKS_TUILE,
+      cz = (T.tz + 0.5) * PKS_TUILE,
+      U = { x: cx, z: cz, y: hAt(cx, cz), ims: [] };
+    for (const [k, L] of T.m) {
+      const so0 = pksSorte(k),
+        versions = lib[k].loin
+          ? [
+              [lib[k].G, 'arbre'],
+              [lib[k].loin.G, 'loin']
+            ]
+          : [[lib[k].G, so0]];
+      for (const [Gv, so] of versions)
+        for (const m of Gv.children) {
+          const im = new THREE.InstancedMesh(m.geometry, m.material, L.length);
+          L.forEach((p, i) => {
+            D.position.set(p[1], p[2], p[3]);
+            D.rotation.set(0, p[4], 0);
+            D.scale.set(p[5], p[5], p[5]);
+            D.updateMatrix();
+            im.setMatrixAt(i, D.matrix);
+          });
+          im.instanceMatrix.needsUpdate = true;
+          im.frustumCulled = false; // la tuile entière est découpée par packsTick (three.js r128 ne sait pas découper une instance seule)
+          im.receiveShadow = true;
+          grp.add(im);
+          const idx = m.geometry.index,
+            t3 = ((idx ? idx.count : m.geometry.getAttribute('position').count) / 3) * L.length;
+          U.ims.push({ im, so, tri: t3, feuillu: !!lib[k].loin });
+          tri += t3;
+        }
+    }
+    tuiles.push(U);
+  }
+  return { grp, tuiles, tri };
+}
+// ---- les touffes d'herbe et de fleurs autour du joueur : une réserve fixe, reposée quand il a bougé de plus de 8 m (grille fixe : elles ne sautent pas)
+function pksHerbeFaire(lib) {
+  const sortes = ['Grass_Large', 'Grass_Small', 'Flower_2_Clump', 'Flower_3_Clump', 'Flower_4_Clump', 'Bush_Small'],
+    n = Math.ceil((Math.PI * PKS_HERBE_R * PKS_HERBE_R) / (PKS_HERBE_C * PKS_HERBE_C)) + 40,
+    H = { lots: {}, sx: 1e9, sz: 1e9, n: 0 },
+    grp = new THREE.Group();
+  for (const k of sortes) {
+    H.lots[k] = [];
+    for (const m of lib[k].G.children) {
+      const im = new THREE.InstancedMesh(
+        m.geometry,
+        m.material,
+        k === 'Bush_Small' ? 80 : k.startsWith('Flower') ? 160 : n
+      );
+      im.count = 0;
+      im.frustumCulled = false;
+      grp.add(im);
+      H.lots[k].push(im);
+    }
+  }
+  H.grp = grp;
+  H.lib = lib;
+  return H;
+}
+const pksHash = (i, j, s) => {
+  const v = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+function pksHerbePoser() {
+  const H = PKS.herbe,
+    D = new THREE.Object3D(),
+    c = PKS_HERBE_C,
+    R = PKS_HERBE_R,
+    n = {};
+  H.sx = LB.x;
+  H.sz = LB.z;
+  for (const k in H.lots) n[k] = 0;
+  if (packsDans(LB.x, LB.z, R)) {
+    const i0 = Math.floor((LB.x - R) / c),
+      i1 = Math.ceil((LB.x + R) / c),
+      j0 = Math.floor((LB.z - R) / c),
+      j1 = Math.ceil((LB.z + R) / c);
+    for (let j = j0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++) {
+        const x = (i + pksHash(i, j, 1)) * c,
+          z = (j + pksHash(i, j, 2)) * c;
+        if (Math.hypot(x - LB.x, z - LB.z) > R || !pksMasqueOk(x, z)) continue;
+        const r = pksHash(i, j, 3),
+          k =
+            r < 0.55
+              ? 'Grass_Large'
+              : r < 0.88
+                ? 'Grass_Small'
+                : r < 0.97
+                  ? 'Flower_' + (2 + Math.floor(pksHash(i, j, 4) * 3)) + '_Clump'
+                  : 'Bush_Small',
+          L = H.lots[k];
+        if (n[k] >= L[0].instanceMatrix.count) continue;
+        const s = H.lib[k].s * (0.7 + pksHash(i, j, 5) * 0.7);
+        D.position.set(x, hAt(x, z) - 0.05, z);
+        D.rotation.set(0, pksHash(i, j, 6) * 6.2832, 0);
+        D.scale.set(s, s, s);
+        D.updateMatrix();
+        for (const im of L) im.setMatrixAt(n[k], D.matrix);
+        n[k]++;
+      }
+  }
+  let t = 0;
+  for (const k in H.lots)
+    for (const im of H.lots[k]) {
+      im.count = n[k];
+      im.visible = n[k] > 0;
+      im.instanceMatrix.needsUpdate = true;
+      t += n[k];
+    }
+  H.n = t / 1; // touffes posées (comptées par matière : une touffe de deux matières compte deux fois)
+}
+// ---- le Marchand en pièces du kit (recette build(L) du master créa) : N1 une aile, un étage ; N2 + un étage + balcon ; N3 + 2e aile + place pavée ;
+// N4 3 étages + tour ; N5 cheminées, lierre, étals ; N6 tour de 6 étages. Les pièces d'une même matière sont fondues en un seul maillage (≈ 12 appels de dessin).
+async function pksKitPiece(n) {
+  return GLB.charger(PKS.url + 'kit/' + n + '.glb');
+}
+async function pksKitConstruire(L) {
+  const PI = Math.PI,
+    pieces = [], // [géométrie, matière, x, y, z, ry, sx, sy, sz]
+    portes = [],
+    boites = []; // l'intérieur sombre (on ne voit pas le vide par les fenêtres) : [x, y, z, w, h, d]
+  const put = async (n, x, y, z, ry, s) => {
+    const { G } = await pksKitPiece(n);
+    s = s || [1, 1, 1];
+    for (const m of G.children) pieces.push([m.geometry, m.material, x, y, z, ry || 0, s[0], s[1], s[2]]);
+    // les fenêtres vitrées et les portes dans les murs qui en ont
+    const ex = /Window_Wide_Round/.test(n)
+      ? [['Window_Wide_Round1', 0]]
+      : /Window_Thin_Round/.test(n)
+        ? [['Window_Thin_Round1', 0]]
+        : /Door_Round/.test(n)
+          ? [['Door_2_Round', -0.55]]
+          : [];
+    for (const [e, dx] of ex) {
+      const r = await pksKitPiece(e),
+        c = Math.cos(ry || 0),
+        sn = Math.sin(ry || 0),
+        dz = e.startsWith('Door') ? -0.05 : 0;
+      for (const m of r.G.children)
+        pieces.push([m.geometry, m.material, x + c * dx + sn * dz, y, z - sn * dx + c * dz, ry || 0, 1, 1, 1]);
+      if (e.startsWith('Door') && y === 0) portes.push([x, z, ry || 0]);
+    }
+  };
+  const H = 3,
+    ailes = L >= 3 ? 2 : 1,
+    etages = L >= 4 ? 3 : L >= 2 ? 2 : 1,
+    x0 = -8,
+    x1 = ailes === 2 ? 8 : 0,
+    n = (x1 - x0) / 2;
+  for (let f = 0; f < etages; f++) {
+    const y = f * H;
+    for (let i = 0; i < n; i++) {
+      const x = x0 + 1 + 2 * i,
+        mid = i === Math.floor(n / 2) - 1 || i === Math.floor(n / 2);
+      let fr, bk;
+      if (f === 0) {
+        fr = mid ? 'Wall_UnevenBrick_Door_Round' : 'Wall_UnevenBrick_Window_Wide_Round';
+        bk = i % 2 ? 'Wall_UnevenBrick_Window_Wide_Round' : 'Wall_UnevenBrick_Straight';
+      } else if (f === 1) {
+        fr = i % 2 ? 'Wall_Plaster_WoodGrid' : 'Wall_Plaster_Window_Wide_Round';
+        bk = i % 2 ? 'Wall_Plaster_Straight' : 'Wall_Plaster_Window_Wide_Round';
+      } else {
+        fr = i % 2 ? 'Wall_Plaster_Window_Thin_Round' : 'Wall_Plaster_WoodGrid';
+        bk = i % 2 ? 'Wall_Plaster_WoodGrid' : 'Wall_Plaster_Window_Thin_Round';
+      }
+      await put(fr, x, y, 7, 0);
+      await put(bk, x, y, -7, PI);
+    }
+    for (let k = 0; k < 7; k++) {
+      const z = -6 + 2 * k,
+        sd =
+          f === 0
+            ? k % 2
+              ? 'Wall_UnevenBrick_Window_Wide_Round'
+              : 'Wall_UnevenBrick_Straight'
+            : k % 2
+              ? 'Wall_Plaster_Window_Wide_Round'
+              : 'Wall_Plaster_WoodGrid';
+      await put(sd, x0, y, z, -PI / 2);
+      await put(
+        L >= 4 && z >= 3 ? (f === 0 ? 'Wall_UnevenBrick_Straight' : 'Wall_Plaster_Straight') : sd,
+        x1,
+        y,
+        z,
+        PI / 2
+      );
+    }
+    for (const [cx, cz, r] of [
+      [x1, 7, 0],
+      [x0, 7, -PI / 2],
+      [x0, -7, PI],
+      [x1, -7, PI / 2]
+    ])
+      await put(f === 0 ? 'Corner_Exterior_Brick' : 'Corner_Exterior_Wood', cx, y, cz, r);
+  }
+  const top = etages * H;
+  boites.push([(x0 + x1) / 2, top / 2, 0, x1 - x0 - 0.8, top - 0.2, 13.2]);
+  for (let w = 0; w < ailes; w++) {
+    const x = x0 + 4 + 8 * w;
+    await put('Roof_RoundTiles_8x14', x, top, 0, 0);
+    await put('Roof_Front_Brick8', x, top, 7, 0);
+    await put('Roof_Front_Brick8', x, top, -7, PI);
+  }
+  if (L >= 5) {
+    await put('Prop_Chimney', x0 + 2.5, top + 2.2, -3.5, 0);
+    if (ailes === 2) await put('Prop_Chimney', 5.6, top + 2.2, 2.5, 0);
+  }
+  if (L >= 2)
+    for (let i = 1; i < n - 1; i++) {
+      const x = x0 + 1 + 2 * i;
+      await put('Floor_WoodDark', x, 3.02, 8, 0);
+      await put('Balcony_Cross_Straight', x, 3.02, 8, 0);
+      if (i === 1 || i === n - 2) await put('Prop_Support', x - 1, 0.1, 7, 0);
+    }
+  let tour = null;
+  if (L >= 4) {
+    const tf = L >= 6 ? 6 : 3;
+    for (let f = 0; f < tf; f++) {
+      const y = f * H,
+        w =
+          f === 0
+            ? 'Wall_UnevenBrick_Door_Round'
+            : f % 2
+              ? 'Wall_UnevenBrick_Window_Thin_Round'
+              : 'Wall_UnevenBrick_Straight';
+      await put(w, 9, y, 7, 0);
+      await put(f % 2 ? 'Wall_UnevenBrick_Straight' : 'Wall_UnevenBrick_Window_Thin_Round', 11, y, 7, 0);
+      for (const z of [4, 6])
+        await put(f % 2 ? 'Wall_UnevenBrick_Window_Thin_Round' : 'Wall_UnevenBrick_Straight', 12, y, z, PI / 2);
+      for (const x of [9, 11]) await put('Wall_UnevenBrick_Straight', x, y, 3, PI);
+      if (f >= etages) for (const z of [4, 6]) await put('Wall_UnevenBrick_Straight', 8, y, z, -PI / 2);
+      for (const [cx, cz, r] of [
+        [12, 7, 0],
+        [12, 3, PI / 2],
+        [8, 3, PI],
+        [8, 7, -PI / 2]
+      ])
+        if (f >= etages || cx === 12) await put('Corner_Exterior_Brick', cx, y, cz, r);
+    }
+    boites.push([10, (tf * H) / 2, 5, 3.4, tf * H - 0.4, 3.4]);
+    await put('Roof_Tower_RoundTiles', 10, tf * H, 5, 0);
+    tour = tf * H;
+  }
+  const caisse = [0.6, 0.6, 0.6];
+  if (L >= 3) {
+    for (let x = -13; x <= 15; x += 2) for (let z = 8; z <= 18; z += 2) await put('Floor_UnevenBrick', x, 0.04, z, 0);
+    await put('Prop_Wagon', -12.5, 0.05, 16.5, 0.9, caisse);
+    for (const [x, y, z, r] of [
+      [-5.5, 0.05, 9.2, 0.2],
+      [-4.4, 0.05, 9.5, -0.3],
+      [-5, 1.1, 9.3, 0.6],
+      [5.2, 0.05, 9.4, 0.1],
+      [6.3, 0.05, 9.1, 0.4]
+    ])
+      await put('Prop_Crate', x, y * 0.6, z, r, caisse);
+  } else
+    for (const [x, y, z, r] of [
+      [-5.5, 0.05, 9.2, 0.2],
+      [-2.4, 0.05, 9.5, -0.3]
+    ])
+      await put('Prop_Crate', x, y, z, r, caisse);
+  if (L >= 5)
+    for (const [x, y, z, r] of [
+      [x0 - 0.05, 5.6, 5, -PI / 2],
+      [x1 + 0.05, 5.6, -4, PI / 2],
+      [-2.9, 2.9, 7.1, 0],
+      [x0 - 0.05, 5.6, -2, -PI / 2]
+    ])
+      await put('Prop_Vine1', x, y, z, r);
+  // les pièces fondues par matière (même nom, même texture)
+  const lots = new Map();
+  for (const p of pieces) {
+    const M = p[1],
+      cle = M.name + '|' + (M.map && M.map.image ? M.map.image.src : '') + '|' + (M.transparent ? 1 : 0);
+    if (!lots.has(cle)) lots.set(cle, { M, L: [] });
+    lots.get(cle).L.push(p);
+  }
+  const meshes = [],
+    bb = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
+  let tri = 0;
+  for (const { M, L: lot } of lots.values()) {
+    let nv = 0,
+      ni = 0;
+    for (const p of lot) {
+      nv += p[0].getAttribute('position').count;
+      ni += p[0].index ? p[0].index.count : p[0].getAttribute('position').count;
+    }
+    const P = new Float32Array(nv * 3),
+      N = new Float32Array(nv * 3),
+      U = new Float32Array(nv * 2),
+      I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+    let ov = 0,
+      oi = 0;
+    for (const p of lot) {
+      const [g, , x, y, z, ry, sx, sy, sz] = p,
+        c = Math.cos(ry),
+        s = Math.sin(ry),
+        pa = g.getAttribute('position').array,
+        na = g.getAttribute('normal').array,
+        ua = g.getAttribute('uv').array,
+        n2 = pa.length / 3;
+      for (let k = 0; k < n2; k++) {
+        const px = pa[k * 3] * sx,
+          py = pa[k * 3 + 1] * sy,
+          pz = pa[k * 3 + 2] * sz,
+          X = c * px + s * pz + x,
+          Y = py + y,
+          Z = -s * px + c * pz + z,
+          q = (ov + k) * 3;
+        P[q] = X;
+        P[q + 1] = Y;
+        P[q + 2] = Z;
+        if (X < bb[0]) bb[0] = X;
+        if (Y < bb[1]) bb[1] = Y;
+        if (Z < bb[2]) bb[2] = Z;
+        if (X > bb[3]) bb[3] = X;
+        if (Y > bb[4]) bb[4] = Y;
+        if (Z > bb[5]) bb[5] = Z;
+        const nx = na[k * 3],
+          nz = na[k * 3 + 2];
+        N[q] = c * nx + s * nz;
+        N[q + 1] = na[k * 3 + 1];
+        N[q + 2] = -s * nx + c * nz;
+        U[(ov + k) * 2] = ua[k * 2];
+        U[(ov + k) * 2 + 1] = ua[k * 2 + 1];
+      }
+      if (g.index) {
+        const ia = g.index.array;
+        for (let k = 0; k < ia.length; k++) I[oi + k] = ia[k] + ov;
+        oi += ia.length;
+      } else {
+        for (let k = 0; k < n2; k++) I[oi + k] = ov + k;
+        oi += n2;
+      }
+      ov += n2;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+    geo.setIndex(new THREE.BufferAttribute(I, 1));
+    meshes.push({ geo, M });
+    tri += ni / 3;
+  }
+  const noir = new THREE.MeshBasicMaterial({ color: 0x2a1c12 });
+  for (const b of boites) {
+    const geo = new THREE.BoxGeometry(b[3], b[4], b[5]);
+    geo.translate(b[0], b[1], b[2]);
+    meshes.push({ geo, M: noir });
+    tri += 12;
+  }
+  // les deux étals rayés faits en code (violet / rouge), dès le niveau 5 : faits pour chaque Marchand posé (three-lite ne sait pas cloner un groupe)
+  const etals = () => {
+    const out = [];
+    if (L < 5) return out;
+    const rayures = (c1, c2) => {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 64;
+      const x = c.getContext('2d');
+      for (let i = 0; i < 8; i++) {
+        x.fillStyle = i % 2 ? c2 : c1;
+        x.fillRect(i * 32, 0, 32, 64);
+      }
+      return new THREE.CanvasTexture(c);
+    };
+    const bois = new THREE.MeshLambertMaterial({ color: 0x7a5232 });
+    for (const [sx, sz, c1, c2] of [
+      [-8.6, 11.5, '#7b3fa8', '#f2ead8'],
+      [8.2, 11.5, '#b8322c', '#f2ead8']
+    ]) {
+      const S = new THREE.Group();
+      S.position.set(sx, 0.05, sz);
+      S.scale.set(0.6, 0.6, 0.6);
+      const boite = (w, h, d, x, y, z) => {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bois);
+        b.position.set(x, y, z);
+        S.add(b);
+      };
+      for (const [px, pz] of [
+        [-2, -1.2],
+        [2, -1.2],
+        [-2, 1.2],
+        [2, 1.2]
+      ])
+        boite(0.16, 2.6, 0.16, px, 1.3, pz);
+      boite(4.2, 0.14, 2.0, 0, 1.0, 0.1);
+      const toile = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.8, 3.0),
+        new THREE.MeshLambertMaterial({ map: rayures(c1, c2), side: THREE.DoubleSide })
+      );
+      toile.position.set(0, 2.75, 0.2);
+      toile.rotation.x = -Math.PI / 2 + 0.32;
+      S.add(toile);
+      out.push(S);
+    }
+    return out;
+  };
+  if (L >= 5) tri += 124;
+  // les murs (cercles d'obstacle, repère du kit) : le tour du bâtiment principal, la tour
+  const murs = [],
+    bord = (ax, az, bx, bz) => {
+      const l = Math.hypot(bx - ax, bz - az),
+        k = Math.max(1, Math.round(l / 1.6));
+      for (let i = 0; i <= k; i++) murs.push([ax + ((bx - ax) * i) / k, az + ((bz - az) * i) / k]);
+    };
+  bord(x0, -7, x1, -7);
+  bord(x0, 7, x1, 7);
+  bord(x0, -7, x0, 7);
+  bord(x1, -7, x1, 7);
+  if (tour) {
+    bord(8, 7, 12, 7);
+    bord(12, 3, 12, 7);
+    bord(8, 3, 12, 3);
+  }
+  const porte = portes.length
+    ? portes.reduce((a, p) => (Math.abs(p[0] - (x0 + x1) / 2) < Math.abs(a[0] - (x0 + x1) / 2) ? p : a))
+    : [(x0 + x1) / 2, 7];
+  return { meshes, etals, bb, porte, murs, tri, haut: Math.max(top + 5, tour ? tour + 6 : 0) };
+}
+// le Marchand d'aujourd'hui caché, la maison du kit à sa place (dans son groupe : elle suit sa place et son sens). Appelé par vilView (lobby/village.js) et à l'allumage
+function packsMarchand(B, g) {
+  if (!PKS || !PKS.on || !g || B.t !== 'marchand') return;
+  const L = lvOf(B);
+  if (!PKS.kit[L]) {
+    PKS.kit[L] = pksKitConstruire(L);
+    PKS.kit[L].catch(e => {
+      PKS.err = 'kit : ' + e.message;
+      delete PKS.kit[L];
+    });
+  }
+  PKS.kit[L].then(K => {
+    if (!PKS.on || vilV.get(B.id) !== g || g.userData.pks) return;
+    const u = g.userData,
+      // l'échelle : ≈ ×2 au niveau 6 (portes ≈ 5 m), proportionnelle à GEANT_G.marchand, et toujours dans le rayon du Marchand (RADS.marchand)
+      cx = (K.bb[0] + K.bb[3]) / 2,
+      cz = (K.bb[2] + K.bb[5]) / 2,
+      rk = Math.hypot((K.bb[3] - K.bb[0]) / 2, (K.bb[5] - K.bb[2]) / 2),
+      s = Math.min((GEANT_G.marchand(L) * 2) / GEANT_G.marchand(6), (rOf(B) * 0.97) / rk),
+      W = new THREE.Group();
+    for (const q of K.meshes) {
+      const m = new THREE.Mesh(q.geo, q.M);
+      m.position.set(-cx, 0, -cz);
+      W.add(m);
+    }
+    for (const e of K.etals()) {
+      e.position.x -= cx;
+      e.position.z -= cz;
+      W.add(e);
+    }
+    // le PNJ devant la porte (l'ancien comptoir est caché avec le modèle)
+    const npc = mdlOf('set.marchand', undefined, undefined, { cast: false });
+    npc.position.set((K.porte[0] - cx) * 1, 0, (K.porte[1] + 2.2 - cz) * 1);
+    npc.scale.multiplyScalar(1 / s);
+    W.add(npc);
+    W.scale.setScalar(s);
+    g.add(W);
+    u.pks = {
+      W,
+      inn: g.children[0],
+      cols: u.cols,
+      marche: u.marche,
+      porte: u.porte,
+      mar: u.mar,
+      articles: u.articles,
+      npc: u.npc,
+      labY: u.lab ? u.lab.position.y : 0,
+      hvY: u.hvY,
+      s,
+      L
+    };
+    g.children[0].visible = false; // le modèle d'aujourd'hui, son intérieur, ses marchandises, le PNJ derrière son comptoir
+    u.mar = null;
+    u.npc = null;
+    u.articles = [];
+    u.marche = null;
+    u.porte = [(K.porte[0] - cx) * s, (K.porte[1] + 3.2 - cz) * s];
+    u.cols = K.murs.map(p => vilMonde(B, (p[0] - cx) * s, (p[1] - cz) * s).concat(1.1 * s));
+    if (u.lab) u.lab.position.y = K.haut * s + 2.5;
+    if (u.hv) {
+      u.hvY = K.haut * s + 4.2;
+      u.hv.position.y = u.hvY;
+    }
+    PKS.info.marchand = {
+      niveau: L,
+      echelle: +s.toFixed(3),
+      triangles: K.tri,
+      rayon: +(rk * s).toFixed(1),
+      rayonMax: +rOf(B).toFixed(1)
+    };
+    vilGround();
+  });
+}
+function pksMarchandRendre(g) {
+  const u = g.userData,
+    o = u.pks;
+  if (!o) return;
+  g.remove(o.W);
+  o.inn.visible = true;
+  Object.assign(u, {
+    cols: o.cols,
+    marche: o.marche,
+    porte: o.porte,
+    mar: o.mar,
+    articles: o.articles,
+    npc: o.npc,
+    hvY: o.hvY
+  });
+  if (u.lab) u.lab.position.y = o.labY;
+  if (u.hv) u.hv.position.y = o.hvY;
+  u.pks = null;
+}
+// ---- allumer / éteindre
+async function packsAllumer() {
+  PKS.part = true;
+  PKS.err = '';
+  const t0 = performance.now();
+  try {
+    pksChemin();
+    PKS.nh = pksCollines();
+    PKS.on = true; // dès maintenant : terrDraw ajoute les collines, payScatter laisse la zone libre, vilView pose le Marchand en kit
+    terrDraw();
+    pksMasque();
+    // le sol : la texture d'herbe
+    PKS.sol0 = terrM.material.map;
+    PKS.sol = PKS.sol || pksSolTexture();
+    terrM.material.map = PKS.sol;
+    terrM.material.needsUpdate = true;
+    for (const B of save.vil) if (B.t === 'marchand') packsMarchand(B, vilV.get(B.id));
+    const lib = await pksBiblio();
+    if (!PKS.on) return;
+    const S = pksSemer(lib),
+      F = pksForet(lib, S),
+      grp = new THREE.Group();
+    grp.add(F.grp);
+    PKS.ruban = pksRuban();
+    grp.add(PKS.ruban);
+    PKS.herbe = pksHerbeFaire(lib);
+    grp.add(PKS.herbe.grp);
+    lob.add(grp);
+    PKS.foret = grp;
+    PKS.tuiles = F.tuiles;
+    PKS.obs = S.obs;
+    pksHerbePoser();
+    let max = 0;
+    for (let q = 0; q < NV; q++) if (PKS.nh[q] > max) max = PKS.nh[q];
+    Object.assign(PKS.info, {
+      arbres: S.arbres,
+      bosquets: S.bosquets,
+      objets: S.pose.length,
+      tuiles: F.tuiles.length,
+      triangles: Math.round(F.tri),
+      collineMax: +max.toFixed(1),
+      ms: Math.round(performance.now() - t0)
+    });
+    payMark();
+  } catch (e) {
+    PKS.err = e.message;
+    console.error('packs', e);
+  } finally {
+    PKS.part = false;
+  }
+}
+function packsEteindre() {
+  PKS.on = false;
+  if (PKS.foret) lob.remove(PKS.foret);
+  PKS.foret = null;
+  PKS.tuiles = [];
+  PKS.obs = [];
+  PKS.herbe = null;
+  PKS.nh = null;
+  if (PKS.sol0) {
+    terrM.material.map = PKS.sol0;
+    terrM.material.needsUpdate = true;
+  }
+  for (const B of save.vil) if (B.t === 'marchand' && vilV.get(B.id)) pksMarchandRendre(vilV.get(B.id));
+  terrDraw();
+  vilGround();
+  payMark();
+  PKS.info = {};
+}
+// le bouton DEV « Essai des packs : oui / non » (seulement sur une île d'essai)
+function packsDevHtml(B) {
+  const E = window.ESSAI && window.ESSAI.essai();
+  if (!E) return '';
+  return B('pks', 'Essai des packs : ' + (packsVoulu() ? 'oui' : 'non'), packsVoulu());
+}
+function packsBascule() {
+  try {
+    localStorage.setItem(PKS_CLE, packsVoulu() ? '0' : '1');
+  } catch (_) {}
+  toast(packsVoulu() ? 'Essai des packs : allumé' : 'Essai des packs : éteint');
+}
+// ---- à chaque image : allumer ou éteindre si besoin, découper les tuiles (hors de l'écran ou trop loin), reposer les touffes, le compteur DEV
+function packsTick(dt) {
+  pksCompteur(dt);
+  if (PKS.part) return;
+  const v = packsVoulu();
+  if (v && !PKS.on) {
+    // on attend que le paysage soit fait (rivières, routes) : les collines et la forêt s'en écartent
+    if (PAY && PAY.th && !(PAY.dirty > 0) && LB.on) packsAllumer();
+    return;
+  }
+  if (!v && PKS.on) return packsEteindre();
+  if (!PKS.on || !PKS.foret) return;
+  const cy = LB.y + (LB.eye || 1.6),
+    fx = -Math.sin(LB.yaw) * Math.cos(LB.pitch),
+    fy = Math.sin(LB.pitch),
+    fz = -Math.cos(LB.yaw) * Math.cos(LB.pitch),
+    // le cône de la caméra (demi-angle le plus large : en paysage, l'horizontal) ; une tuile = une boule de rayon 34 m
+    dg = (lcam.fov * Math.PI) / 360,
+    dem = Math.atan(Math.tan(dg) * Math.max(1, lcam.aspect || 1)) + 0.05;
+  let vues = 0;
+  const tv = { arbre: 0, loin: 0, sous: 0, herbe: 0 };
+  for (const U of PKS.tuiles) {
+    const dx = U.x - LB.x,
+      dy = U.y + 8 - cy,
+      dz = U.z - LB.z,
+      d = Math.hypot(dx, dy, dz),
+      R = 34,
+      dedans =
+        d < R ||
+        Math.acos(Math.max(-1, Math.min(1, (dx * fx + dy * fy + dz * fz) / d))) < dem + Math.asin(Math.min(1, R / d));
+    for (const o of U.ims) {
+      o.im.visible =
+        dedans &&
+        d - R < PKS_LOIN[o.so] &&
+        (o.so === 'loin' ? d - R >= PKS_PRES : o.so !== 'arbre' || !o.feuillu || d - R < PKS_PRES);
+      if (o.im.visible) tv[o.so] += o.tri;
+    }
+    if (dedans) vues++;
+  }
+  PKS.info.tuilesVues = vues;
+  PKS.info.triVus = tv; // les triangles de la forêt envoyés au dessin, par sorte (sans les touffes autour du joueur)
+  const H = PKS.herbe;
+  if (H && Math.hypot(LB.x - H.sx, LB.z - H.sz) > 8) pksHerbePoser();
+}
+// ---- le compteur DEV (mode DEV ouvert, toutes les îles) : images par seconde (moyenne sur 1 s), triangles dessinés, appels de dessin, textures
+function pksCompteur(dt) {
+  const C = (PKS.cpt = PKS.cpt || { t: 0, n: 0, el: null, txt: '' }),
+    on = !!(save && save.dev) && !window.__nocompteur;
+  if (!C.el) {
+    C.el = document.createElement('div');
+    C.el.id = 'pkCpt';
+    document.body.appendChild(C.el);
+  }
+  C.el.hidden = !on;
+  if (!on) return;
+  C.t += dt;
+  C.n++;
+  if (C.t < 1) return;
+  const I = renderer.info || {},
+    R = I.render || {},
+    M = I.memory || {},
+    f = v =>
+      v === undefined || v === null
+        ? '—'
+        : v >= 1e6
+          ? (v / 1e6).toFixed(2) + ' M'
+          : v >= 1e4
+            ? Math.round(v / 1e3) + ' k'
+            : '' + v;
+  C.ips = Math.round(C.n / C.t);
+  C.tri = R.triangles;
+  C.appels = R.calls;
+  C.tex = M.textures;
+  C.txt =
+    C.ips +
+    ' img/s · ' +
+    f(C.tri) +
+    ' tri · ' +
+    f(C.appels) +
+    ' appels · ' +
+    f(C.tex) +
+    ' tex' +
+    (PKS.on ? ' · packs' : '');
+  C.el.textContent = C.txt;
+  C.t = 0;
+  C.n = 0;
+}

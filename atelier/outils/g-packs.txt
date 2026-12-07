@@ -1,0 +1,19 @@
+# (socle des packs, master prod 7) lobby/packs.js, commun/glb.js
+PKS
+GLB
+packsVoulu
+packsDans
+packsTick
+pksCheminD
+pksMasqueOk
+terrM
+terrDraw
+vilV
+vilGround
+lvOf
+rOf
+NV
+HTT
+MH
+renderer
+lcam

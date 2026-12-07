@@ -97,6 +97,7 @@ L'Île céleste : le lobby, son village, ses bâtiments, le Guide, les deux port
 - `habitants.js` : Les habitants du village : ils vont d'un bâtiment à l'autre par les chemins ; (île vivante) chacun son métier, son outil et son geste devant son bâtiment (`pnjGeste`), le porteur fait la navette Mine → Marchand, les gardes la ronde (`pnjRonde`), les troupes s'entraînent au Camp ; refaits quand la répartition change (`pnjSigne`).
 - `paroles.js` : (île vivante) la bulle d'un villageois quand on passe près de lui (`parTick`, `parPhrase`) : nouvelles de l'île (pastilles, journal du crew), conseils, blagues du métier.
 - `paysage-vie.js` (76 lignes) : Le paysage : reconstruction quand l'île change, et sa vie à chaque image.
+- `packs.js` : (socle des packs) l'essai des packs gratuits sur une île d'essai « au maximum » (Marchand en pièces du kit, forêt dense de l'est, collines, chemin, herbe au sol) et le compteur DEV ; contrat `docs/PACKS-CONTRAT.md`.
 
 ## interface/
 
