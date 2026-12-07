@@ -1,13 +1,13 @@
 {
  "v": 1,
- "etat": "encours",
+ "etat": "fini",
  "n": 21,
  "cle": "studio.moulin-a-vent",
  "page": "index.html",
  "nom": "Moulin à vent",
  "qui": "le Claude de Grand Dieu tout-puissant (Studio)",
- "phrase": "Le Moulin à vent devient l'unique exemple du Studio : le même modèle aux six étapes (fiche, croquis, maquette, modèle, ailes qui tournent, collisions).",
- "heure": "2026-12-07T11:45:33Z",
+ "phrase": "Le Moulin à vent est l'exemple unique du Studio, complet aux six étapes.",
+ "heure": "2026-12-07T11:46:57Z",
  "source": "dessin/modeles/lobby/studio-moulin-a-vent.js",
  "etapes": [
   {
