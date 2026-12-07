@@ -1,25 +1,15 @@
 {
  "v": 1,
  "etat": "encours",
- "n": 24,
+ "n": 25,
  "cle": "studio.rabbit-head",
  "page": "index.html",
- "nom": "Lapin roi (maquette)",
+ "nom": "Lapin roi",
  "qui": "Claude du dessinateur",
- "phrase": "Le roi : cape, col, couronne et sceptre (maquette finie)",
- "heure": "2026-12-07T18:55:00Z",
+ "phrase": "Les couleurs : fourrure crème, oreilles roses, cape rouge, couronne et sceptre en or",
+ "heure": "2026-12-07T19:11:24Z",
  "source": "dessin/modeles/lobby/studio-rabbit-head.js",
  "etapes": [
-  {
-   "n": 20,
-   "fichier": "etapes/20.js",
-   "heure": "2026-12-07T10:54:38Z",
-   "phrase": "Étape Au jeu du Studio : la Fontaine des vœux reçoit ses collisions (deux cercles au sol), son emprise (2,4 m) et sa version de loin.",
-   "cle": "studio.fontaine-des-voeux",
-   "page": "index.html",
-   "nom": "Fontaine des vœux",
-   "source": "dessin/modeles/lobby/studio-fontaine-des-voeux.js"
-  },
   {
    "n": 21,
    "fichier": "etapes/21.js",
@@ -58,6 +48,16 @@
    "cle": "studio.rabbit-head",
    "page": "index.html",
    "nom": "Lapin roi (maquette)",
+   "source": "dessin/modeles/lobby/studio-rabbit-head.js"
+  },
+  {
+   "n": 25,
+   "fichier": "etapes/25.js",
+   "heure": "2026-12-07T19:11:24Z",
+   "phrase": "Les couleurs : fourrure crème, oreilles roses, cape rouge, couronne et sceptre en or",
+   "cle": "studio.rabbit-head",
+   "page": "index.html",
+   "nom": "Lapin roi",
    "source": "dessin/modeles/lobby/studio-rabbit-head.js"
   }
  ]
