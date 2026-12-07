@@ -3,6 +3,11 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-07 — Studio : une rangée = un élément, chaque étape avec son image (le tableau en colonnes est gardé)
+- **Ce qui a changé** : demandé par Grand Dieu tout-puissant (« chaque étape d'un élément, de la commande au jeu, dans la même rangée horizontale », « garde le design actuel »). Le tableau garde ses six colonnes ; chaque création y a une carte par étape jusqu'à la sienne, alignées sur une même rangée, chacune avec l'image de l'étape : fiche, croquis, maquette en blocs gris, modèle, animation, au jeu. Un toucher sur une étape faite la rouvre.
+- **Fichiers** : `dessin/src/js/12-studio.js`, `dessin/src/style.css`, `dessin/test-studio.js`, `dessin/LISEZMOI.md` § 13.
+- **Tests sautés** : interface, Planche, Retoucher, outils, page 3D, volet ; rien essayé sur un vrai téléphone.
+
 ## 2026-12-07 — Studio : le tableau d'avant est remis (six colonnes de cartes)
 - **Ce qui a changé** : à la demande de Grand Dieu tout-puissant (« remets le design d'avant »), le tableau du Studio redevient celui d'avant l'essai « une ligne = un modèle » : six colonnes, les cartes dans la colonne de leur étape. L'exemple reste unique : le Moulin à vent, le même aux six étapes (les anciens exemples ne reviennent pas).
 - **Fichiers** : `dessin/src/js/12-studio.js`, `dessin/src/style.css`, `dessin/test-studio.js`, `dessin/LISEZMOI.md` § 13.

@@ -131,7 +131,7 @@ module.exports = async function testStudio(chromium, args, note) {
     await tape('#stfeuille .stgros', 300);
     let c = await carte();
     verifie('la carte est créée à l’étape Commande, avec un code', !!c && c.nom === 'Tourelle de feu' && c.etape === 0 && /^S[A-Z2-9]{5}$/.test(c.id), JSON.stringify(c));
-    verifie('elle est dans sa colonne, choisie, sa fiche ouverte', (await ev(() => !!document.querySelector('#studio .stcol[data-e=commande] .stcarte.on'))) && (await vu('#stfiche .stfdefile')));
+    verifie('elle est dans sa colonne, choisie, sa fiche ouverte', (await ev(() => !!document.querySelector('#studio .stcol[data-e=commande] .stcarte.ici.on'))) && (await vu('#stfiche .stfdefile')));
     verifie('la fiche dit ce qui manque', /Il manque : à quoi ça sert, la taille, le budget, une image/.test(await p.locator('#stfiche .stetat').textContent()));
     // ------------------------------------------------ la fiche de commande
     await p.locator('#stfiche textarea').fill('Défend le village contre les bébés dragons. Tire des boules de feu, portée 25 m.');
@@ -149,13 +149,13 @@ module.exports = async function testStudio(chromium, args, note) {
     c = await carte();
     verifie('la fiche est remplie (texte, 8 m, Feu, 8 000, ton pote, une image)', c.sert.startsWith('Défend') && c.taille === 8 && c.element === 'feu' && c.budget === 8000 && c.qui === 'pote' && c.refs.length === 1, JSON.stringify(c).slice(0, 300));
     verifie('« Fiche complète »', /Fiche complète/.test(await p.locator('#stfiche .stetat').textContent()));
-    verifie('la carte montre l’image et qui s’en occupe', await ev(() => !!document.querySelector('#studio .stcarte .stvg img') && /Ton pote/.test(document.querySelector('#studio .stcarte .stcq').textContent)));
+    verifie('la carte montre l’image et qui s’en occupe', await ev(() => !!document.querySelector('#studio .stcarte.ici .stvg img') && /Ton pote/.test(document.querySelector('#studio .stcarte.ici .stcq').textContent)));
     verifie('les puces disent « ≈ 8 m », « Feu », « 8 000 tri. »', (await ev(() => [...document.querySelectorAll('#stfiche .stpuces button')].map(x => x.textContent).join('|'))) === '≈ 8 m|Feu|8 000 tri.');
     let m = await mesures('#studio');
     verifie('tableau et fiche : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
     await capture('2-tableau');
     await tape('#stfiche .stsuite', 300);
-    verifie('« Concept › » : la carte passe dans la colonne Concept', (await carte()).etape === 1 && (await ev(() => !!document.querySelector('#studio .stcol[data-e=concept] .stcarte.on'))));
+    verifie('« Concept › » : la carte passe dans la colonne Concept', (await carte()).etape === 1 && (await ev(() => !!document.querySelector('#studio .stcol[data-e=concept] .stcarte.ici.on'))));
     // ------------------------------------------------ l'écran d'une étape
     await tape('#stouvrir', 300);
     verifie('« Ouvrir » : l’écran de l’étape, par-dessus l’en-tête', (await vu('#stetape')) && (await ev(() => document.querySelector('#stetape .sttitre b').textContent === 'Tourelle de feu' && document.querySelector('#stetape').dataset.e === 'concept')));
@@ -231,7 +231,7 @@ module.exports = async function testStudio(chromium, args, note) {
     verifie('⋯ › Renommer', (await carte()).nom === 'Tourelle de braise');
     await tape('#stfiche .stfbas .stico');
     await tape('#stfeuille .stchoix button:has-text("Modèle")', 300);
-    verifie('⋯ › la déplacer à l’étape Modèle', (await carte()).etape === 3 && (await ev(() => !!document.querySelector('#studio .stcol[data-e=modele] .stcarte.on'))));
+    verifie('⋯ › la déplacer à l’étape Modèle', (await carte()).etape === 3 && (await ev(() => !!document.querySelector('#studio .stcol[data-e=modele] .stcarte.ici.on'))));
     // ------------------------------------------------ les autres onglets
     await tape('#adirect', 500);
     verifie('Direct : le Studio se ferme, le Direct s’ouvre', !(await vu('#studio')) && (await vu('#direct')) && (await ev(() => document.querySelector('#adirect').classList.contains('actif') && !document.querySelector('#astudio').classList.contains('actif'))));
@@ -252,7 +252,7 @@ module.exports = async function testStudio(chromium, args, note) {
     await pret();
     verifie('Planche › Studio : l’Atelier s’ouvre sur le Studio', (await vu('#studio')) && (await ev(() => location.pathname.endsWith('index.html'))));
     // ------------------------------------------------ supprimer
-    await tape('#studio .stcarte', 300);
+    await tape('#studio .stcarte.ici', 300);
     await tape('#stfiche .stfbas .stico');
     await tape('#stfeuille .stgros.danger', 200);
     verifie('Supprimer demande un second toucher', !!(await carte()) && /Toucher encore/.test(await p.locator('#stfeuille .stgros.danger').textContent()));
@@ -527,29 +527,31 @@ module.exports = async function testStudio(chromium, args, note) {
     verifie('une création publiée (ligne .studio) devient une carte de ce téléphone, et l’exemple unique (le Moulin) est là', /^\d+:studio\.publiee$/.test(importe), importe);
     await tape('#stetape .stret', 300);
     for (let i = 0; i < 2; i++) {
-      if (!(await ev(() => document.querySelector('#studio .stcol[data-e=modele] .stcarte').classList.contains('on')))) await tape('#studio .stcol[data-e=modele] .stcarte', 300);
+      if (!(await ev(() => document.querySelector('#studio .stcol[data-e=modele] .stcarte.ici').classList.contains('on')))) await tape('#studio .stcol[data-e=modele] .stcarte.ici', 300);
       await tape('#stfiche .stfbas .stico');
       await tape('#stfeuille .stgros.danger', 200);
       await tape('#stfeuille .stgros.danger', 400);
     }
     verifie('une création publiée supprimée ne reviendra pas (oublies)', await ev(() => { const S = window.VIS.studio, o = S.STU.data.oublies || []; S.STU.data = null; return o.length >= 1 && o.every(i => !S.carte(i)); }));
-    // ---- l'exemple unique (le Moulin à vent, le même aux six étapes) ; le tableau d'avant (six colonnes, les cartes dans leur étape)
+    // ---- une rangée = un élément (dans le tableau en six colonnes) ; l'exemple unique (le Moulin, le même aux six étapes)
     const lg = await ev(() => {
       const S = window.VIS.studio, d = S.lire();
       d.cartes.push({ id: 'SCONC1', nom: 'Pont de corde', etape: 1, qui: 'pote', sert: 'Relie l’île à l’îlot du marchand.', taille: 8, element: 'bois', budget: 1500, jeu: 'lobby', refs: [], notes: {}, demandes: [], cree: 5, modif: 5 });
       S.maj();
-      const c = S.carte('STMOUL'), col = k => [...document.querySelectorAll('#stcols .stcol[data-e=' + k + '] .stcarte')].map(x => x.dataset.id).join();
-      return { cols: document.querySelectorAll('#stcols .stcol').length, jeu: col('jeu'), concept: col('concept'), ex: d.cartes.filter(x => x.exemple).length, exemple: !!(c && c.exemple && c.etape === 5 && c.maquette.pieces.length === 5 && c.modele.parties.length === 1 && Object.keys(c.notes).length === 6), plus: document.querySelectorAll('#stcols .stajout').length };
+      const de = id => [...document.querySelectorAll('#stcols .stcol')].map(col => { const x = col.querySelector('.stliste > [data-id=' + id + ']'); return col.dataset.e + ':' + (x.classList.contains('stplace') ? 'vide' : x.classList.contains('ici') ? 'ici' : 'faite') + (x.querySelector('.stvg img') ? '+image' : '') + '@' + Math.round(x.getBoundingClientRect().top); }),
+        mo = de('STMOUL'), po = de('SCONC1'), c = S.carte('STMOUL');
+      return { cols: document.querySelectorAll('#stcols .stcol').length, mo: mo.map(t => t.split('@')[0]).join(), po: po.map(t => t.split('@')[0]).join(), hm: [...new Set(mo.map(t => t.split('@')[1]))].length, hp: [...new Set(po.map(t => t.split('@')[1]))].length, ex: d.cartes.filter(x => x.exemple).length, exemple: !!(c && c.exemple && c.etape === 5 && c.maquette.pieces.length === 5 && c.modele.parties.length === 1 && Object.keys(c.notes).length === 6), plus: document.querySelectorAll('#stcols .stajout').length };
     });
-    verifie('le tableau : six colonnes, le Moulin (seul exemple) dans « Au jeu », le pont dans « Concept »', lg.cols === 6 && lg.jeu === 'STMOUL' && lg.concept === 'SCONC1' && lg.ex === 1 && lg.plus === 6, JSON.stringify(lg));
+    verifie('le Moulin (seul exemple) : une carte dans chacune des six colonnes, avec l’image de l’étape, toutes sur la même rangée',
+      lg.cols === 6 && lg.ex === 1 && lg.plus === 6 && lg.hm === 1 && lg.mo === 'commande:faite,concept:faite+image,maquette:faite+image,modele:faite+image,animation:faite+image,jeu:ici+image', JSON.stringify(lg));
+    verifie('le pont (étape Concept) : deux cartes puis quatre places vides, sur sa rangée à lui', lg.hp === 1 && lg.po === 'commande:faite,concept:ici,maquette:vide,modele:vide,animation:vide,jeu:vide', JSON.stringify(lg));
     verifie('l’exemple est complet : fiche, notes des six étapes, maquette (5 blocs), modèle, un mouvement, à l’étape Au jeu', lg.exemple);
     m = await mesures('#studio');
-    verifie('tableau : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
-    await capture('tableau-exemple');
-    await ev(() => window.VIS.studio.etape('STMOUL', 1));
-    await p.waitForTimeout(900);
+    verifie('tableau en rangées : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
+    await capture('rangees');
+    await tape('#stcols .stcol[data-e=concept] .stcarte[data-id=STMOUL]', 900);
     const cx = await ev(() => ({ e: document.querySelector('#stetape').dataset.e, t: document.querySelector('#stetape .sttitre b').textContent, f: [...document.querySelectorAll('#stconcept .stfeuillec')].map(x => x.querySelector('.stftx span').textContent + ':' + x.querySelectorAll('img').length).join() }));
-    verifie('l’étape Concept du Moulin : trois croquis d’exemple', cx.e === 'concept' && cx.t === 'Moulin à vent' && cx.f === 'Croquis d’exemple:1,Croquis d’exemple:1,Croquis d’exemple:1', JSON.stringify(cx));
+    verifie('la carte « Concept » du Moulin rouvre cette étape : trois croquis d’exemple', cx.e === 'concept' && cx.t === 'Moulin à vent' && cx.f === 'Croquis d’exemple:1,Croquis d’exemple:1,Croquis d’exemple:1', JSON.stringify(cx));
     await capture('exemple-concept');
     const mig = await ev(() => {
       const S = window.VIS.studio;

@@ -445,39 +445,172 @@ function majStudio() {
   remplirPanneauStudio();
   if (STU.ouverte) remplirEtapeStudio();
 }
+// ---------------------------------------------------------------- l'image de chaque étape
+// ce qu'une étape a donné, en petit : la fiche (Commande), le croquis (Concept), les blocs gris (Maquette), le modèle (Modèle, Animation,
+// Au jeu). Les blocs et le modèle sont dessinés ici, à plat, d'après les pièces de la création : pas besoin d'avoir ouvert l'éditeur.
+const VIG_ETAPE_STUDIO = new Map();
+function dessinPiecesStudio(m, gris) {
+  const k = document.createElement('canvas');
+  k.width = 240;
+  k.height = 160;
+  const x = k.getContext('2d');
+  x.fillStyle = '#20232c';
+  x.fillRect(0, 0, 240, 160);
+  const ca = Math.cos(-0.62), sa = Math.sin(-0.62), cb = Math.cos(0.42), sb = Math.sin(0.42),
+    T = [];
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const p of (m && m.pieces) || []) {
+    if (p.cache) continue;
+    let f;
+    try {
+      f = formePieceStudio(p).v;
+    } catch (_) {
+      continue;
+    }
+    const h = /^#[0-9a-f]{6}$/i.test(p.c || '') ? p.c : '#9aa1ad',
+      rgb = gris ? [150, 156, 168] : [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+    for (const j of p.sym ? [false, true] : [false]) {
+      const M = matricePieceStudio(p, j);
+      for (let i = 0; i + 8 < f.length; i += 9) {
+        const P = [];
+        for (let a = 0; a < 3; a++) {
+          const q = appliquerStudio(M, [f[i + a * 3], f[i + a * 3 + 1], f[i + a * 3 + 2]], 1),
+            xr = q[0] * ca + q[2] * sa,
+            zr = -q[0] * sa + q[2] * ca;
+          P.push([xr, q[1] * cb - zr * sb, q[1] * sb + zr * cb]);
+          x0 = Math.min(x0, xr);
+          x1 = Math.max(x1, xr);
+          y0 = Math.min(y0, P[a][1]);
+          y1 = Math.max(y1, P[a][1]);
+        }
+        const ux = P[1][0] - P[0][0], uy = P[1][1] - P[0][1], uz = P[1][2] - P[0][2], vx = P[2][0] - P[0][0], vy = P[2][1] - P[0][1], vz = P[2][2] - P[0][2],
+          nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx,
+          l = Math.hypot(nx, ny, nz) || 1,
+          // (éclairé d'en haut à gauche ; les deux côtés d'un triangle sont dessinés)
+          e = 0.55 + 0.45 * Math.abs((nx * -0.35 + ny * 0.8 + nz * 0.5) / l);
+        T.push([(P[0][2] + P[1][2] + P[2][2]) / 3, P, 'rgb(' + rgb.map(v => Math.round(v * e)).join() + ')']);
+      }
+    }
+  }
+  if (!T.length) return null;
+  const e = Math.min(210 / Math.max(x1 - x0, 0.01), 136 / Math.max(y1 - y0, 0.01)),
+    ox = 120 - ((x0 + x1) / 2) * e,
+    oy = 80 + ((y0 + y1) / 2) * e;
+  T.sort((a, b) => a[0] - b[0]);
+  for (const t of T) {
+    x.fillStyle = x.strokeStyle = t[2];
+    x.lineWidth = 0.6;
+    x.beginPath();
+    x.moveTo(ox + t[1][0][0] * e, oy - t[1][0][1] * e);
+    x.lineTo(ox + t[1][1][0] * e, oy - t[1][1][1] * e);
+    x.lineTo(ox + t[1][2][0] * e, oy - t[1][2][1] * e);
+    x.closePath();
+    x.fill();
+    x.stroke();
+  }
+  return k.toDataURL('image/jpeg', 0.8);
+}
+function imageEtapeStudio(c, n) {
+  const k = ETAPES_STUDIO[n].k,
+    cle = c.id + '|' + k + '|' + c.modif;
+  if (VIG_ETAPE_STUDIO.has(cle)) return VIG_ETAPE_STUDIO.get(cle);
+  let u = '';
+  try {
+    const pieces = o => !!(o && Array.isArray(o.pieces) && o.pieces.length);
+    if (k === 'commande') u = (c.refs.length && c.refs[0].vig) || '';
+    else if (k === 'concept') u = typeof aCroquisStudio === 'function' && aCroquisStudio(c) ? vignetteCroquisStudio(c, 'face') : c.vigc || '';
+    else if (k === 'maquette') u = pieces(c.maquette) ? dessinPiecesStudio(c.maquette, true) || '' : '';
+    else u = pieces(c.modele) ? dessinPiecesStudio(c.modele, false) || '' : c.vig || '';
+  } catch (_) {}
+  if (VIG_ETAPE_STUDIO.size > 400) VIG_ETAPE_STUDIO.clear();
+  VIG_ETAPE_STUDIO.set(cle, u);
+  return u;
+}
+function vignetteEtapeStudio(c, n) {
+  const v = cree('div', 'stvg'),
+    et = ETAPES_STUDIO[n],
+    el = ELEMENTS_STUDIO.find(e => e[0] === c.element) || ELEMENTS_STUDIO[0],
+    src = imageEtapeStudio(c, n);
+  v.dataset.e = et.k;
+  if (src) {
+    const im = cree('img');
+    im.alt = '';
+    im.src = src;
+    v.appendChild(im);
+    // (Animation et Au jeu montrent le même modèle : leur signe dit ce que l'étape lui a ajouté)
+    if (et.k === 'animation' || et.k === 'jeu') v.appendChild(cree('i', 'stsigne')).appendChild(ico(et.i));
+  } else {
+    v.style.background = 'linear-gradient(135deg,' + el[2] + '55,' + el[2] + '18)';
+    v.style.color = el[2];
+    v.appendChild(ico(et.i));
+  }
+  return v;
+}
+// la légende d'une étape, sous son image : ce qu'elle a donné, en trois mots
+function legendeEtapeStudio(c, n) {
+  const k = ETAPES_STUDIO[n].k,
+    nb = (o, mot) => { const q = o && Array.isArray(o.pieces) ? o.pieces.length : 0; return q ? q + ' ' + mot + (q > 1 ? 's' : '') : ''; };
+  if (k === 'commande') return c.taille ? 'Fiche · ' + String(c.taille).replace('.', ',') + ' m' : 'La fiche';
+  if (k === 'concept') return imageEtapeStudio(c, n) ? 'Croquis' : 'Pas de croquis';
+  if (k === 'maquette') return nb(c.maquette, 'bloc') || 'Pas de blocs';
+  if (k === 'modele') return nb(c.modele, 'pièce') || 'Pas de pièces';
+  if (k === 'animation') { const q = c.modele && Array.isArray(c.modele.parties) ? c.modele.parties.length : 0; return q ? q + ' mouvement' + (q > 1 ? 's' : '') : 'Immobile'; }
+  return c.envoye ? 'Envoyé' : 'Prêt';
+}
 // ---------------------------------------------------------------- le tableau
+// (07/12, « chaque étape d'un élément, de la commande au jeu, dans la même rangée horizontale », en gardant le tableau en six colonnes) :
+// chaque création a une carte dans chaque colonne jusqu'à son étape, toutes à la même hauteur ; la carte montre ce que l'étape a donné
+// (vignetteEtapeStudio) ; un toucher rouvre l'étape. Les colonnes où elle n'est pas encore arrivée gardent sa place vide.
 function remplirTableauStudio() {
   const cols = $('#stcols'),
     x = cols.scrollLeft,
-    ys = [...cols.querySelectorAll('.stliste')].map(l => l.scrollTop);
+    y = (cols.querySelector('.stliste') || {}).scrollTop || 0;
   cols.innerHTML = '';
-  const d = lireStudio();
+  const d = lireStudio(),
+    // (l'exemple d'abord, puis les créations dans l'ordre où elles ont été faites : une rangée ne change pas de place)
+    L = d.cartes.slice().sort((a, b) => (b.exemple ? 1 : 0) - (a.exemple ? 1 : 0) || a.cree - b.cree || (a.id < b.id ? -1 : 1));
   ETAPES_STUDIO.forEach((et, n) => {
-    const L = d.cartes.filter(c => c.etape === n).sort((a, b) => b.modif - a.modif);
     const col = cree('div', 'stcol');
     col.dataset.e = et.k;
     const h = cree('h3', 'stch');
-    h.append(ico(et.i), cree('span', '', et.n), cree('i', '', String(L.length)));
+    h.append(ico(et.i), cree('span', '', et.n), cree('i', '', String(d.cartes.filter(c => c.etape >= n).length)));
     const liste = cree('div', 'stliste');
     for (const c of L) {
-      const b = btnAcc('stcarte' + (c.id === STU.choisie ? ' on' : ''), () => choisirCarteStudio(c.id), vignetteStudio(c));
+      if (n > c.etape) {
+        const v = cree('div', 'stplace');
+        v.dataset.id = c.id;
+        liste.appendChild(v);
+        continue;
+      }
+      const ici = n === c.etape,
+        b = btnAcc('stcarte' + (ici ? ' ici' : ' stfaite') + (ici && c.id === STU.choisie ? ' on' : ''), () => {
+          if (ici) return choisirCarteStudio(c.id);
+          STU.choisie = c.id;
+          ouvrirEtapeStudio(c.id, n);
+        }, vignetteEtapeStudio(c, n));
       b.dataset.id = c.id;
       const t = cree('div', 'stct');
       const q = cree('div', 'stcq');
-      q.append(pastilleStudio(c.qui), cree('span', '', QUI_STUDIO[c.qui][0]));
+      if (ici) q.append(pastilleStudio(c.qui), cree('span', '', QUI_STUDIO[c.qui][0]));
+      else q.append(cree('span', '', legendeEtapeStudio(c, n)));
       t.append(cree('b', '', c.nom), q);
       b.appendChild(t);
-      b.setAttribute('aria-pressed', c.id === STU.choisie ? 'true' : 'false');
+      b.setAttribute('aria-label', c.nom + ', étape ' + et.n + (ici ? ' (là où elle en est)' : ' (faite : toucher pour la rouvrir)'));
+      if (ici) b.setAttribute('aria-pressed', c.id === STU.choisie ? 'true' : 'false');
       liste.appendChild(b);
     }
     const plus = btnAcc('stajout', () => feuilleNouvelleStudio(n), ico('plus'));
     plus.setAttribute('aria-label', 'Nouvelle création, à l’étape ' + et.n);
     liste.appendChild(plus);
+    // (les six colonnes montent et descendent ensemble : une rangée reste une rangée)
+    liste.addEventListener('scroll', () => {
+      for (const l of cols.querySelectorAll('.stliste')) if (l !== liste && l.scrollTop !== liste.scrollTop) l.scrollTop = liste.scrollTop;
+    }, { passive: true });
     col.append(h, liste);
     cols.appendChild(col);
   });
   cols.scrollLeft = x;
-  cols.querySelectorAll('.stliste').forEach((l, i) => (l.scrollTop = ys[i] || 0));
+  cols.querySelectorAll('.stliste').forEach(l => (l.scrollTop = y));
 }
 function choisirCarteStudio(id) {
   // un second toucher sur la carte choisie l'ouvre à son étape
