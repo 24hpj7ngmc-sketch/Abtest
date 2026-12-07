@@ -1,55 +1,15 @@
 {
  "v": 1,
- "etat": "fini",
- "n": 7,
- "cle": "essai.fontaine",
+ "etat": "encours",
+ "n": 11,
+ "cle": "studio.tour-de-guet",
  "page": "index.html",
- "nom": "Fontaine céleste d’essai",
- "qui": "Claude de Grand Dieu tout-puissant",
- "phrase": "La fontaine d'essai est finie",
- "heure": "2026-12-07T08:04:26Z",
- "source": "../direct-essai/fontaine4.js",
+ "nom": "Tour de guet",
+ "qui": "Claude du Studio",
+ "phrase": "Le toit à la couleur de l'élément, la pomme d'or (niveau 3) et la couronne (niveau 4)",
+ "heure": "2026-12-07T08:16:17Z",
+ "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
  "etapes": [
-  {
-   "n": 3,
-   "fichier": "etapes/3.js",
-   "heure": "2026-12-07T07:28:12Z",
-   "phrase": "Le toit rouge et la girouette",
-   "cle": "essai.phare",
-   "page": "index.html",
-   "nom": "Phare d’essai",
-   "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare3.js"
-  },
-  {
-   "n": 4,
-   "fichier": "etapes/4.js",
-   "heure": "2026-12-07T07:45:42Z",
-   "phrase": "Je pose le socle en marbre et le grand bassin",
-   "cle": "essai.fontaine",
-   "page": "index.html",
-   "nom": "Fontaine céleste d’essai",
-   "source": "../direct-essai/fontaine1.js"
-  },
-  {
-   "n": 5,
-   "fichier": "etapes/5.js",
-   "heure": "2026-12-07T07:46:51Z",
-   "phrase": "J'ajoute l'eau du bassin et la colonne cannelée",
-   "cle": "essai.fontaine",
-   "page": "index.html",
-   "nom": "Fontaine céleste d’essai",
-   "source": "../direct-essai/fontaine2.js"
-  },
-  {
-   "n": 6,
-   "fichier": "etapes/6.js",
-   "heure": "2026-12-07T07:59:58Z",
-   "phrase": "La vasque du haut, les filets d'eau et le petit dôme doré",
-   "cle": "essai.fontaine",
-   "page": "index.html",
-   "nom": "Fontaine céleste d’essai",
-   "source": "../direct-essai/fontaine3.js"
-  },
   {
    "n": 7,
    "fichier": "etapes/7.js",
@@ -59,6 +19,66 @@
    "page": "index.html",
    "nom": "Fontaine céleste d’essai",
    "source": "../direct-essai/fontaine4.js"
+  },
+  {
+   "n": 8,
+   "fichier": "etapes/8.js",
+   "heure": "2026-12-07T08:16:06Z",
+   "phrase": "Tour de guet, faite avec l'éditeur du Studio : le socle de pierre et le fût de marbre",
+   "cle": "studio.tour-de-guet",
+   "page": "index.html",
+   "nom": "Tour de guet",
+   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
+   "ctx": {
+    "lvl": 6,
+    "el": "eau"
+   }
+  },
+  {
+   "n": 9,
+   "fichier": "etapes/9.js",
+   "heure": "2026-12-07T08:16:10Z",
+   "phrase": "La porte en arche, les marches et la plateforme",
+   "cle": "studio.tour-de-guet",
+   "page": "index.html",
+   "nom": "Tour de guet",
+   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
+   "ctx": {
+    "lvl": 6,
+    "el": "eau"
+   }
+  },
+  {
+   "n": 10,
+   "fichier": "etapes/10.js",
+   "heure": "2026-12-07T08:16:13Z",
+   "phrase": "Les créneaux (symétrie X) et les poteaux du niveau 2",
+   "cle": "studio.tour-de-guet",
+   "page": "index.html",
+   "nom": "Tour de guet",
+   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
+   "ctx": {
+    "lvl": 6,
+    "el": "eau"
+   }
+  },
+  {
+   "n": 11,
+   "fichier": "etapes/11.js",
+   "heure": "2026-12-07T08:16:17Z",
+   "phrase": "Le toit à la couleur de l'élément, la pomme d'or (niveau 3) et la couronne (niveau 4)",
+   "cle": "studio.tour-de-guet",
+   "page": "index.html",
+   "nom": "Tour de guet",
+   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
+   "ctx": {
+    "lvl": 6,
+    "el": "eau"
+   }
   }
- ]
+ ],
+ "ctx": {
+  "lvl": 6,
+  "el": "eau"
+ }
 }
