@@ -1322,7 +1322,7 @@ function pksMatiereMat(M0) {
   if (M) return M;
   M = M0.clone();
   M.name = 'pks_matiere';
-  M.defines = { PK_VAR: PKS.matVar || 13 }; // la matière choisie (13 : celle du jeu, enduit peint bleuté et mousse au pied ; 1 à 12 : la planche d'essais, tests/planchematiere.js)
+  M.defines = { PK_VAR: PKS.matVar || 14 }; // la matière choisie (14 : celle du jeu, enduit bleuté bien marqué ; 13 : avec mousse au pied ; 1 à 12 : la planche d'essais, tests/planchematiere.js)
   M.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vPkP;\nvarying vec3 vPkN;\nvarying float vPkD;')
@@ -1416,6 +1416,12 @@ float pkMoellon(vec2 p, out float id){ vec2 i = floor(p), f = fract(p); float d1
   float bas13 = 1.0 - smoothstep(0.0, 9.0, y);
   k = 1.08 - bas13 * 0.3 + (pkB(uv * 0.5) - 0.5) * 0.22 + (pkB(uv * 5.0) - 0.5) * 0.06;
   ton = mix(vec3(0.8, 0.9, 1.1), vec3(0.62, 0.9, 0.62), (1.0 - smoothstep(0.0, 2.2, y + (pkB(uv * 1.5) - 0.5) * 1.6)) * 0.75);
+#elif PK_VAR == 14
+  // l'enduit bien marqué : grandes nuances, coups de taloche en biais, grain fin, quelques fissures fines ; teinte pierre de lune, pas de mousse
+  float tal = pkB(vec2(uv.x * 0.7 + uv.y * 0.35, uv.y * 3.6 - uv.x * 1.3)) * 0.6 + pkB(vec2(uv.x * 3.1 + uv.y * 1.2, uv.y * 0.8 - uv.x * 0.4) + 9.0) * 0.4;
+  float fis = (1.0 - smoothstep(0.0, 0.014, abs(pkB(uv * 0.55 + 3.0) - 0.5))) * smoothstep(0.5, 0.7, pkB(uv * 0.21 + 11.0)) * pres;
+  k = 1.06 - (1.0 - smoothstep(0.0, 9.0, y)) * 0.16 + (pkB(uv * 0.33) - 0.5) * 0.36 + (tal - 0.5) * 0.3 + (pkB(uv * 16.0) - 0.5) * 0.14 * pres - fis * 0.3;
+  ton = vec3(0.8, 0.9, 1.1);
 #endif
   c = mix(c, c * k * ton, clair * loin);
   // les tuiles : des lignes qui suivent la hauteur, décalées d'une ligne à l'autre, chaque tuile sa nuance ; à partir de 5 : en écailles rondes, plus marquées

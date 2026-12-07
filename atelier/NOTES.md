@@ -1,6 +1,8 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V19.10 (fichier `VERSION`).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V19.11 (fichier `VERSION`).
+
+V19.11 (07/12, « garde l'enduit, enlève la mousse, appuie plus sur l'aspect enduit ») : matière n° 14 (grandes nuances, coups de taloche en biais, grain fin, quelques fissures fines, teinte pierre de lune, sans mousse), devenue celle du Marchand de l'île d'essai (`PKS.matVar || 14`).
 
 V19.10 (07/12, « fais un essai : enduit peint, mousse au pied, couleur pierre de lune ») : matière n° 13 (le dégradé et la mousse de la 10, la teinte bleutée de la 9), devenue celle du Marchand de l'île d'essai (`PKS.matVar || 13`).
 
