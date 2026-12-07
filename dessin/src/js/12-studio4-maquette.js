@@ -49,8 +49,8 @@ function ileModeleStudio() {
     b.add(K.sph(0.5, 8, 6), { p: [x, 3.3 * h, z], s: [3.2 * h, 3 * h, 3.2 * h], c: 0x3f8a48, jit: 0.1 });
   }
   b.add(K.rock(0.5, 3), { p: [6, 0.45, 5.5], s: [1.8, 1.1, 1.5], c: 0x8b93a1, jit: 0.1 });
-  b.add(K.cyl(0.5, 0.5, 1, 6), { p: [3.6, 1.1, 3.8], s: [0.14, 2.2, 0.14], c: 0x3a3f4a });
-  b.add(K.box(1, 1, 1), { p: [3.6, 2.4, 3.8], s: [0.42, 0.5, 0.42], c: 0xffd98a, ch: 'g' });
+  b.add(K.cyl(0.5, 0.5, 1, 6), { p: [4.4, 1.1, -3.4], s: [0.14, 2.2, 0.14], c: 0x3a3f4a });
+  b.add(K.box(1, 1, 1), { p: [4.4, 2.4, -3.4], s: [0.42, 0.5, 0.42], c: 0xffd98a, ch: 'g' });
   g.add(K.obj(K.geos(b.bake({})), { cast: false, recv: false }));
   g.visible = false;
   SM.scene.add(g);
