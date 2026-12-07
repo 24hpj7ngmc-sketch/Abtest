@@ -1293,7 +1293,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 @media (min-width:700px) and (max-width:1000px){#studio .stch .ico{display:none}#studio .stch{font-size:10px;padding:0 5px;letter-spacing:-.01em}#studio .stcq{font-size:10.5px;gap:4px}#studio .stch i{background:none;padding:0}#studio .stliste{padding:4px}#studio .stct{padding:6px 6px 7px}#studio .stfbas .stgros{padding:0 8px;font-size:14px;gap:4px}}
 /* ---------------------------------------------------------------- le Studio, étape Modèle : l'éditeur 3D (12-studio2-modele.js)
    portrait : le rail et la vue en haut, puis les onglets Calques | Forme | Matière ; large : rail | calques | vue | Forme, Matière */
-#stetape[data-e=modele] .stecorps{padding:0;overflow:hidden;display:flex}
+#stetape:is([data-e=modele],[data-e=maquette]) .stecorps{padding:0;overflow:hidden;display:flex}
 #stetape .sm{--x:#ef5b5b;--y:#5fd38a;--z:#5b8cfa;flex:1 1 auto;min-width:0;min-height:0;display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:minmax(0,46%) 46px minmax(0,1fr);grid-template-areas:"rail vue" "tabs tabs" "bas bas"}
 #stetape .smrail{grid-area:rail;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 calc(4px + env(safe-area-inset-bottom));padding-left:env(safe-area-inset-left);border-right:1px solid var(--a-bd);background:var(--a-bg);overflow-y:auto;scrollbar-width:none;touch-action:pan-y}
 #stetape .smrail::-webkit-scrollbar{display:none}
@@ -1414,6 +1414,9 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #stfeuille .stversion button{flex:none;min-width:44px;height:44px;padding:0 12px;border-radius:9px;background:var(--a-s3);color:var(--st-ac2);font-size:13px;font-weight:650}
 #stfeuille .stversion button span{color:inherit;font-size:inherit}
 #stversionsb{grid-area:ve}
+/* le Studio, étape 4 : la maquette (12-studio4-maquette.js) : ni matière, ni usure, ni pièces de l'Atelier */
+#stetape .sm[data-mode=maquette] .smtabs [data-t=matiere],#stetape .sm[data-mode=maquette] .smrail [data-o=usure],#stetape .sm[data-mode=maquette] .smformes [data-f=pieces]{display:none}
+#stetape .sm[data-mode=maquette] .smtri .l b{font-size:12.5px}
 </style>
 </head>
 <body>
@@ -31726,7 +31729,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=123;
+const NUMERO_ATELIER=124;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -40416,8 +40419,13 @@ return document.body.classList.contains('studio');
 // ---------------------------------------------------------------- les données
 // les créations d'exemple (demandées le 07/12 : « tout est vide ») : une par colonne sans modèle publié ; les exemples des colonnes Modèle,
 // Animation et Au jeu sont de vrais modèles publiés (dessin/modeles/lobby/studio-*.js, 12-studio2-modele.js). Supprimées, elles ne reviennent pas.
-const EXEMPLES_STUDIO = [{"id": "SEXCMD", "nom": "Lanterne céleste", "etape": 0, "qui": "toi", "sert": "Une lanterne qui flotte au-dessus des chemins : elle éclaire la nuit et montre la route du hall.", "taille": 2, "element": "elec", "budget": 800, "jeu": "lobby", "exemple": true, "notes": {"commande": "La fiche est complète : elle peut passer au Concept."}}, {"id": "SEXCON", "nom": "Pont de corde", "etape": 1, "qui": "pote", "sert": "Relie l’île à l’îlot du marchand. Il se balance un peu quand on marche dessus.", "taille": 8, "element": "bois", "budget": 1500, "jeu": "lobby", "exemple": true, "notes": {"concept": "Croquis de face fait sur papier. Il manque le profil et le détail des nœuds."}}, {"notes": {"maquette": "Les volumes en gris : deux piliers, un linteau, deux marches. Un joueur de 1,80 m passe dessous."}, "id": "SEXMAQ", "nom": "Portail des nuages", "etape": 2, "qui": "toi", "budget": 2500, "taille": 5, "sert": "L’entrée de l’île : on passe dessous pour arriver sur la place.", "jeu": "lobby", "element": "vent", "exemple": true, "modele": {"v": 1, "pieces": [{"id": "p1", "nom": "Pilier", "f": "cube", "p": [1.6, 2, 0], "r": [0, 0, 0], "s": [0.8, 4, 0.8], "c": "#8b93a1", "mat": "pierre", "niv": 1, "sym": 1}, {"id": "p2", "nom": "Linteau", "f": "cube", "p": [0, 4.3, 0], "r": [0, 0, 0], "s": [4.6, 0.6, 1], "c": "#a3a9b5", "mat": "pierre", "niv": 1}, {"id": "p3", "nom": "Marche basse", "f": "cube", "p": [0, 0.12, 1], "r": [0, 0, 0], "s": [3, 0.24, 1], "c": "#70778a", "mat": "pierre", "niv": 1}, {"id": "p4", "nom": "Marche haute", "f": "cube", "p": [0, 0.36, 0.5], "r": [0, 0, 0], "s": [2.6, 0.24, 1], "c": "#70778a", "mat": "pierre", "niv": 1}], "groupes": []}}];
+const EXEMPLES_STUDIO = [{"id": "SEXCMD", "nom": "Lanterne céleste", "etape": 0, "qui": "toi", "sert": "Une lanterne qui flotte au-dessus des chemins : elle éclaire la nuit et montre la route du hall.", "taille": 2, "element": "elec", "budget": 800, "jeu": "lobby", "exemple": true, "notes": {"commande": "La fiche est complète : elle peut passer au Concept."}}, {"id": "SEXCON", "nom": "Pont de corde", "etape": 1, "qui": "pote", "sert": "Relie l’île à l’îlot du marchand. Il se balance un peu quand on marche dessus.", "taille": 8, "element": "bois", "budget": 1500, "jeu": "lobby", "exemple": true, "notes": {"concept": "Croquis de face fait sur papier. Il manque le profil et le détail des nœuds."}}, {"notes": {"maquette": "Les volumes en gris : deux piliers, un linteau, deux marches. Un joueur de 1,80 m passe dessous."}, "id": "SEXMAQ", "nom": "Portail des nuages", "etape": 2, "qui": "toi", "budget": 2500, "taille": 5, "sert": "L’entrée de l’île : on passe dessous pour arriver sur la place.", "jeu": "lobby", "element": "vent", "exemple": true, "maquette": {"v": 1, "pieces": [{"id": "p1", "nom": "Pilier", "f": "cube", "p": [1.6, 2, 0], "r": [0, 0, 0], "s": [0.8, 4, 0.8], "c": "#8b93a1", "mat": "pierre", "niv": 1, "sym": 1}, {"id": "p2", "nom": "Linteau", "f": "cube", "p": [0, 4.3, 0], "r": [0, 0, 0], "s": [4.6, 0.6, 1], "c": "#a3a9b5", "mat": "pierre", "niv": 1}, {"id": "p3", "nom": "Marche basse", "f": "cube", "p": [0, 0.12, 1], "r": [0, 0, 0], "s": [3, 0.24, 1], "c": "#70778a", "mat": "pierre", "niv": 1}, {"id": "p4", "nom": "Marche haute", "f": "cube", "p": [0, 0.36, 0.5], "r": [0, 0, 0], "s": [2.6, 0.24, 1], "c": "#70778a", "mat": "pierre", "niv": 1}], "groupes": []}}];
 function semerExemplesStudio(d) {
+// (l'exemple « Portail des nuages » d'avant l'étape Maquette : ses blocs étaient rangés comme un modèle)
+for (const c of d.cartes) if (c.id === 'SEXMAQ' && c.exemple && c.modele && !c.maquette && c.etape === 2) {
+c.maquette = c.modele;
+delete c.modele;
+}
 const o = d.oublies || [];
 if (o.includes('*')) return;
 for (const e of EXEMPLES_STUDIO) if (!o.includes(e.id) && !d.cartes.some(c => c.id === e.id)) d.cartes.push(carteSaineStudio(Object.assign(JSON.parse(JSON.stringify(e)), { cree: 1796630400000, modif: 1796630400000 })));
@@ -41204,9 +41212,9 @@ const h = histoStudio(c.id);
 $('#stannule').disabled = !h.av.length;
 $('#strefait').disabled = !h.ap.length;
 // l'étape Modèle : son éditeur 3D (12-studio2-modele.js), qui reste en place d'un changement à l'autre
-if (et.k === 'modele') {
-$('#stecorps').dataset.e = et.k + c.id;
-return montrerModeleStudio(c, $('#stecorps'));
+if (et.k === 'modele' || et.k === 'maquette') {
+$('#stecorps').dataset.e = 'modele' + c.id;
+return montrerModeleStudio(c, $('#stecorps'), et.k);
 }
 quitterModeleStudio();
 // le corps
@@ -41475,6 +41483,11 @@ sf: null,
 racine: null,
 groupesFermes: new Set(),
 // (12-studio3-plus.js) les résultats des groupes assemblés, la gomme du pinceau d'usure, la profondeur des pièces de l'Atelier
+// (12-studio4-maquette.js) ce que l'éditeur travaille : 'modele' ou 'maquette' (tout en gris), et le bout d'île autour
+champ: 'modele',
+gris: false,
+ile: false,
+ile3d: null,
 ops: new Map(),
 gomme: false,
 pile: 0
@@ -41486,10 +41499,11 @@ const AXES_STUDIO = [
 ];
 const COUL_AXES_STUDIO = ['#ef5b5b', '#5fd38a', '#5b8cfa'];
 // ---------------------------------------------------------------- les données
-function modeleStudio(c) {
-if (!c.modele || typeof c.modele !== 'object' || !Array.isArray(c.modele.pieces)) c.modele = { v: 1, pieces: [], groupes: [] };
-if (!Array.isArray(c.modele.groupes)) c.modele.groupes = [];
-return c.modele;
+function modeleStudio(c, champ) {
+const k = champ || SM.champ || 'modele';
+if (!c[k] || typeof c[k] !== 'object' || !Array.isArray(c[k].pieces)) c[k] = { v: 1, pieces: [], groupes: [] };
+if (!Array.isArray(c[k].groupes)) c[k].groupes = [];
+return c[k];
 }
 const carteModeleStudio = () => carteStudio(SM.id);
 const piecesStudio = () => {
@@ -41518,13 +41532,14 @@ return SM.formes.get(f);
 const trianglesFormeStudio = f => formeStudio(f).v.length / 9;
 // la couleur d'une pièce, en nombre (P : les couleurs de l'élément)
 function couleurStudio(p, P) {
+if (SM.gris) return GRIS_MAQUETTE_STUDIO;
 const c = String(p.c || '#cccccc');
 if (c.startsWith('el:')) return P[c.slice(3)] === undefined ? P.main : P[c.slice(3)];
 return parseInt(c.slice(1), 16) || 0;
 }
 // les options de b.add pour une pièce (jumelle : l'autre côté de l'axe X) : les mêmes dans l'éditeur et dans le fichier écrit
 function optionsPieceStudio(p, P, jumelle) {
-const m = MATIERES_STUDIO[p.mat] || MATIERES_STUDIO.pierre,
+const m = SM.gris ? MATIERES_STUDIO.pierre : MATIERES_STUDIO[p.mat] || MATIERES_STUDIO.pierre,
 c = couleurStudio(p, P),
 d = Math.PI / 180,
 o = {
@@ -41536,7 +41551,7 @@ c
 if (m.haut) o.c2 = K.hex(K.shade(c, m.haut));
 Object.assign(o, m.o);
 // l'usure (0 à 1) : le bas plus sombre, les faces plus inégales
-if (p.u) {
+if (p.u && !SM.gris) {
 o.ao = arrondiStudio(0.5 * p.u);
 o.jit = arrondiStudio((o.jit === undefined ? 0.05 : o.jit) + 0.22 * p.u);
 }
@@ -41557,7 +41572,20 @@ return t;
 const cleModeleStudio = c => 'studio.' + slugStudio(c.nom);
 const nomFichierModeleStudio = c => 'studio-' + slugStudio(c.nom) + '.js';
 function codeModeleStudio(c) {
-const m = modeleStudio(c),
+// (toujours le modèle, à ses couleurs, même si l'éditeur est sur la maquette)
+const gris = SM.gris,
+champ = SM.champ;
+SM.gris = false;
+SM.champ = 'modele';
+try {
+return codeModele2Studio(c);
+} finally {
+SM.gris = gris;
+SM.champ = champ;
+}
+}
+function codeModele2Studio(c) {
+const m = modeleStudio(c, 'modele'),
 cle = cleModeleStudio(c),
 nb = x => String(arrondiStudio(x)),
 tri = a => '[' + a.map(nb).join(', ') + ']',
@@ -41932,6 +41960,7 @@ x.setTransform(1, 0, 0, 1, 0, 0);
 x.drawImage(cv, 0, 0);
 x.setTransform(k, 0, 0, k, 0, 0);
 calqueModeleStudio(x);
+cotesMaquetteStudio(x, choisiesStudio());
 }
 // par-dessus la 3D : le cadre des pièces choisies, les flèches de l'outil, le pivot, la cote pendant un geste
 function calqueModeleStudio(x) {
@@ -42248,19 +42277,20 @@ const g = SM.geste,
 c = carteModeleStudio();
 if (!g || !g.avant || !c) return;
 const avant = JSON.parse(g.avant);
-c.modele = avant.modele;
+c[SM.champ] = avant[SM.champ];
 SM.geste = null;
 synchroniserModeleStudio();
 }
 function finirGesteStudio(g) {
 const c = carteModeleStudio();
 if (!c || !g.avant) return;
-const apres = JSON.stringify(c.modele);
-if (apres === JSON.stringify(JSON.parse(g.avant).modele)) return majModeleStudio();
+const k = SM.champ,
+apres = JSON.stringify(c[k]);
+if (apres === JSON.stringify(JSON.parse(g.avant)[k])) return majModeleStudio();
 // l'état d'avant le geste entre dans l'historique, comme un changement ordinaire
-const m = c.modele;
-c.modele = JSON.parse(g.avant).modele;
-changerStudio(c, x => (x.modele = m));
+const m = c[k];
+c[k] = JSON.parse(g.avant)[k];
+changerStudio(c, x => (x[k] = m));
 }
 // ---------------------------------------------------------------- les actions
 function ajouterPieceStudio(f) {
@@ -42430,6 +42460,12 @@ majModeleStudio();
 }, cree('b', '', ''), cree('span', '', ''));
 hd.id = 'smniv';
 hg.appendChild(hd);
+// la création posée sur un bout d'île, pour juger sa taille
+chip('smile', 'globe', () => {
+SM.ile = !SM.ile;
+majModeleStudio();
+if (SM.ile) cadrerModeleStudio();
+});
 // (avec le pinceau d'usure) user ou gommer
 const go = btnAcc('smchip', () => {
 SM.gomme = !SM.gomme;
@@ -42471,18 +42507,28 @@ window.addEventListener('resize', () => SM.on && requestAnimationFrame(majModele
 return (SM.racine = r);
 }
 // l'étape Modèle s'ouvre (appelé par remplirEtapeStudio, 12-studio.js)
-function montrerModeleStudio(c, corps) {
+function montrerModeleStudio(c, corps, champ) {
 const r = construireModeleStudio();
 sceneModeleStudio();
 if (r.parentNode !== corps) {
 corps.innerHTML = '';
 corps.appendChild(r);
 }
-const neuf = !SM.on || SM.id !== c.id;
+champ = champ === 'maquette' ? 'maquette' : 'modele';
+const neuf = !SM.on || SM.id !== c.id || SM.champ !== champ;
+if (SM.on && neuf) photoModeleStudio();
 SM.on = true;
 SM.id = c.id;
+SM.champ = champ;
+SM.gris = champ === 'maquette';
+r.dataset.mode = champ;
 modeleStudio(c);
 if (neuf) {
+SM.ops.clear();
+if (SM.gris && (SM.onglet === 'matiere' || SM.outil === 'usure')) {
+SM.onglet = 'forme';
+SM.outil = 'choisir';
+}
 SM.sel = [];
 SM.niveau = 6;
 for (const o of SM.objets.values()) SM.groupe3d.remove(o);
@@ -42549,6 +42595,11 @@ jo.classList.toggle('on', SM.joueur);
 jo.lastChild.textContent = '1,80';
 jo.setAttribute('aria-label', (SM.joueur ? 'Cacher' : 'Montrer') + ' le joueur de 1,80 m');
 $('#smcadre').lastChild.textContent = '';
+const il = $('#smile');
+il.classList.toggle('on', SM.ile);
+il.lastChild.textContent = 'île';
+il.setAttribute('aria-label', SM.ile ? 'Enlever le bout d’île' : 'Tester dans l’île : poser la création sur un bout d’île');
+if (SM.ile || SM.ile3d) ileModeleStudio().visible = SM.ile;
 const go = $('#smgomme');
 go.hidden = SM.outil !== 'usure';
 go.classList.toggle('on', !SM.gomme);
@@ -42571,6 +42622,17 @@ tri.firstChild.innerHTML = '';
 tri.firstChild.append(cree('b', '', t.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ')), cree('span', '', c.budget ? '/ ' + trianglesStudio(c.budget) : 'triangles'));
 tri.lastChild.firstChild.style.width = Math.min(100, Math.max(part ? 3 : 0, part * 100)) + '%';
 tri.dataset.e = part > 1 ? 'trop' : part > 0.8 ? 'juste' : 'ok';
+if (SM.champ === 'maquette') {
+// (la maquette : la taille du tout, comparée à la taille de la fiche)
+const T = tailleModeleStudio(),
+gros = T ? Math.max(T[0], T[1], T[2]) : 0,
+pt = c.taille ? gros / c.taille : 0;
+tri.firstChild.innerHTML = '';
+tri.firstChild.append(cree('b', '', T ? T.map(n => String(Math.round(n * 10) / 10).replace('.', ',')).join(' × ') + ' m' : 'vide'), cree('span', '', c.taille ? '/ ≈ ' + String(c.taille).replace('.', ',') + ' m' : ''));
+tri.lastChild.firstChild.style.width = Math.min(100, Math.max(pt ? 3 : 0, pt * 100)) + '%';
+tri.dataset.e = pt > 1.25 ? 'trop' : pt > 1.05 ? 'juste' : 'ok';
+tri.setAttribute('aria-label', T ? 'Largeur ' + cotesTexteStudio(T[0]) + ', hauteur ' + cotesTexteStudio(T[1]) + ', profondeur ' + cotesTexteStudio(T[2]) : 'Maquette vide');
+} else tri.removeAttribute('aria-label');
 remplirCalquesStudio(m);
 majProprietesStudio(false);
 SM.dirty = true;
@@ -42738,18 +42800,33 @@ return;
 if (!L.length) {
 titre('La création', c.nom);
 d.appendChild(cree('p', 'smaide', modeleStudio(c).pieces.length ? 'Touche une pièce pour la choisir, puis un outil : les flèches de couleur la déplacent, la tournent, l’étirent.' : 'Ajoute une première forme, puis déplace-la avec les flèches de couleur.'));
-const env = btnAcc('stgros', () => feuilleFichierModeleStudio(c), ico('envoi'), cree('span', '', 'Enregistrer le modèle'));
+const maq = SM.champ === 'maquette',
+ici = maq ? 2 : 3;
+if (maq) d.appendChild(cree('p', 'smaide', 'La maquette : des blocs gris pour trouver les volumes et la taille. Les cotes s’affichent sur la pièce choisie ; « île » la pose sur un bout d’île.'));
+else {
+// (un modèle encore vide, une maquette faite : repartir de ses blocs)
+if (!modeleStudio(c).pieces.length && c.maquette && c.maquette.pieces && c.maquette.pieces.length) {
+const dm = btnAcc('stgros', reprendreMaquetteStudio, ico('cube'), cree('span', '', 'Partir des blocs de la maquette'));
+dm.id = 'smdepuismaquette';
+d.appendChild(dm);
+}
+const env = btnAcc('stgros' + (modeleStudio(c).pieces.length ? '' : ' contour'), () => feuilleFichierModeleStudio(c), ico('envoi'), cree('span', '', 'Enregistrer le modèle'));
 env.id = 'smenregistrer';
 env.disabled = !modeleStudio(c).pieces.length;
 d.appendChild(env);
-if (c.etape === 3)
-d.appendChild(
-btnAcc('stgros contour', () => {
-STU.etape = 4;
-changerStudio(c, x => (x.etape = 4));
-}, cree('span', '', 'Étape finie : Animation'), ico('droite'))
-);
-else d.appendChild(btnAcc('stgros contour', () => changerStudio(c, x => (x.etape = 3)), cree('span', '', 'Amener la carte ici')));
+}
+if (c.etape === ici) {
+const fin = btnAcc('stgros contour', () => {
+STU.etape = ici + 1;
+changerStudio(c, x => (x.etape = ici + 1));
+}, cree('span', '', 'Étape finie : ' + ETAPES_STUDIO[ici + 1].n), ico('droite'));
+fin.id = 'smfinie';
+d.appendChild(fin);
+} else {
+const am = btnAcc('stgros contour', () => changerStudio(c, x => (x.etape = ici)), cree('span', '', 'Amener la carte ici'));
+am.id = 'smamener';
+d.appendChild(am);
+}
 d.scrollTop = y;
 return;
 }
@@ -43349,6 +43426,81 @@ liste.appendChild(r);
 }
 corps.appendChild(liste);
 });
+}
+// Le Studio, étape 4 du chantier (07/12) : l'étape Maquette. C'est l'éditeur de l'étape Modèle (12-studio2-modele.js) réglé pour
+// dégrossir : les mêmes formes, toutes en gris (ni matière, ni couleur, ni usure, ni pièces de l'Atelier), les cotes en mètres sur
+// la pièce choisie, la taille du tout comparée à la fiche, le joueur de 1,80 m, et « île » : la maquette posée sur un bout d'île
+// (de l'herbe, une maisonnette, deux arbres, un rocher, une lanterne, en formes simples) pour juger sa taille. La maquette est rangée à part du modèle
+// (c.maquette, même format que c.modele) ; l'étape Modèle peut repartir de ses blocs.
+const GRIS_MAQUETTE_STUDIO = 0x9aa1ad;
+// la taille du tout (largeur X, hauteur Y, profondeur Z), en mètres, ou null
+function tailleModeleStudio() {
+const L = piecesStudio().filter(p => !p.cache),
+b = L.length ? boiteModeleStudio(L) : null;
+return b ? [0, 1, 2].map(a => arrondiStudio(b.mx[a] - b.mn[a], 2)) : null;
+}
+const cotesTexteStudio = n => String(Math.round(n * 100) / 100).replace('.', ',') + ' m';
+// les cotes de la pièce choisie : une étiquette par axe, au milieu d'une arête de sa boîte
+function cotesMaquetteStudio(x, L) {
+if (SM.champ !== 'maquette' || L.length !== 1 || L[0].f === 'modele') return;
+const p = L[0],
+m = matricePieceStudio(p, false);
+x.font = '600 11px Inter, system-ui, sans-serif';
+x.textAlign = 'center';
+x.textBaseline = 'middle';
+[[0, -0.5, 0.5], [0.5, 0, 0.5], [0.5, -0.5, 0]].forEach((q, a) => {
+const c = projeterStudio(appliquerStudio(m, q, 1));
+if (!c) return;
+const t = cotesTexteStudio(Math.abs(p.s[a])),
+w = x.measureText(t).width + 12;
+x.globalAlpha = 1;
+x.fillStyle = 'rgba(14,16,20,.88)';
+x.beginPath();
+if (x.roundRect) x.roundRect(c[0] - w / 2, c[1] - 9, w, 18, 9);
+else x.rect(c[0] - w / 2, c[1] - 9, w, 18);
+x.fill();
+x.fillStyle = COUL_AXES_STUDIO[a];
+x.fillText(t, c[0], c[1] + 0.5);
+});
+}
+// le bout d'île (fabriqué une fois)
+function ileModeleStudio() {
+if (SM.ile3d) return SM.ile3d;
+const g = new THREE.Group(),
+b = K.make(5);
+// l'herbe, puis une maisonnette, deux arbres, un rocher et une lanterne, à leur taille dans le jeu
+b.add(K.cyl(0.5, 0.5, 1, 28), { p: [0, -0.02, 0], s: [36, 0.1, 36], c: 0x4f8f4a, jit: 0.04 });
+b.add(K.box(1, 1, 1), { p: [-8, 1.5, -6], r: [0, 0.5, 0], s: [4.5, 3, 4], c: 0xd9cdb8, jit: 0.04 });
+b.add(K.cyl(0, 0.5, 1, 4), { p: [-8, 4, -6], r: [0, 0.5 + Math.PI / 4, 0], s: [7, 2, 7], c: 0xa8523a, jit: 0.06 });
+b.add(K.box(1, 1, 1), { p: [-6.95, 1, -4.1], r: [0, 0.5, 0], s: [1, 2, 0.12], c: 0x6b4a2c });
+for (const [x, z, h] of [[6.5, -5, 1], [-6, 6.5, 0.8]]) {
+b.add(K.cyl(0.4, 0.5, 1, 7), { p: [x, 1.1 * h, z], s: [0.6, 2.2 * h, 0.6], c: 0x7a5533, jit: 0.06 });
+b.add(K.sph(0.5, 8, 6), { p: [x, 3.3 * h, z], s: [3.2 * h, 3 * h, 3.2 * h], c: 0x3f8a48, jit: 0.1 });
+}
+b.add(K.rock(0.5, 3), { p: [6, 0.45, 5.5], s: [1.8, 1.1, 1.5], c: 0x8b93a1, jit: 0.1 });
+b.add(K.cyl(0.5, 0.5, 1, 6), { p: [3.6, 1.1, 3.8], s: [0.14, 2.2, 0.14], c: 0x3a3f4a });
+b.add(K.box(1, 1, 1), { p: [3.6, 2.4, 3.8], s: [0.42, 0.5, 0.42], c: 0xffd98a, ch: 'g' });
+g.add(K.obj(K.geos(b.bake({})), { cast: false, recv: false }));
+g.visible = false;
+SM.scene.add(g);
+return (SM.ile3d = g);
+}
+// l'étape Modèle repart des blocs de la maquette (chaque bloc devient une pièce de pierre, à régler ensuite)
+function reprendreMaquetteStudio() {
+const c = carteModeleStudio();
+if (!c || !c.maquette || !c.maquette.pieces || !c.maquette.pieces.length) return;
+changerStudio(c, x => {
+x.modele = JSON.parse(JSON.stringify(x.maquette));
+for (const p of x.modele.pieces) {
+p.mat = 'pierre';
+p.c = MATIERES_STUDIO.pierre.c;
+}
+});
+SM.sel = [];
+SM.ops.clear();
+majModeleStudio();
+cadrerModeleStudio();
+direStudio('Les blocs de la maquette sont là : donne-leur une matière, une couleur, des détails.');
 }
 // Le volet de la page 3D (sous la vitrine). Son histoire (étapes 4 à 6 de l'Atelier pro, 03/12) est dans JOURNAL.md ; aujourd'hui :
 // - deux volets séparés, Catégories et Projets ; on passe de l'un à l'autre par l'interrupteur [ Catégories | Projets ], au milieu de la

@@ -1276,7 +1276,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 @media (min-width:700px) and (max-width:1000px){#studio .stch .ico{display:none}#studio .stch{font-size:10px;padding:0 5px;letter-spacing:-.01em}#studio .stcq{font-size:10.5px;gap:4px}#studio .stch i{background:none;padding:0}#studio .stliste{padding:4px}#studio .stct{padding:6px 6px 7px}#studio .stfbas .stgros{padding:0 8px;font-size:14px;gap:4px}}
 /* ---------------------------------------------------------------- le Studio, étape Modèle : l'éditeur 3D (12-studio2-modele.js)
    portrait : le rail et la vue en haut, puis les onglets Calques | Forme | Matière ; large : rail | calques | vue | Forme, Matière */
-#stetape[data-e=modele] .stecorps{padding:0;overflow:hidden;display:flex}
+#stetape:is([data-e=modele],[data-e=maquette]) .stecorps{padding:0;overflow:hidden;display:flex}
 #stetape .sm{--x:#ef5b5b;--y:#5fd38a;--z:#5b8cfa;flex:1 1 auto;min-width:0;min-height:0;display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:minmax(0,46%) 46px minmax(0,1fr);grid-template-areas:"rail vue" "tabs tabs" "bas bas"}
 #stetape .smrail{grid-area:rail;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 calc(4px + env(safe-area-inset-bottom));padding-left:env(safe-area-inset-left);border-right:1px solid var(--a-bd);background:var(--a-bg);overflow-y:auto;scrollbar-width:none;touch-action:pan-y}
 #stetape .smrail::-webkit-scrollbar{display:none}
@@ -1397,3 +1397,6 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #stfeuille .stversion button{flex:none;min-width:44px;height:44px;padding:0 12px;border-radius:9px;background:var(--a-s3);color:var(--st-ac2);font-size:13px;font-weight:650}
 #stfeuille .stversion button span{color:inherit;font-size:inherit}
 #stversionsb{grid-area:ve}
+/* le Studio, étape 4 : la maquette (12-studio4-maquette.js) : ni matière, ni usure, ni pièces de l'Atelier */
+#stetape .sm[data-mode=maquette] .smtabs [data-t=matiere],#stetape .sm[data-mode=maquette] .smrail [data-o=usure],#stetape .sm[data-mode=maquette] .smformes [data-f=pieces]{display:none}
+#stetape .sm[data-mode=maquette] .smtri .l b{font-size:12.5px}

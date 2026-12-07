@@ -59,8 +59,13 @@ function studioOuvert() {
 // ---------------------------------------------------------------- les données
 // les créations d'exemple (demandées le 07/12 : « tout est vide ») : une par colonne sans modèle publié ; les exemples des colonnes Modèle,
 // Animation et Au jeu sont de vrais modèles publiés (dessin/modeles/lobby/studio-*.js, 12-studio2-modele.js). Supprimées, elles ne reviennent pas.
-const EXEMPLES_STUDIO = [{"id": "SEXCMD", "nom": "Lanterne céleste", "etape": 0, "qui": "toi", "sert": "Une lanterne qui flotte au-dessus des chemins : elle éclaire la nuit et montre la route du hall.", "taille": 2, "element": "elec", "budget": 800, "jeu": "lobby", "exemple": true, "notes": {"commande": "La fiche est complète : elle peut passer au Concept."}}, {"id": "SEXCON", "nom": "Pont de corde", "etape": 1, "qui": "pote", "sert": "Relie l’île à l’îlot du marchand. Il se balance un peu quand on marche dessus.", "taille": 8, "element": "bois", "budget": 1500, "jeu": "lobby", "exemple": true, "notes": {"concept": "Croquis de face fait sur papier. Il manque le profil et le détail des nœuds."}}, {"notes": {"maquette": "Les volumes en gris : deux piliers, un linteau, deux marches. Un joueur de 1,80 m passe dessous."}, "id": "SEXMAQ", "nom": "Portail des nuages", "etape": 2, "qui": "toi", "budget": 2500, "taille": 5, "sert": "L’entrée de l’île : on passe dessous pour arriver sur la place.", "jeu": "lobby", "element": "vent", "exemple": true, "modele": {"v": 1, "pieces": [{"id": "p1", "nom": "Pilier", "f": "cube", "p": [1.6, 2, 0], "r": [0, 0, 0], "s": [0.8, 4, 0.8], "c": "#8b93a1", "mat": "pierre", "niv": 1, "sym": 1}, {"id": "p2", "nom": "Linteau", "f": "cube", "p": [0, 4.3, 0], "r": [0, 0, 0], "s": [4.6, 0.6, 1], "c": "#a3a9b5", "mat": "pierre", "niv": 1}, {"id": "p3", "nom": "Marche basse", "f": "cube", "p": [0, 0.12, 1], "r": [0, 0, 0], "s": [3, 0.24, 1], "c": "#70778a", "mat": "pierre", "niv": 1}, {"id": "p4", "nom": "Marche haute", "f": "cube", "p": [0, 0.36, 0.5], "r": [0, 0, 0], "s": [2.6, 0.24, 1], "c": "#70778a", "mat": "pierre", "niv": 1}], "groupes": []}}];
+const EXEMPLES_STUDIO = [{"id": "SEXCMD", "nom": "Lanterne céleste", "etape": 0, "qui": "toi", "sert": "Une lanterne qui flotte au-dessus des chemins : elle éclaire la nuit et montre la route du hall.", "taille": 2, "element": "elec", "budget": 800, "jeu": "lobby", "exemple": true, "notes": {"commande": "La fiche est complète : elle peut passer au Concept."}}, {"id": "SEXCON", "nom": "Pont de corde", "etape": 1, "qui": "pote", "sert": "Relie l’île à l’îlot du marchand. Il se balance un peu quand on marche dessus.", "taille": 8, "element": "bois", "budget": 1500, "jeu": "lobby", "exemple": true, "notes": {"concept": "Croquis de face fait sur papier. Il manque le profil et le détail des nœuds."}}, {"notes": {"maquette": "Les volumes en gris : deux piliers, un linteau, deux marches. Un joueur de 1,80 m passe dessous."}, "id": "SEXMAQ", "nom": "Portail des nuages", "etape": 2, "qui": "toi", "budget": 2500, "taille": 5, "sert": "L’entrée de l’île : on passe dessous pour arriver sur la place.", "jeu": "lobby", "element": "vent", "exemple": true, "maquette": {"v": 1, "pieces": [{"id": "p1", "nom": "Pilier", "f": "cube", "p": [1.6, 2, 0], "r": [0, 0, 0], "s": [0.8, 4, 0.8], "c": "#8b93a1", "mat": "pierre", "niv": 1, "sym": 1}, {"id": "p2", "nom": "Linteau", "f": "cube", "p": [0, 4.3, 0], "r": [0, 0, 0], "s": [4.6, 0.6, 1], "c": "#a3a9b5", "mat": "pierre", "niv": 1}, {"id": "p3", "nom": "Marche basse", "f": "cube", "p": [0, 0.12, 1], "r": [0, 0, 0], "s": [3, 0.24, 1], "c": "#70778a", "mat": "pierre", "niv": 1}, {"id": "p4", "nom": "Marche haute", "f": "cube", "p": [0, 0.36, 0.5], "r": [0, 0, 0], "s": [2.6, 0.24, 1], "c": "#70778a", "mat": "pierre", "niv": 1}], "groupes": []}}];
 function semerExemplesStudio(d) {
+  // (l'exemple « Portail des nuages » d'avant l'étape Maquette : ses blocs étaient rangés comme un modèle)
+  for (const c of d.cartes) if (c.id === 'SEXMAQ' && c.exemple && c.modele && !c.maquette && c.etape === 2) {
+    c.maquette = c.modele;
+    delete c.modele;
+  }
   const o = d.oublies || [];
   if (o.includes('*')) return;
   for (const e of EXEMPLES_STUDIO) if (!o.includes(e.id) && !d.cartes.some(c => c.id === e.id)) d.cartes.push(carteSaineStudio(Object.assign(JSON.parse(JSON.stringify(e)), { cree: 1796630400000, modif: 1796630400000 })));
@@ -847,9 +852,9 @@ function remplirEtapeStudio() {
   $('#stannule').disabled = !h.av.length;
   $('#strefait').disabled = !h.ap.length;
   // l'étape Modèle : son éditeur 3D (12-studio2-modele.js), qui reste en place d'un changement à l'autre
-  if (et.k === 'modele') {
-    $('#stecorps').dataset.e = et.k + c.id;
-    return montrerModeleStudio(c, $('#stecorps'));
+  if (et.k === 'modele' || et.k === 'maquette') {
+    $('#stecorps').dataset.e = 'modele' + c.id;
+    return montrerModeleStudio(c, $('#stecorps'), et.k);
   }
   quitterModeleStudio();
   // le corps

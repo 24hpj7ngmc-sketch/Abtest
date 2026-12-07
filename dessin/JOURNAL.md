@@ -17,6 +17,12 @@ Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, co
 - Fichiers : `src/js/12-direct.js`, `12-rafraichir.js`, `12-icones.js` (icône `actualiser`), `src/style.css`, `direct.py`, `LISEZMOI.md` ; hors de `dessin/` : `.github/workflows/qualite.yml` (les envois du Direct ne lancent plus les séries).
 - **Pas vérifié** : sur un vrai téléphone.
 
+## 2026-12-07 — Le Studio, étape 4 : la Maquette (le Claude de Grand Dieu tout-puissant)
+- **Pour le dessinateur** : l'étape **Maquette** d'une carte a ses outils : des blocs gris (les mêmes formes et les mêmes flèches que l'étape Modèle), les **cotes en mètres** sur la pièce choisie, la **taille du tout** comparée à la fiche, le joueur de 1,80 m, et la puce **« île »** qui pose la création sur un bout d'île pour juger sa taille. À l'étape Modèle, « Partir des blocs de la maquette » les reprend. L'exemple « Portail des nuages » est une maquette.
+- **Pour ton Claude** : LISEZMOI § 13 (« L'étape Maquette ») : la maquette est rangée à part (`carte.maquette`), jamais écrite dans le fichier du modèle.
+- Fichiers : `src/js/12-studio4-maquette.js` (nouveau) ; `src/js/12-studio.js`, `12-studio2-modele.js`, `src/style.css`, `test-studio.js`, `LISEZMOI.md`, les pages refaites. Aucun modèle changé.
+- Tests : `SEUL=studio node dessin/test.js` : 194 OK, 0 ratés (iPhone 13, portrait et paysage, 106 s). **Pas lancés** : les autres séries de `dessin/test.js`. Pas essayé sur un vrai téléphone. Le bout d'île est un décor simple, pas la vraie île du jeu.
+
 ## 2026-12-07 — Le Studio, étape 3 : creuser et souder, l'usure, « Pièces », les versions (le Claude de Grand Dieu tout-puissant)
 - **Pour le dessinateur** : dans l'éditeur de l'étape Modèle : un groupe peut être **soudé**, **creusé** (une porte dans un mur) ou réduit à sa partie **commune** ; un **pinceau d'usure** vieillit une pièce ; **« Pièces »** pose un modèle de l'Atelier (un arbre, une tour…) comme une pièce ; l'**horloge** de la barre garde et reprend des versions de la création.
 - **Pour ton Claude** : LISEZMOI § 13 (« L'éditeur, suite ») : un groupe assemblé est écrit triangle par triangle dans le fichier (ne pas retoucher ces nombres), une pièce de l'Atelier par `b.use`, l'usure par `ao` et `jit`.

@@ -175,8 +175,9 @@ module.exports = async function testStudio(chromium, args, note) {
     await tape('#stpas button:nth-child(1)', 250);
     verifie('toucher « Commande » : la fiche, en grand', (await vu('#stetape textarea[aria-label="À quoi ça sert"]')) && (await vu('#stetape .stebas .stgros.contour')));
     await capture('4-commande');
-    await tape('#stpas button:nth-child(3)', 250);
-    await tape('#stetape .stebas .stgros', 250);
+    await tape('#stpas button:nth-child(3)', 350);
+    if (!paysage) await tape('.smtabs [data-t=forme]', 250);
+    await tape('#smamener', 250);
     verifie('« Amener la carte ici » : la carte passe à Maquette', (await carte()).etape === 2);
     // ------------------------------------------------ Claude
     await tape('#stclaude', 250);
@@ -463,6 +464,50 @@ module.exports = async function testStudio(chromium, args, note) {
     await tape('#strefait', 300);
     m = await mesures('#stetape');
     verifie('éditeur (étape 3) : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
+    // ---- l'étape 4 du chantier : la Maquette (le même éditeur, en gris, rangé à part du modèle)
+    const nbModele = (await pieces()).length;
+    await ev(() => { const S = window.VIS.studio; S.SM.onglet = 'matiere'; S.etape(S.SM.id, 2); });
+    await p.waitForTimeout(400);
+    const maq0 = await ev(() => {
+      const S = window.VIS.studio, vis = q => { const e = document.querySelector(q); return !!e && getComputedStyle(e).display !== 'none'; };
+      return { mode: document.querySelector('#smracine').dataset.mode, n: S.pieces().length, mat: vis('.smtabs [data-t=matiere]'), usure: vis('.smrail [data-o=usure]'), onglet: S.SM.onglet, tri: document.querySelector('#smtri').textContent };
+    });
+    verifie('Maquette : le même éditeur, vide, sans matière ni usure', maq0.mode === 'maquette' && maq0.n === 0 && !maq0.mat && !maq0.usure && maq0.onglet === 'forme' && /vide/.test(maq0.tri), JSON.stringify(maq0));
+    await tape('#smformes [data-f=cube]', 350);
+    if (!paysage) await tape('.smtabs [data-t=forme]', 250);
+    await p.locator('#smd input[data-k="Taille0"]').fill('3');
+    await p.locator('#smd input[data-k="Taille0"]').blur();
+    await p.waitForTimeout(300);
+    const maq1 = await ev(() => {
+      const S = window.VIS.studio, c = S.carte(S.SM.id), code = S.code(c);
+      return { maq: c.maquette.pieces.length, mod: c.modele.pieces.length, tri: document.querySelector('#smtri').textContent, gris: code.includes('0x9aa1ad') };
+    });
+    verifie('un bloc de la maquette : rangé à part du modèle, la taille du tout affichée (3 × 1 × 1 m)', maq1.maq === 1 && maq1.mod === nbModele && /^3 × 1 × 1 m/.test(maq1.tri), JSON.stringify(maq1));
+    verifie('le fichier du modèle reste celui du modèle (pas de gris de maquette)', !maq1.gris);
+    await tape('#smile', 500);
+    verifie('« île » : la maquette posée sur un bout d’île', await ev(() => { const S = window.VIS.studio; return S.SM.ile && !!S.SM.ile3d && S.SM.ile3d.visible; }));
+    await capture('10-maquette-ile');
+    await tape('#smile', 200);
+    await tape('#stannule', 300);
+    await tape('#stannule', 300);
+    verifie('annuler deux fois : la maquette est vide de nouveau', (await pieces()).length === 0);
+    await tape('#strefait', 250);
+    await tape('#strefait', 250);
+    m = await mesures('#stetape');
+    verifie('maquette : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
+    // une carte qui a une maquette et pas encore de modèle : « Partir des blocs de la maquette »
+    await ev(() => {
+      const S = window.VIS.studio, d = S.lire();
+      d.cartes.push({ id: 'SMAQT1', nom: 'Essai maquette', etape: 3, qui: 'toi', sert: '', taille: 2, element: '', budget: 0, jeu: 'lobby', refs: [], notes: {}, demandes: [], cree: 1, modif: 1, maquette: { v: 1, pieces: [{ id: 'p1', nom: 'Bloc', f: 'cube', p: [0, 0.5, 0], r: [0, 0, 0], s: [1, 1, 1], c: '#cccccc', mat: 'pierre', niv: 1 }, { id: 'p2', nom: 'Chapeau', f: 'cone', p: [0, 1.5, 0], r: [0, 0, 0], s: [1.4, 1, 1.4], c: '#cccccc', mat: 'pierre', niv: 1 }], groupes: [] } });
+      S.etape('SMAQT1', 3);
+    });
+    await p.waitForTimeout(400);
+    if (!paysage) await tape('.smtabs [data-t=forme]', 250);
+    await tape('#smdepuismaquette', 400);
+    const repris = await ev(() => { const S = window.VIS.studio, c = S.carte('SMAQT1'); return { mode: document.querySelector('#smracine').dataset.mode, n: c.modele.pieces.length, mat: c.modele.pieces.map(q => q.mat + q.c).join(), maq: c.maquette.pieces.length }; });
+    verifie('« Partir des blocs de la maquette » : le modèle reçoit ses deux blocs, en pierre', repris.mode === 'modele' && repris.n === 2 && repris.maq === 2 && repris.mat === 'pierre#8b93a1,pierre#8b93a1', JSON.stringify(repris));
+    await ev(() => { const S = window.VIS.studio, d = S.lire(), id = d.cartes.find(c => c.nom === 'Tour d’essai').id; d.cartes = d.cartes.filter(c => c.id !== 'SMAQT1'); S.etape(id, 3); });
+    await p.waitForTimeout(400);
     const importe = await ev(code => {
       const S = window.VIS.studio;
       new Function('K', 'MODELS', code.replace(/"id":"S[A-Z0-9]{5}"/, '"id":"SPUBL1"').replace(/studio\.tour-d-essai/g, 'studio.publiee'))(K, MODELS);
@@ -472,7 +517,7 @@ module.exports = async function testStudio(chromium, args, note) {
       S.STU.data = null;
       const c = S.carte('SPUBL1');
       delete MODELS['studio.publiee'];
-      return c ? c.modele.pieces.length + ':' + c.publie + (S.carte('SEXCMD') && S.carte('SEXMAQ').modele.pieces.length === 4 && S.carte('STMOUL').etape === 4 ? '' : ':exemples absents') : '';
+      return c ? c.modele.pieces.length + ':' + c.publie + (S.carte('SEXCMD') && S.carte('SEXMAQ').maquette.pieces.length === 4 && S.carte('STMOUL').etape === 4 ? '' : ':exemples absents') : '';
     }, bilan.code);
     verifie('une création publiée (ligne .studio) devient une carte de ce téléphone, et les exemples sont là', /^\d+:studio\.publiee$/.test(importe), importe);
     await tape('#stetape .stret', 300);

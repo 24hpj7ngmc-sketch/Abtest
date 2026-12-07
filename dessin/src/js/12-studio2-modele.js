@@ -86,6 +86,11 @@ const SM = {
   racine: null,
   groupesFermes: new Set(),
   // (12-studio3-plus.js) les résultats des groupes assemblés, la gomme du pinceau d'usure, la profondeur des pièces de l'Atelier
+  // (12-studio4-maquette.js) ce que l'éditeur travaille : 'modele' ou 'maquette' (tout en gris), et le bout d'île autour
+  champ: 'modele',
+  gris: false,
+  ile: false,
+  ile3d: null,
   ops: new Map(),
   gomme: false,
   pile: 0
@@ -97,10 +102,11 @@ const AXES_STUDIO = [
 ];
 const COUL_AXES_STUDIO = ['#ef5b5b', '#5fd38a', '#5b8cfa'];
 // ---------------------------------------------------------------- les données
-function modeleStudio(c) {
-  if (!c.modele || typeof c.modele !== 'object' || !Array.isArray(c.modele.pieces)) c.modele = { v: 1, pieces: [], groupes: [] };
-  if (!Array.isArray(c.modele.groupes)) c.modele.groupes = [];
-  return c.modele;
+function modeleStudio(c, champ) {
+  const k = champ || SM.champ || 'modele';
+  if (!c[k] || typeof c[k] !== 'object' || !Array.isArray(c[k].pieces)) c[k] = { v: 1, pieces: [], groupes: [] };
+  if (!Array.isArray(c[k].groupes)) c[k].groupes = [];
+  return c[k];
 }
 const carteModeleStudio = () => carteStudio(SM.id);
 const piecesStudio = () => {
@@ -129,13 +135,14 @@ function formeStudio(f) {
 const trianglesFormeStudio = f => formeStudio(f).v.length / 9;
 // la couleur d'une pièce, en nombre (P : les couleurs de l'élément)
 function couleurStudio(p, P) {
+  if (SM.gris) return GRIS_MAQUETTE_STUDIO;
   const c = String(p.c || '#cccccc');
   if (c.startsWith('el:')) return P[c.slice(3)] === undefined ? P.main : P[c.slice(3)];
   return parseInt(c.slice(1), 16) || 0;
 }
 // les options de b.add pour une pièce (jumelle : l'autre côté de l'axe X) : les mêmes dans l'éditeur et dans le fichier écrit
 function optionsPieceStudio(p, P, jumelle) {
-  const m = MATIERES_STUDIO[p.mat] || MATIERES_STUDIO.pierre,
+  const m = SM.gris ? MATIERES_STUDIO.pierre : MATIERES_STUDIO[p.mat] || MATIERES_STUDIO.pierre,
     c = couleurStudio(p, P),
     d = Math.PI / 180,
     o = {
@@ -147,7 +154,7 @@ function optionsPieceStudio(p, P, jumelle) {
   if (m.haut) o.c2 = K.hex(K.shade(c, m.haut));
   Object.assign(o, m.o);
   // l'usure (0 à 1) : le bas plus sombre, les faces plus inégales
-  if (p.u) {
+  if (p.u && !SM.gris) {
     o.ao = arrondiStudio(0.5 * p.u);
     o.jit = arrondiStudio((o.jit === undefined ? 0.05 : o.jit) + 0.22 * p.u);
   }
@@ -168,7 +175,20 @@ function trianglesStudio2(c, niveau) {
 const cleModeleStudio = c => 'studio.' + slugStudio(c.nom);
 const nomFichierModeleStudio = c => 'studio-' + slugStudio(c.nom) + '.js';
 function codeModeleStudio(c) {
-  const m = modeleStudio(c),
+  // (toujours le modèle, à ses couleurs, même si l'éditeur est sur la maquette)
+  const gris = SM.gris,
+    champ = SM.champ;
+  SM.gris = false;
+  SM.champ = 'modele';
+  try {
+    return codeModele2Studio(c);
+  } finally {
+    SM.gris = gris;
+    SM.champ = champ;
+  }
+}
+function codeModele2Studio(c) {
+  const m = modeleStudio(c, 'modele'),
     cle = cleModeleStudio(c),
     nb = x => String(arrondiStudio(x)),
     tri = a => '[' + a.map(nb).join(', ') + ']',
@@ -543,6 +563,7 @@ function dessinerModeleStudio() {
   x.drawImage(cv, 0, 0);
   x.setTransform(k, 0, 0, k, 0, 0);
   calqueModeleStudio(x);
+  cotesMaquetteStudio(x, choisiesStudio());
 }
 // par-dessus la 3D : le cadre des pièces choisies, les flèches de l'outil, le pivot, la cote pendant un geste
 function calqueModeleStudio(x) {
@@ -859,19 +880,20 @@ function annulerGesteStudio() {
     c = carteModeleStudio();
   if (!g || !g.avant || !c) return;
   const avant = JSON.parse(g.avant);
-  c.modele = avant.modele;
+  c[SM.champ] = avant[SM.champ];
   SM.geste = null;
   synchroniserModeleStudio();
 }
 function finirGesteStudio(g) {
   const c = carteModeleStudio();
   if (!c || !g.avant) return;
-  const apres = JSON.stringify(c.modele);
-  if (apres === JSON.stringify(JSON.parse(g.avant).modele)) return majModeleStudio();
+  const k = SM.champ,
+    apres = JSON.stringify(c[k]);
+  if (apres === JSON.stringify(JSON.parse(g.avant)[k])) return majModeleStudio();
   // l'état d'avant le geste entre dans l'historique, comme un changement ordinaire
-  const m = c.modele;
-  c.modele = JSON.parse(g.avant).modele;
-  changerStudio(c, x => (x.modele = m));
+  const m = c[k];
+  c[k] = JSON.parse(g.avant)[k];
+  changerStudio(c, x => (x[k] = m));
 }
 // ---------------------------------------------------------------- les actions
 function ajouterPieceStudio(f) {
@@ -1041,6 +1063,12 @@ function construireModeleStudio() {
   }, cree('b', '', ''), cree('span', '', ''));
   hd.id = 'smniv';
   hg.appendChild(hd);
+  // la création posée sur un bout d'île, pour juger sa taille
+  chip('smile', 'globe', () => {
+    SM.ile = !SM.ile;
+    majModeleStudio();
+    if (SM.ile) cadrerModeleStudio();
+  });
   // (avec le pinceau d'usure) user ou gommer
   const go = btnAcc('smchip', () => {
     SM.gomme = !SM.gomme;
@@ -1082,18 +1110,28 @@ function construireModeleStudio() {
   return (SM.racine = r);
 }
 // l'étape Modèle s'ouvre (appelé par remplirEtapeStudio, 12-studio.js)
-function montrerModeleStudio(c, corps) {
+function montrerModeleStudio(c, corps, champ) {
   const r = construireModeleStudio();
   sceneModeleStudio();
   if (r.parentNode !== corps) {
     corps.innerHTML = '';
     corps.appendChild(r);
   }
-  const neuf = !SM.on || SM.id !== c.id;
+  champ = champ === 'maquette' ? 'maquette' : 'modele';
+  const neuf = !SM.on || SM.id !== c.id || SM.champ !== champ;
+  if (SM.on && neuf) photoModeleStudio();
   SM.on = true;
   SM.id = c.id;
+  SM.champ = champ;
+  SM.gris = champ === 'maquette';
+  r.dataset.mode = champ;
   modeleStudio(c);
   if (neuf) {
+    SM.ops.clear();
+    if (SM.gris && (SM.onglet === 'matiere' || SM.outil === 'usure')) {
+      SM.onglet = 'forme';
+      SM.outil = 'choisir';
+    }
     SM.sel = [];
     SM.niveau = 6;
     for (const o of SM.objets.values()) SM.groupe3d.remove(o);
@@ -1160,6 +1198,11 @@ function majModeleStudio() {
   jo.lastChild.textContent = '1,80';
   jo.setAttribute('aria-label', (SM.joueur ? 'Cacher' : 'Montrer') + ' le joueur de 1,80 m');
   $('#smcadre').lastChild.textContent = '';
+  const il = $('#smile');
+  il.classList.toggle('on', SM.ile);
+  il.lastChild.textContent = 'île';
+  il.setAttribute('aria-label', SM.ile ? 'Enlever le bout d’île' : 'Tester dans l’île : poser la création sur un bout d’île');
+  if (SM.ile || SM.ile3d) ileModeleStudio().visible = SM.ile;
   const go = $('#smgomme');
   go.hidden = SM.outil !== 'usure';
   go.classList.toggle('on', !SM.gomme);
@@ -1182,6 +1225,17 @@ function majModeleStudio() {
   tri.firstChild.append(cree('b', '', t.toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ')), cree('span', '', c.budget ? '/ ' + trianglesStudio(c.budget) : 'triangles'));
   tri.lastChild.firstChild.style.width = Math.min(100, Math.max(part ? 3 : 0, part * 100)) + '%';
   tri.dataset.e = part > 1 ? 'trop' : part > 0.8 ? 'juste' : 'ok';
+  if (SM.champ === 'maquette') {
+    // (la maquette : la taille du tout, comparée à la taille de la fiche)
+    const T = tailleModeleStudio(),
+      gros = T ? Math.max(T[0], T[1], T[2]) : 0,
+      pt = c.taille ? gros / c.taille : 0;
+    tri.firstChild.innerHTML = '';
+    tri.firstChild.append(cree('b', '', T ? T.map(n => String(Math.round(n * 10) / 10).replace('.', ',')).join(' × ') + ' m' : 'vide'), cree('span', '', c.taille ? '/ ≈ ' + String(c.taille).replace('.', ',') + ' m' : ''));
+    tri.lastChild.firstChild.style.width = Math.min(100, Math.max(pt ? 3 : 0, pt * 100)) + '%';
+    tri.dataset.e = pt > 1.25 ? 'trop' : pt > 1.05 ? 'juste' : 'ok';
+    tri.setAttribute('aria-label', T ? 'Largeur ' + cotesTexteStudio(T[0]) + ', hauteur ' + cotesTexteStudio(T[1]) + ', profondeur ' + cotesTexteStudio(T[2]) : 'Maquette vide');
+  } else tri.removeAttribute('aria-label');
   remplirCalquesStudio(m);
   majProprietesStudio(false);
   SM.dirty = true;
@@ -1349,18 +1403,33 @@ function majProprietesStudio(enGeste) {
   if (!L.length) {
     titre('La création', c.nom);
     d.appendChild(cree('p', 'smaide', modeleStudio(c).pieces.length ? 'Touche une pièce pour la choisir, puis un outil : les flèches de couleur la déplacent, la tournent, l’étirent.' : 'Ajoute une première forme, puis déplace-la avec les flèches de couleur.'));
-    const env = btnAcc('stgros', () => feuilleFichierModeleStudio(c), ico('envoi'), cree('span', '', 'Enregistrer le modèle'));
-    env.id = 'smenregistrer';
-    env.disabled = !modeleStudio(c).pieces.length;
-    d.appendChild(env);
-    if (c.etape === 3)
-      d.appendChild(
-        btnAcc('stgros contour', () => {
-          STU.etape = 4;
-          changerStudio(c, x => (x.etape = 4));
-        }, cree('span', '', 'Étape finie : Animation'), ico('droite'))
-      );
-    else d.appendChild(btnAcc('stgros contour', () => changerStudio(c, x => (x.etape = 3)), cree('span', '', 'Amener la carte ici')));
+    const maq = SM.champ === 'maquette',
+      ici = maq ? 2 : 3;
+    if (maq) d.appendChild(cree('p', 'smaide', 'La maquette : des blocs gris pour trouver les volumes et la taille. Les cotes s’affichent sur la pièce choisie ; « île » la pose sur un bout d’île.'));
+    else {
+      // (un modèle encore vide, une maquette faite : repartir de ses blocs)
+      if (!modeleStudio(c).pieces.length && c.maquette && c.maquette.pieces && c.maquette.pieces.length) {
+        const dm = btnAcc('stgros', reprendreMaquetteStudio, ico('cube'), cree('span', '', 'Partir des blocs de la maquette'));
+        dm.id = 'smdepuismaquette';
+        d.appendChild(dm);
+      }
+      const env = btnAcc('stgros' + (modeleStudio(c).pieces.length ? '' : ' contour'), () => feuilleFichierModeleStudio(c), ico('envoi'), cree('span', '', 'Enregistrer le modèle'));
+      env.id = 'smenregistrer';
+      env.disabled = !modeleStudio(c).pieces.length;
+      d.appendChild(env);
+    }
+    if (c.etape === ici) {
+      const fin = btnAcc('stgros contour', () => {
+        STU.etape = ici + 1;
+        changerStudio(c, x => (x.etape = ici + 1));
+      }, cree('span', '', 'Étape finie : ' + ETAPES_STUDIO[ici + 1].n), ico('droite'));
+      fin.id = 'smfinie';
+      d.appendChild(fin);
+    } else {
+      const am = btnAcc('stgros contour', () => changerStudio(c, x => (x.etape = ici)), cree('span', '', 'Amener la carte ici'));
+      am.id = 'smamener';
+      d.appendChild(am);
+    }
     d.scrollTop = y;
     return;
   }
