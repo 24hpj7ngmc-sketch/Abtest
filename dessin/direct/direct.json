@@ -1,25 +1,15 @@
 {
  "v": 1,
- "etat": "fini",
- "n": 7,
- "cle": "essai.fontaine",
+ "etat": "encours",
+ "n": 8,
+ "cle": "studio.tour-de-guet",
  "page": "index.html",
- "nom": "Fontaine céleste d’essai",
- "qui": "Claude de Grand Dieu tout-puissant",
- "phrase": "La fontaine d'essai est finie",
- "heure": "2026-12-07T08:04:26Z",
- "source": "../direct-essai/fontaine4.js",
+ "nom": "Tour de guet",
+ "qui": "Claude du Studio",
+ "phrase": "Tour de guet, faite avec l'éditeur du Studio : le socle de pierre et le fût de marbre",
+ "heure": "2026-12-07T08:16:06Z",
+ "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
  "etapes": [
-  {
-   "n": 3,
-   "fichier": "etapes/3.js",
-   "heure": "2026-12-07T07:28:12Z",
-   "phrase": "Le toit rouge et la girouette",
-   "cle": "essai.phare",
-   "page": "index.html",
-   "nom": "Phare d’essai",
-   "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare3.js"
-  },
   {
    "n": 4,
    "fichier": "etapes/4.js",
@@ -59,6 +49,24 @@
    "page": "index.html",
    "nom": "Fontaine céleste d’essai",
    "source": "../direct-essai/fontaine4.js"
+  },
+  {
+   "n": 8,
+   "fichier": "etapes/8.js",
+   "heure": "2026-12-07T08:16:06Z",
+   "phrase": "Tour de guet, faite avec l'éditeur du Studio : le socle de pierre et le fût de marbre",
+   "cle": "studio.tour-de-guet",
+   "page": "index.html",
+   "nom": "Tour de guet",
+   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
+   "ctx": {
+    "lvl": 6,
+    "el": "eau"
+   }
   }
- ]
+ ],
+ "ctx": {
+  "lvl": 6,
+  "el": "eau"
+ }
 }
