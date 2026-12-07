@@ -1,0 +1,10 @@
+# (V19.17, construire en se promenant) lobby/construire.js
+CONS
+consOn
+consChoix
+consAct
+consListe
+consAnnuler
+consEtiquette
+lobAct
+consPrendre

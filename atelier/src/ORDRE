@@ -51,6 +51,7 @@ lobby/yaller.js
 lobby/toit.js
 lobby/portail.js
 lobby/outils.js
+lobby/construire.js
 lobby/ecran.js
 lobby/gainsvol.js
 lobby/arme.js

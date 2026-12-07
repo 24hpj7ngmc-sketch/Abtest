@@ -46,9 +46,16 @@ function lobBar() {
       .map(k => ({ id: k, nom: LMODES[k], actif: k === LB.mode }))
       .concat(packsPelleMenu()); // (relief de base) « Tout à plat », « Relief de base » (lobby/packs.js)
   // (ressources) le Marteau ne bâtit plus (il faut aller à l'Atelier des bâtisseurs) : plus de sélection de bâtiment, il déplace et range
+  // (V19.17) sauf sur son île d'essai : le catalogue, le fantôme, Annuler (lobby/construire.js)
+  if (LB.tool === 'marteau' && consOn()) L = consMenu();
   ath.sousMenu(L, lobSousChoix);
 }
 function lobSousChoix(k) {
+  if (consChoix(k)) {
+    lobBar();
+    LB.sig = '';
+    return;
+  }
   if (k[0] === '!') {
     const a = k.slice(1);
     if (LB.arm !== a) {
@@ -92,6 +99,7 @@ function lobTool(k) {
     k = 'main';
   }
   if (k !== LB.tool) ath.viser(false);
+  if (CONS.B) consLacher(); // (V19.17) un bâtiment pris au Marteau revient à sa place
   LB.arm = '';
   LB.tool = k;
   LB.a = null;
@@ -234,6 +242,7 @@ function lobAct(n) {
   const N = LB.near;
   if (lobOv()) return;
   if (LB.tool === 'marteau') {
+    if (consAct(n)) return; // (V19.17) construire en se promenant, sur son île d'essai (lobby/construire.js)
     if (LB.item === 'place') {
       // la place des portails en main : Poser (elle change d'endroit), Tourner
       if (n === 1) {
@@ -277,6 +286,7 @@ function lobAct(n) {
         toastT = 3.5;
         return;
       }
+      consNote('range', B);
       vilTake(B);
       toast(CAT[B.t].n + ' : rangé' + (B.c ? ' · +' + B.c + ' or' : '') + (B.az ? ' · +' + B.az + ' Alzium' : ''));
     }

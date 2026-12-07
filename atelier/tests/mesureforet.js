@@ -145,6 +145,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   if (process.env.VUES_PLUS) vues.push(...JSON.parse(process.env.VUES_PLUS)); // des vues en plus : [["nom",[x,z,versX,versZ]],…]
   if (process.env.NU)
     await A.addStyleTag({ content: 'body *{visibility:hidden!important} canvas{visibility:visible!important}' }); // NU=1 : la capture sans l'interface
+  if (process.env.JS) await A.evaluate(process.env.JS); // JS : du code lancé dans la page avant les vues (une photo du Marteau en main…)
   if (process.env.VUES) vues.splice(0, vues.length, ...vues.filter(v => process.env.VUES.split(',').includes(v[0])));
   const TR = {};
   for (const [n, v] of vues) {

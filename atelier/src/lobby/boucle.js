@@ -279,7 +279,7 @@ function lobbyTick(dt, now) {
     LB.why = '';
   }
   const gOn = free && LB.tool === 'marteau' && LB.item === 'place';
-  lGhost.visible = gOn;
+  if (!consTick(free)) lGhost.visible = gOn; // (V19.17) le fantôme du catalogue, ou le bâtiment pris (lobby/construire.js)
   if (gOn) {
     lGhostSet(LB.item);
     lGhost.position.set(LB.tx, hAt(LB.tx, LB.tz), LB.tz);
@@ -393,6 +393,17 @@ function lobbyTick(dt, now) {
               (LB.takeB.c ? ' · +' + LB.takeB.c + ' or' : '') +
               (LB.takeB.az ? ' · +' + LB.takeB.az + ' Alzium' : '');
           w = 'Déplacer';
+        }
+        // (V19.17) sur son île d'essai : Prendre, Poser, Tourner (lobby/construire.js)
+        const ce = consEtiquette();
+        if (ce) {
+          t1 = ce.t1;
+          w = ce.w;
+          poor = ce.poor;
+          if (ce.t2) {
+            t2 = ce.t2;
+            t3 = '';
+          }
         }
       } else if (LB.tool === 'pelle') {
         t1 = LMODES[LB.mode];
