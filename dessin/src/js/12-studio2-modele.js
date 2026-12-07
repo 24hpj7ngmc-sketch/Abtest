@@ -314,15 +314,39 @@ function codeModele2Studio(c) {
 }
 // les créations du Studio publiées (un modèle de la page avec sa ligne « .studio ») deviennent des cartes, si ce téléphone ne les a pas
 function importerModelesStudio(d) {
-  if (typeof MODELS === 'undefined') return;
+  if (typeof MODELS === 'undefined') return false;
+  let recu = false;
   for (const k of Object.keys(MODELS)) {
-    const s = MODELS[k] && MODELS[k].studio;
+    const s = MODELS[k] && MODELS[k].studio,
+      pour = MODELS[k] && MODELS[k].pourCarte;
+    // le retour de Claude (07/12, « il devrait apparaître ici, à la suite, pour continuer le travail ») : un modèle publié qui dit
+    // « .pourCarte = 'SQRVK3' » est le travail rendu pour cette carte. Il y entre une seule fois (c.recus), posé d'un bloc comme une
+    // pièce de l'Atelier ; la carte arrive à l'étape Modèle. Sur un téléphone qui n'a pas la carte, elle est créée.
+    if (typeof pour === 'string' && pour && !(d.oublies || []).some(o => o === pour || o === '*')) {
+      let c = d.cartes.find(x => x.id === pour);
+      if (!c) {
+        c = carteSaineStudio({ id: pour, nom: MODELS[k].nom || k, etape: 3, qui: 'claude', sert: '', cree: Date.now(), modif: Date.now() });
+        d.cartes.push(c);
+      }
+      if (!(Array.isArray(c.recus) && c.recus.includes(k))) {
+        c.recus = (Array.isArray(c.recus) ? c.recus : []).concat(k);
+        c.rendu = c.publie = k;
+        if (!(c.modele && Array.isArray(c.modele.pieces) && c.modele.pieces.length))
+          c.modele = { v: 1, pieces: [{ id: 'p1', nom: String(MODELS[k].nom || k).slice(0, 40), f: 'modele', k, p: [0, 0, 0], r: [0, 0, 0], s: [1, 1, 1], c: '#cccccc', mat: 'pierre', niv: 1 }], groupes: [] };
+        if (c.etape < 3) c.etape = 3;
+        c.notes.modele = ('Rendu par Claude : « ' + (MODELS[k].nom || k) + ' », posé ici d’un bloc. ' + (c.notes.modele || '')).trim();
+        c.modif = Date.now();
+        recu = true;
+      }
+      continue;
+    }
     // (une carte publiée que ce téléphone a supprimée ne revient pas : d.oublies ; « * » : aucune, pour les tests)
     if (!s || typeof s !== 'object' || !s.id || d.cartes.some(c => c.id === s.id) || (d.oublies || []).some(o => o === s.id || o === '*')) continue;
     try {
       d.cartes.push(carteSaineStudio(Object.assign(JSON.parse(JSON.stringify(s)), { publie: k })));
     } catch (_) {}
   }
+  return recu;
 }
 // ---------------------------------------------------------------- la scène
 function sceneModeleStudio() {

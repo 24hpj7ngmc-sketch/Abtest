@@ -466,6 +466,14 @@ def numero():
     # même numéro. Chaque publication de l'Atelier a donc le sien, un de plus que la précédente. 0 (rien d'affiché) sans historique git.
     # (ni dessin/direct/ : les étapes du Direct, poussées par dessin/direct.py à chaque étape d'un modèle, ne sont pas des publications)
     spec = ['--', 'dessin'] + [':(exclude)dessin/' + f for f in ('index.html', 'toit.html', 'ile.html', 'planche.html', 'lots', 'direct')]
+    # (07/12 : un Claude a fabriqué les pages dans une copie sans tout l'historique, et l'Atelier est retombé à « V0.1 » : on refuse)
+    try:
+        if git('rev-parse', '--is-shallow-repository').strip() == 'true':
+            raise SystemExit("fabriquer.py : cette copie du dépôt n'a pas tout l'historique (le numéro de version serait faux). Lance d'abord : git fetch --unshallow origin")
+    except SystemExit:
+        raise
+    except Exception:
+        pass
     try:
         # moins un : la publication du 05/12 qui a mis le format « 9.7 » est la 9.7 (demandé par Frédéric)
         n = int(git('rev-list', '--count', 'HEAD', *spec).strip()) - 1

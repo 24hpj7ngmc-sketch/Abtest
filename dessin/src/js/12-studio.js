@@ -78,8 +78,11 @@ function lireStudio() {
   d.cartes = d.cartes.filter(c => c && typeof c === 'object' && c.id).map(carteSaineStudio);
   // les créations publiées (un modèle de la page avec sa ligne « .studio », 12-studio2-modele.js) que ce téléphone n'a pas
   semerExemplesStudio(d);
-  importerModelesStudio(d);
-  return (STU.data = d);
+  const recu = importerModelesStudio(d);
+  STU.data = d;
+  // (un retour de Claude vient d'arriver dans une carte : il est gardé tout de suite)
+  if (recu) ecrireStudio();
+  return d;
 }
 function ecrireStudio() {
   try {
@@ -519,7 +522,9 @@ function imageEtapeStudio(c, n) {
     const pieces = o => !!(o && Array.isArray(o.pieces) && o.pieces.length);
     if (k === 'commande') u = (c.refs.length && c.refs[0].vig) || '';
     else if (k === 'concept') u = typeof aCroquisStudio === 'function' && aCroquisStudio(c) ? vignetteCroquisStudio(c, 'face') : c.vigc || '';
-    else if (k === 'maquette') u = pieces(c.maquette) ? dessinPiecesStudio(c.maquette, true) || '' : '';
+    else if (k === 'maquette') u = pieces(c.maquette) ? dessinPiecesStudio(c.maquette, true) || '' : c.rendu && pieces(c.modele) ? dessinPiecesStudio(c.modele, true) || '' : '';
+    // (un modèle rendu par Claude, posé d'un bloc dans la carte : sa vraie vignette ; à l'étape Maquette, ses volumes en gris)
+    else if (k !== 'maquette' && c.rendu && typeof vignetteDe === 'function' && vignetteDe(PAGE + '|' + c.rendu)) u = vignetteDe(PAGE + '|' + c.rendu);
     else u = pieces(c.modele) ? dessinPiecesStudio(c.modele, false) || '' : c.vig || '';
   } catch (_) {}
   if (VIG_ETAPE_STUDIO.size > 400) VIG_ETAPE_STUDIO.clear();
@@ -552,8 +557,8 @@ function legendeEtapeStudio(c, n) {
     nb = (o, mot) => { const q = o && Array.isArray(o.pieces) ? o.pieces.length : 0; return q ? q + ' ' + mot + (q > 1 ? 's' : '') : ''; };
   if (k === 'commande') return c.taille ? 'Fiche · ' + String(c.taille).replace('.', ',') + ' m' : 'La fiche';
   if (k === 'concept') return imageEtapeStudio(c, n) ? 'Croquis' : 'Pas de croquis';
-  if (k === 'maquette') return nb(c.maquette, 'bloc') || 'Pas de blocs';
-  if (k === 'modele') return nb(c.modele, 'pièce') || 'Pas de pièces';
+  if (k === 'maquette') return nb(c.maquette, 'bloc') || (c.rendu ? 'Volumes' : 'Pas de blocs');
+  if (k === 'modele') return c.rendu && c.modele && c.modele.pieces.length === 1 ? 'Rendu par Claude' : nb(c.modele, 'pièce') || 'Pas de pièces';
   if (k === 'animation') { const q = c.modele && Array.isArray(c.modele.parties) ? c.modele.parties.length : 0; return q ? q + ' mouvement' + (q > 1 ? 's' : '') : 'Immobile'; }
   return c.envoye ? 'Envoyé' : 'Prêt';
 }
@@ -1071,6 +1076,7 @@ function messageClaudeStudio(c, n, demande) {
     c.modele && c.modele.pieces && c.modele.pieces.length
       ? 'Le fichier joint ' + nomFichierModeleStudio(c) + ' est son modèle, écrit par le Studio (' + c.modele.pieces.length + ' pièces) : range-le tel quel dans dessin/modeles/' + jeu[0] + '/, ou pars de lui.'
       : '',
+    'Pour que ton travail revienne dans ma carte du Studio : garde la ligne « .studio » du fichier avec l’id ' + c.id + ', ou, si ton modèle est du code ordinaire, écris à la fin du fichier : MODELS[\'studio.' + slugStudio(c.nom) + '\'].pourCarte = \'' + c.id + '\';',
     'Comment faire : dessin/LISEZMOI.md § 13 (le Studio). Si une réponse manque, pose-moi tes questions d’abord. Pendant que tu',
     'travailles sur le modèle, montre chaque étape dans le Direct (python3 dessin/direct.py, LISEZMOI § 12).'
   ]

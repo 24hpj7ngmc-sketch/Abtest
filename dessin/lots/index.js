@@ -29897,6 +29897,7 @@ try{(()=>{
   MODELS['studio.rabbit-head'].nom = 'Lapin roi';
   MODELS['studio.rabbit-head'].origine = { de: 'app', dessin: 'divers/studio-SQRVK3-concept-face.png' };
   MODELS['studio.rabbit-head'].categorie = 'Studio';
+  MODELS['studio.rabbit-head'].pourCarte = 'SQRVK3';
 }
 })();}catch(e){PROPOS_ERR.push("modeles/lobby/studio-rabbit-head.js"+' : '+e.message);}
 try{(()=>{
