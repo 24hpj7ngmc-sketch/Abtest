@@ -336,6 +336,7 @@ function versAtelier(quoi, glisse) {
     if (quoi === 'reglages') sessionStorage.setItem('atelier.ouvrir', 'accueil:reglages');
     // le Direct (07/12, dessin/src/js/12-direct.js)
     else if (quoi === 'direct') sessionStorage.setItem('atelier.ouvrir', 'direct');
+    else if (quoi === 'studio') sessionStorage.setItem('atelier.ouvrir', 'studio');
     else if (quoi === 'accueil') {
       // l'accueil, sur la page où on l'avait laissé ; sinon sa première page
       if (!(o && o.e === 'accueil')) sessionStorage.setItem('atelier.ouvrir', 'accueil:accueil');
@@ -2522,7 +2523,11 @@ function remplirHaut2() {
   const d4 = btnAcc('', () => versAtelier('direct'), ico('direct'), cree('span', '', 'Direct'));
   d4.id = 'adirect';
   d4.setAttribute('aria-label', 'Direct : le modèle en cours de fabrication (Atelier)');
-  n.append(acc, d3, d2, d4);
+  // le Studio (07/12) : un onglet de l'Atelier (dessin/src/js/12-studio.js)
+  const d5 = btnAcc('', () => versAtelier('studio'), ico('studio'), cree('span', '', 'Studio'));
+  d5.id = 'astudio';
+  d5.setAttribute('aria-label', 'Studio : créer un modèle, de la commande au jeu (Atelier)');
+  n.append(acc, d3, d2, d5, d4);
   h.appendChild(n);
 }
 $('#p3defile').addEventListener(

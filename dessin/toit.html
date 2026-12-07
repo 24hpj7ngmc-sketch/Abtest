@@ -1102,6 +1102,21 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct .dioutils button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:rgba(14,16,20,.72);color:var(--a-tx2)}
 #direct .dioutils button.on{color:var(--a-ac)}
 #direct.sansmodele .dioutils{display:none}
+/* le bouton « Actualiser » (la flèche tourne pendant la relecture) et le bouton du plein écran (deux icônes : entrer, sortir) */
+#direct .dioutils #diactu.charge .ico{animation:tourne .7s linear infinite}
+#direct .dioutils #diplein .ico:last-child,#direct .dioutils #diplein.on .ico:first-child{display:none}
+#direct .dioutils #diplein.on .ico:last-child{display:block}
+/* le plein écran (07/12, pleinDirect) : la vue seule, par-dessus l'en-tête de l'Atelier ; l'état, le nom et la phrase restent en haut,
+   par-dessus l'image (on ne les touche pas : un doigt fait tourner le modèle dessous) ; sans modèle, les boutons restent (pour sortir) */
+#direct.plein{display:block;z-index:60;padding-bottom:0}
+#direct.plein .divue{position:absolute;inset:0;margin:0;border:0;border-radius:0}
+#direct.plein .ditete{position:absolute;left:0;right:0;top:0;z-index:2;padding:calc(10px + var(--sat)) calc(16px + env(safe-area-inset-right)) 26px calc(16px + env(safe-area-inset-left));background:linear-gradient(rgba(14,16,20,.82),rgba(14,16,20,.5) 62%,rgba(14,16,20,0));pointer-events:none}
+#direct.plein .dihisto{display:none}
+#direct.plein .dioutils{right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:3}
+#direct.plein.sansmodele .dioutils{display:flex}
+#direct.plein.sansmodele .dioutils #dicentre,#direct.plein.sansmodele .dioutils #ditourne{display:none}
+#direct.plein .dimsg,#direct.plein .diancien{top:auto;bottom:calc(118px + env(safe-area-inset-bottom))}
+#direct.plein .dineuf{top:auto;bottom:calc(70px + env(safe-area-inset-bottom));z-index:3}
 #direct .dineuf{position:absolute;left:50%;top:12px;padding:7px 13px;border-radius:999px;background:var(--a-ac);color:#fff;font-size:13px;font-weight:600;opacity:0;transform:translate(-50%,8px);pointer-events:none}
 #direct .dineuf.vu{animation:dineuf 2.6s ease-out}
 @keyframes dineuf{0%{opacity:0;transform:translate(-50%,8px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
@@ -1131,6 +1146,150 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
   #direct .dit{flex-direction:row;justify-content:space-between;align-items:baseline;gap:6px}
   #direct .dip{min-height:0}
 }
+
+/* ================================================================ le Studio (07/12, 12-studio.js ; maquette : maquettes/studio/)
+   l'onglet (#studio, sous l'en-tête) : le tableau des cartes et la fiche de commande ; l'écran d'une étape (#stetape, par-dessus tout) ;
+   sa feuille (#stfeuille). Sombre neutre, accent bleu, 44 px pour tout ce qui se touche. */
+#studio,#stetape,#stfeuille{--st-ac2:#8ea4ff;--st-acf:rgba(91,124,250,.16);--st-vert:#3ecf8e;--st-bd2:#2f3540;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--a-tx);-webkit-tap-highlight-color:transparent}
+#studio [hidden],#stetape [hidden],#studio[hidden],#stetape[hidden],#stfeuille[hidden]{display:none!important}
+#studio button,#stetape button,#stfeuille button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;min-height:0}
+#studio .ico,#stetape .ico,#stfeuille .ico{width:20px;height:20px;flex:none}
+#studio{position:fixed;left:0;right:0;bottom:0;top:100px;z-index:20;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:var(--a-bg)}
+#ahaut .asegs #astudio.actif{box-shadow:0 1px 2px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.05),inset 0 -2px 0 var(--a-ac)}
+/* les six colonnes : elles défilent de côté quand elles ne tiennent pas */
+#studio .stcols{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:8px;min-height:0;overflow-x:auto;overflow-y:hidden;padding:10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior:contain;scroll-snap-type:x proximity;scroll-padding:0 10px}
+#studio .stcols::-webkit-scrollbar{display:none}
+#studio .stcol{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;overflow:hidden;scroll-snap-align:start}
+#studio .stch{flex:none;display:flex;align-items:center;gap:6px;height:38px;margin:0;padding:0 8px;border-bottom:1px solid var(--a-bd);color:var(--a-tx2);font-size:12.5px;font-weight:700;white-space:nowrap}
+#studio .stch .ico{width:16px;height:16px}
+#studio .stch span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#studio .stch i{margin-left:auto;font-style:normal;font-size:11px;color:var(--a-tx3);background:var(--a-s3);border-radius:7px;padding:1px 6px;font-variant-numeric:tabular-nums}
+#studio .stliste{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:7px;scrollbar-width:none;touch-action:pan-x pan-y}
+#studio .stliste::-webkit-scrollbar{display:none}
+#studio .stcarte{flex:none;display:flex;flex-direction:column;width:100%;text-align:left;border-radius:10px;background:var(--a-s2);border:1px solid var(--a-bd);overflow:hidden}
+#studio .stcarte.on{border-color:var(--a-ac);box-shadow:0 0 0 1px var(--a-ac)}
+#studio .stvg{height:56px;display:flex;align-items:center;justify-content:center;background:var(--a-s3);color:var(--a-tx2);overflow:hidden}
+#studio .stvg img{width:100%;height:100%;object-fit:cover;display:block}
+#studio .stvg .ico{width:22px;height:22px}
+#studio .stct{display:flex;flex-direction:column;gap:4px;padding:7px 8px 8px;min-width:0}
+#studio .stct b{font-size:13px;font-weight:650;line-height:1.2;overflow-wrap:anywhere}
+#studio .stcq{display:flex;align-items:center;gap:5px;min-width:0;color:var(--a-tx3);font-size:11.5px;font-weight:600;white-space:nowrap}
+#studio .stcq span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+:is(#studio,#stetape,#stfeuille) .stav{flex:none;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:9.5px;font-weight:800}
+#studio .stajout{flex:none;display:flex;align-items:center;justify-content:center;width:100%;height:44px;border-radius:10px;border:1px dashed var(--st-bd2);color:var(--a-tx3)}
+/* le panneau de la fiche : à droite en paysage, en bas en portrait (quand une carte est choisie) */
+#studio .stpan{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--a-s1);border-top:1px solid var(--a-bd)}
+#studio:not(.choisie) .stpan{display:none}
+#studio.choisie{grid-template-rows:minmax(150px,38%) minmax(0,1fr)}
+#studio .stfh{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 4px 0 calc(12px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd)}
+#studio .stfh b{flex:1 1 auto;min-width:0;font-size:15px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#studio .stsuite{flex:none;display:flex;align-items:center;gap:2px;height:44px;padding:0 4px 0 8px;color:var(--st-ac2);font-size:13.5px;font-weight:650;white-space:nowrap}
+#studio .stsuite .ico{width:16px;height:16px}
+#studio .stfx{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
+#studio .stfdefile{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px;padding:10px calc(12px + env(safe-area-inset-right)) 12px calc(12px + env(safe-area-inset-left))}
+#studio .stfbas{flex:none;display:flex;gap:8px;padding:8px calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));border-top:1px solid var(--a-bd)}
+#studio .stfbas .stgros{flex:1 1 auto;min-width:0}
+#studio .stfbas .stgros span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#studio .stvide{margin:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px;max-width:300px;text-align:center;color:var(--a-tx2);font-size:13.5px;line-height:1.45}
+#studio .stvide .ico{width:30px;height:30px;color:var(--a-ac);margin-bottom:4px}
+#studio .stvide b{color:var(--a-tx);font-size:16px;font-weight:650}
+/* les champs de la fiche (panneau, étape Commande, feuilles) */
+:is(#studio,#stetape,#stfeuille) .stlab{display:block;margin-top:4px;color:var(--a-tx3);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+:is(#studio,#stetape,#stfeuille) .stchamp{display:block;width:100%;min-height:44px;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:var(--a-s2);border:1px solid var(--a-bd);color:var(--a-tx);font:inherit;font-size:16px;line-height:1.4;resize:none;outline:0;-webkit-appearance:none;appearance:none}
+:is(#studio,#stetape,#stfeuille) .stchamp:focus{border-color:var(--a-ac)}
+:is(#studio,#stetape,#stfeuille) .stchamp::placeholder{color:var(--a-tx3)}
+:is(#studio,#stetape,#stfeuille) :is(.stpuces,.stchoix,.stidees){display:flex;flex-wrap:wrap;gap:6px}
+:is(#studio,#stetape,#stfeuille) :is(.stpuces,.stchoix,.stidees) button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border-radius:10px;background:var(--a-s2);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:14px;font-weight:600;white-space:nowrap}
+:is(#studio,#stetape,#stfeuille) .stpuces button.rempli{color:var(--a-tx)}
+:is(#studio,#stetape,#stfeuille) .stchoix button.on{background:var(--st-acf);border-color:rgba(142,164,255,.45);color:var(--st-ac2)}
+:is(#studio,#stetape,#stfeuille) .stpt{flex:none;width:10px;height:10px;border-radius:50%}
+:is(#studio,#stetape,#stfeuille) .stchoix.stgrille{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+:is(#studio,#stetape,#stfeuille) .stchoix.stgrille.large{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+:is(#studio,#stetape,#stfeuille) .strefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+:is(#studio,#stetape,#stfeuille) .stref{position:relative;display:flex;align-items:center;justify-content:center;height:56px;border-radius:9px;overflow:hidden;background:var(--a-s3)}
+:is(#studio,#stetape,#stfeuille) .stref img{width:100%;height:100%;object-fit:cover;display:block}
+:is(#studio,#stetape,#stfeuille) .stajref{border:1px dashed var(--st-bd2);background:none;color:var(--a-tx3);cursor:pointer}
+:is(#studio,#stetape,#stfeuille) .stajref input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+:is(#studio,#stetape,#stfeuille) .stetat{display:flex;align-items:center;gap:8px;margin-top:4px;padding:9px 11px;border-radius:10px;background:var(--a-s2);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13.5px;line-height:1.35}
+:is(#studio,#stetape,#stfeuille) .stetat .ico{width:18px;height:18px;color:#e0b34a}
+:is(#studio,#stetape,#stfeuille) .stetat.ok{color:var(--a-tx)}
+:is(#studio,#stetape,#stfeuille) .stetat.ok .ico{color:var(--st-vert)}
+:is(#studio,#stetape,#stfeuille) .stbulle{padding:9px 11px;border-radius:10px;background:var(--a-s2);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
+:is(#studio,#stetape,#stfeuille) .stbulle b{color:var(--a-tx);font-weight:600}
+:is(#studio,#stetape,#stfeuille) .stlien{display:flex;align-items:center;gap:7px;min-height:44px;color:var(--st-vert);font-size:13.5px;font-weight:600}
+:is(#studio,#stetape,#stfeuille) .stlien .ico{width:18px;height:18px}
+:is(#studio,#stetape,#stfeuille) .sttx{margin:0;color:var(--a-tx2);font-size:14px;line-height:1.45}
+:is(#studio,#stetape,#stfeuille) .stgros{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:12px;background:var(--a-ac);color:#fff;font-size:15px;font-weight:700;white-space:nowrap}
+:is(#studio,#stetape,#stfeuille) .stgros .ico{width:18px;height:18px}
+:is(#studio,#stetape,#stfeuille) .stgros:disabled{opacity:.45}
+:is(#studio,#stetape,#stfeuille) .stgros.contour{background:none;border:1px solid var(--st-bd2);color:var(--a-tx)}
+:is(#studio,#stetape,#stfeuille) .stgros.danger{background:none;border:1px solid rgba(229,72,77,.45);color:#ff8f86}
+:is(#studio,#stetape,#stfeuille) .stgros.danger.sur{background:#e5484d;color:#fff}
+:is(#studio,#stetape,#stfeuille) .stico{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;color:var(--a-tx2)}
+:is(#studio,#stetape,#stfeuille) .stico:disabled{opacity:.35}
+:is(#studio,#stetape,#stfeuille) .stligne{display:flex;gap:8px}
+:is(#studio,#stetape,#stfeuille) .stligne .stchamp{flex:1 1 auto;min-width:0}
+/* l'écran d'une étape : la barre (‹ · STUDIO / nom · les six étapes · annuler · rétablir · Claude), puis les outils de l'étape */
+#stetape{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--a-bg)}
+#stetape .sthaut{flex:none;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px auto;grid-template-areas:"ret titre an re cl" "pas pas pas pas pas";align-items:center;gap:4px 2px;padding:calc(4px + var(--sat)) calc(8px + env(safe-area-inset-right)) 6px calc(4px + env(safe-area-inset-left));border-bottom:1px solid var(--a-bd)}
+#stetape .stret{grid-area:ret;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--st-ac2)}
+#stetape .sttitre{grid-area:titre;display:flex;flex-direction:column;min-width:0;line-height:1.15}
+#stetape .sttitre small{color:var(--a-tx3);font-size:10.5px;font-weight:700;letter-spacing:.09em}
+#stetape .sttitre b{font-size:15.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stetape #stannule{grid-area:an}#stetape #strefait{grid-area:re}
+#stetape .stclaude{grid-area:cl;display:flex;align-items:center;gap:6px;height:44px;margin:0 0 0 4px;padding:0 13px;border-radius:11px;border:1px solid rgba(142,164,255,.45);background:var(--st-acf);color:var(--st-ac2);font-size:14.5px;font-weight:700}
+#stetape .stclaude .ico{width:18px;height:18px}
+#stetape .stpas{grid-area:pas;display:flex;gap:2px;min-width:0;margin:0 4px;padding:3px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+#stetape .stpas::-webkit-scrollbar{display:none}
+#stetape .stpas button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 10px;border-radius:9px;color:var(--a-tx3);font-size:13.5px;font-weight:600;white-space:nowrap}
+#stetape .stpas i{flex:none;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:800;background:var(--a-s3);color:var(--a-tx2)}
+#stetape .stpas i .ico{width:13px;height:13px;stroke-width:2.6}
+#stetape .stpas .fait{color:var(--a-tx2)}
+#stetape .stpas .fait i{background:rgba(62,207,142,.18);color:var(--st-vert)}
+#stetape .stpas .ici i{background:var(--a-ac);color:#fff}
+#stetape .stpas .on{background:var(--a-s3);color:var(--a-tx);box-shadow:inset 0 0 0 1px var(--st-bd2)}
+#stetape .stecorps{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:14px calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+#stetape .stecol{display:flex;flex-direction:column;gap:8px;width:100%;max-width:620px;margin:0 auto}
+#stetape .stbientot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px;border-radius:14px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:14px;line-height:1.45;text-align:center}
+#stetape .stbientot .ico{width:30px;height:30px;color:var(--a-ac)}
+#stetape .stbientot b{color:var(--a-tx);font-size:17px;font-weight:650}
+#stetape .stbientot span{max-width:420px}
+#stetape .stebas{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:8px}
+#stetape .stebas .sttx{flex:1 1 180px}
+/* la feuille du Studio */
+#stfeuille{position:fixed;inset:0;z-index:60}
+#stfeuille .stffond{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+#stfeuille .stfboite{position:absolute;left:0;right:0;bottom:0;max-height:86vh;max-height:86dvh;display:flex;flex-direction:column;margin:0 auto;max-width:560px;background:var(--a-s1);border:1px solid var(--a-bd);border-bottom:0;border-radius:16px 16px 0 0}
+#stfeuille .stfent{flex:none;display:flex;align-items:center;height:50px;padding:0 4px 0 16px;border-bottom:1px solid var(--a-bd)}
+#stfeuille .stftitre{flex:1 1 auto;min-width:0;font-size:16px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stfeuille .stfent button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
+#stfeuille .stfcorps{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:14px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+#stfeuille .stgrande{display:block;width:100%;max-height:46vh;object-fit:contain;border-radius:10px;background:var(--a-s3)}
+#stdire{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:70;max-width:min(92vw,460px);padding:10px 14px;border-radius:12px;background:rgba(21,24,29,.96);border:1px solid #2f3540;color:#e7e9ec;font:600 14px/1.35 Inter,system-ui,sans-serif;text-align:center;opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:opacity .2s,transform .2s}
+#stdire.vu{opacity:1;transform:translate(-50%,0)}
+/* cinq onglets dans l'en-tête : sur un téléphone étroit, des segments plus serrés */
+@media (max-width:430px){#ahaut .asegs button{gap:5px;font-size:13px}#ahaut .asegs .ico{width:16px;height:16px}}
+@media (max-width:360px){#ahaut .asegs .ico{display:none}}
+/* large (paysage d'un téléphone, tablette) : la fiche à droite, toujours là ; les six colonnes tiennent */
+@media (min-width:700px){
+  #studio,#studio.choisie{grid-template-columns:minmax(0,1fr) clamp(220px,30%,340px);grid-template-rows:minmax(0,1fr)}
+  #studio .stpan,#studio:not(.choisie) .stpan{display:flex;border-top:0;border-left:1px solid var(--a-bd)}
+  #studio .stcols{grid-template-columns:repeat(6,minmax(76px,1fr));gap:5px;padding-left:calc(8px + env(safe-area-inset-left));padding-right:6px}
+  #studio .stfh{padding-left:12px}
+  #studio .stfx{display:none}
+  #studio .stfdefile{padding-left:12px}
+  #studio .stfbas{padding-left:12px}
+  #studio .stch{padding:0 5px 0 7px;font-size:11px;gap:3px}
+  #studio .stch .ico{width:14px;height:14px}
+  #studio .stch i{padding:1px 5px;font-size:10px}
+  #stetape .sttitre{max-width:140px}
+  #studio .stliste{padding:5px}
+  #studio .stct b{font-size:12.5px}
+  #stetape .sthaut{grid-template-columns:44px minmax(90px,auto) minmax(0,1fr) 44px 44px auto;grid-template-areas:"ret titre pas an re cl";padding-bottom:4px}
+  #stetape .stpas{margin:0 8px}
+  #stetape .stpas button{padding:0 9px;font-size:13px}
+}
+@media (min-width:700px) and (max-width:1000px){#studio .stch .ico{display:none}#studio .stch{font-size:10px;padding:0 5px;letter-spacing:-.01em}#studio .stcq{font-size:10.5px;gap:4px}#studio .stch i{background:none;padding:0}#studio .stliste{padding:4px}#studio .stct{padding:6px 6px 7px}#studio .stfbas .stgros{padding:0 8px;font-size:14px;gap:4px}}
 </style>
 </head>
 <body>
@@ -7098,7 +7257,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=115;
+const NUMERO_ATELIER=118;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -7867,6 +8026,8 @@ if(S.anim){S.t+=dt;for(const o of courant)K.pose(o,S.t,0,1);dirty=true;}
 animerVue(dt);
 // le Direct (12-direct.js) dessine sa scène à lui
 if(DI.on){boucleDirect(now);return;}
+// le Studio (12-studio.js) couvre la vue : rien à dessiner dessous
+if(studioOuvert())return;
 if(!dirty||!renderer)return;
 dirty=false;
 if(CP.on){rendreComparer();return;}
@@ -10129,6 +10290,7 @@ recentrerComparer();
 // copie gardée en cache), charge le fichier d'une étape nouvelle et la montre. Le fichier tourne à part, comme une ancienne version de
 // Comparer (modelesDe, 12-comparer.js) : avec un MODELS à lui, qui voit ceux de son île (le lot de l'île, 12-lots.js, si ce n'est pas
 // celle de cette page).
+// Depuis le 07/12 (son essai) : un bouton « Actualiser », un plein écran (pleinDirect) et le geste « tirer pour actualiser » depuis l'en-tête (12-rafraichir.js).
 // C'est la seule partie de l'Atelier qui a besoin du réseau : sans lui, l'onglet le dit et réessaie ; tout le reste marche hors ligne.
 // Le dessin : la même 3D que la page (un seul contexte WebGL, comme Comparer) ; pendant que le Direct est ouvert, la boucle
 // (08-boucle.js) dessine sa scène à lui (DI.scene) dans le canvas commun, puis la recopie dans #dicv. En le quittant, taille() rend au
@@ -10163,7 +10325,13 @@ tPrec: 0,
 vigs: [],
 nouveau: 0,
 reveil: null,
-scene: null
+scene: null,
+// d'où lire le Direct (sourcesDirect) et la source de la dernière réponse gardée
+sources: null,
+src: null,
+// le plein écran (pleinDirect) : la vue seule, la phrase par-dessus ; natif : le vrai plein écran du navigateur (pas sur iPhone)
+plein: false,
+natif: false
 };
 // ---------------------------------------------------------------- l'heure, en français
 function ilYaDirect(iso) {
@@ -10227,7 +10395,13 @@ rc.setAttribute('aria-label', 'Recentrer');
 const tr = btnAcc('on', () => tournerDirect(!DI.tourne), ico('tourne'));
 tr.id = 'ditourne';
 tr.setAttribute('aria-label', 'Tourner tout seul');
-outils.append(rc, tr);
+const ac = btnAcc('', () => actualiserDirect(), ico('actualiser'));
+ac.id = 'diactu';
+ac.setAttribute('aria-label', 'Actualiser');
+const pl = btnAcc('', () => pleinDirect(!DI.plein), ico('plein'), ico('reduire'));
+pl.id = 'diplein';
+pl.setAttribute('aria-label', 'Plein écran');
+outils.append(ac, rc, tr, pl);
 const neuf = cree('div', 'dineuf', 'Nouvelle étape');
 neuf.id = 'dineuf';
 v.append(c, vide, msg, ancien, outils, neuf);
@@ -10262,6 +10436,11 @@ try {
 history.replaceState(null, '', '#direct');
 } catch (_) {}
 DI.dirty = true;
+let plein = false;
+try {
+plein = localStorage.getItem('atelier.direct.plein') === '1';
+} catch (_) {}
+if (plein) pleinDirect(true, true);
 majDirect();
 verifierDirect();
 clearInterval(DI.minuterie);
@@ -10277,6 +10456,7 @@ if (!DI.on) return;
 DI.on = false;
 clearInterval(DI.minuterie);
 garderEcranDirect(false);
+if (DI.plein) pleinDirect(false, true);
 document.body.classList.remove('direct');
 $('#direct').hidden = true;
 placerEntete();
@@ -10290,8 +10470,68 @@ noterEcranBientot();
 function placerDirect() {
 const p = $('#direct');
 if (!p || !DI.on) return;
-p.style.top = Math.round($('#ahaut').getBoundingClientRect().bottom) + 'px';
+p.style.top = DI.plein ? '0px' : Math.round($('#ahaut').getBoundingClientRect().bottom) + 'px';
 DI.dirty = true;
+}
+// ---------------------------------------------------------------- le plein écran et le bouton « Actualiser » (07/12)
+// Le plein écran : la vue prend tout l'écran (par-dessus l'en-tête de l'Atelier), l'état, le nom et la phrase du Claude restent
+// en haut, par-dessus l'image ; les étapes continuent d'arriver toutes seules (la même relecture toutes les 10 s). Là où le
+// navigateur le permet (Android), c'est aussi son vrai plein écran ; sur iPhone, l'onglet couvre toute la page. Gardé pour la
+// prochaine ouverture (localStorage « atelier.direct.plein ») ; sansGarder : à l'ouverture et à la fermeture de l'onglet.
+function pleinDirect(oui, sansGarder) {
+const p = $('#direct');
+if (!p) return;
+DI.plein = !!oui;
+p.classList.toggle('plein', DI.plein);
+document.body.classList.toggle('diplein', DI.plein);
+const b = $('#diplein');
+if (b) {
+b.classList.toggle('on', DI.plein);
+b.setAttribute('aria-label', DI.plein ? 'Quitter le plein écran' : 'Plein écran');
+}
+if (!sansGarder) {
+try {
+localStorage.setItem('atelier.direct.plein', DI.plein ? '1' : '0');
+} catch (_) {}
+const e = document.documentElement;
+try {
+if (DI.plein && e.requestFullscreen && !document.fullscreenElement) {
+DI.natif = true;
+e.requestFullscreen().catch(() => (DI.natif = false));
+} else if (!DI.plein && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+} catch (_) {
+DI.natif = false;
+}
+}
+if (!DI.plein) DI.natif = false;
+placerDirect();
+requestAnimationFrame(placerDirect);
+}
+// sorti du vrai plein écran par le geste du téléphone : on quitte aussi le nôtre
+document.addEventListener('fullscreenchange', () => {
+if (!document.fullscreenElement && DI.on && DI.plein && DI.natif) pleinDirect(false);
+});
+// « Actualiser » : relire tout de suite (sans recharger la page, la vue ne bouge pas), puis le dire
+async function actualiserDirect() {
+const b = $('#diactu'),
+avant = DI.sig;
+if (!b || b.classList.contains('charge')) return;
+b.classList.add('charge');
+const t0 = Date.now();
+await verifierDirect(true);
+await new Promise(r => setTimeout(r, Math.max(0, 500 - (Date.now() - t0))));
+b.classList.remove('charge');
+if (DI.reseau === 'horsligne') signalDirect('Pas de réseau');
+else if (DI.sig === avant) signalDirect('À jour');
+}
+// le petit mot qui passe en haut de la vue (« Nouvelle étape », « À jour »)
+function signalDirect(mot) {
+const b = $('#dineuf');
+if (!b) return;
+b.textContent = mot;
+b.classList.remove('vu');
+void b.offsetWidth;
+b.classList.add('vu');
 }
 window.addEventListener('resize', () => requestAnimationFrame(placerDirect));
 // l'écran reste allumé pendant qu'on regarde (là où le navigateur le permet : Safari 16.4 et plus)
@@ -10319,25 +10559,50 @@ verifierDirect();
 document.addEventListener(
 'click',
 e => {
-if (DI.on && e.target && e.target.closest && e.target.closest('#aaccueil,#aferme,#a2d,#areglages')) fermerDirect();
+if (DI.on && e.target && e.target.closest && e.target.closest('#aaccueil,#aferme,#a2d,#areglages,#astudio')) fermerDirect();
 },
 true
 );
 // ---------------------------------------------------------------- relire direct.json
-async function verifierDirect() {
-if (DI.charge) return;
+// D'où lire le Direct : la page publiée (GitHub Pages). Une étape y arrive 30 à 40 s après son envoi : GitHub republie tout le site
+// à chaque envoi, il ne sait pas en republier un morceau. Essayé le 07/12 : lire aussi les mêmes fichiers dans le dépôt
+// (raw.githubusercontent.com) ne gagne rien, GitHub y garde une copie pendant 5 minutes, même avec « ?t=… » (mesuré : 56 s après
+// l'envoi, encore l'ancienne étape, alors que la page publiée avait la nouvelle au bout de 32 s). La liste reste une liste : une
+// source plus rapide s'ajoute ici, la relecture garde la réponse la plus récente et ne revient jamais en arrière.
+function sourcesDirect() {
+return [{ nom: 'page', base: 'direct/' }];
+}
+// a est-elle plus récente que b ? (le numéro de l'étape, puis l'heure : « fini » garde le numéro et change l'heure)
+function plusRecentDirect(a, b) {
+if (!b) return true;
+const na = +a.n || 0,
+nb_ = +b.n || 0;
+return na !== nb_ ? na > nb_ : String(a.heure || '') > String(b.heure || '');
+}
+async function lireDirect(src) {
+const r = await fetch(src.base + 'direct.json?t=' + Date.now(), { cache: 'no-store' });
+if (r.status === 404) return { src, d: null };
+if (!r.ok) throw new Error('HTTP ' + r.status);
+const d = await r.json();
+return { src, d: d && typeof d === 'object' ? d : null };
+}
+async function verifierDirect(attendre) {
+if (DI.charge) {
+// « Actualiser » pendant une relecture : on attend qu'elle finisse
+if (attendre) while (DI.charge) await new Promise(r => setTimeout(r, 80));
+return;
+}
 DI.charge = true;
 try {
-const r = await fetch(DI.url + '?t=' + Date.now(), { cache: 'no-store' });
-if (r.status === 404) {
+if (!DI.sources) DI.sources = sourcesDirect();
+const R = (await Promise.allSettled(DI.sources.map(lireDirect))).filter(x => x.status === 'fulfilled').map(x => x.value);
+if (!R.length) throw new Error('pas de réponse');
 DI.reseau = 'ok';
-await recevoirDirect(null);
-} else if (!r.ok) throw new Error('HTTP ' + r.status);
-else {
-const d = await r.json();
-DI.reseau = 'ok';
-await recevoirDirect(d && typeof d === 'object' ? d : null);
-}
+let m = null;
+for (const x of R) if (x.d && plusRecentDirect(x.d, m && m.d)) m = x;
+// rien nulle part : plus de Direct ; sinon la plus récente, jamais une plus ancienne que celle qu'on montre déjà
+if (!m) await recevoirDirect(null, null);
+else if (!DI.data || !plusRecentDirect(DI.data, m.d)) await recevoirDirect(m.d, m.src);
 DI.verifie = Date.now();
 } catch (e) {
 DI.reseau = 'horsligne';
@@ -10347,12 +10612,14 @@ majDirect();
 }
 }
 // les données reçues : les étapes nouvelles sont chargées, la dernière est montrée (sauf si l'on regarde une étape plus ancienne)
-async function recevoirDirect(d) {
+async function recevoirDirect(d, src) {
 const sig = d ? JSON.stringify([d.n, d.heure, d.etat, d.phrase]) : '';
 if (sig === DI.sig) return;
 const avant = DI.data;
+let arelire = false;
 DI.sig = sig;
 DI.data = d;
+DI.src = src || null;
 const L = d && Array.isArray(d.etapes) ? d.etapes.filter(e => e && Number.isFinite(+e.n) && typeof e.fichier === 'string') : [];
 for (const [n] of DI.etapes) if (!L.some(e => +e.n === n)) DI.etapes.delete(n);
 for (const e of L) {
@@ -10372,14 +10639,22 @@ vig: ''
 };
 DI.etapes.set(n, q);
 await chargerEtapeDirect(q, e.fichier);
+// son fichier n'est encore nulle part (la page pas encore republiée, le dépôt en retard) : on réessaiera à la prochaine relecture
+if (q.absent) {
+DI.etapes.delete(n);
+arelire = true;
+continue;
+}
 DI.vigs.push(q);
 }
+if (arelire) DI.sig = '';
 // une étape de plus : on la montre (si l'on regardait le direct), avec un petit signal
 const dern = derniereDirect();
 if (avant && dern && DI.montre === null && dern.n !== DI.affiche) {
 DI.nouveau = Date.now();
 const b = $('#dineuf');
 if (b) {
+b.textContent = 'Nouvelle étape';
 b.classList.remove('vu');
 void b.offsetWidth;
 b.classList.add('vu');
@@ -10388,11 +10663,23 @@ b.classList.add('vu');
 if (DI.montre !== null && !DI.etapes.has(DI.montre)) DI.montre = null;
 afficherEtapeDirect();
 }
+// le fichier d'une étape : d'abord là où l'on vient de lire direct.json, puis dans l'autre source
 async function chargerEtapeDirect(q, fichier) {
+const L = (DI.sources || sourcesDirect()).slice().sort((a, b) => (b === DI.src) - (a === DI.src));
+let texte = null;
+for (const src of L) {
 try {
-const r = await fetch('direct/' + fichier.replace(/^\/+/, '') + '?n=' + q.n, { cache: 'no-store' });
-if (!r.ok) throw new Error('fichier introuvable (' + r.status + ')');
-const texte = await r.text();
+const r = await fetch(src.base + fichier.replace(/^\/+/, '') + '?h=' + encodeURIComponent(q.heure || q.n), { cache: 'no-store' });
+if (!r.ok) continue;
+texte = await r.text();
+break;
+} catch (_) {}
+}
+if (texte === null) {
+q.absent = true;
+return;
+}
+try {
 const base = await baseDirect(q.page);
 const M = Object.create(base);
 new Function('K', 'SH', 'MODELS', texte)(K, typeof SH !== 'undefined' ? SH : undefined, M);
@@ -10660,7 +10947,7 @@ let g = null;
 p.addEventListener('pointerdown', e => {
 const t = e.target;
 g =
-e.pointerType === 'touch' && e.isPrimary && e.clientX >= GL.bord && !GESTE.qui && !(t.closest && t.closest('#dicv,.dietapes'))
+e.pointerType === 'touch' && e.isPrimary && e.clientX >= GL.bord && !GESTE.qui && !DI.plein && !(t.closest && t.closest('#dicv,.dietapes'))
 ? { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, dx: 0, t0: e.timeStamp }
 : null;
 });
@@ -10880,6 +11167,8 @@ b.append(im, t, cree('span', 'dip', q.phrase || ''));
 r.appendChild(b);
 }
 }
+// pour les essais (l'état, relire tout de suite, la dernière étape)
+window.DIRECT = { DI, verifier: verifierDirect, derniere: derniereDirect, plein: pleinDirect };
 // L'écran où l'on est, gardé pour le rechargement (demandé par Frédéric le 03/12 : « rafraîchi ≠ page précédente ? BUG! »).
 // À chaque changement d'écran (un toucher, une touche, un défilement, un nouveau modèle) et quand la page se cache ou se recharge,
 // sessionStorage « atelier.ecran.<page> » garde : l'écran (accueil et sa page, son filtre, sa recherche, son tri, l'endroit où l'on avait
@@ -10898,6 +11187,8 @@ if (accOuvert()) {
 const p = $(PAGES_ACC[ACC.page]);
 Object.assign(o, { e: 'accueil', p: ACC.page, f: ACC.filtre, q: ACC.q, tri: ACC.tri, y: p ? Math.round(p.scrollTop) : 0 });
 } else if (DI.on) o.e = 'direct';
+// le Studio (12-studio.js) : le tableau, la carte choisie, l'écran d'étape ouvert
+else if (studioOuvert()) Object.assign(o, { e: 'studio', sc: STU.choisie, so: STU.ouverte ? 1 : 0, se: STU.etape });
 else if (SC.on) Object.assign(o, { e: 'scene', id: SCST.cur });
 else if (CP.on) o.e = 'comparer';
 else if (R.on) o.e = 'retouche';
@@ -11248,7 +11539,7 @@ function permis(e) {
 if (e.pointerType !== 'touch' || !e.isPrimary || GESTE.qui) return false;
 if (e.clientX < GL.bord) return false;
 const b = document.body.classList;
-if (['editeur', 'retouche', 'scenes', 'comparer', 'plein', 'direct'].some(c => b.contains(c))) return false;
+if (['editeur', 'retouche', 'scenes', 'comparer', 'plein', 'direct', 'studio'].some(c => b.contains(c))) return false;
 if (!$('#liste').hidden || ['#plus', '#mmenu', '#phmenu', '#edsheet'].some(s => !$(s).hidden)) return false;
 if (ACC.org) return false;
 const t = e.target;
@@ -11501,6 +11792,8 @@ pause: '<path d="M9 6v12M15 6v12"/>',
 lecture: '<path d="M8 5.5v13l10.5-6.5z"/>',
 plein: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
 reduire: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
+// le Direct (12-direct.js) : relire tout de suite (deux flèches, pour ne pas la confondre avec « tourne »)
+actualiser: '<path d="M4.5 11a7.5 7.5 0 0 1 13-4L20 9.5"/><path d="M20 4.5v5h-5"/><path d="M19.5 13a7.5 7.5 0 0 1-13 4L4 14.5"/><path d="M4 19.5v-5h5"/>',
 vues: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
 tourne: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5V9H15"/>',
 outil:
@@ -11508,6 +11801,13 @@ outil:
 comparer: '<path d="M4 8h14M14.5 4.5L18 8l-3.5 3.5M20 16H6M9.5 12.5L6 16l3.5 3.5"/>',
 fermer: '<path d="M6 6l12 12M18 6L6 18"/>',
 annuler: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+// le Studio (12-studio.js) : son onglet (un tableau de cartes), rétablir, et les étapes (fiche, pinceau, sculpture, animation)
+studio: '<rect x="3.5" y="4" width="4.6" height="16" rx="1.4"/><rect x="9.7" y="4" width="4.6" height="10.5" rx="1.4"/><rect x="15.9" y="4" width="4.6" height="13.5" rx="1.4"/>',
+refaire: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+fiche: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+pinceau: '<path d="M14 4l6 6-8 8H6v-6z"/><path d="M11 7l6 6"/>',
+sculpt: '<path d="M4 20c2-6 6-9 10-10l4-6 2 2-6 4c-1 4-4 8-10 10z"/>',
+os: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8 16l8-8"/>',
 moins: '<path d="M5 12h14"/>',
 plusloupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M10.5 7.5v6M7.5 10.5h6"/>',
 moinsloupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M7.5 10.5h6"/>'
@@ -13064,8 +13364,9 @@ parent = acc ? $('#accueil') : $('#app');
 if (h.parentNode !== parent) parent.prepend(h);
 // (le Direct ouvert : son segment, 12-direct.js)
 for (const [id, on] of [
-['#aaccueil', acc && !DI.on],
-['#aferme', !acc && !DI.on],
+['#aaccueil', acc && !DI.on && !studioOuvert()],
+['#aferme', !acc && !DI.on && !studioOuvert()],
+['#astudio', studioOuvert()],
 ['#adirect', DI.on]
 ]) {
 const b = $(id);
@@ -13969,7 +14270,8 @@ $('#bplus').addEventListener('click', ouvrirPlus);
 $('#pferme').addEventListener('click', fermerPlus);
 $('#pfond').addEventListener('click', fermerPlus);
 // Tirer pour actualiser (demandé par le dessinateur le 30/11 ; refait à l'étape 8, commande de Frédéric du 04/12 : « Refais
-// l'actualisation, rends-la plus fluide et dans le thème de l'appli »). Sur l'accueil, la page 3D et la liste plein écran : un doigt
+// l'actualisation, rends-la plus fluide et dans le thème de l'appli »). Sur l'accueil, la page 3D, la liste plein écran et le Direct
+// (07/12 : depuis son en-tête) : un doigt
 // qui descend alors que la page est tout en haut (posé sur l'en-tête ou sur la page) tire le contenu avec lui, avec de la résistance
 // (environ la moitié du mouvement du doigt, de plus en plus dur). Sous l'en-tête descend un rond de 36 px, au thème de l'appli, avec
 // une flèche circulaire au trait (bleu) qui tourne avec la distance tirée et une petite ligne grise dessous (« Tire pour actualiser »).
@@ -14007,7 +14309,9 @@ ind.dataset.e = e;
 };
 // la page qui défile sous ce doigt, ou null (pas de tirage ici)
 function defileur(t) {
-if (!t || !t.closest || t.closest('#scene,.apoignee') || document.body.classList.contains('direct')) return null;
+if (!t || !t.closest || t.closest('#scene,.apoignee') || studioOuvert()) return null;
+// le Direct (07/12) : on tire depuis l'en-tête ou le haut de l'onglet (pas sur la 3D, qu'un doigt fait tourner), sauf en plein écran
+if (document.body.classList.contains('direct')) return !DI.plein && t.closest('#ahaut,#direct .ditete') ? $('#direct') : null;
 if (!t.closest('#lhaut,#lcherche,#lcorps,#ahaut,.apanneau,#p3defile')) return null;
 if (t.closest('#liste')) return $('#lcorps');
 if (t.closest('#accueil')) return [...document.querySelectorAll('#accueil .apanneau')].find(x => !x.hidden) || null;
@@ -14133,7 +14437,15 @@ sessionStorage.removeItem('atelier.ajour');
 if (ajour)
 requestAnimationFrame(() =>
 setTimeout(() => {
-const c = !$('#liste').hidden ? $('#lcorps') : accOuvert() ? $(PAGES_ACC[ACC.page]) : $('#p3defile');
+const c = document.body.classList.contains('direct')
+? DI.plein
+? null
+: $('#direct')
+: !$('#liste').hidden
+? $('#lcorps')
+: accOuvert()
+? $(PAGES_ACC[ACC.page])
+: $('#p3defile');
 if (!c || GESTE.qui) return;
 placer(c);
 etat('ajour');
@@ -15557,6 +15869,999 @@ majBarresSc();
 $('#sccopie').addEventListener('click', copierItem);
 $('#screglages').addEventListener('click', reglagesItem);
 $('#scretire').addEventListener('click', retirerItem);
+// Le « Studio » (commande de Grand Dieu tout-puissant du 07/12, maquette validée : maquettes/studio/) : l'outil de création de l'Atelier.
+// Un onglet de l'en-tête (Accueil | 3D | 2D | Studio | Direct). Chaque création est une CARTE qui avance dans six étapes, comme dans un
+// vrai studio : Commande → Concept → Maquette → Modèle → Animation → Au jeu. Dans chaque étape, les outils pour faire à la main, et le
+// bouton « Claude » pour demander à son Claude de peaufiner par-dessus.
+// Étape 1 du chantier (ce fichier, aujourd'hui) : l'onglet, le tableau des cartes (une colonne par étape), la fiche de commande (à quoi
+// ça sert, taille, élément, budget de triangles, qui s'en occupe, pour quel jeu, images de référence), l'écran d'une étape avec sa barre
+// (‹ · STUDIO / nom · les six étapes · annuler · rétablir · Claude) et la demande à Claude. Les outils des étapes Concept, Maquette,
+// Modèle, Animation et Au jeu arrivent une par une (LISEZMOI § 13) ; en attendant, leur écran le dit et garde des notes.
+// Où c'est rangé (rien ne part sur internet) : localStorage « atelier.studio » = { v: 1, cartes: [ carte… ] } ; les images de référence
+// dans IndexedDB « atelier-studio » (une entrée par image : un JPEG de 960 px au plus). Une carte :
+//   { id: 'S4K2QX', nom, etape: 0 à 5, qui: 'toi' | 'pote' | 'claude', sert, taille (mètres), element, budget (triangles),
+//     jeu: 'lobby' | 'toit' | 'ile', refs: [ { id, vig } ], notes: { concept: '…' }, demandes: [ { t, q, e } ], cree, modif }
+// (un nouveau champ, jamais un format changé : les étapes suivantes y ajouteront le dessin, la maquette, le modèle, l'animation).
+// Le même tableau sur les trois pages (index, toit, ile) : le localStorage est commun.
+// « Claude » : la page n'a pas de serveur ; le bouton prépare un message tout prêt et le fichier de la création, envoyés en un geste par
+// le partage du téléphone (comme les fiches « du dessin à la 3D », 12-fiche3d.js) ; le travail de Claude se suit dans l'onglet Direct.
+const ETAPES_STUDIO = [
+{ k: 'commande', n: 'Commande', i: 'fiche' },
+{ k: 'concept', n: 'Concept', i: 'pinceau' },
+{ k: 'maquette', n: 'Maquette', i: 'cube' },
+{ k: 'modele', n: 'Modèle', i: 'sculpt' },
+{ k: 'animation', n: 'Animation', i: 'os' },
+{ k: 'jeu', n: 'Au jeu', i: 'envoi' }
+];
+// qui s'en occupe : nom, lettre et couleur de la pastille
+const QUI_STUDIO = { toi: ['Toi', 'G', '#5b7cfa'], pote: ['Ton pote', 'P', '#3ecf8e'], claude: ['Claude', 'C', '#8ea4ff'] };
+// les éléments du jeu (les couleurs « main » de K, atelier/gfx/kit.js) et « aucun »
+const ELEMENTS_STUDIO = [
+['', 'Aucun', '#9aa1ad'],
+['feu', 'Feu', '#ff6a3d'],
+['eau', 'Eau', '#3fa9ff'],
+['bois', 'Bois', '#5fd068'],
+['terre', 'Terre', '#cf9a5c'],
+['elec', 'Électricité', '#ffd93b'],
+['vent', 'Vent', '#8fe6dc']
+];
+// pour quel jeu : le dossier de dessin/modeles/ où ira la proposition
+const JEUX_STUDIO = [
+['lobby', 'Île céleste'],
+['toit', 'Dernier Toit'],
+['ile', 'L’Île des Cinq']
+];
+const STU = {
+cle: 'atelier.studio',
+data: null,
+// la carte choisie dans le tableau ; la carte ouverte dans l'écran d'une étape, et l'étape regardée
+choisie: '',
+ouverte: '',
+etape: 0,
+// annuler / rétablir, par carte : id → { av: [json…], ap: [json…] }
+histo: new Map(),
+// les images de référence déjà lues : id → adresse (URL.createObjectURL)
+urls: new Map()
+};
+// l'onglet est-il ouvert ? (une fonction, lue par l'en-tête, la boucle et l'écran gardé : pas d'ordre de fichiers à respecter)
+function studioOuvert() {
+return document.body.classList.contains('studio');
+}
+// ---------------------------------------------------------------- les données
+function lireStudio() {
+if (STU.data) return STU.data;
+let d = null;
+try {
+d = JSON.parse(localStorage.getItem(STU.cle) || 'null');
+} catch (_) {}
+if (!d || typeof d !== 'object' || !Array.isArray(d.cartes)) d = { v: 1, cartes: [] };
+d.cartes = d.cartes.filter(c => c && typeof c === 'object' && c.id).map(carteSaineStudio);
+return (STU.data = d);
+}
+function ecrireStudio() {
+try {
+localStorage.setItem(STU.cle, JSON.stringify(STU.data));
+return true;
+} catch (_) {
+return false;
+}
+}
+// une carte lue (ou reçue) : chaque champ à sa place
+function carteSaineStudio(c) {
+const n = +c.etape;
+return Object.assign(c, {
+id: String(c.id),
+nom: String(c.nom || 'Sans nom').slice(0, 40),
+etape: Number.isInteger(n) && n >= 0 && n < ETAPES_STUDIO.length ? n : 0,
+qui: QUI_STUDIO[c.qui] ? c.qui : 'toi',
+sert: String(c.sert || '').slice(0, 600),
+taille: Number.isFinite(+c.taille) && +c.taille > 0 ? +c.taille : 0,
+element: ELEMENTS_STUDIO.some(e => e[0] === c.element) ? c.element : '',
+budget: Number.isFinite(+c.budget) && +c.budget > 0 ? Math.round(+c.budget) : 0,
+jeu: JEUX_STUDIO.some(j => j[0] === c.jeu) ? c.jeu : 'lobby',
+refs: Array.isArray(c.refs) ? c.refs.filter(r => r && r.id) : [],
+notes: c.notes && typeof c.notes === 'object' ? c.notes : {},
+demandes: Array.isArray(c.demandes) ? c.demandes : [],
+cree: +c.cree || Date.now(),
+modif: +c.modif || Date.now()
+});
+}
+const carteStudio = id => lireStudio().cartes.find(c => c.id === id) || null;
+// un code de six signes, sans lettres ni chiffres qui se ressemblent (comme les fiches)
+function codeStudio() {
+const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+for (;;) {
+let s = 'S';
+for (let i = 0; i < 5; i++) s += A[Math.floor(Math.random() * A.length)];
+if (!carteStudio(s)) return s;
+}
+}
+// le jeu de cette page (une carte neuve est pour lui)
+const jeuIciStudio = () => (PAGE === 'toit.html' ? 'toit' : PAGE === 'ile.html' ? 'ile' : 'lobby');
+function nouvelleCarteStudio(nom, etape) {
+const c = carteSaineStudio({ id: codeStudio(), nom, etape, jeu: jeuIciStudio() });
+lireStudio().cartes.push(c);
+ecrireStudio();
+return c;
+}
+// le nom en minuscules sans accents, pour un nom de fichier ou une clé de modèle (« Tourelle de feu » → « tourelle-de-feu »)
+function slugStudio(nom) {
+return (
+String(nom || '')
+.normalize('NFD')
+.replace(/[̀-ͯ]/g, '')
+.toLowerCase()
+.replace(/[^a-z0-9]+/g, '-')
+.replace(/^-+|-+$/g, '')
+.slice(0, 32) || 'creation'
+);
+}
+// ce qui manque à la fiche de commande (une liste de mots ; vide : la fiche est complète)
+function manqueStudio(c) {
+const m = [];
+if (!c.sert.trim()) m.push('à quoi ça sert');
+if (!c.taille) m.push('la taille');
+if (!c.budget) m.push('le budget');
+if (!c.refs.length) m.push('une image');
+return m;
+}
+const metresStudio = t => (t ? '≈ ' + String(Math.round(t * 10) / 10).replace('.', ',') + ' m' : 'Taille');
+const trianglesStudio = n => (n ? n.toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' tri.' : 'Budget');
+// ---------------------------------------------------------------- annuler, rétablir
+function histoStudio(id) {
+if (!STU.histo.has(id)) STU.histo.set(id, { av: [], ap: [] });
+return STU.histo.get(id);
+}
+// un changement de la carte : l'état d'avant est gardé (40 au plus), puis tout se redessine
+function changerStudio(c, fn) {
+const h = histoStudio(c.id);
+h.av.push(JSON.stringify(c));
+if (h.av.length > 40) h.av.shift();
+h.ap.length = 0;
+fn(c);
+c.modif = Date.now();
+ecrireStudio();
+majStudio();
+}
+function remonterStudio(sens) {
+const c = carteStudio(STU.ouverte || STU.choisie);
+if (!c) return;
+const h = histoStudio(c.id),
+de = sens < 0 ? h.av : h.ap,
+vers = sens < 0 ? h.ap : h.av;
+if (!de.length) return;
+vers.push(JSON.stringify(c));
+const avant = JSON.parse(de.pop());
+for (const k of Object.keys(c)) delete c[k];
+Object.assign(c, carteSaineStudio(avant));
+ecrireStudio();
+// la carte a pu changer d'étape : l'écran d'étape la suit
+if (STU.ouverte) STU.etape = Math.min(STU.etape, ETAPES_STUDIO.length - 1);
+majStudio();
+}
+// ---------------------------------------------------------------- les images de référence (IndexedDB)
+function baseStudio(mode, fn) {
+return new Promise((res, rej) => {
+try {
+const r = indexedDB.open('atelier-studio', 1);
+r.onupgradeneeded = () => {
+if (!r.result.objectStoreNames.contains('images')) r.result.createObjectStore('images');
+};
+r.onerror = () => rej(r.error);
+r.onsuccess = () => {
+const d = r.result;
+try {
+const tx = d.transaction('images', mode),
+q = fn(tx.objectStore('images'));
+tx.oncomplete = () => {
+d.close();
+res(q && q.result);
+};
+tx.onerror = tx.onabort = () => {
+d.close();
+rej(tx.error);
+};
+} catch (e) {
+d.close();
+rej(e);
+}
+};
+} catch (e) {
+rej(e);
+}
+});
+}
+// une image choisie sur le téléphone → un JPEG de `cote` px au plus (une toile)
+function reduireStudio(img, cote) {
+const k = Math.min(1, cote / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height)),
+c = document.createElement('canvas');
+c.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k));
+c.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+const x = c.getContext('2d');
+x.fillStyle = '#fff';
+x.fillRect(0, 0, c.width, c.height);
+x.drawImage(img, 0, 0, c.width, c.height);
+return c;
+}
+async function ajouterImageStudio(c, fichier) {
+const u = URL.createObjectURL(fichier);
+try {
+const img = new Image();
+await new Promise((ok, ko) => {
+img.onload = ok;
+img.onerror = () => ko(new Error('image illisible'));
+img.src = u;
+});
+const grand = reduireStudio(img, 960),
+blob = await new Promise(r => grand.toBlob(r, 'image/jpeg', 0.86)),
+vig = reduireStudio(img, 200).toDataURL('image/jpeg', 0.7),
+id = c.id + '-' + Date.now().toString(36) + Math.floor(Math.random() * 36).toString(36);
+if (!blob) throw new Error('image illisible');
+await baseStudio('readwrite', s => s.put(blob, id));
+changerStudio(c, x => x.refs.push({ id, vig }));
+return true;
+} catch (e) {
+direStudio('Cette image ne se lit pas.');
+return false;
+} finally {
+URL.revokeObjectURL(u);
+}
+}
+const imageStudio = id => baseStudio('readonly', s => s.get(id)).catch(() => null);
+// ---------------------------------------------------------------- petits outils d'écran
+// un message court, en bas, qui s'efface
+function direStudio(t) {
+let m = $('#stdire');
+if (!m) {
+m = cree('div');
+m.id = 'stdire';
+m.setAttribute('role', 'status');
+document.body.appendChild(m);
+}
+m.textContent = t;
+m.classList.add('vu');
+clearTimeout(direStudio.t);
+direStudio.t = setTimeout(() => m.classList.remove('vu'), 2600);
+}
+const quandStudio = t => {
+const s = Math.max(0, (Date.now() - t) / 1000);
+if (s < 90) return 'à l’instant';
+if (s < 3600) return 'il y a ' + Math.round(s / 60) + ' min';
+if (s < 86400) return 'il y a ' + Math.floor(s / 3600) + ' h';
+return 'le ' + new Date(t).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+};
+// la pastille de qui s'en occupe
+function pastilleStudio(qui) {
+const q = QUI_STUDIO[qui] || QUI_STUDIO.toi,
+p = cree('span', 'stav', q[1]);
+p.style.background = q[2];
+return p;
+}
+// la vignette d'une carte : sa première image de référence, sinon l'icône de son étape sur la couleur de son élément
+function vignetteStudio(c) {
+const v = cree('div', 'stvg'),
+el = ELEMENTS_STUDIO.find(e => e[0] === c.element) || ELEMENTS_STUDIO[0];
+if (c.refs.length && c.refs[0].vig) {
+const im = cree('img');
+im.alt = '';
+im.src = c.refs[0].vig;
+v.appendChild(im);
+} else {
+v.style.background = 'linear-gradient(135deg,' + el[2] + '55,' + el[2] + '18)';
+v.style.color = el[2];
+v.appendChild(ico(c.etape === ETAPES_STUDIO.length - 1 ? 'coche' : ETAPES_STUDIO[c.etape].i));
+}
+return v;
+}
+// la feuille du Studio (monte du bas ; à lui, pour ne rien changer aux feuilles de la page 3D)
+function feuilleStudio(titre, remplir) {
+const f = $('#stfeuille');
+f.querySelector('.stftitre').textContent = titre;
+const c = f.querySelector('.stfcorps');
+c.innerHTML = '';
+remplir(c);
+f.hidden = false;
+c.scrollTop = 0;
+}
+function fermerFeuilleStudio() {
+const f = $('#stfeuille');
+if (!f || f.hidden) return false;
+const a = document.activeElement;
+if (a && a.blur && f.contains(a)) a.blur();
+f.hidden = true;
+return true;
+}
+// une rangée de choix (un seul allumé) : [valeur, texte, couleur ?]
+function choixStudio(liste, valeur, fn, cls) {
+const r = cree('div', 'stchoix' + (cls ? ' ' + cls : ''));
+r.setAttribute('role', 'group');
+for (const [v, t, coul] of liste) {
+const b = btnAcc(v === valeur ? 'on' : '', () => fn(v));
+if (coul) {
+const p = cree('i', 'stpt');
+p.style.background = coul;
+b.appendChild(p);
+}
+b.appendChild(cree('span', '', t));
+b.setAttribute('aria-pressed', v === valeur ? 'true' : 'false');
+r.appendChild(b);
+}
+return r;
+}
+// ---------------------------------------------------------------- la page de l'onglet
+function construireStudio() {
+if ($('#studio')) return;
+const p = cree('section', 'pro');
+p.id = 'studio';
+p.setAttribute('aria-label', 'Studio : le tableau des créations');
+p.hidden = true;
+const cols = cree('div', 'stcols');
+cols.id = 'stcols';
+const fiche = cree('aside', 'stpan');
+fiche.id = 'stfiche';
+fiche.setAttribute('aria-label', 'La fiche de commande');
+p.append(cols, fiche);
+// l'écran d'une étape (par-dessus tout, l'en-tête compris)
+const e = cree('section', 'pro');
+e.id = 'stetape';
+e.hidden = true;
+const haut = cree('header', 'sthaut');
+const ret = btnAcc('stret', () => fermerEtapeStudio(), ico('gauche'));
+ret.setAttribute('aria-label', 'Revenir au tableau');
+const titre = cree('div', 'sttitre');
+titre.append(cree('small', '', 'STUDIO'), cree('b', '', ''));
+const pas = cree('nav', 'stpas');
+pas.id = 'stpas';
+pas.setAttribute('aria-label', 'Les six étapes');
+const an = btnAcc('stico', () => remonterStudio(-1), ico('annuler'));
+an.id = 'stannule';
+an.setAttribute('aria-label', 'Annuler');
+const re = btnAcc('stico', () => remonterStudio(1), ico('refaire'));
+re.id = 'strefait';
+re.setAttribute('aria-label', 'Rétablir');
+const cl = btnAcc('stclaude', () => feuilleClaudeStudio(carteStudio(STU.ouverte), STU.etape), ico('etincelle'), cree('span', '', 'Claude'));
+cl.id = 'stclaude';
+cl.setAttribute('aria-label', 'Demander à Claude');
+haut.append(ret, titre, pas, an, re, cl);
+const corps = cree('div', 'stecorps');
+corps.id = 'stecorps';
+e.append(haut, corps);
+// la feuille
+const f = cree('div', 'pro');
+f.id = 'stfeuille';
+f.hidden = true;
+const fond = cree('div', 'stffond');
+fond.addEventListener('click', fermerFeuilleStudio);
+const fe = cree('div', 'stfboite');
+const ent = cree('div', 'stfent');
+const x = btnAcc('', fermerFeuilleStudio, ico('fermer'));
+x.setAttribute('aria-label', 'Fermer');
+ent.append(cree('b', 'stftitre', ''), x);
+fe.append(ent, cree('div', 'stfcorps'));
+f.append(fond, fe);
+document.body.append(p, e, f);
+}
+function ouvrirStudio() {
+if (R.on || SC.on || CP.on) return;
+construireStudio();
+if (DI.on) fermerDirect();
+if (ED.on) fermerEditeur();
+fermerListe();
+fermerPlus();
+if (accOuvert()) fermerAccueil();
+document.body.classList.add('studio');
+$('#studio').hidden = false;
+placerEntete();
+placerStudio();
+try {
+history.replaceState(null, '', '#studio');
+} catch (_) {}
+if (STU.choisie && !carteStudio(STU.choisie)) STU.choisie = '';
+majStudio();
+noterEcranBientot();
+}
+function fermerStudio() {
+if (!studioOuvert()) return;
+fermerFeuilleStudio();
+if (STU.ouverte) fermerEtapeStudio();
+document.body.classList.remove('studio');
+$('#studio').hidden = true;
+placerEntete();
+taille();
+if (S.it) ecrireHash();
+markDirty();
+noterEcranBientot();
+}
+// sous l'en-tête (sa hauteur change avec l'orientation)
+function placerStudio() {
+const p = $('#studio');
+if (!p || !studioOuvert()) return;
+p.style.top = Math.round($('#ahaut').getBoundingClientRect().bottom) + 'px';
+}
+window.addEventListener('resize', () => requestAnimationFrame(placerStudio));
+// les autres segments de l'en-tête quittent d'abord le Studio (puis font ce qu'ils font d'habitude)
+document.addEventListener(
+'click',
+e => {
+if (studioOuvert() && e.target && e.target.closest && e.target.closest('#aaccueil,#aferme,#a2d,#areglages,#adirect')) fermerStudio();
+},
+true
+);
+// tout redessiner : le tableau, la fiche, l'écran d'étape s'il est ouvert
+function majStudio() {
+if (!$('#studio')) return;
+remplirTableauStudio();
+remplirPanneauStudio();
+if (STU.ouverte) remplirEtapeStudio();
+}
+// ---------------------------------------------------------------- le tableau
+function remplirTableauStudio() {
+const cols = $('#stcols'),
+x = cols.scrollLeft,
+ys = [...cols.querySelectorAll('.stliste')].map(l => l.scrollTop);
+cols.innerHTML = '';
+const d = lireStudio();
+ETAPES_STUDIO.forEach((et, n) => {
+const L = d.cartes.filter(c => c.etape === n).sort((a, b) => b.modif - a.modif);
+const col = cree('div', 'stcol');
+col.dataset.e = et.k;
+const h = cree('h3', 'stch');
+h.append(ico(et.i), cree('span', '', et.n), cree('i', '', String(L.length)));
+const liste = cree('div', 'stliste');
+for (const c of L) {
+const b = btnAcc('stcarte' + (c.id === STU.choisie ? ' on' : ''), () => choisirCarteStudio(c.id), vignetteStudio(c));
+b.dataset.id = c.id;
+const t = cree('div', 'stct');
+const q = cree('div', 'stcq');
+q.append(pastilleStudio(c.qui), cree('span', '', QUI_STUDIO[c.qui][0]));
+t.append(cree('b', '', c.nom), q);
+b.appendChild(t);
+b.setAttribute('aria-pressed', c.id === STU.choisie ? 'true' : 'false');
+liste.appendChild(b);
+}
+const plus = btnAcc('stajout', () => feuilleNouvelleStudio(n), ico('plus'));
+plus.setAttribute('aria-label', 'Nouvelle création, à l’étape ' + et.n);
+liste.appendChild(plus);
+col.append(h, liste);
+cols.appendChild(col);
+});
+cols.scrollLeft = x;
+cols.querySelectorAll('.stliste').forEach((l, i) => (l.scrollTop = ys[i] || 0));
+}
+function choisirCarteStudio(id) {
+// un second toucher sur la carte choisie l'ouvre à son étape
+if (STU.choisie === id) return ouvrirEtapeStudio(id);
+STU.choisie = id;
+majStudio();
+const b = $('#stcols .stcarte.on');
+if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+// « ＋ » : le nom d'abord (obligatoire), puis la carte arrive dans la colonne, choisie, sa fiche ouverte
+function feuilleNouvelleStudio(n) {
+feuilleStudio('Nouvelle création', c => {
+c.appendChild(cree('p', 'sttx', 'Son nom (tu pourras le changer). Elle commence à l’étape ' + ETAPES_STUDIO[n].n + '.'));
+const i = cree('input', 'stchamp');
+i.type = 'text';
+i.maxLength = 40;
+i.placeholder = 'Par exemple : Tour de guet';
+i.setAttribute('aria-label', 'Nom de la création');
+i.autocomplete = 'off';
+const ok = btnAcc('stgros', () => {
+const nom = i.value.trim();
+if (!nom) return i.focus();
+const k = nouvelleCarteStudio(nom, n);
+STU.choisie = k.id;
+fermerFeuilleStudio();
+majStudio();
+}, ico('plus'), cree('span', '', 'Créer la carte'));
+ok.disabled = true;
+i.addEventListener('input', () => (ok.disabled = !i.value.trim()));
+i.addEventListener('keydown', e => {
+if (e.key === 'Enter') ok.click();
+});
+c.append(i, ok);
+setTimeout(() => i.focus(), 60);
+});
+}
+// ---------------------------------------------------------------- la fiche de commande
+// le panneau du tableau : la fiche de la carte choisie, ou une aide
+function remplirPanneauStudio() {
+const p = $('#stfiche'),
+c = carteStudio(STU.choisie),
+y = p.querySelector('.stfdefile') ? p.querySelector('.stfdefile').scrollTop : 0;
+p.innerHTML = '';
+$('#studio').classList.toggle('choisie', !!c);
+if (!c) {
+const v = cree('div', 'stvide');
+v.append(
+ico('studio'),
+cree('b', '', lireStudio().cartes.length ? 'Touche une carte' : 'Le Studio'),
+cree(
+'span',
+'',
+lireStudio().cartes.length
+? 'Sa fiche de commande s’ouvre ici. Un second toucher ouvre son étape.'
+: 'Chaque création est une carte qui avance dans six étapes, de la commande au jeu. Commence par le ＋ de la colonne Commande.'
+)
+);
+p.appendChild(v);
+return;
+}
+const ent = cree('div', 'stfh');
+const fin = c.etape === ETAPES_STUDIO.length - 1;
+const ferme = btnAcc('stfx', () => ((STU.choisie = ''), majStudio()), ico('fermer'));
+ferme.setAttribute('aria-label', 'Fermer la fiche');
+const suite = btnAcc('stsuite', () => changerStudio(c, x => x.etape++), cree('span', '', fin ? '' : ETAPES_STUDIO[c.etape + 1].n), ico('droite'));
+suite.setAttribute('aria-label', fin ? '' : 'Passer la carte à l’étape ' + ETAPES_STUDIO[c.etape + 1].n);
+suite.hidden = fin;
+ent.append(ico('fiche'), cree('b', '', c.nom), suite, ferme);
+const corps = cree('div', 'stfdefile');
+ficheStudio(corps, c);
+const bas = cree('div', 'stfbas');
+const ouvrir = btnAcc('stgros', () => ouvrirEtapeStudio(c.id), cree('span', '', 'Ouvrir l’étape'), ico('droite'));
+ouvrir.id = 'stouvrir';
+const plus = btnAcc('stico', () => feuilleCarteStudio(c), ico('points'));
+plus.setAttribute('aria-label', 'Plus : renommer, déplacer, supprimer');
+bas.append(ouvrir, plus);
+p.append(ent, corps, bas);
+corps.scrollTop = y;
+}
+// les champs de la fiche (dans le panneau du tableau et dans l'étape Commande)
+function ficheStudio(w, c) {
+const titre = t => w.appendChild(cree('label', 'stlab', t));
+// à quoi ça sert
+titre('À quoi ça sert');
+const ta = cree('textarea', 'stchamp');
+ta.rows = 3;
+ta.maxLength = 600;
+ta.placeholder = 'Par exemple : défend le village contre les bébés dragons, tire des boules de feu, portée 25 m.';
+ta.value = c.sert;
+ta.setAttribute('aria-label', 'À quoi ça sert');
+ta.addEventListener('change', () => ta.value.trim() !== c.sert && changerStudio(c, x => (x.sert = ta.value.trim())));
+w.appendChild(ta);
+// taille, élément, budget : trois puces, chacune ouvre son choix
+titre('Taille · élément · budget');
+const el = ELEMENTS_STUDIO.find(e => e[0] === c.element) || ELEMENTS_STUDIO[0];
+const puces = cree('div', 'stpuces');
+const pt = btnAcc(c.taille ? 'rempli' : '', () => feuilleTailleStudio(c), cree('span', '', metresStudio(c.taille)));
+pt.dataset.c = 'taille';
+const pe = btnAcc('rempli', () => feuilleElementStudio(c), cree('span', '', c.element ? el[1] : 'Élément'));
+pe.dataset.c = 'element';
+if (c.element) pe.style.color = el[2];
+const pb = btnAcc(c.budget ? 'rempli' : '', () => feuilleBudgetStudio(c), cree('span', '', trianglesStudio(c.budget)));
+pb.dataset.c = 'budget';
+puces.append(pt, pe, pb);
+w.appendChild(puces);
+// qui s'en occupe
+titre('Qui s’en occupe');
+w.appendChild(
+choixStudio(
+Object.keys(QUI_STUDIO).map(k => [k, QUI_STUDIO[k][0], QUI_STUDIO[k][2]]),
+c.qui,
+v => v !== c.qui && changerStudio(c, x => (x.qui = v)),
+'stqui'
+)
+);
+// pour quel jeu
+titre('Pour quel jeu');
+w.appendChild(choixStudio(JEUX_STUDIO, c.jeu, v => v !== c.jeu && changerStudio(c, x => (x.jeu = v)), 'stjeu'));
+// les images de référence
+titre('Images de référence');
+const refs = cree('div', 'strefs');
+for (const r of c.refs) {
+const b = btnAcc('stref', () => feuilleImageStudio(c, r));
+const im = cree('img');
+im.alt = 'Image de référence';
+im.src = r.vig;
+b.appendChild(im);
+refs.appendChild(b);
+}
+if (c.refs.length < 6) {
+const aj = cree('label', 'stref stajref');
+aj.setAttribute('aria-label', 'Ajouter une image de référence');
+const inp = cree('input');
+inp.type = 'file';
+inp.accept = 'image/*';
+inp.addEventListener('change', async () => {
+if (inp.files && inp.files[0]) await ajouterImageStudio(c, inp.files[0]);
+});
+aj.append(ico('plus'), inp);
+refs.appendChild(aj);
+}
+w.appendChild(refs);
+// où en est la fiche ; la dernière demande à Claude
+const m = manqueStudio(c);
+const etat = cree('div', 'stetat' + (m.length ? '' : ' ok'));
+etat.append(ico(m.length ? 'aide' : 'coche'), cree('span', '', m.length ? 'Il manque : ' + m.join(', ') + '.' : 'Fiche complète.'));
+w.appendChild(etat);
+const dm = c.demandes[c.demandes.length - 1];
+if (dm) {
+const b = cree('div', 'stbulle');
+b.append(cree('b', '', 'Demandé à Claude ' + quandStudio(dm.t) + ' : '), document.createTextNode(dm.q));
+const di = btnAcc('stlien', () => ouvrirDirect(), ico('direct'), cree('span', '', 'Suivre son travail dans le Direct'));
+w.append(b, di);
+}
+}
+function feuilleTailleStudio(c) {
+feuilleStudio('Sa taille', f => {
+f.appendChild(cree('p', 'sttx', 'Sa plus grande dimension, en mètres. Un joueur mesure 1,80 m.'));
+const pose = v => {
+fermerFeuilleStudio();
+if (v !== c.taille) changerStudio(c, x => (x.taille = v));
+};
+f.appendChild(choixStudio([0.5, 1, 2, 4, 8, 12, 20].map(v => [v, String(v).replace('.', ',') + ' m']), c.taille, pose, 'stgrille'));
+const l = cree('div', 'stligne');
+const i = cree('input', 'stchamp');
+i.type = 'number';
+i.inputMode = 'decimal';
+i.min = '0.1';
+i.max = '200';
+i.step = '0.1';
+i.placeholder = 'Autre taille, en mètres';
+i.setAttribute('aria-label', 'Taille en mètres');
+if (c.taille) i.value = c.taille;
+const ok = btnAcc('stgros', () => {
+const v = Math.round(parseFloat(String(i.value).replace(',', '.')) * 10) / 10;
+if (v > 0 && v <= 200) pose(v);
+else i.focus();
+}, cree('span', '', 'Valider'));
+l.append(i, ok);
+f.appendChild(l);
+});
+}
+function feuilleElementStudio(c) {
+feuilleStudio('Son élément', f => {
+f.appendChild(cree('p', 'sttx', 'L’élément du jeu qui lui donne ses couleurs. « Aucun » : ses couleurs à elle.'));
+f.appendChild(
+choixStudio(
+ELEMENTS_STUDIO,
+c.element,
+v => {
+fermerFeuilleStudio();
+if (v !== c.element) changerStudio(c, x => (x.element = v));
+},
+'stgrille'
+)
+);
+});
+}
+function feuilleBudgetStudio(c) {
+feuilleStudio('Son budget de triangles', f => {
+f.appendChild(cree('p', 'sttx', 'Le nombre de triangles à ne pas dépasser, pour que le jeu reste fluide sur un téléphone.'));
+const pose = v => {
+fermerFeuilleStudio();
+if (v !== c.budget) changerStudio(c, x => (x.budget = v));
+};
+f.appendChild(
+choixStudio(
+[
+[2000, 'Petit décor · 2 000'],
+[8000, 'Bâtiment · 8 000'],
+[20000, 'Grande pièce · 20 000']
+],
+c.budget,
+pose,
+'stgrille large'
+)
+);
+const l = cree('div', 'stligne');
+const i = cree('input', 'stchamp');
+i.type = 'number';
+i.inputMode = 'numeric';
+i.min = '100';
+i.max = '200000';
+i.step = '100';
+i.placeholder = 'Autre nombre de triangles';
+i.setAttribute('aria-label', 'Budget de triangles');
+if (c.budget) i.value = c.budget;
+const ok = btnAcc('stgros', () => {
+const v = Math.round(+i.value);
+if (v >= 100 && v <= 200000) pose(v);
+else i.focus();
+}, cree('span', '', 'Valider'));
+l.append(i, ok);
+f.appendChild(l);
+});
+}
+// une image de référence en grand, et « Retirer »
+function feuilleImageStudio(c, r) {
+feuilleStudio('Image de référence', f => {
+const im = cree('img', 'stgrande');
+im.alt = 'Image de référence';
+im.src = r.vig;
+f.appendChild(im);
+if (STU.urls.has(r.id)) im.src = STU.urls.get(r.id);
+else
+imageStudio(r.id).then(b => {
+if (!b) return;
+STU.urls.set(r.id, URL.createObjectURL(b));
+im.src = STU.urls.get(r.id);
+});
+f.appendChild(
+btnAcc('stgros danger', () => {
+fermerFeuilleStudio();
+changerStudio(c, x => (x.refs = x.refs.filter(q => q.id !== r.id)));
+}, ico('corbeille'), cree('span', '', 'Retirer de la fiche'))
+);
+});
+}
+// le ⋯ d'une carte : renommer, déplacer vers une étape, supprimer
+function feuilleCarteStudio(c) {
+feuilleStudio(c.nom, f => {
+f.appendChild(cree('label', 'stlab', 'Son nom'));
+const l = cree('div', 'stligne');
+const i = cree('input', 'stchamp');
+i.type = 'text';
+i.maxLength = 40;
+i.value = c.nom;
+i.setAttribute('aria-label', 'Nom de la création');
+const ok = btnAcc('stgros', () => {
+const nom = i.value.trim();
+if (!nom) return i.focus();
+fermerFeuilleStudio();
+if (nom !== c.nom) changerStudio(c, x => (x.nom = nom));
+}, cree('span', '', 'Renommer'));
+l.append(i, ok);
+f.appendChild(l);
+f.appendChild(cree('label', 'stlab', 'La déplacer à l’étape'));
+f.appendChild(
+choixStudio(
+ETAPES_STUDIO.map((e, n) => [n, e.n]),
+c.etape,
+n => {
+fermerFeuilleStudio();
+if (n !== c.etape) changerStudio(c, x => (x.etape = n));
+},
+'stgrille'
+)
+);
+const sup = btnAcc('stgros danger', () => {
+// un second toucher confirme
+if (!sup.classList.contains('sur')) {
+sup.classList.add('sur');
+sup.lastChild.textContent = 'Toucher encore pour la supprimer';
+return;
+}
+supprimerCarteStudio(c);
+}, ico('corbeille'), cree('span', '', 'Supprimer la carte'));
+f.appendChild(sup);
+});
+}
+function supprimerCarteStudio(c) {
+fermerFeuilleStudio();
+const d = lireStudio();
+d.cartes = d.cartes.filter(x => x.id !== c.id);
+ecrireStudio();
+STU.histo.delete(c.id);
+for (const r of c.refs) baseStudio('readwrite', s => s.delete(r.id)).catch(() => {});
+if (STU.choisie === c.id) STU.choisie = '';
+if (STU.ouverte === c.id) fermerEtapeStudio();
+majStudio();
+direStudio('« ' + c.nom + ' » est supprimée.');
+}
+// ---------------------------------------------------------------- l'écran d'une étape
+function ouvrirEtapeStudio(id, n) {
+const c = carteStudio(id);
+if (!c) return;
+STU.ouverte = STU.choisie = id;
+STU.etape = Number.isInteger(n) && n >= 0 && n < ETAPES_STUDIO.length ? n : c.etape;
+document.body.classList.add('studioetape');
+$('#stetape').hidden = false;
+majStudio();
+noterEcranBientot();
+}
+function fermerEtapeStudio() {
+if (!STU.ouverte) return;
+STU.ouverte = '';
+document.body.classList.remove('studioetape');
+$('#stetape').hidden = true;
+majStudio();
+noterEcranBientot();
+}
+function remplirEtapeStudio() {
+const c = carteStudio(STU.ouverte);
+if (!c) return fermerEtapeStudio();
+const e = $('#stetape'),
+n = STU.etape,
+et = ETAPES_STUDIO[n];
+e.dataset.e = et.k;
+e.querySelector('.sttitre b').textContent = c.nom;
+// les six étapes : faites (une coche), celle de la carte (pleine), celle qu'on regarde (encadrée)
+const pas = $('#stpas'),
+x = pas.scrollLeft;
+pas.innerHTML = '';
+ETAPES_STUDIO.forEach((s, k) => {
+const b = btnAcc((k < c.etape ? 'fait' : '') + (k === c.etape ? ' ici' : '') + (k === n ? ' on' : ''), () => {
+STU.etape = k;
+remplirEtapeStudio();
+noterEcranBientot();
+});
+const rond = cree('i');
+if (k < c.etape) rond.appendChild(ico('coche'));
+else rond.textContent = String(k + 1);
+b.append(rond, cree('span', '', s.n));
+if (k === n) b.setAttribute('aria-current', 'step');
+pas.appendChild(b);
+});
+pas.scrollLeft = x;
+const on = pas.querySelector('.on');
+if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+const h = histoStudio(c.id);
+$('#stannule').disabled = !h.av.length;
+$('#strefait').disabled = !h.ap.length;
+// le corps
+const corps = $('#stecorps'),
+y = corps.dataset.e === et.k + c.id ? corps.scrollTop : 0,
+actif = document.activeElement && corps.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : '';
+corps.dataset.e = et.k + c.id;
+corps.innerHTML = '';
+const w = cree('div', 'stecol');
+if (n === 0) ficheStudio(w, c);
+else {
+// les outils de cette étape ne sont pas encore là : on le dit, et l'on garde des notes
+const v = cree('div', 'stbientot');
+v.append(
+ico(et.i),
+cree('b', '', et.n),
+cree('span', '', 'Les outils de cette étape arrivent dans une prochaine version du Studio. La carte peut déjà y avancer, et tu peux noter ici où tu en es.')
+);
+w.appendChild(v);
+w.appendChild(cree('label', 'stlab', 'Notes de l’étape'));
+const ta = cree('textarea', 'stchamp');
+ta.rows = 3;
+ta.maxLength = 600;
+ta.value = c.notes[et.k] || '';
+ta.placeholder = 'Ce qui est fait, ce qui reste à faire…';
+ta.setAttribute('aria-label', 'Notes de l’étape ' + et.n);
+ta.addEventListener('change', () => ta.value.trim() !== (c.notes[et.k] || '') && changerStudio(c, x => (x.notes[et.k] = ta.value.trim())));
+w.appendChild(ta);
+}
+// avancer : la carte passe à l'étape suivante (ou vient à celle qu'on regarde)
+const bas = cree('div', 'stebas');
+if (n !== c.etape) {
+bas.appendChild(cree('span', 'sttx', 'La carte est à l’étape ' + ETAPES_STUDIO[c.etape].n + '.'));
+bas.appendChild(btnAcc('stgros contour', () => changerStudio(c, x => (x.etape = n)), cree('span', '', 'Amener la carte ici')));
+} else if (n < ETAPES_STUDIO.length - 1) {
+bas.appendChild(
+btnAcc('stgros', () => {
+STU.etape = n + 1;
+changerStudio(c, x => (x.etape = n + 1));
+}, cree('span', '', 'Étape finie : passer à ' + ETAPES_STUDIO[n + 1].n), ico('droite'))
+);
+}
+w.appendChild(bas);
+corps.appendChild(w);
+corps.scrollTop = y;
+if (actif) {
+const a = [...corps.querySelectorAll('[aria-label]')].find(q => q.getAttribute('aria-label') === actif);
+if (a && a.tagName !== 'BUTTON') a.focus();
+}
+}
+// ---------------------------------------------------------------- « Claude »
+// des idées de demandes, par étape
+const IDEES_STUDIO = {
+commande: ['Complète ma fiche', 'Propose 3 croquis de départ', 'Trouve-lui un meilleur nom'],
+concept: ['Propose 3 variantes', 'Dessine le dos et le profil', 'Monte-le en maquette'],
+maquette: ['Monte la maquette d’après le croquis', 'Vérifie la taille à côté d’un joueur', 'Passe au modèle'],
+modele: ['Ajoute les détails', 'Style céleste', 'Fais la version niveau 6'],
+animation: ['Fais flotter le drapeau', 'Fais que la porte s’ouvre', 'Adoucis le mouvement'],
+jeu: ['Vérifie les collisions', 'Allège les triangles', 'Prépare l’entrée dans le jeu']
+};
+// le message tout prêt pour son Claude (le fichier de la création est joint)
+function messageClaudeStudio(c, n, demande) {
+const et = ETAPES_STUDIO[n],
+el = ELEMENTS_STUDIO.find(e => e[0] === c.element) || ELEMENTS_STUDIO[0],
+jeu = JEUX_STUDIO.find(j => j[0] === c.jeu) || JEUX_STUDIO[0];
+return [
+'Studio de l’Atelier · création ' + c.id + ' « ' + c.nom + ' » · étape ' + (n + 1) + ' sur 6 : ' + et.n + '.',
+'Ma demande : ' + demande,
+'La fiche de commande :',
+'– à quoi ça sert : ' + (c.sert || '(pas encore écrit)') + ' ;',
+'– taille : ' + (c.taille ? metresStudio(c.taille) + ' (un joueur mesure 1,80 m)' : '(pas encore choisie)') + ' ;',
+'– élément : ' + el[1] + ' ;',
+'– budget : ' + (c.budget ? trianglesStudio(c.budget).replace('tri.', 'triangles') : '(pas encore choisi)') + ' ;',
+'– pour ' + jeu[1] + ' (une proposition de dessin/modeles/' + jeu[0] + '/, clé « studio.' + slugStudio(c.nom) + ' ») ;',
+'– qui s’en occupe : ' + QUI_STUDIO[c.qui][0].toLowerCase() + ' ;',
+'– ' + (c.refs.length ? c.refs.length + ' image' + (c.refs.length > 1 ? 's' : '') + ' de référence, jointe' + (c.refs.length > 1 ? 's' : '') : 'pas d’image de référence') + '.',
+c.notes[et.k] ? 'Mes notes de l’étape : ' + c.notes[et.k] : '',
+'Le fichier joint studio-' + c.id + '-' + slugStudio(c.nom) + '.json est la création telle qu’elle est sur mon téléphone.',
+'Comment faire : dessin/LISEZMOI.md § 13 (le Studio). Si une réponse manque, pose-moi tes questions d’abord. Pendant que tu',
+'travailles sur le modèle, montre chaque étape dans le Direct (python3 dessin/direct.py, LISEZMOI § 12).'
+]
+.filter(Boolean)
+.join('\n');
+}
+// le fichier de la création (sans les vignettes : elles pèsent, et les images partent à côté)
+function fichierStudio(c) {
+const o = JSON.parse(JSON.stringify(c));
+o.refs = o.refs.map(r => ({ id: r.id }));
+return new File([JSON.stringify({ studio: 1, carte: o }, null, 1)], 'studio-' + c.id + '-' + slugStudio(c.nom) + '.json', { type: 'application/json' });
+}
+// l'envoi : 'partage' (le partage du téléphone), 'enregistre' (pas de partage : le fichier téléchargé, le message copié) ou 'annule'
+async function envoyerClaudeStudio(c, n, demande) {
+const texte = messageClaudeStudio(c, n, demande),
+fichiers = [fichierStudio(c)];
+for (const [i, r] of c.refs.entries()) {
+const b = await imageStudio(r.id);
+if (b) fichiers.push(new File([b], 'studio-' + c.id + '-reference-' + (i + 1) + '.jpg', { type: 'image/jpeg' }));
+}
+await F3.copier(texte);
+try {
+if (navigator.canShare && navigator.share) {
+// tout ensemble si le téléphone le permet, sinon le message et le fichier de la création, sinon le message seul
+for (const d of [{ files: fichiers, text: texte, title: 'Studio · ' + c.nom }, { files: fichiers.slice(0, 1), text: texte, title: 'Studio · ' + c.nom }]) {
+if (navigator.canShare(d)) {
+await navigator.share(d);
+return 'partage';
+}
+}
+}
+} catch (e) {
+if (e && e.name === 'AbortError') return 'annule';
+}
+const a = document.createElement('a'),
+u = URL.createObjectURL(fichiers[0]);
+a.href = u;
+a.download = fichiers[0].name;
+document.body.appendChild(a);
+a.click();
+a.remove();
+setTimeout(() => URL.revokeObjectURL(u), 4000);
+return 'enregistre';
+}
+function feuilleClaudeStudio(c, n) {
+if (!c) return;
+const et = ETAPES_STUDIO[n];
+feuilleStudio('Demander à Claude', f => {
+f.appendChild(
+cree('p', 'sttx', 'Écris ta demande : elle part à ton Claude avec la création, en un geste. Son travail se suit dans l’onglet Direct.')
+);
+const ta = cree('textarea', 'stchamp');
+ta.rows = 3;
+ta.maxLength = 500;
+ta.placeholder = 'Décris ton idée…';
+ta.setAttribute('aria-label', 'Ta demande à Claude');
+const idees = cree('div', 'stidees');
+for (const t of IDEES_STUDIO[et.k]) {
+idees.appendChild(
+btnAcc('', () => {
+ta.value = t + '.';
+ok.disabled = false;
+}, cree('span', '', t))
+);
+}
+const ok = btnAcc('stgros', async () => {
+const q = ta.value.trim();
+if (!q) return ta.focus();
+ok.disabled = true;
+const r = await envoyerClaudeStudio(c, n, q);
+ok.disabled = false;
+if (r === 'annule') return;
+fermerFeuilleStudio();
+changerStudio(c, x => {
+x.demandes.push({ t: Date.now(), q, e: et.k });
+if (x.demandes.length > 20) x.demandes.shift();
+});
+direStudio(r === 'partage' ? 'Envoyé. Le message est aussi copié.' : 'Fichier enregistré, message copié : envoie-les à ton Claude.');
+}, ico('envoi'), cree('span', '', 'Envoyer à mon Claude'));
+ok.id = 'stenvoi';
+ok.disabled = true;
+ta.addEventListener('input', () => (ok.disabled = !ta.value.trim()));
+f.append(ta, idees, ok);
+});
+}
+// Échap : la feuille, puis l'écran d'étape
+document.addEventListener(
+'keydown',
+e => {
+if (e.key !== 'Escape' || !studioOuvert()) return;
+if (fermerFeuilleStudio() || (STU.ouverte && (fermerEtapeStudio(), true))) {
+e.stopPropagation();
+e.preventDefault();
+}
+},
+true
+);
 // Le volet de la page 3D (sous la vitrine). Son histoire (étapes 4 à 6 de l'Atelier pro, 03/12) est dans JOURNAL.md ; aujourd'hui :
 // - deux volets séparés, Catégories et Projets ; on passe de l'un à l'autre par l'interrupteur [ Catégories | Projets ], au milieu de la
 //   ligne du volet ; les points des pages à gauche (celles du volet ouvert, aucun s'il n'en a qu'une), « Modifier » à droite ;
@@ -17550,7 +18855,11 @@ d2.setAttribute('aria-label', 'Dessin 2D (Planche)');
 const d4 = btnAcc('', () => ouvrirDirect(), ico('direct'), cree('span', '', 'Direct'));
 d4.id = 'adirect';
 d4.setAttribute('aria-label', 'Direct : le modèle en cours de fabrication');
-n.append(acc, d3, d2, d4);
+// le Studio (07/12, 12-studio.js) : le tableau des créations et leurs six étapes
+const d5 = btnAcc('', () => ouvrirStudio(), ico('studio'), cree('span', '', 'Studio'));
+d5.id = 'astudio';
+d5.setAttribute('aria-label', 'Studio : créer un modèle, de la commande au jeu');
+n.append(acc, d3, d2, d5, d4);
 h.appendChild(n);
 }
 $('#areglages').classList.toggle('actif', accOuvert() && ACC.page === 'reglages');
@@ -17914,14 +19223,14 @@ c.scrollTop = st;
 }
 // Démarrage : événements de fenêtre, l'interface de test window.VIS, l'accueil (13-accueil.js), premier modèle, boucle de dessin.
 // window.VIS.afficher(cle, {lvl, el, arme, cote, sel}) affiche un modèle ; window.VIS.erreurs liste les erreurs (utilisé par dessin/test.js) ;
-// window.VIS.retouche : le mode Retoucher, pour dessin/test-retouche.js.
+// window.VIS.retouche : le mode Retoucher, pour dessin/test-retouche.js ; window.VIS.studio : le Studio, pour dessin/test-studio.js.
 window.addEventListener('resize',()=>{taille();});
 window.addEventListener('orientationchange',()=>setTimeout(()=>{taille();if(SC.on)cadrerScene(true);else if(CP.on)recentrerComparer();else recentrerVue();},250));
 // window.VIS.scene, .comparer, .rangement, .accueil, .vue2 : les outils du 02/12 (l'accueil refait le 03/12), et .modifs, .origine, .ordre,
 // .ecran (l'étape 2 du 03/12), .page3 (la page 3D, l'étape 3), pour dessin/test-outils.js ; window.VIS.poser(t) : la pose
 // de l'animation à l'instant t (pour des captures image par image) ; window.VIS.empreinte() : l'empreinte du modèle affiché (dessin/vignettes.js
 // refait la vignette d'un modèle quand elle change) ; window.VIS.serrer() : la vue au plus près de tout le modèle (pour sa vignette).
-window.VIS={cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},boiteEcran:()=>{majCam();const b=CADRE3.on&&CADRE3.b||vue.boite;if(!b)return null;const az=vue.az*Math.PI/180,el=vue.el*Math.PI/180,dir=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)],dr=[Math.cos(az),0,-Math.sin(az)],up=[dir[1]*dr[2]-dir[2]*dr[1],dir[2]*dr[0]-dir[0]*dr[2],dir[0]*dr[1]-dir[1]*dr[0]],w=cv.clientWidth,h=cv.clientHeight,tv=Math.tan(cam.fov*Math.PI/360),th=tv*w/Math.max(1,h),t=[vue.tx,vue.ty,vue.tz],pt=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<8;i++){const q=[0,1,2].map(a=>((i>>a)&1?b.mx[a]:b.mn[a])-t[a]),z=vue.d-pt(q,dir),x=(pt(q,dr)/(z*th)+1)*w/2,y=(1-pt(q,up)/(z*tv))*h/2;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}return{x:x0,y:y0,w:x1-x0,h:y1-y0,W:w,H:h};},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
+window.VIS={studio:{STU,lire:lireStudio,carte:carteStudio,ouvrir:ouvrirStudio,fermer:fermerStudio,ouvert:studioOuvert,etape:ouvrirEtapeStudio,message:messageClaudeStudio,maj:majStudio,ETAPES:ETAPES_STUDIO},cat:CAT,tous:TOUS,afficher,erreurs,etat:S,vue,get info(){return sceneInfo;},recentrer:recentrerVue,poser:t=>{S.t=t;for(const o of courant)K.pose(o,t,0,1);markDirty();},empreinte:empreinteVue,serrer:(z=1)=>{const b=vue.boite;if(!b)return;const c=[0,1,2].map(a=>(b.mn[a]+b.mx[a])/2);vue.tx=c[0];vue.ty=c[1];vue.tz=c[2];vue.d=distanceBoite(b,vue.az,vue.el,cv.clientWidth/Math.max(1,cv.clientHeight))*z;markDirty();},boiteEcran:()=>{majCam();const b=CADRE3.on&&CADRE3.b||vue.boite;if(!b)return null;const az=vue.az*Math.PI/180,el=vue.el*Math.PI/180,dir=[Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)],dr=[Math.cos(az),0,-Math.sin(az)],up=[dir[1]*dr[2]-dir[2]*dr[1],dir[2]*dr[0]-dir[0]*dr[2],dir[0]*dr[1]-dir[1]*dr[0]],w=cv.clientWidth,h=cv.clientHeight,tv=Math.tan(cam.fov*Math.PI/360),th=tv*w/Math.max(1,h),t=[vue.tx,vue.ty,vue.tz],pt=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<8;i++){const q=[0,1,2].map(a=>((i>>a)&1?b.mx[a]:b.mn[a])-t[a]),z=vue.d-pt(q,dir),x=(pt(q,dr)/(z*th)+1)*w/2,y=(1-pt(q,up)/(z*tv))*h/2;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}return{x:x0,y:y0,w:x1-x0,h:y1-y0,W:w,H:h};},photo:()=>{majCam();if(renderer)renderer.render(scene3,cam);return cv.toDataURL('image/png');},retouche:testRetouche(),
 scene:{SC,SCST,entrer:entrerScene,sortir:sortirScene,ajouter:ajouterAScene,courante:sceneCourante,synchroniser,boite:boiteScene,viser:viserSc},
 comparer:{CP,entrer:entrerComparer,sortir:sortirComparer,versions:versionsDecodees,mettre:mettreEtape},
 rangement:{RG,LST,vignettes,vignetteDe,vigDepot,ouvrir:(k,o)=>ouvrirModele(parCle(k),o||{recentrer:true}),CHG,basculerFav,nouveauProjet,basculerProjet,projetDe,supprimerProjet,mettreStatut},accueil:{ACC,ouvrir:ouvrirAccueil,fermer:fermerAccueil,page:allerPageAcc,liste:ouvrirListeAcc,nb:nbModeles},
@@ -17960,6 +19269,9 @@ if(EC&&EC.e==='accueil'){ACC.page=PAGES_ACC[EC.p]?EC.p:'accueil';ACC.filtre=Stri
 // le Direct (12-direct.js) : l'adresse #direct, la 2D (« Direct » de Planche) ou un rechargement sur cet onglet ; pas d'accueil avant
 const directDepart=location.hash==='#direct'||ouvrirDepart==='direct'||!!(EC&&EC.e==='direct');
 if(directDepart)accueilAuDepart=false;
+// le Studio (12-studio.js) : l'adresse #studio, la 2D (« Studio » de Planche) ou un rechargement sur cet onglet
+const studioDepart=!directDepart&&(location.hash==='#studio'||ouvrirDepart==='studio'||!!(EC&&EC.e==='studio'));
+if(studioDepart)accueilAuDepart=false;
 if(ouvrirDepart.startsWith('accueil:')){accueilAuDepart=true;ACC.page=ANCIENS_ACC[ouvrirDepart.slice(8)]||ouvrirDepart.slice(8)||'accueil';ACC.filtre='tout';}
 const demarrer=()=>{
 try{afficher(premier,h0?Object.assign({},h0.opts):{recentrer:true,nohash:true});}catch(e){erreurs.push(String(e.message));}
@@ -17982,6 +19294,7 @@ if(EC&&EC.e==='scene'&&scenesIci().some(s=>s.id===EC.id))entrerScene(EC.id);
 else if(EC&&EC.e==='comparer')entrerComparer();
 else if(EC&&EC.e==='retouche')entrerRetouche();
 if(directDepart)ouvrirDirect();
+if(studioDepart){ouvrirStudio();if(EC&&EC.e==='studio'&&carteStudio(EC.sc)){STU.choisie=EC.sc;if(EC.so)ouvrirEtapeStudio(EC.sc,EC.se);else majStudio();}}
 ECRAN.pret=true;noterEcran();
 };
 // avec l'accueil, il s'affiche d'abord ; le modèle se prépare juste derrière (un gros modèle prend une ou deux secondes)

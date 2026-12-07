@@ -267,7 +267,11 @@ function remplirHautAcc() {
     const d4 = btnAcc('', () => ouvrirDirect(), ico('direct'), cree('span', '', 'Direct'));
     d4.id = 'adirect';
     d4.setAttribute('aria-label', 'Direct : le modèle en cours de fabrication');
-    n.append(acc, d3, d2, d4);
+    // le Studio (07/12, 12-studio.js) : le tableau des créations et leurs six étapes
+    const d5 = btnAcc('', () => ouvrirStudio(), ico('studio'), cree('span', '', 'Studio'));
+    d5.id = 'astudio';
+    d5.setAttribute('aria-label', 'Studio : créer un modèle, de la commande au jeu');
+    n.append(acc, d3, d2, d5, d4);
     h.appendChild(n);
   }
   $('#areglages').classList.toggle('actif', accOuvert() && ACC.page === 'reglages');

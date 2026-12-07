@@ -64,6 +64,8 @@ const ICO = {
   lecture: '<path d="M8 5.5v13l10.5-6.5z"/>',
   plein: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   reduire: '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>',
+  // le Direct (12-direct.js) : relire tout de suite (deux flèches, pour ne pas la confondre avec « tourne »)
+  actualiser: '<path d="M4.5 11a7.5 7.5 0 0 1 13-4L20 9.5"/><path d="M20 4.5v5h-5"/><path d="M19.5 13a7.5 7.5 0 0 1-13 4L4 14.5"/><path d="M4 19.5v-5h5"/>',
   vues: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   tourne: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5V9H15"/>',
   outil:
@@ -71,6 +73,13 @@ const ICO = {
   comparer: '<path d="M4 8h14M14.5 4.5L18 8l-3.5 3.5M20 16H6M9.5 12.5L6 16l3.5 3.5"/>',
   fermer: '<path d="M6 6l12 12M18 6L6 18"/>',
   annuler: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  // le Studio (12-studio.js) : son onglet (un tableau de cartes), rétablir, et les étapes (fiche, pinceau, sculpture, animation)
+  studio: '<rect x="3.5" y="4" width="4.6" height="16" rx="1.4"/><rect x="9.7" y="4" width="4.6" height="10.5" rx="1.4"/><rect x="15.9" y="4" width="4.6" height="13.5" rx="1.4"/>',
+  refaire: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+  fiche: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  pinceau: '<path d="M14 4l6 6-8 8H6v-6z"/><path d="M11 7l6 6"/>',
+  sculpt: '<path d="M4 20c2-6 6-9 10-10l4-6 2 2-6 4c-1 4-4 8-10 10z"/>',
+  os: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8 16l8-8"/>',
   moins: '<path d="M5 12h14"/>',
   plusloupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M10.5 7.5v6M7.5 10.5h6"/>',
   moinsloupe: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5M7.5 10.5h6"/>'

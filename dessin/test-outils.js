@@ -974,7 +974,7 @@ module.exports = async function testOutils(chromium, args, note) {
     }));
     verifie(
       'en-tête : Atelier, le numéro de version (« V9.7 ») à côté, « Abtest » en simple étiquette, Réglages ; 3 segments Accueil · 3D · 2D (Accueil allumé) ; plus d’onglets en bas',
-      haut.segs === 'aaccueil:Accueil,aferme:3D,a2d:2D' &&
+      haut.segs === 'aaccueil:Accueil,aferme:3D,a2d:2D,astudio:Studio,adirect:Direct' &&
         haut.actif === 'aaccueil' &&
         /^V\d+\.\d$/.test(haut.version || '') &&
         haut.projet === 'SPAN:Abtest' &&
