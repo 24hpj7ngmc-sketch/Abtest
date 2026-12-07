@@ -1,14 +1,14 @@
 {
  "v": 1,
- "etat": "fini",
- "n": 3,
- "cle": "essai.phare",
+ "etat": "encours",
+ "n": 4,
+ "cle": "essai.fontaine",
  "page": "index.html",
- "nom": "Phare d’essai",
+ "nom": "Fontaine céleste d’essai",
  "qui": "Claude de Grand Dieu tout-puissant",
- "phrase": "Essai du Direct terminé",
- "heure": "2026-12-07T07:29:02Z",
- "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare3.js",
+ "phrase": "Je pose le socle en marbre et le grand bassin",
+ "heure": "2026-12-07T07:45:42Z",
+ "source": "../direct-essai/fontaine1.js",
  "etapes": [
   {
    "n": 1,
@@ -39,6 +39,16 @@
    "page": "index.html",
    "nom": "Phare d’essai",
    "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare3.js"
+  },
+  {
+   "n": 4,
+   "fichier": "etapes/4.js",
+   "heure": "2026-12-07T07:45:42Z",
+   "phrase": "Je pose le socle en marbre et le grand bassin",
+   "cle": "essai.fontaine",
+   "page": "index.html",
+   "nom": "Fontaine céleste d’essai",
+   "source": "../direct-essai/fontaine1.js"
   }
  ]
 }
