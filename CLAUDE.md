@@ -10,6 +10,8 @@ Jeu mobile en 3D (une seule page HTML, servie par GitHub Pages) : un lobby « î
 
 **Si tu travailles pour le dessinateur : lis `dessin/LISEZMOI.md`. Tu publies l'Atelier toi-même sur `main`, mais tu ne touches qu'au dossier `dessin/` (tes modèles vont dans `dessin/modeles/`), jamais aux fichiers du jeu.**
 
+**Le Direct (07/12) : tout Claude qui travaille sur un modèle 3D (proposition de `dessin/modeles/` ou modèle du jeu, sur `main` ou sur une branche) le montre en direct dans l'onglet Direct de l'Atelier, à chaque étape visible : `python3 dessin/direct.py etape <fichier du modèle> <clé> "ce que je fais" --qui "<ton rôle>"`, puis `python3 dessin/direct.py fin "…"` à la fin. Le script pousse seulement `dessin/direct/` sur `main`, sans toucher ta branche ni le jeu ; ne commite jamais `dessin/direct/` toi-même. Détails : `dessin/LISEZMOI.md` § 12.**
+
 **Les rôles (projet Claude « Jv ») : master créa (idées et commandes, ex-« agent idées ») → master prod (fabrique sur une branche, ex-« master ») → LEGENDARY master Abtest (publie le jeu sur `main`, ex-« legendarymaster ») ou LEGENDARY master Atelier (`dessin/`) → master qualité (tests complets, nettoyage).**
 
 **Avant de pousser (masters prod, LEGENDARY master) : `python3 qualite/garde-fou.py` doit finir par « garde-fou : OK » (≈ 10 s). Dans ta fiche `claude/maj-*.md` : « Garde-fou : OK » et une ligne « Tests sautés : … » (les séries et tests que tu n'as pas lancés). Outils de tests et rôle du master qualité : `qualite/LISEZMOI.md`.**

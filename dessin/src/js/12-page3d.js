@@ -193,9 +193,11 @@ function placerEntete() {
     acc = accOuvert(),
     parent = acc ? $('#accueil') : $('#app');
   if (h.parentNode !== parent) parent.prepend(h);
+  // (le Direct ouvert : son segment, 12-direct.js)
   for (const [id, on] of [
-    ['#aaccueil', acc],
-    ['#aferme', !acc]
+    ['#aaccueil', acc && !DI.on],
+    ['#aferme', !acc && !DI.on],
+    ['#adirect', DI.on]
   ]) {
     const b = $(id);
     b.classList.toggle('actif', on);

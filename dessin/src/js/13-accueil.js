@@ -263,7 +263,11 @@ function remplirHautAcc() {
     const d2 = btnAcc('', () => versPlanche(), ico('crayon'), cree('span', '', '2D'));
     d2.id = 'a2d';
     d2.setAttribute('aria-label', 'Dessin 2D (Planche)');
-    n.append(acc, d3, d2);
+    // le Direct (07/12, 12-direct.js) : le modèle sur lequel un Claude travaille, qui se met à jour tout seul
+    const d4 = btnAcc('', () => ouvrirDirect(), ico('direct'), cree('span', '', 'Direct'));
+    d4.id = 'adirect';
+    d4.setAttribute('aria-label', 'Direct : le modèle en cours de fabrication');
+    n.append(acc, d3, d2, d4);
     h.appendChild(n);
   }
   $('#areglages').classList.toggle('actif', accOuvert() && ACC.page === 'reglages');

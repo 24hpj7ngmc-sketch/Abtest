@@ -43,6 +43,9 @@ const premier=h0?h0.it:(TOUS.find(i=>!estSupprime(i))||TOUS[0]);
 let accueilAuDepart=false;
 try{accueilAuDepart=EC?EC.e==='accueil':!lireHash()&&!sessionStorage.getItem('atelier.accueil');sessionStorage.setItem('atelier.accueil','vu');}catch(_){}
 if(EC&&EC.e==='accueil'){ACC.page=PAGES_ACC[EC.p]?EC.p:'accueil';ACC.filtre=String(EC.f||'tout');ACC.q=String(EC.q||'');ACC.tri=TRIS.some(t=>t[0]===EC.tri)?EC.tri:'nom';}
+// le Direct (12-direct.js) : l'adresse #direct, la 2D (« Direct » de Planche) ou un rechargement sur cet onglet ; pas d'accueil avant
+const directDepart=location.hash==='#direct'||ouvrirDepart==='direct'||!!(EC&&EC.e==='direct');
+if(directDepart)accueilAuDepart=false;
 if(ouvrirDepart.startsWith('accueil:')){accueilAuDepart=true;ACC.page=ANCIENS_ACC[ouvrirDepart.slice(8)]||ouvrirDepart.slice(8)||'accueil';ACC.filtre='tout';}
 const demarrer=()=>{
   try{afficher(premier,h0?Object.assign({},h0.opts):{recentrer:true,nohash:true});}catch(e){erreurs.push(String(e.message));}
@@ -64,6 +67,7 @@ const demarrer=()=>{
   if(EC&&EC.e==='scene'&&scenesIci().some(s=>s.id===EC.id))entrerScene(EC.id);
   else if(EC&&EC.e==='comparer')entrerComparer();
   else if(EC&&EC.e==='retouche')entrerRetouche();
+  if(directDepart)ouvrirDirect();
   ECRAN.pret=true;noterEcran();
 };
 // avec l'accueil, il s'affiche d'abord ; le modèle se prépare juste derrière (un gros modèle prend une ou deux secondes)

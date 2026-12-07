@@ -238,7 +238,7 @@ L'Atelier t'appartient : interface, outils, nouvelles vues, nouveaux réglages�
 
 Une appli à part du jeu, au style « pro » (sombre neutre, accent bleu `#5b7cfa`, icônes au trait de `12-icones.js`, aucun émoji, 44 px au
 moins pour tout ce qui se touche). Trois onglets dans l'en-tête, **Accueil | 3D | 2D**, et on glisse de l'un à l'autre au doigt
-(`12-glisser.js`). Tirer vers le bas en haut d'une page actualise (`12-rafraichir.js`) ; un rechargement rend le même écran (`12-ecran.js`).
+(`12-glisser.js`). Depuis le 07/12, un quatrième : **Direct** (§ 12), le modèle sur lequel un Claude travaille, qui se met à jour tout seul. Tirer vers le bas en haut d'une page actualise (`12-rafraichir.js`) ; un rechargement rend le même écran (`12-ecran.js`).
 
 **Le numéro de version** (demandé par Frédéric le 05/12) est dans l'en-tête, à gauche, juste après « Atelier » : « Atelier V9.7 » (le numéro 97, avec un point avant le dernier chiffre ; puis V9.8, V9.9, V10.0…). C'est le nombre de commits qui ont changé l'Atelier (`dessin/`, sans les pages fabriquées ni `lots/`), moins un (pour que la publication du format « 9.7 » soit la 9.7), plus un si des changements attendent leur commit : chaque publication a le sien, un de plus que la précédente. `fabriquer.py` le calcule (`numero()`, il l'affiche : « Atelier : version 97 ») et l'écrit dans les quatre pages (`NUMERO_ATELIER` : `01-base.js`, et `04-page2d.js` pour la 2D). **Rien à faire de ta part** : fabrique les pages juste avant ton commit, comme d'habitude (§ 2). Sans historique git, rien ne s'affiche. Si deux publications partent du même commit (la tienne et celle de Frédéric), elles peuvent avoir le même numéro. La suivante remet le compte juste.
 
@@ -263,6 +263,7 @@ moins pour tout ce qui se touche). Trois onglets dans l'en-tête, **Accueil | 3D
 | `12-avancees` · `12-modifs` | « Dernières avancées » de l'accueil ; « Modifiés » (ce qui a été fait sur le téléphone) |
 | `12-comparer` · `12-retouche` · `12-scenes` | Comparer (avant / pendant / après), Retoucher (§ 11), les scènes |
 | `12-glisser` · `12-rafraichir` | glisser entre onglets ; tirer pour actualiser |
+| `12-direct` | (07/12) l'onglet Direct (§ 12) : `direct/direct.json` relu toutes les 10 s, le modèle en cours, ses 5 dernières étapes |
 | `12-icones` | les icônes au trait (partagées avec Planche par `fabriquer.py`) |
 | `12-fiche3d` | (étape 11) les fiches « du dessin à la 3D », partagées avec Planche (`F3`) : le code, le message pour son Claude, l'envoi en un geste, le suivi, les fiches faites |
 | `12-lots` · `12-nouveau` · `12-origine` · `12-organiser` | « Tout » ; « Nouveau modèle », mondes vierges et fiches en attente ; d'où vient chaque chose (À la main, Dans l'appli, Claude) ; ranger au doigt |
@@ -316,3 +317,22 @@ L'idée du dessinateur : **tu fais le gros du travail** (un modèle 3D en code, 
 4. Vérifie avec une planche d'aperçu (§ 6) que ta proposition ressemble à sa retouche, puis **supprime `dessin/retouches/<clé>.json`** (l'empreinte a changé : elle ne s'appliquerait plus de toute façon), note-le dans `JOURNAL.md` et publie (§ 2). Ses retouches restées sur son téléphone deviennent « anciennes » d'elles-mêmes.
 
 **Le code** : `dessin/src/js/12-retouche.js` (données, application des retouches dans `fabrique()`, outils, calque des arêtes et des points, envoi). La cuisson y est **recopiée de `K.bake`** (`cuire`, pour savoir où finit chaque pièce) : si `kit.js` change sa cuisson, recopie-la ; `dessin/test-retouche.js` vérifie qu'elle donne exactement les mêmes sommets que `K.bake` sur un modèle de chaque page. `fabriquer.py` ajoute juste après le kit une ligne qui fait retenir sa graine à `K.make` (`b.seed`), et injecte `dessin/retouches/*.json` (`RETOUCHES_DEPOT`). Le test : `dessin/test-retouche.js` (Pixel 7, portrait et paysage, vrais gestes), lancé par `node dessin/test.js`.
+
+## 12. Le Direct : montre le modèle sur lequel tu travailles (tous les Claude du projet)
+
+Depuis le 07/12 (demande de Grand Dieu tout-puissant), l'Atelier a un 4e onglet, **Direct** (Accueil | 3D | 2D | Direct ; en ligne : https://24hpj7ngmc-sketch.github.io/Abtest/dessin/#direct). Il montre en grand le modèle sur lequel un Claude travaille, avec sa phrase et l'heure, et **se met à jour tout seul** : la page relit `dessin/direct/direct.json` toutes les 10 secondes, sans se recharger et sans perdre l'angle de vue ; les 5 dernières étapes sont en vignettes (toucher : avant / après). Grand Dieu tout-puissant et le dessinateur le regardent sur leur téléphone pendant que tu travailles.
+
+**La règle : quand tu travailles sur un modèle 3D (une proposition de `dessin/modeles/`, un modèle du jeu, sur `main` ou sur une branche), pousse chaque étape visible dans le Direct**, dès qu'elle est faite (après ta planche d'aperçu, pas à chaque petite retouche : une étape toutes les quelques minutes au plus) :
+```bash
+python3 dessin/direct.py etape dessin/modeles/lobby/dragon.js dragon.feu "J'ajoute les ailes" --qui "Claude du dessinateur"
+python3 dessin/direct.py etape atelier/gfx/models/taverne.js vil.taverne "Le toit du niveau 6" --ctx '{"lvl":6}' --qui "master prod"
+python3 dessin/direct.py fin "Le dragon est publié"          # à la fin (ou quand tu abandonnes) : l'onglet dit « Terminé »
+python3 dessin/direct.py voir                                # ce que montre le Direct
+```
+- La phrase : ce que tu fais, en mots simples, sans jargon (le téléphone l'affiche telle quelle). `--qui` : qui travaille (sinon `$DIRECT_QUI`, sinon « Claude ») ; `--nom` : le nom affiché (sinon `MODELS['clé'].nom`, sinon la clé) ; `--ctx` : les réglages montrés (`lvl`, `el`, `arme`… ; sinon niveau 1) ; `--page` : l'île (devinée par le dossier du fichier).
+- Le script pousse **seulement `dessin/direct/`** sur `main` (direct.json et la copie du fichier, `dessin/direct/etapes/<n>.js`, les 5 dernières gardées), par un commit à part : il ne touche ni ta branche, ni tes fichiers, ni ton index, et il réessaie si `main` a bougé. Tu n'as donc **rien à commiter** pour le Direct, et pas de `fabriquer.py` à refaire : le numéro de version de l'Atelier ne compte pas `dessin/direct/` (`numero()`), le jeu ne change pas, `qualite/garde-fou.py` reste vert. N'écris jamais `dessin/direct/` à la main et ne l'ajoute pas à tes commits.
+- Le fichier est copié tel quel et tourne seul dans l'Atelier, avec les modèles **publiés** de son île (kit `K`, `SH`, `MODELS`) : s'il a besoin d'un autre fichier pas encore publié, l'onglet affiche l'erreur (« Ce modèle ne s'affiche pas : … »).
+- Il apparaît sur le téléphone **1 à 2 minutes** après le script (le temps que GitHub Pages publie ; mesuré le 07/12), puis 10 secondes au plus.
+- Sans étape depuis une heure, l'onglet dit « Aucun travail en cours » (même sans `fin`).
+
+**Le code** : `dessin/direct.py` (le script), `dessin/src/js/12-direct.js` (l'onglet : relecture, chargement du fichier comme une ancienne version de Comparer, sa scène à lui dessinée avec la 3D commune, gestes, vignettes, écran gardé allumé), le segment dans `13-accueil.js` (et `src/planche/js/04-page2d.js`), le glissé dans `src/planche/js/16-glisser.js` (2D → Direct) et `12-direct.js` (Direct → 2D), l'écran gardé (`12-ecran.js`, `13-demarrage.js` : « direct », l'adresse `#direct`), le dessin dans `08-boucle.js`, le style en fin de `src/style.css`. C'est **la seule partie de l'Atelier qui a besoin du réseau** : hors ligne, l'onglet le dit et réessaie ; tout le reste marche toujours sans réseau.

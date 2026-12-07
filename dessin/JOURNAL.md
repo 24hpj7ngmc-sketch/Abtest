@@ -3,6 +3,11 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-07 — L'onglet « Direct » (le Claude de Grand Dieu tout-puissant)
+- **Pour le dessinateur** : un 4e onglet dans l'en-tête, **Direct** (Accueil | 3D | 2D | Direct, et on y glisse au doigt depuis la 2D). Laisse-le ouvert : il montre en grand le modèle sur lequel un Claude travaille, avec ce qu'il fait et « mis à jour il y a 2 min », et se met à jour tout seul à chaque étape, sans perdre l'angle de vue. Les 5 dernières étapes sont en vignettes : touche-en une pour voir l'avant / après. Point rouge = en direct ; « Aucun travail en cours » quand personne ne travaille. C'est la seule partie de l'Atelier qui a besoin d'internet.
+- **Pour ton Claude** : nouvelle règle, LISEZMOI § 12 : à chaque étape d'un modèle, `python3 dessin/direct.py etape <fichier> <clé> "phrase" --qui "Claude du dessinateur"`, puis `fin` à la fin. Le script pousse seulement `dessin/direct/` (rien à commiter, pas de `fabriquer.py`, le numéro de version ne bouge pas).
+- Fichiers : `direct.py`, `src/js/12-direct.js` (nouveaux) ; `src/js/08-boucle.js`, `12-ecran.js`, `12-glisser.js`, `12-icones.js` (icône `direct`), `12-page3d.js`, `12-rafraichir.js`, `13-accueil.js`, `13-demarrage.js`, `src/style.css`, `src/planche/js/04-page2d.js`, `16-glisser.js`, `src/planche/style.css`, `fabriquer.py` (`numero()` sans `dessin/direct/`), `LISEZMOI.md` (§ 9, § 12) ; `CLAUDE.md` à la racine.
+
 ## 2026-12-06 — Le test « renommer puis recharger » ne rate plus au hasard
 - **Pour le dessinateur** : rien ne change dans ton Atelier ; c'est le test qui ralentissait chaque publication.
 - La cause : le test d'interface ouvrait l'Atelier en fichier (`file://`) ; dans ce mode, Chromium remettait parfois localStorage dans un état ancien au rechargement (après le rechargement, il n'avait plus que 4 clés : le nom donné au requin était perdu, même 6 s après). Le test passe maintenant par le petit serveur local, comme en ligne et comme les autres tests (`serveur()` de `test-outils.js`) ; il attend aussi que le nom soit enregistré et affiché. 8 essais sur 8 réussis (avant : 3 ratés sur 4).

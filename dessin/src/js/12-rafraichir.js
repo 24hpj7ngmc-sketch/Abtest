@@ -37,7 +37,7 @@ const TIRER = { seuil: 70, mort: 6 };
   };
   // la page qui défile sous ce doigt, ou null (pas de tirage ici)
   function defileur(t) {
-    if (!t || !t.closest || t.closest('#scene,.apoignee')) return null;
+    if (!t || !t.closest || t.closest('#scene,.apoignee') || document.body.classList.contains('direct')) return null;
     if (!t.closest('#lhaut,#lcherche,#lcorps,#ahaut,.apanneau,#p3defile')) return null;
     if (t.closest('#liste')) return $('#lcorps');
     if (t.closest('#accueil')) return [...document.querySelectorAll('#accueil .apanneau')].find(x => !x.hidden) || null;

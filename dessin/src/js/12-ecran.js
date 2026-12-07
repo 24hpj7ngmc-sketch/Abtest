@@ -15,7 +15,8 @@ function ecranCourant() {
   if (accOuvert()) {
     const p = $(PAGES_ACC[ACC.page]);
     Object.assign(o, { e: 'accueil', p: ACC.page, f: ACC.filtre, q: ACC.q, tri: ACC.tri, y: p ? Math.round(p.scrollTop) : 0 });
-  } else if (SC.on) Object.assign(o, { e: 'scene', id: SCST.cur });
+  } else if (DI.on) o.e = 'direct';
+  else if (SC.on) Object.assign(o, { e: 'scene', id: SCST.cur });
   else if (CP.on) o.e = 'comparer';
   else if (R.on) o.e = 'retouche';
   else o.e = '3d';

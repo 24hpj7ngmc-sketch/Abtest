@@ -53,7 +53,7 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
     if (e.pointerType !== 'touch' || !e.isPrimary || GESTE.qui) return false;
     if (e.clientX < GL.bord) return false;
     const b = document.body.classList;
-    if (['editeur', 'retouche', 'scenes', 'comparer', 'plein'].some(c => b.contains(c))) return false;
+    if (['editeur', 'retouche', 'scenes', 'comparer', 'plein', 'direct'].some(c => b.contains(c))) return false;
     if (!$('#liste').hidden || ['#plus', '#mmenu', '#phmenu', '#edsheet'].some(s => !$(s).hidden)) return false;
     if (ACC.org) return false;
     const t = e.target;

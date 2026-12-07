@@ -464,7 +464,8 @@ def numero():
     # commits qui ont changé l'Atelier (dessin/, sans les pages fabriquées ni les lots), plus un si des changements attendent encore leur
     # commit (une page est fabriquée juste avant son commit). Refaite juste après le commit (le « --amend » du LISEZMOI § 2), elle garde le
     # même numéro. Chaque publication de l'Atelier a donc le sien, un de plus que la précédente. 0 (rien d'affiché) sans historique git.
-    spec = ['--', 'dessin'] + [':(exclude)dessin/' + f for f in ('index.html', 'toit.html', 'ile.html', 'planche.html', 'lots')]
+    # (ni dessin/direct/ : les étapes du Direct, poussées par dessin/direct.py à chaque étape d'un modèle, ne sont pas des publications)
+    spec = ['--', 'dessin'] + [':(exclude)dessin/' + f for f in ('index.html', 'toit.html', 'ile.html', 'planche.html', 'lots', 'direct')]
     try:
         # moins un : la publication du 05/12 qui a mis le format « 9.7 » est la 9.7 (demandé par Frédéric)
         n = int(git('rev-list', '--count', 'HEAD', *spec).strip()) - 1

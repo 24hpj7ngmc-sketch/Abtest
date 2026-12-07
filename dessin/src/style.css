@@ -1052,3 +1052,65 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #mmcorps #f3envoyer.mmgros .ico{color:#fff}
 #mmcorps #f3fiche{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0 0 4px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s2);color:var(--a-tx);font-size:15px;font-weight:550}
 #mmcorps #f3envoyer.mmgros .mmtx{flex:none}
+/* ---------------------------------------------------------------- le Direct (07/12, 12-direct.js) : sous l'en-tête, l'état (EN DIRECT,
+   point rouge qui bat ; Terminé ; Hors ligne), le nom du modèle, la phrase du Claude et l'heure ; la vue en grand ; les cinq dernières
+   étapes en vignettes (toucher : la montrer). En paysage : la vue à gauche, le reste dans une colonne à droite. */
+#direct{position:fixed;left:0;right:0;bottom:0;top:100px;z-index:20;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-tx);
+  font:15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;touch-action:pan-y;padding-bottom:env(safe-area-inset-bottom)}
+#direct[hidden],#direct [hidden]{display:none!important}
+#direct .ditete{flex:none;display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left))}
+#direct .dil1{display:flex;align-items:center;gap:10px;min-width:0}
+#direct .dietat{flex:none;display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 10px;border-radius:999px;background:var(--a-s2);color:var(--a-tx2);font-size:11.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+#direct .dipoint{width:8px;height:8px;border-radius:50%;background:var(--a-tx3)}
+#direct[data-etat=encours] .dietat{background:rgba(239,68,68,.14);color:#fecaca}
+#direct[data-etat=encours] .dipoint{background:#ef4444;animation:dipouls 1.6s ease-out infinite}
+#direct[data-etat=fini] .dipoint{background:var(--a-ac)}
+#direct[data-etat=horsligne] .dipoint,#direct[data-etat=attente] .dipoint{background:transparent;box-shadow:inset 0 0 0 1.5px var(--a-tx3)}
+@keyframes dipouls{0%{box-shadow:0 0 0 0 rgba(239,68,68,.65)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+#direct .dinom{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;font-weight:650;letter-spacing:-.01em}
+#direct .diphrase{margin:0;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#direct .diphrase:empty{display:none}
+#direct .diquand{margin:0;color:var(--a-tx3);font-size:12.5px;font-variant-numeric:tabular-nums}
+#direct .divue{position:relative;flex:1 1 auto;min-height:0;margin:0 calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));border:1px solid var(--a-bd);border-radius:14px;overflow:hidden;background:#2c3139}
+#dicv{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+#direct .divide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;background:var(--a-s1);color:var(--a-tx2);font-size:13.5px;text-align:center}
+#direct .divide .ico{width:34px;height:34px;margin-bottom:6px;color:var(--a-ac)}
+#direct .divide b{color:var(--a-tx);font-size:17px;font-weight:650}
+#direct .divide span{max-width:330px}
+#direct .dimsg{position:absolute;left:10px;right:10px;top:10px;padding:10px 12px;border-radius:10px;background:rgba(14,16,20,.88);color:#fca5a5;font-size:13px}
+#direct .diancien{position:absolute;left:10px;right:10px;top:10px;display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;border-radius:12px;background:rgba(14,16,20,.86);font-size:13.5px}
+#direct .diancien .ditx{flex:1 1 auto;min-width:0;color:var(--a-tx2)}
+#direct .diancien button{flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;color:var(--a-ac);font-weight:600}
+#direct .dioutils{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+#direct .dioutils button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:rgba(14,16,20,.72);color:var(--a-tx2)}
+#direct .dioutils button.on{color:var(--a-ac)}
+#direct.sansmodele .dioutils{display:none}
+#direct .dineuf{position:absolute;left:50%;top:12px;padding:7px 13px;border-radius:999px;background:var(--a-ac);color:#fff;font-size:13px;font-weight:600;opacity:0;transform:translate(-50%,8px);pointer-events:none}
+#direct .dineuf.vu{animation:dineuf 2.6s ease-out}
+@keyframes dineuf{0%{opacity:0;transform:translate(-50%,8px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+#direct .dihisto{flex:none;min-height:0;padding:10px 0 12px}
+#direct .dihtitre{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 calc(16px + env(safe-area-inset-right)) 7px calc(16px + env(safe-area-inset-left));color:var(--a-tx3);font-size:11.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+#direct .diverif{font-weight:500;letter-spacing:0;text-transform:none}
+#direct .dietapes{display:flex;gap:8px;overflow-x:auto;padding:0 calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));scrollbar-width:none;touch-action:pan-x}
+#direct .dietapes::-webkit-scrollbar{display:none}
+#direct .dietape{flex:none;display:flex;flex-direction:column;gap:4px;width:118px;padding:6px;border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s1)}
+#direct .dietape.vu{border-color:var(--a-ac);box-shadow:inset 0 0 0 1px var(--a-ac)}
+#direct .divig{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--a-s2);color:var(--a-tx3)}
+#direct .divig img{display:block;width:100%;height:100%;object-fit:cover}
+#direct .dit{display:flex;flex-direction:column;gap:0;font-size:12px;line-height:1.3}
+#direct .dit b{font-weight:650}
+#direct .diq{color:var(--a-tx3);white-space:nowrap}
+#direct .dip{min-height:2.6em;color:var(--a-tx2);font-size:11.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#direct .disans{margin:0;color:var(--a-tx3);font-size:13px}
+@media (orientation:landscape){
+  #direct{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr)}
+  #direct .divue{grid-column:1;grid-row:1/3;margin:6px 0 10px calc(10px + env(safe-area-inset-left))}
+  #direct .ditete{grid-column:2;grid-row:1;padding:6px calc(14px + env(safe-area-inset-right)) 8px 14px}
+  #direct .dihisto{grid-column:2;grid-row:2;overflow-y:auto;padding-top:2px}
+  #direct .dihtitre{padding:0 calc(14px + env(safe-area-inset-right)) 6px 14px}
+  #direct .dietapes{flex-direction:column;overflow:visible;padding:0 calc(14px + env(safe-area-inset-right)) 0 14px;touch-action:pan-y}
+  #direct .dietape{display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:10px;row-gap:2px;width:auto}
+  #direct .divig{grid-row:1/3;width:72px}
+  #direct .dit{flex-direction:row;justify-content:space-between;align-items:baseline;gap:6px}
+  #direct .dip{min-height:0}
+}
