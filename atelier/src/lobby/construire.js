@@ -46,7 +46,7 @@ function consMenu() {
   if (CONS.B) L.push({ id: 'c:lacher', nom: 'Lâcher ' + CAT[CONS.B.t].n });
   else if (LB.item && LB.item !== 'place') {
     L.push({ id: 'c:<', nom: '‹' });
-    L.push({ id: 'c:item', nom: CAT[LB.item].n + ' · gratuit', actif: true });
+    L.push({ id: 'c:item', nom: CAT[LB.item].n, actif: true });
     L.push({ id: 'c:>', nom: '›' });
     L.push({ id: 'c:fermer', nom: 'Fermer' });
   } else {
