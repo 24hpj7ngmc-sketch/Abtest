@@ -1,29 +1,15 @@
 {
  "v": 1,
  "etat": "encours",
- "n": 14,
+ "n": 15,
  "cle": "studio.tour-de-guet",
  "page": "index.html",
  "nom": "Tour de guet",
  "qui": "Claude du Studio",
- "phrase": "Les créneaux (symétrie X) et les poteaux du niveau 2",
- "heure": "2026-12-07T08:24:04Z",
+ "phrase": "Le toit à la couleur de l'élément, la pomme d'or (niveau 3) et la couronne (niveau 4)",
+ "heure": "2026-12-07T08:24:08Z",
  "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
  "etapes": [
-  {
-   "n": 10,
-   "fichier": "etapes/10.js",
-   "heure": "2026-12-07T08:16:13Z",
-   "phrase": "Les créneaux (symétrie X) et les poteaux du niveau 2",
-   "cle": "studio.tour-de-guet",
-   "page": "index.html",
-   "nom": "Tour de guet",
-   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
-   "ctx": {
-    "lvl": 6,
-    "el": "eau"
-   }
-  },
   {
    "n": 11,
    "fichier": "etapes/11.js",
@@ -71,6 +57,20 @@
    "fichier": "etapes/14.js",
    "heure": "2026-12-07T08:24:04Z",
    "phrase": "Les créneaux (symétrie X) et les poteaux du niveau 2",
+   "cle": "studio.tour-de-guet",
+   "page": "index.html",
+   "nom": "Tour de guet",
+   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
+   "ctx": {
+    "lvl": 6,
+    "el": "eau"
+   }
+  },
+  {
+   "n": 15,
+   "fichier": "etapes/15.js",
+   "heure": "2026-12-07T08:24:08Z",
+   "phrase": "Le toit à la couleur de l'élément, la pomme d'or (niveau 3) et la couronne (niveau 4)",
    "cle": "studio.tour-de-guet",
    "page": "index.html",
    "nom": "Tour de guet",
