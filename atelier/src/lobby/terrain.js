@@ -67,7 +67,7 @@ function terrTexte(grand) {
     for (let i = d; i < d + O; i++) t += String.fromCharCode(77 + Math.round(TH[i + j * VW] * 4));
   return t;
 }
-// ---- (grande île) ILG : l'île affichée est une grande île (rayon × 1,5). Chez soi : l'île d'essai « au maximum » ; en visite : le paquet de l'île le dit (g: 1)
+// ---- (grande île) ILG : l'île affichée est une grande île (rayon × 1,5). Chez soi : l'île d'essai « au maximum » ; en visite : le paquet de l'île le dit (gr: 1)
 let ILG = false;
 const ileGrandeMien = () => {
     const E = window.ESSAI && window.ESSAI.essai();

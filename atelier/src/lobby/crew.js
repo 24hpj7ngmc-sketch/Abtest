@@ -208,7 +208,7 @@ function crewMaisonNom(B) {
 // ---------- l'île, en peu d'octets (comme islPack, mais le relief vient de TH : la sauvegarde du joueur n'est pas celle de l'île de crew) ----------
 function crewPackNow() {
   const t = terrTexte();
-  return Object.assign(ILG ? { g: 1 } : {}, {
+  return Object.assign(ILG ? { gr: 1 } : {}, {
     e: Math.max(1, Math.min(6, save.evo || 1)),
     v: save.vil
       .filter(B => !B.o)

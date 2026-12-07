@@ -50897,7 +50897,7 @@ return h;
 };
 function islPack() {
 const t = typeof save.terr === 'string' && terrMigre(save.terr) && !/^M+$/.test(save.terr) ? rle(save.terr) : '';
-return Object.assign(ileGrandeMien() ? { g: 1 } : {}, {
+return Object.assign(ileGrandeMien() ? { gr: 1 } : {}, {
 e: Math.max(1, Math.min(6, save.evo || 1)),
 v: save.vil
 .filter(B => !B.o)
@@ -51004,7 +51004,7 @@ place,
 inv,
 terr: typeof isl.t === 'string' && isl.t ? unrle(isl.t) : '',
 evo: Math.max(1, Math.min(6, Math.round(+isl.e) || 1)),
-grand: isl.g ? 1 : 0
+grand: isl.gr ? 1 : 0
 };
 }
 function islVisit(peer, isl, who) {
@@ -52312,7 +52312,7 @@ return B.o ? B.on || 'un membre' : crewIci() ? crewChefNom() : '';
 }
 function crewPackNow() {
 const t = terrTexte();
-return Object.assign(ILG ? { g: 1 } : {}, {
+return Object.assign(ILG ? { gr: 1 } : {}, {
 e: Math.max(1, Math.min(6, save.evo || 1)),
 v: save.vil
 .filter(B => !B.o)

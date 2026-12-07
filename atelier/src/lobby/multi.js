@@ -72,7 +72,7 @@ const rle = s => {
 // l'île en peu d'octets : évolution, village (type, place, sens, niveau, élément), relief sculpté (rien s'il est intact)
 function islPack() {
   const t = typeof save.terr === 'string' && terrMigre(save.terr) && !/^M+$/.test(save.terr) ? rle(save.terr) : '';
-  return Object.assign(ileGrandeMien() ? { g: 1 } : {}, {
+  return Object.assign(ileGrandeMien() ? { gr: 1 } : {}, {
     e: Math.max(1, Math.min(6, save.evo || 1)),
     v: save.vil
       .filter(B => !B.o)
@@ -187,7 +187,7 @@ function islParse(isl, prix) {
     inv,
     terr: typeof isl.t === 'string' && isl.t ? unrle(isl.t) : '',
     evo: Math.max(1, Math.min(6, Math.round(+isl.e) || 1)),
-    grand: isl.g ? 1 : 0
+    grand: isl.gr ? 1 : 0
   };
 }
 function islVisit(peer, isl, who) {
