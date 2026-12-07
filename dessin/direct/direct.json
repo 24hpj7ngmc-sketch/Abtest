@@ -1,25 +1,15 @@
 {
  "v": 1,
- "etat": "fini",
- "n": 11,
+ "etat": "encours",
+ "n": 12,
  "cle": "studio.tour-de-guet",
  "page": "index.html",
  "nom": "Tour de guet",
  "qui": "Claude du Studio",
- "phrase": "La Tour de guet est publiée : la première création faite avec l'éditeur du Studio",
- "heure": "2026-12-07T08:23:01Z",
+ "phrase": "Tour de guet (refaite proprement) : le socle de pierre et le fût de marbre",
+ "heure": "2026-12-07T08:23:57Z",
  "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
  "etapes": [
-  {
-   "n": 7,
-   "fichier": "etapes/7.js",
-   "heure": "2026-12-07T08:02:05Z",
-   "phrase": "Le cristal violet qui flotte et brille au-dessus du dôme",
-   "cle": "essai.fontaine",
-   "page": "index.html",
-   "nom": "Fontaine céleste d’essai",
-   "source": "../direct-essai/fontaine4.js"
-  },
   {
    "n": 8,
    "fichier": "etapes/8.js",
@@ -67,6 +57,20 @@
    "fichier": "etapes/11.js",
    "heure": "2026-12-07T08:16:17Z",
    "phrase": "Le toit à la couleur de l'élément, la pomme d'or (niveau 3) et la couronne (niveau 4)",
+   "cle": "studio.tour-de-guet",
+   "page": "index.html",
+   "nom": "Tour de guet",
+   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
+   "ctx": {
+    "lvl": 6,
+    "el": "eau"
+   }
+  },
+  {
+   "n": 12,
+   "fichier": "etapes/12.js",
+   "heure": "2026-12-07T08:23:57Z",
+   "phrase": "Tour de guet (refaite proprement) : le socle de pierre et le fût de marbre",
    "cle": "studio.tour-de-guet",
    "page": "index.html",
    "nom": "Tour de guet",
