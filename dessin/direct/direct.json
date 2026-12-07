@@ -6,8 +6,8 @@
  "page": "toit.html",
  "nom": "Camion en feu",
  "qui": "Claude du dessinateur",
- "phrase": "Le camion en feu est publié dans l'Atelier (île Dernier Toit, catégorie Véhicules)",
- "heure": "2026-12-07T09:47:40Z",
+ "phrase": "Les créations d'exemple du Studio sont publiées : une par colonne",
+ "heure": "2026-12-07T09:54:50Z",
  "source": "dessin/modeles/toit/camion-feu.js",
  "etapes": [
   {
