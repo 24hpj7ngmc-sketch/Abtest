@@ -15,6 +15,8 @@
 // - l'étape Concept : trois feuilles guides, « Face » ouvre Planche sur un dessin lié à la création, le retour montre sa vignette ;
 // - l'étape Animation : choisir un groupe, « Animer », le type, l'axe, la durée, le sens, le pivot, lecture / pause, la frise, le fichier
 //   écrit (une recette à pièces que le kit anime), « Enlever ce mouvement » ;
+// - l'étape Au jeu : les six vérifications, les collisions (une pièce qu'on traverse), la version de loin, le fichier écrit (col, rad,
+//   ctx.loin), « Sur l'île », « Envoyer au jeu » ;
 // - Direct, 3D et Accueil quittent le Studio ; depuis Planche (2D), le segment Studio y ramène ;
 // - 44 px pour tout ce qui se touche, rien qui dépasse de l'écran, aucune erreur.
 // Appelé par dessin/test.js (SEUL=studio), qui compte les OK et les ratés. CAPTURES=<dossier> : des captures de chaque écran.
@@ -602,6 +604,60 @@ module.exports = async function testStudio(chromium, args, note) {
     const an4 = await ev(() => { const S = window.VIS.studio.SM; return { mode: document.querySelector('#smracine').dataset.mode, rail: getComputedStyle(document.querySelector('.smrail')).display, frise: getComputedStyle(document.querySelector('#safrise')).display, g: S.groupe3d.visible, a: !!S.anim3d }; });
     verifie('retour à l’étape Modèle : l’éditeur, ses outils, sans la frise', an4.mode === 'modele' && an4.rail !== 'none' && an4.frise === 'none' && an4.g && !an4.a, JSON.stringify(an4));
     await ev(() => { const S = window.VIS.studio, d = S.lire(); d.cartes = d.cartes.filter(c => c.id !== 'SANIM1'); S.etape('SEXCON', 1); });
+    // ---- l'étape 7 du chantier : Au jeu (les vérifications, les collisions, la version de loin, l'envoi)
+    await ev(() => {
+      const S = window.VIS.studio, d = S.lire();
+      const pc = (id, nom, pos, sz) => ({ id, nom, f: 'cube', p: pos, r: [0, 0, 0], s: sz, c: '#8b93a1', mat: 'pierre', niv: 1 });
+      d.cartes.push({ id: 'SJEU01', nom: 'Essai porche', etape: 5, qui: 'toi', sert: '', taille: 3, element: '', budget: 0, jeu: 'lobby', refs: [], notes: {}, demandes: [], cree: 1, modif: 1,
+        modele: { v: 1, pieces: [pc('p1', 'Dalle', [0, 0.1, 0], [3, 0.2, 2]), pc('p2', 'Mur', [0, 1.2, 0], [3, 2, 0.4]), pc('p3', 'Porte', [0, 1.2, 0.6], [0.8, 2, 0.2]), pc('p4', 'Clou', [0, 2.3, 0], [0.1, 0.1, 0.1])], groupes: [] } });
+      S.etape('SJEU01', 5);
+    });
+    await p.waitForTimeout(500);
+    const je0 = await ev(() => {
+      const S = window.VIS.studio, c = S.carte('SJEU01');
+      return { mode: document.querySelector('#smracine').dataset.mode, pret: document.querySelector('#sjpret').textContent, verifs: [...document.querySelectorAll('#sjverifs .sjverif')].map(x => x.dataset.k + x.dataset.ok).join(), col: S.collisions(c.modele).length, frise: getComputedStyle(document.querySelector('#safrise') || document.body).display };
+    });
+    verifie('Au jeu : six vérifications, toutes bonnes (« Prêt pour le jeu 6 / 6 »), les collisions calculées (le mur et la porte, pas la dalle)',
+      je0.mode === 'jeu' && /Prêt pour le jeu\s*6 \/ 6/.test(je0.pret) && je0.verifs === 'triangles1,taille1,sol1,collisions1,niveaux1,loin1' && je0.col === 11, JSON.stringify(je0));
+    m = await mesures('#stetape');
+    verifie('au jeu : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
+    await capture('jeu');
+    // la porte : on passe à travers
+    await ev(() => { const S = window.VIS.studio; S.SM.sel = ['p3']; S.majModele(); });
+    await p.waitForTimeout(200);
+    await tape('#sjtraverse', 300);
+    const je1 = await ev(() => { const S = window.VIS.studio, c = S.carte('SJEU01'); return { traverse: (c.modele.traverse || []).join(), col: S.collisions(c.modele).length, texte: document.querySelector('#sjtraverse').textContent, v: document.querySelector('#sjverifs [data-k=collisions] span').textContent }; });
+    verifie('« Porte » : on passe à travers (ses cercles sont enlevés)', je1.traverse === 'p3' && je1.col === 8 && /on passe à travers/.test(je1.texte) && /8 cercles · 1 traversée · emprise 1,9 m/.test(je1.v), JSON.stringify(je1));
+    // la version de loin : sans le clou
+    await tape('#sjloin', 400);
+    const je2 = await ev(() => { const S = window.VIS.studio, c = S.carte('SJEU01'); return { loin: S.SM.loin, tris: S.SM.anim3d.userData.prep.tris, tout: S.triangles(c, 6) }; });
+    verifie('« Vu de loin » : le modèle sans ses petites pièces', je2.loin && je2.tris === je2.tout - 12, JSON.stringify(je2));
+    await tape('#sjloin', 300);
+    // le fichier écrit : col, rad, ctx.loin, et il tourne seul avec le kit
+    const jef = await ev(() => {
+      const S = window.VIS.studio, c = S.carte('SJEU01'), code = S.code(c), M = {};
+      new Function('K', 'MODELS', code)(K, M);
+      const f = M['studio.essai-porche'], r = f({}), l = f({ loin: 1 });
+      return { parts: r.parts.map(x => x.name).join(), col: r.col.length, premier: r.col[0].join(), rad: r.rad, tris: K.prep(r).tris, loin: K.prep(l).tris, attendu: S.triangles(c, 6), ligne: /if \(!ctx\.loin\) b\.add/.test(code) };
+    });
+    verifie('le fichier écrit : une recette avec col (cercles [x, z, rayon]), rad, et « if (!ctx.loin) » devant le clou',
+      jef.parts === 'body' && jef.col === 8 && jef.premier === '-1.3,0,0.2' && jef.rad === 1.9 && jef.tris === jef.attendu && jef.loin === jef.attendu - 12 && jef.ligne, JSON.stringify(jef));
+    // une vérification ratée : le budget dépassé
+    await ev(() => { const S = window.VIS.studio; S.carte('SJEU01').budget = 20; S.majModele(); });
+    await p.waitForTimeout(200);
+    verifie('budget dépassé : « Pas encore prêt 5 / 6 »', /Pas encore prêt\s*5 \/ 6/.test(await p.locator('#sjpret').textContent()) && (await ev(() => document.querySelector('#sjverifs [data-k=triangles]').dataset.ok === '0')));
+    await ev(() => { const S = window.VIS.studio; S.carte('SJEU01').budget = 0; S.majModele(); });
+    // « Sur l'île », puis l'envoi (ici sans partage : le fichier du modèle téléchargé, le message copié)
+    await tape('#sjile', 400);
+    verifie('« Sur l’île » : la création posée sur le bout d’île', await ev(() => window.VIS.studio.SM.ile && window.VIS.studio.SM.ile3d.visible));
+    await capture('jeu-ile');
+    await tape('#sjile', 300);
+    await tape('#sjenvoyer', 300);
+    verifie('« Envoyer au jeu » : la feuille dit qui décide', /Grand Dieu tout-puissant le décide/.test(await p.locator('#stfeuille').textContent()));
+    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), tape('#sjenvoi', 600)]);
+    const je3 = await ev(() => { const S = window.VIS.studio, c = S.carte('SJEU01'), t = S.messageJeu(c); return { envoye: !!c.envoye, dit: !!document.querySelector('#sjenvoye'), msg: t.includes('SJEU01') && t.includes('« Essai porche »') && t.includes('étape 6 sur 6 : Au jeu') && t.includes('studio-essai-porche.js') && t.includes('– Collisions : 8 cercles') && t.includes('Grand Dieu tout-puissant') && t.includes('dessin/modeles/lobby/') }; });
+    verifie('envoyé : le fichier du modèle, le message (vérifications, collisions, qui décide), la carte le dit', !!dl && dl.suggestedFilename() === 'studio-essai-porche.js' && je3.envoye && je3.dit && je3.msg, JSON.stringify([dl && dl.suggestedFilename(), je3]));
+    await ev(() => { const S = window.VIS.studio, d = S.lire(); d.cartes = d.cartes.filter(c => c.id !== 'SJEU01'); S.etape('SEXCON', 1); });
     // ---- l'étape 5 du chantier : le Concept (trois feuilles guides, dessinées dans Planche, liées à la création)
     await ev(() => window.VIS.studio.etape('SEXCON', 1));
     await p.waitForTimeout(500);

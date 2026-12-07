@@ -200,6 +200,10 @@ function codeModele2Studio(c) {
     sf = m.pieces.some(p => !dans.has(p.id) && p.f !== 'modele' && /^SF\./.test((FORMES_STUDIO[p.f] || FORMES_STUDIO.cube).k)),
     // (12-studio6-animation.js) les parties qui bougent : chacune a son constructeur (a1, a2…), le reste va dans b (« body »)
     V = partiesValidesStudio(m),
+    // (12-studio7-jeu.js) à l'étape Au jeu : les collisions, l'emprise, les petites pièces enlevées de loin
+    auJeu = ecritJeuStudio(c),
+    petites = auJeu ? detailsStudio(m) : new Set(),
+    cercles = auJeu ? collisionsStudio(m) : [],
     cons = p => {
       const x = partieDePieceStudio(V, p);
       return x ? 'a' + (V.indexOf(x) + 1) : 'b';
@@ -225,7 +229,8 @@ function codeModele2Studio(c) {
     let o = 'p: ' + tri(pos);
     if (r.some(x => x)) o += ', r: [' + r.map(x => (x ? nb(x) + ' * D' : '0')).join(', ') + ']';
     o += ', s: ' + tri(s);
-    const si = (p.niv || 1) > 1 ? 'if (L >= ' + p.niv + ') ' : '';
+    const conds = ((p.niv || 1) > 1 ? ['L >= ' + p.niv] : []).concat(petites.has(p.id) ? ['!ctx.loin'] : []),
+      si = conds.length ? 'if (' + conds.join(' && ') + ') ' : '';
     // une pièce de l'Atelier : son modèle recopié (b.use), à sa place
     if (p.f === 'modele') {
       const it = TOUS.find(i => i.k === p.k),
@@ -282,13 +287,18 @@ function codeModele2Studio(c) {
   const garde = { id: c.id, nom: c.nom, etape: c.etape, qui: c.qui, sert: c.sert, taille: c.taille, element: c.element, budget: c.budget, jeu: c.jeu, notes: c.notes, modif: c.modif, modele: m };
   // (des parties qui bougent : une recette à pièces, que le kit anime avec K.pose ; sinon un simple constructeur)
   const obj = o => '{ ' + Object.keys(o).map(k => k + ': ' + (typeof o[k] === 'string' ? q(o[k]) : o[k])).join(', ') + ' }';
-  if (V.length) {
-    L.push("    return { parts: [", "      { name: 'body', b },");
+  if (V.length || auJeu) {
+    L.push("    return { parts: [", "      { name: 'body', b }" + (V.length ? ',' : ''));
     V.forEach((x, i) => L.push('      { name: ' + q(x.nom) + ', b: a' + (i + 1) + ', pivot: ' + tri((x.pt.pivot || [0, 0, 0]).map(n => +n || 0)) + ', anim: [' + animKStudio(x.pt).map(obj).join(', ') + '] }' + (i < V.length - 1 ? ',' : '')));
-    L.push('    ] };');
+    if (auJeu) {
+      L.push('    ],');
+      L.push('    // les collisions : des cercles [x, z, rayon] au sol qui arrêtent le joueur ; rad : le rayon d’emprise');
+      L.push('    col: [' + cercles.map(k => '[' + k.map(nb).join(', ') + ']').join(', ') + '],');
+      L.push('    rad: ' + nb(empriseStudio(m)) + ' };');
+    } else L.push('    ] };');
   }
   L.push(
-    V.length ? '' : '    return b;',
+    V.length || auJeu ? '' : '    return b;',
     '  };',
     '  MODELS[' + q(cle) + '].nom = ' + q(c.nom) + ';',
     '  MODELS[' + q(cle) + "].origine = { de: 'app' };",
@@ -1135,17 +1145,20 @@ function montrerModeleStudio(c, corps, champ) {
     corps.appendChild(r);
   }
   // (l'étape Animation, 12-studio6-animation.js : le modèle, joué par le kit, avec sa frise)
-  const animation = champ === 'animation';
+  // (l'étape Au jeu, 12-studio7-jeu.js : le même modèle joué, avec ses vérifications)
+  const jeu = champ === 'jeu',
+    animation = champ === 'animation' || jeu;
   champ = champ === 'maquette' ? 'maquette' : 'modele';
-  const neuf = !SM.on || SM.id !== c.id || SM.champ !== champ || SM.animation !== animation;
+  const neuf = !SM.on || SM.id !== c.id || SM.champ !== champ || SM.animation !== animation || SM.jeu !== jeu;
   if (!animation) quitterAnimationStudio();
   else if (!SM.animation) Object.assign(SM, { animation: true, at: 0, ajoue: true, aquand: 0, animCle: '' });
+  if (animation && SM.jeu !== jeu) Object.assign(SM, { jeu, loin: false, ajoue: true });
   if (SM.on && neuf) photoModeleStudio();
   SM.on = true;
   SM.id = c.id;
   SM.champ = champ;
   SM.gris = champ === 'maquette';
-  r.dataset.mode = animation ? 'animation' : champ;
+  r.dataset.mode = jeu ? 'jeu' : animation ? 'animation' : champ;
   modeleStudio(c);
   if (neuf) {
     SM.ops.clear();
@@ -1260,7 +1273,7 @@ function majModeleStudio() {
   } else tri.removeAttribute('aria-label');
   remplirCalquesStudio(m);
   majProprietesStudio(false);
-  if (SM.animation) majAnimationStudio(c);
+  if (SM.animation) (SM.jeu ? majJeuStudio : majAnimationStudio)(c);
   else if ($('#smvide').dataset.t) $('#smvide').textContent = $('#smvide').dataset.t;
   SM.dirty = true;
 }

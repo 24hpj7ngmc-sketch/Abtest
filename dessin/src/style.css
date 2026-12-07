@@ -1276,7 +1276,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 @media (min-width:700px) and (max-width:1000px){#studio .stch .ico{display:none}#studio .stch{font-size:10px;padding:0 5px;letter-spacing:-.01em}#studio .stcq{font-size:10.5px;gap:4px}#studio .stch i{background:none;padding:0}#studio .stliste{padding:4px}#studio .stct{padding:6px 6px 7px}#studio .stfbas .stgros{padding:0 8px;font-size:14px;gap:4px}}
 /* ---------------------------------------------------------------- le Studio, étape Modèle : l'éditeur 3D (12-studio2-modele.js)
    portrait : le rail et la vue en haut, puis les onglets Calques | Forme | Matière ; large : rail | calques | vue | Forme, Matière */
-#stetape:is([data-e=modele],[data-e=maquette],[data-e=animation]) .stecorps{padding:0;overflow:hidden;display:flex}
+#stetape:is([data-e=modele],[data-e=maquette],[data-e=animation],[data-e=jeu]) .stecorps{padding:0;overflow:hidden;display:flex}
 #stetape .sm{--x:#ef5b5b;--y:#5fd38a;--z:#5b8cfa;flex:1 1 auto;min-width:0;min-height:0;display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:minmax(0,46%) 46px minmax(0,1fr);grid-template-areas:"rail vue" "tabs tabs" "bas bas"}
 #stetape .smrail{grid-area:rail;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 calc(4px + env(safe-area-inset-bottom));padding-left:env(safe-area-inset-left);border-right:1px solid var(--a-bd);background:var(--a-bg);overflow-y:auto;scrollbar-width:none;touch-action:pan-y}
 #stetape .smrail::-webkit-scrollbar{display:none}
@@ -1467,4 +1467,36 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
   #stetape .sad{border-top:0;border-left:1px solid var(--a-bd);padding:8px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) 10px}
   #stetape .sacorps{max-height:66px}
   #stetape .sah{padding-top:0;padding-bottom:0}
+}
+
+/* ---- le Studio, l'étape Au jeu (12-studio7-jeu.js) : la vue, puis les vérifications et l'envoi */
+#stetape .sm[data-mode=jeu]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,42%) minmax(0,1fr);grid-template-areas:"vue" "d"}
+#stetape .sm[data-mode=jeu] :is(.smrail,.smg,.smtabs,.smd,.smformes,#smaimant,#smile,#smgomme,.safrise,.sad){display:none}
+#stetape .sm:not([data-mode=jeu]) .sjd{display:none}
+#stetape .sjd{grid-area:d;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--a-bd);background:var(--a-bg)}
+#stetape .sjd>*{flex:none}
+#stetape .sjh{display:flex;align-items:center;gap:8px;color:var(--a-tx);font-size:15px}
+#stetape .sjh b{flex:1 1 auto;min-width:0;font-weight:700}
+#stetape .sjh span{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;color:#ffb35c}
+#stetape .sjh .ico{width:18px;height:18px;color:#ffb35c}
+#stetape .sjh[data-ok="1"] :is(span,.ico){color:var(--st-vert)}
+#stetape .sjverifs{display:flex;flex-direction:column}
+#stetape .sjverif{display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 0;border-bottom:1px solid var(--a-bd)}
+#stetape .sjverif:last-child{border-bottom:0}
+#stetape .sjverif>.ico{flex:none;width:22px;height:22px;padding:4px;border-radius:50%;box-sizing:border-box;background:rgba(62,207,142,.16);color:var(--st-vert)}
+#stetape .sjverif[data-ok="0"]>.ico{background:rgba(229,72,77,.18);color:#ff8f86}
+#stetape .sjverif div{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 10px}
+#stetape .sjverif b{font-size:13.5px;font-weight:650;color:var(--a-tx)}
+#stetape .sjverif span{font-size:12px;color:var(--a-tx2);font-variant-numeric:tabular-nums}
+#stetape .sjverif[data-ok="0"] span{color:#ff8f86}
+#stetape .sjaide{margin:0;color:var(--a-tx2);font-size:12.5px;line-height:1.4}
+#stetape .sjdeux{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#stetape .sjd .stgros{min-height:46px;font-size:13px;padding:0 8px;min-width:0}
+#stetape .sjd .stgros span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stetape .sjd .stgros.contour.on{border-color:rgba(142,164,255,.5);color:var(--st-ac2)}
+#stfeuille .stalerte{color:#ffb35c}
+@media (min-width:700px){
+  #stetape .sm[data-mode=jeu]{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:minmax(0,1fr);grid-template-areas:"vue d"}
+  #stetape .sjd{border-top:0;border-left:1px solid var(--a-bd);padding:8px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) 10px;gap:6px}
+  #stetape .sjverif{min-height:36px;padding:3px 0}
 }

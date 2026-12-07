@@ -852,7 +852,7 @@ function remplirEtapeStudio() {
   $('#stannule').disabled = !h.av.length;
   $('#strefait').disabled = !h.ap.length;
   // l'étape Modèle : son éditeur 3D (12-studio2-modele.js), qui reste en place d'un changement à l'autre
-  if (et.k === 'modele' || et.k === 'maquette' || et.k === 'animation') {
+  if (et.k === 'modele' || et.k === 'maquette' || et.k === 'animation' || et.k === 'jeu') {
     $('#stecorps').dataset.e = 'modele' + c.id;
     return montrerModeleStudio(c, $('#stecorps'), et.k);
   }

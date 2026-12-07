@@ -88,11 +88,13 @@ function animKStudio(pt) {
   return A;
 }
 // la recette du modèle (comme le fichier écrit) : le corps, puis une pièce par partie qui bouge
-function recetteStudio(c, niveau) {
+// (loin : sans les petites pièces, 12-studio7-jeu.js ; à l'étape Au jeu : avec col et rad, comme le fichier écrit)
+function recetteStudio(c, niveau, loin) {
   const m = modeleStudio(c, 'modele'),
     P = K.EL[c.element || 'neutre'] || K.EL.neutre,
     V = partiesValidesStudio(m),
     dans = dansOpStudio(m),
+    petites = loin ? detailsStudio(m) : new Set(),
     corps = K.make(11),
     B = new Map(V.map((x, i) => [x, K.make(12 + i)])),
     pour = p => {
@@ -101,7 +103,7 @@ function recetteStudio(c, niveau) {
     };
   for (const x of groupesOpStudio(m)) if ((x.base.niv || 1) <= niveau && !x.base.cache) constructeurOpStudio(x, P, pour(x.base));
   for (const p of m.pieces) {
-    if (dans.has(p.id) || p.cache || (p.niv || 1) > niveau) continue;
+    if (dans.has(p.id) || p.cache || (p.niv || 1) > niveau || petites.has(p.id)) continue;
     for (const j of p.sym ? [false, true] : [false]) {
       const o = optionsPieceStudio(p, P, j),
         b = pour(p);
@@ -114,7 +116,12 @@ function recetteStudio(c, niveau) {
   }
   const parts = [{ name: 'body', b: corps }];
   for (const x of V) if (B.get(x).items.length) parts.push({ name: x.nom, b: B.get(x), pivot: (x.pt.pivot || [0, 0, 0]).map(n => +n || 0), anim: animKStudio(x.pt) });
-  return { parts };
+  const R = { parts };
+  if (ecritJeuStudio(c)) {
+    R.col = collisionsStudio(m);
+    R.rad = empriseStudio(m);
+  }
+  return R;
 }
 // la durée montrée par la frise : le plus long des mouvements (2 s au moins)
 function dureeAnimationStudio(m) {
@@ -132,11 +139,12 @@ function courbeAnimationStudio(v, t) {
 // ---------------------------------------------------------------- la scène : le modèle joué par le kit
 function synchroniserAnimationStudio(c) {
   const m = modeleStudio(c, 'modele'),
-    cle = JSON.stringify([m, c.element, SM.niveau]);
+    loin = SM.jeu && SM.loin,
+    cle = JSON.stringify([m, c.element, SM.niveau, loin]);
   if (cle !== SM.animCle || !SM.anim3d) {
     oterAnimationStudio();
     try {
-      SM.anim3d = K.inst(K.prep(recetteStudio(c, SM.niveau)), { cast: false, recv: false });
+      SM.anim3d = K.inst(K.prep(recetteStudio(c, SM.niveau, loin)), { cast: false, recv: false });
       SM.scene.add(SM.anim3d);
     } catch (e) {
       SM.anim3d = null;
@@ -157,6 +165,7 @@ function oterAnimationStudio() {
 function quitterAnimationStudio() {
   if (!SM.animation) return;
   SM.animation = false;
+  SM.jeu = false;
   oterAnimationStudio();
   if (SM.groupe3d) SM.groupe3d.visible = true;
 }
@@ -177,6 +186,7 @@ function tictacAnimationStudio() {
 }
 // par-dessus la 3D : le pivot de la partie choisie
 function calqueAnimationStudio(x) {
+  if (SM.jeu) return calqueJeuStudio(x);
   const c = carteModeleStudio(),
     m = c && modeleStudio(c, 'modele'),
     pt = m && partiesStudio(m).find(q => q.cible === cibleChoisieStudio(m));
