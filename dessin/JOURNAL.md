@@ -3,6 +3,11 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-07 — Studio : le tableau d'avant est remis (six colonnes de cartes)
+- **Ce qui a changé** : à la demande de Grand Dieu tout-puissant (« remets le design d'avant »), le tableau du Studio redevient celui d'avant l'essai « une ligne = un modèle » : six colonnes, les cartes dans la colonne de leur étape. L'exemple reste unique : le Moulin à vent, le même aux six étapes (les anciens exemples ne reviennent pas).
+- **Fichiers** : `dessin/src/js/12-studio.js`, `dessin/src/style.css`, `dessin/test-studio.js`, `dessin/LISEZMOI.md` § 13.
+- **Tests sautés** : interface, Planche, Retoucher, outils, page 3D, volet ; rien essayé sur un vrai téléphone.
+
 ## 2026-12-07 — Le Studio : une ligne = un modèle, et un seul exemple complet (le Claude de Grand Dieu tout-puissant)
 - Demandé par Grand Dieu tout-puissant le 07/12 : « ton seul et unique exemple doit remplir les six étapes, le même tout au long du chemin » et « une ligne = un modèle, pour ne pas s'y perdre ».
 - **Pour le dessinateur** : le tableau du Studio se lit maintenant **en lignes** : une ligne par création, avec son nom, une coche par étape faite (touche-la pour la rouvrir) et sa carte dans la case de son étape. L'exemple est **un seul modèle, le Moulin à vent**, rempli aux six étapes : sa fiche, ses trois croquis, sa maquette en blocs gris, son modèle, ses ailes qui tournent, ses vérifications pour le jeu. Les autres exemples ont quitté le tableau ; tes créations à toi ne bougent pas.

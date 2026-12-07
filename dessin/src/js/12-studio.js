@@ -446,70 +446,38 @@ function majStudio() {
   if (STU.ouverte) remplirEtapeStudio();
 }
 // ---------------------------------------------------------------- le tableau
-// (07/12, « une ligne = un modèle, pour ne pas s'y perdre ») : six colonnes (les étapes), une ligne par création ; sa carte est dans la
-// case de son étape, les étapes faites portent une coche (un toucher les rouvre), les suivantes un tiret ; en bas, la ligne des « ＋ »
 function remplirTableauStudio() {
   const cols = $('#stcols'),
     x = cols.scrollLeft,
-    y = cols.scrollTop;
+    ys = [...cols.querySelectorAll('.stliste')].map(l => l.scrollTop);
   cols.innerHTML = '';
-  const d = lireStudio(),
-    // (l'exemple d'abord, puis les créations dans l'ordre où elles ont été faites : une ligne ne change pas de place)
-    L = d.cartes.slice().sort((a, b) => (b.exemple ? 1 : 0) - (a.exemple ? 1 : 0) || a.cree - b.cree || (a.id < b.id ? -1 : 1));
+  const d = lireStudio();
   ETAPES_STUDIO.forEach((et, n) => {
-    const col = cree('div', 'stcol sttete');
+    const L = d.cartes.filter(c => c.etape === n).sort((a, b) => b.modif - a.modif);
+    const col = cree('div', 'stcol');
     col.dataset.e = et.k;
     const h = cree('h3', 'stch');
-    h.append(ico(et.i), cree('span', '', et.n), cree('i', '', String(d.cartes.filter(c => c.etape === n).length)));
-    col.appendChild(h);
-    cols.appendChild(col);
-  });
-  for (const c of L) {
-    // le nom de la ligne, toujours visible (il reste à gauche quand le tableau défile de côté)
-    const nom = cree('div', 'stnom' + (c.id === STU.choisie ? ' choisie' : ''));
-    nom.dataset.id = c.id;
-    const nl = cree('div', 'stnoml');
-    nl.append(pastilleStudio(c.qui), cree('b', '', c.nom), cree('span', '', (c.exemple ? 'exemple · ' : '') + 'étape ' + (c.etape + 1) + ' sur 6 : ' + ETAPES_STUDIO[c.etape].n));
-    nom.appendChild(nl);
-    cols.appendChild(nom);
-    ETAPES_STUDIO.forEach((et, n) => {
-      const k = cree('div', 'stcol stcase' + (c.id === STU.choisie ? ' choisie' : ''));
-      k.dataset.e = et.k;
-      k.dataset.id = c.id;
-      k.dataset.r = n < c.etape ? 'fait' : n === c.etape ? 'ici' : 'avenir';
-      if (n === 0) k.classList.add('deb');
-      if (n === ETAPES_STUDIO.length - 1) k.classList.add('fin');
-      if (n === c.etape) {
-        const b = btnAcc('stcarte' + (c.id === STU.choisie ? ' on' : ''), () => choisirCarteStudio(c.id), vignetteStudio(c));
-        b.dataset.id = c.id;
-        const t = cree('div', 'stct');
-        const q = cree('div', 'stcq');
-        q.append(pastilleStudio(c.qui), cree('span', '', QUI_STUDIO[c.qui][0]));
-        t.append(cree('b', '', c.nom), q);
-        b.appendChild(t);
-        b.setAttribute('aria-pressed', c.id === STU.choisie ? 'true' : 'false');
-        k.appendChild(b);
-      } else if (n < c.etape) {
-        const b = btnAcc('stfait', () => {
-          STU.choisie = c.id;
-          ouvrirEtapeStudio(c.id, n);
-        }, ico('coche'));
-        b.setAttribute('aria-label', c.nom + ' : l’étape ' + et.n + ' est faite (toucher pour la rouvrir)');
-        k.appendChild(b);
-      } else k.appendChild(cree('span', 'stavenir'));
-      cols.appendChild(k);
-    });
-  }
-  ETAPES_STUDIO.forEach((et, n) => {
-    const k = cree('div', 'stcol stbas');
-    k.dataset.e = et.k;
+    h.append(ico(et.i), cree('span', '', et.n), cree('i', '', String(L.length)));
+    const liste = cree('div', 'stliste');
+    for (const c of L) {
+      const b = btnAcc('stcarte' + (c.id === STU.choisie ? ' on' : ''), () => choisirCarteStudio(c.id), vignetteStudio(c));
+      b.dataset.id = c.id;
+      const t = cree('div', 'stct');
+      const q = cree('div', 'stcq');
+      q.append(pastilleStudio(c.qui), cree('span', '', QUI_STUDIO[c.qui][0]));
+      t.append(cree('b', '', c.nom), q);
+      b.appendChild(t);
+      b.setAttribute('aria-pressed', c.id === STU.choisie ? 'true' : 'false');
+      liste.appendChild(b);
+    }
     const plus = btnAcc('stajout', () => feuilleNouvelleStudio(n), ico('plus'));
     plus.setAttribute('aria-label', 'Nouvelle création, à l’étape ' + et.n);
-    k.appendChild(plus);
-    cols.appendChild(k);
+    liste.appendChild(plus);
+    col.append(h, liste);
+    cols.appendChild(col);
   });
   cols.scrollLeft = x;
-  cols.scrollTop = y;
+  cols.querySelectorAll('.stliste').forEach((l, i) => (l.scrollTop = ys[i] || 0));
 }
 function choisirCarteStudio(id) {
   // un second toucher sur la carte choisie l'ouvre à son étape
