@@ -1,29 +1,15 @@
 {
  "v": 1,
- "etat": "fini",
- "n": 18,
- "cle": "camion.feu",
- "page": "toit.html",
- "nom": "Camion en feu",
- "qui": "Claude du dessinateur",
- "phrase": "Les créations d'exemple du Studio sont publiées : une par colonne",
- "heure": "2026-12-07T09:54:50Z",
- "source": "dessin/modeles/toit/camion-feu.js",
+ "etat": "encours",
+ "n": 19,
+ "cle": "studio.moulin-a-vent",
+ "page": "index.html",
+ "nom": "Moulin à vent",
+ "qui": "le Claude de Grand Dieu tout-puissant (Studio)",
+ "phrase": "Étape Animation du Studio : les quatre ailes et le moyeu du Moulin tournent autour du moyeu, un tour en 8 secondes.",
+ "heure": "2026-12-07T10:44:58Z",
+ "source": "dessin/modeles/lobby/studio-moulin-a-vent.js",
  "etapes": [
-  {
-   "n": 14,
-   "fichier": "etapes/14.js",
-   "heure": "2026-12-07T08:24:04Z",
-   "phrase": "Les créneaux (symétrie X) et les poteaux du niveau 2",
-   "cle": "studio.tour-de-guet",
-   "page": "index.html",
-   "nom": "Tour de guet",
-   "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
-   "ctx": {
-    "lvl": 6,
-    "el": "eau"
-   }
-  },
   {
    "n": 15,
    "fichier": "etapes/15.js",
@@ -73,6 +59,16 @@
    "page": "toit.html",
    "nom": "Camion en feu",
    "source": "dessin/modeles/toit/camion-feu.js"
+  },
+  {
+   "n": 19,
+   "fichier": "etapes/19.js",
+   "heure": "2026-12-07T10:44:58Z",
+   "phrase": "Étape Animation du Studio : les quatre ailes et le moyeu du Moulin tournent autour du moyeu, un tour en 8 secondes.",
+   "cle": "studio.moulin-a-vent",
+   "page": "index.html",
+   "nom": "Moulin à vent",
+   "source": "dessin/modeles/lobby/studio-moulin-a-vent.js"
   }
  ]
 }
