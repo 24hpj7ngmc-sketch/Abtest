@@ -86,9 +86,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         window.__packsURL = '/packs/';
         window.__pkKit = kit === 1;
         window.__pkLisse = kit === 2;
-        window.__pkDecors = kit === 3; // DECORS=1 : la matière aussi sur les décors (essai)
       },
-      [nm, init, process.env.KIT ? 1 : process.env.LISSE ? 2 : process.env.DECORS ? 3 : 0]
+      [nm, init, process.env.KIT ? 1 : process.env.LISSE ? 2 : 0]
     );
     await p.goto('http://jv.test/jeu.html');
     await p.waitForFunction(() => typeof __g === 'function' && __g().save, null, { timeout: 120000 });

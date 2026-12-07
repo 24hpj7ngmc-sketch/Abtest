@@ -1508,9 +1508,7 @@ function pksMatiereOter(g) {
 function packsBatiment(B, g) {
   if (!PKS || !PKS.on || !g) return;
   if (B && B.t === 'marchand') return packsMarchand(B, g);
-  // les décors (statues, fontaine, lanternes…) : pas encore, à lui montrer d'abord (window.__pkDecors : l'essai pour la planche, tests/mesureforet.js DECORS=1) ; la nature (arbres, fleurs, rochers) jamais
-  if (B && !(CAT[B.t] && CAT[B.t].up) && !(window.__pkDecors && CAT[B.t] && !String(CAT[B.t].m).startsWith('nat.')))
-    return;
+  if (B && !(CAT[B.t] && CAT[B.t].up)) return; // les décors (statues, fontaine, lanternes…) gardent leur matière : son choix du 07/12 (planche : presque rien ne changeait, le gris des statues fait contraste)
   pksMatiere(g);
 }
 function packsMarchand(B, g) {
