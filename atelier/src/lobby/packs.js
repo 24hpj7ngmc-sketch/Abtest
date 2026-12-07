@@ -1592,8 +1592,11 @@ function packsTick(dt) {
 // ---- le compteur DEV (mode DEV ouvert, toutes les îles) : images par seconde (moyenne sur 1 s), triangles dessinés, appels de dessin, textures
 function pksCompteur(dt) {
   const C = (PKS.cpt = PKS.cpt || { t: 0, n: 0, el: null, txt: '' }),
-    sel = document.getElementById('selV'),
-    on = !!(save && save.dev) && !window.__nocompteur && !(sel && !sel.hidden); // caché sous l'écran « Sur quelle île tu vas ? »
+    vu = i => {
+      const e = document.getElementById(i);
+      return !!e && !e.hidden;
+    },
+    on = !!(save && save.dev) && !window.__nocompteur && !vu('selV') && !vu('crewV'); // caché sous l'écran « Sur quelle île tu vas ? »
   if (!C.el) {
     C.el = document.createElement('div');
     C.el.id = 'pkCpt';

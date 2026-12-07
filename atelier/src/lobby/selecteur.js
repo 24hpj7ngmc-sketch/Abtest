@@ -585,8 +585,24 @@ async function selAction(a) {
     return selDraw();
   }
   if (a === 'devenir') {
-    if (!save.monCrew || !crewActif())
-      return selMsg('Ton code arrive dès que le réseau répond : réessaie dans un instant');
+    if (!save.monCrew || !crewActif()) {
+      // (V19.8) pas encore de code : on le redemande tout de suite, et on dit la vraie raison si le serveur refuse (crewPourquoi)
+      if (!crewActif() || CR.creating) return selMsg('Connexion au serveur… réessaie dans un instant');
+      selMsg('Je demande ton code au serveur…');
+      CR.err = null;
+      clearTimeout(CR.boot);
+      CR.boot = 0;
+      const ok = await crewHomeCreer();
+      if (!ok || !save.monCrew) {
+        if (!save.monCrew && !CR.boot) CR.boot = setTimeout(crewHomeBoot, 45000);
+        const P = crewPourquoi();
+        return selMsg(
+          P
+            ? 'Pas de code : ' + P.titre + '. ' + P.quoi + ' (' + P.brut + ')'
+            : 'Ton code n’est pas arrivé : réessaie dans un instant'
+        );
+      }
+    }
     SEL.devenir = true;
     selMsg('');
     selDraw();

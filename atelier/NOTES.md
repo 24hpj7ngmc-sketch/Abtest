@@ -1,6 +1,8 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V19.7 (fichier `VERSION`).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V19.8 (fichier `VERSION`).
+
+V19.8 (07/12, « Ton code arrive dès que le réseau répond » qui reste dans « Sur quelle île tu vas ? ») : le bouton « Devenir un crew céleste » sans code redemande le code tout de suite (`crewHomeCreer`) et affiche la vraie raison (`crewPourquoi`) au lieu du message d'attente ; s'il arrive, la fenêtre s'ouvre. Panne non reproduite ici (runessai, runcrewpanne verts).
 
 V19.7 (07/12, sa capture : le compteur DEV passait par-dessus les cartes de « Sur quelle île tu vas ? ») : le compteur DEV est caché tant que le sélecteur d'îles est ouvert (`pksCompteur`, `#selV`).
 
