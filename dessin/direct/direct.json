@@ -1,14 +1,14 @@
 {
  "v": 1,
- "etat": "encours",
- "n": 1,
+ "etat": "fini",
+ "n": 3,
  "cle": "essai.phare",
  "page": "index.html",
  "nom": "Phare d’essai",
  "qui": "Claude de Grand Dieu tout-puissant",
- "phrase": "Je pose le rocher et la tour rayée",
- "heure": "2026-12-07T07:27:08Z",
- "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare1.js",
+ "phrase": "Essai du Direct terminé",
+ "heure": "2026-12-07T07:29:02Z",
+ "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare3.js",
  "etapes": [
   {
    "n": 1,
@@ -19,6 +19,26 @@
    "page": "index.html",
    "nom": "Phare d’essai",
    "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare1.js"
+  },
+  {
+   "n": 2,
+   "fichier": "etapes/2.js",
+   "heure": "2026-12-07T07:27:39Z",
+   "phrase": "J’ajoute la lanterne et sa galerie",
+   "cle": "essai.phare",
+   "page": "index.html",
+   "nom": "Phare d’essai",
+   "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare2.js"
+  },
+  {
+   "n": 3,
+   "fichier": "etapes/3.js",
+   "heure": "2026-12-07T07:28:12Z",
+   "phrase": "Le toit rouge et la girouette",
+   "cle": "essai.phare",
+   "page": "index.html",
+   "nom": "Phare d’essai",
+   "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare3.js"
   }
  ]
 }
