@@ -822,7 +822,7 @@ function remplirLignes2(C) {
           : k.g === DESSUS
             ? 'Les dessins faits par-dessus un modèle 3D viendront ici.'
             : k.g === AVALIDER
-              ? 'Les dessins envoyés à Frédéric viendront ici.'
+              ? 'Les dessins envoyés à Grand Dieu tout-puissant viendront ici.'
               : k.cree
                 ? 'Cette catégorie est vide. Range un dessin ici avec ⋯ › Changer de catégorie…'
                 : 'Aucun dessin ici.'
@@ -1623,7 +1623,7 @@ function ajouterAuProjet2(id, nom) {
   feuilleM('Ajouter « ' + nom + ' » à un projet', c => {
     const L = projetsRG();
     if (!L.length)
-      texteM(c, 'Pas encore de projet : crée le premier (par exemple « Créatures » ou « À montrer à Frédéric »).');
+      texteM(c, 'Pas encore de projet : crée le premier (par exemple « Créatures » ou « À montrer à Grand Dieu tout-puissant »).');
     for (const p of L) {
       const dedans = p.m.includes(r);
       const b = boutonIc(dedans ? 'coche' : 'dossier', p.nom + ' (' + p.m.length + ')', dedans, () => {
@@ -2029,7 +2029,7 @@ function optionsDessin2(id) {
     c.appendChild(p);
     ligne('telecharger', 'Exporter (PNG, JPEG, ZIP)…', () => exporter2(m), 'mmexporter');
     if (!ro) {
-      ligne('envoi', 'Envoyer à Frédéric…', () => envoyerDepuisPage(m), 'mmenvoyer');
+      ligne('envoi', 'Envoyer à Grand Dieu tout-puissant…', () => envoyerDepuisPage(m), 'mmenvoyer');
       ligne('copier', 'Dupliquer', () => dupliquer2(m), 'mmdupliquer');
       ligne('corbeille', 'Supprimer…', () => supprimer2(m), 'mmsuppr', 'danger');
     }

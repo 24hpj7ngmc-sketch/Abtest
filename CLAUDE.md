@@ -1,5 +1,7 @@
 # Abtest — le dépôt du jeu de Frédéric
 
+**Le propriétaire (Frédéric) se fait appeler « Grand Dieu tout-puissant » (depuis le 07/12) : appelle-le ainsi dans tes réponses et dans les textes que voient les joueurs.** Les anciens commentaires et historiques qui disent « Frédéric » restent tels quels.
+
 Jeu mobile en 3D (une seule page HTML, servie par GitHub Pages) : un lobby « île céleste » et deux mini-jeux.
 - `index.html` (racine) : le jeu publié, fabriqué par `atelier/publier.sh` ; ne pas le modifier à la main.
 - `atelier/` : le lobby (sources `src/`, modèles 3D `gfx/models/`, tests `tests/`, notes `NOTES.md`).

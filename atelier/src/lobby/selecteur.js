@@ -513,7 +513,7 @@ function selDraw() {
     haut =
       `<div class="sel-haut"><h1>Sur quelle île tu vas ?${essaiMoi() ? '<span class="sel-devb">DEV</span>' : ''}</h1><span class="sel-dr">` +
       (SEL.nomEd
-        ? `<span class="sel-nom sel-nomed"><input id="selNom" maxlength="12" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" value="${selEsc(nom)}" placeholder="ton nom"><button data-a="nomok" type="button">OK</button></span>`
+        ? `<span class="sel-nom sel-nomed"><input id="selNom" maxlength="24" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" value="${selEsc(nom)}" placeholder="ton nom"><button data-a="nomok" type="button">OK</button></span>`
         : `<button class="sel-nom" data-a="nom" type="button">${selEsc(nom || 'Ton nom')} · changer mon nom</button>`) +
       (SEL.enJeu ? `<button class="sel-x" data-a="x" type="button" aria-label="Fermer">✕</button>` : '') +
       `</span></div>`;

@@ -9,7 +9,7 @@ const nmNet = v =>
   String(v || '')
     .replace(/[\u0000-\u001f<>]/g, '')
     .trim()
-    .slice(0, 16);
+    .slice(0, 24);
 // V3.6 : le faux coéquipier du menu DEV (FK.on) : un pair de plus pour l'écran seulement (pseudo, cartes, alliés, pings par pgRecu comme s'ils venaient du réseau) ;
 // il n'est pas dans sim.others : jamais sur le réseau, ni dans les règles (dégâts, bourses, vagues)
 const FK = { on: false, f: null, o: null, t: 0, n: 0 };

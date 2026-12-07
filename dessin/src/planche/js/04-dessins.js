@@ -16,7 +16,7 @@ function extraDe(m){const x=m||{},d=x.dessus&&typeof x.dessus==='object'?x.dessu
 // la phrase sous la liste de la page 2D : où sont les dessins, et s'ils sont protégés
 function renderBadge(){const p=$('#v2stock'),st=APP.store;if(!st){p.textContent='';return}
   p.textContent=!st.persistent?'Stockage indisponible ici : tes dessins disparaîtront à la fermeture de la page. Exporte-les ou envoie-les avant.'
-    :'Tes dessins restent sur ce téléphone tant que tu ne les envoies pas à Frédéric (« Envoyer à Frédéric », dans le menu ⋯ d’un dessin) : rien ne part tout seul sur internet.'+(APP.protege===true?' Stockage protégé : le téléphone ne les effacera pas pour faire de la place.':APP.protege===false?' Le téléphone peut les effacer s’il manque de place : exporte ou envoie ceux qui comptent.':'')}
+    :'Tes dessins restent sur ce téléphone tant que tu ne les envoies pas à Grand Dieu tout-puissant (« Envoyer à Grand Dieu tout-puissant », dans le menu ⋯ d’un dessin) : rien ne part tout seul sur internet.'+(APP.protege===true?' Stockage protégé : le téléphone ne les effacera pas pour faire de la place.':APP.protege===false?' Le téléphone peut les effacer s’il manque de place : exporte ou envoie ceux qui comptent.':'')}
 function hydrateImgs(root){$$('img[data-asset]',root).forEach(im=>{const id=im.dataset.asset;if(!id||!APP.store)return;APP.store.src(id).then(u=>{if(u)im.src=u}).catch(()=>{})})}
 
 // Les infos d'un dessin (titre, dossier, posture, statut, note) : la fenêtre de l'éditeur (11-barre.js, editInfo)

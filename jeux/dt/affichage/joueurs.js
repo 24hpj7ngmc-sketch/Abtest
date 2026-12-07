@@ -108,10 +108,10 @@ function joueursInit() {
 // ---------------------------------------------------------------- petits outils
 // un nombre fini, sinon d (la liste n'est pas fiable)
 const joueurNb = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
-// le nom affiché : texte sans caractères de contrôle, 12 caractères au plus (déjà nettoyé par l'interface : par sécurité)
+// le nom affiché : texte sans caractères de contrôle, 24 caractères au plus (déjà nettoyé par l'interface : par sécurité)
 function joueurNom(n) {
   const s = Array.from(String(n === undefined || n === null ? '' : n).replace(/[\u0000-\u001f\u007f-\u009f]/g, ''))
-    .slice(0, 12)
+    .slice(0, 24)
     .join('')
     .trim();
   return s || 'Joueur';

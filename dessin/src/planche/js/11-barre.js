@@ -7,7 +7,7 @@ $('#bSave').addEventListener('click',()=>save());
 $('#bInfo').addEventListener('click',editInfo);
 $('#bBack').addEventListener('click',closeEditor);
 $('#bMore').addEventListener('click',async e=>{if(!D)return;const ro=!APP.store||APP.store.readOnly;const items=[];
-  if(!ro)items.push({k:'info',label:'Infos et statut',ic:'info'},{k:'send',label:'Envoyer à Frédéric',ic:'send'},{k:'f3d',label:F3.pourDessin(D.id)?'Sa 3D…':'Faire en 3D…',ic:'cube'});
+  if(!ro)items.push({k:'info',label:'Infos et statut',ic:'info'},{k:'send',label:'Envoyer à Grand Dieu tout-puissant',ic:'send'},{k:'f3d',label:F3.pourDessin(D.id)?'Sa 3D…':'Faire en 3D…',ic:'cube'});
   items.push({k:'export',label:'Exporter (PNG, JPEG, calques)',ic:'download'},{k:'import',label:'Importer une image',ic:'image'});
   if(!ro)items.push({k:'copy',label:'Enregistrer une copie',ic:'copy'});
   items.push({k:'flip',label:'Vue miroir',ic:'flip'},{k:'fit',label:'Ajuster à l’écran',ic:'move'},{k:'keys',label:'Raccourcis et gestes',ic:'keys'});

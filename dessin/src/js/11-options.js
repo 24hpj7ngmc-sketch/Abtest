@@ -203,7 +203,7 @@ function boutonProjets(c, r, nom) {
 }
 function ajouterAuProjet(r, nom) {
   feuilleM('Ajouter « ' + nom + ' » à un projet', c => {
-    if (!RG.projets.length) texteM(c, 'Pas encore de projet : crée le premier (par exemple « Créatures » ou « À montrer à Frédéric »).');
+    if (!RG.projets.length) texteM(c, 'Pas encore de projet : crée le premier (par exemple « Créatures » ou « À montrer à Grand Dieu tout-puissant »).');
     for (const p of RG.projets) {
       const dedans = p.m.includes(r);
       const b = boutonIc(dedans ? 'coche' : 'dossier', p.nom + ' (' + p.m.length + ')', dedans, () => {

@@ -3051,7 +3051,7 @@ html.cielon #toast {
   padding: 2px 4px 2px 10px;
 }
 .sel-nomed input {
-  width: 120px;
+  width: 200px;
   background: transparent;
   border: 0;
   color: var(--fg);

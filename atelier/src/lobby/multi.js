@@ -35,7 +35,7 @@ function nmClean(s) {
   return String(s == null ? '' : s)
     .replace(/[^\p{L}\p{N} _-]/gu, '')
     .trim()
-    .slice(0, 12);
+    .slice(0, 24); // 24 au plus (07/12 : « Grand Dieu tout-puissant »)
 }
 const npub = o => {
   const r = net.room;
@@ -386,7 +386,7 @@ function netDesc() {
         corps: d => {
           d.innerHTML =
             '<p class="pm-info" id="netP"></p>' +
-            '<div class="pm-champ" id="netNm"><input id="netName" maxlength="12" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ton nom (12 lettres au plus)"><small>Le nom que les autres voient au-dessus de ton héros.</small></div>' +
+            '<div class="pm-champ" id="netNm"><input id="netName" maxlength="24" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ton nom (12 lettres au plus)"><small>Le nom que les autres voient au-dessus de ton héros.</small></div>' +
             '<div class="pm-champ" id="netMq" hidden><input id="mq2" maxlength="16" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="mot de salon"><button class="pm-bt2" id="mq2Srv" type="button"></button><button class="pm-bt2" id="mq2Out" type="button">Quitter</button></div>' +
             '<div class="pm-bloc pm-defile" id="netL"></div>';
           netLier(d);

@@ -15,7 +15,7 @@ function pngEnvoi(){const c=flatten({bg:false,envoi:true}),bb=contentBox(c.getCo
 // o = { info (titre, dossier, posture), refs (des calques de référence visibles), png() : l'image à envoyer (ou null), marquer(dos, nom) }
 async function envoyerChose(o){
   const nom=fileName(o.info)+'.png';
-  const dos=await modal({title:'Envoyer à Frédéric',html:`<p>Ton dessin part en PNG transparent, recadré au plus près, sous le nom <b>${esc(nom)}</b>${o.refs?' (sans les calques de référence)':''}.</p>
+  const dos=await modal({title:'Envoyer à Grand Dieu tout-puissant',html:`<p>Ton dessin part en PNG transparent, recadré au plus près, sous le nom <b>${esc(nom)}</b>${o.refs?' (sans les calques de référence)':''}.</p>
   <div class="fld"><span>Ranger dans dessin/images/</span>${segH('edos',SOUS_DOSSIERS,dossierDevine(o.info),true)}</div>
   <p class="hint">1. Planche enregistre l’image sur ton téléphone (dans Téléchargements).<br>2. Tu ouvres la page d’envoi de GitHub, tu choisis cette image et tu valides.<br>Le nom vient du héros et de la posture (Infos du dessin).</p>`,
     buttons:[{label:'Annuler',value:null},{label:'Enregistrer l’image',cls:'primary',collect:m=>segVal(m,'edos')}]});

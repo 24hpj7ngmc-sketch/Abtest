@@ -1370,7 +1370,7 @@ function extraDe(m){const x=m||{},d=x.dessus&&typeof x.dessus==='object'?x.dessu
 // la phrase sous la liste de la page 2D : où sont les dessins, et s'ils sont protégés
 function renderBadge(){const p=$('#v2stock'),st=APP.store;if(!st){p.textContent='';return}
   p.textContent=!st.persistent?'Stockage indisponible ici : tes dessins disparaîtront à la fermeture de la page. Exporte-les ou envoie-les avant.'
-    :'Tes dessins restent sur ce téléphone tant que tu ne les envoies pas à Frédéric (« Envoyer à Frédéric », dans le menu ⋯ d’un dessin) : rien ne part tout seul sur internet.'+(APP.protege===true?' Stockage protégé : le téléphone ne les effacera pas pour faire de la place.':APP.protege===false?' Le téléphone peut les effacer s’il manque de place : exporte ou envoie ceux qui comptent.':'')}
+    :'Tes dessins restent sur ce téléphone tant que tu ne les envoies pas à Grand Dieu tout-puissant (« Envoyer à Grand Dieu tout-puissant », dans le menu ⋯ d’un dessin) : rien ne part tout seul sur internet.'+(APP.protege===true?' Stockage protégé : le téléphone ne les effacera pas pour faire de la place.':APP.protege===false?' Le téléphone peut les effacer s’il manque de place : exporte ou envoie ceux qui comptent.':'')}
 function hydrateImgs(root){$$('img[data-asset]',root).forEach(im=>{const id=im.dataset.asset;if(!id||!APP.store)return;APP.store.src(id).then(u=>{if(u)im.src=u}).catch(()=>{})})}
 
 // Les infos d'un dessin (titre, dossier, posture, statut, note) : la fenêtre de l'éditeur (11-barre.js, editInfo)
@@ -2259,7 +2259,7 @@ function remplirLignes2(C) {
           : k.g === DESSUS
             ? 'Les dessins faits par-dessus un modèle 3D viendront ici.'
             : k.g === AVALIDER
-              ? 'Les dessins envoyés à Frédéric viendront ici.'
+              ? 'Les dessins envoyés à Grand Dieu tout-puissant viendront ici.'
               : k.cree
                 ? 'Cette catégorie est vide. Range un dessin ici avec ⋯ › Changer de catégorie…'
                 : 'Aucun dessin ici.'
@@ -3060,7 +3060,7 @@ function ajouterAuProjet2(id, nom) {
   feuilleM('Ajouter « ' + nom + ' » à un projet', c => {
     const L = projetsRG();
     if (!L.length)
-      texteM(c, 'Pas encore de projet : crée le premier (par exemple « Créatures » ou « À montrer à Frédéric »).');
+      texteM(c, 'Pas encore de projet : crée le premier (par exemple « Créatures » ou « À montrer à Grand Dieu tout-puissant »).');
     for (const p of L) {
       const dedans = p.m.includes(r);
       const b = boutonIc(dedans ? 'coche' : 'dossier', p.nom + ' (' + p.m.length + ')', dedans, () => {
@@ -3466,7 +3466,7 @@ function optionsDessin2(id) {
     c.appendChild(p);
     ligne('telecharger', 'Exporter (PNG, JPEG, ZIP)…', () => exporter2(m), 'mmexporter');
     if (!ro) {
-      ligne('envoi', 'Envoyer à Frédéric…', () => envoyerDepuisPage(m), 'mmenvoyer');
+      ligne('envoi', 'Envoyer à Grand Dieu tout-puissant…', () => envoyerDepuisPage(m), 'mmenvoyer');
       ligne('copier', 'Dupliquer', () => dupliquer2(m), 'mmdupliquer');
       ligne('corbeille', 'Supprimer…', () => supprimer2(m), 'mmsuppr', 'danger');
     }
@@ -3925,7 +3925,7 @@ function dessinsCharges2() {
   if (P2.suivre) suivre2();
 }
 // le numéro de version de l'Atelier (le même que dans l'Atelier : fabriquer.py numero()), à côté de « Abtest »
-const NUMERO_ATELIER=112;
+const NUMERO_ATELIER=113;
 function remplirHaut2() {
   const h = $('#ahaut'),
     l1 = cree('div', 'al1'),
@@ -4254,7 +4254,7 @@ function drawThumb(L){if(!D)return;const c=$(`.ly[data-id="${CSS.escape(L.id)}"]
 function renderLayers(){if(!D)return;
   $('#lyList').innerHTML=[...D.layers].reverse().map(L=>`<div class="ly${L===D.active?' on':''}${L.visible?'':' hid'}" data-id="${esc(L.id)}"><button type="button" class="ib sm" data-a="vis" aria-label="${L.visible?'Masquer':'Afficher'} le calque">${icon(L.visible?'eye':'eyeoff',19)}</button><canvas class="ly-th chk" width="92" height="92"></canvas><div class="ly-meta"><div class="ly-name">${esc(L.name)}</div><div class="ly-sub">${Math.round(L.opacity*100)} %${L.blend!=='source-over'?' · '+esc(BLENDS.find(b=>b[0]===L.blend)[1]):''}${L.lockAlpha?' · transparence verrouillée':''}${L.ref?' · référence':''}</div></div></div>`).join('');
   D.layers.forEach(drawThumb);const L=D.active;
-  $('#lyProps').innerHTML=`<label class="fld"><span>Nom du calque</span><input id="lyName" maxlength="40" value="${esc(L.name)}"></label>${slH('lyOp','Opacité',0,100,1,Math.round(L.opacity*100),Math.round(L.opacity*100)+' %')}<label class="fld"><span>Mode de fusion</span><select id="lyBlend">${BLENDS.map(([v,l])=>`<option value="${v}"${v===L.blend?' selected':''}>${l}</option>`).join('')}</select></label>${tgH('lyLock','Verrouiller la transparence (peindre seulement sur le dessin existant)',L.lockAlpha)}${tgH('lyRef','Calque de référence (pas envoyé à Frédéric)',!!L.ref)}<div class="btnrow"><button type="button" class="btn sm" data-ly="up">${icon('up',17)}Monter</button><button type="button" class="btn sm" data-ly="down">${icon('down',17)}Descendre</button><button type="button" class="btn sm" data-ly="clear">${icon('eraser',17)}Vider</button></div>`;
+  $('#lyProps').innerHTML=`<label class="fld"><span>Nom du calque</span><input id="lyName" maxlength="40" value="${esc(L.name)}"></label>${slH('lyOp','Opacité',0,100,1,Math.round(L.opacity*100),Math.round(L.opacity*100)+' %')}<label class="fld"><span>Mode de fusion</span><select id="lyBlend">${BLENDS.map(([v,l])=>`<option value="${v}"${v===L.blend?' selected':''}>${l}</option>`).join('')}</select></label>${tgH('lyLock','Verrouiller la transparence (peindre seulement sur le dessin existant)',L.lockAlpha)}${tgH('lyRef','Calque de référence (pas envoyé à Grand Dieu tout-puissant)',!!L.ref)}<div class="btnrow"><button type="button" class="btn sm" data-ly="up">${icon('up',17)}Monter</button><button type="button" class="btn sm" data-ly="down">${icon('down',17)}Descendre</button><button type="button" class="btn sm" data-ly="clear">${icon('eraser',17)}Vider</button></div>`;
   const i=D.layers.indexOf(L);$('[data-lt="merge"]').disabled=i<1;$('[data-lt="del"]').disabled=D.layers.length<2}
 function renderBg(){if(!D)return;const v=!D.bg?'none':D.bg==='#ffffff'?'#ffffff':'cur';$$('#bgSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
 function refreshOnionList(){const s=$('#onSel');if(!s||!D)return;const mine=(D.info.dossier||'').trim().toLowerCase();
@@ -4443,7 +4443,7 @@ $('#bSave').addEventListener('click',()=>save());
 $('#bInfo').addEventListener('click',editInfo);
 $('#bBack').addEventListener('click',closeEditor);
 $('#bMore').addEventListener('click',async e=>{if(!D)return;const ro=!APP.store||APP.store.readOnly;const items=[];
-  if(!ro)items.push({k:'info',label:'Infos et statut',ic:'info'},{k:'send',label:'Envoyer à Frédéric',ic:'send'},{k:'f3d',label:F3.pourDessin(D.id)?'Sa 3D…':'Faire en 3D…',ic:'cube'});
+  if(!ro)items.push({k:'info',label:'Infos et statut',ic:'info'},{k:'send',label:'Envoyer à Grand Dieu tout-puissant',ic:'send'},{k:'f3d',label:F3.pourDessin(D.id)?'Sa 3D…':'Faire en 3D…',ic:'cube'});
   items.push({k:'export',label:'Exporter (PNG, JPEG, calques)',ic:'download'},{k:'import',label:'Importer une image',ic:'image'});
   if(!ro)items.push({k:'copy',label:'Enregistrer une copie',ic:'copy'});
   items.push({k:'flip',label:'Vue miroir',ic:'flip'},{k:'fit',label:'Ajuster à l’écran',ic:'move'},{k:'keys',label:'Raccourcis et gestes',ic:'keys'});
@@ -4559,7 +4559,7 @@ function pngEnvoi(){const c=flatten({bg:false,envoi:true}),bb=contentBox(c.getCo
 // o = { info (titre, dossier, posture), refs (des calques de référence visibles), png() : l'image à envoyer (ou null), marquer(dos, nom) }
 async function envoyerChose(o){
   const nom=fileName(o.info)+'.png';
-  const dos=await modal({title:'Envoyer à Frédéric',html:`<p>Ton dessin part en PNG transparent, recadré au plus près, sous le nom <b>${esc(nom)}</b>${o.refs?' (sans les calques de référence)':''}.</p>
+  const dos=await modal({title:'Envoyer à Grand Dieu tout-puissant',html:`<p>Ton dessin part en PNG transparent, recadré au plus près, sous le nom <b>${esc(nom)}</b>${o.refs?' (sans les calques de référence)':''}.</p>
   <div class="fld"><span>Ranger dans dessin/images/</span>${segH('edos',SOUS_DOSSIERS,dossierDevine(o.info),true)}</div>
   <p class="hint">1. Planche enregistre l’image sur ton téléphone (dans Téléchargements).<br>2. Tu ouvres la page d’envoi de GitHub, tu choisis cette image et tu valides.<br>Le nom vient du héros et de la posture (Infos du dessin).</p>`,
     buttons:[{label:'Annuler',value:null},{label:'Enregistrer l’image',cls:'primary',collect:m=>segVal(m,'edos')}]});

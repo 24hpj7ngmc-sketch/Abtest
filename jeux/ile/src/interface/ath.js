@@ -43,7 +43,7 @@ const ATH = (() => {
 .ath-ps{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
 .ath-ps .nm{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;align-items:baseline;gap:4px;padding:1px 7px;border-radius:9px;background:rgba(8,28,38,.62);border:1px solid var(--c);font:700 11px var(--a-disp);color:#fff;white-space:nowrap;text-shadow:0 1px 2px #000}
 .ath-ps .nm small{font:600 10px var(--body,'Barlow',sans-serif);color:var(--a-mute)}
-.ath-ps .nm b{font-weight:700;max-width:80px;overflow:hidden;text-overflow:ellipsis}
+.ath-ps .nm b{font-weight:700;max-width:170px;overflow:hidden;text-overflow:ellipsis}
 .ath-ps .nm::after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-4px;border:4px solid transparent;border-top-color:var(--c);border-bottom:0}
 .ath-ps.bord .nm{transform:translate(-50%,-50%)}
 .ath-ps.bord .nm::after{display:none}
@@ -1338,7 +1338,7 @@ const ATH = (() => {
           if (h.length >= SPAM_N) r.ok = false;
           else {
             h.push(now);
-            A.alerte(String(p.nom || '?').slice(0, 14) + ' : ' + q.nom, {
+            A.alerte(String(p.nom || '?').slice(0, 24) + ' : ' + q.nom, {
               niveau: type === 'danger' ? 'rouge' : 'orange',
               duree: 4,
               cle: 'ping-' + a
@@ -1364,7 +1364,7 @@ const ATH = (() => {
         }
         const e = r.el,
           pl = placer(+p.sx || 0, +p.sy || 0, !!p.derriere, W, H, 34, 34),
-          tx = String(p.nom || '').slice(0, 14) + ' · ' + Math.round(+p.dist || 0) + ' m';
+          tx = String(p.nom || '').slice(0, 24) + ' · ' + Math.round(+p.dist || 0) + ' m';
         // rabattu au bord : il se décale le long du bord pour ne pas recouvrir les commandes
         if (pl.bord) {
           const dd = evite(pl.x, pl.y + 8, 70, 30, W, H, cases);
@@ -1443,7 +1443,7 @@ const ATH = (() => {
         e.style.opacity = n === 0 ? '1' : n === 1 ? '0.55' : '0.3';
         e.classList.toggle('bord', pl.bord);
         const nm = e.firstChild;
-        nm.firstChild.textContent = String(p.nom || '?').slice(0, 14);
+        nm.firstChild.textContent = String(p.nom || '?').slice(0, 24);
         nm.lastChild.textContent = Math.round(+p.dist || 0) + ' m';
         e.lastChild.hidden = !pl.bord;
         if (pl.bord) {

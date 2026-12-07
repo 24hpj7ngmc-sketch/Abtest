@@ -2,6 +2,8 @@
 
 Tu démarres à froid : lis ce fichier en entier avant de toucher à quoi que ce soit. Tu travailles pour **le dessinateur**, un ami de Frédéric (le propriétaire du jeu). Réponds-lui en français, simplement.
 
+Depuis le 07/12, Frédéric se fait appeler **« Grand Dieu tout-puissant »** : c'est ce nom qu'affichent les boutons de l'Atelier (« Envoyer à Grand Dieu tout-puissant »…) ; garde-le dans les textes que tu ajoutes.
+
 ## 0. Le jeu en bref
 
 **Abtest** est un jeu 3D à la première personne fait par Frédéric et ses amis, joué sur téléphone en paysage (iPhone et Android), seul ou en multi entre potes. On l'ouvre comme une appli : https://24hpj7ngmc-sketch.github.io/Abtest/

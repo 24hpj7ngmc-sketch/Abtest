@@ -605,7 +605,7 @@ function remplirReglagesAcc() {
   g.appendChild(ligneAcc({ ic: 'aide', titre: 'Gestes et raccourcis', fn: () => aideRaccourcis() }));
   const m = cree('div', 'amode');
   m.innerHTML =
-    '<b>Comment ça marche</b><ol><li>Dessine sur papier, ou dans Planche (2D) : tes dessins restent sur le téléphone.</li><li>Envoie la photo (3D › « Nouveau modèle » › « Partir d’une photo ») ou, dans Planche, « Envoyer à Frédéric », et dis à ton Claude quoi en faire.</li><li>Il fabrique le modèle 3D en code. Tu le vois ici dès qu’il l’a publié. Il n’entre dans le jeu que si Frédéric le décide.</li></ol>';
+    '<b>Comment ça marche</b><ol><li>Dessine sur papier, ou dans Planche (2D) : tes dessins restent sur le téléphone.</li><li>Envoie la photo (3D › « Nouveau modèle » › « Partir d’une photo ») ou, dans Planche, « Envoyer à Grand Dieu tout-puissant », et dis à ton Claude quoi en faire.</li><li>Il fabrique le modèle 3D en code. Tu le vois ici dès qu’il l’a publié. Il n’entre dans le jeu que si Grand Dieu tout-puissant le décide.</li></ol>';
   c.appendChild(m);
   bloc('Tes modèles');
   if (SUPPR.size)

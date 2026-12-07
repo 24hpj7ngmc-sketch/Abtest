@@ -85,7 +85,7 @@ function parNouvelles() {
       J = d && d.journal && typeof d.journal === 'object' ? Object.values(d.journal) : [],
       moi = typeof crewUid === 'function' ? crewUid() : '';
     for (const e of J.filter(e => e && +e.t > Date.now() - 36 * 3.6e6 && e.qui !== moi).slice(-6)) {
-      const nom = typeof nmClean === 'function' ? nmClean(String(e.nom || '')) : String(e.nom || '').slice(0, 16),
+      const nom = typeof nmClean === 'function' ? nmClean(String(e.nom || '')) : String(e.nom || '').slice(0, 24),
         q = parQuand(+e.t);
       if (!nom) continue;
       if (e.quoi === 'visite') L.push(nom + ' a fait un tour sur l’île ' + q + '.');

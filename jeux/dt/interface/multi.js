@@ -60,7 +60,7 @@ function nomPropre(s, defaut) {
     .replace(/[^\p{L}\p{N} -]/gu, '')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 12)
+    .slice(0, 24)
     .trim();
   return n || defaut || 'Joueur';
 }

@@ -128,7 +128,7 @@ if (MULTI.actif) {
             ? o.nom
                 .replace(/[\u0000-\u001f<>]/g, '')
                 .trim()
-                .slice(0, 16)
+                .slice(0, 24)
             : '', // V3.5 : le pseudo, pour les étiquettes
         etat: o.etat && typeof o.etat === 'object' && !Array.isArray(o.etat) ? o.etat : {}
       });
