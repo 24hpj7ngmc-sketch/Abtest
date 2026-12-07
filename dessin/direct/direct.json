@@ -1,13 +1,13 @@
 {
  "v": 1,
- "etat": "encours",
+ "etat": "fini",
  "n": 26,
  "cle": "studio.rabbit-head",
  "page": "index.html",
  "nom": "Lapin roi",
  "qui": "Claude du dessinateur",
- "phrase": "Un vrai roi : grande cape rouge bordée d'hermine, robe bleue, couronne à fleurons, sceptre au rubis et globe d'or",
- "heure": "2026-12-07T19:17:14Z",
+ "phrase": "Le Lapin roi est publié : page 3D, catégorie Studio",
+ "heure": "2026-12-07T19:22:55Z",
  "source": "dessin/modeles/lobby/studio-rabbit-head.js",
  "etapes": [
   {
