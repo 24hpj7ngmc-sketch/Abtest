@@ -1,13 +1,13 @@
 {
  "v": 1,
- "etat": "encours",
+ "etat": "fini",
  "n": 20,
  "cle": "studio.fontaine-des-voeux",
  "page": "index.html",
  "nom": "Fontaine des vœux",
  "qui": "le Claude de Grand Dieu tout-puissant (Studio)",
- "phrase": "Étape Au jeu du Studio : la Fontaine des vœux reçoit ses collisions (deux cercles au sol), son emprise (2,4 m) et sa version de loin.",
- "heure": "2026-12-07T10:54:38Z",
+ "phrase": "La Fontaine des vœux est prête pour le jeu : les sept étapes du Studio sont publiées.",
+ "heure": "2026-12-07T10:57:10Z",
  "source": "dessin/modeles/lobby/studio-fontaine-des-voeux.js",
  "etapes": [
   {
