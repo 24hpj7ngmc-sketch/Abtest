@@ -115,7 +115,7 @@ function lobTool(k) {
   lobBar();
 }
 // fantôme de pose et anneau de la pelle
-const lGhostM = new THREE.MeshBasicMaterial({ color: 0x7cf07a, transparent: true, opacity: 0.5, depthWrite: false }),
+const lGhostM = new THREE.MeshBasicMaterial({ color: 0x7cf07a, transparent: true, opacity: 0.72, depthWrite: false }), // (V19.17) plus visible
   lGhostMs = { m: lGhostM, s: lGhostM, g: lGhostM, x: lGhostM },
   lGhost = new THREE.Group();
 lGhost.visible = false;

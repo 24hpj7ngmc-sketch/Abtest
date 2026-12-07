@@ -14,7 +14,7 @@ const CONS = { cat: '', annul: [], B: null, x0: 0, z0: 0, r0: 0, x: 0, z: 0, ry:
     fog: false,
     side: THREE.DoubleSide
   }),
-  consRing = new THREE.Mesh(new THREE.RingGeometry(0.94, 1, 64), consRingM);
+  consRing = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.2, 64), consRingM);
 consRing.rotation.x = -Math.PI / 2;
 consRing.renderOrder = 5;
 consRing.visible = false;
@@ -152,7 +152,9 @@ function consTick(free) {
   const R = consRayon(),
     dx = -Math.sin(LB.yaw),
     dz = -Math.cos(LB.yaw),
-    d = Math.max(Math.hypot(LB.tx - LB.x, LB.tz - LB.z), R + 3);
+    vise = Math.hypot(LB.tx - LB.x, LB.tz - LB.z),
+    // un petit décor se pose tout près (6 à 8 m : on le voit bien) ; un bâtiment juste devant soi, sans nous toucher
+    d = R < 4 ? Math.max(R + 3, Math.min(vise, 6 + R)) : Math.max(vise, R + 3);
   CONS.x = LB.x + dx * d;
   CONS.z = LB.z + dz * d;
   CONS.ry = LB.yaw + LB.rot; // la façade vers soi
@@ -174,7 +176,13 @@ function consTick(free) {
     lGhostM.color.setHex(LB.why ? 0xff6b5a : 0x7cf07a);
   }
   consRing.visible = true;
-  consRing.scale.setScalar(Math.max(0.6, R));
+  // le cercle au sol : un trait de 35 cm, quelle que soit la taille de ce qu'on pose
+  const rr = Math.max(1.2, R + 0.3);
+  if (CONS.rr !== rr) {
+    CONS.rr = rr;
+    consRing.geometry.dispose();
+    consRing.geometry = new THREE.RingGeometry(rr - 0.35, rr, 64);
+  }
   consRing.position.set(CONS.x, y + 0.25, CONS.z);
   consRingM.color.setHex(LB.why ? 0xff6b5a : 0x7cf07a);
   return true;
@@ -188,8 +196,10 @@ function consAct(n) {
       return true;
     }
     if (n === 1 && !LB.takeP) {
-      toast('Choisis en bas « Bâtiments » ou « Décors », ou vise un bâtiment pour le prendre');
-      toastT = 3;
+      // rien de visé : « Bâtir » ouvre les décors (en bas, « Bâtiments » pour changer)
+      consChoix('c:dec');
+      lobBar();
+      LB.sig = '';
       return true;
     }
     return false;
@@ -254,9 +264,9 @@ function consEtiquette() {
       ? 'Prendre ' + CAT[LB.takeB.t].n
       : LB.takeP
         ? 'Déplacer la place des portails'
-        : 'Bâtir : choisis en bas',
-    w: LB.takeB ? 'Prendre' : 'Déplacer',
-    poor: !LB.takeB && !LB.takeP,
+        : 'Bâtir un décor, ou vise un bâtiment pour le prendre',
+    w: LB.takeB ? 'Prendre' : LB.takeP ? 'Déplacer' : 'Bâtir',
+    poor: false,
     t3: null
   };
 }
