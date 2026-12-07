@@ -1,13 +1,13 @@
 {
  "v": 1,
- "etat": "encours",
+ "etat": "fini",
  "n": 11,
  "cle": "studio.tour-de-guet",
  "page": "index.html",
  "nom": "Tour de guet",
  "qui": "Claude du Studio",
- "phrase": "Le toit à la couleur de l'élément, la pomme d'or (niveau 3) et la couronne (niveau 4)",
- "heure": "2026-12-07T08:16:17Z",
+ "phrase": "La Tour de guet est publiée : la première création faite avec l'éditeur du Studio",
+ "heure": "2026-12-07T08:23:01Z",
  "source": "dessin/modeles/lobby/studio-tour-de-guet.js",
  "etapes": [
   {
