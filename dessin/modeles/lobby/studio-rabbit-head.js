@@ -1,7 +1,8 @@
 // Lapin roi (studio.rabbit-head) : la création « Rabbit head » du Studio (carte SQRVK3), faite par le Claude du dessinateur (07/12).
 // La tête suit son dessin de face (dessin/images/divers/studio-SQRVK3-concept-face.png) ; le corps et les habits de roi sont improvisés (sa demande).
 // À quoi ça sert : une statue du village, le Lapin roi debout sur son socle : couronne, grande cape rouge bordée d'hermine, sceptre d'or et globe.
-// Un modèle de code ordinaire (cape drapée, robe tournée) : il n'a plus de ligne « .studio », il ne se rouvre pas au doigt dans le Studio.
+// Un modèle de code ordinaire (cape drapée, robe tournée) : il n'a pas de ligne « .studio » ; sa ligne « .pourCarte » le rend à la carte
+// SQRVK3 du Studio, où il arrive posé d'un bloc (étape Modèle).
 // Face vers +Z, posé sur y = 0, environ 4,2 m de large (le socle) et 6 m de haut.
 {
   const FOURRURE = 0xf4ecdc,
@@ -259,4 +260,5 @@
   MODELS['studio.rabbit-head'].nom = 'Lapin roi';
   MODELS['studio.rabbit-head'].origine = { de: 'app', dessin: 'divers/studio-SQRVK3-concept-face.png' };
   MODELS['studio.rabbit-head'].categorie = 'Studio';
+  MODELS['studio.rabbit-head'].pourCarte = 'SQRVK3';
 }

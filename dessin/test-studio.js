@@ -560,7 +560,25 @@ module.exports = async function testStudio(chromium, args, note) {
       const d = S.lire();
       return d.cartes.map(c => c.id + c.etape).sort().join();
     });
-    verifie('un téléphone qui avait les anciens exemples : ils sont retirés, ses créations restent, le Moulin arrive complet', mig === 'SAMOI12,SCONC11,STMOUL5', mig);
+    verifie('un téléphone qui avait les anciens exemples : ils sont retirés, ses créations restent, le Moulin arrive complet', mig.replace(',SQRVK33', '') === 'SAMOI12,SCONC11,STMOUL5', mig);
+    // ---- le retour de Claude : un modèle publié avec « .pourCarte » entre dans la carte, une seule fois
+    const ret = await ev(() => {
+      const S = window.VIS.studio, k = 'studio.moulin-a-vent';
+      localStorage.setItem('atelier.studio', JSON.stringify({ v: 1, ex: 2, oublies: ['STMOUL'], cartes: [{ id: 'SREND1', nom: 'Tête de lapin', etape: 2, qui: 'toi' }] }));
+      MODELS[k].pourCarte = 'SREND1';
+      S.STU.data = null;
+      const c = S.lire().cartes.find(x => x.id === 'SREND1'), un = c.etape + ':' + c.rendu + ':' + c.modele.pieces.map(q => q.f + '=' + q.k).join() + ':' + JSON.parse(localStorage.getItem('atelier.studio')).cartes[0].recus.join();
+      c.modele.pieces = [];
+      localStorage.setItem('atelier.studio', JSON.stringify(S.STU.data));
+      S.STU.data = null;
+      const deux = S.lire().cartes.find(x => x.id === 'SREND1').modele.pieces.length;
+      S.maj();
+      const img = [...document.querySelectorAll('#stcols .stcarte[data-id=SREND1]')].map(x => (x.querySelector('.stvg img') ? 'image' : 'signe')).join();
+      delete MODELS[k].pourCarte;
+      return un + ' | ' + deux + ' | ' + img;
+    });
+    verifie('le retour de Claude (.pourCarte) : le modèle entre dans la carte, elle arrive à l’étape Modèle, c’est gardé, et il n’y entre qu’une fois', /^3:studio\.moulin-a-vent:modele=studio\.moulin-a-vent:studio\.moulin-a-vent \| 0 \| signe,signe,/.test(ret), ret);
+    await ev(() => { const S = window.VIS.studio; localStorage.setItem('atelier.studio', JSON.stringify({ v: 1, oublies: ['STMOUL'], cartes: [{ id: 'SEXCMD', nom: 'Lanterne céleste', etape: 0, exemple: true }, { id: 'SCONC1', nom: 'Pont de corde', etape: 1, qui: 'pote', taille: 8 }] })); S.STU.data = null; S.lire(); });
     await ev(() => { const S = window.VIS.studio, d = S.lire(); d.cartes = d.cartes.filter(c => c.id !== 'SAMOI1'); S.maj(); });
     // ---- l'étape 6 du chantier : l'Animation (le modèle joué par le kit, une frise, des mouvements réguliers)
     await ev(() => {
