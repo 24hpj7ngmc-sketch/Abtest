@@ -1322,7 +1322,7 @@ function pksMatiereMat(M0) {
   if (M) return M;
   M = M0.clone();
   M.name = 'pks_matiere';
-  M.defines = { PK_VAR: PKS.matVar || 16 }; // la matière choisie (16 : celle du jeu, marbre bleuté aux veines d'or qui luisent ; 15 : sans la lueur ; 14 : enduit bleuté bien marqué ; 13 : avec mousse au pied ; 1 à 12 : la planche d'essais, tests/planchematiere.js)
+  M.defines = { PK_VAR: PKS.matVar || 17 }; // la matière choisie (17 : celle du jeu, murs en marbre bleuté aux veines d'or, sol et socle en moellons bleutés aux joints d'or ; 16 : tout en marbre ; 15 : sans la lueur ; 14 : enduit bleuté bien marqué ; 13 : avec mousse au pied ; 1 à 12 : la planche d'essais, tests/planchematiere.js)
   PKS.matT = PKS.matT || { value: 0 }; // l'heure de la lueur des veines (packsTick)
   M.onBeforeCompile = sh => {
     sh.uniforms.pkT = PKS.matT;
@@ -1444,6 +1444,22 @@ float pkMoellon(vec2 p, out float id){ vec2 i = floor(p), f = fract(p); float d1
   float or16 = (1.0 - smoothstep(0.0, 0.05, v16)) * 0.75 + (1.0 - smoothstep(0.0, 0.26, v16)) * 0.2;
   or16 *= (0.55 + 0.45 * sin(uv.x * 0.7 + uv.y * 0.45 + w16 * 0.6 - pkT * 0.6)) * (0.85 + 0.15 * sin(pkT * 1.3));
   totalEmissiveRadiance += vec3(1.0, 0.74, 0.28) * or16 * 0.85 * clair * loin;
+#elif PK_VAR == 17
+  // (celle du jeu) les murs : le marbre de la 16 ; le sol et le socle en moellons. Le marbre bleuté de la 15, et une fine lueur d'or au cœur de la grande veine (la pierre pleine d'énergie) : elle respire et glisse lentement le long des veines
+  float w17 = pkB(uv * 0.4) * 4.0 + pkB(uv * 1.1 + 5.0) * 1.5;
+  float v17 = abs(sin(uv.x * 0.6 + uv.y * 0.9 + w17)), u17 = abs(sin(uv.x * 1.3 - uv.y * 0.7 + w17 * 1.7 + 2.0));
+  jt = pkJoint(uv, sol > 0.5 ? vec2(3.0) : vec2(4.2, 2.8), 0.012, 0.04, id);
+  k = 1.12 + (pkB(uv * 0.3) - 0.5) * 0.24 + (id - 0.5) * 0.05 - (1.0 - smoothstep(0.0, 0.09, v17)) * 0.3 - (1.0 - smoothstep(0.0, 0.55, v17)) * 0.1
+    - (1.0 - smoothstep(0.0, 0.05, u17)) * 0.17 * pres - jt * pres * 0.1;
+  ton = vec3(0.8, 0.9, 1.1);
+  float or17 = (1.0 - smoothstep(0.0, 0.05, v17)) * 0.75 + (1.0 - smoothstep(0.0, 0.26, v17)) * 0.2;
+  or17 *= (0.55 + 0.45 * sin(uv.x * 0.7 + uv.y * 0.45 + w17 * 0.6 - pkT * 0.6)) * (0.85 + 0.15 * sin(pkT * 1.3));
+  // le sol et le socle (tout ce qui regarde vers le haut, et le pied des murs sous 1,7 m) : des moellons bleutés ; l'or court dans une partie des joints
+  float bas17 = max(step(0.6, normalize(vPkN).y), 1.0 - smoothstep(1.62, 1.7, y)), id17 = 0.0, jm17 = pkMoellon(uv * 1.05, id17);
+  float km17 = 0.98 + (id17 - 0.5) * 0.3 + (veine - 0.5) * 0.14 - jm17 * pres * 0.4;
+  float om17 = smoothstep(0.55, 1.0, jm17) * smoothstep(0.45, 0.7, pkB(uv * 0.3 + 2.0)) * (0.6 + 0.4 * sin(uv.x * 0.7 + uv.y * 0.45 - pkT * 0.6)) * (0.85 + 0.15 * sin(pkT * 1.3));
+  k = mix(k, km17, bas17);
+  totalEmissiveRadiance += vec3(1.0, 0.74, 0.28) * mix(or17, om17 * pres, bas17) * 0.85 * clair * loin;
 #endif
   c = mix(c, c * k * ton, clair * loin);
   // les tuiles : des lignes qui suivent la hauteur, décalées d'une ligne à l'autre, chaque tuile sa nuance ; à partir de 5 : en écailles rondes, plus marquées

@@ -1,6 +1,8 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V19.13 (fichier `VERSION`).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version (ce qui a été demandé, fait, mesuré, jusqu'à la V14.8) est dans `docs/HISTORIQUE.md` (en tête : l'ancien `NOTES.md` complet). Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V19.14 (fichier `VERSION`).
+
+V19.14 (07/12, « parfait ; pour la partie sol / socle : en moellons, toujours bleuté, toujours avec les veines dorées ») : matière n° 17 = la 16 sur les murs ; tout ce qui est à plat et le pied des murs sous 1,7 m en moellons bleutés (`pkMoellon`), l'or dans une partie des joints ; celle du Marchand de l'île d'essai (`PKS.matVar || 17`).
 
 V19.13 (07/12, « une lueur or qui sort des veines, comme de la pierre remplie d'énergie, un petit détail ») : matière n° 16 = la 15 + une fine lueur dorée au cœur de la grande veine (`totalEmissiveRadiance`), qui respire et glisse lentement (`uniform pkT` = `PKS.matT`, avancé par `packsTick`) ; celle du Marchand de l'île d'essai (`PKS.matVar || 16`).
 
