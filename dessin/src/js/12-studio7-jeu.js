@@ -272,8 +272,9 @@ function majJeuStudio(c) {
     const col = btnAcc('stgros contour', () => {
       SM.jcol = !SM.jcol;
       majModeleStudio();
-    }, ico('cible'), cree('span', '', SM.jcol ? 'Collisions : montrées' : 'Collisions : cachées'));
+    }, ico('cible'), cree('span', '', SM.jcol ? 'Cercles montrés' : 'Cercles cachés'));
     col.id = 'sjcol';
+    col.setAttribute('aria-label', SM.jcol ? 'Cacher les cercles de collision et l’emprise' : 'Montrer les cercles de collision et l’emprise');
     col.classList.toggle('on', SM.jcol);
     const loin = btnAcc('stgros contour', () => {
       SM.loin = !SM.loin;

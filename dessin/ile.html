@@ -7174,7 +7174,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=127;
+const NUMERO_ATELIER=128;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -20097,8 +20097,9 @@ const deux = cree('div', 'sjdeux');
 const col = btnAcc('stgros contour', () => {
 SM.jcol = !SM.jcol;
 majModeleStudio();
-}, ico('cible'), cree('span', '', SM.jcol ? 'Collisions : montrées' : 'Collisions : cachées'));
+}, ico('cible'), cree('span', '', SM.jcol ? 'Cercles montrés' : 'Cercles cachés'));
 col.id = 'sjcol';
+col.setAttribute('aria-label', SM.jcol ? 'Cacher les cercles de collision et l’emprise' : 'Montrer les cercles de collision et l’emprise');
 col.classList.toggle('on', SM.jcol);
 const loin = btnAcc('stgros contour', () => {
 SM.loin = !SM.loin;
