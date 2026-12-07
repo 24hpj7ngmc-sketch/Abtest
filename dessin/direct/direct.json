@@ -1,25 +1,15 @@
 {
  "v": 1,
  "etat": "encours",
- "n": 6,
+ "n": 7,
  "cle": "essai.fontaine",
  "page": "index.html",
  "nom": "Fontaine céleste d’essai",
  "qui": "Claude de Grand Dieu tout-puissant",
- "phrase": "La vasque du haut, les filets d'eau et le petit dôme doré",
- "heure": "2026-12-07T07:59:58Z",
- "source": "../direct-essai/fontaine3.js",
+ "phrase": "Le cristal violet qui flotte et brille au-dessus du dôme",
+ "heure": "2026-12-07T08:02:05Z",
+ "source": "../direct-essai/fontaine4.js",
  "etapes": [
-  {
-   "n": 2,
-   "fichier": "etapes/2.js",
-   "heure": "2026-12-07T07:27:39Z",
-   "phrase": "J’ajoute la lanterne et sa galerie",
-   "cle": "essai.phare",
-   "page": "index.html",
-   "nom": "Phare d’essai",
-   "source": "../../../tmp/claude-0/s/672722310121/scratchpad/direct/phare2.js"
-  },
   {
    "n": 3,
    "fichier": "etapes/3.js",
@@ -59,6 +49,16 @@
    "page": "index.html",
    "nom": "Fontaine céleste d’essai",
    "source": "../direct-essai/fontaine3.js"
+  },
+  {
+   "n": 7,
+   "fichier": "etapes/7.js",
+   "heure": "2026-12-07T08:02:05Z",
+   "phrase": "Le cristal violet qui flotte et brille au-dessus du dôme",
+   "cle": "essai.fontaine",
+   "page": "index.html",
+   "nom": "Fontaine céleste d’essai",
+   "source": "../direct-essai/fontaine4.js"
   }
  ]
 }
