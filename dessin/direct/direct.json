@@ -1,14 +1,14 @@
 {
  "v": 1,
  "etat": "encours",
- "n": 4,
+ "n": 5,
  "cle": "essai.fontaine",
  "page": "index.html",
  "nom": "Fontaine céleste d’essai",
  "qui": "Claude de Grand Dieu tout-puissant",
- "phrase": "Je pose le socle en marbre et le grand bassin",
- "heure": "2026-12-07T07:45:42Z",
- "source": "../direct-essai/fontaine1.js",
+ "phrase": "J'ajoute l'eau du bassin et la colonne cannelée",
+ "heure": "2026-12-07T07:46:51Z",
+ "source": "../direct-essai/fontaine2.js",
  "etapes": [
   {
    "n": 1,
@@ -49,6 +49,16 @@
    "page": "index.html",
    "nom": "Fontaine céleste d’essai",
    "source": "../direct-essai/fontaine1.js"
+  },
+  {
+   "n": 5,
+   "fichier": "etapes/5.js",
+   "heure": "2026-12-07T07:46:51Z",
+   "phrase": "J'ajoute l'eau du bassin et la colonne cannelée",
+   "cle": "essai.fontaine",
+   "page": "index.html",
+   "nom": "Fontaine céleste d’essai",
+   "source": "../direct-essai/fontaine2.js"
   }
  ]
 }
