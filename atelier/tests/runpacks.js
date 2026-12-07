@@ -276,27 +276,44 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     Object.values(TR).every(o => o.tri > 0),
     TR
   );
-  // le Marchand de près (capture)
-  if (SHOT) {
-    await A.evaluate(() => {
-      const g = __g(),
-        B = g.save.vil.find(o => o.t === 'marchand'),
-        // de biais (devant lui, c'est le Hall des héros)
-        a = g.vilMonde(B, g.rOf(B) + 16, g.rOf(B) + 6),
-        b = g.vilMonde(B, 0, 0);
-      clearInterval(window.__camI);
-      window.__camI = setInterval(() => {
-        g.LB.x = a[0];
-        g.LB.z = a[1];
-        g.LB.y = g.walkAt(a[0], a[1], 1e9) + 4;
-        g.LB.vy = 0;
-        g.LB.yaw = Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]));
-        g.LB.pitch = 0.08;
-      }, 16);
-    });
-    await sleep(2200);
-    await A.screenshot({ path: 'shots/packs-marchand' + (R128 ? '-r128' : '') + '.png' });
-  }
+  // le Marchand de biais (devant lui, c'est le Hall des héros), au niveau 6 puis au niveau 1
+  if (SHOT)
+    for (const L of [6, 1]) {
+      await A.evaluate(L => {
+        const g = __g(),
+          B = g.save.vil.find(o => o.t === 'marchand');
+        if (g.lvOf(B) !== L) {
+          B.l = L;
+          g.vilRe(B);
+        }
+        const d = g.rOf(B),
+          a = g.vilMonde(B, d * 0.9 + 12, d * 0.9 + 12),
+          b = g.vilMonde(B, 0, 0);
+        clearInterval(window.__camI);
+        window.__camI = setInterval(() => {
+          g.LB.x = a[0];
+          g.LB.z = a[1];
+          g.LB.y = g.walkAt(a[0], a[1], 1e9) + (L > 3 ? 7 : 3);
+          g.LB.vy = 0;
+          g.LB.yaw = Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]));
+          g.LB.pitch = 0.02;
+        }, 16);
+      }, L);
+      await A.waitForFunction(
+        L => {
+          const g = __g(),
+            B = g.save.vil.find(o => o.t === 'marchand'),
+            u = g.vilV.get(B.id).userData;
+          return u.pks && u.pks.L === L;
+        },
+        L,
+        { timeout: 60000 }
+      ).catch(() => {});
+      const f0 = await A.evaluate(() => window.__lframes);
+      await A.waitForFunction(f0 => window.__lframes > f0 + 15, f0, { timeout: 30000 }).catch(() => {});
+      await A.screenshot({ path: 'shots/packs-marchand' + L + (R128 ? '-r128' : '') + '.png' });
+      console.log('Marchand niveau ' + L + ' : ' + JSON.stringify(await A.evaluate(() => __g().PKS.info.marchand)));
+    }
   // ---- 2. éteindre par le bouton DEV (sans recharger), puis rallumer
   await A.evaluate(() => {
     clearInterval(window.__camI);

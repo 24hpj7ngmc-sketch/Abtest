@@ -99,6 +99,7 @@ const pksSst = (a, b, v) => {
 // l'essai doit-il être allumé ici ? Une île d'essai « au maximum » à soi, ou chez un pote venu sur une île d'essai ; jamais sur une vraie île
 function packsVoulu() {
   if (window.__nopacks) return false;
+  if (location.protocol === 'file:' && !window.__packsURL) return false; // une page ouverte du disque (les tests) ne peut pas lire packs/
   const E = window.ESSAI && window.ESSAI.essai();
   if (!E || !(E.sorte === 'pote' || (E.sorte === 'mien' && E.depart === 'max'))) return false;
   try {
