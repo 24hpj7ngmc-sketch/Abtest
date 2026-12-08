@@ -1,4 +1,4 @@
-// (V21.7) La charte du pivert (commun/charte.js) : une seule source pour les couleurs (CHARTE), les classes communes (.pv-…), la page DEV « La charte du pivert ».
+// (V21.3) La charte du pivert (commun/charte.js) : une seule source pour les couleurs (CHARTE), les classes communes (.pv-…), la page DEV « La charte du pivert ».
 // usage : ./mktest.sh puis node tests/runcharte.js   (≈ 5 s)
 const { chromium } = require('playwright');
 const path = require('path');

@@ -1,4 +1,4 @@
-// [commun/charte.js] (V21.7, commande de Grand Dieu tout-puissant « la roue du Marteau et la charte du pivert », étape 1) La charte du pivert : LA source unique des couleurs
+// [commun/charte.js] (V21.3, commande de Grand Dieu tout-puissant « la roue du Marteau et la charte du pivert », étape 1) La charte du pivert : LA source unique des couleurs
 // des menus de l'île (plus tard des jeux). Les couleurs viennent d'un pivert (le brun, la cannelle de la calotte, la crème de la poitrine, le gris du bec) et des autres pics
 // d'Europe (pic vert, pic épeiche, pic mar) : subtiles et naturelles. Plus de bleu nuit sur l'île.
 // Ses règles : le rouge est réservé à ce qui refuse ou détruit (Supprimer, Refuser, Quitter, Ranger), aux dégâts et au danger ; le vert, c'est valider (Poser, Améliorer, Acheter,
