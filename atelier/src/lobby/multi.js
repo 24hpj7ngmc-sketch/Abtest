@@ -905,16 +905,15 @@ function lobPgMaj(now) {
     npub({ pg: null });
   }
 }
-// (V21.5, la charte du pivert) la couleur de chacun : une par membre (CHARTE.CREW : cannelle, rose, jaune, lavande, ardoise, ivoire ; ni vert ni rouge),
-// toi d'abord, puis les autres dans l'ordre de leur clé ; calculée sur chaque téléphone (les couleurs ne passent jamais par le réseau)
-const PGCOL = CHARTE.CREW;
+// la couleur de chacun : celle de son héros, ou une couleur à lui quand deux joueurs ont le même héros
+const PGCOL = ['#ff6a3d', '#3fa9ff', '#5fd068', '#ffd93b', '#c58aff', '#ff7ac6'];
 function lobJoueurs() {
   const L = [
       {
         id: 'moi',
         nom: LN.nm || EL[tHero].hero,
         moi: true,
-        couleur: PGCOL[0],
+        couleur: elc(elH(tHero)),
         x: LB.x,
         y: LB.y,
         z: LB.z,
@@ -927,7 +926,7 @@ function lobJoueurs() {
     L.push({
       id: k,
       nom: o.nm || EL[o.el].hero,
-      couleur: PGCOL[L.length % PGCOL.length],
+      couleur: elc(o.ee || o.el),
       x: o.x,
       y: o.y,
       z: o.z,
@@ -935,6 +934,17 @@ function lobJoueurs() {
       cap: -o.yaw - Math.PI / 2
     });
   }
+  // (V21.5, la charte du pivert, sur son île d'essai) une couleur par membre (CHARTE.CREW : cannelle, rose, jaune, lavande, ardoise, ivoire ; ni vert ni rouge),
+  // toi d'abord, puis les autres dans l'ordre de leur clé ; calculée sur chaque téléphone (les couleurs ne passent jamais par le réseau)
+  if (pvOn()) {
+    L.forEach((q, i) => (q.couleur = CHARTE.CREW[i % CHARTE.CREW.length]));
+    return L;
+  }
+  const n = {};
+  for (const q of L) n[q.couleur] = (n[q.couleur] || 0) + 1;
+  L.forEach((q, i) => {
+    if (n[q.couleur] > 1 && !q.moi) q.couleur = PGCOL[i % PGCOL.length];
+  });
   return L;
 }
 // un point du monde sur l'écran (repère de l'ATH : w × h) : { sx, sy, dist, derriere } ; derrière la caméra, la projection est donnée en miroir (l'ATH la remet à l'endroit)

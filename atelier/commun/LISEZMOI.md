@@ -59,7 +59,7 @@ Décision de Frédéric (1er déc. 2026) : « un onglet Paramètres dans la mini
 Une page qui s'ouvre arrive par la droite (classe `cm-entre`, 0,2 s) ; « ‹ Retour » la renvoie à droite : l'ancien contenu est gardé 260 ms dans un `div.cm-sort`, sans `id` ni `data-*` (les tests ne le confondent pas avec le neuf). Le contenu neuf est dans le DOM dès l'ouverture. `prefers-reduced-motion` coupe le mouvement.
 
 # Le menu des portails (`portail-menu.js`, variable `PORTAILMENU`)
-**Couleurs (V21.5, la charte du pivert)** : le module lit les variables de la page (`--fg`, `--mute`, `--line`, `--panel-solid`, `--gold`, `--ok` (le bouton qui valide, vert), `--ok-ombre`, `--encre`, `--choisi`, `--pm-fond` (le fond du panneau)) ; ses valeurs de secours sont celles de la charte (`charte.js`). Un bouton désactivé : brun clair, pointillés, cadenas, la raison dessous.
+**Couleurs (V21.5, la charte du pivert)** : sur son île d'essai seulement, `src/page/style.css` (fin du fichier, sous `html.pivert`) repeint ce menu aux couleurs de la charte (`charte.js`) : panneau en dégradé brun, JOUER et le bouton des pages en vert, désactivé en brun clair à pointillés avec cadenas et la raison dessous. Le module lui-même n'a pas changé.
 
 
 Le menu commun des deux portails (L'Île des Cinq, Dernier Toit), collé par `src/ORDRE` juste après `carte-menu.js`. Original ici ; le contenu (héros, armes, partie, bonus) est écrit par `src/lobby/portail.js`.

@@ -11,18 +11,18 @@ function lobBandeau() {
     {
       nom: '',
       valeur: EL[cur].hero + ' niv. ' + hLevel(cur),
-      couleur: CHARTE.EL[elH(cur)] ? CHARTE.EL[elH(cur)].c : hc(cur)
+      couleur: pvC(CHARTE.EL[elH(cur)] ? CHARTE.EL[elH(cur)].c : hc(cur), hc(cur))
     },
     // (pastilles G) les valeurs AFFICHÉES : elles rattrapent le vrai total en comptant (lobby/gainsvol.js)
-    Object.assign(gvStat('or'), { nom: 'Or', couleur: CHARTE.RES.or.c }),
-    Object.assign(gvStat('ecl'), { nom: 'Éclats', couleur: CHARTE.RES.eclats.c })
+    Object.assign(gvStat('or'), { nom: 'Or', couleur: MAT.or.c }),
+    Object.assign(gvStat('ecl'), { nom: 'Éclats', couleur: pvC(CHARTE.RES.eclats.c, undefined) })
   ]);
   // (crew céleste) le nom du crew remplace « Île de Fred » ; un invité voit le nom de l'île et ses membres, pas la caisse
   ath.encart(
     crew || CREW.on ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île',
     [
       { nom: 'Évolution', valeur: L + ' / 6' },
-      { nom: 'Caisse', valeur: crew ? crewSep(CREW.caisse) : null, couleur: CHARTE.RES.or.c },
+      { nom: 'Caisse', valeur: crew ? crewSep(CREW.caisse) : null, couleur: MAT.or.c },
       { nom: 'Membres', valeur: (crew || CREW.on) && crewN() ? crewN() : null }
     ].concat(matEncart())
   ); // (ressources) l'Alzium et le Marbrufle de l'île (lobby/materiaux.js)
@@ -98,6 +98,7 @@ function lobEcran() {
   lobBoutons();
   lobMulti();
   roueTick(); // (V21.4) la roue, sur son île d'essai (lobby/roue.js)
+  pivertTick(); // (V21.5) la charte du pivert, sur son île d'essai (lobby/pivert.js)
   ath.dev(!!save.dev, null); // (V18.6) aussi sur l'île d'un autre (les potes sur ton île) : dev.js n'y garde que les outils qui ne touchent pas à son île
   ath.tic();
 }

@@ -1,13 +1,21 @@
 // [lobby/pivert.js] (V21.5, « la roue du Marteau et la charte du pivert », étape « tous les menus de l'île à la charte ») La charte du pivert sur l'île :
 // CHARTE.css() pose les variables --pv-… dès le chargement (src/page/style.css s'en sert pour --fg, --panel-solid, --line, --mute, --gold, --ok… : tous les menus de l'île) ;
 // puis l'habit de l'île pour les modules communs qu'on ne change pas ici (l'ATH, ath/ath.js, et le menu de la carte, commun/carte-menu.js, ont des copies dans les jeux) :
-// sous `html.lobby` seulement, donc jamais dans les mini-jeux (ils tournent dans leur iframe, avec leurs couleurs, jusqu'à leur tour).
+// Sur son île d'essai seulement (« On ne met rien sur les vraies îles pour l'instant ! ») : la classe `pivert` de <html>, posée à chaque image par pivertTick()
+// quand consOn() ; les règles sont sous `html.pivert` (ici, et à la fin de src/page/style.css). Les mini-jeux (dans leur iframe) n'en ont jamais.
+// pvC(charte, avant) : la couleur de la charte sur l'île d'essai, celle d'avant ailleurs (pour les couleurs écrites par le code).
 // Les couleurs viennent toutes de CHARTE (commun/charte.js) : rien n'est écrit en dur ici.
 CHARTE.css();
+const pvOn = () => document.documentElement.classList.contains('pivert'),
+  pvC = (charte, avant) => (pvOn() ? charte : avant);
+function pivertTick() {
+  const on = typeof consOn === 'function' && consOn();
+  if (on !== pvOn()) document.documentElement.classList.toggle('pivert', on);
+}
 (() => {
   const C = CHARTE.C,
     a = CHARTE.rgba,
-    L = 'html.lobby ',
+    L = 'html.pivert ',
     fond = a(C.fond, 0.82),
     fondF = a(C.fond, 0.92),
     ok = `linear-gradient(180deg,#9ac377,${C.vert})`;

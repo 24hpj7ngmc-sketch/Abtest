@@ -7,7 +7,7 @@
 # ../commun/carte-menu.js (V16.1, le menu de la grande carte : CARTEMENU, onglets Paramètres / Lobby / Multi) : l'original, lu tel quel ; lobby/carte.js s'en sert.
 # ../commun/portail-menu.js (V16.7, le menu des portails : PORTAILMENU, accueil à lignes, pages qui glissent, JOUER en bas, écran de chargement) : l'original, lu tel quel, juste après le menu de la carte ; lobby/portail.js s'en sert.
 # ../commun/charte.js (V21.3, la charte du pivert : CHARTE, la source unique des couleurs des menus) : l'original, lu tel quel, juste après le menu des portails.
-# lobby/pivert.js (V21.5, la charte du pivert sur l'île : CHARTE.css() au chargement, et l'habit de l'île pour l'ATH et le menu de la carte, sous html.lobby) : juste avant lobby/base.js.
+# lobby/pivert.js (V21.5, la charte du pivert sur son île d'essai : CHARTE.css() au chargement, la classe pivert de <html>, l'habit de l'ATH et du menu de la carte sous html.pivert) : juste avant lobby/base.js.
 # ../commun/roue.js (V21.4, LA ROUE : LAROUE, le choix de l'outil d'un geste) : l'original, lu tel quel, juste après la charte ; lobby/roue.js le branche (après lobby/eau.js).
 # lobby/deblocage.js (V14.1, la règle des places : héros, armes, éléments) vient juste après lobby/elements.js : il pose save.hown, save.wown et save.hwAll au chargement, avant l'état du lobby.
 # lobby/elements.js (V14.0, le Hall des éléments) vient juste après interface/armes.js : il pose save.ma et save.elAll avant que quoi que ce soit ne demande l'élément d'un héros (elH, elOk).

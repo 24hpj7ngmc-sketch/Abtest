@@ -258,7 +258,7 @@ BATD.mairie = () => {
     tr = H - L;
   return {
     sous: 'Les villageois de l’île : choisis qui travaille où.',
-    mon: [{ texte: H + ' habitants · ' + L + ' libre' + (L > 1 ? 's' : ''), couleur: CHARTE.C.vert }],
+    mon: [{ texte: H + ' habitants · ' + L + ' libre' + (L > 1 ? 's' : ''), couleur: pvC(CHARTE.C.vert, '#5fd068') }],
     lignes: [
       {
         id: 'postes',
@@ -273,7 +273,9 @@ BATD.mairie = () => {
       postes: {
         titre: 'Répartir les villageois',
         largeur: 780,
-        monnaies: [{ texte: H + ' habitants · ' + L + ' libre' + (L > 1 ? 's' : ''), couleur: CHARTE.C.vert }],
+        monnaies: [
+          { texte: H + ' habitants · ' + L + ' libre' + (L > 1 ? 's' : ''), couleur: pvC(CHARTE.C.vert, '#5fd068') }
+        ],
         corps: metCorps,
         action: null
       }

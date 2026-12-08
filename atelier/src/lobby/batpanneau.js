@@ -26,7 +26,7 @@ const BPN = {
     carriere: ['Carrière de Marbrufle', 'la Carrière de Marbrufle'] // (ressources) BATD.carriere : lobby/carrieres.js
   },
   BPOR = () => ({ texte: String(save.gold) + ' or', couleur: MAT.or.c }),
-  BPEC = e => ({ texte: save.sh[e] + ' éclats', couleur: CHARTE.RES.eclats.c });
+  BPEC = e => ({ texte: save.sh[e] + ' éclats', couleur: pvC(CHARTE.RES.eclats.c, '#3fa9ff') });
 let bpElSel = { heros: '', armes: '' };
 // le Guide demande si un panneau a été ouvert puis refermé (page : celle qu'il faut avoir vue)
 function batSeen(k, page) {
@@ -160,16 +160,17 @@ function bpPageAmel(B) {
       return {
         texte: 'AMÉLIORER',
         // (V21.5, la charte) le prix sous le bouton, comme le croquis « charte-ameliorer »
-        sous: save.dev
-          ? ''
-          : [
-              E.p.or && matSep(E.p.or) + ' or',
-              E.p.az && matSep(E.p.az) + ' Alzium',
-              E.p.mb && matSep(E.p.mb) + ' Marbrufle',
-              E.chrono && chanDuree(E.chrono)
-            ]
-              .filter(Boolean)
-              .join(' · '),
+        sous:
+          save.dev || !pvOn()
+            ? ''
+            : [
+                E.p.or && matSep(E.p.or) + ' or',
+                E.p.az && matSep(E.p.az) + ' Alzium',
+                E.p.mb && matSep(E.p.mb) + ' Marbrufle',
+                E.chrono && chanDuree(E.chrono)
+              ]
+                .filter(Boolean)
+                .join(' · '),
         desactive: !!E.why,
         raison: E.why,
         id: 'batGo',

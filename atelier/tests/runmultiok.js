@@ -301,7 +301,7 @@ const SHOT = !!process.env.SHOT,
     return { pts, col: a.couleur };
   });
   ok(
-    'mini-carte de B : A à sa couleur de membre (charte du pivert) (' + mp2.col + ')',
+    'mini-carte de B : A à la couleur de son héros (' + mp2.col + ')',
     mp2.pts.some(p => proche(p, rgb(mp2.col), 45)),
     mp2
   );
