@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V21.8</title>
+<title>Abtest. V21.9</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -37454,6 +37454,7 @@ TGS.root.add(m);
 function tgMarche() {
 for (const T of TGS.L) LWALK.push({ x: T.x, z: T.z, R: T.R - 0.35, y: T.h + 0.06 });
 if (typeof pgMarche === 'function') pgMarche();
+if (typeof pgCoinsMarche === 'function') pgCoinsMarche();
 }
 function tgBloque(x0, z0, x1, z1, y) {
 for (const T of TGS.L) {
@@ -37469,6 +37470,7 @@ if (!planGOn()) return false;
 if (Math.hypot(x - PLANG_PLACE[0], z - PLANG_PLACE[1]) < PLANG_PLACE[2] + d + 1) return true;
 for (const p of PLANG_LIBRES) if (Math.hypot(x - p[0], z - p[1]) < p[2] + d + 1) return true;
 for (const T of TGS.L) if (Math.hypot(x - T.x, z - T.z) < T.R + d + 1.5) return true;
+if (typeof PGK !== 'undefined') for (const v of PGK.vide) if (Math.hypot(x - v[0], z - v[1]) < v[2] + d) return true;
 return false;
 }
 function planGCarte(g, X, Z, k, big) {
@@ -37493,6 +37495,7 @@ g.lineTo(X(p[0]), Z(p[1]) + s);
 g.stroke();
 }
 g.restore();
+if (typeof pgCoinsCarte === 'function') pgCoinsCarte(g, X, Z, big);
 }
 const PLANG_FORETS = [
 [0, -330, 90, 0],
@@ -37558,13 +37561,13 @@ const PLANG_ROUTES = [
 ];
 const PGC = { cle: '', paths: null, liens: [] };
 const PLANG_COINS = [
-['Belvédère du nord', 0, -420],
-['Les ruines', 405, -150],
-['Le grand arbre', -412, -120],
-['Le ponton', 300, 225],
-['La grotte', -215, 300],
-['La cascade', -370, 220],
-["Belvédère de l'est", 395, 30]
+['Belvédère du nord', 0, -420, 'nord'],
+['Les ruines', 405, -150, 'ruines'],
+['Le grand arbre', -412, -120, 'arbre'],
+['Le ponton', 300, 225, 'ponton'],
+['La grotte', -215, 300, 'grotte'],
+['La cascade', -122, 412, 'cascade'],
+["Belvédère de l'est", 395, 30, 'est']
 ];
 function pgRoutes(N, smp) {
 const nd = k =>
@@ -38171,6 +38174,495 @@ o.push([P.pts[k][0] + px * sd * off, P.pts[k][1] + pz * sd * off, Math.atan2(-px
 }
 }
 return o;
+}
+{
+const { PAL } = K,
+PI = Math.PI,
+SOL = { ground: 0.18, groundH: 0.8 },
+fixe = b => {
+const cuire = b.bake;
+b.bake = o => cuire(Object.assign({}, SOL, o));
+return b;
+},
+CALC = K.mix(PAL.stoneL, PAL.sand, 0.36),
+CALCD = K.mix(PAL.stone, PAL.sand, 0.24),
+PIERRES = [PAL.stone, PAL.stoneL, CALC, CALCD],
+mousse = (b, p, s, g) =>
+b.add(K.rock(1, g || 3, 0, 0.3), {
+p,
+s: [s, s * 0.28, s * 0.8],
+r: [0, (g || 3) * 1.7, 0],
+c: PAL.moss,
+c2: K.mix(PAL.moss, PAL.leafL, 0.5),
+jit: 0.08
+});
+MODELS['set.ponton'] = ctx => {
+const b = K.make(99);
+for (let i = 0; i < 22; i++) {
+const j = b.rnd();
+b.add(K.box(2.36 + j * 0.1, 0.06, 0.42), {
+p: [(j - 0.5) * 0.05, 0.5 + (i % 3) * 0.004, -4.773 + i * 0.4545],
+r: [0, (b.rnd() - 0.5) * 0.03, 0],
+c: K.shade(i % 4 === 1 ? PAL.woodL : PAL.plank, 0.86 + j * 0.22),
+jit: 0.04
+});
+}
+for (const sx of [-1, 1]) {
+b.add(K.box(0.12, 0.14, 9.9), { p: [sx * 0.95, 0.4, 0], c: PAL.woodD });
+[-4.6, -2.3, 0, 2.3, 4.6].forEach((z, k) => {
+b.add(K.cyl(0.1, 0.125, 2.95 + (k % 2) * 0.14, 6), {
+p: [sx * 1.07, -0.525 + (k % 2) * 0.07, z],
+r: [0, k * 0.4, sx * 0.015],
+c: PAL.barkD,
+c2: PAL.wood,
+jit: 0.06
+});
+if (k % 2 === 0) b.add(K.cyl(0.115, 0.115, 0.07, 6, { open: true }), { p: [sx * 1.07, 0.72, z], c: PAL.rope });
+});
+}
+[-4.6, -2.3, 0, 2.3, 4.6].forEach(z => b.add(K.box(2.2, 0.1, 0.1), { p: [0, 0.32, z], c: PAL.woodD }));
+[
+[0.82, 3.5],
+[-0.82, -1.2]
+].forEach(q => {
+b.add(K.cyl(0.085, 0.105, 0.4, 6), { p: [q[0], 0.73, q[1]], c: PAL.iron }).add(K.cyl(0.14, 0.11, 0.07, 6), {
+p: [q[0], 0.96, q[1]],
+c: PAL.ironL
+});
+});
+b.add(K.torus(0.24, 0.055, 4, 8), { p: [-0.55, 0.585, 3.9], r: [PI / 2, 0, 0], c: PAL.rope });
+b.add(
+K.tube(
+K.curve(
+[
+[0.82, 0.82, 3.5],
+[1, 0.7, 3.9],
+[1.1, 0.55, 4.3],
+[1.07, 0.75, 4.6]
+],
+6
+),
+0.028,
+3,
+{ open: true }
+),
+{ c: PAL.rope }
+);
+return fixe(b);
+};
+MODELS['set.barque'] = ctx => {
+const b = K.make(100),
+Z = [-1.75, -1.2, -0.4, 0.5, 1.25, 1.8],
+GW = [0.42, 0.62, 0.72, 0.66, 0.4, 0],
+GY = [0.42, 0.36, 0.33, 0.36, 0.46, 0.62],
+CW = [0.3, 0.46, 0.54, 0.48, 0.26, 0],
+CY = [-0.05, -0.12, -0.14, -0.12, -0.04, 0.14],
+KY = [-0.12, -0.2, -0.22, -0.2, -0.1, 0.14];
+for (let i = 0; i < 5; i++)
+for (const sd of [1, -1]) {
+const j = b.rnd();
+b.add(
+K.face(
+[
+[0, KY[i], Z[i]],
+[0, KY[i + 1], Z[i + 1]],
+[sd * CW[i + 1], CY[i + 1], Z[i + 1]],
+[sd * CW[i], CY[i], Z[i]]
+],
+{ dbl: true }
+),
+{ c: K.shade(PAL.woodD, 1 + j * 0.2), jit: 0.05 }
+);
+b.add(
+K.face(
+[
+[sd * CW[i], CY[i], Z[i]],
+[sd * CW[i + 1], CY[i + 1], Z[i + 1]],
+[sd * GW[i + 1], GY[i + 1], Z[i + 1]],
+[sd * GW[i], GY[i], Z[i]]
+],
+{ dbl: true }
+),
+{ c: K.shade(i % 2 ? PAL.wood : PAL.plank, 0.9 + j * 0.2), jit: 0.05 }
+);
+}
+b.add(
+K.face(
+[
+[0, KY[0], Z[0]],
+[CW[0], CY[0], Z[0]],
+[GW[0], GY[0], Z[0]],
+[-GW[0], GY[0], Z[0]],
+[-CW[0], CY[0], Z[0]]
+],
+{ dbl: true }
+),
+{ c: PAL.wood, jit: 0.05 }
+);
+for (const sd of [1, -1])
+b.add(
+K.tube(
+Z.map((z, i) => [sd * GW[i], GY[i] + 0.01, z]),
+0.04,
+4
+),
+{ c: PAL.woodL }
+);
+b.add(K.box(0.08, 0.52, 0.1), { p: [0, 0.44, 1.8], r: [0.35, 0, 0], c: PAL.woodD }).add(K.box(0.07, 0.1, 3.4), {
+p: [0, -0.2, -0.05],
+c: PAL.woodD
+});
+b.add(K.box(1.3, 0.05, 0.26), { p: [0, 0.2, -0.62], c: PAL.plank })
+.add(K.box(1.22, 0.05, 0.26), { p: [0, 0.22, 0.58], c: PAL.plank })
+.add(K.box(0.62, 0.05, 0.3), { p: [0, 0.28, -1.5], c: PAL.woodL })
+.add(K.box(0.74, 0.03, 2.5), { p: [0, -0.1, -0.2], c: PAL.plank });
+[
+[0.36, 0.3, 0.12, -0.1],
+[-0.2, 0.26, -0.08, 0.06]
+].forEach((q, i) =>
+b.group({ p: [q[0], q[1], -0.1], r: [q[2], q[3], 0] }, b => {
+b.add(K.cyl(0.024, 0.024, 2.3, 4), { r: [PI / 2, 0, 0], c: PAL.woodL });
+b.add(K.box(0.15, 0.02, 0.5), { p: [0, 0, 1.3], c: PAL.plank });
+})
+);
+b.sym(sd => b.add(K.box(0.05, 0.12, 0.05), { p: [sd * 0.71, 0.4, -0.2], c: PAL.iron }));
+b.add(K.torus(0.15, 0.04, 3, 6), { p: [0, -0.04, 1.05], r: [PI / 2, 0, 0], c: PAL.rope }).add(
+K.cyl(0.2, 0.16, 0.2, 6),
+{ p: [0.2, 0.02, -1.1], c: PAL.rope, c2: PAL.cream }
+);
+return fixe(b);
+};
+MODELS['set.rambarde'] = ctx => {
+const b = K.make(9101);
+b.add(K.box(4.1, 0.24, 0.56, 0.96, 0.96), { p: [0, 0.12, 0], c: CALCD, jit: 0.05 });
+for (let i = 0; i < 8; i++) {
+const x = -1.62 + i * 0.463;
+b.add(
+K.lathe(
+[
+[0.1, 0.24],
+[0.13, 0.32],
+[0.07, 0.5],
+[0.11, 0.7],
+[0.075, 0.84]
+],
+6,
+{ capT: true }
+),
+{ p: [x, 0, 0], c: i % 3 ? PAL.stoneL : CALC, jit: 0.05 }
+);
+}
+b.add(K.box(4.2, 0.13, 0.46, 0.96, 0.96), { p: [0, 0.92, 0], c: PAL.stoneL, jit: 0.04 });
+b.sym(sd => {
+b.add(K.box(0.42, 1.12, 0.52, 0.94, 0.94), { p: [sd * 2, 0.56, 0], c: CALC, jit: 0.05 }).add(
+K.box(0.5, 0.1, 0.6),
+{ p: [sd * 2, 1.17, 0], c: PAL.stoneL }
+);
+});
+mousse(b, [-1.2, 0.25, 0.25], 0.22, 4);
+return fixe(b);
+};
+MODELS['set.banc'] = ctx => {
+const b = K.make(9102);
+b.sym(sd =>
+b.add(K.box(0.32, 0.46, 0.5, 0.9, 0.9), { p: [sd * 0.78, 0.23, 0], c: K.shade(CALCD, 0.95), jit: 0.05 })
+);
+for (let i = 0; i < 3; i++)
+b.add(K.box(1.95, 0.07, 0.15), {
+p: [0, 0.5, -0.17 + i * 0.17],
+c: K.shade(i % 2 ? PAL.plank : PAL.wood, 0.95 + b.rnd() * 0.1),
+jit: 0.04
+});
+b.sym(sd => b.add(K.box(0.09, 0.5, 0.08), { p: [sd * 0.78, 0.74, -0.24], r: [-0.18, 0, 0], c: PAL.woodD }));
+for (let i = 0; i < 2; i++)
+b.add(K.box(1.95, 0.13, 0.05), {
+p: [0, 0.72 + i * 0.2, -0.26 - i * 0.035],
+r: [-0.18, 0, 0],
+c: i ? PAL.woodL : PAL.wood,
+jit: 0.04
+});
+return fixe(b);
+};
+MODELS['set.muret'] = ctx => {
+const b = K.make(9103);
+[5, 4, 2].forEach((n, r) => {
+for (let i = 0; i < n; i++) {
+const w = 0.58 + b.rnd() * 0.12,
+x = -1.25 + i * 0.62 + (r % 2) * 0.3;
+b.add(K.box(w, 0.34, 0.5, 0.94, 0.94), {
+p: [x, 0.17 + r * 0.35, (b.rnd() - 0.5) * 0.05],
+r: [0, (b.rnd() - 0.5) * 0.08, 0],
+c: K.shade(PIERRES[(i + r) % 4], 0.9 + b.rnd() * 0.15),
+jit: 0.05
+});
+}
+});
+b.add(K.box(0.5, 0.3, 0.46, 0.94, 0.94), { p: [0.95, 0.15, 0.75], r: [0.2, 0.6, 0.1], c: CALCD, jit: 0.05 }).add(
+K.rock(0.22, 3, 0, 0.3),
+{ p: [-0.6, 0.1, 0.6], c: PAL.stone }
+);
+mousse(b, [-0.95, 1.05, 0], 0.24, 4);
+mousse(b, [0.4, 0.7, 0.2], 0.2, 7);
+return fixe(b);
+};
+}
+const PGK = { root: null, obs: [], vide: [], marche: [], ancre: {}, t: 0, tb: 0 },
+PGK_R = 26;
+const pgCoin = id => PLANG_COINS.find(c => c[3] === id);
+const pgVus = () => (Array.isArray(save.coinsG) ? save.coinsG : []);
+function pgCoinsPlan() {
+const o = { pieces: [], obs: [], vide: [], marche: [], ancre: {} };
+PGK.vide = o.vide;
+if (!planGOn()) return o;
+const piece = (m, x, z, ry, s, y) => o.pieces.push({ m, x, z, ry, s: s || 1, y: y === undefined ? hAt(x, z) : y });
+for (const id of ['nord', 'est']) {
+const c = pgCoin(id),
+l = Math.hypot(c[1], c[2]),
+ux = c[1] / l,
+uz = c[2] / l,
+tx = uz,
+tz = -ux,
+ry = Math.atan2(ux, uz),
+h = r => hAt(ux * r, uz * r);
+let E = l;
+for (let r = l; r <= RI - 6; r++) {
+if (h(r) - h(r + 3) > 0.9) break;
+E = r - 1;
+}
+for (const k of [-1, 0, 1]) {
+const r = E - Math.abs(k) * 0.5,
+x = ux * r + tx * k * 4.05,
+z = uz * r + tz * k * 4.05;
+piece('set.rambarde', x, z, ry - k * 0.02);
+for (const f of [-1.5, 0, 1.5]) o.obs.push([x + tx * f, z + tz * f, 0.7]);
+}
+const bx = ux * (E - 4.2),
+bz = uz * (E - 4.2);
+piece('set.banc', bx, bz, ry);
+o.obs.push([bx + tx * 0.6, bz + tz * 0.6, 0.45], [bx - tx * 0.6, bz - tz * 0.6, 0.45]);
+o.vide.push([ux * (E - 2.5), uz * (E - 2.5), 9]);
+o.ancre[id] = [ux * (E - 3), uz * (E - 3)];
+}
+{
+const c = pgCoin('ruines'),
+x = c[1],
+z = c[2],
+ry = Math.atan2(-x, -z);
+piece('set.arche', x, z, ry);
+o.obs.push(
+[x + Math.cos(ry) * 1.5, z - Math.sin(ry) * 1.5, 0.6],
+[x - Math.cos(ry) * 1.5, z + Math.sin(ry) * 1.5, 0.6]
+);
+[
+[0.5, 7, 1.15],
+[1.7, 8.5, 1],
+[2.9, 6.8, 1.3],
+[3.9, 8, 1.05],
+[5.2, 7.4, 1.2]
+].forEach(([a, r, s], i) => {
+const cx = x + Math.sin(ry + a) * r,
+cz = z + Math.cos(ry + a) * r;
+piece('set.colonne', cx, cz, i * 1.3, s);
+o.obs.push([cx, cz, 0.55 * s]);
+});
+[
+[1.1, 11, 0.3],
+[2.4, 11.5, -0.4],
+[4.6, 10.5, 0.2]
+].forEach(([a, r, d]) => {
+const cx = x + Math.sin(ry + a) * r,
+cz = z + Math.cos(ry + a) * r,
+rr = ry + a + Math.PI / 2 + d;
+piece('set.muret', cx, cz, rr);
+for (const f of [-0.9, 0.9]) o.obs.push([cx + Math.cos(rr) * f, cz - Math.sin(rr) * f, 0.45]);
+});
+o.vide.push([x, z, 14]);
+o.ancre.ruines = [x, z];
+}
+{
+const c = pgCoin('arbre');
+let A = [c[1], c[2]],
+hb = hAt(c[1], c[2]);
+for (
+let r = 4;
+r <= 20;
+r += 4
+)
+for (let a = 0; a < 6.28; a += 0.4) {
+const x = c[1] + Math.cos(a) * r,
+z = c[2] + Math.sin(a) * r,
+y = hAt(x, z),
+pe = Math.abs(hAt(x + 3, z) - hAt(x - 3, z)) + Math.abs(hAt(x, z + 3) - hAt(x, z - 3));
+if (pe < 3 && y > hb + 0.5 && Math.hypot(x, z) < RI - 16) {
+hb = y;
+A = [x, z];
+}
+}
+o.vide.push([A[0], A[1], 7]);
+o.ancre.arbre = A;
+}
+{
+const c = pgCoin('ponton');
+let best = null;
+for (let a = 0; a < 6.28; a += 0.09) {
+const ux = Math.cos(a),
+uz = Math.sin(a),
+h = r => hAt(c[1] + ux * r, c[2] + uz * r);
+let rs = -1;
+for (let r = 0; r < 70; r += 1)
+if (h(r) < 0.4) {
+rs = r;
+break;
+}
+if (rs < 0 || h(rs + 6) > -0.9 || h(rs + 10) > -0.9) continue;
+const sc = rs * 0.15 + (h(rs - 5) - h(rs)) * 1.5;
+if (!best || sc < best.sc) best = { sc, rs, ux, uz };
+}
+if (best) {
+const { ux, uz } = best,
+sx = c[1] + ux * best.rs,
+sz = c[2] + uz * best.rs,
+yd = Math.max(hAt(sx, sz), -0.75) + 0.4,
+y = yd - 0.5,
+ry = Math.atan2(ux, uz),
+mx = sx + ux * 4.6,
+mz = sz + uz * 4.6;
+piece('set.ponton', mx, mz, ry, 1, y);
+piece('set.barque', sx + ux * 8 + uz * 2.4, sz + uz * 8 - ux * 2.4, ry + 0.25, 1, -0.75);
+o.marche.push({ q: [sx, sz, uz, ux], x0: -1.2, x1: 1.2, z0: -0.7, z1: 9.5, ya: yd + 0.06, yb: yd + 0.06 });
+o.vide.push([sx, sz, 5], [mx, mz, 6]);
+o.ancre.ponton = [mx, mz];
+}
+}
+if (PAY.caveF) o.ancre.grotte = PAY.caveF;
+{
+const c = pgCoin('cascade');
+o.ancre.cascade = [c[1], c[2]];
+}
+return o;
+}
+function pgGrotte() {
+const c = pgCoin('grotte');
+let best = null;
+for (let r = 0; r <= 33; r += 3)
+for (let a = 0; a < 6.28; a += 0.26) {
+const x = c[1] + Math.cos(a) * r,
+z = c[2] + Math.sin(a) * r,
+gx = (hAt(x + 3, z) - hAt(x - 3, z)) / 6,
+gz = (hAt(x, z + 3) - hAt(x, z - 3)) / 6,
+sl = Math.hypot(gx, gz);
+if (sl < 0.3 || payNearRoad(x, z, 7)) continue;
+const d = [-gx / sl, -gz / sl],
+sc = Math.abs(sl - 0.6) + r * 0.012;
+if (!best || sc < best.sc) best = { sc, d, x, z, bx: x - d[0] * 4, bz: z - d[1] * 4 };
+}
+return best;
+}
+function pgCoinsDecor() {
+if (PGK.root) {
+PAY.root.remove(PGK.root);
+PGK.root = null;
+}
+const o = pgCoinsPlan();
+PGK.obs = o.obs;
+PGK.marche = o.marche;
+PGK.ancre = o.ancre;
+if (!o.pieces.length) return;
+const G = new THREE.Group();
+for (const p of o.pieces) {
+const g = mdlOf(p.m, {}, '', { cast: false });
+g.position.set(p.x, p.y - 0.05, p.z);
+g.rotation.y = p.ry;
+if (p.s !== 1) g.scale.multiplyScalar(p.s);
+G.add(g);
+}
+PAY.root.add(G);
+PGK.root = G;
+}
+function pgCoinsMarche() {
+for (const W of pgCoinsPlan().marche) LWALK.push(W);
+}
+function pgCoinsTick(now) {
+if (now - PGK.t < 500) return;
+PGK.t = now;
+if (!planGOn() || VISIT.on || window.__palApercu) return;
+const vus = pgVus();
+for (const c of PLANG_COINS) {
+if (vus.includes(c[3])) continue;
+const A = PGK.ancre[c[3]];
+if (Math.hypot(LB.x - c[1], LB.z - c[2]) < PGK_R || (A && Math.hypot(LB.x - A[0], LB.z - A[1]) < 14)) {
+save.coinsG = vus.concat([c[3]]);
+persist();
+pgBandeau(c[0]);
+if ($('mapV') && !$('mapV').hidden) {
+lobMapDraw();
+lobBig();
+}
+return;
+}
+}
+}
+function pgBandeau(nom) {
+const C = CHARTE.C;
+let d = $('pgBand');
+if (!d) {
+d = document.createElement('div');
+d.id = 'pgBand';
+d.style.cssText =
+'position:fixed;left:50%;top:calc(env(safe-area-inset-top, 0px) + 12px);z-index:60;pointer-events:none;text-align:center;' +
+'padding:10px 30px 9px;border-radius:16px;min-width:220px;transition:opacity .6s,transform .6s;opacity:0;transform:translate(-50%,-14px);' +
+'background:linear-gradient(' +
+C.panneauH +
+',' +
+C.fond +
+');border:1.5px solid ' +
+C.lavande +
+';box-shadow:0 6px 26px rgba(0,0,0,.5);font-family:' +
+CHARTE.POLICE;
+document.body.appendChild(d);
+}
+d.innerHTML =
+'<div style="color:' +
+C.texte +
+';font-size:26px;font-weight:700;letter-spacing:.02em;line-height:1.15"></div>' +
+'<div style="color:' +
+C.lavande +
+';font-size:16px;font-weight:600;margin-top:3px">Découvert !</div>';
+d.firstChild.textContent = nom;
+requestAnimationFrame(() => {
+d.style.opacity = 1;
+d.style.transform = 'translate(-50%,0)';
+});
+clearTimeout(PGK.tb);
+PGK.tb = setTimeout(() => {
+d.style.opacity = 0;
+d.style.transform = 'translate(-50%,-14px)';
+}, 4000);
+}
+const pgCoinsTexte = () => (planGOn() ? ' · ' + pgVus().length + ' / ' + PLANG_COINS.length + ' coins découverts' : '');
+function pgCoinsCarte(g, X, Z, big) {
+const vus = pgVus(),
+C = CHARTE.C,
+r = big ? 5.5 : 7;
+g.save();
+g.fillStyle = C.lavande;
+g.strokeStyle = C.fond;
+g.lineWidth = big ? 1 : 1.6;
+for (const c of PLANG_COINS) {
+if (!vus.includes(c[3])) continue;
+const a = X(c[1]),
+b = Z(c[2]);
+g.beginPath();
+for (let i = 0; i < 10; i++) {
+const t = (i * Math.PI) / 5 - Math.PI / 2,
+q = i % 2 ? r * 0.45 : r;
+g.lineTo(a + Math.cos(t) * q, b + Math.sin(t) * q);
+}
+g.closePath();
+g.fill();
+g.stroke();
+}
+g.restore();
 }
 const JX_ID = /^[a-z][a-z0-9]{1,11}$/,
 JX_CLE = /^[a-z][a-z0-9]{1,11}$/,
@@ -50153,6 +50645,8 @@ if (d > r) r = d;
 for (const B of save.vil) if (CAT[B.t].act) f(B.x, B.z);
 r = Math.max(r, Math.hypot(CIT.x, CIT.z) + CIT.P.Rout + 6);
 f(LB.x, LB.z);
+if (typeof pgCoinsCarte === 'function' && planGOn())
+for (const c of PLANG_COINS) if (pgVus().includes(c[3])) f(c[1], c[2]);
 return Math.min(r, RI + 8);
 }
 function lobMini(g, px, big) {
@@ -50389,7 +50883,14 @@ fait: () => lobSousChoix('!demo')
 moi = lobJoueurs();
 CARTEMENU.dessiner($('mapOpt'), {
 titre: 'Île céleste',
-sous: 'Évolution ' + (save.evo || 1) + ' / 6 · ' + act + ' bâtiment' + (act > 1 ? 's' : ''),
+sous:
+'Évolution ' +
+(save.evo || 1) +
+' / 6 · ' +
+act +
+' bâtiment' +
+(act > 1 ? 's' : '') +
+(typeof pgCoinsTexte === 'function' ? pgCoinsTexte() : ''),
 actif: lobOng,
 onglets: [
 {
@@ -50494,7 +50995,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V21.8', secret: devSecret }
+version: { texte: 'V21.9', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -54775,6 +55276,7 @@ const L = LOBS.slice();
 if (!sansCombat) for (const o of CB.cols) L.push(o);
 for (const o of CB.tmp) L.push(o);
 if (PAY) for (const o of PAY.obs) L.push(o);
+if (typeof PGK !== 'undefined') for (const o of PGK.obs) L.push(o);
 if (PKS && PKS.on) for (const o of PKS.obs) L.push(o);
 if (typeof decoCercles === 'function') for (const o of decoCercles()) L.push(o);
 for (const B of save.vil) {
@@ -54934,6 +55436,7 @@ if (HV[B.t] && Math.hypot(LB.x - B.x, LB.z - B.z) < rOf(B) + 4.2 && myB(B) && hv
 hvSync();
 }
 yaTick(dt, now);
+if (typeof pgCoinsTick === 'function') pgCoinsTick(now);
 pastTick(now);
 if (typeof chanTick === 'function') chanTick(dt, now);
 if (typeof carrTick === 'function') carrTick(dt, now);
@@ -61388,7 +61891,8 @@ P.cave = null;
 P.caveAt = P.caveF = null;
 if (H < 8 || MASS.h < 6 || !payHas(name)) return;
 const Rm = MASS.cave[2];
-let best = null;
+let best = typeof pgGrotte === 'function' && planGOn() ? pgGrotte() : null;
+if (!best)
 for (const f of [0.82, 0.68, 0.54])
 for (const d of PCAVE) {
 const s = Rm * f,
@@ -62098,6 +62602,7 @@ if (!P.th) return;
 payRoads();
 payRivers();
 payCave();
+if (typeof pgCoinsDecor === 'function') pgCoinsDecor();
 payScatter();
 payFlots();
 payMon();
@@ -62898,6 +63403,44 @@ if (pksDansEssai(x, z) || !packsDans(x, z) || !pksLibre(x, z, 3)) continue;
 if (x > 260 && Math.abs(z - 40) < 90 && rnd() < 0.7) continue;
 isole(x, z);
 }
+const A = PGK.ancre.arbre || pgCoin('arbre').slice(1);
+add('NormalTree_1', A[0], A[1], 2.8);
+nArbres++;
+for (let k = 0; k < 7; k++) {
+const b = k * 0.9 + rnd() * 0.5,
+d = 6 + rnd() * 3;
+add(pick(PKS_SOUS), A[0] + Math.cos(b) * d, A[1] + Math.sin(b) * d, 1 + rnd() * 0.4);
+}
+const C = pgCoin('cascade');
+let R = null,
+kb = 0,
+db = 1e9;
+for (const Q of PAY.riv || [])
+Q.pts.forEach((p, k) => {
+const d = Math.hypot(p[0] - C[1], p[1] - C[2]);
+if (d < db) {
+db = d;
+R = Q.pts;
+kb = k;
+}
+});
+if (R && db < 25)
+for (let k = Math.max(1, kb - 12); k < Math.min(R.length - 1, kb + 8); k += 3) {
+const dx = R[k + 1][0] - R[k - 1][0],
+dz = R[k + 1][1] - R[k - 1][1],
+l = Math.hypot(dx, dz) || 1,
+nx = -dz / l,
+nz = dx / l,
+w = (R[k][2] || 2) + 1.2;
+if (Math.hypot(R[k][0], R[k][1]) > RI - 4) break;
+for (const sd of [-1, 1]) {
+const e = w + rnd() * 2.5,
+x = R[k][0] + nx * sd * e,
+z = R[k][1] + nz * sd * e;
+add('Rock_' + (3 + Math.floor(rnd() * 3)), x, z, 1.3 + rnd() * 1.1);
+if (rnd() < 0.7) add(pick(PKS_SOUS), x + nx * sd * 2.5, z + nz * sd * 2.5, 0.9 + rnd() * 0.4);
+}
+}
 }
 return { pose, obs, arbres: nArbres, bosquets: nB, ile: nIle };
 }
@@ -62947,6 +63490,7 @@ D.rotation.set(0, p[4], 0);
 D.scale.set(p[5], p[5], p[5]);
 D.updateMatrix();
 const ob = { k, x: p[1], z: p[3], M: new Float32Array(D.matrix.elements), sous: !/Tree|Rock/.test(k) };
+if (p[5] > lib[k].s * 1.8) ob.geant = 1;
 U.objs.push(ob);
 tri += lib[k].tri;
 if (lib[k].lointain) {
@@ -63027,7 +63571,7 @@ r = R[o.k];
 if (o.sous && d > PKS_SOUS_R) continue;
 if (d > 8 && ((o.x - LB.x) * fx + (o.z - LB.z) * fz) / d < Math.cos(Math.min(3.1, dem + PKS_MARGE + 6 / d)))
 continue;
-const v = r.moyen && d > PKS_PRES ? 1 : 0,
+const v = r.moyen && d > PKS_PRES && !o.geant ? 1 : 0,
 L = v ? r.moyen : r.pres,
 i = n[o.k][v];
 if (i >= r.cap) continue;
