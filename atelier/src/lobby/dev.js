@@ -15,6 +15,7 @@ function ldevDraw() {
     packsDevHtml(B) +
     palDevHtml(B) + // (V19.20) l'aperçu des paliers 1 à 6 (lobby/paliers.js) // (socle des packs) « Essai des packs : oui / non », sur une île d'essai (lobby/packs.js)
     B('charte', 'La charte du pivert') + // (V21.3) la planche des couleurs (commun/charte.js)
+    B('rflou', 'La roue : monde flou derrière : ' + (ROUE.flou ? 'oui' : 'non (voile brun)'), ROUE.flou) + // (V21.4) lobby/roue.js
     B('fly', 'Vol libre : ' + (dev.fly ? 'oui' : 'non'), dev.fly) +
     B('fast', 'Vitesse ×3 : ' + (ldev.fast ? 'oui' : 'non'), ldev.fast) +
     B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
@@ -65,6 +66,8 @@ function ldevDraw() {
             devKeep();
           } else if (a === 'fast' || a === 'clip') ldev[a] = !ldev[a];
           else if (a === 'faux') LN.faux = !LN.faux;
+          else if (a === 'rflou')
+            ROUE.flou = !ROUE.flou; // (V21.4) si le flou rame sur iPhone : le voile brun sans flou
           else if (palDev(a))
             return; // (V19.20) lobby/paliers.js
           else if (a === 'pks')

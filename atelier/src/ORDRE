@@ -7,6 +7,7 @@
 # ../commun/carte-menu.js (V16.1, le menu de la grande carte : CARTEMENU, onglets Paramètres / Lobby / Multi) : l'original, lu tel quel ; lobby/carte.js s'en sert.
 # ../commun/portail-menu.js (V16.7, le menu des portails : PORTAILMENU, accueil à lignes, pages qui glissent, JOUER en bas, écran de chargement) : l'original, lu tel quel, juste après le menu de la carte ; lobby/portail.js s'en sert.
 # ../commun/charte.js (V21.3, la charte du pivert : CHARTE, la source unique des couleurs des menus) : l'original, lu tel quel, juste après le menu des portails.
+# ../commun/roue.js (V21.4, LA ROUE : LAROUE, le choix de l'outil d'un geste) : l'original, lu tel quel, juste après la charte ; lobby/roue.js le branche (après lobby/eau.js).
 # lobby/deblocage.js (V14.1, la règle des places : héros, armes, éléments) vient juste après lobby/elements.js : il pose save.hown, save.wown et save.hwAll au chargement, avant l'état du lobby.
 # lobby/elements.js (V14.0, le Hall des éléments) vient juste après interface/armes.js : il pose save.ma et save.elAll avant que quoi que ce soit ne demande l'élément d'un héros (elH, elOk).
 @ouvre
@@ -15,6 +16,7 @@
 ../commun/carte-menu.js
 ../commun/portail-menu.js
 ../commun/charte.js
+../commun/roue.js
 ../commun/glb.js
 interface/tables.js
 interface/roles.js
@@ -58,6 +60,7 @@ lobby/pelle.js
 lobby/archi.js
 lobby/paliers.js
 lobby/eau.js
+lobby/roue.js
 lobby/ecran.js
 lobby/gainsvol.js
 lobby/arme.js

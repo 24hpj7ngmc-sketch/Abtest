@@ -93,6 +93,7 @@ function lobEcran() {
   lobAllies();
   lobBoutons();
   lobMulti();
+  roueTick(); // (V21.4) la roue, sur son île d'essai (lobby/roue.js)
   ath.dev(!!save.dev, null); // (V18.6) aussi sur l'île d'un autre (les potes sur ton île) : dev.js n'y garde que les outils qui ne touchent pas à son île
   ath.tic();
 }

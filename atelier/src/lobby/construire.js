@@ -197,6 +197,11 @@ function consAct(n) {
       consPrendre(LB.takeB);
       return true;
     }
+    if (n === 1 && !LB.takeP && roueOn()) {
+      // (V21.4) avec la roue : Déplacer, rien de visé
+      toast('Vise un bâtiment pour le prendre');
+      return true;
+    }
     if (n === 1 && !LB.takeP) {
       // rien de visé : « Bâtir » ouvre les décors (en bas, « Bâtiments » pour changer)
       consChoix('c:dec');
@@ -268,9 +273,11 @@ function consEtiquette() {
       ? 'Prendre ' + CAT[LB.takeB.t].n
       : LB.takeP
         ? 'Déplacer la place des portails'
-        : 'Bâtir un décor, ou vise un bâtiment pour le prendre',
-    w: LB.takeB ? 'Prendre' : LB.takeP ? 'Déplacer' : 'Bâtir',
-    poor: false,
+        : roueOn()
+          ? 'Vise un bâtiment pour le prendre' // (V21.4) Déplacer, avec la roue
+          : 'Bâtir un décor, ou vise un bâtiment pour le prendre',
+    w: LB.takeB ? 'Prendre' : LB.takeP ? 'Déplacer' : roueOn() ? 'Prendre' : 'Bâtir',
+    poor: !LB.takeB && !LB.takeP && roueOn(),
     t3: null
   };
 }

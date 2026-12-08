@@ -330,7 +330,8 @@ function lobAct(n) {
     return;
   }
   // avec l'arme en main, Viser tire tout seul sur une cible (cbTick) ; le bouton libre « Montre » l'arme (inspection)
-  if (LB.tool === 'arme') {
+  // (V21.4) avec la roue, l'arme en main devant une porte : le bouton libre (n = 4) ouvre comme la main
+  if (LB.tool === 'arme' && n !== 4) {
     if (n === 2) armeShow();
     return;
   }

@@ -204,7 +204,13 @@ function lobbyTick(dt, now) {
       near = o;
     }
   };
-  if (LB.tool === 'main') {
+  // (V21.4) avec la roue, l'arme en main voit aussi les portes (le petit bouton à côté de Viser devient Entrer, Ouvrir…)
+  const roueArme = LB.tool === 'arme' && roueOn();
+  if (roueArme) {
+    lobAim();
+    LB.why = '';
+  }
+  if (LB.tool === 'main' || roueArme) {
     if (GUIDE.g && !GUIDE.tp) see({ k: 'guide', id: 'guide' }, GUIDE.x, GUIDE.z, 4.4);
     for (const G of LGAMES) if (Math.abs(LB.y - G.y) < 3) see({ k: 'portal', G, id: G.id }, G.x, G.z, 7.5); // un portail ne s'ouvre qu'à son étage
     for (const B of save.vil) {
@@ -416,7 +422,7 @@ function lobbyTick(dt, now) {
       } else if (LB.tool === 'pelle') {
         t1 = pelleEtiquette(); // (V19.18) Lisser, Peindre · Sable…
         w = t1.startsWith('Peindre') ? 'Peindre' : t1;
-      } else if (LB.tool === 'arme') {
+      } else if (LB.tool === 'arme' && !(near && roueArme)) {
         t1 = WT[tWeap].short + ' · ' + (WT[tWeap].scope ? 'garde Viser, lâche pour tirer' : EL[wEl(tWeap)].n);
         t2 = 'Montrer';
         w = 'Viser';
@@ -542,21 +548,25 @@ function lobbyTick(dt, now) {
       }
     }
     // marteau : le bouton libre range le bâtiment visé s'il y en a un, sinon il tourne celui qu'on pose
-    LB.fk = t3 ? 3 : 2;
+    const entre = !!(free && near && roueArme); // (V21.4) l'arme en main devant une porte : le bouton libre l'ouvre (lobAct(4))
+    if (entre) t2 = t3 = '';
+    LB.fk = entre ? 4 : t3 ? 3 : 2;
     const ft = t3 || t2,
-      fw = !ft
-        ? ''
-        : t3
-          ? LB.takeB
-            ? 'Ranger'
-            : 'Déplacer'
-          : ft === 'Tourner' || ft === 'Montrer'
-            ? ft
-            : ft.startsWith('Améliorer')
-              ? 'Améliorer'
-              : ft.startsWith('Évolution')
-                ? 'Évolution'
-                : 'Niv. max';
+      fw = entre
+        ? w
+        : !ft
+          ? ''
+          : t3
+            ? LB.takeB
+              ? 'Ranger'
+              : 'Déplacer'
+            : ft === 'Tourner' || ft === 'Montrer'
+              ? ft
+              : ft.startsWith('Améliorer')
+                ? 'Améliorer'
+                : ft.startsWith('Évolution')
+                  ? 'Évolution'
+                  : 'Niv. max';
     ath.pad('tir', { texte: w, sous: '', go: !!t1 && !poor && !alt, poor: !!t1 && (poor || alt), idle: !t1 });
     ath.pad('libre', { texte: fw, sous: '', visible: !!fw });
     ath.etiquette(
