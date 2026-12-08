@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V21.7</title>
+<title>Abtest. V21.8</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -37494,6 +37494,38 @@ g.stroke();
 }
 g.restore();
 }
+const PLANG_FORETS = [
+[0, -330, 90, 0],
+[348, 40, 75, 0, 2],
+[-318, -80, 70, 0],
+[PLANG.maison[0], PLANG.maison[1], 125, 62],
+[PLANG.camp[0], PLANG.camp[1], 120, 52]
+];
+function pgForetDans(x, z, m) {
+if (!planGOn()) return false;
+m = m || 0;
+if (typeof PLANG_COINS !== 'undefined')
+for (const c of PLANG_COINS) if (Math.hypot(x - c[1], z - c[2]) < 28 - m) return false;
+for (const F of PLANG_FORETS) {
+const d = Math.hypot(x - F[0], z - F[1]);
+if (d < F[2] + m && d > F[3] - m) return true;
+}
+return false;
+}
+function pgForetCentres() {
+const o = [];
+if (!planGOn()) return o;
+for (const F of PLANG_FORETS)
+for (let j = -6; j <= 6; j += F[4] || 1)
+for (let i = -6; i <= 6; i++) {
+const x = F[0] + (i + (j % 2 ? 0.5 : 0)) * 48,
+z = F[1] + j * 42,
+d = Math.hypot(x - F[0], z - F[1]);
+if (d < F[2] - 8 && d > F[3] + 10 && Math.hypot(x - PKS.zone[0], z - PKS.zone[1]) > PKS.zone[2] + 12)
+o.push([x, z]);
+}
+return o;
+}
 const PG_LARG = [3.2, 1.6, 2.2],
 PG_PENTE = [0.12, 0.15, 0.14];
 const PLANG_LACETS = [
@@ -50462,7 +50494,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V21.7', secret: devSecret }
+version: { texte: 'V21.8', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -62221,8 +62253,10 @@ return localStorage.getItem(PKS_CLE) !== '0';
 return true;
 }
 }
+const pksDansEssai = (x, z, m) =>
+Math.hypot(x - PKS.zone[0], z - PKS.zone[1]) < PKS.zone[2] * (palA(2) ? 1 : 0.3) + (m || 0);
 function packsDans(x, z, m) {
-return Math.hypot(x - PKS.zone[0], z - PKS.zone[1]) < PKS.zone[2] * (palA(2) ? 1 : 0.3) + (m || 0);
+return pksDansEssai(x, z, m) || (typeof pgForetDans === 'function' && pgForetDans(x, z, m));
 }
 const pksRnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function pksChemin() {
@@ -62753,8 +62787,8 @@ if (arbre) lib[k].lointain = pksLointain(k, r.G);
 return lib;
 }
 function pksSemer(lib) {
-const rnd = pksRnd(7),
-pick = L => {
+let rnd = pksRnd(7);
+const pick = L => {
 let s = 0;
 for (const [, w] of L) s += w;
 let r = rnd() * s;
@@ -62785,8 +62819,7 @@ const t = ((a + R) * Math.PI) / 180;
 centres.push([Math.sin(t) * R, Math.cos(t) * R]);
 }
 let nB = 0;
-for (const [cx, cz] of centres) {
-if (!packsDans(cx, cz) || !pksLibre(cx, cz, 4)) continue;
+const bosquet = (cx, cz, f) => {
 nB++;
 const R = 15 + rnd() * 8,
 pts = [];
@@ -62795,7 +62828,7 @@ const a = rnd() * 6.28,
 d = Math.sqrt(rnd()) * R,
 x = cx + Math.cos(a) * d,
 z = cz + Math.sin(a) * d;
-if (!pksLibre(x, z, 2.5) || pts.some(p => Math.hypot(p[0] - x, p[1] - z) < 4.2)) continue;
+if (!pksLibre(x, z, 2.5) || pts.some(p => Math.hypot(p[0] - x, p[1] - z) < 4.2) || (f && !f(x, z))) continue;
 pts.push([x, z]);
 add(pick(PKS_ARBRES), x, z, 0.8 + rnd() * 0.45);
 nArbres++;
@@ -62814,13 +62847,9 @@ x = cx + Math.cos(a) * d,
 z = cz + Math.sin(a) * d;
 if (pksLibre(x, z, 2)) add('Rock_' + (1 + Math.floor(rnd() * 5)), x, z, 0.7 + rnd() * 0.8);
 }
-}
-for (let i = 0; i < (ILG ? 1500 : 700) && nArbres < 2000; i++) {
-const a = rnd() * 6.28,
-r = 135 + rnd() * (ILG ? 300 : 160),
-x = Math.sin(a) * r,
-z = Math.cos(a) * r;
-if (!packsDans(x, z) || !pksLibre(x, z, 3)) continue;
+};
+for (const [cx, cz] of centres) if (pksDansEssai(cx, cz) && pksLibre(cx, cz, 4)) bosquet(cx, cz);
+const isole = (x, z) => {
 add(pick(PKS_ARBRES), x, z, 0.8 + rnd() * 0.4);
 nArbres++;
 for (let k = 0; k < 3; k++) {
@@ -62829,6 +62858,14 @@ x2 = x + Math.cos(b) * 3.5,
 z2 = z + Math.sin(b) * 3.5;
 if (pksLibre(x2, z2, 1)) add(pick(PKS_SOUS), x2, z2, 0.8 + rnd() * 0.4);
 }
+};
+for (let i = 0; i < (ILG ? 1500 : 700) && nArbres < 2000; i++) {
+const a = rnd() * 6.28,
+r = 135 + rnd() * (ILG ? 300 : 160),
+x = Math.sin(a) * r,
+z = Math.cos(a) * r;
+if (!pksDansEssai(x, z) || !pksLibre(x, z, 3)) continue;
+isole(x, z);
 }
 let nIle = 0;
 for (const [x, z, kn, v] of PKS.anciens) {
@@ -62847,6 +62884,20 @@ if (pksLibre(x2, z2, 1, true)) add(pick(PKS_SOUS), x2, z2, 0.8 + rnd() * 0.4);
 } else if (kn === 'roc')
 add('Rock_' + (v ? 3 + Math.floor(rnd() * 3) : 1 + Math.floor(rnd() * 2)), x, z, 0.8 + rnd() * 0.6);
 else add(pick(PKS_SOUS), x, z, 0.8 + rnd() * 0.5);
+}
+if (typeof pgForetCentres === 'function' && planGOn()) {
+rnd = pksRnd(11);
+for (const [cx, cz] of pgForetCentres())
+if (packsDans(cx, cz) && pksLibre(cx, cz, 4)) bosquet(cx, cz, (x, z) => packsDans(x, z, 6));
+for (let i = 0; i < 700; i++) {
+const a = rnd() * 6.28,
+r = 135 + rnd() * 300,
+x = Math.sin(a) * r,
+z = Math.cos(a) * r;
+if (pksDansEssai(x, z) || !packsDans(x, z) || !pksLibre(x, z, 3)) continue;
+if (x > 260 && Math.abs(z - 40) < 90 && rnd() < 0.7) continue;
+isole(x, z);
+}
 }
 return { pose, obs, arbres: nArbres, bosquets: nB, ile: nIle };
 }
