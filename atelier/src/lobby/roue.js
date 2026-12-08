@@ -273,12 +273,15 @@ function roueArc(id) {
           nom: WT[w].title,
           phrase: WT[w].about || '',
           puces: ok
-            ? [w === tWeap ? { t: 'En main', sorte: 'neutre' } : { t: 'Niv. ' + wLevel(w) }, { t: E.nom, c: E.c }]
+            ? [
+                w === tWeap && LB.tool === 'arme' ? { t: 'En main', sorte: 'neutre' } : { t: 'Niv. ' + wLevel(w) },
+                { t: E.nom, c: E.c }
+              ]
             : [{ t: 'À débloquer à l’Arsenal' }]
         }
       };
     });
-    return { items, sel: tWeap };
+    return { items, sel: tWeap, partSeule: true }; // (V21.5) lâcher sur « Main » elle-même : la main vide
   }
   if (id === 'bat' || id === 'dec') {
     const ks =
@@ -356,6 +359,14 @@ function roueFiche(id) {
       phrase: ARCH.on ? 'Retour à la vue du joueur.' : 'L’île vue du ciel, avec l’outil que tu as en main.',
       puces: []
     };
+  if (id === 'main')
+    // (V21.5, « la main au milieu de la roue sert à sélectionner la main (main vide) ») ; les armes sont sur l'arc
+    return {
+      cap: 'Main',
+      nom: 'Main vide',
+      phrase: 'Les mains libres : entrer, parler, ramasser. Glisse vers l’arc pour prendre une arme.',
+      puces: LB.tool === 'main' ? [{ t: 'En main', sorte: 'neutre' }] : []
+    };
   return { cap: 'Outil', nom: T ? T.nom : '', phrase: '', puces: [] };
 }
 // l'outil en main, vu de la roue
@@ -373,7 +384,11 @@ function roueChoix(part, item) {
       toast(WT[item].title + ' : à débloquer à l’Arsenal');
       return;
     }
-    if (item) athArme(item);
+    if (!item) {
+      lobTool('main'); // (V21.5) lâcher sur « Main » : la main vide
+      return;
+    }
+    athArme(item);
     lobTool('arme');
     return;
   }
@@ -514,15 +529,15 @@ function roueInit() {
       }
     }
   });
-  ath.el.bSneak.parentNode.appendChild(ROUE.R.bouton);
+  // V21.5 : le bouton LA ROUE en haut à droite, dans la colonne du haut de l'ATH (la barre d'outils et les armes y sont cachées)
+  ath.racine.querySelector('.ath-hd').appendChild(ROUE.R.bouton);
   roueBoutons();
   const s = document.createElement('style');
   s.textContent = `
 .ath.roue-on .ath-outils,.ath.roue-on .ath-sous,.ath.roue-on .ath-armes{display:none!important}
-.ath-pads .rr-bouton{right:2px;bottom:134px}
+.ath-hd .rr-bouton{top:44px;right:6px}
 .ath.roue-batit #bUlt,.ath.roue-batit #bAb{visibility:hidden!important}
 .ath.roue-batit:not(.roue-vol) #bSneak{visibility:hidden!important}
-.ath.roue-batit .rr-bouton{right:30px;bottom:140px}
 .ath.roue-batit #bFire.go{color:${CHARTE.C.encre};background:${CHARTE.C.vert}}
 .ath.roue-batit #bFire.poor{color:${CHARTE.C.doux};background:${CHARTE.rgba(CHARTE.C.rouge, 0.35)}}
 .ath-pads .rr-pad{color:${CHARTE.C.texte};border-color:${CHARTE.rgba(CHARTE.C.texte, 0.55)};background:${CHARTE.rgba(CHARTE.C.fond, 0.55)};font-family:${CHARTE.POLICE}}

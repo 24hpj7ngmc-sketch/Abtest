@@ -51,7 +51,7 @@ const path = require('path');
     dev: await G(() => document.getElementById('bDev').parentNode.className)
   };
   ok(
-    'île d’essai : LA ROUE en bas à droite, plus de barre ni de sélecteur d’armes en haut à droite',
+    'île d’essai : LA ROUE en haut à droite, plus de barre ni de sélecteur d’armes en haut à droite',
     v1.roue && !v1.barre && !v1.armes && !v1.sous && v1.ult,
     v1
   );
@@ -60,8 +60,8 @@ const path = require('path');
     return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width };
   });
   ok(
-    'le bouton est sous le pouce (à droite, dans la moitié du bas)',
-    bt.x > 844 * 0.8 && bt.y > 390 * 0.35 && bt.w >= 70,
+    'le bouton est en haut à droite, sous le bouton du menu',
+    bt.x > 844 * 0.8 && bt.y > 60 && bt.y < 390 * 0.4 && bt.w >= 70,
     bt
   );
   // 2. un appui court : l'arme suivante
@@ -89,15 +89,33 @@ const path = require('path');
     e0.ouverte && !e0.part && e0.cx > 250 && e0.cx < 480,
     e0
   );
-  const k = e0.k / 1.25; // le curseur va 1,25 fois plus vite que le doigt
-  await p.mouse.move(bt.x + pos.bat[0] * k, bt.y + pos.bat[1] * k, { steps: 4 });
+  // le doigt pour mettre le curseur en q (pixels depuis le centre de la roue, échelle 1) : le curseur va plus vite que le doigt, et plus encore du côté du bord de l'écran
+  const dg = (q, e) => [(q[0] * e.k) / (q[0] > 0 ? e.g.d : e.g.gch), (q[1] * e.k) / (q[1] > 0 ? e.g.b : e.g.h)];
+  // glisser le curseur de q0 à q1 (repère de la roue) en tournant autour du centre, comme un doigt qui suit les anneaux
+  const va = async (q0, q1, e, n = 6) => {
+    const a0 = Math.atan2(q0[1], q0[0]),
+      r0 = Math.hypot(q0[0], q0[1]),
+      r1 = Math.hypot(q1[0], q1[1]);
+    let da = Math.atan2(q1[1], q1[0]) - a0;
+    if (da > Math.PI) da -= 2 * Math.PI;
+    if (da < -Math.PI) da += 2 * Math.PI;
+    for (let i = 1; i <= n; i++) {
+      const a = a0 + (da * i) / n,
+        r = r0 + ((r1 - r0) * i) / n,
+        d = dg([r * Math.cos(a), r * Math.sin(a)], e);
+      await p.mouse.move(bt.x + d[0], bt.y + d[1]);
+    }
+  };
+  await p.mouse.move(bt.x + dg(pos.bat, e0)[0], bt.y + dg(pos.bat, e0)[1], { steps: 4 });
   const e1 = await G(() => __g().ROUE.R.etat());
   ok(
     'glisser vers Bâtiments : l’arc des bâtiments, Marchand en premier, 5 cases et « +8 › »',
     e1.part === 'bat' && /^Marchand/.test(e1.vis[0]) && e1.vis.length === 5 && /^\+\d+ ›$/.test(e1.puces[0] || ''),
     e1
   );
-  await p.mouse.move(bt.x + pos.mine[0] * k, bt.y + pos.mine[1] * k, { steps: 4 });
+  const loin = await G(() => __g().ROUE.R.ou('bat', 1));
+  await va(pos.bat, loin, e0, 3);
+  await va(loin, pos.mine, e0, 4);
   const e2 = await G(() => __g().ROUE.R.etat());
   ok(
     'puis sur la 1re case : le Marchand, sa fiche (Gratuit)',
@@ -275,18 +293,26 @@ const path = require('path');
   await p.mouse.down();
   await p.waitForTimeout(320);
   const fin = await G(() => __g().ROUE.R.ou('bat', 4.9));
-  const bk = await G(() => __g().ROUE.R.etat().k / 1.25);
+  const eb = await G(() => __g().ROUE.R.etat());
   const fb = await G(() => {
     const r = document.querySelector('.rr-bouton').getBoundingClientRect();
     return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
   });
   // dans la roue jusqu'à Bâtiments, puis le long de l'arc (comme un doigt) jusqu'au bout
-  for (const j of [undefined, 2, 4]) {
-    const q = await G(j => __g().ROUE.R.ou('bat', j === null ? undefined : j), j === undefined ? null : j);
-    await p.mouse.move(fb.x + q[0] * bk, fb.y + q[1] * bk, { steps: 3 });
-    if (process.env.DBG) console.log(j, q, await G(() => __g().ROUE.R.etat()));
+  let qa = await G(() => __g().ROUE.R.ou('bat'));
+  await p.mouse.move(bt.x + dg(qa, eb)[0], bt.y + dg(qa, eb)[1], { steps: 3 });
+  for (const j of [1, 2, 4]) {
+    const q = await G(j => __g().ROUE.R.ou('bat', j), j);
+    await va(qa, q, eb, 3);
+    qa = q;
   }
-  await p.mouse.move(fb.x + fin[0] * bk, fb.y + fin[1] * bk, { steps: 3 });
+  await va(qa, fin, eb, 3);
+  const df = dg(fin, eb);
+  ok(
+    'le bout de l’arc (en bas à droite) reste à portée du pouce, même parti du bord de l’écran',
+    bt.x + df[0] < 844 - 4 && bt.y + df[1] < 390 - 4 && eb.g.d > 1.25,
+    [bt, df, eb.g]
+  );
   const t0 = await G(() => __g().ROUE.R.etat());
   await p.waitForTimeout(900);
   const t1 = await G(() => __g().ROUE.R.etat());
@@ -297,11 +323,29 @@ const path = require('path');
   );
   // lâcher au centre : rien ne change
   const tl = await G(() => __g().LB.tool);
-  await p.mouse.move(fb.x, fb.y, { steps: 2 });
+  await p.mouse.move(bt.x, bt.y, { steps: 2 });
   await G(() => __g().ROUE.R.viser(0, 0));
   await p.mouse.up();
   const tl2 = await G(() => ({ tool: __g().LB.tool, ouverte: __g().ROUE.R.ouverte() }));
   ok('lâcher au centre : la roue se ferme, rien ne change', tl2.tool === tl && !tl2.ouverte, [tl, tl2]);
+  // 12. lâcher sur « Main » (au milieu de la roue) : la main vide
+  await G(() => {
+    __g().roueChoix('main', __g().ARMES.filter(__g().wOk)[0]);
+  });
+  await p.mouse.move(bt.x, bt.y);
+  await p.mouse.down();
+  await p.waitForTimeout(320);
+  const em = await G(() => __g().ROUE.R.etat());
+  const qm = await G(() => __g().ROUE.R.ou('main'));
+  await p.mouse.move(bt.x + dg(qm, em)[0], bt.y + dg(qm, em)[1], { steps: 4 });
+  const em2 = await G(() => __g().ROUE.R.etat());
+  await p.mouse.up();
+  const mv = await G(() => ({ tool: __g().LB.tool, ouverte: __g().ROUE.R.ouverte() }));
+  ok(
+    'lâcher sur « Main » : la main vide (plus d’arme en main)',
+    em2.part === 'main' && !em2.item && /Main vide/.test(em2.fiche) && mv.tool === 'main' && !mv.ouverte,
+    [em2, mv]
+  );
   ok('aucune erreur dans la page', !errs.length, errs);
   console.log(bad ? bad + ' RATÉ(S)' : 'tout est bon');
   await b.close();

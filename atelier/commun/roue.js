@@ -8,7 +8,7 @@
 //
 // LAROUE.creer(racine, o) rend R. o :
 //   outils : [{ id, nom, c (couleur), icone (le dedans d'un <svg viewBox="0 0 24 24">, au trait) }] : 6 parts, dans le sens des aiguilles d'une montre depuis le haut
-//   arc(id) : { items: [{ id, nom, img (url), icone (svg), lis (couleur du liseré), bloque (raison courte), sous (2e ligne), fiche }], sel (id de l'item en main) }
+//   arc(id) : { items: [{ id, nom, img (url), icone (svg), lis (couleur du liseré), bloque (raison courte), sous (2e ligne), fiche }], sel (id de l'item en main), partSeule (V21.5 : lâcher sur la part elle-même a un sens ; le centre et la fiche montrent alors la part) }
 //     ou null (pas d'arc : Déplacer, Vue d'en haut). fiche : { cap, nom, phrase, puces: [{ t, sorte: 'ok' | 'non' | 'neutre', c }] }
 //   fiche(id) : la fiche d'un outil sans item visé ; actuel() : l'outil en main (le centre de la roue au départ) ; aide(id) : une ligne sous « GARDE · GLISSE · LÂCHE »
 //   flou : vrai (défaut) le monde flou derrière ; faux : un voile brun sans flou (ou une fonction qui le dit à chaque ouverture)
@@ -23,6 +23,7 @@ const LAROUE = (() => {
     RA0 = 114, // l'arc
     RA1 = 196,
     GAIN = 1.25, // le curseur va un peu plus vite que le doigt
+    GMAX = 5, // (V21.5) au plus, du côté du bord de l'écran
     AUTO0 = 380, // ms au bout de l'arc avant qu'il tourne tout seul
     AUTO = 250; // ms par case quand il tourne
   const C =
@@ -185,6 +186,15 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
       S.cx = Math.round(Math.max(RA1 * S.k + 12, Math.min(W * 0.435, fx - 8 - (RA1 + 4) * S.k)));
       S.cy = Math.round(H / 2);
       S.vx = S.vy = 0;
+      // (V21.5) la place qu'a le pouce de chaque côté (le bouton est au bord de l'écran) : de quoi aller jusqu'au bout de l'arc dans les quatre directions
+      if (S.x0 !== undefined) {
+        const loin = (RA1 + 16) * S.k,
+          g = place => Math.max(GAIN, Math.min(GMAX, loin / Math.max(14, place)));
+        S.gD = g(W - S.x0 - 6);
+        S.gG = g(S.x0 - 6);
+        S.gB = g(H - S.y0 - 6);
+        S.gH = g(S.y0 - 6);
+      }
       S.part = null;
       S.item = null;
       S.off = S.offV = 0;
@@ -404,7 +414,7 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
       S.its.innerHTML = its;
       for (const p of S.svg.querySelectorAll('.rr-p')) p.classList.toggle('sel', p.dataset.o === S.part);
       // le centre : ce qu'on vise, sur des rayons de sa couleur
-      const it = S.item || (A && A.items.find(x => x.id === A.sel)) || null;
+      const it = S.item || (A && !A.partSeule && A.items.find(x => x.id === A.sel)) || null; // (V21.5) partSeule : la part elle-même a un sens (Main : la main vide)
       S.ctr.style.setProperty('--c', c);
       S.ctr.style.setProperty('--cr', rgba(c, 0.3));
       const vis =
@@ -467,9 +477,12 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
           ouvrir();
         } else return;
       }
-      const lim = (RA1 + 16) * S.k;
-      S.vx += (x - S.x) * GAIN;
-      S.vy += (y - S.y) * GAIN;
+      const lim = (RA1 + 16) * S.k,
+        dx = x - S.x0,
+        dy = y - S.y0;
+      // (V21.5) le curseur suit le doigt depuis son point de départ ; du côté où le pouce manque de place (le bord de l'écran), il va plus vite
+      S.vx = dx * (dx > 0 ? S.gD || GAIN : S.gG || GAIN);
+      S.vy = dy * (dy > 0 ? S.gB || GAIN : S.gH || GAIN);
       const d = Math.hypot(S.vx, S.vy);
       if (d > lim) {
         S.vx *= lim / d;
@@ -523,7 +536,8 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
             fiche: S.fiche.textContent,
             k: S.k,
             cx: S.cx,
-            cy: S.cy
+            cy: S.cy,
+            g: { d: S.gD || GAIN, gch: S.gG || GAIN, b: S.gB || GAIN, h: S.gH || GAIN } // (V21.5) la vitesse du curseur de chaque côté
           }
         : { ouverte: false };
     R.maj = () => {
