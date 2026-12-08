@@ -159,6 +159,7 @@ function lobbyTick(dt, now) {
   lcam.rotation.z = Math.sin(LB.bob * 0.5) * 0.014 * LB.spk;
   archCamera(dt); // (V19.19) la vue d'en haut et les effets de construction (lobby/archi.js)
   archTick(dt);
+  palMontee(dt); // (V19.21) « l'île grandit sous tes yeux » : la caméra et le dessin (lobby/paliers.js)
   palTick(); // (V19.20) les îlots du palier 6 (lobby/paliers.js)
   armeFrame(dt);
   lsky.position.copy(lcam.position);

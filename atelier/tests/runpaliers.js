@@ -156,6 +156,46 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await A.waitForTimeout(2500);
   const e6b = await etat();
   ok('aperçu palier 6 : 450 m, trois rivières, les îlots', e6b.R === 450 && e6b.riv === 3 && e6b.ilots, e6b);
+  // (V19.21) « l'île grandit sous tes yeux » : 5 → 6
+  await G(() => __g().palVoir(5));
+  await A.waitForTimeout(2500);
+  const c0 = await G(() => {
+    const g = __g();
+    g.palVoir(6, true);
+    const M = __g().PALM;
+    return { on: M.on, R0: M.R0, R1: M.R1, cache: document.body.classList.contains('palCine') };
+  });
+  ok(
+    'l’île grandit : la cinématique part (405 → 450 m), les boutons s’effacent',
+    c0.on && c0.R0 === 405 && c0.R1 === 450 && c0.cache,
+    c0
+  );
+  await A.waitForTimeout(1500);
+  const c1 = await G(() => {
+    const g = __g(),
+      P = g.terrM.geometry.getAttribute('position').array;
+    g.PALM.t = 2;
+    let mx = 0,
+      mh = 0;
+    for (let k = 1; k < P.length; k += 3) mx = Math.max(mx, P[k]);
+    for (const h of g.HTT) mh = Math.max(mh, h);
+    return { mx, mh, camY: g.lcam.position.y };
+  });
+  ok('au début, le relief est à plat et la caméra est haute', c1.mx < c1.mh * 0.3 && c1.camY > 40, c1);
+  await G(() => (__g().PALM.t = 30));
+  await A.waitForTimeout(800);
+  const c2 = await G(() => {
+    const g = __g(),
+      P = g.terrM.geometry.getAttribute('position').array;
+    let mx = 0;
+    for (let k = 1; k < P.length; k += 3) mx = Math.max(mx, P[k]);
+    return { on: g.PALM.on, mx, cache: document.body.classList.contains('palCine'), ciel: g.LB.envP };
+  });
+  ok(
+    'à la fin : le relief entier, les boutons reviennent, le ciel du palier 6',
+    !c2.on && c2.mx > 40 && !c2.cache && c2.ciel === 'p6',
+    c2
+  );
   ok('aucune erreur dans la page', !E.errs.length, E.errs);
   // une vraie île : le paysage d'avant
   const V = await mk('Fred', { 'ile5-save': { shards: 300, lv: {}, hwAll: 1, dev: true } });

@@ -78,8 +78,8 @@ var PALCIEL = [
   }
 ];
 // le ciel du palier (ou null : le ciel d'avant)
-function palCiel() {
-  const n = palN();
+function palCiel(n0) {
+  const n = n0 || palN();
   if (!n) return null;
   if (!PALCIEL[5]) {
     const E = ENV[1];
@@ -91,7 +91,7 @@ function palCiel() {
 function palOk() {
   return !!(ILG && consOn() && PKS && PKS.on);
 }
-function palVoir(n) {
+function palVoir(n, anime) {
   if (!palOk()) {
     toast("L'aperçu des paliers se fait sur ton île d'essai au maximum (packs allumés)");
     return false;
@@ -99,7 +99,8 @@ function palVoir(n) {
   n = Math.max(1, Math.min(6, n | 0));
   PALI.n = n;
   window.__palApercu = n; // persist() n'écrit plus rien
-  const d0 = save.dev;
+  const d0 = save.dev,
+    avant = anime ? palAvant() : null;
   save.dev = true;
   try {
     if (CONS.B) consLacher();
@@ -124,7 +125,8 @@ function palVoir(n) {
   save.dev = d0;
   lobSpawn();
   lobSync();
-  toast('Aperçu : palier ' + n + ' (rien n’est sauvegardé)');
+  if (avant) palGrandir(avant, n);
+  else toast('Aperçu : palier ' + n + ' (rien n’est sauvegardé)');
   return true;
 }
 // les boutons du menu DEV (lobby/dev.js)
@@ -132,6 +134,7 @@ function palDevHtml(B) {
   if (!palOk() && !PALI.n) return '';
   let h = '';
   for (let n = 1; n <= 6; n++) h += B('pal' + n, 'Palier ' + n, PALI.n === n);
+  if (PALI.n && PALI.n < 6) h += B('palG', 'Voir l’île grandir (' + PALI.n + ' → ' + (PALI.n + 1) + ')');
   if (PALI.n) h += B('palR', 'Revenir à mon île');
   return h;
 }
@@ -139,6 +142,13 @@ function palDev(a) {
   if (a === 'palR') {
     window.__palApercu = 0;
     location.reload();
+    return true;
+  }
+  if (a === 'palG') {
+    if (PALI.n && PALI.n < 6) {
+      $('lDevP').hidden = true;
+      palVoir(PALI.n + 1, true);
+    }
     return true;
   }
   if (!/^pal[1-6]$/.test(a)) return false;
@@ -223,4 +233,256 @@ function palNeige(x, z) {
   const i = Math.max(0, Math.min(VN, Math.round((x + VH) / VC))),
     j = Math.max(0, Math.min(VN, Math.round((z + VH) / VC)));
   return MH[i + j * VW] > 16;
+}
+
+// ================= (V19.21, étape 2) « L'ÎLE GRANDIT SOUS TES YEUX » =================
+// Quand la grande île passe au niveau suivant (ilCheck, lobby/evolution.js ; ou « Voir l'île grandir » dans le menu DEV), environ 12 s :
+// la caméra monte et tourne autour de l'île ; le sol s'étend jusqu'au nouveau bord ; le relief (collines, montagne) et la forêt poussent ; les bâtiments surgissent
+// du centre vers le bord ; les îlots montent du vide (palier 6) ; le ciel passe à celui du nouveau palier ; une fanfare (MUSIQUE 'montee') ; « NIVEAU n » à l'écran.
+// L'île est déjà dans son nouvel état (sauvegarde, réseau) : seul le dessin est animé (le terrain affiché, l'échelle de la forêt, des bâtiments, des îlots).
+const PALNOM = [
+  '',
+  'La prairie',
+  'La grande forêt',
+  'Les collines et la rivière',
+  'Le lac et les cascades',
+  'La montagne enneigée',
+  'Les îlots du ciel'
+];
+var PALM = { on: false };
+const palEase = k => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k)),
+  palK = (t, a, b) => palEase((t - a) / (b - a));
+// l'île d'avant (son rayon, son ciel), gardée juste avant de changer de niveau
+function palAvant() {
+  return { R: RI, e: Math.max(1, Math.min(6, save.evo || 1)), x: LB.x, z: LB.z, yaw: LB.yaw };
+}
+function palGrandir(avant, e1) {
+  if (!ILG || !LB.on || !TP) return false;
+  const VX = new Float32Array(NV),
+    VZ = new Float32Array(NV),
+    RG = new Float32Array(NV);
+  for (let i = 0; i < NV; i++) {
+    VX[i] = -VH + (i % VW) * VC;
+    VZ[i] = -VH + Math.floor(i / VW) * VC;
+    RG[i] = Math.hypot(VX[i], VZ[i]);
+  }
+  PALM = {
+    on: true,
+    t: 0,
+    T: 12,
+    e0: avant.e,
+    e1,
+    R0: Math.min(avant.R, RI),
+    R1: RI,
+    VX,
+    VZ,
+    RG,
+    D: new Float32Array(NV),
+    C1: TCo.slice(), // les couleurs et l'éclairage du sol final : ils arrivent avec le relief
+    N1: TNo.slice(),
+    E0: palCiel(avant.e),
+    E1: palCiel(e1),
+    x: LB.x,
+    z: LB.z,
+    yaw: LB.yaw,
+    pitch: LB.pitch,
+    a0: Math.PI - 0.55, // la caméra part du nord (côté Citadelle) : le village devant, la montagne derrière
+    loin: PKS_LOIN.loin
+  };
+  PKS_LOIN.loin = 1200;
+  // les bâtiments surgissent du centre vers le bord, entre 5 et 8,5 s (u.pop < 0 : minuscules jusque-là, lobby/boucle.js)
+  for (const g of vilV.values()) {
+    const d = Math.hypot(g.position.x, g.position.z);
+    g.userData.pop = -(5 + (3.5 * d) / RI) * 3.2;
+    g.scale.setScalar(0.05);
+  }
+  if (typeof CITV !== 'undefined' && CITV) CITV.userData.palS = 1;
+  try {
+    MUSIQUE.jouer('montee');
+    MUSIQUE.combat(true);
+  } catch (_) {}
+  SND.play('win');
+  palBanniere(e1);
+  palEcran(true);
+  return true;
+}
+// « NIVEAU n » et le nom du paysage, au milieu de l'écran (fondu)
+function palBanniere(n) {
+  let d = document.getElementById('palBan');
+  if (!d) {
+    d = document.createElement('div');
+    d.id = 'palBan';
+    d.style.cssText =
+      'position:fixed;left:0;right:0;top:22%;text-align:center;pointer-events:none;z-index:60;color:#fff;font-weight:800;' +
+      'text-shadow:0 2px 12px rgba(40,20,90,.85),0 0 30px rgba(255,210,120,.55);opacity:0;transition:opacity 1.2s';
+    document.body.appendChild(d);
+  }
+  d.innerHTML =
+    '<div style="font-size:15px;letter-spacing:.3em;color:#ffe39a">L’ÎLE GRANDIT</div>' +
+    '<div style="font-size:46px;letter-spacing:.08em">NIVEAU ' +
+    n +
+    '</div>' +
+    '<div style="font-size:19px;margin-top:4px">' +
+    PALNOM[n] +
+    '</div>';
+  setTimeout(() => (d.style.opacity = '1'), 1500);
+  setTimeout(() => (d.style.opacity = '0'), 8500);
+}
+// le ciel entre deux paliers (k de 0 à 1)
+function palCielMix(A, B, k) {
+  const c = (a, b) => new THREE.Color(a).lerp(new THREE.Color(b), k),
+    v = (a, b) => {
+      const q = c(a, b);
+      return new THREE.Vector3(q.r, q.g, q.b);
+    },
+    f = (a, b) => a + (b - a) * k,
+    U = lskyU;
+  U.cTop.value = v(A.sky[0], B.sky[0]);
+  U.cMid.value = v(A.sky[1], B.sky[1]);
+  U.cHor.value = v(A.sky[2], B.sky[2]);
+  U.cAur.value = v(A.sky[3], B.sky[3]);
+  U.cSun.value = v(A.sky[4], B.sky[4]);
+  U.kStar.value = f(A.sky[5], B.sky[5]);
+  if (U.kAur) U.kAur.value = f(A.aur === undefined ? 1 : A.aur, B.aur === undefined ? 1 : B.aur);
+  lcldU.cLo.value = v(A.cld[0], B.cld[0]);
+  lcldU.cHi.value = v(A.cld[1], B.cld[1]);
+  lcldU.cGl.value = v(A.cld[2], B.cld[2]);
+  const fog = c(A.fog, B.fog);
+  lcldU.fogCol.value = fog;
+  lob.fog.color.copy(fog);
+  lob.background.copy(fog);
+  lHemi.color.copy(c(A.hemi[0], B.hemi[0]));
+  lHemi.groundColor.copy(c(A.hemi[1], B.hemi[1]));
+  lHemi.intensity = f(A.hemi[2], B.hemi[2]);
+  lSunL.color.copy(c(A.sun[0], B.sun[0]));
+  lSunL.intensity = f(A.sun[1], B.sun[1]);
+  lRimL.color.copy(c(A.rim[0], B.rim[0]));
+  lRimL.intensity = f(A.rim[1], B.rim[1]);
+}
+// à chaque image (lobby/boucle.js, après la caméra du joueur) : rend vrai pendant la montée (la caméra est alors la sienne)
+function palMontee(dt) {
+  const M = PALM;
+  if (!M.on) return false;
+  M.t += Math.min(dt, 0.1);
+  const t = M.t,
+    fin = t >= M.T,
+    rk = palK(t, 1, 5.2),
+    Rc = M.R0 + (M.R1 - M.R0) * rk,
+    g = fin ? 1 : 0.04 + 0.96 * palK(t, 2.6, 7.6);
+  // le joueur attend (la cinématique le montre de haut)
+  LB.x = M.x;
+  LB.z = M.z;
+  // le terrain affiché : le disque jusqu'à Rc, le relief × g (HTT, la vraie hauteur, ne change pas : la forêt, les rivières et le reste sont déjà à leur place)
+  const D = M.D;
+  for (let i = 0; i < NV; i++) {
+    const r = M.RG[i];
+    D[i] = fin || r < Rc - 5 ? HTT[i] * g : 0;
+  }
+  for (let k = 0; k < TIDX.length; k++) {
+    const i = TIDX[k],
+      r = M.RG[i];
+    if (fin || r <= Rc) {
+      TP[k * 3] = VPX[i];
+      TP[k * 3 + 2] = VPZ[i];
+    } else {
+      TP[k * 3] = (M.VX[i] * Rc) / r;
+      TP[k * 3 + 2] = (M.VZ[i] * Rc) / r;
+    }
+    TP[k * 3 + 1] = fin ? HTT[i] : D[i];
+  }
+  // un sol d'herbe à plat qui prend ses couleurs (roche, neige, sable) et ses pentes en montant
+  const gc = fin ? 1 : palK(t, 3, 8.2),
+    G0 = TC.b;
+  if (M.C1.length === TCo.length)
+    for (let k = 0; k < TCo.length; k += 3) {
+      TCo[k] = G0[0] + (M.C1[k] - G0[0]) * gc;
+      TCo[k + 1] = G0[1] + (M.C1[k + 1] - G0[1]) * gc;
+      TCo[k + 2] = G0[2] + (M.C1[k + 2] - G0[2]) * gc;
+      const nx = M.N1[k] * g,
+        ny = 1 + (M.N1[k + 1] - 1) * g,
+        nz = M.N1[k + 2] * g,
+        l = 1 / Math.hypot(nx, ny, nz);
+      TNo[k] = nx * l;
+      TNo[k + 1] = ny * l;
+      TNo[k + 2] = nz * l;
+    }
+  for (const n of ['position', 'normal', 'color']) terrM.geometry.getAttribute(n).needsUpdate = true;
+  const Rv = fin ? RI : Rc;
+  lUnder.scale.setScalar((lUnderK * Rv) / 38);
+  lWater.scale.setScalar(Rv - 1.2);
+  for (const I of lIsles) {
+    const q = (Rv + 40) / 78;
+    I.g.position.x = I.p[0] * q;
+    I.g.position.z = I.p[2] * q;
+  }
+  // la forêt, l'herbe et les rivières poussent avec le relief
+  if (PKS.foret) PKS.foret.scale.y = g;
+  if (PKS.herbe && PKS.herbe.grp) PKS.herbe.grp.scale.y = g;
+  if (PAY) for (const R of PAY.riv) R.m.visible = fin || g > 0.97;
+  if (typeof CITV !== 'undefined' && CITV && CITV.userData.palS)
+    CITV.scale.setScalar(fin ? 1 : 0.55 + 0.45 * palK(t, 4, 7.5));
+  if (PALI.ilots) {
+    PALI.ilots.position.y = fin ? 0 : -90 * (1 - palK(t, 6.5, 10));
+    PALI.ilots.visible = palN() >= 6;
+  }
+  // le ciel
+  if (M.E0 && M.E1) palCielMix(M.E0, M.E1, fin ? 1 : palK(t, 2, 9));
+  // la caméra : elle monte (0 → 1,6 s), tourne autour de l'île, redescend (10 → 12 s)
+  const up = palK(t, 0, 1.6) * (1 - palK(t, 10, M.T)),
+    a = M.a0 + t * 0.09,
+    Rr = Math.max(Rc, M.R0),
+    d = Rr * 0.82 + 30,
+    h = Rr * 0.46 + 28,
+    cx = Math.sin(a) * d,
+    cz = Math.cos(a) * d,
+    yaw = a, // le regard vers le centre de l'île
+    pitch = -Math.atan2(h - 12, d),
+    p = lcam.position;
+  let dy = yaw - LB.yaw;
+  dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  lcam.position.set(p.x + (cx - p.x) * up, p.y + (h - p.y) * up, p.z + (cz - p.z) * up);
+  lcam.rotation.y = LB.yaw + dy * up;
+  lcam.rotation.x = LB.pitch + (pitch - LB.pitch) * up;
+  lcam.rotation.z = 0;
+  if (fin) palMonteeFin();
+  return true;
+}
+function palMonteeFin() {
+  const M = PALM;
+  M.on = false;
+  PKS_LOIN.loin = M.loin;
+  if (PKS.foret) PKS.foret.scale.y = 1;
+  if (PKS.herbe && PKS.herbe.grp) PKS.herbe.grp.scale.y = 1;
+  if (typeof CITV !== 'undefined' && CITV) {
+    CITV.scale.setScalar(1);
+    delete CITV.userData.palS;
+  }
+  for (const g of vilV.values())
+    if (g.userData.pop !== undefined && g.userData.pop < 0) {
+      g.userData.pop = undefined;
+      g.scale.setScalar(1);
+    }
+  LB.envP = '';
+  envSet(1);
+  terrDraw();
+  palEcran(false);
+  setTimeout(() => {
+    try {
+      MUSIQUE.combat(false);
+      MUSIQUE.jouer('ile');
+    } catch (_) {}
+  }, 3000);
+}
+// pendant la cinématique, les boutons et les cadres s'effacent (seuls l'image et « NIVEAU n » restent)
+function palEcran(on) {
+  let st = document.getElementById('palCineSt');
+  if (!st) {
+    st = document.createElement('style');
+    st.id = 'palCineSt';
+    st.textContent =
+      'body.palCine *{visibility:hidden!important}body.palCine [data-pal],body.palCine #palBan,body.palCine #palBan *{visibility:visible!important}';
+    document.head.appendChild(st);
+  }
+  renderer.domElement.setAttribute('data-pal', '1'); // l'image de l'île (pas la mini-carte)
+  document.body.classList.toggle('palCine', !!on);
 }

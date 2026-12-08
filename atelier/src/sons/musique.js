@@ -106,6 +106,49 @@ const MUSIQUE = (() => {
         [86, 31.5, 0.5]
       ]
     },
+    // (V19.21) l'île grandit : une fanfare, ré majeur (D, G, A, D, Bm, G, A, D), cuivres, tout le monde joue (MUSIQUE.combat(vrai))
+    montee: {
+      bpm: 96,
+      style: 'aventure',
+      lead: 'cuivre',
+      acc: [
+        [50, [62, 66, 69]],
+        [43, [59, 62, 67]],
+        [45, [61, 64, 69]],
+        [50, [62, 66, 69]],
+        [47, [59, 62, 66]],
+        [43, [59, 62, 67]],
+        [45, [61, 64, 67]],
+        [50, [62, 66, 69]]
+      ],
+      mel: [
+        [74, 0, 1],
+        [78, 1, 1],
+        [81, 2, 2],
+        [79, 4, 1],
+        [78, 5, 0.5],
+        [79, 5.5, 0.5],
+        [83, 6, 2],
+        [81, 8, 1],
+        [76, 9, 1],
+        [81, 10, 1],
+        [85, 11, 1],
+        [86, 12, 3],
+        [81, 15, 1],
+        [83, 16, 1.5],
+        [81, 17.5, 0.5],
+        [78, 18, 2],
+        [79, 20, 1],
+        [83, 21, 1],
+        [86, 22, 2],
+        [85, 24, 1],
+        [83, 25, 0.5],
+        [81, 25.5, 0.5],
+        [85, 26, 1],
+        [88, 27, 1],
+        [86, 28, 4]
+      ]
+    },
     // Dernier Toit : tendu, ré mineur (Dm, Dm, B♭, A, Dm, Gm, B♭, A), un pouls grave qui ne s'arrête pas, cuivres en tête
     toit: {
       bpm: 100,
@@ -456,7 +499,7 @@ const MUSIQUE = (() => {
     // le morceau : 'ile' (l'île), 'ile5' (L'Île des Cinq), 'toit' (Dernier Toit), ou null (rien)
     jouer(id) {
       voulu = id && M[id] ? id : null;
-      if (voulu !== 'ile5' && voulu !== 'toit') fort = false;
+      if (voulu !== 'ile5' && voulu !== 'toit' && voulu !== 'montee') fort = false;
       regle();
     },
     // le combat : la musique monte (vrai) ou redescend (faux)

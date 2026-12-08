@@ -29,7 +29,8 @@ function ilCheck() {
   if (VISIT.on) return;
   const L = Math.max(1, Math.min(6, Math.max(save.evo || 0, bLv('hall'))));
   if (L === save.evo && RI === ilR(L) && MHc === mountH()) return;
-  const e0 = save.evo;
+  const e0 = save.evo,
+    avant = e0 && L > e0 && ILG && LB.on ? palAvant() : null; // (V19.21) la grande île grandit sous tes yeux (lobby/paliers.js)
   save.evo = L;
   MHc = mountH();
   terrSetR(ilR(L));
@@ -39,6 +40,10 @@ function ilCheck() {
   vilGround();
   if (LB.on) LB.y = Math.max(LB.y, hAt(LB.x, LB.z));
   persist();
+  if (avant) {
+    if (pksReliefMien() && save.relief && save.relief < L) packsRelief('grandir'); // les collines du nouveau niveau, avant d'animer
+    palGrandir(avant, L);
+  }
 }
 // ce que rapporte chaque bâtiment selon son niveau
 const UPC = [0, 0, 400, 1000, 2500, 5000, 10000],

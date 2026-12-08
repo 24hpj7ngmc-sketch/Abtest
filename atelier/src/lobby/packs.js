@@ -1761,7 +1761,7 @@ function packsTick(dt) {
     fz = -Math.cos(LB.yaw) * Math.cos(LB.pitch),
     // le cône de la caméra (demi-angle le plus large : en paysage, l'horizontal) ; une tuile = une boule de rayon 34 m
     dg = (lcam.fov * Math.PI) / 360,
-    dem = Math.atan(Math.tan(dg) * Math.max(1, lcam.aspect || 1)) + 0.05;
+    dem = PALM.on ? 3.1 : Math.atan(Math.tan(dg) * Math.max(1, lcam.aspect || 1)) + 0.05; // (V19.21) pendant « l'île grandit », toutes les tuiles autour
   let vues = 0,
     change = false,
     tl = 0;

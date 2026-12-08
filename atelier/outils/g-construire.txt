@@ -33,3 +33,7 @@ palVoir
 palA
 PKS_LOIN
 palNeige
+PALM
+palGrandir
+palMontee
+MUSIQUE
