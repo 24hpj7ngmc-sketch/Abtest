@@ -545,6 +545,60 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     d4.vus === 2 && d4.ail === 0,
     d4
   );
+  // (V22.0) le relief : des collines de base posées pour l'ancien village (au niveau 5, le village serré, sans chemins), puis l'île passe au 6 :
+  // le sol des bâtiments est refait, ni pilotis ni plate-forme sur une terrasse, pas de falaise au bord des chemins, plus de chemin de terre des packs
+  const d5 = await A.evaluate(() => {
+    const g = __g(),
+      P = g.save.vil.map(B => [B.x, B.z]),
+      R = [g.ROADS.edges, g.ROADS.nodes, g.ROADS.paths];
+    g.save.vil.forEach(B => {
+      B.x *= 0.55;
+      B.z *= 0.55;
+    });
+    g.ROADS.edges = [];
+    g.ROADS.nodes = [];
+    g.ROADS.paths = [];
+    g.TH.set(g.pksCollines(5));
+    g.save.vil.forEach((B, i) => ([B.x, B.z] = P[i]));
+    [g.ROADS.edges, g.ROADS.nodes, g.ROADS.paths] = R;
+    g.save.relief = 5;
+    delete g.save.reliefR;
+    g.packsRelief('grandir');
+    const o = { plateformes: [], decales: [], falaises: 0, points: 0, ruban: g.PKS.ruban && g.PKS.ruban.visible };
+    for (const B of g.save.vil) {
+      const v = g.vilV.get(B.id);
+      if (!v || !g.CAT[B.t] || !g.CAT[B.t].up) continue;
+      if (v.userData.deck || (g.tgDe(B) && v.userData.sup)) o.plateformes.push(B.t);
+      if (Math.abs(g.hAt(B.x, B.z) - B.y) > 0.3) o.decales.push(B.t);
+    }
+    const H = (x, z) => {
+      const q = Math.round((x + g.VH) / g.VC) + Math.round((z + g.VH) / g.VC) * g.VW;
+      return [g.HTT[q], g.MH0[q]];
+    };
+    for (const C of g.ROADS.paths)
+      for (let k = 0; k < C.pts.length - 1; k += 3) {
+        if (C.ponts.some(q => k >= q[0] - 3 && k <= q[1] + 3)) continue;
+        const [ax, az] = C.pts[k],
+          [bx, bz] = C.pts[k + 1],
+          l = Math.hypot(bx - ax, bz - az) || 1;
+        for (const s of [1, -1]) {
+          const [h, m] = H(ax - (s * 10 * (bz - az)) / l, az + (s * 10 * (bx - ax)) / l);
+          o.points++;
+          if (h > Math.max(C.h[k] + 0.55 * 6 + 1.5, m + 1)) o.falaises++;
+        }
+      }
+    return o;
+  });
+  ok(
+    'collines posées pour l’ancien village, puis le niveau 6 : chaque bâtiment sur son sol, aucune plate-forme sur pilotis',
+    !d5.plateformes.length && !d5.decales.length,
+    d5
+  );
+  ok(
+    'pas de falaise au bord des chemins (10 m à côté : au plus un talus d’herbe), plus de chemin de terre des packs',
+    d5.points > 300 && d5.falaises <= d5.points * 0.02 && d5.ruban === false,
+    { falaises: d5.falaises, points: d5.points, ruban: d5.ruban }
+  );
   ok('aucune erreur dans la page', !E.errs.length, E.errs);
   console.log(rate ? rate + ' raté(s) sur ' + nb : 'tout est bon (' + nb + ')');
   console.log('durée', Math.round((Date.now() - t0) / 1000) + ' s');

@@ -232,6 +232,7 @@ function packsRelief(quoi) {
           ? base[q]
           : Math.max(tMinQ(q), Math.min(Math.max(TMAXP, tMaxQ(q)), TH[q] + base[q] - (vieux ? vieux[q] : 0))); // première pose, île qui grandit : ce qui est sculpté reste
   }
+  if (VILOK) terraPlan(); // (V22.0) le sol des bâtiments, des chemins et des terrasses refait sur le nouveau relief (sinon l'ancien aplanissement se décale)
   save.relief = evo; // l'évolution dont le relief de base a été posé (0 ou absent : jamais), et le rayon de l'île ce jour-là
   save.reliefR = RI;
   terrDraw();
@@ -1731,6 +1732,7 @@ function pksPoser() {
     grp = new THREE.Group();
   grp.add(F.grp);
   PKS.ruban = pksRuban();
+  PKS.ruban.visible = !planGOn(); // (V22.0) au plan G, les chemins du village vont aux forêts : plus de chemin de terre des packs
   grp.add(PKS.ruban);
   PKS.herbe = pksHerbeFaire(lib);
   grp.add(PKS.herbe.grp);

@@ -158,7 +158,8 @@ function tgSol(T, box) {
     // (V21.7) à une ouverture, le sol reste au niveau du dallage jusqu'à 3 m dehors : le chemin y arrive de plain-pied
     if (d < R + 3 && d >= R - 6 && T.trous.length && tgDansTrou(T, Math.atan2(px - T.x, pz - T.z))) TW[q] = h;
     else if (d < R - 6) TW[q] = h;
-    else if (d < R + 0.5) TW[q] = Math.min(TW[q], h - TGP);
+    else if (d < R + 0.5)
+      TW[q] = h - TGP; // (V22.0) exactement : un creux plus bas laissait un trou sous le dallage
     else {
       const fr = (R + 5.26 - d) / 5.66;
       if (fr > 0) TW[q] = Math.min(TW[q], h + (0.06 + TGP) / fr - TGP);

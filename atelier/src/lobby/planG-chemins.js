@@ -468,6 +468,58 @@ function pgNiveler(box, seul) {
     vu.length = 0;
   }
 }
+// (V22.0) les talus : autour des chemins, des bâtiments, des terrasses et de la Grand-Place, ce qui a été monté sur le relief de l'île (les collines de base, la Pelle)
+// ne fait plus de falaise : il remonte depuis eux en pente d'herbe (au plus PGT_PENTE) ; sous un bâtiment, ce qui a été creusé ne tombe pas en ravin (au plus PGT_BAS).
+// Le relief de l'île lui-même (MH0 : la montagne, les vallées des rivières) ne bouge pas. fl : [x, z, R, h en haut, h en bas]
+const PGT_PENTE = 0.55,
+  PGT_BAS = 0.7,
+  PGT_L = 60;
+let PGM = null;
+// d'abord autour des bâtiments (avant que chacun retrouve son sol)
+function pgTalusBat(box, fl) {
+  for (const [x, z, R, h, hb] of fl)
+    box(x - R - PGT_L, x + R + PGT_L, z - R - PGT_L, z + R + PGT_L, (q, px, pz) => {
+      const d = Math.max(0, Math.hypot(px - x, pz - z) - R);
+      if (d >= PGT_L) return;
+      TW[q] = Math.min(TW[q], Math.max(h + 0.3 + PGT_PENTE * d, MH0[q]));
+      TW[q] = Math.max(TW[q], Math.min(hb - 0.5 - PGT_BAS * d, MH0[q]));
+    });
+}
+// puis le long des chemins, en dernier (avant la bande du chemin) : le sol des bâtiments et des terrasses n'est pas touché
+function pgTalusChemins(box, fl) {
+  if (!PGM || PGM.length !== NV) PGM = new Uint8Array(NV);
+  PGM.fill(0);
+  for (const [x, z, R] of fl)
+    box(x - R - 2, x + R + 2, z - R - 2, z + R + 2, (q, px, pz) => {
+      if (Math.hypot(px - x, pz - z) < R + 2) PGM[q] = 1;
+    });
+  for (const P of ROADS.paths || []) {
+    const W0 = PG_LARG[P.s] + 1.6;
+    for (let k = 0; k < P.pts.length - 1; k++) {
+      if (P.ponts.some(q => k >= q[0] - 2 && k < q[1] + 2)) continue; // près d'un pont, la rivière garde ses berges
+      const [ax, az] = P.pts[k],
+        [bx, bz] = P.pts[k + 1],
+        ha = P.h[k],
+        hb = P.h[k + 1],
+        vx = bx - ax,
+        vz = bz - az,
+        l2 = vx * vx + vz * vz || 1;
+      box(
+        Math.min(ax, bx) - PGT_L,
+        Math.max(ax, bx) + PGT_L,
+        Math.min(az, bz) - PGT_L,
+        Math.max(az, bz) + PGT_L,
+        (q, px, pz) => {
+          if (PGM[q]) return;
+          const t = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / l2)),
+            dd = Math.hypot(px - ax - vx * t, pz - az - vz * t);
+          if (dd < PGT_L)
+            TW[q] = Math.min(TW[q], Math.max(ha + (hb - ha) * t + PGT_PENTE * Math.max(0, dd - W0), MH0[q]));
+        }
+      );
+    }
+  }
+}
 // ---- les ponts de bois : un tablier de planches en arc, deux garde-corps ; un seul maillage
 const PGS = { root: null, mat: null };
 function pgPonts() {

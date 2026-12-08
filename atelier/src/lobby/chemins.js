@@ -198,7 +198,22 @@ function terraPlan() {
         }
       );
     }
+    const TL = planGOn()
+      ? FL.map(f =>
+          f[4] ? [f[0], f[1], f[4].R + 0.5, f[4].h, f[4].h - TGP] : [f[0], f[1], f[2] + 1.5, f[3], f[3]]
+        ).concat([
+          [
+            PLANG_PLACE[0],
+            PLANG_PLACE[1],
+            PLANG_PLACE[2] + 1,
+            smp(PLANG_PLACE[0], PLANG_PLACE[1]),
+            smp(PLANG_PLACE[0], PLANG_PLACE[1])
+          ]
+        ])
+      : null;
+    if (TL) pgTalusBat(box, TL); // (V22.0) plus de falaises ni de ravins autour des bâtiments (lobby/planG-chemins.js) ; puis chacun retrouve son sol
     for (const f of FL) fl2(f, 0.6, 4);
+    if (TL) pgTalusChemins(box, TL); // (V22.0) ni le long des chemins
     if (ROADS.paths.length) pgNiveler(box, true); // (V21.7) la bande du chemin elle-même, par-dessus les talus des terrasses
   }
   for (let i = 0; i < NV; i++) {

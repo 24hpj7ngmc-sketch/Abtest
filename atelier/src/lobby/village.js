@@ -1222,6 +1222,7 @@ function vilSup(B, g) {
   const C = CAT[B.t],
     R = rOf(B);
   if (R <= 1) return;
+  if (typeof tgDe === 'function' && planGOn() && tgDe(B)) return; // (V22.0) posé sur sa terrasse du plan G : le dallage le porte, ni socle ni pilotis
   let gap = 0;
   const P = [];
   for (let k = 0; k < 10; k++) {
