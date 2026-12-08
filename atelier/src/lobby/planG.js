@@ -316,3 +316,41 @@ function planGCarte(g, X, Z, k, big) {
   }
   g.restore();
 }
+
+// ---- (V21.8, étape 3) les forêts et les clairières du plan G : trois forêts (nord, est, ouest ; la forêt de l'essai des packs, PKS.zone, reste),
+// et une forêt en anneau autour de chaque hameau, sa clairière au milieu (le Palais, le Camp). [x, z, rayon, rayon de la clairière, une rangée de bosquets sur n]
+// Branché dans packsDans (lobby/packs.js) : la nature des packs y sème ses bosquets (pgForetCentres) et ses arbres isolés ; les chemins, les places libres,
+// la neige et les coins à découvrir (28 m autour) restent nets.
+const PLANG_FORETS = [
+  [0, -330, 90, 0],
+  [348, 40, 75, 0, 2], // (à côté de la forêt de l'essai, qu'on voit à travers : une rangée de bosquets sur deux, pour les triangles)
+  [-318, -80, 70, 0],
+  [PLANG.maison[0], PLANG.maison[1], 125, 62],
+  [PLANG.camp[0], PLANG.camp[1], 120, 52]
+];
+function pgForetDans(x, z, m) {
+  if (!planGOn()) return false;
+  m = m || 0;
+  if (typeof PLANG_COINS !== 'undefined')
+    for (const c of PLANG_COINS) if (Math.hypot(x - c[1], z - c[2]) < 28 - m) return false;
+  for (const F of PLANG_FORETS) {
+    const d = Math.hypot(x - F[0], z - F[1]);
+    if (d < F[2] + m && d > F[3] - m) return true;
+  }
+  return false;
+}
+// les centres des bosquets : une grille en quinconce de 48 m dans chaque forêt (plus serrée, trop de triangles pour le téléphone)
+function pgForetCentres() {
+  const o = [];
+  if (!planGOn()) return o;
+  for (const F of PLANG_FORETS)
+    for (let j = -6; j <= 6; j += F[4] || 1)
+      for (let i = -6; i <= 6; i++) {
+        const x = F[0] + (i + (j % 2 ? 0.5 : 0)) * 48,
+          z = F[1] + j * 42,
+          d = Math.hypot(x - F[0], z - F[1]);
+        if (d < F[2] - 8 && d > F[3] + 10 && Math.hypot(x - PKS.zone[0], z - PKS.zone[1]) > PKS.zone[2] + 12)
+          o.push([x, z]); // (pas dans la forêt de l'essai : elle a ses bosquets)
+      }
+  return o;
+}

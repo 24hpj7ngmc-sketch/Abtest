@@ -116,8 +116,10 @@ function packsVoulu() {
   }
 }
 // le point (x, z) est-il dans la zone de la forêt (avec une marge) ?
+const pksDansEssai = (x, z, m) =>
+  Math.hypot(x - PKS.zone[0], z - PKS.zone[1]) < PKS.zone[2] * (palA(2) ? 1 : 0.3) + (m || 0); // (V19.20) un bosquet au palier 1, la grande forêt au 2
 function packsDans(x, z, m) {
-  return Math.hypot(x - PKS.zone[0], z - PKS.zone[1]) < PKS.zone[2] * (palA(2) ? 1 : 0.3) + (m || 0); // (V19.20) un bosquet au palier 1, la grande forêt au 2
+  return pksDansEssai(x, z, m) || (typeof pgForetDans === 'function' && pgForetDans(x, z, m)); // (V21.8) et les forêts du plan G (lobby/planG.js)
 }
 const pksRnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 // le chemin : polyligne lissée (Catmull-Rom), un point par mètre
@@ -678,8 +680,8 @@ async function pksBiblio() {
 // ---- la forêt (recette kitNature du master créa, dans la zone seulement) : bosquets serrés (≈ 16 arbres, 26 buissons et fleurs, 4 rochers, des touffes),
 // arbres isolés dans les prés ; un maillage instancié par modèle, par matière et par tuile de 40 m
 function pksSemer(lib) {
-  const rnd = pksRnd(7),
-    pick = L => {
+  let rnd = pksRnd(7);
+  const pick = L => {
       let s = 0;
       for (const [, w] of L) s += w;
       let r = rnd() * s;
@@ -710,8 +712,7 @@ function pksSemer(lib) {
       centres.push([Math.sin(t) * R, Math.cos(t) * R]);
     }
   let nB = 0;
-  for (const [cx, cz] of centres) {
-    if (!packsDans(cx, cz) || !pksLibre(cx, cz, 4)) continue;
+  const bosquet = (cx, cz, f) => {
     nB++;
     const R = 15 + rnd() * 8,
       pts = [];
@@ -720,7 +721,7 @@ function pksSemer(lib) {
         d = Math.sqrt(rnd()) * R,
         x = cx + Math.cos(a) * d,
         z = cz + Math.sin(a) * d;
-      if (!pksLibre(x, z, 2.5) || pts.some(p => Math.hypot(p[0] - x, p[1] - z) < 4.2)) continue;
+      if (!pksLibre(x, z, 2.5) || pts.some(p => Math.hypot(p[0] - x, p[1] - z) < 4.2) || (f && !f(x, z))) continue;
       pts.push([x, z]);
       add(pick(PKS_ARBRES), x, z, 0.8 + rnd() * 0.45);
       nArbres++;
@@ -739,14 +740,9 @@ function pksSemer(lib) {
         z = cz + Math.sin(a) * d;
       if (pksLibre(x, z, 2)) add('Rock_' + (1 + Math.floor(rnd() * 5)), x, z, 0.7 + rnd() * 0.8);
     }
-  }
-  // arbres isolés dans les prés (dans la zone)
-  for (let i = 0; i < (ILG ? 1500 : 700) && nArbres < 2000; i++) {
-    const a = rnd() * 6.28,
-      r = 135 + rnd() * (ILG ? 300 : 160),
-      x = Math.sin(a) * r,
-      z = Math.cos(a) * r;
-    if (!packsDans(x, z) || !pksLibre(x, z, 3)) continue;
+  };
+  for (const [cx, cz] of centres) if (pksDansEssai(cx, cz) && pksLibre(cx, cz, 4)) bosquet(cx, cz);
+  const isole = (x, z) => {
     add(pick(PKS_ARBRES), x, z, 0.8 + rnd() * 0.4);
     nArbres++;
     for (let k = 0; k < 3; k++) {
@@ -755,6 +751,15 @@ function pksSemer(lib) {
         z2 = z + Math.sin(b) * 3.5;
       if (pksLibre(x2, z2, 1)) add(pick(PKS_SOUS), x2, z2, 0.8 + rnd() * 0.4);
     }
+  };
+  // arbres isolés dans les prés (dans la zone)
+  for (let i = 0; i < (ILG ? 1500 : 700) && nArbres < 2000; i++) {
+    const a = rnd() * 6.28,
+      r = 135 + rnd() * (ILG ? 300 : 160),
+      x = Math.sin(a) * r,
+      z = Math.cos(a) * r;
+    if (!pksDansEssai(x, z) || !pksLibre(x, z, 3)) continue;
+    isole(x, z);
   }
   // (nature partout) hors de la forêt : chaque arbre, rocher et plante du paysage d'avant (PKS.anciens, déjà à une place permise) devient un modèle des packs
   let nIle = 0;
@@ -774,6 +779,22 @@ function pksSemer(lib) {
     } else if (kn === 'roc')
       add('Rock_' + (v ? 3 + Math.floor(rnd() * 3) : 1 + Math.floor(rnd() * 2)), x, z, 0.8 + rnd() * 0.6);
     else add(pick(PKS_SOUS), x, z, 0.8 + rnd() * 0.5);
+  }
+  // (V21.8) les forêts du plan G (lobby/planG.js) : leurs bosquets et des arbres isolés, après tout le reste et avec leur propre suite de hasard
+  // (la forêt de l'essai et la nature d'avant ne bougent pas d'un arbre)
+  if (typeof pgForetCentres === 'function' && planGOn()) {
+    rnd = pksRnd(11);
+    for (const [cx, cz] of pgForetCentres())
+      if (packsDans(cx, cz) && pksLibre(cx, cz, 4)) bosquet(cx, cz, (x, z) => packsDans(x, z, 6)); // (les arbres restent hors des clairières et des coins, à 6 m près)
+    for (let i = 0; i < 700; i++) {
+      const a = rnd() * 6.28,
+        r = 135 + rnd() * 300,
+        x = Math.sin(a) * r,
+        z = Math.cos(a) * r;
+      if (pksDansEssai(x, z) || !packsDans(x, z) || !pksLibre(x, z, 3)) continue;
+      if (x > 260 && Math.abs(z - 40) < 90 && rnd() < 0.7) continue; // la forêt de l'est, qu'on voit à travers celle de l'essai : plus claire (les triangles)
+      isole(x, z);
+    }
   }
   return { pose, obs, arbres: nArbres, bosquets: nB, ile: nIle };
 }

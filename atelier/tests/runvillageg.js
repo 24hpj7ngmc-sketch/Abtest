@@ -1,6 +1,7 @@
 // (V21.6) Le village de l'île d'essai au niveau 6, plan G (lobby/planG.js), étape 1 : les bâtiments à leur place, les terrasses en pierre (dallage, muret, ouvertures),
 // les places libres nettes, l'outil DEV « Ranger au plan du village » et « Remettre comme avant », le passage du niveau 5 au 6 ; ailleurs, le plan d'avant.
 // (V21.7, étape 2) les chemins dessinés (lobby/planG-chemins.js) : les routes, la pente, le sol, les entrées des terrasses, les ponts, les coins à découvrir, la durée du tracé.
+// (V21.8, étape 3) les forêts et les clairières (PLANG_FORETS) : des arbres dans chaque forêt, les clairières des hameaux, les chemins et les coins nets, le compte des arbres.
 //   ./mktest.sh puis node tests/runvillageg.js   (≈ 10 s)
 const { chromium } = require('playwright');
 const path = require('path');
@@ -376,16 +377,73 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     g.terraPlan();
     const n = g.ROADS.paths.length,
       e = g.ROADS.edges.length,
-      p = g.PGS.L.length;
+      p = g.PGS.L.length,
+      f = g.pgForetCentres().length + (g.pgForetDans(0, -330) ? 1 : 0);
     g.setILG(true);
     g.terraPlan();
-    return { n, e, p };
+    return { n, e, p, f };
   });
   ok(
-    'ailleurs, les chemins d’avant (pas de chemin dessiné, pas de pont)',
-    ail.n === 0 && ail.e > 0 && ail.p === 0,
+    'ailleurs, les chemins d’avant (pas de chemin dessiné, pas de pont) et pas de forêt du plan G',
+    ail.n === 0 && ail.e > 0 && ail.p === 0 && ail.f === 0,
     ail
   );
+  // 9. (V21.8, étape 3) les forêts et les clairières
+  const fo = await G(() => {
+    const g = __g(),
+      O = g.PKS.obs || [],
+      F = g.PLANG_FORETS,
+      dans = F.map(
+        f =>
+          O.filter(o => {
+            const d = Math.hypot(o[0] - f[0], o[1] - f[1]);
+            return d < f[2] && d > f[3];
+          }).length
+      ),
+      clair = F.filter(f => f[3]).map(f => O.filter(o => Math.hypot(o[0] - f[0], o[1] - f[1]) < f[3] - 8).length),
+      coins = g.PLANG_COINS.filter(c =>
+        [0, 1, 2, 3].some(k => g.pgForetDans(c[1] + 20 * Math.cos(k * 1.57), c[2] + 20 * Math.sin(k * 1.57), 6))
+      ).map(c => c[0]),
+      // les chemins dessinés : rien à moins de 1,5 m du bord
+      L = g.ROADS.paths;
+    let surChemin = 0;
+    for (const o of O) {
+      if (!g.pgForetDans(o[0], o[1])) continue;
+      for (const P of L) {
+        const w = g.PG_LARG[P.s] || 2;
+        if (P.pts.some(q => Math.hypot(q[0] - o[0], q[1] - o[1]) < w / 2 + 1.5)) {
+          surChemin++;
+          break;
+        }
+      }
+    }
+    return {
+      dans,
+      clair,
+      coins,
+      surChemin,
+      arbres: g.PKS.info.arbres,
+      bosquets: g.PKS.info.bosquets,
+      essai: O.filter(o => Math.hypot(o[0] - g.PKS.zone[0], o[1] - g.PKS.zone[1]) < g.PKS.zone[2]).length
+    };
+  });
+  ok(
+    'des arbres dans chaque forêt du plan G (nord, est, ouest, autour du Palais et du Camp)',
+    fo.dans.every((n, k) => n >= (k === 1 ? 25 : 40)),
+    fo.dans
+  ); // (celle de l'est, plus claire)
+  ok(
+    'les clairières du Palais et du Camp restent ouvertes',
+    fo.clair.every(n => n <= 6),
+    fo.clair
+  );
+  ok('les coins à découvrir : les forêts s’arrêtent avant (la nature d’avant y reste)', !fo.coins.length, fo.coins);
+  ok('rien sur les chemins dessinés dans les forêts', fo.surChemin === 0, fo.surChemin);
+  ok(
+    'la forêt de l’essai garde ses arbres ; le compte reste raisonnable pour le téléphone',
+    fo.essai >= 270 && fo.arbres <= 1400,
+    fo
+  ); // (283 avant l'étape 3)
   ok('aucune erreur dans la page', !E.errs.length, E.errs);
   console.log(rate ? rate + ' raté(s) sur ' + nb : 'tout est bon (' + nb + ')');
   console.log('durée', Math.round((Date.now() - t0) / 1000) + ' s');
