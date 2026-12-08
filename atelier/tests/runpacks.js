@@ -174,7 +174,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     let q = 0,
       coeur = 0;
     for (let i = 0; i < g.NV; i++) {
-      if (g.TH[i] > g.TH[q]) q = i;
+      if (g.TH[i] > g.TH[q] && Math.abs(g.HTT[i] - g.MH0[i] - g.TH[i]) < 0.01) q = i; // (V22.0) une colline hors des talus des chemins et des bâtiments du plan G
       if (Math.hypot(g.VPX[i], g.VPZ[i]) < g.coeurR(6) - 46 && !g.TLOCK[i]) coeur = Math.max(coeur, Math.abs(g.TH[i]));
     }
     g.persist();
