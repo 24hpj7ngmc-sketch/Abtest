@@ -1,7 +1,7 @@
 // [lobby/chemins.js] Le réseau de chemins entre les bâtiments, les parcelles, et l'aménagement du sol qui en découle (terraPlan).
 // ---- le réseau de chemins : chaque bâtiment à rôle a son parvis rond ; un arbre couvrant relie tous les parvis (le Hall d'abord), plus quelques bouclages entre voisins. Les portails sont reliés au Hall.
-const ROADS = { nodes: [], edges: [], adj: [] };
-function roadPlan() {
+const ROADS = { nodes: [], edges: [], adj: [], paths: [] };
+function roadPlan(smp) {
   const N = [],
     E = [];
   // le nœud d'entrée de la Citadelle : devant la porte, à Rout + 4 du centre dans l'axe avant (les chemins y arrivent)
@@ -15,6 +15,8 @@ function roadPlan() {
   }
   if (typeof planGOn === 'function' && planGOn())
     N.push({ x: PLANG_PLACE[0], z: PLANG_PLACE[1], R: PLANG_PLACE[2], b: null, place: 1 }); // (V21.6) la Grand-Place du plan G
+  if (smp && typeof planGOn === 'function' && planGOn()) return pgRoutes(N, smp); // (V21.7) les chemins dessinés du plan G (lobby/planG-chemins.js)
+  ROADS.paths = [];
   const n = N.length,
     D = (i, j) => Math.hypot(N[i].x - N[j].x, N[i].z - N[j].z),
     W = (i, j) => {
@@ -147,7 +149,7 @@ function terraPlan() {
           if (d < R2) TW[q] = tlerp(TW[q], h, d < R1 ? 1 : sst(R2, R1, d));
         });
     tgChoisir(smp); // (V21.6) les terrasses des bâtiments posés sur une pente (plan G, lobby/planG.js), avant les chemins (ils arrivent au muret)
-    roadPlan();
+    roadPlan(smp);
     tgTrous();
     // (géants) plus de parcelles vides aplanies : on bâtit sur le plan (lobby/plan.js) ou où l'on veut, en vue du ciel ; une parcelle d'avant tomberait sous un géant
     const FL = [];
@@ -173,7 +175,12 @@ function terraPlan() {
       );
     const fl2 = (f, a, b) => (f[4] ? tgSol(f[4], box) : flat(f[0], f[1], f[2] + a, f[2] + b, f[3]));
     for (const f of FL) fl2(f, 1.5, 5);
+    if (ROADS.paths.length) {
+      pgProfils(smp); // (V21.7) les chemins dessinés du plan G : leur hauteur, puis leur sol
+      pgNiveler(box);
+    }
     for (const e of ROADS.edges) {
+      if (e.p !== undefined) continue;
       const ha = smp(e.ax, e.az),
         hb = smp(e.bx, e.bz),
         vx = e.bx - e.ax,
@@ -192,6 +199,7 @@ function terraPlan() {
       );
     }
     for (const f of FL) fl2(f, 0.6, 4);
+    if (ROADS.paths.length) pgNiveler(box, true); // (V21.7) la bande du chemin elle-même, par-dessus les talus des terrasses
   }
   for (let i = 0; i < NV; i++) {
     MH[i] = TW[i] - TH[i];
@@ -211,6 +219,10 @@ function terraPlan() {
         (TW[i + (j + 1) * VW] * (1 - u) + TW[i + 1 + (j + 1) * VW] * u) * v
       );
     }); // (V21.6) le dallage et le muret des terrasses, sur le sol aménagé
+  }
+  if (typeof pgPonts === 'function' && (VILOK || PGS.root)) {
+    if (!VILOK) ROADS.paths = [];
+    pgPonts(); // (V21.7) les ponts de bois des chemins du plan G
   }
 }
 function mountSet(H) {

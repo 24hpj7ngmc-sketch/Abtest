@@ -50,6 +50,12 @@ function pnjRoute(N, B) {
   for (let i = nj; i !== ni; i = prev[i]) seq.unshift([prev[i], i]);
   const pts = [];
   for (const [a, b] of seq) {
+    // (V21.7) un chemin dessiné du plan G : on suit tous ses points (lobby/planG-chemins.js)
+    const P = R.paths && R.paths.find(P => (P.i === a && P.j === b) || (P.i === b && P.j === a));
+    if (P) {
+      for (const q of P.i === a ? P.pts : P.pts.slice().reverse()) pts.push([q[0], q[1]]);
+      continue;
+    }
     const e = R.edges.find(e => (e.i === a && e.j === b) || (e.i === b && e.j === a));
     if (!e) continue;
     const j = (Math.random() - 0.5) * 2.4,

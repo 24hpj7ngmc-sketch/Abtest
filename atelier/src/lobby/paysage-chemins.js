@@ -25,6 +25,7 @@ function payRoads() {
       V(...c);
     };
   ROADS.edges.forEach((e, k) => {
+    if (e.p !== undefined) return; // (V21.7) un chemin dessiné du plan G : son ruban est fait d'un seul tenant (pgRubans)
     const vx = e.bx - e.ax,
       vz = e.bz - e.az,
       L = Math.hypot(vx, vz),
@@ -66,6 +67,15 @@ function payRoads() {
       }
     }
   });
+  if (ROADS.paths.length)
+    pgRubans(quad, {
+      mid,
+      edge,
+      tMid: K.rgb(0xa77a4c), // les sentiers : de la terre brune (la lumière bleutée de la nuit la grise)
+      tEdge: K.mix(K.rgb(0x86613d), TC.a, 0.25),
+      lMid: K.mix(TC.rock, TC.pad, 0.5), // les lacets : une pierre gris lavande, qui se voit sur la neige de la montagne
+      lEdge: K.mix(TC.rockD, TC.rock, 0.4)
+    }); // (V21.7) lobby/planG-chemins.js
   const ring = (x, z, r0, r1, c0, c1, dy) => {
     const n = Math.max(20, Math.round(r1 * 3.2));
     for (let i = 0; i < n; i++) {
@@ -105,7 +115,19 @@ function payRoads() {
   // lanternes le long des chemins, en quinconce
   if (P.lamp) {
     let n = 0;
+    // (V21.7) le long des chemins dessinés du plan G
+    for (const l of ROADS.paths.length ? pgLanternes() : []) {
+      if (n >= P.lampN) break;
+      if (save.vil.some(B => Math.hypot(B.x - l[0], B.z - l[1]) < rOf(B) + 0.8)) continue;
+      DUM.position.set(l[0], hAt(l[0], l[1]), l[1]);
+      DUM.rotation.set(0, l[2], 0);
+      DUM.scale.setScalar(P.lampS);
+      DUM.updateMatrix();
+      for (const im of P.lamp) im.setMatrixAt(n, DUM.matrix);
+      n++;
+    }
     for (const e of ROADS.edges) {
+      if (e.p !== undefined) continue;
       const vx = e.bx - e.ax,
         vz = e.bz - e.az,
         L = Math.hypot(vx, vz),
@@ -132,51 +154,59 @@ function payRoads() {
   }
 }
 // une rivière : un ruban qui suit le relief depuis le bord du sommet jusqu'au bord de l'île, puis tombe dans le vide
+// (V21.7) le nombre de rivières du moment, et le tracé de la k-ième (H : la hauteur du sol ; les chemins du plan G s'en servent pour leurs ponts, lobby/planG.js)
+function payRivN() {
+  const pn = palN(), // (V19.20) les paliers : une rivière au 3, deux au 4, trois au 5 (lobby/paliers.js)
+    H = MHc;
+  return pn
+    ? Math.min(MASS.riv.length, pn >= 5 ? 3 : pn === 4 ? 2 : pn === 3 ? 1 : 0)
+    : MASS.h > 3
+      ? Math.min(MASS.riv.length, H >= 22 ? 3 : H >= 12 ? 2 : H >= 3 ? 1 : 0)
+      : 0;
+}
+function payRivTrace(k, H) {
+  const V = MASS.riv[k],
+    d = [V[2], V[3]],
+    px = -d[1],
+    pz = d[0],
+    pts = [],
+    s0 = Math.max(3, MASS.s0 || MASS.r * 0.2),
+    mx = V[4] || 1e9;
+  let s = s0,
+    rim = false;
+  for (; ; s += 1.5) {
+    const off = Math.sin(s * 0.11 + k * 2.1) * 2.2 * sst(0, 12, s - s0),
+      x = V[0] + d[0] * s + px * off,
+      z = V[1] + d[1] * s + pz * off,
+      r = Math.hypot(x, z);
+    if (r > RI - 0.4) {
+      rim = true;
+      break;
+    }
+    if (
+      pts.length > (ILG ? 340 : 230) ||
+      s - s0 > mx ||
+      (s - s0 > 8 && r < coeurR(save.evo || 1) && Math.hypot(V[0], V[1]) > coeurR(save.evo || 1))
+    )
+      break;
+    if (s - s0 > 8 && H(x, z) < -0.7) {
+      pts.push([x, z, 2.2]);
+      break;
+    }
+    pts.push([x, z, Math.min(2.2, 0.9 + pts.length * 0.03)]);
+  }
+  return { pts, rim };
+}
 function payRivers() {
   const P = PAY,
-    H = MHc,
-    pn = palN(), // (V19.20) les paliers : une rivière au 3, deux au 4, trois au 5 (lobby/paliers.js)
-    n = pn
-      ? Math.min(MASS.riv.length, pn >= 5 ? 3 : pn === 4 ? 2 : pn === 3 ? 1 : 0)
-      : MASS.h > 3
-        ? Math.min(MASS.riv.length, H >= 22 ? 3 : H >= 12 ? 2 : H >= 3 ? 1 : 0)
-        : 0;
+    n = payRivN();
   for (const R of P.riv) {
     P.root.remove(R.m);
     R.m.geometry.dispose();
   }
   P.riv = [];
   for (let k = 0; k < n; k++) {
-    const V = MASS.riv[k],
-      d = [V[2], V[3]],
-      px = -d[1],
-      pz = d[0],
-      pts = [],
-      s0 = Math.max(3, MASS.s0 || MASS.r * 0.2),
-      mx = V[4] || 1e9;
-    let s = s0,
-      rim = false;
-    for (; ; s += 1.5) {
-      const off = Math.sin(s * 0.11 + k * 2.1) * 2.2 * sst(0, 12, s - s0),
-        x = V[0] + d[0] * s + px * off,
-        z = V[1] + d[1] * s + pz * off,
-        r = Math.hypot(x, z);
-      if (r > RI - 0.4) {
-        rim = true;
-        break;
-      }
-      if (
-        pts.length > (ILG ? 340 : 230) ||
-        s - s0 > mx ||
-        (s - s0 > 8 && r < coeurR(save.evo || 1) && Math.hypot(V[0], V[1]) > coeurR(save.evo || 1))
-      )
-        break;
-      if (s - s0 > 8 && hAt(x, z) < -0.7) {
-        pts.push([x, z, 2.2]);
-        break;
-      }
-      pts.push([x, z, Math.min(2.2, 0.9 + pts.length * 0.03)]);
-    }
+    const { pts, rim } = payRivTrace(k, hAt);
     if (pts.length < 6) continue;
     const L = pts.length,
       E = pts[L - 1],

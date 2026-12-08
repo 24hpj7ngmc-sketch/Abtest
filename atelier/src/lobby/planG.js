@@ -155,7 +155,9 @@ function tgSol(T, box) {
   box(T.x - L, T.x + L, T.z - L, T.z + L, (q, px, pz) => {
     const d = Math.hypot(px - T.x, pz - T.z);
     if (d >= L) return;
-    if (d < R - 6) TW[q] = h;
+    // (V21.7) à une ouverture, le sol reste au niveau du dallage jusqu'à 3 m dehors : le chemin y arrive de plain-pied
+    if (d < R + 3 && d >= R - 6 && T.trous.length && tgDansTrou(T, Math.atan2(px - T.x, pz - T.z))) TW[q] = h;
+    else if (d < R - 6) TW[q] = h;
     else if (d < R + 0.5) TW[q] = Math.min(TW[q], h - TGP);
     else {
       const fr = (R + 5.26 - d) / 5.66;
@@ -168,13 +170,22 @@ function tgSol(T, box) {
 function tgTrous() {
   for (const T of TGS.L) {
     T.trous.length = 0;
+    const trou = (p, w) => {
+      if (Math.abs(Math.hypot(p[0] - T.x, p[1] - T.z) - T.R) < 2.5)
+        T.trous.push([Math.atan2(p[0] - T.x, p[1] - T.z), Math.asin(Math.min(1, w / T.R))]);
+    };
     for (const e of ROADS.edges)
-      for (const p of [
-        [e.ax, e.az],
-        [e.bx, e.bz]
-      ])
-        if (Math.abs(Math.hypot(p[0] - T.x, p[1] - T.z) - T.R) < 2.5)
-          T.trous.push([Math.atan2(p[0] - T.x, p[1] - T.z), Math.asin(Math.min(1, (e.trail ? 3.4 : 4.6) / T.R))]);
+      if (e.p === undefined)
+        for (const p of [
+          [e.ax, e.az],
+          [e.bx, e.bz]
+        ])
+          trou(p, e.trail ? 3.4 : 4.6);
+    // (V21.7) les chemins dessinés : leurs deux bouts seulement
+    for (const P of ROADS.paths || []) {
+      trou(P.pts[0], PG_LARG[P.s] + 1.6);
+      trou(P.pts[P.pts.length - 1], PG_LARG[P.s] + 1.6);
+    }
   }
 }
 const tgDansTrou = (T, a) => T.trous.some(t => Math.abs(Math.atan2(Math.sin(a - t[0]), Math.cos(a - t[0]))) < t[1]);
@@ -261,6 +272,7 @@ function tgDessiner(smp) {
 // on marche sur la terrasse (un disque plat dans LWALK, lobby/village.js : walkAt)
 function tgMarche() {
   for (const T of TGS.L) LWALK.push({ x: T.x, z: T.z, R: T.R - 0.35, y: T.h + 0.06 });
+  if (typeof pgMarche === 'function') pgMarche(); // (V21.7) les ponts de bois (lobby/planG-chemins.js)
 }
 // le muret bloque : on ne le franchit pas (dans un sens ou dans l'autre) plus bas que son dessus, sauf par un trou
 function tgBloque(x0, z0, x1, z1, y) {

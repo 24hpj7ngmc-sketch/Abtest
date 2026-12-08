@@ -1,6 +1,7 @@
 // (V21.6) Le village de l'île d'essai au niveau 6, plan G (lobby/planG.js), étape 1 : les bâtiments à leur place, les terrasses en pierre (dallage, muret, ouvertures),
 // les places libres nettes, l'outil DEV « Ranger au plan du village » et « Remettre comme avant », le passage du niveau 5 au 6 ; ailleurs, le plan d'avant.
-//   ./mktest.sh puis node tests/runvillageg.js   (≈ 1 min)
+// (V21.7, étape 2) les chemins dessinés (lobby/planG-chemins.js) : les routes, la pente, le sol, les entrées des terrasses, les ponts, les coins à découvrir, la durée du tracé.
+//   ./mktest.sh puis node tests/runvillageg.js   (≈ 10 s)
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
@@ -254,6 +255,136 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     'on arrive sur la Grand-Place ; « Aller à la maison » : devant le Palais',
     sp.a.join() === '0,100' && sp.palais >= 0 && sp.palais < 6,
     sp
+  );
+  // 8. (V21.7, étape 2) les chemins dessinés : pavés dans le cœur, sentiers de terre, lacets jusqu'au Sanctuaire
+  const ch = await G(() => {
+    const g = __g(),
+      R = g.ROADS,
+      t0 = performance.now();
+    g.PGC.cle = '';
+    g.terraPlan();
+    g.terrDraw();
+    g.vilGround();
+    const ms = Math.round(performance.now() - t0),
+      N = R.nodes,
+      nom = i => (N[i].gate ? 'porte' : N[i].place ? 'place' : N[i].b ? N[i].b.t : '?'),
+      routes = R.paths.map(P => [nom(P.i), nom(P.j), P.s]),
+      pentes = [],
+      ecarts = [],
+      entrees = [],
+      coins = [];
+    for (const P of R.paths) {
+      let pm = 0,
+        em = 0;
+      for (let k = 1; k < P.pts.length; k++) {
+        if (P.ponts.some(q => k >= q[0] && k <= q[1])) continue;
+        const ds = Math.hypot(P.pts[k][0] - P.pts[k - 1][0], P.pts[k][1] - P.pts[k - 1][1]) || 1;
+        pm = Math.max(pm, Math.abs(P.h[k] - P.h[k - 1]) / ds);
+        em = Math.max(em, Math.abs(g.hAt(P.pts[k][0], P.pts[k][1]) - P.h[k]));
+      }
+      pentes.push(Math.round(pm * 100) / 100);
+      ecarts.push(Math.round(em * 10) / 10);
+      for (const [i, p, q] of [
+        [P.i, P.pts[0], P.pts[1]],
+        [P.j, P.pts[P.pts.length - 1], P.pts[P.pts.length - 2]]
+      ]) {
+        const T = N[i].b && g.tgDe(N[i].b);
+        if (!T) continue;
+        // on entre sur la terrasse par le chemin : de 2,5 m dehors à 2 m dedans, sans muret ni marche trop haute (le carreau de la Mine : une marche de 0,9 m)
+        const ux = (p[0] - T.x) / T.R,
+          uz = (p[1] - T.z) / T.R,
+          xo = T.x + ux * (T.R + 2.5),
+          zo = T.z + uz * (T.R + 2.5),
+          xi = T.x + ux * (T.R - 2),
+          zi = T.z + uz * (T.R - 2),
+          yo = g.walkAt(xo, zo, T.h + 0.5),
+          yi = g.walkAt(xi, zi, yo + 0.5);
+        entrees.push({
+          t: T.b.t,
+          ok: !g.tgBloque(xo, zo, xi, zi, yo) && Math.abs(yo - T.h) < 0.6 && yi >= T.h && yi - yo < 1.2,
+          d: [
+            Math.round(xo),
+            Math.round(zo),
+            +(yo - T.h).toFixed(2),
+            +(yi - T.h).toFixed(2),
+            g.tgBloque(xo, zo, xi, zi, yo)
+          ]
+        });
+      }
+      for (const c of g.PLANG_COINS) if (P.pts.some(p => Math.hypot(p[0] - c[1], p[1] - c[2]) < 40)) coins.push(c[0]);
+    }
+    // les ponts : on marche sur le tablier, au-dessus de la rivière
+    const ponts = g.PGS.L.map(Q => {
+      const x = Q.ax + Q.ux * Q.Lb * 0.5,
+        z = Q.az + Q.uz * Q.Lb * 0.5,
+        y = g.walkAt(x, z, Q.hDe(0.5) + 0.5);
+      return Math.round((y - g.hAt(x, z)) * 10) / 10;
+    });
+    return {
+      ms,
+      routes,
+      pentes,
+      ecarts,
+      entrees,
+      coins,
+      ponts,
+      droit: R.edges.some(e => e.trail && e.p === undefined)
+    };
+  });
+  const rk = ch.routes.map(r => r.slice(0, 2).sort().join('-'));
+  ok(
+    'les chemins du plan G : pavés dans le cœur, sentiers vers les hameaux, le Musée, la Mine et la Carrière, les lacets jusqu’au Sanctuaire',
+    [
+      'camp-armes',
+      'elem-maison',
+      'marchand-musee',
+      'mine-taverne',
+      'carriere-mine',
+      'place-sanct',
+      'hall-porte',
+      'marchand-place'
+    ].every(k => rk.includes(k.split('-').sort().join('-'))) &&
+      ch.routes.some(r => r[2] === 2) &&
+      !ch.droit,
+    { routes: ch.routes, droit: ch.droit }
+  );
+  ok(
+    'la pente des chemins : 16 % au plus (hors ponts)',
+    ch.pentes.every(p => p <= 0.16),
+    ch.pentes
+  );
+  ok(
+    'le sol suit le chemin (moins de 1 m d’écart)',
+    ch.ecarts.every(e => e < 1),
+    ch.ecarts
+  );
+  ok(
+    'on entre de plain-pied sur chaque terrasse par son chemin',
+    ch.entrees.length >= 5 && ch.entrees.every(o => o.ok),
+    ch.entrees
+  );
+  ok(
+    'des ponts de bois : on y marche au-dessus de l’eau',
+    ch.ponts.length >= 1 && ch.ponts.every(d => d >= 0.6),
+    ch.ponts
+  );
+  ok('aucun chemin ne mène aux coins à découvrir', !ch.coins.length, ch.coins);
+  ok('le tracé est rapide (recherche de chemin comprise)', ch.ms < 1500, ch.ms);
+  const ail = await G(() => {
+    const g = __g();
+    g.setILG(false);
+    g.terraPlan();
+    const n = g.ROADS.paths.length,
+      e = g.ROADS.edges.length,
+      p = g.PGS.L.length;
+    g.setILG(true);
+    g.terraPlan();
+    return { n, e, p };
+  });
+  ok(
+    'ailleurs, les chemins d’avant (pas de chemin dessiné, pas de pont)',
+    ail.n === 0 && ail.e > 0 && ail.p === 0,
+    ail
   );
   ok('aucune erreur dans la page', !E.errs.length, E.errs);
   console.log(rate ? rate + ' raté(s) sur ' + nb : 'tout est bon (' + nb + ')');
