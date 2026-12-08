@@ -54,7 +54,12 @@ const path = require('path');
     o.push(g.pelleRayon());
     return o;
   });
-  ok('Pinceau : moyen, grand, petit, moyen', t[0] === 6.4 && t[1] === 12 && t[2] === 3.5 && t[3] === 6.4, t);
+  // (V19.22) après le grand, trois géants : ×4, ×5, ×6 (25,6, 32, 38,4 m)
+  ok('Pinceau : moyen, grand, ×4, ×5', t[0] === 6.4 && t[1] === 12 && t[2] === 25.6 && t[3] === 32, t);
+  await G(() => {
+    const g = __g();
+    while (g.PELLE.taille !== 1) g.pelleChoix('p:taille');
+  });
   // un point libre de l'île (loin du village)
   const P = [-120, 50];
   // peindre du sable

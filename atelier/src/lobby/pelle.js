@@ -4,9 +4,10 @@
 // « Annuler » défait le dernier coup de pelle (un appui et tout ce qui suit tant que le doigt reste posé ; 8 au plus, oubliés au rechargement).
 // Le sol peint (PEINT, lobby/terrain.js) est sauvegardé dans save.peint ; sans les packs, une couleur par sommet ; avec three.js r128, pelleShader le dessine (grain du sable,
 // terre, pavés bleutés comme le socle des bâtiments, l'or dans une partie des joints). Les vraies îles gardent la Pelle d'avant.
-const PELLE = { tab: 'sculpter', taille: 1, peint: 1, annul: [] },
-  PELLE_R = [3.5, 6.4, 12],
-  PELLE_T = ['petit', 'moyen', 'grand'],
+const PELLE = { tab: 'sculpter', taille: 1, peint: 1, annul: [], eau: 'verser', tc: 0 },
+  EAUMODES = { verser: 'Verser', eponger: 'Éponger', source: 'Source' },
+  PELLE_R = [3.5, 6.4, 12, 25.6, 32, 38.4], // (V19.22) et trois géants : 4, 5 et 6 fois le moyen
+  PELLE_T = ['petit', 'moyen', 'grand', '×4', '×5', '×6'],
   PEINTS = ['Herbe', 'Sable', 'Terre', 'Pavés'],
   PEINTC = [0x7cf07a, 0xf0d898, 0xb98a5c, 0xbfd0ff];
 const pelleOn = () => consOn();
@@ -15,11 +16,15 @@ const pelleRayon = () => (pelleOn() ? PELLE_R[PELLE.taille] : LBR);
 function pelleMenu() {
   const L = [
     { id: 'p:sculpter', nom: 'Sculpter', actif: PELLE.tab === 'sculpter' },
-    { id: 'p:peindre', nom: 'Peindre', actif: PELLE.tab === 'peindre' }
+    { id: 'p:peindre', nom: 'Peindre', actif: PELLE.tab === 'peindre' },
+    { id: 'p:eau', nom: 'Eau', actif: PELLE.tab === 'eau' } // (V19.22) lobby/eau.js
   ];
   if (PELLE.tab === 'sculpter') {
     for (const k of ['up', 'down', 'flat', 'lisse']) L.push({ id: k, nom: pelleMot(k), actif: k === LB.mode });
     L.push(...packsPelleMenu());
+  } else if (PELLE.tab === 'eau') {
+    for (const k in EAUMODES) L.push({ id: 'p:e' + k, nom: EAUMODES[k], actif: PELLE.eau === k });
+    L.push({ id: 'p:vider', nom: 'Tout vider' });
   } else PEINTS.forEach((n, i) => L.push({ id: 'p:c' + i, nom: n, actif: PELLE.peint === i }));
   L.push({ id: 'p:taille', nom: 'Pinceau ' + PELLE_T[PELLE.taille] });
   if (PELLE.annul.length) L.push({ id: 'p:annul', nom: 'Annuler' });
@@ -30,7 +35,9 @@ const pelleMot = k => (k === 'lisse' ? 'Lisser' : LMODES[k]);
 function pelleChoix(k) {
   if (typeof k !== 'string' || !k.startsWith('p:')) return false;
   const a = k.slice(2);
-  if (a === 'sculpter' || a === 'peindre') PELLE.tab = a;
+  if (a === 'sculpter' || a === 'peindre' || a === 'eau') PELLE.tab = a;
+  else if (a === 'vider') eauVider();
+  else if (a[0] === 'e' && EAUMODES[a.slice(1)]) PELLE.eau = a.slice(1);
   else if (a === 'taille') PELLE.taille = (PELLE.taille + 1) % PELLE_R.length;
   else if (a === 'annul') pelleAnnuler();
   else if (a[0] === 'c') PELLE.peint = +a[1] || 0;
@@ -39,19 +46,87 @@ function pelleChoix(k) {
 // l'étiquette du bouton Action, la Pelle en main
 function pelleEtiquette() {
   if (pelleOn() && PELLE.tab === 'peindre') return 'Peindre · ' + PEINTS[PELLE.peint];
+  if (pelleOn() && PELLE.tab === 'eau') return 'Eau · ' + EAUMODES[PELLE.eau];
   return pelleMot(LB.mode);
 }
 // la couleur du cercle au sol
 function pelleCouleur(col) {
+  if (pelleOn() && PELLE.tab === 'eau' && !LB.why) return PELLE.eau === 'eponger' ? 0xffffff : 0x5fb8ff;
   return pelleOn() && PELLE.tab === 'peindre' && !LB.why ? PEINTC[PELLE.peint] : col;
+}
+// (V19.22) le cercle du pinceau sur son île d'essai : un ruban posé sur le sol (il suit les bosses et les creux, même quand il fait 38 m de rayon)
+const PCER = { N: 120 };
+{
+  const N = PCER.N,
+    g = new THREE.BufferGeometry(),
+    I = [];
+  PCER.P = new Float32Array((N + 1) * 6);
+  for (let k = 0; k < N; k++) {
+    const a = k * 2;
+    I.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+  }
+  g.setAttribute('position', new THREE.BufferAttribute(PCER.P, 3));
+  g.setIndex(I);
+  PCER.m = new THREE.Mesh(
+    g,
+    new THREE.MeshBasicMaterial({
+      color: 0xffcf5a,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+      depthTest: false,
+      fog: false,
+      side: THREE.DoubleSide
+    })
+  );
+  PCER.m.frustumCulled = false;
+  PCER.m.renderOrder = 5;
+  PCER.m.visible = false;
+  lob.add(PCER.m);
+}
+function pelleCercle(on, x, z, R, col) {
+  PCER.m.visible = on;
+  if (!on) return;
+  PCER.m.material.color.setHex(col);
+  const N = PCER.N,
+    P = PCER.P,
+    w = Math.max(0.3, R * 0.025);
+  for (let k = 0; k <= N; k++) {
+    const a = (k / N) * Math.PI * 2,
+      c = Math.cos(a),
+      s = Math.sin(a);
+    for (let e = 0; e < 2; e++) {
+      const r = e ? R : R - w,
+        px = x + c * r,
+        pz = z + s * r,
+        o = (k * 2 + e) * 3;
+      P[o] = px;
+      P[o + 1] = hAt(px, pz) + 0.3;
+      P[o + 2] = pz;
+    }
+  }
+  PCER.m.geometry.getAttribute('position').needsUpdate = true;
 }
 // ---- un coup de pelle : au premier (le doigt se pose), l'île d'avant est gardée pour Annuler ; puis on sculpte ou on peint au point visé
 function pelleCoup(x, z, debut) {
+  if (pelleOn() && PELLE.tab === 'eau') {
+    // (V19.22) l'eau (lobby/eau.js) : une source se pose ou s'enlève au premier appui seulement ; verser et éponger continuent tant que le doigt reste posé
+    if (PELLE.eau === 'source' && !debut) return false;
+    return eauCoup(x, z, PELLE.eau, pelleRayon());
+  }
   if (debut && pelleOn()) pelleGarde();
   const ok = pelleOn() && PELLE.tab === 'peindre' ? pellePeindre(x, z) : lobLine(x, z, x, z, LB.mode, LB.flatH);
   // (V19.19) un peu de poussière, de la couleur du sol (lobby/archi.js)
   if (ok && pelleOn()) pelleFx(x, z, pelleRayon(), PELLE.tab === 'peindre' ? PEINTC[PELLE.peint] : 0xb98a5c);
   return ok;
+}
+// doigt maintenu sur Action, l'onglet Eau : verser ou éponger encore, même sans bouger (toutes les 0,15 s)
+function pelleFlot() {
+  if (!pelleOn() || PELLE.tab !== 'eau' || PELLE.eau === 'source') return false;
+  const t = performance.now();
+  if (t - PELLE.tc < 150) return false;
+  PELLE.tc = t;
+  return true;
 }
 function pelleGarde() {
   if (!pelleOn()) return;

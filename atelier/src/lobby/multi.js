@@ -107,9 +107,12 @@ function islApply(vil, terr, evo, place, inv, grand) {
   citNiveau(evo); // (citadelle) le niveau de la Citadelle de cette île : le plus grand qui tient
   placeMettre();
   TH.fill(0);
+  const sien = !VISIT.on && terr === save.terr; // (V19.22) son propre relief : le creusé profond (save.creux) revient avec
   terr = terrMigre(terr); // (géants) l'île d'une version d'avant arrive sur l'ancienne grille : recentrée dans la nouvelle
-  if (typeof terr === 'string' && terr.length === NV)
+  if (typeof terr === 'string' && terr.length === NV) {
     for (let i = 0; i < NV; i++) TH[i] = Math.max(TMIN, Math.min(TMAXL, (terr.charCodeAt(i) - 77) / 4));
+    if (sien) creuxLire(save.creux);
+  }
   MHc = mountH();
   VILOK = false;
   for (const B of save.vil) vilAdd(B);

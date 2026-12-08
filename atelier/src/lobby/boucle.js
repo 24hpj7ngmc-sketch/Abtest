@@ -161,6 +161,7 @@ function lobbyTick(dt, now) {
   archTick(dt);
   palMontee(dt); // (V19.21) « l'île grandit sous tes yeux » : la caméra et le dessin (lobby/paliers.js)
   palTick(); // (V19.20) les îlots du palier 6 (lobby/paliers.js)
+  eauTick(dt); // (V19.22) l'eau qui coule, sur son île d'essai (lobby/eau.js)
   armeFrame(dt);
   lsky.position.copy(lcam.position);
   if (typeof cielFrame === 'function') cielFrame(dt); // (ressources) la vue du ciel pour poser : lobby/ciel.js
@@ -295,7 +296,7 @@ function lobbyTick(dt, now) {
     if (!free || LB.tool !== 'pelle') LB.hold = false;
     else if (
       LB.last &&
-      Math.hypot(LB.tx - LB.last[0], LB.tz - LB.last[1]) >= Math.min(4.4, pelleRayon()) &&
+      (Math.hypot(LB.tx - LB.last[0], LB.tz - LB.last[1]) >= Math.min(4.4, pelleRayon()) || pelleFlot()) &&
       !lobLineWhy(LB.tx, LB.tz, LB.tx, LB.tz)
     ) {
       pelleCoup(LB.tx, LB.tz); // (V19.18) sculpter ou peindre à la chaîne, en marchant (lobby/pelle.js)
@@ -305,7 +306,8 @@ function lobbyTick(dt, now) {
   {
     const on = free && LB.tool === 'pelle',
       col = LB.why ? 0xff6b5a : LB.mode === 'down' ? 0x6fc8ff : LB.mode === 'flat' ? 0xffffff : 0xffcf5a;
-    lRing.visible = on;
+    lRing.visible = on && !pelleOn();
+    pelleCercle(on && pelleOn(), LB.tx, LB.tz, pelleRayon(), pelleCouleur(col)); // (V19.22) sur son île d'essai : un cercle posé sur le sol (lobby/pelle.js)
     lRingA.visible = lBar3.visible = on && !!LB.a;
     if (on) {
       lRing.material.color.setHex(pelleCouleur(col)); // (V19.18) la couleur de la peinture, la taille du pinceau

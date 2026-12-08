@@ -59,6 +59,9 @@ const tMax = () => (PKS && PKS.on ? TMAXP : TMAX);
 function terrSave() {
   if (VISIT.on) return;
   save.terr = terrTexte();
+  const c = creuxTexte(); // (V19.22) ce qui est creusé sous -3 m
+  if (c) save.creux = c;
+  else delete save.creux;
 }
 // le relief du joueur sous sa forme de sauvegarde et de réseau : une lettre par sommet ('M' = plat) ; toute la grille pour une grande île,
 // son milieu (161 × 161, comme avant) pour une île de taille normale
@@ -67,8 +70,71 @@ function terrTexte(grand) {
     d = (VW - O) / 2;
   let t = '';
   for (let j = d; j < d + O; j++)
-    for (let i = d; i < d + O; i++) t += String.fromCharCode(77 + Math.round(TH[i + j * VW] * 4));
+    for (let i = d; i < d + O; i++) t += String.fromCharCode(77 + Math.max(TMIN * 4, Math.round(TH[i + j * VW] * 4)));
   return t;
+}
+// ---- (V19.22) creuser plus profond, sur son île d'essai : le sol descend jusqu'à 96 m sous le bord de l'île (TPROF), dans la montagne aussi, sans jamais percer
+// la roche sous l'île (vil.dessous : son profil, mis à l'échelle de l'île ; plus mince vers le bord). save.terr garde -3 m au plus bas (une version d'avant le relit) ;
+// ce qui descend plus bas va dans save.creux : des suites « valeur (quarts de mètre, base 36, vide : celle de save.terr), longueur en base 36, virgule »
+const TPROF = 96,
+  SOUSP = [
+    [0, -34],
+    [5, -24],
+    [13, -14.5],
+    [24, -7],
+    [34, -2.6],
+    [37.4, -1.5]
+  ];
+// la hauteur de la roche sous l'île, à r m du centre
+function sousIle(r) {
+  const s = (typeof lUnder !== 'undefined' && lUnder.scale.x) || 1,
+    m = r / s;
+  for (let k = 1; k < SOUSP.length; k++)
+    if (m <= SOUSP[k][0]) {
+      const a = SOUSP[k - 1],
+        b = SOUSP[k];
+      return (a[1] + ((b[1] - a[1]) * (m - a[0])) / (b[0] - a[0])) * s;
+    }
+  return SOUSP[SOUSP.length - 1][1] * s;
+}
+const creuxOn = () => typeof consOn === 'function' && consOn();
+// le plus bas que le relief du joueur (TH) peut descendre à ce sommet
+function tMinQ(q) {
+  if (!creuxOn()) return TMIN;
+  const g = Math.max(-TPROF, Math.min(TMIN, sousIle(Math.hypot(VPX[q], VPZ[q])) + 4));
+  return Math.min(TMIN, g - MH[q]);
+}
+function creuxTexte() {
+  let t = '',
+    v = '',
+    n = 0,
+    any = false;
+  for (let i = 0; i <= NV; i++) {
+    const w = i < NV ? (TH[i] < TMIN ? Math.round(TH[i] * 4).toString(36) : '') : null;
+    if (w === v) {
+      n++;
+      continue;
+    }
+    if (n) t += v + ':' + n.toString(36) + ',';
+    if (w) any = true;
+    v = w;
+    n = 1;
+  }
+  return any ? t : '';
+}
+// relit save.creux par-dessus save.terr (seulement là où save.terr dit -3 m : sinon le relief a changé ailleurs, on garde -3)
+function creuxLire(c) {
+  if (typeof c !== 'string' || !c) return;
+  let i = 0;
+  for (const s of c.split(',')) {
+    if (!s) continue;
+    const k = s.indexOf(':'),
+      v = k > 0 ? parseInt(s.slice(0, k), 36) / 4 : NaN,
+      n = parseInt(s.slice(k + 1), 36) || 0;
+    if (i + n > NV) return;
+    if (Number.isFinite(v)) for (let q = i; q < i + n; q++) if (TH[q] === TMIN) TH[q] = Math.max(-TPROF - 200, v);
+    i += n;
+  }
 }
 // ---- (grande île) ILG : l'île affichée est une grande île (rayon × 1,5). Chez soi : l'île d'essai « au maximum » ; en visite : le paquet de l'île le dit (gr: 1)
 let ILG = false;
@@ -84,6 +150,7 @@ if (typeof save.terr === 'string') {
   if (t.length === NV) {
     for (let i = 0; i < NV; i++) TH[i] = rd(t.charCodeAt(i));
     save.terr = terrTexte(ileGrandeMien()); // une vieille sauvegarde (121 × 121) est réécrite au format d'à présent
+    creuxLire(save.creux); // (V19.22) le creusé profond
   }
 }
 // (V19.18) le sol peint sous sa forme de sauvegarde : des suites « valeur, longueur en base 36, virgule » (une île toute en herbe : une seule suite)
@@ -205,6 +272,7 @@ function terrDraw() {
       if (palA(5)) c = K.mix(c, TC.snow, sst(19, 26, h + n2 * 4)); // (V19.20) la neige à partir du palier 5 (lobby/paliers.js)
       c = K.mix(c, TC.sand, sst(-0.25, -0.8, h));
       c = K.mix(c, TC.mud, sst(-1.6, -2.6, h));
+      if (h < -4) c = K.mix(c, K.mix(TC.rockD, TC.mud, n1 * 0.6), sst(-4, -12, h)); // (V19.22) au fond d'un trou profond : la roche
       c = K.mix(c, TC.rim, sst(RI - 4.5, RI - 1.5, r) * 0.8);
       c = K.mix(c, TC.pad, sst(PADR + 1, PADR - 2.5, citDist(x, z) - CIT.P.Rin + PADR)); // le dallage : dans la cour seulement
       if (PEINT[q]) c = K.mix(c, TPEC[PEINT[q]], 0.9); // (V19.18) le sol peint à la Pelle
@@ -231,6 +299,7 @@ function terrDraw() {
   for (const n of ['position', 'normal', 'color', 'pkw'])
     if (terrM.geometry.getAttribute(n)) terrM.geometry.getAttribute(n).needsUpdate = true;
   payMark();
+  if (EAU && EAU.W) EAU.dort = false; // (V19.22) le sol a changé : l'eau se remet à couler (lobby/eau.js)
 }
 const lUnder = lput('vil.dessous', 0, 0, 0, 0),
   lUnderK = lUnder.scale.x;

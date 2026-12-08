@@ -189,6 +189,7 @@ function lobAim() {
     dz = -Math.cos(LB.yaw),
     dy = Math.sin(LB.pitch),
     ey = LB.y + LB.eye;
+  if (consOn() && lobVise(dx * cp, dy, dz * cp, ey)) return; // (V19.22) sur son île d'essai : le point visé suit le milieu de l'écran, même de loin (en vol aussi)
   let d = 16;
   if (dy < -0.05)
     for (d = 3; d < 16; d += 0.3) {
@@ -197,6 +198,31 @@ function lobAim() {
   const g = Math.max(3, Math.min(16, d * (dy < -0.05 ? cp : 1)));
   LB.tx = LB.x + dx * g;
   LB.tz = LB.z + dz * g;
+}
+// (V19.22) le rayon du regard (du milieu de l'écran) jusqu'au sol, à 320 m au plus : rend vrai s'il le touche (LB.tx, LB.tz : le point touché)
+function lobVise(vx, vy, vz, ey) {
+  const ox = LB.x,
+    oz = LB.z,
+    au = d => ey + vy * d - hAt(ox + vx * d, oz + vz * d);
+  let a = 0.5,
+    d = 0.5;
+  while (d < 320) {
+    const n = d + Math.max(0.5, d * 0.06);
+    if (au(n) <= 0) {
+      a = d;
+      d = n;
+      for (let k = 0; k < 12; k++) {
+        const m = (a + d) / 2;
+        if (au(m) <= 0) d = m;
+        else a = m;
+      }
+      LB.tx = ox + vx * d;
+      LB.tz = oz + vz * d;
+      return Math.hypot(LB.tx, LB.tz) < RI + 2;
+    }
+    d = n;
+  }
+  return false;
 }
 // pelle : Monter ajoute un cran (1,6 m) à l'endroit visé, Creuser en retire un, Aplanir ramène le sol à la hauteur de ses pieds. Un appui = une fois ; doigt maintenu = à la chaîne.
 const LSTEP = 1.6,
@@ -214,6 +240,7 @@ function lobLine(ax, az, bx, bz, m, href) {
     l2 = vx * vx + vz * vz,
     hA = href === undefined ? hAt(ax, az) : href,
     BR = pelleRayon(); // (V19.18) la taille du pinceau (lobby/pelle.js) ; sur une vraie île, LBR
+  const ST = LSTEP * Math.max(1, BR / 12); // (V19.22) un gros pinceau monte ou creuse plus d'un coup (jusqu'à 5 m)
   let ch = false;
   for (let i = 0; i < TH.length; i++) {
     if (TLOCK[i]) continue;
@@ -229,10 +256,10 @@ function lobLine(ax, az, bx, bz, m, href) {
       // (V19.18) Lisser : chaque sommet va vers la moyenne de ses voisins (les bosses et les marches s'adoucissent)
       const av = (HTT[i - 1] + HTT[i + 1] + HTT[i - VW] + HTT[i + VW]) / 4;
       if (Number.isFinite(av)) hh += (av - HTT[i]) * w * 0.7;
-    } else if (m === 'up') hh += LSTEP * w;
-    else if (m === 'down') hh -= LSTEP * w;
+    } else if (m === 'up') hh += ST * w;
+    else if (m === 'down') hh -= ST * w;
     else hh += (hA - MH[i] - hh) * Math.min(1, w * 1.6);
-    hh = Math.max(TMIN, Math.min(tMax(), hh));
+    hh = Math.max(tMinQ(i), Math.min(tMax(), hh)); // (V19.22) sur son île d'essai, bien plus profond, et dans la montagne (lobby/terrain.js)
     if (hh !== TH[i]) {
       TH[i] = hh;
       ch = true;
@@ -322,7 +349,7 @@ function lobAct(n) {
       toast(w);
       return;
     }
-    LB.flatH = LB.y;
+    LB.flatH = flying() ? hAt(LB.tx, LB.tz) : LB.y; // (V19.22) en vol : la hauteur du sol visé
     LB.last = [LB.tx, LB.tz];
     if (!pelleCoup(LB.tx, LB.tz, true)) toast('Rien à modifier ici'); // (V19.18) sculpter ou peindre (lobby/pelle.js)
     return;

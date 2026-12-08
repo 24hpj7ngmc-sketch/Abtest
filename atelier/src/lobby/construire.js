@@ -155,10 +155,10 @@ function consTick(free) {
     dx = -Math.sin(LB.yaw),
     dz = -Math.cos(LB.yaw),
     vise = Math.hypot(LB.tx - LB.x, LB.tz - LB.z),
-    // un petit décor se pose tout près (6 à 8 m : on le voit bien) ; un bâtiment juste devant soi, sans nous toucher
-    d = R < 4 ? Math.max(R + 3, Math.min(vise, 6 + R)) : Math.max(vise, R + 3);
-  CONS.x = LB.x + dx * d;
-  CONS.z = LB.z + dz * d;
+    // (V19.22) là où l'on regarde (le milieu de l'écran, même loin) ; à pied, jamais sur soi ; en vol, juste sous soi s'il le faut
+    d = Math.max(vise, flying() ? 0 : R + 3);
+  CONS.x = d > vise + 0.01 ? LB.x + dx * d : LB.tx;
+  CONS.z = d > vise + 0.01 ? LB.z + dz * d : LB.tz;
   CONS.ry = LB.yaw + LB.rot; // la façade vers soi
   LB.why = vilWhy(LB.item, CONS.x, CONS.z, !!CONS.B, CONS.B || undefined);
   const y = hAt(CONS.x, CONS.z);
