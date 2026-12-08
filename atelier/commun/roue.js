@@ -98,7 +98,7 @@ background:conic-gradient(from -30deg,var(--rr0) 0 60deg,var(--rr1) 0 120deg,var
 .rr-lis{fill:none;stroke-width:3.5}
 .rr-rail{fill:none;stroke:${rgba(C.texte, 0.16)};stroke-width:2.5}
 .rr-rail.on{stroke:var(--c);stroke-width:3.5;stroke-linecap:round}
-.rr-lab{position:absolute;left:0;top:0;width:max-content;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;text-align:center}
+.rr-lab{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;text-align:center}
 .rr-lab b{font:700 12.5px/1.05 ${POLICE};color:${C.texte};text-shadow:0 1px 3px rgba(10,6,3,.9);max-width:86px}
 .rr-lab.sel b{color:${C.encre};text-shadow:none}
 .rr-lab svg{width:27px;height:27px;fill:none;stroke:var(--c);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:3px}
@@ -174,7 +174,15 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
         H = racine.offsetHeight || innerHeight;
       S.k = Math.max(0.62, Math.min(1.12, (H - 14) / 2 / (RA1 + 10)));
       const fw = Math.min(300, Math.max(210, W * 0.29));
-      S.cx = Math.round(Math.max(RA1 * S.k + 12, Math.min(W * 0.435, W - fw - 26 - (RA1 + 4) * S.k)));
+      // la place du bouton à droite : la fiche et l'aide s'arrêtent avant lui
+      let res = 0;
+      if (!bt.hidden && bt.offsetWidth) {
+        const rb = bt.getBoundingClientRect(),
+          rr = racine.getBoundingClientRect();
+        res = Math.max(0, Math.round(rr.right - rb.left + 6 - 18));
+      }
+      const fx = Math.round(W - fw - 18 - res);
+      S.cx = Math.round(Math.max(RA1 * S.k + 12, Math.min(W * 0.435, fx - 8 - (RA1 + 4) * S.k)));
       S.cy = Math.round(H / 2);
       S.vx = S.vy = 0;
       S.part = null;
@@ -187,8 +195,8 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
       const v = (S.el = document.createElement('div'));
       v.className = 'rr-voile' + ((typeof o.flou === 'function' ? o.flou() : o.flou) === false ? ' sansflou' : '');
       v.innerHTML = `<div class="rr-roue" style="transform:translate(${S.cx}px,${S.cy}px) scale(${S.k.toFixed(3)})"><svg class="rr-svg" width="1" height="1"></svg><div class="rr-labs"></div><div class="rr-its"></div><div class="rr-ctr"></div><div class="rr-cur"></div></div>
-<div class="rr-fiche" style="left:${Math.round(W - fw - 18)}px;top:${Math.round(H * 0.17)}px;width:${Math.round(fw)}px"></div>
-<div class="rr-aide" style="left:${Math.round(W - fw - 18)}px;width:${Math.round(fw)}px;top:${Math.round(H * 0.17)}px">GARDE · GLISSE · LÂCHE<small></small></div>`;
+<div class="rr-fiche" style="left:${fx}px;top:${Math.round(H * 0.17)}px;width:${Math.round(fw)}px"></div>
+<div class="rr-aide" style="left:${fx}px;width:${Math.round(fw)}px;top:${Math.round(H * 0.17)}px">GARDE · GLISSE · LÂCHE<small></small></div>`;
       racine.appendChild(v);
       S.svg = v.querySelector('.rr-svg');
       S.labs = v.querySelector('.rr-labs');
