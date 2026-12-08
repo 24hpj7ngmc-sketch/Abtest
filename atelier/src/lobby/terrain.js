@@ -56,6 +56,9 @@ function terrMigre(t) {
   return rows.join('');
 }
 const tMax = () => (PKS && PKS.on ? TMAXP : TMAX);
+// (V19.22) sur son île d'essai, la Pelle monte le sol jusqu'à 200 m (TCIEL : « les montagnes augmentent la limite également »)
+const TCIEL = 200,
+  tMaxQ = q => (creuxOn() ? Math.max(tMax(), TCIEL - MH[q]) : tMax());
 function terrSave() {
   if (VISIT.on) return;
   save.terr = terrTexte();
@@ -70,7 +73,8 @@ function terrTexte(grand) {
     d = (VW - O) / 2;
   let t = '';
   for (let j = d; j < d + O; j++)
-    for (let i = d; i < d + O; i++) t += String.fromCharCode(77 + Math.max(TMIN * 4, Math.round(TH[i + j * VW] * 4)));
+    for (let i = d; i < d + O; i++)
+      t += String.fromCharCode(77 + Math.max(TMIN * 4, Math.min(TMAXL * 4, Math.round(TH[i + j * VW] * 4))));
   return t;
 }
 // ---- (V19.22) creuser plus profond, sur son île d'essai : le sol descend jusqu'à 96 m sous le bord de l'île (TPROF), dans la montagne aussi, sans jamais percer
@@ -110,7 +114,7 @@ function creuxTexte() {
     n = 0,
     any = false;
   for (let i = 0; i <= NV; i++) {
-    const w = i < NV ? (TH[i] < TMIN ? Math.round(TH[i] * 4).toString(36) : '') : null;
+    const w = i < NV ? (TH[i] < TMIN || TH[i] > TMAXL ? Math.round(TH[i] * 4).toString(36) : '') : null;
     if (w === v) {
       n++;
       continue;
@@ -132,7 +136,10 @@ function creuxLire(c) {
       v = k > 0 ? parseInt(s.slice(0, k), 36) / 4 : NaN,
       n = parseInt(s.slice(k + 1), 36) || 0;
     if (i + n > NV) return;
-    if (Number.isFinite(v)) for (let q = i; q < i + n; q++) if (TH[q] === TMIN) TH[q] = Math.max(-TPROF - 200, v);
+    if (Number.isFinite(v))
+      for (let q = i; q < i + n; q++)
+        if ((v < TMIN && TH[q] === TMIN) || (v > TMAXL && TH[q] === TMAXL))
+          TH[q] = Math.max(-TPROF - 200, Math.min(TCIEL + 100, v));
     i += n;
   }
 }
@@ -259,7 +266,7 @@ function terrDraw() {
         nx = -(H(i + 1, j) - H(i - 1, j)) / (2 * VC),
         nz = -(H(i, j + 1) - H(i, j - 1)) / (2 * VC),
         l0 = 1 / Math.hypot(nx, 1, nz),
-        h = vert && !TFIX[q] ? h0 - Math.max(0, TH[q]) : h0,
+        h = vert && !TFIX[q] ? h0 - Math.min(30, Math.max(0, TH[q])) : h0, // (V19.22) au-delà de 30 m, une montagne de la Pelle prend la roche et la neige
         l = vert ? Math.min(1, l0 * 1.25) : l0; // des collines vertes : la roche seulement sur les vraies falaises
       VNo[q * 3] = nx * l0;
       VNo[q * 3 + 1] = l0;

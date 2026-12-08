@@ -228,7 +228,7 @@ function packsRelief(quoi) {
         ? 0
         : quoi === 'base'
           ? base[q]
-          : Math.max(tMinQ(q), Math.min(TMAXP, TH[q] + base[q] - (vieux ? vieux[q] : 0))); // première pose, île qui grandit : ce qui est sculpté reste
+          : Math.max(tMinQ(q), Math.min(Math.max(TMAXP, tMaxQ(q)), TH[q] + base[q] - (vieux ? vieux[q] : 0))); // première pose, île qui grandit : ce qui est sculpté reste
   }
   save.relief = evo; // l'évolution dont le relief de base a été posé (0 ou absent : jamais), et le rayon de l'île ce jour-là
   save.reliefR = RI;

@@ -259,7 +259,7 @@ function lobLine(ax, az, bx, bz, m, href) {
     } else if (m === 'up') hh += ST * w;
     else if (m === 'down') hh -= ST * w;
     else hh += (hA - MH[i] - hh) * Math.min(1, w * 1.6);
-    hh = Math.max(tMinQ(i), Math.min(tMax(), hh)); // (V19.22) sur son île d'essai, bien plus profond, et dans la montagne (lobby/terrain.js)
+    hh = Math.max(tMinQ(i), Math.min(tMaxQ(i), hh)); // (V19.22) sur son île d'essai, bien plus profond, et dans la montagne (lobby/terrain.js)
     if (hh !== TH[i]) {
       TH[i] = hh;
       ch = true;

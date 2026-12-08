@@ -125,6 +125,29 @@ const path = require('path');
     return { mh: g.MH[q], h0, h1 };
   });
   ok('creuser dans la montagne : plus de 10 m', mo.mh > 10 && mo.h1 < mo.h0 - 10, mo);
+  // 5 bis. monter une montagne : bien plus haut que 32 m, sauvegardée et relue
+  const ha = await G(() => {
+    const g = __g(),
+      x = -90,
+      z = 110;
+    g.LB.mode = 'up';
+    const h0 = g.hAt(x, z);
+    for (let k = 0; k < 60; k++) g.pelleCoup(x, z, k === 0);
+    const h1 = g.hAt(x, z);
+    g.terrSave();
+    const A = Float32Array.from(g.TH),
+      T = g.terrMigre(g.save.terr);
+    for (let k = 0; k < g.TH.length; k++) g.TH[k] = Math.max(-3, Math.min(32, (T.charCodeAt(k) - 77) / 4));
+    g.creuxLire(g.save.creux);
+    let diff = 0;
+    for (let k = 0; k < A.length; k++) diff = Math.max(diff, Math.abs(A[k] - g.TH[k]));
+    g.terrDraw();
+    g.pelleChoix('p:annul');
+    g.LB.mode = 'down';
+    return { h0, h1, diff };
+  });
+  ok('monter : plus de 50 m d’un seul endroit (avant : 30 m au plus)', ha.h1 > ha.h0 + 50, ha);
+  ok('la montagne se relit telle quelle (save.creux)', ha.diff < 0.13, ha);
   // 6. l'eau : verser dans le trou du 3, elle se pose à plat
   const la = await G(P => {
     const g = __g();
