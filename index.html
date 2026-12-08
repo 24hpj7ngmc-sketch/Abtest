@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V21.4</title>
+<title>Abtest. V21.5</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -3610,6 +3610,516 @@ html.cielon #toast {
 #pkCpt[hidden] {
   display: none;
 }
+
+/* ====================================================================================================================
+   (V21.5, « la roue du Marteau et la charte du pivert ») LA CHARTE DU PIVERT, SUR SON ÎLE D'ESSAI SEULEMENT (html.pivert, posée par lobby/pivert.js
+   quand consOn() : « On ne met rien sur les vraies îles pour l'instant ! ») : les couleurs viennent de commun/charte.js (les --pv-…, CHARTE.css()).
+   Le jour où les vraies îles passent à la charte : ces règles remplacent celles du dessus. Plus bas : le menu des portails (commun/portail-menu.js).
+   ==================================================================================================================== */
+html.pivert {
+  --ink: var(--pv-fond, #261a12);
+  --panel: rgba(38, 26, 18, 0.86);
+  --panel-solid: var(--pv-panneau, #3a2a1f);
+  --line: var(--pv-bord, rgba(239, 228, 208, 0.14));
+  --fg: var(--pv-texte, #efe4d0);
+  --mute: var(--pv-doux, #b9a68a);
+  --gold: var(--pv-r-or, #dcc35a);
+  --danger: var(--pv-rouge, #c23f55);
+  --feu: var(--pv-e-feu, #d9714a);
+  --eau: var(--pv-e-eau, #5a9ad6);
+  --bois: var(--pv-e-bois, #76ad62);
+  --terre: var(--pv-e-terre, #b98a5a);
+  --elec: var(--pv-e-elec, #e3c45a);
+  --ok: linear-gradient(180deg, #9ac377, var(--pv-vert, #7da35a));
+  --ok-ombre: #56733d;
+  --encre: var(--pv-encre, #24170f);
+  --choisi: var(--pv-cannelle, #c0703c);
+  --display: var(--pv-police, 'Fira Sans', system-ui, sans-serif);
+  --body: var(--pv-police, 'Fira Sans', system-ui, sans-serif);
+}
+html.pivert .veil {
+  background: rgba(38, 26, 18, 0.72);
+}
+html.pivert .solid {
+  background: var(--ok);
+  box-shadow: 0 3px 0 var(--ok-ombre);
+  color: var(--encre);
+}
+html.pivert .tn {
+  background: var(--pv-fond);
+}
+html.pivert .tn.max {
+  color: var(--pv-fond);
+}
+html.pivert .pips i {
+  background: var(--pv-desactive);
+}
+html.pivert .tn .tb {
+  background: var(--pv-fond);
+}
+html.pivert .ti-v {
+  color: #9ac377;
+}
+html.pivert .wpic {
+  background: linear-gradient(135deg, var(--pv-doux) 58%, var(--ec, var(--pv-doux)));
+}
+html.pivert #mapV {
+  background: rgba(38, 26, 18, 0.93);
+}
+html.pivert #mapC {
+  background: rgba(38, 26, 18, 0.55);
+}
+html.pivert #gBub button.end {
+  background: var(--ok);
+  box-shadow: 0 3px 0 var(--ok-ombre);
+  color: var(--encre);
+}
+html.pivert .ghost.hot {
+  box-shadow: 0 0 12px rgba(220, 195, 90, 0.45);
+}
+html.pivert .raz-voile {
+  background: rgba(38, 26, 18, 0.72);
+}
+html.pivert .raz-carte {
+  background: rgba(38, 26, 18, 0.94);
+}
+html.pivert .raz-rouge {
+  color: #fff4f2;
+}
+html.pivert.lobby .veil {
+  background: rgba(38, 26, 18, 0.6);
+}
+html.pivert .lcell.has {
+  background: rgba(220, 195, 90, 0.08);
+}
+html.pivert .lcell.vu,
+html.pivert #homeB .srow.vu,
+html.pivert #lootS .tchip.vu {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 14px rgba(220, 195, 90, 0.45);
+}
+html.pivert #tavB .srow.vu {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 14px rgba(220, 195, 90, 0.45);
+}
+html.pivert #shopB .srow.vu {
+  box-shadow: 0 0 14px rgba(220, 195, 90, 0.45);
+}
+html.pivert.lobby .veil.pm {
+  background: rgba(38, 26, 18, 0.62);
+}
+html.pivert .pt-slot i,
+html.pivert .pt-arme i {
+  color: var(--encre);
+}
+html.pivert .pt-nv.cur {
+  color: var(--encre);
+}
+html.pivert .gu-r small {
+  color: var(--pv-doux);
+}
+html.pivert .cr-err b {
+  color: #f0a3b0;
+}
+html.pivert .pm-bt3 {
+  background: var(--ok);
+  box-shadow: 0 3px 0 var(--ok-ombre);
+  color: var(--encre);
+}
+html.pivert .fi-cadre {
+  background: var(--pv-fond);
+}
+html.pivert .fi-v.sel {
+  color: var(--encre);
+}
+html.pivert .fi-ch.on {
+  color: var(--encre);
+}
+html.pivert .fi-ch.ap {
+  box-shadow:
+    0 0 0 2px var(--encre),
+    0 0 0 4px var(--gold, var(--pv-jaune));
+}
+html.pivert #batV .pm-l.hl {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 14px rgba(220, 195, 90, 0.45);
+}
+html.pivert .bp-cartes > i {
+  color: var(--mute);
+}
+html.pivert .bp-cartes.ok > i {
+  color: var(--pv-vert);
+}
+html.pivert .bp-carte {
+  border-radius: 14px;
+  background: rgba(74, 54, 39, 0.55);
+}
+html.pivert .bp-carte.apres {
+  border: 1px solid var(--line);
+}
+html.pivert .bp-cartes.ok .bp-carte.apres {
+  border: 2px solid var(--pv-vert);
+  box-shadow: 0 0 18px rgba(125, 163, 90, 0.35);
+}
+html.pivert .bp-cartes.ok .bp-carte.apres small {
+  color: #9ac377;
+}
+html.pivert .bp-carte.apres strong {
+  color: inherit;
+}
+html.pivert .bp-cartes.ok .bp-carte.apres strong {
+  color: #b6d59a;
+}
+html.pivert .bp-cond.ok {
+  background: rgba(125, 163, 90, 0.2);
+  color: var(--pv-vert);
+}
+html.pivert .bp-cond.no {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(108, 144, 189, 0.14);
+  border: 1px solid rgba(108, 144, 189, 0.55);
+  color: #a9c3e6;
+}
+html.pivert .bp-cond.no::before {
+  content: 'i';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-right: -2px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 11px var(--display);
+}
+html.pivert .bp-cond.no .ya-btn {
+  margin-left: auto;
+}
+html.pivert .bp-r.vu,
+html.pivert .bp-cells .lcell.vu,
+html.pivert .bp-etoiles .tchip.vu {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 14px rgba(220, 195, 90, 0.45);
+}
+html.pivert #volC .gv-p {
+  background: radial-gradient(circle at 35% 30%, #f3e6a8, var(--pv-jaune) 45%, #a68f35 100%);
+  border: 2px solid #6e5c1e;
+}
+html.pivert #volC .gv-e {
+  background: linear-gradient(135deg, #ece9fb, #b3a9e3 50%, #6f63a8);
+  filter: drop-shadow(0 0 3px rgba(108, 144, 189, 0.8));
+}
+html.pivert #volC .gv-az {
+  background: linear-gradient(160deg, #dbe6f3, #8fb0d6 45%, #4f6f99);
+  filter: drop-shadow(0 0 3px rgba(108, 144, 189, 0.8));
+}
+html.pivert #volC .gv-mb {
+  border: 1px solid #b9a68a;
+  background:
+    linear-gradient(35deg, transparent 44%, #cfc6b2 45%, #cfc6b2 55%, transparent 56%),
+    linear-gradient(180deg, #ffffff, #d9d3c5);
+}
+html.pivert .sc-c.cour {
+  background: rgba(220, 195, 90, 0.1);
+}
+html.pivert .sc-c.cour b {
+  color: var(--pv-texte);
+}
+html.pivert .sc-ok {
+  color: var(--pv-vert);
+}
+html.pivert #yaBulle {
+  background: rgba(38, 26, 18, 0.96);
+}
+html.pivert #yaBulle button {
+  background: var(--ok);
+  box-shadow: 0 3px 0 var(--ok-ombre);
+  color: var(--encre);
+}
+html.pivert .ya-btn {
+  border: 1.5px solid rgba(239, 228, 208, 0.55);
+  background: rgba(38, 26, 18, 0.55);
+  color: var(--fg);
+}
+html.pivert #absV .ab-l.ab-rec:active {
+  background: rgba(220, 195, 90, 0.14);
+}
+html.pivert .parole {
+  color: var(--encre);
+}
+html.pivert .mt-b.plus {
+  background: var(--ok);
+  box-shadow: 0 3px 0 var(--ok-ombre);
+  color: var(--encre);
+}
+html.pivert .mat-or {
+  background: radial-gradient(circle at 35% 35%, #f3e6a8, var(--pv-jaune) 55%, #a68f35);
+}
+html.pivert .mat-az {
+  background: linear-gradient(160deg, #dbe6f3, #8fb0d6 45%, #4f6f99);
+}
+html.pivert .mat-mb {
+  background:
+    linear-gradient(35deg, transparent 44%, #cfc6b2 45%, #cfc6b2 55%, transparent 56%),
+    linear-gradient(180deg, #ffffff, #d9d3c5);
+}
+html.pivert .mat-p.mat-p-or {
+  color: var(--pv-r-or);
+}
+html.pivert .mat-p.mat-p-az {
+  color: var(--pv-r-alzium);
+}
+html.pivert .mat-p.mat-p-mb {
+  color: var(--pv-r-marbrufle);
+}
+html.pivert .ch-b.fin .mat-p,
+html.pivert .pm-jouer .mat-p {
+  color: inherit;
+}
+html.pivert .mat-p.manque {
+  color: #e07083;
+}
+html.pivert #cielV .cl-top {
+  background: rgba(38, 26, 18, 0.8);
+}
+html.pivert #cielV .cl-nom {
+  color: var(--pv-jaune);
+}
+html.pivert #cielV .cl-ch {
+  color: var(--pv-doux);
+}
+html.pivert #cielV .cl-why {
+  color: #9ac377;
+}
+html.pivert #cielV.cl-rouge .cl-why {
+  color: #e07083;
+}
+html.pivert #cielV .cl-b {
+  background: rgba(38, 26, 18, 0.85);
+}
+html.pivert #cielV .cl-ok {
+  background: var(--pv-vert);
+}
+html.pivert #cielV .cl-non {
+  background: var(--pv-rouge);
+}
+html.pivert .at-c .at-ok {
+  color: var(--pv-vert);
+}
+html.pivert .at-c .at-lk {
+  color: var(--pv-cannelle);
+}
+html.pivert .ch-gros {
+  color: var(--pv-jaune);
+}
+html.pivert .ch-b {
+  border: 2px solid rgba(220, 195, 90, 0.55);
+  background: rgba(220, 195, 90, 0.1);
+}
+html.pivert .ch-b.fin {
+  background: linear-gradient(180deg, #9ac377, #7da35a);
+  color: var(--encre);
+  border-color: #b6d59a;
+}
+html.pivert .ch-b.fin .mat-p.manque {
+  color: var(--pv-rouge);
+}
+html.pivert .ch-tps {
+  color: var(--pv-jaune);
+}
+html.pivert .ch-r i {
+  color: var(--pv-jaune);
+}
+html.pivert .sel-voile {
+  background: rgba(38, 26, 18, 0.66);
+}
+html.pivert .sel-nom {
+  background: rgba(38, 26, 18, 0.86);
+}
+html.pivert .sel-x {
+  background: rgba(38, 26, 18, 0.86);
+}
+html.pivert .sel-carte {
+  background: rgba(38, 26, 18, 0.86);
+}
+html.pivert .sel-evo {
+  color: rgba(239, 228, 208, 0.85);
+}
+html.pivert .sel-past {
+  background: rgba(38, 26, 18, 0.82);
+}
+html.pivert .sel-enl {
+  background: rgba(38, 26, 18, 0.82);
+}
+html.pivert .sel-pt {
+  background: var(--pv-vert);
+}
+html.pivert .sel-pt.g {
+  background: var(--pv-desactive);
+}
+html.pivert .sel-cs .a {
+  color: #a9c3e6;
+}
+html.pivert .sel-cs .m {
+  color: var(--pv-doux);
+}
+html.pivert .sel-solid {
+  background: var(--ok);
+  box-shadow: 0 3px 0 var(--ok-ombre);
+  color: var(--encre);
+}
+html.pivert .sel-tog {
+  background: var(--pv-desactive);
+}
+html.pivert .sel-tog.on {
+  background: var(--pv-vert);
+}
+html.pivert .sel-devb {
+  background: var(--pv-ardoise);
+  color: var(--encre);
+}
+html.pivert .sel-past.dv {
+  background: var(--pv-ardoise);
+  color: var(--encre);
+}
+html.pivert .sel-carte.dv {
+  border-color: rgba(108, 144, 189, 0.75);
+}
+html.pivert .dv-ess {
+  border: 1px solid rgba(108, 144, 189, 0.75);
+}
+html.pivert .dv-ess b {
+  color: var(--pv-ardoise);
+}
+html.pivert .dv-eb {
+  background: var(--pv-ardoise);
+  color: var(--encre);
+}
+html.pivert .ess-enc {
+  background: var(--pv-ardoise);
+  color: var(--encre);
+}
+html.pivert #decoV {
+  background: rgba(38, 26, 18, 0.84);
+}
+html.pivert #decoV .dc-haut b {
+  color: var(--pv-jaune);
+}
+html.pivert #decoV .dc-n {
+  color: var(--pv-doux);
+}
+html.pivert #decoV .dc-why {
+  color: #9ac377;
+}
+html.pivert #decoV.dc-rouge .dc-why {
+  color: #e07083;
+}
+html.pivert #decoV .dc-c small {
+  color: var(--pv-doux);
+}
+html.pivert #decoV .dc-c.inv small {
+  color: #9ac377;
+}
+html.pivert #decoV .dc-c.on {
+  border-color: var(--pv-jaune);
+  background: rgba(220, 195, 90, 0.18);
+}
+html.pivert #decoV .dc-b {
+  background: rgba(38, 26, 18, 0.85);
+}
+html.pivert #decoV .dc-ok {
+  background: var(--pv-vert);
+}
+html.pivert #decoV .dc-non {
+  background: var(--pv-rouge);
+}
+html.pivert #pkCpt {
+  background: rgba(38, 26, 18, 0.72);
+  color: #c9dcb0;
+}
+
+/* le menu des portails et des bâtiments (commun/portail-menu.js) à la charte */
+html.pivert .pm-carte {
+  background: var(--pm-fond, var(--panel-solid, #3a2a1f));
+}
+html.pivert .pm-jouer {
+  background: var(--ok, linear-gradient(180deg, #9ac377, #7da35a));
+  color: var(--encre, #24170f);
+  box-shadow: 0 3px 0 var(--ok-ombre, #56733d);
+}
+html.pivert .pm-jouer:active,
+html.pivert .pm-jouer.pm-enfonce {
+  box-shadow: 0 0 0 var(--ok-ombre, #56733d);
+}
+html.pivert .pm-jouer[disabled] {
+  opacity: 1;
+  background: var(--pv-desactive, #5a4636);
+  color: rgba(239, 228, 208, 0.42);
+  border: 1.5px dashed rgba(239, 228, 208, 0.22);
+  box-shadow: none;
+}
+html.pivert .pm-jouer[disabled]::before {
+  content: '';
+  display: inline-block;
+  width: 0.62em;
+  height: 0.7em;
+  margin-right: 0.4em;
+  vertical-align: -0.02em;
+  background: currentColor;
+  -webkit-mask: var(--pv-cadenas) no-repeat center/contain;
+  mask: var(--pv-cadenas) no-repeat center/contain;
+}
+html.pivert .pm-seg button.on {
+  background: var(--choisi, #c0703c);
+  color: var(--encre, #24170f);
+}
+html.pivert .pm-puce.on {
+  color: var(--encre, #24170f);
+}
+html.pivert .pm-choix.cur {
+  border-color: var(--choisi, #c0703c);
+  box-shadow:
+    0 0 0 1px var(--choisi, #c0703c),
+    0 0 18px rgba(192, 112, 60, 0.4);
+}
+html.pivert .pm-choix.fait b {
+  color: var(--pv-vert, #7da35a);
+}
+html.pivert .pm-regles i {
+  color: var(--encre, #24170f);
+}
+html.pivert .pm-charge {
+  background: radial-gradient(circle at 50% 40%, #4a3627, #1a110b 70%);
+}
+html.pivert .pm-mon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  font: 700 12.5px var(--display, system-ui);
+}
+html.pivert .pm-mon::before {
+  content: '';
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+html.pivert .pm-l.amel {
+  border-color: rgba(125, 163, 90, 0.5);
+  background: rgba(125, 163, 90, 0.08);
+}
+html.pivert .pm-prix:active {
+  background: rgba(220, 195, 90, 0.14);
+}
 </style>
 
 <div id="stage">
@@ -7039,6 +7549,7 @@ R1 = 108,
 RA0 = 114,
 RA1 = 196,
 GAIN = 1.25,
+GMAX = 5,
 AUTO0 = 380,
 AUTO = 250;
 const C =
@@ -7197,6 +7708,14 @@ const fx = Math.round(W - fw - 18 - res);
 S.cx = Math.round(Math.max(RA1 * S.k + 12, Math.min(W * 0.435, fx - 8 - (RA1 + 4) * S.k)));
 S.cy = Math.round(H / 2);
 S.vx = S.vy = 0;
+if (S.x0 !== undefined) {
+const loin = (RA1 + 16) * S.k,
+g = place => Math.max(GAIN, Math.min(GMAX, loin / Math.max(14, place)));
+S.gD = g(W - S.x0 - 6);
+S.gG = g(S.x0 - 6);
+S.gB = g(H - S.y0 - 6);
+S.gH = g(S.y0 - 6);
+}
 S.part = null;
 S.item = null;
 S.off = S.offV = 0;
@@ -7405,7 +7924,7 @@ its += `<div class="rr-puce" style="--c:${c};transform:translate(${x.toFixed(1)}
 S.svg.innerHTML = svg;
 S.its.innerHTML = its;
 for (const p of S.svg.querySelectorAll('.rr-p')) p.classList.toggle('sel', p.dataset.o === S.part);
-const it = S.item || (A && A.items.find(x => x.id === A.sel)) || null;
+const it = S.item || (A && !A.partSeule && A.items.find(x => x.id === A.sel)) || null;
 S.ctr.style.setProperty('--c', c);
 S.ctr.style.setProperty('--cr', rgba(c, 0.3));
 const vis =
@@ -7465,9 +7984,11 @@ clearTimeout(S.t);
 ouvrir();
 } else return;
 }
-const lim = (RA1 + 16) * S.k;
-S.vx += (x - S.x) * GAIN;
-S.vy += (y - S.y) * GAIN;
+const lim = (RA1 + 16) * S.k,
+dx = x - S.x0,
+dy = y - S.y0;
+S.vx = dx * (dx > 0 ? S.gD || GAIN : S.gG || GAIN);
+S.vy = dy * (dy > 0 ? S.gB || GAIN : S.gH || GAIN);
 const d = Math.hypot(S.vx, S.vy);
 if (d > lim) {
 S.vx *= lim / d;
@@ -7520,7 +8041,8 @@ puces: [...S.its.querySelectorAll('.rr-puce')].map(e => e.textContent),
 fiche: S.fiche.textContent,
 k: S.k,
 cx: S.cx,
-cy: S.cy
+cy: S.cy,
+g: { d: S.gD || GAIN, gch: S.gG || GAIN, b: S.gB || GAIN, h: S.gH || GAIN }
 }
 : { ouverte: false };
 R.maj = () => {
@@ -35946,6 +36468,67 @@ addEventListener('resize', fit);
 addEventListener('orientationchange', () => setTimeout(fit, 200));
 fit();
 canvas.addEventListener('contextmenu', e => e.preventDefault());
+CHARTE.css();
+const pvOn = () => document.documentElement.classList.contains('pivert'),
+pvC = (charte, avant) => (pvOn() ? charte : avant);
+function pivertTick() {
+const on = typeof consOn === 'function' && consOn();
+if (on !== pvOn()) document.documentElement.classList.toggle('pivert', on);
+}
+(() => {
+const C = CHARTE.C,
+a = CHARTE.rgba,
+L = 'html.pivert ',
+fond = a(C.fond, 0.82),
+fondF = a(C.fond, 0.92),
+ok = `linear-gradient(180deg,#9ac377,${C.vert})`;
+const css = `
+${L}{--pm-fond:linear-gradient(180deg,${C.panneauH},${C.fond})}
+${L}.pm-carte{box-shadow:0 18px 50px rgba(10,6,3,.55)}
+${L}.pm-retour,${L}.cm .cm-retour{background:${a(C.fond, 0.55)};border-color:${a(C.texte, 0.55)}}
+${L}.pm-rond{background:${a(C.fond, 0.55)};border-color:${a(C.texte, 0.55)}}
+${L}.pm-l,${L}.pm-bloc,${L}.pm-lig{background:${a(C.surface, 0.55)}}
+${L}.veil.pm,${L}.veil{background:${a(C.fond, 0.6)}}
+/* le menu de la carte : Reprendre en vert, Quitter en rouge, les lignes en brun */
+${L}.cm .cm-l{background:${a(C.surface, 0.75)}}
+${L}.cm .cm-l b{color:${C.texte}}
+${L}.cm .cm-bas{border:0;gap:8px;overflow:visible}
+${L}.cm .cm-bas button{border-radius:14px}
+${L}.cm .cm-bas .cm-reprendre{background:${ok};color:${C.encre};box-shadow:0 3px 0 #56733d}
+${L}.cm .cm-bas .cm-quitter{background:${a(C.fond, 0.55)};color:#f0a3b0;border:1.5px solid ${a(C.rouge, 0.7)}}
+${L}.cm .cm-bas .cm-quitter.arme{background:${C.rouge};color:#fff4f2}
+${L}.cm .cm-fermer{background:${a(C.fond, 0.55)};border-color:${a(C.texte, 0.55)};color:${C.texte}}
+${L}.cm-sort{background:${C.panneau}}
+${L}#mapV{background:${a(C.fond, 0.93)}}
+/* l'écran de jeu de l'île (ATH) : les fonds bleu nuit deviennent bruns */
+${L}.ath-pads .pad{background:${a(C.fond, 0.5)};border-color:${a(C.texte, 0.45)}}
+${L}.ath-pads .sp{background:${a(C.fond, 0.36)};border-color:${a(C.texte, 0.4)}}
+${L}.ath-alertes div{background:${fondF}}
+${L}.ath-alertes div .ath-act{background:${ok};color:${C.encre}}
+${L}.ath-alertes div .ath-act.x{background:none;color:${C.doux}}
+${L}.ath-mk .ic,${L}.ath-rc i{background:${fond}}
+${L}.ath-ps .nm{background:${a(C.fond, 0.62)}}
+${L}.ath-joy{background:${a(C.fond, 0.3)}}
+${L}.ath-armes{background:${a(C.fond, 0.4)}}
+${L}.ath-a{background:${a(C.fond, 0.6)}}
+${L}.ath-a.cu{background:${fond}}
+${L}.ath-vie{background:${fond}}
+${L}.ath-choix .ct{background:${fondF}}
+${L}.ath-choix .ca,${L}.ath-build span,${L}.ath-alertes div .ath-ef{background:${fondF}}
+${L}.ath-roue::before{background:${a(C.fond, 0.5)}}
+${L}.ath-dev{color:${C.jaune}}
+/* les pastilles (la charte : ✓ à récupérer en jaune, ↑ améliorable en vert, NEW en bleu ardoise ; un liseré d'encre) */
+${L}.mk-p.mk-p{border-color:${C.encre};box-shadow:0 0 0 1px ${a(C.texte, 0.15)},0 2px 6px rgba(0,0,0,.35)}
+${L}.mk-p.mk-rec,${L}.mk-p.mk-va{background:${C.jaune};color:${C.encre}}
+${L}.mk-p.mk-up{background:${C.vert};color:${C.encre}}
+${L}.mk-p.mk-new{background:${C.ardoise};color:#fff}
+${L}.cm .cm-l b{color:#a9c3e6}
+`;
+const s = document.createElement('style');
+s.id = 'pivert-ile';
+s.textContent = css;
+document.head.appendChild(s);
+})();
 const VISIT = (window.__visit = { on: false, mine: null, peer: '', nom: '' });
 const CREW = (window.__crew = {
 on: false,
@@ -36139,9 +36722,24 @@ g = lput(i % 2 ? 'nat.nuage1' : 'nat.nuage2', Math.cos(a) * r, -14 - ((i * 31) %
 g.scale.multiplyScalar((2.2 + ((i * 17) % 10) / 6) * 1.4);
 }
 const MAT = {
-or: { n: 'or', c: '#ffcf5a' },
-az: { n: 'Alzium', c: '#5fd4ff' },
-mb: { n: 'Marbrufle', c: '#e4ecf6' }
+or: {
+n: 'or',
+get c() {
+return pvC(CHARTE.RES.or.c, '#ffcf5a');
+}
+},
+az: {
+n: 'Alzium',
+get c() {
+return pvC(CHARTE.RES.alzium.c, '#5fd4ff');
+}
+},
+mb: {
+n: 'Marbrufle',
+get c() {
+return pvC(CHARTE.RES.marbrufle.c, '#e4ecf6');
+}
+}
 },
 MATK = ['az', 'mb'];
 for (const m of MATK) if (!Number.isFinite(save[m]) || save[m] < 0) save[m] = 0;
@@ -36264,7 +36862,10 @@ return (
 '<span class="mat-prix">' +
 ['or', 'az', 'mb']
 .filter(m => p[m] > 0)
-.map(m => '<span class="mat-p' + (q[m] > 0 ? ' manque' : '') + '">' + matIcone(m) + matSep(p[m]) + '</span>')
+.map(
+m =>
+'<span class="mat-p mat-p-' + m + (q[m] > 0 ? ' manque' : '') + '">' + matIcone(m) + matSep(p[m]) + '</span>'
+)
 .join('') +
 (p.or || p.az || p.mb ? '' : '<span class="mat-p">gratuit</span>') +
 '</span>'
@@ -45390,12 +45991,15 @@ cap: 'Arme · élément ' + E.nom.toLowerCase(),
 nom: WT[w].title,
 phrase: WT[w].about || '',
 puces: ok
-? [w === tWeap ? { t: 'En main', sorte: 'neutre' } : { t: 'Niv. ' + wLevel(w) }, { t: E.nom, c: E.c }]
+? [
+w === tWeap && LB.tool === 'arme' ? { t: 'En main', sorte: 'neutre' } : { t: 'Niv. ' + wLevel(w) },
+{ t: E.nom, c: E.c }
+]
 : [{ t: 'À débloquer à l’Arsenal' }]
 }
 };
 });
-return { items, sel: tWeap };
+return { items, sel: tWeap, partSeule: true };
 }
 if (id === 'bat' || id === 'dec') {
 const ks =
@@ -45473,6 +46077,13 @@ nom: ARCH.on ? 'Vue normale' : "Vue d'en haut",
 phrase: ARCH.on ? 'Retour à la vue du joueur.' : 'L’île vue du ciel, avec l’outil que tu as en main.',
 puces: []
 };
+if (id === 'main')
+return {
+cap: 'Main',
+nom: 'Main vide',
+phrase: 'Les mains libres : entrer, parler, ramasser. Glisse vers l’arc pour prendre une arme.',
+puces: LB.tool === 'main' ? [{ t: 'En main', sorte: 'neutre' }] : []
+};
 return { cap: 'Outil', nom: T ? T.nom : '', phrase: '', puces: [] };
 }
 function roueActuel() {
@@ -45488,7 +46099,11 @@ if (item && !wOk(item)) {
 toast(WT[item].title + ' : à débloquer à l’Arsenal');
 return;
 }
-if (item) athArme(item);
+if (!item) {
+lobTool('main');
+return;
+}
+athArme(item);
 lobTool('arme');
 return;
 }
@@ -45626,15 +46241,14 @@ ath.viser(false);
 }
 }
 });
-ath.el.bSneak.parentNode.appendChild(ROUE.R.bouton);
+ath.racine.querySelector('.ath-hd').appendChild(ROUE.R.bouton);
 roueBoutons();
 const s = document.createElement('style');
 s.textContent = `
 .ath.roue-on .ath-outils,.ath.roue-on .ath-sous,.ath.roue-on .ath-armes{display:none!important}
-.ath-pads .rr-bouton{right:2px;bottom:134px}
+.ath-hd .rr-bouton{top:44px;right:6px}
 .ath.roue-batit #bUlt,.ath.roue-batit #bAb{visibility:hidden!important}
 .ath.roue-batit:not(.roue-vol) #bSneak{visibility:hidden!important}
-.ath.roue-batit .rr-bouton{right:30px;bottom:140px}
 .ath.roue-batit #bFire.go{color:${CHARTE.C.encre};background:${CHARTE.C.vert}}
 .ath.roue-batit #bFire.poor{color:${CHARTE.C.doux};background:${CHARTE.rgba(CHARTE.C.rouge, 0.35)}}
 .ath-pads .rr-pad{color:${CHARTE.C.texte};border-color:${CHARTE.rgba(CHARTE.C.texte, 0.55)};background:${CHARTE.rgba(CHARTE.C.fond, 0.55)};font-family:${CHARTE.POLICE}}
@@ -45689,15 +46303,19 @@ const cur = tHero,
 L = save.evo || 1,
 crew = crewIci();
 ath.bandeau(GD ? 'Guide · étape ' + (GD.i + 1) + ' / ' + GD.L.length : '', [
-{ nom: '', valeur: EL[cur].hero + ' niv. ' + hLevel(cur), couleur: hc(cur) },
-Object.assign(gvStat('or'), { nom: 'Or', couleur: '#ffcf5a' }),
-Object.assign(gvStat('ecl'), { nom: 'Éclats' })
+{
+nom: '',
+valeur: EL[cur].hero + ' niv. ' + hLevel(cur),
+couleur: pvC(CHARTE.EL[elH(cur)] ? CHARTE.EL[elH(cur)].c : hc(cur), hc(cur))
+},
+Object.assign(gvStat('or'), { nom: 'Or', couleur: MAT.or.c }),
+Object.assign(gvStat('ecl'), { nom: 'Éclats', couleur: pvC(CHARTE.RES.eclats.c, undefined) })
 ]);
 ath.encart(
 crew || CREW.on ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île',
 [
 { nom: 'Évolution', valeur: L + ' / 6' },
-{ nom: 'Caisse', valeur: crew ? crewSep(CREW.caisse) : null, couleur: '#ffcf5a' },
+{ nom: 'Caisse', valeur: crew ? crewSep(CREW.caisse) : null, couleur: MAT.or.c },
 { nom: 'Membres', valeur: (crew || CREW.on) && crewN() ? crewN() : null }
 ].concat(matEncart())
 );
@@ -45768,6 +46386,7 @@ lobAllies();
 lobBoutons();
 lobMulti();
 roueTick();
+pivertTick();
 ath.dev(!!save.dev, null);
 ath.tic();
 }
@@ -48834,7 +49453,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V21.4', secret: devSecret }
+version: { texte: 'V21.5', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -48939,11 +49558,11 @@ const p = d.querySelector('.fi-place');
 if (p) p.replaceWith(fCadre(q, col));
 }
 function ficheMonnaies(quoi) {
-const L = [{ texte: fN(save.gold || 0) + ' or', couleur: '#ffcf5a' }];
+const L = [{ texte: fN(save.gold || 0) + ' or', couleur: MAT.or.c }];
 if (quoi === 'heros') {
 const e = fSelH(),
 n = hOk(e) ? save.sh[e] || 0 : 0;
-L.push({ texte: fN(n) + ' éclat' + (n > 1 ? 's' : ''), couleur: n ? '#3fa9ff' : fGris });
+L.push({ texte: fN(n) + ' éclat' + (n > 1 ? 's' : ''), couleur: n ? pvC(CHARTE.RES.eclats.c, '#3fa9ff') : fGris });
 }
 return L;
 }
@@ -49401,8 +50020,8 @@ camp: ['Camp', 'le Camp'],
 atelier: ['Atelier des bâtisseurs', 'l’Atelier des bâtisseurs'],
 carriere: ['Carrière de Marbrufle', 'la Carrière de Marbrufle']
 },
-BPOR = () => ({ texte: String(save.gold) + ' or', couleur: '#ffcf5a' }),
-BPEC = e => ({ texte: save.sh[e] + ' éclats', couleur: '#3fa9ff' });
+BPOR = () => ({ texte: String(save.gold) + ' or', couleur: MAT.or.c }),
+BPEC = e => ({ texte: save.sh[e] + ' éclats', couleur: pvC(CHARTE.RES.eclats.c, '#3fa9ff') });
 let bpElSel = { heros: '', armes: '' };
 function batSeen(k, page) {
 const id = 'bat:' + k + (page || ''),
@@ -49512,7 +50131,7 @@ const k = BATO.k;
 return {
 titre: 'Améliorer ' + BPN[k][1],
 largeur: 700,
-monnaies: [{ texte: (B ? upOr(B) : save.gold) + ' or', couleur: '#ffcf5a' }].concat(
+monnaies: [{ texte: (B ? upOr(B) : save.gold) + ' or', couleur: MAT.or.c }].concat(
 B
 ? [
 { texte: matSep(matStock('az')) + ' Alzium', couleur: MAT.az.c },
@@ -49527,6 +50146,17 @@ const E = upEtat(B);
 if (E.mx) return { texte: 'NIVEAU MAXIMUM', desactive: true, raison: 'Ce bâtiment est au maximum' };
 return {
 texte: 'AMÉLIORER',
+sous:
+save.dev || !pvOn()
+? ''
+: [
+E.p.or && matSep(E.p.or) + ' or',
+E.p.az && matSep(E.p.az) + ' Alzium',
+E.p.mb && matSep(E.p.mb) + ' Marbrufle',
+E.chrono && chanDuree(E.chrono)
+]
+.filter(Boolean)
+.join(' · '),
 desactive: !!E.why,
 raison: E.why,
 id: 'batGo',
@@ -49548,7 +50178,7 @@ carte = (cl, quand, niv) =>
 `<div class="bp-carte${cl}"><small>${quand}</small><b>Niveau ${niv}</b><span>${bpEsc(D[0])}</span><strong>${bpEsc(D[1](niv))}</strong></div>`,
 r = upRecolte(B);
 d.innerHTML =
-`<div class="bp-cartes">${carte('', 'Maintenant', l)}${E.mx ? '' : '<i>→</i>' + carte(' apres', 'Après', l + 1)}</div>` +
+`<div class="bp-cartes${E.mx || E.why ? '' : ' ok'}">${carte('', 'Maintenant', l)}${E.mx ? '' : '<i>→</i>' + carte(' apres', 'Après', l + 1)}</div>` +
 (E.mx
 ? ''
 : `<div class="ch-prix">${matPrixHTML(E.p)}${
@@ -50501,7 +51131,7 @@ H = metHab(),
 tr = H - L;
 return {
 sous: 'Les villageois de l’île : choisis qui travaille où.',
-mon: [{ texte: H + ' habitants · ' + L + ' libre' + (L > 1 ? 's' : ''), couleur: '#5fd068' }],
+mon: [{ texte: H + ' habitants · ' + L + ' libre' + (L > 1 ? 's' : ''), couleur: pvC(CHARTE.C.vert, '#5fd068') }],
 lignes: [
 {
 id: 'postes',
@@ -50516,7 +51146,9 @@ pages: {
 postes: {
 titre: 'Répartir les villageois',
 largeur: 780,
-monnaies: [{ texte: H + ' habitants · ' + L + ' libre' + (L > 1 ? 's' : ''), couleur: '#5fd068' }],
+monnaies: [
+{ texte: H + ' habitants · ' + L + ' libre' + (L > 1 ? 's' : ''), couleur: pvC(CHARTE.C.vert, '#5fd068') }
+],
 corps: metCorps,
 action: null
 }
@@ -50854,8 +51486,8 @@ for (const G of LGAMES) pastEtiq(G.lab, PAST.l.find(p => p.ou === 'portail' && p
 }
 const PICO = {
 defi: '<path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="#e8a817" stroke="#a8740a" stroke-width="1.3" stroke-linejoin="round"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" fill="none" stroke="#e8a817" stroke-width="1.8"/><path d="M12 14v3.5M8.5 20.5h7M9.5 17.5h5v3h-5z" fill="#e8a817" stroke="#a8740a" stroke-width="1.3" stroke-linejoin="round"/>',
-or: '<circle cx="12" cy="12" r="9" fill="#ffcf5a" stroke="#b8892a" stroke-width="2"/><circle cx="12" cy="12" r="5.4" fill="none" stroke="#b8892a" stroke-width="1.7"/>',
-ecl: '<path d="M12 2l6 7-6 13-6-13z" fill="#5cc8ff" stroke="#1f7fb8" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 9h12M12 2v20" fill="none" stroke="#1f7fb8" stroke-width="1.1"/>',
+or: '<circle cx="12" cy="12" r="9" fill="#dcc35a" stroke="#a68f35" stroke-width="2"/><circle cx="12" cy="12" r="5.4" fill="none" stroke="#a68f35" stroke-width="1.7"/>',
+ecl: '<path d="M12 2l6 7-6 13-6-13z" fill="#b3a9e3" stroke="#6f63a8" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 9h12M12 2v20" fill="none" stroke="#6f63a8" stroke-width="1.1"/>',
 bourse:
 '<path d="M8.5 3h7l-2 4h-3z" fill="#8a5a2b" stroke="#6b4320" stroke-width="1.2" stroke-linejoin="round"/><path d="M10.5 7C4 10 3 20 12 21.5c9-1.5 8-11.5 1.5-14.5z" fill="#c98a3a" stroke="#7a4d1f" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="15" r="2.6" fill="#ffcf5a" stroke="#b8892a" stroke-width="1.2"/>',
 cadeau:
@@ -54702,6 +55334,10 @@ z: o.z,
 top: o.top,
 cap: -o.yaw - Math.PI / 2
 });
+}
+if (pvOn()) {
+L.forEach((q, i) => (q.couleur = CHARTE.CREW[i % CHARTE.CREW.length]));
+return L;
 }
 const n = {};
 for (const q of L) n[q.couleur] = (n[q.couleur] || 0) + 1;
