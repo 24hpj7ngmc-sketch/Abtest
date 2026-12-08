@@ -217,3 +217,10 @@ function palTick() {
   const t = performance.now() / 1000;
   for (const g of PALI.ilots.children) g.position.y = g.userData.y0 + Math.sin(t * 0.35 + g.userData.ph) * 1.6;
 }
+// la neige du palier 5 et 6 : la montagne au-dessus de 16 m (lobby/packs.js : rien n'y pousse, ni arbre ni touffe)
+function palNeige(x, z) {
+  if (palN() < 5) return false;
+  const i = Math.max(0, Math.min(VN, Math.round((x + VH) / VC))),
+    j = Math.max(0, Math.min(VN, Math.round((z + VH) / VC)));
+  return MH[i + j * VW] > 16;
+}

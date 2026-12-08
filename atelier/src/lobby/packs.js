@@ -276,6 +276,7 @@ function pksMasqueOk(x, z) {
 function pksLibre(x, z, pad, partout) {
   if (!partout && !packsDans(x, z, -2)) return false;
   if (Math.hypot(x, z) > RI - 5) return false;
+  if (palNeige(x, z)) return false; // (V19.20) rien ne pousse sur la neige (lobby/paliers.js)
   if (citProche(x, z, pad + 4)) return false;
   if (payNearRoad(x, z, pad)) return false;
   if (payNearRiv(x, z, pad + 1)) return false;
@@ -758,6 +759,8 @@ function pksSemer(lib) {
   // (nature partout) hors de la forêt : chaque arbre, rocher et plante du paysage d'avant (PKS.anciens, déjà à une place permise) devient un modèle des packs
   let nIle = 0;
   for (const [x, z, kn, v] of PKS.anciens) {
+    if (palNeige(x, z)) continue; // (V19.20) rien sur la neige
+    if (kn === 'arbre' && palN() === 1 && rnd() < 0.75) continue; // (V19.20) le palier 1 : une prairie, quelques bosquets
     nIle++;
     if (kn === 'arbre') {
       add(pick(PKS_ARBRES), x, z, 0.8 + rnd() * 0.4);
