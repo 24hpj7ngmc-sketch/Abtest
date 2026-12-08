@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V21.5</title>
+<title>Abtest. V21.6</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -36942,6 +36942,7 @@ PERRON = 20,
 PASSAGE = 6,
 hallZ = e => RADS.hall(planE(e)) + PORTE_Z + PERRON;
 function planPlace(t, e) {
+if (planE(e) === 6 && typeof planGOn === 'function' && planGOn(6) && (PLANG[t] || t === 'hall')) return planGPlace(t);
 const q = PLAN[t];
 if (!q) return null;
 e = planE(e);
@@ -36965,6 +36966,7 @@ return q && !vilWhy(k, q[0], q[1], false) ? q : null;
 function planCherche(k) {
 const q = planSpot(k);
 if (q) return q;
+if (k === 'carriere' && planGOn()) return planGCarriere(k);
 const H = save.vil.find(B => B.t === 'hall' && !B.o),
 hx = H ? H.x : 0,
 hz = H ? H.z : 0;
@@ -36991,6 +36993,7 @@ if (VISIT.on && !crewBatit()) return { n: 0, ok: true };
 o = o || {};
 eAvant = planE(eAvant);
 eApres = planE(eApres);
+if (eApres === 6 && eAvant < 6 && planGOn(6)) return planGRanger();
 vilEchelle(eAvant, eApres, o);
 const ok = vilDegage(eApres, eAvant !== eApres || o.f ? PASSAGE : 0.3, o.ancre),
 n = vilDecorsRentrent(eApres);
@@ -37205,6 +37208,281 @@ o.z = z;
 }
 UPPL = { k, w };
 return w;
+}
+const PLANG = {
+armes: [-130, -45],
+elem: [130, -45],
+marchand: [-135, 72],
+taverne: [135, 72],
+mairie: [-62, 142],
+atelier: [58, 140],
+maison: [262, -282, 90, -80],
+camp: [-262, -282, -90, -80],
+musee: [-318, 60, -135, 72],
+mine: [140, 288, 135, 72],
+carriere: [195, 250, 140, 288],
+sanct: [25, 318, 0, 160]
+};
+const PLANG_PLACE = [0, 100, 24],
+PLANG_LIBRES = [
+[0, -205, 30],
+[-210, -130, 30],
+[210, -130, 30],
+[175, -345, 24],
+[-175, -345, 24],
+[-110, 350, 24]
+];
+function planGOn(e) {
+return !!ILG && (e === undefined ? palN() : planE(e)) === 6;
+}
+function planGPlace(t) {
+const hz = hallZ(6);
+if (t === 'hall') return [0, hz, Math.PI];
+const q = PLANG[t];
+if (!q) return null;
+const tx = q.length > 2 ? q[2] : 0,
+tz = q.length > 2 ? q[3] : hz;
+return [q[0], q[1], Math.round(Math.atan2(tx - q[0], tz - q[1]) * 100) / 100];
+}
+function planGCarriere(k) {
+const c = PLANG.carriere,
+m = PLANG.mine,
+R0 = radAt(k, 1);
+for (let R = 12; R < 90; R += 5)
+for (let n = Math.max(6, Math.round((2 * Math.PI * R) / 9)), j = 0; j < n; j++) {
+const a = (j / n) * 2 * Math.PI + R * 0.1,
+x = Math.round((c[0] + Math.sin(a) * R) * 100) / 100,
+z = Math.round((c[1] - Math.cos(a) * R) * 100) / 100;
+if (vilWhy(k, x, z, true)) continue;
+if (save.vil.some(B => CAT[B.t].up && Math.hypot(B.x - x, B.z - z) < R0 + rOf(B) + PASSAGE)) continue;
+if (PLANG_LIBRES.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + R0 + 2)) continue;
+return [x, z, Math.round(Math.atan2(m[0] - x, m[1] - z) * 100) / 100];
+}
+return null;
+}
+function planGRanger(garde) {
+if (VISIT.on || !planGOn(6)) return { n: 0, ok: false };
+const bs = save.vil.filter(B => CAT[B.t] && CAT[B.t].up && !B.o);
+if (garde && !save.vilG0) save.vilG0 = bs.map(B => ({ id: B.id, x: B.x, z: B.z, r: B.r }));
+const autres = [];
+let c1 = false;
+for (const B of bs) {
+if (B.t === 'carriere') {
+if (c1) {
+autres.push(B);
+continue;
+}
+c1 = true;
+}
+const q = planGPlace(B.t);
+if (!q) continue;
+B.x = q[0];
+B.z = q[1];
+B.r = q[2];
+}
+for (const B of autres) {
+B.x = B.z = 1e4;
+const q = planGCarriere(B.t);
+if (q) [B.x, B.z, B.r] = q;
+}
+const n = vilDecorsRentrent(6);
+planGSuit();
+return { n, ok: true };
+}
+function planGAvant() {
+const L = save.vilG0;
+if (!L) return false;
+for (const o of L) {
+const B = save.vil.find(V => V.id === o.id);
+if (B) [B.x, B.z, B.r] = [o.x, o.z, o.r];
+}
+delete save.vilG0;
+const n = vilDecorsRentrent(save.evo || 1);
+planGSuit();
+return { n, ok: true };
+}
+function planGSuit() {
+for (const B of save.vil) {
+const g = vilV.get(B.id);
+if (g && CAT[B.t] && CAT[B.t].up) g.rotation.y = B.r;
+}
+vilSuit();
+terraPlan();
+terrDraw();
+terrLocks();
+vilGround();
+persist();
+lobSync();
+}
+const TGS = { L: [], root: null, mat: null };
+function tgChoisir(smp) {
+TGS.L.length = 0;
+if (!planGOn()) return;
+for (const B of save.vil) {
+const C = CAT[B.t];
+if (!C || !C.up || B.t === 'hall') continue;
+const Ra = rOf(B) + 3,
+h = Math.max(0.45, smp(B.x, B.z));
+let lo = 1e9,
+hi = -1e9;
+for (let k = 0; k < 16; k++) {
+const a = (k / 16) * 2 * Math.PI,
+v = smp(B.x + Math.sin(a) * Ra, B.z + Math.cos(a) * Ra);
+lo = Math.min(lo, v);
+hi = Math.max(hi, v);
+}
+if (hi - lo > 2.5) TGS.L.push({ x: B.x, z: B.z, R: Ra + 1.5, Ra, h, b: B, trous: [] });
+}
+}
+const tgDe = B => TGS.L.find(T => T.b === B);
+const TGP = 2.5;
+function tgSol(T, box) {
+const R = T.R,
+h = T.h,
+L = R + 26;
+box(T.x - L, T.x + L, T.z - L, T.z + L, (q, px, pz) => {
+const d = Math.hypot(px - T.x, pz - T.z);
+if (d >= L) return;
+if (d < R - 6) TW[q] = h;
+else if (d < R + 0.5) TW[q] = Math.min(TW[q], h - TGP);
+else {
+const fr = (R + 5.26 - d) / 5.66;
+if (fr > 0) TW[q] = Math.min(TW[q], h + (0.06 + TGP) / fr - TGP);
+TW[q] = Math.max(TW[q], h - TGP - (d - R - 0.5) * 0.55);
+}
+});
+}
+function tgTrous() {
+for (const T of TGS.L) {
+T.trous.length = 0;
+for (const e of ROADS.edges)
+for (const p of [
+[e.ax, e.az],
+[e.bx, e.bz]
+])
+if (Math.abs(Math.hypot(p[0] - T.x, p[1] - T.z) - T.R) < 2.5)
+T.trous.push([Math.atan2(p[0] - T.x, p[1] - T.z), Math.asin(Math.min(1, (e.trail ? 3.4 : 4.6) / T.R))]);
+}
+}
+const tgDansTrou = (T, a) => T.trous.some(t => Math.abs(Math.atan2(Math.sin(a - t[0]), Math.cos(a - t[0]))) < t[1]);
+function tgDessiner(smp) {
+if (!TGS.root) {
+TGS.root = new THREE.Group();
+TGS.root.name = 'terrasses';
+lob.add(TGS.root);
+}
+for (const m of TGS.root.children.slice()) {
+TGS.root.remove(m);
+m.geometry.dispose();
+}
+if (!TGS.L.length) return;
+if (!TGS.mat) {
+const M0 = new THREE.MeshLambertMaterial({
+color: 0xe9edf3,
+side: THREE.DoubleSide,
+polygonOffset: true,
+polygonOffsetFactor: -1,
+polygonOffsetUnits: -2
+});
+TGS.mat = typeof pksMatiereMat === 'function' && typeof PKS !== 'undefined' && M0.clone ? pksMatiereMat(M0) : M0;
+}
+const P = [],
+N = [],
+tri = (a, b, c, n) => {
+P.push(...a, ...b, ...c);
+for (let i = 0; i < 3; i++) N.push(...n);
+},
+quad = (a, b, c, d, n) => {
+tri(a, b, c, n);
+tri(b, d, c, n);
+};
+for (const T of TGS.L) {
+const ri = 1.5,
+r0 = T.R - 0.4,
+r1 = T.R + 0.4,
+top = T.h + 0.9,
+yd = T.h + 0.06,
+n = Math.max(24, Math.ceil((2 * Math.PI * T.R) / 2.2)),
+pt = (a, r, y) => [T.x + Math.sin(a) * r, y, T.z + Math.cos(a) * r],
+bas = a => {
+let y = 1e9;
+for (const r of [r1, r1 + 1.5, r1 + 3]) y = Math.min(y, smp(T.x + Math.sin(a) * r, T.z + Math.cos(a) * r));
+return Math.min(y, T.h) - 0.6;
+};
+for (let i = 0; i < n; i++) {
+const a0 = (i / n) * 2 * Math.PI,
+a1 = ((i + 1) / n) * 2 * Math.PI,
+am = (a0 + a1) / 2,
+up = [0, 1, 0];
+quad(pt(a1, ri, yd), pt(a0, ri, yd), pt(a1, r0, yd), pt(a0, r0, yd), up);
+const t0 = tgDansTrou(T, a0),
+t1 = tgDansTrou(T, a1);
+if (t0 && t1) continue;
+const out = [Math.sin(am), 0, Math.cos(am)],
+inn = [-out[0], 0, -out[2]],
+b0 = bas(a0),
+b1 = bas(a1);
+quad(pt(a0, r1, top), pt(a1, r1, top), pt(a0, r1, b0), pt(a1, r1, b1), out);
+quad(pt(a1, r0, top), pt(a0, r0, top), pt(a1, r1, top), pt(a0, r1, top), up);
+quad(pt(a1, r0, top), pt(a0, r0, top), pt(a1, r0, T.h - 0.7), pt(a0, r0, T.h - 0.7), inn);
+if (t0 !== t1) {
+const a = t0 ? a0 : a1,
+bb = t0 ? b0 : b1,
+s = t0 ? -1 : 1,
+tg = [Math.cos(a) * s, 0, -Math.sin(a) * s];
+quad(pt(a, r0, top), pt(a, r1, top), pt(a, r0, bb), pt(a, r1, bb), tg);
+}
+}
+}
+const g = new THREE.BufferGeometry();
+g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3));
+g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N), 3));
+const m = new THREE.Mesh(g, TGS.mat);
+m.receiveShadow = true;
+m.frustumCulled = false;
+TGS.root.add(m);
+}
+function tgMarche() {
+for (const T of TGS.L) LWALK.push({ x: T.x, z: T.z, R: T.R - 0.35, y: T.h + 0.06 });
+}
+function tgBloque(x0, z0, x1, z1, y) {
+for (const T of TGS.L) {
+const d0 = Math.hypot(x0 - T.x, z0 - T.z) < T.R,
+d1 = Math.hypot(x1 - T.x, z1 - T.z) < T.R;
+if (d0 === d1 || y > T.h + 1.1) continue;
+if (!tgDansTrou(T, Math.atan2(x1 - T.x, z1 - T.z))) return true;
+}
+return false;
+}
+function planGVide(x, z, d) {
+if (!planGOn()) return false;
+if (Math.hypot(x - PLANG_PLACE[0], z - PLANG_PLACE[1]) < PLANG_PLACE[2] + d + 1) return true;
+for (const p of PLANG_LIBRES) if (Math.hypot(x - p[0], z - p[1]) < p[2] + d + 1) return true;
+for (const T of TGS.L) if (Math.hypot(x - T.x, z - T.z) < T.R + d + 1.5) return true;
+return false;
+}
+function planGCarte(g, X, Z, k, big) {
+if (!planGOn()) return;
+g.save();
+g.strokeStyle = 'rgba(244,236,220,.85)';
+g.lineWidth = big ? 1.2 : 2;
+g.setLineDash(big ? [3, 3] : [5, 4]);
+for (const p of PLANG_LIBRES) {
+g.beginPath();
+g.arc(X(p[0]), Z(p[1]), p[2] * k, 0, 7);
+g.stroke();
+}
+g.setLineDash([]);
+const s = big ? 3 : 5;
+for (const p of PLANG_LIBRES) {
+g.beginPath();
+g.moveTo(X(p[0]) - s, Z(p[1]));
+g.lineTo(X(p[0]) + s, Z(p[1]));
+g.moveTo(X(p[0]), Z(p[1]) - s);
+g.lineTo(X(p[0]), Z(p[1]) + s);
+g.stroke();
+}
+g.restore();
 }
 const JX_ID = /^[a-z][a-z0-9]{1,11}$/,
 JX_CLE = /^[a-z][a-z0-9]{1,11}$/,
@@ -38345,8 +38623,11 @@ N.push({ x: ge[0], z: ge[1], R: 1.5, b: null, gate: 1 });
 for (const B of save.vil) {
 const C = CAT[B.t];
 if (!C || !C.up) continue;
-N.push({ x: B.x, z: B.z, R: rOf(B) + (B.t === 'hall' ? 7 : 3), b: B, hall: B.t === 'hall' });
+const T = typeof tgDe === 'function' && tgDe(B);
+N.push({ x: B.x, z: B.z, R: T ? T.R : rOf(B) + (B.t === 'hall' ? 7 : 3), b: B, hall: B.t === 'hall' });
 }
+if (typeof planGOn === 'function' && planGOn())
+N.push({ x: PLANG_PLACE[0], z: PLANG_PLACE[1], R: PLANG_PLACE[2], b: null, place: 1 });
 const n = N.length,
 D = (i, j) => Math.hypot(N[i].x - N[j].x, N[i].z - N[j].z),
 W = (i, j) => {
@@ -38452,7 +38733,6 @@ function terraPlan() {
 MHtop = 0;
 for (let i = 0; i < NV; i++) TW[i] = MH0[i] + TH[i];
 if (VILOK) {
-roadPlan();
 const smp = (x, z) => {
 const fx = Math.max(0, Math.min(VN - 1e-4, (x + VH) / VC)),
 fz = Math.max(0, Math.min(VN - 1e-4, (z + VH) / VC)),
@@ -38477,17 +38757,31 @@ box(x - R2, x + R2, z - R2, z + R2, (q, px, pz) => {
 const d = Math.hypot(px - x, pz - z);
 if (d < R2) TW[q] = tlerp(TW[q], h, d < R1 ? 1 : sst(R2, R1, d));
 });
+tgChoisir(smp);
+roadPlan();
+tgTrous();
 const FL = [];
 for (const B of save.vil) {
 const R = rOf(B);
 if (R <= 1.5) continue;
 const up = CAT[B.t].up,
 Ra = R + (B.t === 'hall' ? 7 : up ? 3 : 0.5),
-h = Math.max(0.45, smp(B.x, B.z));
-FL.push([B.x, B.z, Ra, h]);
-flat(B.x, B.z, Ra + 1.5, Ra + (up ? 11 : 6), h);
+h = Math.max(0.45, smp(B.x, B.z)),
+T = up && tgDe(B);
+FL.push([B.x, B.z, Ra, h, T]);
+if (T) tgSol(T, box);
+else flat(B.x, B.z, Ra + 1.5, Ra + (up ? 11 : 6), h);
 }
-for (const f of FL) flat(f[0], f[1], f[2] + 1.5, f[2] + 5, f[3]);
+if (planGOn())
+flat(
+PLANG_PLACE[0],
+PLANG_PLACE[1],
+PLANG_PLACE[2] + 1,
+PLANG_PLACE[2] + 8,
+Math.max(0.45, smp(PLANG_PLACE[0], PLANG_PLACE[1]))
+);
+const fl2 = (f, a, b) => (f[4] ? tgSol(f[4], box) : flat(f[0], f[1], f[2] + a, f[2] + b, f[3]));
+for (const f of FL) fl2(f, 1.5, 5);
 for (const e of ROADS.edges) {
 const ha = smp(e.ax, e.az),
 hb = smp(e.bx, e.bz),
@@ -38506,11 +38800,26 @@ if (d < 11) TW[q] = tlerp(TW[q], Math.max(0.45, ha + (hb - ha) * t), d < 4.2 ? 1
 }
 );
 }
-for (const f of FL) flat(f[0], f[1], f[2] + 0.6, f[2] + 4, f[3]);
+for (const f of FL) fl2(f, 0.6, 4);
 }
 for (let i = 0; i < NV; i++) {
 MH[i] = TW[i] - TH[i];
 if (TW[i] > MHtop) MHtop = TW[i];
+}
+if (typeof tgDessiner === 'function' && (VILOK || TGS.root)) {
+if (!VILOK) TGS.L.length = 0;
+tgDessiner((x, z) => {
+const fx = Math.max(0, Math.min(VN - 1e-4, (x + VH) / VC)),
+fz = Math.max(0, Math.min(VN - 1e-4, (z + VH) / VC)),
+i = fx | 0,
+j = fz | 0,
+u = fx - i,
+v = fz - j;
+return (
+(TW[i + j * VW] * (1 - u) + TW[i + 1 + j * VW] * u) * (1 - v) +
+(TW[i + (j + 1) * VW] * (1 - u) + TW[i + 1 + (j + 1) * VW] * u) * v
+);
+});
 }
 }
 function mountSet(H) {
@@ -40269,6 +40578,7 @@ yb: B.y + q[5]
 }
 }
 LWALK.push(...citWalk());
+if (typeof tgMarche === 'function') tgMarche();
 payMark();
 }
 function walkAt(x, z, y) {
@@ -41661,6 +41971,10 @@ if (G) {
 LB.x = G.reveil.x;
 LB.z = G.reveil.z;
 LB.yaw = G.ry + Math.PI;
+} else if (from !== 'maison' && typeof planGOn === 'function' && planGOn() && save.vil.some(B => B.t === 'hall')) {
+LB.x = PLANG_PLACE[0];
+LB.z = PLANG_PLACE[1];
+LB.yaw = Math.PI;
 } else {
 const H = save.vil.find(B => B.t === 'maison');
 if (H) {
@@ -48867,7 +49181,22 @@ DRG.fr = performance.now();
 DRG.nb++;
 }
 const ldev = { fast: false, clip: false };
-const LDEV_ILE = ['hv', 'bmax', 'evo', 'btout', 'chfin', 'demo', 'demoniv', 'inv5', 'clear', 'flat', 'celsim', 'sim5'];
+const LDEV_ILE = [
+'hv',
+'bmax',
+'evo',
+'btout',
+'chfin',
+'demo',
+'demoniv',
+'rangerG',
+'avantG',
+'inv5',
+'clear',
+'flat',
+'celsim',
+'sim5'
+];
 const LDEV_SIM = ['Maxou', 'Léa', 'Tom', 'Inès', 'Sacha'];
 function ldevDraw() {
 const B = (id, txt, on) =>
@@ -48905,6 +49234,8 @@ B('zero', 'Arbres à zéro') +
 (razPeut() ? B('raz', 'Remettre mon île à zéro') : '') +
 B('demo', "Village d'exemple") +
 B('demoniv', "Village d'exemple au niveau de l'île") +
+(planGOn() ? B('rangerG', 'Ranger au plan du village') : '') +
+(save.vilG0 ? B('avantG', 'Remettre comme avant') : '') +
 B('inv5', '5 décors dans l’inventaire') +
 B('clear', 'Tout ranger') +
 B('flat', 'Aplanir le relief') +
@@ -49016,6 +49347,14 @@ n
 vilDemo(null, false, true);
 lobSpawn();
 toast("Village d'exemple au niveau de l'île");
+} else if (a === 'rangerG') {
+const r = planGRanger(true);
+vilMsgInv(r.n);
+toast(r.ok ? 'Le village est rangé au plan du village' : 'Seulement sur la grande île au niveau 6');
+} else if (a === 'avantG') {
+const r = planGAvant();
+if (r) vilMsgInv(r.n);
+toast(r ? 'Le village est revenu comme avant' : 'Rien à remettre');
 } else if (a === 'inv5') {
 for (const k of ['lanterne', 'fleurs', 'arbre', 'statue', 'fontaine']) invAjoute(k);
 toast('5 décors dans l’inventaire');
@@ -49055,7 +49394,8 @@ terrSave();
 vilGround();
 toast('Relief aplani');
 } else if (a === 'home') {
-if (hasB('maison')) lobSpawn();
+if (hasB('maison'))
+lobSpawn('maison');
 else toast("Pas de maison sur l'île");
 } else if (a === 'gate') lobSpawn('game');
 else if (a === 'off') {
@@ -49146,6 +49486,7 @@ g.moveTo(X(e.ax), Z(e.az));
 g.lineTo(X(e.bx), Z(e.bz));
 }
 g.stroke();
+planGCarte(g, X, Z, k, big);
 {
 const cx = X(CIT.x),
 cz = Z(CIT.z),
@@ -49453,7 +49794,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V21.5', secret: devSecret }
+version: { texte: 'V21.6', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -53800,6 +54141,7 @@ hit = (x, z) => {
 if (fly || (dv && ldev.clip)) return Math.hypot(x, z) > RI + 150;
 if (Math.hypot(x, z) > RI - 1.6) return true;
 if (citBloque(x, z, LB.y) && !citBloque(LB.x, LB.z, LB.y)) return true;
+if (tgBloque(LB.x, LB.z, x, z, LB.y)) return true;
 for (const o of cercles)
 if (
 Math.hypot(x - o[0], z - o[1]) < o[2] &&
@@ -59958,6 +60300,7 @@ t = Math.max(0, Math.min(1, ((x - e.ax) * vx + (z - e.az) * vz) / l2));
 if (Math.hypot(x - e.ax - vx * t, z - e.az - vz * t) < d + 2.8) return true;
 }
 for (const n of ROADS.nodes) if (Math.hypot(x - n.x, z - n.z) < n.R + d + 0.6) return true;
+if (typeof planGVide === 'function' && planGVide(x, z, d)) return true;
 for (const p of PLOTS) if (Math.hypot(x - p.x, z - p.z) < 8.5 + d) return true;
 return false;
 }
@@ -60119,7 +60462,7 @@ quad(
 for (const n of ROADS.nodes) {
 if (n.gate) continue;
 if (n.b && !n.hall && typeof PKS !== 'undefined' && PKS && PKS.on) continue;
-const r0 = n.b && CAT[n.b.t].par ? CAT[n.b.t].par : Math.max(1, (n.R - (n.hall ? 7 : 3)) * 0.55);
+const r0 = n.place ? 0.4 : n.b && CAT[n.b.t].par ? CAT[n.b.t].par : Math.max(1, (n.R - (n.hall ? 7 : 3)) * 0.55);
 ring(n.x, n.z, r0, n.R - 0.7, mid, mid, 0.1);
 ring(n.x, n.z, n.R - 0.7, n.R, edge, edge, 0.1);
 if (n.hall) {
