@@ -32,3 +32,4 @@ palN
 palVoir
 palA
 PKS_LOIN
+palNeige

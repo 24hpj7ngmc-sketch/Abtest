@@ -156,7 +156,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     for (let i = 0; i < K.M.length; i++) libres += K.M[i];
     return {
       ile: g.PKS.info.ile,
-      anciens: g.PKS.anciens.length,
+      anciens: g.PKS.anciens.filter(a => !g.palNeige(a[0], a[1])).length, // (V19.20) rien sur la neige des paliers 5 et 6
       vieux: g.PAY.val.filter(V => !(V[1].kn === 'roc' && V[1].v === 2)).length,
       libres,
       ouest: g.PKS.tuiles.filter(U => U.x < -100).length

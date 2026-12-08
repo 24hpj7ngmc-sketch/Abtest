@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V19.19</title>
+<title>Abtest. V19.20</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -7583,7 +7583,7 @@ for (const e of HEROS) if (!save.hl[e]) save.hl[e] = {};
 if (!save.sh || typeof save.sh !== 'object') save.sh = {};
 for (const e of HEROS) if (!Number.isFinite(save.sh[e])) save.sh[e] = save.shards;
 const persist = () => {
-if (window.__bascule) return;
+if (window.__bascule || window.__palApercu) return;
 try {
 const V = window.__visit;
 const sv = a => (Array.isArray(a) && a.some(B => B.o) ? a.filter(B => !B.o) : a);
@@ -35235,7 +35235,7 @@ function lobPay(n, quoi) {
 if (crewIci()) crewPaie(n, quoi);
 else save.gold += n;
 }
-const LSKY_F = `varying vec3 vDir;uniform vec3 sunDir;uniform float t;uniform vec3 cTop;uniform vec3 cMid;uniform vec3 cHor;uniform vec3 cAur;uniform vec3 cSun;uniform float kStar;
+const LSKY_F = `varying vec3 vDir;uniform vec3 sunDir;uniform float t;uniform vec3 cTop;uniform vec3 cMid;uniform vec3 cHor;uniform vec3 cAur;uniform vec3 cSun;uniform float kStar;uniform float kAur;
 void main(){vec3 d=normalize(vDir);float h=d.y;
   vec3 col=mix(cMid,cTop,smoothstep(0.05,0.7,h));col=mix(cHor,col,smoothstep(-0.14,0.3,h));
   float s=max(dot(d,sunDir),0.0);col+=cSun*(pow(s,8.0)*0.28+pow(s,90.0)*0.7);
@@ -35244,7 +35244,7 @@ void main(){vec3 d=normalize(vDir);float h=d.y;
   float st=step(0.982,r)*smoothstep(0.24,0.0,length(f))*(0.55+0.45*sin(t*2.0+r*90.0));
   col+=vec3(1.0,0.96,0.9)*st*smoothstep(0.02,0.4,h)*1.3*kStar;
   float au=sin(d.x*5.0+sin(d.z*3.0+t*0.2)*1.5)*0.5+0.5;
-  col+=cAur*au*smoothstep(0.16,0.4,h)*smoothstep(0.8,0.42,h)*0.16;
+  col+=cAur*au*smoothstep(0.16,0.4,h)*smoothstep(0.8,0.42,h)*0.16*kAur;
   gl_FragColor=vec4(col,1.0);}`;
 const LCLD_F = `varying vec3 vW;uniform float t;uniform vec3 fogCol;uniform vec3 cLo;uniform vec3 cHi;uniform vec3 cGl;
 float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -35282,7 +35282,8 @@ cMid: { value: V3(0x5447a3) },
 cHor: { value: V3(0xffbda3) },
 cAur: { value: V3(0x33bf9e) },
 cSun: { value: V3(0xffcc9e) },
-kStar: { value: 1 }
+kStar: { value: 1 },
+kAur: { value: 1 }
 },
 lsky = new THREE.Mesh(
 new THREE.SphereGeometry(900, 24, 12),
@@ -36297,7 +36298,7 @@ const ileGrandeMien = () => {
 const E = window.ESSAI && window.ESSAI.essai();
 return !!(E && E.sorte === 'mien' && E.depart === 'max');
 },
-ilR = e => ILR2[Math.max(1, Math.min(6, e || 1)) - 1] * (ILG ? 1.5 : 1);
+ilR = e => (ILG ? [225, 270, 315, 360, 405, 450] : ILR2)[Math.max(1, Math.min(6, e || 1)) - 1];
 if (typeof save.terr === 'string') {
 const t = terrMigre(save.terr),
 rd = c => Math.max(TMIN, Math.min(TMAXL, (c - 77) / 4));
@@ -36418,7 +36419,7 @@ n2 = vn(x * 0.23 + 11, z * 0.23 + 5);
 let c = K.mix(K.mix(TC.a, TC.b, sst(0.25, 0.8, n1)), TC.c, sst(0.55, 0.95, n2) * 0.6);
 c = K.mix(c, K.mix(TC.rock, TC.rockD, n2), sst(0.06, 0.2, 1 - l));
 c = K.mix(c, K.mix(TC.rock, TC.rockD, n1), sst(6, 13, h + n2 * 3) * 0.55);
-c = K.mix(c, TC.snow, sst(19, 26, h + n2 * 4));
+if (palA(5)) c = K.mix(c, TC.snow, sst(19, 26, h + n2 * 4));
 c = K.mix(c, TC.sand, sst(-0.25, -0.8, h));
 c = K.mix(c, TC.mud, sst(-1.6, -2.6, h));
 c = K.mix(c, TC.rim, sst(RI - 4.5, RI - 1.5, r) * 0.8);
@@ -36608,7 +36609,8 @@ return [(bx - ax) / l, (bz - az) / l];
 const TERRA = [
 null,
 (R, A, bw, CORE) => {
-const H = Math.min(64, 12 + 0.5 * bw) * A,
+const H = Math.min(64, 12 + 0.5 * bw) * A * palMont(),
+lac = palA(4),
 rs = CORE + 0.5 * bw,
 LK = tpol(2.25, CORE + 0.5 * bw),
 lR = 8 + 0.18 * bw,
@@ -36639,7 +36641,7 @@ f += (Math.round(f * 7) / 7 - f) * 0.55;
 h += H * f;
 h += 0.45 * H * tbell(Math.hypot(x - WH[0], z - WH[1]), 0, wR);
 const dl = (Math.hypot(x - LK[0], z - LK[1]) / lR) * (1 + 0.2 * Math.sin(3 * Math.atan2(z - LK[1], x - LK[0])));
-return tlerp(h, -2.7, sst(1.15, 0.8, dl));
+return lac ? tlerp(h, -2.7, sst(1.15, 0.8, dl)) : h;
 };
 }
 ];
@@ -40118,9 +40120,12 @@ o.tk = tk;
 }
 }
 function envSet(k) {
-const E = ENV[k];
-if (!E || LB.env === k) return;
+const P = k === 1 ? palCiel() : null,
+E = P || ENV[k],
+ke = P ? 'p' + palN() : k;
+if (!E || (LB.env === k && LB.envP === ke)) return;
 LB.env = k;
+LB.envP = ke;
 TC = E.tc;
 const U = lskyU,
 S = E.sky;
@@ -40130,6 +40135,7 @@ U.cHor.value = V3(S[2]);
 U.cAur.value = V3(S[3]);
 U.cSun.value = V3(S[4]);
 U.kStar.value = S[5];
+if (U.kAur) U.kAur.value = E.aur === undefined ? 1 : E.aur;
 lcldU.cLo.value = V3(E.cld[0]);
 lcldU.cHi.value = V3(E.cld[1]);
 lcldU.cGl.value = V3(E.cld[2]);
@@ -43230,7 +43236,7 @@ LB.yaw -= dx * k;
 ARCH.h = Math.max(18, Math.min(80, ARCH.h + dy * k * 14));
 return true;
 }
-const archAngle = () => 0.85 + ((ARCH.h - 18) / 62) * 0.45;
+const archAngle = () => ARCH.a || 0.85 + ((ARCH.h - 18) / 62) * 0.45;
 const archVise = () => Math.max(9, ARCH.h * 0.36);
 function archAim() {
 if (!archOn()) return false;
@@ -43394,6 +43400,206 @@ e = 1 - (1 - f) * (1 - f);
 o.scale.setScalar(u.r0 + (u.r1 - u.r0) * e);
 o.material.opacity = 1 - f;
 }
+}
+var PALI = { n: 0, ilots: null };
+function palN() {
+return ILG ? Math.max(1, Math.min(6, save.evo || 1)) : 0;
+}
+function palA(k) {
+const n = palN();
+return !n || n >= k;
+}
+function palMont() {
+return [1, 0.32, 0.36, 0.62, 0.7, 1, 1][palN()];
+}
+var PALCIEL = [
+null,
+{
+sky: [0x3c5aa6, 0x93b0e6, 0xffd2b4, 0x33bf9e, 0xffd9b0, 0.2],
+cld: [0x9a96cc, 0xfff2ea, 0xffd2bc],
+fog: 0xd9cbe2,
+hemi: [0xeef0ff, 0x8a8aa8, 0.92],
+sun: [0xffe0c4, 0.85],
+rim: [0xffb49c, 0.3],
+aur: 0
+},
+{
+sky: [0x2468d2, 0x6eb0f0, 0xd2ecff, 0x33bf9e, 0xfff4dc, 0],
+cld: [0xa6c4e8, 0xffffff, 0xeaf4ff],
+fog: 0xc0daf0,
+hemi: [0xf2f8ff, 0x80987e, 0.96],
+sun: [0xfff6e8, 0.9],
+rim: [0xc4e2ff, 0.25],
+aur: 0
+},
+{
+sky: [0x2c68c2, 0x86bce8, 0xffe4a2, 0x33bf9e, 0xffd27a, 0],
+cld: [0xcdbd96, 0xfffaea, 0xffe2a4],
+fog: 0xe4d8b4,
+hemi: [0xfff4dc, 0x8a8a62, 0.96],
+sun: [0xffe2a0, 1],
+rim: [0xffc472, 0.35],
+aur: 0
+},
+{
+sky: [0x34509e, 0x8c98dc, 0xffc6a0, 0x33bf9e, 0xffc890, 0.25],
+cld: [0x8c82c2, 0xffece4, 0xffd0b0],
+fog: 0xd6b9cc,
+hemi: [0xeee4ff, 0x80709a, 0.88],
+sun: [0xffdcb8, 0.85],
+rim: [0xffa892, 0.32],
+aur: 0.5
+},
+null,
+{
+sky: [0x040a26, 0x15235e, 0x3a4290, 0x3dffb4, 0xa8bcff, 1.7],
+cld: [0x1c2458, 0x55609e, 0x58d8bc],
+fog: 0x2c3168,
+hemi: [0xb4c0ff, 0x48507e, 0.95],
+sun: [0xd2dcff, 0.72],
+rim: [0x6effd0, 0.42],
+aur: 5
+}
+];
+function palCiel() {
+const n = palN();
+if (!n) return null;
+if (!PALCIEL[5]) {
+const E = ENV[1];
+PALCIEL[5] = { sky: E.sky, cld: E.cld, fog: E.fog, hemi: E.hemi, sun: E.sun, rim: E.rim, aur: 1 };
+}
+return Object.assign({}, ENV[1], PALCIEL[n]);
+}
+function palOk() {
+return !!(ILG && consOn() && PKS && PKS.on);
+}
+function palVoir(n) {
+if (!palOk()) {
+toast("L'aperçu des paliers se fait sur ton île d'essai au maximum (packs allumés)");
+return false;
+}
+n = Math.max(1, Math.min(6, n | 0));
+PALI.n = n;
+window.__palApercu = n;
+const d0 = save.dev;
+save.dev = true;
+try {
+if (CONS.B) consLacher();
+save.evo = n;
+MHc = mountH();
+terrSetR(ilR(n));
+mountSet(MHc);
+vilDemo(null, false, true);
+save.evo = n;
+citNiveau(n);
+if (typeof citVue === 'function') citVue();
+terrLocks();
+packsRelief('base');
+LB.envP = '';
+envSet(1);
+payMark();
+PKS.sig = '';
+PKS.refaire = 0.5;
+} catch (e) {
+console.error(e);
+}
+save.dev = d0;
+lobSpawn();
+lobSync();
+toast('Aperçu : palier ' + n + ' (rien n’est sauvegardé)');
+return true;
+}
+function palDevHtml(B) {
+if (!palOk() && !PALI.n) return '';
+let h = '';
+for (let n = 1; n <= 6; n++) h += B('pal' + n, 'Palier ' + n, PALI.n === n);
+if (PALI.n) h += B('palR', 'Revenir à mon île');
+return h;
+}
+function palDev(a) {
+if (a === 'palR') {
+window.__palApercu = 0;
+location.reload();
+return true;
+}
+if (!/^pal[1-6]$/.test(a)) return false;
+palVoir(+a[3]);
+return true;
+}
+function palIlots() {
+const on = palN() >= 6;
+if (!on) {
+if (PALI.ilots) PALI.ilots.visible = false;
+return;
+}
+if (!PALI.ilots || PALI.ilots.userData.R !== RI) {
+if (PALI.ilots) lob.remove(PALI.ilots);
+const G = new THREE.Group(),
+herbe = new THREE.MeshLambertMaterial({ color: 0x6fae5e }),
+roche = new THREE.MeshLambertMaterial({ color: 0x8d88a6 }),
+or = new THREE.MeshLambertMaterial({ color: 0xffd36a, emissive: 0x7a5410 }),
+sapin = new THREE.MeshLambertMaterial({ color: 0x2f6b4a }),
+tronc = new THREE.MeshLambertMaterial({ color: 0x6b4a32 }),
+L = [
+[0.35, 55, 22, 24],
+[1.25, 80, 38, 16],
+[2.1, 50, 14, 28],
+[2.85, 95, 46, 14],
+[3.7, 62, 28, 21],
+[4.55, 48, 10, 26],
+[5.4, 85, 34, 18],
+[6.0, 70, 52, 12]
+];
+let s = 7;
+const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+for (const [a, d, y, r] of L) {
+const g = new THREE.Group(),
+top = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.9, 2.2, 10), herbe),
+bas = new THREE.Mesh(new THREE.ConeGeometry(r * 0.9, r * 1.7, 10), roche);
+bas.rotation.x = Math.PI;
+bas.position.y = -1.1 - r * 0.85;
+g.add(top, bas);
+const v = new THREE.Mesh(new THREE.ConeGeometry(r * 0.25, r * 0.7, 6), or);
+v.rotation.x = Math.PI;
+v.position.set(r * 0.3, -1.1 - r * 1.35, 0);
+g.add(v);
+const nt = Math.max(1, Math.round(r / 5));
+for (let i = 0; i < nt; i++) {
+const t = new THREE.Group(),
+h = 5 + rnd() * 5,
+b = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, h * 0.35, 6), tronc),
+f = new THREE.Mesh(new THREE.ConeGeometry(h * 0.28, h * 0.8, 7), sapin);
+b.position.y = h * 0.17;
+f.position.y = h * 0.35 + h * 0.4;
+t.add(b, f);
+const aa = rnd() * 6.28,
+q = rnd() * r * 0.65;
+t.position.set(Math.cos(aa) * q, 1.1, Math.sin(aa) * q);
+g.add(t);
+}
+const R = RI + d;
+g.position.set(Math.sin(a) * R, y, -Math.cos(a) * R);
+g.userData.y0 = y;
+g.userData.ph = a * 1.7;
+G.add(g);
+}
+G.userData.R = RI;
+PALI.ilots = G;
+lob.add(G);
+}
+PALI.ilots.visible = true;
+}
+function palTick() {
+if (palN() >= 6 || PALI.ilots) palIlots();
+if (!PALI.ilots || !PALI.ilots.visible) return;
+const t = performance.now() / 1000;
+for (const g of PALI.ilots.children) g.position.y = g.userData.y0 + Math.sin(t * 0.35 + g.userData.ph) * 1.6;
+}
+function palNeige(x, z) {
+if (palN() < 5) return false;
+const i = Math.max(0, Math.min(VN, Math.round((x + VH) / VC))),
+j = Math.max(0, Math.min(VN, Math.round((z + VH) / VC)));
+return MH[i + j * VW] > 16;
 }
 function lobBandeau() {
 const cur = tHero,
@@ -45968,6 +46174,7 @@ $('lDevP').innerHTML =
 B('x', 'Fermer ✕') +
 essaiDevHtml() +
 packsDevHtml(B) +
+palDevHtml(B) +
 B('fly', 'Vol libre : ' + (dev.fly ? 'oui' : 'non'), dev.fly) +
 B('fast', 'Vitesse ×3 : ' + (ldev.fast ? 'oui' : 'non'), ldev.fast) +
 B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
@@ -46016,6 +46223,8 @@ dev.fly = !dev.fly;
 devKeep();
 } else if (a === 'fast' || a === 'clip') ldev[a] = !ldev[a];
 else if (a === 'faux') LN.faux = !LN.faux;
+else if (palDev(a))
+return;
 else if (a === 'pks')
 packsBascule();
 else if (a === 'pote') {
@@ -46521,7 +46730,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V19.19', secret: devSecret }
+version: { texte: 'V19.20', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -50923,6 +51132,7 @@ lcam.rotation.x = LB.pitch;
 lcam.rotation.z = Math.sin(LB.bob * 0.5) * 0.014 * LB.spk;
 archCamera(dt);
 archTick(dt);
+palTick();
 armeFrame(dt);
 lsky.position.copy(lcam.position);
 if (typeof cielFrame === 'function') cielFrame(dt);
@@ -57202,7 +57412,12 @@ im.instanceMatrix.needsUpdate = true;
 function payRivers() {
 const P = PAY,
 H = MHc,
-n = MASS.h > 3 ? Math.min(MASS.riv.length, H >= 22 ? 3 : H >= 12 ? 2 : H >= 3 ? 1 : 0) : 0;
+pn = palN(),
+n = pn
+? Math.min(MASS.riv.length, pn >= 5 ? 3 : pn === 4 ? 2 : pn === 3 ? 1 : 0)
+: MASS.h > 3
+? Math.min(MASS.riv.length, H >= 22 ? 3 : H >= 12 ? 2 : H >= 3 ? 1 : 0)
+: 0;
 for (const R of P.riv) {
 P.root.remove(R.m);
 R.m.geometry.dispose();
@@ -57421,8 +57636,8 @@ P.monTop.material.color.setRGB(TC.a[0], TC.a[1], TC.a[2]);
 function paySky() {
 const P = PAY,
 S = PSKY[P.th];
-P.skyG.visible = !!S[1];
-if (!S[1]) return;
+P.skyG.visible = !!S[1] && palA(4);
+if (!P.skyG.visible) return;
 P.skyB.material.color.setHex(S[0]);
 P.skyB.scale.setScalar(S[1]);
 P.skyR.visible = !!S[2];
@@ -58208,7 +58423,7 @@ return true;
 }
 }
 function packsDans(x, z, m) {
-return Math.hypot(x - PKS.zone[0], z - PKS.zone[1]) < PKS.zone[2] + (m || 0);
+return Math.hypot(x - PKS.zone[0], z - PKS.zone[1]) < PKS.zone[2] * (palA(2) ? 1 : 0.3) + (m || 0);
 }
 const pksRnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 function pksChemin() {
@@ -58290,7 +58505,7 @@ k * (1 + Math.sin(x * 0.05 - 0.4) * Math.cos(z * 0.043 + 1.1) * 0.9) +
 Math.min(1, k * 1.9) *
 pksSst(-0.3, 0.7, n) *
 (20 + 9 * (0.5 + 0.5 * Math.sin(x * 0.083 + 1) * Math.cos(z * 0.071 - 2)));
-nh[q] = Math.min(TMAXP, h * kp + Math.min(h, 3) * (1 - kp));
+nh[q] = Math.min(TMAXP, (h * kp + Math.min(h, 3) * (1 - kp)) * (palA(3) ? 1 : 0.22));
 }
 return nh;
 }
@@ -58354,6 +58569,7 @@ return i >= 0 && j >= 0 && i < K.n && j < K.n && K.M[i + j * K.n] === 1;
 function pksLibre(x, z, pad, partout) {
 if (!partout && !packsDans(x, z, -2)) return false;
 if (Math.hypot(x, z) > RI - 5) return false;
+if (palNeige(x, z)) return false;
 if (citProche(x, z, pad + 4)) return false;
 if (payNearRoad(x, z, pad)) return false;
 if (payNearRiv(x, z, pad + 1)) return false;
@@ -58817,6 +59033,8 @@ if (pksLibre(x2, z2, 1)) add(pick(PKS_SOUS), x2, z2, 0.8 + rnd() * 0.4);
 }
 let nIle = 0;
 for (const [x, z, kn, v] of PKS.anciens) {
+if (palNeige(x, z)) continue;
+if (kn === 'arbre' && palN() === 1 && rnd() < 0.75) continue;
 nIle++;
 if (kn === 'arbre') {
 add(pick(PKS_ARBRES), x, z, 0.8 + rnd() * 0.4);
