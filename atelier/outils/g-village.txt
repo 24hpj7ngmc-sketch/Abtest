@@ -1,0 +1,15 @@
+# (V21.6) lobby/planG.js : le plan G du village (île d'essai au niveau 6)
+PLANG
+PLANG_PLACE
+PLANG_LIBRES
+planGOn
+planGPlace
+planGRanger
+planGAvant
+planGCarriere
+TGS
+tgBloque
+planGVide
+getILG:()=>ILG
+tgDe
+setILG:v=>{ILG=v}

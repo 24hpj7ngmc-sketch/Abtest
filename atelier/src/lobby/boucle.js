@@ -88,6 +88,7 @@ function lobbyTick(dt, now) {
         if (Math.hypot(x, z) > RI - 1.6) return true;
         // (citadelle) les remparts et les parapets selon la hauteur ; les piliers d'un portail (4e valeur de LOBS : son étage) seulement à son étage
         if (citBloque(x, z, LB.y) && !citBloque(LB.x, LB.z, LB.y)) return true;
+        if (tgBloque(LB.x, LB.z, x, z, LB.y)) return true; // (V21.6) le muret des terrasses (lobby/planG.js)
         for (const o of cercles)
           if (
             Math.hypot(x - o[0], z - o[1]) < o[2] &&

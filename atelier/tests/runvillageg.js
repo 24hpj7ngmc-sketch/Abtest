@@ -1,0 +1,249 @@
+// (V21.6) Le village de l'île d'essai au niveau 6, plan G (lobby/planG.js), étape 1 : les bâtiments à leur place, les terrasses en pierre (dallage, muret, ouvertures),
+// les places libres nettes, l'outil DEV « Ranger au plan du village » et « Remettre comme avant », le passage du niveau 5 au 6 ; ailleurs, le plan d'avant.
+//   ./mktest.sh puis node tests/runvillageg.js   (≈ 1 min)
+const { chromium } = require('playwright');
+const path = require('path');
+const fs = require('fs');
+const RACINE = path.resolve(__dirname, '..', '..'),
+  R128 = process.env.R128 === '1',
+  SHOT = process.env.SHOT === '1',
+  TY = {
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.glb': 'model/gltf-binary',
+    '.jpg': 'image/jpeg',
+    '.png': 'image/png'
+  };
+let rate = 0,
+  nb = 0;
+const ok = (nom, v, d) => {
+  nb++;
+  if (!v) rate++;
+  console.log((v ? 'ok   ' : 'RATÉ ') + nom + (d !== undefined ? ' · ' + JSON.stringify(d) : ''));
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const t0 = Date.now();
+  let page = fs.readFileSync(path.join(RACINE, 'atelier/construit/test3d.html'), 'utf8');
+  if (R128) {
+    const lite = '<script>' + fs.readFileSync(path.join(RACINE, 'atelier/gfx/three-lite.js'), 'utf8') + '</script>';
+    if (!page.includes(lite)) throw new Error('three-lite introuvable dans test3d.html');
+    page = page.replace(lite, '<script src="/three.min.js"></script>');
+  }
+  const b = await chromium.launch({
+    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+  });
+  if (SHOT) fs.mkdirSync('shots', { recursive: true });
+  const mk = async (nm, init) => {
+    const ctx = await b.newContext({
+      viewport: { width: 844, height: 390 },
+      deviceScaleFactor: SHOT ? 2 : 1,
+      hasTouch: true,
+      isMobile: true
+    });
+    const p = await ctx.newPage(),
+      errs = [],
+      lus = [];
+    p.on('pageerror', e => errs.push(e.message.slice(0, 200)));
+    p.on(
+      'console',
+      m =>
+        m.type() === 'error' &&
+        !/favicon|net::ERR|Failed to load resource/.test(m.text()) &&
+        errs.push(m.text().slice(0, 200))
+    );
+    await p.route('http://jv.test/**', r => {
+      const u = new URL(r.request().url()).pathname;
+      if (u === '/jeu.html') return r.fulfill({ status: 200, contentType: 'text/html', body: page });
+      if (u === '/three.min.js')
+        return r.fulfill({
+          status: 200,
+          contentType: 'text/javascript',
+          body: fs.readFileSync(process.env.THREE_R128)
+        });
+      const f = path.join(RACINE, decodeURIComponent(u));
+      if (u.startsWith('/packs/')) lus.push(u);
+      if (!f.startsWith(RACINE) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({
+        status: 200,
+        contentType: TY[path.extname(f)] || 'application/octet-stream',
+        body: fs.readFileSync(f)
+      });
+    });
+    await p.route(/^https?:\/\/(?!jv\.test)/, r => r.abort());
+    await p.addInitScript(
+      ([nm, init, kit]) => {
+        if (!localStorage.getItem('ile5-nom')) {
+          localStorage.setItem('ile5-nom', nm);
+          for (const [k, v] of Object.entries(init))
+            localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+        }
+        window.__nuage = false;
+        window.__nosel = true;
+        window.__nohv = true;
+        window.__noabs = true;
+        window.__nobebes = true;
+        window.__nodragon = true;
+        window.__packsURL = '/packs/';
+        window.__pkKit = kit === 1;
+        window.__pkLisse = kit === 2;
+      },
+      [nm, init, process.env.KIT ? 1 : process.env.LISSE ? 2 : 0]
+    );
+    await p.goto('http://jv.test/jeu.html');
+    await p.waitForFunction(() => typeof __g === 'function' && __g().save, null, { timeout: 120000 });
+    await p.evaluate(() => {
+      for (const v of document.querySelectorAll('.veil')) v.hidden = true; // l'écran d'accueil de la page de test (comme les autres tests)
+    });
+    return { p, errs, lus };
+  };
+  // ---- une île d'essai « au maximum » à soi (niveau 6)
+  const E = await mk('Fred', {
+    'ile5-save': { shards: 300, lv: {}, hwAll: 1, dev: true, devOk: true },
+    'ile5-essais': [
+      { id: 'e1', sorte: 'mien', depart: 'max', code: '', nom: 'Essai 1 · au maximum', cree: Date.now() }
+    ],
+    'ile5-actif': 'e1',
+    'ile5-slot/vraie/ile5-save': { shards: 300, lv: {}, hwAll: 1, dev: true, devOk: true },
+    'ile5-apres': { max: 1 }
+  });
+  const A = E.p;
+  await A.waitForFunction(() => __g().PKS.on && __g().PKS.foret, null, { timeout: 120000 });
+  const G = (f, a) => A.evaluate(f, a);
+  // 1. les bâtiments à leur place du plan G
+  const pl = await G(() => {
+    const g = __g(),
+      faux = [];
+    let carr = 0;
+    for (const B of g.save.vil) {
+      if (!g.CAT[B.t].up || B.o) continue;
+      if (B.t === 'carriere') carr++;
+      const q = g.planGPlace(B.t);
+      if (!q || Math.hypot(q[0] - B.x, q[1] - B.z) > 0.6) faux.push([B.t, B.x, B.z]);
+    }
+    return { on: g.planGOn(), n: g.save.vil.filter(B => g.CAT[B.t].up).length, faux, carr };
+  });
+  ok(
+    'niveau 6 : le plan G, chaque bâtiment à sa place, une seule Carrière',
+    pl.on && pl.n >= 13 && !pl.faux.length && pl.carr === 1,
+    pl
+  );
+  // les façades : dans le cœur vers le Hall, loin du cœur vers le chemin qui arrive
+  const fa = await G(() => {
+    const g = __g(),
+      M = g.save.vil.find(B => B.t === 'musee'),
+      Ar = g.save.vil.find(B => B.t === 'armes');
+    return { musee: M.r, mv: Math.atan2(-135 - M.x, 72 - M.z), ar: Ar.r, av: Math.atan2(0 - Ar.x, 22 - Ar.z) };
+  });
+  ok(
+    'façades : le Musée regarde le Marchand, l’Arsenal regarde le Hall',
+    Math.abs(fa.musee - fa.mv) < 0.02 && Math.abs(fa.ar - fa.av) < 0.02,
+    fa
+  );
+  // 2. les terrasses
+  const te = await G(() => {
+    const g = __g();
+    return g.TGS.L.map(T => {
+      const a = T.trous.length ? T.trous[0][0] + Math.PI : 0.3,
+        x = T.x + Math.sin(a) * (T.R - 1.5),
+        z = T.z + Math.cos(a) * (T.R - 1.5),
+        xo = T.x + Math.sin(a) * (T.R + 1.5),
+        zo = T.z + Math.cos(a) * (T.R + 1.5),
+        t = T.trous[0],
+        xt = t ? T.x + Math.sin(t[0]) * (T.R + 1.5) : 0,
+        zt = t ? T.z + Math.cos(t[0]) * (T.R + 1.5) : 0,
+        xi = t ? T.x + Math.sin(t[0]) * (T.R - 1.5) : 0,
+        zi = t ? T.z + Math.cos(t[0]) * (T.R - 1.5) : 0;
+      return {
+        t: T.b.t,
+        marche: Math.abs(g.walkAt(x, z, T.h + 0.5) - (T.h + 0.06)) < 0.05,
+        mur: g.tgBloque(x, z, xo, zo, T.h + 0.06),
+        trou: !t || !g.tgBloque(xi, zi, xt, zt, T.h + 0.06),
+        haut: Math.round(T.h)
+      };
+    });
+  });
+  const tk = te.map(o => o.t).sort();
+  ok(
+    'les terrasses : le Palais, le Camp, le Musée, la Mine et le Sanctuaire (pas le cœur)',
+    ['camp', 'maison', 'mine', 'musee', 'sanct'].every(k => tk.includes(k)) &&
+      !tk.some(k => ['armes', 'elem', 'marchand', 'taverne', 'mairie', 'atelier', 'hall'].includes(k)),
+    tk
+  );
+  ok(
+    'on marche sur le dallage, le muret arrête, le chemin passe par son ouverture',
+    te.every(o => o.marche && o.mur && o.trou),
+    te
+  );
+  // 3. les places libres et la Grand-Place restent nettes : ni arbre, ni rocher
+  const vi = await G(() => {
+    const g = __g(),
+      L = g.PLANG_LIBRES.concat([g.PLANG_PLACE]),
+      dans = (x, z) => L.some(p => Math.hypot(x - p[0], z - p[1]) < p[2]);
+    let n = 0;
+    for (const o of g.PAY.obs) if (dans(o[0], o[1])) n++;
+    for (const o of g.PKS.obs || []) if (dans(o[0], o[1])) n++;
+    for (const B of g.save.vil) if (dans(B.x, B.z)) n++;
+    return n;
+  });
+  ok('les places libres et la Grand-Place : rien dessus', vi === 0, vi);
+  // 4. l'outil DEV : ranger au plan du village, puis remettre comme avant
+  const rg = await G(() => {
+    const g = __g(),
+      M = g.save.vil.find(B => B.t === 'musee'),
+      C = g.save.vil.find(B => B.t === 'camp');
+    M.x = -250;
+    M.z = 180;
+    C.x = -150;
+    C.z = 220;
+    const r = g.planGRanger(true),
+      apres = [M.x, M.z, C.x, C.z],
+      g0 = !!g.save.vilG0,
+      sauve = JSON.parse(localStorage.getItem('ile5-slot/e1/ile5-save') || localStorage.getItem('ile5-save') || '{}')
+        .vilG0
+        ? 1
+        : 0,
+      av = g.planGAvant();
+    return { ok: r.ok, apres, g0, sauve, av: !!av, retour: [M.x, M.z, C.x, C.z], reste: !!g.save.vilG0 };
+  });
+  ok(
+    'DEV « Ranger au plan du village » : chacun à sa place, les places d’avant gardées ; « Remettre comme avant » les rend',
+    rg.ok && rg.apres.join() === '-318,60,-262,-282' && rg.g0 && !rg.reste && rg.retour.join() === '-250,180,-150,220',
+    rg
+  );
+  // 5. le passage du niveau 5 au 6 : tout se range d'un coup
+  const pa = await G(() => {
+    const g = __g(),
+      M = g.save.vil.find(B => B.t === 'musee');
+    M.x = -200;
+    M.z = 200;
+    const r = g.vilEcarte(5, 6);
+    return { ok: r.ok, m: [M.x, M.z], g0: !!g.save.vilG0 };
+  });
+  ok(
+    'au passage du niveau 5 au 6 : le village se range au plan G (sans garder d’avant)',
+    pa.ok && pa.m.join() === '-318,60' && !pa.g0,
+    pa
+  );
+  // 6. ailleurs : le plan d'avant (une vraie île, ou la grande île à un autre niveau)
+  const av = await G(() => {
+    const g = __g(),
+      a = g.planPlace('musee', 6),
+      b = g.planPlace('musee', 5);
+    g.setILG(false);
+    const c = g.planPlace('musee', 6),
+      on = g.planGOn(6);
+    g.setILG(true);
+    return { a, b, c, on };
+  });
+  ok(
+    'le plan G seulement sur la grande île au niveau 6 (niveau 5 et vraie île : le plan d’avant)',
+    av.a[0] === -318 && av.b[0] !== -318 && av.c[0] !== -318 && !av.on,
+    av
+  );
+  ok('aucune erreur dans la page', !E.errs.length, E.errs);
+  console.log(rate ? rate + ' raté(s) sur ' + nb : 'tout est bon (' + nb + ')');
+  console.log('durée', Math.round((Date.now() - t0) / 1000) + ' s');
+  await b.close();
+  process.exit(rate ? 1 : 0);
+})();

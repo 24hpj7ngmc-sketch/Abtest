@@ -231,6 +231,7 @@ function payNearRoad(x, z, d) {
     if (Math.hypot(x - e.ax - vx * t, z - e.az - vz * t) < d + 2.8) return true;
   }
   for (const n of ROADS.nodes) if (Math.hypot(x - n.x, z - n.z) < n.R + d + 0.6) return true;
+  if (typeof planGVide === 'function' && planGVide(x, z, d)) return true; // (V21.6) la Grand-Place, les places libres et les terrasses du plan G
   for (const p of PLOTS) if (Math.hypot(x - p.x, z - p.z) < 8.5 + d) return true;
   return false;
 }

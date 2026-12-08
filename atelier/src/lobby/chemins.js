@@ -10,8 +10,11 @@ function roadPlan() {
   for (const B of save.vil) {
     const C = CAT[B.t];
     if (!C || !C.up) continue;
-    N.push({ x: B.x, z: B.z, R: rOf(B) + (B.t === 'hall' ? 7 : 3), b: B, hall: B.t === 'hall' });
+    const T = typeof tgDe === 'function' && tgDe(B); // (V21.6) une terrasse : le chemin arrive à son muret
+    N.push({ x: B.x, z: B.z, R: T ? T.R : rOf(B) + (B.t === 'hall' ? 7 : 3), b: B, hall: B.t === 'hall' });
   }
+  if (typeof planGOn === 'function' && planGOn())
+    N.push({ x: PLANG_PLACE[0], z: PLANG_PLACE[1], R: PLANG_PLACE[2], b: null, place: 1 }); // (V21.6) la Grand-Place du plan G
   const n = N.length,
     D = (i, j) => Math.hypot(N[i].x - N[j].x, N[i].z - N[j].z),
     W = (i, j) => {
@@ -119,7 +122,6 @@ function terraPlan() {
   MHtop = 0;
   for (let i = 0; i < NV; i++) TW[i] = MH0[i] + TH[i];
   if (VILOK) {
-    roadPlan();
     const smp = (x, z) => {
         const fx = Math.max(0, Math.min(VN - 1e-4, (x + VH) / VC)),
           fz = Math.max(0, Math.min(VN - 1e-4, (z + VH) / VC)),
@@ -144,6 +146,9 @@ function terraPlan() {
           const d = Math.hypot(px - x, pz - z);
           if (d < R2) TW[q] = tlerp(TW[q], h, d < R1 ? 1 : sst(R2, R1, d));
         });
+    tgChoisir(smp); // (V21.6) les terrasses des bâtiments posés sur une pente (plan G, lobby/planG.js), avant les chemins (ils arrivent au muret)
+    roadPlan();
+    tgTrous();
     // (géants) plus de parcelles vides aplanies : on bâtit sur le plan (lobby/plan.js) ou où l'on veut, en vue du ciel ; une parcelle d'avant tomberait sous un géant
     const FL = [];
     for (const B of save.vil) {
@@ -151,11 +156,23 @@ function terraPlan() {
       if (R <= 1.5) continue;
       const up = CAT[B.t].up,
         Ra = R + (B.t === 'hall' ? 7 : up ? 3 : 0.5),
-        h = Math.max(0.45, smp(B.x, B.z));
-      FL.push([B.x, B.z, Ra, h]);
-      flat(B.x, B.z, Ra + 1.5, Ra + (up ? 11 : 6), h);
+        h = Math.max(0.45, smp(B.x, B.z)),
+        T = up && tgDe(B);
+      FL.push([B.x, B.z, Ra, h, T]);
+      if (T) tgSol(T, box);
+      else flat(B.x, B.z, Ra + 1.5, Ra + (up ? 11 : 6), h);
     }
-    for (const f of FL) flat(f[0], f[1], f[2] + 1.5, f[2] + 5, f[3]);
+    // (V21.6) la Grand-Place du plan G : de niveau
+    if (planGOn())
+      flat(
+        PLANG_PLACE[0],
+        PLANG_PLACE[1],
+        PLANG_PLACE[2] + 1,
+        PLANG_PLACE[2] + 8,
+        Math.max(0.45, smp(PLANG_PLACE[0], PLANG_PLACE[1]))
+      );
+    const fl2 = (f, a, b) => (f[4] ? tgSol(f[4], box) : flat(f[0], f[1], f[2] + a, f[2] + b, f[3]));
+    for (const f of FL) fl2(f, 1.5, 5);
     for (const e of ROADS.edges) {
       const ha = smp(e.ax, e.az),
         hb = smp(e.bx, e.bz),
@@ -174,11 +191,26 @@ function terraPlan() {
         }
       );
     }
-    for (const f of FL) flat(f[0], f[1], f[2] + 0.6, f[2] + 4, f[3]);
+    for (const f of FL) fl2(f, 0.6, 4);
   }
   for (let i = 0; i < NV; i++) {
     MH[i] = TW[i] - TH[i];
     if (TW[i] > MHtop) MHtop = TW[i];
+  }
+  if (typeof tgDessiner === 'function' && (VILOK || TGS.root)) {
+    if (!VILOK) TGS.L.length = 0;
+    tgDessiner((x, z) => {
+      const fx = Math.max(0, Math.min(VN - 1e-4, (x + VH) / VC)),
+        fz = Math.max(0, Math.min(VN - 1e-4, (z + VH) / VC)),
+        i = fx | 0,
+        j = fz | 0,
+        u = fx - i,
+        v = fz - j;
+      return (
+        (TW[i + j * VW] * (1 - u) + TW[i + 1 + j * VW] * u) * (1 - v) +
+        (TW[i + (j + 1) * VW] * (1 - u) + TW[i + 1 + (j + 1) * VW] * u) * v
+      );
+    }); // (V21.6) le dallage et le muret des terrasses, sur le sol aménagé
   }
 }
 function mountSet(H) {

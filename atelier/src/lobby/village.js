@@ -1387,6 +1387,7 @@ function vilGround() {
       }
   }
   LWALK.push(...citWalk()); // le chemin de ronde de la Citadelle et ses escaliers
+  if (typeof tgMarche === 'function') tgMarche(); // (V21.6) les terrasses du plan G (lobby/planG.js)
   payMark();
 }
 // hauteur où l'on marche : le sol, ou une plateforme / une passerelle si l'on peut y monter d'un pas

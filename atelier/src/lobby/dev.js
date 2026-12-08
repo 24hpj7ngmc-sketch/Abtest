@@ -2,7 +2,22 @@
 // ---- mode dev du lobby : raccourcis de test (le mode dev s'active dans la maison ou dans le panneau du portail ; tout se pose alors gratuitement)
 const ldev = { fast: false, clip: false };
 // (V18.6) sur l'île d'un autre (visite, île du crew d'un pote) : seulement les outils à soi (vol, vitesse, or, éclats, armes, héros…), pas ceux qui changent son île
-const LDEV_ILE = ['hv', 'bmax', 'evo', 'btout', 'chfin', 'demo', 'demoniv', 'inv5', 'clear', 'flat', 'celsim', 'sim5'];
+const LDEV_ILE = [
+  'hv',
+  'bmax',
+  'evo',
+  'btout',
+  'chfin',
+  'demo',
+  'demoniv',
+  'rangerG',
+  'avantG',
+  'inv5',
+  'clear',
+  'flat',
+  'celsim',
+  'sim5'
+];
 // (crew céleste) les cinq faux membres de « Simuler 5 membres dans mon crew » (CREW.simMembres, lus par palaisEtages et par les tests du palais)
 const LDEV_SIM = ['Maxou', 'Léa', 'Tom', 'Inès', 'Sacha'];
 function ldevDraw() {
@@ -42,6 +57,8 @@ function ldevDraw() {
     (razPeut() ? B('raz', 'Remettre mon île à zéro') : '') + // (îles d'essai, partie C) sa vraie île, chez lui, chef : lobby/raz.js
     B('demo', "Village d'exemple") +
     B('demoniv', "Village d'exemple au niveau de l'île") +
+    (planGOn() ? B('rangerG', 'Ranger au plan du village') : '') + // (V21.6) le plan G, sur la grande île au niveau 6 (lobby/planG.js)
+    (save.vilG0 ? B('avantG', 'Remettre comme avant') : '') +
     B('inv5', '5 décors dans l’inventaire') +
     B('clear', 'Tout ranger') +
     B('flat', 'Aplanir le relief') +
@@ -158,6 +175,14 @@ function ldevDraw() {
             vilDemo(null, false, true);
             lobSpawn();
             toast("Village d'exemple au niveau de l'île");
+          } else if (a === 'rangerG') {
+            const r = planGRanger(true);
+            vilMsgInv(r.n);
+            toast(r.ok ? 'Le village est rangé au plan du village' : 'Seulement sur la grande île au niveau 6');
+          } else if (a === 'avantG') {
+            const r = planGAvant();
+            if (r) vilMsgInv(r.n);
+            toast(r ? 'Le village est revenu comme avant' : 'Rien à remettre');
           } else if (a === 'inv5') {
             for (const k of ['lanterne', 'fleurs', 'arbre', 'statue', 'fontaine']) invAjoute(k);
             toast('5 décors dans l’inventaire');

@@ -79,6 +79,8 @@ const planE = e => Math.max(1, Math.min(6, Math.round(+e) || 1)),
   hallZ = e => RADS.hall(planE(e)) + PORTE_Z + PERRON;
 // planPlace(t, e) → [x, z, ry] : la place du bâtiment t à l'évolution e (rien si le plan ne le connaît pas) ; la façade regarde le Hall ; si la Citadelle a été déplacée (sans tourner), le plan suit sa porte
 function planPlace(t, e) {
+  // (V21.6) le plan G : la grande île au niveau 6 (lobby/planG.js)
+  if (planE(e) === 6 && typeof planGOn === 'function' && planGOn(6) && (PLANG[t] || t === 'hall')) return planGPlace(t);
   const q = PLAN[t];
   if (!q) return null;
   e = planE(e);
@@ -104,6 +106,7 @@ function planSpot(k, e) {
 function planCherche(k) {
   const q = planSpot(k);
   if (q) return q;
+  if (k === 'carriere' && planGOn()) return planGCarriere(k); // (V21.6) une Carrière de plus : à côté de la première, dans la montagne
   const H = save.vil.find(B => B.t === 'hall' && !B.o),
     hx = H ? H.x : 0,
     hz = H ? H.z : 0;
@@ -136,6 +139,7 @@ function vilEcarte(eAvant, eApres, o) {
   o = o || {};
   eAvant = planE(eAvant);
   eApres = planE(eApres);
+  if (eApres === 6 && eAvant < 6 && planGOn(6)) return planGRanger(); // (V21.6) au passage du niveau 5 au 6, la grande île se range d'un coup au plan G (lobby/planG.js)
   vilEchelle(eAvant, eApres, o);
   const ok = vilDegage(eApres, eAvant !== eApres || o.f ? PASSAGE : 0.3, o.ancre), // (une évolution écarte avec la marge de passage ; un simple agrandissement ne recule un voisin que s'il est touché)
     n = vilDecorsRentrent(eApres);

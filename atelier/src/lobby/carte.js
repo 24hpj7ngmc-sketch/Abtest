@@ -58,6 +58,7 @@ function lobMini(g, px, big) {
     g.lineTo(X(e.bx), Z(e.bz));
   }
   g.stroke();
+  planGCarte(g, X, Z, k, big); // (V21.6) les places libres du plan G
   // (citadelle) le cercle des remparts, la tour au milieu et la porte (le cercle grandit avec l'évolution)
   {
     const cx = X(CIT.x),
