@@ -158,7 +158,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       window.__camI = setInterval(() => {
         g.LB.x = x;
         g.LB.z = z;
-        g.LB.y = g.hAt(x, z) + (v[5] || 0); // (V21.6) v[5] : en vol, à tant de mètres au-dessus du sol
+        g.LB.y = g.hAt(x, z) + (v[5] || 0); // (V21.2) v[5] : en vol, à tant de mètres au-dessus du sol
         g.LB.vy = 0;
         g.LB.yaw = Math.atan2(-(tx - x), -(tz - z));
         g.LB.pitch = v[4] === undefined ? -0.04 : v[4];

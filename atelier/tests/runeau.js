@@ -1,4 +1,4 @@
-// (V21.6) Sur son île d'essai : le point visé suit le milieu de l'écran, même loin (en vol aussi) ; creuser bien plus profond et dans la montagne, sans percer
+// (V21.2) Sur son île d'essai : le point visé suit le milieu de l'écran, même loin (en vol aussi) ; creuser bien plus profond et dans la montagne, sans percer
 // le dessous de l'île (save.creux, relu) ; l'eau (lobby/eau.js) : plus de nappe sous -0,75 m, on la verse, elle remplit un creux à plat, descend les pentes,
 // tombe par le bord, une source coule, la sauvegarde se relit.
 // usage : ./mktest.sh puis node tests/runeau.js   (≈ 10 s)

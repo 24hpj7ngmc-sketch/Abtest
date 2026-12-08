@@ -155,7 +155,7 @@ function consTick(free) {
     dx = -Math.sin(LB.yaw),
     dz = -Math.cos(LB.yaw),
     vise = Math.hypot(LB.tx - LB.x, LB.tz - LB.z),
-    // (V21.6) là où l'on regarde (le milieu de l'écran, même loin) ; à pied, jamais sur soi ; en vol, juste sous soi s'il le faut
+    // (V21.2) là où l'on regarde (le milieu de l'écran, même loin) ; à pied, jamais sur soi ; en vol, juste sous soi s'il le faut
     d = Math.max(vise, flying() ? 0 : R + 3);
   CONS.x = d > vise + 0.01 ? LB.x + dx * d : LB.tx;
   CONS.z = d > vise + 0.01 ? LB.z + dz * d : LB.tz;

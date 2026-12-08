@@ -1,4 +1,4 @@
-// [lobby/eau.js] (V21.6, demande de Grand Dieu tout-puissant : « l'eau ne doit plus apparaître à une certaine couche. On doit pouvoir la créer, et qu'elle se comporte
+// [lobby/eau.js] (V21.2, demande de Grand Dieu tout-puissant : « l'eau ne doit plus apparaître à une certaine couche. On doit pouvoir la créer, et qu'elle se comporte
 // de manière naturelle ») Sur son île d'essai à soi (consOn) : plus de nappe d'eau partout sous -0,75 m (lWater, qui reste sur les vraies îles). L'eau vient de la Pelle,
 // onglet « Eau » : Verser (dans le cercle du pinceau), Éponger, Source (une source qui coule sans fin ; un appui sur une source l'enlève).
 // Elle coule vers le bas, remplit les creux jusqu'à faire un lac plat, déborde, descend les pentes en ruisseaux et tombe par le bord de l'île.
