@@ -42,6 +42,7 @@ lobby/materiaux.js
 lobby/plan.js
 lobby/planG.js
 lobby/planG-chemins.js
+lobby/planG-decors.js
 lobby/planG-coins.js
 lobby/jeux.js
 lobby/terrain.js
