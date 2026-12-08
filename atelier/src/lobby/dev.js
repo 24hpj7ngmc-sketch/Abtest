@@ -222,7 +222,8 @@ function ldevDraw() {
             vilGround();
             toast('Relief aplani');
           } else if (a === 'home') {
-            if (hasB('maison')) lobSpawn();
+            if (hasB('maison'))
+              lobSpawn('maison'); // (V21.6) devant le Palais, même au plan G (sinon on arrive sur la Grand-Place)
             else toast("Pas de maison sur l'île");
           } else if (a === 'gate') lobSpawn('game');
           else if (a === 'off') {

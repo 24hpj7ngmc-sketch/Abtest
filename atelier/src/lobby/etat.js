@@ -90,6 +90,11 @@ function lobSpawn(from) {
     LB.x = G.reveil.x; // devant le portail, à son étage (CITPLAN : reveil)
     LB.z = G.reveil.z;
     LB.yaw = G.ry + Math.PI;
+  } else if (from !== 'maison' && typeof planGOn === 'function' && planGOn() && save.vil.some(B => B.t === 'hall')) {
+    // (V21.6) le plan G : on arrive sur la Grand-Place, tourné vers la montagne (le Palais est au fond des bois, un hameau à découvrir)
+    LB.x = PLANG_PLACE[0];
+    LB.z = PLANG_PLACE[1];
+    LB.yaw = Math.PI;
   } else {
     const H = save.vil.find(B => B.t === 'maison');
     if (H) {

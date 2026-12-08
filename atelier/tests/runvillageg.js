@@ -241,6 +241,20 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     av.a[0] === -318 && av.b[0] !== -318 && av.c[0] !== -318 && !av.on,
     av
   );
+  // 7. l'arrivée : sur la Grand-Place (le Palais est un hameau à découvrir) ; l'outil DEV « Aller à la maison » mène devant le Palais
+  const sp = await G(() => {
+    const g = __g();
+    g.lobSpawn();
+    const a = [Math.round(g.LB.x), Math.round(g.LB.z)];
+    g.lobSpawn('maison');
+    const P = g.save.vil.find(B => B.t === 'maison');
+    return { a, palais: Math.round(Math.hypot(g.LB.x - P.x, g.LB.z - P.z) - g.rOf(P)) };
+  });
+  ok(
+    'on arrive sur la Grand-Place ; « Aller à la maison » : devant le Palais',
+    sp.a.join() === '0,100' && sp.palais >= 0 && sp.palais < 6,
+    sp
+  );
   ok('aucune erreur dans la page', !E.errs.length, E.errs);
   console.log(rate ? rate + ' raté(s) sur ' + nb : 'tout est bon (' + nb + ')');
   console.log('durée', Math.round((Date.now() - t0) / 1000) + ' s');
