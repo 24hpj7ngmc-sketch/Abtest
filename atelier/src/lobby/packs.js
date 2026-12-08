@@ -823,10 +823,15 @@ function pksForet(lib, S) {
       D.rotation.set(0, p[4], 0);
       D.scale.set(p[5], p[5], p[5]);
       D.updateMatrix();
-      U.objs.push({ k, x: p[1], z: p[3], M: new Float32Array(D.matrix.elements), sous: !/Tree|Rock/.test(k) });
+      const ob = { k, x: p[1], z: p[3], M: new Float32Array(D.matrix.elements), sous: !/Tree|Rock/.test(k) };
+      U.objs.push(ob);
       tri += lib[k].tri;
-      if (lib[k].lointain) fondre(A, lib[k].lointain, p);
-      else if (/Rock/.test(k)) {
+      if (lib[k].lointain) {
+        const a0 = A.P.length;
+        fondre(A, lib[k].lointain, p);
+        ob.va = ['loin', a0, A.P.length]; // (V19.22) sa place dans le dessin de loin (pksSuivreSol)
+      } else if (/Rock/.test(k)) {
+        const a0 = R.P.length;
         const m = lib[k].G.children[0],
           g = m.geometry;
         matR = m.material;
@@ -840,6 +845,7 @@ function pksForet(lib, S) {
           },
           p
         );
+        ob.va = ['rocs', a0, R.P.length];
       }
     }
     for (const [O, mat, nom] of [
@@ -923,6 +929,31 @@ function pksRemplir(dem) {
           if (c) im.instanceMatrix.needsUpdate = true;
         }
   PKS.tv = tv;
+}
+// (V19.22) la Pelle a changé le sol autour de (x, z), dans le rayon R : les arbres, rochers et buissons de la forêt suivent le sol (plus d'arbre en l'air
+// au-dessus d'un trou, ni enterré sous une bosse) ; leur dessin de loin aussi
+function pksSuivreSol(x, z, R) {
+  if (!PKS || !PKS.on || !PKS.tuiles) return;
+  let ch = false;
+  for (const U of PKS.tuiles) {
+    if (Math.abs(U.x - x) > R + PKS_TUILE || Math.abs(U.z - z) > R + PKS_TUILE) continue;
+    for (const o of U.objs) {
+      if (Math.hypot(o.x - x, o.z - z) > R + 1) continue;
+      const y = hAt(o.x, o.z) - 0.08,
+        dy = y - o.M[13];
+      if (Math.abs(dy) < 0.02) continue;
+      o.M[13] = y;
+      ch = true;
+      const m = o.va && U[o.va[0]];
+      if (m) {
+        const a = m.geometry.getAttribute('position');
+        for (let i = o.va[1] + 1; i < o.va[2]; i += 3) a.array[i] += dy;
+        a.needsUpdate = true;
+      }
+    }
+  }
+  if (ch) PKS.rx = 1e9; // les réserves des objets proches se remplissent à nouveau à la prochaine image (packsTick)
+  if (PKS.herbe) pksHerbePoser();
 }
 // ---- les touffes d'herbe et de fleurs autour du joueur : une réserve fixe, reposée quand il a bougé de plus de 8 m (grille fixe : elles ne sautent pas)
 function pksHerbeFaire(lib) {

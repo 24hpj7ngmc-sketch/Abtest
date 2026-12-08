@@ -240,7 +240,7 @@ function lobLine(ax, az, bx, bz, m, href) {
     l2 = vx * vx + vz * vz,
     hA = href === undefined ? hAt(ax, az) : href,
     BR = pelleRayon(); // (V19.18) la taille du pinceau (lobby/pelle.js) ; sur une vraie île, LBR
-  const ST = LSTEP * Math.max(1, BR / 12); // (V19.22) un gros pinceau monte ou creuse plus d'un coup (jusqu'à 5 m)
+  const ST = LSTEP * Math.min(4, Math.max(1, BR / 12)); // (V19.22) un gros pinceau monte ou creuse plus d'un coup (6,4 m au plus)
   let ch = false;
   for (let i = 0; i < TH.length; i++) {
     if (TLOCK[i]) continue;
@@ -269,6 +269,7 @@ function lobLine(ax, az, bx, bz, m, href) {
     terrDraw();
     terrSave();
     vilGround();
+    pksSuivreSol((ax + bx) / 2, (az + bz) / 2, BR + Math.sqrt(l2) / 2); // (V19.22) la forêt suit le sol (lobby/packs.js)
     persist();
     SND.play('stone');
   }

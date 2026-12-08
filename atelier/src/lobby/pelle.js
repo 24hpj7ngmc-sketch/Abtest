@@ -6,8 +6,9 @@
 // terre, pavés bleutés comme le socle des bâtiments, l'or dans une partie des joints). Les vraies îles gardent la Pelle d'avant.
 const PELLE = { tab: 'sculpter', taille: 1, peint: 1, annul: [], eau: 'verser', tc: 0 },
   EAUMODES = { verser: 'Verser', eponger: 'Éponger', source: 'Source' },
-  PELLE_R = [3.5, 6.4, 12, 25.6, 32, 38.4], // (V19.22) et trois géants : 4, 5 et 6 fois le moyen
-  PELLE_T = ['petit', 'moyen', 'grand', '×4', '×5', '×6'],
+  // (V19.22) et les géants : 4, 5, 6, 10, 15, 16 et 32 fois le moyen (« laisse toutes les tailles disponibles », « ×6 ×32 ×16 »)
+  PELLE_R = [3.5, 6.4, 12, 25.6, 32, 38.4, 64, 96, 102.4, 204.8],
+  PELLE_T = ['petit', 'moyen', 'grand', '×4', '×5', '×6', '×10', '×15', '×16', '×32'],
   PEINTS = ['Herbe', 'Sable', 'Terre', 'Pavés'],
   PEINTC = [0x7cf07a, 0xf0d898, 0xb98a5c, 0xbfd0ff];
 const pelleOn = () => consOn();
@@ -90,7 +91,7 @@ function pelleCercle(on, x, z, R, col) {
   PCER.m.material.color.setHex(col);
   const N = PCER.N,
     P = PCER.P,
-    w = Math.max(0.3, R * 0.025);
+    w = Math.max(0.3, R * 0.035);
   for (let k = 0; k <= N; k++) {
     const a = (k / N) * Math.PI * 2,
       c = Math.cos(a),
