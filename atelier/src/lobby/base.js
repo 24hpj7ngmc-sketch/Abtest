@@ -33,7 +33,7 @@ function lobPay(n, quoi) {
   if (crewIci()) crewPaie(n, quoi);
   else save.gold += n;
 }
-const LSKY_F = `varying vec3 vDir;uniform vec3 sunDir;uniform float t;uniform vec3 cTop;uniform vec3 cMid;uniform vec3 cHor;uniform vec3 cAur;uniform vec3 cSun;uniform float kStar;
+const LSKY_F = `varying vec3 vDir;uniform vec3 sunDir;uniform float t;uniform vec3 cTop;uniform vec3 cMid;uniform vec3 cHor;uniform vec3 cAur;uniform vec3 cSun;uniform float kStar;uniform float kAur;
 void main(){vec3 d=normalize(vDir);float h=d.y;
   vec3 col=mix(cMid,cTop,smoothstep(0.05,0.7,h));col=mix(cHor,col,smoothstep(-0.14,0.3,h));
   float s=max(dot(d,sunDir),0.0);col+=cSun*(pow(s,8.0)*0.28+pow(s,90.0)*0.7);
@@ -42,7 +42,7 @@ void main(){vec3 d=normalize(vDir);float h=d.y;
   float st=step(0.982,r)*smoothstep(0.24,0.0,length(f))*(0.55+0.45*sin(t*2.0+r*90.0));
   col+=vec3(1.0,0.96,0.9)*st*smoothstep(0.02,0.4,h)*1.3*kStar;
   float au=sin(d.x*5.0+sin(d.z*3.0+t*0.2)*1.5)*0.5+0.5;
-  col+=cAur*au*smoothstep(0.16,0.4,h)*smoothstep(0.8,0.42,h)*0.16;
+  col+=cAur*au*smoothstep(0.16,0.4,h)*smoothstep(0.8,0.42,h)*0.16*kAur;
   gl_FragColor=vec4(col,1.0);}`;
 const LCLD_F = `varying vec3 vW;uniform float t;uniform vec3 fogCol;uniform vec3 cLo;uniform vec3 cHi;uniform vec3 cGl;
 float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -80,7 +80,8 @@ const V3 = h => {
     cHor: { value: V3(0xffbda3) },
     cAur: { value: V3(0x33bf9e) },
     cSun: { value: V3(0xffcc9e) },
-    kStar: { value: 1 }
+    kStar: { value: 1 },
+    kAur: { value: 1 }
   },
   lsky = new THREE.Mesh(
     new THREE.SphereGeometry(900, 24, 12),

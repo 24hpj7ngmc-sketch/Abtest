@@ -76,7 +76,8 @@ const ileGrandeMien = () => {
     const E = window.ESSAI && window.ESSAI.essai();
     return !!(E && E.sorte === 'mien' && E.depart === 'max');
   },
-  ilR = e => ILR2[Math.max(1, Math.min(6, e || 1)) - 1] * (ILG ? 1.5 : 1);
+  // (V19.20) la grande île grandit de 225 m à 450 m (ILGR, lobby/paliers.js)
+  ilR = e => (ILG ? [225, 270, 315, 360, 405, 450] : ILR2)[Math.max(1, Math.min(6, e || 1)) - 1];
 if (typeof save.terr === 'string') {
   const t = terrMigre(save.terr), // la sauvegarde reste telle quelle (une île de taille normale garde ses 161 × 161 lettres)
     rd = c => Math.max(TMIN, Math.min(TMAXL, (c - 77) / 4));
@@ -201,7 +202,7 @@ function terrDraw() {
       let c = K.mix(K.mix(TC.a, TC.b, sst(0.25, 0.8, n1)), TC.c, sst(0.55, 0.95, n2) * 0.6);
       c = K.mix(c, K.mix(TC.rock, TC.rockD, n2), sst(0.06, 0.2, 1 - l));
       c = K.mix(c, K.mix(TC.rock, TC.rockD, n1), sst(6, 13, h + n2 * 3) * 0.55);
-      c = K.mix(c, TC.snow, sst(19, 26, h + n2 * 4));
+      if (palA(5)) c = K.mix(c, TC.snow, sst(19, 26, h + n2 * 4)); // (V19.20) la neige à partir du palier 5 (lobby/paliers.js)
       c = K.mix(c, TC.sand, sst(-0.25, -0.8, h));
       c = K.mix(c, TC.mud, sst(-1.6, -2.6, h));
       c = K.mix(c, TC.rim, sst(RI - 4.5, RI - 1.5, r) * 0.8);

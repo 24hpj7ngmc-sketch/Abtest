@@ -27,3 +27,8 @@ consFx
 FXC
 archTick
 archCamera
+PALI
+palN
+palVoir
+palA
+PKS_LOIN

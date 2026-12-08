@@ -117,7 +117,7 @@ function packsVoulu() {
 }
 // le point (x, z) est-il dans la zone de la forêt (avec une marge) ?
 function packsDans(x, z, m) {
-  return Math.hypot(x - PKS.zone[0], z - PKS.zone[1]) < PKS.zone[2] + (m || 0);
+  return Math.hypot(x - PKS.zone[0], z - PKS.zone[1]) < PKS.zone[2] * (palA(2) ? 1 : 0.3) + (m || 0); // (V19.20) un bosquet au palier 1, la grande forêt au 2
 }
 const pksRnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 // le chemin : polyligne lissée (Catmull-Rom), un point par mètre
@@ -206,7 +206,7 @@ function pksCollines(evo, rayon) {
         Math.min(1, k * 1.9) *
           pksSst(-0.3, 0.7, n) *
           (20 + 9 * (0.5 + 0.5 * Math.sin(x * 0.083 + 1) * Math.cos(z * 0.071 - 2))); // des sommets ronds de 20 à 29 m, pas de plateau
-    nh[q] = Math.min(TMAXP, h * kp + Math.min(h, 3) * (1 - kp));
+    nh[q] = Math.min(TMAXP, (h * kp + Math.min(h, 3) * (1 - kp)) * (palA(3) ? 1 : 0.22)); // (V19.20) des prés doux avant le palier 3
   }
   return nh;
 }

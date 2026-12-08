@@ -508,9 +508,12 @@ function tavTick(u, g) {
   }
 }
 function envSet(k) {
-  const E = ENV[k];
-  if (!E || LB.env === k) return;
+  const P = k === 1 ? palCiel() : null, // (V19.20) le ciel du palier (lobby/paliers.js)
+    E = P || ENV[k],
+    ke = P ? 'p' + palN() : k;
+  if (!E || (LB.env === k && LB.envP === ke)) return;
   LB.env = k;
+  LB.envP = ke;
   TC = E.tc;
   const U = lskyU,
     S = E.sky;
@@ -520,6 +523,7 @@ function envSet(k) {
   U.cAur.value = V3(S[3]);
   U.cSun.value = V3(S[4]);
   U.kStar.value = S[5];
+  if (U.kAur) U.kAur.value = E.aur === undefined ? 1 : E.aur;
   lcldU.cLo.value = V3(E.cld[0]);
   lcldU.cHi.value = V3(E.cld[1]);
   lcldU.cGl.value = V3(E.cld[2]);

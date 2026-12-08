@@ -48,7 +48,7 @@ function archTourner(dx, dy, k) {
   return true;
 }
 // la pente de la caméra : plus elle monte, plus elle regarde droit vers le sol (moins de toits devant)
-const archAngle = () => 0.85 + ((ARCH.h - 18) / 62) * 0.45;
+const archAngle = () => ARCH.a || 0.85 + ((ARCH.h - 18) / 62) * 0.45; // ARCH.a : une pente imposée (les photos de toute l’île)
 // la distance du point visé devant soi
 const archVise = () => Math.max(9, ARCH.h * 0.36);
 function archAim() {

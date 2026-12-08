@@ -54,6 +54,7 @@ lobby/outils.js
 lobby/construire.js
 lobby/pelle.js
 lobby/archi.js
+lobby/paliers.js
 lobby/ecran.js
 lobby/gainsvol.js
 lobby/arme.js

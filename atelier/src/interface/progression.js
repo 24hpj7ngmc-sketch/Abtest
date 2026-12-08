@@ -310,7 +310,7 @@ for (const e of HEROS) if (!save.hl[e]) save.hl[e] = {};
 if (!save.sh || typeof save.sh !== 'object') save.sh = {};
 for (const e of HEROS) if (!Number.isFinite(save.sh[e])) save.sh[e] = save.shards;
 const persist = () => {
-  if (window.__bascule) return; // (îles d'essai) un changement d'île est en route (interface/bascule.js) : la sauvegarde ne s'écrit plus
+  if (window.__bascule || window.__palApercu) return; // (îles d'essai) un changement d'île est en route (interface/bascule.js) : la sauvegarde ne s'écrit plus
   try {
     const V = window.__visit;
     // les Maisons des membres du crew (B.o) ne vont jamais dans la sauvegarde : elles viennent du nuage

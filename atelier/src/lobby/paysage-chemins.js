@@ -135,7 +135,12 @@ function payRoads() {
 function payRivers() {
   const P = PAY,
     H = MHc,
-    n = MASS.h > 3 ? Math.min(MASS.riv.length, H >= 22 ? 3 : H >= 12 ? 2 : H >= 3 ? 1 : 0) : 0;
+    pn = palN(), // (V19.20) les paliers : une rivière au 3, deux au 4, trois au 5 (lobby/paliers.js)
+    n = pn
+      ? Math.min(MASS.riv.length, pn >= 5 ? 3 : pn === 4 ? 2 : pn === 3 ? 1 : 0)
+      : MASS.h > 3
+        ? Math.min(MASS.riv.length, H >= 22 ? 3 : H >= 12 ? 2 : H >= 3 ? 1 : 0)
+        : 0;
   for (const R of P.riv) {
     P.root.remove(R.m);
     R.m.geometry.dispose();
@@ -356,8 +361,8 @@ function payMon() {
 function paySky() {
   const P = PAY,
     S = PSKY[P.th];
-  P.skyG.visible = !!S[1];
-  if (!S[1]) return;
+  P.skyG.visible = !!S[1] && palA(4); // (V19.20) l'astre à anneau à partir du palier 4 (lobby/paliers.js)
+  if (!P.skyG.visible) return;
   P.skyB.material.color.setHex(S[0]);
   P.skyB.scale.setScalar(S[1]);
   P.skyR.visible = !!S[2];

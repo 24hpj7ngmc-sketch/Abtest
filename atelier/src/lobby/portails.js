@@ -163,7 +163,8 @@ const TERRA = [
   null,
   // 1 · CÉLESTE — les Prairies : collines douces, mont sacré en terrasses au sud, lac au sud-est, colline à l'ouest
   (R, A, bw, CORE) => {
-    const H = Math.min(64, 12 + 0.5 * bw) * A,
+    const H = Math.min(64, 12 + 0.5 * bw) * A * palMont(), // (V19.20) colline, rochers, grande montagne selon le palier (lobby/paliers.js)
+      lac = palA(4),
       rs = CORE + 0.5 * bw,
       LK = tpol(2.25, CORE + 0.5 * bw),
       lR = 8 + 0.18 * bw,
@@ -194,7 +195,7 @@ const TERRA = [
       h += H * f;
       h += 0.45 * H * tbell(Math.hypot(x - WH[0], z - WH[1]), 0, wR);
       const dl = (Math.hypot(x - LK[0], z - LK[1]) / lR) * (1 + 0.2 * Math.sin(3 * Math.atan2(z - LK[1], x - LK[0])));
-      return tlerp(h, -2.7, sst(1.15, 0.8, dl));
+      return lac ? tlerp(h, -2.7, sst(1.15, 0.8, dl)) : h;
     };
   }
 ];

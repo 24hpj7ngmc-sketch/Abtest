@@ -147,6 +147,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await A.addStyleTag({ content: 'body *{visibility:hidden!important} canvas{visibility:visible!important}' }); // NU=1 : la capture sans l'interface
   if (process.env.JS) await A.evaluate(process.env.JS); // JS : du code lancé dans la page avant les vues (une photo du Marteau en main…)
   if (process.env.VUES) vues.splice(0, vues.length, ...vues.filter(v => process.env.VUES.split(',').includes(v[0])));
+  if (process.env.VUEJS) vues.splice(0, vues.length, [process.env.VUENOM || 'js', await A.evaluate(process.env.VUEJS)]); // VUEJS : la vue calculée dans la page ([x, z, versX, versZ, pente])
   const TR = {};
   for (const [n, v] of vues) {
     await A.evaluate(v => {
@@ -159,7 +160,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         g.LB.y = g.hAt(x, z);
         g.LB.vy = 0;
         g.LB.yaw = Math.atan2(-(tx - x), -(tz - z));
-        g.LB.pitch = -0.04;
+        g.LB.pitch = v[4] === undefined ? -0.04 : v[4];
       }, 16);
     }, v);
     // la page de test est lente : on laisse passer au moins 12 images à la nouvelle place

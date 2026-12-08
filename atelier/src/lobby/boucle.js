@@ -159,6 +159,7 @@ function lobbyTick(dt, now) {
   lcam.rotation.z = Math.sin(LB.bob * 0.5) * 0.014 * LB.spk;
   archCamera(dt); // (V19.19) la vue d'en haut et les effets de construction (lobby/archi.js)
   archTick(dt);
+  palTick(); // (V19.20) les îlots du palier 6 (lobby/paliers.js)
   armeFrame(dt);
   lsky.position.copy(lcam.position);
   if (typeof cielFrame === 'function') cielFrame(dt); // (ressources) la vue du ciel pour poser : lobby/ciel.js
