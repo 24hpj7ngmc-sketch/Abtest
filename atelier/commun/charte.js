@@ -29,6 +29,9 @@ const CHARTE = (() => {
     vert: '#7da35a',
     rouge: '#c23f55'
   };
+  // (V21.3) la police des menus à la charte : Fira Sans, celle des croquis (« la police on verra plus tard, mets celle que tu penses le mieux pour le moment ») ;
+  // chargée avec les autres polices du jeu (src/page/page.html) ; une seule ligne à changer
+  const POLICE = "'Fira Sans', 'Barlow', system-ui, sans-serif";
   // la roue : une couleur par outil
   const OUTILS = {
     main: { nom: 'Main', c: C.ivoire },
@@ -81,6 +84,7 @@ const CHARTE = (() => {
     if (typeof document === 'undefined' || document.getElementById('charte-pv')) return;
     const v = [];
     for (const k in C) v.push('--pv-' + k + ':' + C[k]);
+    v.push('--pv-police:' + POLICE);
     for (const k in OUTILS) v.push('--pv-o-' + k + ':' + OUTILS[k].c);
     for (const k in RES) v.push('--pv-r-' + k + ':' + RES[k].c);
     for (const k in EL) v.push('--pv-e-' + k + ':' + EL[k].c);
@@ -88,19 +92,19 @@ const CHARTE = (() => {
     const s = document.createElement('style');
     s.id = 'charte-pv';
     s.textContent = `:root{${v.join(';')}}
-.pv-panneau{background:linear-gradient(180deg,var(--pv-panneauH),var(--pv-fond));border:1px solid var(--pv-bord);border-radius:22px;color:var(--pv-texte);box-shadow:0 18px 50px rgba(10,6,3,.55)}
+.pv-panneau{font-family:var(--pv-police);background:linear-gradient(180deg,var(--pv-panneauH),var(--pv-fond));border:1px solid var(--pv-bord);border-radius:22px;color:var(--pv-texte);box-shadow:0 18px 50px rgba(10,6,3,.55)}
 .pv-surface{background:var(--pv-surface);border:1px solid var(--pv-bord);border-radius:16px}
-.pv-titre{font-family:var(--display,inherit);font-weight:700;color:var(--pv-texte)}
+.pv-titre{font-family:var(--pv-police);font-weight:700;color:var(--pv-texte)}
 .pv-doux{color:var(--pv-doux)}
 .pv-cap{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--pv-doux)}
-.pv-btn{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 0;min-height:46px;padding:8px 22px;border-radius:16px;font:700 16px var(--display,inherit);letter-spacing:.04em;cursor:pointer;-webkit-tap-highlight-color:transparent;border:1.5px solid transparent;color:var(--pv-encre)}
-.pv-btn small{flex-basis:100%;text-align:center;font:600 12px var(--body,inherit);letter-spacing:0;opacity:.85}
+.pv-btn{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 0;min-height:46px;padding:8px 22px;border-radius:16px;font:700 16px var(--pv-police);letter-spacing:.04em;cursor:pointer;-webkit-tap-highlight-color:transparent;border:1.5px solid transparent;color:var(--pv-encre)}
+.pv-btn small{flex-basis:100%;text-align:center;font:600 12px var(--pv-police);letter-spacing:0;opacity:.85}
 .pv-btn.ok{background:linear-gradient(180deg,#9ac377,var(--pv-vert));box-shadow:0 4px 0 #56733d,0 6px 18px ${rgba(C.vert, 0.35)}}
 .pv-btn.non{background:linear-gradient(180deg,#d95c71,var(--pv-rouge));color:#fff4f2;box-shadow:0 4px 0 #8a2a3b,0 6px 18px ${rgba(C.rouge, 0.35)}}
 .pv-btn.neutre{background:rgba(38,26,18,.55);border-color:${rgba(C.texte, 0.55)};color:var(--pv-texte)}
 .pv-btn.bloque{background:var(--pv-desactive);border:1.5px dashed ${rgba(C.texte, 0.22)};color:${rgba(C.texte, 0.4)};cursor:default}
 .pv-btn.bloque::before{content:'';display:inline-block;width:12px;height:13px;margin-right:6px;vertical-align:-1px;background:currentColor;-webkit-mask:var(--pv-cadenas) no-repeat center/contain;mask:var(--pv-cadenas) no-repeat center/contain}
-.pv-pastille{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:28px;height:28px;padding:0 4px;border-radius:13px;font:800 12px var(--body,inherit);color:var(--pv-encre);border:2px solid var(--pv-encre);box-shadow:0 0 0 1px ${rgba(C.texte, 0.15)}}
+.pv-pastille{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:28px;height:28px;padding:0 4px;border-radius:13px;font:800 12px var(--pv-police);color:var(--pv-encre);border:2px solid var(--pv-encre);box-shadow:0 0 0 1px ${rgba(C.texte, 0.15)}}
 .pv-pastille.recup{background:var(--pv-jaune)}.pv-pastille.up{background:var(--pv-vert)}.pv-pastille.nouveau{background:var(--pv-ardoise);color:#fff;padding:0 8px}
 .pv-info{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:${rgba(C.ardoise, 0.14)};border:1px solid ${rgba(C.ardoise, 0.55)};color:#a9c3e6;font-weight:600}
 .pv-res{font-weight:700}.pv-res::before{content:'';display:inline-block;width:.8em;height:.8em;margin-right:.35em;border-radius:50%;background:currentColor;vertical-align:-.05em}
@@ -175,19 +179,19 @@ const CHARTE = (() => {
     const lum =
       '<div class="pv-pl-lum"><div class="pv-surface">au repos</div><div class="pv-surface pv-choisi">choisi</div></div><div class="pv-doux">ce qui est choisi brille de sa couleur</div>';
     return `<style>
-.pv-planche{position:relative;padding:26px 30px 30px;background:${C.panneau};color:${C.texte};font-family:var(--body,inherit);min-height:100%;box-sizing:border-box}
-.pv-planche h1{margin:0;font:700 34px var(--display,inherit)}.pv-planche h1+div{margin:2px 0 18px}
+.pv-planche{position:relative;padding:26px 30px 30px;background:${C.panneau};color:${C.texte};font-family:var(--pv-police);min-height:100%;box-sizing:border-box}
+.pv-planche h1{margin:0;font:700 34px var(--pv-police)}.pv-planche h1+div{margin:2px 0 18px}
 .pv-pl-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
 .pv-pl-bloc{background:linear-gradient(180deg,${C.panneauH},${C.panneau});border:1px solid ${C.bord};border-radius:20px;padding:16px 18px}
 .pv-pl-bloc .pv-cap{margin-bottom:12px}
 .pv-pl-grille{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .pv-pl-n i{display:block;height:40px;border-radius:12px;margin-bottom:6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
-.pv-pl-n b{display:block;font:700 14px var(--display,inherit);white-space:nowrap}.pv-pl-n span{font-size:12px}
+.pv-pl-n b{display:block;font:700 14px var(--pv-police);white-space:nowrap}.pv-pl-n span{font-size:12px}
 .pv-pl-btns{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center}.pv-pl-btns .pv-btn{min-width:130px}.pv-pl-btns span{font-size:13px}
 .pv-pl-res{display:flex;flex-direction:column;gap:8px;font-size:19px}.pv-pl-res .pv-doux{font-size:14px;font-weight:400}
 .pv-pl-past{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;font-size:14px}.pv-pl-past span:not(.pv-pastille){margin-right:6px}
 .pv-pl-rar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.pv-pl-rar div{height:56px;font-size:11px!important;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;border:2px solid;border-radius:14px;background:${C.fond};font-weight:700;font-size:14px}
-.pv-pl-crew{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font:700 17px var(--display,inherit);margin-bottom:8px;white-space:nowrap}.pv-pl-crew i{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.pv-pl-crew{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font:700 17px var(--pv-police);margin-bottom:8px;white-space:nowrap}.pv-pl-crew i{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:7px;vertical-align:-1px}
 .pv-pl-els{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}.pv-pl-el{display:flex;height:40px;border-radius:12px;overflow:hidden;margin-bottom:6px}.pv-pl-el i{flex:1}.pv-pl-els b{font-size:14px}
 .pv-pl-lum{display:flex;gap:12px;margin-bottom:8px}.pv-pl-lum div{flex:1;height:54px;display:flex;align-items:center;justify-content:center;font-weight:700;color:${C.doux}}
 .pv-pl-bas{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;margin-top:18px}
@@ -196,5 +200,5 @@ const CHARTE = (() => {
 ${bloc('La roue : une couleur par outil', roue)}${bloc('Pastilles et rareté', past)}${bloc('Le crew : une couleur par membre', crew)}</div>
 <div class="pv-pl-bas">${bloc('Les éléments, adoucis (avant → après)', els)}${bloc('La lumière', lum)}</div></div>`;
   }
-  return { C, OUTILS, RES, PASTILLES, CREW, RARETE, EL, num, rgba, css, planche };
+  return { C, POLICE, OUTILS, RES, PASTILLES, CREW, RARETE, EL, num, rgba, css, planche };
 })();
