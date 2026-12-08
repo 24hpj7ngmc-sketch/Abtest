@@ -829,7 +829,7 @@ function pksForet(lib, S) {
       if (lib[k].lointain) {
         const a0 = A.P.length;
         fondre(A, lib[k].lointain, p);
-        ob.va = ['loin', a0, A.P.length]; // (V19.22) sa place dans le dessin de loin (pksSuivreSol)
+        ob.va = ['loin', a0, A.P.length]; // (V21.6) sa place dans le dessin de loin (pksSuivreSol)
       } else if (/Rock/.test(k)) {
         const a0 = R.P.length;
         const m = lib[k].G.children[0],
@@ -930,7 +930,7 @@ function pksRemplir(dem) {
         }
   PKS.tv = tv;
 }
-// (V19.22) la Pelle a changé le sol autour de (x, z), dans le rayon R : les arbres, rochers et buissons de la forêt suivent le sol (plus d'arbre en l'air
+// (V21.6) la Pelle a changé le sol autour de (x, z), dans le rayon R : les arbres, rochers et buissons de la forêt suivent le sol (plus d'arbre en l'air
 // au-dessus d'un trou, ni enterré sous une bosse) ; leur dessin de loin aussi
 function pksSuivreSol(x, z, R) {
   if (!PKS || !PKS.on || !PKS.tuiles) return;

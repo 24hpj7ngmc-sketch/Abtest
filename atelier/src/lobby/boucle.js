@@ -161,7 +161,7 @@ function lobbyTick(dt, now) {
   archTick(dt);
   palMontee(dt); // (V19.21) « l'île grandit sous tes yeux » : la caméra et le dessin (lobby/paliers.js)
   palTick(); // (V19.20) les îlots du palier 6 (lobby/paliers.js)
-  eauTick(dt); // (V19.22) l'eau qui coule, sur son île d'essai (lobby/eau.js)
+  eauTick(dt); // (V21.6) l'eau qui coule, sur son île d'essai (lobby/eau.js)
   armeFrame(dt);
   lsky.position.copy(lcam.position);
   if (typeof cielFrame === 'function') cielFrame(dt); // (ressources) la vue du ciel pour poser : lobby/ciel.js
@@ -307,7 +307,7 @@ function lobbyTick(dt, now) {
     const on = free && LB.tool === 'pelle',
       col = LB.why ? 0xff6b5a : LB.mode === 'down' ? 0x6fc8ff : LB.mode === 'flat' ? 0xffffff : 0xffcf5a;
     lRing.visible = on && !pelleOn();
-    pelleCercle(on && pelleOn(), LB.tx, LB.tz, pelleRayon(), pelleCouleur(col)); // (V19.22) sur son île d'essai : un cercle posé sur le sol (lobby/pelle.js)
+    pelleCercle(on && pelleOn(), LB.tx, LB.tz, pelleRayon(), pelleCouleur(col)); // (V21.6) sur son île d'essai : un cercle posé sur le sol (lobby/pelle.js)
     lRingA.visible = lBar3.visible = on && !!LB.a;
     if (on) {
       lRing.material.color.setHex(pelleCouleur(col)); // (V19.18) la couleur de la peinture, la taille du pinceau

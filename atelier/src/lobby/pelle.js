@@ -6,7 +6,7 @@
 // terre, pavés bleutés comme le socle des bâtiments, l'or dans une partie des joints). Les vraies îles gardent la Pelle d'avant.
 const PELLE = { tab: 'sculpter', taille: 1, peint: 1, annul: [], eau: 'verser', tc: 0 },
   EAUMODES = { verser: 'Verser', eponger: 'Éponger', source: 'Source' },
-  // (V19.22) et les géants : 4, 5, 6, 10, 15, 16 et 32 fois le moyen (« laisse toutes les tailles disponibles », « ×6 ×32 ×16 »)
+  // (V21.6) et les géants : 4, 5, 6, 10, 15, 16 et 32 fois le moyen (« laisse toutes les tailles disponibles », « ×6 ×32 ×16 »)
   PELLE_R = [3.5, 6.4, 12, 25.6, 32, 38.4, 64, 96, 102.4, 204.8],
   PELLE_T = ['petit', 'moyen', 'grand', '×4', '×5', '×6', '×10', '×15', '×16', '×32'],
   PEINTS = ['Herbe', 'Sable', 'Terre', 'Pavés'],
@@ -18,7 +18,7 @@ function pelleMenu() {
   const L = [
     { id: 'p:sculpter', nom: 'Sculpter', actif: PELLE.tab === 'sculpter' },
     { id: 'p:peindre', nom: 'Peindre', actif: PELLE.tab === 'peindre' },
-    { id: 'p:eau', nom: 'Eau', actif: PELLE.tab === 'eau' } // (V19.22) lobby/eau.js
+    { id: 'p:eau', nom: 'Eau', actif: PELLE.tab === 'eau' } // (V21.6) lobby/eau.js
   ];
   if (PELLE.tab === 'sculpter') {
     for (const k of ['up', 'down', 'flat', 'lisse']) L.push({ id: k, nom: pelleMot(k), actif: k === LB.mode });
@@ -55,7 +55,7 @@ function pelleCouleur(col) {
   if (pelleOn() && PELLE.tab === 'eau' && !LB.why) return PELLE.eau === 'eponger' ? 0xffffff : 0x5fb8ff;
   return pelleOn() && PELLE.tab === 'peindre' && !LB.why ? PEINTC[PELLE.peint] : col;
 }
-// (V19.22) le cercle du pinceau sur son île d'essai : un ruban posé sur le sol (il suit les bosses et les creux, même quand il fait 38 m de rayon)
+// (V21.6) le cercle du pinceau sur son île d'essai : un ruban posé sur le sol (il suit les bosses et les creux, même quand il fait 38 m de rayon)
 const PCER = { N: 120 };
 {
   const N = PCER.N,
@@ -111,7 +111,7 @@ function pelleCercle(on, x, z, R, col) {
 // ---- un coup de pelle : au premier (le doigt se pose), l'île d'avant est gardée pour Annuler ; puis on sculpte ou on peint au point visé
 function pelleCoup(x, z, debut) {
   if (pelleOn() && PELLE.tab === 'eau') {
-    // (V19.22) l'eau (lobby/eau.js) : une source se pose ou s'enlève au premier appui seulement ; verser et éponger continuent tant que le doigt reste posé
+    // (V21.6) l'eau (lobby/eau.js) : une source se pose ou s'enlève au premier appui seulement ; verser et éponger continuent tant que le doigt reste posé
     if (PELLE.eau === 'source' && !debut) return false;
     return eauCoup(x, z, PELLE.eau, pelleRayon());
   }

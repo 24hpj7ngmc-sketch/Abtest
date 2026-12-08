@@ -54,7 +54,7 @@ const path = require('path');
     o.push(g.pelleRayon());
     return o;
   });
-  // (V19.22) après le grand, les géants : ×4, ×5, ×6, ×10, ×15, ×16, ×32 (25,6 à 204,8 m)
+  // (V21.6) après le grand, les géants : ×4, ×5, ×6, ×10, ×15, ×16, ×32 (25,6 à 204,8 m)
   ok('Pinceau : moyen, grand, ×4, ×5', t[0] === 6.4 && t[1] === 12 && t[2] === 25.6 && t[3] === 32, t);
   const tg = await G(() => __g().PELLE_R.slice(3));
   ok('Pinceau : toutes les tailles, jusqu’à ×32', JSON.stringify(tg) === '[25.6,32,38.4,64,96,102.4,204.8]', tg);

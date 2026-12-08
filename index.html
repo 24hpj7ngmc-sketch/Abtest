@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V19.21</title>
+<title>Abtest. V21.6</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -36323,17 +36323,83 @@ j >= d && j < d + O
 return rows.join('');
 }
 const tMax = () => (PKS && PKS.on ? TMAXP : TMAX);
+const TCIEL = 200,
+tMaxQ = q => (creuxOn() ? Math.max(tMax(), TCIEL - MH[q]) : tMax());
 function terrSave() {
 if (VISIT.on) return;
 save.terr = terrTexte();
+const c = creuxTexte();
+if (c) save.creux = c;
+else delete save.creux;
 }
 function terrTexte(grand) {
 const O = (grand === undefined ? RI > VNS * 2 : grand) ? VW : VNS + 1,
 d = (VW - O) / 2;
 let t = '';
 for (let j = d; j < d + O; j++)
-for (let i = d; i < d + O; i++) t += String.fromCharCode(77 + Math.round(TH[i + j * VW] * 4));
+for (let i = d; i < d + O; i++)
+t += String.fromCharCode(77 + Math.max(TMIN * 4, Math.min(TMAXL * 4, Math.round(TH[i + j * VW] * 4))));
 return t;
+}
+const TPROF = 96,
+SOUSP = [
+[0, -34],
+[5, -24],
+[13, -14.5],
+[24, -7],
+[34, -2.6],
+[37.4, -1.5]
+];
+function sousIle(r) {
+const s = (typeof lUnder !== 'undefined' && lUnder.scale.x) || 1,
+m = r / s;
+for (let k = 1; k < SOUSP.length; k++)
+if (m <= SOUSP[k][0]) {
+const a = SOUSP[k - 1],
+b = SOUSP[k];
+return (a[1] + ((b[1] - a[1]) * (m - a[0])) / (b[0] - a[0])) * s;
+}
+return SOUSP[SOUSP.length - 1][1] * s;
+}
+const creuxOn = () => typeof consOn === 'function' && consOn();
+function tMinQ(q) {
+if (!creuxOn()) return TMIN;
+const g = Math.max(-TPROF, Math.min(TMIN, sousIle(Math.hypot(VPX[q], VPZ[q])) + 4));
+return Math.min(TMIN, g - MH[q]);
+}
+function creuxTexte() {
+let t = '',
+v = '',
+n = 0,
+any = false;
+for (let i = 0; i <= NV; i++) {
+const w = i < NV ? (TH[i] < TMIN || TH[i] > TMAXL ? Math.round(TH[i] * 4).toString(36) : '') : null;
+if (w === v) {
+n++;
+continue;
+}
+if (n) t += v + ':' + n.toString(36) + ',';
+if (w) any = true;
+v = w;
+n = 1;
+}
+return any ? t : '';
+}
+function creuxLire(c) {
+if (typeof c !== 'string' || !c) return;
+let i = 0;
+for (const s of c.split(',')) {
+if (!s) continue;
+const k = s.indexOf(':'),
+v = k > 0 ? parseInt(s.slice(0, k), 36) / 4 : NaN,
+n = parseInt(s.slice(k + 1), 36) || 0;
+if (i + n > NV) return;
+if (Number.isFinite(v))
+for (let q = i; q < i + n; q++)
+if ((v < TMIN && TH[q] === TMIN) || (v > TMAXL && TH[q] === TMAXL))
+TH[q] = Math.max(-TPROF - 200, Math.min(TCIEL + 100, v));
+i += n;
+}
 }
 let ILG = false;
 const ileGrandeMien = () => {
@@ -36347,6 +36413,7 @@ rd = c => Math.max(TMIN, Math.min(TMAXL, (c - 77) / 4));
 if (t.length === NV) {
 for (let i = 0; i < NV; i++) TH[i] = rd(t.charCodeAt(i));
 save.terr = terrTexte(ileGrandeMien());
+creuxLire(save.creux);
 }
 }
 function peintTexte() {
@@ -36451,7 +36518,7 @@ const h0 = HTT[q],
 nx = -(H(i + 1, j) - H(i - 1, j)) / (2 * VC),
 nz = -(H(i, j + 1) - H(i, j - 1)) / (2 * VC),
 l0 = 1 / Math.hypot(nx, 1, nz),
-h = vert && !TFIX[q] ? h0 - Math.max(0, TH[q]) : h0,
+h = vert && !TFIX[q] ? h0 - Math.min(30, Math.max(0, TH[q])) : h0,
 l = vert ? Math.min(1, l0 * 1.25) : l0;
 VNo[q * 3] = nx * l0;
 VNo[q * 3 + 1] = l0;
@@ -36464,6 +36531,7 @@ c = K.mix(c, K.mix(TC.rock, TC.rockD, n1), sst(6, 13, h + n2 * 3) * 0.55);
 if (palA(5)) c = K.mix(c, TC.snow, sst(19, 26, h + n2 * 4));
 c = K.mix(c, TC.sand, sst(-0.25, -0.8, h));
 c = K.mix(c, TC.mud, sst(-1.6, -2.6, h));
+if (h < -4) c = K.mix(c, K.mix(TC.rockD, TC.mud, n1 * 0.6), sst(-4, -12, h));
 c = K.mix(c, TC.rim, sst(RI - 4.5, RI - 1.5, r) * 0.8);
 c = K.mix(c, TC.pad, sst(PADR + 1, PADR - 2.5, citDist(x, z) - CIT.P.Rin + PADR));
 if (PEINT[q]) c = K.mix(c, TPEC[PEINT[q]], 0.9);
@@ -36490,6 +36558,7 @@ TPk[k * 3 + 2] = p === 3 ? 1 : 0;
 for (const n of ['position', 'normal', 'color', 'pkw'])
 if (terrM.geometry.getAttribute(n)) terrM.geometry.getAttribute(n).needsUpdate = true;
 payMark();
+if (EAU && EAU.W) EAU.dort = false;
 }
 const lUnder = lput('vil.dessous', 0, 0, 0, 0),
 lUnderK = lUnder.scale.x;
@@ -42665,6 +42734,7 @@ dx = -Math.sin(LB.yaw),
 dz = -Math.cos(LB.yaw),
 dy = Math.sin(LB.pitch),
 ey = LB.y + LB.eye;
+if (consOn() && lobVise(dx * cp, dy, dz * cp, ey)) return;
 let d = 16;
 if (dy < -0.05)
 for (d = 3; d < 16; d += 0.3) {
@@ -42673,6 +42743,30 @@ if (ey + dy * d <= hAt(LB.x + dx * cp * d, LB.z + dz * cp * d)) break;
 const g = Math.max(3, Math.min(16, d * (dy < -0.05 ? cp : 1)));
 LB.tx = LB.x + dx * g;
 LB.tz = LB.z + dz * g;
+}
+function lobVise(vx, vy, vz, ey) {
+const ox = LB.x,
+oz = LB.z,
+au = d => ey + vy * d - hAt(ox + vx * d, oz + vz * d);
+let a = 0.5,
+d = 0.5;
+while (d < 320) {
+const n = d + Math.max(0.5, d * 0.06);
+if (au(n) <= 0) {
+a = d;
+d = n;
+for (let k = 0; k < 12; k++) {
+const m = (a + d) / 2;
+if (au(m) <= 0) d = m;
+else a = m;
+}
+LB.tx = ox + vx * d;
+LB.tz = oz + vz * d;
+return Math.hypot(LB.tx, LB.tz) < RI + 2;
+}
+d = n;
+}
+return false;
 }
 const LSTEP = 1.6,
 LLINE = 96,
@@ -42689,6 +42783,7 @@ vz = bz - az,
 l2 = vx * vx + vz * vz,
 hA = href === undefined ? hAt(ax, az) : href,
 BR = pelleRayon();
+const ST = LSTEP * Math.min(4, Math.max(1, BR / 12));
 let ch = false;
 for (let i = 0; i < TH.length; i++) {
 if (TLOCK[i]) continue;
@@ -42703,10 +42798,10 @@ let hh = TH[i];
 if (m === 'lisse') {
 const av = (HTT[i - 1] + HTT[i + 1] + HTT[i - VW] + HTT[i + VW]) / 4;
 if (Number.isFinite(av)) hh += (av - HTT[i]) * w * 0.7;
-} else if (m === 'up') hh += LSTEP * w;
-else if (m === 'down') hh -= LSTEP * w;
+} else if (m === 'up') hh += ST * w;
+else if (m === 'down') hh -= ST * w;
 else hh += (hA - MH[i] - hh) * Math.min(1, w * 1.6);
-hh = Math.max(TMIN, Math.min(tMax(), hh));
+hh = Math.max(tMinQ(i), Math.min(tMaxQ(i), hh));
 if (hh !== TH[i]) {
 TH[i] = hh;
 ch = true;
@@ -42716,6 +42811,7 @@ if (ch) {
 terrDraw();
 terrSave();
 vilGround();
+pksSuivreSol((ax + bx) / 2, (az + bz) / 2, BR + Math.sqrt(l2) / 2);
 persist();
 SND.play('stone');
 }
@@ -42790,7 +42886,7 @@ if (w) {
 toast(w);
 return;
 }
-LB.flatH = LB.y;
+LB.flatH = flying() ? hAt(LB.tx, LB.tz) : LB.y;
 LB.last = [LB.tx, LB.tz];
 if (!pelleCoup(LB.tx, LB.tz, true)) toast('Rien à modifier ici');
 return;
@@ -43003,9 +43099,9 @@ const R = consRayon(),
 dx = -Math.sin(LB.yaw),
 dz = -Math.cos(LB.yaw),
 vise = Math.hypot(LB.tx - LB.x, LB.tz - LB.z),
-d = R < 4 ? Math.max(R + 3, Math.min(vise, 6 + R)) : Math.max(vise, R + 3);
-CONS.x = LB.x + dx * d;
-CONS.z = LB.z + dz * d;
+d = Math.max(vise, flying() ? 0 : R + 3);
+CONS.x = d > vise + 0.01 ? LB.x + dx * d : LB.tx;
+CONS.z = d > vise + 0.01 ? LB.z + dz * d : LB.tz;
 CONS.ry = LB.yaw + LB.rot;
 LB.why = vilWhy(LB.item, CONS.x, CONS.z, !!CONS.B, CONS.B || undefined);
 const y = hAt(CONS.x, CONS.z);
@@ -43115,9 +43211,10 @@ poor: false,
 t3: null
 };
 }
-const PELLE = { tab: 'sculpter', taille: 1, peint: 1, annul: [] },
-PELLE_R = [3.5, 6.4, 12],
-PELLE_T = ['petit', 'moyen', 'grand'],
+const PELLE = { tab: 'sculpter', taille: 1, peint: 1, annul: [], eau: 'verser', tc: 0 },
+EAUMODES = { verser: 'Verser', eponger: 'Éponger', source: 'Source' },
+PELLE_R = [3.5, 6.4, 12, 25.6, 32, 38.4, 64, 96, 102.4, 204.8],
+PELLE_T = ['petit', 'moyen', 'grand', '×4', '×5', '×6', '×10', '×15', '×16', '×32'],
 PEINTS = ['Herbe', 'Sable', 'Terre', 'Pavés'],
 PEINTC = [0x7cf07a, 0xf0d898, 0xb98a5c, 0xbfd0ff];
 const pelleOn = () => consOn();
@@ -43125,11 +43222,15 @@ const pelleRayon = () => (pelleOn() ? PELLE_R[PELLE.taille] : LBR);
 function pelleMenu() {
 const L = [
 { id: 'p:sculpter', nom: 'Sculpter', actif: PELLE.tab === 'sculpter' },
-{ id: 'p:peindre', nom: 'Peindre', actif: PELLE.tab === 'peindre' }
+{ id: 'p:peindre', nom: 'Peindre', actif: PELLE.tab === 'peindre' },
+{ id: 'p:eau', nom: 'Eau', actif: PELLE.tab === 'eau' }
 ];
 if (PELLE.tab === 'sculpter') {
 for (const k of ['up', 'down', 'flat', 'lisse']) L.push({ id: k, nom: pelleMot(k), actif: k === LB.mode });
 L.push(...packsPelleMenu());
+} else if (PELLE.tab === 'eau') {
+for (const k in EAUMODES) L.push({ id: 'p:e' + k, nom: EAUMODES[k], actif: PELLE.eau === k });
+L.push({ id: 'p:vider', nom: 'Tout vider' });
 } else PEINTS.forEach((n, i) => L.push({ id: 'p:c' + i, nom: n, actif: PELLE.peint === i }));
 L.push({ id: 'p:taille', nom: 'Pinceau ' + PELLE_T[PELLE.taille] });
 if (PELLE.annul.length) L.push({ id: 'p:annul', nom: 'Annuler' });
@@ -43140,7 +43241,9 @@ const pelleMot = k => (k === 'lisse' ? 'Lisser' : LMODES[k]);
 function pelleChoix(k) {
 if (typeof k !== 'string' || !k.startsWith('p:')) return false;
 const a = k.slice(2);
-if (a === 'sculpter' || a === 'peindre') PELLE.tab = a;
+if (a === 'sculpter' || a === 'peindre' || a === 'eau') PELLE.tab = a;
+else if (a === 'vider') eauVider();
+else if (a[0] === 'e' && EAUMODES[a.slice(1)]) PELLE.eau = a.slice(1);
 else if (a === 'taille') PELLE.taille = (PELLE.taille + 1) % PELLE_R.length;
 else if (a === 'annul') pelleAnnuler();
 else if (a[0] === 'c') PELLE.peint = +a[1] || 0;
@@ -43148,16 +43251,81 @@ return true;
 }
 function pelleEtiquette() {
 if (pelleOn() && PELLE.tab === 'peindre') return 'Peindre · ' + PEINTS[PELLE.peint];
+if (pelleOn() && PELLE.tab === 'eau') return 'Eau · ' + EAUMODES[PELLE.eau];
 return pelleMot(LB.mode);
 }
 function pelleCouleur(col) {
+if (pelleOn() && PELLE.tab === 'eau' && !LB.why) return PELLE.eau === 'eponger' ? 0xffffff : 0x5fb8ff;
 return pelleOn() && PELLE.tab === 'peindre' && !LB.why ? PEINTC[PELLE.peint] : col;
 }
+const PCER = { N: 120 };
+{
+const N = PCER.N,
+g = new THREE.BufferGeometry(),
+I = [];
+PCER.P = new Float32Array((N + 1) * 6);
+for (let k = 0; k < N; k++) {
+const a = k * 2;
+I.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+}
+g.setAttribute('position', new THREE.BufferAttribute(PCER.P, 3));
+g.setIndex(I);
+PCER.m = new THREE.Mesh(
+g,
+new THREE.MeshBasicMaterial({
+color: 0xffcf5a,
+transparent: true,
+opacity: 0.9,
+depthWrite: false,
+depthTest: false,
+fog: false,
+side: THREE.DoubleSide
+})
+);
+PCER.m.frustumCulled = false;
+PCER.m.renderOrder = 5;
+PCER.m.visible = false;
+lob.add(PCER.m);
+}
+function pelleCercle(on, x, z, R, col) {
+PCER.m.visible = on;
+if (!on) return;
+PCER.m.material.color.setHex(col);
+const N = PCER.N,
+P = PCER.P,
+w = Math.max(0.3, R * 0.035);
+for (let k = 0; k <= N; k++) {
+const a = (k / N) * Math.PI * 2,
+c = Math.cos(a),
+s = Math.sin(a);
+for (let e = 0; e < 2; e++) {
+const r = e ? R : R - w,
+px = x + c * r,
+pz = z + s * r,
+o = (k * 2 + e) * 3;
+P[o] = px;
+P[o + 1] = hAt(px, pz) + 0.3;
+P[o + 2] = pz;
+}
+}
+PCER.m.geometry.getAttribute('position').needsUpdate = true;
+}
 function pelleCoup(x, z, debut) {
+if (pelleOn() && PELLE.tab === 'eau') {
+if (PELLE.eau === 'source' && !debut) return false;
+return eauCoup(x, z, PELLE.eau, pelleRayon());
+}
 if (debut && pelleOn()) pelleGarde();
 const ok = pelleOn() && PELLE.tab === 'peindre' ? pellePeindre(x, z) : lobLine(x, z, x, z, LB.mode, LB.flatH);
 if (ok && pelleOn()) pelleFx(x, z, pelleRayon(), PELLE.tab === 'peindre' ? PEINTC[PELLE.peint] : 0xb98a5c);
 return ok;
+}
+function pelleFlot() {
+if (!pelleOn() || PELLE.tab !== 'eau' || PELLE.eau === 'source') return false;
+const t = performance.now();
+if (t - PELLE.tc < 150) return false;
+PELLE.tc = t;
+return true;
 }
 function pelleGarde() {
 if (!pelleOn()) return;
@@ -43891,6 +44059,377 @@ document.head.appendChild(st);
 }
 renderer.domElement.setAttribute('data-pal', '1');
 document.body.classList.toggle('palCine', !!on);
+}
+var EAU = {
+W: new Float32Array(NV),
+D: new Float32Array(NV),
+src: [],
+t: 0,
+dort: true,
+bb: [VN, 0, VN, 0],
+ch: false,
+sv: 0,
+vu: false
+};
+const eauOn = () => consOn() && !(typeof PALM !== 'undefined' && PALM.on);
+const EAUM = {};
+{
+const g = new THREE.BufferGeometry();
+EAUM.P = new Float32Array(NV * 3);
+EAUM.N = new Float32Array(NV * 3);
+for (let i = 0; i < NV; i++) EAUM.N[i * 3 + 1] = 1;
+EAUM.I = new Uint16Array(VN * VN * 6);
+g.setAttribute('position', new THREE.BufferAttribute(EAUM.P, 3));
+g.setAttribute('normal', new THREE.BufferAttribute(EAUM.N, 3));
+g.setIndex(new THREE.BufferAttribute(EAUM.I, 1));
+EAUM.mat = new THREE.MeshPhongMaterial({
+color: 0x4fb6e8,
+transparent: true,
+opacity: 0.78,
+shininess: 90,
+specular: 0xffffff,
+depthWrite: false,
+polygonOffset: true,
+polygonOffsetFactor: -2,
+polygonOffsetUnits: -2
+});
+EAUM.m = new THREE.Mesh(g, EAUM.mat);
+EAUM.m.frustumCulled = false;
+EAUM.m.renderOrder = 2;
+EAUM.m.visible = false;
+lob.add(EAUM.m);
+eauRange(0);
+EAUM.sg = new THREE.OctahedronGeometry(0.8, 0);
+EAUM.sm = new THREE.MeshBasicMaterial({ color: 0x8fd6ff, transparent: true, opacity: 0.9 });
+EAUM.S = [];
+}
+function eauRange(n) {
+EAUM.n = n;
+const g = EAUM.m.geometry;
+if (g.setDrawRange) g.setDrawRange(0, n);
+}
+function eauTexte() {
+let t = '',
+v = '',
+n = 0,
+any = false;
+for (let i = 0; i <= NV; i++) {
+const w = i < NV ? (EAU.W[i] >= 0.0625 ? Math.round(EAU.W[i] * 8).toString(36) : '') : null;
+if (w === v) {
+n++;
+continue;
+}
+if (n) t += v + ':' + n.toString(36) + ',';
+if (w) any = true;
+v = w;
+n = 1;
+}
+return any ? t : '';
+}
+function eauLire(t) {
+EAU.W.fill(0);
+if (typeof t !== 'string' || !t) return;
+let i = 0;
+for (const s of t.split(',')) {
+if (!s) continue;
+const k = s.indexOf(':'),
+v = k > 0 ? parseInt(s.slice(0, k), 36) / 8 : 0,
+n = parseInt(s.slice(k + 1), 36) || 0;
+if (i + n > NV) return EAU.W.fill(0);
+if (v > 0) EAU.W.fill(Math.min(200, v), i, i + n);
+i += n;
+}
+}
+function eauSauve() {
+const t = eauTexte();
+if (t) save.eau = t;
+else save.eau = '';
+save.sources = EAU.src.map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]);
+EAU.ch = false;
+EAU.sv = performance.now();
+persist();
+}
+eauLire(save.eau);
+if (Array.isArray(save.sources))
+EAU.src = save.sources
+.filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))
+.slice(0, 8)
+.map(p => [p[0], p[1]]);
+function eauLac() {
+if (save.eauLac || !palA(4)) return;
+for (let q = 0; q < NV; q++) {
+if (TFIX[q] || MH[q] > -0.5) continue;
+const d = -0.75 - HTT[q];
+if (d > 0) EAU.W[q] = Math.max(EAU.W[q], d);
+}
+save.eauLac = 1;
+EAU.dort = false;
+EAU.ch = true;
+}
+function eauPas() {
+const W = EAU.W,
+D = EAU.D,
+H = HTT,
+b = EAU.bb,
+i0 = Math.max(1, b[0] - 1),
+i1 = Math.min(VN - 1, b[1] + 1),
+j0 = Math.max(1, b[2] - 1),
+j1 = Math.min(VN - 1, b[3] + 1),
+rd = RI - 6,
+rd2 = rd * rd;
+for (const p of EAU.src) {
+const i = Math.round((p[0] + VH) / VC),
+j = Math.round((p[1] + VH) / VC);
+if (i < 1 || j < 1 || i > VN - 1 || j > VN - 1) continue;
+W[i + j * VW] += 0.35;
+b[0] = Math.min(b[0], i);
+b[1] = Math.max(b[1], i);
+b[2] = Math.min(b[2], j);
+b[3] = Math.max(b[3], j);
+}
+const I0 = Math.max(1, Math.min(i0, b[0] - 1)),
+I1 = Math.min(VN - 1, Math.max(i1, b[1] + 1)),
+J0 = Math.max(1, Math.min(j0, b[2] - 1)),
+J1 = Math.min(VN - 1, Math.max(j1, b[3] + 1));
+for (let j = J0 - 1; j <= J1 + 1; j++) D.fill(0, I0 - 1 + j * VW, I1 + 2 + j * VW);
+let bouge = 0;
+for (let j = J0; j <= J1; j++)
+for (let i = I0; i <= I1; i++) {
+const q = i + j * VW,
+w = W[q];
+if (w <= 0) continue;
+const s = H[q] + w,
+a = Math.max(0, s - H[q - 1] - W[q - 1]),
+c = Math.max(0, s - H[q + 1] - W[q + 1]),
+e = Math.max(0, s - H[q - VW] - W[q - VW]),
+f = Math.max(0, s - H[q + VW] - W[q + VW]),
+t = a + c + e + f;
+if (t <= 1e-4) continue;
+const o = Math.min(w * 0.45, t * 0.2),
+k = o / t;
+D[q] -= o;
+D[q - 1] += a * k;
+D[q + 1] += c * k;
+D[q - VW] += e * k;
+D[q + VW] += f * k;
+if (o > bouge) bouge = o;
+}
+let a0 = VN,
+a1 = 0,
+c0 = VN,
+c1 = 0;
+for (let j = J0 - 1; j <= J1 + 1; j++)
+for (let i = I0 - 1; i <= I1 + 1; i++) {
+const q = i + j * VW;
+let w = W[q] + D[q];
+if (w > 0) {
+if (w < 0.02) w -= 0.004;
+const x = VPX[q],
+z = VPZ[q];
+if (TFIX[q] && x * x + z * z > rd2) w = 0;
+}
+if (w <= 0.003) w = 0;
+W[q] = w;
+if (w > 0) {
+if (i < a0) a0 = i;
+if (i > a1) a1 = i;
+if (j < c0) c0 = j;
+if (j > c1) c1 = j;
+}
+}
+EAU.bb = [a0, a1, c0, c1];
+if (bouge > 0.002) EAU.ch = true;
+return bouge > 0.002 || EAU.src.length > 0;
+}
+function eauDessin() {
+const W = EAU.W,
+P = EAUM.P,
+No = EAUM.N,
+I = EAUM.I,
+b = EAU.bb;
+if (b[0] > b[1]) {
+eauRange(0);
+return;
+}
+const i0 = Math.max(0, b[0] - 1),
+i1 = Math.min(VN, b[1] + 1),
+j0 = Math.max(0, b[2] - 1),
+j1 = Math.min(VN, b[3] + 1);
+for (let j = j0; j <= j1; j++)
+for (let i = i0; i <= i1; i++) {
+const q = i + j * VW,
+w = W[q];
+P[q * 3] = VPX[q];
+P[q * 3 + 2] = VPZ[q];
+let y = HTT[q] - 0.25;
+if (w > 0) y = HTT[q] + Math.max(0.12, w);
+else if (i > 0 && j > 0 && i < VN && j < VN) {
+let s = -1e9;
+for (const o of [-1, 1, -VW, VW, -VW - 1, -VW + 1, VW - 1, VW + 1])
+if (W[q + o] > 0) s = Math.max(s, HTT[q + o] + Math.max(0.12, W[q + o]));
+if (s > -1e9) y = Math.min(y, s);
+}
+P[q * 3 + 1] = y;
+}
+for (let j = j0; j <= j1; j++)
+for (let i = i0; i <= i1; i++) {
+const q = i + j * VW;
+if (!W[q]) continue;
+const y = P[q * 3 + 1],
+l = i > i0 && W[q - 1] ? P[(q - 1) * 3 + 1] : y,
+r = i < i1 && W[q + 1] ? P[(q + 1) * 3 + 1] : y,
+u = j > j0 && W[q - VW] ? P[(q - VW) * 3 + 1] : y,
+d = j < j1 && W[q + VW] ? P[(q + VW) * 3 + 1] : y,
+nx = (l - r) / (2 * VC),
+nz = (u - d) / (2 * VC),
+n = 1 / Math.hypot(nx, 1, nz);
+No[q * 3] = nx * n;
+No[q * 3 + 1] = n;
+No[q * 3 + 2] = nz * n;
+}
+let n = 0;
+for (let j = j0; j < j1; j++)
+for (let i = i0; i < i1; i++) {
+const q = i + j * VW;
+if (!(W[q] || W[q + 1] || W[q + VW] || W[q + VW + 1])) continue;
+I[n++] = q;
+I[n++] = q + VW;
+I[n++] = q + 1;
+I[n++] = q + 1;
+I[n++] = q + VW;
+I[n++] = q + VW + 1;
+}
+const g = EAUM.m.geometry,
+pa = g.getAttribute('position'),
+na = g.getAttribute('normal'),
+ia = g.index;
+for (const a of [pa, na]) {
+a.needsUpdate = true;
+if (a.updateRange) {
+a.updateRange.offset = j0 * VW * 3;
+a.updateRange.count = (j1 - j0 + 1) * VW * 3;
+}
+}
+if (ia) ia.needsUpdate = true;
+if (ia && ia.updateRange) {
+ia.updateRange.offset = 0;
+ia.updateRange.count = n;
+}
+eauRange(n);
+}
+function eauSources() {
+while (EAUM.S.length < EAU.src.length) {
+const o = new THREE.Mesh(EAUM.sg, EAUM.sm);
+o.scale.set(1, 1.6, 1);
+lob.add(o);
+EAUM.S.push(o);
+}
+const t = performance.now() / 1000;
+EAUM.S.forEach((o, k) => {
+const p = EAU.src[k];
+o.visible = !!p && EAUM.m.visible;
+if (!o.visible) return;
+o.position.set(p[0], hAt(p[0], p[1]) + 2.2 + Math.sin(t * 2 + k) * 0.3, p[1]);
+o.rotation.y = t * 1.5 + k;
+});
+}
+function eauTick(dt) {
+const on = eauOn();
+lWater.visible = !on;
+EAUM.m.visible = on;
+if (!on) {
+for (const o of EAUM.S) o.visible = false;
+return;
+}
+EAUM.mat.color.copy(lWater.material.color);
+if (!EAU.vu) {
+EAU.vu = true;
+let a0 = VN,
+a1 = 0,
+c0 = VN,
+c1 = 0;
+for (let q = 0; q < NV; q++)
+if (EAU.W[q] > 0) {
+const i = q % VW,
+j = (q / VW) | 0;
+a0 = Math.min(a0, i);
+a1 = Math.max(a1, i);
+c0 = Math.min(c0, j);
+c1 = Math.max(c1, j);
+}
+EAU.bb = [a0, a1, c0, c1];
+EAU.dort = false;
+}
+eauLac();
+eauSources();
+if (EAU.dort) return;
+EAU.t += Math.min(0.25, dt);
+let pas = 0;
+while (EAU.t >= 1 / 12 && pas < 2) {
+EAU.t -= 1 / 12;
+pas++;
+if (!eauPas()) EAU.dort = true;
+}
+if (pas) eauDessin();
+if (EAU.dort) EAU.t = 0;
+if (EAU.ch && (EAU.dort || performance.now() - EAU.sv > 10000)) eauSauve();
+}
+function eauReveil() {
+EAU.dort = false;
+EAU.ch = true;
+}
+function eauCoup(x, z, m, R) {
+if (m === 'source') {
+const k = EAU.src.findIndex(p => Math.hypot(p[0] - x, p[1] - z) < Math.max(4, R));
+if (k >= 0) {
+EAU.src.splice(k, 1);
+toast('Source enlevée');
+} else if (EAU.src.length >= 8) {
+toast('8 sources au plus : appuie sur une source pour l’enlever');
+return true;
+} else {
+EAU.src.push([x, z]);
+toast('Une source jaillit');
+}
+eauReveil();
+eauSauve();
+return true;
+}
+const i0 = Math.max(1, Math.floor((x - R + VH) / VC)),
+i1 = Math.min(VN - 1, Math.ceil((x + R + VH) / VC)),
+j0 = Math.max(1, Math.floor((z - R + VH) / VC)),
+j1 = Math.min(VN - 1, Math.ceil((z + R + VH) / VC));
+let ch = false;
+for (let j = j0; j <= j1; j++)
+for (let i = i0; i <= i1; i++) {
+const q = i + j * VW,
+d = Math.hypot(VPX[q] - x, VPZ[q] - z);
+if (d >= R || TFIX[q]) continue;
+const w = 0.5 + 0.5 * Math.cos((Math.PI * d) / R);
+if (m === 'verser') {
+EAU.W[q] += 1.2 * w;
+ch = true;
+} else if (EAU.W[q] > 0) {
+EAU.W[q] = Math.max(0, EAU.W[q] - 2 * w);
+if (EAU.W[q] < 0.02) EAU.W[q] = 0;
+ch = true;
+}
+}
+if (!ch) return false;
+const b = EAU.bb;
+EAU.bb = [Math.min(b[0], i0), Math.max(b[1], i1), Math.min(b[2], j0), Math.max(b[3], j1)];
+eauReveil();
+eauDessin();
+SND.play(m === 'verser' ? 'water' : 'tick');
+return true;
+}
+function eauVider() {
+EAU.W.fill(0);
+EAU.src.length = 0;
+EAU.bb = [VN, 0, VN, 0];
+eauDessin();
+eauSauve();
+toast("Toute l'eau de l'île a disparu");
 }
 function lobBandeau() {
 const cur = tHero,
@@ -47021,7 +47560,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V19.21', secret: devSecret }
+version: { texte: 'V21.6', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -51425,6 +51964,7 @@ archCamera(dt);
 archTick(dt);
 palMontee(dt);
 palTick();
+eauTick(dt);
 armeFrame(dt);
 lsky.position.copy(lcam.position);
 if (typeof cielFrame === 'function') cielFrame(dt);
@@ -51550,7 +52090,7 @@ if (LB.hold) {
 if (!free || LB.tool !== 'pelle') LB.hold = false;
 else if (
 LB.last &&
-Math.hypot(LB.tx - LB.last[0], LB.tz - LB.last[1]) >= Math.min(4.4, pelleRayon()) &&
+(Math.hypot(LB.tx - LB.last[0], LB.tz - LB.last[1]) >= Math.min(4.4, pelleRayon()) || pelleFlot()) &&
 !lobLineWhy(LB.tx, LB.tz, LB.tx, LB.tz)
 ) {
 pelleCoup(LB.tx, LB.tz);
@@ -51560,7 +52100,8 @@ LB.last = [LB.tx, LB.tz];
 {
 const on = free && LB.tool === 'pelle',
 col = LB.why ? 0xff6b5a : LB.mode === 'down' ? 0x6fc8ff : LB.mode === 'flat' ? 0xffffff : 0xffcf5a;
-lRing.visible = on;
+lRing.visible = on && !pelleOn();
+pelleCercle(on && pelleOn(), LB.tx, LB.tz, pelleRayon(), pelleCouleur(col));
 lRingA.visible = lBar3.visible = on && !!LB.a;
 if (on) {
 lRing.material.color.setHex(pelleCouleur(col));
@@ -52094,9 +52635,12 @@ save.evo = evo;
 citNiveau(evo);
 placeMettre();
 TH.fill(0);
+const sien = !VISIT.on && terr === save.terr;
 terr = terrMigre(terr);
-if (typeof terr === 'string' && terr.length === NV)
+if (typeof terr === 'string' && terr.length === NV) {
 for (let i = 0; i < NV; i++) TH[i] = Math.max(TMIN, Math.min(TMAXL, (terr.charCodeAt(i) - 77) / 4));
+if (sien) creuxLire(save.creux);
+}
 MHc = mountH();
 VILOK = false;
 for (const B of save.vil) vilAdd(B);
@@ -58817,7 +59361,7 @@ quoi === 'plat'
 ? 0
 : quoi === 'base'
 ? base[q]
-: Math.max(TMIN, Math.min(TMAXP, TH[q] + base[q] - (vieux ? vieux[q] : 0)));
+: Math.max(tMinQ(q), Math.min(Math.max(TMAXP, tMaxQ(q)), TH[q] + base[q] - (vieux ? vieux[q] : 0)));
 }
 save.relief = evo;
 save.reliefR = RI;
@@ -59388,10 +59932,15 @@ D.position.set(p[1], p[2], p[3]);
 D.rotation.set(0, p[4], 0);
 D.scale.set(p[5], p[5], p[5]);
 D.updateMatrix();
-U.objs.push({ k, x: p[1], z: p[3], M: new Float32Array(D.matrix.elements), sous: !/Tree|Rock/.test(k) });
+const ob = { k, x: p[1], z: p[3], M: new Float32Array(D.matrix.elements), sous: !/Tree|Rock/.test(k) };
+U.objs.push(ob);
 tri += lib[k].tri;
-if (lib[k].lointain) fondre(A, lib[k].lointain, p);
-else if (/Rock/.test(k)) {
+if (lib[k].lointain) {
+const a0 = A.P.length;
+fondre(A, lib[k].lointain, p);
+ob.va = ['loin', a0, A.P.length];
+} else if (/Rock/.test(k)) {
+const a0 = R.P.length;
 const m = lib[k].G.children[0],
 g = m.geometry;
 matR = m.material;
@@ -59405,6 +59954,7 @@ I: g.index.array
 },
 p
 );
+ob.va = ['rocs', a0, R.P.length];
 }
 }
 for (const [O, mat, nom] of [
@@ -59485,6 +60035,29 @@ if (im.instanceMatrix.updateRange) im.instanceMatrix.updateRange.count = c * 16;
 if (c) im.instanceMatrix.needsUpdate = true;
 }
 PKS.tv = tv;
+}
+function pksSuivreSol(x, z, R) {
+if (!PKS || !PKS.on || !PKS.tuiles) return;
+let ch = false;
+for (const U of PKS.tuiles) {
+if (Math.abs(U.x - x) > R + PKS_TUILE || Math.abs(U.z - z) > R + PKS_TUILE) continue;
+for (const o of U.objs) {
+if (Math.hypot(o.x - x, o.z - z) > R + 1) continue;
+const y = hAt(o.x, o.z) - 0.08,
+dy = y - o.M[13];
+if (Math.abs(dy) < 0.02) continue;
+o.M[13] = y;
+ch = true;
+const m = o.va && U[o.va[0]];
+if (m) {
+const a = m.geometry.getAttribute('position');
+for (let i = o.va[1] + 1; i < o.va[2]; i += 3) a.array[i] += dy;
+a.needsUpdate = true;
+}
+}
+}
+if (ch) PKS.rx = 1e9;
+if (PKS.herbe) pksHerbePoser();
 }
 function pksHerbeFaire(lib) {
 const sortes = ['Grass_Large', 'Grass_Small', 'Flower_2_Clump', 'Flower_3_Clump', 'Flower_4_Clump', 'Bush_Small'],

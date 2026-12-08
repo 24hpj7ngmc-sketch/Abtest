@@ -56,13 +56,13 @@ function terrMigre(t) {
   return rows.join('');
 }
 const tMax = () => (PKS && PKS.on ? TMAXP : TMAX);
-// (V19.22) sur son île d'essai, la Pelle monte le sol jusqu'à 200 m (TCIEL : « les montagnes augmentent la limite également »)
+// (V21.6) sur son île d'essai, la Pelle monte le sol jusqu'à 200 m (TCIEL : « les montagnes augmentent la limite également »)
 const TCIEL = 200,
   tMaxQ = q => (creuxOn() ? Math.max(tMax(), TCIEL - MH[q]) : tMax());
 function terrSave() {
   if (VISIT.on) return;
   save.terr = terrTexte();
-  const c = creuxTexte(); // (V19.22) ce qui est creusé sous -3 m
+  const c = creuxTexte(); // (V21.6) ce qui est creusé sous -3 m
   if (c) save.creux = c;
   else delete save.creux;
 }
@@ -77,7 +77,7 @@ function terrTexte(grand) {
       t += String.fromCharCode(77 + Math.max(TMIN * 4, Math.min(TMAXL * 4, Math.round(TH[i + j * VW] * 4))));
   return t;
 }
-// ---- (V19.22) creuser plus profond, sur son île d'essai : le sol descend jusqu'à 96 m sous le bord de l'île (TPROF), dans la montagne aussi, sans jamais percer
+// ---- (V21.6) creuser plus profond, sur son île d'essai : le sol descend jusqu'à 96 m sous le bord de l'île (TPROF), dans la montagne aussi, sans jamais percer
 // la roche sous l'île (vil.dessous : son profil, mis à l'échelle de l'île ; plus mince vers le bord). save.terr garde -3 m au plus bas (une version d'avant le relit) ;
 // ce qui descend plus bas va dans save.creux : des suites « valeur (quarts de mètre, base 36, vide : celle de save.terr), longueur en base 36, virgule »
 const TPROF = 96,
@@ -157,7 +157,7 @@ if (typeof save.terr === 'string') {
   if (t.length === NV) {
     for (let i = 0; i < NV; i++) TH[i] = rd(t.charCodeAt(i));
     save.terr = terrTexte(ileGrandeMien()); // une vieille sauvegarde (121 × 121) est réécrite au format d'à présent
-    creuxLire(save.creux); // (V19.22) le creusé profond
+    creuxLire(save.creux); // (V21.6) le creusé profond
   }
 }
 // (V19.18) le sol peint sous sa forme de sauvegarde : des suites « valeur, longueur en base 36, virgule » (une île toute en herbe : une seule suite)
@@ -266,7 +266,7 @@ function terrDraw() {
         nx = -(H(i + 1, j) - H(i - 1, j)) / (2 * VC),
         nz = -(H(i, j + 1) - H(i, j - 1)) / (2 * VC),
         l0 = 1 / Math.hypot(nx, 1, nz),
-        h = vert && !TFIX[q] ? h0 - Math.min(30, Math.max(0, TH[q])) : h0, // (V19.22) au-delà de 30 m, une montagne de la Pelle prend la roche et la neige
+        h = vert && !TFIX[q] ? h0 - Math.min(30, Math.max(0, TH[q])) : h0, // (V21.6) au-delà de 30 m, une montagne de la Pelle prend la roche et la neige
         l = vert ? Math.min(1, l0 * 1.25) : l0; // des collines vertes : la roche seulement sur les vraies falaises
       VNo[q * 3] = nx * l0;
       VNo[q * 3 + 1] = l0;
@@ -279,7 +279,7 @@ function terrDraw() {
       if (palA(5)) c = K.mix(c, TC.snow, sst(19, 26, h + n2 * 4)); // (V19.20) la neige à partir du palier 5 (lobby/paliers.js)
       c = K.mix(c, TC.sand, sst(-0.25, -0.8, h));
       c = K.mix(c, TC.mud, sst(-1.6, -2.6, h));
-      if (h < -4) c = K.mix(c, K.mix(TC.rockD, TC.mud, n1 * 0.6), sst(-4, -12, h)); // (V19.22) au fond d'un trou profond : la roche
+      if (h < -4) c = K.mix(c, K.mix(TC.rockD, TC.mud, n1 * 0.6), sst(-4, -12, h)); // (V21.6) au fond d'un trou profond : la roche
       c = K.mix(c, TC.rim, sst(RI - 4.5, RI - 1.5, r) * 0.8);
       c = K.mix(c, TC.pad, sst(PADR + 1, PADR - 2.5, citDist(x, z) - CIT.P.Rin + PADR)); // le dallage : dans la cour seulement
       if (PEINT[q]) c = K.mix(c, TPEC[PEINT[q]], 0.9); // (V19.18) le sol peint à la Pelle
@@ -306,7 +306,7 @@ function terrDraw() {
   for (const n of ['position', 'normal', 'color', 'pkw'])
     if (terrM.geometry.getAttribute(n)) terrM.geometry.getAttribute(n).needsUpdate = true;
   payMark();
-  if (EAU && EAU.W) EAU.dort = false; // (V19.22) le sol a changé : l'eau se remet à couler (lobby/eau.js)
+  if (EAU && EAU.W) EAU.dort = false; // (V21.6) le sol a changé : l'eau se remet à couler (lobby/eau.js)
 }
 const lUnder = lput('vil.dessous', 0, 0, 0, 0),
   lUnderK = lUnder.scale.x;
