@@ -1,0 +1,25 @@
+# À plus tard : la liste de Grand Dieu tout-puissant
+
+Ce qu'il a repoussé, à reprendre quand il le dira. Créée le 08/12 (V19.21), à sa demande (« ajoute à la liste de à plus tard »). Un Claude qui reprend un de ces points le raye ici (ou l'enlève) dans le même commit.
+
+## Les niveaux de l'île (commande du master créa du 8/12)
+
+Faits : étape 1, les 6 paysages et leurs ciels (V19.20) ; étape 2, « l'île grandit sous tes yeux » (V19.21). Tout est dans `atelier/src/lobby/paliers.js`, sur la grande île seulement (île d'essai « au maximum »).
+
+- **Étape 3 : les objectifs d'évolution en crew**, repoussée le 08/12 (« on verra ça plus tard »). Une liste d'objectifs par niveau (bâtir, gagner des parties, ramener de l'Alzium…), tout le crew y contribue, puis on améliore le Hall. À lui demander avant de fabriquer (2 ou 3 questions avec une recommandation) : la liste des objectifs de chaque niveau, ce qui compte pour le crew. Ça passe par le serveur du crew : lui dire s'il faut recoller des règles Firebase.
+- **Étape 4 : ce que chaque niveau débloque** (bâtiments, décors, héros, armes), avec une vraie nouveauté à chaque palier, surtout au 5 et au 6. Questions à lui poser.
+- **Étape 5 : la vie** : quels animaux, combien d'habitants, à quel niveau. Questions à lui poser.
+- **Étape 6 : les vraies îles** : les y passer seulement quand le reste lui plaît (packs de 5,6 Mo, grande île, fluidité sur les téléphones de ses potes). À lui proposer.
+
+## Les bâtiments (le style du Marchand, `claude/prompt-batiments.md`)
+
+- Le sol blanc de la place du village.
+- Passer la matière n° 17 aux vraies îles, puis nettoyer les matières d'essai 1 à 16, avec son accord.
+
+## Questions restées sans réponse
+
+- Combien d'images par seconde affiche le compteur DEV sur son iPhone (île d'essai, palier 6, pendant « l'île grandit »).
+
+## Hors du jeu (lui seul peut le faire)
+
+- Les codes d'île ne se créent plus : la connexion anonyme est coupée dans la console Firebase du projet `abtest-jeu` (Authentication → Sign-in method → Anonyme → Activer).
