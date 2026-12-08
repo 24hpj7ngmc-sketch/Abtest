@@ -102,11 +102,11 @@ function fPlace(d, q, col) {
 }
 // ---- les monnaies du haut de la page : l'or, et au Hall des héros les éclats du héros regardé
 function ficheMonnaies(quoi) {
-  const L = [{ texte: fN(save.gold || 0) + ' or', couleur: '#ffcf5a' }];
+  const L = [{ texte: fN(save.gold || 0) + ' or', couleur: CHARTE.RES.or.c }];
   if (quoi === 'heros') {
     const e = fSelH(),
       n = hOk(e) ? save.sh[e] || 0 : 0;
-    L.push({ texte: fN(n) + ' éclat' + (n > 1 ? 's' : ''), couleur: n ? '#3fa9ff' : fGris });
+    L.push({ texte: fN(n) + ' éclat' + (n > 1 ? 's' : ''), couleur: n ? CHARTE.RES.eclats.c : fGris });
   }
   return L;
 }

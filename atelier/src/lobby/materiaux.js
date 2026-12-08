@@ -3,9 +3,9 @@
 // Sur une île de crew d'au moins 2 membres : l'Alzium et le Marbrufle gagnés vont TOUT à la caisse de l'île (choix de Frédéric) ; on dépense la caisse d'abord, puis son propre stock (comme l'or).
 // Une vieille sauvegarde n'a ni l'un ni l'autre : zéro (son choix : pas de stock offert). Le barème (prix, chronos, Alzium par dragon, Marbrufle par heure) est ici, en un seul endroit : BAR.
 const MAT = {
-    or: { n: 'or', c: '#ffcf5a' },
-    az: { n: 'Alzium', c: '#5fd4ff' },
-    mb: { n: 'Marbrufle', c: '#e4ecf6' }
+    or: { n: 'or', c: CHARTE.RES.or.c },
+    az: { n: 'Alzium', c: CHARTE.RES.alzium.c },
+    mb: { n: 'Marbrufle', c: CHARTE.RES.marbrufle.c } // (V21.5) les couleurs des ressources : la charte du pivert
   },
   MATK = ['az', 'mb'];
 for (const m of MATK) if (!Number.isFinite(save[m]) || save[m] < 0) save[m] = 0;
@@ -148,7 +148,9 @@ function matPrixHTML(p, opt) {
     '<span class="mat-prix">' +
     ['or', 'az', 'mb']
       .filter(m => p[m] > 0)
-      .map(m => '<span class="mat-p' + (q[m] > 0 ? ' manque' : '') + '">' + matIcone(m) + matSep(p[m]) + '</span>')
+      .map(
+        m => '<span class="mat-p mat-' + m + (q[m] > 0 ? ' manque' : '') + '">' + matIcone(m) + matSep(p[m]) + '</span>'
+      )
       .join('') +
     (p.or || p.az || p.mb ? '' : '<span class="mat-p">gratuit</span>') +
     '</span>'

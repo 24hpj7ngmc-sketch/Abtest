@@ -25,8 +25,8 @@ const BPN = {
     atelier: ['Atelier des bâtisseurs', 'l’Atelier des bâtisseurs'], // (ressources) BATD.atelier : lobby/atelier.js
     carriere: ['Carrière de Marbrufle', 'la Carrière de Marbrufle'] // (ressources) BATD.carriere : lobby/carrieres.js
   },
-  BPOR = () => ({ texte: String(save.gold) + ' or', couleur: '#ffcf5a' }),
-  BPEC = e => ({ texte: save.sh[e] + ' éclats', couleur: '#3fa9ff' });
+  BPOR = () => ({ texte: String(save.gold) + ' or', couleur: MAT.or.c }),
+  BPEC = e => ({ texte: save.sh[e] + ' éclats', couleur: CHARTE.RES.eclats.c });
 let bpElSel = { heros: '', armes: '' };
 // le Guide demande si un panneau a été ouvert puis refermé (page : celle qu'il faut avoir vue)
 function batSeen(k, page) {
@@ -144,7 +144,7 @@ function bpPageAmel(B) {
   return {
     titre: 'Améliorer ' + BPN[k][1],
     largeur: 700,
-    monnaies: [{ texte: (B ? upOr(B) : save.gold) + ' or', couleur: '#ffcf5a' }].concat(
+    monnaies: [{ texte: (B ? upOr(B) : save.gold) + ' or', couleur: MAT.or.c }].concat(
       B
         ? [
             { texte: matSep(matStock('az')) + ' Alzium', couleur: MAT.az.c },
@@ -159,6 +159,17 @@ function bpPageAmel(B) {
       if (E.mx) return { texte: 'NIVEAU MAXIMUM', desactive: true, raison: 'Ce bâtiment est au maximum' };
       return {
         texte: 'AMÉLIORER',
+        // (V21.5, la charte) le prix sous le bouton, comme le croquis « charte-ameliorer »
+        sous: save.dev
+          ? ''
+          : [
+              E.p.or && matSep(E.p.or) + ' or',
+              E.p.az && matSep(E.p.az) + ' Alzium',
+              E.p.mb && matSep(E.p.mb) + ' Marbrufle',
+              E.chrono && chanDuree(E.chrono)
+            ]
+              .filter(Boolean)
+              .join(' · '),
         desactive: !!E.why,
         raison: E.why,
         id: 'batGo',
@@ -180,7 +191,7 @@ function bpCorpsAmel(d, B) {
       `<div class="bp-carte${cl}"><small>${quand}</small><b>Niveau ${niv}</b><span>${bpEsc(D[0])}</span><strong>${bpEsc(D[1](niv))}</strong></div>`,
     r = upRecolte(B);
   d.innerHTML =
-    `<div class="bp-cartes">${carte('', 'Maintenant', l)}${E.mx ? '' : '<i>→</i>' + carte(' apres', 'Après', l + 1)}</div>` +
+    `<div class="bp-cartes${E.mx || E.why ? '' : ' ok'}">${carte('', 'Maintenant', l)}${E.mx ? '' : '<i>→</i>' + carte(' apres', 'Après', l + 1)}</div>` +
     // (ressources) les trois prix, le chrono et les bâtisseurs libres
     (E.mx
       ? ''

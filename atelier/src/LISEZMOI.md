@@ -50,6 +50,8 @@ La page : tables, base, arbres des héros et des armes, réglages du portail, co
 
 ## lobby/
 
+- `pivert.js` (V21.5) : La charte du pivert sur l'île : `CHARTE.css()` au chargement (les `--pv-…` dont `page/style.css` se sert), et l'habit de l'île pour l'ATH et le menu de la carte (modules communs avec des copies dans les jeux), sous `html.lobby` seulement.
+
 L'Île céleste : le lobby, son village, ses bâtiments, le Guide, les deux portails (L'Île des Cinq, Dernier Toit), le multi.
 
 - `base.js` (160 lignes) : L'Île céleste, le lobby : sa scène à part (ciel, nuages, lumière, caméra), étiquettes, îlots lointains ; VISIT (visite chez un autre joueur).

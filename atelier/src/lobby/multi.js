@@ -905,15 +905,16 @@ function lobPgMaj(now) {
     npub({ pg: null });
   }
 }
-// la couleur de chacun : celle de son héros, ou une couleur à lui quand deux joueurs ont le même héros
-const PGCOL = ['#ff6a3d', '#3fa9ff', '#5fd068', '#ffd93b', '#c58aff', '#ff7ac6'];
+// (V21.5, la charte du pivert) la couleur de chacun : une par membre (CHARTE.CREW : cannelle, rose, jaune, lavande, ardoise, ivoire ; ni vert ni rouge),
+// toi d'abord, puis les autres dans l'ordre de leur clé ; calculée sur chaque téléphone (les couleurs ne passent jamais par le réseau)
+const PGCOL = CHARTE.CREW;
 function lobJoueurs() {
   const L = [
       {
         id: 'moi',
         nom: LN.nm || EL[tHero].hero,
         moi: true,
-        couleur: elc(elH(tHero)),
+        couleur: PGCOL[0],
         x: LB.x,
         y: LB.y,
         z: LB.z,
@@ -926,7 +927,7 @@ function lobJoueurs() {
     L.push({
       id: k,
       nom: o.nm || EL[o.el].hero,
-      couleur: elc(o.ee || o.el),
+      couleur: PGCOL[L.length % PGCOL.length],
       x: o.x,
       y: o.y,
       z: o.z,
@@ -934,11 +935,6 @@ function lobJoueurs() {
       cap: -o.yaw - Math.PI / 2
     });
   }
-  const n = {};
-  for (const q of L) n[q.couleur] = (n[q.couleur] || 0) + 1;
-  L.forEach((q, i) => {
-    if (n[q.couleur] > 1 && !q.moi) q.couleur = PGCOL[i % PGCOL.length];
-  });
   return L;
 }
 // un point du monde sur l'écran (repère de l'ATH : w × h) : { sx, sy, dist, derriere } ; derrière la caméra, la projection est donnée en miroir (l'ATH la remet à l'endroit)

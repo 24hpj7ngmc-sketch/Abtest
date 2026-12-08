@@ -346,8 +346,8 @@ function pastEtiquettes() {
 // ---- les bulles « à récupérer » : du HTML posé sur la vue 3D, au-dessus de l'étiquette (un bouton par bâtiment qui a quelque chose)
 const PICO = {
   defi: '<path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="#e8a817" stroke="#a8740a" stroke-width="1.3" stroke-linejoin="round"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" fill="none" stroke="#e8a817" stroke-width="1.8"/><path d="M12 14v3.5M8.5 20.5h7M9.5 17.5h5v3h-5z" fill="#e8a817" stroke="#a8740a" stroke-width="1.3" stroke-linejoin="round"/>',
-  or: '<circle cx="12" cy="12" r="9" fill="#ffcf5a" stroke="#b8892a" stroke-width="2"/><circle cx="12" cy="12" r="5.4" fill="none" stroke="#b8892a" stroke-width="1.7"/>',
-  ecl: '<path d="M12 2l6 7-6 13-6-13z" fill="#5cc8ff" stroke="#1f7fb8" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 9h12M12 2v20" fill="none" stroke="#1f7fb8" stroke-width="1.1"/>',
+  or: '<circle cx="12" cy="12" r="9" fill="#dcc35a" stroke="#a68f35" stroke-width="2"/><circle cx="12" cy="12" r="5.4" fill="none" stroke="#a68f35" stroke-width="1.7"/>',
+  ecl: '<path d="M12 2l6 7-6 13-6-13z" fill="#b3a9e3" stroke="#6f63a8" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 9h12M12 2v20" fill="none" stroke="#6f63a8" stroke-width="1.1"/>',
   bourse:
     '<path d="M8.5 3h7l-2 4h-3z" fill="#8a5a2b" stroke="#6b4320" stroke-width="1.2" stroke-linejoin="round"/><path d="M10.5 7C4 10 3 20 12 21.5c9-1.5 8-11.5 1.5-14.5z" fill="#c98a3a" stroke="#7a4d1f" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="15" r="2.6" fill="#ffcf5a" stroke="#b8892a" stroke-width="1.2"/>',
   cadeau:

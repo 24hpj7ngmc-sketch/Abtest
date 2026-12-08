@@ -8,17 +8,21 @@ function lobBandeau() {
     L = save.evo || 1,
     crew = crewIci();
   ath.bandeau(GD ? 'Guide · étape ' + (GD.i + 1) + ' / ' + GD.L.length : '', [
-    { nom: '', valeur: EL[cur].hero + ' niv. ' + hLevel(cur), couleur: hc(cur) },
+    {
+      nom: '',
+      valeur: EL[cur].hero + ' niv. ' + hLevel(cur),
+      couleur: CHARTE.EL[elH(cur)] ? CHARTE.EL[elH(cur)].c : hc(cur)
+    },
     // (pastilles G) les valeurs AFFICHÉES : elles rattrapent le vrai total en comptant (lobby/gainsvol.js)
-    Object.assign(gvStat('or'), { nom: 'Or', couleur: '#ffcf5a' }),
-    Object.assign(gvStat('ecl'), { nom: 'Éclats' })
+    Object.assign(gvStat('or'), { nom: 'Or', couleur: CHARTE.RES.or.c }),
+    Object.assign(gvStat('ecl'), { nom: 'Éclats', couleur: CHARTE.RES.eclats.c })
   ]);
   // (crew céleste) le nom du crew remplace « Île de Fred » ; un invité voit le nom de l'île et ses membres, pas la caisse
   ath.encart(
     crew || CREW.on ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île',
     [
       { nom: 'Évolution', valeur: L + ' / 6' },
-      { nom: 'Caisse', valeur: crew ? crewSep(CREW.caisse) : null, couleur: '#ffcf5a' },
+      { nom: 'Caisse', valeur: crew ? crewSep(CREW.caisse) : null, couleur: CHARTE.RES.or.c },
       { nom: 'Membres', valeur: (crew || CREW.on) && crewN() ? crewN() : null }
     ].concat(matEncart())
   ); // (ressources) l'Alzium et le Marbrufle de l'île (lobby/materiaux.js)
