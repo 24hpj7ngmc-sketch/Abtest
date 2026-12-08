@@ -795,6 +795,46 @@ function pksSemer(lib) {
       if (x > 260 && Math.abs(z - 40) < 90 && rnd() < 0.7) continue; // la forêt de l'est, qu'on voit à travers celle de l'essai : plus claire (les triangles)
       isole(x, z);
     }
+    // (V21.9) les coins à découvrir (lobby/planG-coins.js) : le grand arbre, 2,8 fois le plus grand des feuillus ; la cascade, des rochers sur les deux rives
+    // de la rivière avant sa chute, des buissons et des fleurs
+    const A = PGK.ancre.arbre || pgCoin('arbre').slice(1); // (sur le haut du coin : pgCoinsPlan)
+    add('NormalTree_1', A[0], A[1], 2.8);
+    nArbres++;
+    for (let k = 0; k < 7; k++) {
+      const b = k * 0.9 + rnd() * 0.5,
+        d = 6 + rnd() * 3;
+      add(pick(PKS_SOUS), A[0] + Math.cos(b) * d, A[1] + Math.sin(b) * d, 1 + rnd() * 0.4);
+    }
+    const C = pgCoin('cascade');
+    let R = null,
+      kb = 0,
+      db = 1e9;
+    for (const Q of PAY.riv || [])
+      Q.pts.forEach((p, k) => {
+        const d = Math.hypot(p[0] - C[1], p[1] - C[2]);
+        if (d < db) {
+          db = d;
+          R = Q.pts;
+          kb = k;
+        }
+      });
+    if (R && db < 25)
+      for (let k = Math.max(1, kb - 12); k < Math.min(R.length - 1, kb + 8); k += 3) {
+        const dx = R[k + 1][0] - R[k - 1][0],
+          dz = R[k + 1][1] - R[k - 1][1],
+          l = Math.hypot(dx, dz) || 1,
+          nx = -dz / l,
+          nz = dx / l,
+          w = (R[k][2] || 2) + 1.2;
+        if (Math.hypot(R[k][0], R[k][1]) > RI - 4) break;
+        for (const sd of [-1, 1]) {
+          const e = w + rnd() * 2.5,
+            x = R[k][0] + nx * sd * e,
+            z = R[k][1] + nz * sd * e;
+          add('Rock_' + (3 + Math.floor(rnd() * 3)), x, z, 1.3 + rnd() * 1.1);
+          if (rnd() < 0.7) add(pick(PKS_SOUS), x + nx * sd * 2.5, z + nz * sd * 2.5, 0.9 + rnd() * 0.4);
+        }
+      }
   }
   return { pose, obs, arbres: nArbres, bosquets: nB, ile: nIle };
 }
@@ -845,6 +885,7 @@ function pksForet(lib, S) {
       D.scale.set(p[5], p[5], p[5]);
       D.updateMatrix();
       const ob = { k, x: p[1], z: p[3], M: new Float32Array(D.matrix.elements), sous: !/Tree|Rock/.test(k) };
+      if (p[5] > lib[k].s * 1.8) ob.geant = 1; // (V21.9) le grand arbre du plan G : tout son feuillage, même de loin
       U.objs.push(ob);
       tri += lib[k].tri;
       if (lib[k].lointain) {
@@ -928,7 +969,7 @@ function pksRemplir(dem) {
       if (o.sous && d > PKS_SOUS_R) continue;
       if (d > 8 && ((o.x - LB.x) * fx + (o.z - LB.z) * fz) / d < Math.cos(Math.min(3.1, dem + PKS_MARGE + 6 / d)))
         continue; // hors de l'écran (un arbre est large de ≈ 6 m)
-      const v = r.moyen && d > PKS_PRES ? 1 : 0,
+      const v = r.moyen && d > PKS_PRES && !o.geant ? 1 : 0,
         L = v ? r.moyen : r.pres,
         i = n[o.k][v];
       if (i >= r.cap) continue;

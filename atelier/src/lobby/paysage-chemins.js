@@ -316,23 +316,24 @@ function payCave() {
   P.caveAt = P.caveF = null;
   if (H < 8 || MASS.h < 6 || !payHas(name)) return;
   const Rm = MASS.cave[2];
-  let best = null;
-  for (const f of [0.82, 0.68, 0.54])
-    for (const d of PCAVE) {
-      const s = Rm * f,
-        x = CX + d[0] * s,
-        z = CZ + d[1] * s,
-        bx = x - d[0] * 4,
-        bz = z - d[1] * 4;
-      if (Math.hypot(x, z) > RI - 14) continue;
-      if (payNearRoad(x, z, 7)) continue;
-      if (citProche(x, z, 6)) continue;
-      if (save.vil.some(B => Math.hypot(B.x - bx, B.z - bz) < (rOf(B) > 1.5 ? rOf(B) * 1.25 + 6 : 3.5))) continue;
-      const sl = (hAt(x - d[0] * 5, z - d[1] * 5) - hAt(x + d[0] * 5, z + d[1] * 5)) / 10;
-      if (sl < 0.12) continue;
-      const sc = Math.abs(sl - 0.55);
-      if (!best || sc < best.sc) best = { sc, d, x, z, bx, bz };
-    }
+  let best = typeof pgGrotte === 'function' && planGOn() ? pgGrotte() : null; // (V21.9) le plan G : près de son coin à découvrir (lobby/planG-coins.js)
+  if (!best)
+    for (const f of [0.82, 0.68, 0.54])
+      for (const d of PCAVE) {
+        const s = Rm * f,
+          x = CX + d[0] * s,
+          z = CZ + d[1] * s,
+          bx = x - d[0] * 4,
+          bz = z - d[1] * 4;
+        if (Math.hypot(x, z) > RI - 14) continue;
+        if (payNearRoad(x, z, 7)) continue;
+        if (citProche(x, z, 6)) continue;
+        if (save.vil.some(B => Math.hypot(B.x - bx, B.z - bz) < (rOf(B) > 1.5 ? rOf(B) * 1.25 + 6 : 3.5))) continue;
+        const sl = (hAt(x - d[0] * 5, z - d[1] * 5) - hAt(x + d[0] * 5, z + d[1] * 5)) / 10;
+        if (sl < 0.12) continue;
+        const sc = Math.abs(sl - 0.55);
+        if (!best || sc < best.sc) best = { sc, d, x, z, bx, bz };
+      }
   if (best) {
     const { d, x, z, bx, bz } = best,
       g = mdlOf(name, {}, '', { cast: false });

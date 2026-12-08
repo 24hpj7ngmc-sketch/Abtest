@@ -15,6 +15,7 @@ function lobCercles(sansCombat) {
   if (!sansCombat) for (const o of CB.cols) L.push(o);
   for (const o of CB.tmp) L.push(o);
   if (PAY) for (const o of PAY.obs) L.push(o);
+  if (typeof PGK !== 'undefined') for (const o of PGK.obs) L.push(o); // (V21.9) les décors des coins à découvrir du plan G (lobby/planG-coins.js)
   if (PKS && PKS.on) for (const o of PKS.obs) L.push(o); // (socle des packs) les troncs et les rochers de la forêt (lobby/packs.js)
   if (typeof decoCercles === 'function') for (const o of decoCercles()) L.push(o); // (crew céleste, partie C) les décors des apparts, à leur étage
   for (const B of save.vil) {
@@ -185,6 +186,7 @@ function lobbyTick(dt, now) {
     hvSync();
   }
   yaTick(dt, now); // (Y aller) le chemin au sol, la distance, l'arrivée (lobby/yaller.js)
+  if (typeof pgCoinsTick === 'function') pgCoinsTick(now); // (V21.9) les coins à découvrir du plan G (lobby/planG-coins.js)
   pastTick(now); // (pastilles) l'état au plus 4 fois par seconde, les bulles à chaque image (lobby/pastilles.js)
   // (ressources) les chantiers, les Carrières, les bébés dragons (chacun dans son fichier ; gardés par typeof le temps que les chantiers se rejoignent)
   if (typeof chanTick === 'function') chanTick(dt, now);

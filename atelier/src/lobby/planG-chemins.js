@@ -40,15 +40,16 @@ const PLANG_ROUTES = [
   ['place', 'sanct', 2, PLANG_LACETS]
 ];
 const PGC = { cle: '', paths: null, liens: [] };
-// les coins à découvrir (étape 4 du plan G) : [nom, x, z] ; aucun chemin n'y mène, les sentiers passent à plus de 45 m
+// les coins à découvrir (étape 4 du plan G, lobby/planG-coins.js) : [nom, x, z, nom court (save.coinsG)] ; aucun chemin n'y mène, les sentiers passent à plus de 45 m.
+// (V21.9) la cascade : là où la rivière du sud-ouest tombe de l'île (aucune rivière ne passe à l'ouest, en (−370, 220) sur le plan)
 const PLANG_COINS = [
-  ['Belvédère du nord', 0, -420],
-  ['Les ruines', 405, -150],
-  ['Le grand arbre', -412, -120],
-  ['Le ponton', 300, 225],
-  ['La grotte', -215, 300],
-  ['La cascade', -370, 220],
-  ["Belvédère de l'est", 395, 30]
+  ['Belvédère du nord', 0, -420, 'nord'],
+  ['Les ruines', 405, -150, 'ruines'],
+  ['Le grand arbre', -412, -120, 'arbre'],
+  ['Le ponton', 300, 225, 'ponton'],
+  ['La grotte', -215, 300, 'grotte'],
+  ['La cascade', -122, 412, 'cascade'],
+  ["Belvédère de l'est", 395, 30, 'est']
 ]; // le dernier tracé (la recherche de chemin ne se refait que si un bâtiment bouge)
 // ---- le tracé (dans roadPlan, sur le sol brut de terraPlan) : ROADS.paths, ROADS.edges, ROADS.adj
 function pgRoutes(N, smp) {

@@ -24,6 +24,7 @@ function payBuild() {
   payRoads();
   payRivers();
   payCave();
+  if (typeof pgCoinsDecor === 'function') pgCoinsDecor(); // (V21.9) les décors des coins à découvrir du plan G (lobby/planG-coins.js)
   payScatter();
   payFlots();
   payMon();

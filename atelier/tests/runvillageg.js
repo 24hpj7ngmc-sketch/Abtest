@@ -2,6 +2,8 @@
 // les places libres nettes, l'outil DEV « Ranger au plan du village » et « Remettre comme avant », le passage du niveau 5 au 6 ; ailleurs, le plan d'avant.
 // (V21.7, étape 2) les chemins dessinés (lobby/planG-chemins.js) : les routes, la pente, le sol, les entrées des terrasses, les ponts, les coins à découvrir, la durée du tracé.
 // (V21.8, étape 3) les forêts et les clairières (PLANG_FORETS) : des arbres dans chaque forêt, les clairières des hameaux, les chemins et les coins nets, le compte des arbres.
+// (V21.9, étape 4) les coins à découvrir (lobby/planG-coins.js) : les décors, la grotte à sa place, le ponton où l'on marche, la découverte (une fois par coin,
+// gardée dans save.coinsG), le bandeau, la carte ; ailleurs, rien.
 //   ./mktest.sh puis node tests/runvillageg.js   (≈ 10 s)
 const { chromium } = require('playwright');
 const path = require('path');
@@ -444,6 +446,105 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     fo.essai >= 270 && fo.arbres <= 1400,
     fo
   ); // (283 avant l'étape 3)
+  // 10. (V21.9, étape 4) les coins à découvrir
+  const dc = await G(() => {
+    const g = __g(),
+      K = g.PGK,
+      A = K.ancre,
+      vide = (x, z) => g.PAY.obs.filter(o => Math.hypot(o[0] - x, o[1] - z) < 4).length;
+    return {
+      pieces: K.root ? K.root.children.length : 0,
+      ancres: Object.keys(A).sort().join(),
+      grotte: g.PAY.caveAt ? Math.round(Math.hypot(g.PAY.caveAt[0] + 215, g.PAY.caveAt[1] - 300)) : -1,
+      ponton: g.LWALK.filter(W => W.q && W.z1 > 9 && Math.hypot(W.q[0] - 300, W.q[1] - 225) < 40).map(
+        W => +W.ya.toFixed(2)
+      ),
+      arbre: g.PKS.obs.filter(q => q[2] > 1.4 && Math.hypot(q[0] - A.arbre[0], q[1] - A.arbre[1]) < 0.5).length,
+      cascade: g.PKS.obs.filter(q => Math.hypot(q[0] - A.cascade[0], q[1] - A.cascade[1]) < 30).length,
+      gene: vide(A.ruines[0], A.ruines[1]) + vide(A.nord[0], A.nord[1]) + vide(A.est[0], A.est[1]),
+      chemin: g.ROADS.paths.some(P => P.pts.some(p => K.vide.some(v => Math.hypot(p[0] - v[0], p[1] - v[1]) < v[2])))
+    };
+  });
+  ok(
+    'les décors des 7 coins : belvédères, ruines, ponton et barque ; la grotte près de son coin ; le grand arbre ; la cascade',
+    dc.pieces >= 17 &&
+      dc.ancres === 'arbre,cascade,est,grotte,nord,ponton,ruines' &&
+      dc.grotte < 34 &&
+      dc.arbre === 1 &&
+      dc.cascade >= 6,
+    dc
+  );
+  ok(
+    'le ponton : on y marche, juste au-dessus de l’eau',
+    dc.ponton.length === 1 && dc.ponton[0] > -0.6 && dc.ponton[0] < 1.6,
+    dc.ponton
+  );
+  ok('rien de la nature d’avant sur les décors, aucun chemin dessus', dc.gene === 0 && !dc.chemin, dc);
+  // la découverte, par la boucle du jeu : on arrive aux ruines
+  const va = (x, z) =>
+    G(
+      ([x, z]) => {
+        const g = __g();
+        g.LB.x = x;
+        g.LB.z = z;
+        g.LB.y = g.hAt(x, z);
+      },
+      [x, z]
+    );
+  await G(() => {
+    const g = __g();
+    delete g.save.coinsG;
+    g.lobMapOpen();
+  });
+  await va(400, -140);
+  await A.waitForFunction(() => (__g().save.coinsG || []).includes('ruines'), null, { timeout: 4000 }).catch(() => {});
+  await A.waitForTimeout(700);
+  if (SHOT) await A.screenshot({ path: 'shots/villageg-coin-ruines.png' });
+  const d1 = await G(() => {
+    const g = __g(),
+      b = document.getElementById('pgBand'),
+      sv = JSON.parse(localStorage.getItem('ile5-slot/e1/ile5-save') || localStorage.getItem('ile5-save') || '{}');
+    return { vus: g.pgVus(), band: b ? b.textContent : '', op: b ? +getComputedStyle(b).opacity : 0, sauve: sv.coinsG };
+  });
+  ok(
+    'en arrivant aux ruines : « Les ruines · Découvert ! » en haut de l’écran, gardé dans la sauvegarde (save.coinsG)',
+    d1.vus.join() === 'ruines' &&
+      d1.band === 'Les ruinesDécouvert !' &&
+      d1.op > 0.5 &&
+      (d1.sauve || []).join() === 'ruines',
+    d1
+  );
+  // une seule fois par coin : on s'en va, on revient, plus d'annonce ; un autre coin, une autre annonce
+  await G(() => (document.getElementById('pgBand').firstChild.textContent = ''));
+  await va(0, 100);
+  await A.waitForTimeout(700);
+  await va(405, -150);
+  await A.waitForTimeout(1200);
+  const d2 = await G(() => document.getElementById('pgBand').firstChild.textContent);
+  await va(-215, 300);
+  await A.waitForFunction(() => (__g().save.coinsG || []).length === 2, null, { timeout: 4000 }).catch(() => {});
+  const d3 = await G(() => ({ vus: __g().pgVus(), band: document.getElementById('pgBand').firstChild.textContent }));
+  ok(
+    'une seule annonce par coin ; un autre coin (la grotte), une autre',
+    d2 === '' && d3.vus.join() === 'ruines,grotte' && d3.band === 'La grotte',
+    [d2, d3]
+  );
+  await G(() => __g().lobBig());
+  if (SHOT) await A.screenshot({ path: 'shots/villageg-coins-carte.png' });
+  const d4 = await G(() => {
+    const g = __g(),
+      o = { vus: g.pgVus().length, sous: (document.querySelector('#mapOpt .cm-sous') || {}).textContent };
+    document.getElementById('mapV').hidden = true;
+    g.setILG(false);
+    o.ail = g.pgCoinsPlan().pieces.length + (g.planGOn() ? 1 : 0);
+    g.setILG(true);
+    return o;
+  });
+  ok(
+    'la grande carte : les étoiles et « 2 / 7 coins découverts » ; ailleurs, aucun coin',
+    d4.vus === 2 && d4.ail === 0,
+    d4
+  );
   ok('aucune erreur dans la page', !E.errs.length, E.errs);
   console.log(rate ? rate + ' raté(s) sur ' + nb : 'tout est bon (' + nb + ')');
   console.log('durée', Math.round((Date.now() - t0) / 1000) + ' s');

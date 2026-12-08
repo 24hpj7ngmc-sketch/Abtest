@@ -25,6 +25,8 @@ function lobView() {
   for (const B of save.vil) if (CAT[B.t].act) f(B.x, B.z);
   r = Math.max(r, Math.hypot(CIT.x, CIT.z) + CIT.P.Rout + 6); // (citadelle) tout le cercle des remparts
   f(LB.x, LB.z);
+  if (typeof pgCoinsCarte === 'function' && planGOn())
+    for (const c of PLANG_COINS) if (pgVus().includes(c[3])) f(c[1], c[2]); // (V21.9) les coins découverts
   return Math.min(r, RI + 8);
 }
 function lobMini(g, px, big) {
@@ -274,7 +276,14 @@ function lobMapDraw() {
     moi = lobJoueurs();
   CARTEMENU.dessiner($('mapOpt'), {
     titre: 'Île céleste',
-    sous: 'Évolution ' + (save.evo || 1) + ' / 6 · ' + act + ' bâtiment' + (act > 1 ? 's' : ''),
+    sous:
+      'Évolution ' +
+      (save.evo || 1) +
+      ' / 6 · ' +
+      act +
+      ' bâtiment' +
+      (act > 1 ? 's' : '') +
+      (typeof pgCoinsTexte === 'function' ? pgCoinsTexte() : ''), // (V21.9) « · 3 / 7 coins découverts » (lobby/planG-coins.js)
     actif: lobOng,
     onglets: [
       {

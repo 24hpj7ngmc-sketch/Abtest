@@ -273,6 +273,7 @@ function tgDessiner(smp) {
 function tgMarche() {
   for (const T of TGS.L) LWALK.push({ x: T.x, z: T.z, R: T.R - 0.35, y: T.h + 0.06 });
   if (typeof pgMarche === 'function') pgMarche(); // (V21.7) les ponts de bois (lobby/planG-chemins.js)
+  if (typeof pgCoinsMarche === 'function') pgCoinsMarche(); // (V21.9) le ponton (lobby/planG-coins.js)
 }
 // le muret bloque : on ne le franchit pas (dans un sens ou dans l'autre) plus bas que son dessus, sauf par un trou
 function tgBloque(x0, z0, x1, z1, y) {
@@ -290,6 +291,7 @@ function planGVide(x, z, d) {
   if (Math.hypot(x - PLANG_PLACE[0], z - PLANG_PLACE[1]) < PLANG_PLACE[2] + d + 1) return true;
   for (const p of PLANG_LIBRES) if (Math.hypot(x - p[0], z - p[1]) < p[2] + d + 1) return true;
   for (const T of TGS.L) if (Math.hypot(x - T.x, z - T.z) < T.R + d + 1.5) return true;
+  if (typeof PGK !== 'undefined') for (const v of PGK.vide) if (Math.hypot(x - v[0], z - v[1]) < v[2] + d) return true; // (V21.9) les décors des coins
   return false;
 }
 // sur la carte : les places libres (un rond pointillé et un +)
@@ -315,6 +317,7 @@ function planGCarte(g, X, Z, k, big) {
     g.stroke();
   }
   g.restore();
+  if (typeof pgCoinsCarte === 'function') pgCoinsCarte(g, X, Z, big); // (V21.9) les coins découverts et leur compte (lobby/planG-coins.js)
 }
 
 // ---- (V21.8, étape 3) les forêts et les clairières du plan G : trois forêts (nord, est, ouest ; la forêt de l'essai des packs, PKS.zone, reste),

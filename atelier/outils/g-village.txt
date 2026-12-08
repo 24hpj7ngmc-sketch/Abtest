@@ -22,3 +22,13 @@ PLANG_COINS
 PLANG_FORETS
 pgForetDans
 pgForetCentres
+PGK
+pgCoinsPlan
+pgCoinsDecor
+pgCoinsTick
+pgBandeau
+pgGrotte
+pgCoin
+pgVus
+lobMapOpen
+lobBig
