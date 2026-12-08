@@ -215,7 +215,16 @@ function eauDessin() {
         w = W[q];
       P[q * 3] = VPX[q];
       P[q * 3 + 2] = VPZ[q];
-      P[q * 3 + 1] = w > 0 ? HTT[q] + Math.max(0.12, w) : HTT[q] - 0.25;
+      let y = HTT[q] - 0.25;
+      if (w > 0) y = HTT[q] + Math.max(0.12, w);
+      else if (i > 0 && j > 0 && i < VN && j < VN) {
+        // un sommet sec au bord de l'eau : pas plus haut que l'eau voisine (sinon des pointes sortent des parois raides)
+        let s = -1e9;
+        for (const o of [-1, 1, -VW, VW, -VW - 1, -VW + 1, VW - 1, VW + 1])
+          if (W[q + o] > 0) s = Math.max(s, HTT[q + o] + Math.max(0.12, W[q + o]));
+        if (s > -1e9) y = Math.min(y, s);
+      }
+      P[q * 3 + 1] = y;
     }
   // les normales : la pente de la nappe (un ruisseau qui descend brille autrement qu'un lac)
   for (let j = j0; j <= j1; j++)
