@@ -14,6 +14,7 @@ function ldevDraw() {
     essaiDevHtml() + // (îles d'essai) la ligne « Îles d'essai » et le champ du mot secret (lobby/essais.js)
     packsDevHtml(B) +
     palDevHtml(B) + // (V19.20) l'aperçu des paliers 1 à 6 (lobby/paliers.js) // (socle des packs) « Essai des packs : oui / non », sur une île d'essai (lobby/packs.js)
+    B('charte', 'La charte du pivert') + // (V21.7) la planche des couleurs (commun/charte.js)
     B('fly', 'Vol libre : ' + (dev.fly ? 'oui' : 'non'), dev.fly) +
     B('fast', 'Vitesse ×3 : ' + (ldev.fast ? 'oui' : 'non'), ldev.fast) +
     B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
@@ -54,6 +55,7 @@ function ldevDraw() {
           const a = b.dataset.a;
           if (VISIT.on && LDEV_ILE.includes(a)) return; // (V18.6) pas sur l'île d'un autre
           if (a === 'raz') return razOuvrir(); // (îles d'essai) la double confirmation, lobby/raz.js
+          if (a === 'charte') return charteVoir(); // (V21.7) la planche de la charte du pivert
           if (a === 'x') {
             $('lDevP').hidden = true;
             return;
@@ -209,4 +211,21 @@ function ldevDraw() {
         })
     );
   essaiDevLier();
+}
+
+// (V21.7) la page DEV « La charte du pivert » : la planche de commun/charte.js, en plein écran, « ✕ » pour fermer
+function charteVoir() {
+  $('lDevP').hidden = true;
+  let d = $('pvPlanche');
+  if (!d) {
+    d = document.createElement('div');
+    d.id = 'pvPlanche';
+    d.style.cssText = 'position:fixed;inset:0;z-index:90;overflow:auto;-webkit-overflow-scrolling:touch';
+    document.body.appendChild(d);
+  }
+  d.innerHTML =
+    CHARTE.planche() +
+    '<button class="pv-btn neutre" data-a="pvx" style="position:fixed;top:14px;right:16px;min-height:40px;padding:4px 16px">Fermer ✕</button>';
+  d.hidden = false;
+  d.querySelector('[data-a=pvx]').onclick = () => (d.hidden = true);
 }

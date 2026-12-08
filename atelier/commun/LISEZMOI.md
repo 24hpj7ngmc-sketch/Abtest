@@ -108,3 +108,12 @@ Côté jeu, les petits gestes identiques dans L'Île et Dernier Toit ; les messa
 
 # Le chargeur de modèles .glb (`glb.js`, variable `GLB`) — socle des packs, master prod 7
 `GLB.charger(url)` → `{ G, bb, tri }` : lit un `.glb` (JSON + BIN), cuit les transformations des nœuds dans les sommets, matières Lambert (couleur de base en sRGB, texture `flipY = false`, répétée, mipmaps ; `alphaMode: MASK` → `alphaTest`), normales en octets acceptées (KHR_mesh_quantization). Cache par adresse (fichiers et textures). Marche avec three.js r128 et three-lite. Lu par l'île (`src/ORDRE`) ; **pas encore recopié dans les jeux** (`outils/communs.sh` ne le connaît pas : l'y ajouter le jour où un mini-jeu s'en sert). Les fichiers : `packs/` à la racine (`packs/LICENCES.md`), fabriqués par `outils/packs.py` et `outils/fbx2glb.py`.
+
+# La charte du pivert (`charte.js`, variable `CHARTE`)
+
+Décision de Grand Dieu tout-puissant (V21.7, commande « la roue du Marteau et la charte du pivert ») : **une seule source pour les couleurs** des menus de l'île, reprise plus tard par les jeux. Fonds toujours bruns (plus de bleu nuit sur l'île), textes crème ; le **rouge** est réservé à ce qui refuse ou détruit et au danger, le **vert** valide, le **neutre** est un contour crème, le jaune n'est plus une couleur de bouton ; chaque ressource a sa couleur partout ; désactivé = brun clair, crème à 40 %, cadenas et raison écrite ; ce qui est choisi brille de sa couleur.
+
+- L'original est `atelier/commun/charte.js`, lu par le lobby (`src/ORDRE`). Les jeux ne l'ont pas encore (ils suivront : alors une copie par `outils/communs.sh`).
+- Pur au chargement. `CHARTE.C` (les couleurs nommées), `CHARTE.OUTILS` (main, bat, dec, depl, pelle, vue), `CHARTE.RES` (or, eclats, alzium, marbrufle), `CHARTE.PASTILLES`, `CHARTE.CREW` (6), `CHARTE.RARETE`, `CHARTE.EL` (clés des jeux, `bois` = Nature ; `avant` = la couleur vive d'avant), `CHARTE.num('#rrggbb')` (pour three.js), `CHARTE.rgba(h, a)`.
+- `CHARTE.css()` pose une fois les variables `--pv-<nom>`, `--pv-o-<outil>`, `--pv-r-<ressource>`, `--pv-e-<élément>`, `--pv-crew0…5` et les classes `.pv-panneau`, `.pv-surface`, `.pv-titre`, `.pv-doux`, `.pv-cap`, `.pv-btn` (+ `ok`, `non`, `neutre`, `bloque` ; `<small>` pour la ligne du dessous), `.pv-pastille` (+ `recup`, `up`, `nouveau`), `.pv-info`, `.pv-res` (+ `or`, `eclats`, `alzium`, `marbrufle`), `.pv-choisi` (couleur : `--pv-lum`).
+- `CHARTE.planche()` : le HTML de la planche (page DEV « La charte du pivert »). Les couleurs ne passent jamais par le réseau.
