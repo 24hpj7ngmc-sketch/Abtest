@@ -236,9 +236,9 @@ function ileFin(m) {
             val: EL[cp.el].n + ' · niveau ' + (cp.l + 1)
           }
         : {
-            t: 'Tous les niveaux de ' + EL[cp.el].n + ' sont finis',
+            t: 'Tous les niveaux ' + ptDe(EL[cp.el].n) + ' sont finis',
             lab: 'Fini',
-            val: 'tous les niveaux de ' + EL[cp.el].n
+            val: 'tous les niveaux ' + ptDe(EL[cp.el].n)
           }
       : null,
     butin: Object.keys(got).map(g => [LOOTN[g], got[g]]),

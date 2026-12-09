@@ -50,7 +50,7 @@ function jeuLire(f) {
       code: jxT(f.code, '', 80),
       regles: (Array.isArray(f.regles) ? f.regles : [])
         .filter(t => typeof t === 'string')
-        .slice(0, 3)
+        .slice(0, 4) // (ménage du 09/12) 4 : la règle des effets (V17.9) était coupée
         .map(t => t.slice(0, 220)),
       boutons: (Array.isArray(f.boutons) ? f.boutons : [])
         .filter(t => typeof t === 'string')

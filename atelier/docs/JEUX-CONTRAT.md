@@ -37,7 +37,7 @@ Champs (tous lus avec prudence par `src/lobby/jeux.js` ; un champ absent prend l
 | `gains` | `{ k: 'niveau' }` ou `{}` | le barème : la paie générique = `payOut(héros, unités, boss, victoire, k, part)` avec `GAINS` ; `k` = multiplicateur du niveau choisi (PAYK) s'il y a des niveaux |
 | `rejouer` | `false` | « Rejouer » sur l'écran de fin ou non |
 | `boutons` | `["Retour sur l'île"]` | les boutons de l'écran de fin (doc + `opts.fiche`) |
-| `regles` | 3 chaînes (avec `<b>`) | la page « ? » |
+| `regles` | 3 ou 4 chaînes (avec `<b>`) ; 4 au plus depuis le ménage du 09/12 (la règle des effets) | la page « ? » |
 | `astuce` | `'…'` | l'écran de chargement (si le jeu n'a pas d'astuce propre) |
 | `defis` | `[{ cle, n, g, texte, compte, si }]` | 0 à 2 défis propres au jeu (§4) |
 | `armes` | absent ou `'toutes'` | les armes du jeu : `WT[w].games` (aujourd'hui `['ile','toit']`) ; `'toutes'` = toutes les armes |

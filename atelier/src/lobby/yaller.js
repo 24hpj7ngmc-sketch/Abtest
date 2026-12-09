@@ -735,12 +735,16 @@ function yaCarteTouche(ev) {
       best = { x: B.x, z: B.z, B, cible: { B } };
     }
   }
-  for (const G of LGAMES) {
-    const d = Math.hypot(G.x - wx, G.z - wz);
-    if (d < bd) {
-      bd = d;
-      best = { x: G.x, z: G.z, G, cible: citCible(G) };
-    }
+  // (ménage du 09/12) les portails de la Citadelle sont à quelques mètres l'un de l'autre : sur la carte, ils se touchent. Toucher encore au même endroit passe au portail suivant.
+  const GP = LGAMES.map(G => [G, Math.hypot(G.x - wx, G.z - wz)])
+    .filter(q => q[1] < bd)
+    .sort((p, q) => p[1] - q[1]);
+  let autres = 0;
+  if (GP.length) {
+    const i = YA.sel && YA.sel.G ? GP.findIndex(q => q[0] === YA.sel.G) : -1,
+      G = GP[i < 0 ? 0 : (i + 1) % GP.length][0];
+    best = { x: G.x, z: G.z, G, cible: citCible(G) };
+    autres = GP.length - 1;
   }
   if (!best) {
     yaCarteRaz();
@@ -759,7 +763,7 @@ function yaCarteTouche(ev) {
     sous = (CAT[best.B.t].up ? 'niv. ' + lvOf(best.B) + ' · ' : '') + dist + ' m';
   } else {
     nom = best.G.t;
-    sous = dist + ' m';
+    sous = dist + ' m' + (autres ? ' · touche encore : autre portail' : '');
   }
   best.nom = nom;
   YA.sel = best;
@@ -771,7 +775,10 @@ function yaCarteTouche(ev) {
     px = r.left - bx.left + ((best.x * k + 104) / 208) * r.width,
     py = r.top - bx.top + ((best.z * k + 104) / 208) * r.height;
   E.style.left = Math.max(70, Math.min(bx.width - 70, px)) + 'px';
-  E.style.top = Math.max(86, py) + 'px';
+  // (ménage du 09/12) trop près du haut, la bulle passe sous le point touché (elle sortait de l'écran)
+  const bas = py - E.offsetHeight - 12 < 4;
+  E.classList.toggle('dessous', bas);
+  E.style.top = (bas ? py : Math.max(86, py)) + 'px';
   SND.play('tick');
 }
 $('mapC').addEventListener('pointerdown', ev => {

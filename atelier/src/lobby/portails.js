@@ -77,7 +77,8 @@ function placeMettre() {
     G.y = q.y;
     G.ry = q.ry + PLACE.r;
     G.etage = q.etage;
-    G.reveil = { x: v[0], z: v[1], y: q.reveil.y };
+    // (ménage du 09/12) au rez-de-chaussée, la tour (10 m de rayon) est à 2,5 m devant le réveil : on se réveille tourné le long de la cour, vers la porte
+    G.reveil = { x: v[0], z: v[1], y: q.reveil.y, yaw: G.ry + Math.PI + (q.etage ? 0 : q.a > Math.PI ? -Math.PI / 2 : Math.PI / 2) };
   });
 }
 placeMettre();

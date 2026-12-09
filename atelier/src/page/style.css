@@ -2437,6 +2437,9 @@ html:not(.lobby) .ath {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
   text-align: center;
 }
+#yaBulle.dessous {
+  transform: translate(-50%, 12px);
+}
 #yaBulle[hidden] {
   display: none;
 }

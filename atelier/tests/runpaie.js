@@ -272,9 +272,9 @@ const path = require('path');
   );
   L = r.lignes[0] || [];
   ok(
-    'Île : niveau déjà fini, dernier niveau : « Tous les niveaux de Eau sont finis », pas de 1er passage',
+    "Île : niveau déjà fini, dernier niveau : « Tous les niveaux d'Eau sont finis », pas de 1er passage",
     !L.some(l => l.cle === 'premier') &&
-      L.some(l => l.cle === 'debloque' && /^Tous les niveaux de .* sont finis$/.test(l.t)),
+      L.some(l => l.cle === 'debloque' && l.t === "Tous les niveaux d'Eau sont finis"),
     L.map(l => l.t)
   );
 

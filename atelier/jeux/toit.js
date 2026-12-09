@@ -34,7 +34,7 @@
   boutons: ['Repartir plus fort · jour N', "Retour sur l'île", "Arbre de l'immeuble"],
   regles: [
     "Tiens <b>dix jours</b> sur ton immeuble : l'hélicoptère vient te chercher.",
-    'Les zombies montent de la rue : <b>ne les laisse pas filer</b> vers la ville.',
+    "Les zombies sortent de l'immeuble : <b>ne les laisse pas filer</b> vers la ville.",
     'Si tu tombes, <b>tu te relèves</b> : seule la ville peut tomber.',
     // (V17.9, effets) les effets de la partie (commun/effets.js)
     'Ramasse les <b>effets</b> : choisis-en 1 sur 3, ils durent toute la partie.'

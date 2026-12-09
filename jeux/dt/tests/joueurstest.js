@@ -1,6 +1,6 @@
 // V4.3 : les autres joueurs sur le toit (affichage/joueurs.js), sans réseau : joueursDistants est remplacée par une liste factice.
 // Vérifie : trois joueurs créés (corps, arme, étiquette, éclair, traînée) et posés à leur place ; le nom porté par l'étiquette (coupé
-// à 12 caractères, couleur de l'élément, au-dessus de la tête) ; ils suivent leurs positions ; la marche (jambes) puis l'arrêt ;
+// à 24 caractères, couleur de l'élément, au-dessus de la tête) ; ils suivent leurs positions ; la marche (jambes) puis l'arrêt ;
 // celui qui tire : éclair de bouche et traînée dans la direction de son regard ; celui qui est à terre : couché ; changement de héros
 // et d'arme ; un joueur retiré de la liste est retiré de la scène (étiquette libérée) ; une liste vide, absente ou abîmée ne casse
 // rien ; la scène revient au même nombre d'objets ; aucune erreur de page.
@@ -117,7 +117,7 @@ const fs = require('fs');
   const A = s.find(r => r.id === 'a');
   T('Léa à sa place, debout, tournée selon yaw', A.x === 1.7 && A.z === -10.2 && Math.abs(A.y - 19.4) < 1e-6 && A.ry === 0.5 && A.rx === 0);
   T('étiquette au-dessus de la tête', A.labY > A.y + 2 && A.labY < A.y + 2.6, (A.labY - A.y).toFixed(2));
-  T("le nom de l'étiquette", s.map(r => r.nom).join(',') === 'Léa,Maximilien-A,Zoé', s.map(r => r.nom).join(','));
+  T("le nom de l'étiquette", s.map(r => r.nom).join(',') === 'Léa,Maximilien-Alexandre,Zoé', s.map(r => r.nom).join(','));
   // l'étiquette est bien dessinée : du texte de la couleur de l'élément (feu : clair orangé) au milieu du canevas
   const pix = await p.evaluate(() => {
     const r = G.joueurs[0],
@@ -280,7 +280,7 @@ const fs = require('fs');
   });
   T(
     'liste abîmée : entrées invalides ignorées, valeurs par défaut, doublon ignoré',
-    ab.n === 3 && ab.z === '<b>x</b>,feu,fusil,0,0' && ab.b === 'Maximilien-A',
+    ab.n === 3 && ab.z === '<b>x</b>,feu,fusil,0,0' && ab.b === 'Maximilien-Alexandre',
     JSON.stringify(ab)
   );
 

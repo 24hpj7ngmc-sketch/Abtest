@@ -494,10 +494,10 @@ const fs = require('fs');
   }));
   const c = fx.jd.find(j => j.id === 'c') || {};
   T(
-    'faux joueur : compté, nom nettoyé (12 caractères), place bornée',
+    'faux joueur : compté, nom nettoyé (24 caractères depuis la V19.2), place bornée',
     fx.nb === '3 sur le toit' &&
-      /^[\p{L}\p{N} -]{1,12}$/u.test(c.nom) &&
-      c.nom === 'img srcx one' &&
+      /^[\p{L}\p{N} -]{1,24}$/u.test(c.nom) &&
+      c.nom === 'img srcx onerroralert1Zo' &&
       c.heros === '' &&
       c.arme === 'fusil' &&
       c.x === 0 &&
@@ -505,7 +505,7 @@ const fs = require('fs');
       fx.hote,
     JSON.stringify(c)
   );
-  T("faux joueur : rien d'injecté dans la page, message d'arrivée", !fx.img && /img srcx one arrive sur le toit/.test(fx.toast), fx.toast);
+  T("faux joueur : rien d'injecté dans la page, message d'arrivée", !fx.img && /img srcx onerroralert1Zo arrive sur le toit/.test(fx.toast), fx.toast);
   await p.evaluate(() => (faux = null));
   await attend(
     async () =>
@@ -520,7 +520,7 @@ const fs = require('fs');
   }));
   T(
     'faux joueur parti : « 2 sur le toit », message de départ',
-    fx2.nb === '2 sur le toit' && /img srcx one est parti/.test(fx2.toast),
+    fx2.nb === '2 sur le toit' && /img srcx onerroralert1Zo est parti/.test(fx2.toast),
     JSON.stringify(fx2)
   );
 

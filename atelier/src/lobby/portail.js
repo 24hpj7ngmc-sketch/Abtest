@@ -19,8 +19,11 @@ const ptEl = j => $(PTJ[j].el),
   ptOuvert = () => (JEUX.find(J => !$(J.menu.el).hidden) || { id: '' }).id,
   ptVer = j => (jeuJ(j) || {}).version || '';
 // « de » devant un nom : « d'Ondine », « de Roc », « du pistolet »
-const ptDe = n => (/^[AEIOUYÉÈÊ]/i.test(n) ? "d'" + n : 'de ' + n),
-  ptNoms = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1]),
+// (ménage du 09/12) une fonction (et non plus une constante) : le village et les gains s'en servent dès le chargement, avant ce fichier
+function ptDe(n) {
+  return /^[AEIOUYÉÈÊ]/i.test(n) ? "d'" + n : 'de ' + n;
+}
+const ptNoms = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1]),
   ptHpUrl = (e, ee) =>
     typeof HPHOTO === 'object'
       ? HPHOTO[
@@ -115,7 +118,7 @@ function ptPrep() {
       nom: 'Affûtage',
       ok: !!p.aff,
       val: p.aff ? '+' + p.aff + ' %' : '',
-      src: p.aff ? 'dégâts · arsenal' : 'aucun · la arsenal en prépare'
+      src: p.aff ? 'dégâts · arsenal' : "aucun · l'arsenal en prépare"
     },
     {
       id: 'prov',
@@ -233,7 +236,7 @@ function ptDesc(jeu) {
     ],
     pages: {
       heros: { titre: 'Ton héros', corps: d => ptHeros(d) },
-      armes: { titre: 'Tes ' + A.length + ' arme' + (A.length > 1 ? 's' : ''), corps: d => ptArmes(d, jeu) },
+      armes: { titre: A.length > 1 ? 'Tes ' + A.length + ' armes' : 'Ton arme', corps: d => ptArmes(d, jeu) },
       partie: {
         titre: jeuC(jeu).pageTitre || 'Partie',
         corps: d => (jeuC(jeu).pagePartie || (d2 => ptPartieGen(d2, jeu)))(d)

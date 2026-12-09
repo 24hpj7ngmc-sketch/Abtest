@@ -181,10 +181,14 @@ function lobMini(g, px, big) {
     g.fillStyle = '#ecf7f8';
     // un nom ne recouvre jamais un autre : on essaie au-dessus, en dessous, puis plus loin
     const used = [],
-      lab = (n, x, y) => {
+      lab = (n, x0, y) => {
         const w = g.measureText(n).width / 2 + 2;
         for (const dy of [-7, 11, -15, 19, -23]) {
-          const yy = y + dy;
+          const yy = y + dy,
+            // (ménage du 09/12) un nom près du bord reste entier dans le rond de la carte (« SANCTUA », « R DES BÂTISSEURS ») : on le rentre vers le milieu
+            e = Math.max(Math.abs(yy - 5 - S / 2), Math.abs(yy + 1 - S / 2)),
+            hc = Math.sqrt(Math.max(0, (S / 2) * (S / 2) - e * e)) - 1,
+            x = hc > w ? Math.max(S / 2 - hc + w, Math.min(S / 2 + hc - w, x0)) : x0;
           if (!used.some(u => Math.abs(u[0] - x) < u[2] + w && Math.abs(u[1] - yy) < 7.5)) {
             used.push([x, yy, w]);
             g.strokeText(n, x, yy);

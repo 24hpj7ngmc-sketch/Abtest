@@ -353,7 +353,7 @@ function armExpo(o) {
 const musLo = () => save.loot || {},
   musK = k => (k.startsWith('etoile_') ? k.slice(7) : ''),
   musCol = k => (musK(k) ? hc(musK(k)) : EL[k] ? elc(k) : k === 'sceau' ? '#ff9d5c' : '#ffcf5a'),
-  musNom = k => (musK(k) ? 'Étoile de ' + EL[musK(k)].hero : (LOOT.find(q => q[0] === k) || ['', ''])[1]);
+  musNom = k => (musK(k) ? 'Étoile ' + ptDe(EL[musK(k)].hero) : (LOOT.find(q => q[0] === k) || ['', ''])[1]);
 // le nom de la pièce et ce qu'on en sait : « × 2 », sa provenance, ou comment la trouver
 function musLab(k) {
   const n = musLo()[k] || 0,
@@ -393,7 +393,7 @@ function musPlaques(o) {
     const t = e
         ? n
           ? 'Première victoire · ' + EL[elH(e)].n
-          : 'Première victoire de ' + EL[e].hero
+          : 'Première victoire ' + ptDe(EL[e].hero)
         : n
           ? '× ' + n
           : L
@@ -755,7 +755,7 @@ function chezTick(u, t, dt) {
 // chacune avec sa plaque (nom, prix, ce qu'on en a). Ce qui est exposé est un seul modèle (mar.articles), refait quand l'élément d'un héros ou la bourse change ;
 // les plaques (sur une seule toile, comme au Musée) suivent aussi les prix et les éclats de chacun
 const marE = k => (k.startsWith('sh_') ? k.slice(3) : ''),
-  marNom = k => (marE(k) ? 'Éclats de ' + EL[marE(k)].hero : 'Bourse de départ');
+  marNom = k => (marE(k) ? 'Éclats ' + ptDe(EL[marE(k)].hero) : 'Bourse de départ');
 // l'étiquette d'une marchandise : son nom, son prix, ce qu'on en a
 function marLab(k) {
   const e = marE(k);

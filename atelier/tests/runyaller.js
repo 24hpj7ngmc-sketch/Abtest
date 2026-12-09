@@ -20,11 +20,13 @@ const path = require('path');
   });
   const ouvre = async c => {
     const p = await (c || ctx).newPage();
-    p.on('pageerror', e => errs.push('ERREUR ' + e.message.slice(0, 220)));
+    p.on('pageerror', e => (console.log('ERREUR ' + e.message.slice(0, 220)), errs.push('ERREUR ' + e.message.slice(0, 220))));
     p.on('console', m => {
       if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) errs.push('console ' + m.text().slice(0, 200));
     });
     await p.goto('file://' + path.resolve('construit/test.html'));
+    // (ménage du 09/12) machine chargée : on attend que la page soit prête (900 ms ne suffisaient pas toujours)
+    await p.waitForFunction(() => typeof __g === 'function', null, { timeout: 30000 });
     await p.waitForTimeout(900);
     return p;
   };

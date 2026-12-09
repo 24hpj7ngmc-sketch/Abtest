@@ -51,7 +51,7 @@ const MULTI = (() => {
     oeVu: undefined
   };
 })();
-// un nom affichable : lettres, chiffres, espace, tiret ; 12 caractères au plus (« Joueur » si rien ne reste)
+// un nom affichable : lettres, chiffres, espace, tiret ; 24 caractères au plus (V19.2) (« Joueur » si rien ne reste)
 function nomPropre(s, defaut) {
   const t = typeof s === 'string' ? s : typeof s === 'number' && Number.isFinite(s) ? String(s) : '';
   const n = t
@@ -691,7 +691,7 @@ function multiPublie() {
   versLobby({ dt: 'etat', d });
 }
 // les autres joueurs à dessiner (affichage/joueurs.js) : un tableau neuf à chaque appel, un objet neuf par joueur
-// [{ id, nom, heros, arme, el (V5.0 : élément de son arme ou ''), elHeros (V5.2 : l'élément choisi de son héros ou ''), x, y, z, yaw, pitch, tire, aTerre, hp (V6.2 : sa vie, 0 à 100) }] ; places lissées ; nom nettoyé (12 caractères) ; heros : clé de HEROS ou '' ;
+// [{ id, nom, heros, arme, el (V5.0 : élément de son arme ou ''), elHeros (V5.2 : l'élément choisi de son héros ou ''), x, y, z, yaw, pitch, tire, aTerre, hp (V6.2 : sa vie, 0 à 100) }] ; places lissées ; nom nettoyé (24 caractères) ; heros : clé de HEROS ou '' ;
 // arme : clé de WEAP ou 'masse' | 'marteau' | 'leurre' | 'frappe' ; [] sans multi
 // V6.5 : le faux coéquipier du menu DEV (FAUX.on) : un joueur de plus pour l'ÉCRAN seulement (avatar, pseudo, cartes, alliés), ses pings passent par
 // pingPropre / multiPingRecu comme s'ils venaient du réseau ; il n'est pas dans MULTI.pairs : jamais publié, jamais dans les règles (S.nJoueurs, dégâts, caisse, hôte)

@@ -187,8 +187,8 @@ const path = require('path');
     };
   });
   ok(
-    'page « ? » : trois règles numérotées, la boucle des faiblesses (six éléments, lue dans BEATS), le tutoriel guidé',
-    r.pg === 'aide' && r.regles === 3 && /Eau.*Feu.*Nature.*Vent.*Terre.*Élec/.test(r.cycle) && r.tuto,
+    'page « ? » : quatre règles numérotées (dont les effets), la boucle des faiblesses (six éléments, lue dans BEATS), le tutoriel guidé',
+    r.pg === 'aide' && r.regles === 4 && /Eau.*Feu.*Nature.*Vent.*Terre.*Élec/.test(r.cycle) && r.tuto,
     r
   );
   await tap('#start .pm-retour');

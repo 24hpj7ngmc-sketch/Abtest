@@ -245,6 +245,10 @@ button:focus-visible {
   color: var(--gold);
 }
 
+/* (ménage du 09/12) la fiche des règles (vue du ciel, « Règles ») au-dessus de l'écran de jeu (ATH, z-index 2), comme #mapV depuis la V3.12 : la mini-carte et la barre du haut cachaient son titre et ses onglets */
+#guideV {
+  z-index: 3;
+}
 .veil {
   position: fixed;
   inset: 0;

@@ -556,7 +556,7 @@ function bpCorpsElem(d, H) {
   d.innerHTML =
     `<div class="pm-puces">${liste.map(k => `<button class="pm-puce${k === id ? ' on' : ''}" type="button" style="--c:${elc(H ? elH(k) : wEl(k))}" data-who="${k}">${H ? EL[k].hero : WT[k].short}</button>`).join('')}</div>` +
     (id
-      ? ptPuces('Élément de ' + (H ? EL[id].hero : WT[id].short) + ' :', ach, cur) +
+      ? ptPuces('Élément ' + ptDe(H ? EL[id].hero : WT[id].short) + ' :', ach, cur) +
         `<p class="pm-info">Touche un élément acheté pour le porter. Un cadenas s’achète ${PX} or${(save.gold || 0) < PX ? ' (il te manque ' + (PX - (save.gold || 0)) + ' or)' : ''}.</p>`
       : '');
   d.querySelectorAll('[data-who]').forEach(
@@ -731,7 +731,7 @@ BATD.musee = () => ({
           e => {
             const k = 'etoile_' + e,
               n = save.loot[k];
-            return `<span class="tchip${n ? ' sel' : ''}${k === BATO.hl ? ' vu' : ''}" data-k="${k}" style="${n ? 'border-color:' + hc(e) + ';color:' + hc(e) : ''}">Étoile de ${EL[e].hero}</span>`;
+            return `<span class="tchip${n ? ' sel' : ''}${k === BATO.hl ? ' vu' : ''}" data-k="${k}" style="${n ? 'border-color:' + hc(e) + ';color:' + hc(e) : ''}">Étoile ${ptDe(EL[e].hero)}</span>`;
           }
         ).join('')}</div>`;
       },
