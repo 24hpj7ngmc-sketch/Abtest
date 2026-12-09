@@ -113,6 +113,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   });
 
   const G = f => A.evaluate(f);
+  // (ménage du 09/12) après un changement de palier, le paysage est refait quelques images plus tard (PAY.dirty, PKS.refaire) : sur une machine lente, plus de 2,5 s
+  const pret = async () => {
+    await A.waitForFunction(() => !(__g().PAY && __g().PAY.dirty > 0) && !(__g().PKS.refaire > 0), null, {
+      timeout: 90000
+    });
+    await A.waitForTimeout(600);
+  };
+  const image = () => A.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   const etat = () =>
     G(() => {
       const g = __g();
@@ -133,7 +141,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const e6 = await etat();
   ok('île d’essai au maximum : palier 6, 450 m, nuit d’aurores', e6.n === 6 && e6.R === 450 && e6.ciel === 'p6', e6);
   await G(() => __g().palVoir(1));
-  await A.waitForTimeout(2500);
+  await pret();
   const e1 = await etat();
   ok(
     'aperçu palier 1 : 225 m, l’aube, une colline, pas de rivière',
@@ -149,16 +157,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   });
   ok('pendant l’aperçu, rien n’est sauvegardé', s);
   await G(() => __g().palVoir(4));
-  await A.waitForTimeout(2500);
+  await pret();
   const e4 = await etat();
   ok('palier 4 : 360 m, deux rivières, l’après-midi', e4.R === 360 && e4.riv === 2 && e4.ciel === 'p4', e4);
   await G(() => __g().palVoir(6));
-  await A.waitForTimeout(2500);
+  await pret();
   const e6b = await etat();
   ok('aperçu palier 6 : 450 m, trois rivières, les îlots', e6b.R === 450 && e6b.riv === 3 && e6b.ilots, e6b);
   // (V19.21) « l'île grandit sous tes yeux » : 5 → 6
   await G(() => __g().palVoir(5));
-  await A.waitForTimeout(2500);
+  await pret();
   const c0 = await G(() => {
     const g = __g();
     g.palVoir(6, true);
@@ -171,10 +179,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     c0
   );
   await A.waitForTimeout(1500);
+  // (ménage du 09/12) la caméra n'est placée qu'à l'image suivante : on règle l'heure de la cinématique, puis on attend deux images (une machine lente n'a pas encore décollé à 1,5 s)
+  await G(() => (__g().PALM.t = 2));
+  await image();
   const c1 = await G(() => {
     const g = __g(),
       P = g.terrM.geometry.getAttribute('position').array;
-    g.PALM.t = 2;
     let mx = 0,
       mh = 0;
     for (let k = 1; k < P.length; k += 3) mx = Math.max(mx, P[k]);

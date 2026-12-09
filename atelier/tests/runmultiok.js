@@ -115,14 +115,21 @@ const SHOT = !!process.env.SHOT,
       document.getElementById('mapV').hidden = false;
       __g().lobMapDraw && 0;
     });
-    await G(S, () => {
-      const g = __g();
-      g.save.aj = false;
-      g.persist();
-    });
-    await S.reload();
-    await S.waitForFunction(() => window.__g && __g().save && document.getElementById('mini'));
-    await W(S, 2500); // (géants) la page met plus longtemps à se poser après le rechargement
+    // (ménage du 09/12) Chromium vide parfois le stockage d'une page file:// au rechargement (même piège que runnuage) : un témoin le montre, on remet et on recharge
+    for (let essai = 0; essai < 3; essai++) {
+      await G(S, () => {
+        const g = __g();
+        g.save.aj = false;
+        g.persist();
+        localStorage.setItem('__temoin', '1');
+      });
+      await W(S, 500);
+      await S.reload();
+      await S.waitForFunction(() => window.__g && __g().save && document.getElementById('mini'));
+      await W(S, 2500); // (géants) la page met plus longtemps à se poser après le rechargement
+      if (await G(S, () => localStorage.getItem('__temoin'))) break;
+      console.log('(stockage vidé par Chromium au rechargement : on remet le réglage et on recharge)');
+    }
     ok(
       'réglage coupé, gardé au rechargement (aj2 dit que la décision est prise)',
       await G(S, () => {
