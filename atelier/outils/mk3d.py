@@ -9,7 +9,9 @@ ILE=h[i0:i1] if i0>=0 else '';h=h[:i0]+'<!--@ILE@-->'+h[i1:] if i0>=0 else h
 tag='<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
 assert h.count(tag)==1
 h=h.replace(tag,'<script>'+open('gfx/three-lite.js').read()+'</script>')
-h=h.replace('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&display=swap">','')
+# les polices de Google : retirées de la page de test, quel que soit le lien (ménage du 09/12 : depuis l'ajout de Fira Sans, l'ancien texte exact ne se trouvait plus et la page de test les demandait au réseau)
+import re as _re
+h,_n=_re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/[^"]*">','',h);assert _n>=1,'lien des polices introuvable'
 a="requestAnimationFrame(frame);\n})();";assert h.count(a)==1
 # (ressources) des noms de plus pour __g(), un fichier par chantier (outils/g-*.txt : un nom ou une entrée « clé:expression » par ligne ; # = commentaire) : chaque chantier a le sien, pas de conflit sur la ligne ci-dessous
 import glob as _gl
