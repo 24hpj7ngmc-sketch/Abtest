@@ -4345,7 +4345,6 @@ return{at,flame,drop,leaf,crystal,bolt,motif,eye,bricks,blockWall,planks,banner,
     PLD = 0xa58f6c,
     BASE = 0x7a6f63,
     LEDGE = 0xe2d7bf,
-    GLASS = 0x27333d,
     FRAME = 0x5c5149,
     ROOF = 0x8b877e;
   const fp = (f, u, d) => {
