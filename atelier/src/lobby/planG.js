@@ -293,6 +293,7 @@ function planGVide(x, z, d) {
   for (const p of PLANG_LIBRES) if (Math.hypot(x - p[0], z - p[1]) < p[2] + d + 1) return true;
   for (const T of TGS.L) if (Math.hypot(x - T.x, z - T.z) < T.R + d + 1.5) return true;
   if (typeof PGK !== 'undefined') for (const v of PGK.vide) if (Math.hypot(x - v[0], z - v[1]) < v[2] + d) return true; // (V21.9) les décors des coins
+  if (typeof PGV !== 'undefined') for (const v of PGV.vide) if (Math.hypot(x - v[0], z - v[1]) < v[2] + d) return true; // (V22.1) la fontaine et les bancs
   return false;
 }
 // sur la carte : les places libres (un rond pointillé et un +)

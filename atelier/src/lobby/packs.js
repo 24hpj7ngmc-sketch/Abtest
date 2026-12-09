@@ -836,6 +836,12 @@ function pksSemer(lib) {
           if (rnd() < 0.7) add(pick(PKS_SOUS), x + nx * sd * 2.5, z + nz * sd * 2.5, 0.9 + rnd() * 0.4);
         }
       }
+    // (V22.1) la vie du village (lobby/planG-vie.js) : les fleurs des avenues et de la fontaine, les massifs des pelouses
+    rnd = pksRnd(13); // (sa propre suite de hasard : la forêt et les coins ne bougent pas)
+    for (const [k, x, z, s] of pgVieSemis(rnd, (x, z, p) => pksLibre(x, z, p, true))) {
+      add(k, x, z, s);
+      if (/Tree/.test(k)) nArbres++;
+    }
   }
   return { pose, obs, arbres: nArbres, bosquets: nB, ile: nIle };
 }

@@ -545,6 +545,37 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     d4.vus === 2 && d4.ail === 0,
     d4
   );
+  // (V22.1) la vie du village : la fontaine au milieu de la Grand-Place, des bancs tournés vers elle et le long des avenues, des fleurs et des massifs
+  const d6 = await A.evaluate(() => {
+    const g = __g(),
+      P = g.pgViePlan(),
+      [px, pz] = g.PLANG_PLACE,
+      f = P.pieces.filter(p => p.m === 'vil.fontaine'),
+      bancs = P.pieces.filter(p => p.m === 'set.banc'),
+      S = g.pgVieSemis(g.pksRnd(13), (x, z, p) => g.pksLibre(x, z, p, true));
+    return {
+      fontaine: f.length === 1 && Math.hypot(f[0].x - px, f[0].z - pz) < 0.1,
+      bancs: bancs.length,
+      surChemin: bancs.filter(b => g.pgVieChemin(b.x, b.z) < 0.5).length,
+      dansBat: bancs.filter(b => g.save.vil.some(B => Math.hypot(B.x - b.x, B.z - b.z) < g.rOf(B))).length,
+      obs: g.PGV.obs.length,
+      vu: !!(g.PGV.root && g.PGV.root.children.length === P.pieces.length),
+      fleurs: S.filter(s => !/Tree/.test(s[0])).length,
+      arbres: S.filter(s => /Tree/.test(s[0])).length
+    };
+  });
+  ok(
+    'la vie du village : une fontaine au milieu de la Grand-Place, des bancs (ni sur un chemin ni dans un bâtiment), des fleurs et des massifs',
+    d6.fontaine &&
+      d6.bancs >= 8 &&
+      !d6.surChemin &&
+      !d6.dansBat &&
+      d6.obs >= 2 * d6.bancs + 1 &&
+      d6.vu &&
+      d6.fleurs >= 300 &&
+      d6.arbres >= 15,
+    d6
+  );
   // (V22.0) le relief : des collines de base posées pour l'ancien village (au niveau 5, le village serré, sans chemins), puis l'île passe au 6 :
   // le sol des bâtiments est refait, ni pilotis ni plate-forme sur une terrasse, pas de falaise au bord des chemins, plus de chemin de terre des packs
   const d5 = await A.evaluate(() => {

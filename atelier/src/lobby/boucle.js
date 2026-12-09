@@ -16,6 +16,7 @@ function lobCercles(sansCombat) {
   for (const o of CB.tmp) L.push(o);
   if (PAY) for (const o of PAY.obs) L.push(o);
   if (typeof PGK !== 'undefined') for (const o of PGK.obs) L.push(o); // (V21.9) les décors des coins à découvrir du plan G (lobby/planG-coins.js)
+  if (typeof PGV !== 'undefined') for (const o of PGV.obs) L.push(o); // (V22.1) la fontaine et les bancs du village (lobby/planG-vie.js)
   if (PKS && PKS.on) for (const o of PKS.obs) L.push(o); // (socle des packs) les troncs et les rochers de la forêt (lobby/packs.js)
   if (typeof decoCercles === 'function') for (const o of decoCercles()) L.push(o); // (crew céleste, partie C) les décors des apparts, à leur étage
   for (const B of save.vil) {

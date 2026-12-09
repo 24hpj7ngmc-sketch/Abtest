@@ -25,6 +25,7 @@ function payBuild() {
   payRivers();
   payCave();
   if (typeof pgCoinsDecor === 'function') pgCoinsDecor(); // (V21.9) les décors des coins à découvrir du plan G (lobby/planG-coins.js)
+  if (typeof pgVieDecor === 'function') pgVieDecor(); // (V22.1) la fontaine et les bancs du village du plan G (lobby/planG-vie.js)
   payScatter();
   payFlots();
   payMon();

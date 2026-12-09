@@ -38,3 +38,10 @@ TW
 MH0
 pksReliefMien
 terraPlan
+PGV
+pgViePlan
+pgVieSemis
+pgVieDecor
+pgVieChemin
+pksLibre
+pksRnd
