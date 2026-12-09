@@ -3,7 +3,8 @@
 // ce qui part dans les deux jeux), une vieille sauvegarde possède tout, le Hall des éléments arrive au niveau du village, « Voir » sur un héros et une arme verrouillés (cathédrale, Arsenal), le Guide.
 //   usage : ./mktest.sh puis node tests/rundeblocage.js (≈ 60 s)
 const { chromium } = require('playwright');
-const path = require('path');
+const path = require('path'),
+  fs = require('fs');
 const { installeFiches } = require('./fichesshim.js');
 (async () => {
   const b = await chromium.launch({
@@ -25,7 +26,14 @@ const { installeFiches } = require('./fichesshim.js');
       window.__nohv = true;
       for (const k in f) window[k] = f[k];
     }, Object.assign({ __nodemo: true }, flags || {}));
-    await p.goto('file://' + path.resolve('construit/test.html'));
+    // (V22.4) la page servie en http (adresse inventée), comme runbascule : Chromium vide souvent le stockage des pages file:// au rechargement
+    await p.route('http://jv.test/**', r => {
+      const f = path.resolve('construit', decodeURIComponent(new URL(r.request().url()).pathname).slice(1));
+      if (!f.startsWith(path.resolve('construit')) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ status: 200, contentType: f.endsWith('.html') ? 'text/html' : 'application/octet-stream', body: fs.readFileSync(f) });
+    });
+    await p.route(/^https?:\/\/(?!jv\.test)/, r => r.abort());
+    await p.goto('http://jv.test/test.html');
     await p.waitForTimeout(800);
     return p;
   };

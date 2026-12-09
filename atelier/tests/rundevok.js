@@ -62,7 +62,15 @@ const path = require('path');
     }));
   const sauve = () => G(() => JSON.parse(localStorage.getItem('ile5-save') || '{}'));
 
-  await p.goto('file://' + path.resolve('construit/test.html'));
+  // (V22.4) la page servie en http (adresse inventée), comme runbascule : Chromium vide souvent le stockage des pages file:// au rechargement
+  const fs = require('fs');
+  await p.route('http://jv.test/**', r => {
+    const f = path.resolve('construit', decodeURIComponent(new URL(r.request().url()).pathname).slice(1));
+    if (!f.startsWith(path.resolve('construit')) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+    r.fulfill({ status: 200, contentType: f.endsWith('.html') ? 'text/html' : 'application/octet-stream', body: fs.readFileSync(f) });
+  });
+  await p.route(/^https?:\/\/(?!jv\.test)/, r => r.abort());
+  await p.goto('http://jv.test/test.html');
   await W(900);
   await G(() => {
     for (const v of document.querySelectorAll('.veil')) v.hidden = true;
