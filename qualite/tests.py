@@ -22,7 +22,11 @@ T = '/tmp/qualite'
 os.makedirs(T, exist_ok=True)
 os.makedirs(T + '/ile', exist_ok=True)
 E = dict(os.environ)
-E.setdefault('NODE_PATH', '/opt/npm-tools/node_modules')
+# (ménage du 09/12) /opt/npm-tools (sharp, esbuild) s'ajoute même quand NODE_PATH existe déjà (sinon ecrans.js plantait : « Cannot find module 'sharp' »)
+_np = [q for q in E.get('NODE_PATH', '').split(':') if q]
+if '/opt/npm-tools/node_modules' not in _np:
+    _np.append('/opt/npm-tools/node_modules')
+E['NODE_PATH'] = ':'.join(_np)
 if os.path.isdir('/opt/node22/bin'):
     E['PATH'] = '/opt/node22/bin:' + E['PATH']
 E['ILE_TMP'] = T + '/ile'
