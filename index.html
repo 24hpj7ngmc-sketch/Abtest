@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V22.0</title>
+<title>Abtest. V22.2</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -37335,23 +37335,17 @@ if (hi - lo > 2.5) TGS.L.push({ x: B.x, z: B.z, R: Ra + 1.5, Ra, h, b: B, trous:
 }
 }
 const tgDe = B => TGS.L.find(T => T.b === B);
-const TGP = 2.5;
+const TGP = 2.5,
+TG_HERBE = true;
 function tgSol(T, box) {
 const R = T.R,
 h = T.h,
 L = R + 26;
 box(T.x - L, T.x + L, T.z - L, T.z + L, (q, px, pz) => {
-const d = Math.hypot(px - T.x, pz - T.z);
-if (d >= L) return;
-if (d < R + 3 && d >= R - 6 && T.trous.length && tgDansTrou(T, Math.atan2(px - T.x, pz - T.z))) TW[q] = h;
-else if (d < R - 6) TW[q] = h;
-else if (d < R + 0.5)
-TW[q] = h - TGP;
-else {
-const fr = (R + 5.26 - d) / 5.66;
-if (fr > 0) TW[q] = Math.min(TW[q], h + (0.06 + TGP) / fr - TGP);
-TW[q] = Math.max(TW[q], h - TGP - (d - R - 0.5) * 0.55);
-}
+const d = Math.hypot(px - T.x, pz - T.z) - R - 0.5;
+if (d >= 26) return;
+if (d < 0) TW[q] = h;
+else TW[q] = Math.max(Math.min(TW[q], h + 0.55 * d), h - 0.7 * d);
 });
 }
 function tgTrous() {
@@ -37376,6 +37370,7 @@ trou(P.pts[P.pts.length - 1], PG_LARG[P.s] + 1.6);
 }
 const tgDansTrou = (T, a) => T.trous.some(t => Math.abs(Math.atan2(Math.sin(a - t[0]), Math.cos(a - t[0]))) < t[1]);
 function tgDessiner(smp) {
+if (TG_HERBE) smp = null;
 if (!TGS.root) {
 TGS.root = new THREE.Group();
 TGS.root.name = 'terrasses';
@@ -37385,7 +37380,7 @@ for (const m of TGS.root.children.slice()) {
 TGS.root.remove(m);
 m.geometry.dispose();
 }
-if (!TGS.L.length) return;
+if (!TGS.L.length || !smp) return;
 if (!TGS.mat) {
 const M0 = new THREE.MeshLambertMaterial({
 color: 0xe9edf3,
@@ -37453,11 +37448,12 @@ m.frustumCulled = false;
 TGS.root.add(m);
 }
 function tgMarche() {
-for (const T of TGS.L) LWALK.push({ x: T.x, z: T.z, R: T.R - 0.35, y: T.h + 0.06 });
+if (!TG_HERBE) for (const T of TGS.L) LWALK.push({ x: T.x, z: T.z, R: T.R - 0.35, y: T.h + 0.06 });
 if (typeof pgMarche === 'function') pgMarche();
 if (typeof pgCoinsMarche === 'function') pgCoinsMarche();
 }
 function tgBloque(x0, z0, x1, z1, y) {
+if (TG_HERBE) return false;
 for (const T of TGS.L) {
 const d0 = Math.hypot(x0 - T.x, z0 - T.z) < T.R,
 d1 = Math.hypot(x1 - T.x, z1 - T.z) < T.R;
@@ -37472,6 +37468,7 @@ if (Math.hypot(x - PLANG_PLACE[0], z - PLANG_PLACE[1]) < PLANG_PLACE[2] + d + 1)
 for (const p of PLANG_LIBRES) if (Math.hypot(x - p[0], z - p[1]) < p[2] + d + 1) return true;
 for (const T of TGS.L) if (Math.hypot(x - T.x, z - T.z) < T.R + d + 1.5) return true;
 if (typeof PGK !== 'undefined') for (const v of PGK.vide) if (Math.hypot(x - v[0], z - v[1]) < v[2] + d) return true;
+if (typeof PGV !== 'undefined') for (const v of PGV.vide) if (Math.hypot(x - v[0], z - v[1]) < v[2] + d) return true;
 return false;
 }
 function planGCarte(g, X, Z, k, big) {
@@ -37962,6 +37959,7 @@ tg[q] = pont ? NaN : ha + (hb - ha) * t;
 }
 });
 }
+if (!seul) {
 for (const q of vu) {
 const dd = PGD[q];
 PGD[q] = 0;
@@ -37969,6 +37967,12 @@ if (tg[q] !== tg[q]) continue;
 TW[q] = dd < W0 ? Math.max(0.45, tg[q]) : tlerp(TW[q], Math.max(0.45, tg[q]), sst(W1, W0, dd));
 }
 vu.length = 0;
+}
+}
+if (seul)
+for (const q of vu) {
+PGD[q] = 0;
+if (tg[q] === tg[q]) TW[q] = Math.max(0.45, tg[q]);
 }
 }
 const PGT_PENTE = 0.55,
@@ -38151,10 +38155,10 @@ yb: Q.hDe(a1) + 0.08
 function pgRubans(quad, couleurs) {
 const C = [
 [
-[-3.2, couleurs.edge],
-[-2.5, couleurs.mid],
-[2.5, couleurs.mid],
-[3.2, couleurs.edge]
+[-3.2, couleurs.tEdge],
+[-2.5, couleurs.tMid],
+[2.5, couleurs.tMid],
+[3.2, couleurs.tEdge]
 ],
 [
 [-1.6, couleurs.tEdge],
@@ -38163,10 +38167,10 @@ const C = [
 [1.6, couleurs.tEdge]
 ],
 [
-[-2.2, couleurs.lEdge],
-[-1.6, couleurs.lMid],
-[1.6, couleurs.lMid],
-[2.2, couleurs.lEdge]
+[-2.2, couleurs.tEdge],
+[-1.6, couleurs.tMid],
+[1.6, couleurs.tMid],
+[2.2, couleurs.tEdge]
 ]
 ];
 (ROADS.paths || []).forEach((P, pi) => {
@@ -38711,6 +38715,156 @@ g.fill();
 g.stroke();
 }
 g.restore();
+}
+const PGV = { root: null, obs: [], vide: [] },
+PGV_COEUR = [0, 40, 185],
+PGV_FONT = 2.6;
+function pgVieChemin(x, z) {
+let m = 1e9;
+for (const P of ROADS.paths || [])
+for (let k = 0; k < P.pts.length; k += 2) {
+const d = Math.hypot(P.pts[k][0] - x, P.pts[k][1] - z) - PG_LARG[P.s];
+if (d < m) m = d;
+}
+return m;
+}
+function pgVieLong(P, pas, marge) {
+const L = [];
+let acc = 0,
+tot = 0;
+for (let k = 0; k < P.pts.length - 1; k++)
+tot += Math.hypot(P.pts[k + 1][0] - P.pts[k][0], P.pts[k + 1][1] - P.pts[k][1]);
+let d = 0;
+for (let k = 0; k < P.pts.length - 1; k++) {
+const [ax, az] = P.pts[k],
+[bx, bz] = P.pts[k + 1],
+l = Math.hypot(bx - ax, bz - az) || 1;
+acc += l;
+d += l;
+if (acc < pas) continue;
+acc = 0;
+if (d < marge || d > tot - marge) continue;
+L.push([bx, bz, (bx - ax) / l, (bz - az) / l]);
+}
+return L;
+}
+function pgViePlan() {
+const o = { pieces: [], obs: [], vide: [] };
+if (!planGOn() || !ROADS.paths || !ROADS.paths.length) return o;
+const [px, pz, pr] = PLANG_PLACE,
+banc = (x, z, ry) => {
+o.pieces.push({ m: 'set.banc', x, z, y: hAt(x, z), ry, s: 1 });
+const tx = Math.cos(ry),
+tz = -Math.sin(ry);
+o.obs.push([x + tx * 0.6, z + tz * 0.6, 0.45], [x - tx * 0.6, z - tz * 0.6, 0.45]);
+o.vide.push([x, z, 2.2]);
+};
+o.pieces.push({ m: 'vil.fontaine', x: px, z: pz, y: hAt(px, pz), ry: 0, s: PGV_FONT });
+o.obs.push([px, pz, 2.3 * PGV_FONT]);
+o.vide.push([px, pz, 2.4 * PGV_FONT + 2]);
+for (let i = 0; i < 12; i++) {
+const a = (i / 12) * 2 * Math.PI + 0.13,
+x = px + Math.sin(a) * (pr - 4),
+z = pz + Math.cos(a) * (pr - 4);
+if (pgVieChemin(x, z) < 3) continue;
+banc(x, z, Math.atan2(px - x, pz - z));
+}
+let cote = 1;
+for (const P of ROADS.paths) {
+if (P.s !== 0) continue;
+for (const [x, z, tx, tz] of pgVieLong(P, 28, 10)) {
+const w = PG_LARG[0] + 2.6,
+bx = x - tz * w * cote,
+bz = z + tx * w * cote;
+cote = -cote;
+if (Math.hypot(bx - px, bz - pz) < pr + 4 || pgVieBat(bx, bz, 4)) continue;
+banc(bx, bz, Math.atan2(x - bx, z - bz));
+}
+}
+return o;
+}
+function pgVieBat(x, z, m) {
+for (const B of save.vil) if (Math.hypot(B.x - x, B.z - z) < rOf(B) + m) return true;
+for (const T of TGS.L) if (Math.hypot(T.x - x, T.z - z) < T.R + m) return true;
+return false;
+}
+function pgVieDecor() {
+if (PGV.root) {
+PAY.root.remove(PGV.root);
+PGV.root = null;
+}
+const o = pgViePlan();
+PGV.obs = o.obs;
+PGV.vide = o.vide;
+if (!o.pieces.length) return;
+const G = new THREE.Group();
+for (const p of o.pieces) {
+const g = mdlOf(p.m, {}, '', { cast: false });
+g.position.set(p.x, p.y - 0.05, p.z);
+g.rotation.y = p.ry;
+if (p.s !== 1) g.scale.multiplyScalar(p.s);
+G.add(g);
+}
+PAY.root.add(G);
+PGV.root = G;
+}
+function pgVieSemis(rnd, libre) {
+const L = [];
+if (!planGOn() || !ROADS.paths || !ROADS.paths.length) return L;
+const [px, pz, pr] = PLANG_PLACE,
+FL = ['Flower_2_Clump', 'Flower_3_Clump', 'Flower_4_Clump'],
+fleur = () => FL[Math.floor(rnd() * FL.length)],
+ok = (x, z, pad) => libre(x, z, pad) && !pgVieBat(x, z, 2);
+for (let i = 0; i < 22; i++) {
+const a = (i / 22) * 2 * Math.PI,
+x = px + Math.sin(a) * (2.4 * PGV_FONT + 1.2),
+z = pz + Math.cos(a) * (2.4 * PGV_FONT + 1.2);
+L.push([i % 2 ? fleur() : 'Bush_Small', x, z, 1.2 + rnd() * 0.3]);
+}
+for (const P of ROADS.paths) {
+if (P.s !== 0) continue;
+for (const [x, z, tx, tz] of pgVieLong(P, 3, 8))
+for (const s of [-1, 1]) {
+const w = PG_LARG[0] + 1.4 + rnd() * 0.5,
+fx = x - tz * w * s,
+fz = z + tx * w * s;
+if (Math.hypot(fx - px, fz - pz) < pr + 2 || !ok(fx, fz, 0.2) || pgVieChemin(fx, fz) < 1) continue;
+L.push([rnd() < 0.18 ? 'Bush_Flowers' : fleur(), fx, fz, 1.1 + rnd() * 0.4]);
+}
+}
+const [cx, cz, cr] = PGV_COEUR,
+pris = [];
+for (let gx = cx - cr; gx <= cx + cr; gx += 20)
+for (let gz = cz - cr; gz <= cz + cr; gz += 20) {
+const x = gx + (rnd() - 0.5) * 14,
+z = gz + (rnd() - 0.5) * 14;
+if (Math.hypot(x - cx, z - cz) > cr || Math.hypot(x - px, z - pz) < pr + 10) continue;
+if (
+pgVieChemin(x, z) < 7 ||
+pgVieBat(x, z, 7) ||
+!ok(x, z, 5) ||
+pris.some(p => Math.hypot(p[0] - x, p[1] - z) < 21)
+)
+continue;
+pris.push([x, z]);
+const ar = ['BirchTree_1', 'PineTree_1', 'PineTree_3', 'NormalTree_4'];
+L.push([ar[Math.floor(rnd() * 4)], x, z, 0.65 + rnd() * 0.2]);
+L.push([rnd() < 0.5 ? 'Bush_Large' : 'Bush_Flowers', x + 1.6, z - 1.2, 1 + rnd() * 0.3]);
+const n = 10 + Math.floor(rnd() * 4),
+f = fleur(),
+a0 = rnd() * 6.28;
+for (let i = 0; i < n; i++) {
+const a = a0 + (i / n) * 2 * Math.PI,
+r = 3.4 + rnd() * 0.8;
+L.push([i % 3 ? f : fleur(), x + Math.cos(a) * r, z + Math.sin(a) * r, 1.2 + rnd() * 0.4]);
+}
+for (let i = 0; i < 2; i++) {
+const a = a0 + 1 + i * 3.1,
+r = 4.6 + rnd();
+L.push([rnd() < 0.5 ? 'Bush' : 'Bush_Small', x + Math.cos(a) * r, z + Math.sin(a) * r, 0.9 + rnd() * 0.3]);
+}
+}
+return L;
 }
 const JX_ID = /^[a-z][a-z0-9]{1,11}$/,
 JX_CLE = /^[a-z][a-z0-9]{1,11}$/,
@@ -40037,7 +40191,9 @@ if (d < 11) TW[q] = tlerp(TW[q], Math.max(0.45, ha + (hb - ha) * t), d < 4.2 ? 1
 }
 const TL = planGOn()
 ? FL.map(f =>
-f[4] ? [f[0], f[1], f[4].R + 0.5, f[4].h, f[4].h - TGP] : [f[0], f[1], f[2] + 1.5, f[3], f[3]]
+f[4]
+? [f[0], f[1], f[4].R + 0.5, f[4].h, TG_HERBE ? f[4].h : f[4].h - TGP]
+: [f[0], f[1], f[2] + 1.5, f[3], f[3]]
 ).concat([
 [
 PLANG_PLACE[0],
@@ -51059,7 +51215,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V22.0', secret: devSecret }
+version: { texte: 'V22.2', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -55341,6 +55497,7 @@ if (!sansCombat) for (const o of CB.cols) L.push(o);
 for (const o of CB.tmp) L.push(o);
 if (PAY) for (const o of PAY.obs) L.push(o);
 if (typeof PGK !== 'undefined') for (const o of PGK.obs) L.push(o);
+if (typeof PGV !== 'undefined') for (const o of PGV.obs) L.push(o);
 if (PKS && PKS.on) for (const o of PKS.obs) L.push(o);
 if (typeof decoCercles === 'function') for (const o of decoCercles()) L.push(o);
 for (const B of save.vil) {
@@ -61739,6 +61896,7 @@ quad(
 for (const n of ROADS.nodes) {
 if (n.gate) continue;
 if (n.b && !n.hall && typeof PKS !== 'undefined' && PKS && PKS.on) continue;
+if (n.hall && typeof planGOn === 'function' && planGOn()) continue;
 const r0 = n.place ? 0.4 : n.b && CAT[n.b.t].par ? CAT[n.b.t].par : Math.max(1, (n.R - (n.hall ? 7 : 3)) * 0.55);
 ring(n.x, n.z, r0, n.R - 0.7, mid, mid, 0.1);
 ring(n.x, n.z, n.R - 0.7, n.R, edge, edge, 0.1);
@@ -62667,6 +62825,7 @@ payRoads();
 payRivers();
 payCave();
 if (typeof pgCoinsDecor === 'function') pgCoinsDecor();
+if (typeof pgVieDecor === 'function') pgVieDecor();
 payScatter();
 payFlots();
 payMon();
@@ -63505,6 +63664,11 @@ z = R[k][1] + nz * sd * e;
 add('Rock_' + (3 + Math.floor(rnd() * 3)), x, z, 1.3 + rnd() * 1.1);
 if (rnd() < 0.7) add(pick(PKS_SOUS), x + nx * sd * 2.5, z + nz * sd * 2.5, 0.9 + rnd() * 0.4);
 }
+}
+rnd = pksRnd(13);
+for (const [k, x, z, s] of pgVieSemis(rnd, (x, z, p) => pksLibre(x, z, p, true))) {
+add(k, x, z, s);
+if (/Tree/.test(k)) nArbres++;
 }
 }
 return { pose, obs, arbres: nArbres, bosquets: nB, ile: nIle };
