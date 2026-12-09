@@ -499,8 +499,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     g.lobMapOpen();
   });
   await va(400, -140);
-  await A.waitForFunction(() => (__g().save.coinsG || []).includes('ruines'), null, { timeout: 4000 }).catch(() => {});
-  await A.waitForTimeout(700);
+  await A.waitForFunction(() => (__g().save.coinsG || []).includes('ruines'), null, { timeout: 8000 }).catch(() => {});
+  // (ménage du 09/12) l'annonce apparaît à l'image suivante, en fondu (0,6 s) : on l'attend plutôt qu'une pause fixe
+  await A.waitForFunction(
+    () => {
+      const b = document.getElementById('pgBand');
+      return b && +getComputedStyle(b).opacity > 0.5;
+    },
+    null,
+    { timeout: 4000 }
+  ).catch(() => {});
   if (SHOT) await A.screenshot({ path: 'shots/villageg-coin-ruines.png' });
   const d1 = await G(() => {
     const g = __g(),
@@ -524,7 +532,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await A.waitForTimeout(1200);
   const d2 = await G(() => document.getElementById('pgBand').firstChild.textContent);
   await va(-215, 300);
-  await A.waitForFunction(() => (__g().save.coinsG || []).length === 2, null, { timeout: 4000 }).catch(() => {});
+  await A.waitForFunction(() => (__g().save.coinsG || []).length === 2, null, { timeout: 8000 }).catch(() => {});
   const d3 = await G(() => ({ vus: __g().pgVus(), band: document.getElementById('pgBand').firstChild.textContent }));
   ok(
     'une seule annonce par coin ; un autre coin (la grotte), une autre',

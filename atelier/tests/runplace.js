@@ -38,6 +38,13 @@ const fs = require('fs');
       window.__noguide = true;
       window.__noabs = true;
     }, SAVE);
+    // (ménage du 09/12) les pages servies en http (une adresse inventée) : Chromium vide parfois le stockage des pages file:// (« gardée au rechargement » ratait)
+    await ctx.route('http://jv.test/**', r => {
+      const f = path.resolve('construit', decodeURIComponent(new URL(r.request().url()).pathname).slice(1));
+      if (!f.startsWith(path.resolve('construit')) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ status: 200, contentType: f.endsWith('.html') ? 'text/html' : 'application/octet-stream', body: fs.readFileSync(f) });
+    });
+    await ctx.route(/^https?:\/\/(?!jv\.test)/, r => r.abort());
     return ctx;
   };
   let ctx = await mkctx();
@@ -47,7 +54,7 @@ const fs = require('fs');
     p.on('console', m => {
       if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) errs.push('console ' + m.text().slice(0, 200));
     });
-    await p.goto('file://' + path.resolve('construit/' + fichier));
+    await p.goto('http://jv.test/' + fichier);
     await p.waitForTimeout(900);
     await p.evaluate(() => {
       for (const v of document.querySelectorAll('.veil')) v.hidden = true;

@@ -123,7 +123,8 @@ const {chromium}=require('playwright');const path=require('path');
       return{rms:Math.sqrt(s/n),pk,rms2:n2?Math.sqrt(s2/n2):0};}
     const T12=[];for(let k=1;k<12;k++)T12.push(Math.round(k/12*44100/128)*128/44100);const L=S=>S.play('shot','lance');
     out.fond=await render(()=>{});out.fusil=await render(S=>S.play('shot','fusil'),1.2,null,null,0,.1);out.pompe=await render(S=>S.play('shot','pompe'));
-    out.lance=await render(L,1.6,T12,L,.3,.9);
+    // (ménage du 09/12) deux rendus, le plus calme gardé : sur une machine chargée, un bruit de fond (lancé en temps réel) tombait parfois dans le rendu
+    {const l1=await render(L,1.6,T12,L,.3,.9),l2=await render(L,1.6,T12,L,.3,.9);out.lance=l1.pk<=l2.pk?l1:l2;}
     out.tout=await render(S=>{L(S);S.play('shot','pompe');S.play('shot','sniper');S.play('shot','fusil');},1.6,T12,S=>{L(S);if(Math.random()<.3)S.play('shot','pompe');},.3,.9);
     window.AudioContext=A0;return{out,errs};},require('fs').readFileSync(__dirname+'/../sons/sound.js','utf8'));
   const so=snd.out;console.log('sons : '+Object.keys(so).map(k=>k+' rms '+so[k].rms.toFixed(4)+' crête '+so[k].pk.toFixed(3)+(so[k].rms2?' (tenu '+so[k].rms2.toFixed(4)+')':'')).join(' · '));

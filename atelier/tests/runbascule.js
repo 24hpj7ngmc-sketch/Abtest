@@ -71,7 +71,16 @@ const path = require('path');
         journal: localStorage.getItem('ile5-bascule')
       };
     });
-  await p.goto('file://' + path.resolve('construit/test.html'));
+  // (ménage du 09/12) la page servie en http (une adresse inventée) : Chromium vide souvent le stockage des pages file:// au rechargement, plus souvent depuis
+  // que la page de test charge plus vite (sans les polices de Google) ; le stockage d'une page http n'est jamais vidé (recharge() reste, par prudence)
+  const fs = require('fs');
+  await p.route('http://jv.test/**', r => {
+    const f = path.resolve('construit', decodeURIComponent(new URL(r.request().url()).pathname).slice(1));
+    if (!f.startsWith(path.resolve('construit')) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+    r.fulfill({ status: 200, contentType: f.endsWith('.html') ? 'text/html' : 'application/octet-stream', body: fs.readFileSync(f) });
+  });
+  await p.route(/^https?:\/\/(?!jv\.test)/, r => r.abort());
+  await p.goto('http://jv.test/test.html');
   await p.waitForFunction(() => typeof __g === 'function' && __g().save, null, { timeout: 60000 });
   await p.waitForTimeout(700);
   let s = await etat();

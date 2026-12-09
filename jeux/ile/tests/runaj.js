@@ -34,10 +34,10 @@ const {chromium}=require('playwright');const path=require('path');
  // ---- la visée (V3.8) : le gros bouton dit « Viser » ; appui = visée tout de suite (zoom), doigt glissé = caméra plus lente, lâcher = fin ; tir auto sur cible ; au sniper, le coup part au relâcher et la lunette se referme
  const A=()=>G(()=>{const g=__g(),a=g.getAim();a.on=g.aimOn();a.zoom=g.aimZoom();a.cd=g.sim.hero.cd;a.nb=g.sim.bullets?g.sim.bullets.length:-1;a.tool=g.tool;return a;}),drag=async()=>{const y=await G(()=>__g().sim.hero.yaw);
    await p.evaluate(()=>{const c=document.getElementById('game'),o={pointerId:11,clientX:600,clientY:150,bubbles:true};c.dispatchEvent(new PointerEvent('pointerdown',o));c.dispatchEvent(new PointerEvent('pointermove',Object.assign({},o,{clientX:540})));c.dispatchEvent(new PointerEvent('pointerup',Object.assign({},o,{clientX:540})));});await p.waitForTimeout(150);return Math.abs(await G(()=>__g().sim.hero.yaw)-y);};
- // un doigt sur Tir : à `dx, dy` du coin bas droit de la commande (le coin est lu dans le module) ; ray = le rayon de l'arc
+ // un doigt sur Tir : à `dx, dy` du coin bas droit de la commande (le coin est lu dans le module) 
  const doigt=(type,dx,dy)=>p.evaluate(([t,dx,dy])=>{const e=document.getElementById('bFire'),c=__g().ath.coin(),o={pointerId:13,pointerType:'touch',clientX:c.x+dx,clientY:c.y+dy,bubbles:true,cancelable:true};e.dispatchEvent(new PointerEvent(t,o));},[type,dx,dy]);
  await reset();await G(()=>{const g=__g();g.setTool('pistolet');g.sim.enemies.length=0;});await p.waitForTimeout(400);let a=await A();
- ok('l\'arme en main : le gros bouton dit « Viser » (rayon de l\'arc '+Math.round(ray)+' px)',/Viser/.test(await p.locator('#bFire').innerText()));
+ ok('l\'arme en main : le gros bouton dit « Viser »',/Viser/.test(await p.locator('#bFire').innerText()));
  const f0=a.fov,d0=await drag();
  await doigt('pointerdown',-85,-25);await p.waitForTimeout(500);a=await A();const yA=await G(()=>__g().sim.hero.yaw);
  ok('appui sur Viser : on vise tout de suite, la vue zoome (champ '+f0.toFixed(0)+'° → '+a.fov.toFixed(0)+'°), rien ne tire sans cible',a.aim&&a.on&&a.fov<f0-12&&a.cd<=0);
