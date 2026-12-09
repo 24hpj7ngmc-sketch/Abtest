@@ -855,7 +855,9 @@ function majEtapesDirect() {
   if (!r) return;
   const L = etapesDirect().reverse(),
     dern = L[0],
-    cle = L.map(q => [q.n, !!q.vig, q.err ? 1 : 0].join(':')).join(',') + '|' + DI.montre + '|' + DI.affiche;
+    // (ménage du 09/12) « Maintenant » seulement pendant un travail en cours : sinon la dernière étape garde son numéro (on lisait « Maintenant » deux jours après)
+    enCours = etatDirect(DI.data) === 'encours',
+    cle = L.map(q => [q.n, !!q.vig, q.err ? 1 : 0].join(':')).join(',') + '|' + DI.montre + '|' + DI.affiche + '|' + enCours;
   if (r.dataset.cle === cle) {
     for (const b of r.children) if (b.dataset.h) b.querySelector('.diq').textContent = ilYaDirect(b.dataset.h);
     return;
@@ -879,7 +881,7 @@ function majEtapesDirect() {
       im.appendChild(i);
     } else im.appendChild(ico(q.err ? 'fermer' : 'cube'));
     const t = cree('span', 'dit');
-    t.append(cree('b', '', q === dern ? 'Maintenant' : 'Étape ' + q.n), cree('span', 'diq', ilYaDirect(q.heure)));
+    t.append(cree('b', '', q === dern && enCours ? 'Maintenant' : 'Étape ' + q.n), cree('span', 'diq', ilYaDirect(q.heure)));
     b.append(im, t, cree('span', 'dip', q.phrase || ''));
     r.appendChild(b);
   }

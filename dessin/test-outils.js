@@ -2103,17 +2103,6 @@ module.exports = async function testOutils(chromium, args, note) {
         dr.vides === 0,
       JSON.stringify(dr)
     );
-    // la première 3D d'un modèle qui n'est pas une variante : l'image de sa plus ancienne version (vignettes.js --versions)
-    const rq = await ev(() => {
-      const c = document.querySelector('#aavancees .avc[data-m="m:index.html|requin.eau"]');
-      const im = c && c.querySelector('.avet[data-e="pendant"] img');
-      return im ? im.getAttribute('src') + ' ' + (im.complete && im.naturalWidth) : null;
-    });
-    verifie(
-      'le requin : en PENDANT, l’image de sa première version (vignettes/versions/)',
-      /^vignettes\/versions\/index\/requin\.eau\.jpg\?\w+ 320$/.test(rq || ''),
-      String(rq)
-    );
     // triées par date : la plus récente à gauche (l'ordre de la liste), 12 au plus
     const tri = await ev(() => {
       const L = window.VIS.avancees.liste();
@@ -2152,6 +2141,18 @@ module.exports = async function testOutils(chromium, args, note) {
         /^Dragon tête 2 · /.test(tv.lignes[2]) &&
         /· \d+ versions$/.test(tv.qd),
       JSON.stringify(tv)
+    );
+    // (ménage du 09/12) dans « Tout voir » : avec les modèles ajoutés depuis, le requin n'est plus toujours dans les 12 cartes de l'accueil
+    // la première 3D d'un modèle qui n'est pas une variante : l'image de sa plus ancienne version (vignettes.js --versions)
+    const rq = await ev(() => {
+      const c = document.querySelector('#aavtout .avc[data-m="m:index.html|requin.eau"]');
+      const im = c && c.querySelector('.avet[data-e="pendant"] img');
+      return im ? im.getAttribute('src') + ' ' + (im.complete && im.naturalWidth) : null;
+    });
+    verifie(
+      'le requin : en PENDANT, l’image de sa première version (vignettes/versions/)',
+      /^vignettes\/versions\/index\/requin\.eau\.jpg\?\w+ 320$/.test(rq || ''),
+      String(rq)
     );
     await taille44('Tout voir des avancées');
     await p.screenshot({ path: path.join(captures, 'avancees-2-tout-voir.png') });
@@ -2243,12 +2244,14 @@ module.exports = async function testOutils(chromium, args, note) {
     await ev(() => window.VIS.comparer.sortir());
     await p.waitForTimeout(300);
     await accueil();
-    await tape('#aavancees .avc[data-m="m:index.html|requin.eau"] .avet[data-e="apres"]', 600);
+    await tape('#atoutvoir', 400);
+    await tape('#aavtout .avc[data-m="m:index.html|requin.eau"] .avet[data-e="apres"]', 600);
     await p.waitForFunction(() => window.VIS.etat.it.id === 'requin.eau' && !window.VIS.rangement.CHG.it, null, { timeout: 30000 }).catch(() => null);
     const ap = await ev(() => ({ accueil: !document.querySelector('#accueil').hidden, it: window.VIS.etat.it.id }));
     verifie('APRÈS : le modèle sur la page 3D', !ap.accueil && ap.it === 'requin.eau', JSON.stringify(ap));
     await accueil();
-    await tape('#aavancees .avc[data-m="m:index.html|requin.eau.lisse"] .avtete', 600);
+    await tape('#atoutvoir', 400);
+    await tape('#aavtout .avc[data-m="m:index.html|requin.eau.lisse"] .avtete', 600);
     await p.waitForFunction(() => window.VIS.etat.it.id === 'requin.eau.lisse' && !window.VIS.rangement.CHG.it, null, { timeout: 30000 }).catch(() => null);
     const ct = await ev(() => ({ accueil: !document.querySelector('#accueil').hidden, it: window.VIS.etat.it.id }));
     verifie('la carte (son nom) : le modèle sur la page 3D', !ct.accueil && ct.it === 'requin.eau.lisse', JSON.stringify(ct));
