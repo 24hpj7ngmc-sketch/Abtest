@@ -243,7 +243,8 @@ function lobbyTick(dt, now) {
         if (
           Math.abs(LB.y - B.y) < 3 &&
           Math.hypot(u.porte[0], u.porte[1]) > rOf(B) + 1 &&
-          ((pgOn && hAt(q[0], q[1]) < B.y - 4) || save.vil.some(V => V !== B && CAT[V.t].up && Math.hypot(V.x - q[0], V.z - q[1]) < rOf(V)))
+          ((pgOn && hAt(q[0], q[1]) < B.y - 4) ||
+            save.vil.some(V => V !== B && CAT[V.t].up && Math.hypot(V.x - q[0], V.z - q[1]) < rOf(V)))
         ) {
           const d = Math.hypot(LB.x - B.x, LB.z - B.z) || 1,
             R = rOf(B) + 2.5;

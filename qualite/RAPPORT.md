@@ -1,0 +1,84 @@
+# Rapports du master qualité
+
+Un rapport par ménage, le plus récent en haut.
+
+## Ménage du 09/12 · V22.3
+
+- **Départ** : `main` à la V22.2 (commit `4ccaa8c`). **Arrivée** : V22.3 (commit de publication : voir `git log` de `main`).
+- Branche de travail : `claude/grand-menage-v21-9-wxwth4`, un commit par sorte de travail (réparations, tests, nettoyage, rangement).
+
+### 1. Les séries
+
+**Au départ** (`python3 qualite/tests.py complete tout`, 74 min, commit `4ccaa8c`) : **175 verts sur 189**. 13 rouges et 1 fragile.
+
+| Série | Test | Cause | Réparé |
+|---|---|---|---|
+| garde-fou | Dernier Toit collé dans le lobby | `esbuild` absent de `/opt/npm-tools` : Dernier Toit sortait non minifié | environnement (installé) ; le jeu était juste |
+| l'île | runpaliers (1) | il lisait la caméra 2,5 s après `palVoir`, avant que le paysage soit refait | le test attend `PAY.dirty` et `PKS.refaire` |
+| l'île | runmultiok (2) | Chromium vide parfois le stockage local au rechargement | test : témoin, jusqu'à 3 essais |
+| l'île | runcrew (1) | la page de test ne retirait plus les polices Google (texte changé avec Fira Sans) : requêtes vers l'extérieur | `outils/mk3d.py` (expression régulière) |
+| l'île | runabsence (3, plantait) | île neuve sans Marchand depuis la V19 ; décompte « seule » | test (l'Arsenal, lignes sans `tel`) |
+| l'île | rundragon (1) | **vrai bug** : le dragon passait à travers les géants | jeu (`lobby/dragon.js`, voir § 4) et test |
+| l'île | runjeux (1) | « sorte: 'essai' » = les îles d'essai, pas un jeu | test |
+| l'île | runyaller (plantait) | grille du relief 241 × 241 depuis la V19.6 | test (lit `VW`, `VC`, `VH`) |
+| l'île | runnuage (fragile) | l'état lu après l'appel automatique du crew | test |
+| Dernier Toit | multitest (3), joueurstest (2) | noms à 24 caractères depuis la V19.2 | tests |
+| Dernier Toit | images (21) | références de la V8.3 (lumière commune changée depuis) | références refaites (§ 5) |
+| Dernier Toit | ecrans (plantait) | `sharp` introuvable : `qualite/tests.py` n'ajoutait `/opt/npm-tools` que si NODE_PATH était vide | `qualite/tests.py` ; références refaites |
+| l'Atelier | dessin/test.js (1, plantait) | le requin n'est plus dans les 12 cartes de l'accueil (modèles ajoutés depuis) | test (« Tout voir ») |
+
+Les séries faisaient croire « vert » à un test qui plantait sans ligne « RATÉ » : `outils/un-test.sh`, `jeux/ile/tout.sh` et `vite.sh` lisent maintenant le code de sortie (« PLANTÉ (code n) »).
+
+Tests rendus moins fragiles en chemin (verts seuls, rouges sous charge) : `runyaller` (attend la page), `runbebes` (compte les coups reçus et non les tirs ; rouge aussi au départ), `dessin/test-outils.js` (30 s pour enregistrer un dessin de la Planche).
+
+**À l'arrivée** : voir § 7.
+
+### 2. Les agents sur le terrain
+
+Deux agents ont joué le vrai jeu (Chromium, 844 × 390 tactile, vrai three.js r128, rendu logiciel) sans toucher au dépôt.
+
+**Les jeux et l'Atelier** (`/home/user/terrain/jeux/LISTE.md`, 152 captures dans `shots/`) :
+- 4e règle du « ? » coupée (`slice(0, 3)`) → 4 au plus (`lobby/jeux.js`, `JEUX-CONTRAT.md`) ;
+- L'Île des Cinq : le Guide sous l'ATH → `#guideV { z-index: 3 }` ;
+- retour d'un jeu : nez à la tour de la Citadelle (`13-carte-portail.png`, `38-ile-retour-win.png`) → réveil tourné le long de la cour, vers la porte (`G.reveil.yaw`, `lobby/portails.js`) ;
+- grande carte : les deux portails se recouvrent → toucher encore passe à l'autre ; bulle hors de l'écran → sous le point ; noms coupés au bord → rentrés dans le rond (`11-grande-carte.png`) ;
+- textes : « la arsenal en prépare », « Tes 1 arme », « Étoile de Ondine », « niveaux de Eau » → corrigés (`ptDe` devient une fonction) ;
+- règle du Dernier Toit fausse (« ne les laisse pas filer… ») → corrigée (`jeux/toit.js`) ;
+- Direct de l'Atelier : « Maintenant » sur une étape vieille de deux jours → seulement pendant un travail en cours.
+
+**L'île** (`/home/user/terrain/ile/LISTE.md`, 234 captures dans `shots/`) :
+- A1 : niveau 6 de l'île d'essai, on arrivait dans la fontaine (`essai-p6-01-arrivee.png`) → devant elle ;
+- A2, A3 : compteur DEV par-dessus les menus, triangles d'une vignette → caché sous les panneaux, chiffres de la scène (`LRI`) ;
+- A4, A9 : voir plus haut (réveil, carte) ;
+- A5 : palier 3, la Taverne posée sur l'escalier du Sanctuaire (`essai-p3-b-sanct42.png`) ; A6 : palier 6, la porte du Sanctuaire 22 m sous sa cour (`essai-p6-b-sanct14.png`) → une porte inaccessible s'ouvre aussi au pied des murs, à leur niveau (`lobby/boucle.js`). Les bâtiments ne sont pas déplacés (sauvegardes et plan des vraies îles).
+
+Revérification sur la branche : voir § 7.
+
+### 3. Laissés tels quels (doutes, ou voulus)
+
+- « Compétence » dépasse de 3 px de son rond (A8) : mesuré avec la police de secours de Chromium (les polices Google sont bloquées ici) ; à voir sur l'iPhone avant de toucher l'ATH commun.
+- La roue : le « B » de « Bâtiments » sous un rond (A10) : c'est le curseur, sous le doigt.
+- « Esclaves » (L'Île des Cinq), « VICTOIRE » avec « Aucune journée tenue » (fin forcée en DEV), « Pendant ton absence » après une minute, « Rejoindre » à code vide (affiche un message), boutons à deux appuis à 420 ms (justes à 60 img/s), caméra qui entre dans les murs, rochers des coins du plan G : notés, rien changé.
+
+### 4. Les deux décisions
+
+- **Le dragon et les géants** : sa trajectoire monte au-dessus de chaque bâtiment, pattes au moins 8 m au-dessus du toit (`drgToits`, `drgBas`), et redescend ailleurs (on peut toujours le toucher) ; refaite quand un bâtiment change. Hauteurs mesurées : Hall 83,4 m, Hall des éléments 80,4, Arsenal 68,1, Sanctuaire 59,6.
+- **`matVerse`** : retiré (jamais appelé). Le stock personnel reste au joueur, sert après la caisse et le suit s'il part.
+
+### 5. Le nettoyage (un commit par sorte)
+
+- Code mort : `matVerse`, `TPLOT` (île) ; `guideNear`, `GUIDER`, `fxPoseTout`, `btnUlt`, `GLASS` (Dernier Toit) ; `vignetteStudio`, `trianglesFormeStudio` (Atelier) : **68 lignes retirées** (commit `d3f92e8`).
+- Doublons : la feuille des retouches de l'Atelier reprend celle des scènes. Aucun doublon exact dans l'île, L'Île des Cinq ni Dernier Toit ; ceux entre la page de l'Atelier et la Planche sont gardés (deux pages séparées).
+- Travail par image : les obstacles de l'île (5 826 cercles au palier 6) étaient refaits deux fois par image → une fois par image (`LOBC`), et la marche ne teste que ceux à portée du pas.
+- Dernier Toit : **21 images 3D sur 21 identiques au pixel près** avant et après (références prises au commit de départ). Écrans : seul le numéro V8.4 change.
+- Gardé exprès : l'ancien code des vraies îles (barre et sélecteur d'armes, menus bleu nuit, `PLAN`, `planPlace`, `roadPlan`), `CAMPN`, `heroLigne`.
+
+### 6. Le rangement
+
+- `atelier/NOTES.md` : 111 Ko → 29 Ko (l'état d'aujourd'hui, les versions V21.6 à V22.3) ; le reste en tête de `atelier/docs/HISTORIQUE.md`.
+- `atelier/tests/anciens/` : aucun nouveau test à y ranger (tous passent ou servent).
+- Branches déjà fusionnées dans `main` : le serveur refuse leur suppression depuis cette session (403). **À supprimer à la main** : `claude/atelier-direct-tab-erew7c`, `claude/inspiring-goldberg-h8tsuo`, `claude/inspiring-mayer-s1vvg3`, `claude/studio-atelier-game-creator-4knj25`, `crew-celeste`, `effets`, `fix-sauvegarde`, `geants`, `ile-vivante`, `iles-essai`, `qualite`, `ressources`, `socle-packs`.
+
+### 7. À l'arrivée
+
+(rempli à la publication)
