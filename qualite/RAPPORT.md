@@ -85,7 +85,7 @@ Revérification sur la branche : voir § 7.
 - les 3 rouges du garde-fou (page publiée, numéro de version, pages de l'Atelier) : attendus avant `publier.sh` ; après publication, **garde-fou : OK (20 contrôles)** ;
 - `runbascule` (rouge, régression **du test**) : Chromium vide le stockage des pages `file://` au rechargement, bien plus souvent depuis que la page de test ne charge plus les polices de Google → servi en `http` ; vert 3 fois sur 3 ;
 - `runaj` (L'Île des Cinq, plantait sur une variable retirée en V16.1 ; invisible tant que la série ne lisait pas le code de sortie) → réparé ;
-- `dessin/test.js` (plantait dans la Planche : le panneau lu pendant qu'il se fermait) → le test attend le panneau posé ; Planche verte seule ;
+- `dessin/test.js` (plantait dans la Planche : le panneau lu pendant qu'il se fermait) → le test attend le panneau posé ; Planche verte seule ; les parties de l'Atelier qui suivent (Retoucher, Page 3D, Volet, Studio), jamais lancées jusque-là parce que la Planche plantait avant : **656 OK, 0 raté** ;
 - fragiles (rouges dans la série, verts seuls) rendus plus solides : `runplace` (http), `runvillageg` (attend l'annonce), Dernier Toit `armes2` (son rendu deux fois) ; `runessai` laissé tel quel (vert seul ; il joint un faux serveur local, qu'une page `http` inventée ne peut pas joindre).
 
 **Les agents, sur la branche** (`/home/user/terrain/ile/VERIF.md`, captures `v-*.png`) : les 8 points corrigés sont **OK** ; une île neuve, un aller-retour par les deux portails et un bâtiment ouvert : aucune erreur, rien de nouveau.
