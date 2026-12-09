@@ -93,7 +93,8 @@ function payRoads() {
   // le dallage, tiré vers l'œil, passait par-dessus le sol de la galerie)
   for (const n of ROADS.nodes) {
     if (n.gate) continue;
-    if (n.b && !n.hall && typeof PKS !== 'undefined' && PKS && PKS.on) continue; // (V19.16) île d'essai « au maximum » : plus de rond blanc sous les bâtiments, l'herbe jusqu'au socle (la place du Hall reste)
+    if (n.b && !n.hall && typeof PKS !== 'undefined' && PKS && PKS.on) continue;
+    if (n.hall && typeof planGOn === 'function' && planGOn()) continue; // (V22.2) au plan G, plus de rond blanc sous le Hall non plus // (V19.16) île d'essai « au maximum » : plus de rond blanc sous les bâtiments, l'herbe jusqu'au socle (la place du Hall reste)
     const r0 = n.place ? 0.4 : n.b && CAT[n.b.t].par ? CAT[n.b.t].par : Math.max(1, (n.R - (n.hall ? 7 : 3)) * 0.55); // (V21.6) la Grand-Place : dallée en entier
     ring(n.x, n.z, r0, n.R - 0.7, mid, mid, 0.1);
     ring(n.x, n.z, n.R - 0.7, n.R, edge, edge, 0.1);

@@ -200,7 +200,9 @@ function terraPlan() {
     }
     const TL = planGOn()
       ? FL.map(f =>
-          f[4] ? [f[0], f[1], f[4].R + 0.5, f[4].h, f[4].h - TGP] : [f[0], f[1], f[2] + 1.5, f[3], f[3]]
+          f[4]
+            ? [f[0], f[1], f[4].R + 0.5, f[4].h, TG_HERBE ? f[4].h : f[4].h - TGP]
+            : [f[0], f[1], f[2] + 1.5, f[3], f[3]]
         ).concat([
           [
             PLANG_PLACE[0],

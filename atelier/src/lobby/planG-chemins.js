@@ -148,7 +148,7 @@ function pgGrille(N, smp) {
       h[q] = smp(x, z);
       for (const T of TGS.L) {
         const dT = Math.hypot(x - T.x, z - T.z) - T.R;
-        if (dT > 0 && dT < 26) h[q] = Math.max(h[q], T.h - TGP - Math.max(0, dT - 0.5) * 0.55); // le talus d'herbe sous le muret (tgSol)
+        if (dT > 0 && dT < 26) h[q] = Math.max(h[q], T.h - TGP - Math.max(0, dT - 0.5) * 0.55); // le talus d'herbe sous le muret (tgSol ; gardé en V22.2 : les chemins ne changent pas de tracé)
       }
       let b = Math.hypot(x, z) > RI - 16 || h[q] < -0.4 || citProche(x, z, 6);
       if (!b && Math.hypot(x - PLANG_PLACE[0], z - PLANG_PLACE[1]) < PLANG_PLACE[2] + 4) b = true;
@@ -459,14 +459,22 @@ function pgNiveler(box, seul) {
         }
       });
     }
-    for (const q of vu) {
-      const dd = PGD[q];
-      PGD[q] = 0;
-      if (tg[q] !== tg[q]) continue;
-      TW[q] = dd < W0 ? Math.max(0.45, tg[q]) : tlerp(TW[q], Math.max(0.45, tg[q]), sst(W1, W0, dd));
+    if (!seul) {
+      for (const q of vu) {
+        const dd = PGD[q];
+        PGD[q] = 0;
+        if (tg[q] !== tg[q]) continue;
+        TW[q] = dd < W0 ? Math.max(0.45, tg[q]) : tlerp(TW[q], Math.max(0.45, tg[q]), sst(W1, W0, dd));
+      }
+      vu.length = 0;
     }
-    vu.length = 0;
   }
+  // (V22.2) la bande du chemin elle-même : là où deux chemins se touchent, le sol suit le plus proche (le dernier dessiné ne l'emporte plus)
+  if (seul)
+    for (const q of vu) {
+      PGD[q] = 0;
+      if (tg[q] === tg[q]) TW[q] = Math.max(0.45, tg[q]);
+    }
 }
 // (V22.0) les talus : autour des chemins, des bâtiments, des terrasses et de la Grand-Place, ce qui a été monté sur le relief de l'île (les collines de base, la Pelle)
 // ne fait plus de falaise : il remonte depuis eux en pente d'herbe (au plus PGT_PENTE) ; sous un bâtiment, ce qui a été creusé ne tombe pas en ravin (au plus PGT_BAS).
@@ -659,11 +667,11 @@ function pgMarche() {
 function pgRubans(quad, couleurs) {
   const C = [
     [
-      [-3.2, couleurs.edge],
-      [-2.5, couleurs.mid],
-      [2.5, couleurs.mid],
-      [3.2, couleurs.edge]
-    ],
+      [-3.2, couleurs.tEdge],
+      [-2.5, couleurs.tMid],
+      [2.5, couleurs.tMid],
+      [3.2, couleurs.tEdge]
+    ], // (V22.2) les avenues aussi en terre brune (« les chemins aussi »)
     [
       [-1.6, couleurs.tEdge],
       [-1.1, couleurs.tMid],
@@ -671,11 +679,11 @@ function pgRubans(quad, couleurs) {
       [1.6, couleurs.tEdge]
     ],
     [
-      [-2.2, couleurs.lEdge],
-      [-1.6, couleurs.lMid],
-      [1.6, couleurs.lMid],
-      [2.2, couleurs.lEdge]
-    ]
+      [-2.2, couleurs.tEdge],
+      [-1.6, couleurs.tMid],
+      [1.6, couleurs.tMid],
+      [2.2, couleurs.tEdge]
+    ] // (V22.2) les lacets aussi
   ];
   (ROADS.paths || []).forEach((P, pi) => {
     const n = P.pts.length,

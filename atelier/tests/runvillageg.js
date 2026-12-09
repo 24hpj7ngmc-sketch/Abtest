@@ -158,11 +158,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         zt = t ? T.z + Math.cos(t[0]) * (T.R + 1.5) : 0,
         xi = t ? T.x + Math.sin(t[0]) * (T.R - 1.5) : 0,
         zi = t ? T.z + Math.cos(t[0]) * (T.R - 1.5) : 0;
+      // (V22.2) plus de dallage ni de muret : de l'herbe à niveau, on y marche, rien n'arrête, aucun maillage
       return {
         t: T.b.t,
-        marche: Math.abs(g.walkAt(x, z, T.h + 0.5) - (T.h + 0.06)) < 0.05,
-        mur: g.tgBloque(x, z, xo, zo, T.h + 0.06),
+        marche: Math.abs(g.walkAt(x, z, T.h + 0.5) - T.h) < 0.15,
+        mur: !g.tgBloque(x, z, xo, zo, T.h + 0.06) && !g.tgBloque(xo, zo, x, z, T.h + 0.06),
         trou: !t || !g.tgBloque(xi, zi, xt, zt, T.h + 0.06),
+        rien: !g.TGS.root || g.TGS.root.children.length === 0,
         haut: Math.round(T.h)
       };
     });
@@ -175,8 +177,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     tk
   );
   ok(
-    'on marche sur le dallage, le muret arrête, le chemin passe par son ouverture',
-    te.every(o => o.marche && o.mur && o.trou),
+    'les terrasses sont de l’herbe à niveau (plus de dallage blanc ni de muret) : on y marche, rien n’arrête',
+    te.every(o => o.marche && o.mur && o.trou && o.rien),
     te
   );
   // 3. les places libres et la Grand-Place restent nettes : ni arbre, ni rocher
@@ -304,7 +306,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
           yi = g.walkAt(xi, zi, yo + 0.5);
         entrees.push({
           t: T.b.t,
-          ok: !g.tgBloque(xo, zo, xi, zi, yo) && Math.abs(yo - T.h) < 0.6 && yi >= T.h && yi - yo < 1.2,
+          ok: !g.tgBloque(xo, zo, xi, zi, yo) && Math.abs(yo - T.h) < 0.6 && yi >= T.h - 0.05 && yi - yo < 1.2,
           d: [
             Math.round(xo),
             Math.round(zo),

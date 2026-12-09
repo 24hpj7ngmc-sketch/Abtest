@@ -144,27 +144,22 @@ function tgChoisir(smp) {
   }
 }
 const tgDe = B => TGS.L.find(T => T.b === B);
-// (dans terraPlan) le sol d'une terrasse. Le relief est une grille de 4 m : pour qu'aucun triangle du sol ne passe par-dessus le dallage, le sol est de niveau
+// (jusqu'à la V22.1, TG_HERBE faux) (dans terraPlan) le sol d'une terrasse. Le relief est une grille de 4 m : pour qu'aucun triangle du sol ne passe par-dessus le dallage, le sol est de niveau
 // jusqu'à 6 m du muret et creusé de TGP mètres dessous (le dallage le couvre) ; dehors, en haut, la pente repart juste derrière le muret, aussi raide que la grille le permet
 // (la plus haute qu'un triangle venu du creux garde sous le dallage) ; en bas, un talus d'herbe sous le muret : le mur ne dépasse pas TGP + 0,9 m.
-const TGP = 2.5;
+const TGP = 2.5,
+  TG_HERBE = true; // (V22.2) les terrasses sans dallage ni muret : de l'herbe à niveau (tgSol)
 function tgSol(T, box) {
   const R = T.R,
     h = T.h,
     L = R + 26;
+  // (V22.2) « enlève les cercles blancs » : plus de dallage ni de muret, la terrasse est de l'herbe à niveau jusqu'à son bord, puis un talus d'herbe
+  // (en haut au plus 0,55, en bas au plus 0,7 : une pente verte)
   box(T.x - L, T.x + L, T.z - L, T.z + L, (q, px, pz) => {
-    const d = Math.hypot(px - T.x, pz - T.z);
-    if (d >= L) return;
-    // (V21.7) à une ouverture, le sol reste au niveau du dallage jusqu'à 3 m dehors : le chemin y arrive de plain-pied
-    if (d < R + 3 && d >= R - 6 && T.trous.length && tgDansTrou(T, Math.atan2(px - T.x, pz - T.z))) TW[q] = h;
-    else if (d < R - 6) TW[q] = h;
-    else if (d < R + 0.5)
-      TW[q] = h - TGP; // (V22.0) exactement : un creux plus bas laissait un trou sous le dallage
-    else {
-      const fr = (R + 5.26 - d) / 5.66;
-      if (fr > 0) TW[q] = Math.min(TW[q], h + (0.06 + TGP) / fr - TGP);
-      TW[q] = Math.max(TW[q], h - TGP - (d - R - 0.5) * 0.55);
-    }
+    const d = Math.hypot(px - T.x, pz - T.z) - R - 0.5;
+    if (d >= 26) return;
+    if (d < 0) TW[q] = h;
+    else TW[q] = Math.max(Math.min(TW[q], h + 0.55 * d), h - 0.7 * d);
   });
 }
 // (après roadPlan) les ouvertures du muret : là où un chemin arrive
@@ -192,6 +187,7 @@ function tgTrous() {
 const tgDansTrou = (T, a) => T.trous.some(t => Math.abs(Math.atan2(Math.sin(a - t[0]), Math.cos(a - t[0]))) < t[1]);
 // le maillage : le dallage (une couronne autour du bâtiment) et le muret (face dehors jusqu'au sol, dessus, face dedans), ouvert aux trous ; un seul maillage, la matière des bâtiments
 function tgDessiner(smp) {
+  if (TG_HERBE) smp = null; // (V22.2) plus de dallage ni de muret : rien à dessiner
   if (!TGS.root) {
     TGS.root = new THREE.Group();
     TGS.root.name = 'terrasses';
@@ -201,7 +197,7 @@ function tgDessiner(smp) {
     TGS.root.remove(m);
     m.geometry.dispose();
   }
-  if (!TGS.L.length) return;
+  if (!TGS.L.length || !smp) return;
   if (!TGS.mat) {
     const M0 = new THREE.MeshLambertMaterial({
       color: 0xe9edf3,
@@ -272,12 +268,13 @@ function tgDessiner(smp) {
 }
 // on marche sur la terrasse (un disque plat dans LWALK, lobby/village.js : walkAt)
 function tgMarche() {
-  for (const T of TGS.L) LWALK.push({ x: T.x, z: T.z, R: T.R - 0.35, y: T.h + 0.06 });
+  if (!TG_HERBE) for (const T of TGS.L) LWALK.push({ x: T.x, z: T.z, R: T.R - 0.35, y: T.h + 0.06 });
   if (typeof pgMarche === 'function') pgMarche(); // (V21.7) les ponts de bois (lobby/planG-chemins.js)
   if (typeof pgCoinsMarche === 'function') pgCoinsMarche(); // (V21.9) le ponton (lobby/planG-coins.js)
 }
 // le muret bloque : on ne le franchit pas (dans un sens ou dans l'autre) plus bas que son dessus, sauf par un trou
 function tgBloque(x0, z0, x1, z1, y) {
+  if (TG_HERBE) return false; // (V22.2) plus de muret
   for (const T of TGS.L) {
     const d0 = Math.hypot(x0 - T.x, z0 - T.z) < T.R,
       d1 = Math.hypot(x1 - T.x, z1 - T.z) < T.R;
