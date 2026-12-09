@@ -133,7 +133,9 @@ const path = require('path');
             if (cols) {
               // (qualité) un cercle à 5 valeurs a une hauteur [y0, y1] : il ne bloque qu'un corps de 1,8 m qui le croise (comme dans lobby/boucle.js)
               const y = g.hAt(x, z);
-              if (cols.some(o => Math.hypot(x - o[0], z - o[1]) < o[2] && (o.length < 5 || (y < o[4] && y + 1.8 > o[3]))))
+              if (
+                cols.some(o => Math.hypot(x - o[0], z - o[1]) < o[2] && (o.length < 5 || (y < o[4] && y + 1.8 > o[3])))
+              )
                 bad.push(['mur', B.t, i]);
             } else if (Math.hypot(x - B.x, z - B.z) < g.rOf(B)) bad.push(['bat', B.t, i]);
           }
@@ -279,11 +281,7 @@ const path = require('path');
       P = g.vilMonde(B, pt[0], pt[1]); // (qualité) la vraie porte du géant (repère local → monde), plus « le rayon »
     return { d: Math.hypot(u[0] - P[0], u[1] - P[1]), dc: Math.hypot(u[0] - B.x, u[1] - B.z), r: g.rOf(B) };
   });
-  ok(
-    'le but est la porte du bâtiment (à son pied, pas au milieu)',
-    but.d < 1.5 && but.dc > 3,
-    but
-  );
+  ok('le but est la porte du bâtiment (à son pied, pas au milieu)', but.d < 1.5 && but.dc > 3, but);
   // la traînée et les points : un seul maillage, un lot, jamais recréés
   const vis = await G(() => {
     const g = __g(),
@@ -460,19 +458,22 @@ const path = require('path');
   // ---- cibles : un point, introuvable
   ok(
     'cible { x, z, nom } : un point ; une cible introuvable rend false',
-    (await G(v => {
-      const g = __g();
-      const a = g.yAller({ x: v[0], z: v[1], nom: 'le point' });
-      const nom = g.YA.art;
-      g.yAllerStop();
-      return (
-        a &&
-        nom === 'le point' &&
-        g.yAller({ t: 'verger-inexistant' }) === false &&
-        g.yAller({}) === false &&
-        g.yAller(null) === false
-      );
-    }, [vide.wx, vide.wz])) === true
+    (await G(
+      v => {
+        const g = __g();
+        const a = g.yAller({ x: v[0], z: v[1], nom: 'le point' });
+        const nom = g.YA.art;
+        g.yAllerStop();
+        return (
+          a &&
+          nom === 'le point' &&
+          g.yAller({ t: 'verger-inexistant' }) === false &&
+          g.yAller({}) === false &&
+          g.yAller(null) === false
+        );
+      },
+      [vide.wx, vide.wz]
+    )) === true
   );
   // ---- l'eau : un étang creusé en travers de la route
   // (qualité) le Hall est devenu un géant entouré de décors : on creuse l'étang sur une route de 45 m entre deux points libres de l'île (on cherche une route droite sèche, hors de tout bâtiment, où le sol se creuse)
@@ -490,16 +491,27 @@ const path = require('path');
           for (let t = -8; t <= 53 && libre; t += 3) {
             const x = qx + u[0] * t,
               z = qz + u[1] * t;
-            if (g.hAt(x, z) < 0.3 || g.save.vil.some(B => !g.CAT[B.t].pass && Math.hypot(x - B.x, z - B.z) < g.rOf(B) + 8))
+            if (
+              g.hAt(x, z) < 0.3 ||
+              g.save.vil.some(B => !g.CAT[B.t].pass && Math.hypot(x - B.x, z - B.z) < g.rOf(B) + 8)
+            )
               libre = false;
           }
           if (!libre) continue;
-          // (qualité) la grille du relief : 161 × 161 points de 4 m, de -320 à 320 (avant : 121 × 121, de -240 à 240)
-          for (let j = 0; j < 161; j++)
-            for (let i = 0; i < 161; i++) if (Math.hypot(i * 4 - 320 - C[0], j * 4 - 320 - C[1]) < 16) g.TH[i + j * 161] = -4;
+          // (ménage du 09/12) la grille du relief lue dans le jeu (VW × VW points de VC m, de -VH à VH : 241 × 241 de 4 m depuis la V19.6 ; avant : 161, puis 121)
+          for (let j = 0; j < g.VW; j++)
+            for (let i = 0; i < g.VW; i++)
+              if (Math.hypot(i * g.VC - g.VH - C[0], j * g.VC - g.VH - C[1]) < 16) g.TH[i + j * g.VW] = -4;
           g.terrDraw();
           // le creux doit barrer la route : sous l'eau (-0,7 m) au centre et à 6 m de chaque côté de la route
-          if ([[0, 0], [-u[1] * 6, u[0] * 6], [u[1] * 6, -u[0] * 6]].every(o => g.hAt(C[0] + o[0], C[1] + o[1]) < -0.75)) return { S, C, D };
+          if (
+            [
+              [0, 0],
+              [-u[1] * 6, u[0] * 6],
+              [u[1] * 6, -u[0] * 6]
+            ].every(o => g.hAt(C[0] + o[0], C[1] + o[1]) < -0.75)
+          )
+            return { S, C, D };
           g.TH.fill(0); // le sol est verrouillé ici : on essaie ailleurs
           g.terrDraw();
         }
