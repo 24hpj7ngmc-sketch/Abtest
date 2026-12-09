@@ -4,7 +4,7 @@ Un rapport par ménage, le plus récent en haut.
 
 ## Ménage du 09/12 · V22.3
 
-- **Départ** : `main` à la V22.2 (commit `4ccaa8c`). **Arrivée** : V22.3 (commit de publication : voir `git log` de `main`).
+- **Départ** : `main` à la V22.2 (commit `4ccaa8c`). **Arrivée** : V22.3 (commit de publication `2486248`, suivi de ce rapport).
 - Branche de travail : `claude/grand-menage-v21-9-wxwth4`, un commit par sorte de travail (réparations, tests, nettoyage, rangement).
 
 ### 1. Les séries
@@ -81,4 +81,30 @@ Revérification sur la branche : voir § 7.
 
 ### 7. À l'arrivée
 
-(rempli à la publication)
+**Série complète** sur la branche (commit `80fb6ad`, 59 min) : **179 verts sur 189**. Puis :
+- les 3 rouges du garde-fou (page publiée, numéro de version, pages de l'Atelier) : attendus avant `publier.sh` ; après publication, **garde-fou : OK (20 contrôles)** ;
+- `runbascule` (rouge, régression **du test**) : Chromium vide le stockage des pages `file://` au rechargement, bien plus souvent depuis que la page de test ne charge plus les polices de Google → servi en `http` ; vert 3 fois sur 3 ;
+- `runaj` (L'Île des Cinq, plantait sur une variable retirée en V16.1 ; invisible tant que la série ne lisait pas le code de sortie) → réparé ;
+- `dessin/test.js` (plantait dans la Planche : le panneau lu pendant qu'il se fermait) → le test attend le panneau posé ; Planche verte seule ;
+- fragiles (rouges dans la série, verts seuls) rendus plus solides : `runplace` (http), `runvillageg` (attend l'annonce), Dernier Toit `armes2` (son rendu deux fois) ; `runessai` laissé tel quel (vert seul ; il joint un faux serveur local, qu'une page `http` inventée ne peut pas joindre).
+
+**Les agents, sur la branche** (`/home/user/terrain/ile/VERIF.md`, captures `v-*.png`) : les 8 points corrigés sont **OK** ; une île neuve, un aller-retour par les deux portails et un bâtiment ouvert : aucune erreur, rien de nouveau.
+
+**Poids** (`node qualite/poids.js note`, comparé à la V18.8) :
+
+| | V22.2 (départ) | V22.3 | depuis V18.8 |
+|---|---|---|---|
+| index.html | 3 710 Ko | 3 712 Ko | +7,7 % |
+| téléchargé (gzip) | 1 206 Ko | 1 207 Ko | +7,4 % |
+| page de l'Atelier | 2 193 Ko | 2 192 Ko | +15,8 % ⚠ |
+| mémoire JS | 41 Mo | 40 Mo | +17,6 % ⚠ |
+| triangles / dessins par image | 184 918 / 247 | 184 918 / 247 | 0 % |
+
+Le ménage ne change presque pas le poids (le code retiré est petit) ; les deux ⚠ viennent des versions V18.9 à V22.2 (l'Atelier, la charte, le plan G), pas d'ici.
+
+### 8. Ce qui reste
+
+- **Pas vérifié** : un vrai iPhone (GPU, Safari, son), le **multi à deux** (crew, visite, invité : le banc de test des agents ne s'est pas connecté), une vraie partie complète (20 vagues, 10 jours : trop lent en rendu logiciel), améliorer, poser un bâtiment, poser un décor par la roue, ouvrir le coffre du jour à la main.
+- À trancher par Grand Dieu tout-puissant : « Compétence » qui dépasse de son rond (à voir sur l'iPhone) ; le Guide qui s'ouvre à l'arrivée sur l'île d'essai au niveau 6 ; le mot « Esclaves » ; au palier 3, la Taverne posée sur l'escalier du Sanctuaire (la porte s'ouvre désormais au pied des murs, mais les deux bâtiments se touchent).
+- Les 13 branches déjà fusionnées (§ 6) : à supprimer à la main.
+- L'environnement des séries doit avoir `esbuild` et `sharp` dans `/opt/npm-tools` (`npm install --no-save` y efface playwright : installer les trois ensemble).

@@ -116,9 +116,14 @@ module.exports = async function testPlanche(chromium, args, note) {
       await tape('#bMore');
       await tape('.pop button[data-k="' + k + '"]');
     };
+    // (ménage du 09/12) le panneau s'ouvre et se ferme en glissant : on attend qu'il soit posé avant de le lire (sur une machine chargée, on le lisait encore ouvert pendant qu'il se fermait)
     const panneau = async ouvert => {
-      const vu = await p.locator('#panel').isVisible();
-      if (vu !== ouvert) await tape('#bPanel');
+      for (let i = 0; i < 3; i++) {
+        await p.waitForTimeout(400);
+        if ((await p.locator('#panel').isVisible()) === ouvert) return;
+        await tape('#bPanel');
+        await p.locator('#panel').waitFor({ state: ouvert ? 'visible' : 'hidden', timeout: 5000 }).catch(() => {});
+      }
     };
 
     // 1. l'Atelier : le segment « 2D » de l'en-tête (le même que celui de l'accueil depuis l'étape 3 du 03/12) ouvre Planche
