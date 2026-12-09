@@ -391,31 +391,37 @@ const ATH = (() => {
     };
     ctx.save();
     ctx.lineJoin = 'round';
-    for (const g of pings || []) {
-      const q = versCarte(g.x, g.y);
-      if (!q) continue;
-      const [x, y, hors] = bord(q),
-        c = (PINGS[g.type] || PINGS.ici).couleur;
-      ctx.globalAlpha = hors ? 0.7 : 1;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(ec, ec);
-      ctx.fillStyle = 'rgba(8,28,38,.85)';
-      ctx.strokeStyle = c;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, 10, 0, 6.2832);
-      ctx.fill();
-      ctx.stroke();
-      ctx.translate(-7, -7);
-      ctx.scale(14 / 24, 14 / 24);
-      ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
-      ctx.stroke(new Path2D((PINGS[g.type] || PINGS.ici).d));
-      ctx.restore();
-    }
+    // (ménage du 09/12) les pings sont dessinés par-dessus les autres joueurs (un ping posé à ses pieds était caché sous son rond chez ses coéquipiers), sous ma flèche
+    let pingsFaits = false;
+    const dessinePings = () => {
+      pingsFaits = true;
+      for (const g of pings || []) {
+        const q = versCarte(g.x, g.y);
+        if (!q) continue;
+        const [x, y, hors] = bord(q),
+          c = (PINGS[g.type] || PINGS.ici).couleur;
+        ctx.globalAlpha = hors ? 0.7 : 1;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(ec, ec);
+        ctx.fillStyle = 'rgba(8,28,38,.85)';
+        ctx.strokeStyle = c;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 10, 0, 6.2832);
+        ctx.fill();
+        ctx.stroke();
+        ctx.translate(-7, -7);
+        ctx.scale(14 / 24, 14 / 24);
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.stroke(new Path2D((PINGS[g.type] || PINGS.ici).d));
+        ctx.restore();
+      }
+    };
     const L = (joueurs || []).slice().sort((a, b) => (a.moi ? 1 : 0) - (b.moi ? 1 : 0));
     for (const g of L) {
+      if (g.moi && !pingsFaits) dessinePings();
       const q = versCarte(g.x, g.y);
       if (!q) continue;
       const [x, y, hors] = bord(q),
@@ -476,6 +482,7 @@ const ATH = (() => {
       }
       ctx.restore();
     }
+    if (!pingsFaits) dessinePings();
     ctx.restore();
   }
 
