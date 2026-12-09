@@ -367,7 +367,8 @@ const path = require('path');
     !fs
       .readdirSync('src', { recursive: true })
       .filter(f => /\.js$/.test(f))
-      .some(f => /JeuEssai|['"]essai['"]/.test(fs.readFileSync(path.join('src', f), 'utf8')))
+      // (ménage du 09/12) le jeu d'essai : JeuEssai, sa fiche (id 'essai') ou son lancement ; « sorte: 'essai' » désigne les îles d'essai (V18.9), pas ce jeu
+      .some(f => /JeuEssai|id: ['"]essai['"]|jeuGo\(['"]essai['"]/.test(fs.readFileSync(path.join('src', f), 'utf8')))
   );
 
   // ---------- les deux fiches réelles, lues : menus comme avant, version lue dans les jeux

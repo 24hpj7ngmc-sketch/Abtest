@@ -133,7 +133,17 @@ const faux = require('./fauxnuage.js');
               g.cielOk();
               if (g.CIEL.on) g.cielSortir();
               return (
-                g.save.vil.length === n0 + 1 || ['échec', g.CIEL.why, x, z, g.save.gold, g.save.az, g.CREW.role, g.CREW.on, g.CREW.home]
+                g.save.vil.length === n0 + 1 || [
+                  'échec',
+                  g.CIEL.why,
+                  x,
+                  z,
+                  g.save.gold,
+                  g.save.az,
+                  g.CREW.role,
+                  g.CREW.on,
+                  g.CREW.home
+                ]
               );
             }
         return false;
@@ -165,7 +175,15 @@ const faux = require('./fauxnuage.js');
   ok('seule, rien n’est écrit dans le journal (personne ne le lirait)', !(await journal(A, code)));
   ok(
     'seule, la fenêtre ne s’ouvre pas (rien de neuf)',
-    !(await ouvert(A)) && !(await G(A, () => __g().absCalc(__g().absSource(), false, false).rows.length))
+    // (ménage du 09/12) une île neuve a des récoltes prêtes (éclats du Hall, Carrière, coffre du jour) : déjà là au tout premier chargement, elles ne sont pas « manquées » ; seul le journal compte ici
+    !(await ouvert(A)) &&
+      !(await G(
+        A,
+        () =>
+          __g()
+            .absCalc(__g().absSource(), false, false)
+            .rows.filter(r => !r.tel).length
+      ))
   );
   // ---------- Bob rejoint (et visite), Alice le nomme adjoint ----------
   // (crew céleste) une île commence seule : Alice en fait d'abord un crew céleste, sinon personne ne la rejoint
@@ -480,8 +498,11 @@ const faux = require('./fauxnuage.js');
   await pause(500);
   await G(A, () => (__g().ABS.pend = true));
   await G(A, () => {
-    __g().save.hv.s.marchand = 1;
-    __g().persist();
+    // (ménage du 09/12) une île neuve n'a plus de Marchand (V18.1) : l'affûtage de l'Arsenal (posé par Alice au début) est prêt
+    const g = __g();
+    if (g.save.prep) delete g.save.prep.aff;
+    g.save.hv.s.armes = 1;
+    g.persist();
   });
   await A.ctx.setOffline(true);
   await recharge(A);

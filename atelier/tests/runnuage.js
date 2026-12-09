@@ -38,13 +38,13 @@ const faux = require('./fauxnuage.js');
       }
       return false;
     };
-  const A = await mk('A'),
-    B = await mk('B');
-  // 1. connexion anonyme
+  // 1. connexion anonyme ; (ménage du 09/12) l'état de A est lu avant d'ouvrir B : ~5 s après le chargement, l'île demande son code toute seule (crewHomeBoot)
+  const A = await mk('A');
   ok(
     'actif avec __nuage, état « off » avant toute demande',
     await G(A, () => __g().NUAGE.actif === true && __g().NUAGE.etat === 'off')
   );
+  const B = await mk('B');
   const ua = await G(A, async () => {
     const N = __g().NUAGE;
     await N.pret();
