@@ -21,6 +21,5 @@ cielDisc
 lobAct
 vilMonde
 PLOTS
-TPLOT
 bpPage
 vilV

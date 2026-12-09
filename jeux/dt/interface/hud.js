@@ -265,8 +265,7 @@ function uiTick(dt) {
     ath.el.bJump.classList.toggle('clb', clb);
   }
   // compétence et ultime : ceux du héros (mode fuite), sinon Missile et Onde
-  const btnComp = ath.el.bAb,
-    btnUlt = ath.el.bUlt;
+  const btnComp = ath.el.bAb;
   if (S.hero) {
     const hero = HEROS[S.hero];
     setLbl('bAb', hero.sk);

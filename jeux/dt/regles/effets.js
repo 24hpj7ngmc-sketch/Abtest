@@ -8,7 +8,7 @@
 // annonce la sienne (orbePrise) par le réseau.
 // Où tombe une orbe : le joueur est sur le toit, les zombies dans la rue et dans les étages. L'orbe tombe donc TOUJOURS SUR LE TOIT, à l'endroit du toit le
 // plus proche de la mort du zombie (à 1,8 m des bords au moins, sur une case praticable : orbePlace), écartée des autres orbes.
-// Fournit aux autres dossiers : FX_CLES, fxMaj, fxPoseTout, orbesStep, orbeTue, orbePrise, diffK, fxOnde (interface : effets.js ; tests).
+// Fournit aux autres dossiers : FX_CLES, fxMaj, orbesStep, orbeTue, orbePrise, diffK, fxOnde (interface : effets.js ; tests).
 
 const FX_CLES = [
   'degats',
@@ -47,10 +47,6 @@ function fxMaj(S, k, total) {
     S.p.hpMax = heroHp(S);
     if (S.p.hp > 0) S.p.hp = Math.min(S.p.hpMax, S.p.hp + Math.max(0, S.p.hpMax - avant));
   }
-}
-// tous les totaux d'un coup ({ clé: total }) : la reprise d'une partie, les tests
-function fxPoseTout(S, totaux) {
-  for (const k of FX_CLES) fxMaj(S, k, totaux && totaux[k]);
 }
 
 // ---------------------------------------------------------------- la difficulté qui monte (mode fuite seulement)

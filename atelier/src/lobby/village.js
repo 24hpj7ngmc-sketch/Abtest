@@ -1582,22 +1582,7 @@ function vilPlace(k, x, z, ry) {
 }
 // village d'exemple : un relief (colline à l'est, mare à l'ouest, butte au sud) et tous les bâtiments posés, pour voir ce que donne une île aménagée
 let lQuiet = false;
-// (géants) les parcelles d'avant (TPLOT, PLOTS) ne servent plus à poser : le village suit le plan (lobby/plan.js, planPlace) au rapport de l'évolution de l'île.
-// TPLOT et PLOTS ne sont plus lus que par le dessin du terrain (parcelles vides) et par les anciens tests : les installateurs d'îles d'avant (Hall des éléments, Sanctuaire, Mairie, Atelier) posent par planSpot.
-const TPLOT = {
-  maison: 0,
-  armes: 1,
-  taverne: 2,
-  mine: 3,
-  marchand: 4,
-  musee: 5,
-  elem: 7,
-  sanct: 6,
-  mairie: 10,
-  camp: 11,
-  atelier: 8,
-  carriere: 9
-};
+// (géants) les parcelles d'avant (PLOTS) ne servent plus à poser : le village suit le plan (lobby/plan.js, planPlace) au rapport de l'évolution de l'île ; PLOTS n'est plus lu que par le dessin du terrain (parcelles vides). Les installateurs d'îles d'avant (Hall des éléments, Sanctuaire, Mairie, Atelier) posent par planSpot.
 // neuve : une île neuve (le Hall, une Carrière, l'Atelier, la Mairie et le Sanctuaire sur leurs places du plan, sans l'avenue du village d'exemple)
 const NEUVE = ['carriere', 'atelier', 'mairie', 'sanct'],
   DEMO = ['maison', 'armes', 'musee', 'marchand', 'elem', 'sanct', 'mairie', 'atelier', 'carriere'];

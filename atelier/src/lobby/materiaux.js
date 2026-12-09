@@ -143,15 +143,7 @@ function matGagner(o, de) {
   if (typeof gainsVol === 'function') gainsVol({ de, az: g.az, mb: g.mb });
   return g;
 }
-// chez soi, sur son île de crew passée à 2 membres ou plus : son stock part une fois à la caisse (« tout à la caisse »)
-function matVerse() {
-  if (!matCrew() || CREW.on || VISIT.on) return;
-  for (const m of MATK)
-    if (save[m] > 0) {
-      crewDonMat(m, save[m]);
-      save[m] = 0;
-    }
-}
+// (ménage du 09/12) le stock gardé par un joueur quand son île devient un crew reste à lui : il sert après la caisse (matPayer) et le suit s'il quitte le crew ; il n'est jamais versé à la caisse (l'ancienne matVerse, jamais appelée, est retirée)
 // ---- l'affichage
 // une petite icône : l'or (pièce), l'Alzium (cristal bleu), le Marbrufle (bloc de marbre blanc veiné de bleu)
 const matIcone = m => '<i class="mat-ic mat-' + m + '"></i>';

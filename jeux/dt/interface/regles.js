@@ -3,25 +3,18 @@
 // La grande carte a sa ligne « Règles » (V6.3 : plus de bouton en haut à droite). La fiche (#guideV) est rangée comme dans tous les jeux de Frédéric, cinq onglets dans cet ordre :
 // Le but · Perdre · Commandes · Ce jeu · Ce que ça rapporte. La partie est en pause tant qu'elle est ouverte (comme l'arbre : running = false).
 // Le bouton à gauche de « Retour » relance le tuto pas à pas (tutoriel.js) quand il peut partir (jour 1, avant de lancer le jour).
-// Fournit : GUIDEP, GUIDER (où il se tient, à quelle distance le bouton apparaît : lus aussi par affichage/guide.js et la mini-carte),
-//   guideNear, rulesOpen (bouton, grande carte), guideShow, CMDS, RULES_TOIT.
+// Fournit : GUIDEP (où il se tient : lu aussi par affichage/guide.js et la mini-carte),
+//   rulesOpen (grande carte), guideShow, CMDS, RULES_TOIT.
 // Utilise des règles : H, ROADS, J1, dayCount, bossN, INV_DAY, invCap, NLV, HEROS, ELKEYS, ELNOM, ELFX, WKEYS, PLANKS_MAX, ZIPS, NODES, RELEVE (s'il existe), atkShare, CHG_ON, CHG_OFF ;
 // de l'interface : LOBBY (lobby.js), tutoPossible et tutoStart (tutoriel.js), openMap (carte.js) ; des sons : SND.
 // Tout est lu dans des fonctions (les constantes des autres dossiers n'existent pas encore au chargement de l'interface).
-// Les tests (tests/guidetest.js) appellent rulesOpen, guideNear, RULES_TOIT, #guideV, #guTabs, #guB, #guA, #guX.
+// Les tests (tests/guidetest.js) appellent rulesOpen, RULES_TOIT, #guideV, #guTabs, #guB, #guA, #guX.
 
 // ---------------------------------------------------------------- où se tient le Guide
 // sur le toit (à la hauteur H), à 4,5 m du départ du joueur (x 0, z −7, face au nord), sur sa gauche : vu du départ, son étiquette passe
 // entre la mini-carte et le panneau du jour ; loin de la boutique, du château d'eau, de l'emplacement de tourelle « bord nord » (3 m),
-// du poteau de la tyrolienne nord (6,5 m) et du bord du toit (2,6 m). Le bouton « Règles » apparaît à moins de GUIDER m.
-const GUIDEP = { x: -3, z: -10.4 },
-  GUIDER = 3.5;
-// le joueur est-il près du Guide (sur le toit, à moins de GUIDER) ? mode fuite seulement
-function guideNear() {
-  if (!S || S.mode !== 'out') return false;
-  const p = S.p;
-  return Math.abs(p.y - H) < 1.3 && Math.hypot(p.x - GUIDEP.x, p.z - GUIDEP.z) < GUIDER;
-}
+// du poteau de la tyrolienne nord (6,5 m) et du bord du toit (2,6 m).
+const GUIDEP = { x: -3, z: -10.4 };
 // V6.3 : plus de bouton « Règles » en haut à droite : la fiche s'ouvre par la ligne « Règles » de la carte (carte.js)
 
 // ---------------------------------------------------------------- la fiche des règles (le même panneau qu'au lobby)

@@ -13,7 +13,6 @@ matPeut
 matPayer
 matRendre
 matGagner
-matVerse
 matPrixHTML
 matEncart
 matEncartIcones

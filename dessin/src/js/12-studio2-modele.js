@@ -132,7 +132,6 @@ function formeStudio(f) {
   }
   return SM.formes.get(f);
 }
-const trianglesFormeStudio = f => formeStudio(f).v.length / 9;
 // la couleur d'une pièce, en nombre (P : les couleurs de l'élément)
 function couleurStudio(p, P) {
   if (SM.gris) return GRIS_MAQUETTE_STUDIO;

@@ -285,24 +285,6 @@ function pastilleStudio(qui) {
   p.style.background = q[2];
   return p;
 }
-// la vignette d'une carte : sa première image de référence, sinon l'icône de son étape sur la couleur de son élément
-function vignetteStudio(c) {
-  const v = cree('div', 'stvg'),
-    el = ELEMENTS_STUDIO.find(e => e[0] === c.element) || ELEMENTS_STUDIO[0];
-  // (sa première image de référence, sinon la photo de son modèle, sinon la vignette de son modèle publié)
-  const src = (c.refs.length && c.refs[0].vig) || c.vig || c.vigc || (c.publie && typeof vignetteDe === 'function' && vignetteDe(PAGE + '|' + c.publie)) || '';
-  if (src) {
-    const im = cree('img');
-    im.alt = '';
-    im.src = src;
-    v.appendChild(im);
-  } else {
-    v.style.background = 'linear-gradient(135deg,' + el[2] + '55,' + el[2] + '18)';
-    v.style.color = el[2];
-    v.appendChild(ico(c.etape === ETAPES_STUDIO.length - 1 ? 'coche' : ETAPES_STUDIO[c.etape].i));
-  }
-  return v;
-}
 // la feuille du Studio (monte du bas ; à lui, pour ne rien changer aux feuilles de la page 3D)
 function feuilleStudio(titre, remplir) {
   const f = $('#stfeuille');
