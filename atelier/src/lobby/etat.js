@@ -92,8 +92,9 @@ function lobSpawn(from) {
     LB.yaw = G.reveil.yaw;
   } else if (from !== 'maison' && typeof planGOn === 'function' && planGOn() && save.vil.some(B => B.t === 'hall')) {
     // (V21.6) le plan G : on arrive sur la Grand-Place, tourné vers la montagne (le Palais est au fond des bois, un hameau à découvrir)
+    // (ménage du 09/12) depuis la V22.1, la fontaine est au milieu de la place : on arrive devant elle (côté sud), et non plus dedans
     LB.x = PLANG_PLACE[0];
-    LB.z = PLANG_PLACE[1];
+    LB.z = PLANG_PLACE[1] - (typeof PGV_FONT === 'number' ? 2.4 * PGV_FONT + 3 : 0);
     LB.yaw = Math.PI;
   } else {
     const H = save.vil.find(B => B.t === 'maison');

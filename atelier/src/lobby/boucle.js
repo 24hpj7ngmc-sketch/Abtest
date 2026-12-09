@@ -11,7 +11,8 @@ function lobTurn(dx, dy) {
 // la Mine d'étoiles aussi : la butte, les parois de la galerie et de la salle, les wagonnets ; le Hall des éléments : ses pierres levées ou ses colonnes et leur balustrade, les autels, le bassin du cœur
 // (ménage du 09/12) pendant une image (lobbyTick), la liste n'est faite qu'une fois pour chaque sorte (plusieurs milliers de cercles sur l'île d'essai au niveau 6) :
 // la marche, l'arme en main, les tirs relisent la même ; hors de l'image (un appui, un message), elle est refaite à chaque appel
-const LOBC = { on: false, tous: null, sans: null };
+const LOBC = { on: false, tous: null, sans: null },
+  LRI = { triangles: undefined, calls: undefined }; // (ménage du 09/12) les chiffres du dernier rendu de la scène (compteur DEV)
 function lobCercles(sansCombat) {
   if (LOBC.on) {
     const k = sansCombat ? 'sans' : 'tous';
@@ -229,6 +230,7 @@ function lobbyTick(dt, now) {
   if (LB.tool === 'main' || roueArme) {
     if (GUIDE.g && !GUIDE.tp) see({ k: 'guide', id: 'guide' }, GUIDE.x, GUIDE.z, 4.4);
     for (const G of LGAMES) if (Math.abs(LB.y - G.y) < 3) see({ k: 'portal', G, id: G.id }, G.x, G.z, 7.5); // un portail ne s'ouvre qu'à son étage
+    const pgOn = typeof planGOn === 'function' && planGOn();
     for (const B of save.vil) {
       const C = CAT[B.t],
         u = C.fix && vilV.get(B.id) && vilV.get(B.id).userData;
@@ -236,6 +238,17 @@ function lobbyTick(dt, now) {
       if (u && u.porte) {
         const q = vilMonde(B, u.porte[0], u.porte[1]);
         see({ k: C.act, id: B.t + lvOf(B), B }, q[0], q[1], 4.4);
+        // (ménage du 09/12) une porte qu'on n'atteint pas : au plan G, elle tombe loin sous le bâtiment (l'escalier du Sanctuaire céleste dépasse sa terrasse, les lacets
+        // arrivent sur son flanc) ; ailleurs, un bâtiment voisin est posé dessus (au palier 3, la Taverne sur l'escalier du Sanctuaire). On ouvre aussi au pied de ses murs, à son niveau.
+        if (
+          Math.abs(LB.y - B.y) < 3 &&
+          Math.hypot(u.porte[0], u.porte[1]) > rOf(B) + 1 &&
+          ((pgOn && hAt(q[0], q[1]) < B.y - 4) || save.vil.some(V => V !== B && CAT[V.t].up && Math.hypot(V.x - q[0], V.z - q[1]) < rOf(V)))
+        ) {
+          const d = Math.hypot(LB.x - B.x, LB.z - B.z) || 1,
+            R = rOf(B) + 2.5;
+          see({ k: C.act, id: B.t + lvOf(B), B }, B.x + ((LB.x - B.x) / d) * R, B.z + ((LB.z - B.z) / d) * R, 4.4);
+        }
         for (const H of u.heroes || []) {
           const a = vilMonde(B, H.x - Math.sign(H.x) * 1.6, H.z);
           see({ k: 'heros', e: H.el, id: 'heros' + H.el, B }, a[0], a[1], 2.3);
@@ -797,6 +810,12 @@ function lobbyTick(dt, now) {
     toastT = 0;
   }
   cbTick(dt, now);
-  if (!window.__norender) renderer.render(lob, lcam);
+  if (!window.__norender) {
+    renderer.render(lob, lcam);
+    // (ménage du 09/12) les chiffres du rendu de la scène, gardés pour le compteur DEV : renderer.info est remis à zéro à chaque rendu, et les petites vues (vignettes de la roue…) passent parfois après
+    const RI = renderer.info.render;
+    LRI.triangles = RI.triangles;
+    LRI.calls = RI.calls;
+  }
   window.__lframes = (window.__lframes || 0) + 1;
 }

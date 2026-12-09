@@ -1939,7 +1939,8 @@ module.exports = async function testOutils(chromium, args, note) {
     const e2 = await ev(() => ({ vue: window.PLANCHE.etat().vue, url: location.pathname.split('/').pop(), trait: window.PLANCHE.etat().annulables }));
     verifie('dans Planche, un trait sur la toile ne change pas de page', e2.vue === 'editeur' && e2.url === 'planche.html' && e2.trait === 1, JSON.stringify(e2));
     await p.locator('#bSave').tap();
-    await p.waitForFunction(() => !window.PLANCHE.etat().nonEnregistre, null, { timeout: 10000 });
+    // (ménage du 09/12) 30 s : sur une machine chargée, l'enregistrement (les images des calques) dépassait 10 s
+    await p.waitForFunction(() => !window.PLANCHE.etat().nonEnregistre, null, { timeout: 30000 });
     await p.waitForTimeout(300);
     await p.locator('#bBack').tap();
     await p.waitForFunction(() => window.PLANCHE.etat().vue !== 'editeur', null, { timeout: 10000 });

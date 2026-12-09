@@ -187,11 +187,14 @@ const SHOT = !!process.env.SHOT;
     return { col: r.d.col, need: r.d.need, az: g.BAR.dragon[r.d.col], k: r.k };
   });
   // (la visée assistée peut toucher un autre dragon que le premier : on compare à celui qui est tombé)
+  // (ménage du 09/12) la règle porte sur les coups reçus (3 à 5), pas sur les tirs lancés : un dragon file à ~10 m/s et des tirs le manquent
   let last = null,
     tirs = 0;
-  for (let i = 0; i < 40; i++) {
+  const besoin = {};
+  for (let i = 0; i < 60; i++) {
     await pose();
     last = await tire();
+    if (last && last.k) besoin[last.k] = last.need;
     tirs++;
     await W(60);
     const s = await G(k => {
@@ -212,9 +215,11 @@ const SHOT = !!process.env.SHOT;
       ch: g.bebTous().filter(r => !r.mort && r.ch > g.bebT()).length
     };
   }, info.k);
-  ok('un dragon touché 3 à 5 fois tombe (' + tirs + ' tirs lancés)', r3.nTue === 1 && tirs >= 3 && tirs <= 5 + 8, {
+  const nTombe = r3.last && besoin[r3.last.k];
+  ok('un dragon touché 3 à 5 fois tombe (' + tirs + ' tirs lancés)', r3.nTue === 1 && tirs >= 3 && nTombe >= 3 && nTombe <= 5, {
     r3,
-    tirs
+    tirs,
+    nTombe
   });
   ok('son Alzium (' + r3.last.col + ' : ' + r3.last.az + ') est crédité', r3.az - az0 === r3.last.az && r3.last.az > 0, {
     az0,

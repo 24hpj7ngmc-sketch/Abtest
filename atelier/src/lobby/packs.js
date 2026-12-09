@@ -1908,7 +1908,14 @@ function pksCompteur(dt) {
       const e = document.getElementById(i);
       return !!e && !e.hidden;
     },
-    on = !!(save && save.dev) && !window.__nocompteur && !vu('selV') && !vu('crewV'); // caché sous l'écran « Sur quelle île tu vas ? »
+    // caché sous l'écran « Sur quelle île tu vas ? » ; (ménage du 09/12) et sous les panneaux, la carte et la roue ouverte (il passait par-dessus leurs titres)
+    on =
+      !!(save && save.dev) &&
+      !window.__nocompteur &&
+      !vu('selV') &&
+      !vu('crewV') &&
+      !(typeof lobOv === 'function' && lobOv()) &&
+      !(typeof ROUE === 'object' && ROUE.R && ROUE.R.ouverte());
   if (!C.el) {
     C.el = document.createElement('div');
     C.el.id = 'pkCpt';
@@ -1920,7 +1927,7 @@ function pksCompteur(dt) {
   C.n++;
   if (C.t < 1) return;
   const I = renderer.info || {},
-    R = I.render || {},
+    R = typeof LRI === 'object' && LRI.triangles !== undefined ? LRI : I.render || {},
     M = I.memory || {},
     f = v =>
       v === undefined || v === null

@@ -257,8 +257,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     return { a, palais: Math.round(Math.hypot(g.LB.x - P.x, g.LB.z - P.z) - g.rOf(P)) };
   });
   ok(
-    'on arrive sur la Grand-Place ; « Aller à la maison » : devant le Palais',
-    sp.a.join() === '0,100' && sp.palais >= 0 && sp.palais < 6,
+    'on arrive sur la Grand-Place, devant la fontaine (et non dedans : ménage du 09/12) ; « Aller à la maison » : devant le Palais',
+    sp.a.join() === '0,91' && sp.palais >= 0 && sp.palais < 6,
     sp
   );
   // 8. (V21.7, étape 2) les chemins dessinés : pavés dans le cœur, sentiers de terre, lacets jusqu'au Sanctuaire
