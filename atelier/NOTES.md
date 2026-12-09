@@ -1,10 +1,14 @@
 # Notes du lobby (l'Île céleste) et du rattachement des mini-jeux
 
-Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans `docs/HISTORIQUE.md` : en tête, les versions V21.5 et plus anciennes et les notes « à savoir » par version, déplacées d'ici au ménage du 09/12 (V22.3) ; plus bas, l'ancien `NOTES.md` jusqu'à la V14.8. Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V22.2 (fichier `VERSION`). **Numérotation (règle de Grand Dieu tout-puissant, 08/12)** : après x.9 vient (x+1).0 (19.9 → 20.0, puis 20.1… 20.9 → 21.0) ; la V19.22 prévue est sortie en V21.2 (19.10 = 20.0 … 19.21 = 21.1 ; publiée d'abord sous le numéro V21.6, corrigé à sa demande : « 21.2 »).
+Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans `docs/HISTORIQUE.md` : en tête, les versions V21.5 et plus anciennes et les notes « à savoir » par version, déplacées d'ici au ménage du 09/12 (V22.3) ; plus bas, l'ancien `NOTES.md` jusqu'à la V14.8. Fiche du projet Claude : `claude/jv-reprise.md`. Version courante : V22.3 (fichier `VERSION`). **Numérotation (règle de Grand Dieu tout-puissant, 08/12)** : après x.9 vient (x+1).0 (19.9 → 20.0, puis 20.1… 20.9 → 21.0) ; la V19.22 prévue est sortie en V21.2 (19.10 = 20.0 … 19.21 = 21.1 ; publiée d'abord sous le numéro V21.6, corrigé à sa demande : « 21.2 »).
 
 ## État d'aujourd'hui
 
-@@ETAT@@
+- **Versions** : île V22.3 (fichier `VERSION`), L'Île des Cinq V3.25, Dernier Toit V8.4. Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
+- **Deux sortes d'îles, deux codes qui vivent ensemble** : l'île d'essai de Grand Dieu tout-puissant (`ESSAI`, `PKS.on` au maximum) a les nouveautés (paliers 1 à 6 `lobby/paliers.js`, plan G `lobby/planG*.js` et ses coins à découvrir, la roue `commun/roue.js`, la charte du pivert `commun/charte.js`, Marteau et Pelle libres). Les vraies îles (les siennes et celles de ses potes) gardent l'ancien : barre en haut à droite, sélecteur d'armes, menus bleu nuit, plan `PLAN`/`planPlace`, chemins `roadPlan`. **Ce n'est pas du code mort.**
+- **Les géants** : les bâtiments montent jusqu'à 83 m (Hall des héros au niveau 6) ; le dragon (`lobby/dragon.js`) passe au-dessus de chaque toit (`drgToits`, `drgBas`).
+- **Multi** : potes sur des versions différentes : ne jamais changer les champs réseau (crew, salon), la sauvegarde ni les messages île ↔ jeux.
+- **Avant de pousser** : `python3 qualite/garde-fou.py` → « garde-fou : OK » ; séries : `python3 qualite/tests.py rapide|complete` (§ 4). L'environnement doit avoir `esbuild` dans `/opt/npm-tools` (sinon Dernier Toit sort non minifié et le garde-fou rate « collé dans le lobby »).
 
 ## Les dernières versions (les plus anciennes : `docs/HISTORIQUE.md`)
 
