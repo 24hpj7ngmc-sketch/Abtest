@@ -28,7 +28,15 @@ function frame(now) {
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
   last = now;
   resize();
-  if (LB.on) lobbyTick(dt, now);
+  if (LB.on) {
+    LOBC.on = true; // (ménage du 09/12) les obstacles de l'île, faits une fois par image (lobCercles, lobby/boucle.js)
+    try {
+      lobbyTick(dt, now);
+    } finally {
+      LOBC.on = false;
+      LOBC.tous = LOBC.sans = null;
+    }
+  }
   netTick(dt);
 }
 lobbyEnter();

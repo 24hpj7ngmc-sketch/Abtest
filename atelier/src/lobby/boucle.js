@@ -9,7 +9,17 @@ function lobTurn(dx, dy) {
 // les obstacles pleins au sol, en cercles [x, z, rayon] : les poteaux et arbres fixes, ceux du parvis, les bâtiments (les chemins se traversent) ;
 // le Hall (une cathédrale), la salle d'armes (l'Arsenal), le Musée, la Maison et le Marchand, où l'on entre, donnent les leurs : murs, piliers, socles, présentoirs, forge, vitrines, cordons, meubles, clôture, étals, comptoir (cols, calculés à la pose)
 // la Mine d'étoiles aussi : la butte, les parois de la galerie et de la salle, les wagonnets ; le Hall des éléments : ses pierres levées ou ses colonnes et leur balustrade, les autels, le bassin du cœur
+// (ménage du 09/12) pendant une image (lobbyTick), la liste n'est faite qu'une fois pour chaque sorte (plusieurs milliers de cercles sur l'île d'essai au niveau 6) :
+// la marche, l'arme en main, les tirs relisent la même ; hors de l'image (un appui, un message), elle est refaite à chaque appel
+const LOBC = { on: false, tous: null, sans: null };
 function lobCercles(sansCombat) {
+  if (LOBC.on) {
+    const k = sansCombat ? 'sans' : 'tous';
+    return LOBC[k] || (LOBC[k] = lobCerclesFaire(sansCombat));
+  }
+  return lobCerclesFaire(sansCombat);
+}
+function lobCerclesFaire(sansCombat) {
   const L = LOBS.slice();
   // V15.4 : les mannequins d'entraînement et les blocs du Rempart de Roc (lobby/combat.js) ; les tirs ne s'arrêtent pas sur les mannequins (ils sont des cibles : sansCombat)
   if (!sansCombat) for (const o of CB.cols) L.push(o);
@@ -84,7 +94,9 @@ function lobbyTick(dt, now) {
     // V15.4 : le recul d'un coup reçu (CB.kx, CB.kz en m/s, qui retombe vite) s'ajoute à la marche
     const mx = (vo.x + CB.kx) * dt,
       mz = (vo.z + CB.kz) * dt,
-      cercles = lobCercles(),
+      // (ménage du 09/12) seuls les cercles à portée du pas comptent (les points essayés sont à moins de |mx| + |mz| de LB) : même résultat, sans relire toute l'île trois fois
+      pas = Math.abs(mx) + Math.abs(mz) + 0.01,
+      cercles = lobCercles().filter(o => Math.abs(LB.x - o[0]) < o[2] + pas && Math.abs(LB.z - o[1]) < o[2] + pas),
       hit = (x, z) => {
         if (fly || (dv && ldev.clip)) return Math.hypot(x, z) > RI + 150;
         if (Math.hypot(x, z) > RI - 1.6) return true;
