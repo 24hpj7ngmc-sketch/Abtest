@@ -201,7 +201,7 @@ const ATH = (() => {
 .ath-pads .sp.libre b{font-size:10.5px;letter-spacing:-.03em}
 .ath-pads .sp.sneak{right:140.5px;bottom:.5px}
 .ath-pads .sp.sneak.on{border-color:var(--a-gold);color:var(--a-gold)}
-.ath-pads .sp.comp{right:121px;bottom:56px}
+.ath-pads .sp.comp{right:121px;bottom:56px;font-size:8px;letter-spacing:-.02em}
 .ath-pads .sp.ult{right:83px;bottom:102px;border-color:rgba(255,207,90,.55);color:var(--a-mute)}
 .ath-pads .sp.extra{right:32px;bottom:133px;font-size:10.5px}
 .ath-pads .sp.ult.rdy{border-color:var(--a-gold);color:#1b1505;background:var(--a-gold);animation:athPulse .9s ease-in-out infinite}

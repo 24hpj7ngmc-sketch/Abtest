@@ -484,7 +484,16 @@ function guideTick(dt, t) {
     if (!S.btn && S.ok && S.ok()) guideNext();
   } else {
     if (!$('gBub').hidden) $('gBub').hidden = true;
-    // première venue sur l'île (village installé, pas de panneau ouvert) : il prend la parole tout seul
-    if (!save.guide && !window.__noguide && !VISIT.on && save.vil.length && !lobOv() && LB.on) guideStart();
+    // première venue sur l'île (village installé, pas de panneau ouvert) : il prend la parole tout seul ; pas sur une île d'essai (V22.4, choix de Grand Dieu tout-puissant : on lui reparle si on veut la visite)
+    if (
+      !save.guide &&
+      !window.__noguide &&
+      !VISIT.on &&
+      !(typeof ESS === 'object' && ESS.ici) &&
+      save.vil.length &&
+      !lobOv() &&
+      LB.on
+    )
+      guideStart();
   }
 }

@@ -105,6 +105,6 @@ Le ménage ne change presque pas le poids (le code retiré est petit) ; les deux
 ### 8. Ce qui reste
 
 - **Pas vérifié** : un vrai iPhone (GPU, Safari, son), le **multi à deux** (crew, visite, invité : le banc de test des agents ne s'est pas connecté), une vraie partie complète (20 vagues, 10 jours : trop lent en rendu logiciel), améliorer, poser un bâtiment, poser un décor par la roue, ouvrir le coffre du jour à la main.
-- À trancher par Grand Dieu tout-puissant : « Compétence » qui dépasse de son rond (à voir sur l'iPhone) ; le Guide qui s'ouvre à l'arrivée sur l'île d'essai au niveau 6 ; le mot « Esclaves » ; au palier 3, la Taverne posée sur l'escalier du Sanctuaire (la porte s'ouvre désormais au pied des murs, mais les deux bâtiments se touchent).
+- Tranché par Grand Dieu tout-puissant, fait en **V22.4** : « Compétence » rétréci pour rentrer dans son rond ; le Guide ne s'ouvre plus tout seul sur une île d'essai. Encore à trancher : le mot « Esclaves » ; au palier 3, la Taverne posée sur l'escalier du Sanctuaire (la porte s'ouvre désormais au pied des murs, mais les deux bâtiments se touchent).
 - Les 13 branches déjà fusionnées (§ 6) : à supprimer à la main.
 - L'environnement des séries doit avoir `esbuild` et `sharp` dans `/opt/npm-tools` (`npm install --no-save` y efface playwright : installer les trois ensemble).
