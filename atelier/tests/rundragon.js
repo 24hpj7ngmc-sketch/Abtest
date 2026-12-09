@@ -124,14 +124,14 @@ const SHOT = !!process.env.SHOT,
     [c.rmax, c.rmin]
   );
   ok(
-    'au-dessus de l’île : jamais à moins de 88 m du sol (ses pattes pendent 58 m sous lui, le plus haut bâtiment fait 29 m)',
+    'au-dessus de l’île : jamais à moins de 88 m du sol (ses pattes pendent 58 m sous lui ; au-dessus des bâtiments, plus haut : voir plus bas)',
     c.cI >= 88,
     c.cI
   );
   ok('au large : jamais sous 65 m (la mer de nuages est à −34 m)', c.cL >= 65, c.cL);
   ok('il monte et il descend : plus de 100 m entre son point le plus bas et le plus haut', c.ymax - c.ymin > 100, c);
   ok('aucun virage serré : moins de 0,4 rad d’un anneau au suivant', c.vir * 0.95 * c.sc < 0.4, c.vir * 0.95 * c.sc);
-  // le plus haut bâtiment qui existe (le Hall des héros au niveau 6) passe sous lui
+  // (ménage du 09/12) les géants montent jusqu'à 83 m (le Hall des héros au niveau 6) : au-dessus de chaque bâtiment, ses pattes (58 m sous la trace) passent au-dessus du toit
   const hall = await G(() => {
     const g = __g();
     let h = 0;
@@ -146,13 +146,37 @@ const SHOT = !!process.env.SHOT,
     }
     return h;
   }).catch(() => 0);
-  if (hall)
-    ok(
-      'le plus haut bâtiment (' + hall.toFixed(1) + ' m) tient sous ses pattes (88 − 58 = 30 m au plus bas)',
-      hall < 30 && hall > 5,
-      hall
-    );
-  else console.log('(hauteur des bâtiments non lue : CAT, MODELS ou K absents de __g)');
+  ok('le plus haut bâtiment qui existe est lu (les géants : plus de 60 m)', hall > 60, hall);
+  const toits = await G(h => {
+    const g = __g(),
+      D = g.DRG,
+      T = g.drgToits(),
+      // un géant de la plus grande hauteur posé au milieu : la trace au-dessus de lui
+      bas = g.drgBas(0, 0, [[0, 0, 20, g.hAt(0, 0) + h]]) - (g.hAt(0, 0) + h);
+    let pire = 1e9,
+      n = 0;
+    for (const q of T)
+      for (let i = 0; i < D.n; i++) {
+        const x = D.P[i * 3],
+          y = D.P[i * 3 + 1],
+          z = D.P[i * 3 + 2];
+        if (Math.hypot(x - q[0], z - q[1]) < q[2]) {
+          n++;
+          pire = Math.min(pire, y - 58 - q[3]);
+        }
+      }
+    return { toits: T.length, n, pire: n ? +pire.toFixed(1) : null, bas: +bas.toFixed(1) };
+  }, hall);
+  ok(
+    'au-dessus du plus haut géant posé au milieu, la trace passe à plus de 58 m de son toit (ses pattes au-dessus)',
+    toits.bas > 58,
+    toits
+  );
+  ok(
+    'au-dessus de chaque bâtiment de l’île, ses pattes passent au-dessus du toit (le lissage de la trace laisse 2 m au moins)',
+    toits.toits > 0 && toits.n > 0 && toits.pire > 2,
+    toits
+  );
 
   // ---------- sa place ne dépend que de l'heure ----------
   const h = await G(() => {

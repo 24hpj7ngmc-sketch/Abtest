@@ -12,3 +12,6 @@ ileVieTouche
 bebTous
 cbFire1
 bebProg
+# (ménage du 09/12) lobby/dragon.js : les toits sous ses pattes
+drgBas
+drgToits

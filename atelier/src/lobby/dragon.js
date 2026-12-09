@@ -20,6 +20,9 @@ const DRG = {
   R: 300, // le rayon du grand tour autour de l'île (au moins ; il passe à 64 m au large de l'île si elle est plus grande : 300 m à la 6e évolution) ; la boucle du milieu fait la moitié
   portee: 3, // les tirs portent trois fois plus loin contre lui (153 m au lieu de 51 : il est si gros qu'il passe haut ; lobby/combat.js, cbRay)
   ri: 0, // le rayon de l'île quand le circuit a été tracé (elle grandit : le relief change, on le retrace)
+  toits: [], // (ménage du 09/12) les toits du village quand le circuit a été tracé (drgToits) ; un bâtiment posé, rangé ou monté de niveau : on le retrace
+  cle: '',
+  k: 0,
   P: null, // les points du circuit, tous les ds mètres : [x, y, z, x, y, z, …]
   T: null, // l'heure de passage à chaque point, en secondes depuis le début du tour
   n: 0,
@@ -42,13 +45,29 @@ function drgSol(x, z) {
   }
   return h;
 }
-// jusqu'où la trace peut descendre au-dessus d'un point : 95 m au-dessus du sol de l'île (le plus haut bâtiment, le Hall des héros au niveau 6, fait 29 m ; ses pattes
-// pendent 58 m sous la trace, son ventre 27 m), 70 m au large (la mer de nuages est à −34 m, ses nuages et les îlots plus haut)
-function drgBas(x, z) {
-  return Math.hypot(x, z) > RI + 30 ? 70 : drgSol(x, z) + 95;
+// (ménage du 09/12) les toits du village : [x, z, rayon, hauteur du toit] de chaque bâtiment affiché (les géants montent jusqu'à 83 m : le Hall des héros au niveau 6)
+function drgToits() {
+  const T = [];
+  for (const B of save.vil) {
+    const g = vilV.get(B.id),
+      pr = g && g.userData.m && g.userData.m.userData.prep;
+    if (pr && pr.max) T.push([B.x, B.z, rOf(B), g.position.y + pr.max[1] * (pr.scale || 1) * kOf(B)]);
+  }
+  return T;
+}
+const drgCle = T => T.map(q => q.map(v => Math.round(v)).join(',')).join(';');
+// jusqu'où la trace peut descendre au-dessus d'un point : 95 m au-dessus du sol de l'île (ses pattes pendent 58 m sous la trace, son ventre 27 m), 70 m au large
+// (la mer de nuages est à −34 m, ses nuages et les îlots plus haut) ; (ménage du 09/12) au-dessus d'un bâtiment et 40 m autour, ses pattes passent 8 m au-dessus
+// de son toit (toit + 66 m) : avant, les géants (jusqu'à 83 m) passaient au travers de ses pattes
+function drgBas(x, z, T = DRG.toits) {
+  let b = Math.hypot(x, z) > RI + 30 ? 70 : drgSol(x, z) + 95;
+  for (const q of T || []) if (Math.hypot(x - q[0], z - q[1]) < q[2] + 40) b = Math.max(b, q[3] + 66);
+  return b;
 }
 // trace le circuit sur le relief actuel de l'île : le grand tour puis la boucle du milieu, un point tous les 4 m environ
 function drgChemin() {
+  DRG.toits = drgToits(); // (ménage du 09/12) les toits du village : la trace passe au-dessus (drgBas)
+  DRG.cle = drgCle(DRG.toits);
   const R = Math.max(DRG.R, RI + 64), // (géants) au large de l'île, quelle que soit sa taille
     aT = (-120 * Math.PI) / 180, // là où les deux cercles se touchent : au sud-ouest, au large
     D = [],
@@ -167,7 +186,7 @@ function drgTick() {
     return;
   }
   if (!DRG.g) drgFaire();
-  if (DRG.ri !== RI || !DRG.P) drgChemin();
+  if (DRG.ri !== RI || !DRG.P || (++DRG.k % 120 === 0 && drgCle(drgToits()) !== DRG.cle)) drgChemin();
   const g = DRG.g,
     now = window.__drgT !== undefined ? window.__drgT : Date.now() / 1000,
     s = (DRG.s = drgArc(now)),
