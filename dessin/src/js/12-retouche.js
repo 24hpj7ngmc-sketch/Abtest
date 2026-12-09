@@ -375,8 +375,9 @@ function majBarresR(){
   for(const id of['#edcoul','#edcopie','#edsuppr'])$(id).disabled=!R.sel;$('#edtout').disabled=$('#edaucun').disabled=!R.sel;
   majInfoR();
 }
-function feuilleR(titre,remplir){$('#edstitre').textContent=titre;const c=$('#edscorps');c.innerHTML='';remplir(c);$('#edsheet').hidden=false;c.scrollTop=0;}
-function fermerFeuilleR(){$('#edsheet').hidden=true;}
+// (ménage du 09/12) la même feuille que les scènes (feuilleSc, fermerFeuilleSc : src/js/12-scenes.js)
+function feuilleR(titre,remplir){feuilleSc(titre,remplir);}
+function fermerFeuilleR(){fermerFeuilleSc();}
 function texteR(c,html,cls){const d=document.createElement('div');d.className=cls||'mode';d.innerHTML=html;c.appendChild(d);return d;}
 function nuancier(c,titre,liste){const h=document.createElement('b');h.className='titreN';h.textContent=titre;c.appendChild(h);const g=document.createElement('div');g.className='nuancier';
   for(const[val,hex,nom]of liste){const b=document.createElement('button');b.style.background=hex;b.title=nom;b.setAttribute('aria-label',nom);b.addEventListener('click',()=>colorerR(val));g.appendChild(b);}c.appendChild(g);}
