@@ -28,6 +28,7 @@ function ldevDraw() {
     B('x', 'Fermer ✕') +
     essaiDevHtml() + // (îles d'essai) la ligne « Îles d'essai » et le champ du mot secret (lobby/essais.js)
     packsDevHtml(B) +
+    rnDevHtml(B) + // (nouveau rendu) « Nouveau rendu : oui / non » et un bouton par effet (lobby/rendu.js)
     palDevHtml(B) + // (V19.20) l'aperçu des paliers 1 à 6 (lobby/paliers.js) // (socle des packs) « Essai des packs : oui / non », sur une île d'essai (lobby/packs.js)
     B('charte', 'La charte du pivert') + // (V21.3) la planche des couleurs (commun/charte.js)
     B('rflou', 'La roue : monde flou derrière : ' + (ROUE.flou ? 'oui' : 'non (voile brun)'), ROUE.flou) + // (V21.4) lobby/roue.js
@@ -85,7 +86,9 @@ function ldevDraw() {
           else if (a === 'faux') LN.faux = !LN.faux;
           else if (a === 'rflou')
             ROUE.flou = !ROUE.flou; // (V21.4) si le flou rame sur iPhone : le voile brun sans flou
-          else if (palDev(a))
+          else if (rnDev(a)) {
+            // (nouveau rendu) lobby/rendu.js
+          } else if (palDev(a))
             return; // (V19.20) lobby/paliers.js
           else if (a === 'pks')
             packsBascule(); // (socle des packs) lobby/packs.js

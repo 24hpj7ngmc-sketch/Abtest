@@ -812,7 +812,7 @@ function lobbyTick(dt, now) {
   }
   cbTick(dt, now);
   if (!window.__norender) {
-    renderer.render(lob, lcam);
+    rnRendre(dt); // (nouveau rendu) la chaîne de lobby/rendu.js sur l'île d'essai, sinon renderer.render(lob, lcam) comme avant
     // (ménage du 09/12) les chiffres du rendu de la scène, gardés pour le compteur DEV : renderer.info est remis à zéro à chaque rendu, et les petites vues (vignettes de la roue…) passent parfois après
     const RI = renderer.info.render;
     LRI.triangles = RI.triangles;

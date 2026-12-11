@@ -107,6 +107,7 @@ lobby/habitants.js
 lobby/paroles.js
 lobby/paysage-vie.js
 lobby/packs.js
+lobby/rendu.js
 interface/guide.js
 interface/boucle.js
 @ferme

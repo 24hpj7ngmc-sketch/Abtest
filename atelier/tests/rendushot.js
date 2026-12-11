@@ -1,0 +1,144 @@
+// (nouveau rendu de l'île d'essai, lobby/rendu.js) les captures des huit vues de Grand Dieu tout-puissant, avec le vrai three.js r128
+//   ./mktest.sh puis THREE_R128=<three.min.js> node tests/rendushot.js [vues séparées par des virgules]   → shots/rendu-<vue>.png (1266 × 585, sans l'interface)
+//   AVANT=1 : le bouton DEV « Nouveau rendu » éteint (le jeu d'avant) ; JS=<code> : lancé dans la page avant les vues ; OPT='{"omb":0}' : des boutons DEV éteints
+const { chromium } = require('playwright');
+const path = require('path');
+const fs = require('fs');
+const RACINE = path.resolve(__dirname, '..', '..'),
+  TY = {
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.glb': 'model/gltf-binary',
+    '.jpg': 'image/jpeg',
+    '.png': 'image/png'
+  },
+  PI = Math.PI;
+// les vues des images : [x, y (null : le sol + h), z, yaw, pitch, h, moment, { réglages de la photo }]
+const VUES = {
+  place: [30, 9, 175, -0.25, -0.05, 0, 'jour', { az: 2.2 }],
+  foret: [158, null, 16, -1.715, 0.02, 1.9, 'doree', { az: 0.8 }],
+  ciel: [-40, 95, -300, PI, -0.36, 0, 'doree', { az: 1.0, fogD: 0.0008 }],
+  rayons: [196, null, 18, -1.715, 0.1, 1.8, 'doree', { az: 0.0 }],
+  lac: [289, null, 169, 2.33, -0.03, 1.8, 'doree', { az: 0.5 }],
+  lacfee: [289, null, 169, 2.33, -0.03, 1.8, 'crepuscule', { az: 0.5 }],
+  foretfee: [196, null, 18, -1.715, 0.1, 1.8, 'crepuscule', { az: 0.0 }],
+  cielfee: [-40, 95, -300, PI, -0.36, 0, 'crepuscule', { az: 1.0 }],
+  nuit: [30, 9, 175, -0.25, -0.05, 0, 'nuit', {}],
+  aube: [30, 9, 175, -0.25, -0.05, 0, 'aube', {}]
+};
+(async () => {
+  const noms = (process.argv[2] || 'place').split(','),
+    AVANT = process.env.AVANT === '1';
+  let page = fs.readFileSync(path.join(RACINE, 'atelier/construit/test3d.html'), 'utf8');
+  const lite = '<script>' + fs.readFileSync(path.join(RACINE, 'atelier/gfx/three-lite.js'), 'utf8') + '</script>';
+  if (!page.includes(lite)) throw new Error('three-lite introuvable dans test3d.html');
+  page = page.replace(lite, '<script src="/three.min.js"></script>');
+  const b = await chromium.launch({
+    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+  });
+  fs.mkdirSync('shots', { recursive: true });
+  const ctx = await b.newContext({
+    viewport: { width: +(process.env.LARG || 1266), height: +(process.env.HAUT || 585) },
+    deviceScaleFactor: 1,
+    hasTouch: true,
+    isMobile: true
+  });
+  const p = await ctx.newPage(),
+    errs = [];
+  p.on('pageerror', e => errs.push(e.message.slice(0, 300)));
+  p.on('console', m => {
+    if (m.type() === 'error' && !/favicon|net::ERR|Failed to load resource/.test(m.text()))
+      errs.push(m.text().slice(0, 300));
+  });
+  await p.route('http://jv.test/**', r => {
+    const u = new URL(r.request().url()).pathname;
+    if (u === '/jeu.html') return r.fulfill({ status: 200, contentType: 'text/html', body: page });
+    if (u === '/three.min.js')
+      return r.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(process.env.THREE_R128) });
+    const f = path.join(RACINE, decodeURIComponent(u));
+    if (!f.startsWith(RACINE) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+    r.fulfill({
+      status: 200,
+      contentType: TY[path.extname(f)] || 'application/octet-stream',
+      body: fs.readFileSync(f)
+    });
+  });
+  await p.route(/^https?:\/\/(?!jv\.test)/, r => r.abort());
+  const S = { shards: 300, lv: {}, hwAll: 1, dev: true, devOk: true };
+  await p.addInitScript(
+    ([init, avant, opt]) => {
+      if (!localStorage.getItem('ile5-nom')) {
+        localStorage.setItem('ile5-nom', 'Fred');
+        for (const [k, v] of Object.entries(init))
+          localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+        localStorage.setItem('ile5-rendu', JSON.stringify(Object.assign({ r: avant ? 0 : 1 }, opt)));
+      }
+      window.__nuage = false;
+      window.__nosel = window.__nohv = window.__noabs = window.__nobebes = window.__nodragon = true;
+      window.__nocompteur = true;
+      window.__packsURL = '/packs/';
+    },
+    [
+      {
+        'ile5-save': S,
+        'ile5-essais': [
+          { id: 'e1', sorte: 'mien', depart: 'max', code: '', nom: 'Essai 1 · au maximum', cree: Date.now() }
+        ],
+        'ile5-actif': 'e1',
+        'ile5-slot/vraie/ile5-save': S,
+        'ile5-apres': { max: 1 }
+      },
+      AVANT,
+      JSON.parse(process.env.OPT || '{}')
+    ]
+  );
+  await p.goto('http://jv.test/jeu.html');
+  await p.waitForFunction(() => typeof __g === 'function' && __g().save, null, { timeout: 120000 });
+  await p.evaluate(() => {
+    for (const v of document.querySelectorAll('.veil')) v.hidden = true;
+  });
+  await p.waitForFunction(() => __g().PKS.on && __g().PKS.foret, null, { timeout: 180000 });
+  await p.addStyleTag({ content: 'body *{visibility:hidden!important} #game{visibility:visible!important}' });
+  if (process.env.JS) console.log('JS', JSON.stringify(await p.evaluate(process.env.JS)));
+  for (const n of noms) {
+    const v = VUES[n];
+    if (!v) throw new Error('vue inconnue : ' + n);
+    const t0 = Date.now();
+    await p.evaluate(
+      ([v, avant]) => {
+        const g = __g(),
+          [x, y, z, yaw, pitch, h, moment, ph] = v;
+        clearInterval(window.__camI);
+        const pose = () => {
+          g.LB.x = x;
+          g.LB.z = z;
+          g.LB.y = (y === null ? g.hAt(x, z) + h : y) - g.LB.eye;
+          g.LB.vy = 0;
+          g.LB.yaw = yaw;
+          g.LB.pitch = pitch;
+        };
+        pose();
+        window.__camI = setInterval(pose, 16);
+        // la photo : le moment de la journée, et le soleil placé par rapport au regard (comme dans la recette)
+        if (!avant && g.RN)
+          g.RN.photo = Object.assign({ m: moment }, ph, ph.az === undefined ? {} : { az: yaw + ph.az });
+      },
+      [v, AVANT]
+    );
+    const f0 = await p.evaluate(() => window.__lframes);
+    await p
+      .waitForFunction(f0 => window.__lframes > f0 + +(window.__nimg || 30), f0, { timeout: 240000 })
+      .catch(() => {});
+    if (process.env.JS2) console.log('JS2', JSON.stringify(await p.evaluate(process.env.JS2)));
+    const I = await p.evaluate(() => {
+      const g = __g(),
+        R = g.LRI || {};
+      return { tri: R.triangles, appels: R.calls, rendu: !!(g.RN && g.RN.on), ms: g.RN && g.RN.ms };
+    });
+    const f = 'shots/rendu-' + n + (AVANT ? '-avant' : '') + (process.env.SUF || '') + '.png';
+    await p.screenshot({ path: f });
+    console.log(n, JSON.stringify(I), f, Date.now() - t0 + ' ms');
+  }
+  console.log('erreurs', JSON.stringify(errs.slice(0, 8)));
+  await b.close();
+})();

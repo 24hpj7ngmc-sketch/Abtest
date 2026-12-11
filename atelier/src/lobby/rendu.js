@@ -1,0 +1,697 @@
+// [lobby/rendu.js] (« le nouveau rendu de l'île », commande de Grand Dieu tout-puissant du 11/12, étape 1) Le rendu « triple A » de son île d'essai (la grande île, ILG) :
+// la scène est dessinée dans une cible en demi-flottants avec sa profondeur, puis occlusion → brume d'altitude → halos → courbe de couleurs → lissage des bords (FXAA).
+// Les ombres du soleil (lSunL, une zone carrée qui suit le regard), une lumière avec du relief, un ciel à nuages (il garde les étoiles kStar, l'aurore kAur et l'astre PSKY).
+// Seulement avec le vrai three.js r128 (le moteur d'aperçu des tests ne sait pas faire les cibles de rendu : les tests gardent le rendu d'avant), jamais sur une vraie île.
+// Les boutons DEV (rnDevHtml, rnDev) sont gardés dans le téléphone (localStorage « ile5-rendu »), jamais dans la sauvegarde ni sur le réseau ; « Nouveau rendu : non » rend le jeu d'avant.
+// Branché dans : lobbyTick (lobby/boucle.js : rnRendre à la place de renderer.render), ldevDraw (lobby/dev.js).
+const RN_CLE = 'ile5-rendu';
+const RN = (window.__rn = {
+  on: false,
+  panne: false,
+  o: null, // les boutons DEV
+  photo: null, // (tests/rendushot.js) un moment et des réglages imposés, pour refaire une vue
+  A: null, // l'ambiance du moment (rnAmbiance)
+  sun: new THREE.Vector3(-0.5, 0.6, -0.4).normalize(), // vers le soleil (ou la lune)
+  ech: 1, // la scène dessinée à cette part de la taille de l'écran
+  // les réglages communs à tous les téléphones (pas de réglage « Qualité » dans cette mise à jour)
+  q: { omb: 2048, ombR: 90, occ: 10, occR: 1.6, occK: 1.5, halo: [0.55, 0.7, 0.92], contraste: 1.08, bords: 0.28 }
+});
+const rnHex = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
+// ---- la table des ambiances, une ligne par ciel (el : la hauteur du soleil en radians ; les couleurs en rouge, vert, bleu de 0 à 1)
+const RN_AMB = {
+  jour: {
+    el: 0.62,
+    sunCol: rnHex(0xfff1dc),
+    sunI: 1.3,
+    hemiSky: rnHex(0xc8dcff),
+    hemiGnd: rnHex(0x8f8a6a),
+    hemiI: 0.58,
+    cTop: [0.14, 0.36, 0.8],
+    cMid: [0.4, 0.64, 0.95],
+    cHor: [0.8, 0.89, 0.97],
+    cSun: [1, 0.94, 0.82],
+    cldLit: [1, 1, 1],
+    cldDark: [0.6, 0.69, 0.85],
+    cover: 0.5,
+    fogCol: [0.72, 0.83, 0.96],
+    fogSun: [1, 0.96, 0.86],
+    fogD: 0.0011,
+    fogH: 90,
+    seaLo: rnHex(0xa9c4e6),
+    seaHi: rnHex(0xffffff),
+    seaGl: rnHex(0xfff4e0),
+    tint: [1, 1, 1],
+    expo: 1,
+    sat: 1.04,
+    kStar: 0,
+    kAur: 0,
+    pOn: 0,
+    shal: [0.16, 0.62, 0.66],
+    deep: [0.05, 0.3, 0.42]
+  },
+  doree: {
+    el: 0.3,
+    sunCol: rnHex(0xffbd78),
+    sunI: 1.7,
+    hemiSky: rnHex(0xbcb6f2),
+    hemiGnd: rnHex(0x94705c),
+    hemiI: 0.74,
+    cTop: [0.13, 0.22, 0.52],
+    cMid: [0.5, 0.47, 0.68],
+    cHor: [1.0, 0.7, 0.42],
+    cSun: [1, 0.72, 0.4],
+    cldLit: [1, 0.8, 0.58],
+    cldDark: [0.45, 0.38, 0.55],
+    cover: 0.55,
+    fogCol: [0.95, 0.72, 0.56],
+    fogSun: [1.25, 0.85, 0.5],
+    fogD: 0.0017,
+    fogH: 70,
+    seaLo: rnHex(0x8a6fa8),
+    seaHi: rnHex(0xffd9b0),
+    seaGl: rnHex(0xffc890),
+    tint: [1.02, 1, 0.97],
+    expo: 1.2,
+    sat: 1.16,
+    kStar: 0,
+    kAur: 0,
+    pOn: 0,
+    shal: [0.16, 0.62, 0.66],
+    deep: [0.05, 0.3, 0.42]
+  },
+  crepuscule: {
+    el: 0.17,
+    sunCol: rnHex(0xff9f8a),
+    sunI: 1.55,
+    hemiSky: rnHex(0xa9b4ff),
+    hemiGnd: rnHex(0x7a5f86),
+    hemiI: 0.8,
+    cTop: [0.07, 0.09, 0.34],
+    cMid: [0.36, 0.3, 0.64],
+    cHor: [1.0, 0.6, 0.62],
+    cSun: [1, 0.66, 0.55],
+    cldLit: [1, 0.74, 0.72],
+    cldDark: [0.36, 0.32, 0.58],
+    cover: 0.42,
+    fogCol: [0.7, 0.58, 0.86],
+    fogSun: [1.2, 0.72, 0.62],
+    fogD: 0.0015,
+    fogH: 60,
+    seaLo: rnHex(0x6f66b0),
+    seaHi: rnHex(0xffc8d8),
+    seaGl: rnHex(0xffb0c0),
+    tint: [1, 0.99, 1.03],
+    expo: 1.25,
+    sat: 1.18,
+    kStar: 0.9,
+    kAur: 0.55,
+    pOn: 1,
+    shal: [0.1, 0.55, 0.66],
+    deep: [0.05, 0.22, 0.46]
+  }
+};
+// ---- les boutons DEV
+function rnOpts() {
+  if (!RN.o) {
+    let o = null;
+    try {
+      o = JSON.parse(localStorage.getItem(RN_CLE) || '{}');
+    } catch (_) {}
+    RN.o = o && typeof o === 'object' ? o : {};
+  }
+  return RN.o;
+}
+const rnOpt = k => rnOpts()[k] !== 0;
+function rnBascule(k) {
+  const o = rnOpts();
+  o[k] = rnOpt(k) ? 0 : 1;
+  try {
+    localStorage.setItem(RN_CLE, JSON.stringify(o));
+  } catch (_) {}
+}
+const RN_BOUTONS = [
+  ['omb', 'Ombres'],
+  ['occ', 'Occlusion (creux sombres)'],
+  ['halo', 'Halos']
+];
+// le nouveau rendu peut-il tourner ici ? Le vrai three.js r128 (WebGL 2), jamais le moteur d'aperçu des tests
+function rnPeut() {
+  return (
+    !window.__norendu &&
+    !RN.panne &&
+    THREE.REVISION === '128' &&
+    typeof THREE.WebGLRenderTarget === 'function' &&
+    !!(renderer.capabilities && renderer.capabilities.isWebGL2)
+  );
+}
+// sur l'île d'essai seulement : la grande île (ILG), jamais une vraie île
+function rnIci() {
+  return !!(ILG && window.ESSAI && window.ESSAI.essai());
+}
+function rnVoulu() {
+  return rnPeut() && rnIci() && rnOpt('r');
+}
+function rnDevHtml(B) {
+  if (!rnPeut() || !rnIci()) return '';
+  let h = B('rn:r', 'Nouveau rendu : ' + (rnOpt('r') ? 'oui' : 'non'), rnOpt('r'));
+  if (rnOpt('r'))
+    for (const [k, nom] of RN_BOUTONS) h += B('rn:' + k, '· ' + nom + ' : ' + (rnOpt(k) ? 'oui' : 'non'), rnOpt(k));
+  return h;
+}
+function rnDev(a) {
+  if (typeof a !== 'string' || !a.startsWith('rn:')) return false;
+  const k = a.slice(3),
+    nom = k === 'r' ? 'Nouveau rendu' : (RN_BOUTONS.find(b => b[0] === k) || [0, k])[1];
+  rnBascule(k);
+  toast(nom + ' : ' + (rnOpt(k) ? 'allumé' : 'éteint'));
+  return true;
+}
+// ---- l'ambiance du moment (étape 1 : le grand jour ; le cycle du jour et de la nuit arrive à l'étape 7)
+function rnAmbiance() {
+  const ph = RN.photo,
+    A = Object.assign({ az: 2.4 }, RN_AMB[(ph && ph.m) || 'jour'] || RN_AMB.jour, ph || {});
+  RN.A = A;
+  const ce = Math.cos(A.el);
+  RN.sun.set(-Math.sin(A.az) * ce, Math.sin(A.el), -Math.cos(A.az) * ce);
+  return A;
+}
+// ---- les shaders
+const RN_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+const RN_BRUIT = `float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float nn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hh(i), hh(i+vec2(1.,0.)), f.x), mix(hh(i+vec2(0.,1.)), hh(i+vec2(1.,1.)), f.x), f.y); }
+float fbm(vec2 p){ float a = 0.5, s = 0.0; for(int i = 0; i < 5; i++){ s += a * nn(p); p = p * 2.03 + 11.7; a *= 0.5; } return s; }`;
+// le ciel : dégradé, soleil, nuages éclairés par le soleil (bruit en 5 couches), étoiles, aurore, astre à anneau éclairé par le soleil
+const RN_CIEL_F =
+  `varying vec3 vDir; uniform vec3 sunDir, cTop, cMid, cHor, cSun, cldLit, cldDark, pDir, pCol1, pCol2; uniform float t, cover, kStar, kAur, pOn, pR, pTilt;
+` +
+  RN_BRUIT +
+  `
+void main(){ vec3 d = normalize(vDir); float h = d.y;
+  vec3 col = mix(cMid, cTop, smoothstep(0.05, 0.75, h)); col = mix(cHor, col, smoothstep(-0.12, 0.32, h));
+  float s = max(dot(d, sunDir), 0.0);
+  col += cSun * (pow(s, 6.0) * 0.22 + pow(s, 40.0) * 0.45 + pow(s, 400.0) * 2.5);
+  col = mix(col, vec3(4.0, 3.7, 3.2), smoothstep(0.9990, 0.9996, s));
+  if (kStar > 0.0 && h > 0.0) { vec3 q = d * 190.0, fl = floor(q); float st = hh(fl.xy + fl.z * 17.3); float rond = 1.0 - smoothstep(0.12, 0.3, length(fract(q) - 0.5));
+    col += vec3(0.9, 0.95, 1.25) * step(0.985, st) * rond * (0.55 + 0.45 * sin(t * 3.0 + st * 90.0)) * kStar * 2.2 * smoothstep(0.0, 0.25, h); }
+  if (kAur > 0.0 && h > 0.04) { vec2 a = d.xz / (h + 0.3); float band = fbm(vec2(a.x * 1.1 + t * 0.02, a.y * 0.3 + 3.0)); float cur = smoothstep(0.5, 0.58, band) * (1.0 - smoothstep(0.58, 0.74, band));
+    float ray = 0.55 + 0.45 * nn(vec2(a.x * 16.0, t * 0.3)); vec3 ac = mix(vec3(0.2, 1.0, 0.7), vec3(0.75, 0.4, 1.0), smoothstep(0.1, 0.65, h));
+    col += ac * cur * ray * kAur * smoothstep(0.04, 0.3, h); }
+  if (pOn > 0.0 && dot(d, pDir) > 0.0) { vec3 pu = normalize(cross(vec3(0.0, 1.0, 0.0), pDir)), pw = cross(pDir, pu); float x = dot(d, pu) / pR, y = dot(d, pw) / pR, r2 = x * x + y * y;
+    float ca = cos(pTilt), sa = sin(pTilt), xr = x * ca + y * sa, yr = -x * sa + y * ca;
+    col += pCol2 * 0.1 * exp(-max(sqrt(r2) - 1.0, 0.0) * 3.5) * pOn;
+    if (r2 < 1.0) { float z = sqrt(1.0 - r2); vec3 nrm = normalize(pu * x + pw * y - pDir * z); float lit = clamp(dot(nrm, sunDir) * 1.15 + 0.22, 0.0, 1.0);
+      vec3 pc = mix(pCol1, pCol2, 0.5 + 0.5 * sin(yr * 8.0 + sin(xr * 3.0 + yr * 2.0) * 0.9)); pc = mix(pc, pCol2 * 1.3, pow(r2, 4.0));
+      col = mix(col, pc * (0.3 + 1.15 * lit), (0.3 + 0.7 * lit) * (1.0 - smoothstep(0.95, 1.0, r2)) * pOn); }
+    float rr = length(vec2(xr, yr / 0.28)); float ring = smoothstep(1.32, 1.38, rr) * (1.0 - smoothstep(2.1, 2.2, rr)) * (0.5 + 0.5 * sin(rr * 46.0) * sin(rr * 13.0));
+    if (r2 < 1.0 && yr > 0.0) ring = 0.0;
+    col = mix(col, vec3(1.25, 1.1, 0.95), ring * 0.7 * pOn); }
+  if (h > 0.0) {
+    vec2 uv = d.xz / (h + 0.16) * 1.15 + vec2(t * 0.004, 0.0);
+    float n = fbm(uv), n2 = fbm(uv * 2.7 + 4.0);
+    float dens = n * 0.75 + n2 * 0.25;
+    float c = smoothstep(1.0 - cover - 0.08, 1.0 - cover + 0.2, dens);
+    float nl = fbm(uv + normalize(sunDir.xz + 0.001) * 0.11) * 0.75 + n2 * 0.25;
+    float sh = clamp(0.62 + (dens - nl) * 3.2, 0.0, 1.0);
+    vec3 cc = mix(cldDark, cldLit * 1.25, sh);
+    cc += cSun * pow(s, 5.0) * 0.55 * (1.0 - c * 0.5);
+    cc = mix(cHor * 1.05, cc, smoothstep(0.0, 0.22, h));
+    col = mix(col, cc, c * smoothstep(0.0, 0.1, h));
+  }
+  gl_FragColor = vec4(col, 1.0); }`;
+// l'occlusion d'après la profondeur seule (sans les normales), en demi-taille
+const RN_OCC_F = `varying vec2 vUv; uniform sampler2D tDepth; uniform mat4 projInv, proj; uniform float R, K, asp;
+vec3 vp(vec2 uv){ float d = texture2D(tDepth, uv).x; vec4 v = projInv * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
+void main(){ float d0 = texture2D(tDepth, vUv).x; if (d0 >= 0.99999) { gl_FragColor = vec4(1.0); return; }
+  vec3 p = vp(vUv); vec3 n = normalize(cross(dFdx(p), dFdy(p))); if (n.z < 0.0) n = -n;
+  float sr = clamp(R * proj[1][1] / (-p.z) * 0.5, 0.004, 0.09);
+  float a0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
+  float occ = 0.0;
+  for (int i = 0; i < NB; i++) { float fi = float(i); float r = sqrt((fi + 0.5) / float(NB)) * sr; float a = a0 + fi * 2.399963;
+    vec3 q = vp(vUv + vec2(cos(a) / asp, sin(a)) * r); vec3 v = q - p; float dd = dot(v, v);
+    occ += max(dot(v, n) / sqrt(dd + 0.0001) - 0.12, 0.0) / (1.0 + dd / (R * R)); }
+  float fade = smoothstep(420.0, 180.0, -p.z);
+  gl_FragColor = vec4(vec3(1.0 - clamp(occ / float(NB) * K, 0.0, 1.0) * fade), 1.0); }`;
+const RN_FLOU_F =
+  'varying vec2 vUv; uniform sampler2D tA; uniform vec2 px; void main(){ float s = 0.0; for (int i = -2; i < 2; i++) for (int j = -2; j < 2; j++) s += texture2D(tA, vUv + (vec2(float(i), float(j)) + 0.5) * px).r; gl_FragColor = vec4(vec3(s / 16.0), 1.0); }';
+// la composition : l'occlusion, puis la brume d'altitude (plus épaisse en bas, elle prend la couleur du soleil dans sa direction)
+const RN_COMP_F = `varying vec2 vUv; uniform sampler2D tC, tDepth, tA; uniform mat4 projInv, camW; uniform vec3 camPos, sunDir, fogCol, fogSun; uniform float fogD, fogH, kA;
+void main(){ vec3 col = texture2D(tC, vUv).rgb; float d = texture2D(tDepth, vUv).x;
+  if (d < 0.99999) { float ao = mix(1.0, texture2D(tA, vUv).r, kA); col *= mix(vec3(0.42, 0.45, 0.6), vec3(1.0), ao);
+    vec4 v = projInv * vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); v /= v.w; vec3 wp = (camW * v).xyz; vec3 rd = wp - camPos; float dist = length(rd); rd /= dist;
+    float hm = max(0.0, (camPos.y + wp.y) * 0.5 + 20.0);
+    float f = 1.0 - exp(-dist * fogD * exp(-hm / fogH) * 1.6);
+    float sa = pow(max(dot(rd, sunDir), 0.0), 6.0);
+    col = mix(col, mix(fogCol, fogSun, sa * 0.75), clamp(f, 0.0, 0.94)); }
+  gl_FragColor = vec4(col, 1.0); }`;
+// les halos (comme UnrealBloomPass : ce qui dépasse le seuil, flouté sur 5 tailles, puis ajouté) ; le premier flou est déjà en demi-taille
+const RN_SEUIL_F = `varying vec2 vUv; uniform sampler2D tC; uniform float seuil;
+void main(){ vec3 c = texture2D(tC, vUv).rgb; float l = dot(c, vec3(0.299, 0.587, 0.114)); gl_FragColor = vec4(c * smoothstep(seuil, seuil + 0.01, l), 1.0); }`;
+const RN_GAUSS_F = `varying vec2 vUv; uniform sampler2D tC; uniform vec2 dir;
+float g(float x){ return 0.39894 * exp(-0.5 * x * x / (float(RAYON) * float(RAYON))) / float(RAYON); }
+void main(){ float w = g(0.0), ws = w; vec3 s = texture2D(tC, vUv).rgb * w;
+  for (int i = 1; i < RAYON; i++) { float x = float(i); w = g(x); vec2 o = dir * x;
+    s += (texture2D(tC, vUv + o).rgb + texture2D(tC, vUv - o).rgb) * w; ws += 2.0 * w; }
+  gl_FragColor = vec4(s / ws, 1.0); }`;
+// la fin : les halos ajoutés, puis la courbe de film (elle n'arrondit que les hautes lumières), le contraste, les couleurs, les bords assombris. Le jeu n'est pas en sRGB : rien n'est converti.
+const RN_FIN_F = `varying vec2 vUv; uniform sampler2D tC, b0, b1, b2, b3, b4; uniform float expo, contrast, sat, vig, hK, hR; uniform vec3 tint;
+float lf(float f){ return mix(f, 1.2 - f, hR); }
+vec3 film(vec3 c){ vec3 k = vec3(0.62); vec3 hi = k + (1.0 - k) * (1.0 - exp(-(c - k) / (1.0 - k) * 0.9)); return mix(c, hi, step(k, c)); }
+void main(){ vec3 c = texture2D(tC, vUv).rgb;
+  if (hK > 0.0) c += hK * (lf(1.0) * texture2D(b0, vUv).rgb + lf(0.8) * texture2D(b1, vUv).rgb + lf(0.6) * texture2D(b2, vUv).rgb + lf(0.4) * texture2D(b3, vUv).rgb + lf(0.2) * texture2D(b4, vUv).rgb);
+  c = film(max(c * expo * tint, 0.0));
+  c = (c - 0.5) * contrast + 0.5; float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, sat);
+  c = mix(c, c * vec3(1.03, 1.0, 0.95), smoothstep(0.45, 1.0, l)); c = mix(c * vec3(0.95, 0.99, 1.06), c, smoothstep(0.0, 0.45, l));
+  vec2 q = vUv - 0.5; c *= 1.0 - vig * smoothstep(0.25, 0.85, dot(q, q) * 2.2);
+  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }`;
+// le lissage des bords (FXAA, la version courte)
+const RN_FXAA_F = `varying vec2 vUv; uniform sampler2D tC; uniform vec2 px;
+void main(){ vec3 L = vec3(0.299, 0.587, 0.114);
+  float nw = dot(texture2D(tC, vUv + vec2(-1.0, -1.0) * px).rgb, L), ne = dot(texture2D(tC, vUv + vec2(1.0, -1.0) * px).rgb, L);
+  float sw = dot(texture2D(tC, vUv + vec2(-1.0, 1.0) * px).rgb, L), se = dot(texture2D(tC, vUv + vec2(1.0, 1.0) * px).rgb, L);
+  vec3 m = texture2D(tC, vUv).rgb; float lm = dot(m, L);
+  float lmin = min(lm, min(min(nw, ne), min(sw, se))), lmax = max(lm, max(max(nw, ne), max(sw, se)));
+  vec2 dir = vec2(-((nw + ne) - (sw + se)), (nw + sw) - (ne + se));
+  float red = max((nw + ne + sw + se) * 0.03125, 0.0078125), rcp = 1.0 / (min(abs(dir.x), abs(dir.y)) + red);
+  dir = clamp(dir * rcp, -8.0, 8.0) * px;
+  vec3 a = 0.5 * (texture2D(tC, vUv + dir * (1.0 / 3.0 - 0.5)).rgb + texture2D(tC, vUv + dir * (2.0 / 3.0 - 0.5)).rgb);
+  vec3 b = a * 0.5 + 0.25 * (texture2D(tC, vUv - dir * 0.5).rgb + texture2D(tC, vUv + dir * 0.5).rgb);
+  float lb = dot(b, L);
+  gl_FragColor = vec4((lb < lmin || lb > lmax) ? a : b, 1.0); }`;
+// ---- la fabrique (une fois) : le triangle plein écran, les matières des passes, le ciel
+function rnFaire() {
+  if (RN.fait) return;
+  RN.fait = true;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  RN.quad = new THREE.Mesh(g, null);
+  RN.quad.frustumCulled = false;
+  RN.qcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const M = (f, u, o) =>
+      new THREE.ShaderMaterial(
+        Object.assign(
+          { uniforms: u, vertexShader: RN_VS, fragmentShader: f, depthTest: false, depthWrite: false },
+          o || {}
+        )
+      ),
+    T = () => ({ value: null }),
+    m4 = () => ({ value: new THREE.Matrix4() }),
+    v3 = () => ({ value: new THREE.Vector3() }),
+    v2 = () => ({ value: new THREE.Vector2() });
+  RN.mOcc = M(
+    RN_OCC_F,
+    { tDepth: T(), projInv: m4(), proj: m4(), R: { value: 1.6 }, K: { value: 1.5 }, asp: { value: 1 } },
+    { defines: { NB: RN.q.occ }, extensions: { derivatives: true } }
+  );
+  RN.mFlou = M(RN_FLOU_F, { tA: T(), px: v2() });
+  RN.mComp = M(RN_COMP_F, {
+    tC: T(),
+    tDepth: T(),
+    tA: T(),
+    projInv: m4(),
+    camW: m4(),
+    camPos: v3(),
+    sunDir: { value: RN.sun },
+    fogCol: v3(),
+    fogSun: v3(),
+    fogD: { value: 0.001 },
+    fogH: { value: 90 },
+    kA: { value: 1 }
+  });
+  RN.mSeuil = M(RN_SEUIL_F, { tC: T(), seuil: { value: 0.92 } });
+  RN.mGauss = [3, 5, 8, 13, 21].map(r => M(RN_GAUSS_F, { tC: T(), dir: v2() }, { defines: { RAYON: r } }));
+  RN.mFin = M(RN_FIN_F, {
+    tC: T(),
+    b0: T(),
+    b1: T(),
+    b2: T(),
+    b3: T(),
+    b4: T(),
+    expo: { value: 1 },
+    contrast: { value: 1.08 },
+    sat: { value: 1.1 },
+    vig: { value: 0.28 },
+    hK: { value: 0.55 },
+    hR: { value: 0.7 },
+    tint: v3()
+  });
+  RN.mFxaa = M(RN_FXAA_F, { tC: T(), px: v2() });
+  // le ciel : il reprend les couleurs, les étoiles (kStar) et l'aurore (kAur) du ciel d'avant (lskyU, les mêmes réglages), et y ajoute les nuages et l'astre
+  RN.skyU = {
+    sunDir: { value: RN.sun },
+    t: lskyU.t,
+    cTop: lskyU.cTop,
+    cMid: lskyU.cMid,
+    cHor: lskyU.cHor,
+    cSun: lskyU.cSun,
+    kStar: lskyU.kStar,
+    kAur: lskyU.kAur,
+    cldLit: v3(),
+    cldDark: v3(),
+    cover: { value: 0.5 },
+    pOn: { value: 0 },
+    pDir: { value: new THREE.Vector3(0.3, 0.4, -0.8).normalize() },
+    pR: { value: 0.15 },
+    pTilt: { value: 0.45 },
+    pCol1: { value: new THREE.Vector3(0.95, 0.62, 0.55) },
+    pCol2: { value: new THREE.Vector3(0.62, 0.72, 1.0) }
+  };
+  RN.sky = new THREE.ShaderMaterial({
+    uniforms: RN.skyU,
+    vertexShader: SKY_V,
+    fragmentShader: RN_CIEL_F,
+    side: THREE.BackSide,
+    depthWrite: false,
+    depthTest: false
+  });
+  RN.DM = new Map(); // les matières de profondeur des feuillages découpés (une pour les objets simples, une pour les lots)
+  RN.vus = new WeakMap(); // ce que chaque objet faisait avant (ombre portée, ombre reçue, matière de profondeur)
+  RN.demi = renderer.extensions.get('EXT_color_buffer_float') || renderer.extensions.get('EXT_color_buffer_half_float');
+}
+// les cibles de rendu, à la taille de l'écran (refaites quand elle change)
+function rnCibles(W, H) {
+  if (RN.W === W && RN.H === H) return;
+  for (const c of RN.cibles || []) c.dispose();
+  RN.W = W;
+  RN.H = H;
+  const L = [],
+    rt = (w, h, o) => {
+      const c = new THREE.WebGLRenderTarget(
+        Math.max(1, w),
+        Math.max(1, h),
+        Object.assign(
+          {
+            minFilter: THREE.LinearFilter,
+            magFilter: THREE.LinearFilter,
+            format: THREE.RGBAFormat,
+            type: RN.demi ? THREE.HalfFloatType : THREE.UnsignedByteType,
+            depthBuffer: false,
+            stencilBuffer: false
+          },
+          o || {}
+        )
+      );
+      L.push(c);
+      return c;
+    },
+    oct = { type: THREE.UnsignedByteType },
+    w2 = W >> 1,
+    h2 = H >> 1;
+  RN.rtScene = rt(W, H, { depthBuffer: true });
+  const dt = (RN.rtScene.depthTexture = new THREE.DepthTexture(W, H));
+  dt.type = THREE.UnsignedIntType;
+  dt.minFilter = dt.magFilter = THREE.NearestFilter;
+  RN.rtComp = rt(W, H);
+  RN.rtLDR = rt(W, H, oct);
+  RN.rtA = rt(w2, h2, oct);
+  RN.rtA2 = rt(w2, h2, oct);
+  RN.rtB = rt(w2, h2);
+  RN.rtH = [];
+  RN.rtV = [];
+  for (let i = 0, w = w2, h = h2; i < 5; i++, w >>= 1, h >>= 1) {
+    RN.rtH.push(rt(w, h));
+    RN.rtV.push(rt(w, h));
+  }
+  RN.cibles = L;
+}
+function rnPasse(mat, cible) {
+  RN.quad.material = mat;
+  renderer.setRenderTarget(cible);
+  renderer.render(RN.quad, RN.qcam);
+}
+// ---- les ombres : qui en fait, qui en reçoit. Ni le ciel, ni la mer de nuages, ni l'eau, ni les lueurs (matières à part, transparentes ou lumineuses), ni l'herbe haute (userData.rnSans)
+function rnProfondeur(m, lot) {
+  const k = m.uuid + (lot ? 'i' : 'm');
+  let d = RN.DM.get(k);
+  if (!d)
+    RN.DM.set(
+      k,
+      (d = new THREE.MeshDepthMaterial({
+        depthPacking: THREE.RGBADepthPacking,
+        map: m.map,
+        alphaTest: m.alphaTest,
+        side: THREE.DoubleSide
+      }))
+    );
+  return d;
+}
+function rnMarquer() {
+  const V = RN.vus;
+  lob.traverse(o => {
+    if (!o.isMesh || V.has(o)) return;
+    const m = Array.isArray(o.material) ? o.material[0] : o.material;
+    V.set(o, [o.castShadow, o.receiveShadow, o.customDepthMaterial]);
+    if (!m || o === lsky || o.userData.rnSans) {
+      o.castShadow = false;
+      return;
+    }
+    if (m.isShaderMaterial || m.blending === THREE.AdditiveBlending) {
+      o.castShadow = o.receiveShadow = false;
+      return;
+    }
+    const solide = !m.transparent || m.opacity > 0.95;
+    o.receiveShadow = !m.isMeshBasicMaterial;
+    o.castShadow = solide && !m.isMeshBasicMaterial;
+    if (o.castShadow && m.map && m.alphaTest > 0) o.customDepthMaterial = rnProfondeur(m, !!o.isInstancedMesh);
+  });
+}
+function rnDemarquer() {
+  const V = RN.vus;
+  lob.traverse(o => {
+    const a = o.isMesh && V.get(o);
+    if (!a) return;
+    o.castShadow = a[0];
+    o.receiveShadow = a[1];
+    if (a[2]) o.customDepthMaterial = a[2];
+    else delete o.customDepthMaterial;
+  });
+  RN.vus = new WeakMap();
+}
+// la zone d'ombres : un carré qui suit le regard, plus large quand on prend de la hauteur ; il avance par pas d'un point de la carte (les ombres ne tremblent pas en marchant)
+const RN_OMB_PAS = [1, 1.45, 2, 2.9];
+function rnOmbres(cam) {
+  const on = rnOpt('omb'),
+    S = lSunL.shadow;
+  if (lSunL.castShadow !== on) lSunL.castShadow = on;
+  if (!on) return;
+  const c = RN.v1.setFromMatrixPosition(cam.matrixWorld),
+    f = cam.getWorldDirection(RN.v2),
+    alt = Math.max(0, c.y - Math.max(hAt(c.x, c.z), -1));
+  let pas = RN_OMB_PAS[0];
+  for (const p of RN_OMB_PAS) if (alt > (p - 1) * 46) pas = p;
+  const demi = RN.q.ombR * pas,
+    pt = (2 * demi) / RN.q.omb,
+    fl = Math.hypot(f.x, f.z) || 1,
+    tg = RN.v3.set(c.x + (f.x / fl) * demi * 0.6, Math.min(c.y, 30), c.z + (f.z / fl) * demi * 0.6),
+    d = RN.sun,
+    dr = RN.v4.set(0, 1, 0).cross(d).normalize(),
+    up = RN.v5.copy(d).cross(dr),
+    x = tg.dot(dr),
+    y = tg.dot(up);
+  tg.addScaledVector(dr, Math.round(x / pt) * pt - x).addScaledVector(up, Math.round(y / pt) * pt - y);
+  lSunL.target.position.copy(tg);
+  lSunL.position.copy(tg).addScaledVector(d, 600);
+  if (S.mapSize.x !== RN.q.omb) {
+    S.mapSize.set(RN.q.omb, RN.q.omb);
+    if (S.map) {
+      S.map.dispose();
+      S.map = null;
+    }
+  }
+  S.bias = -0.0006;
+  S.normalBias = Math.max(0.18, pt * 3.5);
+  S.radius = 2.2;
+  const sc = S.camera;
+  if (sc.right !== demi || sc.far !== 1200) {
+    sc.left = sc.bottom = -demi;
+    sc.right = sc.top = demi;
+    sc.near = 10;
+    sc.far = 1200;
+    sc.updateProjectionMatrix();
+  }
+}
+// ---- allumer, éteindre
+function rnAllumer() {
+  rnFaire();
+  RN.on = true;
+  RN.sky0 = lsky.material;
+  RN.fog0 = [lob.fog.near, lob.fog.far];
+  RN.sun0 = lSunL.position.clone();
+  RN.v1 = new THREE.Vector3();
+  RN.v2 = new THREE.Vector3();
+  RN.v3 = new THREE.Vector3();
+  RN.v4 = new THREE.Vector3();
+  RN.v5 = new THREE.Vector3();
+  lsky.material = RN.sky;
+  lob.add(lSunL.target);
+  RN.mt = 0;
+}
+function rnEteindre() {
+  if (!RN.on) return;
+  RN.on = false;
+  lsky.material = RN.sky0;
+  lob.fog.near = RN.fog0[0];
+  lob.fog.far = RN.fog0[1];
+  lSunL.castShadow = false;
+  lSunL.position.copy(RN.sun0);
+  lob.remove(lSunL.target);
+  lSunL.target.position.set(0, 0, 0);
+  rnDemarquer();
+  renderer.setRenderTarget(null);
+  renderer.info.autoReset = true;
+  // le ciel, la lumière et la brume d'avant (lobby/taverne.js), l'astre d'avant (lobby/paysage-chemins.js)
+  const k = LB.env || 1;
+  LB.env = 0;
+  LB.envP = '';
+  envSet(k);
+  if (PAY && PAY.th) paySky();
+}
+// ---- à chaque image : les réglages de l'ambiance (ciel, lumière, brume, mer de nuages, astre)
+function rnRegler(cam, dt) {
+  const A = rnAmbiance(),
+    U = RN.skyU,
+    v = (u, a) => (u.value.isColor ? u.value.setRGB(a[0], a[1], a[2]) : u.value.set(a[0], a[1], a[2]));
+  v(U.cTop, A.cTop);
+  v(U.cMid, A.cMid);
+  v(U.cHor, A.cHor);
+  v(U.cSun, A.cSun);
+  v(U.cldLit, A.cldLit);
+  v(U.cldDark, A.cldDark);
+  U.cover.value = A.cover;
+  U.kStar.value = A.kStar;
+  U.kAur.value = A.kAur;
+  // l'astre à anneau : celui du paysage (PSKY, à partir du palier 4), dessiné dans le ciel et éclairé par le soleil ; son maillage d'avant est caché
+  const G = PAY && PAY.skyG;
+  if (G) {
+    if (G.visible) {
+      RN.astre = true;
+      G.visible = false;
+    }
+    if (!palA(4)) RN.astre = false;
+    U.pDir.value.copy(G.position).sub(cam.position).normalize();
+  }
+  U.pOn.value = RN.astre ? A.pOn : 0;
+  if (A.pAz !== undefined) {
+    const ce = Math.cos(A.pEl);
+    U.pDir.value.set(-Math.sin(A.pAz) * ce, Math.sin(A.pEl), -Math.cos(A.pAz) * ce);
+  }
+  U.pR.value = A.pR || 0.15;
+  v(lcldU.cLo, A.seaLo);
+  v(lcldU.cHi, A.seaHi);
+  v(lcldU.cGl, A.seaGl);
+  v(lcldU.fogCol, A.fogCol);
+  lob.fog.near = 9000;
+  lob.fog.far = 10000;
+  lob.background.setRGB(A.cHor[0], A.cHor[1], A.cHor[2]);
+  lHemi.color.setRGB(A.hemiSky[0], A.hemiSky[1], A.hemiSky[2]);
+  lHemi.groundColor.setRGB(A.hemiGnd[0], A.hemiGnd[1], A.hemiGnd[2]);
+  lHemi.intensity = A.hemiI;
+  lSunL.color.setRGB(A.sunCol[0], A.sunCol[1], A.sunCol[2]);
+  lSunL.intensity = A.sunI;
+  lRimL.intensity = 0;
+  rnOmbres(cam);
+  if ((RN.mt -= dt) <= 0) {
+    RN.mt = 0.4;
+    rnMarquer();
+  }
+}
+// ---- la chaîne : scène → occlusion → brume → halos → courbe de couleurs → lissage des bords
+function rnChaine(cam, dt) {
+  const sz = renderer.getDrawingBufferSize(RN.sz || (RN.sz = new THREE.Vector2())),
+    W = Math.max(2, Math.round(sz.x * RN.ech)),
+    H = Math.max(2, Math.round(sz.y * RN.ech)),
+    I = renderer.info;
+  rnCibles(W, H);
+  rnRegler(cam, dt);
+  const A = RN.A,
+    pi = cam.projectionMatrixInverse,
+    occ = rnOpt('occ'),
+    halo = rnOpt('halo');
+  I.autoReset = false;
+  I.reset();
+  renderer.setRenderTarget(RN.rtScene);
+  renderer.clear();
+  renderer.render(lob, cam);
+  let u;
+  if (occ) {
+    u = RN.mOcc.uniforms;
+    u.tDepth.value = RN.rtScene.depthTexture;
+    u.projInv.value.copy(pi);
+    u.proj.value.copy(cam.projectionMatrix);
+    u.R.value = RN.q.occR;
+    u.K.value = RN.q.occK;
+    u.asp.value = W / H;
+    rnPasse(RN.mOcc, RN.rtA);
+    u = RN.mFlou.uniforms;
+    u.tA.value = RN.rtA.texture;
+    u.px.value.set(1 / RN.rtA.width, 1 / RN.rtA.height);
+    rnPasse(RN.mFlou, RN.rtA2);
+  }
+  u = RN.mComp.uniforms;
+  u.tC.value = RN.rtScene.texture;
+  u.tDepth.value = RN.rtScene.depthTexture;
+  u.tA.value = RN.rtA2.texture;
+  u.kA.value = occ ? 1 : 0;
+  u.projInv.value.copy(pi);
+  u.camW.value.copy(cam.matrixWorld);
+  u.camPos.value.setFromMatrixPosition(cam.matrixWorld);
+  u.fogCol.value.set(A.fogCol[0], A.fogCol[1], A.fogCol[2]);
+  u.fogSun.value.set(A.fogSun[0], A.fogSun[1], A.fogSun[2]);
+  u.fogD.value = A.fogD;
+  u.fogH.value = A.fogH;
+  rnPasse(RN.mComp, RN.rtComp);
+  const F = RN.mFin.uniforms;
+  if (halo) {
+    RN.mSeuil.uniforms.tC.value = RN.rtComp.texture;
+    RN.mSeuil.uniforms.seuil.value = RN.q.halo[2];
+    rnPasse(RN.mSeuil, RN.rtB);
+    let src = RN.rtB;
+    for (let i = 0; i < 5; i++) {
+      const m = RN.mGauss[i],
+        h = RN.rtH[i],
+        w = RN.rtV[i];
+      m.uniforms.tC.value = src.texture;
+      m.uniforms.dir.value.set(1 / h.width, 0);
+      rnPasse(m, h);
+      m.uniforms.tC.value = h.texture;
+      m.uniforms.dir.value.set(0, 1 / h.height);
+      rnPasse(m, w);
+      src = w;
+      F['b' + i].value = w.texture;
+    }
+  }
+  F.tC.value = RN.rtComp.texture;
+  F.hK.value = halo ? RN.q.halo[0] : 0;
+  F.hR.value = RN.q.halo[1];
+  F.expo.value = A.expo;
+  F.contrast.value = RN.q.contraste;
+  F.sat.value = A.sat;
+  F.vig.value = RN.q.bords;
+  F.tint.value.set(A.tint[0], A.tint[1], A.tint[2]);
+  rnPasse(RN.mFin, RN.rtLDR);
+  RN.mFxaa.uniforms.tC.value = RN.rtLDR.texture;
+  RN.mFxaa.uniforms.px.value.set(1 / W, 1 / H);
+  rnPasse(RN.mFxaa, null);
+  I.autoReset = true;
+}
+// à la place de renderer.render(lob, lcam) (lobby/boucle.js) : le nouveau rendu s'il est voulu ici, sinon le dessin d'avant, tel quel
+function rnRendre(dt) {
+  const v = rnVoulu();
+  if (v !== RN.on) {
+    if (v) rnAllumer();
+    else rnEteindre();
+  }
+  if (RN.on) {
+    try {
+      rnChaine(lcam, dt || 0.016);
+      return;
+    } catch (e) {
+      // une panne (un téléphone qui ne sait pas faire une cible) : le jeu d'avant, sans rien casser
+      console.error(e);
+      RN.err = String((e && e.message) || e);
+      RN.panne = true;
+      rnEteindre();
+    }
+  }
+  renderer.render(lob, lcam);
+}

@@ -1,0 +1,8 @@
+# (nouveau rendu de l'île d'essai) lobby/rendu.js
+RN
+LRI
+rnOpt
+rnVoulu
+lSunL
+lHemi
+lsky
