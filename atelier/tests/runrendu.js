@@ -1,0 +1,273 @@
+// (nouveau rendu de l'île d'essai, lobby/rendu*.js) ≈ 1 min : ./mktest.sh puis node tests/runrendu.js
+//   sans rien : le moteur d'aperçu des tests → le rendu d'avant reste, aucun bouton DEV du rendu, le cycle (25 min de jour, 15 de nuit) se calcule
+//   R128=1 THREE_R128=<three.min.js> : le vrai three.js r128 → la chaîne s'allume sur l'île d'essai, « Nouveau rendu : non » remet tout comme avant, le lac a de l'eau
+const { chromium } = require('playwright');
+const path = require('path');
+const fs = require('fs');
+const RACINE = path.resolve(__dirname, '..', '..'),
+  R128 = process.env.R128 === '1',
+  TY = {
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.glb': 'model/gltf-binary',
+    '.jpg': 'image/jpeg',
+    '.png': 'image/png'
+  };
+let rate = 0;
+const ok = (nom, v, d) => {
+  if (!v) rate++;
+  console.log((v ? 'ok   ' : 'RATÉ ') + nom + (d !== undefined ? ' · ' + JSON.stringify(d) : ''));
+};
+(async () => {
+  let page = fs.readFileSync(path.join(RACINE, 'atelier/construit/test3d.html'), 'utf8');
+  if (R128) {
+    const lite = '<script>' + fs.readFileSync(path.join(RACINE, 'atelier/gfx/three-lite.js'), 'utf8') + '</script>';
+    page = page.replace(lite, '<script src="/three.min.js"></script>');
+  }
+  const b = await chromium.launch({
+    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+  });
+  const mk = async essai => {
+    const ctx = await b.newContext({
+        viewport: { width: 844, height: 390 },
+        deviceScaleFactor: 1,
+        hasTouch: true,
+        isMobile: true
+      }),
+      p = await ctx.newPage(),
+      errs = [];
+    p.on('pageerror', e => errs.push(e.message.slice(0, 200)));
+    p.on('console', m => {
+      if (m.type() === 'error' && !/favicon|net::ERR|Failed to load resource/.test(m.text()))
+        errs.push(m.text().slice(0, 200));
+    });
+    await p.route('http://jv.test/**', r => {
+      const u = new URL(r.request().url()).pathname;
+      if (u === '/jeu.html') return r.fulfill({ status: 200, contentType: 'text/html', body: page });
+      if (u === '/three.min.js')
+        return r.fulfill({
+          status: 200,
+          contentType: 'text/javascript',
+          body: fs.readFileSync(process.env.THREE_R128)
+        });
+      const f = path.join(RACINE, decodeURIComponent(u));
+      if (!f.startsWith(RACINE) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({
+        status: 200,
+        contentType: TY[path.extname(f)] || 'application/octet-stream',
+        body: fs.readFileSync(f)
+      });
+    });
+    await p.route(/^https?:\/\/(?!jv\.test)/, r => r.abort());
+    const S = { shards: 300, lv: {}, hwAll: 1, dev: true, devOk: true };
+    await p.addInitScript(
+      ([init]) => {
+        if (!localStorage.getItem('ile5-nom')) {
+          localStorage.setItem('ile5-nom', 'Fred');
+          for (const [k, v] of Object.entries(init))
+            localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+        }
+        window.__nuage = false;
+        window.__nosel = window.__nohv = window.__noabs = window.__nobebes = window.__nodragon = true;
+        window.__packsURL = '/packs/';
+      },
+      [
+        essai
+          ? {
+              'ile5-save': S,
+              'ile5-essais': [
+                { id: 'e1', sorte: 'mien', depart: 'max', code: '', nom: 'Essai 1 · au maximum', cree: Date.now() }
+              ],
+              'ile5-actif': 'e1',
+              'ile5-slot/vraie/ile5-save': S,
+              'ile5-apres': { max: 1 }
+            }
+          : { 'ile5-save': S }
+      ]
+    );
+    await p.goto('http://jv.test/jeu.html');
+    await p.waitForFunction(() => typeof __g === 'function' && __g().save, null, { timeout: 120000 });
+    await p.evaluate(() => {
+      for (const v of document.querySelectorAll('.veil')) v.hidden = true;
+    });
+    const img = async n => {
+      const f0 = await p.evaluate(() => window.__lframes || 0);
+      await p.waitForFunction(([f0, n]) => (window.__lframes || 0) > f0 + n, [f0, n], { timeout: 240000 });
+    };
+    return { p, errs, img };
+  };
+  // ---- 1. une vraie île : jamais le nouveau rendu, aucun bouton
+  {
+    const { p, errs, img } = await mk(false);
+    await img(5);
+    const r = await p.evaluate(() => {
+      const g = __g();
+      g.ldevDraw();
+      return [
+        g.RN.on,
+        g.rnVoulu(),
+        /Nouveau rendu/.test(document.getElementById('lDevP').innerHTML),
+        g.lsky.material.fragmentShader.includes('cAur'),
+        g.rnLieux().length
+      ];
+    });
+    ok('vraie île : le rendu d’avant, pas de bouton DEV du rendu', !r[0] && !r[1] && !r[2] && r[3] && r[4] === 0, r);
+    ok('vraie île : aucune erreur', !errs.length, errs);
+    await p.context().close();
+  }
+  // ---- 2. l'île d'essai
+  {
+    const { p, errs, img } = await mk(true);
+    await p.waitForFunction(() => __g().PKS.on && __g().PKS.foret, null, { timeout: 180000 });
+    await img(8);
+    // le cycle : 40 minutes, 25 de jour puis 15 de nuit, cinq ciels en fondu, le soleil d'est en ouest
+    const c = await p.evaluate(() => {
+      const g = __g(),
+        f = t => {
+          const A = g.rnCycle(t);
+          return [
+            A.nuit,
+            A.sunI,
+            A.el,
+            Math.round(Math.cos(A.az) * 100) / 100,
+            Math.round(-Math.sin(A.az) * 100) / 100,
+            A.kStar
+          ];
+        };
+      return {
+        aube: f(90),
+        jour: f(600),
+        doree: f(1170),
+        crep: f(1410),
+        nuit: f(1950),
+        bascule: f(1500),
+        fondu: f(1020),
+        cles: Object.keys(g.RN_AMB)
+      };
+    });
+    ok('le cycle : cinq ciels', c.cles.sort().join() === 'aube,crepuscule,doree,jour,nuit', c.cles);
+    ok('le plein jour : pas de nuit, soleil fort et haut', c.jour[0] === 0 && c.jour[1] > 1 && c.jour[2] > 0.5, c.jour);
+    ok(
+      'la nuit : fenêtres allumées, étoiles, une lune qui éclaire (jamais noire)',
+      c.nuit[0] === 1 && c.nuit[5] > 1 && c.nuit[1] > 0.5,
+      c.nuit
+    );
+    ok('le soleil va d’est (aube) en ouest (crépuscule)', c.aube[4] > 0.9 && c.crep[4] < -0.9, [c.aube, c.crep]);
+    ok('au passage du jour à la nuit, la lumière baisse à zéro (pas de saut d’ombres)', c.bascule[1] === 0, c.bascule);
+    ok('un fondu entre deux ciels', c.fondu[1] > 1.3 && c.fondu[1] < 1.7, c.fondu);
+    const li = await p.evaluate(() =>
+      __g()
+        .rnLieux()
+        .map(l => l[0])
+    );
+    ok(
+      'la grande carte : des noms de lieux sur l’île d’essai',
+      li.length >= 2 && li.every(n => typeof n === 'string'),
+      li
+    );
+    ok(
+      'le moment du jour se lit',
+      ['aube', 'jour', 'doree', 'crepuscule', 'nuit'].includes(await p.evaluate(() => __g().rnMoment(100)))
+    );
+    if (!R128) {
+      const r = await p.evaluate(() => [__g().RN.on, __g().rnVoulu()]);
+      ok('moteur d’aperçu des tests : le rendu d’avant', !r[0] && !r[1], r);
+    } else {
+      await img(45);
+      const etat = () =>
+        p.evaluate(() => {
+          const g = __g();
+          return {
+            on: g.RN.on,
+            panne: g.RN.panne,
+            err: g.RN.err,
+            ciel: g.lsky.material.fragmentShader.includes('cAur'),
+            brume: [g.lob.fog.near, g.lob.fog.far],
+            ombre: g.lSunL.castShadow,
+            loin: g.lcam.far,
+            eau: g.EAUM.m.material === g.EAUM.mat,
+            lum: g.K.MAT.g.color.r,
+            tri: g.LRI.triangles,
+            herbe: g.RNH.n,
+            lac: g.EAUM.n,
+            reflet: g.RNE.plat
+          };
+        });
+      const a = await etat();
+      ok('île d’essai, vrai three.js : la chaîne tourne', a.on && !a.panne && a.tri > 0 && a.ombre && !a.ciel, a);
+      ok('l’herbe haute est posée, légère (moins de 20 000 touffes)', a.herbe > 500 && a.herbe < 20000, a.herbe);
+      ok('le lac de la montagne a de l’eau', a.lac > 300, a.lac);
+      // le bouton DEV « Nouveau rendu : non » : tout comme avant
+      await p.evaluate(() => {
+        const g = __g();
+        g.ldevDraw();
+        document.querySelector('#lDevP [data-a="rn:r"]').click();
+      });
+      await img(6);
+      const e = await etat();
+      ok(
+        '« Nouveau rendu : non » : le ciel, la brume, la lumière, l’eau et la caméra d’avant',
+        !e.on &&
+          e.ciel &&
+          e.brume[0] === 140 &&
+          e.brume[1] === 860 &&
+          !e.ombre &&
+          e.loin === 1100 &&
+          e.eau &&
+          e.lum === 1,
+        e
+      );
+      const reste = await p.evaluate(() => {
+        const g = __g();
+        let n = 0;
+        g.lob.traverse(o => {
+          if (
+            o.customDepthMaterial ||
+            (o.name || '').startsWith('rn_') ||
+            (o.material && /^rn_/.test(o.material.name || ''))
+          )
+            n++;
+        });
+        return n;
+      });
+      ok('éteint : plus rien du nouveau rendu dans la scène', reste === 0, reste);
+      await p.evaluate(() => document.querySelector('#lDevP [data-a="rn:r"]').click());
+      await img(8);
+      const r = await etat();
+      ok('rallumé : la chaîne repart', r.on && !r.panne && r.ombre, r);
+      // chaque effet a son bouton
+      const bt = await p.evaluate(() => {
+        __g().ldevDraw();
+        return [...document.querySelectorAll('#lDevP [data-a^="rn:"]')].map(b => b.dataset.a);
+      });
+      ok(
+        'un bouton DEV par effet et l’outil « Moment »',
+        ['rn:omb', 'rn:occ', 'rn:halo', 'rn:ray', 'rn:herbe', 'rn:reflet', 'rn:fee', 'rn:mom'].every(k =>
+          bt.includes(k)
+        ),
+        bt
+      );
+      for (const k of ['omb', 'occ', 'halo', 'ray', 'herbe', 'reflet', 'fee']) {
+        await p.evaluate(k => document.querySelector('#lDevP [data-a="rn:' + k + '"]').click(), k);
+        await img(3);
+      }
+      const s = await etat();
+      ok(
+        'tous les effets éteints un par un : la chaîne tourne encore, sans herbe ni ombres',
+        s.on && !s.panne && !s.ombre && s.herbe >= 0,
+        s
+      );
+      const sv = await p.evaluate(() => /"(omb|occ|halo|ray|herbe|reflet|fee|mom)":/.test(JSON.stringify(__g().save)));
+      ok('rien dans la sauvegarde', !sv);
+      const mo = await p.evaluate(() => {
+        const e = document.getElementById('rnMom');
+        return e ? [e.hidden, e.style.background.length] : null;
+      });
+      ok('le petit soleil / la petite lune existe près de la mini-carte', !!mo && mo[1] > 0, mo);
+    }
+    ok('île d’essai : aucune erreur', !errs.length, errs);
+  }
+  console.log(rate ? rate + ' RATÉ(S)' : 'tout passe');
+  await b.close();
+  process.exit(rate ? 1 : 0);
+})();

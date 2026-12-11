@@ -149,7 +149,8 @@ const RN_BOUTONS = [
   ['halo', 'Halos'],
   ['ray', 'Rayons du soleil'],
   ['herbe', 'Herbe haute'],
-  ['reflet', 'Reflet du décor dans l’eau']
+  ['reflet', 'Reflet du décor dans l’eau'],
+  ['fee', 'Féerie (lueurs, cristaux, îlots, astre)']
 ];
 // le nouveau rendu peut-il tourner ici ? Le vrai three.js r128 (WebGL 2), jamais le moteur d'aperçu des tests
 function rnPeut() {
@@ -169,28 +170,34 @@ function rnVoulu() {
   return rnPeut() && rnIci() && rnOpt('r');
 }
 function rnDevHtml(B) {
+  if (RN.panne && rnIci()) return B('rn:panne', 'Nouveau rendu : en panne ici (' + (RN.err || '?').slice(0, 60) + ')'); // à dire à Claude
   if (!rnPeut() || !rnIci()) return '';
   let h = B('rn:r', 'Nouveau rendu : ' + (rnOpt('r') ? 'oui' : 'non'), rnOpt('r'));
-  if (rnOpt('r'))
+  if (rnOpt('r')) {
     for (const [k, nom] of RN_BOUTONS) h += B('rn:' + k, '· ' + nom + ' : ' + (rnOpt(k) ? 'oui' : 'non'), rnOpt(k));
+    h += B('rn:mom', '· Moment : ' + RN_MOMNOM[rnOpts().mom || ''], !!rnOpts().mom); // l'outil pour sauter à un moment du cycle (les captures)
+  }
   return h;
 }
 function rnDev(a) {
   if (typeof a !== 'string' || !a.startsWith('rn:')) return false;
+  if (a === 'rn:panne') return true;
+  if (a === 'rn:mom') {
+    // cycle → aube → plein jour → heure dorée → crépuscule → nuit → cycle
+    const L = Object.keys(RN_MOMNOM),
+      o = rnOpts();
+    o.mom = L[(L.indexOf(o.mom || '') + 1) % L.length];
+    try {
+      localStorage.setItem(RN_CLE, JSON.stringify(o));
+    } catch (_) {}
+    toast('Moment : ' + RN_MOMNOM[o.mom]);
+    return true;
+  }
   const k = a.slice(3),
     nom = k === 'r' ? 'Nouveau rendu' : (RN_BOUTONS.find(b => b[0] === k) || [0, k])[1];
   rnBascule(k);
   toast(nom + ' : ' + (rnOpt(k) ? 'allumé' : 'éteint'));
   return true;
-}
-// ---- l'ambiance du moment (étape 1 : le grand jour ; le cycle du jour et de la nuit arrive à l'étape 7)
-function rnAmbiance() {
-  const ph = RN.photo,
-    A = Object.assign({ az: 2.4 }, RN_AMB[(ph && ph.m) || 'jour'] || RN_AMB.jour, ph || {});
-  RN.A = A;
-  const ce = Math.cos(A.el);
-  RN.sun.set(-Math.sin(A.az) * ce, Math.sin(A.el), -Math.cos(A.az) * ce);
-  return A;
 }
 // ---- les shaders
 const RN_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
@@ -199,7 +206,7 @@ float nn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return m
 float fbm(vec2 p){ float a = 0.5, s = 0.0; for(int i = 0; i < 5; i++){ s += a * nn(p); p = p * 2.03 + 11.7; a *= 0.5; } return s; }`;
 // le ciel : dégradé, soleil, nuages éclairés par le soleil (bruit en 5 couches), étoiles, aurore, astre à anneau éclairé par le soleil
 const RN_CIEL_F =
-  `varying vec3 vDir; uniform vec3 sunDir, cTop, cMid, cHor, cSun, cldLit, cldDark, pDir, pCol1, pCol2; uniform float t, cover, kStar, kAur, pOn, pR, pTilt;
+  `varying vec3 vDir; uniform vec3 sunDir, cTop, cMid, cHor, cSun, cDisc, cldLit, cldDark, pDir, pCol1, pCol2; uniform float t, cover, kStar, kAur, pOn, pR, pTilt;
 ` +
   RN_BRUIT +
   `
@@ -207,7 +214,7 @@ void main(){ vec3 d = normalize(vDir); float h = d.y;
   vec3 col = mix(cMid, cTop, smoothstep(0.05, 0.75, h)); col = mix(cHor, col, smoothstep(-0.12, 0.32, h));
   float s = max(dot(d, sunDir), 0.0);
   col += cSun * (pow(s, 6.0) * 0.22 + pow(s, 40.0) * 0.45 + pow(s, 400.0) * 2.5);
-  col = mix(col, vec3(4.0, 3.7, 3.2), smoothstep(0.9990, 0.9996, s));
+  col = mix(col, cDisc, smoothstep(0.9990, 0.9996, s));
   if (kStar > 0.0 && h > 0.0) { vec3 q = d * 190.0, fl = floor(q); float st = hh(fl.xy + fl.z * 17.3); float rond = 1.0 - smoothstep(0.12, 0.3, length(fract(q) - 0.5));
     col += vec3(0.9, 0.95, 1.25) * step(0.985, st) * rond * (0.55 + 0.45 * sin(t * 3.0 + st * 90.0)) * kStar * 2.2 * smoothstep(0.0, 0.25, h); }
   if (kAur > 0.0 && h > 0.04) { vec2 a = d.xz / (h + 0.3); float band = fbm(vec2(a.x * 1.1 + t * 0.02, a.y * 0.3 + 3.0)); float cur = smoothstep(0.5, 0.58, band) * (1.0 - smoothstep(0.58, 0.74, band));
@@ -395,6 +402,7 @@ function rnFaire() {
     kStar: lskyU.kStar,
     kAur: lskyU.kAur,
     cldLit: v3(),
+    cDisc: { value: new THREE.Vector3(4, 3.7, 3.2) },
     cldDark: v3(),
     cover: { value: 0.5 },
     pOn: { value: 0 },
@@ -614,6 +622,9 @@ function rnAllumer() {
   RN.v4 = new THREE.Vector3();
   RN.v5 = new THREE.Vector3();
   lsky.material = RN.sky;
+  RN.far0 = lcam.far;
+  lcam.far = 1800; // les îlots suspendus sont loin
+  lcam.updateProjectionMatrix();
   lob.add(lSunL.target);
   RN.mt = 0;
 }
@@ -630,6 +641,9 @@ function rnEteindre() {
   rnDemarquer();
   rnHerbeOter();
   rnEauOter();
+  rnFeeOter();
+  lcam.far = RN.far0;
+  lcam.updateProjectionMatrix();
   rnSolMettre(false);
   renderer.setRenderTarget(null);
   renderer.info.autoReset = true;
@@ -651,17 +665,16 @@ function rnRegler(cam, dt) {
   v(U.cSun, A.cSun);
   v(U.cldLit, A.cldLit);
   v(U.cldDark, A.cldDark);
+  if (A.disc) v(U.cDisc, A.disc);
   U.cover.value = A.cover;
   U.kStar.value = A.kStar;
   U.kAur.value = A.kAur;
   // l'astre à anneau : celui du paysage (PSKY, à partir du palier 4), dessiné dans le ciel et éclairé par le soleil ; son maillage d'avant est caché
-  const G = PAY && PAY.skyG;
+  const G = PAY && PAY.skyG,
+    S = PAY && PSKY[PAY.th];
+  RN.astre = !!(G && S && S[1] && palA(4));
   if (G) {
-    if (G.visible) {
-      RN.astre = true;
-      G.visible = false;
-    }
-    if (!palA(4)) RN.astre = false;
+    G.visible = false;
     U.pDir.value.copy(G.position).sub(cam.position).normalize();
   }
   U.pOn.value = RN.astre ? A.pOn : 0;
@@ -687,6 +700,7 @@ function rnRegler(cam, dt) {
   rnSolMettre(true);
   rnHerbeTick(cam, dt);
   rnEauTick(cam, dt);
+  rnFeeTick(cam, dt);
   rnOmbres(cam);
   if ((RN.mt -= dt) <= 0) {
     RN.mt = 0.4;
@@ -759,7 +773,8 @@ function rnChaine(cam, dt) {
   u.camPos.value.setFromMatrixPosition(cam.matrixWorld);
   u.fogCol.value.set(A.fogCol[0], A.fogCol[1], A.fogCol[2]);
   u.fogSun.value.set(A.fogSun[0], A.fogSun[1], A.fogSun[2]);
-  u.fogD.value = A.fogD;
+  // vue de haut, la brume s'allège (les images « île vue du ciel » : 0,0008) : sinon le soleil bas noie tout
+  u.fogD.value = A.fogD + (Math.min(A.fogD, 0.0008) - A.fogD) * Math.max(0, Math.min(1, (cam.position.y - 30) / 55));
   u.fogH.value = A.fogH;
   rnPasse(RN.mComp, RN.rtComp);
   const F = RN.mFin.uniforms;
@@ -795,10 +810,29 @@ function rnChaine(cam, dt) {
   RN.mFxaa.uniforms.px.value.set(1 / W, 1 / H);
   rnPasse(RN.mFxaa, null);
   I.autoReset = true;
+  RN.n = (RN.n || 0) + 1;
+  if (RN.n === 3 || RN.n === 40) rnVerifier();
+}
+// un shader que le téléphone refuse (il ne dessinerait rien : écran noir) : on le voit ici, et rnRendre revient au dessin d'avant
+function rnVerifier() {
+  const L = [RN.sky, RN.mOcc, RN.mFlou, RN.mComp, RN.mRay, RN.mSeuil, RN.mFin, RN.mFxaa, terrM.material]
+    .concat(
+      RN.mGauss,
+      [RNE.mat, RNF.merM],
+      RNH.lots ? RNH.lots.map(o => o.material) : [],
+      RNF.lueurs ? RNF.lueurs.map(o => o.material) : []
+    )
+    .concat([...RN.feuilles.keys()]);
+  for (const m of L) {
+    const p = m && renderer.properties.get(m).currentProgram;
+    if (p && p.diagnostics && p.diagnostics.runnable === false)
+      throw new Error('shader refusé : ' + (m.name || (m.fragmentShader || '').slice(0, 40)));
+  }
 }
 // à la place de renderer.render(lob, lcam) (lobby/boucle.js) : le nouveau rendu s'il est voulu ici, sinon le dessin d'avant, tel quel
 function rnRendre(dt) {
   const v = rnVoulu();
+  rnMomentTick(dt || 0.016);
   if (v !== RN.on) {
     if (v) rnAllumer();
     else rnEteindre();
@@ -810,6 +844,7 @@ function rnRendre(dt) {
     } catch (e) {
       // une panne (un téléphone qui ne sait pas faire une cible) : le jeu d'avant, sans rien casser
       console.error(e);
+      renderer.info.autoReset = true;
       RN.err = String((e && e.message) || e);
       RN.panne = true;
       rnEteindre();

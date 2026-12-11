@@ -110,6 +110,7 @@ lobby/packs.js
 lobby/rendu.js
 lobby/rendu-herbe.js
 lobby/rendu-eau.js
+lobby/rendu-fee.js
 interface/guide.js
 interface/boucle.js
 @ferme

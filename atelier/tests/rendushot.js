@@ -20,9 +20,9 @@ const VUES = {
   ciel: [-40, 95, -300, PI, -0.36, 0, 'doree', { az: 1.0, fogD: 0.0008 }],
   rayons: [196, null, 18, -1.715, 0.1, 1.8, 'doree', { az: 0.0 }],
   lac: [289, null, 169, 2.33, -0.03, 1.8, 'crepuscule', { az: 0.5, pOn: 0, kStar: 0, kAur: 0, fee: 0 }],
-  lacfee: [289, null, 169, 2.33, -0.03, 1.8, 'crepuscule', { az: 0.5 }],
+  lacfee: [289, null, 169, 2.33, -0.03, 1.8, 'crepuscule', { az: 0.5, pAz: -0.42, pEl: 0.34, pR: 0.15 }],
   foretfee: [196, null, 18, -1.715, 0.1, 1.8, 'crepuscule', { az: 0.0 }],
-  cielfee: [-40, 95, -300, PI, -0.36, 0, 'crepuscule', { az: 1.0 }],
+  cielfee: [-40, 95, -300, PI, -0.36, 0, 'crepuscule', { az: 1.0, pAz: -0.42, pEl: 0.1, pR: 0.12 }],
   nuit: [30, 9, 175, -0.25, -0.05, 0, 'nuit', {}],
   aube: [30, 9, 175, -0.25, -0.05, 0, 'aube', {}]
 };

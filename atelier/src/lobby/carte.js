@@ -202,6 +202,10 @@ function lobMini(g, px, big) {
       const C = CAT[B.t];
       if (C.act) lab(C.n.toUpperCase(), X(B.x), Z(B.z));
     }
+    // (nouveau rendu, étape 10) les noms des lieux de l'île d'essai (forêts, lac, montagne, coins découverts), en crème, après ceux des bâtiments
+    g.font = 'italic 700 5.5px sans-serif';
+    g.fillStyle = '#ffe9b8';
+    for (const L of rnLieux()) lab(L[0], X(L[1]), Z(L[2]) + 7);
   }
   g.restore();
   g.font = '700 ' + (big ? 9 : 21) + "px 'Chakra Petch',sans-serif";
