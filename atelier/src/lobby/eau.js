@@ -108,11 +108,24 @@ if (Array.isArray(save.sources))
 // le lac du palier 4 : rempli une fois jusqu'au niveau de l'ancienne nappe (-0,75 m), seulement dans le creux de la montagne (MH)
 function eauLac() {
   if (save.eauLac || !palA(4)) return;
+  // (nouveau rendu, étape 4) le lac restait à sec : la zone de l'eau (EAU.bb) n'était pas agrandie quand l'île avait déjà été vue (EAU.vu) ; eauDessin ne dessinait rien
+  const b = EAU.bb;
+  let plein = false;
   for (let q = 0; q < NV; q++) {
     if (TFIX[q] || MH[q] > -0.5) continue;
     const d = -0.75 - HTT[q];
-    if (d > 0) EAU.W[q] = Math.max(EAU.W[q], d);
+    if (d > 0) {
+      EAU.W[q] = Math.max(EAU.W[q], d);
+      const i = q % VW,
+        j = (q / VW) | 0;
+      b[0] = Math.min(b[0], i);
+      b[1] = Math.max(b[1], i);
+      b[2] = Math.min(b[2], j);
+      b[3] = Math.max(b[3], j);
+      plein = true;
+    }
   }
+  if (plein) eauDessin();
   save.eauLac = 1;
   EAU.dort = false;
   EAU.ch = true;

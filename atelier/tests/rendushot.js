@@ -19,7 +19,7 @@ const VUES = {
   foret: [158, null, 16, -1.715, 0.02, 1.9, 'doree', { az: 0.8 }],
   ciel: [-40, 95, -300, PI, -0.36, 0, 'doree', { az: 1.0, fogD: 0.0008 }],
   rayons: [196, null, 18, -1.715, 0.1, 1.8, 'doree', { az: 0.0 }],
-  lac: [289, null, 169, 2.33, -0.03, 1.8, 'doree', { az: 0.5 }],
+  lac: [289, null, 169, 2.33, -0.03, 1.8, 'crepuscule', { az: 0.5, pOn: 0, kStar: 0, kAur: 0, fee: 0 }],
   lacfee: [289, null, 169, 2.33, -0.03, 1.8, 'crepuscule', { az: 0.5 }],
   foretfee: [196, null, 18, -1.715, 0.1, 1.8, 'crepuscule', { az: 0.0 }],
   cielfee: [-40, 95, -300, PI, -0.36, 0, 'crepuscule', { az: 1.0 }],

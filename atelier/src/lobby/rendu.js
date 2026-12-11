@@ -148,7 +148,8 @@ const RN_BOUTONS = [
   ['occ', 'Occlusion (creux sombres)'],
   ['halo', 'Halos'],
   ['ray', 'Rayons du soleil'],
-  ['herbe', 'Herbe haute']
+  ['herbe', 'Herbe haute'],
+  ['reflet', 'Reflet du décor dans l’eau']
 ];
 // le nouveau rendu peut-il tourner ici ? Le vrai three.js r128 (WebGL 2), jamais le moteur d'aperçu des tests
 function rnPeut() {
@@ -453,6 +454,7 @@ function rnCibles(W, H) {
   RN.rtLDR = rt(W, H, oct);
   RN.rtA = rt(w2, h2, oct);
   RN.rtA2 = rt(w2, h2, oct);
+  RN.rtRefl = rt(w2, h2, { depthBuffer: true }); // le reflet de l'eau : un quart des points de l'écran
   RN.rtR = rt(w2, h2);
   RN.rtR2 = rt(w2, h2);
   RN.rtB = rt(w2, h2);
@@ -627,6 +629,7 @@ function rnEteindre() {
   lSunL.target.position.set(0, 0, 0);
   rnDemarquer();
   rnHerbeOter();
+  rnEauOter();
   rnSolMettre(false);
   renderer.setRenderTarget(null);
   renderer.info.autoReset = true;
@@ -683,6 +686,7 @@ function rnRegler(cam, dt) {
   RN.uT.value = (RN.uT.value + dt) % 3600;
   rnSolMettre(true);
   rnHerbeTick(cam, dt);
+  rnEauTick(cam, dt);
   rnOmbres(cam);
   if ((RN.mt -= dt) <= 0) {
     RN.mt = 0.4;
@@ -703,9 +707,13 @@ function rnChaine(cam, dt) {
     halo = rnOpt('halo');
   I.autoReset = false;
   I.reset();
+  // le reflet de l'eau d'abord (il met la carte d'ombres à jour : elle n'est pas refaite pour la scène)
+  const omb = renderer.shadowMap.autoUpdate;
+  if (rnEauReflet(cam)) renderer.shadowMap.autoUpdate = false;
   renderer.setRenderTarget(RN.rtScene);
   renderer.clear();
   renderer.render(lob, cam);
+  renderer.shadowMap.autoUpdate = omb;
   let u;
   if (occ) {
     u = RN.mOcc.uniforms;
