@@ -983,7 +983,8 @@ module.exports = async function testOutils(chromium, args, note) {
         !haut.tabs,
       JSON.stringify(haut)
     );
-    // la page d'accueil, dans l'ordre : recherche, Dernières avancées (étape 7, à la place de Reprendre), Projets, Collections ; plus de
+    // la page d'accueil, dans l'ordre : recherche, Dernières avancées (étape 7, à la place de Reprendre), le Cahier de l'île (11/12),
+    // Projets, Collections ; plus de
     // carte « Ton modèle » ni de grosses cartes d'inspiration ; étape 8 : plus de Nouveau ni d'Importer
     const ordre = await ev(() => ({
       blocs: [...document.querySelectorAll('#acorps .arech,#acorps .anv,#acorps .asec h2')].map(e =>
@@ -993,8 +994,8 @@ module.exports = async function testOutils(chromium, args, note) {
       anciens: document.querySelectorAll('#amodele,.inspi,.tuile,.tonmod').length
     }));
     verifie(
-      'accueil : recherche, Dernières avancées, Projets, Collections (sans Nouveau ni Importer, ni « Ton modèle » ni inspiration en grand)',
-      ordre.blocs.join() === 'arech,Dernières avancées,Projets,Collections' && ordre.nv === 0 && ordre.anciens === 0,
+      'accueil : recherche, Dernières avancées, Cahier de l’île, Projets, Collections (sans Nouveau ni Importer, ni « Ton modèle » ni inspiration en grand)',
+      ordre.blocs.join() === 'arech,Dernières avancées,Cahier de l’île,Projets,Collections' && ordre.nv === 0 && ordre.anciens === 0,
       JSON.stringify(ordre)
     );
     verifie("accueil : pas d'émoji", await sansEmoji());
@@ -2053,6 +2054,8 @@ module.exports = async function testOutils(chromium, args, note) {
         apresNv: r('#aavancees').top > r('#arecherche').bottom,
         rang: Math.round(r('#aavancees').height),
         projets: Math.round(r('#aprojets').top),
+        // le Cahier de l'île (11/12), entre les Dernières avancées et Projets : sa hauteur ne compte pas dans la place de Projets
+        cahier: Math.round(r('#acahier').bottom - r('#aavancees').bottom),
         cartes,
         entieres: cartes.filter(c => c.l >= 0 && c.r <= innerWidth).length,
         cinquieme: cartes[4] ? cartes[4].l < innerWidth : false,
@@ -2060,8 +2063,8 @@ module.exports = async function testOutils(chromium, args, note) {
       };
     });
     verifie(
-      '« Dernières avancées » à la place de Reprendre (sous la recherche, avant Projets)',
-      pl.h[0] === 'Dernières avancées' && pl.h[1] === 'Projets' && pl.vieux === 0 && pl.apresNv,
+      '« Dernières avancées » à la place de Reprendre (sous la recherche, avant le Cahier de l’île et Projets)',
+      pl.h[0] === 'Dernières avancées' && pl.h[1] === 'Cahier de l’île' && pl.h[2] === 'Projets' && pl.vieux === 0 && pl.apresNv,
       JSON.stringify(pl.h)
     );
     verifie(
@@ -2073,9 +2076,9 @@ module.exports = async function testOutils(chromium, args, note) {
     );
     // le haut de Projets : 526 px sur main avant l'étape 7 (iPhone 13, portrait), avec Reprendre (199 px)
     verifie(
-      'la rangée fait la hauteur de l’ancienne Reprendre ; le haut de Projets descend de 30 px au plus',
-      pl.rang >= 170 && pl.rang <= 200 && pl.projets <= 526 + 30,
-      'rangée ' + pl.rang + ' px, Projets à ' + pl.projets + ' px (526 avant)'
+      'la rangée fait la hauteur de l’ancienne Reprendre ; le haut de Projets descend de 30 px au plus (sans le Cahier de l’île)',
+      pl.rang >= 170 && pl.rang <= 200 && pl.cahier > 0 && pl.cahier <= 130 && pl.projets - pl.cahier <= 526 + 30,
+      'rangée ' + pl.rang + ' px, Cahier ' + pl.cahier + ' px, Projets à ' + pl.projets + ' px (526 avant)'
     );
     // le dragon tête 2 : son croquis, la première 3D (le dragon de départ), aujourd'hui avec le bord vert
     const dr = await ev(() => {

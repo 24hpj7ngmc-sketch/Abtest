@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau 1 · Vue d&#x27;ensemble</title>
+<meta name="claude:search" content="Tableaux d'enquête du game design d'un jeu mobile sur une île céleste : des panneaux de liège sombre couverts de photos épinglées, de fiches et de ficelles rouges, un par sujet (vue d'ensemble, bâtiments par niveau, perso et compagnons, économie et boucles). On zoome, on se déplace et on passe d'un tableau à l'autre.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  un mur d'enquête de studio : dense mais lisible, tout relié
+   IDEA   le panneau de liège d'une salle d'enquête : photos épinglées, fiches, ficelles rouges
+   PICTURE le mur lui-même, 2400 × 1660, avec les vrais rendus du jeu
+   COLOUR liège brun sombre de la charte du pivert, papier crème, ficelles rouge #c23f55, boucle cannelle
+   TYPE   Fira Sans, la police du jeu ; LAYOUT un mur qu'on zoome et qu'on parcourt du doigt */
+:root{color-scheme:dark;--ink:#24170f;--cr:#efe4d0;--dx:#6b5a48;--rouge:#c23f55;--cann:#c0703c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#1c130d;color:var(--cr);font:16px/1.4 'Fira Sans',system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<style>
+.vp{position:fixed;inset:0 0 60px 0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;background:#1c130d}
+#sz{position:relative}
+#wall{position:absolute;left:0;top:0;width:2400px;height:1660px;transform-origin:0 0;
+ background-color:#5a3c25;
+ background-image:radial-gradient(rgba(0,0,0,.22) 1px,transparent 1.6px),radial-gradient(rgba(255,214,160,.09) 1px,transparent 1.7px),radial-gradient(120% 90% at 50% 40%,rgba(255,200,140,.10),rgba(0,0,0,.35));
+ background-size:7px 7px,11px 11px,100% 100%;background-position:0 0,3px 5px,0 0;
+ box-shadow:inset 0 0 0 18px #2a1b10,inset 0 0 0 20px #4a3220,inset 0 0 60px 30px rgba(0,0,0,.45)}
+.tape,.ph,.cd,.mug,.intro{position:absolute;transform:rotate(var(--r,0deg));z-index:2}
+.tape{background:rgba(236,224,196,.93);color:var(--ink);font:800 24px/1.1 'Fira Sans',sans-serif;padding:9px 20px 10px;box-shadow:0 3px 6px rgba(0,0,0,.3);clip-path:polygon(0 6%,3% 0,97% 4%,100% 0,99% 94%,96% 100%,4% 96%,0 100%);white-space:nowrap}
+.tape.big{font-size:46px;padding:12px 30px 14px;background:rgba(239,228,208,.96)}
+.intro{font-size:19px;color:#f3e7d2;max-width:980px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.intro a{color:#ffd58a}
+.pin{position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8fa0,#c23f55 55%,#7a1f30);box-shadow:0 3px 4px rgba(0,0,0,.5);z-index:5}
+.ph{margin:0;background:#f4ecdb;padding:8px 8px 0;box-shadow:0 8px 16px rgba(0,0,0,.5)}
+.ph .im{background:radial-gradient(80% 80% at 50% 60%,#4a3627,#2a1d14);position:relative;overflow:hidden}
+.ph .im img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.ph-plan .im img,.ph .im img[src*="niv-"]{inset:0;width:100%;height:100%;object-fit:cover;filter:none}
+.ph figcaption{color:var(--ink);padding:6px 2px 9px;text-align:center;line-height:1.2}
+.ph figcaption b{display:block;font-size:17px;font-weight:800}
+.ph figcaption span{display:block;font-size:13px;color:var(--dx);margin-top:2px}
+.cd{background:#f1e7d3;color:var(--ink);padding:14px 16px;box-shadow:0 8px 16px rgba(0,0,0,.45);border-radius:2px;
+ background-image:linear-gradient(transparent 38px,rgba(194,63,85,.45) 38px,rgba(194,63,85,.45) 40px,transparent 40px),repeating-linear-gradient(transparent 0 25px,rgba(108,144,189,.16) 25px 26px);background-position:0 0,0 40px}
+.cd h3{margin:0 0 10px;font:900 22px/1.15 'Fira Sans',sans-serif}
+.cd h3 em{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--cann);color:#fff8ea;margin-right:6px;font-size:18px;vertical-align:2px}
+.cd h4{margin:0 0 8px;font:800 18px/1.2 'Fira Sans',sans-serif}
+.cd p{margin:0 0 6px;font-size:15px;line-height:1.35}
+.c-loop{background-color:#f7dcc4;border:3px solid var(--cann)}
+.c-loop h3{font-size:24px}
+.c-toi{text-align:center}.c-toi .toi{width:90px;height:63px;display:block;margin:0 auto 4px}.c-toi h3{margin-bottom:4px;font-size:26px}
+.c-note{background-image:none;background-color:#f6e9a8;transform:rotate(var(--r,0deg));border-radius:0 0 18px 0}
+.c-note h4{font-size:17px}.c-note p{font-size:14px}
+.c-dash{background-image:none;background-color:#e8dfcd;outline:3px dashed #8a7560;outline-offset:-10px}
+.c-res{background-image:none;text-align:center;padding-top:16px}
+.c-res .ico svg{width:64px;height:64px}
+.c-res h3{font-size:26px;margin:4px 0 2px}
+.c-res .src{font-weight:800;font-size:17px;margin-bottom:12px}
+.c-res .sm{font-size:13.5px;color:#4a3a2c;margin:0 0 8px}.c-res .sm b{display:block;font-size:12px;color:var(--dx);font-weight:700}
+.c-q{background-image:none;background-color:#f1e7d3;border-left:8px solid var(--rouge);padding-left:60px}
+.c-q .q{position:absolute;left:14px;top:22px;font:900 44px/1 'Fira Sans',sans-serif;color:var(--rouge)}
+.c-q h4{font-size:17px}.c-q p{font-size:15px}.c-q i{display:block;font-style:normal;color:var(--dx);font-size:14px;margin-top:3px}
+.mug{margin:0;width:124px;background:#efe4d0;padding:5px 5px 0;box-shadow:0 6px 12px rgba(0,0,0,.45)}
+.mug .im{height:96px;position:relative;overflow:hidden;background-color:#2a1d14;background-image:repeating-linear-gradient(to bottom,transparent 0 13px,rgba(239,228,208,.18) 13px 14px)}
+.mug img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain}
+.mug figcaption{font:800 13px/1.2 'Fira Sans',sans-serif;color:var(--ink);text-align:center;padding:5px 2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc{position:absolute;z-index:2;transform:rotate(var(--r,0deg));display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:start;background:#f1e7d3;color:var(--ink);padding:9px 10px 9px 9px;box-shadow:0 6px 12px rgba(0,0,0,.45);border-left:6px solid var(--c,#8a7560)}
+.bc .im{width:86px;height:86px;background:radial-gradient(80% 80% at 50% 60%,#4a3627,#2a1d14);position:relative;overflow:hidden}
+.bc .im img{position:absolute;inset:4px;width:78px;height:78px;object-fit:contain}.bc .im svg{position:absolute;inset:8px;width:70px;height:70px}
+.bc b{display:block;font:800 17px/1.15 'Fira Sans',sans-serif}.bc p{margin:3px 0 0;font-size:13.5px;line-height:1.3}
+.bc .tg{display:inline-block;margin-top:4px;font:700 11.5px 'Fira Sans',sans-serif;padding:2px 7px;border-radius:8px;background:#c23f55;color:#fff8ea}
+.bc .tg.p{background:#6c90bd}.bc .tg.n{background:#5a4636}
+.chip{position:absolute;z-index:2;font:700 13px 'Fira Sans',sans-serif;padding:4px 10px;border-radius:12px;color:#24170f;transform:rotate(var(--r,0deg));box-shadow:0 3px 6px rgba(0,0,0,.35)}
+.dos{position:absolute;z-index:2;transform:rotate(var(--r,0deg));background:#e2c98f;color:var(--ink);box-shadow:0 10px 18px rgba(0,0,0,.5);border-radius:4px 4px 6px 6px;padding:16px 18px 14px 232px}
+.dos::before{content:'';position:absolute;left:24px;top:-18px;width:170px;height:22px;background:#e2c98f;border-radius:8px 8px 0 0}
+.dos .ph{position:absolute;left:16px;top:16px;transform:rotate(-2deg)}
+.dos h3{margin:0;font:900 30px/1.05 'Fira Sans',sans-serif}.dos .el{display:inline-block;margin:6px 0 8px;font:700 14px 'Fira Sans',sans-serif;padding:3px 10px;border-radius:10px;color:#24170f}
+.dos p{margin:0 0 6px;font-size:14.5px;line-height:1.3}.dos p b{font-weight:800}
+.bars{display:grid;gap:10px;margin:8px 0 10px}.bars div{display:grid;grid-template-columns:6em minmax(0,1fr) 3em;align-items:center;gap:10px;font-size:15px}
+.bars i{display:block;height:20px;border-radius:10px;background:#d48aa0}.bars .me{background:#3a2a1f}.bars em{font-style:normal;color:var(--dx);text-align:right}
+.tok{display:inline-flex;align-items:center;gap:8px;margin:4px 14px 4px 0;font:800 17px 'Fira Sans',sans-serif}.tok svg{width:40px;height:40px}
+.rar{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rar span{padding:4px 12px;border-radius:10px;font:800 14px 'Fira Sans',sans-serif;color:#24170f}
+svg.fils,svg.boucle{position:absolute;left:0;top:0;width:2400px;height:1660px;pointer-events:none}
+svg.boucle{z-index:1}svg.fils{z-index:4}
+.bar{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:5px;background:#1c130d;border-top:1px solid #3a2a1f}
+.bar .liv{background:#c23f55;border-color:#c23f55;color:#fff8ea}
+.bar button,.bar a{min-width:46px;min-height:44px;padding:0 13px;border-radius:22px;border:1.5px solid #6e5541;background:#3a2a1f;color:var(--cr);font:700 16px 'Fira Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.bar button:focus-visible,.bar a:focus-visible{outline:3px solid var(--cr);outline-offset:2px}
+.bar .tab{min-width:40px;padding:0 8px}.bar .tab[aria-current=page]{background:#efe4d0;color:#24170f;border-color:#efe4d0}
+body.export .bar{display:none}body.export .vp{inset:0;overflow:hidden}
+</style>
+<div class="vp" id="vp"><div id="sz"><div id="wall">
+<div class="tape big" id="n1" style="left:40px;top:28px;--r:-0.6deg">Tableau 1 · Vue d'ensemble</div>
+<p class="intro" style="left:790px;top:42px;max-width:900px">Tout le jeu sur un tableau. Les tableaux 2, 3 et 4 zooment sur les bâtiments, les compagnons et l'économie. Le détail est dans <a href="index.html">le livre</a>.</p>
+<div class="tape" id="n2" style="left:40px;top:138px;--r:0.96deg">Ton perso et ses compagnons</div>
+<div class="cd c-toi" id="toi" style="left:300px;top:410px;width:200px;height:190px;--r:1.2deg"><svg class="toi" viewBox="0 0 100 70" aria-hidden="true"><circle cx="50" cy="20" r="14" fill="#3a2a1f"/><path d="M24 68q0-34 26-34t26 34Z" fill="#3a2a1f"/></svg><h3>Toi</h3><p>Tu le crées. Sans élément fixe. Arbre tank, dégâts, soutien.</p><i class="pin"></i></div>
+<figure class="ph " id="n3" style="left:338px;top:190px;width:124px;--r:-1.8deg"><div class="im" style="height:112px"><img src="img/r/h-roc.png" alt="Roc"></div><figcaption><b>Roc</b><span>La Mine d'Alzium · niv. 1</span></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n4" style="left:555px;top:302px;width:124px;--r:0.8deg"><div class="im" style="height:112px"><img src="img/r/h-sylve.png" alt="Sylve"></div><figcaption><b>Sylve</b><span>La Serre céleste · niv. 2</span></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n5" style="left:555px;top:528px;width:124px;--r:-0.6deg"><div class="im" style="height:112px"><img src="img/r/h-zephyr.png" alt="Zéphyr"></div><figcaption><b>Zéphyr</b><span>Le Port des nuages · niv. 3</span></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n6" style="left:338px;top:640px;width:124px;--r:1.9deg"><div class="im" style="height:112px"><img src="img/r/h-braise.png" alt="Braise"></div><figcaption><b>Braise</b><span>La Forge · niv. 4</span></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n7" style="left:121px;top:528px;width:124px;--r:-2.6deg"><div class="im" style="height:112px"><img src="img/r/h-ondine.png" alt="Ondine"></div><figcaption><b>Ondine</b><span>Les Bains thermaux · niv. 5</span></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n8" style="left:121px;top:302px;width:124px;--r:1.2deg"><div class="im" style="height:112px"><img src="img/r/h-volt.png" alt="Volt"></div><figcaption><b>Volt</b><span>L'Observatoire · niv. 6</span></figcaption><i class="pin"></i></figure>
+<div class="tape" id="n9" style="left:40px;top:850px;--r:0.48deg">Les mini-jeux</div>
+<div class="cd c-dash" id="n10" style="left:50px;top:905px;width:300px;height:160px;--r:-0.3deg"><h3>À brancher</h3><p><b>Percée Céleste</b> · V1.1<br>façon LoL, trois voies</p><p><b>La Ruée des Reliques</b> · V1.0<br>un casse dans un temple qui s'effondre</p><i class="pin"></i></div>
+<figure class="ph " id="n11" style="left:385px;top:898px;width:150px;--r:1.9deg"><div class="im" style="height:122px"><img src="img/r/t-mortier.png" alt="L&#x27;Île des Cinq"></div><figcaption><b>L'Île des Cinq</b><span>V3.26 · tower defense</span></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n12" style="left:560px;top:898px;width:150px;--r:-2.6deg"><div class="im" style="height:122px"><img src="img/r/z-1.png" alt="Dernier Toit"></div><figcaption><b>Dernier Toit</b><span>V8.4 · les zombies</span></figcaption><i class="pin"></i></figure>
+<div class="tape" id="n13" style="left:770px;top:138px;--r:-1.32deg">La boucle du jeu</div>
+<svg class="boucle" viewBox="0 0 2400 1660" aria-hidden="true" id="boucle"></svg>
+<figure class="ph ph-plan" id="n14" style="left:1032px;top:352px;width:296px;--r:1.2deg"><div class="im" style="height:280px"><img src="img/plan.jpg" alt="L&#x27;île principale"></div><figcaption><b>L'île principale</b><span>le plan final, au niveau 6</span></figcaption><i class="pin"></i></figure>
+<div class="cd c-loop" id="n15" style="left:770px;top:460px;width:230px;height:120px;--r:0.8deg"><h3><em>1</em> Jouer</h3><p>un mini-jeu, avec tes compagnons</p><i class="pin"></i></div>
+<div class="cd c-loop" id="n16" style="left:1065px;top:155px;width:230px;height:120px;--r:-0.5deg"><h3><em>2</em> Gagner</h3><p>or, Éclats, XP, le coffre de fin</p><i class="pin"></i></div>
+<div class="cd c-loop" id="n17" style="left:1360px;top:460px;width:230px;height:120px;--r:1.2deg"><h3><em>3</em> Améliorer</h3><p>l'île, ton perso, tes compagnons</p><i class="pin"></i></div>
+<div class="cd c-loop" id="n18" style="left:1065px;top:740px;width:230px;height:120px;--r:-0.9deg"><h3><em>4</em> L'île grandit</h3><p>les quêtes du crew la font monter de niveau</p><i class="pin"></i></div>
+<div class="cd c-note" id="n19" style="left:790px;top:200px;width:220px;height:108px;--r:0.4deg"><h4>Les expéditions</h4><p>Depuis le Port des nuages : du butin pendant que tu joues.</p><i class="pin"></i></div>
+<div class="cd c-note" id="n20" style="left:1345px;top:790px;width:220px;height:108px;--r:-0.3deg"><h4>Les quêtes du crew</h4><p>De petites histoires tirées au hasard, plus de farm.</p><i class="pin"></i></div>
+<div class="cd c-note" id="n21" style="left:790px;top:965px;width:250px;height:110px;--r:0.95deg"><h4>Le livre · 76 pages</h4><p>Chaque bâtiment, héros, ennemi et mise à jour, page par page.</p><i class="pin"></i></div>
+<div class="tape" id="n22" style="left:1650px;top:138px;--r:-1.56deg">L'économie : une ressource, un bâtiment</div>
+<div class="cd c-res" id="n23" style="left:1660px;top:198px;width:164px;height:292px;--r:0.8deg"><div class="ico"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#dcc35a"/><circle cx="24" cy="24" r="13" fill="none" stroke="#a88d2c" stroke-width="3"/></svg></div><h3 style="color:#b8962a">Or</h3><p class="src">← Moulin</p><p class="sm"><b>aussi</b> parties, coffre du jour, défis</p><p class="sm"><b>sert à</b> bâtir, acheter</p><i class="pin"></i></div>
+<div class="cd c-res" id="n24" style="left:1836px;top:198px;width:164px;height:292px;--r:-0.5deg"><div class="ico"><svg viewBox="0 0 48 48"><path d="M24 4 38 20 24 44 10 20Z" fill="#9a8fd0"/><path d="M24 4 30 20 24 44 18 20Z" fill="#c1b8ee"/></svg></div><h3 style="color:#7a6fc0">Éclats</h3><p class="src">← Serre céleste</p><p class="sm"><b>aussi</b> parties, coffre du jour</p><p class="sm"><b>sert à</b> héros, armes, éléments</p><i class="pin"></i></div>
+<div class="cd c-res" id="n25" style="left:2012px;top:198px;width:164px;height:292px;--r:1.2deg"><div class="ico"><svg viewBox="0 0 48 48"><path d="M24 4 41 14V34L24 44 7 34V14Z" fill="#6c90bd"/><path d="M24 4 41 14 24 24 7 14Z" fill="#9ab6db"/></svg></div><h3 style="color:#4d74a6">Alzium</h3><p class="src">← Mine d'Alzium</p><p class="sm"><b>aussi</b> bébés dragons</p><p class="sm"><b>sert à</b> bâtir, décors</p><i class="pin"></i></div>
+<div class="cd c-res" id="n26" style="left:2188px;top:198px;width:164px;height:292px;--r:-0.9deg"><div class="ico"><svg viewBox="0 0 48 48"><path d="M8 18 24 10 40 18V36L24 44 8 36Z" fill="#cfc9bd"/><path d="M8 18 24 10 40 18 24 26Z" fill="#f4f1ea"/></svg></div><h3 style="color:#8b8070">Marbrufle</h3><p class="src">← Carrières</p><p class="sm"><b>aussi</b> le butin</p><p class="sm"><b>sert à</b> bâtir, améliorer</p><i class="pin"></i></div>
+<div class="tape" id="n27" style="left:1650px;top:552px;--r:0.72deg">Les bâtiments · 14 en jeu, 22 « Bientôt »</div>
+<figure class="ph " id="n28" style="left:1660px;top:606px;width:160px;--r:-1deg"><div class="im" style="height:132px"><img src="img/citadelle.png" alt="Citadelle des portails"></div><figcaption><b>Citadelle des portails</b></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n29" style="left:1836px;top:606px;width:160px;--r:2.4deg"><div class="im" style="height:132px"><img src="img/hall.png" alt="Hall des héros"></div><figcaption><b>Hall des héros</b></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n30" style="left:2012px;top:606px;width:160px;--r:-1.8deg"><div class="im" style="height:132px"><img src="img/maison.png" alt="Palais · rôle à trouver"></div><figcaption><b>Palais · rôle à trouver</b></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n31" style="left:2188px;top:606px;width:160px;--r:0.8deg"><div class="im" style="height:132px"><img src="img/armes.png" alt="Arsenal"></div><figcaption><b>Arsenal</b></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n32" style="left:1660px;top:810px;width:160px;--r:-0.6deg"><div class="im" style="height:132px"><img src="img/mine.png" alt="Mine d&#x27;Alzium"></div><figcaption><b>Mine d'Alzium</b></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n33" style="left:1836px;top:810px;width:160px;--r:1.9deg"><div class="im" style="height:132px"><img src="img/musee.png" alt="Musée"></div><figcaption><b>Musée</b></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n34" style="left:2012px;top:810px;width:160px;--r:-2.6deg"><div class="im" style="height:132px"><img src="img/taverne.png" alt="Taverne"></div><figcaption><b>Taverne</b></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n35" style="left:2188px;top:810px;width:160px;--r:1.2deg"><div class="im" style="height:132px"><img src="img/marchand.png" alt="Marchand"></div><figcaption><b>Marchand</b></figcaption><i class="pin"></i></figure>
+<div class="cd c-note" id="n36" style="left:1660px;top:1026px;width:690px;height:114px;--r:1.2deg"><h4>+ 22 nouveaux, posés fermés « Bientôt »</h4><p>Arène, Colisée des boss, Tour des défis, Forge, École des héros, Nid de dragons, 6 temples, Coffre du crew, Théâtre, Auberge, Moulin, Bains thermaux, Phare, Serre céleste, Grand Marché, Couture, Observatoire, Port des nuages, Jardin des esprits…</p><i class="pin"></i></div>
+<div class="tape" id="n37" style="left:40px;top:1150px;--r:-1.08deg">Le bestiaire · les suspects</div>
+<figure class="mug" id="n38" style="left:50px;top:1198px;--r:-0.8800000000000001deg"><div class="im"><img src="img/r/e-b.png" alt="Lutin"></div><figcaption>Lutin</figcaption></figure>
+<figure class="mug" id="n39" style="left:184px;top:1198px;--r:0.6400000000000001deg"><div class="im"><img src="img/r/e-tank.png" alt="Bélier"></div><figcaption>Bélier</figcaption></figure>
+<figure class="mug" id="n40" style="left:318px;top:1198px;--r:-0.4deg"><div class="im"><img src="img/r/e-air.png" alt="Raie des vents"></div><figcaption>Raie des vents</figcaption></figure>
+<figure class="mug" id="n41" style="left:452px;top:1198px;--r:0.96deg"><div class="im"><img src="img/r/e-dig.png" alt="Foreur"></div><figcaption>Foreur</figcaption></figure>
+<figure class="mug" id="n42" style="left:586px;top:1198px;--r:-0.7200000000000001deg"><div class="im"><img src="img/r/e-ste.png" alt="Spectre"></div><figcaption>Spectre</figcaption></figure>
+<figure class="mug" id="n43" style="left:50px;top:1338px;--r:0.32000000000000006deg"><div class="im"><img src="img/r/e-rng.png" alt="Mage"></div><figcaption>Mage</figcaption></figure>
+<figure class="mug" id="n44" style="left:184px;top:1338px;--r:-0.24deg"><div class="im"><img src="img/r/e-boss1.png" alt="La Brute"></div><figcaption>La Brute</figcaption></figure>
+<figure class="mug" id="n45" style="left:318px;top:1338px;--r:0.76deg"><div class="im"><img src="img/r/e-boss2.png" alt="Le Seigneur"></div><figcaption>Le Seigneur</figcaption></figure>
+<figure class="mug" id="n46" style="left:452px;top:1338px;--r:-1.04deg"><div class="im"><img src="img/r/e-boss3.png" alt="Le Titan"></div><figcaption>Le Titan</figcaption></figure>
+<figure class="mug" id="n47" style="left:586px;top:1338px;--r:0.48deg"><div class="im"><img src="img/r/c-dragon.png" alt="Le dragon"></div><figcaption>Le dragon</figcaption></figure>
+<figure class="mug" id="n48" style="left:50px;top:1478px;--r:-0.8800000000000001deg"><div class="im"><img src="img/r/z-0.png" alt="Rôdeur"></div><figcaption>Rôdeur</figcaption></figure>
+<figure class="mug" id="n49" style="left:184px;top:1478px;--r:0.6400000000000001deg"><div class="im"><img src="img/r/z-1.png" alt="Coureur"></div><figcaption>Coureur</figcaption></figure>
+<figure class="mug" id="n50" style="left:318px;top:1478px;--r:-0.4deg"><div class="im"><img src="img/r/z-2.png" alt="Colosse"></div><figcaption>Colosse</figcaption></figure>
+<figure class="mug" id="n51" style="left:452px;top:1478px;--r:0.96deg"><div class="im"><img src="img/r/z-3.png" alt="Mastodonte"></div><figcaption>Mastodonte</figcaption></figure>
+<figure class="mug" id="n52" style="left:586px;top:1478px;--r:-0.7200000000000001deg"><div class="im"><img src="img/r/c-bebe.png" alt="Bébé dragon"></div><figcaption>Bébé dragon</figcaption></figure>
+<div class="tape" id="n53" style="left:770px;top:1150px;--r:0.48deg">Les 6 niveaux de l'île · un compagnon arrive à chacun</div>
+<figure class="ph " id="n54" style="left:776px;top:1206px;width:250px;--r:1.6deg"><div class="im" style="height:226px"><img src="img/niv-1.jpg" alt="Niveau 1 · Le départ"></div><figcaption><b>Niveau 1 · Le départ</b><span>île de 225 m · Roc arrive</span></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n55" style="left:1042px;top:1206px;width:250px;--r:-1deg"><div class="im" style="height:226px"><img src="img/niv-2.jpg" alt="Niveau 2 · Le village s&#x27;organise"></div><figcaption><b>Niveau 2 · Le village s'organise</b><span>île de 270 m · Sylve arrive</span></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n56" style="left:1308px;top:1206px;width:250px;--r:2.4deg"><div class="im" style="height:226px"><img src="img/niv-3.jpg" alt="Niveau 3 · La vie sociale"></div><figcaption><b>Niveau 3 · La vie sociale</b><span>île de 315 m · Zéphyr arrive</span></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n57" style="left:1574px;top:1206px;width:250px;--r:-1.8deg"><div class="im" style="height:226px"><img src="img/niv-4.jpg" alt="Niveau 4 · La progression"></div><figcaption><b>Niveau 4 · La progression</b><span>île de 360 m · Braise arrive</span></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n58" style="left:1840px;top:1206px;width:250px;--r:0.8deg"><div class="im" style="height:226px"><img src="img/niv-5.jpg" alt="Niveau 5 · La grande nouveauté"></div><figcaption><b>Niveau 5 · La grande nouveauté</b><span>île de 405 m · Ondine arrive</span></figcaption><i class="pin"></i></figure>
+<figure class="ph " id="n59" style="left:2106px;top:1206px;width:250px;--r:-0.6deg"><div class="im" style="height:226px"><img src="img/niv-6.jpg" alt="Niveau 6 · Le sommet"></div><figcaption><b>Niveau 6 · Le sommet</b><span>île de 450 m · Volt arrive</span></figcaption><i class="pin"></i></figure>
+<div class="cd c-q" id="n60" style="left:776px;top:1530px;width:380px;height:104px;--r:0.4deg"><span class="q">?</span><h4>À trancher · Ton perso</h4><p>Cette base te va ? <i>Proposé : oui</i></p><i class="pin"></i></div>
+<div class="cd c-q" id="n61" style="left:1172px;top:1530px;width:380px;height:104px;--r:-0.3deg"><span class="q">?</span><h4>À trancher · Le 2e compagnon</h4><p>À quel niveau de l'île ? <i>Proposé : au niveau 4</i></p><i class="pin"></i></div>
+<div class="cd c-q" id="n62" style="left:1568px;top:1530px;width:380px;height:104px;--r:0.95deg"><span class="q">?</span><h4>À trancher · Les temples</h4><p>Quel élément à quel niveau ? <i>Proposé : Feu, Eau, Nature, Terre, Élec, Vent</i></p><i class="pin"></i></div>
+<div class="cd c-q" id="n63" style="left:1964px;top:1530px;width:380px;height:104px;--r:-1.3deg"><span class="q">?</span><h4>À trancher · Le Palais</h4><p>Quel rôle, maintenant que chacun a sa maison ? <i>Proposé : à trouver ensemble</i></p><i class="pin"></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="s-tour" viewBox="0 0 100 100"><rect x="10" y="84" width="80" height="10" rx="3"/><rect x="34" y="34" width="32" height="52"/><path d="M30 36 50 6 70 36Z"/><rect x="20" y="58" width="60" height="28"/></symbol>
+  <symbol id="s-dome" viewBox="0 0 100 100"><rect x="6" y="84" width="88" height="10" rx="3"/><rect x="16" y="50" width="68" height="36"/><path d="M26 52a24 24 0 0 1 48 0Z"/><rect x="47" y="14" width="6" height="16"/></symbol>
+  <symbol id="s-arene" viewBox="0 0 100 100"><rect x="4" y="84" width="92" height="10" rx="3"/><path d="M8 86V52q42-20 84 0v34Z"/><path d="M22 86V62q28-10 56 0v24Z" opacity=".45"/><rect x="74" y="22" width="14" height="40"/><path d="M71 24 81 6 91 24Z"/></symbol>
+  <symbol id="s-temple" viewBox="0 0 100 100"><rect x="10" y="84" width="80" height="10" rx="3"/><path d="M14 44 50 18 86 44Z"/><rect x="18" y="44" width="64" height="6"/><rect x="22" y="52" width="8" height="32"/><rect x="38" y="52" width="8" height="32"/><rect x="54" y="52" width="8" height="32"/><rect x="70" y="52" width="8" height="32"/></symbol>
+  <symbol id="s-phare" viewBox="0 0 100 100"><rect x="16" y="84" width="68" height="10" rx="3"/><path d="M38 86 42 30H58L62 86Z"/><rect x="38" y="16" width="24" height="14"/><path d="M36 17 50 4 64 17Z"/><circle cx="50" cy="23" r="4" opacity=".4"/></symbol>
+  <symbol id="s-maison" viewBox="0 0 100 100"><rect x="8" y="84" width="84" height="10" rx="3"/><rect x="18" y="54" width="34" height="32"/><path d="M14 56 35 34 56 56Z"/><rect x="56" y="62" width="28" height="24"/><path d="M53 64 70 46 87 64Z"/></symbol>
+  <symbol id="s-vide" viewBox="0 0 100 100"><rect x="10" y="40" width="80" height="50" rx="8" fill="none" stroke-width="3" stroke-dasharray="7 6"/><path d="M50 52v26M37 65h26" stroke-width="5" fill="none" stroke-linecap="round"/></symbol>
+ </defs></svg>
+<svg class="fils" id="fils" viewBox="0 0 2400 1660" aria-hidden="true"></svg>
+</div></div></div>
+<nav class="bar" aria-label="Tableaux et zoom"><a class="liv" href="index.html">‹ Livre</a><a class="tab" href="tableau-1.html" aria-current=page aria-label="Tableau 1">1</a><a class="tab" href="tableau-2.html" aria-label="Tableau 2">2</a><a class="tab" href="tableau-3.html" aria-label="Tableau 3">3</a><a class="tab" href="tableau-4.html" aria-label="Tableau 4">4</a><button id="moins" aria-label="Dézoomer">−</button><button id="tout" aria-label="Tout voir">⤢</button><button id="plus" aria-label="Zoomer">+</button></nav>
+<script>
+{
+const FILS=[["n3", "toi", {"head": "none"}], ["n4", "toi", {"head": "none"}], ["n5", "toi", {"head": "none"}], ["n6", "toi", {"head": "none"}], ["n7", "toi", {"head": "none"}], ["n8", "toi", {"head": "none"}], ["toi", "n15", {"f": "r", "t": "l"}], ["n11", "n15", {"f": "t", "t": "b"}], ["n12", "n15", {"f": "t", "t": "b"}], ["n19", "n16", {"f": "r", "t": "l"}], ["n16", "n23", {"f": "r", "t": "l"}], ["n23", "n17", {"f": "b", "t": "t"}], ["n17", "n28", {"f": "r", "t": "l"}], ["n20", "n18", {"f": "l", "t": "r"}], ["n18", "n53", {"f": "b", "t": "t"}], ["n37", "n11", {"f": "r", "t": "b"}], ["n54", "n55", {"f": "r", "t": "l"}], ["n55", "n56", {"f": "r", "t": "l"}], ["n56", "n57", {"f": "r", "t": "l"}], ["n57", "n58", {"f": "r", "t": "l"}], ["n58", "n59", {"f": "r", "t": "l"}]];
+const WW=2400,WH=1660,NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const wall=$('wall'),vp=$('vp'),sz=$('sz');
+// --- les boucles, tracées au feutre cannelle
+{const b=$('boucle')||{};let g='<defs><marker id="mb" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#e0884a"/></marker></defs>';
+ ([{"cx": 1180, "cy": 520, "rx": 300, "ry": 290, "arcs": [[195, 245], [285, 335], [15, 58], [105, 160]]}]).forEach(L=>{const {cx,cy,rx,ry,arcs,w}=L;arcs.forEach(([a,c])=>{let d='';for(let t=a;t<=c;t+=3){const r=t*Math.PI/180;d+=(d?'L':'M')+(cx+rx*Math.cos(r)).toFixed(1)+' '+(cy+ry*Math.sin(r)).toFixed(1);}
+  g+='<path d="'+d+'" fill="none" stroke="#e0884a" stroke-width="'+(w||9)+'" stroke-linecap="round" stroke-linejoin="round" opacity=".92" marker-end="url(#mb)"/>';});});
+ b.innerHTML=g;}
+// --- les ficelles rouges
+const box=el=>({x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight});
+const anc=(b,s)=>s==='t'?[b.x+b.w/2,b.y+2]:s==='b'?[b.x+b.w/2,b.y+b.h-4]:s==='l'?[b.x+4,b.y+b.h/2]:[b.x+b.w-4,b.y+b.h/2];
+const near=(a,b)=>{let best=null;for(const s of 'tblr')for(const u of 'tblr'){const p=anc(a,s),q=anc(b,u),d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(!best||d<best[0])best=[d,p,q];}return [best[1],best[2]];};
+const fils=()=>{const svg=$('fils');let g='<defs><marker id="mf" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#c23f55"/></marker><radialGradient id="pg" cx="35%" cy="30%"><stop offset="0" stop-color="#ff8fa0"/><stop offset=".55" stop-color="#c23f55"/><stop offset="1" stop-color="#7a1f30"/></radialGradient></defs>';
+ let pins='';
+ FILS.forEach(([a,b,o])=>{const A=$(a),B=$(b);if(!A||!B)return;const ba=box(A),bb=box(B);let p,q;
+  if(o.f&&o.t){p=anc(ba,o.f);q=anc(bb,o.t);}else{[p,q]=near(ba,bb);}
+  const d=Math.hypot(q[0]-p[0],q[1]-p[1]),sag=Math.min(70,d*.09),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2+sag;
+  const path='M'+p[0]+' '+p[1]+' Q'+mx+' '+my+' '+q[0]+' '+q[1];
+  g+='<path d="'+path+'" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="4" transform="translate(2 4)"/>';
+  g+='<path d="'+path+'" fill="none" stroke="#c23f55" stroke-width="3"'+(o.head==='none'?'':' marker-end="url(#mf)"')+'/>';
+  pins+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="url(#pg)"/>'+(o.head==='none'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="7" fill="url(#pg)"/>':'');});
+ svg.innerHTML=g+pins;};
+fils();
+// --- zoom et déplacement
+let z=1;const fit=()=>Math.min(vp.clientWidth/WW,vp.clientHeight/WH);
+const setZ=(nz,cxp,cyp)=>{nz=Math.max(fit(),Math.min(1.6,nz));const r=vp.getBoundingClientRect();cxp=cxp??r.width/2;cyp=cyp??r.height/2;
+ const wx=(vp.scrollLeft+cxp)/z,wy=(vp.scrollTop+cyp)/z;z=nz;wall.style.transform='scale('+z+')';sz.style.width=WW*z+'px';sz.style.height=WH*z+'px';
+ vp.scrollLeft=wx*z-cxp;vp.scrollTop=wy*z-cyp;};
+$('plus').addEventListener('click',()=>setZ(z*1.35));$('moins').addEventListener('click',()=>setZ(z/1.35));$('tout').addEventListener('click',()=>setZ(fit()));
+document.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')setZ(z*1.35);if(e.key==='-')setZ(z/1.35);});
+vp.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const r=vp.getBoundingClientRect();setZ(z*(e.deltaY<0?1.12:1/1.12),e.clientX-r.left,e.clientY-r.top);}},{passive:false});
+let pz=null;
+vp.addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches,r=vp.getBoundingClientRect();pz={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z,cx:(a.clientX+b.clientX)/2-r.left,cy:(a.clientY+b.clientY)/2-r.top};}},{passive:true});
+vp.addEventListener('touchmove',e=>{if(pz&&e.touches.length===2){e.preventDefault();const[a,b]=e.touches;setZ(pz.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pz.d,pz.cx,pz.cy);}},{passive:false});
+vp.addEventListener('touchend',()=>{pz=null;});
+let dbl=0;vp.addEventListener('click',e=>{const t=Date.now();if(t-dbl<320){const r=vp.getBoundingClientRect();setZ(z<.7?1:fit(),e.clientX-r.left,e.clientY-r.top);}dbl=t;});
+if(location.hash==='#export'){document.body.classList.add('export');z=1;wall.style.transform='scale(1)';sz.style.width=WW+'px';sz.style.height=WH+'px';}
+else{const portrait=vp.clientHeight>vp.clientWidth;setZ(portrait?Math.min(1,vp.clientHeight/WH):fit());vp.scrollLeft=0;vp.scrollTop=0;addEventListener('resize',()=>setZ(Math.max(z,fit())));}
+}
+</script>
+</body>
+</html>

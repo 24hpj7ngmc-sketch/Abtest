@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cahier de l'île</title>
+<meta name="claude:search" content="Cahier du game design d\'un jeu mobile sur une île céleste, à lire comme un livre en glissant vers la droite. Partie 1 : le jeu aujourd\'hui, avec les héros, les éléments, les armes, les mini-jeux, un bestiaire illustré et le journal des mises à jour. Partie 2 : ton perso et ses compagnons, les bâtiments, le plan de l\'île, les niveaux, l\'économie et les boucles. Pages brun sombre, texte crème, grandes images. Avec quatre tableaux d'enquête en liège, photos et ficelles rouges, pour tout voir d'un coup.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&family=Fira+Sans+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  un beau livre d'art de jeu : calme, aéré, une idée par page
+   IDEA   le livre relié de l'île : on tourne les pages vers la droite, comme un artbook de studio
+   PICTURE chaque page porte une grande image : vrais rendus des bâtiments, plans de l'île, schémas dessinés
+   COLOUR charte du pivert : cuir #261a12, pages #3a2a1f, crème #efe4d0, une couleur par famille
+   TYPE   Fira Sans (police du jeu), titres en Fira Sans Condensed ; LAYOUT une page par écran, deux pages ouvertes sur grand écran */
+:root{color-scheme:dark;--f0:#261a12;--f1:#3a2a1f;--f2:#4a3627;--cr:#efe4d0;--dx:#b9a68a;--en:#24170f;--off:#5a4636;
+--jouer:#c0703c;--prog:#9a8fd0;--crew:#d48aa0;--vie:#ece9e2;--eco:#dcc35a;--dec:#6c90bd}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--f0);color:var(--cr);font:17px/1.5 'Fira Sans',system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Fira Sans Condensed','Fira Sans',sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+p{margin:0}.dx{color:var(--dx)}
+.im,.hv{position:relative}.im>img,.hv>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+.atl{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;margin:0 0 10px;border-radius:22px;border:1.5px solid #6e5541;background:var(--f1);color:var(--cr);font:700 15px 'Fira Sans',sans-serif;text-decoration:none}
+.atl:focus-visible{outline:3px solid var(--cr);outline-offset:2px}
+</style>
+</head>
+<body>
+<style>
+.book{display:flex;height:calc(100dvh - 58px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain}
+.book::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;scroll-snap-align:start;height:100%;padding:14px 12px 6px;display:flex}
+.sh{flex:1;max-width:640px;margin:0 auto;background:linear-gradient(160deg,#41301f,#35261b);border-radius:20px;box-shadow:inset 0 0 0 1px #4f3a2a,0 10px 30px rgba(0,0,0,.35);padding:clamp(20px,5vw,34px);overflow-y:auto;display:flex;flex-direction:column;gap:16px;position:relative}
+.no{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:13px;color:#8a7560}
+.t{font-size:clamp(30px,8vw,42px)}.s{font-size:18px;color:var(--dx);max-width:34ch}
+.ey{font:600 15px 'Fira Sans Condensed',sans-serif;color:var(--c,var(--dx))}
+.mid{margin:auto 0}
+.big{font:800 clamp(64px,22vw,112px)/.9 'Fira Sans Condensed',sans-serif;color:var(--c,var(--cr))}
+@media(min-width:1100px){.pg{flex-basis:50%}.pg:nth-child(odd) .sh{margin-right:0;border-radius:20px 6px 6px 20px}.pg:nth-child(even) .sh{margin-left:0;border-radius:6px 20px 20px 6px}}
+.bar{position:fixed;left:0;right:0;bottom:0;height:58px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--f0)}
+.bar button,.bar .mur{min-width:46px;min-height:44px;border-radius:22px;border:1.5px solid #6e5541;background:var(--f1);color:var(--cr);font:700 15px 'Fira Sans',sans-serif;cursor:pointer;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.bar .mur{background:#c23f55;border-color:#c23f55;color:#fff8ea}
+.bar button:focus-visible,.bar .mur:focus-visible,.vm:focus-visible,.som a:focus-visible{outline:3px solid var(--cr);outline-offset:2px}
+.bar span{min-width:56px;text-align:center;color:var(--dx);font-size:15px;font-variant-numeric:tabular-nums}
+</style>
+<main class="book" id="book" tabindex="0" aria-label="Le cahier, page par page">
+
+<style>
+.cov .sh{justify-content:space-between;background:radial-gradient(120% 80% at 50% 30%,#56402c,#2e2118)}
+.col{position:relative;height:clamp(230px,46vh,360px)}
+.col img{position:absolute;bottom:0;filter:drop-shadow(0 12px 14px rgba(0,0,0,.5))}
+.hint{display:flex;align-items:center;gap:8px;color:var(--dx);font-size:15px}
+.hint b{color:var(--cr);font-size:22px;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(6px)}}
+</style>
+<section class="pg cov" data-t="Couverture"><div class="sh">
+ <div><a class="atl" href="../index.html">‹ Retour à l'Atelier</a><p class="ey">Cahier du game design · décembre 2026</p><h1 class="t" style="font-size:clamp(40px,12vw,64px);margin-top:8px">L'île</h1><p class="s" style="margin-top:8px">Le jeu tel qu'il est aujourd'hui, et tout ce qu'on a décidé pour finir l'île.</p></div>
+ <div class="col" aria-hidden="true">
+  <img src="img/armes.png" alt="" style="left:0;height:52%">
+  <img src="img/maison.png" alt="" style="right:0;height:50%">
+  <img src="img/hall.png" alt="" style="left:14%;height:72%">
+  <img src="img/elem.png" alt="" style="right:14%;height:70%">
+  <img src="img/citadelle.png" alt="" style="left:50%;transform:translateX(-50%);height:96%">
+ </div>
+ <p class="hint">Glisse vers la droite pour tourner les pages <b>→</b></p>
+</div></section>
+
+<style>
+.vm{display:flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:14px;background:#c23f55;color:#fff8ea;text-decoration:none}.vm b{font-size:16px}.vm span{font-size:14px;opacity:.9}
+.som{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.som .ph{grid-column:1/-1;font:800 15px 'Fira Sans Condensed',sans-serif;color:var(--dx);margin-top:2px}
+.som a{display:flex;align-items:center;gap:10px;min-height:44px;height:100%;padding:5px 10px;border-radius:14px;background:var(--f0);color:var(--cr);text-decoration:none}
+.som i{font:800 24px 'Fira Sans Condensed',sans-serif;font-style:normal;color:var(--c);width:26px}
+.som b{flex:1;font-weight:500;font-size:15px;line-height:1.25}.som small{color:var(--dx);font-size:13px;font-variant-numeric:tabular-nums}
+</style>
+<section class="pg" id="sommaire" data-t="Sommaire"><div class="sh">
+ <a class="atl" href="../index.html">‹ Retour à l'Atelier</a>
+ <h2 class="t">Sommaire</h2>
+ <a class="vm" href="tableau-1.html"><b>Voir les 4 tableaux →</b></a>
+ <ol class="som" id="som"></ol>
+</div></section>
+
+
+<!-- PARTIE 1 : LE JEU AUJOURD'HUI -->
+<style>
+.part .sh{justify-content:center;background:radial-gradient(110% 70% at 50% 40%,#5a4330,#2e2118)}
+.part .big{font-size:clamp(80px,26vw,130px)}
+.pl{display:grid;gap:10px}.pl p{padding:12px 14px;border-radius:14px;background:var(--f0);font-size:16px}.pl b{display:block;font:800 19px 'Fira Sans Condensed',sans-serif;color:var(--c,var(--cr))}
+</style>
+<section class="pg part" id="partie1" data-t="Partie 1 · Le jeu aujourd'hui"><div class="sh">
+ <p class="ey">Partie 1</p><p class="big" style="--c:var(--eco)">I</p><h2 class="t">Le jeu aujourd'hui</h2>
+ <p class="s">Tout ce qui existe déjà : les héros, les armes, les mini-jeux, les ennemis, et chaque mise à jour.</p>
+</div></section>
+
+<section class="pg" id="idee" data-ch="1" data-t="Le jeu en une page" style="--c:var(--eco)"><div class="sh">
+ <p class="ey">Chapitre 1</p><h2 class="t">Le jeu en une page</h2>
+ <p class="s" style="color:var(--cr);font-size:20px;max-width:30ch">Une île dans les nuages où l'on bâtit son village avec ses potes, et d'où l'on part vers des mini-jeux.</p>
+ <div class="pl mid">
+  <p style="--c:var(--jouer)"><b>La boucle sans fin</b>On joue aux mini-jeux, on améliore l'île, les héros et les armes, puis on repart jouer.</p>
+  <p style="--c:var(--crew)"><b>Entre potes</b>Tout le crew vit sur la même île et passe les portails ensemble.</p>
+  <p style="--c:var(--prog)"><b>À la première personne, sur téléphone</b>Six héros à compétences, façon LoL, six armes, six éléments.</p>
+ </div>
+</div></section>
+
+<!-- héros : pages générées -->
+<section class="pg" id="heros" data-ch="2" data-t="Les héros" style="--c:var(--prog)"><div class="sh">
+ <p class="ey">Chapitre 2</p><h2 class="t">Six héros, six éléments</h2>
+ <div class="hg" id="hg"></div>
+ <p class="s">Chacun a un rôle, un passif, une compétence, un ultime, et deux voies à choisir au niveau 10. Dans la suite du jeu, ils deviennent tes compagnons (chapitre 8).</p>
+</div></section>
+<section class="pg" id="p-heros" data-t="héros"><div class="sh"></div></section>
+
+<style>
+.elx{width:min(100%,360px);margin:auto}
+</style>
+<section class="pg" id="elements" data-ch="3" data-t="Les éléments" style="--c:var(--prog)"><div class="sh">
+ <p class="ey">Chapitre 3</p><h2 class="t">La boucle des éléments</h2>
+ <svg class="elx" viewBox="0 0 320 300" role="img" aria-label="Eau bat Feu, Feu bat Nature, Nature bat Vent, Vent bat Terre, Terre bat Élec, Élec bat Eau" id="elsvg"></svg>
+ <p class="s">Chaque élément en bat un autre : ×1,5 contre lui, ×0,75 contre celui qui nous bat. Au départ tout est Neutre, en gris ; un élément s'achète au Hall des éléments.</p>
+</div></section>
+
+<style>
+.wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:auto 0}
+.wg div{background:var(--f0);border-radius:14px;padding:8px 10px 10px}
+.wg .im{height:clamp(48px,8vh,90px);display:grid;place-items:center}.wg img{height:100%;width:100%;object-fit:contain}
+.wg b{display:block;font-size:16px}.wg span{color:var(--dx);font-size:14px}
+</style>
+<section class="pg" id="armes" data-ch="4" data-t="Les armes" style="--c:var(--jouer)"><div class="sh">
+ <p class="ey">Chapitre 4</p><h2 class="t">Six armes</h2>
+ <div class="wg">
+  <div><div class="im"><img src="img/r/w-pistolet.png" alt=""></div><b>Pistolet</b><span>Précis, l'arme du départ</span></div>
+  <div><div class="im"><img src="img/r/w-assaut.png" alt=""></div><b>Fusil d'assaut</b><span>Des rafales rapides</span></div>
+  <div><div class="im"><img src="img/r/w-sniper.png" alt=""></div><b>Fusil de sniper</b><span>Un tir, énorme, de loin</span></div>
+  <div><div class="im"><img src="img/r/w-fusil.png" alt=""></div><b>Fusil</b><span>Le tout-terrain</span></div>
+  <div><div class="im"><img src="img/r/w-pompe.png" alt=""></div><b>Fusil à pompe</b><span>Des plombs, de près</span></div>
+  <div><div class="im"><img src="img/r/w-lance.png" alt=""></div><b>Lance-flammes</b><span>Brûle tout, de près</span></div>
+ </div>
+ <p class="s">Chaque arme a son arbre : Puissance, Cadence, Critique, Portée. Elle prend la couleur de son élément.</p>
+</div></section>
+
+<style>
+.mj{display:flex;flex-direction:column;gap:12px}
+.mj .vis{display:flex;justify-content:center;align-items:flex-end;gap:6px;height:clamp(110px,20vh,170px)}
+.mj .vis img{height:100%;width:auto;max-width:32%;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(0,0,0,.4))}
+.tg{display:flex;flex-wrap:wrap;gap:6px}.tg span{font:700 13px 'Fira Sans',sans-serif;padding:4px 10px;border-radius:10px;background:var(--f0);color:var(--cr)}
+.vn{font:800 15px 'Fira Sans Condensed',sans-serif;color:var(--en);background:var(--c);border-radius:10px;padding:2px 10px;align-self:flex-start}
+</style>
+<section class="pg" id="minijeux" data-ch="5" data-t="Les mini-jeux" style="--c:var(--jouer)"><div class="sh mj">
+ <p class="ey">Chapitre 5</p><h2 class="t">L'Île des Cinq</h2><span class="vn">V3.26 · en jeu</span>
+ <div class="vis"><img src="img/r/t-mortier.png" alt="Mortier"><img src="img/r/t-archer.png" alt="Tour d'archer"><img src="img/r/t-canon.png" alt="Canon"></div>
+ <p class="s" style="color:var(--cr)">Un tower defense à la première personne : on protège le cœur de l'île contre 20 vagues.</p>
+ <div class="tg"><span>Mortier · Canon · Tour d'archer</span><span>Mode normal</span><span>Campagne : 6 éléments × 4 rangs</span><span>Boss aux vagues 10 et 20</span><span>Navires surprise</span></div>
+</div></section>
+<section class="pg" data-t="Dernier Toit" style="--c:var(--jouer)"><div class="sh mj">
+ <p class="ey">Les mini-jeux</p><h2 class="t">Dernier Toit</h2><span class="vn">V8.4 · en jeu</span>
+ <div class="vis"><img src="img/r/z-1.png" alt=""><img src="img/r/z-2.png" alt=""><img src="img/r/z-0.png" alt=""></div>
+ <p class="s" style="color:var(--cr)">On tient le toit d'un immeuble contre une horde de zombies qui grimpent, jour après jour.</p>
+ <div class="tg"><span>10 jours, la horde grossit</span><span>Mitrailleuse · Laser · Mortier · Lance-flammes</span><span>On améliore l'immeuble</span><span>Mode « Ils s'échappent »</span><span>L'hélicoptère</span></div>
+</div></section>
+<section class="pg" data-t="Pas encore branchés" style="--c:var(--dec)"><div class="sh">
+ <p class="ey">Les mini-jeux</p><h2 class="t">Pas encore branchés</h2>
+ <div class="pl mid">
+  <p style="--c:var(--dec)"><b>Percée Céleste · V1.1</b>Façon LoL à la première personne : trois voies sur trois étages d'îles flottantes, des sbires à escorter, des défenses à abattre, puis le Sceau ennemi.</p>
+  <p style="--c:var(--eco)"><b>La Ruée des Reliques · V1.0</b>Un casse dans un temple flottant qui s'effondre en 4 minutes : on rapporte les reliques à l'autel, la besace pleine rapporte gros.</p>
+ </div>
+ <p class="s">Ils existent à part. Il faut encore les brancher derrière un portail de la Citadelle. Tu en vises au moins 15.</p>
+</div></section>
+
+<section class="pg" id="bestiaire" data-ch="6" data-t="Le bestiaire" style="--c:var(--crew)"><div class="sh">
+ <p class="ey">Chapitre 6</p><h2 class="t">Le bestiaire</h2>
+ <div class="col" aria-hidden="true" style="height:clamp(200px,40vh,320px)">
+  <img src="img/r/e-tank.png" alt="" style="left:0;height:44%">
+  <img src="img/r/e-ste.png" alt="" style="right:2%;height:52%">
+  <img src="img/r/e-boss1.png" alt="" style="left:50%;transform:translateX(-50%);height:92%">
+ </div>
+ <p class="s"><b style="color:var(--cr)" id="nBest"></b> créatures : celles de L'Île des Cinq, les zombies de Dernier Toit, et les dragons de l'île.</p>
+</div></section>
+<section class="pg" id="p-best" data-t="bestiaire"><div class="sh"></div></section>
+
+<section class="pg" id="journal" data-ch="7" data-t="Le journal des mises à jour" style="--c:var(--dec)"><div class="sh">
+ <p class="ey">Chapitre 7</p><h2 class="t">Le journal des mises à jour</h2>
+ <div class="mid"><p class="big" id="nMaj"></p><p class="s" style="margin-top:6px">mises à jour de l'île, de <b style="color:var(--cr)">V12.6</b> le 27/11 à <b style="color:var(--cr)">V22.4</b> le 09/12.</p></div>
+ <p class="s">Une ligne par mise à jour. Les versions d'avant V12.6 ne sont pas dans le dépôt.</p>
+</div></section>
+<section class="pg" id="p-maj" data-t="journal"><div class="sh"></div></section>
+<section class="pg" data-t="Aujourd'hui" style="--c:var(--dec)"><div class="sh">
+ <h2 class="t">Où on en est</h2>
+ <div class="pl mid">
+  <p style="--c:var(--eco)"><b>L'île · V22.4</b>Le plan G du village, la charte du pivert, la roue, les 6 paliers.</p>
+  <p style="--c:var(--jouer)"><b>L'Île des Cinq · V3.26</b>Dernier Toit · V8.4</p>
+  <p style="--c:var(--crew)"><b>L'Atelier du dessinateur</b>Pages refaites, numéro 139.</p>
+  <p style="--c:var(--dec)"><b>La prochaine</b>L'île finie et époustouflante : jour et nuit, mini-biomes, rizières, forêts denses.</p>
+ </div>
+</div></section>
+
+<section class="pg part" id="partie2" data-t="Partie 2 · L'île finie"><div class="sh">
+ <p class="ey">Partie 2</p><p class="big" style="--c:var(--dec)">II</p><h2 class="t">L'île finie</h2>
+ <p class="s">Ce qu'on a décidé pour la suite : ton perso et ses compagnons, puis l'île finie avec ses bâtiments, son plan, ses niveaux, son économie et ses boucles.</p>
+</div></section>
+
+
+<!-- CHAPITRE : TON PERSO ET SES COMPAGNONS -->
+<style>
+.ring{position:relative;width:min(100%,320px);aspect-ratio:1;margin:auto}
+.ring img{position:absolute;width:24%;height:30%;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.ring svg{position:absolute;left:50%;top:47%;width:32%;transform:translate(-50%,-50%)}
+.fb{display:grid;gap:12px;margin:auto 0}
+.fb div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;align-items:center;gap:10px;font-size:15px}
+.fb i{display:block;height:22px;border-radius:11px;background:var(--crew)}.fb .me{background:var(--cr)}
+.fb em{font-style:normal;color:var(--dx);text-align:right;font-variant-numeric:tabular-nums}
+.hb{display:grid;gap:7px;margin:auto 0}
+.hb div{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:12px;background:var(--f0);border-radius:12px;padding:4px 12px 4px 6px}
+.hb img{width:46px;height:52px;object-fit:contain}.hb b{display:block;font-size:16px;color:var(--c)}.hb span{font-size:14px;color:var(--dx)}
+.rc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:auto 0;text-align:center}
+.rc div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.rc img{width:100%;height:clamp(54px,10vh,90px);object-fit:contain}
+.rc b{font:800 15px 'Fira Sans Condensed',sans-serif;color:var(--c)}.rc span{font-size:11.5px;color:var(--dx);line-height:1.2}
+.rc i{font:800 13px 'Fira Sans Condensed',sans-serif;font-style:normal;color:var(--en);background:var(--cr);border-radius:8px;padding:1px 7px}
+.prop{font-size:13px;color:var(--dx);border:1px dashed #6e5541;border-radius:10px;padding:6px 10px;align-self:flex-start}
+</style>
+
+<section class="pg" id="compagnons" data-ch="8" data-t="Ton perso et ses compagnons" style="--c:var(--crew)"><div class="sh">
+ <p class="ey">Chapitre 8</p><h2 class="t">Ton perso et ses compagnons</h2>
+ <div class="ring" aria-label="Ton perso au milieu, les six héros autour">
+  <img src="img/r/h-braise.png" alt="" style="left:50%;top:12%"><img src="img/r/h-ondine.png" alt="" style="left:84%;top:32%"><img src="img/r/h-sylve.png" alt="" style="left:84%;top:70%">
+  <img src="img/r/h-roc.png" alt="" style="left:50%;top:89%"><img src="img/r/h-volt.png" alt="" style="left:16%;top:70%"><img src="img/r/h-zephyr.png" alt="" style="left:16%;top:32%">
+  <svg viewBox="0 0 100 130" aria-hidden="true"><defs><radialGradient id="gl" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#efe4d0" stop-opacity=".55"/><stop offset="1" stop-color="#efe4d0" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="62" r="50" fill="url(#gl)"/><circle cx="50" cy="32" r="17" fill="#efe4d0"/><path d="M22 112q0-44 28-44t28 44Z" fill="#efe4d0"/><text x="50" y="38" text-anchor="middle" font-family="Fira Sans Condensed,sans-serif" font-weight="800" font-size="17" fill="#3a2a1f">?</text><text x="50" y="128" text-anchor="middle" font-family="Fira Sans Condensed,sans-serif" font-weight="800" font-size="15" fill="#efe4d0">Toi</text></svg>
+ </div>
+ <p class="s">Tu joues ton propre perso. Les six héros deviennent tes compagnons : chacun garde son élément, a son bâtiment sur l'île, et vient t'aider en partie.</p>
+</div></section>
+
+<section class="pg" data-t="Ton perso" style="--c:var(--cr)"><div class="sh">
+ <p class="ey">Ton perso et ses compagnons</p><h2 class="t">Ton perso, c'est ton âme</h2>
+ <div class="li mid">
+  <p style="--c:#efe4d0"><i>1</i><span><b>Tu le crées au début</b> : visage, coiffure, couleurs, tenue.</span></p>
+  <p style="--c:#efe4d0"><i>2</i><span><b>Pas d'élément fixe</b> : il part Neutre, tu choisis son élément avant chaque partie.</span></p>
+  <p style="--c:#efe4d0"><i>3</i><span><b>Un arbre de talents</b> : tank, dégâts, soutien. Remise à zéro contre de l'or.</span></p>
+  <p style="--c:#efe4d0"><i>4</i><span><b>Il se montre</b> : tenues tirées du butin, statue sur la Place des trophées.</span></p>
+ </div>
+ <p class="prop">La base proposée, encore à valider</p>
+</div></section>
+
+<section class="pg" data-t="En partie" style="--c:var(--crew)"><div class="sh">
+ <p class="ey">Ton perso et ses compagnons</p><h2 class="t">Ils t'accompagnent en partie</h2>
+ <p class="s">Un compagnon au début, un deuxième plus tard. Chacun a une compétence simple que tu déclenches toi-même : Roc pose un mur, Ondine soigne, Volt étourdit.</p>
+ <div class="fb" aria-label="Force d'un compagnon par rapport à toi">
+  <div><span>Toi</span><i class="me" style="width:100%"></i><em>100 %</em></div>
+  <div><span>Seul</span><i style="width:50%"></i><em>½</em></div>
+  <div><span>À deux</span><i style="width:33%"></i><em>⅓</em></div>
+  <div><span>À 4 et plus</span><i style="width:20%"></i><em>⅕</em></div>
+ </div>
+ <p class="s">En multi, ils restent (ton choix) : leur force baisse avec le nombre de joueurs.</p>
+</div></section>
+
+<section class="pg" data-t="Chacun son bâtiment" style="--c:var(--eco)"><div class="sh">
+ <p class="ey">Ton perso et ses compagnons</p><h2 class="t">Chacun sa boutique</h2>
+ <div class="hb">
+  <div style="--c:#d9714a"><img src="img/r/h-braise.png" alt=""><p><b>Braise · la Forge</b></p></div>
+  <div style="--c:#5a9ad6"><img src="img/r/h-ondine.png" alt=""><p><b>Ondine · les Bains thermaux</b></p></div>
+  <div style="--c:#76ad62"><img src="img/r/h-sylve.png" alt=""><p><b>Sylve · la Serre céleste</b></p></div>
+  <div style="--c:#b98a5a"><img src="img/r/h-roc.png" alt=""><p><b>Roc · la Mine d'Alzium</b></p></div>
+  <div style="--c:#e3c45a"><img src="img/r/h-volt.png" alt=""><p><b>Volt · l'Observatoire</b></p></div>
+  <div style="--c:#88c4bb"><img src="img/r/h-zephyr.png" alt=""><p><b>Zéphyr · le Port des nuages</b></p></div>
+ </div>
+ <p class="s">Chez lui, on améliore sa compétence et son arme. Quand il ne part pas avec toi, il y travaille et donne un bonus.</p>
+</div></section>
+
+<section class="pg" data-t="Île ou combat" style="--c:var(--eco)"><div class="sh">
+ <p class="ey">Ton perso et ses compagnons</p><h2 class="t">L'île ou le combat</h2>
+ <div class="li mid">
+  <p style="--c:#dcc35a"><i>île</i><span>Un compagnon qui reste chez lui fait tourner son bâtiment : Roc à la Mine, plus d'Alzium.</span></p>
+  <p style="--c:#d48aa0"><i>partie</i><span>Celui que tu emmènes quitte son bâtiment le temps de la partie. À toi de choisir.</span></p>
+  <p style="--c:#9a8fd0"><i>niveau</i><span>Le niveau de son bâtiment fixe le niveau maximum du héros : la Forge au 3, Braise jusqu'au 3.</span></p>
+ </div>
+ <p class="s">Le Hall des héros devient le tien : ton arbre, tes tenues, le choix des compagnons.</p>
+</div></section>
+
+<section class="pg" data-t="L'amitié et le crew" style="--c:var(--crew)"><div class="sh">
+ <p class="ey">Ton perso et ses compagnons</p><h2 class="t">L'amitié, puis le crew</h2>
+ <div class="pl mid">
+  <p style="--c:var(--crew)"><b>Plus tu joues avec lui, plus il se confie</b>Son histoire, une tenue, des répliques, puis sa version éveillée, avec un ultime plus fort.</p>
+  <p style="--c:var(--dec)"><b>Une équipe en expédition</b>On envoie des héros vers les îlots ; leurs éléments comptent selon l'îlot visé.</p>
+  <p style="--c:var(--eco)"><b>Le bonus d'harmonie</b>Si chaque membre du crew joue avec des compagnons différents, toute l'équipe gagne un bonus.</p>
+ </div>
+ <p class="s">Les trois vont ensemble : d'abord les bâtiments, puis l'amitié, puis le crew.</p>
+</div></section>
+
+<section class="pg" data-t="Trois idées notées" style="--c:var(--prog)"><div class="sh">
+ <p class="ey">Ton perso et ses compagnons</p><h2 class="t">Trois idées notées</h2>
+ <div class="pl mid">
+  <p style="--c:var(--dec)"><b>On les recrute un par un</b>Chacun arrive par une petite quête : Zéphyr s'écrase en bateau volant près du Port, il faut le sortir de là.</p>
+  <p style="--c:var(--jouer)"><b>Des ultimes en duo</b>Ta jauge et celle de ton compagnon pleines en même temps : une attaque à deux, selon vos éléments. Feu et Vent, une tornade de flammes.</p>
+  <p style="--c:var(--crew)"><b>Ils parlent</b>Ils commentent la partie, te félicitent, se moquent quand tu tombes, et se chamaillent sur l'île.</p>
+ </div>
+</div></section>
+
+<section class="pg" data-t="L'arrivée des compagnons" style="--c:var(--dec)"><div class="sh">
+ <p class="ey">Ton perso et ses compagnons</p><h2 class="t">Un compagnon par niveau</h2>
+ <p class="s">Chacun arrive quand son bâtiment s'ouvre.</p>
+ <div class="rc">
+  <div style="--c:#b98a5a"><i>1</i><img src="img/r/h-roc.png" alt=""><b>Roc</b><span>Mine</span></div>
+  <div style="--c:#76ad62"><i>2</i><img src="img/r/h-sylve.png" alt=""><b>Sylve</b><span>Serre</span></div>
+  <div style="--c:#88c4bb"><i>3</i><img src="img/r/h-zephyr.png" alt=""><b>Zéphyr</b><span>Port</span></div>
+  <div style="--c:#d9714a"><i>4</i><img src="img/r/h-braise.png" alt=""><b>Braise</b><span>Forge</span></div>
+  <div style="--c:#5a9ad6"><i>5</i><img src="img/r/h-ondine.png" alt=""><b>Ondine</b><span>Bains</span></div>
+  <div style="--c:#e3c45a"><i>6</i><img src="img/r/h-volt.png" alt=""><b>Volt</b><span>Observatoire</span></div>
+ </div>
+ <p class="prop">Proposition : ça découle des niveaux déjà choisis pour leurs bâtiments</p>
+</div></section>
+
+<!-- CHAPITRE 1 -->
+<section class="pg" id="batiments" data-ch="9" data-t="Les bâtiments" style="--c:var(--eco)"><div class="sh">
+ <p class="ey">Chapitre 9</p><h2 class="t">Les bâtiments</h2>
+ <div class="mid"><p class="big" id="nTot"></p><p class="s" style="margin-top:6px">bâtiments sur l'île, sur <b id="nPl" style="color:var(--cr)"></b> places.</p></div>
+ <p class="s"><b style="color:var(--cr)" id="nOk"></b> sont déjà en jeu. Les <b style="color:var(--cr)" id="nNw"></b> nouveaux sont posés dès maintenant, fermés avec un cadenas « Bientôt ».</p>
+</div></section>
+
+<style>
+.fl{display:grid;gap:8px;margin:auto 0}.fl div{display:flex;align-items:center;gap:14px;padding:10px 14px;background:var(--f0);border-radius:14px}
+.fl i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--c)}.fl b{display:block;font-size:18px}.fl span{color:var(--dx);font-size:15px}
+</style>
+<section class="pg" id="p-fam" data-t="Les six familles"><div class="sh">
+ <h2 class="t">Six familles</h2>
+ <div class="fl" id="fl"></div>
+</div></section>
+
+<!-- CHAPITRE 2 -->
+<section class="pg" id="plan" data-ch="10" data-t="Le plan de l'île" style="--c:var(--dec)"><div class="sh">
+ <p class="ey">Chapitre 10</p><h2 class="t">Le plan final</h2>
+ <img src="img/plan.jpg" alt="L'île vue de haut, avec tous les bâtiments à leur place" style="display:block;width:auto;max-width:100%;height:auto;max-height:calc(100dvh - 300px);border-radius:14px;margin:auto" width="1200" height="1200">
+ <p class="s">En plein, ce qui est en jeu. En pointillé avec un cadenas, ce qui arrive.</p>
+</div></section>
+
+<style>
+.qx{display:grid;gap:8px}.qx div{padding:10px 14px;border-radius:14px;background:var(--f0);border-left:5px solid var(--c)}
+.qx b{display:block;font:800 19px 'Fira Sans Condensed',sans-serif}.qx span{color:var(--dx);font-size:15px}
+</style>
+<section class="pg" data-t="Les quartiers"><div class="sh">
+ <h2 class="t">Six quartiers</h2>
+ <div class="qx">
+  <div style="--c:var(--jouer)"><b>Au nord, les combats</b><span>Tour des défis sur la butte, Arène et Colisée de chaque côté.</span></div>
+  <div style="--c:var(--crew)"><b>Au nord-est, le crew</b><span>Le Palais dans la forêt de brume, le Coffre, le Jardin des esprits.</span></div>
+  <div style="--c:var(--dec)"><b>À l'est, la campagne et le bord</b><span>Serre, Moulin, Auberge, Port des nuages, Phare.</span></div>
+  <div style="--c:var(--prog)"><b>À l'ouest, le savoir</b><span>Forge, Grand Marché, Bibliothèque à côté du Musée.</span></div>
+  <div style="--c:var(--eco)"><b>Au sud, la montagne</b><span>Théâtre, Nid de dragons, Bains thermaux.</span></div>
+  <div style="--c:var(--vie)"><b>Tout autour</b><span>Six temples, quatre vigies, les statues des trophées.</span></div>
+ </div>
+</div></section>
+
+<!-- CHAPITRE 3 -->
+<style>
+.rings{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;margin:auto 0}
+.rings div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--dx)}
+.rings i{display:block;border-radius:50%;background:radial-gradient(circle at 40% 35%,#8fc06a,#4f7d3a);box-shadow:0 0 0 2px #261a12,0 0 0 3px #6e5541}
+.rings b{color:var(--cr);font:800 16px 'Fira Sans Condensed',sans-serif}
+</style>
+<section class="pg" id="niveaux" data-ch="11" data-t="Les niveaux" style="--c:var(--jouer)"><div class="sh">
+ <p class="ey">Chapitre 11</p><h2 class="t">L'île grandit</h2>
+ <p class="s">Six niveaux. À chaque fois, l'île gagne 45 m et le village s'écarte avec elle. Chaque bâtiment garde son quartier.</p>
+ <div class="rings" id="rings"></div>
+ <p class="s">Tout ce qui produit une ressource s'ouvre au niveau 1, pour pouvoir acheter le reste.</p>
+</div></section>
+<section class="pg" id="p-niv" data-t="Niveau 1"><div class="sh"></div></section>
+
+<!-- CHAPITRE 4 -->
+<style>
+.rs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:auto 0}
+.rs div{background:var(--f0);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.rs svg{width:46px;height:46px}.rs b{font:800 22px 'Fira Sans Condensed',sans-serif;color:var(--c)}
+.rs span{font-size:15px;color:var(--dx)}.rs em{font-style:normal;color:var(--cr);font-weight:500}
+.us{display:grid;gap:10px}.us p{padding:10px 14px;border-radius:12px;background:var(--f0);font-size:16px}.us b{color:var(--c)}
+</style>
+<section class="pg" id="economie" data-ch="12" data-t="L'économie" style="--c:var(--eco)"><div class="sh">
+ <p class="ey">Chapitre 12</p><h2 class="t">Une ressource, un bâtiment</h2>
+ <div class="rs">
+  <div style="--c:#dcc35a"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#dcc35a"/><circle cx="24" cy="24" r="13" fill="none" stroke="#a88d2c" stroke-width="3"/></svg><b>Or</b><span>vient du <em>Moulin</em></span></div>
+  <div style="--c:#9a8fd0"><svg viewBox="0 0 48 48"><path d="M24 4 38 20 24 44 10 20Z" fill="#9a8fd0"/><path d="M24 4 30 20 24 44 18 20Z" fill="#c1b8ee"/></svg><b>Éclats</b><span>vient de la <em>Serre céleste</em></span></div>
+  <div style="--c:#6c90bd"><svg viewBox="0 0 48 48"><path d="M24 4 41 14V34L24 44 7 34V14Z" fill="#6c90bd"/><path d="M24 4 41 14 24 24 7 14Z" fill="#9ab6db"/></svg><b>Alzium</b><span>vient de la <em>Mine d'Alzium</em></span></div>
+  <div style="--c:#ece9e2"><svg viewBox="0 0 48 48"><path d="M8 18 24 10 40 18V36L24 44 8 36Z" fill="#cfc9bd"/><path d="M8 18 24 10 40 18 24 26Z" fill="#ece9e2"/></svg><b>Marbrufle</b><span>vient des <em>Carrières</em></span></div>
+ </div>
+ <p class="s">La Mine ne donne plus d'or : elle passe à l'Alzium.</p>
+</div></section>
+<section class="pg" data-t="D'où ça vient"><div class="sh">
+ <h2 class="t">Et aussi</h2>
+ <div class="us">
+  <p style="--c:#dcc35a"><b>L'or</b> vient de presque tout : chaque partie, le coffre du jour, les défis de la Taverne.</p>
+  <p style="--c:#9a8fd0"><b>Les Éclats</b> viennent aussi des parties et du coffre du jour.</p>
+  <p style="--c:#6c90bd"><b>L'Alzium</b> vient aussi des bébés dragons, en bonus pour qui aime chasser.</p>
+  <p style="--c:#ece9e2"><b>Le Marbrufle</b> tombe parfois dans le butin d'une partie.</p>
+ </div>
+ <p class="s">Bâtir et améliorer coûte de l'or, de l'Alzium et du Marbrufle. Les Éclats font grandir les héros et les armes.</p>
+</div></section>
+
+<!-- CHAPITRE 5 -->
+<style>
+.tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:auto 0;text-align:center}
+.tr div{background:var(--f0);border-radius:16px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.tr svg{width:52px;height:52px}.tr b{font:800 19px 'Fira Sans Condensed',sans-serif}
+.li{display:grid;gap:10px}.li p{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--f0)}
+.li i{flex:none;font:800 20px 'Fira Sans Condensed',sans-serif;font-style:normal;color:var(--en);background:var(--c);border-radius:10px;min-width:42px;text-align:center;padding:4px 6px}
+.rar{display:flex;flex-wrap:wrap;gap:8px}.rar span{padding:6px 14px;border-radius:12px;font:700 15px 'Fira Sans',sans-serif;color:var(--en)}
+</style>
+<section class="pg" id="partie" data-ch="13" data-t="Une partie" style="--c:var(--jouer)"><div class="sh">
+ <p class="ey">Chapitre 13</p><h2 class="t">À chaque partie</h2>
+ <p class="s">On gagne toujours trois choses.</p>
+ <div class="tr">
+  <div><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#dcc35a"/><circle cx="24" cy="24" r="13" fill="none" stroke="#a88d2c" stroke-width="3"/></svg><b>De l'or</b></div>
+  <div><svg viewBox="0 0 48 48"><path d="M24 4 38 20 24 44 10 20Z" fill="#9a8fd0"/><path d="M24 4 30 20 24 44 18 20Z" fill="#c1b8ee"/></svg><b>Des Éclats</b></div>
+  <div><svg viewBox="0 0 48 48"><path d="M24 5 29 18 43 18 32 27 36 41 24 33 12 41 16 27 5 18 19 18Z" fill="#d48aa0"/></svg><b>De l'XP</b><span class="dx" style="font-size:14px">pour ton perso</span></div>
+ </div>
+ <p class="s">Plus un butin au hasard : des plans de décors et de skins, des œufs de dragon, parfois de l'Alzium ou du Marbrufle.</p>
+</div></section>
+<section class="pg" data-t="Le coffre"><div class="sh">
+ <h2 class="t">Le coffre de fin</h2>
+ <svg viewBox="0 0 220 150" style="width:min(100%,300px);margin:auto" aria-hidden="true"><ellipse cx="110" cy="138" rx="86" ry="9" fill="#1c130d"/><path d="M30 64h160v64a8 8 0 0 1-8 8H38a8 8 0 0 1-8-8Z" fill="#7a4f2e"/><path d="M30 64q0-46 80-46t80 46Z" fill="#9a6538"/><path d="M30 64h160v12H30Z" fill="#dcc35a"/><path d="M98 64h24v36H98Z" fill="#dcc35a"/><circle cx="110" cy="84" r="5" fill="#3a2a1f"/><path d="M60 26q-8-12 4-18M160 26q8-12-4-18M110 14V2" stroke="#dcc35a" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+ <p class="s">Le butin arrive dans un coffre qu'on ouvre à la fin. Plus rare si on gagne ou si la partie est dure.</p>
+ <div class="rar"><span style="background:#efe4d0">Commun</span><span style="background:#6c90bd">Rare</span><span style="background:#9a8fd0">Épique</span><span style="background:#dcc35a">Légendaire</span></div>
+</div></section>
+<section class="pg" data-t="Les bonus"><div class="sh">
+ <h2 class="t">Trois bonus</h2>
+ <div class="li mid">
+  <p style="--c:#dcc35a"><i>×2</i><span>La première victoire du jour vaut double.</span></p>
+  <p style="--c:#9a8fd0"><i>rare</i><span>Le coffre de fin, avec sa rareté.</span></p>
+  <p style="--c:#d48aa0"><i>+</i><span>Entre potes, chacun gagne plus, et une part va dans le Coffre du crew.</span></p>
+ </div>
+ <p class="s">Les artefacts du Musée ne tombent pas en partie : tu as une idée pour plus tard.</p>
+</div></section>
+
+<!-- CHAPITRE 6 -->
+<section class="pg" id="expeditions" data-ch="14" data-t="Les expéditions" style="--c:var(--dec)"><div class="sh">
+ <p class="ey">Chapitre 14</p><h2 class="t">La boucle des expéditions</h2>
+ <svg viewBox="0 0 340 330" style="width:100%;max-width:400px;margin:auto" role="img" aria-label="La boucle : je joue, j'améliore l'île, j'envoie une expédition, le butin débloque plus">
+  <defs><marker id="fl" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#b9a68a"/></marker></defs>
+  <circle cx="170" cy="162" r="112" fill="none" stroke="#5b4433" stroke-width="2" stroke-dasharray="4 6"/>
+  <g fill="none" stroke="#b9a68a" stroke-width="2.5" marker-end="url(#fl)"><path d="M212 62q50 28 64 74"/><path d="M276 196q-18 46-66 66"/><path d="M128 262q-48-20-64-66"/><path d="M64 128q16-48 64-66"/></g>
+  <g font-family="Fira Sans Condensed,Fira Sans,sans-serif" font-weight="800" text-anchor="middle">
+   <circle cx="170" cy="50" r="30" fill="#c0703c"/><text x="170" y="57" font-size="20" fill="#24170f">1</text><text x="170" y="100" font-size="17" fill="#efe4d0">Je joue</text>
+   <circle cx="282" cy="166" r="30" fill="#dcc35a"/><text x="282" y="173" font-size="20" fill="#24170f">2</text><text x="282" y="216" font-size="17" fill="#efe4d0">J'améliore</text>
+   <circle cx="170" cy="276" r="30" fill="#6c90bd"/><text x="170" y="283" font-size="20" fill="#24170f">3</text><text x="170" y="236" font-size="17" fill="#efe4d0">J'envoie</text>
+   <circle cx="58" cy="166" r="30" fill="#9a8fd0"/><text x="58" y="173" font-size="20" fill="#24170f">4</text><text x="58" y="216" font-size="17" fill="#efe4d0">Le butin</text>
+  </g>
+ </svg>
+ <p class="s">Pendant que tu joues ton héros préféré, les autres travaillent pour l'île.</p>
+</div></section>
+<section class="pg" data-t="Le Port des nuages"><div class="sh">
+ <h2 class="t">Depuis le Port des nuages</h2>
+ <div class="li mid">
+  <p style="--c:#6c90bd"><i>1 h</i><span>Un bateau volant part vers un îlot, avec un héros que tu ne joues pas.</span></p>
+  <p style="--c:#6c90bd"><i>4 h</i><span>Il ramène des ressources rares, des pièces pour la Forge, des œufs, des graines, des plans.</span></p>
+  <p style="--c:#6c90bd"><i>nuit</i><span>Plus le Port est amélioré, plus les îlots sont loin et riches.</span></p>
+  <p style="--c:#d48aa0"><i>crew</i><span>Une fois par semaine, une grande expédition commune, avec au bout le boss du Colisée.</span></p>
+ </div>
+</div></section>
+
+<!-- CHAPITRE 7 -->
+<section class="pg" id="objectifs" data-ch="15" data-t="Passer de niveau" style="--c:var(--crew)"><div class="sh">
+ <p class="ey">Chapitre 15 · en cours</p><h2 class="t">Passer de niveau, ensemble</h2>
+ <div class="li mid">
+  <p style="--c:#d48aa0"><i>4–5</i><span>objectifs par niveau, remplis par tout le crew en même temps.</span></p>
+  <p style="--c:#d48aa0"><i>Hall</i><span>Liste remplie : le chef améliore le Hall et l'île grandit.</span></p>
+  <p style="--c:#d48aa0"><i>merci</i><span>On voit qui a aidé, et chacun reçoit un petit cadeau.</span></p>
+ </div>
+ <p class="s">La base te va. La liste chiffrée, non : trop farm, trop répétitive.</p>
+</div></section>
+<style>.qt{font:500 19px/1.45 'Fira Sans',sans-serif;padding:16px 18px;border-radius:16px;background:var(--f0);border-left:5px solid var(--crew)}</style>
+<section class="pg" data-t="Des quêtes"><div class="sh">
+ <h2 class="t">Plutôt des quêtes</h2>
+ <p class="s">De petites histoires qui font passer par les bâtiments.</p>
+ <p class="qt">« Un dragon blessé s'est posé sur la montagne. Soignez-le aux Bains thermaux, puis ramenez-le au Nid. »</p>
+ <p class="qt">« Un marchand étranger arrive par le Port. Aidez-le à monter son étal au Grand Marché. »</p>
+ <p class="s">Chaque crew tire ses quêtes au hasard : deux îles n'ont jamais le même chemin.</p>
+</div></section>
+
+<style>.nx{margin:auto 0;padding:22px;border-radius:18px;background:var(--cr);color:var(--en)}.nx h3{font-size:28px;margin-bottom:6px}</style>
+<section class="pg" id="suite" data-t="À trancher"><div class="sh">
+ <h2 class="t">Encore à trancher</h2>
+ <div class="qx">
+  <div style="--c:var(--prog)"><b>Les temples</b><span>Quel élément à quel niveau ?</span></div>
+  <div style="--c:var(--off)"><b>Les bâtiments « Bientôt »</b><span>Juste le cadenas, ou une page « bientôt » ?</span></div>
+  
+  <div style="--c:var(--crew)"><b>Ton perso</b><span>La base à valider, et le 2e compagnon à quel niveau.</span></div>
+  <div style="--c:var(--vie)"><b>Les bâtiments</b><span>Le rôle du Palais, le conseil du crew à la Mairie, un Marchand à retravailler.</span></div>
+  <div style="--c:var(--crew)"><b>Deux idées en attente</b><span>Les saisons du crew, la fête du crew.</span></div>
+ </div>
+ <div class="nx"><h3>La suite</h3><p>Les 4 choix pour remplir l'île, puis les chiffres (gains, prix, durées) et le « prompt ».</p></div>
+</div></section>
+
+</main>
+<nav class="bar" aria-label="Tourner les pages"><button id="prev" aria-label="Page précédente">‹</button><button id="toc">Sommaire</button><a class="mur" href="tableau-1.html">Tableaux</a><span id="cnt">1 / 1</span><button id="next" aria-label="Page suivante">›</button></nav>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="s-tour" viewBox="0 0 100 100"><rect x="10" y="84" width="80" height="10" rx="3"/><rect x="34" y="34" width="32" height="52"/><path d="M30 36 50 6 70 36Z"/><rect x="20" y="58" width="60" height="28"/></symbol>
+  <symbol id="s-dome" viewBox="0 0 100 100"><rect x="6" y="84" width="88" height="10" rx="3"/><rect x="16" y="50" width="68" height="36"/><path d="M26 52a24 24 0 0 1 48 0Z"/><rect x="47" y="14" width="6" height="16"/></symbol>
+  <symbol id="s-arene" viewBox="0 0 100 100"><rect x="4" y="84" width="92" height="10" rx="3"/><path d="M8 86V52q42-20 84 0v34Z"/><path d="M22 86V62q28-10 56 0v24Z" opacity=".45"/><rect x="74" y="22" width="14" height="40"/><path d="M71 24 81 6 91 24Z"/></symbol>
+  <symbol id="s-temple" viewBox="0 0 100 100"><rect x="10" y="84" width="80" height="10" rx="3"/><path d="M14 44 50 18 86 44Z"/><rect x="18" y="44" width="64" height="6"/><rect x="22" y="52" width="8" height="32"/><rect x="38" y="52" width="8" height="32"/><rect x="54" y="52" width="8" height="32"/><rect x="70" y="52" width="8" height="32"/></symbol>
+  <symbol id="s-phare" viewBox="0 0 100 100"><rect x="16" y="84" width="68" height="10" rx="3"/><path d="M38 86 42 30H58L62 86Z"/><rect x="38" y="16" width="24" height="14"/><path d="M36 17 50 4 64 17Z"/><circle cx="50" cy="23" r="4" opacity=".4"/></symbol>
+  <symbol id="s-maison" viewBox="0 0 100 100"><rect x="8" y="84" width="84" height="10" rx="3"/><rect x="18" y="54" width="34" height="32"/><path d="M14 56 35 34 56 56Z"/><rect x="56" y="62" width="28" height="24"/><path d="M53 64 70 46 87 64Z"/></symbol>
+  <symbol id="s-vide" viewBox="0 0 100 100"><rect x="10" y="40" width="80" height="50" rx="8" fill="none" stroke-width="3" stroke-dasharray="7 6"/><path d="M50 52v26M37 65h26" stroke-width="5" fill="none" stroke-linecap="round"/></symbol>
+ 
+</defs></svg>
+
+<script>
+{
+const B=[
+{k:'citadelle',pal:1,n:'Citadelle des portails',f:'jouer',st:'ok',img:1,h:150,r:'Le cœur de l\'île : un portail par mini-jeu, c\'est d\'ici qu\'on part jouer.',x:['Lancer une partie, seul ou en crew','Voir un portail de plus à chaque nouveau jeu'],t:'Géant',o:'Cœur, au nord du Hall',res:'—'},
+{k:'taverne',pal:3,n:'Taverne',f:'jouer',st:'ok',img:1,h:118,r:'Les défis du jour et de la semaine ; on y retrouve son crew avant une partie.',x:['Prendre des défis et toucher leurs récompenses'],t:'Grand',o:'Grand-Place, côté est',res:'Or'},
+{k:'camp',pal:2,n:'Camp',f:'jouer',st:'ok',img:1,h:104,r:'Forme les troupes, qui défendent l\'île quand les bébés dragons attaquent.',x:['Faire grandir ses troupes','Les voir s\'entraîner sur l\'île'],t:'Grand',o:'Clairière de la forêt d\'automne',res:'—'},
+{k:'arene',n:'Arène',f:'jouer',st:'new',sv:'arene',pal:5,r:'Des combats entre joueurs, pour rire ou classés.',x:['Duels un contre un','Crew contre crew'],t:'Géant',o:'Nord, à l\'ouest de l\'axe',res:'Or'},
+{k:'colisee',n:'Colisée des boss',f:'jouer',st:'new',sv:'arene',pal:6,r:'Le boss de la semaine, à battre en crew.',x:['Boss de la semaine en crew','Butin rare pour les meilleurs'],t:'Géant',o:'Nord, à l\'est de l\'axe',res:'Éclats'},
+{k:'tourdefis',pv:1,n:'Tour des défis',f:'jouer',st:'new',sv:'tour',pal:4,r:'Des étages de plus en plus durs : aussi haut que tu peux, seul.',x:['Monter étage par étage','Son record affiché au pied de la tour'],t:'Grand',o:'Sur la butte derrière la Citadelle',res:'Alzium'},
+{k:'terrains',pv:1,n:'Terrains des mini-jeux',f:'jouer',st:'new',sv:'vide',pal:[2,4,6],nb:3,r:'Des places gardées libres pour les mini-jeux à venir.',x:['Un nouveau jeu = un terrain qui s\'ouvre et son bâtiment'],t:'Grand',o:'Deux de chaque côté de la Citadelle, un en clairière au nord',res:'—'},
+{k:'hall',pal:1,n:'Hall des héros',f:'prog',st:'ok',img:1,h:142,r:'Chez toi : ton arbre de talents, tes tenues, le choix des compagnons. Le chef y fait monter l\'île.',x:['Changer de héros','Voir ses compétences'],t:'Géant',o:'Cœur',res:'—'},
+{k:'elem',pal:2,n:'Hall des éléments',f:'prog',st:'ok',img:1,h:140,r:'Un élément pour ton perso et tes armes, et leur maîtrise.',x:['Enchanter un héros ou une arme','Monter sa maîtrise de chaque élément'],t:'Géant',o:'Est',res:'Or · Éclats'},
+{k:'armes',pal:2,n:'Arsenal',f:'prog',st:'ok',img:1,h:130,r:'Tes armes : les acheter, monter leur arbre, choisir les 3 que tu emportes. Mannequins.',x:['Faire monter ses armes de niveau'],t:'Géant',o:'Ouest',res:'—'},
+{k:'musee',q:'Les artefacts : il a une idée pour plus tard.',pal:4,n:'Musée',f:'prog',st:'ok',img:1,h:96,r:'Expose ce que tu trouves ; un bonus par collection complète.',x:['Ranger et montrer ses artefacts'],t:'Grand',o:'Colline de lavande',res:'—'},
+{k:'forge',n:'Forge',f:'prog',st:'new',sv:'maison',pal:4,r:'Chez Braise : les armes au-delà de l\'Arsenal, gemmes et effets.',x:['Améliorer une arme','Forger un skin d\'arme'],t:'Moyen',o:'Ouest, à côté de l\'Arsenal',res:'Alzium'},
+{k:'ecole',n:'École des héros',f:'prog',st:'new',sv:'dome',pal:4,r:'Tes compagnons y apprennent une 2e compétence.',x:['Laisser un héros s\'entraîner','Tester ses coups sur des mannequins'],t:'Moyen',o:'À l\'est du Hall des héros',res:'—'},
+{k:'nid',n:'Nid de dragons',f:'prog',st:'new',sv:'tour',pal:5,r:'Fais éclore tes œufs et élève un dragon qui te suit.',x:['Faire éclore les œufs de dragon','Élever et monter son dragon'],t:'Géant',o:'Falaise du sud-ouest, au-dessus de la grotte',res:'Œufs (parties, expéditions)'},
+{k:'temples',pv:1,n:'Temples des éléments',f:'prog',st:'new',sv:'temple',pal:[1,2,3,4,5,6],nb:6,el:1,r:'Un temple par élément, chacun dans son biome ; un de plus à chaque palier.',x:['Un bonus de l\'élément pour qui le visite','Chacun dans son paysage'],t:'Petit',o:'Feu : forêt d\'automne · Nature : forêt de brume · Vent : belvédère du nord · Eau : lac aux cerisiers · Terre : rizières · Élec : les ruines',res:'Éclats',q:'Quel élément à quel niveau ?'},
+{k:'maison',q:'Rôle du Palais à trouver',pal:1,n:'Palais',f:'crew',st:'ok',img:1,h:122,r:'Chaque membre du crew a désormais sa maison perso.',x:['Visiter les apparts du crew'],t:'Géant',o:'Clairière de la forêt de brume',res:'—'},
+{k:'trophees',n:'Place des trophées',f:'crew',st:'new',sv:'temple',pal:3,r:'Les statues des meilleurs du crew et les records de chaque mini-jeu.',x:['Voir qui mène le crew','Gagner sa statue'],t:'Moyen',o:'Autour de la Grand-Place',res:'—'},
+{k:'coffre',n:'Coffre du crew',f:'crew',st:'new',sv:'dome',pal:4,r:'La caisse commune : intérêts et coffre-fort.',x:['Donner au coffre','Ouvrir les récompenses du crew'],t:'Moyen',o:'À côté du Palais du crew',res:'Or · Alzium · Marbrufle'},
+{k:'theatre',n:'Théâtre',f:'crew',st:'new',sv:'arene',pal:3,r:'Les replays de vos meilleures parties, des spectacles le soir, émotes et danses.',x:['Se réunir pour un événement','Fêter la fin d\'une saison'],t:'Moyen',o:'À flanc de colline, au-dessus des rizières',res:'—'},
+{k:'auberge',pv:1,n:'Auberge des voyageurs',f:'crew',st:'new',sv:'maison',pal:3,r:'Là où logent les invités ; des voyageurs y donnent des quêtes.',x:['Accueillir les invités','Prendre une quête de voyageur'],t:'Moyen',o:'Est, sur la route du port',res:'—'},
+{k:'mairie',q:'Conseil du crew : à décider',pal:1,n:'Mairie',f:'vie',st:'ok',img:1,h:116,r:'On y répartit les villageois dans leurs métiers.',x:['Faire venir des villageois'],t:'Grand',o:'Au sud de la Grand-Place',res:'—'},
+{k:'atelier',pal:1,n:'Atelier des bâtisseurs',f:'vie',st:'ok',img:1,h:84,r:'On y achète les nouveaux bâtiments et les décors ; les chantiers, Accélérer.',x:['Lancer un chantier','Améliorer un bâtiment'],t:'Petit',o:'Au sud de la Grand-Place',res:'Or · Alzium · Marbrufle'},
+{k:'moulin',n:'Moulin et fermes',f:'vie',st:'new',sv:'maison',pal:1,r:'Produit de l\'or avec le temps.',x:['Récolter l\'or du Moulin','Voir les saisons sur les rizières'],t:'Moyen',o:'Est, dans les champs de blé',res:'Or'},
+{k:'bains',n:'Bains thermaux',f:'vie',st:'new',sv:'dome',pal:5,r:'Chez Ondine : tes compagnons récupèrent plus vite après une partie.',x:['Se reposer entre deux parties','Bonus de courte durée'],t:'Moyen',o:'Au bord des vasques de jade',res:'Bonus'},
+{k:'tours',n:'Tours de garde',f:'vie',st:'new',sv:'tour',pal:2,nb:4,r:'Surveillent l\'île : bandes de dragons, coffres cachés, visiteurs sur la carte.',x:['Monter en haut pour la vue'],t:'Petit',o:'Au bord de l\'île, une à chaque coin',res:'—'},
+{k:'phare',n:'Phare',f:'vie',st:'new',sv:'phare',pal:6,r:'Guide les expéditions lointaines, éclaire l\'île la nuit.',x:['Savoir qu\'un événement commence'],t:'Grand',o:'La pointe est',res:'—'},
+{k:'marchand',q:'À retravailler',pal:1,n:'Marchand',f:'eco',st:'ok',img:1,h:104,r:'Des objets pour la prochaine partie, un stock qui change chaque jour.',x:['Faire ses achats'],t:'Grand',o:'Grand-Place, côté ouest',res:'Or'},
+{k:'mine',pal:1,n:'Mine d\'Alzium',f:'eco',st:'ok',img:1,h:120,r:'Produit l\'Alzium. Roc y travaille : c\'est sa boutique.',x:['Récolter l\'Alzium'],t:'Grand',o:'Flanc de la montagne',res:'Alzium'},
+{k:'carriere',pal:1,n:'Carrière de Marbrufle',f:'eco',st:'ok',img:1,h:100,nb:6,r:'Produit le Marbrufle ; une de plus à chaque niveau.',x:['Récolter le Marbrufle'],t:'Petit',o:'Flanc de la montagne, dans les vasques',res:'Marbrufle'},
+{k:'sanct',pal:1,n:'Sanctuaire',f:'eco',st:'ok',img:1,h:120,r:'Le coffre du jour, avec sa série de 7 jours.',x:['Ouvrir le coffre du jour'],t:'Grand',o:'Au sommet de la montagne',res:'Or · Éclats'},
+{k:'serre',n:'Serre céleste',f:'eco',st:'new',sv:'dome',pal:2,r:'Fait pousser les Éclats. Sylve y travaille : sa boutique.',x:['Planter, attendre, récolter'],t:'Moyen',o:'Nord-est, dans la campagne',res:'Éclats'},
+{k:'marche',n:'Grand Marché',f:'eco',st:'new',sv:'maison',pal:3,r:'Les échanges entre joueurs du crew : ressources, plans, œufs.',x:['Échanger avec les autres','Les étals du jour'],t:'Grand',o:'À l\'ouest du Hall, au bord du bourg',res:'Or'},
+{k:'couture',pv:1,n:'Atelier de couture',f:'eco',st:'new',sv:'maison',pal:3,r:'La boutique d\'apparences : tenues, couleurs, effets.',x:['Habiller son héros'],t:'Petit',o:'Dans le bourg, près de la Taverne',res:'Or · boutique'},
+{k:'biblio',n:'Bibliothèque-Observatoire',f:'dec',st:'new',sv:'dome',pal:6,r:'Chez Volt : il lit les étoiles et annonce les événements de la semaine.',x:['Lire l\'histoire','Voir ses succès'],t:'Grand',o:'Colline de lavande, à côté du Musée',res:'—'},
+{k:'port',n:'Port des nuages',f:'dec',st:'new',sv:'phare',pal:3,r:'Les expéditions en bateau volant. Zéphyr y travaille : sa boutique.',x:['Envoyer une expédition','Aller voir l\'île d\'un pote'],t:'Grand',o:'Bord est de l\'île',res:'Butin rare'},
+{k:'jardin',n:'Jardin des esprits',f:'dec',st:'new',sv:'temple',pal:6,r:'Il garde l\'île la nuit : un bonus calme et passif.',x:['Croiser les esprits la nuit'],t:'Moyen',o:'Une clairière de la forêt de brume',res:'—'}
+];
+const F={jouer:['Pour jouer','Les portails, les combats, les défis.'],prog:['Pour progresser','Héros, armes, éléments, dragons.'],crew:['Pour le crew','Ce qu\'on fait et qu\'on montre ensemble.'],vie:['Vie de l\'île','Les villageois, la campagne, l\'ambiance.'],eco:['Économie','Or, Alzium, Marbrufle, Éclats, boutique.'],dec:['Découverte','Histoire, voyages, mystères.']};
+const NOMS=['Le départ','Le village s\'organise','La vie sociale','La progression','La grande nouveauté','Le sommet'],RN=[225,270,315,360,405,450];
+const TEMP=['du Feu','de l\'Eau','de la Nature','de la Terre','de l\'Élec','du Vent'];
+const $=id=>document.getElementById(id),col=f=>'var(--'+f+')',nb=b=>b.nb||1;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ok=B.filter(b=>b.st==='ok');
+$('nTot').textContent=B.length;$('nPl').textContent=B.reduce((s,b)=>s+nb(b),0);$('nOk').textContent=ok.length;$('nNw').textContent=B.length-ok.length;
+$('fl').innerHTML=Object.entries(F).map(([k,v])=>'<div style="--c:'+col(k)+'"><i></i><p><b>'+v[0]+' · '+B.filter(b=>b.f===k).length+'</b><span>'+v[1]+'</span></p></div>').join('');
+const sil=(b,c)=>'<svg viewBox="0 0 100 100" fill="'+c+'" fill-opacity=".32" stroke="'+c+'" stroke-width="2" stroke-dasharray="4 3"><use href="#s-'+b.sv+'"/></svg>';
+const lvl=b=>Array.isArray(b.pal)?'niv. '+b.pal[0]+'–'+b.pal[b.pal.length-1]:'niv. '+b.pal;
+const FAMCSS='<style>.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.it{background:var(--f0);border-radius:14px;padding:8px 10px 10px;display:flex;flex-direction:column;gap:4px}.gr{margin:auto 0}.it .im{height:clamp(80px,15vh,150px);display:grid;place-items:center}.it svg{height:80%;width:auto}.it b{font-size:15px;line-height:1.2}.it .rl{font-style:normal;font-size:12.5px;line-height:1.3;color:var(--dx)}.it small .qq{background:#c23f55;color:#fff8ea}.it small{display:flex;gap:6px;flex-wrap:wrap}.it small span{font:700 12px Fira Sans,sans-serif;padding:2px 8px;border-radius:9px;background:var(--c);color:#24170f}.it small .lk{background:#5a4636;color:#efe4d0}@media(min-width:700px){.gr{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>';
+const famPg=k=>{const L=B.filter(b=>b.f===k).sort((a,b)=>(Array.isArray(a.pal)?a.pal[0]:a.pal)-(Array.isArray(b.pal)?b.pal[0]:b.pal));
+ const per=L.length>4?Math.ceil(L.length/2):L.length,parts=[];for(let i=0;i<L.length;i+=per)parts.push(L.slice(i,i+per));
+ return parts.map((part,j)=>'<section class="pg" data-t="'+F[k][0]+'" style="--c:'+col(k)+'"><div class="sh"><p class="ey">Les bâtiments'+(parts.length>1?' · '+(j+1)+' sur '+parts.length:'')+'</p><h2 class="t" style="color:var(--c)">'+F[k][0]+'</h2><div class="gr">'+
+ part.map(b=>'<div class="it"><div class="im">'+(b.img?'<img src="img/'+b.k+'.png" alt="" loading="lazy">':sil(b,col(k)))+'</div><b>'+esc(b.n)+(nb(b)>1?' ×'+nb(b):'')+'</b><em class="rl">'+esc(b.r)+'</em><small><span>'+lvl(b)+'</span>'+(b.st==='new'?'<span class="lk">Bientôt</span>':'')+(b.q&&!b.pv?'<span class="qq">'+esc(b.q)+'</span>':'')+'</small></div>').join('')+'</div></div></section>').join('');};
+$('p-fam').insertAdjacentHTML('afterend',FAMCSS+Object.keys(F).map(famPg).join(''));
+$('rings').innerHTML=RN.map((r,i)=>'<div><i style="width:'+Math.round(r/450*56)+'px;height:'+Math.round(r/450*56)+'px"></i><b>'+(i+1)+'</b>'+r+' m</div>').join('');
+const LST=p=>{const L=[];B.forEach(b=>{const ps=Array.isArray(b.pal)?b.pal:[b.pal];ps.forEach((x,i)=>{if(x===p)L.push([b.el?'Temple '+TEMP[i]:b.k==='terrains'?'Terrain de mini-jeu':b.k==='tours'?'4 vigies':b.n,b.f,b.st==='ok']);});});return L;};
+const NVCSS='<style>.nimg{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100dvh - 330px);margin:0 auto;border-radius:14px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{font-size:14px;padding:4px 10px;border-radius:10px;background:var(--f0);border-left:4px solid var(--c)}</style>';
+$('p-niv').outerHTML=NVCSS+[1,2,3,4,5,6].map(n=>'<section class="pg" data-t="Niveau '+n+'"><div class="sh"><p class="ey" style="--c:var(--dx)">Niveau '+n+' · île de '+RN[n-1]+' m</p><h2 class="t">'+NOMS[n-1]+'</h2><img class="nimg" src="img/niv-'+n+'.jpg" alt="Plan de l\'île au niveau '+n+'" loading="lazy" width="1200" height="1200"><div class="chips">'+
+ LST(n).map(x=>'<span style="--c:'+col(x[1])+'">'+esc(x[0])+(x[2]?' ✓':'')+'</span>').join('')+'</div></div></section>').join('');
+
+const HE=[
+ ['braise','Braise','Feu','#d9714a','Mage','Ses tirs enflamment et éclaboussent autour de la cible.','Orbe','Une boule de feu qui laisse des flammes au sol.','Météores','Huit météores sur l\'ennemi le plus avancé.',['Artilleur','Mage de bataille']],
+ ['ondine','Ondine','Eau','#5a9ad6','Support','Elle se soigne vite et ses tirs ralentissent.','Répulsion','Une vague qui soigne les héros et repousse les ennemis.','Sanctuaire','L\'eau ronge les ennemis, relève les héros et soigne le cœur.',['Soigneuse','Entraveuse']],
+ ['sylve','Sylve','Nature','#76ad62','Combattant','Elle voit les furtifs de loin et ses tirs empoisonnent.','Entraves','Un roncier qui blesse, ralentit et retient.','Gardiens','Trois tours d\'archer de bois poussent autour d\'elle.',['Colosse','Plongeur']],
+ ['roc','Roc','Terre','#b98a5a','Tank','Plus de vie, et les coups au contact sont amortis.','Rempart','Un vrai mur de pierre dressé devant lui.','Onde de choc','Blesse et étourdit tout ce qui marche autour de lui.',['Gardien','Avant-garde']],
+ ['volt','Volt','Élec','#e3c45a','Assassin','Il court plus vite et ses tirs sautent sur un voisin, mais il a moins de vie.','Fulgurance','Il file tout droit et électrocute ce qu\'il traverse.','Déchaînement','Un nuage d\'orage foudroie les ennemis autour.',['Lame','Escarmoucheur']],
+ ['zephyr','Zéphyr','Vent','#88c4bb','Tireur','Ses balles font plus mal de loin.','Bond','Une rafale le porte en arrière.','Tir perçant','Un trait de vent qui traverse tout sur sa ligne.',['Sniper','Mitrailleur']]];
+const HCSS='<style>.hg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:auto 0}.hg div{text-align:center}.hg img{display:block;height:clamp(80px,13vh,140px);width:100%;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(0,0,0,.4))}.hg b{display:block;font-size:15px}.hg span{font-size:13px;color:var(--c)}'+
+ '.hp{gap:12px}.hv{height:clamp(150px,28vh,300px);display:grid;place-items:center;background:radial-gradient(60% 60% at 50% 60%,color-mix(in srgb,var(--c) 30%,transparent),transparent)}.hv img{height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 12px 12px rgba(0,0,0,.45))}'+
+ '.rl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rl span{font:700 14px Fira Sans,sans-serif;padding:3px 10px;border-radius:10px;background:var(--c);color:#24170f}.ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ab div{background:var(--f0);border-radius:12px;padding:10px 12px}.ab small{display:block;color:var(--dx);font-size:13px}.ab b{display:block;font:800 18px Fira Sans Condensed,sans-serif;color:var(--c)}.ab span{font-size:14px;color:var(--cr)}</style>';
+$('hg').innerHTML=HE.map(h=>'<div style="--c:'+h[3]+'"><img src="img/r/h-'+h[0]+'.png" alt=""><b>'+h[1]+'</b><span>'+h[2]+' · '+h[4]+'</span></div>').join('');
+$('p-heros').outerHTML=HCSS+HE.map(h=>'<section class="pg" data-t="'+h[1]+'" style="--c:'+h[3]+'"><div class="sh hp"><p class="ey">Les héros · '+h[2]+'</p><div class="hv"><img src="img/r/h-'+h[0]+'.png" alt="'+h[1]+'" loading="lazy"></div>'+
+ '<div class="rl"><h2 class="t" style="color:var(--c)">'+h[1]+'</h2><span>'+h[4]+'</span></div><p class="s" style="color:var(--cr)">'+h[5]+'</p>'+
+ '<div class="ab"><div><small>Compétence</small><b>'+h[6]+'</b><span>'+h[7]+'</span></div><div><small>Ultime</small><b>'+h[8]+'</b><span>'+h[9]+'</span></div></div>'+
+ '<div class="tg"><span style="background:transparent;color:var(--dx);padding-left:0">Ses voies</span>'+h[10].map(v=>'<span>'+v+'</span>').join('')+'</div></div></section>').join('');
+{const E=[['Eau','#5a9ad6'],['Feu','#d9714a'],['Nature','#76ad62'],['Vent','#88c4bb'],['Terre','#b98a5a'],['Élec','#e3c45a']],cx=160,cy=150,R=108;
+ const pt=i=>{const a=-Math.PI/2+i*Math.PI/3;return [cx+Math.cos(a)*R,cy+Math.sin(a)*R];};
+ let g='<defs><marker id="fe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#b9a68a"/></marker></defs>';
+ E.forEach((e,i)=>{const [x1,y1]=pt(i),[x2,y2]=pt((i+1)%6),dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),k=34/l;g+='<line x1="'+(x1+dx*k)+'" y1="'+(y1+dy*k)+'" x2="'+(x2-dx*k)+'" y2="'+(y2-dy*k)+'" stroke="#b9a68a" stroke-width="2.5" marker-end="url(#fe)"/>';});
+ E.forEach((e,i)=>{const [x,y]=pt(i);g+='<circle cx="'+x+'" cy="'+y+'" r="30" fill="'+e[1]+'"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-family="Fira Sans Condensed,Fira Sans,sans-serif" font-weight="800" font-size="15" fill="#24170f">'+e[0]+'</text>';});
+ g+='<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" font-family="Fira Sans,sans-serif" font-size="14" fill="#b9a68a">chacun bat</text><text x="'+cx+'" y="'+(cy+14)+'" text-anchor="middle" font-family="Fira Sans,sans-serif" font-size="14" fill="#b9a68a">le suivant</text>';
+ $('elsvg').innerHTML=g;}
+const BG=[
+ ['L\'Île des Cinq','Les ennemis de base','var(--jouer)',[['e-b','Lutin','Combattant','Marche sur le cœur et frappe au contact.'],['e-tank','Bélier','Tank','Encaisse, attire les tirs et casse une défense.'],['e-air','Raie des vents','Aérien','Vole vite et tire d\'en haut.'],['e-dig','Foreur','Combattant','Creuse sous terre ; l\'Onde de choc le déterre.'],['e-ste','Spectre','Assassin','Furtif, il fonce sur le héros le plus proche.'],['e-rng','Mage','Mage','Frappe de loin et bombarde le cœur.']]],
+ ['L\'Île des Cinq','Les attaquants spéciaux, un par élément','var(--prog)',[['e-inc','Incendiaire','Feu','Laisse des flammes qui font taire les défenses.'],['e-soi','Soigneur','Eau','Soigne les ennemis autour de lui.'],['e-bro','Brouilleur','Élec','Une impulsion éteint les défenses.'],['e-gol','Golem','Terre','En mourant, il se casse en trois Éclats.'],['e-ecl','Éclat','Terre','Petit et très rapide, né du Golem.'],['e-sem','Semeur','Nature','En mourant, il laisse une Graine.'],['e-gra','Graine','Nature','Si elle tient 5 s, le Semeur repousse.'],['e-tou','Tourbillon','Vent','Une bourrasque pousse les ennemis vers le cœur.']]],
+ ['L\'Île des Cinq','Les boss','var(--crew)',[['e-boss1','La Brute','Boss','Un ogre de guerre cornu aux poings énormes.'],['e-boss2','Le Seigneur invocateur','Boss moyen','Il invoque des renforts.'],['e-boss3','Le Titan des Cinq','Big Boss','Il change d\'élément et paralyse les défenses.']]],
+ ['Dernier Toit','Les zombies','var(--eco)',[['z-0','Rôdeur','Horde','Le gros de la horde.'],['z-1','Coureur','Rapide','Court et grimpe vite.'],['z-2','Colosse','Gros','Dur à abattre, il mord fort.'],['z-3','Mastodonte','Chef','Le chef des grosses journées.']]],
+ ['Dernier Toit','Les variantes de « Ils s\'échappent »','var(--eco)',[['z-4','Sprinteur','Fuyard','Il fonce vers la sortie.'],['z-5','Casseur','Gros','Il arrache les planches et casse les cloisons.'],['z-6','Porteur','Butin','Il emporte un sac de pièces : gros butin.'],['z-7','Hurleur','Soutien','Son cri accélère les zombies autour.']]],
+ ['L\'île','Les dragons','var(--dec)',[['c-dragon','Le dragon','Colosse','Le dragon du dessinateur survole l\'île, au-dessus des toits.'],['c-bebe','Les bébés dragons','Alzium','Ils volent autour de l\'île ; on les abat pour l\'Alzium. Ils ne crachent plus.']]]];
+$('nBest').textContent=BG.reduce((n,g)=>n+g[3].length,0);
+const BCSS='<style>.bg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:auto 0}.bc{background:var(--f0);border-radius:14px;padding:8px 10px 12px;display:flex;flex-direction:column;gap:4px}.bc .im{height:clamp(80px,14vh,140px);display:grid;place-items:center}.bc img{height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(0,0,0,.4))}.bc b{font-size:16px;line-height:1.2}.bc i{font:700 12px Fira Sans,sans-serif;font-style:normal;align-self:flex-start;padding:2px 8px;border-radius:9px;background:var(--c);color:#24170f}.bc span{font-size:14px;color:var(--dx);line-height:1.35}</style>';
+const bpages=[];BG.forEach(g=>{const L=g[3],per=L.length>4?Math.ceil(L.length/2):L.length;for(let i=0;i<L.length;i+=per)bpages.push([g,L.slice(i,i+per)]);});
+$('p-best').outerHTML=BCSS+bpages.map(([g,L])=>'<section class="pg" data-t="'+g[1]+'" style="--c:'+g[2]+'"><div class="sh"><p class="ey">Bestiaire · '+g[0]+'</p><h2 class="t">'+g[1]+'</h2><div class="bg">'+
+ L.map(c=>'<div class="bc"><div class="im"><img src="img/r/'+c[0]+'.png" alt="" loading="lazy"></div><b>'+c[1]+'</b><i>'+c[2]+'</i><span>'+c[3]+'</span></div>').join('')+'</div></div></section>').join('');
+const J=[["V12.6", "27/11", "Refonte des rôles et des éléments, le lobby entre dans le dépôt"], ["V12.7", "28/11", "Course partout, arme en main sur l'île, armes à la couleur de leur élément"], ["V12.8", "28/11", "Braise a son propre modèle 3D"], ["V12.9", "28/11", "L'élément du héros se choisit au Hall"], ["V13.0", "28/11", "Les sorts suivent l'élément du héros"], ["V13.1", "28/11", "L'Onde de choc étourdit quel que soit l'élément"], ["V13.2", "28/11", "Les six héros ont leur modèle 3D"], ["V13.3", "28/11", "Liste des bugs corrigée, code nettoyé"], ["V13.4", "28/11", "Le Hall des héros devient une cathédrale"], ["V13.5", "28/11", "La salle d'armes devient l'Arsenal"], ["V13.6", "28/11", "Le Musée devient un grand musée où l'on entre"], ["V13.7", "28/11", "Le Verger céleste est retiré, son or rendu"], ["V13.8", "28/11", "On entre dans la Maison, la Taverne et le Marchand"], ["V13.9", "28/11", "La Mine d'étoiles devient une galerie où l'on entre"], ["V14.0", "28/11", "Le Hall des éléments"], ["V14.1", "29/11", "Tout se débloque d'une seule règle"], ["V14.2", "29/11", "Dernier Toit : « Ils s'échappent »"], ["V14.3", "29/11", "L'appli du jeu et l'Atelier séparés"], ["V14.4", "30/11", "Dernier Toit : on reprend au jour perdu"], ["V14.5", "30/11", "Dernier Toit : le nouvel immeuble et la grande route"], ["V14.6", "30/11", "Dernier Toit : à plusieurs, l'arbre de l'hôte vaut pour tous"], ["V14.7", "30/11", "L'Île des Cinq : chacun sa bourse, défenses attaquables"], ["V14.8", "30/11", "L'écran de jeu commun partout"], ["V14.9", "30/11", "Grand ménage des notes et des tests"], ["V15.0", "30/11", "Mode dev caché, retraits choisis"], ["V15.1", "30/11", "Le multi"], ["V15.2", "30/11", "Multi agréable : pseudos, pings, mini-carte"], ["V15.3", "01/12", "Ping seul, faux coéquipier, DEV au doigt"], ["V15.4", "01/12", "Tirer et lancer ses compétences sur l'île, mannequins"], ["V15.5", "01/12", "Le bouton Tir devient Viser"], ["V15.6", "01/12", "Bandeau complet, la Masse frappe"], ["V15.7", "01/12", "Tir auto sur cible dans les jeux"], ["V15.8", "01/12", "Bandeau jusqu'à la mini-carte, sélecteur d'armes compact"], ["V15.9", "01/12", "Vol libre en mode dev"], ["V16.0", "01/12", "La clôture du jardin de la Maison"], ["V16.1", "01/12", "Le nouveau menu de la carte"], ["V16.2", "01/12", "Neutre : héros et armes gris au départ"], ["V16.3", "01/12", "« Quitter | Reprendre » dans les jeux"], ["V16.4", "01/12", "Le crew : chaque île est une île de crew"], ["V16.5", "01/12", "Le numéro de version en haut à droite de la carte"], ["V16.6", "01/12", "Le bandeau du joueur et l'encart de l'île"], ["V16.7", "01/12", "Le nouveau menu des portails"], ["V16.8", "01/12", "L'écran de fin commun"], ["V16.9", "01/12", "Le même panneau pour tous les bâtiments"], ["V17.0", "02/12", "Les pastilles et les gains qui volent"], ["V17.1", "02/12", "Le retour de touche et les tirs dans la tête"], ["V17.2", "02/12", "Le lexique : un mot pour chaque chose"], ["V17.3", "02/12", "« Pendant ton absence », « Y aller » et le Sanctuaire"], ["V17.4", "02/12", "« Lobby » devient « Île » dans la carte"], ["V17.5", "02/12", "Le dragon du dessinateur vole au-dessus de l'île"], ["V17.6", "03/12", "Le dragon devient un colosse"], ["V17.7", "03/12", "Le crew dit pourquoi le code ne vient pas"], ["V17.8", "05/12", "L'île vivante : musique, métiers, villageois"], ["V17.9", "05/12", "Les effets : orbes à ramasser, 1 effet sur 3"], ["V18.0", "05/12", "La Citadelle des portails et une fiche par mini-jeu"], ["V18.1", "05/12", "Construire : Alzium, Marbrufle, bébés dragons, Carrières"], ["V18.2", "05/12", "L'Atelier des bâtisseurs ne disparaît plus"], ["V18.3", "06/12", "Correctif de sauvegarde des ressources"], ["V18.4", "06/12", "Les géants : bâtiments à la taille de la Citadelle"], ["V18.5", "06/12", "L'Atelier et une Carrière reviennent après l'arrivée"], ["V18.6", "06/12", "Le mode dev pour tous ceux qui font la manip"], ["V18.7", "06/12", "Crew céleste : sélecteur d'île, invités, palais du crew"], ["V18.8", "06/12", "Master qualité : tests complets et réparations"], ["V18.9", "07/12", "Les îles d'essai"], ["V19.0", "07/12", "Les bébés dragons ne crachent plus"], ["V19.1", "07/12", "Le socle des packs : la nature gratuite"], ["V19.2", "07/12", "Grand Dieu tout-puissant"], ["V19.3", "07/12", "Une forêt plus légère"], ["V19.4", "07/12", "La nature des packs sur toute l'île d'essai"], ["V19.5", "07/12", "Le relief : collines et rivières"], ["V19.6", "07/12", "La grande île : rayon × 1,5"], ["V19.7", "07/12", "Le compteur DEV ne cache plus le sélecteur"], ["V19.8", "07/12", "Le sélecteur redemande le code et dit pourquoi"], ["V19.9", "07/12", "Essai de matière sur le Marchand"], ["V19.10", "07/12", "Le Marchand en enduit peint bleuté"], ["V19.11", "07/12", "Enduit bleuté sans mousse"], ["V19.12", "07/12", "Le marbre bleuté veiné"], ["V19.13", "07/12", "Une fine lueur d'or dans les veines"], ["V19.14", "07/12", "Sol et socle en moellons bleutés"], ["V19.15", "07/12", "Tous les bâtiments dans le style du Marchand"], ["V19.16", "07/12", "Plus de rond blanc sous les bâtiments"], ["V19.17", "07/12", "Construire en se promenant au Marteau"], ["V19.18", "07/12", "La Pelle libre"], ["V19.19", "07/12", "La vue d'en haut pour construire"], ["V19.20", "08/12", "Les 6 paliers de l'île"], ["V19.21", "08/12", "L'île grandit sous tes yeux"], ["V21.2", "08/12", "La visée suit le milieu de l'écran"], ["V21.3", "08/12", "La charte du pivert"], ["V21.4", "08/12", "La roue du Marteau"], ["V21.5", "08/12", "Tous les menus de l'île à la charte"], ["V21.6", "08/12", "Plan G : les bâtiments à leur place, terrasses en pierre"], ["V21.7", "08/12", "Plan G : les chemins et les lacets"], ["V21.8", "08/12", "Plan G : les forêts et les clairières"], ["V21.9", "08/12", "Plan G : les coins à découvrir"], ["V22.0", "08/12", "Plus de falaises ni de pilotis"], ["V22.1", "08/12", "La vie entre les bâtiments"], ["V22.2", "09/12", "Plus de cercles blancs, chemins en terre"], ["V22.3", "09/12", "Le gros ménage du master qualité"], ["V22.4", "09/12", "« Compétence » rentre dans son rond"]];
+$('nMaj').textContent=J.length;
+const JCSS='<style>.jl{list-style:none;margin:0;padding:0;display:grid;gap:5px}.jl .dd{font:800 14px Fira Sans Condensed,sans-serif;color:var(--dx);margin-top:6px}.jl li{display:flex;gap:10px;align-items:baseline;font-size:15px;line-height:1.3}.jl em{flex:none;font:700 12.5px Fira Sans,sans-serif;font-style:normal;min-width:50px;text-align:center;padding:2px 6px;border-radius:8px;background:var(--f0);color:var(--dec);font-variant-numeric:tabular-nums}</style>';
+const MO={'11':'novembre','12':'décembre'},jd=d=>{const[a,b]=d.split('/');return (+a===1?'1er':+a)+' '+MO[b];};
+const jp=[];let jc=[],u=0,last='';J.forEach(r=>{const need=(r[1]!==last?2:1);if(u+need>15&&jc.length){jp.push(jc);jc=[];u=0;last='';}if(r[1]!==last){jc.push(['d',r[1]]);u++;last=r[1];}jc.push(['v',r]);u++;});if(jc.length)jp.push(jc);
+$('p-maj').outerHTML=JCSS+jp.map((pg,i)=>'<section class="pg" data-t="Journal" style="--c:var(--dec)"><div class="sh"><p class="ey">Le journal · '+(i+1)+' sur '+jp.length+'</p><ul class="jl">'+
+ pg.map(x=>x[0]==='d'?'<li class="dd">'+jd(x[1])+'</li>':'<li><em>'+x[1][0]+'</em><span>'+esc(x[1][2])+'</span></li>').join('')+'</ul></div></section>').join('');
+const book=$('book'),P=[...book.querySelectorAll('.pg')];
+P.forEach((p,i)=>{const s=p.querySelector('.sh');if(i)s.insertAdjacentHTML('beforeend','<span class="no">'+(i+1)+'</span>');});
+$('som').innerHTML=P.filter(p=>p.dataset.ch||p.classList.contains('part')).map(p=>p.classList.contains('part')?'<li class="ph">'+p.dataset.t+'</li>':'<li><a href="#'+p.id+'" data-go="'+P.indexOf(p)+'" style="--c:'+(p.style.getPropertyValue('--c')||'var(--cr)')+'"><i>'+p.dataset.ch+'</i><b>'+p.dataset.t+'</b><small>'+(P.indexOf(p)+1)+'</small></a></li>').join('');
+const W=()=>P[1]?P[1].offsetLeft-P[0].offsetLeft:book.clientWidth;
+const cur=()=>Math.round(book.scrollLeft/W());
+const go=i=>{i=Math.max(0,Math.min(P.length-1,i));book.scrollTo({left:P[i].offsetLeft-P[0].offsetLeft});};
+const upd=()=>{const i=cur();$('cnt').textContent=(i+1)+' / '+P.length;try{localStorage.setItem('cahier-page',i)}catch(e){}};
+book.addEventListener('scroll',()=>{clearTimeout(book._t);book._t=setTimeout(upd,80);});
+$('prev').addEventListener('click',()=>go(cur()-1));$('next').addEventListener('click',()=>go(cur()+1));$('toc').addEventListener('click',()=>go(1));
+$('som').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();go(+a.dataset.go);});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur()+1);}if(e.key==='ArrowLeft'){e.preventDefault();go(cur()-1);}});
+const start=()=>{const h=location.hash.slice(1),t=h&&document.getElementById(h);let i=t?P.indexOf(t.closest('.pg')):-1;if(i<0){try{i=+localStorage.getItem('cahier-page')||0}catch(e){i=0}}book.style.scrollBehavior='auto';go(i);book.style.scrollBehavior='';upd();};
+window.addEventListener('hashchange',()=>{const t=document.getElementById(location.hash.slice(1));if(t)go(P.indexOf(t.closest('.pg')));});
+addEventListener('resize',()=>{clearTimeout(book._r);book._r=setTimeout(()=>go(cur()),120);});
+requestAnimationFrame(start);
+}
+</script>
+<script>
+{const ok=d=>/^(index|toit|ile)\.html$/.test(d||'');let d=new URLSearchParams(location.search).get('de');try{if(ok(d))sessionStorage.setItem('cahier.de',d);else d=sessionStorage.getItem('cahier.de')}catch(e){}if(ok(d))document.querySelectorAll('a.atl').forEach(a=>a.href='../'+d)}
+</script>
+</body>
+</html>

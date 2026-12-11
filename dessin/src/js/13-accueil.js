@@ -314,6 +314,19 @@ function remplirMaison() {
     for (const a of L) rang.appendChild(carteAvancee(a));
     g.appendChild(rang);
   }
+  // 3 bis. le Cahier de l'île (11/12) : le livre du game design (dessin/cahier/), ouvert dans la même fenêtre ; son bouton
+  // « Retour à l'Atelier » ramène à cette page (?de=)
+  sectionAcc(g, 'Cahier de l’île');
+  const cah = cree('div', 'agroupe');
+  const lc = ligneAcc({
+    img: 'cahier/img/citadelle.png',
+    titre: 'Cahier de l’île',
+    sous: 'Le livre du game design',
+    fn: () => (location.href = 'cahier/index.html?de=' + encodeURIComponent(PAGE))
+  });
+  lc.id = 'acahier';
+  cah.appendChild(lc);
+  g.appendChild(cah);
   // 4. Projets : les trois îles (chaque île est une page à part), puis ses projets (11-ranger.js), dans l'ordre rangé (« Organiser »,
   // 12-organiser.js), et « Nouveau projet »
   const orgP = ACC.org === 'projets';

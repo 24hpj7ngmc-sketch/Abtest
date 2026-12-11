@@ -3,6 +3,11 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-11 — Le Cahier de l'île entre dans l'Atelier
+- **Ce qui a changé** : le dessinateur a envoyé le « Cahier de l'île » (le livre du game design : sommaire, 76 pages, quatre tableaux) pour l'ajouter à l'Atelier. Il est rangé tel quel dans `dessin/cahier/` (en ligne : `/dessin/cahier/`). L'accueil a une carte « Cahier de l'île », sous les Dernières avancées : elle ouvre le livre dans la même fenêtre. Sur la couverture et le sommaire, un bouton « ‹ Retour à l'Atelier » ramène à la page d'où l'on vient (`?de=`, gardé pour la visite dans sessionStorage `cahier.de`). Le livre charge ses polices Fira Sans chez Google ; sans réseau, il prend la police du téléphone.
+- **Fichiers** : `dessin/cahier/` (index.html, tableau-1 à 4.html, img/ : environ 3 Mo), `dessin/src/js/13-accueil.js` (la carte `#acahier`), `dessin/test-outils.js`, `dessin/LISEZMOI.md` § 9, pages refaites.
+- **Tests** : carte, ouverture et retour essayés comme sur un iPhone 13 et un Pixel 7 (captures), sans erreur ; `SEUL=interface,outils node dessin/test.js` : 0 raté (le test de l’accueil, `test-outils.js`, connaît maintenant la carte). **Sautés** : modèles, Planche, Retoucher, page 3D, volet, Studio ; rien essayé sur un vrai téléphone.
+
 ## 2026-12-07 — Studio : le travail rendu par Claude revient dans la carte
 - **Ce qui a changé** : Grand Dieu tout-puissant a demandé une maquette à Claude depuis la carte « Rabbit head » (SQRVK3) ; le Lapin roi a été publié, mais rien n'apparaissait dans le Studio. Un modèle publié peut maintenant dire `MODELS['clé'].pourCarte = '<id>'` : il entre une fois dans cette carte (posé d'un bloc, étape Modèle). Le Lapin roi porte cette ligne ; le message « Claude » du Studio et LISEZMOI § 13 la demandent.
 - **Fichiers** : `dessin/src/js/12-studio.js`, `12-studio2-modele.js`, `dessin/modeles/lobby/studio-rabbit-head.js` (une ligne), `dessin/test-studio.js`, `dessin/LISEZMOI.md` § 13.

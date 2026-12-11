@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau 4 · L&#x27;économie et les boucles</title>
+<meta name="claude:search" content="Tableaux d'enquête du game design d'un jeu mobile sur une île céleste : des panneaux de liège sombre couverts de photos épinglées, de fiches et de ficelles rouges, un par sujet (vue d'ensemble, bâtiments par niveau, perso et compagnons, économie et boucles). On zoome, on se déplace et on passe d'un tableau à l'autre.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  un mur d'enquête de studio : dense mais lisible, tout relié
+   IDEA   le panneau de liège d'une salle d'enquête : photos épinglées, fiches, ficelles rouges
+   PICTURE le mur lui-même, 2400 × 1660, avec les vrais rendus du jeu
+   COLOUR liège brun sombre de la charte du pivert, papier crème, ficelles rouge #c23f55, boucle cannelle
+   TYPE   Fira Sans, la police du jeu ; LAYOUT un mur qu'on zoome et qu'on parcourt du doigt */
+:root{color-scheme:dark;--ink:#24170f;--cr:#efe4d0;--dx:#6b5a48;--rouge:#c23f55;--cann:#c0703c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#1c130d;color:var(--cr);font:16px/1.4 'Fira Sans',system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<style>
+.vp{position:fixed;inset:0 0 60px 0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;background:#1c130d}
+#sz{position:relative}
+#wall{position:absolute;left:0;top:0;width:2400px;height:1660px;transform-origin:0 0;
+ background-color:#5a3c25;
+ background-image:radial-gradient(rgba(0,0,0,.22) 1px,transparent 1.6px),radial-gradient(rgba(255,214,160,.09) 1px,transparent 1.7px),radial-gradient(120% 90% at 50% 40%,rgba(255,200,140,.10),rgba(0,0,0,.35));
+ background-size:7px 7px,11px 11px,100% 100%;background-position:0 0,3px 5px,0 0;
+ box-shadow:inset 0 0 0 18px #2a1b10,inset 0 0 0 20px #4a3220,inset 0 0 60px 30px rgba(0,0,0,.45)}
+.tape,.ph,.cd,.mug,.intro{position:absolute;transform:rotate(var(--r,0deg));z-index:2}
+.tape{background:rgba(236,224,196,.93);color:var(--ink);font:800 24px/1.1 'Fira Sans',sans-serif;padding:9px 20px 10px;box-shadow:0 3px 6px rgba(0,0,0,.3);clip-path:polygon(0 6%,3% 0,97% 4%,100% 0,99% 94%,96% 100%,4% 96%,0 100%);white-space:nowrap}
+.tape.big{font-size:46px;padding:12px 30px 14px;background:rgba(239,228,208,.96)}
+.intro{font-size:19px;color:#f3e7d2;max-width:980px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.intro a{color:#ffd58a}
+.pin{position:absolute;left:50%;top:-8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8fa0,#c23f55 55%,#7a1f30);box-shadow:0 3px 4px rgba(0,0,0,.5);z-index:5}
+.ph{margin:0;background:#f4ecdb;padding:8px 8px 0;box-shadow:0 8px 16px rgba(0,0,0,.5)}
+.ph .im{background:radial-gradient(80% 80% at 50% 60%,#4a3627,#2a1d14);position:relative;overflow:hidden}
+.ph .im img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.ph-plan .im img,.ph .im img[src*="niv-"]{inset:0;width:100%;height:100%;object-fit:cover;filter:none}
+.ph figcaption{color:var(--ink);padding:6px 2px 9px;text-align:center;line-height:1.2}
+.ph figcaption b{display:block;font-size:17px;font-weight:800}
+.ph figcaption span{display:block;font-size:13px;color:var(--dx);margin-top:2px}
+.cd{background:#f1e7d3;color:var(--ink);padding:14px 16px;box-shadow:0 8px 16px rgba(0,0,0,.45);border-radius:2px;
+ background-image:linear-gradient(transparent 38px,rgba(194,63,85,.45) 38px,rgba(194,63,85,.45) 40px,transparent 40px),repeating-linear-gradient(transparent 0 25px,rgba(108,144,189,.16) 25px 26px);background-position:0 0,0 40px}
+.cd h3{margin:0 0 10px;font:900 22px/1.15 'Fira Sans',sans-serif}
+.cd h3 em{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--cann);color:#fff8ea;margin-right:6px;font-size:18px;vertical-align:2px}
+.cd h4{margin:0 0 8px;font:800 18px/1.2 'Fira Sans',sans-serif}
+.cd p{margin:0 0 6px;font-size:15px;line-height:1.35}
+.c-loop{background-color:#f7dcc4;border:3px solid var(--cann)}
+.c-loop h3{font-size:24px}
+.c-toi{text-align:center}.c-toi .toi{width:90px;height:63px;display:block;margin:0 auto 4px}.c-toi h3{margin-bottom:4px;font-size:26px}
+.c-note{background-image:none;background-color:#f6e9a8;transform:rotate(var(--r,0deg));border-radius:0 0 18px 0}
+.c-note h4{font-size:17px}.c-note p{font-size:14px}
+.c-dash{background-image:none;background-color:#e8dfcd;outline:3px dashed #8a7560;outline-offset:-10px}
+.c-res{background-image:none;text-align:center;padding-top:16px}
+.c-res .ico svg{width:64px;height:64px}
+.c-res h3{font-size:26px;margin:4px 0 2px}
+.c-res .src{font-weight:800;font-size:17px;margin-bottom:12px}
+.c-res .sm{font-size:13.5px;color:#4a3a2c;margin:0 0 8px}.c-res .sm b{display:block;font-size:12px;color:var(--dx);font-weight:700}
+.c-q{background-image:none;background-color:#f1e7d3;border-left:8px solid var(--rouge);padding-left:60px}
+.c-q .q{position:absolute;left:14px;top:22px;font:900 44px/1 'Fira Sans',sans-serif;color:var(--rouge)}
+.c-q h4{font-size:17px}.c-q p{font-size:15px}.c-q i{display:block;font-style:normal;color:var(--dx);font-size:14px;margin-top:3px}
+.mug{margin:0;width:124px;background:#efe4d0;padding:5px 5px 0;box-shadow:0 6px 12px rgba(0,0,0,.45)}
+.mug .im{height:96px;position:relative;overflow:hidden;background-color:#2a1d14;background-image:repeating-linear-gradient(to bottom,transparent 0 13px,rgba(239,228,208,.18) 13px 14px)}
+.mug img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain}
+.mug figcaption{font:800 13px/1.2 'Fira Sans',sans-serif;color:var(--ink);text-align:center;padding:5px 2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc{position:absolute;z-index:2;transform:rotate(var(--r,0deg));display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:start;background:#f1e7d3;color:var(--ink);padding:9px 10px 9px 9px;box-shadow:0 6px 12px rgba(0,0,0,.45);border-left:6px solid var(--c,#8a7560)}
+.bc .im{width:86px;height:86px;background:radial-gradient(80% 80% at 50% 60%,#4a3627,#2a1d14);position:relative;overflow:hidden}
+.bc .im img{position:absolute;inset:4px;width:78px;height:78px;object-fit:contain}.bc .im svg{position:absolute;inset:8px;width:70px;height:70px}
+.bc b{display:block;font:800 17px/1.15 'Fira Sans',sans-serif}.bc p{margin:3px 0 0;font-size:13.5px;line-height:1.3}
+.bc .tg{display:inline-block;margin-top:4px;font:700 11.5px 'Fira Sans',sans-serif;padding:2px 7px;border-radius:8px;background:#c23f55;color:#fff8ea}
+.bc .tg.p{background:#6c90bd}.bc .tg.n{background:#5a4636}
+.chip{position:absolute;z-index:2;font:700 13px 'Fira Sans',sans-serif;padding:4px 10px;border-radius:12px;color:#24170f;transform:rotate(var(--r,0deg));box-shadow:0 3px 6px rgba(0,0,0,.35)}
+.dos{position:absolute;z-index:2;transform:rotate(var(--r,0deg));background:#e2c98f;color:var(--ink);box-shadow:0 10px 18px rgba(0,0,0,.5);border-radius:4px 4px 6px 6px;padding:16px 18px 14px 232px}
+.dos::before{content:'';position:absolute;left:24px;top:-18px;width:170px;height:22px;background:#e2c98f;border-radius:8px 8px 0 0}
+.dos .ph{position:absolute;left:16px;top:16px;transform:rotate(-2deg)}
+.dos h3{margin:0;font:900 30px/1.05 'Fira Sans',sans-serif}.dos .el{display:inline-block;margin:6px 0 8px;font:700 14px 'Fira Sans',sans-serif;padding:3px 10px;border-radius:10px;color:#24170f}
+.dos p{margin:0 0 6px;font-size:14.5px;line-height:1.3}.dos p b{font-weight:800}
+.bars{display:grid;gap:10px;margin:8px 0 10px}.bars div{display:grid;grid-template-columns:6em minmax(0,1fr) 3em;align-items:center;gap:10px;font-size:15px}
+.bars i{display:block;height:20px;border-radius:10px;background:#d48aa0}.bars .me{background:#3a2a1f}.bars em{font-style:normal;color:var(--dx);text-align:right}
+.tok{display:inline-flex;align-items:center;gap:8px;margin:4px 14px 4px 0;font:800 17px 'Fira Sans',sans-serif}.tok svg{width:40px;height:40px}
+.rar{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.rar span{padding:4px 12px;border-radius:10px;font:800 14px 'Fira Sans',sans-serif;color:#24170f}
+svg.fils,svg.boucle{position:absolute;left:0;top:0;width:2400px;height:1660px;pointer-events:none}
+svg.boucle{z-index:1}svg.fils{z-index:4}
+.bar{position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;gap:5px;background:#1c130d;border-top:1px solid #3a2a1f}
+.bar .liv{background:#c23f55;border-color:#c23f55;color:#fff8ea}
+.bar button,.bar a{min-width:46px;min-height:44px;padding:0 13px;border-radius:22px;border:1.5px solid #6e5541;background:#3a2a1f;color:var(--cr);font:700 16px 'Fira Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.bar button:focus-visible,.bar a:focus-visible{outline:3px solid var(--cr);outline-offset:2px}
+.bar .tab{min-width:40px;padding:0 8px}.bar .tab[aria-current=page]{background:#efe4d0;color:#24170f;border-color:#efe4d0}
+body.export .bar{display:none}body.export .vp{inset:0;overflow:hidden}
+</style>
+<div class="vp" id="vp"><div id="sz"><div id="wall">
+<style>.cd p{font-size:18px;line-height:1.38}.cd h3{font-size:28px}.cd h4{font-size:21px}.c-note p{font-size:17.5px}.dos p{font-size:17px;margin-bottom:8px}.dos h3{font-size:38px}.dos .el{font-size:16px}.c-toi p{text-align:left}.tok{font-size:20px}</style>
+<div class="tape big" id="n1" style="left:40px;top:28px;--r:-0.6deg">Tableau 4 · L'économie et les boucles</div>
+<p class="intro" style="left:1060px;top:40px;max-width:1280px">Ses choix du 10/12 : une ressource, un bâtiment qui la produit avec le temps. L'or reste la récompense de tout, sauf de la Mine, qui passe à l'Alzium.</p>
+<div class="tape" id="n2" style="left:40px;top:138px;--r:0.96deg">Les ressources</div>
+<div class="cd c-res" id="n3" style="left:40px;top:196px;width:200px;height:280px;--r:-1.1deg"><div class="ico" style="text-align:center"><svg style="width:90px;height:90px" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#dcc35a"/><circle cx="24" cy="24" r="13" fill="none" stroke="#a88d2c" stroke-width="3"/></svg></div><h3 style="color:#b8962a;text-align:center;font-size:30px">Or</h3><i class="pin"></i></div>
+<figure class="ph" id="n4" style="left:290px;top:206px;width:190px;--r:2.4deg"><div class="im" style="height:170px;display:grid;place-items:center"><svg viewBox="0 0 100 100" style="width:130px;height:130px" fill="#b8962a" fill-opacity=".35" stroke="#b8962a" stroke-width="2.4" stroke-dasharray="5 3"><use href="#s-maison"/></svg></div><figcaption><b>Moulin</b><span>niv. 1 · Bientôt</span></figcaption><i class="pin"></i></figure>
+<div class="cd " id="n5" style="left:520px;top:216px;width:260px;height:240px;--r:0.4deg"><h4>Vient aussi de</h4><p>chaque partie, le coffre du jour, les défis de la Taverne</p><h4 style="margin-top:12px">Sert à</h4><p>bâtir, améliorer, acheter héros, armes et éléments</p><i class="pin"></i></div>
+<div class="cd c-res" id="n6" style="left:40px;top:516px;width:200px;height:280px;--r:0.8deg"><div class="ico" style="text-align:center"><svg style="width:90px;height:90px" viewBox="0 0 48 48"><path d="M24 4 38 20 24 44 10 20Z" fill="#9a8fd0"/><path d="M24 4 30 20 24 44 18 20Z" fill="#c1b8ee"/></svg></div><h3 style="color:#7a6fc0;text-align:center;font-size:30px">Éclats</h3><i class="pin"></i></div>
+<figure class="ph" id="n7" style="left:290px;top:526px;width:190px;--r:-1.8deg"><div class="im" style="height:170px;display:grid;place-items:center"><svg viewBox="0 0 100 100" style="width:130px;height:130px" fill="#7a6fc0" fill-opacity=".35" stroke="#7a6fc0" stroke-width="2.4" stroke-dasharray="5 3"><use href="#s-dome"/></svg></div><figcaption><b>Serre céleste</b><span>niv. 2 · Sylve · Bientôt</span></figcaption><i class="pin"></i></figure>
+<div class="cd " id="n8" style="left:520px;top:536px;width:260px;height:240px;--r:-0.3deg"><h4>Vient aussi de</h4><p>chaque partie, le coffre du jour</p><h4 style="margin-top:12px">Sert à</h4><p>les arbres des héros et des armes, la maîtrise des éléments</p><i class="pin"></i></div>
+<div class="cd c-res" id="n9" style="left:40px;top:836px;width:200px;height:280px;--r:-0.5deg"><div class="ico" style="text-align:center"><svg style="width:90px;height:90px" viewBox="0 0 48 48"><path d="M24 4 41 14V34L24 44 7 34V14Z" fill="#6c90bd"/><path d="M24 4 41 14 24 24 7 14Z" fill="#9ab6db"/></svg></div><h3 style="color:#4d74a6;text-align:center;font-size:30px">Alzium</h3><i class="pin"></i></div>
+<figure class="ph " id="n10" style="left:290px;top:846px;width:190px;--r:0.8deg"><div class="im" style="height:170px"><img src="img/mine.png" alt="Mine d&#x27;Alzium"></div><figcaption><b>Mine d'Alzium</b><span>niv. 1 · Roc</span></figcaption><i class="pin"></i></figure>
+<div class="cd " id="n11" style="left:520px;top:856px;width:260px;height:240px;--r:0.95deg"><h4>Vient aussi de</h4><p>les bébés dragons (en bonus), parfois le butin</p><h4 style="margin-top:12px">Sert à</h4><p>bâtir, améliorer, les décors</p><i class="pin"></i></div>
+<div class="cd c-res" id="n12" style="left:40px;top:1156px;width:200px;height:280px;--r:1.2deg"><div class="ico" style="text-align:center"><svg style="width:90px;height:90px" viewBox="0 0 48 48"><path d="M8 18 24 10 40 18V36L24 44 8 36Z" fill="#cfc9bd"/><path d="M8 18 24 10 40 18 24 26Z" fill="#f4f1ea"/></svg></div><h3 style="color:#8b8070;text-align:center;font-size:30px">Marbrufle</h3><i class="pin"></i></div>
+<figure class="ph " id="n13" style="left:290px;top:1166px;width:190px;--r:-0.6deg"><div class="im" style="height:170px"><img src="img/carriere.png" alt="Carrières"></div><figcaption><b>Carrières</b><span>niv. 1 · une de plus par niveau</span></figcaption><i class="pin"></i></figure>
+<div class="cd " id="n14" style="left:520px;top:1176px;width:260px;height:240px;--r:-1.3deg"><h4>Vient aussi de</h4><p>parfois le butin</p><h4 style="margin-top:12px">Sert à</h4><p>bâtir, améliorer</p><i class="pin"></i></div>
+<div class="tape" id="n15" style="left:840px;top:138px;--r:1.44deg">Ce que rapporte une partie</div>
+<div class="cd " id="n16" style="left:840px;top:196px;width:700px;height:230px;--r:0.8deg"><h3>Toujours</h3><div><span class="tok"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#dcc35a"/><circle cx="24" cy="24" r="13" fill="none" stroke="#a88d2c" stroke-width="3"/></svg>De l'or</span><span class="tok"><svg viewBox="0 0 48 48"><path d="M24 4 38 20 24 44 10 20Z" fill="#9a8fd0"/><path d="M24 4 30 20 24 44 18 20Z" fill="#c1b8ee"/></svg>Des Éclats</span><span class="tok"><svg viewBox="0 0 48 48"><path d="M24 5 29 18 43 18 32 27 36 41 24 33 12 41 16 27 5 18 19 18Z" fill="#d48aa0"/></svg>De l'XP pour ton perso</span></div><p>L'or est la récompense principale.</p><i class="pin"></i></div>
+<div class="cd " id="n17" style="left:840px;top:470px;width:700px;height:230px;--r:-0.5deg"><h3>Un butin au hasard</h3><p>Des plans de nouveaux décors et de skins de bâtiments · des œufs de dragon pour le Nid · parfois de l'Alzium ou du Marbrufle.</p><p>Plus rare si tu gagnes ou si la partie est dure. <b>Pas d'artefacts du Musée</b> : ton idée pour plus tard.</p><i class="pin"></i></div>
+<div class="cd " id="n18" style="left:840px;top:744px;width:700px;height:250px;--r:1.2deg"><h3>Le coffre de fin</h3><p>Le butin arrive dans un coffre qu'on ouvre à la fin de la partie, avec sa rareté :</p><div class="rar"><span style="background:#efe4d0;border:1px solid #b9a68a">Commun</span><span style="background:#6c90bd">Rare</span><span style="background:#9a8fd0">Épique</span><span style="background:#dcc35a">Légendaire</span></div><i class="pin"></i></div>
+<div class="cd " id="n19" style="left:840px;top:1038px;width:700px;height:300px;--r:-0.9deg"><h3>Les trois bonus</h3><p><b>×2</b> · La première victoire du jour vaut double.</p><p><b>Le coffre</b> · Sa rareté monte quand tu gagnes.</p><p><b>Entre potes</b> · Chacun gagne plus, et une part va dans le Coffre du crew.</p><i class="pin"></i></div>
+<div class="tape" id="n20" style="left:1600px;top:138px;--r:-1.08deg">La boucle des expéditions</div>
+<svg class="boucle" viewBox="0 0 2400 1660" aria-hidden="true" id="boucle"></svg>
+<div class="cd c-loop" id="n21" style="left:1615px;top:410px;width:200px;height:120px;--r:0.8deg"><h3><em>1</em> Je joue</h3><p>avec mon perso</p><i class="pin"></i></div>
+<div class="cd c-loop" id="n22" style="left:1880px;top:200px;width:200px;height:120px;--r:-0.5deg"><h3><em>2</em> J'envoie</h3><p>un bateau volant vers un îlot</p><i class="pin"></i></div>
+<div class="cd c-loop" id="n23" style="left:2145px;top:410px;width:200px;height:120px;--r:1.2deg"><h3><em>3</em> Il revient</h3><p>1 h, 4 h ou une nuit</p><i class="pin"></i></div>
+<div class="cd c-loop" id="n24" style="left:1880px;top:620px;width:200px;height:120px;--r:-0.9deg"><h3><em>4</em> Le butin</h3><p>débloque plus</p><i class="pin"></i></div>
+<div class="cd c-note" id="n25" style="left:1880px;top:400px;width:200px;height:120px;--r:0.4deg"><h4>Depuis le Port des nuages</h4><p>avec Zéphyr</p><i class="pin"></i></div>
+<div class="cd c-note" id="n26" style="left:1600px;top:800px;width:360px;height:200px;--r:-0.3deg"><h4>Il ramène</h4><p>Des ressources rares, des pièces pour la Forge, des œufs pour le Nid, des graines pour la Serre, des plans de décors.</p><i class="pin"></i></div>
+<div class="cd c-note" id="n27" style="left:1990px;top:800px;width:360px;height:200px;--r:0.95deg"><h4>Plus loin, en crew</h4><p>Plus le Port est amélioré, plus les îlots sont loin et riches. Une fois par semaine, une grande expédition commune ; au bout, le boss du Colisée.</p><i class="pin"></i></div>
+<div class="tape" id="n28" style="left:1600px;top:1050px;--r:0.48deg">Passer de niveau : les quêtes du crew</div>
+<div class="cd " id="n29" style="left:1600px;top:1106px;width:360px;height:250px;--r:0.8deg"><h4>La base (validée)</h4><p>4 ou 5 objectifs par niveau, remplis par tout le crew. Liste remplie : le chef améliore le Hall, l'île grandit. On voit qui a aidé ; chacun reçoit un cadeau.</p><i class="pin"></i></div>
+<div class="cd " id="n30" style="left:1990px;top:1106px;width:360px;height:250px;--r:-0.5deg"><h4>Plutôt des quêtes</h4><p>« Un dragon blessé s'est posé sur la montagne : soignez-le aux Bains, ramenez-le au Nid. » Tirées au hasard dans une grande réserve.</p><i class="pin"></i></div>
+<div class="cd c-note" id="n31" style="left:1600px;top:1396px;width:750px;height:150px;--r:1.2deg"><h4>Idées pas tranchées</h4><p>Le Grand Chantier (un monument commun par niveau) · des objectifs qui s'adaptent à la taille du crew · un tableau au Hall avec ceux qui ont le plus aidé.</p><i class="pin"></i></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="s-tour" viewBox="0 0 100 100"><rect x="10" y="84" width="80" height="10" rx="3"/><rect x="34" y="34" width="32" height="52"/><path d="M30 36 50 6 70 36Z"/><rect x="20" y="58" width="60" height="28"/></symbol>
+  <symbol id="s-dome" viewBox="0 0 100 100"><rect x="6" y="84" width="88" height="10" rx="3"/><rect x="16" y="50" width="68" height="36"/><path d="M26 52a24 24 0 0 1 48 0Z"/><rect x="47" y="14" width="6" height="16"/></symbol>
+  <symbol id="s-arene" viewBox="0 0 100 100"><rect x="4" y="84" width="92" height="10" rx="3"/><path d="M8 86V52q42-20 84 0v34Z"/><path d="M22 86V62q28-10 56 0v24Z" opacity=".45"/><rect x="74" y="22" width="14" height="40"/><path d="M71 24 81 6 91 24Z"/></symbol>
+  <symbol id="s-temple" viewBox="0 0 100 100"><rect x="10" y="84" width="80" height="10" rx="3"/><path d="M14 44 50 18 86 44Z"/><rect x="18" y="44" width="64" height="6"/><rect x="22" y="52" width="8" height="32"/><rect x="38" y="52" width="8" height="32"/><rect x="54" y="52" width="8" height="32"/><rect x="70" y="52" width="8" height="32"/></symbol>
+  <symbol id="s-phare" viewBox="0 0 100 100"><rect x="16" y="84" width="68" height="10" rx="3"/><path d="M38 86 42 30H58L62 86Z"/><rect x="38" y="16" width="24" height="14"/><path d="M36 17 50 4 64 17Z"/><circle cx="50" cy="23" r="4" opacity=".4"/></symbol>
+  <symbol id="s-maison" viewBox="0 0 100 100"><rect x="8" y="84" width="84" height="10" rx="3"/><rect x="18" y="54" width="34" height="32"/><path d="M14 56 35 34 56 56Z"/><rect x="56" y="62" width="28" height="24"/><path d="M53 64 70 46 87 64Z"/></symbol>
+  <symbol id="s-vide" viewBox="0 0 100 100"><rect x="10" y="40" width="80" height="50" rx="8" fill="none" stroke-width="3" stroke-dasharray="7 6"/><path d="M50 52v26M37 65h26" stroke-width="5" fill="none" stroke-linecap="round"/></symbol>
+ </defs></svg>
+<svg class="fils" id="fils" viewBox="0 0 2400 1660" aria-hidden="true"></svg>
+</div></div></div>
+<nav class="bar" aria-label="Tableaux et zoom"><a class="liv" href="index.html">‹ Livre</a><a class="tab" href="tableau-1.html" aria-label="Tableau 1">1</a><a class="tab" href="tableau-2.html" aria-label="Tableau 2">2</a><a class="tab" href="tableau-3.html" aria-label="Tableau 3">3</a><a class="tab" href="tableau-4.html" aria-current=page aria-label="Tableau 4">4</a><button id="moins" aria-label="Dézoomer">−</button><button id="tout" aria-label="Tout voir">⤢</button><button id="plus" aria-label="Zoomer">+</button></nav>
+<script>
+{
+const FILS=[["n4", "n3", {"f": "l", "t": "r"}], ["n7", "n6", {"f": "l", "t": "r"}], ["n10", "n9", {"f": "l", "t": "r"}], ["n13", "n12", {"f": "l", "t": "r"}], ["n16", "n17", {"f": "b", "t": "t", "head": "none"}], ["n17", "n18", {"f": "b", "t": "t", "head": "none"}], ["n18", "n19", {"f": "b", "t": "t", "head": "none"}], ["n29", "n30", {"f": "r", "t": "l"}]];
+const WW=2400,WH=1660,NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const wall=$('wall'),vp=$('vp'),sz=$('sz');
+// --- les boucles, tracées au feutre cannelle
+{const b=$('boucle')||{};let g='<defs><marker id="mb" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#e0884a"/></marker></defs>';
+ ([{"cx": 1980, "cy": 470, "rx": 250, "ry": 220, "arcs": [[195, 245], [285, 335], [15, 58], [105, 160]], "w": 8}]).forEach(L=>{const {cx,cy,rx,ry,arcs,w}=L;arcs.forEach(([a,c])=>{let d='';for(let t=a;t<=c;t+=3){const r=t*Math.PI/180;d+=(d?'L':'M')+(cx+rx*Math.cos(r)).toFixed(1)+' '+(cy+ry*Math.sin(r)).toFixed(1);}
+  g+='<path d="'+d+'" fill="none" stroke="#e0884a" stroke-width="'+(w||9)+'" stroke-linecap="round" stroke-linejoin="round" opacity=".92" marker-end="url(#mb)"/>';});});
+ b.innerHTML=g;}
+// --- les ficelles rouges
+const box=el=>({x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight});
+const anc=(b,s)=>s==='t'?[b.x+b.w/2,b.y+2]:s==='b'?[b.x+b.w/2,b.y+b.h-4]:s==='l'?[b.x+4,b.y+b.h/2]:[b.x+b.w-4,b.y+b.h/2];
+const near=(a,b)=>{let best=null;for(const s of 'tblr')for(const u of 'tblr'){const p=anc(a,s),q=anc(b,u),d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(!best||d<best[0])best=[d,p,q];}return [best[1],best[2]];};
+const fils=()=>{const svg=$('fils');let g='<defs><marker id="mf" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#c23f55"/></marker><radialGradient id="pg" cx="35%" cy="30%"><stop offset="0" stop-color="#ff8fa0"/><stop offset=".55" stop-color="#c23f55"/><stop offset="1" stop-color="#7a1f30"/></radialGradient></defs>';
+ let pins='';
+ FILS.forEach(([a,b,o])=>{const A=$(a),B=$(b);if(!A||!B)return;const ba=box(A),bb=box(B);let p,q;
+  if(o.f&&o.t){p=anc(ba,o.f);q=anc(bb,o.t);}else{[p,q]=near(ba,bb);}
+  const d=Math.hypot(q[0]-p[0],q[1]-p[1]),sag=Math.min(70,d*.09),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2+sag;
+  const path='M'+p[0]+' '+p[1]+' Q'+mx+' '+my+' '+q[0]+' '+q[1];
+  g+='<path d="'+path+'" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="4" transform="translate(2 4)"/>';
+  g+='<path d="'+path+'" fill="none" stroke="#c23f55" stroke-width="3"'+(o.head==='none'?'':' marker-end="url(#mf)"')+'/>';
+  pins+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="url(#pg)"/>'+(o.head==='none'?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="7" fill="url(#pg)"/>':'');});
+ svg.innerHTML=g+pins;};
+fils();
+// --- zoom et déplacement
+let z=1;const fit=()=>Math.min(vp.clientWidth/WW,vp.clientHeight/WH);
+const setZ=(nz,cxp,cyp)=>{nz=Math.max(fit(),Math.min(1.6,nz));const r=vp.getBoundingClientRect();cxp=cxp??r.width/2;cyp=cyp??r.height/2;
+ const wx=(vp.scrollLeft+cxp)/z,wy=(vp.scrollTop+cyp)/z;z=nz;wall.style.transform='scale('+z+')';sz.style.width=WW*z+'px';sz.style.height=WH*z+'px';
+ vp.scrollLeft=wx*z-cxp;vp.scrollTop=wy*z-cyp;};
+$('plus').addEventListener('click',()=>setZ(z*1.35));$('moins').addEventListener('click',()=>setZ(z/1.35));$('tout').addEventListener('click',()=>setZ(fit()));
+document.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')setZ(z*1.35);if(e.key==='-')setZ(z/1.35);});
+vp.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();const r=vp.getBoundingClientRect();setZ(z*(e.deltaY<0?1.12:1/1.12),e.clientX-r.left,e.clientY-r.top);}},{passive:false});
+let pz=null;
+vp.addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches,r=vp.getBoundingClientRect();pz={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),z,cx:(a.clientX+b.clientX)/2-r.left,cy:(a.clientY+b.clientY)/2-r.top};}},{passive:true});
+vp.addEventListener('touchmove',e=>{if(pz&&e.touches.length===2){e.preventDefault();const[a,b]=e.touches;setZ(pz.z*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pz.d,pz.cx,pz.cy);}},{passive:false});
+vp.addEventListener('touchend',()=>{pz=null;});
+let dbl=0;vp.addEventListener('click',e=>{const t=Date.now();if(t-dbl<320){const r=vp.getBoundingClientRect();setZ(z<.7?1:fit(),e.clientX-r.left,e.clientY-r.top);}dbl=t;});
+if(location.hash==='#export'){document.body.classList.add('export');z=1;wall.style.transform='scale(1)';sz.style.width=WW+'px';sz.style.height=WH+'px';}
+else{const portrait=vp.clientHeight>vp.clientWidth;setZ(portrait?Math.min(1,vp.clientHeight/WH):fit());vp.scrollLeft=0;vp.scrollTop=0;addEventListener('resize',()=>setZ(Math.max(z,fit())));}
+}
+</script>
+</body>
+</html>

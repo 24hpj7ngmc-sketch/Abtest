@@ -7752,7 +7752,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=139;
+const NUMERO_ATELIER=140;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -22971,6 +22971,19 @@ rang.id = 'aavancees';
 for (const a of L) rang.appendChild(carteAvancee(a));
 g.appendChild(rang);
 }
+// 3 bis. le Cahier de l'île (11/12) : le livre du game design (dessin/cahier/), ouvert dans la même fenêtre ; son bouton
+// « Retour à l'Atelier » ramène à cette page (?de=)
+sectionAcc(g, 'Cahier de l’île');
+const cah = cree('div', 'agroupe');
+const lc = ligneAcc({
+img: 'cahier/img/citadelle.png',
+titre: 'Cahier de l’île',
+sous: 'Le livre du game design',
+fn: () => (location.href = 'cahier/index.html?de=' + encodeURIComponent(PAGE))
+});
+lc.id = 'acahier';
+cah.appendChild(lc);
+g.appendChild(cah);
 // 4. Projets : les trois îles (chaque île est une page à part), puis ses projets (11-ranger.js), dans l'ordre rangé (« Organiser »,
 // 12-organiser.js), et « Nouveau projet »
 const orgP = ACC.org === 'projets';
