@@ -14,7 +14,20 @@ const RN = (window.__rn = {
   sun: new THREE.Vector3(-0.5, 0.6, -0.4).normalize(), // vers le soleil (ou la lune)
   ech: 1, // la scène dessinée à cette part de la taille de l'écran
   // les réglages communs à tous les téléphones (pas de réglage « Qualité » dans cette mise à jour)
-  q: { omb: 2048, ombR: 90, occ: 10, occR: 1.6, occK: 1.5, halo: [0.55, 0.7, 0.92], contraste: 1.08, bords: 0.28 }
+  q: {
+    omb: 2048,
+    ombR: 90,
+    occ: 10,
+    occR: 1.6,
+    occK: 1.5,
+    halo: [0.55, 0.7, 0.92],
+    contraste: 1.08,
+    bords: 0.28,
+    ray: 20,
+    rayD: 110,
+    rayK: 0.55,
+    rayH: 70
+  }
 });
 const rnHex = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
 // ---- la table des ambiances, une ligne par ciel (el : la hauteur du soleil en radians ; les couleurs en rouge, vert, bleu de 0 à 1)
@@ -132,7 +145,8 @@ function rnBascule(k) {
 const RN_BOUTONS = [
   ['omb', 'Ombres'],
   ['occ', 'Occlusion (creux sombres)'],
-  ['halo', 'Halos']
+  ['halo', 'Halos'],
+  ['ray', 'Rayons du soleil']
 ];
 // le nouveau rendu peut-il tourner ici ? Le vrai three.js r128 (WebGL 2), jamais le moteur d'aperçu des tests
 function rnPeut() {
@@ -233,8 +247,20 @@ void main(){ float d0 = texture2D(tDepth, vUv).x; if (d0 >= 0.99999) { gl_FragCo
   gl_FragColor = vec4(vec3(1.0 - clamp(occ / float(NB) * K, 0.0, 1.0) * fade), 1.0); }`;
 const RN_FLOU_F =
   'varying vec2 vUv; uniform sampler2D tA; uniform vec2 px; void main(){ float s = 0.0; for (int i = -2; i < 2; i++) for (int j = -2; j < 2; j++) s += texture2D(tA, vUv + (vec2(float(i), float(j)) + 0.5) * px).r; gl_FragColor = vec4(vec3(s / 16.0), 1.0); }';
+// les rayons du soleil (lumière volumétrique imitée) : pour chaque point de l'écran, on avance dans l'air jusqu'au décor ; à chaque pas, la carte d'ombres dit si le soleil arrive.
+// En demi-taille, un décalage au hasard par point (pas de bandes), puis flouté. Le contraste est poussé : des faisceaux entre les branches plutôt qu'un voile.
+const RN_RAY_F = `varying vec2 vUv; uniform sampler2D tDepth, tSh; uniform mat4 projInv, camW, shM; uniform vec3 camPos, sunDir; uniform float maxD, hF;
+float unp(vec4 v){ return dot(v, vec4(0.99609375 / 16777216.0, 0.99609375 / 65536.0, 0.99609375 / 256.0, 0.99609375)); }
+void main(){ float d = texture2D(tDepth, vUv).x; vec4 v = projInv * vec4(vUv * 2.0 - 1.0, min(d, 0.9999) * 2.0 - 1.0, 1.0); v /= v.w; vec3 wp = (camW * v).xyz; vec3 rd = wp - camPos; float dist = length(rd); rd /= dist; dist = min(dist, maxD);
+  float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); float acc = 0.0, tot = 0.0;
+  for (int i = 0; i < PAS; i++) { vec3 p = camPos + rd * dist * (float(i) + j) / float(PAS); vec4 sc = shM * vec4(p, 1.0); sc.xyz /= sc.w;
+    float lit = 1.0; if (sc.x > 0.0 && sc.x < 1.0 && sc.y > 0.0 && sc.y < 1.0 && sc.z < 1.0) lit = step(sc.z - 0.0025, unp(texture2D(tSh, sc.xy)));
+    float w = exp(-max(p.y, 0.0) / hF); acc += lit * w; tot += w; }
+  float c = max(dot(rd, sunDir), 0.0); float ph = 0.06 + 0.3 * pow(c, 2.0) + 2.2 * pow(c, 8.0);
+  float part = acc / max(tot, 0.0001);
+  gl_FragColor = vec4(vec3(part * part * (tot / float(PAS)) * dist / maxD * ph), 1.0); }`;
 // la composition : l'occlusion, puis la brume d'altitude (plus épaisse en bas, elle prend la couleur du soleil dans sa direction)
-const RN_COMP_F = `varying vec2 vUv; uniform sampler2D tC, tDepth, tA; uniform mat4 projInv, camW; uniform vec3 camPos, sunDir, fogCol, fogSun; uniform float fogD, fogH, kA;
+const RN_COMP_F = `varying vec2 vUv; uniform sampler2D tC, tDepth, tA; uniform mat4 projInv, camW; uniform vec3 camPos, sunDir, fogCol, fogSun; uniform float fogD, fogH, kA, rayK; uniform sampler2D tR;
 void main(){ vec3 col = texture2D(tC, vUv).rgb; float d = texture2D(tDepth, vUv).x;
   if (d < 0.99999) { float ao = mix(1.0, texture2D(tA, vUv).r, kA); col *= mix(vec3(0.42, 0.45, 0.6), vec3(1.0), ao);
     vec4 v = projInv * vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); v /= v.w; vec3 wp = (camW * v).xyz; vec3 rd = wp - camPos; float dist = length(rd); rd /= dist;
@@ -242,6 +268,7 @@ void main(){ vec3 col = texture2D(tC, vUv).rgb; float d = texture2D(tDepth, vUv)
     float f = 1.0 - exp(-dist * fogD * exp(-hm / fogH) * 1.6);
     float sa = pow(max(dot(rd, sunDir), 0.0), 6.0);
     col = mix(col, mix(fogCol, fogSun, sa * 0.75), clamp(f, 0.0, 0.94)); }
+  if (rayK > 0.0) col += fogSun * texture2D(tR, vUv).r * rayK;
   gl_FragColor = vec4(col, 1.0); }`;
 // les halos (comme UnrealBloomPass : ce qui dépasse le seuil, flouté sur 5 tailles, puis ajouté) ; le premier flou est déjà en demi-taille
 const RN_SEUIL_F = `varying vec2 vUv; uniform sampler2D tC; uniform float seuil;
@@ -316,8 +343,26 @@ function rnFaire() {
     fogSun: v3(),
     fogD: { value: 0.001 },
     fogH: { value: 90 },
-    kA: { value: 1 }
+    kA: { value: 1 },
+    rayK: { value: 0 },
+    tR: T()
   });
+  RN.mRay = M(
+    RN_RAY_F,
+    {
+      tDepth: T(),
+      tSh: T(),
+      projInv: m4(),
+      camW: m4(),
+      shM: m4(),
+      camPos: v3(),
+      sunDir: { value: RN.sun },
+      maxD: { value: 110 },
+      hF: { value: 70 }
+    },
+    { defines: { PAS: RN.q.ray } }
+  );
+  RN.mFlouR = M(RN_FLOU_F, { tA: T(), px: v2() });
   RN.mSeuil = M(RN_SEUIL_F, { tC: T(), seuil: { value: 0.92 } });
   RN.mGauss = [3, 5, 8, 13, 21].map(r => M(RN_GAUSS_F, { tC: T(), dir: v2() }, { defines: { RAYON: r } }));
   RN.mFin = M(RN_FIN_F, {
@@ -365,6 +410,7 @@ function rnFaire() {
     depthTest: false
   });
   RN.DM = new Map(); // les matières de profondeur des feuillages découpés (une pour les objets simples, une pour les lots)
+  RN.feuilles = new Map(); // les matières de feuillage retouchées (et leur onBeforeCompile d'avant)
   RN.vus = new WeakMap(); // ce que chaque objet faisait avant (ombre portée, ombre reçue, matière de profondeur)
   RN.demi = renderer.extensions.get('EXT_color_buffer_float') || renderer.extensions.get('EXT_color_buffer_half_float');
 }
@@ -405,6 +451,8 @@ function rnCibles(W, H) {
   RN.rtLDR = rt(W, H, oct);
   RN.rtA = rt(w2, h2, oct);
   RN.rtA2 = rt(w2, h2, oct);
+  RN.rtR = rt(w2, h2);
+  RN.rtR2 = rt(w2, h2);
   RN.rtB = rt(w2, h2);
   RN.rtH = [];
   RN.rtV = [];
@@ -435,6 +483,23 @@ function rnProfondeur(m, lot) {
     );
   return d;
 }
+// les feuillages découpés (une texture, des deux côtés) laissent passer la lumière à contre-jour : la face à l'ombre reçoit une part du soleil qui tape de l'autre côté
+function rnFeuilleShader(sh) {
+  sh.fragmentShader = sh.fragmentShader.replace(
+    '#include <lightmap_fragment>',
+    '#ifdef DOUBLE_SIDED\n  reflectedLight.directDiffuse += ( gl_FrontFacing ? vLightBack : vLightFront ) * vec3( 0.62, 0.7, 0.3 );\n#endif\n#include <lightmap_fragment>'
+  );
+}
+function rnFeuille(m) {
+  if (RN.feuilles.has(m) || !m.isMeshLambertMaterial || m.side !== THREE.DoubleSide) return;
+  RN.feuilles.set(m, m.onBeforeCompile);
+  const avant = m.onBeforeCompile;
+  m.onBeforeCompile = sh => {
+    avant.call(m, sh);
+    rnFeuilleShader(sh);
+  };
+  m.needsUpdate = true;
+}
 function rnMarquer() {
   const V = RN.vus;
   lob.traverse(o => {
@@ -452,7 +517,10 @@ function rnMarquer() {
     const solide = !m.transparent || m.opacity > 0.95;
     o.receiveShadow = !m.isMeshBasicMaterial;
     o.castShadow = solide && !m.isMeshBasicMaterial;
-    if (o.castShadow && m.map && m.alphaTest > 0) o.customDepthMaterial = rnProfondeur(m, !!o.isInstancedMesh);
+    if (o.castShadow && m.map && m.alphaTest > 0) {
+      o.customDepthMaterial = rnProfondeur(m, !!o.isInstancedMesh);
+      rnFeuille(m);
+    }
   });
 }
 function rnDemarquer() {
@@ -466,6 +534,11 @@ function rnDemarquer() {
     else delete o.customDepthMaterial;
   });
   RN.vus = new WeakMap();
+  for (const [m, f] of RN.feuilles) {
+    m.onBeforeCompile = f;
+    m.needsUpdate = true;
+  }
+  RN.feuilles.clear();
 }
 // la zone d'ombres : un carré qui suit le regard, plus large quand on prend de la hauteur ; il avance par pas d'un point de la carte (les ombres ne tremblent pas en marchant)
 const RN_OMB_PAS = [1, 1.45, 2, 2.9];
@@ -627,7 +700,27 @@ function rnChaine(cam, dt) {
     u.px.value.set(1 / RN.rtA.width, 1 / RN.rtA.height);
     rnPasse(RN.mFlou, RN.rtA2);
   }
+  // les rayons : seulement si la carte d'ombres existe (les ombres allumées)
+  const ray = rnOpt('ray') && lSunL.castShadow && lSunL.shadow.map;
+  if (ray) {
+    u = RN.mRay.uniforms;
+    u.tDepth.value = RN.rtScene.depthTexture;
+    u.tSh.value = lSunL.shadow.map.texture;
+    u.projInv.value.copy(pi);
+    u.camW.value.copy(cam.matrixWorld);
+    u.camPos.value.setFromMatrixPosition(cam.matrixWorld);
+    u.shM.value.copy(lSunL.shadow.matrix);
+    u.maxD.value = A.rayD || RN.q.rayD;
+    u.hF.value = RN.q.rayH;
+    rnPasse(RN.mRay, RN.rtR);
+    u = RN.mFlouR.uniforms;
+    u.tA.value = RN.rtR.texture;
+    u.px.value.set(1 / RN.rtR.width, 1 / RN.rtR.height);
+    rnPasse(RN.mFlouR, RN.rtR2);
+  }
   u = RN.mComp.uniforms;
+  u.tR.value = RN.rtR2.texture;
+  u.rayK.value = ray ? (A.rayK === undefined ? RN.q.rayK : A.rayK) : 0;
   u.tC.value = RN.rtScene.texture;
   u.tDepth.value = RN.rtScene.depthTexture;
   u.tA.value = RN.rtA2.texture;
