@@ -305,6 +305,7 @@ function terrDraw() {
   }
   for (const n of ['position', 'normal', 'color', 'pkw'])
     if (terrM.geometry.getAttribute(n)) terrM.geometry.getAttribute(n).needsUpdate = true;
+  if (window.__rn) window.__rn.sol = (window.__rn.sol || 0) + 1; // (nouveau rendu) le sol a changé : l'herbe haute se repose (lobby/rendu-herbe.js)
   payMark();
   if (EAU && EAU.W) EAU.dort = false; // (V21.2) le sol a changé : l'eau se remet à couler (lobby/eau.js)
 }

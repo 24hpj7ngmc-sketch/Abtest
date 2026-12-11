@@ -12,6 +12,7 @@ const RN = (window.__rn = {
   photo: null, // (tests/rendushot.js) un moment et des réglages imposés, pour refaire une vue
   A: null, // l'ambiance du moment (rnAmbiance)
   sun: new THREE.Vector3(-0.5, 0.6, -0.4).normalize(), // vers le soleil (ou la lune)
+  uT: { value: 0 }, // l'heure du vent
   ech: 1, // la scène dessinée à cette part de la taille de l'écran
   // les réglages communs à tous les téléphones (pas de réglage « Qualité » dans cette mise à jour)
   q: {
@@ -146,7 +147,8 @@ const RN_BOUTONS = [
   ['omb', 'Ombres'],
   ['occ', 'Occlusion (creux sombres)'],
   ['halo', 'Halos'],
-  ['ray', 'Rayons du soleil']
+  ['ray', 'Rayons du soleil'],
+  ['herbe', 'Herbe haute']
 ];
 // le nouveau rendu peut-il tourner ici ? Le vrai three.js r128 (WebGL 2), jamais le moteur d'aperçu des tests
 function rnPeut() {
@@ -485,6 +487,20 @@ function rnProfondeur(m, lot) {
 }
 // les feuillages découpés (une texture, des deux côtés) laissent passer la lumière à contre-jour : la face à l'ombre reçoit une part du soleil qui tape de l'autre côté
 function rnFeuilleShader(sh) {
+  // et le vent dans les arbres en lot (les cimes se balancent, les feuilles frémissent)
+  sh.uniforms.rnT = RN.uT;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float rnT;').replace(
+    '#include <begin_vertex>',
+    `#include <begin_vertex>
+#ifdef USE_INSTANCING
+{
+  vec3 rnO = instanceMatrix[3].xyz;
+  float rnS = dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz);
+  float rnV = sin(rnT * 1.3 + rnO.x * 0.11 + rnO.z * 0.13) + sin(rnT * 2.9 + transformed.x * 1.7 + transformed.z * 1.3 + rnO.x) * 0.35;
+  transformed += (vec3(0.07, 0.0, 0.045) * rnV) * mat3(instanceMatrix) / rnS * smoothstep(0.5, 7.0, max(transformed.y, 0.0) * sqrt(rnS));
+}
+#endif`
+  );
   sh.fragmentShader = sh.fragmentShader.replace(
     '#include <lightmap_fragment>',
     '#ifdef DOUBLE_SIDED\n  reflectedLight.directDiffuse += ( gl_FrontFacing ? vLightBack : vLightFront ) * vec3( 0.62, 0.7, 0.3 );\n#endif\n#include <lightmap_fragment>'
@@ -610,6 +626,8 @@ function rnEteindre() {
   lob.remove(lSunL.target);
   lSunL.target.position.set(0, 0, 0);
   rnDemarquer();
+  rnHerbeOter();
+  rnSolMettre(false);
   renderer.setRenderTarget(null);
   renderer.info.autoReset = true;
   // le ciel, la lumière et la brume d'avant (lobby/taverne.js), l'astre d'avant (lobby/paysage-chemins.js)
@@ -662,6 +680,9 @@ function rnRegler(cam, dt) {
   lSunL.color.setRGB(A.sunCol[0], A.sunCol[1], A.sunCol[2]);
   lSunL.intensity = A.sunI;
   lRimL.intensity = 0;
+  RN.uT.value = (RN.uT.value + dt) % 3600;
+  rnSolMettre(true);
+  rnHerbeTick(cam, dt);
   rnOmbres(cam);
   if ((RN.mt -= dt) <= 0) {
     RN.mt = 0.4;

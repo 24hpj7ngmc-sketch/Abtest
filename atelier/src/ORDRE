@@ -108,6 +108,7 @@ lobby/paroles.js
 lobby/paysage-vie.js
 lobby/packs.js
 lobby/rendu.js
+lobby/rendu-herbe.js
 interface/guide.js
 interface/boucle.js
 @ferme
