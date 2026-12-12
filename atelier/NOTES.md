@@ -4,13 +4,15 @@ Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans 
 
 ## État d'aujourd'hui
 
-- **Versions** : île V22.6 (fichier `VERSION`), L'Île des Cinq V3.26, Dernier Toit V8.4. Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
+- **Versions** : île V22.7 (fichier `VERSION`), L'Île des Cinq V3.26, Dernier Toit V8.4. Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
 - **Deux sortes d'îles, deux codes qui vivent ensemble** : l'île d'essai de Grand Dieu tout-puissant (`ESSAI`, `PKS.on` au maximum) a les nouveautés (paliers 1 à 6 `lobby/paliers.js`, plan G `lobby/planG*.js` et ses coins à découvrir, la roue `commun/roue.js`, la charte du pivert `commun/charte.js`, Marteau et Pelle libres). Les vraies îles (les siennes et celles de ses potes) gardent l'ancien : barre en haut à droite, sélecteur d'armes, menus bleu nuit, plan `PLAN`/`planPlace`, chemins `roadPlan`. **Ce n'est pas du code mort.**
 - **Les géants** : les bâtiments montent jusqu'à 83 m (Hall des héros au niveau 6) ; le dragon (`lobby/dragon.js`) passe au-dessus de chaque toit (`drgToits`, `drgBas`).
 - **Multi** : potes sur des versions différentes : ne jamais changer les champs réseau (crew, salon), la sauvegarde ni les messages île ↔ jeux.
 - **Avant de pousser** : `python3 qualite/garde-fou.py` → « garde-fou : OK » ; séries : `python3 qualite/tests.py rapide|complete` (§ 4). L'environnement doit avoir `esbuild` dans `/opt/npm-tools` (sinon Dernier Toit sort non minifié et le garde-fou rate « collé dans le lobby »).
 
 ## Les dernières versions (les plus anciennes : `docs/HISTORIQUE.md`)
+
+V22.7 (12/12) : le reflet du décor dans l'eau ne se calcule plus que devant une vraie étendue d'eau plate (30 sommets, ≈ 500 m², à moins de 160 m) : en forêt il redessinait toute la scène pour un bout de ruisseau (1,88 M → 1,41 M de triangles). Fiche de la commande : `claude/maj-ile-graphismes.md` (captures côte à côte dans `claude/ile-graphismes/`).
 
 V22.6 (12/12, suite du nouveau rendu de l'île d'essai, toujours derrière les boutons DEV) : **la vie et les sons** (`lobby/rendu-vie.js`, bouton DEV « Vie et sons ») : trois troupeaux de moutons dans les prés (cherchés sur le terrain, là où l'herbe pousse ; ils broutent, marchent, dorment la nuit), deux vols d'oiseaux le jour, 40 papillons près de soi, 9 carpes dans le lac (`rnLac`) ; l'ambiance du lieu (`SND.lieu` : eau, feuilles, vent des hauteurs et du bord, grillons la nuit ; oiseaux le jour, chouette la nuit) ; la musique de nuit (`ilenuit` dans `sons/musique.js`, le fondu est celui de `MUSIQUE`). **Les noms des lieux** sur la grande carte (`rnLieux`, dessinés par `lobMini`) et le petit soleil / la petite lune près de la mini-carte (`rnMomentTick`). Féerie reprise sur les images : les grappes de cristaux n'étaient posées que d'un côté de l'île (un plafond coupait le parcours) → toutes prévues (`RNF.plan`), les 110 plus proches du joueur posées, à la taille de la recette ; lueurs × 2,5 ; 16 îlots au lieu de 8 ; la brume s'allège vue de haut ; brume au pied des cascades ; le reflet de l'eau seulement à moins de 160 m. Tests : `tests/runrendu.js`.
 

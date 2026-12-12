@@ -1,6 +1,6 @@
 # Fiche : le nouveau rendu de l'île (commande du 11/12 de Grand Dieu tout-puissant)
 
-Fabriqué et publié sur `main` par le même Claude (demandé dans la commande). Versions : **V22.5** (11/12, première partie) puis **V22.6** (12/12).
+Fabriqué et publié sur `main` par le même Claude (demandé dans la commande). Versions : **V22.5** (11/12, première partie), **V22.6** puis **V22.7** (12/12).
 Tout est **sur l'île d'essai seulement**, derrière le bouton DEV « Nouveau rendu » et ses sous-boutons ; rien dans la sauvegarde ni sur le réseau
 (les réglages sont dans `localStorage['ile5-rendu']`).
 
@@ -37,7 +37,7 @@ Les triangles et les appels de dessin comptent **toutes les passes** d'une image
 | Vue | Jeu d'avant | Nouveau rendu, tout allumé |
 |---|---|---|
 | Place | 0,67 M de triangles · 389 appels | 1,39 M · 588 |
-| Forêt | 0,53 M · 196 | 1,88 M · 631 (2,05 M au crépuscule) |
+| Forêt | 0,53 M · 196 | 1,41 M · 436 (1,88 M · 631 avant la correction du reflet, V22.7) |
 | Île vue du ciel | 0,72 M · 489 | 1,67 M · 844 |
 | Lac | 0,28 M · 263 | 0,88 M · 663 |
 | Nuit (place) | | 1,37 M · 597 |
@@ -53,9 +53,9 @@ Ce que coûte chaque effet (en l'éteignant, vue de la forêt ; le reflet : vue 
 | Reflet du décor dans l'eau | 0,32 M | 260 |
 | Occlusion, halos, rayons, anticrénelage | 0 (ce sont des passes plein écran) | une dizaine en tout |
 
-**À savoir, franchement** : même ombres éteintes, la forêt dessine 1,31 M de triangles contre 0,53 M avant. L'herbe et la féerie n'expliquent que 0,30 M ;
-le reste vient de ce que le nouveau rendu voit plus loin (brume d'altitude au lieu du brouillard proche, vue portée de 1 100 à 1 800 m) : les forêts
-lointaines sont dessinées. C'est le premier levier si l'iPhone peine, et je ne l'ai pas encore réglé.
+**À savoir** : le reflet se calculait même en forêt, pour un bout de ruisseau à peine visible (0,47 M de triangles et 195 appels pour rien).
+Corrigé en V22.7 : il ne se déclenche que devant une vraie étendue d'eau plate (≈ 500 m² à moins de 160 m). Tout éteint sauf la chaîne de rendu,
+la forêt coûte exactement comme avant (0,53 M).
 
 ## Les 8 vues, image de la commande contre capture du jeu
 

@@ -101,7 +101,7 @@ function rnEauNiveau(cam) {
     }
   let m = null;
   for (const o of H.values()) if (!m || o[0] > m[0]) m = o;
-  RNE.plat = !!m && m[0] >= 5;
+  RNE.plat = !!m && m[0] >= 30; // une vraie étendue (≈ 500 m²) : un bout de ruisseau ne vaut pas de redessiner toute la scène
   if (RNE.plat) RNE.niv = m[1] / m[0];
 }
 // à chaque image (rnRegler) : la matière de l'eau, ses réglages, la profondeur de l'eau par sommet (l'écume)
