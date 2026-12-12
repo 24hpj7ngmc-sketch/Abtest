@@ -81,6 +81,7 @@ lobby/carte.js
 lobby/fiches.js
 lobby/batiments.js
 lobby/batpanneau.js
+lobby/vie-village.js
 lobby/metiers.js
 lobby/pastilles.js
 lobby/chantiers.js
@@ -105,6 +106,10 @@ lobby/paysage.js
 lobby/paysage-chemins.js
 lobby/habitants.js
 lobby/paroles.js
+lobby/vie-pnj.js
+lobby/vie-fiche.js
+lobby/vie-coups.js
+lobby/vie-fete.js
 lobby/paysage-vie.js
 lobby/packs.js
 lobby/rendu.js

@@ -51,9 +51,10 @@ const campTroupes = l => (l ? 2 + Math.max(1, Math.min(5, l)) : 0),
   };
 // les habitants de l'île où l'on est
 function metHab(vil, evo) {
+  const ici = !vil; // (le livre, lot 1) sur l'île où l'on est : l'humeur du village amène ou fait partir des habitants (lobby/vie-village.js)
   vil = vil || save.vil;
   evo = Math.max(1, Math.min(6, evo || save.evo || 1));
-  return Math.min(METHAB, 4 + evo + vil.filter(B => B.t === 'maison').length);
+  return Math.max(1, Math.min(METHAB, 4 + evo + vil.filter(B => B.t === 'maison').length + (ici ? vieHabPlus() : 0)));
 }
 // les postes d'un métier sur une île (vil : ses bâtiments)
 function metPostes(k, vil) {
@@ -110,9 +111,10 @@ function metN(k) {
   return Math.max(0, Math.min(r[k] || 0, metPostes(k, vil)));
 }
 // les effets, lus par les règles des bâtiments (lobby/recoltes.js, lobby/evolution.js)
-const metMine = () => 1 + 0.2 * metN('mineur') + 0.1 * metN('porteur'),
-  metForge = () => 1 + 0.25 * metN('forgeron'),
-  metPrix = () => Math.max(0.5, 1 - 0.05 * metN('marchande'));
+// (le livre, lot 1) l'humeur du village fait produire plus ou moins vite (vieProd : 1 hors de l'île d'essai) ; une marchande qui boude vend plus cher (viePrixK)
+const metMine = () => (1 + 0.2 * metN('mineur') + 0.1 * metN('porteur')) * vieProd(),
+  metForge = () => (1 + 0.25 * metN('forgeron')) * vieProd(),
+  metPrix = () => Math.max(0.5, 1 - 0.05 * metN('marchande')) * viePrixK();
 // ---- changer : + ou − sur un métier (la Mairie)
 function metPeut() {
   return !VISIT.on || crewIci(); // (crew céleste) pas un invité

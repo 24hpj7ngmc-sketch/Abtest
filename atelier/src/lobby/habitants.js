@@ -190,7 +190,8 @@ function pnjMake() {
     ma = 'pnj.animal';
   if (!payHas(mv)) return;
   P.pnjSig = pnjSigne();
-  const mk = (v, o) => mdlOf(mv, { th, v, o }, 't' + th + 'v' + v + (o ? 'o' + o : ''), { cast: false }),
+  let vvD = 0; // (le livre) la tenue du dernier modèle fabriqué : gardée sur le villageois (N.vv)
+  const mk = (v, o) => ((vvD = v), mdlOf(mv, { th, v, o }, 't' + th + 'v' + v + (o ? 'o' + o : ''), { cast: false })),
     base = (i, g, x, z, o) =>
       Object.assign(
         {
@@ -213,6 +214,7 @@ function pnjMake() {
         o
       ),
     pose = N => {
+      if (!N.an) N.vv = vvD;
       N.y = hAt(N.x, N.z);
       P.root.add(N.g);
       P.pnj.push(N);
@@ -318,6 +320,7 @@ function pnjMake() {
         base(i, mdlOf(ma, { th }, 't' + th, { cast: false }), p[0], p[1], { an: true, sp: 2.1, home: B ? B.id : -1 })
       );
     }
+  vieApresMake(); // (le livre, lot 1) chaque villageois reçoit sa personne : son nom, sa tenue, sa mémoire (lobby/vie-village.js)
 }
 // arrivé au bout du trajet : on attend, ou on travaille (au poste)
 function pnjArrive(N) {

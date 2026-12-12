@@ -1,0 +1,25 @@
+# (le livre, lot 1) la vie du village : lobby/vie-*.js
+VIE_T
+VV
+vieOn
+vieIci
+vieS
+vieGens
+vieN
+vieMem
+vieAmitie
+vieHumeur
+vieHumeurCalc
+vieEv
+vieProd
+vieHabPlus
+vieHabitants
+viePrixK
+vieBrute
+vieBrutalite
+vieDev
+vieApresMake
+vieChez
+vieDecorPres
+vieBoude
+vieMetier

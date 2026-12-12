@@ -294,7 +294,9 @@ try {
       atel: r.atel ? 1 : undefined,
       chf: Array.isArray(r.chf) ? r.chf : undefined,
       carr: r.carr && typeof r.carr === 'object' && !Array.isArray(r.carr) ? r.carr : undefined,
-      beb: r.beb && typeof r.beb === 'object' && !Array.isArray(r.beb) ? r.beb : undefined
+      beb: r.beb && typeof r.beb === 'object' && !Array.isArray(r.beb) ? r.beb : undefined,
+      // (le livre, lot 1) vie : la vie du village de l'île d'essai (les villageois, leur mémoire, l'humeur, la fête), relue prudemment par lobby/vie-village.js (vieS)
+      vie: r.vie && typeof r.vie === 'object' && !Array.isArray(r.vie) ? r.vie : undefined
     };
 } catch (_) {}
 // chaque héros a sa propre progression ; une ancienne sauvegarde commune est recopiée sur les cinq pour les cases Tir et Corps

@@ -77,7 +77,7 @@ function carrAffectes() {
 }
 const carrNb = B => carrAffectes().get(B) || 0,
   carrPostes = B => Math.ceil(carrNiv(B) / 2) + (carrBats()[0] === B ? Math.max(0, metNiv(save.vil, 'mairie') - 1) : 0),
-  carrRate = B => Math.round(BAR.carr[carrNiv(B)] * (1 + BAR.carrier * carrNb(B))),
+  carrRate = B => Math.round(BAR.carr[carrNiv(B)] * (1 + BAR.carrier * carrNb(B)) * vieProd()), // (le livre, lot 1) × l'humeur du village
   carrCap = B => carrRate(B) * BAR.carrCap;
 // ce qui attend dans la Carrière (entier)
 function carrStock(B) {
