@@ -48,6 +48,8 @@ function l4Cadre(d, sansTitre) {
     L4P.plan = false;
     const k = L4P.cadre;
     if (!k || !k.isConnected || !L4P.q || typeof VITRINE !== 'object') return;
+    const mom = $('rnMom'); // l'île se fige sous une vitrine : le petit soleil de la mini-carte n'aurait pas le temps de s'effacer (lobby/rendu-fee.js le remet après)
+    if (mom) mom.hidden = true;
     if (VITRINE.ouverte && k.querySelector('canvas')) VITRINE.changer(L4P.q);
     else VITRINE.ouvrir(k, L4P.q);
   });
@@ -463,7 +465,7 @@ function l4CorpsArbre(d) {
     });
   h +=
     '</div>' +
-    `<p class="pm-info">${L4_T.arbre.duo} points dans deux spécialités qui vont bien ensemble ouvrent un talent caché : ${duos.filter(D => D.ouvert).length} trouvés sur ${duos.length}. Ton arbre servira dans les parties quand ton perso y entrera.</p>`;
+    `<p class="pm-info">${L4_T.arbre.duo} points dans deux spécialités qui vont bien ensemble ouvrent un talent caché : ${duos.filter(D => D.ouvert).length} sur ${duos.length} déjà trouvé${duos.filter(D => D.ouvert).length > 1 ? 's' : ''}. Ton arbre servira dans les parties quand ton perso y entrera.</p>`;
   d.innerHTML = h;
   d.querySelectorAll('button[data-pre]').forEach(
     b =>
@@ -622,7 +624,14 @@ const l4PageElem = achat => ({
               nom: 'Mon perso',
               image: l4MiniMoi(),
               titre: l4Nom() + ' · niveau ' + N.niv + (ti ? ' · « ' + ti.n + ' »' : ''),
-              sous: l4TenueD(l4Look().tenue).n + ' · ' + l4Tenues().length + ' tenues sur ' + L4_LOOK.tenues.length
+              sous:
+                l4TenueD(l4Look().tenue).n +
+                ' · ' +
+                EL[l4El()].n +
+                ' · ' +
+                l4Tenues().length +
+                ' tenues sur ' +
+                L4_LOOK.tenues.length
             }
           : {
               id: 'creer',
@@ -654,17 +663,6 @@ const l4PageElem = achat => ({
           pastille: neuf ? 'new' : ''
         },
         {
-          id: 'elmoi',
-          nom: 'Élément',
-          titre: EL[l4El()].n,
-          sous:
-            (l4S().els.length
-              ? l4S()
-                  .els.map(e => EL[e].n)
-                  .join(', ')
-              : 'aucun pour l’instant') + ' · ils s’achètent au Hall des éléments'
-        },
-        {
           id: 'heros',
           nom: 'Héros',
           image: D.lignes[0].image,
@@ -693,7 +691,6 @@ const l4PageElem = achat => ({
           })
         },
         comps: { titre: 'Mes compagnons', largeur: 720, corps: l4CorpsComps },
-        elmoi: l4PageElem(false),
         heros: D.pages.heros,
         elem: D.pages.elem
       }

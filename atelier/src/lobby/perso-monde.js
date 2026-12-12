@@ -39,12 +39,14 @@ function l4Eteindre() {
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // LES COMPAGNONS
 // ---------------------------------------------------------------------------------------------------------------------------------------------
-function pmActeur(e, x, z) {
+// où l'on pose les pieds : le sol, ou le perron et les marches d'un bâtiment (walkAt) ; sans hauteur de départ : la plus haute marche
+const pmSol = (x, z, y) => walkAt(x, z, y === undefined ? hAt(x, z) + 60 : y);
+function pmActeur(e, x, z, y0) {
   let A = PM.act[e];
   if (A) return A;
   const g = mdlOf('hero.avatar', avCtx(e, e), avKey(e, e), { cast: false });
   g.rotation.order = 'YXZ';
-  A = PM.act[e] = { e, g, x, z, y: hAt(x, z), ry: 0, w: 0, ph: (x + z) % 6, nom: l4CompNom(e), suit: false };
+  A = PM.act[e] = { e, g, x, z, y: pmSol(x, z, y0), ry: 0, w: 0, ph: (x + z) % 6, nom: l4CompNom(e), suit: false };
   g.position.set(x, A.y, z);
   pmRoot().add(g);
   return A;
@@ -94,12 +96,12 @@ function pmCompagnons(dt, t, now) {
         tx = LB.x + fx * T.suit.av - fz * cote * T.suit.cote,
         tz = LB.z + fz * T.suit.av + fx * cote * T.suit.cote;
       let A = PM.act[e];
-      if (!A) A = pmActeur(e, LB.x - fx * 3 - fz * cote * 2, LB.z - fz * 3 + fx * cote * 2);
+      if (!A) A = pmActeur(e, LB.x - fx * 3 - fz * cote * 2, LB.z - fz * 3 + fx * cote * 2, LB.y + 1.5);
       const d = Math.hypot(tx - A.x, tz - A.z);
       if (d > T.suit.bond) {
         A.x = LB.x - fx * 2.5 - fz * cote * 2;
         A.z = LB.z - fz * 2.5 + fx * cote * 2;
-        A.y = hAt(A.x, A.z);
+        A.y = pmSol(A.x, A.z, LB.y + 1.5);
       } else if (d > (A.bouge ? 0.25 : T.suit.jeu)) {
         A.bouge = !qmVa(
           A,
@@ -309,12 +311,22 @@ function pmStatueLieu() {
     ux = p[0] - B.x,
     uz = p[1] - B.z,
     n = Math.hypot(ux, uz) || 1,
-    T = L4_T.statue;
-  return {
-    x: p[0] + (ux / n) * T.d - (uz / n) * T.cote,
-    z: p[1] + (uz / n) * T.d + (ux / n) * T.cote,
-    ry: Math.atan2(ux, uz)
-  };
+    T = L4_T.statue,
+    lieu = d => [p[0] + (ux / n) * d - (uz / n) * T.cote, p[1] + (uz / n) * d + (ux / n) * T.cote],
+    // sur une marche ou le perron ? (le socle fait 1,35 m de rayon)
+    marche = q =>
+      [
+        [0, 0],
+        [1.5, 0],
+        [-1.5, 0],
+        [0, 1.5],
+        [0, -1.5]
+      ].some(o => pmSol(q[0] + o[0], q[1] + o[1]) - hAt(q[0] + o[0], q[1] + o[1]) > 0.15);
+  // au pied des marches du Hall (il grandit avec son niveau), un peu à côté de l'allée
+  let d = 0;
+  while (d < 40 && marche(lieu(d))) d += 1;
+  const q = lieu(d + T.d);
+  return { x: q[0], z: q[1], ry: Math.atan2(ux, uz) };
 }
 function pmStatue() {
   if (!l4Cree()) {

@@ -132,12 +132,14 @@ const RACINE = path.resolve(__dirname, '..', '..'),
       };
       pose();
       window.__camI = setInterval(pose, 16);
-      g.RN.photo = Object.assign({ m: moment || 'jour', mod: 1, az: yaw + 2.2 }, ph);
+      g.RN.photo = Object.assign({ m: moment || 'jour', mod: 1 }, ph);
     };
     g.vieDev('vie:paix');
     __hum(58);
   });
   const img = async n => {
+    // sous une vitrine 3D l'île est figée (lobby/boucle.js) : on attend juste que la vitrine dessine
+    if (await p.evaluate(() => __g().VITRINE.ouverte)) return p.waitForTimeout(900);
     const f0 = await p.evaluate(() => window.__lframes || 0);
     await p
       .waitForFunction(([f0, n]) => (window.__lframes || 0) > f0 + n, [f0, n], { timeout: 400000 })
@@ -154,7 +156,14 @@ const RACINE = path.resolve(__dirname, '..', '..'),
     window.__regarde = (x, z, D, a, haut, pitch, moment, dy) => {
       const cx = x + Math.sin(a) * D,
         cz = z + Math.cos(a) * D;
-      __vue(cx, g.hAt(cx, cz) + (haut || 1.7) + (dy || 0), cz, Math.atan2(cx - x, cz - z), pitch === undefined ? -0.08 : pitch, moment || 'jour');
+      __vue(
+        cx,
+        g.hAt(cx, cz) + (haut || 1.7) + (dy || 0),
+        cz,
+        Math.atan2(cx - x, cz - z),
+        pitch === undefined ? -0.08 : pitch,
+        moment || 'jour'
+      );
     };
     g.save.gold = 6240;
     g.matGagner({ az: 420, mb: 2600 });
@@ -184,9 +193,10 @@ const RACINE = path.resolve(__dirname, '..', '..'),
   await img(20);
   const cadre = async () => {
     // la vitrine tourne : on attend qu'elle ait dessiné
-    await p.waitForFunction(() => !!document.querySelector('.l4-cadre canvas'), null, { timeout: 20000 }).catch(() => {});
+    await p
+      .waitForFunction(() => !!document.querySelector('.l4-cadre canvas'), null, { timeout: 20000 })
+      .catch(() => {});
     await p.waitForTimeout(700);
-    await img(2); // l'île dessine une image : le petit soleil de la mini-carte s'efface sous la page
   };
   for (const n of noms) {
     const t0 = Date.now();
@@ -199,13 +209,23 @@ const RACINE = path.resolve(__dirname, '..', '..'),
           ux = Math.sin(L.ry),
           uz = Math.cos(L.ry),
           T = g.L4_LOOK.tenues,
-          G = (window.__gal = new (g.PM.root.constructor)());
+          G = (window.__gal = new g.PM.root.constructor());
         g.PM.root.add(G);
         for (let r = 0; r < 2; r++)
           for (let i = 0; i < 8; i++) {
             const k = r * 8 + i,
               t = T[k % T.length],
-              q = { vis: k % 6, coif: k % 10, peau: k % 6, chev: k % 8, c1: (k * 3) % 10, c2: (k * 3 + 4) % 10, coupe: t.coupe, pal: t.ami || '', titre: k === 4 ? 0xcf9a5c : k === 11 ? 0x3fa9ff : 0 },
+              q = {
+                vis: k % 6,
+                coif: k % 10,
+                peau: k % 6,
+                chev: k % 8,
+                c1: (k * 3) % 10,
+                c2: (k * 3 + 4) % 10,
+                coupe: t.coupe,
+                pal: t.ami || '',
+                titre: k === 4 ? 0xcf9a5c : k === 11 ? 0x3fa9ff : 0
+              },
               m = g.mdlOf('l4.perso', q, 'gal' + k, { cast: false }),
               x = S.x + ux * (9 + r * 2.2) - uz * (i - 3.5) * 1.25,
               z = S.z + uz * (9 + r * 2.2) + ux * (i - 3.5) * 1.25;
@@ -216,7 +236,10 @@ const RACINE = path.resolve(__dirname, '..', '..'),
           }
         const cx = S.x + ux * 10,
           cz = S.z + uz * 10;
-        window.__galV = (d, dy, pitch, dx) => __vue(cx + ux * d - uz * (dx || 0), g.hAt(cx, cz) + dy, cz + uz * d + ux * (dx || 0), L.ry, pitch, 'jour');
+        window.__galV = (d, dy, pitch, dx) =>
+          __vue(cx + ux * d - uz * (dx || 0), g.hAt(cx, cz) + dy, cz + uz * d + ux * (dx || 0), L.ry, pitch, 'jour', {
+            az: L.ry + 2.2
+          });
         __galV(6.5, 1.9, -0.1);
       });
       await img(40);
@@ -241,8 +264,8 @@ const RACINE = path.resolve(__dirname, '..', '..'),
       for (const og of ['cheveux', 'couleurs', 'tenue']) {
         await p.evaluate(o => {
           const g = __g();
-          if (o === 'cheveux') g.l4Pose('coif', 2), g.l4Pose('chev', 3);
-          if (o === 'couleurs') g.l4Pose('c1', 2), g.l4Pose('c2', 7);
+          if (o === 'cheveux') (g.l4Pose('coif', 2), g.l4Pose('chev', 3));
+          if (o === 'couleurs') (g.l4Pose('c1', 2), g.l4Pose('c2', 7));
           if (o === 'tenue') g.l4Pose('tenue', 'armure');
           document.querySelector('#l4V button[data-og="' + o + '"]').click();
         }, og);
@@ -361,7 +384,7 @@ const RACINE = path.resolve(__dirname, '..', '..'),
           L = g.pmStatueLieu();
         g.l4S().eq = [];
         g.L4.sale = 1;
-        __regarde(S.x, S.z, 5.2, L.ry + 0.35, 1.9, 0.05, 'dore');
+        __regarde(S.x, S.z, 6, L.ry + 0.4, 1.9, 0.03, 'jour');
       });
       await img(40);
       await shot('statue');
@@ -370,7 +393,10 @@ const RACINE = path.resolve(__dirname, '..', '..'),
         const g = __g(),
           A = g.PM.act.terre,
           P = g.pmPoste('terre');
-        __regarde(P.x, P.z, 7.5, Math.atan2(P.x - P.vx, P.z - P.vz) + 0.5, 1.8, 0.02);
+        const a = Math.atan2(P.x - P.vx, P.z - P.vz) + 0.5,
+          cx = A.x + Math.sin(a) * 5.5,
+          cz = A.z + Math.cos(a) * 5.5;
+        __vue(cx, Math.max(g.walkAt(cx, cz, A.y + 2), A.y) + 1.7, cz, a, -0.05, 'jour');
         window.__noparole = false;
         setTimeout(() => g.pmDire('terre', g.L4_COMP.terre.dit.travail[0], performance.now()), 1500);
       });

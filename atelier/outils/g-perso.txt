@@ -78,3 +78,4 @@ pmPoste
 pmStatueLieu
 pmBulleFin
 l3Site
+VITRINE
