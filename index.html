@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V22.13</title>
+<title>Abtest. V22.14</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -4218,6 +4218,148 @@ html.pivert .pm-prix:active {
   color: var(--fg);
   font: 700 14px var(--display);
 }
+
+/* (le livre, lot 2) les quêtes, sur l'île d'essai : le journal (#qtV), la page « Quête » de la fiche d'un villageois, le choix devant un visiteur, l'histoire du crew (lobby/quetes-journal.js) */
+#qtV .pm-l {
+  box-sizing: border-box;
+}
+#qtV .pm-l.amel .pm-val b,
+#vieV .pm-l.or .pm-val b {
+  color: var(--gold);
+}
+#qtV .pm-l .pm-val small {
+  white-space: normal;
+  line-height: 1.2;
+}
+#qtV .bp-page {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.qt-page .pm-info {
+  margin: 0;
+  line-height: 1.35;
+}
+.qt-page .pm-info.qt-dit {
+  color: var(--fg);
+  font-size: 14px;
+  font-style: italic;
+}
+.qt-page .pm-info.qt-ok {
+  color: var(--fg);
+  padding: 8px 10px;
+  border: 1px solid var(--pv-vert, #7da35a);
+  border-radius: 9px;
+  background: rgba(125, 163, 90, 0.1);
+}
+.qt-h {
+  margin: 4px 0 0;
+  font: 700 13px var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+/* une étape : son numéro (ou ✓), son texte ; celle en cours est dorée, les faites sont barrées de vert */
+.qt-e {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.16);
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.qt-e > i {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  display: grid;
+  place-items: center;
+  font: 800 12px var(--display);
+  font-style: normal;
+}
+.qt-e > span {
+  min-width: 0;
+}
+.qt-e b {
+  font-family: var(--display);
+}
+.qt-e.ici {
+  color: var(--fg);
+  border-color: var(--gold);
+  background: rgba(220, 195, 90, 0.09);
+}
+.qt-e.ici > i {
+  color: var(--gold);
+}
+.qt-e.fait {
+  color: var(--pv-vert, #7da35a);
+}
+.qt-e.fait > i {
+  background: var(--pv-vert, #7da35a);
+  border-color: var(--pv-vert, #7da35a);
+  color: #14200e;
+}
+.qt-e q {
+  display: block;
+  margin-top: 3px;
+  quotes: none;
+  font-style: italic;
+  color: var(--mute);
+}
+.qt-aide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.qt-aide b {
+  font: 700 12.5px var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.qt-aide span {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--fg);
+}
+.qt-aide em {
+  font-style: normal;
+  color: var(--gold);
+  font-weight: 700;
+}
+.qt-etat {
+  flex: none;
+  font: 700 12.5px var(--display);
+  color: var(--mute);
+}
+.qt-etat.ok {
+  color: var(--pv-vert, #7da35a);
+}
+.qt-etat.ici {
+  color: var(--gold);
+}
+.qt-page .bp-r.qt-ferme {
+  opacity: 0.6;
+  border-style: dashed;
+}
+.qt-page .bp-r.qt-choix {
+  border-color: var(--gold);
+}
+.qt-page .bp-r.qt-cours {
+  border-color: rgba(220, 195, 90, 0.6);
+}
+.qt-page .bp-r small {
+  white-space: normal;
+}
 </style>
 
 <div id="stage">
@@ -4259,6 +4401,7 @@ html.pivert .pm-prix:active {
 
 <div id="batV" class="veil pm" hidden></div>
 <div id="vieV" class="veil pm" hidden></div>
+<div id="qtV" class="veil pm" hidden></div>
 <div id="netV" class="veil pm" hidden></div>
 <div id="crewV" class="veil pm" hidden></div>
 <div id="absV" class="veil pm" hidden></div>
@@ -8891,7 +9034,8 @@ atel: r.atel ? 1 : undefined,
 chf: Array.isArray(r.chf) ? r.chf : undefined,
 carr: r.carr && typeof r.carr === 'object' && !Array.isArray(r.carr) ? r.carr : undefined,
 beb: r.beb && typeof r.beb === 'object' && !Array.isArray(r.beb) ? r.beb : undefined,
-vie: r.vie && typeof r.vie === 'object' && !Array.isArray(r.vie) ? r.vie : undefined
+vie: r.vie && typeof r.vie === 'object' && !Array.isArray(r.vie) ? r.vie : undefined,
+qt: r.qt && typeof r.qt === 'object' && !Array.isArray(r.qt) ? r.qt : undefined
 };
 } catch (_) {}
 if (!save.hl || typeof save.hl !== 'object') {
@@ -42763,7 +42907,7 @@ CAT[o.t].up &&
 lvOf(o) < l
 )
 : [],
-cond = mx
+cond0 = mx
 ? null
 : B.t === 'hall'
 ? lag.length
@@ -42779,6 +42923,7 @@ l +
 : l >= upHall()
 ? { ok: false, texte: "Fais d'abord évoluer le Hall des héros (niveau " + (l + 1) + ')' }
 : { ok: true, texte: 'Le Hall est au niveau ' + upHall() },
+cond = cond0 && B.t === 'hall' ? qtHallCond(l, cond0) : cond0,
 p = mx ? matPrix() : matPrixNiv(B.t, l + 1),
 chrono = mx || B.o ? 0 : matChrono(B.t, l + 1),
 why =
@@ -42842,6 +42987,7 @@ if (!chanLancer(B, l + 1)) {
 matRendre(E.p, quoi);
 return;
 }
+qtFait('ameliorer');
 if (B.ch) {
 SND.play('tick');
 toast('Chantier lancé : ' + C.n + ' niveau ' + (l + 1) + ' · ⏱ ' + chanDuree(E.chrono));
@@ -43129,6 +43275,7 @@ if (!q || q.p < q.n) return 0;
 const g = Math.round((q.g * tavK()) / 5) * 5;
 save.gold += g;
 save.qd++;
+qtFait('defi');
 save.q.splice(i, 1);
 BATO.hl = '';
 qFill();
@@ -43616,7 +43763,7 @@ toast('Tu incarnes ' + EL[el].hero);
 }
 lobSync();
 }
-const LPAN = ['cielV', 'batV', 'vieV', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(
+const LPAN = ['cielV', 'batV', 'vieV', 'qtV', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(
 JEUX.map(J => J.menu.el)
 ),
 lobOv = () => LPAN.some(id => !$(id).hidden) || !$('tree').hidden || !$('mapV').hidden || !$('end').hidden;
@@ -46179,6 +46326,10 @@ return;
 }
 if (N.k === 'pnj') {
 vieFiche(N.N.P);
+return;
+}
+if (N.k === 'qt') {
+qtAct(N);
 return;
 }
 if (N.B && !N.B.o && typeof chanEnCours === 'function' && chanEnCours(N.B) && N.k !== 'heros') {
@@ -49504,6 +49655,7 @@ if (G.n) ath.touche({ tete: G.tete, crit: G.crit });
 }
 function cbHurtMan(M, dmg, el, o, hy) {
 const now = performance.now();
+qtFait('mannequin');
 M.hist.push([now, dmg]);
 M.el = el;
 M.tot = -1;
@@ -50925,6 +51077,7 @@ B('x', 'Fermer ✕') +
 essaiDevHtml() +
 packsDevHtml(B) +
 vieDevHtml(B) +
+qtDevHtml(B) +
 rnDevHtml(B) +
 palDevHtml(B) +
 B('charte', 'La charte du pivert') +
@@ -50983,6 +51136,7 @@ else if (a === 'faux') LN.faux = !LN.faux;
 else if (a === 'rflou')
 ROUE.flou = !ROUE.flou;
 else if (vieDev(a)) {
+} else if (qtDev(a)) {
 } else if (rnDev(a)) {
 } else if (palDev(a))
 return;
@@ -51522,7 +51676,7 @@ moi.length < 2 ? 'Personne d’autre sur l’île pour l’instant.' : ''
 )
 )
 }
-],
+].concat(qtOnglet()),
 choisir: id => {
 lobOng = id;
 LB.arm = '';
@@ -51533,7 +51687,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V22.13', secret: devSecret }
+version: { texte: 'V22.14', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -52113,6 +52267,7 @@ function batOuvrir(k, page, o) {
 o = o || {};
 if (!BATD[k]) return;
 BATO.k = k;
+qtFait('entrer', k);
 const nb = o.B || (LB.near && LB.near.B);
 BATO.B = nb && nb.t === k ? nb : VISIT.on ? null : myVil().find(B => B.t === k) || null;
 BATO.sel = o.sel || '';
@@ -53268,6 +53423,7 @@ persist();
 }
 function vieBebes(B, k) {
 if (!vieOn()) return;
+if (qtBebes(B, k)) return;
 const s = vieS(),
 id = k + B.id;
 s.beb = Array.isArray(s.beb) ? s.beb : [];
@@ -53341,6 +53497,7 @@ met('Un visiteur aidé : le village est fier', vieEvSomme('fier', now));
 met('Les bébés dragons repoussés', vieEvSomme('defense', now));
 met('Une attaque de bébés dragons', vieEvSomme('attaque', now), 'attaque');
 met('Un visiteur chassé : le village râle', vieEvSomme('rale', now), 'rale');
+qtHumeur(met, now);
 met('Des villageois frappés', Math.max(H.coupsMax, vieEvSomme('coup', now)), 'coup');
 if (vieBrute()) met('Tu es la brute du village', H.brute, 'brute');
 if (vieS().dev) met('Coup de pouce du mode DEV', vieS().dev);
@@ -53366,7 +53523,7 @@ if (!vieOn()) return 1;
 const H = VIE_T.humeur,
 v = vieHumeur().v;
 return (
-1 +
+(1 +
 H.prod *
 Math.max(
 -1,
@@ -53374,14 +53531,17 @@ Math.min(
 1,
 v < H.grognon ? (v - H.grognon) / H.grognon : v > H.content ? (v - H.content) / (100 - H.content) : 0
 )
-)
+)) *
+qtProdK()
 );
 }
 const vieQuetesK = () => (vieOn() ? VIE_T.humeur.quetes[vieHumeur().etat] : 1),
 vieVisiteursK = () => (vieOn() ? VIE_T.humeur.visiteurs[vieHumeur().etat] : 1);
 function vieHabPlus() {
-if (!vieOn() || !save.vie || !Number.isFinite(save.vie.plus)) return 0;
-return Math.max(-VIE_T.humeur.plusMax, Math.min(VIE_T.humeur.plusMax, save.vie.plus));
+if (!vieOn()) return 0;
+const q = qtHabPlus();
+if (!save.vie || !Number.isFinite(save.vie.plus)) return q;
+return Math.max(-VIE_T.humeur.plusMax, Math.min(VIE_T.humeur.plusMax, save.vie.plus)) + q;
 }
 function vieHabitants() {
 const s = vieS(),
@@ -53438,7 +53598,9 @@ function viePrixK() {
 if (!vieOn()) return 1;
 const C = VIE_T.coups;
 return (
-(vieGens('h').some(p => p.j === 'marchande' && vieBoude(p)) ? 1 + C.prix : 1) * (vieBrute() ? 1 + C.prixBrute : 1)
+(vieGens('h').some(p => p.j === 'marchande' && vieBoude(p)) ? 1 + C.prix : 1) *
+(vieBrute() ? 1 + C.prixBrute : 1) *
+qtPrixK()
 );
 }
 function vieDevHtml(B) {
@@ -55682,7 +55844,7 @@ function bebActives(t) {
 const L = [],
 n1 = Math.floor(t / BEB.slot),
 code = bebCode();
-for (let n = n1; n >= n1 - 2; n--) {
+for (let n = qtTreve() ? n1 - 3 : n1; n >= n1 - 2; n--) {
 if (((n % 3) + 3) % 3 === 2) continue;
 const t0 = n * BEB.slot;
 if (t >= t0 && t < t0 + BEB.vie) L.push(bebBande(code + ':' + n, t0));
@@ -55840,6 +56002,7 @@ bebTuerMasque(r.B, r.i);
 cbBurst(r.x, r.y, r.z, 'feu', 14, 1.6);
 SND.play('boom', 0.6);
 matGagner({ az: BAR.dragon[r.d.col] || 0 }, { x: r.x, y: r.y, z: r.z });
+qtFait('dragon');
 }
 const bebTous = () => Object.values(BEB.rd);
 function bebCibles() {
@@ -55847,7 +56010,17 @@ const L = [];
 if (!bebOn()) return L;
 for (const r of bebTous())
 if (r.g && !r.mort && !r.gone)
-L.push({ k: 'dra', ref: r, id: 'b' + r.k, x: r.x, y: r.y - 1.1, z: r.z, r: 1.1, h: 2.2, tete: 0 });
+L.push({
+k: 'dra',
+ref: r,
+id: 'b' + r.k,
+x: r.x,
+y: r.y - 1.1 * (r.B.gros || 1),
+z: r.z,
+r: 1.1 * (r.B.gros || 1),
+h: 2.2 * (r.B.gros || 1),
+tete: 0
+});
 return L;
 }
 const ileVie = () => ({ hp: VIE.hp, max: VIE.max });
@@ -56030,6 +56203,7 @@ if (j < BEB.max - tombes) {
 const g = bebMesh(r);
 g.visible = true;
 g.position.set(r.x, r.y, r.z);
+g.scale.setScalar(r.B.gros || 1);
 bebEuler(g, r.f, r.up);
 K.pose(g, now / 1000, r.d.ph, 1 + (r.fr && performance.now() - r.fr < 300 ? 0.5 : 0));
 BEB.vues++;
@@ -56162,6 +56336,7 @@ dayU = d => (63 + 9 * Math.min(d, 12)) / 46,
 dayBoss = d => (d === 5 || d === 8 || d >= 10 ? 1 : 0);
 function payOut(el, u, boss, win, k, part) {
 k = k || 1;
+qtFait('partie');
 part = part == null || !Number.isFinite(+part) ? 1 : Math.max(0, Math.min(1, +part));
 const fk = vieFeteK(),
 gold = r5((u * GAINS.or + boss * GAINS.orBoss + (win ? GAINS.orWin * part : 0)) * k * kHome() * fk),
@@ -56366,6 +56541,7 @@ const L = LOBS.slice();
 if (!sansCombat) for (const o of CB.cols) L.push(o);
 for (const o of CB.tmp) L.push(o);
 if (PAY) for (const o of PAY.obs) L.push(o);
+if (typeof QM !== 'undefined') for (const o of QM.obs) L.push(o);
 if (typeof PGK !== 'undefined') for (const o of PGK.obs) L.push(o);
 if (typeof PGV !== 'undefined') for (const o of PGV.obs) L.push(o);
 if (typeof RNM !== 'undefined' && RNM.grp && RNM.grp.parent) for (const o of RNM.obs) L.push(o);
@@ -56556,6 +56732,7 @@ LB.why = '';
 }
 if (LB.tool === 'main' || roueArme) {
 if (GUIDE.g && !GUIDE.tp) see({ k: 'guide', id: 'guide' }, GUIDE.x, GUIDE.z, 4.4);
+qtVoir(see);
 vieVoir(see);
 for (const G of LGAMES) if (Math.abs(LB.y - G.y) < 3) see({ k: 'portal', G, id: G.id }, G.x, G.z, 7.5);
 const pgOn = typeof planGOn === 'function' && planGOn();
@@ -56866,6 +57043,7 @@ if (near.k === 'pnj') {
 w = 'Parler';
 t1 = vieEtiquette(near.N);
 }
+if (near.k === 'qt') [w, t1] = qtEtiquette(near);
 if (near.k === 'maquette') {
 w = 'Voir';
 t1 = typeof atelMaqLab === 'function' ? atelMaqLab(near.i) : 'Maquette';
@@ -56930,6 +57108,7 @@ terrLocks();
 vilGround();
 }
 payTick(dt, t);
+qtImage(dt, t);
 vieFeteImage(dt, t);
 packsTick(dt);
 lskyU.t.value = t;
@@ -63754,7 +63933,7 @@ PAR.el.hidden = true;
 PAR.N = null;
 }
 }, 300);
-const VVR = { k: 1, dos: false, fuit: false, danse: false, muet: false };
+const VVR = { k: 1, dos: false, fuit: false, danse: false, ecoute: false, muet: false };
 const VIE_DIT = {
 premier: [
 'Bonjour ! Tu dois être {moi}. Moi, c’est {nom}, {metier}.',
@@ -63880,6 +64059,8 @@ hu = vieHumeur(),
 dit = (L, o) => vieTexte(vieTire(L), p, o);
 if (vieBoude(p)) return dit(VIE_DIT.boude);
 if (vieBrute()) return dit(VIE_DIT.peur);
+const q = (m.vu && qtPhrase(N)) || (m.vu && qtTic());
+if (q) return q;
 if (!m.vu) {
 m.vu = now;
 m.j = vieJour();
@@ -64051,7 +64232,7 @@ p = N.P,
 hu = vieHumeur();
 V.k = hu.etat === 0 ? 0.72 : hu.etat === 2 ? 1.12 : 1;
 V.dos = vieBoude(p);
-V.fuit = V.danse = false;
+V.fuit = V.danse = V.ecoute = false;
 V.muet = false;
 if (N.fixe) return V;
 if (N.vf > now) {
@@ -64089,6 +64270,7 @@ N.vsui = 1;
 N.vsui = 0;
 N.wait = 1;
 } else if (typeof vieFeteDanse === 'function' && vieFeteDanse(N, dt, t, now)) V.danse = true;
+else if (qtPnj(N, dt, t, now)) V.ecoute = true;
 return V;
 }
 function vieDehors(N) {
@@ -64099,6 +64281,7 @@ return N.vf > now || N.vsuit > now || (typeof vieFeteOn === 'function' && vieFet
 const VIE_MARQUES = {};
 function vieMarqueTex(k) {
 if (VIE_MARQUES[k]) return VIE_MARQUES[k];
+if (k[0] === 'q') return (VIE_MARQUES[k] = qtMarqueTex(k));
 const cv = document.createElement('canvas');
 cv.width = cv.height = 64;
 const c = cv.getContext('2d'),
@@ -64262,6 +64445,8 @@ c.rotation.x -= 0.04;
 }
 }
 if (V.dos && travaille) marque = 'boude';
+if (!marque && V.ecoute && qtPosePnj(N, t, nd)) marque = 'note';
+if (!marque) marque = qtMarque(N);
 vieMarque(N, marque, t);
 }
 function vieEteindre() {
@@ -64348,7 +64533,8 @@ if (!p || !vieOn() || (typeof lobOv === 'function' && lobOv() && !vfVu())) retur
 VF.p = p;
 VF.quoi = 'fiche';
 lGuard = performance.now() + 450;
-PORTAILMENU.ouvrir(vfEl(), vieFicheDesc(), page || '');
+const q = page ? '' : qtFicheOuvre(p);
+PORTAILMENU.ouvrir(vfEl(), vieFicheDesc(), page || q);
 SND.play('tick');
 }
 function vieFicheFermer() {
@@ -64412,7 +64598,7 @@ amel: true,
 titre: 'Te faire pardonner',
 sous: 'trois façons : son plat préféré, sa maison, son travail'
 });
-return {
+const F = {
 id: 'vie-fiche',
 ids: { fermer: 'vieX' },
 titre: p.n,
@@ -64438,6 +64624,8 @@ largeurLab: 104,
 tic: bpTic,
 fermer: vieFicheFermer
 };
+qtFiche(p, F);
+return F;
 }
 const vieLigne = (t, s, droite, cl) =>
 `<div class="bp-r${cl ? ' ' + cl : ''}"><span><b>${t}</b><small>${s}</small></span>${droite || ''}</div>`;
@@ -64543,6 +64731,7 @@ boudait = vieBoude(p);
 m.c = (m.c || 0) + 1;
 vieAmitie(p, bon ? A.platAime : A.platAutre, 'plat');
 vieEv('plat', bon ? 2 : 1);
+qtFait('offrir', p.id);
 if (N) {
 N.vmerci = performance.now() + 2400;
 if (!boudait || bon)
@@ -65353,6 +65542,4231 @@ cbPart(x, y, z, q * Math.cos(th) * v, u * v + 2, q * Math.sin(th) * v, m, 1.3 + 
 }
 cbFlash(x, y, z, 6, el);
 VFE.feux = (VFE.feux || 0) + 1;
+}
+const QT_DIT = {
+appel: [
+'{moi} ! J’ai un service à te demander.',
+'Psst, {moi}… Tu aurais une minute pour moi ?',
+'{moi}, tu tombes bien. J’ai besoin d’un coup de main.',
+'Ah, {moi} ! Justement, je te cherchais.'
+],
+rappel: ['Alors, {moi}, tu y penses ?', 'Je compte sur toi, {moi}.', 'Tu n’as pas oublié, {moi} ?'],
+merci: ['Merci, {moi} ! Je m’en souviendrai.', 'Tu me sauves, {moi} !', 'Ça, c’est un{e} ami{e}. Merci, {moi} !'],
+ami: ['Un mot de {autre} ? Donne vite ! … Oh. Dis-lui merci.', 'De la part de {autre} ? Ça me touche. Merci, {moi}.'],
+suivre: ['Allez, on y va. Reste près de moi.', 'Marche à mon pas, {moi}.'],
+pasla: ['Reviens me voir quand ce sera fait, {moi}.']
+};
+const QT_HAB = [
+{
+id: 'pain',
+n: 'Le ventre du mineur',
+par: 'mineur',
+il: ['taverne', 'mine'],
+rec: 'moyen',
+dit: '{moi}, j’ai le ventre qui gargouille jusqu’au fond de la galerie. Tu me rapporterais un ragoût du mineur de la Taverne ?',
+rappel: 'Mon ragoût, {moi}… Je creuse le ventre vide.',
+merci: 'Un ragoût bien chaud ! Tu es un{e} vrai{e} ami{e} des mineurs, {moi}.',
+et: [
+{ t: 'avoir', plat: 'ragout' },
+{ t: 'donner', plat: 'ragout' }
+],
+sansRetour: true
+},
+{
+id: 'filon',
+n: 'Le filon qui chante',
+par: 'mineur',
+il: ['mine'],
+rec: 'petit',
+dit: 'Cette nuit, le grand filon a chanté. Entre dans la Mine et dis-moi si tu l’entends aussi, {moi}.',
+rappel: 'Tu es allé{e} écouter le filon, {moi} ?',
+merci: 'Toi aussi tu l’as entendu ? Alors je ne suis pas fou{e}. Merci, {moi} !',
+et: [{ t: 'entrer', k: 'mine', txt: 'Entre dans la Mine et écoute le grand filon' }]
+},
+{
+id: 'marche',
+n: 'La marche cassée',
+il: ['carriere'],
+rec: 'moyen',
+dit: 'La marche devant ma porte s’est fendue, {moi}. Avec 10 Marbrufle, je la refais ce soir.',
+rappel: 'Je saute toujours par-dessus ma marche, {moi}…',
+merci: 'Du beau Marbrufle ! Ma marche sera plus solide que le Hall. Merci, {moi}.',
+et: [{ t: 'donner', mb: 10 }],
+sansRetour: true
+},
+{
+id: 'lettre',
+n: 'Une lettre pour {ami}',
+ami: true,
+rec: 'petit',
+dit: 'Je n’ose pas le dire en face… Tu porterais ce mot à {ami} pour moi, {moi} ?',
+rappel: '{ami} a lu ma lettre, {moi} ?',
+merci: 'C’est fait ? Ouf ! Merci, {moi}. Tu ne l’as pas lue, hein ?',
+et: [{ t: 'parler', txt: 'Porte la lettre à {ami}' }]
+},
+{
+id: 'fleurs',
+n: 'Un peu de couleur',
+rec: 'petit',
+dit: 'C’est tout gris, devant chez moi. Si quelqu’un y posait des fleurs… Toi, par exemple, {moi} ?',
+rappel: 'Toujours pas de fleurs devant chez moi, {moi}.',
+merci: 'Des fleurs ! Je vais les arroser tous les matins. Merci, {moi} !',
+et: [{ t: 'poser', k: 'fleurs' }]
+},
+{
+id: 'lanterne',
+n: 'Peur du noir',
+rec: 'petit',
+dit: 'Ne le répète pas, {moi}… mais la nuit, j’ai peur. Une lanterne près de chez moi, et je dormirais mieux.',
+rappel: 'Il fait toujours aussi noir chez moi, {moi}.',
+merci: 'Une lanterne ! Cette nuit, je dors comme un nuage. Merci, {moi}.',
+et: [{ t: 'poser', k: 'lanterne' }]
+},
+{
+id: 'linge',
+n: 'Les voleurs de linge',
+si: 'bebes',
+rec: 'gros',
+dit: 'Les bébés dragons ont emporté ma lessive, {moi} ! Abats-en trois, qu’ils comprennent.',
+rappel: 'Mes chaussettes volent encore là-haut, {moi}.',
+merci: 'Trois de moins ! Ma lessive est vengée. Tiens, tu l’as bien mérité.',
+et: [{ t: 'dragons', n: 3 }]
+},
+{
+id: 'releve',
+n: 'La ronde à deux',
+par: 'garde',
+rec: 'moyen',
+dit: 'Je fais ma ronde seul{e} depuis l’aube, {moi}. Marche un peu avec moi, ça me changera.',
+rappel: 'La ronde est longue, tout{e} seul{e}…',
+merci: 'À deux, la ronde passe vite. Merci pour la compagnie, {moi}.',
+et: [{ t: 'suivre', s: 20, txt: 'Fais la ronde aux côtés de {nom}' }],
+sansRetour: true
+},
+{
+id: 'prix',
+n: 'Les étiquettes',
+par: 'marchande',
+il: ['marchand'],
+rec: 'petit',
+dit: 'J’ai un doute sur mes étiquettes, {moi}. Entre au Marchand et regarde si les prix sont bien écrits.',
+rappel: 'Alors, mes étiquettes, {moi} ?',
+merci: 'Tout est en ordre ? Parfait. Tu as l’œil, {moi}.',
+et: [{ t: 'entrer', k: 'marchand', txt: 'Entre au Marchand et vérifie les prix' }]
+},
+{
+id: 'marteau',
+n: 'Le marteau fêlé',
+par: 'forgeron',
+il: ['armes'],
+rec: 'moyen',
+dit: 'Mon marteau s’est fêlé sur une lame trop dure. Avec 8 Alzium, je le ressoude, {moi}.',
+rappel: 'Je tape avec un marteau fêlé, {moi}. Ça sonne faux.',
+merci: 'De l’Alzium bien bleu ! Écoute ça : il sonne comme une cloche. Merci, {moi}.',
+et: [{ t: 'donner', az: 8 }],
+sansRetour: true
+},
+{
+id: 'sac',
+n: 'Le sac trop lourd',
+par: 'porteur',
+il: ['mine', 'marchand'],
+rec: 'moyen',
+dit: 'Mon dos n’en peut plus, {moi}. Fais ma tournée à ma place : de la Mine jusqu’au Marchand.',
+rappel: 'De la Mine au Marchand, {moi}. C’est tout droit… enfin presque.',
+merci: 'Tu as fait toute la tournée ? Mon dos te dit merci, {moi}.',
+et: [
+{ t: 'aller', k: 'mine', txt: 'Prends le sac à la Mine' },
+{ t: 'aller', k: 'marchand', txt: 'Porte le sac jusqu’au Marchand' }
+]
+},
+{
+id: 'pari',
+n: 'Le pari',
+il: ['taverne'],
+rec: 'gros',
+dit: 'J’ai parié avec toute la Taverne que tu réussirais un défi aujourd’hui, {moi}. Ne me ruine pas !',
+rappel: 'Mon pari tient toujours, {moi}. La Taverne ricane.',
+merci: 'Gagné ! Tu aurais vu leurs têtes… Voilà ta part, {moi}.',
+et: [{ t: 'defi' }]
+},
+{
+id: 'recit',
+n: 'Raconte-moi le portail',
+rec: 'gros',
+dit: 'Je n’ai jamais passé un portail, {moi}. Va faire une partie, et reviens tout me raconter.',
+rappel: 'Alors, ce portail ? Je veux tout savoir, {moi}.',
+merci: 'Quelle histoire ! J’en ai des frissons. Merci, {moi}.',
+et: [{ t: 'partie', n: 1 }]
+},
+{
+id: 'bougie',
+n: 'Une bougie au Sanctuaire',
+il: ['sanct'],
+rec: 'petit',
+dit: 'Mes jambes ne montent plus jusqu’au Sanctuaire, {moi}. Va y allumer une bougie pour moi.',
+rappel: 'Ma bougie brûle-t-elle, {moi} ?',
+merci: 'Je la vois d’ici, on dirait. Merci, {moi}.',
+et: [{ t: 'aller', k: 'sanct', txt: 'Va allumer une bougie au Sanctuaire' }]
+},
+{
+id: 'artefact',
+n: 'Le plus bel artefact',
+il: ['musee'],
+rec: 'petit',
+dit: 'On se dispute, au village : quel est le plus bel artefact du Musée ? Entre voir, {moi}, et tranche.',
+rappel: 'Alors, {moi} ? Le plus beau, c’est lequel ?',
+merci: 'Celui-là ? Je l’aurais parié ! Merci, {moi}.',
+et: [{ t: 'entrer', k: 'musee', txt: 'Entre au Musée et choisis le plus bel artefact' }]
+},
+{
+id: 'cousin',
+n: 'Du travail pour mon cousin',
+il: ['mairie'],
+si: 'libres',
+rec: 'moyen',
+dit: 'Mon cousin tourne en rond toute la journée, {moi}. À la Mairie, tu pourrais lui trouver un métier ?',
+rappel: 'Mon cousin attend toujours, {moi}. La Mairie, c’est par là.',
+merci: 'Il a un métier ! Il en est tout fier. Merci pour lui, {moi}.',
+et: [{ t: 'metier' }]
+},
+{
+id: 'outils',
+n: 'Les outils éparpillés',
+rec: 'moyen',
+dit: 'Un coup de vent a emporté ma caisse à outils, {moi} ! Il y en a trois quelque part autour du village.',
+rappel: 'Mes outils brillent dans l’herbe, {moi}. Ouvre l’œil.',
+merci: 'Les trois ! Pas un de cabossé. Merci, {moi}.',
+et: [{ t: 'trouver', n: 3, objet: 'outil', quoi: 'ses trois outils', un: 'Un outil retrouvé' }]
+},
+{
+id: 'cadeau',
+n: 'Un plat pour {ami}',
+il: ['taverne'],
+ami: true,
+rec: 'moyen',
+dit: 'C’est la fête de {ami} aujourd’hui, {moi}. Offre-lui un plat de ma part : celui que tu veux.',
+rappel: '{ami} n’a encore rien reçu, {moi}.',
+merci: 'Tu as vu son sourire ? Merci d’avoir fait le messager, {moi}.',
+et: [{ t: 'offrir', txt: 'Offre un plat à {ami} (sa fiche : « Offrir »)' }]
+},
+{
+id: 'lecon',
+n: 'La leçon de tir',
+par: 'troupe',
+il: ['camp'],
+rec: 'moyen',
+dit: 'Il paraît que tu ne rates jamais ta cible, {moi}. Montre-moi : cinq coups sur un mannequin du Camp.',
+rappel: 'Les mannequins t’attendent, {moi}.',
+merci: 'Cinq sur cinq ! J’ai tout noté. Merci pour la leçon, {moi}.',
+et: [{ t: 'mannequin', n: 5 }]
+},
+{
+id: 'toit',
+n: 'Le toit qui fuit',
+si: 'ameliorable',
+rec: 'gros',
+dit: 'Il pleut dans ma soupe, {moi}. Quand tu lances un chantier, les bâtisseurs réparent tout le quartier : améliore un bâtiment !',
+rappel: 'Ploc, ploc, ploc… Tu entends, {moi} ?',
+merci: 'Les bâtisseurs sont passés chez moi aussi : plus une goutte ! Merci, {moi}.',
+et: [{ t: 'ameliorer' }]
+}
+];
+const QT_CHOIX = [
+{
+id: 'oeuf',
+n: 'L’œuf du marchand louche',
+qui: 'un marchand louche',
+nom: 'Silas',
+look: 'louche',
+arrive: 'Un marchand au grand manteau arrive par le bord de l’île',
+dit: 'Psst… {moi}. J’ai quelque chose de rare. Très rare.',
+histoire: [
+'Silas ouvre son manteau : contre lui, un œuf gros comme un tonneau, chaud, qui bat doucement.',
+'« Un œuf de dragon, {moi}. Tombé du ciel, parole. Pour toi, 120 or. Ailleurs, on m’en donne mille. »',
+'Il regarde sans arrêt vers le ciel.'
+],
+a: {
+n: 'Acheter l’œuf',
+sous: '120 or · l’œuf est à toi',
+cout: { or: 120 },
+texte:
+'L’œuf est posé sur la place. Il est à toi… mais sa mère le cherche : un dragon en colère vient le reprendre. Abats-le avant qu’il reparte avec.',
+fx: [
+['objet', 'oeuf', 'place', 0],
+['bande', { n: 1, delai: 40, tenir: 420, coups: 14, oeuf: 1, az: 45 }],
+['part']
+]
+},
+b: {
+n: 'Refuser',
+sous: 'les gardes s’en mêlent',
+texte:
+'Tu refuses. Un garde s’approche : cet œuf a été volé dans un nid ! Silas détale, les gardes à ses trousses. Tu touches la prime.',
+fx: [['gardes'], ['or', 100], ['humeur', 'fier']]
+}
+},
+{
+id: 'barde',
+n: 'La barde errante',
+qui: 'une barde errante',
+nom: 'Lyra',
+look: 'barde',
+arrive: 'On entend un luth : une barde arrive par le bord de l’île',
+dit: 'Bonjour, {moi} ! Ton île a-t-elle des oreilles pour mes chansons ?',
+histoire: [
+'Lyra voyage d’île en île avec son luth. Elle demande à jouer sur la place jusqu’à demain.',
+'« Je ne coûte rien, {moi}. Mais je te préviens : quand je joue, plus personne ne travaille. »'
+],
+a: {
+n: 'Qu’elle joue !',
+sous: 'le village est fier · il produit moins',
+texte:
+'Lyra s’installe sur la place. Les villageois s’arrêtent pour l’écouter et dansent autour d’elle : le village est fier, mais il travaille moins jusqu’à demain.',
+fx: [
+['reste', 'place', 24, 'joue'],
+['ecoute', 24],
+['humeur', 'fier'],
+['prod', 0.9, 24]
+]
+},
+b: {
+n: 'Pas de musique ici',
+sous: 'le village râle · il produit plus',
+texte:
+'Lyra range son luth et repart. Le village râle : pour une fois qu’il y avait de la musique ! Vexés, ils se remettent au travail deux fois plus fort.',
+fx: [['part'], ['humeur', 'rale'], ['prod', 1.08, 24], ['tic', 'Pour une fois qu’on avait de la musique…', 12]]
+}
+},
+{
+id: 'famille',
+n: 'Les sans-toit',
+qui: 'un voyageur épuisé',
+nom: 'Tobie',
+look: 'voyageur',
+arrive: 'Un voyageur épuisé arrive par le bord de l’île, un gros baluchon sur le dos',
+dit: 'Pitié, {moi}… Juste un toit. Nous marchons depuis trois îles.',
+histoire: [
+'Tobie et sa sœur ont perdu leur maison dans un orage de nuages. Ils demandent à s’installer ici.',
+'« Nous savons travailler, {moi}. Mais il faudra nous loger… et tes maisons sont déjà pleines, non ? »'
+],
+a: {
+n: 'Les accueillir',
+sous: '2 habitants de plus · maisons plus serrées',
+texte:
+'Deux habitants de plus s’installent au village, pour de bon. Le village est fier de toi. Attention aux maisons serrées : le Palais devra suivre.',
+fx: [['hab', 2], ['humeur', 'fier'], ['part']]
+},
+b: {
+n: 'Pas de place ici',
+sous: 'ils campent au bord · le village râle',
+texte:
+'Ils n’ont nulle part où aller : ils plantent leur tente au bord de l’île, jusqu’à demain. Le village les voit de loin, et râle.',
+fx: [
+['reste', 'bord', 24, 'assis'],
+['objet', 'tente', 'bord', 24],
+['humeur', 'rale']
+]
+}
+},
+{
+id: 'chasse',
+n: 'La chasseuse de dragons',
+qui: 'une chasseuse de dragons',
+nom: 'Hilda',
+look: 'chasseuse',
+arrive: 'Une chasseuse, arbalète sur l’épaule, arrive par le bord de l’île',
+dit: 'Beau ciel, {moi}. Plein de dragons. J’adore.',
+histoire: [
+'Hilda chasse les bébés dragons pour leur Alzium. Elle veut s’installer deux jours sur ta place.',
+'« Je tire, tu ramasses la moitié, {moi}. Les dragons ? Oh, ils seront un peu fâchés. Rien de grave. »'
+],
+a: {
+n: 'Engager Hilda',
+sous: 'de l’Alzium à chaque bande · les dragons enragent',
+texte:
+'Hilda guette le ciel depuis la place, deux jours. À chaque bande, elle abat la moitié des dragons et te laisse leur Alzium. Mais les survivants foncent sur toi.',
+fx: [
+['reste', 'place', 48, 'guette'],
+['chasse', 48, 0.5]
+]
+},
+b: {
+n: 'Laisser les dragons tranquilles',
+sous: 'un petit dragon s’invite sur la place',
+texte:
+'Hilda hausse les épaules et s’en va. Un bébé dragon, qui avait tout entendu, vient se poser sur la place : il reste deux jours, et le village en est tout fier.',
+fx: [['part'], ['mascotte', 48], ['humeur', 'fier']]
+}
+},
+{
+id: 'fiole',
+n: 'La fiole de l’alchimiste',
+qui: 'un alchimiste',
+nom: 'Maître Fiole',
+look: 'alchimiste',
+arrive: 'Un alchimiste arrive par le bord de l’île, des fioles plein les poches',
+dit: 'Glou, glou… Oh ! {moi}. Dis-moi, où est votre eau ?',
+histoire: [
+'Maître Fiole agite une fiole violette qui fait des bulles toutes seules.',
+'« Trois gouttes dans l’eau du village, {moi}, et tout le monde travaille comme quatre ! Il y a bien un tout petit effet… mais rien de grave. »'
+],
+a: {
+n: 'Verser la fiole',
+sous: 'le village produit plus · un petit effet…',
+texte:
+'L’eau du village se met à briller. Tout le monde travaille plus vite jusqu’à demain… et tout le monde a le hoquet.',
+fx: [['objet', 'lueur', 'place', 24], ['prod', 1.15, 24], ['tic', 'Hic !', 24], ['part']]
+},
+b: {
+n: 'Garder l’eau claire',
+sous: 'il repart… en renversant sa sacoche',
+texte:
+'Vexé, Maître Fiole repart si vite qu’il renverse sa sacoche : là où il est arrivé, des champignons géants ont poussé d’un coup. Ils resteront jusqu’à demain.',
+fx: [['part'], ['objet', 'champis', 'bord', 24], ['or', 40]]
+}
+},
+{
+id: 'impot',
+n: 'Le percepteur du Roi des nuages',
+qui: 'un percepteur',
+nom: 'Maître Octroi',
+look: 'percepteur',
+arrive: 'Un percepteur en habit doré arrive par le bord de l’île',
+dit: 'Hum, hum. {moi}, je présume ? Au nom du Roi des nuages.',
+histoire: [
+'Maître Octroi déroule un parchemin plus long que lui.',
+'« Toute île qui flotte doit la taxe du ciel au Roi des nuages : 150 or. Qui paie est protégé par sa bannière. Qui ne paie pas… verra ses marchands contrôlés. »'
+],
+a: {
+n: 'Payer la taxe',
+sous: '150 or · le Marchand baisse ses prix',
+cout: { or: 150 },
+texte:
+'La bannière du Roi des nuages flotte sur la place pendant deux jours : les marchands du ciel font un prix à ton île.',
+fx: [['objet', 'banniere', 'place', 48], ['prix', 0.85, 48], ['part']]
+},
+b: {
+n: 'Refuser de payer',
+sous: 'le village est fier · le Marchand vend plus cher',
+texte:
+'« On ne paie pas ! » Le village est fier de toi. Maître Octroi plante son bureau au bord de l’île et contrôle chaque caisse qui arrive : le Marchand vend plus cher jusqu’à demain.',
+fx: [
+['reste', 'bord', 24, 'ecrit'],
+['objet', 'bureau', 'bord', 24],
+['humeur', 'fier'],
+['prix', 1.2, 24]
+]
+}
+},
+{
+id: 'feux',
+n: 'L’artificier',
+qui: 'un artificier',
+nom: 'Zim Pétarade',
+look: 'artificier',
+arrive: 'Un artificier arrive par le bord de l’île, une fusée sous chaque bras',
+dit: 'Boum ! Ha ha ! Pardon, {moi}. L’habitude.',
+histoire: [
+'Zim Pétarade vend des fêtes. Pour 100 or, il allume tout de suite la plus belle de la saison.',
+'« Sinon, {moi}, je remballe… Enfin, il me reste une fusée qui fuit. Je ne promets rien. »'
+],
+a: {
+n: 'Payer la fête',
+sous: '100 or · la fête du village, tout de suite',
+cout: { or: 100 },
+texte:
+'Lanternes, musique, danse : la fête du village commence tout de suite, avec son heure de bonus d’or et d’éclats.',
+fx: [['fete'], ['part']]
+},
+b: {
+n: 'Pas aujourd’hui',
+sous: 'la fusée qui fuit…',
+texte:
+'Zim repart en boudant. Sa fusée qui fuit part toute seule au milieu de la place : tout le village s’enfuit en criant. Personne n’est content.',
+fx: [['panique'], ['humeur', 'rale'], ['part']]
+}
+},
+{
+id: 'graine',
+n: 'La graine de Dame Pollen',
+qui: 'une semeuse des nuages',
+nom: 'Dame Pollen',
+look: 'semeuse',
+arrive: 'Une semeuse couverte de fleurs arrive par le bord de l’île',
+dit: 'Atchoum ! Oh, pardon, {moi}. C’est le printemps qui me suit.',
+histoire: [
+'Dame Pollen te tend une graine grosse comme le poing, qui brille.',
+'« Plante-la sur ta place, {moi} : demain, tu auras le plus bel arbre du ciel. Ses fruits sentent si bon… que les dragons en raffolent. Ou alors je la donne au vent. »'
+],
+a: {
+n: 'Planter la graine',
+sous: 'un arbre géant · les dragons adorent',
+texte:
+'L’arbre pousse à vue d’œil sur la place et restera trois jours : le village est fier… et éternue. Son parfum attire une bande de bébés dragons.',
+fx: [['arbre', 72], ['humeur', 'fier'], ['tic', 'Atchoum !', 24], ['bande', { n: 6, delai: 240 }], ['part']]
+},
+b: {
+n: 'La donner au vent',
+sous: 'des fleurs partout',
+texte:
+'Dame Pollen souffle sur la graine : elle éclate en mille pétales. Pendant deux jours, des fleurs poussent partout dans le village.',
+fx: [['fleurs', 36, 48], ['part']]
+}
+}
+];
+const QT_CHAP = [
+{
+k: 1,
+de: 1,
+n: 'Le premier feu',
+resume: 'Un vieux gardien endormi sous le Hall se réveille : il faut rallumer la flamme de l’île.',
+debut: [
+'Le sol tremble devant le Hall des héros. Sous les dalles, quelqu’un vient de se réveiller.',
+'C’est un très vieux gardien, couvert de mousse. Il regarde le brasero de pierre, froid depuis des siècles.'
+],
+fin: [
+'La flamme de l’île brûle de nouveau. On la voit de tous les nuages alentour.',
+'Attiré par sa lumière, un colosse de pierre grimpe le sentier : Roc. « Une flamme pareille, ça se garde. Je reste. »',
+'Le Hall des héros peut grandir : l’île est prête pour son deuxième niveau.'
+],
+et: [
+{
+t: 'acteur',
+qui: 'gardien',
+titre: 'Le réveil',
+txt: 'Parle au vieux gardien, devant le Hall des héros',
+dit: '« Ho… Qui marche sur mon toit ? Ah. Des vivants. Bien. La flamme de l’île s’est éteinte pendant mon sommeil, {moi}. Sans elle, l’île ne grandira jamais. Aide-moi à la rallumer. »'
+},
+{
+t: 'trouver',
+n: 3,
+objet: 'braise',
+el: 'feu',
+titre: 'Les braises endormies',
+txt: 'Retrouve les {n} braises endormies autour du village',
+un: 'Une braise retrouvée',
+dit: '« Quand la flamme est morte, ses braises ont roulé dans l’herbe. Trois dorment encore, tièdes. Elles brillent un peu : cherchez autour du village. »'
+},
+{
+t: 'contribuer',
+or: 150,
+mb: 15,
+titre: 'Rebâtir le brasero',
+txt: 'Apportez de quoi rebâtir le brasero, devant le Hall',
+dit: '« Le brasero est fendu. Il faut de l’or pour le cercle et du Marbrufle pour la vasque. Que chacun apporte ce qu’il peut : je compterai. »'
+},
+{
+t: 'agir',
+quoi: 'brasero',
+titre: 'Rallumer la flamme',
+txt: 'Pose les braises dans le brasero',
+dit: '« Tout est prêt. À toi l’honneur, {moi} : pose les braises. Et recule un peu. »'
+}
+],
+sansRetour: true
+},
+{
+k: 2,
+de: 2,
+n: 'Les ombres du ciel',
+resume:
+'Des bandes de bébés dragons attaquent le village. Pourquoi ? La piste remonte jusqu’à une mère dragon blessée.',
+debut: [
+'Depuis que la flamme brûle, des ombres tournent au-dessus des toits. Les bébés dragons attaquent, bande après bande.',
+'Le vieux gardien fronce ses sourcils de mousse : « Ils ne chassent pas. Ils ont peur. Quelque chose ne va pas, là-haut. »'
+],
+fin: [
+'La mère dragon se redresse, s’étire de tout son long, et s’envole. Ses petits la suivent en criant de joie.',
+'Avant de disparaître, elle fait un grand tour au-dessus du village. Les dragons se souviendront de cette île.',
+'Le Hall des héros peut grandir : l’île est prête pour son troisième niveau.'
+],
+et: [
+{
+t: 'dragons',
+n: 5,
+titre: 'Les ombres',
+txt: 'Repoussez la bande : abattez {n} bébés dragons',
+dit: '« Les voilà encore ! Défendez le village, {moi}. Mais regardez bien d’où ils viennent. »'
+},
+{
+t: 'trouver',
+n: 4,
+objet: 'ecaille',
+el: 'feu',
+piste: true,
+titre: 'La piste des écailles',
+txt: 'Suis la piste des écailles',
+un: 'Une écaille',
+dit: '« Une écaille, là, dans l’herbe. Trop grande pour un bébé. Et une autre plus loin… Suivez-les, {moi}. »'
+},
+{
+t: 'contribuer',
+az: 30,
+or: 100,
+titre: 'La mère blessée',
+txt: 'Soignez la mère dragon : un baume d’Alzium',
+dit: 'Au bout de la piste, une mère dragon est couchée, le flanc blessé. Ses petits attaquaient le village pour éloigner tout le monde d’elle. Le gardien murmure : « L’Alzium de ses petits peut la soigner. Rendez-le-lui. »'
+},
+{
+t: 'agir',
+quoi: 'mere',
+titre: 'L’envol',
+txt: 'Pose le baume sur le flanc de la mère dragon',
+dit: '« Doucement, {moi}. Elle te regarde. Elle a compris. »'
+}
+],
+sansRetour: true
+},
+{
+k: 3,
+de: 3,
+n: 'La voile perdue',
+resume: 'Zéphyr s’écrase en bateau volant. Réparer son bateau ouvre le Port des nuages et la première expédition.',
+ferme: 'Ce chapitre s’ouvrira avec le Port des nuages et les expéditions.',
+et: [
+{ t: 'acteur', qui: 'zephyr', titre: 'Le naufragé', txt: 'Retrouve Zéphyr près de l’épave de son bateau volant' },
+{
+t: 'trouver',
+n: 5,
+objet: 'planche',
+titre: 'Les morceaux de la coque',
+txt: 'Ramassez les morceaux de la coque tombés sur l’île'
+},
+{
+t: 'contribuer',
+or: 400,
+mb: 60,
+titre: 'Le chantier du quai',
+txt: 'Apportez de quoi bâtir le premier quai du Port des nuages'
+},
+{ t: 'agir', quoi: 'voile', titre: 'Hisser la voile', txt: 'Hisse la voile : la première expédition peut partir' }
+]
+},
+{
+k: 4,
+de: 4,
+n: 'Le secret de la Forge',
+resume: 'Braise cherche une arme légendaire. Le crew en ramène les morceaux de trois îlots.',
+ferme: 'Ce chapitre s’ouvrira avec la Forge et les expéditions.',
+et: [
+{ t: 'acteur', qui: 'braise', titre: 'Le plan brûlé', txt: 'Écoute Braise, devant la Forge' },
+{ t: 'expedition', n: 3, titre: 'Les trois îlots', txt: 'Ramenez les trois morceaux de l’arme, un par îlot' },
+{
+t: 'contribuer',
+az: 200,
+or: 800,
+titre: 'Rallumer la grande forge',
+txt: 'Apportez de quoi chauffer la grande forge'
+},
+{
+t: 'agir',
+quoi: 'enclume',
+titre: 'Le dernier coup de marteau',
+txt: 'Frappe l’enclume : l’arme légendaire est reforgée'
+}
+]
+},
+{
+k: 5,
+de: 5,
+n: 'Le gardien des nuages',
+resume: 'La grande expédition du crew contre le gardien des nuages, qui ouvre le Colisée des boss.',
+ferme: 'Ce chapitre s’ouvrira avec la grande expédition du crew. Le gardien des nuages reste à dessiner.',
+et: [
+{
+t: 'contribuer',
+or: 1500,
+az: 300,
+mb: 300,
+titre: 'Armer le grand bateau',
+txt: 'Tout le crew arme le bateau de la grande expédition'
+},
+{ t: 'expedition', n: 1, titre: 'La grande expédition', txt: 'Partez tous ensemble vers la mer de nuages' },
+{ t: 'boss', titre: 'Le gardien des nuages', txt: 'Affrontez le gardien des nuages' },
+{ t: 'agir', quoi: 'colisee', titre: 'Les portes du Colisée', txt: 'Ouvre les portes du Colisée des boss' }
+]
+}
+];
+const QT_T = {
+hab: {
+parJour: 3,
+actives: 3,
+or: { petit: 40, moyen: 70, gros: 110 },
+eclats: { petit: 0, moyen: 10, gros: 25 },
+parNiveau: 0.25,
+humeur: [2, 12],
+humeurMax: 8,
+pres: 6,
+cherche: 3.4,
+perdus: [20, 58],
+suivre: 4.5
+},
+choix: {
+ecart: 24,
+delai: 45,
+attente: 24,
+marche: 70,
+pas: 1.7,
+fuite: 4.4,
+pousse: [2, 12],
+vote: false
+},
+chap: {
+remplace: true,
+cherche: 4,
+piste: [75, 115],
+agir: 5,
+treve: 48,
+cadeau: {
+1: { or: 200, ecl: 40 },
+2: { or: 300, az: 40, ecl: 60 }
+}
+}
+};
+const QQ = { t: 0, dit: 0, pop: null, arr: 0 };
+const qtOn = () => vieOn() && vieOpts().l2 !== 0;
+const qtChef = () => true;
+function qtS() {
+let s = save.qt;
+if (!s || typeof s !== 'object' || Array.isArray(s)) s = save.qt = {};
+if (!Array.isArray(s.h)) s.h = [];
+if (!Number.isFinite(s.j)) s.j = 0;
+if (!s.f || typeof s.f !== 'object' || Array.isArray(s.f)) s.f = {};
+if (!Array.isArray(s.hier)) s.hier = [];
+if (!Number.isFinite(s.n)) s.n = 0;
+if (!s.c || typeof s.c !== 'object' || Array.isArray(s.c)) s.c = {};
+if (!s.c.vus || typeof s.c.vus !== 'object') s.c.vus = {};
+if (!Array.isArray(s.fx)) s.fx = [];
+if (!s.ch || typeof s.ch !== 'object' || Array.isArray(s.ch)) s.ch = {};
+if (!s.ch.fini || typeof s.ch.fini !== 'object') s.ch.fini = {};
+if (!s.ch.aide || typeof s.ch.aide !== 'object') s.ch.aide = {};
+if (!s.ch.o || typeof s.ch.o !== 'object') s.ch.o = {};
+return s;
+}
+const qtPers = id => vieS().h[id] || null,
+qtDef = id => QT_HAB.find(D => D.id === id) || null,
+qtNiv = () => Math.max(1, Math.min(6, save.evo || 1)),
+qtBat = t => save.vil.find(B => B.t === t && !B.o) || null,
+qtDist = (x, z) => Math.hypot(LB.x - x, LB.z - z);
+const qtEtapes = D => (D.sansRetour ? D.et : D.et.concat([{ t: 'rendre' }])),
+qtEtape = H => qtEtapes(H.D)[H.e] || null,
+qtCombien = E => (E.n > 0 ? E.n : E.t === 'suivre' ? E.s : 1);
+const qtPrixEtape = E => matPrix({ or: E.or, az: E.az, mb: E.mb });
+function qtEtapeTexte(H, E) {
+const D = H.D,
+d = H.d ? qtPers(H.d) : null,
+a = H.a ? qtPers(H.a) : null,
+nom = d ? d.n : 'lui',
+art = k => (typeof parArt === 'function' ? parArt(k) : CAT[k].n),
+du = k => ('de ' + art(k)).replace('de le ', 'du ').replace('de les ', 'des '),
+au = k => ('à ' + art(k)).replace('à le ', 'au ').replace('à les ', 'aux '),
+n = qtCombien(E),
+cpt = n > 1 ? ' (' + Math.min(n, Math.floor(H.e === qtEtapes(D).indexOf(E) ? H.n || 0 : 0)) + ' / ' + n + ')' : '';
+if (E.txt)
+return (
+E.txt
+.replace(/\{nom\}/g, nom)
+.replace(/\{ami\}/g, a ? a.n : 'son ami')
+.replace(/\{n\}/g, n) + cpt
+);
+switch (E.t) {
+case 'avoir':
+return 'Achète ' + VIE_T.plats[E.plat].un + ' à la Cuisine de la Taverne';
+case 'donner':
+return (
+'Apporte ' +
+(E.plat
+? VIE_T.plats[E.plat].un
+: [E.or && E.or + ' or', E.az && E.az + ' Alzium', E.mb && E.mb + ' Marbrufle']
+.filter(Boolean)
+.join(' et ')) +
+' à ' +
+nom
+);
+case 'entrer':
+return 'Entre ' + au(E.k);
+case 'aller':
+return 'Va ' + au(E.k);
+case 'parler':
+return 'Parle à ' + (a ? a.n : 'son ami');
+case 'offrir':
+return 'Offre un plat à ' + (a ? a.n : 'son ami');
+case 'poser':
+return 'Pose ' + vieUnDecor(E.k) + ' près de chez ' + nom;
+case 'dragons':
+return 'Abats ' + n + ' bébés dragons' + cpt;
+case 'mannequin':
+return 'Touche ' + n + ' fois un mannequin du Camp' + cpt;
+case 'partie':
+return n > 1 ? 'Finis ' + n + ' parties' + cpt : 'Finis une partie, par le portail que tu veux';
+case 'defi':
+return 'Réclame la récompense d’un défi à la Taverne';
+case 'ameliorer':
+return 'Lance l’amélioration d’un bâtiment';
+case 'metier':
+return 'À la Mairie, donne un métier à un habitant sans travail';
+case 'suivre':
+return 'Reste aux côtés de ' + nom + ' pendant ' + E.s + ' secondes' + cpt.replace(/\(\d+/, m => m);
+case 'trouver':
+return 'Retrouve ' + (E.quoi || 'ses affaires') + cpt;
+case 'rendre':
+return 'Retourne voir ' + nom;
+}
+return '';
+}
+function qtFait(t, a, b) {
+if (!qtOn()) return;
+let vu = false;
+for (const H of qtPorteurs()) {
+const E = qtEtape(H);
+if (!E) continue;
+let ok = false;
+if (E.t === 'entrer') ok = t === 'entrer' && E.k === a;
+else if (E.t === 'dragons') ok = t === 'dragon';
+else if (E.t === 'mannequin') ok = t === 'mannequin';
+else if (E.t === 'partie') ok = t === 'partie';
+else if (E.t === 'defi') ok = t === 'defi';
+else if (E.t === 'ameliorer') ok = t === 'ameliorer';
+else if (E.t === 'offrir') ok = t === 'offrir' && a === H.a;
+if (!ok) continue;
+H.n = (H.n || 0) + 1;
+vu = true;
+if (H.ch) qtChapAide(1);
+if (H.n >= qtCombien(E)) qtAvance(H);
+else if (qtCombien(E) > 1) qtAnnonce(qtTitre(H) + ' · ' + H.n + ' / ' + qtCombien(E));
+}
+if (vu) {
+persist();
+qtSync();
+}
+}
+function qtPorteurs() {
+const s = qtS(),
+L = [];
+for (const Q of s.h)
+if (Q.st === 1) {
+qtLie(Q, Q.D || qtDef(Q.id));
+if (Q.D) L.push(Q);
+}
+const C = typeof qtChapPorteur === 'function' ? qtChapPorteur() : null;
+if (C) L.push(C);
+return L;
+}
+const qtTitre = H => (H.ch ? 'Chapitre ' + H.ch + ' · ' + H.D.n : H.D.n);
+function qtAnnonce(t, marque) {
+vieDire(t, marque || '');
+QQ.dit = performance.now();
+QQ.der = t;
+}
+function qtAvance(H) {
+const L = qtEtapes(H.D),
+E0 = L[H.e];
+H.e++;
+H.n = 0;
+if (E0 && E0.t === 'trouver' && H.o) delete H.o.pts;
+const E = L[H.e];
+if (!E) {
+if (H.ch) qtChapFini(H);
+else qtFinir(H);
+return;
+}
+qtEtapeDebut(H, E);
+if (!H.ch) qtAnnonce(H.D.n + ' : ' + qtEtapeTexte(H, E).replace(/^./, c => c.toLowerCase()));
+else qtChapEtape(H, E);
+SND.play('tick');
+persist();
+qtSync();
+}
+function qtEtapeDebut(H, E) {
+H.o = H.o && typeof H.o === 'object' ? H.o : {};
+const d = H.d ? qtPers(H.d) : null;
+if (E.t === 'poser') H.o.c0 = d ? qtDecorsPres(d, E.k) : 0;
+else if (E.t === 'metier') H.o.l0 = metLibres(metRep());
+else if (E.t === 'trouver' && !H.ch) H.o.pts = qtSemer(H, E);
+}
+function qtDecorsPres(p, k) {
+const c = vieChez(p);
+if (!c) return 0;
+const R = VIE_T.decorRayon + (c.B ? rOf(c.B) : 0);
+return save.vil.filter(B => B.t === k && Math.hypot(B.x - c.x, B.z - c.z) < R).length;
+}
+function qtSemer(H, E) {
+const d = H.d ? qtPers(H.d) : null,
+N = d ? vieN(d) : null,
+c = N ? { x: N.x, z: N.z } : (d && vieChez(d)) || { x: LB.x, z: LB.z },
+T = QT_T.hab.perdus,
+pts = [];
+for (let i = 0; i < E.n; i++) {
+let p = null;
+for (let k = 0; k < 40 && !p; k++) {
+const a = Math.random() * 6.2832,
+r = T[0] + Math.random() * (T[1] - T[0]) * (k < 25 ? 1 : 0.5),
+x = c.x + Math.sin(a) * r,
+z = c.z + Math.cos(a) * r;
+if (pnjFree(x, z) && !pts.some(q => Math.hypot(q[0] - x, q[1] - z) < 9))
+p = [Math.round(x * 10) / 10, Math.round(z * 10) / 10, 0];
+}
+pts.push(p || [Math.round((c.x + 6 + i * 3) * 10) / 10, Math.round((c.z + 6) * 10) / 10, 0]);
+}
+return pts;
+}
+function qtEtapeVue(H, E, pas) {
+const d = H.d ? qtPers(H.d) : null,
+T = QT_T.hab;
+switch (E.t) {
+case 'avoir':
+return (vieS().pl[E.plat] || 0) > 0;
+case 'aller': {
+const B = qtBat(E.k);
+return !!B && qtDist(B.x, B.z) < rOf(B) + T.pres;
+}
+case 'poser':
+return !!d && qtDecorsPres(d, E.k) > (H.o.c0 || 0);
+case 'metier':
+return metLibres(metRep()) < (H.o.l0 === undefined ? 1e9 : H.o.l0);
+case 'suivre': {
+const N = d ? vieN(d) : null;
+if (N && N.g.visible && qtDist(N.x, N.z) < T.suivre && LB.on && !vieBoude(d)) {
+H.n = (H.n || 0) + pas;
+QQ.suit = { H, t: performance.now() };
+if (!H.o.dit) {
+H.o.dit = 1;
+vieBulle(N, vieTexte(vieTire(QT_DIT.suivre), d), 2800);
+}
+}
+return H.n >= E.s;
+}
+case 'trouver': {
+const pts = H.ch ? qtChapPts(H, E) : H.o.pts || (H.o.pts = qtSemer(H, E)),
+R = H.ch ? QT_T.chap.cherche : T.cherche;
+for (let i = 0; i < pts.length; i++) {
+const q = pts[i];
+if (q[2] || (E.piste && i !== (H.n || 0))) continue;
+if (LB.on && qtDist(q[0], q[1]) < R) {
+q[2] = 1;
+H.n = (H.n || 0) + 1;
+SND.play('coin');
+if (typeof cbBurst === 'function') cbBurst(q[0], hAt(q[0], q[1]) + 0.8, q[1], E.el || 'elec', 8, 0.7);
+if (H.ch) qtChapAide(1);
+if (H.n < E.n) qtAnnonce((E.un || 'Trouvé') + ' · ' + H.n + ' / ' + E.n);
+persist();
+qtSync();
+}
+}
+return (H.n || 0) >= E.n;
+}
+}
+return false;
+}
+function qtPeutDonner(D, p, pris) {
+if (!p || p.hors || pris.has(p.id)) return false;
+if (D.par) return p.j === D.par;
+return p.q === 'h';
+}
+function qtTirage(force) {
+const s = qtS(),
+j = vieJour();
+if (!force && s.j === j) return false;
+s.hier = s.j === j ? s.hier : s.h.map(Q => Q.id);
+s.h = s.h.filter(Q => Q.st === 1 && qtDef(Q.id) && qtPers(Q.d));
+s.j = j;
+const n = Math.max(1, Math.round(QT_T.hab.parJour * vieQuetesK())),
+gens = vieGens(),
+pris = new Set(s.h.map(Q => Q.d)),
+deja = new Set(s.h.map(Q => Q.id)),
+ok = D =>
+!deja.has(D.id) &&
+(D.il || []).every(t => qtBat(t)) &&
+(!D.si || qtSi(D.si)) &&
+gens.some(p => qtPeutDonner(D, p, pris)),
+L = QT_HAB.filter(ok),
+frais = L.filter(D => !s.hier.includes(D.id));
+let reste = frais.length >= n ? frais : L;
+for (let i = 0; i < n && reste.length; i++) {
+const D = vieTire(reste),
+p = vieTire(gens.filter(p => qtPeutDonner(D, p, pris))),
+amis = gens.filter(q => q !== p && q.q === 'h' && !pris.has(q.id));
+deja.add(D.id);
+if (p && (!D.ami || amis.length)) {
+pris.add(p.id);
+const Q = { u: 'q' + ++s.n, id: D.id, d: p.id, st: 0, e: 0, n: 0, o: {} };
+if (D.ami) {
+Q.a = vieTire(amis).id;
+pris.add(Q.a);
+}
+s.h.push(Q);
+}
+reste = reste.filter(ok);
+}
+QQ.neuf = s.h.filter(Q => Q.st === 0).length;
+persist();
+return true;
+}
+function qtSi(k) {
+if (k === 'libres') return metLibres(metRep()) > 0 && METK.some(m => (metRep()[m] || 0) < metPostes(m));
+if (k === 'bebes') return typeof bebOn === 'function';
+if (k === 'ameliorable')
+return save.vil.some(B => CAT[B.t].up && !B.o && B.t !== 'maison' && lvOf(B) < (CAT[B.t].mx || 3));
+return true;
+}
+const qtDe = p => qtS().h.filter(Q => Q.d === p.id && Q.st < 2),
+qtActives = () => qtS().h.filter(Q => Q.st === 1);
+function qtAccepter(Q) {
+const D = qtDef(Q.id),
+p = qtPers(Q.d);
+if (!D || !p || Q.st !== 0) return false;
+if (vieBoude(p)) {
+toast(p.n + ' boude : fais-toi pardonner d’abord');
+return false;
+}
+if (qtActives().length >= QT_T.hab.actives) {
+toast('Tu as déjà ' + QT_T.hab.actives + ' quêtes en cours : finis-en une d’abord');
+toastT = 3.5;
+return false;
+}
+Q.st = 1;
+Q.e = 0;
+Q.n = 0;
+Q.o = {};
+qtLie(Q, D);
+Q.t = Date.now();
+qtEtapeDebut(Q, qtEtape(Q));
+qtAnnonce('Quête acceptée · ' + D.n, 'new');
+SND.play('pure');
+persist();
+qtSync();
+return true;
+}
+function qtAbandonner(Q) {
+if (Q.st !== 1) return;
+Q.st = 0;
+Q.e = Q.n = 0;
+Q.o = {};
+toast('Quête abandonnée. ' + (qtPers(Q.d) ? qtPers(Q.d).n : 'Il') + ' la propose toujours');
+toastT = 3;
+persist();
+qtSync();
+}
+function qtPeutDonnerEtape(E) {
+if (E.plat) return (vieS().pl[E.plat] || 0) > 0;
+return matPeut(qtPrixEtape(E));
+}
+function qtDonner(Q) {
+const E = qtEtape(Q),
+p = qtPers(Q.d);
+if (!E || E.t !== 'donner' || !p) return false;
+if (!qtPeutDonnerEtape(E)) {
+toast(E.plat ? 'Tu n’as pas ' + VIE_T.plats[E.plat].un + ' dans ta besace' : matPourquoi(qtPrixEtape(E)));
+SND.play('tick');
+return false;
+}
+if (E.plat) vieS().pl[E.plat]--;
+else if (!matPayer(qtPrixEtape(E), 'quete')) return false;
+SND.play('place');
+qtAvance(Q);
+lobSync();
+return true;
+}
+function qtGain(D) {
+const T = QT_T.hab,
+k = 1 + T.parNiveau * (qtNiv() - 1),
+r5 = v => Math.round(v / 5) * 5;
+return { or: r5((T.or[D.rec] || T.or.petit) * k), ecl: r5((T.eclats[D.rec] || 0) * k) };
+}
+const qtGainTexte = g =>
+[
+g.or && '+' + g.or + ' or',
+g.ecl && '+' + g.ecl + ' éclats',
+g.az && '+' + g.az + ' Alzium',
+g.mb && '+' + g.mb + ' Marbrufle'
+]
+.filter(Boolean)
+.join(' · ');
+function qtPayer(g, x, z) {
+const de = x === undefined ? undefined : { x, y: hAt(x, z) + 1.4, z };
+if (g.or) save.gold += g.or;
+if (g.ecl) save.sh[tHero] += g.ecl;
+if (typeof gainsVol === 'function' && (g.or || g.ecl)) gainsVol({ de, or: g.or, ecl: g.ecl });
+if (g.az || g.mb) matGagner({ az: g.az, mb: g.mb }, de);
+}
+function qtFinir(Q) {
+const s = qtS(),
+D = Q.D || qtDef(Q.id),
+p = qtPers(Q.d),
+N = p ? vieN(p) : null,
+g = qtGain(D);
+Q.st = 2;
+s.f[D.id] = (s.f[D.id] || 0) + 1;
+s.tot = (s.tot || 0) + 1;
+qtPayer(g, N ? N.x : undefined, N ? N.z : undefined);
+if (p) {
+const m = vieMem(p);
+m.s = (m.s || 0) + 1;
+vieAmitie(p, VIE_T.amitie.service, 'service');
+if (N) {
+N.vmerci = performance.now() + 2600;
+vieBulle(N, vieTexte(D.merci || vieTire(QT_DIT.merci), p), 4200);
+}
+}
+qtEv('service');
+qtAnnonce('Quête finie · ' + D.n + ' · ' + qtGainTexte(g), 'rec');
+SND.play('coin');
+VV.hu = null;
+persist();
+lobSync();
+qtSync();
+}
+function qtEv(k, v) {
+const s = qtS();
+if (!Array.isArray(s.ev)) s.ev = [];
+s.ev.push({ k, t: Date.now(), v: v === undefined ? 1 : v });
+if (s.ev.length > 40) s.ev.splice(0, s.ev.length - 40);
+VV.hu = null;
+}
+function qtHumeur(met, now) {
+if (!qtOn()) return;
+const B = QT_T.hab.humeur;
+let a = 0;
+for (const e of qtS().ev || [])
+if (e.k === 'service') {
+const h = (now - e.t) / 3.6e6;
+if (h >= 0 && h < B[1]) a += B[0] * (e.v || 1) * (1 - h / B[1]);
+}
+met('Des services rendus aux habitants', Math.min(QT_T.hab.humeurMax, a));
+if (typeof qtFxHumeur === 'function') qtFxHumeur(met, now);
+}
+function qtParler(p) {
+if (!qtOn() || !p) return null;
+let vue = null;
+for (const Q of qtActives()) {
+qtLie(Q, Q.D || qtDef(Q.id));
+const E = Q.D && qtEtape(Q);
+if (!E) continue;
+if (Q.d === p.id) {
+vue = vue || Q;
+if (E.t === 'rendre' && !vieBoude(p)) {
+qtAvance(Q);
+return Q;
+}
+} else if (Q.a === p.id && E.t === 'parler' && !vieBoude(p)) {
+const N = vieN(p),
+d = qtPers(Q.d);
+if (N) vieBulle(N, vieTexte(Q.D.ditAmi || vieTire(QT_DIT.ami), p, { autre: d ? d.n : '' }), 3800);
+qtAvance(Q);
+return null;
+}
+}
+return vue || qtDe(p)[0] || null;
+}
+function qtMarque(N) {
+const p = N.P;
+if (!p || !qtOn() || vieBoude(p) || vieBrute()) return '';
+let m = '';
+for (const Q of qtS().h) {
+if (Q.st === 2) continue;
+if (Q.d === p.id) {
+if (Q.st === 0) m = m || 'qnew';
+else {
+const E = qtEtape({ D: Q.D || qtDef(Q.id), e: Q.e });
+if (E && (E.t === 'rendre' || (E.t === 'donner' && qtPeutDonnerEtape(E)))) return 'qfin';
+m = m || 'qcours';
+}
+} else if (Q.st === 1 && Q.a === p.id) {
+const E = qtEtape({ D: Q.D || qtDef(Q.id), e: Q.e });
+if (E && (E.t === 'parler' || E.t === 'offrir')) return 'qcible';
+}
+}
+return m;
+}
+function qtPhrase(N) {
+const p = N.P;
+if (!p || !qtOn()) return null;
+const Q = qtDe(p)[0];
+if (!Q || Math.random() > 0.75) return null;
+const D = qtDef(Q.id);
+if (!D) return null;
+return vieTexte(Q.st === 0 ? vieTire(QT_DIT.appel) : D.rappel || vieTire(QT_DIT.rappel), p);
+}
+function qtTick(now) {
+if (now - QQ.t < 500) return;
+const pas = Math.min(2, (now - (QQ.t || now)) / 1000);
+QQ.t = now;
+if (!qtOn()) return;
+if (!PAY.pnj.some(N => N.P)) return;
+const s = qtS();
+if (qtTirage() && QQ.neuf) {
+const n = QQ.neuf;
+setTimeout(() => {
+if (qtOn())
+qtAnnonce(
+n > 1 ? n + ' habitants ont besoin de toi aujourd’hui' : 'Un habitant a besoin de toi aujourd’hui',
+'new'
+);
+}, 3500);
+}
+let chg = false;
+for (const H of qtPorteurs()) {
+const E = qtEtape(H);
+if (!E) continue;
+if (!H.ch && !qtPers(H.d)) {
+H.st = 2;
+chg = true;
+continue;
+}
+if (qtEtapeVue(H, E, pas)) {
+qtAvance(H);
+chg = true;
+}
+}
+if (typeof qtChoixTick === 'function') qtChoixTick(now, pas);
+if (typeof qtChapTick === 'function') qtChapTick(now, pas);
+if (chg) persist();
+void s;
+}
+function qtSync() {
+if (typeof qtJournalSync === 'function') qtJournalSync();
+if (typeof vieFicheSync === 'function') vieFicheSync();
+}
+function qtDevHtml(B) {
+if (!vieIci() || !vieOn()) return '';
+const on = vieOpts().l2 !== 0;
+let h = B('qt:l2', 'Le livre · lot 2 : les quêtes : ' + (on ? 'oui' : 'non'), on);
+if (on) {
+const s = qtS(),
+v = s.c.v,
+C = typeof qtChapPorteur === 'function' ? qtChapPorteur() : null;
+h +=
+B('qt:jour', '· Tirer de nouvelles demandes d’habitants (' + s.h.filter(Q => Q.st === 0).length + ' proposées)') +
+B('qt:etape', '· Finir l’étape en cours de mes quêtes d’habitants') +
+B('qt:vis', v ? '· Renvoyer le visiteur (' + v.id + ')' : '· Faire venir le visiteur suivant') +
+QT_CHOIX.map(D => B('qt:v:' + D.id, '·· Visiteur : ' + D.n, !!(v && v.id === D.id))).join('') +
+B('qt:fx', '· Finir toutes les suites des visiteurs (' + s.fx.length + ')') +
+B('qt:ch1', '· Histoire : (re)vivre le chapitre 1', !!(C && C.ch === 1)) +
+B('qt:ch2', '· Histoire : (re)vivre le chapitre 2', !!(C && C.ch === 2)) +
+B('qt:chE', '· Histoire : finir l’étape en cours') +
+B('qt:raz', '· Remettre les quêtes à zéro');
+}
+return h;
+}
+function qtDev(a) {
+if (typeof a !== 'string' || !a.startsWith('qt:')) return false;
+if (a === 'qt:l2') {
+vieOptPose('l2', vieOpts().l2 !== 0 ? 0 : 1);
+if (!qtOn() && typeof qtEteindre === 'function') qtEteindre();
+return true;
+}
+if (!qtOn()) return true;
+const s = qtS();
+if (a === 'qt:jour') {
+s.hier = [];
+s.h = s.h.filter(Q => Q.st === 1);
+qtTirage(true);
+toast(s.h.filter(Q => Q.st === 0).length + ' demandes d’habitants');
+} else if (a === 'qt:etape') {
+const L = qtActives();
+for (const Q of L) {
+qtLie(Q, Q.D || qtDef(Q.id));
+if (Q.D) qtAvance(Q);
+}
+if (!L.length) toast('Aucune quête d’habitant en cours');
+} else if (a === 'qt:vis') {
+if (s.c.v) qtVisPartir(true);
+else qtVisVenir();
+} else if (a.startsWith('qt:v:')) {
+if (s.c.v) qtVisPartir(true);
+qtVisVenir(a.slice(5), true);
+} else if (a === 'qt:fx') {
+for (const f of s.fx) f.fin = Date.now() - 1;
+qtFxTick(Date.now());
+toast('Les suites des visiteurs sont finies');
+} else if (a === 'qt:ch1' || a === 'qt:ch2') qtChapLancer(+a[5], true);
+else if (a === 'qt:chE') {
+const C = qtChapPorteur();
+if (C) qtAvance(C);
+else toast('Aucun chapitre en cours');
+} else if (a === 'qt:raz') {
+delete save.qt;
+if (typeof qtEteindre === 'function') qtEteindre();
+toast('Les quêtes repartent de zéro');
+}
+persist();
+qtSync();
+return true;
+}
+const qtVisDef = id => QT_CHOIX.find(D => D.id === id) || null,
+qtVis = () => (qtOn() ? qtS().c.v || null : null);
+function qtVisVenir(id, force) {
+if (!qtOn()) return null;
+const s = qtS();
+if (s.c.v) return null;
+let D = id ? qtVisDef(id) : null;
+if (!D) {
+const neufs = QT_CHOIX.filter(D => !s.c.vus[D.id]),
+L = neufs.length ? neufs : QT_CHOIX.filter(D => D.id !== s.c.dernier);
+D = vieTire(L.length ? L : QT_CHOIX);
+}
+s.c.v = { id: D.id, t: Date.now(), st: 'vient' };
+s.c.der = Date.now();
+s.c.dernier = D.id;
+qtAnnonce(D.arrive, 'new');
+SND.play('pure');
+persist();
+qtSync();
+void force;
+return s.c.v;
+}
+function qtVisPartir(toutDeSuite) {
+const s = qtS(),
+v = s.c.v;
+if (!v) return;
+if (toutDeSuite) {
+delete s.c.v;
+s.fx = s.fx.filter(f => !(f.src === v.id && f.avec));
+} else v.st = 'part';
+persist();
+qtSync();
+}
+function qtVisParti() {
+const s = qtS();
+delete s.c.v;
+persist();
+qtSync();
+}
+function qtChoixPourquoi(ch) {
+const v = qtVis(),
+D = v && qtVisDef(v.id),
+C = D && D[ch];
+if (!C || v.st !== 'attend') return 'Il n’attend pas de réponse';
+if (!qtChef()) return 'C’est le chef du crew qui décide';
+if (C.cout && !matPeut(C.cout)) return matPourquoi(C.cout);
+return '';
+}
+function qtChoisir(ch) {
+const s = qtS(),
+v = s.c.v,
+D = v && qtVisDef(v.id),
+C = D && D[ch],
+why = qtChoixPourquoi(ch);
+if (why) {
+toast(why);
+SND.play('tick');
+return false;
+}
+if (C.cout && !matPayer(C.cout, 'quete')) return false;
+v.ch = ch;
+v.st = 'part';
+s.c.vus[D.id] = ch;
+s.c.n = (s.c.n || 0) + 1;
+for (const f of C.fx) qtFxFaire(D, f, v);
+qtAnnonce(D.n + ' · ' + C.n, 'rec');
+SND.play('coin');
+VV.hu = null;
+persist();
+lobSync();
+qtSync();
+return true;
+}
+function qtFxFaire(D, f, v) {
+const s = qtS(),
+now = Date.now(),
+h = n => (n > 0 ? now + n * 3.6e6 : 0),
+garde = o => s.fx.push(Object.assign({ src: D.id }, o));
+switch (f[0]) {
+case 'or':
+case 'az':
+case 'ecl':
+case 'mb':
+qtPayer({ [f[0]]: f[1] }, (QQ.vis || LB).x, (QQ.vis || LB).z);
+break;
+case 'humeur':
+vieEv(f[1], f[2]);
+break;
+case 'prod':
+case 'prix':
+garde({ k: f[0], v: f[1], fin: h(f[2]) });
+break;
+case 'hab': {
+const avant = new Set(vieGens('h').map(p => p.id));
+s.c.hab = (s.c.hab || 0) + f[1];
+if (typeof pnjMake === 'function') pnjMake();
+const neufs = vieGens('h').filter(p => !avant.has(p.id));
+if (neufs.length)
+setTimeout(() => {
+if (qtOn())
+qtAnnonce(
+neufs.map(p => p.n).join(' et ') + (neufs.length > 1 ? ' s’installent' : ' s’installe') + ' au village',
+'new'
+);
+}, 4500);
+else s.c.hab -= f[1];
+break;
+}
+case 'objet':
+garde({ k: 'objet', m: f[1], lieu: f[2], fin: h(f[3]) });
+break;
+case 'reste':
+v.st = 'reste';
+v.lieu = f[1];
+v.fin = h(f[2]);
+v.pose = f[3] || '';
+break;
+case 'part':
+if (v.st !== 'reste' && v.st !== 'fuit') v.st = 'part';
+break;
+case 'gardes':
+v.st = 'fuit';
+QQ.gardes = performance.now();
+SND.play('sifflet');
+break;
+case 'bande':
+garde(Object.assign({ k: 'bande', t: now + (f[1].delai || 0) * 1000, fin: 0 }, f[1]));
+break;
+case 'fete':
+if (typeof vieFeteLancer === 'function') vieFeteLancer(true);
+break;
+case 'panique':
+QQ.panique = performance.now();
+break;
+case 'mascotte':
+garde({ k: 'mascotte', fin: h(f[1]) });
+break;
+case 'chasse':
+garde({ k: 'chasse', part: f[2] || 0.5, fin: h(f[1]), avec: 1 });
+break;
+case 'ecoute':
+garde({ k: 'ecoute', fin: h(f[1]), avec: 1 });
+break;
+case 'tic':
+garde({ k: 'tic', mot: f[1], fin: h(f[2]) });
+break;
+case 'fleurs':
+garde({ k: 'fleurs', n: f[1], fin: h(f[2]), g: Math.floor(Math.random() * 1e6) });
+break;
+case 'arbre':
+garde({ k: 'arbre', t0: now, fin: h(f[1]) });
+break;
+}
+}
+const qtFx = k => (qtOn() ? qtS().fx.filter(f => f.k === k) : []);
+const qtProdK = () => qtFx('prod').reduce((a, f) => a * (f.v || 1), 1),
+qtPrixK = () => qtFx('prix').reduce((a, f) => a * (f.v || 1), 1),
+qtHabPlus = () => (qtOn() ? Math.max(0, Math.min(4, qtS().c.hab || 0)) : 0);
+function qtTic() {
+const L = qtFx('tic');
+return L.length && Math.random() < 0.34 ? vieTire(L).mot : null;
+}
+function qtReste(fin) {
+const d = fin - Date.now();
+if (!(fin > 0)) return '';
+return d > 5.4e6 ? 'encore ' + Math.round(d / 3.6e6) + ' h' : 'encore ' + Math.max(1, Math.round(d / 60000)) + ' min';
+}
+function qtFxListe() {
+const L = [],
+pc = v => Math.round(Math.abs(v - 1) * 100) + ' %';
+for (const f of qtOn() ? qtS().fx : []) {
+const D = qtVisDef(f.src),
+de = D ? D.nom : '';
+let t = '';
+if (f.k === 'prod') t = 'Le village produit ' + pc(f.v) + (f.v > 1 ? ' plus vite' : ' moins vite');
+else if (f.k === 'prix') t = 'Le Marchand vend ' + pc(f.v) + (f.v > 1 ? ' plus cher' : ' moins cher');
+else if (f.k === 'objet' && f.m === 'oeuf')
+t = f.garde ? 'L’œuf de dragon est à toi' : 'L’œuf de dragon est sur la place';
+else if (f.k === 'objet' && f.m === 'banniere') t = 'La bannière du Roi des nuages flotte sur la place';
+else if (f.k === 'objet' && f.m === 'lueur') t = 'L’eau du village brille';
+else if (f.k === 'objet' && f.m === 'champis') t = 'Des champignons géants au bord de l’île';
+else if (f.k === 'bande' && !f.id)
+t = f.oeuf ? 'Un dragon en colère approche' : 'Une bande de bébés dragons approche';
+else if (f.k === 'bande' && f.oeuf) t = 'Un dragon en colère veut reprendre son œuf : abats-le';
+else if (f.k === 'mascotte') t = 'Un bébé dragon habite sur la place';
+else if (f.k === 'chasse') t = 'Hilda abat la moitié de chaque bande de bébés dragons';
+else if (f.k === 'ecoute') t = 'Lyra joue sur la place';
+else if (f.k === 'tic') t = 'Les villageois : « ' + f.mot + ' »';
+else if (f.k === 'fleurs') t = 'Des fleurs partout dans le village';
+else if (f.k === 'arbre') t = 'L’arbre de Dame Pollen pousse sur la place';
+if (t) L.push({ t, s: [de, qtReste(f.fin)].filter(Boolean).join(' · ') });
+}
+return L;
+}
+function qtChoixTick(now) {
+const s = qtS(),
+T = QT_T.choix,
+t = Date.now(),
+v = s.c.v;
+if (!QQ.arr) QQ.arr = now;
+qtFxTick(t);
+if (!v) {
+const ecart = (T.ecart * 3.6e6) / Math.max(0.1, vieVisiteursK());
+if (t - (s.c.der || 0) >= ecart && now - QQ.arr > T.delai * 1000 && LB.on && !lobOv() && !window.__novisiteur)
+qtVisVenir();
+return;
+}
+if (v.st === 'attend' && t - v.t > T.attente * 3.6e6) {
+const D = qtVisDef(v.id);
+v.st = 'part';
+toast((D ? D.nom : 'Le visiteur') + ' s’est lassé d’attendre : il repart');
+toastT = 4;
+persist();
+} else if (v.st === 'reste' && v.fin && t > v.fin) {
+const D = qtVisDef(v.id);
+v.st = 'part';
+s.fx = s.fx.filter(f => !(f.src === v.id && f.avec));
+toast((D ? D.nom : 'Le visiteur') + ' reprend la route');
+toastT = 4;
+persist();
+}
+}
+function qtFxTick(t) {
+const s = qtS();
+let chg = false;
+for (const f of s.fx.slice()) {
+if (f.k === 'bande') {
+if (qtBandeTick(f, t)) chg = true;
+continue;
+}
+if (f.fin > 0 && t > f.fin) {
+s.fx.splice(s.fx.indexOf(f), 1);
+chg = true;
+}
+}
+if (chg) {
+VV.hu = null;
+persist();
+qtSync();
+}
+}
+const qtBandeDe = f => (typeof BEB === 'object' ? BEB.dev.find(B => B.id === f.id) || null : null),
+qtBandeMorte = B => B.dr.every((_, j) => bebMasque(B) & (1 << j));
+function qtBandeTick(f, t) {
+const s = qtS(),
+ote = () => s.fx.splice(s.fx.indexOf(f), 1);
+if (typeof bebVenir !== 'function') return false;
+let B = f.id ? qtBandeDe(f) : null;
+if (!B) {
+if (t < f.t) return false;
+if (f.id && !f.tenir) {
+ote();
+return true;
+}
+B = bebVenir();
+const oeuf = f.oeuf && s.fx.find(o => o.k === 'objet' && o.m === 'oeuf'),
+L = oeuf && typeof qtLieu === 'function' ? qtLieu('place') : null;
+while (B.dr.length > f.n) B.dr.pop();
+while (B.dr.length < f.n) B.dr.push(Object.assign({}, B.dr[0], { a0: B.dr.length * 1.3, ph: B.dr.length }));
+if (f.coups)
+for (const d of B.dr) {
+d.need = f.coups;
+d.col = 'dore';
+d.R = 11;
+d.h = 9;
+d.lp = 9;
+}
+if (f.oeuf) B.gros = 2.6;
+if (L) {
+B.cx = L.x;
+B.cz = L.z;
+}
+B.qt = f.src;
+B.rage = bebT() + 3600;
+const neuve = !f.id;
+f.id = B.id;
+if (neuve && f.tenir) f.fin = t + f.tenir * 1000;
+if (neuve && f.oeuf) qtAnnonce('Un dragon en colère vient reprendre son œuf : abats-le !', '');
+return true;
+}
+if (qtBandeMorte(B)) {
+ote();
+if (f.oeuf) {
+const o = s.fx.find(o => o.k === 'objet' && o.m === 'oeuf');
+if (o) o.garde = 1;
+if (f.az) qtPayer({ az: f.az }, LB.x, LB.z);
+qtAnnonce('Le dragon renonce : l’œuf est à toi !' + (f.az ? ' · +' + f.az + ' Alzium' : ''), 'rec');
+SND.play('pure');
+}
+return true;
+}
+if (f.fin > 0 && t > f.fin) {
+ote();
+if (f.oeuf) {
+s.fx = s.fx.filter(o => !(o.k === 'objet' && o.m === 'oeuf'));
+QQ.oeufPris = performance.now();
+qtAnnonce('Le dragon a repris son œuf. Tes 120 or, eux, ne reviendront pas', '');
+SND.play('boom', 0.5);
+}
+B.t0 = bebT() - BEB.vie + 8;
+return true;
+}
+return false;
+}
+function qtBebes(B, k) {
+if (!qtOn()) return false;
+if (k === 'attaque') {
+const f = qtFx('chasse')[0];
+if (f && !B.qt) setTimeout(() => qtChasseTirer(B, f.part), 4500);
+}
+return typeof qtTreve === 'function' && qtTreve() && !B.qt;
+}
+function qtChasseTirer(B, part) {
+if (!qtOn() || !qtFx('chasse').length) return;
+const n = Math.max(1, Math.floor(B.dr.length * part)),
+L = bebTous()
+.filter(r => r.B === B && !r.mort && !r.gone)
+.slice(0, n);
+qtAnnonce('Hilda épaule son arbalète : ' + n + ' dragons de moins', 'rec');
+if (!L.length) {
+for (let i = 0, k = 0; i < B.dr.length && k < n; i++)
+if (!(bebMasque(B) & (1 << i))) {
+bebTuerMasque(B, i);
+matGagner({ az: BAR.dragon[B.dr[i].col] || 0 });
+k++;
+}
+return;
+}
+L.forEach((r, i) =>
+setTimeout(
+() => {
+if (r.mort || r.gone) return;
+if (typeof qtTrait === 'function') qtTrait(r.x, r.y, r.z);
+bebTue(r);
+},
+700 * i + 200
+)
+);
+B.rage = bebT() + 120;
+for (const q of bebTous()) if (q.B === B && !q.mort) q.ch = bebT() + 60;
+}
+const qtChapDef = k => QT_CHAP.find(D => D.k === k) || null;
+function qtLie(H, D, ch) {
+if (H.D !== D) Object.defineProperty(H, 'D', { value: D, enumerable: false, writable: true, configurable: true });
+if (ch && H.ch !== ch)
+Object.defineProperty(H, 'ch', { value: ch, enumerable: false, writable: true, configurable: true });
+return H;
+}
+function qtChapPorteur() {
+if (!qtOn()) return null;
+const s = qtS().ch;
+if (!s.k) {
+const D = QT_CHAP.find(D => D.de === qtNiv() && !D.ferme && !s.fini[D.k]);
+if (!D) return null;
+qtChapLancer(D.k);
+}
+const D = qtChapDef(s.k);
+if (!D || D.ferme) return null;
+if (!Number.isFinite(s.e)) s.e = 0;
+if (!Number.isFinite(s.n)) s.n = 0;
+return qtLie(s, D, D.k);
+}
+function qtChapLancer(k, rejoue) {
+const s = qtS().ch,
+D = qtChapDef(k);
+if (!D || D.ferme) return false;
+s.k = k;
+s.e = 0;
+s.n = 0;
+s.o = {};
+s.aide = {};
+s.t = Date.now();
+if (rejoue) {
+delete s.fini[k];
+s.rej = 1;
+if (k === 2) delete s.treve;
+} else delete s.rej;
+qtLie(s, D, k);
+qtEtapeDebutChap(s, D.et[0]);
+QQ.chapNeuf = performance.now();
+setTimeout(
+() => {
+if (qtOn() && qtS().ch.k === k) qtAnnonce('Histoire du crew · chapitre ' + k + ' : ' + D.n, 'new');
+},
+rejoue ? 300 : 6000
+);
+persist();
+qtSync();
+return true;
+}
+function qtChapAide(n) {
+const s = qtS().ch,
+moi = viePseudo();
+s.aide[moi] = (s.aide[moi] || 0) + n;
+}
+function qtEtapeDebutChap(H, E) {
+H.o = H.o && typeof H.o === 'object' ? H.o : {};
+if (E.t === 'contribuer') H.o.c = { or: 0, az: 0, mb: 0 };
+if (E.t === 'trouver') delete H.o.pts;
+if (E.t === 'dragons') H.o.bt = 0;
+}
+function qtChapEtape(H, E) {
+qtEtapeDebutChap(H, E);
+qtAnnonce(
+'Chapitre ' + H.ch + ' · ' + E.titre + ' : ' + qtEtapeTexte(H, E).replace(/^./, c => c.toLowerCase()),
+'new'
+);
+}
+function qtChapLieu(k) {
+const s = qtS().ch,
+hall = qtBat('hall'),
+sig = (hall ? Math.round(hall.x) + ',' + Math.round(hall.z) + ',' + lvOf(hall) : '') + '|' + Math.round(RI);
+if (!s.lx || s.lx.sig !== sig) s.lx = { sig };
+const Lx = s.lx;
+if (Lx[k]) return { x: Lx[k][0], z: Lx[k][1] };
+let p = null;
+if (k === 'brasero') {
+const B = hall || save.vil.find(B => CAT[B.t].up),
+R = B ? rOf(B) + 7 : 8,
+a0 = B ? B.r : 0;
+for (const da of [0.55, -0.55, 0.85, -0.85, 1.2, -1.2, 0.3])
+for (const dr of [0, 3, 6]) {
+const x = (B ? B.x : 0) + Math.sin(a0 + da) * (R + dr),
+z = (B ? B.z : 0) + Math.cos(a0 + da) * (R + dr);
+if (!p && qtLibre(x, z, 3.2)) p = [x, z];
+}
+p = p || [(B ? B.x : 0) + Math.sin(a0 + 0.55) * R, (B ? B.z : 0) + Math.cos(a0 + 0.55) * R];
+} else if (k === 'taniere') {
+const c = qtChapLieu('brasero'),
+T = QT_T.chap.piste;
+let best = -1e9;
+for (let i = 0; i < 36; i++) {
+const a = (i / 36) * 6.2832 + 0.4,
+r = T[0] + ((i * 7) % 5) * 0.25 * (T[1] - T[0]),
+x = c.x + Math.sin(a) * r,
+z = c.z + Math.cos(a) * r;
+if (!qtLibre(x, z, 9)) continue;
+const h = hAt(x, z),
+pente = Math.max(Math.abs(hAt(x + 5, z) - h), Math.abs(hAt(x, z + 5) - h), Math.abs(hAt(x - 5, z) - h)),
+loin = Math.min(...save.vil.filter(B => !CAT[B.t].pass).map(B => Math.hypot(B.x - x, B.z - z) - rOf(B)), 60),
+note = loin - pente * 30;
+if (note > best) {
+best = note;
+p = [x, z];
+}
+}
+p = p || [0, Math.min(RI - 16, 50)];
+}
+Lx[k] = [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10];
+return { x: Lx[k][0], z: Lx[k][1] };
+}
+function qtLibre(x, z, r) {
+if (Math.hypot(x, z) > RI - 6 - r || hAt(x, z) < -0.3) return false;
+for (const B of save.vil) if (!CAT[B.t].pass && Math.hypot(x - B.x, z - B.z) < rOf(B) + r) return false;
+for (const o of LOBS) if (Math.hypot(x - o[0], z - o[1]) < o[2] + r) return false;
+if (typeof citProche === 'function' && citProche(x, z, -4 - r)) return false;
+for (const o of PAY.obs) if (Math.hypot(x - o[0], z - o[1]) < o[2] + r * 0.5) return false;
+return true;
+}
+function qtChapPts(H, E) {
+if (H.o.pts && H.o.pts.length === E.n) return H.o.pts;
+const pts = [],
+libre = (x, z) => {
+for (let k = 0; k < 14; k++) {
+const a = k * 2.4,
+r = k * 1.6,
+px = x + Math.sin(a) * r,
+pz = z + Math.cos(a) * r;
+if (qtLibre(px, pz, 1.2)) return [Math.round(px * 10) / 10, Math.round(pz * 10) / 10, 0];
+}
+return [Math.round(x * 10) / 10, Math.round(z * 10) / 10, 0];
+};
+if (E.piste) {
+const a = qtChapLieu('brasero'),
+b = qtChapLieu('taniere'),
+dx = b.x - a.x,
+dz = b.z - a.z,
+L = Math.hypot(dx, dz) || 1;
+for (let i = 0; i < E.n; i++) {
+const u = 0.16 + (0.72 * i) / Math.max(1, E.n - 1),
+cote = (i % 2 ? 1 : -1) * Math.min(9, L * 0.07);
+pts.push(libre(a.x + dx * u + (-dz / L) * cote, a.z + dz * u + (dx / L) * cote));
+}
+} else {
+const c = qtChapLieu('brasero'),
+a0 = Math.random() * 6.2832;
+for (let i = 0; i < E.n; i++) {
+const a = a0 + (i / E.n) * 6.2832 + (Math.random() - 0.5) * 0.7,
+r = Math.min(RI - 14, 26 + Math.random() * 30);
+let x = c.x + Math.sin(a) * r,
+z = c.z + Math.cos(a) * r;
+const d = Math.hypot(x, z);
+if (d > RI - 12) {
+x *= (RI - 12) / d;
+z *= (RI - 12) / d;
+}
+pts.push(libre(x, z));
+}
+}
+H.o.pts = pts;
+persist();
+return pts;
+}
+function qtChapParler(qui) {
+const H = qtChapPorteur(),
+E = H && qtEtape(H);
+if (H && E && E.t === 'acteur' && E.qui === qui) {
+qtChapAide(1);
+qtAvance(H);
+return true;
+}
+return false;
+}
+function qtChapManque() {
+const H = qtChapPorteur(),
+E = H && qtEtape(H);
+if (!E || E.t !== 'contribuer') return null;
+const c = H.o.c || (H.o.c = { or: 0, az: 0, mb: 0 }),
+besoin = qtPrixEtape(E),
+manque = {},
+peux = {};
+let tot = 0,
+don = 0;
+for (const m of ['or', 'az', 'mb']) {
+manque[m] = Math.max(0, besoin[m] - (c[m] || 0));
+peux[m] = save.dev ? manque[m] : Math.min(manque[m], matStock(m));
+tot += manque[m];
+don += peux[m];
+}
+return { H, E, besoin, verse: c, manque, peux, tot, don };
+}
+function qtChapVerser() {
+const M = qtChapManque();
+if (!M) return false;
+if (!M.don) {
+toast('Tu n’as rien de ce qu’il manque : ' + matPourquoi(M.manque).replace('Il manque ', ''));
+SND.play('tick');
+return false;
+}
+if (!matPayer(M.peux, 'histoire')) return false;
+for (const m of ['or', 'az', 'mb']) M.verse[m] = (M.verse[m] || 0) + M.peux[m];
+qtChapAide(Math.max(1, Math.round(M.don / 25)));
+SND.play('place');
+QQ.verse = performance.now();
+if (M.don >= M.tot) qtAvance(M.H);
+else {
+const r = qtChapManque();
+qtAnnonce('Versé ! Il manque encore ' + matPourquoi(r.manque).replace('Il manque ', ''));
+}
+persist();
+lobSync();
+qtSync();
+return true;
+}
+function qtChapAgir(quoi) {
+const H = qtChapPorteur(),
+E = H && qtEtape(H);
+if (!E || E.t !== 'agir' || E.quoi !== quoi) return false;
+qtChapAide(2);
+QQ.cine = { quoi, t: performance.now(), k: H.ch };
+qtAvance(H);
+return true;
+}
+function qtChapFini(H) {
+const s = qtS().ch,
+k = H.ch,
+D = H.D,
+g = Object.assign({}, QT_T.chap.cadeau[k] || {});
+s.fini[k] = Date.now();
+s.der = { k, aide: Object.assign({}, s.aide), t: Date.now(), g };
+s.k = 0;
+s.e = s.n = 0;
+s.o = {};
+let plus = '';
+if (k === 1) {
+const roc = 'terre';
+if (roc && !hOk(roc)) {
+save.hown[roc] = 1;
+plus = 'Roc rejoint le crew : il est à toi';
+s.der.roc = 1;
+} else if (roc) {
+save.sh[roc] = (save.sh[roc] || 0) + (g.ecl || 0);
+plus = 'Roc rejoint le crew';
+delete g.ecl;
+s.der.rocEcl = QT_T.chap.cadeau[1].ecl;
+}
+s.roc = Date.now();
+} else if (k === 2) {
+s.treve = Date.now() + QT_T.chap.treve * 3.6e6;
+plus = 'Les dragons laissent le village en paix pendant ' + QT_T.chap.treve + ' h';
+}
+qtPayer(g, LB.x, LB.z);
+vieEv('fier');
+qtAnnonce('Chapitre ' + k + ' fini · ' + D.n + (plus ? ' · ' + plus : ''), 'rec');
+SND.play('win');
+QQ.chapFini = { k, t: performance.now() };
+VV.hu = null;
+persist();
+lobSync();
+setTimeout(() => {
+if (qtOn() && typeof qtJournalOuvrir === 'function' && !lobOv() && LB.on) qtJournalOuvrir('fin');
+}, 5200);
+}
+const qtTreve = () => qtOn() && (qtS().ch.treve || 0) > Date.now();
+function qtHallCond(l, cond) {
+if (!qtOn()) return cond;
+const D = QT_CHAP.find(D => D.de === l);
+if (!D || D.ferme) return cond;
+const fini = !!qtS().ch.fini[D.k],
+c = fini
+? { ok: true, texte: 'Chapitre ' + D.k + ' « ' + D.n + ' » terminé' }
+: {
+ok: false,
+texte: 'Finis d’abord le chapitre ' + D.k + ' de l’histoire du crew : « ' + D.n + ' »',
+chap: D.k
+};
+if (QT_T.chap.remplace) return c;
+return cond && !cond.ok ? cond : c;
+}
+function qtChapTick(now) {
+const H = qtChapPorteur(),
+E = H && qtEtape(H);
+if (!E) return;
+if (E.t === 'dragons' && typeof bebOn === 'function' && bebOn() && LB.on) {
+const t = bebT(),
+la = BEB.dev.some(B => B.qt === 'chap' && t < B.t0 + BEB.vie && !qtBandeMorte(B));
+if (!la && now > (H.o.bt || 0)) {
+bebVenir().qt = 'chap';
+H.o.bt = now + 20000;
+}
+}
+}
+const QJ = { suite: null };
+const qjEl = () => $('qtV'),
+qjVu = () => !!qjEl() && !qjEl().hidden,
+qjEsc = s => PORTAILMENU.esc(s),
+qjTexte = t => String(t || '').replace(/\{moi\}/g, viePseudo()),
+qtNom = Q => {
+const D = Q.D || qtDef(Q.id),
+a = Q.a ? qtPers(Q.a) : null,
+d = qtPers(Q.d);
+return D ? D.n.replace(/\{ami\}/g, a ? a.n : 'un ami').replace(/\{nom\}/g, d ? d.n : '') : '';
+};
+function qtCible(H, E) {
+const pers = id => {
+const p = id ? qtPers(id) : null,
+N = p ? vieN(p) : null;
+return N ? { x: N.x, z: N.z, nom: p.n } : null;
+};
+if (!E) return null;
+if (H.ch) {
+if (E.t === 'acteur' || (E.t === 'contribuer' && H.ch === 1) || E.quoi === 'brasero') {
+const L = qtChapLieu('brasero');
+return { x: L.x, z: L.z + 4, nom: E.t === 'acteur' ? 'le vieux gardien' : 'le brasero' };
+}
+if (E.t === 'contribuer' || E.quoi === 'mere') {
+const L = qtChapLieu('taniere'),
+d = Math.hypot(L.x, L.z) || 1;
+return { x: L.x - (L.x / d) * 9, z: L.z - (L.z / d) * 9, nom: 'la mère dragon' };
+}
+if (E.t === 'trouver' && E.piste) {
+const q = qtChapPts(H, E)[H.n || 0];
+return q ? { x: q[0], z: q[1], nom: 'la piste' } : null;
+}
+return null;
+}
+switch (E.t) {
+case 'avoir':
+case 'defi':
+return qtBat('taverne') ? { t: 'taverne' } : null;
+case 'entrer':
+case 'aller':
+return qtBat(E.k) ? { t: E.k } : null;
+case 'mannequin':
+return qtBat('camp') ? { t: 'camp' } : null;
+case 'metier':
+return qtBat('mairie') ? { t: 'mairie' } : null;
+case 'parler':
+case 'offrir':
+return pers(H.a);
+case 'rendre':
+case 'donner':
+case 'suivre':
+return pers(H.d);
+case 'poser': {
+const d = qtPers(H.d),
+c = d ? vieChez(d) : null;
+return c ? { x: c.x, z: c.z, nom: 'la maison de ' + d.n } : null;
+}
+}
+return null;
+}
+const qjPres = (c, r) => !!c && Number.isFinite(c.x) && qtDist(c.x, c.z) < (r || QT_T.chap.agir);
+function qjEtapes(H, avecDit) {
+const L = qtEtapes(H.D);
+return L.map((E, i) => {
+const fait = i < H.e,
+ici = i === H.e,
+t =
+(E.titre ? '<b>' + qjEsc(E.titre) + '</b> · ' : '') +
+qjEsc(qtEtapeTexte(ici ? H : Object.assign({}, H, { n: 0, D: H.D, ch: H.ch }), E));
+return (
+`<div class="qt-e${fait ? ' fait' : ici ? ' ici' : ''}"><i>${fait ? '✓' : i + 1}</i><span>${t}` +
+(ici && avecDit && E.dit ? `<q>${qjEsc(qjTexte(E.dit))}</q>` : '') +
+'</span></div>'
+);
+}).join('');
+}
+function qtJournalOuvrir(page) {
+if (!qtOn() || !qjEl()) return;
+if (typeof vieFicheFermer === 'function') vieFicheFermer();
+$('mapV').hidden = true;
+if (lobOv() && !qjVu()) return;
+lGuard = performance.now() + 450;
+QJ.suite = null;
+PORTAILMENU.ouvrir(qjEl(), qtJournalDesc(), page || '');
+SND.play('tick');
+}
+function qtJournalFermer() {
+if (!qjEl() || qjEl().hidden) return;
+PORTAILMENU.fermer(qjEl());
+QJ.suite = null;
+}
+function qtJournalSync() {
+if (!qjVu()) return;
+if (!qtOn()) return qtJournalFermer();
+PORTAILMENU.dessiner(qjEl(), qtJournalDesc());
+}
+function qjResume() {
+const s = qtS(),
+C = qtChapPorteur(),
+E = C && qtEtape(C),
+v = s.c.v,
+VD = v && qtVisDef(v.id),
+act = qtActives(),
+prop = s.h.filter(Q => Q.st === 0),
+der = s.ch.der,
+suivant = QT_CHAP.find(D => D.de === qtNiv()),
+fx = qtFxListe();
+for (const Q of act) qtLie(Q, Q.D || qtDef(Q.id));
+return {
+C,
+E,
+v,
+VD,
+act,
+prop,
+fx,
+histoire: C
+? { t: 'Chapitre ' + C.ch + ' · ' + C.D.n, s: (E.titre ? E.titre + ' : ' : '') + qtEtapeTexte(C, E) }
+: der && s.ch.fini[der.k] && qtNiv() === qtChapDef(der.k).de
+? { t: 'Chapitre ' + der.k + ' fini !', s: 'le chef du crew peut améliorer le Hall des héros' }
+: suivant
+? {
+t: 'Chapitre ' + suivant.k + ' · ' + suivant.n,
+s: suivant.ferme ? 'fermé pour l’instant' : 'il va commencer'
+}
+: { t: 'L’histoire est finie', s: 'pour l’instant' },
+visiteur: v
+? {
+t: VD.nom + ', ' + VD.qui,
+s:
+v.st === 'attend'
+? 'attend ta réponse'
+: v.st === 'vient'
+? 'arrive à pied'
+: v.st === 'reste'
+? 'reste sur l’île · ' + qtReste(v.fin)
+: 's’en va'
+}
+: {
+t: 'Personne en ce moment',
+s: fx.length
+? fx.length + ' suite' + (fx.length > 1 ? 's' : '') + ' en cours'
+: 'un visiteur passe de temps en temps'
+},
+habitants: {
+t: act.length
+? act.length +
+' en cours' +
+(prop.length ? ' · ' + prop.length + ' demande' + (prop.length > 1 ? 's' : '') : '')
+: prop.length
+? prop.length + ' demande' + (prop.length > 1 ? 's' : '') + ' aujourd’hui'
+: 'Rien pour l’instant',
+s: act.length
+? qtNom(act[0]) + ' : ' + qtEtapeTexte(act[0], qtEtape(act[0]))
+: prop.length
+? 'cherche le « ! » au-dessus des villageois'
+: 'de nouvelles demandes chaque jour'
+}
+};
+}
+function qtJournalDesc() {
+const R = qjResume(),
+n = R.act.length + (R.C ? 1 : 0) + (R.v && R.v.st === 'attend' ? 1 : 0);
+return {
+id: 'qt-journal',
+ids: { fermer: 'qtX' },
+titre: 'Journal de quêtes',
+niveau: n ? n + ' en cours' : '',
+sous: 'L’histoire du crew, les visiteurs et les demandes des habitants.',
+monnaies: [BPOR()],
+lignes: [
+{ id: 'histoire', nom: 'Histoire', titre: R.histoire.t, sous: R.histoire.s, amel: !!R.C },
+{
+id: 'visiteur',
+nom: 'Visiteur',
+titre: R.visiteur.t,
+sous: R.visiteur.s,
+amel: !!(R.v && R.v.st === 'attend'),
+grise: !R.v && !R.fx.length
+},
+{
+id: 'habitants',
+nom: 'Habitants',
+titre: R.habitants.t,
+sous: R.habitants.s,
+grise: !R.act.length && !R.prop.length
+}
+],
+pages: {
+histoire: {
+titre: R.C ? 'Chapitre ' + R.C.ch + ' · ' + R.C.D.n : 'Histoire du crew',
+largeur: 720,
+corps: qjCorpsHistoire,
+action: qjActionHistoire
+},
+fin: { titre: 'Chapitre fini', largeur: 720, corps: qjCorpsFin, action: qjActionFin },
+visiteur: { titre: R.v ? R.VD.n : 'Visiteurs', largeur: 720, corps: qjCorpsVisiteur, action: null },
+habitants: { titre: 'Demandes des habitants', largeur: 720, corps: qjCorpsHabitants, action: null }
+},
+jouer: null,
+largeur: 660,
+largeurLab: 104,
+tic: bpTic,
+fermer: qtJournalFermer
+};
+}
+const qjAide = aide => {
+const L = Object.entries(aide || {}).sort((a, b) => b[1] - a[1]);
+return L.length
+? '<div class="qt-aide"><b>Qui a aidé</b>' +
+L.map(q => `<span>${qjEsc(q[0])} <em>${q[1]}</em></span>`).join('') +
+'</div>'
+: '';
+};
+function qjCorpsHistoire(d) {
+const s = qtS().ch,
+C = qtChapPorteur();
+d.className += ' bp-page qt-page pm-defile';
+let h = '';
+if (C) {
+const D = C.D,
+E = qtEtape(C),
+M = E.t === 'contribuer' ? qtChapManque() : null;
+h += `<p class="pm-info">${qjEsc(qjTexte(C.e === 0 ? D.debut.join(' ') : D.resume))}</p>` + qjEtapes(C, true);
+if (M)
+h += vieLigne(
+'Déjà versé',
+['or', 'az', 'mb']
+.filter(m => M.besoin[m])
+.map(m => (M.verse[m] || 0) + ' / ' + M.besoin[m] + ' ' + { or: 'or', az: 'Alzium', mb: 'Marbrufle' }[m])
+.join(' · '),
+'',
+'qt-verse'
+);
+h += qjAide(s.aide);
+} else {
+const der = s.der && s.fini[s.der.k] ? s.der : null;
+if (der && qtNiv() === qtChapDef(der.k).de)
+h += `<p class="pm-info qt-ok">Le chapitre ${der.k} « ${qjEsc(qtChapDef(der.k).n)} » est fini : le chef du crew peut améliorer le Hall des héros, et l’île grandira.</p>`;
+}
+h +=
+'<div class="qt-chaps">' +
+QT_CHAP.map(D => {
+const fini = !!s.fini[D.k],
+ici = C && C.ch === D.k;
+return vieLigne(
+'Chapitre ' + D.k + ' · ' + qjEsc(D.n),
+qjEsc(fini ? 'Terminé.' : D.ferme ? D.ferme : ici ? D.resume : 'Niveau ' + D.de + ' de l’île. ' + D.resume),
+`<b class="qt-etat ${fini ? 'ok' : ici ? 'ici' : ''}">${fini ? '✓' : ici ? 'en cours' : D.ferme ? 'fermé' : 'à venir'}</b>`,
+D.ferme && !fini ? 'qt-ferme' : ''
+);
+}).join('') +
+'</div>';
+d.innerHTML = h;
+}
+function qjActionHistoire() {
+const C = qtChapPorteur(),
+E = C && qtEtape(C),
+s = qtS().ch;
+if (!C) {
+const der = s.der && s.fini[s.der.k] ? s.der : null;
+return der && qtNiv() === qtChapDef(der.k).de ? qjActionFin() : null;
+}
+const c = qtCible(C, E),
+pres = qjPres(c, QT_T.chap.agir + 6),
+aller = c ? { texte: 'Y ALLER', sous: c.nom ? 'vers ' + c.nom : '', fait: () => qjAller(c) } : null;
+if (E.t === 'acteur') return pres ? { texte: 'ÉCOUTER LE GARDIEN', fait: () => qtChapParler(E.qui) } : aller;
+if (E.t === 'contribuer') {
+const M = qtChapManque();
+if (!pres) return aller;
+return {
+texte: 'VERSER',
+sous: M.don ? qtGainTexte(M.peux).replace(/\+/g, '') : 'tu n’as rien de ce qu’il manque',
+desactive: !M.don,
+raison: matPourquoi(M.manque),
+fait: () => qtChapVerser()
+};
+}
+if (E.t === 'agir')
+return pres
+? {
+texte: (E.titre || 'Agir').toUpperCase(),
+fait: () => {
+qtJournalFermer();
+qtChapAgir(E.quoi);
+}
+}
+: aller;
+return aller;
+}
+function qjAller(c) {
+if (typeof yAller !== 'function' || !yAller(c)) {
+toast('Pas de chemin pour y aller');
+return;
+}
+qtJournalFermer();
+}
+function qjCorpsFin(d) {
+const s = qtS().ch,
+der = s.der;
+d.className += ' bp-page qt-page pm-defile';
+if (!der) {
+d.innerHTML = '<p class="pm-info">Aucun chapitre fini pour l’instant.</p>';
+return;
+}
+const D = qtChapDef(der.k),
+g = der.g || {};
+d.innerHTML =
+`<h3 class="qt-h">Chapitre ${der.k} · ${qjEsc(D.n)}</h3>` +
+D.fin.map(t => `<p class="pm-info">${qjEsc(qjTexte(t))}</p>`).join('') +
+qjAide(der.aide) +
+vieLigne(
+'Petit cadeau',
+qjEsc(
+[
+qtGainTexte(g),
+der.roc
+? 'Roc rejoint le crew : il est à toi'
+: der.rocEcl
+? 'Roc rejoint le crew : +' + der.rocEcl + ' éclats pour lui'
+: '',
+der.k === 2 ? 'les dragons laissent le village en paix ' + QT_T.chap.treve + ' h' : ''
+]
+.filter(Boolean)
+.join(' · ')
+),
+'',
+'vie-ok'
+);
+}
+function qjActionFin() {
+const hall = qtBat('hall');
+return hall
+? { texte: 'AMÉLIORER LE HALL', sous: 'le chef du crew fait grandir l’île', fait: () => qjAller({ t: 'hall' }) }
+: null;
+}
+function qjCorpsVisiteur(d) {
+const s = qtS(),
+v = s.c.v,
+D = v && qtVisDef(v.id),
+A = QQ.vis,
+fx = qtFxListe();
+d.className += ' bp-page qt-page pm-defile';
+let h = '';
+if (QJ.suite) h += `<p class="pm-info qt-ok">${qjEsc(qjTexte(QJ.suite))}</p>`;
+else if (D && (v.st === 'attend' || v.st === 'vient')) {
+const pres = v.st === 'attend' && A && qtDist(A.x, A.z) < QT_T.chap.agir + 4;
+h += D.histoire.map(t => `<p class="pm-info">${qjEsc(qjTexte(t))}</p>`).join('');
+if (pres) {
+h += ['a', 'b']
+.map(k => {
+const C = D[k],
+why = qtChoixPourquoi(k);
+return vieLigne(
+qjEsc(C.n),
+qjEsc(why || C.sous),
+bpBtn('ch" data-k="' + k, 'Choisir', !!why, k === 'a' ? 'or' : ''),
+'qt-choix'
+);
+})
+.join('');
+if (QT_T.choix.vote) h += '<p class="pm-info">En crew, le choix se vote à la Mairie.</p>';
+} else
+h += vieLigne(
+v.st === 'vient' ? qjEsc(D.nom) + ' arrive' : 'Va lui parler',
+v.st === 'vient'
+? 'Laisse-lui le temps d’arriver jusqu’au village.'
+: 'C’est toi qui décides : il attend ta réponse.',
+A && typeof yaBouton === 'function' ? yaBouton({ x: A.x, z: A.z, nom: D.nom }) : ''
+);
+} else if (D && v.st === 'reste')
+h += `<p class="pm-info">${qjEsc(D.nom)} reste sur l’île, ${qjEsc(qtReste(v.fin))}.</p>`;
+else
+h +=
+'<p class="pm-info">Personne en ce moment. De temps en temps, un visiteur arrive à pied par le bord de l’île et demande ton aide : tu décides, et ton choix change l’île.</p>';
+if (fx.length)
+h += '<h3 class="qt-h">En ce moment sur l’île</h3>' + fx.map(f => vieLigne(qjEsc(f.t), qjEsc(f.s))).join('');
+const vus = Object.keys(s.c.vus);
+if (vus.length && !QJ.suite)
+h +=
+'<h3 class="qt-h">Déjà venus</h3>' +
+vus
+.map(id => {
+const V = qtVisDef(id);
+return V ? vieLigne(qjEsc(V.nom) + ', ' + qjEsc(V.qui), 'Ton choix : ' + qjEsc(V[s.c.vus[id]].n)) : '';
+})
+.join('');
+d.innerHTML = h;
+d.querySelectorAll('button[data-k]').forEach(
+b =>
+(b.onclick = () => {
+const C = D[b.dataset.k];
+if (qtChoisir(b.dataset.k)) {
+QJ.suite = C.texte;
+qtJournalSync();
+}
+})
+);
+}
+function qtVisParler() {
+const v = qtVis();
+if (!v) return;
+const D = qtVisDef(v.id),
+A = QQ.vis;
+if (v.st !== 'attend') {
+if (A && D) vieBulle(A, qjTexte(v.st === 'reste' ? D.reste || 'Merci de m’accueillir, {moi} !' : D.dit), 3200);
+return;
+}
+qtJournalOuvrir('visiteur');
+}
+function qjCorpsHabitants(d) {
+const s = qtS(),
+act = qtActives(),
+prop = s.h.filter(Q => Q.st === 0),
+ya = c => (c && typeof yaBouton === 'function' ? yaBouton(c) : '');
+d.className += ' bp-page qt-page pm-defile';
+let h = '';
+for (const Q of act) {
+qtLie(Q, Q.D || qtDef(Q.id));
+const E = qtEtape(Q),
+p = qtPers(Q.d);
+if (!E || !p) continue;
+h += vieLigne(
+qjEsc(qtNom(Q)) + ' <em>· pour ' + qjEsc(p.n) + '</em>',
+qjEsc(qtEtapeTexte(Q, E)) + ' · ' + qjEsc(qtGainTexte(qtGain(Q.D))),
+ya(qtCible(Q, E)),
+'qt-cours'
+);
+}
+for (const Q of prop) {
+const D = qtDef(Q.id),
+p = qtPers(Q.d),
+N = p ? vieN(p) : null;
+if (!D || !p) continue;
+h += vieLigne(
+qjEsc(p.n) + ' a besoin de toi',
+qjEsc(vieMetier(p)) + ' · « ' + qjEsc(qtNom(Q)) + ' » · ' + qjEsc(qtGainTexte(qtGain(D))),
+N ? ya({ x: N.x, z: N.z, nom: p.n }) : ''
+);
+}
+if (!h) h = '<p class="pm-info">Personne n’a besoin de toi pour l’instant.</p>';
+h += `<p class="pm-info">Chaque jour, des habitants ont une petite demande : cherche le « ! » au-dessus de leur tête et parle-leur. Les aider leur fait plaisir, et le village est de meilleure humeur. ${QT_T.hab.actives} quêtes à la fois au plus.</p>`;
+d.innerHTML = h;
+}
+function qtOnglet() {
+if (!qtOn()) return [];
+const R = qjResume(),
+n = R.act.length + (R.C ? 1 : 0) + (R.v && R.v.st === 'attend' ? 1 : 0),
+va = page => () => {
+qtJournalOuvrir(page);
+return false;
+};
+return [
+{
+id: 'quetes',
+nom: 'Quêtes',
+resume: n ? n + ' en cours' : 'rien en cours',
+lignes: [
+{ id: 'qjournal', nom: 'Journal de quêtes', val: 'ouvrir', fait: va('') },
+{ id: 'qhist', nom: 'Histoire', val: R.histoire.t, fait: va('histoire') },
+{ id: 'qvis', nom: 'Visiteur', val: R.v ? R.VD.nom : 'personne', fait: va('visiteur') },
+{ id: 'qhab', nom: 'Habitants', val: R.habitants.t, fait: va('habitants') }
+]
+}
+];
+}
+const qtDePers = p => qtS().h.find(Q => Q.d === p.id && Q.st < 2 && qtDef(Q.id)) || null;
+function qtFicheOuvre(p) {
+if (!qtOn() || !p) return '';
+const N = vieN(p),
+pres = N && qtDist(N.x, N.z) < QT_T.hab.pres;
+if (pres) qtParler(p);
+const Q = qtDePers(p);
+return Q && Q.st === 0 && !vieBoude(p) ? 'quete' : '';
+}
+function qtFiche(p, F) {
+if (!qtOn() || !p) return;
+const Q = qtDePers(p);
+if (!Q) return;
+const D = qtLie(Q, Q.D || qtDef(Q.id)).D,
+E = Q.st === 1 ? qtEtape(Q) : null;
+F.lignes.splice(1, 0, {
+id: 'quete',
+nom: 'Quête',
+amel: true,
+or: Q.st === 0,
+titre: qtNom(Q),
+sous:
+Q.st === 0
+? (p.t === 1 ? 'elle' : 'il') + ' a une demande · ' + qtGainTexte(qtGain(D))
+: E
+? qtEtapeTexte(Q, E)
+: ''
+});
+F.pages.quete = {
+titre: qtNom(Q),
+largeur: 700,
+corps: d => qtCorpsQuete(d, p, Q),
+action: () => qtActionQuete(p, Q)
+};
+}
+function qtCorpsQuete(d, p, Q) {
+const D = qtLie(Q, Q.D || qtDef(Q.id)).D,
+a = Q.a ? qtPers(Q.a) : null,
+g = qtGain(D);
+d.className += ' bp-page qt-page pm-defile';
+d.innerHTML =
+`<p class="pm-info qt-dit">« ${qjEsc(vieTexte(D.dit, p, { autre: a ? a.n : '' }).replace(/\{ami\}/g, a ? a.n : 'mon ami'))} »</p>` +
+qjEtapes(Q.st === 1 ? Q : Object.assign({ e: -1, n: 0 }, { D, d: Q.d, a: Q.a }), false) +
+vieLigne(
+'Récompense',
+qjEsc(qtGainTexte(g)) + ' · ' + qjEsc(p.n) + ' s’en souviendra · le village sera de meilleure humeur',
+'',
+'vie-ok'
+) +
+(Q.st === 1 ? `<p class="pm-info">${bpBtn('abandon', 'Abandonner cette quête')}</p>` : '');
+const b = d.querySelector('[data-a=abandon]');
+if (b) b.onclick = () => qtAbandonner(Q);
+}
+function qtActionQuete(p, Q) {
+if (Q.st === 0)
+return {
+texte: 'ACCEPTER',
+sous: qtGainTexte(qtGain(qtDef(Q.id))),
+desactive: vieBoude(p),
+raison: p.n + ' boude',
+fait: () => qtAccepter(Q)
+};
+if (Q.st !== 1) return null;
+const E = qtEtape(Q),
+c = qtCible(Q, E),
+N = vieN(p),
+pres = N && qtDist(N.x, N.z) < QT_T.hab.pres;
+if (!E) return null;
+if (E.t === 'donner')
+return pres
+? {
+texte: 'DONNER',
+sous: qtEtapeTexte(Q, E),
+desactive: !qtPeutDonnerEtape(E),
+raison: E.plat ? 'la Cuisine de la Taverne en vend' : matPourquoi(qtPrixEtape(E)),
+fait: () => qtDonner(Q)
+}
+: c
+? { texte: 'Y ALLER', sous: c.nom ? 'vers ' + c.nom : '', fait: () => qjAller(c) }
+: null;
+if (E.t === 'rendre' && pres) return { texte: 'TERMINER', sous: qtGainTexte(qtGain(Q.D)), fait: () => qtParler(p) };
+return c && !(pres && (E.t === 'rendre' || E.t === 'suivre'))
+? {
+texte: 'Y ALLER',
+sous: c.nom ? 'vers ' + c.nom : qtEtapeTexte(Q, E),
+fait: () => {
+if (typeof yAller !== 'function' || !yAller(c)) return toast('Pas de chemin pour y aller');
+if (typeof vieFicheFermer === 'function') vieFicheFermer();
+}
+}
+: null;
+}
+{
+const PI = Math.PI,
+HY = 1.45,
+HR = 0.21,
+NOIR = 0x15181d,
+tete = (b, sk) => {
+b.add(K.sph(HR, 7, 4), { p: [0, HY, 0], s: [1, 0.96, 1], c: sk, flat: false, jit: 0 });
+b.sym(sd => b.add(K.oct(0.034), { p: [sd * 0.078, HY + 0.025, -0.186], s: [1, 1.3, 0.5], c: NOIR, jit: 0 }));
+b.add(K.cone(0.028, 0.065, 4), { p: [0, HY - 0.025, -0.21], r: [-PI / 2, 0, 0], c: K.shade(sk, 0.86), jit: 0 });
+b.add(K.box(0.085, 0.016, 0.02), { p: [0, HY - 0.085, -0.178], c: K.shade(sk, 0.5), jit: 0 });
+},
+jambe = (l, sd, o) => {
+const x = sd * 0.115;
+l.add(K.box(0.15, 0.11, 0.28, 0.86, 0.75), { p: [x, 0.055, -0.03], c: o.bot, jit: 0.04 });
+l.add(K.cyl(0.082, 0.07, 0.52, 5, { open: true }), { p: [x, 0.36, 0], c: o.jam });
+},
+bras = (a, sd, x, o) => {
+a.add(K.cyl(0.074, 0.062, 0.4, 5), { p: [sd * x, 1.0, 0], c: o.man });
+if (o.rev !== undefined)
+a.add(K.cyl(0.07, 0.07, 0.06, 5, { open: true }), { p: [sd * x, 0.83, 0], c: o.rev, jit: 0 });
+a.add(K.ico(0.068, 0), { p: [sd * x, 0.755, -0.008], s: [0.85, 1, 1], c: o.main, jit: 0.04 });
+},
+buste = (b, G, c, c2) =>
+b.add(K.cyl(0.25 * G, 0.215 * G, 0.62, 6, { a0: PI / 6 }), {
+p: [0, 0.93, 0],
+s: [1, 1, 0.8],
+c,
+c2: c2 === undefined ? c : c2,
+jit: 0.05
+}),
+robe = (b, G, y, c, c2, large) =>
+b.add(K.cyl(0.215 * G, (large || 0.32) * G, 0.62 - y + 0.02, 6, { open: true, a0: PI / 6 }), {
+p: [0, y + (0.62 - y) / 2, 0],
+s: [1, 1, 0.82],
+c,
+c2: c2 === undefined ? c : c2,
+jit: 0.04
+});
+const LOOKS = {
+louche: { G: 1.08, sk: 0xc68e60, c: 0x4a2f52, c2: 0x6a4470, bot: 0x2a2026, main: 0x2a2026 },
+barde: { G: 0.92, sk: 0xf2cfaa, c: 0x2f8a5c, c2: 0x5fc07a, bot: 0x8f6236, main: 0xf2cfaa },
+voyageur: { G: 1, sk: 0xe8b98a, c: 0x7a5a3a, c2: 0x9a7a52, bot: 0x4a3421, main: 0xe8b98a },
+chasseuse: { G: 1, sk: 0xe8b98a, c: 0x4a3a2c, c2: 0x6a543c, bot: 0x2c2218, main: 0x3a2c20 },
+alchimiste: { G: 0.95, sk: 0xf2cfaa, c: 0x1f7f86, c2: 0x3fb7b0, bot: 0x3a2a1f, main: 0xf2cfaa },
+percepteur: { G: 1.16, sk: 0xf2cfaa, c: 0x23232b, c2: 0x3a3a48, bot: 0x15181d, main: 0xf4f1e8 },
+artificier: { G: 0.9, sk: 0xc68e60, c: 0xd9632a, c2: 0xf08a3a, bot: 0x2a2026, main: 0x2a2026 },
+semeuse: { G: 1.05, sk: 0x9a6a45, c: 0x4f9a4c, c2: 0x8fd07a, bot: 0x8f6236, main: 0x9a6a45 },
+gardien: { G: 1.3, sk: 0x8f948c, c: 0x6f746e, c2: 0x8f948c, bot: 0x565a55, main: 0x8f948c }
+};
+MODELS['qt.perso'] = ctx => {
+const k = LOOKS[ctx.look] ? ctx.look : 'voyageur',
+L = LOOKS[k],
+G = L.G,
+sk = L.sk,
+n0 = 7000 + Object.keys(LOOKS).indexOf(k) * 10,
+b = K.make(n0),
+lL = K.make(n0 + 1),
+lR = K.make(n0 + 2),
+aL = K.make(n0 + 3),
+aR = K.make(n0 + 4),
+OR = K.PAL.gold,
+ax = 0.25 * G + 0.07,
+dos = 0.2 * G;
+buste(b, G, L.c, L.c2);
+tete(b, sk);
+let A = { man: L.c2, main: L.main },
+J = { jam: K.shade(L.c, 0.8), bot: L.bot };
+if (k === 'louche') {
+robe(b, G, 0.16, K.shade(L.c, 0.75), L.c, 0.36);
+b.add(K.cyl(0.19, 0.25, 0.2, 6, { open: true, a0: PI / 6 }), {
+p: [0, 1.31, 0.01],
+s: [1, 1, 0.95],
+c: L.c2,
+jit: 0.03
+});
+b.add(K.cyl(0.42, 0.44, 0.03, 9), { p: [0, HY + 0.15, 0], r: [0.12, 0, 0.06], c: 0x2a1f30, jit: 0.03 });
+b.add(K.cyl(0.17, 0.215, 0.2, 7), { p: [0, HY + 0.25, 0], r: [0.12, 0, 0.06], c: 0x33243a, jit: 0.03 });
+b.add(K.cyl(0.218, 0.218, 0.045, 7, { open: true }), {
+p: [0, HY + 0.185, 0],
+r: [0.12, 0, 0.06],
+c: 0xb04a3a,
+jit: 0
+});
+b.add(K.sph(0.2, 7, 5), { p: [0.1, 0.86, -0.19 * G], s: [1, 1.25, 0.7], c: L.c2, flat: false, jit: 0 });
+b.add(K.oct(0.03), { p: [0, 1.12, -0.2 * G], c: OR, jit: 0 });
+b.add(K.oct(0.03), { p: [0, 0.98, -0.2 * G], c: OR, jit: 0 });
+} else if (k === 'barde') {
+robe(b, G, 0.52, L.c, L.c2, 0.3);
+b.add(K.box(0.14, 0.62, 0.05), { p: [0, 0.94, -0.16 * G], c: 0xdcc35a, jit: 0.03 });
+b.add(K.cyl(0.225 * G, 0.225 * G, 0.06, 6, { open: true, a0: PI / 6 }), {
+p: [0, 0.72, 0],
+s: [1, 1, 0.8],
+c: 0x8f6236,
+jit: 0
+});
+b.add(K.dome(HR + 0.03, 7, 3), { p: [0, HY + 0.02, 0.02], c: 0xb04a3a, jit: 0.04 });
+b.add(K.cone(0.12, 0.3, 5), { p: [0.1, HY + 0.24, 0.1], r: [0.5, 0, -0.6], c: 0xb04a3a, jit: 0.04 });
+b.add(K.box(0.03, 0.42, 0.1), {
+p: [-0.16, HY + 0.34, 0.02],
+r: [0.2, 0, 0.35],
+c: 0xf4f1e8,
+c2: 0x7fe9ff,
+jit: 0
+});
+b.add(K.sph(0.24, 7, 5), { p: [0, HY - 0.1, 0.12], s: [1, 1.1, 0.6], c: 0xd98a3a, flat: false, jit: 0 });
+b.group({ p: [0.05, 1.0, dos + 0.1], r: [0, 0, 0.5] }, g => {
+g.add(K.sph(0.19, 8, 5), {
+p: [0, -0.1, 0],
+s: [1, 1.25, 0.5],
+c: 0xb58652,
+c2: 0xd9a55a,
+flat: false,
+jit: 0
+});
+g.add(K.box(0.05, 0.5, 0.04), { p: [0, 0.32, 0], c: 0x5e3f22, jit: 0 });
+g.add(K.box(0.11, 0.1, 0.05), { p: [0, 0.6, 0.01], r: [0.4, 0, 0], c: 0x5e3f22, jit: 0 });
+g.add(K.cyl(0.06, 0.06, 0.02, 8), { p: [0, -0.08, 0.1], r: [PI / 2, 0, 0], c: NOIR, jit: 0 });
+});
+J = { jam: 0xdcc35a, bot: L.bot };
+} else if (k === 'voyageur') {
+robe(b, G, 0.45, K.shade(L.c, 0.8), L.c, 0.31);
+b.add(K.cyl(0.2, 0.3 * G, 0.5, 6, { open: true, a0: PI / 6 }), {
+p: [0, 1.06, 0.02],
+s: [1, 1, 0.9],
+c: 0x5e7a52,
+c2: 0x7a9a66,
+jit: 0.04
+});
+b.add(K.dome(HR + 0.035, 7, 3), { p: [0, HY + 0.01, 0.03], s: [1, 1, 1.08], c: 0x5e7a52, jit: 0.04 });
+b.add(K.box(0.4, 0.5, 0.26, 0.9, 0.9), { p: [0, 1.02, dos + 0.17], c: 0x8f6236, c2: 0xb58652, jit: 0.05 });
+b.add(K.cyl(0.1, 0.1, 0.5, 7), {
+p: [0, 1.34, dos + 0.17],
+r: [0, 0, PI / 2],
+c: 0xd9503f,
+c2: 0xf3e6c8,
+jit: 0.03
+});
+b.add(K.cyl(0.07, 0.06, 0.12, 6), { p: [0.24, 0.84, dos + 0.2], c: 0xaab4bd, jit: 0 });
+aR.add(K.cyl(0.025, 0.03, 1.7, 5), { p: [ax + 0.02, 0.86, -0.12], c: 0x6e4f33, jit: 0.04 });
+b.add(K.cone(0.1, 0.2, 5), { p: [0, HY - 0.17, -0.14], r: [PI - 0.25, 0, 0], c: 0x8a6a4a, jit: 0.04 });
+} else if (k === 'chasseuse') {
+b.add(K.cyl(0.23 * G, 0.26 * G, 0.2, 6, { open: true, a0: PI / 6 }), {
+p: [0, 0.58, 0],
+s: [1, 1, 0.82],
+c: 0x6a543c,
+jit: 0.04
+});
+b.add(K.cyl(0.228 * G, 0.228 * G, 0.07, 6, { open: true, a0: PI / 6 }), {
+p: [0, 0.7, 0],
+s: [1, 1, 0.8],
+c: 0x2c2218,
+jit: 0
+});
+b.add(K.box(0.1, 0.7, 0.05), { p: [0, 0.98, -0.158 * G], r: [0, 0, -0.55], c: 0x8f6236, jit: 0.03 });
+b.sym(sd =>
+b.add(K.sph(0.11, 6, 4), { p: [sd * 0.27 * G, 1.2, 0], s: [1, 0.7, 1], c: 0x8a8f96, flat: false, jit: 0 })
+);
+for (let i = -2; i <= 2; i++)
+b.add(K.cone(0.02, 0.07, 4), {
+p: [i * 0.045, 1.17 - Math.abs(i) * 0.012, -0.19 * G],
+r: [PI, 0, 0],
+c: 0xf4f1e8,
+jit: 0
+});
+b.add(K.dome(HR + 0.02, 7, 3), { p: [0, HY + 0.02, 0.02], c: 0xc4502a, jit: 0.05 });
+b.add(K.cone(0.09, 0.5, 5), {
+p: [0, HY - 0.16, 0.24],
+r: [PI + 0.35, 0, 0],
+c: 0xc4502a,
+c2: 0xe8803a,
+jit: 0.04
+});
+b.add(K.box(0.44, 0.03, 0.02), { p: [0, HY + 0.06, -0.2], c: 0x2c2218, jit: 0 });
+b.group({ p: [0, 1.02, dos + 0.08], r: [0, 0, -0.6] }, g => {
+g.add(K.box(0.07, 0.8, 0.06), { c: 0x5e3f22, jit: 0.03 });
+g.add(K.torus(0.36, 0.025, 4, 8, PI), { p: [0, 0.3, 0], r: [0, 0, 0], c: 0x8a8f96, jit: 0 });
+g.add(K.box(0.72, 0.012, 0.012), { p: [0, 0.3, 0], c: 0xf4f1e8, jit: 0 });
+});
+A = { man: L.c2, rev: 0x2c2218, main: L.main };
+} else if (k === 'alchimiste') {
+robe(b, G, 0.1, K.shade(L.c, 0.8), L.c2, 0.36);
+b.add(K.cyl(0.228 * G, 0.228 * G, 0.07, 6, { open: true, a0: PI / 6 }), {
+p: [0, 0.74, 0],
+s: [1, 1, 0.8],
+c: 0x8f6236,
+jit: 0
+});
+[0xff6ad8, 0x9cff6a, 0x7fe9ff].forEach((c, i) => {
+const x = (i - 1) * 0.13;
+b.add(K.sph(0.05, 6, 4), { p: [x, 0.64, -0.2 * G], c, ch: 'g', flat: false, jit: 0 });
+b.add(K.cyl(0.018, 0.018, 0.06, 5), { p: [x, 0.7, -0.2 * G], c: 0xd8d4c8, jit: 0 });
+});
+b.add(K.cyl(0.36, 0.38, 0.03, 9), { p: [0, HY + 0.14, 0], c: 0x16595e, jit: 0.03 });
+b.add(K.cone(0.2, 0.42, 7), { p: [0, HY + 0.36, 0.02], r: [0.18, 0, 0], c: L.c, c2: 0x16595e, jit: 0.03 });
+b.add(K.cone(0.07, 0.2, 5), { p: [0, HY + 0.6, 0.13], r: [1.1, 0, 0], c: 0x16595e, jit: 0.03 });
+b.sym(sd => {
+b.add(K.torus(0.05, 0.012, 4, 8), { p: [sd * 0.078, HY + 0.025, -0.2], c: OR, jit: 0 });
+b.add(K.cyl(0.04, 0.04, 0.01, 8), {
+p: [sd * 0.078, HY + 0.025, -0.2],
+r: [PI / 2, 0, 0],
+c: 0xbff4ff,
+ch: 'g',
+jit: 0
+});
+});
+b.add(K.cone(0.09, 0.3, 5), { p: [0, HY - 0.22, -0.13], r: [PI - 0.2, 0, 0], c: 0xf4f1e8, jit: 0.04 });
+} else if (k === 'percepteur') {
+robe(b, G, 0.1, K.shade(L.c, 0.8), L.c2, 0.33);
+b.add(K.box(0.07, 1.05, 0.04), { p: [0, 0.68, -0.21 * G], c: OR, jit: 0 });
+b.add(K.cyl(0.31 * G, 0.34 * G, 0.05, 6, { open: true, a0: PI / 6 }), {
+p: [0, 0.13, 0],
+s: [1, 1, 0.82],
+c: OR,
+jit: 0
+});
+b.add(K.cyl(0.19, 0.3 * G, 0.16, 6, { a0: PI / 6 }), {
+p: [0, 1.22, 0],
+s: [1, 1, 0.85],
+c: 0xf4f1e8,
+jit: 0.03
+});
+b.add(K.cyl(0.3, 0.3, 0.03, 9), { p: [0, HY + 0.15, 0], c: NOIR, jit: 0 });
+b.add(K.cyl(0.19, 0.17, 0.4, 8), { p: [0, HY + 0.36, 0], c: 0x23232b, jit: 0.02 });
+b.add(K.cyl(0.176, 0.176, 0.05, 8, { open: true }), { p: [0, HY + 0.2, 0], c: OR, jit: 0 });
+b.add(K.box(0.2, 0.012, 0.02), { p: [0, HY - 0.06, -0.2], c: 0x6a5a4a, jit: 0 });
+aL.add(K.cyl(0.045, 0.045, 0.36, 6), { p: [-ax, 0.74, -0.06], r: [PI / 2, 0, 0], c: 0xf3e6c8, jit: 0 });
+aL.add(K.cyl(0.05, 0.05, 0.05, 6), { p: [-ax, 0.74, -0.06], r: [PI / 2, 0, 0], c: 0xd9503f, jit: 0 });
+A = { man: L.c2, rev: OR, main: L.main };
+} else if (k === 'artificier') {
+b.add(K.cyl(0.228 * G, 0.228 * G, 0.07, 6, { open: true, a0: PI / 6 }), {
+p: [0, 0.7, 0],
+s: [1, 1, 0.8],
+c: 0x2a2026,
+jit: 0
+});
+b.add(K.box(0.16, 0.14, 0.04), { p: [0.02, 1.0, -0.165 * G], c: 0x2a2026, jit: 0.03 });
+b.add(K.dome(HR + 0.015, 7, 2), { p: [0, HY + 0.03, 0.02], c: 0x2a2026, jit: 0.05 });
+for (let i = 0; i < 5; i++)
+b.add(K.cone(0.05, 0.2, 4), {
+p: [(i - 2) * 0.08, HY + 0.24, 0.02 + (i % 2) * 0.05],
+r: [0, 0, -(i - 2) * 0.25],
+c: 0x2a2026,
+c2: 0xd9632a,
+jit: 0.04
+});
+b.sym(sd =>
+b.add(K.torus(0.055, 0.016, 4, 8), { p: [sd * 0.08, HY + 0.13, -0.17], r: [-0.4, 0, 0], c: 0x8a8f96, jit: 0 })
+);
+b.group({ p: [0.04, 1.05, dos + 0.13], r: [0, 0, 0.25] }, g => {
+g.add(K.cyl(0.09, 0.09, 0.7, 7), { c: 0xd9503f, c2: 0xf4f1e8, jit: 0.02 });
+g.add(K.cone(0.11, 0.24, 7), { p: [0, 0.47, 0], c: 0x4a6ac8, jit: 0.02 });
+g.add(K.cyl(0.012, 0.012, 0.3, 4), { p: [0, -0.5, 0], c: 0xf3e6c8, jit: 0 });
+});
+J = { jam: L.c, bot: L.bot };
+A = { man: L.c, rev: 0x2a2026, main: L.main };
+} else if (k === 'semeuse') {
+robe(b, G, 0.12, K.shade(L.c, 0.8), L.c2, 0.4);
+b.add(K.cyl(0.215 * G, 0.3 * G, 0.36, 6, { open: true, a0: PI / 6 }), {
+p: [0, 0.55, -0.02],
+s: [0.8, 1, 0.8],
+c: 0xf3e6c8,
+jit: 0.03
+});
+b.add(K.cyl(0.5, 0.52, 0.03, 10), {
+p: [0, HY + 0.15, 0],
+r: [-0.1, 0, 0],
+c: 0xdcc35a,
+c2: 0xf3e6c8,
+jit: 0.04
+});
+b.add(K.dome(0.2, 8, 3), { p: [0, HY + 0.15, 0], c: 0xdcc35a, jit: 0.04 });
+[0xff6ad8, 0xf4f1e8, 0xff8a3a, 0x9c7bff, 0xff6ad8, 0xffd93b].forEach((c, i) => {
+const a = (i / 6) * PI * 2;
+b.add(K.ico(0.06, 0), { p: [Math.sin(a) * 0.24, HY + 0.2, Math.cos(a) * 0.24], c, jit: 0.03 });
+});
+aL.add(K.cyl(0.16, 0.12, 0.16, 7), { p: [-ax - 0.04, 0.62, -0.08], c: 0xb58652, c2: 0xd9a55a, jit: 0.05 });
+aL.add(K.torus(0.14, 0.015, 4, 8, PI), { p: [-ax - 0.04, 0.7, -0.08], r: [0, PI / 2, 0], c: 0x8f6236, jit: 0 });
+aL.add(K.ico(0.07, 0), { p: [-ax - 0.04, 0.72, -0.08], c: 0x9cff6a, ch: 'g', jit: 0 });
+} else {
+robe(b, G, 0.1, 0x565a55, L.c, 0.33);
+b.add(K.rock(0.2, 3, 1, 0.3), { p: [-0.26 * G, 1.25, 0.02], s: [1.2, 0.8, 1], c: 0x5d9a4c, jit: 0.08 });
+b.add(K.rock(0.17, 5, 1, 0.3), { p: [0.27 * G, 1.23, 0.03], s: [1.1, 0.7, 1], c: 0x74b05c, jit: 0.08 });
+b.add(K.rock(0.12, 7, 1, 0.3), { p: [0.1, 0.5, -0.27 * G], s: [1.3, 0.6, 0.6], c: 0x5d9a4c, jit: 0.08 });
+b.add(K.dome(HR + 0.03, 7, 3), { p: [0, HY + 0.02, 0.02], c: 0x5d9a4c, c2: 0x74b05c, jit: 0.08 });
+b.add(K.cone(0.17, 0.62, 5), {
+p: [0, HY - 0.38, -0.15],
+r: [PI - 0.16, 0, 0],
+c: 0xd8e0c0,
+c2: 0xa8c090,
+jit: 0.05
+});
+b.sym(sd =>
+b.add(K.box(0.12, 0.035, 0.05), {
+p: [sd * 0.085, HY + 0.085, -0.19],
+r: [0, 0, sd * 0.25],
+c: 0x74b05c,
+jit: 0.04
+})
+);
+b.add(K.oct(0.05), { p: [0, HY + 0.15, -0.19], s: [1, 1.4, 0.6], c: 0x7ff3ff, ch: 'g', jit: 0 });
+aR.add(K.cyl(0.035, 0.045, 2.0, 5), { p: [ax + 0.03, 1.0, -0.14], c: 0x6e4f33, jit: 0.05 });
+aR.add(K.oct(0.12), { p: [ax + 0.03, 2.12, -0.14], s: [1, 1.5, 1], c: 0x7ff3ff, ch: 'g', jit: 0 });
+aR.add(K.torus(0.1, 0.02, 4, 6), { p: [ax + 0.03, 1.98, -0.14], r: [PI / 2, 0, 0], c: 0x6e4f33, jit: 0 });
+}
+jambe(lL, -1, J);
+jambe(lR, 1, J);
+bras(aL, -1, ax, A);
+bras(aR, 1, ax, A);
+const an = ph => [{ k: 'rot', axis: 'x', amp: 0.5, sp: 6, ph }];
+return {
+parts: [
+{ name: 'corps', b },
+{ name: 'legL', b: lL, parent: 'corps', pivot: [-0.115, 0.62, 0], anim: an(0) },
+{ name: 'legR', b: lR, parent: 'corps', pivot: [0.115, 0.62, 0], anim: an(PI) },
+{ name: 'armL', b: aL, parent: 'corps', pivot: [-ax, 1.2, 0], anim: an(PI) },
+{ name: 'armR', b: aR, parent: 'corps', pivot: [ax, 1.2, 0], anim: an(0) }
+],
+bake: { ground: 0.1, groundH: 0.3 },
+h: 1.7,
+r: 0.35
+};
+};
+const flamme = (f, s, y) => {
+f.add(K.cone(0.5 * s, 1.5 * s, 6), { p: [0, y + 0.75 * s, 0], c: 0xff5a1a, c2: 0xffb03a, ch: 'g', jit: 0.06 });
+f.add(K.cone(0.34 * s, 1.15 * s, 5), {
+p: [0.05 * s, y + 0.62 * s, 0.03 * s],
+c: 0xff9a2a,
+c2: 0xffe27a,
+ch: 'g',
+jit: 0.04
+});
+f.add(K.cone(0.18 * s, 0.75 * s, 5), {
+p: [-0.03 * s, y + 0.45 * s, -0.02 * s],
+c: 0xffe27a,
+c2: 0xfffbe0,
+ch: 'g',
+jit: 0
+});
+for (let i = 0; i < 4; i++) {
+const a = i * 1.7 + 0.4;
+f.add(K.cone(0.2 * s, 0.7 * s, 4), {
+p: [Math.sin(a) * 0.32 * s, y + 0.3 * s, Math.cos(a) * 0.32 * s],
+r: [Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3],
+c: 0xff5a1a,
+c2: 0xffb03a,
+ch: 'g',
+jit: 0.05
+});
+}
+};
+MODELS['qt.objet'] = ctx => {
+const m = ctx.m,
+b = K.make(7200 + (m ? m.length * 7 + m.charCodeAt(0) : 0) + (ctx.e || 0) + (ctx.g || 0)),
+P = K.PAL,
+parts = [{ name: 'body', b }],
+TAU = PI * 2;
+if (m === 'oeuf') {
+b.add(K.cyl(0.95, 1.05, 0.22, 9), { p: [0, 0.11, 0], c: 0xc9a85a, c2: 0xe6cc7a, jit: 0.08 });
+const o = K.make(7290);
+o.add(K.sph(0.62, 9, 8), { p: [0, 0.95, 0], s: [1, 1.32, 1], c: 0x7a3f9a, c2: 0xc48ae6, flat: false, jit: 0 });
+for (let i = 0; i < 16; i++) {
+const a = i * 2.4,
+y = 0.45 + ((i * 37) % 100) / 100;
+const r = 0.6 * Math.sqrt(Math.max(0.05, 1 - Math.pow((y - 0.95) / 0.82, 2)));
+o.add(K.oct(0.11), {
+p: [Math.sin(a) * r, y, Math.cos(a) * r],
+r: [0, a, 0],
+s: [1, 1.2, 0.35],
+c: 0xe6b030,
+c2: 0xfff1b8,
+jit: 0.04
+});
+}
+o.add(K.box(0.03, 0.5, 0.03), { p: [0.2, 1.2, -0.56], r: [0.25, 0, 0.5], c: 0xffe27a, ch: 'g', jit: 0 });
+o.add(K.box(0.03, 0.3, 0.03), { p: [0.34, 1.02, -0.5], r: [0.2, 0, -0.6], c: 0xffe27a, ch: 'g', jit: 0 });
+parts.push({ name: 'oeuf', b: o, pivot: [0, 0.2, 0], anim: [{ k: 'rot', axis: 'z', amp: 0.035, sp: 2.2 }] });
+} else if (m === 'tente') {
+const T = [
+[-1.5, 0],
+[1.5, 0],
+[0, 1.9]
+];
+b.add(K.prism(T, 2.6), { p: [0, 0, 1.3], r: [-PI / 2, 0, 0], c: 0xb04a3a, c2: 0xf3e6c8, jit: 0.06 });
+b.add(
+K.prism(
+[
+[-0.55, 0],
+[0.55, 0],
+[0, 1.25]
+],
+0.05
+),
+{ p: [0, 0, -1.33], r: [-PI / 2, 0, 0], c: 0x2a2026, jit: 0 }
+);
+b.add(K.cyl(0.04, 0.05, 2.2, 5), { p: [0, 1.1, -1.32], c: 0x6e4f33 });
+for (let i = 0; i < 6; i++)
+b.add(K.rock(0.16, i + 3, 0), {
+p: [Math.sin(i * 1.05) * 0.5, 0.08, -2.6 + Math.cos(i * 1.05) * 0.5],
+c: 0x8a8f96
+});
+b.add(K.cyl(0.05, 0.05, 0.7, 5), { p: [0, 0.14, -2.6], r: [0, 0.4, PI / 2], c: 0x5e3f22 });
+b.add(K.cyl(0.05, 0.05, 0.7, 5), { p: [0, 0.18, -2.6], r: [0, -0.9, PI / 2], c: 0x6e4f33 });
+const f = K.make(7291);
+flamme(f, 0.36, 0.15);
+parts.push({
+name: 'feu',
+b: f,
+pivot: [0, 0.15, -2.6],
+anim: [
+{ k: 'scl', axis: 'y', amp: 0.18, sp: 11 },
+{ k: 'rot', axis: 'y', spin: true, sp: 1.3 }
+]
+});
+b.add(K.cyl(0.03, 0.03, 1.5, 4), { p: [2.0, 0.75, 0.9], c: 0x6e4f33 });
+b.add(K.cyl(0.03, 0.03, 1.5, 4), { p: [2.0, 0.75, -0.9], c: 0x6e4f33 });
+b.add(K.box(0.01, 0.01, 1.8), { p: [2.0, 1.45, 0], c: 0xf3e6c8, jit: 0 });
+[0x4a6ac8, 0xf4f1e8, 0xdcc35a].forEach((c, i) =>
+b.add(K.box(0.02, 0.4, 0.34), { p: [2.0, 1.24, -0.55 + i * 0.55], c, jit: 0.04 })
+);
+} else if (m === 'banniere') {
+b.add(K.cyl(0.5, 0.62, 0.3, 8), { p: [0, 0.15, 0], c: 0x8a8f96, c2: 0xaab4bd });
+b.add(K.cyl(0.07, 0.09, 6.4, 6), { p: [0, 3.4, 0], c: 0x6e4f33, c2: 0x8f6236 });
+b.add(K.oct(0.2), { p: [0, 6.75, 0], s: [1, 1.5, 1], c: P.gold, jit: 0 });
+b.add(K.cyl(0.035, 0.035, 1.7, 5), { p: [0.8, 6.3, 0], r: [0, 0, PI / 2], c: P.gold, jit: 0 });
+const d = K.make(7292);
+d.add(
+K.prism(
+[
+[-0.75, 0],
+[0.75, 0],
+[0.75, 2.7],
+[0, 3.15],
+[-0.75, 2.7]
+],
+0.04
+),
+{ p: [0.8, 6.28, 0.02], r: [PI / 2, 0, 0], c: 0x2f4f9a, c2: 0x4a6ac8, jit: 0.03 }
+);
+d.add(K.box(1.5, 0.14, 0.06), { p: [0.8, 6.15, 0], c: P.gold, jit: 0 });
+d.add(K.torus(0.34, 0.06, 5, 10), { p: [0.8, 4.95, 0], c: P.gold, jit: 0 });
+for (let i = 0; i < 3; i++) d.add(K.cone(0.1, 0.3, 4), { p: [0.8 + (i - 1) * 0.24, 5.42, 0], c: P.gold, jit: 0 });
+parts.push({ name: 'drap', b: d, pivot: [0, 6.3, 0], anim: [{ k: 'rot', axis: 'x', amp: 0.07, sp: 1.7 }] });
+} else if (m === 'bureau') {
+b.add(K.box(1.7, 0.09, 0.9), { p: [0, 0.82, 0], c: 0x8f6236, c2: 0xb58652 });
+b.sym(sx => b.sym(sz => b.add(K.cyl(0.05, 0.04, 0.8, 5), { p: [sx * 0.75, 0.4, sz * 0.36], c: 0x5e3f22 })));
+[0xb04a3a, 0x2f4f9a, 0x4f9a4c, 0xdcc35a].forEach((c, i) =>
+b.add(K.box(0.42, 0.09, 0.32), {
+p: [-0.45 + (i % 2) * 0.03, 0.91 + i * 0.09, 0.05],
+r: [0, i * 0.2, 0],
+c,
+jit: 0.04
+})
+);
+b.add(K.box(0.5, 0.02, 0.36), { p: [0.3, 0.875, 0], r: [0, 0.2, 0], c: 0xf3e6c8, jit: 0 });
+b.add(K.cone(0.03, 0.4, 4), { p: [0.62, 1.05, 0.1], r: [0.3, 0, -0.4], c: 0xf4f1e8, jit: 0 });
+b.add(K.cyl(0.06, 0.07, 0.1, 6), { p: [0.66, 0.92, 0.2], c: NOIR, jit: 0 });
+b.add(K.box(0.9, 0.5, 0.56), { p: [1.5, 0.25, 0.1], c: 0x6e4f33, c2: 0x8f6236 });
+b.add(K.cyl(0.28, 0.28, 0.9, 8, { arc: PI }), {
+p: [1.5, 0.5, 0.1],
+r: [0, 0, PI / 2],
+s: [1, 1, 1],
+c: 0x8f6236,
+jit: 0.04
+});
+b.add(K.box(0.92, 0.07, 0.58), { p: [1.5, 0.5, 0.1], c: P.gold, jit: 0 });
+b.add(K.box(0.12, 0.16, 0.04), { p: [1.5, 0.44, -0.2], c: P.gold, jit: 0 });
+b.add(K.box(0.5, 0.5, 0.5), { p: [0, 0.25, 0.85], c: 0x6e4f33, c2: 0x8f6236 });
+} else if (m === 'champis') {
+const un = (x, z, s, c, c2) => {
+b.add(K.cyl(0.2 * s, 0.3 * s, 1.5 * s, 7), { p: [x, 0.75 * s, z], c: 0xf3e6c8, c2: 0xe0d0a8, jit: 0.04 });
+b.add(K.sph(0.95 * s, 9, 4, { t1: PI / 2 }), {
+p: [x, 1.4 * s, z],
+s: [1, 0.72, 1],
+c,
+c2,
+flat: false,
+jit: 0
+});
+b.add(K.cyl(0.93 * s, 0.4 * s, 0.14 * s, 9), { p: [x, 1.36 * s, z], c: 0xf3e6c8, jit: 0.03 });
+for (let i = 0; i < 6; i++) {
+const a = i * 1.1 + s,
+r = (0.35 + (i % 3) * 0.2) * s;
+b.add(K.sph(0.11 * s, 6, 3, { t1: PI / 2 }), {
+p: [
+x + Math.sin(a) * r,
+(1.4 + 0.68 * Math.sqrt(Math.max(0, 1 - (r * r) / (0.9 * s * s)))) * s - 0.02,
+z + Math.cos(a) * r
+],
+c: 0xfffbe0,
+ch: 'g',
+flat: false,
+jit: 0
+});
+}
+};
+un(0, 0, 2.1, 0xc8324a, 0xff6a7a);
+un(2.3, 0.8, 1.3, 0x7a4fd6, 0xb98cf0);
+un(-1.9, 1.3, 1.0, 0x2f8fe0, 0x7fbfff);
+un(-1.2, -1.8, 0.7, 0xe6902a, 0xffc46a);
+un(1.4, -1.6, 0.5, 0xc8324a, 0xff6a7a);
+} else if (m === 'arbre') {
+const g = Math.max(0, Math.min(2, ctx.g | 0));
+b.add(K.cyl(0.9, 1.0, 0.16, 9), { p: [0, 0.08, 0], c: 0x5e3f22, c2: 0x6e4f33, jit: 0.06 });
+if (g === 0) {
+b.add(K.cyl(0.03, 0.045, 0.6, 5), { p: [0, 0.45, 0], c: 0x6fbd5d });
+b.sym(sd =>
+b.add(K.oct(0.16), {
+p: [sd * 0.14, 0.76, 0],
+r: [0, 0, sd * 0.7],
+s: [1, 0.25, 0.6],
+c: 0x9cff6a,
+ch: 'g',
+jit: 0
+})
+);
+} else {
+const H = g === 1 ? 1.6 : 4.4,
+R = g === 1 ? 0.9 : 2.5,
+f = K.make(7293);
+b.add(K.cyl(g === 1 ? 0.07 : 0.22, g === 1 ? 0.12 : 0.42, H, 6), {
+p: [0, H / 2 + 0.1, 0],
+c: 0x6e4f33,
+c2: 0x8f6236,
+jit: 0.06
+});
+if (g === 2)
+for (let i = 0; i < 3; i++)
+b.add(K.cyl(0.08, 0.14, 1.7, 5), {
+p: [Math.sin(i * 2.1) * 0.7, H - 0.5, Math.cos(i * 2.1) * 0.7],
+r: [Math.cos(i * 2.1) * 0.8, 0, -Math.sin(i * 2.1) * 0.8],
+c: 0x6e4f33
+});
+for (let i = 0; i < (g === 1 ? 4 : 9); i++) {
+const a = i * 2.4,
+r = i ? R * (0.45 + (i % 3) * 0.14) : 0,
+y = H + 0.2 + (i ? ((i * 13) % 7) / 7 - 0.3 : 0.5) * R * 0.6;
+f.add(K.rock(R * (i ? 0.5 : 0.72), 11 + i, 1, 0.2), {
+p: [Math.sin(a) * r, y, Math.cos(a) * r],
+c: [0xff9ac8, 0xffc4e0, 0xf47ab0][i % 3],
+c2: 0xffe6f2,
+jit: 0.07
+});
+}
+if (g === 2)
+for (let i = 0; i < 14; i++) {
+const a = i * 1.9,
+r = R * (0.5 + ((i * 7) % 10) / 14);
+f.add(K.ico(0.13, 0), {
+p: [Math.sin(a) * r, H + 0.4 + Math.sin(i * 3.3) * R * 0.5, Math.cos(a) * r],
+c: 0xfffbe0,
+ch: 'g',
+jit: 0
+});
+}
+parts.push({ name: 'feuilles', b: f, pivot: [0, H, 0], anim: [{ k: 'rot', axis: 'z', amp: 0.02, sp: 1.3 }] });
+}
+} else if (m === 'fleurs') {
+const C = [0xff6ad8, 0xffd93b, 0xf4f1e8, 0x9c7bff, 0xff8a3a, 0x7fe9ff];
+for (let i = 0; i < 7; i++) {
+const a = i * 2.4 + (ctx.g || 0),
+r = i ? 0.25 + (i % 3) * 0.16 : 0,
+x = Math.sin(a) * r,
+z = Math.cos(a) * r,
+h = 0.34 + ((i * 5) % 4) * 0.07,
+c = C[(i + (ctx.g | 0)) % 6];
+b.add(K.cyl(0.015, 0.02, h, 4), { p: [x, h / 2, z], c: 0x4f9a4c, jit: 0 });
+b.add(K.ico(0.085, 0), { p: [x, h + 0.04, z], s: [1, 0.55, 1], c, c2: K.shade(c, 1.15), jit: 0.04 });
+b.add(K.oct(0.035), { p: [x, h + 0.075, z], c: 0xffe27a, jit: 0 });
+}
+} else if (m === 'brasero') {
+const e = Math.max(0, Math.min(2, ctx.e | 0)),
+PIERRE = e ? 0xb8b4a8 : 0x8a8a84,
+PIERRE2 = e ? 0xe0dccb : 0xa8a8a0;
+b.add(K.cyl(2.3, 2.5, 0.3, 10), { p: [0, 0.15, 0], c: K.shade(PIERRE, 0.8), c2: PIERRE, jit: 0.06 });
+b.add(K.cyl(1.8, 1.95, 0.3, 10), { p: [0, 0.45, 0], c: K.shade(PIERRE, 0.85), c2: PIERRE, jit: 0.06 });
+b.add(K.cyl(1.3, 1.45, 0.3, 10), { p: [0, 0.75, 0], c: K.shade(PIERRE, 0.9), c2: PIERRE2, jit: 0.06 });
+for (let i = 0; i < 4; i++) {
+const a = (i / 4) * TAU + 0.78;
+b.add(K.box(0.3, 1.0, 0.34, 0.6, 0.6), {
+p: [Math.sin(a) * 0.95, 1.4, Math.cos(a) * 0.95],
+r: [0, a, 0],
+c: K.shade(PIERRE, 0.75),
+c2: PIERRE,
+jit: 0.05
+});
+}
+b.add(K.cyl(0.35, 0.5, 1.0, 8), { p: [0, 1.4, 0], c: K.shade(PIERRE, 0.7), c2: PIERRE, jit: 0.05 });
+b.add(
+K.lathe(
+[
+[0.4, 1.9],
+[1.3, 2.15],
+[1.75, 2.75],
+[1.6, 2.82],
+[1.2, 2.35],
+[0.01, 2.2]
+],
+10
+),
+{ c: K.shade(PIERRE, 0.8), c2: PIERRE2, jit: 0.05 }
+);
+if (e === 0) {
+b.add(K.box(0.07, 0.9, 0.5), { p: [1.22, 2.42, 0.5], r: [0.3, 0.4, -0.55], c: NOIR, jit: 0 });
+b.add(K.box(0.05, 0.5, 0.4), { p: [1.02, 2.2, 0.75], r: [-0.4, 0.6, -0.6], c: NOIR, jit: 0 });
+b.add(K.rock(0.4, 4, 1, 0.3), { p: [-1.1, 2.6, 0.8], s: [1.3, 0.5, 1], c: 0x5d9a4c, jit: 0.08 });
+b.add(K.rock(0.5, 6, 1, 0.3), { p: [1.4, 0.72, -1.1], s: [1.2, 0.45, 1], c: 0x5d9a4c, jit: 0.08 });
+b.add(K.rock(0.45, 9, 1, 0.3), { p: [-1.7, 0.42, -0.9], s: [1.3, 0.4, 1], c: 0x74b05c, jit: 0.08 });
+b.add(K.rock(0.42, 8, 1, 0.25), { p: [2.2, 0.5, 1.5], c: 0x8a8a84 });
+b.add(K.cyl(1.2, 0.4, 0.1, 9), { p: [0, 2.3, 0], c: 0x3a3a3c, jit: 0.05 });
+} else {
+b.add(K.torus(1.72, 0.09, 5, 14), { p: [0, 2.74, 0], r: [PI / 2, 0, 0], c: P.gold, c2: P.gold, jit: 0 });
+b.add(K.torus(1.42, 0.06, 5, 12), { p: [0, 0.92, 0], r: [PI / 2, 0, 0], c: P.gold, jit: 0 });
+for (let i = 0; i < 6; i++) {
+const a = (i / 6) * TAU;
+b.add(K.cyl(0.1, 0.12, 1.5, 5), {
+p: [Math.sin(a) * 0.4, 2.75, Math.cos(a) * 0.4],
+r: [Math.cos(a) * 0.55, 0, -Math.sin(a) * 0.55],
+c: 0x5e3f22,
+c2: 0x8f6236,
+jit: 0.05
+});
+}
+if (e === 2) {
+const f = K.make(7294);
+flamme(f, 1.5, 2.5);
+parts.push({
+name: 'flamme',
+b: f,
+pivot: [0, 2.5, 0],
+anim: [
+{ k: 'scl', axis: 'y', amp: 0.14, sp: 9 },
+{ k: 'scl', axis: 'x', amp: 0.06, sp: 13 },
+{ k: 'rot', axis: 'y', spin: true, sp: 0.9 }
+]
+});
+for (let i = 0; i < 6; i++)
+b.add(K.ico(0.13, 0), {
+p: [Math.sin(i * 1.05) * 0.9, 2.45, Math.cos(i * 1.05) * 0.9],
+c: 0xff7a2e,
+ch: 'g',
+jit: 0
+});
+}
+}
+} else if (m === 'braise') {
+b.add(K.rock(0.34, 5, 1, 0.3), { p: [0, 0.22, 0], s: [1, 0.75, 1], c: 0x2a2026, c2: 0x4a3a34, jit: 0.08 });
+b.add(K.rock(0.2, 8, 1, 0.3), { p: [0.3, 0.12, 0.2], c: 0x2a2026, jit: 0.08 });
+const f = K.make(7295);
+f.add(K.ico(0.2, 0), { p: [0, 0.3, 0], s: [1, 0.8, 1], c: 0xff5a1a, c2: 0xffd27a, ch: 'g', jit: 0.05 });
+f.add(K.oct(0.09), { p: [0.3, 0.2, 0.2], c: 0xff9a2a, ch: 'g', jit: 0 });
+parts.push({
+name: 'coeur',
+b: f,
+pivot: [0, 0.3, 0],
+anim: [
+{ k: 'scl', axis: 'y', amp: 0.12, sp: 4 },
+{ k: 'scl', axis: 'x', amp: 0.08, sp: 4 }
+]
+});
+} else if (m === 'ecaille') {
+const f = K.make(7296);
+f.add(
+K.prism(
+[
+[-0.3, 0],
+[0.3, 0],
+[0.42, 0.5],
+[0, 1.0],
+[-0.42, 0.5]
+],
+0.07
+),
+{ p: [0, 0.05, 0.035], r: [PI / 2 - 0.35, 0, 0], c: 0xc98a1a, c2: 0xffd45a, jit: 0.04 }
+);
+f.add(
+K.prism(
+[
+[-0.16, 0],
+[0.16, 0],
+[0.22, 0.4],
+[0, 0.72],
+[-0.22, 0.4]
+],
+0.03
+),
+{ p: [0, 0.12, -0.03], r: [PI / 2 - 0.35, 0, 0], c: 0xfff1b8, ch: 'g', jit: 0 }
+);
+parts.push({ name: 'ecaille', b: f, pivot: [0, 0, 0], anim: [{ k: 'rot', axis: 'y', spin: true, sp: 0.8 }] });
+b.add(K.cyl(0.4, 0.5, 0.05, 7), { p: [0, 0.025, 0], c: 0x4a3421, jit: 0.05 });
+} else if (m === 'outil') {
+const g = (ctx.g | 0) % 3;
+if (g === 0) {
+b.add(K.cyl(0.035, 0.04, 0.8, 5), { p: [0, 0.1, 0], r: [0, 0.4, PI / 2 - 0.12], c: 0x8f6236 });
+b.add(K.box(0.2, 0.2, 0.38), { p: [0.38, 0.16, -0.16], r: [0, 0.4, 0], c: 0x5a646d, c2: 0xaab4bd, jit: 0.03 });
+} else if (g === 1) {
+b.add(K.box(0.9, 0.02, 0.22), { p: [0, 0.06, 0], r: [0.1, 0.3, 0], c: 0xaab4bd, jit: 0.02 });
+b.add(K.box(0.22, 0.06, 0.26), { p: [-0.5, 0.08, 0.15], r: [0.1, 0.3, 0], c: 0x8f6236 });
+} else {
+b.add(K.cyl(0.03, 0.035, 1.0, 5), { p: [0, 0.09, 0], r: [0, -0.5, PI / 2 - 0.08], c: 0x8f6236 });
+b.add(K.box(0.3, 0.03, 0.34, 1, 0.7), {
+p: [0.52, 0.06, 0.29],
+r: [0, -0.5 + PI / 2, 0],
+c: 0x5a646d,
+c2: 0xaab4bd,
+jit: 0.03
+});
+}
+const f = K.make(7297);
+f.add(K.oct(0.09), { p: [0, 0.75, 0], s: [1, 1.7, 1], c: 0xfffbe0, ch: 'g', jit: 0 });
+parts.push({
+name: 'eclat',
+b: f,
+pivot: [0, 0.75, 0],
+anim: [
+{ k: 'rot', axis: 'y', spin: true, sp: 2.2 },
+{ k: 'pos', axis: 'y', amp: 0.08, sp: 3 }
+]
+});
+} else if (m === 'nid') {
+for (let i = 0; i < 22; i++) {
+const a = (i / 22) * TAU,
+r = 6.2 + ((i * 7) % 5) * 0.2;
+b.add(K.cyl(0.16, 0.22, 3.4, 5), {
+p: [Math.sin(a) * r, 0.3 + (i % 3) * 0.22, Math.cos(a) * r],
+r: [PI / 2 + ((i % 4) - 1.5) * 0.12, a + PI / 2 + ((i % 3) - 1) * 0.3, 0],
+c: 0x4a3421,
+c2: 0x6e4f33,
+jit: 0.07
+});
+}
+for (let i = 0; i < 9; i++) {
+const a = i * 0.7 + 0.2;
+b.add(K.rock(0.6 + (i % 3) * 0.25, i + 20, 1, 0.25), {
+p: [Math.sin(a) * 6.9, 0.3, Math.cos(a) * 6.9],
+c: 0x8a8a84,
+c2: 0xa8a8a0
+});
+}
+for (let i = 0; i < 6; i++) {
+const a = i * 1.3 + 0.5;
+b.add(
+K.prism(
+[
+[-0.2, 0],
+[0.2, 0],
+[0.28, 0.34],
+[0, 0.66],
+[-0.28, 0.34]
+],
+0.04
+),
+{
+p: [Math.sin(a) * (3 + (i % 3)), 0.06, Math.cos(a) * (3 + (i % 3))],
+r: [0, a, 0],
+c: 0xc98a1a,
+c2: 0xffd45a,
+jit: 0.04
+}
+);
+}
+b.add(K.cyl(0.07, 0.09, 1.4, 5), { p: [4.2, 0.12, -2.2], r: [0, 0.5, PI / 2], c: 0xe9e2cc });
+b.add(K.cyl(0.06, 0.08, 1.1, 5), { p: [-3.6, 0.12, 3.4], r: [0, -0.9, PI / 2], c: 0xe9e2cc });
+} else if (m === 'fusee') {
+b.add(K.cyl(0.16, 0.16, 1.2, 8), { p: [0, 0.6, 0], c: 0xd9503f, c2: 0xf4f1e8, jit: 0.02 });
+b.add(K.cone(0.2, 0.44, 8), { p: [0, 1.42, 0], c: 0x4a6ac8, jit: 0.02 });
+for (let i = 0; i < 3; i++)
+b.add(K.box(0.03, 0.4, 0.26), {
+p: [Math.sin(i * 2.09) * 0.2, 0.2, Math.cos(i * 2.09) * 0.2],
+r: [0, i * 2.09, 0],
+c: 0xdcc35a,
+jit: 0
+});
+const f = K.make(7298);
+flamme(f, 0.3, 0);
+parts.push({ name: 'feu', b: f, pivot: [0, 0, 0], anim: [{ k: 'scl', axis: 'y', amp: 0.3, sp: 23 }] });
+} else b.add(K.box(0.5, 0.5, 0.5), { p: [0, 0.25, 0], c: 0xff00ff });
+return { parts, bake: { ground: 0.12, groundH: 0.6 } };
+};
+}
+const QM = { root: null, obj: {}, act: {}, obs: [], t: 0, sig: '', sp: [], trait: [] };
+const QM_MERE = 1.4;
+function qmRoot() {
+if (QM.root && QM.root.parent === PAY.root) return QM.root;
+qmVide();
+QM.root = new THREE.Group();
+PAY.root.add(QM.root);
+return QM.root;
+}
+function qmVide() {
+if (QM.root && QM.root.parent) QM.root.parent.remove(QM.root);
+QM.root = null;
+QM.obj = {};
+QM.act = {};
+QM.obs.length = 0;
+QM.sp.length = 0;
+QM.trait.length = 0;
+QM.sig = '';
+QQ.vis = null;
+}
+function qtEteindre() {
+qmVide();
+if (typeof qtJournalFermer === 'function') qtJournalFermer();
+if (typeof PAY === 'object' && PAY)
+for (const N of PAY.pnj || []) {
+delete N.qd;
+if (N.em && N.emK && N.emK[0] === 'q') N.em.visible = false;
+}
+}
+function qmHalo(c, sx, sy) {
+const sp = new THREE.Sprite(
+new THREE.SpriteMaterial({
+map: vieFeteHaloTex(),
+color: c,
+transparent: true,
+blending: THREE.AdditiveBlending,
+depthWrite: false,
+fog: false
+})
+);
+sp.scale.set(sx, sy === undefined ? sx : sy, 1);
+sp.userData.rnSans = 1;
+return sp;
+}
+function qtMarqueTex(k) {
+const cv = document.createElement('canvas');
+cv.width = cv.height = 64;
+const c = cv.getContext('2d'),
+C = CHARTE.C,
+fond = { qnew: C.jaune, qcours: 'rgba(60,70,80,.92)', qfin: C.vert, qcible: '#4a9af0' }[k] || C.jaune,
+encre = k === 'qcours' ? C.texte : C.encre;
+c.lineCap = c.lineJoin = 'round';
+c.fillStyle = C.encre;
+c.beginPath();
+c.arc(32, 28, 26, 0, 7);
+c.fill();
+c.beginPath();
+c.moveTo(22, 48);
+c.lineTo(32, 63);
+c.lineTo(42, 48);
+c.fill();
+c.fillStyle = fond;
+c.beginPath();
+c.arc(32, 28, 22.5, 0, 7);
+c.fill();
+c.beginPath();
+c.moveTo(25, 46);
+c.lineTo(32, 57);
+c.lineTo(39, 46);
+c.fill();
+c.fillStyle = c.strokeStyle = encre;
+if (k === 'qcours') {
+for (const x of [20, 32, 44]) {
+c.beginPath();
+c.arc(x, 28, 4.2, 0, 7);
+c.fill();
+}
+} else if (k === 'qcible') {
+c.lineWidth = 3.4;
+c.strokeRect(17, 18, 30, 21);
+c.beginPath();
+c.moveTo(17, 18);
+c.lineTo(32, 31);
+c.lineTo(47, 18);
+c.stroke();
+} else if (k === 'qfin') {
+c.lineWidth = 6.5;
+c.beginPath();
+c.arc(32, 21, 9, Math.PI * 1.05, Math.PI * 2.45);
+c.lineTo(32, 33);
+c.stroke();
+c.beginPath();
+c.arc(32, 42, 4, 0, 7);
+c.fill();
+} else {
+c.beginPath();
+c.moveTo(26.5, 10);
+c.lineTo(37.5, 10);
+c.lineTo(35, 33);
+c.lineTo(29, 33);
+c.fill();
+c.beginPath();
+c.arc(32, 41.5, 4.4, 0, 7);
+c.fill();
+}
+return new THREE.CanvasTexture(cv);
+}
+function qmPlace(x, z, r) {
+for (let k = 0; k < 18; k++) {
+const a = k * 2.4,
+d = k * 0.9,
+px = x + Math.sin(a) * d,
+pz = z + Math.cos(a) * d;
+if (qtLibre(px, pz, r)) return { x: px, z: pz };
+}
+return { x, z };
+}
+function qtLieu(k, quoi) {
+if (k === 'brasero' || k === 'taniere') return qtChapLieu(k);
+if (k === 'bord') {
+const v = qtVis(),
+b = v && Number.isFinite(v.bx) ? { x: v.bx, z: v.bz } : QM.bord || { x: 0, z: RI - 12 },
+d = Math.hypot(b.x, b.z) || 1,
+r = Math.max(0, d - 9);
+return qmPlace((b.x / d) * r, (b.z / d) * r, quoi === 'vis' ? 1 : 3);
+}
+const P = vieFeteLieu(),
+R = P.ronde + 3.5,
+a = { oeuf: 0.7, banniere: 2.3, arbre: 3.9, vis: 5.3, fusee: 1.5, lueur: 0 }[quoi];
+if (a === undefined || quoi === 'lueur') return { x: P.x, z: P.z, R: P.ronde };
+return qmPlace(P.x + Math.sin(a) * R, P.z + Math.cos(a) * R, quoi === 'vis' ? 1 : 2);
+}
+const QM_R = { oeuf: 1.1, tente: 1.9, banniere: 0.7, bureau: 1.2, champis: 1.0, brasero: 2.5, arbre: 0.6 };
+function qmVoulus() {
+const s = qtS(),
+L = [],
+C = qtChapPorteur(),
+now = Date.now(),
+T = QT_T.choix;
+const bl = qtChapLieu('brasero'),
+cine = QQ.cine && performance.now() - QQ.cine.t < 12000 ? QQ.cine : null;
+L.push({
+id: 'brasero',
+m: 'brasero',
+e: s.ch.fini[1] ? 2 : C && C.ch === 1 && C.e >= 3 ? 1 : 0,
+x: bl.x,
+z: bl.z,
+r: QM_R.brasero
+});
+if ((C && C.ch === 2) || s.ch.fini[2] || (cine && cine.quoi === 'mere')) {
+const t = qtChapLieu('taniere');
+L.push({ id: 'nid', m: 'nid', x: t.x, z: t.z });
+}
+for (const H of qtPorteurs()) {
+const E = qtEtape(H);
+if (!E || E.t !== 'trouver') continue;
+const pts = H.ch ? qtChapPts(H, E) : H.o.pts || [];
+pts.forEach((q, i) => {
+if (q[2] || (E.piste && i !== (H.n || 0))) return;
+L.push({
+id: 'pt' + (H.u || 'c' + H.ch) + '-' + H.e + '-' + i,
+m: E.objet || 'outil',
+g: i,
+x: q[0],
+z: q[1],
+rai: E.objet === 'outil' || !E.objet ? 0xfff1b8 : E.objet === 'ecaille' ? 0xffd45a : 0xff8a3a,
+ry: i * 2.1
+});
+});
+}
+let chg = false;
+for (const f of s.fx) {
+if (f.k === 'objet' || f.k === 'arbre') {
+const m = f.k === 'arbre' ? 'arbre' : f.m;
+if (!Number.isFinite(f.x)) {
+const p = qtLieu(f.lieu || 'place', m);
+f.x = Math.round(p.x * 10) / 10;
+f.z = Math.round(p.z * 10) / 10;
+chg = true;
+}
+if (m === 'lueur') L.push({ id: 'lueur', lueur: 1, x: f.x, z: f.z });
+else {
+const h = (now - (f.t0 || now)) / 3.6e6,
+g = m === 'arbre' ? (h < T.pousse[0] ? 0 : h < T.pousse[1] ? 1 : 2) : 0;
+L.push({
+id: 'fx-' + m,
+m,
+g,
+x: f.x,
+z: f.z,
+r: m === 'arbre' && g < 2 ? 0 : QM_R[m],
+ry: Math.atan2(-f.x, -f.z) + (m === 'tente' ? Math.PI : 0)
+});
+}
+} else if (f.k === 'fleurs') {
+const P = vieFeteLieu(),
+Bs = save.vil.filter(B => CAT[B.t].up);
+for (let i = 0; i < f.n; i++) {
+const B = Bs.length ? Bs[i % Bs.length] : null,
+a = hsh(f.g + i, 3) * 6.2832,
+r = B ? rOf(B) + 1.5 + hsh(f.g + i, 4) * 5 : 4 + hsh(f.g + i, 4) * 14,
+x = (B ? B.x : P.x) + Math.sin(a) * r,
+z = (B ? B.z : P.z) + Math.cos(a) * r;
+if (Math.hypot(x, z) < RI - 5 && hAt(x, z) > 0)
+L.push({ id: 'fl' + i, m: 'fleurs', g: i % 6, x, z, ry: a, sc: 0.9 + hsh(f.g + i, 5) * 0.8 });
+}
+}
+}
+if (chg) persist();
+return L;
+}
+function qmObjets() {
+const R = qmRoot(),
+L = qmVoulus(),
+vus = new Set();
+QM.obs.length = 0;
+for (const o of L) {
+const sig = [o.m || 'lueur', o.e || 0, o.g || 0, Math.round(o.x * 10), Math.round(o.z * 10)].join('|');
+let G = QM.obj[o.id];
+vus.add(o.id);
+if (G && G.sig !== sig) {
+R.remove(G.g);
+G = null;
+}
+if (!G) {
+const g = new THREE.Group();
+G = QM.obj[o.id] = { g, sig, o, m: null, halos: [] };
+if (o.lueur) {
+const n = qmHalo(0x2fd8c8, 30, 7);
+n.position.y = 1.6;
+g.add(n);
+G.halos.push(n);
+for (let i = 0; i < 14; i++) {
+const h = qmHalo(i % 3 ? 0x7ff3e0 : 0xc8fff0, 0.7);
+h.userData.i = i;
+g.add(h);
+G.halos.push(h);
+}
+} else {
+const ctx = { m: o.m };
+if (o.e) ctx.e = o.e;
+if (o.g) ctx.g = o.g;
+G.m = mdlOf('qt.objet', ctx, o.m + (o.e || 0) + '-' + (o.g || 0), { cast: o.m !== 'fleurs' });
+if (o.sc) G.m.scale.setScalar(o.sc);
+G.m.rotation.y = o.ry || 0;
+g.add(G.m);
+if (o.rai) {
+const h = qmHalo(o.rai, 1.3, 9);
+h.position.y = 4.4;
+g.add(h);
+G.halos.push(h);
+const p = qmHalo(o.rai, 2.6);
+p.position.y = 0.5;
+g.add(p);
+G.halos.push(p);
+} else if (o.m === 'brasero' && o.e === 2) {
+const h = qmHalo(0xff9a3a, 13);
+h.position.y = 4.2;
+g.add(h);
+G.halos.push(h);
+} else if (o.m === 'oeuf') {
+const h = qmHalo(0xc48ae6, 4.5);
+h.position.y = 1.1;
+g.add(h);
+G.halos.push(h);
+}
+}
+g.position.set(o.x, hAt(o.x, o.z), o.z);
+R.add(g);
+}
+if (o.r) QM.obs.push([o.x, o.z, o.r]);
+}
+for (const id in QM.obj)
+if (!vus.has(id)) {
+R.remove(QM.obj[id].g);
+delete QM.obj[id];
+}
+if (typeof LOBC === 'object') LOBC.tous = LOBC.sans = null;
+}
+function qmObjetsImage(t, now) {
+for (const id in QM.obj) {
+const G = QM.obj[id],
+d = Math.hypot(LB.x - G.o.x, LB.z - G.o.z);
+G.g.visible = d < (G.o.rai || G.o.m === 'brasero' || G.o.lueur ? 260 : G.o.m === 'fleurs' ? 70 : 170);
+if (!G.g.visible) continue;
+if (G.m && G.m.userData.nodes && d < 120) K.pose(G.m, t, G.o.x, 1);
+if (G.o.lueur)
+G.halos.forEach((h, k) => {
+if (!k) return void (h.material.opacity = 0.32 + 0.1 * Math.sin(t * 1.3));
+const i = h.userData.i,
+u = (t * 0.22 + i * 0.137) % 1,
+a = i * 2.4 + t * 0.2,
+r = 2 + ((i * 5) % 9);
+h.position.set(Math.sin(a) * r, 0.3 + u * 5, Math.cos(a) * r);
+h.material.opacity = Math.sin(u * Math.PI) * 0.9;
+});
+else if (G.o.rai) {
+G.halos[0].material.opacity = 0.42 + 0.2 * Math.sin(t * 3 + G.o.x);
+G.halos[1].material.opacity = 0.5 + 0.3 * Math.sin(t * 4 + G.o.z);
+} else if (G.o.m === 'brasero' && G.o.e === 2) {
+const c = QQ.cine && QQ.cine.quoi === 'brasero' ? Math.min(1, (now - QQ.cine.t) / 2600) : 1,
+f = G.m.userData.nodes.flamme;
+if (f) f.scale.multiplyScalar(0.05 + 0.95 * c * c);
+G.halos[0].material.opacity = (0.5 + 0.12 * Math.sin(t * 9) + 0.08 * Math.sin(t * 23)) * c;
+G.halos[0].scale.setScalar(13 * (0.3 + 0.7 * c));
+} else if (G.o.m === 'oeuf') G.halos[0].material.opacity = 0.35 + 0.25 * Math.sin(t * 2.2);
+}
+}
+function qmActeur(id, cle, fab, x, z) {
+let A = QM.act[id];
+if (A && A.cle === cle) return A;
+if (A) qmOte(id);
+const g = fab();
+g.rotation.order = 'YXZ';
+A = QM.act[id] = { id, cle, g, x, z, y: hAt(x, z), ry: 0, w: 0, ph: (x + z) % 6, em: null };
+g.position.set(x, A.y, z);
+qmRoot().add(g);
+return A;
+}
+function qmOte(id) {
+const A = QM.act[id];
+if (!A) return;
+if (A.g.parent) A.g.parent.remove(A.g);
+delete QM.act[id];
+}
+const qmPerso = look => () => mdlOf('qt.perso', { look }, 'qt-' + look, { cast: false });
+function qmVa(A, tx, tz, v, dt, r) {
+const dx = tx - A.x,
+dz = tz - A.z,
+d = Math.hypot(dx, dz);
+if (d < (r || 0.6)) {
+A.w += (0 - A.w) * Math.min(1, dt * 6);
+return true;
+}
+let nx = A.x + (dx / d) * Math.min(d, v * dt),
+nz = A.z + (dz / d) * Math.min(d, v * dt);
+for (const B of save.vil) {
+if (CAT[B.t].pass) continue;
+const R = Math.max(0.5, rOf(B) * (B.t === 'hall' ? 1 : 0.85)) + 0.9,
+ex = nx - B.x,
+ez = nz - B.z,
+e = Math.hypot(ex, ez);
+if (e < R && e > 1e-3 && Math.hypot(tx - B.x, tz - B.z) > R) {
+const cote = ex * dz - ez * dx > 0 ? 1 : -1;
+nx = B.x + (ex / e) * R + (-ez / e) * cote * v * dt * 0.8;
+nz = B.z + (ez / e) * R + (ex / e) * cote * v * dt * 0.8;
+}
+}
+for (const o of QM.obs) {
+const ex = nx - o[0],
+ez = nz - o[1],
+e = Math.hypot(ex, ez),
+R = o[2] + 0.5;
+if (e < R && e > 1e-3 && Math.hypot(tx - o[0], tz - o[1]) > R) {
+nx = o[0] + (ex / e) * R;
+nz = o[1] + (ez / e) * R;
+}
+}
+const mx = nx - A.x,
+mz = nz - A.z;
+A.x = nx;
+A.z = nz;
+qmTourne(A, Math.atan2(-mx, -mz), dt);
+A.w += (1 - A.w) * Math.min(1, dt * 6);
+return false;
+}
+function qmTourne(A, ry, dt) {
+let da = ry - A.ry;
+da = Math.atan2(Math.sin(da), Math.cos(da));
+A.ry += da * Math.min(1, dt * 7);
+}
+const qmVers = (A, x, z, dt) => qmTourne(A, Math.atan2(-(x - A.x), -(z - A.z)), dt);
+function qmPose(A, t, dt, k) {
+A.y += (walkAt(A.x, A.z, A.y) - A.y) * Math.min(1, dt * 12);
+A.g.position.set(A.x, A.y + (A.dy || 0), A.z);
+A.g.rotation.set(0, A.ry, 0);
+A.g.visible = Math.hypot(LB.x - A.x, LB.z - A.z) < 150;
+if (!A.g.visible) return null;
+K.pose(A.g, t * (k || 1), A.ph, A.w);
+const nd = A.g.userData.nodes;
+if (nd.corps) nd.corps.rotation.x = 0;
+for (const n of ['armL', 'armR', 'legL', 'legR']) if (nd[n]) nd[n].rotation.z = 0;
+return nd;
+}
+function qmBord() {
+const P = vieFeteLieu(),
+a0 = Math.atan2(P.x, P.z) + (Math.random() - 0.5) * 3;
+let best = null,
+bd = 1e9;
+for (let i = 0; i < 24; i++) {
+const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.26;
+for (let r = RI - 6; r > RI - 30; r -= 3) {
+const x = Math.sin(a) * r,
+z = Math.cos(a) * r;
+if (hAt(x, z) < 0.05 || !pnjFree(x, z)) continue;
+const d = Math.hypot(x - P.x, z - P.z);
+if (d >= 25 && d <= QT_T.choix.marche) return { x, z };
+if (d >= 25 && d < bd) {
+bd = d;
+best = { x, z };
+}
+break;
+}
+}
+if (best) {
+const d = Math.hypot(best.x - P.x, best.z - P.z),
+u = Math.min(1, QT_T.choix.marche / d);
+return { x: P.x + (best.x - P.x) * u, z: P.z + (best.z - P.z) * u, loin: best };
+}
+return { x: P.x, z: P.z + 30 };
+}
+function qmVisiteur(dt, t, now) {
+const v = qtVis(),
+T = QT_T.choix;
+if (!v) {
+qmOte('vis');
+QQ.vis = null;
+return;
+}
+const D = qtVisDef(v.id);
+if (!D) return qtVisParti();
+if (!Number.isFinite(v.bx)) {
+const b = qmBord();
+v.bx = Math.round(b.x * 10) / 10;
+v.bz = Math.round(b.z * 10) / 10;
+persist();
+}
+QM.bord = { x: v.bx, z: v.bz };
+const rdv = qtLieu('place', 'vis'),
+cle = D.look + (v.t0 || (v.t0 = v.t)),
+neuf = !QM.act.vis || QM.act.vis.cle !== cle,
+A = qmActeur('vis', cle, qmPerso(D.look), v.st === 'vient' ? v.bx : rdv.x, v.st === 'vient' ? v.bz : rdv.z);
+QQ.vis = A;
+A.nom = D.nom;
+if (neuf && v.st === 'reste') {
+const L = qmReste(v);
+A.x = L.x;
+A.z = L.z;
+}
+let marque = '';
+A.dy = 0;
+if (v.st === 'vient') {
+if (qmVa(A, rdv.x, rdv.z, T.pas, dt, 0.8)) {
+v.st = 'attend';
+v.t = Date.now();
+persist();
+qtSync();
+if (Math.hypot(LB.x - A.x, LB.z - A.z) < 30) vieBulle(A, qjTexte(D.dit), 4200);
+else qtAnnonce(D.nom + ', ' + D.qui + ', t’attend ' + vieFeteLieu().nom, 'new');
+}
+} else if (v.st === 'attend') {
+A.w += (0 - A.w) * Math.min(1, dt * 6);
+if (Math.hypot(LB.x - A.x, LB.z - A.z) < 14) qmVers(A, LB.x, LB.z, dt);
+marque = 'qnew';
+if (now > (A.ditT || 0) && Math.hypot(LB.x - A.x, LB.z - A.z) < 7 && !lobOv()) {
+A.ditT = now + 26000;
+vieBulle(A, qjTexte(D.dit), 3800);
+}
+} else if (v.st === 'reste') {
+const L = qmReste(v);
+if (qmVa(A, L.x, L.z, T.pas, dt, 0.5)) {
+if (L.ry !== undefined) qmTourne(A, L.ry, dt);
+A.pose = v.pose;
+} else A.pose = '';
+} else {
+A.pose = '';
+if (qmVa(A, v.bx, v.bz, v.st === 'fuit' ? T.fuite : T.pas * 1.15, dt, 1.2)) {
+qmOte('vis');
+QQ.vis = null;
+qtVisParti();
+return;
+}
+if (v.st === 'fuit') marque = 'peur';
+}
+const nd = qmPose(A, t, dt, v.st === 'fuit' ? 1.9 : 1);
+if (nd) {
+if (v.st === 'fuit') {
+nd.corps.rotation.x = 0.3;
+nd.armL.rotation.x = nd.armR.rotation.x = 2.7 + 0.3 * Math.sin(t * 17);
+} else if (A.pose === 'joue') {
+nd.armL.rotation.x = 1.25;
+nd.armL.rotation.z = -0.5;
+nd.armR.rotation.x = 0.95 + 0.3 * Math.sin(t * 9);
+nd.armR.rotation.z = 0.75;
+nd.corps.rotation.x = 0.05 * Math.sin(t * 2.2);
+A.g.rotation.z = 0.06 * Math.sin(t * 2.2);
+marque = Math.floor(t * 1.2) % 2 ? 'note' : '';
+} else if (A.pose === 'assis') {
+A.dy = -0.42;
+A.g.position.y = A.y + A.dy;
+nd.legL.rotation.x = nd.legR.rotation.x = 1.45;
+nd.armL.rotation.x = nd.armR.rotation.x = 0.5;
+} else if (A.pose === 'guette') {
+nd.armR.rotation.x = 2.45;
+nd.armR.rotation.z = -0.55;
+nd.corps.rotation.x = -0.12;
+A.ry += dt * 0.35;
+} else if (A.pose === 'ecrit') {
+nd.armR.rotation.x = 1.15 + 0.12 * Math.sin(t * 13);
+nd.armR.rotation.z = 0.3;
+nd.corps.rotation.x = 0.14;
+}
+vieMarque(A, marque, t);
+}
+}
+function qmReste(v) {
+if (v.lieu === 'bord') {
+const f = qtS().fx.find(f => f.src === v.id && f.k === 'objet' && Number.isFinite(f.x));
+if (f) {
+const ry = Math.atan2(-f.x, -f.z),
+d = f.m === 'tente' ? 3.3 : -0.95;
+return { x: f.x - Math.sin(ry) * d, z: f.z - Math.cos(ry) * d, ry: f.m === 'tente' ? ry : ry };
+}
+return qtLieu('bord', 'vis');
+}
+return qtLieu('place', 'vis');
+}
+function qmGardes(dt, t, now) {
+if (QQ.gardes && !QM.gardesT) {
+QM.gardesT = QQ.gardes;
+QQ.gardes = 0;
+const hall = qtBat('hall'),
+c = hall ? pnjDoor(hall) : [LB.x + 4, LB.z + 4];
+for (let i = 0; i < 2; i++) {
+const A = qmActeur(
+'g' + i,
+'garde' + i,
+() =>
+mdlOf('pnj.villageois', { th: PAY.th, v: i, o: 'garde' }, 't' + PAY.th + 'v' + i + 'ogarde', { cast: false }),
+c[0] + i * 1.4,
+c[1] + i * 0.8
+);
+A.rentre = false;
+A.x0 = A.x;
+A.z0 = A.z;
+}
+if (QM.act.g0) vieBulle(QM.act.g0, 'Halte ! Cet œuf a été volé dans un nid !', 3200);
+}
+if (!QM.gardesT) return;
+let reste = 0;
+for (let i = 0; i < 2; i++) {
+const A = QM.act['g' + i];
+if (!A) continue;
+reste++;
+const V = QM.act.vis,
+fuit = V && qtVis() && qtVis().st === 'fuit';
+if (fuit && !A.rentre) qmVa(A, V.x + (i ? 1.2 : -1.2), V.z, QT_T.choix.fuite * 0.93, dt, 1.6);
+else {
+A.rentre = true;
+if (qmVa(A, A.x0, A.z0, 2.2, dt, 1) || now - QM.gardesT > 90000) {
+qmOte('g' + i);
+continue;
+}
+}
+const nd = qmPose(A, t, dt, A.rentre ? 1.2 : 1.8);
+if (nd && !A.rentre) {
+nd.armR.rotation.x = 2.5;
+vieMarque(A, 'sifflet', t);
+} else if (nd) vieMarque(A, '', t);
+}
+if (!reste) QM.gardesT = 0;
+}
+function qmHistoire(dt, t, now) {
+const s = qtS().ch,
+C = qtChapPorteur(),
+E = C && qtEtape(C),
+bl = qtChapLieu('brasero'),
+cine = QQ.cine && now - QQ.cine.t < 12000 ? QQ.cine : null;
+if (s.k || s.fini[1]) {
+const pres = C && C.ch === 2 && C.e >= 2,
+tn = pres ? qtChapLieu('taniere') : null,
+d = tn ? Math.hypot(tn.x, tn.z) || 1 : 1,
+hall = qtBat('hall'),
+ah = hall ? Math.atan2(hall.x - bl.x, hall.z - bl.z) : 0,
+L = pres
+? { x: tn.x - (tn.x / d) * 10.5 + (tn.z / d) * 3, z: tn.z - (tn.z / d) * 10.5 - (tn.x / d) * 3 }
+: { x: bl.x + Math.sin(ah + 1.9) * 4.3, z: bl.z + Math.cos(ah + 1.9) * 4.3 },
+A = qmActeur('gardien', 'gardien', qmPerso('gardien'), L.x, L.z);
+A.nom = 'Le vieux gardien';
+if (Math.hypot(A.x - L.x, A.z - L.z) > 1 && Math.hypot(LB.x - A.x, LB.z - A.z) > 70) {
+A.x = L.x;
+A.z = L.z;
+}
+const la = qmVa(A, L.x, L.z, 1.5, dt, 0.6),
+sort = QQ.chapNeuf && s.k === 1 ? Math.min(1, (now - QQ.chapNeuf) / 3200) : 1;
+if (la)
+qmVers(
+A,
+Math.hypot(LB.x - A.x, LB.z - A.z) < 12 ? LB.x : pres ? tn.x : bl.x,
+Math.hypot(LB.x - A.x, LB.z - A.z) < 12 ? LB.z : pres ? tn.z : bl.z,
+dt
+);
+A.dy = -2.1 * (1 - sort) * (1 - sort);
+if (sort < 1 && now > (A.pouf || 0)) {
+A.pouf = now + 260;
+cbBurst(A.x + (Math.random() - 0.5) * 1.6, A.y + 0.2, A.z + (Math.random() - 0.5) * 1.6, 'terre', 6, 0.8);
+}
+const nd = qmPose(A, t, dt, 0.7);
+if (nd) {
+A.g.scale.setScalar(1.18);
+nd.armR.rotation.x = 0.35;
+nd.corps.rotation.x = 0.1 + 0.015 * Math.sin(t * 1.6);
+vieMarque(
+A,
+E && E.t === 'acteur' && sort >= 1
+? 'qnew'
+: E && (E.t === 'contribuer' || E.t === 'agir') && la
+? 'qcours'
+: '',
+t
+);
+if (A.em) A.em.position.y = 2.5;
+}
+} else qmOte('gardien');
+if (s.roc && s.fini[1]) {
+const hall = qtBat('hall'),
+ah = hall ? Math.atan2(hall.x - bl.x, hall.z - bl.z) : 0,
+L = { x: bl.x + Math.sin(ah - 1.9) * 4.6, z: bl.z + Math.cos(ah - 1.9) * 4.6 },
+arrive = cine && cine.quoi === 'brasero' && !QM.act.roc,
+d = Math.hypot(bl.x, bl.z) || 1,
+A = qmActeur(
+'roc',
+'roc',
+() => mdlOf('hero.avatar', avCtx('terre', 'terre'), avKey('terre', 'terre'), { cast: false }),
+arrive ? L.x + (bl.x / d) * 26 : L.x,
+arrive ? L.z + (bl.z / d) * 26 : L.z
+);
+A.nom = 'Roc';
+if (qmVa(A, L.x, L.z, 2.4, dt, 0.5)) qmVers(A, bl.x, bl.z, dt);
+A.y += (walkAt(A.x, A.z, A.y) - A.y) * Math.min(1, dt * 12);
+A.g.position.set(A.x, A.y, A.z);
+A.g.rotation.set(0, A.ry + Math.PI, 0);
+A.g.visible = Math.hypot(LB.x - A.x, LB.z - A.z) < 150;
+if (A.g.visible) K.pose(A.g, t, 0, A.w);
+} else qmOte('roc');
+const envol = cine && cine.quoi === 'mere' ? (now - cine.t) / 1000 : -1;
+if ((C && C.ch === 2) || envol >= 0) {
+const tn = qtChapLieu('taniere'),
+y0 = hAt(tn.x, tn.z),
+A =
+QM.act.mere ||
+qmActeur(
+'mere',
+'mere',
+() => {
+const g = mdlOf('cel.dragon', {}, 'ciel', { cast: false, recv: false });
+g.scale.setScalar(QM_MERE);
+return g;
+},
+tn.x,
+tn.z
+),
+nd = A.g.userData.nodes,
+u = envol < 0 ? 0 : Math.min(1, envol / 9),
+e = u * u * (3 - 2 * u),
+soignee = C && C.ch === 2 && C.e >= 3,
+a0 = Math.atan2(tn.x, tn.z),
+Rc = (0.95 * QM_MERE) / 0.36,
+vue = Math.hypot(LB.x - tn.x, LB.z - tn.z) < 240;
+A.nom = 'La mère dragon';
+A.g.visible = vue;
+if (vue) {
+K.pose(A.g, t * (envol < 0 ? 0.25 : 1), 0, envol < 0 ? 0.3 : 1);
+const curl = 0.36 * (1 - e) + 0.05 * e,
+tour = envol < 0 ? 0 : envol * 0.5,
+ray = e * 26,
+haut = e * e * 70;
+A.x = tn.x + Math.sin(a0 + tour) * ray;
+A.z = tn.z + Math.cos(a0 + tour) * ray;
+A.g.position.set(
+A.x - Math.cos(a0) * Rc * (1 - e),
+y0 + 0.75 * QM_MERE + haut + (envol < 0 ? 0.05 * Math.sin(t * 1.1) : 0),
+A.z + Math.sin(a0) * Rc * (1 - e)
+);
+A.g.rotation.set(
+envol < 0 ? 0 : -0.5 * Math.sin(Math.min(1, envol / 3) * Math.PI) - 0.25 * e,
+a0 + Math.PI + tour + (envol < 0 ? 0 : Math.PI / 2) * Math.min(1, envol / 2),
+0
+);
+for (let k = 1; k <= 16; k++) {
+const q = nd['anneau' + k];
+if (!q) break;
+q.rotation.y = q.rotation.y * 0.3 + curl;
+q.rotation.x *= 0.3;
+q.rotation.z = 0;
+}
+if (nd.tete) nd.tete.rotation.x = (envol < 0 ? 0.42 : 0) + 0.05 * Math.sin(t * 0.9);
+if (!A.plaie) {
+A.plaie = qmHalo(0xff2a2a, 3.2);
+qmRoot().add(A.plaie);
+}
+const q5 = nd.anneau5 && nd.anneau5.matrixWorld.elements;
+A.plaie.visible = envol < 0 && !!q5;
+if (q5) A.plaie.position.set(q5[12], q5[13] + 0.5, q5[14]);
+A.plaie.material.color.setHex(soignee ? 0x7fe9ff : 0xff2a2a);
+A.plaie.material.opacity = 0.5 + 0.3 * Math.sin(t * (soignee ? 2 : 5));
+}
+for (let i = 0; i < 3; i++) {
+const B = qmActeur(
+'petit' + i,
+'petit',
+() =>
+mdlOf('cel.bebe', { col: ['vert', 'bleu', 'vert'][i] }, 'beb-' + ['vert', 'bleu', 'vert'][i], {
+cast: false,
+recv: false
+}),
+tn.x,
+tn.z
+),
+a = a0 + 2.2 + i * 0.9,
+r = 4.6 + i * 0.5;
+B.x = tn.x + Math.sin(a + tourP(envol, i)) * (r + e * 14);
+B.z = tn.z + Math.cos(a + tourP(envol, i)) * (r + e * 14);
+B.g.visible = vue;
+B.g.position.set(
+B.x,
+y0 + 0.45 + e * e * 64 + (envol < 0 ? 0.08 * Math.abs(Math.sin(t * 2 + i)) : Math.sin(t * 3 + i) * 1.5),
+B.z
+);
+B.g.rotation.set(0, envol < 0 ? Math.atan2(tn.x - B.x, tn.z - B.z) : a + tourP(envol, i) + Math.PI / 2, 0);
+if (vue) K.pose(B.g, t, i * 2, envol < 0 ? 0.25 : 1);
+}
+if (envol > 11) {
+qmOteMere();
+QQ.cine = null;
+}
+} else qmOteMere();
+function tourP(ev, i) {
+return ev < 0 ? 0 : ev * (0.55 + i * 0.08);
+}
+}
+function qmOteMere() {
+const A = QM.act.mere;
+if (A && A.plaie && A.plaie.parent) A.plaie.parent.remove(A.plaie);
+qmOte('mere');
+for (let i = 0; i < 3; i++) qmOte('petit' + i);
+}
+function qmScenes(dt, t, now) {
+if (qtFx('mascotte').length) {
+const P = vieFeteLieu(),
+A = qmActeur(
+'mascotte',
+'mascotte',
+() => mdlOf('cel.bebe', { col: 'bleu' }, 'beb-bleu', { cast: false, recv: false }),
+P.x,
+P.z
+),
+a = t * 0.5,
+pose = Math.sin(t * 0.21) > 0.55,
+r = P.ronde + 1.5,
+h = pose ? 0.5 : 2.6 + Math.sin(t * 1.7) * 0.5;
+A.x = P.x + Math.sin(a) * r;
+A.z = P.z + Math.cos(a) * r;
+A.hy = (A.hy === undefined ? h : A.hy) + (h - (A.hy === undefined ? h : A.hy)) * Math.min(1, dt * 2);
+A.g.position.set(A.x, walkAt(A.x, A.z, hAt(A.x, A.z)) + A.hy, A.z);
+A.g.rotation.set(0, a + Math.PI / 2, pose ? 0 : -0.25);
+A.g.visible = Math.hypot(LB.x - A.x, LB.z - A.z) < 150;
+if (A.g.visible) K.pose(A.g, t, 0, pose ? 0.2 : 1);
+A.nom = 'Le bébé dragon de la place';
+} else qmOte('mascotte');
+if (QQ.panique) {
+const u = (now - QQ.panique) / 1000,
+P = qtLieu('place', 'fusee');
+if (!QM.fusee) {
+QM.fusee = mdlOf('qt.objet', { m: 'fusee' }, 'fusee0-0', { cast: false });
+qmRoot().add(QM.fusee);
+for (const N of PAY.pnj) if (N.P && !N.fixe) N.vf = now + 6500 + Math.random() * 2500;
+SND.play('fire');
+}
+const g = QM.fusee,
+y0 = hAt(P.x, P.z);
+if (u < 1.2) g.position.set(P.x + Math.sin(u * 40) * 0.08, y0, P.z);
+else {
+const v = u - 1.2,
+a = v * 5;
+g.position.set(
+P.x + Math.sin(a) * (2 + v * 2.2),
+y0 + 1 + v * 5 + Math.sin(v * 9) * 1.2,
+P.z + Math.cos(a) * (2 + v * 2.2)
+);
+g.rotation.set(Math.sin(v * 7) * 1.1, a, Math.cos(v * 6) * 1.1);
+if (now > (QM.fuseeT || 0)) {
+QM.fuseeT = now + 90;
+cbBurst(g.position.x, g.position.y, g.position.z, v % 0.6 < 0.3 ? 'feu' : 'elec', 5, 0.7);
+}
+}
+K.pose(g, t, 0, 1);
+if (u > 5.2) {
+for (let i = 0; i < 5; i++)
+cbBurst(
+g.position.x + (Math.random() - 0.5) * 4,
+g.position.y + (Math.random() - 0.5) * 3,
+g.position.z + (Math.random() - 0.5) * 4,
+['feu', 'elec', 'eau', 'bois', 'feu'][i],
+16,
+2.2
+);
+SND.play('boom', 0.7);
+qmRoot().remove(g);
+QM.fusee = null;
+QQ.panique = 0;
+}
+}
+if (QQ.oeufPris) {
+const u = (now - QQ.oeufPris) / 1000;
+if (!QM.oeufVol) {
+const P = qtLieu('place', 'oeuf');
+QM.oeufVol = mdlOf('qt.objet', { m: 'oeuf' }, 'oeuf0-0', { cast: false });
+QM.oeufVol.position.set(P.x, hAt(P.x, P.z), P.z);
+qmRoot().add(QM.oeufVol);
+}
+QM.oeufVol.position.y += dt * (2 + u * 9);
+QM.oeufVol.rotation.y += dt * 3;
+if (u > 4) {
+qmRoot().remove(QM.oeufVol);
+QM.oeufVol = null;
+QQ.oeufPris = 0;
+}
+}
+if (QQ.verse) {
+const C = qtChapPorteur(),
+L = qtChapLieu(C && C.ch === 2 ? 'taniere' : 'brasero');
+cbBurst(L.x, hAt(L.x, L.z) + 2.4, L.z, C && C.ch === 2 ? 'eau' : 'elec', 16, 1.4);
+QQ.verse = 0;
+}
+if (QQ.cine && !QQ.cine.vu) {
+QQ.cine.vu = 1;
+const L = qtChapLieu(QQ.cine.quoi === 'mere' ? 'taniere' : 'brasero'),
+y = hAt(L.x, L.z);
+for (let i = 0; i < 4; i++)
+setTimeout(
+() =>
+qtOn() &&
+cbBurst(L.x, y + 2.6 + i * 0.6, L.z, QQ.cine && QQ.cine.quoi === 'mere' ? 'eau' : 'feu', 18, 1.6 + i * 0.4),
+i * 320
+);
+SND.play(QQ.cine.quoi === 'mere' ? 'pure' : 'fire');
+}
+for (let i = QM.trait.length - 1; i >= 0; i--) {
+const T = QM.trait[i],
+u = (now - T.t) / 260;
+T.l.material.opacity = Math.max(0, 1 - u);
+if (u >= 1) {
+qmRoot().remove(T.l);
+QM.trait.splice(i, 1);
+}
+}
+}
+function qtTrait(x, y, z) {
+const A = QM.act.vis;
+if (!A || !QM.root) return;
+const g = new THREE.BufferGeometry().setFromPoints([
+new THREE.Vector3(A.x, A.y + 1.5, A.z),
+new THREE.Vector3(x, y, z)
+]),
+l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xfff1b8, transparent: true, fog: false }));
+l.userData.rnSans = 1;
+QM.root.add(l);
+QM.trait.push({ l, t: performance.now() });
+qmTourne(A, Math.atan2(-(x - A.x), -(z - A.z)), 1);
+SND.play('tick');
+}
+function qtPnj(N, dt, t, now) {
+const A = QM.act.vis;
+if (
+!A ||
+A.pose !== 'joue' ||
+!qtFx('ecoute').length ||
+N.fixe ||
+(N.job && N.job.k === 'garde') ||
+vieBoude(N.P) ||
+(typeof rnVieNuit === 'function' && rnVieNuit())
+) {
+delete N.qd;
+return false;
+}
+if (N.qd === undefined) N.qd = Math.floor(Math.random() * 1000);
+const a = N.qd * 2.4,
+r = 3.2 + (N.qd % 4) * 1.1,
+x = A.x + Math.sin(a) * r,
+z = A.z + Math.cos(a) * r,
+d = Math.hypot(N.x - x, N.z - z);
+N.path = null;
+N.geste = null;
+if (d > 1) {
+N.wait = 0;
+N.tx = x;
+N.tz = z;
+N.stuck = 0;
+N.qla = 0;
+return false;
+}
+N.wait = Math.max(N.wait, 0.4);
+N.qla = 1;
+let da = Math.atan2(-(A.x - N.x), -(A.z - N.z)) - N.ry;
+da = Math.atan2(Math.sin(da), Math.cos(da));
+N.ry += da * Math.min(1, dt * 5);
+return true;
+}
+function qtPosePnj(N, t, nd) {
+const u = t * 4.4 + (N.qd || 0);
+N.g.rotation.z = 0.07 * Math.sin(u * 0.5);
+N.g.position.y += Math.abs(Math.sin(u * 0.5)) * 0.04;
+if ((N.qd || 0) % 2) {
+nd.armL.rotation.x = nd.armR.rotation.x = 1.3;
+nd.armL.rotation.z = -0.35 - 0.25 * Math.max(0, Math.sin(u));
+nd.armR.rotation.z = 0.35 + 0.25 * Math.max(0, Math.sin(u));
+}
+return (N.qd || 0) % 3 === 0;
+}
+function qtVoir(see) {
+if (!qtOn()) return;
+const v = qtVis(),
+A = QM.act,
+C = qtChapPorteur(),
+E = C && qtEtape(C);
+if (v && A.vis && (v.st === 'attend' || v.st === 'reste'))
+see({ k: 'qt', q: 'vis', id: 'qtvis' + v.st }, A.vis.x, A.vis.z, 3.6);
+if (A.gardien && !(A.gardien.dy < -0.2))
+see({ k: 'qt', q: 'gardien', id: 'qtgardien' + (E ? E.t : '') }, A.gardien.x, A.gardien.z, 3.6);
+if (A.roc) see({ k: 'qt', q: 'roc', id: 'qtroc' }, A.roc.x, A.roc.z, 3);
+if (E && (E.t === 'contribuer' || E.t === 'agir')) {
+const L = qtChapLieu(C.ch === 2 ? 'taniere' : 'brasero');
+see({ k: 'qt', q: C.ch === 2 ? 'mere' : 'brasero', id: 'qt' + C.ch + E.t }, L.x, L.z, C.ch === 2 ? 11 : 6);
+}
+}
+function qtEtiquette(o) {
+const v = qtVis(),
+D = v && qtVisDef(v.id),
+C = qtChapPorteur(),
+E = C && qtEtape(C);
+if (o.q === 'vis') return ['Parler', D ? D.nom + ' · ' + D.qui : 'Visiteur'];
+if (o.q === 'gardien') return ['Parler', 'Le vieux gardien' + (E ? ' · chapitre ' + C.ch : '')];
+if (o.q === 'roc') return ['Parler', 'Roc · il garde la flamme'];
+if (o.q === 'brasero') return [E && E.t === 'agir' ? 'Rallumer' : 'Verser', 'Le brasero de l’île'];
+return [E && E.t === 'agir' ? 'Soigner' : 'Verser', 'La mère dragon'];
+}
+function qtAct(o) {
+const C = qtChapPorteur(),
+E = C && qtEtape(C);
+if (o.q === 'vis') return qtVisParler();
+if (o.q === 'roc')
+return vieBulle(QM.act.roc, 'Une flamme pareille, ça se garde. Je reste, ' + viePseudo() + '.', 3600);
+if (o.q === 'gardien' && E && E.t === 'acteur') {
+vieBulle(QM.act.gardien, 'Ho… Des vivants. Bien.', 2600);
+qtChapParler(E.qui);
+} else if (o.q === 'gardien' && !C)
+return vieBulle(
+QM.act.gardien,
+qtS().ch.fini[2]
+? 'Les dragons se souviendront de cette île, ' + viePseudo() + '.'
+: 'La flamme brûle. Je peux veiller en paix.',
+3600
+);
+qtJournalOuvrir('histoire');
+}
+{
+const cv = typeof canvas !== 'undefined' ? canvas : null,
+rot = () => document.documentElement.classList.contains('rot'),
+gx = e => (rot() ? e.clientY : e.clientX),
+gy = e => (rot() ? innerWidth - e.clientX : e.clientY);
+let d0 = null;
+if (cv) {
+cv.addEventListener('pointerdown', e => {
+d0 = { id: e.pointerId, x: gx(e), y: gy(e), t: performance.now() };
+});
+cv.addEventListener('pointerup', e => {
+const d = d0;
+d0 = null;
+if (!d || d.id !== e.pointerId || !qtOn() || !LB.on || lobOv()) return;
+if (performance.now() - d.t > 380 || Math.hypot(gx(e) - d.x, gy(e) - d.y) > 12) return;
+const T = ath.taille();
+for (const q of ['vis', 'gardien', 'roc']) {
+const A = QM.act[q];
+if (!A || !A.g.visible || Math.hypot(LB.x - A.x, LB.z - A.z) > 30) continue;
+const p = lobProj(A.x, A.y + 1.0, A.z, T.w, T.h),
+h = lobProj(A.x, A.y + 1.9, A.z, T.w, T.h);
+if (p.derriere) continue;
+if (Math.abs(gx(e) - p.sx) < 40 && Math.abs(gy(e) - p.sy) < Math.max(18, Math.abs(p.sy - h.sy)) + 30) {
+if (q === 'vis' && !(qtVis() && (qtVis().st === 'attend' || qtVis().st === 'reste'))) continue;
+setTimeout(() => qtAct({ q }), 0);
+return;
+}
+}
+});
+}
+}
+function qtImage(dt, t) {
+const now = performance.now();
+if (!qtOn() || typeof PAY !== 'object' || !PAY || !PAY.root) {
+if (QM.root) qtEteindre();
+return;
+}
+qtTick(now);
+if (now - QM.t > 500 || QM.sale) {
+QM.t = now;
+QM.sale = 0;
+qmObjets();
+}
+qmObjetsImage(t, now);
+qmVisiteur(dt, t, now);
+qmGardes(dt, t, now);
+qmHistoire(dt, t, now);
+qmScenes(dt, t, now);
 }
 function payTheme() {
 if (!PAY) return;

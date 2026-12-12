@@ -1,7 +1,79 @@
 # Fiche : le livre devient le jeu (commande `LE_LIVRE` du 12/12 de Grand Dieu tout-puissant)
 
 **Lot 1 « la vie du village » : fait, version V22.13, publié sur `main` le 12/12 après le « go » de Grand Dieu tout-puissant. Ses questions sont repoussées (`claude/a-plus-tard.md`).**
-Les lots 2 à 4 ne sont pas commencés (demandé : « fais seulement le lot 1 »).
+**Lot 2 « les quêtes » : fait, version V22.14, sur la branche `claude/beautiful-tesla-agkpuj`. Pas publié : j'attends le « go » sur les captures.**
+Les lots 3 et 4 ne sont pas commencés.
+
+# LOT 2 · les quêtes (V22.14)
+
+Tout est **sur l'île d'essai seulement**, derrière le bouton DEV « Le livre · lot 2 : les quêtes » (il éteint tout d'un coup ; il s'appuie sur le lot 1).
+Les vraies îles ne changent pas (contrôlé par le test). Les mini-jeux et leur contrat ne sont pas touchés. **Rien de nouveau sur le serveur du crew.**
+La sauvegarde : une seule nouvelle clé, `qt`, sur l'île d'essai ; rien de renommé, rien d'enlevé.
+
+- **Garde-fou : OK** (voir la fin de la fiche pour le détail du dernier passage).
+- **Tests lancés** : `tests/runquetes.js` (nouveau, ≈ 1 min 30, « tout passe ») ; `tests/runvie.js` (lot 1, « tout passe ») ; les captures `tests/queteshot.js` avec le vrai three.js r128 (aucune erreur).
+- **Tests sautés : la série complète (`tout.sh`), la série éclair `./vite.sh`, `runrendu`, les séries de Dernier Toit et de L'Île des Cinq (rien n'y a été touché), les tests de l'Atelier (`dessin/`, pas touché).**
+- **Le Direct** : pas utilisé. Les modèles nouveaux (visiteurs, œuf, tente, bannière, brasero, nid…) sont assemblés avec le kit dans `lobby/quetes-modeles.js`, comme au lot 1 ; ce ne sont pas des fichiers de modèle. La mère dragon réutilise le dragon du jeu (`cel.dragon`).
+
+## Les captures du lot 2 (`claude/livre/quete-*.png`)
+
+- Habitants : `quete-marque` (le « ! » au-dessus de celui qui demande), `quete-demande` (sa fiche, ACCEPTER), `quete-journal`, `quete-journal-habitants`, `quete-carte` (l'onglet Quêtes du menu de la carte).
+- Visiteurs : `quete-visiteur`, `quete-choix`, `quete-choix-suite` ; les suites qui se voient sur l'île : `quete-oeuf`, `quete-gardes`, `quete-barde`, `quete-tente`, `quete-banniere`, `quete-champis`, `quete-arbre`, `quete-fleurs`, `quete-eau`, `quete-mascotte`.
+- Histoire : `quete-chap1-gardien`, `quete-chap1-journal`, `quete-chap1-braise`, `quete-chap1-flamme`, `quete-chap1-fin`, `quete-chap2-piste`, `quete-chap2-mere`, `quete-chap2-journal`, `quete-chap2-fin`.
+- `quete-dev` : les boutons DEV du lot.
+
+## Ce qui est fait
+
+- **Le moteur (2.1)** : un journal des quêtes (bouton de l'onglet « Quêtes » du menu de la carte) ; une marque au-dessus de celui qui propose (« ! » nouvelle, « … » en cours, « ✓ » à rendre) ; des étapes ; une récompense ; les annonces passent sous le bandeau, jamais au milieu. Les quêtes sont **des données** : `QT_HAB`, `QT_CHOIX`, `QT_CHAP` dans `lobby/quetes-table.js` (ajouter une quête = ajouter une ligne).
+- **Vingt quêtes d'habitants (2.2)** : tirées au hasard chaque jour, elles passent par les bâtiments (entrer, améliorer, mannequin, défi de la Taverne, offrir un plat, chercher un objet perdu, accompagner, chasser un bébé dragon, faire une partie). Aider fait monter ce que le villageois pense de toi (+ 8, table du lot 1) et un peu l'humeur. Le test les joue toutes les vingt jusqu'au bout.
+- **Huit quêtes à choix (2.3)** : un visiteur arrive à pied par le bord de l'île. Deux choix, deux suites différentes qui se voient : l'œuf (un bébé dragon ami / les gardes l'emmènent), la barde (elle reste et on l'écoute / elle repart), les sans-toit (une maison de plus / une tente), la chasseuse, la fiole (eau qui brille / champignons géants), le percepteur (bannière / il fuit), l'artificier (fusée et panique / mascotte), la graine (un arbre qui pousse en 12 h / des fleurs).
+- **L'histoire du crew (2.4)** : chapitre 1 « Le premier feu » (le gardien, les braises, rallumer le brasero, Roc rejoint le crew) et chapitre 2 « Les ombres du ciel » (la piste d'écailles, la mère dragon blessée, la soigner, la trêve de 48 h) complets ; chapitres 3 à 5 écrits dans la table, fermés. Chapitre fini : on voit qui a aidé, le petit cadeau, et le bouton « AMÉLIORER LE HALL » (le chef fait grandir l'île).
+- **DEV** : tirer de nouvelles demandes, finir une étape, faire venir chaque visiteur, finir les suites, (re)vivre chaque chapitre, remettre à zéro.
+
+## Le barème du lot 2 (une seule table : `QT_T`, en tête de `atelier/src/lobby/quetes.js`)
+
+| Quoi | Chiffre |
+|---|---|
+| Demandes d'habitants par jour | 3 (2 si le village est grognon, 5 s'il est content) |
+| Quêtes acceptées en même temps | 3 |
+| Récompense petite / moyenne / grosse | 40 / 70 / 110 or, et 0 / 10 / 25 éclats |
+| Par niveau de l'île au-dessus du premier | + 25 % |
+| Humeur pour un service | + 2 points pendant 12 h, 8 au plus |
+| Amitié pour un service | + 8 (table du lot 1) |
+| Un visiteur | toutes les 24 h (48 h grognon, 16 h content), 45 s après ton arrivée, attend 24 h |
+| Sa marche | il vient de 70 m au plus, à 1,7 m/s (4,4 quand il fuit) |
+| L'arbre de Dame Pollen | pousse à 2 h, grand arbre à 12 h |
+| Tanière de la mère dragon | à 75–115 m du brasero |
+| Trêve des dragons après le chapitre 2 | 48 h |
+| Cadeau du chapitre 1 | 200 or, 40 éclats (Roc rejoint le crew) |
+| Cadeau du chapitre 2 | 300 or, 40 Alzium, 60 éclats |
+
+Les distances de jeu (ramasser 3,4 m, accompagner 4,5 m, agir 5 m…) sont dans la même table.
+
+## Petites retouches hors des fichiers du lot 2
+
+- **Lot 1 (petit)** : `vie-fiche.js` (la fiche d'un villageois montre sa quête ; offrir un plat compte pour une quête), `vie-pnj.js` (les marques de quête, ceux qui écoutent la barde), `vie-village.js` (les suites des visiteurs jouent sur la production, les prix, les habitants, l'humeur).
+- **Le jeu (une ligne ou deux chacun, sans effet hors de l'île d'essai)** : `carte.js` (l'onglet), `boucle.js`, `outils.js`, `recoltes.js` (la condition du Hall), `batpanneau.js`, `combat.js`, `gains.js`, `taverne.js`, `bebes.js` (la trêve, la taille d'un dragon), `dev.js`, `etat.js`, `progression.js`, `page.html`, `style.css`, `ORDRE`.
+
+## Ce qui n'est PAS vérifié (lot 2)
+
+- **Pas essayé sur un vrai téléphone** : tout est contrôlé dans un navigateur de test, pas au doigt.
+- **Pas essayé à plusieurs** : en crew, tout marche pour celui qui joue, mais rien ne passe par le serveur (règle : rien de nouveau sans te le dire). « Qui a aidé » ne montre donc que toi ; les potes ne voient pas tes quêtes ni tes suites.
+- **L'envol de la mère dragon** : il existe, mais je n'ai pas réussi à le prendre en capture (le panneau « Chapitre fini » s'ouvre par-dessus). Pas regardé de mes yeux.
+- **La capture `quete-oeuf` est très blanche** (l'œuf est posé sur la place claire) : l'œuf se voit, mais mal.
+- **La barde qui repart (choix b)** : la seule suite qui dure est un mot des villageois, pas un objet sur l'île. C'est la suite la plus mince des seize.
+- Les textes n'ont pas été relus par toi ; l'équilibre des récompenses n'a pas été joué sur plusieurs jours.
+- La série complète et la série éclair n'ont pas été lancées (voir « Tests sautés »).
+
+## Mes questions pour Grand Dieu tout-puissant (lot 2)
+
+1. **Le vote à la Mairie** (« pas tranché ») : aujourd'hui c'est le chef qui décide (`QT_T.choix.vote = false`). Voter demanderait du nouveau sur le serveur du crew.
+2. **Proposition : le chapitre remplace les compteurs** pour faire grandir le Hall (`QT_T.chap.remplace = true`). Mis à `false`, il s'ajoute à la condition d'avant.
+3. **Le crew en vrai** : pour que les potes aident au chapitre et voient les suites, il faut passer par le serveur. Tu le veux, et quand ?
+4. Roc est le cadeau du chapitre 1 : s'il est déjà au crew, on reçoit des éclats à la place. Ça te va ?
+
+# LOT 1 · la vie du village (V22.13)
+
 
 Tout est **sur l'île d'essai seulement**, chez lui, derrière le bouton DEV « Le livre · lot 1 : la vie du village » (allumé par défaut sur l'île d'essai ;
 il éteint tout d'un coup). Les vraies îles ne changent pas. Les mini-jeux et leur contrat ne sont pas touchés. Rien de nouveau sur le serveur du crew.

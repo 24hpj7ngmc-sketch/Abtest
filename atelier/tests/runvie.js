@@ -194,6 +194,7 @@ const ok = (nom, v, d) => {
         a1 = g.vieMem(N.P).a;
       let t2 = null;
       for (let i = 0; i < 30 && !t2; i++) t2 = g.viePhrase(N);
+      g.vieOpts().l2 = 0; // le lot 2 éteint : la fiche s’ouvre sur la personne, pas sur sa quête du jour
       g.vieFiche(N.P);
       const el = document.getElementById('vieV'),
         txt = el.innerText;
