@@ -20,6 +20,17 @@ Faits : étape 1, les 6 paysages et leurs ciels (V19.20) ; étape 2, « l'île g
 
 - Combien d'images par seconde affiche le compteur DEV sur son iPhone (île d'essai, palier 6, pendant « l'île grandit »).
 
+## Le livre, lot 1 « la vie du village » (V22.13) : les questions repoussées le 12/12
+
+Repoussées par lui (« remets les questions pour plus tard »). Le lot marche sans les réponses : chaque point se règle dans la table `VIE_T` (`atelier/src/lobby/vie-village.js`). Le détail : `claude/maj-livre.md`.
+
+- Choisir les 30 prénoms des villageois (la liste proposée est dans la fiche).
+- Les propositions, construites telles quelles : les six plats et leurs prix, le décor préféré à 26 m de la maison, le barème de l'humeur, une seule fête par jour, les gardes de nuit. Garder ou changer ?
+- Le bonus de fête est pour lui seul : le donner à tout le crew demande une nouvelle donnée sur le serveur du crew (son accord d'abord). « XP » = les éclats ?
+- L'aide au travail : 12 secondes à côté du villageois suffisent pour le pardon. Trop facile ?
+- `coinsG` et `vilG0` ne sont pas relus au chargement de la sauvegarde (vu en passant, pas touché). Voulu ?
+- À essayer sur son iPhone : la fluidité pendant la fête, toucher un villageois au doigt, la musique de fête.
+
 ## Hors du jeu (lui seul peut le faire)
 
 - Les codes d'île ne se créent plus : la connexion anonyme est coupée dans la console Firebase du projet `abtest-jeu` (Authentication → Sign-in method → Anonyme → Activer).
