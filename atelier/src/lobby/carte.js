@@ -393,7 +393,7 @@ function lobMapDraw() {
           )
         )
       }
-    ],
+    ].concat(qtOnglet()), // (le livre, lot 2) l'onglet « Quêtes » : le journal (lobby/quetes-journal.js) ; rien hors de l'île d'essai
     choisir: id => {
       lobOng = id;
       LB.arm = '';

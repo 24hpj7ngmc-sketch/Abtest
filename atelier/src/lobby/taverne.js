@@ -123,6 +123,7 @@ function tavReclamer(i, lot) {
   const g = Math.round((q.g * tavK()) / 5) * 5;
   save.gold += g;
   save.qd++;
+  qtFait('defi'); // (le livre, lot 2) « réclame la récompense d'un défi »
   save.q.splice(i, 1);
   BATO.hl = '';
   qFill();

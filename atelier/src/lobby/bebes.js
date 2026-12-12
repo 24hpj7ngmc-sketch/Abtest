@@ -93,7 +93,8 @@ function bebActives(t) {
   const L = [],
     n1 = Math.floor(t / BEB.slot),
     code = bebCode();
-  for (let n = n1; n >= n1 - 2; n--) {
+  // (le livre, lot 2) la trêve du chapitre 2 : les dragons laissent le village en paix (lobby/quetes-chapitres.js)
+  for (let n = qtTreve() ? n1 - 3 : n1; n >= n1 - 2; n--) {
     if (((n % 3) + 3) % 3 === 2) continue;
     const t0 = n * BEB.slot;
     if (t >= t0 && t < t0 + BEB.vie) L.push(bebBande(code + ':' + n, t0));
@@ -261,6 +262,7 @@ function bebTue(r) {
   SND.play('boom', 0.6);
   // son Alzium vole jusqu'au compteur (par couleur : BAR.dragon)
   matGagner({ az: BAR.dragon[r.d.col] || 0 }, { x: r.x, y: r.y, z: r.z });
+  qtFait('dragon'); // (le livre, lot 2) « abats n bébés dragons »
 }
 const bebTous = () => Object.values(BEB.rd);
 // les boules de touche des dragons en vol (lobby/combat.js : le tir les voit comme le grand dragon : k 'dra', une boule)
@@ -269,7 +271,17 @@ function bebCibles() {
   if (!bebOn()) return L;
   for (const r of bebTous())
     if (r.g && !r.mort && !r.gone)
-      L.push({ k: 'dra', ref: r, id: 'b' + r.k, x: r.x, y: r.y - 1.1, z: r.z, r: 1.1, h: 2.2, tete: 0 });
+      L.push({
+        k: 'dra',
+        ref: r,
+        id: 'b' + r.k,
+        x: r.x,
+        y: r.y - 1.1 * (r.B.gros || 1),
+        z: r.z,
+        r: 1.1 * (r.B.gros || 1),
+        h: 2.2 * (r.B.gros || 1),
+        tete: 0
+      });
   return L;
 }
 // ---- la vie sur l'île
@@ -466,6 +478,7 @@ function bebTick(dt, now) {
       const g = bebMesh(r);
       g.visible = true;
       g.position.set(r.x, r.y, r.z);
+      g.scale.setScalar(r.B.gros || 1); // (le livre, lot 2) le dragon en colère qui vient reprendre son œuf
       bebEuler(g, r.f, r.up);
       K.pose(g, now / 1000, r.d.ph, 1 + (r.fr && performance.now() - r.fr < 300 ? 0.5 : 0));
       BEB.vues++;

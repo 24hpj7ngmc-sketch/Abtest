@@ -40,6 +40,7 @@ function batOuvrir(k, page, o) {
   o = o || {};
   if (!BATD[k]) return;
   BATO.k = k;
+  qtFait('entrer', k); // (le livre, lot 2) « entre à la Mine, au Musée… »
   // le bâtiment de l'île où l'on est : celui qu'on donne, sinon celui devant lequel on se tient, sinon (chez soi) le sien
   const nb = o.B || (LB.near && LB.near.B);
   BATO.B = nb && nb.t === k ? nb : VISIT.on ? null : myVil().find(B => B.t === k) || null;

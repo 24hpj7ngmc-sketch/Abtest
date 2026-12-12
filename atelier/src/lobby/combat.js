@@ -514,6 +514,7 @@ function cbGroupe(f) {
 }
 function cbHurtMan(M, dmg, el, o, hy) {
   const now = performance.now();
+  qtFait('mannequin'); // (le livre, lot 2) « touche n fois un mannequin »
   M.hist.push([now, dmg]);
   M.el = el;
   M.tot = -1;

@@ -367,6 +367,11 @@ function lobAct(n) {
     vieFiche(N.N.P);
     return;
   }
+  // (le livre, lot 2) un personnage ou un objet d'une quête (lobby/quetes-monde.js)
+  if (N.k === 'qt') {
+    qtAct(N);
+    return;
+  }
   // (ressources) un bâtiment en chantier : Action ouvre « Accélérer » (lobby/chantiers.js) ; en visite d'un crew, tout le monde peut
   if (N.B && !N.B.o && typeof chanEnCours === 'function' && chanEnCours(N.B) && N.k !== 'heros') {
     if (chanPeutAcc()) chanAccOuvrir(N.B);

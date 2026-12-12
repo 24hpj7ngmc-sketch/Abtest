@@ -332,6 +332,7 @@ function vieEv(k, v) {
 // une bande de bébés dragons (lobby/bebes.js) : son arrivée inquiète le village, sa défaite le rassure ; une seule fois par bande (save.vie.beb)
 function vieBebes(B, k) {
   if (!vieOn()) return;
+  if (qtBebes(B, k)) return; // (le livre, lot 2) la chasseuse tire ; pendant la trêve du chapitre 2, le village ne s'inquiète pas (lobby/quetes-choix.js)
   const s = vieS(),
     id = k + B.id;
   s.beb = Array.isArray(s.beb) ? s.beb : [];
@@ -411,6 +412,7 @@ function vieHumeurCalc() {
   met('Les bébés dragons repoussés', vieEvSomme('defense', now));
   met('Une attaque de bébés dragons', vieEvSomme('attaque', now), 'attaque');
   met('Un visiteur chassé : le village râle', vieEvSomme('rale', now), 'rale');
+  qtHumeur(met, now); // (le livre, lot 2) les services rendus aux habitants (lobby/quetes.js)
   met('Des villageois frappés', Math.max(H.coupsMax, vieEvSomme('coup', now)), 'coup');
   if (vieBrute()) met('Tu es la brute du village', H.brute, 'brute');
   if (vieS().dev) met('Coup de pouce du mode DEV', vieS().dev);
@@ -438,22 +440,25 @@ function vieProd() {
   const H = VIE_T.humeur,
     v = vieHumeur().v;
   return (
-    1 +
-    H.prod *
-      Math.max(
-        -1,
-        Math.min(
-          1,
-          v < H.grognon ? (v - H.grognon) / H.grognon : v > H.content ? (v - H.content) / (100 - H.content) : 0
-        )
-      )
+    (1 +
+      H.prod *
+        Math.max(
+          -1,
+          Math.min(
+            1,
+            v < H.grognon ? (v - H.grognon) / H.grognon : v > H.content ? (v - H.content) / (100 - H.content) : 0
+          )
+        )) *
+    qtProdK() // (le livre, lot 2) les suites des visiteurs : la barde, l'eau qui brille (lobby/quetes-choix.js)
   );
 }
 const vieQuetesK = () => (vieOn() ? VIE_T.humeur.quetes[vieHumeur().etat] : 1),
   vieVisiteursK = () => (vieOn() ? VIE_T.humeur.visiteurs[vieHumeur().etat] : 1);
 function vieHabPlus() {
-  if (!vieOn() || !save.vie || !Number.isFinite(save.vie.plus)) return 0;
-  return Math.max(-VIE_T.humeur.plusMax, Math.min(VIE_T.humeur.plusMax, save.vie.plus));
+  if (!vieOn()) return 0;
+  const q = qtHabPlus(); // (le livre, lot 2) la famille de voyageurs accueillie (lobby/quetes-choix.js)
+  if (!save.vie || !Number.isFinite(save.vie.plus)) return q;
+  return Math.max(-VIE_T.humeur.plusMax, Math.min(VIE_T.humeur.plusMax, save.vie.plus)) + q;
 }
 // content assez longtemps : quelqu'un s'installe ; grognon trop longtemps : quelqu'un s'en va (deux fois par seconde au plus, lobby/vie-pnj.js : vieTick)
 function vieHabitants() {
@@ -515,7 +520,9 @@ function viePrixK() {
   if (!vieOn()) return 1;
   const C = VIE_T.coups;
   return (
-    (vieGens('h').some(p => p.j === 'marchande' && vieBoude(p)) ? 1 + C.prix : 1) * (vieBrute() ? 1 + C.prixBrute : 1)
+    (vieGens('h').some(p => p.j === 'marchande' && vieBoude(p)) ? 1 + C.prix : 1) *
+    (vieBrute() ? 1 + C.prixBrute : 1) *
+    qtPrixK() // (le livre, lot 2) la bannière du Roi des nuages, le percepteur (lobby/quetes-choix.js)
   );
 }
 // ---- le bouton DEV du lot et ses outils (lobby/dev.js : ldevDraw)

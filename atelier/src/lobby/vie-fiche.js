@@ -78,7 +78,8 @@ function vieFiche(p, page) {
   VF.p = p;
   VF.quoi = 'fiche';
   lGuard = performance.now() + 450;
-  PORTAILMENU.ouvrir(vfEl(), vieFicheDesc(), page || '');
+  const q = page ? '' : qtFicheOuvre(p); // (le livre, lot 2) parler fait avancer ses quêtes ; s'il a une demande, elle s'ouvre (lobby/quetes-journal.js)
+  PORTAILMENU.ouvrir(vfEl(), vieFicheDesc(), page || q);
   SND.play('tick');
 }
 function vieFicheFermer() {
@@ -142,7 +143,7 @@ function vieFicheDesc() {
       titre: 'Te faire pardonner',
       sous: 'trois façons : son plat préféré, sa maison, son travail'
     });
-  return {
+  const F = {
     id: 'vie-fiche',
     ids: { fermer: 'vieX' },
     titre: p.n,
@@ -168,6 +169,8 @@ function vieFicheDesc() {
     tic: bpTic,
     fermer: vieFicheFermer
   };
+  qtFiche(p, F); // (le livre, lot 2) la ligne et la page « Quête »
+  return F;
 }
 const vieLigne = (t, s, droite, cl) =>
   `<div class="bp-r${cl ? ' ' + cl : ''}"><span><b>${t}</b><small>${s}</small></span>${droite || ''}</div>`;
@@ -274,6 +277,7 @@ function vieOffrir(p, k) {
   m.c = (m.c || 0) + 1;
   vieAmitie(p, bon ? A.platAime : A.platAutre, 'plat');
   vieEv('plat', bon ? 2 : 1);
+  qtFait('offrir', p.id); // (le livre, lot 2) « offre un plat à son ami »
   if (N) {
     N.vmerci = performance.now() + 2400;
     if (!boudait || bon)

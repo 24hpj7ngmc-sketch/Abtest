@@ -165,7 +165,7 @@ function upEtat(B) {
               lvOf(o) < l
           )
         : [], // le Sanctuaire (le coffre du jour), la Mairie et le Camp (île vivante) ne retiennent pas l'évolution du Hall
-    cond = mx
+    cond0 = mx
       ? null
       : B.t === 'hall'
         ? lag.length
@@ -181,6 +181,8 @@ function upEtat(B) {
         : l >= upHall()
           ? { ok: false, texte: "Fais d'abord évoluer le Hall des héros (niveau " + (l + 1) + ')' }
           : { ok: true, texte: 'Le Hall est au niveau ' + upHall() },
+    // (le livre, lot 2) sur l'île d'essai, le Hall attend la fin du chapitre de l'histoire du crew, au lieu des compteurs (lobby/quetes-chapitres.js)
+    cond = cond0 && B.t === 'hall' ? qtHallCond(l, cond0) : cond0,
     // (ressources) les trois prix (or, Alzium, Marbrufle), le chrono et un bâtisseur libre ; la Maison d'un membre (B.o) n'a ni chantier ni bâtisseur
     p = mx ? matPrix() : matPrixNiv(B.t, l + 1),
     chrono = mx || B.o ? 0 : matChrono(B.t, l + 1),
@@ -249,6 +251,7 @@ function upFaire(B) {
     matRendre(E.p, quoi);
     return;
   }
+  qtFait('ameliorer'); // (le livre, lot 2) « lance l'amélioration d'un bâtiment »
   if (B.ch) {
     SND.play('tick');
     toast('Chantier lancé : ' + C.n + ' niveau ' + (l + 1) + ' · ⏱ ' + chanDuree(E.chrono));

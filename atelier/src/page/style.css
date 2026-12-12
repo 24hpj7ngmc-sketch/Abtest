@@ -4213,3 +4213,145 @@ html.pivert .pm-prix:active {
   color: var(--fg);
   font: 700 14px var(--display);
 }
+
+/* (le livre, lot 2) les quêtes, sur l'île d'essai : le journal (#qtV), la page « Quête » de la fiche d'un villageois, le choix devant un visiteur, l'histoire du crew (lobby/quetes-journal.js) */
+#qtV .pm-l {
+  box-sizing: border-box;
+}
+#qtV .pm-l.amel .pm-val b,
+#vieV .pm-l.or .pm-val b {
+  color: var(--gold);
+}
+#qtV .pm-l .pm-val small {
+  white-space: normal;
+  line-height: 1.2;
+}
+#qtV .bp-page {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.qt-page .pm-info {
+  margin: 0;
+  line-height: 1.35;
+}
+.qt-page .pm-info.qt-dit {
+  color: var(--fg);
+  font-size: 14px;
+  font-style: italic;
+}
+.qt-page .pm-info.qt-ok {
+  color: var(--fg);
+  padding: 8px 10px;
+  border: 1px solid var(--pv-vert, #7da35a);
+  border-radius: 9px;
+  background: rgba(125, 163, 90, 0.1);
+}
+.qt-h {
+  margin: 4px 0 0;
+  font: 700 13px var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+/* une étape : son numéro (ou ✓), son texte ; celle en cours est dorée, les faites sont barrées de vert */
+.qt-e {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.16);
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.qt-e > i {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  display: grid;
+  place-items: center;
+  font: 800 12px var(--display);
+  font-style: normal;
+}
+.qt-e > span {
+  min-width: 0;
+}
+.qt-e b {
+  font-family: var(--display);
+}
+.qt-e.ici {
+  color: var(--fg);
+  border-color: var(--gold);
+  background: rgba(220, 195, 90, 0.09);
+}
+.qt-e.ici > i {
+  color: var(--gold);
+}
+.qt-e.fait {
+  color: var(--pv-vert, #7da35a);
+}
+.qt-e.fait > i {
+  background: var(--pv-vert, #7da35a);
+  border-color: var(--pv-vert, #7da35a);
+  color: #14200e;
+}
+.qt-e q {
+  display: block;
+  margin-top: 3px;
+  quotes: none;
+  font-style: italic;
+  color: var(--mute);
+}
+.qt-aide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.qt-aide b {
+  font: 700 12.5px var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.qt-aide span {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--fg);
+}
+.qt-aide em {
+  font-style: normal;
+  color: var(--gold);
+  font-weight: 700;
+}
+.qt-etat {
+  flex: none;
+  font: 700 12.5px var(--display);
+  color: var(--mute);
+}
+.qt-etat.ok {
+  color: var(--pv-vert, #7da35a);
+}
+.qt-etat.ici {
+  color: var(--gold);
+}
+.qt-page .bp-r.qt-ferme {
+  opacity: 0.6;
+  border-style: dashed;
+}
+.qt-page .bp-r.qt-choix {
+  border-color: var(--gold);
+}
+.qt-page .bp-r.qt-cours {
+  border-color: rgba(220, 195, 90, 0.6);
+}
+.qt-page .bp-r small {
+  white-space: normal;
+}

@@ -13,6 +13,7 @@ const GAINS = { or: 10, ecl: 20, orBoss: 40, eclBoss: 50, orWin: 200, eclWin: 15
 // Squelette (contrat §3) : `part` (0 à 1, 1 par défaut) = la part du bonus de victoire pour un joueur arrivé en cours de partie (n / total) ; il ne touche que orWin et eclWin
 function payOut(el, u, boss, win, k, part) {
   k = k || 1;
+  qtFait('partie'); // (le livre, lot 2) « finis une partie »
   part = part == null || !Number.isFinite(+part) ? 1 : Math.max(0, Math.min(1, +part));
   // (le livre, lot 1) pendant la fête du village de l'île d'essai : une heure de bonus d'or et d'éclats (vieFeteK : 1 partout ailleurs ; lobby/vie-fete.js)
   const fk = vieFeteK(),

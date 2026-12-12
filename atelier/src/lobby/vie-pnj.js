@@ -2,7 +2,7 @@
 // La boucle des habitants (lobby/habitants.js : pnjTick) appelle : vieTick (une fois par image : les règles lentes, deux fois par seconde), viePnj (par villageois, avant qu'il bouge :
 // fuir, suivre, danser, sa vitesse), viePose (après sa pose de marche : la démarche selon l'humeur, le salut, les bras croisés de celui qui boude, le sursaut, la petite marque au-dessus de sa tête).
 // lobby/paroles.js demande sa phrase à viePhrase : il te salue par ton pseudo, et ce qu'il dit dépend de ce qu'il sait de toi.
-const VVR = { k: 1, dos: false, fuit: false, danse: false, muet: false }; // ce que viePnj rend (le même objet à chaque fois)
+const VVR = { k: 1, dos: false, fuit: false, danse: false, ecoute: false, muet: false }; // ce que viePnj rend (le même objet à chaque fois)
 // ---- les phrases
 const VIE_DIT = {
   premier: [
@@ -131,6 +131,9 @@ function viePhrase(N) {
     dit = (L, o) => vieTexte(vieTire(L), p, o);
   if (vieBoude(p)) return dit(VIE_DIT.boude);
   if (vieBrute()) return dit(VIE_DIT.peur);
+  // (le livre, lot 2) sa demande ou un rappel de sa quête ; le mot qui court au village (« Hic ! »)
+  const q = (m.vu && qtPhrase(N)) || (m.vu && qtTic());
+  if (q) return q;
   if (!m.vu) {
     m.vu = now;
     m.j = vieJour();
@@ -316,7 +319,7 @@ function viePnj(N, dt, t, dp, now) {
     hu = vieHumeur();
   V.k = hu.etat === 0 ? 0.72 : hu.etat === 2 ? 1.12 : 1;
   V.dos = vieBoude(p);
-  V.fuit = V.danse = false;
+  V.fuit = V.danse = V.ecoute = false;
   V.muet = false;
   if (N.fixe) return V;
   if (N.vf > now) {
@@ -357,6 +360,7 @@ function viePnj(N, dt, t, dp, now) {
     N.vsui = 0;
     N.wait = 1;
   } else if (typeof vieFeteDanse === 'function' && vieFeteDanse(N, dt, t, now)) V.danse = true;
+  else if (qtPnj(N, dt, t, now)) V.ecoute = true; // (le livre, lot 2) la barde joue : il va l'écouter (lobby/quetes-monde.js)
   return V;
 }
 // reste-t-il dehors la nuit ? (la fête, un garde qui te suit, quelqu'un qui fuit)
@@ -369,6 +373,7 @@ function vieDehors(N) {
 const VIE_MARQUES = {};
 function vieMarqueTex(k) {
   if (VIE_MARQUES[k]) return VIE_MARQUES[k];
+  if (k[0] === 'q') return (VIE_MARQUES[k] = qtMarqueTex(k)); // (le livre, lot 2) les marques de quête (lobby/quetes-monde.js)
   const cv = document.createElement('canvas');
   cv.width = cv.height = 64;
   const c = cv.getContext('2d'),
@@ -542,6 +547,9 @@ function viePose(N, t, V, now) {
     }
   }
   if (V.dos && travaille) marque = 'boude';
+  // (le livre, lot 2) il écoute la barde ; sinon, la marque de sa quête : « ! » il en propose une, « … » tu la fais, « ? » reviens le voir
+  if (!marque && V.ecoute && qtPosePnj(N, t, nd)) marque = 'note';
+  if (!marque) marque = qtMarque(N);
   vieMarque(N, marque, t);
 }
 // le lot éteint (bouton DEV, remise à zéro) : plus rien du lot à l'écran

@@ -110,6 +110,13 @@ lobby/vie-pnj.js
 lobby/vie-fiche.js
 lobby/vie-coups.js
 lobby/vie-fete.js
+lobby/quetes-table.js
+lobby/quetes.js
+lobby/quetes-choix.js
+lobby/quetes-chapitres.js
+lobby/quetes-journal.js
+lobby/quetes-modeles.js
+lobby/quetes-monde.js
 lobby/paysage-vie.js
 lobby/packs.js
 lobby/rendu.js
