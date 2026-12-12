@@ -270,78 +270,84 @@ void main(){ vec3 d = normalize(vDir); float h = d.y;
     col = mix(col, cc, c * smoothstep(0.0, 0.1, h));
   }
   gl_FragColor = vec4(col, 1.0); }`;
-// l'occlusion d'après la profondeur seule (sans les normales), en demi-taille
-const RN_OCC_F = `varying vec2 vUv; uniform sampler2D tDepth; uniform mat4 projInv, proj; uniform float R, K, asp;
+// l'occlusion (les creux sombres, d'après la profondeur seule) et les rayons du soleil (lumière volumétrique imitée : pour chaque point de l'écran, on avance
+// dans l'air jusqu'au décor ; à chaque pas, la carte d'ombres dit si le soleil arrive), dans UNE passe en demi-taille (fluidité) :
+// r = l'occlusion, g = les rayons, b = la distance (le flou d'après ne mélange pas le proche et le lointain). Un décalage au hasard par point (pas de bandes).
+const RN_AR_F = `varying vec2 vUv; uniform sampler2D tDepth, tSh; uniform mat4 projInv, proj, camW, shM; uniform vec3 camPos, sunDir; uniform float R, K, asp, maxD, hF;
 vec3 vp(vec2 uv){ float d = texture2D(tDepth, uv).x; vec4 v = projInv * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
-void main(){ float d0 = texture2D(tDepth, vUv).x; if (d0 >= 0.99999) { gl_FragColor = vec4(1.0); return; }
-  vec3 p = vp(vUv); vec3 n = normalize(cross(dFdx(p), dFdy(p))); if (n.z < 0.0) n = -n;
-  float sr = clamp(R * proj[1][1] / (-p.z) * 0.5, 0.004, 0.09);
-  float a0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
-  float occ = 0.0;
-  for (int i = 0; i < NB; i++) { float fi = float(i); float r = sqrt((fi + 0.5) / float(NB)) * sr; float a = a0 + fi * 2.399963;
-    vec3 q = vp(vUv + vec2(cos(a) / asp, sin(a)) * r); vec3 v = q - p; float dd = dot(v, v);
-    occ += max(dot(v, n) / sqrt(dd + 0.0001) - 0.12, 0.0) / (1.0 + dd / (R * R)); }
-  float fade = (1.0 - smoothstep(180.0, 420.0, -p.z));
-  gl_FragColor = vec4(vec3(1.0 - clamp(occ / float(NB) * K, 0.0, 1.0) * fade), 1.0); }`;
-const RN_FLOU_F =
-  'varying vec2 vUv; uniform sampler2D tA; uniform vec2 px; void main(){ float s = 0.0; for (int i = -2; i < 2; i++) for (int j = -2; j < 2; j++) s += texture2D(tA, vUv + (vec2(float(i), float(j)) + 0.5) * px).r; gl_FragColor = vec4(vec3(s / 16.0), 1.0); }';
-// les rayons du soleil (lumière volumétrique imitée) : pour chaque point de l'écran, on avance dans l'air jusqu'au décor ; à chaque pas, la carte d'ombres dit si le soleil arrive.
-// En demi-taille, un décalage au hasard par point (pas de bandes), puis flouté. Le contraste est poussé : des faisceaux entre les branches plutôt qu'un voile.
-const RN_RAY_F = `varying vec2 vUv; uniform sampler2D tDepth, tSh; uniform mat4 projInv, camW, shM; uniform vec3 camPos, sunDir; uniform float maxD, hF;
 float unp(vec4 v){ return dot(v, vec4(0.99609375 / 16777216.0, 0.99609375 / 65536.0, 0.99609375 / 256.0, 0.99609375)); }
-void main(){ float d = texture2D(tDepth, vUv).x; vec4 v = projInv * vec4(vUv * 2.0 - 1.0, min(d, 0.9999) * 2.0 - 1.0, 1.0); v /= v.w; vec3 wp = (camW * v).xyz; vec3 rd = wp - camPos; float dist = length(rd); rd /= dist; dist = min(dist, maxD);
-  float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); float acc = 0.0, tot = 0.0;
-  for (int i = 0; i < PAS; i++) { vec3 p = camPos + rd * dist * (float(i) + j) / float(PAS); vec4 sc = shM * vec4(p, 1.0); sc.xyz /= sc.w;
-    float lit = 1.0; if (sc.x > 0.0 && sc.x < 1.0 && sc.y > 0.0 && sc.y < 1.0 && sc.z < 1.0) lit = step(sc.z - 0.0025, unp(texture2D(tSh, sc.xy)));
-    float w = exp(-max(p.y, 0.0) / hF); acc += lit * w; tot += w; }
-  float c = max(dot(rd, sunDir), 0.0); float ph = 0.06 + 0.3 * pow(c, 2.0) + 2.2 * pow(c, 8.0);
-  float part = acc / max(tot, 0.0001);
-  gl_FragColor = vec4(vec3(part * part * (tot / float(PAS)) * dist / maxD * ph), 1.0); }`;
-// la composition : l'occlusion, puis la brume d'altitude (plus épaisse en bas, elle prend la couleur du soleil dans sa direction)
-const RN_COMP_F = `varying vec2 vUv; uniform sampler2D tC, tDepth, tA; uniform mat4 projInv, camW; uniform vec3 camPos, sunDir, fogCol, fogSun; uniform float fogD, fogH, kA, rayK; uniform sampler2D tR;
-void main(){ vec3 col = texture2D(tC, vUv).rgb; float d = texture2D(tDepth, vUv).x;
-  if (d < 0.99999) { float ao = mix(1.0, texture2D(tA, vUv).r, kA); col *= mix(vec3(0.42, 0.45, 0.6), vec3(1.0), ao);
+void main(){ float d0 = texture2D(tDepth, vUv).x; float ao = 1.0, ry = 0.0; vec3 p = vp(vUv);
+  float br = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+#if OCC
+  vec3 n = normalize(cross(dFdx(p), dFdy(p))); if (n.z < 0.0) n = -n;
+  if (d0 < 0.99999) { float sr = clamp(R * proj[1][1] / (-p.z) * 0.5, 0.004, 0.09); float a0 = br * 6.2831853; float occ = 0.0;
+    for (int i = 0; i < NB; i++) { float fi = float(i); float r = sqrt((fi + 0.5) / float(NB)) * sr; float a = a0 + fi * 2.399963;
+      vec3 q = vp(vUv + vec2(cos(a) / asp, sin(a)) * r); vec3 v = q - p; float dd = dot(v, v);
+      occ += max(dot(v, n) / sqrt(dd + 0.0001) - 0.12, 0.0) / (1.0 + dd / (R * R)); }
+    ao = 1.0 - clamp(occ / float(NB) * K, 0.0, 1.0) * (1.0 - smoothstep(180.0, 420.0, -p.z)); }
+#endif
+#if RAY
+  { vec4 v = projInv * vec4(vUv * 2.0 - 1.0, min(d0, 0.9999) * 2.0 - 1.0, 1.0); v /= v.w; vec3 wp = (camW * v).xyz; vec3 rd = wp - camPos; float dist = length(rd); rd /= dist; dist = min(dist, maxD);
+    float acc = 0.0, tot = 0.0;
+    for (int i = 0; i < PAS; i++) { vec3 q = camPos + rd * dist * (float(i) + br) / float(PAS); vec4 sc = shM * vec4(q, 1.0); sc.xyz /= sc.w;
+      float lit = 1.0; if (sc.x > 0.0 && sc.x < 1.0 && sc.y > 0.0 && sc.y < 1.0 && sc.z < 1.0) lit = step(sc.z - 0.0025, unp(texture2D(tSh, sc.xy)));
+      float w = exp(-max(q.y, 0.0) / hF); acc += lit * w; tot += w; }
+    float c = max(dot(rd, sunDir), 0.0); float ph = 0.06 + 0.3 * pow(c, 2.0) + 2.2 * pow(c, 8.0);
+    float part = acc / max(tot, 0.0001);
+    ry = part * part * (tot / float(PAS)) * dist / maxD * ph; }
+#endif
+  gl_FragColor = vec4(ao, ry, -p.z * 0.0005, 1.0); }`;
+// le flou de cette passe (16 points) : il ne mélange que ce qui est à peu près à la même distance (les bords des objets restent nets)
+const RN_FLOU_F = `varying vec2 vUv; uniform sampler2D tA; uniform vec2 px;
+void main(){ vec3 c = texture2D(tA, vUv).rgb; vec2 s = vec2(0.0); float ws = 0.0; float tol = c.b * 0.06 + 0.0004;
+  for (int i = -2; i < 2; i++) for (int j = -2; j < 2; j++) { vec3 q = texture2D(tA, vUv + (vec2(float(i), float(j)) + 0.5) * px).rgb;
+    float w = max(0.0, 1.0 - abs(q.b - c.b) / tol) + 0.0001; s += q.rg * w; ws += w; }
+  gl_FragColor = vec4(s / ws, c.b, 1.0); }`;
+// la composition : l'occlusion, puis la brume d'altitude (plus épaisse en bas, elle prend la couleur du soleil dans sa direction), puis les rayons
+const RN_COMP_F = `varying vec2 vUv; uniform sampler2D tC, tDepth, tA; uniform mat4 projInv, camW; uniform vec3 camPos, sunDir, fogCol, fogSun; uniform float fogD, fogH, kA, rayK;
+void main(){ vec3 col = texture2D(tC, vUv).rgb; float d = texture2D(tDepth, vUv).x; vec2 ar = texture2D(tA, vUv).rg;
+  if (d < 0.99999) { float ao = mix(1.0, ar.r, kA); col *= mix(vec3(0.42, 0.45, 0.6), vec3(1.0), ao);
     vec4 v = projInv * vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); v /= v.w; vec3 wp = (camW * v).xyz; vec3 rd = wp - camPos; float dist = length(rd); rd /= dist;
     float hm = max(0.0, (camPos.y + wp.y) * 0.5 + 20.0);
     float f = 1.0 - exp(-dist * fogD * exp(-hm / fogH) * 1.6);
     float sa = pow(max(dot(rd, sunDir), 0.0), 6.0);
     col = mix(col, mix(fogCol, fogSun, sa * 0.75), clamp(f, 0.0, 0.94)); }
-  if (rayK > 0.0) col += fogSun * texture2D(tR, vUv).r * rayK;
+  if (rayK > 0.0) col += fogSun * ar.g * rayK;
   gl_FragColor = vec4(col, 1.0); }`;
-// les halos (comme UnrealBloomPass : ce qui dépasse le seuil, flouté sur 5 tailles, puis ajouté) ; le premier flou est déjà en demi-taille
-const RN_SEUIL_F = `varying vec2 vUv; uniform sampler2D tC; uniform float seuil;
-void main(){ vec3 c = texture2D(tC, vUv).rgb; float l = dot(c, vec3(0.299, 0.587, 0.114)); gl_FragColor = vec4(c * smoothstep(seuil, seuil + 0.01, l), 1.0); }`;
+// les halos (comme UnrealBloomPass : ce qui dépasse le seuil, flouté sur 5 tailles, puis ajouté). (fluidité) Tout se passe au quart de la taille et en dessous :
+// le seuil est pris sur 4 points voisins puis moyenné (une petite lumière garde son halo). plaf : le plafond d'une lumière (le disque du soleil, une fenêtre la nuit ne brûlent pas l'image)
+const RN_SEUIL_F = `varying vec2 vUv; uniform sampler2D tC; uniform float seuil, plaf; uniform vec2 px;
+vec3 s(vec2 o){ vec3 c = texture2D(tC, vUv + o * px).rgb; float l = dot(c, vec3(0.299, 0.587, 0.114)); return c * smoothstep(seuil, seuil + 0.01, l) * min(1.0, plaf / max(l, 0.0001)); }
+void main(){ gl_FragColor = vec4(0.25 * (s(vec2(1.0, 1.0)) + s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0))), 1.0); }`;
 const RN_GAUSS_F = `varying vec2 vUv; uniform sampler2D tC; uniform vec2 dir;
 float g(float x){ return 0.39894 * exp(-0.5 * x * x / (float(RAYON) * float(RAYON))) / float(RAYON); }
 void main(){ float w = g(0.0), ws = w; vec3 s = texture2D(tC, vUv).rgb * w;
   for (int i = 1; i < RAYON; i++) { float x = float(i); w = g(x); vec2 o = dir * x;
     s += (texture2D(tC, vUv + o).rgb + texture2D(tC, vUv - o).rgb) * w; ws += 2.0 * w; }
   gl_FragColor = vec4(s / ws, 1.0); }`;
-// la fin : les halos ajoutés, puis la courbe de film (elle n'arrondit que les hautes lumières), le contraste, les couleurs, les bords assombris. Le jeu n'est pas en sRGB : rien n'est converti.
-const RN_FIN_F = `varying vec2 vUv; uniform sampler2D tC, b0, b1, b2, b3, b4; uniform float expo, contrast, sat, vig, hK, hR; uniform vec3 tint;
+// la fin, en UNE passe (fluidité) : le lissage des bords (FXAA, la version courte, sur l'image avant la courbe), les halos ajoutés, puis la courbe de film
+// (elle n'arrondit que les hautes lumières), le contraste, les couleurs, les bords assombris. Le jeu n'est pas en sRGB : rien n'est converti.
+const RN_FIN_F = `varying vec2 vUv; uniform sampler2D tC, b0, b1, b2, b3, b4; uniform float expo, contrast, sat, vig, hK, hR; uniform vec3 tint; uniform vec2 px;
 float lf(float f){ return mix(f, 1.2 - f, hR); }
 vec3 film(vec3 c){ vec3 k = vec3(0.62); vec3 hi = k + (1.0 - k) * (1.0 - exp(-(c - k) / (1.0 - k) * 0.9)); return mix(c, hi, step(k, c)); }
-void main(){ vec3 c = texture2D(tC, vUv).rgb;
-  if (hK > 0.0) c += hK * (lf(1.0) * texture2D(b0, vUv).rgb + lf(0.8) * texture2D(b1, vUv).rgb + lf(0.6) * texture2D(b2, vUv).rgb + lf(0.4) * texture2D(b3, vUv).rgb + lf(0.2) * texture2D(b4, vUv).rgb);
-  c = film(max(c * expo * tint, 0.0));
-  c = (c - 0.5) * contrast + 0.5; float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, sat);
-  c = mix(c, c * vec3(1.03, 1.0, 0.95), smoothstep(0.45, 1.0, l)); c = mix(c * vec3(0.95, 0.99, 1.06), c, smoothstep(0.0, 0.45, l));
-  vec2 q = vUv - 0.5; c *= 1.0 - vig * smoothstep(0.25, 0.85, dot(q, q) * 2.2);
-  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }`;
-// le lissage des bords (FXAA, la version courte)
-const RN_FXAA_F = `varying vec2 vUv; uniform sampler2D tC; uniform vec2 px;
-void main(){ vec3 L = vec3(0.299, 0.587, 0.114);
-  float nw = dot(texture2D(tC, vUv + vec2(-1.0, -1.0) * px).rgb, L), ne = dot(texture2D(tC, vUv + vec2(1.0, -1.0) * px).rgb, L);
-  float sw = dot(texture2D(tC, vUv + vec2(-1.0, 1.0) * px).rgb, L), se = dot(texture2D(tC, vUv + vec2(1.0, 1.0) * px).rgb, L);
-  vec3 m = texture2D(tC, vUv).rgb; float lm = dot(m, L);
+float lu(vec3 c){ return dot(min(c * expo, vec3(1.0)), vec3(0.299, 0.587, 0.114)); }
+void main(){
+  float nw = lu(texture2D(tC, vUv + vec2(-1.0, -1.0) * px).rgb), ne = lu(texture2D(tC, vUv + vec2(1.0, -1.0) * px).rgb);
+  float sw = lu(texture2D(tC, vUv + vec2(-1.0, 1.0) * px).rgb), se = lu(texture2D(tC, vUv + vec2(1.0, 1.0) * px).rgb);
+  vec3 m = texture2D(tC, vUv).rgb; float lm = lu(m);
   float lmin = min(lm, min(min(nw, ne), min(sw, se))), lmax = max(lm, max(max(nw, ne), max(sw, se)));
   vec2 dir = vec2(-((nw + ne) - (sw + se)), (nw + sw) - (ne + se));
   float red = max((nw + ne + sw + se) * 0.03125, 0.0078125), rcp = 1.0 / (min(abs(dir.x), abs(dir.y)) + red);
   dir = clamp(dir * rcp, -8.0, 8.0) * px;
   vec3 a = 0.5 * (texture2D(tC, vUv + dir * (1.0 / 3.0 - 0.5)).rgb + texture2D(tC, vUv + dir * (2.0 / 3.0 - 0.5)).rgb);
   vec3 b = a * 0.5 + 0.25 * (texture2D(tC, vUv - dir * 0.5).rgb + texture2D(tC, vUv + dir * 0.5).rgb);
-  float lb = dot(b, L);
-  gl_FragColor = vec4((lb < lmin || lb > lmax) ? a : b, 1.0); }`;
+  float lb = lu(b); vec3 c = (lb < lmin || lb > lmax) ? a : b;
+  if (hK > 0.0) c += hK * (lf(1.0) * texture2D(b0, vUv).rgb + lf(0.8) * texture2D(b1, vUv).rgb + lf(0.6) * texture2D(b2, vUv).rgb + lf(0.4) * texture2D(b3, vUv).rgb + lf(0.2) * texture2D(b4, vUv).rgb);
+  c = film(max(c * expo * tint, 0.0));
+  c = (c - 0.5) * contrast + 0.5; float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, sat);
+  c = mix(c, c * vec3(1.03, 1.0, 0.95), smoothstep(0.45, 1.0, l)); c = mix(c * vec3(0.95, 0.99, 1.06), c, smoothstep(0.0, 0.45, l));
+  vec2 q = vUv - 0.5; c *= 1.0 - vig * smoothstep(0.25, 0.85, dot(q, q) * 2.2);
+  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }`;
 // ---- la fabrique (une fois) : le triangle plein écran, les matières des passes, le ciel
 function rnFaire() {
   if (RN.fait) return;
@@ -363,10 +369,29 @@ function rnFaire() {
     m4 = () => ({ value: new THREE.Matrix4() }),
     v3 = () => ({ value: new THREE.Vector3() }),
     v2 = () => ({ value: new THREE.Vector2() });
-  RN.mOcc = M(
-    RN_OCC_F,
-    { tDepth: T(), projInv: m4(), proj: m4(), R: { value: 1.6 }, K: { value: 1.5 }, asp: { value: 1 } },
-    { defines: { NB: RN.q.occ }, extensions: { derivatives: true } }
+  RN.uAR = {
+    tDepth: T(),
+    tSh: T(),
+    projInv: m4(),
+    proj: m4(),
+    camW: m4(),
+    shM: m4(),
+    camPos: v3(),
+    sunDir: { value: RN.sun },
+    R: { value: 1.6 },
+    K: { value: 1.5 },
+    asp: { value: 1 },
+    maxD: { value: 110 },
+    hF: { value: 70 }
+  };
+  // trois versions de la passe : l'occlusion seule, les rayons seuls, les deux (un bouton DEV éteint n'est pas calculé)
+  RN.mAR = [0, 1, 2, 3].map(
+    k =>
+      k &&
+      M(RN_AR_F, RN.uAR, {
+        defines: { NB: RN.q.occ, PAS: RN.q.ray, OCC: k & 1, RAY: k >> 1 },
+        extensions: { derivatives: true }
+      })
   );
   RN.mFlou = M(RN_FLOU_F, { tA: T(), px: v2() });
   RN.mComp = M(RN_COMP_F, {
@@ -382,27 +407,10 @@ function rnFaire() {
     fogD: { value: 0.001 },
     fogH: { value: 90 },
     kA: { value: 1 },
-    rayK: { value: 0 },
-    tR: T()
+    rayK: { value: 0 }
   });
-  RN.mRay = M(
-    RN_RAY_F,
-    {
-      tDepth: T(),
-      tSh: T(),
-      projInv: m4(),
-      camW: m4(),
-      shM: m4(),
-      camPos: v3(),
-      sunDir: { value: RN.sun },
-      maxD: { value: 110 },
-      hF: { value: 70 }
-    },
-    { defines: { PAS: RN.q.ray } }
-  );
-  RN.mFlouR = M(RN_FLOU_F, { tA: T(), px: v2() });
-  RN.mSeuil = M(RN_SEUIL_F, { tC: T(), seuil: { value: 0.92 } });
-  RN.mGauss = [3, 5, 8, 13, 21].map(r => M(RN_GAUSS_F, { tC: T(), dir: v2() }, { defines: { RAYON: r } }));
+  RN.mSeuil = M(RN_SEUIL_F, { tC: T(), seuil: { value: 0.92 }, plaf: { value: 4 }, px: v2() });
+  RN.mGauss = [2, 5, 8, 13, 21].map(r => M(RN_GAUSS_F, { tC: T(), dir: v2() }, { defines: { RAYON: r } }));
   RN.mFin = M(RN_FIN_F, {
     tC: T(),
     b0: T(),
@@ -416,9 +424,9 @@ function rnFaire() {
     vig: { value: 0.28 },
     hK: { value: 0.55 },
     hR: { value: 0.7 },
-    tint: v3()
+    tint: v3(),
+    px: v2()
   });
-  RN.mFxaa = M(RN_FXAA_F, { tC: T(), px: v2() });
   // le ciel : il reprend les couleurs, les étoiles (kStar) et l'aurore (kAur) du ciel d'avant (lskyU, les mêmes réglages), et y ajoute les nuages et l'astre
   RN.skyU = {
     sunDir: { value: RN.sun },
@@ -479,7 +487,6 @@ function rnCibles(W, H) {
       L.push(c);
       return c;
     },
-    oct = { type: THREE.UnsignedByteType },
     w2 = W >> 1,
     h2 = H >> 1;
   RN.rtScene = rt(W, H, { depthBuffer: true });
@@ -487,18 +494,20 @@ function rnCibles(W, H) {
   dt.type = THREE.UnsignedIntType;
   dt.minFilter = dt.magFilter = THREE.NearestFilter;
   RN.rtComp = rt(W, H);
-  RN.rtLDR = rt(W, H, oct);
-  RN.rtA = rt(w2, h2, oct);
-  RN.rtA2 = rt(w2, h2, oct);
+  RN.rtA = rt(w2, h2);
+  RN.rtA2 = rt(w2, h2);
   RN.rtRefl = rt(w2, h2, { depthBuffer: true }); // le reflet de l'eau : un quart des points de l'écran
-  RN.rtR = rt(w2, h2);
-  RN.rtR2 = rt(w2, h2);
-  RN.rtB = rt(w2, h2);
+  RN.rtB = rt(W >> 2, H >> 2);
   RN.rtH = [];
   RN.rtV = [];
-  for (let i = 0, w = w2, h = h2; i < 5; i++, w >>= 1, h >>= 1) {
+  // les 5 flous des halos : au quart de la taille (deux fois), puis au 8e, au 16e, au 32e
+  for (let i = 0, w = W >> 2, h = H >> 2; i < 5; i++) {
     RN.rtH.push(rt(w, h));
     RN.rtV.push(rt(w, h));
+    if (i) {
+      w >>= 1;
+      h >>= 1;
+    }
   }
   RN.cibles = L;
 }
@@ -776,41 +785,32 @@ function rnChaine(cam, dt) {
   renderer.clear();
   renderer.render(lob, cam);
   renderer.shadowMap.autoUpdate = omb;
+  // les rayons : seulement si la carte d'ombres existe (les ombres allumées)
+  const ray = rnOpt('ray') && lSunL.castShadow && lSunL.shadow.map;
   let u;
-  if (occ) {
-    u = RN.mOcc.uniforms;
+  if (occ || ray) {
+    u = RN.uAR;
     u.tDepth.value = RN.rtScene.depthTexture;
     u.projInv.value.copy(pi);
     u.proj.value.copy(cam.projectionMatrix);
     u.R.value = RN.q.occR;
     u.K.value = RN.q.occK;
     u.asp.value = W / H;
-    rnPasse(RN.mOcc, RN.rtA);
+    if (ray) {
+      u.tSh.value = lSunL.shadow.map.texture;
+      u.camW.value.copy(cam.matrixWorld);
+      u.camPos.value.setFromMatrixPosition(cam.matrixWorld);
+      u.shM.value.copy(lSunL.shadow.matrix);
+      u.maxD.value = A.rayD || RN.q.rayD;
+      u.hF.value = RN.q.rayH;
+    }
+    rnPasse(RN.mAR[(occ ? 1 : 0) + (ray ? 2 : 0)], RN.rtA);
     u = RN.mFlou.uniforms;
     u.tA.value = RN.rtA.texture;
     u.px.value.set(1 / RN.rtA.width, 1 / RN.rtA.height);
     rnPasse(RN.mFlou, RN.rtA2);
   }
-  // les rayons : seulement si la carte d'ombres existe (les ombres allumées)
-  const ray = rnOpt('ray') && lSunL.castShadow && lSunL.shadow.map;
-  if (ray) {
-    u = RN.mRay.uniforms;
-    u.tDepth.value = RN.rtScene.depthTexture;
-    u.tSh.value = lSunL.shadow.map.texture;
-    u.projInv.value.copy(pi);
-    u.camW.value.copy(cam.matrixWorld);
-    u.camPos.value.setFromMatrixPosition(cam.matrixWorld);
-    u.shM.value.copy(lSunL.shadow.matrix);
-    u.maxD.value = A.rayD || RN.q.rayD;
-    u.hF.value = RN.q.rayH;
-    rnPasse(RN.mRay, RN.rtR);
-    u = RN.mFlouR.uniforms;
-    u.tA.value = RN.rtR.texture;
-    u.px.value.set(1 / RN.rtR.width, 1 / RN.rtR.height);
-    rnPasse(RN.mFlouR, RN.rtR2);
-  }
   u = RN.mComp.uniforms;
-  u.tR.value = RN.rtR2.texture;
   u.rayK.value = ray ? (A.rayK === undefined ? RN.q.rayK : A.rayK) : 0;
   u.tC.value = RN.rtScene.texture;
   u.tDepth.value = RN.rtScene.depthTexture;
@@ -829,6 +829,7 @@ function rnChaine(cam, dt) {
   if (halo) {
     RN.mSeuil.uniforms.tC.value = RN.rtComp.texture;
     RN.mSeuil.uniforms.seuil.value = RN.q.halo[2];
+    RN.mSeuil.uniforms.px.value.set(1 / W, 1 / H);
     rnPasse(RN.mSeuil, RN.rtB);
     let src = RN.rtB;
     for (let i = 0; i < 5; i++) {
@@ -853,17 +854,15 @@ function rnChaine(cam, dt) {
   F.sat.value = A.sat;
   F.vig.value = RN.q.bords;
   F.tint.value.set(A.tint[0], A.tint[1], A.tint[2]);
-  rnPasse(RN.mFin, RN.rtLDR);
-  RN.mFxaa.uniforms.tC.value = RN.rtLDR.texture;
-  RN.mFxaa.uniforms.px.value.set(1 / W, 1 / H);
-  rnPasse(RN.mFxaa, null);
+  F.px.value.set(1 / W, 1 / H);
+  rnPasse(RN.mFin, null);
   I.autoReset = true;
   RN.n = (RN.n || 0) + 1;
   if (RN.n === 3 || RN.n === 40) rnVerifier();
 }
 // un shader que le téléphone refuse (il ne dessinerait rien : écran noir) : on le voit ici, et rnRendre revient au dessin d'avant
 function rnVerifier() {
-  const L = [RN.sky, RN.mOcc, RN.mFlou, RN.mComp, RN.mRay, RN.mSeuil, RN.mFin, RN.mFxaa, terrM.material]
+  const L = [RN.sky, RN.mAR[1], RN.mAR[2], RN.mAR[3], RN.mFlou, RN.mComp, RN.mSeuil, RN.mFin, terrM.material]
     .concat(
       RN.mGauss,
       [RNE.mat, RNF.merM],
