@@ -310,6 +310,62 @@ const ok = (nom, v, d) => {
         s.on && !s.panne && !s.ombre && s.herbe >= 0,
         s
       );
+      // (fluidité) la 3D dessinée plus petite, et le bouton « Mesurer »
+      const taille = () =>
+        p.evaluate(() => {
+          const g = __g(),
+            c = g.renderer.domElement;
+          return [c.width, c.clientWidth, g.renderer.getPixelRatio(), g.RN.pr0];
+        });
+      await p.evaluate(() => (window.__rnEch = 0.75));
+      await img(3);
+      const t1 = await taille();
+      ok('la 3D est dessinée à 0,75 de l’écran', Math.abs(t1[0] - t1[1] * t1[3] * 0.75) <= 1, t1);
+      await p.evaluate(() => {
+        window.__rnEch = 0;
+        window.__rnMesA = 30;
+        window.__rnMesD = 60;
+        localStorage.setItem('ile5-avant', localStorage.getItem('ile5-rendu') || '');
+        document.querySelector('#lDevP [data-a="rn:mes"]').click();
+      });
+      for (let i = 0; i < 60 && !(await p.evaluate(() => !!document.getElementById('rnMes'))); i++) await img(20);
+      const me = await p.evaluate(() => {
+        const g = __g(),
+          d = document.getElementById('rnMes');
+        return {
+          txt: d ? d.querySelector('pre').textContent : '',
+          force: g.RN.force,
+          mes: g.RN.mes,
+          opts: localStorage.getItem('ile5-rendu') === localStorage.getItem('ile5-avant'),
+          bandeau: !!document.getElementById('rnMesB'),
+          copier: d ? !!d.querySelector('[data-m=c]') : false
+        };
+      });
+      if (process.env.VOIR) console.log(me.txt);
+      const lg = me.txt.split('\n').filter(l => /\d M/.test(l));
+      ok(
+        '« Mesurer » : 21 lignes (jeu d’avant, chaque effet seul, tout sauf chacun, deux tailles), un bouton « Copier »',
+        lg.length === 21 && /^Jeu d’avant/.test(lg[0]) && /3D à 1/.test(lg[20]) && me.copier && !me.bandeau,
+        me.txt
+      );
+      ok('« Mesurer » fini : plus rien d’imposé, les boutons DEV comme avant', !me.force && !me.mes && me.opts, me);
+      await p.evaluate(() => {
+        document.querySelector('#rnMes [data-m=x]').click();
+        localStorage.removeItem('ile5-avant');
+      });
+      await p.evaluate(() => document.querySelector('#lDevP [data-a="rn:r"]').click());
+      await img(4);
+      const t2 = await taille();
+      ok(
+        '« Nouveau rendu : non » : la taille de dessin d’avant',
+        t2[2] === t2[3] && t2[0] === Math.floor(t2[1] * t2[3]),
+        t2
+      );
+      await p.evaluate(() => {
+        __g().ldevDraw();
+        document.querySelector('#lDevP [data-a="rn:r"]').click();
+      });
+      await img(4);
       const sv = await p.evaluate(() => /"(omb|occ|halo|ray|herbe|reflet|fee|mom)":/.test(JSON.stringify(__g().save)));
       ok('rien dans la sauvegarde', !sv);
       const mo = await p.evaluate(() => {

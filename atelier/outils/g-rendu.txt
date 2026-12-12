@@ -17,3 +17,6 @@ RNV
 rnLac
 rnVieNuit
 PAY
+rnMesurer
+rnEch
+RN_ECH

@@ -13,7 +13,8 @@ const RN = (window.__rn = {
   A: null, // l'ambiance du moment (rnAmbiance)
   sun: new THREE.Vector3(-0.5, 0.6, -0.4).normalize(), // vers le soleil (ou la lune)
   uT: { value: 0 }, // l'heure du vent
-  ech: 1, // la scène dessinée à cette part de la taille de l'écran
+  ech: 0.75, // la 3D dessinée à cette part de la taille de l'écran (lobby/rendu-mesure.js : elle s'adapte entre 0,6 et 1)
+  force: null, // (« Mesurer ») les boutons imposés le temps d'une ligne de mesure
   // les réglages communs à tous les téléphones (pas de réglage « Qualité » dans cette mise à jour)
   q: {
     omb: 2048,
@@ -136,7 +137,7 @@ function rnOpts() {
   }
   return RN.o;
 }
-const rnOpt = k => rnOpts()[k] !== 0;
+const rnOpt = k => (RN.force && k in RN.force ? RN.force[k] : rnOpts()[k]) !== 0;
 function rnBascule(k) {
   const o = rnOpts();
   o[k] = rnOpt(k) ? 0 : 1;
@@ -177,6 +178,14 @@ function rnDevHtml(B) {
   let h = B('rn:r', 'Nouveau rendu : ' + (rnOpt('r') ? 'oui' : 'non'), rnOpt('r'));
   if (rnOpt('r')) {
     for (const [k, nom] of RN_BOUTONS) h += B('rn:' + k, '· ' + nom + ' : ' + (rnOpt(k) ? 'oui' : 'non'), rnOpt(k));
+    h += B(
+      'rn:ech',
+      '· Taille de la 3D : ' +
+        RN_ECHNOM[rnOpts().ech || ''] +
+        (rnOpts().ech ? '' : ', là ' + String(RN.ech).replace('.', ',')),
+      !!rnOpts().ech
+    );
+    h += B('rn:mes', '· Mesurer les images/s (1 min 30, sans toucher)');
     h += B('rn:mom', '· Moment : ' + RN_MOMNOM[rnOpts().mom || ''], !!rnOpts().mom); // l'outil pour sauter à un moment du cycle (les captures)
   }
   return h;
@@ -184,6 +193,23 @@ function rnDevHtml(B) {
 function rnDev(a) {
   if (typeof a !== 'string' || !a.startsWith('rn:')) return false;
   if (a === 'rn:panne') return true;
+  if (a === 'rn:mes') {
+    $('lDevP').hidden = true;
+    rnMesurer();
+    return true;
+  }
+  if (a === 'rn:ech') {
+    // s'adapte → 0,6 → 0,75 → 1 → s'adapte
+    const L = [0, 0.6, 0.75, 1],
+      o = rnOpts();
+    o.ech = L[(L.indexOf(o.ech || 0) + 1) % L.length];
+    if (!o.ech) delete o.ech;
+    try {
+      localStorage.setItem(RN_CLE, JSON.stringify(o));
+    } catch (_) {}
+    toast('Taille de la 3D : ' + RN_ECHNOM[o.ech || '']);
+    return true;
+  }
   if (a === 'rn:mom') {
     // cycle → aube → plein jour → heure dorée → crépuscule → nuit → cycle
     const L = Object.keys(RN_MOMNOM),
@@ -727,8 +753,8 @@ function rnRegler(cam, dt) {
 // ---- la chaîne : scène → occlusion → brume → halos → courbe de couleurs → lissage des bords
 function rnChaine(cam, dt) {
   const sz = renderer.getDrawingBufferSize(RN.sz || (RN.sz = new THREE.Vector2())),
-    W = Math.max(2, Math.round(sz.x * RN.ech)),
-    H = Math.max(2, Math.round(sz.y * RN.ech)),
+    W = Math.max(2, sz.x),
+    H = Math.max(2, sz.y),
     I = renderer.info;
   rnCibles(W, H);
   rnRegler(cam, dt);
@@ -853,6 +879,7 @@ function rnVerifier() {
 }
 // à la place de renderer.render(lob, lcam) (lobby/boucle.js) : le nouveau rendu s'il est voulu ici, sinon le dessin d'avant, tel quel
 function rnRendre(dt) {
+  rnMesTick();
   const v = rnVoulu();
   rnMomentTick(dt || 0.016);
   if (v !== RN.on) {
@@ -861,7 +888,9 @@ function rnRendre(dt) {
   }
   if (RN.on) {
     try {
+      rnEchelle(true);
       rnChaine(lcam, dt || 0.016);
+      rnAdapter();
       return;
     } catch (e) {
       // une panne (un téléphone qui ne sait pas faire une cible) : le jeu d'avant, sans rien casser
@@ -872,5 +901,6 @@ function rnRendre(dt) {
       rnEteindre();
     }
   }
+  rnEchelle(false);
   renderer.render(lob, lcam);
 }
