@@ -161,7 +161,7 @@ void main(){ vec3 p = position + vec3(sin(t * 0.5 * ph.y + ph.x * 6.28) * 1.4, s
   float tw = 0.55 + 0.45 * sin(t * 2.0 * ph.y + ph.x * 40.0); vK = tw * k;
   gl_PointSize = clamp(ph.z * (0.6 + 0.4 * tw) * ech / max(0.5, -mv.z), 1.5, 220.0); }`;
 const RN_LUEUR_F = `uniform vec3 col; varying float vK;
-void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(col * a * a * vK, 1.0); }`;
+void main(){ float d = length(gl_PointCoord - 0.5); float a = 1.0 - smoothstep(0.0, 0.5, d); gl_FragColor = vec4(col * a * a * vK, 1.0); }`;
 function rnPoints(n, col, taille) {
   const g = new THREE.BufferGeometry(),
     P = new Float32Array(n * 3),
@@ -255,7 +255,7 @@ const rnMat4 = (x, y, z, sx, sy, sz, rx, ry, rz) =>
 const RN_CHUTE_F = `varying vec2 vUv; uniform float t;
 float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float nn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hh(i), hh(i+vec2(1.,0.)), f.x), mix(hh(i+vec2(0.,1.)), hh(i+vec2(1.,1.)), f.x), f.y); }
-void main(){ float a = nn(vec2(vUv.x * 5.0, vUv.y * 9.0 + t * 2.2)); float bd = smoothstep(0.0, 0.25, vUv.x) * smoothstep(1.0, 0.75, vUv.x);
+void main(){ float a = nn(vec2(vUv.x * 5.0, vUv.y * 9.0 + t * 2.2)); float bd = smoothstep(0.0, 0.25, vUv.x) * (1.0 - smoothstep(0.75, 1.0, vUv.x));
   gl_FragColor = vec4(vec3(1.0), (0.3 + 0.45 * a) * bd * smoothstep(0.0, 0.12, vUv.y)); }`;
 function rnIlots(G) {
   const r = pksRnd(9173),
@@ -264,8 +264,8 @@ function rnIlots(G) {
     cr = [];
   for (let k = 0; k < 16; k++) {
     const a = (k / 16) * 6.2832 + 0.35 + (r() - 0.5) * 0.22,
-      d = Math.max(RI + 110, 530) + (k % 2 ? 190 + r() * 200 : r() * 150),
-      R = 28 + r() * 42,
+      d = Math.max(RI + 130, 540) + (k % 2 ? 200 + r() * 200 : r() * 120),
+      R = k % 2 ? 44 + r() * 26 : 30 + r() * 22, // (les proches plus petits : de près, un gros îlot n'est qu'un cône)
       x = Math.cos(a) * d,
       z = Math.sin(a) * d,
       y = 45 + r() * 190;
@@ -362,21 +362,25 @@ function rnCristauxPlan() {
     n = Math.ceil(RI / pas);
   for (let j = -n; j <= n; j++)
     for (let i = -n; i <= n; i++) {
-      const x = (i + 0.15 + pksHash(i, j, 61) * 0.7) * pas,
-        z = (j + 0.15 + pksHash(i, j, 62) * 0.7) * pas,
-        h = pksHash(i, j, 63);
-      if (Math.hypot(x, z) > RI - 10) continue;
-      const y = hAt(x, z);
-      if (!(y > -0.5) || palNeige(x, z)) continue;
-      const q = Math.round((x + VH) / VC) + Math.round((z + VH) / VC) * VW;
-      if (PEINT[q] || EAU.W[q] > 0.02) continue;
-      const eau = rnPresEau(x, z),
-        foret = packsDans(x, z);
-      if (!((eau && h < 0.9) || (foret && h < 0.5))) continue;
-      if (Math.abs(hAt(x + 2, z) - y) > 2.4 || Math.abs(hAt(x, z + 2) - y) > 2.4) continue;
-      if (payNearRoad(x, z, 2.5) || citProche(x, z, 8)) continue;
-      if (save.vil.some(B => Math.hypot(B.x - x, B.z - z) < (rOf(B) > 1.5 ? rOf(B) : 2) + 4)) continue;
-      L.push([x, y, z, 1.25 + pksHash(i, j, 64) * 0.7, (i + j) & 1]);
+      const h = pksHash(i, j, 63);
+      // huit essais par case : le premier sert aussi aux forêts ; les suivants cherchent la rive (une bande étroite, qu'un seul tirage manquait presque toujours)
+      for (let e = 0; e < 8; e++) {
+        const x = (i + 0.1 + pksHash(i, j, 61 + e * 7) * 0.8) * pas,
+          z = (j + 0.1 + pksHash(i, j, 62 + e * 7) * 0.8) * pas;
+        if (Math.hypot(x, z) > RI - 10) continue;
+        const y = hAt(x, z);
+        if (!(y > -0.72) || palNeige(x, z)) continue;
+        const q = Math.round((x + VH) / VC) + Math.round((z + VH) / VC) * VW;
+        if (PEINT[q] || EAU.W[q] > 0.02) continue;
+        const eau = rnPresEau(x, z),
+          foret = !e && packsDans(x, z);
+        if (!((eau && h < 0.9) || (foret && h < 0.5))) continue;
+        if (Math.abs(hAt(x + 2, z) - y) > 3.2 || Math.abs(hAt(x, z + 2) - y) > 3.2) continue;
+        if (payNearRoad(x, z, 2.5) || citProche(x, z, 8)) continue;
+        if (save.vil.some(B => Math.hypot(B.x - x, B.z - z) < (rOf(B) > 1.5 ? rOf(B) : 2) + 4)) continue;
+        L.push([x, y, z, 1 + pksHash(i, j, 64) * 0.6, (i + j) & 1]);
+        break;
+      }
     }
   return L;
 }
@@ -410,8 +414,8 @@ function rnCristauxPoser(ilots, cam) {
       const r = pksRnd(1 + Math.floor(Math.abs(x * 7.3 + z * 13.7)));
       for (let i = 0; i < 6; i++) {
         // (la taille de la recette des images : la pièce du milieu est haute comme un arbre)
-        const hgt = (i ? 1.6 + r() * 3.8 : 4.5 + r() * 3.5) * gr,
-          ep = (0.3 + r() * 0.32) * gr,
+        const hgt = (i ? 1.2 + r() * 2.6 : 3.4 + r() * 2.6) * gr,
+          ep = (0.2 + r() * 0.2) * gr,
           a = r() * 6.283,
           e = i ? 0.6 + r() * 1.3 : 0,
           px = x + Math.cos(a) * e * gr,
@@ -504,6 +508,23 @@ function rnBrumes(G) {
   RNF.brumes = [];
   for (const R of (PAY && PAY.riv) || []) {
     const q = R.pts && R.pts[R.pts.length - 1];
+    // au pied des cascades : là où la rivière tombe de plus de 5 m d'un point au suivant (deux par rivière au plus)
+    for (let k = 1, nb = 0; R.pts && k < R.pts.length && nb < 2; k++) {
+      const a = R.pts[k - 1],
+        b = R.pts[k],
+        yb = hAt(b[0], b[1]);
+      if (hAt(a[0], a[1]) - yb < 5) continue;
+      nb++;
+      for (let i = 0; i < 2; i++) {
+        const sp = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.3, depthWrite: false, fog: false })
+        );
+        sp.position.set(b[0], yb + 1.2 + i * 2.2, b[1]);
+        sp.userData = { s: 5 + i * 3, ph: i * 2.1 + b[0] };
+        G.add(sp);
+        RNF.brumes.push(sp);
+      }
+    }
     if (!q || Math.hypot(q[0], q[1]) < RI - 30) continue; // seulement les rivières qui quittent l'île
     const k = (RI + 3) / (Math.hypot(q[0], q[1]) || 1);
     for (let i = 0; i < 4; i++) {
@@ -545,7 +566,7 @@ function rnFeeFaire() {
   RNF.cr = rnIlots(RNF.loin);
   rnRacines(G);
   rnBrumes(G);
-  RNF.lueurs = [rnPoints(1300, [1.7, 1.45, 0.7], 0.22), rnPoints(800, [0.55, 1.6, 1.75], 0.18)];
+  RNF.lueurs = [rnPoints(1300, [1.7, 1.45, 0.7], 0.3), rnPoints(800, [0.55, 1.6, 1.75], 0.25)];
   for (const L of RNF.lueurs) G.add(L);
   const gc = rnCristalGeo();
   RNF.cris = [
@@ -580,6 +601,8 @@ function rnFeeFaire() {
   });
   G.add(RNF.halos);
   RNF.sig = '';
+  // les îlots, les racines et la brume ne font pas d'ombre sur l'île (un îlot devant le soleil bas assombrirait tout un quartier)
+  G.traverse(o => (o.userData.rnSans = 1));
   RNF.neuf = true;
 }
 // à chaque image (rnRegler)

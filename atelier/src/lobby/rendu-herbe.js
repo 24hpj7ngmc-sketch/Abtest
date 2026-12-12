@@ -157,7 +157,7 @@ function rnSolTuile(ti, tj) {
         z = z0 + j + 0.5;
       if (Math.hypot(x, z) > RI - 4) continue;
       const y = hAt(x, z);
-      if (!(y > -0.4)) continue;
+      if (!(y > -0.72)) continue;
       const gi = Math.max(0, Math.min(VN, Math.round((x + VH) / VC))),
         gj = Math.max(0, Math.min(VN, Math.round((z + VH) / VC))),
         q = gi + gj * VW;
@@ -166,7 +166,10 @@ function rnSolTuile(ti, tj) {
       if (pente > 0.9) continue;
       // là où le sol est vert (ni roche, ni neige, ni sable, ni dallage)
       const vert = VCo[q * 3 + 1] - Math.max(VCo[q * 3], VCo[q * 3 + 2]);
-      if (vert < 0.05) continue;
+      // comme la recette des images : l'herbe pousse partout où la pente le permet, même sur un sol gris ou sable (les berges du lac, image « 5 lac ») ;
+      // jamais sur la neige ; plus bas que −0,4 m, seulement sur une berge douce au bord de l'eau
+      if (vert < 0.05 && palNeige(x, z)) continue;
+      if (y < -0.4 && !(pente < 0.55 && rnPresEau(x, z))) continue;
       let pris = false;
       for (const c of Cp)
         if (Math.hypot(x - c[0], z - c[1]) < c[2]) {
@@ -313,8 +316,10 @@ function rnHerbeTick(cam, dt) {
     for (let k = 0; k < 2 && RNH.file.length; k++) {
       const q = RNH.file.pop();
       RNH.tuiles.set(q[2], rnSolTuile(q[0], q[1]));
+      // l'herbe n'est reposée que pour une tuile à sa portée (les prés des moutons en demandent de lointaines)
+      if (Math.hypot((q[0] + 0.5) * RNH_T - cam.position.x, (q[1] + 0.5) * RNH_T - cam.position.z) < 120)
+        RNH.refaire = true;
     }
-    RNH.refaire = true;
   }
   let dy = Math.abs(LB.yaw - RNH.yaw) % 6.2832;
   if (dy > 3.1416) dy = 6.2832 - dy;

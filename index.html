@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V22.5</title>
+<title>Abtest. V22.6</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -35357,12 +35357,68 @@ tone('triangle', 330, 330, 0.12, 0.2);
 tone('triangle', 495, 660, 0.2, 0.22, { d: 0.07 });
 noise(0.14, 0.12, 'bandpass', 900, 2400, { d: 0.05 });
 },
+oiseau() {
+const f = 2200 + Math.random() * 1400,
+n = 2 + Math.floor(Math.random() * 3);
+for (let i = 0; i < n; i++) tone('sine', f * (1 + 0.08 * i), f * 1.25, 0.07, 0.03, { d: i * 0.11 });
+},
+chouette() {
+tone('sine', 420, 380, 0.28, 0.035);
+tone('sine', 400, 330, 0.5, 0.035, { d: 0.38 });
+},
 step() {
 if (!ok('step', 90)) return;
 noise(0.06, 0.07, 'lowpass', 900, 300);
 tone('sine', 110, 60, 0.07, 0.07);
 }
 };
+let LIEU = null;
+function lieu(a) {
+if (!ac || !on) return;
+if (!LIEU) {
+if (!a) return;
+LIEU = {};
+for (const [k, type, f] of [
+['eau', 'bandpass', 1500],
+['feuilles', 'highpass', 2600],
+['vent', 'lowpass', 300]
+]) {
+const src = ac.createBufferSource(),
+fl = ac.createBiquadFilter(),
+g = ac.createGain();
+src.buffer = nb;
+src.loop = true;
+fl.type = type;
+fl.frequency.value = f;
+g.gain.value = 0;
+src.connect(fl);
+fl.connect(g);
+g.connect(out);
+src.start();
+LIEU[k] = g;
+}
+const o = ac.createOscillator(),
+m = ac.createGain(),
+l = ac.createOscillator(),
+lg = ac.createGain(),
+g = ac.createGain();
+o.frequency.value = 4300;
+l.type = 'square';
+l.frequency.value = 17;
+m.gain.value = 0.5;
+lg.gain.value = 0.5;
+g.gain.value = 0;
+l.connect(lg);
+lg.connect(m.gain);
+o.connect(m);
+m.connect(g);
+g.connect(out);
+o.start();
+l.start();
+LIEU.grillons = g;
+}
+for (const k in LIEU) LIEU[k].gain.setTargetAtTime(a ? a[k] || 0 : 0, ac.currentTime, 0.8);
+}
 const can = () => ac && on && ac.state === 'running' && busy < 34;
 function play(n, a) {
 if (!can() || !S[n]) return;
@@ -35382,7 +35438,7 @@ if (!ac) return;
 if (document.hidden) ac.suspend();
 else if (on && !held) ac.resume().catch(() => {});
 });
-return { play, set, resume, hold };
+return { play, set, resume, hold, lieu };
 })();
 const MUSIQUE = (() => {
 const Ctx = () => window.AudioContext || window.webkitAudioContext;
@@ -35427,6 +35483,34 @@ mel: [
 [76, 29, 0.5],
 [74, 29.5, 0.5],
 [73, 30, 2]
+]
+},
+ilenuit: {
+bpm: 54,
+style: 'paisible',
+acc: [
+[50, [62, 65, 69]],
+[46, [58, 62, 65]],
+[41, [53, 57, 60]],
+[48, [55, 60, 64]],
+[50, [62, 65, 69]],
+[43, [55, 58, 62]],
+[46, [58, 62, 65]],
+[45, [57, 61, 64]]
+],
+mel: [
+[69, 0, 2],
+[72, 2, 2],
+[74, 4, 3],
+[72, 8, 2],
+[69, 10, 2],
+[65, 12, 3],
+[67, 16, 2],
+[69, 18, 2],
+[70, 20, 3],
+[69, 24, 2],
+[65, 26, 2],
+[64, 28, 4]
 ]
 },
 ile5: {
@@ -51261,7 +51345,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V22.5', secret: devSecret }
+version: { texte: 'V22.6', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -64842,7 +64926,8 @@ bords: 0.28,
 ray: 20,
 rayD: 110,
 rayK: 0.55,
-rayH: 70
+rayH: 70,
+feuille: 0.5
 }
 });
 const rnHex = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
@@ -64963,7 +65048,8 @@ const RN_BOUTONS = [
 ['ray', 'Rayons du soleil'],
 ['herbe', 'Herbe haute'],
 ['reflet', 'Reflet du décor dans l’eau'],
-['fee', 'Féerie (lueurs, cristaux, îlots, astre)']
+['fee', 'Féerie (lueurs, cristaux, îlots, astre)'],
+['vie', 'Vie et sons (animaux, ambiance, musique de nuit)']
 ];
 function rnPeut() {
 return (
@@ -65060,7 +65146,7 @@ void main(){ float d0 = texture2D(tDepth, vUv).x; if (d0 >= 0.99999) { gl_FragCo
   for (int i = 0; i < NB; i++) { float fi = float(i); float r = sqrt((fi + 0.5) / float(NB)) * sr; float a = a0 + fi * 2.399963;
     vec3 q = vp(vUv + vec2(cos(a) / asp, sin(a)) * r); vec3 v = q - p; float dd = dot(v, v);
     occ += max(dot(v, n) / sqrt(dd + 0.0001) - 0.12, 0.0) / (1.0 + dd / (R * R)); }
-  float fade = smoothstep(420.0, 180.0, -p.z);
+  float fade = (1.0 - smoothstep(180.0, 420.0, -p.z));
   gl_FragColor = vec4(vec3(1.0 - clamp(occ / float(NB) * K, 0.0, 1.0) * fade), 1.0); }`;
 const RN_FLOU_F =
 'varying vec2 vUv; uniform sampler2D tA; uniform vec2 px; void main(){ float s = 0.0; for (int i = -2; i < 2; i++) for (int j = -2; j < 2; j++) s += texture2D(tA, vUv + (vec2(float(i), float(j)) + 0.5) * px).r; gl_FragColor = vec4(vec3(s / 16.0), 1.0); }';
@@ -65290,6 +65376,17 @@ alphaTest: m.alphaTest,
 side: THREE.DoubleSide
 }))
 );
+if (!d.onBeforeCompile.rn) {
+d.onBeforeCompile = sh => {
+sh.fragmentShader = sh.fragmentShader.replace(
+'#include <alphatest_fragment>',
+'#include <alphatest_fragment>\n  if (fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) < ' +
+RN.q.feuille.toFixed(2) +
+') discard;'
+);
+};
+d.onBeforeCompile.rn = 1;
+}
 return d;
 }
 function rnFeuilleShader(sh) {
@@ -65435,6 +65532,7 @@ rnDemarquer();
 rnHerbeOter();
 rnEauOter();
 rnFeeOter();
+rnVieOter();
 lcam.far = RN.far0;
 lcam.updateProjectionMatrix();
 rnSolMettre(false);
@@ -65491,6 +65589,7 @@ rnSolMettre(true);
 rnHerbeTick(cam, dt);
 rnEauTick(cam, dt);
 rnFeeTick(cam, dt);
+rnVieTick(cam, dt);
 rnOmbres(cam);
 if ((RN.mt -= dt) <= 0) {
 RN.mt = 0.4;
@@ -65780,7 +65879,7 @@ const x = x0 + i + 0.5,
 z = z0 + j + 0.5;
 if (Math.hypot(x, z) > RI - 4) continue;
 const y = hAt(x, z);
-if (!(y > -0.4)) continue;
+if (!(y > -0.72)) continue;
 const gi = Math.max(0, Math.min(VN, Math.round((x + VH) / VC))),
 gj = Math.max(0, Math.min(VN, Math.round((z + VH) / VC))),
 q = gi + gj * VW;
@@ -65788,7 +65887,8 @@ if (PEINT[q] || (eau && eau[q] > 0.02)) continue;
 const pente = Math.max(Math.abs(hAt(x + 1, z) - y), Math.abs(hAt(x, z + 1) - y));
 if (pente > 0.9) continue;
 const vert = VCo[q * 3 + 1] - Math.max(VCo[q * 3], VCo[q * 3 + 2]);
-if (vert < 0.05) continue;
+if (vert < 0.05 && palNeige(x, z)) continue;
+if (y < -0.4 && !(pente < 0.55 && rnPresEau(x, z))) continue;
 let pris = false;
 for (const c of Cp)
 if (Math.hypot(x - c[0], z - c[1]) < c[2]) {
@@ -65930,8 +66030,9 @@ Math.hypot((a[0] + 0.5) * RNH_T - cam.position.x, (a[1] + 0.5) * RNH_T - cam.pos
 for (let k = 0; k < 2 && RNH.file.length; k++) {
 const q = RNH.file.pop();
 RNH.tuiles.set(q[2], rnSolTuile(q[0], q[1]));
-}
+if (Math.hypot((q[0] + 0.5) * RNH_T - cam.position.x, (q[1] + 0.5) * RNH_T - cam.position.z) < 120)
 RNH.refaire = true;
+}
 }
 let dy = Math.abs(LB.yaw - RNH.yaw) % 6.2832;
 if (dy > 3.1416) dy = 6.2832 - dy;
@@ -66043,10 +66144,10 @@ cj = Math.round((cam.position.z + VH) / VC),
 fx = -Math.sin(LB.yaw),
 fz = -Math.cos(LB.yaw),
 b = EAU.bb,
-i0 = Math.max(b[0], ci - 75, 0),
-i1 = Math.min(b[1], ci + 75, VN - 1),
-j0 = Math.max(b[2], cj - 75, 0),
-j1 = Math.min(b[3], cj + 75, VN - 1),
+i0 = Math.max(b[0], ci - 40, 0),
+i1 = Math.min(b[1], ci + 40, VN - 1),
+j0 = Math.max(b[2], cj - 40, 0),
+j1 = Math.min(b[3], cj + 40, VN - 1),
 H = new Map();
 for (let j = j0; j <= j1; j++)
 for (let i = i0; i <= i1; i++) {
@@ -66290,7 +66391,7 @@ void main(){ vec3 p = position + vec3(sin(t * 0.5 * ph.y + ph.x * 6.28) * 1.4, s
   float tw = 0.55 + 0.45 * sin(t * 2.0 * ph.y + ph.x * 40.0); vK = tw * k;
   gl_PointSize = clamp(ph.z * (0.6 + 0.4 * tw) * ech / max(0.5, -mv.z), 1.5, 220.0); }`;
 const RN_LUEUR_F = `uniform vec3 col; varying float vK;
-void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(col * a * a * vK, 1.0); }`;
+void main(){ float d = length(gl_PointCoord - 0.5); float a = 1.0 - smoothstep(0.0, 0.5, d); gl_FragColor = vec4(col * a * a * vK, 1.0); }`;
 function rnPoints(n, col, taille) {
 const g = new THREE.BufferGeometry(),
 P = new Float32Array(n * 3),
@@ -66381,7 +66482,7 @@ new THREE.Vector3(sx, sy, sz)
 const RN_CHUTE_F = `varying vec2 vUv; uniform float t;
 float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float nn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hh(i), hh(i+vec2(1.,0.)), f.x), mix(hh(i+vec2(0.,1.)), hh(i+vec2(1.,1.)), f.x), f.y); }
-void main(){ float a = nn(vec2(vUv.x * 5.0, vUv.y * 9.0 + t * 2.2)); float bd = smoothstep(0.0, 0.25, vUv.x) * smoothstep(1.0, 0.75, vUv.x);
+void main(){ float a = nn(vec2(vUv.x * 5.0, vUv.y * 9.0 + t * 2.2)); float bd = smoothstep(0.0, 0.25, vUv.x) * (1.0 - smoothstep(0.75, 1.0, vUv.x));
   gl_FragColor = vec4(vec3(1.0), (0.3 + 0.45 * a) * bd * smoothstep(0.0, 0.12, vUv.y)); }`;
 function rnIlots(G) {
 const r = pksRnd(9173),
@@ -66390,8 +66491,8 @@ F = [],
 cr = [];
 for (let k = 0; k < 16; k++) {
 const a = (k / 16) * 6.2832 + 0.35 + (r() - 0.5) * 0.22,
-d = Math.max(RI + 110, 530) + (k % 2 ? 190 + r() * 200 : r() * 150),
-R = 28 + r() * 42,
+d = Math.max(RI + 130, 540) + (k % 2 ? 200 + r() * 200 : r() * 120),
+R = k % 2 ? 44 + r() * 26 : 30 + r() * 22,
 x = Math.cos(a) * d,
 z = Math.sin(a) * d,
 y = 45 + r() * 190;
@@ -66484,21 +66585,24 @@ pas = 24,
 n = Math.ceil(RI / pas);
 for (let j = -n; j <= n; j++)
 for (let i = -n; i <= n; i++) {
-const x = (i + 0.15 + pksHash(i, j, 61) * 0.7) * pas,
-z = (j + 0.15 + pksHash(i, j, 62) * 0.7) * pas,
-h = pksHash(i, j, 63);
+const h = pksHash(i, j, 63);
+for (let e = 0; e < 8; e++) {
+const x = (i + 0.1 + pksHash(i, j, 61 + e * 7) * 0.8) * pas,
+z = (j + 0.1 + pksHash(i, j, 62 + e * 7) * 0.8) * pas;
 if (Math.hypot(x, z) > RI - 10) continue;
 const y = hAt(x, z);
-if (!(y > -0.5) || palNeige(x, z)) continue;
+if (!(y > -0.72) || palNeige(x, z)) continue;
 const q = Math.round((x + VH) / VC) + Math.round((z + VH) / VC) * VW;
 if (PEINT[q] || EAU.W[q] > 0.02) continue;
 const eau = rnPresEau(x, z),
-foret = packsDans(x, z);
+foret = !e && packsDans(x, z);
 if (!((eau && h < 0.9) || (foret && h < 0.5))) continue;
-if (Math.abs(hAt(x + 2, z) - y) > 2.4 || Math.abs(hAt(x, z + 2) - y) > 2.4) continue;
+if (Math.abs(hAt(x + 2, z) - y) > 3.2 || Math.abs(hAt(x, z + 2) - y) > 3.2) continue;
 if (payNearRoad(x, z, 2.5) || citProche(x, z, 8)) continue;
 if (save.vil.some(B => Math.hypot(B.x - x, B.z - z) < (rOf(B) > 1.5 ? rOf(B) : 2) + 4)) continue;
-L.push([x, y, z, 1.25 + pksHash(i, j, 64) * 0.7, (i + j) & 1]);
+L.push([x, y, z, 1 + pksHash(i, j, 64) * 0.6, (i + j) & 1]);
+break;
+}
 }
 return L;
 }
@@ -66530,8 +66634,8 @@ RNF.plan
 .forEach(([[x, y, z, gr, q]]) => {
 const r = pksRnd(1 + Math.floor(Math.abs(x * 7.3 + z * 13.7)));
 for (let i = 0; i < 6; i++) {
-const hgt = (i ? 1.6 + r() * 3.8 : 4.5 + r() * 3.5) * gr,
-ep = (0.3 + r() * 0.32) * gr,
+const hgt = (i ? 1.2 + r() * 2.6 : 3.4 + r() * 2.6) * gr,
+ep = (0.2 + r() * 0.2) * gr,
 a = r() * 6.283,
 e = i ? 0.6 + r() * 1.3 : 0,
 px = x + Math.cos(a) * e * gr,
@@ -66621,6 +66725,22 @@ const tex = new THREE.CanvasTexture(cv);
 RNF.brumes = [];
 for (const R of (PAY && PAY.riv) || []) {
 const q = R.pts && R.pts[R.pts.length - 1];
+for (let k = 1, nb = 0; R.pts && k < R.pts.length && nb < 2; k++) {
+const a = R.pts[k - 1],
+b = R.pts[k],
+yb = hAt(b[0], b[1]);
+if (hAt(a[0], a[1]) - yb < 5) continue;
+nb++;
+for (let i = 0; i < 2; i++) {
+const sp = new THREE.Sprite(
+new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.3, depthWrite: false, fog: false })
+);
+sp.position.set(b[0], yb + 1.2 + i * 2.2, b[1]);
+sp.userData = { s: 5 + i * 3, ph: i * 2.1 + b[0] };
+G.add(sp);
+RNF.brumes.push(sp);
+}
+}
 if (!q || Math.hypot(q[0], q[1]) < RI - 30) continue;
 const k = (RI + 3) / (Math.hypot(q[0], q[1]) || 1);
 for (let i = 0; i < 4; i++) {
@@ -66660,7 +66780,7 @@ G.add(RNF.loin);
 RNF.cr = rnIlots(RNF.loin);
 rnRacines(G);
 rnBrumes(G);
-RNF.lueurs = [rnPoints(1300, [1.7, 1.45, 0.7], 0.22), rnPoints(800, [0.55, 1.6, 1.75], 0.18)];
+RNF.lueurs = [rnPoints(1300, [1.7, 1.45, 0.7], 0.3), rnPoints(800, [0.55, 1.6, 1.75], 0.25)];
 for (const L of RNF.lueurs) G.add(L);
 const gc = rnCristalGeo();
 RNF.cris = [
@@ -66695,6 +66815,7 @@ if (i % 3 === 1) a[i] = 0.25;
 });
 G.add(RNF.halos);
 RNF.sig = '';
+G.traverse(o => (o.userData.rnSans = 1));
 RNF.neuf = true;
 }
 function rnFeeTick(cam, dt) {
@@ -66812,6 +66933,395 @@ e.style.background = nuit
 : { aube: '#ffc9a0', jour: '#ffe27a', doree: '#ffb35a', crepuscule: '#ff9fb4' }[m];
 e.style.boxShadow = nuit ? '0 0 6px rgba(190,205,255,.8)' : '0 0 7px rgba(255,220,120,.9)';
 e.title = RN_MOMNOM[m];
+}
+const RNV = {
+grp: null,
+sig: null,
+scan: -1,
+pres: [],
+mout: [],
+st: 0,
+son: 0,
+chant: 4,
+lac: null,
+lacT: 0,
+mus: ''
+},
+RNV_NM = 18;
+function rnLac() {
+if (typeof EAU !== 'object' || !EAU.W) return null;
+let n = 0,
+sx = 0,
+sz = 0,
+sy = 0;
+const b = EAU.bb;
+for (let j = Math.max(0, b[2]); j <= Math.min(VN, b[3]); j++)
+for (let i = Math.max(0, b[0]); i <= Math.min(VN, b[1]); i++) {
+const q = i + j * VW;
+if (EAU.W[q] > 0.4) {
+n++;
+sx += VPX[q];
+sz += VPZ[q];
+sy += HTT[q] + EAU.W[q];
+}
+}
+return n >= 25 ? [sx / n, sz / n, Math.sqrt((n * VC * VC) / Math.PI), sy / n] : null;
+}
+function rnVieNuee(geo, n, ph, vs, fs, U, opts) {
+const g = new THREE.InstancedBufferGeometry();
+g.setAttribute('position', geo.getAttribute('position'));
+g.setAttribute('ph', new THREE.InstancedBufferAttribute(ph, 4));
+g.instanceCount = n;
+const m = new THREE.Mesh(
+g,
+new THREE.ShaderMaterial(
+Object.assign({ uniforms: U, vertexShader: vs, fragmentShader: fs, side: THREE.DoubleSide }, opts || {})
+)
+);
+m.frustumCulled = false;
+m.userData.rnSans = 1;
+return m;
+}
+const rnTri = L => {
+const g = new THREE.BufferGeometry();
+g.setAttribute('position', new THREE.Float32BufferAttribute(L, 3));
+return g;
+};
+const RN_OISEAU_V = `attribute vec4 ph; uniform float t, k; uniform vec3 c;
+void main(){ float a = ph.x + t * (5.5 / ph.y); vec3 o = c + vec3(cos(a) * ph.y, ph.z + sin(t * 0.3 + ph.w) * 2.0, sin(a) * ph.y);
+  vec3 av = vec3(-sin(a), 0.0, cos(a)), co = vec3(cos(a), 0.0, sin(a));
+  float bat = sin(t * (5.0 + ph.w) + ph.w * 9.0) * 0.5 * position.y;
+  vec3 p = o + (av * position.z + co * position.x) * k + vec3(0.0, bat - abs(position.x) * 0.12, 0.0) * k;
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
+const RN_PAPILLON_V = `attribute vec4 ph; attribute vec3 pos; uniform float t, k; varying float vC; varying float vL;
+void main(){ float u = t * ph.y; vec3 o = pos + vec3(sin(u * 0.7 + ph.x * 6.28) * 1.3, sin(u * 1.9 + ph.x * 20.0) * 0.35, cos(u * 0.53 + ph.x * 9.0) * 1.3);
+  float cap = u * 0.7 + ph.x * 6.28, bat = abs(sin(t * 11.0 + ph.x * 30.0)) * 1.15;
+  vec3 l = vec3(position.x * cos(bat), abs(position.x) * sin(bat), position.z) * ph.w * k;
+  vec3 p = o + vec3(l.x * cos(cap) - l.z * sin(cap), l.y, l.x * sin(cap) + l.z * cos(cap));
+  vC = ph.z; vL = 0.75 + 0.25 * sin(bat * 2.0);
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
+const RN_PAPILLON_F = `uniform vec3 jour; varying float vC; varying float vL;
+void main(){ vec3 c = vC < 0.25 ? vec3(1.0, 0.86, 0.3) : vC < 0.5 ? vec3(0.96, 0.96, 0.92) : vC < 0.75 ? vec3(0.45, 0.7, 1.0) : vec3(1.0, 0.55, 0.25);
+  gl_FragColor = vec4(c * jour * vL, 1.0); }`;
+const RN_CARPE_V = `attribute vec4 ph; uniform float t; uniform vec3 c; varying float vC;
+void main(){ float a = ph.x + t * ph.z; float r = ph.y * (1.0 + 0.18 * sin(a * 3.0 + ph.w * 7.0));
+  vec3 o = c + vec3(cos(a) * r, 0.0, sin(a) * r); float s = sign(ph.z);
+  vec3 av = vec3(-sin(a), 0.0, cos(a)) * s, co = vec3(cos(a), 0.0, sin(a));
+  float q = max(0.0, -position.z); float god = sin(t * 5.0 + ph.w * 20.0 - q * 3.0) * 0.16 * q;
+  vec3 p = o + av * position.z + co * (position.x + god); vC = ph.w;
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
+const RN_CARPE_F = `uniform vec3 jour; varying float vC;
+void main(){ vec3 c = vC < 0.4 ? vec3(1.0, 0.45, 0.12) : vC < 0.7 ? vec3(0.95, 0.92, 0.86) : vec3(0.85, 0.18, 0.1);
+  gl_FragColor = vec4(c * (0.35 + 0.65 * jour), 0.72); }`;
+function rnVieFaire() {
+if (RNV.grp) return;
+const G = (RNV.grp = new THREE.Group()),
+r = pksRnd(8128),
+S = () => new THREE.IcosahedronGeometry(0.5, 1),
+Bx = () => new THREE.BoxGeometry(1, 1, 1),
+laine = [0.93, 0.9, 0.84],
+noir = [0.2, 0.17, 0.16];
+G.name = 'rn_vie';
+RNV.uT = { value: 0 };
+RNV.uJ = { value: new THREE.Vector3(1, 1, 1) };
+const L = [
+[S(), rnMat4(0, 0.62, 0, 1.3, 0.9, 0.95), laine],
+[S(), rnMat4(-0.18, 0.86, 0, 0.8, 0.5, 0.75), laine],
+[Bx(), rnMat4(0.72, 0.74, 0, 0.32, 0.28, 0.25, 0, 0, -0.35), noir],
+[Bx(), rnMat4(0.6, 0.92, 0, 0.1, 0.08, 0.44), noir]
+];
+for (const [x, z] of [
+[0.34, 0.2],
+[0.34, -0.2],
+[-0.34, 0.2],
+[-0.34, -0.2]
+])
+L.push([Bx(), rnMat4(x, 0.2, z, 0.1, 0.42, 0.1), noir]);
+const mo = (RNV.im = new THREE.InstancedMesh(
+rnFondre(L),
+new THREE.MeshLambertMaterial({ vertexColors: true }),
+RNV_NM
+));
+mo.castShadow = true;
+mo.frustumCulled = false;
+mo.count = 0;
+G.add(mo);
+const aile = rnTri([0, 0, 0.35, 0, 0, -0.3, 1.1, 1, -0.1, 0, 0, 0.35, -1.1, 1, -0.1, 0, 0, -0.3]);
+RNV.ois = [];
+for (let v = 0; v < 2; v++) {
+const ph = new Float32Array(8 * 4);
+for (let i = 0; i < 8; i++)
+ph.set([(i / 8) * 6.2832 * (0.25 + 0.2 * r()) + r(), 34 + v * 16 + r() * 9, r() * 6, r() * 2], i * 4);
+const o = rnVieNuee(
+aile,
+8,
+ph,
+RN_OISEAU_V,
+'uniform vec3 jour; void main(){ gl_FragColor = vec4(vec3(0.16, 0.15, 0.17) * jour, 1.0); }',
+{ t: RNV.uT, k: { value: 1 }, c: { value: new THREE.Vector3() }, jour: RNV.uJ }
+);
+RNV.ois.push(o);
+G.add(o);
+}
+const pap = rnTri([
+0, 0, 0.5, 0, 0, -0.45, 1, 0, 0.7, 0, 0, -0.45, 1, 0, -0.6, 1, 0, 0.7, 0, 0, 0.5, -1, 0, 0.7, 0, 0, -0.45, 0, 0,
+-0.45, -1, 0, 0.7, -1, 0, -0.6
+]),
+ph = new Float32Array(40 * 4);
+for (let i = 0; i < 40; i++) ph.set([r(), 0.7 + r() * 0.7, r(), 0.11 + r() * 0.07], i * 4);
+RNV.pap = rnVieNuee(pap, 40, ph, RN_PAPILLON_V, RN_PAPILLON_F, { t: RNV.uT, k: { value: 1 }, jour: RNV.uJ });
+RNV.papP = new THREE.InstancedBufferAttribute(new Float32Array(40 * 3).fill(-500), 3);
+RNV.pap.geometry.setAttribute('pos', RNV.papP);
+G.add(RNV.pap);
+const carpe = rnTri([
+0, 0, 0.42, 0.13, 0, 0.05, -0.13, 0, 0.05, 0.13, 0, 0.05, 0, 0, -0.42, -0.13, 0, 0.05, 0, 0, -0.36, 0.16, 0,
+-0.66, -0.16, 0, -0.66
+]),
+pc = new Float32Array(9 * 4);
+for (let i = 0; i < 9; i++)
+pc.set([r() * 6.2832, 0.25 + r() * 0.6, (0.12 + r() * 0.14) * (r() < 0.5 ? -1 : 1), r()], i * 4);
+RNV.carpes = rnVieNuee(
+carpe,
+9,
+pc,
+RN_CARPE_V,
+RN_CARPE_F,
+{ t: RNV.uT, c: { value: new THREE.Vector3() }, jour: RNV.uJ },
+{ transparent: true, depthWrite: false }
+);
+RNV.carpes.renderOrder = 6;
+RNV.carpeR = pc;
+G.add(RNV.carpes);
+}
+function rnVieEstPre(x, z) {
+if (Math.hypot(x, z) > RI - 30 || packsDans(x, z, 8)) return false;
+let ok = true,
+pret = true;
+for (const [a, b] of [
+[0, 0],
+[7, 0],
+[-7, 0],
+[0, 7],
+[0, -7]
+]) {
+const v = rnSolLire(x + a, z + b);
+if (!RNH.tuiles.get(Math.floor((x + a) / RNH_T) + ',' + Math.floor((z + b) / RNH_T))) pret = false;
+else if (!v) ok = false;
+}
+return pret ? ok : null;
+}
+function rnVieChercher() {
+const pas = 26,
+n = Math.ceil(420 / pas),
+cx = typeof PLANG_PLACE === 'object' ? PLANG_PLACE[0] : 0,
+cz = typeof PLANG_PLACE === 'object' ? PLANG_PLACE[1] : 60;
+if (!RNV.ordre) {
+RNV.ordre = [];
+for (let j = -n; j <= n; j++)
+for (let i = -n; i <= n; i++) {
+const d = Math.hypot(i, j) * pas;
+if (d > 55 && d < 420) RNV.ordre.push([cx + i * pas, cz + j * pas, d + pksHash(i, j, 31) * 60]);
+}
+RNV.ordre.sort((a, b) => a[2] - b[2]);
+}
+for (let e = 0; e < 6 && RNV.scan >= 0; e++) {
+const c = RNV.ordre[RNV.scan];
+if (!c || RNV.pres.length >= 3) {
+RNV.scan = -1;
+rnVieTroupeaux();
+return;
+}
+if (!RNV.pres.some(p => Math.hypot(p[0] - c[0], p[1] - c[1]) < 110)) {
+const v = rnVieEstPre(c[0], c[1]);
+if (v === null && (RNV.att = (RNV.att || 0) + 1) < 90) return;
+if (v) RNV.pres.push([c[0], c[1]]);
+}
+RNV.att = 0;
+RNV.scan++;
+}
+}
+function rnVieTroupeaux() {
+const r = pksRnd(4242);
+RNV.mout = [];
+RNV.pres.forEach(p => {
+for (let i = 0; i < RNV_NM / 3; i++) {
+const a = r() * 6.2832,
+d = 1.5 + r() * 6;
+RNV.mout.push({
+p,
+x: p[0] + Math.cos(a) * d,
+z: p[1] + Math.sin(a) * d,
+tx: 0,
+tz: 0,
+ry: r() * 6.2832,
+pause: 1 + r() * 8,
+s: 0.85 + r() * 0.3
+});
+}
+});
+RNV.im.count = RNV.mout.length;
+RNV.moutNeuf = true;
+}
+function rnVieMoutons(cam, dt, nuit) {
+const im = RNV.im,
+M = RNV.m4 || (RNV.m4 = new THREE.Matrix4()),
+E = RNV.eu || (RNV.eu = new THREE.Euler()),
+Q = RNV.qu || (RNV.qu = new THREE.Quaternion()),
+P = RNV.v3 || (RNV.v3 = new THREE.Vector3()),
+Sc = RNV.sc || (RNV.sc = new THREE.Vector3());
+let vu = RNV.moutNeuf;
+for (const p of RNV.pres) if (Math.hypot(p[0] - cam.position.x, p[1] - cam.position.z) < 260) vu = true;
+if (!vu) return;
+RNV.moutNeuf = false;
+RNV.mout.forEach((m, i) => {
+let broute = 0;
+if (m.pause > 0) {
+if (nuit < 0.6) m.pause -= dt;
+broute = 1;
+if (m.pause <= 0) {
+const a = Math.random() * 6.2832,
+d = 2 + Math.random() * 9;
+m.tx = m.p[0] + Math.cos(a) * d;
+m.tz = m.p[1] + Math.sin(a) * d;
+if (!rnSolLire(m.tx, m.tz)) m.pause = 1;
+}
+} else {
+const dx = m.tx - m.x,
+dz = m.tz - m.z,
+d = Math.hypot(dx, dz);
+if (d < 0.25) m.pause = 3 + Math.random() * 9;
+else {
+const cap = Math.atan2(-dz, dx);
+let da = cap - m.ry;
+da -= Math.round(da / 6.2832) * 6.2832;
+m.ry += Math.max(-2 * dt, Math.min(2 * dt, da));
+if (Math.abs(da) < 0.6) {
+m.x += (dx / d) * 0.45 * dt;
+m.z += (dz / d) * 0.45 * dt;
+}
+}
+}
+m.k = (m.k || 0) + (broute - (m.k || 0)) * Math.min(1, dt * 2);
+const couche = nuit > 0.6 ? 1 : 0;
+m.c = (m.c || 0) + (couche - (m.c || 0)) * Math.min(1, dt * 0.7);
+E.set(0, m.ry, -0.16 * m.k * (1 - m.c));
+Q.setFromEuler(E);
+P.set(m.x, hAt(m.x, m.z) - 0.2 * m.c, m.z);
+Sc.setScalar(m.s);
+im.setMatrixAt(i, M.compose(P, Q, Sc));
+});
+im.instanceMatrix.needsUpdate = true;
+}
+function rnViePapillons(cam, tout) {
+const A = RNV.papP.array;
+let ch = false;
+for (let i = 0; i < 40; i++) {
+const dx = A[i * 3] - cam.position.x,
+dz = A[i * 3 + 2] - cam.position.z;
+if (!tout && A[i * 3 + 1] > -400 && dx * dx + dz * dz < 46 * 46) continue;
+for (let e = 0; e < 3; e++) {
+const a = Math.random() * 6.2832,
+d = 5 + 38 * Math.sqrt(Math.random()),
+x = cam.position.x + Math.cos(a) * d,
+z = cam.position.z + Math.sin(a) * d;
+if (!rnSolLire(x, z)) continue;
+A[i * 3] = x;
+A[i * 3 + 1] = hAt(x, z) + 0.5 + Math.random() * 1.3;
+A[i * 3 + 2] = z;
+ch = true;
+break;
+}
+}
+if (ch) RNV.papP.needsUpdate = true;
+}
+function rnVieSons(cam, dt, nuit) {
+if ((RNV.son -= dt) > 0) return;
+RNV.son = 0.5;
+const x = cam.position.x,
+z = cam.position.z,
+foret = packsDans(x, z, 4) ? 1 : 0,
+eau = rnPresEau(x, z) ? 1 : 0,
+haut = Math.max(0, Math.min(1, (cam.position.y - 22) / 40)),
+bord = Math.max(0, Math.min(1, (Math.hypot(x, z) - (RI - 45)) / 35));
+RNV.lieu = {
+eau: 0.05 * eau,
+feuilles: 0.022 * foret * (1 - 0.5 * nuit),
+vent: 0.05 * Math.max(haut, bord),
+grillons: 0.012 * nuit * (1 - haut)
+};
+SND.lieu(RNV.lieu);
+if ((RNV.chant -= 0.5) <= 0) {
+RNV.chant = nuit > 0.6 ? 14 + Math.random() * 18 : (foret ? 2.5 : 7) + Math.random() * 6;
+SND.play(nuit > 0.6 ? 'chouette' : 'oiseau');
+}
+const v = MUSIQUE.etat().voulu,
+veut = nuit > 0.5 ? 'ilenuit' : 'ile';
+if ((v === 'ile' || v === 'ilenuit') && v !== veut) MUSIQUE.jouer(veut);
+}
+function rnVieTick(cam, dt) {
+const A = RN.A,
+nuit = A.nuit || 0;
+if (!rnOpt('vie')) {
+rnVieOter();
+return;
+}
+rnVieFaire();
+if (!RNV.grp.parent) lob.add(RNV.grp);
+RNV.uT.value = (RNV.uT.value + dt) % 3600;
+const j = RNV.uJ.value,
+s = lSunL.color,
+k = Math.min(1.25, 0.35 + lSunL.intensity * 0.45 + lHemi.intensity * 0.3);
+j.set(0.5 + 0.5 * s.r, 0.5 + 0.5 * s.g, 0.5 + 0.5 * s.b).multiplyScalar(k);
+if (RNV.sig !== RNH.sig) {
+RNV.sig = RNH.sig;
+RNV.scan = 0;
+RNV.pres = [];
+RNV.ordre = null;
+}
+if (RNV.scan >= 0) rnVieChercher();
+if (RNV.mout.length) rnVieMoutons(cam, dt, nuit);
+const jour = 1 - Math.min(1, nuit * 1.6);
+RNV.ois.forEach((o, i) => {
+o.visible = jour > 0.02;
+o.material.uniforms.k.value = jour;
+const c = i ? [PKS.zone[0], PKS.zone[1]] : typeof PLANG_PLACE === 'object' ? PLANG_PLACE : [0, 60];
+o.material.uniforms.c.value.set(c[0], Math.max(hAt(c[0], c[1]), 0) + 30, c[1]);
+});
+RNV.pap.visible = jour > 0.02;
+RNV.pap.material.uniforms.k.value = jour;
+if (jour > 0.02 && (RNV.st -= dt) <= 0) {
+RNV.st = 0.5;
+rnViePapillons(cam, !RNV.papOn);
+RNV.papOn = true;
+}
+if (jour <= 0.02) RNV.papOn = false;
+if ((RNV.lacT -= dt) <= 0) {
+RNV.lacT = 4;
+RNV.lac = rnLac();
+}
+const Lc = RNV.lac;
+RNV.carpes.visible = !!Lc && Lc[2] > 5;
+if (RNV.carpes.visible) {
+const u = RNV.carpes.material.uniforms.c.value,
+R = Math.min(Lc[2] * 0.55, 14);
+u.set(Lc[0], Lc[3] - 0.1, Lc[1]);
+if (RNV.carpeK !== R) {
+const at = RNV.carpes.geometry.getAttribute('ph');
+if (!RNV.carpe0) RNV.carpe0 = Float32Array.from(at.array);
+for (let i = 0; i < 9; i++) at.array[i * 4 + 1] = RNV.carpe0[i * 4 + 1] * R;
+at.needsUpdate = true;
+RNV.carpeK = R;
+}
+}
+rnVieSons(cam, dt, nuit);
+}
+function rnVieOter() {
+if (RNV.grp && RNV.grp.parent) lob.remove(RNV.grp);
+if (RNV.lieu) {
+RNV.lieu = null;
+SND.lieu(null);
+}
+if (typeof MUSIQUE === 'object' && MUSIQUE.etat().voulu === 'ilenuit') MUSIQUE.jouer('ile');
 }
 function guideShow(title, tabs, page, act) {
 const el = $('guideV'),

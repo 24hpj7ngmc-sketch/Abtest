@@ -232,6 +232,16 @@ const SND = (() => {
       tone('triangle', 495, 660, 0.2, 0.22, { d: 0.07 });
       noise(0.14, 0.12, 'bandpass', 900, 2400, { d: 0.05 });
     },
+    // (nouveau rendu, étape 8) un oiseau : deux à quatre petits cris aigus ; une chouette, la nuit : deux notes graves
+    oiseau() {
+      const f = 2200 + Math.random() * 1400,
+        n = 2 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < n; i++) tone('sine', f * (1 + 0.08 * i), f * 1.25, 0.07, 0.03, { d: i * 0.11 });
+    },
+    chouette() {
+      tone('sine', 420, 380, 0.28, 0.035);
+      tone('sine', 400, 330, 0.5, 0.035, { d: 0.38 });
+    },
     // un pas, discret : un souffle sourd et un petit coup grave
     step() {
       if (!ok('step', 90)) return;
@@ -239,6 +249,55 @@ const SND = (() => {
       tone('sine', 110, 60, 0.07, 0.07);
     }
   };
+  // (nouveau rendu, étape 8) l'ambiance du lieu, sur l'île d'essai : quatre couches continues (l'eau qui coule, les feuilles, le vent des hauteurs,
+  // les grillons la nuit) dont le volume suit l'endroit où l'on est. lieu({ eau, feuilles, vent, grillons }) ; lieu(null) : plus rien.
+  let LIEU = null;
+  function lieu(a) {
+    if (!ac || !on) return;
+    if (!LIEU) {
+      if (!a) return;
+      LIEU = {};
+      for (const [k, type, f] of [
+        ['eau', 'bandpass', 1500],
+        ['feuilles', 'highpass', 2600],
+        ['vent', 'lowpass', 300]
+      ]) {
+        const src = ac.createBufferSource(),
+          fl = ac.createBiquadFilter(),
+          g = ac.createGain();
+        src.buffer = nb;
+        src.loop = true;
+        fl.type = type;
+        fl.frequency.value = f;
+        g.gain.value = 0;
+        src.connect(fl);
+        fl.connect(g);
+        g.connect(out);
+        src.start();
+        LIEU[k] = g;
+      }
+      const o = ac.createOscillator(),
+        m = ac.createGain(),
+        l = ac.createOscillator(),
+        lg = ac.createGain(),
+        g = ac.createGain();
+      o.frequency.value = 4300;
+      l.type = 'square';
+      l.frequency.value = 17;
+      m.gain.value = 0.5;
+      lg.gain.value = 0.5;
+      g.gain.value = 0;
+      l.connect(lg);
+      lg.connect(m.gain);
+      o.connect(m);
+      m.connect(g);
+      g.connect(out);
+      o.start();
+      l.start();
+      LIEU.grillons = g;
+    }
+    for (const k in LIEU) LIEU[k].gain.setTargetAtTime(a ? a[k] || 0 : 0, ac.currentTime, 0.8);
+  }
   const can = () => ac && on && ac.state === 'running' && busy < 34;
   function play(n, a) {
     if (!can() || !S[n]) return;
@@ -258,5 +317,5 @@ const SND = (() => {
     if (document.hidden) ac.suspend();
     else if (on && !held) ac.resume().catch(() => {});
   });
-  return { play, set, resume, hold };
+  return { play, set, resume, hold, lieu };
 })();

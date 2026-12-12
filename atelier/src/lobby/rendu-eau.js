@@ -67,7 +67,7 @@ function rnEauFaire() {
   RNE.cl = new THREE.Vector4();
   RNE.q = new THREE.Vector4();
 }
-// le niveau d'eau plate le plus étendu devant le joueur (à 300 m au plus) ; RNE.plat : y en a-t-il ?
+// le niveau d'eau plate le plus étendu devant le joueur (à 160 m au plus) ; RNE.plat : y en a-t-il ?
 function rnEauNiveau(cam) {
   const W = EAU.W,
     ci = Math.round((cam.position.x + VH) / VC),
@@ -75,10 +75,10 @@ function rnEauNiveau(cam) {
     fx = -Math.sin(LB.yaw),
     fz = -Math.cos(LB.yaw),
     b = EAU.bb,
-    i0 = Math.max(b[0], ci - 75, 0),
-    i1 = Math.min(b[1], ci + 75, VN - 1),
-    j0 = Math.max(b[2], cj - 75, 0),
-    j1 = Math.min(b[3], cj + 75, VN - 1),
+    i0 = Math.max(b[0], ci - 40, 0),
+    i1 = Math.min(b[1], ci + 40, VN - 1),
+    j0 = Math.max(b[2], cj - 40, 0),
+    j1 = Math.min(b[3], cj + 40, VN - 1),
     H = new Map();
   for (let j = j0; j <= j1; j++)
     for (let i = i0; i <= i1; i++) {

@@ -111,6 +111,7 @@ lobby/rendu.js
 lobby/rendu-herbe.js
 lobby/rendu-eau.js
 lobby/rendu-fee.js
+lobby/rendu-vie.js
 interface/guide.js
 interface/boucle.js
 @ferme

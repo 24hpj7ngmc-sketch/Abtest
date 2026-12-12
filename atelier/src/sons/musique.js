@@ -54,6 +54,35 @@ const MUSIQUE = (() => {
         [73, 30, 2]
       ]
     },
+    // (nouveau rendu, étape 8) la nuit sur l'île d'essai : plus lente, ré mineur (Dm, Bb, F, C, Dm, Gm, Bb, A), peu de notes
+    ilenuit: {
+      bpm: 54,
+      style: 'paisible',
+      acc: [
+        [50, [62, 65, 69]],
+        [46, [58, 62, 65]],
+        [41, [53, 57, 60]],
+        [48, [55, 60, 64]],
+        [50, [62, 65, 69]],
+        [43, [55, 58, 62]],
+        [46, [58, 62, 65]],
+        [45, [57, 61, 64]]
+      ],
+      mel: [
+        [69, 0, 2],
+        [72, 2, 2],
+        [74, 4, 3],
+        [72, 8, 2],
+        [69, 10, 2],
+        [65, 12, 3],
+        [67, 16, 2],
+        [69, 18, 2],
+        [70, 20, 3],
+        [69, 24, 2],
+        [65, 26, 2],
+        [64, 28, 4]
+      ]
+    },
     // L'Île des Cinq : héroïque, la mineur (Am, F, C, G, Am, F, G, E), luth en tête
     ile5: {
       bpm: 112,

@@ -22,7 +22,7 @@ const VUES = {
   lac: [289, null, 169, 2.33, -0.03, 1.8, 'crepuscule', { az: 0.5, pOn: 0, kStar: 0, kAur: 0, fee: 0 }],
   lacfee: [289, null, 169, 2.33, -0.03, 1.8, 'crepuscule', { az: 0.5, pAz: -0.42, pEl: 0.34, pR: 0.15 }],
   foretfee: [196, null, 18, -1.715, 0.1, 1.8, 'crepuscule', { az: 0.0 }],
-  cielfee: [-40, 95, -300, PI, -0.36, 0, 'crepuscule', { az: 1.0, pAz: -0.42, pEl: 0.1, pR: 0.12 }],
+  cielfee: [-40, 95, -300, PI, -0.36, 0, 'crepuscule', { az: 1.15, pAz: -0.42, pEl: 0.1, pR: 0.12 }],
   nuit: [30, 9, 175, -0.25, -0.05, 0, 'nuit', {}],
   aube: [30, 9, 175, -0.25, -0.05, 0, 'aube', {}]
 };
@@ -99,6 +99,13 @@ const VUES = {
   });
   await p.waitForFunction(() => __g().PKS.on && __g().PKS.foret, null, { timeout: 180000 });
   await p.addStyleTag({ content: 'body *{visibility:hidden!important} #game{visibility:visible!important}' });
+  // la page de test fabrique l'île d'essai d'un coup : le lac est rempli avant que le relief du plan G ne soit en place, il reste de l'eau posée
+  // sur les pentes (les images de la commande ne la dessinaient pas : leur lac était redessiné seul). On l'enlève pour les captures.
+  await p.evaluate(() => {
+    const g = __g();
+    for (let q = 0; q < g.EAU.W.length; q++) if (g.EAU.W[q] > 0 && g.HTT[q] + g.EAU.W[q] > 0.5) g.EAU.W[q] = 0;
+    g.EAU.ch = true;
+  });
   if (process.env.JS) console.log('JS', JSON.stringify(await p.evaluate(process.env.JS)));
   for (const n of noms) {
     const v = VUES[n];
@@ -121,7 +128,12 @@ const VUES = {
         window.__camI = setInterval(pose, 16);
         // la photo : le moment de la journée, et le soleil placé par rapport au regard (comme dans la recette)
         if (!avant && g.RN)
-          g.RN.photo = Object.assign({ m: moment }, ph, ph.az === undefined ? {} : { az: yaw + ph.az });
+          g.RN.photo = Object.assign(
+            { m: moment },
+            ph,
+            ph.az === undefined ? {} : { az: yaw + ph.az },
+            ph.pAz === undefined ? {} : { pAz: yaw + ph.pAz }
+          );
       },
       [v, AVANT]
     );
@@ -138,6 +150,26 @@ const VUES = {
     const f = 'shots/rendu-' + n + (AVANT ? '-avant' : '') + (process.env.SUF || '') + '.png';
     await p.screenshot({ path: f });
     console.log(n, JSON.stringify(I), f, Date.now() - t0 + ' ms');
+  }
+  if (process.env.CARTE) {
+    // CARTE=1 : en plus, l'écran de jeu (mini-carte et petit soleil / petite lune) puis la grande carte avec les noms des lieux
+    await p.addStyleTag({ content: 'body *{visibility:visible!important}' });
+    await p.evaluate(() => (__g().RN.photo = null));
+    await p.waitForTimeout(2500);
+    await p.screenshot({ path: 'shots/rendu-ecran.png' });
+    await p.evaluate(() => __g().lobMapOpen());
+    await p.waitForTimeout(2500);
+    await p.screenshot({ path: 'shots/rendu-carte.png' });
+    console.log(
+      'carte',
+      JSON.stringify(
+        await p.evaluate(() =>
+          __g()
+            .rnLieux()
+            .map(l => l[0])
+        )
+      )
+    );
   }
   console.log('erreurs', JSON.stringify(errs.slice(0, 8)));
   await b.close();

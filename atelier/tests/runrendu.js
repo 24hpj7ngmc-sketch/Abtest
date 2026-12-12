@@ -197,6 +197,25 @@ const ok = (nom, v, d) => {
       ok('île d’essai, vrai three.js : la chaîne tourne', a.on && !a.panne && a.tri > 0 && a.ombre && !a.ciel, a);
       ok('l’herbe haute est posée, légère (moins de 20 000 touffes)', a.herbe > 500 && a.herbe < 20000, a.herbe);
       ok('le lac de la montagne a de l’eau', a.lac > 300, a.lac);
+      await img(140);
+      const vie = await p.evaluate(() => {
+        const V = __g().RNV;
+        return [
+          !!(V.grp && V.grp.parent),
+          V.scan,
+          V.pres.length,
+          V.mout.length,
+          !!__g().rnLac(),
+          typeof __g().SND.lieu,
+          __g().MUSIQUE.morceaux.includes('ilenuit')
+        ];
+      });
+      ok(
+        'la vie : le groupe est dans la scène, les prés sont cherchés, des moutons',
+        vie[0] && vie[2] >= 1 && vie[3] >= 6,
+        vie
+      );
+      ok('les sons du lieu et la musique de nuit existent', vie[5] === 'function' && vie[6], vie);
       // le bouton DEV « Nouveau rendu : non » : tout comme avant
       await p.evaluate(() => {
         const g = __g();

@@ -27,7 +27,8 @@ const RN = (window.__rn = {
     ray: 20,
     rayD: 110,
     rayK: 0.55,
-    rayH: 70
+    rayH: 70,
+    feuille: 0.5 // la part du soleil qui traverse le feuillage (0 : ombre pleine)
   }
 });
 const rnHex = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
@@ -150,7 +151,8 @@ const RN_BOUTONS = [
   ['ray', 'Rayons du soleil'],
   ['herbe', 'Herbe haute'],
   ['reflet', 'Reflet du décor dans l’eau'],
-  ['fee', 'Féerie (lueurs, cristaux, îlots, astre)']
+  ['fee', 'Féerie (lueurs, cristaux, îlots, astre)'],
+  ['vie', 'Vie et sons (animaux, ambiance, musique de nuit)']
 ];
 // le nouveau rendu peut-il tourner ici ? Le vrai three.js r128 (WebGL 2), jamais le moteur d'aperçu des tests
 function rnPeut() {
@@ -253,7 +255,7 @@ void main(){ float d0 = texture2D(tDepth, vUv).x; if (d0 >= 0.99999) { gl_FragCo
   for (int i = 0; i < NB; i++) { float fi = float(i); float r = sqrt((fi + 0.5) / float(NB)) * sr; float a = a0 + fi * 2.399963;
     vec3 q = vp(vUv + vec2(cos(a) / asp, sin(a)) * r); vec3 v = q - p; float dd = dot(v, v);
     occ += max(dot(v, n) / sqrt(dd + 0.0001) - 0.12, 0.0) / (1.0 + dd / (R * R)); }
-  float fade = smoothstep(420.0, 180.0, -p.z);
+  float fade = (1.0 - smoothstep(180.0, 420.0, -p.z));
   gl_FragColor = vec4(vec3(1.0 - clamp(occ / float(NB) * K, 0.0, 1.0) * fade), 1.0); }`;
 const RN_FLOU_F =
   'varying vec2 vUv; uniform sampler2D tA; uniform vec2 px; void main(){ float s = 0.0; for (int i = -2; i < 2; i++) for (int j = -2; j < 2; j++) s += texture2D(tA, vUv + (vec2(float(i), float(j)) + 0.5) * px).r; gl_FragColor = vec4(vec3(s / 16.0), 1.0); }';
@@ -493,6 +495,19 @@ function rnProfondeur(m, lot) {
         side: THREE.DoubleSide
       }))
     );
+  // le feuillage laisse passer une part du soleil : un point sur deux de son ombre est percé (motif fixe dans la carte d'ombres, adouci par son flou)
+  // → un sous-bois tacheté de lumière, pas une ombre pleine sous chaque arbre
+  if (!d.onBeforeCompile.rn) {
+    d.onBeforeCompile = sh => {
+      sh.fragmentShader = sh.fragmentShader.replace(
+        '#include <alphatest_fragment>',
+        '#include <alphatest_fragment>\n  if (fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) < ' +
+          RN.q.feuille.toFixed(2) +
+          ') discard;'
+      );
+    };
+    d.onBeforeCompile.rn = 1;
+  }
   return d;
 }
 // les feuillages découpés (une texture, des deux côtés) laissent passer la lumière à contre-jour : la face à l'ombre reçoit une part du soleil qui tape de l'autre côté
@@ -642,6 +657,7 @@ function rnEteindre() {
   rnHerbeOter();
   rnEauOter();
   rnFeeOter();
+  rnVieOter();
   lcam.far = RN.far0;
   lcam.updateProjectionMatrix();
   rnSolMettre(false);
@@ -701,6 +717,7 @@ function rnRegler(cam, dt) {
   rnHerbeTick(cam, dt);
   rnEauTick(cam, dt);
   rnFeeTick(cam, dt);
+  rnVieTick(cam, dt);
   rnOmbres(cam);
   if ((RN.mt -= dt) <= 0) {
     RN.mt = 0.4;

@@ -120,3 +120,4 @@ L'ordre d'assemblage mêle les dossiers : tables et début de l'interface, modè
 - `lobby/rendu-herbe.js` : le sol nuancé (`rnSolShader`, à la suite de `pelleShader`), l'herbe haute en quatre anneaux autour du joueur (`RN_HERBE`, `rnHerbePoser`, la carte « où elle pousse » `rnSolTuile`), le vent.
 - `lobby/rendu-eau.js` : la matière de l'eau qui coule (vaguelettes, écume, eau blanche), le vrai reflet du décor sur l'eau plate (`rnEauNiveau`, `rnEauReflet`).
 - `lobby/rendu-fee.js` : le cycle du jour et de la nuit (`rnCycle`, `rnHeure`, `rnAmbiance`), les lueurs, les cristaux, les îlots suspendus, les racines sous le bord, la brume des chutes, la mer de nuages qui bouge, les fenêtres allumées la nuit.
+- `lobby/rendu-vie.js` : la vie et les sons de l'île d'essai (moutons, oiseaux, papillons, carpes ; ambiance du lieu avec `SND.lieu` ; musique de nuit `ilenuit`), bouton DEV « Vie et sons ».
