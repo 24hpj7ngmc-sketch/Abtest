@@ -17,7 +17,7 @@ const RN = (window.__rn = {
   force: null, // (« Mesurer ») les boutons imposés le temps d'une ligne de mesure
   // les réglages communs à tous les téléphones (pas de réglage « Qualité » dans cette mise à jour)
   q: {
-    omb: 2048,
+    omb: 1536, // la carte d'ombres (2048 avant : 1536 ne se voit pas, 44 % de points en moins)
     ombR: 90,
     occ: 10,
     occR: 1.6,
@@ -273,7 +273,7 @@ void main(){ vec3 d = normalize(vDir); float h = d.y;
 // l'occlusion (les creux sombres, d'après la profondeur seule) et les rayons du soleil (lumière volumétrique imitée : pour chaque point de l'écran, on avance
 // dans l'air jusqu'au décor ; à chaque pas, la carte d'ombres dit si le soleil arrive), dans UNE passe en demi-taille (fluidité) :
 // r = l'occlusion, g = les rayons, b = la distance (le flou d'après ne mélange pas le proche et le lointain). Un décalage au hasard par point (pas de bandes).
-const RN_AR_F = `varying vec2 vUv; uniform sampler2D tDepth, tSh; uniform mat4 projInv, proj, camW, shM; uniform vec3 camPos, sunDir; uniform float R, K, asp, maxD, hF;
+const RN_AR_F = `varying vec2 vUv; uniform sampler2D tDepth, tSh; uniform mat4 projInv, proj, camW, shM; uniform vec3 camPos, sunDir; uniform float R, K, asp, maxD, hF, bz;
 vec3 vp(vec2 uv){ float d = texture2D(tDepth, uv).x; vec4 v = projInv * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return v.xyz / v.w; }
 float unp(vec4 v){ return dot(v, vec4(0.99609375 / 16777216.0, 0.99609375 / 65536.0, 0.99609375 / 256.0, 0.99609375)); }
 void main(){ float d0 = texture2D(tDepth, vUv).x; float ao = 1.0, ry = 0.0; vec3 p = vp(vUv);
@@ -290,7 +290,7 @@ void main(){ float d0 = texture2D(tDepth, vUv).x; float ao = 1.0, ry = 0.0; vec3
   { vec4 v = projInv * vec4(vUv * 2.0 - 1.0, min(d0, 0.9999) * 2.0 - 1.0, 1.0); v /= v.w; vec3 wp = (camW * v).xyz; vec3 rd = wp - camPos; float dist = length(rd); rd /= dist; dist = min(dist, maxD);
     float acc = 0.0, tot = 0.0;
     for (int i = 0; i < PAS; i++) { vec3 q = camPos + rd * dist * (float(i) + br) / float(PAS); vec4 sc = shM * vec4(q, 1.0); sc.xyz /= sc.w;
-      float lit = 1.0; if (sc.x > 0.0 && sc.x < 1.0 && sc.y > 0.0 && sc.y < 1.0 && sc.z < 1.0) lit = step(sc.z - 0.0025, unp(texture2D(tSh, sc.xy)));
+      float lit = 1.0; if (sc.x > 0.0 && sc.x < 1.0 && sc.y > 0.0 && sc.y < 1.0 && sc.z < 1.0) lit = step(sc.z - bz, unp(texture2D(tSh, sc.xy)));
       float w = exp(-max(q.y, 0.0) / hF); acc += lit * w; tot += w; }
     float c = max(dot(rd, sunDir), 0.0); float ph = 0.06 + 0.3 * pow(c, 2.0) + 2.2 * pow(c, 8.0);
     float part = acc / max(tot, 0.0001);
@@ -382,7 +382,8 @@ function rnFaire() {
     K: { value: 1.5 },
     asp: { value: 1 },
     maxD: { value: 110 },
-    hF: { value: 70 }
+    hF: { value: 70 },
+    bz: { value: 0.0025 }
   };
   // trois versions de la passe : l'occlusion seule, les rayons seuls, les deux (un bouton DEV éteint n'est pas calculé)
   RN.mAR = [0, 1, 2, 3].map(
@@ -647,17 +648,105 @@ function rnOmbres(cam) {
       S.map = null;
     }
   }
-  S.bias = -0.0006;
+  // (fluidité) la profondeur de la carte : seulement ce qui peut faire de l'ombre dans le carré. Soleil bas, la boîte d'avant (1 190 m de long) avalait
+  // les bâtiments de toute l'île dans l'axe du soleil. On garde le carré (du sol − 35 m au sol + 70 m) et, en amont vers le soleil, ce dont l'ombre peut
+  // y arriver (un bâtiment de 30 m ; 110 m au plus).
+  const se = Math.max(0.05, d.y),
+    ce = Math.sqrt(Math.max(0, 1 - se * se)),
+    pres = Math.round(600 - ((demi + Math.min(110, (30 * ce) / se)) * ce + 70 * se)),
+    loin = Math.round(600 + demi * ce + 35 * se + 5),
+    prof = loin - pres;
+  RN.ombProf = prof;
+  RN.ombCe = Math.max(0.05, ce);
+  RN.ombAm = Math.min(110, (16 * ce) / se);
+  const O = RN.oAxes || (RN.oAxes = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]);
+  O[0].copy(dr);
+  O[1].copy(up);
+  O[2].copy(d);
+  S.bias = -0.71 / prof; // 0,7 m, comme avant (c'était 0,0006 de 1 190 m)
   S.normalBias = Math.max(0.18, pt * 3.5);
   S.radius = 2.2;
   const sc = S.camera;
-  if (sc.right !== demi || sc.far !== 1200) {
+  if (sc.right !== demi || sc.far !== loin || sc.near !== pres) {
     sc.left = sc.bottom = -demi;
     sc.right = sc.top = demi;
-    sc.near = 10;
-    sc.far = 1200;
+    sc.near = pres;
+    sc.far = loin;
     sc.updateProjectionMatrix();
   }
+}
+// (fluidité) la carte d'ombres ne redessine pas la forêt en détail : pour elle seule, les arbres des tuiles à plus de 68 m (tous au-delà de 40 m) passent à leur version « de loin »
+// (les tuiles fondues des packs : une carte de feuilles sur 10, un seul appel par tuile), pour les tuiles devant la caméra comme avant (U.dedans) ;
+// le sous-bois (fleurs, herbes, plantes) n'y est pas. three.js appelle updateMatrices juste avant de dessiner la carte,
+// après avoir fait la liste de ce qu'il dessine à l'écran : ce qu'on cache ici n'est caché que pour l'ombre. rnOmbreApres remet tout.
+function rnOmbreAvant() {
+  const P = typeof PKS === 'object' && PKS && PKS.on && PKS.res && PKS.tuiles ? PKS : null,
+    L = RN.troc || (RN.troc = []);
+  RN.trocC = RN.trocC || [];
+  if (!P || L.length || RN.trocC.length) return;
+  const t = lSunL.target.position,
+    C = lSunL.shadow.camera,
+    O = RN.oAxes,
+    voir = (o, v) => {
+      if (o.visible === v) return;
+      L.push(o);
+      o.visible = v;
+    };
+  for (const k in P.res) {
+    const r = P.res[k],
+      arbre = /Tree/.test(k);
+    if (arbre) {
+      // les arbres « moyens » : seulement ceux des tuiles proches (les premiers de la réserve, pksRemplir) ; three.js relit le compte au moment de dessiner
+      // à l'écran, alors chaque réserve le remet elle-même juste avant (onBeforeRender n'est pas appelé pour la carte d'ombres)
+      if (r.moyen && r.nOmb !== undefined && P.lib && P.lib[k] && P.lib[k].lointain)
+        for (const im of r.moyen) {
+          if (!im.visible || r.nOmb >= im.count) continue;
+          im.userData.rnC = im.count;
+          im.count = r.nOmb;
+          im.onBeforeRender = rnOmbreCompte;
+          RN.trocC.push(im);
+        }
+    } else if (!/Rock|Bush/.test(k)) {
+      for (const im of r.pres) voir(im, false);
+      if (r.moyen) for (const im of r.moyen) voir(im, false);
+    }
+  }
+  if (P.herbe && P.herbe.grp) voir(P.herbe.grp, false); // les touffes autour du joueur
+  // une tuile de forêt (40 m, une boule de 34 m) n'entre dans la carte que si elle est dans le carré d'ombres, ou en amont (vers le soleil) assez près
+  // pour que l'ombre d'un arbre de 16 m y arrive
+  const m = 34;
+  for (const U of P.tuiles) {
+    if (!U.loin) continue;
+    const x = U.x - t.x,
+      z = U.z - t.z,
+      a = x * O[0].x + z * O[0].z, // de côté
+      h = (x * O[2].x + z * O[2].z) / RN.ombCe; // vers le soleil, au sol
+    voir(
+      U.loin,
+      (!U.pres || U.ombLoin) &&
+        U.dedans !== false &&
+        Math.abs(a) < C.right + m &&
+        h > -C.right - m &&
+        h < C.right + RN.ombAm + m
+    );
+  }
+}
+function rnOmbreCompte() {
+  this.count = this.userData.rnC;
+}
+function rnOmbreApres() {
+  const L = RN.troc,
+    C = RN.trocC;
+  if (C && C.length) {
+    for (const im of C) {
+      im.count = im.userData.rnC;
+      delete im.onBeforeRender;
+    }
+    C.length = 0;
+  }
+  if (!L || !L.length) return;
+  for (const o of L) o.visible = !o.visible;
+  L.length = 0;
 }
 // ---- allumer, éteindre
 function rnAllumer() {
@@ -676,6 +765,10 @@ function rnAllumer() {
   lcam.far = 1800; // les îlots suspendus sont loin
   lcam.updateProjectionMatrix();
   lob.add(lSunL.target);
+  lSunL.shadow.updateMatrices = function (l) {
+    Object.getPrototypeOf(this).updateMatrices.call(this, l);
+    rnOmbreAvant();
+  };
   RN.mt = 0;
 }
 function rnEteindre() {
@@ -685,6 +778,8 @@ function rnEteindre() {
   lob.fog.near = RN.fog0[0];
   lob.fog.far = RN.fog0[1];
   lSunL.castShadow = false;
+  delete lSunL.shadow.updateMatrices;
+  rnOmbreApres();
   lSunL.position.copy(RN.sun0);
   lob.remove(lSunL.target);
   lSunL.target.position.set(0, 0, 0);
@@ -781,9 +876,11 @@ function rnChaine(cam, dt) {
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = lSunL.castShadow && (pair || !lSunL.shadow.map);
   rnEauReflet(cam, !pair);
+  rnOmbreApres(); // (si la carte d'ombres vient d'être faite pendant le reflet)
   renderer.setRenderTarget(RN.rtScene);
   renderer.clear();
   renderer.render(lob, cam);
+  rnOmbreApres();
   renderer.shadowMap.autoUpdate = omb;
   // les rayons : seulement si la carte d'ombres existe (les ombres allumées)
   const ray = rnOpt('ray') && lSunL.castShadow && lSunL.shadow.map;
@@ -803,6 +900,7 @@ function rnChaine(cam, dt) {
       u.shM.value.copy(lSunL.shadow.matrix);
       u.maxD.value = A.rayD || RN.q.rayD;
       u.hF.value = RN.q.rayH;
+      u.bz.value = 3 / (RN.ombProf || 1190); // 3 m, comme avant
     }
     rnPasse(RN.mAR[(occ ? 1 : 0) + (ray ? 2 : 0)], RN.rtA);
     u = RN.mFlou.uniforms;
@@ -856,6 +954,10 @@ function rnChaine(cam, dt) {
   F.tint.value.set(A.tint[0], A.tint[1], A.tint[2]);
   F.px.value.set(1 / W, 1 / H);
   rnPasse(RN.mFin, null);
+  // (mesures) les triangles et les appels : l'image qui refait les ombres, puis l'autre (qui refait le reflet)
+  const st = RN.stat || (RN.stat = [0, 0, 0, 0]);
+  st[pair ? 0 : 2] = I.render.triangles;
+  st[pair ? 1 : 3] = I.render.calls;
   I.autoReset = true;
   RN.n = (RN.n || 0) + 1;
   if (RN.n === 3 || RN.n === 40) rnVerifier();

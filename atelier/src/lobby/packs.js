@@ -968,22 +968,28 @@ function pksRemplir(dem) {
   PKS.rz = LB.z;
   PKS.ryaw = LB.yaw;
   for (const k in R) n[k] = [0, 0];
-  for (const U of PKS.tuiles) {
-    if (!U.pres) continue;
-    for (const o of U.objs) {
-      const d = Math.hypot(o.x - LB.x, o.z - LB.z),
-        r = R[o.k];
-      if (o.sous && d > PKS_SOUS_R) continue;
-      if (d > 8 && ((o.x - LB.x) * fx + (o.z - LB.z) * fz) / d < Math.cos(Math.min(3.1, dem + PKS_MARGE + 6 / d)))
-        continue; // hors de l'écran (un arbre est large de ≈ 6 m)
-      const v = r.moyen && d > PKS_PRES && !o.geant ? 1 : 0,
-        L = v ? r.moyen : r.pres,
-        i = n[o.k][v];
-      if (i >= r.cap) continue;
-      for (const im of L) im.instanceMatrix.array.set(o.M, i * 16);
-      n[o.k][v]++;
-      tv[o.sous ? 'sous' : v || d > PKS_PRES ? 'moyen' : 'pres'] += v ? r.tm : r.tp;
+  // (nouveau rendu, fluidité) deux tours : d'abord les tuiles à moins de 68 m (tous leurs objets sont à moins de ≈ 100 m, la plupart à moins de 40), puis
+  // les autres. R[k].nOmb = combien d'objets « moyens » viennent du premier tour : la carte d'ombres ne dessine que ceux-là (lobby/rendu.js)
+  for (let tour = 0; tour < 2; tour++) {
+    for (const U of PKS.tuiles) {
+      if (!U.pres || Math.hypot(U.x - LB.x, U.z - LB.z) > 68 !== !!tour) continue;
+      U.ombLoin = !!tour;
+      for (const o of U.objs) {
+        const d = Math.hypot(o.x - LB.x, o.z - LB.z),
+          r = R[o.k];
+        if (o.sous && d > PKS_SOUS_R) continue;
+        if (d > 8 && ((o.x - LB.x) * fx + (o.z - LB.z) * fz) / d < Math.cos(Math.min(3.1, dem + PKS_MARGE + 6 / d)))
+          continue; // hors de l'écran (un arbre est large de ≈ 6 m)
+        const v = r.moyen && d > PKS_PRES && !o.geant ? 1 : 0,
+          L = v ? r.moyen : r.pres,
+          i = n[o.k][v];
+        if (i >= r.cap) continue;
+        for (const im of L) im.instanceMatrix.array.set(o.M, i * 16);
+        n[o.k][v]++;
+        tv[o.sous ? 'sous' : v || d > PKS_PRES ? 'moyen' : 'pres'] += v ? r.tm : r.tp;
+      }
     }
+    if (!tour) for (const k in R) R[k].nOmb = n[k][1];
   }
   for (const k in R)
     for (const [L, c] of [
@@ -1881,6 +1887,7 @@ function packsTick(dt) {
       U.pres = pres;
       change = true;
     }
+    U.dedans = dedans; // (nouveau rendu) lu par la carte d'ombres (lobby/rendu.js)
     if (U.loin) {
       U.loin.visible = !pres && dedans && d - R < PKS_LOIN.loin;
       if (U.loin.visible) tl += U.tl;

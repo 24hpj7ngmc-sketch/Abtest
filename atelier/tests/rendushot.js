@@ -145,7 +145,7 @@ const VUES = {
     const I = await p.evaluate(() => {
       const g = __g(),
         R = g.LRI || {};
-      return { tri: R.triangles, appels: R.calls, rendu: !!(g.RN && g.RN.on), ms: g.RN && g.RN.ms };
+      return { tri: R.triangles, appels: R.calls, rendu: !!(g.RN && g.RN.on), stat: g.RN && g.RN.stat }; // stat : triangles et appels de l'image aux ombres, puis de l'autre
     });
     const f = 'shots/rendu-' + n + (AVANT ? '-avant' : '') + (process.env.SUF || '') + '.png';
     await p.screenshot({ path: f });

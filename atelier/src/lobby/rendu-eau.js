@@ -79,13 +79,16 @@ function rnEauNiveau(cam) {
     i1 = Math.min(b[1], ci + 40, VN - 1),
     j0 = Math.max(b[2], cj - 40, 0),
     j1 = Math.min(b[3], cj + 40, VN - 1),
+    cdem = Math.cos(Math.min(3.1, Math.atan(Math.tan((cam.fov * Math.PI) / 360) * Math.max(1, cam.aspect || 1)) + 0.2)),
     H = new Map();
   for (let j = j0; j <= j1; j++)
     for (let i = i0; i <= i1; i++) {
       const q = i + j * VW,
         w = W[q];
       if (!(w > 0.05) || !(W[q + 1] > 0.05) || !(W[q + VW] > 0.05)) continue;
-      if ((i - ci) * fx + (j - cj) * fz < -3) continue; // derrière soi
+      // hors de l'écran (derrière soi, ou sur le côté : le lac à 150 m qu'on ne regarde pas ne fait pas redessiner toute la scène)
+      const dd = Math.hypot(i - ci, j - cj);
+      if (dd > 3 && ((i - ci) * fx + (j - cj) * fz) / dd < cdem) continue;
       const y = HTT[q] + Math.max(0.12, w);
       if (
         Math.abs(HTT[q + 1] + Math.max(0.12, W[q + 1]) - y) > 0.04 ||
@@ -94,14 +97,20 @@ function rnEauNiveau(cam) {
         continue;
       const k = Math.round(y * 8),
         o = H.get(k);
+      // o[2] : la place que cette eau prend à l'écran, à peu près (la surface d'une case divisée par le carré de sa distance)
+      const p = (VC * VC) / Math.max(16, dd * dd * VC * VC + (cam.position.y - y) * (cam.position.y - y));
       if (o) {
         o[0]++;
         o[1] += y;
-      } else H.set(k, [1, y]);
+        o[2] += p;
+      } else H.set(k, [1, y, p]);
     }
   let m = null;
-  for (const o of H.values()) if (!m || o[0] > m[0]) m = o;
-  RNE.plat = !!m && m[0] >= 30; // une vraie étendue (≈ 500 m²) : un bout de ruisseau ne vaut pas de redessiner toute la scène
+  for (const o of H.values()) if (!m || o[2] > m[2]) m = o;
+  RNE.vuP = m ? [m[0], +m[2].toFixed(3)] : null;
+  // une vraie étendue à l'écran : le lac qu'on longe vaut ≈ 4,6 ; un ruisseau au fond du bois 0,02 (il ne vaut pas de redessiner toute la scène).
+  // Deux seuils (allumé à 0,2, éteint sous 0,12) : pas de clignotement à la limite
+  RNE.plat = !!m && m[2] >= (RNE.plat ? 0.12 : 0.2);
   if (RNE.plat) RNE.niv = m[1] / m[0];
 }
 // à chaque image (rnRegler) : la matière de l'eau, ses réglages, la profondeur de l'eau par sommet (l'écume)
