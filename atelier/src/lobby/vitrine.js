@@ -28,7 +28,7 @@ const VITRINE = (() => {
       ancien || { type: 'heros', heros: 'feu', el: 'neutre', arme: 'pistolet', elArme: 'neutre', gris: false },
       q || {}
     );
-    o.type = o.type === 'arme' || o.type === 'duo' ? o.type : 'heros';
+    o.type = o.type === 'arme' || o.type === 'duo' || o.type === 'libre' ? o.type : 'heros'; // (le livre, lot 4) 'libre' : un modèle donné par quoi.fab (mon perso)
     o.heros = heroCle(o.heros);
     o.el = elCle(o.el);
     o.arme = ARMES.includes(o.arme) ? o.arme : 'pistolet';
@@ -41,6 +41,18 @@ const VITRINE = (() => {
   function fabrique(q) {
     const g = new THREE.Group();
     let m, pr, half, hauteur, y0, tourne;
+    if (q.type === 'libre' && typeof q.fab === 'function') {
+      // (le livre, lot 4) un personnage du kit (il regarde vers −Z, comme un villageois) : mon perso, à la création et au Hall des héros
+      m = q.fab();
+      pr = m.userData.prep;
+      const s = pr.scale || 1;
+      g.add(m);
+      hauteur = Math.max(pr.max[1] * s, q.haut || 0);
+      half = Math.max(0.5, Math.hypot(pr.max[0] - pr.min[0], pr.max[2] - pr.min[2]) * s * 0.42);
+      y0 = 0;
+      tourne = { m };
+      return { g, m, half, hauteur, y0, tourne };
+    }
     if (q.type === 'arme') {
       m = mdlOf('arm.expo', { a: q.arme, el: q.elArme }, q.arme + '|' + q.elArme, { cast: false, recv: false });
       pr = m.userData.prep;
@@ -111,7 +123,7 @@ const VITRINE = (() => {
   function teinte() {
     const q = V.q,
       e = q.gris ? 'neutre' : q.type === 'arme' ? q.elArme : q.el,
-      c = colEl(e);
+      c = typeof q.coul === 'number' ? q.coul : colEl(e);
     V.socle.material.color.setHex(K.mix(c, 0x000000, 0.45));
     V.anneau.material.color.setHex(c);
     V.lueur.material.color.setHex(c);
@@ -268,7 +280,8 @@ const VITRINE = (() => {
       a.el !== b.el ||
       a.arme !== b.arme ||
       a.elArme !== b.elArme ||
-      a.gris !== b.gris
+      a.gris !== b.gris ||
+      a.cle !== b.cle
     )
       monte();
     tick(0, performance.now());

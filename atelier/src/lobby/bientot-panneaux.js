@@ -173,8 +173,8 @@ function l3PageDesc() {
         }
       ]
     });
-  const n = Math.floor(b.r);
-  return Object.assign(base, {
+  const n = Math.floor(b.r),
+    R = Object.assign(base, {
     niveau: 'niv. ' + b.l,
     sous: D.role,
     monnaies: mon,
@@ -212,6 +212,8 @@ function l3PageDesc() {
     ],
     pages: b.fin > 0 || b.l >= 6 ? {} : { amel: pageAmel }
   });
+  if (typeof l4LigneBat === 'function') l4LigneBat(R, id); // (le livre, lot 4) la boutique du compagnon dont c'est le bâtiment (lobby/perso-panneaux.js)
+  return R;
 }
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // ce qui s'ajoute aux panneaux d'avant (lobby/batpanneau.js, lobby/atelier.js) tant que le lot est allumé ; éteint : le panneau d'avant, tel quel

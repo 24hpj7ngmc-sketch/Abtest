@@ -154,6 +154,14 @@ function mjLignes(o) {
       lab: 'Butin',
       val: 'Marbrufle × ' + L3.butin
     });
+  // (le livre, lot 4) l'XP de mon perso, l'amitié de ses compagnons (île d'essai ; lobby/perso.js : l4Partie)
+  if (typeof L4 === 'object' && L4.partie && L4.partie.xp > 0 && o.gold > 0 && l4On()) {
+    const r = L4.partie,
+      v = '+' + r.xp + ' XP' + (r.niv > 0 ? ' · niveau ' + l4Niv() + ' !' : '');
+    L.push({ t: l4Nom() + ' : ' + v, fort: r.niv > 0, cle: 'perso', lab: l4Nom(), val: v });
+    if (r.eq.length) L.push({ t: 'Amitié : ' + r.eq.map(l4CompNom).join(' et '), cle: 'amitie', lab: 'Amitié', val: r.eq.map(l4CompNom).join(' et ') });
+    L4.partie = null;
+  }
   if (o.pk > 1 && o.gold > 0) L.push({ t: 'Gains ×' + payT(o.pk), cle: 'mult', lab: 'Gains', val: '×' + payT(o.pk) });
   // (le livre, lot 1) la fête du village : son bonus est déjà dans l'or et les éclats ci-dessus
   if (vieFeteK() > 1 && o.gold > 0) {

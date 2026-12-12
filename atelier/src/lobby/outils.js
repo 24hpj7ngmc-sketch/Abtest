@@ -372,6 +372,11 @@ function lobAct(n) {
     qtAct(N);
     return;
   }
+  // (le livre, lot 4) un compagnon : sa fiche ; ma statue : mon perso (lobby/perso-monde.js)
+  if (N.k === 'l4') {
+    l4Act(N);
+    return;
+  }
   // (le livre, lot 3) le panneau d'un chantier, le Moulin, la Serre, la bannière du crew (lobby/bientot-monde.js)
   if (N.k === 'l3') {
     l3Act(N);

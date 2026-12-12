@@ -233,6 +233,7 @@ function lobbyTick(dt, now) {
   }
   if (LB.tool === 'main' || roueArme) {
     if (GUIDE.g && !GUIDE.tp) see({ k: 'guide', id: 'guide' }, GUIDE.x, GUIDE.z, 4.4);
+    l4Voir(see); // (le livre, lot 4) un compagnon, ma statue devant le Hall des héros (lobby/perso-monde.js)
     l3Voir(see); // (le livre, lot 3) les panneaux des chantiers, le Moulin, la Serre, la bannière (lobby/bientot-monde.js)
     qtVoir(see); // (le livre, lot 2) le visiteur, le gardien, le brasero, la mère dragon (lobby/quetes-monde.js)
     vieVoir(see); // (le livre, lot 1) près d'un villageois : « Parler » ouvre sa fiche (lobby/vie-fiche.js)
@@ -562,6 +563,7 @@ function lobbyTick(dt, now) {
         }
         if (near.k === 'qt') [w, t1] = qtEtiquette(near);
         if (near.k === 'l3') [w, t1] = l3Etiquette(near);
+        if (near.k === 'l4') [w, t1] = l4Etiquette(near);
         if (near.k === 'maquette') {
           w = 'Voir';
           t1 = typeof atelMaqLab === 'function' ? atelMaqLab(near.i) : 'Maquette';
@@ -628,6 +630,7 @@ function lobbyTick(dt, now) {
     vilGround();
   }
   payTick(dt, t);
+  l4Image(dt, t); // (le livre, lot 4) les compagnons, leurs bulles, ma statue (lobby/perso-monde.js)
   l3Image(dt, t); // (le livre, lot 3) les chantiers « Bientôt », le Moulin, la Serre, la bannière du crew (lobby/bientot-monde.js)
   qtImage(dt, t); // (le livre, lot 2) les quêtes : leurs règles lentes et tout ce qui se voit (lobby/quetes-monde.js)
   vieFeteImage(dt, t); // (le livre, lot 1) les lanternes et les feux d'artifice de la fête du village (lobby/vie-fete.js)

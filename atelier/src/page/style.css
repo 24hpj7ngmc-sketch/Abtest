@@ -4459,3 +4459,362 @@ html.pivert .pm-prix:active {
 #l3V .pm-l.sans i {
   visibility: hidden;
 }
+/* ---- (le livre, lot 4) mon perso et ses compagnons (lobby/perso-panneaux.js, lobby/perso-monde.js) ---- */
+#l4V .pm-l {
+  box-sizing: border-box;
+}
+#l4V .pm-l .pm-prix,
+#batV .pm-l.or .pm-val b {
+  color: var(--gold);
+}
+.l4-moi {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  color: #fff;
+  font:
+    700 20px 'Chakra Petch',
+    sans-serif;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.l4-allure {
+  display: grid !important;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.l4-g {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: sticky;
+  top: 0;
+}
+.l4-d {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.l4-cadre,
+.l4-place {
+  grid-column: auto;
+  grid-row: auto;
+  width: 100%;
+  height: 196px;
+  box-sizing: border-box;
+}
+.l4-g .l3-nom input {
+  padding: 5px 8px;
+  font-size: 15px;
+  text-align: center;
+}
+.l4-sous {
+  margin: 0;
+  font:
+    600 13px 'Barlow',
+    sans-serif;
+  opacity: 0.9;
+}
+.l4-g .l4-sous {
+  text-align: center;
+}
+.l4-mot {
+  padding: 6px 11px;
+  font-size: 13px;
+}
+.l4-mot[style*='--c'].sel {
+  border-color: var(--c);
+  color: var(--c);
+}
+.l4-ferme {
+  opacity: 0.5;
+  border-style: dashed;
+}
+/* l'arbre aux 12 spécialités */
+.l4-arbre {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.l4-haut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.l4-pre {
+  flex: 1 1 300px;
+}
+.l4-pts {
+  margin: 0;
+  font:
+    600 13px 'Barlow',
+    sans-serif;
+  white-space: nowrap;
+}
+.l4-pts b {
+  font-size: 17px;
+  color: var(--gold);
+}
+.l4-xp {
+  display: inline-block;
+  vertical-align: middle;
+  width: 64px;
+  height: 7px;
+  margin: 0 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.l4-xp i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+.l4-brs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+.l4-br {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  border: 2px solid transparent;
+  background: rgba(0, 0, 0, 0.22);
+  color: inherit;
+  text-align: left;
+}
+.l4-br b {
+  font:
+    700 13px 'Chakra Petch',
+    sans-serif;
+  color: var(--c);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.l4-br small {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3px;
+  font:
+    600 10.5px 'Barlow',
+    sans-serif;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.l4-br.sel {
+  border-color: var(--c);
+  background: rgba(255, 255, 255, 0.07);
+}
+.l4-pips {
+  display: inline-flex;
+  gap: 2px;
+  flex: none;
+}
+.l4-pips i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+}
+.l4-pips i.on {
+  background: var(--c);
+}
+.l4-spes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.l4-spe {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--c);
+  background: rgba(0, 0, 0, 0.2);
+  min-width: 0;
+}
+.l4-spe.maitre {
+  box-shadow: inset 0 0 0 2px var(--c);
+}
+.l4-spe h4 {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  font:
+    700 16px 'Chakra Petch',
+    sans-serif;
+  color: var(--c);
+}
+.l4-spe h4 em {
+  font-style: normal;
+  opacity: 0.8;
+}
+.l4-role,
+.l4-titre {
+  margin: 0;
+  font:
+    500 12px 'Barlow',
+    sans-serif;
+  opacity: 0.85;
+}
+.l4-titre {
+  color: var(--c);
+  opacity: 1;
+}
+.l4-case {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  opacity: 0.6;
+}
+.l4-case > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.l4-case b {
+  font:
+    700 13px 'Chakra Petch',
+    sans-serif;
+}
+.l4-case small {
+  font:
+    500 11.5px 'Barlow',
+    sans-serif;
+  line-height: 1.2;
+  opacity: 0.9;
+}
+.l4-case em {
+  flex: none;
+  font:
+    600 12px 'Barlow',
+    sans-serif;
+  font-style: normal;
+  opacity: 0.7;
+}
+.l4-case.pris {
+  opacity: 1;
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+}
+.l4-case.pris b {
+  color: var(--c);
+}
+.l4-case.next {
+  opacity: 1;
+  outline: 1px dashed var(--c);
+}
+.l4-case .bp-b {
+  flex: none;
+  min-width: 58px;
+  padding: 6px 8px;
+}
+.l4-duos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.l4-duo {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px dashed rgba(243, 230, 200, 0.3);
+  opacity: 0.75;
+}
+.l4-duo b {
+  font:
+    700 13px 'Chakra Petch',
+    sans-serif;
+}
+.l4-duo small {
+  font:
+    500 11.5px 'Barlow',
+    sans-serif;
+  line-height: 1.2;
+}
+.l4-duo.ok {
+  opacity: 1;
+  border: 1px solid var(--gold);
+  background: rgba(220, 195, 90, 0.12);
+}
+.l4-duo.ok b {
+  color: var(--gold);
+}
+/* les compagnons */
+.l4-comps,
+.l4-ami,
+.l4-elems,
+.l4-port {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.l4-comps .bp-r small,
+.l4-ami .bp-r small,
+.l4-port .bp-r small {
+  white-space: normal;
+}
+.l4-comp {
+  gap: 8px;
+}
+.l4-comp b em {
+  font-style: normal;
+  font-weight: 500;
+  opacity: 0.7;
+  color: #f3e6c8;
+  margin-left: 4px;
+}
+.l4-comp.ferme {
+  opacity: 0.6;
+}
+.l4-comp .bp-b {
+  flex: none;
+}
+.l4-jauge {
+  position: relative;
+  height: 12px;
+  margin: 6px 8px 2px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+}
+.l4-jauge i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--c);
+}
+.l4-jauge span {
+  position: absolute;
+  top: -3px;
+  width: 14px;
+  height: 14px;
+  margin-left: -9px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  background: #1d1611;
+}
+.l4-jauge span.ok {
+  background: var(--c);
+}
+.l4-parole b {
+  display: block;
+  font:
+    700 11px 'Chakra Petch',
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  filter: brightness(0.62) saturate(1.5);
+}

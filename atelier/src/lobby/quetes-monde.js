@@ -654,7 +654,8 @@ function qmHistoire(dt, t, now) {
     }
   } else qmOte('gardien');
   // Roc : il arrive quand la flamme est rallumée, et il reste la garder
-  if (s.roc && s.fini[1]) {
+  // (le livre, lot 4) quand les compagnons sont là, Roc est à la Mine ou à mes côtés (lobby/perso-monde.js) : pas de second Roc ici
+  if (s.roc && s.fini[1] && !(typeof l4On === 'function' && l4On())) {
     const hall = qtBat('hall'),
       ah = hall ? Math.atan2(hall.x - bl.x, hall.z - bl.z) : 0,
       L = { x: bl.x + Math.sin(ah - 1.9) * 4.6, z: bl.z + Math.cos(ah - 1.9) * 4.6 },

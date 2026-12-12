@@ -260,6 +260,7 @@ function ptDesc(jeu) {
       PORTAILMENU.fermer(ptEl(jeu));
     }
   };
+  if (typeof l4Portail === 'function') l4Portail(o, jeu); // (le livre, lot 4) la ligne « Mon perso » sur l'île d'essai (lobby/perso-panneaux.js)
   return o;
 }
 // redessine les menus ouverts (appelé par lobSync : un choix, un achat, un retour de partie…)

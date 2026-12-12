@@ -24,6 +24,7 @@ function payOut(el, u, boss, win, k, part) {
   const caisse = crewIci() && crewN() >= 2 ? crewDonAuto(gold) : 0;
   save.gold += gold - caisse;
   save.sh[el] += sh;
+  if (typeof l4Partie === 'function') l4Partie(sh, win); // (le livre, lot 4) l'XP de la partie va à mon perso, l'amitié à ses compagnons (île d'essai ; lobby/perso.js)
   if (typeof l3Butin === 'function') l3Butin(win); // (le livre, lot 3) « Marbrufle : parfois le butin d'une partie » (île d'essai ; lobby/bientot.js)
   return { gold, sh, caisse };
 }

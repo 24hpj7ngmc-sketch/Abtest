@@ -201,7 +201,11 @@ function l3B(k) {
 }
 const l3Bati = k => L3_OUV.includes(k) && l3B(k).l >= 1,
   l3EnChantier = k => L3_OUV.includes(k) && l3B(k).fin > 0,
-  l3Taux = (k, l) => Math.round(L3_T[k].parHeure[Math.max(0, Math.min(6, l === undefined ? l3B(k).l : l))] * vieProd()),
+  // (le livre, lot 4) le compagnon qui y travaille (Sylve à la Serre) : l4Bonus (lobby/perso.js)
+  l3Taux = (k, l) =>
+    Math.round(
+      L3_T[k].parHeure[Math.max(0, Math.min(6, l === undefined ? l3B(k).l : l))] * vieProd() * (typeof l4Bonus === 'function' ? l4Bonus(k) : 1)
+    ),
   l3Plafond = k => l3Taux(k) * L3_T[k].plafond;
 // le prix et la durée (ms) pour amener k au niveau l (1 : le bâtir)
 function l3Prix(k, l) {
@@ -297,6 +301,7 @@ function l3Recolter(k, force) {
   );
   toastT = 3;
   if (typeof gainsVol === 'function') gainsVol(k === 'moulin' ? { de, or: n } : { de, ecl: n });
+  if (typeof l4Evt === 'function') l4Evt('bravo'); // (le livre, lot 4) un compagnon félicite
   SND.play('coin');
   persist();
   if (typeof lobSync === 'function') lobSync();

@@ -29,6 +29,7 @@ function ldevDraw() {
     essaiDevHtml() + // (îles d'essai) la ligne « Îles d'essai » et le champ du mot secret (lobby/essais.js)
     packsDevHtml(B) +
     vieDevHtml(B) +
+    l4DevHtml(B) + // (le livre, lot 4) « Mon perso et ses compagnons : oui / non » et ses outils (lobby/perso.js)
     l3DevHtml(B) + // (le livre, lot 3) « Les bâtiments : oui / non » et ses outils (lobby/bientot.js)
     qtDevHtml(B) + // (le livre, lot 2) « Les quêtes : oui / non » et ses outils (lobby/quetes.js)
     // (le livre, lot 1) « La vie du village : oui / non » et ses outils (lobby/vie-village.js)
@@ -92,6 +93,8 @@ function ldevDraw() {
             ROUE.flou = !ROUE.flou; // (V21.4) si le flou rame sur iPhone : le voile brun sans flou
           else if (vieDev(a)) {
             // (le livre, lot 1) lobby/vie-village.js
+          } else if (l4Dev(a)) {
+            // (le livre, lot 4) lobby/perso.js
           } else if (l3Dev(a)) {
             // (le livre, lot 3) lobby/bientot.js
           } else if (qtDev(a)) {

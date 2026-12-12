@@ -20,6 +20,7 @@ function vieCoup(N, o, el) {
     A = VIE_T.amitie,
     s = vieS();
   if (typeof cbBurst === 'function') cbBurst(N.x, N.y + 1.3, N.z, el || 'feu', 3, 0.5);
+  if (typeof l4Evt === 'function') l4Evt('moque'); // (le livre, lot 4) un compagnon se moque
   if (now < (N.vcoupT || 0)) return; // une rafale, les plombs d'un même tir : un seul coup
   N.vcoupT = now + 1200;
   // il sursaute, proteste, s'enfuit
