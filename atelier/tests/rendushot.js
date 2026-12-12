@@ -20,11 +20,20 @@ const VUES = {
   foret: [158, null, 16, -1.715, 0.02, 1.9, 'doree', { az: 0.8, fee: 0 }],
   ciel: [-40, 95, -300, PI, -0.36, 0, 'doree', { az: 1.0, fogD: 0.0008, fee: 0 }],
   // (les réglages de l'image 4 de Frédéric : soleil à 0,14 du regard, haut de 0,42, rayons à 1,0 sur 130 m, brume 0,0012 ; image 7 : 0,36 et 0,85)
-  rayons: [196, null, 18, -1.715, 0.1, 1.8, 'doree', { az: 0.14, el: 0.42, rayK: 1.0, rayD: 130, fogD: 0.0012, fee: 0 }],
+  rayons: [
+    196,
+    null,
+    18,
+    -1.715,
+    0.1,
+    1.8,
+    'doree',
+    { az: 0.14, el: 0.42, rayK: 1.0, rayD: 130, fogD: 0.0012, fee: 0 }
+  ],
   lac: [289, null, 169, 2.33, -0.03, 1.8, 'doree', { az: 0.5, rayK: 0.35, fee: 0 }],
   lacfee: [289, null, 169, 2.33, -0.03, 1.8, 'crepuscule', { az: 0.5, pAz: -0.42, pEl: 0.34, pR: 0.15 }],
   foretfee: [196, null, 18, -1.715, 0.1, 1.8, 'crepuscule', { az: 0.14, el: 0.36, rayK: 0.85, rayD: 130 }],
-  cielfee: [-40, 95, -300, PI, -0.36, 0, 'crepuscule', { az: 1.15, pAz: -0.42, pEl: 0.1, pR: 0.12 }],
+  cielfee: [-40, 95, -300, PI, -0.36, 0, 'crepuscule', { az: 1.0, pAz: -0.42, pEl: 0.1, pR: 0.12 }],
   nuit: [30, 9, 175, -0.25, -0.05, 0, 'nuit', {}],
   aube: [30, 9, 175, -0.25, -0.05, 0, 'aube', {}]
 };
@@ -108,6 +117,7 @@ const VUES = {
     for (let q = 0; q < g.EAU.W.length; q++) if (g.EAU.W[q] > 0 && g.HTT[q] + g.EAU.W[q] > 0.5) g.EAU.W[q] = 0;
     g.EAU.ch = true;
   });
+  if (process.env.BAS) await p.evaluate(() => ((window.__bas = 1), __g().rnQualite(true)));
   if (process.env.JS) console.log('JS', JSON.stringify(await p.evaluate(process.env.JS)));
   for (const n of noms) {
     const v = VUES[n];
@@ -133,6 +143,7 @@ const VUES = {
           g.RN.photo = Object.assign(
             { m: moment },
             ph,
+            window.__bas ? { bas: 1 } : {}, // BAS=1 : la vue en « Qualité : basse »
             ph.az === undefined ? {} : { az: yaw + ph.az },
             ph.pAz === undefined ? {} : { pAz: yaw + ph.pAz }
           );
@@ -155,11 +166,21 @@ const VUES = {
   }
   if (process.env.PREUVE) {
     // PREUVE=1 (avec AVANT=1, une seule vue) : « Nouveau rendu : non » redonne l'image du jeu d'avant. Quatre images de la même vue : avant d'allumer (A),
-    // 40 images plus tard sans rien toucher (A2 : ce qui bouge tout seul), nouveau rendu allumé (N), puis éteint (B). tests/preuve.py compare A-A2 et A-B.
+    // 40 images plus tard sans rien toucher (A2 : doit être identique, le temps est figé), nouveau rendu allumé (N), puis éteint (B). tests/preuve.py compare A-A2 et A-B.
     const att = async n => {
       const f0 = await p.evaluate(() => window.__lframes);
       await p.waitForFunction(([f0, n]) => window.__lframes > f0 + n, [f0, n], { timeout: 240000 });
     };
+    // le temps du jeu est figé (sinon deux images du jeu d'avant diffèrent déjà : nuages, vent, habitants) : chaque image est calculée à la même heure
+    await p.evaluate(() => {
+      const r = window.requestAnimationFrame.bind(window),
+        t0 = performance.now(),
+        d0 = Date.now();
+      window.requestAnimationFrame = f => r(() => f(t0));
+      performance.now = () => t0;
+      Date.now = () => d0;
+    });
+    await att(20);
     await p.screenshot({ path: 'shots/preuve-A.png' });
     await att(40);
     await p.screenshot({ path: 'shots/preuve-A2.png' });

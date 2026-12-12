@@ -361,7 +361,7 @@ function rnHerbeTick(cam, dt) {
   }
   // un anneau par image (jamais une longue pause en marchant)
   if (RNH.k < RN_HERBE.length) rnHerbePoser(cam, RNH.k++);
-  // « Qualité : basse » : l'herbe sur deux anneaux (les deux plus proches)
+  // « Qualité : basse » : l'herbe jusqu'à 28 m (les trois anneaux les plus proches)
   const na = rnBas() ? RN_QBAS.anneaux : RN_HERBE.length;
   for (let k = 0; k < RNH.lots.length; k++) RNH.lots[k].visible = k < na;
 }

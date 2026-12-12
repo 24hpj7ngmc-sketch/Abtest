@@ -300,32 +300,32 @@ function lobMapDraw() {
         // (nouveau rendu, bloc B) « Qualité : haute / basse », juste sous « Musique », seulement là où le nouveau rendu tourne (lobby/rendu.js)
         lignes: lobAvecQualite(
           CARTEMENU.generaux({
-          son: [() => save.snd !== false, () => sndToggle()],
-          // (île vivante) la musique, séparée du son : non = plus de musique, les bruitages restent
-          musique: [
-            () => save.mus !== false,
-            v => {
-              if (v) delete save.mus;
-              else save.mus = false;
-              persist();
-              MUSIQUE.set(v);
-            }
-          ],
-          sautAuto: [
-            () => save.aj === true,
-            v => {
-              save.aj = v;
-              persist();
-            }
-          ],
-          camera: [
-            () => CARTEMENU.camera(save.cam),
-            v => {
-              save.cam = v;
-              persist();
-            }
-          ]
-        })
+            son: [() => save.snd !== false, () => sndToggle()],
+            // (île vivante) la musique, séparée du son : non = plus de musique, les bruitages restent
+            musique: [
+              () => save.mus !== false,
+              v => {
+                if (v) delete save.mus;
+                else save.mus = false;
+                persist();
+                MUSIQUE.set(v);
+              }
+            ],
+            sautAuto: [
+              () => save.aj === true,
+              v => {
+                save.aj = v;
+                persist();
+              }
+            ],
+            camera: [
+              () => CARTEMENU.camera(save.cam),
+              v => {
+                save.cam = v;
+                persist();
+              }
+            ]
+          })
         ).concat([
           // (pastilles) général au lobby, gardé (save.past : faux = non, absent = oui) ; non : ni pastille, ni bulle, ni annonce de pastille
           {

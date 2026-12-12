@@ -7,7 +7,7 @@ const RN_ECHNOM = { '': 's’adapte (0,6 à 1)', 0.6: '0,6', 0.75: '0,75', 1: '1
 function rnEch() {
   if (window.__rnEch) return window.__rnEch; // (tests)
   if (RN.mes) return RN.mes.ech;
-  if (RN.photo) return RN.photo.ech || 1; // (captures) pleine taille, sauf demande
+  if (RN.photo) return RN.photo.ech || (rnBas() ? RN_QBAS.ech : 1); // (captures) pleine taille, sauf demande
   if (rnBas()) return rnOpts().ech || RN_QBAS.ech; // « Qualité : basse » : 0,6 (le bouton DEV « Taille de la 3D » reste par-dessus)
   return rnOpts().ech || RN.ech;
 }

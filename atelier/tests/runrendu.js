@@ -177,7 +177,11 @@ const ok = (nom, v, d) => {
       pa.p3.join() === '0,0' && pa.p4.join() === '1,0' && pa.p5.join() === '1,0' && pa.p6.join() === '1,1',
       pa
     );
-    ok('la part des rayons gardée en altitude : un nombre dans chaque ciel', pa.ray.length === 5 && pa.ray.every(Number.isFinite), pa.ray);
+    ok(
+      'la part des rayons gardée en altitude : un nombre dans chaque ciel',
+      pa.ray.length === 5 && pa.ray.every(Number.isFinite),
+      pa.ray
+    );
     const li = await p.evaluate(() =>
       __g()
         .rnLieux()
@@ -307,6 +311,16 @@ const ok = (nom, v, d) => {
         return n;
       });
       ok('éteint : plus rien du nouveau rendu dans la scène', reste === 0, reste);
+      // (12/12) le soleil du jeu d'avant retrouve sa direction : sa cible est bien revenue au centre (sinon l'éclairage d'avant restait faussé)
+      const cib = await p.evaluate(() => {
+        const e = __g().lSunL.target.matrixWorld.elements;
+        return [e[12], e[13], e[14]];
+      });
+      ok(
+        'éteint : la cible du soleil est revenue au centre',
+        cib.every(v => v === 0),
+        cib
+      );
       await p.evaluate(() => document.querySelector('#lDevP [data-a="rn:r"]').click());
       await img(8);
       const r = await etat();
@@ -361,15 +375,27 @@ const ok = (nom, v, d) => {
         const g = __g();
         return g.RNH.nb.map((n, k) => [n, g.RN_HERBE[k][6]]);
       });
-      ok('l’herbe : aucun anneau à son plafond (sinon elle manque d’un côté)', hb.length === 5 && hb.some(a => a[0] > 0) && hb.every(a => a[0] < a[1]), hb);
+      ok(
+        'l’herbe : aucun anneau à son plafond (sinon elle manque d’un côté)',
+        hb.length === 5 && hb.some(a => a[0] > 0) && hb.every(a => a[0] < a[1]),
+        hb
+      );
       ok('Paramètres : la ligne « Qualité » juste sous « Musique »', q1.lig === 'snd,mus,qual,aj', q1.lig);
       ok(
         'Qualité basse : ni rayons, ni occlusion, ni reflet du décor ; ombres et herbe gardées ; 3D à 0,6',
         q1.bas === 'false,false,false,true,true' && q1.ech === 0.6 && q2.pr === 0.6,
         [q1, q2]
       );
-      ok('Qualité basse : ombres à 60 m dans une carte de 1 024, herbe sur deux anneaux', q2.carte === 1024 && q2.demi === 60 && q2.anneaux === '11000', q2);
-      ok('Qualité : gardée sur l’appareil (pas dans la sauvegarde)', q1.cle === 'basse' && q3.cle === null && !q1.sauve, [q1.cle, q3.cle, q1.sauve]);
+      ok(
+        'Qualité basse : ombres à 60 m dans une carte de 1 024, herbe jusqu’à 28 m (3 anneaux sur 5)',
+        q2.carte === 1024 && q2.demi === 60 && q2.anneaux === '11100',
+        q2
+      );
+      ok(
+        'Qualité : gardée sur l’appareil (pas dans la sauvegarde)',
+        q1.cle === 'basse' && q3.cle === null && !q1.sauve,
+        [q1.cle, q3.cle, q1.sauve]
+      );
       ok('Qualité haute : tout revient', q3.haut === q1.haut && q3.carte === 1536 && q3.anneaux === '11111', q3);
       // chaque effet a son bouton
       const bt = await p.evaluate(() => {
@@ -382,6 +408,33 @@ const ok = (nom, v, d) => {
           bt.includes(k)
         ),
         bt
+      );
+      // (12/12) les boutons DEV « Sons : une couche à la fois » (8 positions, rien de gardé) et « Remettre le lac en eau »
+      const sl = await p.evaluate(() => {
+        const g = __g(),
+          clic = a => document.querySelector('#lDevP [data-a="' + a + '"]').click(),
+          r = {
+            boutons: ['rn:son', 'rn:lac', 'rn:sol', 'rn:mes', 'rn:ech'].every(
+              a => !!document.querySelector('#lDevP [data-a="' + a + '"]')
+            ),
+            solo: []
+          };
+        for (let i = 0; i < g.RN_SOLO.length; i++) {
+          clic('rn:son');
+          g.ldevDraw();
+          r.solo.push(g.RNV.solo);
+        }
+        g.save.eauLac = 1;
+        clic('rn:lac');
+        r.lac = g.save.eauLac;
+        r.garde =
+          JSON.stringify(g.save).indexOf('solo') < 0 && (localStorage.getItem('ile5-rendu') || '').indexOf('solo') < 0;
+        return r;
+      });
+      ok(
+        'DEV : « Sons : une couche à la fois » fait le tour des 8 positions, « Remettre le lac en eau » remplit le lac',
+        sl.boutons && sl.solo.join() === '1,2,3,4,5,6,7,0' && sl.lac === 1 && sl.garde,
+        sl
       );
       for (const k of ['omb', 'occ', 'halo', 'ray', 'herbe', 'reflet', 'fee']) {
         await p.evaluate(k => document.querySelector('#lDevP [data-a="rn:' + k + '"]').click(), k);

@@ -144,11 +144,11 @@ function rnOpts() {
   return RN.o;
 }
 // ---- (bloc B) le réglage « Qualité : haute / basse » des Paramètres : par appareil (localStorage['ile5-qualite']), rien dans la sauvegarde ni sur le réseau.
-// Basse : ni reflet du décor, ni rayons, ni occlusion, ombres à 60 m dans une carte de 1 024, herbe sur deux anneaux, 3D à 0,6 de l'écran.
+// Basse : ni reflet du décor, ni rayons, ni occlusion, ombres à 60 m dans une carte de 1 024, herbe jusqu'à 28 m (trois anneaux sur cinq), 3D à 0,6 de l'écran.
 // Les boutons DEV de chaque effet restent par-dessus (un effet éteint au DEV reste éteint en haute) ; « Mesurer » mesure toujours en haute.
 const RN_QCLE = 'ile5-qualite',
   RN_BAS = { reflet: 1, ray: 1, occ: 1 },
-  RN_QBAS = { ombR: 60, omb: 1024, anneaux: 2, ech: 0.6 };
+  RN_QBAS = { ombR: 60, omb: 1024, anneaux: 3, ech: 0.6 }; // (anneaux : les 3 premiers des 5 d'aujourd'hui, jusqu'à 28 m = les 2 premiers des 4 de la V22.8)
 function rnBasse() {
   if (RN.bas === undefined) {
     let v = null;
@@ -159,7 +159,7 @@ function rnBasse() {
   }
   return RN.bas;
 }
-const rnBas = () => !RN.force && !RN.photo && rnBasse();
+const rnBas = () => !RN.force && (!RN.photo || !!RN.photo.bas) && rnBasse(); // (captures : pleine qualité, sauf photo « bas »)
 function rnQualite(basse) {
   RN.bas = !!basse;
   try {
@@ -516,7 +516,16 @@ function rnFaire() {
     kA: { value: 1 },
     rayK: { value: 0 }
   });
-  RN.mSeuil = M(RN_SEUIL_F, { tC: T(), tDepth: T(), seuil: { value: 0.92 }, plaf: { value: 4 }, ciel: { value: 0 }, asp: { value: 1 }, sol: { value: new THREE.Vector3() }, px: v2() });
+  RN.mSeuil = M(RN_SEUIL_F, {
+    tC: T(),
+    tDepth: T(),
+    seuil: { value: 0.92 },
+    plaf: { value: 4 },
+    ciel: { value: 0 },
+    asp: { value: 1 },
+    sol: { value: new THREE.Vector3() },
+    px: v2()
+  });
   RN.mGauss = [2, 5, 8, 13, 21].map(r => M(RN_GAUSS_F, { tC: T(), dir: v2() }, { defines: { RAYON: r } }));
   RN.mFin = M(RN_FIN_F, {
     tC: T(),
@@ -897,6 +906,9 @@ function rnEteindre() {
   lSunL.position.copy(RN.sun0);
   lob.remove(lSunL.target);
   lSunL.target.position.set(0, 0, 0);
+  // (12/12, trouvé par la preuve image contre image) la cible n'est plus dans la scène : sa place n'était plus recalculée, le soleil du jeu d'avant gardait
+  // la direction de la dernière ombre du nouveau rendu
+  lSunL.target.updateMatrixWorld(true);
   rnDemarquer();
   rnHerbeOter();
   rnEauOter();

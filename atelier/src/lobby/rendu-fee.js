@@ -323,7 +323,11 @@ function rnIlotGeo(R, k, prof) {
   // le dessus : bombé, et l'herbe qui déborde (un bord plus large que la roche, qui retombe en franges inégales)
   const haut = (f, a) => {
       const w = lobe(A[a]);
-      return [Math.cos(A[a]) * R * f * w, R * 0.11 * (1 - f * f * 0.86) + (pksHash(a, k, 19) - 0.5) * R * 0.02 * f, Math.sin(A[a]) * R * f * w];
+      return [
+        Math.cos(A[a]) * R * f * w,
+        R * 0.11 * (1 - f * f * 0.86) + (pksHash(a, k, 19) - 0.5) * R * 0.02 * f,
+        Math.sin(A[a]) * R * f * w
+      ];
     },
     vert = h => [0.33 + h * 0.1, 0.6 + h * 0.1, 0.25 + h * 0.05],
     som = [0, R * 0.12, 0];
@@ -393,14 +397,22 @@ function rnIlots(G) {
           s = Math.sin(b),
           base = T.P.length / 3;
         for (let q = 0; q < g.P.length; q += 3) {
-          T.P.push(v.x + (g.P[q] * c + g.P[q + 2] * s) * sc, v.y + g.P[q + 1] * sc, v.z + (-g.P[q] * s + g.P[q + 2] * c) * sc);
+          T.P.push(
+            v.x + (g.P[q] * c + g.P[q + 2] * s) * sc,
+            v.y + g.P[q + 1] * sc,
+            v.z + (-g.P[q] * s + g.P[q + 2] * c) * sc
+          );
           T.N.push(g.N[q] * c + g.N[q + 2] * s, g.N[q + 1], -g.N[q] * s + g.N[q + 2] * c);
         }
         for (let q = 0; q < g.U.length; q++) T.U.push(g.U[q]);
         for (let q = 0; q < g.I.length; q++) T.I.push(base + g.I[q]);
       } else {
         const hp = 7 + r() * 9;
-        L.push([new THREE.ConeGeometry(2.6 + r() * 1.6, hp, 7), rnMat4(v.x, v.y + hp / 2, v.z, 1, 1, 1), [0.2, 0.42 + r() * 0.08, 0.25]]);
+        L.push([
+          new THREE.ConeGeometry(2.6 + r() * 1.6, hp, 7),
+          rnMat4(v.x, v.y + hp / 2, v.z, 1, 1, 1),
+          [0.2, 0.42 + r() * 0.08, 0.25]
+        ]);
       }
     }
     // la chute : fine, du bord de l'herbe (côté île) jusque sous la pointe, et sa brume en bas
