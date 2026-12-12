@@ -31,6 +31,19 @@ Repoussées par lui (« remets les questions pour plus tard »). Le lot marche s
 - `coinsG` et `vilG0` ne sont pas relus au chargement de la sauvegarde (vu en passant, pas touché). Voulu ?
 - À essayer sur son iPhone : la fluidité pendant la fête, toucher un villageois au doigt, la musique de fête.
 
+## Le livre, lot 4 « mon perso et ses compagnons » (V22.16) : les questions repoussées le 12/12
+
+Repoussées par lui (« ajoute les questions aux autres »). Le lot marche sans les réponses : chaque chiffre se règle dans la table `L4_T` (`atelier/src/lobby/perso-table.js`). Le détail et le plan pour les parties : `claude/maj-livre.md`.
+
+- Le requin bleu du Conjurateur (`dessin/modeles/lobby/requin-lisse.js`) : le faire entrer dans le jeu au lot des jeux ?
+- Les propositions, construites telles quelles : le deuxième compagnon au niveau 4, un compagnon par niveau d'île (Roc 1 … Volt 6). Garder ou changer ?
+- La force des compagnons en partie (1/2 seul, 1/3 à deux, 1/4 à trois, 1/5 à quatre et plus) : ça lui va ?
+- Les 12 kits des spécialités : partir des 6 héros × 2 voies d'aujourd'hui ?
+- Voir le perso et les compagnons des autres en multi demande du nouveau sur le réseau du crew (son accord d'abord) : d'accord, et quand ?
+- L'ancienne page « Héros » du Hall : la garder jusqu'au lot des jeux ?
+- Les chiffres (XP, prix des éléments, bonus du travail) : à son goût ?
+- À essayer sur son iPhone : l'écran de création au doigt, le défilement des pages longues.
+
 ## Hors du jeu (lui seul peut le faire)
 
 - Les codes d'île ne se créent plus : la connexion anonyme est coupée dans la console Firebase du projet `abtest-jeu` (Authentication → Sign-in method → Anonyme → Activer).
