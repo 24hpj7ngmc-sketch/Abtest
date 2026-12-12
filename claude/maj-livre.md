@@ -1,0 +1,106 @@
+# Fiche : le livre devient le jeu (commande `LE_LIVRE` du 12/12 de Grand Dieu tout-puissant)
+
+**Lot 1 « la vie du village » : fait, sur la branche `claude/friendly-darwin-s6mi5z`, version V22.13. PAS publié sur `main` : j'attends le « go » de Grand Dieu tout-puissant sur les captures.**
+Les lots 2 à 4 ne sont pas commencés (demandé : « fais seulement le lot 1 »).
+
+Tout est **sur l'île d'essai seulement**, chez lui, derrière le bouton DEV « Le livre · lot 1 : la vie du village » (allumé par défaut sur l'île d'essai ;
+il éteint tout d'un coup). Les vraies îles ne changent pas. Les mini-jeux et leur contrat ne sont pas touchés. Rien de nouveau sur le serveur du crew.
+
+- **Garde-fou : OK** (19 contrôles, page du jeu V22.13 refabriquée sur la branche).
+- **Tests lancés** : `tests/runvie.js` (nouveau, 21 contrôles, ≈ 40 s) ; la série éclair `./vite.sh` ; les captures `tests/vieshot.js` avec le vrai three.js r128 (aucune erreur).
+- **Tests sautés : la série complète (`tout.sh`), `runrendu` avec le vrai three.js après les changements (lancé seulement avant), les séries de Dernier Toit et de L'Île des Cinq (rien n'y a été touché), les tests de l'Atelier (`dessin/`, pas touché).**
+- **Le Direct** : pas utilisé. Le seul modèle nouveau (les mâts et guirlandes de la fête, `vie.fete`) est assemblé avec le kit dans `lobby/vie-fete.js`, comme les décors du plan du village ; ce n'est pas un fichier de modèle.
+
+## Les captures (`claude/livre/`)
+
+| Demandée | Fichier |
+| --- | --- |
+| La fiche | `vie-fiche.png` (et `vie-fiche-aime.png`, `vie-fiche-toi.png`) |
+| Les trois visages | `vie-visages.png` (l'encart, humeur 86, 50 et 18) ; le détail : `vie-detail.png` |
+| La fête de nuit | `vie-fete.png` (de loin), `vie-fete-pres.png` (dans la ronde) |
+| Un villageois qui boude | `vie-boude.png` ; sa fiche `vie-boude-fiche.png` ; sa quête de pardon `vie-boude-pardon.png` |
+| En plus | `vie-cuisine.png` (les six plats de la Taverne) |
+
+## Ce qui est fait
+
+**1.1 · Chaque villageois est quelqu'un.** Un prénom tiré une fois et gardé (il survit aux rechargements et aux changements de postes à la Mairie), une tenue, trois goûts.
+Il te salue par ton pseudo ; ce qu'il dit dépend de ce qu'il sait de toi (première rencontre, amitié, cadeau récent, coup, rumeur, humeur du village, fête).
+Il se souvient des cadeaux, des coups et des pardons. Le toucher à l'écran, ou le bouton « Parler » près de lui, ouvre sa fiche : nom, métier, humeur, ce qu'il aime, ce qu'il pense de toi.
+
+**1.2 · Les envies.** Un plat, un décor, une fête par villageois. Six plats à la « Cuisine » de la Taverne, payés en or, gardés dans la besace (9 au plus par plat), offerts depuis la fiche.
+Son décor préféré posé à moins de 26 m de chez lui : il le remarque (annonce, +10) et l'humeur du village monte. Sa fête préférée : il danse le premier (+6).
+
+**1.3 · L'humeur du village.** Une jauge de 0 à 100. Un petit visage sur l'encart de l'île (content, normal, grognon ; une étoile pendant la fête) ; le toucher ouvre le détail :
+l'état, tout ce qui monte et tout ce qui baisse en ce moment avec ses points, ce que ça change, et ce qu'il manque pour la fête.
+Content : le village produit plus (Mine d'étoiles, Forge, Carrière : jusqu'à +15 %), un habitant de plus s'installe après 3 h (2 au plus), les villageois marchent plus vite, se saluent, lèvent les bras.
+Grognon : il produit moins (jusqu'à −15 %), un habitant s'en va après 6 h (celui qui t'aime le moins), ils traînent les pieds, le dos rond, et disent pourquoi.
+
+**1.4 · La fête.** Quand l'humeur atteint 90 : huit mâts, seize guirlandes de lampions et de fanions autour et au-dessus de la Grand-Place (devant le Hall des héros si l'île n'a pas de Grand-Place),
+la musique de fête (un nouveau morceau), dix villageois en ronde, des feux d'artifice la nuit, et une heure à +25 % d'or et d'éclats en partie (une ligne « Fête du village » sur l'écran de fin).
+Quatre fêtes tournent, une par jour. Une seule fête par jour.
+
+**1.5 · Les coups.** Un tir ou une compétence qui touche un villageois : il sursaute, proteste, s'enfuit. Aucun chiffre de dégâts, personne ne perd de vie.
+Il boude 24 h : il se détourne, bras croisés, répond « Hmpf. », et une marchande qui boude vend 25 % plus cher. Ceux qui ont vu le coup t'en veulent tout de suite ;
+ses voisins (collègues, maisons voisines) l'apprennent 5 minutes après. Sa fiche ouvre la quête de pardon, trois façons : son plat préféré, réparer sa maison (20 Marbrufle, devant chez lui),
+ou l'aider à son travail (rester 12 secondes à ses côtés pendant qu'il travaille ; pour un villageois sans métier : lui donner un poste à la Mairie).
+Six coups rapprochés : tu es « la brute du village » (ils te fuient, l'humeur perd 15 points, tout coûte 15 % de plus au Marchand) ; ça s'oublie avec le temps (20 min par coup) et avec les pardons.
+La nuit, un garde qui te voit frapper siffle et te suit 14 secondes.
+
+**Outils du panneau DEV** (sous le bouton du lot) : humeur +15 / −15 / remise à zéro du coup de pouce, lancer ou finir la fête, un plat de chaque, faire bouder le plus proche, devenir la brute, tout le monde pardonne, avancer de 6 heures, repartir de zéro.
+
+## Le barème (tout est dans une seule table : `VIE_T`, en tête de `atelier/src/lobby/vie-village.js`)
+
+| Humeur du village (départ : 50) | Points |
+| --- | --- |
+| Taverne au niveau de l'île | +8 (en retard : jusqu'à −8) |
+| Palais au niveau de l'île | +8 (pas de maison : −8) |
+| Plus d'habitants que de places (4 + 2 par niveau du Palais) | −10 |
+| Décors posés | jusqu'à +8 (pour 16 décors) |
+| Villageois qui a son décor préféré près de chez lui | +1 chacun (4 au plus) |
+| Lieux de loisir (Taverne, Musée, Sanctuaire, fontaine, astrolabe, statue) | +2 chacun (8 au plus) |
+| Trop de travail (plus de 60 % des habitants à un poste) | jusqu'à −10 |
+| Un plat offert (le préféré compte double) | +3, s'efface en 24 h (12 au plus) |
+| Une bande de bébés dragons arrive | −12, s'efface en 8 h |
+| La bande entière repoussée | +4, s'efface en 8 h |
+| Un villageois frappé | −2, s'efface en 6 h (−12 au pire) |
+| Tu es la brute du village | −15 |
+| Une fête a eu lieu | +10, s'efface en 24 h |
+| (lot 2) visiteur aidé / chassé | +8 / −8, 24 h |
+
+| Seuils et effets | Valeur |
+| --- | --- |
+| Grognon / content | sous 35 / au-dessus de 65 |
+| Production | de −15 % (humeur 0) à +15 % (humeur 100), rien entre 35 et 65 |
+| Habitants | +1 après 3 h content, −1 après 6 h grognon, 2 au plus dans chaque sens |
+| Fête | à 90, 1 par jour, 1 heure, +25 % d'or et d'éclats |
+
+| Amitié d'un villageois (−100 à 100) | Points |
+| --- | --- |
+| Un bonjour (une fois par jour) | +1 |
+| Son plat préféré / un autre plat | +15 / +5 |
+| Son décor préféré près de chez lui (une fois) | +10 |
+| Sa fête préférée a lieu | +6 |
+| Pardon obtenu | +10 |
+| Un coup / témoin ou voisin | −12 / −4 |
+| Paliers | « ne veut plus te voir » sous −40, « se méfie » sous −10, « te connaît à peine » sous 15, « t'aime bien » sous 45, « ami » sous 80, « famille » au-dessus |
+
+| Plats (or) | Soupe de nuage 30 · Salade des jardins 30 · Tourte aux champignons 40 · Ragoût du mineur 45 · Brochette du dragon 50 · Tarte aux étoiles 60 |
+| --- | --- |
+
+## Ce qui n'est PAS vérifié
+
+- **Sur un vrai téléphone : rien.** Tout a été vu sur une machine sans carte graphique (captures image par image). La fluidité avec les 57 halos de la fête, le toucher d'un villageois au doigt, la musique de fête à l'oreille : à essayer sur l'iPhone.
+- **La démarche et les gestes selon l'humeur** (pas lents et dos rond des grognons, salut des contents) : écrits et sans erreur, mais je ne les ai pas regardés en mouvement ; seuls la pose de bouderie et la danse ont une capture.
+- **Les feux d'artifice** : ils partent (compteur vérifié), mais aucune capture n'en montre un de près.
+- **Les bébés dragons** : le branchement (arrivée −12, bande repoussée +4) est écrit, pas joué dans un test (les tests coupent les dragons).
+- **Le tir réel** : les tests appellent directement « ce tir a touché ce villageois » ; viser et tirer au doigt sur un villageois n'a pas été joué.
+- **À plusieurs** : rien. Un pote en visite sur l'île d'essai ne voit ni noms, ni humeur, ni fête ; la mémoire « par joueur » existe dans la sauvegarde mais un seul joueur y écrit pour l'instant.
+
+## Mes questions pour Grand Dieu tout-puissant
+
+1. **Les 30 prénoms** (à choisir, je remplace dans la table) : Maël, Aubin, Côme, Timéo, Léandre, Octave, Félix, Lucian, Basile, Gaspard · Lison, Zélie, Céleste, Aurore, Mirabelle, Capucine, Églantine, Solène, Séraphine, Alizé · Anselme, Barnabé, Hyacinthe, Orphée, Éole, Augustin, Théodule, Balthazar, Aristide, Firmin.
+2. **Les propositions**, construites telles quelles, chacune réglable dans la table : les six plats et leurs prix ; le décor préféré près de la maison (26 m) ; le barème de l'humeur ; une seule fête par jour ; les gardes de nuit qui sifflent et suivent. On garde, on change ?
+3. **« Bonus d'or et d'XP pour le crew »** : aujourd'hui le bonus est pour toi seul (or et éclats de tes parties). Le donner à tout le crew demande une nouvelle donnée sur le serveur du crew : je ne l'ai pas fait sans ton accord. Et « XP » = les éclats, c'est bien ça ?
+4. **« Plus de quêtes, attire des visiteurs »** et **« aider un visiteur rend fier, le chasser fait râler »** : les réglages sont prêts dans la table, mais les quêtes et les visiteurs sont le lot 2 ; rien ne s'en sert encore.
+5. **L'aide au travail** : rester 12 secondes à côté de lui suffit. Trop facile ? (un nombre dans la table)
+6. **Vu en passant, pas touché** : `coinsG` et `vilG0` ne sont pas dans la liste des clés relues au chargement de la sauvegarde ; ils semblent perdus à chaque rechargement. Voulu ?

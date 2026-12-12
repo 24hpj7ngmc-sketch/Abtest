@@ -4,6 +4,10 @@
 // préférée dansent les premiers. Elle se sert du jour et de la nuit du nouveau rendu : le soir, les lanternes brillent et des feux d'artifice montent.
 // Gardé dans save.vie.f = { t: début, j: jour, th: thème, n: fêtes du jour }. Le bonus est pour toi (le crew entier : plus tard, par le serveur).
 const VFE = { g: null, sig: '', halos: [], feuT: 0, nb: 0 };
+const VFE_H = 5.3, // la hauteur des mâts
+  VFE_PAS = [1, 3], // les guirlandes : d'un mât au suivant (le tour), d'un mât au troisième (l'étoile au-dessus de la place)
+  vieFeteCorde = (u, pas) => VFE_H - 0.1 - (pas > 1 ? 0.75 : 1.3) * Math.sin(u * Math.PI), // la corde qui pend entre deux mâts (u de 0 à 1)
+  vieFetePar = () => Math.max(1, Math.round((VIE_T.fete.lanternes - 8) / 16)); // les lampions par guirlande (8 mâts, 16 guirlandes)
 const vieFeteTheme = () => VIE_FETES[((vieJour() % VIE_FETES.length) + VIE_FETES.length) % VIE_FETES.length];
 // l'état de la fête : { on, th, reste (secondes), faite (celle d'aujourd'hui a déjà eu lieu) }
 function vieFete() {
@@ -71,73 +75,77 @@ function vieFeteFin(dit) {
 }
 // ---- le décor : huit mâts autour de la place, des guirlandes de lanternes et de fanions entre eux (un seul modèle, fabriqué avec le kit ; ici et pas dans gfx/models/ : l'Atelier ne bouge pas)
 MODELS['vie.fete'] = ctx => {
-  const b = K.make(4100),
+  const b = K.make(6000),
     PAL = K.PAL,
     R = ctx.R || 19,
     n = 8,
-    par = Math.max(1, Math.round((VIE_T.fete.lanternes - n) / n)),
+    par = vieFetePar(),
     C = ctx.c || 0xffb35a,
-    H = 4.7,
+    H = VFE_H,
     TAU = Math.PI * 2,
     FAN = [0xd9503f, 0xf3ecdc, 0x4a6ac8, 0xdcc35a],
+    TRI = [
+      [-0.19, 0],
+      [0.19, 0],
+      [0, -0.5]
+    ],
+    // un lampion de papier : un ballon qui brille, deux cercles sombres, un gland dessous
     lant = (x, y, z, s, c) => {
-      b.add(K.sph(0.2 * s, 7, 5), { p: [x, y, z], s: [1, 1.18, 1], c, c2: 0xfff3c0, ch: 'g', flat: false, jit: 0 });
-      b.add(K.cyl(0.09 * s, 0.09 * s, 0.05 * s, 6), { p: [x, y + 0.24 * s, z], c: 0x3a2a1f, jit: 0 });
-      b.add(K.cyl(0.07 * s, 0.07 * s, 0.05 * s, 6), { p: [x, y - 0.24 * s, z], c: 0x3a2a1f, jit: 0 });
+      b.add(K.sph(0.3 * s, 8, 6), { p: [x, y, z], s: [1, 1.12, 1], c, c2: c, ch: 'g', flat: false, jit: 0 });
+      b.add(K.cyl(0.13 * s, 0.13 * s, 0.06 * s, 7), { p: [x, y + 0.33 * s, z], c: 0x3a2a1f, jit: 0 });
+      b.add(K.cyl(0.1 * s, 0.1 * s, 0.06 * s, 7), { p: [x, y - 0.33 * s, z], c: 0x3a2a1f, jit: 0 });
+      b.add(K.cyl(0.02 * s, 0.045 * s, 0.26 * s, 5), { p: [x, y - 0.5 * s, z], c: 0xd9503f, jit: 0 });
     };
   for (let i = 0; i < n; i++) {
     const a = (i / n) * TAU,
-      a2 = ((i + 1) / n) * TAU,
       x = Math.sin(a) * R,
-      z = Math.cos(a) * R,
-      x2 = Math.sin(a2) * R,
-      z2 = Math.cos(a2) * R;
-    // le mât : bois, pied de pierre, ruban, grande lanterne en haut
-    b.add(K.cyl(0.07, 0.11, H, 6), { p: [x, H / 2, z], c: PAL.woodD, c2: PAL.wood });
-    b.add(K.cyl(0.2, 0.26, 0.3, 6), { p: [x, 0.15, z], c: PAL.stone, c2: PAL.stoneL });
-    b.add(K.cyl(0.085, 0.1, 0.5, 6, { open: true }), { p: [x, 1.5, z], c: FAN[i % 4], jit: 0 });
-    lant(x, H + 0.28, z, 1.55, C);
-    // la guirlande : une corde qui pend entre deux mâts, ses lanternes et ses fanions
-    const pts = [],
-      K2 = 10;
-    for (let k = 0; k <= K2; k++) {
-      const u = k / K2;
-      pts.push([x + (x2 - x) * u, H - 0.1 - 1.15 * Math.sin(u * Math.PI), z + (z2 - z) * u]);
-    }
-    b.add(
-      K.tube(
-        pts,
-        pts.map(() => 0.018),
-        4
-      ),
-      { c: PAL.rope || 0xb59a6a, jit: 0 }
-    );
-    for (let k = 1; k <= par; k++) {
-      const u = k / (par + 1),
-        y = H - 0.1 - 1.15 * Math.sin(u * Math.PI);
-      lant(x + (x2 - x) * u, y - 0.3, z + (z2 - z) * u, 1, k % 2 ? 0xfff0c8 : C);
-    }
-    const NF = 9,
-      ang = Math.atan2(x2 - x, z2 - z);
-    for (let k = 0; k < NF; k++) {
-      const u = (k + 0.5) / NF;
-      if (Math.abs(((u * (par + 1) + 0.5) % 1) - 0.5) < 0.16) continue; // pas sur une lanterne
+      z = Math.cos(a) * R;
+    // le mât : bois, pied de pierre, ruban, grand lampion en haut
+    b.add(K.cyl(0.08, 0.14, H, 6), { p: [x, H / 2, z], c: PAL.woodD, c2: PAL.wood });
+    b.add(K.cyl(0.26, 0.34, 0.36, 6), { p: [x, 0.18, z], c: PAL.stone, c2: PAL.stoneL });
+    b.add(K.cyl(0.1, 0.12, 0.6, 6, { open: true }), { p: [x, 1.6, z], c: FAN[i % 4], jit: 0 });
+    lant(x, H + 0.4, z, 1.45, C);
+    // les guirlandes : le tour de la place (d'un mât au suivant) et l'étoile au-dessus des danseurs (d'un mât au troisième) ; leurs lampions, leurs fanions
+    for (const pas of VFE_PAS) {
+      const a2 = ((i + pas) / n) * TAU,
+        x2 = Math.sin(a2) * R,
+        z2 = Math.cos(a2) * R,
+        pts = [],
+        K2 = 12;
+      for (let k = 0; k <= K2; k++) {
+        const u = k / K2;
+        pts.push([x + (x2 - x) * u, vieFeteCorde(u, pas), z + (z2 - z) * u]);
+      }
       b.add(
-        K.prism(
-          [
-            [-0.11, 0],
-            [0.11, 0],
-            [0, -0.3]
-          ],
-          0.012
+        K.tube(
+          pts,
+          pts.map(() => 0.028),
+          4
         ),
-        {
-          p: [x + (x2 - x) * u, H - 0.13 - 1.15 * Math.sin(u * Math.PI), z + (z2 - z) * u],
+        { c: PAL.rope || 0xb59a6a, jit: 0 }
+      );
+      for (let k = 1; k <= par; k++) {
+        const u = k / (par + 1);
+        lant(
+          x + (x2 - x) * u,
+          vieFeteCorde(u, pas) - 0.42,
+          z + (z2 - z) * u,
+          1,
+          [0xffd27a, C, 0xff8a4a][(k + i + pas) % 3]
+        );
+      }
+      const NF = pas > 1 ? 21 : 11,
+        ang = Math.atan2(x2 - x, z2 - z);
+      for (let k = 0; k < NF; k++) {
+        const u = (k + 0.5) / NF;
+        if (Math.abs(((u * (par + 1) + 0.5) % 1) - 0.5) < (pas > 1 ? 0.09 : 0.16)) continue; // pas sur un lampion
+        b.add(K.prism(TRI, 0.014), {
+          p: [x + (x2 - x) * u, vieFeteCorde(u, pas) - 0.03, z + (z2 - z) * u],
           r: [0, ang + Math.PI / 2, 0],
           c: FAN[(k + i) % 4],
           jit: 0
-        }
-      );
+        });
+      }
     }
   }
   return { parts: [{ name: 'body', b }], bake: { ground: 0.12, groundH: 0.5 } };
@@ -162,44 +170,48 @@ function vieFeteDecor() {
   if (VFE.g && VFE.sig === sig && VFE.g.parent === PAY.root) return;
   vieFeteOter();
   const col = new THREE.Color(VIE_T.fetes[f.th].c),
+    chaud = new THREE.Color(0xff9a3a).lerp(col, 0.25),
     G = new THREE.Group(),
     y = hAt(L.x, L.z),
-    m = mdlOf('vie.fete', { R: L.mats, c: col.getHex() }, f.th + 'R' + L.mats, { cast: false });
-  G.add(m);
-  // les halos : un par mât, et une grande lueur chaude sur la place (plus forts la nuit)
-  VFE.halos = [];
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * 6.2832,
-      sp = new THREE.Sprite(
+    m = mdlOf('vie.fete', { R: L.mats, c: col.getHex() }, f.th + 'R' + L.mats, { cast: false }),
+    par = vieFetePar(),
+    lueur = (x, y, z, k, c) => {
+      const sp = new THREE.Sprite(
         new THREE.SpriteMaterial({
           map: vieFeteHaloTex(),
-          color: col,
+          color: c,
           transparent: true,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
           fog: false
         })
       );
-    sp.position.set(Math.sin(a) * L.mats, 4.98, Math.cos(a) * L.mats);
-    sp.userData.rnSans = 1;
-    G.add(sp);
-    VFE.halos.push(sp);
+      sp.position.set(x, y, z);
+      sp.userData.rnSans = 1;
+      sp.userData.k = k;
+      G.add(sp);
+      return sp;
+    };
+  G.add(m);
+  // les halos : un par lampion (plus forts la nuit), et une grande lueur chaude sur la place
+  VFE.halos = [];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * 6.2832,
+      x = Math.sin(a) * L.mats,
+      z = Math.cos(a) * L.mats;
+    VFE.halos.push(lueur(x, VFE_H + 0.4, z, 1, chaud));
+    for (const pas of VFE_PAS) {
+      const a2 = ((i + pas) / 8) * 6.2832,
+        x2 = Math.sin(a2) * L.mats,
+        z2 = Math.cos(a2) * L.mats;
+      for (let k = 1; k <= par; k++) {
+        const u = k / (par + 1);
+        VFE.halos.push(lueur(x + (x2 - x) * u, vieFeteCorde(u, pas) - 0.42, z + (z2 - z) * u, 0.62, chaud));
+      }
+    }
   }
-  const nappe = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: vieFeteHaloTex(),
-      color: 0x6e4a1e,
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      fog: false
-    })
-  );
-  nappe.position.set(0, 2.2, 0);
-  nappe.scale.set(L.mats * 3.2, 9, 1);
-  nappe.userData.rnSans = 1;
-  G.add(nappe);
-  VFE.nappe = nappe;
+  VFE.nappe = lueur(0, 2.2, 0, 1, new THREE.Color(0x6e4a1e));
+  VFE.nappe.scale.set(L.mats * 3.2, 9, 1);
   G.position.set(L.x, y, L.z);
   PAY.root.add(G);
   VFE.g = G;
@@ -229,7 +241,7 @@ function vieFeteTick(now, nuit) {
   }
   vieFeteDecor();
   // la musique de fête, tant qu'on est sur l'île (les jeux ont la leur)
-  if (typeof MUSIQUE === 'object' && !window.__nomus) {
+  if (typeof MUSIQUE === 'object') {
     const v = MUSIQUE.etat().voulu;
     if (v === 'ile' || v === 'ilenuit') {
       MUSIQUE.jouer('fete');
@@ -330,15 +342,15 @@ function vieFeteImage(dt, t) {
   const nuit = typeof RN === 'object' && RN.on && RN.A ? RN.A.nuit || 0 : 0,
     k = 0.3 + 0.7 * nuit;
   VFE.halos.forEach((h, i) => {
-    const s = (1.7 + 2.3 * nuit) * (1 + 0.07 * Math.sin(t * 8 + i * 2.1) + 0.04 * Math.sin(t * 19 + i));
+    const s = h.userData.k * (1.5 + 1.9 * nuit) * (1 + 0.07 * Math.sin(t * 8 + i * 2.1) + 0.04 * Math.sin(t * 19 + i));
     h.scale.set(s, s, 1);
-    h.material.opacity = k;
+    h.material.opacity = k * 0.8;
   });
-  if (VFE.nappe) VFE.nappe.material.opacity = 0.15 + 0.75 * nuit;
+  if (VFE.nappe) VFE.nappe.material.opacity = 0.1 + 0.45 * nuit;
   if (nuit > 0.6 && typeof cbPart === 'function' && Math.hypot(LB.x - VFE.lieu.x, LB.z - VFE.lieu.z) < 160) {
     VFE.feuT -= dt;
     if (VFE.feuT <= 0) {
-      VFE.feuT = 1.4 + Math.random() * 2.2;
+      VFE.feuT = 0.7 + Math.random() * 1.3;
       vieFeteFeu();
     }
   }
@@ -352,12 +364,12 @@ function vieFeteFeu() {
     y = hAt(L.x, L.z) + 24 + Math.random() * 14,
     el = vieTire(HEROS),
     m = cbGM(el);
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 44; i++) {
     const u = Math.random() * 2 - 1,
       th = Math.random() * 6.2832,
       q = Math.sqrt(1 - u * u),
       v = 7 + Math.random() * 3;
-    cbPart(x, y, z, q * Math.cos(th) * v, u * v + 2, q * Math.sin(th) * v, m, 1 + Math.random() * 0.7, 1.1, 7);
+    cbPart(x, y, z, q * Math.cos(th) * v, u * v + 2, q * Math.sin(th) * v, m, 1.3 + Math.random() * 0.9, 1.5, 6);
   }
   cbFlash(x, y, z, 6, el);
   VFE.feux = (VFE.feux || 0) + 1;

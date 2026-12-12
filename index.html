@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V22.12</title>
+<title>Abtest. V22.13</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -4123,6 +4123,101 @@ html.pivert .pm-l.amel {
 html.pivert .pm-prix:active {
   background: rgba(220, 195, 90, 0.14);
 }
+
+/* (le livre, lot 1) la vie du village, sur son île d'essai : le visage de l'encart, la fiche d'un villageois, le détail de l'humeur (lobby/vie-fiche.js, #vieV) */
+.ath-encart.vie-enc {
+  padding-right: 44px;
+  min-height: 40px;
+}
+.vie-visage {
+  position: absolute;
+  right: 7px;
+  top: 6px;
+  width: 30px;
+  height: 30px;
+  pointer-events: auto;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+}
+.vie-visage::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.vie-visage svg,
+.vie-v {
+  display: block;
+  flex: none;
+}
+#vieV .pm-l {
+  box-sizing: border-box;
+}
+#vieV .pm-l.amel .pm-val b {
+  color: var(--gold);
+}
+#vieV .pm-l .vie-ph {
+  object-fit: contain;
+  background: rgba(0, 0, 0, 0.25);
+}
+#vieV .pm-l .pm-val small {
+  white-space: normal;
+  line-height: 1.2;
+}
+#vieV .bp-page {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#vieV .bp-r.vie-ok {
+  border-color: var(--pv-vert, #7da35a);
+}
+.vie-pts {
+  flex: none;
+  min-width: 44px;
+  text-align: right;
+  font: 800 16px var(--display);
+}
+.vie-pts.p {
+  color: var(--pv-vert, #7da35a);
+}
+.vie-pts.m {
+  color: var(--pv-rouge, #c23f55);
+}
+.vie-pct {
+  flex: none;
+  font: 800 15px var(--display);
+  color: var(--gold);
+}
+.vie-jauge {
+  position: relative;
+  height: 12px;
+  margin: 4px 8px 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c23f55, #b9a68a 45%, #7da35a);
+  border: 1px solid var(--line);
+}
+.vie-jauge i {
+  position: absolute;
+  top: -5px;
+  width: 8px;
+  height: 20px;
+  margin-left: -4px;
+  border-radius: 4px;
+  background: #efe4d0;
+  border: 1.5px solid #24170f;
+}
+.vie-jl {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 8px 2px;
+  color: var(--mute);
+  font-size: 11px;
+}
+.vie-jl b {
+  color: var(--fg);
+  font: 700 14px var(--display);
+}
 </style>
 
 <div id="stage">
@@ -4163,6 +4258,7 @@ html.pivert .pm-prix:active {
 
 
 <div id="batV" class="veil pm" hidden></div>
+<div id="vieV" class="veil pm" hidden></div>
 <div id="netV" class="veil pm" hidden></div>
 <div id="crewV" class="veil pm" hidden></div>
 <div id="absV" class="veil pm" hidden></div>
@@ -8794,7 +8890,8 @@ mb: Number.isFinite(r.mb) && r.mb > 0 ? r.mb : undefined,
 atel: r.atel ? 1 : undefined,
 chf: Array.isArray(r.chf) ? r.chf : undefined,
 carr: r.carr && typeof r.carr === 'object' && !Array.isArray(r.carr) ? r.carr : undefined,
-beb: r.beb && typeof r.beb === 'object' && !Array.isArray(r.beb) ? r.beb : undefined
+beb: r.beb && typeof r.beb === 'object' && !Array.isArray(r.beb) ? r.beb : undefined,
+vie: r.vie && typeof r.vie === 'object' && !Array.isArray(r.vie) ? r.vie : undefined
 };
 } catch (_) {}
 if (!save.hl || typeof save.hl !== 'object') {
@@ -35295,6 +35392,11 @@ tone('square', 180, 60, 0.08, 0.16 * k, { lp: 1400 });
 noise(0.025, 0.12 * k, 'highpass', 5000);
 }
 },
+sifflet() {
+if (!ok('sifflet', 500)) return;
+tone('sine', 2300, 2700, 0.14, 0.2);
+tone('sine', 2700, 2500, 0.34, 0.2, { d: 0.16 });
+},
 hit() {
 if (ok('hit', 45)) noise(0.035, 0.1, 'bandpass', 2600, 0, { q: 1.5 });
 },
@@ -35510,6 +35612,69 @@ mel: [
 [69, 24, 2],
 [65, 26, 2],
 [64, 28, 4]
+]
+},
+fete: {
+bpm: 132,
+style: 'aventure',
+lead: 'luth',
+acc: [
+[43, [55, 59, 62]],
+[48, [55, 60, 64]],
+[43, [55, 59, 62]],
+[50, [57, 62, 66]],
+[40, [55, 59, 64]],
+[48, [55, 60, 64]],
+[50, [57, 62, 66]],
+[43, [55, 59, 62]]
+],
+mel: [
+[79, 0, 0.5],
+[83, 0.5, 0.5],
+[86, 1, 1],
+[83, 2, 0.5],
+[79, 2.5, 0.5],
+[83, 3, 1],
+[84, 4, 0.5],
+[88, 4.5, 0.5],
+[91, 5, 1],
+[88, 6, 0.5],
+[84, 6.5, 0.5],
+[86, 7, 1],
+[83, 8, 0.5],
+[86, 8.5, 0.5],
+[91, 9, 1],
+[86, 10, 0.5],
+[83, 10.5, 0.5],
+[79, 11, 1],
+[81, 12, 0.5],
+[86, 12.5, 0.5],
+[90, 13, 1],
+[86, 14, 1],
+[81, 15, 1],
+[79, 16, 0.5],
+[83, 16.5, 0.5],
+[88, 17, 1],
+[91, 18, 0.5],
+[88, 18.5, 0.5],
+[83, 19, 1],
+[84, 20, 0.5],
+[88, 20.5, 0.5],
+[91, 21, 1],
+[88, 22, 0.5],
+[86, 22.5, 0.5],
+[84, 23, 1],
+[86, 24, 0.5],
+[90, 24.5, 0.5],
+[93, 25, 1],
+[90, 26, 0.5],
+[86, 26.5, 0.5],
+[81, 27, 1],
+[79, 28, 0.5],
+[83, 28.5, 0.5],
+[86, 29, 0.5],
+[83, 29.5, 0.5],
+[79, 30, 2]
 ]
 },
 ile5: {
@@ -43451,7 +43616,7 @@ toast('Tu incarnes ' + EL[el].hero);
 }
 lobSync();
 }
-const LPAN = ['cielV', 'batV', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(
+const LPAN = ['cielV', 'batV', 'vieV', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(
 JEUX.map(J => J.menu.el)
 ),
 lobOv = () => LPAN.some(id => !$(id).hidden) || !$('tree').hidden || !$('mapV').hidden || !$('end').hidden;
@@ -46012,6 +46177,10 @@ if (N.k === 'guide') {
 guideTalk();
 return;
 }
+if (N.k === 'pnj') {
+vieFiche(N.N.P);
+return;
+}
 if (N.B && !N.B.o && typeof chanEnCours === 'function' && chanEnCours(N.B) && N.k !== 'heros') {
 if (chanPeutAcc()) chanAccOuvrir(N.B);
 else {
@@ -48160,6 +48329,7 @@ crew || CREW.on ? crewNomIle() : VISIT.on ? 'Visite' : 'Mon île',
 );
 matEncartIcones();
 essaiEncart();
+vieEncartTick();
 }
 function lobArmes() {
 ath.armes(
@@ -49298,6 +49468,12 @@ return [o[0] + d[0] * 0.8 + rx * 0.17, o[1] + d[1] * 0.8 - 0.15, o[2] + d[2] * 0
 }
 function cbHurt(g, dmg, el, o) {
 o = o || {};
+if (g.k === 'pnj') {
+vieCoup(g.ref, o, el);
+if (CB.grp) CB.grp.n++;
+else ath.touche({});
+return;
+}
 if (g.k === 'man') cbHurtMan(g.ref, dmg, el, o, g.y + g.h * 0.8);
 else if (g.k === 'dra')
 drgHurt(g, dmg, el, o);
@@ -49365,7 +49541,7 @@ return cbGroupe(() => cbAoe1(x, z, r, dmg, el, o));
 function cbAoe1(x, z, r, dmg, el, o) {
 o = o || {};
 let n = 0;
-for (const g of cbTargets()) {
+for (const g of cbTargets().concat(vieCibles())) {
 const d = Math.hypot(g.x - x, g.z - z);
 if (d > r + g.r) continue;
 const l = d || 1,
@@ -49385,7 +49561,7 @@ vz = z2 - z1,
 l2 = vx * vx + vz * vz || 1,
 l = Math.sqrt(l2);
 let n = 0;
-for (const g of cbTargets()) {
+for (const g of cbTargets().concat(vieCibles())) {
 const t = Math.max(0, Math.min(1, ((g.x - x1) * vx + (g.z - z1) * vz) / l2));
 if (Math.hypot(g.x - x1 - vx * t, g.z - z1 - vz * t) > w + g.r) continue;
 const kn = o.kn || 0;
@@ -49415,7 +49591,7 @@ const m = cbMods(),
 el = wEl(w),
 he = elH(tHero),
 has = x => el === x || he === x,
-cibS = cbTargets(),
+cibS = cbTargets().concat(vieCibles()),
 cib = cibS.concat(drgCibles(), bebCibles()),
 o = cbEye(),
 d0 = cbDir(o, cib),
@@ -49585,7 +49761,7 @@ LB.tool === 'arme' &&
 ath.visee &&
 !WT[tWeap].scope &&
 CB.cd <= 0 &&
-cbOnTarget(cbEye(), cbTargets().concat(drgCibles(), bebCibles()))
+cbOnTarget(cbEye(), cbTargets().concat(drgCibles(), bebCibles(), vieCibles()))
 )
 cbFire(false);
 const kd = Math.exp(-dt * 6);
@@ -50748,6 +50924,7 @@ $('lDevP').innerHTML =
 B('x', 'Fermer ✕') +
 essaiDevHtml() +
 packsDevHtml(B) +
+vieDevHtml(B) +
 rnDevHtml(B) +
 palDevHtml(B) +
 B('charte', 'La charte du pivert') +
@@ -50805,7 +50982,8 @@ devKeep();
 else if (a === 'faux') LN.faux = !LN.faux;
 else if (a === 'rflou')
 ROUE.flou = !ROUE.flou;
-else if (rnDev(a)) {
+else if (vieDev(a)) {
+} else if (rnDev(a)) {
 } else if (palDev(a))
 return;
 else if (a === 'pks')
@@ -51355,7 +51533,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V22.12', secret: devSecret }
+version: { texte: 'V22.13', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -52802,6 +52980,541 @@ d.innerHTML =
 action: null
 };
 }
+const VIE_CLE = 'ile5-livre';
+const VIE_T = {
+noms: [
+['Maël', 'Aubin', 'Côme', 'Timéo', 'Léandre', 'Octave', 'Félix', 'Lucian', 'Basile', 'Gaspard'],
+['Lison', 'Zélie', 'Céleste', 'Aurore', 'Mirabelle', 'Capucine', 'Églantine', 'Solène', 'Séraphine', 'Alizé'],
+['Anselme', 'Barnabé', 'Hyacinthe', 'Orphée', 'Éole', 'Augustin', 'Théodule', 'Balthazar', 'Aristide', 'Firmin']
+],
+amitie: {
+min: -100,
+max: 100,
+paliers: [
+[-40, 'ne veut plus te voir'],
+[-10, 'se méfie de toi'],
+[15, 'te connaît à peine'],
+[45, 't’aime bien'],
+[80, 'te compte parmi ses amis'],
+[101, 'te considère comme de la famille']
+],
+parler: 1,
+platAime: 15,
+platAutre: 5,
+decorAime: 10,
+feteAimee: 6,
+service: 8,
+pardon: 10,
+coup: -12,
+temoin: -4
+},
+plats: {
+soupe: { n: 'Soupe de nuage', un: 'une soupe de nuage', prix: 30 },
+tourte: { n: 'Tourte aux champignons', un: 'une tourte aux champignons', prix: 40 },
+brochette: { n: 'Brochette du dragon', un: 'une brochette du dragon', prix: 50 },
+ragout: { n: 'Ragoût du mineur', un: 'un ragoût du mineur', prix: 45 },
+salade: { n: 'Salade des jardins', un: 'une salade des jardins', prix: 30 },
+tarte: { n: 'Tarte aux étoiles', un: 'une tarte aux étoiles', prix: 60 }
+},
+platsMax: 9,
+decors: ['fleurs', 'lanterne', 'fontaine', 'statue', 'arbre', 'banniere', 'champi', 'buisson', 'palmier', 'astre'],
+decorRayon: 26,
+fetes: {
+lanternes: { n: 'Fête des lanternes', c: '#ffb35a' },
+moisson: { n: 'Banquet des moissons', c: '#ffd76a' },
+etoiles: { n: 'Nuit des étoiles filantes', c: '#9fd8ff' },
+vents: { n: 'Bal des vents', c: '#b9f0c8' }
+},
+humeur: {
+base: 50,
+grognon: 35,
+content: 65,
+prod: 0.15,
+repas: 8,
+logis: 8,
+serre: -10,
+logisBase: 4,
+logisNiv: 2,
+decors: 8,
+decorsPlein: 16,
+decorAime: 1,
+decorAimeMax: 4,
+loisirs: 8,
+loisir: 2,
+travail: -10,
+travailOk: 0.6,
+plat: [3, 24],
+platsMax: 12,
+attaque: [-12, 8],
+defense: [4, 8],
+coup: [-2, 6],
+coupsMax: -12,
+brute: -15,
+fete: [10, 24],
+fier: [8, 24],
+rale: [-8, 24],
+heuresArrive: 3,
+heuresPart: 6,
+plusMax: 2,
+quetes: [0.6, 1, 1.5],
+visiteurs: [0.5, 1, 1.5]
+},
+fete: {
+seuil: 90,
+duree: 3600,
+bonus: 0.25,
+parJour: 1,
+danseurs: 10,
+lanternes: 56
+},
+coups: {
+boude: 24,
+prix: 0.25,
+prixBrute: 0.15,
+fuite: 4.5,
+fuiteV: 3.4,
+temoins: 16,
+rumeur: 5,
+bruteA: 6,
+bruteFin: 2,
+oubli: 20,
+pardonOubli: 3,
+fuiteBrute: 9,
+reparerMb: 20,
+reparerOr: 60,
+aider: 12,
+aiderDist: 3.2,
+gardes: true,
+gardeVoit: 28,
+gardeSuit: 14
+}
+};
+const VIE_PLATS = Object.keys(VIE_T.plats),
+VIE_FETES = Object.keys(VIE_T.fetes),
+VV = { o: null, sig: '', hu: null, huT: 0, ev: 0 };
+function vieOpts() {
+if (!VV.o) {
+let o = null;
+try {
+o = JSON.parse(localStorage.getItem(VIE_CLE) || '{}');
+} catch (_) {}
+VV.o = o && typeof o === 'object' ? o : {};
+}
+return VV.o;
+}
+function vieOptPose(k, v) {
+vieOpts()[k] = v;
+try {
+localStorage.setItem(VIE_CLE, JSON.stringify(VV.o));
+} catch (_) {}
+}
+function vieIci() {
+const e = window.ESSAI && window.ESSAI.essai && window.ESSAI.essai();
+return !!(e && e.sorte === 'mien') && !(typeof VISIT === 'object' && VISIT.on);
+}
+const vieOn = () => vieIci() && vieOpts().l1 !== 0;
+function vieS() {
+let s = save.vie;
+if (!s || typeof s !== 'object' || Array.isArray(s)) s = save.vie = {};
+if (!s.h || typeof s.h !== 'object' || Array.isArray(s.h)) s.h = {};
+if (!s.pl || typeof s.pl !== 'object') s.pl = {};
+if (!Array.isArray(s.ev)) s.ev = [];
+if (!s.br || typeof s.br !== 'object') s.br = { n: 0, t: Date.now(), on: 0 };
+if (!Number.isFinite(s.plus)) s.plus = 0;
+if (!Number.isFinite(s.n)) s.n = 0;
+return s;
+}
+const vieMoi = () => 'moi';
+const viePseudo = () => (typeof LN === 'object' && LN.nm ? LN.nm : 'toi');
+const vieJour = t => Math.floor(((t || Date.now()) - new Date().getTimezoneOffset() * 60000) / 864e5);
+const vieTire = L => L[Math.floor(Math.random() * L.length)];
+function vieNouveau(q, tenue) {
+const s = vieS(),
+pris = new Set(Object.values(s.h).map(p => p.n)),
+t = tenue === undefined ? Math.floor(Math.random() * 3) : tenue,
+libres = VIE_T.noms[t].filter(n => !pris.has(n)),
+tous = [].concat(...VIE_T.noms).filter(n => !pris.has(n)),
+nom = libres.length ? vieTire(libres) : tous.length ? vieTire(tous) : vieTire(VIE_T.noms[t]) + ' ' + (s.n + 1),
+p = {
+id: 'p' + ++s.n,
+q,
+n: nom,
+t,
+j: 'libre',
+g: [vieTire(VIE_PLATS), vieTire(VIE_T.decors.filter(k => CAT[k])), vieTire(VIE_FETES)],
+m: {}
+};
+s.h[p.id] = p;
+return p;
+}
+function vieMem(p, qui) {
+qui = qui || vieMoi();
+if (!p.m || typeof p.m !== 'object') p.m = {};
+if (!p.m[qui] || typeof p.m[qui] !== 'object') p.m[qui] = { a: 0, s: 0, c: 0, k: 0 };
+return p.m[qui];
+}
+function vieAmitie(p, d, quoi) {
+const m = vieMem(p),
+A = VIE_T.amitie;
+m.a = Math.max(A.min, Math.min(A.max, (m.a || 0) + d));
+if (quoi) m.d = [quoi, Date.now()];
+return m.a;
+}
+const viePalier = a => VIE_T.amitie.paliers.findIndex(q => a < q[0]),
+vieBoude = p => (vieMem(p).b || 0) > Date.now();
+const VIE_METIER = {
+mineur: ['mineur', 'mineuse'],
+forgeron: ['forgeron', 'forgeronne'],
+marchande: ['marchand', 'marchande'],
+porteur: ['porteur', 'porteuse'],
+garde: ['garde', 'garde'],
+carrier: ['carrier', 'tailleuse de Marbrufle'],
+troupe: ['soldat du Camp', 'soldate du Camp'],
+veille: ['veilleur de nuit', 'veilleuse de nuit'],
+libre: ['sans métier', 'sans métier']
+};
+const vieMetier = p => (VIE_METIER[p.j] || VIE_METIER.libre)[p.t === 1 ? 1 : 0],
+vieE = p => (p.t === 1 ? 'e' : '');
+function vieSorte(N) {
+return N.an ? '' : N.veille ? 'v' : N.job && N.job.k === 'troupe' ? 't' : 'h';
+}
+function vieApresMake() {
+if (!vieOn() || typeof PAY !== 'object' || !PAY.pnj) return;
+const s = vieS();
+for (const q of ['h', 't', 'v']) {
+const L = PAY.pnj.filter(N => vieSorte(N) === q),
+jk = N => (q === 'v' ? 'veille' : N.job ? N.job.k : 'libre');
+let G = Object.values(s.h).filter(p => p.q === q && !p.hors);
+const dehors = Object.values(s.h).filter(p => p.q === q && p.hors);
+while (G.length < L.length && dehors.length) {
+const p = dehors.shift();
+delete p.hors;
+G.push(p);
+}
+const libresN = L.slice();
+const pris = new Set(),
+donne = (N, p) => {
+N.P = p;
+pris.add(p.id);
+libresN.splice(libresN.indexOf(N), 1);
+p.j = jk(N);
+};
+for (const N of L.slice()) {
+const p = G.find(p => !pris.has(p.id) && p.j === jk(N));
+if (p) donne(N, p);
+}
+for (const N of libresN.slice()) {
+const p = G.find(p => !pris.has(p.id)) || vieNouveau(q, N.vv);
+donne(N, p);
+}
+for (const p of G) if (!pris.has(p.id)) p.hors = 1;
+}
+for (const N of PAY.pnj) if (N.P) vieHabit(N);
+VV.hu = null;
+persist();
+}
+function vieHabit(N) {
+const p = N.P;
+if (!p || N.vv === p.t || typeof mdlOf !== 'function') return;
+const th = PAY.th,
+o = N.veille ? 'garde' : N.job ? (N.job.k === 'troupe' ? 'troupe' : N.job.o) : undefined,
+g = mdlOf('pnj.villageois', { th, v: p.t, o }, 't' + th + 'v' + p.t + (o ? 'o' + o : ''), { cast: false });
+PAY.root.remove(N.g);
+g.position.copy(N.g.position);
+g.rotation.y = N.g.rotation.y;
+N.g = g;
+N.lant = null;
+N.vv = p.t;
+PAY.root.add(g);
+}
+const vieGens = q =>
+Object.values(vieS().h)
+.filter(p => !p.hors && (!q || p.q === q))
+.sort((a, b) => +a.id.slice(1) - +b.id.slice(1));
+const vieN = p => ((typeof PAY === 'object' && PAY.pnj) || []).find(N => N.P === p) || null;
+function vieChez(p) {
+const N = vieN(p),
+B = N && (N.B || save.vil.find(B => B.id === N.home)),
+H =
+typeof RNM === 'object' && RNM.sites && RNM.sites.hameaux && RNM.sites.hameaux.length ? RNM.sites.hameaux : null;
+if (H) {
+const i = (+p.id.slice(1) || 0) % H.length;
+return { x: H[i].x, z: H[i].z, nom: 'une maison du hameau', hameau: i };
+}
+if (B)
+return {
+x: B.x,
+z: B.z,
+nom: ('près de ' + (typeof parArt === 'function' ? parArt(B.t) : CAT[B.t].n))
+.replace('de le ', 'du ')
+.replace('de les ', 'des '),
+B
+};
+return null;
+}
+function vieDecorPres(p) {
+const c = vieChez(p);
+if (!c) return false;
+const R = VIE_T.decorRayon + (c.B ? rOf(c.B) : 0);
+return save.vil.some(B => B.t === p.g[1] && Math.hypot(B.x - c.x, B.z - c.z) < R);
+}
+function vieEv(k, v) {
+if (!vieOn()) return;
+const s = vieS();
+s.ev.push({ k, t: Date.now(), v: v === undefined ? 1 : v });
+if (s.ev.length > 60) s.ev.splice(0, s.ev.length - 60);
+VV.hu = null;
+persist();
+}
+function vieBebes(B, k) {
+if (!vieOn()) return;
+const s = vieS(),
+id = k + B.id;
+s.beb = Array.isArray(s.beb) ? s.beb : [];
+if (s.beb.includes(id)) return;
+s.beb.push(id);
+if (s.beb.length > 12) s.beb.shift();
+vieEv(k);
+if (k === 'defense') vieDire('Les bébés dragons sont repoussés : le village respire');
+}
+function vieEvSomme(k, now) {
+const H = VIE_T.humeur,
+B = H[k];
+let a = 0;
+for (const e of vieS().ev)
+if (e.k === k) {
+const h = (now - e.t) / 3.6e6;
+if (h >= 0 && h < B[1]) a += B[0] * (e.v || 1) * (1 - h / B[1]);
+}
+return a;
+}
+function vieHumeurCalc() {
+const H = VIE_T.humeur,
+now = Date.now(),
+vil = save.vil,
+evo = Math.max(1, Math.min(6, save.evo || 1)),
+niv = t => metNiv(vil, t),
+P = [],
+M = [],
+met = (t, v, k) => {
+v = Math.round(v);
+if (v > 0) P.push([t, v, k || '']);
+else if (v < 0) M.push([t, v, k || '']);
+};
+const tv = niv('taverne'),
+tvMx = Math.min(evo, (CAT.taverne && CAT.taverne.mx) || 3);
+if (!tv) met('Pas de Taverne : on mange froid', -H.repas, 'repas');
+else if (tv >= tvMx) met('Bons repas : la Taverne est au niveau ' + tv, H.repas);
+else met('La Taverne (niveau ' + tv + ') ne suit plus l’île : on mange mal', -H.repas * (1 - tv / tvMx), 'repas');
+met('Les plats que tu as offerts', Math.min(H.platsMax, vieEvSomme('plat', now)));
+const pl = niv('maison'),
+plMx = Math.min(evo, (CAT.maison && CAT.maison.mx) || 3),
+hab = metHab(),
+places = H.logisBase + H.logisNiv * pl;
+if (pl >= plMx && pl) met('Belles maisons : le Palais est au niveau ' + pl, H.logis);
+else if (pl)
+met('Maisons moches : le Palais (niveau ' + pl + ') est en retard sur l’île', -H.logis * (1 - pl / plMx), 'logis');
+else met('Pas de maison pour les habitants', -H.logis, 'logis');
+if (hab > places) met('Maisons serrées : ' + hab + ' habitants pour ' + places + ' places', H.serre, 'serre');
+const dec = vil.filter(B => CAT[B.t] && !CAT[B.t].up && CAT[B.t].c).length;
+met(dec + ' décor' + (dec > 1 ? 's' : '') + ' sur l’île', (H.decors * Math.min(dec, H.decorsPlein)) / H.decorsPlein);
+const aime = vieGens().filter(vieDecorPres).length;
+met(
+aime + ' villageois ' + (aime > 1 ? 'ont' : 'a') + ' son décor préféré près de chez lui',
+Math.min(H.decorAimeMax, aime) * H.decorAime
+);
+const lois = ['taverne', 'musee', 'sanct', 'fontaine', 'astre', 'statue'].filter(t =>
+vil.some(B => B.t === t)
+).length;
+met(lois + ' lieu' + (lois > 1 ? 'x' : '') + ' de loisir', Math.min(H.loisirs, lois * H.loisir));
+const R = metRep(),
+tr = hab - metLibres(R),
+part = hab ? tr / hab : 0;
+if (part > H.travailOk)
+met(
+'Trop de travail : ' + tr + ' habitants sur ' + hab + ' au travail',
+(H.travail * (part - H.travailOk)) / (1 - H.travailOk),
+'travail'
+);
+met('La dernière fête', vieEvSomme('fete', now));
+met('Un visiteur aidé : le village est fier', vieEvSomme('fier', now));
+met('Les bébés dragons repoussés', vieEvSomme('defense', now));
+met('Une attaque de bébés dragons', vieEvSomme('attaque', now), 'attaque');
+met('Un visiteur chassé : le village râle', vieEvSomme('rale', now), 'rale');
+met('Des villageois frappés', Math.max(H.coupsMax, vieEvSomme('coup', now)), 'coup');
+if (vieBrute()) met('Tu es la brute du village', H.brute, 'brute');
+if (vieS().dev) met('Coup de pouce du mode DEV', vieS().dev);
+const v = Math.max(
+0,
+Math.min(100, Math.round(H.base + P.reduce((a, q) => a + q[1], 0) + M.reduce((a, q) => a + q[1], 0)))
+);
+P.sort((a, b) => b[1] - a[1]);
+M.sort((a, b) => a[1] - b[1]);
+return { v, etat: v < H.grognon ? 0 : v > H.content ? 2 : 1, plus: P, moins: M };
+}
+function vieHumeur() {
+const now = performance.now();
+if (!VV.hu || now - VV.huT > 2000) {
+VV.hu = vieHumeurCalc();
+VV.huT = now;
+}
+return VV.hu;
+}
+const VIE_ETATS = ['grognon', 'normal', 'content'];
+function vieProd() {
+if (!vieOn()) return 1;
+const H = VIE_T.humeur,
+v = vieHumeur().v;
+return (
+1 +
+H.prod *
+Math.max(
+-1,
+Math.min(
+1,
+v < H.grognon ? (v - H.grognon) / H.grognon : v > H.content ? (v - H.content) / (100 - H.content) : 0
+)
+)
+);
+}
+const vieQuetesK = () => (vieOn() ? VIE_T.humeur.quetes[vieHumeur().etat] : 1),
+vieVisiteursK = () => (vieOn() ? VIE_T.humeur.visiteurs[vieHumeur().etat] : 1);
+function vieHabPlus() {
+if (!vieOn() || !save.vie || !Number.isFinite(save.vie.plus)) return 0;
+return Math.max(-VIE_T.humeur.plusMax, Math.min(VIE_T.humeur.plusMax, save.vie.plus));
+}
+function vieHabitants() {
+const s = vieS(),
+H = VIE_T.humeur,
+e = vieHumeur().etat,
+now = Date.now();
+if (!s.hu || s.hu.e !== e) s.hu = { e, t: now };
+const d = e === 2 ? H.heuresArrive : e === 0 ? H.heuresPart : 0;
+if (!d || now - s.hu.t < d * 3.6e6) return;
+s.hu.t = now;
+const avant = metHab();
+if (e === 2 && s.plus < H.plusMax) {
+s.plus++;
+if (metHab() === avant) {
+s.plus--;
+return;
+}
+VV.arrive = 1;
+vieDire('Le village est content : un nouvel habitant s’installe', 'new');
+} else if (e === 0 && s.plus > -H.plusMax) {
+const L = vieGens('h'),
+libres = L.filter(p => p.j === 'libre'),
+p = (libres.length ? libres : L).sort((a, b) => (vieMem(a).a || 0) - (vieMem(b).a || 0))[0];
+s.plus--;
+if (metHab() === avant || !p) {
+s.plus++;
+return;
+}
+p.hors = 1;
+vieDire(p.n + ' en a assez : ' + (p.t === 1 ? 'elle' : 'il') + ' quitte le village', '');
+} else return;
+VV.hu = null;
+persist();
+}
+function vieDire(t, marque) {
+toast(t, marque ? { marque } : undefined);
+toastT = 5;
+}
+function vieBrutalite() {
+const s = vieS(),
+C = VIE_T.coups,
+now = Date.now(),
+d = (now - (s.br.t || now)) / 60000 / C.oubli;
+if (d > 0.01) {
+s.br.n = Math.max(0, (s.br.n || 0) - d);
+s.br.t = now;
+}
+if (!s.br.on && s.br.n >= C.bruteA) s.br.on = 1;
+else if (s.br.on && s.br.n < C.bruteFin) s.br.on = 0;
+return s.br;
+}
+const vieBrute = () => vieOn() && !!vieBrutalite().on;
+function viePrixK() {
+if (!vieOn()) return 1;
+const C = VIE_T.coups;
+return (
+(vieGens('h').some(p => p.j === 'marchande' && vieBoude(p)) ? 1 + C.prix : 1) * (vieBrute() ? 1 + C.prixBrute : 1)
+);
+}
+function vieDevHtml(B) {
+if (!vieIci()) return '';
+const on = vieOpts().l1 !== 0;
+let h = B('vie:l1', 'Le livre · lot 1 : la vie du village : ' + (on ? 'oui' : 'non'), on);
+if (on) {
+const hu = vieHumeur();
+h +=
+B('vie:hp', '· Humeur + 15 (là : ' + hu.v + ', ' + VIE_ETATS[hu.etat] + ')') +
+B('vie:hm', '· Humeur − 15') +
+B('vie:h0', '· Humeur : enlever mes coups de pouce', !!vieS().dev) +
+B(
+'vie:fete',
+typeof vieFeteOn === 'function' && vieFeteOn() ? '· Arrêter la fête' : '· Lancer la fête du village'
+) +
+B('vie:plats', '· Un plat de chaque dans ma besace') +
+B('vie:boude', '· Faire bouder le villageois le plus proche') +
+B('vie:brute', '· Devenir la brute du village', vieBrute()) +
+B('vie:paix', '· Tout le monde me pardonne') +
+B('vie:temps', '· Avancer de 6 heures (humeur, habitants)') +
+B('vie:raz', '· Remettre la vie du village à zéro');
+}
+return h;
+}
+function vieDev(a) {
+if (typeof a !== 'string' || !a.startsWith('vie:')) return false;
+const s = vieS();
+if (a === 'vie:l1') {
+vieOptPose('l1', vieOpts().l1 !== 0 ? 0 : 1);
+if (typeof vieEteindre === 'function' && !vieOn()) vieEteindre();
+if (typeof pnjMake === 'function') pnjMake();
+} else if (a === 'vie:hp' || a === 'vie:hm') {
+s.dev = (s.dev || 0) + (a === 'vie:hp' ? 15 : -15);
+toast('Humeur du village : ' + vieHumeurCalc().v);
+} else if (a === 'vie:h0') s.dev = 0;
+else if (a === 'vie:fete') {
+if (typeof vieFeteOn === 'function' && vieFeteOn()) vieFeteFin(true);
+else if (typeof vieFeteLancer === 'function') vieFeteLancer(true);
+} else if (a === 'vie:plats') {
+for (const k of VIE_PLATS) s.pl[k] = Math.min(VIE_T.platsMax, (s.pl[k] || 0) + 1);
+toast('Un plat de chaque dans ta besace');
+} else if (a === 'vie:boude') {
+const N = typeof vieProche === 'function' ? vieProche(40) : null;
+if (N && typeof vieCoup === 'function') vieCoup(N, {});
+else toast('Aucun villageois près de toi');
+} else if (a === 'vie:brute') {
+s.br = { n: VIE_T.coups.bruteA + 2, t: Date.now(), on: 1 };
+toast('Tu es la brute du village');
+} else if (a === 'vie:paix') {
+for (const p of Object.values(s.h)) {
+const m = vieMem(p);
+m.b = m.r = 0;
+delete m.q;
+if (m.a < 0) m.a = 0;
+}
+s.br = { n: 0, t: Date.now(), on: 0 };
+s.ev = s.ev.filter(e => e.k !== 'coup');
+toast('Tout le monde te pardonne');
+} else if (a === 'vie:temps') {
+const d = 6 * 3.6e6;
+for (const e of s.ev) e.t -= d;
+if (s.hu) s.hu.t -= d;
+s.br.t -= d;
+if (s.f) s.f.t -= d;
+for (const p of Object.values(s.h)) for (const m of Object.values(p.m || {})) if (m.b) m.b -= d;
+toast('6 heures ont passé');
+} else if (a === 'vie:raz') {
+delete save.vie;
+if (typeof vieEteindre === 'function') vieEteindre();
+if (typeof pnjMake === 'function') pnjMake();
+toast('La vie du village repart de zéro');
+}
+VV.hu = null;
+return true;
+}
 const METIERS = [
 { k: 'mineur', b: 'mine', un: 'mineur', des: 'mineurs', o: 'pioche', eff: n => 'récolte +' + 20 * n + ' %' },
 {
@@ -52842,9 +53555,10 @@ const B = vil.find(B => B.t === t && !B.o);
 return B ? lvOf(B) : 0;
 };
 function metHab(vil, evo) {
+const ici = !vil;
 vil = vil || save.vil;
 evo = Math.max(1, Math.min(6, evo || save.evo || 1));
-return Math.min(METHAB, 4 + evo + vil.filter(B => B.t === 'maison').length);
+return Math.max(1, Math.min(METHAB, 4 + evo + vil.filter(B => B.t === 'maison').length + (ici ? vieHabPlus() : 0)));
 }
 function metPostes(k, vil) {
 vil = vil || save.vil;
@@ -52892,9 +53606,9 @@ const r = (save.met && metLire(save.met.r)) || metDefaut(),
 vil = myVil();
 return Math.max(0, Math.min(r[k] || 0, metPostes(k, vil)));
 }
-const metMine = () => 1 + 0.2 * metN('mineur') + 0.1 * metN('porteur'),
-metForge = () => 1 + 0.25 * metN('forgeron'),
-metPrix = () => Math.max(0.5, 1 - 0.05 * metN('marchande'));
+const metMine = () => (1 + 0.2 * metN('mineur') + 0.1 * metN('porteur')) * vieProd(),
+metForge = () => (1 + 0.25 * metN('forgeron')) * vieProd(),
+metPrix = () => Math.max(0.5, 1 - 0.05 * metN('marchande')) * viePrixK();
 function metPeut() {
 return !VISIT.on || crewIci();
 }
@@ -54699,7 +55413,7 @@ return o;
 }
 const carrNb = B => carrAffectes().get(B) || 0,
 carrPostes = B => Math.ceil(carrNiv(B) / 2) + (carrBats()[0] === B ? Math.max(0, metNiv(save.vil, 'mairie') - 1) : 0),
-carrRate = B => Math.round(BAR.carr[carrNiv(B)] * (1 + BAR.carrier * carrNb(B))),
+carrRate = B => Math.round(BAR.carr[carrNiv(B)] * (1 + BAR.carrier * carrNb(B)) * vieProd()),
 carrCap = B => carrRate(B) * BAR.carrCap;
 function carrStock(B) {
 if (!B || !carrCtx()) return 0;
@@ -54990,6 +55704,7 @@ return m;
 function bebTuerMasque(B, i) {
 const k = bebCode() + '|' + B.id;
 BEB.mk[k] = BEB.mk[k] | 0 | (1 << i);
+if (B.dr.every((_, j) => (bebMasque(B) | BEB.mk[k]) & (1 << j))) vieBebes(B, 'defense');
 if (B.id.startsWith('dev')) return;
 const n = B.id.slice(B.id.lastIndexOf(':') + 1),
 m = bebMasque(B) | BEB.mk[k];
@@ -55235,6 +55950,7 @@ vivants = B.dr.filter((_, i) => !(bebMasque(B) & (1 << i))).length;
 if (!A.a && vivants && reste > BEB.avis) {
 A.a = true;
 ath.alerte('🐉 Une bande de bébés dragons arrive · ' + vivants + ' dragons', { duree: 5, cle: 'beb' + B.id });
+vieBebes(B, 'attaque');
 }
 if (!A.d && vivants && reste <= BEB.avis) {
 A.d = true;
@@ -55447,8 +56163,9 @@ dayBoss = d => (d === 5 || d === 8 || d >= 10 ? 1 : 0);
 function payOut(el, u, boss, win, k, part) {
 k = k || 1;
 part = part == null || !Number.isFinite(+part) ? 1 : Math.max(0, Math.min(1, +part));
-const gold = r5((u * GAINS.or + boss * GAINS.orBoss + (win ? GAINS.orWin * part : 0)) * k * kHome()),
-sh = r5((u * GAINS.ecl + boss * GAINS.eclBoss + (win ? GAINS.eclWin * part : 0)) * k * kHall());
+const fk = vieFeteK(),
+gold = r5((u * GAINS.or + boss * GAINS.orBoss + (win ? GAINS.orWin * part : 0)) * k * kHome() * fk),
+sh = r5((u * GAINS.ecl + boss * GAINS.eclBoss + (win ? GAINS.eclWin * part : 0)) * k * kHall() * fk);
 const caisse = crewIci() && crewN() >= 2 ? crewDonAuto(gold) : 0;
 save.gold += gold - caisse;
 save.sh[el] += sh;
@@ -55595,6 +56312,10 @@ lab: 'Butin',
 val: b[0] + (b[1] > 1 ? ' × ' + b[1] : '')
 });
 if (o.pk > 1 && o.gold > 0) L.push({ t: 'Gains ×' + payT(o.pk), cle: 'mult', lab: 'Gains', val: '×' + payT(o.pk) });
+if (vieFeteK() > 1 && o.gold > 0) {
+const pc = '+' + Math.round((vieFeteK() - 1) * 100) + ' %';
+L.push({ t: 'Fête du village : ' + pc + ' d’or et d’éclats', cle: 'fete', lab: 'Fête du village', val: pc });
+}
 if (o.reprise > 1)
 L.push({
 t: 'Prochaine partie · reprend au jour ' + o.reprise,
@@ -55835,6 +56556,7 @@ LB.why = '';
 }
 if (LB.tool === 'main' || roueArme) {
 if (GUIDE.g && !GUIDE.tp) see({ k: 'guide', id: 'guide' }, GUIDE.x, GUIDE.z, 4.4);
+vieVoir(see);
 for (const G of LGAMES) if (Math.abs(LB.y - G.y) < 3) see({ k: 'portal', G, id: G.id }, G.x, G.z, 7.5);
 const pgOn = typeof planGOn === 'function' && planGOn();
 for (const B of save.vil) {
@@ -56140,6 +56862,10 @@ if (near.k === 'wagon' || near.k === 'filon') {
 w = 'Voir';
 t1 = mineLab(near);
 }
+if (near.k === 'pnj') {
+w = 'Parler';
+t1 = vieEtiquette(near.N);
+}
 if (near.k === 'maquette') {
 w = 'Voir';
 t1 = typeof atelMaqLab === 'function' ? atelMaqLab(near.i) : 'Maquette';
@@ -56204,6 +56930,7 @@ terrLocks();
 vilGround();
 }
 payTick(dt, t);
+vieFeteImage(dt, t);
 packsTick(dt);
 lskyU.t.value = t;
 lcldU.t.value = t;
@@ -62465,7 +63192,7 @@ const role = save.vil.filter(B => CAT[B.t].up),
 home = role.find(B => B.id === N.home),
 J = N.job;
 N.geste = null;
-if (rnVieNuit() && !N.an && !N.fixe && !(J && J.k === 'garde')) {
+if (rnVieNuit() && !N.an && !N.fixe && !(J && J.k === 'garde') && !vieDehors(N)) {
 const B = home || N.B || role[0];
 if (B) {
 if (N.rentre === B.id && Math.hypot(N.x - N.rx, N.z - N.rz) < 1.8) {
@@ -62548,7 +63275,8 @@ const mv = 'pnj.villageois',
 ma = 'pnj.animal';
 if (!payHas(mv)) return;
 P.pnjSig = pnjSigne();
-const mk = (v, o) => mdlOf(mv, { th, v, o }, 't' + th + 'v' + v + (o ? 'o' + o : ''), { cast: false }),
+let vvD = 0;
+const mk = (v, o) => ((vvD = v), mdlOf(mv, { th, v, o }, 't' + th + 'v' + v + (o ? 'o' + o : ''), { cast: false })),
 base = (i, g, x, z, o) =>
 Object.assign(
 {
@@ -62571,6 +63299,7 @@ sp: 1.25 + hsh(i, 9) * 0.5
 o
 ),
 pose = N => {
+if (!N.an) N.vv = vvD;
 N.y = hAt(N.x, N.z);
 P.root.add(N.g);
 P.pnj.push(N);
@@ -62671,6 +63400,7 @@ pose(
 base(i, mdlOf(ma, { th }, 't' + th, { cast: false }), p[0], p[1], { an: true, sp: 2.1, home: B ? B.id : -1 })
 );
 }
+vieApresMake();
 }
 function pnjArrive(N) {
 N.path = null;
@@ -62741,12 +63471,16 @@ if (P.pnjSig !== undefined && pnjSigne() !== P.pnjSig) pnjMake();
 }
 let parle = null,
 pd = 3.4;
+vieTick(dt, now);
+const VO = vieOn();
 for (const N of P.pnj) {
-const dp = Math.hypot(LB.x - N.x, LB.z - N.z);
+const dp = Math.hypot(LB.x - N.x, LB.z - N.z),
+V = VO && N.P ? viePnj(N, dt, t, dp, now) : null,
+SP = N.sp * (V ? V.k : 1);
 let face = null;
 const nv = rnVieNuit(),
 cache = (N.dedans && nv) || (N.veille && !nv);
-if (!N.an && dp < 3.4 && LB.on && !cache) {
+if (!N.an && dp < 3.4 && LB.on && !cache && !(V && (V.fuit || V.danse))) {
 if (dp < pd) {
 pd = dp;
 parle = N;
@@ -62754,6 +63488,7 @@ parle = N;
 if (!N.fixe || dp < 2.2) {
 N.wait = Math.max(N.wait, 0.6);
 face = [LB.x - N.x, LB.z - N.z];
+if (V && V.dos) face = [-face[0] * 0.5 - face[1] * 0.87, face[0] * 0.87 - face[1] * 0.5];
 }
 }
 if (N.fixe) {
@@ -62761,6 +63496,8 @@ if (N.fixe) {
 N.wait -= dt;
 N.w += (0 - N.w) * Math.min(1, dt * 8);
 if (!face && N.geste && N.B && N.geste !== 'porte') face = [N.B.x - N.x, N.B.z - N.z];
+if (!face && V && N.vsal > now && N.vsalQ) face = [N.vsalQ.x - N.x, N.vsalQ.z - N.z];
+if (V && V.danse) face = N.fdF;
 if (N.wait <= 0) {
 const q = pnjGoal(N);
 N.tx = q[0];
@@ -62779,8 +63516,8 @@ N.stuck = 0;
 else {
 dx /= d;
 dz /= d;
-let nx = N.x + dx * N.sp * dt,
-nz = N.z + dz * N.sp * dt;
+let nx = N.x + dx * SP * dt,
+nz = N.z + dz * SP * dt;
 for (const B of save.vil) {
 const C = CAT[B.t];
 if (C.pass) continue;
@@ -62789,8 +63526,8 @@ ex = nx - B.x,
 ez = nz - B.z,
 e = Math.hypot(ex, ez);
 if (e < br && e > 1e-3) {
-nx = B.x + (ex / e) * br + (-ez / e) * N.sp * dt * 0.8;
-nz = B.z + (ez / e) * br + (ex / e) * N.sp * dt * 0.8;
+nx = B.x + (ex / e) * br + (-ez / e) * SP * dt * 0.8;
+nz = B.z + (ez / e) * br + (ex / e) * SP * dt * 0.8;
 }
 }
 for (const O of [LOBS, P.obs])
@@ -62823,10 +63560,7 @@ N.stuck = (N.stuck || 0) + dt * 2;
 const mx = nx - N.x,
 mz = nz - N.z,
 mv = Math.hypot(mx, mz);
-N.stuck = Math.max(
-0,
-(N.stuck || 0) + (mv < N.sp * dt * 0.45 || mx * dx + mz * dz < mv * 0.2 ? dt : -dt * 0.5)
-);
+N.stuck = Math.max(0, (N.stuck || 0) + (mv < SP * dt * 0.45 || mx * dx + mz * dz < mv * 0.2 ? dt : -dt * 0.5));
 N.x = nx;
 N.z = nz;
 face = mv > 1e-4 ? [mx, mz] : [dx, dz];
@@ -62844,8 +63578,10 @@ N.g.rotation.y = N.ry;
 N.g.visible = dp < (nv && N.job && N.job.k === 'garde' ? 150 : 60) && !cache;
 if (N.g.visible) {
 K.pose(N.g, t, N.ph, N.an ? 0.35 + 0.65 * N.w : N.w);
+if (V) N.lean = true;
 if (N.geste && (N.fixe || N.wait > 0) && !(face && dp < 3.4 && !N.fixe)) pnjGeste(N, t);
 else pnjRepos(N);
+if (V) viePose(N, t, V, now);
 }
 }
 parTick(parle, now);
@@ -62959,9 +63695,15 @@ tire = L => {
 const ok = L.filter(t => !PAR.der.includes(t));
 return (ok.length ? ok : L)[Math.floor(Math.random() * (ok.length || L.length))];
 };
+const vie = N.P && vieOn();
+if (vie) {
+const v = viePhrase(N);
+if (v) return v;
+}
 const r = Math.random();
 let t = news.length && r < 0.5 ? tire(news) : r < 0.78 ? tire(blagues) : tire(PCONSEILS);
-if (Math.random() < 0.3 && tHero && EL[tHero]) t = 'Salut ' + EL[tHero].hero + ' ! ' + t;
+if (vie) t = 'Salut ' + viePseudo() + ' ! ' + t;
+else if (Math.random() < 0.3 && tHero && EL[tHero]) t = 'Salut ' + EL[tHero].hero + ' ! ' + t;
 PAR.der.push(t.replace(/^Salut [^!]+! /, ''));
 if (PAR.der.length > 6) PAR.der.shift();
 return t;
@@ -63012,6 +63754,1606 @@ PAR.el.hidden = true;
 PAR.N = null;
 }
 }, 300);
+const VVR = { k: 1, dos: false, fuit: false, danse: false, muet: false };
+const VIE_DIT = {
+premier: [
+'Bonjour ! Tu dois être {moi}. Moi, c’est {nom}, {metier}.',
+'Ah, {moi} ! On m’a parlé de toi. Je suis {nom}, {metier}.',
+'Enchanté{e}, {moi} ! {nom}, {metier}, pour te servir.'
+],
+salut: [
+['{moi}…', 'Encore toi, {moi}.', 'Qu’est-ce que tu veux, {moi} ?'],
+['Bonjour, {moi}.', 'Tiens, {moi}.', 'Salut, {moi}.'],
+['Salut {moi} !', 'Bonjour {moi} ! Ça va ?', 'Ah, {moi} ! Content{e} de te voir.'],
+['{moi} ! Quelle joie !', 'Mon ami{e} {moi} ! Viens par là.', 'Salut {moi} ! Tu tombes bien.'],
+['{moi} ! Tu es de la famille, ici.', 'Voilà {moi} ! Ma journée est belle.', '{moi} ! Je pensais justement à toi.']
+],
+boude: ['…', 'Hmpf.', 'Je ne te parle plus, {moi}.', 'Tu m’as frappé{e}, {moi}. Laisse-moi.', 'Va-t’en.'],
+coup: [
+'Aïe ! Ça va pas, {moi} ?!',
+'Hé ! Qu’est-ce qui te prend ?',
+'Au secours ! {moi} me frappe !',
+'Ouille ! Je le dirai à tout le village !'
+],
+peur: [
+'Ne me frappe pas, {moi} !',
+'Voilà la brute ! Sauve qui peut !',
+'Au secours, c’est {moi} !',
+'N’approche pas !'
+],
+rumeur: [
+'Il paraît que tu as frappé {autre}. Ce n’est pas joli, {moi}.',
+'On raconte que tu as tapé {autre}… J’espère que c’est faux.',
+'{autre} m’a tout dit, {moi}. Tu devrais aller t’excuser.'
+],
+temoin: ['J’ai tout vu, {moi} !', 'Tu as frappé {autre} ! Devant tout le monde !', 'Laisse {autre} tranquille !'],
+pardon: [
+'Bon… ça va pour cette fois, {moi}.',
+'D’accord, {moi}. On oublie. Mais ne recommence pas.',
+'Merci, {moi}. Je te pardonne.'
+],
+platAime: [
+'{plat} ! Mon plat préféré ! Merci, {moi} !',
+'Oh, {plat} ! Comment as-tu deviné, {moi} ?',
+'{plat}… Tu me gâtes, {moi} !'
+],
+platAutre: ['{plat} ? C’est gentil, {moi}, merci.', 'Merci pour {plat}, {moi}. Ça cale.', 'Oh, merci {moi}.'],
+souvenirPlat: ['Ton plat de l’autre jour, quel régal !', 'Je repense encore à ce que tu m’as offert. Merci !'],
+decorVu: [
+'Tu as vu ? Il y a {decor} près de chez moi. J’adore !',
+'Depuis qu’il y a {decor} près de chez moi, je dors mieux.'
+],
+envie: [
+'Si seulement il y avait {decor} près de chez moi…',
+'Je rêve de {plat}. La Taverne en fait, tu sais.',
+'Vivement {fete} ! C’est ma fête préférée.',
+'Tu sais ce qui me ferait plaisir ? {plat}.'
+],
+fete: [
+'Quelle fête, {moi} ! Viens danser !',
+'Écoute cette musique, {moi} !',
+'Ce soir, on danse jusqu’au bout de la nuit !',
+'Vive la fête, et vive {moi} !'
+],
+feteAimee: ['{fete} ! Ma fête préférée ! Merci {moi} !'],
+content: [
+'Il fait bon vivre ici, {moi}.',
+'Le village est heureux en ce moment. C’est un peu grâce à toi.',
+'Bien mangé, bien logé : que demander de plus ?',
+'Tu as vu comme tout le monde sourit ?'
+],
+grognon: {
+repas: ['On mange mal en ce moment, {moi}. La Taverne ne suit plus.', 'Encore de la soupe froide…'],
+logis: ['Ma maison tombe en ruine, {moi}. Tu as vu le Palais ?', 'On ne peut pas dire que ce soit joli, par ici.'],
+serre: ['On est trop serrés, {moi}. Il faudrait plus de place.', 'Trois dans la même chambre. Tu imagines ?'],
+travail: ['Du travail, du travail… On ne souffle jamais, ici.', 'Je n’ai pas eu un jour de repos, {moi}.'],
+attaque: [
+'Ces bébés dragons… Je n’ose plus sortir.',
+'Tu as vu les flammes, l’autre jour ? Qui nous protège, {moi} ?'
+],
+coup: ['Des villageois se font frapper, maintenant. Où va-t-on ?', 'On n’est plus en sécurité ici.'],
+brute: ['On raconte des choses sur toi, {moi}…'],
+rale: ['Chasser un visiteur ! Ce n’est pas notre village, ça.'],
+autre: ['Bof.', 'Ça pourrait aller mieux, {moi}.', 'Pff…']
+},
+sifflet: [
+'Triiit ! Halte-là, {moi} !',
+'Triiit ! On ne frappe pas les villageois !',
+'Triiit ! Je t’ai à l’œil, {moi}.'
+],
+aide: ['Tu m’aides ? Hmpf… continue.', 'Bon. Tiens ça. Et tais-toi.'],
+metier: ['Tu as un travail pour moi ? Merci, {moi}.']
+};
+const VIE_UN = {
+fleurs: 'des fleurs',
+lanterne: 'une lanterne',
+fontaine: 'une fontaine',
+statue: 'une statue',
+arbre: 'un arbre',
+banniere: 'une bannière',
+champi: 'des champignons',
+buisson: 'un buisson',
+palmier: 'un palmier',
+astre: 'un astrolabe'
+};
+const vieUnDecor = k => VIE_UN[k] || (CAT[k] ? CAT[k].n.toLowerCase() : 'un décor');
+function vieTexte(t, p, o) {
+o = o || {};
+const F = VIE_T.fetes[o.fete || p.g[2]];
+return t
+.replace(/\{moi\}/g, viePseudo())
+.replace(/\{nom\}/g, p.n)
+.replace(/\{metier\}/g, vieMetier(p))
+.replace(/\{e\}/g, vieE(p))
+.replace(/\{autre\}/g, o.autre || 'quelqu’un')
+.replace(/\{plat\}/g, VIE_T.plats[o.plat || p.g[0]].un)
+.replace(/\{decor\}/g, vieUnDecor(p.g[1]))
+.replace(/\{fete\}/g, 'la ' + F.n.charAt(0).toLowerCase() + F.n.slice(1))
+.replace(/^./, c => c.toUpperCase());
+}
+function viePhrase(N) {
+const p = N && N.P;
+if (!p || !vieOn()) return null;
+const m = vieMem(p),
+now = Date.now(),
+hu = vieHumeur(),
+dit = (L, o) => vieTexte(vieTire(L), p, o);
+if (vieBoude(p)) return dit(VIE_DIT.boude);
+if (vieBrute()) return dit(VIE_DIT.peur);
+if (!m.vu) {
+m.vu = now;
+m.j = vieJour();
+vieAmitie(p, VIE_T.amitie.parler);
+persist();
+return dit(VIE_DIT.premier);
+}
+if ((m.r || 0) > now && m.rq && Math.random() < 0.7) return dit(VIE_DIT.rumeur, { autre: m.rq });
+if (m.j !== vieJour()) {
+m.j = vieJour();
+vieAmitie(p, VIE_T.amitie.parler);
+persist();
+}
+const pal = Math.max(1, viePalier(m.a || 0)) - 1,
+salut = dit(VIE_DIT.salut[Math.min(4, pal)]);
+if (pal === 0) return salut;
+let suite = '';
+const r = Math.random();
+if (typeof vieFeteOn === 'function' && vieFeteOn())
+suite = dit(vieFete().th === p.g[2] && r < 0.5 ? VIE_DIT.feteAimee : VIE_DIT.fete, { fete: vieFete().th });
+else if (m.d && m.d[0] === 'plat' && now - m.d[1] < 48 * 3.6e6 && r < 0.3) suite = dit(VIE_DIT.souvenirPlat);
+else if (hu.etat === 0 && r < 0.75) {
+const k = hu.moins.length ? hu.moins[0][2] : 'autre';
+suite = dit(VIE_DIT.grognon[k] || VIE_DIT.grognon.autre);
+} else if (hu.etat === 2 && r < 0.4) suite = dit(VIE_DIT.content);
+else if (r < 0.55) suite = vieDecorPres(p) ? dit(VIE_DIT.decorVu) : dit(VIE_DIT.envie);
+else return null;
+return suite.includes(viePseudo()) ? suite : salut + ' ' + suite;
+}
+function vieBulle(N, texte, ms) {
+if (!N || typeof parBulle !== 'function' || window.__noparole) return;
+const el = parBulle(),
+now = performance.now();
+el.textContent = texte;
+el.hidden = false;
+PAR.N = N;
+PAR.fin = now + (ms || 3600);
+PAR.next = now + (ms || 3600) + 2500;
+N.parT = now + 12000;
+VV.bulle = texte;
+}
+function vieProche(r, filtre) {
+let b = null,
+bd = r || 6;
+for (const N of PAY.pnj) {
+if (!N.P || (filtre && !filtre(N))) continue;
+const d = Math.hypot(LB.x - N.x, LB.z - N.z);
+if (d < bd && N.g.visible) {
+bd = d;
+b = N;
+}
+}
+return b;
+}
+function vieTick(dt, now) {
+if (now - (VV.t || 0) < 500) return;
+const pas = Math.min(2, (now - (VV.t || now)) / 1000);
+VV.t = now;
+if (!vieOn()) {
+if (VFE.g) vieFeteOter();
+return;
+}
+const s = vieS(),
+A = VIE_T.amitie,
+C = VIE_T.coups,
+hu = vieHumeur(),
+brute = vieBrute(),
+nuit = typeof rnVieNuit === 'function' && rnVieNuit();
+vieHabitants();
+if (VV.arrive) {
+const L = vieGens('h'),
+p = L[L.length - 1];
+if (p && !vieMem(p).vu && vieN(p)) {
+VV.arrive = 0;
+vieDire(p.n + ' s’installe au village', 'new');
+}
+}
+if (Array.isArray(s.rum) && s.rum.length) {
+const t = Date.now();
+for (const r of s.rum.filter(r => t >= r.t)) {
+const v = s.h[r.p];
+if (v)
+for (const p of vieGens())
+if (p !== v && vieVoisins(p, v) && !vieBoude(p)) {
+const m = vieMem(p);
+if ((m.r || 0) < t) vieAmitie(p, A.temoin);
+m.r = t + C.boude * 3.6e6;
+m.rq = v.n;
+}
+}
+s.rum = s.rum.filter(r => t < r.t);
+persist();
+}
+for (const N of PAY.pnj) {
+const p = N.P;
+if (!p) continue;
+const m = vieMem(p),
+dp = Math.hypot(LB.x - N.x, LB.z - N.z);
+if (!m.dec && N.g.visible && vieDecorPres(p)) {
+m.dec = 1;
+vieAmitie(p, A.decorAime, 'decor');
+vieDire(
+p.n +
+' a vu ' +
+vieUnDecor(p.g[1]) +
+' près de chez ' +
+(p.t === 1 ? 'elle' : 'lui') +
+' : ' +
+(p.t === 1 ? 'elle' : 'il') +
+' est ravi' +
+vieE(p),
+'new'
+);
+VV.hu = null;
+persist();
+}
+if (brute && !N.fixe && dp < C.fuiteBrute && LB.on && !(N.vf > now)) {
+N.vf = now + 2600;
+if (dp < 5 && now > (VV.peurT || 0)) {
+VV.peurT = now + 6000;
+vieBulle(N, vieTexte(vieTire(VIE_DIT.peur), p), 2400);
+}
+}
+if (m.q && vieBoude(p) && p.j !== 'libre' && dp < C.aiderDist && LB.on && !(N.vf > now) && vieAuTravail(N)) {
+m.q.aide = (m.q.aide || 0) + pas;
+VV.aide = { p, t: now };
+if (m.q.aide >= C.aider) viePardon(p, 'aide');
+else if (!m.q.dit) {
+m.q.dit = 1;
+vieBulle(N, vieTexte(vieTire(VIE_DIT.aide), p), 2600);
+}
+}
+if (m.q && vieBoude(p) && m.q.j === 'libre' && p.j !== 'libre') viePardon(p, 'metier');
+}
+if (hu.etat === 2 && !brute) {
+const L = PAY.pnj.filter(N => N.P && !N.fixe && N.g.visible && N.w > 0.5 && !vieBoude(N.P) && !(N.vsalT > now));
+for (let i = 0; i < L.length; i++)
+for (let j = i + 1; j < L.length; j++) {
+const a = L[i],
+b = L[j];
+if (Math.hypot(a.x - b.x, a.z - b.z) < 2.6 && !(a.vsalT > now) && !(b.vsalT > now)) {
+a.vsal = b.vsal = now + 1500;
+a.vsalT = b.vsalT = now + 20000;
+a.vsalQ = b;
+b.vsalQ = a;
+a.wait = Math.max(a.wait, 1.3);
+b.wait = Math.max(b.wait, 1.3);
+}
+}
+}
+if (typeof vieFeteTick === 'function') vieFeteTick(now, nuit);
+if (typeof vieEncartTick === 'function') vieEncartTick();
+}
+function vieVoisins(a, b) {
+if (a.j === b.j && a.j !== 'libre') return true;
+const ca = vieChez(a),
+cb = vieChez(b);
+return !!ca && !!cb && Math.hypot(ca.x - cb.x, ca.z - cb.z) < 1;
+}
+function vieAuTravail(N) {
+const k = N.P && N.P.j;
+if (!k || k === 'libre') return false;
+if (N.fixe || k === 'garde' || k === 'veille' || k === 'porteur') return true;
+return !!N.geste && N.wait > 0 && N.etat === 'travail';
+}
+function viePnj(N, dt, t, dp, now) {
+const V = VVR,
+p = N.P,
+hu = vieHumeur();
+V.k = hu.etat === 0 ? 0.72 : hu.etat === 2 ? 1.12 : 1;
+V.dos = vieBoude(p);
+V.fuit = V.danse = false;
+V.muet = false;
+if (N.fixe) return V;
+if (N.vf > now) {
+const dx = N.x - LB.x,
+dz = N.z - LB.z,
+d = Math.hypot(dx, dz) || 1;
+N.path = null;
+N.wait = 0;
+N.tx = N.x + (dx / d) * 7;
+N.tz = N.z + (dz / d) * 7;
+N.stuck = 0;
+N.geste = null;
+V.k = VIE_T.coups.fuiteV / (N.sp || 1.4);
+V.fuit = true;
+V.dos = false;
+N.vfui = 1;
+} else if (N.vfui) {
+N.vfui = 0;
+N.wait = 1.5 + Math.random() * 2;
+} else if (N.vsuit > now) {
+const dx = LB.x - N.x,
+dz = LB.z - N.z,
+d = Math.hypot(dx, dz) || 1;
+N.path = null;
+N.geste = null;
+if (d > 3.2) {
+N.wait = 0;
+N.tx = LB.x - (dx / d) * 2.6;
+N.tz = LB.z - (dz / d) * 2.6;
+N.stuck = 0;
+} else N.wait = Math.max(N.wait, 0.3);
+V.k = 2.3 / (N.sp || 1);
+N.vsui = 1;
+} else if (N.vsui) {
+N.vsui = 0;
+N.wait = 1;
+} else if (typeof vieFeteDanse === 'function' && vieFeteDanse(N, dt, t, now)) V.danse = true;
+return V;
+}
+function vieDehors(N) {
+if (!vieOn() || !N.P) return false;
+const now = performance.now();
+return N.vf > now || N.vsuit > now || (typeof vieFeteOn === 'function' && vieFeteOn() && N.fd !== undefined);
+}
+const VIE_MARQUES = {};
+function vieMarqueTex(k) {
+if (VIE_MARQUES[k]) return VIE_MARQUES[k];
+const cv = document.createElement('canvas');
+cv.width = cv.height = 64;
+const c = cv.getContext('2d'),
+C = CHARTE.C;
+c.lineCap = c.lineJoin = 'round';
+if (k === 'boude') {
+c.fillStyle = 'rgba(40,30,24,.92)';
+for (const [x, y, r] of [
+[22, 34, 13],
+[36, 28, 15],
+[46, 36, 11],
+[30, 40, 12]
+]) {
+c.beginPath();
+c.arc(x, y, r, 0, 7);
+c.fill();
+}
+c.strokeStyle = C.texte;
+c.lineWidth = 3.2;
+c.beginPath();
+for (let i = 0; i < 40; i++) {
+const a = i * 0.55,
+r = 2 + i * 0.28;
+c.lineTo(34 + Math.cos(a) * r, 34 + Math.sin(a) * r * 0.8);
+}
+c.stroke();
+} else if (k === 'peur' || k === 'sifflet') {
+c.fillStyle = k === 'peur' ? C.rouge : C.lavande;
+c.beginPath();
+c.arc(32, 32, 24, 0, 7);
+c.fill();
+c.fillStyle = C.texte;
+c.beginPath();
+c.moveTo(27, 14);
+c.lineTo(37, 14);
+c.lineTo(34.5, 38);
+c.lineTo(29.5, 38);
+c.fill();
+c.beginPath();
+c.arc(32, 46, 4, 0, 7);
+c.fill();
+} else if (k === 'coup') {
+c.fillStyle = '#ffd76a';
+c.beginPath();
+for (let i = 0; i < 10; i++) {
+const a = (i * Math.PI) / 5 - 1.57,
+r = i % 2 ? 11 : 27;
+c.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r);
+}
+c.fill();
+} else if (k === 'note') {
+c.fillStyle = c.strokeStyle = C.texte;
+c.lineWidth = 4;
+c.beginPath();
+c.ellipse(22, 46, 8, 6, -0.4, 0, 7);
+c.ellipse(46, 40, 8, 6, -0.4, 0, 7);
+c.fill();
+c.beginPath();
+c.moveTo(29, 45);
+c.lineTo(29, 14);
+c.lineTo(53, 9);
+c.lineTo(53, 39);
+c.stroke();
+c.lineWidth = 7;
+c.beginPath();
+c.moveTo(29, 17);
+c.lineTo(53, 12);
+c.stroke();
+} else {
+c.fillStyle = '#ff7a8a';
+c.beginPath();
+c.moveTo(32, 54);
+c.bezierCurveTo(4, 34, 12, 10, 32, 24);
+c.bezierCurveTo(52, 10, 60, 34, 32, 54);
+c.fill();
+}
+return (VIE_MARQUES[k] = new THREE.CanvasTexture(cv));
+}
+function vieMarque(N, k, t) {
+if (!k) {
+if (N.em) N.em.visible = false;
+return;
+}
+if (!N.em) {
+N.em = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, fog: false }));
+N.em.userData.rnSans = 1;
+N.g.add(N.em);
+}
+if (N.emK !== k) {
+N.emK = k;
+N.em.material.map = vieMarqueTex(k);
+N.em.material.needsUpdate = true;
+}
+const s = k === 'boude' ? 0.62 : 0.5;
+N.em.visible = true;
+N.em.scale.set(s, s, 1);
+N.em.position.set(0, 2.25 + 0.05 * Math.sin(t * 3 + N.ph), 0);
+}
+function viePose(N, t, V, now) {
+const nd = N.g.userData.nodes,
+aR = nd.armR,
+aL = nd.armL,
+lL = nd.legL,
+lR = nd.legR,
+c = nd.corps,
+e = vieHumeur().etat,
+travaille = N.geste && (N.fixe || N.wait > 0);
+let marque = '';
+if (V.danse) {
+vieFetePose(N, t, nd);
+marque = N.fd % 3 === 0 ? 'note' : '';
+} else if (N.vsaut > now) {
+const u = 1 - (N.vsaut - now) / 550;
+N.g.position.y += Math.sin(u * Math.PI) * 0.42;
+aR.rotation.x = aL.rotation.x = 2.9;
+aR.rotation.z = -0.3;
+aL.rotation.z = 0.3;
+c.rotation.x = -0.2;
+marque = 'coup';
+} else if (V.fuit) {
+c.rotation.x = 0.28;
+aR.rotation.x = 2.7 + 0.35 * Math.sin(t * 17 + N.ph);
+aL.rotation.x = 2.7 + 0.35 * Math.sin(t * 17 + N.ph + 2);
+lL.rotation.x *= 1.5;
+lR.rotation.x *= 1.5;
+marque = 'peur';
+} else if (N.vsiffle > now) {
+aL.rotation.x = 2.1;
+aL.rotation.z = -0.5;
+marque = 'sifflet';
+} else if (N.vmerci > now) {
+aR.rotation.x = 2.6;
+aR.rotation.z = 0.35 * Math.sin(t * 11);
+N.g.position.y += Math.abs(Math.sin(t * 9)) * 0.07;
+marque = 'coeur';
+} else if (V.dos && !travaille) {
+aR.rotation.x = 1.05;
+aR.rotation.z = -0.85;
+aL.rotation.x = 1.05;
+aL.rotation.z = 0.85;
+c.rotation.x = -0.09;
+if (N.w < 0.2) lR.rotation.x = 0.16 * Math.max(0, Math.sin(t * 7 + N.ph));
+marque = 'boude';
+} else if (N.vsal > now) {
+aR.rotation.x = 2.75;
+aR.rotation.z = 0.4 * Math.sin(t * 12 + N.ph);
+} else if (!travaille) {
+if (e === 0) {
+const w = N.w;
+c.rotation.x += 0.2;
+aR.rotation.x = aR.rotation.x * 0.25 - 0.12;
+aL.rotation.x = aL.rotation.x * 0.25 - 0.12;
+lL.rotation.x *= 0.55;
+lR.rotation.x *= 0.55;
+N.g.position.y -= 0.03 * w;
+} else if (e === 2) {
+N.g.position.y += Math.abs(Math.sin(t * 6 + N.ph)) * 0.06 * N.w;
+aR.rotation.x *= 1.35;
+aL.rotation.x *= 1.35;
+c.rotation.x -= 0.04;
+}
+}
+if (V.dos && travaille) marque = 'boude';
+vieMarque(N, marque, t);
+}
+function vieEteindre() {
+for (const N of (typeof PAY === 'object' && PAY.pnj) || []) {
+if (N.em) N.em.visible = false;
+N.vf = N.vsuit = N.vsal = N.vsaut = 0;
+delete N.fd;
+if (!vieOn()) N.P = null;
+}
+if (typeof vieFeteOter === 'function') vieFeteOter();
+if (typeof vieEncartTick === 'function') vieEncartTick();
+if (typeof vieFicheFermer === 'function') vieFicheFermer();
+}
+const VF = { p: null, quoi: '' };
+const vfEl = () => $('vieV'),
+vfVu = () => !vfEl().hidden,
+vfEsc = s => PORTAILMENU.esc(s);
+function vieVisage(etat, px, fete) {
+const C = CHARTE.C,
+col = [C.rouge, C.ivoire, C.vert][etat],
+bouche = ['M10 22 Q16 15.5 22 22', 'M10.5 20.5 L21.5 20.5', 'M9.5 18.5 Q16 26 22.5 18.5'][etat],
+yeux =
+etat === 0
+? '<path d="M8 9.5 L14 12.5 M24 9.5 L18 12.5" stroke-width="2.2"/><circle cx="11.6" cy="14.6" r="1.9" fill="' +
+C.encre +
+'" stroke="none"/><circle cx="20.4" cy="14.6" r="1.9" fill="' +
+C.encre +
+'" stroke="none"/>'
+: etat === 2
+? '<path d="M8.5 13.5 Q11.5 9.5 14.5 13.5 M17.5 13.5 Q20.5 9.5 23.5 13.5" stroke-width="2.2"/>'
+: '<circle cx="11.6" cy="13" r="2" fill="' +
+C.encre +
+'" stroke="none"/><circle cx="20.4" cy="13" r="2" fill="' +
+C.encre +
+'" stroke="none"/>';
+return (
+`<svg class="vie-v" width="${px}" height="${px}" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="${col}" stroke="${C.encre}" stroke-width="1.6"/>` +
+`<g fill="none" stroke="${C.encre}" stroke-linecap="round" stroke-width="2.4">${yeux}<path d="${bouche}"/></g>` +
+(fete
+? `<path d="M22 1.5 l1.6 3.6 3.9.4 -2.9 2.7.8 3.9 -3.4-2 -3.4 2 .8-3.9 -2.9-2.7 3.9-.4z" fill="${C.jaune}" stroke="${C.encre}" stroke-width="1"/>`
+: '') +
+'</svg>'
+);
+}
+function vieHumeurDe(p) {
+const hu = vieHumeur(),
+m = vieMem(p),
+H = VIE_T.humeur,
+il = p.t === 1 ? 'Elle' : 'Il';
+if (vieBoude(p))
+return { etat: 0, mot: 'Boude', sous: il + ' refuse de te parler depuis que tu l’as frappé' + vieE(p) + '.' };
+const pres = vieDecorPres(p),
+fete = typeof vieFeteOn === 'function' && vieFeteOn(),
+v = hu.v + (m.a || 0) / 10 + (pres ? 8 : 0) + (fete ? (vieFete().th === p.g[2] ? 20 : 8) : 0),
+etat = v < H.grognon ? 0 : v > H.content ? 2 : 1,
+mot = ['Grognon' + (p.t === 1 ? 'ne' : ''), 'Normal' + vieE(p), 'Content' + vieE(p)][etat];
+let sous;
+if (fete) sous = vieFete().th === p.g[2] ? 'C’est sa fête préférée !' : il + ' profite de la fête.';
+else if (etat === 0) sous = hu.moins.length ? hu.moins[0][0] + '.' : 'Le village ne va pas fort.';
+else if (etat === 2)
+sous = pres
+? il + ' a son décor préféré près de chez ' + (p.t === 1 ? 'elle' : 'lui') + '.'
+: hu.plus.length
+? hu.plus[0][0] + '.'
+: 'Tout va bien.';
+else
+sous =
+'Ni bien ni mal. ' +
+(pres
+? ''
+: vieUnDecor(p.g[1]).replace(/^./, c => c.toUpperCase()) +
+' près de chez ' +
+(p.t === 1 ? 'elle' : 'lui') +
+' lui ferait plaisir.');
+return { etat, mot, sous };
+}
+const viePense = p => p.n + ' ' + VIE_T.amitie.paliers[Math.max(0, viePalier(vieMem(p).a || 0))][1];
+function vieQuand(t) {
+const h = (Date.now() - t) / 3.6e6;
+return h < 1 ? 'à l’instant' : h < 20 ? 'aujourd’hui' : h < 44 ? 'hier' : 'il y a ' + Math.round(h / 24) + ' jours';
+}
+function vieFiche(p, page) {
+if (!p || !vieOn() || (typeof lobOv === 'function' && lobOv() && !vfVu())) return;
+VF.p = p;
+VF.quoi = 'fiche';
+lGuard = performance.now() + 450;
+PORTAILMENU.ouvrir(vfEl(), vieFicheDesc(), page || '');
+SND.play('tick');
+}
+function vieFicheFermer() {
+if (!vfEl() || vfEl().hidden) return;
+PORTAILMENU.fermer(vfEl());
+VF.p = null;
+VF.quoi = '';
+}
+function vieFicheSync() {
+if (!vfVu()) return;
+PORTAILMENU.dessiner(vfEl(), VF.quoi === 'humeur' ? vieHumeurDesc() : vieFicheDesc());
+}
+function vieFicheDesc() {
+const p = VF.p,
+m = vieMem(p),
+N = vieN(p),
+hd = vieHumeurDe(p),
+boude = vieBoude(p),
+il = p.t === 1 ? 'elle' : 'il',
+lui = p.t === 1 ? 'elle' : 'lui',
+besace = VIE_PLATS.reduce((a, k) => a + (vieS().pl[k] || 0), 0),
+chez = vieChez(p),
+P = VIE_T.plats,
+photo = `<img class="pm-mini vie-ph" style="--c:${[CHARTE.C.rouge, CHARTE.C.doux, CHARTE.C.vert][hd.etat]}" src="${PNJPHOTO[(N && N.job && (N.veille ? 'garde' : N.job.o)) || 'libre'] || PNJPHOTO.libre}" alt="">`,
+lignes = [
+{ id: 'humeur', nom: 'Humeur', image: photo + vieVisage(hd.etat, 30), titre: hd.mot, sous: hd.sous, fixe: true },
+{
+id: 'aime',
+nom: (p.t === 1 ? 'Elle' : 'Il') + ' aime',
+titre: P[p.g[0]].n + ' · ' + CAT[p.g[1]].n + ' · ' + VIE_T.fetes[p.g[2]].n,
+sous: 'son plat, son décor, sa fête'
+},
+{
+id: 'toi',
+nom: 'Toi et ' + lui,
+titre: viePense(p),
+sous:
+[
+m.c ? m.c + ' cadeau' + (m.c > 1 ? 'x' : '') : '',
+m.s ? m.s + ' service' + (m.s > 1 ? 's' : '') : '',
+m.k ? m.k + ' coup' + (m.k > 1 ? 's' : '') : ''
+]
+.filter(Boolean)
+.join(' · ') || (m.vu ? 'pas encore de souvenir' : 'vous ne vous êtes jamais parlé')
+},
+{
+id: 'offrir',
+nom: 'Offrir',
+titre: 'Lui offrir un plat',
+sous: besace
+? besace + ' plat' + (besace > 1 ? 's' : '') + ' dans ta besace'
+: 'ta besace est vide : la Taverne en vend',
+grise: !besace
+}
+];
+if (boude)
+lignes.push({
+id: 'pardon',
+nom: 'Pardon',
+amel: true,
+titre: 'Te faire pardonner',
+sous: 'trois façons : son plat préféré, sa maison, son travail'
+});
+return {
+id: 'vie-fiche',
+ids: { fermer: 'vieX' },
+titre: p.n,
+niveau: vieMetier(p),
+sous: boude
+? p.n +
+' boude : ' +
+il +
+' ne te parle plus' +
+(p.j === 'marchande' ? ', et le Marchand te vend plus cher.' : '.')
+: (chez ? p.n + ' habite ' + chez.nom + '. ' : '') + viePense(p) + '.',
+monnaies: [BPOR()],
+lignes,
+pages: {
+aime: { titre: 'Ce qu’' + il + ' aime', largeur: 700, corps: d => vieCorpsAime(d, p), action: null },
+toi: { titre: 'Toi et ' + p.n, largeur: 700, corps: d => vieCorpsToi(d, p), action: null },
+offrir: { titre: 'Offrir un plat à ' + p.n, largeur: 700, corps: d => vieCorpsOffrir(d, p), action: null },
+pardon: { titre: 'Te faire pardonner de ' + p.n, largeur: 700, corps: d => vieCorpsPardon(d, p), action: null }
+},
+jouer: null,
+largeur: 660,
+largeurLab: 104,
+tic: bpTic,
+fermer: vieFicheFermer
+};
+}
+const vieLigne = (t, s, droite, cl) =>
+`<div class="bp-r${cl ? ' ' + cl : ''}"><span><b>${t}</b><small>${s}</small></span>${droite || ''}</div>`;
+function vieCorpsAime(d, p) {
+const P = VIE_T.plats[p.g[0]],
+n = vieS().pl[p.g[0]] || 0,
+chez = vieChez(p),
+pres = vieDecorPres(p),
+F = VIE_T.fetes[p.g[2]],
+lui = p.t === 1 ? 'elle' : 'lui',
+f = typeof vieFete === 'function' ? vieFete() : null;
+d.className += ' bp-page';
+d.innerHTML =
+vieLigne(
+'Son plat : ' + vfEsc(P.n),
+n
+? 'Tu en as ' + n + ' dans ta besace : offre-le-lui.'
+: 'À la Cuisine de la Taverne : ' + P.prix + ' or. Le bon plat lui fait très plaisir, un autre un peu.',
+n ? bpBtn('offrir', 'Offrir', false, 'or') : ''
+) +
+vieLigne(
+'Son décor : ' + vfEsc(CAT[p.g[1]].n),
+pres
+? '✓ Il y en a près de chez ' + lui + ' : ça lui fait plaisir.'
+: 'Pose-en près de chez ' +
+lui +
+(chez
+? ' (' + vfEsc(chez.nom) + ', à ' + Math.round(Math.hypot(LB.x - chez.x, LB.z - chez.z)) + ' m de toi)'
+: '') +
+'.',
+'',
+pres ? 'vie-ok' : ''
+) +
+vieLigne(
+'Sa fête : ' + vfEsc(F.n),
+f && f.on && f.th === p.g[2]
+? '✓ C’est la fête d’aujourd’hui !'
+: 'Quand le village est au plus haut, il fait la fête. Celle d’aujourd’hui : ' +
+vfEsc(VIE_T.fetes[vieFeteTheme()].n) +
+'.'
+);
+const b = d.querySelector('[data-a=offrir]');
+if (b)
+b.onclick = () => {
+vieOffrir(p, p.g[0]);
+};
+}
+function vieCorpsToi(d, p) {
+const m = vieMem(p),
+A = VIE_T.amitie,
+a = m.a || 0,
+pct = Math.round(((a - A.min) / (A.max - A.min)) * 100),
+il = p.t === 1 ? 'Elle' : 'Il',
+L = [];
+if (m.vu) L.push(['Première rencontre', vieQuand(m.vu)]);
+if (m.c)
+L.push([
+m.c + ' cadeau' + (m.c > 1 ? 'x' : '') + ' reçu' + (m.c > 1 ? 's' : '') + ' de toi',
+m.d && m.d[0] === 'plat' ? 'le dernier : ' + vieQuand(m.d[1]) : ''
+]);
+if (m.s) L.push([m.s + ' service' + (m.s > 1 ? 's' : '') + ' rendu' + (m.s > 1 ? 's' : ''), '']);
+if (m.dec) L.push(['Tu as posé son décor préféré près de chez ' + (p.t === 1 ? 'elle' : 'lui'), '']);
+if (m.k)
+L.push([
+m.k + ' coup' + (m.k > 1 ? 's' : '') + ' reçu' + (m.k > 1 ? 's' : '') + ' de toi',
+m.kt ? 'le dernier : ' + vieQuand(m.kt) : ''
+]);
+if (m.pn) L.push([il + ' t’a pardonné ' + m.pn + ' fois', '']);
+if ((m.r || 0) > Date.now() && m.rq) L.push([il + ' sait que tu as frappé ' + vfEsc(m.rq), 'la rancune se répand']);
+if (vieBrute()) L.push(['Pour ' + (p.t === 1 ? 'elle' : 'lui') + ', tu es la brute du village', il + ' te fuit']);
+d.className += ' bp-page';
+d.innerHTML =
+`<div class="vie-jauge"><i style="left:${pct}%"></i></div><div class="vie-jl"><span>ne veut plus te voir</span><b>${vfEsc(viePense(p))}</b><span>de la famille</span></div>` +
+(L.length
+? L.map(l => vieLigne(l[0], l[1])).join('')
+: `<p class="pm-info">${vfEsc(p.n)} ne te connaît pas encore. Passe près de ${p.t === 1 ? 'elle' : 'lui'} : ${il.toLowerCase()} te saluera.</p>`) +
+`<p class="pm-info">${il} se souvient de tout : des services rendus, des cadeaux, des coups reçus.</p>`;
+}
+function vieCorpsOffrir(d, p) {
+const s = vieS(),
+L = VIE_PLATS.filter(k => s.pl[k] > 0);
+d.className += ' bp-page';
+d.innerHTML = L.length
+? L.map(k =>
+vieLigne(
+vfEsc(VIE_T.plats[k].n) + (k === p.g[0] ? ' <em>· son plat préféré</em>' : ''),
+'dans ta besace : ' + s.pl[k],
+bpBtn('don" data-k="' + k, 'Offrir', false, k === p.g[0] ? 'or' : '')
+)
+).join('')
+: `<p class="pm-info">Ta besace est vide. La Cuisine de la Taverne vend six plats, payés en or : le plat préféré d’un villageois lui fait très plaisir, un autre un peu.</p>`;
+d.querySelectorAll('button[data-k]').forEach(b => (b.onclick = () => vieOffrir(p, b.dataset.k)));
+}
+function vieOffrir(p, k) {
+const s = vieS(),
+A = VIE_T.amitie,
+N = vieN(p),
+bon = k === p.g[0];
+if (!(s.pl[k] > 0) || !VIE_T.plats[k]) return false;
+s.pl[k]--;
+const m = vieMem(p),
+boudait = vieBoude(p);
+m.c = (m.c || 0) + 1;
+vieAmitie(p, bon ? A.platAime : A.platAutre, 'plat');
+vieEv('plat', bon ? 2 : 1);
+if (N) {
+N.vmerci = performance.now() + 2400;
+if (!boudait || bon)
+vieBulle(N, vieTexte(vieTire(bon ? VIE_DIT.platAime : VIE_DIT.platAutre), p, { plat: k }), 3600);
+}
+SND.play('coin');
+if (boudait && bon) viePardon(p, 'plat');
+else if (boudait) {
+toast(
+p.n + ' prend le plat sans un mot. Avec son plat préféré, ' + (p.t === 1 ? 'elle' : 'il') + ' te pardonnerait'
+);
+toastT = 4.5;
+} else {
+toast(p.n + (bon ? ' adore : c’est son plat préféré !' : ' te remercie'), { marque: 'rec' });
+toastT = 3.5;
+}
+persist();
+vieFicheSync();
+return true;
+}
+function vieCorpsPardon(d, p) {
+const C = VIE_T.coups,
+m = vieMem(p),
+s = vieS(),
+chez = vieChez(p),
+dist = chez ? Math.hypot(LB.x - chez.x, LB.z - chez.z) : 1e9,
+pres = dist < VIE_T.decorRayon,
+mb = matPeut({ mb: C.reparerMb }),
+or = matPeut({ or: C.reparerOr }),
+lui = p.t === 1 ? 'elle' : 'lui',
+aide = Math.min(C.aider, Math.round((m.q && m.q.aide) || 0)),
+plat = VIE_T.plats[p.g[0]];
+d.className += ' bp-page';
+d.innerHTML =
+`<p class="pm-info">${vfEsc(p.n)} boude. Une seule de ces trois façons suffit.</p>` +
+vieLigne(
+'1 · Lui offrir son plat préféré',
+vfEsc(plat.n) +
+(s.pl[p.g[0]]
+? ' : tu en as ' + s.pl[p.g[0]] + '.'
+: ' : la Cuisine de la Taverne le vend ' + plat.prix + ' or.'),
+bpBtn('plat', 'Offrir', !s.pl[p.g[0]], 'or')
+) +
+vieLigne(
+'2 · Réparer sa maison',
+(pres
+? 'Tu es devant chez ' + lui + '. '
+: 'Va chez ' + lui + ' : ' + (chez ? vfEsc(chez.nom) + ', à ' + Math.round(dist) + ' m. ' : 'sa maison. ')) +
+'Coût : ' +
+(mb || !or ? C.reparerMb + ' Marbrufle' : C.reparerOr + ' or') +
+'.',
+bpBtn('reparer', 'Réparer', !pres || !(mb || or), 'or')
+) +
+vieLigne(
+p.j === 'libre' ? '3 · Lui trouver un travail' : '3 · L’aider à son travail',
+p.j === 'libre'
+? 'À la Mairie, donne-lui un poste : ' + vfEsc(p.n) + ' n’a pas de métier.'
+: 'Reste à ses côtés pendant qu’' +
+(p.t === 1 ? 'elle' : 'il') +
+' travaille : ' +
+aide +
+' / ' +
+C.aider +
+' secondes.',
+`<b class="vie-pct">${p.j === 'libre' ? '' : Math.round((aide / C.aider) * 100) + ' %'}</b>`
+);
+const q = a => d.querySelector('[data-a=' + a + ']');
+if (q('plat')) q('plat').onclick = () => vieOffrir(p, p.g[0]);
+if (q('reparer'))
+q('reparer').onclick = () => {
+if (!matPayer(mb ? { mb: C.reparerMb } : { or: C.reparerOr }, 'pardon')) return;
+SND.play('place');
+viePardon(p, 'maison');
+};
+}
+function viePardon(p, comment) {
+const m = vieMem(p),
+s = vieS(),
+N = vieN(p);
+if (!vieBoude(p) && !m.q) return;
+m.b = 0;
+delete m.q;
+m.pn = (m.pn || 0) + 1;
+if (m.a < -5) m.a = -5;
+vieAmitie(p, VIE_T.amitie.pardon, 'pardon');
+vieBrutalite();
+s.br.n = Math.max(0, s.br.n - VIE_T.coups.pardonOubli);
+vieBrutalite();
+if (N) {
+N.vmerci = performance.now() + 2200;
+vieBulle(N, vieTexte(vieTire(comment === 'metier' ? VIE_DIT.metier : VIE_DIT.pardon), p), 3800);
+}
+vieDire(
+p.n +
+' t’a pardonné' +
+(comment === 'maison'
+? ' : sa maison est réparée'
+: comment === 'aide'
+? ' : tu l’as bien aidé' + vieE(p)
+: comment === 'metier'
+? ' : ' + (p.t === 1 ? 'elle' : 'il') + ' a un métier'
+: ''),
+'rec'
+);
+SND.play('coin');
+VV.hu = null;
+persist();
+vieFicheSync();
+lobSync();
+}
+function vieHumeurOuvrir() {
+if (!vieOn() || (lobOv() && !vfVu())) return;
+VF.p = null;
+VF.quoi = 'humeur';
+VV.hu = null;
+lGuard = performance.now() + 450;
+PORTAILMENU.ouvrir(vfEl(), vieHumeurDesc(), '');
+SND.play('tick');
+}
+function vieHumeurDesc() {
+const hu = vieHumeur(),
+H = VIE_T.humeur,
+s = vieS(),
+som = L => L.reduce((a, q) => a + q[1], 0),
+pr = Math.round((vieProd() - 1) * 100),
+f = typeof vieFete === 'function' ? vieFete() : { on: false },
+brute = vieBrute(),
+reste =
+s.hu && hu.etat !== 1
+? Math.max(0, (hu.etat === 2 ? H.heuresArrive : H.heuresPart) * 3.6e6 - (Date.now() - s.hu.t))
+: 0,
+dans = reste
+? reste > 5.4e6
+? 'dans ' + Math.round(reste / 3.6e6) + ' h'
+: 'dans ' + Math.max(1, Math.round(reste / 60000)) + ' min'
+: '',
+page = (L, vide) => d => {
+d.className += ' bp-page';
+d.innerHTML = L.length
+? L.map(q =>
+vieLigne(
+vfEsc(q[0]),
+'',
+`<b class="vie-pts ${q[1] > 0 ? 'p' : 'm'}">${q[1] > 0 ? '+' : '−'}${Math.abs(q[1])}</b>`
+)
+).join('')
+: `<p class="pm-info">${vide}</p>`;
+};
+return {
+id: 'vie-humeur',
+ids: { fermer: 'vieX' },
+titre: 'Humeur du village',
+niveau: hu.v + ' / 100',
+sous: 'Prends soin d’eux : de bons repas, de belles maisons, des décors, des loisirs et des fêtes.',
+lignes: [
+{
+id: 'etat',
+nom: 'En ce moment',
+image: vieVisage(hu.etat, 38, f.on),
+titre: ['Grognon', 'Normal', 'Content'][hu.etat] + (brute ? ' · tu es la brute du village' : ''),
+sous: brute
+? 'Ils te fuient. Fais-toi pardonner de ceux qui boudent.'
+: 'grognon sous ' + H.grognon + ' · content au-dessus de ' + H.content,
+fixe: true
+},
+{
+id: 'monte',
+nom: 'Ça monte',
+titre: hu.plus.length ? hu.plus[0][0] : 'Rien pour l’instant',
+sous: hu.plus.length
+? '+' + som(hu.plus) + ' points · ' + hu.plus.length + ' raison' + (hu.plus.length > 1 ? 's' : '')
+: 'repas, maisons, décors, loisirs, fêtes',
+grise: !hu.plus.length
+},
+{
+id: 'baisse',
+nom: 'Ça baisse',
+titre: hu.moins.length ? hu.moins[0][0] : 'Rien : bravo',
+sous: hu.moins.length
+? '−' +
+Math.abs(som(hu.moins)) +
+' points · ' +
+hu.moins.length +
+' raison' +
+(hu.moins.length > 1 ? 's' : '')
+: 'maisons moches ou serrées, trop de travail, bébés dragons',
+grise: !hu.moins.length
+},
+{
+id: 'effets',
+nom: 'Ce que ça change',
+titre: 'Le village produit ' + (pr > 0 ? pr + ' % plus vite' : pr < 0 ? -pr + ' % moins vite' : 'à son rythme'),
+sous:
+hu.etat === 2
+? s.plus < H.plusMax && metHab() < METHAB
+? 'plus de quêtes et de visiteurs · un habitant de plus ' + dans
+: 'plus de quêtes et de visiteurs'
+: hu.etat === 0
+? s.plus > -H.plusMax
+? 'moins de quêtes · un habitant s’en va ' + dans
+: 'moins de quêtes et de visiteurs'
+: 'content : il produit plus, attire des habitants · grognon : certains partent',
+fixe: true
+},
+{
+id: 'fete',
+nom: 'Fête',
+titre: f.on
+? VIE_T.fetes[f.th].n + ' : encore ' + Math.max(1, Math.round(f.reste / 60)) + ' min'
+: f.faite
+? 'La fête d’aujourd’hui a eu lieu'
+: hu.v >= VIE_T.fete.seuil
+? 'La fête va commencer'
+: 'Encore ' + (VIE_T.fete.seuil - hu.v) + ' points pour la fête',
+sous: f.on
+? '+' + Math.round(VIE_T.fete.bonus * 100) + ' % d’or et d’éclats en partie tant qu’elle dure'
+: 'à ' + VIE_T.fete.seuil + ' : lanternes, musique, danse, et 1 heure de bonus d’or et d’éclats',
+fixe: true
+}
+],
+pages: {
+monte: {
+titre: 'Ce qui fait monter l’humeur',
+largeur: 700,
+corps: page(hu.plus, 'Rien ne fait monter l’humeur en ce moment.'),
+action: null
+},
+baisse: {
+titre: 'Ce qui fait baisser l’humeur',
+largeur: 700,
+corps: page(hu.moins, 'Rien ne fait baisser l’humeur en ce moment.'),
+action: null
+}
+},
+jouer: null,
+largeur: 660,
+largeurLab: 128,
+tic: bpTic,
+fermer: vieFicheFermer
+};
+}
+function vieEncartTick() {
+const E = typeof ath === 'object' && ath.el && ath.el.encart;
+if (!E) return;
+let v = E.querySelector('.vie-visage');
+if (!vieOn() || E.hidden) {
+if (v) v.remove();
+E.classList.remove('vie-enc');
+return;
+}
+const hu = vieHumeur(),
+fete = typeof vieFeteOn === 'function' && vieFeteOn(),
+sig = hu.etat + (fete ? 'f' : '') + (vieBrute() ? 'b' : '');
+if (!v) {
+v = document.createElement('span');
+v.className = 'vie-visage';
+v.addEventListener('pointerdown', e => {
+e.preventDefault();
+e.stopPropagation();
+vieHumeurOuvrir();
+});
+E.appendChild(v);
+E.classList.add('vie-enc');
+}
+if (v.dataset.s !== sig) {
+v.dataset.s = sig;
+v.dataset.e = VIE_ETATS[hu.etat];
+v.innerHTML = vieVisage(hu.etat, 30, fete);
+v.title = 'Humeur du village : ' + VIE_ETATS[hu.etat];
+}
+}
+function vieVoir(see) {
+if (!vieOn()) return;
+const now = performance.now();
+for (const N of PAY.pnj)
+if (N.P && N.g.visible && !(N.vf > now))
+see({ k: 'pnj', N, id: 'pnj' + N.P.id + (vieBoude(N.P) ? 'b' : '') }, N.x, N.z, 2.5);
+}
+const vieEtiquette = N => N.P.n + ' · ' + vieMetier(N.P) + (vieBoude(N.P) ? ' · boude' : '');
+{
+const cv = typeof canvas !== 'undefined' ? canvas : null,
+rot = () => document.documentElement.classList.contains('rot'),
+gx = e => (rot() ? e.clientY : e.clientX),
+gy = e => (rot() ? innerWidth - e.clientX : e.clientY);
+let d0 = null;
+if (cv) {
+cv.addEventListener('pointerdown', e => {
+d0 = { id: e.pointerId, x: gx(e), y: gy(e), t: performance.now() };
+});
+cv.addEventListener('pointerup', e => {
+const d = d0;
+d0 = null;
+if (!d || d.id !== e.pointerId || !vieOn() || !LB.on || lobOv()) return;
+if (performance.now() - d.t > 380 || Math.hypot(gx(e) - d.x, gy(e) - d.y) > 12) return;
+const N = vieSousLeDoigt(gx(e), gy(e));
+if (N) vieFiche(N.P);
+});
+}
+}
+function vieSousLeDoigt(x, y) {
+const T = ath.taille();
+let b = null,
+bd = 46;
+for (const N of PAY.pnj) {
+if (!N.P || !N.g.visible) continue;
+const dist = Math.hypot(LB.x - N.x, LB.z - N.z);
+if (dist > 45) continue;
+const q = lobProj(N.x, N.y + 1.0, N.z, T.w, T.h);
+if (q.derriere) continue;
+const h = lobProj(N.x, N.y + 1.9, N.z, T.w, T.h),
+ry = Math.max(14, Math.abs(q.sy - h.sy)),
+dx = Math.abs(x - q.sx),
+dy = Math.max(0, Math.abs(y - q.sy) - ry),
+d = Math.hypot(dx, dy);
+if (d < bd) {
+bd = d;
+b = N;
+}
+}
+return b;
+}
+function viePlatAcheter(k) {
+const P = VIE_T.plats[k],
+s = vieS();
+if (!P || !vieOn()) return false;
+if ((s.pl[k] || 0) >= VIE_T.platsMax) {
+toast('Ta besace est pleine de ce plat');
+return false;
+}
+if (!save.dev && save.gold < P.prix) {
+toast('Il te manque ' + (P.prix - save.gold) + ' or');
+SND.play('tick');
+return false;
+}
+if (!save.dev) save.gold -= P.prix;
+s.pl[k] = (s.pl[k] || 0) + 1;
+SND.play('coin');
+persist();
+lobSync();
+batSync();
+return true;
+}
+{
+const avant = BATD.taverne;
+BATD.taverne = () => {
+const D = avant();
+if (!vieOn()) return D;
+const s = vieS(),
+n = VIE_PLATS.reduce((a, k) => a + (s.pl[k] || 0), 0);
+D.lignes.push({
+id: 'plats',
+nom: 'Cuisine',
+titre: 'Six plats à offrir aux villageois',
+sous: n ? n + ' dans ta besace' : 'le bon plat fait très plaisir, un autre un peu'
+});
+D.pages.plats = {
+titre: 'Cuisine',
+largeur: 700,
+corps: d => {
+d.className += ' bp-page vie-plats';
+d.innerHTML = VIE_PLATS.map(k => {
+const P = VIE_T.plats[k],
+fans = vieGens()
+.filter(p => p.g[0] === k && vieMem(p).vu)
+.map(p => p.n);
+return bpRow(
+k,
+vfEsc(P.n) + (s.pl[k] ? ' <em>· tu en as ' + s.pl[k] + '</em>' : ''),
+fans.length
+? 'le préféré de ' + vfEsc(fans.slice(0, 4).join(', ')) + (fans.length > 4 ? '…' : '')
+: 'le préféré de quelqu’un ? Leur fiche le dit',
+bpBtn('plat" data-k="' + k, save.dev ? 'dev' : P.prix + ' or', !save.dev && save.gold < P.prix, 'or')
+);
+}).join('');
+d.querySelectorAll('button[data-k]').forEach(b => (b.onclick = () => viePlatAcheter(b.dataset.k)));
+},
+action: null
+};
+return D;
+};
+}
+function vieCibles() {
+const L = [];
+if (!vieOn() || typeof PAY !== 'object' || !PAY.pnj) return L;
+for (const N of PAY.pnj)
+if (N.P && N.g.visible)
+L.push({ k: 'pnj', ref: N, id: 'v' + N.P.id, x: N.x, y: N.y, z: N.z, r: 0.42, h: 1.78, tete: 1.3 });
+return L;
+}
+function vieCoup(N, o, el) {
+const p = N && N.P;
+if (!p || !vieOn()) return;
+const now = performance.now(),
+t = Date.now(),
+C = VIE_T.coups,
+A = VIE_T.amitie,
+s = vieS();
+if (typeof cbBurst === 'function') cbBurst(N.x, N.y + 1.3, N.z, el || 'feu', 3, 0.5);
+if (now < (N.vcoupT || 0)) return;
+N.vcoupT = now + 1200;
+N.vsaut = now + 550;
+if (!N.fixe) N.vf = now + C.fuite * 1000;
+N.vsal = N.vmerci = 0;
+if (o && (o.kx || o.kz) && !N.fixe) {
+N.x += (o.kx || 0) * 0.5;
+N.z += (o.kz || 0) * 0.5;
+}
+vieBulle(N, vieTexte(vieTire(VIE_DIT.coup), p), 2800);
+SND.play('hit');
+const m = vieMem(p);
+m.k = (m.k || 0) + 1;
+m.kt = t;
+m.b = t + C.boude * 3.6e6;
+if (!m.q) m.q = { t, j: p.j, aide: 0 };
+vieAmitie(p, A.coup, 'coup');
+let temoin = null,
+garde = null;
+const nuit = typeof rnVieNuit === 'function' && rnVieNuit();
+for (const M of PAY.pnj) {
+if (M === N || !M.P || !M.g.visible) continue;
+const d = Math.hypot(M.x - N.x, M.z - N.z);
+if (d < C.temoins && !vieBoude(M.P)) {
+const mm = vieMem(M.P);
+if ((mm.r || 0) < t) vieAmitie(M.P, A.temoin);
+mm.r = t + C.boude * 3.6e6;
+mm.rq = p.n;
+if (!temoin) temoin = M;
+}
+if (C.gardes && nuit && (M.P.j === 'garde' || M.P.j === 'veille') && d < C.gardeVoit && !garde) garde = M;
+}
+if (!Array.isArray(s.rum)) s.rum = [];
+s.rum.push({ p: p.id, t: t + C.rumeur * 60000 });
+if (garde) {
+garde.vsiffle = now + 1600;
+garde.vsuit = now + C.gardeSuit * 1000;
+SND.play('sifflet');
+setTimeout(() => vieBulle(garde, vieTexte(vieTire(VIE_DIT.sifflet), garde.P), 3200), 900);
+} else if (temoin)
+setTimeout(() => {
+if (temoin.P && vieOn()) vieBulle(temoin, vieTexte(vieTire(VIE_DIT.temoin), temoin.P, { autre: p.n }), 3000);
+}, 2900);
+const avant = vieBrute();
+vieBrutalite();
+s.br.n += 1;
+vieEv('coup');
+if (!avant && vieBrute()) vieDire('Tu es devenu la brute du village : ils te fuient, et l’humeur baisse', '');
+else if (m.k === 1 || now > (VV.boudeT || 0)) {
+toast(p.n + ' boude. Sa fiche dit comment te faire pardonner');
+toastT = 4;
+}
+VV.boudeT = now + 20000;
+VV.hu = null;
+persist();
+if (typeof vieFicheSync === 'function') vieFicheSync();
+}
+const VFE = { g: null, sig: '', halos: [], feuT: 0, nb: 0 };
+const VFE_H = 5.3,
+VFE_PAS = [1, 3],
+vieFeteCorde = (u, pas) => VFE_H - 0.1 - (pas > 1 ? 0.75 : 1.3) * Math.sin(u * Math.PI),
+vieFetePar = () => Math.max(1, Math.round((VIE_T.fete.lanternes - 8) / 16));
+const vieFeteTheme = () => VIE_FETES[((vieJour() % VIE_FETES.length) + VIE_FETES.length) % VIE_FETES.length];
+function vieFete() {
+const f = vieOn() && save.vie && save.vie.f,
+F = VIE_T.fete,
+now = Date.now();
+if (!f || !Number.isFinite(f.t)) return { on: false, th: vieFeteTheme(), reste: 0, faite: false };
+const reste = F.duree - (now - f.t) / 1000,
+on = reste > 0 && reste <= F.duree;
+return {
+on,
+th: VIE_T.fetes[f.th] ? f.th : vieFeteTheme(),
+reste: on ? reste : 0,
+faite: !on && f.j === vieJour() && (f.n || 1) >= F.parJour
+};
+}
+const vieFeteOn = () => vieFete().on,
+vieFeteK = () => (vieOn() && vieFete().on ? 1 + VIE_T.fete.bonus : 1);
+function vieFeteLieu() {
+if (typeof planGOn === 'function' && planGOn())
+return { x: PLANG_PLACE[0], z: PLANG_PLACE[1], ronde: 10.5, mats: 19, nom: 'sur la Grand-Place' };
+const B = save.vil.find(B => B.t === 'hall' && !B.o) || save.vil.find(B => CAT[B.t].up);
+if (!B) return { x: 0, z: -10, ronde: 5, mats: 9, nom: 'au cœur du village' };
+const R = rOf(B) + 11;
+return { x: B.x + Math.sin(B.r) * R, z: B.z + Math.cos(B.r) * R, ronde: 5, mats: 9, nom: 'devant le Hall des héros' };
+}
+function vieFeteLancer(force) {
+if (!vieOn()) return false;
+const s = vieS(),
+f = vieFete(),
+j = vieJour();
+if (f.on || (!force && f.faite)) return false;
+const th = vieFeteTheme(),
+F = VIE_T.fetes[th];
+s.f = { t: Date.now(), j, th, n: s.f && s.f.j === j ? (s.f.n || 1) + 1 : 1 };
+vieEv('fete');
+for (const p of vieGens()) if (p.g[2] === th && !vieBoude(p)) vieAmitie(p, VIE_T.amitie.feteAimee, 'fete');
+vieDire(
+F.n +
+' ! Le village danse ' +
+vieFeteLieu().nom +
+' · +' +
+Math.round(VIE_T.fete.bonus * 100) +
+' % d’or et d’éclats pendant ' +
+Math.round(VIE_T.fete.duree / 60) +
+' min',
+'new'
+);
+SND.play('pure');
+VV.hu = null;
+persist();
+return true;
+}
+function vieFeteFin(dit) {
+const s = vieS();
+if (s.f && vieFete().on) s.f.t = Date.now() - VIE_T.fete.duree * 1000 - 1;
+vieFeteOter();
+if (dit) {
+toast('La fête est finie. Le village s’en souviendra');
+toastT = 4;
+}
+VV.hu = null;
+persist();
+}
+MODELS['vie.fete'] = ctx => {
+const b = K.make(6000),
+PAL = K.PAL,
+R = ctx.R || 19,
+n = 8,
+par = vieFetePar(),
+C = ctx.c || 0xffb35a,
+H = VFE_H,
+TAU = Math.PI * 2,
+FAN = [0xd9503f, 0xf3ecdc, 0x4a6ac8, 0xdcc35a],
+TRI = [
+[-0.19, 0],
+[0.19, 0],
+[0, -0.5]
+],
+lant = (x, y, z, s, c) => {
+b.add(K.sph(0.3 * s, 8, 6), { p: [x, y, z], s: [1, 1.12, 1], c, c2: c, ch: 'g', flat: false, jit: 0 });
+b.add(K.cyl(0.13 * s, 0.13 * s, 0.06 * s, 7), { p: [x, y + 0.33 * s, z], c: 0x3a2a1f, jit: 0 });
+b.add(K.cyl(0.1 * s, 0.1 * s, 0.06 * s, 7), { p: [x, y - 0.33 * s, z], c: 0x3a2a1f, jit: 0 });
+b.add(K.cyl(0.02 * s, 0.045 * s, 0.26 * s, 5), { p: [x, y - 0.5 * s, z], c: 0xd9503f, jit: 0 });
+};
+for (let i = 0; i < n; i++) {
+const a = (i / n) * TAU,
+x = Math.sin(a) * R,
+z = Math.cos(a) * R;
+b.add(K.cyl(0.08, 0.14, H, 6), { p: [x, H / 2, z], c: PAL.woodD, c2: PAL.wood });
+b.add(K.cyl(0.26, 0.34, 0.36, 6), { p: [x, 0.18, z], c: PAL.stone, c2: PAL.stoneL });
+b.add(K.cyl(0.1, 0.12, 0.6, 6, { open: true }), { p: [x, 1.6, z], c: FAN[i % 4], jit: 0 });
+lant(x, H + 0.4, z, 1.45, C);
+for (const pas of VFE_PAS) {
+const a2 = ((i + pas) / n) * TAU,
+x2 = Math.sin(a2) * R,
+z2 = Math.cos(a2) * R,
+pts = [],
+K2 = 12;
+for (let k = 0; k <= K2; k++) {
+const u = k / K2;
+pts.push([x + (x2 - x) * u, vieFeteCorde(u, pas), z + (z2 - z) * u]);
+}
+b.add(
+K.tube(
+pts,
+pts.map(() => 0.028),
+4
+),
+{ c: PAL.rope || 0xb59a6a, jit: 0 }
+);
+for (let k = 1; k <= par; k++) {
+const u = k / (par + 1);
+lant(
+x + (x2 - x) * u,
+vieFeteCorde(u, pas) - 0.42,
+z + (z2 - z) * u,
+1,
+[0xffd27a, C, 0xff8a4a][(k + i + pas) % 3]
+);
+}
+const NF = pas > 1 ? 21 : 11,
+ang = Math.atan2(x2 - x, z2 - z);
+for (let k = 0; k < NF; k++) {
+const u = (k + 0.5) / NF;
+if (Math.abs(((u * (par + 1) + 0.5) % 1) - 0.5) < (pas > 1 ? 0.09 : 0.16)) continue;
+b.add(K.prism(TRI, 0.014), {
+p: [x + (x2 - x) * u, vieFeteCorde(u, pas) - 0.03, z + (z2 - z) * u],
+r: [0, ang + Math.PI / 2, 0],
+c: FAN[(k + i) % 4],
+jit: 0
+});
+}
+}
+}
+return { parts: [{ name: 'body', b }], bake: { ground: 0.12, groundH: 0.5 } };
+};
+function vieFeteHaloTex() {
+if (VFE.tex) return VFE.tex;
+const cv = document.createElement('canvas');
+cv.width = cv.height = 64;
+const c = cv.getContext('2d'),
+gr = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+gr.addColorStop(0, 'rgba(255,255,255,1)');
+gr.addColorStop(0.3, 'rgba(255,255,255,.45)');
+gr.addColorStop(1, 'rgba(255,255,255,0)');
+c.fillStyle = gr;
+c.fillRect(0, 0, 64, 64);
+return (VFE.tex = new THREE.CanvasTexture(cv));
+}
+function vieFeteDecor() {
+const f = vieFete(),
+L = vieFeteLieu(),
+sig = f.th + '|' + L.x.toFixed(1) + '|' + L.z.toFixed(1) + '|' + L.mats;
+if (VFE.g && VFE.sig === sig && VFE.g.parent === PAY.root) return;
+vieFeteOter();
+const col = new THREE.Color(VIE_T.fetes[f.th].c),
+chaud = new THREE.Color(0xff9a3a).lerp(col, 0.25),
+G = new THREE.Group(),
+y = hAt(L.x, L.z),
+m = mdlOf('vie.fete', { R: L.mats, c: col.getHex() }, f.th + 'R' + L.mats, { cast: false }),
+par = vieFetePar(),
+lueur = (x, y, z, k, c) => {
+const sp = new THREE.Sprite(
+new THREE.SpriteMaterial({
+map: vieFeteHaloTex(),
+color: c,
+transparent: true,
+blending: THREE.AdditiveBlending,
+depthWrite: false,
+fog: false
+})
+);
+sp.position.set(x, y, z);
+sp.userData.rnSans = 1;
+sp.userData.k = k;
+G.add(sp);
+return sp;
+};
+G.add(m);
+VFE.halos = [];
+for (let i = 0; i < 8; i++) {
+const a = (i / 8) * 6.2832,
+x = Math.sin(a) * L.mats,
+z = Math.cos(a) * L.mats;
+VFE.halos.push(lueur(x, VFE_H + 0.4, z, 1, chaud));
+for (const pas of VFE_PAS) {
+const a2 = ((i + pas) / 8) * 6.2832,
+x2 = Math.sin(a2) * L.mats,
+z2 = Math.cos(a2) * L.mats;
+for (let k = 1; k <= par; k++) {
+const u = k / (par + 1);
+VFE.halos.push(lueur(x + (x2 - x) * u, vieFeteCorde(u, pas) - 0.42, z + (z2 - z) * u, 0.62, chaud));
+}
+}
+}
+VFE.nappe = lueur(0, 2.2, 0, 1, new THREE.Color(0x6e4a1e));
+VFE.nappe.scale.set(L.mats * 3.2, 9, 1);
+G.position.set(L.x, y, L.z);
+PAY.root.add(G);
+VFE.g = G;
+VFE.sig = sig;
+VFE.lieu = L;
+}
+function vieFeteOter() {
+if (VFE.g && VFE.g.parent) VFE.g.parent.remove(VFE.g);
+VFE.g = null;
+VFE.sig = '';
+for (const N of (typeof PAY === 'object' && PAY.pnj) || [])
+if (N.fd !== undefined) {
+delete N.fd;
+N.wait = 0.5 + Math.random() * 2;
+}
+if (VFE.mus && typeof MUSIQUE === 'object' && MUSIQUE.etat().voulu === 'fete') MUSIQUE.jouer('ile');
+VFE.mus = false;
+}
+function vieFeteTick(now, nuit) {
+const f = vieFete(),
+F = VIE_T.fete;
+if (!f.on) {
+if (VFE.g) vieFeteFin(true);
+if (!f.faite && LB.on && !lobOv() && vieHumeur().v >= F.seuil) vieFeteLancer();
+return;
+}
+vieFeteDecor();
+if (typeof MUSIQUE === 'object') {
+const v = MUSIQUE.etat().voulu;
+if (v === 'ile' || v === 'ilenuit') {
+MUSIQUE.jouer('fete');
+VFE.mus = true;
+}
+}
+const L = PAY.pnj
+.filter(N => N.P && N.P.q === 'h' && !N.fixe && !vieBoude(N.P) && N.P.j !== 'garde' && N.hy === undefined)
+.sort((a, b) => (b.P.g[2] === f.th) - (a.P.g[2] === f.th) || +a.P.id.slice(1) - +b.P.id.slice(1))
+.slice(0, F.danseurs);
+VFE.nb = L.length;
+for (const N of PAY.pnj) {
+const i = L.indexOf(N);
+if (i < 0) {
+if (N.fd !== undefined) {
+delete N.fd;
+N.wait = 1;
+}
+} else if (N.fd !== i) {
+N.fd = i;
+N.fdR = 0;
+N.fdT = now;
+N.dedans = false;
+N.rentre = null;
+if (N.wait > 1) N.wait = 0.2 + Math.random();
+}
+}
+}
+function vieFeteDanse(N, dt, t, now) {
+if (N.fd === undefined || !VFE.g || !VFE.lieu) return false;
+const L = VFE.lieu,
+n = Math.max(3, VFE.nb),
+a = (N.fd / n) * 6.2832 + t * 0.085,
+tx = L.x + Math.sin(a) * L.ronde,
+tz = L.z + Math.cos(a) * L.ronde,
+d = Math.hypot(tx - N.x, tz - N.z);
+if (d > 2.2) {
+if ((!N.g.visible && now - N.fdT > 9000) || now - N.fdT > 70000) {
+N.x = tx;
+N.z = tz;
+N.y = hAt(tx, tz);
+return true;
+}
+N.geste = null;
+if (d > 34 && !N.fdR) {
+const B = save.vil.find(B => B.t === 'hall' && !B.o);
+N.fdR = 1;
+if (B) {
+N.path = pnjRoute(N, B);
+const q = N.path.shift();
+N.tx = q[0];
+N.tz = q[1];
+N.wait = 0;
+}
+} else if (d <= 34 || !N.path || !N.path.length) {
+N.path = null;
+N.tx = tx;
+N.tz = tz;
+N.wait = 0;
+N.stuck = 0;
+}
+return false;
+}
+N.x += (tx - N.x) * Math.min(1, dt * 4);
+N.z += (tz - N.z) * Math.min(1, dt * 4);
+N.path = null;
+N.geste = null;
+N.wait = 1;
+N.tx = N.x;
+N.tz = N.z;
+const tour = (t * 0.5 + N.fd * 0.37) % 4 < 0.5 ? ((t * 0.5 + N.fd * 0.37) % 4) * 2 * 6.2832 : 0,
+fa = Math.atan2(L.x - N.x, L.z - N.z) + tour;
+N.fdF = [Math.sin(fa), Math.cos(fa)];
+if (tour) N.ry = Math.atan2(-N.fdF[0], -N.fdF[1]);
+return true;
+}
+function vieFetePose(N, t, nd) {
+const b = t * 2.2 * Math.PI + N.fd * 1.3,
+s = Math.sin(b);
+N.g.position.y += Math.abs(Math.sin(b)) * 0.17;
+nd.armR.rotation.x = 2.45 + 0.45 * s;
+nd.armL.rotation.x = 2.45 - 0.45 * s;
+nd.armR.rotation.z = 0.22 * Math.sin(b * 0.5);
+nd.armL.rotation.z = 0.22 * Math.sin(b * 0.5);
+nd.legL.rotation.x = 0.55 * Math.max(0, s);
+nd.legR.rotation.x = 0.55 * Math.max(0, -s);
+nd.corps.rotation.y = 0.22 * Math.sin(b * 0.5);
+nd.corps.rotation.x = -0.05;
+}
+function vieFeteImage(dt, t) {
+if (!VFE.g) return;
+const nuit = typeof RN === 'object' && RN.on && RN.A ? RN.A.nuit || 0 : 0,
+k = 0.3 + 0.7 * nuit;
+VFE.halos.forEach((h, i) => {
+const s = h.userData.k * (1.5 + 1.9 * nuit) * (1 + 0.07 * Math.sin(t * 8 + i * 2.1) + 0.04 * Math.sin(t * 19 + i));
+h.scale.set(s, s, 1);
+h.material.opacity = k * 0.8;
+});
+if (VFE.nappe) VFE.nappe.material.opacity = 0.1 + 0.45 * nuit;
+if (nuit > 0.6 && typeof cbPart === 'function' && Math.hypot(LB.x - VFE.lieu.x, LB.z - VFE.lieu.z) < 160) {
+VFE.feuT -= dt;
+if (VFE.feuT <= 0) {
+VFE.feuT = 0.7 + Math.random() * 1.3;
+vieFeteFeu();
+}
+}
+}
+function vieFeteFeu() {
+const L = VFE.lieu,
+a = Math.random() * 6.2832,
+r = 8 + Math.random() * 26,
+x = L.x + Math.cos(a) * r,
+z = L.z + Math.sin(a) * r,
+y = hAt(L.x, L.z) + 24 + Math.random() * 14,
+el = vieTire(HEROS),
+m = cbGM(el);
+for (let i = 0; i < 44; i++) {
+const u = Math.random() * 2 - 1,
+th = Math.random() * 6.2832,
+q = Math.sqrt(1 - u * u),
+v = 7 + Math.random() * 3;
+cbPart(x, y, z, q * Math.cos(th) * v, u * v + 2, q * Math.sin(th) * v, m, 1.3 + Math.random() * 0.9, 1.5, 6);
+}
+cbFlash(x, y, z, 6, el);
+VFE.feux = (VFE.feux || 0) + 1;
+}
 function payTheme() {
 if (!PAY) return;
 const th = LB.env || 1;

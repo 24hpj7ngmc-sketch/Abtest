@@ -104,7 +104,7 @@ const VIE_T = {
     bonus: 0.25, // + 25 % d'or et d'éclats en partie pendant la fête
     parJour: 1,
     danseurs: 10, // au plus, en ronde sur la place
-    lanternes: 28
+    lanternes: 56 // les lampions de la fête (8 en haut des mâts, les autres sur les 16 guirlandes)
   },
   // 1.5 · les coups
   coups: {

@@ -193,7 +193,10 @@ function vieTick(dt, now) {
   if (now - (VV.t || 0) < 500) return;
   const pas = Math.min(2, (now - (VV.t || now)) / 1000);
   VV.t = now;
-  if (!vieOn()) return;
+  if (!vieOn()) {
+    if (VFE.g) vieFeteOter(); // (en visite, bouton éteint) le décor de la fête ne reste pas
+    return;
+  }
   const s = vieS(),
     A = VIE_T.amitie,
     C = VIE_T.coups,

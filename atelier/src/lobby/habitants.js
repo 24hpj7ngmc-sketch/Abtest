@@ -410,7 +410,8 @@ function pnjTick(dt, t) {
       }
       if (!N.fixe || dp < 2.2) {
         N.wait = Math.max(N.wait, 0.6);
-        face = V && V.dos ? [N.x - LB.x, N.z - LB.z] : [LB.x - N.x, LB.z - N.z]; // (le livre) celui qui boude te tourne le dos
+        face = [LB.x - N.x, LB.z - N.z];
+        if (V && V.dos) face = [-face[0] * 0.5 - face[1] * 0.87, face[0] * 0.87 - face[1] * 0.5]; // (le livre) celui qui boude se détourne (de trois quarts dos : on voit ses bras croisés)
       }
     }
     if (N.fixe) {
