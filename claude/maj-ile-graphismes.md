@@ -82,6 +82,35 @@ Basse : ni reflet du décor, ni rayons, ni occlusion, ombres à 60 m dans une ca
 Avec 2 des 5, la pelouse était nue à 14 m. Image : `ile-graphismes/qualite-haute-basse.jpg`.
 En haute, sous 30 images/s pendant 10 s : une annonce en haut de l'écran propose la basse, une seule fois par visite. **L'annonce n'a pas été vue à l'écran** (pas de vraie lenteur à mesurer ici).
 
+### Bloc C · les vrais modèles (V22.10, sur la branche)
+
+Bouton DEV « Vrais modèles » (allumé par défaut, compté par « Mesurer »). Sur l'île d'essai seulement, rien dans la sauvegarde ni sur le réseau. Image : `ile-graphismes/vrais-modeles.jpg`.
+
+- **Maisons d'habitants** : trois hameaux de trois maisons en pièces du kit médiéval, **à taille d'homme, jamais agrandies** (murs de 2 m, porte de 2,3 m, 9 à 12 m au faîte). Trois modèles (chaumière, maison-tour, grande maison à étage), serrés autour d'une cour avec caisses et charrette, près d'un chemin. Les vitres s'allument la nuit (7 sur 10).
+- **Mas de pierre** : 8 × 14 m, toit bas, tout en pierre du kit.
+- **Maison sur pilotis** : au bord du lac, plate-forme, garde-corps et ponton en pièces du kit ; on marche dessus.
+- **Pont rouge** : le pont de bois du jeu habillé de rouge (tablier, poteaux à chapeau, lisses, deux arcs), en code avec l'image du bois du kit. On marche toujours dessus.
+- **Cerisiers (13) et érables (15)** : les arbres des packs recolorés, une couleur par arbre (rose pâle ; rouge, orange, or), avec leurs versions moyenne et « de loin ».
+- On ne traverse ni les murs ni les troncs.
+
+**Le budget (demandé : 0,15 M de triangles en plus au pire).** Mesuré, avec et sans le bouton, même vue :
+
+| Vue | image avec ombres | image sans |
+|---|---|---|
+| Dans le bosquet de cerisiers (la plus chargée) | **+ 0,09 M** | + 0,04 M |
+| Devant un hameau | + 0,06 M | + 0,05 M |
+| Île vue du ciel | (non comparable) | + 0,02 M |
+
+Pour tenir : chaque hameau passe en version « de loin » au-delà de 60 m (≈ 110 triangles au lieu de 35 000), les ferrures des portes sont retirées (5 500 triangles par porte), l'ombre des maisons vient de volumes simples, et un arbre n'a son modèle entier qu'à moins de 6 m. Sans la version de loin, la vue du ciel coûtait + 0,146 M.
+
+**Écarts et limites, à dire franchement**
+- **Le pont rouge est dans la neige** : l'île d'essai n'a que deux ponts, tous deux sur la montagne. Son arc est léger (celui du chemin).
+- **Cristaux** : restés des prismes à facettes en code. **Îlots** : leur vraie forme date du bloc A2.
+- **Les places sont choisies par le jeu** (près du centre, sur du terrain libre et plat) : tu ne les poses pas toi-même. Le bosquet de cerisiers est tombé entre deux grands bâtiments.
+- **Le Direct n'a pas servi** : ces modèles sont des assemblages faits dans le code du lobby, pas des fichiers de modèle que l'Atelier sait afficher seuls.
+- Jamais vus en mouvement : le passage près/loin à 60 m, la marche sur le ponton, le blocage contre les murs (des cercles, donc des coins arrondis). Le test les vérifie par le calcul.
+- La version de loin des maisons n'a ni colombages ni cheminée ; vue sur deux captures à 70 m.
+
 ## Retour de l'essai sur iPhone (12/12) et V22.8
 
 - **26 images/s au spawn, tout allumé** (« ok, mais pas très fluide »). C'est la seule mesure : pas de chiffre « Nouveau rendu : non », ni effet par effet.
@@ -178,6 +207,8 @@ Tes cinq réponses du 12/12 sont appliquées (ordre des coupes, cristaux et îlo
 2. **Qualité basse : herbe jusqu'à 28 m** (3 anneaux sur 5) au lieu de « 2 anneaux ». Je garde 28 m, sauf avis contraire.
 3. **L'image 5 (lac)** : avec quels réglages l'as-tu faite ? Ta recette ne le dit pas. J'ai pris l'heure dorée et des rayons à 0,35.
 4. **L'herbe** : veux-tu que je la rende encore plus serrée près de soi, quitte à coûter des images/s ? Je recommande d'attendre ton tableau « Mesurer ».
+6. **Vrais modèles : où les veux-tu ?** Aujourd'hui le jeu choisit les places. Je recommande de les laisser ainsi pour ta mesure, puis d'en faire des pièces à poser (comme les biomes du bloc D).
+7. **La nuit, les habitants rentrent-ils dans ces maisons ?** Aujourd'hui ils disparaissent. Je recommande oui, après ta mesure.
 5. **Les biomes du bloc D** : leur prix et leur palier ne sont pas décidés (c'est écrit dans ta commande) ; je ne les invente pas.
 
 ## Pour la suite
