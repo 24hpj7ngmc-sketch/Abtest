@@ -13,9 +13,9 @@ Tout est **sur l'île d'essai seulement**, derrière le bouton DEV « Nouveau re
 - **Images par seconde : NON MESURÉES.** Ici il n'y a pas de carte graphique (une image met plusieurs secondes à se calculer) : seul l'iPhone de
   Grand Dieu tout-puissant peut le dire (compteur du panneau DEV, chaque effet a son bouton pour comparer).
 
-## La suite (commande du 12/12, « SUITE_POUR_CLAUDE_CODE ») : V22.11, **pas encore publiée**
+## La suite (commande du 12/12, « SUITE_POUR_CLAUDE_CODE ») : V22.11, **publiée sur `main` le 12/12** (« go » de Grand Dieu tout-puissant)
 
-**État : les quatre blocs (A, B, C, D) sont fabriqués sur la branche `claude/relaxed-archimedes-d6kc94`, en attente du « go » de Grand Dieu tout-puissant sur les captures.** `main` est toujours en V22.8.
+**État : les quatre blocs (A, B, C, D) sont publiés sur `main` (V22.11), après le « go » de Grand Dieu tout-puissant sur les captures.** Un raté de vocabulaire du garde-fou (le mot « rangs » dans deux phrases de la roue) est parti avec la première poussée ; corrigé dans la poussée suivante (« rangées »).
 
 - **Garde-fou : OK** (19 contrôles, page du jeu V22.11 refabriquée sur la branche).
 - **Tests lancés (V22.11)** : `tests/runrendu.js` (moteur d'aperçu : tout passe ; vrai three.js r128 : tout passe, dont 6 contrôles « biomes »), `runpacks` (0 raté sur 21),
@@ -110,7 +110,7 @@ Pour tenir : chaque hameau passe en version « de loin » au-delà de 60 m (≈ 
 - Jamais vus en mouvement : le passage près/loin à 60 m, la marche sur le ponton, le blocage contre les murs (des cercles, donc des coins arrondis). Le test les vérifie par le calcul.
 - La version de loin des maisons n'a ni colombages ni cheminée ; vue sur deux captures à 70 m.
 
-### Bloc D · les biomes, des pièces de l'outil de construction (V22.11, sur la branche)
+### Bloc D · les biomes, des pièces de l'outil de construction (V22.11)
 
 Onze pièces, **dans la roue du Marteau, à la suite des décors**, sur l'île d'essai seulement, toutes offertes. Aucune n'est posée d'office.
 Images : `ile-graphismes/riziere.jpg` (la rizière : près, loin, couchant, nuit), `ile-graphismes/biomes.jpg` (les onze), `ile-graphismes/biomes-nuit-loin.jpg`.
@@ -256,6 +256,6 @@ Tes cinq réponses du 12/12 sont appliquées (ordre des coupes, cristaux et îlo
 
 ## Pour la suite
 
-- Les quatre blocs sont faits. Reste : ton « go » pour publier, puis ta mesure sur l'iPhone (« Mesurer »).
+- Les quatre blocs sont faits et publiés. Reste : ta mesure sur l'iPhone (« Mesurer ») et tes réponses aux questions.
 - Étape 9 (vrais modèles) : à lancer après la mesure sur l'iPhone ; le Direct de l'Atelier s'applique dès qu'on touche un modèle.
 - Outils : `tests/rendushot.js` (les 8 vues + nuit + aube ; `CARTE=1` : l'écran et la grande carte ; `BAS=1` : en qualité basse ; `AVANT=1 PREUVE=1` puis `tests/preuve.py` : la preuve au pixel), `tests/runrendu.js`.
