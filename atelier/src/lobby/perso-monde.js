@@ -69,7 +69,8 @@ function pmPoste(e) {
       ux = p[0] - B.x,
       uz = p[1] - B.z,
       n = Math.hypot(ux, uz) || 1;
-    return { x: p[0] - (uz / n) * d + (ux / n) * 0.6, z: p[1] + (ux / n) * d + (uz / n) * 0.6, vx: B.x, vz: B.z };
+    // devant la porte, un peu sur le côté : assez loin du mur pour ne pas y entrer
+    return { x: p[0] - (uz / n) * d + (ux / n) * 3, z: p[1] + (ux / n) * d + (uz / n) * 3, vx: B.x, vz: B.z };
   }
   const G = typeof LM === 'object' && LM.sites ? LM.sites[D.bat] : null,
     S = typeof l3Site === 'function' ? l3Site(D.bat) : null;
@@ -347,6 +348,7 @@ function pmStatue() {
     socle = mdlOf('l4.socle', { h }, 'h' + h, { cast: false }),
     moi = mdlOf('l4.perso', q.ctx, q.cle, { cast: false });
   moi.position.y = h;
+  moi.scale.setScalar(L4_T.statue.taille || 1); // une statue : plus grande que nature
   moi.rotation.y = Math.PI; // le modèle regarde vers −Z ; la statue regarde vers +Z de son repère (vers ceux qui arrivent)
   socle.rotation.y = Math.PI;
   g.add(socle, moi);

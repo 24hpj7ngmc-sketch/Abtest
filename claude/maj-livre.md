@@ -3,7 +3,7 @@
 **Lot 1 « la vie du village » : fait, version V22.13, publié sur `main` le 12/12 après le « go » de Grand Dieu tout-puissant. Ses questions sont repoussées (`claude/a-plus-tard.md`).**
 **Lot 2 « les quêtes » : fait, version V22.14.**
 **Lot 3 « les bâtiments “Bientôt” et la nouvelle économie » : fait, version V22.15, publié sur `main` le 12/12 (Grand Dieu tout-puissant a dit « publie seul quand c’est opé »).**
-**Lot 4 « mon perso et ses compagnons » : fait, version V22.16, sur la branche `claude/dreamy-johnson-bvuhz3`. Pas encore sur `main` : j'attends le « go » de Grand Dieu tout-puissant.**
+**Lot 4 « mon perso et ses compagnons » : fait, version V22.16, publié sur `main` le 12/12 après le « go » de Grand Dieu tout-puissant.**
 
 # LOT 4 · mon perso et ses compagnons (V22.16)
 
@@ -15,11 +15,14 @@ La sauvegarde : une seule nouvelle clé, `l4` ; rien de renommé, rien d'enlevé
 - **Tests lancés** : `tests/runperso.js` (nouveau, ≈ 1 min, « tout passe ») ; `tests/runvie.js`, `tests/runquetes.js`, `tests/runbientot.js` (lots 1 à 3, « tout passe ») ; les captures `tests/persoshot.js` avec le vrai three.js r128 (aucune erreur).
 - **Tests sautés : la série complète (`tout.sh`), la série éclair `./vite.sh`, `runrendu`, les séries de Dernier Toit et de L'Île des Cinq (leur code n'est pas touché), les tests de l'Atelier (`dessin/`, pas touché).**
 - **Le Direct** : pas utilisé. Mon perso et son socle sont assemblés avec le kit dans `lobby/perso-modeles.js`, comme aux lots 1 à 3.
-- **Retouches hors du lot** (petites) : `vitrine.js` (un cadre qui montre un modèle au choix), `bientot.js` et `bientot-panneaux.js` du lot 3 (le bonus du compagnon sur le Moulin et la Serre, sa ligne sur leur page, son bravo à la récolte), `vie-coups.js` du lot 1 (un compagnon se moque quand tu touches un villageois), `quetes-monde.js` du lot 2 (son Roc près du brasero s'efface : Roc est à la Mine ou avec toi), `recoltes.js` (bonus de Roc), `gains.js` et `mini-jeu.js` du lobby (l'XP du perso et l'amitié sur l'écran de fin ; le code des mini-jeux n'est pas touché), `portail.js`, `boucle.js`, `outils.js`, `dev.js`, `etat.js`, `progression.js`, `page.html`, `style.css`.
+- **Retouches hors du lot** (petites) : `tests/runquetes.js` du lot 2 (Roc est maintenant un compagnon ; l'annonce « Quête acceptée » lue tout de suite, le test ratait une fois sur deux), `vitrine.js` (un cadre qui montre un modèle au choix), `bientot.js` et `bientot-panneaux.js` du lot 3 (le bonus du compagnon sur le Moulin et la Serre, sa ligne sur leur page, son bravo à la récolte), `vie-coups.js` du lot 1 (un compagnon se moque quand tu touches un villageois), `quetes-monde.js` du lot 2 (son Roc près du brasero s'efface : Roc est à la Mine ou avec toi), `recoltes.js` (bonus de Roc), `gains.js` et `mini-jeu.js` du lobby (l'XP du perso et l'amitié sur l'écran de fin ; le code des mini-jeux n'est pas touché), `portail.js`, `boucle.js`, `outils.js`, `dev.js`, `etat.js`, `progression.js`, `page.html`, `style.css`.
 
 ## Les captures du lot 4 (`claude/livre/perso-*.png`)
 
-CAPTURES
+- Mon perso : `perso-galerie`, `perso-galerie-pres` (seize persos : visages, coiffures, tenues), `perso-creation`, `perso-creation-tenue` (l'écran de création), `perso-statue` (devant le Hall).
+- Chez moi : `perso-hall-perso`, `perso-arbre`, `perso-arbre-duos`, `perso-arbre-invocateur`, `perso-elements`, `perso-portail`.
+- Compagnons : `perso-compagnons`, `perso-fiche-roc`, `perso-amitie-roc`, `perso-mine-boutique`, `perso-roc-mine` (Roc devant la Mine).
+- Pas de capture du menu du Hall à cinq lignes, de Roc qui me suit, d'une chamaillerie ni du panneau DEV (les prises n'étaient pas finies à la publication) : contrôlés par le test seulement.
 
 ## Ce qui est fait
 
@@ -49,6 +52,7 @@ CAPTURES
 | Bonus du travail (niveaux 1 à 6) | +5 / 8 / 11 / 14 / 17 / 20 % |
 | Amitié | partie ensemble +6, victoire +3 de plus, bonjour du jour +2 ; paliers à 0 / 12 / 36 / 72 / 120 |
 | Force d'un compagnon en partie (**proposition**, pour le lot des jeux) | la moitié de ma puissance seul, un tiers à deux, un quart à trois, un cinquième à quatre et plus |
+| Ma statue | 2,5 m après le pied des marches du Hall, 5,5 m à côté de l'allée, 1,5 fois ma taille |
 | Bulles | une toutes les 24 s au plus, 5 s à l'écran, une chamaillerie toutes les 70 s au plus |
 
 Les 12 spécialités, leurs cases et leurs chiffres : `L4_SPE` ; les duos : `L4_DUOS` ; les compagnons (bâtiment, bonus, histoire, répliques) : `L4_COMP` ; l'allure : `L4_LOOK`. Même fichier.
@@ -78,7 +82,8 @@ Les 12 spécialités, leurs cases et leurs chiffres : `L4_SPE` ; les duos : `L4_
 - Le requin bleu du Conjurateur est seulement nommé dans son texte : le modèle est une proposition du dessinateur, pas entré dans le jeu.
 - Zéphyr, Braise, Ondine et Volt attendent un bâtiment encore en chantier : on ne les voit qu'avec le bouton DEV « les six sans attendre » (ils se tiennent alors devant leur chantier).
 - Les tenues du marchand (lot 3) se portent ; les six tenues d'amitié demandent le dernier palier (essayé au DEV seulement).
-- Le deuxième compagnon se place de l'autre côté de moi ; pas regardé dans un passage étroit.
+- Le deuxième compagnon se place de l'autre côté de moi ; pas regardé dans un passage étroit. Roc qui me suit et les chamailleries : pas regardés en image, seulement par le test.
+- `publier.sh` n'a pas refait la visionneuse de l'Atelier (clone partiel) : `dessin/` n'a pas bougé, et le lot n'y ajoute aucun modèle.
 
 ## Questions (aucune ne bloque)
 

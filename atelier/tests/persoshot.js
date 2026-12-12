@@ -384,7 +384,8 @@ const RACINE = path.resolve(__dirname, '..', '..'),
           L = g.pmStatueLieu();
         g.l4S().eq = [];
         g.L4.sale = 1;
-        __regarde(S.x, S.z, 6, L.ry + 0.4, 1.9, 0.03, 'jour');
+        __regarde(S.x, S.z, 6.5, L.ry + 0.4, 2.1, 0.06, 'jour');
+        g.RN.photo.az = g.LB.yaw + 2.2;
       });
       await img(40);
       await shot('statue');
@@ -393,10 +394,14 @@ const RACINE = path.resolve(__dirname, '..', '..'),
         const g = __g(),
           A = g.PM.act.terre,
           P = g.pmPoste('terre');
-        const a = Math.atan2(P.x - P.vx, P.z - P.vz) + 0.5,
-          cx = A.x + Math.sin(a) * 5.5,
-          cz = A.z + Math.cos(a) * 5.5;
-        __vue(cx, Math.max(g.walkAt(cx, cz, A.y + 2), A.y) + 1.7, cz, a, -0.05, 'jour');
+        const a = Math.atan2(P.x - P.vx, P.z - P.vz) + 0.3,
+          cx = P.x + Math.sin(a) * 6,
+          cz = P.z + Math.cos(a) * 6,
+          py = g.walkAt(P.x, P.z, g.hAt(P.x, P.z) + 60);
+        A.x = P.x;
+        A.z = P.z;
+        A.y = py;
+        __vue(cx, Math.max(g.walkAt(cx, cz, py + 2), py - 1) + 1.8, cz, a, -0.06, 'jour');
         window.__noparole = false;
         setTimeout(() => g.pmDire('terre', g.L4_COMP.terre.dit.travail[0], performance.now()), 1500);
       });

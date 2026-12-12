@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V22.15</title>
+<title>Abtest. V22.16</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -4464,6 +4464,378 @@ html.pivert .pm-prix:active {
 #l3V .pm-l.sans i {
   visibility: hidden;
 }
+/* ---- (le livre, lot 4) mon perso et ses compagnons (lobby/perso-panneaux.js, lobby/perso-monde.js) ---- */
+#l4V .pm-l {
+  box-sizing: border-box;
+}
+#l4V .pm-l .pm-prix,
+#batV .pm-l.or .pm-val b {
+  color: var(--gold);
+}
+.l4-moi {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  color: #fff;
+  font:
+    700 20px 'Chakra Petch',
+    sans-serif;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.l4-allure,
+.l4-arbre,
+.l4-comps,
+.l4-ami,
+.l4-elems,
+.l4-port {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+.l4-allure {
+  display: grid !important;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.l4-g {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: sticky;
+  top: 0;
+}
+.l4-d {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.l4-cadre,
+.l4-place {
+  grid-column: auto;
+  grid-row: auto;
+  width: 100%;
+  height: 196px;
+  box-sizing: border-box;
+}
+.l4-g .l3-nom input {
+  padding: 5px 8px;
+  font-size: 15px;
+  text-align: center;
+}
+.l4-sous {
+  margin: 0;
+  font:
+    600 13px 'Barlow',
+    sans-serif;
+  opacity: 0.9;
+}
+.l4-g .l4-sous {
+  text-align: center;
+}
+.l4-mot {
+  padding: 6px 11px;
+  font-size: 13px;
+}
+.l4-mot[style*='--c'].sel {
+  border-color: var(--c);
+  color: var(--c);
+}
+.l4-ferme {
+  opacity: 0.5;
+  border-style: dashed;
+}
+/* l'arbre aux 12 spécialités */
+.l4-arbre {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.l4-haut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.l4-pre {
+  flex: 1 1 300px;
+}
+.l4-pts {
+  margin: 0;
+  font:
+    600 13px 'Barlow',
+    sans-serif;
+  white-space: nowrap;
+}
+.l4-pts b {
+  font-size: 17px;
+  color: var(--gold);
+}
+.l4-xp {
+  display: inline-block;
+  vertical-align: middle;
+  width: 64px;
+  height: 7px;
+  margin: 0 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.l4-xp i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+.l4-brs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+.l4-br {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 6px;
+  border-radius: 9px;
+  border: 2px solid transparent;
+  background: rgba(0, 0, 0, 0.22);
+  color: inherit;
+  text-align: left;
+}
+.l4-br b {
+  font:
+    700 13px 'Chakra Petch',
+    sans-serif;
+  color: var(--c);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.l4-br small {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3px;
+  font:
+    600 10.5px 'Barlow',
+    sans-serif;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.l4-br.sel {
+  border-color: var(--c);
+  background: rgba(255, 255, 255, 0.07);
+}
+.l4-pips {
+  display: inline-flex;
+  gap: 2px;
+  flex: none;
+}
+.l4-pips i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+}
+.l4-pips i.on {
+  background: var(--c);
+}
+.l4-spes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.l4-spe {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--c);
+  background: rgba(0, 0, 0, 0.2);
+  min-width: 0;
+}
+.l4-spe.maitre {
+  box-shadow: inset 0 0 0 2px var(--c);
+}
+.l4-spe h4 {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  font:
+    700 16px 'Chakra Petch',
+    sans-serif;
+  color: var(--c);
+}
+.l4-spe h4 em {
+  font-style: normal;
+  opacity: 0.8;
+}
+.l4-role,
+.l4-titre {
+  margin: 0;
+  font:
+    500 12px 'Barlow',
+    sans-serif;
+  opacity: 0.85;
+}
+.l4-titre {
+  color: var(--c);
+  opacity: 1;
+}
+.l4-case {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  opacity: 0.6;
+}
+.l4-case > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.l4-case b {
+  font:
+    700 13px 'Chakra Petch',
+    sans-serif;
+}
+.l4-case small {
+  font:
+    500 11.5px 'Barlow',
+    sans-serif;
+  line-height: 1.2;
+  opacity: 0.9;
+}
+.l4-case em {
+  flex: none;
+  font:
+    600 12px 'Barlow',
+    sans-serif;
+  font-style: normal;
+  opacity: 0.7;
+}
+.l4-case.pris {
+  opacity: 1;
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+}
+.l4-case.pris b {
+  color: var(--c);
+}
+.l4-case.next {
+  opacity: 1;
+  outline: 1px dashed var(--c);
+}
+.l4-case .bp-b {
+  flex: none;
+  min-width: 58px;
+  padding: 6px 8px;
+}
+.l4-duos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.l4-duo {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px dashed rgba(243, 230, 200, 0.3);
+  opacity: 0.75;
+}
+.l4-duo b {
+  font:
+    700 13px 'Chakra Petch',
+    sans-serif;
+}
+.l4-duo small {
+  font:
+    500 11.5px 'Barlow',
+    sans-serif;
+  line-height: 1.2;
+}
+.l4-duo.ok {
+  opacity: 1;
+  border: 1px solid var(--gold);
+  background: rgba(220, 195, 90, 0.12);
+}
+.l4-duo.ok b {
+  color: var(--gold);
+}
+/* les compagnons */
+.l4-comps,
+.l4-ami,
+.l4-elems,
+.l4-port {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.l4-comps .bp-r small,
+.l4-ami .bp-r small,
+.l4-port .bp-r small {
+  white-space: normal;
+}
+.l4-comp {
+  gap: 8px;
+}
+.l4-comp b em {
+  font-style: normal;
+  font-weight: 500;
+  opacity: 0.7;
+  color: #f3e6c8;
+  margin-left: 4px;
+}
+.l4-comp.ferme {
+  opacity: 0.6;
+}
+.l4-comp .bp-b {
+  flex: none;
+}
+.l4-jauge {
+  position: relative;
+  height: 12px;
+  margin: 6px 8px 2px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+}
+.l4-jauge i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--c);
+}
+.l4-jauge span {
+  position: absolute;
+  top: -3px;
+  width: 14px;
+  height: 14px;
+  margin-left: -9px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  background: #1d1611;
+}
+.l4-jauge span.ok {
+  background: var(--c);
+}
+.l4-parole b {
+  display: block;
+  font:
+    700 11px 'Chakra Petch',
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  filter: brightness(0.62) saturate(1.5);
+}
 </style>
 
 <div id="stage">
@@ -4507,6 +4879,7 @@ html.pivert .pm-prix:active {
 <div id="vieV" class="veil pm" hidden></div>
 <div id="qtV" class="veil pm" hidden></div>
 <div id="l3V" class="veil pm" hidden></div>
+<div id="l4V" class="veil pm" hidden></div>
 <div id="netV" class="veil pm" hidden></div>
 <div id="crewV" class="veil pm" hidden></div>
 <div id="absV" class="veil pm" hidden></div>
@@ -9141,7 +9514,8 @@ carr: r.carr && typeof r.carr === 'object' && !Array.isArray(r.carr) ? r.carr : 
 beb: r.beb && typeof r.beb === 'object' && !Array.isArray(r.beb) ? r.beb : undefined,
 vie: r.vie && typeof r.vie === 'object' && !Array.isArray(r.vie) ? r.vie : undefined,
 qt: r.qt && typeof r.qt === 'object' && !Array.isArray(r.qt) ? r.qt : undefined,
-l3: r.l3 && typeof r.l3 === 'object' && !Array.isArray(r.l3) ? r.l3 : undefined
+l3: r.l3 && typeof r.l3 === 'object' && !Array.isArray(r.l3) ? r.l3 : undefined,
+l4: r.l4 && typeof r.l4 === 'object' && !Array.isArray(r.l4) ? r.l4 : undefined
 };
 } catch (_) {}
 if (!save.hl || typeof save.hl !== 'object') {
@@ -42872,7 +43246,10 @@ mine: {
 get u() {
 return hvAz() ? 'Alzium' : 'or';
 },
-per: l => Math.round(MINEG[l] * metMine() * (hvAz() ? l3MineK() : 1))
+per: l =>
+Math.round(
+MINEG[l] * metMine() * (hvAz() ? l3MineK() : 1) * (typeof l4Bonus === 'function' ? l4Bonus('mine') : 1)
+)
 },
 musee: { u: 'or', per: l => 5 * l + 5 * artN() },
 hall: { u: 'éclats', per: l => 20 + 10 * l },
@@ -43879,9 +44256,21 @@ toast('Tu incarnes ' + EL[el].hero);
 }
 lobSync();
 }
-const LPAN = ['cielV', 'batV', 'vieV', 'qtV', 'l3V', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(
-JEUX.map(J => J.menu.el)
-),
+const LPAN = [
+'cielV',
+'batV',
+'vieV',
+'qtV',
+'l3V',
+'l4V',
+'upV',
+'renV',
+'guideV',
+'netV',
+'crewV',
+'premV',
+'absV'
+].concat(JEUX.map(J => J.menu.el)),
 lobOv = () => LPAN.some(id => !$(id).hidden) || !$('tree').hidden || !$('mapV').hidden || !$('end').hidden;
 function lobSpawn(from) {
 const G = from === 'game' ? LGAMES[0] : from ? LGAMES.find(g => g.id === from) : null;
@@ -45781,6 +46170,7 @@ PT.join = null;
 PORTAILMENU.fermer(ptEl(jeu));
 }
 };
+if (typeof l4Portail === 'function') l4Portail(o, jeu);
 return o;
 }
 function portailSync() {
@@ -46446,6 +46836,10 @@ return;
 }
 if (N.k === 'qt') {
 qtAct(N);
+return;
+}
+if (N.k === 'l4') {
+l4Act(N);
 return;
 }
 if (N.k === 'l3') {
@@ -48980,7 +49374,7 @@ const o = Object.assign(
 ancien || { type: 'heros', heros: 'feu', el: 'neutre', arme: 'pistolet', elArme: 'neutre', gris: false },
 q || {}
 );
-o.type = o.type === 'arme' || o.type === 'duo' ? o.type : 'heros';
+o.type = o.type === 'arme' || o.type === 'duo' || o.type === 'libre' ? o.type : 'heros';
 o.heros = heroCle(o.heros);
 o.el = elCle(o.el);
 o.arme = ARMES.includes(o.arme) ? o.arme : 'pistolet';
@@ -48992,6 +49386,17 @@ return o;
 function fabrique(q) {
 const g = new THREE.Group();
 let m, pr, half, hauteur, y0, tourne;
+if (q.type === 'libre' && typeof q.fab === 'function') {
+m = q.fab();
+pr = m.userData.prep;
+const s = pr.scale || 1;
+g.add(m);
+hauteur = Math.max(pr.max[1] * s, q.haut || 0);
+half = Math.max(0.5, Math.hypot(pr.max[0] - pr.min[0], pr.max[2] - pr.min[2]) * s * 0.42);
+y0 = 0;
+tourne = { m };
+return { g, m, half, hauteur, y0, tourne };
+}
 if (q.type === 'arme') {
 m = mdlOf('arm.expo', { a: q.arme, el: q.elArme }, q.arme + '|' + q.elArme, { cast: false, recv: false });
 pr = m.userData.prep;
@@ -49059,7 +49464,7 @@ c.updateMatrixWorld();
 function teinte() {
 const q = V.q,
 e = q.gris ? 'neutre' : q.type === 'arme' ? q.elArme : q.el,
-c = colEl(e);
+c = typeof q.coul === 'number' ? q.coul : colEl(e);
 V.socle.material.color.setHex(K.mix(c, 0x000000, 0.45));
 V.anneau.material.color.setHex(c);
 V.lueur.material.color.setHex(c);
@@ -49214,7 +49619,8 @@ a.heros !== b.heros ||
 a.el !== b.el ||
 a.arme !== b.arme ||
 a.elArme !== b.elArme ||
-a.gris !== b.gris
+a.gris !== b.gris ||
+a.cle !== b.cle
 )
 monte();
 tick(0, performance.now());
@@ -51197,6 +51603,7 @@ B('x', 'Fermer ✕') +
 essaiDevHtml() +
 packsDevHtml(B) +
 vieDevHtml(B) +
+l4DevHtml(B) +
 l3DevHtml(B) +
 qtDevHtml(B) +
 rnDevHtml(B) +
@@ -51257,6 +51664,7 @@ else if (a === 'faux') LN.faux = !LN.faux;
 else if (a === 'rflou')
 ROUE.flou = !ROUE.flou;
 else if (vieDev(a)) {
+} else if (l4Dev(a)) {
 } else if (l3Dev(a)) {
 } else if (qtDev(a)) {
 } else if (rnDev(a)) {
@@ -51809,7 +52217,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V22.15', secret: devSecret }
+version: { texte: 'V22.16', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -54447,7 +54855,12 @@ return b;
 }
 const l3Bati = k => L3_OUV.includes(k) && l3B(k).l >= 1,
 l3EnChantier = k => L3_OUV.includes(k) && l3B(k).fin > 0,
-l3Taux = (k, l) => Math.round(L3_T[k].parHeure[Math.max(0, Math.min(6, l === undefined ? l3B(k).l : l))] * vieProd()),
+l3Taux = (k, l) =>
+Math.round(
+L3_T[k].parHeure[Math.max(0, Math.min(6, l === undefined ? l3B(k).l : l))] *
+vieProd() *
+(typeof l4Bonus === 'function' ? l4Bonus(k) : 1)
+),
 l3Plafond = k => l3Taux(k) * L3_T[k].plafond;
 function l3Prix(k, l) {
 l = Math.max(1, Math.min(6, l | 0));
@@ -54538,6 +54951,7 @@ n +
 );
 toastT = 3;
 if (typeof gainsVol === 'function') gainsVol(k === 'moulin' ? { de, or: n } : { de, ecl: n });
+if (typeof l4Evt === 'function') l4Evt('bravo');
 SND.play('coin');
 persist();
 if (typeof lobSync === 'function') lobSync();
@@ -54717,6 +55131,1008 @@ L3.jourDev = 0;
 toast('Lot 3 remis à zéro');
 }
 L3.sale = 1;
+persist();
+return true;
+}
+const L4_T = {
+perso: {
+nivMax: 25,
+xp0: 80,
+xpK: 1.16,
+xpParEclat: 1,
+nom: 14
+},
+arbre: {
+couts: [1, 1, 2, 2, 3, 3],
+duo: 4,
+presets: 3,
+reprendre: 0
+},
+elem: { prix: [300, 600, 1000, 1500, 2200, 3000] },
+comp: {
+places: [1, 4],
+attendBat: 1,
+niv: { terre: 1, bois: 2, vent: 3, feu: 4, eau: 5, elec: 6 },
+nivMax: 6,
+prixComp: { or: [0, 200, 450, 900, 1600, 2600], az: [0, 10, 25, 50, 90, 150] },
+prixArme: { or: [0, 250, 550, 1000, 1800, 3000], mb: [0, 20, 45, 90, 160, 260] },
+bonus: [0, 5, 8, 11, 14, 17, 20],
+amitie: {
+partie: 6,
+victoire: 3,
+bonjour: 2,
+paliers: [0, 12, 36, 72, 120],
+xpPartage: 0
+},
+suit: { av: 1.3, cote: 1.9, jeu: 0.9, court: 8, bond: 32 },
+vitesse: [3.4, 8],
+parle: 3.4,
+bulle: { dure: 5200, entre: 24000, cham: 70000, loin: 16 },
+poste: 2.6
+},
+force: { 1: 1 / 2, 2: 1 / 3, 3: 1 / 4, 4: 1 / 5 },
+statue: { d: 2.5, cote: 5.5, socle: 0.7, taille: 1.5 }
+};
+const L4_LOOK = {
+peaux: [
+['Pêche', 0xf2cfaa],
+['Miel', 0xe8b98a],
+['Ambre', 0xc68e60],
+['Noisette', 0x9a6a45],
+['Ébène', 0x6b452c],
+['Lune', 0xf7e3d6]
+],
+visages: ['Doux', 'Malicieux', 'Sérieux', 'Rêveur', 'Balafré', 'Taches de rousseur'],
+coiffures: [
+'Courts',
+'Mèche',
+'Queue de cheval',
+'Longs',
+'Crête',
+'Chignon',
+'Bouclés',
+'Rasé',
+'Couettes',
+'Bandeau'
+],
+cheveux: [
+['Châtain', 0x6a4a2c],
+['Noir', 0x23232b],
+['Blond', 0xe8c56a],
+['Roux', 0xc9632a],
+['Blanc', 0xf4f1e8],
+['Bleu nuit', 0x3a4a98],
+['Rose', 0xe87aa8],
+['Menthe', 0x5fd0b0]
+],
+couleurs: [
+['Azur', 0x3f8fd9],
+['Écarlate', 0xd9503f],
+['Forêt', 0x2f8a5c],
+['Or', 0xe8b83a],
+['Violet', 0x7a55c8],
+['Nuage', 0xf3ecdc],
+['Nuit', 0x2c3350],
+['Corail', 0xf08a6a],
+['Turquoise', 0x3fb7b0],
+['Cuir', 0x8f6236]
+],
+tenues: [
+{ id: 'tunique', n: 'Tunique d’aventurier', coupe: 'tunique', de: 'base' },
+{ id: 'toge', n: 'Toge céleste', coupe: 'toge', de: 'base' },
+{ id: 'cuir', n: 'Cuir de voyage', coupe: 'cuir', de: 'base' },
+{ id: 'robe', n: 'Robe de mage', coupe: 'robe', de: 'base' },
+{ id: 'armure', n: 'Armure légère', coupe: 'armure', de: 'base' },
+{ id: 'salopette', n: 'Salopette de bâtisseur', coupe: 'salopette', de: 'base' },
+{ id: 'cape', n: 'Cape du voyageur des nuages', coupe: 'cape', de: 'marchand' },
+{ id: 'fete', n: 'Habit de fête', coupe: 'fete', de: 'marchand' },
+{ id: 'givre', n: 'Manteau de givre', coupe: 'givre', de: 'marchand' },
+{ id: 'a-terre', n: 'Plastron de Roc', coupe: 'armure', de: 'ami', ami: 'terre' },
+{ id: 'a-bois', n: 'Tunique de Sylve', coupe: 'tunique', de: 'ami', ami: 'bois' },
+{ id: 'a-vent', n: 'Cape de Zéphyr', coupe: 'cape', de: 'ami', ami: 'vent' },
+{ id: 'a-feu', n: 'Robe de Braise', coupe: 'robe', de: 'ami', ami: 'feu' },
+{ id: 'a-eau', n: 'Toge d’Ondine', coupe: 'toge', de: 'ami', ami: 'eau' },
+{ id: 'a-elec', n: 'Cuir de Volt', coupe: 'cuir', de: 'ami', ami: 'elec' }
+],
+depart: { vis: 0, coif: 1, peau: 1, chev: 0, c1: 0, c2: 3, tenue: 'tunique' }
+};
+const L4_BRANCHES = [
+{ id: 'tank', n: 'Tank', c: '#cf9a5c', spe: ['gardien', 'colosse'] },
+{ id: 'degats', n: 'Dégâts', c: '#ff6a3d', spe: ['tireur', 'bretteur'] },
+{ id: 'soutien', n: 'Soutien', c: '#3fa9ff', spe: ['guerisseur', 'stratege'] },
+{ id: 'mage', n: 'Mage', c: '#b388ff', spe: ['elementaliste', 'arcaniste'] },
+{ id: 'enchanteur', n: 'Enchanteur', c: '#ffd93b', spe: ['forgerune', 'illusionniste'] },
+{ id: 'invocateur', n: 'Invocateur', c: '#5fd068', spe: ['dresseur', 'conjurateur'] }
+];
+const L4_SPE = {
+gardien: {
+n: 'Gardien',
+role: 'un bouclier qui protège les autres',
+titre: 'Rempart du crew',
+cases: [
+['Bouclier levé', 'Un bouclier devant toi arrête {v} dégâts', 60],
+['Mur vivant', 'Derrière ton bouclier, tes coéquipiers prennent {v} % de dégâts en moins', 15],
+['Garde large', 'Le bouclier est {v} % plus large', 40],
+['Relève', 'Le bouclier revient {v} % plus vite', 25],
+['Serment', 'Ton bouclier saute sur un coéquipier tombé sous {v} % de vie', 30],
+['Bastion', 'Le bouclier devient un dôme pour tout le monde pendant {v} s', 6]
+]
+},
+colosse: {
+n: 'Colosse',
+role: 'plein de vie, renvoie les coups',
+titre: 'Montagne',
+cases: [
+['Carrure', '+{v} % de vie', 15],
+['Peau de pierre', '{v} % de dégâts en moins au contact', 12],
+['Épines', 'Renvoie {v} % des coups reçus', 20],
+['Second souffle', 'Sous 30 % de vie, tu regagnes {v} % de ta vie (une fois par vague)', 25],
+['Pas lourd', 'Tes pas repoussent les ennemis à {v} m', 3],
+['Titan', 'Encore +{v} % de vie, et les coups renvoyés étourdissent', 25]
+]
+},
+tireur: {
+n: 'Tireur',
+role: 'précis de loin',
+titre: 'Œil de faucon',
+cases: [
+['Visée', '+{v} % de dégâts au-delà de 20 m', 12],
+['Souffle retenu', '+{v} % de précision quand tu ne bouges pas', 30],
+['Tir à la tête', '+{v} % de dégâts sur un tir à la tête', 40],
+['Balle perçante', 'Tes balles traversent {v} ennemi', 1],
+['Longue-vue', '+{v} % de portée', 25],
+['Tir parfait', 'Toutes les {v} balles, un tir qui ne rate pas et frappe double', 8]
+]
+},
+bretteur: {
+n: 'Bretteur',
+role: 'rapide au corps à corps',
+titre: 'Lame vive',
+cases: [
+['Lame vive', 'Tu frappes {v} % plus vite au corps à corps', 15],
+['Pas de côté', 'Une esquive de {v} m', 4],
+['Enchaînement', 'Chaque coup de suite frappe {v} % plus fort (5 coups au plus)', 6],
+['Riposte', 'Après une esquive, ton prochain coup frappe {v} % plus fort', 60],
+['Tourbillon', 'Tu frappes tout autour de toi, à {v} m', 3],
+['Danse des lames', 'Après une élimination, {v} s de coups deux fois plus rapides', 4]
+]
+},
+guerisseur: {
+n: 'Guérisseur',
+role: 'soigne et relève',
+titre: 'Main douce',
+cases: [
+['Baume', 'Soigne {v} points de vie au coéquipier visé', 40],
+['Onde douce', 'Le soin touche aussi ceux qui sont à {v} m', 5],
+['Debout !', 'Tu relèves un coéquipier {v} % plus vite', 40],
+['Soin qui dure', '+{v} points de vie par seconde pendant 5 s', 6],
+['Ange gardien', 'Un coéquipier relevé revient avec {v} % de sa vie', 50],
+['Miracle', 'Une fois par partie, tu relèves tout le monde à {v} m', 12]
+]
+},
+stratege: {
+n: 'Stratège',
+role: 'des bonus pour tous les coéquipiers',
+titre: 'Fin stratège',
+cases: [
+['Ordre de tir', 'Tes coéquipiers proches frappent {v} % plus fort', 8],
+['Pas cadencé', 'Ils courent {v} % plus vite', 8],
+['Plan de bataille', 'Leurs compétences reviennent {v} % plus vite', 12],
+['Butin partagé', '+{v} % de pièces pour tout le monde', 10],
+['Point faible', 'L’ennemi que tu marques prend {v} % de dégâts en plus', 20],
+['Coup de génie', 'Pendant {v} s, tous les bonus du Stratège comptent double', 8]
+]
+},
+elementaliste: {
+n: 'Élémentaliste',
+role: 'de gros sorts de zone',
+titre: 'Tempête',
+cases: [
+['Gerbe', 'Un sort qui frappe une zone de {v} m', 4],
+['Surcharge', '+{v} % de dégâts de zone', 20],
+['Terre brûlée', 'La zone reste dangereuse {v} s', 3],
+['Écho', '{v} % de chances que le sort parte une seconde fois', 20],
+['Grand cercle', 'La zone est {v} % plus grande', 35],
+['Cataclysme', 'Un sort géant de {v} m, à la couleur de ton élément', 9]
+]
+},
+arcaniste: {
+n: 'Arcaniste',
+role: 'gèle et ralentit',
+titre: 'Cœur de givre',
+cases: [
+['Givre', 'Tes sorts ralentissent de {v} %', 25],
+['Emprise', 'Le ralentissement dure {v} s de plus', 2],
+['Éclat de glace', '+{v} % de dégâts sur un ennemi ralenti', 20],
+['Gel', 'Un ennemi très ralenti gèle {v} s', 1.5],
+['Brise-glace', 'Un ennemi gelé qu’on élimine éclate à {v} m', 4],
+['Hiver', 'Tout gèle autour de toi pendant {v} s', 3]
+]
+},
+forgerune: {
+n: 'Forgerune',
+role: 'renforce les armes',
+titre: 'Marteau des runes',
+cases: [
+['Rune de force', 'Ton arme frappe {v} % plus fort', 10],
+['Rune vive', 'Elle se recharge {v} % plus vite', 15],
+['Rune partagée', 'L’arme d’un coéquipier reçoit {v} % de tes runes', 50],
+['Rune d’élément', '+{v} % d’effet pour l’élément de tes balles', 25],
+['Chargeur gravé', '+{v} % de balles dans le chargeur', 25],
+['Rune maîtresse', '{v} s d’arme surchargée : elle frappe double', 6]
+]
+},
+illusionniste: {
+n: 'Illusionniste',
+role: 'leurres et invisibilité',
+titre: 'Mille visages',
+cases: [
+['Leurre', 'Un double de toi attire les ennemis pendant {v} s', 5],
+['Voile', 'Tu deviens invisible {v} s', 3],
+['Double fragile', 'Le leurre éclate et fait {v} dégâts', 80],
+['Faux pas', 'En sortant du voile, ton premier coup frappe {v} % plus fort', 50],
+['Miroirs', '{v} leurres à la fois', 2],
+['Grand tour', 'Tous tes coéquipiers deviennent invisibles {v} s', 3]
+]
+},
+dresseur: {
+n: 'Dresseur',
+role: 'des compagnons et un dragon plus forts',
+titre: 'Ami des dragons',
+cases: [
+['Bon maître', 'Tes compagnons sont {v} % plus forts', 10],
+['Dos solide', 'Ils ont {v} % de vie en plus', 20],
+['Sifflet', 'Leur compétence revient {v} % plus vite', 20],
+['Ami des dragons', 'Le dragon de l’île frappe {v} % plus fort', 20],
+['Meute', 'Un compagnon à terre se relève seul après {v} s', 12],
+['Lien', 'Toi et ton compagnon partagez {v} % des soins reçus', 50]
+]
+},
+conjurateur: {
+n: 'Conjurateur',
+role: 'il invoque le petit requin bleu de l’Atelier',
+titre: 'Voix des marées',
+requin: 'requin.eau.lisse',
+cases: [
+['Petit requin', 'Tu invoques le petit requin bleu : il nage dans l’air et mord, {v} dégâts', 30],
+['Dents longues', 'Sa morsure frappe {v} % plus fort', 25],
+['Nage vive', 'Il nage {v} % plus vite', 30],
+['Banc', '{v} requins à la fois', 2],
+['Sang dans l’eau', '+{v} % de dégâts sur les ennemis blessés', 40],
+['Grand bleu', 'Un requin géant traverse le champ de bataille pendant {v} s', 5]
+]
+}
+};
+const L4_DUOS = [
+{
+a: 'gardien',
+b: 'guerisseur',
+n: 'Paladin',
+t: 'Ton bouclier soigne ceux qu’il protège',
+indice: 'Protéger, et soigner…'
+},
+{
+a: 'colosse',
+b: 'bretteur',
+n: 'Berserker',
+t: 'Moins tu as de vie, plus tu frappes vite',
+indice: 'Encaisser, puis rendre les coups de près…'
+},
+{
+a: 'tireur',
+b: 'illusionniste',
+n: 'Fantôme',
+t: 'Ton premier tir depuis le voile ne te fait pas voir',
+indice: 'Viser sans être vu…'
+},
+{
+a: 'tireur',
+b: 'forgerune',
+n: 'Canonnier runique',
+t: 'Tes tirs parfaits éclatent en runes',
+indice: 'Une balle, une rune…'
+},
+{
+a: 'bretteur',
+b: 'arcaniste',
+n: 'Lame de givre',
+t: 'Tes coups au corps à corps gèlent',
+indice: 'Le froid, au bout de la lame…'
+},
+{
+a: 'elementaliste',
+b: 'conjurateur',
+n: 'Maître des marées',
+t: 'Tes requins prennent ton élément et l’éclaboussent',
+indice: 'Un sort, et des dents…'
+},
+{
+a: 'guerisseur',
+b: 'dresseur',
+n: 'Âme de la meute',
+t: 'Tes soins touchent aussi tes compagnons et le dragon',
+indice: 'Soigner ceux qui te suivent…'
+},
+{
+a: 'stratege',
+b: 'dresseur',
+n: 'Général',
+t: 'Tu donnes un ordre à tes compagnons : ils foncent sur ta cible',
+indice: 'Commander ses amis…'
+},
+{
+a: 'gardien',
+b: 'forgerune',
+n: 'Rempart runique',
+t: 'Ton bouclier renvoie les balles',
+indice: 'Graver son bouclier…'
+},
+{
+a: 'colosse',
+b: 'elementaliste',
+n: 'Volcan',
+t: 'Chaque coup reçu charge un sort de zone',
+indice: 'Encaisser, jusqu’à éclater…'
+},
+{
+a: 'arcaniste',
+b: 'illusionniste',
+n: 'Songe-creux',
+t: 'Tes leurres gèlent ceux qui les frappent',
+indice: 'Un double très froid…'
+},
+{
+a: 'stratege',
+b: 'conjurateur',
+n: 'Chef de banc',
+t: 'Tes requins marquent le point faible de leur proie',
+indice: 'Des ordres pour les requins…'
+}
+];
+const L4_AMITIE = ['Une connaissance', 'Un camarade', 'Un ami', 'Un grand ami', 'Un frère d’armes'];
+const L4_COMP = {
+terre: {
+bat: 'mine',
+batN: 'la Mine d’Alzium',
+travail: 'Il étaye les galeries de la Mine',
+bonus: 'mine',
+bonusN: 'd’Alzium à la Mine',
+histoire: [
+'Avant l’île, je gardais un col de montagne. Tout seul. Dix hivers. Personne n’est jamais passé.',
+'Le vieux gardien sous le Hall… c’est lui qui m’a taillé mon premier bouclier. Je ne lui ai jamais dit merci.',
+'Je ne garde plus un col. Je garde des gens. C’est plus bruyant. C’est mieux.'
+],
+dit: {
+salut: ['Je suis là.', 'Je te suis. Pas trop vite.'],
+suit: [
+'Solide, ce sol. Bonne île.',
+'Si ça tombe du ciel, mets-toi derrière moi.',
+'On marche beaucoup. J’aime bien.'
+],
+nuit: ['La nuit, je monte la garde. Dors si tu veux.'],
+fete: ['Je ne danse pas. … Bon. Un peu.'],
+grognon: ['Le village fait la tête. Il leur faut un vrai repas.'],
+content: ['Ils sourient tous. Tu fais du bon travail.'],
+bravo: ['Bien joué.', 'Voilà. Comme ça.'],
+moque: ['Taper un villageois. Vraiment ?', 'Il ne t’avait rien fait.'],
+travail: ['La galerie tient. Je l’ai vérifiée deux fois.', 'Encore un étai, et je te rejoins.'],
+pique: ['Tu parles trop.'],
+replique: ['Hmm.']
+}
+},
+bois: {
+bat: 'serre',
+batN: 'la Serre céleste',
+travail: 'Elle parle aux pousses de la Serre',
+bonus: 'serre',
+bonusN: 'd’éclats à la Serre',
+histoire: [
+'J’ai grandi dans une forêt qui n’est plus sur aucune carte. Les arbres de l’île en sont les petits-enfants.',
+'Chaque graine que je plante ici, je lui donne un nom. Oui, toutes. Ne ris pas.',
+'Le jour où la Serre fleurira en entier, ma forêt sera revenue. Tu seras là, hein ?'
+],
+dit: {
+salut: ['On y va ? J’ai des fourmis dans les racines !', 'Je te suis, pas à pas.'],
+suit: [
+'Tu sens ? Ça, c’est du thym des nuages.',
+'Attention où tu marches, il y a des pousses.',
+'Cette île respire bien.'
+],
+nuit: ['Les fleurs de lune s’ouvrent. Regarde !'],
+fete: ['Des lampions dans les branches ! J’adore !'],
+grognon: ['Ils sont fanés, ces villageois. Il faut les arroser de bons plats.'],
+content: ['Tout le monde est en fleur aujourd’hui.'],
+bravo: ['Belle récolte !', 'Ça pousse, ça pousse !'],
+moque: ['Oh ! On ne tape pas les gens, on les arrose.', 'Pas très fleur bleue, ça.'],
+travail: ['Chut, elles dorment. Les pousses, pas moi.', 'Celle-ci s’appelle Mireille. Elle fait la tête.'],
+pique: ['Toi, tu marcherais sur une fleur sans la voir.'],
+replique: ['Même pas vrai. Enfin… pas exprès.']
+}
+},
+vent: {
+bat: 'port',
+batN: 'le Port des nuages',
+travail: 'Il répare les voiles au Port',
+bonus: 'port',
+bonusN: 'de vitesse aux expéditions',
+histoire: [
+'Mon bateau volant, je l’ai gagné aux cartes. Bon, d’accord : je l’ai emprunté. Longtemps.',
+'Je me suis écrasé ici parce que je regardais un nuage en forme de poisson. Ça valait le coup.',
+'J’ai fait le tour du ciel. C’est la première fois que j’ai envie de rester quelque part.'
+],
+dit: {
+salut: ['Vent arrière ! On file ?', 'Je te suis. De haut, si possible.'],
+suit: [
+'D’ici, on verrait presque les îlots du large.',
+'Tu marches ? Moi je préfère tomber avec style.',
+'Bon vent aujourd’hui.'
+],
+nuit: ['Ciel clair, pas un souffle. Une nuit à naviguer.'],
+fete: ['Une fête ! Qui a caché les beignets ?'],
+grognon: ['Ça souffle mauvais dans le village.'],
+content: ['Tout le monde a le vent en poupe !'],
+bravo: ['En plein dans le mille !', 'Joli coup !'],
+moque: ['Hé, doucement, moussaillon !', 'Tu vas finir à la cale, toi.'],
+travail: ['Cette voile a plus de trous que mon histoire.', 'Encore un nœud et elle vole.'],
+pique: ['Toi, le jour où tu souris, il neige.'],
+replique: ['Très drôle. Je ris à l’intérieur.']
+}
+},
+feu: {
+bat: 'forge',
+batN: 'la Forge',
+travail: 'Il souffle sur les braises de la Forge',
+bonus: 'forge',
+bonusN: 'de vitesse à la Forge',
+histoire: [
+'Ma grand-mère a forgé une arme qui a fait reculer la nuit. Puis l’arme s’est brisée en trois.',
+'J’ai un morceau. Un seul. Il chauffe quand on s’approche des autres.',
+'Quand elle sera reforgée, je ne la garderai pas. Je te la prêterai. Peut-être.'
+],
+dit: {
+salut: ['Allez, on bouge, j’ai froid !', 'Je te suis. Ne traîne pas.'],
+suit: [
+'Trop calme. Quelqu’un n’aurait pas un truc à brûler ?',
+'Belle île. Il manque un volcan.',
+'Je pourrais allumer ça d’un regard.'
+],
+nuit: ['Il fait noir. Je peux arranger ça.'],
+fete: ['Les feux d’artifice, c’est moi qui les allume ! S’il te plaît !'],
+grognon: ['Ils sont tout éteints, au village.'],
+content: ['Ça chauffe au village, dans le bon sens !'],
+bravo: ['Ça, c’est du feu !', 'Pas mal du tout.'],
+moque: ['Tu tapes les villageois ? Et c’est moi qu’on dit dangereux !', 'Ouh, ça va jaser.'],
+travail: ['Plus chaud ! Encore plus chaud !', 'Ne touche pas, ça brûle. Enfin si, touche, tu verras.'],
+pique: ['Tu es tiède. Voilà. Tiède.'],
+replique: ['Et toi tu fumes des oreilles.']
+}
+},
+eau: {
+bat: 'bains',
+batN: 'les Bains thermaux',
+travail: 'Elle veille sur les sources des Bains',
+bonus: 'bains',
+bonusN: 'de repos aux Bains',
+histoire: [
+'Je viens d’une source si profonde que la lumière y arrive en retard.',
+'J’ai soigné des rois, des pirates et un dragon. Le dragon a été le plus poli.',
+'On croit que l’eau est douce. Elle est patiente. Ce n’est pas pareil. Retiens-le.'
+],
+dit: {
+salut: ['Je te suis. Respire.', 'Allons-y doucement.'],
+suit: [
+'Écoute la rivière. Elle raconte ta journée.',
+'Tu es tendu. Les épaules, là.',
+'Il va pleuvoir. Dans trois jours.'
+],
+nuit: ['La lune se baigne dans le lac. Ne la dérange pas.'],
+fete: ['Je danse comme l’eau : sans marcher sur personne.'],
+grognon: ['Le village a le cœur lourd. Je le sens d’ici.'],
+content: ['Le village coule de source aujourd’hui.'],
+bravo: ['Tout en douceur. Bravo.', 'Voilà qui est bien fait.'],
+moque: ['Tu iras t’excuser. Maintenant.', 'Ce n’était pas digne de toi.'],
+travail: ['L’eau est à trente-huit. Parfaite.', 'Cette source boude. Je lui parle.'],
+pique: ['Tu fais plus de vagues que moi.'],
+replique: ['Je note. Je suis très rancunière, tu sais.']
+}
+},
+elec: {
+bat: 'biblio',
+batN: 'la Bibliothèque-Observatoire',
+travail: 'Il règle la grande lunette de l’Observatoire',
+bonus: 'biblio',
+bonusN: 'de savoir à l’Observatoire',
+histoire: [
+'J’ai compté les éclairs d’un orage, une fois. 4 812. J’ai raté le dernier, ça m’énerve encore.',
+'Je ne dors presque pas. Trop d’idées. Si je te réveille à trois heures du matin, c’est une bonne idée.',
+'Tout va trop lentement pour moi. Sauf toi. Toi, ça va.'
+],
+dit: {
+salut: ['Prêt-prêt-prêt. On y va ?', 'Je te suis. J’ai déjà fait le tour deux fois.'],
+suit: [
+'Tu savais que l’île penche de deux degrés ? Moi oui.',
+'On pourrait aller plus vite. Juste une idée.',
+'J’ai une théorie sur ce nuage.'
+],
+nuit: ['Les étoiles ! J’en ai nommé onze cette semaine.'],
+fete: ['Des lampions ! Je peux les faire clignoter ?'],
+grognon: ['Le village est à plat. Il faut le recharger.'],
+content: ['Le village est chargé à bloc !'],
+bravo: ['Rapide ! J’aime.', 'Calcul exact.'],
+moque: ['Erreur de cible, je crois.', 'Statistiquement, il va bouder un jour entier.'],
+travail: ['Un quart de tour à gauche… non, trop.', 'J’ai vu une comète. Ou une mouche sur la lentille.'],
+pique: ['Tu es lent. C’est reposant, remarque.'],
+replique: ['Et toi tu grésilles.']
+}
+}
+};
+const L4 = { sale: 1, monte: 0 };
+const l4On = () => vieIci() && vieOpts().l4 !== 0;
+function l4S() {
+let s = save.l4;
+const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+if (!obj(s)) s = save.l4 = {};
+if (!obj(s.p)) s.p = {};
+if (!Number.isFinite(s.xp) || s.xp < 0) s.xp = 0;
+if (!Array.isArray(s.arbre)) s.arbre = [];
+for (let i = 0; i < L4_T.arbre.presets; i++) if (!obj(s.arbre[i])) s.arbre[i] = {};
+if (!Number.isInteger(s.pre) || s.pre < 0 || s.pre >= L4_T.arbre.presets) s.pre = 0;
+if (!Array.isArray(s.els)) s.els = [];
+if (s.el !== 'neutre' && !s.els.includes(s.el)) s.el = 'neutre';
+if (!obj(s.comp)) s.comp = {};
+if (!Array.isArray(s.eq)) s.eq = [];
+if (!Array.isArray(s.recu)) s.recu = [];
+return s;
+}
+const l4Cree = () => l4S().p.cree === 1;
+function l4Look(p) {
+p = p || l4S().p;
+const D = L4_LOOK.depart,
+K = L4_LOOK,
+n = (v, max, d) => (Number.isInteger(v) && v >= 0 && v < max ? v : d),
+T = l4Tenues();
+return {
+vis: n(p.vis, K.visages.length, D.vis),
+coif: n(p.coif, K.coiffures.length, D.coif),
+peau: n(p.peau, K.peaux.length, D.peau),
+chev: n(p.chev, K.cheveux.length, D.chev),
+c1: n(p.c1, K.couleurs.length, D.c1),
+c2: n(p.c2, K.couleurs.length, D.c2),
+tenue: T.some(t => t.id === p.tenue) ? p.tenue : D.tenue
+};
+}
+const l4Nom = () => {
+const n = l4S().p.nom;
+return typeof n === 'string' && n.trim() ? n.trim().slice(0, L4_T.perso.nom) : viePseudo();
+};
+function l4Tenues() {
+const m = save.l3 && Array.isArray(save.l3.tenues) ? save.l3.tenues : [],
+r = l4S().recu;
+return L4_LOOK.tenues.filter(
+t => t.de === 'base' || (t.de === 'marchand' && m.includes(t.n)) || (t.de === 'ami' && r.includes(t.id))
+);
+}
+const l4TenueD = id => L4_LOOK.tenues.find(t => t.id === id) || L4_LOOK.tenues[0];
+function l4Pose(k, v) {
+if (!l4On()) return false;
+const p = l4S().p;
+if (k === 'nom')
+p.nom = String(v || '')
+.replace(/[<>&"]/g, '')
+.trim()
+.slice(0, L4_T.perso.nom);
+else if (k === 'tenue') {
+if (!l4Tenues().some(t => t.id === v)) return false;
+p.tenue = v;
+} else if (['vis', 'coif', 'peau', 'chev', 'c1', 'c2'].includes(k)) p[k] = v | 0;
+else return false;
+Object.assign(p, l4Look(p), { nom: p.nom, cree: p.cree, titre: p.titre });
+L4.sale = 1;
+persist();
+return true;
+}
+function l4Creer() {
+if (!l4On()) return;
+const p = l4S().p;
+Object.assign(p, l4Look(p));
+p.cree = 1;
+L4.sale = 1;
+toast('Bienvenue, ' + l4Nom() + ' ! Le Hall des héros est maintenant chez toi.', { marque: 'rec' });
+toastT = 3.4;
+SND.play('pure');
+persist();
+}
+function l4Hasard() {
+const K = L4_LOOK,
+r = n => Math.floor(Math.random() * n),
+T = l4Tenues();
+Object.assign(l4S().p, {
+vis: r(K.visages.length),
+coif: r(K.coiffures.length),
+peau: r(K.peaux.length),
+chev: r(K.cheveux.length),
+c1: r(K.couleurs.length),
+c2: r(K.couleurs.length),
+tenue: T[r(T.length)].id
+});
+L4.sale = 1;
+persist();
+}
+const l4XpPour = n => Math.round((L4_T.perso.xp0 * Math.pow(L4_T.perso.xpK, n - 1)) / 5) * 5;
+function l4Niveau(xp) {
+let x = xp === undefined ? l4S().xp : xp,
+n = 1;
+while (n < L4_T.perso.nivMax && x >= l4XpPour(n)) {
+x -= l4XpPour(n);
+n++;
+}
+return { niv: n, dans: n >= L4_T.perso.nivMax ? 0 : Math.floor(x), pour: n >= L4_T.perso.nivMax ? 0 : l4XpPour(n) };
+}
+const l4Niv = () => l4Niveau().niv;
+function l4XpPlus(n) {
+if (!l4On() || !(n > 0)) return 0;
+const s = l4S(),
+avant = l4Niv();
+s.xp += n;
+const apres = l4Niv();
+if (apres > avant) {
+const pts = apres - avant;
+toast(l4Nom() + ' passe au niveau ' + apres + ' ! +' + pts + (pts > 1 ? ' points' : ' point') + ' pour ton arbre', {
+marque: 'rec'
+});
+toastT = 3.6;
+SND.play('pure');
+L4.monte = performance.now();
+}
+L4.sale = 1;
+return apres - avant;
+}
+const L4_SPES = Object.keys(L4_SPE),
+l4Branche = k => L4_BRANCHES.find(B => B.spe.includes(k)),
+l4Pre = i => l4S().arbre[i === undefined ? l4S().pre : i],
+l4Cases = (k, i) => {
+const v = l4Pre(i)[k];
+return Number.isInteger(v) && v > 0 ? Math.min(L4_T.arbre.couts.length, v) : 0;
+},
+l4PtsDans = (k, i) => L4_T.arbre.couts.slice(0, l4Cases(k, i)).reduce((a, b) => a + b, 0),
+l4Points = () => l4Niv() - 1,
+l4Depense = i => L4_SPES.reduce((a, k) => a + l4PtsDans(k, i), 0),
+l4Libres = i => l4Points() - l4Depense(i),
+l4CaseTexte = (k, j) => L4_SPE[k].cases[j][1].replace('{v}', String(L4_SPE[k].cases[j][2]).replace('.', ','));
+function l4CasePourquoi(k) {
+const n = l4Cases(k),
+C = L4_T.arbre.couts;
+if (!L4_SPE[k]) return 'Spécialité inconnue';
+if (n >= C.length) return 'Spécialité maîtrisée';
+if (l4Libres() < C[n])
+return l4Points() - l4Depense() <= 0 && l4Niv() >= L4_T.perso.nivMax
+? 'Plus de points : reprends des cases ailleurs'
+: 'Il faut ' + C[n] + (C[n] > 1 ? ' points' : ' point') + ' (tu en as ' + l4Libres() + ')';
+return '';
+}
+function l4CasePrendre(k) {
+if (!l4On() || l4CasePourquoi(k)) return false;
+const P = l4Pre(),
+avantDuos = l4Duos()
+.filter(d => d.ouvert)
+.map(d => d.n);
+P[k] = l4Cases(k) + 1;
+const S = L4_SPE[k];
+SND.play('coin');
+if (P[k] >= L4_T.arbre.couts.length) {
+toast('Spécialité maîtrisée : tu es « ' + S.titre + ' »', { marque: 'rec' });
+toastT = 3.6;
+SND.play('pure');
+if (!l4S().p.titre) l4S().p.titre = k;
+}
+for (const d of l4Duos())
+if (d.ouvert && !avantDuos.includes(d.n)) {
+toast('Duo caché découvert : ' + d.n + ' ! ' + d.t, { marque: 'rec' });
+toastT = 4;
+SND.play('pure');
+}
+L4.sale = 1;
+persist();
+return true;
+}
+function l4Reprendre() {
+if (!l4On() || !l4Depense()) return false;
+const prix = L4_T.arbre.reprendre;
+if (prix > 0 && !matPayer({ or: prix }, 'Arbre')) return false;
+const s = l4S();
+s.arbre[s.pre] = {};
+toast('Préréglage ' + (s.pre + 1) + ' : tous tes points sont revenus');
+L4.sale = 1;
+persist();
+return true;
+}
+function l4PreChoisir(i) {
+if (!l4On() || !Number.isInteger(i) || i < 0 || i >= L4_T.arbre.presets) return false;
+const s = l4S();
+if (s.pre === i) return false;
+s.pre = i;
+L4.sale = 1;
+SND.play('tick');
+persist();
+return true;
+}
+function l4Duos(i) {
+const m = L4_T.arbre.duo;
+return L4_DUOS.map(d => Object.assign({ ouvert: l4PtsDans(d.a, i) >= m && l4PtsDans(d.b, i) >= m }, d));
+}
+const l4Maitres = i => L4_SPES.filter(k => l4Cases(k, i) >= L4_T.arbre.couts.length);
+function l4Titre() {
+const M = l4Maitres(),
+t = l4S().p.titre;
+const k = M.includes(t) ? t : M[0];
+return k ? { k, n: L4_SPE[k].titre, c: l4Branche(k).c } : null;
+}
+function l4TitrePorter(k) {
+if (!l4On() || !l4Maitres().includes(k)) return false;
+l4S().p.titre = k;
+L4.sale = 1;
+persist();
+return true;
+}
+const l4PreResume = i =>
+L4_SPES.filter(k => l4Cases(k, i))
+.sort((a, b) => l4Cases(b, i) - l4Cases(a, i))
+.map(k => L4_SPE[k].n + ' ' + l4Cases(k, i))
+.join(' · ') || 'rien encore';
+const l4El = () => l4S().el,
+l4ElA = e => l4S().els.includes(e),
+l4ElPrix = () => matPrix({ or: L4_T.elem.prix[Math.min(L4_T.elem.prix.length - 1, l4S().els.length)] });
+function l4ElAcheter(e) {
+if (!l4On() || !HEROS.includes(e) || l4ElA(e)) return false;
+if (!matPayer(l4ElPrix(), 'Élément ' + EL[e].n)) return false;
+l4S().els.push(e);
+toast('Ton perso maîtrise l’élément ' + EL[e].n + ' : choisis-le avant une partie', { marque: 'rec' });
+SND.play('pure');
+L4.sale = 1;
+persist();
+if (typeof lobSync === 'function') lobSync();
+return true;
+}
+function l4ElChoisir(e) {
+if (!l4On() || (e !== 'neutre' && !l4ElA(e))) return false;
+l4S().el = e;
+L4.sale = 1;
+SND.play('tick');
+persist();
+return true;
+}
+const L4_COMPS = Object.keys(L4_COMP),
+l4Tous = () => vieOpts().l4tous === 1 || !L4_T.comp.attendBat,
+l4Ile = () => (typeof palN === 'function' ? palN() : save.evo || 1);
+function l4C(e) {
+const s = l4S();
+let c = s.comp[e];
+if (!c || typeof c !== 'object') c = s.comp[e] = {};
+if (!Number.isInteger(c.c) || c.c < 1) c.c = 1;
+if (!Number.isInteger(c.a) || c.a < 1) c.a = 1;
+if (!Number.isFinite(c.am) || c.am < 0) c.am = 0;
+if (!Number.isInteger(c.lu) || c.lu < 0) c.lu = 0;
+return c;
+}
+function l4BatNiv(e) {
+const k = L4_COMP[e].bat;
+if (k === 'mine') return myVil().some(B => B.t === 'mine') ? Math.max(1, bLv('mine') || 1) : 0;
+if (typeof l3On === 'function' && l3On() && L3_OUV.includes(k)) return l3B(k).l;
+return 0;
+}
+function l4BatLieu(e) {
+const k = L4_COMP[e].bat;
+if (k === 'mine') {
+const B = myVil().find(b => b.t === 'mine');
+return B ? { x: B.x, z: B.z, r: rOf(B), B } : null;
+}
+const S = typeof l3Site === 'function' ? l3Site(k) : null;
+return S ? { x: S.x, z: S.z, r: S.rc + 1.5, ry: S.ry } : null;
+}
+function l4CompPourquoi(e) {
+const D = L4_COMP[e],
+niv = L4_T.comp.niv[e];
+if (!save.dev && l4Ile() < niv) return 'Il arrive au niveau ' + niv + ' de l’île';
+if (!l4Tous() && l4BatNiv(e) < 1)
+return (
+(e === 'bois' || e === 'eau' ? 'Elle' : 'Il') +
+' arrive quand ' +
+D.batN +
+(D.bat === 'bains' ? ' ouvriront' : ' ouvrira')
+);
+return '';
+}
+const l4CompLa = e => !!L4_COMP[e] && !l4CompPourquoi(e),
+l4CompNom = e => EL[e].hero,
+l4Elle = e => e === 'bois' || e === 'eau',
+l4Places = () => L4_T.comp.places.filter(n => save.dev || l4Ile() >= n).length,
+l4Equipe = () =>
+l4S()
+.eq.filter(e => l4CompLa(e))
+.slice(0, l4Places());
+function l4Emmener(e) {
+if (!l4On() || !l4CompLa(e)) return false;
+const s = l4S(),
+i = s.eq.indexOf(e);
+s.eq = l4Equipe();
+if (i >= 0) {
+s.eq = s.eq.filter(x => x !== e);
+toast(l4CompNom(e) + ' retourne travailler : ' + L4_COMP[e].batN);
+} else {
+if (s.eq.length >= l4Places()) {
+const n = L4_T.comp.places[1];
+toast(
+l4Places() < L4_T.comp.places.length
+? 'Un seul compagnon pour l’instant : le deuxième au niveau ' + n + ' de l’île'
+: 'Deux compagnons au plus : laisses-en un d’abord'
+);
+return false;
+}
+s.eq.push(e);
+toast(l4CompNom(e) + ' part avec toi');
+SND.play('pure');
+}
+L4.sale = 1;
+persist();
+return true;
+}
+const l4CompMax = e => Math.min(L4_T.comp.nivMax, Math.max(1, l4BatNiv(e)));
+function l4CompPrix(e, q) {
+const l = l4C(e)[q],
+T = q === 'c' ? L4_T.comp.prixComp : L4_T.comp.prixArme;
+return matPrix({ or: T.or[l], az: T.az ? T.az[l] : 0, mb: T.mb ? T.mb[l] : 0 });
+}
+function l4CompUpPourquoi(e, q) {
+const l = l4C(e)[q];
+if (!l4CompLa(e)) return l4CompPourquoi(e);
+if (l >= L4_T.comp.nivMax) return 'Niveau maximum';
+if (l4BatNiv(e) < 1) return 'Sa boutique ouvrira avec ' + L4_COMP[e].batN;
+if (l >= l4CompMax(e)) return 'Améliore d’abord ' + L4_COMP[e].batN + ' (niveau ' + (l + 1) + ')';
+return matPourquoi(l4CompPrix(e, q));
+}
+function l4CompUp(e, q) {
+if (!l4On() || (q !== 'c' && q !== 'a') || l4CompUpPourquoi(e, q)) return false;
+if (!matPayer(l4CompPrix(e, q), l4CompNom(e))) return false;
+const c = l4C(e);
+c[q]++;
+toast(
+l4CompNom(e) +
+' · ' +
+(q === 'c' ? KIT[e].skill : 'son arme') +
+' : niveau ' +
+c[q] +
+(q === 'c' && l4BonusBranche(e) ? ' · son travail rapporte +' + L4_T.comp.bonus[c.c] + ' %' : ''),
+{ marque: 'rec' }
+);
+SND.play('coin');
+L4.sale = 1;
+persist();
+if (typeof lobSync === 'function') lobSync();
+return true;
+}
+const l4BonusBranche = e => ['mine', 'serre'].includes(L4_COMP[e].bonus),
+l4Travaille = e => l4CompLa(e) && l4BatNiv(e) >= 1 && !l4Equipe().includes(e);
+function l4Bonus(k) {
+if (!l4On()) return 1;
+const e = L4_COMPS.find(x => L4_COMP[x].bonus === k);
+return e && l4Travaille(e) ? 1 + L4_T.comp.bonus[Math.min(L4_T.comp.nivMax, l4C(e).c)] / 100 : 1;
+}
+function l4Palier(e) {
+const P = L4_T.comp.amitie.paliers,
+am = l4C(e).am;
+let p = 0;
+for (let i = 0; i < P.length; i++) if (am >= P[i]) p = i;
+return { p, am, nom: L4_AMITIE[p], suivant: p + 1 < P.length ? P[p + 1] : 0, de: P[p] };
+}
+const l4Confidences = e => [1, 2, 4].filter(p => l4Palier(e).p >= p).length,
+l4TenueAmi = e => L4_LOOK.tenues.find(t => t.ami === e);
+function l4AmitiePlus(e, n) {
+if (!l4On() || !L4_COMP[e] || !(n > 0)) return;
+const avant = l4Palier(e).p,
+c = l4C(e);
+c.am += n;
+const apres = l4Palier(e).p;
+for (let p = avant + 1; p <= apres; p++) {
+const T = l4TenueAmi(e);
+if (p === 3 && T && !l4S().recu.includes(T.id)) {
+l4S().recu.push(T.id);
+toast(l4CompNom(e) + ' t’offre une tenue : ' + T.n + ' (au Hall des héros)', { marque: 'rec' });
+} else
+toast(
+l4CompNom(e) +
+' et toi : ' +
+L4_AMITIE[p].toLowerCase() +
+(p === 1 || p === 2 || p === 4 ? ' · ' + (l4Elle(e) ? 'elle' : 'il') + ' a quelque chose à te confier' : ''),
+{ marque: 'rec' }
+);
+toastT = 3.6;
+SND.play('pure');
+}
+L4.sale = 1;
+}
+function l4Bonjour(e) {
+if (!l4On() || !l4CompLa(e)) return false;
+const c = l4C(e),
+j = vieJour();
+if (c.bj === j) return false;
+c.bj = j;
+l4AmitiePlus(e, L4_T.comp.amitie.bonjour);
+persist();
+return true;
+}
+const l4ConfNeuves = e => Math.max(0, l4Confidences(e) - l4C(e).lu);
+function l4ConfLues(e) {
+const c = l4C(e),
+n = l4Confidences(e);
+if (c.lu === n) return;
+c.lu = n;
+persist();
+}
+function l4Partie(ecl, win) {
+if (!l4On() || !l4Cree()) return null;
+const xp = Math.round(Math.max(0, +ecl || 0) * L4_T.perso.xpParEclat),
+A = L4_T.comp.amitie,
+eq = l4Equipe(),
+niv = l4XpPlus(xp);
+for (const e of eq) l4AmitiePlus(e, A.partie + (win ? A.victoire : 0));
+L4.partie = { xp, niv, eq };
+persist();
+return L4.partie;
+}
+const l4Force = n => L4_T.force[Math.max(1, Math.min(4, n | 0))];
+function l4DevHtml(B) {
+if (!vieIci()) return '';
+const on = vieOpts().l4 !== 0;
+let h = B('l4:l4', 'Le livre · lot 4 : mon perso et ses compagnons : ' + (on ? 'oui' : 'non'), on);
+if (on)
+h +=
+B('l4:creer', '· ' + (l4Cree() ? 'Refaire mon perso (l’écran de création)' : 'Créer mon perso')) +
+B('l4:niv', '· Mon perso : +1 niveau (niveau ' + l4Niv() + ')') +
+B('l4:max', '· Mon perso : niveau maximum') +
+B('l4:partie', '· Finir une partie gagnée (XP et amitié)') +
+B('l4:ami', '· Amitié : un palier de plus pour chacun') +
+B(
+'l4:tous',
+'· Les six compagnons sans attendre leur bâtiment : ' + (vieOpts().l4tous === 1 ? 'oui' : 'non'),
+vieOpts().l4tous === 1
+) +
+B('l4:raz', '· Remettre le lot 4 à zéro');
+return h;
+}
+function l4Dev(a) {
+if (typeof a !== 'string' || !a.startsWith('l4:')) return false;
+if (a === 'l4:l4') {
+vieOptPose('l4', vieOpts().l4 !== 0 ? 0 : 1);
+L4.sale = 1;
+return true;
+}
+if (!l4On()) return true;
+const s = l4S();
+if (a === 'l4:creer') {
+if (typeof l4CreationOuvrir === 'function') l4CreationOuvrir();
+} else if (a === 'l4:niv') l4XpPlus(Math.max(1, l4Niveau().pour - l4Niveau().dans));
+else if (a === 'l4:max') {
+while (l4Niv() < L4_T.perso.nivMax) s.xp += l4XpPour(l4Niv());
+toast(l4Nom() + ' : niveau ' + l4Niv() + ', ' + l4Points() + ' points d’arbre');
+} else if (a === 'l4:partie') {
+if (!l4Cree()) l4Creer();
+const r = l4Partie(60, true);
+toast('Partie gagnée : +' + r.xp + ' XP' + (r.eq.length ? ' · amitié : ' + r.eq.map(l4CompNom).join(', ') : ''));
+} else if (a === 'l4:ami') {
+for (const e of L4_COMPS)
+if (l4CompLa(e)) {
+const P = l4Palier(e);
+if (P.suivant) l4AmitiePlus(e, P.suivant - P.am);
+}
+} else if (a === 'l4:tous') {
+vieOptPose('l4tous', vieOpts().l4tous === 1 ? 0 : 1);
+toast(vieOpts().l4tous === 1 ? 'Les six compagnons sont là' : 'Chaque compagnon attend son bâtiment');
+} else if (a === 'l4:raz') {
+delete save.l4;
+vieOptPose('l4tous', 0);
+toast('Lot 4 remis à zéro');
+}
+L4.sale = 1;
 persist();
 return true;
 }
@@ -57387,6 +58803,7 @@ sh = r5((u * GAINS.ecl + boss * GAINS.eclBoss + (win ? GAINS.eclWin * part : 0))
 const caisse = crewIci() && crewN() >= 2 ? crewDonAuto(gold) : 0;
 save.gold += gold - caisse;
 save.sh[el] += sh;
+if (typeof l4Partie === 'function') l4Partie(sh, win);
 if (typeof l3Butin === 'function') l3Butin(win);
 return { gold, sh, caisse };
 }
@@ -57538,6 +58955,19 @@ cle: 'marbrufle',
 lab: 'Butin',
 val: 'Marbrufle × ' + L3.butin
 });
+if (typeof L4 === 'object' && L4.partie && L4.partie.xp > 0 && o.gold > 0 && l4On()) {
+const r = L4.partie,
+v = '+' + r.xp + ' XP' + (r.niv > 0 ? ' · niveau ' + l4Niv() + ' !' : '');
+L.push({ t: l4Nom() + ' : ' + v, fort: r.niv > 0, cle: 'perso', lab: l4Nom(), val: v });
+if (r.eq.length)
+L.push({
+t: 'Amitié : ' + r.eq.map(l4CompNom).join(' et '),
+cle: 'amitie',
+lab: 'Amitié',
+val: r.eq.map(l4CompNom).join(' et ')
+});
+L4.partie = null;
+}
 if (o.pk > 1 && o.gold > 0) L.push({ t: 'Gains ×' + payT(o.pk), cle: 'mult', lab: 'Gains', val: '×' + payT(o.pk) });
 if (vieFeteK() > 1 && o.gold > 0) {
 const pc = '+' + Math.round((vieFeteK() - 1) * 100) + ' %';
@@ -57785,6 +59215,7 @@ LB.why = '';
 }
 if (LB.tool === 'main' || roueArme) {
 if (GUIDE.g && !GUIDE.tp) see({ k: 'guide', id: 'guide' }, GUIDE.x, GUIDE.z, 4.4);
+l4Voir(see);
 l3Voir(see);
 qtVoir(see);
 vieVoir(see);
@@ -58099,6 +59530,7 @@ t1 = vieEtiquette(near.N);
 }
 if (near.k === 'qt') [w, t1] = qtEtiquette(near);
 if (near.k === 'l3') [w, t1] = l3Etiquette(near);
+if (near.k === 'l4') [w, t1] = l4Etiquette(near);
 if (near.k === 'maquette') {
 w = 'Voir';
 t1 = typeof atelMaqLab === 'function' ? atelMaqLab(near.i) : 'Maquette';
@@ -58163,6 +59595,7 @@ terrLocks();
 vilGround();
 }
 payTick(dt, t);
+l4Image(dt, t);
 l3Image(dt, t);
 qtImage(dt, t);
 vieFeteImage(dt, t);
@@ -66186,6 +67619,7 @@ C = VIE_T.coups,
 A = VIE_T.amitie,
 s = vieS();
 if (typeof cbBurst === 'function') cbBurst(N.x, N.y + 1.3, N.z, el || 'feu', 3, 0.5);
+if (typeof l4Evt === 'function') l4Evt('moque');
 if (now < (N.vcoupT || 0)) return;
 N.vcoupT = now + 1200;
 N.vsaut = now + 550;
@@ -70433,7 +71867,7 @@ t
 if (A.em) A.em.position.y = 2.5;
 }
 } else qmOte('gardien');
-if (s.roc && s.fini[1]) {
+if (s.roc && s.fini[1] && !(typeof l4On === 'function' && l4On())) {
 const hall = qtBat('hall'),
 ah = hall ? Math.atan2(hall.x - bl.x, hall.z - bl.z) : 0,
 L = { x: bl.x + Math.sin(ah - 1.9) * 4.6, z: bl.z + Math.cos(ah - 1.9) * 4.6 },
@@ -71934,8 +73368,8 @@ sous: 'encore ' + lpDuree(Math.max(0, b.fin - Date.now())) + ' · il produira ' 
 }
 ]
 });
-const n = Math.floor(b.r);
-return Object.assign(base, {
+const n = Math.floor(b.r),
+R = Object.assign(base, {
 niveau: 'niv. ' + b.l,
 sous: D.role,
 monnaies: mon,
@@ -71973,6 +73407,8 @@ amel: !why
 ],
 pages: b.fin > 0 || b.l >= 6 ? {} : { amel: pageAmel }
 });
+if (typeof l4LigneBat === 'function') l4LigneBat(R, id);
+return R;
 }
 {
 const mine = BATD.mine;
@@ -72196,6 +73632,1753 @@ if (inv)
 inv.onclick = () => {
 l3SiegePose('inv', !G.inv);
 suite();
+};
+}
+{
+const PI = Math.PI,
+HY = 1.45,
+HR = 0.21,
+NOIR = 0x15181d,
+OR = K.PAL.gold,
+ORD = K.PAL.goldD,
+BLANC = 0xf4f1e8,
+ACIER = K.PAL.steel,
+FER = K.PAL.ironL,
+CUIR = 0x7a5a3a,
+CUIRD = 0x4a3421;
+const anneau = (b, y, rt, rb, h, c, o = {}) =>
+b.add(K.cyl(rt, rb, h, o.seg || 6, { open: true, a0: PI / 6 }), {
+p: [0, y, o.z || 0],
+s: [1, 1, o.sz || 0.8],
+c,
+c2: o.c2 === undefined ? c : o.c2,
+ch: o.ch || 'm',
+jit: o.jit === undefined ? 0.04 : o.jit
+});
+const buste = (b, G, c, c2) =>
+b.add(K.cyl(0.25 * G, 0.2 * G, 0.62, 6, { a0: PI / 6 }), {
+p: [0, 0.93, 0],
+s: [1, 1, 0.8],
+c,
+c2: c2 === undefined ? c : c2,
+jit: 0.05
+});
+const pan = (b, G, y, c, c2, large) =>
+b.add(K.cyl(0.205 * G, (large || 0.3) * G, 0.66 - y, 6, { open: true, a0: PI / 6 }), {
+p: [0, y + (0.66 - y) / 2, 0],
+s: [1, 1, 0.82],
+c,
+c2: c2 === undefined ? c : c2,
+jit: 0.04
+});
+const jambe = (l, sd, o) => {
+const x = sd * 0.115;
+l.add(K.box(0.15, 0.11, 0.28, 0.86, 0.75), { p: [x, 0.055, -0.03], c: o.bot, jit: 0.04 });
+l.add(K.cyl(0.082, 0.07, 0.52, 5, { open: true }), { p: [x, 0.36, 0], c: o.jam, c2: o.jam2 || o.jam });
+if (o.rev !== undefined) l.add(K.cyl(0.094, 0.082, 0.1, 5, { open: true }), { p: [x, 0.16, 0], c: o.rev, jit: 0 });
+if (o.genou !== undefined)
+l.add(K.oct(0.075), { p: [x, 0.4, -0.06], s: [1, 1.1, 0.6], c: o.genou, ch: 's', jit: 0 });
+};
+const bras = (a, sd, x, o) => {
+a.add(K.cyl(o.large || 0.074, o.large ? o.large * 1.25 : 0.062, 0.4, 5), {
+p: [sd * x, 1.0, 0],
+c: o.man,
+c2: o.man2 || o.man
+});
+if (o.rev !== undefined)
+a.add(K.cyl(0.072, 0.072, 0.06, 5, { open: true }), { p: [sd * x, 0.83, 0], c: o.rev, jit: 0 });
+if (o.epaule !== undefined)
+a.add(K.sph(0.115, 6, 3, { t1: PI / 2 }), {
+p: [sd * x, 1.18, 0],
+s: [1.05, 0.8, 1.1],
+c: o.epaule,
+ch: o.epCh || 'm',
+jit: 0
+});
+a.add(K.ico(0.068, 0), { p: [sd * x, 0.755, -0.008], s: [0.85, 1, 1], c: o.main, jit: 0.04 });
+};
+function tete(b, sk, vis) {
+const om = K.shade(sk, 0.82),
+bouche = K.shade(sk, 0.52),
+oeil = (sd, sy, h) => {
+b.add(K.oct(0.036), { p: [sd * 0.078, HY - 0.008 + (sy || 0), -0.19], s: [1, h || 1.3, 0.5], c: NOIR, jit: 0 });
+b.add(K.oct(0.011), { p: [sd * 0.078 - 0.012, HY + 0.008 + (sy || 0), -0.208], c: 0xffffff, ch: 'g', jit: 0 });
+},
+sourcil = (sd, y, rz, c) =>
+b.add(K.box(0.07, 0.014, 0.02), {
+p: [sd * 0.08, HY + y - 0.028, -0.197],
+r: [0, sd * 0.25, rz],
+c: c || bouche,
+jit: 0
+});
+b.add(K.sph(HR, 9, 6), { p: [0, HY, 0], s: [1, 0.97, 1], c: sk, flat: false, jit: 0 });
+b.sym(sd => b.add(K.oct(0.045), { p: [sd * 0.205, HY - 0.005, 0], s: [0.5, 1.1, 0.8], c: om, jit: 0 }));
+b.add(K.cone(0.027, 0.06, 4), { p: [0, HY - 0.05, -0.208], r: [-PI / 2, 0, 0], c: om, jit: 0 });
+if (vis === 1) {
+oeil(1, 0, 1.1);
+oeil(-1, 0, 1.25);
+sourcil(1, 0.085, -0.3);
+sourcil(-1, 0.1, 0.12);
+b.add(K.box(0.085, 0.016, 0.02), { p: [0.012, HY - 0.105, -0.178], r: [0, 0, 0.28], c: bouche, jit: 0 });
+} else if (vis === 2) {
+oeil(1, -0.004, 1);
+oeil(-1, -0.004, 1);
+sourcil(1, 0.07, -0.22, NOIR);
+sourcil(-1, 0.07, 0.22, NOIR);
+b.add(K.box(0.07, 0.014, 0.02), { p: [0, HY - 0.107, -0.176], c: bouche, jit: 0 });
+} else if (vis === 3) {
+oeil(1, 0.008, 1.6);
+oeil(-1, 0.008, 1.6);
+sourcil(1, 0.118, 0.12);
+sourcil(-1, 0.118, -0.12);
+b.add(K.oct(0.022), { p: [0, HY - 0.107, -0.182], s: [1, 1.1, 0.5], c: bouche, jit: 0 });
+} else if (vis === 4) {
+oeil(1, 0, 1.2);
+oeil(-1, 0, 1.2);
+sourcil(1, 0.085, -0.15, NOIR);
+sourcil(-1, 0.085, 0.15, NOIR);
+b.add(K.box(0.016, 0.17, 0.014), {
+p: [-0.088, HY - 0.008, -0.2],
+r: [0.1, -0.3, 0.28],
+c: K.mix(sk, 0xffe8e0, 0.6),
+jit: 0
+});
+b.add(K.box(0.075, 0.015, 0.02), { p: [0.008, HY - 0.105, -0.177], r: [0, 0, 0.12], c: bouche, jit: 0 });
+} else {
+oeil(1, 0, 1.3);
+oeil(-1, 0, 1.3);
+sourcil(1, 0.098, 0.06);
+sourcil(-1, 0.098, -0.06);
+b.add(K.box(0.07, 0.015, 0.02), { p: [0, HY - 0.107, -0.177], c: bouche, jit: 0 });
+b.sym(sd =>
+b.add(K.box(0.02, 0.015, 0.02), { p: [sd * 0.042, HY - 0.098, -0.176], r: [0, 0, sd * 0.6], c: bouche, jit: 0 })
+);
+if (vis === 5) {
+const t = K.shade(sk, 0.68);
+for (const q of [
+[0.05, -0.03],
+[0.085, -0.02],
+[0.068, -0.05],
+[0.11, -0.04]
+])
+b.sym(sd =>
+b.add(K.oct(0.009), { p: [sd * q[0], HY + q[1], -Math.sqrt(HR * HR - q[0] * q[0]) + 0.004], c: t, jit: 0 })
+);
+} else
+b.sym(sd =>
+b.add(K.oct(0.03), {
+p: [sd * 0.125, HY - 0.05, -0.158],
+s: [1, 0.7, 0.4],
+c: K.mix(sk, 0xff8a8a, 0.35),
+jit: 0
+})
+);
+}
+}
+function cheveux(b, coif, h, c2, sk) {
+const hd = K.shade(h, 0.78),
+calotte = (r, tilt, y, z) =>
+b.add(K.sph(r, 9, 4, { t1: PI * 0.56 }), {
+p: [0, HY + (y || 0.012), z || 0.022],
+r: [tilt, 0, 0],
+c: hd,
+c2: h,
+flat: false,
+jit: 0
+});
+if (coif === 7) {
+b.add(K.sph(HR + 0.004, 9, 4, { t1: PI * 0.47 }), {
+p: [0, HY + 0.004, 0.012],
+r: [0.5, 0, 0],
+c: K.mix(sk, h, 0.55),
+flat: false,
+jit: 0
+});
+return;
+}
+if (coif === 4) {
+b.add(K.sph(HR + 0.004, 9, 4, { t1: PI * 0.47 }), {
+p: [0, HY + 0.004, 0.012],
+r: [0.5, 0, 0],
+c: K.mix(sk, h, 0.5),
+flat: false,
+jit: 0
+});
+for (let i = 0; i < 6; i++) {
+const a = -0.75 + i * 0.42;
+b.add(K.cone(0.055, 0.19 - Math.abs(i - 2) * 0.022, 4), {
+p: [0, HY + Math.cos(a) * (HR + 0.05), Math.sin(a) * (HR + 0.05)],
+r: [a, 0, 0],
+s: [0.55, 1, 1],
+c: hd,
+c2: h,
+jit: 0.03
+});
+}
+return;
+}
+calotte(HR + 0.02, coif === 0 ? 0.56 : 0.5);
+if (coif === 0) {
+for (const q of [
+[0, 0.2, -0.09, -0.5],
+[0.08, 0.2, -0.02, -0.2],
+[-0.08, 0.19, 0.0, 0.1]
+])
+b.add(K.cone(0.05, 0.09, 4), { p: [q[0], HY + q[1], q[2]], r: [q[3], 0, -q[0] * 3], c: h, jit: 0.03 });
+} else if (coif === 1) {
+b.add(
+K.tube(
+[
+[-0.13, HY + 0.2, -0.08],
+[0.0, HY + 0.2, -0.2],
+[0.13, HY + 0.12, -0.215],
+[0.2, HY + 0.02, -0.15]
+],
+[0.075, 0.08, 0.06, 0.02],
+5
+),
+{ c: hd, c2: h, jit: 0.03 }
+);
+b.add(K.cone(0.05, 0.1, 4), { p: [-0.02, HY + 0.24, 0.04], r: [0.5, 0, 0.2], c: h, jit: 0.03 });
+} else if (coif === 2) {
+b.add(K.cyl(0.05, 0.05, 0.04, 6), { p: [0, HY + 0.12, 0.215], r: [PI / 2 - 0.5, 0, 0], c: c2, jit: 0 });
+b.add(
+K.tube(
+[
+[0, HY + 0.13, 0.22],
+[0, HY + 0.12, 0.34],
+[0, HY - 0.08, 0.39],
+[0, HY - 0.3, 0.33]
+],
+[0.05, 0.075, 0.065, 0.015],
+5
+),
+{ c: hd, c2: h, jit: 0.03 }
+);
+b.sym(sd =>
+b.add(K.cone(0.035, 0.12, 3), { p: [sd * 0.19, HY - 0.02, -0.07], r: [PI, 0, sd * 0.15], c: h, jit: 0 })
+);
+} else if (coif === 3) {
+b.add(K.cyl(0.215, 0.25, 0.42, 8, { open: true, arc: PI * 1.15, a0: -PI * 0.575 }), {
+p: [0, HY - 0.16, 0.03],
+c: hd,
+c2: h,
+jit: 0.03
+});
+b.sym(sd =>
+b.add(
+K.tube(
+[
+[sd * 0.19, HY + 0.08, -0.1],
+[sd * 0.215, HY - 0.1, -0.11],
+[sd * 0.19, HY - 0.3, -0.1]
+],
+[0.05, 0.045, 0.012],
+4
+),
+{ c: hd, c2: h, jit: 0.03 }
+)
+);
+} else if (coif === 5) {
+b.add(K.sph(0.105, 7, 5), { p: [0, HY + 0.23, 0.09], c: hd, c2: h, flat: false, jit: 0 });
+b.add(K.cyl(0.008, 0.008, 0.3, 4), { p: [0, HY + 0.24, 0.09], r: [0.3, 0, 1.1], c: OR, jit: 0 });
+b.add(K.oct(0.022), { p: [0.135, HY + 0.3, 0.075], c: c2, ch: 'g', jit: 0 });
+} else if (coif === 6) {
+const R = K.rng(31);
+for (let i = 0; i < 15; i++) {
+const a = (i / 15) * K.TAU,
+haut = i % 3 === 0,
+r = haut ? 0.1 : 0.2;
+if (!haut && Math.cos(a) < -0.55) continue;
+b.add(K.ico(0.068 + R() * 0.02, 1), {
+p: [Math.sin(a) * r, HY + (haut ? 0.2 : 0.08 + R() * 0.07), 0.03 + Math.cos(a) * r],
+c: R() < 0.5 ? h : hd,
+flat: false,
+jit: 0
+});
+}
+b.add(K.ico(0.07, 1), { p: [0.05, HY + 0.17, -0.15], c: h, flat: false, jit: 0 });
+b.add(K.ico(0.06, 1), { p: [-0.07, HY + 0.18, -0.13], c: hd, flat: false, jit: 0 });
+} else if (coif === 8) {
+b.sym(sd => {
+b.add(K.cyl(0.04, 0.04, 0.035, 6), { p: [sd * 0.225, HY + 0.07, 0.03], r: [0, 0, PI / 2], c: c2, jit: 0 });
+b.add(
+K.tube(
+[
+[sd * 0.24, HY + 0.07, 0.03],
+[sd * 0.34, HY + 0.04, 0.05],
+[sd * 0.36, HY - 0.14, 0.05],
+[sd * 0.32, HY - 0.27, 0.04]
+],
+[0.04, 0.07, 0.06, 0.012],
+5
+),
+{ c: hd, c2: h, jit: 0.03 }
+);
+});
+b.add(K.box(0.2, 0.05, 0.03), { p: [0, HY + 0.13, -0.19], r: [-0.35, 0, 0], c: h, jit: 0.02 });
+} else if (coif === 9) {
+b.add(K.cyl(HR + 0.03, HR + 0.032, 0.055, 9, { open: true }), {
+p: [0, HY + 0.125, 0.02],
+r: [0.3, 0, 0],
+c: c2,
+jit: 0
+});
+for (let i = 0; i < 7; i++) {
+const a = (i / 7) * K.TAU;
+b.add(K.cone(0.06, 0.16, 4), {
+p: [Math.sin(a) * 0.1, HY + 0.24, 0.02 + Math.cos(a) * 0.1],
+r: [Math.cos(a) * 0.5, 0, -Math.sin(a) * 0.5],
+c: i % 2 ? h : hd,
+jit: 0.03
+});
+}
+b.sym(sd =>
+b.add(K.box(0.045, 0.2, 0.012), { p: [sd * 0.04, HY - 0.03, 0.245], r: [0.25, 0, sd * 0.2], c: c2, jit: 0.02 })
+);
+}
+}
+MODELS['l4.perso'] = ctx => {
+const L = typeof L4_LOOK === 'object' ? L4_LOOK : null,
+pick = (T, i, d) => (L && T && T[i] ? T[i][1] : d),
+sk = pick(L && L.peaux, ctx.peau, 0xe8b98a),
+H = pick(L && L.cheveux, ctx.chev, 0x6a4a2c),
+P = ctx.pal && K.EL[ctx.pal] ? K.EL[ctx.pal] : null;
+let A = P ? P.main : pick(L && L.couleurs, ctx.c1, 0x3f8fd9),
+B = P ? P.light : pick(L && L.couleurs, ctx.c2, 0xe8b83a);
+if (K.hex(A) === K.hex(B)) B = K.mix(B, 0xffffff, 0.45);
+const AD = K.shade(A, 0.74),
+BD = K.shade(B, 0.78),
+coupe = ctx.coupe || 'tunique',
+sd0 = 9000,
+b = K.make(sd0),
+lL = K.make(sd0 + 1),
+lR = K.make(sd0 + 2),
+aL = K.make(sd0 + 3),
+aR = K.make(sd0 + 4),
+G = 1,
+ax = 0.25 * G + 0.07;
+let Lg = { jam: CUIRD, bot: CUIR },
+Ar = { man: A, main: sk };
+const ceinture = (c, boucle) => {
+anneau(b, 0.66, 0.218 * G, 0.222 * G, 0.065, c, { jit: 0 });
+if (boucle !== undefined)
+b.add(K.box(0.07, 0.07, 0.03), { p: [0, 0.66, -0.178 * G], c: boucle, ch: 's', jit: 0 });
+};
+if (coupe === 'toge') {
+buste(b, G, AD, A);
+pan(b, G, 0.2, AD, A, 0.31);
+anneau(b, 0.22, 0.312 * G, 0.318 * G, 0.045, B, { jit: 0 });
+ceinture(B);
+b.add(K.box(0.13, 0.62, 0.05), { p: [0.02, 0.98, -0.158 * G], r: [0, 0, 0.5], c: B, c2: BD, jit: 0.03 });
+b.add(K.oct(0.05), { p: [-0.17 * G, 1.21, -0.14 * G], s: [1, 1, 0.6], c: OR, ch: 's', jit: 0 });
+Lg = { jam: sk, bot: 0xb58652, rev: B };
+Ar = { man: sk, man2: A, rev: B, main: sk };
+} else if (coupe === 'cuir') {
+buste(b, G, CUIRD, CUIR);
+pan(b, G, 0.5, CUIRD, CUIR, 0.25);
+ceinture(CUIRD, B);
+b.add(K.box(0.055, 0.66, 0.04), { p: [0, 0.97, -0.165 * G], r: [0, 0, -0.62], c: CUIRD, jit: 0 });
+b.add(K.cyl(0.2, 0.23, 0.11, 7, { open: true }), { p: [0, 1.22, 0], s: [1, 1, 0.85], c: A, c2: AD, jit: 0.03 });
+b.add(K.box(0.09, 0.3, 0.04), { p: [0.1, 1.04, -0.185], r: [0, 0, -0.14], c: A, c2: AD, jit: 0.02 });
+b.add(K.box(0.14, 0.14, 0.08, 0.9, 0.9), { p: [0.24, 0.6, -0.03], c: CUIR, c2: 0x9a7a52, jit: 0.03 });
+b.add(K.oct(0.02), { p: [0.24, 0.62, -0.075], c: B, ch: 's', jit: 0 });
+Lg = { jam: AD, jam2: A, bot: CUIRD, rev: CUIR };
+Ar = { man: 0xe6dcc6, man2: 0xf3ecdc, rev: CUIR, main: CUIRD };
+} else if (coupe === 'robe') {
+buste(b, G, AD, A);
+pan(b, G, 0.1, K.shade(A, 0.6), A, 0.36);
+anneau(b, 0.115, 0.363 * G, 0.368 * G, 0.05, B, { jit: 0 });
+for (let i = 0; i < 6; i++) {
+const a = (i / 6) * K.TAU + 0.5;
+b.add(K.oct(0.03), {
+p: [Math.sin(a) * 0.34 * G, 0.2, Math.cos(a) * 0.34 * 0.82 * G],
+s: [1, 1, 0.5],
+c: B,
+ch: 'g',
+jit: 0
+});
+}
+ceinture(B, OR);
+b.add(K.cyl(0.25, 0.2, 0.16, 6, { open: true, a0: PI / 6 }), {
+p: [0, 1.27, 0.03],
+s: [1, 1, 0.85],
+c: A,
+c2: B,
+jit: 0.02
+});
+b.add(K.oct(0.045), { p: [0, 1.12, -0.17 * G], s: [1, 1.2, 0.5], c: B, ch: 'g', jit: 0 });
+Lg = { jam: K.shade(A, 0.5), bot: K.shade(A, 0.4) };
+Ar = { man: AD, man2: A, large: 0.085, rev: B, main: sk };
+} else if (coupe === 'armure') {
+buste(b, G, 0x7e8891, ACIER);
+b.add(K.box(0.3 * G, 0.2, 0.05, 0.85, 1), { p: [0, 1.1, -0.17 * G], c: ACIER, c2: 0xd6dde3, ch: 's', jit: 0 });
+b.add(K.box(0.22 * G, 0.66, 0.035), { p: [0, 0.72, -0.19 * G], c: AD, c2: A, jit: 0.02 });
+b.add(K.oct(0.05), { p: [0, 0.9, -0.215 * G], s: [1, 1.2, 0.4], c: P ? P.glow : B, ch: P ? 'g' : 's', jit: 0 });
+pan(b, G, 0.46, AD, A, 0.26);
+ceinture(CUIRD, B);
+anneau(b, 1.25, 0.16, 0.2, 0.07, FER, { jit: 0, sz: 0.9 });
+Lg = { jam: 0x4a525a, bot: FER, rev: ACIER, genou: ACIER };
+Ar = { man: 0x4a525a, man2: 0x5a646d, rev: ACIER, main: FER, epaule: B, epCh: 's' };
+} else if (coupe === 'salopette') {
+buste(b, G, BD, B);
+b.add(K.box(0.3 * G, 0.34, 0.05), { p: [0, 0.86, -0.165 * G], c: AD, c2: A, jit: 0.02 });
+b.sym(sd =>
+b.add(K.box(0.05, 0.34, 0.04), { p: [sd * 0.1, 1.12, -0.16 * G], r: [0, 0, sd * 0.08], c: A, jit: 0 })
+);
+b.sym(sd => b.add(K.oct(0.022), { p: [sd * 0.11, 0.99, -0.195 * G], c: OR, ch: 's', jit: 0 }));
+b.add(K.box(0.15, 0.1, 0.03), { p: [0, 0.82, -0.195 * G], c: AD, jit: 0 });
+pan(b, G, 0.5, AD, A, 0.245);
+ceinture(CUIRD);
+b.add(K.cyl(0.016, 0.016, 0.26, 5), { p: [-0.25, 0.56, 0], c: K.PAL.wood, jit: 0 });
+b.add(K.box(0.07, 0.07, 0.14), { p: [-0.25, 0.44, 0], c: K.PAL.iron, c2: FER, jit: 0 });
+Lg = { jam: AD, jam2: A, bot: CUIRD };
+Ar = { man: BD, man2: B, rev: B, main: sk };
+} else if (coupe === 'fete') {
+buste(b, G, AD, A);
+pan(b, G, 0.46, AD, A, 0.28);
+b.sym(sd =>
+b.add(K.box(0.1, 0.36, 0.035), {
+p: [sd * 0.085, 1.05, -0.172 * G],
+r: [0, 0, sd * 0.22],
+c: B,
+c2: BD,
+jit: 0
+})
+);
+for (let i = 0; i < 3; i++) b.add(K.oct(0.02), { p: [0, 0.78 + i * 0.11, -0.19 * G], c: OR, ch: 's', jit: 0 });
+ceinture(B, OR);
+b.add(K.box(0.06, 0.24, 0.02), { p: [0.2, 0.52, -0.06], r: [0, 0, 0.15], c: B, jit: 0.02 });
+b.add(K.box(0.05, 0.19, 0.02), { p: [0.25, 0.55, -0.03], r: [0, 0, 0.3], c: OR, jit: 0.02 });
+b.add(K.cyl(0.2, 0.22, 0.07, 6, { open: true, a0: PI / 6 }), {
+p: [0, 1.24, 0],
+s: [1, 1, 0.85],
+c: BLANC,
+jit: 0
+});
+Lg = { jam: 0x2c3350, bot: NOIR, rev: OR };
+Ar = { man: AD, man2: A, rev: B, main: BLANC, epaule: OR, epCh: 's' };
+} else if (coupe === 'givre') {
+const GA = K.mix(A, 0xcfeeff, 0.35);
+buste(b, G, K.shade(GA, 0.78), GA);
+pan(b, G, 0.24, K.shade(GA, 0.7), GA, 0.31);
+anneau(b, 0.26, 0.315 * G, 0.325 * G, 0.09, BLANC, { jit: 0.05 });
+b.add(K.cyl(0.24, 0.27, 0.14, 7, { open: true }), {
+p: [0, 1.24, 0.01],
+s: [1, 1, 0.88],
+c: BLANC,
+c2: 0xffffff,
+jit: 0.05
+});
+b.add(K.box(0.07, 0.9, 0.035), { p: [0, 0.74, -0.2 * G], c: BLANC, jit: 0.04 });
+for (let i = 0; i < 3; i++)
+b.add(K.oct(0.024), { p: [0.06, 0.8 + i * 0.13, -0.2 * G], s: [1, 1.5, 0.6], c: 0xcfeeff, ch: 'g', jit: 0 });
+ceinture(B);
+Lg = { jam: K.shade(GA, 0.55), bot: BLANC, rev: BLANC };
+Ar = { man: K.shade(GA, 0.8), man2: GA, rev: BLANC, main: B };
+} else {
+buste(b, G, AD, A);
+pan(b, G, 0.47, AD, A, 0.27);
+anneau(b, 0.485, 0.272 * G, 0.276 * G, 0.04, B, { jit: 0 });
+ceinture(CUIRD, OR);
+b.add(K.cyl(0.19, 0.215, 0.07, 6, { open: true, a0: PI / 6 }), {
+p: [0, 1.235, 0],
+s: [1, 1, 0.84],
+c: B,
+jit: 0
+});
+b.add(
+K.prism(
+[
+[-0.07, 0],
+[0.07, 0],
+[0, 0.17]
+],
+0.02
+),
+{ p: [0, 1.2, -0.168 * G], r: [-PI / 2, 0, 0], c: K.shade(A, 0.55), jit: 0 }
+);
+if (P) b.add(K.oct(0.04), { p: [0, 0.98, -0.185 * G], s: [1, 1.2, 0.5], c: P.glow, ch: 'g', jit: 0 });
+Lg = { jam: CUIRD, jam2: 0x5e4a36, bot: CUIR, rev: B };
+Ar = { man: AD, man2: A, rev: B, main: sk };
+if (coupe === 'cape') {
+b.add(
+K.prism(
+[
+[-0.24, 0],
+[0.24, 0],
+[0.36, 1.02],
+[0.12, 1.1],
+[-0.12, 1.1],
+[-0.36, 1.02]
+],
+0.035
+),
+{ p: [0, 1.26, 0.2 * G], r: [PI / 2 - 0.13, 0, 0], c: B, c2: BD, jit: 0.04 }
+);
+b.add(K.cyl(0.24, 0.27, 0.1, 7, { open: true }), {
+p: [0, 1.25, 0.02],
+s: [1, 1, 0.9],
+c: BD,
+c2: B,
+jit: 0.02
+});
+b.add(K.oct(0.045), { p: [0, 1.2, -0.2 * G], s: [1, 1, 0.5], c: P ? P.glow : OR, ch: P ? 'g' : 's', jit: 0 });
+}
+}
+tete(b, sk, ctx.vis | 0);
+cheveux(b, ctx.coif | 0, H, B, sk);
+jambe(lL, -1, Lg);
+jambe(lR, 1, Lg);
+bras(aL, -1, ax, Ar);
+bras(aR, 1, ax, Ar);
+const an = ph => [{ k: 'rot', axis: 'x', amp: 0.5, sp: 6, ph }],
+parts = [
+{ name: 'corps', b },
+{ name: 'legL', b: lL, parent: 'corps', pivot: [-0.115, 0.62, 0], anim: an(0) },
+{ name: 'legR', b: lR, parent: 'corps', pivot: [0.115, 0.62, 0], anim: an(PI) },
+{ name: 'armL', b: aL, parent: 'corps', pivot: [-ax, 1.2, 0], anim: an(PI) },
+{ name: 'armR', b: aR, parent: 'corps', pivot: [ax, 1.2, 0], anim: an(0) }
+];
+if (ctx.titre) {
+const e = K.make(sd0 + 5),
+c = ctx.titre;
+e.add(K.oct(0.085), { p: [0, 2.06, 0], s: [1, 1.5, 1], c, c2: 0xffffff, ch: 'g', jit: 0 });
+e.add(K.oct(0.06), { p: [0, 2.06, 0], r: [0, PI / 4, 0], s: [1.9, 0.5, 1.9], c, ch: 'g', jit: 0 });
+e.add(K.torus(0.2, 0.014, 4, 16), { p: [0, 2.06, 0], r: [PI / 2, 0, 0], c: OR, c2: ORD, ch: 'g', jit: 0 });
+for (let i = 0; i < 4; i++)
+e.add(K.oct(0.024), {
+p: [Math.sin((i * PI) / 2) * 0.2, 2.06, Math.cos((i * PI) / 2) * 0.2],
+c: 0xffffff,
+ch: 'g',
+jit: 0
+});
+parts.push({
+name: 'titre',
+b: e,
+parent: 'corps',
+pivot: [0, 2.06, 0],
+anim: [
+{ k: 'rot', axis: 'y', spin: true, sp: 1.4 },
+{ k: 'pos', axis: 'y', amp: 0.035, sp: 2.1 }
+]
+});
+}
+return { parts, bake: { ground: 0.1, groundH: 0.3 }, h: 1.7, r: 0.35 };
+};
+MODELS['l4.socle'] = ctx => {
+const b = K.make(9100),
+h = +ctx.h || 0.7,
+P = K.PAL;
+b.add(K.cyl(1.25, 1.35, h * 0.3, 10), { p: [0, h * 0.15, 0], c: P.stoneD, c2: P.stone, jit: 0.04 });
+b.add(K.cyl(0.98, 1.05, h * 0.35, 10), { p: [0, h * 0.475, 0], c: P.stone, c2: P.stoneL, jit: 0.04 });
+b.add(K.cyl(0.8, 0.84, h * 0.35, 10), { p: [0, h * 0.825, 0], c: P.stoneL, c2: 0xd9dde2, jit: 0.03 });
+b.add(K.cyl(0.86, 0.86, 0.035, 10, { open: true }), { p: [0, h * 0.66, 0], c: OR, ch: 's', jit: 0 });
+b.add(K.box(0.5, 0.16, 0.03), { p: [0, h * 0.46, -1.02], r: [-0.12, 0, 0], c: ORD, c2: OR, ch: 's', jit: 0 });
+return b;
+};
+}
+const PM = {
+root: null,
+act: {},
+st: null,
+stSig: '',
+bu: { el: null, e: '', fin: 0 },
+next: 0,
+cham: 0,
+file: [],
+monte: 0,
+t: 0
+};
+function pmRoot() {
+if (PM.root && PM.root.parent === PAY.root) return PM.root;
+pmVide();
+PM.root = new THREE.Group();
+PAY.root.add(PM.root);
+return PM.root;
+}
+function pmVide() {
+if (PM.root && PM.root.parent) PM.root.parent.remove(PM.root);
+pmStatueJeter();
+PM.root = null;
+PM.act = {};
+PM.st = null;
+PM.stSig = '';
+PM.file.length = 0;
+pmBulleFin();
+}
+function l4Eteindre() {
+pmVide();
+if (typeof l4PageFermer === 'function') l4PageFermer();
+}
+const pmSol = (x, z, y) => walkAt(x, z, y === undefined ? hAt(x, z) + 60 : y);
+function pmActeur(e, x, z, y0) {
+let A = PM.act[e];
+if (A) return A;
+const g = mdlOf('hero.avatar', avCtx(e, e), avKey(e, e), { cast: false });
+g.rotation.order = 'YXZ';
+A = PM.act[e] = { e, g, x, z, y: pmSol(x, z, y0), ry: 0, w: 0, ph: (x + z) % 6, nom: l4CompNom(e), suit: false };
+g.position.set(x, A.y, z);
+pmRoot().add(g);
+return A;
+}
+function pmOte(e) {
+const A = PM.act[e];
+if (!A) return;
+if (A.g.parent) A.g.parent.remove(A.g);
+delete PM.act[e];
+if (PM.bu.e === e) pmBulleFin();
+}
+function pmPoste(e) {
+const D = L4_COMP[e],
+d = L4_T.comp.poste;
+if (D.bat === 'mine') {
+const B = myVil().find(b => b.t === 'mine');
+if (!B) return null;
+const p = yaPorte(B),
+ux = p[0] - B.x,
+uz = p[1] - B.z,
+n = Math.hypot(ux, uz) || 1;
+return { x: p[0] - (uz / n) * d + (ux / n) * 3, z: p[1] + (ux / n) * d + (uz / n) * 3, vx: B.x, vz: B.z };
+}
+const G = typeof LM === 'object' && LM.sites ? LM.sites[D.bat] : null,
+S = typeof l3Site === 'function' ? l3Site(D.bat) : null;
+if (!G || !G.pan || !S) return null;
+const ux = G.pan.x - S.x,
+uz = G.pan.z - S.z,
+n = Math.hypot(ux, uz) || 1;
+return { x: G.pan.x - (uz / n) * d + (ux / n) * 1.2, z: G.pan.z + (ux / n) * d + (uz / n) * 1.2, vx: S.x, vz: S.z };
+}
+function pmCompagnons(dt, t, now) {
+const eq = l4Equipe(),
+T = L4_T.comp,
+fx = -Math.sin(LB.yaw),
+fz = -Math.cos(LB.yaw);
+for (const e of L4_COMPS) {
+if (!l4CompLa(e)) {
+pmOte(e);
+continue;
+}
+const i = eq.indexOf(e);
+if (i >= 0) {
+const cote = i === 0 ? 1 : -1,
+tx = LB.x + fx * T.suit.av - fz * cote * T.suit.cote,
+tz = LB.z + fz * T.suit.av + fx * cote * T.suit.cote;
+let A = PM.act[e];
+if (!A) A = pmActeur(e, LB.x - fx * 3 - fz * cote * 2, LB.z - fz * 3 + fx * cote * 2, LB.y + 1.5);
+const d = Math.hypot(tx - A.x, tz - A.z);
+if (d > T.suit.bond) {
+A.x = LB.x - fx * 2.5 - fz * cote * 2;
+A.z = LB.z - fz * 2.5 + fx * cote * 2;
+A.y = pmSol(A.x, A.z, LB.y + 1.5);
+} else if (d > (A.bouge ? 0.25 : T.suit.jeu)) {
+A.bouge = !qmVa(
+A,
+tx,
+tz,
+d > T.suit.court ? T.vitesse[1] : Math.min(T.vitesse[0] + d * 0.5, T.vitesse[1]),
+dt,
+0.25
+);
+} else {
+A.bouge = false;
+A.w += (0 - A.w) * Math.min(1, dt * 6);
+qmTourne(A, LB.yaw, dt);
+}
+A.suit = true;
+} else {
+const P = pmPoste(e);
+if (!P) {
+pmOte(e);
+continue;
+}
+const A = PM.act[e] || pmActeur(e, P.x, P.z);
+if (qmVa(A, P.x, P.z, T.vitesse[0], dt, 0.5)) {
+const pres = Math.hypot(LB.x - A.x, LB.z - A.z) < 7;
+qmVers(A, pres ? LB.x : P.vx, pres ? LB.z : P.vz, dt);
+A.poste = !pres;
+} else A.poste = false;
+A.suit = false;
+}
+}
+for (const e in PM.act) {
+const A = PM.act[e];
+A.y += (walkAt(A.x, A.z, A.y) - A.y) * Math.min(1, dt * 12);
+A.g.position.set(A.x, A.y, A.z);
+A.g.rotation.set(0, A.ry + Math.PI, 0);
+A.g.visible = Math.hypot(LB.x - A.x, LB.z - A.z) < 170;
+if (!A.g.visible) continue;
+K.pose(A.g, t, A.ph, A.w);
+const N = A.g.userData.nodes;
+if (A.poste && A.w < 0.1 && N.armR && N.armL) {
+N.armR.rotation.x = -0.9 + Math.sin(t * 3.1 + A.ph) * 0.45;
+N.armL.rotation.x = -0.5 + Math.sin(t * 3.1 + A.ph + 1.6) * 0.3;
+}
+}
+}
+function l4Evt(k) {
+if (!l4On() || PM.file.length > 3) return;
+PM.file.push({ k, t: performance.now() });
+}
+const pmTire = L => L[Math.floor(Math.random() * L.length)];
+function pmBulle() {
+if (!PM.bu.el) {
+const el = (PM.bu.el = document.createElement('div'));
+el.id = 'l4parole';
+el.className = 'parole l4-parole';
+el.hidden = true;
+ath.racine.insertBefore(el, ath.racine.firstChild);
+}
+return PM.bu.el;
+}
+function pmBulleFin() {
+if (PM.bu.el) PM.bu.el.hidden = true;
+PM.bu.e = '';
+}
+function pmDire(e, texte, now) {
+const A = PM.act[e];
+if (!A || !texte) return false;
+const el = pmBulle();
+el.innerHTML = '<b style="color:' + hc(e) + '">' + PORTAILMENU.esc(A.nom) + '</b>' + PORTAILMENU.esc(texte);
+el.hidden = false;
+el.style.animation = 'none';
+void el.offsetWidth;
+el.style.animation = '';
+PM.bu.e = e;
+PM.bu.fin = now + L4_T.comp.bulle.dure;
+PM.bu.texte = texte;
+PM.next = now + L4_T.comp.bulle.entre * (0.8 + Math.random() * 0.5);
+return true;
+}
+function pmPhrase(A) {
+const D = L4_COMP[A.e].dit,
+r = Math.random();
+if (!A.suit) return pmTire(D.travail);
+if (!A.salue) {
+A.salue = 1;
+return pmTire(D.salut);
+}
+if (typeof vieFeteOn === 'function' && vieOn() && vieFeteOn() && r < 0.6) return pmTire(D.fete);
+if (typeof RN === 'object' && RN.A && RN.A.nuit > 0.6 && r < 0.4) return pmTire(D.nuit);
+if (typeof vieHumeurCalc === 'function' && vieOn() && r < 0.35) {
+const v = vieHumeurCalc().v;
+if (v < VIE_T.grognon) return pmTire(D.grognon);
+if (v > VIE_T.content) return pmTire(D.content);
+}
+return pmTire(D.suit);
+}
+function pmBulles(now) {
+const B = L4_T.comp.bulle,
+jeu =
+(typeof IleDesCinq === 'object' && IleDesCinq.ouvert) || (typeof DernierToit === 'object' && DernierToit.ouvert),
+vis = LB.on && !jeu && !lobOv() && !(typeof VITRINE === 'object' && VITRINE.ouverte) && !window.__noparole,
+pres = Object.values(PM.act).filter(A => A.g.visible && Math.hypot(LB.x - A.x, LB.z - A.z) < B.loin);
+if (PM.bu.e && (now > PM.bu.fin || !vis || !PM.act[PM.bu.e])) pmBulleFin();
+if (L4.monte && L4.monte !== PM.monte) {
+PM.monte = L4.monte;
+l4Evt('bravo');
+}
+if (vis && !PM.bu.e) {
+const suivent = pres.filter(A => A.suit),
+ev = PM.file.shift();
+if (ev && ev.e) {
+if (PM.act[ev.e] && now - ev.t < 9000) pmDire(ev.e, ev.texte, now);
+} else if (ev && now - ev.t < 6000 && pres.length) {
+const A = pmTire(suivent.length ? suivent : pres);
+pmDire(A.e, pmTire(L4_COMP[A.e].dit[ev.k]), now);
+} else if (now > PM.next && pres.length) {
+if (suivent.length >= 2 && now > PM.cham) {
+const a = suivent[Math.random() < 0.5 ? 0 : 1],
+b = suivent.find(x => x !== a);
+PM.cham = now + B.cham;
+pmDire(a.e, pmTire(L4_COMP[a.e].dit.pique), now);
+PM.file.unshift({ e: b.e, texte: pmTire(L4_COMP[b.e].dit.replique), t: now + B.dure });
+PM.bu.fin = now + B.dure * 0.6;
+} else {
+const L = suivent.concat(pres.filter(A => !A.suit && Math.hypot(LB.x - A.x, LB.z - A.z) < 7)),
+A = L.length ? pmTire(L) : null;
+if (A && now > (A.parT || 0)) {
+A.parT = now + (A.suit ? 0 : 40000);
+pmDire(A.e, pmPhrase(A), now);
+}
+}
+}
+}
+const A = PM.act[PM.bu.e];
+if (!A || !PM.bu.el) return;
+const T = ath.taille(),
+q = lobProj(A.x, A.y + 2.3, A.z, T.w, T.h),
+on = !q.derriere && q.sx > 0 && q.sx < T.w && q.sy > 20 && q.sy < T.h;
+PM.bu.el.style.visibility = on ? '' : 'hidden';
+if (on) PM.bu.el.style.transform = 'translate(' + q.sx.toFixed(1) + 'px,' + q.sy.toFixed(1) + 'px)';
+}
+setInterval(() => {
+if (
+PM.bu.e &&
+(!LB.on ||
+(typeof IleDesCinq === 'object' && IleDesCinq.ouvert) ||
+(typeof DernierToit === 'object' && DernierToit.ouvert))
+)
+pmBulleFin();
+}, 300);
+function l4PersoCtx(look, sansTitre) {
+const Lk = look || l4Look(),
+T = l4TenueD(Lk.tenue),
+ti = sansTitre ? null : l4Titre(),
+c = ti ? parseInt(ti.c.slice(1), 16) : 0;
+return {
+ctx: {
+vis: Lk.vis,
+coif: Lk.coif,
+peau: Lk.peau,
+chev: Lk.chev,
+c1: Lk.c1,
+c2: Lk.c2,
+coupe: T.coupe,
+pal: T.ami || '',
+titre: c
+},
+cle: [Lk.vis, Lk.coif, Lk.peau, Lk.chev, Lk.c1, Lk.c2, T.id, c].join('.')
+};
+}
+const l4PersoMesh = (look, sansTitre) => {
+const q = l4PersoCtx(look, sansTitre);
+return mdlOf('l4.perso', q.ctx, q.cle, { cast: false });
+};
+function pmStatueJeter() {
+const S = PM.st;
+if (!S) return;
+if (S.g.parent) S.g.parent.remove(S.g);
+if (S.plaque) {
+S.plaque.material.map.dispose();
+S.plaque.material.dispose();
+S.plaque.geometry.dispose();
+}
+PM.st = null;
+}
+function pmStatueLieu() {
+const B = myVil().find(b => b.t === 'hall');
+if (!B) return null;
+const p = yaPorte(B),
+ux = p[0] - B.x,
+uz = p[1] - B.z,
+n = Math.hypot(ux, uz) || 1,
+T = L4_T.statue,
+lieu = d => [p[0] + (ux / n) * d - (uz / n) * T.cote, p[1] + (uz / n) * d + (ux / n) * T.cote],
+marche = q =>
+[
+[0, 0],
+[1.5, 0],
+[-1.5, 0],
+[0, 1.5],
+[0, -1.5]
+].some(o => pmSol(q[0] + o[0], q[1] + o[1]) - hAt(q[0] + o[0], q[1] + o[1]) > 0.15);
+let d = 0;
+while (d < 40 && marche(lieu(d))) d += 1;
+const q = lieu(d + T.d);
+return { x: q[0], z: q[1], ry: Math.atan2(ux, uz) };
+}
+function pmStatue() {
+if (!l4Cree()) {
+pmStatueJeter();
+PM.stSig = '';
+return;
+}
+const L = pmStatueLieu(),
+q = l4PersoCtx(),
+ti = l4Titre(),
+sig = L ? [q.cle, l4Nom(), ti ? ti.n : '', l4Niv(), Math.round(L.x), Math.round(L.z)].join('|') : '';
+if (sig === PM.stSig) return;
+PM.stSig = sig;
+pmStatueJeter();
+if (!L) return;
+const g = new THREE.Group(),
+h = L4_T.statue.socle,
+socle = mdlOf('l4.socle', { h }, 'h' + h, { cast: false }),
+moi = mdlOf('l4.perso', q.ctx, q.cle, { cast: false });
+moi.position.y = h;
+moi.scale.setScalar(L4_T.statue.taille || 1);
+moi.rotation.y = Math.PI;
+socle.rotation.y = Math.PI;
+g.add(socle, moi);
+const c = document.createElement('canvas');
+c.width = 512;
+c.height = 160;
+const x = c.getContext('2d');
+x.fillStyle = '#3a2c20';
+x.fillRect(0, 0, 512, 160);
+x.strokeStyle = '#dcc35a';
+x.lineWidth = 8;
+x.strokeRect(8, 8, 496, 144);
+x.textAlign = 'center';
+x.fillStyle = '#f3e6c8';
+x.font = '700 58px "Chakra Petch", sans-serif';
+x.fillText(l4Nom(), 256, ti ? 72 : 96, 470);
+x.font = '600 36px "Barlow", sans-serif';
+x.fillStyle = ti ? ti.c : '#dcc35a';
+x.fillText(ti ? '« ' + ti.n + ' » · niveau ' + l4Niv() : 'niveau ' + l4Niv(), 256, ti ? 122 : 136, 470);
+const tx = new THREE.CanvasTexture(c),
+plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.47), new THREE.MeshBasicMaterial({ map: tx }));
+plaque.position.set(0, h * 0.5, 1.37);
+plaque.rotation.x = -0.2;
+g.add(plaque);
+g.position.set(L.x, hAt(L.x, L.z), L.z);
+g.rotation.y = L.ry;
+pmRoot().add(g);
+PM.st = { g, moi, plaque, x: L.x, z: L.z };
+}
+function l4Image(dt, t) {
+const now = performance.now();
+if (!l4On() || typeof PAY !== 'object' || !PAY || !PAY.root) {
+if (PM.root) l4Eteindre();
+return;
+}
+pmRoot();
+if (now - PM.t > 600 || L4.sale) {
+PM.t = now;
+L4.sale = 0;
+pmStatue();
+if (typeof l4PageSync === 'function') l4PageSync();
+if (typeof l4CreationTick === 'function') l4CreationTick(now);
+}
+pmCompagnons(dt, t, now);
+if (PM.st && PM.st.g.visible) K.pose(PM.st.moi, t, 0, 0);
+pmBulles(now);
+}
+function l4Voir(see) {
+if (!l4On() || !PM.root) return;
+for (const e in PM.act) {
+const A = PM.act[e];
+if (A.g.visible) see({ k: 'l4', q: e, id: 'l4' + e }, A.x, A.z, L4_T.comp.parle);
+}
+if (PM.st) see({ k: 'l4', q: 'statue', id: 'l4statue' }, PM.st.x, PM.st.z, 3.4);
+}
+function l4Etiquette(o) {
+if (o.q === 'statue') {
+const ti = l4Titre();
+return ['Voir', l4Nom() + (ti ? ' · « ' + ti.n + ' »' : '') + ' · niveau ' + l4Niv()];
+}
+const P = l4Palier(o.q),
+n = l4ConfNeuves(o.q);
+return [
+'Parler',
+l4CompNom(o.q) +
+' · ' +
+P.nom.toLowerCase() +
+(n ? (l4Elle(o.q) ? ' · elle' : ' · il') + ' a quelque chose à te confier' : '')
+];
+}
+function l4Act(o) {
+if (o.q === 'statue') return batOuvrir('hall', 'perso');
+l4Bonjour(o.q);
+l4FicheOuvrir(o.q);
+}
+const L4P = { id: '', sig: '', cadre: null, q: null, plan: false, onglet: 'visage', br: 'tank', auto: 0 };
+const l4PEl = () => $('l4V'),
+l4PVu = () => !!l4PEl() && !l4PEl().hidden,
+l4Esc = s => PORTAILMENU.esc(s),
+l4Hex = c => '#' + ('00000' + K.hex(c).toString(16)).slice(-6),
+l4Mini = e => {
+const u = ptHpUrl(e, e);
+return u ? `<img class="pm-mini" style="--c:${hc(e)}" src="${u}" alt="">` : '';
+},
+l4MiniMoi = () => {
+const Lk = l4Look(),
+T = l4Titre();
+return `<span class="pm-mini l4-moi" style="--c:${T ? T.c : '#dcc35a'};background:${l4Hex(L4_LOOK.couleurs[Lk.c1][1])}">${l4Esc(l4Nom().slice(0, 1).toUpperCase())}</span>`;
+},
+l4PrixTxt = p =>
+['or', 'az', 'mb']
+.filter(m => p[m] > 0)
+.map(m => matSep(p[m]) + ' ' + MAT[m].n)
+.join(' + ') || 'gratuit';
+function l4Cadre(d, sansTitre) {
+const p = d.querySelector('.l4-place');
+if (!p) return;
+const c = L4P.cadre || (L4P.cadre = document.createElement('div')),
+ti = sansTitre ? null : l4Titre(),
+q = l4PersoCtx(null, sansTitre);
+c.className = 'fi-cadre l4-cadre';
+c.style.setProperty('--c', ti ? ti.c : '#dcc35a');
+L4P.q = {
+type: 'libre',
+cle: q.cle,
+coul: ti ? parseInt(ti.c.slice(1), 16) : 0xdcc35a,
+haut: ti ? 2.3 : 1.95,
+fab: () => {
+const m = mdlOf('l4.perso', q.ctx, q.cle, { cast: false, recv: false });
+m.rotation.y = Math.PI;
+return m;
+}
+};
+p.replaceWith(c);
+if (L4P.plan) return;
+L4P.plan = true;
+Promise.resolve().then(() => {
+L4P.plan = false;
+const k = L4P.cadre;
+if (!k || !k.isConnected || !L4P.q || typeof VITRINE !== 'object') return;
+const mom = $('rnMom');
+if (mom) mom.hidden = true;
+if (VITRINE.ouverte && k.querySelector('canvas')) VITRINE.changer(L4P.q);
+else VITRINE.ouvrir(k, L4P.q);
+});
+}
+function l4CorpsAllure(d, sync, creation) {
+d.className += ' bp-page l4-allure';
+const Lk = l4Look(),
+K4 = L4_LOOK,
+og = L4P.onglet,
+coul = (k, T, cur) =>
+'<div class="l3-puces">' +
+T.map(
+(c, i) =>
+`<button class="tchip l3-puce${i === cur ? ' sel' : ''}" type="button" data-k="${k}" data-v="${i}" title="${l4Esc(c[0])}"><i style="background:${l4Hex(c[1])}"></i></button>`
+).join('') +
+'</div>',
+mots = (k, T, cur) =>
+'<div class="l3-puces">' +
+T.map(
+(n, i) =>
+`<button class="tchip l4-mot${i === cur ? ' sel' : ''}" type="button" data-k="${k}" data-v="${i}">${l4Esc(n)}</button>`
+).join('') +
+'</div>',
+lab = t => `<label class="l3-lab">${t}</label>`;
+let h = '';
+if (og === 'cheveux')
+h =
+lab('La coiffure') +
+mots('coif', K4.coiffures, Lk.coif) +
+lab('La couleur des cheveux') +
+coul('chev', K4.cheveux, Lk.chev);
+else if (og === 'couleurs')
+h =
+lab('La couleur principale') +
+coul('c1', K4.couleurs, Lk.c1) +
+lab('La deuxième couleur') +
+coul('c2', K4.couleurs, Lk.c2);
+else if (og === 'tenue') {
+const A = l4Tenues();
+h =
+lab('Tes tenues') +
+'<div class="l3-puces">' +
+K4.tenues
+.map(t => {
+const ok = A.includes(t);
+return ok
+? `<button class="tchip l4-mot${t.id === Lk.tenue ? ' sel' : ''}" type="button" data-k="tenue" data-v="${t.id}">${l4Esc(t.n)}</button>`
+: `<button class="tchip l4-mot l4-ferme" type="button" data-ferme="${l4Esc(t.de === 'marchand' ? 'Chez le marchand ambulant, certains jours' : 'Le cadeau de ' + l4CompNom(t.ami) + ', quand vous serez de grands amis')}">🔒 ${l4Esc(t.n)}</button>`;
+})
+.join('') +
+'</div>';
+const M = l4Maitres();
+if (!creation && M.length)
+h +=
+lab('Ton titre de maître') +
+'<div class="l3-puces">' +
+M.map(
+k =>
+`<button class="tchip l4-mot${l4Titre().k === k ? ' sel' : ''}" type="button" data-titre="${k}" style="--c:${l4Branche(k).c}">« ${l4Esc(L4_SPE[k].titre)} »</button>`
+).join('') +
+'</div>';
+} else h = lab('Le visage') + mots('vis', K4.visages, Lk.vis) + lab('La peau') + coul('peau', K4.peaux, Lk.peau);
+const ti = l4Titre();
+d.innerHTML =
+'<div class="l4-g"><div class="l4-place"></div>' +
+`<div class="l3-nom"><input id="l4Nom" type="text" maxlength="${L4_T.perso.nom}" value="${l4Esc(l4Nom())}" autocomplete="off" aria-label="Le nom de ton perso"></div>` +
+(creation
+? ''
+: `<p class="l4-sous">niveau ${l4Niv()}${ti ? ` · <b style="color:${ti.c}">« ${l4Esc(ti.n)} »</b>` : ''}</p>`) +
+'</div><div class="l4-d">' +
+'<div class="pm-seg">' +
+[
+['visage', 'Visage'],
+['cheveux', 'Cheveux'],
+['couleurs', 'Couleurs'],
+['tenue', 'Tenue']
+]
+.map(o => `<button type="button" class="${o[0] === og ? 'on' : ''}" data-og="${o[0]}">${o[1]}</button>`)
+.join('') +
+'</div>' +
+h +
+(creation
+? '<p class="pm-info">Fais tourner ton perso du doigt. Tu pourras tout changer plus tard, au Hall des héros.</p>'
+: '') +
+'</div>';
+l4Cadre(d, creation);
+d.querySelectorAll('button[data-og]').forEach(
+b =>
+(b.onclick = () => {
+L4P.onglet = b.dataset.og;
+bpTic();
+sync();
+})
+);
+d.querySelectorAll('button[data-k]').forEach(
+b =>
+(b.onclick = () => {
+l4Pose(b.dataset.k, b.dataset.k === 'tenue' ? b.dataset.v : +b.dataset.v);
+bpTic();
+sync();
+})
+);
+d.querySelectorAll('button[data-ferme]').forEach(b => (b.onclick = () => toast(b.dataset.ferme)));
+d.querySelectorAll('button[data-titre]').forEach(
+b =>
+(b.onclick = () => {
+l4TitrePorter(b.dataset.titre);
+sync();
+})
+);
+const nom = d.querySelector('#l4Nom');
+if (nom) {
+nom.onkeydown = e => e.stopPropagation();
+nom.onchange = () => {
+l4Pose('nom', nom.value);
+sync();
+};
+}
+}
+function l4PageOuvrir(id, page) {
+if (!l4On() || !l4PEl()) return false;
+if (typeof vieFicheFermer === 'function') vieFicheFermer();
+if (typeof qtJournalFermer === 'function') qtJournalFermer();
+if (typeof l3PageFermer === 'function') l3PageFermer();
+$('mapV').hidden = true;
+if (lobOv() && !l4PVu()) return false;
+lGuard = performance.now() + 450;
+L4P.id = id;
+L4P.sig = l4PSig();
+PORTAILMENU.ouvrir(l4PEl(), l4PageDesc(), page || '');
+SND.play('tick');
+return true;
+}
+function l4PageFermer() {
+if (!l4PVu()) return;
+if (typeof VITRINE === 'object' && VITRINE.fermer) VITRINE.fermer();
+PORTAILMENU.fermer(l4PEl());
+L4P.id = '';
+}
+const l4CreationOuvrir = () => {
+L4P.onglet = 'visage';
+return l4PageOuvrir('creation', 'allure');
+},
+l4FicheOuvrir = e => (L4_COMP[e] && l4CompLa(e) ? l4PageOuvrir(e) : false);
+function l4PSig() {
+const e = L4P.id;
+if (!L4_COMP[e]) return e + '|' + l4PersoCtx().cle + '|' + L4P.onglet;
+const c = l4C(e);
+return [e, c.c, c.a, Math.floor(c.am), c.lu, l4Equipe().join(), l4BatNiv(e), save.gold, save.az, save.mb].join('|');
+}
+function l4PageSync(force) {
+if (!l4PVu()) return;
+if (!l4On()) return l4PageFermer();
+const sg = l4PSig();
+if (!force && sg === L4P.sig) return;
+L4P.sig = sg;
+PORTAILMENU.dessiner(l4PEl(), l4PageDesc());
+}
+function l4CreationTick(now) {
+if (l4Cree() || L4P.auto || window.__nosel || !LB.on || lobOv()) return;
+if (!L4P.vu) L4P.vu = now;
+if (now - L4P.vu < 2500) return;
+L4P.auto = 1;
+l4CreationOuvrir();
+}
+function l4PageDesc() {
+const id = L4P.id,
+base = {
+id: 'l4-' + id,
+ids: { fermer: 'l4X' },
+monnaies: [],
+pages: {},
+jouer: null,
+largeur: 640,
+largeurLab: 116,
+tic: bpTic,
+fermer: l4PageFermer
+};
+if (id === 'creation')
+return Object.assign(base, {
+titre: 'Crée ton perso',
+sous: 'C’est toi qui joues. Les six héros deviennent tes compagnons.',
+lignes: [{ id: 'allure', nom: 'Allure', titre: l4Nom(), sous: 'visage, coiffure, couleurs, tenue' }],
+pages: {
+allure: {
+titre: 'Crée ton perso',
+largeur: 760,
+corps: d => l4CorpsAllure(d, () => l4PageSync(true), true),
+action: () => ({
+texte: l4Cree() ? 'C’EST BIEN MOI' : 'C’EST MOI !',
+sous: 'il part Neutre : ses éléments s’achètent au Hall des éléments',
+fait: () => {
+const nom = l4PEl().querySelector('#l4Nom');
+if (nom) l4Pose('nom', nom.value);
+if (!l4Cree()) l4Creer();
+l4PageFermer();
+},
+second: {
+texte: '🎲 Au hasard',
+fait: () => {
+l4Hasard();
+l4PageSync(true);
+}
+}
+})
+}
+}
+});
+const e = id,
+D = L4_COMP[e],
+c = l4C(e),
+P = l4Palier(e),
+suit = l4Equipe().includes(e),
+bn = l4BatNiv(e),
+il = l4Elle(e) ? 'elle' : 'il',
+neuf = l4ConfNeuves(e),
+boutique = (q, nom, titre) => {
+const why = l4CompUpPourquoi(e, q),
+max = c[q] >= L4_T.comp.nivMax;
+return {
+id: q === 'c' ? 'comp' : 'arme',
+nom,
+titre: titre + ' · niv. ' + c[q],
+sous: max ? 'au maximum' : why || 'niveau ' + l4CompMax(e) + ' au plus : celui de son bâtiment',
+prix: max
+? undefined
+: {
+texte: l4PrixTxt(l4CompPrix(e, q)),
+desactive: !!why,
+fait: () => {
+l4CompUp(e, q);
+l4PageSync(true);
+}
+}
+};
+};
+return Object.assign(base, {
+titre: l4CompNom(e),
+niveau: P.nom,
+sous: ROLE[e] + ' · ' + D.travail + '.',
+monnaies: [
+BPOR(),
+{ texte: matSep(matStock('az')) + ' ' + MAT.az.n, couleur: MAT.az.c },
+{ texte: matSep(matStock('mb')) + ' ' + MAT.mb.n, couleur: MAT.mb.c }
+],
+lignes: [
+{
+id: 'ami',
+nom: 'Amitié',
+image: l4Mini(e),
+titre: P.nom + (P.suivant ? ' · ' + Math.floor(P.am) + ' sur ' + P.suivant : ' · au plus haut'),
+sous: neuf
+? il.replace(/^./, x => x.toUpperCase()) + ' a quelque chose à te confier'
+: 'plus tu joues avec ' + (l4Elle(e) ? 'elle' : 'lui') + ', plus ' + il + ' se confie',
+pastille: neuf ? 'new' : ''
+},
+boutique('c', 'Compétence', KIT[e].skill),
+boutique('a', 'Son arme', 'Son arme'),
+{
+id: 'travail',
+nom: 'Travail',
+titre:
+bn < 1
+? 'En attendant ' + D.batN
+: l4BonusBranche(e)
+? '+' + L4_T.comp.bonus[c.c] + ' % ' + D.bonusN
+: D.travail,
+sous:
+bn < 1
+? 'sa boutique et son travail ouvriront avec son bâtiment'
+: suit
+? il + ' ne travaille pas : ' + il + ' part avec toi'
+: il + ' y travaille en ce moment'
+},
+{
+id: 'suit',
+nom: 'Avec toi',
+titre: suit
+? il.replace(/^./, x => x.toUpperCase()) + ' part avec toi'
+: il.replace(/^./, x => x.toUpperCase()) + ' reste sur l’île',
+sous:
+l4Places() +
+(l4Places() > 1 ? ' places' : ' place') +
+' · ' +
+(l4Places() < L4_T.comp.places.length
+? 'la deuxième au niveau ' + L4_T.comp.places[1] + ' de l’île'
+: 'deux compagnons au plus'),
+prix: {
+texte: suit ? 'Laisser' : 'Emmener',
+fait: () => {
+l4Emmener(e);
+l4PageSync(true);
+}
+}
+}
+],
+pages: { ami: { titre: l4CompNom(e) + ' et toi', largeur: 660, corps: d => l4CorpsAmi(d, e) } }
+});
+}
+function l4CorpsAmi(d, e) {
+d.className += ' bp-page l4-ami';
+const P = l4Palier(e),
+D = L4_COMP[e],
+T = L4_T.comp.amitie.paliers,
+max = T[T.length - 1],
+te = l4TenueAmi(e),
+conf = [1, 2, 4];
+let h =
+`<div class="l4-jauge" style="--c:${hc(e)}"><i style="width:${Math.min(100, (P.am / max) * 100).toFixed(1)}%"></i>` +
+T.map(
+(v, i) =>
+`<span style="left:${((v / max) * 100).toFixed(1)}%" class="${P.p >= i ? 'ok' : ''}" title="${l4Esc(L4_AMITIE[i])}"></span>`
+).join('') +
+'</div>' +
+`<p class="l4-sous"><b>${l4Esc(P.nom)}</b> · ${Math.floor(P.am)} points${P.suivant ? ' · encore ' + Math.ceil(P.suivant - P.am) + ' pour « ' + l4Esc(L4_AMITIE[P.p + 1].toLowerCase()) + ' »' : ''}</p>`;
+for (let p = 1; p < T.length; p++) {
+const ok = P.p >= p,
+k = conf.indexOf(p);
+h += bpRow(
+'p' + p,
+(ok ? '' : '🔒 ') + l4Esc(L4_AMITIE[p]),
+k >= 0
+? ok
+? '« ' + l4Esc(D.histoire[k]) + ' »'
+: 'une confidence'
+: ok
+? 'Sa tenue pour toi : ' + l4Esc(te.n) + ' (dans tes tenues)'
+: 'un cadeau : une tenue'
+);
+}
+d.innerHTML =
+h +
+`<p class="pm-info">Une partie finie avec ${l4Esc(l4CompNom(e))} : +${L4_T.comp.amitie.partie} (gagnée : +${L4_T.comp.amitie.partie + L4_T.comp.amitie.victoire}). Lui parler, une fois par jour : +${L4_T.comp.amitie.bonjour}.</p>`;
+l4ConfLues(e);
+}
+function l4CorpsArbre(d) {
+d.className += ' bp-page l4-arbre';
+const s = l4S(),
+N = l4Niveau(),
+C = L4_T.arbre.couts,
+Br = L4_BRANCHES.find(b => b.id === L4P.br) || L4_BRANCHES[0],
+pips = k =>
+'<span class="l4-pips">' + C.map((_, j) => `<i class="${j < l4Cases(k) ? 'on' : ''}"></i>`).join('') + '</span>';
+let h =
+'<div class="l4-haut"><div class="pm-seg l4-pre">' +
+s.arbre
+.map(
+(_, i) =>
+`<button type="button" class="${i === s.pre ? 'on' : ''}" data-pre="${i}">Préréglage ${i + 1}</button>`
+)
+.join('') +
+'</div>' +
+`<p class="l4-pts"><b>${l4Libres()}</b> ${l4Libres() > 1 ? 'points libres' : 'point libre'} sur ${l4Points()} · niveau ${N.niv}` +
+(N.pour
+? ` <span class="l4-xp"><i style="width:${((N.dans / N.pour) * 100).toFixed(0)}%"></i></span> ${N.dans} / ${N.pour} XP`
+: ' (maximum)') +
+'</p></div>' +
+'<div class="l4-brs">' +
+L4_BRANCHES.map(
+B =>
+`<button type="button" class="l4-br${B.id === Br.id ? ' sel' : ''}" style="--c:${B.c}" data-br="${B.id}"><b>${B.n}</b>${B.spe.map(k => `<small>${l4Esc(L4_SPE[k].n)} ${pips(k)}</small>`).join('')}</button>`
+).join('') +
+'</div><div class="l4-spes">';
+for (const k of Br.spe) {
+const S = L4_SPE[k],
+n = l4Cases(k),
+why = l4CasePourquoi(k);
+h +=
+`<div class="l4-spe${n >= C.length ? ' maitre' : ''}" style="--c:${Br.c}"><h4>${l4Esc(S.n)} <em>${n} / ${C.length}</em></h4><p class="l4-role">${l4Esc(S.role)}</p>` +
+S.cases
+.map((c, j) => {
+const pris = j < n,
+prochaine = j === n;
+return (
+`<div class="l4-case${pris ? ' pris' : prochaine ? ' next' : ''}" data-case="${k}-${j}"><span><b>${pris ? '✓ ' : ''}${l4Esc(c[0])}</b><small>${l4Esc(l4CaseTexte(k, j))}</small></span>` +
+(prochaine
+? `<button class="bp-b or" type="button" data-prendre="${k}"${why ? ' disabled' : ''} title="${l4Esc(why)}">${C[j]} pt${C[j] > 1 ? 's' : ''}</button>`
+: pris
+? ''
+: `<em>${C[j]} pt${C[j] > 1 ? 's' : ''}</em>`) +
+'</div>'
+);
+})
+.join('') +
+`<p class="l4-titre">${n >= C.length ? '★ Maîtrisée : tu portes le titre' : 'Au bout : le titre'} « ${l4Esc(S.titre)} »</p></div>`;
+}
+h += '</div><h4 class="l3-niv">Les duos cachés</h4><div class="l4-duos">';
+const duos = l4Duos();
+duos
+.slice()
+.sort(
+(a, b) =>
+b.ouvert - a.ouvert ||
+Br.spe.includes(b.a) + Br.spe.includes(b.b) - (Br.spe.includes(a.a) + Br.spe.includes(a.b))
+)
+.forEach(D => {
+h += D.ouvert
+? `<div class="l4-duo ok"><b>★ ${l4Esc(D.n)}</b><small>${l4Esc(L4_SPE[D.a].n)} + ${l4Esc(L4_SPE[D.b].n)} · ${l4Esc(D.t)}</small></div>`
+: `<div class="l4-duo"><b>???</b><small>${l4Esc(D.indice)}</small></div>`;
+});
+h +=
+'</div>' +
+`<p class="pm-info">${L4_T.arbre.duo} points dans deux spécialités qui vont bien ensemble ouvrent un talent caché : ${duos.filter(D => D.ouvert).length} sur ${duos.length} déjà trouvé${duos.filter(D => D.ouvert).length > 1 ? 's' : ''}. Ton arbre servira dans les parties quand ton perso y entrera.</p>`;
+d.innerHTML = h;
+d.querySelectorAll('button[data-pre]').forEach(
+b =>
+(b.onclick = () => {
+l4PreChoisir(+b.dataset.pre);
+batSync();
+})
+);
+d.querySelectorAll('button[data-br]').forEach(
+b =>
+(b.onclick = () => {
+L4P.br = b.dataset.br;
+bpTic();
+batSync();
+})
+);
+d.querySelectorAll('button[data-prendre]').forEach(
+b =>
+(b.onclick = () => {
+l4CasePrendre(b.dataset.prendre);
+batSync();
+})
+);
+}
+function l4CorpsComps(d) {
+d.className += ' bp-page l4-comps';
+const eq = l4Equipe();
+d.innerHTML =
+`<p class="l4-sous">Avec toi : <b>${eq.length} sur ${l4Places()}</b>` +
+(l4Places() < L4_T.comp.places.length
+? ' · la deuxième place au niveau ' + L4_T.comp.places[1] + ' de l’île'
+: '') +
+'</p>' +
+L4_COMPS.map(e => {
+const D = L4_COMP[e],
+why = l4CompPourquoi(e),
+suit = eq.includes(e),
+c = l4C(e);
+return (
+`<div class="bp-r l4-comp${why ? ' ferme' : ''}" data-k="${e}">${l4Mini(e)}<span><b style="color:${hc(e)}">${l4Esc(l4CompNom(e))} <em>${ROLE[e]}</em></b><small>` +
+l4Esc(
+why ||
+(suit
+? 'part avec toi'
+: l4BatNiv(e) < 1
+? 'attend devant le chantier : ' + D.batN
+: D.travail + (l4BonusBranche(e) ? ' · +' + L4_T.comp.bonus[c.c] + ' % ' + D.bonusN : '')) +
+' · ' +
+l4Palier(e).nom.toLowerCase()
+) +
+'</small></span>' +
+(why
+? '<em class="l3-bt">🔒</em>'
+: bpBtn('l4fiche" data-e="' + e, 'Fiche') +
+bpBtn('l4emm" data-e="' + e, suit ? 'Laisser' : 'Emmener', false, suit ? '' : 'or')) +
+'</div>'
+);
+}).join('') +
+'<p class="pm-info">Chaque compagnon a son bâtiment, qui est sa boutique : il y travaille quand il ne part pas avec toi. Celui qui part avec toi marche à tes côtés sur l’île.</p>';
+d.querySelectorAll('button[data-a="l4emm"]').forEach(
+b =>
+(b.onclick = () => {
+l4Emmener(b.dataset.e);
+batSync();
+})
+);
+d.querySelectorAll('button[data-a="l4fiche"]').forEach(
+b =>
+(b.onclick = () => {
+const e = b.dataset.e;
+batFermer();
+l4FicheOuvrir(e);
+})
+);
+}
+function l4ElemHtml(achat) {
+const cur = l4El(),
+prix = l4ElPrix(),
+why = matPourquoi(prix);
+return ['neutre']
+.concat(HEROS)
+.map(e => {
+const a = e === 'neutre' || l4ElA(e);
+return bpRow(
+'el-' + e,
+`<span style="color:${EL[e].c}">${EL[e].n}</span>`,
+e === 'neutre'
+? 'ton perso part sans élément'
+: a
+? 'à ton perso'
+: achat
+? 'à acheter une fois'
+: 'à acheter au Hall des éléments',
+a
+? bpBtn('l4el" data-e="' + e, e === cur ? 'Choisi ✓' : 'Choisir', e === cur, e === cur ? '' : 'or')
+: achat
+? bpBtn('l4ela" data-e="' + e, l4PrixTxt(prix), !!why, 'or')
+: '<em class="l3-bt">🔒</em>'
+);
+})
+.join('');
+}
+function l4ElemLier(d, sync) {
+d.querySelectorAll('button[data-a="l4el"]').forEach(
+b =>
+(b.onclick = () => {
+l4ElChoisir(b.dataset.e);
+sync();
+})
+);
+d.querySelectorAll('button[data-a="l4ela"]').forEach(
+b =>
+(b.onclick = () => {
+l4ElAcheter(b.dataset.e);
+sync();
+})
+);
+}
+const l4PageElem = achat => ({
+titre: 'Les éléments de ' + l4Nom(),
+largeur: 600,
+monnaies: [BPOR()],
+corps: d => {
+d.className += ' bp-page l4-elems';
+d.innerHTML =
+l4ElemHtml(achat) +
+'<p class="pm-info">Ton perso n’a pas d’élément à lui : il part Neutre, et prend avant chaque partie un des éléments achetés ici.</p>';
+l4ElemLier(d, batSync);
+}
+});
+{
+const hall = BATD.hall;
+BATD.hall = () => {
+const D = hall();
+if (!l4On()) return D;
+const N = l4Niveau(),
+ti = l4Titre(),
+eq = l4Equipe(),
+la = L4_COMPS.filter(l4CompLa),
+cree = l4Cree(),
+neuf = la.some(e => l4ConfNeuves(e));
+return {
+titre: 'Hall des héros · chez ' + (cree ? l4Nom() : 'toi'),
+sous: 'Chez toi : ton perso, son arbre, ses tenues, tes compagnons.',
+mon: [],
+lignes: [
+cree
+? {
+id: 'perso',
+nom: 'Mon perso',
+image: l4MiniMoi(),
+titre: l4Nom() + ' · niveau ' + N.niv + (ti ? ' · « ' + ti.n + ' »' : ''),
+sous:
+l4TenueD(l4Look().tenue).n +
+' · ' +
+EL[l4El()].n +
+' · ' +
+l4Tenues().length +
+' tenues sur ' +
+L4_LOOK.tenues.length
+}
+: {
+id: 'creer',
+nom: 'Mon perso',
+or: true,
+titre: 'Crée ton perso',
+sous: 'visage, coiffure, couleurs, tenue',
+fait: () => {
+batFermer();
+l4CreationOuvrir();
+}
+},
+{
+id: 'arbre12',
+nom: 'Mon arbre',
+grise: !cree,
+titre: l4Libres() + (l4Libres() > 1 ? ' points libres' : ' point libre') + ' sur ' + l4Points(),
+sous: 'préréglage ' + (l4S().pre + 1) + ' : ' + l4PreResume(),
+pastille: cree && l4Libres() > 0 ? 'up' : ''
+},
+{
+id: 'comps',
+nom: 'Compagnons',
+image: eq.length ? l4Mini(eq[0]) : '',
+titre: eq.length
+? eq.map(l4CompNom).join(' et ') + (eq.length > 1 ? ' partent' : ' part') + ' avec toi'
+: 'Personne ne part avec toi',
+sous: la.length + ' sur ' + L4_COMPS.length + ' ont rejoint le crew',
+pastille: neuf ? 'new' : ''
+},
+{
+id: 'heros',
+nom: 'Héros',
+image: D.lignes[0].image,
+titre: D.lignes[0].titre,
+sous: 'pour les parties d’aujourd’hui, en attendant ton perso'
+}
+],
+pages: {
+perso: {
+titre: 'Mon perso',
+largeur: 760,
+corps: d => l4CorpsAllure(d, batSync, false)
+},
+arbre12: {
+titre: 'Mon arbre · 12 spécialités',
+largeur: 800,
+corps: l4CorpsArbre,
+action: () => ({
+texte: 'TOUT REPRENDRE',
+sous: L4_T.arbre.reprendre
+? L4_T.arbre.reprendre + ' or'
+: 'gratuit · les points du préréglage ' + (l4S().pre + 1) + ' reviennent',
+desactive: !l4Depense(),
+raison: 'Aucun point dépensé dans ce préréglage',
+fait: () => l4Reprendre() && batSync()
+})
+},
+comps: { titre: 'Mes compagnons', largeur: 720, corps: l4CorpsComps },
+heros: D.pages.heros,
+elem: D.pages.elem
+}
+};
+};
+const ligneComp = e => ({
+id: 'l4c',
+nom: l4CompNom(e),
+image: l4Mini(e),
+titre: 'Sa boutique · ' + KIT[e].skill + ' niv. ' + l4C(e).c,
+sous: l4Travaille(e)
+? 'il y travaille : +' + L4_T.comp.bonus[l4C(e).c] + ' % ' + L4_COMP[e].bonusN
+: (l4Elle(e) ? 'elle' : 'il') + ' part avec toi',
+fait: () => {
+batFermer();
+if (typeof l3PageFermer === 'function') l3PageFermer();
+l4FicheOuvrir(e);
+}
+});
+const mine = BATD.mine;
+BATD.mine = () => {
+const D = mine();
+if (l4On() && l4CompLa('terre')) D.lignes = D.lignes.concat([ligneComp('terre')]);
+return D;
+};
+window.l4LigneBat = (R, id) => {
+if (!l4On()) return;
+const e = L4_COMPS.find(x => L4_COMP[x].bat === id);
+if (e && l4CompLa(e))
+R.lignes = R.lignes.concat([
+Object.assign(ligneComp(e), {
+sous: l4Travaille(e)
+? 'elle y travaille : +' + L4_T.comp.bonus[l4C(e).c] + ' % ' + L4_COMP[e].bonusN
+: 'elle part avec toi'
+})
+]);
+};
+const elem = BATD.elem;
+BATD.elem = () => {
+const D = elem();
+if (!l4On() || !l4Cree()) return D;
+D.lignes = [
+{
+id: 'l4el',
+nom: 'Mon perso',
+image: l4MiniMoi(),
+titre: l4S().els.length + ' éléments sur ' + HEROS.length + ' · il porte : ' + EL[l4El()].n,
+sous: l4S().els.length < HEROS.length ? 'le prochain : ' + l4PrixTxt(l4ElPrix()) : 'il les a tous'
+}
+].concat(D.lignes);
+D.pages = Object.assign({}, D.pages, { l4el: l4PageElem(true) });
+return D;
+};
+}
+function l4Portail(o, jeu) {
+if (!l4On() || !l4Cree()) return;
+const eq = l4Equipe(),
+sync = () => {
+portailSync();
+};
+o.lignes.splice(1, 0, {
+id: 'l4',
+nom: 'Mon perso',
+image: l4MiniMoi(),
+titre: l4Nom() + ' · niv. ' + l4Niv() + ' · ' + EL[l4El()].n,
+sous:
+'préréglage ' +
+(l4S().pre + 1) +
+' : ' +
+l4PreResume() +
+(eq.length ? ' · avec ' + eq.map(l4CompNom).join(' et ') : '')
+});
+o.pages.l4 = {
+titre: 'Mon perso',
+corps: d => {
+d.className += ' bp-page l4-port';
+const s = l4S();
+d.innerHTML =
+'<label class="l3-lab">Le préréglage de ton arbre (on en change gratuitement ici)</label>' +
+s.arbre
+.map((_, i) =>
+bpRow(
+'pre' + i,
+'Préréglage ' + (i + 1),
+l4Esc(l4PreResume(i)),
+bpBtn('l4pre" data-i="' + i, i === s.pre ? 'Choisi ✓' : 'Choisir', i === s.pre, i === s.pre ? '' : 'or')
+)
+)
+.join('') +
+'<label class="l3-lab">Son élément pour cette partie</label><div class="pm-puces">' +
+['neutre']
+.concat(HEROS)
+.map(e =>
+e === 'neutre' || l4ElA(e)
+? `<button class="pm-puce${e === l4El() ? ' on' : ''}" type="button" style="--c:${EL[e].c}" data-el="${e}">${EL[e].n}</button>`
+: `<button class="pm-puce lock" type="button" style="--c:${EL[e].c}" data-lock="${e}">${EL[e].n}</button>`
+)
+.join('') +
+'</div><label class="l3-lab">Tes compagnons (' +
+eq.length +
+' sur ' +
+l4Places() +
+')</label><div class="pm-puces">' +
+L4_COMPS.filter(l4CompLa)
+.map(
+e =>
+`<button class="pm-puce${eq.includes(e) ? ' on' : ''}" type="button" style="--c:${hc(e)}" data-comp="${e}">${l4Esc(l4CompNom(e))}</button>`
+)
+.join('') +
+'</div><p class="pm-info">Pour l’instant, la partie se joue encore avec ton héros : ton perso, son arbre et ses compagnons y entreront plus tard. L’XP de la partie va déjà à ton perso, et l’amitié à tes compagnons.</p>';
+d.querySelectorAll('button[data-a="l4pre"]').forEach(
+b =>
+(b.onclick = () => {
+l4PreChoisir(+b.dataset.i);
+sync();
+})
+);
+d.querySelectorAll('button[data-el]').forEach(
+b =>
+(b.onclick = () => {
+l4ElChoisir(b.dataset.el);
+sync();
+})
+);
+d.querySelectorAll('button[data-lock]').forEach(
+b =>
+(b.onclick = () =>
+toast('Élément ' + EL[b.dataset.lock].n + ' : il s’achète pour ton perso au Hall des éléments'))
+);
+d.querySelectorAll('button[data-comp]').forEach(
+b =>
+(b.onclick = () => {
+l4Emmener(b.dataset.comp);
+sync();
+})
+);
+}
 };
 }
 function payTheme() {

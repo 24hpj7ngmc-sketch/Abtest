@@ -281,7 +281,7 @@ function l4PageDesc() {
         id: q === 'c' ? 'comp' : 'arme',
         nom,
         titre: titre + ' · niv. ' + c[q],
-        sous: max ? 'au maximum' : why || 'jusqu’au niveau ' + l4CompMax(e) + ' : celui de ' + D.batN,
+        sous: max ? 'au maximum' : why || 'niveau ' + l4CompMax(e) + ' au plus : celui de son bâtiment',
         prix: max
           ? undefined
           : {

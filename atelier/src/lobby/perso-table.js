@@ -43,8 +43,8 @@ const L4_T = {
   },
   // ---- (le plan pour les parties, pas encore branché) la force d'un compagnon selon le nombre de joueurs : une part de la puissance de mon perso
   force: { 1: 1 / 2, 2: 1 / 3, 3: 1 / 4, 4: 1 / 5 },
-  // ---- ma statue devant le Hall des héros : à quelle distance du pied de ses marches, sur quel côté de l'allée, la hauteur du socle
-  statue: { d: 2.5, cote: 5.5, socle: 0.7 }
+  // ---- ma statue devant le Hall des héros : à quelle distance du pied de ses marches, sur quel côté de l'allée, la hauteur du socle, sa taille (1 = la mienne)
+  statue: { d: 2.5, cote: 5.5, socle: 0.7, taille: 1.5 }
 };
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // L'ALLURE DU PERSO : visage, coiffure, couleurs, tenue (le modèle : lobby/perso-modeles.js)
