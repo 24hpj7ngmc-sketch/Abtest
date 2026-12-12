@@ -34,3 +34,11 @@ rnSolLire
 rnBruit
 pksHash
 RN_HERBE
+RNM
+rnModTick
+RNM_TYPES
+PGS
+LWALK
+lobCercles
+walkAt
+palNeige

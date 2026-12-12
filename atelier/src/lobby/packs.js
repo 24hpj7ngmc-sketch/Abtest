@@ -1118,7 +1118,9 @@ function pksHerbePoser(dem) {
 async function pksKitPiece(n) {
   return GLB.charger(PKS.url + 'kit/' + n + '.glb');
 }
-async function pksKitConstruire(L) {
+// (nouveau rendu, bloc C) recette(put, boites, pieces) : une autre recette que le Marchand (lobby/rendu-modeles.js : maisons d'habitants, mas, pilotis), à taille d'homme ;
+// rend { meshes: [{ geo, M, vit }], bb, tri, portes } (vit : les vitres, à part, pour les allumer la nuit)
+async function pksKitConstruire(L, recette) {
   const PI = Math.PI,
     pieces = [], // [géométrie, matière, x, y, z, ry, sx, sy, sz]
     portes = [],
@@ -1141,10 +1143,25 @@ async function pksKitConstruire(L) {
         sn = Math.sin(ry || 0),
         dz = e.startsWith('Door') ? -0.05 : 0;
       for (const m of r.G.children)
-        pieces.push([m.geometry, m.material, x + c * dx + sn * dz, y, z - sn * dx + c * dz, ry || 0, 1, 1, 1]);
+        pieces.push([
+          m.geometry,
+          m.material,
+          x + c * dx + sn * dz,
+          y,
+          z - sn * dx + c * dz,
+          ry || 0,
+          1,
+          1,
+          1,
+          e.startsWith('Window') ? 1 : 0
+        ]);
       if (e.startsWith('Door') && y === 0) portes.push([x, z, ry || 0]);
     }
   };
+  if (recette) {
+    await recette(put, boites, pieces);
+    return Object.assign(fondre(), { portes });
+  }
   const H = 3,
     ailes = L >= 3 ? 2 : 1,
     etages = L >= 4 ? 3 : L >= 2 ? 2 : 1,
@@ -1271,88 +1288,101 @@ async function pksKitConstruire(L) {
       [x0 - 0.05, 5.6, -2, -PI / 2]
     ])
       await put('Prop_Vine1', x, y, z, r);
-  // les pièces fondues par matière (même nom, même texture)
-  const lots = new Map();
-  for (const p of pieces) {
-    const M = p[1],
-      cle = M.name + '|' + (M.map && M.map.image ? M.map.image.src : '') + '|' + (M.transparent ? 1 : 0);
-    if (!lots.has(cle)) lots.set(cle, { M, L: [] });
-    lots.get(cle).L.push(p);
-  }
-  const meshes = [],
-    bb = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
-  let tri = 0;
-  for (const { M, L: lot } of lots.values()) {
-    let nv = 0,
-      ni = 0;
-    for (const p of lot) {
-      nv += p[0].getAttribute('position').count;
-      ni += p[0].index ? p[0].index.count : p[0].getAttribute('position').count;
+  function fondre() {
+    // les pièces fondues par matière (même nom, même texture)
+    const lots = new Map();
+    for (const p of pieces) {
+      const M = p[1],
+        cle =
+          M.name +
+          '|' +
+          (M.map && M.map.image ? M.map.image.src : '') +
+          '|' +
+          (M.transparent ? 1 : 0) +
+          (recette ? '|' + (p[9] || 0) : '');
+      if (!lots.has(cle)) lots.set(cle, { M, L: [] });
+      lots.get(cle).L.push(p);
     }
-    const P = new Float32Array(nv * 3),
-      N = new Float32Array(nv * 3),
-      U = new Float32Array(nv * 2),
-      I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
-    let ov = 0,
-      oi = 0;
-    for (const p of lot) {
-      const [g, , x, y, z, ry, sx, sy, sz] = p,
-        c = Math.cos(ry),
-        s = Math.sin(ry),
-        pa = g.getAttribute('position').array,
-        na = g.getAttribute('normal').array,
-        ua = g.getAttribute('uv').array,
-        n2 = pa.length / 3;
-      for (let k = 0; k < n2; k++) {
-        const px = pa[k * 3] * sx,
-          py = pa[k * 3 + 1] * sy,
-          pz = pa[k * 3 + 2] * sz,
-          X = c * px + s * pz + x,
-          Y = py + y,
-          Z = -s * px + c * pz + z,
-          q = (ov + k) * 3;
-        P[q] = X;
-        P[q + 1] = Y;
-        P[q + 2] = Z;
-        if (X < bb[0]) bb[0] = X;
-        if (Y < bb[1]) bb[1] = Y;
-        if (Z < bb[2]) bb[2] = Z;
-        if (X > bb[3]) bb[3] = X;
-        if (Y > bb[4]) bb[4] = Y;
-        if (Z > bb[5]) bb[5] = Z;
-        const nx = na[k * 3],
-          nz = na[k * 3 + 2];
-        N[q] = c * nx + s * nz;
-        N[q + 1] = na[k * 3 + 1];
-        N[q + 2] = -s * nx + c * nz;
-        U[(ov + k) * 2] = ua[k * 2];
-        U[(ov + k) * 2 + 1] = ua[k * 2 + 1];
+    const meshes = [],
+      bb = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
+    let tri = 0;
+    for (const { M, L: lot } of lots.values()) {
+      let nv = 0,
+        ni = 0;
+      for (const p of lot) {
+        nv += p[0].getAttribute('position').count;
+        ni += p[0].index ? p[0].index.count : p[0].getAttribute('position').count;
       }
-      if (g.index) {
-        const ia = g.index.array;
-        for (let k = 0; k < ia.length; k++) I[oi + k] = ia[k] + ov;
-        oi += ia.length;
-      } else {
-        for (let k = 0; k < n2; k++) I[oi + k] = ov + k;
-        oi += n2;
+      const P = new Float32Array(nv * 3),
+        N = new Float32Array(nv * 3),
+        U = new Float32Array(nv * 2),
+        I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+      let ov = 0,
+        oi = 0;
+      for (const p of lot) {
+        const [g, , x, y, z, ry, sx, sy, sz] = p,
+          c = Math.cos(ry),
+          s = Math.sin(ry),
+          pa = g.getAttribute('position').array,
+          na = g.getAttribute('normal').array,
+          ua = g.getAttribute('uv').array,
+          n2 = pa.length / 3;
+        for (let k = 0; k < n2; k++) {
+          const px = pa[k * 3] * sx,
+            py = pa[k * 3 + 1] * sy,
+            pz = pa[k * 3 + 2] * sz,
+            X = c * px + s * pz + x,
+            Y = py + y,
+            Z = -s * px + c * pz + z,
+            q = (ov + k) * 3;
+          P[q] = X;
+          P[q + 1] = Y;
+          P[q + 2] = Z;
+          if (X < bb[0]) bb[0] = X;
+          if (Y < bb[1]) bb[1] = Y;
+          if (Z < bb[2]) bb[2] = Z;
+          if (X > bb[3]) bb[3] = X;
+          if (Y > bb[4]) bb[4] = Y;
+          if (Z > bb[5]) bb[5] = Z;
+          const nx = na[k * 3],
+            nz = na[k * 3 + 2];
+          N[q] = c * nx + s * nz;
+          N[q + 1] = na[k * 3 + 1];
+          N[q + 2] = -s * nx + c * nz;
+          U[(ov + k) * 2] = ua[k * 2];
+          U[(ov + k) * 2 + 1] = ua[k * 2 + 1];
+        }
+        if (g.index) {
+          const ia = g.index.array;
+          for (let k = 0; k < ia.length; k++) I[oi + k] = ia[k] + ov;
+          oi += ia.length;
+        } else {
+          for (let k = 0; k < n2; k++) I[oi + k] = ov + k;
+          oi += n2;
+        }
+        ov += n2;
       }
-      ov += n2;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+      geo.setIndex(new THREE.BufferAttribute(I, 1));
+      meshes.push({ geo, M, vit: !!(recette && lot[0][9]) });
+      tri += ni / 3;
     }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
-    geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
-    geo.setAttribute('uv', new THREE.BufferAttribute(U, 2));
-    geo.setIndex(new THREE.BufferAttribute(I, 1));
-    meshes.push({ geo, M });
-    tri += ni / 3;
+    const noir = new THREE.MeshBasicMaterial({ color: 0x2a1c12 });
+    for (const b of boites) {
+      const geo = new THREE.BoxGeometry(b[3], b[4], b[5]);
+      geo.translate(b[0], b[1], b[2]);
+      meshes.push({ geo, M: noir });
+      tri += 12;
+    }
+    return { meshes, bb, tri };
   }
-  const noir = new THREE.MeshBasicMaterial({ color: 0x2a1c12 });
-  for (const b of boites) {
-    const geo = new THREE.BoxGeometry(b[3], b[4], b[5]);
-    geo.translate(b[0], b[1], b[2]);
-    meshes.push({ geo, M: noir });
-    tri += 12;
-  }
+  const F = fondre(),
+    meshes = F.meshes,
+    bb = F.bb;
+  let tri = F.tri;
   // les deux étals rayés faits en code (violet / rouge), dès le niveau 5 : faits pour chaque Marchand posé (three-lite ne sait pas cloner un groupe)
   const etals = () => {
     const out = [];

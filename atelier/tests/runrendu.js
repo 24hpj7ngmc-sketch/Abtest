@@ -436,6 +436,80 @@ const ok = (nom, v, d) => {
         sl.boutons && sl.solo.join() === '1,2,3,4,5,6,7,0' && sl.lac === 1 && sl.garde,
         sl
       );
+      // (bloc C) les vrais modèles : construits sans panne, à leur place, dans le budget ; on ne traverse pas les murs ; le bouton DEV les enlève
+      await p.waitForFunction(() => __g().RNM.pret || __g().RNM.panne, null, { timeout: 120000 }).catch(() => {});
+      await img(3);
+      const vm = await p.evaluate(() => {
+        const g = __g(),
+          M = g.RNM,
+          S = M.sites || { hameaux: [] },
+          h0 = S.hameaux[0],
+          dans = () => !!M.obs.length && g.lobCercles().includes(M.obs[0]),
+          r = {
+            bouton: !!document.querySelector('#lDevP [data-a="rn:mod"]'),
+            panne: M.panne || '',
+            pret: M.pret,
+            hameaux: S.hameaux.length,
+            lieux: ['mas', 'pont', 'cerisiers', 'erables', 'rive'].filter(k => S[k]).join(),
+            tri: M.tri,
+            arbres: M.arbres ? M.arbres.L.length : -1,
+            poses: 0,
+            scene: !!(M.grp && M.grp.parent),
+            murs: dans(),
+            marche: !S.rive || g.LWALK.includes(M.marche[0]),
+            vitre: M.mat ? M.mat.on.emissiveIntensity : -1,
+            nuit: g.RN.A.nuit || 0
+          };
+        if (M.arbres) for (const k in M.arbres.niv) for (const lot of M.arbres.niv[k]) r.poses += lot[0].count;
+        // une maison à taille d'homme : la boîte du premier hameau ne dépasse pas 10 m de haut (deux niveaux de 3 m et le toit)
+        const hm = M.grp && M.grp.children.find(o => o.name === 'hameau0');
+        if (hm && h0) {
+          let y1 = -1e9;
+          hm.traverse(o => {
+            if (!o.isMesh) return;
+            o.geometry.computeBoundingBox();
+            y1 = Math.max(y1, o.geometry.boundingBox.max.y);
+          });
+          r.haut = +(y1 - g.hAt(h0.x, h0.z)).toFixed(1);
+        }
+        document.querySelector('#lDevP [data-a="rn:mod"]').click();
+        return r;
+      });
+      await img(3);
+      const vm2 = await p.evaluate(() => {
+        const g = __g(),
+          M = g.RNM,
+          r = {
+            scene: !!(M.grp && M.grp.parent),
+            murs: !!M.obs.length && g.lobCercles().includes(M.obs[0]),
+            marche: !!M.marche.length && g.LWALK.includes(M.marche[0]),
+            garde: JSON.stringify(g.save).indexOf('hameau') < 0
+          };
+        document.querySelector('#lDevP [data-a="rn:mod"]').click();
+        return r;
+      });
+      await img(3);
+      ok(
+        'vrais modèles : 3 hameaux, mas, pont rouge, cerisiers et érables construits sans panne, au plus 150 000 triangles, maisons à taille d’homme, vitres allumées selon la nuit',
+        vm.bouton &&
+          !vm.panne &&
+          vm.pret &&
+          vm.hameaux === 3 &&
+          ['mas', 'pont', 'cerisiers', 'erables'].every(k => vm.lieux.split(',').includes(k)) &&
+          vm.tri > 20000 &&
+          vm.tri <= 150000 &&
+          vm.arbres >= 20 &&
+          vm.poses === vm.arbres &&
+          vm.haut > 6 &&
+          vm.haut < 14 &&
+          Math.abs(vm.vitre - 2.6 * Math.min(1, vm.nuit * 1.5)) < 0.3, // les vitres suivent la nuit
+        vm
+      );
+      ok(
+        'vrais modèles : dans la scène, leurs murs bloquent, on marche sur le ponton ; le bouton DEV enlève tout (rien dans la sauvegarde)',
+        vm.scene && vm.murs && vm.marche && !vm2.scene && !vm2.murs && !vm2.marche && vm2.garde,
+        [vm, vm2]
+      );
       for (const k of ['omb', 'occ', 'halo', 'ray', 'herbe', 'reflet', 'fee']) {
         await p.evaluate(k => document.querySelector('#lDevP [data-a="rn:' + k + '"]').click(), k);
         await img(3);

@@ -119,6 +119,60 @@ const VUES = {
   });
   if (process.env.BAS) await p.evaluate(() => ((window.__bas = 1), __g().rnQualite(true)));
   if (process.env.JS) console.log('JS', JSON.stringify(await p.evaluate(process.env.JS)));
+  // (bloc C) les vues des vrais modèles : leurs places sont calculées par le jeu (RNM.sites), la caméra se pose devant
+  if (!AVANT && noms.some(n => n.startsWith('mod'))) {
+    await p.evaluate(() => (__g().RN.photo = { m: 'doree', mod: 1 }));
+    await p.waitForFunction(() => __g().RNM.pret || __g().RNM.panne, null, { timeout: 240000 });
+    const S = await p.evaluate(() => {
+      const g = __g(),
+        S = g.RNM.sites,
+        c = o => o && { x: o.x, z: o.z, a: o.a || 0 },
+        Q = S.pont;
+      return {
+        panne: g.RNM.panne,
+        tri: g.RNM.tri,
+        detail: g.RNM.detail,
+        ponts: (g.PGS.L || []).map(Q => [
+          Math.round(Q.ax),
+          Math.round(Q.az),
+          Math.round(Q.Lb),
+          g.palNeige(Q.ax, Q.az) ? 1 : 0
+        ]),
+        arbres: g.RNM.arbres && g.RNM.arbres.L.length,
+        hameaux: S.hameaux.map(c),
+        mas: c(S.mas),
+        rive: c(S.rive),
+        cerisiers: c(S.cerisiers),
+        erables: c(S.erables),
+        pont: Q && { x: Q.ax + (Q.ux * Q.Lb) / 2, z: Q.az + (Q.uz * Q.Lb) / 2, a: Math.atan2(Q.ux, Q.uz) + 1.57 }
+      };
+    });
+    console.log('SITES', JSON.stringify(S).replace(/(\.\d)\d+/g, '$1'));
+    // la caméra à D m du lieu, dans la direction a (0 = devant lui), à h m du sol, qui le regarde
+    const vers = (c, da, D, h, pitch, mom, ph) => {
+      if (!c) return null;
+      const x = c.x + Math.sin(c.a + da) * D,
+        z = c.z + Math.cos(c.a + da) * D;
+      return [x, null, z, Math.atan2(x - c.x, z - c.z), pitch, h, mom, Object.assign({ mod: 1, fee: 0 }, ph)];
+    };
+    Object.assign(VUES, {
+      modhameau: vers(S.hameaux[0], 0.35, 21, 2.2, 0.02, 'doree', { az: 0.9 }),
+      modsans: vers(S.hameaux[0], 0.35, 21, 2.2, 0.02, 'doree', { az: 0.9, mod: 0 }),
+      modciel: [-40, 95, -300, PI, -0.36, 0, 'doree', { az: 1.0, fogD: 0.0008, fee: 0, mod: 1 }],
+      modloin: vers(S.hameaux[0], 0.35, 72, 3, 0, 'doree', { az: 0.9 }),
+      modloin2: vers(S.mas, 0.9, 70, 3, 0, 'jour', { az: 1.0 }),
+      modhameau2: vers(S.hameaux[1], -0.5, 17, 1.8, 0.05, 'jour', { az: 1.2 }),
+      modhameau3: vers(S.hameaux[2], 0.1, 30, 7, -0.12, 'doree', { az: -0.9 }),
+      modnuit: vers(S.hameaux[0], 0.35, 21, 2.2, 0.02, 'nuit', { fee: 1 }),
+      modmas: vers(S.mas, 0.9, 26, 2.4, 0.02, 'doree', { az: 1.0 }),
+      modpilotis: vers(S.rive, 0.55, 24, 2.6, -0.03, 'doree', { az: 0.7 }),
+      modpont: vers(S.pont, -1.2, 12, 2.4, -0.1, 'jour', { az: 1.0 }),
+      modcerisiers: vers(S.cerisiers, 0.3, 30, 2.4, 0.04, 'jour', { az: 1.1 }),
+      modcerisiers2: vers(S.cerisiers, 2.0, 6, 1.8, 0.12, 'jour', { az: 2.4 }),
+      modcerisiers0: vers(S.cerisiers, 2.0, 6, 1.8, 0.12, 'jour', { az: 2.4, mod: 0 }),
+      moderables: vers(S.erables, 0.3, 32, 2.4, 0.04, 'doree', { az: 0.9 })
+    });
+  }
   for (const n of noms) {
     const v = VUES[n];
     if (!v) throw new Error('vue inconnue : ' + n);
