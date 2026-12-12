@@ -1,12 +1,12 @@
 # Fiche : le livre devient le jeu (commande `LE_LIVRE` du 12/12 de Grand Dieu tout-puissant)
 
-**Lot 1 « la vie du village » : fait, sur la branche `claude/friendly-darwin-s6mi5z`, version V22.13. PAS publié sur `main` : j'attends le « go » de Grand Dieu tout-puissant sur les captures.**
+**Lot 1 « la vie du village » : fait, version V22.13, publié sur `main` le 12/12 après le « go » de Grand Dieu tout-puissant. Ses questions sont repoussées (`claude/a-plus-tard.md`).**
 Les lots 2 à 4 ne sont pas commencés (demandé : « fais seulement le lot 1 »).
 
 Tout est **sur l'île d'essai seulement**, chez lui, derrière le bouton DEV « Le livre · lot 1 : la vie du village » (allumé par défaut sur l'île d'essai ;
 il éteint tout d'un coup). Les vraies îles ne changent pas. Les mini-jeux et leur contrat ne sont pas touchés. Rien de nouveau sur le serveur du crew.
 
-- **Garde-fou : OK** (19 contrôles, page du jeu V22.13 refabriquée sur la branche).
+- **Garde-fou : OK** (19 contrôles, page du jeu V22.13, contrôlé juste avant la publication).
 - **Tests lancés** : `tests/runvie.js` (nouveau, 21 contrôles, ≈ 40 s) ; la série éclair `./vite.sh` ; les captures `tests/vieshot.js` avec le vrai three.js r128 (aucune erreur).
 - **Tests sautés : la série complète (`tout.sh`), `runrendu` avec le vrai three.js après les changements (lancé seulement avant), les séries de Dernier Toit et de L'Île des Cinq (rien n'y a été touché), les tests de l'Atelier (`dessin/`, pas touché).**
 - **Le Direct** : pas utilisé. Le seul modèle nouveau (les mâts et guirlandes de la fête, `vie.fete`) est assemblé avec le kit dans `lobby/vie-fete.js`, comme les décors du plan du village ; ce n'est pas un fichier de modèle.
