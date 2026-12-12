@@ -234,13 +234,14 @@ const SND = (() => {
     },
     // (nouveau rendu, étape 8) un oiseau : deux à quatre petits cris aigus ; une chouette, la nuit : deux notes graves
     oiseau() {
-      const f = 2200 + Math.random() * 1400,
-        n = 2 + Math.floor(Math.random() * 3);
-      for (let i = 0; i < n; i++) tone('sine', f * (1 + 0.08 * i), f * 1.25, 0.07, 0.03, { d: i * 0.11 });
+      // (retour du 12/12 : « le son est bugué ») un gazouillis doux et lointain, pas des bips : plus grave, plus long, deux fois moins fort
+      const f = 1500 + Math.random() * 700,
+        n = 2 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < n; i++) tone('sine', f * (1 + 0.06 * i), f * (1.12 + 0.06 * i), 0.14, 0.012, { d: i * 0.19 });
     },
     chouette() {
-      tone('sine', 420, 380, 0.28, 0.035);
-      tone('sine', 400, 330, 0.5, 0.035, { d: 0.38 });
+      tone('sine', 420, 380, 0.3, 0.016);
+      tone('sine', 400, 330, 0.55, 0.016, { d: 0.42 });
     },
     // un pas, discret : un souffle sourd et un petit coup grave
     step() {
@@ -281,9 +282,9 @@ const SND = (() => {
         l = ac.createOscillator(),
         lg = ac.createGain(),
         g = ac.createGain();
-      o.frequency.value = 4300;
-      l.type = 'square';
-      l.frequency.value = 17;
+      // les grillons : un chant qui ondule (onde ronde : une onde carrée claquait 17 fois par seconde)
+      o.frequency.value = 3600;
+      l.frequency.value = 11;
       m.gain.value = 0.5;
       lg.gain.value = 0.5;
       g.gain.value = 0;

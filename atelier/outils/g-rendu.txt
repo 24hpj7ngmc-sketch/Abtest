@@ -15,3 +15,5 @@ rnLieux
 rnMoment
 RNV
 rnLac
+rnVieNuit
+PAY

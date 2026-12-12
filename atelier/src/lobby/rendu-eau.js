@@ -129,12 +129,18 @@ function rnEauOter() {
   if (RNE.mat && EAUM.m.material === RNE.mat) EAUM.m.material = EAUM.mat;
 }
 // le reflet : la même scène, vue par une caméra retournée sous le niveau de l'eau, coupée au ras de l'eau (rend vrai s'il a été dessiné : la carte d'ombres est alors à jour)
-function rnEauReflet(c) {
+function rnEauReflet(c, tour) {
   const U = RNE.U,
     on = rnOpt('reflet') && RNE.plat && EAUM.m.visible && EAUM.n > 0;
   U.reflK.value = on ? 1 : 0;
   U.eauY.value = RNE.niv;
-  if (!on) return false;
+  if (!on) {
+    RNE.vu = false;
+    return false;
+  }
+  // refait une image sur deux (tour) ; la première fois, tout de suite
+  if (!tour && RNE.vu) return false;
+  RNE.vu = true;
   const N = RNE.N,
     O = RNE.O.set(0, RNE.niv, 0),
     cp = RNE.a.setFromMatrixPosition(c.matrixWorld),

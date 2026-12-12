@@ -216,6 +216,40 @@ const ok = (nom, v, d) => {
         vie
       );
       ok('les sons du lieu et la musique de nuit existent', vie[5] === 'function' && vie[6], vie);
+      // la nuit : les gardes (4 au moins) sortent la lanterne, les habitants prennent le chemin de la maison ; au jour, tout revient
+      await p.evaluate(() => {
+        window.__rnHeure = 1950;
+        for (const N of __g().PAY.pnj) N.wait = Math.min(N.wait, 0.2);
+      });
+      await img(40);
+      const nt = await p.evaluate(() => {
+        const g = __g(),
+          P = g.PAY.pnj,
+          G = P.filter(N => N.job && N.job.k === 'garde');
+        return [
+          g.rnVieNuit(),
+          G.length,
+          G.filter(N => N.lant && N.lant.visible).length,
+          P.filter(N => N.rentre != null).length,
+          P.filter(N => !N.an && !N.fixe).length - G.length,
+          g.MUSIQUE.etat().voulu
+        ];
+      });
+      ok('la nuit : 4 gardes au moins, tous la lanterne allumée', nt[0] && nt[1] >= 4 && nt[2] === nt[1], nt);
+      ok('la nuit : les habitants rentrent', nt[4] === 0 || nt[3] >= 1, nt);
+      await p.evaluate(() => (window.__rnHeure = 600));
+      await img(12);
+      const jr = await p.evaluate(() => {
+        const g = __g(),
+          P = g.PAY.pnj;
+        return [
+          g.rnVieNuit(),
+          P.filter(N => N.lant && N.lant.visible).length,
+          P.filter(N => N.veille && N.g.visible).length
+        ];
+      });
+      ok('le jour : plus de lanterne, les veilleurs sont rentrés', !jr[0] && jr[1] === 0 && jr[2] === 0, jr);
+      await p.evaluate(() => delete window.__rnHeure);
       // le bouton DEV « Nouveau rendu : non » : tout comme avant
       await p.evaluate(() => {
         const g = __g();

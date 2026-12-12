@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V22.7</title>
+<title>Abtest. V22.8</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -35358,13 +35358,13 @@ tone('triangle', 495, 660, 0.2, 0.22, { d: 0.07 });
 noise(0.14, 0.12, 'bandpass', 900, 2400, { d: 0.05 });
 },
 oiseau() {
-const f = 2200 + Math.random() * 1400,
-n = 2 + Math.floor(Math.random() * 3);
-for (let i = 0; i < n; i++) tone('sine', f * (1 + 0.08 * i), f * 1.25, 0.07, 0.03, { d: i * 0.11 });
+const f = 1500 + Math.random() * 700,
+n = 2 + Math.floor(Math.random() * 2);
+for (let i = 0; i < n; i++) tone('sine', f * (1 + 0.06 * i), f * (1.12 + 0.06 * i), 0.14, 0.012, { d: i * 0.19 });
 },
 chouette() {
-tone('sine', 420, 380, 0.28, 0.035);
-tone('sine', 400, 330, 0.5, 0.035, { d: 0.38 });
+tone('sine', 420, 380, 0.3, 0.016);
+tone('sine', 400, 330, 0.55, 0.016, { d: 0.42 });
 },
 step() {
 if (!ok('step', 90)) return;
@@ -35402,9 +35402,8 @@ m = ac.createGain(),
 l = ac.createOscillator(),
 lg = ac.createGain(),
 g = ac.createGain();
-o.frequency.value = 4300;
-l.type = 'square';
-l.frequency.value = 17;
+o.frequency.value = 3600;
+l.frequency.value = 11;
 m.gain.value = 0.5;
 lg.gain.value = 0.5;
 g.gain.value = 0;
@@ -51345,7 +51344,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V22.7', secret: devSecret }
+version: { texte: 'V22.8', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -62452,6 +62451,23 @@ const role = save.vil.filter(B => CAT[B.t].up),
 home = role.find(B => B.id === N.home),
 J = N.job;
 N.geste = null;
+if (rnVieNuit() && !N.an && !N.fixe && !(J && J.k === 'garde')) {
+const B = home || N.B || role[0];
+if (B) {
+if (N.rentre === B.id && Math.hypot(N.x - N.rx, N.z - N.rz) < 1.8) {
+N.dedans = true;
+return [N.x, N.z];
+}
+N.rentre = B.id;
+N.path = pnjRoute(N, B);
+const fin = N.path[N.path.length - 1];
+N.rx = fin[0];
+N.rz = fin[1];
+return N.path.shift();
+}
+}
+N.rentre = null;
+N.dedans = false;
 if (J && J.k === 'garde') {
 N.wp = (N.wp + 1) % N.ronde.length;
 return N.ronde[N.wp];
@@ -62609,6 +62625,30 @@ N.ry = camp.r;
 N.wait = 1e9;
 pose(N);
 }
+if (rnIci() && role.length) {
+const hall = vilB('hall') || role[0],
+g0 = P.pnj.filter(N => N.job && N.job.k === 'garde').length;
+for (let j = g0; j < 4; j++, i++) {
+const sp = pnjPoste(hall, j, 4),
+N = base(i, mk(j % 3, 'garde'), sp[0], sp[1], {
+job: { k: 'garde', o: 'garde' },
+B: hall,
+i: j,
+sx: sp[0],
+sz: sp[1],
+home: hall.id,
+etat: 'travail',
+cote: 0,
+veille: true
+});
+N.ronde = pnjRonde(j);
+N.wp = Math.floor(hsh(i, 3) * N.ronde.length);
+N.x = N.tx = N.ronde[N.wp][0];
+N.z = N.tz = N.ronde[N.wp][1];
+N.sp = 1.05;
+pose(N);
+}
+}
 if (payHas(ma))
 for (let k = 0; k < 3; k++, i++) {
 const B = role.length ? role[k % role.length] : null,
@@ -62690,7 +62730,9 @@ pd = 3.4;
 for (const N of P.pnj) {
 const dp = Math.hypot(LB.x - N.x, LB.z - N.z);
 let face = null;
-if (!N.an && dp < 3.4 && LB.on) {
+const nv = rnVieNuit(),
+cache = (N.dedans && nv) || (N.veille && !nv);
+if (!N.an && dp < 3.4 && LB.on && !cache) {
 if (dp < pd) {
 pd = dp;
 parle = N;
@@ -62785,7 +62827,7 @@ N.ry += da * Math.min(1, dt * 7);
 }
 N.g.position.set(N.x, N.y, N.z);
 N.g.rotation.y = N.ry;
-N.g.visible = dp < 60;
+N.g.visible = dp < (nv && N.job && N.job.k === 'garde' ? 150 : 60) && !cache;
 if (N.g.visible) {
 K.pose(N.g, t, N.ph, N.an ? 0.35 + 0.65 * N.w : N.w);
 if (N.geste && (N.fixe || N.wait > 0) && !(face && dp < 3.4 && !N.fixe)) pnjGeste(N, t);
@@ -65609,8 +65651,11 @@ occ = rnOpt('occ'),
 halo = rnOpt('halo');
 I.autoReset = false;
 I.reset();
-const omb = renderer.shadowMap.autoUpdate;
-if (rnEauReflet(cam)) renderer.shadowMap.autoUpdate = false;
+const omb = renderer.shadowMap.autoUpdate,
+pair = ((RN.im = (RN.im || 0) + 1) & 1) === 0;
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = lSunL.castShadow && (pair || !lSunL.shadow.map);
+rnEauReflet(cam, !pair);
 renderer.setRenderTarget(RN.rtScene);
 renderer.clear();
 renderer.render(lob, cam);
@@ -66196,12 +66241,17 @@ rnEauNiveau(cam);
 function rnEauOter() {
 if (RNE.mat && EAUM.m.material === RNE.mat) EAUM.m.material = EAUM.mat;
 }
-function rnEauReflet(c) {
+function rnEauReflet(c, tour) {
 const U = RNE.U,
 on = rnOpt('reflet') && RNE.plat && EAUM.m.visible && EAUM.n > 0;
 U.reflK.value = on ? 1 : 0;
 U.eauY.value = RNE.niv;
-if (!on) return false;
+if (!on) {
+RNE.vu = false;
+return false;
+}
+if (!tour && RNE.vu) return false;
+RNE.vu = true;
 const N = RNE.N,
 O = RNE.O.set(0, RNE.niv, 0),
 cp = RNE.a.setFromMatrixPosition(c.matrixWorld),
@@ -67244,10 +67294,10 @@ eau = rnPresEau(x, z) ? 1 : 0,
 haut = Math.max(0, Math.min(1, (cam.position.y - 22) / 40)),
 bord = Math.max(0, Math.min(1, (Math.hypot(x, z) - (RI - 45)) / 35));
 RNV.lieu = {
-eau: 0.05 * eau,
+eau: 0.035 * eau,
 feuilles: 0.022 * foret * (1 - 0.5 * nuit),
-vent: 0.05 * Math.max(haut, bord),
-grillons: 0.012 * nuit * (1 - haut)
+vent: 0.035 * Math.max(haut, bord),
+grillons: 0.006 * nuit * (1 - haut)
 };
 SND.lieu(RNV.lieu);
 if ((RNV.chant -= 0.5) <= 0) {
@@ -67314,14 +67364,86 @@ RNV.carpeK = R;
 }
 }
 rnVieSons(cam, dt, nuit);
+rnVieGardes(RNV.uT.value);
 }
 function rnVieOter() {
+for (const N of (typeof PAY === 'object' && PAY && PAY.pnj) || []) if (N.lant) N.lant.visible = false;
 if (RNV.grp && RNV.grp.parent) lob.remove(RNV.grp);
 if (RNV.lieu) {
 RNV.lieu = null;
 SND.lieu(null);
 }
 if (typeof MUSIQUE === 'object' && MUSIQUE.etat().voulu === 'ilenuit') MUSIQUE.jouer('ile');
+}
+function rnVieNuit() {
+return !!(RN.on && RN.A && rnOpt('vie') && (RN.A.nuit || 0) > 0.6);
+}
+function rnVieLanterne() {
+if (!RNV.lantT) {
+const cv = document.createElement('canvas');
+cv.width = cv.height = 64;
+const c = cv.getContext('2d'),
+gr = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+gr.addColorStop(0, 'rgba(255,255,255,1)');
+gr.addColorStop(0.35, 'rgba(255,255,255,.4)');
+gr.addColorStop(1, 'rgba(255,255,255,0)');
+c.fillStyle = gr;
+c.fillRect(0, 0, 64, 64);
+RNV.lantT = new THREE.CanvasTexture(cv);
+RNV.lantM = new THREE.MeshBasicMaterial();
+RNV.lantM.color.setRGB(3.4, 2.3, 0.9);
+RNV.lantN = new THREE.MeshBasicMaterial({ color: 0x2a2420 });
+RNV.lantS = new THREE.SpriteMaterial({
+map: RNV.lantT,
+color: 0x6e4a1e,
+transparent: true,
+blending: THREE.AdditiveBlending,
+depthWrite: false,
+fog: false
+});
+}
+const G = new THREE.Group(),
+feu = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.11), RNV.lantM),
+toit = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.07, 4), RNV.lantN),
+anse = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.2, 0.02), RNV.lantN),
+halo = new THREE.Sprite(
+new THREE.SpriteMaterial({
+map: RNV.lantT,
+color: 0xffb35a,
+transparent: true,
+blending: THREE.AdditiveBlending,
+depthWrite: false,
+fog: false
+})
+),
+sol = new THREE.Sprite(RNV.lantS);
+feu.position.set(0.34, 0.92, -0.26);
+toit.position.set(0.34, 1.03, -0.26);
+toit.rotation.y = Math.PI / 4;
+anse.position.set(0.34, 1.13, -0.26);
+halo.position.set(0.34, 0.95, -0.26);
+halo.scale.set(2.6, 2.6, 1);
+sol.position.set(0.2, 0.8, -0.3);
+sol.scale.set(9, 5.5, 1);
+G.add(feu, toit, anse, halo, sol);
+G.traverse(o => (o.userData.rnSans = 1));
+G.userData.halo = halo;
+return G;
+}
+function rnVieGardes(t) {
+const nv = rnVieNuit();
+for (const N of (PAY && PAY.pnj) || []) {
+if (!N.job || N.job.k !== 'garde') continue;
+if (!N.lant) {
+if (!nv) continue;
+N.g.add((N.lant = rnVieLanterne()));
+}
+N.lant.visible = nv;
+if (nv) {
+const k = 2.6 * (1 + 0.08 * Math.sin(t * 9 + N.ph) + 0.05 * Math.sin(t * 23 + N.ph * 3));
+N.lant.userData.halo.scale.set(k, k, 1);
+}
+}
 }
 function guideShow(title, tabs, page, act) {
 const el = $('guideV'),

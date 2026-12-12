@@ -1,6 +1,6 @@
 # Fiche : le nouveau rendu de l'île (commande du 11/12 de Grand Dieu tout-puissant)
 
-Fabriqué et publié sur `main` par le même Claude (demandé dans la commande). Versions : **V22.5** (11/12, première partie), **V22.6** puis **V22.7** (12/12).
+Fabriqué et publié sur `main` par le même Claude (demandé dans la commande). Versions : **V22.5** (11/12, première partie), **V22.6**, **V22.7** puis **V22.8** (12/12).
 Tout est **sur l'île d'essai seulement**, derrière le bouton DEV « Nouveau rendu » et ses sous-boutons ; rien dans la sauvegarde ni sur le réseau
 (les réglages sont dans `localStorage['ile5-rendu']`).
 
@@ -11,6 +11,15 @@ Tout est **sur l'île d'essai seulement**, derrière le bouton DEV « Nouveau re
   `runmultiok` a eu 2 ratés pendant que la machine calculait des captures ; relancé seul : 0 raté.
 - **Images par seconde : NON MESURÉES.** Ici il n'y a pas de carte graphique (une image met plusieurs secondes à se calculer) : seul l'iPhone de
   Grand Dieu tout-puissant peut le dire (compteur du panneau DEV, chaque effet a son bouton pour comparer).
+
+## Retour de l'essai sur iPhone (12/12) et V22.8
+
+- **26 images/s au spawn, tout allumé** (« ok, mais pas très fluide »). C'est la seule mesure : pas de chiffre « Nouveau rendu : non », ni effet par effet.
+  Fait en V22.8 sans toucher à l'image : la carte d'ombres une image sur deux, le reflet l'autre. **Gain non mesuré** (à revoir sur l'iPhone).
+- **« Le son est bugué je crois »** : pas de détail. Corrigé ce qui pouvait y ressembler : les oiseaux faisaient des « bips » aigus, les grillons claquaient
+  17 fois par seconde. **Pas écouté** (impossible ici).
+- **Les gardes** : la nuit, les habitants rentrent et disparaissent jusqu'à l'aube ; 4 gardes au moins patrouillent avec une lanterne. Vu sur une capture.
+- **Les vrais modèles (étape 9)** : « on verra plus tard ».
 
 ## Ce qui est fait, étape par étape
 

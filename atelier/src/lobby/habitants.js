@@ -103,6 +103,25 @@ function pnjGoal(N) {
     home = role.find(B => B.id === N.home),
     J = N.job;
   N.geste = null;
+  // (nouveau rendu, « mets donc les gardes », 12/12) la nuit, sur l'île d'essai : les habitants rentrent (chez eux, sinon à leur bâtiment) et y restent
+  // jusqu'à l'aube ; seuls les gardes restent dehors, lanterne à la main (lobby/rendu-vie.js). Les troupes du Camp et les animaux ne bougent pas.
+  if (rnVieNuit() && !N.an && !N.fixe && !(J && J.k === 'garde')) {
+    const B = home || N.B || role[0];
+    if (B) {
+      if (N.rentre === B.id && Math.hypot(N.x - N.rx, N.z - N.rz) < 1.8) {
+        N.dedans = true;
+        return [N.x, N.z];
+      }
+      N.rentre = B.id;
+      N.path = pnjRoute(N, B);
+      const fin = N.path[N.path.length - 1];
+      N.rx = fin[0];
+      N.rz = fin[1];
+      return N.path.shift();
+    }
+  }
+  N.rentre = null;
+  N.dedans = false;
   if (J && J.k === 'garde') {
     N.wp = (N.wp + 1) % N.ronde.length;
     return N.ronde[N.wp];
@@ -265,6 +284,31 @@ function pnjMake() {
       N.wait = 1e9;
       pose(N);
     }
+  // (nouveau rendu) la garde de nuit de l'île d'essai : s'il y a moins de 4 gardes à la Mairie, des veilleurs complètent ; on ne les voit que la nuit
+  if (rnIci() && role.length) {
+    const hall = vilB('hall') || role[0],
+      g0 = P.pnj.filter(N => N.job && N.job.k === 'garde').length;
+    for (let j = g0; j < 4; j++, i++) {
+      const sp = pnjPoste(hall, j, 4),
+        N = base(i, mk(j % 3, 'garde'), sp[0], sp[1], {
+          job: { k: 'garde', o: 'garde' },
+          B: hall,
+          i: j,
+          sx: sp[0],
+          sz: sp[1],
+          home: hall.id,
+          etat: 'travail',
+          cote: 0,
+          veille: true
+        });
+      N.ronde = pnjRonde(j);
+      N.wp = Math.floor(hsh(i, 3) * N.ronde.length);
+      N.x = N.tx = N.ronde[N.wp][0];
+      N.z = N.tz = N.ronde[N.wp][1];
+      N.sp = 1.05;
+      pose(N);
+    }
+  }
   // les animaux
   if (payHas(ma))
     for (let k = 0; k < 3; k++, i++) {
@@ -350,7 +394,9 @@ function pnjTick(dt, t) {
   for (const N of P.pnj) {
     const dp = Math.hypot(LB.x - N.x, LB.z - N.z);
     let face = null;
-    if (!N.an && dp < 3.4 && LB.on) {
+    const nv = rnVieNuit(),
+      cache = (N.dedans && nv) || (N.veille && !nv); // rentré pour la nuit, ou veilleur de jour
+    if (!N.an && dp < 3.4 && LB.on && !cache) {
       if (dp < pd) {
         pd = dp;
         parle = N;
@@ -448,7 +494,7 @@ function pnjTick(dt, t) {
     }
     N.g.position.set(N.x, N.y, N.z);
     N.g.rotation.y = N.ry;
-    N.g.visible = dp < 60;
+    N.g.visible = dp < (nv && N.job && N.job.k === 'garde' ? 150 : 60) && !cache; // (la lanterne d'un garde se voit de loin)
     if (N.g.visible) {
       K.pose(N.g, t, N.ph, N.an ? 0.35 + 0.65 * N.w : N.w);
       // le geste de travail : au poste (ou à l'entraînement), pas pendant qu'il te parle

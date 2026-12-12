@@ -739,8 +739,13 @@ function rnChaine(cam, dt) {
   I.autoReset = false;
   I.reset();
   // le reflet de l'eau d'abord (il met la carte d'ombres à jour : elle n'est pas refaite pour la scène)
-  const omb = renderer.shadowMap.autoUpdate;
-  if (rnEauReflet(cam)) renderer.shadowMap.autoUpdate = false;
+  // (fluidité, mesure sur l'iPhone : 26 images/s) la carte d'ombres n'est refaite qu'une image sur deux, le reflet l'autre image : chacun redessine
+  // toute la scène, et à 30 fois par seconde leur léger retard ne se voit pas (les ombres suivent une grille fixe, le reflet est brouillé par les vagues)
+  const omb = renderer.shadowMap.autoUpdate,
+    pair = ((RN.im = (RN.im || 0) + 1) & 1) === 0;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = lSunL.castShadow && (pair || !lSunL.shadow.map);
+  rnEauReflet(cam, !pair);
   renderer.setRenderTarget(RN.rtScene);
   renderer.clear();
   renderer.render(lob, cam);

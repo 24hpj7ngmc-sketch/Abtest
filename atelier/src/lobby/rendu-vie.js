@@ -328,10 +328,10 @@ function rnVieSons(cam, dt, nuit) {
     haut = Math.max(0, Math.min(1, (cam.position.y - 22) / 40)),
     bord = Math.max(0, Math.min(1, (Math.hypot(x, z) - (RI - 45)) / 35));
   RNV.lieu = {
-    eau: 0.05 * eau,
+    eau: 0.035 * eau,
     feuilles: 0.022 * foret * (1 - 0.5 * nuit),
-    vent: 0.05 * Math.max(haut, bord),
-    grillons: 0.012 * nuit * (1 - haut)
+    vent: 0.035 * Math.max(haut, bord),
+    grillons: 0.006 * nuit * (1 - haut)
   };
   SND.lieu(RNV.lieu);
   // les oiseaux chantent le jour, surtout en forêt ; une chouette de temps en temps la nuit
@@ -405,12 +405,89 @@ function rnVieTick(cam, dt) {
     }
   }
   rnVieSons(cam, dt, nuit);
+  rnVieGardes(RNV.uT.value);
 }
 function rnVieOter() {
+  for (const N of (typeof PAY === 'object' && PAY && PAY.pnj) || []) if (N.lant) N.lant.visible = false;
   if (RNV.grp && RNV.grp.parent) lob.remove(RNV.grp);
   if (RNV.lieu) {
     RNV.lieu = null;
     SND.lieu(null);
   }
   if (typeof MUSIQUE === 'object' && MUSIQUE.etat().voulu === 'ilenuit') MUSIQUE.jouer('ile');
+}
+// ---- la nuit des habitants (lobby/habitants.js) : fait-il nuit pour eux ? (nouveau rendu allumé, « Vie et sons » allumé, ciel de nuit)
+function rnVieNuit() {
+  return !!(RN.on && RN.A && rnOpt('vie') && (RN.A.nuit || 0) > 0.6);
+}
+// la lanterne d'un garde : une petite cage qui brille (elle prend le halo), une lueur chaude autour et un rond de lumière au sol
+function rnVieLanterne() {
+  if (!RNV.lantT) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 64;
+    const c = cv.getContext('2d'),
+      gr = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.35, 'rgba(255,255,255,.4)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = gr;
+    c.fillRect(0, 0, 64, 64);
+    RNV.lantT = new THREE.CanvasTexture(cv);
+    RNV.lantM = new THREE.MeshBasicMaterial();
+    RNV.lantM.color.setRGB(3.4, 2.3, 0.9); // plus que blanc : la chaîne de rendu en fait un halo
+    RNV.lantN = new THREE.MeshBasicMaterial({ color: 0x2a2420 });
+    RNV.lantS = new THREE.SpriteMaterial({
+      map: RNV.lantT,
+      color: 0x6e4a1e,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fog: false
+    });
+  }
+  const G = new THREE.Group(),
+    feu = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.11), RNV.lantM),
+    toit = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.07, 4), RNV.lantN),
+    anse = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.2, 0.02), RNV.lantN),
+    halo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: RNV.lantT,
+        color: 0xffb35a,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        fog: false
+      })
+    ),
+    // la nappe de lumière autour du garde : une grande lueur douce (un rond posé au sol disparaissait sous l'herbe haute)
+    sol = new THREE.Sprite(RNV.lantS);
+  // (le villageois regarde vers −z) à bout de bras, à droite et un peu devant
+  feu.position.set(0.34, 0.92, -0.26);
+  toit.position.set(0.34, 1.03, -0.26);
+  toit.rotation.y = Math.PI / 4;
+  anse.position.set(0.34, 1.13, -0.26);
+  halo.position.set(0.34, 0.95, -0.26);
+  halo.scale.set(2.6, 2.6, 1);
+  sol.position.set(0.2, 0.8, -0.3);
+  sol.scale.set(9, 5.5, 1);
+  G.add(feu, toit, anse, halo, sol);
+  G.traverse(o => (o.userData.rnSans = 1));
+  G.userData.halo = halo;
+  return G;
+}
+function rnVieGardes(t) {
+  const nv = rnVieNuit();
+  for (const N of (PAY && PAY.pnj) || []) {
+    if (!N.job || N.job.k !== 'garde') continue;
+    if (!N.lant) {
+      if (!nv) continue;
+      N.g.add((N.lant = rnVieLanterne()));
+    }
+    N.lant.visible = nv;
+    if (nv) {
+      // la flamme tremble un peu
+      const k = 2.6 * (1 + 0.08 * Math.sin(t * 9 + N.ph) + 0.05 * Math.sin(t * 23 + N.ph * 3));
+      N.lant.userData.halo.scale.set(k, k, 1);
+    }
+  }
 }

@@ -4,13 +4,15 @@ Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans 
 
 ## État d'aujourd'hui
 
-- **Versions** : île V22.7 (fichier `VERSION`), L'Île des Cinq V3.26, Dernier Toit V8.4. Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
+- **Versions** : île V22.8 (fichier `VERSION`), L'Île des Cinq V3.26, Dernier Toit V8.4. Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
 - **Deux sortes d'îles, deux codes qui vivent ensemble** : l'île d'essai de Grand Dieu tout-puissant (`ESSAI`, `PKS.on` au maximum) a les nouveautés (paliers 1 à 6 `lobby/paliers.js`, plan G `lobby/planG*.js` et ses coins à découvrir, la roue `commun/roue.js`, la charte du pivert `commun/charte.js`, Marteau et Pelle libres). Les vraies îles (les siennes et celles de ses potes) gardent l'ancien : barre en haut à droite, sélecteur d'armes, menus bleu nuit, plan `PLAN`/`planPlace`, chemins `roadPlan`. **Ce n'est pas du code mort.**
 - **Les géants** : les bâtiments montent jusqu'à 83 m (Hall des héros au niveau 6) ; le dragon (`lobby/dragon.js`) passe au-dessus de chaque toit (`drgToits`, `drgBas`).
 - **Multi** : potes sur des versions différentes : ne jamais changer les champs réseau (crew, salon), la sauvegarde ni les messages île ↔ jeux.
 - **Avant de pousser** : `python3 qualite/garde-fou.py` → « garde-fou : OK » ; séries : `python3 qualite/tests.py rapide|complete` (§ 4). L'environnement doit avoir `esbuild` dans `/opt/npm-tools` (sinon Dernier Toit sort non minifié et le garde-fou rate « collé dans le lobby »).
 
 ## Les dernières versions (les plus anciennes : `docs/HISTORIQUE.md`)
+
+V22.8 (12/12, retour de Grand Dieu tout-puissant après son essai sur iPhone : « 26 fps au spawn, pas très fluide », « le son est bugué je crois », « mets donc les gardes ») : **fluidité** : la carte d'ombres n'est refaite qu'une image sur deux et le reflet de l'eau l'autre image (`rnChaine`, `rnEauReflet(c, tour)`) ; **sons** : les oiseaux ne font plus des « bips » (gazouillis plus grave, plus long, deux fois moins fort), les grillons ne claquent plus (onde ronde au lieu de carrée), couches du lieu baissées ; **la nuit des habitants** (`rnVieNuit`, `lobby/habitants.js`) : sur l'île d'essai, la nuit, chacun rentre (chez soi, sinon à son bâtiment) et disparaît jusqu'à l'aube ; les gardes restent dehors avec une lanterne (`rnVieLanterne` : cage qui brille, lueur, nappe de lumière) ; s'il y a moins de 4 gardes à la Mairie, des veilleurs (`N.veille`) complètent, visibles la nuit seulement. Les troupes du Camp et les animaux ne changent pas.
 
 V22.7 (12/12) : le reflet du décor dans l'eau ne se calcule plus que devant une vraie étendue d'eau plate (30 sommets, ≈ 500 m², à moins de 160 m) : en forêt il redessinait toute la scène pour un bout de ruisseau (1,88 M → 1,41 M de triangles). Fiche de la commande : `claude/maj-ile-graphismes.md` (captures côte à côte dans `claude/ile-graphismes/`).
 
