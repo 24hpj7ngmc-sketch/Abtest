@@ -196,6 +196,12 @@ const VUES = {
         g.BIO.n++;
         m.a = Math.atan2(g.hAt(m.x + R, m.z) - g.hAt(m.x - R, m.z), g.hAt(m.x, m.z + R) - g.hAt(m.x, m.z - R));
         m.R = R;
+        // (la chute : au bord de l'île ; les vues tournent autour d'elle depuis l'intérieur, à sa hauteur)
+        if (g.BIO_T[k].bord) {
+          m.a = Math.atan2(-m.x, -m.z);
+          m.h = g.hAt(m.x, m.z);
+          m.bord = 1;
+        }
         return m;
       },
       [process.env.BIO || 'riziere', +(process.env.TAILLE || 1), +(process.env.PMIN || 4), +(process.env.PMAX || 11)]
@@ -207,10 +213,20 @@ const VUES = {
     const fb = await p.evaluate(() => window.__lframes);
     await p.waitForFunction(f => window.__lframes > f + 150, fb, { timeout: 240000 }).catch(() => {}); // la nature des packs se retire du biome
     console.log('BIOTRI', await p.evaluate(() => [__g().BIO.tri, __g().BIO.panne || '']));
-    const vers = (da, D, h, pitch, mom, ph) => {
-      const x = C.x + Math.sin(C.a + da) * D,
+    const vers = (da, D0, h, pitch, mom, ph) => {
+      const D = D0 * +(process.env.DIST || 1), // (DIST : plus loin, pour les bosquets)
+        x = C.x + Math.sin(C.a + da) * D,
         z = C.z + Math.cos(C.a + da) * D;
-      return [x, null, z, Math.atan2(x - C.x, z - C.z), pitch, h, mom, Object.assign({ mod: 0, fee: 0 }, ph)];
+      return [
+        x,
+        C.bord ? C.h + h : null,
+        z,
+        Math.atan2(x - C.x, z - C.z),
+        pitch,
+        h,
+        mom,
+        Object.assign({ mod: 0, fee: 0 }, ph)
+      ];
     };
     Object.assign(VUES, {
       biopres: vers(0.7, C.R * 0.95, 4.5, -0.32, 'doree', { az: 0.6 }),
@@ -220,6 +236,14 @@ const VUES = {
       biohaut: vers(Math.PI, C.R * 1.5, 22, -0.75, 'jour', { az: 2.2 }),
       biosans: vers(0.7, C.R * 0.95, 4.5, -0.32, 'doree', { az: 0.6, bio: 0 })
     });
+    if (C.bord)
+      Object.assign(VUES, {
+        biopres: vers(0.55, C.R * 1.25, 4.5, -0.28, 'jour', { az: 2.2 }),
+        bioloin: vers(1.95, C.R * 2.3, 2, -0.22, 'jour', { az: 2.2 }),
+        biosoir: vers(-0.6, C.R * 1.3, 5, -0.3, 'crepuscule', { az: 0.25, el: 0.2, fee: 1 }),
+        bionuit: vers(0.55, C.R * 1.25, 4.5, -0.28, 'nuit', { fee: 1 }),
+        biohaut: vers(2.6, C.R * 3.2, -14, 0.05, 'jour', { az: 2.2 })
+      });
   }
   for (const n of noms) {
     const v = VUES[n];

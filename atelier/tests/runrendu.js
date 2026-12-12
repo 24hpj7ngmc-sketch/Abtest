@@ -652,6 +652,126 @@ const ok = (nom, v, d) => {
           b5[0] === 0,
         [b3, b4, b5]
       );
+      // (bloc D) chaque autre biome : dans la roue, une place libre, construit sans panne et dans son budget, puis rangé
+      const bCles = await p.evaluate(() => Object.keys(__g().BIO_T));
+      const bT = {};
+      for (const k of bCles) {
+        if (k === 'riziere') continue;
+        const lieu = await p.evaluate(k => {
+          const g = __g(),
+            B = g.BIO,
+            R = g.BIO_T[k].R;
+          for (let r = 20; r < g.RI; r += 5)
+            for (let a = 0; a < 6.28; a += 0.12) {
+              const x = Math.sin(a) * r,
+                z = 60 + Math.cos(a) * r;
+              if (g.bioWhy(k, x, z, R)) continue;
+              B.L.push({ k, t: 1, x, z, r: 0.4, R });
+              B.n++;
+              return [x, z];
+            }
+          return null;
+        }, k);
+        if (!lieu) {
+          bT[k] = { lieu };
+          continue;
+        }
+        await p
+          .waitForFunction(() => __g().BIO.L[0].tri !== undefined && !__g().BIO.enCours && __g().BIO.grp.parent, null, {
+            timeout: 90000
+          })
+          .catch(() => {});
+        await img(3);
+        bT[k] = await p.evaluate(() => {
+          const g = __g(),
+            B = g.BIO,
+            L = B.L[0],
+            o = {
+              lieu: 1,
+              tri: L.tri,
+              panne: B.panne || '',
+              n: B.grp.children[0] ? B.grp.children[0].children.length : 0,
+              obs: (L.obs || []).length,
+              cercles: !(L.obs || []).length || g.lobCercles().includes(L.obs[0]),
+              roue: JSON.stringify(g.roueArc('dec')).includes('bio:' + L.k)
+            };
+          B.L.length = 0;
+          B.n++;
+          return o;
+        });
+        await img(3);
+      }
+      if (process.env.VOIR)
+        console.log('BIOMES', JSON.stringify(Object.fromEntries(Object.entries(bT).map(([k, o]) => [k, o.tri]))));
+      const bMal = bCles.filter(k => {
+        const o = bT[k];
+        return (
+          k !== 'riziere' &&
+          !(o && o.lieu && !o.panne && o.n >= 1 && o.tri > 100 && o.tri < 60000 && o.cercles && o.roue)
+        );
+      });
+      ok(
+        'biomes : les ' +
+          (bCles.length - 1) +
+          ' autres pièces sont dans la roue, trouvent une place, se construisent sans panne (moins de 60 000 triangles), arrêtent le joueur',
+        bCles.length >= 11 && !bMal.length,
+        [bMal, bT]
+      );
+      // un bosquet posé, puis « Nouveau rendu : non » : plus rien des biomes dans la scène ni sous les pieds ; rallumé : il revient
+      const bo = await p.evaluate(() => {
+        const g = __g(),
+          B = g.BIO;
+        for (let r = 20; r < g.RI; r += 5)
+          for (let a = 0; a < 6.28; a += 0.12) {
+            const x = Math.sin(a) * r,
+              z = 60 + Math.cos(a) * r;
+            if (g.bioWhy('cerisaie', x, z, 13)) continue;
+            B.L.push({ k: 'cerisaie', t: 1, x, z, r: 0, R: 13 });
+            B.n++;
+            return 1;
+          }
+        return 0;
+      });
+      await p
+        .waitForFunction(() => __g().BIO.L[0].tri !== undefined && !__g().BIO.enCours && __g().BIO.grp.parent, null, {
+          timeout: 90000
+        })
+        .catch(() => {});
+      await img(3);
+      const bo1 = await p.evaluate(() => {
+        const g = __g(),
+          o = [!!(g.BIO.grp && g.BIO.grp.parent), g.lobCercles().includes(g.BIO.L[0].obs[0])];
+        document.querySelector('#lDevP [data-a="rn:r"]').click();
+        return o;
+      });
+      await img(4);
+      const bo2 = await p.evaluate(() => {
+        const g = __g(),
+          o = [
+            !!(g.BIO.grp && g.BIO.grp.parent),
+            g.lobCercles().includes(g.BIO.L[0].obs[0]),
+            g.LWALK.some(W => W.f),
+            g.BIO.L.length
+          ];
+        g.ldevDraw();
+        document.querySelector('#lDevP [data-a="rn:r"]').click();
+        return o;
+      });
+      await p.waitForFunction(() => __g().BIO.grp && __g().BIO.grp.parent, null, { timeout: 90000 }).catch(() => {});
+      await img(4);
+      const bo3 = await p.evaluate(() => {
+        const g = __g(),
+          o = [!!(g.BIO.grp && g.BIO.grp.parent), /cerisaie/.test(JSON.stringify(g.save))];
+        g.BIO.L.length = 0;
+        g.BIO.n++;
+        return o;
+      });
+      await img(3);
+      ok(
+        'biomes : « Nouveau rendu : non » enlève le bosquet de la scène et ses troncs des obstacles (la liste reste) ; rallumé, il revient ; rien dans la sauvegarde',
+        bo && bo1[0] && bo1[1] && !bo2[0] && !bo2[1] && !bo2[2] && bo2[3] === 1 && bo3[0] && !bo3[1],
+        [bo, bo1, bo2, bo3]
+      );
       for (const k of ['omb', 'occ', 'halo', 'ray', 'herbe', 'reflet', 'fee']) {
         await p.evaluate(k => document.querySelector('#lDevP [data-a="rn:' + k + '"]').click(), k);
         await img(3);

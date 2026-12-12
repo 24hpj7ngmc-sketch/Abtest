@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V22.10</title>
+<title>Abtest. V22.11</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -42087,7 +42087,9 @@ function walkAt(x, z, y) {
 let g = hAt(x, z);
 for (const W of LWALK) {
 let h = -1e9;
-if (W.vis) {
+if (W.f)
+h = W.f(x, z);
+else if (W.vis) {
 const dx = x - W.qv[0],
 dz = z - W.qv[1],
 lx = dx * W.qv[2] - dz * W.qv[3] - W.cx,
@@ -45934,6 +45936,7 @@ function lobAct(n) {
 const N = LB.near;
 if (lobOv()) return;
 if (LB.tool === 'marteau') {
+if (typeof bioAct === 'function' && bioAct(n)) return;
 if (consAct(n)) return;
 if (LB.item === 'place') {
 if (n === 1) {
@@ -46217,6 +46220,7 @@ CONS.x = d > vise + 0.01 ? LB.x + dx * d : LB.tx;
 CONS.z = d > vise + 0.01 ? LB.z + dz * d : LB.tz;
 CONS.ry = LB.yaw + LB.rot;
 LB.why = vilWhy(LB.item, CONS.x, CONS.z, !!CONS.B, CONS.B || undefined);
+if (!LB.why && typeof bioGene === 'function') LB.why = bioGene(LB.item, CONS.x, CONS.z);
 const y = hAt(CONS.x, CONS.z);
 if (CONS.B) {
 lGhost.visible = false;
@@ -47836,7 +47840,11 @@ const ks =
 id === 'bat'
 ? ROUEB.filter(k => CAT[k]).concat(CATK.filter(k => CAT[k].up && !CAT[k].place && !ROUEB.includes(k)))
 : CATK.filter(k => !CAT[k].up && !CAT[k].place);
-return { items: ks.map(k => roueBat(k, id)), sel: LB.tool === 'marteau' && CONS.cat === id ? LB.item : '' };
+const bio = id === 'dec' && typeof bioRoue === 'function' ? bioRoue() : [];
+return {
+items: ks.map(k => roueBat(k, id)).concat(bio),
+sel: LB.tool === 'marteau' && CONS.cat === id ? (bio.length && BIO.item ? 'bio:' + BIO.item : LB.item) : ''
+};
 }
 if (id === 'pelle') {
 const P = (k, nom, ic, cap, phrase, x) =>
@@ -47952,6 +47960,7 @@ CONS.dep = 'depl';
 return;
 }
 if (part === 'bat' || part === 'dec') {
+if (part === 'dec' && typeof bioChoix === 'function' && bioChoix(item)) return;
 const A = roueArc(part),
 it = A.items.find(x => x.id === item) || A.items.find(x => x.id === A.sel) || A.items.find(x => !x.bloque);
 if (!it) return;
@@ -51346,7 +51355,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V22.10', secret: devSecret }
+version: { texte: 'V22.11', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -55639,6 +55648,7 @@ if (PAY) for (const o of PAY.obs) L.push(o);
 if (typeof PGK !== 'undefined') for (const o of PGK.obs) L.push(o);
 if (typeof PGV !== 'undefined') for (const o of PGV.obs) L.push(o);
 if (typeof RNM !== 'undefined' && RNM.grp && RNM.grp.parent) for (const o of RNM.obs) L.push(o);
+if (typeof bioVus === 'function' && bioVus()) for (const B of BIO.L) for (const o of B.obs || []) L.push(o);
 if (PKS && PKS.on) for (const o of PKS.obs) L.push(o);
 if (typeof decoCercles === 'function') for (const o of decoCercles()) L.push(o);
 for (const B of save.vil) {
@@ -55909,6 +55919,7 @@ lobAim();
 LB.why = '';
 }
 const gOn = free && LB.tool === 'marteau' && LB.item === 'place';
+if (typeof bioTick === 'function') bioTick(free);
 if (!consTick(free)) lGhost.visible = gOn;
 if (gOn) {
 lGhostSet(LB.item);
@@ -56024,7 +56035,7 @@ CAT[LB.takeB.t].n +
 (LB.takeB.az ? ' · +' + LB.takeB.az + ' Alzium' : '');
 w = 'Déplacer';
 }
-const ce = consEtiquette();
+const ce = (typeof bioEtiquette === 'function' && bioEtiquette()) || consEtiquette();
 if (ce) {
 t1 = ce.t1;
 w = ce.w;
@@ -63338,6 +63349,8 @@ if (payNearRoad(x, z, pad)) return false;
 if (payNearRiv(x, z, pad + 1)) return false;
 if (packsDans(x, z, 6) && pksCheminD(x, z) < pad + 2.2) return false;
 for (const B of save.vil) if (Math.hypot(B.x - x, B.z - z) < rOf(B) + pad) return false;
+if (typeof bioVus === 'function' && bioVus())
+for (const B of BIO.L) if (Math.hypot(B.x - x, B.z - z) < B.R + pad) return false;
 return true;
 }
 function pksSolTexture() {
@@ -63730,8 +63743,10 @@ return L[0][0];
 },
 pose = [],
 obs = [];
+const bio = typeof bioVus === 'function' && bioVus() ? BIO.L : [];
 const add = (k, x, z, sc) => {
 const a = rnd() * 6.2832;
+if (bio.some(B => Math.hypot(B.x - x, B.z - z) < B.R + 0.5)) return;
 pose.push([k, x, hAt(x, z) - 0.08, z, a, lib[k].s * sc]);
 if (/Tree/.test(k)) obs.push([x, z, 0.55 * sc]);
 else if (/Rock/.test(k))
@@ -64750,6 +64765,7 @@ u.pks = null;
 function pksSig() {
 let s = PKS.anciens.length + '|' + Math.round(RI);
 for (const B of save.vil) s += '|' + B.id + ',' + Math.round(B.x) + ',' + Math.round(B.z) + ',' + Math.round(rOf(B));
+if (typeof bioSig === 'function') s += '|' + bioSig();
 return s;
 }
 function pksOter() {
@@ -65197,7 +65213,8 @@ const RN_BOUTONS = [
 ['reflet', 'Reflet du décor dans l’eau'],
 ['fee', 'Féerie (lueurs, cristaux, îlots, astre)'],
 ['vie', 'Vie et sons (animaux, ambiance, musique de nuit)'],
-['mod', 'Vrais modèles (maisons du kit, cerisiers, érables, pont rouge, mas)']
+['mod', 'Vrais modèles (maisons du kit, cerisiers, érables, pont rouge, mas)'],
+['bio', 'Biomes (les pièces posées au Marteau)']
 ];
 function rnPeut() {
 return (
@@ -65839,6 +65856,7 @@ rnHerbeOter();
 rnEauOter();
 rnFeeOter();
 rnModOter();
+rnBioOter();
 rnVieOter();
 lcam.far = RN.far0;
 lcam.updateProjectionMatrix();
@@ -65898,6 +65916,7 @@ rnEauTick(cam, dt);
 rnFeeTick(cam, dt);
 rnVieTick(cam, dt);
 rnModTick(cam, dt);
+rnBioTick(cam, dt);
 rnOmbres(cam);
 if ((RN.mt -= dt) <= 0) {
 RN.mt = 0.4;
@@ -66212,6 +66231,8 @@ C = [];
 for (const n of ROADS.nodes) C.push([n.x, n.z, n.R + 1.2]);
 for (const p of PLOTS) C.push([p.x, p.z, 9]);
 for (const B of save.vil) C.push([B.x, B.z, (rOf(B) > 1.5 ? rOf(B) : 2) + 1.5]);
+if (bioVus())
+for (const B of BIO.L) C.push([B.x, B.z, B.R, BIO_T[B.k].dans ? (x, z) => BIO_T[B.k].dans(B, x, z) : null]);
 const Cp = C.filter(c => Math.hypot(c[0] - cx, c[1] - cz) < c[2] + m),
 cit = citProche(cx, cz, m + 6),
 pg = typeof planGOn === 'function' && planGOn(),
@@ -66234,7 +66255,7 @@ if (vert < 0.05 && palNeige(x, z)) continue;
 if (y < -0.4 && !(pente < 0.55 && rnPresEau(x, z))) continue;
 let pris = false;
 for (const c of Cp)
-if (Math.hypot(x - c[0], z - c[1]) < c[2]) {
+if (Math.hypot(x - c[0], z - c[1]) < c[2] - (c.length > 3 && !c[3] ? 2 : 0) && (!c[3] || c[3](x, z))) {
 pris = true;
 break;
 }
@@ -66271,7 +66292,7 @@ function rnSolSig() {
 let s = (RN.sol || 0) + '|' + save.vil.length + '|' + ROADS.edges.length + '|' + Math.round(RI) + '|' + PLOTS.length;
 let h = 0;
 for (const B of save.vil) h = (h * 31 + Math.round(B.x * 2) * 7 + Math.round(B.z * 2) + (lvOf(B) || 0)) | 0;
-return s + '|' + h;
+return s + '|' + h + '|' + bioSig();
 }
 function rnHerbePoser(cam, k) {
 const px = RNH.px,
@@ -67999,6 +68020,7 @@ geo: () => pksGeo(P, N, U, I)
 function rnmBati(x, z, m) {
 for (const B of save.vil) if (Math.hypot(B.x - x, B.z - z) < rOf(B) + m) return true;
 if (typeof TGS !== 'undefined') for (const T of TGS.L || []) if (Math.hypot(T.x - x, T.z - z) < T.R + m) return true;
+if (bioVus()) for (const B of BIO.L) if (Math.hypot(B.x - x, B.z - z) < B.R + m) return true;
 return citProche(x, z, m);
 }
 function rnmLibre(x, z, r) {
@@ -68339,7 +68361,12 @@ i++;
 if (!lib || !tu) return null;
 bosquet(S.cerisiers, ['NormalTree_1', 'NormalTree_2'], RNM_ROSE, 13, 0.5, 91);
 bosquet(S.erables, ['NormalTree_3', 'NormalTree_4'], RNM_AUTOMNE, 15, 0.72, 92);
-const niv = {},
+return rnmNiveaux(L, G);
+}
+function rnmNiveaux(L, G, site) {
+const lib = PKS.lib,
+tu = (PKS.tuiles || []).find(U => U.loin),
+niv = {},
 blanc = new THREE.Color(1, 1, 1);
 for (const t of L) {
 if (niv[t.k]) continue;
@@ -68355,21 +68382,20 @@ return m;
 },
 faire = g =>
 g.children.map(m => {
-const feu = /Leaves/.test(m.material.name);
+const feu = !!t.col && (t.tout || /Leaves|Flowers/.test(m.material.name));
 return im(m.geometry, feu ? rnmTeinte(m.material, 0) : m.material, feu);
 }),
-lo = lib[t.k].lointain;
+lo = tu && lib[t.k].lointain;
 niv[t.k] = [
 faire(lib[t.k].G),
-faire(lib[t.k].moyen.G),
-[im(pksGeo(lo.P, lo.N, lo.U, lo.I), rnmTeinte(tu.loin.material, 1), true)]
+lib[t.k].moyen ? faire(lib[t.k].moyen.G) : [],
+lo ? [im(pksGeo(lo.P, lo.N, lo.U, lo.I), t.col ? rnmTeinte(tu.loin.material, 1) : tu.loin.material, !!t.col)] : []
 ];
-niv[t.k].site = t.site;
+niv[t.k].site = t.site || site;
 }
 return { L, niv, c: null, D: new THREE.Object3D() };
 }
-function rnmArbresTick(cam) {
-const R = RNM.arbres;
+function rnmArbresTick(cam, R = RNM.arbres) {
 if (!R) return;
 const cx = cam.position.x,
 cz = cam.position.z;
@@ -68385,11 +68411,13 @@ const n = {};
 for (const k in R.niv) n[k] = [0, 0, 0];
 for (const t of R.L) {
 const d = Math.hypot(t.x - cx, t.z - cz),
-v = d < 6 ? 0 : d < 70 ? 1 : 2,
-i = n[t.k][v]++;
+N = R.niv[t.k];
+let v = d < (t.pres || 6) ? 0 : d < 70 ? 1 : 2;
+while (v > 0 && !N[v].length) v--;
+const i = n[t.k][v]++;
 R.D.position.set(t.x, t.y, t.z);
 R.D.rotation.set(0, t.ry, 0);
-R.D.scale.set(t.s, t.s, t.s);
+R.D.scale.set(t.s * (t.sx || 1), t.s, t.s * (t.sx || 1));
 R.D.updateMatrix();
 for (const m of R.niv[t.k][v]) {
 m.setMatrixAt(i, R.D.matrix);
@@ -68406,19 +68434,9 @@ if (m.instanceColor) m.instanceColor.needsUpdate = true;
 }
 });
 }
-async function rnModFaire(sig) {
-RNM.enCours = true;
-try {
-const S = rnmSites(),
-G = new THREE.Group(),
-obs = [],
-marche = [],
-omb = rnmCode();
-let tri = 0;
-const detail = {};
+async function rnmMats() {
 if (!RNM.mat) {
-const mat = async (piece, nom) =>
-(await pksKitPiece(piece)).G.children.find(m => m.material.name === nom).material,
+const mat = async (piece, nom) => (await pksKitPiece(piece)).G.children.find(m => m.material.name === nom).material,
 bois = await mat('Floor_WoodDark', 'MI_WoodTrim'),
 M = {
 bois,
@@ -68435,6 +68453,104 @@ for (const k of ['on', 'off', 'noir', 'rouge', 'ombre']) M[k].name = 'rn_' + k;
 M.rouge.color.setRGB(1.25, 0.36, 0.3);
 RNM.mat = M;
 }
+return RNM.mat;
+}
+async function rnmPilotis(pieces, F, C, obs, omb, marche) {
+const c = Math.cos(C.a),
+s = Math.sin(C.a),
+Yp = C.ys + 0.9,
+W = (lx, lz) => [C.x + c * lx + s * lz, C.z - s * lx + c * lz];
+const P = (n, lx, y, lz, ry, e) => {
+const p = W(lx, lz);
+return rnmKit(pieces, n, p[0], y, p[1], C.a + (ry || 0), e);
+},
+pieu = (lx, lz) => {
+const p = W(lx, lz),
+f = Math.min(hAt(p[0], p[1]), Yp - 0.6) - 0.5;
+F.bois.poutre([p[0], f, p[1]], [p[0], Yp, p[1]], 0.36, 0.36, 0.36, 0.58);
+return P('Corner_Exterior_Wood', lx, f, lz, 0, [1.7, (Yp - f) / 3, 1.7]);
+};
+for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) await P('Floor_WoodDark', -3 + 2 * i, Yp, -3 + 2 * j);
+for (const lx of [-3.7, 0, 3.7]) for (const lz of [-3.7, 0, 3.7]) await pieu(lx, lz);
+for (let i = 0; i < 4; i++) {
+const t = -3 + 2 * i;
+await P('Balcony_Cross_Straight', t, Yp + 0.1, -3, Math.PI);
+await P('Balcony_Cross_Straight', 3, Yp + 0.1, t, Math.PI / 2);
+await P('Balcony_Cross_Straight', -3, Yp + 0.1, t, -Math.PI / 2);
+if (t !== 1) await P('Balcony_Cross_Straight', t, Yp + 0.1, 3, 0);
+}
+const m = W(-1.7, -1.7);
+await rnmMaison(pieces, RNM_PILOTIS, m[0], m[1], C.a, 61, obs, omb, F, Yp + 0.02);
+let n = 0;
+for (; n < 7; n++) {
+const p = W(1, 5 + 2 * n);
+await P('Floor_WoodDark', 1, Yp, 5 + 2 * n);
+await pieu(0.1, 5 + 2 * n);
+await pieu(1.9, 5 + 2 * n);
+if (hAt(p[0], p[1]) > Yp - 0.3) break;
+}
+const a = W(0, -4),
+b = W(0, 4),
+d = W(1, 4),
+e = W(1, 6 + 2 * n);
+F.bois.poutre([a[0], Yp - 0.06, a[1]], [b[0], Yp - 0.06, b[1]], 8, 0.14, 0.36, 0.58);
+F.bois.poutre([d[0], Yp - 0.06, d[1]], [e[0], Yp - 0.06, e[1]], 2, 0.14, 0.36, 0.58);
+marche.push({ q: [C.x, C.z, c, s], x0: -4, x1: 4, z0: -4, z1: 4, ya: Yp + 0.03, yb: Yp + 0.03 });
+marche.push({ q: [C.x, C.z, c, s], x0: 0, x1: 2, z0: 4, z1: 6 + 2 * n, ya: Yp + 0.03, yb: Yp + 0.03 });
+}
+function rnmPontRouge(Q) {
+const rouge = rnmCode(),
+clair = rnmCode(),
+sombre = rnmCode(),
+pos = (l, sd, dy) => [
+Q.ax + Q.ux * l - Q.uz * sd,
+Q.hDe(Math.max(0, Math.min(1, l / Q.Lb))) + dy,
+Q.az + Q.uz * l + Q.ux * sd
+],
+nt = Math.ceil(Q.Lb + 2),
+npo = Math.max(2, Math.round(Q.Lb / 2.2) + 1);
+for (let i = 0; i < nt; i++)
+clair.poutre(
+pos(-1 + (i * (Q.Lb + 2)) / nt, 0, 0.03),
+pos(-1 + ((i + 1) * (Q.Lb + 2)) / nt, 0, 0.03),
+2 * Q.W + 0.16,
+0.16,
+0.03,
+0.29
+);
+for (const sd of [-1, 1]) {
+const o = sd * (Q.W - 0.1);
+for (let i = 0; i < npo; i++) {
+const l = (i / (npo - 1)) * Q.Lb;
+rouge.poutre(pos(l, o, -0.35), pos(l, o, 1.38), 0.24, 0.24, 0.03, 0.29);
+sombre.poutre(pos(l, o, 1.38), pos(l, o, 1.46), 0.34, 0.34, 0.34, 0.6);
+sombre.poutre(pos(l, o, 1.46), pos(l, o, 1.58), 0.16, 0.16, 0.34, 0.6);
+if (i < npo - 1) {
+const l1 = ((i + 1) / (npo - 1)) * Q.Lb;
+rouge.poutre(pos(l, o, 1.04), pos(l1, o, 1.04), 0.16, 0.2, 0.03, 0.29);
+rouge.poutre(pos(l, o, 0.55), pos(l1, o, 0.55), 0.1, 0.1, 0.03, 0.29);
+}
+}
+for (let i = 0; i < 8; i++) {
+const a0 = i / 8,
+a1 = (i + 1) / 8,
+y = a => -0.22 - 1.5 * (2 * a - 1) * (2 * a - 1);
+rouge.poutre(pos(a0 * Q.Lb, sd * Q.W, y(a0)), pos(a1 * Q.Lb, sd * Q.W, y(a1)), 0.2, 0.28, 0.03, 0.29);
+}
+}
+return { rouge, clair, sombre };
+}
+async function rnModFaire(sig) {
+RNM.enCours = true;
+try {
+const S = rnmSites(),
+G = new THREE.Group(),
+obs = [],
+marche = [],
+omb = rnmCode();
+let tri = 0;
+const detail = {};
+await rnmMats();
 const site = async (nom, c, recette) => {
 const F = c && {
 brique: rnmCode(),
@@ -68507,93 +68623,9 @@ if (S.mas)
 await site('mas', S.mas, async (pieces, F) => {
 await rnmMaison(pieces, RNM_MAS, S.mas.x, S.mas.z, S.mas.a, 53, obs, omb, F);
 });
-if (S.rive) {
-const C = S.rive,
-c = Math.cos(C.a),
-s = Math.sin(C.a),
-Yp = C.ys + 0.9,
-W = (lx, lz) => [C.x + c * lx + s * lz, C.z - s * lx + c * lz];
-await site('pilotis', C, async (pieces, F) => {
-const P = (n, lx, y, lz, ry, e) => {
-const p = W(lx, lz);
-return rnmKit(pieces, n, p[0], y, p[1], C.a + (ry || 0), e);
-},
-pieu = (lx, lz) => {
-const p = W(lx, lz),
-f = Math.min(hAt(p[0], p[1]), Yp - 0.6) - 0.5;
-F.bois.poutre([p[0], f, p[1]], [p[0], Yp, p[1]], 0.36, 0.36, 0.36, 0.58);
-return P('Corner_Exterior_Wood', lx, f, lz, 0, [1.7, (Yp - f) / 3, 1.7]);
-};
-for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) await P('Floor_WoodDark', -3 + 2 * i, Yp, -3 + 2 * j);
-for (const lx of [-3.7, 0, 3.7]) for (const lz of [-3.7, 0, 3.7]) await pieu(lx, lz);
-for (let i = 0; i < 4; i++) {
-const t = -3 + 2 * i;
-await P('Balcony_Cross_Straight', t, Yp + 0.1, -3, Math.PI);
-await P('Balcony_Cross_Straight', 3, Yp + 0.1, t, Math.PI / 2);
-await P('Balcony_Cross_Straight', -3, Yp + 0.1, t, -Math.PI / 2);
-if (t !== 1) await P('Balcony_Cross_Straight', t, Yp + 0.1, 3, 0);
-}
-const m = W(-1.7, -1.7);
-await rnmMaison(pieces, RNM_PILOTIS, m[0], m[1], C.a, 61, obs, omb, F, Yp + 0.02);
-let n = 0;
-for (; n < 7; n++) {
-const p = W(1, 5 + 2 * n);
-await P('Floor_WoodDark', 1, Yp, 5 + 2 * n);
-await pieu(0.1, 5 + 2 * n);
-await pieu(1.9, 5 + 2 * n);
-if (hAt(p[0], p[1]) > Yp - 0.3) break;
-}
-const a = W(0, -4),
-b = W(0, 4),
-d = W(1, 4),
-e = W(1, 6 + 2 * n);
-F.bois.poutre([a[0], Yp - 0.06, a[1]], [b[0], Yp - 0.06, b[1]], 8, 0.14, 0.36, 0.58);
-F.bois.poutre([d[0], Yp - 0.06, d[1]], [e[0], Yp - 0.06, e[1]], 2, 0.14, 0.36, 0.58);
-marche.push({ q: [C.x, C.z, c, s], x0: -4, x1: 4, z0: -4, z1: 4, ya: Yp + 0.03, yb: Yp + 0.03 });
-marche.push({ q: [C.x, C.z, c, s], x0: 0, x1: 2, z0: 4, z1: 6 + 2 * n, ya: Yp + 0.03, yb: Yp + 0.03 });
-});
-}
+if (S.rive) await site('pilotis', S.rive, (pieces, F) => rnmPilotis(pieces, F, S.rive, obs, omb, marche));
 if (S.pont) {
-const Q = S.pont,
-rouge = rnmCode(),
-clair = rnmCode(),
-sombre = rnmCode(),
-pos = (l, sd, dy) => [
-Q.ax + Q.ux * l - Q.uz * sd,
-Q.hDe(Math.max(0, Math.min(1, l / Q.Lb))) + dy,
-Q.az + Q.uz * l + Q.ux * sd
-],
-nt = Math.ceil(Q.Lb + 2),
-npo = Math.max(2, Math.round(Q.Lb / 2.2) + 1);
-for (let i = 0; i < nt; i++)
-clair.poutre(
-pos(-1 + (i * (Q.Lb + 2)) / nt, 0, 0.03),
-pos(-1 + ((i + 1) * (Q.Lb + 2)) / nt, 0, 0.03),
-2 * Q.W + 0.16,
-0.16,
-0.03,
-0.29
-);
-for (const sd of [-1, 1]) {
-const o = sd * (Q.W - 0.1);
-for (let i = 0; i < npo; i++) {
-const l = (i / (npo - 1)) * Q.Lb;
-rouge.poutre(pos(l, o, -0.35), pos(l, o, 1.38), 0.24, 0.24, 0.03, 0.29);
-sombre.poutre(pos(l, o, 1.38), pos(l, o, 1.46), 0.34, 0.34, 0.34, 0.6);
-sombre.poutre(pos(l, o, 1.46), pos(l, o, 1.58), 0.16, 0.16, 0.34, 0.6);
-if (i < npo - 1) {
-const l1 = ((i + 1) / (npo - 1)) * Q.Lb;
-rouge.poutre(pos(l, o, 1.04), pos(l1, o, 1.04), 0.16, 0.2, 0.03, 0.29);
-rouge.poutre(pos(l, o, 0.55), pos(l1, o, 0.55), 0.1, 0.1, 0.03, 0.29);
-}
-}
-for (let i = 0; i < 8; i++) {
-const a0 = i / 8,
-a1 = (i + 1) / 8,
-y = a => -0.22 - 1.5 * (2 * a - 1) * (2 * a - 1);
-rouge.poutre(pos(a0 * Q.Lb, sd * Q.W, y(a0)), pos(a1 * Q.Lb, sd * Q.W, y(a1)), 0.2, 0.28, 0.03, 0.29);
-}
-}
+const { rouge, clair, sombre } = rnmPontRouge(S.pont);
 await site('pont', null, async pieces => {
 pieces.push([rouge.geo(), RNM.mat.rouge, 0, 0, 0, 0, 1, 1, 1]);
 pieces.push([clair.geo(), RNM.mat.bois, 0, 0, 0, 0, 1, 1, 1]);
@@ -68659,6 +68691,1730 @@ L.loin.visible = !p;
 }
 rnmArbresTick(cam);
 }
+const BIO = {
+L: [],
+pour: null,
+item: '',
+taille: 1,
+grp: null,
+fait: null,
+enCours: false,
+att: 0,
+why: '',
+x: 0,
+z: 0,
+vise: null,
+n: 0,
+uE: { value: 400 },
+uL: { value: 1 },
+uN: { value: 0 },
+uA: { value: 0 }
+},
+BIO_CLE = 'ile5-biomes',
+BIO_TAILLES = [
+['petite', 0.62],
+['moyenne', 1],
+['grande', 1.5]
+],
+BIO_PAS = 1.8,
+BIO_T = {
+riziere: {
+n: 'Rizière en terrasses',
+R: 16,
+phrase: 'Elle épouse la pente, en marches de 1,8 m, l’eau en miroir.'
+}
+};
+function bioIle() {
+const e = window.ESSAI && window.ESSAI.essai();
+return e && consOn() ? String(e.id) : '';
+}
+function bioCharger() {
+const id = bioIle();
+if (BIO.pour === id) return;
+BIO.pour = id;
+BIO.L = [];
+BIO.n++;
+if (!id) return;
+try {
+const o = JSON.parse(localStorage.getItem(BIO_CLE) || '{}')[id];
+for (const q of Array.isArray(o) ? o : []) {
+const [k, t, x, z, r] = q;
+if (BIO_T[k] && BIO_TAILLES[t] && isFinite(x) && isFinite(z) && BIO.L.length < 40)
+BIO.L.push(bioNeuf(k, t, +x, +z, +r || 0));
+}
+} catch (e) {}
+}
+function bioGarder() {
+const id = bioIle();
+if (!id) return;
+try {
+const o = JSON.parse(localStorage.getItem(BIO_CLE) || '{}');
+o[id] = BIO.L.map(B => [
+B.k,
+B.t,
+Math.round(B.x * 10) / 10,
+Math.round(B.z * 10) / 10,
+Math.round(B.r * 100) / 100
+]);
+localStorage.setItem(BIO_CLE, JSON.stringify(o));
+} catch (e) {}
+}
+const bioNeuf = (k, t, x, z, r) => ({ k, t, x, z, r, R: BIO_T[k].R * BIO_TAILLES[t][1] }),
+bioNom = (k, t) => BIO_T[k].n + ' · ' + BIO_TAILLES[t][0],
+bioVus = () => !!(BIO.grp && BIO.grp.parent),
+bioSig = () => (bioVus() ? BIO.n + ':' + BIO.L.length : '');
+function bioRoue() {
+if (!rnIci() || !RN.on) return [];
+bioCharger();
+return Object.keys(BIO_T).map(k => {
+const t = BIO.item === k ? BIO.taille : 1,
+n = BIO.L.filter(B => B.k === k).length;
+return {
+id: 'bio:' + k,
+nom: BIO_T[k].n,
+icone: ROUEIC.dec,
+fiche: {
+cap: 'Biome · ' + BIO_TAILLES[t][0],
+nom: BIO_T[k].n,
+phrase: BIO_T[k].phrase + ' Choisis-la encore pour changer sa taille.',
+puces: [
+{ t: roueTaille(BIO_T[k].R * BIO_TAILLES[t][1]) },
+{ t: n ? 'Offerte · ' + n + ' sur ton île' : 'Offerte', sorte: 'ok' }
+]
+}
+};
+});
+}
+function bioChoix(id) {
+if (typeof id !== 'string' || !id.startsWith('bio:')) return false;
+const k = id.slice(4);
+if (!BIO_T[k] || !consOn()) return true;
+BIO.taille = BIO.item === k ? (BIO.taille + 1) % 3 : 1;
+lobTool('marteau');
+CONS.dep = '';
+CONS.cat = 'dec';
+LB.item = '';
+LB.rot = 0;
+BIO.item = k;
+toast(bioNom(k, BIO.taille) + ' (' + roueTaille(BIO_T[k].R * BIO_TAILLES[BIO.taille][1]) + ')');
+lobBar();
+return true;
+}
+function bioWhy(k, x, z, R) {
+if (BIO_T[k].bord) {
+if (Math.hypot(x, z) > RI - 5) return 'Trop près du bord de l’île';
+if (Math.hypot(x, z) < RI - R - 4) return 'Elle se pose au bord de l’île';
+if (Math.hypot(hAt(x + 2, z) - hAt(x - 2, z), hAt(x, z + 2) - hAt(x, z - 2)) / 4 > 0.22)
+return 'Sa vasque veut un replat';
+} else if (Math.hypot(x, z) > RI - 6 - R) return 'Trop près du bord de l’île';
+for (const B of save.vil) if (Math.hypot(B.x - x, B.z - z) < rOf(B) + R + 1) return 'Trop près : ' + CAT[B.t].n;
+if (typeof TGS !== 'undefined')
+for (const T of TGS.L || []) if (Math.hypot(T.x - x, T.z - z) < T.R + R) return 'Trop près d’une terrasse';
+if (citProche(x, z, R) || Math.hypot(x - PLANG_PLACE[0], z - PLANG_PLACE[1]) < PLANG_PLACE[2] + R + 2)
+return 'Trop près de la place';
+if (payNearRoad(x, z, Math.max(0, R - 2.8))) return 'Un chemin passe ici';
+for (const B of BIO.L) if (Math.hypot(B.x - x, B.z - z) < B.R + R) return 'Trop près : ' + BIO_T[B.k].n;
+if (BIO_T[k].eau) return bioPontPlan({ x, z, R }) ? '' : 'Il se pose sur une rivière, d’une rive à l’autre';
+if (typeof RNM !== 'undefined' && bioModeles(x, z, R)) return 'Trop près d’un hameau';
+let raide = 0;
+for (let a = 0; a < 12; a++) {
+const px = x + Math.sin(a * 0.5236) * R * (a % 2 ? 0.75 : 0.4),
+pz = z + Math.cos(a * 0.5236) * R * (a % 2 ? 0.75 : 0.4);
+if (Math.hypot(hAt(px + 1.5, pz) - hAt(px - 1.5, pz), hAt(px, pz + 1.5) - hAt(px, pz - 1.5)) / 3 > 0.45) raide++;
+}
+if (raide > 2 && !BIO_T[k].bord) return 'La pente est trop raide ici';
+for (let a = 0; a < 8; a++)
+if (packsDans(x + Math.sin(a * 0.785) * R * 0.7, z + Math.cos(a * 0.785) * R * 0.7, 0))
+return 'Les arbres de la forêt gênent';
+return '';
+}
+function bioGene(t, x, z) {
+if (!bioVus() || !CAT[t]) return '';
+const r = CAT[t].r || 2;
+for (const B of BIO.L) if (Math.hypot(B.x - x, B.z - z) < B.R * 0.9 + r) return 'Trop près : ' + BIO_T[B.k].n;
+return '';
+}
+const bioModeles = (x, z, R) =>
+!!(RNM.grp && RNM.grp.parent) && RNM.obs.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + R);
+const bioRingM = new THREE.MeshBasicMaterial({
+color: 0x7cf07a,
+transparent: true,
+opacity: 0.85,
+depthWrite: false,
+depthTest: false,
+fog: false,
+side: THREE.DoubleSide
+}),
+bioRing = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.2, 64), bioRingM);
+bioRing.rotation.x = -Math.PI / 2;
+bioRing.renderOrder = 5;
+bioRing.visible = false;
+bioRing.userData.rnSans = 1;
+lob.add(bioRing);
+function bioTick(free) {
+BIO.vise = null;
+if (BIO.item && (LB.tool !== 'marteau' || LB.item || !consOn() || !RN.on)) BIO.item = '';
+if (!free || LB.tool !== 'marteau' || !rnIci() || !RN.on || !consOn()) {
+bioRing.visible = false;
+return;
+}
+bioCharger();
+if (!BIO.item) {
+bioRing.visible = false;
+if (!LB.item && !LB.takeB && !LB.takeP && !CONS.B)
+BIO.vise = BIO.L.find(B => Math.hypot(B.x - LB.tx, B.z - LB.tz) < B.R) || null;
+return;
+}
+const R = BIO_T[BIO.item].R * BIO_TAILLES[BIO.taille][1],
+vise = Math.hypot(LB.tx - LB.x, LB.tz - LB.z),
+d = Math.max(vise, flying() ? 0 : Math.min(R, 8) + 3);
+BIO.x = d > vise + 0.01 ? LB.x - Math.sin(LB.yaw) * d : LB.tx;
+BIO.z = d > vise + 0.01 ? LB.z - Math.cos(LB.yaw) * d : LB.tz;
+BIO.why = bioWhy(BIO.item, BIO.x, BIO.z, R);
+if (BIO.rr !== R) {
+BIO.rr = R;
+bioRing.geometry.dispose();
+bioRing.geometry = new THREE.RingGeometry(R - 0.35, R, 96);
+}
+bioRing.visible = true;
+bioRing.position.set(BIO.x, hAt(BIO.x, BIO.z) + 0.3, BIO.z);
+bioRingM.color.setHex(BIO.why ? 0xff6b5a : 0x7cf07a);
+}
+function bioEtiquette() {
+if (LB.tool !== 'marteau' || !rnIci()) return null;
+if (BIO.item)
+return {
+t1: BIO.why || 'Poser ' + bioNom(BIO.item, BIO.taille) + ' · offerte',
+t2: 'Tourner',
+w: 'Poser',
+poor: !!BIO.why
+};
+if (BIO.vise) return { t1: 'Ranger ' + bioNom(BIO.vise.k, BIO.vise.t), w: 'Ranger', t3: null };
+return null;
+}
+function bioAct(n) {
+if (LB.tool !== 'marteau' || !rnIci()) return false;
+if (BIO.item) {
+if (n === 2) {
+LB.rot += Math.PI / 8;
+return true;
+}
+if (n !== 1) return true;
+if (BIO.why) {
+toast(BIO.why);
+return true;
+}
+const B = bioNeuf(BIO.item, BIO.taille, BIO.x, BIO.z, LB.yaw + LB.rot);
+BIO.L.push(B);
+BIO.n++;
+bioGarder();
+SND.play('place');
+if (typeof consFx === 'function') consFx(B.x, B.z, Math.min(B.R, 10), true);
+toast(bioNom(B.k, B.t) + ' : posée');
+return true;
+}
+if (n === 1 && BIO.vise) {
+const B = BIO.vise;
+BIO.L.splice(BIO.L.indexOf(B), 1);
+BIO.n++;
+BIO.vise = null;
+bioGarder();
+SND.play('place');
+toast(bioNom(B.k, B.t) + ' : rangée, elle est de nouveau dans la roue');
+LB.sig = '';
+return true;
+}
+return false;
+}
+function bioSol(x, z) {
+if (!bioVus()) return -1e9;
+for (const B of BIO.L) {
+const d = Math.hypot(B.x - x, B.z - z);
+if (d < B.R && B.sol) return B.sol(x, z, d);
+}
+return -1e9;
+}
+const BIO_MARCHE = { f: bioSol };
+const bioRizT = (h, P, b) => {
+const q = (h - P.h0) / P.pas,
+i = Math.floor(q);
+return P.h0 + P.pas * (i + Math.min(1, (q - i) / (b || P.b)));
+},
+bioRizB = (x, z, P) =>
+Math.max(
+P.bmin,
+Math.min(
+P.bmax,
+(P.talus * Math.hypot(hAt(x + 0.5, z) - hAt(x - 0.5, z), hAt(x, z + 0.5) - hAt(x, z - 0.5))) / P.pas
+)
+),
+bioRizD = (B, x, z) => {
+const a = Math.atan2(z - B.z, x - B.x);
+return Math.hypot(x - B.x, z - B.z) / (0.85 + 0.1 * Math.sin(2 * a + B.r * 2 + B.x) + 0.05 * Math.sin(5 * a + B.z));
+},
+bioRizBord = (d, R) => {
+const t = Math.max(0, Math.min(1, (R - d) / Math.max(2.5, R * 0.18)));
+return t * t * (3 - 2 * t);
+};
+function bioRizPlan(B, S) {
+const H = [];
+let lo = 1e9,
+hi = -1e9;
+for (let j = -6; j <= 6; j++)
+for (let i = -6; i <= 6; i++) {
+if (i * i + j * j > 36) continue;
+const h = hAt(B.x + (i * B.R) / 6, B.z + (j * B.R) / 6);
+H.push(h);
+lo = Math.min(lo, h);
+hi = Math.max(hi, h);
+}
+const P = Object.assign({ h0: 0, pas: BIO_PAS, talus: 1.3, bmin: 0.2, bmax: 0.62, d: 0.11, hd: 0.16 }, S);
+P.b = Math.max(P.bmin + 0.02, Math.min(0.5, (P.talus * (hi - lo)) / (2 * B.R) / P.pas + 0.1));
+let mieux = 1e9;
+for (let p = 0; p < 16; p++) {
+const Q = { h0: lo - P.pas + (p * P.pas) / 16, b: P.b, pas: P.pas };
+let c = 0;
+for (const h of H) {
+const q = (h - Q.h0) / P.pas,
+f = q - Math.floor(q);
+c += bioRizT(h, Q) - h + (f < P.b + 0.16 || f > 0.9 ? 1.5 : 0);
+}
+if (c < mieux) {
+mieux = c;
+P.h0 = Q.h0;
+}
+}
+return P;
+}
+const BIO_RIZ_PARS = 'varying float vBioQ;\nvarying float vBioW;\nvarying float vBioB;\nvarying vec2 vBioP;',
+BIO_RIZ_F = `{ float bq = fract(vBioQ), bb = vBioB;
+    vec3 herbe = mix(vec3(0.13, 0.33, 0.05), vec3(0.2, 0.46, 0.07), smoothstep(0.0, bb, bq));
+    vec3 terre = vec3(0.26, 0.17, 0.085), vase = vec3(0.085, 0.07, 0.045);
+    float digue = smoothstep(bb * 0.75, bb, bq) * (1.0 - smoothstep(bb + bioD * 0.75, bb + bioD, bq));
+    vec3 c = mix(herbe, vase, smoothstep(bb + bioD * 0.6, bb + bioD, bq));
+    c = mix(c, mix(terre, herbe, 0.3), digue);
+    // le pourtour : une diguette de terre, puis un talus d'herbe jusqu'au sol
+    c = mix(mix(terre, herbe, 0.35), c, smoothstep(0.97, 0.999, vBioW));
+    diffuseColor.rgb = mix(vec3(0.17, 0.42, 0.065), c, smoothstep(0.8, 0.93, vBioW)); }`;
+function bioRizMat(P) {
+const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
+m.onBeforeCompile = sh => {
+sh.uniforms.bioD = { value: P.d };
+sh.vertexShader = sh.vertexShader
+.replace(
+'#include <common>',
+'#include <common>\nattribute float bioQ;\nattribute float bioW;\nattribute float bioB;\n' + BIO_RIZ_PARS
+)
+.replace(
+'#include <begin_vertex>',
+'#include <begin_vertex>\nvBioQ = bioQ;\nvBioW = bioW;\nvBioB = bioB;\nvBioP = position.xz;'
+);
+sh.fragmentShader = sh.fragmentShader
+.replace('#include <common>', '#include <common>\nuniform float bioD;\n' + BIO_RIZ_PARS + '\n' + BIO_BRUIT)
+.replace('#include <color_fragment>', P.glsl || BIO_RIZ_F);
+};
+m.customProgramCacheKey = () => 'bioRiz' + (P.cle || '');
+return m;
+}
+function bioRizEau(P) {
+rnEauFaire();
+return new THREE.ShaderMaterial({
+uniforms: Object.assign({ bioD: { value: P.d } }, RNE.U, P.eau || {}),
+transparent: true,
+depthWrite: false,
+polygonOffset: true,
+polygonOffsetFactor: -2,
+polygonOffsetUnits: -2,
+vertexShader: RN_EAU_V.replace(
+'attribute float rnP;',
+'attribute float rnP; attribute float bioQ; attribute float bioB; attribute float bioW; varying float vBioQ; varying float vBioB; varying float vBioW;'
+).replace('void main(){', 'void main(){ vBioQ = bioQ; vBioB = bioB; vBioW = bioW;'),
+fragmentShader: RN_EAU_F.replace(
+'void main(){',
+'varying float vBioQ; varying float vBioB; varying float vBioW; uniform float bioD;\nvoid main(){ if (vBioQ < vBioB + bioD * 0.5 || vBioQ > 1.015 || vBioW < 0.985) discard;'
+).replace(
+'pow(1.0 - max(dot(n, v), 0.0), 4.0);',
+'pow(1.0 - max(dot(n, v), 0.0), 4.0); ' + (P.miroir || 'fr = 0.42 + 0.58 * fr;')
+)
+});
+}
+function bioRizTouffe() {
+const pos = [],
+col = [],
+idx = [];
+for (let b = 0; b < 6; b++) {
+const a = b * 1.047 + 0.3,
+l = 0.16 + (b % 3) * 0.07,
+h = 0.62 + (b % 2) * 0.16,
+c = Math.cos(a),
+s = Math.sin(a),
+o = pos.length / 3;
+for (const [f, w] of [
+[0, 0.05],
+[0.55, 0.04],
+[1, 0.004]
+])
+for (const sd of [-1, 1]) {
+pos.push(c * l * f * f - s * w * sd, h * f, s * l * f * f + c * w * sd);
+col.push(0.1 + 0.32 * f, 0.3 + 0.36 * f, 0.03 + 0.07 * f);
+}
+idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 2, o + 3, o + 4, o + 3, o + 5, o + 4);
+}
+const g = new THREE.BufferGeometry();
+g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+g.setIndex(idx);
+g.computeVertexNormals();
+const n = g.getAttribute('normal');
+for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+return g;
+}
+function bioRizBrins() {
+if (BIO.brins) return BIO.brins;
+const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+m.onBeforeCompile = sh => {
+sh.uniforms.bioT = RN.uT;
+sh.vertexShader = sh.vertexShader
+.replace('#include <common>', '#include <common>\nuniform float bioT;')
+.replace(
+'#include <begin_vertex>',
+'#include <begin_vertex>\n#ifdef USE_INSTANCING\ntransformed.x += sin(bioT * 1.6 + instanceMatrix[3].x * 0.5 + instanceMatrix[3].z * 0.35) * 0.09 * position.y * position.y;\n#endif'
+);
+};
+m.customProgramCacheKey = () => 'bioBrins';
+return (BIO.brins = { geo: bioRizTouffe(), mat: m });
+}
+function bioTerrasses(B, G, S) {
+const P = bioRizPlan(B, S),
+R = B.R,
+c = 0.5,
+n = Math.ceil((2 * R) / c),
+N = n + 1,
+X = i => B.x - R + (i * 2 * R) / n,
+Z = j => B.z - R + (j * 2 * R) / n,
+pos = new Float32Array(N * N * 3),
+aq = new Float32Array(N * N),
+aw = new Float32Array(N * N),
+ab = new Float32Array(N * N),
+idx = [];
+for (let j = 0; j < N; j++)
+for (let i = 0; i < N; i++) {
+let x = X(i),
+z = Z(j),
+h = hAt(x, z),
+q = (h - P.h0) / P.pas,
+f = q - Math.floor(q),
+b = bioRizB(x, z, P),
+marque = -1;
+const i0 = Math.floor(q);
+const k = i + j * N,
+w = bioRizBord(bioRizD(B, x, z), R),
+gx = hAt(x + 0.5, z) - hAt(x - 0.5, z),
+gz = hAt(x, z + 0.5) - hAt(x, z - 0.5),
+s = Math.hypot(gx, gz);
+if (w > 0.6 && s > 0.08) {
+const L = [0, b, b + P.d, 1];
+let dm = 9;
+L.forEach((t, m) => {
+const d = ((f - t) * P.pas) / s;
+if (Math.abs(d) < Math.abs(dm)) ((dm = d), (marque = m));
+});
+if (Math.abs(dm) < 0.24) {
+x -= (gx / s) * dm;
+z -= (gz / s) * dm;
+h = hAt(x, z);
+q = i0 + L[marque];
+} else marque = -1;
+}
+const bas = P.h0 + P.pas * i0,
+t =
+marque === 0
+? bas
+: marque === 1
+? bas + P.pas + P.hd
+: marque >= 2
+? bas + P.pas
+: bas + P.pas * Math.min(1, f / b) + (f > b && f < b + P.d ? P.hd * (1 - (f - b) / P.d) : 0);
+pos[k * 3] = x;
+ab[k] = b;
+pos[k * 3 + 1] =
+h + 0.04 + (t - h) * w + (w < 0.999 ? 0.3 * Math.min(1, (0.999 - w) / 0.05) * Math.min(1, w / 0.6) : 0);
+pos[k * 3 + 2] = z;
+aq[k] = q;
+aw[k] = w;
+}
+const eau = [],
+eq = [],
+eb = [],
+ew = [],
+ie = [];
+for (let j = 0; j < n; j++)
+for (let i = 0; i < n; i++) {
+const K = [i + j * N, i + 1 + j * N, i + (j + 1) * N, i + 1 + (j + 1) * N];
+if (K.every(k => aw[k] <= 0)) continue;
+idx.push(K[0], K[2], K[1], K[1], K[2], K[3]);
+if (K.every(k => aw[k] < 0.98)) continue;
+const b0 = Math.floor(Math.min(aq[K[0]], aq[K[1]], aq[K[2]], aq[K[3]])),
+b1 = Math.floor(Math.max(aq[K[0]], aq[K[1]], aq[K[2]], aq[K[3]]));
+for (let b = b0; b <= Math.min(b1, b0 + 3); b++) {
+if (!K.some(k => Math.floor(aq[k]) === b && aq[k] - b >= ab[k] + P.d * 0.5)) continue;
+const y = P.h0 + P.pas * (b + 1) + 0.04 + 0.06,
+o = eau.length / 3;
+for (const k of K) {
+eau.push(pos[k * 3], y, pos[k * 3 + 2]);
+eq.push(Math.max(-1, Math.min(aq[k] - b, 2)));
+eb.push(ab[k]);
+ew.push(aw[k]);
+}
+ie.push(o, o + 2, o + 1, o + 1, o + 2, o + 3);
+}
+}
+const g = new THREE.BufferGeometry();
+g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+g.setAttribute('bioQ', new THREE.BufferAttribute(aq, 1));
+g.setAttribute('bioW', new THREE.BufferAttribute(aw, 1));
+g.setAttribute('bioB', new THREE.BufferAttribute(ab, 1));
+g.setIndex(idx);
+g.computeVertexNormals();
+{
+const nn = g.attributes.normal.array;
+for (let k = 0; k < nn.length; k += 3) {
+const x = nn[k] * 0.45,
+y = nn[k + 1] * 0.45 + 0.55,
+z = nn[k + 2] * 0.45,
+l = Math.hypot(x, y, z);
+nn[k] = x / l;
+nn[k + 1] = y / l;
+nn[k + 2] = z / l;
+}
+}
+g.computeBoundingSphere();
+const corps = new THREE.Mesh(g, bioRizMat(P));
+corps.receiveShadow = true;
+corps.userData.rnSans = 1;
+G.add(corps);
+let tri = idx.length / 3;
+if (ie.length) {
+const ge = new THREE.BufferGeometry(),
+nn = new Float32Array(eau.length),
+ep = new Float32Array(eau.length / 3).fill(0.3);
+for (let i = 1; i < nn.length; i += 3) nn[i] = 1;
+ge.setAttribute('position', new THREE.Float32BufferAttribute(eau, 3));
+ge.setAttribute('normal', new THREE.BufferAttribute(nn, 3));
+ge.setAttribute('rnP', new THREE.BufferAttribute(ep, 1));
+ge.setAttribute('bioQ', new THREE.Float32BufferAttribute(eq, 1));
+ge.setAttribute('bioB', new THREE.Float32BufferAttribute(eb, 1));
+ge.setAttribute('bioW', new THREE.Float32BufferAttribute(ew, 1));
+ge.setIndex(ie);
+ge.computeBoundingSphere();
+const m = new THREE.Mesh(ge, bioRizEau(P));
+m.renderOrder = 2;
+G.add(m);
+tri += ie.length / 3;
+}
+if (P.riz) {
+const T = bioRizBrins(),
+cr = Math.cos(B.r),
+sr = Math.sin(B.r),
+M = [],
+D = new THREE.Object3D();
+for (let v = -R; v <= R; v += 0.95)
+for (let u = -R; u <= R; u += 0.7) {
+const jx = (pksHash(Math.round(u * 10), Math.round(v * 10), 31) - 0.5) * 0.22,
+x = B.x + cr * (u + jx) + sr * v,
+z = B.z - sr * (u + jx) + cr * v,
+d = bioRizD(B, x, z);
+if (bioRizBord(d, R) < 0.999) continue;
+const h = hAt(x, z),
+q = (h - P.h0) / P.pas,
+f = q - Math.floor(q);
+if (f < bioRizB(x, z, P) + P.d + 0.05 || f > 0.97) continue;
+const e = 0.85 + 0.4 * pksHash(Math.round(u * 10), Math.round(v * 10), 32);
+D.position.set(x, P.h0 + P.pas * (Math.floor(q) + 1) + 0.04, z);
+D.rotation.set(0, pksHash(Math.round(u * 10), Math.round(v * 10), 33) * 6.28, 0);
+D.scale.set(e, e, e);
+D.updateMatrix();
+M.push(D.matrix.clone());
+}
+if (M.length) {
+const im = new THREE.InstancedMesh(T.geo, T.mat, M.length);
+M.forEach((m, i) => im.setMatrixAt(i, m));
+im.frustumCulled = false;
+im.receiveShadow = true;
+im.userData.rnSans = 1;
+G.add(im);
+tri += M.length * 24;
+}
+}
+B.plan = P;
+B.sol = (x, z, d) => {
+const h = hAt(x, z);
+return h + 0.04 + (bioRizT(h, P, bioRizB(x, z, P)) - h) * bioRizBord(bioRizD(B, x, z), R);
+};
+return tri;
+}
+BIO_T.riziere.faire = (B, G) => bioTerrasses(B, G, { riz: true });
+BIO_T.riziere.dans = (B, x, z) => bioRizBord(bioRizD(B, x, z), B.R) > 0.2;
+async function bioFaire(cle) {
+BIO.enCours = true;
+try {
+const G = new THREE.Group();
+G.name = 'biomes';
+BIO.tri = 0;
+for (const B of BIO.L) {
+const g = new THREE.Group();
+g.name = B.k;
+B.sol = null;
+B.obs = [];
+B.plantes = B.brume = B.lod = null;
+B.tri = (await BIO_T[B.k].faire(B, g)) || 0;
+BIO.tri += B.tri;
+G.add(g);
+}
+const on = bioVus();
+if (BIO.grp) {
+if (on) lob.remove(BIO.grp);
+BIO.grp.traverse(o => {
+if ((o.isMesh || o.isPoints) && !o.isInstancedMesh && !o.userData.garde) o.geometry.dispose();
+});
+}
+BIO.grp = G;
+BIO.fait = cle;
+if (on) lob.add(G);
+} catch (e) {
+BIO.panne = String((e && e.message) || e);
+console.warn('biomes : ' + BIO.panne);
+}
+BIO.enCours = false;
+}
+function rnBioOter() {
+if (BIO.grp && BIO.grp.parent) {
+lob.remove(BIO.grp);
+BIO.pk = null;
+if (typeof packsPaysage === 'function') packsPaysage();
+}
+const i = LWALK.indexOf(BIO_MARCHE);
+if (i >= 0) LWALK.splice(i, 1);
+}
+function rnBioTick(cam, dt) {
+const on = rnOpt('bio') && !(RN.photo && RN.photo.bio === 0);
+bioCharger();
+if (!on || BIO.panne || !BIO.L.length) {
+rnBioOter();
+if (!BIO.L.length) BIO.fait = null;
+return;
+}
+BIO.att -= dt;
+const cle = BIO.n + '|' + (RN.sol || 0) + '|' + save.vil.length + '|' + ROADS.edges.length;
+if (BIO.fait !== cle && !BIO.enCours && BIO.att <= 0 && PKS.lib && (PKS.tuiles || []).some(U => U.loin)) {
+BIO.att = 1;
+bioFaire(cle);
+}
+if (!BIO.grp) return;
+if (!BIO.grp.parent) lob.add(BIO.grp);
+if (BIO.pk !== bioSig()) {
+BIO.pk = bioSig();
+if (typeof packsPaysage === 'function') packsPaysage();
+}
+if (LWALK.indexOf(BIO_MARCHE) < 0) LWALK.push(BIO_MARCHE);
+bioVie(cam, dt);
+}
+const bioHz = (B, i, s) => pksHash(Math.round(B.x * 3) + i * 7, Math.round(B.z * 3) - i * 3, s);
+function bioSemis(B, n, ecart, graine, r0, r1, pris) {
+const L = [];
+for (let e = 0; L.length < n && e < n * 16; e++) {
+const r = B.R * (r0 + (r1 - r0) * Math.sqrt(bioHz(B, e, graine))),
+a = bioHz(B, e, graine + 1) * 6.2832,
+x = B.x + Math.sin(a) * r,
+z = B.z + Math.cos(a) * r;
+if (L.some(p => Math.hypot(p[0] - x, p[1] - z) < ecart)) continue;
+if (pris && pris.some(p => Math.hypot(p[0] - x, p[1] - z) < ecart * 0.7 + (p[2] || 0))) continue;
+L.push([x, z, e]);
+}
+return L;
+}
+function bioPlante(B, k, p, graine, ech, col, o) {
+const lum = 0.85 + 0.3 * bioHz(B, p[2], graine + 2);
+return Object.assign(
+{
+k,
+x: p[0],
+z: p[1],
+y: hAt(p[0], p[1]) - 0.05,
+ry: bioHz(B, p[2], graine + 3) * 6.2832,
+s: PKS.lib[k].s * ech * (0.85 + 0.3 * bioHz(B, p[2], graine + 4)),
+col: col ? new THREE.Color(col[0] * lum, col[1] * lum, col[2] * lum) : null,
+site: B
+},
+o
+);
+}
+const bioChoix1 = (B, T, p, graine) => T[Math.floor(bioHz(B, p[2], graine) * T.length) % T.length];
+function bioPlanter(B, G, L) {
+if (!L.length) return 0;
+B.plantes = rnmNiveaux(L, G, B);
+let tri = 0;
+for (const t of L) {
+const e = PKS.lib[t.k];
+tri += e.moyen ? e.moyen.tri : e.tri;
+if (/Tree/.test(t.k)) B.obs.push([t.x, t.z, 0.45]);
+else if (/Rock/.test(t.k)) B.obs.push([t.x, t.z, Math.max(0.5, ((e.bb[3] - e.bb[0]) / 2) * t.s * 0.7)]);
+}
+return tri;
+}
+const BIO_BRUIT = `float bh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float bn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(bh(i), bh(i+vec2(1.,0.)), f.x), mix(bh(i+vec2(0.,1.)), bh(i+vec2(1.,1.)), f.x), f.y); }
+// des taches rondes semées au hasard (pétales, feuilles mortes) : 1 dans une tache ; g la taille des cases, d la part de cases prises
+float semis(vec2 p, float g, float d, out float id){ vec2 q = p * g, i = floor(q); id = bh(i + 3.1);
+  vec2 f = fract(q) - 0.5 - (vec2(bh(i), bh(i + 7.3)) - 0.5) * 0.55; float an = id * 6.28; f = vec2(cos(an) * f.x - sin(an) * f.y, sin(an) * f.x + cos(an) * f.y);
+  return (1.0 - smoothstep(0.16, 0.24, length(f * vec2(1.0, 1.7)))) * step(1.0 - d, bh(i + 1.7)); }`;
+function bioTapis(B, G, cle, glsl, o) {
+o = o || {};
+const R = B.R * (o.r || 1),
+c = o.c || 1,
+n = Math.ceil((2 * R) / c),
+N = n + 1,
+pos = new Float32Array(N * N * 3),
+aw = new Float32Array(N * N),
+au = new Float32Array(N * N * 2),
+idx = [],
+cr = Math.cos(B.r),
+sr = Math.sin(B.r);
+for (let j = 0; j < N; j++)
+for (let i = 0; i < N; i++) {
+const x = B.x - R + (i * 2 * R) / n,
+z = B.z - R + (j * 2 * R) / n,
+k = i + j * N,
+t = Math.max(0, Math.min(1, (1 - Math.hypot(x - B.x, z - B.z) / R) / (o.bord || 0.22)));
+pos[k * 3] = x;
+pos[k * 3 + 1] = hAt(x, z) + 0.07;
+pos[k * 3 + 2] = z;
+aw[k] = t * t * (3 - 2 * t);
+au[k * 2] = cr * (x - B.x) - sr * (z - B.z);
+au[k * 2 + 1] = sr * (x - B.x) + cr * (z - B.z);
+}
+for (let j = 0; j < n; j++)
+for (let i = 0; i < n; i++) {
+const K = [i + j * N, i + 1 + j * N, i + (j + 1) * N, i + 1 + (j + 1) * N];
+if (K.every(k => aw[k] <= 0)) continue;
+idx.push(K[0], K[2], K[1], K[1], K[2], K[3]);
+}
+const g = new THREE.BufferGeometry();
+g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+g.setAttribute('bioW', new THREE.BufferAttribute(aw, 1));
+g.setAttribute('bioU', new THREE.BufferAttribute(au, 2));
+g.setIndex(idx);
+g.computeVertexNormals();
+g.computeBoundingSphere();
+const m = new THREE.MeshLambertMaterial({
+color: 0xffffff,
+transparent: true,
+depthWrite: false,
+polygonOffset: true,
+polygonOffsetFactor: -1.5,
+polygonOffsetUnits: -1.5
+});
+m.onBeforeCompile = sh => {
+sh.vertexShader = sh.vertexShader
+.replace(
+'#include <common>',
+'#include <common>\nattribute float bioW;\nattribute vec2 bioU;\nvarying float vBioW;\nvarying vec2 vBioU;\nvarying vec2 vBioP;'
+)
+.replace(
+'#include <begin_vertex>',
+'#include <begin_vertex>\nvBioW = bioW;\nvBioU = bioU;\nvBioP = position.xz;'
+);
+sh.fragmentShader = sh.fragmentShader
+.replace(
+'#include <common>',
+'#include <common>\nvarying float vBioW;\nvarying vec2 vBioU;\nvarying vec2 vBioP;\n' + BIO_BRUIT
+)
+.replace(
+'#include <color_fragment>',
+'{ vec2 u = vBioU, p = vBioP; vec3 c = vec3(0.0); float a = 1.0;\n' +
+glsl +
+'\ndiffuseColor = vec4(c, a * vBioW); }'
+);
+};
+m.customProgramCacheKey = () => 'bioTapis' + cle;
+const M = new THREE.Mesh(g, m);
+M.receiveShadow = true;
+M.userData.rnSans = 1;
+M.renderOrder = 1;
+G.add(M);
+return idx.length / 3;
+}
+const BIO_PET_V = `attribute vec3 ph; uniform float t, ech, H; varying float vA; varying float vR; varying float vT;
+void main(){ float f = fract(t * 0.04 * ph.y + ph.x);
+  vec3 p = position + vec3(sin(t * 0.6 * ph.y + ph.x * 31.0) * 0.9 + f * 1.8, H * (1.0 - f) * (0.6 + 0.4 * fract(ph.x * 7.0)), cos(t * 0.5 * ph.y + ph.x * 17.0) * 0.9);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;
+  vA = smoothstep(0.0, 0.08, f) * (1.0 - smoothstep(0.93, 1.0, f)); vR = t * 1.3 * ph.y + ph.x * 50.0; vT = fract(ph.x * 13.0);
+  gl_PointSize = clamp(ph.z * ech / max(0.5, -mv.z), 1.0, 40.0); }`,
+BIO_PET_F = `uniform vec3 col, col2; uniform float lum; varying float vA; varying float vR; varying float vT;
+void main(){ vec2 q = gl_PointCoord - 0.5; float c = cos(vR), s = sin(vR); q = vec2(c * q.x - s * q.y, s * q.x + c * q.y); q.y *= 1.8 + 0.9 * sin(vR * 0.7);
+  if (length(q) > 0.5) discard; gl_FragColor = vec4(mix(col, col2, vT) * lum * (0.85 + 0.4 * q.x), vA); }`;
+function bioTombe(B, G, n, col, col2, H, taille) {
+const g = new THREE.BufferGeometry(),
+P = new Float32Array(n * 3),
+Q = new Float32Array(n * 3);
+for (let i = 0; i < n; i++) {
+const r = B.R * 0.85 * Math.sqrt(bioHz(B, i, 61)),
+a = bioHz(B, i, 62) * 6.2832,
+x = B.x + Math.sin(a) * r,
+z = B.z + Math.cos(a) * r;
+P[i * 3] = x;
+P[i * 3 + 1] = hAt(x, z) + 0.1;
+P[i * 3 + 2] = z;
+Q[i * 3] = bioHz(B, i, 63);
+Q[i * 3 + 1] = 0.6 + 0.8 * bioHz(B, i, 64);
+Q[i * 3 + 2] = taille * (0.7 + 0.6 * bioHz(B, i, 65));
+}
+g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+g.setAttribute('ph', new THREE.BufferAttribute(Q, 3));
+const p = new THREE.Points(
+g,
+new THREE.ShaderMaterial({
+uniforms: {
+t: RN.uT,
+ech: BIO.uE,
+lum: BIO.uL,
+H: { value: H },
+col: { value: new THREE.Vector3(col[0], col[1], col[2]) },
+col2: { value: new THREE.Vector3(col2[0], col2[1], col2[2]) }
+},
+vertexShader: BIO_PET_V,
+fragmentShader: BIO_PET_F,
+transparent: true,
+depthWrite: false
+})
+);
+p.frustumCulled = false;
+p.renderOrder = 3;
+G.add(p);
+}
+function bioLucioles(B, G, n, col, taille) {
+const g = new THREE.BufferGeometry(),
+P = new Float32Array(n * 3),
+Q = new Float32Array(n * 3);
+for (let i = 0; i < n; i++) {
+const r = B.R * 0.9 * Math.sqrt(bioHz(B, i, 71)),
+a = bioHz(B, i, 72) * 6.2832,
+x = B.x + Math.sin(a) * r,
+z = B.z + Math.cos(a) * r;
+P[i * 3] = x;
+P[i * 3 + 1] = hAt(x, z) + 0.5 + 2.5 * bioHz(B, i, 73);
+P[i * 3 + 2] = z;
+Q[i * 3] = bioHz(B, i, 74);
+Q[i * 3 + 1] = 0.6 + 0.8 * bioHz(B, i, 75);
+Q[i * 3 + 2] = taille * (0.7 + 0.6 * bioHz(B, i, 76));
+}
+g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+g.setAttribute('ph', new THREE.BufferAttribute(Q, 3));
+const p = new THREE.Points(
+g,
+new THREE.ShaderMaterial({
+uniforms: { t: RN.uT, k: BIO.uN, ech: BIO.uE, col: { value: new THREE.Vector3(col[0], col[1], col[2]) } },
+vertexShader: RN_LUEUR_V,
+fragmentShader: RN_LUEUR_F,
+transparent: true,
+blending: THREE.AdditiveBlending,
+depthWrite: false
+})
+);
+p.frustumCulled = false;
+p.renderOrder = 4;
+G.add(p);
+}
+function bioBrume(B, G, n, places) {
+if (!BIO.brumeT) {
+const cv = document.createElement('canvas');
+cv.width = 128;
+cv.height = 64;
+const c = cv.getContext('2d'),
+gr = c.createRadialGradient(64, 32, 0, 64, 32, 32);
+gr.addColorStop(0, 'rgba(255,255,255,1)');
+gr.addColorStop(0.45, 'rgba(255,255,255,.5)');
+gr.addColorStop(1, 'rgba(255,255,255,0)');
+c.setTransform(2, 0, 0, 1, -64, 0);
+c.fillStyle = gr;
+c.fillRect(0, 0, 128, 64);
+BIO.brumeT = new THREE.CanvasTexture(cv);
+}
+B.brume = [];
+const mats = [0, 1, 2].map(
+() => new THREE.SpriteMaterial({ map: BIO.brumeT, transparent: true, opacity: 0.2, depthWrite: false, fog: false })
+);
+for (let i = 0; i < n; i++) {
+const r = B.R * 0.8 * Math.sqrt(bioHz(B, i, 51)),
+a = bioHz(B, i, 52) * 6.2832,
+Q = places && places[i],
+x = Q ? Q[0] : B.x + Math.sin(a) * r,
+z = Q ? Q[2] : B.z + Math.cos(a) * r,
+s = Q ? Q[3] : (5 + 5 * bioHz(B, i, 53)) * Math.min(1.3, B.R / 13),
+sp = new THREE.Sprite(mats[i % 3]);
+sp.position.set(
+x,
+Q
+? Q[1]
+: Math.max(hAt(x, z), hAt(x + 3, z), hAt(x - 3, z), hAt(x, z + 3), hAt(x, z - 3)) +
+s * 0.3 +
+0.1 +
+0.5 * bioHz(B, i, 54),
+z
+);
+sp.scale.set(s * (Q ? 1.5 : 2.4), s * (Q ? 1 : 0.6), 1);
+sp.userData = { x, z, ph: bioHz(B, i, 55) * 6.28, rnSans: 1, k: Q ? 0.35 : 1 };
+sp.renderOrder = 3;
+G.add(sp);
+B.brume.push(sp);
+}
+B.brumeM = mats;
+}
+function bioVie(cam, dt) {
+const nuit = Math.min(1, (RN.A.nuit || 0) * 1.5);
+BIO.uE.value = (RN.H * 0.5) / Math.tan((cam.fov * Math.PI) / 360);
+BIO.uL.value = 1 - 0.72 * nuit;
+BIO.uN.value = nuit;
+BIO.uA.value = 0.5 * (1 - nuit) * (1 - nuit);
+if (typeof RNM !== 'undefined' && RNM.mat) RNM.mat.on.emissiveIntensity = 2.6 * nuit;
+const t = RN.uT.value;
+for (const B of BIO.L) {
+if (B.plantes) rnmArbresTick(cam, B.plantes);
+if (B.brume) {
+const f = lob.fog ? lob.fog.color : null;
+B.brumeM.forEach((m, i) => {
+if (f) m.color.setRGB(0.55 + 0.45 * f.r, 0.57 + 0.43 * f.g, 0.6 + 0.4 * f.b);
+m.opacity = (0.34 + 0.08 * Math.sin(t * 0.21 + i * 2.1)) * (1 - 0.3 * nuit);
+});
+for (const s of B.brume) {
+s.position.x = s.userData.x + Math.sin(t * 0.07 + s.userData.ph) * 2.2 * s.userData.k;
+s.position.z = s.userData.z + Math.cos(t * 0.05 + s.userData.ph * 1.7) * 2.2 * s.userData.k;
+}
+}
+if (B.lod) {
+const d = Math.hypot(cam.position.x - B.x, cam.position.z - B.z),
+p = d < (B.lod.pres.visible ? 64 : 56);
+B.lod.pres.visible = p;
+B.lod.loin.visible = !p;
+}
+}
+}
+const bioNb = (B, pas) => Math.max(3, Math.round((B.R * B.R * 1.7) / (pas * pas)));
+function bioCerisaie(B, G) {
+const A = bioSemis(B, bioNb(B, 6.2), 4.6, 11, 0.08, 0.8),
+L = A.map(p =>
+bioPlante(B, bioChoix1(B, ['NormalTree_1', 'NormalTree_2'], p, 12), p, 13, 0.5, bioChoix1(B, RNM_ROSE, p, 14))
+),
+pris = A.map(p => [p[0], p[1], 1.2]);
+for (const p of bioSemis(B, Math.round(bioNb(B, 6.2) * 0.6), 2.6, 15, 0.1, 0.86, pris))
+L.push(bioPlante(B, bioChoix1(B, ['Bush_Flowers', 'Bush_Small', 'Bush'], p, 16), p, 17, 0.8, [1, 0.72, 0.82]));
+for (const p of bioSemis(B, Math.max(2, Math.round(bioNb(B, 6.2) * 0.35)), 3, 18, 0.2, 0.8, pris))
+L.push(bioPlante(B, 'Flower_1_Clump', p, 19, 1.3, null, { pres: 26 }));
+let tri = bioPlanter(B, G, L);
+tri += bioTapis(
+B,
+G,
+'cer',
+`float id, id2, m = smoothstep(0.3, 0.72, bn(p * 0.28)), d = 0.3 + 0.65 * m;
+    float s = max(semis(p, 3.4, d, id), semis(p + 3.7, 2.3, d * 0.7, id2));
+    c = mix(vec3(1.0, 0.62, 0.76), vec3(1.0, 0.84, 0.9), id); a = max(s * 0.96, m * 0.34 * (0.6 + 0.4 * bn(p * 2.3)));`
+);
+bioTombe(B, G, Math.round(bioNb(B, 6.2) * 22), [1, 0.7, 0.8], [1, 0.88, 0.92], 6.5, 0.17);
+return tri;
+}
+const BIO_ROUX = [
+[0.78, 0.42, 0.12],
+[0.66, 0.28, 0.1],
+[0.82, 0.56, 0.16]
+];
+function bioAutomne(B, G) {
+const A = bioSemis(B, bioNb(B, 6), 4.6, 21, 0.08, 0.8),
+L = A.map(p =>
+bioPlante(
+B,
+bioChoix1(B, ['NormalTree_3', 'NormalTree_4', 'NormalTree_3', 'BirchTree_1', 'BirchTree_3'], p, 22),
+p,
+23,
+0.7,
+bioChoix1(B, RNM_AUTOMNE, p, 24)
+)
+),
+pris = A.map(p => [p[0], p[1], 1.2]);
+for (const p of bioSemis(B, Math.round(bioNb(B, 6) * 0.7), 2.6, 25, 0.1, 0.86, pris))
+L.push(
+bioPlante(
+B,
+bioChoix1(B, ['Bush', 'Bush_Large', 'Bush_Small'], p, 26),
+p,
+27,
+0.85,
+bioChoix1(B, BIO_ROUX, p, 28)
+)
+);
+for (const p of bioSemis(B, Math.max(1, Math.round(bioNb(B, 6) * 0.25)), 5, 29, 0.2, 0.8, pris))
+L.push(bioPlante(B, bioChoix1(B, ['Rock_1', 'Rock_2', 'Rock_4'], p, 30), p, 31, 0.55, null));
+let tri = bioPlanter(B, G, L);
+tri += bioTapis(
+B,
+G,
+'aut',
+`float id, id2, m = smoothstep(0.25, 0.7, bn(p * 0.28)), d = 0.45 + 0.5 * m;
+    float s = max(semis(p, 2.6, d, id), semis(p + 5.3, 1.8, d * 0.7, id2));
+    c = mix(mix(vec3(0.86, 0.3, 0.07), vec3(0.98, 0.66, 0.12), id), vec3(0.62, 0.16, 0.06), step(0.72, id));
+    a = max(s * 0.96, m * 0.4 * (0.6 + 0.4 * bn(p * 2.3))); c = mix(vec3(0.6, 0.3, 0.1), c, s);`
+);
+bioTombe(B, G, Math.round(bioNb(B, 6) * 10), [0.95, 0.45, 0.1], [0.85, 0.2, 0.08], 8, 0.22);
+return tri;
+}
+function bioBosquetBrume(B, G) {
+const A = bioSemis(B, bioNb(B, 5.2), 4, 41, 0.05, 0.82),
+L = A.map(p =>
+bioPlante(
+B,
+bioChoix1(B, ['PineTree_1', 'PineTree_2', 'BirchTree_2', 'PineTree_2', 'BirchTree_1', 'PineTree_3'], p, 42),
+p,
+43,
+0.8,
+[0.2 + 0.1 * bioHz(B, p[2], 44), 0.36, 0.3]
+)
+),
+pris = A.map(p => [p[0], p[1], 1.2]);
+for (const p of bioSemis(B, Math.max(2, Math.round(bioNb(B, 5.2) * 0.3)), 4, 45, 0.15, 0.85, pris))
+L.push(bioPlante(B, bioChoix1(B, ['Rock_3', 'Rock_5', 'Rock_1'], p, 46), p, 47, 0.6, null));
+for (const p of bioSemis(B, Math.round(bioNb(B, 5.2) * 0.5), 2.6, 48, 0.1, 0.86, pris))
+L.push(bioPlante(B, bioChoix1(B, ['Bush', 'Bush_Large'], p, 49), p, 50, 0.8, [0.2, 0.34, 0.27]));
+const tri = bioPlanter(B, G, L);
+bioBrume(B, G, Math.round(bioNb(B, 5.2) * 1.8));
+bioLucioles(B, G, Math.round(bioNb(B, 5.2) * 4), [0.75, 1, 0.45], 0.5);
+return tri;
+}
+Object.assign(BIO_T, {
+cerisaie: {
+n: 'Cerisaie',
+R: 13,
+phrase: 'Des cerisiers en fleurs, leurs pétales au sol et dans le vent.',
+faire: bioCerisaie
+},
+automne: {
+n: 'Bosquet d’automne',
+R: 13,
+phrase: 'Des érables rouges et or, les feuilles tombent sans fin.',
+faire: bioAutomne
+},
+brume: {
+n: 'Bosquet de brume',
+R: 13,
+phrase: 'Des pins et des bouleaux dans une brume basse ; des lucioles la nuit.',
+faire: bioBosquetBrume,
+dans: () => false
+}
+});
+const BIO_UV = {
+jaune: [0.465, 0.406, 0.777, 0.766],
+feuille: [0.06, 0.785, 0.335, 0.985],
+ronde: [0.422, 0.79, 0.664, 0.985],
+vert: [0.5, 0.87, 0.56, 0.92],
+violet: [0.115, 0.5, 0.175, 0.56]
+};
+function bioFleursMat() {
+if (BIO.fleursM) return BIO.fleursM;
+const src = PKS.lib.Flower_4_Clump.G.children[0].material,
+c = src.clone();
+c.name = 'rn_bio_fleurs';
+c.side = THREE.DoubleSide;
+c.alphaTest = 0.5;
+c.transparent = false;
+c.vertexColors = true;
+c.onBeforeCompile = sh => {
+(RN.feuilles.get(src) || src.onBeforeCompile).call(c, sh);
+sh.uniforms.bioT = RN.uT;
+sh.vertexShader = sh.vertexShader
+.replace('#include <common>', '#include <common>\nuniform float bioT;')
+.replace(
+'#include <begin_vertex>',
+'#include <begin_vertex>\n#ifdef USE_INSTANCING\ntransformed.x += sin(bioT * 1.5 + instanceMatrix[3].x * 0.5 + instanceMatrix[3].z * 0.35) * 0.05 * position.y * position.y;\n#endif'
+);
+};
+c.customProgramCacheKey = () => 'bioFleurs';
+return (BIO.fleursM = c);
+}
+function bioQuads() {
+const P = [],
+U = [],
+C = [],
+I = [];
+return {
+quad(a, b, c, d, r, col) {
+const o = P.length / 3;
+P.push(...a, ...b, ...c, ...d);
+U.push(r[0], r[3], r[2], r[3], r[0], r[1], r[2], r[1]);
+for (let i = 0; i < 4; i++) C.push(...(col || [1, 1, 1]));
+I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2);
+},
+geo() {
+const g = new THREE.BufferGeometry(),
+N = new Float32Array(P.length);
+for (let i = 1; i < N.length; i += 3) N[i] = 1;
+g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+g.setIndex(I);
+g.computeBoundingSphere();
+return { geo: g, tri: I.length / 3 };
+}
+};
+}
+function bioTournesol() {
+if (BIO.tournesol) return BIO.tournesol;
+const Q = bioQuads(),
+tige = [0.62, 0.78, 0.45];
+Q.quad([-0.03, 0, 0], [0.03, 0, 0], [-0.025, 1.46, 0.02], [0.025, 1.46, 0.02], BIO_UV.vert, tige);
+Q.quad([0, 0, -0.03], [0, 0, 0.03], [0, 1.46, -0.005], [0, 1.46, 0.045], BIO_UV.vert, tige);
+[
+[0.42, 0.3, 0.4],
+[0.72, 2.6, 0.36],
+[0.98, 4.5, 0.32],
+[1.18, 1.4, 0.26]
+].forEach(([y, a, l]) => {
+const c = Math.cos(a),
+s = Math.sin(a),
+w = l * 0.3;
+Q.quad(
+[-s * w, y - 0.02, c * w],
+[c * l - s * w, y + 0.1, s * l + c * w],
+[s * w, y - 0.02, -c * w],
+[c * l + s * w, y + 0.1, s * l - c * w],
+BIO_UV.feuille,
+[0.85, 0.95, 0.7]
+);
+});
+const h = 0.27,
+cy = 1.5,
+ty = Math.cos(0.35) * h,
+tz = Math.sin(0.35) * h,
+tete = (r, e, dz, rect, col) =>
+Q.quad(
+[-h * e, cy - ty * e, 0.05 + tz * e + dz],
+[h * e, cy - ty * e, 0.05 + tz * e + dz],
+[-h * e, cy + ty * e, 0.05 - tz * e + dz],
+[h * e, cy + ty * e, 0.05 - tz * e + dz],
+rect,
+col
+);
+tete(0, 1, 0, BIO_UV.jaune, [1.12, 1.0, 0.72]);
+tete(0, 0.42, 0.014, BIO_UV.ronde, [1.25, 0.5, 0.25]);
+tete(0, 0.5, -0.014, BIO_UV.ronde, [0.95, 1.1, 0.7]);
+return (BIO.tournesol = Q.geo());
+}
+function bioLavande() {
+if (BIO.lavande) return BIO.lavande;
+const Q = bioQuads();
+for (let i = 0; i < 5; i++) {
+const a = i * 1.2566 + 0.4,
+c = Math.cos(a),
+s = Math.sin(a),
+w = 0.11;
+Q.quad(
+[c * 0.03 - s * w, 0, s * 0.03 + c * w],
+[c * 0.03 + s * w, 0, s * 0.03 - c * w],
+[c * 0.2 - s * w, 0.3, s * 0.2 + c * w],
+[c * 0.2 + s * w, 0.3, s * 0.2 - c * w],
+BIO_UV.ronde,
+[0.72, 0.9, 0.8]
+);
+}
+for (let i = 0; i < 7; i++) {
+const a = i * 0.8976 + (i % 2) * 0.2,
+k = i === 6 ? 0.25 : 1,
+c = Math.cos(a) * k,
+s = Math.sin(a) * k,
+nx = -Math.sin(a),
+nz = Math.cos(a),
+w = 0.032,
+h1 = 0.36 + (i % 3) * 0.03,
+h2 = 0.6 + (i % 2) * 0.06,
+pt = (r, y, e) => [c * r + nx * w * e, y, s * r + nz * w * e];
+Q.quad(
+pt(0.05, 0.12, -0.5),
+pt(0.05, 0.12, 0.5),
+pt(0.2, h1, -0.5),
+pt(0.2, h1, 0.5),
+BIO_UV.vert,
+[0.72, 0.9, 0.78]
+);
+Q.quad(pt(0.2, h1, -1), pt(0.2, h1, 1), pt(0.31, h2, -0.7), pt(0.31, h2, 0.7), BIO_UV.violet, [
+0.78 + (i % 3) * 0.06,
+0.66,
+1.1
+]);
+}
+return (BIO.lavande = Q.geo());
+}
+function bioRangs(B, G, P, o) {
+const cr = Math.cos(B.r),
+sr = Math.sin(B.r),
+M = [],
+D = new THREE.Object3D();
+for (let v = -Math.floor(B.R / o.rang) * o.rang; v <= B.R; v += o.rang)
+for (let u = -B.R; u <= B.R; u += o.pas) {
+const iu = Math.round(u * 10),
+iv = Math.round(v * 10),
+uu = u + (pksHash(iu, iv, 34) - 0.5) * o.pas * 0.35,
+vv = v + (pksHash(iu, iv, 35) - 0.5) * o.rang * 0.12;
+if (!o.zone(uu, vv)) continue;
+const x = B.x + cr * uu + sr * vv,
+z = B.z - sr * uu + cr * vv,
+e = o.ech * (0.82 + 0.36 * pksHash(iu, iv, 36));
+D.position.set(x, hAt(x, z) + 0.02, z);
+D.rotation.set(0, o.face ? B.r + (pksHash(iu, iv, 37) - 0.5) * 0.7 : pksHash(iu, iv, 37) * 6.28, 0);
+D.scale.set(e, e * (o.haut || 1), e);
+D.updateMatrix();
+M.push(D.matrix.clone());
+}
+if (!M.length) return 0;
+const im = new THREE.InstancedMesh(P.geo, bioFleursMat(), M.length);
+M.forEach((m, i) => im.setMatrixAt(i, m));
+im.frustumCulled = false;
+im.receiveShadow = true;
+im.userData.rnSans = 1;
+G.add(im);
+return M.length * P.tri;
+}
+function bioCypres(B, pl, graine) {
+const cr = Math.cos(B.r),
+sr = Math.sin(B.r);
+return pl.map(([u, v], i) => {
+const t = bioPlante(
+B,
+'Bush_Large',
+[B.x + cr * u + sr * v, B.z - sr * u + cr * v, i],
+graine,
+4.6,
+[0.1, 0.25, 0.12],
+{ sx: 0.24 }
+);
+B.obs.push([t.x, t.z, 0.6]);
+return t;
+});
+}
+function bioChampLavande(B, G) {
+const R = B.R,
+n = Math.max(2, Math.round(R / 4.5)),
+pl = [];
+for (let i = 0; i < n; i++) pl.push([-R * 0.86, (i - (n - 1) / 2) * 4.4], [R * 0.86, (i - (n - 1) / 2) * 4.4 + 2.2]);
+let tri = bioPlanter(
+B,
+G,
+bioCypres(
+B,
+pl.filter(p => Math.hypot(p[0], p[1]) < R * 0.93),
+81
+)
+);
+tri += bioTapis(
+B,
+G,
+'lav',
+`float r = abs(fract(u.y / 1.6) - 0.5) * 2.0;
+    c = mix(vec3(0.5, 0.39, 0.25), vec3(0.4, 0.3, 0.18), bn(p * 1.9)) * (0.82 + 0.18 * smoothstep(0.9, 0.4, r));
+    c = mix(c, vec3(0.24, 0.4, 0.1), smoothstep(0.55, 0.8, bn(p * 0.6)) * 0.5);`
+);
+tri += bioRangs(B, G, bioLavande(), {
+rang: 1.6,
+pas: 0.62,
+ech: 1.3,
+zone: (u, v) => Math.hypot(u, v) < R * 0.8 && Math.abs(u) > 0.9
+});
+return tri;
+}
+function bioChampTournesols(B, G) {
+const R = B.R;
+let tri = bioTapis(
+B,
+G,
+'tou',
+`c = mix(vec3(0.36, 0.28, 0.15), vec3(0.25, 0.36, 0.1), smoothstep(0.3, 0.75, bn(p * 0.9)));
+    c *= 0.85 + 0.15 * bn(p * 3.1);`
+);
+tri += bioRangs(B, G, bioTournesol(), {
+rang: 1.05,
+pas: 0.72,
+ech: 1,
+haut: 1.08,
+face: true,
+zone: (u, v) => Math.hypot(u, v) < R * 0.82
+});
+return tri;
+}
+async function bioKit(B, G, recette) {
+await rnmMats();
+const F = { brique: rnmCode(), platre: rnmCode(), tuile: rnmCode(), bois: rnmCode(), on: rnmCode(), off: rnmCode() },
+omb = rnmCode(),
+obs = [],
+R = await pksKitConstruire(0, (put, boites, pieces) => recette(pieces, F, obs, omb)),
+pres = new THREE.Group(),
+loin = new THREE.Group(),
+poser = (geo, M, grp) => {
+geo.computeBoundingSphere();
+const m = new THREE.Mesh(geo, M);
+m.userData.rnSans = 1;
+m.receiveShadow = !M.isMeshBasicMaterial;
+grp.add(m);
+};
+for (const { geo, M } of R.meshes) poser(geo, M, pres);
+for (const k in F) if (F[k].n()) poser(F[k].geo(), RNM.mat[k], loin);
+loin.visible = false;
+G.add(pres, loin);
+if (loin.children.length) B.lod = { pres, loin };
+if (omb.n()) {
+const g = omb.geo();
+g.computeBoundingSphere();
+G.add(new THREE.Mesh(g, RNM.mat.ombre));
+}
+for (const o of obs) B.obs.push(o);
+return R.tri;
+}
+async function bioMas(B, G) {
+const R = B.R,
+cr = Math.cos(B.r),
+sr = Math.sin(B.r),
+W = (u, v) => [B.x + cr * u + sr * v, B.z - sr * u + cr * v],
+L = bioCypres(
+B,
+[
+[-6.2, 5.2],
+[6.4, 5.6],
+[-7.4, -6.5]
+].filter(p => Math.hypot(p[0], p[1]) < R * 0.9),
+91
+);
+let tri = await bioKit(B, G, async (pieces, F, obs, omb) => {
+await rnmMaison(pieces, RNM_MAS, B.x, B.z, B.r, 57, obs, omb, F);
+for (const [u, v, ry, e] of [
+[5.6, 2.4, 0.3, 0.85],
+[6.3, 1.5, 1.1, 0.7]
+]) {
+const p = W(u, v);
+await rnmKit(pieces, 'Prop_Crate', p[0], hAt(p[0], p[1]) - 0.03, p[1], B.r + ry, [e, e, e]);
+obs.push([p[0], p[1], 0.6]);
+}
+});
+[
+[7.6, -3.2, 0.3],
+[-6.6, 1.2, 0.26]
+].forEach(([u, v, e], i) => {
+if (Math.hypot(u, v) < R * 0.85) L.push(bioPlante(B, i ? 'Rock_2' : 'Rock_1', [...W(u, v), i + 7], 92, e, null));
+});
+tri += bioPlanter(B, G, L);
+tri += bioTapis(
+B,
+G,
+'mas',
+`float cour = 1.0 - smoothstep(4.0, 7.5, length(u - vec2(0.0, 6.0)));
+    c = mix(vec3(0.55, 0.47, 0.33), vec3(0.47, 0.39, 0.26), bn(p * 1.7)); a = cour * (0.75 + 0.25 * bn(p * 4.0));`
+);
+tri += bioRangs(B, G, bioLavande(), {
+rang: 1.5,
+pas: 0.62,
+ech: 1.2,
+zone: (u, v) => v > 6.2 && v < R * 0.86 && Math.abs(u) > 1.1 && Math.abs(u) < R * 0.6 && Math.hypot(u, v) < R * 0.9
+});
+return tri;
+}
+Object.assign(BIO_T, {
+lavande: {
+n: 'Champ de lavande',
+R: 14,
+phrase: 'Des rangs de lavande et une allée, entre deux haies de cyprès. « Tourner » tourne les rangs.',
+faire: bioChampLavande
+},
+tournesols: {
+n: 'Champ de tournesols',
+R: 13,
+phrase: 'Des tournesols en rangs serrés, tous tournés du même côté : « Tourner » choisit lequel.',
+faire: bioChampTournesols
+},
+mas: {
+n: 'Mas de pierre',
+R: 12,
+phrase: 'Une longue maison de pierre, ses cyprès, son carré de lavande. Les fenêtres s’allument la nuit.',
+faire: bioMas,
+dans: (B, x, z) => Math.hypot(x - B.x, z - B.z) < B.R * 0.72
+}
+});
+const BIO_JADE_F = `{ float bq = fract(vBioQ), bb = vBioB;
+    float veine = smoothstep(0.35, 0.8, bn(vBioP * vec2(1.3, 1.3) + bq * 3.0));
+    vec3 pierre = mix(vec3(0.95, 0.91, 0.8), vec3(0.82, 0.7, 0.5), veine * 0.55) * (0.86 + 0.14 * smoothstep(0.0, bb, bq));
+    vec3 fond = mix(vec3(0.55, 0.85, 0.72), vec3(0.8, 0.92, 0.82), bn(vBioP * 0.9));
+    vec3 c = mix(pierre, fond, smoothstep(bb + bioD * 0.75, bb + bioD, bq));
+    c = mix(pierre, c, smoothstep(0.97, 0.999, vBioW));
+    diffuseColor.rgb = mix(vec3(0.17, 0.42, 0.065), c, smoothstep(0.6, 0.86, vBioW)); }`;
+function bioJade(B, G) {
+let tri = bioTerrasses(B, G, {
+cle: 'jade',
+pas: 0.8,
+talus: 0.6,
+bmin: 0.12,
+bmax: 0.5,
+d: 0.2,
+hd: 0.13,
+glsl: BIO_JADE_F,
+eau: { shal: { value: new THREE.Vector3(0.42, 0.93, 0.76) }, deep: { value: new THREE.Vector3(0.1, 0.66, 0.56) } },
+miroir: 'fr = 0.06 + 0.5 * fr;'
+});
+const L = [];
+for (const p of bioSemis(B, Math.max(4, Math.round(B.R * 0.55)), 3, 101, 0.8, 0.97))
+L.push(
+bioPlante(
+B,
+bioChoix1(B, ['Rock_1', 'Rock_2', 'Rock_3', 'Rock_5', 'Rock_4'], p, 102),
+p,
+103,
+0.3 + 0.3 * bioHz(B, p[2], 104),
+[0.95, 0.9, 0.78],
+{
+tout: true
+}
+)
+);
+for (const p of bioSemis(
+B,
+Math.max(3, Math.round(B.R * 0.4)),
+3,
+105,
+0.84,
+0.98,
+L.map(t => [t.x, t.z, 1])
+))
+L.push(bioPlante(B, bioChoix1(B, ['Bush_Small', 'Bush', 'Plant_1'], p, 106), p, 107, 0.75, null));
+tri += bioPlanter(B, G, L);
+return tri;
+}
+const BIO_ARC_V =
+'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+BIO_ARC_F = `varying vec2 vU; uniform float k;
+void main(){ float h = (1.0 - vU.y) * 0.78; vec3 c = clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
+  float a = sin(vU.y * 3.1416) * smoothstep(0.0, 0.22, vU.x) * (1.0 - smoothstep(0.7, 1.0, vU.x));
+  gl_FragColor = vec4(mix(vec3(1.0), c, 0.8), a * k); }`;
+const bioBord = B => {
+const d = Math.hypot(B.x, B.z) || 1;
+return [B.x / d, B.z / d, RI - d];
+};
+function bioChute(B, G) {
+rnEauFaire();
+const [nx, nz, dist] = bioBord(B),
+R = B.R,
+rp = R * 0.3,
+w = R * 0.16,
+tx = -nz,
+tz = nx,
+L0 = dist + 0.4,
+P = [],
+N = [],
+E = [],
+I = [],
+y0 = hAt(B.x, B.z) + 0.28,
+rang = (x, z, y, lw, ny, ep, bords) => {
+for (const sd of [-1, 0, 1]) {
+P.push(x + tx * lw * sd, y, z + tz * lw * sd);
+N.push(nx * Math.sqrt(1 - ny * ny), ny, nz * Math.sqrt(1 - ny * ny));
+E.push(sd ? bords : ep);
+}
+},
+coudre = (o, n) => {
+for (let i = 0; i < n - 1; i++)
+for (let j = 0; j < 2; j++) {
+const a = o + i * 3 + j;
+I.push(a, a + 1, a + 3, a + 1, a + 4, a + 3);
+}
+};
+{
+const o = P.length / 3;
+P.push(B.x, y0, B.z);
+N.push(0, 1, 0);
+E.push(0.4);
+for (let i = 0; i < 14; i++) {
+const a = (i / 14) * 6.2832;
+P.push(B.x + Math.sin(a) * rp, y0, B.z + Math.cos(a) * rp);
+N.push(0, 1, 0);
+E.push(0.03);
+I.push(o, o + 1 + i, o + 1 + ((i + 1) % 14));
+}
+}
+let o = P.length / 3,
+n = 0,
+y = y0;
+for (let d = rp * 0.7; d < L0; d += 1, n++) {
+const x = B.x + nx * d,
+z = B.z + nz * d;
+y = Math.min(y, hAt(x, z) + 0.12);
+rang(x, z, y, w * (0.8 + 0.2 * Math.min(1, d / rp)), 1, 0.3, 0.02);
+}
+const xb = B.x + nx * L0,
+zb = B.z + nz * L0,
+yb = Math.min(y, hAt(xb, zb) + 0.12);
+rang(xb, zb, yb, w, 0.96, 0.32, 0.05);
+n++;
+const H = 46;
+for (let k = 1; k <= 14; k++) {
+const t = k / 14,
+av = 0.5 + 2.6 * Math.sqrt(t),
+ch = H * t * t;
+rang(
+xb + nx * av,
+zb + nz * av,
+yb - ch - 0.15,
+w * (1 + 1.3 * t),
+Math.max(0.12, 0.85 - k * 0.35),
+0.5 * (1 - t * t),
+0.14 * (1 - t)
+);
+n++;
+}
+coudre(o, n);
+const g = new THREE.BufferGeometry();
+g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+g.setAttribute('rnP', new THREE.Float32BufferAttribute(E, 1));
+g.setIndex(I);
+g.computeBoundingSphere();
+const eau = new THREE.Mesh(
+g,
+new THREE.ShaderMaterial({
+uniforms: RNE.U,
+transparent: true,
+depthWrite: false,
+side: THREE.DoubleSide,
+polygonOffset: true,
+polygonOffsetFactor: -2,
+polygonOffsetUnits: -2,
+vertexShader: RN_EAU_V,
+fragmentShader: RN_EAU_F.replace('chute * (0.35 + 0.65 * fil)', 'chute * (0.72 + 0.28 * fil)')
+})
+);
+eau.renderOrder = 2;
+eau.userData.rnSans = 1;
+G.add(eau);
+const L = [],
+roche = (x, z, e, i) =>
+L.push(
+bioPlante(B, ['Rock_1', 'Rock_2', 'Rock_5', 'Rock_3', 'Rock_4'][i % 5], [x, z, i], 111, e * (R / 10), null)
+);
+for (let i = 0; i < 11; i++) {
+const a = (i / 11) * 6.2832 + 0.2,
+dx = Math.sin(a),
+dz = Math.cos(a);
+if (dx * nx + dz * nz > 0.86) continue;
+roche(B.x + dx * (rp + 0.5), B.z + dz * (rp + 0.5), 0.34 + 0.2 * bioHz(B, i, 112), i);
+}
+for (let d = rp + 2.2, i = 0; d < L0 - 1.5; d += 2.4, i++)
+for (const sd of [-1, 1]) {
+if (bioHz(B, i * 2 + sd, 113) < 0.3) continue;
+roche(
+B.x + nx * d + tx * (w + 0.7) * sd,
+B.z + nz * d + tz * (w + 0.7) * sd,
+0.2 + 0.16 * bioHz(B, i + sd, 114),
+i + 11 + sd
+);
+}
+for (const sd of [-1, 1])
+roche(xb - nx * 1.2 + tx * (w + 1.1) * sd, zb - nz * 1.2 + tz * (w + 1.1) * sd, 0.42, 30 + sd);
+for (const p of bioSemis(
+B,
+4,
+2.5,
+115,
+0.5,
+0.9,
+L.map(t => [t.x, t.z, 1.2])
+))
+if (Math.abs((p[0] - B.x) * tx + (p[1] - B.z) * tz) > w + 2)
+L.push(bioPlante(B, bioChoix1(B, ['Bush', 'Bush_Small', 'Plant_1'], p, 116), p, 117, 0.8, null));
+let tri = I.length / 3 + bioPlanter(B, G, L);
+const emb = [[xb + nx * 1.5, yb + 0.6, zb + nz * 1.5, 4.5]];
+for (let k = 1; k <= 5; k++)
+emb.push([xb + nx * (2.5 + k * 0.5), yb - k * k * 1.7, zb + nz * (2.5 + k * 0.5), 5 + k * 2.2]);
+bioBrume(B, G, emb.length, emb);
+{
+const Ra = R * 1.15,
+la = R * 0.09,
+p = [],
+u = [],
+ix = [],
+cx = xb + nx * 5,
+cz = zb + nz * 5,
+cy = yb - Ra * 0.55;
+for (let i = 0; i <= 28; i++) {
+const a = 0.25 + (i / 28) * (Math.PI - 0.5);
+for (const e of [0, 1]) {
+const r = Ra + (e - 0.5) * la * 2;
+p.push(cx + tx * Math.cos(a) * r, cy + Math.sin(a) * r, cz + tz * Math.cos(a) * r);
+u.push(i / 28, e);
+}
+if (i < 28) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+}
+const ga = new THREE.BufferGeometry();
+ga.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+ga.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2));
+ga.setIndex(ix);
+ga.computeBoundingSphere();
+const arc = new THREE.Mesh(
+ga,
+new THREE.ShaderMaterial({
+uniforms: { k: BIO.uA },
+vertexShader: BIO_ARC_V,
+fragmentShader: BIO_ARC_F,
+transparent: true,
+depthWrite: false,
+side: THREE.DoubleSide
+})
+);
+arc.renderOrder = 4;
+arc.userData.rnSans = 1;
+G.add(arc);
+tri += 56;
+}
+return tri;
+}
+Object.assign(BIO_T, {
+jade: {
+n: 'Bassins de jade',
+R: 13,
+phrase: 'Des vasques de pierre claire en cascade sur la pente, pleines d’une eau de jade.',
+faire: bioJade,
+dans: (B, x, z) => bioRizBord(bioRizD(B, x, z), B.R) > 0.2
+},
+chute: {
+n: 'La chute',
+R: 10,
+phrase: 'Une vasque, un ruisseau, et l’eau qui tombe dans le vide : elle se pose au bord de l’île.',
+faire: bioChute,
+bord: true,
+dans: (B, x, z) => {
+const [nx, nz] = bioBord(B),
+dx = x - B.x,
+dz = z - B.z,
+t = Math.max(0, dx * nx + dz * nz);
+return Math.hypot(dx - nx * t, dz - nz * t) < B.R * 0.3 + 1.6;
+}
+}
+});
+const bioEau = (x, z) => {
+const i = Math.round((x + VH) / VC),
+j = Math.round((z + VH) / VC);
+return i < 0 || j < 0 || i > VN || j > VN ? 0 : EAU.W[i + j * VW] || 0;
+};
+function bioPontPlan(B) {
+if (bioEau(B.x, B.z) <= 0.05) return null;
+let m = null;
+for (let k = 0; k < 12; k++) {
+const a = (k * Math.PI) / 12,
+ux = Math.sin(a),
+uz = Math.cos(a),
+rive = sg => {
+for (let d = 0.5; d <= B.R - 1.6; d += 0.5) if (bioEau(B.x + ux * d * sg, B.z + uz * d * sg) <= 0.05) return d;
+return 0;
+},
+d0 = rive(-1),
+d1 = d0 && rive(1);
+if (d0 && d1 && (!m || d0 + d1 < m.d0 + m.d1)) m = { ux, uz, d0, d1 };
+}
+if (!m) return null;
+const Lb = m.d0 + m.d1 + 3.2,
+ax = B.x - m.ux * (m.d0 + 1.6),
+az = B.z - m.uz * (m.d0 + 1.6),
+y0 = hAt(ax, az),
+y1 = hAt(ax + m.ux * Lb, az + m.uz * Lb),
+arc = Math.max(0.8 + Lb * 0.07, hAt(B.x, B.z) + bioEau(B.x, B.z) + 1 - (y0 + y1) / 2);
+return { ax, az, ux: m.ux, uz: m.uz, Lb, W: 1.3, hDe: t => y0 + (y1 - y0) * t + arc * 4 * t * (1 - t) };
+}
+async function bioPont(B, G) {
+const Q = bioPontPlan(B);
+if (!Q) return 0;
+const tri = await bioKit(B, G, async pieces => {
+const P = rnmPontRouge(Q);
+pieces.push([P.rouge.geo(), RNM.mat.rouge, 0, 0, 0, 0, 1, 1, 1]);
+pieces.push([P.clair.geo(), RNM.mat.bois, 0, 0, 0, 0, 1, 1, 1]);
+pieces.push([P.sombre.geo(), RNM.mat.bois, 0, 0, 0, 0, 1, 1, 1]);
+});
+for (let l = 0; l <= Q.Lb; l += 1.1)
+for (const sd of [-1, 1]) B.obs.push([Q.ax + Q.ux * l - Q.uz * sd * 1.22, Q.az + Q.uz * l + Q.ux * sd * 1.22, 0.2]);
+B.sol = (x, z) => {
+const l = (x - Q.ax) * Q.ux + (z - Q.az) * Q.uz,
+sd = -(x - Q.ax) * Q.uz + (z - Q.az) * Q.ux;
+return l < -0.8 || l > Q.Lb + 0.8 || Math.abs(sd) > Q.W ? -1e9 : Q.hDe(Math.max(0, Math.min(1, l / Q.Lb))) + 0.12;
+};
+return tri;
+}
+async function bioRiziereMaison(B, G) {
+let tri = bioTerrasses(B, G, { riz: true });
+const P = B.plan,
+gx = hAt(B.x + 4, B.z) - hAt(B.x - 4, B.z),
+gz = hAt(B.x, B.z + 4) - hAt(B.x, B.z - 4),
+a = Math.atan2(gx, gz),
+c = Math.cos(a),
+s = Math.sin(a);
+let m = null;
+for (let v = -B.R * 0.6; v <= B.R * 0.6; v += 1.5)
+for (let u = -B.R * 0.6; u <= B.R * 0.6; u += 1.5) {
+const x = B.x + u,
+z = B.z + v,
+bande = (lx, lz) => {
+const px = x + c * lx + s * lz,
+pz = z - s * lx + c * lz,
+q = (hAt(px, pz) - P.h0) / P.pas;
+return bioRizBord(bioRizD(B, px, pz), B.R) > 0.999 && q - Math.floor(q) > bioRizB(px, pz, P) + P.d
+? Math.floor(q)
+: -99;
+},
+b0 = bande(0, 0);
+let n = 0;
+for (const [lx, lz] of [
+[-3.5, -3.5],
+[3.5, -3.5],
+[-3.5, 3.5],
+[3.5, 3.5]
+])
+if (bande(lx, lz) === b0) n++;
+const note = b0 === -99 ? -1 : n * 100 - Math.hypot(u, v);
+if (note >= 0 && (!m || note > m.note)) m = { x, z, note, b0 };
+}
+if (!m) return tri;
+const C = { x: m.x, z: m.z, a, ys: P.h0 + P.pas * (m.b0 + 1) + 0.1 },
+marche = [];
+tri += await bioKit(B, G, (pieces, F, obs, omb) => rnmPilotis(pieces, F, C, obs, omb, marche));
+const sol = B.sol;
+B.sol = (x, z, d) => {
+let h = sol(x, z, d);
+for (const W of marche) {
+const dx = x - W.q[0],
+dz = z - W.q[1],
+lx = dx * W.q[2] - dz * W.q[3],
+lz = dx * W.q[3] + dz * W.q[2];
+if (lx >= W.x0 && lx <= W.x1 && lz >= W.z0 && lz <= W.z1) h = Math.max(h, W.ya);
+}
+return h;
+};
+return tri;
+}
+Object.assign(BIO_T, {
+rizierem: {
+n: 'Rizière et maison sur pilotis',
+R: 16,
+phrase: 'La rizière en terrasses, avec une petite maison de bois sur pilotis au-dessus de son plus grand bassin.',
+faire: bioRiziereMaison,
+dans: BIO_T.riziere.dans
+},
+pont: {
+n: 'Pont rouge',
+R: 9,
+phrase: 'Un pont rouge en arc. Il se pose sur une rivière : il trouve seul le sens du passage.',
+faire: bioPont,
+eau: true,
+dans: () => false
+}
+});
 const RN_ECH = [0.6, 0.675, 0.75, 0.875, 1];
 const RN_ECHNOM = { '': 's’adapte (0,6 à 1)', 0.6: '0,6', 0.75: '0,75', 1: '1 (tout l’écran)' };
 function rnEch() {
@@ -68711,7 +70467,7 @@ RN.ech = RN_ECH[i + 1];
 }
 } else a.bas = a.haut = 0;
 }
-const RN_MES_K = ['omb', 'occ', 'halo', 'ray', 'herbe', 'reflet', 'fee', 'vie', 'mod'];
+const RN_MES_K = ['omb', 'occ', 'halo', 'ray', 'herbe', 'reflet', 'fee', 'vie', 'mod', 'bio'];
 function rnMesLignes() {
 const f = (r, on) => {
 const o = { r };

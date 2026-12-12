@@ -483,7 +483,14 @@ function rnmArbres(S, G, obs) {
   if (!lib || !tu) return null;
   bosquet(S.cerisiers, ['NormalTree_1', 'NormalTree_2'], RNM_ROSE, 13, 0.5, 91);
   bosquet(S.erables, ['NormalTree_3', 'NormalTree_4'], RNM_AUTOMNE, 15, 0.72, 92);
-  const niv = {},
+  return rnmNiveaux(L, G);
+}
+// les niveaux de dessin d'une liste de modèles des packs { k, x, y, z, ry, s, col, site } (sx : plus mince ; tout : la pierre aussi prend la
+// couleur) : par espèce, le modèle entier, le moyen et « de loin » quand ils existent ; les biomes s'en servent aussi (lobby/rendu-biomes2.js)
+function rnmNiveaux(L, G, site) {
+  const lib = PKS.lib,
+    tu = (PKS.tuiles || []).find(U => U.loin),
+    niv = {},
     blanc = new THREE.Color(1, 1, 1);
   for (const t of L) {
     if (niv[t.k]) continue;
@@ -499,22 +506,21 @@ function rnmArbres(S, G, obs) {
       },
       faire = g =>
         g.children.map(m => {
-          const feu = /Leaves/.test(m.material.name);
+          const feu = !!t.col && (t.tout || /Leaves|Flowers/.test(m.material.name));
           return im(m.geometry, feu ? rnmTeinte(m.material, 0) : m.material, feu);
         }),
-      lo = lib[t.k].lointain;
+      lo = tu && lib[t.k].lointain;
     niv[t.k] = [
       faire(lib[t.k].G),
-      faire(lib[t.k].moyen.G),
-      [im(pksGeo(lo.P, lo.N, lo.U, lo.I), rnmTeinte(tu.loin.material, 1), true)]
+      lib[t.k].moyen ? faire(lib[t.k].moyen.G) : [],
+      lo ? [im(pksGeo(lo.P, lo.N, lo.U, lo.I), t.col ? rnmTeinte(tu.loin.material, 1) : tu.loin.material, !!t.col)] : []
     ];
-    niv[t.k].site = t.site;
+    niv[t.k].site = t.site || site;
   }
   return { L, niv, c: null, D: new THREE.Object3D() };
 }
 // chaque arbre dans son niveau d'après sa distance : le modèle entier à moins de 6 m (un arbre ou deux : ils pèsent 10 000 triangles chacun), le moyen jusqu'à 70 m, « de loin » au-delà
-function rnmArbresTick(cam) {
-  const R = RNM.arbres;
+function rnmArbresTick(cam, R = RNM.arbres) {
   if (!R) return;
   const cx = cam.position.x,
     cz = cam.position.z;
@@ -531,11 +537,13 @@ function rnmArbresTick(cam) {
   for (const k in R.niv) n[k] = [0, 0, 0];
   for (const t of R.L) {
     const d = Math.hypot(t.x - cx, t.z - cz),
-      v = d < 6 ? 0 : d < 70 ? 1 : 2,
-      i = n[t.k][v]++;
+      N = R.niv[t.k];
+    let v = d < (t.pres || 6) ? 0 : d < 70 ? 1 : 2;
+    while (v > 0 && !N[v].length) v--; // (un modèle sans version moyenne ou « de loin » reste entier)
+    const i = n[t.k][v]++;
     R.D.position.set(t.x, t.y, t.z);
     R.D.rotation.set(0, t.ry, 0);
-    R.D.scale.set(t.s, t.s, t.s);
+    R.D.scale.set(t.s * (t.sx || 1), t.s, t.s * (t.sx || 1));
     R.D.updateMatrix();
     for (const m of R.niv[t.k][v]) {
       m.setMatrixAt(i, R.D.matrix);
@@ -553,6 +561,119 @@ function rnmArbresTick(cam) {
     });
 }
 // ---- tout construire (les pièces du kit se chargent une fois) ; G : le nouveau groupe, mis à la place de l'ancien quand il est prêt
+// les matières des maisons du kit (une fois) : celles des pièces, les vitres allumées ou éteintes, le bois rouge, l'ombre invisible
+async function rnmMats() {
+  if (!RNM.mat) {
+    const mat = async (piece, nom) => (await pksKitPiece(piece)).G.children.find(m => m.material.name === nom).material,
+      bois = await mat('Floor_WoodDark', 'MI_WoodTrim'),
+      M = {
+        bois,
+        brique: await mat('Wall_UnevenBrick_Straight', 'MI_UnevenBrick'),
+        platre: await mat('Wall_Plaster_Straight', 'MI_Plaster'),
+        tuile: await mat('Roof_RoundTiles_8x14', 'MI_RoundTiles'),
+        on: new THREE.MeshLambertMaterial({ color: 0x27323c, emissive: 0xffb055, emissiveIntensity: 0 }),
+        off: new THREE.MeshLambertMaterial({ color: 0x27323c }),
+        noir: new THREE.MeshBasicMaterial({ color: 0x1d140d }),
+        rouge: bois.clone(),
+        ombre: new THREE.MeshLambertMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide })
+      };
+    for (const k of ['on', 'off', 'noir', 'rouge', 'ombre']) M[k].name = 'rn_' + k;
+    M.rouge.color.setRGB(1.25, 0.36, 0.3);
+    RNM.mat = M;
+  }
+  return RNM.mat;
+}
+// la maison sur pilotis (C : { x, z, a, ys la hauteur de l'eau }) : une plate-forme de 8 × 8 m à 0,9 m au-dessus de l'eau, sur neuf pieux, un
+// garde-corps, la petite maison, et un ponton vers la berge (du côté +z de C) ; la rizière des biomes s'en sert aussi (lobby/rendu-biomes2.js)
+async function rnmPilotis(pieces, F, C, obs, omb, marche) {
+  const c = Math.cos(C.a),
+    s = Math.sin(C.a),
+    Yp = C.ys + 0.9,
+    W = (lx, lz) => [C.x + c * lx + s * lz, C.z - s * lx + c * lz];
+  const P = (n, lx, y, lz, ry, e) => {
+      const p = W(lx, lz);
+      return rnmKit(pieces, n, p[0], y, p[1], C.a + (ry || 0), e);
+    },
+    pieu = (lx, lz) => {
+      const p = W(lx, lz),
+        f = Math.min(hAt(p[0], p[1]), Yp - 0.6) - 0.5;
+      F.bois.poutre([p[0], f, p[1]], [p[0], Yp, p[1]], 0.36, 0.36, 0.36, 0.58);
+      return P('Corner_Exterior_Wood', lx, f, lz, 0, [1.7, (Yp - f) / 3, 1.7]);
+    };
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) await P('Floor_WoodDark', -3 + 2 * i, Yp, -3 + 2 * j);
+  for (const lx of [-3.7, 0, 3.7]) for (const lz of [-3.7, 0, 3.7]) await pieu(lx, lz);
+  for (let i = 0; i < 4; i++) {
+    const t = -3 + 2 * i;
+    await P('Balcony_Cross_Straight', t, Yp + 0.1, -3, Math.PI);
+    await P('Balcony_Cross_Straight', 3, Yp + 0.1, t, Math.PI / 2);
+    await P('Balcony_Cross_Straight', -3, Yp + 0.1, t, -Math.PI / 2);
+    if (t !== 1) await P('Balcony_Cross_Straight', t, Yp + 0.1, 3, 0);
+  }
+  const m = W(-1.7, -1.7);
+  await rnmMaison(pieces, RNM_PILOTIS, m[0], m[1], C.a, 61, obs, omb, F, Yp + 0.02);
+  // le ponton : des dalles jusqu'à la berge
+  let n = 0;
+  for (; n < 7; n++) {
+    const p = W(1, 5 + 2 * n);
+    await P('Floor_WoodDark', 1, Yp, 5 + 2 * n);
+    await pieu(0.1, 5 + 2 * n);
+    await pieu(1.9, 5 + 2 * n);
+    if (hAt(p[0], p[1]) > Yp - 0.3) break;
+  }
+  // de loin : la plate-forme et le ponton en deux planches
+  const a = W(0, -4),
+    b = W(0, 4),
+    d = W(1, 4),
+    e = W(1, 6 + 2 * n);
+  F.bois.poutre([a[0], Yp - 0.06, a[1]], [b[0], Yp - 0.06, b[1]], 8, 0.14, 0.36, 0.58);
+  F.bois.poutre([d[0], Yp - 0.06, d[1]], [e[0], Yp - 0.06, e[1]], 2, 0.14, 0.36, 0.58);
+  marche.push({ q: [C.x, C.z, c, s], x0: -4, x1: 4, z0: -4, z1: 4, ya: Yp + 0.03, yb: Yp + 0.03 });
+  marche.push({ q: [C.x, C.z, c, s], x0: 0, x1: 2, z0: 4, z1: 6 + 2 * n, ya: Yp + 0.03, yb: Yp + 0.03 });
+}
+// le pont rouge en arc sur Q = { ax, az, ux, uz (son axe), Lb (sa longueur), W (sa demi-largeur), hDe(0..1) la hauteur du tablier } : le
+// tablier, les poteaux à chapeau, les lisses et deux arcs, en code dans l'image du bois du kit ; rend { rouge, clair, sombre }
+function rnmPontRouge(Q) {
+  const rouge = rnmCode(),
+    clair = rnmCode(),
+    sombre = rnmCode(),
+    pos = (l, sd, dy) => [
+      Q.ax + Q.ux * l - Q.uz * sd,
+      Q.hDe(Math.max(0, Math.min(1, l / Q.Lb))) + dy,
+      Q.az + Q.uz * l + Q.ux * sd
+    ],
+    nt = Math.ceil(Q.Lb + 2),
+    npo = Math.max(2, Math.round(Q.Lb / 2.2) + 1);
+  for (let i = 0; i < nt; i++)
+    clair.poutre(
+      pos(-1 + (i * (Q.Lb + 2)) / nt, 0, 0.03),
+      pos(-1 + ((i + 1) * (Q.Lb + 2)) / nt, 0, 0.03),
+      2 * Q.W + 0.16,
+      0.16,
+      0.03,
+      0.29
+    );
+  for (const sd of [-1, 1]) {
+    const o = sd * (Q.W - 0.1);
+    for (let i = 0; i < npo; i++) {
+      const l = (i / (npo - 1)) * Q.Lb;
+      rouge.poutre(pos(l, o, -0.35), pos(l, o, 1.38), 0.24, 0.24, 0.03, 0.29);
+      sombre.poutre(pos(l, o, 1.38), pos(l, o, 1.46), 0.34, 0.34, 0.34, 0.6);
+      sombre.poutre(pos(l, o, 1.46), pos(l, o, 1.58), 0.16, 0.16, 0.34, 0.6);
+      if (i < npo - 1) {
+        const l1 = ((i + 1) / (npo - 1)) * Q.Lb;
+        rouge.poutre(pos(l, o, 1.04), pos(l1, o, 1.04), 0.16, 0.2, 0.03, 0.29);
+        rouge.poutre(pos(l, o, 0.55), pos(l1, o, 0.55), 0.1, 0.1, 0.03, 0.29);
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      const a0 = i / 8,
+        a1 = (i + 1) / 8,
+        y = a => -0.22 - 1.5 * (2 * a - 1) * (2 * a - 1);
+      rouge.poutre(pos(a0 * Q.Lb, sd * Q.W, y(a0)), pos(a1 * Q.Lb, sd * Q.W, y(a1)), 0.2, 0.28, 0.03, 0.29);
+    }
+  }
+  return { rouge, clair, sombre };
+}
 async function rnModFaire(sig) {
   RNM.enCours = true;
   try {
@@ -563,25 +684,7 @@ async function rnModFaire(sig) {
       omb = rnmCode();
     let tri = 0;
     const detail = {};
-    if (!RNM.mat) {
-      const mat = async (piece, nom) =>
-          (await pksKitPiece(piece)).G.children.find(m => m.material.name === nom).material,
-        bois = await mat('Floor_WoodDark', 'MI_WoodTrim'),
-        M = {
-          bois,
-          brique: await mat('Wall_UnevenBrick_Straight', 'MI_UnevenBrick'),
-          platre: await mat('Wall_Plaster_Straight', 'MI_Plaster'),
-          tuile: await mat('Roof_RoundTiles_8x14', 'MI_RoundTiles'),
-          on: new THREE.MeshLambertMaterial({ color: 0x27323c, emissive: 0xffb055, emissiveIntensity: 0 }),
-          off: new THREE.MeshLambertMaterial({ color: 0x27323c }),
-          noir: new THREE.MeshBasicMaterial({ color: 0x1d140d }),
-          rouge: bois.clone(),
-          ombre: new THREE.MeshLambertMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide })
-        };
-      for (const k of ['on', 'off', 'noir', 'rouge', 'ombre']) M[k].name = 'rn_' + k;
-      M.rouge.color.setRGB(1.25, 0.36, 0.3);
-      RNM.mat = M;
-    }
+    await rnmMats();
     // un lieu : ses pièces du kit fondues par matière (près) et, pour les maisons, sa version « de loin » (c : son centre, pour la bascule)
     const site = async (nom, c, recette) => {
       const F = c && {
@@ -658,96 +761,10 @@ async function rnModFaire(sig) {
         await rnmMaison(pieces, RNM_MAS, S.mas.x, S.mas.z, S.mas.a, 53, obs, omb, F);
       });
     // la maison sur pilotis : une plate-forme de 8 × 8 m à 0,9 m au-dessus de l'eau, sur neuf pieux, un garde-corps, et un ponton vers la berge
-    if (S.rive) {
-      const C = S.rive,
-        c = Math.cos(C.a),
-        s = Math.sin(C.a),
-        Yp = C.ys + 0.9,
-        W = (lx, lz) => [C.x + c * lx + s * lz, C.z - s * lx + c * lz];
-      await site('pilotis', C, async (pieces, F) => {
-        const P = (n, lx, y, lz, ry, e) => {
-            const p = W(lx, lz);
-            return rnmKit(pieces, n, p[0], y, p[1], C.a + (ry || 0), e);
-          },
-          pieu = (lx, lz) => {
-            const p = W(lx, lz),
-              f = Math.min(hAt(p[0], p[1]), Yp - 0.6) - 0.5;
-            F.bois.poutre([p[0], f, p[1]], [p[0], Yp, p[1]], 0.36, 0.36, 0.36, 0.58);
-            return P('Corner_Exterior_Wood', lx, f, lz, 0, [1.7, (Yp - f) / 3, 1.7]);
-          };
-        for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) await P('Floor_WoodDark', -3 + 2 * i, Yp, -3 + 2 * j);
-        for (const lx of [-3.7, 0, 3.7]) for (const lz of [-3.7, 0, 3.7]) await pieu(lx, lz);
-        for (let i = 0; i < 4; i++) {
-          const t = -3 + 2 * i;
-          await P('Balcony_Cross_Straight', t, Yp + 0.1, -3, Math.PI);
-          await P('Balcony_Cross_Straight', 3, Yp + 0.1, t, Math.PI / 2);
-          await P('Balcony_Cross_Straight', -3, Yp + 0.1, t, -Math.PI / 2);
-          if (t !== 1) await P('Balcony_Cross_Straight', t, Yp + 0.1, 3, 0);
-        }
-        const m = W(-1.7, -1.7);
-        await rnmMaison(pieces, RNM_PILOTIS, m[0], m[1], C.a, 61, obs, omb, F, Yp + 0.02);
-        // le ponton : des dalles jusqu'à la berge
-        let n = 0;
-        for (; n < 7; n++) {
-          const p = W(1, 5 + 2 * n);
-          await P('Floor_WoodDark', 1, Yp, 5 + 2 * n);
-          await pieu(0.1, 5 + 2 * n);
-          await pieu(1.9, 5 + 2 * n);
-          if (hAt(p[0], p[1]) > Yp - 0.3) break;
-        }
-        // de loin : la plate-forme et le ponton en deux planches
-        const a = W(0, -4),
-          b = W(0, 4),
-          d = W(1, 4),
-          e = W(1, 6 + 2 * n);
-        F.bois.poutre([a[0], Yp - 0.06, a[1]], [b[0], Yp - 0.06, b[1]], 8, 0.14, 0.36, 0.58);
-        F.bois.poutre([d[0], Yp - 0.06, d[1]], [e[0], Yp - 0.06, e[1]], 2, 0.14, 0.36, 0.58);
-        marche.push({ q: [C.x, C.z, c, s], x0: -4, x1: 4, z0: -4, z1: 4, ya: Yp + 0.03, yb: Yp + 0.03 });
-        marche.push({ q: [C.x, C.z, c, s], x0: 0, x1: 2, z0: 4, z1: 6 + 2 * n, ya: Yp + 0.03, yb: Yp + 0.03 });
-      });
-    }
+    if (S.rive) await site('pilotis', S.rive, (pieces, F) => rnmPilotis(pieces, F, S.rive, obs, omb, marche));
     // le pont rouge : le tablier, les poteaux à chapeau, les lisses et deux arcs, autour du pont de bois du jeu (ses pièces sont dedans)
     if (S.pont) {
-      const Q = S.pont,
-        rouge = rnmCode(),
-        clair = rnmCode(),
-        sombre = rnmCode(),
-        pos = (l, sd, dy) => [
-          Q.ax + Q.ux * l - Q.uz * sd,
-          Q.hDe(Math.max(0, Math.min(1, l / Q.Lb))) + dy,
-          Q.az + Q.uz * l + Q.ux * sd
-        ],
-        nt = Math.ceil(Q.Lb + 2),
-        npo = Math.max(2, Math.round(Q.Lb / 2.2) + 1);
-      for (let i = 0; i < nt; i++)
-        clair.poutre(
-          pos(-1 + (i * (Q.Lb + 2)) / nt, 0, 0.03),
-          pos(-1 + ((i + 1) * (Q.Lb + 2)) / nt, 0, 0.03),
-          2 * Q.W + 0.16,
-          0.16,
-          0.03,
-          0.29
-        );
-      for (const sd of [-1, 1]) {
-        const o = sd * (Q.W - 0.1);
-        for (let i = 0; i < npo; i++) {
-          const l = (i / (npo - 1)) * Q.Lb;
-          rouge.poutre(pos(l, o, -0.35), pos(l, o, 1.38), 0.24, 0.24, 0.03, 0.29);
-          sombre.poutre(pos(l, o, 1.38), pos(l, o, 1.46), 0.34, 0.34, 0.34, 0.6);
-          sombre.poutre(pos(l, o, 1.46), pos(l, o, 1.58), 0.16, 0.16, 0.34, 0.6);
-          if (i < npo - 1) {
-            const l1 = ((i + 1) / (npo - 1)) * Q.Lb;
-            rouge.poutre(pos(l, o, 1.04), pos(l1, o, 1.04), 0.16, 0.2, 0.03, 0.29);
-            rouge.poutre(pos(l, o, 0.55), pos(l1, o, 0.55), 0.1, 0.1, 0.03, 0.29);
-          }
-        }
-        for (let i = 0; i < 8; i++) {
-          const a0 = i / 8,
-            a1 = (i + 1) / 8,
-            y = a => -0.22 - 1.5 * (2 * a - 1) * (2 * a - 1);
-          rouge.poutre(pos(a0 * Q.Lb, sd * Q.W, y(a0)), pos(a1 * Q.Lb, sd * Q.W, y(a1)), 0.2, 0.28, 0.03, 0.29);
-        }
-      }
+      const { rouge, clair, sombre } = rnmPontRouge(S.pont);
       await site('pont', null, async pieces => {
         pieces.push([rouge.geo(), RNM.mat.rouge, 0, 0, 0, 0, 1, 1, 1]);
         pieces.push([clair.geo(), RNM.mat.bois, 0, 0, 0, 0, 1, 1, 1]);

@@ -19,7 +19,11 @@ const BIO = {
     x: 0,
     z: 0,
     vise: null,
-    n: 0
+    n: 0,
+    uE: { value: 400 }, // la taille des points à l'écran (pétales, lucioles)
+    uL: { value: 1 }, // la lumière du moment sur ce qui tombe
+    uN: { value: 0 }, // la nuit (les lucioles)
+    uA: { value: 0 } // l'arc-en-ciel de la chute (le jour)
   },
   BIO_CLE = 'ile5-biomes',
   BIO_TAILLES = [
@@ -37,9 +41,10 @@ const BIO = {
     }
   };
 // ---- la liste, gardée sur l'appareil, par île d'essai
+// (seulement sur sa propre île d'essai : en visite chez quelqu'un, ses biomes ne le suivent pas)
 function bioIle() {
   const e = window.ESSAI && window.ESSAI.essai();
-  return e ? String(e.id) : '';
+  return e && consOn() ? String(e.id) : '';
 }
 function bioCharger() {
   const id = bioIle();
@@ -118,7 +123,13 @@ function bioChoix(id) {
 }
 // pourquoi on ne peut pas poser ici ('' : la place est libre) ; sauf : le biome qu'on déplace
 function bioWhy(k, x, z, R) {
-  if (Math.hypot(x, z) > RI - 6 - R) return 'Trop près du bord de l’île';
+  // (la chute, elle, se pose au bord : sa vasque à 5 m au moins du vide, son ruisseau jusqu'au bord)
+  if (BIO_T[k].bord) {
+    if (Math.hypot(x, z) > RI - 5) return 'Trop près du bord de l’île';
+    if (Math.hypot(x, z) < RI - R - 4) return 'Elle se pose au bord de l’île';
+    if (Math.hypot(hAt(x + 2, z) - hAt(x - 2, z), hAt(x, z + 2) - hAt(x, z - 2)) / 4 > 0.22)
+      return 'Sa vasque veut un replat';
+  } else if (Math.hypot(x, z) > RI - 6 - R) return 'Trop près du bord de l’île';
   for (const B of save.vil) if (Math.hypot(B.x - x, B.z - z) < rOf(B) + R + 1) return 'Trop près : ' + CAT[B.t].n;
   if (typeof TGS !== 'undefined')
     for (const T of TGS.L || []) if (Math.hypot(T.x - x, T.z - z) < T.R + R) return 'Trop près d’une terrasse';
@@ -126,6 +137,8 @@ function bioWhy(k, x, z, R) {
     return 'Trop près de la place';
   if (payNearRoad(x, z, Math.max(0, R - 2.8))) return 'Un chemin passe ici';
   for (const B of BIO.L) if (Math.hypot(B.x - x, B.z - z) < B.R + R) return 'Trop près : ' + BIO_T[B.k].n;
+  // (le pont rouge, lui, se pose sur l'eau, d'une rive à l'autre : ni la pente des berges ni un chemin ne le gênent)
+  if (BIO_T[k].eau) return bioPontPlan({ x, z, R }) ? '' : 'Il se pose sur une rivière, d’une rive à l’autre';
   if (typeof RNM !== 'undefined' && bioModeles(x, z, R)) return 'Trop près d’un hameau';
   // une pente trop raide : les bassins n'auraient plus de place (plus de 45 % sur plus d'un point sur six)
   let raide = 0;
@@ -134,7 +147,7 @@ function bioWhy(k, x, z, R) {
       pz = z + Math.cos(a * 0.5236) * R * (a % 2 ? 0.75 : 0.4);
     if (Math.hypot(hAt(px + 1.5, pz) - hAt(px - 1.5, pz), hAt(px, pz + 1.5) - hAt(px, pz - 1.5)) / 3 > 0.45) raide++;
   }
-  if (raide > 2) return 'La pente est trop raide ici';
+  if (raide > 2 && !BIO_T[k].bord) return 'La pente est trop raide ici';
   for (let a = 0; a < 8; a++)
     if (packsDans(x + Math.sin(a * 0.785) * R * 0.7, z + Math.cos(a * 0.785) * R * 0.7, 0))
       return 'Les arbres de la forêt gênent';
@@ -256,15 +269,18 @@ const BIO_MARCHE = { f: bioSol };
 // de la bande), tenu par un talus d'herbe et une diguette de terre du côté de la pente. Les bassins sont en eau (la matière de l'eau du
 // nouveau rendu : le ciel s'y reflète), le riz y pousse en rangs. Au bord de la pièce, tout rejoint le sol en douceur.
 const bioRizT = (h, P, b) => {
-    const q = (h - P.h0) / BIO_PAS,
+    const q = (h - P.h0) / P.pas,
       i = Math.floor(q);
-    return P.h0 + BIO_PAS * (i + Math.min(1, (q - i) / (b || P.b)));
+    return P.h0 + P.pas * (i + Math.min(1, (q - i) / (b || P.b)));
   },
   // la part de talus d'une bande, là : un talus d'environ 1,3 m de large au sol (plus la pente est raide, plus les bassins sont étroits)
-  bioRizB = (x, z) =>
+  bioRizB = (x, z, P) =>
     Math.max(
-      0.2,
-      Math.min(0.62, (1.3 * Math.hypot(hAt(x + 0.5, z) - hAt(x - 0.5, z), hAt(x, z + 0.5) - hAt(x, z - 0.5))) / BIO_PAS)
+      P.bmin,
+      Math.min(
+        P.bmax,
+        (P.talus * Math.hypot(hAt(x + 0.5, z) - hAt(x - 0.5, z), hAt(x, z + 0.5) - hAt(x, z - 0.5))) / P.pas
+      )
     ),
   // la distance au centre, grossie par endroits : le bord de la rizière n'est pas un rond parfait
   bioRizD = (B, x, z) => {
@@ -276,7 +292,7 @@ const bioRizT = (h, P, b) => {
     return t * t * (3 - 2 * t);
   };
 // le plan d'une rizière : la part de talus b d'après la pente, la phase h0 qui colle le mieux les bassins au sol
-function bioRizPlan(B) {
+function bioRizPlan(B, S) {
   const H = [];
   let lo = 1e9,
     hi = -1e9;
@@ -288,14 +304,16 @@ function bioRizPlan(B) {
       lo = Math.min(lo, h);
       hi = Math.max(hi, h);
     }
-  const P = { h0: 0, b: Math.max(0.22, Math.min(0.5, (1.3 * (hi - lo)) / (2 * B.R) / BIO_PAS + 0.1)) };
+  // (S : le style ; la rizière par défaut, les bassins de jade ont le leur, lobby/rendu-biomes2.js)
+  const P = Object.assign({ h0: 0, pas: BIO_PAS, talus: 1.3, bmin: 0.2, bmax: 0.62, d: 0.11, hd: 0.16 }, S);
+  P.b = Math.max(P.bmin + 0.02, Math.min(0.5, (P.talus * (hi - lo)) / (2 * B.R) / P.pas + 0.1));
   let mieux = 1e9;
   // (le moins de remblai possible, et le plus de bassin possible : un sol plat n'est pas coupé par une limite de bande)
   for (let p = 0; p < 16; p++) {
-    const Q = { h0: lo - BIO_PAS + (p * BIO_PAS) / 16, b: P.b };
+    const Q = { h0: lo - P.pas + (p * P.pas) / 16, b: P.b, pas: P.pas };
     let c = 0;
     for (const h of H) {
-      const q = (h - Q.h0) / BIO_PAS,
+      const q = (h - Q.h0) / P.pas,
         f = q - Math.floor(q);
       c += bioRizT(h, Q) - h + (f < P.b + 0.16 || f > 0.9 ? 1.5 : 0);
     }
@@ -306,7 +324,7 @@ function bioRizPlan(B) {
   }
   return P;
 }
-const BIO_RIZ_PARS = 'varying float vBioQ;\nvarying float vBioW;\nvarying float vBioB;',
+const BIO_RIZ_PARS = 'varying float vBioQ;\nvarying float vBioW;\nvarying float vBioB;\nvarying vec2 vBioP;',
   // le talus d'herbe, la diguette de terre, la vase du bassin : au point près, d'après la place dans la bande (vBioQ) ; vBioW : le bord de la pièce
   BIO_RIZ_F = `{ float bq = fract(vBioQ), bb = vBioB;
     vec3 herbe = mix(vec3(0.13, 0.33, 0.05), vec3(0.2, 0.46, 0.07), smoothstep(0.0, bb, bq));
@@ -326,12 +344,15 @@ function bioRizMat(P) {
         '#include <common>',
         '#include <common>\nattribute float bioQ;\nattribute float bioW;\nattribute float bioB;\n' + BIO_RIZ_PARS
       )
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBioQ = bioQ;\nvBioW = bioW;\nvBioB = bioB;');
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvBioQ = bioQ;\nvBioW = bioW;\nvBioB = bioB;\nvBioP = position.xz;'
+      );
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float bioD;\n' + BIO_RIZ_PARS)
-      .replace('#include <color_fragment>', BIO_RIZ_F);
+      .replace('#include <common>', '#include <common>\nuniform float bioD;\n' + BIO_RIZ_PARS + '\n' + BIO_BRUIT)
+      .replace('#include <color_fragment>', P.glsl || BIO_RIZ_F);
   };
-  m.customProgramCacheKey = () => 'bioRiz';
+  m.customProgramCacheKey = () => 'bioRiz' + (P.cle || '');
   return m;
 }
 // l'eau des bassins : la matière de l'eau du nouveau rendu (mêmes réglages, mêmes couleurs du ciel), plus miroir ; son bord suit la courbe de
@@ -339,7 +360,7 @@ function bioRizMat(P) {
 function bioRizEau(P) {
   rnEauFaire();
   return new THREE.ShaderMaterial({
-    uniforms: Object.assign({ bioD: { value: P.d } }, RNE.U),
+    uniforms: Object.assign({ bioD: { value: P.d } }, RNE.U, P.eau || {}),
     transparent: true,
     depthWrite: false,
     polygonOffset: true,
@@ -352,7 +373,10 @@ function bioRizEau(P) {
     fragmentShader: RN_EAU_F.replace(
       'void main(){',
       'varying float vBioQ; varying float vBioB; varying float vBioW; uniform float bioD;\nvoid main(){ if (vBioQ < vBioB + bioD * 0.5 || vBioQ > 1.015 || vBioW < 0.985) discard;'
-    ).replace('pow(1.0 - max(dot(n, v), 0.0), 4.0);', 'pow(1.0 - max(dot(n, v), 0.0), 4.0); fr = 0.42 + 0.58 * fr;')
+    ).replace(
+      'pow(1.0 - max(dot(n, v), 0.0), 4.0);',
+      'pow(1.0 - max(dot(n, v), 0.0), 4.0); ' + (P.miroir || 'fr = 0.42 + 0.58 * fr;')
+    )
   });
 }
 // une touffe de riz : six brins en éventail, du vert au vert-jaune ; elle ploie au vent (RN.uT)
@@ -402,8 +426,8 @@ function bioRizBrins() {
   m.customProgramCacheKey = () => 'bioBrins';
   return (BIO.brins = { geo: bioRizTouffe(), mat: m });
 }
-function bioRiziere(B, G) {
-  const P = bioRizPlan(B),
+function bioTerrasses(B, G, S) {
+  const P = bioRizPlan(B, S),
     R = B.R,
     c = 0.5,
     n = Math.ceil((2 * R) / c),
@@ -415,7 +439,6 @@ function bioRiziere(B, G) {
     aw = new Float32Array(N * N),
     ab = new Float32Array(N * N),
     idx = [];
-  P.d = 0.11; // la largeur de la diguette, en part de bande
   // chaque point de la grille qui frôle une ligne de la rizière (pied de talus, haut de talus, bord de la diguette) glisse dessus, le long de
   // la pente : les bords suivent les courbes de niveau au lieu de faire des dents de scie
   for (let j = 0; j < N; j++)
@@ -423,9 +446,9 @@ function bioRiziere(B, G) {
       let x = X(i),
         z = Z(j),
         h = hAt(x, z),
-        q = (h - P.h0) / BIO_PAS,
+        q = (h - P.h0) / P.pas,
         f = q - Math.floor(q),
-        b = bioRizB(x, z),
+        b = bioRizB(x, z, P),
         marque = -1;
       const i0 = Math.floor(q);
       const k = i + j * N,
@@ -437,7 +460,7 @@ function bioRiziere(B, G) {
         const L = [0, b, b + P.d, 1];
         let dm = 9;
         L.forEach((t, m) => {
-          const d = ((f - t) * BIO_PAS) / s;
+          const d = ((f - t) * P.pas) / s;
           if (Math.abs(d) < Math.abs(dm)) ((dm = d), (marque = m));
         });
         if (Math.abs(dm) < 0.24) {
@@ -448,15 +471,15 @@ function bioRiziere(B, G) {
         } else marque = -1;
       }
       // la hauteur : le talus monte en ligne droite, la diguette dépasse du bassin de 16 cm et retombe en biseau
-      const bas = P.h0 + BIO_PAS * i0,
+      const bas = P.h0 + P.pas * i0,
         t =
           marque === 0
             ? bas
             : marque === 1
-              ? bas + BIO_PAS + 0.16
+              ? bas + P.pas + P.hd
               : marque >= 2
-                ? bas + BIO_PAS
-                : bas + BIO_PAS * Math.min(1, f / b) + (f > b && f < b + P.d ? 0.16 * (1 - (f - b) / P.d) : 0);
+                ? bas + P.pas
+                : bas + P.pas * Math.min(1, f / b) + (f > b && f < b + P.d ? P.hd * (1 - (f - b) / P.d) : 0);
       pos[k * 3] = x;
       ab[k] = b;
       // (au pourtour, une diguette retient l'eau : 18 cm au-dessus du bassin, puis le talus redescend au sol)
@@ -484,7 +507,7 @@ function bioRiziere(B, G) {
         b1 = Math.floor(Math.max(aq[K[0]], aq[K[1]], aq[K[2]], aq[K[3]]));
       for (let b = b0; b <= Math.min(b1, b0 + 3); b++) {
         if (!K.some(k => Math.floor(aq[k]) === b && aq[k] - b >= ab[k] + P.d * 0.5)) continue;
-        const y = P.h0 + BIO_PAS * (b + 1) + 0.04 + 0.06,
+        const y = P.h0 + P.pas * (b + 1) + 0.04 + 0.06,
           o = eau.length / 3;
         for (const k of K) {
           eau.push(pos[k * 3], y, pos[k * 3 + 2]);
@@ -539,46 +562,49 @@ function bioRiziere(B, G) {
     G.add(m);
     tri += ie.length / 3;
   }
-  // le riz : en rangs, tournés comme la pièce, dans l'eau des bassins seulement
-  const T = bioRizBrins(),
-    cr = Math.cos(B.r),
-    sr = Math.sin(B.r),
-    M = [],
-    D = new THREE.Object3D();
-  for (let v = -R; v <= R; v += 0.95)
-    for (let u = -R; u <= R; u += 0.7) {
-      const jx = (pksHash(Math.round(u * 10), Math.round(v * 10), 31) - 0.5) * 0.22,
-        x = B.x + cr * (u + jx) + sr * v,
-        z = B.z - sr * (u + jx) + cr * v,
-        d = bioRizD(B, x, z);
-      if (bioRizBord(d, R) < 0.999) continue;
-      const h = hAt(x, z),
-        q = (h - P.h0) / BIO_PAS,
-        f = q - Math.floor(q);
-      if (f < bioRizB(x, z) + P.d + 0.05 || f > 0.97) continue;
-      const e = 0.85 + 0.4 * pksHash(Math.round(u * 10), Math.round(v * 10), 32);
-      D.position.set(x, P.h0 + BIO_PAS * (Math.floor(q) + 1) + 0.04, z);
-      D.rotation.set(0, pksHash(Math.round(u * 10), Math.round(v * 10), 33) * 6.28, 0);
-      D.scale.set(e, e, e);
-      D.updateMatrix();
-      M.push(D.matrix.clone());
+  if (P.riz) {
+    // le riz : en rangs, tournés comme la pièce, dans l'eau des bassins seulement
+    const T = bioRizBrins(),
+      cr = Math.cos(B.r),
+      sr = Math.sin(B.r),
+      M = [],
+      D = new THREE.Object3D();
+    for (let v = -R; v <= R; v += 0.95)
+      for (let u = -R; u <= R; u += 0.7) {
+        const jx = (pksHash(Math.round(u * 10), Math.round(v * 10), 31) - 0.5) * 0.22,
+          x = B.x + cr * (u + jx) + sr * v,
+          z = B.z - sr * (u + jx) + cr * v,
+          d = bioRizD(B, x, z);
+        if (bioRizBord(d, R) < 0.999) continue;
+        const h = hAt(x, z),
+          q = (h - P.h0) / P.pas,
+          f = q - Math.floor(q);
+        if (f < bioRizB(x, z, P) + P.d + 0.05 || f > 0.97) continue;
+        const e = 0.85 + 0.4 * pksHash(Math.round(u * 10), Math.round(v * 10), 32);
+        D.position.set(x, P.h0 + P.pas * (Math.floor(q) + 1) + 0.04, z);
+        D.rotation.set(0, pksHash(Math.round(u * 10), Math.round(v * 10), 33) * 6.28, 0);
+        D.scale.set(e, e, e);
+        D.updateMatrix();
+        M.push(D.matrix.clone());
+      }
+    if (M.length) {
+      const im = new THREE.InstancedMesh(T.geo, T.mat, M.length);
+      M.forEach((m, i) => im.setMatrixAt(i, m));
+      im.frustumCulled = false;
+      im.receiveShadow = true;
+      im.userData.rnSans = 1;
+      G.add(im);
+      tri += M.length * 24;
     }
-  if (M.length) {
-    const im = new THREE.InstancedMesh(T.geo, T.mat, M.length);
-    M.forEach((m, i) => im.setMatrixAt(i, m));
-    im.frustumCulled = false;
-    im.receiveShadow = true;
-    im.userData.rnSans = 1;
-    G.add(im);
-    tri += M.length * 24;
   }
+  B.plan = P;
   B.sol = (x, z, d) => {
     const h = hAt(x, z);
-    return h + 0.04 + (bioRizT(h, P, bioRizB(x, z)) - h) * bioRizBord(bioRizD(B, x, z), R);
+    return h + 0.04 + (bioRizT(h, P, bioRizB(x, z, P)) - h) * bioRizBord(bioRizD(B, x, z), R);
   };
   return tri;
 }
-BIO_T.riziere.faire = bioRiziere;
+BIO_T.riziere.faire = (B, G) => bioTerrasses(B, G, { riz: true });
 BIO_T.riziere.dans = (B, x, z) => bioRizBord(bioRizD(B, x, z), B.R) > 0.2;
 // ---- tout (re)faire : quand la liste, le terrain ou le village changent
 async function bioFaire(cle) {
@@ -591,6 +617,8 @@ async function bioFaire(cle) {
       const g = new THREE.Group();
       g.name = B.k;
       B.sol = null;
+      B.obs = [];
+      B.plantes = B.brume = B.lod = null;
       B.tri = (await BIO_T[B.k].faire(B, g)) || 0;
       BIO.tri += B.tri;
       G.add(g);
@@ -599,7 +627,7 @@ async function bioFaire(cle) {
     if (BIO.grp) {
       if (on) lob.remove(BIO.grp);
       BIO.grp.traverse(o => {
-        if (o.isMesh && o.geometry !== (BIO.brins && BIO.brins.geo) && !o.userData.garde) o.geometry.dispose();
+        if ((o.isMesh || o.isPoints) && !o.isInstancedMesh && !o.userData.garde) o.geometry.dispose(); // (les lots de plantes partagent les formes des packs)
       });
     }
     BIO.grp = G;
@@ -631,7 +659,7 @@ function rnBioTick(cam, dt) {
   }
   BIO.att -= dt;
   const cle = BIO.n + '|' + (RN.sol || 0) + '|' + save.vil.length + '|' + ROADS.edges.length;
-  if (BIO.fait !== cle && !BIO.enCours && BIO.att <= 0) {
+  if (BIO.fait !== cle && !BIO.enCours && BIO.att <= 0 && PKS.lib && (PKS.tuiles || []).some(U => U.loin)) {
     BIO.att = 1;
     bioFaire(cle);
   }
@@ -643,4 +671,5 @@ function rnBioTick(cam, dt) {
     if (typeof packsPaysage === 'function') packsPaysage();
   }
   if (LWALK.indexOf(BIO_MARCHE) < 0) LWALK.push(BIO_MARCHE);
+  bioVie(cam, dt);
 }

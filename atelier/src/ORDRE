@@ -114,6 +114,7 @@ lobby/rendu-fee.js
 lobby/rendu-vie.js
 lobby/rendu-modeles.js
 lobby/rendu-biomes.js
+lobby/rendu-biomes2.js
 lobby/rendu-mesure.js
 interface/guide.js
 interface/boucle.js

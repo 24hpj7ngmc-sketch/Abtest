@@ -13,15 +13,14 @@ Tout est **sur l'île d'essai seulement**, derrière le bouton DEV « Nouveau re
 - **Images par seconde : NON MESURÉES.** Ici il n'y a pas de carte graphique (une image met plusieurs secondes à se calculer) : seul l'iPhone de
   Grand Dieu tout-puissant peut le dire (compteur du panneau DEV, chaque effet a son bouton pour comparer).
 
-## La suite (commande du 12/12, « SUITE_POUR_CLAUDE_CODE ») : V22.9, **pas encore publiée**
+## La suite (commande du 12/12, « SUITE_POUR_CLAUDE_CODE ») : V22.11, **pas encore publiée**
 
-**État : blocs A et B fabriqués sur la branche `claude/relaxed-archimedes-d6kc94`, en attente du « go » de Grand Dieu tout-puissant sur les captures.
-Blocs C (vrais modèles) et D (biomes) : pas commencés.** `main` est toujours en V22.8.
+**État : les quatre blocs (A, B, C, D) sont fabriqués sur la branche `claude/relaxed-archimedes-d6kc94`, en attente du « go » de Grand Dieu tout-puissant sur les captures.** `main` est toujours en V22.8.
 
-- **Garde-fou : OK** (19 contrôles, page du jeu refabriquée sur la branche).
-- **Tests lancés** : `tests/runrendu.js` (moteur d'aperçu : tout passe ; vrai three.js r128 : tout passe), `runpacks` (0 raté sur 21), `runeau` (tout est bon),
-  la série éclair `./vite.sh` : tout à 0 raté sauf `runmultiok` (1 raté pendant que la machine calculait ; relancé seul : 0 raté).
-- **Tests sautés : la série complète (`tout.sh`), les séries de Dernier Toit et de L'Île des Cinq (rien n'y a été touché), les tests de l'Atelier (`dessin/`, pas touché).**
+- **Garde-fou : OK** (19 contrôles, page du jeu V22.11 refabriquée sur la branche).
+- **Tests lancés (V22.11)** : `tests/runrendu.js` (moteur d'aperçu : tout passe ; vrai three.js r128 : tout passe, dont 6 contrôles « biomes »), `runpacks` (0 raté sur 21),
+  la série éclair `./vite.sh` (19 séries, 0 raté), la preuve au pixel sur la Grand-Place (« Nouveau rendu : non » = le jeu d'avant : 0,000 % d'écart).
+- **Tests sautés : la série complète (`tout.sh`), les séries de Dernier Toit et de L'Île des Cinq (rien n'y a été touché), les tests de l'Atelier (`dessin/`, pas touché), `runeau` depuis le bloc B.**
 - **Images par seconde : toujours pas mesurables ici.** Le bouton DEV « Mesurer » est fait pour ça : 1 min 30 sans toucher, puis « Copier » et colle-moi le tableau.
 
 ### Bloc A1 · la fluidité
@@ -110,6 +109,48 @@ Pour tenir : chaque hameau passe en version « de loin » au-delà de 60 m (≈ 
 - **Le Direct n'a pas servi** : ces modèles sont des assemblages faits dans le code du lobby, pas des fichiers de modèle que l'Atelier sait afficher seuls.
 - Jamais vus en mouvement : le passage près/loin à 60 m, la marche sur le ponton, le blocage contre les murs (des cercles, donc des coins arrondis). Le test les vérifie par le calcul.
 - La version de loin des maisons n'a ni colombages ni cheminée ; vue sur deux captures à 70 m.
+
+### Bloc D · les biomes, des pièces de l'outil de construction (V22.11, sur la branche)
+
+Onze pièces, **dans la roue du Marteau, à la suite des décors**, sur l'île d'essai seulement, toutes offertes. Aucune n'est posée d'office.
+Images : `ile-graphismes/riziere.jpg` (la rizière : près, loin, couchant, nuit), `ile-graphismes/biomes.jpg` (les onze), `ile-graphismes/biomes-nuit-loin.jpg`.
+
+**Comment on s'en sert**
+- Marteau → roue → Décors → la pièce. **La rechoisir change sa taille** (moyenne → grande → petite).
+- Un cercle au sol suit le regard : vert si la place est libre, rouge avec la raison sinon (bord de l'île, bâtiment, terrasse, place, chemin, autre biome, hameau, pente trop raide, forêt).
+- « Poser », « Tourner » (les rangs des champs, le côté des tournesols, la façade du mas). Marteau sur une pièce posée : « Ranger » (elle revient dans la roue).
+- Elles suivent le terrain et se refont quand il change. Les arbres des packs et l'herbe haute se retirent dessous ; on ne peut plus bâtir dessus.
+- Bouton DEV « Biomes » : les cache ou les montre (compté par « Mesurer »). « Nouveau rendu : non » : aucune n'est dessinée, le jeu d'avant.
+
+| Pièce | Triangles (taille moyenne) | Faite avec |
+|---|---|---|
+| Rizière en terrasses | 17 300 (grande : 43 700) | sol redessiné en marches de 1,8 m le long des courbes de niveau, diguettes, l'eau du nouveau rendu en miroir, touffes de riz en rangs ; on marche dans les bassins |
+| Rizière et maison sur pilotis | 31 700 | la même, plus la maison sur pilotis du kit au-dessus de son plus grand bassin ; on marche sur la plate-forme |
+| Bassins de jade | 11 900 | le même moteur en marches de 0,8 m : parois et lèvres de pierre claire, eau de jade, rochers des packs blanchis |
+| Cerisaie | 19 600 | arbres des packs en rose (trois niveaux de détail), buissons fleuris, pétales au sol et dans l'air |
+| Bosquet d'automne | 18 000 | érables et bouleaux des packs rouges, orange et or, buissons roux, rochers, feuilles mortes au sol et dans l'air |
+| Bosquet de brume | 23 600 | pins et bouleaux des packs bleutés, rochers, nappes de brume basse ; lucioles la nuit |
+| Champ de lavande | 16 100 | touffes en rangs (en code, dans l'image des fleurs des packs), allée, cyprès (le grand buisson des packs étiré en fuseau) |
+| Champ de tournesols | 9 700 | tournesols en rangs (en code, avec la fleur jaune des packs), tous tournés du même côté |
+| Mas de pierre | 17 800 | la longue maison de pierre du kit (fenêtres allumées la nuit, version « de loin » au-delà de 60 m), cyprès, carré de lavande ; murs pleins |
+| Pont rouge | 1 000 | le pont rouge en arc du bloc C. Il se pose **sur l'eau** et trouve seul le sens du passage ; on marche dessus |
+| La chute | 6 300 | se pose **au bord de l'île** : vasque entre des rochers des packs, ruisseau, nappe qui tombe de 46 m dans le vide, embruns, arc-en-ciel le jour |
+
+**Choix à connaître**
+- **Elles sont gardées sur l'appareil, pas dans la sauvegarde de l'île** (ta règle « rien dans la sauvegarde ni sur le réseau »). Donc : un visiteur ne les voit pas, elles ne suivent pas sur un autre appareil, elles sont sans limite de nombre (40 au plus par île), et « Annuler » du Marteau ne les concerne pas.
+- **Pas de prix ni de palier** : pas décidés dans ta commande, je ne les ai pas inventés.
+- Le pont rouge est une pièce à part (ta commande : « le pont rouge à part, sur une rivière »).
+
+**Écarts et limites, à dire franchement**
+- **Aucune image de référence pour les biomes** dans ta commande : je n'ai pas pu comparer côte à côte, seulement juger sur mes captures.
+- **Lavande et tournesols sont faits en code**, quelques triangles par plante, dans l'image des fleurs des packs. De près, un tournesol est une fleur plate sur une tige ; de dos il est sombre. À toi de dire si ça passe.
+- **La chute** : la nappe fait 3 m de large en haut et reste bleutée ; vue de l'île on voit surtout la vasque, le ruisseau et l'arc-en-ciel, la nappe se voit bien du vide (en vol).
+- **Bassins de jade sur terrain plat** : une seule vasque. Les cascades demandent une pente.
+- **Bosquet de brume** : la brume se voit de près, presque pas de loin en plein jour.
+- **Les tailles** : seules la moyenne et la grande rizière ont été construites ici ; petite et grande des autres pièces : par le calcul seulement.
+- **Jamais essayé à la main** : le cercle au sol, les boutons « Poser / Tourner / Ranger » à l'écran, la marche dans les bassins, sur le pont et la plate-forme. Les tests le vérifient par le calcul (roue, pose, refus, hauteur sous les pieds, obstacles, rangement).
+- **Pas mesuré** : ce que coûte chaque pièce en images par seconde ; je ne donne que des triangles.
+- Le Direct n'a pas servi (assemblages faits dans le code du lobby, pas des fichiers de modèle).
 
 ## Retour de l'essai sur iPhone (12/12) et V22.8
 
@@ -209,10 +250,12 @@ Tes cinq réponses du 12/12 sont appliquées (ordre des coupes, cristaux et îlo
 4. **L'herbe** : veux-tu que je la rende encore plus serrée près de soi, quitte à coûter des images/s ? Je recommande d'attendre ton tableau « Mesurer ».
 6. **Vrais modèles : où les veux-tu ?** Aujourd'hui le jeu choisit les places. Je recommande de les laisser ainsi pour ta mesure, puis d'en faire des pièces à poser (comme les biomes du bloc D).
 7. **La nuit, les habitants rentrent-ils dans ces maisons ?** Aujourd'hui ils disparaissent. Je recommande oui, après ta mesure.
-5. **Les biomes du bloc D** : leur prix et leur palier ne sont pas décidés (c'est écrit dans ta commande) ; je ne les invente pas.
+5. **Les biomes du bloc D** : leur prix et leur palier ne sont pas décidés (c'est écrit dans ta commande) ; je ne les ai pas inventés. Tu les veux à quel prix, à quel palier ?
+8. **Les biomes dans la sauvegarde de l'île ?** Aujourd'hui ils sont gardés sur l'appareil (ta règle). Pour que les visiteurs les voient et qu'ils suivent d'un appareil à l'autre, il faudra les y mettre. Je recommande oui, quand tu auras validé leur look.
+9. **Tournesols et lavande en code** : ça passe, ou tu veux de vrais modèles de l'ami dessinateur ? Je recommande de les garder si tes images/s tiennent : ils pèsent très peu.
 
 ## Pour la suite
 
-- Blocs C (vrais modèles, derrière un bouton DEV) et D (biomes en pièces de l'outil de construction) : à faire, sans attendre les chiffres de l'iPhone.
+- Les quatre blocs sont faits. Reste : ton « go » pour publier, puis ta mesure sur l'iPhone (« Mesurer »).
 - Étape 9 (vrais modèles) : à lancer après la mesure sur l'iPhone ; le Direct de l'Atelier s'applique dès qu'on touche un modèle.
 - Outils : `tests/rendushot.js` (les 8 vues + nuit + aube ; `CARTE=1` : l'écran et la grande carte ; `BAS=1` : en qualité basse ; `AVANT=1 PREUVE=1` puis `tests/preuve.py` : la preuve au pixel), `tests/runrendu.js`.
