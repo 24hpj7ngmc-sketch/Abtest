@@ -297,7 +297,9 @@ function lobMapDraw() {
       {
         id: 'param',
         nom: 'Paramètres',
-        lignes: CARTEMENU.generaux({
+        // (nouveau rendu, bloc B) « Qualité : haute / basse », juste sous « Musique », seulement là où le nouveau rendu tourne (lobby/rendu.js)
+        lignes: lobAvecQualite(
+          CARTEMENU.generaux({
           son: [() => save.snd !== false, () => sndToggle()],
           // (île vivante) la musique, séparée du son : non = plus de musique, les bruitages restent
           musique: [
@@ -323,7 +325,8 @@ function lobMapDraw() {
               persist();
             }
           ]
-        }).concat([
+        })
+        ).concat([
           // (pastilles) général au lobby, gardé (save.past : faux = non, absent = oui) ; non : ni pastille, ni bulle, ni annonce de pastille
           {
             id: 'past',

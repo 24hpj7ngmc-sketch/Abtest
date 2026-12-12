@@ -9,10 +9,13 @@
 // Bouton DEV « Herbe haute ». Branché dans rnAllumer, rnEteindre, rnRegler (lobby/rendu.js) et terrDraw (lobby/terrain.js : window.__rn.sol).
 const RN_HERBE = [
   // [pas de la grille, début, fin (m), brins, étages, largeur des brins, touffes au plus]
-  [0.34, -9, 13, 6, 2, 1, 3800],
-  [0.5, 10, 27, 5, 1, 1.25, 4400],
-  [0.75, 23, 47, 4, 1, 1.7, 5000],
-  [1.15, 43, 80, 4, 1, 2.3, 5600]
+  // (12/12) cinq anneaux : bien plus serrée et plus fine près de soi (les images de Frédéric : un tapis de brins fins), pour le même nombre de triangles
+  // les plafonds ne doivent jamais être atteints (sinon l'herbe manque d'un côté : la grille se remplit rangée par rangée) : tests/runrendu.js le vérifie
+  [0.2, -4, 6, 6, 2, 0.85, 4200],
+  [0.34, 4, 14, 5, 2, 1.05, 4400],
+  [0.5, 12, 28, 4, 1, 1.5, 5800],
+  [0.75, 25, 48, 4, 1, 1.8, 6200],
+  [1.2, 44, 80, 3, 1, 2.8, 6000]
 ];
 const RNH = {
   lots: null,
@@ -22,10 +25,10 @@ const RNH = {
   pz: 1e9,
   yaw: 0,
   n: 0,
-  nb: [0, 0, 0, 0],
+  nb: [0, 0, 0, 0, 0],
   file: [],
   refaire: false,
-  k: 4
+  k: 9
 };
 // une touffe : des brins autour d'un point, pied sombre et pointe claire ; rnF = la part de la hauteur (le vent plie la pointe)
 function rnTouffe(nb, etages, larg, graine) {
@@ -87,7 +90,7 @@ function rnHerbeShader(sh, U) {
   sh.vertexShader = sh.vertexShader
     .replace(
       '#include <common>',
-      '#include <common>\nattribute float rnF;\nuniform vec3 rnCam;\nuniform vec2 rnR;\nuniform float rnT;\nuniform float rnVent;'
+      '#include <common>\nattribute float rnF;\nuniform vec3 rnCam;\nuniform vec2 rnR;\nuniform float rnT;\nuniform float rnVent;\nvarying vec3 vRnW;\nvarying float vRnF;'
     )
     .replace(
       '#include <begin_vertex>',
@@ -96,17 +99,38 @@ function rnHerbeShader(sh, U) {
   vec3 rnO = instanceMatrix[3].xyz;
   float rnD = distance(rnO.xz, rnCam.xz);
   float rnK = smoothstep(rnR.x, rnR.x + 3.0, rnD) * (1.0 - smoothstep(rnR.y - 4.0, rnR.y, rnD));
+  rnK *= smoothstep(0.5, 1.7, rnD); // rien dans les pieds : une touffe collée à l'œil fait des brins énormes (les images de Frédéric n'ont pas d'herbe à moins de 1,5 m)
   transformed.y *= rnK;
   float rnS = dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz);
   float rnV = sin(rnT * 1.7 + rnO.x * 0.31 + rnO.z * 0.23) * 0.6 + sin(rnT * 0.7 + rnO.x * 0.05 - rnO.z * 0.07) + sin(rnT * 3.1 + rnO.x * 1.3 + rnO.z * 0.9) * 0.25;
   vec3 rnW = (vec3(0.11, 0.0, 0.07) * rnV + vec3(0.05, 0.0, 0.03)) * mat3(instanceMatrix) / rnS;
   transformed += rnW * rnF * rnF * rnVent * rnK;
+  vRnF = rnF;
+  vRnW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
 }`
+    );
+  // l'herbe à contre-jour : quand on regarde vers un soleil bas, les brins s'allument (surtout les pointes), là où le soleil arrive (avant l'ombre)
+  sh.fragmentShader = sh.fragmentShader
+    .replace(
+      '#include <common>',
+      '#include <common>\nuniform vec3 rnSol;\nuniform vec3 rnSun;\nvarying vec3 vRnW;\nvarying float vRnF;'
+    )
+    .replace(
+      'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();',
+      `{ float rnCj = pow(max(dot(normalize(vRnW - cameraPosition), rnSun), 0.0), 3.0);
+    reflectedLight.directDiffuse += rnSol * rnCj * (0.25 + 0.75 * vRnF); }
+  reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();`
     );
 }
 function rnHerbeFaire() {
   if (RNH.lots) return;
-  RNH.U = { rnCam: { value: new THREE.Vector3() }, rnT: { value: 0 }, rnVent: { value: 1 } };
+  RNH.U = {
+    rnCam: { value: new THREE.Vector3() },
+    rnT: { value: 0 },
+    rnVent: { value: 1 },
+    rnSol: { value: new THREE.Vector3() }, // le soleil (couleur × force × la part qui traverse), pour l'herbe à contre-jour
+    rnSun: { value: RN.sun }
+  };
   RNH.grp = new THREE.Group();
   RNH.lots = RN_HERBE.map((A, k) => {
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
@@ -240,7 +264,7 @@ function rnHerbePoser(cam, k) {
       const dx = (i + 0.5) * c - px,
         dc = Math.hypot(dx, dz);
       if (dc > r1 + c || dc < r0 - c) continue;
-      if (dc > 7 && (dx * fx + dz * fz) / dc < cosM) continue;
+      if (dc > 2.5 && (dx * fx + dz * fz) / dc < cosM) continue; // (2,5 m : 5 m avant ; l'herbe dans le dos ne se voit pas, elle est reposée quand on tourne)
       const x = (i + pksHash(i, j, 11 + k)) * c,
         z = (j + pksHash(i, j, 21 + k)) * c,
         dj = Math.hypot(x - px, z - pz);
@@ -267,7 +291,7 @@ function rnHerbePoser(cam, k) {
   im.instanceMatrix.needsUpdate = true;
   im.instanceColor.needsUpdate = true;
   RNH.nb[k] = n;
-  RNH.n = RNH.nb[0] + RNH.nb[1] + RNH.nb[2] + RNH.nb[3];
+  RNH.n = RNH.nb.reduce((a, b) => a + b, 0);
 }
 function rnBruit(x, z) {
   const f = (a, b) => {
@@ -296,6 +320,11 @@ function rnHerbeTick(cam, dt) {
   }
   RNH.U.rnCam.value.copy(cam.position);
   RNH.U.rnT.value = (RNH.U.rnT.value + dt) % 3600;
+  if (RN.A) {
+    const c = RN.A.sunCol,
+      k = RN.A.sunI * Math.PI * RN.q.herbeCj;
+    RNH.U.rnSol.value.set(c[0] * k, c[1] * k, c[2] * k);
+  }
   if ((RNH.st = (RNH.st || 0) - dt) <= 0) {
     RNH.st = 0.5;
     const s = rnSolSig();
@@ -331,7 +360,10 @@ function rnHerbeTick(cam, dt) {
     RNH.k = 0;
   }
   // un anneau par image (jamais une longue pause en marchant)
-  if (RNH.k < 4) rnHerbePoser(cam, RNH.k++);
+  if (RNH.k < RN_HERBE.length) rnHerbePoser(cam, RNH.k++);
+  // « Qualité : basse » : l'herbe sur deux anneaux (les deux plus proches)
+  const na = rnBas() ? RN_QBAS.anneaux : RN_HERBE.length;
+  for (let k = 0; k < RNH.lots.length; k++) RNH.lots[k].visible = k < na;
 }
 function rnHerbeOter() {
   if (RNH.grp && RNH.grp.parent) lob.remove(RNH.grp);

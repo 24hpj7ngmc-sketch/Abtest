@@ -20,3 +20,17 @@ PAY
 rnMesurer
 rnEch
 RN_ECH
+RN_SOLO
+rnAmbiance
+rnQualite
+rnBasse
+rnLenteur
+RN_QBAS
+lobAvecQualite
+rnPresEau
+payNearRoad
+citProche
+rnSolLire
+rnBruit
+pksHash
+RN_HERBE

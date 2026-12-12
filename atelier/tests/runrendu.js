@@ -155,6 +155,29 @@ const ok = (nom, v, d) => {
     ok('le soleil va d’est (aube) en ouest (crépuscule)', c.aube[4] > 0.9 && c.crep[4] < -0.9, [c.aube, c.crep]);
     ok('au passage du jour à la nuit, la lumière baisse à zéro (pas de saut d’ombres)', c.bascule[1] === 0, c.bascule);
     ok('un fondu entre deux ciels', c.fondu[1] > 1.3 && c.fondu[1] < 1.7, c.fondu);
+    // (12/12) l'astre à anneau à partir du palier 4, l'aurore au palier 6 seulement ; rayHaut dans les cinq ciels (les fondus ne font pas de NaN)
+    const pa = await p.evaluate(() => {
+      const g = __g(),
+        e0 = g.save.evo,
+        ph0 = g.RN.photo,
+        f = n => {
+          g.save.evo = n;
+          g.RN.photo = { m: 'nuit' };
+          const A = g.rnAmbiance();
+          return [A.pOn > 0 ? 1 : 0, A.kAur > 0 ? 1 : 0];
+        },
+        r = { p3: f(3), p4: f(4), p5: f(5), p6: f(6), ray: Object.values(g.RN_AMB).map(A => A.rayHaut) };
+      g.save.evo = e0;
+      g.RN.photo = ph0;
+      g.rnAmbiance();
+      return r;
+    });
+    ok(
+      'l’astre à anneau à partir du palier 4, l’aurore au palier 6 seulement',
+      pa.p3.join() === '0,0' && pa.p4.join() === '1,0' && pa.p5.join() === '1,0' && pa.p6.join() === '1,1',
+      pa
+    );
+    ok('la part des rayons gardée en altitude : un nombre dans chaque ciel', pa.ray.length === 5 && pa.ray.every(Number.isFinite), pa.ray);
     const li = await p.evaluate(() =>
       __g()
         .rnLieux()
@@ -288,6 +311,66 @@ const ok = (nom, v, d) => {
       await img(8);
       const r = await etat();
       ok('rallumé : la chaîne repart', r.on && !r.panne && r.ombre, r);
+      await img(12);
+      // (bloc B) « Qualité : haute / basse » : par appareil, rien dans la sauvegarde ; basse = ni reflet, ni rayons, ni occlusion, ombres à 60 m en 1 024,
+      // herbe sur deux anneaux, 3D à 0,6 ; haute : tout revient
+      const q1 = await p.evaluate(() => {
+        const g = __g();
+        g.RN.photo0 = g.RN.photo;
+        g.RN.photo = null;
+        const r = {
+          lig: g
+            .lobAvecQualite([{ id: 'snd' }, { id: 'mus' }, { id: 'aj' }])
+            .map(l => l.id)
+            .join(),
+          haut: [g.rnOpt('ray'), g.rnOpt('occ'), g.rnOpt('reflet')].join()
+        };
+        g.rnQualite(true);
+        r.cle = localStorage.getItem('ile5-qualite');
+        r.bas = [g.rnOpt('ray'), g.rnOpt('occ'), g.rnOpt('reflet'), g.rnOpt('omb'), g.rnOpt('herbe')].join();
+        r.ech = g.rnEch();
+        r.sauve = JSON.stringify(g.save).indexOf('qual') >= 0;
+        return r;
+      });
+      await img(8);
+      const q2 = await p.evaluate(() => {
+        const g = __g(),
+          S = g.lSunL.shadow,
+          r = {
+            carte: S.mapSize.x,
+            demi: Math.round(S.camera.right),
+            anneaux: g.RNH.lots.map(l => (l.visible ? 1 : 0)).join(''),
+            pr: Math.round((g.renderer.getPixelRatio() / g.RN.pr0) * 100) / 100
+          };
+        g.rnQualite(false);
+        return r;
+      });
+      await img(8);
+      const q3 = await p.evaluate(() => {
+        const g = __g(),
+          r = {
+            carte: g.lSunL.shadow.mapSize.x,
+            anneaux: g.RNH.lots.map(l => (l.visible ? 1 : 0)).join(''),
+            cle: localStorage.getItem('ile5-qualite'),
+            haut: [g.rnOpt('ray'), g.rnOpt('occ'), g.rnOpt('reflet')].join()
+          };
+        g.RN.photo = g.RN.photo0;
+        return r;
+      });
+      const hb = await p.evaluate(() => {
+        const g = __g();
+        return g.RNH.nb.map((n, k) => [n, g.RN_HERBE[k][6]]);
+      });
+      ok('l’herbe : aucun anneau à son plafond (sinon elle manque d’un côté)', hb.length === 5 && hb.some(a => a[0] > 0) && hb.every(a => a[0] < a[1]), hb);
+      ok('Paramètres : la ligne « Qualité » juste sous « Musique »', q1.lig === 'snd,mus,qual,aj', q1.lig);
+      ok(
+        'Qualité basse : ni rayons, ni occlusion, ni reflet du décor ; ombres et herbe gardées ; 3D à 0,6',
+        q1.bas === 'false,false,false,true,true' && q1.ech === 0.6 && q2.pr === 0.6,
+        [q1, q2]
+      );
+      ok('Qualité basse : ombres à 60 m dans une carte de 1 024, herbe sur deux anneaux', q2.carte === 1024 && q2.demi === 60 && q2.anneaux === '11000', q2);
+      ok('Qualité : gardée sur l’appareil (pas dans la sauvegarde)', q1.cle === 'basse' && q3.cle === null && !q1.sauve, [q1.cle, q3.cle, q1.sauve]);
+      ok('Qualité haute : tout revient', q3.haut === q1.haut && q3.carte === 1536 && q3.anneaux === '11111', q3);
       // chaque effet a son bouton
       const bt = await p.evaluate(() => {
         __g().ldevDraw();

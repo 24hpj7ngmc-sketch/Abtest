@@ -15,13 +15,15 @@ const RACINE = path.resolve(__dirname, '..', '..'),
   PI = Math.PI;
 // les vues des images : [x, y (null : le sol + h), z, yaw, pitch, h, moment, { réglages de la photo }]
 const VUES = {
-  place: [30, 9, 175, -0.25, -0.05, 0, 'jour', { az: 2.2 }],
-  foret: [158, null, 16, -1.715, 0.02, 1.9, 'doree', { az: 0.8 }],
-  ciel: [-40, 95, -300, PI, -0.36, 0, 'doree', { az: 1.0, fogD: 0.0008 }],
-  rayons: [196, null, 18, -1.715, 0.1, 1.8, 'doree', { az: 0.0 }],
-  lac: [289, null, 169, 2.33, -0.03, 1.8, 'crepuscule', { az: 0.5, pOn: 0, kStar: 0, kAur: 0, fee: 0 }],
+  // (les images 1 à 5 de Frédéric n'ont ni cristaux ni îlots : féerie éteinte pour ces vues-là ; image 5 : rayons à 0,35, ses réglages ne sont pas dans la recette)
+  place: [30, 9, 175, -0.25, -0.05, 0, 'jour', { az: 2.2, fee: 0 }],
+  foret: [158, null, 16, -1.715, 0.02, 1.9, 'doree', { az: 0.8, fee: 0 }],
+  ciel: [-40, 95, -300, PI, -0.36, 0, 'doree', { az: 1.0, fogD: 0.0008, fee: 0 }],
+  // (les réglages de l'image 4 de Frédéric : soleil à 0,14 du regard, haut de 0,42, rayons à 1,0 sur 130 m, brume 0,0012 ; image 7 : 0,36 et 0,85)
+  rayons: [196, null, 18, -1.715, 0.1, 1.8, 'doree', { az: 0.14, el: 0.42, rayK: 1.0, rayD: 130, fogD: 0.0012, fee: 0 }],
+  lac: [289, null, 169, 2.33, -0.03, 1.8, 'doree', { az: 0.5, rayK: 0.35, fee: 0 }],
   lacfee: [289, null, 169, 2.33, -0.03, 1.8, 'crepuscule', { az: 0.5, pAz: -0.42, pEl: 0.34, pR: 0.15 }],
-  foretfee: [196, null, 18, -1.715, 0.1, 1.8, 'crepuscule', { az: 0.0 }],
+  foretfee: [196, null, 18, -1.715, 0.1, 1.8, 'crepuscule', { az: 0.14, el: 0.36, rayK: 0.85, rayD: 130 }],
   cielfee: [-40, 95, -300, PI, -0.36, 0, 'crepuscule', { az: 1.15, pAz: -0.42, pEl: 0.1, pR: 0.12 }],
   nuit: [30, 9, 175, -0.25, -0.05, 0, 'nuit', {}],
   aube: [30, 9, 175, -0.25, -0.05, 0, 'aube', {}]
@@ -150,6 +152,25 @@ const VUES = {
     const f = 'shots/rendu-' + n + (AVANT ? '-avant' : '') + (process.env.SUF || '') + '.png';
     await p.screenshot({ path: f });
     console.log(n, JSON.stringify(I), f, Date.now() - t0 + ' ms');
+  }
+  if (process.env.PREUVE) {
+    // PREUVE=1 (avec AVANT=1, une seule vue) : « Nouveau rendu : non » redonne l'image du jeu d'avant. Quatre images de la même vue : avant d'allumer (A),
+    // 40 images plus tard sans rien toucher (A2 : ce qui bouge tout seul), nouveau rendu allumé (N), puis éteint (B). tests/preuve.py compare A-A2 et A-B.
+    const att = async n => {
+      const f0 = await p.evaluate(() => window.__lframes);
+      await p.waitForFunction(([f0, n]) => window.__lframes > f0 + n, [f0, n], { timeout: 240000 });
+    };
+    await p.screenshot({ path: 'shots/preuve-A.png' });
+    await att(40);
+    await p.screenshot({ path: 'shots/preuve-A2.png' });
+    await p.evaluate(() => (__g().RN.o.r = 1));
+    await att(40);
+    const on = await p.evaluate(() => !!__g().RN.on);
+    await p.screenshot({ path: 'shots/preuve-N.png' });
+    await p.evaluate(() => (__g().RN.o.r = 0));
+    await att(40);
+    console.log('preuve', JSON.stringify({ allume: on, eteint: !(await p.evaluate(() => !!__g().RN.on)) }));
+    await p.screenshot({ path: 'shots/preuve-B.png' });
   }
   if (process.env.CARTE) {
     // CARTE=1 : en plus, l'écran de jeu (mini-carte et petit soleil / petite lune) puis la grande carte avec les noms des lieux

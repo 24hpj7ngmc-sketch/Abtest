@@ -23,13 +23,16 @@ const RN = (window.__rn = {
     occR: 1.6,
     occK: 1.5,
     halo: [0.55, 0.7, 0.92],
+    haloCiel: 0.3, // loin du soleil, le ciel ne fait un halo qu'au-dessus de seuil + 0,3 : pas les gros nuages blancs (ils voilaient le palais sur la Grand-Place)
+    plaf: 1.6, // le plafond d'une lumière avant les halos (le disque du soleil vaut 4, une fenêtre la nuit 2,7 : sans plafond ils brûlent l'image)
     contraste: 1.08,
     bords: 0.28,
     ray: 20,
     rayD: 110,
     rayK: 0.55,
     rayH: 70,
-    feuille: 0.5 // la part du soleil qui traverse le feuillage (0 : ombre pleine)
+    feuille: 0, // la part du soleil qui traverse le feuillage (0 : ombre pleine)
+    herbeCj: 0.15 // l'herbe à contre-jour : la part du soleil qui allume les brins quand on regarde vers lui
   }
 });
 const rnHex = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
@@ -53,6 +56,7 @@ const RN_AMB = {
     fogSun: [1, 0.96, 0.86],
     fogD: 0.0011,
     fogH: 90,
+    rayHaut: 0,
     seaLo: rnHex(0xa9c4e6),
     seaHi: rnHex(0xffffff),
     seaGl: rnHex(0xfff4e0),
@@ -83,6 +87,7 @@ const RN_AMB = {
     fogSun: [1.25, 0.85, 0.5],
     fogD: 0.0017,
     fogH: 70,
+    rayHaut: 0,
     seaLo: rnHex(0x8a6fa8),
     seaHi: rnHex(0xffd9b0),
     seaGl: rnHex(0xffc890),
@@ -113,6 +118,7 @@ const RN_AMB = {
     fogSun: [1.2, 0.72, 0.62],
     fogD: 0.0015,
     fogH: 60,
+    rayHaut: 0.55,
     seaLo: rnHex(0x6f66b0),
     seaHi: rnHex(0xffc8d8),
     seaGl: rnHex(0xffb0c0),
@@ -137,7 +143,69 @@ function rnOpts() {
   }
   return RN.o;
 }
-const rnOpt = k => (RN.force && k in RN.force ? RN.force[k] : rnOpts()[k]) !== 0;
+// ---- (bloc B) le réglage « Qualité : haute / basse » des Paramètres : par appareil (localStorage['ile5-qualite']), rien dans la sauvegarde ni sur le réseau.
+// Basse : ni reflet du décor, ni rayons, ni occlusion, ombres à 60 m dans une carte de 1 024, herbe sur deux anneaux, 3D à 0,6 de l'écran.
+// Les boutons DEV de chaque effet restent par-dessus (un effet éteint au DEV reste éteint en haute) ; « Mesurer » mesure toujours en haute.
+const RN_QCLE = 'ile5-qualite',
+  RN_BAS = { reflet: 1, ray: 1, occ: 1 },
+  RN_QBAS = { ombR: 60, omb: 1024, anneaux: 2, ech: 0.6 };
+function rnBasse() {
+  if (RN.bas === undefined) {
+    let v = null;
+    try {
+      v = localStorage.getItem(RN_QCLE);
+    } catch (_) {}
+    RN.bas = v === 'basse';
+  }
+  return RN.bas;
+}
+const rnBas = () => !RN.force && !RN.photo && rnBasse();
+function rnQualite(basse) {
+  RN.bas = !!basse;
+  try {
+    if (basse) localStorage.setItem(RN_QCLE, 'basse');
+    else localStorage.removeItem(RN_QCLE);
+  } catch (_) {}
+  RN.lent = 0;
+  if (typeof RNH === 'object') RNH.refaire = true;
+}
+// glisse la ligne « Qualité » juste sous « Musique » dans les lignes générales des Paramètres
+function lobAvecQualite(L) {
+  const Q = rnQualiteLigne(),
+    i = L.findIndex(l => l && l.id === 'mus');
+  if (Q.length) L.splice(i < 0 ? L.length : i + 1, 0, Q[0]);
+  return L;
+}
+// la ligne « Qualité » des Paramètres (lobby/carte.js) : seulement là où le nouveau rendu tourne
+function rnQualiteLigne() {
+  if (!rnVoulu() || RN.panne) return [];
+  return [
+    {
+      id: 'qual',
+      nom: 'Qualité',
+      val: rnBasse() ? 'basse' : 'haute',
+      fait: () => {
+        rnQualite(!rnBasse());
+        toast(rnBasse() ? 'Qualité basse : plus fluide, moins d’effets.' : 'Qualité haute : tous les effets.');
+      }
+    }
+  ];
+}
+// en haute, sous 30 images/s pendant 10 s : on propose une fois (par visite) de passer en basse, par l'annonce du haut de l'écran, jamais au milieu
+function rnLenteur(dt) {
+  if (RN.bas || RN.dit || RN.force || RN.photo || RN.mes || !(dt > 0)) return;
+  RN.lentN = (RN.lentN || 0) + 1;
+  RN.lentT = (RN.lentT || 0) + dt;
+  if (RN.lentT < 1) return;
+  const ips = RN.lentN / RN.lentT;
+  RN.lentN = RN.lentT = 0;
+  RN.lent = ips < 30 ? (RN.lent || 0) + 1 : 0;
+  if (RN.lent >= 10) {
+    RN.dit = true;
+    toast('Le jeu manque de fluidité : essaie « Qualité : basse » dans Paramètres (carte).', { duree: 7 });
+  }
+}
+const rnOpt = k => (RN.force && k in RN.force ? RN.force[k] : rnOpts()[k]) !== 0 && !(RN_BAS[k] && rnBas());
 function rnBascule(k) {
   const o = rnOpts();
   o[k] = rnOpt(k) ? 0 : 1;
@@ -145,6 +213,13 @@ function rnBascule(k) {
     localStorage.setItem(RN_CLE, JSON.stringify(o));
   } catch (_) {}
 }
+// (outil DEV, pour les captures) le soleil posé par rapport au regard : [nom, angle (rad), hauteur (rad)]
+const RN_SOLEIL = [
+  ['le cycle'],
+  ['de face (image 4 : 0,14 ; 0,42)', 0.14, 0.42],
+  ['de trois quarts (image 2 : 0,8 ; 0,3)', 0.8, 0.3],
+  ['dans le dos (image 1 : 2,2 ; 0,62)', 2.2, 0.62]
+];
 const RN_BOUTONS = [
   ['omb', 'Ombres'],
   ['occ', 'Occlusion (creux sombres)'],
@@ -186,6 +261,9 @@ function rnDevHtml(B) {
       !!rnOpts().ech
     );
     h += B('rn:mes', '· Mesurer les images/s (1 min 30, sans toucher)');
+    h += B('rn:sol', '· Soleil (pour les captures) : ' + RN_SOLEIL[rnOpts().sol || 0][0], !!rnOpts().sol);
+    h += B('rn:son', '· Sons : ' + (RNV.solo ? 'seulement ' + RN_SOLO[RNV.solo] : 'toutes les couches'), !!RNV.solo);
+    h += B('rn:lac', '· Remettre le lac en eau');
     h += B('rn:mom', '· Moment : ' + RN_MOMNOM[rnOpts().mom || ''], !!rnOpts().mom); // l'outil pour sauter à un moment du cycle (les captures)
   }
   return h;
@@ -208,6 +286,33 @@ function rnDev(a) {
       localStorage.setItem(RN_CLE, JSON.stringify(o));
     } catch (_) {}
     toast('Taille de la 3D : ' + RN_ECHNOM[o.ech || '']);
+    return true;
+  }
+  if (a === 'rn:son') {
+    // une couche de son à la fois, à son plus fort, où que l'on soit : pour dire laquelle sonne mal (rien n'est gardé : revient à « toutes » au rechargement)
+    RNV.solo = ((RNV.solo || 0) + 1) % RN_SOLO.length;
+    RNV.son = RNV.chant = 0;
+    toast('Sons : ' + (RNV.solo ? 'seulement ' + RN_SOLO[RNV.solo] : 'toutes les couches'));
+    return true;
+  }
+  if (a === 'rn:lac') {
+    // le lac de la montagne (palier 4) : rempli à nouveau jusqu'à son niveau, comme la première fois
+    const avant = save.eauLac;
+    save.eauLac = 0;
+    eauLac();
+    if (!save.eauLac) save.eauLac = avant;
+    toast(palA(4) ? 'Le lac de la montagne est remis en eau.' : 'Pas de lac ici : il arrive au palier 4.');
+    return true;
+  }
+  if (a === 'rn:sol') {
+    // l'angle du soleil par rapport au regard, comme sur les images de Frédéric (pour refaire ses vues sur le téléphone) ; « le cycle » : comme en jeu
+    const o = rnOpts();
+    o.sol = ((o.sol || 0) + 1) % RN_SOLEIL.length;
+    if (!o.sol) delete o.sol;
+    try {
+      localStorage.setItem(RN_CLE, JSON.stringify(o));
+    } catch (_) {}
+    toast('Soleil : ' + RN_SOLEIL[o.sol || 0][0]);
     return true;
   }
   if (a === 'rn:mom') {
@@ -316,8 +421,9 @@ void main(){ vec3 col = texture2D(tC, vUv).rgb; float d = texture2D(tDepth, vUv)
   gl_FragColor = vec4(col, 1.0); }`;
 // les halos (comme UnrealBloomPass : ce qui dépasse le seuil, flouté sur 5 tailles, puis ajouté). (fluidité) Tout se passe au quart de la taille et en dessous :
 // le seuil est pris sur 4 points voisins puis moyenné (une petite lumière garde son halo). plaf : le plafond d'une lumière (le disque du soleil, une fenêtre la nuit ne brûlent pas l'image)
-const RN_SEUIL_F = `varying vec2 vUv; uniform sampler2D tC; uniform float seuil, plaf; uniform vec2 px;
-vec3 s(vec2 o){ vec3 c = texture2D(tC, vUv + o * px).rgb; float l = dot(c, vec3(0.299, 0.587, 0.114)); return c * smoothstep(seuil, seuil + 0.01, l) * min(1.0, plaf / max(l, 0.0001)); }
+const RN_SEUIL_F = `varying vec2 vUv; uniform sampler2D tC, tDepth; uniform float seuil, plaf, ciel, asp; uniform vec2 px; uniform vec3 sol;
+vec3 s(vec2 o){ vec3 c = texture2D(tC, vUv + o * px).rgb; vec2 e = (vUv - sol.xy) * vec2(asp, 1.0);
+  float l = dot(c, vec3(0.299, 0.587, 0.114)), se = seuil + ciel * step(0.99999, texture2D(tDepth, vUv + o * px).x) * mix(1.0, smoothstep(0.3, 0.75, length(e)), sol.z); return c * smoothstep(se, se + 0.01, l) * min(1.0, plaf / max(l, 0.0001)); }
 void main(){ gl_FragColor = vec4(0.25 * (s(vec2(1.0, 1.0)) + s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0))), 1.0); }`;
 const RN_GAUSS_F = `varying vec2 vUv; uniform sampler2D tC; uniform vec2 dir;
 float g(float x){ return 0.39894 * exp(-0.5 * x * x / (float(RAYON) * float(RAYON))) / float(RAYON); }
@@ -410,7 +516,7 @@ function rnFaire() {
     kA: { value: 1 },
     rayK: { value: 0 }
   });
-  RN.mSeuil = M(RN_SEUIL_F, { tC: T(), seuil: { value: 0.92 }, plaf: { value: 4 }, px: v2() });
+  RN.mSeuil = M(RN_SEUIL_F, { tC: T(), tDepth: T(), seuil: { value: 0.92 }, plaf: { value: 4 }, ciel: { value: 0 }, asp: { value: 1 }, sol: { value: new THREE.Vector3() }, px: v2() });
   RN.mGauss = [2, 5, 8, 13, 21].map(r => M(RN_GAUSS_F, { tC: T(), dir: v2() }, { defines: { RAYON: r } }));
   RN.mFin = M(RN_FIN_F, {
     tC: T(),
@@ -458,6 +564,7 @@ function rnFaire() {
     depthTest: false
   });
   RN.DM = new Map(); // les matières de profondeur des feuillages découpés (une pour les objets simples, une pour les lots)
+  RN.uPerce = RN.uPerce || { value: 0 };
   RN.feuilles = new Map(); // les matières de feuillage retouchées (et leur onBeforeCompile d'avant)
   RN.vus = new WeakMap(); // ce que chaque objet faisait avant (ombre portée, ombre reçue, matière de profondeur)
   RN.demi = renderer.extensions.get('EXT_color_buffer_float') || renderer.extensions.get('EXT_color_buffer_half_float');
@@ -535,12 +642,13 @@ function rnProfondeur(m, lot) {
   // → un sous-bois tacheté de lumière, pas une ombre pleine sous chaque arbre
   if (!d.onBeforeCompile.rn) {
     d.onBeforeCompile = sh => {
-      sh.fragmentShader = sh.fragmentShader.replace(
-        '#include <alphatest_fragment>',
-        '#include <alphatest_fragment>\n  if (fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) < ' +
-          RN.q.feuille.toFixed(2) +
-          ') discard;'
-      );
+      sh.uniforms.rnPerce = RN.uPerce;
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float rnPerce;')
+        .replace(
+          '#include <alphatest_fragment>',
+          '#include <alphatest_fragment>\n  if (fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) < rnPerce) discard;'
+        );
     };
     d.onBeforeCompile.rn = 1;
   }
@@ -562,9 +670,10 @@ function rnFeuilleShader(sh) {
 }
 #endif`
   );
+  // (corrigé le 12/12) la part du soleil qui traverse la feuille s'ajoute juste avant l'ombre : posée plus haut, three.js l'écrasait (elle n'avait aucun effet)
   sh.fragmentShader = sh.fragmentShader.replace(
-    '#include <lightmap_fragment>',
-    '#ifdef DOUBLE_SIDED\n  reflectedLight.directDiffuse += ( gl_FrontFacing ? vLightBack : vLightFront ) * vec3( 0.62, 0.7, 0.3 );\n#endif\n#include <lightmap_fragment>'
+    'reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();',
+    '#ifdef DOUBLE_SIDED\n  reflectedLight.directDiffuse += ( gl_FrontFacing ? vLightBack : vLightFront ) * vec3( 0.62, 0.7, 0.3 );\n#endif\n  reflectedLight.directDiffuse *= BRDF_Diffuse_Lambert( diffuseColor.rgb ) * getShadowMask();'
   );
 }
 function rnFeuille(m) {
@@ -623,14 +732,16 @@ function rnOmbres(cam) {
   const on = rnOpt('omb'),
     S = lSunL.shadow;
   if (lSunL.castShadow !== on) lSunL.castShadow = on;
+  if (RN.uPerce) RN.uPerce.value = RN.q.feuille;
   if (!on) return;
+  const QO = rnBas() ? RN_QBAS : RN.q;
   const c = RN.v1.setFromMatrixPosition(cam.matrixWorld),
     f = cam.getWorldDirection(RN.v2),
     alt = Math.max(0, c.y - Math.max(hAt(c.x, c.z), -1));
   let pas = RN_OMB_PAS[0];
   for (const p of RN_OMB_PAS) if (alt > (p - 1) * 46) pas = p;
-  const demi = RN.q.ombR * pas,
-    pt = (2 * demi) / RN.q.omb,
+  const demi = QO.ombR * pas,
+    pt = (2 * demi) / QO.omb,
     fl = Math.hypot(f.x, f.z) || 1,
     tg = RN.v3.set(c.x + (f.x / fl) * demi * 0.6, Math.min(c.y, 30), c.z + (f.z / fl) * demi * 0.6),
     d = RN.sun,
@@ -641,8 +752,8 @@ function rnOmbres(cam) {
   tg.addScaledVector(dr, Math.round(x / pt) * pt - x).addScaledVector(up, Math.round(y / pt) * pt - y);
   lSunL.target.position.copy(tg);
   lSunL.position.copy(tg).addScaledVector(d, 600);
-  if (S.mapSize.x !== RN.q.omb) {
-    S.mapSize.set(RN.q.omb, RN.q.omb);
+  if (S.mapSize.x !== QO.omb) {
+    S.mapSize.set(QO.omb, QO.omb);
     if (S.map) {
       S.map.dispose();
       S.map = null;
@@ -760,6 +871,9 @@ function rnAllumer() {
   RN.v3 = new THREE.Vector3();
   RN.v4 = new THREE.Vector3();
   RN.v5 = new THREE.Vector3();
+  RN.v6 = new THREE.Vector3();
+  RN.v7 = new THREE.Vector3();
+  RN.v8 = new THREE.Vector3();
   lsky.material = RN.sky;
   RN.far0 = lcam.far;
   lcam.far = 1800; // les îlots suspendus sont loin
@@ -909,7 +1023,13 @@ function rnChaine(cam, dt) {
     rnPasse(RN.mFlou, RN.rtA2);
   }
   u = RN.mComp.uniforms;
-  u.rayK.value = ray ? (A.rayK === undefined ? RN.q.rayK : A.rayK) : 0;
+  // les rayons s'effacent quand on prend de la hauteur (pleins sous 15 m du sol, éteints au-dessus de 60 m de jour : l'image « 3 ile vue du ciel » est faite sans rayons,
+  // gardés à 55 % au crépuscule féerique : l'image 8 les a à 0,3 (rayHaut de l'ambiance) ;
+  // à 30 % ils délavaient encore la gauche de l'île), et les halos baissent avec eux (le ciel près du soleil ne blanchit plus le tiers de l'image)
+  const haut = cam.position.y - Math.max(hAt(cam.position.x, cam.position.z), -1),
+    kh0 = 1 - Math.max(0, Math.min(1, (haut - 15) / 45)),
+    kh = kh0 + (1 - kh0) * (A.rayHaut || 0);
+  u.rayK.value = ray ? (A.rayK === undefined ? RN.q.rayK : A.rayK) * kh : 0;
   u.tC.value = RN.rtScene.texture;
   u.tDepth.value = RN.rtScene.depthTexture;
   u.tA.value = RN.rtA2.texture;
@@ -927,6 +1047,14 @@ function rnChaine(cam, dt) {
   if (halo) {
     RN.mSeuil.uniforms.tC.value = RN.rtComp.texture;
     RN.mSeuil.uniforms.seuil.value = RN.q.halo[2];
+    RN.mSeuil.uniforms.plaf.value = RN.q.plaf;
+    RN.mSeuil.uniforms.ciel.value = RN.q.haloCiel;
+    // autour du soleil (s'il est devant soi), le ciel garde son seuil d'avant : sa grande lueur reste
+    const sp = RN.v6.copy(cam.position).addScaledVector(RN.sun, 1000).project(cam),
+      dv = RN.v7.copy(RN.sun).dot(cam.getWorldDirection(RN.v8)) > 0.05;
+    RN.mSeuil.uniforms.sol.value.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5, dv ? 1 : 0);
+    RN.mSeuil.uniforms.asp.value = W / H;
+    RN.mSeuil.uniforms.tDepth.value = RN.rtScene.depthTexture;
     RN.mSeuil.uniforms.px.value.set(1 / W, 1 / H);
     rnPasse(RN.mSeuil, RN.rtB);
     let src = RN.rtB;
@@ -945,7 +1073,7 @@ function rnChaine(cam, dt) {
     }
   }
   F.tC.value = RN.rtComp.texture;
-  F.hK.value = halo ? RN.q.halo[0] : 0;
+  F.hK.value = halo ? RN.q.halo[0] * (0.3 + 0.7 * kh) : 0;
   F.hR.value = RN.q.halo[1];
   F.expo.value = A.expo;
   F.contrast.value = RN.q.contraste;
@@ -992,6 +1120,7 @@ function rnRendre(dt) {
       rnEchelle(true);
       rnChaine(lcam, dt || 0.016);
       rnAdapter();
+      rnLenteur(dt || 0.016);
       return;
     } catch (e) {
       // une panne (un téléphone qui ne sait pas faire une cible) : le jeu d'avant, sans rien casser

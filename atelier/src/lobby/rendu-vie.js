@@ -3,6 +3,7 @@
 // Léger : les moutons sont UN maillage (18 exemplaires), les oiseaux, les papillons et les carpes bougent dans leur shader (rien à calculer par image).
 // Rien ne dépend de ce que le joueur a construit : les prés sont cherchés sur le terrain (là où l'herbe pousse) et recherchés quand il change.
 // Bouton DEV « Vie et sons ». Tout s'en va avec « Nouveau rendu : non » (rnVieOter) ; rien dans la sauvegarde ni sur le réseau.
+const RN_SOLO = ['toutes', 'eau', 'feuilles', 'vent', 'grillons', 'oiseaux', 'chouette', 'musique de nuit'];
 const RNV = {
     grp: null,
     sig: null,
@@ -333,6 +334,22 @@ function rnVieSons(cam, dt, nuit) {
     vent: 0.035 * Math.max(haut, bord),
     grillons: 0.006 * nuit * (1 - haut)
   };
+  if (RNV.solo) {
+    // (DEV « Sons ») une seule couche, à son plus fort, où que l'on soit
+    const so = RN_SOLO[RNV.solo],
+      M = { eau: 0.035, feuilles: 0.022, vent: 0.035, grillons: 0.006 };
+    RNV.lieu = { eau: 0, feuilles: 0, vent: 0, grillons: 0 };
+    if (so in M) RNV.lieu[so] = M[so];
+    SND.lieu(RNV.lieu);
+    if ((so === 'oiseaux' || so === 'chouette') && (RNV.chant -= 0.5) <= 0) {
+      RNV.chant = so === 'oiseaux' ? 2 : 3.5;
+      SND.play(so === 'oiseaux' ? 'oiseau' : 'chouette');
+    }
+    const v = MUSIQUE.etat().voulu,
+      veut = so === 'musique de nuit' ? 'ilenuit' : 'ile';
+    if ((v === 'ile' || v === 'ilenuit') && v !== veut) MUSIQUE.jouer(veut);
+    return;
+  }
   SND.lieu(RNV.lieu);
   // les oiseaux chantent le jour, surtout en forêt ; une chouette de temps en temps la nuit
   if ((RNV.chant -= 0.5) <= 0) {

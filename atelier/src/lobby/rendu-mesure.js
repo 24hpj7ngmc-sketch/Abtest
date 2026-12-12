@@ -8,6 +8,7 @@ function rnEch() {
   if (window.__rnEch) return window.__rnEch; // (tests)
   if (RN.mes) return RN.mes.ech;
   if (RN.photo) return RN.photo.ech || 1; // (captures) pleine taille, sauf demande
+  if (rnBas()) return rnOpts().ech || RN_QBAS.ech; // « Qualité : basse » : 0,6 (le bouton DEV « Taille de la 3D » reste par-dessus)
   return rnOpts().ech || RN.ech;
 }
 // la taille du dessin suit RN.ech tant que le nouveau rendu tourne ; éteint, la taille d'avant revient telle quelle

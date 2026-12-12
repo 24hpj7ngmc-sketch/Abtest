@@ -21,7 +21,7 @@ void main(){ vec2 p = vW.xz; float e = 0.3, h0 = wav(p);
   float plat = reflK * (1.0 - smoothstep(0.1, 0.35, abs(vW.y - eauY)));
   sky = mix(sky, texture2D(tRefl, ruv).rgb, plat);
   float s = max(dot(r, sunDir), 0.0);
-  vec3 col = mix(mix(shal, deep, h0), sky * 1.05, fr) + sunCol * (pow(s, 260.0) * 7.0 + pow(s, 22.0) * 0.22) * smoothstep(0.04, 0.3, vP);
+  vec3 col = mix(mix(shal, deep, h0), sky * 1.05, fr) + sunCol * (pow(s, 260.0) * 3.0 + pow(s, 22.0) * 0.15) * smoothstep(0.04, 0.3, vP);
   // l'écume au bord (là où l'eau est mince) et l'eau blanche qui tombe (là où la nappe est en pente)
   float bord = (1.0 - smoothstep(0.05, 0.2, vP + (nn(p * 1.7 + vec2(t * 0.35, -t * 0.2)) - 0.5) * 0.12)) * (1.0 - smoothstep(0.03, 0.12, 1.0 - vNy));
   float chute = smoothstep(0.05, 0.25, 1.0 - vNy) * smoothstep(0.12, 0.4, vP);
