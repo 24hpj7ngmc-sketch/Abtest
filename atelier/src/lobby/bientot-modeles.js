@@ -211,9 +211,11 @@ function l3PanneauDims(gros) {
       b.add(K.box(0.1, 1.6, 0.1), { p: [sx, H + 0.8, 0], c: BOIS[2] });
       const t = K.make(7361 + gros),
         lc = H - 1.2;
-      t.add(K.cyl(0.025, 0.025, lc, 4), { p: [0, -lc / 2, 0], c: 0xc9b07a, jit: 0 });
-      t.add(K.box(0.9, 0.5, 0.55), { p: [0, -lc - 0.25, 0], c: PIERRE[0], c2: PIERRE[1], jit: 0.02 });
-      t.add(K.box(0.96, 0.05, 0.08), { p: [0, -lc - 0.02, 0], c: 0xc9b07a, jit: 0 });
+      t.group({ p: [sx + 1.6, H + 1.42, 0] }, () => {
+        t.add(K.cyl(0.025, 0.025, lc, 4), { p: [0, -lc / 2, 0], c: 0xc9b07a, jit: 0 });
+        t.add(K.box(0.9, 0.5, 0.55), { p: [0, -lc - 0.25, 0], c: PIERRE[0], c2: PIERRE[1], jit: 0.02 });
+        t.add(K.box(0.96, 0.05, 0.08), { p: [0, -lc - 0.02, 0], c: 0xc9b07a, jit: 0 });
+      });
       parts.push({
         name: 'treuil',
         b: t,
@@ -277,9 +279,10 @@ function l3PanneauDims(gros) {
     // l'axe des ailes
     b.add(K.cyl(0.2, 0.2, 1.9, 6), { p: [0, 7.0, 3.0], r: [PI / 2, 0, 0], c: 0x5e3f22 });
     const a = K.make(7402);
-    a.add(K.cyl(0.34, 0.34, 0.3, 8), { r: [PI / 2, 0, 0], c: 0x5e3f22, c2: 0x6e4f33 });
+    // (le repère du modèle : la pièce se modèle à sa place, autour de son pivot)
+    a.add(K.cyl(0.34, 0.34, 0.3, 8), { p: [0, 7.0, 4.0], r: [PI / 2, 0, 0], c: 0x5e3f22, c2: 0x6e4f33 });
     for (let i = 0; i < 4; i++)
-      a.group({ r: [0, 0, (i * PI) / 2 + 0.3] }, () => {
+      a.group({ p: [0, 7.0, 4.0], r: [0, 0, (i * PI) / 2 + 0.3] }, () => {
         a.add(K.box(0.15, 5.6, 0.12), { p: [0, 2.9, 0], c: 0x6e4f33, c2: 0x8f6236 });
         a.add(K.box(1.25, 4.1, 0.04), { p: [0.7, 3.5, 0.02], c: L3_CREME, c2: 0xe2d2ad, jit: 0.02 });
         for (let j = 0; j < 5; j++) a.add(K.box(1.3, 0.06, 0.07), { p: [0.7, 1.6 + j * 0.95, 0], c: 0x8f6236, jit: 0 });

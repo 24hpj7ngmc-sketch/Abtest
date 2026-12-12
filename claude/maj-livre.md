@@ -20,9 +20,9 @@ La sauvegarde : une seule nouvelle clé, `l3` ; rien de renommé, rien d'enlevé
 ## Les captures du lot 3 (`claude/livre/bientot-*.png`)
 
 - Chantiers : `bientot-chantier-colisee` (un grand), `-marche`, `-tfeu` (un temple), `-garde3` (un petit), `-trophees` (la Grand-Place), `-nuit`, `bientot-chantiers-ciel`, `bientot-chantier-haut`.
-- Pages : `bientot-page-*` (la page « Bientôt », l'Atelier des bâtisseurs « Nouveaux », la Mine d'Alzium).
-- Économie : `bientot-moulin-*`, `bientot-serre-*` (à bâtir, en chantier, bâti, récolte).
-- `bientot-siege-*` (le siège du crew au Palais, la bannière), `bientot-marchand` (le marchand ambulant), `bientot-dev`.
+- Pages : `bientot-page-bientot`, `bientot-page-nid`, `bientot-atelier`, `bientot-atelier-nouveaux` (et `-2`), `bientot-mine`, `bientot-carte`.
+- Économie : `bientot-moulin-*`, `bientot-serre-*` (à bâtir, en chantier, bâti, la page, le soir).
+- `bientot-palais`, `bientot-siege`, `bientot-banniere-*` (le siège du crew, la bannière), `bientot-marchand`, `bientot-marchand-demain`, `bientot-dev`.
 
 ## Ce qui est fait
 
@@ -44,7 +44,7 @@ La sauvegarde : une seule nouvelle clé, `l3` ; rien de renommé, rien d'enlevé
 | Durée du chantier (niveaux 1 à 6) | 1 min / 5 min / 20 min / 1 h / 3 h / 8 h ; finir tout de suite : 5 éclats par minute restante |
 | Mine d'Alzium | 0,25 Alzium pour 1 or d'avant |
 | Butin d'une partie | 3 chances sur 10 ; 10 à 30 Marbrufle ; le double pour une victoire |
-| Siège du crew | 2 adjoints ; nom de 18 lettres au plus |
+| Siège du crew | 2 adjoints ; nom de 24 lettres au plus |
 | Marchand ambulant | 3 offres communes + 1 rare par jour (11 communes, 7 rares dans `L3_OFFRES`) |
 | Chantier | clairière de 9 m autour ; le panneau se lit à 4,5 m ; recalage cherché jusqu'à 75 m, pente 3,5 m au plus |
 
@@ -59,6 +59,8 @@ Ce qui ouvre (`L3_NIV`) — validé : la table de la commande. **Propositions** 
 - Le Musée donne toujours de l'or et le Hall des éclats, comme avant.
 - Plusieurs places tombent sur la montagne enneigée (le croquis les met là).
 - Les modèles du Moulin et de la Serre sont provisoires (kit).
+- Une grande pierre du décor touche le chantier du Temple du Feu (capture `bientot-chantier-tfeu`) : pas trouvé d'où elle vient, pas écartée.
+- La bannière de la Grand-Place est plantée entre des arbres (capture `bientot-banniere-place`).
 
 ## Questions (aucune ne bloque)
 

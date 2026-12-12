@@ -254,7 +254,7 @@ function l3PageDesc() {
           }
         };
       }),
-      mon: [BPEC(tHero), lpMon('az'), lpMon('mb')],
+      mon: [lpMon('az'), lpMon('mb')], // (pas d'éclats : aucune offre ne se paie en éclats, et quatre pastilles débordent)
       pages: {}
     };
   };

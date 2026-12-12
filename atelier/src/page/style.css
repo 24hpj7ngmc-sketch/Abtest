@@ -4449,3 +4449,13 @@ html.pivert .pm-prix:active {
   height: 34px;
   border-radius: 6px;
 }
+#l3V .pm-l {
+  box-sizing: border-box;
+}
+#l3V .pm-l .pm-prix {
+  color: var(--gold);
+}
+#l3V .pm-l.sans .pm-prix + i,
+#l3V .pm-l.sans i {
+  visibility: hidden;
+}

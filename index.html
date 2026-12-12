@@ -4454,6 +4454,16 @@ html.pivert .pm-prix:active {
   height: 34px;
   border-radius: 6px;
 }
+#l3V .pm-l {
+  box-sizing: border-box;
+}
+#l3V .pm-l .pm-prix {
+  color: var(--gold);
+}
+#l3V .pm-l.sans .pm-prix + i,
+#l3V .pm-l.sans i {
+  visibility: hidden;
+}
 </style>
 
 <div id="stage">
@@ -53814,7 +53824,7 @@ minutes: [0, 1, 5, 20, 60, 180, 480],
 passe: 5,
 mine: { k: 0.25 },
 butin: { chance: 0.3, mb: [10, 30], victoire: 2 },
-siege: { adjoints: 2, nom: 18 },
+siege: { adjoints: 2, nom: 24 },
 marchand: { communes: 3, rares: 1 }
 };
 const L3_Q = {
@@ -71003,9 +71013,11 @@ b.add(K.box(0.1, 1.6, 0.1), { p: [-sx, H + 0.8, 0], c: BOIS[2] });
 b.add(K.box(0.1, 1.6, 0.1), { p: [sx, H + 0.8, 0], c: BOIS[2] });
 const t = K.make(7361 + gros),
 lc = H - 1.2;
+t.group({ p: [sx + 1.6, H + 1.42, 0] }, () => {
 t.add(K.cyl(0.025, 0.025, lc, 4), { p: [0, -lc / 2, 0], c: 0xc9b07a, jit: 0 });
 t.add(K.box(0.9, 0.5, 0.55), { p: [0, -lc - 0.25, 0], c: PIERRE[0], c2: PIERRE[1], jit: 0.02 });
 t.add(K.box(0.96, 0.05, 0.08), { p: [0, -lc - 0.02, 0], c: 0xc9b07a, jit: 0 });
+});
 parts.push({
 name: 'treuil',
 b: t,
@@ -71061,9 +71073,9 @@ jit: 0
 });
 b.add(K.cyl(0.2, 0.2, 1.9, 6), { p: [0, 7.0, 3.0], r: [PI / 2, 0, 0], c: 0x5e3f22 });
 const a = K.make(7402);
-a.add(K.cyl(0.34, 0.34, 0.3, 8), { r: [PI / 2, 0, 0], c: 0x5e3f22, c2: 0x6e4f33 });
+a.add(K.cyl(0.34, 0.34, 0.3, 8), { p: [0, 7.0, 4.0], r: [PI / 2, 0, 0], c: 0x5e3f22, c2: 0x6e4f33 });
 for (let i = 0; i < 4; i++)
-a.group({ r: [0, 0, (i * PI) / 2 + 0.3] }, () => {
+a.group({ p: [0, 7.0, 4.0], r: [0, 0, (i * PI) / 2 + 0.3] }, () => {
 a.add(K.box(0.15, 5.6, 0.12), { p: [0, 2.9, 0], c: 0x6e4f33, c2: 0x8f6236 });
 a.add(K.box(1.25, 4.1, 0.04), { p: [0.7, 3.5, 0.02], c: L3_CREME, c2: 0xe2d2ad, jit: 0.02 });
 for (let j = 0; j < 5; j++) a.add(K.box(1.3, 0.06, 0.07), { p: [0.7, 1.6 + j * 0.95, 0], c: 0x8f6236, jit: 0 });
@@ -71521,7 +71533,7 @@ return { g, obs, lab, peints: [], pan: { x: p[0], z: p[1], y: y0 + 2 } };
 function lmObjets() {
 const R = lmRoot(),
 plan = l3Plan();
-const jour = 1 - 0.62 * Math.min(1, ((typeof RN === 'object' && RN && RN.A && RN.A.nuit) || 0) * 1.5);
+const jour = 1 - 0.38 * Math.min(1, ((typeof RN === 'object' && RN && RN.A && RN.A.nuit) || 0) * 1.5);
 let fab = 0,
 change = false;
 LM.reste = false;
@@ -71998,7 +72010,7 @@ batSync();
 }
 };
 }),
-mon: [BPEC(tHero), lpMon('az'), lpMon('mb')],
+mon: [lpMon('az'), lpMon('mb')],
 pages: {}
 };
 };
@@ -72523,7 +72535,6 @@ if (payNearRoad(x, z, pad)) return false;
 if (payNearRiv(x, z, pad + 1)) return false;
 if (packsDans(x, z, 6) && pksCheminD(x, z) < pad + 2.2) return false;
 for (const B of save.vil) if (Math.hypot(B.x - x, B.z - z) < rOf(B) + pad) return false;
-if (typeof l3Arbre === 'function' && !l3Arbre(x, z, pad)) return false;
 if (typeof bioVus === 'function' && bioVus())
 for (const B of BIO.L) if (Math.hypot(B.x - x, B.z - z) < B.R + pad) return false;
 return true;
@@ -72922,6 +72933,7 @@ const bio = typeof bioVus === 'function' && bioVus() ? BIO.L : [];
 const add = (k, x, z, sc) => {
 const a = rnd() * 6.2832;
 if (bio.some(B => Math.hypot(B.x - x, B.z - z) < B.R + 0.5)) return;
+if (typeof l3Arbre === 'function' && !l3Arbre(x, z, 0.5)) return;
 pose.push([k, x, hAt(x, z) - 0.08, z, a, lib[k].s * sc]);
 if (/Tree/.test(k)) obs.push([x, z, 0.55 * sc]);
 else if (/Rock/.test(k))
@@ -76271,6 +76283,7 @@ z = (j + 0.1 + pksHash(i, j, 62 + e * 7) * 0.8) * pas;
 if (Math.hypot(x, z) > RI - 10) continue;
 const y = hAt(x, z);
 if (palNeige(x, z)) continue;
+if (typeof l3Arbre === 'function' && !l3Arbre(x, z, 3)) continue;
 const q = Math.round((x + VH) / VC) + Math.round((z + VH) / VC) * VW,
 w = EAU.W[q],
 pied = w > 0.02 && w <= 0.6;

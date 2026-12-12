@@ -38,7 +38,7 @@ const L3_T = {
   // « Marbrufle : parfois le butin d'une partie » : une chance sur… à chaque partie finie, et combien
   butin: { chance: 0.3, mb: [10, 30], victoire: 2 }, // (× 2 si la partie est gagnée)
   // 3.4 · le siège du crew
-  siege: { adjoints: 2, nom: 18 }, // adjoints nommés par le chef, au plus ; lettres du nom du crew
+  siege: { adjoints: 2, nom: 24 }, // adjoints nommés par le chef, au plus ; lettres du nom du crew
   // 3.4 · le marchand ambulant : 4 offres par jour, dont une rare ; une offre s'achète une fois par jour
   marchand: { communes: 3, rares: 1 }
 };
