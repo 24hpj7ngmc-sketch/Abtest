@@ -161,6 +161,8 @@ function consTick(free) {
   CONS.z = d > vise + 0.01 ? LB.z + dz * d : LB.tz;
   CONS.ry = LB.yaw + LB.rot; // la façade vers soi
   LB.why = vilWhy(LB.item, CONS.x, CONS.z, !!CONS.B, CONS.B || undefined);
+  // (nouveau rendu, bloc D) pas de bâtiment sur un biome posé (lobby/rendu-biomes.js)
+  if (!LB.why && typeof bioGene === 'function') LB.why = bioGene(LB.item, CONS.x, CONS.z);
   const y = hAt(CONS.x, CONS.z);
   if (CONS.B) {
     // le bâtiment pris suit le regard lui-même

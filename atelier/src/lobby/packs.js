@@ -285,6 +285,9 @@ function pksLibre(x, z, pad, partout) {
   if (payNearRiv(x, z, pad + 1)) return false;
   if (packsDans(x, z, 6) && pksCheminD(x, z) < pad + 2.2) return false;
   for (const B of save.vil) if (Math.hypot(B.x - x, B.z - z) < rOf(B) + pad) return false;
+  // (nouveau rendu, bloc D) ni arbre ni buisson dans un biome posé (lobby/rendu-biomes.js)
+  if (typeof bioVus === 'function' && bioVus())
+    for (const B of BIO.L) if (Math.hypot(B.x - x, B.z - z) < B.R + pad) return false;
   return true;
 }
 // ---- le sol : une texture d'herbe (multipliée par les couleurs du terrain), recette du master créa
@@ -694,8 +697,11 @@ function pksSemer(lib) {
     },
     pose = [], // [modèle, x, y, z, angle, échelle]
     obs = [];
+  // (nouveau rendu, bloc D) rien dans un biome posé (lobby/rendu-biomes.js) ; le hasard est tiré quand même : le reste de la nature ne bouge pas
+  const bio = typeof bioVus === 'function' && bioVus() ? BIO.L : [];
   const add = (k, x, z, sc) => {
     const a = rnd() * 6.2832;
+    if (bio.some(B => Math.hypot(B.x - x, B.z - z) < B.R + 0.5)) return;
     pose.push([k, x, hAt(x, z) - 0.08, z, a, lib[k].s * sc]);
     if (/Tree/.test(k)) obs.push([x, z, 0.55 * sc]);
     else if (/Rock/.test(k))
@@ -1748,6 +1754,7 @@ function pksMarchandRendre(g) {
 function pksSig() {
   let s = PKS.anciens.length + '|' + Math.round(RI);
   for (const B of save.vil) s += '|' + B.id + ',' + Math.round(B.x) + ',' + Math.round(B.z) + ',' + Math.round(rOf(B));
+  if (typeof bioSig === 'function') s += '|' + bioSig(); // (bloc D) les biomes posés et dessinés
   return s;
 }
 function pksOter() {

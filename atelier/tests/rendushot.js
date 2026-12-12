@@ -173,6 +173,54 @@ const VUES = {
       moderables: vers(S.erables, 0.3, 32, 2.4, 0.04, 'doree', { az: 0.9 })
     });
   }
+  // (bloc D) les vues des biomes : un biome posé sur une pente libre près du centre (BIO=riziere, TAILLE=0|1|2), la caméra autour
+  if (!AVANT && noms.some(n => n.startsWith('bio'))) {
+    await p.evaluate(() => (__g().RN.photo = { m: 'doree', mod: 0 }));
+    await p.waitForFunction(() => window.__lframes > 20 && __g().RN.on, null, { timeout: 120000 });
+    const C = await p.evaluate(
+      ([k, t, pmin, pmax]) => {
+        const g = __g(),
+          R = g.BIO_T[k].R * [0.62, 1, 1.5][t];
+        let m = null;
+        for (let z = -400; z <= 400; z += 8)
+          for (let x = -400; x <= 400; x += 8) {
+            if (g.bioWhy(k, x, z, R)) continue;
+            const p = g.rnmPlat(x, z, R * 0.7),
+              p2 = g.rnmPlat(x, z, R * 0.3),
+              d = Math.hypot(x, z - 60) + (p < pmin || p > pmax || p2 < pmin * 0.4 || p2 > pmax * 0.5 ? 1e4 : 0);
+            if (!m || d < m.d) m = { x, z, d, p };
+          }
+        if (!m) return null;
+        g.BIO.L.length = 0;
+        g.BIO.L.push({ k, t, x: m.x, z: m.z, r: 0.4, R });
+        g.BIO.n++;
+        m.a = Math.atan2(g.hAt(m.x + R, m.z) - g.hAt(m.x - R, m.z), g.hAt(m.x, m.z + R) - g.hAt(m.x, m.z - R));
+        m.R = R;
+        return m;
+      },
+      [process.env.BIO || 'riziere', +(process.env.TAILLE || 1), +(process.env.PMIN || 4), +(process.env.PMAX || 11)]
+    );
+    console.log('BIOME', JSON.stringify(C));
+    await p.waitForFunction(() => __g().BIO.grp && __g().BIO.grp.parent && !__g().BIO.enCours, null, {
+      timeout: 120000
+    });
+    const fb = await p.evaluate(() => window.__lframes);
+    await p.waitForFunction(f => window.__lframes > f + 150, fb, { timeout: 240000 }).catch(() => {}); // la nature des packs se retire du biome
+    console.log('BIOTRI', await p.evaluate(() => [__g().BIO.tri, __g().BIO.panne || '']));
+    const vers = (da, D, h, pitch, mom, ph) => {
+      const x = C.x + Math.sin(C.a + da) * D,
+        z = C.z + Math.cos(C.a + da) * D;
+      return [x, null, z, Math.atan2(x - C.x, z - C.z), pitch, h, mom, Object.assign({ mod: 0, fee: 0 }, ph)];
+    };
+    Object.assign(VUES, {
+      biopres: vers(0.7, C.R * 0.95, 4.5, -0.32, 'doree', { az: 0.6 }),
+      bioloin: vers(Math.PI + 0.35, C.R * 1.7, 9, -0.3, 'jour', { az: 2.2 }),
+      biosoir: vers(-0.9, C.R * 1.1, 5, -0.3, 'crepuscule', { az: 0.25, el: 0.2, fee: 1 }),
+      bionuit: vers(0.7, C.R * 0.95, 4.5, -0.32, 'nuit', { fee: 1 }),
+      biohaut: vers(Math.PI, C.R * 1.5, 22, -0.75, 'jour', { az: 2.2 }),
+      biosans: vers(0.7, C.R * 0.95, 4.5, -0.32, 'doree', { az: 0.6, bio: 0 })
+    });
+  }
   for (const n of noms) {
     const v = VUES[n];
     if (!v) throw new Error('vue inconnue : ' + n);

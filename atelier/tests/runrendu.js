@@ -510,6 +510,148 @@ const ok = (nom, v, d) => {
         vm.scene && vm.murs && vm.marche && !vm2.scene && !vm2.murs && !vm2.marche && vm2.garde,
         [vm, vm2]
       );
+      // (bloc D) les biomes : des pièces de l'outil de construction, dans la roue des décors ; gardés sur l'appareil, jamais dans la sauvegarde
+      const b1 = await p.evaluate(() => {
+        const g = __g(),
+          B = g.BIO,
+          R = g.BIO_T.riziere.R;
+        g.roueChoix('dec', 'bio:riziere');
+        const t = [B.taille];
+        g.roueChoix('dec', 'bio:riziere');
+        t.push(B.taille);
+        g.roueChoix('dec', 'bio:riziere');
+        t.push(B.taille);
+        g.roueChoix('dec', 'bio:riziere');
+        t.push(B.taille);
+        // une place libre, la plus proche du centre
+        let lieu = null;
+        for (let r = 30; r < 200 && !lieu; r += 6)
+          for (let a = 0; a < 6.28 && !lieu; a += 0.2) {
+            const x = Math.sin(a) * r,
+              z = 60 + Math.cos(a) * r;
+            if (!g.bioWhy('riziere', x, z, R)) lieu = [x, z];
+          }
+        const roue = g.roueArc('dec');
+        if (!lieu) return { t, lieu };
+        B.x = lieu[0];
+        B.z = lieu[1];
+        B.why = '';
+        const fait = g.bioAct(1);
+        return {
+          t,
+          lieu,
+          fait,
+          roue: JSON.stringify(roue).includes('bio:riziere'),
+          n: B.L.length,
+          item: B.item,
+          outil: g.LB.tool,
+          place: g.bioWhy('riziere', 0, 100, R),
+          bord: g.bioWhy('riziere', 430, 0, R),
+          dessus: g.bioWhy('riziere', lieu[0] + 3, lieu[1], R),
+          garde: localStorage.getItem('ile5-biomes') || '',
+          save: /riziere|"bio/.test(JSON.stringify(g.save))
+        };
+      });
+      await p
+        .waitForFunction(() => __g().BIO.grp && __g().BIO.grp.children.length === 1 && !__g().BIO.enCours, null, {
+          timeout: 60000
+        })
+        .catch(() => {});
+      await img(3);
+      const b2 = await p.evaluate(() => {
+        const g = __g(),
+          B = g.BIO,
+          L = B.L[0],
+          haut = () => {
+            let m = 0;
+            for (let a = 0; a < 6.28; a += 0.4)
+              for (const r of [0, 0.3, 0.6]) {
+                const x = L.x + Math.sin(a) * L.R * r,
+                  z = L.z + Math.cos(a) * L.R * r;
+                m = Math.max(m, g.walkAt(x, z, g.hAt(x, z) + 1) - g.hAt(x, z));
+              }
+            return m;
+          },
+          o = {
+            gene: g.bioGene('maison', L.x, L.z) + '|' + g.bioGene('maison', L.x + 300, L.z),
+            scene: !!(B.grp && B.grp.parent),
+            tri: B.tri,
+            panne: B.panne || '',
+            haut: haut(),
+            n: B.grp ? B.grp.children[0].children.length : 0
+          };
+        document.querySelector('#lDevP [data-a="rn:bio"]').click();
+        return o;
+      });
+      await img(4);
+      const b3 = await p.evaluate(() => {
+        const g = __g(),
+          B = g.BIO,
+          L = B.L[0],
+          o = {
+            scene: !!(B.grp && B.grp.parent),
+            n: B.L.length,
+            haut: L ? g.walkAt(L.x, L.z, g.hAt(L.x, L.z) + 1) - g.hAt(L.x, L.z) : -1
+          };
+        document.querySelector('#lDevP [data-a="rn:bio"]').click();
+        return o;
+      });
+      await p.waitForFunction(() => __g().BIO.grp && __g().BIO.grp.parent, null, { timeout: 60000 }).catch(() => {});
+      const b4 = await p.evaluate(() => {
+        const g = __g(),
+          B = g.BIO,
+          o = { scene: !!(B.grp && B.grp.parent) };
+        B.item = '';
+        g.LB.item = '';
+        B.vise = B.L[0];
+        o.range = g.bioAct(1);
+        o.n = B.L.length;
+        o.garde = localStorage.getItem('ile5-biomes') || '';
+        return o;
+      });
+      await img(4);
+      const b5 = await p.evaluate(() => [__g().BIO.grp && __g().BIO.grp.parent ? 1 : 0, __g().LWALK.some(W => W.f)]);
+      ok(
+        'biomes : la rizière est dans la roue des décors ; la rechoisir change sa taille (moyenne, grande, petite, moyenne)',
+        b1.roue && b1.t.join() === '1,2,0,1' && b1.outil === 'marteau' && b1.item === 'riziere',
+        b1
+      );
+      ok(
+        'biomes : posée sur une place libre, gardée sur l’appareil, rien dans la sauvegarde ; refusée sur la place, au bord et sur une autre',
+        !!b1.lieu &&
+          b1.fait &&
+          b1.n === 1 &&
+          /riziere/.test(b1.garde) &&
+          !b1.save &&
+          /place/.test(b1.place) &&
+          /bord/.test(b1.bord) &&
+          /Rizière/.test(b1.dessus),
+        b1
+      );
+      ok(
+        'biomes : la rizière est construite sans panne (sol, eau, riz), entre 3 000 et 40 000 triangles ; on marche sur ses bassins ; pas de bâtiment dessus',
+        b2.scene &&
+          /^Trop près : Rizière[^|]*\|$/.test(b2.gene) &&
+          !b2.panne &&
+          b2.n >= 3 &&
+          b2.tri > 3000 &&
+          b2.tri < 40000 &&
+          b2.haut > 0.2 &&
+          b2.haut < 2.2,
+        b2
+      );
+      ok(
+        'biomes : le bouton DEV les enlève (le sol de l’île revient, la liste reste) et les remet ; « Ranger » la retire de l’île et de l’appareil',
+        !b3.scene &&
+          b3.n === 1 &&
+          Math.abs(b3.haut) < 0.01 &&
+          b4.scene &&
+          b4.range &&
+          b4.n === 0 &&
+          !/riziere/.test(b4.garde) &&
+          b5[0] === 0,
+        [b3, b4, b5]
+      );
       for (const k of ['omb', 'occ', 'halo', 'ray', 'herbe', 'reflet', 'fee']) {
         await p.evaluate(k => document.querySelector('#lDevP [data-a="rn:' + k + '"]').click(), k);
         await img(3);

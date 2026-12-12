@@ -288,7 +288,12 @@ function roueArc(id) {
       id === 'bat'
         ? ROUEB.filter(k => CAT[k]).concat(CATK.filter(k => CAT[k].up && !CAT[k].place && !ROUEB.includes(k)))
         : CATK.filter(k => !CAT[k].up && !CAT[k].place);
-    return { items: ks.map(k => roueBat(k, id)), sel: LB.tool === 'marteau' && CONS.cat === id ? LB.item : '' };
+    // (nouveau rendu, bloc D) à la suite des décors : les biomes à poser (lobby/rendu-biomes.js), sur l'île d'essai
+    const bio = id === 'dec' && typeof bioRoue === 'function' ? bioRoue() : [];
+    return {
+      items: ks.map(k => roueBat(k, id)).concat(bio),
+      sel: LB.tool === 'marteau' && CONS.cat === id ? (bio.length && BIO.item ? 'bio:' + BIO.item : LB.item) : ''
+    };
   }
   if (id === 'pelle') {
     const P = (k, nom, ic, cap, phrase, x) =>
@@ -407,6 +412,7 @@ function roueChoix(part, item) {
     return;
   }
   if (part === 'bat' || part === 'dec') {
+    if (part === 'dec' && typeof bioChoix === 'function' && bioChoix(item)) return; // (bloc D) un biome
     const A = roueArc(part),
       it = A.items.find(x => x.id === item) || A.items.find(x => x.id === A.sel) || A.items.find(x => !x.bloque);
     if (!it) return;

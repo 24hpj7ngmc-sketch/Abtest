@@ -126,6 +126,7 @@ function rnmCode() {
 function rnmBati(x, z, m) {
   for (const B of save.vil) if (Math.hypot(B.x - x, B.z - z) < rOf(B) + m) return true;
   if (typeof TGS !== 'undefined') for (const T of TGS.L || []) if (Math.hypot(T.x - x, T.z - z) < T.R + m) return true;
+  if (bioVus()) for (const B of BIO.L) if (Math.hypot(B.x - x, B.z - z) < B.R + m) return true; // (bloc D) pas sur un biome posé
   return citProche(x, z, m);
 }
 function rnmLibre(x, z, r) {

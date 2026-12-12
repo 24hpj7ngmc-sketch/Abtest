@@ -171,6 +171,9 @@ function rnSolTuile(ti, tj) {
   for (const n of ROADS.nodes) C.push([n.x, n.z, n.R + 1.2]);
   for (const p of PLOTS) C.push([p.x, p.z, 9]);
   for (const B of save.vil) C.push([B.x, B.z, (rOf(B) > 1.5 ? rOf(B) : 2) + 1.5]);
+  // (bloc D) pas d'herbe haute à travers un biome posé : dans son rond, ou dans son contour quand il en a un (bioDans)
+  if (bioVus())
+    for (const B of BIO.L) C.push([B.x, B.z, B.R, BIO_T[B.k].dans ? (x, z) => BIO_T[B.k].dans(B, x, z) : null]);
   const Cp = C.filter(c => Math.hypot(c[0] - cx, c[1] - cz) < c[2] + m),
     cit = citProche(cx, cz, m + 6),
     pg = typeof planGOn === 'function' && planGOn(),
@@ -196,7 +199,7 @@ function rnSolTuile(ti, tj) {
       if (y < -0.4 && !(pente < 0.55 && rnPresEau(x, z))) continue;
       let pris = false;
       for (const c of Cp)
-        if (Math.hypot(x - c[0], z - c[1]) < c[2]) {
+        if (Math.hypot(x - c[0], z - c[1]) < c[2] - (c.length > 3 && !c[3] ? 2 : 0) && (!c[3] || c[3](x, z))) {
           pris = true;
           break;
         }
@@ -234,7 +237,7 @@ function rnSolSig() {
   let s = (RN.sol || 0) + '|' + save.vil.length + '|' + ROADS.edges.length + '|' + Math.round(RI) + '|' + PLOTS.length;
   let h = 0;
   for (const B of save.vil) h = (h * 31 + Math.round(B.x * 2) * 7 + Math.round(B.z * 2) + (lvOf(B) || 0)) | 0;
-  return s + '|' + h;
+  return s + '|' + h + '|' + bioSig();
 }
 // ---- poser les touffes autour du joueur : devant lui (et tout autour de ses pieds)
 function rnHerbePoser(cam, k) {

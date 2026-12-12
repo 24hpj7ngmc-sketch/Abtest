@@ -58,7 +58,7 @@ function rnAdapter() {
   } else a.bas = a.haut = 0;
 }
 // ---- « Mesurer » : chaque ligne impose ses boutons (RN.force) pendant 1,2 s d'attente puis 3 s de comptage, la 3D à 0,75 (sauf les deux dernières lignes)
-const RN_MES_K = ['omb', 'occ', 'halo', 'ray', 'herbe', 'reflet', 'fee', 'vie', 'mod'];
+const RN_MES_K = ['omb', 'occ', 'halo', 'ray', 'herbe', 'reflet', 'fee', 'vie', 'mod', 'bio'];
 function rnMesLignes() {
   const f = (r, on) => {
       const o = { r };

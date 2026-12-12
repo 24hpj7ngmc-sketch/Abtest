@@ -322,6 +322,7 @@ function lobbyTick(dt, now) {
     LB.why = '';
   }
   const gOn = free && LB.tool === 'marteau' && LB.item === 'place';
+  if (typeof bioTick === 'function') bioTick(free); // (nouveau rendu, bloc D) le cercle d'un biome à poser (lobby/rendu-biomes.js)
   if (!consTick(free)) lGhost.visible = gOn; // (V19.17) le fantôme du catalogue, ou le bâtiment pris (lobby/construire.js)
   if (gOn) {
     lGhostSet(LB.item);
@@ -440,7 +441,7 @@ function lobbyTick(dt, now) {
           w = 'Déplacer';
         }
         // (V19.17) sur son île d'essai : Prendre, Poser, Tourner (lobby/construire.js)
-        const ce = consEtiquette();
+        const ce = (typeof bioEtiquette === 'function' && bioEtiquette()) || consEtiquette();
         if (ce) {
           t1 = ce.t1;
           w = ce.w;

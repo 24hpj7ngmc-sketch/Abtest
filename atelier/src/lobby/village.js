@@ -1396,7 +1396,9 @@ function walkAt(x, z, y) {
   let g = hAt(x, z);
   for (const W of LWALK) {
     let h = -1e9;
-    if (W.vis) {
+    if (W.f)
+      h = W.f(x, z); // (nouveau rendu, bloc D) le sol d'un biome posé (lobby/rendu-biomes.js : bioSol)
+    else if (W.vis) {
       // (palais) l'escalier tournant : la hauteur suit l'angle autour du noyau
       const dx = x - W.qv[0],
         dz = z - W.qv[1],

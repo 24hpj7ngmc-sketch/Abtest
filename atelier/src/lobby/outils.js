@@ -279,6 +279,7 @@ function lobAct(n) {
   const N = LB.near;
   if (lobOv()) return;
   if (LB.tool === 'marteau') {
+    if (typeof bioAct === 'function' && bioAct(n)) return; // (nouveau rendu, bloc D) poser ou ranger un biome (lobby/rendu-biomes.js)
     if (consAct(n)) return; // (V19.17) construire en se promenant, sur son île d'essai (lobby/construire.js)
     if (LB.item === 'place') {
       // la place des portails en main : Poser (elle change d'endroit), Tourner

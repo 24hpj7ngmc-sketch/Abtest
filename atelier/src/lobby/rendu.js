@@ -229,7 +229,8 @@ const RN_BOUTONS = [
   ['reflet', 'Reflet du décor dans l’eau'],
   ['fee', 'Féerie (lueurs, cristaux, îlots, astre)'],
   ['vie', 'Vie et sons (animaux, ambiance, musique de nuit)'],
-  ['mod', 'Vrais modèles (maisons du kit, cerisiers, érables, pont rouge, mas)']
+  ['mod', 'Vrais modèles (maisons du kit, cerisiers, érables, pont rouge, mas)'],
+  ['bio', 'Biomes (les pièces posées au Marteau)']
 ];
 // le nouveau rendu peut-il tourner ici ? Le vrai three.js r128 (WebGL 2), jamais le moteur d'aperçu des tests
 function rnPeut() {
@@ -915,6 +916,7 @@ function rnEteindre() {
   rnEauOter();
   rnFeeOter();
   rnModOter();
+  rnBioOter();
   rnVieOter();
   lcam.far = RN.far0;
   lcam.updateProjectionMatrix();
@@ -977,6 +979,7 @@ function rnRegler(cam, dt) {
   rnFeeTick(cam, dt);
   rnVieTick(cam, dt);
   rnModTick(cam, dt);
+  rnBioTick(cam, dt);
   rnOmbres(cam);
   if ((RN.mt -= dt) <= 0) {
     RN.mt = 0.4;
