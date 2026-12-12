@@ -17,3 +17,16 @@ Jeu mobile en 3D (une seule page HTML, servie par GitHub Pages) : un lobby « î
 **Avant de pousser (masters prod, LEGENDARY master) : `python3 qualite/garde-fou.py` doit finir par « garde-fou : OK » (≈ 10 s). Dans ta fiche `claude/maj-*.md` : « Garde-fou : OK » et une ligne « Tests sautés : … » (les séries et tests que tu n'as pas lancés). Outils de tests et rôle du master qualité : `qualite/LISEZMOI.md`.**
 
 Sinon (le Claude de Frédéric) : sa fiche de reprise dans le projet Claude « Jv » fait foi ; lis `atelier/NOTES.md` avant de changer quoi que ce soit ; règle de Frédéric : pousser sur `main` chaque changement fini et testé, sauf s'il a dit « attends ». L'Atelier (`dessin/`) appartient au dessinateur, qui le publie lui-même ; un modèle de `dessin/modeles/` n'entre dans le jeu que sur demande de Frédéric (le recopier dans le jeu, collisions, `communs.sh`, séries, puis supprimer la proposition).
+
+## Économie (tous les rôles, toutes les commandes ; depuis le 12/12)
+
+Le forfait de Grand Dieu tout-puissant se vide vite. Chaque Claude suit ces règles, et **toute commande écrite pour un autre Claude y renvoie en une ligne (« Économie : voir `CLAUDE.md` »), sans les recopier.**
+- **Lire peu.** Jamais `index.html` (4 Mo, fabriqué), ni un `HISTORIQUE.md`, ni `dessin/JOURNAL.md` en entier : `grep`, puis seulement les lignes utiles. De `atelier/NOTES.md` : le haut (les dernières versions), le reste par recherche. Ne relis pas un fichier déjà lu dans la session.
+- **Sorties courtes.** Tests et scripts : n'affiche que la fin ou les ratés (`| tail -30`, `grep RATÉ`). Pas de `cat` d'un gros fichier, pas de `git diff` ni de `git log` sans limite.
+- **Sous-agents : aucun par défaut.** Seulement pour une recherche large ou des tâches vraiment indépendantes : 2 au plus à la fois, sur un petit modèle si la tâche est simple. Jamais d'équipe d'agents.
+- **Tests : ceux de ce que tu as touché**, 3 min au plus. Les séries complètes sont au master qualité.
+- **Ne boucle pas.** Un changement, un test. Deux corrections ratées du même problème : change d'approche au lieu d'une troisième identique.
+- **Fais ce qui est demandé, pas plus** : pas de refonte, de nettoyage ni de documentation en plus.
+- **Écris court** : réponses, fiches `maj-*.md` et notes disent le résultat et ce qui n'est pas vérifié, rien d'autre ; quelques lignes par version dans `NOTES.md` ; 3 à 5 captures, pas vingt.
+- **Une session, une tâche.** Tâche finie : fiche à jour, puis session neuve. Une commande nomme les fichiers à ouvrir, pour ne pas faire explorer.
+- N'allonge pas ce fichier : chaque ligne ici se paie à chaque session.
