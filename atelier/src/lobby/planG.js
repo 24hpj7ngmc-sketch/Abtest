@@ -316,6 +316,7 @@ function planGCarte(g, X, Z, k, big) {
     g.stroke();
   }
   g.restore();
+  if (typeof l3Carte === 'function') l3Carte(g, X, Z, k, big); // (le livre, lot 3) un cadenas par chantier « Bientôt » (lobby/bientot-monde.js)
   if (typeof pgCoinsCarte === 'function') pgCoinsCarte(g, X, Z, big); // (V21.9) les coins découverts et leur compte (lobby/planG-coins.js)
 }
 

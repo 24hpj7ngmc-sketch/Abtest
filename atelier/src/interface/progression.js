@@ -298,7 +298,9 @@ try {
       // (le livre, lot 1) vie : la vie du village de l'île d'essai (les villageois, leur mémoire, l'humeur, la fête), relue prudemment par lobby/vie-village.js (vieS)
       vie: r.vie && typeof r.vie === 'object' && !Array.isArray(r.vie) ? r.vie : undefined,
       // (le livre, lot 2) qt : les quêtes de l'île d'essai (les demandes du jour, le visiteur et ses suites, l'histoire du crew), relues prudemment par lobby/quetes.js (qtS)
-      qt: r.qt && typeof r.qt === 'object' && !Array.isArray(r.qt) ? r.qt : undefined
+      qt: r.qt && typeof r.qt === 'object' && !Array.isArray(r.qt) ? r.qt : undefined,
+      // (le livre, lot 3) l3 : les nouveaux bâtiments de l'île d'essai (le Moulin, la Serre, le siège du crew, le marchand ambulant), relus prudemment par lobby/bientot.js (l3S)
+      l3: r.l3 && typeof r.l3 === 'object' && !Array.isArray(r.l3) ? r.l3 : undefined
     };
 } catch (_) {}
 // chaque héros a sa propre progression ; une ancienne sauvegarde commune est recopiée sur les cinq pour les cases Tir et Corps

@@ -145,6 +145,15 @@ function mjLignes(o) {
       lab: 'Butin',
       val: b[0] + (b[1] > 1 ? ' × ' + b[1] : '')
     });
+  // (le livre, lot 3) du Marbrufle dans le butin, parfois (île d'essai ; lobby/bientot.js : l3Butin)
+  if (typeof L3 === 'object' && L3.butin > 0 && o.gold > 0)
+    L.push({
+      t: 'Butin : Marbrufle × ' + L3.butin,
+      fort: true,
+      cle: 'marbrufle',
+      lab: 'Butin',
+      val: 'Marbrufle × ' + L3.butin
+    });
   if (o.pk > 1 && o.gold > 0) L.push({ t: 'Gains ×' + payT(o.pk), cle: 'mult', lab: 'Gains', val: '×' + payT(o.pk) });
   // (le livre, lot 1) la fête du village : son bonus est déjà dans l'or et les éclats ci-dessus
   if (vieFeteK() > 1 && o.gold > 0) {

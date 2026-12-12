@@ -372,6 +372,11 @@ function lobAct(n) {
     qtAct(N);
     return;
   }
+  // (le livre, lot 3) le panneau d'un chantier, le Moulin, la Serre, la bannière du crew (lobby/bientot-monde.js)
+  if (N.k === 'l3') {
+    l3Act(N);
+    return;
+  }
   // (ressources) un bâtiment en chantier : Action ouvre « Accélérer » (lobby/chantiers.js) ; en visite d'un crew, tout le monde peut
   if (N.B && !N.B.o && typeof chanEnCours === 'function' && chanEnCours(N.B) && N.k !== 'heros') {
     if (chanPeutAcc()) chanAccOuvrir(N.B);

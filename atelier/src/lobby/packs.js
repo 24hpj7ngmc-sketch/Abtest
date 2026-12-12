@@ -285,6 +285,7 @@ function pksLibre(x, z, pad, partout) {
   if (payNearRiv(x, z, pad + 1)) return false;
   if (packsDans(x, z, 6) && pksCheminD(x, z) < pad + 2.2) return false;
   for (const B of save.vil) if (Math.hypot(B.x - x, B.z - z) < rOf(B) + pad) return false;
+  if (typeof l3Arbre === 'function' && !l3Arbre(x, z, pad)) return false; // (le livre, lot 3) ni arbre ni buisson dans un chantier (lobby/bientot.js)
   // (nouveau rendu, bloc D) ni arbre ni buisson dans un biome posé (lobby/rendu-biomes.js)
   if (typeof bioVus === 'function' && bioVus())
     for (const B of BIO.L) if (Math.hypot(B.x - x, B.z - z) < B.R + pad) return false;
@@ -1755,6 +1756,7 @@ function pksSig() {
   let s = PKS.anciens.length + '|' + Math.round(RI);
   for (const B of save.vil) s += '|' + B.id + ',' + Math.round(B.x) + ',' + Math.round(B.z) + ',' + Math.round(rOf(B));
   if (typeof bioSig === 'function') s += '|' + bioSig(); // (bloc D) les biomes posés et dessinés
+  if (typeof l3Sig === 'function') s += '|' + l3Sig(); // (le livre, lot 3) les chantiers « Bientôt » (lobby/bientot.js)
   return s;
 }
 function pksOter() {

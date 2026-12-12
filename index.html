@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V22.14</title>
+<title>Abtest. V22.15</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -4360,6 +4360,100 @@ html.pivert .pm-prix:active {
 .qt-page .bp-r small {
   white-space: normal;
 }
+
+/* (le livre, lot 3) les pages des nouveaux bâtiments (lobby/bientot-panneaux.js) */
+#l3V .pm-l .pm-val small {
+  white-space: normal;
+  line-height: 1.2;
+}
+#l3V .bp-page,
+.l3-nouv,
+.l3-siege {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.l3-nouv .bp-r small,
+.l3-siege .bp-r small {
+  white-space: normal;
+}
+.l3-niv {
+  margin: 8px 0 0;
+  font:
+    700 13px 'Chakra Petch',
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pv-or, #dcc35a);
+}
+.l3-bt {
+  font-style: normal;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #5a4636;
+  color: #f3e6c8;
+}
+.l3-ok {
+  font-style: normal;
+  white-space: nowrap;
+  color: var(--pv-vert, #7da35a);
+}
+.l3-nouv .mat-prix {
+  margin-right: 8px;
+}
+.l3-tete {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.l3-ban {
+  flex: none;
+  width: 96px;
+  height: 158px;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.l3-lab {
+  display: block;
+  margin: 6px 0 4px;
+  font:
+    600 13px 'Barlow',
+    sans-serif;
+  opacity: 0.8;
+}
+.l3-nom {
+  display: flex;
+  gap: 8px;
+}
+.l3-nom input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(243, 230, 200, 0.35);
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font:
+    600 16px 'Barlow',
+    sans-serif;
+}
+.l3-puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.l3-puce {
+  padding: 3px;
+  line-height: 0;
+}
+.l3-puce canvas,
+.l3-puce i {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+}
 </style>
 
 <div id="stage">
@@ -4402,6 +4496,7 @@ html.pivert .pm-prix:active {
 <div id="batV" class="veil pm" hidden></div>
 <div id="vieV" class="veil pm" hidden></div>
 <div id="qtV" class="veil pm" hidden></div>
+<div id="l3V" class="veil pm" hidden></div>
 <div id="netV" class="veil pm" hidden></div>
 <div id="crewV" class="veil pm" hidden></div>
 <div id="absV" class="veil pm" hidden></div>
@@ -9035,7 +9130,8 @@ chf: Array.isArray(r.chf) ? r.chf : undefined,
 carr: r.carr && typeof r.carr === 'object' && !Array.isArray(r.carr) ? r.carr : undefined,
 beb: r.beb && typeof r.beb === 'object' && !Array.isArray(r.beb) ? r.beb : undefined,
 vie: r.vie && typeof r.vie === 'object' && !Array.isArray(r.vie) ? r.vie : undefined,
-qt: r.qt && typeof r.qt === 'object' && !Array.isArray(r.qt) ? r.qt : undefined
+qt: r.qt && typeof r.qt === 'object' && !Array.isArray(r.qt) ? r.qt : undefined,
+l3: r.l3 && typeof r.l3 === 'object' && !Array.isArray(r.l3) ? r.l3 : undefined
 };
 } catch (_) {}
 if (!save.hl || typeof save.hl !== 'object') {
@@ -37886,6 +37982,7 @@ g.lineTo(X(p[0]), Z(p[1]) + s);
 g.stroke();
 }
 g.restore();
+if (typeof l3Carte === 'function') l3Carte(g, X, Z, k, big);
 if (typeof pgCoinsCarte === 'function') pgCoinsCarte(g, X, Z, big);
 }
 const PLANG_FORETS = [
@@ -42761,7 +42858,12 @@ const HVH = 6,
 HVI = 8;
 const artN = () => LOOT.filter(A => save.loot[A[0]] > 0).length;
 const HV = {
-mine: { u: 'or', per: l => Math.round(MINEG[l] * metMine()) },
+mine: {
+get u() {
+return hvAz() ? 'Alzium' : 'or';
+},
+per: l => Math.round(MINEG[l] * metMine() * (hvAz() ? l3MineK() : 1))
+},
 musee: { u: 'or', per: l => 5 * l + 5 * artN() },
 hall: { u: 'éclats', per: l => 20 + 10 * l },
 marchand: { it: 'boost', n: 'Bourse de départ', v: () => BOOST_G, t: v => '+' + v + ' or au départ' },
@@ -42770,6 +42872,7 @@ armes: { it: 'aff', n: 'Affûtage', v: l => 8 + 2 * l, t: v => '+' + v + ' % de 
 if (!save.hv || typeof save.hv !== 'object' || !save.hv.s || typeof save.hv.s !== 'object')
 save.hv = { t: Date.now(), s: {} };
 if (!save.prep || typeof save.prep !== 'object') save.prep = {};
+const hvAz = () => typeof l3MineAz === 'function' && l3MineAz();
 const hvB = k => myVil().find(B => B.t === k),
 hvCap = (k, l) => (HV[k].it ? 1 : HV[k].per(l) * 3),
 hvHeld = k => (HV[k].it === 'boost' ? !!save.boost : !!save.prep[HV[k].it]);
@@ -42813,18 +42916,20 @@ else save.prep[H.it] = v;
 save.hv.s[B.t] -= 1;
 toast(C.n + ' : ' + H.n.toLowerCase() + ' (' + H.t(v) + ' à ta prochaine partie)', { marque: 'rec' });
 } else {
-if (H.u === 'or') save.gold += R.n;
-else save.sh[tHero] += R.n;
+const az = H.u === 'Alzium';
 save.hv.s[B.t] -= R.n;
+if (az) matGagner({ az: R.n }, pastAffiche(B.t));
+else if (H.u === 'or') save.gold += R.n;
+else save.sh[tHero] += R.n;
 toast(
 'Récolte ' +
 ({ mine: 'de la mine', musee: 'du musée', hall: 'du Hall des héros' }[B.t] || 'de ' + C.n) +
 ' · +' +
 R.n +
-(H.u === 'or' ? ' or' : ' éclats pour ' + EL[tHero].hero),
+(az ? ' Alzium' : H.u === 'or' ? ' or' : ' éclats pour ' + EL[tHero].hero),
 { marque: 'rec' }
 );
-if (typeof gainsVol === 'function')
+if (!az && typeof gainsVol === 'function')
 gainsVol(H.u === 'or' ? { de: pastAffiche(B.t), or: R.n } : { de: pastAffiche(B.t), ecl: R.n });
 }
 toastT = 3;
@@ -42845,12 +42950,13 @@ function mineLab(N) {
 const Bm = myB(N.B),
 s = Math.floor(save.hv.s.mine || 0),
 R = Bm && hvReady(Bm);
-if (N.k === 'filon') return 'Grand filon · niv. ' + lvOf(N.B) + ' · +' + HV.mine.per(lvOf(N.B)) + ' or par partie';
+const u = ' ' + HV.mine.u;
+if (N.k === 'filon') return 'Grand filon · niv. ' + lvOf(N.B) + ' · +' + HV.mine.per(lvOf(N.B)) + u + ' par partie';
 return !Bm
 ? 'Wagonnet · pas de mine sur ton île'
 : R
-? 'Wagonnet · +' + R.n + ' or à ramasser'
-: 'Wagonnet · ' + s + ' or · se remplit à chaque partie';
+? 'Wagonnet · +' + R.n + u + ' à ramasser'
+: 'Wagonnet · ' + s + u + ' · se remplit à chaque partie';
 }
 function hvLabel(B) {
 if (B.t === 'taverne') return save.q.some(q => q && q.p >= q.n) ? ['DÉFI RÉUSSI', 'récompense à réclamer'] : null;
@@ -42859,7 +42965,7 @@ if (!R) return null;
 const H = HV[B.t];
 return R.it
 ? [H.n.toUpperCase(), 'prête : passe devant']
-: ['+' + R.n + (H.u === 'or' ? ' OR' : ' ÉCLATS'), 'à ramasser en passant'];
+: ['+' + R.n + (H.u === 'Alzium' ? ' ALZIUM' : H.u === 'or' ? ' OR' : ' ÉCLATS'), 'à ramasser en passant'];
 }
 function hvSync() {
 for (const g of vilV.values()) {
@@ -43763,7 +43869,7 @@ toast('Tu incarnes ' + EL[el].hero);
 }
 lobSync();
 }
-const LPAN = ['cielV', 'batV', 'vieV', 'qtV', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(
+const LPAN = ['cielV', 'batV', 'vieV', 'qtV', 'l3V', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(
 JEUX.map(J => J.menu.el)
 ),
 lobOv = () => LPAN.some(id => !$(id).hidden) || !$('tree').hidden || !$('mapV').hidden || !$('end').hidden;
@@ -46330,6 +46436,10 @@ return;
 }
 if (N.k === 'qt') {
 qtAct(N);
+return;
+}
+if (N.k === 'l3') {
+l3Act(N);
 return;
 }
 if (N.B && !N.B.o && typeof chanEnCours === 'function' && chanEnCours(N.B) && N.k !== 'heros') {
@@ -51077,6 +51187,7 @@ B('x', 'Fermer ✕') +
 essaiDevHtml() +
 packsDevHtml(B) +
 vieDevHtml(B) +
+l3DevHtml(B) +
 qtDevHtml(B) +
 rnDevHtml(B) +
 palDevHtml(B) +
@@ -51136,6 +51247,7 @@ else if (a === 'faux') LN.faux = !LN.faux;
 else if (a === 'rflou')
 ROUE.flou = !ROUE.flou;
 else if (vieDev(a)) {
+} else if (l3Dev(a)) {
 } else if (qtDev(a)) {
 } else if (rnDev(a)) {
 } else if (palDev(a))
@@ -51687,7 +51799,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V22.14', secret: devSecret }
+version: { texte: 'V22.15', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -53675,6 +53787,927 @@ if (typeof pnjMake === 'function') pnjMake();
 toast('La vie du village repart de zéro');
 }
 VV.hu = null;
+return true;
+}
+const L3_T = {
+chantier: {
+coeur: [0.36, 3.4, 12],
+clair: [9, 0.75],
+piquets: 7.5,
+cherche: 75,
+pente: 3.5,
+voir: 4.5,
+loin: 340
+},
+moulin: {
+parHeure: [0, 30, 45, 65, 90, 120, 160],
+plafond: 8,
+mini: 10
+},
+serre: {
+parHeure: [0, 8, 12, 17, 23, 30, 40],
+plafond: 8,
+mini: 5
+},
+prixK: 0.6,
+minutes: [0, 1, 5, 20, 60, 180, 480],
+passe: 5,
+mine: { k: 0.25 },
+butin: { chance: 0.3, mb: [10, 30], victoire: 2 },
+siege: { adjoints: 2, nom: 18 },
+marchand: { communes: 3, rares: 1 }
+};
+const L3_Q = {
+nord: 'Au nord, les combats',
+est: 'À l’est',
+ouest: 'À l’ouest',
+sud: 'Au sud',
+tour: 'Tout autour de l’île'
+};
+const L3_BAT = [
+{
+id: 'colisee',
+n: 'Colisée des boss',
+le: 'le ',
+role: 'Les grands boss, à affronter avec tout le crew.',
+p: [130, -225, 44],
+niv: 6,
+q: 'nord'
+},
+{
+id: 'arene',
+n: 'Arène',
+le: 'l’',
+role: 'Des duels et des tournois entre joueurs.',
+p: [-130, -235, 42],
+niv: 5,
+q: 'nord'
+},
+{
+id: 'tourdefis',
+n: 'Tour des défis',
+le: 'la ',
+role: 'Une tour à gravir, étage après étage.',
+p: [10, -255, 22],
+niv: 4,
+prop: 1,
+q: 'nord'
+},
+{
+id: 'terrain1',
+n: 'Terrain de mini-jeux',
+le: 'le ',
+role: 'La place d’un futur mini-jeu.',
+p: [-95, -110, 22],
+niv: 2,
+prop: 1,
+q: 'nord'
+},
+{
+id: 'terrain2',
+n: 'Terrain de mini-jeux',
+le: 'le ',
+role: 'La place d’un futur mini-jeu.',
+p: [90, -115, 22],
+niv: 4,
+prop: 1,
+q: 'nord'
+},
+{
+id: 'terrain3',
+n: 'Terrain de mini-jeux',
+le: 'le ',
+role: 'La place d’un futur mini-jeu.',
+p: [-10, -325, 24],
+niv: 6,
+prop: 1,
+q: 'nord'
+},
+{
+id: 'ecole',
+n: 'École des héros',
+le: 'l’',
+role: 'Les compagnons s’y entraînent.',
+p: [145, 20, 20],
+niv: 4,
+q: 'est'
+},
+{
+id: 'serre',
+n: 'Serre céleste',
+le: 'la ',
+role: 'Elle fait pousser des éclats, avec le temps.',
+p: [215, -155, 18],
+niv: 2,
+q: 'est',
+ouvert: 1
+},
+{
+id: 'moulin',
+n: 'Moulin',
+le: 'le ',
+role: 'Il moud le grain des fermes : de l’or, avec le temps.',
+p: [280, -110, 16],
+niv: 1,
+q: 'est',
+ouvert: 1
+},
+{
+id: 'auberge',
+n: 'Auberge des voyageurs',
+le: 'l’',
+role: 'Les visiteurs de passage y dorment.',
+p: [320, -20, 20],
+niv: 3,
+prop: 1,
+q: 'est'
+},
+{
+id: 'port',
+n: 'Port des nuages',
+le: 'le ',
+role: 'Les bateaux volants partent en expédition.',
+p: [410, -20, 28],
+niv: 3,
+q: 'est'
+},
+{
+id: 'phare',
+n: 'Phare',
+le: 'le ',
+role: 'Il guide les bateaux volants dans la nuit.',
+p: [395, 75, 12],
+niv: 6,
+q: 'est'
+},
+{
+id: 'coffre',
+n: 'Coffre du crew',
+le: 'le ',
+role: 'Les trésors que le crew met en commun.',
+p: [205, -220, 16],
+niv: 4,
+q: 'est'
+},
+{
+id: 'jardin',
+n: 'Jardin des esprits',
+le: 'le ',
+role: 'Un jardin calme, pour se souvenir.',
+p: [355, -225, 20],
+niv: 6,
+q: 'est'
+},
+{
+id: 'marche',
+n: 'Grand Marché',
+le: 'le ',
+role: 'Les étals de tous les marchands de l’île.',
+p: [-145, 20, 26],
+niv: 3,
+q: 'ouest'
+},
+{ id: 'forge', n: 'Forge', le: 'la ', role: 'On y forge les armes rares.', p: [-240, -5, 18], niv: 4, q: 'ouest' },
+{
+id: 'biblio',
+n: 'Bibliothèque-Observatoire',
+le: 'la ',
+role: 'Les savoirs de l’île, et le ciel de près.',
+p: [-245, 130, 26],
+niv: 6,
+q: 'ouest'
+},
+{
+id: 'theatre',
+n: 'Théâtre',
+le: 'le ',
+role: 'Des spectacles pour tout le village.',
+p: [-130, 255, 22],
+niv: 3,
+q: 'sud'
+},
+{ id: 'nid', n: 'Nid de dragons', le: 'le ', role: 'On y élève ses dragons.', p: [-300, 235, 40], niv: 5, q: 'sud' },
+{
+id: 'bains',
+n: 'Bains thermaux',
+le: 'les ',
+role: 'On s’y repose entre deux parties.',
+p: [245, 205, 20],
+niv: 5,
+q: 'sud'
+},
+{
+id: 'couture',
+n: 'Atelier de couture',
+le: 'l’',
+role: 'Les tenues se cousent ici.',
+p: [135, 195, 9],
+niv: 3,
+prop: 1,
+q: 'sud'
+},
+{
+id: 'trophees',
+n: 'Place des trophées',
+le: 'la ',
+role: 'Les statues des exploits du crew.',
+p: [0, 100, 30],
+niv: 3,
+q: 'sud',
+cercle: 1
+},
+{
+id: 'tfeu',
+n: 'Temple du Feu',
+le: 'le ',
+role: 'Le temple de l’élément Feu.',
+p: [-170, -350, 9],
+niv: 1,
+prop: 1,
+q: 'tour',
+fam: 'temple'
+},
+{
+id: 'tnature',
+n: 'Temple de la Nature',
+le: 'le ',
+role: 'Le temple de l’élément Nature.',
+p: [175, -345, 9],
+niv: 3,
+prop: 1,
+q: 'tour',
+fam: 'temple'
+},
+{
+id: 'tvent',
+n: 'Temple du Vent',
+le: 'le ',
+role: 'Le temple de l’élément Vent.',
+p: [0, -405, 9],
+niv: 6,
+prop: 1,
+q: 'tour',
+fam: 'temple'
+},
+{
+id: 'teau',
+n: 'Temple de l’Eau',
+le: 'le ',
+role: 'Le temple de l’élément Eau.',
+p: [325, 160, 9],
+niv: 2,
+prop: 1,
+q: 'tour',
+fam: 'temple'
+},
+{
+id: 'tterre',
+n: 'Temple de la Terre',
+le: 'le ',
+role: 'Le temple de l’élément Terre.',
+p: [-110, 345, 9],
+niv: 4,
+prop: 1,
+q: 'tour',
+fam: 'temple'
+},
+{
+id: 'telec',
+n: 'Temple de l’Élec',
+le: 'le ',
+role: 'Le temple de l’élément Élec.',
+p: [405, -150, 9],
+niv: 5,
+prop: 1,
+q: 'tour',
+fam: 'temple'
+},
+{
+id: 'garde1',
+n: 'Tour de garde',
+le: 'la ',
+role: 'Elle veille sur le bord de l’île.',
+p: [-335, -250, 7],
+niv: 2,
+q: 'tour',
+fam: 'garde'
+},
+{
+id: 'garde2',
+n: 'Tour de garde',
+le: 'la ',
+role: 'Elle veille sur le bord de l’île.',
+p: [320, -267, 7],
+niv: 2,
+q: 'tour',
+fam: 'garde'
+},
+{
+id: 'garde3',
+n: 'Tour de garde',
+le: 'la ',
+role: 'Elle veille sur le bord de l’île.',
+p: [302, 292, 7],
+niv: 2,
+q: 'tour',
+fam: 'garde'
+},
+{
+id: 'garde4',
+n: 'Tour de garde',
+le: 'la ',
+role: 'Elle veille sur le bord de l’île.',
+p: [-250, 345, 7],
+niv: 2,
+q: 'tour',
+fam: 'garde'
+}
+];
+const L3_SORTES = [
+['moulin'], ['serre'], ['garde1', 'garde2', 'garde3', 'garde4'], ['terrain1', 'terrain2', 'terrain3'], ['marche'], ['theatre'], ['trophees'], ['port'], ['auberge'], ['couture'],
+['forge'], ['ecole'], ['coffre'], ['tourdefis'], ['arene'], ['bains'], ['nid'], ['colisee'], ['biblio'], ['jardin'], ['phare'],
+['tfeu', 'teau', 'tnature', 'tterre', 'telec', 'tvent']
+];
+const L3_NIV = {
+hall: 1, mairie: 1, atelier: 1, sanct: 1, marchand: 1, maison: 1, mine: 1, carriere: 1,
+armes: 2, elem: 2, camp: 2,
+taverne: 3,
+musee: 4
+};
+const L3_NOMS = {
+mine: ['Mine d’Alzium', 'la Mine d’Alzium', 'Alzium à chaque partie'],
+marchand: ['Marchand ambulant', 'le Marchand ambulant', 'Quatre offres par jour'],
+maison: ['Palais du crew', 'le Palais du crew', 'Le siège du crew']
+};
+const L3_OFFRES = {
+communes: [
+{ id: 'az', n: 'Caisse d’Alzium', s: '+30 Alzium', prix: { or: 180 }, don: { az: 30 } },
+{ id: 'mb', n: 'Chariot de Marbrufle', s: '+120 Marbrufle', prix: { or: 200 }, don: { mb: 120 } },
+{ id: 'ecl', n: 'Bourse d’éclats', s: '+60 éclats pour ton héros', prix: { or: 160 }, don: { ecl: 60 } },
+{ id: 'troc1', n: 'Troc : ton Alzium', s: '+260 or contre ton Alzium', prix: { az: 25 }, don: { or: 260 } },
+{
+id: 'troc2',
+n: 'Troc : ton Marbrufle',
+s: '+20 Alzium contre ton Marbrufle',
+prix: { mb: 150 },
+don: { az: 20 }
+},
+{
+id: 'plats',
+n: 'Panier du voyageur',
+s: 'trois plats au hasard, à offrir aux villageois',
+prix: { or: 90 },
+don: { plat: 3 }
+},
+{
+id: 'lant',
+n: 'Lot de lanternes',
+s: 'trois lanternes dans ton Inventaire',
+prix: { or: 70 },
+don: { deco: ['lanterne', 3] }
+},
+{
+id: 'fleurs',
+n: 'Graines de fleurs',
+s: 'cinq massifs de fleurs dans ton Inventaire',
+prix: { or: 60 },
+don: { deco: ['fleurs', 5] }
+},
+{
+id: 'bourse',
+n: 'Bourse de départ',
+s: 'de l’or au départ de ta prochaine partie',
+prix: { or: 60 },
+don: { bourse: 1 }
+},
+{
+id: 'engrais',
+n: 'Sac d’engrais',
+s: 'la Serre céleste gagne 3 heures de récolte',
+prix: { or: 120 },
+don: { h: ['serre', 3] }
+},
+{
+id: 'meule',
+n: 'Meule neuve',
+s: 'le Moulin gagne 3 heures de récolte',
+prix: { az: 12 },
+don: { h: ['moulin', 3] }
+}
+],
+rares: [
+{
+id: 'plan1',
+n: 'Plan de décor : l’Astrolabe',
+s: 'un Astrolabe dans ton Inventaire, sans attendre son niveau',
+prix: { or: 900, az: 60 },
+don: { plan: 'astre' }
+},
+{
+id: 'plan2',
+n: 'Plan de décor : la Fontaine',
+s: 'une Fontaine dans ton Inventaire, sans attendre son niveau',
+prix: { or: 600, az: 40 },
+don: { plan: 'fontaine' }
+},
+{
+id: 'plan3',
+n: 'Plan de décor : la Statue',
+s: 'une Statue dans ton Inventaire, sans attendre son niveau',
+prix: { or: 450, az: 30 },
+don: { plan: 'statue' }
+},
+{
+id: 'tenue1',
+n: 'Tenue : la cape du voyageur des nuages',
+s: 'gardée dans ta malle, pour ton perso',
+prix: { or: 1200 },
+don: { tenue: 'Cape du voyageur des nuages' }
+},
+{
+id: 'tenue2',
+n: 'Tenue : l’habit de fête',
+s: 'gardé dans ta malle, pour ton perso',
+prix: { or: 1000 },
+don: { tenue: 'Habit de fête' }
+},
+{
+id: 'tenue3',
+n: 'Tenue : le manteau de givre',
+s: 'gardé dans ta malle, pour ton perso',
+prix: { or: 1400 },
+don: { tenue: 'Manteau de givre' }
+},
+{
+id: 'oeuf',
+n: 'Œuf de dragon',
+s: 'gardé au chaud, pour le Nid de dragons',
+prix: { or: 1500, az: 80 },
+don: { oeuf: 1 }
+}
+]
+};
+const L3_BLASONS = ['Étoile', 'Couronne', 'Flamme', 'Vague', 'Feuille', 'Éclair', 'Montagne', 'Lune'],
+L3_COULEURS = [
+['Bleu nuit', '#27408f'],
+['Rouge braise', '#b4392f'],
+['Vert forêt', '#2f7d45'],
+['Violet', '#6a4fb3'],
+['Or', '#e0a92e'],
+['Crème', '#f3e6c8'],
+['Turquoise', '#2aa7a0'],
+['Noir', '#23232b']
+];
+const L3 = { plan: null, sig: '', noms: null, t: 0, jourDev: 0 };
+const l3On = () => vieIci() && vieOpts().l3 !== 0 && typeof planGOn === 'function' && planGOn();
+const l3Def = id => L3_BAT.find(D => D.id === id) || null;
+function l3S() {
+let s = save.l3;
+if (!s || typeof s !== 'object' || Array.isArray(s)) s = save.l3 = {};
+if (!s.b || typeof s.b !== 'object' || Array.isArray(s.b)) s.b = {};
+if (!s.siege || typeof s.siege !== 'object' || Array.isArray(s.siege)) s.siege = {};
+if (!Array.isArray(s.siege.adj)) s.siege.adj = [];
+if (!s.mar || typeof s.mar !== 'object' || Array.isArray(s.mar)) s.mar = {};
+if (!Array.isArray(s.mar.pris)) s.mar.pris = [];
+if (!Number.isFinite(s.oeufs)) s.oeufs = 0;
+if (!Array.isArray(s.tenues)) s.tenues = [];
+return s;
+}
+const l3Ile = () => (typeof palN === 'function' ? palN() : save.evo || 1);
+function l3Noms() {
+const on = l3On();
+if (on === !!L3.noms) return;
+if (save.hv && save.hv.s && typeof save.hv.s.mine === 'number') {
+if (on && !l3S().az) {
+save.hv.s.mine *= L3_T.mine.k;
+l3S().az = 1;
+} else if (!on && save.l3 && save.l3.az) {
+save.hv.s.mine /= L3_T.mine.k;
+delete save.l3.az;
+}
+}
+if (on) {
+L3.noms = { n: {}, d: {}, lv: {}, bpn: {}, upd: UPD.mine };
+UPD.mine = ['Alzium produit à chaque partie terminée', l => '+' + Math.round(MINEG[l] * L3_T.mine.k) + ' Alzium'];
+for (const k in L3_NOMS) {
+L3.noms.n[k] = CAT[k].n;
+L3.noms.d[k] = CAT[k].d;
+L3.noms.bpn[k] = BPN[k];
+CAT[k].n = L3_NOMS[k][0];
+CAT[k].d = L3_NOMS[k][2];
+BPN[k] = [L3_NOMS[k][0], L3_NOMS[k][1]];
+}
+for (const k in L3_NIV) {
+L3.noms.lv[k] = CAT[k].lv;
+if (L3_NIV[k] > 1) CAT[k].lv = L3_NIV[k];
+else delete CAT[k].lv;
+}
+} else {
+UPD.mine = L3.noms.upd;
+for (const k in L3.noms.n) {
+CAT[k].n = L3.noms.n[k];
+CAT[k].d = L3.noms.d[k];
+BPN[k] = L3.noms.bpn[k];
+}
+for (const k in L3.noms.lv) {
+if (L3.noms.lv[k] === undefined) delete CAT[k].lv;
+else CAT[k].lv = L3.noms.lv[k];
+}
+L3.noms = null;
+}
+}
+function l3Coeur(R) {
+const c = L3_T.chantier.coeur;
+return Math.max(c[1], Math.min(c[2], R * c[0]));
+}
+function l3PlanSig() {
+let s = Math.round(RI) + '';
+for (const B of save.vil) if (CAT[B.t] && CAT[B.t].up) s += '|' + B.t + Math.round(B.x) + ',' + Math.round(B.z);
+return s;
+}
+function l3Pente(x, z, rc) {
+let a = 1e9,
+b = -1e9;
+for (let i = 0; i < 8; i++) {
+const h = hAt(x + Math.sin(i * 0.785) * rc, z + Math.cos(i * 0.785) * rc);
+a = Math.min(a, h);
+b = Math.max(b, h);
+}
+const h0 = hAt(x, z);
+return { d: Math.max(b, h0) - Math.min(a, h0), bas: Math.min(a, h0) };
+}
+function l3Libre(x, z, rc, faits, pente) {
+if (Math.hypot(x, z) > RI - rc - 6) return false;
+const P = l3Pente(x, z, rc);
+if (P.bas < -0.3 || P.d > pente) return false;
+for (const B of save.vil) {
+const C = CAT[B.t];
+if (C && !C.pass && Math.hypot(x - B.x, z - B.z) < rOf(B) + rc + (C.up ? 7 : 1)) return false;
+}
+if (typeof citProche === 'function' && citProche(x, z, rc + 6)) return false;
+if (Math.hypot(x - PLANG_PLACE[0], z - PLANG_PLACE[1]) < PLANG_PLACE[2] + rc + 5) return false;
+for (const T of TGS.L) if (Math.hypot(x - T.x, z - T.z) < T.R + rc + 3) return false;
+if (payNearRoad(x, z, rc + 2) || payNearRiv(x, z, rc + 2.5)) return false;
+for (const c of PLANG_COINS) if (Math.hypot(x - c[1], z - c[2]) < 15 + rc) return false;
+for (const L of [typeof PGK !== 'undefined' ? PGK.vide : [], typeof PGV !== 'undefined' ? PGV.vide : []])
+for (const v of L) if (Math.hypot(x - v[0], z - v[1]) < v[2] + rc + 1) return false;
+for (const S of faits) if (!S.cercle && Math.hypot(x - S.x, z - S.z) < S.rc + rc + 7) return false;
+return true;
+}
+function l3Plan() {
+const sig = l3PlanSig();
+if (L3.plan && L3.sig === sig) return L3.plan;
+const T = L3_T.chantier,
+faits = [],
+r1 = v => Math.round(v * 10) / 10;
+for (const D of L3_BAT.slice().sort((a, b) => b.p[2] - a.p[2])) {
+const R = D.p[2],
+S = { id: D.id, D, x: D.p[0], z: D.p[1], R, rc: l3Coeur(R), gros: R >= 30 ? 2 : R >= 16 ? 1 : 0, dep: 0 };
+if (D.cercle) {
+S.cercle = 1;
+S.x = PLANG_PLACE[0];
+S.z = PLANG_PLACE[1];
+S.R = PLANG_PLACE[2] + 6;
+S.rc = 0;
+faits.push(S);
+continue;
+}
+let ok = false;
+for (const pente of [T.pente, T.pente * 2.2, 99]) {
+for (let d = 0; d <= T.cherche && !ok; d += 3) {
+const n = d ? Math.max(8, Math.round((2 * Math.PI * d) / 5)) : 1;
+for (let j = 0; j < n && !ok; j++) {
+const a = (j / n) * 2 * Math.PI + d * 0.37,
+x = r1(D.p[0] + Math.sin(a) * d),
+z = r1(D.p[1] + Math.cos(a) * d);
+if (!l3Libre(x, z, S.rc, faits, pente)) continue;
+S.x = x;
+S.z = z;
+S.dep = d;
+ok = true;
+}
+}
+if (ok) break;
+}
+S.force = !ok;
+S.ry = Math.round(Math.atan2(PLANG_PLACE[0] - S.x, PLANG_PLACE[1] - S.z) * 100) / 100;
+faits.push(S);
+}
+L3.plan = L3_BAT.map(D => faits.find(S => S.id === D.id));
+L3.sig = sig;
+return L3.plan;
+}
+const l3Site = id => (l3On() ? l3Plan().find(S => S.id === id) || null : null);
+function l3Sig() {
+if (!l3On() || !L3.plan) return '';
+return (
+'l3' +
+L3.plan.length +
+L3.sig.length +
+(L3.pans || []).length +
+L3.plan.reduce((a, S) => a + Math.round(S.x + S.z * 3), 0)
+);
+}
+function l3Arbre(x, z, pad) {
+if (!l3On() || !L3.plan) return true;
+const c = L3_T.chantier.clair;
+for (const S of L3.plan)
+if (!S.cercle && Math.hypot(S.x - x, S.z - z) < Math.max(S.rc + c[0], S.R * c[1]) + pad) return false;
+for (const q of L3.pans || []) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + pad) return false;
+return true;
+}
+function l3Herbe() {
+if (!l3On() || !L3.plan) return [];
+const C = [];
+for (const S of L3.plan) if (!S.cercle) C.push([S.x, S.z, S.rc + 5]);
+for (const q of L3.pans || []) C.push([q[0], q[1], 2.2]);
+return C;
+}
+const L3_OUV = ['moulin', 'serre'],
+L3_RES = { moulin: 'or', serre: 'ecl' };
+function l3B(k) {
+const s = l3S();
+let b = s.b[k];
+if (!b || typeof b !== 'object') b = s.b[k] = { l: 0, fin: 0, r: 0, t: Date.now() };
+if (!Number.isFinite(b.l)) b.l = 0;
+if (!Number.isFinite(b.fin)) b.fin = 0;
+if (!Number.isFinite(b.r)) b.r = 0;
+if (!Number.isFinite(b.t)) b.t = Date.now();
+return b;
+}
+const l3Bati = k => L3_OUV.includes(k) && l3B(k).l >= 1,
+l3EnChantier = k => L3_OUV.includes(k) && l3B(k).fin > 0,
+l3Taux = (k, l) => Math.round(L3_T[k].parHeure[Math.max(0, Math.min(6, l === undefined ? l3B(k).l : l))] * vieProd()),
+l3Plafond = k => l3Taux(k) * L3_T[k].plafond;
+function l3Prix(k, l) {
+l = Math.max(1, Math.min(6, l | 0));
+const f = L3_T.prixK,
+r = v => Math.round((v * f) / 5) * 5;
+return matPrix({ or: r(BAR.or[l]), az: r(BAR.az[l]), mb: r(BAR.mb[l]) });
+}
+const l3Duree = l => L3_T.minutes[Math.max(1, Math.min(6, l | 0))] * 60000;
+function l3Pourquoi(k) {
+const b = l3B(k),
+D = l3Def(k),
+l = b.l + 1;
+if (b.fin > 0) return 'Le chantier est en cours';
+if (b.l >= 6) return 'Niveau maximum';
+if (!save.dev && D.niv > l3Ile()) return 'S’ouvre au niveau ' + D.niv + ' de l’île';
+if (!save.dev && l > l3Ile()) return 'Il faut une île de niveau ' + l;
+return matPourquoi(l3Prix(k, l));
+}
+function l3Batir(k) {
+if (!l3On() || !L3_OUV.includes(k) || l3Pourquoi(k)) return false;
+const b = l3B(k),
+l = b.l + 1,
+D = l3Def(k);
+if (!matPayer(l3Prix(k, l), D.n)) return false;
+l3Pousse();
+b.fin = Date.now() + (save.dev ? 4000 : l3Duree(l));
+toast(D.n + ' : ' + (l === 1 ? 'les bâtisseurs se mettent au travail' : 'amélioration lancée vers le niveau ' + l));
+SND.play('coin');
+persist();
+L3.sale = 1;
+return true;
+}
+function l3Pousse() {
+const now = Date.now();
+let change = false;
+for (const k of L3_OUV) {
+const b = l3B(k);
+if (b.fin > 0 && now >= b.fin) {
+l3Produit(k, b, b.fin);
+b.fin = 0;
+b.l = Math.min(6, b.l + 1);
+b.t = now;
+change = true;
+toast(
+l3Def(k).n +
+(b.l === 1 ? ' : ouvert ! Il produit ' : ' : niveau ' + b.l + ' ! ') +
+(b.l === 1 ? l3TauxTexte(k) : ''),
+{ marque: 'rec' }
+);
+SND.play('coin');
+}
+l3Produit(k, b, now);
+}
+if (change) {
+L3.sale = 1;
+persist();
+}
+}
+function l3Produit(k, b, now) {
+if (b.l < 1) {
+b.t = now;
+return;
+}
+const h = Math.max(0, Math.min(72, (now - b.t) / 3.6e6));
+b.t = now;
+b.r = Math.min(Math.max(b.r, l3Plafond(k)), b.r + l3Taux(k) * h);
+}
+const l3Unite = k => (L3_RES[k] === 'or' ? 'or' : 'éclats'),
+l3TauxTexte = (k, l) => '+' + l3Taux(k, l) + ' ' + l3Unite(k) + ' par heure';
+function l3Recolter(k, force) {
+if (!l3On() || !l3Bati(k)) return 0;
+l3Pousse();
+const b = l3B(k),
+n = Math.floor(b.r);
+if (n < (force ? 1 : L3_T[k].mini)) return 0;
+b.r -= n;
+const S = l3Site(k),
+de = S ? { x: S.x, y: hAt(S.x, S.z) + 5, z: S.z } : undefined;
+if (L3_RES[k] === 'or') save.gold += n;
+else save.sh[tHero] += n;
+toast(
+'Récolte ' +
+(k === 'moulin' ? 'du Moulin' : 'de la Serre céleste') +
+' · +' +
+n +
+(k === 'moulin' ? ' or' : ' éclats pour ' + EL[tHero].hero),
+{ marque: 'rec' }
+);
+toastT = 3;
+if (typeof gainsVol === 'function') gainsVol(k === 'moulin' ? { de, or: n } : { de, ecl: n });
+SND.play('coin');
+persist();
+if (typeof lobSync === 'function') lobSync();
+return n;
+}
+const l3MineAz = () => l3On(),
+l3MineK = () => (l3On() ? L3_T.mine.k : 1);
+function l3Butin(win) {
+if (!l3On()) return 0;
+const B = L3_T.butin;
+L3.butin = 0;
+if (Math.random() >= B.chance) return 0;
+const n = Math.round((B.mb[0] + Math.random() * (B.mb[1] - B.mb[0])) * (win ? B.victoire : 1));
+save.mb = (+save.mb || 0) + n;
+L3.butin = n;
+return n;
+}
+const l3Jour = () => vieJour() + L3.jourDev;
+function l3Offres() {
+const j = l3Jour(),
+s = l3S();
+if (s.mar.j !== j) {
+s.mar.j = j;
+s.mar.pris = [];
+}
+let g = (j * 2654435761) >>> 0 || 1;
+const rnd = () => {
+g ^= g << 13;
+g >>>= 0;
+g ^= g >>> 17;
+g ^= g << 5;
+g >>>= 0;
+return g / 4294967296;
+},
+tire = (L, n) => {
+const R = L.slice(),
+o = [];
+while (o.length < n && R.length) o.push(R.splice(Math.floor(rnd() * R.length), 1)[0]);
+return o;
+},
+ok = O => (!O.don.plat || vieOn()) && (!O.don.h || l3Bati(O.don.h[0]));
+return tire(L3_OFFRES.communes.filter(ok), L3_T.marchand.communes)
+.map(O => Object.assign({ rare: 0 }, O))
+.concat(tire(L3_OFFRES.rares, L3_T.marchand.rares).map(O => Object.assign({ rare: 1 }, O)));
+}
+const l3OffrePrise = id => l3S().mar.pris.includes(id);
+function l3OffrePrix(O) {
+const k = typeof viePrixK === 'function' ? viePrixK() : 1;
+return matPrix({ or: Math.round(((O.prix.or || 0) * k) / 5) * 5, az: O.prix.az, mb: O.prix.mb });
+}
+function l3Acheter(id) {
+if (!l3On()) return false;
+const O = l3Offres().find(o => o.id === id),
+s = l3S();
+if (!O || l3OffrePrise(id)) return false;
+if (O.don.bourse && save.boost) {
+toast('Tu as déjà une bourse de départ prête');
+return false;
+}
+if (!matPayer(l3OffrePrix(O), O.n)) return false;
+const d = O.don;
+let dit = O.s;
+if (d.or) save.gold += d.or;
+if (d.ecl) save.sh[tHero] += d.ecl;
+if (d.az || d.mb) matGagner({ az: d.az, mb: d.mb });
+if (d.or || d.ecl) if (typeof gainsVol === 'function') gainsVol({ or: d.or, ecl: d.ecl });
+if (d.plat) {
+const pl = vieS().pl,
+noms = [];
+for (let i = 0; i < d.plat; i++) {
+const k = vieTire(VIE_PLATS);
+pl[k] = Math.min(VIE_T.platsMax, (pl[k] || 0) + 1);
+noms.push(VIE_T.plats[k].n);
+}
+dit = noms.join(', ');
+}
+if (d.deco) for (let i = 0; i < d.deco[1]; i++) decoInvPlus(d.deco[0]);
+if (d.plan) decoInvPlus(d.plan);
+if (d.bourse) save.boost = 1;
+if (d.h && l3Bati(d.h[0])) {
+l3Pousse();
+l3B(d.h[0]).r += l3Taux(d.h[0]) * d.h[1];
+}
+if (d.tenue && !s.tenues.includes(d.tenue)) s.tenues.push(d.tenue);
+if (d.oeuf) s.oeufs += d.oeuf;
+s.mar.pris.push(id);
+toast((O.rare ? 'Trouvaille rare · ' : 'Marchand ambulant · ') + O.n + ' : ' + dit, { marque: 'rec' });
+toastT = 3.2;
+SND.play('coin');
+persist();
+if (typeof lobSync === 'function') lobSync();
+return true;
+}
+function l3Siege() {
+const g = l3S().siege,
+n = L3_COULEURS.length;
+return {
+nom: typeof g.nom === 'string' && g.nom.trim() ? g.nom.trim().slice(0, L3_T.siege.nom) : 'Crew de ' + viePseudo(),
+bl: Number.isInteger(g.bl) && g.bl >= 0 && g.bl < L3_BLASONS.length ? g.bl : 0,
+c1: Number.isInteger(g.c1) && g.c1 >= 0 && g.c1 < n ? g.c1 : 0,
+c2: Number.isInteger(g.c2) && g.c2 >= 0 && g.c2 < n ? g.c2 : 4,
+adj: g.adj.filter(a => typeof a === 'string').slice(0, L3_T.siege.adjoints),
+inv: g.inv !== 0
+};
+}
+function l3SiegePose(k, v) {
+if (!l3On()) return;
+const g = l3S().siege;
+if (k === 'nom')
+g.nom = String(v || '')
+.replace(/[<>&"]/g, '')
+.trim()
+.slice(0, L3_T.siege.nom);
+else if (k === 'bl' || k === 'c1' || k === 'c2') g[k] = v | 0;
+else if (k === 'inv') g.inv = v ? 1 : 0;
+else if (k === 'adj') {
+const i = g.adj.indexOf(v);
+if (i >= 0) g.adj.splice(i, 1);
+else if (g.adj.length < L3_T.siege.adjoints) g.adj.push(v);
+else {
+toast('Deux adjoints au plus : retire-en un d’abord');
+return;
+}
+}
+L3.sale = 1;
+persist();
+}
+function l3Membres() {
+const B = typeof palaisB === 'function' ? palaisB() : null,
+P = B && typeof palaisVue === 'function' ? palaisVue(B) : null;
+return P ? P.E.filter(e => !e.moi && e.nom).map(e => e.nom) : [];
+}
+function l3DevHtml(B) {
+if (!vieIci()) return '';
+const on = vieOpts().l3 !== 0;
+let h = B('l3:l3', 'Le livre · lot 3 : les bâtiments : ' + (on ? 'oui' : 'non'), on);
+if (on && !l3On()) h += B('l3:rien', '· (les chantiers se voient au plan du village : île d’essai au niveau 6)');
+if (l3On())
+h +=
+B('l3:finir', '· Finir les chantiers du Moulin et de la Serre') +
+B('l3:bati', '· Bâtir le Moulin et la Serre tout de suite') +
+B('l3:plein', '· Remplir leurs réserves') +
+B('l3:jour', '· Marchand ambulant : le stock de demain') +
+B('l3:raz', '· Remettre le lot 3 à zéro');
+return h;
+}
+function l3Dev(a) {
+if (typeof a !== 'string' || !a.startsWith('l3:')) return false;
+if (a === 'l3:l3') {
+vieOptPose('l3', vieOpts().l3 !== 0 ? 0 : 1);
+L3.sale = 1;
+return true;
+}
+if (!l3On()) return true;
+if (a === 'l3:finir') {
+for (const k of L3_OUV) if (l3B(k).fin > 0) l3B(k).fin = Date.now() - 1;
+l3Pousse();
+} else if (a === 'l3:bati') {
+for (const k of L3_OUV) {
+const b = l3B(k);
+b.fin = 0;
+b.l = Math.max(1, b.l);
+b.t = Date.now();
+}
+toast('Le Moulin et la Serre céleste sont bâtis');
+} else if (a === 'l3:plein') {
+for (const k of L3_OUV) if (l3Bati(k)) l3B(k).r = l3Plafond(k);
+toast('Réserves pleines');
+} else if (a === 'l3:jour') {
+L3.jourDev++;
+toast('Marchand ambulant : nouveau stock');
+} else if (a === 'l3:raz') {
+const az = save.l3 && save.l3.az;
+delete save.l3;
+if (az) l3S().az = 1;
+L3.jourDev = 0;
+toast('Lot 3 remis à zéro');
+}
+L3.sale = 1;
+persist();
 return true;
 }
 const METIERS = [
@@ -56344,6 +57377,7 @@ sh = r5((u * GAINS.ecl + boss * GAINS.eclBoss + (win ? GAINS.eclWin * part : 0))
 const caisse = crewIci() && crewN() >= 2 ? crewDonAuto(gold) : 0;
 save.gold += gold - caisse;
 save.sh[el] += sh;
+if (typeof l3Butin === 'function') l3Butin(win);
 return { gold, sh, caisse };
 }
 if (document.fonts && document.fonts.ready)
@@ -56486,6 +57520,14 @@ cle: 'butin',
 lab: 'Butin',
 val: b[0] + (b[1] > 1 ? ' × ' + b[1] : '')
 });
+if (typeof L3 === 'object' && L3.butin > 0 && o.gold > 0)
+L.push({
+t: 'Butin : Marbrufle × ' + L3.butin,
+fort: true,
+cle: 'marbrufle',
+lab: 'Butin',
+val: 'Marbrufle × ' + L3.butin
+});
 if (o.pk > 1 && o.gold > 0) L.push({ t: 'Gains ×' + payT(o.pk), cle: 'mult', lab: 'Gains', val: '×' + payT(o.pk) });
 if (vieFeteK() > 1 && o.gold > 0) {
 const pc = '+' + Math.round((vieFeteK() - 1) * 100) + ' %';
@@ -56541,6 +57583,7 @@ const L = LOBS.slice();
 if (!sansCombat) for (const o of CB.cols) L.push(o);
 for (const o of CB.tmp) L.push(o);
 if (PAY) for (const o of PAY.obs) L.push(o);
+if (typeof LM !== 'undefined') for (const o of LM.obs) L.push(o);
 if (typeof QM !== 'undefined') for (const o of QM.obs) L.push(o);
 if (typeof PGK !== 'undefined') for (const o of PGK.obs) L.push(o);
 if (typeof PGV !== 'undefined') for (const o of PGV.obs) L.push(o);
@@ -56732,6 +57775,7 @@ LB.why = '';
 }
 if (LB.tool === 'main' || roueArme) {
 if (GUIDE.g && !GUIDE.tp) see({ k: 'guide', id: 'guide' }, GUIDE.x, GUIDE.z, 4.4);
+l3Voir(see);
 qtVoir(see);
 vieVoir(see);
 for (const G of LGAMES) if (Math.abs(LB.y - G.y) < 3) see({ k: 'portal', G, id: G.id }, G.x, G.z, 7.5);
@@ -57044,6 +58088,7 @@ w = 'Parler';
 t1 = vieEtiquette(near.N);
 }
 if (near.k === 'qt') [w, t1] = qtEtiquette(near);
+if (near.k === 'l3') [w, t1] = l3Etiquette(near);
 if (near.k === 'maquette') {
 w = 'Voir';
 t1 = typeof atelMaqLab === 'function' ? atelMaqLab(near.i) : 'Maquette';
@@ -57108,6 +58153,7 @@ terrLocks();
 vilGround();
 }
 payTick(dt, t);
+l3Image(dt, t);
 qtImage(dt, t);
 vieFeteImage(dt, t);
 packsTick(dt);
@@ -69768,6 +70814,1378 @@ qmGardes(dt, t, now);
 qmHistoire(dt, t, now);
 qmScenes(dt, t, now);
 }
+const L3_BRUN = 0x5a4636,
+L3_CREME = 0xf3e6c8;
+function l3PanneauDims(gros) {
+const w = [3.4, 4.6, 6.2][gros],
+h = [2.2, 3.0, 4.0][gros],
+bas = [1.5, 1.9, 2.3][gros];
+return { w, h, bas, y: bas + h / 2 };
+}
+{
+const PI = Math.PI,
+TAU = PI * 2,
+BOIS = [0x8f6236, 0xa87a48, 0x7a5330, 0xb58652],
+PIERRE = [0xd8dde6, 0xc4cddb, 0xe6e9ee, 0xb9c4d6];
+const panneau = (b, gros, cad) => {
+const D = l3PanneauDims(gros),
+s = [1.3, 1.7, 2.2][gros];
+b.sym(sd =>
+b.add(K.cyl(0.11 * s, 0.13 * s, D.bas + D.h + 1.6, 6), {
+p: [sd * (D.w / 2 - 0.2), (D.bas + D.h + 0.4) / 2 - 0.6, -0.12],
+c: 0x6e4f33,
+c2: 0x8f6236
+})
+);
+b.add(K.box(D.w, D.h, 0.14), { p: [0, D.y, 0], c: L3_BRUN, jit: 0.02 });
+b.add(K.box(D.w + 0.16, 0.12, 0.2), { p: [0, D.bas + D.h + 0.02, 0], c: L3_CREME, jit: 0 });
+b.add(K.box(D.w + 0.16, 0.12, 0.2), { p: [0, D.bas - 0.02, 0], c: L3_CREME, jit: 0 });
+b.sym(sd => b.add(K.box(0.12, D.h, 0.2), { p: [sd * (D.w / 2 + 0.02), D.y, 0], c: L3_CREME, jit: 0 }));
+b.add(K.box(D.w + 0.7, 0.1, 0.9), { p: [0, D.bas + D.h + 0.42, 0.12], r: [0.22, 0, 0], c: 0x7a5330, c2: 0x8f6236 });
+if (cad) {
+const y = D.bas + D.h - 0.05,
+q = 0.5 * s;
+b.add(K.torus(q * 0.34, q * 0.09, 5, 10, PI), {
+p: [0, y + q * 0.42, 0.2],
+r: [PI / 2, 0, 0],
+c: 0x8a8f96,
+jit: 0
+});
+b.sym(sd =>
+b.add(K.cyl(q * 0.09, q * 0.09, q * 0.3, 5), { p: [sd * q * 0.34, y + q * 0.3, 0.2], c: 0x8a8f96, jit: 0 })
+);
+b.add(K.box(q, q * 0.78, q * 0.34), { p: [0, y - q * 0.2, 0.2], c: 0xd9a55a, c2: 0xb07a3a, jit: 0 });
+b.add(K.cyl(q * 0.09, q * 0.09, q * 0.36, 6), {
+p: [0, y - q * 0.12, 0.2],
+r: [PI / 2, 0, 0],
+c: 0x2a2026,
+jit: 0
+});
+b.add(K.box(q * 0.07, q * 0.26, q * 0.36), { p: [0, y - q * 0.3, 0.2], c: 0x2a2026, jit: 0 });
+}
+};
+const bloc = (b, x, y, z, ry, i, w) =>
+b.add(K.box(w || 0.95, 0.5, 0.55), {
+p: [x, y + 0.25, z],
+r: [0, ry, 0],
+c: PIERRE[i % 4],
+c2: PIERRE[(i + 1) % 4],
+jit: 0.03
+});
+MODELS['l3.chantier'] = ctx => {
+const rc = ctx.rc || 4,
+gros = ctx.gros || 0,
+b = K.make(7300 + gros * 13 + Math.round(rc * 10)),
+parts = [{ name: 'body', b }];
+if (ctx.socles) {
+ctx.socles.forEach((S, i) =>
+b.group({ p: [S[0], S[2], S[1]], r: [0, S[3], 0] }, () => {
+b.add(K.box(1.9, 1.4, 1.9), { p: [0, -0.4, 0], c: PIERRE[3], c2: PIERRE[1] });
+b.add(K.box(1.5, 1.0, 1.5, 0.9, 0.9), { p: [0, 0.8, 0], c: PIERRE[0], c2: PIERRE[1] });
+b.add(K.box(1.7, 0.2, 1.7), { p: [0, 1.4, 0], c: PIERRE[2], jit: 0.02 });
+b.add(K.box(0.8, 0.34, 0.05), { p: [0, 0.85, 0.74], c: L3_BRUN, jit: 0 });
+b.add(K.cyl(0.04, 0.05, 1.1, 5), { p: [0, 2.05, 0], c: 0x6e4f33 });
+b.add(K.box(0.42, 0.26, 0.02), { p: [0.23, 2.42, 0], c: i % 2 ? L3_CREME : L3_BRUN, jit: 0 });
+})
+);
+} else {
+const pal = ctx.pal || [],
+n = pal.length,
+gap = 2 * Math.asin(Math.min(1, 1.7 / rc));
+for (let i = 0; i < n; i++) {
+const a = gap / 2 + (i / Math.max(1, n - 1)) * (TAU - gap),
+h = 2.2 + ((i * 7) % 5) * 0.09;
+b.add(K.box(0.74, h + 1.2, 0.1, 0.35, 1), {
+p: [Math.sin(a) * rc, pal[i] + (h + 1.2) / 2 - 1.2, Math.cos(a) * rc],
+r: [0, a, 0],
+c: BOIS[i % 4],
+c2: BOIS[(i + 2) % 4],
+jit: 0.05
+});
+}
+const y0 = pal.length ? (pal[0] + pal[n - 1]) / 2 : 0;
+b.sym(sd =>
+b.add(K.cyl(0.13, 0.15, 4.2, 6), {
+p: [sd * 1.62, y0 + 0.9, rc * Math.cos(gap / 2)],
+c: 0x5e3f22,
+c2: 0x6e4f33
+})
+);
+b.sym(sd =>
+b.add(K.box(3.5, 0.16, 0.07), {
+p: [0, y0 + 1.15, rc * Math.cos(gap / 2) + 0.02 * sd],
+r: [0, 0, sd * 0.5],
+c: BOIS[1],
+c2: BOIS[0]
+})
+);
+const sx = Math.min(rc * 0.42, [2.4, 3.2, 4.8][gros]),
+sz = sx * 0.72,
+et = 2 + gros,
+H = et * 2.3;
+b.sym(sd =>
+[-1, 1].forEach(sz1 =>
+b.add(K.cyl(0.07, 0.085, H + 3.4, 5), {
+p: [sd * sx, (H + 0.6) / 2 - 1.4, sz1 * sz],
+c: BOIS[0],
+c2: BOIS[2]
+})
+)
+);
+for (let e = 1; e <= et; e++) {
+const y = e * 2.3;
+for (let i = -1; i <= 1; i++)
+b.add(K.box(sx * 2 + 0.5, 0.07, sz * 0.62), {
+p: [0, y, i * sz * 0.66],
+c: BOIS[(e + i + 4) % 4],
+c2: BOIS[(e + 2) % 4],
+jit: 0.04
+});
+b.sym(sd => b.add(K.box(sx * 2 + 0.3, 0.07, 0.07), { p: [0, y + 0.95, sd * sz], c: BOIS[2] }));
+const L = Math.hypot(sx * 2, 2.3);
+b.add(K.box(L, 0.06, 0.06), {
+p: [0, y - 1.15, -sz - 0.05],
+r: [0, 0, (e % 2 ? 1 : -1) * Math.atan2(2.3, sx * 2)],
+c: BOIS[2]
+});
+}
+b.group({ p: [sx * 0.55, 0, sz + 0.75], r: [-0.3, 0, 0] }, () => {
+b.sym(sd => b.add(K.box(0.06, 2.9, 0.06), { p: [sd * 0.24, 1.3, 0], c: BOIS[1] }));
+for (let i = 0; i < 7; i++) b.add(K.box(0.5, 0.045, 0.045), { p: [0, 0.3 + i * 0.36, 0], c: BOIS[3], jit: 0 });
+});
+const mx = sx - 0.35,
+mz = sz - 0.3,
+nx = Math.max(2, Math.round((mx * 2) / 1.0)),
+nz = Math.max(1, Math.round((mz * 2) / 1.0));
+let ib = 0;
+for (let r = 0; r < 2 + (gros > 0 ? 1 : 0); r++) {
+for (let i = 0; i < nx; i++) {
+const x = -mx + ((i + 0.5 + (r % 2) * 0.3) / nx) * mx * 2;
+if (r === 0 || (i + r) % 3) bloc(b, x, r * 0.5 - 0.5 * (r === 0), -mz, 0, ib++, (mx * 2) / nx - 0.04);
+if (r === 0 || (i * 2 + r) % 3 === 0)
+bloc(b, x, r * 0.5 - 0.5 * (r === 0), mz, 0, ib++, (mx * 2) / nx - 0.04);
+}
+for (let i = 0; i < nz; i++) {
+const z = -mz + ((i + 0.5) / nz) * mz * 2;
+if (r < 2) bloc(b, -mx, r * 0.5 - 0.5 * (r === 0), z, PI / 2, ib++, (mz * 2) / nz - 0.04);
+if (r === 0) bloc(b, mx, -0.5, z, PI / 2, ib++, (mz * 2) / nz - 0.04);
+}
+}
+for (let i = 0; i < nx; i++) {
+const x = -mx + ((i + 0.5) / nx) * mx * 2;
+bloc(b, x, 0, -mz, 0, ib++, (mx * 2) / nx - 0.04);
+if (i !== Math.floor(nx / 2)) bloc(b, x, 0, mz, 0, ib++, (mx * 2) / nx - 0.04);
+}
+const tx = -(sx + (rc - sx) * 0.5),
+tz = rc * 0.12;
+if (rc - sx > 1.5) {
+[
+[0, 0, 0],
+[0, 0, 0.62],
+[0, 0, -0.62],
+[0, 0.5, 0.31],
+[0, 0.5, -0.31],
+[0, 1.0, 0]
+].forEach((q, i) => bloc(b, tx + q[0], q[1], tz + q[2], PI / 2 + (i % 2) * 0.06, i + 1, 0.9));
+const ox = sx + (rc - sx) * 0.5;
+b.add(K.cyl(0.36, 0.36, 0.9, 8), { p: [ox, 0.45, -rc * 0.2], c: 0x8f6236, c2: 0x6e4f33 });
+b.add(K.cyl(0.32, 0.32, 0.8, 8), { p: [ox - 0.2, 0.4, -rc * 0.2 + 0.8], c: 0x7a5330, c2: 0x6e4f33 });
+b.add(K.box(0.8, 0.7, 0.8), { p: [ox - 0.1, 0.35, rc * 0.25], r: [0, 0.4, 0], c: 0xb58652, c2: 0x8f6236 });
+for (let i = 0; i < 4; i++)
+b.add(K.box(0.24, 0.06, 2.6), {
+p: [-0.5 + i * 0.3, 0.06 + (i % 2) * 0.07, -(sz + (rc - sz) * 0.55)],
+r: [0, 1.5 + i * 0.03, 0],
+c: BOIS[i]
+});
+}
+b.add(K.box(sx * 2 + 2.4, 0.14, 0.14), { p: [0.9, H + 1.5, 0], c: BOIS[2] });
+b.add(K.box(0.1, 1.6, 0.1), { p: [-sx, H + 0.8, 0], c: BOIS[2] });
+b.add(K.box(0.1, 1.6, 0.1), { p: [sx, H + 0.8, 0], c: BOIS[2] });
+const t = K.make(7361 + gros),
+lc = H - 1.2;
+t.add(K.cyl(0.025, 0.025, lc, 4), { p: [0, -lc / 2, 0], c: 0xc9b07a, jit: 0 });
+t.add(K.box(0.9, 0.5, 0.55), { p: [0, -lc - 0.25, 0], c: PIERRE[0], c2: PIERRE[1], jit: 0.02 });
+t.add(K.box(0.96, 0.05, 0.08), { p: [0, -lc - 0.02, 0], c: 0xc9b07a, jit: 0 });
+parts.push({
+name: 'treuil',
+b: t,
+pivot: [sx + 1.6, H + 1.42, 0],
+anim: [
+{ k: 'rot', axis: 'z', amp: 0.035, sp: 0.9 },
+{ k: 'rot', axis: 'y', amp: 0.5, sp: 0.35 }
+]
+});
+}
+const P = ctx.pan || [0, rc + 3, 0, 0];
+b.group({ p: [P[0], P[2], P[1]], r: [0, P[3], 0] }, () => panneau(b, gros, ctx.cad !== 0));
+(ctx.piq || []).forEach((q, i) => {
+b.add(K.cyl(0.045, 0.06, 1.9, 5), { p: [q[0], q[2] + 0.55, q[1]], c: 0x6e4f33 });
+b.add(K.box(0.5, 0.3, 0.025), { p: [q[0] + 0.27, q[2] + 1.3, q[1]], c: i % 2 ? L3_CREME : L3_BRUN, jit: 0 });
+});
+return { parts, bake: { ground: 0.1, groundH: 0.6 } };
+};
+MODELS['l3.moulin'] = () => {
+const b = K.make(7401),
+parts = [{ name: 'body', b }],
+P = K.PAL;
+b.add(K.cyl(3.3, 3.7, 4.4, 12), { p: [0, -1.0, 0], c: 0x9aa1ab, c2: 0xb9c0c8, jit: 0.04 });
+b.add(K.cyl(2.3, 3.05, 6.6, 12), { p: [0, 4.5, 0], c: 0xefe3c8, c2: 0xdccba6, jit: 0.03 });
+b.add(K.cyl(2.5, 2.45, 0.35, 12), { p: [0, 7.95, 0], c: 0x6e4f33, c2: 0x8f6236 });
+b.add(K.cone(3.0, 2.9, 12), { p: [0, 9.55, 0], c: 0xa8482f, c2: 0xc9603a, jit: 0.04 });
+b.add(K.oct(0.22), { p: [0, 11.15, 0], s: [1, 1.6, 1], c: P.gold, jit: 0 });
+b.add(K.box(1.5, 2.3, 0.3), { p: [0, 2.35, 2.95], c: 0x9aa1ab, c2: 0xb9c0c8 });
+b.add(K.box(1.1, 2.0, 0.3), { p: [0, 2.2, 3.02], c: 0x5e3f22, c2: 0x7a5330 });
+b.add(K.sph(0.07, 6, 4), { p: [0.34, 2.2, 3.2], c: P.gold, jit: 0 });
+b.add(K.box(2.2, 0.3, 1.3), { p: [0, 1.05, 3.5], c: 0xb9c0c8, c2: 0x9aa1ab });
+b.add(K.box(2.6, 1.6, 1.0), { p: [0, 0.1, 4.3], r: [0.5, 0, 0], c: 0x9aa1ab, c2: 0xb9c0c8 });
+[
+[1.6, 5.2],
+[-1.9, 4.4],
+[3.4, 6.3],
+[-0.6, 6.6]
+].forEach(q => {
+const r = 3.05 - ((q[1] - 1.2) / 6.6) * 0.75 + 0.02;
+b.add(K.box(0.6, 0.85, 0.12), {
+p: [Math.sin(q[0]) * r, q[1], Math.cos(q[0]) * r],
+r: [0, q[0], 0],
+c: 0x6e4f33,
+jit: 0
+});
+b.add(K.box(0.42, 0.66, 0.14), {
+p: [Math.sin(q[0]) * r, q[1], Math.cos(q[0]) * r],
+r: [0, q[0], 0],
+c: 0xffd98a,
+ch: 'g',
+jit: 0
+});
+});
+b.add(K.cyl(0.2, 0.2, 1.9, 6), { p: [0, 7.0, 3.0], r: [PI / 2, 0, 0], c: 0x5e3f22 });
+const a = K.make(7402);
+a.add(K.cyl(0.34, 0.34, 0.3, 8), { r: [PI / 2, 0, 0], c: 0x5e3f22, c2: 0x6e4f33 });
+for (let i = 0; i < 4; i++)
+a.group({ r: [0, 0, (i * PI) / 2 + 0.3] }, () => {
+a.add(K.box(0.15, 5.6, 0.12), { p: [0, 2.9, 0], c: 0x6e4f33, c2: 0x8f6236 });
+a.add(K.box(1.25, 4.1, 0.04), { p: [0.7, 3.5, 0.02], c: L3_CREME, c2: 0xe2d2ad, jit: 0.02 });
+for (let j = 0; j < 5; j++) a.add(K.box(1.3, 0.06, 0.07), { p: [0.7, 1.6 + j * 0.95, 0], c: 0x8f6236, jit: 0 });
+a.add(K.box(0.06, 4.1, 0.07), { p: [1.33, 3.5, 0], c: 0x8f6236, jit: 0 });
+});
+parts.push({ name: 'ailes', b: a, pivot: [0, 7.0, 4.0], anim: [{ k: 'rot', axis: 'z', spin: true, sp: 0.45 }] });
+for (let i = 0; i < 6; i++)
+b.add(K.box(5.4, 1.5, 0.42), { p: [-7.4, 0.0, -2.2 + i * 0.85], c: 0xd9b84a, c2: 0xf0d77a, jit: 0.09 });
+b.add(K.box(6.2, 1.2, 5.8), { p: [-7.4, -0.5, -0.05], c: 0x7d5730, c2: 0x8f6236 });
+[
+[5.6, -2.4, 1.25],
+[7.3, -0.6, 1.0]
+].forEach(q => {
+b.add(K.cyl(q[2] * 0.82, q[2], q[2] * 1.4, 9), {
+p: [q[0], q[2] * 0.5, q[1]],
+c: 0xe0bf52,
+c2: 0xc9a23c,
+jit: 0.07
+});
+b.add(K.cone(q[2] * 0.95, q[2] * 0.9, 9), { p: [q[0], q[2] * 1.62, q[1]], c: 0xd9b84a, c2: 0xb8922f, jit: 0.07 });
+});
+[
+[1.7, 3.9, 0],
+[2.3, 3.7, 0.5],
+[2.0, 3.8, 0]
+].forEach((q, i) =>
+b.add(K.sph(0.36, 7, 5), {
+p: [q[0], 1.4 + (i === 2 ? 0.5 : 0), q[1]],
+s: [1, 0.72, 0.8],
+r: [0, q[2], 0],
+c: 0xf4f1e8,
+c2: 0xe2d9c4,
+jit: 0.03
+})
+);
+for (let i = 0; i < 6; i++) {
+b.add(K.cyl(0.07, 0.08, 1.9, 5), { p: [-4.3, 0.3, -2.9 + i * 1.15], c: 0x6e4f33 });
+if (i < 5) b.add(K.box(0.06, 0.1, 1.15), { p: [-4.3, 0.85, -2.33 + i * 1.15], c: 0x8f6236, jit: 0 });
+}
+return { parts, bake: { ground: 0.1, groundH: 0.6 } };
+};
+MODELS['l3.serre'] = () => {
+const b = K.make(7411),
+parts = [{ name: 'body', b }],
+OR = 0xd9a55a,
+VITRE = 0x1d4f5c,
+W = 4.6,
+D = 3.0,
+Y0 = 0.8,
+HM = 2.5,
+HT = 1.7;
+b.add(K.box(W * 2 + 0.6, 4.4, D * 2 + 0.6), { p: [0, Y0 - 2.2, 0], c: 0xc4cddb, c2: 0xd8dde6, jit: 0.03 });
+b.add(K.box(W * 2 + 0.2, 0.3, D * 2 + 0.2), { p: [0, Y0 + 0.15, 0], c: 0x9aa1ab, c2: 0xb9c0c8 });
+for (let i = 0; i <= 6; i++) {
+const x = -W + (i / 6) * W * 2;
+b.sym(sd => b.add(K.box(0.14, HM, 0.14), { p: [x, Y0 + HM / 2, sd * D], c: OR, c2: 0xb07a3a, jit: 0.01 }));
+const L = Math.hypot(D, HT);
+b.sym(sd =>
+b.add(K.box(0.12, 0.12, L), {
+p: [x, Y0 + HM + HT / 2, (sd * D) / 2],
+r: [sd * Math.atan2(HT, D), 0, 0],
+c: OR,
+c2: 0xb07a3a,
+jit: 0.01
+})
+);
+}
+b.sym(sd => b.add(K.box(W * 2 + 0.2, 0.16, 0.16), { p: [0, Y0 + HM, sd * D], c: OR, jit: 0.01 }));
+b.add(K.box(W * 2 + 0.5, 0.18, 0.18), { p: [0, Y0 + HM + HT, 0], c: OR, jit: 0.01 });
+b.sym(sd =>
+b.add(K.oct(0.24), { p: [sd * (W + 0.2), Y0 + HM + HT + 0.42, 0], s: [1, 1.7, 1], c: 0xffcf5a, jit: 0 })
+);
+for (const z of [-D, 0, D])
+b.sym(sd =>
+b.add(K.box(0.14, HM + (z ? 0 : HT), 0.14), { p: [sd * W, Y0 + (HM + (z ? 0 : HT)) / 2, z], c: OR, jit: 0.01 })
+);
+b.sym(sd => b.add(K.box(W * 2, HM, 0.04), { p: [0, Y0 + HM / 2, sd * D], c: VITRE, ch: 'x', jit: 0 }));
+b.sym(sd => b.add(K.box(0.04, HM, D * 2), { p: [sd * W, Y0 + HM / 2, 0], c: VITRE, ch: 'x', jit: 0 }));
+{
+const L = Math.hypot(D, HT);
+b.sym(sd =>
+b.add(K.box(W * 2, 0.04, L), {
+p: [0, Y0 + HM + HT / 2, (sd * D) / 2],
+r: [sd * Math.atan2(HT, D), 0, 0],
+c: VITRE,
+ch: 'x',
+jit: 0
+})
+);
+}
+b.add(K.box(1.5, 2.3, 0.2), { p: [0, Y0 + 1.15, D + 0.05], c: OR, c2: 0xb07a3a, jit: 0.01 });
+b.add(K.box(1.2, 2.0, 0.22), { p: [0, Y0 + 1.05, D + 0.06], c: 0x2f6f7a, c2: 0x3f8f96, jit: 0 });
+b.add(K.box(2.4, 1.6, 1.1), { p: [0, Y0 - 0.75, D + 0.75], r: [0.45, 0, 0], c: 0x9aa1ab, c2: 0xb9c0c8 });
+b.sym(sd => b.add(K.box(W * 2 - 1.2, 0.5, 1.3), { p: [0, Y0 + 0.5, sd * 1.55], c: 0x5e3f22, c2: 0x7d5730 }));
+const f = K.make(7412);
+for (let i = 0; i < 14; i++) {
+const x = -W + 1.1 + ((i >> 1) / 6) * (W * 2 - 2.2),
+z = (i % 2 ? 1 : -1) * 1.55,
+h = 0.7 + ((i * 5) % 4) * 0.22;
+b.add(K.ico(0.36, 0), {
+p: [x + 0.3, Y0 + 0.95, z + 0.15],
+s: [1, 0.7, 1],
+c: 0x4f9a4c,
+c2: 0x6fbd5d,
+jit: 0.08
+});
+b.add(K.cyl(0.03, 0.04, h, 4), { p: [x, Y0 + 0.75 + h / 2, z], c: 0x2f7d45 });
+f.add(K.oct(0.17 + (i % 3) * 0.03), {
+p: [x, Y0 + 0.85 + h, z],
+s: [1, 1.9, 1],
+c: i % 3 ? 0x7fd8ff : 0xbfefff,
+ch: 'g',
+jit: 0
+});
+f.add(K.oct(0.09), {
+p: [x + 0.16, Y0 + 0.62 + h, z + 0.05],
+s: [1, 1.7, 1],
+r: [0, 0, -0.5],
+c: 0x3fa9ff,
+ch: 'g',
+jit: 0
+});
+}
+parts.push({ name: 'eclats', b: f, pivot: [0, Y0, 0], anim: [{ k: 'scl', axis: 'y', amp: 0.03, sp: 1.6 }] });
+b.sym(sd => {
+b.add(K.cyl(0.42, 0.32, 0.6, 8), { p: [sd * 1.5, Y0 - 0.1, D + 0.9], c: 0xb86a4a, c2: 0x9a4f36 });
+b.add(K.oct(0.2), { p: [sd * 1.5, Y0 + 0.75, D + 0.9], s: [1, 2, 1], c: 0x7fd8ff, ch: 'g', jit: 0 });
+});
+return { parts, bake: { ground: 0.1, groundH: 0.6 } };
+};
+MODELS['l3.mat'] = () => {
+const b = K.make(7421);
+b.add(K.cyl(0.6, 0.8, 1.8, 8), { p: [0, -0.3, 0], c: 0xc4cddb, c2: 0xd8dde6 });
+b.add(K.cyl(0.08, 0.13, 10.4, 6), { p: [0, 5.2, 0], c: 0x6e4f33, c2: 0x8f6236 });
+b.add(K.oct(0.24), { p: [0, 10.75, 0], s: [1, 1.6, 1], c: 0xffcf5a, jit: 0 });
+b.add(K.cyl(0.045, 0.045, 2.5, 5), { p: [1.15, 9.9, 0], r: [0, 0, PI / 2], c: 0xffcf5a, jit: 0 });
+b.add(K.sph(0.09, 6, 4), { p: [2.42, 9.9, 0], c: 0xffcf5a, jit: 0 });
+return { parts: [{ name: 'body', b }], bake: { ground: 0.1, groundH: 0.6 } };
+};
+}
+const LM = { root: null, sites: {}, obs: [], t: 0, ban: [], banSig: '', reste: false };
+function lmRoot() {
+if (LM.root && LM.root.parent === PAY.root) return LM.root;
+lmVide();
+LM.root = new THREE.Group();
+PAY.root.add(LM.root);
+return LM.root;
+}
+function lmVide() {
+if (LM.root && LM.root.parent) LM.root.parent.remove(LM.root);
+for (const id in LM.sites) lmJeter(LM.sites[id]);
+for (const b of LM.ban) lmJeter(b);
+LM.root = null;
+LM.sites = {};
+LM.ban = [];
+LM.banSig = '';
+if (LM.obs.length) {
+LM.obs.length = 0;
+if (typeof LOBC === 'object') LOBC.tous = LOBC.sans = null;
+}
+}
+function lmJeter(G) {
+for (const m of (G && G.peints) || []) {
+if (m.material.map) m.material.map.dispose();
+m.material.dispose();
+m.geometry.dispose();
+}
+}
+function l3Eteindre() {
+lmVide();
+L3.plan = null;
+if (typeof l3PageFermer === 'function') l3PageFermer();
+}
+const lmMonde = (S, lx, lz) => {
+const c = Math.cos(S.ry || 0),
+s = Math.sin(S.ry || 0);
+return [S.x + lx * c + lz * s, S.z - lx * s + lz * c];
+};
+function l3Etat(id) {
+if (!L3_OUV.includes(id)) return 'bientot';
+const b = l3B(id);
+return b.l >= 1 ? 'bati' : b.fin > 0 ? 'chantier' : 'abatir';
+}
+function l3BlasonDessin(g, i, cx, cy, s, col, fond) {
+g.save();
+g.translate(cx, cy);
+g.fillStyle = col;
+g.strokeStyle = col;
+g.lineJoin = 'round';
+g.lineCap = 'round';
+g.beginPath();
+if (i === 0) {
+for (let k = 0; k < 10; k++) {
+const a = (k * Math.PI) / 5 - Math.PI / 2,
+r = k % 2 ? s * 0.42 : s;
+g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+}
+g.closePath();
+g.fill();
+} else if (i === 1) {
+const P = [-1, 0.6, -1, -0.5, -0.5, 0.05, 0, -0.8, 0.5, 0.05, 1, -0.5, 1, 0.6];
+for (let k = 0; k < P.length; k += 2) g.lineTo(P[k] * s, P[k + 1] * s);
+g.closePath();
+g.fill();
+g.fillRect(-s, s * 0.7, s * 2, s * 0.22);
+} else if (i === 2) {
+g.moveTo(0, -s);
+g.bezierCurveTo(s * 0.9, -s * 0.2, s * 0.85, s, 0, s);
+g.bezierCurveTo(-s * 0.85, s, -s * 0.7, s * 0.1, -s * 0.25, -s * 0.2);
+g.bezierCurveTo(-s * 0.2, s * 0.2, s * 0.1, s * 0.1, 0, -s);
+g.fill();
+g.fillStyle = fond;
+g.beginPath();
+g.moveTo(0, s * 0.1);
+g.bezierCurveTo(s * 0.4, s * 0.5, s * 0.3, s * 0.85, 0, s * 0.85);
+g.bezierCurveTo(-s * 0.35, s * 0.85, -s * 0.3, s * 0.5, 0, s * 0.1);
+g.fill();
+} else if (i === 3) {
+g.lineWidth = s * 0.26;
+for (const y of [-0.5, 0.1, 0.7]) {
+g.beginPath();
+g.moveTo(-s, y * s);
+g.bezierCurveTo(-s * 0.5, (y - 0.55) * s, -s * 0.2, (y + 0.45) * s, s * 0.1, y * s);
+g.bezierCurveTo(s * 0.4, (y - 0.5) * s, s * 0.7, (y + 0.4) * s, s, y * s);
+g.stroke();
+}
+} else if (i === 4) {
+g.moveTo(0, -s);
+g.quadraticCurveTo(s * 0.95, -s * 0.1, 0, s);
+g.quadraticCurveTo(-s * 0.95, -s * 0.1, 0, -s);
+g.fill();
+g.strokeStyle = fond;
+g.lineWidth = s * 0.09;
+g.beginPath();
+g.moveTo(0, -s * 0.6);
+g.lineTo(0, s * 0.8);
+g.stroke();
+} else if (i === 5) {
+const P = [0.25, -1, -0.6, 0.15, -0.05, 0.15, -0.3, 1, 0.65, -0.25, 0.1, -0.25];
+for (let k = 0; k < P.length; k += 2) g.lineTo(P[k] * s, P[k + 1] * s);
+g.closePath();
+g.fill();
+} else if (i === 6) {
+g.moveTo(-s, s * 0.8);
+g.lineTo(-s * 0.25, -s * 0.8);
+g.lineTo(s * 0.2, s * 0.05);
+g.lineTo(s * 0.5, -s * 0.35);
+g.lineTo(s, s * 0.8);
+g.closePath();
+g.fill();
+g.fillStyle = fond;
+g.beginPath();
+g.moveTo(-s * 0.25, -s * 0.8);
+g.lineTo(-s * 0.5, -s * 0.25);
+g.lineTo(-s * 0.25, -s * 0.4);
+g.lineTo(-s * 0.02, -s * 0.25);
+g.closePath();
+g.fill();
+} else {
+g.arc(0, 0, s, 0, 7);
+g.fill();
+g.fillStyle = fond;
+g.beginPath();
+g.arc(s * 0.42, -s * 0.18, s * 0.82, 0, 7);
+g.fill();
+}
+g.restore();
+}
+function lmPanneauTexte(S) {
+const e = l3Etat(S.id),
+D = S.D;
+if (e === 'chantier') {
+const r = Math.max(0, l3B(S.id).fin - Date.now()),
+m = Math.ceil(r / 60000);
+return [
+'EN CHANTIER',
+D.n,
+r < 60000 ? 'presque fini' : m >= 90 ? 'encore ' + Math.round(m / 60) + ' h' : 'encore ' + m + ' min',
+0
+];
+}
+if (e === 'abatir') return ['À BÂTIR', D.n, 'à l’Atelier des bâtisseurs', 0];
+return ['BIENTÔT', D.n, 'niveau ' + D.niv + ' de l’île', 1];
+}
+function lmPanneauPeindre(pl, S) {
+const T = lmPanneauTexte(S),
+sg = T.join('|');
+if (pl.userData.sg === sg) return;
+pl.userData.sg = sg;
+const c = pl.userData.cv,
+g = c.getContext('2d'),
+W = c.width,
+H = c.height;
+g.fillStyle = '#5a4636';
+g.fillRect(0, 0, W, H);
+g.strokeStyle = 'rgba(243,230,200,.55)';
+g.lineWidth = 5;
+g.strokeRect(14, 14, W - 28, H - 28);
+g.textAlign = 'center';
+g.textBaseline = 'middle';
+const cx = W / 2,
+f = H / 334;
+if (T[3]) {
+const cy = H * 0.2,
+q = f * 0.9;
+g.strokeStyle = '#f3e6c8';
+g.lineWidth = 14 * q;
+g.beginPath();
+g.arc(cx, cy, 30 * q, Math.PI, 0);
+g.lineTo(cx + 30 * q, cy + 22 * q);
+g.moveTo(cx - 30 * q, cy);
+g.lineTo(cx - 30 * q, cy + 22 * q);
+g.stroke();
+g.fillStyle = '#f3e6c8';
+g.fillRect(cx - 50 * q, cy + 20 * q, 100 * q, 74 * q);
+g.fillStyle = '#5a4636';
+g.beginPath();
+g.arc(cx, cy + 48 * q, 11 * q, 0, 7);
+g.fill();
+g.fillRect(cx - 5 * q, cy + 50 * q, 10 * q, 26 * q);
+}
+g.fillStyle = '#f3e6c8';
+g.font = '700 ' + Math.round((T[3] ? 78 : 92) * f) + "px 'Chakra Petch',sans-serif";
+g.fillText(T[0], cx, H * (T[3] ? 0.6 : 0.3), W - 56);
+g.fillStyle = '#ffe6a6';
+g.font = '700 ' + Math.round(44 * f) + "px 'Barlow',sans-serif";
+g.fillText(T[1], cx, H * (T[3] ? 0.79 : 0.6), W - 56);
+g.fillStyle = 'rgba(243,230,200,.85)';
+g.font = '600 ' + Math.round(30 * f) + "px 'Barlow',sans-serif";
+g.fillText(T[2], cx, H * (T[3] ? 0.91 : 0.8), W - 56);
+pl.material.map.needsUpdate = true;
+}
+function lmPanneau(S, P) {
+const D = l3PanneauDims(S.gros),
+c = document.createElement('canvas');
+c.width = 512;
+c.height = Math.round((512 * D.h) / D.w);
+const pl = new THREE.Mesh(
+new THREE.PlaneGeometry(D.w - 0.06, D.h - 0.06),
+new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) })
+);
+pl.userData.cv = c;
+pl.userData.sg = '';
+pl.position.set(P[0] + Math.sin(P[3]) * 0.085, P[2] + D.y, P[1] + Math.cos(P[3]) * 0.085);
+pl.rotation.y = P[3];
+lmPanneauPeindre(pl, S);
+return pl;
+}
+function lmChantier(S, etat) {
+const y0 = hAt(S.x, S.z),
+T = L3_T.chantier,
+dy = (lx, lz) => {
+const w = lmMonde(S, lx, lz);
+return Math.round((hAt(w[0], w[1]) - y0) * 100) / 100;
+},
+ctx = { rc: S.rc, gros: S.gros, cad: etat === 'bientot' ? 1 : 0, piq: [] },
+obs = [];
+if (S.cercle) {
+ctx.socles = [];
+const libre = a => {
+const w = lmMonde(S, Math.sin(a) * S.R, Math.cos(a) * S.R);
+if (payNearRoad(w[0], w[1], 2.2)) return false;
+for (const B of save.vil) if (!CAT[B.t].pass && Math.hypot(w[0] - B.x, w[1] - B.z) < rOf(B) + 1.6) return false;
+if (typeof PGV !== 'undefined')
+for (const v of PGV.obs) if (Math.hypot(w[0] - v[0], w[1] - v[1]) < v[2] + 1.6) return false;
+return true;
+};
+const pris = [];
+for (let k = 0; k < 8; k++) {
+let a = null;
+for (const d of [0, 0.13, -0.13, 0.26, -0.26])
+if (libre((k / 8) * 6.2832 + 0.39 + d)) {
+a = (k / 8) * 6.2832 + 0.39 + d;
+break;
+}
+if (a === null) continue;
+const lx = Math.sin(a) * S.R,
+lz = Math.cos(a) * S.R;
+ctx.socles.push([lx, lz, dy(lx, lz), a + Math.PI]);
+pris.push(a);
+const w = lmMonde(S, lx, lz);
+obs.push([w[0], w[1], 1.15]);
+}
+let ap = Math.PI;
+for (let k = 0; k < 40; k++) {
+const a = Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.1;
+if (libre(a) && pris.every(p => Math.abs(((a - p + 9.4248) % 6.2832) - 3.1416) > 0.16)) {
+ap = a;
+break;
+}
+}
+const lx = Math.sin(ap) * (S.R + 1.5),
+lz = Math.cos(ap) * (S.R + 1.5);
+ctx.pan = [lx, lz, dy(lx, lz), ap];
+L3.pans = obs.map(o => [o[0], o[1], 3.2]).concat([lmMonde(S, lx, lz).concat(5)]);
+} else {
+const gap = 2 * Math.asin(Math.min(1, 1.7 / S.rc)),
+n = Math.max(6, Math.round(((6.2832 - gap) * S.rc) / 0.76) + 1);
+ctx.pal = [];
+for (let i = 0; i < n; i++) {
+const a = gap / 2 + (i / (n - 1)) * (6.2832 - gap);
+ctx.pal.push(dy(Math.sin(a) * S.rc, Math.cos(a) * S.rc));
+}
+ctx.pan = [0, S.rc + 3, dy(0, S.rc + 3), 0];
+obs.push([S.x, S.z, S.rc + 0.25]);
+const np = Math.max(6, Math.round((6.2832 * S.R) / T.piquets));
+for (let i = 0; i < np; i++) {
+const a = ((i + 0.5) / np) * 6.2832,
+lx = Math.sin(a) * S.R,
+lz = Math.cos(a) * S.R,
+w = lmMonde(S, lx, lz);
+if (Math.hypot(w[0], w[1]) > RI - 3 || hAt(w[0], w[1]) < -0.3) continue;
+if (payNearRoad(w[0], w[1], 0.8) || payNearRiv(w[0], w[1], 1)) continue;
+if (save.vil.some(B => !CAT[B.t].pass && Math.hypot(w[0] - B.x, w[1] - B.z) < rOf(B) + 1)) continue;
+if (typeof citProche === 'function' && citProche(w[0], w[1], 2)) continue;
+if (l3Plan().some(O => O !== S && !O.cercle && Math.hypot(w[0] - O.x, w[1] - O.z) < O.rc + 3.5)) continue;
+ctx.piq.push([Math.round(lx * 100) / 100, Math.round(lz * 100) / 100, dy(lx, lz)]);
+}
+}
+const sig =
+S.id +
+'|' +
+ctx.cad +
+'|' +
+Math.round(S.x * 10) +
+',' +
+Math.round(S.z * 10) +
+'|' +
+Math.round(y0 * 10) +
+'|' +
+ctx.piq.length,
+g = new THREE.Group(),
+m = mdlOf('l3.chantier', ctx, 'l3c-' + sig, { cast: true }),
+pl = lmPanneau(S, ctx.pan),
+pw = lmMonde(S, ctx.pan[0], ctx.pan[1]);
+g.add(m);
+g.add(pl);
+return { g, obs, pl, peints: [pl], pan: { x: pw[0], z: pw[1], y: y0 + ctx.pan[2] + l3PanneauDims(S.gros).y } };
+}
+function lmBatiment(S) {
+const g = new THREE.Group(),
+y0 = hAt(S.x, S.z),
+m = mdlOf('l3.' + S.id, {}, 'l3b-' + S.id, { cast: true }),
+lab = lobLabel(5.2),
+obs = [],
+p = S.id === 'moulin' ? lmMonde(S, 0, 5.6) : lmMonde(S, 0, 5);
+g.add(m);
+lab.position.set(0, S.id === 'moulin' ? 13.2 : 7, 0);
+lab.visible = false;
+g.add(lab);
+if (S.id === 'moulin') obs.push([S.x, S.z, 3.9]);
+else for (const lx of [-3, 0, 3]) obs.push(lmMonde(S, lx, 0).concat(3.25));
+return { g, obs, lab, peints: [], pan: { x: p[0], z: p[1], y: y0 + 2 } };
+}
+function lmObjets() {
+const R = lmRoot(),
+plan = l3Plan();
+const jour = 1 - 0.62 * Math.min(1, ((typeof RN === 'object' && RN && RN.A && RN.A.nuit) || 0) * 1.5);
+let fab = 0,
+change = false;
+LM.reste = false;
+for (const S of plan) {
+const e = l3Etat(S.id),
+sig = e + '|' + Math.round(S.x * 10) + ',' + Math.round(S.z * 10);
+let G = LM.sites[S.id];
+if (G && G.sig !== sig) {
+R.remove(G.g);
+lmJeter(G);
+G = null;
+delete LM.sites[S.id];
+change = true;
+}
+if (!G) {
+if (fab >= 4) {
+LM.reste = true;
+continue;
+}
+fab++;
+G = LM.sites[S.id] = e === 'bati' ? lmBatiment(S) : lmChantier(S, e);
+G.sig = sig;
+G.S = S;
+G.e = e;
+G.g.position.set(S.x, hAt(S.x, S.z), S.z);
+G.g.rotation.y = S.ry || 0;
+R.add(G.g);
+change = true;
+}
+if (G.pl) {
+lmPanneauPeindre(G.pl, S);
+G.pl.material.color.r = G.pl.material.color.g = G.pl.material.color.b = jour;
+}
+if (G.lab) {
+const n = Math.floor(l3B(S.id).r),
+vu = n >= L3_T[S.id].mini;
+G.lab.visible = vu;
+if (vu) lobText(G.lab, '+' + n + (S.id === 'moulin' ? ' OR' : ' ÉCLATS'), 'à ramasser en passant', '#ffcf5a');
+}
+G.g.visible = Math.hypot(LB.x - S.x, LB.z - S.z) < L3_T.chantier.loin;
+}
+if (change) {
+LM.obs.length = 0;
+for (const id in LM.sites) for (const o of LM.sites[id].obs) LM.obs.push(o);
+for (const b of LM.ban) LM.obs.push([b.x, b.z, 0.7]);
+if (typeof LOBC === 'object') LOBC.tous = LOBC.sans = null;
+}
+}
+function lmBanPeindre(c) {
+const G = l3Siege(),
+g = c.getContext('2d'),
+W = c.width,
+H = c.height,
+c1 = L3_COULEURS[G.c1][1],
+c2 = L3_COULEURS[G.c2][1];
+g.clearRect(0, 0, W, H);
+g.fillStyle = c1;
+g.fillRect(0, 0, W, H);
+g.fillStyle = c2;
+g.fillRect(0, 0, W, 26);
+g.beginPath();
+g.moveTo(0, H);
+g.lineTo(0, H - 64);
+g.lineTo(W / 2, H - 6);
+g.lineTo(W, H - 64);
+g.lineTo(W, H);
+g.closePath();
+g.fill();
+g.fillRect(0, 0, 10, H);
+g.fillRect(W - 10, 0, 10, H);
+l3BlasonDessin(g, G.bl, W / 2, H * 0.42, W * 0.3, c2, c1);
+}
+function lmBannieres() {
+const G = l3Siege(),
+B = typeof palaisB === 'function' ? palaisB() : null,
+sig = [G.bl, G.c1, G.c2, B ? Math.round(B.x) + ',' + Math.round(B.z) : ''].join('|');
+if (LM.banSig === sig && LM.ban.length) return;
+const R = lmRoot();
+if (!LM.ban.length) {
+const lieux = [];
+if (B) {
+const q = PLANG.maison,
+d = Math.hypot(q[2] - B.x, q[3] - B.z) || 1,
+ux = (q[2] - B.x) / d,
+uz = (q[3] - B.z) / d,
+r = rOf(B) + 3;
+lieux.push([B.x + ux * r - uz * 5, B.z + uz * r + ux * 5]);
+}
+place: for (const dr of [-2.5, 2, 4.5])
+for (let k = 0; k < 24; k++) {
+const a = 2.1 + k * 0.26,
+x = PLANG_PLACE[0] + Math.sin(a) * (PLANG_PLACE[2] + dr),
+z = PLANG_PLACE[1] + Math.cos(a) * (PLANG_PLACE[2] + dr);
+if (payNearRoad(x, z, 1.2)) continue;
+if (typeof PGV !== 'undefined' && PGV.obs.some(v => Math.hypot(x - v[0], z - v[1]) < v[2] + 1.5)) continue;
+if (LM.obs.some(v => Math.hypot(x - v[0], z - v[1]) < v[2] + 1.2)) continue;
+lieux.push([x, z]);
+break place;
+}
+for (const p of lieux) {
+const g = new THREE.Group(),
+c = document.createElement('canvas');
+c.width = 256;
+c.height = 420;
+const drap = new THREE.Mesh(
+new THREE.PlaneGeometry(2.1, 3.45),
+new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(c), side: THREE.DoubleSide })
+),
+piv = new THREE.Group();
+g.add(mdlOf('l3.mat', {}, 'l3-mat', { cast: true }));
+piv.position.set(0, 9.86, 0);
+drap.position.set(1.2, -1.76, 0);
+piv.add(drap);
+g.add(piv);
+g.position.set(p[0], hAt(p[0], p[1]), p[1]);
+g.rotation.y = Math.atan2(PLANG_PLACE[0] - p[0], PLANG_PLACE[1] - p[1] - 30);
+R.add(g);
+LM.ban.push({ g, piv, c, drap, x: p[0], z: p[1], peints: [drap] });
+LM.obs.push([p[0], p[1], 0.7]);
+}
+if (typeof LOBC === 'object') LOBC.tous = LOBC.sans = null;
+}
+for (const b of LM.ban) {
+lmBanPeindre(b.c);
+b.drap.material.map.needsUpdate = true;
+}
+LM.banSig = sig;
+}
+function l3Voir(see) {
+if (!l3On() || !LM.root) return;
+for (const id in LM.sites) {
+const G = LM.sites[id];
+if (!G.g.visible) continue;
+see({ k: 'l3', q: id, id: 'l3' + id + G.e }, G.pan.x, G.pan.z, L3_T.chantier.voir + (G.e === 'bati' ? 1.5 : 0));
+}
+LM.ban.forEach((b, i) => see({ k: 'l3', q: 'ban', id: 'l3ban' + i }, b.x, b.z, 3.2));
+}
+function l3Etiquette(o) {
+if (o.q === 'ban') return ['Voir', 'La bannière · ' + l3Siege().nom];
+const D = l3Def(o.q),
+e = l3Etat(o.q);
+if (e === 'bati') return ['Entrer', D.n + ' · niv. ' + l3B(o.q).l + ' · ' + l3TauxTexte(o.q)];
+if (e === 'chantier') return ['Voir', D.n + ' · en chantier'];
+if (e === 'abatir') return ['Voir', D.n + ' · à bâtir'];
+return ['Voir', D.n + ' · Bientôt'];
+}
+function l3Act(o) {
+if (o.q === 'ban') return batOuvrir('maison', 'siege');
+l3PageOuvrir(o.q);
+}
+{
+const cv = typeof canvas !== 'undefined' ? canvas : null,
+rot = () => document.documentElement.classList.contains('rot'),
+gx = e => (rot() ? e.clientY : e.clientX),
+gy = e => (rot() ? innerWidth - e.clientX : e.clientY);
+let d0 = null;
+if (cv) {
+cv.addEventListener('pointerdown', e => {
+d0 = { id: e.pointerId, x: gx(e), y: gy(e), t: performance.now() };
+});
+cv.addEventListener('pointerup', e => {
+const d = d0;
+d0 = null;
+if (!d || d.id !== e.pointerId || !l3On() || !LM.root || !LB.on || lobOv()) return;
+if (performance.now() - d.t > 380 || Math.hypot(gx(e) - d.x, gy(e) - d.y) > 12) return;
+const T = ath.taille();
+for (const id in LM.sites) {
+const G = LM.sites[id];
+if (G.e === 'bati' || Math.hypot(LB.x - G.pan.x, LB.z - G.pan.z) > 45) continue;
+const D = l3PanneauDims(G.S.gros),
+p = lobProj(G.pan.x, G.pan.y, G.pan.z, T.w, T.h),
+h = lobProj(G.pan.x, G.pan.y + D.h / 2, G.pan.z, T.w, T.h);
+if (p.derriere) continue;
+const dy = Math.max(14, Math.abs(p.sy - h.sy));
+if (Math.abs(gx(e) - p.sx) < (dy * D.w) / D.h + 8 && Math.abs(gy(e) - p.sy) < dy + 8) {
+setTimeout(() => l3PageOuvrir(id), 0);
+return;
+}
+}
+});
+}
+}
+function l3Carte(g, X, Z, k, big) {
+if (!l3On()) return;
+const r = big ? 4.2 : 6;
+g.save();
+for (const S of l3Plan()) {
+if (S.cercle) continue;
+const e = l3Etat(S.id),
+a = X(S.x),
+b = Z(S.z);
+g.beginPath();
+g.arc(a, b, r, 0, 7);
+g.fillStyle = e === 'bati' ? (S.id === 'moulin' ? '#ffcf5a' : '#6fc8ff') : '#5a4636';
+g.fill();
+g.lineWidth = big ? 1 : 1.5;
+g.strokeStyle = '#f3e6c8';
+g.stroke();
+if (e === 'bientot') {
+g.fillStyle = '#f3e6c8';
+g.fillRect(a - r * 0.42, b - r * 0.08, r * 0.84, r * 0.6);
+g.beginPath();
+g.arc(a, b - r * 0.1, r * 0.27, Math.PI, 0);
+g.stroke();
+}
+}
+g.restore();
+}
+function l3Image(dt, t) {
+l3Noms();
+if (!l3On() || typeof PAY !== 'object' || !PAY || !PAY.root) {
+if (LM.root || L3.plan) l3Eteindre();
+return;
+}
+const now = performance.now();
+if (now - LM.t > 500 || L3.sale || LM.reste) {
+LM.t = now;
+L3.sale = 0;
+l3Pousse();
+lmObjets();
+lmBannieres();
+for (const k of L3_OUV) {
+const S = l3Bati(k) && l3Plan().find(O => O.id === k);
+if (S && Math.hypot(LB.x - S.x, LB.z - S.z) < S.rc + L3_T.passe) l3Recolter(k);
+}
+if (typeof l3PageSync === 'function') l3PageSync();
+}
+for (const b of LM.ban) {
+b.piv.rotation.x = Math.sin(t * 1.3 + b.x) * 0.09;
+b.piv.rotation.z = Math.sin(t * 0.9 + b.z) * 0.035;
+}
+}
+const LP = { id: '', sig: '' };
+const lpEl = () => $('l3V'),
+lpVu = () => !!lpEl() && !lpEl().hidden,
+lpEsc = s => PORTAILMENU.esc(s),
+lpMon = m => ({ texte: matSep(matStock(m)) + ' ' + MAT[m].n, couleur: MAT[m].c }),
+lpPrix = p =>
+['or', 'az', 'mb']
+.filter(m => p[m] > 0)
+.map(m => matSep(p[m]) + ' ' + MAT[m].n)
+.join(' + ') || 'gratuit',
+lpDuree = ms => {
+const m = Math.ceil(ms / 60000);
+return ms < 60000 ? 'moins d’une minute' : m >= 90 ? Math.round(m / 60) + ' h' : m + ' min';
+};
+function l3PageOuvrir(id) {
+if (!l3On() || !lpEl() || !l3Def(id)) return;
+if (typeof vieFicheFermer === 'function') vieFicheFermer();
+if (typeof qtJournalFermer === 'function') qtJournalFermer();
+$('mapV').hidden = true;
+if (lobOv() && !lpVu()) return;
+lGuard = performance.now() + 450;
+LP.id = id;
+LP.sig = lpSig();
+PORTAILMENU.ouvrir(lpEl(), l3PageDesc(), '');
+SND.play('tick');
+}
+function l3PageFermer() {
+if (!lpVu()) return;
+PORTAILMENU.fermer(lpEl());
+LP.id = '';
+}
+function lpSig() {
+const id = LP.id;
+if (!L3_OUV.includes(id)) return id;
+const b = l3B(id);
+return [id, l3Etat(id), b.l, Math.floor(b.r), b.fin ? Math.ceil((b.fin - Date.now()) / 60000) : 0, save.gold].join(
+'|'
+);
+}
+function l3PageSync(force) {
+if (!lpVu()) return;
+if (!l3On()) return l3PageFermer();
+const sg = lpSig();
+if (!force && sg === LP.sig) return;
+LP.sig = sg;
+PORTAILMENU.dessiner(lpEl(), l3PageDesc());
+}
+function l3PageDesc() {
+const id = LP.id,
+D = l3Def(id),
+e = l3Etat(id),
+ile = l3Ile(),
+base = {
+id: 'l3-' + id,
+ids: { fermer: 'l3X' },
+titre: D.n,
+monnaies: [],
+pages: {},
+jouer: null,
+largeur: 640,
+largeurLab: 104,
+tic: bpTic,
+fermer: l3PageFermer
+},
+ouverture = {
+id: 'niv',
+nom: 'Ouverture',
+titre: 'Au niveau ' + D.niv + ' de l’île',
+sous:
+(D.prop ? 'une proposition, pas encore tranchée · ' : '') +
+(ile >= D.niv ? 'ton île a le niveau qu’il faut' : 'ton île est au niveau ' + ile)
+};
+if (e === 'bientot') {
+const s = l3S(),
+n = D.fam ? L3_BAT.filter(O => O.fam === D.fam).length : /^terrain/.test(id) ? 3 : 1,
+L = [
+{
+id: 'role',
+nom: 'Rôle',
+titre: D.role,
+sous: L3_Q[D.q] + (n > 1 ? ' · il y en aura ' + n + ' sur l’île' : '')
+},
+ouverture
+];
+if (id === 'nid' && s.oeufs > 0)
+L.push({
+id: 'oeufs',
+nom: 'Œufs',
+titre: s.oeufs + (s.oeufs > 1 ? ' œufs de dragon l’attendent' : ' œuf de dragon l’attend'),
+sous: 'achetés au marchand ambulant, gardés au chaud'
+});
+if (id === 'couture' && s.tenues.length)
+L.push({
+id: 'tenues',
+nom: 'Ta malle',
+titre: s.tenues.join(', '),
+sous: 'des tenues pour ton perso, gardées en attendant'
+});
+return Object.assign(base, {
+niveau: '🔒 Bientôt',
+sous: 'Le chantier est fermé. Il s’ouvrira quand son contenu sera prêt.',
+lignes: L
+});
+}
+const b = l3B(id),
+why = l3Pourquoi(id),
+l1 = b.l + 1,
+mon = [BPOR()].concat(id === 'serre' ? [BPEC(tHero)] : [], [lpMon('az'), lpMon('mb')]),
+pageAmel = {
+titre: (b.l ? 'Améliorer · ' : 'Bâtir · ') + D.n,
+largeur: 560,
+monnaies: mon,
+corps: d => {
+d.className += ' bp-page';
+d.innerHTML =
+bpRow(
+'niv',
+b.l ? 'Niveau ' + l1 : D.n,
+l3TauxTexte(id, l1) +
+(b.l ? ' (aujourd’hui ' + l3TauxTexte(id, b.l) + ')' : '') +
+' · jusqu’à ' +
+L3_T[id].plafond +
+' heures gardées'
+) +
+bpRow('prix', 'Prix', 'chantier : ' + lpDuree(l3Duree(l1)), matPrixHTML(l3Prix(id, l1))) +
+`<p class="pm-info">${lpEsc(D.role)} On ramasse en passant devant.</p>`;
+},
+action: () => ({
+texte: b.l ? 'AMÉLIORER ›' : 'BÂTIR ›',
+desactive: !!why,
+raison: why,
+id: 'l3Go',
+fait: () => {
+if (l3Batir(id)) l3PageFermer();
+}
+})
+};
+if (e === 'abatir')
+return Object.assign(base, {
+niveau: 'à bâtir',
+sous: D.role,
+monnaies: mon,
+lignes: [
+{
+id: 'amel',
+nom: 'Bâtir',
+titre: l3TauxTexte(id, 1),
+sous: lpPrix(l3Prix(id, 1)) + ' · chantier : ' + lpDuree(l3Duree(1)),
+amel: !why
+},
+ouverture
+],
+pages: { amel: pageAmel }
+});
+if (e === 'chantier')
+return Object.assign(base, {
+niveau: 'en chantier',
+sous: D.role,
+monnaies: mon,
+lignes: [
+{
+id: 'chan',
+nom: 'Chantier',
+titre: 'Les bâtisseurs travaillent',
+sous: 'encore ' + lpDuree(Math.max(0, b.fin - Date.now())) + ' · il produira ' + l3TauxTexte(id, 1)
+}
+]
+});
+const n = Math.floor(b.r);
+return Object.assign(base, {
+niveau: 'niv. ' + b.l,
+sous: D.role,
+monnaies: mon,
+lignes: [
+{
+id: 'recolte',
+nom: 'Récolte',
+titre: l3TauxTexte(id),
+sous: 'en réserve : ' + n + ' sur ' + l3Plafond(id) + ' · on ramasse en passant',
+prix: {
+texte: n >= 1 ? 'Ramasser' : 'Vide',
+desactive: n < 1,
+fait: () => {
+l3Recolter(id, true);
+l3PageSync(true);
+}
+}
+},
+b.fin > 0
+? {
+id: 'chan',
+nom: 'Chantier',
+titre: 'Vers le niveau ' + l1,
+sous: 'encore ' + lpDuree(Math.max(0, b.fin - Date.now()))
+}
+: b.l >= 6
+? { id: 'max', nom: 'Améliorer', titre: 'Niveau maximum', sous: '', grise: true }
+: {
+id: 'amel',
+nom: 'Améliorer',
+titre: 'Niveau ' + l1 + ' : ' + l3TauxTexte(id, l1),
+sous: why || lpPrix(l3Prix(id, l1)),
+amel: !why
+}
+],
+pages: b.fin > 0 || b.l >= 6 ? {} : { amel: pageAmel }
+});
+}
+{
+const mine = BATD.mine;
+BATD.mine = () => {
+const D = mine();
+if (!l3On()) return D;
+const B = BATO.B;
+D.sous = 'Elle produit de l’Alzium à chaque partie terminée, et un peu avec le temps. L’or, lui, vient du Moulin.';
+if (B && D.lignes[0]) D.lignes[0].titre = '+' + HV.mine.per(lvOf(B)) + ' Alzium par partie';
+D.mon = [lpMon('az')];
+return D;
+};
+const marchand = BATD.marchand;
+BATD.marchand = () => {
+if (!l3On()) return marchand();
+return {
+sous: 'Il passe d’île en île : quatre offres par jour, dont une trouvaille rare. Demain, il aura autre chose.',
+lignes: l3Offres().map(O => {
+const p = l3OffrePrix(O),
+pris = l3OffrePrise(O.id),
+deja = !!(O.don.bourse && save.boost);
+return {
+id: 'o-' + O.id,
+nom: O.rare ? 'Rare ★' : 'Offre',
+titre: O.n,
+sous: O.s,
+grise: pris,
+prix: {
+texte: pris ? 'Acheté' : deja ? 'Déjà prête' : lpPrix(p),
+desactive: pris || deja || !matPeut(p),
+fait: () => {
+l3Acheter(O.id);
+batSync();
+}
+}
+};
+}),
+mon: [BPEC(tHero), lpMon('az'), lpMon('mb')],
+pages: {}
+};
+};
+const maison = BATD.maison;
+BATD.maison = () => {
+const D = maison();
+if (!l3On() || (typeof D.titre === 'string' && D.titre.startsWith('Appart de'))) return D;
+const G = l3Siege();
+D.lignes.unshift({
+id: 'siege',
+nom: 'Siège',
+titre: G.nom,
+sous:
+'blason : ' +
+L3_BLASONS[G.bl].toLowerCase() +
+' · ' +
+L3_COULEURS[G.c1][0].toLowerCase() +
+' et ' +
+L3_COULEURS[G.c2][0].toLowerCase() +
+' · ' +
+(G.adj.length ? G.adj.length + ' adjoint' + (G.adj.length > 1 ? 's' : '') : 'pas d’adjoint')
+});
+D.pages.siege = { titre: 'Le siège du crew', largeur: 720, corps: lpCorpsSiege, action: null };
+return D;
+};
+const atelier = BATD.atelier;
+BATD.atelier = () => {
+const D = atelier();
+if (!l3On()) return D;
+const nb = L3_OUV.filter(k => l3Etat(k) !== 'abatir').length;
+D.lignes.splice(1, 0, {
+id: 'l3',
+nom: 'Nouveaux',
+titre: L3_SORTES.length + ' nouveaux bâtiments',
+sous: nb + ' sur ' + L3_OUV.length + ' à bâtir sont lancés · les autres : bientôt',
+amel: L3_OUV.some(k => l3Etat(k) === 'abatir' && !l3Pourquoi(k))
+});
+D.pages.l3 = { titre: 'Nouveaux bâtiments', largeur: 760, monnaies: D.mon, corps: lpCorpsNouveaux, action: null };
+return D;
+};
+}
+function lpCorpsNouveaux(d) {
+d.className += ' bp-page l3-nouv';
+const L = L3_SORTES.map(ids => ({ D: l3Def(ids[0]), ids })).sort(
+(a, b) => a.D.niv - b.D.niv || (b.D.ouvert || 0) - (a.D.ouvert || 0)
+);
+let h = '',
+niv = 0;
+for (const o of L) {
+const D = o.D,
+k = D.id,
+e = l3Etat(k),
+nivs = Array.from(new Set(o.ids.map(i => l3Def(i).niv))).sort();
+if (D.niv !== niv) {
+niv = D.niv;
+h += `<h4 class="l3-niv">Niveau ${niv} de l’île</h4>`;
+}
+const nom =
+lpEsc(
+D.fam === 'temple'
+? 'Les six temples'
+: D.fam === 'garde'
+? 'Tours de garde'
+: /^terrain/.test(k)
+? 'Terrains de mini-jeux'
+: D.n
+) + (o.ids.length > 1 ? ' <em>× ' + o.ids.length + '</em>' : ''),
+sous =
+lpEsc(D.fam === 'temple' ? 'Un temple par élément, un par niveau de l’île.' : D.role) +
+(nivs.length > 1 ? ' Niveaux ' + nivs.join(', ') + '.' : '') +
+(D.prop ? ' <i>(niveau : une proposition)</i>' : '');
+let droite = '<em class="l3-bt">🔒 Bientôt</em>';
+if (e === 'abatir') {
+const why = l3Pourquoi(k);
+droite = matPrixHTML(l3Prix(k, 1)) + bpBtn('l3b" data-k="' + k, 'BÂTIR', !!why, 'or');
+} else if (e === 'chantier')
+droite = '<em class="l3-ok">en chantier · ' + lpDuree(Math.max(0, l3B(k).fin - Date.now())) + '</em>';
+else if (e === 'bati') droite = '<em class="l3-ok">bâti · niv. ' + l3B(k).l + '</em>';
+h += bpRow(k, nom, sous, droite);
+}
+d.innerHTML =
+h +
+'<p class="pm-info">Chaque nouveau bâtiment a déjà sa place sur l’île : un chantier, avec un grand panneau. Sur la carte, un petit cadenas.</p>';
+d.querySelectorAll('button[data-k]').forEach(
+b =>
+(b.onclick = () => {
+l3Batir(b.dataset.k);
+batSync();
+})
+);
+}
+function lpCorpsSiege(d) {
+d.className += ' bp-page l3-siege';
+const G = l3Siege(),
+M = l3Membres(),
+puce = (k, i, sel, dedans, titre) =>
+`<button class="tchip l3-puce${sel ? ' sel' : ''}" type="button" data-s="${k}" data-v="${i}" title="${lpEsc(titre)}">${dedans}</button>`;
+d.innerHTML =
+'<div class="l3-tete"><canvas class="l3-ban" width="128" height="210"></canvas><div>' +
+`<label class="l3-lab">Le nom du crew</label><div class="l3-nom"><input id="l3Nom" type="text" maxlength="${L3_T.siege.nom}" value="${lpEsc(G.nom)}" autocomplete="off">` +
+bpBtn('l3nom', 'OK') +
+'</div>' +
+'<label class="l3-lab">Le blason</label><div class="l3-puces">' +
+L3_BLASONS.map((n, i) =>
+puce('bl', i, i === G.bl, `<canvas width="44" height="44" data-b="${i}"></canvas>`, n)
+).join('') +
+'</div></div></div>' +
+'<label class="l3-lab">La couleur du drap</label><div class="l3-puces">' +
+L3_COULEURS.map((c, i) => puce('c1', i, i === G.c1, `<i style="background:${c[1]}"></i>`, c[0])).join('') +
+'</div><label class="l3-lab">La couleur du blason</label><div class="l3-puces">' +
+L3_COULEURS.map((c, i) => puce('c2', i, i === G.c2, `<i style="background:${c[1]}"></i>`, c[0])).join('') +
+'</div>' +
+`<label class="l3-lab">Les adjoints du chef (${G.adj.length} sur ${L3_T.siege.adjoints})</label>` +
+(M.length
+? M.map(n =>
+bpRow(
+'adj-' + n,
+lpEsc(n),
+G.adj.includes(n) ? 'adjoint : il t’aide à mener le crew' : 'membre du crew',
+bpBtn(
+'l3adj" data-n="' + lpEsc(n),
+G.adj.includes(n) ? 'Retirer' : 'Nommer',
+!G.adj.includes(n) && G.adj.length >= L3_T.siege.adjoints
+)
+)
+).join('')
+: '<p class="pm-info">Ton crew n’a pas encore d’autres membres : invite des amis, puis nomme ici jusqu’à deux adjoints.</p>') +
+bpRow(
+'inv',
+'Les invités',
+G.inv ? 'accueillis : la bannière les salue à leur arrivée sur l’île' : 'le Palais leur est fermé pour l’instant',
+bpBtn('l3inv', G.inv ? 'Accueillis' : 'Fermé', false, G.inv ? 'or' : '')
+) +
+'<p class="pm-info">La bannière flotte devant le Palais et sur la Grand-Place. Pour l’instant, tes potes ne voient pas encore ces choix : ils restent sur ton téléphone.</p>';
+const c1 = L3_COULEURS[G.c1][1],
+c2 = L3_COULEURS[G.c2][1],
+cb = d.querySelector('.l3-ban');
+if (cb) {
+const g = cb.getContext('2d');
+g.save();
+g.scale(0.5, 0.5);
+lmBanPeindre({ width: 256, height: 420, getContext: () => g });
+g.restore();
+}
+d.querySelectorAll('canvas[data-b]').forEach(c => {
+const g = c.getContext('2d');
+g.fillStyle = c1;
+g.fillRect(0, 0, 44, 44);
+l3BlasonDessin(g, +c.dataset.b, 22, 22, 14, c2, c1);
+});
+const suite = () => {
+L3.sale = 1;
+batSync();
+};
+d.querySelectorAll('button[data-s]').forEach(
+b =>
+(b.onclick = () => {
+l3SiegePose(b.dataset.s, +b.dataset.v);
+suite();
+})
+);
+d.querySelectorAll('button[data-n]').forEach(
+b =>
+(b.onclick = () => {
+l3SiegePose('adj', b.dataset.n);
+suite();
+})
+);
+const nom = d.querySelector('#l3Nom'),
+ok = d.querySelector('button[data-a="l3nom"]'),
+inv = d.querySelector('button[data-a="l3inv"]'),
+poseNom = () => {
+l3SiegePose('nom', nom.value);
+suite();
+};
+if (ok) ok.onclick = poseNom;
+if (nom)
+nom.onkeydown = e => {
+e.stopPropagation();
+if (e.key === 'Enter') poseNom();
+};
+if (inv)
+inv.onclick = () => {
+l3SiegePose('inv', !G.inv);
+suite();
+};
+}
 function payTheme() {
 if (!PAY) return;
 const th = LB.env || 1;
@@ -70105,6 +72523,7 @@ if (payNearRoad(x, z, pad)) return false;
 if (payNearRiv(x, z, pad + 1)) return false;
 if (packsDans(x, z, 6) && pksCheminD(x, z) < pad + 2.2) return false;
 for (const B of save.vil) if (Math.hypot(B.x - x, B.z - z) < rOf(B) + pad) return false;
+if (typeof l3Arbre === 'function' && !l3Arbre(x, z, pad)) return false;
 if (typeof bioVus === 'function' && bioVus())
 for (const B of BIO.L) if (Math.hypot(B.x - x, B.z - z) < B.R + pad) return false;
 return true;
@@ -71522,6 +73941,7 @@ function pksSig() {
 let s = PKS.anciens.length + '|' + Math.round(RI);
 for (const B of save.vil) s += '|' + B.id + ',' + Math.round(B.x) + ',' + Math.round(B.z) + ',' + Math.round(rOf(B));
 if (typeof bioSig === 'function') s += '|' + bioSig();
+if (typeof l3Sig === 'function') s += '|' + l3Sig();
 return s;
 }
 function pksOter() {
@@ -72989,6 +75409,7 @@ for (const p of PLOTS) C.push([p.x, p.z, 9]);
 for (const B of save.vil) C.push([B.x, B.z, (rOf(B) > 1.5 ? rOf(B) : 2) + 1.5]);
 if (bioVus())
 for (const B of BIO.L) C.push([B.x, B.z, B.R, BIO_T[B.k].dans ? (x, z) => BIO_T[B.k].dans(B, x, z) : null]);
+if (typeof l3Herbe === 'function') for (const c of l3Herbe()) C.push(c);
 const Cp = C.filter(c => Math.hypot(c[0] - cx, c[1] - cz) < c[2] + m),
 cit = citProche(cx, cz, m + 6),
 pg = typeof planGOn === 'function' && planGOn(),
@@ -73048,7 +75469,7 @@ function rnSolSig() {
 let s = (RN.sol || 0) + '|' + save.vil.length + '|' + ROADS.edges.length + '|' + Math.round(RI) + '|' + PLOTS.length;
 let h = 0;
 for (const B of save.vil) h = (h * 31 + Math.round(B.x * 2) * 7 + Math.round(B.z * 2) + (lvOf(B) || 0)) | 0;
-return s + '|' + h + '|' + bioSig();
+return s + '|' + h + '|' + bioSig() + (typeof l3Sig === 'function' ? l3Sig() : '');
 }
 function rnHerbePoser(cam, k) {
 const px = RNH.px,

@@ -174,6 +174,7 @@ function rnSolTuile(ti, tj) {
   // (bloc D) pas d'herbe haute à travers un biome posé : dans son rond, ou dans son contour quand il en a un (bioDans)
   if (bioVus())
     for (const B of BIO.L) C.push([B.x, B.z, B.R, BIO_T[B.k].dans ? (x, z) => BIO_T[B.k].dans(B, x, z) : null]);
+  if (typeof l3Herbe === 'function') for (const c of l3Herbe()) C.push(c); // (le livre, lot 3) ni dans un chantier « Bientôt » (lobby/bientot.js)
   const Cp = C.filter(c => Math.hypot(c[0] - cx, c[1] - cz) < c[2] + m),
     cit = citProche(cx, cz, m + 6),
     pg = typeof planGOn === 'function' && planGOn(),
@@ -237,7 +238,7 @@ function rnSolSig() {
   let s = (RN.sol || 0) + '|' + save.vil.length + '|' + ROADS.edges.length + '|' + Math.round(RI) + '|' + PLOTS.length;
   let h = 0;
   for (const B of save.vil) h = (h * 31 + Math.round(B.x * 2) * 7 + Math.round(B.z * 2) + (lvOf(B) || 0)) | 0;
-  return s + '|' + h + '|' + bioSig();
+  return s + '|' + h + '|' + bioSig() + (typeof l3Sig === 'function' ? l3Sig() : '');
 }
 // ---- poser les touffes autour du joueur : devant lui (et tout autour de ses pieds)
 function rnHerbePoser(cam, k) {

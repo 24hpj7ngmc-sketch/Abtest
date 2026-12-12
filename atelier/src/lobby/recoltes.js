@@ -6,7 +6,13 @@ const HVH = 6,
   HVI = 8; // heures pour remplir une réserve de ressources vide sans jouer ; heures pour qu'un préparatif soit prêt sans jouer (sinon : deux parties)
 const artN = () => LOOT.filter(A => save.loot[A[0]] > 0).length;
 const HV = {
-  mine: { u: 'or', per: l => Math.round(MINEG[l] * metMine()) }, // (île vivante) mineurs et porteurs : +20 % et +10 % chacun (lobby/metiers.js)
+  // (le livre, lot 3) sur l'île d'essai, la Mine d'étoiles devient la Mine d'Alzium : sa réserve compte en Alzium (hvAz, lobby/bientot.js) ; partout ailleurs, de l'or comme avant
+  mine: {
+    get u() {
+      return hvAz() ? 'Alzium' : 'or';
+    },
+    per: l => Math.round(MINEG[l] * metMine() * (hvAz() ? l3MineK() : 1))
+  }, // (île vivante) mineurs et porteurs : +20 % et +10 % chacun (lobby/metiers.js)
   musee: { u: 'or', per: l => 5 * l + 5 * artN() },
   hall: { u: 'éclats', per: l => 20 + 10 * l },
   marchand: { it: 'boost', n: 'Bourse de départ', v: () => BOOST_G, t: v => '+' + v + ' or au départ' },
@@ -15,6 +21,7 @@ const HV = {
 if (!save.hv || typeof save.hv !== 'object' || !save.hv.s || typeof save.hv.s !== 'object')
   save.hv = { t: Date.now(), s: {} };
 if (!save.prep || typeof save.prep !== 'object') save.prep = {};
+const hvAz = () => typeof l3MineAz === 'function' && l3MineAz();
 const hvB = k => myVil().find(B => B.t === k),
   hvCap = (k, l) => (HV[k].it ? 1 : HV[k].per(l) * 3),
   hvHeld = k => (HV[k].it === 'boost' ? !!save.boost : !!save.prep[HV[k].it]);
@@ -62,18 +69,20 @@ function hvTake(B) {
     save.hv.s[B.t] -= 1;
     toast(C.n + ' : ' + H.n.toLowerCase() + ' (' + H.t(v) + ' à ta prochaine partie)', { marque: 'rec' });
   } else {
-    if (H.u === 'or') save.gold += R.n;
-    else save.sh[tHero] += R.n;
+    const az = H.u === 'Alzium'; // (le livre, lot 3) la Mine d'Alzium
     save.hv.s[B.t] -= R.n;
+    if (az) matGagner({ az: R.n }, pastAffiche(B.t));
+    else if (H.u === 'or') save.gold += R.n;
+    else save.sh[tHero] += R.n;
     toast(
       'Récolte ' +
         ({ mine: 'de la mine', musee: 'du musée', hall: 'du Hall des héros' }[B.t] || 'de ' + C.n) +
         ' · +' +
         R.n +
-        (H.u === 'or' ? ' or' : ' éclats pour ' + EL[tHero].hero),
+        (az ? ' Alzium' : H.u === 'or' ? ' or' : ' éclats pour ' + EL[tHero].hero),
       { marque: 'rec' }
     );
-    if (typeof gainsVol === 'function')
+    if (!az && typeof gainsVol === 'function')
       gainsVol(H.u === 'or' ? { de: pastAffiche(B.t), or: R.n } : { de: pastAffiche(B.t), ecl: R.n });
   }
   toastT = 3;
@@ -97,12 +106,13 @@ function mineLab(N) {
   const Bm = myB(N.B),
     s = Math.floor(save.hv.s.mine || 0),
     R = Bm && hvReady(Bm);
-  if (N.k === 'filon') return 'Grand filon · niv. ' + lvOf(N.B) + ' · +' + HV.mine.per(lvOf(N.B)) + ' or par partie';
+  const u = ' ' + HV.mine.u; // (le livre, lot 3) « or », ou « Alzium » à la Mine d'Alzium
+  if (N.k === 'filon') return 'Grand filon · niv. ' + lvOf(N.B) + ' · +' + HV.mine.per(lvOf(N.B)) + u + ' par partie';
   return !Bm
     ? 'Wagonnet · pas de mine sur ton île'
     : R
-      ? 'Wagonnet · +' + R.n + ' or à ramasser'
-      : 'Wagonnet · ' + s + ' or · se remplit à chaque partie';
+      ? 'Wagonnet · +' + R.n + u + ' à ramasser'
+      : 'Wagonnet · ' + s + u + ' · se remplit à chaque partie';
 }
 // l'étiquette qui flotte au-dessus d'un bâtiment quand il a quelque chose pour le joueur (visible de loin, reprise sur la carte)
 function hvLabel(B) {
@@ -112,7 +122,7 @@ function hvLabel(B) {
   const H = HV[B.t];
   return R.it
     ? [H.n.toUpperCase(), 'prête : passe devant']
-    : ['+' + R.n + (H.u === 'or' ? ' OR' : ' ÉCLATS'), 'à ramasser en passant'];
+    : ['+' + R.n + (H.u === 'Alzium' ? ' ALZIUM' : H.u === 'or' ? ' OR' : ' ÉCLATS'), 'à ramasser en passant'];
 }
 function hvSync() {
   for (const g of vilV.values()) {

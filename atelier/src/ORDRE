@@ -82,6 +82,8 @@ lobby/fiches.js
 lobby/batiments.js
 lobby/batpanneau.js
 lobby/vie-village.js
+lobby/bientot-table.js
+lobby/bientot.js
 lobby/metiers.js
 lobby/pastilles.js
 lobby/chantiers.js
@@ -117,6 +119,9 @@ lobby/quetes-chapitres.js
 lobby/quetes-journal.js
 lobby/quetes-modeles.js
 lobby/quetes-monde.js
+lobby/bientot-modeles.js
+lobby/bientot-monde.js
+lobby/bientot-panneaux.js
 lobby/paysage-vie.js
 lobby/packs.js
 lobby/rendu.js

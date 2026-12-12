@@ -4355,3 +4355,97 @@ html.pivert .pm-prix:active {
 .qt-page .bp-r small {
   white-space: normal;
 }
+
+/* (le livre, lot 3) les pages des nouveaux bâtiments (lobby/bientot-panneaux.js) */
+#l3V .pm-l .pm-val small {
+  white-space: normal;
+  line-height: 1.2;
+}
+#l3V .bp-page,
+.l3-nouv,
+.l3-siege {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.l3-nouv .bp-r small,
+.l3-siege .bp-r small {
+  white-space: normal;
+}
+.l3-niv {
+  margin: 8px 0 0;
+  font:
+    700 13px 'Chakra Petch',
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pv-or, #dcc35a);
+}
+.l3-bt {
+  font-style: normal;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #5a4636;
+  color: #f3e6c8;
+}
+.l3-ok {
+  font-style: normal;
+  white-space: nowrap;
+  color: var(--pv-vert, #7da35a);
+}
+.l3-nouv .mat-prix {
+  margin-right: 8px;
+}
+.l3-tete {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.l3-ban {
+  flex: none;
+  width: 96px;
+  height: 158px;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.l3-lab {
+  display: block;
+  margin: 6px 0 4px;
+  font:
+    600 13px 'Barlow',
+    sans-serif;
+  opacity: 0.8;
+}
+.l3-nom {
+  display: flex;
+  gap: 8px;
+}
+.l3-nom input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(243, 230, 200, 0.35);
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font:
+    600 16px 'Barlow',
+    sans-serif;
+}
+.l3-puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.l3-puce {
+  padding: 3px;
+  line-height: 0;
+}
+.l3-puce canvas,
+.l3-puce i {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+}
