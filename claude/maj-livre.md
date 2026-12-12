@@ -2,7 +2,7 @@
 
 **Lot 1 « la vie du village » : fait, version V22.13, publié sur `main` le 12/12 après le « go » de Grand Dieu tout-puissant. Ses questions sont repoussées (`claude/a-plus-tard.md`).**
 **Lot 2 « les quêtes » : fait, version V22.14.**
-**Lot 3 « les bâtiments “Bientôt” et la nouvelle économie » : fait, version V22.15, sur la branche `claude/tender-hawking-mhgaez`. Pas publié : j'attends le « go » de Grand Dieu tout-puissant sur les captures.**
+**Lot 3 « les bâtiments “Bientôt” et la nouvelle économie » : fait, version V22.15, publié sur `main` le 12/12 (Grand Dieu tout-puissant a dit « publie seul quand c’est opé »).**
 Le lot 4 n'est pas commencé.
 
 # LOT 3 · les bâtiments « Bientôt » et la nouvelle économie (V22.15)
