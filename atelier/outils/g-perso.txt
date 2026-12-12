@@ -76,3 +76,5 @@ l4Image
 pmDire
 pmPoste
 pmStatueLieu
+pmBulleFin
+l3Site

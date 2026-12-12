@@ -313,10 +313,7 @@ function l4PageDesc() {
         }
       }
     ],
-    pages: { ami: { titre: l4CompNom(e) + ' et toi', largeur: 660, corps: d => l4CorpsAmi(d, e) } },
-    surPage: p => {
-      if (p === 'ami') l4ConfLues(e);
-    }
+    pages: { ami: { titre: l4CompNom(e) + ' et toi', largeur: 660, corps: d => l4CorpsAmi(d, e) } }
   });
 }
 // la page de l'amitié : la jauge, les cinq paliers, ce qu'il a confié
@@ -351,6 +348,7 @@ function l4CorpsAmi(d, e) {
   d.innerHTML =
     h +
     `<p class="pm-info">Une partie finie avec ${l4Esc(l4CompNom(e))} : +${L4_T.comp.amitie.partie} (gagnée : +${L4_T.comp.amitie.partie + L4_T.comp.amitie.victoire}). Lui parler, une fois par jour : +${L4_T.comp.amitie.bonjour}.</p>`;
+  l4ConfLues(e); // ses confidences sont sous les yeux : lues
 }
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // MON ARBRE AUX 12 SPÉCIALITÉS (Hall des héros)
