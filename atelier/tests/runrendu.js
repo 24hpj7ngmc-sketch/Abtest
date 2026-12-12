@@ -816,9 +816,29 @@ const ok = (nom, v, d) => {
       if (process.env.VOIR) console.log(me.txt);
       const lg = me.txt.split('\n').filter(l => /\d M/.test(l));
       ok(
-        '« Mesurer » : 21 lignes (jeu d’avant, chaque effet seul, tout sauf chacun, deux tailles), un bouton « Copier »',
-        lg.length === 21 && /^Jeu d’avant/.test(lg[0]) && /3D à 1/.test(lg[20]) && me.copier && !me.bandeau,
+        '« Mesurer » : 23 lignes (jeu d’avant, chaque effet seul, trois tailles, tout sauf chacun en pleine taille, deux contrôles), un bouton « Copier »',
+        lg.length === 23 &&
+          /^Jeu d’avant/.test(lg[0]) &&
+          /^Tout allumé, 3D à 1 /.test(lg[12]) &&
+          /^3D à 1, à nouveau/.test(lg[21]) &&
+          /^Tout allumé, à nouveau/.test(lg[22]) &&
+          (me.txt.match(/Contrôle /g) || []).length === 2 &&
+          me.copier &&
+          !me.bandeau,
         me.txt
+      );
+      // (mesure du 12/12 sur l'iPhone) allumer et éteindre les effets n'empile rien : « Tout allumé » dessine autant à la fin qu'au milieu
+      const tri = l => parseFloat((l.match(/([\d,]+) M/) || [0, '0'])[1].replace(',', '.')),
+        app = l => +(l.match(/ M\s+(\d+)/) || [0, 0])[1],
+        lA = lg.find(l => /^Tout allumé  /.test(l)) || '',
+        lB = lg[22] || '';
+      ok(
+        '« Mesurer » : « Tout allumé » dessine autant à la fin qu’au milieu (rien ne s’empile), et plus que la chaîne seule',
+        tri(lA) > 0 &&
+          Math.abs(tri(lB) - tri(lA)) <= 0.03 + tri(lA) * 0.05 &&
+          Math.abs(app(lB) - app(lA)) <= 8 + app(lA) * 0.05 &&
+          tri(lA) > tri(lg[1]),
+        [lA, lB, lg[1]]
       );
       ok('« Mesurer » fini : plus rien d’imposé, les boutons DEV comme avant', !me.force && !me.mes && me.opts, me);
       await p.evaluate(() => {

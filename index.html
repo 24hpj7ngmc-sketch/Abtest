@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V22.11</title>
+<title>Abtest. V22.12</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -51355,7 +51355,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V22.11', secret: devSecret }
+version: { texte: 'V22.12', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -66718,6 +66718,7 @@ for (const [k, n, l, c, d] of [
 Object.assign(RN_AMB[k], { nuit: n, lue: l, cri: c, disc: d });
 const RNF = { sig: '', t: 0, st: 0, tour: 0, grp: null };
 function rnHeure() {
+if (RN.mes && RN.mes.h !== undefined) return RN.mes.h;
 const m = rnOpts().mom;
 if (m && RN_MOMENTS[m] !== undefined) return RN_MOMENTS[m];
 return window.__rnHeure !== undefined ? window.__rnHeure : (Date.now() / 1000) % RN_DUREE;
@@ -70491,16 +70492,18 @@ return [
 ['+ féerie', f(1, ['fee'])],
 ['+ vie', f(1, ['vie'])],
 ['Tout allumé', sauf([])],
-['Tout sauf ombres et rayons', sauf(['omb', 'ray'])],
-['Tout sauf rayons', sauf(['ray'])],
-['Tout sauf occlusion', sauf(['occ'])],
-['Tout sauf halos', sauf(['halo'])],
-['Tout sauf herbe', sauf(['herbe'])],
-['Tout sauf reflet', sauf(['reflet'])],
-['Tout sauf féerie', sauf(['fee'])],
-['Tout sauf vie', sauf(['vie'])],
 ['Tout allumé, 3D à 0,6', sauf([]), 0.6],
-['Tout allumé, 3D à 1', sauf([]), 1]
+['Tout allumé, 3D à 1', sauf([]), 1],
+['Tout sauf ombres et rayons', sauf(['omb', 'ray']), 1],
+['Tout sauf rayons', sauf(['ray']), 1],
+['Tout sauf occlusion', sauf(['occ']), 1],
+['Tout sauf halos', sauf(['halo']), 1],
+['Tout sauf herbe', sauf(['herbe']), 1],
+['Tout sauf reflet', sauf(['reflet']), 1],
+['Tout sauf féerie', sauf(['fee']), 1],
+['Tout sauf vie', sauf(['vie']), 1],
+['3D à 1, à nouveau', sauf([]), 1],
+['Tout allumé, à nouveau', sauf([])]
 ];
 }
 function rnMesBoite(id, css) {
@@ -70517,7 +70520,9 @@ return d;
 }
 function rnMesurer() {
 if (RN.mes || !rnPeut() || !rnIci()) return;
+const h = rnHeure();
 RN.mes = {
+h,
 L: rnMesLignes(),
 i: 0,
 t0: 0,
@@ -70549,11 +70554,11 @@ m.t1 = now;
 m.n = m.tri = m.app = 0;
 return;
 }
-const R = renderer.info.render;
+const R = typeof LRI === 'object' && LRI.triangles !== undefined ? LRI : renderer.info.render;
 m.n++;
 m.tri += R.triangles;
 m.app += R.calls;
-if (now - m.t1 < m.duree) return;
+if (now - m.t1 < m.duree || m.n % 2) return;
 m.res.push([
 l[0],
 (m.n * 1000) / (now - m.t1),
@@ -70584,7 +70589,7 @@ canvas.clientHeight +
 ', densité ' +
 (window.devicePixelRatio || 1) +
 ', moment : ' +
-(RN_MOMNOM[rnMoment()] || rnMoment()) +
+(RN_MOMNOM[rnMoment(rnHeure())] || rnMoment(rnHeure())) +
 ', caméra ' +
 Math.round(c.x) +
 ' ' +
@@ -70606,6 +70611,20 @@ g(String(r[3]), 8) +
 '  ' +
 r[4] +
 '\n';
+const L = n => res.find(r => r[0] === n),
+ctl = (a, b, quoi) => {
+if (!a || !b) return;
+const f = a[1].toFixed(0) + ' puis ' + b[1].toFixed(0) + ' img/s';
+t +=
+'Contrôle ' +
+quoi +
+' : ' +
+f +
+(b[1] < a[1] * 0.9 ? ', le téléphone a chauffé : lignes « Tout sauf… » faussées' : ', mesure fiable') +
+'\n';
+};
+ctl(L('Tout allumé, 3D à 1'), L('3D à 1, à nouveau'), 'en pleine taille');
+ctl(L('Tout allumé'), L('Tout allumé, à nouveau'), 'à 0,75');
 return t;
 }
 function rnCopier(t) {

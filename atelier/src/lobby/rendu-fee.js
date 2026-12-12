@@ -103,6 +103,7 @@ for (const [k, n, l, c, d] of [
 const RNF = { sig: '', t: 0, st: 0, tour: 0, grp: null };
 // l'heure du cycle, en secondes (0 = l'aube) ; l'outil DEV « Moment » la fige
 function rnHeure() {
+  if (RN.mes && RN.mes.h !== undefined) return RN.mes.h; // « Mesurer » : l'heure ne bouge pas pendant la mesure
   const m = rnOpts().mom;
   if (m && RN_MOMENTS[m] !== undefined) return RN_MOMENTS[m];
   return window.__rnHeure !== undefined ? window.__rnHeure : (Date.now() / 1000) % RN_DUREE;

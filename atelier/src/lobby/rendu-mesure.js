@@ -57,7 +57,7 @@ function rnAdapter() {
     }
   } else a.bas = a.haut = 0;
 }
-// ---- « Mesurer » : chaque ligne impose ses boutons (RN.force) pendant 1,2 s d'attente puis 3 s de comptage, la 3D à 0,75 (sauf les deux dernières lignes)
+// ---- « Mesurer » : chaque ligne impose ses boutons (RN.force) pendant 1,2 s d'attente puis 3 s de comptage, la 3D à 0,75, sauf « 3D à 0,6 » et, en pleine taille, « 3D à 1 » et les « Tout sauf… »
 const RN_MES_K = ['omb', 'occ', 'halo', 'ray', 'herbe', 'reflet', 'fee', 'vie', 'mod', 'bio'];
 function rnMesLignes() {
   const f = (r, on) => {
@@ -82,16 +82,20 @@ function rnMesLignes() {
     ['+ féerie', f(1, ['fee'])],
     ['+ vie', f(1, ['vie'])],
     ['Tout allumé', sauf([])],
-    ['Tout sauf ombres et rayons', sauf(['omb', 'ray'])],
-    ['Tout sauf rayons', sauf(['ray'])],
-    ['Tout sauf occlusion', sauf(['occ'])],
-    ['Tout sauf halos', sauf(['halo'])],
-    ['Tout sauf herbe', sauf(['herbe'])],
-    ['Tout sauf reflet', sauf(['reflet'])],
-    ['Tout sauf féerie', sauf(['fee'])],
-    ['Tout sauf vie', sauf(['vie'])],
     ['Tout allumé, 3D à 0,6', sauf([]), 0.6],
-    ['Tout allumé, 3D à 1', sauf([]), 1]
+    // (mesure du 12/12 : à 0,75 l'iPhone plafonne à 60 images/s, on ne voit le prix d'aucun effet) les « Tout sauf… » en pleine taille
+    ['Tout allumé, 3D à 1', sauf([]), 1],
+    ['Tout sauf ombres et rayons', sauf(['omb', 'ray']), 1],
+    ['Tout sauf rayons', sauf(['ray']), 1],
+    ['Tout sauf occlusion', sauf(['occ']), 1],
+    ['Tout sauf halos', sauf(['halo']), 1],
+    ['Tout sauf herbe', sauf(['herbe']), 1],
+    ['Tout sauf reflet', sauf(['reflet']), 1],
+    ['Tout sauf féerie', sauf(['fee']), 1],
+    ['Tout sauf vie', sauf(['vie']), 1],
+    // les contrôles : les mêmes lignes qu'avant ; plus lentes, c'est le téléphone qui a chauffé pendant la mesure
+    ['3D à 1, à nouveau', sauf([]), 1],
+    ['Tout allumé, à nouveau', sauf([])]
   ];
 }
 function rnMesBoite(id, css) {
@@ -108,7 +112,9 @@ function rnMesBoite(id, css) {
 }
 function rnMesurer() {
   if (RN.mes || !rnPeut() || !rnIci()) return;
+  const h = rnHeure(); // l'heure du cycle est figée le temps de la mesure (rnHeure) : le décor ne change pas d'une ligne à l'autre
   RN.mes = {
+    h,
     L: rnMesLignes(),
     i: 0,
     t0: 0,
@@ -141,11 +147,13 @@ function rnMesTick() {
     return;
   }
   // les triangles et les appels : la moyenne des images comptées (les ombres et le reflet ne sont refaits qu'une image sur deux)
-  const R = renderer.info.render;
+  // (mesure du 12/12 sur l'iPhone : colonnes incohérentes) les chiffres de la scène, gardés par la boucle (LRI) : renderer.info, lui, est remis à zéro
+  // par les petites vues dessinées après (la mini-carte)
+  const R = typeof LRI === 'object' && LRI.triangles !== undefined ? LRI : renderer.info.render;
   m.n++;
   m.tri += R.triangles;
   m.app += R.calls;
-  if (now - m.t1 < m.duree) return;
+  if (now - m.t1 < m.duree || m.n % 2) return; // un nombre pair d'images : autant d'images « ombres » que d'images « reflet »
   m.res.push([
     l[0],
     (m.n * 1000) / (now - m.t1),
@@ -176,7 +184,7 @@ function rnMesTexte(res) {
     ', densité ' +
     (window.devicePixelRatio || 1) +
     ', moment : ' +
-    (RN_MOMNOM[rnMoment()] || rnMoment()) +
+    (RN_MOMNOM[rnMoment(rnHeure())] || rnMoment(rnHeure())) +
     ', caméra ' +
     Math.round(c.x) +
     ' ' +
@@ -198,6 +206,21 @@ function rnMesTexte(res) {
       '  ' +
       r[4] +
       '\n';
+  // les contrôles : « Tout allumé » deux fois à 0,75 et deux fois en pleine taille
+  const L = n => res.find(r => r[0] === n),
+    ctl = (a, b, quoi) => {
+      if (!a || !b) return;
+      const f = a[1].toFixed(0) + ' puis ' + b[1].toFixed(0) + ' img/s';
+      t +=
+        'Contrôle ' +
+        quoi +
+        ' : ' +
+        f +
+        (b[1] < a[1] * 0.9 ? ', le téléphone a chauffé : lignes « Tout sauf… » faussées' : ', mesure fiable') +
+        '\n';
+    };
+  ctl(L('Tout allumé, 3D à 1'), L('3D à 1, à nouveau'), 'en pleine taille');
+  ctl(L('Tout allumé'), L('Tout allumé, à nouveau'), 'à 0,75');
   return t;
 }
 function rnCopier(t) {

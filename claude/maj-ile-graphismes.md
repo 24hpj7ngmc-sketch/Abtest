@@ -110,6 +110,16 @@ Pour tenir : chaque hameau passe en version « de loin » au-delà de 60 m (≈ 
 - Jamais vus en mouvement : le passage près/loin à 60 m, la marche sur le ponton, le blocage contre les murs (des cercles, donc des coins arrondis). Le test les vérifie par le calcul.
 - La version de loin des maisons n'a ni colombages ni cheminée ; vue sur deux captures à 70 m.
 
+### Après la mesure sur l'iPhone (V22.12, publiée sur `main` le 12/12)
+
+Mesure V22.11 de Grand Dieu tout-puissant (iPhone, écran 956×440, densité 3) : **tout allumé = 60 images/s à 0,75 de l'écran**, 50 à 0,6 et 22 en pleine taille (ces deux-là téléphone chaud), jeu d'avant 57.
+
+- **Ce que la mesure dit** : la taille du dessin est le levier ; à 0,75 tout tient. Aucun réglage d'effet n'a été changé.
+- **Ce qu'elle ne dit pas** : le prix de chaque effet (tout plafonne à 60 à 0,75), et les lignes du bas (43 → 33) sont faussées : elles retirent des effets et vont moins vite, le téléphone a chauffé. Le test vérifie que rien ne s'empile quand on allume et éteint (« Tout allumé » : 0,53 M et 311 appels au milieu, 0,54 M et 311 à la fin).
+- **L'outil « Mesurer » corrigé** : colonnes triangles/appels fausses (lues après la mini-carte), « moment » toujours « nuit », cycle qui tournait pendant la mesure. Les « Tout sauf… » sont maintenant en pleine taille, avec deux lignes de contrôle. 23 lignes.
+- **Garde-fou : OK.** Tests lancés : `tests/runrendu.js` sur les deux moteurs (tout passe). **Tests sautés : tout le reste** (`vite.sh`, `tout.sh`, les mini-jeux, l'Atelier) : seuls `rendu-mesure.js` et une ligne de `rendu-fee.js` ont changé.
+- **Pas vérifié** : la nouvelle mesure sur un vrai téléphone.
+
 ### Bloc D · les biomes, des pièces de l'outil de construction (V22.11)
 
 Onze pièces, **dans la roue du Marteau, à la suite des décors**, sur l'île d'essai seulement, toutes offertes. Aucune n'est posée d'office.
