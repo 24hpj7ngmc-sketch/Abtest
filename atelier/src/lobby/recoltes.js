@@ -11,7 +11,10 @@ const HV = {
     get u() {
       return hvAz() ? 'Alzium' : 'or';
     },
-    per: l => Math.round(MINEG[l] * metMine() * (hvAz() ? l3MineK() : 1) * (typeof l4Bonus === 'function' ? l4Bonus('mine') : 1)) // (le livre, lot 4) Roc au travail à la Mine (lobby/perso.js)
+    per: l =>
+      Math.round(
+        MINEG[l] * metMine() * (hvAz() ? l3MineK() : 1) * (typeof l4Bonus === 'function' ? l4Bonus('mine') : 1)
+      ) // (le livre, lot 4) Roc au travail à la Mine (lobby/perso.js)
   }, // (île vivante) mineurs et porteurs : +20 % et +10 % chacun (lobby/metiers.js)
   musee: { u: 'or', per: l => 5 * l + 5 * artN() },
   hall: { u: 'éclats', per: l => 20 + 10 * l },

@@ -59,7 +59,18 @@ const L4_LOOK = {
     ['Lune', 0xf7e3d6]
   ],
   visages: ['Doux', 'Malicieux', 'Sérieux', 'Rêveur', 'Balafré', 'Taches de rousseur'],
-  coiffures: ['Courts', 'Mèche', 'Queue de cheval', 'Longs', 'Crête', 'Chignon', 'Bouclés', 'Rasé', 'Couettes', 'Bandeau'],
+  coiffures: [
+    'Courts',
+    'Mèche',
+    'Queue de cheval',
+    'Longs',
+    'Crête',
+    'Chignon',
+    'Bouclés',
+    'Rasé',
+    'Couettes',
+    'Bandeau'
+  ],
   cheveux: [
     ['Châtain', 0x6a4a2c],
     ['Noir', 0x23232b],
@@ -276,18 +287,90 @@ const L4_SPE = {
 };
 // ---- les duos cachés : deux spécialités ensemble (4 points dans chacune) débloquent un talent caché. Tant qu'il est fermé, on ne voit que « ??? » et un indice.
 const L4_DUOS = [
-  { a: 'gardien', b: 'guerisseur', n: 'Paladin', t: 'Ton bouclier soigne ceux qu’il protège', indice: 'Protéger, et soigner…' },
-  { a: 'colosse', b: 'bretteur', n: 'Berserker', t: 'Moins tu as de vie, plus tu frappes vite', indice: 'Encaisser, puis rendre les coups de près…' },
-  { a: 'tireur', b: 'illusionniste', n: 'Fantôme', t: 'Ton premier tir depuis le voile ne te fait pas voir', indice: 'Viser sans être vu…' },
-  { a: 'tireur', b: 'forgerune', n: 'Canonnier runique', t: 'Tes tirs parfaits éclatent en runes', indice: 'Une balle, une rune…' },
-  { a: 'bretteur', b: 'arcaniste', n: 'Lame de givre', t: 'Tes coups au corps à corps gèlent', indice: 'Le froid, au bout de la lame…' },
-  { a: 'elementaliste', b: 'conjurateur', n: 'Maître des marées', t: 'Tes requins prennent ton élément et l’éclaboussent', indice: 'Un sort, et des dents…' },
-  { a: 'guerisseur', b: 'dresseur', n: 'Âme de la meute', t: 'Tes soins touchent aussi tes compagnons et le dragon', indice: 'Soigner ceux qui te suivent…' },
-  { a: 'stratege', b: 'dresseur', n: 'Général', t: 'Tu donnes un ordre à tes compagnons : ils foncent sur ta cible', indice: 'Commander ses amis…' },
-  { a: 'gardien', b: 'forgerune', n: 'Rempart runique', t: 'Ton bouclier renvoie les balles', indice: 'Graver son bouclier…' },
-  { a: 'colosse', b: 'elementaliste', n: 'Volcan', t: 'Chaque coup reçu charge un sort de zone', indice: 'Encaisser, jusqu’à éclater…' },
-  { a: 'arcaniste', b: 'illusionniste', n: 'Songe-creux', t: 'Tes leurres gèlent ceux qui les frappent', indice: 'Un double très froid…' },
-  { a: 'stratege', b: 'conjurateur', n: 'Chef de banc', t: 'Tes requins marquent le point faible de leur proie', indice: 'Des ordres pour les requins…' }
+  {
+    a: 'gardien',
+    b: 'guerisseur',
+    n: 'Paladin',
+    t: 'Ton bouclier soigne ceux qu’il protège',
+    indice: 'Protéger, et soigner…'
+  },
+  {
+    a: 'colosse',
+    b: 'bretteur',
+    n: 'Berserker',
+    t: 'Moins tu as de vie, plus tu frappes vite',
+    indice: 'Encaisser, puis rendre les coups de près…'
+  },
+  {
+    a: 'tireur',
+    b: 'illusionniste',
+    n: 'Fantôme',
+    t: 'Ton premier tir depuis le voile ne te fait pas voir',
+    indice: 'Viser sans être vu…'
+  },
+  {
+    a: 'tireur',
+    b: 'forgerune',
+    n: 'Canonnier runique',
+    t: 'Tes tirs parfaits éclatent en runes',
+    indice: 'Une balle, une rune…'
+  },
+  {
+    a: 'bretteur',
+    b: 'arcaniste',
+    n: 'Lame de givre',
+    t: 'Tes coups au corps à corps gèlent',
+    indice: 'Le froid, au bout de la lame…'
+  },
+  {
+    a: 'elementaliste',
+    b: 'conjurateur',
+    n: 'Maître des marées',
+    t: 'Tes requins prennent ton élément et l’éclaboussent',
+    indice: 'Un sort, et des dents…'
+  },
+  {
+    a: 'guerisseur',
+    b: 'dresseur',
+    n: 'Âme de la meute',
+    t: 'Tes soins touchent aussi tes compagnons et le dragon',
+    indice: 'Soigner ceux qui te suivent…'
+  },
+  {
+    a: 'stratege',
+    b: 'dresseur',
+    n: 'Général',
+    t: 'Tu donnes un ordre à tes compagnons : ils foncent sur ta cible',
+    indice: 'Commander ses amis…'
+  },
+  {
+    a: 'gardien',
+    b: 'forgerune',
+    n: 'Rempart runique',
+    t: 'Ton bouclier renvoie les balles',
+    indice: 'Graver son bouclier…'
+  },
+  {
+    a: 'colosse',
+    b: 'elementaliste',
+    n: 'Volcan',
+    t: 'Chaque coup reçu charge un sort de zone',
+    indice: 'Encaisser, jusqu’à éclater…'
+  },
+  {
+    a: 'arcaniste',
+    b: 'illusionniste',
+    n: 'Songe-creux',
+    t: 'Tes leurres gèlent ceux qui les frappent',
+    indice: 'Un double très froid…'
+  },
+  {
+    a: 'stratege',
+    b: 'conjurateur',
+    n: 'Chef de banc',
+    t: 'Tes requins marquent le point faible de leur proie',
+    indice: 'Des ordres pour les requins…'
+  }
 ];
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // LES SIX COMPAGNONS (la clé = l'élément du héros). bat : son bâtiment, qui est sa boutique ('mine' : un bâtiment du jeu ; les autres : un nouveau bâtiment du lot 3).
@@ -309,7 +392,11 @@ const L4_COMP = {
     ],
     dit: {
       salut: ['Je suis là.', 'Je te suis. Pas trop vite.'],
-      suit: ['Solide, ce sol. Bonne île.', 'Si ça tombe du ciel, mets-toi derrière moi.', 'On marche beaucoup. J’aime bien.'],
+      suit: [
+        'Solide, ce sol. Bonne île.',
+        'Si ça tombe du ciel, mets-toi derrière moi.',
+        'On marche beaucoup. J’aime bien.'
+      ],
       nuit: ['La nuit, je monte la garde. Dors si tu veux.'],
       fete: ['Je ne danse pas. … Bon. Un peu.'],
       grognon: ['Le village fait la tête. Il leur faut un vrai repas.'],
@@ -334,7 +421,11 @@ const L4_COMP = {
     ],
     dit: {
       salut: ['On y va ? J’ai des fourmis dans les racines !', 'Je te suis, pas à pas.'],
-      suit: ['Tu sens ? Ça, c’est du thym des nuages.', 'Attention où tu marches, il y a des pousses.', 'Cette île respire bien.'],
+      suit: [
+        'Tu sens ? Ça, c’est du thym des nuages.',
+        'Attention où tu marches, il y a des pousses.',
+        'Cette île respire bien.'
+      ],
       nuit: ['Les fleurs de lune s’ouvrent. Regarde !'],
       fete: ['Des lampions dans les branches ! J’adore !'],
       grognon: ['Ils sont fanés, ces villageois. Il faut les arroser de bons plats.'],
@@ -359,7 +450,11 @@ const L4_COMP = {
     ],
     dit: {
       salut: ['Vent arrière ! On file ?', 'Je te suis. De haut, si possible.'],
-      suit: ['D’ici, on verrait presque les îlots du large.', 'Tu marches ? Moi je préfère tomber avec style.', 'Bon vent aujourd’hui.'],
+      suit: [
+        'D’ici, on verrait presque les îlots du large.',
+        'Tu marches ? Moi je préfère tomber avec style.',
+        'Bon vent aujourd’hui.'
+      ],
       nuit: ['Ciel clair, pas un souffle. Une nuit à naviguer.'],
       fete: ['Une fête ! Qui a caché les beignets ?'],
       grognon: ['Ça souffle mauvais dans le village.'],
@@ -384,7 +479,11 @@ const L4_COMP = {
     ],
     dit: {
       salut: ['Allez, on bouge, j’ai froid !', 'Je te suis. Ne traîne pas.'],
-      suit: ['Trop calme. Quelqu’un n’aurait pas un truc à brûler ?', 'Belle île. Il manque un volcan.', 'Je pourrais allumer ça d’un regard.'],
+      suit: [
+        'Trop calme. Quelqu’un n’aurait pas un truc à brûler ?',
+        'Belle île. Il manque un volcan.',
+        'Je pourrais allumer ça d’un regard.'
+      ],
       nuit: ['Il fait noir. Je peux arranger ça.'],
       fete: ['Les feux d’artifice, c’est moi qui les allume ! S’il te plaît !'],
       grognon: ['Ils sont tout éteints, au village.'],
@@ -409,7 +508,11 @@ const L4_COMP = {
     ],
     dit: {
       salut: ['Je te suis. Respire.', 'Allons-y doucement.'],
-      suit: ['Écoute la rivière. Elle raconte ta journée.', 'Tu es tendu. Les épaules, là.', 'Il va pleuvoir. Dans trois jours.'],
+      suit: [
+        'Écoute la rivière. Elle raconte ta journée.',
+        'Tu es tendu. Les épaules, là.',
+        'Il va pleuvoir. Dans trois jours.'
+      ],
       nuit: ['La lune se baigne dans le lac. Ne la dérange pas.'],
       fete: ['Je danse comme l’eau : sans marcher sur personne.'],
       grognon: ['Le village a le cœur lourd. Je le sens d’ici.'],
@@ -434,7 +537,11 @@ const L4_COMP = {
     ],
     dit: {
       salut: ['Prêt-prêt-prêt. On y va ?', 'Je te suis. J’ai déjà fait le tour deux fois.'],
-      suit: ['Tu savais que l’île penche de deux degrés ? Moi oui.', 'On pourrait aller plus vite. Juste une idée.', 'J’ai une théorie sur ce nuage.'],
+      suit: [
+        'Tu savais que l’île penche de deux degrés ? Moi oui.',
+        'On pourrait aller plus vite. Juste une idée.',
+        'J’ai une théorie sur ce nuage.'
+      ],
       nuit: ['Les étoiles ! J’en ai nommé onze cette semaine.'],
       fete: ['Des lampions ! Je peux les faire clignoter ?'],
       grognon: ['Le village est à plat. Il faut le recharger.'],

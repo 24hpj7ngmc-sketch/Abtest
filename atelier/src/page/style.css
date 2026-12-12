@@ -4477,6 +4477,19 @@ html.pivert .pm-prix:active {
     sans-serif;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
+.l4-allure,
+.l4-arbre,
+.l4-comps,
+.l4-ami,
+.l4-elems,
+.l4-port {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
 .l4-allure {
   display: grid !important;
   grid-template-columns: 216px minmax(0, 1fr);

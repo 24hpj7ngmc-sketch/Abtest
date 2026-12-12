@@ -132,7 +132,7 @@ const RACINE = path.resolve(__dirname, '..', '..'),
       };
       pose();
       window.__camI = setInterval(pose, 16);
-      g.RN.photo = Object.assign({ m: moment || 'jour', mod: 1 }, ph);
+      g.RN.photo = Object.assign({ m: moment || 'jour', mod: 1, az: yaw + 2.2 }, ph);
     };
     g.vieDev('vie:paix');
     __hum(58);
@@ -186,6 +186,7 @@ const RACINE = path.resolve(__dirname, '..', '..'),
     // la vitrine tourne : on attend qu'elle ait dessiné
     await p.waitForFunction(() => !!document.querySelector('.l4-cadre canvas'), null, { timeout: 20000 }).catch(() => {});
     await p.waitForTimeout(700);
+    await img(2); // l'île dessine une image : le petit soleil de la mini-carte s'efface sous la page
   };
   for (const n of noms) {
     const t0 = Date.now();

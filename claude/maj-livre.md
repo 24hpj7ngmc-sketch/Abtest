@@ -3,7 +3,92 @@
 **Lot 1 « la vie du village » : fait, version V22.13, publié sur `main` le 12/12 après le « go » de Grand Dieu tout-puissant. Ses questions sont repoussées (`claude/a-plus-tard.md`).**
 **Lot 2 « les quêtes » : fait, version V22.14.**
 **Lot 3 « les bâtiments “Bientôt” et la nouvelle économie » : fait, version V22.15, publié sur `main` le 12/12 (Grand Dieu tout-puissant a dit « publie seul quand c’est opé »).**
-Le lot 4 n'est pas commencé.
+**Lot 4 « mon perso et ses compagnons » : fait, version V22.16, sur la branche `claude/dreamy-johnson-bvuhz3`. Pas encore sur `main` : j'attends le « go » de Grand Dieu tout-puissant.**
+
+# LOT 4 · mon perso et ses compagnons (V22.16)
+
+Tout est **sur l'île d'essai seulement**, derrière le bouton DEV « Le livre · lot 4 » (il éteint tout d'un coup : le Hall des héros, la Mine et le portail redeviennent ceux d'avant).
+Les vraies îles ne changent pas (contrôlé par le test). **Le code des mini-jeux et leur contrat ne sont pas touchés. Rien de nouveau sur le serveur du crew.**
+La sauvegarde : une seule nouvelle clé, `l4` ; rien de renommé, rien d'enlevé. `dessin/` et le style des bâtiments ne sont pas touchés.
+
+- **Garde-fou : OK.**
+- **Tests lancés** : `tests/runperso.js` (nouveau, ≈ 1 min, « tout passe ») ; `tests/runvie.js`, `tests/runquetes.js`, `tests/runbientot.js` (lots 1 à 3, « tout passe ») ; les captures `tests/persoshot.js` avec le vrai three.js r128 (aucune erreur).
+- **Tests sautés : la série complète (`tout.sh`), la série éclair `./vite.sh`, `runrendu`, les séries de Dernier Toit et de L'Île des Cinq (leur code n'est pas touché), les tests de l'Atelier (`dessin/`, pas touché).**
+- **Le Direct** : pas utilisé. Mon perso et son socle sont assemblés avec le kit dans `lobby/perso-modeles.js`, comme aux lots 1 à 3.
+- **Retouches hors du lot** (petites) : `vitrine.js` (un cadre qui montre un modèle au choix), `bientot.js` et `bientot-panneaux.js` du lot 3 (le bonus du compagnon sur le Moulin et la Serre, sa ligne sur leur page, son bravo à la récolte), `vie-coups.js` du lot 1 (un compagnon se moque quand tu touches un villageois), `quetes-monde.js` du lot 2 (son Roc près du brasero s'efface : Roc est à la Mine ou avec toi), `recoltes.js` (bonus de Roc), `gains.js` et `mini-jeu.js` du lobby (l'XP du perso et l'amitié sur l'écran de fin ; le code des mini-jeux n'est pas touché), `portail.js`, `boucle.js`, `outils.js`, `dev.js`, `etat.js`, `progression.js`, `page.html`, `style.css`.
+
+## Les captures du lot 4 (`claude/livre/perso-*.png`)
+
+CAPTURES
+
+## Ce qui est fait
+
+- **Mon perso (4.1)** : un écran « Crée ton perso » s'ouvre une fois sur l'île d'essai : 6 visages, 6 peaux, 10 coiffures, 8 couleurs de cheveux, 10 couleurs (deux à choisir), 6 tenues de départ, un nom, un bouton « Au hasard ». On le voit tourner dans un cadre. Il part **Neutre**. Sa statue est devant le Hall des héros, avec une plaque (nom, niveau, titre). L'île est à la première personne : on voit son perso dans le cadre et en statue.
+- **Le Hall des héros = chez moi** : Mon perso (tout se rechange), Mon arbre, Mes compagnons, Mes éléments. L'ancienne page « Héros » reste en bas, car les parties d'aujourd'hui jouent encore un héros.
+- **Les éléments** : achetés au Hall des éléments (ligne « Les éléments de mon perso », en éclats), choisis au Hall ou au portail avant la partie.
+- **L'XP** : une partie finie donne de l'XP à mon perso (1 par éclat gagné) ; l'écran de fin le dit. 25 niveaux, 1 point d'arbre par niveau après le premier (24 points).
+- **L'arbre aux 12 spécialités (4.2)** : 6 branches × 2 spécialités × 6 cases (prix 1, 1, 2, 2, 3, 3 = 12 points pour finir une spécialité). Avec 24 points : deux finies, ou un mélange ; jamais tout. Finir une spécialité donne son **titre de maître** (un mot sous le nom, un emblème qui tourne au-dessus de la tête, la couleur du cadre). **12 duos cachés** (4 points dans chacune des deux ; Gardien + Guérisseur = Paladin) : ils se découvrent, la page montre « ? » avant. **Trois préréglages**, changés sans payer au Hall et au portail ; reprendre ses points est gratuit.
+- **Les compagnons (4.3)** : les six héros. Chacun a son bâtiment : Roc · Mine d'Alzium, Sylve · Serre céleste, Zéphyr · Port, Braise · Forge, Ondine · Bains, Volt · Observatoire. Il rejoint quand son bâtiment ouvre (aujourd'hui : Roc, puis Sylve dès que la Serre est bâtie ; les quatre autres attendent leur chantier). Un compagnon part avec moi, un deuxième au niveau 4. Celui qui part me suit sur l'île ; les autres travaillent devant leur bâtiment et donnent un bonus (+5 % à +20 % selon leur niveau : Roc sur l'Alzium de la Mine, Sylve sur les éclats de la Serre). Sa boutique est dans son bâtiment (son niveau, son arme ; son niveau ne dépasse pas celui du bâtiment).
+- **L'amitié** : 5 paliers. Elle monte en jouant ensemble (plus pour une victoire) et en lui disant bonjour une fois par jour. Chaque palier ouvre une page de son histoire ; le dernier donne sa tenue.
+- **Ils parlent** : des bulles sur l'île (le matin, la nuit, à la fête, quand le village est grognon, un bravo à une récolte, une moquerie si tu tapes un villageois) et des chamailleries à deux quand ils se croisent.
+- **DEV** : allumer/éteindre le lot, rouvrir la création, +1 niveau, niveau maximum, une partie gagnée, +1 palier d'amitié, « les six sans attendre », remettre à zéro.
+
+## Le barème du lot 4 (une seule table : `L4_T`, en tête de `atelier/src/lobby/perso-table.js`)
+
+| Quoi | Chiffre |
+|---|---|
+| Niveaux du perso | 25 ; XP du niveau 1 : 80, puis × 1,16 par niveau ; 1 XP par éclat gagné en partie |
+| Points d'arbre | 1 par niveau après le premier (24 au plus) |
+| Cases d'une spécialité | 6, prix 1 / 1 / 2 / 2 / 3 / 3 (12 points) |
+| Duo caché | 4 points dans chacune des deux spécialités |
+| Préréglages | 3 ; en changer et reprendre ses points : gratuit |
+| Éléments du perso (du 1er au 6e acheté) | 300 / 600 / 1 000 / 1 500 / 2 200 / 3 000 éclats |
+| Compagnons qui partent avec moi | 1, puis 2 au niveau 4 du perso (**proposition**) |
+| Arrivée d'un compagnon | quand son bâtiment ouvre : Roc 1, Sylve 2, Zéphyr 3, Braise 4, Ondine 5, Volt 6 (**proposition**) |
+| Niveau d'un compagnon | 6 au plus, jamais plus que son bâtiment |
+| Bonus du travail (niveaux 1 à 6) | +5 / 8 / 11 / 14 / 17 / 20 % |
+| Amitié | partie ensemble +6, victoire +3 de plus, bonjour du jour +2 ; paliers à 0 / 12 / 36 / 72 / 120 |
+| Force d'un compagnon en partie (**proposition**, pour le lot des jeux) | la moitié de ma puissance seul, un tiers à deux, un quart à trois, un cinquième à quatre et plus |
+| Bulles | une toutes les 24 s au plus, 5 s à l'écran, une chamaillerie toutes les 70 s au plus |
+
+Les 12 spécialités, leurs cases et leurs chiffres : `L4_SPE` ; les duos : `L4_DUOS` ; les compagnons (bâtiment, bonus, histoire, répliques) : `L4_COMP` ; l'allure : `L4_LOOK`. Même fichier.
+
+## Le plan pour les parties (4.4 : rien n'est fait dans les jeux)
+
+**Ce que `jeux/ile/LOBBY.md` doit changer** (des champs en plus dans `opts`, tous facultatifs : un jeu d'avant les ignore, un lobby d'avant ne les envoie pas) :
+1. `opts.perso` : `{ nom, allure (visage, coiffure, peau, cheveux, deux couleurs, coupe de la tenue), niv, titre }`. Le jeu montre mon perso (mains à la première personne, corps vu par les autres). Il faut alors mettre le modèle `l4.perso` dans les modèles communs aux jeux.
+2. `opts.spec` : `{ cases: { gardien: 6, guerisseur: 3… }, duos: ['paladin'] }`. Le jeu en tire le kit (compétence, ultime, passifs). **Bonne nouvelle : les 6 héros × 2 voies d'aujourd'hui font déjà 12 kits.** Je propose de partir d'eux (Gardien et Colosse = les deux voies de Roc, etc.) et d'écrire les effets des 72 cases dans les règles du jeu.
+3. `opts.heros` reste envoyé (le héros de la branche principale) : un jeu d'avant joue ce héros comme aujourd'hui.
+4. `opts.elHeros` existe déjà : il portera l'élément choisi du perso (Neutre permis). Rien à changer.
+5. `opts.compagnons` : `[{ k: 'terre', niv, arme, amitie }]`, 0 à 2. Le jeu les fait jouer tout seuls, à mes côtés.
+6. `opts.forceComp` : `{ 1: 0.5, 2: 0.33, 3: 0.25, 4: 0.2 }` (la table `L4_T.force`). Le jeu compte les joueurs présents et règle la force de chaque compagnon (dégâts et vie) sur cette part de la puissance de son maître ; elle change si un joueur arrive ou part.
+7. `rappels.fin` : un champ `compagnons: { terre: { tues, releves } }` pour l'amitié et leurs commentaires. L'XP du perso se compte déjà au lobby.
+8. `bonus.mods` : une clé `perso` à côté des clés des héros.
+
+**Le multi** : pour que les autres voient mon perso et mes compagnons, il faut deux champs en plus dans ce que les joueurs s'envoient (`perso` et `comp` dans `pairs`). C'est **du nouveau sur le réseau du crew** : je ne le fais pas sans ton accord. Chaque compagnon serait animé par le téléphone de son maître.
+
+**Dernier Toit** : même `opts.perso` et mêmes compagnons, à écrire dans son contrat au même moment.
+
+## Ce qui n'est pas vérifié
+
+- Pas essayé sur un vrai téléphone (le défilement des pages longues, l'écran de création au doigt).
+- Les 72 cases de l'arbre ont un nom, un texte et un chiffre, mais **aucun effet en partie** : les jeux ne les lisent pas encore. Pareil pour les duos, l'élément du perso et la force des compagnons.
+- Les parties jouent toujours un héros : mon perso n'y apparaît pas.
+- Le titre de maître ne se voit pas chez les autres joueurs (rien sur le serveur).
+- Le requin bleu du Conjurateur est seulement nommé dans son texte : le modèle est une proposition du dessinateur, pas entré dans le jeu.
+- Zéphyr, Braise, Ondine et Volt attendent un bâtiment encore en chantier : on ne les voit qu'avec le bouton DEV « les six sans attendre » (ils se tiennent alors devant leur chantier).
+- Les tenues du marchand (lot 3) se portent ; les six tenues d'amitié demandent le dernier palier (essayé au DEV seulement).
+- Le deuxième compagnon se place de l'autre côté de moi ; pas regardé dans un passage étroit.
+
+## Questions (aucune ne bloque)
+
+1. Le requin bleu (`dessin/modeles/lobby/requin-lisse.js`) : je le fais entrer dans le jeu pour le Conjurateur, au lot des jeux ?
+2. Le deuxième compagnon au niveau 4, et un compagnon par niveau d'île (Roc 1 … Volt 6) : ça te va ?
+3. La force des compagnons (1/2, 1/3, 1/4, 1/5) : ça te va ?
+4. Les 12 kits : je pars bien des 6 héros × 2 voies d'aujourd'hui ?
+5. Voir le perso et les compagnons des autres en multi demande du nouveau sur le réseau du crew : d'accord, et quand ?
+6. L'ancienne page « Héros » du Hall : on la garde jusqu'au lot des jeux ?
+7. Les chiffres (XP, prix des éléments, bonus du travail) : à ton goût ?
 
 # LOT 3 · les bâtiments « Bientôt » et la nouvelle économie (V22.15)
 

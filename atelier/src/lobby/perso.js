@@ -126,10 +126,9 @@ function l4XpPlus(n) {
   const apres = l4Niv();
   if (apres > avant) {
     const pts = apres - avant;
-    toast(
-      l4Nom() + ' passe au niveau ' + apres + ' ! +' + pts + (pts > 1 ? ' points' : ' point') + ' pour ton arbre',
-      { marque: 'rec' }
-    );
+    toast(l4Nom() + ' passe au niveau ' + apres + ' ! +' + pts + (pts > 1 ? ' points' : ' point') + ' pour ton arbre', {
+      marque: 'rec'
+    });
     toastT = 3.6;
     SND.play('pure');
     L4.monte = performance.now(); // les compagnons félicitent (lobby/perso-monde.js)
@@ -474,7 +473,11 @@ function l4DevHtml(B) {
       B('l4:max', '· Mon perso : niveau maximum') +
       B('l4:partie', '· Finir une partie gagnée (XP et amitié)') +
       B('l4:ami', '· Amitié : un palier de plus pour chacun') +
-      B('l4:tous', '· Les six compagnons sans attendre leur bâtiment : ' + (vieOpts().l4tous === 1 ? 'oui' : 'non'), vieOpts().l4tous === 1) +
+      B(
+        'l4:tous',
+        '· Les six compagnons sans attendre leur bâtiment : ' + (vieOpts().l4tous === 1 ? 'oui' : 'non'),
+        vieOpts().l4tous === 1
+      ) +
       B('l4:raz', '· Remettre le lot 4 à zéro');
   return h;
 }

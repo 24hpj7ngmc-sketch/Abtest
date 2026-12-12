@@ -175,43 +175,43 @@ function l3PageDesc() {
     });
   const n = Math.floor(b.r),
     R = Object.assign(base, {
-    niveau: 'niv. ' + b.l,
-    sous: D.role,
-    monnaies: mon,
-    lignes: [
-      {
-        id: 'recolte',
-        nom: 'Récolte',
-        titre: l3TauxTexte(id),
-        sous: 'en réserve : ' + n + ' sur ' + l3Plafond(id) + ' · on ramasse en passant',
-        prix: {
-          texte: n >= 1 ? 'Ramasser' : 'Vide',
-          desactive: n < 1,
-          fait: () => {
-            l3Recolter(id, true);
-            l3PageSync(true);
-          }
-        }
-      },
-      b.fin > 0
-        ? {
-            id: 'chan',
-            nom: 'Chantier',
-            titre: 'Vers le niveau ' + l1,
-            sous: 'encore ' + lpDuree(Math.max(0, b.fin - Date.now()))
-          }
-        : b.l >= 6
-          ? { id: 'max', nom: 'Améliorer', titre: 'Niveau maximum', sous: '', grise: true }
-          : {
-              id: 'amel',
-              nom: 'Améliorer',
-              titre: 'Niveau ' + l1 + ' : ' + l3TauxTexte(id, l1),
-              sous: why || lpPrix(l3Prix(id, l1)),
-              amel: !why
+      niveau: 'niv. ' + b.l,
+      sous: D.role,
+      monnaies: mon,
+      lignes: [
+        {
+          id: 'recolte',
+          nom: 'Récolte',
+          titre: l3TauxTexte(id),
+          sous: 'en réserve : ' + n + ' sur ' + l3Plafond(id) + ' · on ramasse en passant',
+          prix: {
+            texte: n >= 1 ? 'Ramasser' : 'Vide',
+            desactive: n < 1,
+            fait: () => {
+              l3Recolter(id, true);
+              l3PageSync(true);
             }
-    ],
-    pages: b.fin > 0 || b.l >= 6 ? {} : { amel: pageAmel }
-  });
+          }
+        },
+        b.fin > 0
+          ? {
+              id: 'chan',
+              nom: 'Chantier',
+              titre: 'Vers le niveau ' + l1,
+              sous: 'encore ' + lpDuree(Math.max(0, b.fin - Date.now()))
+            }
+          : b.l >= 6
+            ? { id: 'max', nom: 'Améliorer', titre: 'Niveau maximum', sous: '', grise: true }
+            : {
+                id: 'amel',
+                nom: 'Améliorer',
+                titre: 'Niveau ' + l1 + ' : ' + l3TauxTexte(id, l1),
+                sous: why || lpPrix(l3Prix(id, l1)),
+                amel: !why
+              }
+      ],
+      pages: b.fin > 0 || b.l >= 6 ? {} : { amel: pageAmel }
+    });
   if (typeof l4LigneBat === 'function') l4LigneBat(R, id); // (le livre, lot 4) la boutique du compagnon dont c'est le bâtiment (lobby/perso-panneaux.js)
   return R;
 }

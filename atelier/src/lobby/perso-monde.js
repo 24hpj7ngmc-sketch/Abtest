@@ -2,7 +2,18 @@
 // leurs bulles (ils commentent, félicitent, se moquent, se chamaillent), et ma statue devant le Hall des héros (mon perso, son nom, son titre de maître).
 // Tout est posé dans un groupe à soi (PM.root, dans PAY.root) : le bouton DEV du lot éteint tout d'un coup (l4Eteindre). Le modèle du perso : lobby/perso-modeles.js.
 // Appelé à chaque image par lobby/boucle.js (l4Image), qui demande aussi ce qu'on peut toucher (l4Voir).
-const PM = { root: null, act: {}, st: null, stSig: '', bu: { el: null, e: '', fin: 0 }, next: 0, cham: 0, file: [], monte: 0, t: 0 };
+const PM = {
+  root: null,
+  act: {},
+  st: null,
+  stSig: '',
+  bu: { el: null, e: '', fin: 0 },
+  next: 0,
+  cham: 0,
+  file: [],
+  monte: 0,
+  t: 0
+};
 function pmRoot() {
   if (PM.root && PM.root.parent === PAY.root) return PM.root;
   pmVide();
@@ -90,7 +101,14 @@ function pmCompagnons(dt, t, now) {
         A.z = LB.z - fz * 2.5 + fx * cote * 2;
         A.y = hAt(A.x, A.z);
       } else if (d > (A.bouge ? 0.25 : T.suit.jeu)) {
-        A.bouge = !qmVa(A, tx, tz, d > T.suit.court ? T.vitesse[1] : Math.min(T.vitesse[0] + d * 0.5, T.vitesse[1]), dt, 0.25);
+        A.bouge = !qmVa(
+          A,
+          tx,
+          tz,
+          d > T.suit.court ? T.vitesse[1] : Math.min(T.vitesse[0] + d * 0.5, T.vitesse[1]),
+          dt,
+          0.25
+        );
       } else {
         A.bouge = false;
         A.w += (0 - A.w) * Math.min(1, dt * 6);
@@ -189,7 +207,8 @@ function pmPhrase(A) {
 }
 function pmBulles(now) {
   const B = L4_T.comp.bulle,
-    jeu = (typeof IleDesCinq === 'object' && IleDesCinq.ouvert) || (typeof DernierToit === 'object' && DernierToit.ouvert),
+    jeu =
+      (typeof IleDesCinq === 'object' && IleDesCinq.ouvert) || (typeof DernierToit === 'object' && DernierToit.ouvert),
     vis = LB.on && !jeu && !lobOv() && !(typeof VITRINE === 'object' && VITRINE.ouverte) && !window.__noparole,
     pres = Object.values(PM.act).filter(A => A.g.visible && Math.hypot(LB.x - A.x, LB.z - A.z) < B.loin);
   if (PM.bu.e && (now > PM.bu.fin || !vis || !PM.act[PM.bu.e])) pmBulleFin();
@@ -238,7 +257,9 @@ function pmBulles(now) {
 setInterval(() => {
   if (
     PM.bu.e &&
-    (!LB.on || (typeof IleDesCinq === 'object' && IleDesCinq.ouvert) || (typeof DernierToit === 'object' && DernierToit.ouvert))
+    (!LB.on ||
+      (typeof IleDesCinq === 'object' && IleDesCinq.ouvert) ||
+      (typeof DernierToit === 'object' && DernierToit.ouvert))
   )
     pmBulleFin();
 }, 300);
@@ -252,7 +273,17 @@ function l4PersoCtx(look, sansTitre) {
     ti = sansTitre ? null : l4Titre(),
     c = ti ? parseInt(ti.c.slice(1), 16) : 0;
   return {
-    ctx: { vis: Lk.vis, coif: Lk.coif, peau: Lk.peau, chev: Lk.chev, c1: Lk.c1, c2: Lk.c2, coupe: T.coupe, pal: T.ami || '', titre: c },
+    ctx: {
+      vis: Lk.vis,
+      coif: Lk.coif,
+      peau: Lk.peau,
+      chev: Lk.chev,
+      c1: Lk.c1,
+      c2: Lk.c2,
+      coupe: T.coupe,
+      pal: T.ami || '',
+      titre: c
+    },
     cle: [Lk.vis, Lk.coif, Lk.peau, Lk.chev, Lk.c1, Lk.c2, T.id, c].join('.')
   };
 }
@@ -279,7 +310,11 @@ function pmStatueLieu() {
     uz = p[1] - B.z,
     n = Math.hypot(ux, uz) || 1,
     T = L4_T.statue;
-  return { x: p[0] + (ux / n) * T.d - (uz / n) * T.cote, z: p[1] + (uz / n) * T.d + (ux / n) * T.cote, ry: Math.atan2(ux, uz) };
+  return {
+    x: p[0] + (ux / n) * T.d - (uz / n) * T.cote,
+    z: p[1] + (uz / n) * T.d + (ux / n) * T.cote,
+    ry: Math.atan2(ux, uz)
+  };
 }
 function pmStatue() {
   if (!l4Cree()) {
@@ -367,7 +402,13 @@ function l4Etiquette(o) {
   }
   const P = l4Palier(o.q),
     n = l4ConfNeuves(o.q);
-  return ['Parler', l4CompNom(o.q) + ' · ' + P.nom.toLowerCase() + (n ? (l4Elle(o.q) ? ' · elle' : ' · il') + ' a quelque chose à te confier' : '')];
+  return [
+    'Parler',
+    l4CompNom(o.q) +
+      ' · ' +
+      P.nom.toLowerCase() +
+      (n ? (l4Elle(o.q) ? ' · elle' : ' · il') + ' a quelque chose à te confier' : '')
+  ];
 }
 function l4Act(o) {
   if (o.q === 'statue') return batOuvrir('hall', 'perso');

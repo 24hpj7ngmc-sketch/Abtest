@@ -374,10 +374,10 @@ const ok = (nom, v, d) => {
         bouton = el.querySelector('.pm-act'),
         texte = el.textContent;
       bouton.click();
+      const annonce = g.QQ.der; // lue tout de suite : si la première étape se fait sur place, son annonce la remplace aussitôt
       await new Promise(r => setTimeout(r, 100));
       const acc = Q.st,
-        marque = g.qtMarque(g.vieN(d)),
-        annonce = g.QQ.der;
+        marque = g.qtMarque(g.vieN(d));
       g.vieFicheFermer();
       // la limite : pas plus de QT_T.hab.actives à la fois
       let n = 1;
@@ -674,7 +674,7 @@ const ok = (nom, v, d) => {
         fini: !!s.ch.fini[1],
         allume: g.QM.obj.brasero.o.e,
         verse: [or0 - g.save.gold + g.QT_T.chap.cadeau[1].or, mb0 - g.matStock('mb')],
-        roc: !!g.QM.act.roc,
+        roc: !!g.QM.act.roc || (g.l4On() && !!g.PM.act.terre), // (lot 4) Roc est alors un compagnon : à la Mine ou à mes côtés (lobby/perso-monde.js)
         rocAMoi: g.hOk('terre'),
         aide: s.ch.der && s.ch.der.aide,
         annonce: g.QQ.der

@@ -22,19 +22,19 @@ const l4PEl = () => $('l4V'),
       .map(m => matSep(p[m]) + ' ' + MAT[m].n)
       .join(' + ') || 'gratuit';
 // ---- la vitrine 3D de mon perso : un seul cadre, repris à chaque dessin de la page (comme lobby/fiches.js)
-function l4Cadre(d) {
+function l4Cadre(d, sansTitre) {
   const p = d.querySelector('.l4-place');
   if (!p) return;
   const c = L4P.cadre || (L4P.cadre = document.createElement('div')),
-    ti = l4Titre(),
-    q = l4PersoCtx();
+    ti = sansTitre ? null : l4Titre(),
+    q = l4PersoCtx(null, sansTitre);
   c.className = 'fi-cadre l4-cadre';
   c.style.setProperty('--c', ti ? ti.c : '#dcc35a');
   L4P.q = {
     type: 'libre',
     cle: q.cle,
     coul: ti ? parseInt(ti.c.slice(1), 16) : 0xdcc35a,
-    haut: 2.25,
+    haut: ti ? 2.3 : 1.95,
     fab: () => {
       const m = mdlOf('l4.perso', q.ctx, q.cle, { cast: false, recv: false });
       m.rotation.y = Math.PI;
@@ -69,12 +69,25 @@ function l4CorpsAllure(d, sync, creation) {
       '</div>',
     mots = (k, T, cur) =>
       '<div class="l3-puces">' +
-      T.map((n, i) => `<button class="tchip l4-mot${i === cur ? ' sel' : ''}" type="button" data-k="${k}" data-v="${i}">${l4Esc(n)}</button>`).join('') +
+      T.map(
+        (n, i) =>
+          `<button class="tchip l4-mot${i === cur ? ' sel' : ''}" type="button" data-k="${k}" data-v="${i}">${l4Esc(n)}</button>`
+      ).join('') +
       '</div>',
     lab = t => `<label class="l3-lab">${t}</label>`;
   let h = '';
-  if (og === 'cheveux') h = lab('La coiffure') + mots('coif', K4.coiffures, Lk.coif) + lab('La couleur des cheveux') + coul('chev', K4.cheveux, Lk.chev);
-  else if (og === 'couleurs') h = lab('La couleur principale') + coul('c1', K4.couleurs, Lk.c1) + lab('La deuxième couleur') + coul('c2', K4.couleurs, Lk.c2);
+  if (og === 'cheveux')
+    h =
+      lab('La coiffure') +
+      mots('coif', K4.coiffures, Lk.coif) +
+      lab('La couleur des cheveux') +
+      coul('chev', K4.cheveux, Lk.chev);
+  else if (og === 'couleurs')
+    h =
+      lab('La couleur principale') +
+      coul('c1', K4.couleurs, Lk.c1) +
+      lab('La deuxième couleur') +
+      coul('c2', K4.couleurs, Lk.c2);
   else if (og === 'tenue') {
     const A = l4Tenues();
     h =
@@ -94,14 +107,19 @@ function l4CorpsAllure(d, sync, creation) {
       h +=
         lab('Ton titre de maître') +
         '<div class="l3-puces">' +
-        M.map(k => `<button class="tchip l4-mot${l4Titre().k === k ? ' sel' : ''}" type="button" data-titre="${k}" style="--c:${l4Branche(k).c}">« ${l4Esc(L4_SPE[k].titre)} »</button>`).join('') +
+        M.map(
+          k =>
+            `<button class="tchip l4-mot${l4Titre().k === k ? ' sel' : ''}" type="button" data-titre="${k}" style="--c:${l4Branche(k).c}">« ${l4Esc(L4_SPE[k].titre)} »</button>`
+        ).join('') +
         '</div>';
   } else h = lab('Le visage') + mots('vis', K4.visages, Lk.vis) + lab('La peau') + coul('peau', K4.peaux, Lk.peau);
   const ti = l4Titre();
   d.innerHTML =
     '<div class="l4-g"><div class="l4-place"></div>' +
     `<div class="l3-nom"><input id="l4Nom" type="text" maxlength="${L4_T.perso.nom}" value="${l4Esc(l4Nom())}" autocomplete="off" aria-label="Le nom de ton perso"></div>` +
-    (creation ? '' : `<p class="l4-sous">niveau ${l4Niv()}${ti ? ` · <b style="color:${ti.c}">« ${l4Esc(ti.n)} »</b>` : ''}</p>`) +
+    (creation
+      ? ''
+      : `<p class="l4-sous">niveau ${l4Niv()}${ti ? ` · <b style="color:${ti.c}">« ${l4Esc(ti.n)} »</b>` : ''}</p>`) +
     '</div><div class="l4-d">' +
     '<div class="pm-seg">' +
     [
@@ -114,9 +132,11 @@ function l4CorpsAllure(d, sync, creation) {
       .join('') +
     '</div>' +
     h +
-    (creation ? '<p class="pm-info">Fais tourner ton perso du doigt. Tu pourras tout changer plus tard, au Hall des héros.</p>' : '') +
+    (creation
+      ? '<p class="pm-info">Fais tourner ton perso du doigt. Tu pourras tout changer plus tard, au Hall des héros.</p>'
+      : '') +
     '</div>';
-  l4Cadre(d);
+  l4Cadre(d, creation);
   d.querySelectorAll('button[data-og]').forEach(
     b =>
       (b.onclick = () => {
@@ -276,14 +296,20 @@ function l4PageDesc() {
     titre: l4CompNom(e),
     niveau: P.nom,
     sous: ROLE[e] + ' · ' + D.travail + '.',
-    monnaies: [BPOR(), { texte: matSep(matStock('az')) + ' ' + MAT.az.n, couleur: MAT.az.c }, { texte: matSep(matStock('mb')) + ' ' + MAT.mb.n, couleur: MAT.mb.c }],
+    monnaies: [
+      BPOR(),
+      { texte: matSep(matStock('az')) + ' ' + MAT.az.n, couleur: MAT.az.c },
+      { texte: matSep(matStock('mb')) + ' ' + MAT.mb.n, couleur: MAT.mb.c }
+    ],
     lignes: [
       {
         id: 'ami',
         nom: 'Amitié',
         image: l4Mini(e),
         titre: P.nom + (P.suivant ? ' · ' + Math.floor(P.am) + ' sur ' + P.suivant : ' · au plus haut'),
-        sous: neuf ? il.replace(/^./, x => x.toUpperCase()) + ' a quelque chose à te confier' : 'plus tu joues avec ' + (l4Elle(e) ? 'elle' : 'lui') + ', plus ' + il + ' se confie',
+        sous: neuf
+          ? il.replace(/^./, x => x.toUpperCase()) + ' a quelque chose à te confier'
+          : 'plus tu joues avec ' + (l4Elle(e) ? 'elle' : 'lui') + ', plus ' + il + ' se confie',
         pastille: neuf ? 'new' : ''
       },
       boutique('c', 'Compétence', KIT[e].skill),
@@ -291,7 +317,12 @@ function l4PageDesc() {
       {
         id: 'travail',
         nom: 'Travail',
-        titre: bn < 1 ? 'En attendant ' + D.batN : l4BonusBranche(e) ? '+' + L4_T.comp.bonus[c.c] + ' % ' + D.bonusN : D.travail,
+        titre:
+          bn < 1
+            ? 'En attendant ' + D.batN
+            : l4BonusBranche(e)
+              ? '+' + L4_T.comp.bonus[c.c] + ' % ' + D.bonusN
+              : D.travail,
         sous:
           bn < 1
             ? 'sa boutique et son travail ouvriront avec son bâtiment'
@@ -302,8 +333,16 @@ function l4PageDesc() {
       {
         id: 'suit',
         nom: 'Avec toi',
-        titre: suit ? il.replace(/^./, x => x.toUpperCase()) + ' part avec toi' : il.replace(/^./, x => x.toUpperCase()) + ' reste sur l’île',
-        sous: l4Places() + (l4Places() > 1 ? ' places' : ' place') + ' · ' + (l4Places() < L4_T.comp.places.length ? 'la deuxième au niveau ' + L4_T.comp.places[1] + ' de l’île' : 'deux compagnons au plus'),
+        titre: suit
+          ? il.replace(/^./, x => x.toUpperCase()) + ' part avec toi'
+          : il.replace(/^./, x => x.toUpperCase()) + ' reste sur l’île',
+        sous:
+          l4Places() +
+          (l4Places() > 1 ? ' places' : ' place') +
+          ' · ' +
+          (l4Places() < L4_T.comp.places.length
+            ? 'la deuxième au niveau ' + L4_T.comp.places[1] + ' de l’île'
+            : 'deux compagnons au plus'),
         prix: {
           texte: suit ? 'Laisser' : 'Emmener',
           fait: () => {
@@ -327,7 +366,10 @@ function l4CorpsAmi(d, e) {
     conf = [1, 2, 4];
   let h =
     `<div class="l4-jauge" style="--c:${hc(e)}"><i style="width:${Math.min(100, (P.am / max) * 100).toFixed(1)}%"></i>` +
-    T.map((v, i) => `<span style="left:${((v / max) * 100).toFixed(1)}%" class="${P.p >= i ? 'ok' : ''}" title="${l4Esc(L4_AMITIE[i])}"></span>`).join('') +
+    T.map(
+      (v, i) =>
+        `<span style="left:${((v / max) * 100).toFixed(1)}%" class="${P.p >= i ? 'ok' : ''}" title="${l4Esc(L4_AMITIE[i])}"></span>`
+    ).join('') +
     '</div>' +
     `<p class="l4-sous"><b>${l4Esc(P.nom)}</b> · ${Math.floor(P.am)} points${P.suivant ? ' · encore ' + Math.ceil(P.suivant - P.am) + ' pour « ' + l4Esc(L4_AMITIE[P.p + 1].toLowerCase()) + ' »' : ''}</p>`;
   for (let p = 1; p < T.length; p++) {
@@ -359,13 +401,21 @@ function l4CorpsArbre(d) {
     N = l4Niveau(),
     C = L4_T.arbre.couts,
     Br = L4_BRANCHES.find(b => b.id === L4P.br) || L4_BRANCHES[0],
-    pips = k => '<span class="l4-pips">' + C.map((_, j) => `<i class="${j < l4Cases(k) ? 'on' : ''}"></i>`).join('') + '</span>';
+    pips = k =>
+      '<span class="l4-pips">' + C.map((_, j) => `<i class="${j < l4Cases(k) ? 'on' : ''}"></i>`).join('') + '</span>';
   let h =
     '<div class="l4-haut"><div class="pm-seg l4-pre">' +
-    s.arbre.map((_, i) => `<button type="button" class="${i === s.pre ? 'on' : ''}" data-pre="${i}">Préréglage ${i + 1}</button>`).join('') +
+    s.arbre
+      .map(
+        (_, i) =>
+          `<button type="button" class="${i === s.pre ? 'on' : ''}" data-pre="${i}">Préréglage ${i + 1}</button>`
+      )
+      .join('') +
     '</div>' +
     `<p class="l4-pts"><b>${l4Libres()}</b> ${l4Libres() > 1 ? 'points libres' : 'point libre'} sur ${l4Points()} · niveau ${N.niv}` +
-    (N.pour ? ` <span class="l4-xp"><i style="width:${((N.dans / N.pour) * 100).toFixed(0)}%"></i></span> ${N.dans} / ${N.pour} XP` : ' (maximum)') +
+    (N.pour
+      ? ` <span class="l4-xp"><i style="width:${((N.dans / N.pour) * 100).toFixed(0)}%"></i></span> ${N.dans} / ${N.pour} XP`
+      : ' (maximum)') +
     '</p></div>' +
     '<div class="l4-brs">' +
     L4_BRANCHES.map(
@@ -401,7 +451,11 @@ function l4CorpsArbre(d) {
   // d'abord ceux de la branche regardée, puis les ouverts
   duos
     .slice()
-    .sort((a, b) => b.ouvert - a.ouvert || Br.spe.includes(b.a) + Br.spe.includes(b.b) - (Br.spe.includes(a.a) + Br.spe.includes(a.b)))
+    .sort(
+      (a, b) =>
+        b.ouvert - a.ouvert ||
+        Br.spe.includes(b.a) + Br.spe.includes(b.b) - (Br.spe.includes(a.a) + Br.spe.includes(a.b))
+    )
     .forEach(D => {
       h += D.ouvert
         ? `<div class="l4-duo ok"><b>★ ${l4Esc(D.n)}</b><small>${l4Esc(L4_SPE[D.a].n)} + ${l4Esc(L4_SPE[D.b].n)} · ${l4Esc(D.t)}</small></div>`
@@ -440,7 +494,9 @@ function l4CorpsComps(d) {
   const eq = l4Equipe();
   d.innerHTML =
     `<p class="l4-sous">Avec toi : <b>${eq.length} sur ${l4Places()}</b>` +
-    (l4Places() < L4_T.comp.places.length ? ' · la deuxième place au niveau ' + L4_T.comp.places[1] + ' de l’île' : '') +
+    (l4Places() < L4_T.comp.places.length
+      ? ' · la deuxième place au niveau ' + L4_T.comp.places[1] + ' de l’île'
+      : '') +
     '</p>' +
     L4_COMPS.map(e => {
       const D = L4_COMP[e],
@@ -460,7 +516,10 @@ function l4CorpsComps(d) {
               l4Palier(e).nom.toLowerCase()
         ) +
         '</small></span>' +
-        (why ? '<em class="l3-bt">🔒</em>' : bpBtn('l4fiche" data-e="' + e, 'Fiche') + bpBtn('l4emm" data-e="' + e, suit ? 'Laisser' : 'Emmener', false, suit ? '' : 'or')) +
+        (why
+          ? '<em class="l3-bt">🔒</em>'
+          : bpBtn('l4fiche" data-e="' + e, 'Fiche') +
+            bpBtn('l4emm" data-e="' + e, suit ? 'Laisser' : 'Emmener', false, suit ? '' : 'or')) +
         '</div>'
       );
     }).join('') +
@@ -493,7 +552,13 @@ function l4ElemHtml(achat) {
       return bpRow(
         'el-' + e,
         `<span style="color:${EL[e].c}">${EL[e].n}</span>`,
-        e === 'neutre' ? 'ton perso part sans élément' : a ? 'à ton perso' : achat ? 'à acheter une fois' : 'à acheter au Hall des éléments',
+        e === 'neutre'
+          ? 'ton perso part sans élément'
+          : a
+            ? 'à ton perso'
+            : achat
+              ? 'à acheter une fois'
+              : 'à acheter au Hall des éléments',
         a
           ? bpBtn('l4el" data-e="' + e, e === cur ? 'Choisi ✓' : 'Choisir', e === cur, e === cur ? '' : 'or')
           : achat
@@ -582,7 +647,9 @@ const l4PageElem = achat => ({
           id: 'comps',
           nom: 'Compagnons',
           image: eq.length ? l4Mini(eq[0]) : '',
-          titre: eq.length ? eq.map(l4CompNom).join(' et ') + (eq.length > 1 ? ' partent' : ' part') + ' avec toi' : 'Personne ne part avec toi',
+          titre: eq.length
+            ? eq.map(l4CompNom).join(' et ') + (eq.length > 1 ? ' partent' : ' part') + ' avec toi'
+            : 'Personne ne part avec toi',
           sous: la.length + ' sur ' + L4_COMPS.length + ' ont rejoint le crew',
           pastille: neuf ? 'new' : ''
         },
@@ -590,7 +657,12 @@ const l4PageElem = achat => ({
           id: 'elmoi',
           nom: 'Élément',
           titre: EL[l4El()].n,
-          sous: (l4S().els.length ? l4S().els.map(e => EL[e].n).join(', ') : 'aucun pour l’instant') + ' · ils s’achètent au Hall des éléments'
+          sous:
+            (l4S().els.length
+              ? l4S()
+                  .els.map(e => EL[e].n)
+                  .join(', ')
+              : 'aucun pour l’instant') + ' · ils s’achètent au Hall des éléments'
         },
         {
           id: 'heros',
@@ -612,7 +684,9 @@ const l4PageElem = achat => ({
           corps: l4CorpsArbre,
           action: () => ({
             texte: 'TOUT REPRENDRE',
-            sous: L4_T.arbre.reprendre ? L4_T.arbre.reprendre + ' or' : 'gratuit · les points du préréglage ' + (l4S().pre + 1) + ' reviennent',
+            sous: L4_T.arbre.reprendre
+              ? L4_T.arbre.reprendre + ' or'
+              : 'gratuit · les points du préréglage ' + (l4S().pre + 1) + ' reviennent',
             desactive: !l4Depense(),
             raison: 'Aucun point dépensé dans ce préréglage',
             fait: () => l4Reprendre() && batSync()
@@ -631,7 +705,9 @@ const l4PageElem = achat => ({
     nom: l4CompNom(e),
     image: l4Mini(e),
     titre: 'Sa boutique · ' + KIT[e].skill + ' niv. ' + l4C(e).c,
-    sous: l4Travaille(e) ? 'il y travaille : +' + L4_T.comp.bonus[l4C(e).c] + ' % ' + L4_COMP[e].bonusN : (l4Elle(e) ? 'elle' : 'il') + ' part avec toi',
+    sous: l4Travaille(e)
+      ? 'il y travaille : +' + L4_T.comp.bonus[l4C(e).c] + ' % ' + L4_COMP[e].bonusN
+      : (l4Elle(e) ? 'elle' : 'il') + ' part avec toi',
     fait: () => {
       batFermer();
       if (typeof l3PageFermer === 'function') l3PageFermer();
@@ -648,7 +724,14 @@ const l4PageElem = achat => ({
   window.l4LigneBat = (R, id) => {
     if (!l4On()) return;
     const e = L4_COMPS.find(x => L4_COMP[x].bat === id);
-    if (e && l4CompLa(e)) R.lignes = R.lignes.concat([Object.assign(ligneComp(e), { sous: l4Travaille(e) ? 'elle y travaille : +' + L4_T.comp.bonus[l4C(e).c] + ' % ' + L4_COMP[e].bonusN : 'elle part avec toi' })]);
+    if (e && l4CompLa(e))
+      R.lignes = R.lignes.concat([
+        Object.assign(ligneComp(e), {
+          sous: l4Travaille(e)
+            ? 'elle y travaille : +' + L4_T.comp.bonus[l4C(e).c] + ' % ' + L4_COMP[e].bonusN
+            : 'elle part avec toi'
+        })
+      ]);
   };
   // ---- le Hall des éléments : les éléments de mon perso s'y achètent
   const elem = BATD.elem;
@@ -680,7 +763,12 @@ function l4Portail(o, jeu) {
     nom: 'Mon perso',
     image: l4MiniMoi(),
     titre: l4Nom() + ' · niv. ' + l4Niv() + ' · ' + EL[l4El()].n,
-    sous: 'préréglage ' + (l4S().pre + 1) + ' : ' + l4PreResume() + (eq.length ? ' · avec ' + eq.map(l4CompNom).join(' et ') : '')
+    sous:
+      'préréglage ' +
+      (l4S().pre + 1) +
+      ' : ' +
+      l4PreResume() +
+      (eq.length ? ' · avec ' + eq.map(l4CompNom).join(' et ') : '')
   });
   o.pages.l4 = {
     titre: 'Mon perso',
@@ -690,7 +778,14 @@ function l4Portail(o, jeu) {
       d.innerHTML =
         '<label class="l3-lab">Le préréglage de ton arbre (on en change gratuitement ici)</label>' +
         s.arbre
-          .map((_, i) => bpRow('pre' + i, 'Préréglage ' + (i + 1), l4Esc(l4PreResume(i)), bpBtn('l4pre" data-i="' + i, i === s.pre ? 'Choisi ✓' : 'Choisir', i === s.pre, i === s.pre ? '' : 'or')))
+          .map((_, i) =>
+            bpRow(
+              'pre' + i,
+              'Préréglage ' + (i + 1),
+              l4Esc(l4PreResume(i)),
+              bpBtn('l4pre" data-i="' + i, i === s.pre ? 'Choisi ✓' : 'Choisir', i === s.pre, i === s.pre ? '' : 'or')
+            )
+          )
           .join('') +
         '<label class="l3-lab">Son élément pour cette partie</label><div class="pm-puces">' +
         ['neutre']
@@ -701,9 +796,16 @@ function l4Portail(o, jeu) {
               : `<button class="pm-puce lock" type="button" style="--c:${EL[e].c}" data-lock="${e}">${EL[e].n}</button>`
           )
           .join('') +
-        '</div><label class="l3-lab">Tes compagnons (' + eq.length + ' sur ' + l4Places() + ')</label><div class="pm-puces">' +
+        '</div><label class="l3-lab">Tes compagnons (' +
+        eq.length +
+        ' sur ' +
+        l4Places() +
+        ')</label><div class="pm-puces">' +
         L4_COMPS.filter(l4CompLa)
-          .map(e => `<button class="pm-puce${eq.includes(e) ? ' on' : ''}" type="button" style="--c:${hc(e)}" data-comp="${e}">${l4Esc(l4CompNom(e))}</button>`)
+          .map(
+            e =>
+              `<button class="pm-puce${eq.includes(e) ? ' on' : ''}" type="button" style="--c:${hc(e)}" data-comp="${e}">${l4Esc(l4CompNom(e))}</button>`
+          )
           .join('') +
         '</div><p class="pm-info">Pour l’instant, la partie se joue encore avec ton héros : ton perso, son arbre et ses compagnons y entreront plus tard. L’XP de la partie va déjà à ton perso, et l’amitié à tes compagnons.</p>';
       d.querySelectorAll('button[data-a="l4pre"]').forEach(
@@ -720,7 +822,11 @@ function l4Portail(o, jeu) {
             sync();
           })
       );
-      d.querySelectorAll('button[data-lock]').forEach(b => (b.onclick = () => toast('Élément ' + EL[b.dataset.lock].n + ' : il s’achète pour ton perso au Hall des éléments')));
+      d.querySelectorAll('button[data-lock]').forEach(
+        b =>
+          (b.onclick = () =>
+            toast('Élément ' + EL[b.dataset.lock].n + ' : il s’achète pour ton perso au Hall des éléments'))
+      );
       d.querySelectorAll('button[data-comp]').forEach(
         b =>
           (b.onclick = () => {

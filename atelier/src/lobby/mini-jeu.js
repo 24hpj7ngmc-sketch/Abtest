@@ -159,7 +159,13 @@ function mjLignes(o) {
     const r = L4.partie,
       v = '+' + r.xp + ' XP' + (r.niv > 0 ? ' · niveau ' + l4Niv() + ' !' : '');
     L.push({ t: l4Nom() + ' : ' + v, fort: r.niv > 0, cle: 'perso', lab: l4Nom(), val: v });
-    if (r.eq.length) L.push({ t: 'Amitié : ' + r.eq.map(l4CompNom).join(' et '), cle: 'amitie', lab: 'Amitié', val: r.eq.map(l4CompNom).join(' et ') });
+    if (r.eq.length)
+      L.push({
+        t: 'Amitié : ' + r.eq.map(l4CompNom).join(' et '),
+        cle: 'amitie',
+        lab: 'Amitié',
+        val: r.eq.map(l4CompNom).join(' et ')
+      });
     L4.partie = null;
   }
   if (o.pk > 1 && o.gold > 0) L.push({ t: 'Gains ×' + payT(o.pk), cle: 'mult', lab: 'Gains', val: '×' + payT(o.pk) });
