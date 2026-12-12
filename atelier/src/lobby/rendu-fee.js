@@ -501,6 +501,7 @@ function rnCristauxPlan() {
         if (Math.hypot(x, z) > RI - 10) continue;
         const y = hAt(x, z);
         if (palNeige(x, z)) continue;
+        if (typeof l3Arbre === 'function' && !l3Arbre(x, z, 3)) continue; // pas de grappe dans un chantier « Bientôt » (le livre, lot 3)
         const q = Math.round((x + VH) / VC) + Math.round((z + VH) / VC) * VW,
           w = EAU.W[q],
           pied = w > 0.02 && w <= 0.6; // (12/12) les pieds dans l'eau, au ras de la rive : c'est là que sont les grappes des images de la commande

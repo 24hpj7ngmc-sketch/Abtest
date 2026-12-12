@@ -1,8 +1,72 @@
 # Fiche : le livre devient le jeu (commande `LE_LIVRE` du 12/12 de Grand Dieu tout-puissant)
 
 **Lot 1 « la vie du village » : fait, version V22.13, publié sur `main` le 12/12 après le « go » de Grand Dieu tout-puissant. Ses questions sont repoussées (`claude/a-plus-tard.md`).**
-**Lot 2 « les quêtes » : fait, version V22.14, sur la branche `claude/beautiful-tesla-agkpuj`. Pas publié : j'attends le « go » sur les captures.**
-Les lots 3 et 4 ne sont pas commencés.
+**Lot 2 « les quêtes » : fait, version V22.14.**
+**Lot 3 « les bâtiments “Bientôt” et la nouvelle économie » : fait, version V22.15, sur la branche `claude/tender-hawking-mhgaez`. Pas publié : j'attends le « go » de Grand Dieu tout-puissant sur les captures.**
+Le lot 4 n'est pas commencé.
+
+# LOT 3 · les bâtiments « Bientôt » et la nouvelle économie (V22.15)
+
+Tout est **sur l'île d'essai seulement** (grande île, niveau 6), derrière le bouton DEV « Le livre · lot 3 » (il éteint tout d'un coup et remet les noms, la Mine et le Marchand d'avant).
+Les vraies îles ne changent pas (contrôlé par le test). Les mini-jeux et leur contrat ne sont pas touchés. **Rien de nouveau sur le serveur du crew.**
+La sauvegarde : une seule nouvelle clé, `l3` ; rien de renommé, rien d'enlevé. Les 14 bâtiments du jeu n'ont pas bougé ; leur style et `dessin/` ne sont pas touchés.
+
+- **Garde-fou : OK.**
+- **Tests lancés** : `tests/runbientot.js` (nouveau, ≈ 1 min, « tout passe ») ; `tests/runvie.js` et `tests/runquetes.js` (lots 1 et 2, « tout passe ») ; les captures `tests/bientotshot.js` avec le vrai three.js r128 (aucune erreur).
+- **Tests sautés : la série complète (`tout.sh`), la série éclair `./vite.sh`, `runrendu`, les séries de Dernier Toit et de L'Île des Cinq (leur code n'est pas touché), les tests de l'Atelier (`dessin/`, pas touché ; le garde-fou n'a pas pu contrôler ses pages : clone partiel).**
+- **Le Direct** : pas utilisé. Le chantier, le Moulin, la Serre et le mât sont assemblés avec le kit dans `lobby/bientot-modeles.js`, comme aux lots 1 et 2.
+- **Retouches hors du lot** (petites) : `recoltes.js` (la Mine donne de l'Alzium), `gains.js` et `mini-jeu.js` du lobby (la ligne « Butin : Marbrufle » de l'écran de fin ; le code des mini-jeux n'est pas touché), `packs.js`, `rendu-herbe.js`, `rendu-fee.js` (ni arbre, ni herbe haute, ni cristal dans un chantier), `planG.js` (la carte), `boucle.js`, `outils.js`, `dev.js`, `etat.js`, `progression.js`, `page.html`, `style.css`.
+
+## Les captures du lot 3 (`claude/livre/bientot-*.png`)
+
+- Chantiers : `bientot-chantier-colisee` (un grand), `-marche`, `-tfeu` (un temple), `-garde3` (un petit), `-trophees` (la Grand-Place), `-nuit`, `bientot-chantiers-ciel`, `bientot-chantier-haut`.
+- Pages : `bientot-page-*` (la page « Bientôt », l'Atelier des bâtisseurs « Nouveaux », la Mine d'Alzium).
+- Économie : `bientot-moulin-*`, `bientot-serre-*` (à bâtir, en chantier, bâti, récolte).
+- `bientot-siege-*` (le siège du crew au Palais, la bannière), `bientot-marchand` (le marchand ambulant), `bientot-dev`.
+
+## Ce qui est fait
+
+- **Les 22 bâtiments « Bientôt » (3.1)** : 32 places (les 3 terrains, les 6 temples et les 4 tours comptent chacun). Chaque place est un chantier : palissade, échafaudage, mur commencé, pierres taillées, treuil qui tourne, et un grand panneau à cadenas (couleur `#5a4636`) « BIENTÔT · nom · niveau N de l'île ». Toucher le panneau (ou le bouton d'action) ouvre la petite page « Bientôt » : le nom et le rôle en une ligne. La Place des trophées est faite de socles vides autour de la Grand-Place. Les chantiers sont sur la carte (un cadenas).
+- **Le recalage sur le plan G** : chaque place part du croquis et glisse jusqu'au premier endroit libre (ni bâtiment, ni chemin, ni rivière, ni eau, ni pente forte). 17 places sur 32 n'ont pas bougé ; le plus grand glissement est de 51 m (les Bains). Arbres, herbe haute et cristaux s'écartent du chantier.
+- **Ce qui ouvre à chaque niveau (3.2)** : la table `L3_NIV` (tête de `lobby/bientot-table.js`) ; les propositions sont marquées `prop` et se changent d'un chiffre.
+- **La nouvelle économie (3.3)** : le **Moulin** (or) et la **Serre céleste** (éclats) s'ouvrent pour de bon : on les bâtit à l'Atelier des bâtisseurs ou sur place, le chantier dure, puis ils produisent, on récolte, on les améliore (6 niveaux). La Mine devient la **Mine d'Alzium** : elle donne de l'Alzium, plus d'or. Le **Marbrufle** tombe parfois comme butin d'une partie (une ligne sur l'écran de fin). Les Carrières restent fermées.
+- **Les rôles (3.4)** : l'**Atelier des bâtisseurs** a une ligne « Nouveaux » : c'est là qu'on achète les nouveaux bâtiments (les fermés y sont en gris, avec leur niveau). Le **Palais** est le **siège du crew** : nom, blason (8), couleurs (8), adjoints, invités ; la bannière du crew flotte au Palais et sur la Grand-Place. Le **Marchand** est **ambulant** : 4 offres qui changent chaque jour, dont une rare (plan de décor, tenue, œuf de dragon). La Mairie garde les villageois.
+- **DEV** : allumer/éteindre le lot, finir un chantier, tout bâtir, remplir les récoltes, passer au jour suivant (marchand), remettre à zéro.
+
+## Le barème du lot 3 (une seule table : `L3_T`, en tête de `atelier/src/lobby/bientot-table.js`)
+
+| Quoi | Chiffre |
+|---|---|
+| Moulin, or par heure (niveaux 1 à 6) | 30 / 45 / 65 / 90 / 120 / 160 |
+| Serre céleste, éclats par heure (niveaux 1 à 6) | 8 / 12 / 17 / 23 / 30 / 40 |
+| Réserve pleine | 8 h de production ; récolte possible dès 10 or / 5 éclats |
+| Prix d'un niveau | 0,6 × le prix du même niveau de la Mine |
+| Durée du chantier (niveaux 1 à 6) | 1 min / 5 min / 20 min / 1 h / 3 h / 8 h ; finir tout de suite : 5 éclats par minute restante |
+| Mine d'Alzium | 0,25 Alzium pour 1 or d'avant |
+| Butin d'une partie | 3 chances sur 10 ; 10 à 30 Marbrufle ; le double pour une victoire |
+| Siège du crew | 2 adjoints ; nom de 18 lettres au plus |
+| Marchand ambulant | 3 offres communes + 1 rare par jour (11 communes, 7 rares dans `L3_OFFRES`) |
+| Chantier | clairière de 9 m autour ; le panneau se lit à 4,5 m ; recalage cherché jusqu'à 75 m, pente 3,5 m au plus |
+
+Ce qui ouvre (`L3_NIV`) — validé : la table de la commande. **Propositions** : Tour des défis 4 ; Auberge et Atelier de couture 3 ; terrains 2 / 4 / 6 ; temples Feu 1, Eau 2, Nature 3, Terre 4, Élec 5, Vent 6.
+
+## Ce qui n'est pas vérifié
+
+- Pas essayé sur un vrai téléphone (le toucher du panneau, la vitesse avec 32 chantiers).
+- Le siège du crew ne va pas sur le serveur : nom, blason et couleurs restent sur ton téléphone ; les adjoints demandent de vrais membres ; « accueillir les invités » est un réglage qui ne fait encore rien.
+- Les tenues et les œufs achetés au marchand sont seulement rangés dans la sauvegarde (rien à en faire avant un autre lot).
+- L'île d'essai est au niveau 6 : on ne voit pas l'effet des niveaux (un chantier qui s'ouvre) en jouant, seulement dans la table et le test.
+- Le Musée donne toujours de l'or et le Hall des éclats, comme avant.
+- Plusieurs places tombent sur la montagne enneigée (le croquis les met là).
+- Les modèles du Moulin et de la Serre sont provisoires (kit).
+
+## Questions (aucune ne bloque)
+
+1. Le Moulin : je prends le moulin à vent du dessinateur (`dessin/modeles/lobby/studio-moulin-a-vent.js`) ? Et sa tour de guet pour les Tours de garde ? Il faut ton accord pour les faire entrer dans le jeu.
+2. Les niveaux proposés ci-dessus te vont ?
+3. Les offres et les prix du marchand ambulant, les chiffres du Moulin et de la Serre : à ton goût ?
+4. Le siège du crew sur le serveur (pour que les membres voient le même blason) : à faire, et quand ?
+5. Le Musée et le Hall : ils gardent leur or et leurs éclats ?
 
 # LOT 2 · les quêtes (V22.14)
 

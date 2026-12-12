@@ -337,7 +337,7 @@ function lmObjets() {
   const R = lmRoot(),
     plan = l3Plan();
   // l'écriture des panneaux s'assombrit la nuit (le nouveau rendu : RN.A.nuit)
-  const jour = 1 - 0.62 * Math.min(1, ((typeof RN === 'object' && RN && RN.A && RN.A.nuit) || 0) * 1.5);
+  const jour = 1 - 0.38 * Math.min(1, ((typeof RN === 'object' && RN && RN.A && RN.A.nuit) || 0) * 1.5);
   let fab = 0,
     change = false;
   LM.reste = false;

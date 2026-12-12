@@ -175,6 +175,11 @@ const RACINE = path.resolve(__dirname, '..', '..'),
     g.matGagner({ az: 420, mb: 2600 });
   });
   await p.waitForFunction(() => __g().l3On() && Object.keys(__g().LM.sites).length >= 32, null, { timeout: 120000 });
+  // les arbres des packs se retirent des clairières (un nouveau semis) : on attend qu'il soit posé
+  await img(30);
+  await p
+    .waitForFunction(() => __g().PKS.sig === __g().pksSig() && !__g().PKS.refaire, null, { timeout: 180000 })
+    .catch(() => {});
   await img(30);
   for (const n of noms) {
     const t0 = Date.now();
@@ -183,7 +188,7 @@ const RACINE = path.resolve(__dirname, '..', '..'),
       for (const [id, D, da, haut, pitch] of [
         ['colisee', 21, 0.35, 3.2, 0.06],
         ['marche', 15, -0.3, 2.4, 0.04],
-        ['tfeu', 10, 0.3, 2, 0.02],
+        ['tfeu', 12, -0.55, 2.2, 0.04],
         ['garde3', 9, -0.25, 2, 0.02],
         ['trophees', 15, 0.5, 3, -0.02]
       ]) {

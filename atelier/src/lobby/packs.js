@@ -285,7 +285,6 @@ function pksLibre(x, z, pad, partout) {
   if (payNearRiv(x, z, pad + 1)) return false;
   if (packsDans(x, z, 6) && pksCheminD(x, z) < pad + 2.2) return false;
   for (const B of save.vil) if (Math.hypot(B.x - x, B.z - z) < rOf(B) + pad) return false;
-  if (typeof l3Arbre === 'function' && !l3Arbre(x, z, pad)) return false; // (le livre, lot 3) ni arbre ni buisson dans un chantier (lobby/bientot.js)
   // (nouveau rendu, bloc D) ni arbre ni buisson dans un biome posé (lobby/rendu-biomes.js)
   if (typeof bioVus === 'function' && bioVus())
     for (const B of BIO.L) if (Math.hypot(B.x - x, B.z - z) < B.R + pad) return false;
@@ -703,6 +702,7 @@ function pksSemer(lib) {
   const add = (k, x, z, sc) => {
     const a = rnd() * 6.2832;
     if (bio.some(B => Math.hypot(B.x - x, B.z - z) < B.R + 0.5)) return;
+    if (typeof l3Arbre === 'function' && !l3Arbre(x, z, 0.5)) return; // (le livre, lot 3) ni dans la clairière d'un chantier « Bientôt » (lobby/bientot.js) ; le hasard est tiré quand même
     pose.push([k, x, hAt(x, z) - 0.08, z, a, lib[k].s * sc]);
     if (/Tree/.test(k)) obs.push([x, z, 0.55 * sc]);
     else if (/Rock/.test(k))
