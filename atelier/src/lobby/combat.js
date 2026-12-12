@@ -473,6 +473,13 @@ function cbMuzzle(o, d) {
 // o : { crit, tete, kx, kz (recul en m), stun }
 function cbHurt(g, dmg, el, o) {
   o = o || {};
+  // (le livre, lot 1) un villageois : il sursaute, proteste, s'enfuit et s'en souvient ; pas de vie, pas de chiffre (lobby/vie-coups.js)
+  if (g.k === 'pnj') {
+    vieCoup(g.ref, o, el);
+    if (CB.grp) CB.grp.n++;
+    else ath.touche({});
+    return;
+  }
   if (g.k === 'man') cbHurtMan(g.ref, dmg, el, o, g.y + g.h * 0.8);
   else if (g.k === 'dra')
     drgHurt(g, dmg, el, o); // (V17.5) le dragon du ciel : des étincelles, pas de vie (lobby/dragon.js)
@@ -546,7 +553,7 @@ function cbAoe(x, z, r, dmg, el, o) {
 function cbAoe1(x, z, r, dmg, el, o) {
   o = o || {};
   let n = 0;
-  for (const g of cbTargets()) {
+  for (const g of cbTargets().concat(vieCibles())) {
     const d = Math.hypot(g.x - x, g.z - z);
     if (d > r + g.r) continue;
     const l = d || 1,
@@ -567,7 +574,7 @@ function cbSeg1(x1, z1, x2, z2, w, dmg, el, o) {
     l2 = vx * vx + vz * vz || 1,
     l = Math.sqrt(l2);
   let n = 0;
-  for (const g of cbTargets()) {
+  for (const g of cbTargets().concat(vieCibles())) {
     const t = Math.max(0, Math.min(1, ((g.x - x1) * vx + (g.z - z1) * vz) / l2));
     if (Math.hypot(g.x - x1 - vx * t, g.z - z1 - vz * t) > w + g.r) continue;
     const kn = o.kn || 0;
@@ -601,7 +608,7 @@ function cbFire1(release) {
     he = elH(tHero),
     has = x => el === x || he === x,
     // (V17.5) cibS : les cibles au sol (mannequins, joueurs) ; cib : avec le dragon du ciel, que seuls les tirs touchent (ni le lance-flammes, ni les passifs, ni les zones au sol)
-    cibS = cbTargets(),
+    cibS = cbTargets().concat(vieCibles()), // (le livre, lot 1) les villageois de l'île d'essai se touchent aussi
     cib = cibS.concat(drgCibles(), bebCibles()),
     o = cbEye(),
     d0 = cbDir(o, cib),
@@ -783,7 +790,7 @@ function cbTick(dt, now) {
     ath.visee &&
     !WT[tWeap].scope &&
     CB.cd <= 0 &&
-    cbOnTarget(cbEye(), cbTargets().concat(drgCibles(), bebCibles()))
+    cbOnTarget(cbEye(), cbTargets().concat(drgCibles(), bebCibles(), vieCibles()))
   )
     cbFire(false);
   // le recul subi retombe vite ; un ralentissement dure un instant

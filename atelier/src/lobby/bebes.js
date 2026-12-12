@@ -116,6 +116,7 @@ function bebMasque(B) {
 function bebTuerMasque(B, i) {
   const k = bebCode() + '|' + B.id;
   BEB.mk[k] = BEB.mk[k] | 0 | (1 << i);
+  if (B.dr.every((_, j) => (bebMasque(B) | BEB.mk[k]) & (1 << j))) vieBebes(B, 'defense'); // (le livre, lot 1) toute la bande est tombée : le village respire
   if (B.id.startsWith('dev')) return;
   const n = B.id.slice(B.id.lastIndexOf(':') + 1),
     m = bebMasque(B) | BEB.mk[k];
@@ -379,6 +380,7 @@ function bebTick(dt, now) {
     if (!A.a && vivants && reste > BEB.avis) {
       A.a = true;
       ath.alerte('🐉 Une bande de bébés dragons arrive · ' + vivants + ' dragons', { duree: 5, cle: 'beb' + B.id });
+      vieBebes(B, 'attaque'); // (le livre, lot 1) le village s'en inquiète (lobby/vie-village.js)
     }
     if (!A.d && vivants && reste <= BEB.avis) {
       A.d = true;

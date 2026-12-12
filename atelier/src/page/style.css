@@ -4118,3 +4118,98 @@ html.pivert .pm-l.amel {
 html.pivert .pm-prix:active {
   background: rgba(220, 195, 90, 0.14);
 }
+
+/* (le livre, lot 1) la vie du village, sur son île d'essai : le visage de l'encart, la fiche d'un villageois, le détail de l'humeur (lobby/vie-fiche.js, #vieV) */
+.ath-encart.vie-enc {
+  padding-right: 44px;
+  min-height: 40px;
+}
+.vie-visage {
+  position: absolute;
+  right: 7px;
+  top: 6px;
+  width: 30px;
+  height: 30px;
+  pointer-events: auto;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+}
+.vie-visage::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.vie-visage svg,
+.vie-v {
+  display: block;
+  flex: none;
+}
+#vieV .pm-l {
+  box-sizing: border-box;
+}
+#vieV .pm-l.amel .pm-val b {
+  color: var(--gold);
+}
+#vieV .pm-l .vie-ph {
+  object-fit: contain;
+  background: rgba(0, 0, 0, 0.25);
+}
+#vieV .pm-l .pm-val small {
+  white-space: normal;
+  line-height: 1.2;
+}
+#vieV .bp-page {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#vieV .bp-r.vie-ok {
+  border-color: var(--pv-vert, #7da35a);
+}
+.vie-pts {
+  flex: none;
+  min-width: 44px;
+  text-align: right;
+  font: 800 16px var(--display);
+}
+.vie-pts.p {
+  color: var(--pv-vert, #7da35a);
+}
+.vie-pts.m {
+  color: var(--pv-rouge, #c23f55);
+}
+.vie-pct {
+  flex: none;
+  font: 800 15px var(--display);
+  color: var(--gold);
+}
+.vie-jauge {
+  position: relative;
+  height: 12px;
+  margin: 4px 8px 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c23f55, #b9a68a 45%, #7da35a);
+  border: 1px solid var(--line);
+}
+.vie-jauge i {
+  position: absolute;
+  top: -5px;
+  width: 8px;
+  height: 20px;
+  margin-left: -4px;
+  border-radius: 4px;
+  background: #efe4d0;
+  border: 1.5px solid #24170f;
+}
+.vie-jl {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 8px 2px;
+  color: var(--mute);
+  font-size: 11px;
+}
+.vie-jl b {
+  color: var(--fg);
+  font: 700 14px var(--display);
+}

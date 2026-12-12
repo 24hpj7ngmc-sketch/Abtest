@@ -146,6 +146,11 @@ function mjLignes(o) {
       val: b[0] + (b[1] > 1 ? ' × ' + b[1] : '')
     });
   if (o.pk > 1 && o.gold > 0) L.push({ t: 'Gains ×' + payT(o.pk), cle: 'mult', lab: 'Gains', val: '×' + payT(o.pk) });
+  // (le livre, lot 1) la fête du village : son bonus est déjà dans l'or et les éclats ci-dessus
+  if (vieFeteK() > 1 && o.gold > 0) {
+    const pc = '+' + Math.round((vieFeteK() - 1) * 100) + ' %';
+    L.push({ t: 'Fête du village : ' + pc + ' d’or et d’éclats', cle: 'fete', lab: 'Fête du village', val: pc });
+  }
   if (o.reprise > 1)
     L.push({
       t: 'Prochaine partie · reprend au jour ' + o.reprise,

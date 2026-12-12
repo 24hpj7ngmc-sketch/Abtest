@@ -298,7 +298,15 @@ function vieChez(p) {
     const i = (+p.id.slice(1) || 0) % H.length;
     return { x: H[i].x, z: H[i].z, nom: 'une maison du hameau', hameau: i };
   }
-  if (B) return { x: B.x, z: B.z, nom: 'près de ' + (typeof parArt === 'function' ? parArt(B.t) : CAT[B.t].n), B };
+  if (B)
+    return {
+      x: B.x,
+      z: B.z,
+      nom: ('près de ' + (typeof parArt === 'function' ? parArt(B.t) : CAT[B.t].n))
+        .replace('de le ', 'du ')
+        .replace('de les ', 'des '),
+      B
+    };
   return null;
 }
 // son décor préféré est-il posé près de chez lui ?
@@ -321,6 +329,18 @@ function vieEv(k, v) {
   VV.hu = null;
   persist();
 }
+// une bande de bébés dragons (lobby/bebes.js) : son arrivée inquiète le village, sa défaite le rassure ; une seule fois par bande (save.vie.beb)
+function vieBebes(B, k) {
+  if (!vieOn()) return;
+  const s = vieS(),
+    id = k + B.id;
+  s.beb = Array.isArray(s.beb) ? s.beb : [];
+  if (s.beb.includes(id)) return;
+  s.beb.push(id);
+  if (s.beb.length > 12) s.beb.shift();
+  vieEv(k);
+  if (k === 'defense') vieDire('Les bébés dragons sont repoussés : le village respire');
+}
 function vieEvSomme(k, now) {
   const H = VIE_T.humeur,
     B = H[k];
@@ -340,17 +360,17 @@ function vieHumeurCalc() {
     niv = t => metNiv(vil, t),
     P = [],
     M = [],
-    met = (t, v) => {
+    met = (t, v, k) => {
       v = Math.round(v);
-      if (v > 0) P.push([t, v]);
-      else if (v < 0) M.push([t, v]);
+      if (v > 0) P.push([t, v, k || '']);
+      else if (v < 0) M.push([t, v, k || '']);
     };
   // les repas : la Taverne suit-elle l'île ?
   const tv = niv('taverne'),
     tvMx = Math.min(evo, (CAT.taverne && CAT.taverne.mx) || 3);
-  if (!tv) met('Pas de Taverne : on mange froid', -H.repas);
+  if (!tv) met('Pas de Taverne : on mange froid', -H.repas, 'repas');
   else if (tv >= tvMx) met('Bons repas : la Taverne est au niveau ' + tv, H.repas);
-  else met('La Taverne (niveau ' + tv + ') ne suit plus l’île : on mange mal', -H.repas * (1 - tv / tvMx));
+  else met('La Taverne (niveau ' + tv + ') ne suit plus l’île : on mange mal', -H.repas * (1 - tv / tvMx), 'repas');
   met('Les plats que tu as offerts', Math.min(H.platsMax, vieEvSomme('plat', now)));
   // les maisons : belles ? serrées ?
   const pl = niv('maison'),
@@ -359,9 +379,9 @@ function vieHumeurCalc() {
     places = H.logisBase + H.logisNiv * pl;
   if (pl >= plMx && pl) met('Belles maisons : le Palais est au niveau ' + pl, H.logis);
   else if (pl)
-    met('Maisons moches : le Palais (niveau ' + pl + ') est en retard sur l’île', -H.logis * (1 - pl / plMx));
-  else met('Pas de maison pour les habitants', -H.logis);
-  if (hab > places) met('Maisons serrées : ' + hab + ' habitants pour ' + places + ' places', H.serre);
+    met('Maisons moches : le Palais (niveau ' + pl + ') est en retard sur l’île', -H.logis * (1 - pl / plMx), 'logis');
+  else met('Pas de maison pour les habitants', -H.logis, 'logis');
+  if (hab > places) met('Maisons serrées : ' + hab + ' habitants pour ' + places + ' places', H.serre, 'serre');
   // les décors
   const dec = vil.filter(B => CAT[B.t] && !CAT[B.t].up && CAT[B.t].c).length;
   met(dec + ' décor' + (dec > 1 ? 's' : '') + ' sur l’île', (H.decors * Math.min(dec, H.decorsPlein)) / H.decorsPlein);
@@ -382,16 +402,17 @@ function vieHumeurCalc() {
   if (part > H.travailOk)
     met(
       'Trop de travail : ' + tr + ' habitants sur ' + hab + ' au travail',
-      (H.travail * (part - H.travailOk)) / (1 - H.travailOk)
+      (H.travail * (part - H.travailOk)) / (1 - H.travailOk),
+      'travail'
     );
   // ce qui est arrivé
   met('La dernière fête', vieEvSomme('fete', now));
   met('Un visiteur aidé : le village est fier', vieEvSomme('fier', now));
   met('Les bébés dragons repoussés', vieEvSomme('defense', now));
-  met('Une attaque de bébés dragons', vieEvSomme('attaque', now));
-  met('Un visiteur chassé : le village râle', vieEvSomme('rale', now));
-  met('Des villageois frappés', Math.max(H.coupsMax, vieEvSomme('coup', now)));
-  if (vieBrute()) met('Tu es la brute du village', H.brute);
+  met('Une attaque de bébés dragons', vieEvSomme('attaque', now), 'attaque');
+  met('Un visiteur chassé : le village râle', vieEvSomme('rale', now), 'rale');
+  met('Des villageois frappés', Math.max(H.coupsMax, vieEvSomme('coup', now)), 'coup');
+  if (vieBrute()) met('Tu es la brute du village', H.brute, 'brute');
   if (vieS().dev) met('Coup de pouce du mode DEV', vieS().dev);
   const v = Math.max(
     0,

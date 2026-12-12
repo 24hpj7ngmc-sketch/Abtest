@@ -231,6 +231,7 @@ function lobbyTick(dt, now) {
   }
   if (LB.tool === 'main' || roueArme) {
     if (GUIDE.g && !GUIDE.tp) see({ k: 'guide', id: 'guide' }, GUIDE.x, GUIDE.z, 4.4);
+    vieVoir(see); // (le livre, lot 1) près d'un villageois : « Parler » ouvre sa fiche (lobby/vie-fiche.js)
     for (const G of LGAMES) if (Math.abs(LB.y - G.y) < 3) see({ k: 'portal', G, id: G.id }, G.x, G.z, 7.5); // un portail ne s'ouvre qu'à son étage
     const pgOn = typeof planGOn === 'function' && planGOn();
     for (const B of save.vil) {
@@ -551,6 +552,10 @@ function lobbyTick(dt, now) {
           w = 'Voir';
           t1 = mineLab(near);
         }
+        if (near.k === 'pnj') {
+          w = 'Parler';
+          t1 = vieEtiquette(near.N);
+        }
         if (near.k === 'maquette') {
           w = 'Voir';
           t1 = typeof atelMaqLab === 'function' ? atelMaqLab(near.i) : 'Maquette';
@@ -617,6 +622,7 @@ function lobbyTick(dt, now) {
     vilGround();
   }
   payTick(dt, t);
+  vieFeteImage(dt, t); // (le livre, lot 1) les lanternes et les feux d'artifice de la fête du village (lobby/vie-fete.js)
   packsTick(dt); // (socle des packs) l'essai des packs, le compteur DEV (lobby/packs.js)
   lskyU.t.value = t;
   lcldU.t.value = t;

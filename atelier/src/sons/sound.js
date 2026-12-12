@@ -169,6 +169,12 @@ const SND = (() => {
         noise(0.025, 0.12 * k, 'highpass', 5000);
       }
     },
+    // (le livre, lot 1) le sifflet d'un garde de nuit (lobby/vie-coups.js)
+    sifflet() {
+      if (!ok('sifflet', 500)) return;
+      tone('sine', 2300, 2700, 0.14, 0.2);
+      tone('sine', 2700, 2500, 0.34, 0.2, { d: 0.16 });
+    },
     hit() {
       if (ok('hit', 45)) noise(0.035, 0.1, 'bandpass', 2600, 0, { q: 1.5 });
     },

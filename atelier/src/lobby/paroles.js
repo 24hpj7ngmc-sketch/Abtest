@@ -115,9 +115,16 @@ function parPhrase(N) {
       const ok = L.filter(t => !PAR.der.includes(t));
       return (ok.length ? ok : L)[Math.floor(Math.random() * (ok.length || L.length))];
     };
+  // (le livre, lot 1) sur l'île d'essai : il te salue par ton pseudo, et ce qu'il dit dépend de ce qu'il sait de toi (lobby/vie-pnj.js)
+  const vie = N.P && vieOn();
+  if (vie) {
+    const v = viePhrase(N);
+    if (v) return v;
+  }
   const r = Math.random();
   let t = news.length && r < 0.5 ? tire(news) : r < 0.78 ? tire(blagues) : tire(PCONSEILS);
-  if (Math.random() < 0.3 && tHero && EL[tHero]) t = 'Salut ' + EL[tHero].hero + ' ! ' + t;
+  if (vie) t = 'Salut ' + viePseudo() + ' ! ' + t;
+  else if (Math.random() < 0.3 && tHero && EL[tHero]) t = 'Salut ' + EL[tHero].hero + ' ! ' + t;
   PAR.der.push(t.replace(/^Salut [^!]+! /, ''));
   if (PAR.der.length > 6) PAR.der.shift();
   return t;

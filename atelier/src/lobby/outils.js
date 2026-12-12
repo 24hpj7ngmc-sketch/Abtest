@@ -362,6 +362,11 @@ function lobAct(n) {
     guideTalk();
     return;
   }
+  // (le livre, lot 1) un villageois : sa fiche (lobby/vie-fiche.js)
+  if (N.k === 'pnj') {
+    vieFiche(N.N.P);
+    return;
+  }
   // (ressources) un bâtiment en chantier : Action ouvre « Accélérer » (lobby/chantiers.js) ; en visite d'un crew, tout le monde peut
   if (N.B && !N.B.o && typeof chanEnCours === 'function' && chanEnCours(N.B) && N.k !== 'heros') {
     if (chanPeutAcc()) chanAccOuvrir(N.B);

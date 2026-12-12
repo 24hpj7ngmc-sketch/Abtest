@@ -105,7 +105,7 @@ function pnjGoal(N) {
   N.geste = null;
   // (nouveau rendu, « mets donc les gardes », 12/12) la nuit, sur l'île d'essai : les habitants rentrent (chez eux, sinon à leur bâtiment) et y restent
   // jusqu'à l'aube ; seuls les gardes restent dehors, lanterne à la main (lobby/rendu-vie.js). Les troupes du Camp et les animaux ne bougent pas.
-  if (rnVieNuit() && !N.an && !N.fixe && !(J && J.k === 'garde')) {
+  if (rnVieNuit() && !N.an && !N.fixe && !(J && J.k === 'garde') && !vieDehors(N)) {
     const B = home || N.B || role[0];
     if (B) {
       if (N.rentre === B.id && Math.hypot(N.x - N.rx, N.z - N.rz) < 1.8) {
@@ -394,19 +394,23 @@ function pnjTick(dt, t) {
   }
   let parle = null,
     pd = 3.4;
+  vieTick(dt, now); // (le livre, lot 1) les règles lentes de la vie du village (lobby/vie-pnj.js)
+  const VO = vieOn();
   for (const N of P.pnj) {
-    const dp = Math.hypot(LB.x - N.x, LB.z - N.z);
+    const dp = Math.hypot(LB.x - N.x, LB.z - N.z),
+      V = VO && N.P ? viePnj(N, dt, t, dp, now) : null, // (le livre) il fuit, il suit, il danse, il boude ; sa vitesse selon l'humeur
+      SP = N.sp * (V ? V.k : 1);
     let face = null;
     const nv = rnVieNuit(),
       cache = (N.dedans && nv) || (N.veille && !nv); // rentré pour la nuit, ou veilleur de jour
-    if (!N.an && dp < 3.4 && LB.on && !cache) {
+    if (!N.an && dp < 3.4 && LB.on && !cache && !(V && (V.fuit || V.danse))) {
       if (dp < pd) {
         pd = dp;
         parle = N;
       }
       if (!N.fixe || dp < 2.2) {
         N.wait = Math.max(N.wait, 0.6);
-        face = [LB.x - N.x, LB.z - N.z];
+        face = V && V.dos ? [N.x - LB.x, N.z - LB.z] : [LB.x - N.x, LB.z - N.z]; // (le livre) celui qui boude te tourne le dos
       }
     }
     if (N.fixe) {
@@ -415,6 +419,8 @@ function pnjTick(dt, t) {
       N.wait -= dt;
       N.w += (0 - N.w) * Math.min(1, dt * 8);
       if (!face && N.geste && N.B && N.geste !== 'porte') face = [N.B.x - N.x, N.B.z - N.z];
+      if (!face && V && N.vsal > now && N.vsalQ) face = [N.vsalQ.x - N.x, N.vsalQ.z - N.z]; // (le livre) il salue celui qu'il croise
+      if (V && V.danse) face = N.fdF;
       if (N.wait <= 0) {
         const q = pnjGoal(N);
         N.tx = q[0];
@@ -433,8 +439,8 @@ function pnjTick(dt, t) {
       else {
         dx /= d;
         dz /= d;
-        let nx = N.x + dx * N.sp * dt,
-          nz = N.z + dz * N.sp * dt;
+        let nx = N.x + dx * SP * dt,
+          nz = N.z + dz * SP * dt;
         for (const B of save.vil) {
           const C = CAT[B.t];
           if (C.pass) continue;
@@ -444,8 +450,8 @@ function pnjTick(dt, t) {
             ez = nz - B.z,
             e = Math.hypot(ex, ez);
           if (e < br && e > 1e-3) {
-            nx = B.x + (ex / e) * br + (-ez / e) * N.sp * dt * 0.8;
-            nz = B.z + (ez / e) * br + (ex / e) * N.sp * dt * 0.8;
+            nx = B.x + (ex / e) * br + (-ez / e) * SP * dt * 0.8;
+            nz = B.z + (ez / e) * br + (ex / e) * SP * dt * 0.8;
           }
         }
         for (const O of [LOBS, P.obs])
@@ -479,10 +485,7 @@ function pnjTick(dt, t) {
         const mx = nx - N.x,
           mz = nz - N.z,
           mv = Math.hypot(mx, mz);
-        N.stuck = Math.max(
-          0,
-          (N.stuck || 0) + (mv < N.sp * dt * 0.45 || mx * dx + mz * dz < mv * 0.2 ? dt : -dt * 0.5)
-        );
+        N.stuck = Math.max(0, (N.stuck || 0) + (mv < SP * dt * 0.45 || mx * dx + mz * dz < mv * 0.2 ? dt : -dt * 0.5));
         N.x = nx;
         N.z = nz;
         face = mv > 1e-4 ? [mx, mz] : [dx, dz];
@@ -500,9 +503,11 @@ function pnjTick(dt, t) {
     N.g.visible = dp < (nv && N.job && N.job.k === 'garde' ? 150 : 60) && !cache; // (la lanterne d'un garde se voit de loin)
     if (N.g.visible) {
       K.pose(N.g, t, N.ph, N.an ? 0.35 + 0.65 * N.w : N.w);
+      if (V) N.lean = true; // (le livre) le corps repart droit à chaque image avant ce que viePose lui ajoute
       // le geste de travail : au poste (ou à l'entraînement), pas pendant qu'il te parle
       if (N.geste && (N.fixe || N.wait > 0) && !(face && dp < 3.4 && !N.fixe)) pnjGeste(N, t);
       else pnjRepos(N);
+      if (V) viePose(N, t, V, now);
     }
   }
   parTick(parle, now); // (île vivante) la bulle du villageois le plus proche (lobby/paroles.js)

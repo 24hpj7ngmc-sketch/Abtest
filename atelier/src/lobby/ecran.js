@@ -28,6 +28,7 @@ function lobBandeau() {
   ); // (ressources) l'Alzium et le Marbrufle de l'île (lobby/materiaux.js)
   matEncartIcones();
   essaiEncart(); // (îles d'essai) la pastille « ÎLE D'ESSAI » (lobby/essais.js)
+  vieEncartTick(); // (le livre, lot 1) le petit visage de l'humeur du village (lobby/vie-fiche.js)
 }
 // le sélecteur d'armes : les armes possédées (règle du déblocage), à la couleur de leur élément ; celle en main est celle des portails (tWeap)
 function lobArmes() {

@@ -79,7 +79,7 @@ function lobHero(el) {
   }
   lobSync();
 }
-const LPAN = ['cielV', 'batV', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(
+const LPAN = ['cielV', 'batV', 'vieV', 'upV', 'renV', 'guideV', 'netV', 'crewV', 'premV', 'absV'].concat(
     JEUX.map(J => J.menu.el)
   ),
   lobOv = () => LPAN.some(id => !$(id).hidden) || !$('tree').hidden || !$('mapV').hidden || !$('end').hidden;
