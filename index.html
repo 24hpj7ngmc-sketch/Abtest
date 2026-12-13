@@ -9584,6 +9584,8 @@ met: r.met && typeof r.met === 'object' && !Array.isArray(r.met) ? r.met : undef
 inv: r.inv && typeof r.inv === 'object' && !Array.isArray(r.inv) ? r.inv : undefined,
 apd: r.apd && typeof r.apd === 'object' && !Array.isArray(r.apd) ? r.apd : undefined,
 geants: r.geants ? 1 : undefined,
+coinsG: Array.isArray(r.coinsG) ? r.coinsG.filter(c => typeof c === 'string') : undefined,
+vilG0: Array.isArray(r.vilG0) ? r.vilG0 : undefined,
 az: Number.isFinite(r.az) && r.az > 0 ? r.az : undefined,
 mb: Number.isFinite(r.mb) && r.mb > 0 ? r.mb : undefined,
 atel: r.atel ? 1 : undefined,

@@ -28,7 +28,7 @@ Repoussées par lui (« remets les questions pour plus tard »). Le lot marche s
 - Les propositions, construites telles quelles : les six plats et leurs prix, le décor préféré à 26 m de la maison, le barème de l'humeur, une seule fête par jour, les gardes de nuit. Garder ou changer ?
 - Le bonus de fête est pour lui seul : le donner à tout le crew demande une nouvelle donnée sur le serveur du crew (son accord d'abord). « XP » = les éclats ?
 - L'aide au travail : 12 secondes à côté du villageois suffisent pour le pardon. Trop facile ?
-- `coinsG` et `vilG0` ne sont pas relus au chargement de la sauvegarde (vu en passant, pas touché). Voulu ?
+- ~~`coinsG` et `vilG0` ne sont pas relus au chargement~~ : corrigé le 13/12 (V22.17, `interface/progression.js`).
 - À essayer sur son iPhone : la fluidité pendant la fête, toucher un villageois au doigt, la musique de fête.
 
 ## Le livre, lot 4 « mon perso et ses compagnons » (V22.16) : les questions repoussées le 12/12

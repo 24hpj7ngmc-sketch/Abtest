@@ -289,6 +289,10 @@ try {
       geants: r.geants ? 1 : undefined,
       // (ressources, correctif) relus au chargement, sinon perdus à chaque rechargement : az, mb = l'Alzium et le Marbrufle (lobby/materiaux.js) ; atel : l'Atelier des bâtisseurs posé une fois (lobby/atelier.js) ;
       // chf : les chantiers finis pour « Pendant ton absence » (lobby/chantiers.js) ; carr : la dernière récolte de chaque Carrière (lobby/carrieres.js) ; beb : les bébés dragons abattus (lobby/bebes.js)
+      // (plan G, correctif du 13/12) relus au chargement, sinon perdus à chaque rechargement : coinsG = les coins à découvrir déjà trouvés (lobby/planG-coins.js),
+      // vilG0 = les places d'avant le plan G, pour « Remettre comme avant » (lobby/planG.js)
+      coinsG: Array.isArray(r.coinsG) ? r.coinsG.filter(c => typeof c === 'string') : undefined,
+      vilG0: Array.isArray(r.vilG0) ? r.vilG0 : undefined,
       az: Number.isFinite(r.az) && r.az > 0 ? r.az : undefined,
       mb: Number.isFinite(r.mb) && r.mb > 0 ? r.mb : undefined,
       atel: r.atel ? 1 : undefined,
