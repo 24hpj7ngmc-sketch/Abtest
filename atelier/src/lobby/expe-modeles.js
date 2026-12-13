@@ -31,8 +31,8 @@ const L5_DECK = 1.15; // la hauteur du ponton au-dessus de l'esplanade
       P = K.PAL,
       d = L5_DECK;
     // ---- l'esplanade : un rond de dalles, un muret bas côté village laissé ouvert
-    b.add(K.cyl(8.2, 8.8, 1.6, 18), { p: [0, -0.55, 0], c: PIERRE2, c2: PIERRE, jit: 0.03 });
-    b.add(K.cyl(7.6, 7.6, 0.14, 18), { p: [0, 0.3, 0], c: PIERRE, c2: 0xe6e9ee, jit: 0.02 });
+    b.add(K.cyl(8.2, 8.8, 1.6, 18), { p: [0, -0.55, 0], c: 0x9c958a, c2: 0xb3aa9b, jit: 0.04 });
+    b.add(K.cyl(7.6, 7.6, 0.14, 18), { p: [0, 0.3, 0], c: 0xb8ad98, c2: 0xa39882, jit: 0.05 });
     for (let i = 0; i < 18; i++) {
       const a = (i / 18) * 2 * PI;
       if (Math.abs(Math.sin(a / 2)) < 0.3 || Math.cos(a) < -0.86) continue; // l'entrée côté village, le départ du quai

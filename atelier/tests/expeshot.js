@@ -236,10 +236,10 @@ const RACINE = path.resolve(__dirname, '..', '..'),
         const g = __g();
         g.l5Partir(2, 'vent', 'long');
         const x = g.l5Ex();
-        x.dep = Date.now() - 14000;
-        const q = g.L5M.q,
-          w = g.lmMonde(q.S, 0, q.z0 - 3);
-        __versBateau(w[0], q.y0 + g.L5_DECK + 2, w[1]);
+        x.dep = Date.now() - 12000;
+        const B = g.l5Bateau(0).p,
+          D = g.L5M.q.dock;
+        __versBateau(B[0] + (D[0] - B[0]) * 0.25 + 10, B[1] + 5, B[2] + (D[2] - B[2]) * 0.25 + 10);
       });
       await img(25);
       await shot('envol');
@@ -264,8 +264,8 @@ const RACINE = path.resolve(__dirname, '..', '..'),
         g.l5Dev('l5:rentre');
         g.L5.sale = 1;
         const q = g.L5M.q,
-          w = g.lmMonde(q.S, 2.6, q.z1 + 10);
-        __versBateau(w[0], q.y0 + g.L5_DECK + 3.2, w[1]);
+          w = g.lmMonde(q.S, -16, q.z1 - 2);
+        __versBateau(w[0], q.y0 + g.L5_DECK + 6, w[1]);
         g.RN.photo.m = 'dore';
       });
       await img(40);

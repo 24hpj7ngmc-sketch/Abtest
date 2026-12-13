@@ -103,7 +103,7 @@ function l5Chemin(i) {
   const n = Math.hypot(vx, vz) || 1;
   vx /= n;
   vz /= n;
-  const T = [C.x + vx * (C.R + 14), C.y + 6, C.z + vz * (C.R + 14)];
+  const T = [C.x + vx * (C.R * 1.3 + 18), C.y + 16, C.z + vz * (C.R * 1.3 + 18)];
   return [D, [D[0] + ox * 45, D[1] + 14, D[2] + oz * 45], [T[0] + vx * 70, T[1] + 18, T[2] + vz * 70], T];
 }
 const l5Bez = (P, u) => {

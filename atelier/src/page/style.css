@@ -4841,7 +4841,7 @@ html.pivert .pm-prix:active {
   color: var(--gold);
 }
 .l5-dep h4 {
-  margin: 6px 2px 4px;
+  margin: 3px 2px 3px;
   font:
     700 12px 'Chakra Petch',
     sans-serif;
@@ -4869,7 +4869,7 @@ html.pivert .pm-prix:active {
 }
 .l5-c b {
   font:
-    700 12px 'Chakra Petch',
+    700 11.5px 'Chakra Petch',
     sans-serif;
   white-space: nowrap;
   overflow: hidden;

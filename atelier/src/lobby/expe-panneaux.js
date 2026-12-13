@@ -271,7 +271,7 @@ function l5CorpsDepart(d) {
     h += choix(
       'i',
       i,
-      `<b>${l5Esc(I.n)}</b>${i < n ? l5ElTag(I.el) : '<small>🔒 Port niv. ' + (i + 1) + '</small>'}`,
+      `<b>${l5Esc(I.n.replace(/^(les |le |la |l’)/, '').replace(/^./, c => c.toUpperCase()))}</b>${i < n ? l5ElTag(I.el) : '<small>🔒 Port niv. ' + (i + 1) + '</small>'}`,
       q.i === i,
       i >= n
     );
@@ -304,7 +304,7 @@ function l5CorpsDepart(d) {
     h += choix(
       'd',
       k,
-      `<b>${l5Esc(L5_T.durees[k].n)}</b><small>retour ${l5Esc(l5Heure(Date.now() + l5Duree(k)))}</small>`,
+      `<b>${l5Esc(L5_T.durees[k].n)}</b><small>${l5Esc(l5Heure(Date.now() + l5Duree(k)).replace('vers ', ''))}</small>`,
       q.d === k,
       false
     );
