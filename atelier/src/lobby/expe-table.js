@@ -24,6 +24,7 @@ const L5_T = {
   graine: { heures: 3, pousse: 3 }, // une graine plantée à la Serre céleste pousse 3 h (pousse), puis donne 3 heures de sa production d'éclats (heures), à ramasser (14/12 : « c'est un boost, mais pas immédiat ») ; gardée tant que la Serre n'est pas bâtie
   // ---- le bateau volant, sur l'île
   bateau: {
+    deux: 4, // le Port de ce niveau donne un deuxième bateau : deux expéditions en même temps (validé le 14/12)
     vol: 45, // secondes pour aller du quai à l'îlot (et autant pour revenir) ; plus court pour une sortie très courte (DEV)
     haut: 3.2, // il flotte à 3,2 m au-dessus du ponton, à quai
     loin: 900, // au-delà, on ne le dessine plus (m)

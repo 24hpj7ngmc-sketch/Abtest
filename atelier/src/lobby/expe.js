@@ -13,8 +13,10 @@ function l5S() {
   if (!s.port || typeof s.port !== 'object' || Array.isArray(s.port)) s.port = { l: 0, fin: 0, r: 0, t: Date.now() };
   for (const k of ['l', 'fin', 'r', 't']) if (!Number.isFinite(s.port[k])) s.port[k] = k === 't' ? Date.now() : 0;
   // l'expédition en cours (une à la fois : un seul bateau) : { i: l'îlot, e: le compagnon, d: la durée, dep, fin (ms), b: le butin dans la cale, el: 'meme' | 'contraire' | '', vu: le retour annoncé }
-  if (s.ex && (typeof s.ex !== 'object' || !L5_ILOTS[s.ex.i] || !L4_COMP[s.ex.e] || !Number.isFinite(s.ex.fin)))
-    s.ex = null;
+  // ex2 : le deuxième bateau (Port de niveau L5_T.bateau.deux ; 14/12), même forme ; les versions d'avant l'ignorent
+  for (const k of ['ex', 'ex2'])
+    if (s[k] && (typeof s[k] !== 'object' || !L5_ILOTS[s[k].i] || !L4_COMP[s[k].e] || !Number.isFinite(s[k].fin)))
+      s[k] = null;
   if (!Array.isArray(s.jr)) s.jr = []; // le carnet : les dernières sorties { i, e, d, fin, txt }
   for (const k of ['pieces', 'graines', 'nb']) if (!Number.isFinite(s[k])) s[k] = 0; // les pièces pour la Forge, les graines en attente de la Serre, le nombre de sorties
   if (!Array.isArray(s.semis)) s.semis = []; // les graines plantées à la Serre qui poussent : { n, fin (ms) }
@@ -24,15 +26,26 @@ function l5S() {
 const l5P = () => l5S().port,
   l5Niv = () => (l5On() ? l5P().l : 0),
   l5Bati = () => l5Niv() >= 1,
-  l5Ex = () => (l5On() ? l5S().ex : null),
+  // les bateaux : un, deux à partir du Port de niveau L5_T.bateau.deux ; les sorties en cours
+  l5NbBat = () => (l5Niv() >= L5_T.bateau.deux ? 2 : 1),
+  l5Xs = () => (l5On() ? [l5S().ex, l5S().ex2].filter(Boolean) : []),
+  // la sortie à montrer : un bateau rentré d'abord (son butin attend), sinon la première en cours
+  l5Ex = () => {
+    const L = l5Xs();
+    return L.find(x => Date.now() >= x.fin) || L[0] || null;
+  },
   l5Rentre = () => {
     const x = l5Ex();
     return !!x && Date.now() >= x.fin;
   },
   // le compagnon est-il parti (ou encore sur le pont, le butin pas déchargé) ?
-  l5Absent = e => {
-    const x = l5Ex();
-    return !!x && x.e === e;
+  l5DeQui = e => l5Xs().find(x => x.e === e) || null,
+  l5Absent = e => !!l5DeQui(e),
+  // un bateau à quai, libre de partir ('ex' ou 'ex2'), ou ''
+  l5Libre = () => {
+    const s = l5S();
+    if (!s.ex) return 'ex';
+    return l5NbBat() > 1 && !s.ex2 ? 'ex2' : '';
   },
   l5Ilot = i => L5_ILOTS[i],
   l5IlotOuvert = i => i < l5Niv(),
@@ -107,7 +120,12 @@ const l5Comps = () => L4_COMPS.filter(e => !l4CompPourquoi(e));
 function l5Pourquoi(i, e, dk) {
   if (!l5On()) return 'Le lot est éteint';
   if (!l5Bati()) return 'Le Port n’est pas encore bâti';
-  if (l5Ex()) return l5Rentre() ? 'Décharge d’abord le butin du bateau' : 'Le bateau est déjà parti';
+  if (!l5Libre())
+    return l5Rentre()
+      ? 'Décharge d’abord le butin du bateau'
+      : l5NbBat() > 1
+        ? 'Les deux bateaux sont partis'
+        : 'Le bateau est déjà parti';
   if (!l5Ilot(i)) return 'Choisis un îlot';
   if (!l5IlotOuvert(i)) return 'Il faut un Port de niveau ' + (i + 1);
   if (!L5_T.durees[dk]) return 'Choisis une durée';
@@ -122,9 +140,10 @@ function l5Partir(i, e, dk) {
   }
   const s = l5S(),
     now = Date.now();
-  s.ex = { i, e, d: dk, dep: now, fin: now + l5Duree(dk), b: l5Tirer(i, e, dk), el: l5Lien(i, e), vu: 0 };
+  const k = l5Libre();
+  s[k] = { i, e, d: dk, dep: now, fin: now + l5Duree(dk), b: l5Tirer(i, e, dk), el: l5Lien(i, e), vu: 0 };
   s.nb++;
-  toast('⛵ ' + l4CompNom(e) + ' largue les amarres vers ' + l5Ilot(i).n + ' · retour dans ' + l5Reste(s.ex.fin), {
+  toast('⛵ ' + l4CompNom(e) + ' largue les amarres vers ' + l5Ilot(i).n + ' · retour dans ' + l5Reste(s[k].fin), {
     marque: 'rec'
   });
   toastT = 3.4;
@@ -202,16 +221,17 @@ function l5Pousse() {
     );
     toastT = 3.4;
   }
-  if (s.ex && !s.ex.vu && now >= s.ex.fin) {
-    s.ex.vu = 1;
+  for (const x of [s.ex, s.ex2]) {
+    if (!x || x.vu || now < x.fin) continue;
+    x.vu = 1;
     change = true;
     toast(
       '⛵ ' +
-        l4CompNom(s.ex.e) +
+        l4CompNom(x.e) +
         ' est rentré' +
-        (l4Elle(s.ex.e) ? 'e' : '') +
+        (l4Elle(x.e) ? 'e' : '') +
         ' de ' +
-        l5Ilot(s.ex.i).n +
+        l5Ilot(x.i).n +
         ' ! Le butin attend au Port',
       {
         marque: 'rec'
@@ -235,7 +255,7 @@ function l5Semer(n) {
 function l5Decharger() {
   if (!l5Rentre()) return '';
   const s = l5S(),
-    x = s.ex,
+    x = l5Ex(),
     b = x.b || {},
     e = x.e,
     dits = [];
@@ -262,7 +282,8 @@ function l5Decharger() {
   const txt = l5Resume(b);
   s.jr.unshift({ i: x.i, e, d: x.d, fin: x.fin, txt });
   s.jr.length = Math.min(s.jr.length, L5_T.journal);
-  s.ex = null;
+  if (s.ex === x) s.ex = null;
+  else s.ex2 = null;
   if (typeof gainsVol === 'function' && (b.or > 0 || b.ecl > 0))
     gainsVol({ de: l5DeQuai(), or: b.or || 0, ecl: b.ecl || 0 });
   const mot =
@@ -316,10 +337,12 @@ function l5Dev(a) {
     L5.eclair = L5.eclair ? 0 : 1;
     toast('Sorties éclair : ' + (L5.eclair ? 'oui' : 'non'));
   } else if (a === 'l5:rentre') {
-    if (s.ex) {
-      s.ex.fin = Date.now() - 1;
-      s.ex.dep = Math.min(s.ex.dep, s.ex.fin - 1);
-    } else toast('Le bateau est déjà à quai');
+    const L = [s.ex, s.ex2].filter(Boolean);
+    for (const x of L) {
+      x.fin = Date.now() - 1;
+      x.dep = Math.min(x.dep, x.fin - 1);
+    }
+    if (!L.length) toast('Le bateau est déjà à quai');
   } else if (a === 'l5:raz') {
     delete save.l5;
     L5.eclair = 0;

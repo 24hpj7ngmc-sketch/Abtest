@@ -27,9 +27,8 @@ Faits : étape 1, les 6 paysages et leurs ciels (V19.20) ; étape 2, « l'île g
 Validé tel quel : contraires ×1,5/×0,75 ; un compagnon par niveau d'île, 2e place au niveau 4 ; force 1/2…1/5 ; chiffres du lot 4 ; page « Héros » gardée ; lot 1 gardé « pour le moment » (30 prénoms, six plats et prix, une fête par jour, pardon en 12 s, décor préféré, barème de l'humeur, gardes de nuit). Fait en V22.18 : sortie de 12 h (la nuit reste à 9 h), les graines poussent 3 h avant de donner leurs éclats.
 
 Reste à faire (demandé, pas encore fait) :
-- **Un deuxième bateau** quand le Port passe au niveau 4 (deux expéditions en même temps ; `l5.ex` devient deux sorties, rétrocompatible).
-- **Le requin bleu du Conjurateur** (`dessin/modeles/lobby/requin-lisse.js`) entre dans le jeu **dès maintenant** : il nage autour de mon perso dans le lobby quand j'ai pris la spécialité Conjurateur.
-- **Serveur du crew** (champs nouveaux seulement, rien de changé ; montrer avant de publier) : mes potes voient mon perso et mes compagnons en multi ; le bonus de la fête (+25 % or et éclats, 1 h) va à tout le crew.
+- ~~Deuxième bateau au niveau 4 du Port~~, ~~requin du Conjurateur dans le lobby~~ : faits en V22.19 (le décor ne dessine encore qu'un bateau).
+- **Serveur du crew** (pas fait : le Livre n'existe que sur l'île d'essai, où les potes ne viennent pas ; à faire quand les lots passeront aux vraies îles) (champs nouveaux seulement, rien de changé ; montrer avant de publier) : mes potes voient mon perso et mes compagnons en multi ; le bonus de la fête (+25 % or et éclats, 1 h) va à tout le crew.
 
 Repoussé : les 12 kits des spécialités (« on n'y touche pas ») ; la Forge (Braise), les Bains (Ondine), la Bibliothèque-Observatoire (Volt), « laissés de côté pour le moment ».
 

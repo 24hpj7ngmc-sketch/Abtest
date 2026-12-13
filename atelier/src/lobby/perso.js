@@ -301,7 +301,7 @@ function l4CompPourquoi(e) {
     niv = L4_T.comp.niv[e];
   // (le livre, lot 5) parti en expédition (ou encore sur le pont du bateau, le butin pas déchargé)
   if (typeof l5Absent === 'function' && l5Absent(e))
-    return (e === 'bois' || e === 'eau' ? 'Elle' : 'Il') + ' est en expédition : ' + l5Ilot(l5Ex().i).n;
+    return (e === 'bois' || e === 'eau' ? 'Elle' : 'Il') + ' est en expédition : ' + l5Ilot(l5DeQui(e).i).n;
   if (!save.dev && l4Ile() < niv) return 'Il arrive au niveau ' + niv + ' de l’île';
   if (!l4Tous() && l4BatNiv(e) < 1)
     return (

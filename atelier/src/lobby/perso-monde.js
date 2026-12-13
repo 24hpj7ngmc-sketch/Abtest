@@ -81,6 +81,25 @@ function pmPoste(e) {
     n = Math.hypot(ux, uz) || 1;
   return { x: G.pan.x - (uz / n) * d + (ux / n) * 1.2, z: G.pan.z + (ux / n) * d + (uz / n) * 1.2, vx: S.x, vz: S.z };
 }
+// le requin bleu du Conjurateur (14/12, gfx/models/requin-lisse.js, dessiné par le dessinateur) : il nage autour de mon perso
+// dès que la spécialité Conjurateur a une case (préréglage en cours)
+const PMR = { g: null };
+function pmRequin(t) {
+  const on = typeof l4Cases === 'function' && l4Cases('conjurateur') > 0 && !!MODELS['requin.eau.lisse'];
+  if (!on) {
+    if (PMR.g && PMR.g.parent) PMR.g.parent.remove(PMR.g);
+    PMR.g = null;
+    return;
+  }
+  if (!PMR.g) PMR.g = mdlOf('requin.eau.lisse', {}, 'requin.eau.lisse', { cast: false });
+  if (PMR.g.parent !== pmRoot()) pmRoot().add(PMR.g);
+  PMR.g.scale.setScalar(0.5);
+  const a = t * 0.8,
+    x = LB.x + Math.cos(a) * 2.4,
+    z = LB.z + Math.sin(a) * 2.4;
+  PMR.g.position.set(x, pmSol(x, z, LB.y + 1.5) + 0.6 + Math.sin(t * 2.2) * 0.15, z);
+  PMR.g.rotation.y = -a; // il regarde là où il nage (son avant : +Z)
+}
 function pmCompagnons(dt, t, now) {
   const eq = l4Equipe(),
     T = L4_T.comp,
@@ -398,6 +417,7 @@ function l4Image(dt, t) {
     if (typeof l4CreationTick === 'function') l4CreationTick(now);
   }
   pmCompagnons(dt, t, now);
+  pmRequin(t);
   if (PM.st && PM.st.g.visible) K.pose(PM.st.moi, t, 0, 0);
   pmBulles(now);
 }

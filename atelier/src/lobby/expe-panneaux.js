@@ -37,7 +37,9 @@ function l5PSig() {
   return [
     P.l,
     P.fin ? Math.ceil((P.fin - Date.now()) / 60000) : 0,
-    x ? x.i + x.e + (l5Rentre() ? 'r' : Math.ceil((x.fin - Date.now()) / 60000)) : '-',
+    l5Xs()
+      .map(y => y.i + y.e + (Date.now() >= y.fin ? 'r' : Math.ceil((y.fin - Date.now()) / 60000)))
+      .join() || '-',
     q.i,
     q.e,
     q.d,
@@ -127,37 +129,40 @@ function l5PageDesc() {
   // ---- bâti
   const x = l5Ex(),
     s = l5S(),
-    r = l5Rentre(),
     lignes = [];
-  if (x && r)
-    lignes.push({
-      id: 'butin',
-      nom: 'Retour',
-      image: l4Mini(x.e),
-      titre: 'Butin à décharger : ' + l5Ilot(x.i).n,
-      sous: l5Resume(x.b),
-      pastille: 'new',
-      prix: {
-        texte: 'DÉCHARGER',
-        fait: () => {
-          l5Decharger();
-          l5PageSync(true);
+  // chaque bateau parti (deux à partir du Port de niveau L5_T.bateau.deux), puis le bateau à quai s'il y en a un
+  for (const y of l5Xs()) {
+    const yr = Date.now() >= y.fin;
+    if (yr)
+      lignes.push({
+        id: 'butin' + y.e,
+        nom: 'Retour',
+        image: l4Mini(y.e),
+        titre: 'Butin à décharger : ' + l5Ilot(y.i).n,
+        sous: l5Resume(y.b),
+        pastille: 'new',
+        prix: {
+          texte: 'DÉCHARGER',
+          fait: () => {
+            l5Decharger();
+            l5PageSync(true);
+          }
         }
-      }
-    });
-  else if (x)
-    lignes.push({
-      id: 'route',
-      nom: 'En route',
-      image: l4Mini(x.e),
-      titre: l4CompNom(x.e) + ' file vers ' + l5Ilot(x.i).n,
-      sous: 'retour dans ' + l5Reste(x.fin) + ' (' + l5Heure(x.fin) + ') · ' + L5_T.durees[x.d].n.toLowerCase()
-    });
-  else
+      });
+    else
+      lignes.push({
+        id: 'route' + y.e,
+        nom: 'En route',
+        image: l4Mini(y.e),
+        titre: l4CompNom(y.e) + ' file vers ' + l5Ilot(y.i).n,
+        sous: 'retour dans ' + l5Reste(y.fin) + ' (' + l5Heure(y.fin) + ') · ' + L5_T.durees[y.d].n.toLowerCase()
+      });
+  }
+  if (l5Libre())
     lignes.push({
       id: 'depart',
       nom: 'Bateau',
-      titre: 'Le bateau est à quai',
+      titre: x ? 'Le deuxième bateau est à quai' : 'Le bateau est à quai',
       sous: 'choisis un îlot, un compagnon et une durée',
       amel: !!l5Comps().filter(e => !l5CompPourquoi(e)).length
     });
