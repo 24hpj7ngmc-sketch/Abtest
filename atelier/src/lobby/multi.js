@@ -608,7 +608,8 @@ function lobNet(dt) {
         aw = armePub(),
         ix = aw && LA.ins >= 0 ? 1 : 0,
         ar = arsOf(PT.dernier || jeuPremier),
-        s = lp.join() + tHero + elH(tHero) + io + LN.ls + LN.nm + aw + ix + ar.join();
+        lv = l4LvPub(), // (V22.20) le Livre de mon île d'essai, pour les potes en visite (null ailleurs)
+        s = lp.join() + tHero + elH(tHero) + io + LN.ls + LN.nm + aw + ix + ar.join() + (lv ? JSON.stringify(lv) : '');
       if (s !== LN.pubS || LN.pubF > 1) {
         LN.pubS = s;
         LN.pubF = 0;
@@ -629,7 +630,9 @@ function lobNet(dt) {
           ix,
           // V16.7 (contrat §5) : les armes choisies (facultatif) ; `pa` (la partie lancée) ne vaut que pendant une partie
           ar,
-          pa: null
+          pa: null,
+          // V22.20 : champ nouveau et facultatif (un téléphone plus ancien l'ignore) : mon perso, mes compagnons, le requin, la fin de la fête ; null hors de mon île d'essai
+          lv
         });
       }
     }
@@ -641,6 +644,13 @@ function lobNet(dt) {
   const here = {},
     isle = lobIsle(),
     t = now / 1000;
+  // V22.20 : la fête du village d'un pote qui m'accueille sur son île d'essai (lv.fe) : son bonus vaut aussi pour moi tant que je reste sur son île (vieFeteK)
+  for (const p of oth) {
+    const pr = p.presence,
+      lv = pr && pr.lv && isle && pr.io === isle ? l4LvNet(pr.lv) : null;
+    if (lv && lv.fe > Date.now() && (!LN.feVu || LN.feVu.isle !== isle || lv.fe > LN.feVu.fin))
+      LN.feVu = { isle, fin: lv.fe };
+  }
   LN.list = [
     {
       me: 1,
@@ -688,8 +698,10 @@ function lobNet(dt) {
     const aw = armeNet(pr.aw);
     if (!o || o.el !== el || o.ee !== ee || o.aw !== (aw ? aw.k : '')) {
       const old = o;
-      if (o) lob.remove(o.g);
-      else if (now - LN.t0 > 4000) {
+      if (o) {
+        l4VisiteOte(o); // (V22.20) son perso, ses compagnons, son requin
+        lob.remove(o.g);
+      } else if (now - LN.t0 > 4000) {
         toast((nm || EL[el].hero) + " arrive sur l'île");
         toastT = 3;
       }
@@ -740,9 +752,11 @@ function lobNet(dt) {
     }
     o.g.position.set(o.x, o.y + Math.abs(Math.sin(t * 6 + o.x * 0.3 + o.z * 0.3)) * 0.05 * o.w, o.z);
     o.g.rotation.y = o.yaw;
+    l4Visite(o, pr.lv, dt, t); // (V22.20) le Livre de son île d'essai : son perso à la place du héros, ses compagnons, son requin (lobby/perso-monde.js)
   }
   for (const k in LN.av)
     if (!here[k]) {
+      l4VisiteOte(LN.av[k]);
       lob.remove(LN.av[k].g);
       delete LN.av[k];
       cbNetOubli(k);

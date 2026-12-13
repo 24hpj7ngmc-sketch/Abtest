@@ -42,6 +42,58 @@ function l4Look(p) {
     tenue: T.some(t => t.id === p.tenue) ? p.tenue : D.tenue
   };
 }
+// (V22.20, les potes en visite) l'allure reçue d'un autre téléphone : jamais de confiance. null si un seul champ ne va pas (on garde alors son héros)
+function l4LookNet(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+  const K = L4_LOOK,
+    n = (v, max) => Number.isInteger(v) && v >= 0 && v < max;
+  if (
+    !n(p.vis, K.visages.length) ||
+    !n(p.coif, K.coiffures.length) ||
+    !n(p.peau, K.peaux.length) ||
+    !n(p.chev, K.cheveux.length) ||
+    !n(p.c1, K.couleurs.length) ||
+    !n(p.c2, K.couleurs.length) ||
+    typeof p.tenue !== 'string' ||
+    !K.tenues.some(t => t.id === p.tenue)
+  )
+    return null;
+  return { vis: p.vis, coif: p.coif, peau: p.peau, chev: p.chev, c1: p.c1, c2: p.c2, tenue: p.tenue };
+}
+// (V22.20) ce que les potes en visite voient du Livre, publié dans la présence (champ nouveau et facultatif `lv`, lobby/multi.js) : seulement sur mon île d'essai.
+// p : mon allure ; eq : les compagnons qui me suivent ; rq : 1 si le requin du Conjurateur nage autour de moi ; fe : la fin de la fête du village (ms, stable) ou 0
+function l4LvPub() {
+  if (!l4On()) return null;
+  try {
+    const f = save.vie && save.vie.f,
+      fe =
+        typeof vieFeteOn === 'function' && vieFeteOn() && f && Number.isFinite(f.t)
+          ? Math.round(f.t + VIE_T.fete.duree * 1000)
+          : 0;
+    return {
+      p: l4Look(),
+      eq: l4Equipe().slice(0, 2),
+      rq: typeof l4Cases === 'function' && l4Cases('conjurateur') > 0 && !!MODELS['requin.eau.lisse'] ? 1 : 0,
+      fe
+    };
+  } catch (_) {
+    return null;
+  }
+}
+// le `lv` reçu, vérifié champ par champ : { p (ou null), eq, rq, fe } ; null s'il ne vaut rien
+function l4LvNet(lv) {
+  try {
+    if (!lv || typeof lv !== 'object' || Array.isArray(lv)) return null;
+    const eq = Array.isArray(lv.eq)
+        ? lv.eq.filter((e, i, L) => typeof e === 'string' && L4_COMP[e] && L.indexOf(e) === i).slice(0, 2)
+        : [],
+      maxi = Date.now() + VIE_T.fete.duree * 1000 + 120000,
+      fe = Number.isFinite(lv.fe) && lv.fe > 0 && lv.fe <= maxi ? lv.fe : 0;
+    return { p: l4LookNet(lv.p), eq, rq: lv.rq === 1 ? 1 : 0, fe };
+  } catch (_) {
+    return null;
+  }
+}
 const l4Nom = () => {
   const n = l4S().p.nom;
   return typeof n === 'string' && n.trim() ? n.trim().slice(0, L4_T.perso.nom) : viePseudo();

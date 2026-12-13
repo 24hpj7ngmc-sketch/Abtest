@@ -450,3 +450,92 @@ function l4Act(o) {
   l4Bonjour(o.q);
   l4FicheOuvrir(o.q);
 }
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// (V22.20) LES POTES EN VISITE : sur l'île d'essai d'un pote, je vois son perso à la place de son héros, ses compagnons qui le suivent, son requin.
+// o : son avatar (lobby/multi.js : LN.av) ; lv : ce qu'il publie (jamais de confiance : l4LvNet). Au moindre doute : son héros d'aujourd'hui.
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+function l4Visite(o, lvBrut, dt, t) {
+  try {
+    const lv = lvBrut ? l4LvNet(lvBrut) : null,
+      p = lv && lv.p,
+      sig = p ? JSON.stringify(p) : '';
+    // son perso
+    if (o.lvSig !== sig) {
+      if (o.lvG) o.g.remove(o.lvG);
+      o.lvG = null;
+      o.lvSig = sig;
+      if (p) {
+        const q = l4PersoCtx(p, true);
+        o.lvG = mdlOf('l4.perso', q.ctx, q.cle, { cast: false });
+        o.lvG.rotation.y = Math.PI; // le perso regarde vers −Z, l'avatar d'un héros vers +Z
+        o.g.add(o.lvG);
+      }
+      o.m.visible = !o.lvG;
+    }
+    if (o.lvG) K.pose(o.lvG, t, o.x * 0.3 + o.z * 0.3, o.w);
+    // ses compagnons : derrière lui, un de chaque côté
+    const eq = (lv && lv.eq) || [];
+    o.lvC = o.lvC || {};
+    for (const e in o.lvC)
+      if (!eq.includes(e)) {
+        lob.remove(o.lvC[e].g);
+        delete o.lvC[e];
+      }
+    const fx = -Math.sin(o.yaw),
+      fz = -Math.cos(o.yaw),
+      T = L4_T.comp.suit;
+    eq.forEach((e, i) => {
+      const cote = i === 0 ? 1 : -1,
+        tx = o.x - fx * 1.6 - fz * cote * T.cote,
+        tz = o.z - fz * 1.6 + fx * cote * T.cote;
+      let A = o.lvC[e];
+      if (!A) {
+        const g = mdlOf('hero.avatar', avCtx(e, e), avKey(e, e), { cast: false });
+        A = o.lvC[e] = { g, x: tx, z: tz, y: o.y, w: 0 };
+        lob.add(g);
+      }
+      const d = Math.hypot(tx - A.x, tz - A.z),
+        k = d > T.bond ? 1 : Math.min(1, dt * (d > T.court ? 6 : 3)),
+        px = A.x,
+        pz = A.z;
+      A.x += (tx - A.x) * k;
+      A.z += (tz - A.z) * k;
+      A.y = pmSol(A.x, A.z, o.y + 1.5);
+      const sp = Math.hypot(A.x - px, A.z - pz) / Math.max(dt, 0.001);
+      A.w += ((sp > 0.5 ? 1 : 0.12) - A.w) * Math.min(1, dt * 8);
+      A.g.position.set(A.x, A.y, A.z);
+      A.g.rotation.y = o.yaw;
+      K.pose(A.g, t, A.x * 0.3 + A.z * 0.3, A.w);
+    });
+    // son requin, qui nage en rond autour de lui
+    if (lv && lv.rq && MODELS['requin.eau.lisse']) {
+      if (!o.lvR) {
+        o.lvR = mdlOf('requin.eau.lisse', {}, 'requin.eau.lisse', { cast: false });
+        o.lvR.scale.setScalar(0.5);
+        lob.add(o.lvR);
+      }
+      const a = t * 0.8,
+        x = o.x + Math.cos(a) * 2.4,
+        z = o.z + Math.sin(a) * 2.4;
+      o.lvR.position.set(x, pmSol(x, z, o.y + 1.5) + 0.6 + Math.sin(t * 2.2) * 0.15, z);
+      o.lvR.rotation.y = -a;
+    } else if (o.lvR) {
+      lob.remove(o.lvR);
+      o.lvR = null;
+    }
+  } catch (_) {
+    // au moindre raté : son héros d'aujourd'hui, rien d'autre
+    l4VisiteOte(o);
+  }
+}
+function l4VisiteOte(o) {
+  if (!o) return;
+  if (o.lvG && o.g) o.g.remove(o.lvG);
+  o.lvG = null;
+  o.lvSig = '';
+  if (o.m) o.m.visible = true;
+  for (const e in o.lvC || {}) lob.remove(o.lvC[e].g);
+  o.lvC = {};
+  if (o.lvR) lob.remove(o.lvR);
+  o.lvR = null;
+}

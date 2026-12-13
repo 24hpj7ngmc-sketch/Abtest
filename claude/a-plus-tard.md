@@ -28,7 +28,7 @@ Validé tel quel : contraires ×1,5/×0,75 ; un compagnon par niveau d'île, 2e 
 
 Reste à faire (demandé, pas encore fait) :
 - ~~Deuxième bateau au niveau 4 du Port~~, ~~requin du Conjurateur dans le lobby~~ : faits en V22.19 (le décor ne dessine encore qu'un bateau).
-- **Serveur du crew** (pas fait : le Livre n'existe que sur l'île d'essai, où les potes ne viennent pas ; à faire quand les lots passeront aux vraies îles) (champs nouveaux seulement, rien de changé ; montrer avant de publier) : mes potes voient mon perso et mes compagnons en multi ; le bonus de la fête (+25 % or et éclats, 1 h) va à tout le crew.
+- ~~**Serveur du crew**~~ : fait le 14/12 en V22.20 (commande LIVRE_VISITEURS) pour les potes en visite sur l'île d'essai : ils voient mon perso, mes compagnons et le requin, et profitent du bonus de la fête tant qu'ils sont sur mon île. Un champ nouveau `lv` dans la présence, rien de changé. Pas essayé avec un second téléphone.
 
 Repoussé : les 12 kits des spécialités (« on n'y touche pas ») ; la Forge (Braise), les Bains (Ondine), la Bibliothèque-Observatoire (Volt), « laissés de côté pour le moment ».
 

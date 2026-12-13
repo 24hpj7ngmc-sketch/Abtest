@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V22.19</title>
+<title>Abtest. V22.20</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -53462,7 +53462,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V22.19', secret: devSecret }
+version: { texte: 'V22.20', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -56948,6 +56948,54 @@ c1: n(p.c1, K.couleurs.length, D.c1),
 c2: n(p.c2, K.couleurs.length, D.c2),
 tenue: T.some(t => t.id === p.tenue) ? p.tenue : D.tenue
 };
+}
+function l4LookNet(p) {
+if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+const K = L4_LOOK,
+n = (v, max) => Number.isInteger(v) && v >= 0 && v < max;
+if (
+!n(p.vis, K.visages.length) ||
+!n(p.coif, K.coiffures.length) ||
+!n(p.peau, K.peaux.length) ||
+!n(p.chev, K.cheveux.length) ||
+!n(p.c1, K.couleurs.length) ||
+!n(p.c2, K.couleurs.length) ||
+typeof p.tenue !== 'string' ||
+!K.tenues.some(t => t.id === p.tenue)
+)
+return null;
+return { vis: p.vis, coif: p.coif, peau: p.peau, chev: p.chev, c1: p.c1, c2: p.c2, tenue: p.tenue };
+}
+function l4LvPub() {
+if (!l4On()) return null;
+try {
+const f = save.vie && save.vie.f,
+fe =
+typeof vieFeteOn === 'function' && vieFeteOn() && f && Number.isFinite(f.t)
+? Math.round(f.t + VIE_T.fete.duree * 1000)
+: 0;
+return {
+p: l4Look(),
+eq: l4Equipe().slice(0, 2),
+rq: typeof l4Cases === 'function' && l4Cases('conjurateur') > 0 && !!MODELS['requin.eau.lisse'] ? 1 : 0,
+fe
+};
+} catch (_) {
+return null;
+}
+}
+function l4LvNet(lv) {
+try {
+if (!lv || typeof lv !== 'object' || Array.isArray(lv)) return null;
+const eq = Array.isArray(lv.eq)
+? lv.eq.filter((e, i, L) => typeof e === 'string' && L4_COMP[e] && L.indexOf(e) === i).slice(0, 2)
+: [],
+maxi = Date.now() + VIE_T.fete.duree * 1000 + 120000,
+fe = Number.isFinite(lv.fe) && lv.fe > 0 && lv.fe <= maxi ? lv.fe : 0;
+return { p: l4LookNet(lv.p), eq, rq: lv.rq === 1 ? 1 : 0, fe };
+} catch (_) {
+return null;
+}
 }
 const l4Nom = () => {
 const n = l4S().p.nom;
@@ -62041,7 +62089,8 @@ lp = [r1(LB.x), r1(LB.y), r1(LB.z), Math.round(LB.yaw * 100) / 100],
 aw = armePub(),
 ix = aw && LA.ins >= 0 ? 1 : 0,
 ar = arsOf(PT.dernier || jeuPremier),
-s = lp.join() + tHero + elH(tHero) + io + LN.ls + LN.nm + aw + ix + ar.join();
+lv = l4LvPub(),
+s = lp.join() + tHero + elH(tHero) + io + LN.ls + LN.nm + aw + ix + ar.join() + (lv ? JSON.stringify(lv) : '');
 if (s !== LN.pubS || LN.pubF > 1) {
 LN.pubS = s;
 LN.pubF = 0;
@@ -62060,7 +62109,8 @@ dn: null,
 aw,
 ix,
 ar,
-pa: null
+pa: null,
+lv
 });
 }
 }
@@ -62070,6 +62120,12 @@ if (fk) oth.push(fk);
 const here = {},
 isle = lobIsle(),
 t = now / 1000;
+for (const p of oth) {
+const pr = p.presence,
+lv = pr && pr.lv && isle && pr.io === isle ? l4LvNet(pr.lv) : null;
+if (lv && lv.fe > Date.now() && (!LN.feVu || LN.feVu.isle !== isle || lv.fe > LN.feVu.fin))
+LN.feVu = { isle, fin: lv.fe };
+}
 LN.list = [
 {
 me: 1,
@@ -62115,8 +62171,10 @@ let o = LN.av[p.peer];
 const aw = armeNet(pr.aw);
 if (!o || o.el !== el || o.ee !== ee || o.aw !== (aw ? aw.k : '')) {
 const old = o;
-if (o) lob.remove(o.g);
-else if (now - LN.t0 > 4000) {
+if (o) {
+l4VisiteOte(o);
+lob.remove(o.g);
+} else if (now - LN.t0 > 4000) {
 toast((nm || EL[el].hero) + " arrive sur l'île");
 toastT = 3;
 }
@@ -62165,9 +62223,11 @@ o.gun.position.x = 0.07 - 0.1 * ev;
 }
 o.g.position.set(o.x, o.y + Math.abs(Math.sin(t * 6 + o.x * 0.3 + o.z * 0.3)) * 0.05 * o.w, o.z);
 o.g.rotation.y = o.yaw;
+l4Visite(o, pr.lv, dt, t);
 }
 for (const k in LN.av)
 if (!here[k]) {
+l4VisiteOte(LN.av[k]);
 lob.remove(LN.av[k].g);
 delete LN.av[k];
 cbNetOubli(k);
@@ -69377,7 +69437,13 @@ faite: !on && f.j === vieJour() && (f.n || 1) >= F.parJour
 };
 }
 const vieFeteOn = () => vieFete().on,
-vieFeteK = () => (vieOn() && vieFete().on ? 1 + VIE_T.fete.bonus : 1);
+vieFeteChez = () =>
+typeof LN === 'object' &&
+!!LN.feVu &&
+LN.feVu.fin > Date.now() &&
+typeof lobIsle === 'function' &&
+lobIsle() === LN.feVu.isle,
+vieFeteK = () => ((vieOn() && vieFete().on) || vieFeteChez() ? 1 + VIE_T.fete.bonus : 1);
 function vieFeteLieu() {
 if (typeof planGOn === 'function' && planGOn())
 return { x: PLANG_PLACE[0], z: PLANG_PLACE[1], ronde: 10.5, mats: 19, nom: 'sur la Grand-Place' };
@@ -76280,6 +76346,87 @@ function l4Act(o) {
 if (o.q === 'statue') return batOuvrir('hall', 'perso');
 l4Bonjour(o.q);
 l4FicheOuvrir(o.q);
+}
+function l4Visite(o, lvBrut, dt, t) {
+try {
+const lv = lvBrut ? l4LvNet(lvBrut) : null,
+p = lv && lv.p,
+sig = p ? JSON.stringify(p) : '';
+if (o.lvSig !== sig) {
+if (o.lvG) o.g.remove(o.lvG);
+o.lvG = null;
+o.lvSig = sig;
+if (p) {
+const q = l4PersoCtx(p, true);
+o.lvG = mdlOf('l4.perso', q.ctx, q.cle, { cast: false });
+o.lvG.rotation.y = Math.PI;
+o.g.add(o.lvG);
+}
+o.m.visible = !o.lvG;
+}
+if (o.lvG) K.pose(o.lvG, t, o.x * 0.3 + o.z * 0.3, o.w);
+const eq = (lv && lv.eq) || [];
+o.lvC = o.lvC || {};
+for (const e in o.lvC)
+if (!eq.includes(e)) {
+lob.remove(o.lvC[e].g);
+delete o.lvC[e];
+}
+const fx = -Math.sin(o.yaw),
+fz = -Math.cos(o.yaw),
+T = L4_T.comp.suit;
+eq.forEach((e, i) => {
+const cote = i === 0 ? 1 : -1,
+tx = o.x - fx * 1.6 - fz * cote * T.cote,
+tz = o.z - fz * 1.6 + fx * cote * T.cote;
+let A = o.lvC[e];
+if (!A) {
+const g = mdlOf('hero.avatar', avCtx(e, e), avKey(e, e), { cast: false });
+A = o.lvC[e] = { g, x: tx, z: tz, y: o.y, w: 0 };
+lob.add(g);
+}
+const d = Math.hypot(tx - A.x, tz - A.z),
+k = d > T.bond ? 1 : Math.min(1, dt * (d > T.court ? 6 : 3)),
+px = A.x,
+pz = A.z;
+A.x += (tx - A.x) * k;
+A.z += (tz - A.z) * k;
+A.y = pmSol(A.x, A.z, o.y + 1.5);
+const sp = Math.hypot(A.x - px, A.z - pz) / Math.max(dt, 0.001);
+A.w += ((sp > 0.5 ? 1 : 0.12) - A.w) * Math.min(1, dt * 8);
+A.g.position.set(A.x, A.y, A.z);
+A.g.rotation.y = o.yaw;
+K.pose(A.g, t, A.x * 0.3 + A.z * 0.3, A.w);
+});
+if (lv && lv.rq && MODELS['requin.eau.lisse']) {
+if (!o.lvR) {
+o.lvR = mdlOf('requin.eau.lisse', {}, 'requin.eau.lisse', { cast: false });
+o.lvR.scale.setScalar(0.5);
+lob.add(o.lvR);
+}
+const a = t * 0.8,
+x = o.x + Math.cos(a) * 2.4,
+z = o.z + Math.sin(a) * 2.4;
+o.lvR.position.set(x, pmSol(x, z, o.y + 1.5) + 0.6 + Math.sin(t * 2.2) * 0.15, z);
+o.lvR.rotation.y = -a;
+} else if (o.lvR) {
+lob.remove(o.lvR);
+o.lvR = null;
+}
+} catch (_) {
+l4VisiteOte(o);
+}
+}
+function l4VisiteOte(o) {
+if (!o) return;
+if (o.lvG && o.g) o.g.remove(o.lvG);
+o.lvG = null;
+o.lvSig = '';
+if (o.m) o.m.visible = true;
+for (const e in o.lvC || {}) lob.remove(o.lvC[e].g);
+o.lvC = {};
+if (o.lvR) lob.remove(o.lvR);
+o.lvR = null;
 }
 const L4P = { id: '', sig: '', cadre: null, q: null, plan: false, onglet: 'visage', br: 'tank', auto: 0 };
 const l4PEl = () => $('l4V'),

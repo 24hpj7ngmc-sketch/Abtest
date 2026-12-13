@@ -6,6 +6,13 @@
 **Lot 5 « les expéditions » : fait, version V22.17, publié sur `main` le 13/12 à la demande de Grand Dieu tout-puissant (« tu crées et tu publies »). Ses questions : `claude/a-plus-tard.md`.**
 **Lot 4 « mon perso et ses compagnons » : fait, version V22.16, publié sur `main` le 12/12 après le « go » de Grand Dieu tout-puissant. Ses questions sont repoussées (`claude/a-plus-tard.md`).**
 
+
+# LIVRE_VISITEURS · les potes en visite voient le Livre (V22.20, 14/12)
+- Fait : un champ de présence nouveau `lv` (mon perso, les compagnons qui me suivent, le requin, la fin de la fête), émis seulement sur mon île d'essai ; reçu sans confiance (chaque champ vérifié, au moindre doute : le héros d'aujourd'hui). Le bonus de la fête vaut pour le pote tant qu'il est sur mon île, avec sa ligne « Fête du village » à la fin de la partie.
+- **Garde-fou : OK.** Test : `tests/runperso.js` (63 contrôles, aucun raté), et une sonde (perso, deux compagnons, requin, `lv` faux ou cassé → le héros).
+- **Tests sautés : la série complète, les séries des mini-jeux, le multi à deux téléphones (pas de second téléphone), les captures.**
+- Pas vérifié : à deux téléphones pour de vrai ; le bonus de fête quand le pote passe d'abord par une partie (il est gardé tant qu'il reste sur la même île).
+
 # LOT 5 · les expéditions (V22.17)
 
 Tout est **sur l'île d'essai seulement**, avec les lots 3 et 4, derrière le bouton DEV « Le livre · lot 5 ». Les vraies îles et les mini-jeux ne changent pas. **Rien sur le serveur du crew.** Sauvegarde : une seule nouvelle clé, `l5`.

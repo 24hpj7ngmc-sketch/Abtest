@@ -79,3 +79,13 @@ pmStatueLieu
 pmBulleFin
 l3Site
 VITRINE
+# (V22.20) les potes en visite
+l4Visite
+l4VisiteOte
+l4LvNet
+l4LvPub
+l4LookNet
+avMake
+vieFeteK
+LN
+lobIsle

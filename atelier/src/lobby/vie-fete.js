@@ -25,7 +25,14 @@ function vieFete() {
   };
 }
 const vieFeteOn = () => vieFete().on,
-  vieFeteK = () => (vieOn() && vieFete().on ? 1 + VIE_T.fete.bonus : 1);
+  // (V22.20) en visite sur l'île d'essai d'un pote pendant sa fête (lobby/multi.js : LN.feVu, tiré de son `lv.fe`) : le bonus vaut aussi
+  vieFeteChez = () =>
+    typeof LN === 'object' &&
+    !!LN.feVu &&
+    LN.feVu.fin > Date.now() &&
+    typeof lobIsle === 'function' &&
+    lobIsle() === LN.feVu.isle,
+  vieFeteK = () => ((vieOn() && vieFete().on) || vieFeteChez() ? 1 + VIE_T.fete.bonus : 1);
 // où l'on danse : la Grand-Place du plan du village, sinon le parvis du Hall
 function vieFeteLieu() {
   if (typeof planGOn === 'function' && planGOn())
