@@ -220,8 +220,11 @@ function l5PageDesc() {
       (oe > 1 ? ' œufs' : ' œuf') +
       ' pour le Nid',
     sous:
-      (s.graines ? s.graines + ' graines attendent la Serre · ' : 'les graines sont semées à la Serre · ') +
-      'la Forge et le Nid les attendent (bientôt)'
+      (s.graines
+        ? s.graines + ' graines attendent la Serre · '
+        : s.semis.length
+          ? s.semis.reduce((a, g) => a + g.n, 0) + ' graines poussent à la Serre · '
+          : 'les graines sont plantées à la Serre · ') + 'la Forge et le Nid les attendent (bientôt)'
   });
   if (s.jr.length)
     lignes.push({

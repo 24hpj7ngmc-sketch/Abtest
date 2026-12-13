@@ -1,11 +1,12 @@
 // [lobby/expe-table.js] (le livre, lot 5 « les expéditions ») TOUS les chiffres et les textes du lot : une seule table, L5_T, puis les six îlots (L5_ILOTS) et les mots du retour.
 // Rien de ce qui suit n'est décidé par Grand Dieu tout-puissant : ce sont des propositions, à régler en jouant (barème dans claude/maj-livre.md).
 const L5_T = {
-  // ---- les trois durées (validé : 1 heure, 4 heures ou une nuit) ; f : combien de butin, en « heures de base » (une longue sortie rapporte un peu moins par heure, mais on la lance moins souvent)
+  // ---- les quatre durées (validé : 1 heure, 4 heures, une nuit de 9 h, 12 heures) ; f : combien de butin, en « heures de base » (une longue sortie rapporte un peu moins par heure, mais on la lance moins souvent)
   durees: {
     court: { n: '1 heure', h: 1, f: 1 },
     long: { n: '4 heures', h: 4, f: 3.5 },
-    nuit: { n: 'Une nuit', h: 9, f: 7.2 } // proposition : une nuit = 9 heures (le soir → le matin)
+    nuit: { n: 'Une nuit', h: 9, f: 7.2 }, // validé le 14/12 : une nuit = 9 heures (le soir → le matin)
+    jour: { n: '12 heures', h: 12, f: 9.2 } // ajoutée le 14/12 (« mets un 9 et un 12 »)
   },
   // ---- le Port : son niveau (1 à 6) ouvre les îlots (l'îlot n demande un Port de niveau n) et rend chaque butin plus riche
   port: {
@@ -17,10 +18,10 @@ const L5_T = {
     meme: 1.5, // son élément est celui de l'îlot : × 1,5 (et ses trouvailles aussi)
     contraire: 0.75, // l'élément contraire : × 0,75 (proposition)
     contraires: { feu: 'eau', eau: 'feu', terre: 'vent', vent: 'terre', bois: 'elec', elec: 'bois' },
-    amitie: { court: 2, long: 4, nuit: 6 } // les points d'amitié gagnés au retour (une partie finie avec lui : 6)
+    amitie: { court: 2, long: 4, nuit: 6, jour: 7 } // les points d'amitié gagnés au retour (une partie finie avec lui : 6)
   },
   // ---- ce que deviennent les trouvailles
-  graine: { heures: 3 }, // une graine semée à la Serre céleste : 3 heures de sa production d'éclats, d'un coup (gardée tant que la Serre n'est pas bâtie)
+  graine: { heures: 3, pousse: 3 }, // une graine plantée à la Serre céleste pousse 3 h (pousse), puis donne 3 heures de sa production d'éclats (heures), à ramasser (14/12 : « c'est un boost, mais pas immédiat ») ; gardée tant que la Serre n'est pas bâtie
   // ---- le bateau volant, sur l'île
   bateau: {
     vol: 45, // secondes pour aller du quai à l'îlot (et autant pour revenir) ; plus court pour une sortie très courte (DEV)

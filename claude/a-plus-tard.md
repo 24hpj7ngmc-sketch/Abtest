@@ -20,39 +20,25 @@ Faits : étape 1, les 6 paysages et leurs ciels (V19.20) ; étape 2, « l'île g
 
 - Combien d'images par seconde affiche le compteur DEV sur son iPhone (île d'essai, palier 6, pendant « l'île grandit »).
 
-## Le livre, lot 1 « la vie du village » (V22.13) : les questions repoussées le 12/12
+- À essayer sur son iPhone : la fluidité pendant la fête, toucher un villageois au doigt, la musique de fête, l'écran de création du perso, le défilement des pages longues.
 
-Repoussées par lui (« remets les questions pour plus tard »). Le lot marche sans les réponses : chaque point se règle dans la table `VIE_T` (`atelier/src/lobby/vie-village.js`). Le détail : `claude/maj-livre.md`.
+## Réponses du 14/12 (à la voix) : à faire
 
-- Choisir les 30 prénoms des villageois (la liste proposée est dans la fiche).
-- Les propositions, construites telles quelles : les six plats et leurs prix, le décor préféré à 26 m de la maison, le barème de l'humeur, une seule fête par jour, les gardes de nuit. Garder ou changer ?
-- Le bonus de fête est pour lui seul : le donner à tout le crew demande une nouvelle donnée sur le serveur du crew (son accord d'abord). « XP » = les éclats ?
-- L'aide au travail : 12 secondes à côté du villageois suffisent pour le pardon. Trop facile ?
-- ~~`coinsG` et `vilG0` ne sont pas relus au chargement~~ : corrigé le 13/12 (V22.17, `interface/progression.js`).
-- À essayer sur son iPhone : la fluidité pendant la fête, toucher un villageois au doigt, la musique de fête.
+Validé tel quel : contraires ×1,5/×0,75 ; un compagnon par niveau d'île, 2e place au niveau 4 ; force 1/2…1/5 ; chiffres du lot 4 ; page « Héros » gardée ; lot 1 gardé « pour le moment » (30 prénoms, six plats et prix, une fête par jour, pardon en 12 s, décor préféré, barème de l'humeur, gardes de nuit). Fait en V22.18 : sortie de 12 h (la nuit reste à 9 h), les graines poussent 3 h avant de donner leurs éclats.
 
-## Le livre, lot 4 « mon perso et ses compagnons » (V22.16) : les questions repoussées le 12/12
+Reste à faire (demandé, pas encore fait) :
+- **Un deuxième bateau** quand le Port passe au niveau 4 (deux expéditions en même temps ; `l5.ex` devient deux sorties, rétrocompatible).
+- **Le requin bleu du Conjurateur** (`dessin/modeles/lobby/requin-lisse.js`) entre dans le jeu **dès maintenant** : il nage autour de mon perso dans le lobby quand j'ai pris la spécialité Conjurateur.
+- **Serveur du crew** (champs nouveaux seulement, rien de changé ; montrer avant de publier) : mes potes voient mon perso et mes compagnons en multi ; le bonus de la fête (+25 % or et éclats, 1 h) va à tout le crew.
 
-Repoussées par lui (« ajoute les questions aux autres »). Le lot marche sans les réponses : chaque chiffre se règle dans la table `L4_T` (`atelier/src/lobby/perso-table.js`). Le détail et le plan pour les parties : `claude/maj-livre.md`.
+Repoussé : les 12 kits des spécialités (« on n'y touche pas ») ; la Forge (Braise), les Bains (Ondine), la Bibliothèque-Observatoire (Volt), « laissés de côté pour le moment ».
 
-- Le requin bleu du Conjurateur (`dessin/modeles/lobby/requin-lisse.js`) : le faire entrer dans le jeu au lot des jeux ?
-- Les propositions, construites telles quelles : le deuxième compagnon au niveau 4, un compagnon par niveau d'île (Roc 1 … Volt 6). Garder ou changer ?
-- La force des compagnons en partie (1/2 seul, 1/3 à deux, 1/4 à trois, 1/5 à quatre et plus) : ça lui va ?
-- Les 12 kits des spécialités : partir des 6 héros × 2 voies d'aujourd'hui ?
-- Voir le perso et les compagnons des autres en multi demande du nouveau sur le réseau du crew (son accord d'abord) : d'accord, et quand ?
-- L'ancienne page « Héros » du Hall : la garder jusqu'au lot des jeux ?
-- Les chiffres (XP, prix des éléments, bonus du travail) : à son goût ?
-- À essayer sur son iPhone : l'écran de création au doigt, le défilement des pages longues.
+## Le livre, lot 1 « la vie du village » (V22.13) : les questions repoussées le 12/12 : **répondues le 14/12**, voir « Réponses du 14/12 » plus haut.
+
+## Le livre, lot 4 « mon perso et ses compagnons » (V22.16) : les questions repoussées le 12/12 : **répondues le 14/12**, voir « Réponses du 14/12 » plus haut.
 
 ## Hors du jeu (lui seul peut le faire)
 
 - Les codes d'île ne se créent plus : la connexion anonyme est coupée dans la console Firebase du projet `abtest-jeu` (Authentication → Sign-in method → Anonyme → Activer).
 
-## Le livre, lot 5 « les expéditions » (V22.17) : les questions du 13/12
-
-Le lot marche sans les réponses : chaque chiffre se règle dans `L5_T` (`atelier/src/lobby/expe-table.js`). Détail : `claude/maj-livre.md`.
-
-- Une nuit = 9 heures ? Un deuxième bateau au niveau 4 du Port ?
-- Les éléments contraires (feu/eau, terre/vent, bois/élec), ×1,5 et ×0,75 : ça lui va ?
-- Une graine = 3 heures de production de la Serre d'un coup ?
-- Ouvrir la Forge ensuite (elle attend les pièces ramenées) ?
+## Le livre, lot 5 « les expéditions » (V22.17) : les questions du 13/12 : **répondues le 14/12**, voir « Réponses du 14/12 » plus haut.

@@ -17,6 +17,8 @@ function l5S() {
     s.ex = null;
   if (!Array.isArray(s.jr)) s.jr = []; // le carnet : les dernières sorties { i, e, d, fin, txt }
   for (const k of ['pieces', 'graines', 'nb']) if (!Number.isFinite(s[k])) s[k] = 0; // les pièces pour la Forge, les graines en attente de la Serre, le nombre de sorties
+  if (!Array.isArray(s.semis)) s.semis = []; // les graines plantées à la Serre qui poussent : { n, fin (ms) }
+  s.semis = s.semis.filter(g => g && g.n > 0 && Number.isFinite(g.fin));
   return s;
 }
 const l5P = () => l5S().port,
@@ -178,6 +180,28 @@ function l5Pousse() {
     s.graines = 0;
     change = true;
   }
+  // les graines plantées qui ont fini de pousser : leurs éclats vont dans la réserve de la Serre (à ramasser en passant)
+  const murs = s.semis.filter(g => now >= g.fin);
+  if (murs.length && typeof l3Bati === 'function' && l3Bati('serre')) {
+    s.semis = s.semis.filter(g => now < g.fin);
+    l3Pousse();
+    let n = 0;
+    for (const g of murs) n += g.n;
+    const v = Math.round(l3Taux('serre') * L5_T.graine.heures * n);
+    l3B('serre').r += v;
+    change = true;
+    toast(
+      'Serre céleste : ' +
+        (n > 1 ? n + ' graines ont poussé' : 'ta graine a poussé') +
+        ' · +' +
+        v +
+        ' éclats à ramasser',
+      {
+        marque: 'rec'
+      }
+    );
+    toastT = 3.4;
+  }
   if (s.ex && !s.ex.vu && now >= s.ex.fin) {
     s.ex.vu = 1;
     change = true;
@@ -201,13 +225,11 @@ function l5Pousse() {
     persist();
   }
 }
-// semer n graines à la Serre : des heures de production d'éclats, d'un coup, dans sa réserve (à ramasser en passant)
+// planter n graines à la Serre : elles poussent L5_T.graine.pousse heures, puis donnent des heures de production d'éclats (l5Pousse)
 function l5Semer(n) {
   if (!(n > 0) || typeof l3Bati !== 'function' || !l3Bati('serre')) return 0;
-  l3Pousse();
-  const v = Math.round(l3Taux('serre') * L5_T.graine.heures * n);
-  l3B('serre').r += v;
-  return v;
+  l5S().semis.push({ n, fin: Date.now() + L5_T.graine.pousse * 3.6e6 });
+  return n;
 }
 // décharger le bateau : tout le butin, d'un coup. Rend le texte du butin (ou '' si rien à décharger)
 function l5Decharger() {
@@ -226,7 +248,11 @@ function l5Decharger() {
     const v = l5Semer(b.graine);
     if (v)
       dits.push(
-        b.graine + (b.graine > 1 ? ' graines semées' : ' graine semée') + ' à la Serre : +' + v + ' éclats à ramasser'
+        b.graine +
+          (b.graine > 1 ? ' graines plantées' : ' graine plantée') +
+          ' à la Serre : des éclats dans ' +
+          L5_T.graine.pousse +
+          ' h'
       );
     else s.graines += b.graine;
   }
