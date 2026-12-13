@@ -45,7 +45,7 @@ const lmMonde = (S, lx, lz) => {
 };
 // ---- l'état d'une place : 'bientot' (fermée, cadenas) · 'abatir' (le Moulin, la Serre : à bâtir à l'Atelier) · 'chantier' (on bâtit) · 'bati'
 function l3Etat(id) {
-  if (!L3_OUV.includes(id)) return 'bientot';
+  if (!l3Ouv(id)) return 'bientot';
   const b = l3B(id);
   return b.l >= 1 ? 'bati' : b.fin > 0 ? 'chantier' : 'abatir';
 }
@@ -345,6 +345,16 @@ function lmObjets() {
     const e = l3Etat(S.id),
       sig = e + '|' + Math.round(S.x * 10) + ',' + Math.round(S.z * 10);
     let G = LM.sites[S.id];
+    // (le livre, lot 5) le Port bâti est dessiné par lobby/expe-monde.js : plus de chantier à sa place
+    if (S.id === 'port' && e === 'bati') {
+      if (G) {
+        R.remove(G.g);
+        lmJeter(G);
+        delete LM.sites[S.id];
+        change = true;
+      }
+      continue;
+    }
     if (G && G.sig !== sig) {
       R.remove(G.g);
       lmJeter(G);
@@ -545,7 +555,7 @@ function l3Carte(g, X, Z, k, big) {
       b = Z(S.z);
     g.beginPath();
     g.arc(a, b, r, 0, 7);
-    g.fillStyle = e === 'bati' ? (S.id === 'moulin' ? '#ffcf5a' : '#6fc8ff') : '#5a4636';
+    g.fillStyle = e === 'bati' ? (S.id === 'moulin' ? '#ffcf5a' : S.id === 'port' ? '#e8f4ff' : '#6fc8ff') : '#5a4636';
     g.fill();
     g.lineWidth = big ? 1 : 1.5;
     g.strokeStyle = '#f3e6c8';

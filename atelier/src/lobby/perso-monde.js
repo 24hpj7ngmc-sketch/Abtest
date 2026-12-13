@@ -72,6 +72,7 @@ function pmPoste(e) {
     // devant la porte, un peu sur le côté : assez loin du mur pour ne pas y entrer
     return { x: p[0] - (uz / n) * d + (ux / n) * 3, z: p[1] + (ux / n) * d + (uz / n) * 3, vx: B.x, vz: B.z };
   }
+  if (D.bat === 'port' && typeof l5Poste === 'function' && l5Bati()) return l5Poste(); // (le livre, lot 5) au bout du quai du Port bâti
   const G = typeof LM === 'object' && LM.sites ? LM.sites[D.bat] : null,
     S = typeof l3Site === 'function' ? l3Site(D.bat) : null;
   if (!G || !G.pan || !S) return null;

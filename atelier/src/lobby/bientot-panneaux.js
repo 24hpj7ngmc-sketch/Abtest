@@ -17,6 +17,7 @@ const lpEl = () => $('l3V'),
     return ms < 60000 ? 'moins d’une minute' : m >= 90 ? Math.round(m / 60) + ' h' : m + ' min';
   };
 function l3PageOuvrir(id) {
+  if (l3Port(id) && typeof l5PageOuvrir === 'function') return l5PageOuvrir(); // (le livre, lot 5) la page du Port des nuages
   if (!l3On() || !lpEl() || !l3Def(id)) return;
   if (typeof vieFicheFermer === 'function') vieFicheFermer();
   if (typeof qtJournalFermer === 'function') qtJournalFermer();
@@ -36,7 +37,7 @@ function l3PageFermer() {
 // ce qui change la page ouverte : l'état, le niveau, la réserve, les minutes du chantier
 function lpSig() {
   const id = LP.id;
-  if (!L3_OUV.includes(id)) return id;
+  if (!l3Ouv(id)) return id;
   const b = l3B(id);
   return [id, l3Etat(id), b.l, Math.floor(b.r), b.fin ? Math.ceil((b.fin - Date.now()) / 60000) : 0, save.gold].join(
     '|'

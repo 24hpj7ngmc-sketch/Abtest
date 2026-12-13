@@ -187,9 +187,13 @@ function l3Herbe() {
 // LE MOULIN ET LA SERRE CÉLESTE : ils s'ouvrent pour de bon (3.3). k = 'moulin' | 'serre'
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 const L3_OUV = ['moulin', 'serre'],
-  L3_RES = { moulin: 'or', serre: 'ecl' };
+  L3_RES = { moulin: 'or', serre: 'ecl' },
+  // (le livre, lot 5) le Port des nuages se bâtit et s'améliore comme eux, mais ne produit rien : son état est dans save.l5 (lobby/expe.js)
+  l3Port = k => k === 'port' && typeof l5On === 'function' && l5On(),
+  l3Ouv = k => L3_OUV.includes(k) || l3Port(k);
 // son état : { l: le niveau fini (0 : pas bâti), fin: > 0 un chantier court jusque-là, vers: le niveau visé }
 function l3B(k) {
+  if (l3Port(k)) return l5P();
   const s = l3S();
   let b = s.b[k];
   if (!b || typeof b !== 'object') b = s.b[k] = { l: 0, fin: 0, r: 0, t: Date.now() };
@@ -199,8 +203,8 @@ function l3B(k) {
   if (!Number.isFinite(b.t)) b.t = Date.now();
   return b;
 }
-const l3Bati = k => L3_OUV.includes(k) && l3B(k).l >= 1,
-  l3EnChantier = k => L3_OUV.includes(k) && l3B(k).fin > 0,
+const l3Bati = k => l3Ouv(k) && l3B(k).l >= 1,
+  l3EnChantier = k => l3Ouv(k) && l3B(k).fin > 0,
   // (le livre, lot 4) le compagnon qui y travaille (Sylve à la Serre) : l4Bonus (lobby/perso.js)
   l3Taux = (k, l) =>
     Math.round(
@@ -229,7 +233,7 @@ function l3Pourquoi(k) {
   return matPourquoi(l3Prix(k, l));
 }
 function l3Batir(k) {
-  if (!l3On() || !L3_OUV.includes(k) || l3Pourquoi(k)) return false;
+  if (!l3On() || !l3Ouv(k) || l3Pourquoi(k)) return false;
   const b = l3B(k),
     l = b.l + 1,
     D = l3Def(k);

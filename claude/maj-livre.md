@@ -3,7 +3,38 @@
 **Lot 1 « la vie du village » : fait, version V22.13, publié sur `main` le 12/12 après le « go » de Grand Dieu tout-puissant. Ses questions sont repoussées (`claude/a-plus-tard.md`).**
 **Lot 2 « les quêtes » : fait, version V22.14.**
 **Lot 3 « les bâtiments “Bientôt” et la nouvelle économie » : fait, version V22.15, publié sur `main` le 12/12 (Grand Dieu tout-puissant a dit « publie seul quand c’est opé »).**
+**Lot 5 « les expéditions » : fait, version V22.17, publié sur `main` le 13/12 à la demande de Grand Dieu tout-puissant (« tu crées et tu publies »). Ses questions : `claude/a-plus-tard.md`.**
 **Lot 4 « mon perso et ses compagnons » : fait, version V22.16, publié sur `main` le 12/12 après le « go » de Grand Dieu tout-puissant. Ses questions sont repoussées (`claude/a-plus-tard.md`).**
+
+# LOT 5 · les expéditions (V22.17)
+
+Tout est **sur l'île d'essai seulement**, avec les lots 3 et 4, derrière le bouton DEV « Le livre · lot 5 ». Les vraies îles et les mini-jeux ne changent pas. **Rien sur le serveur du crew.** Sauvegarde : une seule nouvelle clé, `l5`.
+
+- **Garde-fou : OK.**
+- **Tests sautés : tout** (à la demande de Grand Dieu tout-puissant : « ne t'attardes pas sur les tests »). Une sonde à la main a fait : bâtir le Port, Zéphyr arrive, départ, vol, retour, déchargement, page, sans erreur. Pas de `tests/runexpe.js`, pas de captures.
+- **Retouches hors du lot** (petites) : `bientot.js`, `bientot-monde.js`, `bientot-panneaux.js` (le Port se bâtit comme le Moulin, puis le lot 5 le dessine), `perso.js`, `perso-monde.js`, `perso-panneaux.js` (Zéphyr arrive avec le Port, un compagnon parti est absent, ⛵ dans la liste), `rendu-fee.js` (la place des îlots suspendus), `boucle.js`, `outils.js`, `dev.js`, `etat.js`, `planG.js`, `progression.js`.
+
+## Ce qui est fait
+- **Le Port des nuages s'ouvre** (bâtir et améliorer : à l'Atelier ou à sa page). Un quai sur pilotis qui avance au-dessus du vide, une capitainerie, des lanternes ; une grue au niveau 2, un phare de quai au 4, un grand drapeau au 6. **Modèles provisoires.**
+- **Partir** : un îlot (6 îlots, un de plus par niveau du Port), un compagnon qui ne part pas en partie avec toi, une durée (1 heure, 4 heures, une nuit = 9 h). La page montre ce qu'il peut rapporter et l'heure du retour.
+- **Le bateau se voit** : il quitte le quai, file vers un des îlots suspendus du rendu, attend au large, revient se ranger ; le compagnon est sur le pont ; « Butin à décharger » au-dessus, une voile dorée sur la carte.
+- **Le matin** : le retour est annoncé à l'ouverture du jeu ; on touche le Port, on décharge.
+- **Le butin** : or, éclats, Alzium, Marbrufle ; pièces pour la Forge (gardées), œufs pour le Nid, graines (semées à la Serre : 3 h de sa production d'un coup), plans de décor (dans l'Inventaire). Plus riche avec le niveau du Port, la compétence du compagnon, son élément (même élément ×1,5 ; contraire ×0,75). Zéphyr au travail au Port raccourcit les sorties. Amitié au retour. Un carnet garde les 6 dernières sorties.
+
+## Le barème (`L5_T`, `L5_ILOTS`, `atelier/src/lobby/expe-table.js`)
+Durées 1 h / 4 h / 9 h, butin ×1 / ×3,5 / ×7,2. Port ×1 à ×1,45. Compétence ×1 à ×1,25. Une sortie d'une heure au Rocher Chantant ≈ 55 or, 13 Alzium, 6 Marbrufle ; à l'Aiguille des Orages ≈ 220 or, 32 Alzium, 18 Marbrufle, avec pièces, œufs et plans.
+
+## Ce qui n'est pas vérifié
+- Rien vu en image (pas de captures) ni sur téléphone : le quai, le bateau en vol, le compagnon sur le pont, la page du départ au doigt.
+- Marcher sur le ponton : la hauteur et les bornes ne sont pas essayées en jouant.
+- Le chapitre 3 « La voile perdue » n'ouvre pas le Port : il s'ouvre en le bâtissant.
+
+## Questions (aucune ne bloque)
+1. Une nuit = 9 heures : ça te va ?
+2. Un seul bateau : un deuxième au niveau 4 du Port ?
+3. Les éléments contraires (feu/eau, terre/vent, bois/élec) et ×1,5 / ×0,75 : ça te va ?
+4. Les graines : 3 heures de production de la Serre d'un coup, c'est bien ?
+5. Les pièces pour la Forge attendent la Forge : on ouvre la Forge ensuite ?
 
 # LOT 4 · mon perso et ses compagnons (V22.16)
 

@@ -519,7 +519,7 @@ function l4CorpsComps(d) {
         ) +
         '</small></span>' +
         (why
-          ? '<em class="l3-bt">🔒</em>'
+          ? '<em class="l3-bt">' + (typeof l5Absent === 'function' && l5Absent(e) ? '⛵' : '🔒') + '</em>'
           : bpBtn('l4fiche" data-e="' + e, 'Fiche') +
             bpBtn('l4emm" data-e="' + e, suit ? 'Laisser' : 'Emmener', false, suit ? '' : 'or')) +
         '</div>'

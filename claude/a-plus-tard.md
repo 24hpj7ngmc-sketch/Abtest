@@ -47,3 +47,12 @@ Repoussées par lui (« ajoute les questions aux autres »). Le lot marche sans 
 ## Hors du jeu (lui seul peut le faire)
 
 - Les codes d'île ne se créent plus : la connexion anonyme est coupée dans la console Firebase du projet `abtest-jeu` (Authentication → Sign-in method → Anonyme → Activer).
+
+## Le livre, lot 5 « les expéditions » (V22.17) : les questions du 13/12
+
+Le lot marche sans les réponses : chaque chiffre se règle dans `L5_T` (`atelier/src/lobby/expe-table.js`). Détail : `claude/maj-livre.md`.
+
+- Une nuit = 9 heures ? Un deuxième bateau au niveau 4 du Port ?
+- Les éléments contraires (feu/eau, terre/vent, bois/élec), ×1,5 et ×0,75 : ça lui va ?
+- Une graine = 3 heures de production de la Serre d'un coup ?
+- Ouvrir la Forge ensuite (elle attend les pièces ramenées) ?

@@ -302,7 +302,9 @@ try {
       // (le livre, lot 3) l3 : les nouveaux bâtiments de l'île d'essai (le Moulin, la Serre, le siège du crew, le marchand ambulant), relus prudemment par lobby/bientot.js (l3S)
       l3: r.l3 && typeof r.l3 === 'object' && !Array.isArray(r.l3) ? r.l3 : undefined,
       // (le livre, lot 4) l4 : mon perso de l'île d'essai (son allure, son XP, son arbre, ses éléments) et ses compagnons, relus prudemment par lobby/perso.js (l4S)
-      l4: r.l4 && typeof r.l4 === 'object' && !Array.isArray(r.l4) ? r.l4 : undefined
+      l4: r.l4 && typeof r.l4 === 'object' && !Array.isArray(r.l4) ? r.l4 : undefined,
+      // (le livre, lot 5) l5 : le Port des nuages de l'île d'essai (son niveau, l'expédition en cours et son butin, le carnet), relu prudemment par lobby/expe.js (l5S)
+      l5: r.l5 && typeof r.l5 === 'object' && !Array.isArray(r.l5) ? r.l5 : undefined
     };
 } catch (_) {}
 // chaque héros a sa propre progression ; une ancienne sauvegarde commune est recopiée sur les cinq pour les cases Tir et Corps

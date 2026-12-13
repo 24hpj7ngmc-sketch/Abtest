@@ -4477,6 +4477,7 @@ html.pivert .pm-prix:active {
     sans-serif;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
+.l5-dep,
 .l4-allure,
 .l4-arbre,
 .l4-comps,
@@ -4830,4 +4831,80 @@ html.pivert .pm-prix:active {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   filter: brightness(0.62) saturate(1.5);
+}
+
+/* ---- (le livre, lot 5) les expéditions : la page du Port des nuages (lobby/expe-panneaux.js) ---- */
+#l5V .pm-l {
+  box-sizing: border-box;
+}
+#l5V .pm-l .pm-prix {
+  color: var(--gold);
+}
+.l5-dep h4 {
+  margin: 6px 2px 4px;
+  font:
+    700 12px 'Chakra Petch',
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+.l5-ch {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 5px;
+}
+.l5-c {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 5px 7px;
+  border-radius: 9px;
+  border: 2px solid transparent;
+  background: rgba(0, 0, 0, 0.22);
+  color: inherit;
+  text-align: left;
+  min-width: 0;
+}
+.l5-c b {
+  font:
+    700 12px 'Chakra Petch',
+    sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.l5-c small {
+  font:
+    600 10.5px 'Barlow',
+    sans-serif;
+  opacity: 0.85;
+}
+.l5-c .pm-mini {
+  width: 26px;
+  height: 26px;
+}
+.l5-c.on {
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.08);
+}
+.l5-c:disabled {
+  opacity: 0.45;
+}
+.l5-el {
+  font:
+    700 10px 'Chakra Petch',
+    sans-serif;
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--c);
+}
+.l5-att {
+  margin: 8px 2px 2px;
+  font:
+    600 12.5px 'Barlow',
+    sans-serif;
 }

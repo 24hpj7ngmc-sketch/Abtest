@@ -86,6 +86,7 @@ const LPAN = [
     'qtV',
     'l3V',
     'l4V',
+    'l5V',
     'upV',
     'renV',
     'guideV',

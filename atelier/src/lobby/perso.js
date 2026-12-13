@@ -282,7 +282,7 @@ function l4C(e) {
 function l4BatNiv(e) {
   const k = L4_COMP[e].bat;
   if (k === 'mine') return myVil().some(B => B.t === 'mine') ? Math.max(1, bLv('mine') || 1) : 0;
-  if (typeof l3On === 'function' && l3On() && L3_OUV.includes(k)) return l3B(k).l;
+  if (typeof l3On === 'function' && l3On() && l3Ouv(k)) return l3B(k).l; // (le livre, lot 5) le Port des nuages aussi : Zéphyr arrive quand il ouvre
   return 0;
 }
 // où est son bâtiment sur l'île : { x, z, r } ou null
@@ -299,6 +299,9 @@ function l4BatLieu(e) {
 function l4CompPourquoi(e) {
   const D = L4_COMP[e],
     niv = L4_T.comp.niv[e];
+  // (le livre, lot 5) parti en expédition (ou encore sur le pont du bateau, le butin pas déchargé)
+  if (typeof l5Absent === 'function' && l5Absent(e))
+    return (e === 'bois' || e === 'eau' ? 'Elle' : 'Il') + ' est en expédition : ' + l5Ilot(l5Ex().i).n;
   if (!save.dev && l4Ile() < niv) return 'Il arrive au niveau ' + niv + ' de l’île';
   if (!l4Tous() && l4BatNiv(e) < 1)
     return (
@@ -381,8 +384,10 @@ function l4CompUp(e, q) {
   return true;
 }
 // ---- le bonus de son travail : il travaille à son bâtiment quand il ne part pas avec moi. k : 'mine' | 'serre' (les autres bâtiments ne sont pas ouverts)
-const l4BonusBranche = e => ['mine', 'serre'].includes(L4_COMP[e].bonus),
-  l4Travaille = e => l4CompLa(e) && l4BatNiv(e) >= 1 && !l4Equipe().includes(e);
+const l4BonusBranche = e => ['mine', 'serre', 'port'].includes(L4_COMP[e].bonus),
+  // (le livre, lot 5) parti en expédition, il ne travaille pas
+  l4Travaille = e =>
+    l4CompLa(e) && l4BatNiv(e) >= 1 && !l4Equipe().includes(e) && !(typeof l5Absent === 'function' && l5Absent(e));
 function l4Bonus(k) {
   if (!l4On()) return 1;
   const e = L4_COMPS.find(x => L4_COMP[x].bonus === k);

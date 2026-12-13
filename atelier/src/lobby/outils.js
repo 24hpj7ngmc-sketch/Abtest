@@ -377,6 +377,11 @@ function lobAct(n) {
     l4Act(N);
     return;
   }
+  // (le livre, lot 5) le Port des nuages : sa page (lobby/expe-monde.js)
+  if (N.k === 'l5') {
+    l5Act(N);
+    return;
+  }
   // (le livre, lot 3) le panneau d'un chantier, le Moulin, la Serre, la bannière du crew (lobby/bientot-monde.js)
   if (N.k === 'l3') {
     l3Act(N);

@@ -86,6 +86,8 @@ lobby/bientot-table.js
 lobby/bientot.js
 lobby/perso-table.js
 lobby/perso.js
+lobby/expe-table.js
+lobby/expe.js
 lobby/metiers.js
 lobby/pastilles.js
 lobby/chantiers.js
@@ -127,6 +129,9 @@ lobby/bientot-panneaux.js
 lobby/perso-modeles.js
 lobby/perso-monde.js
 lobby/perso-panneaux.js
+lobby/expe-modeles.js
+lobby/expe-monde.js
+lobby/expe-panneaux.js
 lobby/paysage-vie.js
 lobby/packs.js
 lobby/rendu.js

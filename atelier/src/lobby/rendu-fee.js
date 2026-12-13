@@ -363,6 +363,7 @@ function rnIlots(G) {
     tu = lib && PKS.tuiles ? PKS.tuiles.find(U => U.loin) : null,
     noms = lib && tu ? Object.keys(lib).filter(n => lib[n] && lib[n].lointain && /Tree/.test(n)) : [],
     T = { P: [], N: [], U: [], I: [] };
+  RNF.pos = []; // (le livre, lot 5) où sont les îlots [x, y du dessus, z, rayon] : le bateau volant du Port des nuages y va (lobby/expe-monde.js)
   for (let k = 0; k < 16; k++) {
     const a = (k / 16) * 6.2832 + 0.35 + (r() - 0.5) * 0.22,
       d = Math.max(RI + 130, 540) + (k % 2 ? 200 + r() * 200 : r() * 120),
@@ -374,6 +375,7 @@ function rnIlots(G) {
       ry = r() * 6.283,
       M = rnMat4(x, y, z, sx, 1, 1, 0, ry, 0);
     L.push([rnIlotGeo(R, k, 1.15 + r() * 0.55), M]);
+    RNF.pos.push([x, y, z, R * sx]);
     // un ou deux éclats de roche qui flottent à côté
     for (let e = 0; e < 1 + (k % 2); e++) {
       const b = r() * 6.283,

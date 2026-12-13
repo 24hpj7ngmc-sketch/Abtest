@@ -26,6 +26,7 @@ function lobCerclesFaire(sansCombat) {
   if (!sansCombat) for (const o of CB.cols) L.push(o);
   for (const o of CB.tmp) L.push(o);
   if (PAY) for (const o of PAY.obs) L.push(o);
+  if (typeof L5M !== 'undefined') for (const o of L5M.obs) L.push(o); // (le livre, lot 5) le quai du Port des nuages, sa capitainerie (lobby/expe-monde.js)
   if (typeof LM !== 'undefined') for (const o of LM.obs) L.push(o); // (le livre, lot 3) les chantiers, le Moulin, la Serre, les mâts (lobby/bientot-monde.js)
   if (typeof QM !== 'undefined') for (const o of QM.obs) L.push(o); // (le livre, lot 2) le brasero, l'œuf, la tente… (lobby/quetes-monde.js)
   if (typeof PGK !== 'undefined') for (const o of PGK.obs) L.push(o); // (V21.9) les décors des coins à découvrir du plan G (lobby/planG-coins.js)
@@ -233,6 +234,7 @@ function lobbyTick(dt, now) {
   }
   if (LB.tool === 'main' || roueArme) {
     if (GUIDE.g && !GUIDE.tp) see({ k: 'guide', id: 'guide' }, GUIDE.x, GUIDE.z, 4.4);
+    l5Voir(see); // (le livre, lot 5) le Port des nuages, le bateau au bout du quai (lobby/expe-monde.js)
     l4Voir(see); // (le livre, lot 4) un compagnon, ma statue devant le Hall des héros (lobby/perso-monde.js)
     l3Voir(see); // (le livre, lot 3) les panneaux des chantiers, le Moulin, la Serre, la bannière (lobby/bientot-monde.js)
     qtVoir(see); // (le livre, lot 2) le visiteur, le gardien, le brasero, la mère dragon (lobby/quetes-monde.js)
@@ -564,6 +566,7 @@ function lobbyTick(dt, now) {
         if (near.k === 'qt') [w, t1] = qtEtiquette(near);
         if (near.k === 'l3') [w, t1] = l3Etiquette(near);
         if (near.k === 'l4') [w, t1] = l4Etiquette(near);
+        if (near.k === 'l5') [w, t1] = l5Etiquette(near);
         if (near.k === 'maquette') {
           w = 'Voir';
           t1 = typeof atelMaqLab === 'function' ? atelMaqLab(near.i) : 'Maquette';
@@ -631,6 +634,7 @@ function lobbyTick(dt, now) {
   }
   payTick(dt, t);
   l4Image(dt, t); // (le livre, lot 4) les compagnons, leurs bulles, ma statue (lobby/perso-monde.js)
+  l5Image(dt, t); // (le livre, lot 5) le Port des nuages, le bateau volant qui part et revient (lobby/expe-monde.js)
   l3Image(dt, t); // (le livre, lot 3) les chantiers « Bientôt », le Moulin, la Serre, la bannière du crew (lobby/bientot-monde.js)
   qtImage(dt, t); // (le livre, lot 2) les quêtes : leurs règles lentes et tout ce qui se voit (lobby/quetes-monde.js)
   vieFeteImage(dt, t); // (le livre, lot 1) les lanternes et les feux d'artifice de la fête du village (lobby/vie-fete.js)
