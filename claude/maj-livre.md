@@ -11,7 +11,8 @@
 Tout est **sur l'île d'essai seulement**, avec les lots 3 et 4, derrière le bouton DEV « Le livre · lot 5 ». Les vraies îles et les mini-jeux ne changent pas. **Rien sur le serveur du crew.** Sauvegarde : une seule nouvelle clé, `l5`.
 
 - **Garde-fou : OK.**
-- **Tests sautés : tout** (à la demande de Grand Dieu tout-puissant : « ne t'attardes pas sur les tests »). Une sonde à la main a fait : bâtir le Port, Zéphyr arrive, départ, vol, retour, déchargement, page, sans erreur. Pas de `tests/runexpe.js`, pas de captures.
+- **Tests sautés : tout** (à la demande de Grand Dieu tout-puissant : « ne t'attardes pas sur les tests »). Une sonde à la main a fait : bâtir le Port, Zéphyr arrive, départ, vol, retour, déchargement, page, sans erreur. Pas de `tests/runexpe.js`.
+- **Captures** (`claude/livre/expe-*.png`, `tests/expeshot.js`, vrai three.js r128, aucune erreur) : le Port, le quai au-dessus du vide, la nuit, le bateau au large près de l'îlot, le retour (Zéphyr sur le pont), les pages (Port, départ, îlots, butin, déchargé). Le bateau en plein vol n'a pas pu être pris (le rendu des captures est trop lent).
 - **Retouches hors du lot** (petites) : `bientot.js`, `bientot-monde.js`, `bientot-panneaux.js` (le Port se bâtit comme le Moulin, puis le lot 5 le dessine), `perso.js`, `perso-monde.js`, `perso-panneaux.js` (Zéphyr arrive avec le Port, un compagnon parti est absent, ⛵ dans la liste), `rendu-fee.js` (la place des îlots suspendus), `boucle.js`, `outils.js`, `dev.js`, `etat.js`, `planG.js`, `progression.js`.
 
 ## Ce qui est fait
@@ -25,7 +26,7 @@ Tout est **sur l'île d'essai seulement**, avec les lots 3 et 4, derrière le bo
 Durées 1 h / 4 h / 9 h, butin ×1 / ×3,5 / ×7,2. Port ×1 à ×1,45. Compétence ×1 à ×1,25. Une sortie d'une heure au Rocher Chantant ≈ 55 or, 13 Alzium, 6 Marbrufle ; à l'Aiguille des Orages ≈ 220 or, 32 Alzium, 18 Marbrufle, avec pièces, œufs et plans.
 
 ## Ce qui n'est pas vérifié
-- Rien vu en image (pas de captures) ni sur téléphone : le quai, le bateau en vol, le compagnon sur le pont, la page du départ au doigt.
+- Pas essayé sur téléphone ; le bateau en plein vol pas vu en image.
 - Marcher sur le ponton : la hauteur et les bornes ne sont pas essayées en jouant.
 - Le chapitre 3 « La voile perdue » n'ouvre pas le Port : il s'ouvre en le bâtissant.
 

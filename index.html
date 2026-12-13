@@ -4846,7 +4846,7 @@ html.pivert .pm-prix:active {
   color: var(--gold);
 }
 .l5-dep h4 {
-  margin: 6px 2px 4px;
+  margin: 3px 2px 3px;
   font:
     700 12px 'Chakra Petch',
     sans-serif;
@@ -4874,7 +4874,7 @@ html.pivert .pm-prix:active {
 }
 .l5-c b {
   font:
-    700 12px 'Chakra Petch',
+    700 11.5px 'Chakra Petch',
     sans-serif;
   white-space: nowrap;
   overflow: hidden;
@@ -75894,8 +75894,8 @@ b = K.make(7501),
 parts = [{ name: 'body', b }],
 P = K.PAL,
 d = L5_DECK;
-b.add(K.cyl(8.2, 8.8, 1.6, 18), { p: [0, -0.55, 0], c: PIERRE2, c2: PIERRE, jit: 0.03 });
-b.add(K.cyl(7.6, 7.6, 0.14, 18), { p: [0, 0.3, 0], c: PIERRE, c2: 0xe6e9ee, jit: 0.02 });
+b.add(K.cyl(8.2, 8.8, 1.6, 18), { p: [0, -0.55, 0], c: 0x9c958a, c2: 0xb3aa9b, jit: 0.04 });
+b.add(K.cyl(7.6, 7.6, 0.14, 18), { p: [0, 0.3, 0], c: 0xb8ad98, c2: 0xa39882, jit: 0.05 });
 for (let i = 0; i < 18; i++) {
 const a = (i / 18) * 2 * PI;
 if (Math.abs(Math.sin(a / 2)) < 0.3 || Math.cos(a) < -0.86) continue;
@@ -76181,7 +76181,7 @@ vz = D[2] - C.z;
 const n = Math.hypot(vx, vz) || 1;
 vx /= n;
 vz /= n;
-const T = [C.x + vx * (C.R + 14), C.y + 6, C.z + vz * (C.R + 14)];
+const T = [C.x + vx * (C.R * 1.3 + 18), C.y + 16, C.z + vz * (C.R * 1.3 + 18)];
 return [D, [D[0] + ox * 45, D[1] + 14, D[2] + oz * 45], [T[0] + vx * 70, T[1] + 18, T[2] + vz * 70], T];
 }
 const l5Bez = (P, u) => {
@@ -76664,7 +76664,7 @@ L5_ILOTS.forEach((I, i) => {
 h += choix(
 'i',
 i,
-`<b>${l5Esc(I.n)}</b>${i < n ? l5ElTag(I.el) : '<small>🔒 Port niv. ' + (i + 1) + '</small>'}`,
+`<b>${l5Esc(I.n.replace(/^(les |le |la |l’)/, '').replace(/^./, c => c.toUpperCase()))}</b>${i < n ? l5ElTag(I.el) : '<small>🔒 Port niv. ' + (i + 1) + '</small>'}`,
 q.i === i,
 i >= n
 );
@@ -76697,7 +76697,7 @@ for (const k in L5_T.durees)
 h += choix(
 'd',
 k,
-`<b>${l5Esc(L5_T.durees[k].n)}</b><small>retour ${l5Esc(l5Heure(Date.now() + l5Duree(k)))}</small>`,
+`<b>${l5Esc(L5_T.durees[k].n)}</b><small>${l5Esc(l5Heure(Date.now() + l5Duree(k)).replace('vers ', ''))}</small>`,
 q.d === k,
 false
 );
