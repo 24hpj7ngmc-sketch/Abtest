@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V22.21</title>
+<title>Abtest. V22.22</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -50927,16 +50927,31 @@ const ARMES = ['pistolet', 'assaut', 'sniper', 'fusil', 'pompe', 'lance'],
 INSPECT = 1.5;
 const LA = { g: null, key: '', hold: [0.22, -0.2, -0.5, 0, 0, 0], up: 0, ins: -1, near: 0, rc: 0 };
 function armeSel() {
+if (armeOutil()) return { a: LB.tool, el: 'neutre' };
 const a = ARMES.includes(tWeap) ? tWeap : 'pistolet';
 return { a, el: wEl(a) };
+}
+const armeL4 = () => typeof l4On === 'function' && l4On();
+const armeOutil = () => armeL4() && (LB.tool === 'marteau' || LB.tool === 'pelle');
+function armeMains(h) {
+if (!armeL4()) return { H: armeGants(h), k: h };
+const q = l4PersoCtx(null, true),
+b = l4Bras(q.ctx),
+g = L4_T.fp.gantelets.includes(q.ctx.coupe) ? b.main : b.sk;
+return {
+H: { sleeve: b.man2 || b.man, sleeveD: b.man, glove: g, gloveD: K.shade(g, L4_T.fp.ombre) },
+k: 'l4.' + q.cle
+};
 }
 function armeGants(h) {
 const c = parseInt(String((EL[h] || EL.feu).c).slice(1), 16) || 0,
 m = K.mix(c, 0x30353b, 0.5);
 return { sleeve: K.hex(m), sleeveD: K.hex(K.shade(m, 0.65)), glove: 0x3a3732, gloveD: 0x24221f };
 }
-function armeInst(a, el, h) {
-const p = prepOf('vm.' + a, { el, H: armeGants(h) }, a + '|' + el + '|' + h);
+function armeInst(a, el, h, M) {
+const p = M
+? prepOf('vm.' + a, { el, H: M.H }, a + '|' + el + '|' + M.k)
+: prepOf('vm.' + a, { el, H: armeGants(h) }, a + '|' + el + '|' + h);
 return { g: K.inst(p, { cast: false, recv: false }), hold: p.hold || LA.hold, tip: p.tip };
 }
 const armeEnv = u => {
@@ -50962,7 +50977,7 @@ SND.play('tick');
 LB.sig = '';
 }
 function armeFrame(dt) {
-const on = LB.on && LB.tool === 'arme';
+const on = LB.on && (LB.tool === 'arme' || armeOutil());
 LA.up = Math.max(0, Math.min(1, LA.up + (on ? 1 : -1) * dt * 5.5));
 if (LA.ins >= 0) {
 LA.ins += dt;
@@ -50976,12 +50991,13 @@ if (LA.g) LA.g.visible = false;
 return;
 }
 const s = armeSel(),
-key = s.a + '|' + s.el + '|' + elH(tHero);
+M = armeMains(elH(tHero)),
+key = s.a + '|' + s.el + '|' + M.k;
 if (key !== LA.key) {
 if (LA.g) lcam.remove(LA.g);
-const m = armeInst(s.a, s.el, elH(tHero));
+const m = armeInst(s.a, s.el, elH(tHero), M);
 LA.g = m.g;
-LA.hold = m.hold;
+LA.hold = L4_T.fp.outils[s.a] || m.hold;
 LA.key = key;
 lcam.add(LA.g);
 }
@@ -51015,7 +51031,7 @@ z += LA.near * 0.75;
 y -= LA.near * 0.12;
 x -= LA.near * 0.08;
 LA.rc = Math.max(0, LA.rc - dt * 9);
-const kk = LA.rc * (WT[s.a].kick || 1);
+const kk = LA.rc * ((WT[s.a] && WT[s.a].kick) || 1);
 z += 0.035 * kk;
 y += 0.008 * kk;
 rx += 0.07 * kk;
@@ -54533,7 +54549,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V22.21', secret: devSecret }
+version: { texte: 'V22.22', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -57454,6 +57470,11 @@ persist();
 return true;
 }
 const L4_T = {
+fp: {
+gantelets: ['armure', 'givre'],
+ombre: 0.8,
+outils: { marteau: [0.3, -0.24, -0.5, -0.12, -0.1, -0.12], pelle: [0.34, -0.28, -0.55, -0.3, -0.1, -0.14] }
+},
 perso: {
 nivMax: 25,
 xp0: 80,
@@ -58526,6 +58547,7 @@ amitie: { court: 2, long: 4, nuit: 6, jour: 7 }
 graine: { heures: 3, pousse: 3 },
 bateau: {
 deux: 4,
+cote: 9,
 vol: 45,
 haut: 3.2,
 loin: 900,
@@ -77009,6 +77031,30 @@ b.add(K.box(0.5, 0.16, 0.03), { p: [0, h * 0.46, -1.02], r: [-0.12, 0, 0], c: OR
 return b;
 };
 }
+function l4Bras(ctx) {
+const L = L4_LOOK,
+pick = (T, i, d) => (T && T[i] ? T[i][1] : d),
+sk = pick(L.peaux, ctx.peau, 0xe8b98a),
+P = ctx.pal && K.EL[ctx.pal] ? K.EL[ctx.pal] : null;
+let A = P ? P.main : pick(L.couleurs, ctx.c1, 0x3f8fd9),
+B = P ? P.light : pick(L.couleurs, ctx.c2, 0xe8b83a);
+if (K.hex(A) === K.hex(B)) B = K.mix(B, 0xffffff, 0.45);
+const AD = K.shade(A, 0.74),
+BD = K.shade(B, 0.78),
+c = ctx.coupe || 'tunique',
+GA = K.mix(A, 0xcfeeff, 0.35),
+T = {
+toge: { man: sk, man2: A, main: sk },
+cuir: { man: 0xe6dcc6, man2: 0xf3ecdc, main: 0x7a5a3a },
+robe: { man: AD, man2: A, main: sk },
+armure: { man: 0x4a525a, man2: 0x5a646d, main: K.PAL.ironL },
+salopette: { man: BD, man2: B, main: sk },
+fete: { man: AD, man2: A, main: 0xf4f1e8 },
+givre: { man: K.shade(GA, 0.8), man2: GA, main: B }
+},
+r = T[c] || { man: AD, man2: A, main: sk };
+return Object.assign({ sk }, r);
+}
 const PM = {
 root: null,
 act: {},
@@ -77435,12 +77481,39 @@ o.lvSig = sig;
 if (p) {
 const q = l4PersoCtx(p, true);
 o.lvG = mdlOf('l4.perso', q.ctx, q.cle, { cast: false });
-o.lvG.rotation.y = Math.PI;
 o.g.add(o.lvG);
 }
 o.m.visible = !o.lvG;
+if (o.vis) {
+const v = o.vis,
+m = o.m;
+if (o.lvG && v.parent === m) {
+o.visL = { p: v.position.clone(), ry: v.rotation.y, s: v.scale.x };
+const k = m.scale.x,
+c = Math.cos(m.rotation.y),
+sn = Math.sin(m.rotation.y),
+x = v.position.x * k,
+z = v.position.z * k;
+v.position.set(m.position.x + c * x + sn * z, m.position.y + v.position.y * k, m.position.z - sn * x + c * z);
+v.rotation.y += m.rotation.y;
+v.scale.setScalar(v.scale.x * k);
+o.g.add(v);
+} else if (!o.lvG && v.parent === o.g && o.visL) {
+v.position.copy(o.visL.p);
+v.rotation.y = o.visL.ry;
+v.scale.setScalar(o.visL.s);
+m.add(v);
+}
+}
 }
 if (o.lvG) K.pose(o.lvG, t, o.x * 0.3 + o.z * 0.3, o.w);
+const Nl = o.lvG && o.vis && o.lvG.userData.nodes,
+Nm = Nl && o.m.userData.nodes;
+if (Nl && Nl.armR && Nl.armL && Nm && Nm.armR) {
+Nl.armR.rotation.order = Nl.armL.rotation.order = 'YXZ';
+Nl.armR.rotation.copy(Nm.armR.rotation);
+Nl.armL.rotation.copy(Nm.armL.rotation);
+}
 const eq = (lv && lv.eq) || [];
 o.lvC = o.lvC || {};
 for (const e in o.lvC)
@@ -78537,6 +78610,7 @@ bat: null,
 comp: null,
 compE: '',
 lab: null,
+b2: null,
 obs: [],
 marche: null,
 t: 0,
@@ -78551,7 +78625,7 @@ return L5M.root;
 }
 function l5Vide() {
 if (L5M.root && L5M.root.parent) L5M.root.parent.remove(L5M.root);
-L5M.root = L5M.port = L5M.bat = L5M.comp = L5M.lab = L5M.q = null;
+L5M.root = L5M.port = L5M.bat = L5M.comp = L5M.lab = L5M.q = L5M.b2 = null;
 L5M.sig = L5M.compE = '';
 if (L5M.marche) {
 const i = LWALK.indexOf(L5M.marche);
@@ -78613,18 +78687,19 @@ const a = Math.atan2(S.x, S.z) + (i - 2.5) * 0.3,
 d = RI + 160 + i * 70;
 return { x: Math.sin(a) * d, y: 70 + i * 22, z: Math.cos(a) * d, R: 50 };
 }
-function l5Chemin(i) {
+function l5Chemin(i, D, k) {
 const q = L5M.q,
-C = l5Cible(i),
-D = q.dock,
-ox = q.out[0],
+C = l5Cible(i);
+D = D || q.dock;
+const ox = q.out[0],
 oz = q.out[1];
 let vx = D[0] - C.x,
 vz = D[2] - C.z;
 const n = Math.hypot(vx, vz) || 1;
 vx /= n;
 vz /= n;
-const T = [C.x + vx * (C.R * 1.3 + 18), C.y + 16, C.z + vz * (C.R * 1.3 + 18)];
+const d = k ? L5_T.bateau.cote * 1.5 : 0,
+T = [C.x + vx * (C.R * 1.3 + 18) - vz * d, C.y + 16, C.z + vz * (C.R * 1.3 + 18) + vx * d];
 return [D, [D[0] + ox * 45, D[1] + 14, D[2] + oz * 45], [T[0] + vx * 70, T[1] + 18, T[2] + vz * 70], T];
 }
 const l5Bez = (P, u) => {
@@ -78635,10 +78710,11 @@ c = 3 * v * u * u,
 d = u * u * u;
 return [0, 1, 2].map(k => a * P[0][k] + b * P[1][k] + c * P[2][k] + d * P[3][k]);
 };
-function l5Bateau(t) {
+function l5Bateau(t, n) {
 const q = L5M.q,
-x = l5Ex(),
-D = q.dock,
+s = l5S(),
+x = n === 1 ? s.ex2 || null : n === 0 ? s.ex || null : l5Ex(),
+D = n === 1 ? q.dock2 : q.dock,
 flotte = Math.sin(t * 1.1) * 0.18,
 aQuai = { p: [D[0], D[1] + flotte, D[2]], yaw: Math.atan2(q.out[0], q.out[1]), pitch: 0, quai: 1 };
 if (!x) return aQuai;
@@ -78646,7 +78722,7 @@ const now = Date.now(),
 tout = x.fin - x.dep,
 vol = Math.min(L5_T.bateau.vol * 1000, tout * 0.3);
 if (now >= x.fin) return aQuai;
-const P = l5Chemin(x.i),
+const P = l5Chemin(x.i, D, n === 1),
 lisse = u => u * u * (3 - 2 * u);
 let u,
 retour = false;
@@ -78708,6 +78784,7 @@ z0: G.z0,
 z1: G.z1,
 L: G.L,
 dock: [dockL[0], G.y0 + L5_DECK + L5_T.bateau.haut - 1.4, dockL[1]],
+dock2: (w => [w[0], G.y0 + L5_DECK + L5_T.bateau.haut - 1.4, w[1]])(lmMonde(S, L5_T.bateau.cote, G.z1 - 5.2)),
 out: [ow[0] - S.x, ow[1] - S.z]
 };
 const c = Math.cos(S.ry || 0),
@@ -78755,7 +78832,36 @@ L5M.lab.visible = false;
 L5M.bat.add(L5M.lab);
 R.add(L5M.bat);
 }
-const x = l5Ex(),
+if (l5NbBat() > 1) {
+if (!L5M.b2) {
+const g = new THREE.Group();
+g.rotation.order = 'YXZ';
+g.add(mdlOf('l5.bateau', {}, 'l5b', { cast: true }));
+const lab = lobLabel(5.6);
+lab.position.set(0, 10.2, 0);
+lab.visible = false;
+g.add(lab);
+R.add(g);
+L5M.b2 = { bat: g, comp: null, compE: '', lab, labTxt: '' };
+}
+const o = L5M.b2,
+x2 = l5S().ex2,
+e2 = x2 ? x2.e : '';
+if (o.compE !== e2) {
+if (o.comp) o.bat.remove(o.comp);
+o.comp = null;
+if (e2) {
+o.comp = mdlOf('hero.avatar', avCtx(e2, e2), avKey(e2, e2), { cast: false });
+o.comp.position.set(0, 1.92, -1.6);
+o.bat.add(o.comp);
+}
+o.compE = e2;
+}
+} else if (L5M.b2) {
+R.remove(L5M.b2.bat);
+L5M.b2 = null;
+}
+const x = l5NbBat() > 1 ? l5S().ex : l5Ex(),
 e = x ? x.e : '';
 if (L5M.compE !== e) {
 if (L5M.comp) L5M.bat.remove(L5M.comp);
@@ -78825,8 +78931,10 @@ l5Objets();
 if (typeof l5PageSync === 'function') l5PageSync();
 }
 if (!L5M.bat || !L5M.q) return;
-const B = l5Bateau(t),
+const deux = !!L5M.b2,
+B = l5Bateau(t, deux ? 0 : undefined),
 g = L5M.bat;
+if (deux) l5Bateau2(t);
 g.position.set(B.p[0], B.p[1], B.p[2]);
 g.rotation.y = B.yaw;
 g.rotation.x = B.pitch;
@@ -78834,13 +78942,32 @@ g.rotation.z = B.quai ? Math.sin(t * 0.8) * 0.03 : Math.sin(t * 0.6) * 0.06;
 g.visible = Math.hypot(LB.x - B.p[0], LB.z - B.p[2]) < L5_T.bateau.loin;
 K.pose(g.children[0], t, 0, 1);
 if (L5M.port) K.pose(L5M.port, t, 0, 1);
-const r = l5Rentre();
+const r = deux ? !!(l5S().ex && Date.now() >= l5S().ex.fin) : l5Rentre();
 L5M.lab.visible = r && Math.hypot(LB.x - B.p[0], LB.z - B.p[2]) < 90;
 if (L5M.lab.visible && L5M.labTxt !== 'r') {
 lobText(L5M.lab, 'BUTIN À DÉCHARGER', 'touche le Port', '#ffcf5a');
 L5M.labTxt = 'r';
 }
 if (!r) L5M.labTxt = '';
+}
+function l5Bateau2(t) {
+const o = L5M.b2,
+B = l5Bateau(t, 1),
+g = o.bat,
+x = l5S().ex2;
+g.position.set(B.p[0], B.p[1], B.p[2]);
+g.rotation.y = B.yaw;
+g.rotation.x = B.pitch;
+g.rotation.z = B.quai ? Math.sin(t * 0.8 + 1.3) * 0.03 : Math.sin(t * 0.6 + 1.3) * 0.06;
+g.visible = Math.hypot(LB.x - B.p[0], LB.z - B.p[2]) < L5_T.bateau.loin;
+K.pose(g.children[0], t + 0.7, 0, 1);
+const r = !!(x && Date.now() >= x.fin);
+o.lab.visible = r && Math.hypot(LB.x - B.p[0], LB.z - B.p[2]) < 90;
+if (o.lab.visible && o.labTxt !== 'r') {
+lobText(o.lab, 'BUTIN À DÉCHARGER', 'touche le Port', '#ffcf5a');
+o.labTxt = 'r';
+}
+if (!r) o.labTxt = '';
 }
 const L5P = { sig: '', sel: { i: -1, e: '', d: 'court' } };
 const l5PEl = () => $('l5V'),

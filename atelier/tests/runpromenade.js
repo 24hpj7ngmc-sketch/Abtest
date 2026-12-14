@@ -91,9 +91,9 @@ const ok = (nom, v, d) => {
   if (SHOT) {
     await p.evaluate(() => {
       const g = __g();
-      g.LA.ins = 1.2; // l'inspection : l'arme se lève et montre la main
+      g.LA.ins = 0.5; // l'inspection : l'arme se lève et montre la main
     });
-    await att(350);
+    await att(120);
     await shot('3-main-de-pres');
   }
   // l'allure change : la main suit tout de suite
@@ -127,16 +127,20 @@ const ok = (nom, v, d) => {
     o.x = g.LB.x + fx * 3.2;
     o.z = g.LB.z + fz * 3.2;
     o.y = g.walkAt(o.x, o.z, 1e9);
-    o.yaw = g.LB.yaw + Math.PI - 0.5;
+    o.yaw = g.LB.yaw + Math.PI + 1.1; // il me fait face, un peu de trois quarts
     o.g.position.set(o.x, o.y, o.z);
     o.g.rotation.y = o.yaw;
     g.l4Visite(o, g.l4LvPub(), 0.016, 1);
     window.__pote = o;
+    o.g.updateMatrixWorld(true);
+    const E = o.lvG.matrixWorld.elements;
+    window.__face = -E[8] * (g.LB.x - o.x) - E[10] * (g.LB.z - o.z); // > 0 : il me regarde
     let vis = true;
     for (let q = o.gun; q; q = q.parent) if (!q.visible) vis = false;
-    return { perso: !!o.lvG, heros: o.m.visible, arme: vis && o.vis.parent === o.g };
+    return { perso: !!o.lvG, heros: o.m.visible, arme: vis && o.vis.parent === o.g, face: window.__face };
   });
   ok('vu par un pote : mon perso à la place du héros, mon arme reste visible', vu.perso && !vu.heros && vu.arme, vu);
+  ok('vu par un pote : son perso regarde du même côté que lui (pas à reculons)', vu.face > 0, vu);
   if (SHOT) {
     await p.evaluate(() => {
       __g().LB.tool = 'main';
@@ -174,11 +178,14 @@ const ok = (nom, v, d) => {
         mz = (q.dock[2] + q.dock2[2]) / 2,
         ox = q.out[0] / Math.hypot(q.out[0], q.out[1]),
         oz = q.out[1] / Math.hypot(q.out[0], q.out[1]);
-      g.LB.x = mx - ox * 30 + oz * 10;
-      g.LB.z = mz - oz * 30 - ox * 10;
-      g.LB.y = g.walkAt(g.LB.x, g.LB.z, 1e9);
+      // en l'air au-dessus de l'île, un peu de côté, regard vers les deux amarrages (vol libre du DEV)
+      g.dev.fly = true;
+      // au large, face à l'île : les deux amarrages côte à côte, le soleil sur le côté
+      g.LB.x = mx + ox * 26 + oz * 6;
+      g.LB.z = mz + oz * 26 - ox * 6;
+      g.LB.y = q.dock[1] + 6;
       g.LB.yaw = Math.atan2(-(mx - g.LB.x), -(mz - g.LB.z));
-      g.LB.pitch = -0.05;
+      g.LB.pitch = -0.2;
       g.LB.tool = 'main';
     });
   if (SHOT) {
@@ -199,7 +206,22 @@ const ok = (nom, v, d) => {
   });
   ok('le deuxième bateau part : le premier reste à quai, l’autre est au large', loin.a && !loin.b && loin.d > 60, loin);
   if (SHOT) {
-    await vue();
+    // derrière le bateau resté à quai, regard vers l'autre qui s'éloigne
+    await p.evaluate(() => {
+      const g = __g(),
+        a = g.L5M.bat.position,
+        b = g.L5M.b2.bat.position,
+        d = Math.hypot(b.x - a.x, b.z - a.z),
+        ux = (b.x - a.x) / d,
+        uz = (b.z - a.z) / d;
+      g.LB.x = a.x - ux * 16 - uz * 5;
+      g.LB.z = a.z - uz * 16 + ux * 5;
+      g.LB.y = a.y + 4;
+      const dx = b.x - g.LB.x,
+        dz = b.z - g.LB.z;
+      g.LB.yaw = Math.atan2(-dx, -dz) + 0.12;
+      g.LB.pitch = Math.atan2(b.y - g.LB.y - 1.6, Math.hypot(dx, dz));
+    });
     await att(900);
     await shot('6-port-un-au-large');
   }

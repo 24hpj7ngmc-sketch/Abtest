@@ -30,7 +30,7 @@ Reste à faire (demandé, pas encore fait) :
 - ~~Deuxième bateau au niveau 4 du Port~~, ~~requin du Conjurateur dans le lobby~~ : faits en V22.19 (le décor ne dessine encore qu'un bateau).
 - ~~**Serveur du crew**~~ : fait le 14/12 en V22.20 (commande LIVRE_VISITEURS) pour les potes en visite sur l'île d'essai : ils voient mon perso, mes compagnons et le requin, et profitent du bonus de la fête tant qu'ils sont sur mon île. Un champ nouveau `lv` dans la présence, rien de changé. Pas essayé avec un second téléphone.
 
-- **À mettre dans la prochaine commande** (demandé le 14/12) : me promener dans le lobby avec mon perso (lot 4) à la place de mon héros, à la première personne et vu par les autres ; île d'essai seulement. Pas besoin des compétences de combat. Et voir le deuxième bateau sur l'île (le décor n'en dessine qu'un).
+- ~~**À mettre dans la prochaine commande** (demandé le 14/12) : me promener dans le lobby avec mon perso (lot 4) à la place de mon héros, à la première personne et vu par les autres ; île d'essai seulement. Pas besoin des compétences de combat. Et voir le deuxième bateau sur l'île (le décor n'en dessine qu'un).~~ → fait en V22.22 (commande `COMMANDE_PROMENADE_PERSO`, branche `promenade-perso`).
 - **Les mini-jeux : rien pour l'instant** (14/12, « on n'en fait pas du tout ») : ni perso, ni compagnons, ni requin dans les jeux.
 
 Repoussé : les 12 kits des spécialités (« on n'y touche pas ») ; la Forge (Braise), les Bains (Ondine), la Bibliothèque-Observatoire (Volt), « laissés de côté pour le moment ».

@@ -467,7 +467,7 @@ function l4Visite(o, lvBrut, dt, t) {
       if (p) {
         const q = l4PersoCtx(p, true);
         o.lvG = mdlOf('l4.perso', q.ctx, q.cle, { cast: false });
-        o.lvG.rotation.y = Math.PI; // le perso regarde vers −Z, l'avatar d'un héros vers +Z
+        // (V22.22) plus de demi-tour : le perso et l'avatar d'un héros regardent tous deux vers −Z (son arme pointe vers −Z) ; retourné, il marchait à reculons
         o.g.add(o.lvG);
       }
       o.m.visible = !o.lvG;

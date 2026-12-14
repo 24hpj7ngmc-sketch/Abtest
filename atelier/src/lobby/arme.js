@@ -34,7 +34,9 @@ function armeGants(h) {
 }
 // l'arme (modèle cuit une fois par arme, élément et élément du porteur : h est l'ÉLÉMENT du héros, déjà choisi) en main d'un joueur : un exemplaire neuf
 function armeInst(a, el, h, M) {
-  const p = M ? prepOf('vm.' + a, { el, H: M.H }, a + '|' + el + '|' + M.k) : prepOf('vm.' + a, { el, H: armeGants(h) }, a + '|' + el + '|' + h);
+  const p = M
+    ? prepOf('vm.' + a, { el, H: M.H }, a + '|' + el + '|' + M.k)
+    : prepOf('vm.' + a, { el, H: armeGants(h) }, a + '|' + el + '|' + h);
   return { g: K.inst(p, { cast: false, recv: false }), hold: p.hold || LA.hold, tip: p.tip };
 }
 // l'enveloppe de l'inspection : monte (22 %), reste, redescend (22 %) ; u de 0 à 1

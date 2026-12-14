@@ -98,8 +98,7 @@ function l5Chemin(i, D, k) {
   const q = L5M.q,
     C = l5Cible(i);
   D = D || q.dock;
-  const
-    ox = q.out[0],
+  const ox = q.out[0],
     oz = q.out[1];
   let vx = D[0] - C.x,
     vz = D[2] - C.z;
