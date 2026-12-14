@@ -31,4 +31,4 @@ Tests sautés : toutes les séries (`qualite/tests.py`) et les `run*.js` des lot
 ## Tes questions
 1. Les textes des outils des lots restent les leurs (par exemple « Tirer de nouvelles demandes d'habitants (5 proposées) » au lieu de « Tirer 5 demandes »). Je les raccourcis comme sur les croquis ? Il faudra alors toucher les fichiers des lots.
 2. Le croquis 8 : tu me l'envoies, pour que je cale l'onglet Joueurs dessus ?
-3. Je publie sur `main` ?
+
