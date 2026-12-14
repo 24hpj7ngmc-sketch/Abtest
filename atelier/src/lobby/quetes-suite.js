@@ -49,7 +49,7 @@ function qsLieuChap(k) {
     const p = lmMonde(S, 0, k === 'forge' ? 9 : S.rc * 0.62 + 6);
     return { x: p[0], z: p[1] };
   }
-  return null;
+  return typeof lcLieu === 'function' ? lcLieu(k) : null; // (lot C) le grand bateau au quai, le belvédère
 }
 // le chapitre est fini (lobby/quetes-chapitres.js : qtChapFini) : ce qu'il donne en plus ; rend la phrase de l'annonce
 function qsChapFin(k, der) {
@@ -67,6 +67,10 @@ function qsChapFin(k, der) {
     qsS().ch.cdb = Date.now();
     der.plus = 'Cœur-de-Braise veille au-dessus de l’enclume · l’arme de Braise passe au niveau ' + L4_T.comp.nivMax;
     return 'Cœur-de-Braise est reforgée';
+  }
+  if (k === 5 && typeof lcChapFin === 'function') {
+    der.plus = lcChapFin();
+    return 'Le Colisée des boss s’ouvre';
   }
   return '';
 }
@@ -356,6 +360,7 @@ function qsExpe(x, dits) {
     qtAnnonce('Chapitre 4 · ' + l4CompNom(x.e) + ' rapporte ' + m + ' de Cœur-de-Braise · ' + C.n + ' / 3', 'rec');
     if (C.n >= E.n) qtAvance(C);
   }
+  if (C && C.ch === 5 && typeof lcExpe === 'function' && lcExpe(x)) dits.push('la grande expédition du crew');
   for (const H of qsPorteurs()) {
     const F = qtEtape(H);
     if (!F || F.t !== 'expedition') continue;
@@ -553,7 +558,7 @@ function qsCible(H, E) {
   }
   if (H.ch) {
     const L = qtChapLieu(qtChapLieuK(H.ch));
-    return { x: L.x, z: L.z, nom: { 3: 'l’épave', 4: 'la Forge', 5: 'le Colisée' }[H.ch] };
+    return { x: L.x, z: L.z, nom: H.ch === 5 ? { quai: 'le grand bateau', belvedere: 'le belvédère', colisee: 'le Colisée' }[qtChapLieuK(5)] : { 3: 'l’épave', 4: 'la Forge' }[H.ch] };
   }
   const e = H.c;
   if (E.t === 'entrer') return qtBat(E.k) ? { t: E.k } : null;

@@ -57,7 +57,10 @@ const SEUL = process.env.SEUL || '';
       ]
     );
     await p.goto('http://jv.test/jeu.html');
-    await p.waitForFunction(() => typeof __g === 'function' && __g().save && __g().LB.on, null, { timeout: 120000 });
+    await p.waitForFunction(() => typeof __g === 'function' && __g().save && __g().LB.on, null, { timeout: 120000 }).catch(e => {
+      console.log('chargement raté', errs.slice(0, 5));
+      throw e;
+    });
     await p.evaluate(() => {
       for (const v of document.querySelectorAll('.veil')) v.hidden = true;
       window.T = {
@@ -398,6 +401,116 @@ const SEUL = process.env.SEUL || '';
     await p.evaluate(() => __g().lbDev('lb:raz'));
     await img(4);
     ok('lot B · aucune erreur', !errs.length, errs);
+    await p.context().close();
+  }
+  // ---------------------------------------------------------------- lot C : le gardien des nuages
+  if (!SEUL || SEUL === 'C') {
+    const { p, errs, img } = await mk('max');
+    await img(6);
+    // C1 · le chapitre 5 : armer le grand bateau, la grande expédition, le combat (3 phases), les portes du Colisée
+    const c1 = await p.evaluate(() => {
+      const g = __g(),
+        r = {};
+      g.save.gold = 999999;
+      g.matGagner({ az: 50000, mb: 50000 });
+      r.ldev = g.ldevCol(g.lcDevHtml).length;
+      g.lcDev('lc:ch5');
+      let C = g.qtChapPorteur();
+      r.e0 = C && C.ch + ':' + g.qtEtape(C).t;
+      r.lieu0 = g.qtChapLieuK(5);
+      r.verse = g.qtChapVerser();
+      C = g.qtChapPorteur();
+      r.e1 = g.qtEtape(C).t;
+      g.qsExpe({ e: 'vent', i: 0, d: 'court' }, []);
+      r.court = g.qtEtape(g.qtChapPorteur()).t;
+      g.qsExpe({ e: 'vent', i: 0, d: 'long' }, []);
+      r.e2 = g.qtEtape(g.qtChapPorteur()).t;
+      r.lieu2 = g.qtChapLieuK(5);
+      r.why = g.lcPourquoi('histoire');
+      g.l4S().eq = ['feu'];
+      if (!g.l4Equipe().length) g.l4Dev('l4:tous');
+      r.eq = g.l4Equipe().join();
+      r.go = g.lcDebut('histoire');
+      const B = g.lcLieu('belvedere');
+      r.auBelv = Math.hypot(g.LB.x - B.x, g.LB.z - B.z) < 1;
+      r.max1 = g.LC.max;
+      r.dps = g.lcDps();
+      r.sec = Math.round(g.LC.max / g.LC.dps || 0);
+      return r;
+    });
+    await img(90);
+    const c2 = await p.evaluate(() => {
+      const g = __g(),
+        L = g.LC,
+        r = {};
+      r.cib = g.lcCibles().length;
+      r.model = !!(L.g && L.g.visible);
+      r.comp = Math.round(L.comp || 0);
+      r.att = L.att.length + (L.moi < 100 ? 1 : 0);
+      const v0 = L.vie;
+      g.drgHurt(L.cib[0], 50, 'feu', {});
+      r.tir = v0 - L.vie;
+      g.lcHurt(L.cib[1], L.max * 0.4, 'feu', {});
+      r.ph1 = L.phase;
+      g.lcHurt(L.cib[1], L.max * 0.3, 'feu', {});
+      r.ph2 = L.phase;
+      const v1 = L.vie;
+      g.lcHurt(L.cib[0], 100, 'feu', {});
+      r.masque = Math.round(v1 - L.vie);
+      g.lcTouche(200);
+      r.ko = L.ko > 0 && L.vie > v1 - 150;
+      return r;
+    });
+    await img(20);
+    const c3 = await p.evaluate(() => {
+      const g = __g(),
+        L = g.LC,
+        r = {};
+      r.fendu = L.gSig;
+      r.hud = !!document.getElementById('lcHud');
+      L.ko = 0;
+      g.lcHurt(L.cib[1], L.max * 2, 'feu', {});
+      r.fini = !L.on && !document.getElementById('lcHud');
+      r.e3 = g.qtEtape(g.qtChapPorteur()).t;
+      r.lieu3 = g.qtChapLieuK(5);
+      const or0 = g.save.gold;
+      r.agir = g.qtChapAgir('colisee');
+      r.ch5 = !!g.qtS().ch.fini[5];
+      r.or = g.save.gold - or0;
+      r.colisee = g.l3Etat('colisee');
+      r.masque = g.l6Ctx('colisee').masque;
+      r.texte = g.lcColiseeTexte();
+      r.why = g.lcPourquoi('colisee');
+      r.go = g.lcDebut('colisee');
+      r.max2 = L.max;
+      L.vie = 0;
+      g.lcHurt(L.cib[1], 1, 'feu', {});
+      r.n = g.lcS().n;
+      r.sem = g.lcPourquoi('colisee');
+      // à plusieurs : sa vie monte
+      g.lcDev('lc:sem');
+      g.LN.av = g.LN.av || {};
+      g.LN.av.__essai = { g: {} };
+      r.j = g.lcJoueurs();
+      g.lcDebut('colisee');
+      r.max3 = g.LC.max;
+      g.lcFin(false);
+      delete g.LN.av.__essai;
+      return r;
+    });
+    ok('lot C · le DEV du lot', c1.ldev >= 6, c1);
+    ok('lot C · étape 1 : armer le grand bateau au quai (verser)', c1.e0 === '5:contribuer' && c1.lieu0 === 'quai' && c1.verse && c1.e1 === 'expedition', c1);
+    ok('lot C · étape 2 : la grande expédition (une longue ; une courte ne compte pas)', c1.court === 'expedition' && c1.e2 === 'boss' && c1.lieu2 === 'belvedere', c1);
+    ok('lot C · étape 3 : le combat se lance au belvédère', c1.why === '' && c1.go && c1.auBelv && c1.max1 > 0, c1);
+    ok('lot C · le gardien est là, on le touche (tirs du lobby), il attaque, le compagnon tire', c2.cib === 4 && c2.model && c2.tir === 50 && c2.att > 0 && c2.comp > 0, c2);
+    ok('lot C · 3 phases ; masque fendu : la tête prend ×1,5 ; à terre il reprend des forces', c2.ph1 === 1 && c2.ph2 === 2 && c2.masque === 150 && c2.ko, c2);
+    ok('lot C · le modèle fendu en phase 3, la barre de vie', c3.fendu === 'f' && c3.hud, c3);
+    ok('lot C · vaincu : étape 4, ouvrir le Colisée (bâti, le masque en trophée, gros cadeau)', c3.fini && c3.e3 === 'agir' && c3.lieu3 === 'colisee' && c3.agir && c3.ch5 && c3.colisee === 'bati' && c3.masque === 1 && c3.or >= 4000, c3);
+    ok('lot C · Colisée : un combat par semaine, plus dur', c3.go && c3.max2 > c1.max1 && c3.n === 1 && /semaine/.test(c3.sem), c3);
+    ok('lot C · à 2 joueurs, sa vie monte', c3.j === 2 && c3.max3 > c3.max2 * 1.2, c3);
+    await p.evaluate(() => __g().lcDev('lc:raz'));
+    await img(4);
+    ok('lot C · aucune erreur', !errs.length, errs);
     await p.context().close();
   }
   await b.close();

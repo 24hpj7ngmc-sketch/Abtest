@@ -709,7 +709,12 @@ const QT_CHAP = [
       'Au loin, au-dessus de la mer de nuages, quelque chose d’immense s’est levé. Un masque de pierre, deux yeux d’or.',
       'Le vieux gardien pâlit : « Le gardien des nuages. Il ne laisse passer personne. Il faudra tout le crew. »'
     ],
-    ferme: 'Ce chapitre s’ouvrira avec la grande expédition du crew. Le gardien des nuages reste à dessiner.',
+    fin: [
+      'Le masque de pierre se fend en deux. Le gardien des nuages ploie, puis s’enfonce lentement dans la mer de nuages.',
+      'Les portes du Colisée s’ouvrent : son masque y trône, en trophée. Chaque semaine, d’autres gardiens viendront s’y mesurer au crew.',
+      'Le Hall des héros peut grandir : l’île est prête pour son sixième niveau.'
+    ],
+    sansRetour: true,
     et: [
       {
         t: 'contribuer',

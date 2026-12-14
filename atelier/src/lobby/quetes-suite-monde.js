@@ -320,12 +320,19 @@ function qsVoir(see) {
     const L = qtChapLieu(qtChapLieuK(C.ch));
     see({ k: 'qt', q: C.ch === 3 ? 'qsepave' : 'qsforge', id: 'qs' + C.ch + E.t }, L.x, L.z, C.ch === 3 ? 9 : 6);
   }
+  if (C && C.ch === 5 && E && (E.t === 'contribuer' || E.t === 'agir')) {
+    const L = qtChapLieu(qtChapLieuK(5));
+    see({ k: 'qt', q: 'qsch5', id: 'qs5' + E.t }, L.x, L.z, 7);
+  }
+  if (typeof lcVoir === 'function') lcVoir(see); // (lot C) « Affronter » au belvédère
 }
 function qsEtiquette(o) {
   const C = qtChapPorteur(),
     E = C && qtEtape(C);
   if (o.q === 'qszephyr') return ['Parler', 'Zéphyr · chapitre 3'];
   if (o.q === 'qsbraise') return ['Parler', 'Braise · chapitre 4'];
+  if (o.q === 'qslc') return lcEtiquette();
+  if (o.q === 'qsch5') return E && E.t === 'agir' ? ['Ouvrir', 'Les portes du Colisée'] : ['Verser', 'Le grand bateau · chapitre 5'];
   const verbe = E && E.t === 'agir' ? (C.ch === 3 ? 'Hisser' : 'Frapper') : 'Verser';
   return [verbe, o.q === 'qsepave' ? 'L’épave du bateau de Zéphyr' : 'La grande forge'];
 }
@@ -338,7 +345,8 @@ function qsAct(o) {
     qtChapParler(E.qui);
     return;
   }
-  if ((o.q === 'qsepave' || o.q === 'qsforge') && E) {
+  if (o.q === 'qslc') return lcAct();
+  if ((o.q === 'qsepave' || o.q === 'qsforge' || o.q === 'qsch5') && E) {
     if (E.t === 'contribuer') return qtChapVerser();
     if (E.t === 'agir') return qtChapAgir(E.quoi);
   }

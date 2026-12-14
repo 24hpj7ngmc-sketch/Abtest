@@ -606,6 +606,7 @@ function l3Image(dt, t) {
     }
     if (typeof l3PageSync === 'function') l3PageSync();
   }
+  if (typeof lcImage === 'function') lcImage(dt, t); // (lot C) le gardien des nuages
   if (typeof l6Image === 'function') l6Image(dt, t); // (lot B) les étincelles, la fumée, le phare, les étoiles, le bébé dragon
   // le drap bouge au vent
   for (const b of LM.ban) {

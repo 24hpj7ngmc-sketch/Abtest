@@ -244,6 +244,7 @@ function drgImpact(g) {
 }
 // un coup reçu (lobby/combat.js, cbHurt) : des étincelles, il frémit ; pas de vie
 function drgHurt(g, dmg, el, o) {
+  if (g.ref && g.ref.gardien) return lcHurt(g, dmg, el, o); // (lot C) le gardien des nuages (lobby/gardien.js)
   if (g.ref !== DRG) return bebHurt(g, dmg, el, o); // (ressources) un bébé dragon (lobby/bebes.js)
   const p = drgImpact(g);
   cbBurst(p[0], p[1], p[2], el, o && o.crit ? 14 : 9, 1.6);

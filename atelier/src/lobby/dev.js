@@ -123,6 +123,19 @@ const LDEV_LOTS = [
       ['Donner', ['lb:oeufs']],
       ['Zéro', ['lb:raz']]
     ]
+  },
+  {
+    k: 'lc',
+    n: 'C',
+    nom: 'Le gardien des nuages',
+    f: () => (typeof lcDevHtml === 'function' ? lcDevHtml : null),
+    sw: 'lc:lc',
+    rub: [
+      ['Histoire', ['lc:ch5', 'lc:boss']],
+      ['Combat', ['lc:go', 'lc:phase', 'lc:gagne']],
+      ['Colisée', ['lc:sem']],
+      ['Zéro', ['lc:raz']]
+    ]
   }
 ];
 const ldvEsc = s =>
@@ -667,6 +680,8 @@ function ldevAct(a) {
     /* (lot A) */
   } else if (typeof lbDev === 'function' && lbDev(a)) {
     /* (lot B) */
+  } else if (typeof lcDev === 'function' && lcDev(a)) {
+    /* (lot C) */
   } else if (vieDev(a)) {
     // (le livre, lot 1) lobby/vie-village.js
   } else if (l5Dev(a)) {
