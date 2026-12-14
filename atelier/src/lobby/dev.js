@@ -188,9 +188,48 @@ function ldevLotEtat(L) {
     );
   return '';
 }
+// (réponse du 14/12 : « rends ça propre ») les textes courts des croquis ; les fichiers des lots gardent les leurs. Un id inconnu garde son texte.
+function ldvCourt(id, txt) {
+  const n = (txt.match(/\((\d+)/) || [])[1],
+    sw = ldvSw(txt),
+    oui = sw ? ' : ' + (sw.oui ? 'oui' : 'non') : '',
+    C = {
+      'vie:hp': 'Humeur +15' + ((txt.match(/là : (\d+)/) || [])[1] ? ' (là : ' + txt.match(/là : (\d+)/)[1] + ')' : ''),
+      'vie:hm': 'Humeur −15',
+      'vie:h0': 'Enlever mes coups de pouce',
+      'vie:fete': /Arrêter/.test(txt) ? 'Arrêter la fête' : 'Lancer la fête',
+      'vie:plats': 'Un plat de chaque',
+      'vie:boude': 'Faire bouder le plus proche',
+      'vie:brute': 'Devenir la brute',
+      'vie:paix': 'Tout le monde me pardonne',
+      'vie:temps': 'Avancer de 6 heures',
+      'qt:jour': 'Tirer 5 demandes',
+      'qt:etape': 'Finir l’étape en cours',
+      'qt:vis': /Renvoyer/.test(txt) ? 'Renvoyer le visiteur' : 'Faire venir le suivant',
+      'qt:fx': 'Finir leurs suites (' + (n || 0) + ')',
+      'qt:ch1': 'Chapitre 1',
+      'qt:ch2': 'Chapitre 2',
+      'qt:chE': 'Finir l’étape en cours',
+      'l3:finir': 'Finir les chantiers du Moulin et de la Serre',
+      'l3:bati': 'Bâtir le Moulin et la Serre',
+      'l3:plein': 'Remplir leurs réserves',
+      'l3:jour': 'Le stock de demain',
+      'l4:creer': /Refaire/.test(txt) ? 'Refaire mon perso' : 'Créer mon perso',
+      'l4:niv':
+        '+1 niveau' + ((txt.match(/niveau (\d+)\)/) || [])[1] ? ' (là : ' + txt.match(/niveau (\d+)\)/)[1] + ')' : ''),
+      'l4:max': 'Niveau maximum',
+      'l4:partie': 'Finir une partie gagnée',
+      'l4:ami': 'Amitié : un palier de plus',
+      'l4:tous': 'Les six sans attendre leur bâtiment' + oui,
+      'l5:bati': 'Bâtir le Port (niveau 6)',
+      'l5:eclair': 'Sorties éclair (' + (n || '?') + ' s)' + oui,
+      'l5:rentre': 'Faire rentrer le bateau'
+    };
+  return C[id] || txt;
+}
 function ldevLots() {
   return LDEV_LOTS.map(L => {
-    const it = ldevCol(L.f()),
+    const it = ldevCol(L.f()).map(x => Object.assign(x, { txt: ldvCourt(x.id, x.txt) })),
       sw = it.find(x => x.id === L.sw);
     return { L, it, sw, oui: !!(sw && ldvSw(sw.txt) && ldvSw(sw.txt).oui) };
   }).filter(o => o.sw);
