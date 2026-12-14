@@ -5117,7 +5117,7 @@ html.pivert .pm-prix:active {
 }
 .ldv-cap {
   flex: none;
-  width: 104px;
+  width: 112px;
   font-size: 10.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -5314,4 +5314,17 @@ html.pivert .pm-prix:active {
   border-radius: 50%;
   width: 40px;
   height: 40px;
+}
+/* (menu DEV) les lignes gardent leur hauteur : c'est la page qui défile */
+.ldv-corps > * {
+  flex: none;
+}
+.ldv-l > .ldv-t {
+  min-width: 170px;
+}
+.ldv-jou > .ldv-t {
+  min-width: 120px;
+}
+.ldv-l > .ldv-c:last-child {
+  justify-content: flex-start;
 }
