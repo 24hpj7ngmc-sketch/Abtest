@@ -162,7 +162,14 @@ const L5_DECK = 1.15; // la hauteur du ponton au-dessus de l'esplanade
   // ---------------------------------------------------------------------------------------------------------------------------------------------
   // le bateau volant : la proue vers +Z, l'origine sous la quille
   // ---------------------------------------------------------------------------------------------------------------------------------------------
-  MODELS['l5.bateau'] = () => {
+  // (lot A) ctx.voile = 'zephyr' : la voile bleu ciel de Zéphyr et son emblème de vent ; ctx.epave = 1 : l'épave (voile en lambeaux, mât cassé, ailes déchirées)
+  MODELS['l5.bateau'] = ctx => {
+    ctx = ctx || {};
+    const ZV = ctx.voile === 'zephyr',
+      EP = !!ctx.epave,
+      V1 = ZV ? 0x9fd4f2 : CREME,
+      V2 = ZV ? 0x7fbfe6 : 0xe2d2ad,
+      V3 = ZV ? 0xc8e8fa : 0xfaf1dc;
     const b = K.make(7511),
       parts = [{ name: 'body', b }],
       P = K.PAL;
@@ -191,44 +198,71 @@ const L5_DECK = 1.15; // la hauteur du ponton au-dessus de l'esplanade
     lanterne(b, 0, 2.75, 4.85);
     b.add(K.oct(0.32), { p: [0, 1.6, 5.35], s: [0.6, 1, 1], c: P.gold, jit: 0 });
     // le mât, la vergue, la voile crème gonflée, la hune, le fanion
-    b.add(K.cyl(0.13, 0.17, 6.4, 7), { p: [0, 5.0, 0.6], c: SOMBRE, c2: BOIS });
-    b.add(K.cyl(0.07, 0.07, 3.8, 5), { p: [0, 6.9, 0.65], r: [0, 0, PI / 2], c: SOMBRE });
-    b.add(K.cyl(0.07, 0.07, 3.2, 5), { p: [0, 3.6, 0.65], r: [0, 0, PI / 2], c: SOMBRE });
-    b.add(K.box(3.5, 3.1, 0.1), { p: [0, 5.25, 0.82], r: [-0.08, 0, 0], c: CREME, c2: 0xe2d2ad, jit: 0.02 });
-    b.add(K.box(2.6, 2.4, 0.1), { p: [0, 5.25, 0.95], c: 0xfaf1dc, jit: 0 });
-    b.add(K.box(1.0, 1.0, 0.12), { p: [0, 5.3, 1.02], r: [0, 0, PI / 4], c: BLEU, jit: 0 });
-    b.add(K.cyl(0.45, 0.35, 0.4, 8), { p: [0, 7.6, 0.6], c: BOIS2, c2: BOIS });
-    const f = K.make(7512);
-    f.add(K.box(0.04, 0.5, 1.0), { p: [0, 8.35, 0.1], c: BLEU, c2: BLEU2, jit: 0 });
-    parts.push({ name: 'fanion', b: f, pivot: [0, 8.35, 0.6], anim: [{ k: 'rot', axis: 'y', amp: 0.3, sp: 2.2 }] });
-    b.add(K.cyl(0.04, 0.04, 1.1, 4), { p: [0, 8.2, 0.6], c: SOMBRE });
-    // deux ailes de toile, de chaque côté, qui battent doucement
-    for (const sd of [-1, 1]) {
-      const w = K.make(7520 + sd);
-      w.group({ p: [sd * 1.35, 1.7, 0.3], r: [0, 0, 0] }, () => {
-        w.add(K.box(3.2, 0.1, 0.18), { p: [sd * 1.6, 0.25, 0.9], r: [0, 0, sd * 0.15], c: SOMBRE, jit: 0 });
-        w.add(K.box(3.0, 0.06, 1.7), {
-          p: [sd * 1.55, 0.2, 0.0],
-          r: [0, 0, sd * 0.15],
-          c: CREME,
-          c2: 0xe2d2ad,
-          jit: 0.02
+    if (EP) {
+      // l'épave : le mât cassé à mi-hauteur, la vergue pendante, des lambeaux de voile grise
+      b.add(K.cyl(0.13, 0.17, 3.2, 7), { p: [0, 3.4, 0.6], c: SOMBRE, c2: BOIS });
+      b.add(K.cyl(0.11, 0.13, 2.6, 6), { p: [0.9, 4.6, 0.9], r: [0.3, 0, -0.9], c: SOMBRE });
+      b.add(K.cyl(0.07, 0.07, 3.4, 5), { p: [0.3, 3.0, 0.7], r: [0, 0.3, PI / 2 - 0.5], c: SOMBRE });
+      for (let i = 0; i < 5; i++)
+        b.add(K.box(0.5 + (i % 3) * 0.35, 0.9 + (i % 2) * 0.6, 0.06), {
+          p: [-1.2 + i * 0.6, 2.4 + (i % 2) * 0.4, 0.85],
+          r: [-0.1, 0.2 * (i - 2), 0.3 * (i % 2 ? 1 : -1)],
+          c: 0xb9ad94,
+          c2: 0x8e8474,
+          jit: 0.05
         });
-        w.add(K.box(2.2, 0.06, 1.0), { p: [sd * 1.2, 0.17, -1.2], r: [0, 0, sd * 0.15], c: 0xfaf1dc, jit: 0 });
+      b.add(K.box(1.4, 0.3, 1.1), { p: [1.0, 1.9, -1.2], r: [0.2, 0.4, 0.3], c: 0x2a2026, jit: 0.05 }); // le trou noirci du pont
+    } else {
+      b.add(K.cyl(0.13, 0.17, 6.4, 7), { p: [0, 5.0, 0.6], c: SOMBRE, c2: BOIS });
+      b.add(K.cyl(0.07, 0.07, 3.8, 5), { p: [0, 6.9, 0.65], r: [0, 0, PI / 2], c: SOMBRE });
+      b.add(K.cyl(0.07, 0.07, 3.2, 5), { p: [0, 3.6, 0.65], r: [0, 0, PI / 2], c: SOMBRE });
+      b.add(K.box(3.5, 3.1, 0.1), { p: [0, 5.25, 0.82], r: [-0.08, 0, 0], c: V1, c2: V2, jit: 0.02 });
+      b.add(K.box(2.6, 2.4, 0.1), { p: [0, 5.25, 0.95], c: V3, jit: 0 });
+      if (ZV) {
+        // l'emblème du vent : trois volutes blanches
         for (let i = 0; i < 3; i++)
-          w.add(K.box(0.05, 0.08, 2.6), {
-            p: [sd * (0.7 + i * 0.9), 0.24, -0.25],
-            r: [0, 0, sd * 0.15],
-            c: SOMBRE,
+          b.add(K.torus(0.32 - i * 0.07, 0.05, 4, 10, PI * 1.4), {
+            p: [-0.25 + i * 0.25, 5.65 - i * 0.4, 1.03],
+            r: [0, 0, i * 0.6],
+            c: 0xffffff,
             jit: 0
           });
-      });
-      parts.push({
-        name: 'aile' + sd,
-        b: w,
-        pivot: [sd * 1.35, 1.7, 0.3],
-        anim: [{ k: 'rot', axis: 'z', amp: 0.22 * sd, sp: 2.4 }]
-      });
+      } else b.add(K.box(1.0, 1.0, 0.12), { p: [0, 5.3, 1.02], r: [0, 0, PI / 4], c: BLEU, jit: 0 });
+      b.add(K.cyl(0.45, 0.35, 0.4, 8), { p: [0, 7.6, 0.6], c: BOIS2, c2: BOIS });
+    }
+    if (!EP) {
+      const f = K.make(7512);
+      f.add(K.box(0.04, 0.5, 1.0), { p: [0, 8.35, 0.1], c: BLEU, c2: BLEU2, jit: 0 });
+      parts.push({ name: 'fanion', b: f, pivot: [0, 8.35, 0.6], anim: [{ k: 'rot', axis: 'y', amp: 0.3, sp: 2.2 }] });
+      b.add(K.cyl(0.04, 0.04, 1.1, 4), { p: [0, 8.2, 0.6], c: SOMBRE });
+      // deux ailes de toile, de chaque côté, qui battent doucement
+      for (const sd of [-1, 1]) {
+        const w = K.make(7520 + sd);
+        w.group({ p: [sd * 1.35, 1.7, 0.3], r: [0, 0, 0] }, () => {
+          w.add(K.box(3.2, 0.1, 0.18), { p: [sd * 1.6, 0.25, 0.9], r: [0, 0, sd * 0.15], c: SOMBRE, jit: 0 });
+          w.add(K.box(3.0, 0.06, 1.7), {
+            p: [sd * 1.55, 0.2, 0.0],
+            r: [0, 0, sd * 0.15],
+            c: V1,
+            c2: V2,
+            jit: 0.02
+          });
+          w.add(K.box(2.2, 0.06, 1.0), { p: [sd * 1.2, 0.17, -1.2], r: [0, 0, sd * 0.15], c: V3, jit: 0 });
+          for (let i = 0; i < 3; i++)
+            w.add(K.box(0.05, 0.08, 2.6), {
+              p: [sd * (0.7 + i * 0.9), 0.24, -0.25],
+              r: [0, 0, sd * 0.15],
+              c: SOMBRE,
+              jit: 0
+            });
+        });
+        parts.push({
+          name: 'aile' + sd,
+          b: w,
+          pivot: [sd * 1.35, 1.7, 0.3],
+          anim: [{ k: 'rot', axis: 'z', amp: 0.22 * sd, sp: 2.4 }]
+        });
+      }
     }
     // l'hélice, à la poupe
     b.add(K.cyl(0.1, 0.1, 0.8, 6), { p: [0, 1.3, -4.3], r: [PI / 2, 0, 0], c: 0x4a4f58 });

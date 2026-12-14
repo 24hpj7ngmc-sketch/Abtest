@@ -89,7 +89,7 @@ function qtEtapeTexte(H, E) {
   const D = H.D,
     d = H.d ? qtPers(H.d) : null,
     a = H.a ? qtPers(H.a) : null,
-    nom = d ? d.n : 'lui',
+    nom = d ? d.n : H.c ? l4CompNom(H.c) : 'lui',
     art = k => (typeof parArt === 'function' ? parArt(k) : CAT[k].n),
     du = k => ('de ' + art(k)).replace('de le ', 'du ').replace('de les ', 'des '),
     au = k => ('à ' + art(k)).replace('à le ', 'au ').replace('à les ', 'aux '),
@@ -150,6 +150,7 @@ function qtEtapeTexte(H, E) {
 // ---- un événement du jeu : entrer dans un bâtiment, abattre un dragon, finir une partie… (appelé par les fichiers du jeu, toujours gardé par typeof)
 function qtFait(t, a, b) {
   if (!qtOn()) return;
+  if (typeof qsSemFait === 'function') qsSemFait(t); // (lot A) la quête de la semaine compte les gestes
   let vu = false;
   for (const H of qtPorteurs()) {
     const E = qtEtape(H);
@@ -185,6 +186,7 @@ function qtPorteurs() {
     }
   const C = typeof qtChapPorteur === 'function' ? qtChapPorteur() : null;
   if (C) L.push(C);
+  if (typeof qsPorteurs === 'function') for (const H of qsPorteurs()) L.push(H); // (lot A) les quêtes des compagnons
   return L;
 }
 const qtTitre = H => (H.ch ? 'Chapitre ' + H.ch + ' · ' + H.D.n : H.D.n);
@@ -204,6 +206,7 @@ function qtAvance(H) {
   const E = L[H.e];
   if (!E) {
     if (H.ch) qtChapFini(H);
+    else if (H.c) qsFinir(H); // (lot A) une quête de compagnon
     else qtFinir(H);
     return;
   }
@@ -220,7 +223,7 @@ function qtEtapeDebut(H, E) {
   const d = H.d ? qtPers(H.d) : null;
   if (E.t === 'poser') H.o.c0 = d ? qtDecorsPres(d, E.k) : 0;
   else if (E.t === 'metier') H.o.l0 = metLibres(metRep());
-  else if (E.t === 'trouver' && !H.ch) H.o.pts = qtSemer(H, E);
+  else if (E.t === 'trouver' && !H.ch) H.o.pts = H.c ? qsSemer(H, E) : qtSemer(H, E);
 }
 // combien de décors k près de chez p
 function qtDecorsPres(p, k) {
@@ -297,6 +300,7 @@ function qtEtapeVue(H, E, pas) {
       return (H.n || 0) >= E.n;
     }
   }
+  if (typeof qsEtapeVue === 'function') return qsEtapeVue(H, E, pas); // (lot A) les étapes des compagnons
   return false;
 }
 // ---- le tirage du jour : des demandes d'habitants, au hasard, selon ce qu'il y a sur l'île et l'humeur du village
@@ -457,6 +461,7 @@ function qtFinir(Q) {
     }
   }
   qtEv('service');
+  if (typeof qsSemFait === 'function') qsSemFait('voisins'); // (lot A) « les bons voisins »
   qtAnnonce('Quête finie · ' + D.n + ' · ' + qtGainTexte(g), 'rec');
   SND.play('coin');
   VV.hu = null;
@@ -562,7 +567,7 @@ function qtTick(now) {
     const E = qtEtape(H);
     if (!E) continue;
     // celui qui demandait est parti du village : la quête s'en va avec lui
-    if (!H.ch && !qtPers(H.d)) {
+    if (!H.ch && !H.c && !qtPers(H.d)) {
       H.st = 2;
       chg = true;
       continue;

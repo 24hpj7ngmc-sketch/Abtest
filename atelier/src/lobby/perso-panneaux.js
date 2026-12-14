@@ -391,6 +391,7 @@ function l4CorpsAmi(d, e) {
   }
   d.innerHTML =
     h +
+    (typeof qsAmiHtml === 'function' ? qsAmiHtml(e) : '') + // (lot A) ses quêtes et son histoire
     `<p class="pm-info">Une partie finie avec ${l4Esc(l4CompNom(e))} : +${L4_T.comp.amitie.partie} (gagnée : +${L4_T.comp.amitie.partie + L4_T.comp.amitie.victoire}). Lui parler, une fois par jour : +${L4_T.comp.amitie.bonjour}.</p>`;
   l4ConfLues(e); // ses confidences sont sous les yeux : lues
 }

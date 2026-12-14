@@ -605,57 +605,110 @@ const QT_CHAP = [
   {
     k: 3,
     de: 3,
+    si: 'port', // (lot A) il s'ouvre quand le Port des nuages est bâti, au niveau 3
     n: 'La voile perdue',
-    resume: 'Zéphyr s’écrase en bateau volant. Réparer son bateau ouvre le Port des nuages et la première expédition.',
-    ferme: 'Ce chapitre s’ouvrira avec le Port des nuages et les expéditions.',
+    resume: 'Zéphyr s’écrase en bateau volant. Réparer son bateau donne au Port son bateau et la première expédition.',
+    debut: [
+      'Un sifflement dans le ciel, puis un grand CRAC au bord de l’île. De la fumée monte derrière les arbres.',
+      'Un bateau volant s’est écrasé : la coque de travers, la voile en lambeaux. Quelqu’un tousse dans la fumée.'
+    ],
+    fin: [
+      'La voile bleu ciel se gonfle. Le bateau de Zéphyr se soulève, vire au-dessus des toits et vient se ranger au quai.',
+      '« Il est à vous, maintenant. Enfin… à nous. » Zéphyr largue aussitôt les amarres pour la première expédition.',
+      'Le Hall des héros peut grandir : l’île est prête pour son quatrième niveau.'
+    ],
     et: [
-      { t: 'acteur', qui: 'zephyr', titre: 'Le naufragé', txt: 'Retrouve Zéphyr près de l’épave de son bateau volant' },
+      {
+        t: 'acteur',
+        qui: 'zephyr',
+        titre: 'Le naufragé',
+        txt: 'Retrouve Zéphyr près de l’épave de son bateau volant',
+        dit: '« Kof… kof ! Tout va bien ! J’ai juste… atterri un peu fort. Je m’appelle Zéphyr. Mon bateau a besoin d’un coup de main, {moi}. »'
+      },
       {
         t: 'trouver',
         n: 5,
         objet: 'planche',
         titre: 'Les morceaux de la coque',
-        txt: 'Ramassez les morceaux de la coque tombés sur l’île'
+        txt: 'Ramassez les {n} planches de la coque tombées autour de l’épave',
+        un: 'Une planche',
+        dit: '« Des planches de ma coque ont volé partout. Il m’en faut cinq. Elles sentent le goudron, vous les trouverez. »'
       },
       {
         t: 'contribuer',
         or: 400,
         mb: 60,
         titre: 'Le chantier du quai',
-        txt: 'Apportez de quoi bâtir le premier quai du Port des nuages'
+        txt: 'Apportez de quoi réparer la coque, devant l’épave',
+        dit: '« Les planches, c’est fait. Maintenant, la coque : du Marbrufle pour les rivets, de l’or pour le goudron. Chacun donne ce qu’il peut ! »'
       },
-      { t: 'agir', quoi: 'voile', titre: 'Hisser la voile', txt: 'Hisse la voile : la première expédition peut partir' }
-    ]
+      {
+        t: 'agir',
+        quoi: 'voile',
+        titre: 'Hisser la voile',
+        txt: 'Hisse la voile : le bateau rejoint le quai',
+        dit: '« Tout est prêt. Tire sur cette corde, {moi}. Et tiens-toi bien. »'
+      }
+    ],
+    sansRetour: true
   },
   {
     k: 4,
     de: 4,
+    si: 'forge', // (lot A) il s'ouvre quand la Forge est bâtie (lot B), au niveau 4
     n: 'Le secret de la Forge',
-    resume: 'Braise cherche une arme légendaire. Le crew en ramène les morceaux de trois îlots.',
-    ferme: 'Ce chapitre s’ouvrira avec la Forge et les expéditions.',
+    resume: 'Braise montre un plan à moitié brûlé : Cœur-de-Braise, une arme légendaire brisée en trois. Le crew en ramène les morceaux de trois îlots.',
+    debut: [
+      'Braise déroule un plan noirci sur l’enclume. On y devine une épée, et un nom : Cœur-de-Braise.',
+      '« Brisée en trois, il y a très longtemps. La garde, la lame, et le cœur : une braise qui ne s’éteint jamais. Les morceaux sont sur des îlots. »'
+    ],
+    fin: [
+      'Le dernier coup de marteau résonne dans toute l’île. Cœur-de-Braise brille, entière, et son cœur rougeoie.',
+      'Braise l’accroche au-dessus de l’enclume. « Elle reste ici. Elle veille sur la Forge, et sur nous. »',
+      'Le Hall des héros peut grandir : l’île est prête pour son cinquième niveau.'
+    ],
     et: [
-      { t: 'acteur', qui: 'braise', titre: 'Le plan brûlé', txt: 'Écoute Braise, devant la Forge' },
-      { t: 'expedition', n: 3, titre: 'Les trois îlots', txt: 'Ramenez les trois morceaux de l’arme, un par îlot' },
+      {
+        t: 'acteur',
+        qui: 'braise',
+        titre: 'Le plan brûlé',
+        txt: 'Écoute Braise, devant la Forge',
+        dit: '« Regarde ce plan, {moi}. Cœur-de-Braise. Si on la reforge, la Forge n’aura plus jamais froid. »'
+      },
+      {
+        t: 'expedition',
+        n: 3,
+        titre: 'Les trois îlots',
+        txt: 'Ramenez les trois morceaux : chaque expédition rentrée en rapporte un',
+        dit: '« La garde, la lame, le cœur. Chaque bateau qui rentre en ramènera un, je le sens. »'
+      },
       {
         t: 'contribuer',
         az: 200,
         or: 800,
         titre: 'Rallumer la grande forge',
-        txt: 'Apportez de quoi chauffer la grande forge'
+        txt: 'Apportez de quoi rallumer la grande forge',
+        dit: '« Les trois morceaux sont là. Il faut un feu comme on n’en a jamais vu : de l’Alzium et de l’or, beaucoup ! »'
       },
       {
         t: 'agir',
         quoi: 'enclume',
         titre: 'Le dernier coup de marteau',
-        txt: 'Frappe l’enclume : l’arme légendaire est reforgée'
+        txt: 'Frappe l’enclume : Cœur-de-Braise est reforgée',
+        dit: '« À deux. Toi le marteau, moi le feu. Maintenant ! »'
       }
-    ]
+    ],
+    sansRetour: true
   },
   {
     k: 5,
     de: 5,
     n: 'Le gardien des nuages',
     resume: 'La grande expédition du crew contre le gardien des nuages, qui ouvre le Colisée des boss.',
+    debut: [
+      'Au loin, au-dessus de la mer de nuages, quelque chose d’immense s’est levé. Un masque de pierre, deux yeux d’or.',
+      'Le vieux gardien pâlit : « Le gardien des nuages. Il ne laisse passer personne. Il faudra tout le crew. »'
+    ],
     ferme: 'Ce chapitre s’ouvrira avec la grande expédition du crew. Le gardien des nuages reste à dessiner.',
     et: [
       {

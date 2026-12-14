@@ -120,9 +120,12 @@ lobby/quetes-table.js
 lobby/quetes.js
 lobby/quetes-choix.js
 lobby/quetes-chapitres.js
+lobby/quetes-suite-table.js
+lobby/quetes-suite.js
 lobby/quetes-journal.js
 lobby/quetes-modeles.js
 lobby/quetes-monde.js
+lobby/quetes-suite-monde.js
 lobby/bientot-modeles.js
 lobby/bientot-monde.js
 lobby/bientot-panneaux.js

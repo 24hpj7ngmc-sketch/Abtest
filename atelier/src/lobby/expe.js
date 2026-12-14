@@ -120,6 +120,7 @@ const l5Comps = () => L4_COMPS.filter(e => !l4CompPourquoi(e));
 function l5Pourquoi(i, e, dk) {
   if (!l5On()) return 'Le lot est éteint';
   if (!l5Bati()) return 'Le Port n’est pas encore bâti';
+  if (typeof qsSansBateau === 'function' && qsSansBateau()) return 'Il manque un bateau : le chapitre 3 de l’histoire en donne un'; // (lot A)
   if (!l5Libre())
     return l5Rentre()
       ? 'Décharge d’abord le butin du bateau'
@@ -279,6 +280,7 @@ function l5Decharger() {
   for (const p of b.plans || []) decoInvPlus(p);
   const am = L5_T.comp.amitie[x.d] || 0;
   if (am && typeof l4AmitiePlus === 'function') l4AmitiePlus(e, am);
+  if (typeof qsExpe === 'function') qsExpe(x, dits); // (lot A) un morceau de Cœur-de-Braise, une trouvaille de quête de compagnon
   const txt = l5Resume(b);
   s.jr.unshift({ i: x.i, e, d: x.d, fin: x.fin, txt });
   s.jr.length = Math.min(s.jr.length, L5_T.journal);

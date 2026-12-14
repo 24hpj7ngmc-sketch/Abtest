@@ -63,6 +63,7 @@ function hvTake(B) {
     H = HV[B.t],
     C = CAT[B.t];
   if (!R) return false;
+  if (typeof qsSemFait === 'function') qsSemFait('recolte'); // (lot A) « la grande récolte »
   // (pastilles, V17.0) quel que soit le chemin (bulle, passage devant, panneau) : l'annonce « récupéré », et les gains qui volent depuis le bâtiment affiché
   // (gainsVol est écrit par un autre chantier : gardé par typeof) ; appelés APRÈS avoir crédité save
   if (R.it) {

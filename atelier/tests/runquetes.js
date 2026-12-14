@@ -235,7 +235,7 @@ const ok = (nom, v, d) => {
             D.histoire.length
         ),
         chap: g.QT_CHAP.map(D => D.k + ':' + D.et.length + (D.ferme ? 'f' : '')),
-        dev: (g.ldevDraw(), /lot 2 : les quêtes : oui/.test(document.getElementById('lDevP').innerHTML)),
+        dev: (g.ldevDraw(), /Les quêtes/.test(document.getElementById('lDevP').innerHTML)), // (V22.21) le menu DEV en onglets
         lexique: JSON.stringify([g.QT_HAB, g.QT_CHOIX, g.QT_CHAP]).match(
           /lobby|Salle d’armes|or céleste|argent|ta bourse|améliorations|hôte|équipe|rang |Azium|power-up|perk/gi
         )
@@ -248,7 +248,7 @@ const ok = (nom, v, d) => {
         t.ids === 20 &&
         t.choix === 8 &&
         t.choixOk &&
-        t.chap.join() === '1:4,2:4,3:4f,4:4f,5:4f' &&
+        t.chap.join() === '1:4,2:4,3:4,4:4,5:4f' && // (lot A) les chapitres 3 et 4 sont ouverts
         t.dev &&
         !t.lexique,
       t
@@ -431,7 +431,7 @@ const ok = (nom, v, d) => {
     );
     ok(
       'le journal de quêtes : un onglet « Quêtes » dans le menu de la carte, le journal (Histoire, Visiteur, Habitants), « Y aller »',
-      f.aOnglet && f.ouvert && f.lignes.join() === 'histoire,visiteur,habitants' && f.hab && f.ya >= 1,
+      f.aOnglet && f.ouvert && f.lignes.filter(l => l !== 'semaine' && l !== 'compagnons').join() === 'histoire,visiteur,habitants' && f.hab && f.ya >= 1,
       f
     );
     // 2.5 les huit visiteurs : il arrive à pied par le bord, il attend, les deux choix et leurs suites
@@ -843,7 +843,7 @@ const ok = (nom, v, d) => {
       for (let i = 0; i < 6 && s.ch.k === 1; i++) T.etape(C);
       r.fini = !!s.ch.fini[1];
       r.apres = g.upEtat(hall).cond;
-      r.resume = g.qtJournalDesc().lignes[0].titre;
+      r.resume = g.qtJournalDesc().lignes.find(l => l.id === 'histoire').titre;
       // le chapitre 2 n'a pas commencé : il attend le niveau 2
       T.tic();
       r.ch2 = s.ch.k;

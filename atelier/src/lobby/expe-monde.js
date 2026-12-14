@@ -25,7 +25,8 @@ function l5Root() {
 }
 function l5Vide() {
   if (L5M.root && L5M.root.parent) L5M.root.parent.remove(L5M.root);
-  L5M.root = L5M.port = L5M.bat = L5M.comp = L5M.lab = L5M.q = L5M.b2 = null;
+  L5M.root = L5M.port = L5M.bat = L5M.comp = L5M.lab = L5M.q = L5M.b2 = L5M.labQ = null;
+  L5M.voile = undefined;
   L5M.sig = L5M.compE = '';
   if (L5M.marche) {
     const i = LWALK.indexOf(L5M.marche);
@@ -237,10 +238,19 @@ function l5Objets() {
     if (typeof LOBC === 'object') LOBC.tous = LOBC.sans = null;
   }
   if (L5M.marche && LWALK.indexOf(L5M.marche) < 0) LWALK.push(L5M.marche);
+  // (lot A) après le chapitre 3, le bateau porte la voile de Zéphyr
+  const voile = typeof qsVoile === 'function' ? qsVoile() : '';
+  if (L5M.bat && L5M.voile !== voile) {
+    L5M.bat.remove(L5M.bat.children[0]);
+    L5M.bat.add(mdlOf('l5.bateau', { voile }, 'l5b' + voile, { cast: true }));
+    L5M.bat.children.unshift(L5M.bat.children.pop());
+    L5M.voile = voile;
+  }
   if (!L5M.bat) {
     L5M.bat = new THREE.Group();
     L5M.bat.rotation.order = 'YXZ';
-    L5M.bat.add(mdlOf('l5.bateau', {}, 'l5b', { cast: true }));
+    L5M.bat.add(mdlOf('l5.bateau', { voile }, 'l5b' + voile, { cast: true }));
+    L5M.voile = voile;
     L5M.lab = lobLabel(5.6);
     L5M.lab.position.set(0, 10.2, 0);
     L5M.lab.visible = false;
@@ -366,6 +376,18 @@ function l5Image(dt, t) {
   g.visible = Math.hypot(LB.x - B.p[0], LB.z - B.p[2]) < L5_T.bateau.loin;
   K.pose(g.children[0], t, 0, 1);
   if (L5M.port) K.pose(L5M.port, t, 0, 1);
+  // (lot A) pas encore de bateau (le chapitre 3 le donne) : le quai attend, avec sa bulle
+  const sans = typeof qsSansBateau === 'function' && qsSansBateau();
+  if (sans) g.visible = false;
+  if (sans && !L5M.labQ) {
+    L5M.labQ = lobLabel(5.6);
+    lobText(L5M.labQ, 'Il manque un bateau…', 'le chapitre 3 de l’histoire', '#f3e6c8');
+    l5Root().add(L5M.labQ);
+  }
+  if (L5M.labQ) {
+    L5M.labQ.visible = sans && Math.hypot(LB.x - B.p[0], LB.z - B.p[2]) < 90;
+    L5M.labQ.position.set(B.p[0], B.p[1] + 4.5, B.p[2]);
+  }
   const r = deux ? !!(l5S().ex && Date.now() >= l5S().ex.fin) : l5Rentre();
   L5M.lab.visible = r && Math.hypot(LB.x - B.p[0], LB.z - B.p[2]) < 90;
   if (L5M.lab.visible && L5M.labTxt !== 'r') {

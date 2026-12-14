@@ -97,6 +97,19 @@ const LDEV_LOTS = [
       ['Le Port', ['l5:bati']],
       ['Sorties', ['l5:eclair', 'l5:rentre']]
     ]
+  },
+  {
+    k: 'la',
+    n: 'A',
+    nom: 'La suite des quêtes',
+    f: () => (typeof laDevHtml === 'function' ? laDevHtml : null),
+    sw: 'la:la',
+    rub: [
+      ['Histoire', ['la:ch3', 'la:ch4', 'la:chE']],
+      ['Compagnons', ['la:ouvrir', 'la:etape', 'la:finir']],
+      ['Semaine', ['la:sem', 'la:semS']],
+      ['Temps', ['la:nuit']]
+    ]
   }
 ];
 const ldvEsc = s =>
@@ -637,7 +650,9 @@ function ldevAct(a) {
   else if (a === 'faux') LN.faux = !LN.faux;
   else if (a === 'rflou')
     ROUE.flou = !ROUE.flou; // (V21.4) si le flou rame sur iPhone : le voile brun sans flou
-  else if (vieDev(a)) {
+  else if (typeof laDev === 'function' && laDev(a)) {
+    /* (lot A) */
+  } else if (vieDev(a)) {
     // (le livre, lot 1) lobby/vie-village.js
   } else if (l5Dev(a)) {
     // (le livre, lot 5) lobby/expe.js

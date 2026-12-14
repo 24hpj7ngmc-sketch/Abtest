@@ -18,7 +18,9 @@ function qtChapPorteur() {
   if (!qtOn()) return null;
   const s = qtS().ch;
   if (!s.k) {
-    const D = QT_CHAP.find(D => D.de === qtNiv() && !D.ferme && !s.fini[D.k]);
+    const D = QT_CHAP.find(
+      D => D.de === qtNiv() && !D.ferme && !s.fini[D.k] && (!D.si || (typeof qsChapSi === 'function' && qsChapSi(D.si)))
+    );
     if (!D) return null;
     qtChapLancer(D.k);
   }
@@ -97,6 +99,10 @@ function qtChapLieu(k) {
         if (!p && qtLibre(x, z, 3.2)) p = [x, z];
       }
     p = p || [(B ? B.x : 0) + Math.sin(a0 + 0.55) * R, (B ? B.z : 0) + Math.cos(a0 + 0.55) * R];
+  } else if (typeof qsLieuChap === 'function' && qsLieuChap(k)) {
+    // (lot A) l'épave de Zéphyr, la Forge
+    const q = qsLieuChap(k);
+    p = [q.x, q.z];
   } else if (k === 'taniere') {
     // à une bonne marche du brasero (QT_T.chap.piste), sur un sol libre et à peu près plat, loin des bâtiments, pas trop près du bord
     const c = qtChapLieu('brasero'),
@@ -157,11 +163,13 @@ function qtChapPts(H, E) {
       pts.push(libre(a.x + dx * u + (-dz / L) * cote, a.z + dz * u + (dx / L) * cote));
     }
   } else {
-    const c = qtChapLieu('brasero'),
-      a0 = Math.random() * 6.2832;
+    // (lot A) au chapitre 3, les planches tombent autour de l'épave
+    const c = qtChapLieu(H.ch === 3 ? 'epave' : 'brasero'),
+      a0 = Math.random() * 6.2832,
+      T3 = H.ch === 3 && typeof QS_T === 'object' ? QS_T.ch3.planches : null;
     for (let i = 0; i < E.n; i++) {
       const a = a0 + (i / E.n) * 6.2832 + (Math.random() - 0.5) * 0.7,
-        r = Math.min(RI - 14, 26 + Math.random() * 30);
+        r = T3 ? T3[0] + Math.random() * (T3[1] - T3[0]) : Math.min(RI - 14, 26 + Math.random() * 30);
       let x = c.x + Math.sin(a) * r,
         z = c.z + Math.cos(a) * r;
       const d = Math.hypot(x, z);
@@ -269,7 +277,7 @@ function qtChapFini(H) {
   } else if (k === 2) {
     s.treve = Date.now() + QT_T.chap.treve * 3.6e6;
     plus = 'Les dragons laissent le village en paix pendant ' + QT_T.chap.treve + ' h';
-  }
+  } else if (typeof qsChapFin === 'function') plus = qsChapFin(k, s.der, g) || ''; // (lot A) le bateau, Cœur-de-Braise
   qtPayer(g, LB.x, LB.z);
   vieEv('fier');
   qtAnnonce('Chapitre ' + k + ' fini · ' + D.n + (plus ? ' · ' + plus : ''), 'rec');

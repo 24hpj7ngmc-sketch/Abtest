@@ -464,7 +464,8 @@ function l4AmitiePlus(e, n) {
   const apres = l4Palier(e).p;
   for (let p = avant + 1; p <= apres; p++) {
     const T = l4TenueAmi(e);
-    if (p === 3 && T && !l4S().recu.includes(T.id)) {
+    // (lot A) quand ses quêtes sont là, sa tenue vient de sa 3e quête (qsFinir), pas du palier
+    if (p === 3 && T && !l4S().recu.includes(T.id) && !(typeof qsOn === 'function' && qsOn())) {
       l4S().recu.push(T.id);
       toast(l4CompNom(e) + ' t’offre une tenue : ' + T.n + ' (au Hall des héros)', { marque: 'rec' });
     } else
@@ -511,6 +512,7 @@ function l4Partie(ecl, win) {
     niv = l4XpPlus(xp);
   for (const e of eq) l4AmitiePlus(e, A.partie + (win ? A.victoire : 0));
   L4.partie = { xp, niv, eq };
+  if (typeof qsPartie === 'function') qsPartie(win, eq); // (lot A) « une partie avec lui »
   persist();
   return L4.partie;
 }

@@ -26,6 +26,7 @@ function qmVide() {
 // le lot éteint (bouton DEV, remise à zéro, on quitte l'île d'essai) : plus rien du lot à l'écran
 function qtEteindre() {
   qmVide();
+  if (typeof QS === 'object') QS.ep = QS.bat = null; // (lot A) l'épave et le bateau en vol étaient dans la même racine
   if (typeof qtJournalFermer === 'function') qtJournalFermer();
   if (typeof PAY === 'object' && PAY)
     for (const N of PAY.pnj || []) {
@@ -184,6 +185,7 @@ function qmVoulus() {
       });
     });
   }
+  if (typeof qsVoulus === 'function') qsVoulus(L, C); // (lot A) l'épave, les planches, Cœur-de-Braise, les souvenirs des compagnons
   // les suites des visiteurs
   let chg = false;
   for (const f of s.fx) {
@@ -871,13 +873,13 @@ function qmScenes(dt, t, now) {
   // un geste d'histoire au brasero ou au nid : des étincelles
   if (QQ.verse) {
     const C = qtChapPorteur(),
-      L = qtChapLieu(C && C.ch === 2 ? 'taniere' : 'brasero');
+      L = qtChapLieu(qtChapLieuK(C && C.ch));
     cbBurst(L.x, hAt(L.x, L.z) + 2.4, L.z, C && C.ch === 2 ? 'eau' : 'elec', 16, 1.4);
     QQ.verse = 0;
   }
   if (QQ.cine && !QQ.cine.vu) {
     QQ.cine.vu = 1;
-    const L = qtChapLieu(QQ.cine.quoi === 'mere' ? 'taniere' : 'brasero'),
+    const L = qtChapLieu(qtChapLieuK(QQ.cine.k)),
       y = hAt(L.x, L.z);
     for (let i = 0; i < 4; i++)
       setTimeout(
@@ -978,9 +980,11 @@ function qtVoir(see) {
     see({ k: 'qt', q: 'gardien', id: 'qtgardien' + (E ? E.t : '') }, A.gardien.x, A.gardien.z, 3.6);
   if (A.roc) see({ k: 'qt', q: 'roc', id: 'qtroc' }, A.roc.x, A.roc.z, 3);
   if (E && (E.t === 'contribuer' || E.t === 'agir')) {
-    const L = qtChapLieu(C.ch === 2 ? 'taniere' : 'brasero');
-    see({ k: 'qt', q: C.ch === 2 ? 'mere' : 'brasero', id: 'qt' + C.ch + E.t }, L.x, L.z, C.ch === 2 ? 11 : 6);
+    const L = qtChapLieu(qtChapLieuK(C.ch));
+    if (C.ch <= 2)
+      see({ k: 'qt', q: C.ch === 2 ? 'mere' : 'brasero', id: 'qt' + C.ch + E.t }, L.x, L.z, C.ch === 2 ? 11 : 6);
   }
+  if (typeof qsVoir === 'function') qsVoir(see); // (lot A)
 }
 // [le verbe du bouton Action, l'étiquette]
 function qtEtiquette(o) {
@@ -988,6 +992,7 @@ function qtEtiquette(o) {
     D = v && qtVisDef(v.id),
     C = qtChapPorteur(),
     E = C && qtEtape(C);
+  if (o.q.startsWith('qs')) return qsEtiquette(o); // (lot A)
   if (o.q === 'vis') return ['Parler', D ? D.nom + ' · ' + D.qui : 'Visiteur'];
   if (o.q === 'gardien') return ['Parler', 'Le vieux gardien' + (E ? ' · chapitre ' + C.ch : '')];
   if (o.q === 'roc') return ['Parler', 'Roc · il garde la flamme'];
@@ -997,6 +1002,7 @@ function qtEtiquette(o) {
 function qtAct(o) {
   const C = qtChapPorteur(),
     E = C && qtEtape(C);
+  if (o.q.startsWith('qs')) return qsAct(o); // (lot A)
   if (o.q === 'vis') return qtVisParler();
   if (o.q === 'roc')
     return vieBulle(QM.act.roc, 'Une flamme pareille, ça se garde. Je reste, ' + viePseudo() + '.', 3600);
@@ -1063,4 +1069,7 @@ function qtImage(dt, t) {
   qmGardes(dt, t, now);
   qmHistoire(dt, t, now);
   qmScenes(dt, t, now);
+  if (typeof qsImage === 'function') qsImage(dt, t, now); // (lot A)
 }
+// (lot A) où se passe le chapitre k : le brasero (1), la tanière (2), l'épave (3), la Forge (4), le Colisée (5)
+const qtChapLieuK = k => ({ 2: 'taniere', 3: 'epave', 4: 'forge', 5: 'colisee' })[k] || 'brasero';

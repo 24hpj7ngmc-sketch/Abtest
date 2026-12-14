@@ -308,6 +308,7 @@ function l3Recolter(k, force) {
   toastT = 3;
   if (typeof gainsVol === 'function') gainsVol(k === 'moulin' ? { de, or: n } : { de, ecl: n });
   if (typeof l4Evt === 'function') l4Evt('bravo'); // (le livre, lot 4) un compagnon félicite
+  if (typeof qsSemFait === 'function') qsSemFait('recolte'); // (lot A) « la grande récolte »
   SND.play('coin');
   persist();
   if (typeof lobSync === 'function') lobSync();

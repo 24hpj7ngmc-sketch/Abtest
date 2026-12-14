@@ -106,7 +106,8 @@ function pmCompagnons(dt, t, now) {
     fx = -Math.sin(LB.yaw),
     fz = -Math.cos(LB.yaw);
   for (const e of L4_COMPS) {
-    if (!l4CompLa(e)) {
+    // (lot A) pendant son chapitre, il joue son rôle ailleurs (Zéphyr à l'épave, Braise à la Forge) : lobby/quetes-suite-monde.js
+    if (!l4CompLa(e) || (typeof qsCache === 'function' && qsCache(e))) {
       pmOte(e);
       continue;
     }
@@ -448,6 +449,7 @@ function l4Etiquette(o) {
 function l4Act(o) {
   if (o.q === 'statue') return batOuvrir('hall', 'perso');
   l4Bonjour(o.q);
+  if (typeof qsParler === 'function' && qsParler(o.q)) return; // (lot A) sa quête avance : il le dit dans une bulle
   l4FicheOuvrir(o.q);
 }
 // ---------------------------------------------------------------------------------------------------------------------------------------------

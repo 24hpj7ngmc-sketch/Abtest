@@ -22,6 +22,7 @@ function qtCible(H, E) {
     return N ? { x: N.x, z: N.z, nom: p.n } : null;
   };
   if (!E) return null;
+  if ((H.c || H.ch >= 3) && typeof qsCible === 'function') return qsCible(H, E); // (lot A)
   if (H.ch) {
     if (E.t === 'acteur' || (E.t === 'contribuer' && H.ch === 1) || E.quoi === 'brasero') {
       const L = qtChapLieu('brasero');
@@ -178,6 +179,7 @@ function qtJournalDesc() {
     sous: 'L’histoire du crew, les visiteurs et les demandes des habitants.',
     monnaies: [BPOR()],
     lignes: [
+      ...(typeof qsLignes === 'function' ? qsLignes('haut') : []), // (lot A) la quête de la semaine, en haut
       { id: 'histoire', nom: 'Histoire', titre: R.histoire.t, sous: R.histoire.s, amel: !!R.C },
       {
         id: 'visiteur',
@@ -193,7 +195,8 @@ function qtJournalDesc() {
         titre: R.habitants.t,
         sous: R.habitants.s,
         grise: !R.act.length && !R.prop.length
-      }
+      },
+      ...(typeof qsLignes === 'function' ? qsLignes('bas') : []) // (lot A) les quêtes des compagnons
     ],
     pages: {
       histoire: {
@@ -204,7 +207,8 @@ function qtJournalDesc() {
       },
       fin: { titre: 'Chapitre fini', largeur: 720, corps: qjCorpsFin, action: qjActionFin },
       visiteur: { titre: R.v ? R.VD.n : 'Visiteurs', largeur: 720, corps: qjCorpsVisiteur, action: null },
-      habitants: { titre: 'Demandes des habitants', largeur: 720, corps: qjCorpsHabitants, action: null }
+      habitants: { titre: 'Demandes des habitants', largeur: 720, corps: qjCorpsHabitants, action: null },
+      ...(typeof qsPages === 'function' ? qsPages() : {}) // (lot A)
     },
     jouer: null,
     largeur: 660,
@@ -276,7 +280,10 @@ function qjActionHistoire() {
   const c = qtCible(C, E),
     pres = qjPres(c, QT_T.chap.agir + 6),
     aller = c ? { texte: 'Y ALLER', sous: c.nom ? 'vers ' + c.nom : '', fait: () => qjAller(c) } : null;
-  if (E.t === 'acteur') return pres ? { texte: 'ÉCOUTER LE GARDIEN', fait: () => qtChapParler(E.qui) } : aller;
+  if (E.t === 'acteur')
+    return pres
+      ? { texte: 'ÉCOUTER ' + ({ zephyr: 'ZÉPHYR', braise: 'BRAISE' }[E.qui] || 'LE GARDIEN'), fait: () => qtChapParler(E.qui) }
+      : aller;
   if (E.t === 'contribuer') {
     const M = qtChapManque();
     if (!pres) return aller;
@@ -331,7 +338,8 @@ function qjCorpsFin(d) {
             : der.rocEcl
               ? 'Roc rejoint le crew : +' + der.rocEcl + ' éclats pour lui'
               : '',
-          der.k === 2 ? 'les dragons laissent le village en paix ' + QT_T.chap.treve + ' h' : ''
+          der.k === 2 ? 'les dragons laissent le village en paix ' + QT_T.chap.treve + ' h' : '',
+          der.plus || '' // (lot A)
         ]
           .filter(Boolean)
           .join(' · ')
