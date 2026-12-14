@@ -110,6 +110,19 @@ const LDEV_LOTS = [
       ['Semaine', ['la:sem', 'la:semS']],
       ['Temps', ['la:nuit']]
     ]
+  },
+  {
+    k: 'lb',
+    n: 'B',
+    nom: 'Les bâtiments qui s’ouvrent',
+    f: () => (typeof lbDevHtml === 'function' ? lbDevHtml : null),
+    sw: 'lb:lb',
+    rub: [
+      ['Bâtir', ['lb:ouvrir', 'lb:max', 'lb:finir']],
+      ['Temps', ['lb:jour', 'lb:vite']],
+      ['Donner', ['lb:oeufs']],
+      ['Zéro', ['lb:raz']]
+    ]
   }
 ];
 const ldvEsc = s =>
@@ -652,6 +665,8 @@ function ldevAct(a) {
     ROUE.flou = !ROUE.flou; // (V21.4) si le flou rame sur iPhone : le voile brun sans flou
   else if (typeof laDev === 'function' && laDev(a)) {
     /* (lot A) */
+  } else if (typeof lbDev === 'function' && lbDev(a)) {
+    /* (lot B) */
   } else if (vieDev(a)) {
     // (le livre, lot 1) lobby/vie-village.js
   } else if (l5Dev(a)) {

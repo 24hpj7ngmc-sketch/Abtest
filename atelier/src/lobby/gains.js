@@ -16,15 +16,17 @@ function payOut(el, u, boss, win, k, part) {
   qtFait('partie'); // (le livre, lot 2) « finis une partie »
   part = part == null || !Number.isFinite(+part) ? 1 : Math.max(0, Math.min(1, +part));
   // (le livre, lot 1) pendant la fête du village de l'île d'essai : une heure de bonus d'or et d'éclats (vieFeteK : 1 partout ailleurs ; lobby/vie-fete.js)
+  // (lot B) les Bains thermaux (or, XP) et l'offrande d'un temple (éclats du héros de son élément) : 1 partout ailleurs (lobby/batis.js)
   const fk = vieFeteK(),
-    gold = r5((u * GAINS.or + boss * GAINS.orBoss + (win ? GAINS.orWin * part : 0)) * k * kHome() * fk),
-    sh = r5((u * GAINS.ecl + boss * GAINS.eclBoss + (win ? GAINS.eclWin * part : 0)) * k * kHall() * fk);
+    bk = typeof l6Partie === 'function' ? l6Partie(el, win) : { or: 1, ecl: 1, xp: 1 },
+    gold = r5((u * GAINS.or + boss * GAINS.orBoss + (win ? GAINS.orWin * part : 0)) * k * kHome() * fk * bk.or),
+    sh = r5((u * GAINS.ecl + boss * GAINS.eclBoss + (win ? GAINS.eclWin * part : 0)) * k * kHall() * fk * bk.ecl);
   // V16.0 : sur une île de crew, 20 % de l'or vont à la caisse (aux dons du joueur) et pas dans sa bourse ; `gold` reste le total gagné, `caisse` la part donnée
   // V16.1 : seulement si l'île d'où part la partie a au moins 2 membres (seul sur son île, tout va dans la bourse)
   const caisse = crewIci() && crewN() >= 2 ? crewDonAuto(gold) : 0;
   save.gold += gold - caisse;
   save.sh[el] += sh;
-  if (typeof l4Partie === 'function') l4Partie(sh, win); // (le livre, lot 4) l'XP de la partie va à mon perso, l'amitié à ses compagnons (île d'essai ; lobby/perso.js)
+  if (typeof l4Partie === 'function') l4Partie(sh * bk.xp, win); // (le livre, lot 4) l'XP de la partie va à mon perso, l'amitié à ses compagnons (île d'essai ; lobby/perso.js)
   if (typeof l3Butin === 'function') l3Butin(win); // (le livre, lot 3) « Marbrufle : parfois le butin d'une partie » (île d'essai ; lobby/bientot.js)
   return { gold, sh, caisse };
 }

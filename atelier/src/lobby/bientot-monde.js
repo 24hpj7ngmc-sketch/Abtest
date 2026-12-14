@@ -316,9 +316,10 @@ function lmChantier(S, etat) {
     pw = lmMonde(S, ctx.pan[0], ctx.pan[1]);
   g.add(m);
   g.add(pl);
-  return { g, obs, pl, peints: [pl], pan: { x: pw[0], z: pw[1], y: y0 + ctx.pan[2] + l3PanneauDims(S.gros).y } };
+  return { g, obs, pl, ctx, peints: [pl], pan: { x: pw[0], z: pw[1], y: y0 + ctx.pan[2] + l3PanneauDims(S.gros).y } };
 }
 function lmBatiment(S) {
+  if (typeof l6Batiment === 'function' && l6Ouv(S.id)) return l6Batiment(S); // (lot B) les bâtiments qui s'ouvrent (lobby/batis-monde.js)
   const g = new THREE.Group(),
     y0 = hAt(S.x, S.z),
     m = mdlOf('l3.' + S.id, {}, 'l3b-' + S.id, { cast: true }),
@@ -343,7 +344,7 @@ function lmObjets() {
   LM.reste = false;
   for (const S of plan) {
     const e = l3Etat(S.id),
-      sig = e + '|' + Math.round(S.x * 10) + ',' + Math.round(S.z * 10);
+      sig = e + '|' + Math.round(S.x * 10) + ',' + Math.round(S.z * 10) + (typeof l6Sig === 'function' ? l6Sig(S.id, e) : '');
     let G = LM.sites[S.id];
     // (le livre, lot 5) le Port bâti est dessiné par lobby/expe-monde.js : plus de chantier à sa place
     if (S.id === 'port' && e === 'bati') {
@@ -501,6 +502,7 @@ function l3Etiquette(o) {
   if (o.q === 'ban') return ['Voir', 'La bannière · ' + l3Siege().nom];
   const D = l3Def(o.q),
     e = l3Etat(o.q);
+  if (e === 'bati' && typeof l6Ouv === 'function' && l6Ouv(o.q)) return [l6Verbe(o.q), D.n + ' · niv. ' + l3B(o.q).l]; // (lot B)
   if (e === 'bati') return ['Entrer', D.n + ' · niv. ' + l3B(o.q).l + ' · ' + l3TauxTexte(o.q)];
   if (e === 'chantier') return ['Voir', D.n + ' · en chantier'];
   if (e === 'abatir') return ['Voir', D.n + ' · à bâtir'];
@@ -555,7 +557,16 @@ function l3Carte(g, X, Z, k, big) {
       b = Z(S.z);
     g.beginPath();
     g.arc(a, b, r, 0, 7);
-    g.fillStyle = e === 'bati' ? (S.id === 'moulin' ? '#ffcf5a' : S.id === 'port' ? '#e8f4ff' : '#6fc8ff') : '#5a4636';
+    g.fillStyle =
+      e === 'bati'
+        ? S.id === 'moulin'
+          ? '#ffcf5a'
+          : S.id === 'port'
+            ? '#e8f4ff'
+            : S.id === 'serre'
+              ? '#6fc8ff'
+              : '#e6b65c' // (lot B) un bâtiment ouvert
+        : '#5a4636';
     g.fill();
     g.lineWidth = big ? 1 : 1.5;
     g.strokeStyle = '#f3e6c8';
@@ -585,6 +596,7 @@ function l3Image(dt, t) {
     LM.t = now;
     L3.sale = 0;
     l3Pousse();
+    if (typeof l6Pousse === 'function') l6Pousse(); // (lot B) le repos, l'œuf, l'entraînement
     lmObjets();
     lmBannieres();
     // on ramasse en passant devant le Moulin et la Serre
@@ -594,6 +606,7 @@ function l3Image(dt, t) {
     }
     if (typeof l3PageSync === 'function') l3PageSync();
   }
+  if (typeof l6Image === 'function') l6Image(dt, t); // (lot B) les étincelles, la fumée, le phare, les étoiles, le bébé dragon
   // le drap bouge au vent
   for (const b of LM.ban) {
     b.piv.rotation.x = Math.sin(t * 1.3 + b.x) * 0.09;

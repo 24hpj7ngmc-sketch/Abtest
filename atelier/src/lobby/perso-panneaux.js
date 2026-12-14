@@ -66,7 +66,9 @@ function l4CorpsAllure(d, sync, creation) {
       '<div class="l3-puces">' +
       T.map(
         (c, i) =>
-          `<button class="tchip l3-puce${i === cur ? ' sel' : ''}" type="button" data-k="${k}" data-v="${i}" title="${l4Esc(c[0])}"><i style="background:${l4Hex(c[1])}"></i></button>`
+          c[2] === 'rare' && !(typeof l6Teinte === 'function' && l6Teinte(i)) // (lot B) une teinture rare : seulement achetée à l'Atelier de couture
+            ? ''
+            : `<button class="tchip l3-puce${i === cur ? ' sel' : ''}" type="button" data-k="${k}" data-v="${i}" title="${l4Esc(c[0])}"><i style="background:${l4Hex(c[1])}"></i></button>`
       ).join('') +
       '</div>',
     mots = (k, T, cur) =>
@@ -725,9 +727,10 @@ const l4PageElem = achat => ({
     if (e && l4CompLa(e))
       R.lignes = R.lignes.concat([
         Object.assign(ligneComp(e), {
+          // (lot B) Braise, Ondine, Volt : il ou elle ; leur travail n'a pas de bonus de production
           sous: l4Travaille(e)
-            ? 'elle y travaille : +' + L4_T.comp.bonus[l4C(e).c] + ' % ' + L4_COMP[e].bonusN
-            : 'elle part avec toi'
+            ? (l4Elle(e) ? 'elle' : 'il') + ' y travaille' + (l4BonusBranche(e) ? ' : +' + L4_T.comp.bonus[l4C(e).c] + ' % ' + L4_COMP[e].bonusN : '')
+            : (l4Elle(e) ? 'elle' : 'il') + ' part avec toi'
         })
       ]);
   };

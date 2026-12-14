@@ -30,7 +30,9 @@ function l4Look(p) {
   p = p || l4S().p;
   const D = L4_LOOK.depart,
     K = L4_LOOK,
-    n = (v, max, d) => (Number.isInteger(v) && v >= 0 && v < max ? v : d),
+    // (lot B) une teinture rare pas achetée (lobby/batis.js : l6Teinte) : la couleur du départ
+    n = (v, max, d) =>
+      Number.isInteger(v) && v >= 0 && v < max && (max !== K.couleurs.length || typeof l6Teinte !== 'function' || l6Teinte(v)) ? v : d,
     T = l4Tenues();
   return {
     vis: n(p.vis, K.visages.length, D.vis),
@@ -58,7 +60,8 @@ function l4LookNet(p) {
     !K.tenues.some(t => t.id === p.tenue)
   )
     return null;
-  return { vis: p.vis, coif: p.coif, peau: p.peau, chev: p.chev, c1: p.c1, c2: p.c2, tenue: p.tenue };
+  const r = { vis: p.vis, coif: p.coif, peau: p.peau, chev: p.chev, c1: p.c1, c2: p.c2, tenue: p.tenue };
+  return typeof l6LookNet === 'function' ? l6LookNet(p, r) : r;
 }
 // (V22.20) ce que les potes en visite voient du Livre, publié dans la présence (champ nouveau et facultatif `lv`, lobby/multi.js) : seulement sur mon île d'essai.
 // p : mon allure ; eq : les compagnons qui me suivent ; rq : 1 si le requin du Conjurateur nage autour de moi ; fe : la fin de la fête du village (ms, stable) ou 0
@@ -71,7 +74,7 @@ function l4LvPub() {
           ? Math.round(f.t + VIE_T.fete.duree * 1000)
           : 0;
     return {
-      p: l4Look(),
+      p: typeof l6LookPub === 'function' ? l6LookPub(l4Look()) : l4Look(), // (lot B) une teinture rare : la couleur de base la plus proche, et r1/r2 en plus
       eq: l4Equipe().slice(0, 2),
       rq: typeof l4Cases === 'function' && l4Cases('conjurateur') > 0 && !!MODELS['requin.eau.lisse'] ? 1 : 0,
       fe

@@ -1,0 +1,601 @@
+// [lobby/batis-modeles.js] (lot B, V22.24) Les modèles des bâtiments qui s'ouvrent, faits avec le kit comme le Moulin et la Serre. La pierre (canal 'm') prend la matière
+// de l'île (n° 17, pksMatiere : lobby/batis-monde.js) ; le bois, les toits, les tissus, l'eau, le métal (canal 's') gardent leurs couleurs ; 'g' : ce qui luit.
+// Le devant est vers +Z (vers le cœur du village), l'origine au sol, au milieu. Chacun tient dans le cœur de sa place (S.rc : 3,4 à 12 m).
+// Places et formes : celles du croquis du livre (L3_BAT, LE_LIVRE 3.1) ; les planches de croquis du lot n'étaient pas jointes à la commande.
+{
+  const PI = Math.PI,
+    ST = 0xc4cddb,
+    ST2 = 0xd8dde6,
+    STF = 0x9aa1ab,
+    STF2 = 0xb9c0c8,
+    BOIS = 0x6e4f33,
+    BOIS2 = 0x8f6236,
+    BOISF = 0x5e3f22,
+    TUILE = 0xa8482f,
+    TUILE2 = 0xc9603a,
+    ARD = 0x3a4a6a,
+    ARD2 = 0x50628a,
+    OR = 0xe0b04a,
+    LUEUR = 0xffd98a,
+    FER = 0x4a4f58,
+    FER2 = 0x6a707a,
+    EAU = 0x5fb8d8,
+    EAU2 = 0x9adcf0;
+  // les couleurs d'un élément (les temples, le Nid, la Place des trophées)
+  const L6_ELC = {
+    feu: [0xd9503f, 0xff9a4a],
+    eau: [0x3f8fd9, 0x8fd0ff],
+    bois: [0x2f8a5c, 0x7fd08a],
+    terre: [0x9a6a3a, 0xd9a55a],
+    elec: [0xc9a21f, 0xffe46a],
+    vent: [0x5fb8a8, 0xc8f4e8]
+  };
+  window.L6_ELC = L6_ELC;
+  const bake = { ground: 0.1, groundH: 0.6 };
+  // ---- de petites pièces qui servent partout
+  const colonne = (b, x, z, h, r, y0) => {
+      y0 = y0 || 0;
+      b.add(K.box(r * 2.6, 0.3, r * 2.6), { p: [x, y0 + 0.15, z], c: STF, c2: STF2 });
+      b.add(K.cyl(r, r * 1.08, h - 0.6, 10), { p: [x, y0 + 0.3 + (h - 0.6) / 2, z], c: ST, c2: ST2, jit: 0.02 });
+      b.add(K.box(r * 2.5, 0.3, r * 2.5), { p: [x, y0 + h - 0.15, z], c: STF, c2: STF2 });
+    },
+    porte = (b, x, y, z, ry, w, h) => {
+      b.group({ p: [x, y, z], r: [0, ry || 0, 0] }, () => {
+        b.add(K.box(w + 0.4, h + 0.25, 0.3), { p: [0, h / 2, 0], c: STF, c2: STF2 });
+        b.add(K.box(w, h, 0.32), { p: [0, h / 2 - 0.05, 0.03], c: BOISF, c2: BOIS, ch: 's' });
+        b.add(K.sph(0.07, 6, 4), { p: [w * 0.3, h * 0.45, 0.22], c: OR, ch: 's', jit: 0 });
+      });
+    },
+    fenetre = (b, x, y, z, ry, w, h) => {
+      b.group({ p: [x, y, z], r: [0, ry || 0, 0] }, () => {
+        b.add(K.box(w + 0.18, h + 0.18, 0.12), { p: [0, 0, 0], c: BOIS, ch: 's', jit: 0 });
+        b.add(K.box(w, h, 0.14), { p: [0, 0, 0.01], c: LUEUR, ch: 'g', jit: 0 });
+      });
+    },
+    // un toit à deux pans (le faîte selon X) : largeur w, profondeur d, hauteur h, au-dessus de y
+    toit2 = (b, y, w, d, h, c, c2) => {
+      // (le prisme : profil dans (x, z), tiré selon y ; couché par r = −π/2 sur X, puis tourné d'un quart de tour : le faîte selon X)
+      b.group({ p: [0, y, 0], r: [0, PI / 2, 0] }, () =>
+        b.add(K.prism([[-d / 2 - 0.3, 0], [d / 2 + 0.3, 0], [0, h]], w + 0.6), {
+          p: [0, 0, (w + 0.6) / 2],
+          r: [-PI / 2, 0, 0],
+          c: c || TUILE,
+          c2: c2 || TUILE2,
+          ch: 's',
+          jit: 0.03
+        })
+      );
+    },
+    fanion = (b, parts, x, y, z, c, seed) => {
+      b.add(K.cyl(0.06, 0.07, 2.2, 5), { p: [x, y + 1.1, z], c: BOISF, ch: 's' });
+      const f = K.make(seed);
+      f.add(K.box(1.1, 0.6, 0.04), { p: [x + 0.58, y + 1.85, z], c, ch: 's', jit: 0.02 });
+      parts.push({ name: 'fanion' + seed, b: f, pivot: [x, y + 1.85, z], anim: [{ k: 'rot', axis: 'y', amp: 0.25, sp: 1.6 }] });
+    },
+    caisse = (b, x, y, z, s, r) =>
+      b.add(K.box(s, s, s), { p: [x, y + s / 2, z], r: [0, r || 0, 0], c: BOIS2, c2: 0xa87a48, ch: 's', jit: 0.05 });
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LA FORGE : la maison de pierre, l'appentis ouvert devant, le foyer qui rougeoie, l'enclume, le soufflet, les armes au mur, la cheminée
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.forge'] = () => {
+    const b = K.make(7601),
+      parts = [{ name: 'body', b }];
+    b.add(K.box(7.4, 0.4, 6.6), { p: [0, 0.2, 0], c: STF, c2: STF2 });
+    b.add(K.box(6.6, 3.6, 3.2), { p: [0, 2.2, -1.6], c: ST, c2: ST2, jit: 0.03 });
+    toit2(b, 4.0, 6.6, 3.2, 1.6, ARD, ARD2);
+    // l'appentis : 4 poteaux, un toit en pente vers l'avant
+    for (const x of [-3, 3]) b.add(K.box(0.3, 3.2, 0.3), { p: [x, 2.0, 2.6], c: BOIS, c2: BOIS2, ch: 's' });
+    b.add(K.box(7.0, 0.2, 3.6), { p: [0, 3.7, 1.2], r: [0.22, 0, 0], c: ARD, c2: ARD2, ch: 's' });
+    // la cheminée et son feu
+    b.add(K.box(1.3, 6.4, 1.3), { p: [-2.2, 3.4, -2.2], c: STF, c2: STF2, jit: 0.04 });
+    b.add(K.box(1.0, 0.3, 1.0), { p: [-2.2, 6.65, -2.2], c: 0xff7a2a, ch: 'g', jit: 0 });
+    // le foyer : un bac de pierre, des braises
+    b.add(K.box(1.9, 1.0, 1.4), { p: [-2.0, 0.9, 0.6], c: STF, c2: STF2 });
+    b.add(K.box(1.5, 0.2, 1.0), { p: [-2.0, 1.45, 0.6], c: 0xff5a1a, ch: 'g', jit: 0 });
+    for (let i = 0; i < 6; i++)
+      b.add(K.oct(0.16), { p: [-2.5 + (i % 3) * 0.5, 1.6, 0.35 + Math.floor(i / 3) * 0.5], c: 0xffb04a, ch: 'g', jit: 0 });
+    // l'enclume sur son billot
+    b.add(K.cyl(0.45, 0.5, 0.8, 8), { p: [0.6, 0.8, 1.2], c: BOIS, c2: BOIS2, ch: 's' });
+    b.add(K.box(1.1, 0.32, 0.45), { p: [0.6, 1.36, 1.2], c: FER, c2: FER2, ch: 's' });
+    b.add(K.cone(0.22, 0.55, 6), { p: [1.35, 1.38, 1.2], r: [0, 0, -PI / 2], c: FER, ch: 's' });
+    b.add(K.box(0.5, 0.3, 0.35), { p: [0.6, 1.05, 1.2], c: FER, ch: 's' });
+    // le soufflet
+    b.add(K.box(1.0, 0.35, 0.7), { p: [-3.3, 1.0, 1.4], r: [0, 0.5, 0.2], c: 0x7a4a2a, c2: 0x9a6a3a, ch: 's' });
+    b.add(K.cyl(0.05, 0.08, 0.7, 5), { p: [-2.8, 1.1, 1.0], r: [0, 0, PI / 2.5], c: BOISF, ch: 's' });
+    // les armes au mur (devant le mur de la maison) : deux épées, une hache, un bouclier
+    const mur = 0.02;
+    [-0.2, 0.6].forEach(x => {
+      b.add(K.box(0.12, 1.5, 0.06), { p: [x + 1.6, 2.2, mur], c: 0xd8dde6, ch: 's', jit: 0 });
+      b.add(K.box(0.5, 0.1, 0.1), { p: [x + 1.6, 1.45, mur], c: OR, ch: 's', jit: 0 });
+    });
+    b.add(K.cyl(0.45, 0.45, 0.1, 10), { p: [3.0, 2.2, mur + 0.05], r: [PI / 2, 0, 0], c: 0x8a3a2a, c2: OR, ch: 's' });
+    b.add(K.box(0.08, 1.4, 0.06), { p: [3.0, 2.2, mur + 0.12], r: [0, 0, 0.6], c: BOIS2, ch: 's' });
+    // le baquet d'eau, des barres de métal
+    b.add(K.cyl(0.5, 0.42, 0.6, 9), { p: [2.6, 0.7, 2.2], c: BOIS, ch: 's' });
+    b.add(K.cyl(0.43, 0.43, 0.06, 9), { p: [2.6, 0.98, 2.2], c: EAU, c2: EAU2, ch: 's', jit: 0 });
+    for (let i = 0; i < 3; i++) b.add(K.box(1.1, 0.12, 0.2), { p: [3.0, 0.48 + i * 0.13, 0.6], c: FER2, ch: 's' });
+    porte(b, 0.2, 0.4, 0.02, 0, 1.2, 2.2);
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LES BAINS THERMAUX : un pavillon rond à coupole au-dessus d'un bassin fumant, un second bassin dehors
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.bains'] = () => {
+    const b = K.make(7611),
+      parts = [{ name: 'body', b }];
+    b.add(K.cyl(4.2, 4.5, 0.6, 16), { p: [0, 0.3, -1], c: STF, c2: STF2 });
+    b.add(K.cyl(2.7, 2.7, 0.7, 16, { open: true }), { p: [0, 0.65, -1], c: ST, c2: ST2 });
+    b.add(K.cyl(2.6, 2.6, 0.1, 16), { p: [0, 0.85, -1], c: EAU, c2: EAU2, ch: 's', jit: 0 });
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * 2 * PI + PI / 8;
+      colonne(b, Math.sin(a) * 3.6, -1 + Math.cos(a) * 3.6, 3.6, 0.26, 0.6);
+    }
+    b.add(K.cyl(4.0, 4.0, 0.5, 16), { p: [0, 4.45, -1], c: ST, c2: ST2 });
+    b.add(K.dome(3.9, 16, 6), { p: [0, 4.7, -1], c: 0x8fc4ee, c2: 0xd8eefc, ch: 's', jit: 0.02 });
+    b.add(K.cyl(0.35, 0.5, 0.6, 8), { p: [0, 8.8, -1], c: OR, ch: 's' });
+    b.add(K.sph(0.28, 8, 6), { p: [0, 9.3, -1], c: OR, ch: 's', jit: 0 });
+    // le bassin du dehors, rond, avec des pierres chaudes
+    b.add(K.cyl(1.9, 2.0, 0.6, 14), { p: [3.2, 0.3, 3.4], c: STF, c2: STF2 });
+    b.add(K.cyl(1.6, 1.6, 0.1, 14), { p: [3.2, 0.62, 3.4], c: EAU, c2: EAU2, ch: 's', jit: 0 });
+    for (let i = 0; i < 5; i++) b.add(K.rock(0.4, 70 + i), { p: [3.2 + Math.sin(i * 1.3) * 2.1, 0.5, 3.4 + Math.cos(i * 1.3) * 2.1], c: STF });
+    // les marches, les serviettes sur un banc
+    b.add(K.box(2.4, 0.3, 0.8), { p: [0, 0.15, 3.3], c: STF, c2: STF2 });
+    b.add(K.box(1.8, 0.4, 0.6), { p: [-3.0, 0.5, 3.2], c: BOIS2, ch: 's' });
+    [0xf3ecdc, 0x8fd0ff].forEach((c, i) => b.add(K.box(0.5, 0.12, 0.5), { p: [-3.4 + i * 0.7, 0.78, 3.2], c, ch: 's' }));
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // L'OBSERVATOIRE : une tour ronde, sa coupole fendue et la grande lunette qui tourne doucement ; une aile de livres
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.biblio'] = () => {
+    const b = K.make(7621),
+      parts = [{ name: 'body', b }];
+    b.add(K.cyl(3.4, 3.6, 0.6, 14), { p: [0, 0.3, -1.5], c: STF, c2: STF2 });
+    b.add(K.cyl(2.8, 3.1, 8.4, 14), { p: [0, 4.8, -1.5], c: ST, c2: ST2, jit: 0.03 });
+    b.add(K.cyl(3.3, 3.3, 0.4, 14), { p: [0, 9.1, -1.5], c: STF, c2: STF2 });
+    for (let i = 0; i < 4; i++) fenetre(b, Math.sin(i * 1.6 - 0.8) * 3.0, 3 + i * 1.5, -1.5 + Math.cos(i * 1.6 - 0.8) * 3.0, i * 1.6 - 0.8, 0.6, 1.0);
+    porte(b, 0, 0.6, 1.5, 0, 1.3, 2.3);
+    // la coupole qui tourne, fendue, et la lunette
+    const c = K.make(7622);
+    c.add(K.dome(3.1, 14, 6), { p: [0, 9.3, -1.5], c: 0x5a6a8a, c2: 0x8a9aba, ch: 's', jit: 0.02 });
+    c.add(K.box(0.9, 3.2, 3.4), { p: [0, 10.6, -0.2], r: [-0.5, 0, 0], c: 0x1a2236, ch: 's', jit: 0 });
+    c.add(K.cyl(0.32, 0.45, 4.2, 10), { p: [0, 11.2, 0.4], r: [-0.9, 0, 0], c: OR, c2: 0xf5d36a, ch: 's' });
+    c.add(K.cyl(0.36, 0.36, 0.2, 10), { p: [0, 12.6, 1.6], r: [-0.9, 0, 0], c: 0x8fd0ff, ch: 'g', jit: 0 });
+    parts.push({ name: 'coupole', b: c, pivot: [0, 9.3, -1.5], anim: [{ k: 'rot', axis: 'y', amp: 0.6, sp: 0.35 }] });
+    // l'aile des livres
+    b.add(K.box(4.4, 3.4, 3.6), { p: [-4.4, 1.7, -0.4], c: ST, c2: ST2, jit: 0.03 });
+    toit2(b, 3.4, 4.4, 3.6, 1.4, ARD, ARD2);
+    for (const x of [-5.6, -3.2]) fenetre(b, x, 1.9, 1.42, 0, 0.8, 1.2);
+    // des étoiles dorées sur la tour
+    for (let i = 0; i < 5; i++) b.add(K.oct(0.18), { p: [Math.sin(i * 1.25) * 2.95, 7 + (i % 2), -1.5 + Math.cos(i * 1.25) * 2.95], c: OR, ch: 'g', jit: 0 });
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LE NID DE DRAGONS : une butte de rochers, le grand nid de branches et ses œufs, deux arches de perchoir. ctx.oeufs : les œufs posés
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.nid'] = ctx => {
+    const b = K.make(7631),
+      parts = [{ name: 'body', b }],
+      n = Math.max(0, Math.min(6, (ctx && ctx.oeufs) | 0)),
+      cs = (ctx && ctx.cs) || [];
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * 2 * PI,
+        r = 6 + (i % 3);
+      b.add(K.rock(1.6 + (i % 3) * 0.5, 7631 + i), { p: [Math.sin(a) * r, 0.6, Math.cos(a) * r - 1], c: STF, c2: 0x7d8590 });
+    }
+    b.add(K.cyl(6.2, 7.6, 2.2, 14), { p: [0, 1.1, -1], c: 0x8a9099, c2: 0xa9aeb5, jit: 0.07 });
+    b.add(K.cyl(4.8, 6.0, 1.4, 14), { p: [0, 2.9, -1], c: 0x8a9099, c2: 0xa9aeb5, jit: 0.07 });
+    // le nid : des anneaux de branches
+    for (let i = 0; i < 3; i++)
+      b.add(K.torus(3.4 - i * 0.25, 0.55, 6, 16), { p: [0, 3.8 + i * 0.35, -1], r: [PI / 2, 0, i], c: BOIS, c2: 0xa87a48, ch: 's', jit: 0.12 });
+    b.add(K.cyl(3.1, 3.1, 0.3, 14), { p: [0, 3.75, -1], c: 0xc9a86a, c2: 0xe0c890, ch: 's', jit: 0.08 });
+    for (let i = 0; i < n; i++) {
+      const a = (i / Math.max(1, n)) * 2 * PI,
+        cc = L6_ELC[cs[i]] || [0xf3ecdc, 0xffffff];
+      b.add(K.sph(0.55, 10, 8), { p: [Math.sin(a) * 1.4, 4.45, -1 + Math.cos(a) * 1.4], s: [1, 1.3, 1], c: cc[0], c2: cc[1], ch: 's', jit: 0.02 });
+    }
+    // deux arches de perchoir
+    for (const x of [-5.5, 5.5])
+      b.add(K.torus(2.2, 0.32, 6, 12, PI), { p: [x, 0.4, 3.5], r: [0, PI / 2, 0], c: STF, c2: STF2, jit: 0.04 });
+    b.add(K.oct(0.35), { p: [0, 7.2, -1], c: 0xff9a4a, ch: 'g', jit: 0 });
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // L'ARÈNE : un ovale de sable, un muret de pierre ouvert devant, des gradins, quatre bannières, deux poteaux d'entraînement
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.arene'] = () => {
+    const b = K.make(7641),
+      parts = [{ name: 'body', b }];
+    b.add(K.cyl(9, 9, 0.3, 24), { p: [0, 0.15, 0], s: [1, 1, 0.8], c: 0xe0c890, c2: 0xf0dcae, ch: 's', jit: 0.03 });
+    const N = 22;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * 2 * PI;
+      if (Math.abs(((a + PI) % (2 * PI)) - PI) < 0.32) continue; // l'entrée, devant
+      b.add(K.box(2.6, 1.4, 0.7), { p: [Math.sin(a) * 9.6, 0.7, Math.cos(a) * 9.6 * 0.8], r: [0, a, 0], c: ST, c2: ST2, jit: 0.03 });
+      if (Math.cos(a) < -0.2)
+        for (let g = 0; g < 3; g++)
+          b.add(K.box(2.7, 0.5, 0.9), { p: [Math.sin(a) * (10.3 + g * 0.9), 0.25 + g * 0.6, Math.cos(a) * (10.3 + g * 0.9) * 0.8], r: [0, a, 0], c: STF, c2: STF2 });
+    }
+    [
+      [-6, 4.5, 0xd9503f, 7642],
+      [6, 4.5, 0x3f8fd9, 7643],
+      [-6, -6, 0xe8b83a, 7644],
+      [6, -6, 0x2f8a5c, 7645]
+    ].forEach(f => fanion(b, parts, f[0] * 1.45, 0, f[1] * 1.3, f[2], f[3]));
+    for (const x of [-2.5, 2.5]) {
+      b.add(K.cyl(0.18, 0.2, 2.0, 6), { p: [x, 1.2, -2], c: BOIS, c2: BOIS2, ch: 's' });
+      b.add(K.box(1.2, 0.18, 0.18), { p: [x, 1.7, -2], c: BOIS2, ch: 's' });
+    }
+    b.add(K.cyl(1.2, 1.3, 0.25, 12), { p: [0, 0.4, 0], c: OR, c2: 0xf5d36a, ch: 's' });
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LE COLISÉE DES BOSS : un grand anneau d'arches sur deux étages, du sable dedans ; ctx.masque : le masque du gardien en trophée (lot C)
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.colisee'] = ctx => {
+    const b = K.make(7651),
+      parts = [{ name: 'body', b }],
+      R = 10.4,
+      N = 24;
+    b.add(K.cyl(R + 0.6, R + 1, 0.6, 32), { p: [0, 0.3, 0], c: STF, c2: STF2 });
+    b.add(K.cyl(R - 1.2, R - 1.2, 0.2, 28), { p: [0, 0.65, 0], c: 0xe0c890, c2: 0xf0dcae, ch: 's', jit: 0.03 });
+    for (let e = 0; e < 2; e++)
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * 2 * PI,
+          y = 0.6 + e * 4.2;
+        if (e === 0 && i === 0) continue; // la grande porte, devant
+        b.add(K.box(1.0, 3.6, 1.2), { p: [Math.sin(a) * R, y + 1.8, Math.cos(a) * R], r: [0, a, 0], c: ST, c2: ST2, jit: 0.02 });
+        b.add(K.box(2.75, 0.6, 1.2), { p: [Math.sin(a + PI / N) * R * 0.99, y + 3.9, Math.cos(a + PI / N) * R * 0.99], r: [0, a + PI / N, 0], c: STF, c2: STF2 });
+      }
+    b.add(K.cyl(R + 0.5, R + 0.5, 0.5, N, { open: true }), { p: [0, 9.25, 0], c: STF, c2: STF2 });
+    // la grande porte : deux tours et un fronton doré
+    for (const x of [-1.8, 1.8]) b.add(K.box(1.2, 10.5, 1.6), { p: [x, 5.25, R + 0.2], c: ST, c2: ST2 });
+    b.add(K.box(4.8, 1.0, 1.8), { p: [0, 10.8, R + 0.2], c: OR, c2: 0xf5d36a, ch: 's' });
+    // les gradins dedans
+    for (let g = 0; g < 3; g++) b.add(K.cyl(R - 0.6 - g * 0.1, R - 0.6 - g * 0.1, 0.6, 28, { open: true }), { p: [0, 1.0 + g * 0.8, 0], c: STF, c2: STF2 });
+    if (ctx && ctx.masque) {
+      // le masque de pierre fendu du gardien des nuages, sur un socle au milieu
+      b.add(K.cyl(1.4, 1.6, 1.4, 10), { p: [0, 1.4, 0], c: STF, c2: STF2 });
+      b.add(K.sph(1.6, 12, 9), { p: [0, 3.8, 0], s: [1, 1.25, 0.55], c: 0x8a9099, c2: 0xa9aeb5, ch: 's', jit: 0.03 });
+      for (const x of [-0.6, 0.6]) b.add(K.sph(0.28, 8, 6), { p: [x, 4.2, 0.82], c: 0xffd23a, ch: 'g', jit: 0 });
+      b.add(K.box(0.12, 2.6, 0.3), { p: [0.3, 3.8, 0.9], r: [0, 0, 0.3], c: 0x2a2e36, ch: 's', jit: 0 });
+      b.add(K.torus(2.4, 0.16, 6, 24), { p: [0, 3.9, -0.4], c: OR, ch: 's' });
+    }
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // L'ÉCOLE DES HÉROS : une maison au fronton, une cour d'entraînement, trois mannequins, un râtelier d'armes de bois
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.ecole'] = () => {
+    const b = K.make(7661),
+      parts = [{ name: 'body', b }];
+    b.add(K.box(6.2, 0.4, 4.0), { p: [0, 0.2, -2.2], c: STF, c2: STF2 });
+    b.add(K.box(5.6, 3.8, 3.4), { p: [0, 2.3, -2.2], c: ST, c2: ST2, jit: 0.03 });
+    toit2(b, 4.2, 5.6, 3.4, 1.6);
+    for (const x of [-2.2, 2.2]) colonne(b, x, -0.2, 3.8, 0.22, 0.4);
+    b.add(K.prism([[-2.9, 0], [2.9, 0], [0, 1.0]], 0.6), { p: [0, 4.2, 0.1], r: [-PI / 2, 0, 0], c: ST, c2: ST2 });
+    b.add(K.oct(0.3), { p: [0, 4.65, 0.12], c: OR, ch: 's', jit: 0 });
+    porte(b, 0, 0.4, -0.48, 0, 1.2, 2.2);
+    for (const x of [-1.6, 1.6]) fenetre(b, x, 2.2, -0.48, 0, 0.7, 0.9);
+    // la cour : du sable, trois mannequins
+    b.add(K.cyl(4.2, 4.2, 0.12, 16), { p: [0, 0.06, 3.0], s: [1, 1, 0.6], c: 0xe0c890, c2: 0xf0dcae, ch: 's', jit: 0.03 });
+    [-2.4, 0, 2.4].forEach((x, i) => {
+      b.add(K.cyl(0.08, 0.1, 1.8, 5), { p: [x, 0.9, 3.0], c: BOISF, ch: 's' });
+      b.add(K.cyl(0.32, 0.36, 0.9, 7), { p: [x, 1.55, 3.0], c: 0xc9a86a, c2: 0xe0c890, ch: 's', jit: 0.05 });
+      b.add(K.box(1.2, 0.12, 0.12), { p: [x, 1.75, 3.0], c: BOIS, ch: 's' });
+      b.add(K.sph(0.28, 7, 5), { p: [x, 2.25, 3.0], c: 0xc9a86a, ch: 's' });
+      b.add(K.cyl(0.3, 0.3, 0.04, 10), { p: [x, 1.6, 3.37], r: [PI / 2, 0, 0], c: [0xd9503f, 0x3f8fd9, 0xe8b83a][i], ch: 's', jit: 0 });
+    });
+    // le râtelier
+    b.add(K.box(2.2, 0.15, 0.4), { p: [3.6, 1.2, 0.8], c: BOIS2, ch: 's' });
+    for (let i = 0; i < 4; i++) b.add(K.box(0.1, 1.6, 0.08), { p: [2.8 + i * 0.5, 1.0, 0.85], r: [0.1, 0, 0], c: 0xa87a48, ch: 's' });
+    fanion(b, parts, -3.2, 4.4, -2.2, 0x3f8fd9, 7662);
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LA TOUR DES DÉFIS : six étages qui rétrécissent, un balcon par étage, le coffre au sommet. ctx.n : les étages réussis cette semaine (ils luisent)
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.tourdefis'] = ctx => {
+    const b = K.make(7671),
+      parts = [{ name: 'body', b }],
+      n = Math.max(0, Math.min(6, (ctx && ctx.n) | 0));
+    b.add(K.cyl(4.4, 4.8, 0.6, 12), { p: [0, 0.3, 0], c: STF, c2: STF2 });
+    let y = 0.6;
+    for (let e = 0; e < 6; e++) {
+      const r = 3.4 - e * 0.36,
+        h = 2.4;
+      b.add(K.cyl(r * 0.92, r, h, 12), { p: [0, y + h / 2, 0], c: ST, c2: ST2, jit: 0.02 });
+      b.add(K.cyl(r + 0.35, r + 0.35, 0.3, 12), { p: [0, y + h, 0], c: STF, c2: STF2 });
+      for (let k = 0; k < 4; k++) {
+        const a = (k / 4) * 2 * PI + e * 0.4;
+        b.add(K.box(0.5, 0.8, 0.12), { p: [Math.sin(a) * (r * 0.95), y + 1.3, Math.cos(a) * (r * 0.95)], r: [0, a, 0], c: e < n ? 0xffd98a : 0x2a3244, ch: e < n ? 'g' : 's', jit: 0 });
+      }
+      y += h + 0.3;
+    }
+    b.add(K.cone(1.6, 2.4, 12), { p: [0, y + 1.2, 0], c: ARD, c2: ARD2, ch: 's' });
+    // le coffre du sommet
+    b.add(K.box(1.0, 0.6, 0.7), { p: [0, y + 0.3, 1.0], c: BOIS2, c2: 0xa87a48, ch: 's' });
+    b.add(K.box(1.04, 0.12, 0.74), { p: [0, y + 0.5, 1.0], c: OR, ch: 's', jit: 0 });
+    b.add(K.oct(0.3), { p: [0, y + 2.9, 0], c: n >= 6 ? 0xffd23a : OR, ch: n >= 6 ? 'g' : 's', jit: 0 });
+    porte(b, 0, 0.6, 3.3, 0, 1.3, 2.0);
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LE THÉÂTRE : des gradins en demi-cercle qui regardent la scène, le rideau rouge, deux lanternes
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.theatre'] = () => {
+    const b = K.make(7681),
+      parts = [{ name: 'body', b }];
+    // la scène, au fond ; les gradins devant, ouverts vers la scène
+    b.add(K.box(7.2, 1.0, 3.4), { p: [0, 0.5, -3.6], c: STF, c2: STF2 });
+    b.add(K.box(7.0, 0.12, 3.2), { p: [0, 1.06, -3.6], c: BOIS2, c2: 0xa87a48, ch: 's' });
+    for (const x of [-3.3, 3.3]) b.add(K.box(0.6, 5.2, 0.6), { p: [x, 3.6, -5.0], c: ST, c2: ST2 });
+    b.add(K.box(7.4, 0.8, 0.8), { p: [0, 6.4, -5.0], c: ST, c2: ST2 });
+    b.add(K.box(6.0, 0.5, 0.3), { p: [0, 5.85, -4.8], c: OR, ch: 's' });
+    for (const x of [-2.0, 2.0])
+      for (let i = 0; i < 3; i++) b.add(K.box(0.7, 4.8, 0.14), { p: [x + (x < 0 ? -0.45 : 0.45) * i, 3.4, -4.7 + i * 0.05], c: 0xa8122e, c2: 0xd04050, ch: 's', jit: 0.03 });
+    b.add(K.box(6.2, 4.8, 0.1), { p: [0, 3.4, -5.2], c: 0x2a1e30, ch: 's', jit: 0 });
+    // les gradins : quatre rangs en arc de cercle devant la scène
+    for (let g = 0; g < 4; g++)
+      for (let j = -4; j <= 4; j++) {
+        const a = j * 0.19,
+          r = 4.6 + g * 0.95;
+        b.add(K.box(0.92 + g * 0.18, 0.5 + g * 0.5, 0.9), {
+          p: [Math.sin(a) * r, (0.5 + g * 0.5) / 2, -3.6 + Math.cos(a) * r],
+          r: [0, a, 0],
+          c: ST,
+          c2: ST2,
+          jit: 0.02
+        });
+      }
+    for (const x of [-3.9, 3.9]) {
+      b.add(K.cyl(0.07, 0.08, 2.4, 5), { p: [x, 2.2, -2.0], c: FER, ch: 's' });
+      b.add(K.box(0.4, 0.5, 0.4), { p: [x, 3.6, -2.0], c: LUEUR, ch: 'g', jit: 0 });
+    }
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LE GRAND MARCHÉ : six étals aux auvents de couleur autour d'une fontaine, des caisses, des tonneaux
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.marche'] = () => {
+    const b = K.make(7691),
+      parts = [{ name: 'body', b }],
+      C = [0xd9503f, 0x3f8fd9, 0xe8b83a, 0x2f8a5c, 0x7a55c8, 0xf08a6a];
+    b.add(K.cyl(8.4, 8.4, 0.2, 20), { p: [0, 0.1, 0], c: STF, c2: STF2, jit: 0.04 });
+    b.add(K.cyl(1.8, 2.0, 0.7, 14), { p: [0, 0.45, 0], c: ST, c2: ST2 });
+    b.add(K.cyl(1.55, 1.55, 0.1, 14), { p: [0, 0.82, 0], c: EAU, c2: EAU2, ch: 's', jit: 0 });
+    b.add(K.cyl(0.25, 0.35, 1.8, 8), { p: [0, 1.6, 0], c: ST, c2: ST2 });
+    b.add(K.cyl(0.8, 0.5, 0.3, 10), { p: [0, 2.5, 0], c: OR, ch: 's' });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * 2 * PI + PI / 6;
+      b.group({ p: [Math.sin(a) * 5.6, 0, Math.cos(a) * 5.6], r: [0, a + PI, 0] }, () => {
+        b.add(K.box(2.6, 0.9, 1.2), { p: [0, 0.65, 0], c: BOIS2, c2: 0xa87a48, ch: 's' });
+        for (const x of [-1.2, 1.2]) b.add(K.box(0.14, 2.6, 0.14), { p: [x, 1.4, -0.5], c: BOIS, ch: 's' });
+        b.add(K.box(3.0, 0.1, 1.8), { p: [0, 2.7, 0.1], r: [-0.25, 0, 0], c: C[i], c2: 0xf3ecdc, ch: 's', jit: 0.02 });
+        for (let k = 0; k < 3; k++) b.add(K.sph(0.22, 6, 4), { p: [-0.7 + k * 0.7, 1.2, 0.2], c: [0xe8b83a, 0xd9503f, 0x7fd08a][(i + k) % 3], ch: 's' });
+      });
+    }
+    caisse(b, 7.2, 0, 1.4, 0.8, 0.3);
+    caisse(b, 7.6, 0, 2.3, 0.6, 0.6);
+    b.add(K.cyl(0.45, 0.4, 1.0, 9), { p: [-7.2, 0.5, 1.5], c: BOIS, c2: BOIS2, ch: 's' });
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LE COFFRE DU CREW : une petite salle forte, sa porte cerclée d'or, un grand coffre devant
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.coffre'] = () => {
+    const b = K.make(7701),
+      parts = [{ name: 'body', b }];
+    b.add(K.box(5.0, 0.4, 4.2), { p: [0, 0.2, -1.2], c: STF, c2: STF2 });
+    b.add(K.box(4.4, 3.4, 3.6), { p: [0, 2.1, -1.4], c: ST, c2: ST2, jit: 0.03 });
+    b.add(K.box(4.8, 0.5, 4.0), { p: [0, 4.05, -1.4], c: STF, c2: STF2 });
+    b.add(K.dome(1.4, 10, 4), { p: [0, 4.3, -1.4], c: OR, c2: 0xf5d36a, ch: 's' });
+    b.add(K.cyl(1.0, 1.0, 0.3, 14), { p: [0, 1.9, 0.42], r: [PI / 2, 0, 0], c: FER, c2: FER2, ch: 's' });
+    b.add(K.torus(1.0, 0.1, 6, 16), { p: [0, 1.9, 0.6], c: OR, ch: 's', jit: 0 });
+    b.add(K.box(0.9, 0.12, 0.12), { p: [0, 1.9, 0.62], r: [0, 0, 0.4], c: OR, ch: 's', jit: 0 });
+    b.add(K.box(1.4, 0.8, 0.9), { p: [1.6, 0.8, 2.0], c: BOIS2, c2: 0xa87a48, ch: 's' });
+    b.add(K.cyl(0.45, 0.45, 1.4, 8, { arc: PI }), { p: [1.6, 1.2, 2.0], r: [0, 0, PI / 2], c: BOIS2, ch: 's' });
+    b.add(K.box(1.44, 0.1, 0.94), { p: [1.6, 1.0, 2.0], c: OR, ch: 's', jit: 0 });
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LE PHARE : une tour blanche aux bandes rouges, sa galerie, la lanterne (la pièce 'feu' : allumée la nuit, lobby/batis-monde.js)
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.phare'] = () => {
+    const b = K.make(7711),
+      parts = [{ name: 'body', b }];
+    b.add(K.cyl(2.6, 2.9, 0.8, 12), { p: [0, 0.4, 0], c: STF, c2: STF2 });
+    for (let i = 0; i < 4; i++)
+      b.add(K.cyl(1.9 - (i + 1) * 0.15, 1.9 - i * 0.15, 2.4, 12), { p: [0, 0.8 + i * 2.4 + 1.2, 0], c: i % 2 ? 0xc9503f : 0xf3ecdc, c2: i % 2 ? 0xd9604f : 0xffffff, ch: i % 2 ? 's' : 'm', jit: 0.02 });
+    b.add(K.cyl(1.7, 1.7, 0.3, 12), { p: [0, 10.55, 0], c: STF, c2: STF2 });
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * 2 * PI;
+      b.add(K.box(0.08, 0.6, 0.08), { p: [Math.sin(a) * 1.6, 11.0, Math.cos(a) * 1.6], c: FER, ch: 's', jit: 0 });
+    }
+    b.add(K.cyl(0.95, 0.95, 1.5, 10), { p: [0, 11.5, 0], c: 0x2a3244, ch: 's', jit: 0 });
+    b.add(K.cone(1.25, 1.2, 10), { p: [0, 12.85, 0], c: 0xc9503f, c2: 0xd9604f, ch: 's' });
+    b.add(K.sph(0.2, 6, 4), { p: [0, 13.55, 0], c: OR, ch: 's', jit: 0 });
+    porte(b, 0, 0.8, 1.85, 0, 0.9, 1.8);
+    const f = K.make(7712);
+    f.add(K.cyl(0.7, 0.7, 1.1, 10), { p: [0, 11.5, 0], c: 0xffe6a6, ch: 'g', jit: 0 });
+    f.add(K.box(0.2, 0.9, 3.6), { p: [0, 11.5, 0], c: 0xfff0c0, ch: 'x', jit: 0 });
+    parts.push({ name: 'feu', b: f, pivot: [0, 11.5, 0], anim: [{ k: 'rot', axis: 'y', spin: true, sp: 0.8 }] });
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LE JARDIN DU SOUVENIR : des haies en couronne, des allées, un arbre au milieu ; ctx.n socles portent chacun le souvenir d'un chapitre
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.jardin'] = ctx => {
+    const b = K.make(7721),
+      parts = [{ name: 'body', b }],
+      n = Math.max(0, Math.min(5, (ctx && ctx.n) | 0)),
+      // le souvenir de chaque chapitre : la lanterne, la gemme de la tanière, la voile, l'épée, le masque
+      S = [
+        [0xffd98a, 'lanterne'],
+        [0x7fd08a, 'gemme'],
+        [0x8fc4ee, 'voile'],
+        [0xff9a4a, 'epee'],
+        [0xa9aeb5, 'masque']
+      ];
+    b.add(K.cyl(6.4, 6.4, 0.15, 20), { p: [0, 0.08, 0], c: 0x6f9a4a, c2: 0x8fba6a, ch: 's', jit: 0.05 });
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * 2 * PI;
+      if (Math.abs(((a + PI) % (2 * PI)) - PI) < 0.3) continue;
+      b.add(K.box(2.3, 1.0, 0.8), { p: [Math.sin(a) * 6.2, 0.55, Math.cos(a) * 6.2], r: [0, a, 0], c: 0x2f6a3c, c2: 0x4f8a4c, ch: 's', jit: 0.08 });
+    }
+    b.add(K.box(1.2, 0.05, 6.2), { p: [0, 0.18, 3.1], c: STF2, jit: 0.03 });
+    // l'arbre
+    b.add(K.cyl(0.35, 0.5, 3.0, 7), { p: [0, 1.5, 0], c: BOIS, c2: BOIS2, ch: 's' });
+    for (let i = 0; i < 4; i++) b.add(K.ico(1.5 - i * 0.15, 1), { p: [Math.sin(i * 1.7) * 0.8, 3.6 + i * 0.4, Math.cos(i * 1.7) * 0.8], c: 0xe87aa8, c2: 0xf8b0c8, ch: 's', jit: 0.1 });
+    for (let i = 0; i < 5; i++) {
+      const a = PI + ((i - 2) / 5) * 2.4,
+        x = Math.sin(a) * 3.8,
+        z = Math.cos(a) * 3.8;
+      b.add(K.cyl(0.45, 0.55, 0.9, 8), { p: [x, 0.45, z], c: ST, c2: ST2 });
+      if (i < n) {
+        const [c, k] = S[i];
+        if (k === 'lanterne') b.add(K.box(0.4, 0.55, 0.4), { p: [x, 1.2, z], c, ch: 'g', jit: 0 });
+        else if (k === 'gemme') b.add(K.oct(0.32), { p: [x, 1.3, z], s: [1, 1.4, 1], c, ch: 'g', jit: 0 });
+        else if (k === 'voile') b.add(K.box(0.7, 0.6, 0.05), { p: [x, 1.25, z], r: [0, a, 0.1], c, ch: 's', jit: 0 });
+        else if (k === 'epee') b.add(K.box(0.1, 0.9, 0.06), { p: [x, 1.35, z], c, ch: 'g', jit: 0 });
+        else b.add(K.sph(0.35, 8, 6), { p: [x, 1.25, z], s: [1, 1.2, 0.6], r: [0, a + PI, 0], c, ch: 's', jit: 0 });
+      }
+    }
+    b.add(K.box(1.6, 0.4, 0.5), { p: [2.2, 0.45, 3.4], c: BOIS2, ch: 's' });
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // UN TEMPLE : quatre colonnes, un petit toit en coupole aux couleurs de l'élément, l'autel et sa sphère qui luit. ctx.el
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.temple'] = ctx => {
+    const el = (ctx && ctx.el) || 'feu',
+      C = L6_ELC[el] || L6_ELC.feu,
+      b = K.make(7731 + Object.keys(L6_ELC).indexOf(el)),
+      parts = [{ name: 'body', b }];
+    b.add(K.cyl(2.6, 2.9, 0.5, 8), { p: [0, 0.25, 0], c: STF, c2: STF2 });
+    b.add(K.cyl(2.3, 2.3, 0.3, 8), { p: [0, 0.65, 0], c: ST, c2: ST2 });
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * 2 * PI + PI / 4;
+      colonne(b, Math.sin(a) * 1.8, Math.cos(a) * 1.8, 3.0, 0.2, 0.8);
+    }
+    b.add(K.cyl(2.4, 2.4, 0.4, 8), { p: [0, 4.0, 0], c: C[0], c2: C[1], ch: 's' });
+    b.add(K.dome(2.0, 8, 4), { p: [0, 4.2, 0], c: C[0], c2: C[1], ch: 's', jit: 0.02 });
+    b.add(K.oct(0.3), { p: [0, 6.4, 0], c: OR, ch: 's', jit: 0 });
+    b.add(K.cyl(0.55, 0.65, 1.0, 8), { p: [0, 1.3, 0], c: ST, c2: ST2 });
+    const o = K.make(7739);
+    o.add(K.sph(0.42, 10, 8), { p: [0, 2.25, 0], c: C[1], ch: 'g', jit: 0 });
+    parts.push({ name: 'orbe', b: o, pivot: [0, 2.25, 0], anim: [{ k: 'pos', axis: 'y', amp: 0.12, sp: 2 }] });
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // L'AUBERGE : le rez-de-chaussée de pierre, l'étage à colombages, le grand toit, l'enseigne, les fenêtres allumées, un banc
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.auberge'] = () => {
+    const b = K.make(7741),
+      parts = [{ name: 'body', b }];
+    b.add(K.box(7.0, 0.4, 4.8), { p: [0, 0.2, -1.4], c: STF, c2: STF2 });
+    b.add(K.box(6.4, 2.6, 4.2), { p: [0, 1.7, -1.4], c: ST, c2: ST2, jit: 0.03 });
+    b.add(K.box(6.8, 2.4, 4.6), { p: [0, 4.2, -1.4], c: 0xefe3c8, c2: 0xf6ecd8, ch: 's', jit: 0.02 });
+    for (const x of [-3.3, -1.1, 1.1, 3.3]) b.add(K.box(0.2, 2.4, 0.1), { p: [x, 4.2, 0.92], c: BOISF, ch: 's', jit: 0 });
+    b.add(K.box(6.8, 0.18, 0.1), { p: [0, 3.05, 0.92], c: BOISF, ch: 's', jit: 0 });
+    toit2(b, 5.4, 6.8, 4.6, 2.4);
+    b.add(K.box(0.8, 2.0, 0.8), { p: [2.2, 7.0, -2.0], c: STF, c2: STF2 });
+    porte(b, 0, 0.4, 0.72, 0, 1.3, 2.2);
+    for (const x of [-2.2, 2.2]) fenetre(b, x, 1.8, 0.75, 0, 0.9, 0.9);
+    for (const x of [-2.2, 0, 2.2]) fenetre(b, x, 4.3, 0.98, 0, 0.8, 0.8);
+    // l'enseigne : une chope
+    b.add(K.box(1.4, 0.1, 0.1), { p: [3.7, 3.2, 1.0], c: FER, ch: 's', jit: 0 });
+    const e = K.make(7742);
+    e.add(K.box(1.0, 0.8, 0.08), { p: [4.0, 2.7, 1.0], c: BOIS2, c2: 0xa87a48, ch: 's' });
+    e.add(K.cyl(0.22, 0.22, 0.45, 8), { p: [4.0, 2.7, 1.06], c: OR, ch: 's', jit: 0 });
+    parts.push({ name: 'enseigne', b: e, pivot: [4.0, 3.15, 1.0], anim: [{ k: 'rot', axis: 'x', amp: 0.07, sp: 1.7 }] });
+    b.add(K.box(2.0, 0.4, 0.5), { p: [-2.0, 0.6, 1.6], c: BOIS2, ch: 's' });
+    b.add(K.cyl(0.4, 0.35, 0.9, 9), { p: [-3.8, 0.85, 1.2], c: BOIS, c2: BOIS2, ch: 's' });
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // L'ATELIER DE COUTURE : une petite boutique à auvent rayé, un mannequin en robe, des rouleaux de tissu
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.couture'] = () => {
+    const b = K.make(7751),
+      parts = [{ name: 'body', b }];
+    b.add(K.box(4.2, 0.3, 3.4), { p: [0, 0.15, -0.6], c: STF, c2: STF2 });
+    b.add(K.box(3.8, 3.0, 2.6), { p: [0, 1.8, -1.0], c: ST, c2: ST2, jit: 0.03 });
+    toit2(b, 3.3, 3.8, 2.6, 1.3, 0x7a55c8, 0x9a75e8);
+    for (let i = 0; i < 5; i++)
+      b.add(K.box(0.76, 0.08, 1.3), { p: [-1.52 + i * 0.76, 2.75, 0.85], r: [-0.35, 0, 0], c: i % 2 ? 0xf3ecdc : 0xe87aa8, ch: 's', jit: 0 });
+    fenetre(b, -0.9, 1.7, 0.32, 0, 1.0, 1.0);
+    porte(b, 0.9, 0.3, 0.3, 0, 0.9, 1.9);
+    // le mannequin
+    b.add(K.cyl(0.05, 0.05, 1.2, 5), { p: [-1.6, 0.9, 1.4], c: BOISF, ch: 's' });
+    b.add(K.cone(0.5, 1.1, 8), { p: [-1.6, 1.15, 1.4], c: 0x3f8fd9, c2: 0x8fd0ff, ch: 's' });
+    b.add(K.cyl(0.2, 0.28, 0.5, 8), { p: [-1.6, 1.85, 1.4], c: 0x3f8fd9, ch: 's' });
+    // les rouleaux de tissu
+    [0xd9503f, 0xe8b83a, 0x2f8a5c].forEach((c, i) =>
+      b.add(K.cyl(0.18, 0.18, 1.1, 8), { p: [1.6, 0.5 + i * 0.36, 1.1], r: [0, 0, PI / 2], c, ch: 's', jit: 0 })
+    );
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // UNE TOUR DE GARDE : une tour carrée crénelée, une échelle, un brasero, une bannière
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.garde'] = () => {
+    const b = K.make(7761),
+      parts = [{ name: 'body', b }];
+    b.add(K.box(3.0, 0.4, 3.0), { p: [0, 0.2, 0], c: STF, c2: STF2 });
+    b.add(K.box(2.4, 6.4, 2.4), { p: [0, 3.6, 0], c: ST, c2: ST2, jit: 0.03 });
+    b.add(K.box(2.9, 0.4, 2.9), { p: [0, 6.95, 0], c: STF, c2: STF2 });
+    for (let i = 0; i < 8; i++) {
+      const s = i % 2 ? 1 : -1,
+        k = Math.floor(i / 2);
+      const p = k % 2 ? [s * 1.25, 7.45, (k < 2 ? -1 : 1) * 0.6] : [(k < 2 ? -1 : 1) * 0.6, 7.45, s * 1.25];
+      b.add(K.box(0.5, 0.6, 0.5), { p, c: ST, c2: ST2 });
+    }
+    b.add(K.box(0.5, 0.8, 0.12), { p: [0, 4.6, 1.22], c: 0x2a3244, ch: 's', jit: 0 });
+    porte(b, 0, 0.4, 1.22, 0, 0.9, 1.7);
+    b.add(K.cyl(0.35, 0.22, 0.4, 8), { p: [0.6, 7.4, -0.6], c: FER, ch: 's' });
+    b.add(K.cone(0.3, 0.5, 6), { p: [0.6, 7.8, -0.6], c: 0xff7a2a, ch: 'g', jit: 0 });
+    fanion(b, parts, -0.8, 7.1, -0.8, 0xd9503f, 7762);
+    return { parts, bake };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // UNE STATUE DE LA PLACE DES TROPHÉES (sur son socle déjà posé) : un héros de pierre et l'emblème doré de l'exploit. ctx.i : quel exploit
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.statue'] = ctx => {
+    const i = (ctx && ctx.i) | 0,
+      b = K.make(7771 + i),
+      parts = [{ name: 'body', b }],
+      G = 0xb9c0c8,
+      G2 = 0xd8dde6;
+    b.add(K.cyl(0.35, 0.5, 1.4, 8), { p: [0, 0.7, 0], c: G, c2: G2 });
+    b.add(K.cyl(0.38, 0.3, 0.9, 8), { p: [0, 1.85, 0], c: G, c2: G2 });
+    b.add(K.sph(0.32, 8, 6), { p: [0, 2.6, 0], c: G, c2: G2 });
+    b.add(K.box(0.16, 0.9, 0.16), { p: [0.45, 2.3, 0], r: [0, 0, -0.4], c: G, c2: G2 });
+    // l'emblème, levé : une forme par exploit
+    const em = [K.oct(0.25), K.ico(0.25), K.box(0.4, 0.3, 0.05), K.box(0.08, 0.8, 0.06), K.cyl(0.22, 0.22, 0.4, 6), K.torus(0.22, 0.06, 5, 10), K.oct(0.3), K.sph(0.28, 8, 6)][i % 8];
+    b.add(em, { p: [0.65, 2.95, 0], c: OR, c2: 0xf5d36a, ch: 's', jit: 0 });
+    return { parts, bake: { ground: 0, groundH: 0 } };
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // UN BÉBÉ DRAGON (le Nid) : petit, rond, aux couleurs de son œuf ; ctx.el, ctx.g (0 à 1 : il grandit avec ses repas)
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  MODELS['l6.bebe'] = ctx => {
+    const el = (ctx && ctx.el) || 'feu',
+      C = L6_ELC[el] || L6_ELC.feu,
+      b = K.make(7781),
+      parts = [{ name: 'body', b }];
+    b.add(K.sph(0.42, 10, 8), { p: [0, 0.55, 0], s: [1, 0.9, 1.2], c: C[0], c2: C[1], ch: 's', jit: 0.02 });
+    b.add(K.sph(0.3, 10, 8), { p: [0, 0.95, 0.38], c: C[0], c2: C[1], ch: 's', jit: 0.02 });
+    b.add(K.sph(0.17, 8, 6), { p: [0, 0.88, 0.62], s: [1, 0.8, 1], c: C[1], ch: 's', jit: 0 });
+    for (const x of [-0.12, 0.12]) {
+      b.add(K.sph(0.06, 6, 4), { p: [x, 1.05, 0.62], c: 0x1a1e26, ch: 's', jit: 0 });
+      b.add(K.cone(0.05, 0.18, 5), { p: [x, 1.25, 0.3], r: [-0.4, 0, 0], c: 0xf3ecdc, ch: 's', jit: 0 });
+    }
+    b.add(K.cone(0.12, 0.6, 6), { p: [0, 0.5, -0.65], r: [-1.9, 0, 0], c: C[0], ch: 's' });
+    for (const x of [-0.22, 0.22]) b.add(K.cyl(0.08, 0.1, 0.3, 5), { p: [x, 0.15, 0.05], c: C[0], ch: 's' });
+    const a = K.make(7782);
+    for (const s of [-1, 1]) a.add(K.box(0.5, 0.04, 0.32), { p: [s * 0.42, 0.85, -0.05], r: [0, 0, s * 0.4], c: C[1], ch: 's', jit: 0 });
+    parts.push({ name: 'ailes', b: a, pivot: [0, 0.85, 0], anim: [{ k: 'scl', axis: 'x', amp: 0.25, sp: 3 }] });
+    return { parts, bake: { ground: 0, groundH: 0 } };
+  };
+}

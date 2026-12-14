@@ -64,6 +64,7 @@ function hvTake(B) {
     C = CAT[B.t];
   if (!R) return false;
   if (typeof qsSemFait === 'function') qsSemFait('recolte'); // (lot A) « la grande récolte »
+  if (typeof l6Evt === 'function') l6Evt('recolte'); // (lot B) le défi de la Tour
   // (pastilles, V17.0) quel que soit le chemin (bulle, passage devant, panneau) : l'annonce « récupéré », et les gains qui volent depuis le bâtiment affiché
   // (gainsVol est écrit par un autre chantier : gardé par typeof) ; appelés APRÈS avoir crédité save
   if (R.it) {

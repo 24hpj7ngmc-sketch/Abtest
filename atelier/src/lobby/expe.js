@@ -64,7 +64,8 @@ function l5Mult(i, e) {
   return (
     L5_T.port.riche[Math.max(1, Math.min(6, l5P().l || 1))] *
     L5_T.comp.riche[c] *
-    (lien === 'meme' ? L5_T.comp.meme : lien === 'contraire' ? L5_T.comp.contraire : 1)
+    (lien === 'meme' ? L5_T.comp.meme : lien === 'contraire' ? L5_T.comp.contraire : 1) *
+    (typeof l6ExpeK === 'function' ? l6ExpeK(i) : 1) // (lot B) l'îlot du jour de l'Observatoire, le Phare la nuit
   );
 }
 // combien de temps (ms) : Zéphyr qui répare les voiles au Port fait gagner du temps (son bonus du lot 4) ; le DEV a sa sortie éclair
@@ -280,6 +281,7 @@ function l5Decharger() {
   for (const p of b.plans || []) decoInvPlus(p);
   const am = L5_T.comp.amitie[x.d] || 0;
   if (am && typeof l4AmitiePlus === 'function') l4AmitiePlus(e, am);
+  if (typeof l6Evt === 'function') l6Evt('expe'); // (lot B) le défi de la Tour
   if (typeof qsExpe === 'function') qsExpe(x, dits); // (lot A) un morceau de Cœur-de-Braise, une trouvaille de quête de compagnon
   const txt = l5Resume(b);
   s.jr.unshift({ i: x.i, e, d: x.d, fin: x.fin, txt });

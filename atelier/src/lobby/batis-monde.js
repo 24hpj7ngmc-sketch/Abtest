@@ -1,0 +1,260 @@
+// [lobby/batis-monde.js] (lot B, V22.24) Les bâtiments ouverts sur l'île : leur modèle à leur place (lobby/bientot-monde.js : lmObjets appelle lmBatiment → l6Batiment),
+// la matière de l'île sur leur pierre, leurs obstacles, et ce qui bouge : les étincelles de la Forge, la fumée des Bains, le Phare allumé la nuit, les étoiles filantes de la
+// lunette, les statues de la Place des trophées, le bébé dragon qui te suit.
+const L6M = { fx: [], bebe: null, bebeC: '', fum: null, etin: null, ciel: null };
+// ce qui change le modèle d'un bâtiment (sa signature dans lmObjets) : œufs, étages, souvenirs, trophées, masque
+function l6Ctx(k) {
+  const s = l6S();
+  if (L6_TEMPLE[k]) return { el: L6_TEMPLE[k] };
+  if (k === 'nid') return { oeufs: s.couv ? 1 : 0, cs: s.couv ? [s.couv.c] : [] };
+  if (k === 'tourdefis') return { n: l6Tour().n };
+  if (k === 'jardin') return { n: l6Souvenirs().length };
+  if (k === 'colisee') return { masque: l6ChapFini(5) ? 1 : 0 };
+  if (k === 'trophees') return { n: l6Exploits().length };
+  return {};
+}
+function l6Sig(k, e) {
+  if (e !== 'bati' || typeof l6Ouv !== 'function' || !l6Ouv(k)) return '';
+  return '|' + JSON.stringify(l6Ctx(k)) + (typeof PKS === 'object' && PKS && PKS.on ? '|m' : '');
+}
+// la famille d'un bâtiment de l'Atelier (temples, tours de garde) : le prochain à bâtir
+function l6Choix(ids) {
+  if (!ids || ids.length < 2 || typeof l6Ouv !== 'function') return '';
+  return (
+    ids.find(k => l3Ouv(k) && l3Etat(k) === 'abatir') ||
+    ids.find(k => l3Ouv(k) && l3Etat(k) === 'chantier') ||
+    ids.find(k => l3Ouv(k)) ||
+    ''
+  );
+}
+// les obstacles de chaque modèle, dans son repère : [x, z, rayon]
+function l6Obs(k) {
+  const anneau = (rx, rz, n, r, trou) => {
+    const L = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 2 * Math.PI;
+      if (trou && Math.abs(((a + Math.PI) % (2 * Math.PI)) - Math.PI) < trou) continue;
+      L.push([Math.sin(a) * rx, Math.cos(a) * rz, r]);
+    }
+    return L;
+  };
+  const f = l6Fam(k);
+  if (f === 'temple') return [[0, 0, 2.7]];
+  if (f === 'garde') return [[0, 0, 1.9]];
+  return (
+    {
+      forge: [[0, -1.6, 3.4], [-2, 0.6, 1.2], [2.6, 2.2, 0.6]],
+      bains: [[0, -1, 4.2], [3.2, 3.4, 2]],
+      biblio: [[0, -1.5, 3.4], [-4.4, -0.4, 2.6]],
+      nid: [[0, -1, 7.2]],
+      arene: anneau(9.6, 7.7, 22, 1.3, 0.32),
+      colisee: anneau(10.4, 10.4, 24, 1.4, 0.18).concat(l6ChapFini(5) ? [[0, 0, 1.7]] : []),
+      ecole: [[0, -2.2, 3.2]],
+      tourdefis: [[0, 0, 4.6]],
+      theatre: [[0, -4.2, 3.8]],
+      marche: [[0, 0, 2.0]].concat(anneau(5.6, 5.6, 6, 1.4).map(o => [o[0], o[1], o[2]])),
+      coffre: [[0, -1.4, 2.8], [1.6, 2.0, 0.9]],
+      phare: [[0, 0, 2.8]],
+      jardin: [[0, 0, 0.9]].concat(anneau(6.2, 6.2, 16, 1.0, 0.3)),
+      auberge: [[0, -1.4, 3.6]],
+      couture: [[0, -0.8, 2.4]]
+    }[k] || [[0, 0, 2.5]]
+  );
+}
+const l6Cle = k => (L6_TEMPLE[k] ? 'l6.temple' : /^garde/.test(k) ? 'l6.garde' : 'l6.' + k);
+// le modèle à sa place : { g, obs, lab: null, peints, pan (où l'on se tient pour entrer), m }
+function l6Batiment(S) {
+  const k = S.id,
+    y0 = hAt(S.x, S.z),
+    g = new THREE.Group(),
+    obs = [];
+  let pan = lmMonde(S, 0, S.rc + 1.2),
+    m = null;
+  if (k === 'trophees') {
+    // la Place des trophées : les socles du chantier (lobby/bientot-monde.js), sans son panneau ; une statue par exploit
+    const C = lmChantier(S, 'chantier');
+    if (C.pl) C.g.remove(C.pl);
+    g.add(C.g);
+    for (const o of C.obs) obs.push(o);
+    const n = Math.min(C.ctx.socles.length, l6Exploits().length);
+    for (let i = 0; i < n; i++) {
+      const q = C.ctx.socles[i],
+        st = mdlOf('l6.statue', { i }, 'l6st-' + i, { cast: true });
+      st.position.set(q[0], q[2] + 1.2, q[1]);
+      st.rotation.y = q[3];
+      g.add(st);
+    }
+    pan = [C.pan.x, C.pan.z];
+  } else {
+    const ctx = l6Ctx(k);
+    m = mdlOf(l6Cle(k), ctx, 'l6b-' + l6Cle(k) + '-' + JSON.stringify(ctx), { cast: true });
+    if (typeof pksMatiere === 'function' && typeof PKS === 'object' && PKS && PKS.on) pksMatiere(m); // la matière de l'île (n° 17) sur la pierre
+    g.add(m);
+    for (const o of l6Obs(k)) obs.push(lmMonde(S, o[0], o[1]).concat(o[2]));
+  }
+  return { g, obs, lab: null, peints: [], m, pan: { x: pan[0], z: pan[1], y: y0 + 2 } };
+}
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// ce qui bouge : à chaque image (lobby/bientot-monde.js : l3Image)
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// de petites particules : un nuage de points qui monte (fumée, étincelles), recyclées
+function l6Nuee(n, c, taille, add) {
+  const geo = new THREE.BufferGeometry(),
+    P = new Float32Array(n * 3);
+  geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  const mat = new THREE.PointsMaterial({
+    color: c,
+    size: taille,
+    transparent: true,
+    opacity: add ? 0.95 : 0.5,
+    depthWrite: false,
+    blending: add ? THREE.AdditiveBlending : THREE.NormalBlending
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  pts.userData.v = new Float32Array(n * 4); // vx, vy, vz, âge
+  for (let i = 0; i < n; i++) pts.userData.v[i * 4 + 3] = Math.random() * 3;
+  return pts;
+}
+function l6NueeTic(pts, dt, x, y, z, vit, vie, ecart) {
+  const P = pts.geometry.attributes.position.array,
+    V = pts.userData.v,
+    n = P.length / 3;
+  for (let i = 0; i < n; i++) {
+    V[i * 4 + 3] += dt;
+    if (V[i * 4 + 3] > vie) {
+      V[i * 4 + 3] = Math.random() * 0.2;
+      P[i * 3] = x + (Math.random() - 0.5) * ecart;
+      P[i * 3 + 1] = y;
+      P[i * 3 + 2] = z + (Math.random() - 0.5) * ecart;
+      V[i * 4] = (Math.random() - 0.5) * vit[0];
+      V[i * 4 + 1] = vit[1] * (0.6 + Math.random() * 0.6);
+      V[i * 4 + 2] = (Math.random() - 0.5) * vit[0];
+    }
+    P[i * 3] += V[i * 4] * dt;
+    P[i * 3 + 1] += V[i * 4 + 1] * dt;
+    P[i * 3 + 2] += V[i * 4 + 2] * dt;
+    V[i * 4 + 1] += (vit[2] || 0) * dt;
+  }
+  pts.geometry.attributes.position.needsUpdate = true;
+}
+function l6Image(dt, t) {
+  if (typeof l6On !== 'function' || !l6On() || !LM.root) {
+    if (L6M.bebe) l6BebeOter();
+    return;
+  }
+  const R = LM.root,
+    nuit = l6Nuit(),
+    loin = L6_T.fx.loin;
+  for (const id in LM.sites) {
+    const G = LM.sites[id];
+    if (!G.m || !G.g.visible || !l6Ouv(id)) continue;
+    if (Math.hypot(LB.x - G.S.x, LB.z - G.S.z) > loin * 1.6) continue;
+    K.pose(G.m, t, 0, 1);
+    const N = G.m.userData.nodes;
+    if (id === 'phare' && N && N.feu) N.feu.visible = nuit; // allumé la nuit
+  }
+  // les étincelles de la Forge (plus fortes juste après avoir forgé), la fumée des Bains et de la Forge
+  const F = LM.sites.forge,
+    B = LM.sites.bains;
+  const pres = G => G && G.m && G.g.visible && Math.hypot(LB.x - G.S.x, LB.z - G.S.z) < loin;
+  const nuee = typeof THREE.PointsMaterial === 'function'; // (le moteur d'aperçu des tests n'a pas de points : pas de particules)
+  if (nuee && pres(F)) {
+    if (!L6M.etin) R.add((L6M.etin = l6Nuee(40, 0xffb04a, 0.18, 1)));
+    const p = lmMonde(F.S, -2.0, 0.6),
+      fort = L6.fx && L6.fx.k === 'forge' && performance.now() - L6.fx.t < 2500;
+    l6NueeTic(L6M.etin, dt, p[0], hAt(F.S.x, F.S.z) + 1.6, p[1], [fort ? 5 : 1.6, fort ? 5 : 2.4, -4], 0.9, 1.0);
+    L6M.etin.visible = true;
+  } else if (L6M.etin) L6M.etin.visible = false;
+  if (nuee && (pres(B) || pres(F))) {
+    if (!L6M.fum) R.add((L6M.fum = l6Nuee(36, 0xf3f6fa, 1.4, 0)));
+    const G = pres(B) ? B : F,
+      p = G === B ? lmMonde(B.S, 0, -1) : lmMonde(F.S, -2.2, -2.2),
+      y = hAt(G.S.x, G.S.z) + (G === B ? 1.2 : 6.9);
+    l6NueeTic(L6M.fum, dt, p[0], y, p[1], [0.6, 1.1, 0.1], 3.2, G === B ? 4 : 0.8);
+    L6M.fum.visible = true;
+  } else if (L6M.fum) L6M.fum.visible = false;
+  // les étoiles filantes de la lunette : des traits dorés qui traversent le ciel au-dessus de toi
+  l6Etoiles(dt, R);
+  // le bébé dragon qui te suit
+  l6Bebe(dt, t, R);
+}
+function l6Etoiles(dt, R) {
+  if (!L6.etoiles.length) {
+    if (L6M.ciel) L6M.ciel.visible = false;
+    return;
+  }
+  if (!L6M.ciel) {
+    L6M.ciel = new THREE.Group();
+    for (let i = 0; i < 6; i++) {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(0.25, 0.25, 7),
+        new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      m.visible = false;
+      L6M.ciel.add(m);
+    }
+    R.add(L6M.ciel);
+  }
+  L6M.ciel.visible = true;
+  const now = performance.now();
+  let reste = 0;
+  L6.etoiles.forEach((E, i) => {
+    const m = L6M.ciel.children[i % 6],
+      a = (now - E.t0) / 1400;
+    if (a < 0 || a > 1) {
+      m.visible = false;
+      if (a < 0) reste++;
+      return;
+    }
+    reste++;
+    const dx = Math.cos(i * 2.1),
+      dz = Math.sin(i * 2.1);
+    m.visible = true;
+    m.position.set(LB.x - dx * 40 + dx * 80 * a, 46 - 18 * a + i * 2, LB.z - dz * 40 + dz * 80 * a);
+    m.lookAt(m.position.x + dx, m.position.y - 0.22, m.position.z + dz);
+    m.material.opacity = Math.sin(a * Math.PI);
+  });
+  if (!reste) L6.etoiles = [];
+}
+function l6BebeOter() {
+  if (L6M.bebe && L6M.bebe.parent) L6M.bebe.parent.remove(L6M.bebe);
+  L6M.bebe = null;
+  L6M.bebeC = '';
+}
+function l6Bebe(dt, t, R) {
+  const s = l6S(),
+    d = s.suit && s.bebes.find(x => x.c === s.suit);
+  if (!d || !l6Bati('nid') || !LB.on) return l6BebeOter();
+  const g = 0.75 + 0.25 * Math.min(1, d.r / L6_T.nid.grand),
+    cle = d.c + '|' + g;
+  if (L6M.bebeC !== cle) {
+    const old = L6M.bebe && { x: L6M.bebe.position.x, z: L6M.bebe.position.z };
+    l6BebeOter();
+    L6M.bebe = mdlOf('l6.bebe', { el: d.c }, 'l6bebe-' + d.c, { cast: true });
+    L6M.bebe.scale.setScalar(g * 1.3);
+    L6M.bebe.position.set(old ? old.x : LB.x, hAt(LB.x, LB.z), old ? old.z : LB.z + 2);
+    L6M.bebeC = cle;
+    R.add(L6M.bebe);
+  }
+  const T = L6_T.fx.bebe,
+    fx = -Math.sin(LB.yaw || 0),
+    fz = -Math.cos(LB.yaw || 0),
+    // derrière toi, sur le côté (comme les compagnons : lobby/perso-monde.js)
+    cx = LB.x - fx * T.d - fz * T.cote,
+    cz = LB.z - fz * T.d + fx * T.cote,
+    m = L6M.bebe,
+    dx = cx - m.position.x,
+    dz = cz - m.position.z,
+    dd = Math.hypot(dx, dz);
+  if (dd > 30) m.position.set(cx, 0, cz);
+  else if (dd > 0.4) {
+    const v = Math.min(dd, T.v * (dd > 5 ? 2 : 1) * dt);
+    m.position.x += (dx / dd) * v;
+    m.position.z += (dz / dd) * v;
+    m.rotation.y = Math.atan2(dx, dz);
+  }
+  // il vole un peu au-dessus du sol, en battant des ailes
+  m.position.y = hAt(m.position.x, m.position.z) + 0.9 + Math.sin(t * 3) * 0.18;
+  K.pose(m, t, 0, 1);
+}

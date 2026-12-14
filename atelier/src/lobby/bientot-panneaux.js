@@ -39,9 +39,9 @@ function lpSig() {
   const id = LP.id;
   if (!l3Ouv(id)) return id;
   const b = l3B(id);
-  return [id, l3Etat(id), b.l, Math.floor(b.r), b.fin ? Math.ceil((b.fin - Date.now()) / 60000) : 0, save.gold].join(
-    '|'
-  );
+  return [id, l3Etat(id), b.l, Math.floor(b.r), b.fin ? Math.ceil((b.fin - Date.now()) / 60000) : 0, save.gold]
+    .concat(typeof l6PageSig === 'function' ? [l6PageSig(id)] : []) // (lot B) ce qui change sa page (minuteries, gestes du jour)
+    .join('|');
 }
 function l3PageSync(force) {
   if (!lpVu()) return;
@@ -109,6 +109,8 @@ function l3PageDesc() {
       lignes: L
     });
   }
+  // ---- (lot B) les bâtiments qui s'ouvrent : leur page (lobby/batis-panneaux.js)
+  if (typeof l6PageDesc === 'function' && l6Ouv(id)) return l6PageDesc(base, id, e, ouverture);
   // ---- le Moulin, la Serre céleste
   const b = l3B(id),
     why = l3Pourquoi(id),
@@ -289,13 +291,14 @@ function l3PageDesc() {
   BATD.atelier = () => {
     const D = atelier();
     if (!l3On()) return D;
-    const nb = L3_OUV.filter(k => l3Etat(k) !== 'abatir').length;
+    const ouv = L3_OUV.concat(typeof l6Ids === 'function' ? l6Ids().filter(l3Ouv) : []), // (lot B) les bâtiments ouverts à leur niveau
+      nb = ouv.filter(k => l3Etat(k) !== 'abatir').length;
     D.lignes.splice(1, 0, {
       id: 'l3',
       nom: 'Nouveaux',
       titre: L3_SORTES.length + ' nouveaux bâtiments',
-      sous: nb + ' sur ' + L3_OUV.length + ' à bâtir sont lancés · les autres : bientôt',
-      amel: L3_OUV.some(k => l3Etat(k) === 'abatir' && !l3Pourquoi(k))
+      sous: nb + ' sur ' + ouv.length + ' à bâtir sont lancés · les autres : bientôt',
+      amel: ouv.some(k => l3Etat(k) === 'abatir' && !l3Pourquoi(k))
     });
     D.pages.l3 = { titre: 'Nouveaux bâtiments', largeur: 760, monnaies: D.mon, corps: lpCorpsNouveaux, action: null };
     return D;
@@ -311,7 +314,7 @@ function lpCorpsNouveaux(d) {
     niv = 0;
   for (const o of L) {
     const D = o.D,
-      k = D.id,
+      k = (typeof l6Choix === 'function' && l6Choix(o.ids)) || D.id, // (lot B) une famille (temples, tours de garde) : le prochain à bâtir
       e = l3Etat(k),
       nivs = Array.from(new Set(o.ids.map(i => l3Def(i).niv))).sort();
     if (D.niv !== niv) {
@@ -338,7 +341,11 @@ function lpCorpsNouveaux(d) {
       droite = matPrixHTML(l3Prix(k, 1)) + bpBtn('l3b" data-k="' + k, 'BÂTIR', !!why, 'or');
     } else if (e === 'chantier')
       droite = '<em class="l3-ok">en chantier · ' + lpDuree(Math.max(0, l3B(k).fin - Date.now())) + '</em>';
-    else if (e === 'bati') droite = '<em class="l3-ok">bâti · niv. ' + l3B(k).l + '</em>';
+    else if (e === 'bati')
+      droite =
+        '<em class="l3-ok">' +
+        (o.ids.length > 1 ? o.ids.filter(l3Bati).length + ' sur ' + o.ids.length + ' bâtis' : 'bâti · niv. ' + l3B(k).l) +
+        '</em>';
     h += bpRow(k, nom, sous, droite);
   }
   d.innerHTML =

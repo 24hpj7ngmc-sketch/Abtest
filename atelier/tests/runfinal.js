@@ -1,5 +1,6 @@
 // (commande LOBBY_FINAL, lots A à D) ≈ 2 min : ./mktest.sh puis node tests/runfinal.js     SEUL=A|B|C|D pour un seul lot.
 // Le moteur d'aperçu des tests, sur l'île d'essai au maximum, plus une vraie île où rien ne doit changer.
+// B : les 26 bâtiments qui s'ouvrent (bâtir, modèle, action, panneau).
 // A : chapitres 3 et 4 joués, le bateau (absent, puis la voile de Zéphyr), la première expédition, Cœur-de-Braise, les 24 quêtes des compagnons, la quête de la semaine.
 const { chromium } = require('playwright');
 const path = require('path');
@@ -114,7 +115,9 @@ const SEUL = process.env.SEUL || '';
     });
     const img = async n => {
       const f0 = await p.evaluate(() => window.__lframes || 0);
-      await p.waitForFunction(([f0, n]) => (window.__lframes || 0) > f0 + n, [f0, n], { timeout: 120000 });
+      await p
+        .waitForFunction(([f0, n]) => (window.__lframes || 0) > f0 + n, [f0, n], { timeout: 120000 })
+        .catch(e => ok('les images avancent', false, errs.concat([e.message.slice(0, 120)])));
     };
     return { p, errs, img };
   };
@@ -124,9 +127,9 @@ const SEUL = process.env.SEUL || '';
     await img(4);
     const r = await p.evaluate(() => {
       const g = __g();
-      return { qs: g.qsOn(), qt: g.save.qt === undefined, l5: g.save.l5 === undefined };
+      return { qs: g.qsOn(), l6: g.l6On(), qt: g.save.qt === undefined, l5: g.save.l5 === undefined, l3: g.save.l3 === undefined || !g.save.l3.six };
     });
-    ok('vraie île : rien du lot A, rien dans la sauvegarde', !r.qs && r.qt && r.l5, r);
+    ok('vraie île : rien des lots A et B, rien dans la sauvegarde', !r.qs && !r.l6 && r.qt && r.l5 && r.l3, r);
     ok('vraie île : aucune erreur', !errs.length, errs);
     await p.context().close();
   }
@@ -210,7 +213,10 @@ const SEUL = process.env.SEUL || '';
     const a3 = await p.evaluate(() => {
       const g = __g(),
         r = { faits: {}, bloque: [] };
-      g.l3Dev && ['forge', 'bains', 'biblio', 'serre'].forEach(k => g.l6Batir && g.l6DevBatir && g.l6DevBatir(k));
+      // leurs bâtiments (la Serre du lot 3 ; la Forge, les Bains, l'Observatoire du lot B) ; Zéphyr rentre de sa première expédition
+      g.l3Dev('l3:bati');
+      for (const k of ['forge', 'bains', 'biblio']) g.l6DevBatir(k, 6);
+      g.l5S().ex = g.l5S().ex2 = null;
       g.laDev('la:ouvrir');
       T.tic();
       r.ouvertes = g.qsPorteurs().length;
@@ -233,7 +239,7 @@ const SEUL = process.env.SEUL || '';
       r.html = /Quête 4/.test(g.qsAmiHtml('terre'));
       return r;
     });
-    const tout = Object.values(a3.faits).every(v => v === 4);
+    const tout = Object.values(a3.faits).every(v => v === '4');
     ok('lot A · les 24 quêtes des compagnons jouées jusqu’au bout (4 par héros)', tout, a3);
     ok('lot A · la 3e donne la tenue, la 4e pose un souvenir qui se voit', a3.tenues === 6 && a3.souv >= 5 && a3.html, a3);
     // A4 · la quête de la semaine
@@ -267,6 +273,131 @@ const SEUL = process.env.SEUL || '';
     });
     await img(4);
     ok('lot A · aucune erreur', !errs.length, errs);
+    await p.context().close();
+  }
+  // ---------------------------------------------------------------- lot B
+  if (!SEUL || SEUL === 'B') {
+    const { p, errs, img } = await mk('max');
+    await img(6);
+    // B1 · tout s'ouvre à son niveau, se bâtit, a son modèle à sa place ; les terrains restent des chantiers
+    const b1 = await p.evaluate(() => {
+      const g = __g(),
+        r = {};
+      g.save.gold = 999999;
+      g.matGagner({ az: 50000, mb: 50000 });
+      r.on = g.l6On();
+      r.ldev = g.ldevCol(g.lbDevHtml).length;
+      r.n = g.L6_IDS.length;
+      r.abatir = g.L6_IDS.filter(k => g.l3Etat(k) === 'abatir').length;
+      r.terrain = g.l3Etat('terrain1');
+      r.batir = g.l3Batir('forge');
+      r.chan = g.l3Etat('forge');
+      g.lbDev('lb:finir');
+      r.bati = g.l3Etat('forge');
+      g.lbDev('lb:ouvrir');
+      r.tous = g.L6_IDS.filter(k => g.l3Etat(k) === 'bati').length;
+      for (let i = 0; i < 12; i++) g.lmObjets();
+      r.modeles = g.L6_IDS.filter(k => g.LM.sites[k] && (g.LM.sites[k].m || k === 'trophees')).length;
+      r.sansModele = g.L6_IDS.filter(k => !(g.LM.sites[k] && (g.LM.sites[k].m || k === 'trophees')));
+      r.obs = g.LM.obs.length;
+      return r;
+    });
+    ok('lot B · le DEV du lot (interrupteur, tout ouvrir, finir, remettre à zéro)', b1.on && b1.ldev >= 6, b1);
+    ok('lot B · 26 bâtiments ouverts à leur niveau (île au niveau 6), les 3 terrains restent des chantiers', b1.n === 26 && b1.abatir === 26 && b1.terrain === 'bientot', b1);
+    ok('lot B · bâtir : chantier puis bâti', b1.batir && b1.chan === 'chantier' && b1.bati === 'bati', b1);
+    ok('lot B · chacun a son modèle à sa place, et ses obstacles', b1.tous === 26 && b1.modeles === 26 && b1.obs > 40, b1);
+    // B2 · la vraie action de chacun
+    const b2 = await p.evaluate(() => {
+      const g = __g(),
+        r = {},
+        s = g.l6S();
+      g.lbDev('lb:max');
+      g.lbDev('lb:oeufs');
+      g.l3Dev('l3:bati');
+      g.laDev('la:ouvrir');
+      g.l5S().ex = g.l5S().ex2 = null;
+      // la Forge
+      g.l4C('terre').a = 1;
+      r.forge = g.l6Forger('terre') && g.l4C('terre').a === 2;
+      // les Bains : 10 min (finies par le DEV), puis 3 parties avec bonus
+      r.bain = g.l6Baigner();
+      g.lbDev('lb:finir');
+      const k1 = g.l6Partie('eau', false);
+      r.bainK = k1.or > 1 && k1.xp > 1 && s.bains.reste === 2;
+      r.bainBis = !g.l6Baigner();
+      // l'Observatoire : l'îlot du jour, la lunette la nuit
+      r.ilot = g.l6Ilot() >= 0 && g.l6ExpeK(g.l6Ilot()) > 1;
+      g.QS.nuit = 1;
+      const e0 = g.save.sh[g.tHero];
+      r.lune = g.l6Lunette() && g.save.sh[g.tHero] > e0 && g.L6.etoiles.length === 5;
+      r.phare = g.l6ExpeK(99) > 1;
+      // le Théâtre (le soir) : l'humeur
+      r.spec = g.l6Spectacle() && g.vieHumeurCalc().plus.some(x => /spectacle/.test(x[0]));
+      g.QS.nuit = 0;
+      // le Nid : couver, éclore, nourrir, suivre
+      r.couv = g.l6Couver();
+      g.lbDev('lb:finir');
+      r.bebe = s.bebes.length === 1 && s.suit === s.bebes[0].c;
+      r.repas = g.l6Nourrir(0) && s.bebes[0].r === 1 && !g.l6Nourrir(0);
+      // l'Arène : un duel jusqu'au bout
+      r.duel = g.l6DuelDebut('terre');
+      let n = 0;
+      while (g.L6.duel && !g.L6.duel.fin && n++ < 20) g.l6DuelCoup(['attaque', 'parade', 'feinte'][n % 3]);
+      r.duelFin = !!(g.L6.duel && g.L6.duel.fin);
+      // l'École : une compétence de plus
+      g.l3B('serre').l = 6;
+      const c0 = g.l4C('bois').c;
+      g.l6Entrainer('bois');
+      g.lbDev('lb:finir');
+      r.ecole = g.l4C('bois').c === c0 + 1 || c0 >= 6;
+      // la Tour des défis : un geste, puis monter
+      g.l6Evt(g.l6Tour().n === 0 ? 'partie' : 'x');
+      r.tour = g.l6Tour().ok === 1 && g.l6Monter() && g.l6Tour().n === 1;
+      // le Grand Marché, le Coffre, un temple, une tour de garde
+      r.marche = g.l6Acheter(g.l6Etals()[0].id) && !g.l6Acheter(g.l6Etals()[0].id);
+      const or0 = g.save.gold;
+      r.coffre = g.l6Coffre('or', 1) && g.save.gold === or0 - g.L6_T.coffre.pas.or && g.l6Coffre('or', -1) && g.save.gold === or0;
+      r.temple = g.l6Offrande('tfeu') && g.l6Partie('feu', false).ecl > 1 && !g.l6Offrande('tfeu');
+      const or1 = g.save.gold;
+      r.guet = g.l6Guet('garde1') && g.save.gold > or1 && !g.l6Guet('garde1');
+      // l'Auberge : un voyageur
+      g.qtS().c.v = null;
+      r.aub = g.l6Accueillir() && !!g.qtS().c.v;
+      // la Couture : une teinture rare, portée ; un pote d'avant voit une couleur de base
+      r.teinte = g.l6Teindre(0) && g.l4Look().c1 >= 10;
+      const pub = g.l6LookPub(g.l4Look());
+      r.pub = pub.c1 < 10 && pub.r1 === 0 && g.l4LookNet(pub).c1 >= 10;
+      // le Jardin, la Place des trophées
+      r.souv = g.l6Souvenirs().length;
+      r.expl = g.l6Exploits().length;
+      // toutes les pages s'ouvrent, avec leurs sous-pages
+      const pages = [];
+      for (const k of g.L6_IDS) {
+        g.l3PageOuvrir(k);
+        const d = g.l3PageDesc();
+        for (const pg of Object.keys(d.pages || {})) {
+          g.PORTAILMENU.aller(document.getElementById('l3V'), pg);
+          g.PORTAILMENU.aller(document.getElementById('l3V'), '');
+        }
+        pages.push(k + ':' + d.lignes.length);
+        g.l3PageFermer();
+      }
+      r.pages = pages.length;
+      return r;
+    });
+    await img(8);
+    const b3 = await p.evaluate(() => ({ bebe: !!__g().L6M.bebe }));
+    ok('lot B · Forge : Braise améliore une arme (pièces + or)', b2.forge, b2);
+    ok('lot B · Bains : repos puis bonus d’XP et d’or pour 3 parties, une fois par jour', b2.bain && b2.bainK && b2.bainBis, b2);
+    ok('lot B · Observatoire : îlot du jour, lunette la nuit (étoiles filantes, éclats) ; Phare : expéditions de nuit', b2.ilot && b2.lune && b2.phare, b2);
+    ok('lot B · Nid : couver, éclore, nourrir (1 par jour), le bébé suit', b2.couv && b2.bebe && b2.repas && b3.bebe, Object.assign({}, b2, b3));
+    ok('lot B · Arène (duel), École (compétence), Tour des défis (étage)', b2.duel && b2.duelFin && b2.ecole && b2.tour, b2);
+    ok('lot B · Théâtre (humeur), Marché, Coffre, temple, tour de garde, Auberge', b2.spec && b2.marche && b2.coffre && b2.temple && b2.guet && b2.aub, b2);
+    ok('lot B · Couture : teinture rare portée, un pote d’avant voit une couleur de base', b2.teinte && b2.pub, b2);
+    ok('lot B · les 26 panneaux et leurs pages s’ouvrent', b2.pages === 26, b2);
+    await p.evaluate(() => __g().lbDev('lb:raz'));
+    await img(4);
+    ok('lot B · aucune erreur', !errs.length, errs);
     await p.context().close();
   }
   await b.close();

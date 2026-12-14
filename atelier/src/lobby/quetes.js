@@ -149,6 +149,7 @@ function qtEtapeTexte(H, E) {
 }
 // ---- un événement du jeu : entrer dans un bâtiment, abattre un dragon, finir une partie… (appelé par les fichiers du jeu, toujours gardé par typeof)
 function qtFait(t, a, b) {
+  if (typeof l6Evt === 'function') l6Evt(t); // (lot B) le défi de l'étage de la Tour (lobby/batis.js)
   if (!qtOn()) return;
   if (typeof qsSemFait === 'function') qsSemFait(t); // (lot A) la quête de la semaine compte les gestes
   let vu = false;

@@ -190,7 +190,8 @@ const L3_OUV = ['moulin', 'serre'],
   L3_RES = { moulin: 'or', serre: 'ecl' },
   // (le livre, lot 5) le Port des nuages se bâtit et s'améliore comme eux, mais ne produit rien : son état est dans save.l5 (lobby/expe.js)
   l3Port = k => k === 'port' && typeof l5On === 'function' && l5On(),
-  l3Ouv = k => L3_OUV.includes(k) || l3Port(k);
+  // (lot B) tous les autres chantiers (sauf les terrains) s'ouvrent à leur niveau : lobby/batis.js
+  l3Ouv = k => L3_OUV.includes(k) || l3Port(k) || (typeof l6Ouv === 'function' && l6Ouv(k));
 // son état : { l: le niveau fini (0 : pas bâti), fin: > 0 un chantier court jusque-là, vers: le niveau visé }
 function l3B(k) {
   if (l3Port(k)) return l5P();
@@ -216,7 +217,7 @@ const l3Bati = k => l3Ouv(k) && l3B(k).l >= 1,
 // le prix et la durée (ms) pour amener k au niveau l (1 : le bâtir)
 function l3Prix(k, l) {
   l = Math.max(1, Math.min(6, l | 0));
-  const f = L3_T.prixK,
+  const f = L3_T.prixK * (typeof l6PrixK === 'function' ? l6PrixK(k) : 1),
     r = v => Math.round((v * f) / 5) * 5;
   return matPrix({ or: r(BAR.or[l]), az: r(BAR.az[l]), mb: r(BAR.mb[l]) });
 }
@@ -250,7 +251,7 @@ function l3Batir(k) {
 function l3Pousse() {
   const now = Date.now();
   let change = false;
-  for (const k of L3_OUV) {
+  for (const k of L3_OUV.concat(typeof l6Ids === 'function' ? l6Ids() : [])) {
     const b = l3B(k);
     if (b.fin > 0 && now >= b.fin) {
       // la réserve d'avant le chantier est gardée ; le nouveau niveau produit à partir de maintenant
@@ -261,8 +262,8 @@ function l3Pousse() {
       change = true;
       toast(
         l3Def(k).n +
-          (b.l === 1 ? ' : ouvert ! Il produit ' : ' : niveau ' + b.l + ' ! ') +
-          (b.l === 1 ? l3TauxTexte(k) : ''),
+          (b.l === 1 ? (L3_T[k] ? ' : ouvert ! Il produit ' : ' : ouvert !') : ' : niveau ' + b.l + ' ! ') +
+          (b.l === 1 && L3_T[k] ? l3TauxTexte(k) : ''),
         { marque: 'rec' }
       );
       SND.play('coin');
@@ -275,7 +276,7 @@ function l3Pousse() {
   }
 }
 function l3Produit(k, b, now) {
-  if (b.l < 1) {
+  if (b.l < 1 || !L3_T[k] || !L3_T[k].parHeure) {
     b.t = now;
     return;
   }
@@ -284,7 +285,8 @@ function l3Produit(k, b, now) {
   b.r = Math.min(Math.max(b.r, l3Plafond(k)), b.r + l3Taux(k) * h);
 }
 const l3Unite = k => (L3_RES[k] === 'or' ? 'or' : 'éclats'),
-  l3TauxTexte = (k, l) => '+' + l3Taux(k, l) + ' ' + l3Unite(k) + ' par heure';
+  l3TauxTexte = (k, l) =>
+    L3_T[k] && L3_T[k].parHeure ? '+' + l3Taux(k, l) + ' ' + l3Unite(k) + ' par heure' : typeof l6Role === 'function' ? l6Role(k) : '';
 // ramasser la réserve (en passant devant, ou par le panneau) ; force : même une petite réserve
 function l3Recolter(k, force) {
   if (!l3On() || !l3Bati(k)) return 0;
@@ -309,6 +311,7 @@ function l3Recolter(k, force) {
   if (typeof gainsVol === 'function') gainsVol(k === 'moulin' ? { de, or: n } : { de, ecl: n });
   if (typeof l4Evt === 'function') l4Evt('bravo'); // (le livre, lot 4) un compagnon félicite
   if (typeof qsSemFait === 'function') qsSemFait('recolte'); // (lot A) « la grande récolte »
+  if (typeof l6Evt === 'function') l6Evt('recolte'); // (lot B) le défi de la Tour
   SND.play('coin');
   persist();
   if (typeof lobSync === 'function') lobSync();
@@ -368,16 +371,17 @@ function l3OffrePrix(O) {
   const k = typeof viePrixK === 'function' ? viePrixK() : 1; // (lot 1) une marchande qui boude, la brute du village : l'or coûte plus cher
   return matPrix({ or: Math.round(((O.prix.or || 0) * k) / 5) * 5, az: O.prix.az, mb: O.prix.mb });
 }
-function l3Acheter(id) {
+// (lot B) le Grand Marché achète par ici : marche = { O: l'offre, prix } (sans toucher au stock du marchand ambulant)
+function l3Acheter(id, marche) {
   if (!l3On()) return false;
-  const O = l3Offres().find(o => o.id === id),
+  const O = marche ? marche.O : l3Offres().find(o => o.id === id),
     s = l3S();
-  if (!O || l3OffrePrise(id)) return false;
+  if (!O || (!marche && l3OffrePrise(id))) return false;
   if (O.don.bourse && save.boost) {
     toast('Tu as déjà une bourse de départ prête');
     return false;
   }
-  if (!matPayer(l3OffrePrix(O), O.n)) return false;
+  if (!matPayer(marche ? marche.prix : l3OffrePrix(O), O.n)) return false;
   const d = O.don;
   let dit = O.s;
   if (d.or) save.gold += d.or;
@@ -403,8 +407,8 @@ function l3Acheter(id) {
   }
   if (d.tenue && !s.tenues.includes(d.tenue)) s.tenues.push(d.tenue);
   if (d.oeuf) s.oeufs += d.oeuf;
-  s.mar.pris.push(id);
-  toast((O.rare ? 'Trouvaille rare · ' : 'Marchand ambulant · ') + O.n + ' : ' + dit, { marque: 'rec' });
+  if (!marche) s.mar.pris.push(id);
+  toast((marche ? 'Grand Marché · ' : O.rare ? 'Trouvaille rare · ' : 'Marchand ambulant · ') + O.n + ' : ' + dit, { marque: 'rec' });
   toastT = 3.2;
   SND.play('coin');
   persist();
