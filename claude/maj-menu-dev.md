@@ -1,6 +1,6 @@
 # Le nouveau menu DEV (commande du 14/12) — fiche du master prod
 
-Branche `menu-dev`, version V22.21, **pas publiée sur `main`** (j'attends ton « go » sur les captures).
+Branche `menu-dev`, version V22.21, **publiée sur `main` le 14/12 après ton « go »**. Les textes des outils des lots sont raccourcis comme sur les croquis (`ldvCourt`, dans `dev.js` seulement).
 Garde-fou : OK.
 Tests sautés : toutes les séries (`qualite/tests.py`) et les `run*.js` des lots. Lancés : `rundevmenu` (nouveau), `rundevpotes` (mis aux onglets), `rundevok` ; tout passe.
 
