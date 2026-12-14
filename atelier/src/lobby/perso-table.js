@@ -2,6 +2,14 @@
 // puis les données : l'allure du perso (L4_LOOK), l'arbre aux 12 spécialités (L4_BRANCHES, L4_SPE), les duos cachés (L4_DUOS), les six compagnons (L4_COMP : bâtiment, histoire,
 // répliques). Ajouter une tenue, une case ou une réplique = ajouter une ligne ici. Les règles sont dans lobby/perso.js.
 const L4_T = {
+  // ---- (V22.22, la promenade) à la première personne, lot 4 allumé : ma main a la peau de mon perso, mes manches les couleurs de sa tenue
+  fp: {
+    // proposition : ces coupes gardent un gantelet (la couleur de la main du modèle) au lieu de la main nue ; [] = la main nue partout
+    gantelets: ['armure', 'givre'],
+    ombre: 0.8, // le dessous de la main et des doigts : la peau un peu plus sombre (1 = pareil)
+    // le Marteau et la Pelle en main (leur modèle de Dernier Toit) : [x, y, z, rx, ry, rz] devant la caméra du lobby
+    outils: { marteau: [0.3, -0.24, -0.5, -0.12, -0.1, -0.12], pelle: [0.34, -0.28, -0.55, -0.3, -0.1, -0.14] }
+  },
   // ---- mon perso : son niveau monte avec l'XP des parties (l'XP = les éclats gagnés par la partie, comptés une seconde fois pour lui)
   perso: {
     nivMax: 25, // au niveau 25 : 24 points d'arbre (1 par niveau gagné)

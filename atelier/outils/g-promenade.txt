@@ -1,0 +1,18 @@
+# (V22.22, la promenade) lobby/arme.js, perso*.js, expe*.js
+armeMains
+armeOutil
+LA
+l4Bras
+l4PersoCtx
+l4S
+L4_T
+L4_LOOK
+l4Visite
+l4LvPub
+avMake
+l5S
+L5M
+L5
+L5_T
+l5Bateau
+lobIsle

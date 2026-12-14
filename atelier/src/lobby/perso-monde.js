@@ -471,8 +471,27 @@ function l4Visite(o, lvBrut, dt, t) {
         o.g.add(o.lvG);
       }
       o.m.visible = !o.lvG;
+      // (V22.22) son arme en main (avMake l'accroche au héros, caché ici) : posée sur le groupe du joueur, au même endroit, pour rester visible avec son perso
+      if (o.vis) {
+        o.m.updateMatrix();
+        if (o.lvG && o.vis.parent === o.m) {
+          o.vis.applyMatrix4(o.m.matrix);
+          o.g.add(o.vis);
+        } else if (!o.lvG && o.vis.parent === o.g) {
+          o.vis.applyMatrix4(new THREE.Matrix4().copy(o.m.matrix).invert());
+          o.m.add(o.vis);
+        }
+      }
     }
     if (o.lvG) K.pose(o.lvG, t, o.x * 0.3 + o.z * 0.3, o.w);
+    // (V22.22) il tient son arme : les bras de son perso prennent la pose de ceux du héros (lobby/multi.js)
+    const Nl = o.lvG && o.vis && o.lvG.userData.nodes,
+      Nm = Nl && o.m.userData.nodes;
+    if (Nl && Nl.armR && Nl.armL && Nm && Nm.armR) {
+      Nl.armR.rotation.order = Nl.armL.rotation.order = 'YXZ';
+      Nl.armR.rotation.copy(Nm.armR.rotation);
+      Nl.armL.rotation.copy(Nm.armL.rotation);
+    }
     // ses compagnons : derrière lui, un de chaque côté
     const eq = (lv && lv.eq) || [];
     o.lvC = o.lvC || {};

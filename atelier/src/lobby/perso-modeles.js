@@ -576,3 +576,29 @@
     return b;
   };
 }
+// (V22.22, la promenade) mes bras à la première personne : les couleurs des manches et de la main du modèle l4.perso (même palette, même tableau par coupe :
+// à garder d'accord avec les « Ar = » de MODELS['l4.perso'] plus haut). Rend { man, man2, main, sk } (0xrrggbb).
+function l4Bras(ctx) {
+  const L = L4_LOOK,
+    pick = (T, i, d) => (T && T[i] ? T[i][1] : d),
+    sk = pick(L.peaux, ctx.peau, 0xe8b98a),
+    P = ctx.pal && K.EL[ctx.pal] ? K.EL[ctx.pal] : null;
+  let A = P ? P.main : pick(L.couleurs, ctx.c1, 0x3f8fd9),
+    B = P ? P.light : pick(L.couleurs, ctx.c2, 0xe8b83a);
+  if (K.hex(A) === K.hex(B)) B = K.mix(B, 0xffffff, 0.45);
+  const AD = K.shade(A, 0.74),
+    BD = K.shade(B, 0.78),
+    c = ctx.coupe || 'tunique',
+    GA = K.mix(A, 0xcfeeff, 0.35),
+    T = {
+      toge: { man: sk, man2: A, main: sk },
+      cuir: { man: 0xe6dcc6, man2: 0xf3ecdc, main: 0x7a5a3a },
+      robe: { man: AD, man2: A, main: sk },
+      armure: { man: 0x4a525a, man2: 0x5a646d, main: K.PAL.ironL },
+      salopette: { man: BD, man2: B, main: sk },
+      fete: { man: AD, man2: A, main: 0xf4f1e8 },
+      givre: { man: K.shade(GA, 0.8), man2: GA, main: B }
+    },
+    r = T[c] || { man: AD, man2: A, main: sk };
+  return Object.assign({ sk }, r);
+}

@@ -25,6 +25,7 @@ const L5_T = {
   // ---- le bateau volant, sur l'île
   bateau: {
     deux: 4, // le Port de ce niveau donne un deuxième bateau : deux expéditions en même temps (validé le 14/12)
+    cote: 9, // (V22.22) le deuxième bateau s'amarre à 9 m à côté du premier, au bout du quai (et attend à côté de lui au large)
     vol: 45, // secondes pour aller du quai à l'îlot (et autant pour revenir) ; plus court pour une sortie très courte (DEV)
     haut: 3.2, // il flotte à 3,2 m au-dessus du ponton, à quai
     loin: 900, // au-delà, on ne le dessine plus (m)

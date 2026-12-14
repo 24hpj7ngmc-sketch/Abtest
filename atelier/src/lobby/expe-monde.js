@@ -10,6 +10,7 @@ const L5M = {
   comp: null,
   compE: '',
   lab: null,
+  b2: null, // (V22.22) le deuxième bateau (Port de niveau L5_T.bateau.deux) : { bat, comp, compE, lab, labTxt }
   obs: [],
   marche: null,
   t: 0,
@@ -24,7 +25,7 @@ function l5Root() {
 }
 function l5Vide() {
   if (L5M.root && L5M.root.parent) L5M.root.parent.remove(L5M.root);
-  L5M.root = L5M.port = L5M.bat = L5M.comp = L5M.lab = L5M.q = null;
+  L5M.root = L5M.port = L5M.bat = L5M.comp = L5M.lab = L5M.q = L5M.b2 = null;
   L5M.sig = L5M.compE = '';
   if (L5M.marche) {
     const i = LWALK.indexOf(L5M.marche);
@@ -92,10 +93,12 @@ function l5Cible(i) {
   return { x: Math.sin(a) * d, y: 70 + i * 22, z: Math.cos(a) * d, R: 50 };
 }
 // le chemin du vol (une courbe) : du quai au large, puis jusqu'à l'îlot (le bateau s'arrête à côté de lui, du côté de l'île)
-function l5Chemin(i) {
+// (V22.22) D : l'amarrage du bateau (le premier par défaut) ; k : le deuxième bateau attend un peu à côté du premier, au large
+function l5Chemin(i, D, k) {
   const q = L5M.q,
-    C = l5Cible(i),
-    D = q.dock,
+    C = l5Cible(i);
+  D = D || q.dock;
+  const
     ox = q.out[0],
     oz = q.out[1];
   let vx = D[0] - C.x,
@@ -103,7 +106,8 @@ function l5Chemin(i) {
   const n = Math.hypot(vx, vz) || 1;
   vx /= n;
   vz /= n;
-  const T = [C.x + vx * (C.R * 1.3 + 18), C.y + 16, C.z + vz * (C.R * 1.3 + 18)];
+  const d = k ? L5_T.bateau.cote * 1.5 : 0,
+    T = [C.x + vx * (C.R * 1.3 + 18) - vz * d, C.y + 16, C.z + vz * (C.R * 1.3 + 18) + vx * d];
   return [D, [D[0] + ox * 45, D[1] + 14, D[2] + oz * 45], [T[0] + vx * 70, T[1] + 18, T[2] + vz * 70], T];
 }
 const l5Bez = (P, u) => {
@@ -115,10 +119,12 @@ const l5Bez = (P, u) => {
   return [0, 1, 2].map(k => a * P[0][k] + b * P[1][k] + c * P[2][k] + d * P[3][k]);
 };
 // où est le bateau maintenant : { p: [x, y, z], yaw, pitch, quai: à quai }
-function l5Bateau(t) {
+// (V22.22) n : le bateau (0 : la sortie `ex`, à l'amarrage du bout du quai ; 1 : la sortie `ex2`, amarré à côté, L5_T.bateau.cote) ; sans n : le premier, comme avant
+function l5Bateau(t, n) {
   const q = L5M.q,
-    x = l5Ex(),
-    D = q.dock,
+    s = l5S(),
+    x = n === 1 ? s.ex2 || null : n === 0 ? s.ex || null : l5Ex(),
+    D = n === 1 ? q.dock2 : q.dock,
     flotte = Math.sin(t * 1.1) * 0.18,
     aQuai = { p: [D[0], D[1] + flotte, D[2]], yaw: Math.atan2(q.out[0], q.out[1]), pitch: 0, quai: 1 };
   if (!x) return aQuai;
@@ -126,7 +132,7 @@ function l5Bateau(t) {
     tout = x.fin - x.dep,
     vol = Math.min(L5_T.bateau.vol * 1000, tout * 0.3);
   if (now >= x.fin) return aQuai;
-  const P = l5Chemin(x.i),
+  const P = l5Chemin(x.i, D, n === 1),
     lisse = u => u * u * (3 - 2 * u);
   let u,
     retour = false;
@@ -191,6 +197,8 @@ function l5Objets() {
       z1: G.z1,
       L: G.L,
       dock: [dockL[0], G.y0 + L5_DECK + L5_T.bateau.haut - 1.4, dockL[1]],
+      // (V22.22) le deuxième bateau, à côté du premier, le long du bout du quai
+      dock2: (w => [w[0], G.y0 + L5_DECK + L5_T.bateau.haut - 1.4, w[1]])(lmMonde(S, L5_T.bateau.cote, G.z1 - 5.2)),
       out: [ow[0] - S.x, ow[1] - S.z]
     };
     // on marche sur l'esplanade et sur le ponton
@@ -240,8 +248,38 @@ function l5Objets() {
     L5M.bat.add(L5M.lab);
     R.add(L5M.bat);
   }
-  // le compagnon sur le pont
-  const x = l5Ex(),
+  // (V22.22) le deuxième bateau, au Port de niveau L5_T.bateau.deux : son propre groupe, sa sortie `ex2`, son compagnon
+  if (l5NbBat() > 1) {
+    if (!L5M.b2) {
+      const g = new THREE.Group();
+      g.rotation.order = 'YXZ';
+      g.add(mdlOf('l5.bateau', {}, 'l5b', { cast: true }));
+      const lab = lobLabel(5.6);
+      lab.position.set(0, 10.2, 0);
+      lab.visible = false;
+      g.add(lab);
+      R.add(g);
+      L5M.b2 = { bat: g, comp: null, compE: '', lab, labTxt: '' };
+    }
+    const o = L5M.b2,
+      x2 = l5S().ex2,
+      e2 = x2 ? x2.e : '';
+    if (o.compE !== e2) {
+      if (o.comp) o.bat.remove(o.comp);
+      o.comp = null;
+      if (e2) {
+        o.comp = mdlOf('hero.avatar', avCtx(e2, e2), avKey(e2, e2), { cast: false });
+        o.comp.position.set(0, 1.92, -1.6);
+        o.bat.add(o.comp);
+      }
+      o.compE = e2;
+    }
+  } else if (L5M.b2) {
+    R.remove(L5M.b2.bat);
+    L5M.b2 = null;
+  }
+  // le compagnon sur le pont (le premier bateau : la sortie `ex` ; avec un seul bateau, c'est la même que l5Ex)
+  const x = l5NbBat() > 1 ? l5S().ex : l5Ex(),
     e = x ? x.e : '';
   if (L5M.compE !== e) {
     if (L5M.comp) L5M.bat.remove(L5M.comp);
@@ -318,8 +356,10 @@ function l5Image(dt, t) {
     if (typeof l5PageSync === 'function') l5PageSync();
   }
   if (!L5M.bat || !L5M.q) return;
-  const B = l5Bateau(t),
+  const deux = !!L5M.b2,
+    B = l5Bateau(t, deux ? 0 : undefined),
     g = L5M.bat;
+  if (deux) l5Bateau2(t);
   g.position.set(B.p[0], B.p[1], B.p[2]);
   g.rotation.y = B.yaw;
   g.rotation.x = B.pitch;
@@ -327,11 +367,32 @@ function l5Image(dt, t) {
   g.visible = Math.hypot(LB.x - B.p[0], LB.z - B.p[2]) < L5_T.bateau.loin;
   K.pose(g.children[0], t, 0, 1);
   if (L5M.port) K.pose(L5M.port, t, 0, 1);
-  const r = l5Rentre();
+  const r = deux ? !!(l5S().ex && Date.now() >= l5S().ex.fin) : l5Rentre();
   L5M.lab.visible = r && Math.hypot(LB.x - B.p[0], LB.z - B.p[2]) < 90;
   if (L5M.lab.visible && L5M.labTxt !== 'r') {
     lobText(L5M.lab, 'BUTIN À DÉCHARGER', 'touche le Port', '#ffcf5a');
     L5M.labTxt = 'r';
   }
   if (!r) L5M.labTxt = '';
+}
+
+// (V22.22) le deuxième bateau à chaque image : comme le premier, avec sa sortie `ex2` et son amarrage (q.dock2)
+function l5Bateau2(t) {
+  const o = L5M.b2,
+    B = l5Bateau(t, 1),
+    g = o.bat,
+    x = l5S().ex2;
+  g.position.set(B.p[0], B.p[1], B.p[2]);
+  g.rotation.y = B.yaw;
+  g.rotation.x = B.pitch;
+  g.rotation.z = B.quai ? Math.sin(t * 0.8 + 1.3) * 0.03 : Math.sin(t * 0.6 + 1.3) * 0.06;
+  g.visible = Math.hypot(LB.x - B.p[0], LB.z - B.p[2]) < L5_T.bateau.loin;
+  K.pose(g.children[0], t + 0.7, 0, 1);
+  const r = !!(x && Date.now() >= x.fin);
+  o.lab.visible = r && Math.hypot(LB.x - B.p[0], LB.z - B.p[2]) < 90;
+  if (o.lab.visible && o.labTxt !== 'r') {
+    lobText(o.lab, 'BUTIN À DÉCHARGER', 'touche le Port', '#ffcf5a');
+    o.labTxt = 'r';
+  }
+  if (!r) o.labTxt = '';
 }
