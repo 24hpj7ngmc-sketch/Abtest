@@ -4908,3 +4908,404 @@ html.pivert .pm-prix:active {
     600 12.5px 'Barlow',
     sans-serif;
 }
+
+/* ---- (menu DEV en onglets, 14/12, lobby/dev.js) le panneau brun de la charte du pivert, partout : rubriques à gauche, une page à la fois ---- */
+#lDevP.ldv {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(820px, calc(100% - 24px));
+  height: min(400px, calc(100% - 20px));
+  max-height: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 158px 1fr;
+  gap: 0;
+  overflow: hidden;
+  font-family: var(--pv-police, 'Fira Sans', system-ui, sans-serif);
+  color: var(--pv-texte, #efe4d0);
+  background: linear-gradient(180deg, var(--pv-panneauH, #4a3627), var(--pv-fond, #261a12));
+  border: 1px solid var(--pv-bord, rgba(239, 228, 208, 0.14));
+  border-radius: 20px;
+  box-shadow: 0 18px 50px rgba(10, 6, 3, 0.55);
+}
+#lDevP.ldv[hidden] {
+  display: none;
+}
+.ldv .dv {
+  font-family: inherit;
+  color: var(--pv-texte, #efe4d0);
+  background: transparent;
+  border: 1.5px solid rgba(239, 228, 208, 0.75);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 32px;
+  line-height: 1.15;
+  text-align: center;
+}
+.ldv .dv.on {
+  border-color: var(--pv-cannelle, #c0703c);
+  color: var(--pv-cannelle, #e0905c);
+  box-shadow: 0 0 0 2px rgba(192, 112, 60, 0.25);
+}
+.ldv .dv-rouge {
+  border-color: var(--pv-rouge, #c23f55);
+  color: #e88a9a;
+}
+.ldv .dv-rouge.dv-sur {
+  background: var(--pv-rouge, #c23f55);
+  color: #fff;
+}
+.ldv .dv-off {
+  border: 1.5px dashed rgba(239, 228, 208, 0.3);
+  background: var(--pv-desactive, #5a4636);
+  color: rgba(239, 228, 208, 0.45);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ldv .dv-off small {
+  font-size: 10px;
+  font-weight: 400;
+}
+.ldv-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 8px 10px;
+  border-right: 1px solid var(--pv-bord, rgba(239, 228, 208, 0.14));
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.ldv-mt {
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0 8px 6px;
+}
+.ldv-mt b {
+  color: var(--pv-jaune, #dcc35a);
+}
+.ldv-o {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pv-doux, #b9a68a);
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  padding: 5px 8px;
+  text-align: left;
+  touch-action: manipulation;
+}
+.ldv-o i {
+  font-style: normal;
+  width: 18px;
+  text-align: center;
+}
+.ldv-o.on {
+  color: var(--pv-texte, #efe4d0);
+  background: rgba(239, 228, 208, 0.08);
+  border-color: var(--pv-cannelle, #c0703c);
+  box-shadow: inset 3px 0 0 var(--pv-cannelle, #c0703c);
+}
+.ldv-bd {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 9px;
+  padding: 1px 7px;
+  background: var(--pv-vert, #7da35a);
+  color: var(--pv-encre, #24170f);
+}
+.ldv-bdb {
+  background: var(--pv-ardoise, #6c90bd);
+}
+.ldv .ldv-off {
+  margin-top: auto;
+}
+.ldv-pg {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.ldv-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 6px 16px;
+}
+.ldv-h h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ldv-pas {
+  font-size: 12px;
+  color: var(--pv-doux, #b9a68a);
+  border: 1px solid var(--pv-bord, rgba(239, 228, 208, 0.25));
+  border-radius: 12px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+.ldv .ldv-x {
+  margin-left: auto;
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 17px;
+}
+.ldv-ret,
+.ldv-fl {
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--pv-texte, #efe4d0);
+  background: transparent;
+  border: 1.5px solid rgba(239, 228, 208, 0.5);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  line-height: 1;
+  padding: 0 0 3px;
+  flex: none;
+}
+.ldv-fl {
+  border: none;
+}
+.ldv-corps {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 2px 12px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ldv-note {
+  margin: 2px 0 4px;
+  font-size: 13px;
+  color: var(--pv-doux, #b9a68a);
+}
+.ldv-l {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--pv-bord, rgba(239, 228, 208, 0.14));
+  border-radius: 12px;
+  background: rgba(38, 26, 18, 0.35);
+  min-height: 40px;
+}
+.ldv-cap {
+  flex: none;
+  width: 104px;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pv-doux, #b9a68a);
+}
+.ldv-cap:empty {
+  display: none;
+}
+.ldv-t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ldv-t b {
+  font-size: 15px;
+}
+.ldv-t small {
+  font-size: 12px;
+  color: var(--pv-doux, #b9a68a);
+}
+.ldv-c {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.ldv-l > .ldv-c {
+  flex: 1 1 60%;
+}
+.ldv-vis > .ldv-c {
+  flex-direction: column;
+  align-items: stretch;
+}
+.ldv-vis .ldv-c .ldv-c {
+  flex: none;
+}
+.ldv .dv-past {
+  font-size: 12px;
+  min-height: 26px;
+  padding: 3px 10px;
+  border-radius: 13px;
+}
+.ldv .dv-sw {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+  color: var(--pv-doux, #b9a68a);
+}
+.ldv .dv-sw i {
+  position: relative;
+  width: 52px;
+  height: 28px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(239, 228, 208, 0.75);
+  box-sizing: border-box;
+}
+.ldv .dv-sw i::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #b9a68a;
+  transition: left 0.15s;
+}
+.ldv .dv-sw.on {
+  box-shadow: none;
+  color: var(--pv-vert, #9ac377);
+}
+.ldv .dv-sw.on i {
+  background: var(--pv-vert, #7da35a);
+  border-color: var(--pv-vert, #7da35a);
+}
+.ldv .dv-sw.on i::after {
+  left: 27px;
+  background: var(--pv-encre, #24170f);
+}
+.ldv .dv-sw.dv-off {
+  flex-direction: row;
+  border: 1.5px dashed rgba(239, 228, 208, 0.3);
+  background: var(--pv-desactive, #5a4636);
+  padding: 3px 8px;
+  border-radius: 10px;
+}
+.ldv-hsw .dv-sw {
+  margin-left: 4px;
+}
+.ldv-zr,
+.ldv-st {
+  margin: 6px 0 0 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pv-doux, #b9a68a);
+}
+.ldv-zr {
+  color: #e88a9a;
+}
+.ldv-bas {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 6px;
+}
+.ldv-tuiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.ldv .dv-tuile {
+  border-color: var(--c);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 8px 12px;
+  gap: 2px;
+}
+.ldv .dv-tuile b {
+  color: var(--c);
+  font-size: 15px;
+}
+.ldv .dv-tuile small {
+  color: var(--pv-doux, #b9a68a);
+  font-weight: 400;
+}
+.ldv .dv-tuile.dv-off {
+  align-items: flex-start;
+}
+.ldv-jou .ldv-t {
+  flex: 0 1 150px;
+}
+.ldv-pt {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.ldv-dvl {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--pv-doux, #b9a68a);
+}
+.ldv-rec {
+  flex: none;
+}
+.ldv .dv-ess {
+  border-radius: 12px;
+}
+#ldvCarte {
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  background: rgba(38, 26, 18, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--pv-police, 'Fira Sans', system-ui, sans-serif);
+  color: var(--pv-texte, #efe4d0);
+}
+#ldvCarte[hidden] {
+  display: none;
+}
+#ldvCarte canvas {
+  width: min(82vh, 82vw);
+  height: min(82vh, 82vw);
+  touch-action: none;
+}
+#ldvCarte p {
+  margin: 0;
+  font-size: 13px;
+}
+#ldvCarte .dv {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  color: var(--pv-texte, #efe4d0);
+  background: transparent;
+  border: 1.5px solid rgba(239, 228, 208, 0.75);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}

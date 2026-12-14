@@ -293,6 +293,10 @@ try {
       // vilG0 = les places d'avant le plan G, pour « Remettre comme avant » (lobby/planG.js)
       coinsG: Array.isArray(r.coinsG) ? r.coinsG.filter(c => typeof c === 'string') : undefined,
       vilG0: Array.isArray(r.vilG0) ? r.vilG0 : undefined,
+      // (menu DEV en onglets, 14/12) devOng : le dernier onglet ouvert ; devRec : les 6 derniers boutons touchés (lobby/dev.js)
+      devOng: typeof r.devOng === 'string' ? r.devOng.slice(0, 12) : undefined,
+      devRec: Array.isArray(r.devRec) ? r.devRec.filter(a => typeof a === 'string').slice(0, 6) : undefined,
+      devPret: r.devPret && typeof r.devPret === 'object' && !Array.isArray(r.devPret) ? { d: r.devPret.d === true, o: r.devPret.o === true } : undefined,
       az: Number.isFinite(r.az) && r.az > 0 ? r.az : undefined,
       mb: Number.isFinite(r.mb) && r.mb > 0 ? r.mb : undefined,
       atel: r.atel ? 1 : undefined,

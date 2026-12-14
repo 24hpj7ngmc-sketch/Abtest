@@ -543,6 +543,7 @@ function lobNet(dt) {
     !host || (LN.ls > 0 && (LN.ls < +host.presence.ls || (LN.ls === +host.presence.ls && !!me && me.peer < host.peer)));
   LN.me = me ? me.peer : '';
   if (oth.length > LN.n - 1 && LN.isl && LN.islStr) npub({ isl: LN.isl });
+  if (oth.length > LN.n - 1 && mineFirst && typeof DVJ === 'object' && (DVJ.dev.length || DVJ.vi)) ldevPub(); // (menu DEV) le chef redit le DEV donné
   LN.n = oth.length + 1;
   LN.host = mineFirst ? LN.me : host.peer;
   if (LB.on && !crewSalonOn()) {
@@ -663,6 +664,7 @@ function lobNet(dt) {
       ar: arsOf(PT.dernier || jeuPremier)
     }
   ];
+  let dvVu = false;
   for (const p of oth) {
     const pr = p.presence,
       el = HEROS.includes(pr.el) ? pr.el : 'feu',
@@ -676,6 +678,7 @@ function lobNet(dt) {
         q.slice(0, 4).every(Number.isFinite);
     const nm = p.faux ? String(pr.nm) : nmClean(pr.nm);
     LN.list.push({
+      peer: p.peer, // (menu DEV, onglet Joueurs) le pair, pour « Aller vers lui » (LN.av[peer]) ; reste sur ce téléphone
       nm,
       el,
       ee,
@@ -688,6 +691,7 @@ function lobNet(dt) {
       pa: typeof pr.pa === 'string' ? pr.pa.replace(/[<>&"]/g, '').slice(0, 60) : ''
     });
     if (on) {
+      if (dvRecu(p, pr, isle, host, mineFirst)) dvVu = true; // (menu DEV) « viens » et le DEV donnés par le chef de cette île (lobby/dev.js)
       lobPgRecu(p, pr, nm || EL[el].hero, now);
       cbNetRecu(p, pr, now);
     }
@@ -761,6 +765,7 @@ function lobNet(dt) {
       delete LN.av[k];
       cbNetOubli(k);
     }
+  dvFin(dvVu); // (menu DEV) le DEV prêté par le chef : rendu dès qu'il ne le donne plus ou qu'on quitte son île
   lobPgMaj(now);
   // passer le portail en groupe : quelqu'un du salon est en partie → un bouton pour le rejoindre avec son héros du moment
   if (LB.on) {
