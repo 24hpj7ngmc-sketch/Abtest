@@ -1,0 +1,8 @@
+# (menu DEV en onglets, 14/12) lobby/dev.js
+ldevIds
+ldevClic
+LDEV_ILE
+ldvAilleurs
+dvRecu
+dvFin
+DVJ

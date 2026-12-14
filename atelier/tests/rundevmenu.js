@@ -68,7 +68,9 @@ const ok = (nom, v, d) => {
     return;
   }
   const avant = JSON.parse(fs.readFileSync(IDS, 'utf8'));
-  const manque = avant.filter(a => !ids.includes(a) && a !== 'x');
+  // « mat » (+500 Alzium et +500 Marbrufle) est coupé en deux tuiles à la demande du croquis 4 : mat:az et mat:mb
+  const remplace = { mat: ['mat:az', 'mat:mb'] };
+  const manque = avant.filter(a => !ids.includes(a) && a !== 'x' && !(remplace[a] && remplace[a].every(b => ids.includes(b))));
   ok('aucun bouton d’avant ne manque (' + avant.length + ' avant, ' + ids.length + ' maintenant)', !manque.length, manque);
   const T = require('./devmenu-cas.js');
   await T(p, ok, process.env.SHOT);

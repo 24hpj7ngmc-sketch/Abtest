@@ -41,13 +41,23 @@ const path = require('path');
     await new Promise(r => setTimeout(r, 300));
     o.ouvert = !document.getElementById('lDevP').hidden;
     g.VISIT.on = true; // (la boucle du multi termine une fausse visite sans salon : on la remet le temps de dessiner le panneau)
+    // (menu en onglets, 14/12) les boutons qu'on peut toucher, page par page ; ceux de l'île restent là, désactivés (🔒)
+    const actifs = () => {
+      const v = new Set();
+      for (const k of ['moi', 'res', 'vil', 'crew', 'rendu']) {
+        g.save.devOng = k;
+        g.ldevDraw();
+        for (const x of document.querySelectorAll('#lDevP [data-a]:not([disabled])')) v.add(x.dataset.a);
+      }
+      return [...v];
+    };
     g.ldevDraw();
-    const ids = [...document.querySelectorAll('#lDevP .dv')].map(x => x.dataset.a);
+    const ids = actifs();
     o.ids = ids;
+    o.grises = [...document.querySelectorAll('#lDevP [data-a][disabled]')].length;
     // chez soi : tout revient
     g.VISIT.on = false;
-    g.ldevDraw();
-    o.idsChezSoi = [...document.querySelectorAll('#lDevP .dv')].map(x => x.dataset.a).length;
+    o.idsChezSoi = actifs().length;
     return o;
   });
   ok('chez un autre, les 5 touches allument le mode dev et montrent le bouton DEV', r.devOk && r.bouton, r);
