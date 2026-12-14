@@ -69,6 +69,7 @@ module.exports = async (p, ok, shot) => {
   // chez un autre : désactivé, avec la raison
   const vis = await ev(() => {
     const g = __g();
+    g.VISIT.mine = g.VISIT.mine || { vil: g.save.vil, evo: g.save.evo, place: g.save.place };
     g.VISIT.on = true;
     g.save.devOng = 'vil';
     g.ldevDraw();
@@ -82,6 +83,7 @@ module.exports = async (p, ok, shot) => {
   ok('chez un autre : les boutons de l’île restent, désactivés, 🔒 « pas sur l’île d’un autre »', vis.off && /🔒/.test(vis.txt) && /pas sur l’île d’un autre/.test(vis.txt) && vis.tous, vis);
   if (shot) {
     await ev(() => {
+      __g().VISIT.mine = __g().VISIT.mine || { vil: __g().save.vil, evo: __g().save.evo, place: __g().save.place };
       __g().VISIT.on = true;
       __g().ldevDraw();
     });

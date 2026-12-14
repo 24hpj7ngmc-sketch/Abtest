@@ -4919,7 +4919,7 @@ html.pivert .pm-prix:active {
   max-height: none;
   padding: 0;
   display: grid;
-  grid-template-columns: 158px 1fr;
+  grid-template-columns: 172px 1fr;
   gap: 0;
   overflow: hidden;
   font-family: var(--pv-police, 'Fira Sans', system-ui, sans-serif);
@@ -4991,14 +4991,16 @@ html.pivert .pm-prix:active {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: none;
   font: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--pv-doux, #b9a68a);
   background: transparent;
   border: 1.5px solid transparent;
   border-radius: 10px;
-  padding: 5px 8px;
+  padding: 3px 8px;
+  min-height: 30px;
   text-align: left;
   touch-action: manipulation;
 }
@@ -5028,6 +5030,10 @@ html.pivert .pm-prix:active {
 }
 .ldv .ldv-off {
   margin-top: auto;
+  flex: none;
+  white-space: nowrap;
+  font-size: 12.5px;
+  padding: 5px 8px;
 }
 .ldv-pg {
   display: flex;
