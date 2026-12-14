@@ -21,4 +21,4 @@ Tests sautés : séries rapide et complète (au master qualité), tests de Derni
 - Tenues `cuir` et `fete` : gants sur le modèle vu de loin, main nue à la 1re personne.
 
 ## Questions
-- Gantelets pour `armure` et `givre` : on garde ? (sinon vider `L4_T.fp.gantelets`)
+- Gantelets pour `armure` et `givre` : gardés (Grand Dieu tout-puissant, 14/12).
