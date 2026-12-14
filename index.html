@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V22.20</title>
+<title>Abtest. V22.21</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -4913,6 +4913,426 @@ html.pivert .pm-prix:active {
     600 12.5px 'Barlow',
     sans-serif;
 }
+
+/* ---- (menu DEV en onglets, 14/12, lobby/dev.js) le panneau brun de la charte du pivert, partout : rubriques à gauche, une page à la fois ---- */
+#lDevP.ldv {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(820px, calc(100% - 24px));
+  height: min(400px, calc(100% - 20px));
+  max-height: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 172px 1fr;
+  gap: 0;
+  overflow: hidden;
+  font-family: var(--pv-police, 'Fira Sans', system-ui, sans-serif);
+  color: var(--pv-texte, #efe4d0);
+  background: linear-gradient(180deg, var(--pv-panneauH, #4a3627), var(--pv-fond, #261a12));
+  border: 1px solid var(--pv-bord, rgba(239, 228, 208, 0.14));
+  border-radius: 20px;
+  box-shadow: 0 18px 50px rgba(10, 6, 3, 0.55);
+}
+#lDevP.ldv[hidden] {
+  display: none;
+}
+.ldv .dv {
+  font-family: inherit;
+  color: var(--pv-texte, #efe4d0);
+  background: transparent;
+  border: 1.5px solid rgba(239, 228, 208, 0.75);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 32px;
+  line-height: 1.15;
+  text-align: center;
+}
+.ldv .dv.on {
+  border-color: var(--pv-cannelle, #c0703c);
+  color: var(--pv-cannelle, #e0905c);
+  box-shadow: 0 0 0 2px rgba(192, 112, 60, 0.25);
+}
+.ldv .dv-rouge {
+  border-color: var(--pv-rouge, #c23f55);
+  color: #e88a9a;
+}
+.ldv .dv-rouge.dv-sur {
+  background: var(--pv-rouge, #c23f55);
+  color: #fff;
+}
+.ldv .dv-off {
+  border: 1.5px dashed rgba(239, 228, 208, 0.3);
+  background: var(--pv-desactive, #5a4636);
+  color: rgba(239, 228, 208, 0.45);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ldv .dv-off small {
+  font-size: 10px;
+  font-weight: 400;
+}
+.ldv-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 8px 10px;
+  border-right: 1px solid var(--pv-bord, rgba(239, 228, 208, 0.14));
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.ldv-mt {
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0 8px 6px;
+}
+.ldv-mt b {
+  color: var(--pv-jaune, #dcc35a);
+}
+.ldv-o {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--pv-doux, #b9a68a);
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  padding: 3px 8px;
+  min-height: 30px;
+  text-align: left;
+  touch-action: manipulation;
+}
+.ldv-o i {
+  font-style: normal;
+  width: 18px;
+  text-align: center;
+}
+.ldv-o.on {
+  color: var(--pv-texte, #efe4d0);
+  background: rgba(239, 228, 208, 0.08);
+  border-color: var(--pv-cannelle, #c0703c);
+  box-shadow: inset 3px 0 0 var(--pv-cannelle, #c0703c);
+}
+.ldv-bd {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 9px;
+  padding: 1px 7px;
+  background: var(--pv-vert, #7da35a);
+  color: var(--pv-encre, #24170f);
+}
+.ldv-bdb {
+  background: var(--pv-ardoise, #6c90bd);
+}
+.ldv .ldv-off {
+  margin-top: auto;
+  flex: none;
+  white-space: nowrap;
+  font-size: 12.5px;
+  padding: 5px 8px;
+}
+.ldv-pg {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.ldv-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 6px 16px;
+}
+.ldv-h h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ldv-pas {
+  font-size: 12px;
+  color: var(--pv-doux, #b9a68a);
+  border: 1px solid var(--pv-bord, rgba(239, 228, 208, 0.25));
+  border-radius: 12px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+.ldv .ldv-x {
+  margin-left: auto;
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 17px;
+}
+.ldv-ret,
+.ldv-fl {
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--pv-texte, #efe4d0);
+  background: transparent;
+  border: 1.5px solid rgba(239, 228, 208, 0.5);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  line-height: 1;
+  padding: 0 0 3px;
+  flex: none;
+}
+.ldv-fl {
+  border: none;
+}
+.ldv-corps {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 2px 12px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ldv-note {
+  margin: 2px 0 4px;
+  font-size: 13px;
+  color: var(--pv-doux, #b9a68a);
+}
+.ldv-l {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--pv-bord, rgba(239, 228, 208, 0.14));
+  border-radius: 12px;
+  background: rgba(38, 26, 18, 0.35);
+  min-height: 40px;
+}
+.ldv-cap {
+  flex: none;
+  width: 112px;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pv-doux, #b9a68a);
+}
+.ldv-cap:empty {
+  display: none;
+}
+.ldv-t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ldv-t b {
+  font-size: 15px;
+}
+.ldv-t small {
+  font-size: 12px;
+  color: var(--pv-doux, #b9a68a);
+}
+.ldv-c {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.ldv-l > .ldv-c {
+  flex: 1 1 60%;
+}
+.ldv-vis > .ldv-c {
+  flex-direction: column;
+  align-items: stretch;
+}
+.ldv-vis .ldv-c .ldv-c {
+  flex: none;
+}
+.ldv .dv-past {
+  font-size: 12px;
+  min-height: 26px;
+  padding: 3px 10px;
+  border-radius: 13px;
+}
+.ldv .dv-sw {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+  color: var(--pv-doux, #b9a68a);
+}
+.ldv .dv-sw i {
+  position: relative;
+  width: 52px;
+  height: 28px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(239, 228, 208, 0.75);
+  box-sizing: border-box;
+}
+.ldv .dv-sw i::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #b9a68a;
+  transition: left 0.15s;
+}
+.ldv .dv-sw.on {
+  box-shadow: none;
+  color: var(--pv-vert, #9ac377);
+}
+.ldv .dv-sw.on i {
+  background: var(--pv-vert, #7da35a);
+  border-color: var(--pv-vert, #7da35a);
+}
+.ldv .dv-sw.on i::after {
+  left: 27px;
+  background: var(--pv-encre, #24170f);
+}
+.ldv .dv-sw.dv-off {
+  flex-direction: row;
+  border: 1.5px dashed rgba(239, 228, 208, 0.3);
+  background: var(--pv-desactive, #5a4636);
+  padding: 3px 8px;
+  border-radius: 10px;
+}
+.ldv-hsw .dv-sw {
+  margin-left: 4px;
+}
+.ldv-zr,
+.ldv-st {
+  margin: 6px 0 0 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pv-doux, #b9a68a);
+}
+.ldv-zr {
+  color: #e88a9a;
+}
+.ldv-bas {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 6px;
+}
+.ldv-tuiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.ldv .dv-tuile {
+  border-color: var(--c);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 8px 12px;
+  gap: 2px;
+}
+.ldv .dv-tuile b {
+  color: var(--c);
+  font-size: 15px;
+}
+.ldv .dv-tuile small {
+  color: var(--pv-doux, #b9a68a);
+  font-weight: 400;
+}
+.ldv .dv-tuile.dv-off {
+  align-items: flex-start;
+}
+.ldv-jou .ldv-t {
+  flex: 0 1 150px;
+}
+.ldv-pt {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.ldv-dvl {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--pv-doux, #b9a68a);
+}
+.ldv-rec {
+  flex: none;
+}
+.ldv .dv-ess {
+  border-radius: 12px;
+}
+#ldvCarte {
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  background: rgba(38, 26, 18, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--pv-police, 'Fira Sans', system-ui, sans-serif);
+  color: var(--pv-texte, #efe4d0);
+}
+#ldvCarte[hidden] {
+  display: none;
+}
+#ldvCarte canvas {
+  width: min(82vh, 82vw);
+  height: min(82vh, 82vw);
+  touch-action: none;
+}
+#ldvCarte p {
+  margin: 0;
+  font-size: 13px;
+}
+#ldvCarte .dv {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  color: var(--pv-texte, #efe4d0);
+  background: transparent;
+  border: 1.5px solid rgba(239, 228, 208, 0.75);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+/* (menu DEV) les lignes gardent leur hauteur : c'est la page qui défile */
+.ldv-corps > * {
+  flex: none;
+}
+.ldv-l > .ldv-t {
+  min-width: 170px;
+}
+.ldv-jou > .ldv-t {
+  min-width: 120px;
+}
+.ldv-l > .ldv-c:last-child {
+  justify-content: flex-start;
+}
 </style>
 
 <div id="stage">
@@ -9586,6 +10006,12 @@ apd: r.apd && typeof r.apd === 'object' && !Array.isArray(r.apd) ? r.apd : undef
 geants: r.geants ? 1 : undefined,
 coinsG: Array.isArray(r.coinsG) ? r.coinsG.filter(c => typeof c === 'string') : undefined,
 vilG0: Array.isArray(r.vilG0) ? r.vilG0 : undefined,
+devOng: typeof r.devOng === 'string' ? r.devOng.slice(0, 12) : undefined,
+devRec: Array.isArray(r.devRec) ? r.devRec.filter(a => typeof a === 'string').slice(0, 6) : undefined,
+devPret:
+r.devPret && typeof r.devPret === 'object' && !Array.isArray(r.devPret)
+? { d: r.devPret.d === true, o: r.devPret.o === true }
+: undefined,
 az: Number.isFinite(r.az) && r.az > 0 ? r.az : undefined,
 mb: Number.isFinite(r.mb) && r.mb > 0 ? r.mb : undefined,
 atel: r.atel ? 1 : undefined,
@@ -52837,63 +53263,547 @@ const LDEV_ILE = [
 'sim5'
 ];
 const LDEV_SIM = ['Maxou', 'Léa', 'Tom', 'Inès', 'Sacha'];
-function ldevDraw() {
-const B = (id, txt, on) =>
-VISIT.on && LDEV_ILE.includes(id) ? '' : `<button class="dv${on ? ' on' : ''}" data-a="${id}">${txt}</button>`,
-all = LOOT.every(L => save.loot[L[0]] > 0) && HEROS.every(e => save.loot['etoile_' + e]);
-$('lDevP').innerHTML =
-B('x', 'Fermer ✕') +
+const LDEV = { lot: '', sous: '', arm: '', armT: 0, jl: [] };
+const LDEV_ONG = [
+['rec', '★', 'Récents'],
+['livre', '📖', 'Le livre'],
+['moi', '🙂', 'Moi'],
+['res', '◆', 'Ressources'],
+['vil', '⌂', 'Village'],
+['crew', '⚑', 'Crew'],
+['jou', '➜', 'Joueurs'],
+['rendu', '☀', 'Rendu'],
+['essai', '⚗', 'Île d’essai']
+];
+const LDEV_LOTS = [
+{
+k: 'vie',
+n: 1,
+nom: 'La vie du village',
+f: () => vieDevHtml,
+sw: 'vie:l1',
+rub: [
+['Humeur', ['vie:hp', 'vie:hm', 'vie:h0']],
+['Fête', ['vie:fete']],
+['Villageois', ['vie:plats', 'vie:boude', 'vie:brute', 'vie:paix']],
+['Temps', ['vie:temps']]
+]
+},
+{
+k: 'qt',
+n: 2,
+nom: 'Les quêtes',
+f: () => qtDevHtml,
+sw: 'qt:l2',
+rub: [
+['Habitants', ['qt:jour', 'qt:etape']],
+['Visiteurs', ['qt:vis', 'qt:fx', 'qt:v:']],
+['Histoire', ['qt:ch1', 'qt:ch2', 'qt:chE']]
+]
+},
+{
+k: 'l3',
+n: 3,
+nom: 'Les bâtiments',
+f: () => l3DevHtml,
+sw: 'l3:l3',
+rub: [
+['Chantiers', ['l3:finir', 'l3:bati']],
+['Réserves', ['l3:plein']],
+['Marchand', ['l3:jour']]
+]
+},
+{
+k: 'l4',
+n: 4,
+nom: 'Mon perso et ses compagnons',
+f: () => l4DevHtml,
+sw: 'l4:l4',
+rub: [
+['Mon perso', ['l4:creer', 'l4:niv', 'l4:max', 'l4:partie']],
+['Compagnons', ['l4:ami', 'l4:tous']]
+]
+},
+{
+k: 'l5',
+n: 5,
+nom: 'Les expéditions',
+f: () => l5DevHtml,
+sw: 'l5:l5',
+rub: [
+['Le Port', ['l5:bati']],
+['Sorties', ['l5:eclair', 'l5:rentre']]
+]
+}
+];
+const ldvEsc = s =>
+String(s == null ? '' : s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
+const ldvNb = n => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+function ldevCol(f) {
+const L = [];
+try {
+if (typeof f === 'function') f((id, txt, on) => (L.push({ id, txt: String(txt), on: !!on }), ''));
+} catch (e) {}
+return L;
+}
+function ldvSw(t) {
+const m = /^(.*?)\s:\s(oui|non)\b/.exec(String(t).replace(/^[·\s]+/, ''));
+return m ? { nom: m[1], oui: m[2] === 'oui' } : null;
+}
+const ldvLab = t =>
+String(t)
+.replace(/^[·\s]+/, '')
+.replace(/^(Visiteur|Histoire)\s:\s/, '');
+const ldvRouge = a =>
+/:raz$/.test(a) || ['clear', 'flat', 'zero', 'raz', 'jou:devx'].includes(a) || (a === 'loot' && ldvButinPlein());
+const ldvButinPlein = () => LOOT.every(L => save.loot[L[0]] > 0) && HEROS.every(e => save.loot['etoile_' + e]);
+const ldvAilleurs = a => VISIT.on && !LN.devPrete && LDEV_ILE.includes(a);
+const dvChef = () => !VISIT.on && (!CREW.on || CREW.role === 'chef' || !CREW.role);
+function ldvB(a, txt, o) {
+o = o || {};
+const off = o.off || (ldvAilleurs(a) ? 'pas sur l’île d’un autre' : '');
+if (off)
+return `<button class="dv dv-off" data-a="${ldvEsc(a)}" disabled>🔒 ${ldvEsc(txt)}<small>${ldvEsc(off)}</small></button>`;
+const r = ldvRouge(a),
+arm = r && LDEV.arm === a;
+return `<button class="dv${r ? ' dv-rouge' : ''}${o.on ? ' on' : ''}${arm ? ' dv-sur' : ''}${o.cls ? ' ' + o.cls : ''}" data-a="${ldvEsc(a)}">${r ? '↺ ' : ''}${ldvEsc(arm ? 'Sûr ? ' + txt : txt)}</button>`;
+}
+function ldvI(a, oui, o) {
+o = o || {};
+const off = o.off || (ldvAilleurs(a) ? 'pas sur l’île d’un autre' : '');
+if (off)
+return `<button class="dv dv-sw dv-off" data-a="${ldvEsc(a)}" disabled>🔒<small>${ldvEsc(off)}</small></button>`;
+return `<button class="dv dv-sw${oui ? ' on' : ''}" data-a="${ldvEsc(a)}" aria-label="${oui ? 'oui' : 'non'}"><span>${oui ? 'oui' : 'non'}</span><i></i></button>`;
+}
+const ldvL = (cap, titre, sous, droite, cls) =>
+`<div class="ldv-l${cls ? ' ' + cls : ''}"><b class="ldv-cap">${ldvEsc(cap)}</b><div class="ldv-t">${titre ? `<b>${ldvEsc(titre)}</b>` : ''}${sous ? `<small>${ldvEsc(sous)}</small>` : ''}</div>${droite || ''}</div>`;
+const ldvR = (cap, html, cls) =>
+html
+? `<div class="ldv-l ldv-rang${cls ? ' ' + cls : ''}"><b class="ldv-cap">${ldvEsc(cap)}</b><div class="ldv-c">${html}</div></div>`
+: '';
+const ldvZone = html => (html ? `<div class="ldv-zr">Zone rouge</div>` + html : '');
+const ldvFl = (attr, v) => `<button class="ldv-fl" ${attr}="${ldvEsc(v)}" aria-label="ouvrir">›</button>`;
+function ldvItem(it, o) {
+const s = ldvSw(it.txt);
+if (s && !(o && o.chip)) return ldvL('', s.nom, '', ldvI(it.id, s.oui));
+if (/:rien$/.test(it.id)) return ldvB(it.id, ldvLab(it.txt).replace(/^\(|\)$/g, ''), { off: 'pas encore ici' });
+return ldvB(it.id, s ? s.nom + ' : ' + (s.oui ? 'oui' : 'non') : ldvLab(it.txt), { on: it.on, cls: o && o.cls });
+}
+function ldevLotEtat(L) {
+const T = f => {
+try {
+return f();
+} catch (e) {
+return '';
+}
+};
+if (L.k === 'vie') return T(() => (vieOn() ? 'humeur ' + vieHumeur().v + ' · ' + VIE_ETATS[vieHumeur().etat] : ''));
+if (L.k === 'qt')
+return T(() =>
+qtOn()
+? qtS().h.filter(Q => Q.st === 1).length + ' en cours · ' + (qtS().c.v ? 'un visiteur là' : 'pas de visiteur')
+: ''
+);
+if (L.k === 'l3') return T(() => (l3On() ? 'au plan du village' : 'se voit au plan du village (niveau 6)'));
+if (L.k === 'l4') return T(() => (l4On() ? 'niveau ' + l4Niv() : ''));
+if (L.k === 'l5')
+return T(() =>
+l5On() ? (l5S().port.l ? 'Port niveau ' + l5S().port.l : 'le Port n’est pas bâti') : 'avec les lots 3 et 4'
+);
+return '';
+}
+function ldevLots() {
+return LDEV_LOTS.map(L => {
+const it = ldevCol(L.f()),
+sw = it.find(x => x.id === L.sw);
+return { L, it, sw, oui: !!(sw && ldvSw(sw.txt) && ldvSw(sw.txt).oui) };
+}).filter(o => o.sw);
+}
+function ldevPageLivre() {
+const lots = ldevLots();
+if (!lots.length)
+return `<p class="ldv-note">Le livre se joue sur ton île d’essai : ouvre-la depuis l’onglet « Île d’essai ».</p>`;
+return (
+`<p class="ldv-note">Un lot par ligne. L’interrupteur l’allume, la flèche ouvre ses outils.</p>` +
+lots
+.map(({ L, it, oui }) => {
+const n = it.length - 1,
+e = ldevLotEtat(L);
+return ldvL(
+'Lot ' + L.n,
+L.nom,
+(e ? e + ' · ' : '') + n + ' outil' + (n > 1 ? 's' : ''),
+ldvI(L.sw, oui) + ldvFl('data-l', L.k),
+'ldv-lot'
+);
+})
+.join('')
+);
+}
+function ldevPageLot(k) {
+const o = ldevLots().find(x => x.L.k === k);
+if (!o) return { titre: 'Le livre', corps: `<p class="ldv-note">Ce lot n’est pas sur cette île.</p>` };
+const { L, it } = o,
+reste = it.filter(x => x.id !== L.sw),
+pris = new Set();
+let h = '';
+for (const [cap, ids] of L.rub) {
+const mine = reste.filter(
+x => !pris.has(x.id) && ids.some(p => (p.endsWith(':') ? x.id.startsWith(p) : x.id === p))
+);
+mine.forEach(x => pris.add(x.id));
+if (!mine.length) continue;
+if (L.k === 'qt' && cap === 'Visiteurs') {
+const gros = mine.filter(x => !x.id.startsWith('qt:v:')),
+pas = mine.filter(x => x.id.startsWith('qt:v:'));
+h += ldvR(
+cap,
+`<div class="ldv-c">${gros.map(x => ldvItem(x, { chip: 1 })).join('')}</div><div class="ldv-c ldv-past">${pas.map(x => ldvItem(x, { chip: 1, cls: 'dv-past' })).join('')}</div>`,
+'ldv-vis'
+);
+} else {
+const sws = mine.filter(x => ldvSw(x.txt)),
+act = mine.filter(x => !ldvSw(x.txt));
+h += sws.map(x => ldvL(cap, ldvSw(x.txt).nom, '', ldvI(x.id, ldvSw(x.txt).oui))).join('');
+h += ldvR(sws.length ? '' : cap, act.map(x => ldvItem(x, { chip: 1 })).join(''));
+}
+}
+const autres = reste.filter(x => !pris.has(x.id) && !ldvRouge(x.id));
+h += ldvR('Outils', autres.map(x => ldvItem(x, { chip: 1 })).join(''));
+const rouges = reste.filter(x => !pris.has(x.id) && ldvRouge(x.id));
+h += rouges.length
+? `<div class="ldv-bas">${rouges.map(x => ldvB(x.id, ldvLab(x.txt).replace(/^Remettre .* à zéro$/, 'Remettre le lot ' + L.n + ' à zéro'))).join('')}</div>`
+: '';
+return { titre: 'Lot ' + L.n + ' · ' + L.nom, retour: 1, sw: ldvI(L.sw, o.oui), corps: h };
+}
+function ldevPageMoi() {
+return (
+ldvL('Vol libre', 'Voler partout, monter et descendre', '', ldvI('fly', !!dev.fly)) +
+ldvL('Vitesse ×3', 'Courir trois fois plus vite', '', ldvI('fast', !!ldev.fast)) +
+ldvL('Traverser', 'Passer à travers tout', '', ldvI('clip', !!ldev.clip)) +
+ldvR('Aller à', ldvB('home', 'La maison') + ldvB('gate', 'Les portails')) +
+ldvR(
+'Arbres',
+ldvB('wmax', 'Maxer l’arme en main') + ldvB('hmax', 'Maxer ' + EL[tHero].hero) + ldvB('zero', 'Arbres à zéro')
+)
+);
+}
+function ldevPageRes() {
+const st = m => {
+try {
+return matStock(m);
+} catch (e) {
+return save[m] || 0;
+}
+},
+ren = (() => {
+try {
+return renom().tot;
+} catch (e) {
+return 0;
+}
+})(),
+tuile = (a, c, titre, sous) => {
+const off = ldvAilleurs(a) ? 'pas sur l’île d’un autre' : '';
+return `<button class="dv dv-tuile${off ? ' dv-off' : ''}" data-a="${a}" style="--c:${c}"${off ? ' disabled' : ''}><b>${off ? '🔒 ' : '● '}${ldvEsc(titre)}</b><small>${ldvEsc(off || sous)}</small></button>`;
+},
+C = CHARTE.C,
+plein = ldvButinPlein();
+return (
+`<div class="ldv-tuiles">` +
+tuile('gold', C.jaune, '+1 000 or', 'tu as ' + ldvNb(save.gold) + ' or') +
+tuile('mat:az', C.ardoise, '+500 Alzium', 'tu as ' + ldvNb(st('az'))) +
+tuile('mat:mb', C.ivoire, '+500 Marbrufle', 'tu as ' + ldvNb(st('mb'))) +
+tuile('sh', C.lavande, '+500 éclats', 'pour ' + EL[tHero].hero + ' · ' + ldvNb(save.sh[tHero])) +
+tuile('ren', C.cannelle, '+200 renom', 'tu as ' + ldvNb(ren)) +
+tuile('hv', C.vert, 'Remplir les récoltes', 'Moulin, Serre, Mine…') +
+`</div><div class="ldv-st">Musée et arsenal</div>` +
+ldvL(
+'Butin',
+'Tout le butin au musée',
+'les objets et les étoiles des héros',
+`<div class="ldv-c">${plein ? ldvB('loot:x', 'Tout mettre', { off: 'déjà tout' }) : ldvB('loot', 'Tout mettre')}${
+plein ? ldvB('loot', 'Vider') : ldvB('loot:y', 'Vider', { off: 'rien à vider' })
+}</div>`
+)
+);
+}
+function ldevPageVil() {
+const ex =
+ldvB('demo', 'Village d’exemple') +
+ldvB('demoniv', 'Au niveau de l’île') +
+ldvB('rangerG', 'Ranger au plan', { off: planGOn() ? '' : 'l’île au niveau 6 seulement' }) +
+ldvB('avantG', 'Remettre comme avant', { off: save.vilG0 ? '' : 'rien à remettre' });
+return (
+ldvR(
+'Bâtiments',
+ldvB('btout', 'Tous +1 niveau') + ldvB('bmax', 'Tous au max') + ldvB('chfin', 'Finir les chantiers')
+) +
+ldvR('Évolution', ldvB('evo', 'Évolution +1 (le village s’écarte)')) +
+ldvR('Exemple', ex) +
+ldvR('Arrivées', ldvB('inv5', '5 décors dans l’inventaire') + ldvB('beb', 'Une bande de bébés dragons')) +
+ldvZone(
+ldvR(
+'Effacer',
+ldvB('clear', 'Tout ranger') +
+ldvB('flat', 'Aplanir le relief') +
+(razPeut()
+? ldvB('raz', 'Remettre mon île à zéro')
+: ldvB('raz', 'Remettre mon île à zéro', { off: 'ta vraie île, chez toi, chef' })),
+'ldv-rge'
+)
+)
+);
+}
+function ldevPageCrew() {
+return (
+ldvL('Coéquipier', 'Un faux coéquipier qui me suit', '', ldvI('faux', !!LN.faux)) +
+ldvL(
+'Un pote',
+'Simuler un pote sur l’île',
+'il apparaît aussi dans « qui est dessus »',
+ldvI('pote', !!CREW.simPote)
+) +
+ldvL('Crew', 'Mon île devient un crew', 'sans réseau', ldvI('celsim', !!CREW.simCel)) +
+ldvL('Membres', '5 membres de plus au palais', LDEV_SIM.join(', '), ldvI('sim5', !!CREW.simMembres)) +
+ldvL('Salon', 'Ouvrir un salon par mot', '', ldvFl('data-a', 'salon'))
+);
+}
+function ldevPageRendu() {
+const rn = ldevCol(rnDevHtml),
+pal = ldevCol(palDevHtml),
+r = rn.find(x => x.id === 'rn:r'),
+pn = rn.find(x => x.id === 'rn:panne');
+let h = '';
+if (pn) h += ldvR('Nouveau rendu', ldvB('rn:panne', ldvLab(pn.txt), { off: 'à dire à Claude' }));
+if (r)
+h += ldvL(
+'Nouveau rendu',
+ldvSw(r.txt).oui ? 'Allumé' : 'Éteint',
+'soleil, herbe, eau… ' + (rn.length - 1) + ' réglages',
+ldvI('rn:r', ldvSw(r.txt).oui) + (rn.length > 1 ? ldvFl('data-p', 'rn') : '')
+);
+h += ldvL('La roue', 'Monde flou derrière', 'sinon un voile brun (si ça rame)', ldvI('rflou', !!ROUE.flou));
+if (pal.length) h += ldvR('Paliers', pal.map(x => ldvB(x.id, x.txt.replace(/^Palier /, ''), { on: x.on })).join(''));
+h += ldvL('Charte', 'La charte du pivert', 'la planche des couleurs', ldvFl('data-a', 'charte'));
+h +=
+`<div class="ldv-st">Dans l’onglet « Île d’essai »</div>` +
+ldvL('Essais', 'Îles d’essai · mot secret · essai des packs', '', ldvFl('data-o', 'essai'));
+return h;
+}
+function ldevPageRn() {
+const rn = ldevCol(rnDevHtml).filter(x => x.id !== 'rn:r');
+return {
+titre: 'Nouveau rendu',
+retour: 1,
+corps:
+rn
+.filter(x => ldvSw(x.txt))
+.map(x =>
+ldvL('', ldvSw(x.txt).nom.replace(/^Taille de la 3D$/, 'Taille de la 3D'), '', ldvI(x.id, ldvSw(x.txt).oui))
+)
+.join('') +
+ldvR(
+'Outils',
+rn
+.filter(x => !ldvSw(x.txt))
+.map(x => ldvItem(x, { chip: 1 }))
+.join('')
+)
+};
+}
+function ldevPageEssai() {
+const pk = ldevCol(packsDevHtml)[0];
+return (
 essaiDevHtml() +
-packsDevHtml(B) +
-vieDevHtml(B) +
-l5DevHtml(B) +
-l4DevHtml(B) +
-l3DevHtml(B) +
-qtDevHtml(B) +
-rnDevHtml(B) +
-palDevHtml(B) +
-B('charte', 'La charte du pivert') +
-B('rflou', 'La roue : monde flou derrière : ' + (ROUE.flou ? 'oui' : 'non (voile brun)'), ROUE.flou) +
-B('fly', 'Vol libre : ' + (dev.fly ? 'oui' : 'non'), dev.fly) +
-B('fast', 'Vitesse ×3 : ' + (ldev.fast ? 'oui' : 'non'), ldev.fast) +
-B('clip', 'Traverser tout : ' + (ldev.clip ? 'oui' : 'non'), ldev.clip) +
-B('faux', 'Faux coéquipier : ' + (LN.faux ? 'oui' : 'non'), LN.faux) +
-B('pote', 'Simuler un pote sur l’île : ' + (CREW.simPote ? 'oui' : 'non'), !!CREW.simPote) +
-B('celsim', CREW.simCel ? 'Arrêter le crew sans réseau' : 'Devenir un crew sans réseau', !!CREW.simCel) +
-B('sim5', 'Simuler 5 membres dans mon crew : ' + (CREW.simMembres ? 'oui' : 'non'), !!CREW.simMembres) +
-B('salon', 'Salon par mot (outil DEV)') +
-B('hv', 'Remplir les récoltes') +
-B('beb', 'Faire venir une bande de bébés dragons') +
-B('gold', '+1000 or') +
-B('mat', '+500 Alzium et +500 Marbrufle') +
-B('ren', '+200 renom') +
-B('bmax', 'Bâtiments au max') +
-B('evo', 'Évolution +1 (le village s’écarte)') +
-B('btout', 'Tous les bâtiments +1 niveau') +
-B('chfin', 'Finir tous les chantiers') +
-B('sh', '+500 éclats (' + EL[tHero].hero + ')') +
-B('loot', all ? 'Vider le musée' : 'Tout le butin', all) +
-B('wmax', "Maxer l'arme en main") +
-B('hmax', 'Maxer ' + EL[tHero].hero) +
-B('zero', 'Arbres à zéro') +
-(razPeut() ? B('raz', 'Remettre mon île à zéro') : '') +
-B('demo', "Village d'exemple") +
-B('demoniv', "Village d'exemple au niveau de l'île") +
-(planGOn() ? B('rangerG', 'Ranger au plan du village') : '') +
-(save.vilG0 ? B('avantG', 'Remettre comme avant') : '') +
-B('inv5', '5 décors dans l’inventaire') +
-B('clear', 'Tout ranger') +
-B('flat', 'Aplanir le relief') +
-B('home', 'Aller à la maison') +
-B('gate', 'Aller aux portails') +
-B('off', 'Quitter le mode dev');
-$('lDevP')
-.querySelectorAll('.dv')
-.forEach(
-b =>
-(b.onclick = () => {
-const a = b.dataset.a;
-if (VISIT.on && LDEV_ILE.includes(a)) return;
+(pk
+? ldvL('Packs', 'Essai des packs', 'les arbres et l’herbe des packs, île d’essai', ldvI('pks', ldvSw(pk.txt).oui))
+: '')
+);
+}
+function ldevJoueurs() {
+const L = [],
+f = LN.av || {};
+for (const o of LN.list || []) {
+if (o.me || !o.peer) continue;
+const a = f[o.peer];
+L.push({
+peer: o.peer,
+nm: o.nm || EL[o.el].hero,
+here: !!o.here,
+st: o.st,
+d: a ? Math.hypot(a.x - LB.x, a.z - LB.z) : null,
+faux: o.peer === 'faux'
+});
+}
+return L;
+}
+function ldevPageJou() {
+if (!dvChef()) return `<p class="ldv-note">Cet onglet est au chef de l’île.</p>`;
+const J = (LDEV.jl = ldevJoueurs()),
+dv = (DVJ && DVJ.dev) || [];
+let h = J.length
+? J.map((j, i) => {
+const part = typeof jeuEnPartie === 'function' && jeuEnPartie(j.st),
+off = part ? 'en partie' : j.here ? '' : 'arrive…',
+c = CHARTE.CREW[(i + 1) % CHARTE.CREW.length];
+return `<div class="ldv-l ldv-jou"><i class="ldv-pt" style="background:${c}"></i><div class="ldv-t"><b>${ldvEsc(j.nm)}</b><small>${ldvEsc(
+(j.d != null ? Math.round(j.d) + ' m · ' : '') + (part || (j.here ? 'sur l’île' : 'arrive…'))
+)}</small></div><div class="ldv-c">${ldvB('jou:va:' + i, 'Aller vers lui', { off })}${ldvB('jou:viens:' + i, 'Le faire venir', { off })}</div><span class="ldv-dvl">DEV</span>${ldvI(
+'jou:dev:' + i,
+dv.includes(j.peer)
+)}</div>`;
+}).join('')
+: `<p class="ldv-note">Personne d’autre sur l’île. Pour voir : onglet « Crew », « Simuler un pote sur l’île ».</p>`;
+h += ldvR(
+'Me téléporter',
+ldvB('jou:carte', 'Sur la carte') + ldvB('home', 'La maison') + ldvB('gate', 'Les portails')
+);
+h += `<div class="ldv-bas">${ldvB('jou:devx', 'Retirer le DEV à tous', { off: dv.length ? '' : 'personne n’a le DEV' })}</div>`;
+return h;
+}
+function ldevPageRec() {
+const R = (save.devRec || []).filter(a => typeof a === 'string');
+if (!R.length) return `<p class="ldv-note">Les 6 derniers boutons touchés viendront ici.</p>`;
+const tout = ldevToutesPages(),
+m = {};
+for (const h of tout) {
+const re = /<button class="dv[^"]*"[^>]*data-a="([^"]+)"[^>]*>[\s\S]*?<\/button>/g;
+let x;
+while ((x = re.exec(h))) if (!m[x[1]]) m[x[1]] = x[0];
+}
+return `<div class="ldv-c ldv-rec">${R.map(a => m[a] || '').join('')}</div>`;
+}
+const LDEV_TITRES = {
+rec: ['Récents', ''],
+livre: ['Le livre', 'île d’essai'],
+moi: ['Moi', 'marche aussi chez les autres'],
+res: ['Ressources', ''],
+vil: ['Village', 'chez moi seulement'],
+crew: ['Crew', 'sans réseau, pour voir'],
+jou: ['Joueurs', 'chef de l’île'],
+rendu: ['Rendu', ''],
+essai: ['Île d’essai', '']
+};
+function ldevPage(o) {
+if (o === 'livre' && LDEV.lot) return ldevPageLot(LDEV.lot);
+if (o === 'rendu' && LDEV.sous === 'rn') return ldevPageRn();
+const f = {
+rec: ldevPageRec,
+livre: ldevPageLivre,
+moi: ldevPageMoi,
+res: ldevPageRes,
+vil: ldevPageVil,
+crew: ldevPageCrew,
+jou: ldevPageJou,
+rendu: ldevPageRendu,
+essai: ldevPageEssai
+}[o];
+return { titre: LDEV_TITRES[o][0], pas: LDEV_TITRES[o][1], corps: f ? f() : '' };
+}
+function ldevToutesPages() {
+const g = { lot: LDEV.lot, sous: LDEV.sous },
+H = [];
+for (const [o] of LDEV_ONG)
+if (o !== 'rec') {
+LDEV.lot = LDEV.sous = '';
+H.push(ldevPage(o).corps);
+}
+for (const L of LDEV_LOTS) {
+LDEV.lot = L.k;
+const p = ldevPageLot(L.k);
+H.push((p.sw || '') + p.corps);
+}
+LDEV.lot = '';
+LDEV.sous = 'rn';
+H.push(ldevPage('rendu').corps);
+LDEV.lot = g.lot;
+LDEV.sous = g.sous;
+return H;
+}
+function ldevIds() {
+const s = new Set();
+for (const h of ldevToutesPages())
+for (const m of h.matchAll(/data-a="([^"]+)"/g)) s.add(m[1].replace(/&amp;/g, '&'));
+s.add('off');
+return [...s];
+}
+function ldevOng() {
+const o = save.devOng;
+return LDEV_ONG.some(x => x[0] === o) && (o !== 'jou' || dvChef()) ? o : 'livre';
+}
+function ldevDraw() {
+const P = $('lDevP');
+P.classList.add('ldv');
+const o = ldevOng(),
+pg = ldevPage(o),
+lots = ldevLots(),
+nbJ = ldevJoueurs().length;
+const bad = k =>
+k === 'livre' && lots.length
+? `<em class="ldv-bd">${lots.filter(x => x.oui).length}/${lots.length}</em>`
+: k === 'jou' && nbJ
+? `<em class="ldv-bd ldv-bdb">${nbJ}</em>`
+: '';
+P.innerHTML =
+`<nav class="ldv-nav"><div class="ldv-mt">Menu <b>DEV</b></div>` +
+LDEV_ONG.filter(([k]) => k !== 'jou' || dvChef())
+.map(
+([k, ic, nom]) =>
+`<button class="ldv-o${k === o ? ' on' : ''}" data-o="${k}"><i>${ic}</i>${nom}${bad(k)}</button>`
+)
+.join('') +
+`<button class="dv ldv-off" data-a="off">Quitter le mode dev</button></nav>` +
+`<section class="ldv-pg"><header class="ldv-h">${pg.retour ? `<button class="ldv-ret" data-r="1" aria-label="revenir">‹</button>` : ''}<h2>${ldvEsc(pg.titre)}</h2>${
+pg.sw ? `<span class="ldv-hsw">${pg.sw}</span>` : ''
+}${pg.pas ? `<span class="ldv-pas">${ldvEsc(pg.pas)}</span>` : ''}<button class="dv ldv-x" data-a="x" aria-label="fermer">✕</button></header><div class="ldv-corps">${pg.corps}</div></section>`;
+for (const b of P.querySelectorAll('[data-o]'))
+b.onclick = () => {
+save.devOng = b.dataset.o;
+LDEV.lot = LDEV.sous = '';
+LDEV.arm = '';
+persist();
+ldevDraw();
+};
+for (const b of P.querySelectorAll('[data-l]'))
+b.onclick = () => {
+LDEV.lot = b.dataset.l;
+ldevDraw();
+};
+for (const b of P.querySelectorAll('[data-p]'))
+b.onclick = () => {
+LDEV.sous = b.dataset.p;
+ldevDraw();
+};
+for (const b of P.querySelectorAll('[data-r]'))
+b.onclick = () => {
+LDEV.lot = LDEV.sous = '';
+ldevDraw();
+};
+for (const b of P.querySelectorAll('[data-a]')) b.onclick = () => ldevClic(b.dataset.a);
+essaiDevLier();
+}
+function ldevClic(a) {
+if (!a || ldvAilleurs(a)) return;
+if (ldvRouge(a) && LDEV.arm !== a) {
+LDEV.arm = a;
+LDEV.armT = performance.now();
+ldevDraw();
+setTimeout(() => {
+if (LDEV.arm === a && performance.now() - LDEV.armT >= 3900) {
+LDEV.arm = '';
+if (!$('lDevP').hidden && save.dev) ldevDraw();
+}
+}, 4000);
+return;
+}
+LDEV.arm = '';
+if (!['x', 'off'].includes(a) && !/^(jou:|loot:)/.test(a))
+save.devRec = [a].concat((save.devRec || []).filter(r => r !== a)).slice(0, 6);
+ldevAct(a);
+}
+function ldevAct(a) {
+if (ldvAilleurs(a)) return;
 if (a === 'raz') return razOuvrir();
 if (a === 'charte') return charteVoir();
 if (a === 'x') {
@@ -52924,9 +53834,7 @@ toast(CREW.simPote ? 'Un pote (simulé) est sur l’île' : 'Le pote simulé est
 } else if (a === 'celsim') {
 CREW.simCel = !CREW.simCel;
 crewPalais(true);
-toast(
-CREW.simCel ? 'Ton île est un crew (sans réseau, pour voir)' : 'Ton île est redevenue seule (sans réseau)'
-);
+toast(CREW.simCel ? 'Ton île est un crew (sans réseau, pour voir)' : 'Ton île est redevenue seule (sans réseau)');
 } else if (a === 'sim5') {
 const t = Date.now();
 CREW.simMembres = CREW.simMembres
@@ -52947,6 +53855,10 @@ toast('Récoltes remplies');
 } else if (a === 'mat') {
 matGagner({ az: 500, mb: 500 });
 toast('+500 Alzium et +500 Marbrufle');
+} else if (a === 'mat:az' || a === 'mat:mb') {
+matGagner(a === 'mat:az' ? { az: 500 } : { mb: 500 });
+toast(a === 'mat:az' ? '+500 Alzium' : '+500 Marbrufle');
+} else if (ldevJou(a)) {
 } else if (a === 'gold') {
 save.gold += 1000;
 toast('+1000 or');
@@ -52969,8 +53881,7 @@ vilRe(o);
 toast('Tous les bâtiments au niveau maximum');
 } else if (a === 'evo') {
 const H = save.vil.find(o => o.t === 'hall' && !o.o);
-if (!H || lvOf(H) >= (CAT.hall.mx || 6))
-toast(H ? 'Le Hall est au niveau maximum' : 'Pas de Hall sur l’île');
+if (!H || lvOf(H) >= (CAT.hall.mx || 6)) toast(H ? 'Le Hall est au niveau maximum' : 'Pas de Hall sur l’île');
 else {
 H.l = lvOf(H) + 1;
 delete H.ch;
@@ -53013,12 +53924,12 @@ toast('5 décors dans l’inventaire');
 save.sh[tHero] += 500;
 toast('+500 éclats pour ' + EL[tHero].hero);
 } else if (a === 'loot') {
-if (all) save.loot = {};
+if (ldvButinPlein()) save.loot = {};
 else {
 for (const L of LOOT) save.loot[L[0]] = save.loot[L[0]] || 1;
 for (const e of HEROS) save.loot['etoile_' + e] = 1;
 }
-toast(all ? 'Musée vidé' : 'Tout le butin est au musée');
+toast(!Object.keys(save.loot).length ? 'Musée vidé' : 'Tout le butin est au musée');
 } else if (a === 'wmax') {
 armNodes(tWeap).forEach(n => (save.wl[tWeap][n.id] = n.max));
 ET.nodes.forEach(n => (save.we[n.id] = n.max));
@@ -53055,14 +53966,12 @@ ldev.fast = ldev.clip = false;
 LN.faux = false;
 CREW.simPote = '';
 $('lDevP').hidden = true;
+if (LN.devPrete) dvRendre();
 }
 persist();
 syncHeroes();
 lobSync();
 if (save.dev) ldevDraw();
-})
-);
-essaiDevLier();
 }
 function charteVoir() {
 $('lDevP').hidden = true;
@@ -53078,6 +53987,130 @@ CHARTE.planche() +
 '<button class="pv-btn neutre" data-a="pvx" style="position:fixed;top:14px;right:16px;min-height:40px;padding:4px 16px">Fermer ✕</button>';
 d.hidden = false;
 d.querySelector('[data-a=pvx]').onclick = () => (d.hidden = true);
+}
+const DVJ = { dev: [], vi: null, n: 0 };
+function ldevPub() {
+const vus = new Set(ldevJoueurs().map(j => j.peer));
+DVJ.dev = DVJ.dev.filter(p => vus.has(p));
+npub({ dvj: { dev: DVJ.dev.filter(p => p !== 'faux'), vi: DVJ.vi, io: lobIsle() } });
+}
+function ldevJou(a) {
+if (typeof a !== 'string' || !a.startsWith('jou:')) return false;
+if (!dvChef()) return true;
+if (a === 'jou:carte') {
+ldevCarte();
+return true;
+}
+if (a === 'jou:devx') {
+DVJ.dev = [];
+ldevPub();
+toast('Plus personne n’a le DEV');
+return true;
+}
+const m = /^jou:(va|viens|dev):(\d+)$/.exec(a),
+j = m && LDEV.jl[+m[2]];
+if (!j) return true;
+const o = (LN.av || {})[j.peer];
+if (m[1] === 'dev') {
+const on = !DVJ.dev.includes(j.peer);
+DVJ.dev = on ? DVJ.dev.concat(j.peer) : DVJ.dev.filter(p => p !== j.peer);
+ldevPub();
+toast(on ? j.nm + ' a le DEV' : 'Le DEV est repris à ' + j.nm);
+return true;
+}
+if (!o || !j.here || (typeof jeuEnPartie === 'function' && jeuEnPartie(j.st)))
+return (toast(j.nm + ' est en partie'), true);
+if (m[1] === 'va') {
+ldevPose(o.x + 1.6, o.z + 1.6);
+toast('Te voilà à côté de ' + j.nm);
+} else {
+const x = r1(LB.x + Math.sin(LB.yaw) * -2),
+z = r1(LB.z + Math.cos(LB.yaw) * -2);
+if (j.faux && LN.fauxO) {
+Object.assign(LN.fauxO, { x, z, r: 3, tR: 12, init: true });
+o.x = x;
+o.z = z;
+} else {
+DVJ.vi = { n: ++DVJ.n, a: j.peer, x, z };
+ldevPub();
+}
+toast(j.nm + ' arrive à côté de toi');
+}
+return true;
+}
+function ldevPose(x, z) {
+LB.x = x;
+LB.z = z;
+LB.y = walkAt(x, z, 1e9);
+}
+function ldevCarte() {
+$('lDevP').hidden = true;
+let d = $('ldvCarte');
+if (!d) {
+d = document.createElement('div');
+d.id = 'ldvCarte';
+d.innerHTML =
+'<canvas width="720" height="720"></canvas><p>Touche un endroit de l’île</p><button class="dv" data-a="x">✕</button>';
+document.body.appendChild(d);
+}
+const cv = d.querySelector('canvas');
+lobMini(cv.getContext('2d'), 720, true);
+d.hidden = false;
+d.querySelector('[data-a=x]').onclick = () => (d.hidden = true);
+cv.onpointerdown = e => {
+const r = cv.getBoundingClientRect(),
+k = 104 / lobView(),
+x = (((e.clientX - r.left) * 208) / r.width - 104) / k,
+z = (((e.clientY - r.top) * 208) / r.height - 104) / k,
+q = Math.hypot(x, z) > RI - 2 ? (RI - 2) / Math.hypot(x, z) : 1;
+ldevPose(x * q, z * q);
+d.hidden = true;
+toast('Téléporté');
+};
+}
+function dvRecu(p, pr, isle, host, mineFirst) {
+if (mineFirst || !host || p !== host || p.faux || !isle || !LN.me) return false;
+const d = pr && pr.dvj;
+if (!d || typeof d !== 'object' || d.io !== isle) return false;
+const v = d.vi;
+if (
+v &&
+typeof v === 'object' &&
+Number.isInteger(v.n) &&
+v.a === LN.me &&
+[v.x, v.z].every(n => Number.isFinite(n) && Math.abs(n) < 2000)
+) {
+const k = String(p.peer) + ':' + v.n;
+if (LN.viVu !== k) {
+LN.viVu = k;
+ldevPose(v.x, v.z);
+toast((nmClean(pr.nm) || 'Le chef') + ' t’a fait venir');
+toastT = 4;
+}
+}
+return Array.isArray(d.dev) && d.dev.length <= 40 && d.dev.includes(LN.me);
+}
+function dvFin(on) {
+if (on && !LN.devPrete) {
+if (!save.devPret) save.devPret = { d: save.dev === true, o: save.devOk === true };
+LN.devPrete = true;
+save.dev = save.devOk = true;
+persist();
+lobSync();
+toast('Le chef t’a donné le DEV');
+} else if (!on && (LN.devPrete || save.devPret)) dvRendre();
+}
+function dvRendre() {
+const r = save.devPret;
+LN.devPrete = false;
+if (r) {
+save.dev = r.d === true;
+save.devOk = r.o === true;
+delete save.devPret;
+}
+persist();
+lobSync();
+if (!save.dev) $('lDevP').hidden = true;
 }
 const mg = $('mini').getContext('2d'),
 mapC = $('mapC'),
@@ -53462,7 +54495,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V22.20', secret: devSecret }
+version: { texte: 'V22.21', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -62027,6 +63060,7 @@ const mineFirst =
 !host || (LN.ls > 0 && (LN.ls < +host.presence.ls || (LN.ls === +host.presence.ls && !!me && me.peer < host.peer)));
 LN.me = me ? me.peer : '';
 if (oth.length > LN.n - 1 && LN.isl && LN.islStr) npub({ isl: LN.isl });
+if (oth.length > LN.n - 1 && mineFirst && typeof DVJ === 'object' && (DVJ.dev.length || DVJ.vi)) ldevPub();
 LN.n = oth.length + 1;
 LN.host = mineFirst ? LN.me : host.peer;
 if (LB.on && !crewSalonOn()) {
@@ -62138,6 +63172,7 @@ host: mineFirst,
 ar: arsOf(PT.dernier || jeuPremier)
 }
 ];
+let dvVu = false;
 for (const p of oth) {
 const pr = p.presence,
 el = HEROS.includes(pr.el) ? pr.el : 'feu',
@@ -62151,6 +63186,7 @@ q.length >= 4 &&
 q.slice(0, 4).every(Number.isFinite);
 const nm = p.faux ? String(pr.nm) : nmClean(pr.nm);
 LN.list.push({
+peer: p.peer,
 nm,
 el,
 ee,
@@ -62162,6 +63198,7 @@ ar: Array.isArray(pr.ar) ? pr.ar.filter(w => typeof w === 'string' && WT[w]).sli
 pa: typeof pr.pa === 'string' ? pr.pa.replace(/[<>&"]/g, '').slice(0, 60) : ''
 });
 if (on) {
+if (dvRecu(p, pr, isle, host, mineFirst)) dvVu = true;
 lobPgRecu(p, pr, nm || EL[el].hero, now);
 cbNetRecu(p, pr, now);
 }
@@ -62232,6 +63269,7 @@ lob.remove(LN.av[k].g);
 delete LN.av[k];
 cbNetOubli(k);
 }
+dvFin(dvVu);
 lobPgMaj(now);
 if (LB.on) {
 let pl = [],
