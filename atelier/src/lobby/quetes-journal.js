@@ -282,7 +282,10 @@ function qjActionHistoire() {
     aller = c ? { texte: 'Y ALLER', sous: c.nom ? 'vers ' + c.nom : '', fait: () => qjAller(c) } : null;
   if (E.t === 'acteur')
     return pres
-      ? { texte: 'ÉCOUTER ' + ({ zephyr: 'ZÉPHYR', braise: 'BRAISE' }[E.qui] || 'LE GARDIEN'), fait: () => qtChapParler(E.qui) }
+      ? {
+          texte: 'ÉCOUTER ' + ({ zephyr: 'ZÉPHYR', braise: 'BRAISE' }[E.qui] || 'LE GARDIEN'),
+          fait: () => qtChapParler(E.qui)
+        }
       : aller;
   if (E.t === 'contribuer') {
     const M = qtChapManque();

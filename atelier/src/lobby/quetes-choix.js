@@ -67,6 +67,7 @@ function qtChoisir(ch) {
     SND.play('tick');
     return false;
   }
+  if (!(typeof L7 === 'object' && L7.decide) && typeof l7Voter === 'function' && l7Voter(ch)) return true; // (lot D) le vote de la Mairie
   if (C.cout && !matPayer(C.cout, 'quete')) return false;
   v.ch = ch;
   v.st = 'part';

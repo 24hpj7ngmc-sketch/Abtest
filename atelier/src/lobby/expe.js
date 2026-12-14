@@ -121,7 +121,8 @@ const l5Comps = () => L4_COMPS.filter(e => !l4CompPourquoi(e));
 function l5Pourquoi(i, e, dk) {
   if (!l5On()) return 'Le lot est éteint';
   if (!l5Bati()) return 'Le Port n’est pas encore bâti';
-  if (typeof qsSansBateau === 'function' && qsSansBateau()) return 'Il manque un bateau : le chapitre 3 de l’histoire en donne un'; // (lot A)
+  if (typeof qsSansBateau === 'function' && qsSansBateau())
+    return 'Il manque un bateau : le chapitre 3 de l’histoire en donne un'; // (lot A)
   if (!l5Libre())
     return l5Rentre()
       ? 'Décharge d’abord le butin du bateau'

@@ -498,6 +498,7 @@ function crewIleMaisons(v) {
 }
 function crewRecu(code, v) {
   if (code !== CREW.code) return;
+  if (typeof l7Recu === 'function' && v && typeof v === 'object') l7Recu(v); // (lot D) iles/<code>/six
   clearTimeout(CR.to);
   const uid = crewUid();
   if (!v || typeof v !== 'object' || !v.ile) {
@@ -612,6 +613,7 @@ function crewApplique(v, rawI) {
 function crewHomeRecu(v) {
   if (!v || typeof v !== 'object' || !v.ile) return;
   CR.hv = v;
+  if (typeof l7Recu === 'function') l7Recu(v); // (lot D) iles/<code>/six
   if (typeof metRecuChez === 'function') metRecuChez(v); // (île vivante) la répartition des villageois : la plus récente gagne
   if (typeof absRecu === 'function') absRecu(save.monCrew);
   if (NU() && NU().etat === 'ok') journalElague(save.monCrew, v.journal, v.ici);

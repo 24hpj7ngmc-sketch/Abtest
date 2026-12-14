@@ -321,8 +321,18 @@ const RACINE = path.resolve(__dirname, '..', '..'),
         ['trophees', 16, 0.5, 3.4, -0.04]
       ];
       let i = 1;
-      for (const [id, D, da, haut, pitch] of V) {
-        await p.evaluate(a => __panneau(...a), [id, D, da, haut, pitch]);
+      for (const [id, , da] of V) {
+        // le centre de la place, vu du côté de son panneau, d'une distance faite pour sa taille
+        await p.evaluate(
+          ([id, da]) => {
+            const g = __g(),
+              G = g.LM.sites[id],
+              S = G.S,
+              a = Math.atan2(G.pan.x - S.x, G.pan.z - S.z) + da;
+            __regarde(S.x, S.z, S.rc * 2.3 + 7, a, S.rc * 0.75 + 2.5, -0.13);
+          },
+          [id, da]
+        );
         await img(36);
         await shot(String(i++).padStart(2, '0') + '-' + id);
       }
@@ -409,6 +419,123 @@ const RACINE = path.resolve(__dirname, '..', '..'),
       });
       await img(60);
       await shot('42-ile-du-ciel');
+    }
+    if (n === 'C') {
+      // C · le gardien des nuages : le combat vu du belvédère (3 phases), de loin, le Colisée et son masque, le DEV
+      const devant = async (nom, recul, haut, pitch, att) => {
+        await p.evaluate(
+          ([recul, haut, pitch, att]) => {
+            const g = __g(),
+              B = g.lcLieu('belvedere'),
+              P = g.LC.P,
+              a = Math.atan2(B.x - P.x, B.z - P.z),
+              x = B.x + Math.sin(a) * recul,
+              z = B.z + Math.cos(a) * recul;
+            g.LC.prochain = att ? 0 : 99;
+            __vue(x, g.hAt(x, z) + haut, z, a, pitch, 'jour');
+          },
+          [recul, haut, pitch, att]
+        );
+        await img(30);
+        await shot(nom);
+      };
+      await p.evaluate(() => {
+        const g = __g();
+        g.lbDev('lb:ouvrir');
+        g.lcDev('lc:boss');
+        g.lcDebut('histoire');
+      });
+      await img(40);
+      await devant('1-gardien-du-belvedere', 0, 1.7, 0.32, 0);
+      await devant('2-gardien-de-loin', 60, 30, 0.02, 0);
+      await p.evaluate(() => __g().lcDev('lc:phase'));
+      await devant('3-orage-eclairs', 0, 1.7, 0.1, 1);
+      await p.evaluate(() => __g().lcDev('lc:phase'));
+      await devant('4-masque-fendu', 0, 1.7, 0.32, 0);
+      await p.evaluate(() => {
+        const g = __g();
+        g.lcDev('lc:gagne');
+        g.qtChapAgir('colisee');
+        g.L3.sale = 1;
+      });
+      await img(40);
+      await p.evaluate(() => __panneau('colisee', 30, 0.3, 7, 0.02));
+      await img(40);
+      await shot('5-colisee-masque');
+      await p.evaluate(() => {
+        __g().l3PageOuvrir('colisee');
+      });
+      await img(10);
+      await shot('6-page-colisee');
+      await p.evaluate(() => {
+        __g().l3PageFermer();
+        __dev('lc');
+      });
+      await img(6);
+      await shot('7-dev');
+      await p.evaluate(() => __devFin());
+    }
+    if (n === 'D') {
+      // D · le crew (serveur factice, comme tests/runfinal.js) : l'Arène contre un pote et le classement, le coffre du crew, le DEV
+      await p.evaluate(() => {
+        const g = __g(),
+          N = g.NUAGE,
+          pose = (o, k, v) => {
+            try {
+              Object.defineProperty(o, k, { value: v, configurable: true, writable: true });
+            } catch (_) {
+              o[k] = v;
+            }
+          };
+        pose(N, 'actif', true);
+        pose(N, 'uid', 'moi');
+        pose(N, 'ecrire', () => Promise.resolve());
+        g.save.monCrew = 'ESSAI1';
+        g.CREW.home = true;
+        g.CREW.membres = { moi: {}, bob: {}, lea: {} };
+        const w = g.l6Sem();
+        g.l7Recu({
+          essai: 1,
+          ile: {},
+          six: {
+            arene: { bob: { w, g: 4, p: 5, c: { attaque: 9 }, nom: 'Bob' }, lea: { w, g: 2, p: 4, c: { feinte: 5 }, nom: 'Léa' } },
+            coffre: { bob: { or: 1200, az: 80, nom: 'Bob' }, lea: { or: 400, mb: 60, nom: 'Léa' } }
+          }
+        });
+        g.lbDev('lb:ouvrir');
+        g.L6.duel = null;
+        g.l3PageFermer();
+        __panneau('arene', 12, 0.3, 3, 0);
+        g.l3PageOuvrir('arene');
+        g.PORTAILMENU.aller(document.getElementById('l3V'), 'duel');
+      });
+      await img(14);
+      await shot('1-arene-potes-classement');
+      await p.evaluate(() => {
+        const g = __g();
+        g.l7DuelPote('bob');
+        g.l6DuelCoup('parade');
+        g.l3PageOuvrir('arene');
+        g.PORTAILMENU.aller(document.getElementById('l3V'), 'duel');
+      });
+      await img(10);
+      await shot('2-duel-contre-bob');
+      await p.evaluate(() => {
+        const g = __g();
+        g.l3PageFermer();
+        __panneau('coffre', 12, 0.3, 3, 0);
+        g.l3PageOuvrir('coffre');
+        g.PORTAILMENU.aller(document.getElementById('l3V'), 'cof');
+      });
+      await img(10);
+      await shot('3-coffre-du-crew');
+      await p.evaluate(() => {
+        __g().l3PageFermer();
+        __dev('ld');
+      });
+      await img(6);
+      await shot('4-dev');
+      await p.evaluate(() => __devFin());
     }
     console.log(n, Math.round((Date.now() - t0) / 1000) + ' s');
   }

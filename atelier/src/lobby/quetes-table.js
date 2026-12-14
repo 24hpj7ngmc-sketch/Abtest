@@ -657,7 +657,8 @@ const QT_CHAP = [
     de: 4,
     si: 'forge', // (lot A) il s'ouvre quand la Forge est bâtie (lot B), au niveau 4
     n: 'Le secret de la Forge',
-    resume: 'Braise montre un plan à moitié brûlé : Cœur-de-Braise, une arme légendaire brisée en trois. Le crew en ramène les morceaux de trois îlots.',
+    resume:
+      'Braise montre un plan à moitié brûlé : Cœur-de-Braise, une arme légendaire brisée en trois. Le crew en ramène les morceaux de trois îlots.',
     debut: [
       'Braise déroule un plan noirci sur l’enclume. On y devine une épée, et un nom : Cœur-de-Braise.',
       '« Brisée en trois, il y a très longtemps. La garde, la lame, et le cœur : une braise qui ne s’éteint jamais. Les morceaux sont sur des îlots. »'

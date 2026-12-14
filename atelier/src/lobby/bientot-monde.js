@@ -344,7 +344,13 @@ function lmObjets() {
   LM.reste = false;
   for (const S of plan) {
     const e = l3Etat(S.id),
-      sig = e + '|' + Math.round(S.x * 10) + ',' + Math.round(S.z * 10) + (typeof l6Sig === 'function' ? l6Sig(S.id, e) : '');
+      sig =
+        e +
+        '|' +
+        Math.round(S.x * 10) +
+        ',' +
+        Math.round(S.z * 10) +
+        (typeof l6Sig === 'function' ? l6Sig(S.id, e) : '');
     let G = LM.sites[S.id];
     // (le livre, lot 5) le Port bâti est dessiné par lobby/expe-monde.js : plus de chantier à sa place
     if (S.id === 'port' && e === 'bati') {

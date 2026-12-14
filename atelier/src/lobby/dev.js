@@ -136,6 +136,14 @@ const LDEV_LOTS = [
       ['Colisée', ['lc:sem']],
       ['Zéro', ['lc:raz']]
     ]
+  },
+  {
+    k: 'ld',
+    n: 'D',
+    nom: 'Tout compte pour le crew',
+    f: () => (typeof ldDevHtml === 'function' ? ldDevHtml : null),
+    sw: 'ld:ld',
+    rub: [['Crew', ['ld:etat', 'ld:vote']]]
   }
 ];
 const ldvEsc = s =>
@@ -682,6 +690,8 @@ function ldevAct(a) {
     /* (lot B) */
   } else if (typeof lcDev === 'function' && lcDev(a)) {
     /* (lot C) */
+  } else if (typeof ldDev === 'function' && ldDev(a)) {
+    /* (lot D) */
   } else if (vieDev(a)) {
     // (le livre, lot 1) lobby/vie-village.js
   } else if (l5Dev(a)) {

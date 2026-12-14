@@ -153,7 +153,8 @@ function vieOptPose(k, v) {
 }
 function vieIci() {
   const e = window.ESSAI && window.ESSAI.essai && window.ESSAI.essai();
-  return !!(e && e.sorte === 'mien') && !(typeof VISIT === 'object' && VISIT.on);
+  if (e && e.sorte === 'mien' && !(typeof VISIT === 'object' && VISIT.on)) return true;
+  return typeof l7PoteIci === 'function' && l7PoteIci(e); // (lot D) le perso d'essai d'un pote, sur l'île d'essai qu'il a rejointe
 }
 const vieOn = () => vieIci() && vieOpts().l1 !== 0;
 // ---- la sauvegarde : save.vie (nouvelle clé ; les versions d'avant l'ignorent)

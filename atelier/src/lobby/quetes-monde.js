@@ -1072,4 +1072,7 @@ function qtImage(dt, t) {
   if (typeof qsImage === 'function') qsImage(dt, t, now); // (lot A)
 }
 // (lot A) où se passe le chapitre k : le brasero (1), la tanière (2), l'épave (3), la Forge (4), le Colisée (5)
-const qtChapLieuK = k => (k === 5 && typeof lcLieuK === 'function' ? lcLieuK() : ({ 2: 'taniere', 3: 'epave', 4: 'forge', 5: 'colisee' })[k] || 'brasero');
+const qtChapLieuK = k =>
+  k === 5 && typeof lcLieuK === 'function'
+    ? lcLieuK()
+    : { 2: 'taniere', 3: 'epave', 4: 'forge', 5: 'colisee' }[k] || 'brasero';

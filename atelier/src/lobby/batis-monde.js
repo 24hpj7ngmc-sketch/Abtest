@@ -43,9 +43,19 @@ function l6Obs(k) {
   if (f === 'garde') return [[0, 0, 1.9]];
   return (
     {
-      forge: [[0, -1.6, 3.4], [-2, 0.6, 1.2], [2.6, 2.2, 0.6]],
-      bains: [[0, -1, 4.2], [3.2, 3.4, 2]],
-      biblio: [[0, -1.5, 3.4], [-4.4, -0.4, 2.6]],
+      forge: [
+        [0, -1.6, 3.4],
+        [-2, 0.6, 1.2],
+        [2.6, 2.2, 0.6]
+      ],
+      bains: [
+        [0, -1, 4.2],
+        [3.2, 3.4, 2]
+      ],
+      biblio: [
+        [0, -1.5, 3.4],
+        [-4.4, -0.4, 2.6]
+      ],
       nid: [[0, -1, 7.2]],
       arene: anneau(9.6, 7.7, 22, 1.3, 0.32),
       colisee: anneau(10.4, 10.4, 24, 1.4, 0.18).concat(l6ChapFini(5) ? [[0, 0, 1.7]] : []),
@@ -53,7 +63,10 @@ function l6Obs(k) {
       tourdefis: [[0, 0, 4.6]],
       theatre: [[0, -4.2, 3.8]],
       marche: [[0, 0, 2.0]].concat(anneau(5.6, 5.6, 6, 1.4).map(o => [o[0], o[1], o[2]])),
-      coffre: [[0, -1.4, 2.8], [1.6, 2.0, 0.9]],
+      coffre: [
+        [0, -1.4, 2.8],
+        [1.6, 2.0, 0.9]
+      ],
       phare: [[0, 0, 2.8]],
       jardin: [[0, 0, 0.9]].concat(anneau(6.2, 6.2, 16, 1.0, 0.3)),
       auberge: [[0, -1.4, 3.6]],
@@ -189,7 +202,12 @@ function l6Etoiles(dt, R) {
     for (let i = 0; i < 6; i++) {
       const m = new THREE.Mesh(
         new THREE.BoxGeometry(0.25, 0.25, 7),
-        new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+        new THREE.MeshBasicMaterial({
+          color: 0xfff0b0,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
       );
       m.visible = false;
       L6M.ciel.add(m);

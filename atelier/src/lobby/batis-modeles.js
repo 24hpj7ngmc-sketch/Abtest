@@ -56,21 +56,36 @@
     toit2 = (b, y, w, d, h, c, c2) => {
       // (le prisme : profil dans (x, z), tiré selon y ; couché par r = −π/2 sur X, puis tourné d'un quart de tour : le faîte selon X)
       b.group({ p: [0, y, 0], r: [0, PI / 2, 0] }, () =>
-        b.add(K.prism([[-d / 2 - 0.3, 0], [d / 2 + 0.3, 0], [0, h]], w + 0.6), {
-          p: [0, 0, (w + 0.6) / 2],
-          r: [-PI / 2, 0, 0],
-          c: c || TUILE,
-          c2: c2 || TUILE2,
-          ch: 's',
-          jit: 0.03
-        })
+        b.add(
+          K.prism(
+            [
+              [-d / 2 - 0.3, 0],
+              [d / 2 + 0.3, 0],
+              [0, h]
+            ],
+            w + 0.6
+          ),
+          {
+            p: [0, 0, (w + 0.6) / 2],
+            r: [-PI / 2, 0, 0],
+            c: c || TUILE,
+            c2: c2 || TUILE2,
+            ch: 's',
+            jit: 0.03
+          }
+        )
       );
     },
     fanion = (b, parts, x, y, z, c, seed) => {
       b.add(K.cyl(0.06, 0.07, 2.2, 5), { p: [x, y + 1.1, z], c: BOISF, ch: 's' });
       const f = K.make(seed);
       f.add(K.box(1.1, 0.6, 0.04), { p: [x + 0.58, y + 1.85, z], c, ch: 's', jit: 0.02 });
-      parts.push({ name: 'fanion' + seed, b: f, pivot: [x, y + 1.85, z], anim: [{ k: 'rot', axis: 'y', amp: 0.25, sp: 1.6 }] });
+      parts.push({
+        name: 'fanion' + seed,
+        b: f,
+        pivot: [x, y + 1.85, z],
+        anim: [{ k: 'rot', axis: 'y', amp: 0.25, sp: 1.6 }]
+      });
     },
     caisse = (b, x, y, z, s, r) =>
       b.add(K.box(s, s, s), { p: [x, y + s / 2, z], r: [0, r || 0, 0], c: BOIS2, c2: 0xa87a48, ch: 's', jit: 0.05 });
@@ -93,7 +108,12 @@
     b.add(K.box(1.9, 1.0, 1.4), { p: [-2.0, 0.9, 0.6], c: STF, c2: STF2 });
     b.add(K.box(1.5, 0.2, 1.0), { p: [-2.0, 1.45, 0.6], c: 0xff5a1a, ch: 'g', jit: 0 });
     for (let i = 0; i < 6; i++)
-      b.add(K.oct(0.16), { p: [-2.5 + (i % 3) * 0.5, 1.6, 0.35 + Math.floor(i / 3) * 0.5], c: 0xffb04a, ch: 'g', jit: 0 });
+      b.add(K.oct(0.16), {
+        p: [-2.5 + (i % 3) * 0.5, 1.6, 0.35 + Math.floor(i / 3) * 0.5],
+        c: 0xffb04a,
+        ch: 'g',
+        jit: 0
+      });
     // l'enclume sur son billot
     b.add(K.cyl(0.45, 0.5, 0.8, 8), { p: [0.6, 0.8, 1.2], c: BOIS, c2: BOIS2, ch: 's' });
     b.add(K.box(1.1, 0.32, 0.45), { p: [0.6, 1.36, 1.2], c: FER, c2: FER2, ch: 's' });
@@ -137,11 +157,14 @@
     // le bassin du dehors, rond, avec des pierres chaudes
     b.add(K.cyl(1.9, 2.0, 0.6, 14), { p: [3.2, 0.3, 3.4], c: STF, c2: STF2 });
     b.add(K.cyl(1.6, 1.6, 0.1, 14), { p: [3.2, 0.62, 3.4], c: EAU, c2: EAU2, ch: 's', jit: 0 });
-    for (let i = 0; i < 5; i++) b.add(K.rock(0.4, 70 + i), { p: [3.2 + Math.sin(i * 1.3) * 2.1, 0.5, 3.4 + Math.cos(i * 1.3) * 2.1], c: STF });
+    for (let i = 0; i < 5; i++)
+      b.add(K.rock(0.4, 70 + i), { p: [3.2 + Math.sin(i * 1.3) * 2.1, 0.5, 3.4 + Math.cos(i * 1.3) * 2.1], c: STF });
     // les marches, les serviettes sur un banc
     b.add(K.box(2.4, 0.3, 0.8), { p: [0, 0.15, 3.3], c: STF, c2: STF2 });
     b.add(K.box(1.8, 0.4, 0.6), { p: [-3.0, 0.5, 3.2], c: BOIS2, ch: 's' });
-    [0xf3ecdc, 0x8fd0ff].forEach((c, i) => b.add(K.box(0.5, 0.12, 0.5), { p: [-3.4 + i * 0.7, 0.78, 3.2], c, ch: 's' }));
+    [0xf3ecdc, 0x8fd0ff].forEach((c, i) =>
+      b.add(K.box(0.5, 0.12, 0.5), { p: [-3.4 + i * 0.7, 0.78, 3.2], c, ch: 's' })
+    );
     return { parts, bake };
   };
   // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -153,7 +176,16 @@
     b.add(K.cyl(3.4, 3.6, 0.6, 14), { p: [0, 0.3, -1.5], c: STF, c2: STF2 });
     b.add(K.cyl(2.8, 3.1, 8.4, 14), { p: [0, 4.8, -1.5], c: ST, c2: ST2, jit: 0.03 });
     b.add(K.cyl(3.3, 3.3, 0.4, 14), { p: [0, 9.1, -1.5], c: STF, c2: STF2 });
-    for (let i = 0; i < 4; i++) fenetre(b, Math.sin(i * 1.6 - 0.8) * 3.0, 3 + i * 1.5, -1.5 + Math.cos(i * 1.6 - 0.8) * 3.0, i * 1.6 - 0.8, 0.6, 1.0);
+    for (let i = 0; i < 4; i++)
+      fenetre(
+        b,
+        Math.sin(i * 1.6 - 0.8) * 3.0,
+        3 + i * 1.5,
+        -1.5 + Math.cos(i * 1.6 - 0.8) * 3.0,
+        i * 1.6 - 0.8,
+        0.6,
+        1.0
+      );
     porte(b, 0, 0.6, 1.5, 0, 1.3, 2.3);
     // la coupole qui tourne, fendue, et la lunette
     const c = K.make(7622);
@@ -167,7 +199,13 @@
     toit2(b, 3.4, 4.4, 3.6, 1.4, ARD, ARD2);
     for (const x of [-5.6, -3.2]) fenetre(b, x, 1.9, 1.42, 0, 0.8, 1.2);
     // des étoiles dorées sur la tour
-    for (let i = 0; i < 5; i++) b.add(K.oct(0.18), { p: [Math.sin(i * 1.25) * 2.95, 7 + (i % 2), -1.5 + Math.cos(i * 1.25) * 2.95], c: OR, ch: 'g', jit: 0 });
+    for (let i = 0; i < 5; i++)
+      b.add(K.oct(0.18), {
+        p: [Math.sin(i * 1.25) * 2.95, 7 + (i % 2), -1.5 + Math.cos(i * 1.25) * 2.95],
+        c: OR,
+        ch: 'g',
+        jit: 0
+      });
     return { parts, bake };
   };
   // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -181,18 +219,36 @@
     for (let i = 0; i < 11; i++) {
       const a = (i / 11) * 2 * PI,
         r = 6 + (i % 3);
-      b.add(K.rock(1.6 + (i % 3) * 0.5, 7631 + i), { p: [Math.sin(a) * r, 0.6, Math.cos(a) * r - 1], c: STF, c2: 0x7d8590 });
+      b.add(K.rock(1.6 + (i % 3) * 0.5, 7631 + i), {
+        p: [Math.sin(a) * r, 0.6, Math.cos(a) * r - 1],
+        c: STF,
+        c2: 0x7d8590
+      });
     }
     b.add(K.cyl(6.2, 7.6, 2.2, 14), { p: [0, 1.1, -1], c: 0x8a9099, c2: 0xa9aeb5, jit: 0.07 });
     b.add(K.cyl(4.8, 6.0, 1.4, 14), { p: [0, 2.9, -1], c: 0x8a9099, c2: 0xa9aeb5, jit: 0.07 });
     // le nid : des anneaux de branches
     for (let i = 0; i < 3; i++)
-      b.add(K.torus(3.4 - i * 0.25, 0.55, 6, 16), { p: [0, 3.8 + i * 0.35, -1], r: [PI / 2, 0, i], c: BOIS, c2: 0xa87a48, ch: 's', jit: 0.12 });
+      b.add(K.torus(3.4 - i * 0.25, 0.55, 6, 16), {
+        p: [0, 3.8 + i * 0.35, -1],
+        r: [PI / 2, 0, i],
+        c: BOIS,
+        c2: 0xa87a48,
+        ch: 's',
+        jit: 0.12
+      });
     b.add(K.cyl(3.1, 3.1, 0.3, 14), { p: [0, 3.75, -1], c: 0xc9a86a, c2: 0xe0c890, ch: 's', jit: 0.08 });
     for (let i = 0; i < n; i++) {
       const a = (i / Math.max(1, n)) * 2 * PI,
         cc = L6_ELC[cs[i]] || [0xf3ecdc, 0xffffff];
-      b.add(K.sph(0.55, 10, 8), { p: [Math.sin(a) * 1.4, 4.45, -1 + Math.cos(a) * 1.4], s: [1, 1.3, 1], c: cc[0], c2: cc[1], ch: 's', jit: 0.02 });
+      b.add(K.sph(0.55, 10, 8), {
+        p: [Math.sin(a) * 1.4, 4.45, -1 + Math.cos(a) * 1.4],
+        s: [1, 1.3, 1],
+        c: cc[0],
+        c2: cc[1],
+        ch: 's',
+        jit: 0.02
+      });
     }
     // deux arches de perchoir
     for (const x of [-5.5, 5.5])
@@ -211,10 +267,21 @@
     for (let i = 0; i < N; i++) {
       const a = (i / N) * 2 * PI;
       if (Math.abs(((a + PI) % (2 * PI)) - PI) < 0.32) continue; // l'entrée, devant
-      b.add(K.box(2.6, 1.4, 0.7), { p: [Math.sin(a) * 9.6, 0.7, Math.cos(a) * 9.6 * 0.8], r: [0, a, 0], c: ST, c2: ST2, jit: 0.03 });
+      b.add(K.box(2.6, 1.4, 0.7), {
+        p: [Math.sin(a) * 9.6, 0.7, Math.cos(a) * 9.6 * 0.8],
+        r: [0, a, 0],
+        c: ST,
+        c2: ST2,
+        jit: 0.03
+      });
       if (Math.cos(a) < -0.2)
         for (let g = 0; g < 3; g++)
-          b.add(K.box(2.7, 0.5, 0.9), { p: [Math.sin(a) * (10.3 + g * 0.9), 0.25 + g * 0.6, Math.cos(a) * (10.3 + g * 0.9) * 0.8], r: [0, a, 0], c: STF, c2: STF2 });
+          b.add(K.box(2.7, 0.5, 0.9), {
+            p: [Math.sin(a) * (10.3 + g * 0.9), 0.25 + g * 0.6, Math.cos(a) * (10.3 + g * 0.9) * 0.8],
+            r: [0, a, 0],
+            c: STF,
+            c2: STF2
+          });
     }
     [
       [-6, 4.5, 0xd9503f, 7642],
@@ -244,15 +311,31 @@
         const a = (i / N) * 2 * PI,
           y = 0.6 + e * 4.2;
         if (e === 0 && i === 0) continue; // la grande porte, devant
-        b.add(K.box(1.0, 3.6, 1.2), { p: [Math.sin(a) * R, y + 1.8, Math.cos(a) * R], r: [0, a, 0], c: ST, c2: ST2, jit: 0.02 });
-        b.add(K.box(2.75, 0.6, 1.2), { p: [Math.sin(a + PI / N) * R * 0.99, y + 3.9, Math.cos(a + PI / N) * R * 0.99], r: [0, a + PI / N, 0], c: STF, c2: STF2 });
+        b.add(K.box(1.0, 3.6, 1.2), {
+          p: [Math.sin(a) * R, y + 1.8, Math.cos(a) * R],
+          r: [0, a, 0],
+          c: ST,
+          c2: ST2,
+          jit: 0.02
+        });
+        b.add(K.box(2.75, 0.6, 1.2), {
+          p: [Math.sin(a + PI / N) * R * 0.99, y + 3.9, Math.cos(a + PI / N) * R * 0.99],
+          r: [0, a + PI / N, 0],
+          c: STF,
+          c2: STF2
+        });
       }
     b.add(K.cyl(R + 0.5, R + 0.5, 0.5, N, { open: true }), { p: [0, 9.25, 0], c: STF, c2: STF2 });
     // la grande porte : deux tours et un fronton doré
     for (const x of [-1.8, 1.8]) b.add(K.box(1.2, 10.5, 1.6), { p: [x, 5.25, R + 0.2], c: ST, c2: ST2 });
     b.add(K.box(4.8, 1.0, 1.8), { p: [0, 10.8, R + 0.2], c: OR, c2: 0xf5d36a, ch: 's' });
     // les gradins dedans
-    for (let g = 0; g < 3; g++) b.add(K.cyl(R - 0.6 - g * 0.1, R - 0.6 - g * 0.1, 0.6, 28, { open: true }), { p: [0, 1.0 + g * 0.8, 0], c: STF, c2: STF2 });
+    for (let g = 0; g < 3; g++)
+      b.add(K.cyl(R - 0.6 - g * 0.1, R - 0.6 - g * 0.1, 0.6, 28, { open: true }), {
+        p: [0, 1.0 + g * 0.8, 0],
+        c: STF,
+        c2: STF2
+      });
     if (ctx && ctx.masque) {
       // le masque de pierre fendu du gardien des nuages, sur un socle au milieu
       b.add(K.cyl(1.4, 1.6, 1.4, 10), { p: [0, 1.4, 0], c: STF, c2: STF2 });
@@ -273,22 +356,46 @@
     b.add(K.box(5.6, 3.8, 3.4), { p: [0, 2.3, -2.2], c: ST, c2: ST2, jit: 0.03 });
     toit2(b, 4.2, 5.6, 3.4, 1.6);
     for (const x of [-2.2, 2.2]) colonne(b, x, -0.2, 3.8, 0.22, 0.4);
-    b.add(K.prism([[-2.9, 0], [2.9, 0], [0, 1.0]], 0.6), { p: [0, 4.2, 0.1], r: [-PI / 2, 0, 0], c: ST, c2: ST2 });
+    b.add(
+      K.prism(
+        [
+          [-2.9, 0],
+          [2.9, 0],
+          [0, 1.0]
+        ],
+        0.6
+      ),
+      { p: [0, 4.2, 0.1], r: [-PI / 2, 0, 0], c: ST, c2: ST2 }
+    );
     b.add(K.oct(0.3), { p: [0, 4.65, 0.12], c: OR, ch: 's', jit: 0 });
     porte(b, 0, 0.4, -0.48, 0, 1.2, 2.2);
     for (const x of [-1.6, 1.6]) fenetre(b, x, 2.2, -0.48, 0, 0.7, 0.9);
     // la cour : du sable, trois mannequins
-    b.add(K.cyl(4.2, 4.2, 0.12, 16), { p: [0, 0.06, 3.0], s: [1, 1, 0.6], c: 0xe0c890, c2: 0xf0dcae, ch: 's', jit: 0.03 });
+    b.add(K.cyl(4.2, 4.2, 0.12, 16), {
+      p: [0, 0.06, 3.0],
+      s: [1, 1, 0.6],
+      c: 0xe0c890,
+      c2: 0xf0dcae,
+      ch: 's',
+      jit: 0.03
+    });
     [-2.4, 0, 2.4].forEach((x, i) => {
       b.add(K.cyl(0.08, 0.1, 1.8, 5), { p: [x, 0.9, 3.0], c: BOISF, ch: 's' });
       b.add(K.cyl(0.32, 0.36, 0.9, 7), { p: [x, 1.55, 3.0], c: 0xc9a86a, c2: 0xe0c890, ch: 's', jit: 0.05 });
       b.add(K.box(1.2, 0.12, 0.12), { p: [x, 1.75, 3.0], c: BOIS, ch: 's' });
       b.add(K.sph(0.28, 7, 5), { p: [x, 2.25, 3.0], c: 0xc9a86a, ch: 's' });
-      b.add(K.cyl(0.3, 0.3, 0.04, 10), { p: [x, 1.6, 3.37], r: [PI / 2, 0, 0], c: [0xd9503f, 0x3f8fd9, 0xe8b83a][i], ch: 's', jit: 0 });
+      b.add(K.cyl(0.3, 0.3, 0.04, 10), {
+        p: [x, 1.6, 3.37],
+        r: [PI / 2, 0, 0],
+        c: [0xd9503f, 0x3f8fd9, 0xe8b83a][i],
+        ch: 's',
+        jit: 0
+      });
     });
     // le râtelier
     b.add(K.box(2.2, 0.15, 0.4), { p: [3.6, 1.2, 0.8], c: BOIS2, ch: 's' });
-    for (let i = 0; i < 4; i++) b.add(K.box(0.1, 1.6, 0.08), { p: [2.8 + i * 0.5, 1.0, 0.85], r: [0.1, 0, 0], c: 0xa87a48, ch: 's' });
+    for (let i = 0; i < 4; i++)
+      b.add(K.box(0.1, 1.6, 0.08), { p: [2.8 + i * 0.5, 1.0, 0.85], r: [0.1, 0, 0], c: 0xa87a48, ch: 's' });
     fanion(b, parts, -3.2, 4.4, -2.2, 0x3f8fd9, 7662);
     return { parts, bake };
   };
@@ -308,7 +415,13 @@
       b.add(K.cyl(r + 0.35, r + 0.35, 0.3, 12), { p: [0, y + h, 0], c: STF, c2: STF2 });
       for (let k = 0; k < 4; k++) {
         const a = (k / 4) * 2 * PI + e * 0.4;
-        b.add(K.box(0.5, 0.8, 0.12), { p: [Math.sin(a) * (r * 0.95), y + 1.3, Math.cos(a) * (r * 0.95)], r: [0, a, 0], c: e < n ? 0xffd98a : 0x2a3244, ch: e < n ? 'g' : 's', jit: 0 });
+        b.add(K.box(0.5, 0.8, 0.12), {
+          p: [Math.sin(a) * (r * 0.95), y + 1.3, Math.cos(a) * (r * 0.95)],
+          r: [0, a, 0],
+          c: e < n ? 0xffd98a : 0x2a3244,
+          ch: e < n ? 'g' : 's',
+          jit: 0
+        });
       }
       y += h + 0.3;
     }
@@ -333,7 +446,14 @@
     b.add(K.box(7.4, 0.8, 0.8), { p: [0, 6.4, -5.0], c: ST, c2: ST2 });
     b.add(K.box(6.0, 0.5, 0.3), { p: [0, 5.85, -4.8], c: OR, ch: 's' });
     for (const x of [-2.0, 2.0])
-      for (let i = 0; i < 3; i++) b.add(K.box(0.7, 4.8, 0.14), { p: [x + (x < 0 ? -0.45 : 0.45) * i, 3.4, -4.7 + i * 0.05], c: 0xa8122e, c2: 0xd04050, ch: 's', jit: 0.03 });
+      for (let i = 0; i < 3; i++)
+        b.add(K.box(0.7, 4.8, 0.14), {
+          p: [x + (x < 0 ? -0.45 : 0.45) * i, 3.4, -4.7 + i * 0.05],
+          c: 0xa8122e,
+          c2: 0xd04050,
+          ch: 's',
+          jit: 0.03
+        });
     b.add(K.box(6.2, 4.8, 0.1), { p: [0, 3.4, -5.2], c: 0x2a1e30, ch: 's', jit: 0 });
     // les gradins : quatre rangs en arc de cercle devant la scène
     for (let g = 0; g < 4; g++)
@@ -372,7 +492,12 @@
         b.add(K.box(2.6, 0.9, 1.2), { p: [0, 0.65, 0], c: BOIS2, c2: 0xa87a48, ch: 's' });
         for (const x of [-1.2, 1.2]) b.add(K.box(0.14, 2.6, 0.14), { p: [x, 1.4, -0.5], c: BOIS, ch: 's' });
         b.add(K.box(3.0, 0.1, 1.8), { p: [0, 2.7, 0.1], r: [-0.25, 0, 0], c: C[i], c2: 0xf3ecdc, ch: 's', jit: 0.02 });
-        for (let k = 0; k < 3; k++) b.add(K.sph(0.22, 6, 4), { p: [-0.7 + k * 0.7, 1.2, 0.2], c: [0xe8b83a, 0xd9503f, 0x7fd08a][(i + k) % 3], ch: 's' });
+        for (let k = 0; k < 3; k++)
+          b.add(K.sph(0.22, 6, 4), {
+            p: [-0.7 + k * 0.7, 1.2, 0.2],
+            c: [0xe8b83a, 0xd9503f, 0x7fd08a][(i + k) % 3],
+            ch: 's'
+          });
       });
     }
     caisse(b, 7.2, 0, 1.4, 0.8, 0.3);
@@ -406,7 +531,13 @@
       parts = [{ name: 'body', b }];
     b.add(K.cyl(2.6, 2.9, 0.8, 12), { p: [0, 0.4, 0], c: STF, c2: STF2 });
     for (let i = 0; i < 4; i++)
-      b.add(K.cyl(1.9 - (i + 1) * 0.15, 1.9 - i * 0.15, 2.4, 12), { p: [0, 0.8 + i * 2.4 + 1.2, 0], c: i % 2 ? 0xc9503f : 0xf3ecdc, c2: i % 2 ? 0xd9604f : 0xffffff, ch: i % 2 ? 's' : 'm', jit: 0.02 });
+      b.add(K.cyl(1.9 - (i + 1) * 0.15, 1.9 - i * 0.15, 2.4, 12), {
+        p: [0, 0.8 + i * 2.4 + 1.2, 0],
+        c: i % 2 ? 0xc9503f : 0xf3ecdc,
+        c2: i % 2 ? 0xd9604f : 0xffffff,
+        ch: i % 2 ? 's' : 'm',
+        jit: 0.02
+      });
     b.add(K.cyl(1.7, 1.7, 0.3, 12), { p: [0, 10.55, 0], c: STF, c2: STF2 });
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * 2 * PI;
@@ -441,12 +572,26 @@
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * 2 * PI;
       if (Math.abs(((a + PI) % (2 * PI)) - PI) < 0.3) continue;
-      b.add(K.box(2.3, 1.0, 0.8), { p: [Math.sin(a) * 6.2, 0.55, Math.cos(a) * 6.2], r: [0, a, 0], c: 0x2f6a3c, c2: 0x4f8a4c, ch: 's', jit: 0.08 });
+      b.add(K.box(2.3, 1.0, 0.8), {
+        p: [Math.sin(a) * 6.2, 0.55, Math.cos(a) * 6.2],
+        r: [0, a, 0],
+        c: 0x2f6a3c,
+        c2: 0x4f8a4c,
+        ch: 's',
+        jit: 0.08
+      });
     }
     b.add(K.box(1.2, 0.05, 6.2), { p: [0, 0.18, 3.1], c: STF2, jit: 0.03 });
     // l'arbre
     b.add(K.cyl(0.35, 0.5, 3.0, 7), { p: [0, 1.5, 0], c: BOIS, c2: BOIS2, ch: 's' });
-    for (let i = 0; i < 4; i++) b.add(K.ico(1.5 - i * 0.15, 1), { p: [Math.sin(i * 1.7) * 0.8, 3.6 + i * 0.4, Math.cos(i * 1.7) * 0.8], c: 0xe87aa8, c2: 0xf8b0c8, ch: 's', jit: 0.1 });
+    for (let i = 0; i < 4; i++)
+      b.add(K.ico(1.5 - i * 0.15, 1), {
+        p: [Math.sin(i * 1.7) * 0.8, 3.6 + i * 0.4, Math.cos(i * 1.7) * 0.8],
+        c: 0xe87aa8,
+        c2: 0xf8b0c8,
+        ch: 's',
+        jit: 0.1
+      });
     for (let i = 0; i < 5; i++) {
       const a = PI + ((i - 2) / 5) * 2.4,
         x = Math.sin(a) * 3.8,
@@ -496,7 +641,8 @@
     b.add(K.box(7.0, 0.4, 4.8), { p: [0, 0.2, -1.4], c: STF, c2: STF2 });
     b.add(K.box(6.4, 2.6, 4.2), { p: [0, 1.7, -1.4], c: ST, c2: ST2, jit: 0.03 });
     b.add(K.box(6.8, 2.4, 4.6), { p: [0, 4.2, -1.4], c: 0xefe3c8, c2: 0xf6ecd8, ch: 's', jit: 0.02 });
-    for (const x of [-3.3, -1.1, 1.1, 3.3]) b.add(K.box(0.2, 2.4, 0.1), { p: [x, 4.2, 0.92], c: BOISF, ch: 's', jit: 0 });
+    for (const x of [-3.3, -1.1, 1.1, 3.3])
+      b.add(K.box(0.2, 2.4, 0.1), { p: [x, 4.2, 0.92], c: BOISF, ch: 's', jit: 0 });
     b.add(K.box(6.8, 0.18, 0.1), { p: [0, 3.05, 0.92], c: BOISF, ch: 's', jit: 0 });
     toit2(b, 5.4, 6.8, 4.6, 2.4);
     b.add(K.box(0.8, 2.0, 0.8), { p: [2.2, 7.0, -2.0], c: STF, c2: STF2 });
@@ -508,7 +654,12 @@
     const e = K.make(7742);
     e.add(K.box(1.0, 0.8, 0.08), { p: [4.0, 2.7, 1.0], c: BOIS2, c2: 0xa87a48, ch: 's' });
     e.add(K.cyl(0.22, 0.22, 0.45, 8), { p: [4.0, 2.7, 1.06], c: OR, ch: 's', jit: 0 });
-    parts.push({ name: 'enseigne', b: e, pivot: [4.0, 3.15, 1.0], anim: [{ k: 'rot', axis: 'x', amp: 0.07, sp: 1.7 }] });
+    parts.push({
+      name: 'enseigne',
+      b: e,
+      pivot: [4.0, 3.15, 1.0],
+      anim: [{ k: 'rot', axis: 'x', amp: 0.07, sp: 1.7 }]
+    });
     b.add(K.box(2.0, 0.4, 0.5), { p: [-2.0, 0.6, 1.6], c: BOIS2, ch: 's' });
     b.add(K.cyl(0.4, 0.35, 0.9, 9), { p: [-3.8, 0.85, 1.2], c: BOIS, c2: BOIS2, ch: 's' });
     return { parts, bake };
@@ -523,7 +674,13 @@
     b.add(K.box(3.8, 3.0, 2.6), { p: [0, 1.8, -1.0], c: ST, c2: ST2, jit: 0.03 });
     toit2(b, 3.3, 3.8, 2.6, 1.3, 0x7a55c8, 0x9a75e8);
     for (let i = 0; i < 5; i++)
-      b.add(K.box(0.76, 0.08, 1.3), { p: [-1.52 + i * 0.76, 2.75, 0.85], r: [-0.35, 0, 0], c: i % 2 ? 0xf3ecdc : 0xe87aa8, ch: 's', jit: 0 });
+      b.add(K.box(0.76, 0.08, 1.3), {
+        p: [-1.52 + i * 0.76, 2.75, 0.85],
+        r: [-0.35, 0, 0],
+        c: i % 2 ? 0xf3ecdc : 0xe87aa8,
+        ch: 's',
+        jit: 0
+      });
     fenetre(b, -0.9, 1.7, 0.32, 0, 1.0, 1.0);
     porte(b, 0.9, 0.3, 0.3, 0, 0.9, 1.9);
     // le mannequin
@@ -572,7 +729,16 @@
     b.add(K.sph(0.32, 8, 6), { p: [0, 2.6, 0], c: G, c2: G2 });
     b.add(K.box(0.16, 0.9, 0.16), { p: [0.45, 2.3, 0], r: [0, 0, -0.4], c: G, c2: G2 });
     // l'emblème, levé : une forme par exploit
-    const em = [K.oct(0.25), K.ico(0.25), K.box(0.4, 0.3, 0.05), K.box(0.08, 0.8, 0.06), K.cyl(0.22, 0.22, 0.4, 6), K.torus(0.22, 0.06, 5, 10), K.oct(0.3), K.sph(0.28, 8, 6)][i % 8];
+    const em = [
+      K.oct(0.25),
+      K.ico(0.25),
+      K.box(0.4, 0.3, 0.05),
+      K.box(0.08, 0.8, 0.06),
+      K.cyl(0.22, 0.22, 0.4, 6),
+      K.torus(0.22, 0.06, 5, 10),
+      K.oct(0.3),
+      K.sph(0.28, 8, 6)
+    ][i % 8];
     b.add(em, { p: [0.65, 2.95, 0], c: OR, c2: 0xf5d36a, ch: 's', jit: 0 });
     return { parts, bake: { ground: 0, groundH: 0 } };
   };
@@ -594,7 +760,8 @@
     b.add(K.cone(0.12, 0.6, 6), { p: [0, 0.5, -0.65], r: [-1.9, 0, 0], c: C[0], ch: 's' });
     for (const x of [-0.22, 0.22]) b.add(K.cyl(0.08, 0.1, 0.3, 5), { p: [x, 0.15, 0.05], c: C[0], ch: 's' });
     const a = K.make(7782);
-    for (const s of [-1, 1]) a.add(K.box(0.5, 0.04, 0.32), { p: [s * 0.42, 0.85, -0.05], r: [0, 0, s * 0.4], c: C[1], ch: 's', jit: 0 });
+    for (const s of [-1, 1])
+      a.add(K.box(0.5, 0.04, 0.32), { p: [s * 0.42, 0.85, -0.05], r: [0, 0, s * 0.4], c: C[1], ch: 's', jit: 0 });
     parts.push({ name: 'ailes', b: a, pivot: [0, 0.85, 0], anim: [{ k: 'scl', axis: 'x', amp: 0.25, sp: 3 }] });
     return { parts, bake: { ground: 0, groundH: 0 } };
   };

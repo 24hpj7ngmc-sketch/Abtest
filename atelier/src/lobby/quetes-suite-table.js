@@ -31,7 +31,7 @@ const QS_T = {
 // il : les lieux qu'il faut sur l'île ('bat' son bâtiment, 'port', 'forge', 'bains', 'biblio', 'serre') · et : les étapes ; le retour chez lui s'ajoute à la fin (sauf sansRetour)
 // Les étapes : { t: 'entrer', k } · { t: 'trouver', n, objet, lieu, quoi, un } · { t: 'lieu', lieu, dit } (aller à un endroit ; dit : ce qu'il raconte là-bas)
 //   · { t: 'avec', lieu, s, nuit } (y rester s secondes, lui à tes côtés ; nuit : seulement la nuit) · { t: 'donner', or | az | mb } (le lui apporter : lui parler)
-//   · { t: 'partieAvec', n, gagne } (des parties avec lui dans ton équipe) · { t: 'expedition', n, ilot: 'loin' | 'court', nuit, quoi } (une expédition rentrée)
+//   · { t: 'partieAvec', n, gagne } (des parties avec lui à tes côtés) · { t: 'expedition', n, ilot: 'loin' | 'court', nuit, quoi } (une expédition rentrée)
 //   Lieux : 'bat' (son bâtiment), 'statue' (ma statue au Hall), 'cascade', 'clairiere', 'quai', 'toit' (la Mairie), 'village' (la place), 'mine', 'serre', 'forge', 'bains', 'biblio'
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 const QS_COMP = {
@@ -44,7 +44,14 @@ const QS_COMP = {
       il: ['bat'],
       et: [
         { t: 'entrer', k: 'mine', txt: 'Entre dans la Mine d’Alzium' },
-        { t: 'trouver', n: 3, objet: 'manche', lieu: 'mine', quoi: 'les 3 morceaux du manche', un: 'Un morceau du manche' }
+        {
+          t: 'trouver',
+          n: 3,
+          objet: 'manche',
+          lieu: 'mine',
+          quoi: 'les 3 morceaux du manche',
+          un: 'Un morceau du manche'
+        }
       ]
     },
     {
@@ -67,8 +74,13 @@ const QS_COMP = {
       tenue: 1,
       il: ['bat'],
       et: [
-        { t: 'partieAvec', n: 2, txt: 'Finis 2 parties avec Roc dans ton équipe' },
-        { t: 'lieu', lieu: 'statue', dit: 'Avant, je gardais un col vide. Maintenant je garde ça. Tiens : mets ça, ça protège.', txt: 'Écoute Roc devant ta statue, au Hall des héros' }
+        { t: 'partieAvec', n: 2, txt: 'Finis 2 parties avec Roc à tes côtés' },
+        {
+          t: 'lieu',
+          lieu: 'statue',
+          dit: 'Avant, je gardais un col vide. Maintenant je garde ça. Tiens : mets ça, ça protège.',
+          txt: 'Écoute Roc devant ta statue, au Hall des héros'
+        }
       ],
       sansRetour: true
     },
@@ -79,7 +91,15 @@ const QS_COMP = {
       phrase: 'Un cristal géant brille dans sa Mine : rapporté de l’îlot le plus profond.',
       souvenir: 'cristal',
       il: ['bat', 'port'],
-      et: [{ t: 'expedition', n: 1, ilot: 'loin', quoi: 'le cristal géant', txt: 'Envoie une expédition vers l’îlot le plus lointain ouvert' }]
+      et: [
+        {
+          t: 'expedition',
+          n: 1,
+          ilot: 'loin',
+          quoi: 'le cristal géant',
+          txt: 'Envoie une expédition vers l’îlot le plus lointain ouvert'
+        }
+      ]
     }
   ],
   bois: [
@@ -115,7 +135,7 @@ const QS_COMP = {
       il: ['bat'],
       et: [
         { t: 'avec', lieu: 'clairiere', s: 15, txt: 'Accompagne Sylve à la plus vieille clairière (15 s)' },
-        { t: 'partieAvec', n: 1, gagne: 1, txt: 'Gagne une partie avec Sylve dans ton équipe' }
+        { t: 'partieAvec', n: 1, gagne: 1, txt: 'Gagne une partie avec Sylve à tes côtés' }
       ]
     },
     {
@@ -135,7 +155,9 @@ const QS_COMP = {
       merci: 'Toutes mes routes ! Je te dois une balade en bateau.',
       phrase: 'Il a retrouvé les pages de son carnet de bord.',
       il: ['bat'],
-      et: [{ t: 'trouver', n: 3, objet: 'page', lieu: 'village', quoi: 'les 3 pages du carnet', un: 'Une page du carnet' }]
+      et: [
+        { t: 'trouver', n: 3, objet: 'page', lieu: 'village', quoi: 'les 3 pages du carnet', un: 'Une page du carnet' }
+      ]
     },
     {
       n: 'La course des nuages',
@@ -144,7 +166,7 @@ const QS_COMP = {
       phrase: 'Vous avez gagné la course des nuages, tous les deux.',
       il: ['bat', 'port'],
       et: [
-        { t: 'partieAvec', n: 1, gagne: 1, txt: 'Gagne une partie avec Zéphyr dans ton équipe' },
+        { t: 'partieAvec', n: 1, gagne: 1, txt: 'Gagne une partie avec Zéphyr à tes côtés' },
         { t: 'expedition', n: 1, d: 'court', txt: 'Une expédition d’une heure doit rentrer' }
       ]
     },
@@ -157,7 +179,12 @@ const QS_COMP = {
       il: ['bat', 'port'],
       et: [
         { t: 'donner', or: 400, mb: 40, txt: 'Apporte à Zéphyr 400 or et 40 Marbrufle pour sa boussole' },
-        { t: 'lieu', lieu: 'quai', dit: 'Tu vois ce nuage ? Il va à l’est. Toujours. Tiens, ma cape : elle connaît le chemin.', txt: 'Écoute Zéphyr au bout du quai' }
+        {
+          t: 'lieu',
+          lieu: 'quai',
+          dit: 'Tu vois ce nuage ? Il va à l’est. Toujours. Tiens, ma cape : elle connaît le chemin.',
+          txt: 'Écoute Zéphyr au bout du quai'
+        }
       ],
       sansRetour: true
     },
@@ -168,7 +195,16 @@ const QS_COMP = {
       phrase: 'La grande carte des vents, au mur du Port, porte l’île que personne n’avait vue.',
       souvenir: 'carte',
       il: ['bat', 'port'],
-      et: [{ t: 'expedition', n: 1, nuit: 1, ilot: 'loin', quoi: 'l’île que personne n’a vue', txt: 'Une expédition de nuit vers l’îlot le plus lointain ouvert' }]
+      et: [
+        {
+          t: 'expedition',
+          n: 1,
+          nuit: 1,
+          ilot: 'loin',
+          quoi: 'l’île que personne n’a vue',
+          txt: 'Une expédition de nuit vers l’îlot le plus lointain ouvert'
+        }
+      ]
     }
   ],
   feu: [
@@ -180,7 +216,12 @@ const QS_COMP = {
       il: ['bat'],
       et: [
         { t: 'donner', mb: 60, txt: 'Apporte 60 Marbrufle à Braise pour un manche neuf' },
-        { t: 'lieu', lieu: 'bat', dit: 'À toi l’honneur ! Frappe fort !', txt: 'Donne le premier coup sur l’enclume de la Forge' }
+        {
+          t: 'lieu',
+          lieu: 'bat',
+          dit: 'À toi l’honneur ! Frappe fort !',
+          txt: 'Donne le premier coup sur l’enclume de la Forge'
+        }
       ],
       sansRetour: true
     },
@@ -190,7 +231,16 @@ const QS_COMP = {
       merci: 'Aucun toit brûlé ! Enfin, presque aucun.',
       phrase: 'Vous avez rattrapé ses étincelles folles avant qu’un toit brûle.',
       il: ['bat'],
-      et: [{ t: 'trouver', n: 5, objet: 'braise', lieu: 'village', quoi: 'les 5 braises échappées', un: 'Une braise rattrapée' }]
+      et: [
+        {
+          t: 'trouver',
+          n: 5,
+          objet: 'braise',
+          lieu: 'village',
+          quoi: 'les 5 braises échappées',
+          un: 'Une braise rattrapée'
+        }
+      ]
     },
     {
       n: 'La promesse du feu',
@@ -200,8 +250,13 @@ const QS_COMP = {
       tenue: 1,
       il: ['bat'],
       et: [
-        { t: 'partieAvec', n: 2, txt: 'Finis 2 parties avec Braise dans ton équipe' },
-        { t: 'lieu', lieu: 'bat', dit: 'Je promets de garder ta flamme allumée. Tiens, ma robe : elle ne brûle jamais.', txt: 'Écoute Braise devant le grand foyer de la Forge' }
+        { t: 'partieAvec', n: 2, txt: 'Finis 2 parties avec Braise à tes côtés' },
+        {
+          t: 'lieu',
+          lieu: 'bat',
+          dit: 'Je promets de garder ta flamme allumée. Tiens, ma robe : elle ne brûle jamais.',
+          txt: 'Écoute Braise devant le grand foyer de la Forge'
+        }
       ],
       sansRetour: true
     },
@@ -213,7 +268,14 @@ const QS_COMP = {
       souvenir: 'lanterne',
       il: ['bat'],
       si: 'ch4', // il faut avoir reforgé Cœur-de-Braise (chapitre 4)
-      et: [{ t: 'lieu', lieu: 'bat', dit: 'Pose-le là… doucement. Regarde : elle ne vacille même pas.', txt: 'Rallume la lanterne de la Forge avec le cœur de Cœur-de-Braise' }],
+      et: [
+        {
+          t: 'lieu',
+          lieu: 'bat',
+          dit: 'Pose-le là… doucement. Regarde : elle ne vacille même pas.',
+          txt: 'Rallume la lanterne de la Forge avec le cœur de Cœur-de-Braise'
+        }
+      ],
       sansRetour: true
     }
   ],
@@ -243,8 +305,13 @@ const QS_COMP = {
       tenue: 1,
       il: ['bat'],
       et: [
-        { t: 'partieAvec', n: 1, gagne: 1, txt: 'Gagne une partie avec Ondine dans ton équipe' },
-        { t: 'lieu', lieu: 'bat', dit: 'Écoute… Tu l’entends ? Prends ma toge : elle garde le chant.', txt: 'Écoute Ondine au bord du grand bassin' }
+        { t: 'partieAvec', n: 1, gagne: 1, txt: 'Gagne une partie avec Ondine à tes côtés' },
+        {
+          t: 'lieu',
+          lieu: 'bat',
+          dit: 'Écoute… Tu l’entends ? Prends ma toge : elle garde le chant.',
+          txt: 'Écoute Ondine au bord du grand bassin'
+        }
       ],
       sansRetour: true
     },
@@ -255,7 +322,9 @@ const QS_COMP = {
       phrase: 'La perle des nuages luit au fond du grand bassin.',
       souvenir: 'perle',
       il: ['bat', 'port'],
-      et: [{ t: 'expedition', n: 1, quoi: 'la perle des nuages', txt: 'Une expédition doit rapporter la perle des nuages' }]
+      et: [
+        { t: 'expedition', n: 1, quoi: 'la perle des nuages', txt: 'Une expédition doit rapporter la perle des nuages' }
+      ]
     }
   ],
   elec: [
@@ -267,7 +336,12 @@ const QS_COMP = {
       il: ['bat'],
       et: [
         { t: 'trouver', n: 3, objet: 'outil', lieu: 'village', quoi: 'les 3 pièces de l’antenne', un: 'Une pièce' },
-        { t: 'lieu', lieu: 'toit', dit: 'Plus haut ! Voilà ! Bzzzt… ça marche !', txt: 'Remonte l’antenne sur le toit de la Mairie' }
+        {
+          t: 'lieu',
+          lieu: 'toit',
+          dit: 'Plus haut ! Voilà ! Bzzzt… ça marche !',
+          txt: 'Remonte l’antenne sur le toit de la Mairie'
+        }
       ],
       sansRetour: true
     },
@@ -277,7 +351,17 @@ const QS_COMP = {
       merci: 'Trois éclairs en bocal ! On a de quoi éclairer l’île une semaine.',
       phrase: 'Il garde trois éclairs en bocal, attrapés sous la pluie.',
       il: ['bat'],
-      et: [{ t: 'trouver', n: 3, objet: 'eclair', lieu: 'bat', orage: 1, quoi: 'les 3 éclairs, sous l’orage', un: 'Un éclair en bocal' }]
+      et: [
+        {
+          t: 'trouver',
+          n: 3,
+          objet: 'eclair',
+          lieu: 'bat',
+          orage: 1,
+          quoi: 'les 3 éclairs, sous l’orage',
+          un: 'Un éclair en bocal'
+        }
+      ]
     },
     {
       n: 'La lunette du ciel',
@@ -288,7 +372,12 @@ const QS_COMP = {
       il: ['bat'],
       et: [
         { t: 'donner', or: 500, mb: 60, txt: 'Apporte à Volt 500 or et 60 Marbrufle pour la grande lunette' },
-        { t: 'lieu', lieu: 'bat', dit: 'Regarde ! Là ! … Tiens, mon cuir : il ne prend jamais la foudre.', txt: 'Écoute Volt sous la coupole de l’Observatoire' }
+        {
+          t: 'lieu',
+          lieu: 'bat',
+          dit: 'Regarde ! Là ! … Tiens, mon cuir : il ne prend jamais la foudre.',
+          txt: 'Écoute Volt sous la coupole de l’Observatoire'
+        }
       ],
       sansRetour: true
     },
@@ -299,14 +388,22 @@ const QS_COMP = {
       phrase: 'Un éclat d’étoile brille sous la coupole de l’Observatoire.',
       souvenir: 'etoile',
       il: ['bat', 'port'],
-      et: [{ t: 'expedition', n: 1, nuit: 1, quoi: 'l’éclat d’étoile', txt: 'Une expédition de nuit doit rapporter l’éclat d’étoile' }]
+      et: [
+        {
+          t: 'expedition',
+          n: 1,
+          nuit: 1,
+          quoi: 'l’éclat d’étoile',
+          txt: 'Une expédition de nuit doit rapporter l’éclat d’étoile'
+        }
+      ]
     }
   ]
 };
 // ---------------------------------------------------------------------------------------------------------------------------------------------
-// LA QUÊTE DE LA SEMAINE DU CREW (A4) : une par semaine, tirée parmi 6. quoi : ce qui compte · p : les 3 paliers (bronze, argent, or) · r : leurs récompenses (à chacun de ceux qui ont aidé)
+// LA QUÊTE DE LA SEMAINE DU CREW (A4) : une par semaine, tirée parmi 6. quoi : ce qui compte · p : les 3 paliers (bronze, cristal, or) · r : leurs récompenses (à chacun de ceux qui ont aidé)
 // ---------------------------------------------------------------------------------------------------------------------------------------------
-const QS_PAL = ['bronze', 'argent', 'or'];
+const QS_PAL = ['bronze', 'cristal', 'or'];
 const QS_SEM = [
   {
     id: 'recolte',
@@ -336,7 +433,7 @@ const QS_SEM = [
     id: 'batir',
     n: 'Les bâtisseurs',
     quoi: 'ameliorer',
-    s: 'Lancez des améliorations de bâtiments.',
+    s: 'Améliorez des bâtiments.',
     p: [3, 8, 15],
     r: [{ or: 200 }, { or: 400, mb: 60 }, { or: 800, mb: 150, az: 40 }]
   },

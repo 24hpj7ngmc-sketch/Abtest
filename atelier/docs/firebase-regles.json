@@ -58,6 +58,11 @@
         "carr": {
           "$k": { ".write": "auth != null && root.child('iles/' + $ile + '/membres').hasChild(auth.uid)" }
         },
+        "six": {
+          "$s": {
+            "$u": { ".write": "auth != null && $s !== 'ile' && auth.uid === $u && root.child('iles/' + $ile + '/membres').hasChild(auth.uid)" }
+          }
+        },
         "metiers": {
           ".write": "auth != null && root.child('iles/' + $ile + '/membres').hasChild(auth.uid)"
         },

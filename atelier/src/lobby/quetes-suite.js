@@ -232,7 +232,8 @@ function qsLieu(e, k) {
     return B ? { x: B.x, z: B.z, R: rOf(B) + 5 } : null;
   }
   if (k === 'cascade' || k === 'clairiere') {
-    const C = typeof PLANG_COINS !== 'undefined' && PLANG_COINS.find(c => c[3] === (k === 'cascade' ? 'cascade' : 'arbre'));
+    const C =
+      typeof PLANG_COINS !== 'undefined' && PLANG_COINS.find(c => c[3] === (k === 'cascade' ? 'cascade' : 'arbre'));
     if (C && Math.hypot(C[1], C[2]) < RI) return { x: C[1] * 0.92, z: C[2] * 0.92 };
     const a = k === 'cascade' ? 2.6 : -1.3;
     return { x: Math.sin(a) * (RI - 18), z: Math.cos(a) * (RI - 18) };
@@ -464,7 +465,9 @@ function qsLignes(ou) {
       id: 'compagnons',
       nom: 'Compagnons',
       titre: L.length ? L.length + ' en cours' : 'Rien pour l’instant',
-      sous: L.length ? qtTitre(L[0]) + ' : ' + qtEtapeTexte(L[0], qtEtape(L[0])) : 'une quête s’ouvre à chaque palier d’amitié',
+      sous: L.length
+        ? qtTitre(L[0]) + ' : ' + qtEtapeTexte(L[0], qtEtape(L[0]))
+        : 'une quête s’ouvre à chaque palier d’amitié',
       grise: !L.length
     }
   ];
@@ -483,7 +486,9 @@ function qsCorpsSemaine(d) {
   let h =
     `<h3 class="qt-h">${qjEsc(D.n)}</h3><p class="pm-info">${qjEsc(D.s)} Elle change lundi à 0 h (heure de Paris) : encore ${qsSemJours()} jour${qsSemJours() > 1 ? 's' : ''}.</p>` +
     `<div class="l4-jauge" style="--c:#e6b030"><i style="width:${Math.min(100, (s.n / max) * 100).toFixed(1)}%"></i>` +
-    D.p.map((v, i) => `<span style="left:${((v / max) * 100).toFixed(1)}%" class="${s.pal > i ? 'ok' : ''}"></span>`).join('') +
+    D.p
+      .map((v, i) => `<span style="left:${((v / max) * 100).toFixed(1)}%" class="${s.pal > i ? 'ok' : ''}"></span>`)
+      .join('') +
     '</div>' +
     `<p class="l4-sous"><b>${s.n}</b> · ${s.pal < 3 ? 'encore ' + (D.p[s.pal] - s.n) + ' pour le palier ' + QS_PAL[s.pal] : 'les trois paliers sont atteints !'}</p>`;
   h += D.p
@@ -505,7 +510,9 @@ function qsCorpsComp(d) {
       D = qsDefC(e, c.f);
     if (c.on && D) {
       const H = qtLie(c, D);
-      h += `<h3 class="qt-h" style="color:${hc(e)}">${qjEsc(l4CompNom(e))} · ${qjEsc(D.n)}</h3><p class="pm-info">« ${qjEsc(qsTx(D.dit))} »</p>` + qjEtapes(H, false);
+      h +=
+        `<h3 class="qt-h" style="color:${hc(e)}">${qjEsc(l4CompNom(e))} · ${qjEsc(D.n)}</h3><p class="pm-info">« ${qjEsc(qsTx(D.dit))} »</p>` +
+        qjEtapes(H, false);
     } else
       h += vieLigne(
         qjEsc(l4CompNom(e)) + ' · ' + c.f + ' / 4',
@@ -532,7 +539,13 @@ function qsAmiHtml(e) {
       .map((D, i) =>
         vieLigne(
           'Quête ' + (i + 1) + ' · ' + qjEsc(D.n),
-          qjEsc(i < c.f ? D.phrase : i === c.f && c.on ? 'En cours : ' + qtEtapeTexte(qtLie(c, D), qtEtape(c)) : 'S’ouvre au palier « ' + L4_AMITIE[i + 1].toLowerCase() + ' »'),
+          qjEsc(
+            i < c.f
+              ? D.phrase
+              : i === c.f && c.on
+                ? 'En cours : ' + qtEtapeTexte(qtLie(c, D), qtEtape(c))
+                : 'S’ouvre au palier « ' + L4_AMITIE[i + 1].toLowerCase() + ' »'
+          ),
           `<b class="qt-etat ${i < c.f ? 'ok' : i === c.f && c.on ? 'ici' : ''}">${i < c.f ? '✓' : i === c.f && c.on ? 'en cours' : '🔒'}</b>`
         )
       )
@@ -547,7 +560,8 @@ function qsCible(H, E) {
     let best = null;
     pts.forEach((q, i) => {
       if (q[2] || (E.piste && i !== (H.n || 0))) return;
-      if (!best || qtDist(q[0], q[1]) < qtDist(best.x, best.z)) best = { x: q[0], z: q[1], nom: E.quoi || 'ce qu’il faut trouver' };
+      if (!best || qtDist(q[0], q[1]) < qtDist(best.x, best.z))
+        best = { x: q[0], z: q[1], nom: E.quoi || 'ce qu’il faut trouver' };
     });
     return best;
   };
@@ -558,7 +572,14 @@ function qsCible(H, E) {
   }
   if (H.ch) {
     const L = qtChapLieu(qtChapLieuK(H.ch));
-    return { x: L.x, z: L.z, nom: H.ch === 5 ? { quai: 'le grand bateau', belvedere: 'le belvédère', colisee: 'le Colisée' }[qtChapLieuK(5)] : { 3: 'l’épave', 4: 'la Forge' }[H.ch] };
+    return {
+      x: L.x,
+      z: L.z,
+      nom:
+        H.ch === 5
+          ? { quai: 'le grand bateau', belvedere: 'le belvédère', colisee: 'le Colisée' }[qtChapLieuK(5)]
+          : { 3: 'l’épave', 4: 'la Forge' }[H.ch]
+    };
   }
   const e = H.c;
   if (E.t === 'entrer') return qtBat(E.k) ? { t: E.k } : null;

@@ -26,7 +26,8 @@ const l6Niv = k => (l6Ouv(k) ? l3B(k).l : 0),
   l6Bati = k => l6Niv(k) >= 1,
   l6Jour = () => l3Jour() + L6.jourDev,
   l6Sem = () => (typeof qsSemId === 'function' ? qsSemId() : Math.floor((Date.now() / 864e5 + 3) / 7)),
-  l6Nuit = () => (typeof qsNuit === 'function' ? qsNuit() : !!(typeof RN === 'object' && RN && RN.A && RN.A.nuit > 0.5)),
+  l6Nuit = () =>
+    typeof qsNuit === 'function' ? qsNuit() : !!(typeof RN === 'object' && RN && RN.A && RN.A.nuit > 0.5),
   l6ChapFini = n => !!(typeof qtS === 'function' && qtS().ch && qtS().ch.fini && qtS().ch.fini[n]);
 // ---- la sauvegarde : save.l3.six
 function l6S() {
@@ -234,12 +235,14 @@ function l6Suivre(c) {
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 const L6_COUPS = ['attaque', 'parade', 'feinte'],
   L6_COUPN = { attaque: 'Attaque', parade: 'Parade', feinte: 'Feinte' },
-  l6Bat = (a, b) => (a === 'attaque' && b === 'feinte') || (a === 'feinte' && b === 'parade') || (a === 'parade' && b === 'attaque');
+  l6Bat = (a, b) =>
+    (a === 'attaque' && b === 'feinte') || (a === 'feinte' && b === 'parade') || (a === 'parade' && b === 'attaque');
 function l6DuelPourquoi(e) {
   const s = l6S();
   if (!l6Bati('arene')) return 'L’Arène n’est pas bâtie';
-  if (typeof l4CompLa !== 'function' || !l4CompLa(e)) return 'Pas encore dans le crew';
-  if (s.duels.j === l6Jour() && s.duels.n >= L6_T.arene.parJour) return L6_T.arene.parJour + ' duels par jour : reviens demain';
+  if (e !== null && (typeof l4CompLa !== 'function' || !l4CompLa(e))) return 'Pas encore dans le crew';
+  if (s.duels.j === l6Jour() && s.duels.n >= L6_T.arene.parJour)
+    return L6_T.arene.parJour + ' duels par jour : reviens demain';
   return '';
 }
 function l6DuelDebut(e) {
@@ -253,7 +256,8 @@ function l6DuelDebut(e) {
 function l6DuelCoup(c, rnd) {
   const D = L6.duel;
   if (!D || D.fin || !L6_COUPS.includes(c)) return null;
-  const l = L6_COUPS[Math.floor((rnd || Math.random)() * 3)],
+  const l =
+      D.u && typeof l7CoupPote === 'function' ? l7CoupPote(D, rnd) : L6_COUPS[Math.floor((rnd || Math.random)() * 3)],
     r = c === l ? 0 : l6Bat(c, l) ? 1 : -1;
   if (r > 0) D.moi++;
   else if (r < 0) D.lui++;
@@ -268,13 +272,13 @@ function l6DuelCoup(c, rnd) {
       save.gold += or;
       s.duelsG++;
       if (typeof gainsVol === 'function') gainsVol({ or });
-      l6Toast('Duel gagné contre ' + l4CompNom(e) + ' · +' + or + ' or');
+      l6Toast('Duel gagné contre ' + (D.nom || l4CompNom(e)) + ' · +' + or + ' or');
       l6Evt('duel');
-      if (typeof l6CrewDuel === 'function') l6CrewDuel(e, 1); // (lot D) le classement de la semaine
     } else {
-      if (typeof l4AmitiePlus === 'function') l4AmitiePlus(e, L6_T.arene.amitie);
-      l6Toast(l4CompNom(e) + ' gagne le duel · « Belle bagarre ! »', 'info');
+      if (!D.u && typeof l4AmitiePlus === 'function') l4AmitiePlus(e, L6_T.arene.amitie);
+      l6Toast((D.nom || l4CompNom(e)) + ' gagne le duel · « Belle bagarre ! »', 'info');
     }
+    if (typeof l6CrewDuel === 'function') l6CrewDuel(D, D.fin); // (lot D) mes coups, le classement de la semaine
   }
   l6Fin(D.fin > 0 ? 'coin' : 'pop');
   return r;
@@ -333,7 +337,16 @@ function l6Monter() {
     save.sh[tHero] += R.ecl;
     matGagner({ az: R.az, mb: R.mb });
     l6S().tourMax = 1;
-    dit = 'le trésor du sommet ! +' + (R.or + or) + ' or, +' + R.ecl + ' éclats, +' + R.az + ' Alzium, +' + R.mb + ' Marbrufle';
+    dit =
+      'le trésor du sommet ! +' +
+      (R.or + or) +
+      ' or, +' +
+      R.ecl +
+      ' éclats, +' +
+      R.az +
+      ' Alzium, +' +
+      R.mb +
+      ' Marbrufle';
   }
   if (typeof gainsVol === 'function') gainsVol({ or });
   l6Toast('Tour des défis · ' + dit);
@@ -343,8 +356,7 @@ function l6Monter() {
 // LE THÉÂTRE : un spectacle chaque soir (l'humeur du village) ; Lyra la barde y chante si elle est restée (lot 2)
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 if (typeof VIE_T === 'object' && VIE_T.humeur && !VIE_T.humeur.spectacle) VIE_T.humeur.spectacle = L6_T.theatre.humeur;
-const l6Lyra = () =>
-  typeof qtS === 'function' && Array.isArray(qtS().fx) && qtS().fx.some(f => f.k === 'ecoute');
+const l6Lyra = () => typeof qtS === 'function' && Array.isArray(qtS().fx) && qtS().fx.some(f => f.k === 'ecoute');
 function l6SpectaclePourquoi() {
   if (!l6Bati('theatre')) return 'Le Théâtre n’est pas bâti';
   if (!l6Nuit()) return 'Le spectacle commence le soir';
@@ -356,7 +368,9 @@ function l6Spectacle() {
   l6Marque('theatre');
   if (typeof vieEv === 'function') vieEv('spectacle', l6Lyra() ? 2 : 1);
   L6.fx = { k: 'theatre', t: performance.now() };
-  l6Toast(l6Lyra() ? 'Lyra chante au Théâtre : tout le village est là !' : 'Le spectacle du soir : le village applaudit');
+  l6Toast(
+    l6Lyra() ? 'Lyra chante au Théâtre : tout le village est là !' : 'Le spectacle du soir : le village applaudit'
+  );
   return l6Fin('pop');
 }
 // l'humeur du village compte le spectacle (lobby/vie-village.js : vieHumeurCalc rend { v, etat, plus, moins })
@@ -459,7 +473,14 @@ function l6Offrande(k) {
   l6S().temple[el] = Date.now() + L6_T.temple.h * 3.6e6;
   L6.fx = { k, t: performance.now() };
   l6Toast(
-    l3Def(k).n + ' · ' + EL[el].hero + ' : +' + L6_T.temple.ecl[l6Niv(k)] + ' % d’éclats pendant ' + L6_T.temple.h + ' h'
+    l3Def(k).n +
+      ' · ' +
+      EL[el].hero +
+      ' : +' +
+      L6_T.temple.ecl[l6Niv(k)] +
+      ' % d’éclats pendant ' +
+      L6_T.temple.h +
+      ' h'
   );
   l6Evt('offrande');
   return l6Fin('pop');
@@ -512,7 +533,10 @@ const l6Proche = hex => {
     d0 = 1e9;
   for (let i = 0; i < L6_C0; i++) {
     const h = L4_LOOK.couleurs[i][1],
-      d = Math.abs((h >> 16) - (hex >> 16)) + Math.abs(((h >> 8) & 255) - ((hex >> 8) & 255)) + Math.abs((h & 255) - (hex & 255));
+      d =
+        Math.abs((h >> 16) - (hex >> 16)) +
+        Math.abs(((h >> 8) & 255) - ((hex >> 8) & 255)) +
+        Math.abs((h & 255) - (hex & 255));
     if (d < d0) {
       d0 = d;
       best = i;
@@ -557,13 +581,14 @@ function l6Guet(k) {
   return l6Fin('coin');
 }
 const l6Souvenirs = () => [1, 2, 3, 4, 5].filter(l6ChapFini),
-  l6Exploits = () => L6_EXPLOITS.filter(X => {
-    try {
-      return X.f();
-    } catch (_) {
-      return false;
-    }
-  });
+  l6Exploits = () =>
+    L6_EXPLOITS.filter(X => {
+      try {
+        return X.f();
+      } catch (_) {
+        return false;
+      }
+    });
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // le temps passe (deux fois par seconde, lobby/bientot-monde.js : l3Image) : le repos, l'œuf, l'entraînement
 // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -576,7 +601,15 @@ function l6Pousse() {
     s.bains.fin = 0;
     s.bains.reste = L6_T.bains.parties;
     const B = l6BainsK();
-    l6Toast('Bien reposé ! Tes ' + L6_T.bains.parties + ' prochaines parties : +' + Math.round((B.xp - 1) * 100) + ' % d’XP, +' + Math.round((B.or - 1) * 100) + ' % d’or');
+    l6Toast(
+      'Bien reposé ! Tes ' +
+        L6_T.bains.parties +
+        ' prochaines parties : +' +
+        Math.round((B.xp - 1) * 100) +
+        ' % d’XP, +' +
+        Math.round((B.or - 1) * 100) +
+        ' % d’or'
+    );
     ch = true;
   }
   if (s.couv && now >= s.couv.fin) {

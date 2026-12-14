@@ -41,37 +41,91 @@
     b.add(K.cyl(0.18, 0.14, 0.3, 7), { p: [0, 0.15, 0], c: 0xb8c8d6, jit: 0 }); // la fiole
     f.add(K.sph(0.15, 7, 5), { p: [0, 0.2, 0], s: [1, 1.3, 1], c: 0x7ff3e0, ch: 'g', jit: 0 });
     return {
-      parts: [{ name: 'body', b }, { name: 'eau', b: f, pivot: [0, 0.2, 0], anim: [{ k: 'scl', axis: 'y', amp: 0.1, sp: 3 }] }]
+      parts: [
+        { name: 'body', b },
+        { name: 'eau', b: f, pivot: [0, 0.2, 0], anim: [{ k: 'scl', axis: 'y', amp: 0.1, sp: 3 }] }
+      ]
     };
   };
   QSM.ruche = () => {
     const b = K.make(7606);
     for (let i = 0; i < 4; i++)
-      b.add(K.cyl(0.42 - i * 0.08, 0.46 - i * 0.08, 0.26, 9), { p: [0, 0.13 + i * 0.24, 0], c: 0xd9a55a, c2: 0xb07a3a, jit: 0.04 });
+      b.add(K.cyl(0.42 - i * 0.08, 0.46 - i * 0.08, 0.26, 9), {
+        p: [0, 0.13 + i * 0.24, 0],
+        c: 0xd9a55a,
+        c2: 0xb07a3a,
+        jit: 0.04
+      });
     b.add(K.sph(0.1, 5, 4), { p: [0, 0.3, 0.42], c: 0x2a2026, jit: 0 });
     const f = K.make(7607);
-    for (let i = 0; i < 4; i++) f.add(K.oct(0.05), { p: [Math.sin(i * 1.6) * 0.6, 1.0 + (i % 2) * 0.3, Math.cos(i * 1.6) * 0.6], c: 0xffd45a, jit: 0 });
-    return { parts: [{ name: 'body', b }, { name: 'abeilles', b: f, pivot: [0, 1, 0], anim: [{ k: 'rot', axis: 'y', spin: true, sp: 3 }] }] };
+    for (let i = 0; i < 4; i++)
+      f.add(K.oct(0.05), {
+        p: [Math.sin(i * 1.6) * 0.6, 1.0 + (i % 2) * 0.3, Math.cos(i * 1.6) * 0.6],
+        c: 0xffd45a,
+        jit: 0
+      });
+    return {
+      parts: [
+        { name: 'body', b },
+        { name: 'abeilles', b: f, pivot: [0, 1, 0], anim: [{ k: 'rot', axis: 'y', spin: true, sp: 3 }] }
+      ]
+    };
   };
   QSM.page = () => {
     const f = K.make(7608);
     f.add(K.box(0.42, 0.02, 0.56), { p: [0, 0.5, 0], r: [0.3, 0, 0.2], c: 0xf3e6c8, jit: 0 });
     f.add(K.box(0.3, 0.025, 0.04), { p: [0, 0.51, -0.1], r: [0.3, 0, 0.2], c: 0x4a6ac8, jit: 0 });
-    return { parts: [{ name: 'page', b: f, pivot: [0, 0.5, 0], anim: [{ k: 'rot', axis: 'y', spin: true, sp: 1.1 }, { k: 'pos', axis: 'y', amp: 0.15, sp: 2 }] }] };
+    return {
+      parts: [
+        {
+          name: 'page',
+          b: f,
+          pivot: [0, 0.5, 0],
+          anim: [
+            { k: 'rot', axis: 'y', spin: true, sp: 1.1 },
+            { k: 'pos', axis: 'y', amp: 0.15, sp: 2 }
+          ]
+        }
+      ]
+    };
   };
   QSM.eclair = () => {
     const f = K.make(7609);
     f.add(K.cyl(0.16, 0.16, 0.36, 8, { open: true }), { p: [0, 0.6, 0], c: 0xb8c8d6, jit: 0 });
-    f.add(K.prism([[-0.05, 0], [0.12, 0.2], [0.02, 0.2], [0.1, 0.42], [-0.1, 0.16], [0, 0.16]], 0.06), { p: [0, 0.42, 0], c: 0xfff15a, ch: 'g', jit: 0 });
+    f.add(
+      K.prism(
+        [
+          [-0.05, 0],
+          [0.12, 0.2],
+          [0.02, 0.2],
+          [0.1, 0.42],
+          [-0.1, 0.16],
+          [0, 0.16]
+        ],
+        0.06
+      ),
+      { p: [0, 0.42, 0], c: 0xfff15a, ch: 'g', jit: 0 }
+    );
     return { parts: [{ name: 'bocal', b: f, pivot: [0, 0.6, 0], anim: [{ k: 'pos', axis: 'y', amp: 0.12, sp: 4 }] }] };
   };
   QSM.orage = () => {
     // le petit orage de Volt : un nuage gris qui flotte à 11 m, des traits de pluie dessous
     const f = K.make(7610);
     for (let i = 0; i < 7; i++)
-      f.add(K.sph(1.6 + (i % 3) * 0.5, 7, 5), { p: [Math.sin(i * 0.9) * 2.6, 11 + (i % 2) * 0.6, Math.cos(i * 0.9) * 1.8], c: 0x6b7280, c2: 0x9aa3b0, flat: false, jit: 0.05 });
+      f.add(K.sph(1.6 + (i % 3) * 0.5, 7, 5), {
+        p: [Math.sin(i * 0.9) * 2.6, 11 + (i % 2) * 0.6, Math.cos(i * 0.9) * 1.8],
+        c: 0x6b7280,
+        c2: 0x9aa3b0,
+        flat: false,
+        jit: 0.05
+      });
     const r = K.make(7611);
-    for (let i = 0; i < 18; i++) r.add(K.box(0.03, 1.4, 0.03), { p: [Math.sin(i * 2.1) * 3.2, 5 + (i % 4), Math.cos(i * 1.7) * 2.4], c: 0xa8c4e0, jit: 0 });
+    for (let i = 0; i < 18; i++)
+      r.add(K.box(0.03, 1.4, 0.03), {
+        p: [Math.sin(i * 2.1) * 3.2, 5 + (i % 4), Math.cos(i * 1.7) * 2.4],
+        c: 0xa8c4e0,
+        jit: 0
+      });
     return {
       parts: [
         { name: 'nuage', b: f, pivot: [0, 11, 0], anim: [{ k: 'rot', axis: 'y', amp: 0.2, sp: 0.4 }] },
@@ -90,7 +144,20 @@
     b.add(K.box(0.12, 0.6, 0.16), { p: [-1.0, 2.6, 0.12], c: 0xd9a55a, jit: 0 }); // la garde
     b.add(K.cyl(0.05, 0.05, 0.5, 6), { p: [-1.3, 2.6, 0.12], r: [0, 0, PI / 2], c: 0x5a4030 });
     f.add(K.oct(0.16), { p: [-1.0, 2.6, 0.24], c: 0xff5a1a, c2: 0xffd27a, ch: 'g', jit: 0 });
-    return { parts: [{ name: 'body', b }, { name: 'coeur', b: f, pivot: [-1, 2.6, 0.24], anim: [{ k: 'scl', axis: 'x', amp: 0.25, sp: 3 }, { k: 'scl', axis: 'y', amp: 0.25, sp: 3 }] }] };
+    return {
+      parts: [
+        { name: 'body', b },
+        {
+          name: 'coeur',
+          b: f,
+          pivot: [-1, 2.6, 0.24],
+          anim: [
+            { k: 'scl', axis: 'x', amp: 0.25, sp: 3 },
+            { k: 'scl', axis: 'y', amp: 0.25, sp: 3 }
+          ]
+        }
+      ]
+    };
   };
   // les six souvenirs : un socle de pierre, l'objet au-dessus
   const socle = (b, h) => {
@@ -102,20 +169,52 @@
       f = K.make(7621);
     socle(b, 0.5);
     for (let i = 0; i < 6; i++)
-      f.add(K.oct(0.5 + (i % 3) * 0.25), { p: [Math.sin(i * 1.1) * 0.5, 1.6 + (i % 2) * 0.4, Math.cos(i * 1.1) * 0.5], s: [0.6, 2.4, 0.6], r: [Math.sin(i) * 0.3, i, Math.cos(i) * 0.3], c: 0x7fc8ff, c2: 0xd8f0ff, ch: 'g', jit: 0 });
-    return { parts: [{ name: 'body', b }, { name: 'cristal', b: f, pivot: [0, 1.6, 0], anim: [{ k: 'scl', axis: 'y', amp: 0.04, sp: 1.5 }] }] };
+      f.add(K.oct(0.5 + (i % 3) * 0.25), {
+        p: [Math.sin(i * 1.1) * 0.5, 1.6 + (i % 2) * 0.4, Math.cos(i * 1.1) * 0.5],
+        s: [0.6, 2.4, 0.6],
+        r: [Math.sin(i) * 0.3, i, Math.cos(i) * 0.3],
+        c: 0x7fc8ff,
+        c2: 0xd8f0ff,
+        ch: 'g',
+        jit: 0
+      });
+    return {
+      parts: [
+        { name: 'body', b },
+        { name: 'cristal', b: f, pivot: [0, 1.6, 0], anim: [{ k: 'scl', axis: 'y', amp: 0.04, sp: 1.5 }] }
+      ]
+    };
   };
   QSM.fleur = () => {
     const b = K.make(7622),
       f = K.make(7623);
     b.add(K.cyl(0.12, 0.18, 3.2, 6), { p: [0, 1.6, 0], c: 0x4f8a3a, c2: 0x6fb04a });
-    for (let i = 0; i < 3; i++) b.add(K.box(1.0, 0.05, 0.4), { p: [Math.sin(i * 2.1) * 0.5, 0.8 + i * 0.6, Math.cos(i * 2.1) * 0.5], r: [0, i * 2.1, 0.3], c: 0x6fb04a, jit: 0.03 });
+    for (let i = 0; i < 3; i++)
+      b.add(K.box(1.0, 0.05, 0.4), {
+        p: [Math.sin(i * 2.1) * 0.5, 0.8 + i * 0.6, Math.cos(i * 2.1) * 0.5],
+        r: [0, i * 2.1, 0.3],
+        c: 0x6fb04a,
+        jit: 0.03
+      });
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * TAU;
-      f.add(K.sph(0.55, 7, 4), { p: [Math.sin(a) * 0.75, 3.4, Math.cos(a) * 0.75], s: [1, 0.35, 0.6], r: [0, a, 0.5], c: 0xf2a6d8, c2: 0xffe0f4, flat: false, jit: 0 });
+      f.add(K.sph(0.55, 7, 4), {
+        p: [Math.sin(a) * 0.75, 3.4, Math.cos(a) * 0.75],
+        s: [1, 0.35, 0.6],
+        r: [0, a, 0.5],
+        c: 0xf2a6d8,
+        c2: 0xffe0f4,
+        flat: false,
+        jit: 0
+      });
     }
     f.add(K.sph(0.35, 7, 5), { p: [0, 3.45, 0], c: 0xffd45a, ch: 'g', jit: 0 });
-    return { parts: [{ name: 'body', b }, { name: 'fleur', b: f, pivot: [0, 3.4, 0], anim: [{ k: 'rot', axis: 'y', amp: 0.2, sp: 0.6 }] }] };
+    return {
+      parts: [
+        { name: 'body', b },
+        { name: 'fleur', b: f, pivot: [0, 3.4, 0], anim: [{ k: 'rot', axis: 'y', amp: 0.2, sp: 0.6 }] }
+      ]
+    };
   };
   QSM.carte = () => {
     // la grande carte des vents, sur un chevalet : le ciel bleu, des îlots, des volutes de vent, une croix dorée
@@ -123,8 +222,20 @@
     b.sym(sd => b.add(K.cyl(0.08, 0.1, 3.2, 5), { p: [sd * 1.3, 1.5, -0.2], r: [-0.12, 0, 0], c: 0x6e4f33 }));
     b.add(K.box(3.0, 2.0, 0.08), { p: [0, 2.0, 0], r: [-0.12, 0, 0], c: 0xf3e6c8, jit: 0 });
     b.add(K.box(2.7, 1.7, 0.06), { p: [0, 2.0, 0.05], r: [-0.12, 0, 0], c: 0x9fd4f2, jit: 0 });
-    for (let i = 0; i < 5; i++) b.add(K.cyl(0.14 + (i % 2) * 0.06, 0.14, 0.05, 6), { p: [-1 + i * 0.5, 1.6 + (i % 3) * 0.3, 0.1], r: [PI / 2 - 0.12, 0, 0], c: 0x7aa04a, jit: 0 });
-    for (let i = 0; i < 3; i++) b.add(K.torus(0.22, 0.03, 4, 10, PI * 1.4), { p: [-0.6 + i * 0.6, 2.5, 0.1], r: [-0.12, 0, i], c: 0xffffff, jit: 0 });
+    for (let i = 0; i < 5; i++)
+      b.add(K.cyl(0.14 + (i % 2) * 0.06, 0.14, 0.05, 6), {
+        p: [-1 + i * 0.5, 1.6 + (i % 3) * 0.3, 0.1],
+        r: [PI / 2 - 0.12, 0, 0],
+        c: 0x7aa04a,
+        jit: 0
+      });
+    for (let i = 0; i < 3; i++)
+      b.add(K.torus(0.22, 0.03, 4, 10, PI * 1.4), {
+        p: [-0.6 + i * 0.6, 2.5, 0.1],
+        r: [-0.12, 0, i],
+        c: 0xffffff,
+        jit: 0
+      });
     b.add(K.box(0.24, 0.05, 0.05), { p: [0.9, 1.7, 0.12], r: [-0.12, 0, PI / 4], c: 0xe6b030, jit: 0 });
     b.add(K.box(0.24, 0.05, 0.05), { p: [0.9, 1.7, 0.12], r: [-0.12, 0, -PI / 4], c: 0xe6b030, jit: 0 });
     return { parts: [{ name: 'body', b }] };
@@ -137,7 +248,12 @@
     b.add(K.cyl(0.28, 0.3, 0.6, 6, { open: true }), { p: [0.8, 2.5, 0], c: 0xd9a55a, jit: 0 });
     b.add(K.cone(0.34, 0.3, 6), { p: [0.8, 2.95, 0], c: 0x3a2a22, jit: 0 });
     f.add(K.ico(0.2, 0), { p: [0.8, 2.5, 0], c: 0xff5a1a, c2: 0xffd27a, ch: 'g', jit: 0 });
-    return { parts: [{ name: 'body', b }, { name: 'feu', b: f, pivot: [0.8, 2.5, 0], anim: [{ k: 'scl', axis: 'y', amp: 0.2, sp: 5 }] }] };
+    return {
+      parts: [
+        { name: 'body', b },
+        { name: 'feu', b: f, pivot: [0.8, 2.5, 0], anim: [{ k: 'scl', axis: 'y', amp: 0.2, sp: 5 }] }
+      ]
+    };
   };
   QSM.perle = () => {
     const b = K.make(7627),
@@ -145,7 +261,12 @@
     b.add(K.cyl(1.0, 1.1, 0.25, 10), { p: [0, 0.12, 0], c: 0x8ec8d8, c2: 0x5fa8c0, jit: 0 }); // une vasque d'eau
     b.add(K.torus(0.45, 0.08, 5, 12, TAU), { p: [0, 0.3, 0], r: [PI / 2, 0, 0], c: 0xd8dde6, jit: 0 });
     f.add(K.sph(0.32, 9, 7), { p: [0, 0.5, 0], c: 0xf4f1ff, c2: 0xd8e8ff, ch: 'g', flat: false, jit: 0 });
-    return { parts: [{ name: 'body', b }, { name: 'perle', b: f, pivot: [0, 0.5, 0], anim: [{ k: 'pos', axis: 'y', amp: 0.05, sp: 1 }] }] };
+    return {
+      parts: [
+        { name: 'body', b },
+        { name: 'perle', b: f, pivot: [0, 0.5, 0], anim: [{ k: 'pos', axis: 'y', amp: 0.05, sp: 1 }] }
+      ]
+    };
   };
   QSM.etoile = () => {
     const b = K.make(7629),
@@ -153,10 +274,21 @@
     socle(b, 0.9);
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * TAU;
-      f.add(K.cone(0.18, 0.7, 4), { p: [Math.sin(a) * 0.35, 1.9 + Math.cos(a) * 0.35, 0], r: [0, 0, -a], c: 0xfff1b8, ch: 'g', jit: 0 });
+      f.add(K.cone(0.18, 0.7, 4), {
+        p: [Math.sin(a) * 0.35, 1.9 + Math.cos(a) * 0.35, 0],
+        r: [0, 0, -a],
+        c: 0xfff1b8,
+        ch: 'g',
+        jit: 0
+      });
     }
     f.add(K.sph(0.28, 7, 5), { p: [0, 1.9, 0], c: 0xfff8d8, ch: 'g', jit: 0 });
-    return { parts: [{ name: 'body', b }, { name: 'etoile', b: f, pivot: [0, 1.9, 0], anim: [{ k: 'rot', axis: 'y', spin: true, sp: 0.7 }] }] };
+    return {
+      parts: [
+        { name: 'body', b },
+        { name: 'etoile', b: f, pivot: [0, 1.9, 0], anim: [{ k: 'rot', axis: 'y', spin: true, sp: 0.7 }] }
+      ]
+    };
   };
   void brille;
   // branché sur le modèle des objets du lot 2 : ses sortes à lui passent comme avant
@@ -169,7 +301,9 @@
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // ce qu'il faut à l'écran (lobby/quetes-monde.js : qmVoulus appelle ceci)
 // ---------------------------------------------------------------------------------------------------------------------------------------------
-const QSO = { r: { epave: 6, epee: 1.4, cristal: 1.1, fleur: 0.9, carte: 1.4, lanterne: 0.5, perle: 1.1, etoile: 1.1 } };
+const QSO = {
+  r: { epave: 6, epee: 1.4, cristal: 1.1, fleur: 0.9, carte: 1.4, lanterne: 0.5, perle: 1.1, etoile: 1.1 }
+};
 function qsVoulus(L, C) {
   if (!qsOn()) return;
   const s = qsS();
@@ -210,7 +344,11 @@ function qsSouvenirLieu(e) {
       ux = P[0] - B.x,
       uz = P[1] - B.z,
       n = Math.hypot(ux, uz) || 1;
-    return { x: P[0] + (uz / n) * 4.5 + (ux / n) * 1.5, z: P[1] - (ux / n) * 4.5 + (uz / n) * 1.5, ry: Math.atan2(ux, uz) };
+    return {
+      x: P[0] + (uz / n) * 4.5 + (ux / n) * 1.5,
+      z: P[1] - (ux / n) * 4.5 + (uz / n) * 1.5,
+      ry: Math.atan2(ux, uz)
+    };
   }
   const S = typeof l3Site === 'function' ? l3Site(b) : null;
   if (!S) return null;
@@ -223,7 +361,13 @@ function qsSouvenirLieu(e) {
 function qsActeurHeros(id, e, L, dt, t) {
   const A = qmActeur(id, id, () => mdlOf('hero.avatar', avCtx(e, e), avKey(e, e), { cast: false }), L.x, L.z);
   A.nom = l4CompNom(e);
-  if (qmVa(A, L.x, L.z, 2.2, dt, 0.5)) qmVers(A, Math.hypot(LB.x - A.x, LB.z - A.z) < 14 ? LB.x : L.vx, Math.hypot(LB.x - A.x, LB.z - A.z) < 14 ? LB.z : L.vz, dt);
+  if (qmVa(A, L.x, L.z, 2.2, dt, 0.5))
+    qmVers(
+      A,
+      Math.hypot(LB.x - A.x, LB.z - A.z) < 14 ? LB.x : L.vx,
+      Math.hypot(LB.x - A.x, LB.z - A.z) < 14 ? LB.z : L.vz,
+      dt
+    );
   A.y += (walkAt(A.x, A.z, A.y) - A.y) * Math.min(1, dt * 12);
   A.g.position.set(A.x, A.y, A.z);
   A.g.rotation.set(0, A.ry + PI_QS, 0);
@@ -259,7 +403,14 @@ function qsImage(dt, t, now) {
     // la fumée de l'épave
     if (now > (QS.fume || 0) && qtDist(p.x, p.z) < 160) {
       QS.fume = now + 420;
-      cbBurst(p.x + (Math.random() - 0.5) * 3, hAt(p.x, p.z) + 3 + Math.random() * 2, p.z + (Math.random() - 0.5) * 3, 'vent', 5, 1.2);
+      cbBurst(
+        p.x + (Math.random() - 0.5) * 3,
+        hAt(p.x, p.z) + 3 + Math.random() * 2,
+        p.z + (Math.random() - 0.5) * 3,
+        'vent',
+        5,
+        1.2
+      );
     }
   } else {
     qmOte('qszephyr');
@@ -332,7 +483,8 @@ function qsEtiquette(o) {
   if (o.q === 'qszephyr') return ['Parler', 'Zéphyr · chapitre 3'];
   if (o.q === 'qsbraise') return ['Parler', 'Braise · chapitre 4'];
   if (o.q === 'qslc') return lcEtiquette();
-  if (o.q === 'qsch5') return E && E.t === 'agir' ? ['Ouvrir', 'Les portes du Colisée'] : ['Verser', 'Le grand bateau · chapitre 5'];
+  if (o.q === 'qsch5')
+    return E && E.t === 'agir' ? ['Ouvrir', 'Les portes du Colisée'] : ['Verser', 'Le grand bateau · chapitre 5'];
   const verbe = E && E.t === 'agir' ? (C.ch === 3 ? 'Hisser' : 'Frapper') : 'Verser';
   return [verbe, o.q === 'qsepave' ? 'L’épave du bateau de Zéphyr' : 'La grande forge'];
 }

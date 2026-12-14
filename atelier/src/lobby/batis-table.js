@@ -2,7 +2,20 @@
 // mini-jeux) se bâtissent à leur niveau (L3_BAT.niv), à leur place, et ont un rôle, une vraie action, un panneau. L'état : save.l3.six (lobby/batis.js). Propositions de barème.
 const L6_T = {
   // le prix pour bâtir et améliorer : celui du Moulin (L3_T.prixK) × ce nombre
-  prixK: { colisee: 1.6, arene: 1.3, nid: 1.3, biblio: 1.4, bains: 1.2, tourdefis: 1.1, phare: 1.1, jardin: 0.8, couture: 0.7, trophees: 0.8, temple: 0.6, garde: 0.4 },
+  prixK: {
+    colisee: 1.6,
+    arene: 1.3,
+    nid: 1.3,
+    biblio: 1.4,
+    bains: 1.2,
+    tourdefis: 1.1,
+    phare: 1.1,
+    jardin: 0.8,
+    couture: 0.7,
+    trophees: 0.8,
+    temple: 0.6,
+    garde: 0.4
+  },
   // ---- la Forge (Braise) : améliorer l'arme d'un compagnon avec des pièces de la Forge (rapportées des expéditions) et de l'or ; indice = le niveau d'avant ;
   // jamais plus haut que le niveau de la Forge
   forge: { pieces: [0, 1, 2, 3, 5, 7], or: [0, 250, 550, 1000, 1700, 2600] },
@@ -11,7 +24,12 @@ const L6_T = {
   // ---- l'Observatoire (Volt) : l'îlot le plus riche du jour rapporte ce % en plus ; la nuit, la lunette : des étoiles filantes, chacune donne des éclats (une fois par nuit)
   biblio: { riche: [0, 30, 35, 40, 45, 50, 60], etoiles: 5, ecl: [0, 8, 10, 12, 15, 18, 22] },
   // ---- le Nid de dragons : un œuf éclot en tant d'heures (selon le niveau du Nid) ; un repas par jour et par bébé (or) ; il grandit en 3 repas ; un bébé par couleur
-  nid: { eclore: [0, 6, 5, 4, 3, 2.5, 2], repas: 60, grand: 3, couleurs: ['feu', 'eau', 'bois', 'terre', 'elec', 'vent'] },
+  nid: {
+    eclore: [0, 6, 5, 4, 3, 2.5, 2],
+    repas: 60,
+    grand: 3,
+    couleurs: ['feu', 'eau', 'bois', 'terre', 'elec', 'vent']
+  },
   // ---- l'Arène : des duels en 3 manches contre un compagnon (2 gagnées) ; 3 duels par jour ; or gagné (selon le niveau de l'Arène) ; défaite : un peu d'amitié quand même
   arene: { parJour: 3, manches: 3, gagne: 2, or: [0, 60, 80, 100, 130, 160, 200], amitie: 2 },
   // ---- l'École des héros : un compagnon s'y entraîne pendant ton absence ; au bout de tant d'heures (selon le niveau de l'École), sa compétence monte d'un niveau
@@ -44,7 +62,10 @@ const L6_TEMPLE = { tfeu: 'feu', teau: 'eau', tnature: 'bois', tterre: 'terre', 
 const L6_ROLE = {
   forge: ['Braise y améliore l’arme des compagnons, avec les pièces de la Forge et de l’or.', 'Forger'],
   bains: ['Dix minutes de repos par jour : plus d’XP et d’or pour tes 3 parties suivantes.', 'Se baigner'],
-  biblio: ['Volt y lit le ciel : l’îlot le plus riche du jour, et la nuit, la lunette et ses étoiles filantes.', 'Observer'],
+  biblio: [
+    'Volt y lit le ciel : l’îlot le plus riche du jour, et la nuit, la lunette et ses étoiles filantes.',
+    'Observer'
+  ],
   nid: ['On y fait éclore les œufs de dragon ; nourris, les bébés grandissent et te suivent.', 'Couver'],
   arene: ['Des duels en trois manches contre un compagnon.', 'Duel'],
   colisee: ['Le gardien des nuages s’y affronte (chapitre 5), puis un combat plus dur chaque semaine.', 'Combattre'],
@@ -73,11 +94,11 @@ const L6_DEFIS = [
 // les teintures rares de l'Atelier de couture (ajoutées aux couleurs du perso, à acheter)
 const L6_TEINTES = [
   ['Pourpre royal', 0x6a1f6e],
-  ['Argent lunaire', 0xc9d2dc],
+  ['Gris lunaire', 0xc9d2dc],
   ['Vert jade', 0x2fa37a],
   ['Bleu nacré', 0x8fc4ee],
   ['Rubis', 0xa8122e],
-  ['Or céleste', 0xf5d36a]
+  ['Doré céleste', 0xf5d36a]
 ];
 // les exploits (Place des trophées) : une statue chacun, dès qu'il est fait
 const L6_EXPLOITS = [

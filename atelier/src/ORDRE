@@ -143,6 +143,8 @@ lobby/batis-panneaux.js
 lobby/gardien-table.js
 lobby/gardien-modeles.js
 lobby/gardien.js
+lobby/crewsix-table.js
+lobby/crewsix.js
 lobby/paysage-vie.js
 lobby/packs.js
 lobby/rendu.js

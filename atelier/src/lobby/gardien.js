@@ -18,7 +18,8 @@ function lcAngle() {
   return S ? Math.atan2(S.x, S.z) : Math.PI;
 }
 function lcLieu(k) {
-  if (k === 'quai' && typeof l5Quai === 'function' && l5Quai()) {
+  if (k === 'quai' && !(typeof l5Quai === 'function' && l5Quai())) k = 'belvedere'; // pas encore de quai : au bord, du côté du Colisée
+  if (k === 'quai') {
     const q = l5Quai(),
       a = Math.atan2(q.x, q.z),
       r = Math.hypot(q.x, q.z) - 9;
@@ -64,7 +65,12 @@ function lcDps() {
     return 60;
   }
 }
-const lcJoueurs = () => 1 + (typeof LN === 'object' && LN && LN.av ? Object.values(LN.av).filter(o => o && o.g).length : 0);
+const lcJoueurs = () =>
+  1 +
+  Math.max(
+    typeof LN === 'object' && LN && LN.av ? Object.values(LN.av).filter(o => o && o.g).length : 0,
+    typeof lcCrewJoueurs === 'function' ? lcCrewJoueurs() : 0
+  ); // (lot D) ceux du crew dans le combat
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // LE COMBAT
 // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -89,7 +95,23 @@ function lcDebut(mode) {
     dur = mode === 'colisee' ? Math.pow(LC_T.semaine.k, lcS().n + 1) : 1,
     max = Math.round(lcDps() * LC_T.secondes * (1 + LC_T.parJoueur * (n - 1)) * dur),
     P = lcPos();
-  Object.assign(LC, { on: true, mode, n, max, vie: max, phase: 0, moi: 100, ko: 0, debout: 0, t0: performance.now(), prochain: 3, compT: 0, att: [], fin: 0, P });
+  Object.assign(LC, {
+    on: true,
+    mode,
+    n,
+    max,
+    vie: max,
+    phase: 0,
+    moi: 100,
+    ko: 0,
+    debout: 0,
+    t0: performance.now(),
+    prochain: 3,
+    compT: 0,
+    att: [],
+    fin: 0,
+    P
+  });
   // au belvédère, face à lui
   const B = lcLieu('belvedere');
   LB.x = B.x;
@@ -124,14 +146,17 @@ function lcFin(gagne, raison) {
       save.sh[tHero] += ecl;
       matGagner({ az: Math.round(c.az * k), mb: Math.round(c.mb * k) });
       if (typeof gainsVol === 'function') gainsVol({ or, ecl });
-      qtAnnonce('Colisée · le gardien des nuages (combat ' + s.n + ') vaincu · +' + or + ' or, +' + ecl + ' éclats', 'rec');
+      qtAnnonce(
+        'Colisée · le gardien des nuages (combat ' + s.n + ') vaincu · +' + or + ' or, +' + ecl + ' éclats',
+        'rec'
+      );
     } else {
       qtAnnonce(LC_TXT.gagne, 'rec');
       const C = qtChapPorteur(),
         E = C && C.ch === 5 && qtEtape(C);
       if (E && E.t === 'boss') {
         qtChapAide(5);
-        qtAvance(C);
+        if (!(typeof l7Pote === 'function' && l7Pote() && l7On())) qtAvance(C); // (lot D) chez un pote : lcCrewFin l'envoie au chef
       }
     }
     SND.play('win');
@@ -182,7 +207,8 @@ function lcPhase() {
   const ph = f <= LC_T.phases[2] ? 2 : f <= LC_T.phases[1] ? 1 : 0;
   if (ph > LC.phase) {
     LC.phase = ph;
-    if (typeof ath === 'object' && ath.alerte) ath.alerte(ph === 1 ? '⚡ ' + LC_TXT.phase2 : '💥 ' + LC_TXT.phase3, { duree: 4, cle: 'lc' });
+    if (typeof ath === 'object' && ath.alerte)
+      ath.alerte(ph === 1 ? '⚡ ' + LC_TXT.phase2 : '💥 ' + LC_TXT.phase3, { duree: 4, cle: 'lc' });
     SND.play('boom', 0.9);
     LC.gSig = ''; // le masque se fend : le modèle change
   }
@@ -203,7 +229,14 @@ function lcAttaque() {
     m.position.set(d[0], d[1], d[2]);
     LM.root.add(m);
     const T = LC_T.nuage;
-    LC.att.push({ k: 'nuage', m, de: d, a: [me[0], me[1] + 1, me[2]], t0: now, dur: T.vol * (ph === 2 ? 0.8 : 1) * 1000 });
+    LC.att.push({
+      k: 'nuage',
+      m,
+      de: d,
+      a: [me[0], me[1] + 1, me[2]],
+      t0: now,
+      dur: T.vol * (ph === 2 ? 0.8 : 1) * 1000
+    });
   } else if (sorte === 'eclair') {
     const T = LC_T.eclair;
     for (let i = 0; i < T.n; i++) {
@@ -241,7 +274,11 @@ function lcAttTic(now) {
     if (a < 0) continue;
     if (A.k === 'nuage') {
       const q = Math.min(1, a);
-      A.m.position.set(A.de[0] + (A.a[0] - A.de[0]) * q, A.de[1] + (A.a[1] - A.de[1]) * q + Math.sin(q * Math.PI) * 8, A.de[2] + (A.a[2] - A.de[2]) * q);
+      A.m.position.set(
+        A.de[0] + (A.a[0] - A.de[0]) * q,
+        A.de[1] + (A.a[1] - A.de[1]) * q + Math.sin(q * Math.PI) * 8,
+        A.de[2] + (A.a[2] - A.de[2]) * q
+      );
       if (a >= 1) {
         if (Math.hypot(LB.x - A.a[0], LB.z - A.a[2]) < LC_T.nuage.r) lcTouche(LC_T.nuage.deg);
         cbSmoke(A.a[0], A.a[1], A.a[2], 6);
@@ -347,7 +384,11 @@ function lcHudMaj() {
   const d = LC.hud;
   if (!d) return;
   d.querySelector('#lcNom').textContent =
-    LC_TXT.nom + ' · ' + LC_TXT.phases[LC.phase] + (LC.n > 1 ? ' · ' + LC.n + ' joueurs' : '') + (LC.mode === 'colisee' ? ' · Colisée, combat ' + (lcS().n + 1) : '');
+    LC_TXT.nom +
+    ' · ' +
+    LC_TXT.phases[LC.phase] +
+    (LC.n > 1 ? ' · ' + LC.n + ' joueurs' : '') +
+    (LC.mode === 'colisee' ? ' · Colisée, combat ' + (lcS().n + 1) : '');
   d.querySelector('#lcVie').style.width = Math.max(0, (100 * LC.vie) / LC.max).toFixed(1) + '%';
   const m = d.querySelector('#lcMoi');
   m.style.width = (LC.ko > 0 ? 0 : LC.moi) + '%';
@@ -362,7 +403,11 @@ function lcExpe(x) {
     E = C && C.ch === 5 && qtEtape(C);
   if (!E || E.t !== 'expedition' || x.d === 'court') return false;
   qtChapAide(3);
-  qtAnnonce('Chapitre 5 · la grande expédition est rentrée : le gardien des nuages vous attend au bord de l’île', 'rec');
+  if (typeof l7Geste === 'function' && l7Geste('expe')) return true; // (lot D) chez un pote : le chef avance l'étape
+  qtAnnonce(
+    'Chapitre 5 · la grande expédition est rentrée : le gardien des nuages vous attend au bord de l’île',
+    'rec'
+  );
   qtAvance(C);
   return true;
 }
@@ -385,7 +430,14 @@ const lcAct = () => lcDebut('histoire');
 function lcColiseeTexte() {
   if (!qtS().ch.fini[5]) return 'le chapitre 5 de l’histoire s’y joue';
   const why = lcPourquoi('colisee');
-  return why || 'combat ' + (lcS().n + 1) + ' de la semaine : il est plus fort chaque fois (×' + Math.pow(LC_T.semaine.k, lcS().n + 1).toFixed(1) + ')';
+  return (
+    why ||
+    'combat ' +
+      (lcS().n + 1) +
+      ' de la semaine : il est plus fort chaque fois (×' +
+      Math.pow(LC_T.semaine.k, lcS().n + 1).toFixed(1) +
+      ')'
+  );
 }
 function lcColiseeBouton() {
   if (!qtS().ch.fini[5]) return undefined;

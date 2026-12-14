@@ -32,7 +32,12 @@ function l4Look(p) {
     K = L4_LOOK,
     // (lot B) une teinture rare pas achetée (lobby/batis.js : l6Teinte) : la couleur du départ
     n = (v, max, d) =>
-      Number.isInteger(v) && v >= 0 && v < max && (max !== K.couleurs.length || typeof l6Teinte !== 'function' || l6Teinte(v)) ? v : d,
+      Number.isInteger(v) &&
+      v >= 0 &&
+      v < max &&
+      (max !== K.couleurs.length || typeof l6Teinte !== 'function' || l6Teinte(v))
+        ? v
+        : d,
     T = l4Tenues();
   return {
     vis: n(p.vis, K.visages.length, D.vis),

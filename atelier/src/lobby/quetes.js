@@ -207,7 +207,8 @@ function qtAvance(H) {
   const E = L[H.e];
   if (!E) {
     if (H.ch) qtChapFini(H);
-    else if (H.c) qsFinir(H); // (lot A) une quête de compagnon
+    else if (H.c)
+      qsFinir(H); // (lot A) une quête de compagnon
     else qtFinir(H);
     return;
   }

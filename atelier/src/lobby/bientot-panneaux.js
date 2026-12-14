@@ -344,7 +344,9 @@ function lpCorpsNouveaux(d) {
     else if (e === 'bati')
       droite =
         '<em class="l3-ok">' +
-        (o.ids.length > 1 ? o.ids.filter(l3Bati).length + ' sur ' + o.ids.length + ' bâtis' : 'bâti · niv. ' + l3B(k).l) +
+        (o.ids.length > 1
+          ? o.ids.filter(l3Bati).length + ' sur ' + o.ids.length + ' bâtis'
+          : 'bâti · niv. ' + l3B(k).l) +
         '</em>';
     h += bpRow(k, nom, sous, droite);
   }

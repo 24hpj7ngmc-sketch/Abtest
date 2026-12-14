@@ -72,9 +72,20 @@ MODELS['lc.gardien'] = ctx => {
     if (s > 0) {
       nuage(a, s * 18.5, 0.5, 10, 4.6, 10, 20, ORAGE, ORAGE2);
       for (let i = 0; i < 4; i++)
-        a.add(K.box(0.4, 3.2, 0.4), { p: [s * 18.5 + Math.sin(i * 1.6) * 3.4, 0.5 + Math.cos(i * 1.6) * 2, 10 + 3], r: [0, 0, i * 0.8], c: 0xfff2a0, ch: 'g', jit: 0 });
+        a.add(K.box(0.4, 3.2, 0.4), {
+          p: [s * 18.5 + Math.sin(i * 1.6) * 3.4, 0.5 + Math.cos(i * 1.6) * 2, 10 + 3],
+          r: [0, 0, i * 0.8],
+          c: 0xfff2a0,
+          ch: 'g',
+          jit: 0
+        });
     } else nuage(a, s * 18.5, 1, 9.5, 4, 8, 21);
-    parts.push({ name: s > 0 ? 'brasD' : 'brasG', b: a, pivot: [s * 12, 22, 0], anim: [{ k: 'rot', axis: 'x', amp: 0.07, sp: 0.6 + (s > 0 ? 0.1 : 0) }] });
+    parts.push({
+      name: s > 0 ? 'brasD' : 'brasG',
+      b: a,
+      pivot: [s * 12, 22, 0],
+      anim: [{ k: 'rot', axis: 'x', amp: 0.07, sp: 0.6 + (s > 0 ? 0.1 : 0) }]
+    });
   }
   return { parts, bake: { ground: 0, groundH: 0 } };
 };

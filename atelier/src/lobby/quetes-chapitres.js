@@ -63,6 +63,7 @@ function qtChapAide(n) {
   const s = qtS().ch,
     moi = viePseudo();
   s.aide[moi] = (s.aide[moi] || 0) + n;
+  if (typeof l7Aide === 'function') l7Aide(s.k, n); // (lot D) pour le crew
 }
 // une étape commence : ce qu'elle prépare, et son annonce
 function qtEtapeDebutChap(H, E) {
@@ -224,6 +225,11 @@ function qtChapVerser() {
     return false;
   }
   if (!matPayer(M.peux, 'histoire')) return false;
+  if (typeof l7Geste === 'function' && l7Geste('verse', M.peux)) {
+    qtChapAide(Math.max(1, Math.round(M.don / 25)));
+    persist();
+    return true;
+  }
   for (const m of ['or', 'az', 'mb']) M.verse[m] = (M.verse[m] || 0) + M.peux[m];
   qtChapAide(Math.max(1, Math.round(M.don / 25)));
   SND.play('place');
@@ -243,6 +249,7 @@ function qtChapAgir(quoi) {
   const H = qtChapPorteur(),
     E = H && qtEtape(H);
   if (!E || E.t !== 'agir' || E.quoi !== quoi) return false;
+  if (typeof l7Geste === 'function' && l7Geste('agir')) return (qtChapAide(2), true); // (lot D) chez un pote : le chef le fait
   qtChapAide(2);
   QQ.cine = { quoi, t: performance.now(), k: H.ch }; // (lobby/quetes-monde.js) la flamme jaillit, la mère s'envole
   qtAvance(H);
@@ -255,7 +262,7 @@ function qtChapFini(H) {
     D = H.D,
     g = Object.assign({}, QT_T.chap.cadeau[k] || {});
   s.fini[k] = Date.now();
-  s.der = { k, aide: Object.assign({}, s.aide), t: Date.now(), g };
+  s.der = { k, aide: Object.assign({}, typeof l7Aides === 'function' ? l7Aides(k) : {}, s.aide), t: Date.now(), g }; // (lot D) avec ceux du crew
   s.k = 0;
   s.e = s.n = 0;
   s.o = {};

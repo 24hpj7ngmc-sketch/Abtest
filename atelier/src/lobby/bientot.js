@@ -286,7 +286,11 @@ function l3Produit(k, b, now) {
 }
 const l3Unite = k => (L3_RES[k] === 'or' ? 'or' : 'éclats'),
   l3TauxTexte = (k, l) =>
-    L3_T[k] && L3_T[k].parHeure ? '+' + l3Taux(k, l) + ' ' + l3Unite(k) + ' par heure' : typeof l6Role === 'function' ? l6Role(k) : '';
+    L3_T[k] && L3_T[k].parHeure
+      ? '+' + l3Taux(k, l) + ' ' + l3Unite(k) + ' par heure'
+      : typeof l6Role === 'function'
+        ? l6Role(k)
+        : '';
 // ramasser la réserve (en passant devant, ou par le panneau) ; force : même une petite réserve
 function l3Recolter(k, force) {
   if (!l3On() || !l3Bati(k)) return 0;
@@ -408,7 +412,9 @@ function l3Acheter(id, marche) {
   if (d.tenue && !s.tenues.includes(d.tenue)) s.tenues.push(d.tenue);
   if (d.oeuf) s.oeufs += d.oeuf;
   if (!marche) s.mar.pris.push(id);
-  toast((marche ? 'Grand Marché · ' : O.rare ? 'Trouvaille rare · ' : 'Marchand ambulant · ') + O.n + ' : ' + dit, { marque: 'rec' });
+  toast((marche ? 'Grand Marché · ' : O.rare ? 'Trouvaille rare · ' : 'Marchand ambulant · ') + O.n + ' : ' + dit, {
+    marque: 'rec'
+  });
   toastT = 3.2;
   SND.play('coin');
   persist();
