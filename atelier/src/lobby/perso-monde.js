@@ -472,14 +472,26 @@ function l4Visite(o, lvBrut, dt, t) {
       }
       o.m.visible = !o.lvG;
       // (V22.22) son arme en main (avMake l'accroche au héros, caché ici) : posée sur le groupe du joueur, au même endroit, pour rester visible avec son perso
+      // (le héros n'est que tourné autour de Y et mis à l'échelle : le calcul est fait à la main, il marche aussi avec le moteur d'aperçu des tests)
       if (o.vis) {
-        o.m.updateMatrix();
-        if (o.lvG && o.vis.parent === o.m) {
-          o.vis.applyMatrix4(o.m.matrix);
-          o.g.add(o.vis);
-        } else if (!o.lvG && o.vis.parent === o.g) {
-          o.vis.applyMatrix4(new THREE.Matrix4().copy(o.m.matrix).invert());
-          o.m.add(o.vis);
+        const v = o.vis,
+          m = o.m;
+        if (o.lvG && v.parent === m) {
+          o.visL = { p: v.position.clone(), ry: v.rotation.y, s: v.scale.x };
+          const k = m.scale.x,
+            c = Math.cos(m.rotation.y),
+            sn = Math.sin(m.rotation.y),
+            x = v.position.x * k,
+            z = v.position.z * k;
+          v.position.set(m.position.x + c * x + sn * z, m.position.y + v.position.y * k, m.position.z - sn * x + c * z);
+          v.rotation.y += m.rotation.y;
+          v.scale.setScalar(v.scale.x * k);
+          o.g.add(v);
+        } else if (!o.lvG && v.parent === o.g && o.visL) {
+          v.position.copy(o.visL.p);
+          v.rotation.y = o.visL.ry;
+          v.scale.setScalar(o.visL.s);
+          m.add(v);
         }
       }
     }
