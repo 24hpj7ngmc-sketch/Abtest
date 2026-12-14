@@ -169,6 +169,7 @@ function qsFinir(H) {
   const e = H.c,
     D = H.D,
     c = qsCp(e);
+  if (!c.on || c.f >= 4) return; // déjà finie (un porteur gardé d'avant ne la refinit pas)
   c.on = 0;
   c.f++;
   c.e = c.n = 0;
