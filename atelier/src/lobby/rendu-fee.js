@@ -746,7 +746,7 @@ function rnFeeTick(cam, dt) {
   const A = RN.A,
     on = rnOpt('fee') && !(RN.photo && RN.photo.fee === 0); // (une photo sans féerie : les images 1 à 5 de la commande)
   // la nuit : les parties lumineuses des modèles (fenêtres, lanternes, vitraux) brillent plus fort, elles prennent un halo
-  const nk = 1 + 1.7 * (A.nuit || 0);
+  const nk = 1 + 0.6 * (A.nuit || 0); // (15/12) 1 + 1,7 avant : les plaques et fenêtres devenaient des pavés blancs aveuglants
   for (const m of [K.MAT.g, MATI.g]) m.color.setScalar(nk);
   // la mer de nuages qui bouge
   if (!RNF.mer) {
