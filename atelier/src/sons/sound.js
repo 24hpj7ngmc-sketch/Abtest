@@ -35,31 +35,7 @@ const SND = (() => {
     nb = ac.createBuffer(1, Math.floor(ac.sampleRate * 1.5), ac.sampleRate);
     const d = nb.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    // fond sonore : le ressac (bruit grave qui enfle et retombe) et un filet de vent
-    for (const q of [
-      ['lowpass', 420, 0.05, 0.03, 0.11],
-      ['bandpass', 800, 0.012, 0.008, 0.07]
-    ]) {
-      const s = ac.createBufferSource(),
-        f = ac.createBiquadFilter(),
-        g = ac.createGain(),
-        l = ac.createOscillator(),
-        lg = ac.createGain();
-      s.buffer = nb;
-      s.loop = true;
-      f.type = q[0];
-      f.frequency.value = q[1];
-      g.gain.value = q[2];
-      l.frequency.value = q[4];
-      lg.gain.value = q[3];
-      l.connect(lg);
-      lg.connect(g.gain);
-      s.connect(f);
-      f.connect(g);
-      g.connect(out);
-      s.start();
-      l.start();
-    }
+    // (15/12, V22.28) le fond sonore permanent (ressac et filet de vent, du bruit filtré en boucle) est retiré : « un bruit constant, super dérangeant »
   }
   function resume() {
     if (held) return;
