@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V22.27</title>
+<title>Abtest. V24.8</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -37549,30 +37549,6 @@ cp.connect(ac.destination);
 nb = ac.createBuffer(1, Math.floor(ac.sampleRate * 1.5), ac.sampleRate);
 const d = nb.getChannelData(0);
 for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-for (const q of [
-['lowpass', 420, 0.05, 0.03, 0.11],
-['bandpass', 800, 0.012, 0.008, 0.07]
-]) {
-const s = ac.createBufferSource(),
-f = ac.createBiquadFilter(),
-g = ac.createGain(),
-l = ac.createOscillator(),
-lg = ac.createGain();
-s.buffer = nb;
-s.loop = true;
-f.type = q[0];
-f.frequency.value = q[1];
-g.gain.value = q[2];
-l.frequency.value = q[4];
-lg.gain.value = q[3];
-l.connect(lg);
-lg.connect(g.gain);
-s.connect(f);
-f.connect(g);
-g.connect(out);
-s.start();
-l.start();
-}
 }
 function resume() {
 if (held) return;
@@ -37786,24 +37762,6 @@ g.connect(out);
 src.start();
 LIEU[k] = g;
 }
-const o = ac.createOscillator(),
-m = ac.createGain(),
-l = ac.createOscillator(),
-lg = ac.createGain(),
-g = ac.createGain();
-o.frequency.value = 3600;
-l.frequency.value = 11;
-m.gain.value = 0.5;
-lg.gain.value = 0.5;
-g.gain.value = 0;
-l.connect(lg);
-lg.connect(m.gain);
-o.connect(m);
-m.connect(g);
-g.connect(out);
-o.start();
-l.start();
-LIEU.grillons = g;
 }
 for (const k in LIEU) LIEU[k].gain.setTargetAtTime(a ? a[k] || 0 : 0, ac.currentTime, 0.8);
 }
@@ -38278,7 +38236,7 @@ if (S.style === 'paisible') {
 nappe(X, v, t, ch, 4 * bt, 0.045, v.g);
 pince(X, v, t, rac, 3.2, 0.2, v.g, true, 4);
 const arp = [ch[0], ch[2], ch[1] + 12, ch[2], ch[0] + 12, ch[2], ch[1] + 12, ch[2]];
-arp.forEach((n, i) => pince(X, v, t + (i * bt) / 2, n + 12, 1.5, 0.075, v.g, true, 5));
+arp.forEach((n, i) => pince(X, v, t + (i * bt) / 2, n + 12, 1.5, 0.05, v.g, true, 3));
 for (const [n, at, d] of mel)
 if (tour % 2 === 0) pince(X, v, t + (at - b * 4) * bt, n, d * bt + 0.9, 0.11, v.g, true, 6);
 else if (d >= 2) pince(X, v, t + (at - b * 4) * bt, n - 12, d * bt + 1.2, 0.09, v.g, true, 5);
@@ -54603,7 +54561,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V22.27', secret: devSecret }
+version: { texte: 'V24.8', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -89193,13 +89151,13 @@ haut = Math.max(0, Math.min(1, (cam.position.y - 22) / 40)),
 bord = Math.max(0, Math.min(1, (Math.hypot(x, z) - (RI - 45)) / 35));
 RNV.lieu = {
 eau: 0.035 * eau,
-feuilles: 0.022 * foret * (1 - 0.5 * nuit),
+feuilles: 0.01 * foret * (1 - 0.5 * nuit),
 vent: 0.035 * Math.max(haut, bord),
-grillons: 0.006 * nuit * (1 - haut)
+grillons: 0
 };
 if (RNV.solo) {
 const so = RN_SOLO[RNV.solo],
-M = { eau: 0.035, feuilles: 0.022, vent: 0.035, grillons: 0.006 };
+M = { eau: 0.035, feuilles: 0.01, vent: 0.035, grillons: 0.006 };
 RNV.lieu = { eau: 0, feuilles: 0, vent: 0, grillons: 0 };
 if (so in M) RNV.lieu[so] = M[so];
 SND.lieu(RNV.lieu);
