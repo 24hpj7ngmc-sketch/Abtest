@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V22.26</title>
+<title>Abtest. V22.27</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -54603,7 +54603,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V22.26', secret: devSecret }
+version: { texte: 'V22.27', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -86456,12 +86456,12 @@ occR: 1.6,
 occK: 1.5,
 halo: [0.55, 0.7, 0.92],
 haloCiel: 0.3,
-plaf: 1.6,
+plaf: 1.25,
 contraste: 1.08,
 bords: 0.28,
 ray: 20,
 rayD: 110,
-rayK: 0.55,
+rayK: 0.22,
 rayH: 70,
 feuille: 0,
 herbeCj: 0.15
@@ -86762,7 +86762,7 @@ RN_BRUIT +
 void main(){ vec3 d = normalize(vDir); float h = d.y;
   vec3 col = mix(cMid, cTop, smoothstep(0.05, 0.75, h)); col = mix(cHor, col, smoothstep(-0.12, 0.32, h));
   float s = max(dot(d, sunDir), 0.0);
-  col += cSun * (pow(s, 6.0) * 0.22 + pow(s, 40.0) * 0.45 + pow(s, 400.0) * 2.5);
+  col += cSun * (pow(s, 6.0) * 0.12 + pow(s, 40.0) * 0.32 + pow(s, 400.0) * 2.5); // (15/12, « le soleil est trop puissant ») lueur autour du disque réduite
   col = mix(col, cDisc, smoothstep(0.9990, 0.9996, s));
   if (kStar > 0.0 && h > 0.0) { vec3 q = d * 190.0, fl = floor(q); float st = hh(fl.xy + fl.z * 17.3); float rond = 1.0 - smoothstep(0.12, 0.3, length(fract(q) - 0.5));
     col += vec3(0.9, 0.95, 1.25) * step(0.985, st) * rond * (0.55 + 0.45 * sin(t * 3.0 + st * 90.0)) * kStar * 2.2 * smoothstep(0.0, 0.25, h); }
@@ -86827,12 +86827,12 @@ void main(){ vec3 col = texture2D(tC, vUv).rgb; float d = texture2D(tDepth, vUv)
     float hm = max(0.0, (camPos.y + wp.y) * 0.5 + 20.0);
     float f = 1.0 - exp(-dist * fogD * exp(-hm / fogH) * 1.6);
     float sa = pow(max(dot(rd, sunDir), 0.0), 6.0);
-    col = mix(col, mix(fogCol, fogSun, sa * 0.75), clamp(f, 0.0, 0.94)); }
+    col = mix(col, mix(fogCol, fogSun, sa * 0.5), clamp(f, 0.0, 0.94)); }
   if (rayK > 0.0) col += fogSun * ar.g * rayK;
   gl_FragColor = vec4(col, 1.0); }`;
 const RN_SEUIL_F = `varying vec2 vUv; uniform sampler2D tC, tDepth; uniform float seuil, plaf, ciel, asp; uniform vec2 px; uniform vec3 sol;
 vec3 s(vec2 o){ vec3 c = texture2D(tC, vUv + o * px).rgb; vec2 e = (vUv - sol.xy) * vec2(asp, 1.0);
-  float l = dot(c, vec3(0.299, 0.587, 0.114)), se = seuil + ciel * step(0.99999, texture2D(tDepth, vUv + o * px).x) * mix(1.0, smoothstep(0.3, 0.75, length(e)), sol.z); return c * smoothstep(se, se + 0.01, l) * min(1.0, plaf / max(l, 0.0001)); }
+  float l = dot(c, vec3(0.299, 0.587, 0.114)), se = seuil + ciel * step(0.99999, texture2D(tDepth, vUv + o * px).x) * mix(1.0, mix(0.85, 1.0, smoothstep(0.3, 0.75, length(e))), sol.z); return c * smoothstep(se, se + 0.01, l) * min(1.0, plaf / max(l, 0.0001)); }
 void main(){ gl_FragColor = vec4(0.25 * (s(vec2(1.0, 1.0)) + s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0))), 1.0); }`;
 const RN_GAUSS_F = `varying vec2 vUv; uniform sampler2D tC; uniform vec2 dir;
 float g(float x){ return 0.39894 * exp(-0.5 * x * x / (float(RAYON) * float(RAYON))) / float(RAYON); }
@@ -88768,7 +88768,7 @@ RNF.neuf = true;
 function rnFeeTick(cam, dt) {
 const A = RN.A,
 on = rnOpt('fee') && !(RN.photo && RN.photo.fee === 0);
-const nk = 1 + 1.7 * (A.nuit || 0);
+const nk = 1 + 0.6 * (A.nuit || 0);
 for (const m of [K.MAT.g, MATI.g]) m.color.setScalar(nk);
 if (!RNF.mer) {
 RNF.mer = lob.children.find(o => o.isMesh && o.material && o.material.uniforms === lcldU);

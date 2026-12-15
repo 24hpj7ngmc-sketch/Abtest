@@ -15390,6 +15390,1177 @@ MODELS['pnj.guide']=ctx=>{const r=MODELS['pnj.villageois']({v:0}),b=r.parts[0].b
   });
 }
 {
+  const vAdd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const vSc = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+  const vX = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const vDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const vN = a => {
+    const l = Math.hypot(a[0], a[1], a[2]) || 1;
+    return [a[0] / l, a[1] / l, a[2] / l];
+  };
+  const moy = L => vSc(L.reduce(vAdd, [0, 0, 0]), 1 / L.length);
+  const forme = (o, T, lisse) => {
+    const v = [],
+      F = [];
+    for (const t of T) {
+      let a = t[0],
+        b = t[1],
+        c = t[2];
+      const n = vX(vSub(b, a), vSub(c, a));
+      if (Math.hypot(n[0], n[1], n[2]) < 1e-9) continue;
+      if (vDot(n, t[3]) < 0) {
+        const q = b;
+        b = c;
+        c = q;
+      }
+      F.push([a, b, c]);
+      for (const p of [a, b, c]) v.push(p[0] - o[0], p[1] - o[1], p[2] - o[2]);
+    }
+    if (!lisse) return { v, n: null };
+    const cle = p => p.map(x => Math.round(x * 1e4)).join(','),
+      fn = F.map(f => vX(vSub(f[1], f[0]), vSub(f[2], f[0]))),
+      un = fn.map(vN),
+      voisins = new Map(),
+      n = [];
+    F.forEach((f, i) =>
+      f.forEach(p => {
+        const k = cle(p);
+        if (!voisins.has(k)) voisins.set(k, []);
+        voisins.get(k).push(i);
+      })
+    );
+    F.forEach((f, i) =>
+      f.forEach(p => {
+        let m = [0, 0, 0];
+        for (const j of voisins.get(cle(p))) if (vDot(un[i], un[j]) > 0.5) m = vAdd(m, fn[j]);
+        n.push(...vN(m));
+      })
+    );
+    return { v, n };
+  };
+  const mel = (a, b, t) =>
+    typeof a[0] === 'number' ? a.map((x, k) => x + (b[k] - x) * t) : a.map((p, k) => mel(p, b[k], t));
+  const couper = (L, f, fermee, garde = []) => {
+    const n = L.length,
+      out = [];
+    L.forEach((p, i) => {
+      if ((!fermee && (i === 0 || i === n - 1)) || garde.includes(i)) out.push(p);
+      else out.push(mel(p, L[(i + n - 1) % n], f), mel(p, L[(i + 1) % n], f));
+    });
+    return out;
+  };
+  const adoucir = (R, f, tours) => {
+    let A = R;
+    for (let t = 0; t < tours; t++) A = A.map(r => couper(r, f, true));
+    const bout = r => {
+      const c = moy(r);
+      return r.map(() => c);
+    };
+    return couper([bout(A[0]), ...A, bout(A[A.length - 1])], f, false);
+  };
+  const enveloppe = (R, lisse) => {
+    const C = R.map(moy),
+      o = moy(C),
+      T = [],
+      n = R[0].length;
+    for (let i = 0; i < R.length - 1; i++) {
+      const m = Math.hypot(...vSub(C[i], C[i + 1])) < 1e-6 ? o : vSc(vAdd(C[i], C[i + 1]), 0.5);
+      for (let k = 0; k < n; k++) {
+        const a = R[i][k],
+          b = R[i][(k + 1) % n],
+          c = R[i + 1][(k + 1) % n],
+          d = R[i + 1][k];
+        T.push([a, b, c, vSub(moy([a, b, c]), m)], [a, c, d, vSub(moy([a, c, d]), m)]);
+      }
+    }
+    for (const q of [
+      [0, 1],
+      [R.length - 1, R.length - 2]
+    ]) {
+      const A = R[q[0]],
+        dir = vSub(C[q[0]], C[q[1]]);
+      for (let k = 1; k < n - 1; k++) T.push([A[0], A[k], A[k + 1], dir]);
+    }
+    return [o, forme(o, T, lisse)];
+  };
+  const lame = (P, e, c, ec, N, o = {}) => {
+    if (o.f) {
+      const Q = couper(
+        P.map((p, i) => [p[0], p[1], p[2], e[i]]),
+        o.f,
+        true,
+        o.garde
+      );
+      P = Q.map(q => [q[0], q[1], q[2]]);
+      e = Q.map(q => q[3]);
+    }
+    N = vN(N);
+    const h = (p, t, s) => vAdd(p, vSc(N, (s * t) / 2)),
+      T = [],
+      n = P.length,
+      c1 = h(c, ec, 1),
+      c2 = h(c, ec, -1),
+      Nm = vSc(N, -1);
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n,
+        a1 = h(P[i], e[i], 1),
+        b1 = h(P[j], e[j], 1),
+        a2 = h(P[i], e[i], -1),
+        b2 = h(P[j], e[j], -1),
+        dh = vSub(moy([P[i], P[j]]), c);
+      T.push([c1, a1, b1, N], [c2, b2, a2, Nm], [a1, b1, b2, dh], [a1, b2, a2, dh]);
+    }
+    return [c, forme(c, T, o.lisse)];
+  };
+  const plan = (A, U, V, L) => L.map(q => vAdd(A, vAdd(vSc(U, q[0]), vSc(V, q[1]))));
+  const dents = (L, n, h, dir, dec) => {
+    const S = [0];
+    for (let i = 1; i < L.length; i++) S.push(S[i - 1] + Math.hypot(...vSub(L[i], L[i - 1])));
+    const tot = S[S.length - 1],
+      w = tot / (n + 0.5),
+      at = s => {
+        let i = 1;
+        while (i < L.length - 1 && S[i] < s) i++;
+        const t = (s - S[i - 1]) / (S[i] - S[i - 1] || 1);
+        return vAdd(L[i - 1], vSc(vSub(L[i], L[i - 1]), t));
+      },
+      T = [];
+    for (let k = 0; k < n; k++) {
+      const s0 = (k + dec) * w,
+        A = at(s0 + w * 0.06),
+        B = at(s0 + w * 0.94),
+        M = at(s0 + w / 2),
+        dans = vN(vX([0, 1, 0], vSub(B, A))),
+        C = vAdd(M, vSc(dans, 0.05)),
+        D = vAdd(vAdd(M, vSc(dir, h)), vSc(dans, 0.012)),
+        G = moy([A, B, C, D]);
+      for (const f of [
+        [A, B, D],
+        [B, C, D],
+        [C, A, D],
+        [A, C, B]
+      ])
+        T.push([f[0], f[1], f[2], vSub(moy(f), G)]);
+    }
+    const o = moy(L);
+    return [o, forme(o, T)];
+  };
+  const anneauY = (y, cz, rx, rz) =>
+    [0, 1, 2, 3, 4, 5, 6, 7].map(k => {
+      const a = ((k + 0.5) / 8) * Math.PI * 2;
+      return [rx * Math.sin(a), y, cz + rz * Math.cos(a)];
+    });
+  const anneauT = (z, q) => [
+    [q[0], q[1], z],
+    [q[2], q[3], z],
+    [q[4], q[5], z],
+    [q[6], q[7], z],
+    [-q[6], q[7], z],
+    [-q[4], q[5], z],
+    [-q[2], q[3], z],
+    [-q[0], q[1], z]
+  ];
+  const anneauM = (z, q) => [
+    [q[0], q[1], z],
+    [q[2], q[3], z],
+    [q[4], q[5], z],
+    [-q[4], q[5], z],
+    [-q[2], q[3], z],
+    [-q[0], q[1], z]
+  ];
+  function formeOeil(verre) {
+    const C0 = [
+      [-0.43, 0.491, 0.02, 0.045],
+      [0.439, -0.052, 0, 0.065],
+      [-0.036, -0.5, 0.06, 0.07],
+      [-0.148, -0.464, 0.04, 0.06],
+      [-0.224, -0.397, 0.04, 0.055],
+      [-0.296, -0.285, 0.04, 0.05],
+      [-0.35, -0.173, 0.04, 0.05],
+      [-0.395, -0.061, 0.04, 0.05],
+      [-0.422, 0.074, 0.04, 0.05],
+      [-0.439, 0.209, 0.04, 0.05],
+      [-0.439, 0.343, 0.04, 0.05]
+    ];
+    const n0 = C0.length,
+      sens =
+        C0.reduce((t, p, i) => {
+          const q = C0[(i + 1) % n0];
+          return t + p[0] * q[1] - q[0] * p[1];
+        }, 0) > 0
+          ? 1
+          : -1;
+    const nIn = (a, b) => {
+      const dx = b[0] - a[0],
+        dy = b[1] - a[1],
+        l = Math.hypot(dx, dy) || 1;
+      return [(-dy / l) * sens, (dx / l) * sens];
+    };
+    const I0 = C0.map((p, i) => {
+      const a = nIn(C0[(i + n0 - 1) % n0], p),
+        b = nIn(p, C0[(i + 1) % n0]),
+        m = [a[0] + b[0], a[1] + b[1]],
+        l = Math.hypot(m[0], m[1]) || 1,
+        u = [m[0] / l, m[1] / l],
+        d = p[3] / Math.max(0.35, u[0] * a[0] + u[1] * a[1]);
+      return [p[0] + u[0] * d, p[1] + u[1] * d, p[2]];
+    });
+    const mel = (a, b, t) => a.map((x, k) => x + (b[k] - x) * t),
+      coupe = L =>
+        L.flatMap((p, i) => {
+          if (!p[2]) return [p];
+          const vers = q => {
+            const m = mel(p, q, Math.min(0.4, p[2] / Math.hypot(q[0] - p[0], q[1] - p[1])));
+            m[2] = p[2] / 2;
+            return m;
+          };
+          return [vers(L[(i + L.length - 1) % L.length]), vers(L[(i + 1) % L.length])];
+        });
+    const O = coupe(coupe(C0)),
+      I = coupe(coupe(I0)),
+      n = O.length;
+    const air = I.reduce(
+        (t, p, i) => {
+          const q = I[(i + 1) % n],
+            x = p[0] * q[1] - q[0] * p[1];
+          return [t[0] + x, t[1] + (p[0] + q[0]) * x, t[2] + (p[1] + q[1]) * x];
+        },
+        [0, 0, 0]
+      ),
+      c = [air[1] / (3 * air[0]), air[2] / (3 * air[0])],
+      at = (L, z, t = 0) => L.map(p => [p[0] + (c[0] - p[0]) * t, p[1] + (c[1] - p[1]) * t, z]),
+      pt = z => O.map(() => [c[0], c[1], z]);
+    const R = verre
+      ? [pt(0.028), at(I, 0.028, 0.03), at(I, 0.042, 0.03), at(I, 0.05, 0.5), pt(0.054)]
+      : [
+          pt(0),
+          at(O, 0),
+          at(O, 0.05),
+          O.map((p, i) => [(p[0] + I[i][0]) / 2, (p[1] + I[i][1]) / 2, 0.09]),
+          at(I, 0.065),
+          at(I, 0.025),
+          at(I, 0.032, 0.5),
+          pt(0.036)
+        ];
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+      cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+      dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    let F = [];
+    for (let r = 0; r + 1 < R.length; r++)
+      for (let k = 0; k < n; k++) {
+        const a = R[r][k],
+          b = R[r][(k + 1) % n],
+          d = R[r + 1][(k + 1) % n],
+          e = R[r + 1][k];
+        F.push([a, b, d], [a, d, e]);
+      }
+    F = F.filter(t => Math.hypot(...cr(sub(t[1], t[0]), sub(t[2], t[0]))) > 1e-10);
+    if (F.reduce((t, f) => t + dt(f[0], cr(f[1], f[2])), 0) < 0) F = F.map(f => [f[0], f[2], f[1]]);
+    const fn = F.map(f => cr(sub(f[1], f[0]), sub(f[2], f[0]))),
+      un = fn.map(q => {
+        const l = Math.hypot(...q) || 1;
+        return [q[0] / l, q[1] / l, q[2] / l];
+      }),
+      cle = p => p.map(x => Math.round(x * 1e4)).join(','),
+      vois = new Map(),
+      v = [],
+      nn = [];
+    F.forEach((f, i) =>
+      f.forEach(p => {
+        const k = cle(p);
+        if (!vois.has(k)) vois.set(k, []);
+        vois.get(k).push(i);
+      })
+    );
+    F.forEach((f, i) =>
+      f.forEach(p => {
+        let m = [0, 0, 0];
+        for (const j of vois.get(cle(p)))
+          if (dt(un[i], un[j]) > 0.5) m = [m[0] + fn[j][0], m[1] + fn[j][1], m[2] + fn[j][2]];
+        const l = Math.hypot(...m) || 1;
+        v.push(p[0], p[1], p[2]);
+        nn.push(m[0] / l, m[1] / l, m[2] / l);
+      })
+    );
+    return { v, n: nn };
+  }
+  const dansRepere = (f, X, Y, Z, s) => {
+    const v = [],
+      n = [],
+      ordre = vDot(vX(X, Y), Z) < 0 ? [0, 2, 1] : [0, 1, 2],
+      vers = (p, t) => vAdd(vAdd(vSc(X, p[0] * t), vSc(Y, p[1] * t)), vSc(Z, p[2] * t));
+    for (let i = 0; i < f.v.length; i += 9)
+      for (const k of ordre) {
+        const j = i + k * 3;
+        v.push(...vers([f.v[j], f.v[j + 1], f.v[j + 2]], s));
+        n.push(...vers([f.n[j], f.n[j + 1], f.n[j + 2]], 1));
+      }
+    return { v, n };
+  };
+  const poser = (b, af, o) => b.add(af[1], Object.assign({ p: af[0] }, o));
+
+  MODELS['requin.eau'] = ctx => {
+    const P = ctx.palette || K.EL[ctx.el] || K.EL.eau,
+      PAL = K.PAL,
+      B = K.make(77),
+      NG = K.make(78),
+      ND = K.make(79);
+    const peau = K.mix(P.main, P.dark, 0.22),
+      dos = K.mix(P.main, P.dark, 0.55),
+      ventre = K.mix(P.light, P.glow, 0.35),
+      nageoire = K.mix(P.dark, P.main, 0.45);
+
+    const corps = [
+      anneauY(0.26, -0.16, 0.12, 0.11),
+      anneauY(0.55, -0.14, 0.22, 0.2),
+      anneauY(0.88, -0.1, 0.32, 0.29),
+      anneauY(1.18, -0.06, 0.38, 0.34),
+      anneauY(1.42, -0.06, 0.3, 0.28)
+    ];
+    const doux = { flat: false, jit: 0 };
+    poser(
+      B,
+      enveloppe(adoucir(corps, 0.25, 1), true),
+      Object.assign({ c: K.mix(P.dark, P.main, 0.5), c2: peau }, doux)
+    );
+    poser(
+      B,
+      enveloppe(
+        adoucir(
+          [
+            [0.34, -0.15, 0.13, 0.12],
+            [0.55, -0.14, 0.2, 0.2],
+            [0.88, -0.1, 0.29, 0.29],
+            [1.12, -0.07, 0.3, 0.32]
+          ].map(q => anneauY(q[0], q[1] + q[3] * 0.34, q[2] * 0.62, q[3] * 0.72)),
+          0.25,
+          1
+        ),
+        true
+      ),
+      Object.assign({ c: P.light, c2: ventre }, doux)
+    );
+
+    const tete = [
+      anneauT(-0.52, [0.12, 1.74, 0.26, 1.58, 0.27, 1.32, 0.16, 1.16]),
+      anneauT(-0.25, [0.18, 1.92, 0.42, 1.74, 0.42, 1.36, 0.26, 1.18]),
+      anneauT(0.2, [0.19, 1.98, 0.45, 1.78, 0.44, 1.48, 0.38, 1.42]),
+      anneauT(0.58, [0.18, 1.93, 0.44, 1.78, 0.43, 1.47, 0.38, 1.42]),
+      anneauT(0.8, [0.1, 1.84, 0.19, 1.78, 0.22, 1.46, 0.22, 1.42])
+    ];
+    poser(B, enveloppe(adoucir(tete, 0.22, 2), true), Object.assign({ c: peau, c2: dos }, doux));
+    poser(
+      B,
+      enveloppe(
+        adoucir(
+          [
+            anneauM(-0.02, [0.4, 1.3, 0.33, 1.19, 0.14, 1.1]),
+            anneauM(0.55, [0.41, 1.27, 0.32, 1.12, 0.12, 1.01]),
+            anneauM(0.79, [0.22, 1.27, 0.18, 1.14, 0.07, 1.07])
+          ],
+          0.2,
+          2
+        ),
+        true
+      ),
+      Object.assign({ c: P.light, c2: ventre }, doux)
+    );
+    const fond = (z, w) => [
+      [w, 1.45, z],
+      [w, 1.26, z],
+      [-w, 1.26, z],
+      [-w, 1.45, z]
+    ];
+    poser(B, enveloppe([fond(-0.02, 0.35), fond(0.56, 0.355), fond(0.75, 0.2)]), {
+      c: K.mix(PAL.clothD, P.deep, 0.45),
+      jit: 0.02
+    });
+    const gueule = (y0, y1, xc) => [
+      [-0.36, y0, 0.16],
+      [-0.365, y1, 0.56],
+      [-xc, y1, 0.765],
+      [xc, y1, 0.765],
+      [0.365, y1, 0.56],
+      [0.36, y0, 0.16]
+    ];
+    poser(B, dents(gueule(1.4, 1.42, 0.2), 15, 0.15, [0, -1, 0], 0), {
+      c: PAL.white,
+      jit: 0.02
+    });
+    poser(B, dents(gueule(1.28, 1.26, 0.19), 15, 0.14, [0, 1, 0], 0.5), {
+      c: PAL.white,
+      jit: 0.02
+    });
+
+    poser(
+      B,
+      lame(
+        [
+          [0, 1.9, 0.34],
+          [0, 2.12, 0.2],
+          [0, 2.32, 0.02],
+          [0, 2.46, -0.2],
+          [0, 2.22, -0.12],
+          [0, 2.04, -0.1],
+          [0, 1.92, -0.2]
+        ],
+        [0.12, 0.07, 0.03, 0, 0.02, 0.05, 0.12],
+        [0, 2.02, 0.06],
+        0.13,
+        [1, 0, 0],
+        { f: 0.25, garde: [3], lisse: true }
+      ),
+      Object.assign({ c: dos, c2: K.mix(P.dark, P.light, 0.35) }, doux)
+    );
+    poser(
+      B,
+      lame(
+        [
+          [0, 1.76, -0.4],
+          [0, 1.92, -0.62],
+          [0, 2.08, -0.92],
+          [0, 1.86, -0.8],
+          [0, 1.66, -0.7],
+          [0, 1.5, -0.62],
+          [0, 1.4, -0.48]
+        ],
+        [0.11, 0.06, 0, 0.02, 0.04, 0.06, 0.11],
+        [0, 1.66, -0.56],
+        0.12,
+        [1, 0, 0],
+        { f: 0.25, garde: [2], lisse: true }
+      ),
+      Object.assign({ c: nageoire, c2: K.mix(P.dark, P.light, 0.3) }, doux)
+    );
+
+    B.sym(cote => {
+      const H = tete,
+        i1 = cote > 0 ? 1 : 6,
+        i2 = cote > 0 ? 2 : 5,
+        coin = [H[3][i1], H[3][i2], H[4][i2], H[4][i1]],
+        E0 = moy(coin);
+      let N = vN(vX(vSub(coin[1], coin[0]), vSub(coin[3], coin[0])));
+      if (vDot(N, [E0[0], 0, E0[2] - 0.2]) < 0) N = vSc(N, -1);
+      const haut = vN(vSub([0, 1, 0], vSc(N, N[1]))),
+        cotes = vN(vX(haut, N)),
+        museau = cotes[0] * cote > 0 ? vSc(cotes, -1) : cotes,
+        taille = 0.34,
+        A = vAdd(E0, vSc(N, 0.003));
+      poser(B, [A, dansRepere(formeOeil(false), museau, haut, N, taille)], { c: 0x3a4249, flat: false, jit: 0 });
+      poser(B, [A, dansRepere(formeOeil(true), museau, haut, N, taille)], {
+        c: 0xffffff,
+        ch: 'g',
+        flat: false,
+        jit: 0
+      });
+
+      const ry = cote * 0.028;
+      B.add(K.box(0.03, 0.026, 0.52), {
+        p: [cote * 0.442, 1.625, 0.17],
+        r: [0.07, ry, 0],
+        c: P.deep,
+        jit: 0
+      });
+      for (let k = 0; k < 5; k++) {
+        const z = -0.03 + k * 0.1;
+        B.add(K.box(0.024, 0.12, 0.024), {
+          p: [cote * (0.444 + z * 0.028), 1.625 - (z - 0.17) * 0.07, z],
+          r: [0.07, ry, cote * 0.14],
+          c: K.mix(PAL.bone, P.glow, 0.4),
+          jit: 0
+        });
+      }
+
+      poser(
+        B,
+        lame(
+          [
+            [cote * 0.03, 0.44, -0.15],
+            [cote * 0.2, 0.36, -0.12],
+            [cote * 0.42, 0.14, -0.08],
+            [cote * 0.57, 0.0, -0.04],
+            [cote * 0.34, 0.1, -0.08],
+            [cote * 0.16, 0.16, -0.12],
+            [0, 0.2, -0.15]
+          ],
+          [0.12, 0.1, 0.05, 0, 0.03, 0.06, 0.1],
+          [cote * 0.2, 0.24, -0.12],
+          0.14,
+          [0, 0.12, 1],
+          { f: 0.25, garde: [3], lisse: true }
+        ),
+        Object.assign({ c: K.mix(P.deep, P.dark, 0.6), c2: nageoire }, doux)
+      );
+      const dP = vN([cote * 0.7, -0.55, -0.45]),
+        vP = vN(vSub([0, 1, 0], vSc(dP, dP[1]))),
+        AP = [cote * 0.19, 0.56, -0.08];
+      poser(
+        B,
+        lame(
+          plan(AP, dP, vP, [
+            [0, 0.07],
+            [0.2, 0.04],
+            [0.3, -0.01],
+            [0.14, -0.05],
+            [0, -0.07]
+          ]),
+          [0.06, 0.03, 0, 0.02, 0.06],
+          plan(AP, dP, vP, [[0.1, 0]])[0],
+          0.06,
+          vX(dP, vP),
+          { f: 0.25, garde: [2], lisse: true }
+        ),
+        Object.assign({ c: nageoire }, doux)
+      );
+    });
+
+    const pecto = (b, cote) => {
+      const d = vN([cote * 0.8, -0.16, -0.58]),
+        v = vN(vSub([0, 1, 0], vSc(d, d[1]))),
+        A = [cote * 0.34, 1.13, -0.04];
+      poser(
+        b,
+        lame(
+          plan(A, d, v, [
+            [0, 0.17],
+            [0.4, 0.13],
+            [0.75, 0.08],
+            [1.0, 0.02],
+            [0.7, -0.04],
+            [0.42, -0.1],
+            [0.15, -0.15],
+            [0, -0.16]
+          ]),
+          [0.1, 0.07, 0.04, 0, 0.02, 0.04, 0.07, 0.1],
+          plan(A, d, v, [[0.3, 0]])[0],
+          0.11,
+          vX(d, v),
+          { f: 0.25, garde: [3], lisse: true }
+        ),
+        { c: K.mix(P.deep, P.dark, 0.5), c2: K.mix(P.main, P.light, 0.3), flat: false, jit: 0 }
+      );
+    };
+    pecto(NG, 1);
+    pecto(ND, -1);
+
+    const flaque = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => {
+      const a = (k / 11) * Math.PI * 2,
+        r = 0.62 * (1 + 0.16 * Math.sin(k * 2.7) + 0.08 * Math.cos(k * 5.1));
+      return [Math.sin(a) * r * 1.15, -0.08 + Math.cos(a) * r];
+    });
+    B.add(K.prism(couper(flaque, 0.25, true), 0.012), { c: K.mix(K.EL.eau.main, K.EL.eau.light, 0.45), jit: 0.02 });
+    for (const q of [
+      [0.66, 0.3, 0.2, 0.3],
+      [-0.6, 0.52, 0.28, 0.26],
+      [0.98, 0.8, -0.66, 0.22]
+    ])
+      SH.drop(B, { p: [q[0], q[1], q[2]], s: q[3] });
+
+    return {
+      parts: [
+        { name: 'corps', b: B },
+        {
+          name: 'nageoireG',
+          b: NG,
+          parent: 'corps',
+          pivot: [0.34, 1.13, -0.04],
+          anim: [{ k: 'rot', axis: 'z', amp: 0.12, sp: 2.4 }]
+        },
+        {
+          name: 'nageoireD',
+          b: ND,
+          parent: 'corps',
+          pivot: [-0.34, 1.13, -0.04],
+          anim: [{ k: 'rot', axis: 'z', amp: -0.12, sp: 2.4 }]
+        }
+      ],
+      bake: { ground: 0.18, groundH: 0.45 },
+      scale: 1
+    };
+  };
+  MODELS['requin.eau'].nom = 'Requin, type eau (essai)';
+  MODELS['requin.eau'].court = 'Requin';
+  MODELS['requin.eau'].origine = { de: 'main', dessin: 'divers/requin-eau-croquis.jpg' };
+  MODELS['requin.eau'].categorie = 'Créatures'; // sa catégorie dans l'Atelier (LISEZMOI § 2)
+}
+{
+  const RMIN = 0.09,
+    RMAX = 0.3,
+    PART = 0.5,
+    PAS = 0.02,
+    BORD = 0.003,
+    FONDU = 0.004,
+    FUSION = 0.08,
+    PORTEE = RMAX + 2 * PAS;
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+    dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    vx = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    nrm = a => {
+      const l = Math.hypot(a[0], a[1], a[2]) || 1;
+      return [a[0] / l, a[1] / l, a[2] / l];
+    };
+
+  const plusProche = (p, a, b, c) => {
+    const ab = sub(b, a),
+      ac = sub(c, a),
+      ap = sub(p, a),
+      d1 = dot(ab, ap),
+      d2 = dot(ac, ap);
+    if (d1 <= 0 && d2 <= 0) return a;
+    const bp = sub(p, b),
+      d3 = dot(ab, bp),
+      d4 = dot(ac, bp);
+    if (d3 >= 0 && d4 <= d3) return b;
+    const vc = d1 * d4 - d3 * d2;
+    if (vc <= 0 && d1 >= 0 && d3 <= 0) {
+      const t = d1 / (d1 - d3);
+      return [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t];
+    }
+    const cp = sub(p, c),
+      d5 = dot(ab, cp),
+      d6 = dot(ac, cp);
+    if (d6 >= 0 && d5 <= d6) return c;
+    const vb = d5 * d2 - d1 * d6;
+    if (vb <= 0 && d2 >= 0 && d6 <= 0) {
+      const t = d2 / (d2 - d6);
+      return [a[0] + ac[0] * t, a[1] + ac[1] * t, a[2] + ac[2] * t];
+    }
+    const va = d3 * d6 - d5 * d4;
+    if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
+      const t = (d4 - d3) / (d4 - d3 + (d5 - d6));
+      return [b[0] + (c[0] - b[0]) * t, b[1] + (c[1] - b[1]) * t, b[2] + (c[2] - b[2]) * t];
+    }
+    const den = 1 / (va + vb + vc),
+      v = vb * den,
+      w = vc * den;
+    return [a[0] + ab[0] * v + ac[0] * w, a[1] + ab[1] * v + ac[1] * w, a[2] + ab[2] * v + ac[2] * w];
+  };
+
+  const CASE = 0.06,
+    CASE2 = 0.05,
+    cle3 = (i, j, k) => (i + 512) * 1048576 + (j + 512) * 1024 + (k + 512),
+    cle2 = (j, k) => (j + 4096) * 8192 + (k + 4096);
+  const arbre = T => {
+    const boite = L => {
+        const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
+        for (const n of L)
+          for (let q = 0; q < 3; q++)
+            for (let a = 0; a < 3; a++) {
+              b[a] = Math.min(b[a], T[n][q][a]);
+              b[a + 3] = Math.max(b[a + 3], T[n][q][a]);
+            }
+        return b;
+      },
+      centre = (n, a) => T[n][0][a] + T[n][1][a] + T[n][2][a],
+      faire = L => {
+        const b = boite(L);
+        if (L.length <= 4) return { b, L };
+        const a = [0, 1, 2].reduce((x, y) => (b[y + 3] - b[y] > b[x + 3] - b[x] ? y : x), 0);
+        L.sort((x, y) => centre(x, a) - centre(y, a));
+        return { b, g: faire(L.slice(0, L.length >> 1)), d: faire(L.slice(L.length >> 1)) };
+      };
+    return faire(T.map((t, n) => n));
+  };
+  const loinBoite = (b, p) => {
+    let e = 0;
+    for (let a = 0; a < 3; a++) {
+      const x = p[a] < b[a] ? b[a] - p[a] : p[a] > b[a + 3] ? p[a] - b[a + 3] : 0;
+      e += x * x;
+    }
+    return e;
+  };
+  const preparer = (part, it, rang) => {
+    const v = it.shape.v,
+      sn = it.shape.n,
+      m = it.m,
+      k = [
+        m[5] * m[10] - m[6] * m[9],
+        m[6] * m[8] - m[4] * m[10],
+        m[4] * m[9] - m[5] * m[8],
+        m[2] * m[9] - m[1] * m[10],
+        m[0] * m[10] - m[2] * m[8],
+        m[1] * m[8] - m[0] * m[9],
+        m[1] * m[6] - m[2] * m[5],
+        m[2] * m[4] - m[0] * m[6],
+        m[0] * m[5] - m[1] * m[4]
+      ],
+      sg = m[0] * k[0] + m[1] * k[1] + m[2] * k[2] < 0 ? -1 : 1,
+      T = [],
+      mn = [1e9, 1e9, 1e9],
+      mx = [-1e9, -1e9, -1e9];
+    let y0 = 1e9,
+      y1 = -1e9;
+    for (let i = 0; i < v.length; i += 9) {
+      const t = [],
+        ns = [];
+      for (let q = 0; q < 3; q++) {
+        const x = v[i + q * 3],
+          y = v[i + q * 3 + 1],
+          z = v[i + q * 3 + 2],
+          P = [
+            m[0] * x + m[1] * y + m[2] * z + m[3],
+            m[4] * x + m[5] * y + m[6] * z + m[7],
+            m[8] * x + m[9] * y + m[10] * z + m[11]
+          ];
+        t.push(P);
+        if (sn) {
+          const [a, b, c] = [sn[i + q * 3], sn[i + q * 3 + 1], sn[i + q * 3 + 2]];
+          ns.push(
+            nrm([
+              (k[0] * a + k[1] * b + k[2] * c) * sg,
+              (k[3] * a + k[4] * b + k[5] * c) * sg,
+              (k[6] * a + k[7] * b + k[8] * c) * sg
+            ])
+          );
+        }
+        y0 = Math.min(y0, y);
+        y1 = Math.max(y1, y);
+        for (let a = 0; a < 3; a++) {
+          mn[a] = Math.min(mn[a], P[a]);
+          mx[a] = Math.max(mx[a], P[a]);
+        }
+      }
+      const n = vx(sub(t[1], t[0]), sub(t[2], t[0]));
+      if (Math.hypot(n[0], n[1], n[2]) < 1e-12) continue;
+      t.push(nrm(n), sn ? ns : null);
+      T.push(t);
+    }
+    const g3 = new Map(),
+      g2 = new Map();
+    T.forEach((t, n) => {
+      const a = [0, 1, 2].map(q => Math.floor(Math.min(t[0][q], t[1][q], t[2][q]) / CASE)),
+        b = [0, 1, 2].map(q => Math.floor(Math.max(t[0][q], t[1][q], t[2][q]) / CASE));
+      for (let i = a[0]; i <= b[0]; i++)
+        for (let j = a[1]; j <= b[1]; j++)
+          for (let k = a[2]; k <= b[2]; k++) {
+            const c = cle3(i, j, k);
+            if (!g3.has(c)) g3.set(c, []);
+            g3.get(c).push(n);
+          }
+      const a2 = [1, 2].map(q => Math.floor(Math.min(t[0][q], t[1][q], t[2][q]) / CASE2)),
+        b2 = [1, 2].map(q => Math.floor(Math.max(t[0][q], t[1][q], t[2][q]) / CASE2));
+      for (let j = a2[0]; j <= b2[0]; j++)
+        for (let k = a2[1]; k <= b2[1]; k++) {
+          const c = cle2(j, k);
+          if (!g2.has(c)) g2.set(c, []);
+          g2.get(c).push(n);
+        }
+    });
+    const o = it.o,
+      c0 = [m[0], m[4], m[8]],
+      c1 = [m[1], m[5], m[9]],
+      c2 = [m[2], m[6], m[10]],
+      det = dot(c0, vx(c1, c2)),
+      w = vx(c2, c0).map(x => x / det),
+      haut = P => w[0] * (P[0] - m[3]) + w[1] * (P[1] - m[7]) + w[2] * (P[2] - m[11]),
+      couleur = L =>
+        o.c2 === undefined || y1 <= y0 ? o.c : K.mix(o.c, o.c2, Math.max(0, Math.min(1, (L - y0) / (y1 - y0))));
+    const fraction = L => (o.c2 === undefined || y1 <= y0 ? 0 : Math.max(0, Math.min(1, (L - y0) / (y1 - y0))));
+    return { part, rang, T, g3, g2, arbre: arbre(T), mn, mx, couleur, fraction, haut, w, degrade: o.c2 !== undefined };
+  };
+  const pres = (f, p, r) =>
+    p[0] > f.mn[0] - r &&
+    p[0] < f.mx[0] + r &&
+    p[1] > f.mn[1] - r &&
+    p[1] < f.mx[1] + r &&
+    p[2] > f.mn[2] - r &&
+    p[2] < f.mx[2] + r;
+  const dedans = (f, p) => {
+    const y = p[1] + 1.234e-7,
+      z = p[2] + 2.345e-7,
+      L = f.g2.get(cle2(Math.floor(y / CASE2), Math.floor(z / CASE2)));
+    if (!L) return false;
+    let n = 0;
+    for (const i of L) {
+      const [a, b, c] = f.T[i],
+        d = (b[1] - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (b[2] - a[2]);
+      if (Math.abs(d) < 1e-14) continue;
+      const u = ((y - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (z - a[2])) / d,
+        v = ((b[1] - a[1]) * (z - a[2]) - (y - a[1]) * (b[2] - a[2])) / d;
+      if (u < 0 || v < 0 || u + v > 1) continue;
+      if (a[0] + u * (b[0] - a[0]) + v * (c[0] - a[0]) > p[0]) n++;
+    }
+    return n % 2 === 1;
+  };
+  const distance = (f, p) => {
+    if (!pres(f, p, PORTEE)) return { d: PORTEE, g: [0, 0, 0], n: [0, 0, 0] };
+    let best = PORTEE * PORTEE,
+      q = null,
+      tb = null;
+    const pile = [f.arbre];
+    while (pile.length) {
+      const nd = pile.pop();
+      if (loinBoite(nd.b, p) >= best) continue;
+      if (nd.L) {
+        for (const n of nd.L) {
+          const t = f.T[n],
+            c = plusProche(p, t[0], t[1], t[2]),
+            e = (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2;
+          if (e < best) {
+            best = e;
+            q = c;
+            tb = t;
+          }
+        }
+      } else if (loinBoite(nd.g.b, p) < loinBoite(nd.d.b, p)) pile.push(nd.d, nd.g);
+      else pile.push(nd.g, nd.d);
+    }
+    const s = dedans(f, p) ? -1 : 1;
+    if (!q) return { d: s * PORTEE, g: [0, 0, 0], n: [0, 0, 0] };
+    const d = Math.sqrt(best),
+      g = d > 1e-6 ? [(s * (p[0] - q[0])) / d, (s * (p[1] - q[1])) / d, (s * (p[2] - q[2])) / d] : tb[3];
+    return { d: s * d, g, n: lisse(tb, q, g) };
+  };
+
+  const lisse = (t, q, g) => {
+    if (!t[4]) return g;
+    const a = t[0],
+      e0 = sub(t[1], a),
+      e1 = sub(t[2], a),
+      e2 = sub(q, a),
+      d00 = dot(e0, e0),
+      d01 = dot(e0, e1),
+      d11 = dot(e1, e1),
+      d20 = dot(e2, e0),
+      d21 = dot(e2, e1),
+      den = d00 * d11 - d01 * d01 || 1,
+      b = Math.max(0, Math.min(1, (d11 * d20 - d01 * d21) / den)),
+      c = Math.max(0, Math.min(1 - b, (d00 * d21 - d01 * d20) / den)),
+      [na, nb, nc] = t[4],
+      n = nrm([0, 1, 2].map(i => (1 - b - c) * na[i] + b * nb[i] + c * nc[i])),
+      x = Math.max(0, Math.min(1, (dot(n, g) - 0.3) / 0.4));
+    return nrm([0, 1, 2].map(i => g[i] + (n[i] - g[i]) * x * x * (3 - 2 * x)));
+  };
+
+  const champ = (F, paires, p) => {
+    const D = new Map();
+    for (let i = 0; i < F.length; i++) if (pres(F[i], p, PORTEE)) D.set(i, distance(F[i], p));
+    let v = PORTEE,
+      g = [0, 0, 0],
+      n = [0, 0, 0];
+    for (const x of D.values())
+      if (x.d < v) {
+        v = x.d;
+        g = x.g;
+        n = x.n;
+      }
+    let c = null;
+    for (const [i, j, R] of paires) {
+      const A = D.get(i),
+        B = D.get(j);
+      if (!A || !B) continue;
+      const u = Math.max(R - A.d, 0),
+        w = Math.max(R - B.d, 0);
+      if (!(u > 0 && w > 0)) continue;
+      const l = Math.hypot(u, w),
+        x = {
+          v: Math.max(R, Math.min(A.d, B.d)) - l,
+          g: [0, 1, 2].map(q => (u * A.g[q] + w * B.g[q]) / l),
+          n: [0, 1, 2].map(q => (u * A.n[q] + w * B.n[q]) / l),
+          a: Math.min(u, w) / R
+        };
+      if (!c) {
+        c = x;
+        continue;
+      }
+      const k = FUSION * Math.min(c.a, x.a),
+        h = k > 1e-9 ? Math.max(0, Math.min(1, 0.5 + (0.5 * (x.v - c.v)) / k)) : c.v < x.v ? 1 : 0,
+        mix = (P, Q) => [0, 1, 2].map(q => Q[q] + (P[q] - Q[q]) * h);
+      c = { v: x.v + (c.v - x.v) * h - k * h * (1 - h), g: mix(c.g, x.g), n: mix(c.n, x.n), a: x.a + (c.a - x.a) * h };
+    }
+    if (c && c.v < v) {
+      v = c.v;
+      g = nrm(c.g);
+      n = nrm(c.n);
+    }
+    return { v, g, n, D };
+  };
+
+  const conges = rec => {
+    const F = [];
+    for (const part of rec.parts)
+      part.b.items.forEach((it, i) => {
+        const o = it.o;
+        if (o.flat === false && !o.ch && o.c !== 0x3a4249) F.push(preparer(part, it, i));
+      });
+    const paires = [],
+      epaisseur = f => Math.min(f.mx[0] - f.mn[0], f.mx[1] - f.mn[1], f.mx[2] - f.mn[2]),
+      croisent = (A, B) => [0, 1, 2].every(q => A.mn[q] <= B.mx[q] && B.mn[q] <= A.mx[q]),
+      touche = (X, Y) => X.T.some(t => t.slice(0, 3).some(p => pres(Y, p, 0) && dedans(Y, p)));
+    for (let i = 0; i < F.length; i++)
+      for (let j = i + 1; j < F.length; j++)
+        if (croisent(F[i], F[j]) && (touche(F[i], F[j]) || touche(F[j], F[i])))
+          paires.push([i, j, Math.max(RMIN, Math.min(RMAX, Math.min(epaisseur(F[i]), epaisseur(F[j])) * PART))]);
+    const h = PAS,
+      ck = (i, j, k) => (i + 2048) * 16777216 + (j + 2048) * 4096 + (k + 2048),
+      gonflees = new Map(),
+      gonfler = (f, n) => {
+        const cle = F.indexOf(f) + ',' + n;
+        if (gonflees.has(cle)) return gonflees.get(cle);
+        const S = new Set();
+        for (const c of f.g3.keys()) {
+          const i0 = Math.floor(c / 1048576) - 512,
+            j0 = (Math.floor(c / 1024) % 1024) - 512,
+            k0 = (c % 1024) - 512;
+          for (let i = i0 - n; i <= i0 + n; i++)
+            for (let j = j0 - n; j <= j0 + n; j++) for (let k = k0 - n; k <= k0 + n; k++) S.add(cle3(i, j, k));
+        }
+        gonflees.set(cle, S);
+        return S;
+      },
+      cases = new Map();
+    for (const [a, b, R] of paires) {
+      const A = F[a],
+        B = F[b],
+        m = R + h,
+        n = Math.ceil(m / CASE),
+        SB = gonfler(B, n),
+        vus = new Set();
+      const arrondi = (dA, dB) => Math.max(R, Math.min(dA, dB)) - Math.hypot(Math.max(R - dA, 0), Math.max(R - dB, 0)),
+        demi = (CASE * Math.sqrt(3)) / 2;
+      for (const c of gonfler(A, n)) {
+        if (!SB.has(c)) continue;
+        const bi = Math.floor(c / 1048576) - 512,
+          bj = (Math.floor(c / 1024) % 1024) - 512,
+          bk = (c % 1024) - 512,
+          o = [(bi + 0.5) * CASE, (bj + 0.5) * CASE, (bk + 0.5) * CASE],
+          oA = distance(A, o).d,
+          oB = distance(B, o).d;
+        if (
+          oA - demi > m ||
+          oB - demi > m ||
+          oA + demi < -h ||
+          oB + demi < -h ||
+          Math.abs(arrondi(oA, oB)) > demi + 1.5 * h
+        )
+          continue;
+        for (let i = Math.floor((bi * CASE) / h); i < Math.ceil(((bi + 1) * CASE) / h); i++)
+          for (let j = Math.floor((bj * CASE) / h); j < Math.ceil(((bj + 1) * CASE) / h); j++)
+            for (let k = Math.floor((bk * CASE) / h); k < Math.ceil(((bk + 1) * CASE) / h); k++) {
+              const cc = ck(i, j, k);
+              if (cases.has(cc) || vus.has(cc)) continue;
+              vus.add(cc);
+              const p = [(i + 0.5) * h, (j + 0.5) * h, (k + 0.5) * h],
+                dA = distance(A, p).d;
+              if (dA < -h || dA > m) continue;
+              const dB = distance(B, p).d;
+              if (dB >= -h && dB <= m && Math.abs(arrondi(dA, dB)) < 1.5 * h) cases.set(cc, [i, j, k]);
+            }
+      }
+    }
+    const valeurs = new Map(),
+      val = (i, j, k) => {
+        const c = ck(i, j, k);
+        let x = valeurs.get(c);
+        if (x === undefined) {
+          x = champ(F, paires, [i * h, j * h, k * h]).v;
+          valeurs.set(c, x);
+        }
+        return x;
+      };
+    const COINS = [
+        [0, 0, 0],
+        [1, 0, 0],
+        [0, 1, 0],
+        [1, 1, 0],
+        [0, 0, 1],
+        [1, 0, 1],
+        [0, 1, 1],
+        [1, 1, 1]
+      ],
+      ARETES = [
+        [0, 1],
+        [2, 3],
+        [4, 5],
+        [6, 7],
+        [0, 2],
+        [1, 3],
+        [4, 6],
+        [5, 7],
+        [0, 4],
+        [1, 5],
+        [2, 6],
+        [3, 7]
+      ],
+      sommets = [],
+      ou = new Map();
+    for (const [c, ijk] of cases) {
+      const f = COINS.map(q => val(ijk[0] + q[0], ijk[1] + q[1], ijk[2] + q[2]));
+      if (f.every(x => x < 0) || f.every(x => x >= 0)) continue;
+      const s = [0, 0, 0];
+      let n = 0;
+      for (const [a, b] of ARETES) {
+        if (f[a] < 0 === f[b] < 0) continue;
+        const t = f[a] / (f[a] - f[b]);
+        for (let q = 0; q < 3; q++) s[q] += (ijk[q] + COINS[a][q] + (COINS[b][q] - COINS[a][q]) * t) * h;
+        n++;
+      }
+      ou.set(c, sommets.length);
+      sommets.push([s[0] / n, s[1] / n, s[2] / n]);
+    }
+    const faces = [];
+    for (const [i, j, k] of cases.values()) {
+      const v0 = val(i, j, k);
+      for (let ax = 0; ax < 3; ax++) {
+        const e = [0, 0, 0],
+          u = [0, 0, 0],
+          w = [0, 0, 0];
+        e[ax] = 1;
+        u[(ax + 1) % 3] = 1;
+        w[(ax + 2) % 3] = 1;
+        if (v0 < 0 === val(i + e[0], j + e[1], k + e[2]) < 0) continue;
+        const q = [
+          [1, 1],
+          [0, 1],
+          [0, 0],
+          [1, 0]
+        ].map(([a, b]) => ou.get(ck(i - u[0] * a - w[0] * b, j - u[1] * a - w[1] * b, k - u[2] * a - w[2] * b)));
+        if (!q.some(x => x === undefined)) faces.push({ q, dir: v0 < 0 ? e : [-e[0], -e[1], -e[2]] });
+      }
+    }
+    const info = sommets.map(p0 => {
+      let p = p0,
+        r = champ(F, paires, p);
+      for (let it = 0; it < 4 && Math.abs(r.v) > 1e-5; it++) {
+        const st = Math.max(-h, Math.min(h, r.v / Math.max(1e-6, dot(r.g, r.g))));
+        p = [p[0] - r.g[0] * st, p[1] - r.g[1] * st, p[2] - r.g[2] * st];
+        r = champ(F, paires, p);
+      }
+      let mn = PORTEE,
+        nb = r.n;
+      for (const x of r.D.values())
+        if (x.d < mn) {
+          mn = x.d;
+          nb = x.n;
+        }
+      const t = Math.max(0, Math.min(1, (mn - BORD) / FONDU)),
+        u = t * t * (3 - 2 * t);
+      return { p, n: nrm([0, 1, 2].map(i => nb[i] + (r.n[i] - nb[i]) * u)), D: r.D, m: mn - BORD };
+    });
+    const lots = new Map(),
+      bat = f => rec.parts.indexOf(f.part) > 0,
+      ranger = (fi, autre, poly) => {
+        const part = !bat(F[fi]) && autre >= 0 && bat(F[autre]) ? F[autre].part : F[fi].part,
+          cle = fi + ':' + rec.parts.indexOf(part);
+        if (!lots.has(cle)) lots.set(cle, { f: F[fi], part, P: [], N: [] });
+        const lot = lots.get(cle);
+        for (let k = 1; k + 1 < poly.length; k++)
+          for (const s of [poly[0], poly[k], poly[k + 1]]) {
+            lot.P.push(s.p);
+            lot.N.push(s.n);
+          }
+      };
+    const mel = (a, b, t) => ({
+        p: [a.p[0] + (b.p[0] - a.p[0]) * t, a.p[1] + (b.p[1] - a.p[1]) * t, a.p[2] + (b.p[2] - a.p[2]) * t],
+        n: nrm([a.n[0] + (b.n[0] - a.n[0]) * t, a.n[1] + (b.n[1] - a.n[1]) * t, a.n[2] + (b.n[2] - a.n[2]) * t]),
+        m: a.m + (b.m - a.m) * t,
+        w: a.w.map((x, i) => x + (b.w[i] - x) * t)
+      }),
+      couper = (P, f) => {
+        const neg = [],
+          pos = [];
+        P.forEach((a, i) => {
+          const b = P[(i + 1) % P.length],
+            fa = f(a),
+            fb = f(b);
+          (fa <= 0 ? neg : pos).push(a);
+          if (fa <= 0 !== fb <= 0) {
+            const x = mel(a, b, fa / (fa - fb));
+            neg.push(x);
+            pos.push(x);
+          }
+        });
+        return [neg, pos];
+      },
+      proche = s => {
+        let b = -1,
+          bd = 1e9;
+        for (const [i, x] of s.D) if (x.d < bd) ((bd = x.d), (b = i));
+        return b;
+      };
+    for (const { q, dir } of faces)
+      for (const tri of [
+        [q[0], q[1], q[2]],
+        [q[0], q[2], q[3]]
+      ]) {
+        let S = tri.map(x => info[x]);
+        if (!S.some(s => s.m > 0)) continue;
+        if (dot(vx(sub(S[1].p, S[0].p), sub(S[2].p, S[0].p)), dir) < 0) S = [S[0], S[2], S[1]];
+        const own = S.map(proche);
+        if (own.some(x => x < 0)) continue;
+        const O = [...new Set(own)],
+          T = S.map(s => ({ p: s.p, n: s.n, m: s.m, w: O.map(i => (s.D.has(i) ? s.D.get(i).d : PORTEE)) })),
+          [, dehors] = couper(T, s => s.m);
+        if (dehors.length < 3) continue;
+        O.forEach((X, a) => {
+          let P = dehors;
+          for (let b = 0; b < O.length && P.length >= 3; b++) if (b !== a) P = couper(P, s => s.w[a] - s.w[b])[0];
+          if (P.length >= 3) ranger(X, O.filter(Y => Y !== X && bat(F[Y])).concat(-1)[0], P);
+        });
+      }
+    const out = [];
+    for (const lot of lots.values()) {
+      if (!lot.P.length) continue;
+      const f = lot.f,
+        o = lot.P.reduce((s, p) => [s[0] + p[0], s[1] + p[1], s[2] + p[2]], [0, 0, 0]).map(x => x / lot.P.length),
+        Y = f.degrade ? nrm(f.w) : [0, 1, 0],
+        X = nrm(
+          Math.abs(Y[0]) < 0.9
+            ? sub(
+                [1, 0, 0],
+                Y.map(x => x * Y[0])
+              )
+            : sub(
+                [0, 0, 1],
+                Y.map(x => x * Y[2])
+              )
+        ),
+        Z = vx(X, Y),
+        r = [Math.atan2(-Z[1], Z[2]), Math.asin(Math.max(-1, Math.min(1, Z[0]))), Math.atan2(-Y[0], X[0])],
+        loc = a => [dot(X, a), dot(Y, a), dot(Z, a)],
+        v = [],
+        n = [];
+      let L0 = 1e9,
+        L1 = -1e9;
+      lot.P.forEach((p, i) => {
+        v.push(...loc(sub(p, o)));
+        n.push(...loc(lot.N[i]));
+        const L = f.haut(p);
+        L0 = Math.min(L0, L);
+        L1 = Math.max(L1, L);
+      });
+      out.push({
+        partie: rec.parts.indexOf(lot.part),
+        forme: { v, n },
+        o: { p: o, r, c: f.couleur(L0), c2: f.couleur(L1), flat: false, jit: 0 },
+        src: { partie: rec.parts.indexOf(f.part), rang: f.rang, u0: f.fraction(L0), u1: f.fraction(L1) }
+      });
+    }
+    return out;
+  };
+  const gardes = new Map();
+  MODELS['requin.eau.lisse'] = ctx => {
+    const rec = MODELS['requin.eau'](ctx),
+      sans = Object.assign({}, ctx || {});
+    for (const k of ['palette', 'el', 'P']) delete sans[k];
+    const cle = JSON.stringify(sans);
+    if (!gardes.has(cle)) gardes.set(cle, conges(rec));
+    for (const g of gardes.get(cle)) {
+      const f = rec.parts[g.src.partie].b.items[g.src.rang].o,
+        couleur = u => (f.c2 === undefined ? f.c : K.mix(f.c, f.c2, u));
+      rec.parts[g.partie].b.add(g.forme, Object.assign({}, g.o, { c: couleur(g.src.u0), c2: couleur(g.src.u1) }));
+    }
+    return rec;
+  };
+  MODELS['requin.eau.lisse'].nom = 'Requin, type eau (essai, jonctions lissées)';
+}
+MODELS['requin.eau.lisse'].cel = true;
+MODELS['requin.eau.lisse'].court = 'Requin lissé';
+MODELS['requin.eau.lisse'].depuis = 'requin.eau';
+MODELS['requin.eau.lisse'].origine = { de: 'main', dessin: 'divers/requin-eau-croquis.jpg' };
+MODELS['requin.eau.lisse'].categorie = 'Créatures'; // sa catégorie dans l'Atelier (LISEZMOI § 2)
+{
   const { PAL } = K,
     PI = Math.PI,
     TWO = 2 * PI;
@@ -28408,584 +29579,6 @@ try{(()=>{
 }
 })();}catch(e){PROPOS_ERR.push("modeles/lobby/main-3d.js"+' : '+e.message);}
 try{(()=>{
-{
-  const RMIN = 0.09,
-    RMAX = 0.3,
-    PART = 0.5,
-    PAS = 0.02,
-    BORD = 0.003,
-    FONDU = 0.004,
-    FUSION = 0.08,
-    PORTEE = RMAX + 2 * PAS;
-  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
-    dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
-    vx = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
-    nrm = a => {
-      const l = Math.hypot(a[0], a[1], a[2]) || 1;
-      return [a[0] / l, a[1] / l, a[2] / l];
-    };
-
-  const plusProche = (p, a, b, c) => {
-    const ab = sub(b, a),
-      ac = sub(c, a),
-      ap = sub(p, a),
-      d1 = dot(ab, ap),
-      d2 = dot(ac, ap);
-    if (d1 <= 0 && d2 <= 0) return a;
-    const bp = sub(p, b),
-      d3 = dot(ab, bp),
-      d4 = dot(ac, bp);
-    if (d3 >= 0 && d4 <= d3) return b;
-    const vc = d1 * d4 - d3 * d2;
-    if (vc <= 0 && d1 >= 0 && d3 <= 0) {
-      const t = d1 / (d1 - d3);
-      return [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t];
-    }
-    const cp = sub(p, c),
-      d5 = dot(ab, cp),
-      d6 = dot(ac, cp);
-    if (d6 >= 0 && d5 <= d6) return c;
-    const vb = d5 * d2 - d1 * d6;
-    if (vb <= 0 && d2 >= 0 && d6 <= 0) {
-      const t = d2 / (d2 - d6);
-      return [a[0] + ac[0] * t, a[1] + ac[1] * t, a[2] + ac[2] * t];
-    }
-    const va = d3 * d6 - d5 * d4;
-    if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {
-      const t = (d4 - d3) / (d4 - d3 + (d5 - d6));
-      return [b[0] + (c[0] - b[0]) * t, b[1] + (c[1] - b[1]) * t, b[2] + (c[2] - b[2]) * t];
-    }
-    const den = 1 / (va + vb + vc),
-      v = vb * den,
-      w = vc * den;
-    return [a[0] + ab[0] * v + ac[0] * w, a[1] + ab[1] * v + ac[1] * w, a[2] + ab[2] * v + ac[2] * w];
-  };
-
-  const CASE = 0.06,
-    CASE2 = 0.05,
-    cle3 = (i, j, k) => (i + 512) * 1048576 + (j + 512) * 1024 + (k + 512),
-    cle2 = (j, k) => (j + 4096) * 8192 + (k + 4096);
-  const arbre = T => {
-    const boite = L => {
-        const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
-        for (const n of L)
-          for (let q = 0; q < 3; q++)
-            for (let a = 0; a < 3; a++) {
-              b[a] = Math.min(b[a], T[n][q][a]);
-              b[a + 3] = Math.max(b[a + 3], T[n][q][a]);
-            }
-        return b;
-      },
-      centre = (n, a) => T[n][0][a] + T[n][1][a] + T[n][2][a],
-      faire = L => {
-        const b = boite(L);
-        if (L.length <= 4) return { b, L };
-        const a = [0, 1, 2].reduce((x, y) => (b[y + 3] - b[y] > b[x + 3] - b[x] ? y : x), 0);
-        L.sort((x, y) => centre(x, a) - centre(y, a));
-        return { b, g: faire(L.slice(0, L.length >> 1)), d: faire(L.slice(L.length >> 1)) };
-      };
-    return faire(T.map((t, n) => n));
-  };
-  const loinBoite = (b, p) => {
-    let e = 0;
-    for (let a = 0; a < 3; a++) {
-      const x = p[a] < b[a] ? b[a] - p[a] : p[a] > b[a + 3] ? p[a] - b[a + 3] : 0;
-      e += x * x;
-    }
-    return e;
-  };
-  const preparer = (part, it, rang) => {
-    const v = it.shape.v,
-      sn = it.shape.n,
-      m = it.m,
-      k = [
-        m[5] * m[10] - m[6] * m[9],
-        m[6] * m[8] - m[4] * m[10],
-        m[4] * m[9] - m[5] * m[8],
-        m[2] * m[9] - m[1] * m[10],
-        m[0] * m[10] - m[2] * m[8],
-        m[1] * m[8] - m[0] * m[9],
-        m[1] * m[6] - m[2] * m[5],
-        m[2] * m[4] - m[0] * m[6],
-        m[0] * m[5] - m[1] * m[4]
-      ],
-      sg = m[0] * k[0] + m[1] * k[1] + m[2] * k[2] < 0 ? -1 : 1,
-      T = [],
-      mn = [1e9, 1e9, 1e9],
-      mx = [-1e9, -1e9, -1e9];
-    let y0 = 1e9,
-      y1 = -1e9;
-    for (let i = 0; i < v.length; i += 9) {
-      const t = [],
-        ns = [];
-      for (let q = 0; q < 3; q++) {
-        const x = v[i + q * 3],
-          y = v[i + q * 3 + 1],
-          z = v[i + q * 3 + 2],
-          P = [
-            m[0] * x + m[1] * y + m[2] * z + m[3],
-            m[4] * x + m[5] * y + m[6] * z + m[7],
-            m[8] * x + m[9] * y + m[10] * z + m[11]
-          ];
-        t.push(P);
-        if (sn) {
-          const [a, b, c] = [sn[i + q * 3], sn[i + q * 3 + 1], sn[i + q * 3 + 2]];
-          ns.push(
-            nrm([
-              (k[0] * a + k[1] * b + k[2] * c) * sg,
-              (k[3] * a + k[4] * b + k[5] * c) * sg,
-              (k[6] * a + k[7] * b + k[8] * c) * sg
-            ])
-          );
-        }
-        y0 = Math.min(y0, y);
-        y1 = Math.max(y1, y);
-        for (let a = 0; a < 3; a++) {
-          mn[a] = Math.min(mn[a], P[a]);
-          mx[a] = Math.max(mx[a], P[a]);
-        }
-      }
-      const n = vx(sub(t[1], t[0]), sub(t[2], t[0]));
-      if (Math.hypot(n[0], n[1], n[2]) < 1e-12) continue;
-      t.push(nrm(n), sn ? ns : null);
-      T.push(t);
-    }
-    const g3 = new Map(),
-      g2 = new Map();
-    T.forEach((t, n) => {
-      const a = [0, 1, 2].map(q => Math.floor(Math.min(t[0][q], t[1][q], t[2][q]) / CASE)),
-        b = [0, 1, 2].map(q => Math.floor(Math.max(t[0][q], t[1][q], t[2][q]) / CASE));
-      for (let i = a[0]; i <= b[0]; i++)
-        for (let j = a[1]; j <= b[1]; j++)
-          for (let k = a[2]; k <= b[2]; k++) {
-            const c = cle3(i, j, k);
-            if (!g3.has(c)) g3.set(c, []);
-            g3.get(c).push(n);
-          }
-      const a2 = [1, 2].map(q => Math.floor(Math.min(t[0][q], t[1][q], t[2][q]) / CASE2)),
-        b2 = [1, 2].map(q => Math.floor(Math.max(t[0][q], t[1][q], t[2][q]) / CASE2));
-      for (let j = a2[0]; j <= b2[0]; j++)
-        for (let k = a2[1]; k <= b2[1]; k++) {
-          const c = cle2(j, k);
-          if (!g2.has(c)) g2.set(c, []);
-          g2.get(c).push(n);
-        }
-    });
-    const o = it.o,
-      c0 = [m[0], m[4], m[8]],
-      c1 = [m[1], m[5], m[9]],
-      c2 = [m[2], m[6], m[10]],
-      det = dot(c0, vx(c1, c2)),
-      w = vx(c2, c0).map(x => x / det),
-      haut = P => w[0] * (P[0] - m[3]) + w[1] * (P[1] - m[7]) + w[2] * (P[2] - m[11]),
-      couleur = L =>
-        o.c2 === undefined || y1 <= y0 ? o.c : K.mix(o.c, o.c2, Math.max(0, Math.min(1, (L - y0) / (y1 - y0))));
-    const fraction = L => (o.c2 === undefined || y1 <= y0 ? 0 : Math.max(0, Math.min(1, (L - y0) / (y1 - y0))));
-    return { part, rang, T, g3, g2, arbre: arbre(T), mn, mx, couleur, fraction, haut, w, degrade: o.c2 !== undefined };
-  };
-  const pres = (f, p, r) =>
-    p[0] > f.mn[0] - r &&
-    p[0] < f.mx[0] + r &&
-    p[1] > f.mn[1] - r &&
-    p[1] < f.mx[1] + r &&
-    p[2] > f.mn[2] - r &&
-    p[2] < f.mx[2] + r;
-  const dedans = (f, p) => {
-    const y = p[1] + 1.234e-7,
-      z = p[2] + 2.345e-7,
-      L = f.g2.get(cle2(Math.floor(y / CASE2), Math.floor(z / CASE2)));
-    if (!L) return false;
-    let n = 0;
-    for (const i of L) {
-      const [a, b, c] = f.T[i],
-        d = (b[1] - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (b[2] - a[2]);
-      if (Math.abs(d) < 1e-14) continue;
-      const u = ((y - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (z - a[2])) / d,
-        v = ((b[1] - a[1]) * (z - a[2]) - (y - a[1]) * (b[2] - a[2])) / d;
-      if (u < 0 || v < 0 || u + v > 1) continue;
-      if (a[0] + u * (b[0] - a[0]) + v * (c[0] - a[0]) > p[0]) n++;
-    }
-    return n % 2 === 1;
-  };
-  const distance = (f, p) => {
-    if (!pres(f, p, PORTEE)) return { d: PORTEE, g: [0, 0, 0], n: [0, 0, 0] };
-    let best = PORTEE * PORTEE,
-      q = null,
-      tb = null;
-    const pile = [f.arbre];
-    while (pile.length) {
-      const nd = pile.pop();
-      if (loinBoite(nd.b, p) >= best) continue;
-      if (nd.L) {
-        for (const n of nd.L) {
-          const t = f.T[n],
-            c = plusProche(p, t[0], t[1], t[2]),
-            e = (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2;
-          if (e < best) {
-            best = e;
-            q = c;
-            tb = t;
-          }
-        }
-      } else if (loinBoite(nd.g.b, p) < loinBoite(nd.d.b, p)) pile.push(nd.d, nd.g);
-      else pile.push(nd.g, nd.d);
-    }
-    const s = dedans(f, p) ? -1 : 1;
-    if (!q) return { d: s * PORTEE, g: [0, 0, 0], n: [0, 0, 0] };
-    const d = Math.sqrt(best),
-      g = d > 1e-6 ? [(s * (p[0] - q[0])) / d, (s * (p[1] - q[1])) / d, (s * (p[2] - q[2])) / d] : tb[3];
-    return { d: s * d, g, n: lisse(tb, q, g) };
-  };
-
-  const lisse = (t, q, g) => {
-    if (!t[4]) return g;
-    const a = t[0],
-      e0 = sub(t[1], a),
-      e1 = sub(t[2], a),
-      e2 = sub(q, a),
-      d00 = dot(e0, e0),
-      d01 = dot(e0, e1),
-      d11 = dot(e1, e1),
-      d20 = dot(e2, e0),
-      d21 = dot(e2, e1),
-      den = d00 * d11 - d01 * d01 || 1,
-      b = Math.max(0, Math.min(1, (d11 * d20 - d01 * d21) / den)),
-      c = Math.max(0, Math.min(1 - b, (d00 * d21 - d01 * d20) / den)),
-      [na, nb, nc] = t[4],
-      n = nrm([0, 1, 2].map(i => (1 - b - c) * na[i] + b * nb[i] + c * nc[i])),
-      x = Math.max(0, Math.min(1, (dot(n, g) - 0.3) / 0.4));
-    return nrm([0, 1, 2].map(i => g[i] + (n[i] - g[i]) * x * x * (3 - 2 * x)));
-  };
-
-  const champ = (F, paires, p) => {
-    const D = new Map();
-    for (let i = 0; i < F.length; i++) if (pres(F[i], p, PORTEE)) D.set(i, distance(F[i], p));
-    let v = PORTEE,
-      g = [0, 0, 0],
-      n = [0, 0, 0];
-    for (const x of D.values())
-      if (x.d < v) {
-        v = x.d;
-        g = x.g;
-        n = x.n;
-      }
-    let c = null;
-    for (const [i, j, R] of paires) {
-      const A = D.get(i),
-        B = D.get(j);
-      if (!A || !B) continue;
-      const u = Math.max(R - A.d, 0),
-        w = Math.max(R - B.d, 0);
-      if (!(u > 0 && w > 0)) continue;
-      const l = Math.hypot(u, w),
-        x = {
-          v: Math.max(R, Math.min(A.d, B.d)) - l,
-          g: [0, 1, 2].map(q => (u * A.g[q] + w * B.g[q]) / l),
-          n: [0, 1, 2].map(q => (u * A.n[q] + w * B.n[q]) / l),
-          a: Math.min(u, w) / R
-        };
-      if (!c) {
-        c = x;
-        continue;
-      }
-      const k = FUSION * Math.min(c.a, x.a),
-        h = k > 1e-9 ? Math.max(0, Math.min(1, 0.5 + (0.5 * (x.v - c.v)) / k)) : c.v < x.v ? 1 : 0,
-        mix = (P, Q) => [0, 1, 2].map(q => Q[q] + (P[q] - Q[q]) * h);
-      c = { v: x.v + (c.v - x.v) * h - k * h * (1 - h), g: mix(c.g, x.g), n: mix(c.n, x.n), a: x.a + (c.a - x.a) * h };
-    }
-    if (c && c.v < v) {
-      v = c.v;
-      g = nrm(c.g);
-      n = nrm(c.n);
-    }
-    return { v, g, n, D };
-  };
-
-  const conges = rec => {
-    const F = [];
-    for (const part of rec.parts)
-      part.b.items.forEach((it, i) => {
-        const o = it.o;
-        if (o.flat === false && !o.ch && o.c !== 0x3a4249) F.push(preparer(part, it, i));
-      });
-    const paires = [],
-      epaisseur = f => Math.min(f.mx[0] - f.mn[0], f.mx[1] - f.mn[1], f.mx[2] - f.mn[2]),
-      croisent = (A, B) => [0, 1, 2].every(q => A.mn[q] <= B.mx[q] && B.mn[q] <= A.mx[q]),
-      touche = (X, Y) => X.T.some(t => t.slice(0, 3).some(p => pres(Y, p, 0) && dedans(Y, p)));
-    for (let i = 0; i < F.length; i++)
-      for (let j = i + 1; j < F.length; j++)
-        if (croisent(F[i], F[j]) && (touche(F[i], F[j]) || touche(F[j], F[i])))
-          paires.push([i, j, Math.max(RMIN, Math.min(RMAX, Math.min(epaisseur(F[i]), epaisseur(F[j])) * PART))]);
-    const h = PAS,
-      ck = (i, j, k) => (i + 2048) * 16777216 + (j + 2048) * 4096 + (k + 2048),
-      gonflees = new Map(),
-      gonfler = (f, n) => {
-        const cle = F.indexOf(f) + ',' + n;
-        if (gonflees.has(cle)) return gonflees.get(cle);
-        const S = new Set();
-        for (const c of f.g3.keys()) {
-          const i0 = Math.floor(c / 1048576) - 512,
-            j0 = (Math.floor(c / 1024) % 1024) - 512,
-            k0 = (c % 1024) - 512;
-          for (let i = i0 - n; i <= i0 + n; i++)
-            for (let j = j0 - n; j <= j0 + n; j++) for (let k = k0 - n; k <= k0 + n; k++) S.add(cle3(i, j, k));
-        }
-        gonflees.set(cle, S);
-        return S;
-      },
-      cases = new Map();
-    for (const [a, b, R] of paires) {
-      const A = F[a],
-        B = F[b],
-        m = R + h,
-        n = Math.ceil(m / CASE),
-        SB = gonfler(B, n),
-        vus = new Set();
-      const arrondi = (dA, dB) => Math.max(R, Math.min(dA, dB)) - Math.hypot(Math.max(R - dA, 0), Math.max(R - dB, 0)),
-        demi = (CASE * Math.sqrt(3)) / 2;
-      for (const c of gonfler(A, n)) {
-        if (!SB.has(c)) continue;
-        const bi = Math.floor(c / 1048576) - 512,
-          bj = (Math.floor(c / 1024) % 1024) - 512,
-          bk = (c % 1024) - 512,
-          o = [(bi + 0.5) * CASE, (bj + 0.5) * CASE, (bk + 0.5) * CASE],
-          oA = distance(A, o).d,
-          oB = distance(B, o).d;
-        if (
-          oA - demi > m ||
-          oB - demi > m ||
-          oA + demi < -h ||
-          oB + demi < -h ||
-          Math.abs(arrondi(oA, oB)) > demi + 1.5 * h
-        )
-          continue;
-        for (let i = Math.floor((bi * CASE) / h); i < Math.ceil(((bi + 1) * CASE) / h); i++)
-          for (let j = Math.floor((bj * CASE) / h); j < Math.ceil(((bj + 1) * CASE) / h); j++)
-            for (let k = Math.floor((bk * CASE) / h); k < Math.ceil(((bk + 1) * CASE) / h); k++) {
-              const cc = ck(i, j, k);
-              if (cases.has(cc) || vus.has(cc)) continue;
-              vus.add(cc);
-              const p = [(i + 0.5) * h, (j + 0.5) * h, (k + 0.5) * h],
-                dA = distance(A, p).d;
-              if (dA < -h || dA > m) continue;
-              const dB = distance(B, p).d;
-              if (dB >= -h && dB <= m && Math.abs(arrondi(dA, dB)) < 1.5 * h) cases.set(cc, [i, j, k]);
-            }
-      }
-    }
-    const valeurs = new Map(),
-      val = (i, j, k) => {
-        const c = ck(i, j, k);
-        let x = valeurs.get(c);
-        if (x === undefined) {
-          x = champ(F, paires, [i * h, j * h, k * h]).v;
-          valeurs.set(c, x);
-        }
-        return x;
-      };
-    const COINS = [
-        [0, 0, 0],
-        [1, 0, 0],
-        [0, 1, 0],
-        [1, 1, 0],
-        [0, 0, 1],
-        [1, 0, 1],
-        [0, 1, 1],
-        [1, 1, 1]
-      ],
-      ARETES = [
-        [0, 1],
-        [2, 3],
-        [4, 5],
-        [6, 7],
-        [0, 2],
-        [1, 3],
-        [4, 6],
-        [5, 7],
-        [0, 4],
-        [1, 5],
-        [2, 6],
-        [3, 7]
-      ],
-      sommets = [],
-      ou = new Map();
-    for (const [c, ijk] of cases) {
-      const f = COINS.map(q => val(ijk[0] + q[0], ijk[1] + q[1], ijk[2] + q[2]));
-      if (f.every(x => x < 0) || f.every(x => x >= 0)) continue;
-      const s = [0, 0, 0];
-      let n = 0;
-      for (const [a, b] of ARETES) {
-        if (f[a] < 0 === f[b] < 0) continue;
-        const t = f[a] / (f[a] - f[b]);
-        for (let q = 0; q < 3; q++) s[q] += (ijk[q] + COINS[a][q] + (COINS[b][q] - COINS[a][q]) * t) * h;
-        n++;
-      }
-      ou.set(c, sommets.length);
-      sommets.push([s[0] / n, s[1] / n, s[2] / n]);
-    }
-    const faces = [];
-    for (const [i, j, k] of cases.values()) {
-      const v0 = val(i, j, k);
-      for (let ax = 0; ax < 3; ax++) {
-        const e = [0, 0, 0],
-          u = [0, 0, 0],
-          w = [0, 0, 0];
-        e[ax] = 1;
-        u[(ax + 1) % 3] = 1;
-        w[(ax + 2) % 3] = 1;
-        if (v0 < 0 === val(i + e[0], j + e[1], k + e[2]) < 0) continue;
-        const q = [
-          [1, 1],
-          [0, 1],
-          [0, 0],
-          [1, 0]
-        ].map(([a, b]) => ou.get(ck(i - u[0] * a - w[0] * b, j - u[1] * a - w[1] * b, k - u[2] * a - w[2] * b)));
-        if (!q.some(x => x === undefined)) faces.push({ q, dir: v0 < 0 ? e : [-e[0], -e[1], -e[2]] });
-      }
-    }
-    const info = sommets.map(p0 => {
-      let p = p0,
-        r = champ(F, paires, p);
-      for (let it = 0; it < 4 && Math.abs(r.v) > 1e-5; it++) {
-        const st = Math.max(-h, Math.min(h, r.v / Math.max(1e-6, dot(r.g, r.g))));
-        p = [p[0] - r.g[0] * st, p[1] - r.g[1] * st, p[2] - r.g[2] * st];
-        r = champ(F, paires, p);
-      }
-      let mn = PORTEE,
-        nb = r.n;
-      for (const x of r.D.values())
-        if (x.d < mn) {
-          mn = x.d;
-          nb = x.n;
-        }
-      const t = Math.max(0, Math.min(1, (mn - BORD) / FONDU)),
-        u = t * t * (3 - 2 * t);
-      return { p, n: nrm([0, 1, 2].map(i => nb[i] + (r.n[i] - nb[i]) * u)), D: r.D, m: mn - BORD };
-    });
-    const lots = new Map(),
-      bat = f => rec.parts.indexOf(f.part) > 0,
-      ranger = (fi, autre, poly) => {
-        const part = !bat(F[fi]) && autre >= 0 && bat(F[autre]) ? F[autre].part : F[fi].part,
-          cle = fi + ':' + rec.parts.indexOf(part);
-        if (!lots.has(cle)) lots.set(cle, { f: F[fi], part, P: [], N: [] });
-        const lot = lots.get(cle);
-        for (let k = 1; k + 1 < poly.length; k++)
-          for (const s of [poly[0], poly[k], poly[k + 1]]) {
-            lot.P.push(s.p);
-            lot.N.push(s.n);
-          }
-      };
-    const mel = (a, b, t) => ({
-        p: [a.p[0] + (b.p[0] - a.p[0]) * t, a.p[1] + (b.p[1] - a.p[1]) * t, a.p[2] + (b.p[2] - a.p[2]) * t],
-        n: nrm([a.n[0] + (b.n[0] - a.n[0]) * t, a.n[1] + (b.n[1] - a.n[1]) * t, a.n[2] + (b.n[2] - a.n[2]) * t]),
-        m: a.m + (b.m - a.m) * t,
-        w: a.w.map((x, i) => x + (b.w[i] - x) * t)
-      }),
-      couper = (P, f) => {
-        const neg = [],
-          pos = [];
-        P.forEach((a, i) => {
-          const b = P[(i + 1) % P.length],
-            fa = f(a),
-            fb = f(b);
-          (fa <= 0 ? neg : pos).push(a);
-          if (fa <= 0 !== fb <= 0) {
-            const x = mel(a, b, fa / (fa - fb));
-            neg.push(x);
-            pos.push(x);
-          }
-        });
-        return [neg, pos];
-      },
-      proche = s => {
-        let b = -1,
-          bd = 1e9;
-        for (const [i, x] of s.D) if (x.d < bd) ((bd = x.d), (b = i));
-        return b;
-      };
-    for (const { q, dir } of faces)
-      for (const tri of [
-        [q[0], q[1], q[2]],
-        [q[0], q[2], q[3]]
-      ]) {
-        let S = tri.map(x => info[x]);
-        if (!S.some(s => s.m > 0)) continue;
-        if (dot(vx(sub(S[1].p, S[0].p), sub(S[2].p, S[0].p)), dir) < 0) S = [S[0], S[2], S[1]];
-        const own = S.map(proche);
-        if (own.some(x => x < 0)) continue;
-        const O = [...new Set(own)],
-          T = S.map(s => ({ p: s.p, n: s.n, m: s.m, w: O.map(i => (s.D.has(i) ? s.D.get(i).d : PORTEE)) })),
-          [, dehors] = couper(T, s => s.m);
-        if (dehors.length < 3) continue;
-        O.forEach((X, a) => {
-          let P = dehors;
-          for (let b = 0; b < O.length && P.length >= 3; b++) if (b !== a) P = couper(P, s => s.w[a] - s.w[b])[0];
-          if (P.length >= 3) ranger(X, O.filter(Y => Y !== X && bat(F[Y])).concat(-1)[0], P);
-        });
-      }
-    const out = [];
-    for (const lot of lots.values()) {
-      if (!lot.P.length) continue;
-      const f = lot.f,
-        o = lot.P.reduce((s, p) => [s[0] + p[0], s[1] + p[1], s[2] + p[2]], [0, 0, 0]).map(x => x / lot.P.length),
-        Y = f.degrade ? nrm(f.w) : [0, 1, 0],
-        X = nrm(
-          Math.abs(Y[0]) < 0.9
-            ? sub(
-                [1, 0, 0],
-                Y.map(x => x * Y[0])
-              )
-            : sub(
-                [0, 0, 1],
-                Y.map(x => x * Y[2])
-              )
-        ),
-        Z = vx(X, Y),
-        r = [Math.atan2(-Z[1], Z[2]), Math.asin(Math.max(-1, Math.min(1, Z[0]))), Math.atan2(-Y[0], X[0])],
-        loc = a => [dot(X, a), dot(Y, a), dot(Z, a)],
-        v = [],
-        n = [];
-      let L0 = 1e9,
-        L1 = -1e9;
-      lot.P.forEach((p, i) => {
-        v.push(...loc(sub(p, o)));
-        n.push(...loc(lot.N[i]));
-        const L = f.haut(p);
-        L0 = Math.min(L0, L);
-        L1 = Math.max(L1, L);
-      });
-      out.push({
-        partie: rec.parts.indexOf(lot.part),
-        forme: { v, n },
-        o: { p: o, r, c: f.couleur(L0), c2: f.couleur(L1), flat: false, jit: 0 },
-        src: { partie: rec.parts.indexOf(f.part), rang: f.rang, u0: f.fraction(L0), u1: f.fraction(L1) }
-      });
-    }
-    return out;
-  };
-  const gardes = new Map();
-  MODELS['requin.eau.lisse'] = ctx => {
-    const rec = MODELS['requin.eau'](ctx),
-      sans = Object.assign({}, ctx || {});
-    for (const k of ['palette', 'el', 'P']) delete sans[k];
-    const cle = JSON.stringify(sans);
-    if (!gardes.has(cle)) gardes.set(cle, conges(rec));
-    for (const g of gardes.get(cle)) {
-      const f = rec.parts[g.src.partie].b.items[g.src.rang].o,
-        couleur = u => (f.c2 === undefined ? f.c : K.mix(f.c, f.c2, u));
-      rec.parts[g.partie].b.add(g.forme, Object.assign({}, g.o, { c: couleur(g.src.u0), c2: couleur(g.src.u1) }));
-    }
-    return rec;
-  };
-  MODELS['requin.eau.lisse'].nom = 'Requin, type eau (essai, jonctions lissées)';
-}
-MODELS['requin.eau.lisse'].cel = true;
-MODELS['requin.eau.lisse'].court = 'Requin lissé';
-MODELS['requin.eau.lisse'].depuis = 'requin.eau';
-MODELS['requin.eau.lisse'].origine = { de: 'main', dessin: 'divers/requin-eau-croquis.jpg' };
-MODELS['requin.eau.lisse'].categorie = 'Créatures'; // sa catégorie dans l'Atelier (LISEZMOI § 2)
-})();}catch(e){PROPOS_ERR.push("modeles/lobby/requin-lisse.js"+' : '+e.message);}
-try{(()=>{
 MODELS['requin.six'] = ctx => {
   const n = (ctx && ctx.lvl) || 1,
     c = Object.assign({}, ctx),
@@ -29009,603 +29602,6 @@ MODELS['requin.six'].teintes = [
   { main: 0x8c9cab, dark: 0x4b5866, deep: 0x232b34, light: 0xc9d3dc, glow: 0xf2f5f8 }
 ];
 })();}catch(e){PROPOS_ERR.push("modeles/lobby/requin-six.js"+' : '+e.message);}
-try{(()=>{
-{
-  const vAdd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-  const vSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-  const vSc = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
-  const vX = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const vDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const vN = a => {
-    const l = Math.hypot(a[0], a[1], a[2]) || 1;
-    return [a[0] / l, a[1] / l, a[2] / l];
-  };
-  const moy = L => vSc(L.reduce(vAdd, [0, 0, 0]), 1 / L.length);
-  const forme = (o, T, lisse) => {
-    const v = [],
-      F = [];
-    for (const t of T) {
-      let a = t[0],
-        b = t[1],
-        c = t[2];
-      const n = vX(vSub(b, a), vSub(c, a));
-      if (Math.hypot(n[0], n[1], n[2]) < 1e-9) continue;
-      if (vDot(n, t[3]) < 0) {
-        const q = b;
-        b = c;
-        c = q;
-      }
-      F.push([a, b, c]);
-      for (const p of [a, b, c]) v.push(p[0] - o[0], p[1] - o[1], p[2] - o[2]);
-    }
-    if (!lisse) return { v, n: null };
-    const cle = p => p.map(x => Math.round(x * 1e4)).join(','),
-      fn = F.map(f => vX(vSub(f[1], f[0]), vSub(f[2], f[0]))),
-      un = fn.map(vN),
-      voisins = new Map(),
-      n = [];
-    F.forEach((f, i) =>
-      f.forEach(p => {
-        const k = cle(p);
-        if (!voisins.has(k)) voisins.set(k, []);
-        voisins.get(k).push(i);
-      })
-    );
-    F.forEach((f, i) =>
-      f.forEach(p => {
-        let m = [0, 0, 0];
-        for (const j of voisins.get(cle(p))) if (vDot(un[i], un[j]) > 0.5) m = vAdd(m, fn[j]);
-        n.push(...vN(m));
-      })
-    );
-    return { v, n };
-  };
-  const mel = (a, b, t) =>
-    typeof a[0] === 'number' ? a.map((x, k) => x + (b[k] - x) * t) : a.map((p, k) => mel(p, b[k], t));
-  const couper = (L, f, fermee, garde = []) => {
-    const n = L.length,
-      out = [];
-    L.forEach((p, i) => {
-      if ((!fermee && (i === 0 || i === n - 1)) || garde.includes(i)) out.push(p);
-      else out.push(mel(p, L[(i + n - 1) % n], f), mel(p, L[(i + 1) % n], f));
-    });
-    return out;
-  };
-  const adoucir = (R, f, tours) => {
-    let A = R;
-    for (let t = 0; t < tours; t++) A = A.map(r => couper(r, f, true));
-    const bout = r => {
-      const c = moy(r);
-      return r.map(() => c);
-    };
-    return couper([bout(A[0]), ...A, bout(A[A.length - 1])], f, false);
-  };
-  const enveloppe = (R, lisse) => {
-    const C = R.map(moy),
-      o = moy(C),
-      T = [],
-      n = R[0].length;
-    for (let i = 0; i < R.length - 1; i++) {
-      const m = Math.hypot(...vSub(C[i], C[i + 1])) < 1e-6 ? o : vSc(vAdd(C[i], C[i + 1]), 0.5);
-      for (let k = 0; k < n; k++) {
-        const a = R[i][k],
-          b = R[i][(k + 1) % n],
-          c = R[i + 1][(k + 1) % n],
-          d = R[i + 1][k];
-        T.push([a, b, c, vSub(moy([a, b, c]), m)], [a, c, d, vSub(moy([a, c, d]), m)]);
-      }
-    }
-    for (const q of [
-      [0, 1],
-      [R.length - 1, R.length - 2]
-    ]) {
-      const A = R[q[0]],
-        dir = vSub(C[q[0]], C[q[1]]);
-      for (let k = 1; k < n - 1; k++) T.push([A[0], A[k], A[k + 1], dir]);
-    }
-    return [o, forme(o, T, lisse)];
-  };
-  const lame = (P, e, c, ec, N, o = {}) => {
-    if (o.f) {
-      const Q = couper(
-        P.map((p, i) => [p[0], p[1], p[2], e[i]]),
-        o.f,
-        true,
-        o.garde
-      );
-      P = Q.map(q => [q[0], q[1], q[2]]);
-      e = Q.map(q => q[3]);
-    }
-    N = vN(N);
-    const h = (p, t, s) => vAdd(p, vSc(N, (s * t) / 2)),
-      T = [],
-      n = P.length,
-      c1 = h(c, ec, 1),
-      c2 = h(c, ec, -1),
-      Nm = vSc(N, -1);
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n,
-        a1 = h(P[i], e[i], 1),
-        b1 = h(P[j], e[j], 1),
-        a2 = h(P[i], e[i], -1),
-        b2 = h(P[j], e[j], -1),
-        dh = vSub(moy([P[i], P[j]]), c);
-      T.push([c1, a1, b1, N], [c2, b2, a2, Nm], [a1, b1, b2, dh], [a1, b2, a2, dh]);
-    }
-    return [c, forme(c, T, o.lisse)];
-  };
-  const plan = (A, U, V, L) => L.map(q => vAdd(A, vAdd(vSc(U, q[0]), vSc(V, q[1]))));
-  const dents = (L, n, h, dir, dec) => {
-    const S = [0];
-    for (let i = 1; i < L.length; i++) S.push(S[i - 1] + Math.hypot(...vSub(L[i], L[i - 1])));
-    const tot = S[S.length - 1],
-      w = tot / (n + 0.5),
-      at = s => {
-        let i = 1;
-        while (i < L.length - 1 && S[i] < s) i++;
-        const t = (s - S[i - 1]) / (S[i] - S[i - 1] || 1);
-        return vAdd(L[i - 1], vSc(vSub(L[i], L[i - 1]), t));
-      },
-      T = [];
-    for (let k = 0; k < n; k++) {
-      const s0 = (k + dec) * w,
-        A = at(s0 + w * 0.06),
-        B = at(s0 + w * 0.94),
-        M = at(s0 + w / 2),
-        dans = vN(vX([0, 1, 0], vSub(B, A))),
-        C = vAdd(M, vSc(dans, 0.05)),
-        D = vAdd(vAdd(M, vSc(dir, h)), vSc(dans, 0.012)),
-        G = moy([A, B, C, D]);
-      for (const f of [
-        [A, B, D],
-        [B, C, D],
-        [C, A, D],
-        [A, C, B]
-      ])
-        T.push([f[0], f[1], f[2], vSub(moy(f), G)]);
-    }
-    const o = moy(L);
-    return [o, forme(o, T)];
-  };
-  const anneauY = (y, cz, rx, rz) =>
-    [0, 1, 2, 3, 4, 5, 6, 7].map(k => {
-      const a = ((k + 0.5) / 8) * Math.PI * 2;
-      return [rx * Math.sin(a), y, cz + rz * Math.cos(a)];
-    });
-  const anneauT = (z, q) => [
-    [q[0], q[1], z],
-    [q[2], q[3], z],
-    [q[4], q[5], z],
-    [q[6], q[7], z],
-    [-q[6], q[7], z],
-    [-q[4], q[5], z],
-    [-q[2], q[3], z],
-    [-q[0], q[1], z]
-  ];
-  const anneauM = (z, q) => [
-    [q[0], q[1], z],
-    [q[2], q[3], z],
-    [q[4], q[5], z],
-    [-q[4], q[5], z],
-    [-q[2], q[3], z],
-    [-q[0], q[1], z]
-  ];
-  function formeOeil(verre) {
-    const C0 = [
-      [-0.43, 0.491, 0.02, 0.045],
-      [0.439, -0.052, 0, 0.065],
-      [-0.036, -0.5, 0.06, 0.07],
-      [-0.148, -0.464, 0.04, 0.06],
-      [-0.224, -0.397, 0.04, 0.055],
-      [-0.296, -0.285, 0.04, 0.05],
-      [-0.35, -0.173, 0.04, 0.05],
-      [-0.395, -0.061, 0.04, 0.05],
-      [-0.422, 0.074, 0.04, 0.05],
-      [-0.439, 0.209, 0.04, 0.05],
-      [-0.439, 0.343, 0.04, 0.05]
-    ];
-    const n0 = C0.length,
-      sens =
-        C0.reduce((t, p, i) => {
-          const q = C0[(i + 1) % n0];
-          return t + p[0] * q[1] - q[0] * p[1];
-        }, 0) > 0
-          ? 1
-          : -1;
-    const nIn = (a, b) => {
-      const dx = b[0] - a[0],
-        dy = b[1] - a[1],
-        l = Math.hypot(dx, dy) || 1;
-      return [(-dy / l) * sens, (dx / l) * sens];
-    };
-    const I0 = C0.map((p, i) => {
-      const a = nIn(C0[(i + n0 - 1) % n0], p),
-        b = nIn(p, C0[(i + 1) % n0]),
-        m = [a[0] + b[0], a[1] + b[1]],
-        l = Math.hypot(m[0], m[1]) || 1,
-        u = [m[0] / l, m[1] / l],
-        d = p[3] / Math.max(0.35, u[0] * a[0] + u[1] * a[1]);
-      return [p[0] + u[0] * d, p[1] + u[1] * d, p[2]];
-    });
-    const mel = (a, b, t) => a.map((x, k) => x + (b[k] - x) * t),
-      coupe = L =>
-        L.flatMap((p, i) => {
-          if (!p[2]) return [p];
-          const vers = q => {
-            const m = mel(p, q, Math.min(0.4, p[2] / Math.hypot(q[0] - p[0], q[1] - p[1])));
-            m[2] = p[2] / 2;
-            return m;
-          };
-          return [vers(L[(i + L.length - 1) % L.length]), vers(L[(i + 1) % L.length])];
-        });
-    const O = coupe(coupe(C0)),
-      I = coupe(coupe(I0)),
-      n = O.length;
-    const air = I.reduce(
-        (t, p, i) => {
-          const q = I[(i + 1) % n],
-            x = p[0] * q[1] - q[0] * p[1];
-          return [t[0] + x, t[1] + (p[0] + q[0]) * x, t[2] + (p[1] + q[1]) * x];
-        },
-        [0, 0, 0]
-      ),
-      c = [air[1] / (3 * air[0]), air[2] / (3 * air[0])],
-      at = (L, z, t = 0) => L.map(p => [p[0] + (c[0] - p[0]) * t, p[1] + (c[1] - p[1]) * t, z]),
-      pt = z => O.map(() => [c[0], c[1], z]);
-    const R = verre
-      ? [pt(0.028), at(I, 0.028, 0.03), at(I, 0.042, 0.03), at(I, 0.05, 0.5), pt(0.054)]
-      : [
-          pt(0),
-          at(O, 0),
-          at(O, 0.05),
-          O.map((p, i) => [(p[0] + I[i][0]) / 2, (p[1] + I[i][1]) / 2, 0.09]),
-          at(I, 0.065),
-          at(I, 0.025),
-          at(I, 0.032, 0.5),
-          pt(0.036)
-        ];
-    const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
-      cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
-      dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    let F = [];
-    for (let r = 0; r + 1 < R.length; r++)
-      for (let k = 0; k < n; k++) {
-        const a = R[r][k],
-          b = R[r][(k + 1) % n],
-          d = R[r + 1][(k + 1) % n],
-          e = R[r + 1][k];
-        F.push([a, b, d], [a, d, e]);
-      }
-    F = F.filter(t => Math.hypot(...cr(sub(t[1], t[0]), sub(t[2], t[0]))) > 1e-10);
-    if (F.reduce((t, f) => t + dt(f[0], cr(f[1], f[2])), 0) < 0) F = F.map(f => [f[0], f[2], f[1]]);
-    const fn = F.map(f => cr(sub(f[1], f[0]), sub(f[2], f[0]))),
-      un = fn.map(q => {
-        const l = Math.hypot(...q) || 1;
-        return [q[0] / l, q[1] / l, q[2] / l];
-      }),
-      cle = p => p.map(x => Math.round(x * 1e4)).join(','),
-      vois = new Map(),
-      v = [],
-      nn = [];
-    F.forEach((f, i) =>
-      f.forEach(p => {
-        const k = cle(p);
-        if (!vois.has(k)) vois.set(k, []);
-        vois.get(k).push(i);
-      })
-    );
-    F.forEach((f, i) =>
-      f.forEach(p => {
-        let m = [0, 0, 0];
-        for (const j of vois.get(cle(p)))
-          if (dt(un[i], un[j]) > 0.5) m = [m[0] + fn[j][0], m[1] + fn[j][1], m[2] + fn[j][2]];
-        const l = Math.hypot(...m) || 1;
-        v.push(p[0], p[1], p[2]);
-        nn.push(m[0] / l, m[1] / l, m[2] / l);
-      })
-    );
-    return { v, n: nn };
-  }
-  const dansRepere = (f, X, Y, Z, s) => {
-    const v = [],
-      n = [],
-      ordre = vDot(vX(X, Y), Z) < 0 ? [0, 2, 1] : [0, 1, 2],
-      vers = (p, t) => vAdd(vAdd(vSc(X, p[0] * t), vSc(Y, p[1] * t)), vSc(Z, p[2] * t));
-    for (let i = 0; i < f.v.length; i += 9)
-      for (const k of ordre) {
-        const j = i + k * 3;
-        v.push(...vers([f.v[j], f.v[j + 1], f.v[j + 2]], s));
-        n.push(...vers([f.n[j], f.n[j + 1], f.n[j + 2]], 1));
-      }
-    return { v, n };
-  };
-  const poser = (b, af, o) => b.add(af[1], Object.assign({ p: af[0] }, o));
-
-  MODELS['requin.eau'] = ctx => {
-    const P = ctx.palette || K.EL[ctx.el] || K.EL.eau,
-      PAL = K.PAL,
-      B = K.make(77),
-      NG = K.make(78),
-      ND = K.make(79);
-    const peau = K.mix(P.main, P.dark, 0.22),
-      dos = K.mix(P.main, P.dark, 0.55),
-      ventre = K.mix(P.light, P.glow, 0.35),
-      nageoire = K.mix(P.dark, P.main, 0.45);
-
-    const corps = [
-      anneauY(0.26, -0.16, 0.12, 0.11),
-      anneauY(0.55, -0.14, 0.22, 0.2),
-      anneauY(0.88, -0.1, 0.32, 0.29),
-      anneauY(1.18, -0.06, 0.38, 0.34),
-      anneauY(1.42, -0.06, 0.3, 0.28)
-    ];
-    const doux = { flat: false, jit: 0 };
-    poser(
-      B,
-      enveloppe(adoucir(corps, 0.25, 1), true),
-      Object.assign({ c: K.mix(P.dark, P.main, 0.5), c2: peau }, doux)
-    );
-    poser(
-      B,
-      enveloppe(
-        adoucir(
-          [
-            [0.34, -0.15, 0.13, 0.12],
-            [0.55, -0.14, 0.2, 0.2],
-            [0.88, -0.1, 0.29, 0.29],
-            [1.12, -0.07, 0.3, 0.32]
-          ].map(q => anneauY(q[0], q[1] + q[3] * 0.34, q[2] * 0.62, q[3] * 0.72)),
-          0.25,
-          1
-        ),
-        true
-      ),
-      Object.assign({ c: P.light, c2: ventre }, doux)
-    );
-
-    const tete = [
-      anneauT(-0.52, [0.12, 1.74, 0.26, 1.58, 0.27, 1.32, 0.16, 1.16]),
-      anneauT(-0.25, [0.18, 1.92, 0.42, 1.74, 0.42, 1.36, 0.26, 1.18]),
-      anneauT(0.2, [0.19, 1.98, 0.45, 1.78, 0.44, 1.48, 0.38, 1.42]),
-      anneauT(0.58, [0.18, 1.93, 0.44, 1.78, 0.43, 1.47, 0.38, 1.42]),
-      anneauT(0.8, [0.1, 1.84, 0.19, 1.78, 0.22, 1.46, 0.22, 1.42])
-    ];
-    poser(B, enveloppe(adoucir(tete, 0.22, 2), true), Object.assign({ c: peau, c2: dos }, doux));
-    poser(
-      B,
-      enveloppe(
-        adoucir(
-          [
-            anneauM(-0.02, [0.4, 1.3, 0.33, 1.19, 0.14, 1.1]),
-            anneauM(0.55, [0.41, 1.27, 0.32, 1.12, 0.12, 1.01]),
-            anneauM(0.79, [0.22, 1.27, 0.18, 1.14, 0.07, 1.07])
-          ],
-          0.2,
-          2
-        ),
-        true
-      ),
-      Object.assign({ c: P.light, c2: ventre }, doux)
-    );
-    const fond = (z, w) => [
-      [w, 1.45, z],
-      [w, 1.26, z],
-      [-w, 1.26, z],
-      [-w, 1.45, z]
-    ];
-    poser(B, enveloppe([fond(-0.02, 0.35), fond(0.56, 0.355), fond(0.75, 0.2)]), {
-      c: K.mix(PAL.clothD, P.deep, 0.45),
-      jit: 0.02
-    });
-    const gueule = (y0, y1, xc) => [
-      [-0.36, y0, 0.16],
-      [-0.365, y1, 0.56],
-      [-xc, y1, 0.765],
-      [xc, y1, 0.765],
-      [0.365, y1, 0.56],
-      [0.36, y0, 0.16]
-    ];
-    poser(B, dents(gueule(1.4, 1.42, 0.2), 15, 0.15, [0, -1, 0], 0), {
-      c: PAL.white,
-      jit: 0.02
-    });
-    poser(B, dents(gueule(1.28, 1.26, 0.19), 15, 0.14, [0, 1, 0], 0.5), {
-      c: PAL.white,
-      jit: 0.02
-    });
-
-    poser(
-      B,
-      lame(
-        [
-          [0, 1.9, 0.34],
-          [0, 2.12, 0.2],
-          [0, 2.32, 0.02],
-          [0, 2.46, -0.2],
-          [0, 2.22, -0.12],
-          [0, 2.04, -0.1],
-          [0, 1.92, -0.2]
-        ],
-        [0.12, 0.07, 0.03, 0, 0.02, 0.05, 0.12],
-        [0, 2.02, 0.06],
-        0.13,
-        [1, 0, 0],
-        { f: 0.25, garde: [3], lisse: true }
-      ),
-      Object.assign({ c: dos, c2: K.mix(P.dark, P.light, 0.35) }, doux)
-    );
-    poser(
-      B,
-      lame(
-        [
-          [0, 1.76, -0.4],
-          [0, 1.92, -0.62],
-          [0, 2.08, -0.92],
-          [0, 1.86, -0.8],
-          [0, 1.66, -0.7],
-          [0, 1.5, -0.62],
-          [0, 1.4, -0.48]
-        ],
-        [0.11, 0.06, 0, 0.02, 0.04, 0.06, 0.11],
-        [0, 1.66, -0.56],
-        0.12,
-        [1, 0, 0],
-        { f: 0.25, garde: [2], lisse: true }
-      ),
-      Object.assign({ c: nageoire, c2: K.mix(P.dark, P.light, 0.3) }, doux)
-    );
-
-    B.sym(cote => {
-      const H = tete,
-        i1 = cote > 0 ? 1 : 6,
-        i2 = cote > 0 ? 2 : 5,
-        coin = [H[3][i1], H[3][i2], H[4][i2], H[4][i1]],
-        E0 = moy(coin);
-      let N = vN(vX(vSub(coin[1], coin[0]), vSub(coin[3], coin[0])));
-      if (vDot(N, [E0[0], 0, E0[2] - 0.2]) < 0) N = vSc(N, -1);
-      const haut = vN(vSub([0, 1, 0], vSc(N, N[1]))),
-        cotes = vN(vX(haut, N)),
-        museau = cotes[0] * cote > 0 ? vSc(cotes, -1) : cotes,
-        taille = 0.34,
-        A = vAdd(E0, vSc(N, 0.003));
-      poser(B, [A, dansRepere(formeOeil(false), museau, haut, N, taille)], { c: 0x3a4249, flat: false, jit: 0 });
-      poser(B, [A, dansRepere(formeOeil(true), museau, haut, N, taille)], {
-        c: 0xffffff,
-        ch: 'g',
-        flat: false,
-        jit: 0
-      });
-
-      const ry = cote * 0.028;
-      B.add(K.box(0.03, 0.026, 0.52), {
-        p: [cote * 0.442, 1.625, 0.17],
-        r: [0.07, ry, 0],
-        c: P.deep,
-        jit: 0
-      });
-      for (let k = 0; k < 5; k++) {
-        const z = -0.03 + k * 0.1;
-        B.add(K.box(0.024, 0.12, 0.024), {
-          p: [cote * (0.444 + z * 0.028), 1.625 - (z - 0.17) * 0.07, z],
-          r: [0.07, ry, cote * 0.14],
-          c: K.mix(PAL.bone, P.glow, 0.4),
-          jit: 0
-        });
-      }
-
-      poser(
-        B,
-        lame(
-          [
-            [cote * 0.03, 0.44, -0.15],
-            [cote * 0.2, 0.36, -0.12],
-            [cote * 0.42, 0.14, -0.08],
-            [cote * 0.57, 0.0, -0.04],
-            [cote * 0.34, 0.1, -0.08],
-            [cote * 0.16, 0.16, -0.12],
-            [0, 0.2, -0.15]
-          ],
-          [0.12, 0.1, 0.05, 0, 0.03, 0.06, 0.1],
-          [cote * 0.2, 0.24, -0.12],
-          0.14,
-          [0, 0.12, 1],
-          { f: 0.25, garde: [3], lisse: true }
-        ),
-        Object.assign({ c: K.mix(P.deep, P.dark, 0.6), c2: nageoire }, doux)
-      );
-      const dP = vN([cote * 0.7, -0.55, -0.45]),
-        vP = vN(vSub([0, 1, 0], vSc(dP, dP[1]))),
-        AP = [cote * 0.19, 0.56, -0.08];
-      poser(
-        B,
-        lame(
-          plan(AP, dP, vP, [
-            [0, 0.07],
-            [0.2, 0.04],
-            [0.3, -0.01],
-            [0.14, -0.05],
-            [0, -0.07]
-          ]),
-          [0.06, 0.03, 0, 0.02, 0.06],
-          plan(AP, dP, vP, [[0.1, 0]])[0],
-          0.06,
-          vX(dP, vP),
-          { f: 0.25, garde: [2], lisse: true }
-        ),
-        Object.assign({ c: nageoire }, doux)
-      );
-    });
-
-    const pecto = (b, cote) => {
-      const d = vN([cote * 0.8, -0.16, -0.58]),
-        v = vN(vSub([0, 1, 0], vSc(d, d[1]))),
-        A = [cote * 0.34, 1.13, -0.04];
-      poser(
-        b,
-        lame(
-          plan(A, d, v, [
-            [0, 0.17],
-            [0.4, 0.13],
-            [0.75, 0.08],
-            [1.0, 0.02],
-            [0.7, -0.04],
-            [0.42, -0.1],
-            [0.15, -0.15],
-            [0, -0.16]
-          ]),
-          [0.1, 0.07, 0.04, 0, 0.02, 0.04, 0.07, 0.1],
-          plan(A, d, v, [[0.3, 0]])[0],
-          0.11,
-          vX(d, v),
-          { f: 0.25, garde: [3], lisse: true }
-        ),
-        { c: K.mix(P.deep, P.dark, 0.5), c2: K.mix(P.main, P.light, 0.3), flat: false, jit: 0 }
-      );
-    };
-    pecto(NG, 1);
-    pecto(ND, -1);
-
-    const flaque = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => {
-      const a = (k / 11) * Math.PI * 2,
-        r = 0.62 * (1 + 0.16 * Math.sin(k * 2.7) + 0.08 * Math.cos(k * 5.1));
-      return [Math.sin(a) * r * 1.15, -0.08 + Math.cos(a) * r];
-    });
-    B.add(K.prism(couper(flaque, 0.25, true), 0.012), { c: K.mix(K.EL.eau.main, K.EL.eau.light, 0.45), jit: 0.02 });
-    for (const q of [
-      [0.66, 0.3, 0.2, 0.3],
-      [-0.6, 0.52, 0.28, 0.26],
-      [0.98, 0.8, -0.66, 0.22]
-    ])
-      SH.drop(B, { p: [q[0], q[1], q[2]], s: q[3] });
-
-    return {
-      parts: [
-        { name: 'corps', b: B },
-        {
-          name: 'nageoireG',
-          b: NG,
-          parent: 'corps',
-          pivot: [0.34, 1.13, -0.04],
-          anim: [{ k: 'rot', axis: 'z', amp: 0.12, sp: 2.4 }]
-        },
-        {
-          name: 'nageoireD',
-          b: ND,
-          parent: 'corps',
-          pivot: [-0.34, 1.13, -0.04],
-          anim: [{ k: 'rot', axis: 'z', amp: -0.12, sp: 2.4 }]
-        }
-      ],
-      bake: { ground: 0.18, groundH: 0.45 },
-      scale: 1
-    };
-  };
-  MODELS['requin.eau'].nom = 'Requin, type eau (essai)';
-  MODELS['requin.eau'].court = 'Requin';
-  MODELS['requin.eau'].origine = { de: 'main', dessin: 'divers/requin-eau-croquis.jpg' };
-  MODELS['requin.eau'].categorie = 'Créatures'; // sa catégorie dans l'Atelier (LISEZMOI § 2)
-}
-})();}catch(e){PROPOS_ERR.push("modeles/lobby/requin.js"+' : '+e.message);}
 try{(()=>{
 {
   MODELS['studio.fontaine-des-voeux'] = ctx => {
