@@ -89,12 +89,13 @@ const CARTEMENU = (() => {
       { id: 'snd', nom: 'Son', val: r.son[0]() ? 'activé' : 'coupé', fait: () => r.son[1](!r.son[0]()) },
       // (15/12) avec musVol: [lire, écrire] (0 à 100, 0 = coupée), la ligne Musique devient une barre de volume (même place, même hauteur)
       r.musVol && { id: 'mus', nom: 'Musique', curseur: 1, val: r.musVol[0](), fait: v => r.musVol[1](v) },
-      !r.musVol && r.musique && {
-        id: 'mus',
-        nom: 'Musique',
-        val: r.musique[0]() ? 'oui' : 'non',
-        fait: () => r.musique[1](!r.musique[0]())
-      },
+      !r.musVol &&
+        r.musique && {
+          id: 'mus',
+          nom: 'Musique',
+          val: r.musique[0]() ? 'oui' : 'non',
+          fait: () => r.musique[1](!r.musique[0]())
+        },
       { id: 'aj', nom: 'Saut auto', val: r.sautAuto[0]() ? 'oui' : 'non', fait: () => r.sautAuto[1](!r.sautAuto[0]()) },
       { id: 'cam', nom: 'Caméra', val: camNom(r.camera[0]()), fait: () => r.camera[1](camSuivante(r.camera[0]())) }
     ];
