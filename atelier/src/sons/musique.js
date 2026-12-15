@@ -471,7 +471,7 @@ const MUSIQUE = (() => {
       nappe(X, v, t, ch, 4 * bt, 0.045, v.g);
       pince(X, v, t, rac, 3.2, 0.2, v.g, true, 4);
       const arp = [ch[0], ch[2], ch[1] + 12, ch[2], ch[0] + 12, ch[2], ch[1] + 12, ch[2]];
-      arp.forEach((n, i) => pince(X, v, t + (i * bt) / 2, n + 12, 1.5, 0.075, v.g, true, 5));
+      arp.forEach((n, i) => pince(X, v, t + (i * bt) / 2, n + 12, 1.5, 0.05, v.g, true, 3)); // (15/12) adoucie : 0,075 et clarté 5 avant
       // la mélodie un tour sur deux ; l'autre tour, ses notes longues une octave plus bas (la harpe « répond »)
       for (const [n, at, d] of mel)
         if (tour % 2 === 0) pince(X, v, t + (at - b * 4) * bt, n, d * bt + 0.9, 0.11, v.g, true, 6);

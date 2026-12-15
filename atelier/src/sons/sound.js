@@ -259,25 +259,7 @@ const SND = (() => {
         src.start();
         LIEU[k] = g;
       }
-      const o = ac.createOscillator(),
-        m = ac.createGain(),
-        l = ac.createOscillator(),
-        lg = ac.createGain(),
-        g = ac.createGain();
-      // les grillons : un chant qui ondule (onde ronde : une onde carrée claquait 17 fois par seconde)
-      o.frequency.value = 3600;
-      l.frequency.value = 11;
-      m.gain.value = 0.5;
-      lg.gain.value = 0.5;
-      g.gain.value = 0;
-      l.connect(lg);
-      lg.connect(m.gain);
-      o.connect(m);
-      m.connect(g);
-      g.connect(out);
-      o.start();
-      l.start();
-      LIEU.grillons = g;
+      // (15/12) les grillons sont retirés : leur chant pulsé faisait un « tictictic » continu la nuit
     }
     for (const k in LIEU) LIEU[k].gain.setTargetAtTime(a ? a[k] || 0 : 0, ac.currentTime, 0.8);
   }

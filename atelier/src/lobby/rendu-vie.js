@@ -332,7 +332,7 @@ function rnVieSons(cam, dt, nuit) {
     eau: 0.035 * eau,
     feuilles: 0.01 * foret * (1 - 0.5 * nuit), // 0,022 avant le 15/12 (un souffle aigu trop présent)
     vent: 0.035 * Math.max(haut, bord),
-    grillons: 0.006 * nuit * (1 - haut)
+    grillons: 0 // (15/12) retirés de sons/sound.js (« tictictic »)
   };
   if (RNV.solo) {
     // (DEV « Sons ») une seule couche, à son plus fort, où que l'on soit
