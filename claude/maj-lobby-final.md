@@ -1,6 +1,6 @@
 # Fiche : commande LOBBY_FINAL (lots A à D, V22.23 à V22.26)
 
-Branche `claude/intelligent-cerf-7in1vz` (la branche de la session ; la commande disait `lobby-final`). Rien n'est publié sur `main` : j'attends le « go ».
+Branche `claude/intelligent-cerf-7in1vz` (la branche de la session ; la commande disait `lobby-final`). Lots A à D publiés sur `main` le 15/12 (premier « go »). Lot E : attend le deuxième « go ».
 Tout est sur l'île d'essai, chacun derrière son bouton DEV (menu DEV, onglets A, B, C, D ; `localStorage['ile5-livre']` : la, lb, lc, ld). Vraies îles et mini-jeux : inchangés.
 Test : `./mktest.sh && node tests/runfinal.js` (≈ 8 min, `SEUL=A|B|C|D|vraie`) ; captures : `THREE_R128=<three r128> node tests/finalshot.js A,B,C,D` → `claude/lobby-final/<lot>/`.
 Les 3 planches de croquis n'étaient pas jointes : les bâtiments sont aux places de `L3_BAT` (LE_LIVRE 3.1).
@@ -21,11 +21,10 @@ Non vérifié : la durée réelle d'un combat au doigt sur iPhone ; la lisibilit
 
 ## Lot D (V22.26) : tout compte pour le crew
 Fait : `lobby/crewsix*.js`. Un seul nœud nouveau et facultatif : `iles/<code>/six` (chacun n'écrit que sa ligne ; `six/ile` : le chef). Qui a aidé l'histoire (noms à la page de fin, le cadeau à chacun) ; les suites des visiteurs chez tous ; vote de la Mairie 12 h (ou quand tout le crew a voté ; égalité ou personne : le chef) ; quête de la semaine de tous (ceux qui ont aidé reçoivent) ; Coffre du crew (la somme de tous) ; Arène : duels contre les potes (leurs coups publiés) + classement de la semaine ; gardien : sa vie monte avec ceux qui sont dans le combat, leurs coups comptent.
-Le pote (perso d'essai de pote sur l'île d'essai rejointe) joue maintenant les lots avec sa sauvegarde ; l'île (bâtiments, suites, visiteur, histoire) vient du chef ; ce qu'il fait pour l'histoire part au chef (`six/geste`).
+Le pote (perso d'essai de pote sur l'île d'essai rejointe) joue maintenant les lots avec sa sauvegarde ; l'île (bâtiments, suites, visiteur, histoire) vient du chef ; ce qu'il fait part au chef (`six/geste`, ses 8 derniers gestes) : l'histoire, et (15/12, « le crew doit pouvoir tout faire ») bâtir et améliorer les bâtiments du chef (il paie, le chantier démarre chez le chef).
 Garde-fou : OK. Tests sautés : séries complètes ; `runcrew` relancé avec les règles (voir plus bas).
 **Non vérifié** : deux vraies pages sur un serveur (le test simule le serveur et le pote dans une seule page) ; un pote en V22.22 (il ne lit ni n'écrit `six`, mais pas essayé en vrai).
 **À faire par toi** : coller les nouvelles règles (`atelier/docs/firebase-regles.json`, bloc `six`) dans la console Firebase, sinon un pote ne peut pas écrire sa ligne ; et réactiver la connexion anonyme (`abtest-jeu` → Authentication → Sign-in method → Anonyme).
 
 ## Questions
 - Le combat : 3 min, c'est la bonne longueur ? Trop dur / trop facile ?
-- Le pote ne bâtit pas les bâtiments du lot B chez le chef (ils viennent du chef) : ça te va ?

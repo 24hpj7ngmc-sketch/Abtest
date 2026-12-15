@@ -57275,6 +57275,7 @@ const b = l3B(k),
 l = b.l + 1,
 D = l3Def(k);
 if (!matPayer(l3Prix(k, l), D.n)) return false;
+if (typeof l7Batir === 'function') l7Batir(k, l);
 l3Pousse();
 b.fin = Date.now() + (save.dev ? 4000 : l3Duree(l));
 toast(D.n + ' : ' + (l === 1 ? 'les bâtisseurs se mettent au travail' : 'amélioration lancée vers le niveau ' + l));
@@ -83986,7 +83987,8 @@ return true;
 }
 const L7_T = {
 vote: { heures: 12 },
-gard: { frais: 8 }
+gard: { frais: 8 },
+gestes: 8
 };
 const L7 = {
 v: {},
@@ -84136,10 +84138,21 @@ persist();
 }
 function l7Geste(quoi, o) {
 if (!l7On() || !l7Pote()) return false;
-const C = qtChapPorteur();
-if (!C) return false;
-const id = Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
-l7Ecrire('geste', { id, k: C.ch, e: C.e, quoi, o: o || {}, nom: l7Nom(), t: Date.now() });
+const C = qtChapPorteur(),
+bat = quoi === 'batir';
+if (!C && !bat) return false;
+const g = {
+id: Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
+quoi,
+o: o || {},
+nom: l7Nom(),
+t: Date.now()
+};
+if (C) Object.assign(g, { k: C.ch, e: C.e });
+const A = l7Lignes('geste', true)[l7Uid()],
+L = (A && Array.isArray(A.L) ? A.L : []).concat([g]).slice(-L7_T.gestes);
+l7Ecrire('geste', { L, nom: l7Nom() });
+if (!bat)
 qtAnnonce(
 'Envoyé au chef de l’île : ' +
 ({ verse: 'ton versement', agir: 'c’est fait', expe: 'la grande expédition', boss: 'le gardien est vaincu' }[
@@ -84148,13 +84161,23 @@ quoi
 );
 return true;
 }
+function l7Batir(k, l) {
+return l7Geste('batir', { b: k, l });
+}
 function l7GestesApplique() {
 const G = l7Lignes('geste', false),
 vus = (qtS().ch.g7 = qtS().ch.g7 || {});
 for (const u of Object.keys(G)) {
-const g = G[u];
-if (!g.id || vus[u] === g.id) continue;
-vus[u] = g.id;
+const L = Array.isArray(G[u].L) ? G[u].L : [],
+V = Array.isArray(vus[u]) ? vus[u] : (vus[u] = []);
+for (const g of L) {
+if (!g || !g.id || V.includes(g.id)) continue;
+V.push(g.id);
+if (V.length > 3 * L7_T.gestes) V.splice(0, V.length - 3 * L7_T.gestes);
+if (g.quoi === 'batir') {
+l7BatirChef(g);
+continue;
+}
 const C = qtChapPorteur(),
 E = C && qtEtape(C);
 if (!C || !E || C.ch !== g.k || C.e !== g.e) continue;
@@ -84173,7 +84196,19 @@ qtAnnonce((g.nom || 'Un pote') + ' · ' + E.titre);
 qtAvance(C);
 }
 }
+}
 persist();
+}
+function l7BatirChef(g) {
+const k = g.o && g.o.b,
+l = +(g.o && g.o.l) || 0;
+if (typeof l3B !== 'function' || !k || typeof l3Def !== 'function' || !l3Def(k)) return;
+const b = l3B(k);
+if (b.fin > 0 || b.l + 1 !== l) return;
+l3Pousse();
+b.fin = Date.now() + (save.dev ? 4000 : l3Duree(l));
+L3.sale = 1;
+qtAnnonce((g.nom || 'Un pote') + ' bâtit : ' + l3Def(k).n + (l > 1 ? ' (niveau ' + l + ')' : ''));
 }
 const l7Vote = () => l7On() && l7Membres() > 1;
 function l7Voter(ch) {

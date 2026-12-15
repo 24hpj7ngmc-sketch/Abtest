@@ -239,6 +239,7 @@ function l3Batir(k) {
     l = b.l + 1,
     D = l3Def(k);
   if (!matPayer(l3Prix(k, l), D.n)) return false;
+  if (typeof l7Batir === 'function') l7Batir(k, l); // (lot D) chez un pote : le chantier part aussi au chef
   l3Pousse();
   b.fin = Date.now() + (save.dev ? 4000 : l3Duree(l));
   toast(D.n + ' : ' + (l === 1 ? 'les bâtisseurs se mettent au travail' : 'amélioration lancée vers le niveau ' + l));

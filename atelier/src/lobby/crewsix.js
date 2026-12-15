@@ -167,45 +167,81 @@ function l7AideRecu() {
 // chez le pote : ce qu'il fait pour l'histoire part au chef. Rend vrai si c'est parti (l'étape n'avance pas chez lui)
 function l7Geste(quoi, o) {
   if (!l7On() || !l7Pote()) return false;
-  const C = qtChapPorteur();
-  if (!C) return false;
-  const id = Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
-  l7Ecrire('geste', { id, k: C.ch, e: C.e, quoi, o: o || {}, nom: l7Nom(), t: Date.now() });
-  qtAnnonce(
-    'Envoyé au chef de l’île : ' +
-      ({ verse: 'ton versement', agir: 'c’est fait', expe: 'la grande expédition', boss: 'le gardien est vaincu' }[
-        quoi
-      ] || quoi)
-  );
+  const C = qtChapPorteur(),
+    bat = quoi === 'batir';
+  if (!C && !bat) return false;
+  const g = {
+    id: Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
+    quoi,
+    o: o || {},
+    nom: l7Nom(),
+    t: Date.now()
+  };
+  if (C) Object.assign(g, { k: C.ch, e: C.e });
+  // ma ligne garde mes derniers gestes (le chef peut en lire plusieurs d'un coup)
+  const A = l7Lignes('geste', true)[l7Uid()],
+    L = (A && Array.isArray(A.L) ? A.L : []).concat([g]).slice(-L7_T.gestes);
+  l7Ecrire('geste', { L, nom: l7Nom() });
+  if (!bat)
+    qtAnnonce(
+      'Envoyé au chef de l’île : ' +
+        ({ verse: 'ton versement', agir: 'c’est fait', expe: 'la grande expédition', boss: 'le gardien est vaincu' }[
+          quoi
+        ] || quoi)
+    );
   return true;
 }
-// chez le chef : chaque geste une fois (son id), seulement s'il est pour l'étape en cours
+// chez le pote (lobby/bientot.js : l3Batir) : bâtir ou améliorer chez le chef ; il a payé, le chantier part au chef
+function l7Batir(k, l) {
+  return l7Geste('batir', { b: k, l });
+}
+// chez le chef : chaque geste une fois (son id) ; ceux de l'histoire seulement pour l'étape en cours
 function l7GestesApplique() {
   const G = l7Lignes('geste', false),
     vus = (qtS().ch.g7 = qtS().ch.g7 || {});
   for (const u of Object.keys(G)) {
-    const g = G[u];
-    if (!g.id || vus[u] === g.id) continue;
-    vus[u] = g.id;
-    const C = qtChapPorteur(),
-      E = C && qtEtape(C);
-    if (!C || !E || C.ch !== g.k || C.e !== g.e) continue;
-    if (g.quoi === 'verse' && E.t === 'contribuer') {
-      const c = C.o.c || (C.o.c = { or: 0, az: 0, mb: 0 });
-      for (const m of ['or', 'az', 'mb']) c[m] = (c[m] || 0) + Math.max(0, +(g.o && g.o[m]) || 0);
-      const b = qtPrixEtape(E);
-      qtAnnonce((g.nom || 'Un pote') + ' a versé pour ' + E.titre);
-      if (['or', 'az', 'mb'].every(m => (c[m] || 0) >= b[m])) qtAvance(C);
-    } else if (
-      (g.quoi === 'agir' && E.t === 'agir') ||
-      (g.quoi === 'expe' && E.t === 'expedition') ||
-      (g.quoi === 'boss' && E.t === 'boss')
-    ) {
-      qtAnnonce((g.nom || 'Un pote') + ' · ' + E.titre);
-      qtAvance(C);
+    const L = Array.isArray(G[u].L) ? G[u].L : [],
+      V = Array.isArray(vus[u]) ? vus[u] : (vus[u] = []);
+    for (const g of L) {
+      if (!g || !g.id || V.includes(g.id)) continue;
+      V.push(g.id);
+      if (V.length > 3 * L7_T.gestes) V.splice(0, V.length - 3 * L7_T.gestes);
+      if (g.quoi === 'batir') {
+        l7BatirChef(g);
+        continue;
+      }
+      const C = qtChapPorteur(),
+        E = C && qtEtape(C);
+      if (!C || !E || C.ch !== g.k || C.e !== g.e) continue;
+      if (g.quoi === 'verse' && E.t === 'contribuer') {
+        const c = C.o.c || (C.o.c = { or: 0, az: 0, mb: 0 });
+        for (const m of ['or', 'az', 'mb']) c[m] = (c[m] || 0) + Math.max(0, +(g.o && g.o[m]) || 0);
+        const b = qtPrixEtape(E);
+        qtAnnonce((g.nom || 'Un pote') + ' a versé pour ' + E.titre);
+        if (['or', 'az', 'mb'].every(m => (c[m] || 0) >= b[m])) qtAvance(C);
+      } else if (
+        (g.quoi === 'agir' && E.t === 'agir') ||
+        (g.quoi === 'expe' && E.t === 'expedition') ||
+        (g.quoi === 'boss' && E.t === 'boss')
+      ) {
+        qtAnnonce((g.nom || 'Un pote') + ' · ' + E.titre);
+        qtAvance(C);
+      }
     }
   }
   persist();
+}
+// chez le chef : le chantier d'un pote (déjà payé par lui) démarre, s'il va bien au niveau suivant et qu'aucun chantier n'est en cours
+function l7BatirChef(g) {
+  const k = g.o && g.o.b,
+    l = +(g.o && g.o.l) || 0;
+  if (typeof l3B !== 'function' || !k || typeof l3Def !== 'function' || !l3Def(k)) return;
+  const b = l3B(k);
+  if (b.fin > 0 || b.l + 1 !== l) return;
+  l3Pousse();
+  b.fin = Date.now() + (save.dev ? 4000 : l3Duree(l));
+  L3.sale = 1;
+  qtAnnonce((g.nom || 'Un pote') + ' bâtit : ' + l3Def(k).n + (l > 1 ? ' (niveau ' + l + ')' : ''));
 }
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // LE VOTE DE LA MAIRIE : le visiteur attend une réponse ; chacun vote (six/vote) ; au bout de 12 h, ou quand tous ont voté, la majorité décide (égalité, ou personne : le chef)
