@@ -81,8 +81,15 @@ const fs = require('fs');
       x => x.dataset.a + ':' + x.textContent.replace(/\s+/g, ' ').trim()
     )
   );
-  ok('Paramètres : Son, puis Musique : oui', /^snd:Son/.test(lab[0]) && /^mus:Musique ?oui/.test(lab[1] || ''), lab);
-  await clic('#mapOpt [data-a=mus]');
+  ok('Paramètres : Son, puis la barre Musique à 70 %', /^snd:Son/.test(lab[0]) && /^mus:Musique ?70 %/.test(lab[1] || ''), lab);
+  // (15/12) la barre : 0 = coupée, sinon le volume
+  const barre = v =>
+    p.evaluate(v => {
+      const c = document.querySelector('#mapOpt input[data-c=mus]');
+      c.value = v;
+      c.dispatchEvent(new Event('input'));
+    }, v);
+  await barre(0);
   await p.waitForTimeout(2200);
   e = await E();
   const s1 = await p.evaluate(() => ({
@@ -96,7 +103,7 @@ const fs = require('fs');
     e
   );
   ok('… et ne touche pas au son', s1.snd !== false, s1.snd);
-  await clic('#mapOpt [data-a=mus]');
+  await barre(40);
   await p.waitForTimeout(500);
   e = await E();
   ok(
@@ -104,6 +111,8 @@ const fs = require('fs');
     e.on && e.joue.join() === 'ile' && (await p.evaluate(() => __g().save.mus)) === undefined,
     e
   );
+  const vol = await p.evaluate(() => ({ v: __g().save.musV, m: __g().MUSIQUE.vol() }));
+  ok('la barre à 40 % : le volume est gardé (save.musV) et appliqué', vol.v === 40 && vol.m === 40, vol);
   // couper le son garde la musique
   await clic('#mapOpt [data-a=snd]');
   await p.waitForTimeout(300);

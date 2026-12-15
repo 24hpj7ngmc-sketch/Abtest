@@ -297,9 +297,12 @@ const MUSIQUE = (() => {
     fort = false,
     tm = 0,
     nNotes = 0;
+  // (15/12) le volume choisi, 0 à 100 (save.musV ; absent = 70 : la musique d'avant était trop forte)
+  const volP = () => (typeof save === 'object' && Number.isFinite(save.musV) ? save.musV : 70),
+    volK = () => volP() / 100;
   const V = []; // les morceaux qui jouent : { id, S, g (fondu), gc (couche du combat), w (envoi vers l'écho), bar, t (début de la mesure suivante), stop }
   // la sortie d'un contexte (en direct ou hors ligne) : volume général, compresseur, écho filtré (la « salle »), un bruit pour la batterie
-  function monter(ac) {
+  function monter(ac, k) {
     const out = ac.createGain(),
       cp = ac.createDynamicsCompressor(),
       d = ac.createDelay(1),
@@ -310,7 +313,7 @@ const MUSIQUE = (() => {
       bruit = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.6), ac.sampleRate),
       b = bruit.getChannelData(0);
     for (let i = 0; i < b.length; i++) b[i] = Math.random() * 2 - 1;
-    out.gain.value = 0.32;
+    out.gain.value = 0.32 * (k === undefined ? volK() : k); // (15/12) × le volume choisi (barre « Musique » de la carte) ; hors ligne (mesures) : 1
     out.connect(cp);
     cp.connect(ac.destination);
     d.delayTime.value = 0.29;
@@ -589,6 +592,12 @@ const MUSIQUE = (() => {
     else if (on) R.ac.resume().catch(() => {});
   });
   return {
+    // (15/12) vol() : le volume (0 à 100) ; vol(v) : le change tout de suite
+    vol(v) {
+      if (v === undefined) return volP();
+      if (R && R.out) R.out.gain.setTargetAtTime(0.32 * volK(), R.ac.currentTime, 0.05);
+      return volP();
+    },
     // le morceau : 'ile' (l'île), 'ile5' (L'Île des Cinq), 'toit' (Dernier Toit), ou null (rien)
     jouer(id) {
       voulu = id && M[id] ? id : null;
@@ -635,7 +644,7 @@ const MUSIQUE = (() => {
       const O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       if (!O || !M[id]) return Promise.resolve(null);
       const ac = new O(1, Math.ceil(22050 * (sec || 10)), 22050),
-        X = monter(ac),
+        X = monter(ac, 1),
         f0 = fort;
       fort = !!combat;
       const v = voix(X, id, 0, 0.05);
