@@ -4,9 +4,10 @@ const LC_T = {
   secondes: 120,
   parJoueur: 0.8, // chaque joueur en plus : +80 % de vie
   // où il flotte : au-delà du bord de l'île (m), du côté du Colisée ; sa taille (≈ 3 fois le Hall des héros) ; le belvédère d'où l'on se bat (m en deçà du bord)
-  loin: 46,
-  taille: 1,
-  y: -22,
+  loin: 170,
+  taille: 5, // le modèle fait 46 m : × 5 ≈ 230 m, près de 3 fois le Hall au niveau 6
+  y: -85, // son origine (sous le torse), par rapport au sol du belvédère : la tête à ≈ 70 m au-dessus de moi
+  portee: 6, // contre lui les tirs portent 6 fois plus loin (lobby/combat.js : cbRay)
   belvedere: 22,
   // les trois phases (la part de vie où elles commencent) et le temps entre deux attaques (s)
   phases: [1, 0.66, 0.33],

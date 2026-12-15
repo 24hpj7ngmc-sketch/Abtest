@@ -1,11 +1,11 @@
 // [lobby/gardien-modeles.js] (lot C, V22.25) LE GARDIEN DES NUAGES, un modèle à part, facile à remplacer (par celui du dessinateur : même nom, mêmes pièces).
 // Un colosse de nuages blancs, un masque de pierre grise aux yeux dorés, un grand anneau d'or derrière la tête, deux bras de nuage, le poing droit d'orage.
-// L'origine : sous le milieu du torse ; le devant vers +Z ; ≈ 46 m de haut (environ 3 fois le Hall des héros). Les pièces : 'body', 'tete', 'brasG', 'brasD' (le poing d'orage).
+// L'origine : sous le milieu du torse ; le devant vers +Z ; ≈ 46 m de haut, affiché × LC_T.taille. Les pièces : 'body', 'tete', 'brasG', 'brasD' (le poing d'orage).
 // ctx.fendu : le masque fendu (phase 3).
 MODELS['lc.gardien'] = ctx => {
   const PI = Math.PI,
-    B = 0xf4f6fa,
-    B2 = 0xffffff,
+    B = 0xc9d2de, // (un blanc un peu gris : au soleil, le blanc pur éblouit)
+    B2 = 0xe4e9f0,
     GR = 0x8a9099,
     GR2 = 0xa9aeb5,
     OR = 0xe8b83a,

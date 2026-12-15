@@ -514,7 +514,12 @@ function l6CorpsCoffre(d) {
             bpBtn('-:' + m, 'REPRENDRE', !(c[m] > 0))
         )
       )
-      .join('') + '<p class="pm-info">Seul, c’est ta réserve. Avec ton crew, le coffre est partagé.</p>';
+      .join('') +
+    '<p class="pm-info">' +
+    (typeof l7CoffreCrew === 'function' && l7CoffreCrew()
+      ? 'Le coffre du crew : chacun dépose et reprend, tout le monde voit la même somme.'
+      : 'Seul, c’est ta réserve. Avec ton crew, le coffre est partagé.') +
+    '</p>';
   l6Clic(d, a => l6Coffre(a.slice(2), a[0] === '+' ? 1 : -1));
 }
 function l6CorpsTeintes(d) {

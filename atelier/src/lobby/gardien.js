@@ -48,7 +48,8 @@ function lcLieuK() {
 const lcPos = () => {
   const a = lcAngle(),
     r = RI + LC_T.loin;
-  return { x: Math.sin(a) * r, z: Math.cos(a) * r, y: LC_T.y, ry: a + Math.PI };
+  const B = lcLieu('belvedere');
+  return { x: Math.sin(a) * r, z: Math.cos(a) * r, y: hAt(B.x, B.z) + LC_T.y, ry: a + Math.PI };
 };
 // ---- mes dégâts par seconde avec l'arme en main (les chiffres de lobby/combat.js : cbFire1)
 function lcDps() {
@@ -177,7 +178,8 @@ function lcCiblesMaj() {
   const P = LC.P,
     c = Math.cos(P.ry),
     s = Math.sin(P.ry),
-    W = (lx, y, lz) => [P.x + lx * c + lz * s, P.y + y, P.z - lx * s + lz * c],
+    T = LC_T.taille,
+    W = (lx, y, lz) => [P.x + (lx * c + lz * s) * T, P.y + y * T, P.z + (-lx * s + lz * c) * T],
     L = [
       ['t', 0, 31, 2, 6, 1],
       ['c', 0, 12, 0, 10, 0],
@@ -186,7 +188,18 @@ function lcCiblesMaj() {
     ];
   LC.cib = L.map(q => {
     const w = W(q[1], q[2] - q[4], q[3]);
-    return { k: 'dra', ref: LC, id: 'lc' + q[0], x: w[0], y: w[1], z: w[2], r: q[4], h: q[4] * 2, tete: q[5] };
+    return {
+      k: 'dra',
+      ref: LC,
+      id: 'lc' + q[0],
+      x: w[0],
+      y: w[1],
+      z: w[2],
+      r: q[4] * T,
+      h: q[4] * 2 * T,
+      tete: q[5],
+      portee: LC_T.portee
+    };
   });
 }
 LC.gardien = 1;
@@ -225,17 +238,18 @@ function lcAttaque() {
       m = new THREE.Mesh(new THREE.SphereGeometry(1.6, 10, 8), new THREE.MeshLambertMaterial({ color: 0xf4f6fa }));
     const c = Math.cos(P.ry),
       s = Math.sin(P.ry),
-      d = [P.x - 18.5 * c + 9.5 * s, P.y + 3, P.z + 18.5 * s + 9.5 * c];
+      T = LC_T.taille,
+      d = [P.x + (-18.5 * c + 9.5 * s) * T, P.y + 3 * T, P.z + (18.5 * s + 9.5 * c) * T];
     m.position.set(d[0], d[1], d[2]);
     LM.root.add(m);
-    const T = LC_T.nuage;
+    const Tn = LC_T.nuage;
     LC.att.push({
       k: 'nuage',
       m,
       de: d,
       a: [me[0], me[1] + 1, me[2]],
       t0: now,
-      dur: T.vol * (ph === 2 ? 0.8 : 1) * 1000
+      dur: Tn.vol * (ph === 2 ? 0.8 : 1) * 1000
     });
   } else if (sorte === 'eclair') {
     const T = LC_T.eclair;
@@ -336,8 +350,8 @@ function lcImage(dt, t) {
   }
   const P = LC.P || lcPos(),
     fr = LC.fr && performance.now() - LC.fr < 120 ? 0.25 : 0;
-  let y = P.y + Math.sin(t * 0.5) * 1.2;
-  if (!LC.on && LC.part) y -= ((performance.now() - LC.part.t) / 6000) * 60; // vaincu : il s'enfonce dans la mer de nuages
+  let y = P.y + Math.sin(t * 0.5) * 1.2 * LC_T.taille;
+  if (!LC.on && LC.part) y -= ((performance.now() - LC.part.t) / 6000) * 60 * LC_T.taille; // vaincu : il s'enfonce dans la mer de nuages
   LC.g.visible = true;
   LC.g.position.set(P.x + fr * Math.sin(t * 60), y, P.z);
   LC.g.rotation.y = P.ry;
@@ -370,7 +384,7 @@ function lcHud() {
   const d = document.createElement('div');
   d.id = 'lcHud';
   d.style.cssText =
-    'position:fixed;left:50%;top:8px;transform:translateX(-50%);width:min(440px,60vw);z-index:40;pointer-events:none;font:700 13px var(--display,system-ui);color:#f3e6c8;text-align:center;text-shadow:0 1px 2px #000';
+    'position:fixed;left:50%;top:40px;transform:translateX(-50%);width:min(440px,60vw);z-index:40;pointer-events:none;font:700 13px var(--display,system-ui);color:#f3e6c8;text-align:center;text-shadow:0 1px 2px #000';
   d.innerHTML =
     '<div id="lcNom"></div><div style="height:12px;border-radius:6px;background:rgba(20,24,36,.7);border:1px solid rgba(243,230,200,.5);overflow:hidden;margin-top:3px"><i id="lcVie" style="display:block;height:100%;background:linear-gradient(90deg,#e8b83a,#f5d36a)"></i></div>' +
     '<div style="display:flex;align-items:center;gap:6px;margin-top:5px;justify-content:center"><span>Toi</span><div style="width:120px;height:8px;border-radius:4px;background:rgba(20,24,36,.7);overflow:hidden"><i id="lcMoi" style="display:block;height:100%;background:#6fd08a"></i></div>' +

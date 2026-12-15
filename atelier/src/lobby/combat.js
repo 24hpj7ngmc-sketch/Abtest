@@ -400,7 +400,7 @@ function cbRay(o, d, R, cibles) {
   for (const g of cibles || []) {
     const t = cbCible(o, d, g);
     // (V17.6) le dragon est un colosse qui passe haut : si rien n'arrête le tir, il porte DRG.portee fois plus loin contre lui
-    if (t >= 0 && t < (g.k === 'dra' && kind === 'vide' ? R * DRG.portee : tb)) hits.push({ t, g });
+    if (t >= 0 && t < (g.k === 'dra' && kind === 'vide' ? R * (g.portee || DRG.portee) : tb)) hits.push({ t, g });
   }
   hits.sort((a, b) => a.t - b.t);
   return { t: tb, kind, hits };
