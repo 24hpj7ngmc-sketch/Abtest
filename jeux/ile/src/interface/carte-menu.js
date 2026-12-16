@@ -35,6 +35,7 @@ const CARTEMENU = (() => {
 .cm .cm-corps{display:flex;flex-direction:column;gap:7px;flex:none}
 .cm .cm-corps:has(> :nth-child(6)){gap:5px}
 .cm .cm-corps:has(> :nth-child(6)) > .cm-l{min-height:37px;padding-top:7px;padding-bottom:7px}
+.cm .cm-cur{box-sizing:border-box}.cm .cm-cur input{flex:1;min-width:60px;height:16px;margin:0;padding:0;accent-color:var(--accent,#e8b04a)}.cm .cm-cur b{min-width:42px;text-align:right}
 .cm .cm-l{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:42px;margin:0;text-align:left;border:1px solid var(--line,rgba(255,255,255,.18));border-radius:9px;background:var(--panel-solid,#0d2a37);color:var(--fg,#ecf7f8);padding:9px 12px;font:600 13px var(--body,system-ui);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cm .cm-l b{font-family:var(--display,inherit);font-weight:700;color:var(--gold,#ffcf5a);white-space:nowrap}
 .cm .cm-l small{color:var(--mute,#a2c0c7);font-weight:500}
@@ -86,12 +87,15 @@ const CARTEMENU = (() => {
   function generaux(r) {
     return [
       { id: 'snd', nom: 'Son', val: r.son[0]() ? 'activé' : 'coupé', fait: () => r.son[1](!r.son[0]()) },
-      r.musique && {
-        id: 'mus',
-        nom: 'Musique',
-        val: r.musique[0]() ? 'oui' : 'non',
-        fait: () => r.musique[1](!r.musique[0]())
-      },
+      // (15/12) avec musVol: [lire, écrire] (0 à 100, 0 = coupée), la ligne Musique devient une barre de volume (même place, même hauteur)
+      r.musVol && { id: 'mus', nom: 'Musique', curseur: 1, val: r.musVol[0](), fait: v => r.musVol[1](v) },
+      !r.musVol &&
+        r.musique && {
+          id: 'mus',
+          nom: 'Musique',
+          val: r.musique[0]() ? 'oui' : 'non',
+          fait: () => r.musique[1](!r.musique[0]())
+        },
       { id: 'aj', nom: 'Saut auto', val: r.sautAuto[0]() ? 'oui' : 'non', fait: () => r.sautAuto[1](!r.sautAuto[0]()) },
       { id: 'cam', nom: 'Caméra', val: camNom(r.camera[0]()), fait: () => r.camera[1](camSuivante(r.camera[0]())) }
     ];
@@ -128,6 +132,8 @@ const CARTEMENU = (() => {
         j.moi ? ' <small>(toi)</small>' : ''
       }</span>${j.info ? `<small>${esc(j.info)}</small>` : ''}</div>`;
     }
+    if (l.curseur)
+      return `<label class="cm-l cm-cur" data-a="${esc(l.id)}"><span>${l.nom}</span><input type="range" min="0" max="100" step="5" value="${+l.val || 0}" data-c="${esc(l.id)}"><b>${+l.val || 0} %</b></label>`;
     if (l.boutons)
       return `<div class="cm-rang"><span>${l.texte || ''}</span><div>${l.boutons.map(bouton).join('')}</div></div>`;
     return bouton(l);
@@ -241,6 +247,16 @@ const CARTEMENU = (() => {
       if (l.boutons) tous.push(...l.boutons);
       else if (l.fait) tous.push(l);
     }
+    // les barres : le réglage suit le doigt, sans redessiner le menu (le doigt garderait la barre)
+    el.querySelectorAll('.cm-corps input[data-c]').forEach(c => {
+      const l = lignes.find(x => x && String(x.id) === c.dataset.c);
+      if (!l) return;
+      c.oninput = () => {
+        l.fait(+c.value);
+        const b = c.nextElementSibling;
+        if (b) b.textContent = c.value + ' %';
+      };
+    });
     el.querySelectorAll('.cm-corps button[data-a]').forEach(b => {
       const l = tous.find(x => String(x.id) === b.dataset.a);
       if (!l) return;

@@ -35,31 +35,7 @@ const SND = (() => {
     nb = ac.createBuffer(1, Math.floor(ac.sampleRate * 1.5), ac.sampleRate);
     const d = nb.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    // fond sonore : le ressac (bruit grave qui enfle et retombe) et un filet de vent
-    for (const q of [
-      ['lowpass', 420, 0.05, 0.03, 0.11],
-      ['bandpass', 800, 0.012, 0.008, 0.07]
-    ]) {
-      const s = ac.createBufferSource(),
-        f = ac.createBiquadFilter(),
-        g = ac.createGain(),
-        l = ac.createOscillator(),
-        lg = ac.createGain();
-      s.buffer = nb;
-      s.loop = true;
-      f.type = q[0];
-      f.frequency.value = q[1];
-      g.gain.value = q[2];
-      l.frequency.value = q[4];
-      lg.gain.value = q[3];
-      l.connect(lg);
-      lg.connect(g.gain);
-      s.connect(f);
-      f.connect(g);
-      g.connect(out);
-      s.start();
-      l.start();
-    }
+    // (15/12, V22.28) le fond sonore permanent (ressac et filet de vent, du bruit filtré en boucle) est retiré : « un bruit constant, super dérangeant »
   }
   function resume() {
     if (held) return;
@@ -283,23 +259,28 @@ const SND = (() => {
         src.start();
         LIEU[k] = g;
       }
+      // les grillons (15/12, chant lisse) : le chant d'avant pulsait 11 fois par seconde (un « tictictic » continu) ; maintenant deux notes aiguës
+      // très proches qui se fondent, et une houle lente (0,6 fois par seconde) au lieu du pouls
       const o = ac.createOscillator(),
+        o2 = ac.createOscillator(),
         m = ac.createGain(),
         l = ac.createOscillator(),
         lg = ac.createGain(),
         g = ac.createGain();
-      // les grillons : un chant qui ondule (onde ronde : une onde carrée claquait 17 fois par seconde)
       o.frequency.value = 3600;
-      l.frequency.value = 11;
+      o2.frequency.value = 3603;
+      l.frequency.value = 0.6;
       m.gain.value = 0.5;
-      lg.gain.value = 0.5;
+      lg.gain.value = 0.4;
       g.gain.value = 0;
       l.connect(lg);
       lg.connect(m.gain);
       o.connect(m);
+      o2.connect(m);
       m.connect(g);
       g.connect(out);
       o.start();
+      o2.start();
       l.start();
       LIEU.grillons = g;
     }

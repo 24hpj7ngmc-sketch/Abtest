@@ -330,14 +330,14 @@ function rnVieSons(cam, dt, nuit) {
     bord = Math.max(0, Math.min(1, (Math.hypot(x, z) - (RI - 45)) / 35));
   RNV.lieu = {
     eau: 0.035 * eau,
-    feuilles: 0.022 * foret * (1 - 0.5 * nuit),
+    feuilles: 0.01 * foret * (1 - 0.5 * nuit), // 0,022 avant le 15/12 (un souffle aigu trop présent)
     vent: 0.035 * Math.max(haut, bord),
-    grillons: 0.006 * nuit * (1 - haut)
+    grillons: 0.004 * nuit * (1 - haut) // (15/12) chant lisse (sons/sound.js), 0,006 avant
   };
   if (RNV.solo) {
     // (DEV « Sons ») une seule couche, à son plus fort, où que l'on soit
     const so = RN_SOLO[RNV.solo],
-      M = { eau: 0.035, feuilles: 0.022, vent: 0.035, grillons: 0.006 };
+      M = { eau: 0.035, feuilles: 0.01, vent: 0.035, grillons: 0.004 };
     RNV.lieu = { eau: 0, feuilles: 0, vent: 0, grillons: 0 };
     if (so in M) RNV.lieu[so] = M[so];
     SND.lieu(RNV.lieu);

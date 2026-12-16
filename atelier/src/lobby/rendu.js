@@ -24,12 +24,12 @@ const RN = (window.__rn = {
     occK: 1.5,
     halo: [0.55, 0.7, 0.92],
     haloCiel: 0.3, // loin du soleil, le ciel ne fait un halo qu'au-dessus de seuil + 0,3 : pas les gros nuages blancs (ils voilaient le palais sur la Grand-Place)
-    plaf: 1.6, // le plafond d'une lumière avant les halos (le disque du soleil vaut 4, une fenêtre la nuit 2,7 : sans plafond ils brûlent l'image)
+    plaf: 1.25, // (1,6 avant le 15/12) le plafond d'une lumière avant les halos (le disque du soleil vaut 4, une fenêtre la nuit 2,7 : sans plafond ils brûlent l'image)
     contraste: 1.08,
     bords: 0.28,
     ray: 20,
     rayD: 110,
-    rayK: 0.55,
+    rayK: 0.22, // 0,55 avant le 15/12 : face au soleil, les rayons voilaient tout de blanc (capture « face au soleil » de Grand Dieu tout-puissant)
     rayH: 70,
     feuille: 0, // la part du soleil qui traverse le feuillage (0 : ombre pleine)
     herbeCj: 0.15 // l'herbe à contre-jour : la part du soleil qui allume les brins quand on regarde vers lui
@@ -348,7 +348,7 @@ const RN_CIEL_F =
 void main(){ vec3 d = normalize(vDir); float h = d.y;
   vec3 col = mix(cMid, cTop, smoothstep(0.05, 0.75, h)); col = mix(cHor, col, smoothstep(-0.12, 0.32, h));
   float s = max(dot(d, sunDir), 0.0);
-  col += cSun * (pow(s, 6.0) * 0.22 + pow(s, 40.0) * 0.45 + pow(s, 400.0) * 2.5);
+  col += cSun * (pow(s, 6.0) * 0.12 + pow(s, 40.0) * 0.32 + pow(s, 400.0) * 2.5); // (15/12, « le soleil est trop puissant ») lueur autour du disque réduite
   col = mix(col, cDisc, smoothstep(0.9990, 0.9996, s));
   if (kStar > 0.0 && h > 0.0) { vec3 q = d * 190.0, fl = floor(q); float st = hh(fl.xy + fl.z * 17.3); float rond = 1.0 - smoothstep(0.12, 0.3, length(fract(q) - 0.5));
     col += vec3(0.9, 0.95, 1.25) * step(0.985, st) * rond * (0.55 + 0.45 * sin(t * 3.0 + st * 90.0)) * kStar * 2.2 * smoothstep(0.0, 0.25, h); }
@@ -418,14 +418,14 @@ void main(){ vec3 col = texture2D(tC, vUv).rgb; float d = texture2D(tDepth, vUv)
     float hm = max(0.0, (camPos.y + wp.y) * 0.5 + 20.0);
     float f = 1.0 - exp(-dist * fogD * exp(-hm / fogH) * 1.6);
     float sa = pow(max(dot(rd, sunDir), 0.0), 6.0);
-    col = mix(col, mix(fogCol, fogSun, sa * 0.75), clamp(f, 0.0, 0.94)); }
+    col = mix(col, mix(fogCol, fogSun, sa * 0.5), clamp(f, 0.0, 0.94)); }
   if (rayK > 0.0) col += fogSun * ar.g * rayK;
   gl_FragColor = vec4(col, 1.0); }`;
 // les halos (comme UnrealBloomPass : ce qui dépasse le seuil, flouté sur 5 tailles, puis ajouté). (fluidité) Tout se passe au quart de la taille et en dessous :
 // le seuil est pris sur 4 points voisins puis moyenné (une petite lumière garde son halo). plaf : le plafond d'une lumière (le disque du soleil, une fenêtre la nuit ne brûlent pas l'image)
 const RN_SEUIL_F = `varying vec2 vUv; uniform sampler2D tC, tDepth; uniform float seuil, plaf, ciel, asp; uniform vec2 px; uniform vec3 sol;
 vec3 s(vec2 o){ vec3 c = texture2D(tC, vUv + o * px).rgb; vec2 e = (vUv - sol.xy) * vec2(asp, 1.0);
-  float l = dot(c, vec3(0.299, 0.587, 0.114)), se = seuil + ciel * step(0.99999, texture2D(tDepth, vUv + o * px).x) * mix(1.0, smoothstep(0.3, 0.75, length(e)), sol.z); return c * smoothstep(se, se + 0.01, l) * min(1.0, plaf / max(l, 0.0001)); }
+  float l = dot(c, vec3(0.299, 0.587, 0.114)), se = seuil + ciel * step(0.99999, texture2D(tDepth, vUv + o * px).x) * mix(1.0, mix(0.85, 1.0, smoothstep(0.3, 0.75, length(e))), sol.z); return c * smoothstep(se, se + 0.01, l) * min(1.0, plaf / max(l, 0.0001)); }
 void main(){ gl_FragColor = vec4(0.25 * (s(vec2(1.0, 1.0)) + s(vec2(-1.0, -1.0)) + s(vec2(1.0, -1.0)) + s(vec2(-1.0, 1.0))), 1.0); }`;
 const RN_GAUSS_F = `varying vec2 vUv; uniform sampler2D tC; uniform vec2 dir;
 float g(float x){ return 0.39894 * exp(-0.5 * x * x / (float(RAYON) * float(RAYON))) / float(RAYON); }

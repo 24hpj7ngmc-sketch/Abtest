@@ -311,6 +311,23 @@ function lobMapDraw() {
                 MUSIQUE.set(v);
               }
             ],
+            // (15/12) la barre de la musique, 0 à 100 : 0 = coupée (save.mus = false, comme « non »), sinon le volume (save.musV ; absent = 70)
+            musVol: [
+              () => (save.mus === false ? 0 : MUSIQUE.vol()),
+              v => {
+                if (v > 0) {
+                  save.musV = v;
+                  MUSIQUE.vol(v);
+                }
+                const on = v > 0;
+                if (on !== (save.mus !== false)) {
+                  if (on) delete save.mus;
+                  else save.mus = false;
+                  MUSIQUE.set(on);
+                }
+                persist();
+              }
+            ],
             sautAuto: [
               () => save.aj === true,
               v => {
