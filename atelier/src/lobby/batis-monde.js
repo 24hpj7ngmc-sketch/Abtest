@@ -5,7 +5,7 @@ const L6M = { fx: [], bebe: null, bebeC: '', fum: null, etin: null, ciel: null }
 // ce qui change le modèle d'un bâtiment (sa signature dans lmObjets) : œufs, étages, souvenirs, trophées, masque
 function l6Ctx(k) {
   const s = l6S();
-  if (L6_TEMPLE[k]) return { el: L6_TEMPLE[k] };
+  if (L6_TEMPLE[k]) return { el: L6_TEMPLE[k], lvl: l6Niv(k) || 1 };
   if (k === 'nid') return { oeufs: s.couv ? 1 : 0, cs: s.couv ? [s.couv.c] : [] };
   if (k === 'tourdefis') return { n: l6Tour().n };
   if (k === 'jardin') return { n: l6Souvenirs().length };
@@ -39,7 +39,15 @@ function l6Obs(k) {
     return L;
   };
   const f = l6Fam(k);
-  if (f === 'temple') return [[0, 0, 2.7]];
+  if (f === 'temple') {
+    // (16/12) le socle rond de la rotonde céleste et son escalier de face, qui grandissent avec le niveau
+    const g = L6_TEMPLE_M.g(l6Niv(k)),
+      R = (L6_TEMPLE_M.RS + 1.4) * g;
+    return [
+      [0, 0, R],
+      [0, R + 0.6, 1.6 * g]
+    ];
+  }
   if (f === 'garde') return [[0, 0, 1.9]];
   return (
     {
@@ -81,7 +89,7 @@ function l6Batiment(S) {
     y0 = hAt(S.x, S.z),
     g = new THREE.Group(),
     obs = [];
-  let pan = lmMonde(S, 0, S.rc + 1.2),
+  let pan = lmMonde(S, 0, l6Fam(k) === 'temple' ? (L6_TEMPLE_M.RS + 1.6) * L6_TEMPLE_M.g(l6Niv(k)) + 2.4 : S.rc + 1.2),
     m = null;
   if (k === 'trophees') {
     // la Place des trophées : les socles du chantier (lobby/bientot-monde.js), sans son panneau ; une statue par exploit
