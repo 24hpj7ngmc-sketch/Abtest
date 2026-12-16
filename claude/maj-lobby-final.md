@@ -1,6 +1,6 @@
 # Fiche : commande LOBBY_FINAL (lots A à D, V22.23 à V22.26)
 
-Branche `claude/intelligent-cerf-7in1vz` (la branche de la session ; la commande disait `lobby-final`). Lots A à D publiés sur `main` le 15/12 (premier « go »). Lot E : attend le deuxième « go ».
+Branche `claude/intelligent-cerf-7in1vz` (la branche de la session ; la commande disait `lobby-final`). Lots A à D publiés sur `main` le 15/12 (premier « go »). Lot E (les vraies îles) : refusé le 16/12 (« on ne publie rien sur les autres îles ») ; tout reste sur l'île d'essai.
 Tout est sur l'île d'essai, chacun derrière son bouton DEV (menu DEV, onglets A, B, C, D ; `localStorage['ile5-livre']` : la, lb, lc, ld). Vraies îles et mini-jeux : inchangés.
 Test : `./mktest.sh && node tests/runfinal.js` (≈ 8 min, `SEUL=A|B|C|D|vraie`) ; captures : `THREE_R128=<three r128> node tests/finalshot.js A,B,C,D` → `claude/lobby-final/<lot>/`.
 Les 3 planches de croquis n'étaient pas jointes : les bâtiments sont aux places de `L3_BAT` (LE_LIVRE 3.1).
@@ -27,4 +27,4 @@ Garde-fou : OK. Tests sautés : séries complètes ; `runcrew` relancé avec les
 **À faire par toi** : coller les nouvelles règles (`atelier/docs/firebase-regles.json`, bloc `six`) dans la console Firebase, sinon un pote ne peut pas écrire sa ligne ; et réactiver la connexion anonyme (`abtest-jeu` → Authentication → Sign-in method → Anonyme).
 
 ## Questions
-- Le combat : 3 min, c'est la bonne longueur ? Trop dur / trop facile ?
+- (répondu le 16/12) Le combat : 3 min, validé.
