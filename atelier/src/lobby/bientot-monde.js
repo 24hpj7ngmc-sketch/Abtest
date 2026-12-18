@@ -342,6 +342,21 @@ function lmObjets() {
   let fab = 0,
     change = false;
   LM.reste = false;
+  // (18/12) un bâtiment bâti ou agrandi : le relief refait (son sol à niveau, terraPlan), puis chaque place reposée sur le nouveau sol
+  if (typeof l6SolsSig === 'function') {
+    const ss = l6SolsSig();
+    if (ss !== (LM.solSig || '')) {
+      LM.solSig = ss;
+      terraPlan();
+      terrDraw();
+      terrLocks();
+      vilGround();
+      for (const id in LM.sites) {
+        const G = LM.sites[id];
+        if (G.S) G.g.position.y = hAt(G.S.x, G.S.z);
+      }
+    }
+  }
   for (const S of plan) {
     const e = l3Etat(S.id),
       sig =

@@ -170,7 +170,17 @@ function l3Arbre(x, z, pad) {
   if (!l3On() || !L3.plan) return true;
   const c = L3_T.chantier.clair;
   for (const S of L3.plan)
-    if (!S.cercle && Math.hypot(S.x - x, S.z - z) < Math.max(S.rc + c[0], S.R * c[1]) + pad) return false;
+    if (
+      !S.cercle &&
+      Math.hypot(S.x - x, S.z - z) <
+        Math.max(
+          S.rc + c[0],
+          S.R * c[1],
+          typeof l6Rayon === 'function' && S.rc && l3Etat(S.id) === 'bati' ? l6Rayon(S) + 4 : 0
+        ) +
+          pad
+    )
+      return false;
   // autour des socles et du panneau de la Place des trophées
   for (const q of L3.pans || []) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + pad) return false;
   return true;

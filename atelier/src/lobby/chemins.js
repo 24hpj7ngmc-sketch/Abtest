@@ -164,6 +164,13 @@ function terraPlan() {
       if (T) tgSol(T, box);
       else flat(B.x, B.z, Ra + 1.5, Ra + (up ? 11 : 6), h);
     }
+    // (18/12) les bâtiments bâtis des places de l'île d'essai (lobby/batis-monde.js : l6Sols) : le même sol à niveau
+    if (typeof l6Sols === 'function')
+      for (const [x, z, R] of l6Sols()) {
+        const h = Math.max(0.45, smp(x, z));
+        FL.push([x, z, R, h, null]);
+        flat(x, z, R + 1.5, R + 11, h);
+      }
     // (V21.6) la Grand-Place du plan G : de niveau
     if (planGOn())
       flat(

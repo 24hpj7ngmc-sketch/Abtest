@@ -1757,6 +1757,7 @@ function pksSig() {
   for (const B of save.vil) s += '|' + B.id + ',' + Math.round(B.x) + ',' + Math.round(B.z) + ',' + Math.round(rOf(B));
   if (typeof bioSig === 'function') s += '|' + bioSig(); // (bloc D) les biomes posés et dessinés
   if (typeof l3Sig === 'function') s += '|' + l3Sig(); // (le livre, lot 3) les chantiers « Bientôt » (lobby/bientot.js)
+  if (typeof l6SolsSig === 'function') s += '|' + l6SolsSig(); // (18/12) le sol à niveau des bâtiments bâtis des places (lobby/batis-monde.js)
   return s;
 }
 function pksOter() {

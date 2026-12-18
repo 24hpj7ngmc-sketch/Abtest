@@ -85,6 +85,32 @@ function l6Obs(k) {
   );
 }
 const l6Cle = k => (L6_TEMPLE[k] ? 'l6.temple' : /^garde/.test(k) ? 'l6.garde' : 'l6.' + k);
+// (18/12) le sol à niveau des bâtiments bâtis des places (comme les grands bâtiments : terraPlan, lobby/chemins.js) : [x, z, rayon] ;
+// rien tant que le plan des places n'est pas fait (L3.plan) ; lmObjets refait le relief quand la liste change (l6SolsSig)
+function l6Rayon(S) {
+  if (l6Fam(S.id) === 'temple') {
+    const Y = L6_TEMPLE_M.lay(l6Niv(S.id));
+    return Math.hypot(Y.W / 2 + 1.6, Math.max(Math.abs(Y.z0) + 1.6, Y.zp));
+  }
+  return S.rc + 1.5;
+}
+// (appelées aussi au chargement, avant que les places existent : un nom pas encore posé fait une erreur, d'où le try)
+function l6Sols() {
+  try {
+    if (!L3 || !L3.plan || !l3On()) return [];
+    const L = [];
+    for (const S of L3.plan)
+      if (!S.cercle && S.rc && l3Etat(S.id) === 'bati' && S.id !== 'port') L.push([S.x, S.z, l6Rayon(S)]);
+    return L;
+  } catch (e) {
+    return [];
+  }
+}
+function l6SolsSig() {
+  return l6Sols()
+    .map(q => q.map(v => Math.round(v * 10)).join(','))
+    .join('|');
+}
 // le modèle à sa place : { g, obs, lab: null, peints, pan (où l'on se tient pour entrer), m }
 function l6Batiment(S) {
   const k = S.id,
