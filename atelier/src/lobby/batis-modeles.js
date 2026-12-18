@@ -613,14 +613,14 @@
   // UN TEMPLE (refait le 18/12 dans la famille des grands bâtiments de l'Atelier : Musée, Taverne, Hall ; kit CEL, gfx/models/cel-commun.js) :
   // le socle à trois gradins et son perron, la salle de marbre aux vitraux de l'élément, la colonnade et son fronton (tympan de l'élément, médaillon d'or),
   // le toit-terrasse à balustrade et l'escalier dehors (côté +X). Sa touche : le grand foyer de l'élément sur le toit (vasque d'or, cristal qui flotte).
-  // Il grandit : g = 1 + 0,1 × (niveau − 1) ; ≈ 30 m de haut et 29 m de large au niveau 1, ≈ 44 m et 43 m au niveau 6 (sa place : 32 m de rayon).
+  // Il grandit : g = 1,3 × (1 + 0,1 × (niveau − 1)) (l'échelle du Musée) ; ≈ 39 m de haut au niveau 1, ≈ 57 m au niveau 6 (sa place : 44 m de rayon).
   // ctx.el, ctx.lvl (1 à 6) : 1 le temple, le foyer · 2 les lanternes et les vasques à flamme du perron · 3 les flammes aux coins du fronton
   //   4 l'anneau de runes qui tourne autour du cristal · 5 les bannières de la façade · 6 tout l'or, huit colonnes
   // ---------------------------------------------------------------------------------------------------------------------------------------------
   const L6_TEMPLE_M = {
     lay: L => {
       L = Math.max(1, Math.min(6, L | 0 || 1));
-      const g = 1 + 0.1 * (L - 1),
+      const g = 1.3 * (1 + 0.1 * (L - 1)), // (18/12 : × 1,3, l'échelle du Musée)
         F = 1.2 + g,
         X = 10 * g,
         ZB = -9 * g,

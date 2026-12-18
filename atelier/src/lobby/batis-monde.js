@@ -44,7 +44,7 @@ function l6Obs(k) {
     const Y = L6_TEMPLE_M.lay(l6Niv(k)),
       L = [],
       w = Y.W / 2 + 1.6,
-      r = 3.5;
+      r = 5;
     for (let x = -w + r; x <= w - r + 0.01; x += r * 1.4)
       for (let z = Y.z0 - 1.6 + r; z <= Y.zp - r + 0.01; z += r * 1.4) L.push([x, z, r]);
     for (let z = Y.ZB; z <= Y.ZP; z += r * 1.4) L.push([Y.xs - r, z, r]);
