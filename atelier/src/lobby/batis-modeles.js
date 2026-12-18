@@ -612,11 +612,11 @@
   // ---------------------------------------------------------------------------------------------------------------------------------------------
   // UN TEMPLE (refait le 16/12 dans le style céleste, kit CEL : gfx/models/cel-commun.js) : une rotonde de marbre blanc sur son socle rond, huit colonnes,
   // le tambour à vitraux et le dôme doré ; l'élément se lit à ses couleurs (vitraux, orbe de l'autel, cristal du dôme, flammes, bannières, runes).
-  // Il grandit avec son niveau : g = 1 + 0,06 × (niveau − 1) ; ≈ 13 m de haut et 12 m de large au niveau 1, ≈ 17 m et 15 m au niveau 6 (sa place : 9 m de rayon).
+  // Il grandit avec son niveau : g = 2 × (1 + 0,06 × (niveau − 1)) (« trop petit », 18/12 : × 2) ; ≈ 26 m de haut et 24 m de large au niveau 1, ≈ 34 m et 31 m au niveau 6 (sa place : 24 m de rayon).
   // ctx.el, ctx.lvl (1 à 6) : 1 la rotonde, l'autel et son orbe · 2 les deux vasques à flamme de l'escalier · 3 les bannières de l'élément
   //   4 l'anneau de runes qui tourne autour du tambour · 5 les lanternes du socle · 6 tout l'or (colonnes, corniche), l'orbe cerclé d'or
   // ---------------------------------------------------------------------------------------------------------------------------------------------
-  const L6_TEMPLE_M = { RS: 4.4, F: 1.05, g: L => 1 + 0.06 * (Math.max(1, Math.min(6, L | 0 || 1)) - 1) };
+  const L6_TEMPLE_M = { RS: 4.4, F: 1.05, g: L => 2 * (1 + 0.06 * (Math.max(1, Math.min(6, L | 0 || 1)) - 1)) };
   window.L6_TEMPLE_M = L6_TEMPLE_M;
   MODELS['l6.temple'] = ctx => {
     const { PI, TWO, C } = CEL,
