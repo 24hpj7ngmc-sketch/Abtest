@@ -610,120 +610,168 @@
     return { parts, bake };
   };
   // ---------------------------------------------------------------------------------------------------------------------------------------------
-  // UN TEMPLE (refait le 16/12 dans le style céleste, kit CEL : gfx/models/cel-commun.js) : une rotonde de marbre blanc sur son socle rond, huit colonnes,
-  // le tambour à vitraux et le dôme doré ; l'élément se lit à ses couleurs (vitraux, orbe de l'autel, cristal du dôme, flammes, bannières, runes).
-  // Il grandit avec son niveau : g = 2 × (1 + 0,06 × (niveau − 1)) (« trop petit », 18/12 : × 2) ; ≈ 26 m de haut et 24 m de large au niveau 1, ≈ 34 m et 31 m au niveau 6 (sa place : 24 m de rayon).
-  // ctx.el, ctx.lvl (1 à 6) : 1 la rotonde, l'autel et son orbe · 2 les deux vasques à flamme de l'escalier · 3 les bannières de l'élément
-  //   4 l'anneau de runes qui tourne autour du tambour · 5 les lanternes du socle · 6 tout l'or (colonnes, corniche), l'orbe cerclé d'or
+  // UN TEMPLE (refait le 18/12 dans la famille des grands bâtiments de l'Atelier : Musée, Taverne, Hall ; kit CEL, gfx/models/cel-commun.js) :
+  // le socle à trois gradins et son perron, la salle de marbre aux vitraux de l'élément, la colonnade et son fronton (tympan de l'élément, médaillon d'or),
+  // le toit-terrasse à balustrade et l'escalier dehors (côté +X). Sa touche : le grand foyer de l'élément sur le toit (vasque d'or, cristal qui flotte).
+  // Il grandit : g = 1 + 0,1 × (niveau − 1) ; ≈ 30 m de haut et 29 m de large au niveau 1, ≈ 44 m et 43 m au niveau 6 (sa place : 32 m de rayon).
+  // ctx.el, ctx.lvl (1 à 6) : 1 le temple, le foyer · 2 les lanternes et les vasques à flamme du perron · 3 les flammes aux coins du fronton
+  //   4 l'anneau de runes qui tourne autour du cristal · 5 les bannières de la façade · 6 tout l'or, huit colonnes
   // ---------------------------------------------------------------------------------------------------------------------------------------------
-  const L6_TEMPLE_M = { RS: 4.4, F: 1.05, g: L => 2 * (1 + 0.06 * (Math.max(1, Math.min(6, L | 0 || 1)) - 1)) };
+  const L6_TEMPLE_M = {
+    lay: L => {
+      L = Math.max(1, Math.min(6, L | 0 || 1));
+      const g = 1 + 0.1 * (L - 1),
+        F = 1.2 + g,
+        X = 10 * g,
+        ZB = -9 * g,
+        ZF = 3 * g,
+        ZP = ZF + 3 + 1.5 * g,
+        z0 = ZB - 2,
+        z1 = ZP + 2,
+        nP = Math.max(2, Math.ceil(F / 0.35));
+      return { L, g, F, X, ZB, ZF, ZP, H: 10 * g, W: 2 * X + 9, z0, z1, zp: z1 + nP * 0.75, xs: X + 1.2 + 6.6 };
+    }
+  };
   window.L6_TEMPLE_M = L6_TEMPLE_M;
   MODELS['l6.temple'] = ctx => {
     const { PI, TWO, C } = CEL,
       el = (ctx && ctx.el) || 'feu',
       E = L6_ELC[el] || L6_ELC.feu,
-      L = Math.max(1, Math.min(6, (ctx && ctx.lvl) | 0 || 1)),
-      g = L6_TEMPLE_M.g(L),
+      Y = L6_TEMPLE_M.lay(ctx && ctx.lvl),
+      { L, g, F, X, ZB, ZF, ZP, H, W, z0, z1 } = Y,
       or = L >= 6,
-      B0 = K.make(7731 + Object.keys(L6_ELC).indexOf(el)),
-      parts = [];
-    const RS = L6_TEMPLE_M.RS,
-      F = L6_TEMPLE_M.F,
-      RK = 3.3, // l'anneau des colonnes
-      HK = 5.2, // la hauteur des colonnes
-      YA = F + HK, // le haut des colonnes : l'architrave
-      YT = YA + 0.9, // le tambour
-      HT = 1.5;
-    CEL.socleRond(B0, RS * g, F * g, 3.2 * g); // le socle rond et son escalier de face
-    B0.group({ s: [g, g, g] }, b => {
-      // la couronne de huit colonnes (ouverte devant, vers l'escalier)
-      for (let k = 0; k < 8; k++) {
-        const a = ((k + 0.5) * TWO) / 8;
-        CEL.colonne(b, [Math.sin(a) * RK, F, Math.cos(a) * RK], HK, 0.34, or);
+      b = K.make(7731 + Object.keys(L6_ELC).indexOf(el)),
+      parts = [],
+      pw = 3.5 + g,
+      ph = 5 + 1.2 * g,
+      hf = 3.6 * g;
+    CEL.socle(b, W, z1 - z0, (z1 + z0) / 2, F, 2 * X - 6);
+    const T = CEL.salle(b, { X, zb: ZB, zf: ZF, F, H, pw, ph, nf: Math.round(3 * g), or, glow: E[0], glowl: E[1] });
+    CEL.portique(b, { X, zf: ZF, zp: ZP, F, H, n: or ? 8 : 6, or, tympan: E[0], hf, r: 0.55 * Math.pow(g, 0.7) });
+    // le médaillon d'or du fronton et la pierre de l'élément
+    const yM = F + H + 0.9 + hf * 0.38;
+    b.add(K.cyl(1.3 * g, 1.3 * g, 0.3, 16), {
+      p: [0, yM, ZP + 0.35],
+      r: [PI / 2, 0, 0],
+      c: C.DOR,
+      c2: C.DORL,
+      ch: 's',
+      jit: 0
+    });
+    b.add(K.oct(0.75 * g), { p: [0, yM, ZP + 0.6], s: [1, 1.3, 0.5], c: E[1], c2: E[0], ch: 'g', jit: 0 });
+    // le toit-terrasse, sa balustrade (ouverte côté +X, où arrive l'escalier)
+    CEL.terrasse(b, -X - 0.5, X + 0.5, ZB - 0.5, ZP - 0.5, T, or, 'd');
+    CEL.balustrade(b, X + 0.5, ZB + 3, X + 0.5, ZP - 0.5, T, or);
+    // l'escalier dehors, côté +X, jusqu'au toit
+    {
+      const xi = X + 1.2,
+        za = ZB + 1.8,
+        rise = T - F;
+      b.add(K.box(8, F, rise * 1.5 + 6), { p: [xi + 2.6, F / 2, za + rise * 0.7], c: C.MAR, c2: C.MARD, jit: 0.02 });
+      CEL.monte(b, { s: 1, xi, xb: X + 0.5, w: 2.8, z0: Math.min(ZP - 1, za + rise * 1.45), z1: za, y0: F, y1: T });
+    }
+    // le foyer : un tambour de marbre, la grande vasque d'or, les petits cristaux autour ; le grand cristal flotte au-dessus
+    const zc = (ZB + ZF) / 2;
+    b.group({ p: [0, T, zc], s: [g, g, g] }, q => {
+      q.add(K.cyl(3.0, 3.4, 1.6, 20), { p: [0, 0.8, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+      q.add(K.torus(3.05, 0.1, 4, 28), { p: [0, 1.6, 0], r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+      q.add(
+        K.lathe(
+          [
+            [0.02, 1.6],
+            [1.2, 1.6],
+            [0.9, 2.2],
+            [1.1, 2.9],
+            [3.0, 3.6],
+            [3.6, 4.4],
+            [3.3, 4.5],
+            [0.02, 3.9]
+          ],
+          18
+        ),
+        { c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
+      );
+      for (let k = 0; k < 6; k++) {
+        const a = (k * TWO) / 6;
+        q.add(K.oct(0.45), {
+          p: [Math.sin(a) * 2.4, 4.6, Math.cos(a) * 2.4],
+          s: [1, 1.8, 1],
+          c: E[1],
+          ch: 'g',
+          jit: 0
+        });
       }
-      // l'architrave : l'anneau de marbre, ses filets d'or
-      b.add(K.cyl(RK + 0.55, RK + 0.55, 0.9, 24, { open: true }), {
-        p: [0, YA + 0.45, 0],
-        c: C.MAR,
-        c2: C.BLANC,
-        jit: 0.02
-      });
-      b.add(K.cyl(RK + 0.5, RK + 0.5, 0.12, 24), { p: [0, YA + 0.86, 0], c: C.MARD, jit: 0 });
-      for (const dy of [0.08, 0.8])
-        b.add(K.torus(RK + 0.58, 0.07, 4, 32), {
-          p: [0, YA + dy, 0],
-          r: [PI / 2, 0, 0],
-          c: or ? C.DORL : C.DOR,
+      // niveau 2 : rien sur le toit ; niveau 3 : les flammes des coins du fronton (plus bas, hors du groupe)
+    });
+    {
+      const yc = T + 8.2 * g,
+        cr = K.make(7741);
+      cr.add(K.oct(1.7 * g), { p: [0, yc, zc], s: [1, 1.8, 1], c: E[0], c2: E[1], ch: 'g', jit: 0 });
+      if (or)
+        cr.add(K.torus(2.6 * g, 0.09 * g, 4, 28), {
+          p: [0, yc, zc],
+          r: [PI / 2 + 0.35, 0, 0],
+          c: C.DORL,
           ch: 's',
           jit: 0
         });
-      // le tambour, ses vitraux aux couleurs de l'élément
-      b.add(K.cyl(RK - 0.2, RK - 0.1, HT, 16), { p: [0, YT + HT / 2, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
-      for (let k = 0; k < 8; k++) {
-        const a = (k * TWO) / 8,
-          r = RK - 0.12;
-        b.group({ p: [Math.sin(a) * r, YT + 0.25, Math.cos(a) * r], r: [0, a, 0] }, w =>
-          CEL.plat(w, CEL.archP(0.32, 0.55, 6), 0, 0.08, { c: E[0], c2: E[1], ch: 'g', jit: 0 })
-        );
-      }
-      b.add(K.torus(RK - 0.05, 0.09, 4, 28), { p: [0, YT + HT, 0], r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
-      // le dôme doré, nervuré, et le cristal de l'élément au sommet
-      const yH = CEL.dome(b, YT + HT, RK + 0.1, true, false);
-      b.add(K.oct(0.5), { p: [0, yH + 0.75, 0], s: [1, 1.7, 1], c: E[0], c2: E[1], ch: 'g', jit: 0 });
-      // l'autel : deux tambours de marbre, un filet d'or, l'emblème de l'élément sur sa face
-      b.add(K.cyl(1.1, 1.3, 0.5, 12), { p: [0, F + 0.25, 0], c: C.MARD, c2: C.MAR, jit: 0 });
-      b.add(K.cyl(0.75, 0.9, 0.9, 12), { p: [0, F + 0.95, 0], c: C.MAR, jit: 0 });
-      b.add(K.torus(0.8, 0.06, 4, 16), { p: [0, F + 1.4, 0], r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
-      b.add(K.oct(0.22), { p: [0, F + 0.95, 0.88], s: [1, 1.4, 0.5], c: E[1], ch: 'g', jit: 0 });
-      // niveau 2 : les deux vasques d'or au pied des colonnes de l'entrée, leur flamme de l'élément
-      if (L >= 2)
-        for (const s of [-1, 1]) {
-          const x = s * 1.9,
-            z = RS - 0.9;
-          b.add(K.cyl(0.22, 0.3, 0.9, 8), { p: [x, F + 0.45, z], c: C.MAR, jit: 0 });
-          b.add(K.cyl(0.6, 0.3, 0.45, 10), { p: [x, F + 1.1, z], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
-          b.add(K.cone(0.38, 1.0, 7), { p: [x, F + 1.8, z], c: E[0], c2: E[1], ch: 'g', jit: 0.04 });
-        }
-      // niveau 3 : les bannières de l'élément, sous l'architrave, entre les colonnes de côté et de derrière
-      if (L >= 3)
-        for (let k = 1; k < 8; k++) {
-          if (k === 4) continue;
-          const a = (k * TWO) / 8;
-          CEL.banniere(b, [Math.sin(a) * (RK + 0.6), YA - 0.05, Math.cos(a) * (RK + 0.6)], a, 2.2, E[0]);
-        }
-      // niveau 5 : quatre lanternes sur le bord du socle
-      if (L >= 5)
-        for (const a of [PI * 0.62, PI * 0.88, -PI * 0.62, -PI * 0.88])
-          CEL.lanterne(b, [Math.sin(a) * (RS - 0.4), F, Math.cos(a) * (RS - 0.4)], or);
-    });
-    // l'orbe de l'élément qui flotte au-dessus de l'autel (cerclé d'or au niveau 6)
-    {
-      const o = K.make(7739),
-        p = [0, (F + 2.3) * g, 0];
-      o.add(K.sph(0.5 * g, 12, 10), { p, c: E[1], c2: E[0], ch: 'g', jit: 0 });
-      if (or) o.add(K.torus(0.8 * g, 0.05 * g, 4, 20), { p, r: [PI / 2 + 0.4, 0, 0], c: C.DORL, ch: 's', jit: 0 });
-      parts.push({ name: 'orbe', b: o, parent: 'body', pivot: p, anim: [{ k: 'pos', axis: 'y', amp: 0.15, sp: 2 }] });
-    }
-    // niveau 4 : l'anneau de runes qui tourne autour du tambour
-    if (L >= 4) {
-      const p = [0, (YT + HT / 2) * g, 0];
-      CEL.tourne(parts, 7740, 'runes', p, 'y', 0.35, w => {
-        const R = (RK + 1.1) * g;
-        w.add(K.torus(R, 0.05 * g, 4, 36), { p, r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
-        for (let k = 0; k < 10; k++) {
-          const a = (k * TWO) / 10;
-          w.add(K.box(0.5 * g, 0.65 * g, 0.08), {
-            p: [Math.sin(a) * R, p[1] + 0.15 * g, Math.cos(a) * R],
-            r: [0, a, 0],
-            c: E[0],
-            c2: E[1],
-            ch: 'g',
-            jit: 0
-          });
-        }
+      parts.push({
+        name: 'cristal',
+        b: cr,
+        parent: 'body',
+        pivot: [0, yc, zc],
+        anim: [
+          { k: 'rot', axis: 'y', spin: true, sp: 0.4 },
+          { k: 'pos', axis: 'y', amp: 0.3 * g, sp: 1.1 }
+        ]
       });
+      // niveau 4 : l'anneau de runes de l'élément qui tourne autour du cristal
+      if (L >= 4)
+        CEL.tourne(parts, 7742, 'runes', [0, yc, zc], 'y', -0.3, w => {
+          const R = 4.2 * g;
+          w.add(K.torus(R, 0.07 * g, 4, 36), { p: [0, yc, zc], r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+          for (let k = 0; k < 10; k++) {
+            const a = (k * TWO) / 10;
+            w.add(K.box(0.8 * g, 1.0 * g, 0.1), {
+              p: [Math.sin(a) * R, yc + 0.2 * g, zc + Math.cos(a) * R],
+              r: [0, a, 0],
+              c: E[0],
+              c2: E[1],
+              ch: 'g',
+              jit: 0
+            });
+          }
+        });
     }
-    return { parts: [{ name: 'body', b: B0 }].concat(parts), bake: { ground: 0.15, groundH: 0.9 } };
+    // le perron : les lanternes ; niveau 2 : les vasques d'or à flamme de l'élément
+    for (const s of [-1, 1]) {
+      CEL.lanterne(b, [s * (pw / 2 + 2.2), F, ZP + 1.2], or);
+      if (L >= 2) {
+        const x = s * (pw / 2 + 5.4);
+        b.add(K.cyl(0.35, 0.45, 1.2, 8), { p: [x, F + 0.6, ZP + 1.2], c: C.MAR, jit: 0 });
+        b.add(K.cyl(1.0, 0.45, 0.6, 12), { p: [x, F + 1.5, ZP + 1.2], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+        b.add(K.cone(0.7, 1.8, 7), { p: [x, F + 2.7, ZP + 1.2], c: E[0], c2: E[1], ch: 'g', jit: 0.04 });
+      }
+    }
+    // niveau 3 : les flammes de l'élément aux coins et au sommet du fronton
+    if (L >= 3) {
+      const yb = F + H + 0.9;
+      for (const [x, y] of [
+        [-X - 0.3, yb],
+        [X + 0.3, yb],
+        [0, yb + hf]
+      ]) {
+        b.add(K.cyl(0.5 * g, 0.6 * g, 0.5 * g, 8), { p: [x, y + 0.25 * g, ZP], c: C.DOR, ch: 's', jit: 0 });
+        b.add(K.cone(0.5 * g, 1.6 * g, 6), { p: [x, y + 1.3 * g, ZP], c: E[0], c2: E[1], ch: 'g', jit: 0.04 });
+      }
+    }
+    // niveau 5 : les bannières de l'élément sur la façade
+    if (L >= 5)
+      for (const s of [-1, 1])
+        b.group({ p: [s * (pw / 2 + 2.6), F + H - 1.6, ZF + 0.45], s: [g, g, 1] }, q =>
+          CEL.banniere(q, [0, 0, 0], 0, 4.5, E[0])
+        );
+    return { parts: [{ name: 'body', b }].concat(parts), bake: { ground: 0.15, groundH: 0.9 } };
   };
   // ---------------------------------------------------------------------------------------------------------------------------------------------
   // L'AUBERGE : le rez-de-chaussée de pierre, l'étage à colombages, le grand toit, l'enseigne, les fenêtres allumées, un banc

@@ -40,13 +40,15 @@ function l6Obs(k) {
   };
   const f = l6Fam(k);
   if (f === 'temple') {
-    // (16/12) le socle rond de la rotonde céleste et son escalier de face, qui grandissent avec le niveau
-    const g = L6_TEMPLE_M.g(l6Niv(k)),
-      R = (L6_TEMPLE_M.RS + 1.4) * g;
-    return [
-      [0, 0, R],
-      [0, R + 0.6, 1.6 * g]
-    ];
+    // (18/12) le socle du temple (gradins, perron) et le massif de l'escalier dehors (côté +X), couverts de ronds
+    const Y = L6_TEMPLE_M.lay(l6Niv(k)),
+      L = [],
+      w = Y.W / 2 + 1.6,
+      r = 3.5;
+    for (let x = -w + r; x <= w - r + 0.01; x += r * 1.4)
+      for (let z = Y.z0 - 1.6 + r; z <= Y.zp - r + 0.01; z += r * 1.4) L.push([x, z, r]);
+    for (let z = Y.ZB; z <= Y.ZP; z += r * 1.4) L.push([Y.xs - r, z, r]);
+    return L;
   }
   if (f === 'garde') return [[0, 0, 1.9]];
   return (
@@ -89,7 +91,7 @@ function l6Batiment(S) {
     y0 = hAt(S.x, S.z),
     g = new THREE.Group(),
     obs = [];
-  let pan = lmMonde(S, 0, l6Fam(k) === 'temple' ? (L6_TEMPLE_M.RS + 1.6) * L6_TEMPLE_M.g(l6Niv(k)) + 2.4 : S.rc + 1.2),
+  let pan = lmMonde(S, 0, l6Fam(k) === 'temple' ? L6_TEMPLE_M.lay(l6Niv(k)).zp + 2.5 : S.rc + 1.2),
     m = null;
   if (k === 'trophees') {
     // la Place des trophées : les socles du chantier (lobby/bientot-monde.js), sans son panneau ; une statue par exploit
