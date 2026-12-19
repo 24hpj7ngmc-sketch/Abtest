@@ -167,7 +167,10 @@ function terraPlan() {
     // (18/12) les bâtiments bâtis des places de l'île d'essai (lobby/batis-monde.js : l6Sols) : le même sol à niveau
     if (typeof l6Sols === 'function')
       for (const [x, z, R] of l6Sols()) {
-        const h = Math.max(0.45, smp(x, z));
+        // (19/12) au moins la moyenne du tour : dans un creux, le sol monte au lieu de creuser une cuvette que l'eau remplirait
+        let m = 0;
+        for (let i = 0; i < 8; i++) m += smp(x + Math.sin(i * 0.785) * R * 0.8, z + Math.cos(i * 0.785) * R * 0.8) / 8;
+        const h = Math.max(0.45, smp(x, z), m);
         FL.push([x, z, R, h, null]);
         flat(x, z, R + 1.5, R + 11, h);
       }
