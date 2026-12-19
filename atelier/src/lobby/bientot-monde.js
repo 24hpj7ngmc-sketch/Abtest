@@ -328,6 +328,7 @@ function lmBatiment(S) {
     M = window.L3_MES && L3_MES[S.id], // (19/12) le Moulin et la Serre refaits (lobby/batis-cel.js) : leurs mesures
     Y = M ? M.lay(1) : null,
     p = Y ? lmMonde(S, 0, Y.zp + 2.5) : lmMonde(S, 0, 5);
+  if (M && typeof pksMatiere === 'function' && typeof PKS === 'object' && PKS && PKS.on) pksMatiere(m); // la matière de l'île, comme les autres (lobby/batis-monde.js)
   g.add(m);
   lab.position.set(0, M ? 9 : 7, Y ? Y.zp - 3 : 0); // (au-dessus du perron : lisible en arrivant)
   lab.visible = false;
