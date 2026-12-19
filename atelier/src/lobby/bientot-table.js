@@ -128,7 +128,7 @@ const L3_BAT = [
     n: 'Serre céleste',
     le: 'la ',
     role: 'Elle fait pousser des éclats, avec le temps.',
-    p: [215, -155, 18],
+    p: [215, -155, 22],
     niv: 2,
     q: 'est',
     ouvert: 1
@@ -138,7 +138,7 @@ const L3_BAT = [
     n: 'Moulin',
     le: 'le ',
     role: 'Il moud le grain des fermes : de l’or, avec le temps.',
-    p: [280, -110, 16],
+    p: [280, -110, 20],
     niv: 1,
     q: 'est',
     ouvert: 1

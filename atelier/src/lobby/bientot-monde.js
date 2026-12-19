@@ -325,13 +325,20 @@ function lmBatiment(S) {
     m = mdlOf('l3.' + S.id, {}, 'l3b-' + S.id, { cast: true }),
     lab = lobLabel(5.2),
     obs = [],
-    p = S.id === 'moulin' ? lmMonde(S, 0, 5.6) : lmMonde(S, 0, 5);
+    M = window.L3_MES && L3_MES[S.id], // (19/12) le Moulin et la Serre refaits (lobby/batis-cel.js) : leurs mesures
+    Y = M ? M.lay(1) : null,
+    p = Y ? lmMonde(S, 0, Y.zp + 2.5) : lmMonde(S, 0, 5);
   g.add(m);
-  lab.position.set(0, S.id === 'moulin' ? 13.2 : 7, 0);
+  lab.position.set(0, M ? 9 : 7, Y ? Y.zp - 3 : 0); // (au-dessus du perron : lisible en arrivant)
   lab.visible = false;
   g.add(lab);
-  if (S.id === 'moulin') obs.push([S.x, S.z, 3.9]);
-  else for (const lx of [-3, 0, 3]) obs.push(lmMonde(S, lx, 0).concat(3.25));
+  if (Y) {
+    // le socle rond et son perron, couverts de ronds
+    const w = Y.W / 2 + 1.6,
+      r = 4;
+    for (let x = -w + r; x <= w - r + 0.01; x += r * 1.4)
+      for (let z = -w + r; z <= Y.zp - r + 0.01; z += r * 1.4) obs.push(lmMonde(S, x, z).concat(r));
+  } else obs.push([S.x, S.z, 3.9]);
   return { g, obs, lab, peints: [], pan: { x: p[0], z: p[1], y: y0 + 2 } };
 }
 function lmObjets() {

@@ -59,7 +59,7 @@ function l6M(f) {
           ? L6_FORGE_M
           : f === 'bains'
             ? L6_BAINS_M
-            : (window.L6_MES && L6_MES[f]) || null; // (19/12) les autres refaits : lobby/batis-cel.js
+            : (window.L6_MES && L6_MES[f]) || (window.L3_MES && L3_MES[f]) || null; // (19/12) les autres refaits, le Moulin, la Serre : lobby/batis-cel.js
   } catch (e) {
     return null;
   }

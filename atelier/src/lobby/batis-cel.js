@@ -1326,4 +1326,175 @@
     if (or) CEL.cristalFl(parts, 7865, [0, F + 12 * g, 0], g);
     return fin(b, parts);
   };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LE MOULIN (lot 3, refait le 19/12 ; il était provisoire) : sur le socle rond, la tour de marbre aux bandeaux d'or et son toit d'ardoise bleue,
+  // les quatre grandes ailes d'or et de toile qui tournent (la pièce 'ailes'), les sacs de grain et la meule d'or au pied. Pas de niveaux.
+  // L3_MES.moulin : les mesures (socle, perron, où poser l'étiquette) pour lobby/bientot-monde.js (lmBatiment)
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  const L3M = window.L3_MES || (window.L3_MES = {});
+  L3M.moulin = { lay: layRond({ k: 1, R: 5.5 }) };
+  MODELS['l3.moulin'] = () => {
+    const Y = L3M.moulin.lay(1),
+      { g, F, R } = Y,
+      b = K.make(7881),
+      parts = [],
+      Rt = 3.4 * g,
+      Ht = F + 10 * g;
+    socleR(b, Y);
+    CEL.tour(b, {
+      x: 0,
+      z: 0,
+      R: Rt,
+      y0: F,
+      H: Ht,
+      nf: 4,
+      yf: [F + 4 * g],
+      bands: [F + 2 * g, Ht - 0.3],
+      toit: 'cone'
+    });
+    // la porte d'or, face au perron
+    b.group({ p: [0, F, Rt - 0.05] }, q => {
+      CEL.plat(q, CEL.archP(1.4, 2.4, 8), 0, 0.5, { c: C.MARD, jit: 0 });
+      CEL.plat(q, CEL.archP(1.05, 2.1, 8), 0.3, 0.3, { c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+    });
+    // les ailes : le moyeu d'or, quatre bras, leurs toiles
+    {
+      const yA = Ht - 1.2 * g,
+        zA = Rt + 0.9,
+        a = K.make(7882),
+        La = 8.5 * g;
+      a.add(K.cyl(0.7 * g, 0.7 * g, 1.2, 12), {
+        p: [0, yA, zA],
+        r: [PI / 2, 0, 0],
+        c: C.DOR,
+        c2: C.DORL,
+        ch: 's',
+        jit: 0
+      });
+      for (let k = 0; k < 4; k++) {
+        const t = (k * PI) / 2 + PI / 4;
+        a.group({ p: [0, yA, zA + 0.3], r: [0, 0, t] }, q => {
+          q.add(K.box(0.3, La, 0.25), { p: [0, La / 2, 0], c: C.DOR, ch: 's', jit: 0 });
+          q.add(K.box(1.9 * g, La * 0.78, 0.08), {
+            p: [0.95 * g + 0.15, La * 0.56, 0.05],
+            c: C.BLANC,
+            c2: 0xf3ecdc,
+            jit: 0
+          });
+          for (let j = 1; j < 5; j++)
+            q.add(K.box(1.9 * g, 0.1, 0.12), {
+              p: [0.95 * g + 0.15, La * (0.17 + j * 0.155), 0.1],
+              c: C.DORL,
+              ch: 's',
+              jit: 0
+            });
+        });
+      }
+      b.add(K.box(1.2 * g, 1.2 * g, 1.4), { p: [0, yA, Rt + 0.2], c: C.MAR, jit: 0 });
+      parts.push({
+        name: 'ailes',
+        b: a,
+        parent: 'body',
+        pivot: [0, yA, zA],
+        anim: [{ k: 'rot', axis: 'z', spin: true, sp: 0.45 }]
+      });
+    }
+    // au pied : la meule d'or, les sacs de grain
+    b.add(K.cyl(1.3, 1.3, 0.5, 14), {
+      p: [-R * 0.62, F + 0.25, R * 0.25],
+      r: [PI / 2, 0.6, 0],
+      c: C.DOR,
+      c2: C.DORL,
+      ch: 's',
+      jit: 0
+    });
+    for (let k = 0; k < 4; k++)
+      b.add(K.sph(0.55, 8, 6), {
+        p: [R * 0.55 + (k % 2) * 0.9, F + 0.45 + (k > 1 ? 0.7 : 0), R * 0.3 + (k > 1 ? 0.4 : 0)],
+        s: [1, 1.2, 0.9],
+        c: 0xe8d6a8,
+        c2: 0xf3e6c8,
+        jit: 0.05
+      });
+    for (let k = 0; k < 4; k++) {
+      const a = (k * TWO) / 4 + PI / 4;
+      CEL.lanterne(b, [Math.sin(a) * (R - 0.6), F, Math.cos(a) * (R - 0.6)], false);
+    }
+    return fin(b, parts);
+  };
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  // LA SERRE CÉLESTE (lot 3, refaite le 19/12) : sur le socle rond, une rotonde de colonnes sous sa coupole de verre bleu ; dedans, le jardin de cristaux
+  // qui pousse (la pièce 'eclats' respire) ; dehors, les jardinières d'or et leurs petits cristaux. Pas de niveaux.
+  // ---------------------------------------------------------------------------------------------------------------------------------------------
+  L3M.serre = { lay: layRond({ k: 1, R: 6.5 }) };
+  MODELS['l3.serre'] = () => {
+    const Y = L3M.serre.lay(1),
+      { g, F, R } = Y,
+      b = K.make(7891),
+      parts = [],
+      Rr = 4.6 * g;
+    socleR(b, Y);
+    CEL.rotonde(b, { x: 0, z: 0, R: Rr, y0: F, h: 5.5 * g, n: 10, col: 0x8fc4ee, coll: 0xd8eefc });
+    // le jardin de cristaux, au milieu
+    b.add(K.cyl(Rr * 0.6, Rr * 0.65, 0.7, 16), { p: [0, F + 0.95, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+    b.add(K.cyl(Rr * 0.55, Rr * 0.55, 0.1, 16), { p: [0, F + 1.32, 0], c: 0x7ac06a, c2: 0x9ad088, jit: 0.03 });
+    {
+      const f = K.make(7892),
+        Y0 = F + 1.35;
+      const cols = [
+        [C.VIT, C.VITL],
+        [0x4fb8e8, 0xbfeaff],
+        [0x5ad08a, 0xc0f0d0]
+      ];
+      for (let k = 0; k < 9; k++) {
+        const a = (k * TWO) / 9,
+          d = k ? Rr * 0.32 : 0,
+          h = k ? 1.2 + (k % 3) * 0.5 : 2.6,
+          cc = cols[k % 3];
+        f.add(K.oct(0.45 * (k ? 1 : 1.5)), {
+          p: [Math.sin(a) * d, Y0 + h * 0.6, Math.cos(a) * d],
+          s: [1, h, 1],
+          c: cc[0],
+          c2: cc[1],
+          ch: 'g',
+          jit: 0
+        });
+      }
+      parts.push({
+        name: 'eclats',
+        b: f,
+        parent: 'body',
+        pivot: [0, Y0, 0],
+        anim: [{ k: 'scl', axis: 'y', amp: 0.03, sp: 1.6 }]
+      });
+    }
+    // dehors : quatre jardinières d'or et leurs cristaux
+    for (let k = 0; k < 4; k++) {
+      const a = (k * TWO) / 4 + PI / 4,
+        x = Math.sin(a) * (R - 0.9),
+        z = Math.cos(a) * (R - 0.9);
+      b.add(
+        K.lathe(
+          [
+            [0.02, 0],
+            [0.6, 0.05],
+            [0.8, 0.7],
+            [0.7, 0.8],
+            [0.02, 0.7]
+          ],
+          12
+        ),
+        { p: [x, F, z], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
+      );
+      b.add(K.oct(0.3), {
+        p: [x, F + 1.2, z],
+        s: [1, 1.8, 1],
+        c: k % 2 ? C.VIT : 0x4fb8e8,
+        c2: C.VITL,
+        ch: 'g',
+        jit: 0
+      });
+    }
+    return fin(b, parts);
+  };
 }
