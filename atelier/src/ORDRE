@@ -138,6 +138,7 @@ lobby/expe-panneaux.js
 lobby/batis-table.js
 lobby/batis.js
 lobby/batis-modeles.js
+lobby/batis-cel.js
 lobby/batis-monde.js
 lobby/batis-panneaux.js
 lobby/gardien-table.js

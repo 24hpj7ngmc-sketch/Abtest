@@ -4,15 +4,15 @@
 const L6M = { fx: [], bebe: null, bebeC: '', fum: null, etin: null, ciel: null };
 // ce qui change le modèle d'un bâtiment (sa signature dans lmObjets) : œufs, étages, souvenirs, trophées, masque
 function l6Ctx(k) {
-  const s = l6S();
-  if (L6_TEMPLE[k]) return { el: L6_TEMPLE[k], lvl: l6Niv(k) || 1 };
-  if (/^garde/.test(k) || k === 'forge' || k === 'bains') return { lvl: l6Niv(k) || 1 };
-  if (k === 'nid') return { oeufs: s.couv ? 1 : 0, cs: s.couv ? [s.couv.c] : [] };
-  if (k === 'tourdefis') return { n: l6Tour().n };
-  if (k === 'jardin') return { n: l6Souvenirs().length };
-  if (k === 'colisee') return { masque: l6ChapFini(5) ? 1 : 0 };
+  const s = l6S(),
+    lvl = l6Niv(k) || 1; // (18-19/12) le niveau : les bâtiments refaits grandissent
+  if (L6_TEMPLE[k]) return { el: L6_TEMPLE[k], lvl };
+  if (k === 'nid') return { oeufs: s.couv ? 1 : 0, cs: s.couv ? [s.couv.c] : [], lvl };
+  if (k === 'tourdefis') return { n: l6Tour().n, lvl };
+  if (k === 'jardin') return { n: l6Souvenirs().length, lvl };
+  if (k === 'colisee') return { masque: l6ChapFini(5) ? 1 : 0, lvl };
   if (k === 'trophees') return { n: l6Exploits().length };
-  return {};
+  return { lvl };
 }
 function l6Sig(k, e) {
   if (e !== 'bati' || typeof l6Ouv !== 'function' || !l6Ouv(k)) return '';
@@ -30,51 +30,20 @@ function l6Choix(ids) {
 }
 // les obstacles de chaque modèle, dans son repère : [x, z, rayon]
 function l6Obs(k) {
-  const anneau = (rx, rz, n, r, trou) => {
-    const L = [];
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * 2 * Math.PI;
-      if (trou && Math.abs(((a + Math.PI) % (2 * Math.PI)) - Math.PI) < trou) continue;
-      L.push([Math.sin(a) * rx, Math.cos(a) * rz, r]);
-    }
-    return L;
-  };
   const f = l6Fam(k),
     M = l6M(f);
-  if (M) {
-    // (18-19/12) le socle (gradins, perron) couvert de ronds ; pour le temple, en plus le massif de l'escalier dehors (côté +X)
-    const Y = M.lay(l6Niv(k)),
-      L = [],
-      w = Y.W / 2 + 1.6,
-      r = f === 'garde' ? 4 : 5;
-    for (let x = -w + r; x <= w - r + 0.01; x += r * 1.4)
-      for (let z = Y.z0 - 1.6 + r; z <= Y.zp - r + 0.01; z += r * 1.4) L.push([x, z, r]);
-    if (f === 'temple') for (let z = Y.ZB; z <= Y.ZP; z += r * 1.4) L.push([Y.xs - r, z, r]);
-    return L;
-  }
-  return (
-    {
-      biblio: [
-        [0, -1.5, 3.4],
-        [-4.4, -0.4, 2.6]
-      ],
-      nid: [[0, -1, 7.2]],
-      arene: anneau(9.6, 7.7, 22, 1.3, 0.32),
-      colisee: anneau(10.4, 10.4, 24, 1.4, 0.18).concat(l6ChapFini(5) ? [[0, 0, 1.7]] : []),
-      ecole: [[0, -2.2, 3.2]],
-      tourdefis: [[0, 0, 4.6]],
-      theatre: [[0, -4.2, 3.8]],
-      marche: [[0, 0, 2.0]].concat(anneau(5.6, 5.6, 6, 1.4).map(o => [o[0], o[1], o[2]])),
-      coffre: [
-        [0, -1.4, 2.8],
-        [1.6, 2.0, 0.9]
-      ],
-      phare: [[0, 0, 2.8]],
-      jardin: [[0, 0, 0.9]].concat(anneau(6.2, 6.2, 16, 1.0, 0.3)),
-      auberge: [[0, -1.4, 3.6]],
-      couture: [[0, -0.8, 2.4]]
-    }[k] || [[0, 0, 2.5]]
-  );
+  if (!M) return [[0, 0, 2.5]];
+  const Y = M.lay(l6Niv(k));
+  // (19/12) ceux où l'on entre (Marché, Arène, Colisée, Jardin) : leurs obstacles à eux (lobby/batis-cel.js) ; le masque du Colisée au milieu
+  if (M.obs) return M.obs(Y).concat(k === 'colisee' && l6ChapFini(5) ? [[0, 0, 1.7]] : []);
+  // (18-19/12) les autres : le socle (gradins, perron) couvert de ronds ; pour le temple, en plus le massif de l'escalier dehors (côté +X)
+  const L = [],
+    w = Y.W / 2 + 1.6,
+    r = f === 'garde' || Y.W < 30 ? 4 : 5;
+  for (let x = -w + r; x <= w - r + 0.01; x += r * 1.4)
+    for (let z = Y.z0 - 1.6 + r; z <= Y.zp - r + 0.01; z += r * 1.4) L.push([x, z, r]);
+  if (f === 'temple') for (let z = Y.ZB; z <= Y.ZP; z += r * 1.4) L.push([Y.xs - r, z, r]);
+  return L;
 }
 const l6Cle = k => (L6_TEMPLE[k] ? 'l6.temple' : /^garde/.test(k) ? 'l6.garde' : 'l6.' + k);
 // (18/12) le sol à niveau des bâtiments bâtis des places (comme les grands bâtiments : terraPlan, lobby/chemins.js) : [x, z, rayon] ;
@@ -90,7 +59,7 @@ function l6M(f) {
           ? L6_FORGE_M
           : f === 'bains'
             ? L6_BAINS_M
-            : null;
+            : (window.L6_MES && L6_MES[f]) || null; // (19/12) les autres refaits : lobby/batis-cel.js
   } catch (e) {
     return null;
   }

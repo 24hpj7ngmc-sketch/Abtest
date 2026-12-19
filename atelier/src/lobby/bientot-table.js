@@ -78,7 +78,7 @@ const L3_BAT = [
     n: 'Tour des défis',
     le: 'la ',
     role: 'Une tour à gravir, étage après étage.',
-    p: [10, -255, 22],
+    p: [10, -255, 26],
     niv: 4,
     prop: 1,
     q: 'nord'
@@ -119,7 +119,7 @@ const L3_BAT = [
     n: 'École des héros',
     le: 'l’',
     role: 'Les compagnons s’y entraînent.',
-    p: [145, 20, 20],
+    p: [145, 20, 30],
     niv: 4,
     q: 'est'
   },
@@ -148,7 +148,7 @@ const L3_BAT = [
     n: 'Auberge des voyageurs',
     le: 'l’',
     role: 'Les visiteurs de passage y dorment.',
-    p: [320, -20, 20],
+    p: [320, -20, 30],
     niv: 3,
     prop: 1,
     q: 'est'
@@ -167,7 +167,7 @@ const L3_BAT = [
     n: 'Phare',
     le: 'le ',
     role: 'Il guide les bateaux volants dans la nuit.',
-    p: [395, 75, 12],
+    p: [395, 75, 24],
     niv: 6,
     q: 'est'
   },
@@ -176,7 +176,7 @@ const L3_BAT = [
     n: 'Coffre du crew',
     le: 'le ',
     role: 'Les trésors que le crew met en commun.',
-    p: [205, -220, 16],
+    p: [205, -220, 24],
     niv: 4,
     q: 'est'
   },
@@ -185,7 +185,7 @@ const L3_BAT = [
     n: 'Jardin des esprits',
     le: 'le ',
     role: 'Un jardin calme, pour se souvenir.',
-    p: [355, -225, 20],
+    p: [355, -225, 32],
     niv: 6,
     q: 'est'
   },
@@ -195,7 +195,7 @@ const L3_BAT = [
     n: 'Grand Marché',
     le: 'le ',
     role: 'Les étals de tous les marchands de l’île.',
-    p: [-145, 20, 26],
+    p: [-145, 20, 30],
     niv: 3,
     q: 'ouest'
   },
@@ -205,7 +205,7 @@ const L3_BAT = [
     n: 'Bibliothèque-Observatoire',
     le: 'la ',
     role: 'Les savoirs de l’île, et le ciel de près.',
-    p: [-245, 130, 26],
+    p: [-245, 130, 30],
     niv: 6,
     q: 'ouest'
   },
@@ -215,7 +215,7 @@ const L3_BAT = [
     n: 'Théâtre',
     le: 'le ',
     role: 'Des spectacles pour tout le village.',
-    p: [-130, 255, 22],
+    p: [-130, 255, 32],
     niv: 3,
     q: 'sud'
   },
@@ -234,7 +234,7 @@ const L3_BAT = [
     n: 'Atelier de couture',
     le: 'l’',
     role: 'Les tenues se cousent ici.',
-    p: [135, 195, 9],
+    p: [135, 195, 26],
     niv: 3,
     prop: 1,
     q: 'sud'
