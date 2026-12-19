@@ -147,7 +147,7 @@ function l3Plan() {
     }
     let ok = false;
     for (const pente of [T.pente, T.pente * 2.2, 99]) {
-      for (let d = 0; d <= T.cherche && !ok; d += 3) {
+      for (let d = 0; d <= (pente === 99 && S.rr > S.rc ? T.cherche * 2 : T.cherche) && !ok; d += 3) {
         const n = d ? Math.max(8, Math.round((2 * Math.PI * d) / 5)) : 1;
         for (let j = 0; j < n && !ok; j++) {
           const a = (j / n) * 2 * Math.PI + d * 0.37,
@@ -162,7 +162,7 @@ function l3Plan() {
       }
       if (ok) break;
     }
-    S.force = !ok; // aucune place libre à 75 m : il reste à la place du croquis
+    S.force = !ok; // aucune place libre à 75 m (150 m pour un bâtiment refait, au dernier essai) : il reste à la place du croquis
     // le panneau regarde le cœur du village
     S.ry = Math.round(Math.atan2(PLANG_PLACE[0] - S.x, PLANG_PLACE[1] - S.z) * 100) / 100;
     faits.push(S);
