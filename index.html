@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V24.9</title>
+<title>Abtest. V25.0</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -37742,6 +37742,9 @@ const f = 1500 + Math.random() * 700,
 n = 2 + Math.floor(Math.random() * 2);
 for (let i = 0; i < n; i++) tone('sine', f * (1 + 0.06 * i), f * (1.12 + 0.06 * i), 0.14, 0.012, { d: i * 0.19 });
 },
+grillon() {
+for (let i = 0; i < 3; i++) tone('sine', 4100, 4000, 0.03, 0.005, { d: i * 0.075 });
+},
 chouette() {
 tone('sine', 420, 380, 0.3, 0.016);
 tone('sine', 400, 330, 0.55, 0.016, { d: 0.42 });
@@ -37777,28 +37780,6 @@ g.connect(out);
 src.start();
 LIEU[k] = g;
 }
-const o = ac.createOscillator(),
-o2 = ac.createOscillator(),
-m = ac.createGain(),
-l = ac.createOscillator(),
-lg = ac.createGain(),
-g = ac.createGain();
-o.frequency.value = 3600;
-o2.frequency.value = 3603;
-l.frequency.value = 0.6;
-m.gain.value = 0.5;
-lg.gain.value = 0.4;
-g.gain.value = 0;
-l.connect(lg);
-lg.connect(m.gain);
-o.connect(m);
-o2.connect(m);
-m.connect(g);
-g.connect(out);
-o.start();
-o2.start();
-l.start();
-LIEU.grillons = g;
 }
 for (const k in LIEU) LIEU[k].gain.setTargetAtTime(a ? a[k] || 0 : 0, ac.currentTime, 0.8);
 }
@@ -54621,7 +54602,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V24.9', secret: devSecret }
+version: { texte: 'V25.0', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -89213,7 +89194,7 @@ RNV.lieu = {
 eau: 0.035 * eau,
 feuilles: 0.01 * foret * (1 - 0.5 * nuit),
 vent: 0.035 * Math.max(haut, bord),
-grillons: 0.004 * nuit * (1 - haut)
+grillons: 0
 };
 if (RNV.solo) {
 const so = RN_SOLO[RNV.solo],
@@ -89221,6 +89202,10 @@ M = { eau: 0.035, feuilles: 0.01, vent: 0.035, grillons: 0.004 };
 RNV.lieu = { eau: 0, feuilles: 0, vent: 0, grillons: 0 };
 if (so in M) RNV.lieu[so] = M[so];
 SND.lieu(RNV.lieu);
+if (so === 'grillons' && (RNV.gr = (RNV.gr || 0) - 0.5) <= 0) {
+RNV.gr = 2;
+SND.play('grillon');
+}
 if ((so === 'oiseaux' || so === 'chouette') && (RNV.chant -= 0.5) <= 0) {
 RNV.chant = so === 'oiseaux' ? 2 : 3.5;
 SND.play(so === 'oiseaux' ? 'oiseau' : 'chouette');
@@ -89231,6 +89216,10 @@ if ((v === 'ile' || v === 'ilenuit') && v !== veut) MUSIQUE.jouer(veut);
 return;
 }
 SND.lieu(RNV.lieu);
+if (nuit > 0.6 && haut < 0.5 && (RNV.gr = (RNV.gr || 0) - 0.5) <= 0) {
+RNV.gr = 3 + Math.random() * 5;
+SND.play('grillon');
+}
 if ((RNV.chant -= 0.5) <= 0) {
 RNV.chant = nuit > 0.6 ? 14 + Math.random() * 18 : (foret ? 2.5 : 7) + Math.random() * 6;
 SND.play(nuit > 0.6 ? 'chouette' : 'oiseau');
