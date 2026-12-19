@@ -103,7 +103,7 @@ function l3Libre(x, z, rc, faits, pente) {
   for (const c of PLANG_COINS) if (Math.hypot(x - c[1], z - c[2]) < 15 + rc) return false;
   for (const L of [typeof PGK !== 'undefined' ? PGK.vide : [], typeof PGV !== 'undefined' ? PGV.vide : []])
     for (const v of L) if (Math.hypot(x - v[0], z - v[1]) < v[2] + rc + 1) return false;
-  for (const S of faits) if (!S.cercle && Math.hypot(x - S.x, z - S.z) < S.rc + rc + 7) return false;
+  for (const S of faits) if (!S.cercle && Math.hypot(x - S.x, z - S.z) < (S.rr || S.rc) + rc + 7) return false;
   return true;
 }
 function l3Plan() {
@@ -116,6 +116,7 @@ function l3Plan() {
   for (const D of L3_BAT.slice().sort((a, b) => b.p[2] - a.p[2])) {
     const R = D.p[2],
       S = { id: D.id, D, x: D.p[0], z: D.p[1], R, rc: l3Coeur(R), gros: R >= 30 ? 2 : R >= 16 ? 1 : 0, dep: 0 };
+    S.rr = Math.max(S.rc, typeof l6Emprise === 'function' ? l6Emprise(D.id) : 0); // (19/12) la place gardée : le bâtiment entier au niveau 6
     if (D.cercle) {
       // la Place des trophées : autour de la Grand-Place, rien à recaler
       S.cercle = 1;
@@ -134,7 +135,7 @@ function l3Plan() {
           const a = (j / n) * 2 * Math.PI + d * 0.37,
             x = r1(D.p[0] + Math.sin(a) * d),
             z = r1(D.p[1] + Math.cos(a) * d);
-          if (!l3Libre(x, z, S.rc, faits, pente)) continue;
+          if (!l3Libre(x, z, S.rr, faits, pente)) continue;
           S.x = x;
           S.z = z;
           S.dep = d;

@@ -6,6 +6,7 @@ const L6M = { fx: [], bebe: null, bebeC: '', fum: null, etin: null, ciel: null }
 function l6Ctx(k) {
   const s = l6S();
   if (L6_TEMPLE[k]) return { el: L6_TEMPLE[k], lvl: l6Niv(k) || 1 };
+  if (/^garde/.test(k)) return { lvl: l6Niv(k) || 1 };
   if (k === 'nid') return { oeufs: s.couv ? 1 : 0, cs: s.couv ? [s.couv.c] : [] };
   if (k === 'tourdefis') return { n: l6Tour().n };
   if (k === 'jardin') return { n: l6Souvenirs().length };
@@ -50,7 +51,16 @@ function l6Obs(k) {
     for (let z = Y.ZB; z <= Y.ZP; z += r * 1.4) L.push([Y.xs - r, z, r]);
     return L;
   }
-  if (f === 'garde') return [[0, 0, 1.9]];
+  if (f === 'garde') {
+    // (19/12) le socle carré de la tour et son perron, couverts de ronds
+    const Y = L6_GARDE_M.lay(l6Niv(k)),
+      L = [],
+      w = Y.W / 2 + 1.6,
+      r = 4;
+    for (let x = -w + r; x <= w - r + 0.01; x += r * 1.4)
+      for (let z = -w + r; z <= Y.zp - r + 0.01; z += r * 1.4) L.push([x, z, r]);
+    return L;
+  }
   return (
     {
       forge: [
@@ -92,7 +102,27 @@ function l6Rayon(S) {
     const Y = L6_TEMPLE_M.lay(l6Niv(S.id));
     return Math.hypot(Y.W / 2 + 1.6, Math.max(Math.abs(Y.z0) + 1.6, Y.zp));
   }
+  if (l6Fam(S.id) === 'garde') {
+    const Y = L6_GARDE_M.lay(l6Niv(S.id));
+    return Math.hypot(Y.W / 2 + 1.6, Y.zp);
+  }
   return S.rc + 1.5;
+}
+// (19/12) la place qu'il faut garder à un bâtiment des places : son emprise au niveau 6 (le plan des places, l3Plan, s'en sert pour l'écarter
+// des grands bâtiments et des autres places) ; 0 : le cœur de la place suffit
+function l6Emprise(id) {
+  try {
+    const f = l6Fam(id);
+    if (f === 'temple') {
+      const Y = L6_TEMPLE_M.lay(6);
+      return Math.hypot(Y.W / 2 + 1.6, Math.max(Math.abs(Y.z0) + 1.6, Y.zp));
+    }
+    if (f === 'garde') {
+      const Y = L6_GARDE_M.lay(6);
+      return Math.hypot(Y.W / 2 + 1.6, Y.zp);
+    }
+  } catch (e) {}
+  return 0;
 }
 // (appelées aussi au chargement, avant que les places existent : un nom pas encore posé fait une erreur, d'où le try)
 function l6Sols() {
@@ -117,7 +147,15 @@ function l6Batiment(S) {
     y0 = hAt(S.x, S.z),
     g = new THREE.Group(),
     obs = [];
-  let pan = lmMonde(S, 0, l6Fam(k) === 'temple' ? L6_TEMPLE_M.lay(l6Niv(k)).zp + 2.5 : S.rc + 1.2),
+  let pan = lmMonde(
+      S,
+      0,
+      l6Fam(k) === 'temple'
+        ? L6_TEMPLE_M.lay(l6Niv(k)).zp + 2.5
+        : l6Fam(k) === 'garde'
+          ? L6_GARDE_M.lay(l6Niv(k)).zp + 2.5
+          : S.rc + 1.2
+    ),
     m = null;
   if (k === 'trophees') {
     // la Place des trophées : les socles du chantier (lobby/bientot-monde.js), sans son panneau ; une statue par exploit

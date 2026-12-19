@@ -322,7 +322,7 @@ const L3_BAT = [
     n: 'Tour de garde',
     le: 'la ',
     role: 'Elle veille sur le bord de l’île.',
-    p: [-335, -250, 7],
+    p: [-335, -250, 28],
     niv: 2,
     q: 'tour',
     fam: 'garde'
@@ -332,7 +332,7 @@ const L3_BAT = [
     n: 'Tour de garde',
     le: 'la ',
     role: 'Elle veille sur le bord de l’île.',
-    p: [320, -267, 7],
+    p: [320, -267, 28],
     niv: 2,
     q: 'tour',
     fam: 'garde'
@@ -342,7 +342,7 @@ const L3_BAT = [
     n: 'Tour de garde',
     le: 'la ',
     role: 'Elle veille sur le bord de l’île.',
-    p: [302, 292, 7],
+    p: [302, 292, 28],
     niv: 2,
     q: 'tour',
     fam: 'garde'
@@ -352,7 +352,7 @@ const L3_BAT = [
     n: 'Tour de garde',
     le: 'la ',
     role: 'Elle veille sur le bord de l’île.',
-    p: [-250, 345, 7],
+    p: [-250, 345, 28],
     niv: 2,
     q: 'tour',
     fam: 'garde'

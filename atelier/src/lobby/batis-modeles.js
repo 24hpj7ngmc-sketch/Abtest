@@ -835,26 +835,146 @@
     return { parts, bake };
   };
   // ---------------------------------------------------------------------------------------------------------------------------------------------
-  // UNE TOUR DE GARDE : une tour carrée crénelée, une échelle, un brasero, une bannière
+  // UNE TOUR DE GARDE (refaite le 19/12 dans la famille des grands bâtiments ; kit CEL) : le socle à gradins et son perron, la grande tour ronde de marbre
+  // (bandeaux d'or, vitraux violets, la porte d'or), le chemin de ronde crénelé sur ses consoles, la tourelle et son toit d'ardoise bleue (comme le Hall).
+  // Sa touche : le feu de guet violet qui veille sur le bord de l'île. Elle grandit : g = 1,3 × (1 + 0,1 × (niveau − 1)) (l'échelle des Temples) ;
+  // ≈ 39 m de haut au niveau 1, ≈ 57 m au niveau 6 (sa place : 28 m de rayon). ctx.lvl (1 à 6) : 1 la tour, la tourelle · 2 les lanternes du socle, les bannières
+  //   3 les quatre braseros du chemin de ronde · 4 l'anneau du guet qui tourne autour de la tourelle · 5 les deux échauguettes · 6 tout l'or, le cristal qui flotte
   // ---------------------------------------------------------------------------------------------------------------------------------------------
-  MODELS['l6.garde'] = () => {
-    const b = K.make(7761),
-      parts = [{ name: 'body', b }];
-    b.add(K.box(3.0, 0.4, 3.0), { p: [0, 0.2, 0], c: STF, c2: STF2 });
-    b.add(K.box(2.4, 6.4, 2.4), { p: [0, 3.6, 0], c: ST, c2: ST2, jit: 0.03 });
-    b.add(K.box(2.9, 0.4, 2.9), { p: [0, 6.95, 0], c: STF, c2: STF2 });
-    for (let i = 0; i < 8; i++) {
-      const s = i % 2 ? 1 : -1,
-        k = Math.floor(i / 2);
-      const p = k % 2 ? [s * 1.25, 7.45, (k < 2 ? -1 : 1) * 0.6] : [(k < 2 ? -1 : 1) * 0.6, 7.45, s * 1.25];
-      b.add(K.box(0.5, 0.6, 0.5), { p, c: ST, c2: ST2 });
+  const L6_GARDE_M = {
+    lay: L => {
+      L = Math.max(1, Math.min(6, L | 0 || 1));
+      const g = 1.3 * (1 + 0.1 * (L - 1)),
+        F = 1 + 0.8 * g,
+        R = 4 * g,
+        W = 8 * g + 7,
+        nP = Math.max(2, Math.ceil(F / 0.35));
+      return { L, g, F, R, W, H: F + 16 * g, zp: W / 2 + nP * 0.75 };
     }
-    b.add(K.box(0.5, 0.8, 0.12), { p: [0, 4.6, 1.22], c: 0x2a3244, ch: 's', jit: 0 });
-    porte(b, 0, 0.4, 1.22, 0, 0.9, 1.7);
-    b.add(K.cyl(0.35, 0.22, 0.4, 8), { p: [0.6, 7.4, -0.6], c: FER, ch: 's' });
-    b.add(K.cone(0.3, 0.5, 6), { p: [0.6, 7.8, -0.6], c: 0xff7a2a, ch: 'g', jit: 0 });
-    fanion(b, parts, -0.8, 7.1, -0.8, 0xd9503f, 7762);
-    return { parts, bake };
+  };
+  window.L6_GARDE_M = L6_GARDE_M;
+  MODELS['l6.garde'] = ctx => {
+    const { PI, TWO, C } = CEL,
+      Y = L6_GARDE_M.lay(ctx && ctx.lvl),
+      { L, g, F, R, W, H } = Y,
+      or = L >= 6,
+      b = K.make(7761),
+      parts = [],
+      r2 = R * 0.62, // la tourelle
+      H2 = H + 1.2 + 6 * g;
+    CEL.socle(b, W, W, 0, F, 3 + g);
+    // la grande tour, ses deux rangs de vitraux
+    CEL.tour(b, { x: 0, z: 0, R, y0: F, H, or, nf: 4, yf: [F + 6 * g, F + 11.5 * g], bands: [F + 3.2 * g, H - 0.3] });
+    // la porte d'or, face au perron
+    b.group({ p: [0, F, R - 0.05] }, q => {
+      CEL.plat(q, CEL.archP(1.6 + 0.3 * g, 2.6 + 0.6 * g, 8), 0, 0.5, { c: C.MARD, jit: 0 });
+      CEL.plat(q, CEL.archP(1.2 + 0.3 * g, 2.3 + 0.6 * g, 8), 0.3, 0.3, { c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+    });
+    // le chemin de ronde : les consoles, le plancher plus large que la tour, les créneaux, le filet d'or
+    b.add(K.cyl(R + 1.6, R, 1.4, 20), { p: [0, H + 0.1, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+    b.add(K.cyl(R + 1.7, R + 1.7, 0.5, 20), { p: [0, H + 1.0, 0], c: C.MARD, jit: 0 });
+    b.add(K.torus(R + 1.75, 0.1, 4, 32), {
+      p: [0, H + 1.25, 0],
+      r: [PI / 2, 0, 0],
+      c: or ? C.DORL : C.DOR,
+      ch: 's',
+      jit: 0
+    });
+    {
+      const nc = Math.round((TWO * (R + 1.4)) / 1.7);
+      for (let k = 0; k < nc; k++) {
+        const a = (k * TWO) / nc;
+        b.add(K.box(0.9, 1.2, 0.6), {
+          p: [Math.sin(a) * (R + 1.45), H + 1.85, Math.cos(a) * (R + 1.45)],
+          r: [0, a, 0],
+          c: C.MAR,
+          jit: 0
+        });
+      }
+    }
+    // la tourelle et son toit d'ardoise ; le feu de guet violet sous la flèche d'or
+    const top = CEL.tour(b, {
+      x: 0,
+      z: 0,
+      R: r2,
+      y0: H + 1.2,
+      H: H2,
+      or,
+      nf: 4,
+      yf: [H + 1.2 + 3.2 * g],
+      toit: 'cone'
+    });
+    {
+      const yf = (H + 1.2 + H2) / 2 + 0.6 * g,
+        f = K.make(7762);
+      for (let k = 0; k < 4; k++) {
+        const a = (k * TWO) / 4 + PI / 4;
+        f.add(K.oct(0.55 * g), {
+          p: [Math.sin(a) * (r2 + 0.3), yf, Math.cos(a) * (r2 + 0.3)],
+          s: [1, 1.6, 1],
+          c: C.VIT,
+          c2: C.VITL,
+          ch: 'g',
+          jit: 0
+        });
+      }
+      f.add(K.oct(0.7 * g), { p: [0, top + 1.2 * g, 0], s: [1, 1.7, 1], c: C.VIT, c2: C.VITL, ch: 'g', jit: 0 });
+      parts.push({
+        name: 'guet',
+        b: f,
+        parent: 'body',
+        pivot: [0, top, 0],
+        anim: [{ k: 'pos', axis: 'y', amp: 0.1 * g, sp: 1.4 }]
+      });
+    }
+    // niveau 2 : les lanternes aux coins du socle, les bannières sous le chemin de ronde
+    if (L >= 2) {
+      for (const sx of [-1, 1])
+        for (const sz of [-1, 1]) CEL.lanterne(b, [sx * (W / 2 - 1.2), F, sz * (W / 2 - 1.2)], or);
+      for (let k = 0; k < 4; k++) {
+        const a = (k * TWO) / 4 + PI / 4;
+        b.group({ p: [Math.sin(a) * (R + 0.1), H - 0.6, Math.cos(a) * (R + 0.1)], r: [0, a, 0], s: [g, g, 1] }, q =>
+          CEL.banniere(q, [0, 0, 0], 0, 4.2, 0x2a3a7a)
+        );
+      }
+    }
+    // niveau 3 : les quatre braseros d'or du chemin de ronde, leur flamme violette
+    if (L >= 3)
+      for (let k = 0; k < 4; k++) {
+        const a = (k * TWO) / 4,
+          x = Math.sin(a) * (R + 0.6),
+          z = Math.cos(a) * (R + 0.6);
+        b.add(K.cyl(0.7, 0.35, 0.6, 10), { p: [x, H + 1.6, z], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+        b.add(K.cone(0.5, 1.4, 6), { p: [x, H + 2.6, z], c: C.VIT, c2: C.VITL, ch: 'g', jit: 0.04 });
+      }
+    // niveau 4 : l'anneau du guet qui tourne autour de la tourelle
+    if (L >= 4) {
+      const p = [0, (H + 1.2 + H2) / 2, 0];
+      CEL.tourne(parts, 7763, 'anneau', p, 'y', 0.5, w => {
+        const Ra = r2 + 1.6;
+        w.add(K.torus(Ra, 0.07 * g, 4, 32), { p, r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+        for (let k = 0; k < 8; k++) {
+          const a = (k * TWO) / 8;
+          w.add(K.box(0.6 * g, 0.8 * g, 0.08), {
+            p: [Math.sin(a) * Ra, p[1], Math.cos(a) * Ra],
+            r: [0, a, 0],
+            c: C.VIT,
+            c2: C.VITL,
+            ch: 'g',
+            jit: 0
+          });
+        }
+      });
+    }
+    // niveau 5 : les deux échauguettes du chemin de ronde, côtés ±X
+    if (L >= 5)
+      for (const s of [-1, 1]) {
+        const x = s * (R + 1.2);
+        b.add(K.cyl(1.2, 0.4, 1.6, 12), { p: [x, H - 0.4, 0], c: C.MAR, jit: 0 });
+        CEL.tour(b, { x, z: 0, R: 1.1, y0: H + 0.4, H: H + 4.2, or, nf: 2, yf: [H + 2.4], toit: 'cone' });
+      }
+    if (or) CEL.cristalFl(parts, 7765, [0, top + 5 * g, 0], g);
+    return { parts: [{ name: 'body', b }].concat(parts), bake: { ground: 0.15, groundH: 0.9 } };
   };
   // ---------------------------------------------------------------------------------------------------------------------------------------------
   // UNE STATUE DE LA PLACE DES TROPHÉES (sur son socle déjà posé) : un héros de pierre et l'emblème doré de l'exploit. ctx.i : quel exploit
