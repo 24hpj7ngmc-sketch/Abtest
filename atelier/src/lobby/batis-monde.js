@@ -6,7 +6,7 @@ const L6M = { fx: [], bebe: null, bebeC: '', fum: null, etin: null, ciel: null }
 function l6Ctx(k) {
   const s = l6S();
   if (L6_TEMPLE[k]) return { el: L6_TEMPLE[k], lvl: l6Niv(k) || 1 };
-  if (/^garde/.test(k) || k === 'forge') return { lvl: l6Niv(k) || 1 };
+  if (/^garde/.test(k) || k === 'forge' || k === 'bains') return { lvl: l6Niv(k) || 1 };
   if (k === 'nid') return { oeufs: s.couv ? 1 : 0, cs: s.couv ? [s.couv.c] : [] };
   if (k === 'tourdefis') return { n: l6Tour().n };
   if (k === 'jardin') return { n: l6Souvenirs().length };
@@ -54,15 +54,6 @@ function l6Obs(k) {
   }
   return (
     {
-      forge: [
-        [0, -1.6, 3.4],
-        [-2, 0.6, 1.2],
-        [2.6, 2.2, 0.6]
-      ],
-      bains: [
-        [0, -1, 4.2],
-        [3.2, 3.4, 2]
-      ],
       biblio: [
         [0, -1.5, 3.4],
         [-4.4, -0.4, 2.6]
@@ -91,7 +82,15 @@ const l6Cle = k => (L6_TEMPLE[k] ? 'l6.temple' : /^garde/.test(k) ? 'l6.garde' :
 // (19/12) les mesures d'un modèle refait (lay : W, z0, zp…, lobby/batis-modeles.js) ; null pour les autres
 function l6M(f) {
   try {
-    return f === 'temple' ? L6_TEMPLE_M : f === 'garde' ? L6_GARDE_M : f === 'forge' ? L6_FORGE_M : null;
+    return f === 'temple'
+      ? L6_TEMPLE_M
+      : f === 'garde'
+        ? L6_GARDE_M
+        : f === 'forge'
+          ? L6_FORGE_M
+          : f === 'bains'
+            ? L6_BAINS_M
+            : null;
   } catch (e) {
     return null;
   }
@@ -118,6 +117,20 @@ function l6Sols() {
     const L = [];
     for (const S of L3.plan)
       if (!S.cercle && S.rc && l3Etat(S.id) === 'bati' && S.id !== 'port') L.push([S.x, S.z, l6Rayon(S)]);
+    return L;
+  } catch (e) {
+    return [];
+  }
+}
+// (19/12) le parvis devant l'entrée d'un bâtiment refait (au pied du perron) : [x, z, rayon], ni arbre ni décor (l3Arbre, planGVide)
+function l6Parvis() {
+  try {
+    if (!L3 || !L3.plan || !l3On()) return [];
+    const L = [];
+    for (const S of L3.plan) {
+      const M = !S.cercle && S.rc && l3Etat(S.id) === 'bati' && l6M(l6Fam(S.id));
+      if (M) L.push(lmMonde(S, 0, M.lay(l6Niv(S.id)).zp + 8).concat(14));
+    }
     return L;
   } catch (e) {
     return [];
@@ -246,8 +259,9 @@ function l6Image(dt, t) {
     if (!L6M.fum) R.add((L6M.fum = l6Nuee(36, 0xf3f6fa, 1.4, 0)));
     const G = pres(B) ? B : F,
       Yc = L6_FORGE_M.lay(l6Niv('forge')).fumee,
-      p = G === B ? lmMonde(B.S, 0, -1) : lmMonde(F.S, Yc[0], Yc[2]),
-      y = hAt(G.S.x, G.S.z) + (G === B ? 1.2 : Yc[1]);
+      Yb = L6_BAINS_M.lay(l6Niv('bains')).vap,
+      p = G === B ? lmMonde(B.S, Yb[0], Yb[2]) : lmMonde(F.S, Yc[0], Yc[2]),
+      y = hAt(G.S.x, G.S.z) + (G === B ? Yb[1] : Yc[1]);
     l6NueeTic(L6M.fum, dt, p[0], y, p[1], [0.6, 1.1, 0.1], 3.2, G === B ? 4 : 0.8);
     L6M.fum.visible = true;
   } else if (L6M.fum) L6M.fum.visible = false;

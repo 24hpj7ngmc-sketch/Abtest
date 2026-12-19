@@ -291,6 +291,8 @@ function planGVide(x, z, d) {
   for (const T of TGS.L) if (Math.hypot(x - T.x, z - T.z) < T.R + d + 1.5) return true;
   if (typeof l6Sols === 'function')
     for (const q of l6Sols()) if (Math.hypot(x - q[0], z - q[1]) < q[2] + d + 4) return true; // (18/12) les bâtiments bâtis des places (lobby/batis-monde.js)
+  if (typeof l6Parvis === 'function')
+    for (const q of l6Parvis()) if (Math.hypot(x - q[0], z - q[1]) < q[2] + d) return true; // (19/12) le parvis
   if (typeof PGK !== 'undefined') for (const v of PGK.vide) if (Math.hypot(x - v[0], z - v[1]) < v[2] + d) return true; // (V21.9) les décors des coins
   if (typeof PGV !== 'undefined') for (const v of PGV.vide) if (Math.hypot(x - v[0], z - v[1]) < v[2] + d) return true; // (V22.1) la fontaine et les bancs
   return false;

@@ -182,6 +182,8 @@ function l3Arbre(x, z, pad) {
           pad
     )
       return false;
+  if (typeof l6Parvis === 'function')
+    for (const q of l6Parvis()) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + pad) return false;
   // autour des socles et du panneau de la Place des trophées
   for (const q of L3.pans || []) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + pad) return false;
   return true;

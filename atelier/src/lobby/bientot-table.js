@@ -225,7 +225,7 @@ const L3_BAT = [
     n: 'Bains thermaux',
     le: 'les ',
     role: 'On s’y repose entre deux parties.',
-    p: [245, 205, 20],
+    p: [245, 205, 34],
     niv: 5,
     q: 'sud'
   },

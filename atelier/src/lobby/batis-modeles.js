@@ -264,34 +264,173 @@
     return { parts: [{ name: 'body', b }].concat(parts), bake: { ground: 0.15, groundH: 0.9 } };
   };
   // ---------------------------------------------------------------------------------------------------------------------------------------------
-  // LES BAINS THERMAUX : un pavillon rond à coupole au-dessus d'un bassin fumant, un second bassin dehors
+  // LES BAINS THERMAUX (refaits le 19/12 dans la famille des grands bâtiments ; kit CEL) : le socle à gradins et son perron, la salle de marbre aux vitraux d'eau,
+  // le portique au fronton bleu (la goutte d'or), la grande coupole de verre bleu sur le toit-terrasse, et devant, de part et d'autre de l'allée, les deux bassins
+  // fumants. Ils grandissent comme les Temples : g = 1,3 × (1 + 0,1 × (niveau − 1)). ctx.lvl : 1 les Bains · 2 les lanternes, les vasques d'or aux coins des bassins
+  //   3 les fontaines au milieu des bassins · 4 l'anneau de gouttes qui tourne autour du lanternon · 5 les bannières bleues · 6 tout l'or, le cristal qui flotte
+  // L6_BAINS_M.lay : les mesures, partagées avec les collisions, le sol, la vapeur (vap)
   // ---------------------------------------------------------------------------------------------------------------------------------------------
-  MODELS['l6.bains'] = () => {
-    const b = K.make(7611),
-      parts = [{ name: 'body', b }];
-    b.add(K.cyl(4.2, 4.5, 0.6, 16), { p: [0, 0.3, -1], c: STF, c2: STF2 });
-    b.add(K.cyl(2.7, 2.7, 0.7, 16, { open: true }), { p: [0, 0.65, -1], c: ST, c2: ST2 });
-    b.add(K.cyl(2.6, 2.6, 0.1, 16), { p: [0, 0.85, -1], c: EAU, c2: EAU2, ch: 's', jit: 0 });
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * 2 * PI + PI / 8;
-      colonne(b, Math.sin(a) * 3.6, -1 + Math.cos(a) * 3.6, 3.6, 0.26, 0.6);
+  const L6_BAINS_M = {
+    lay: L => {
+      L = Math.max(1, Math.min(6, L | 0 || 1));
+      const g = 1.3 * (1 + 0.1 * (L - 1)),
+        F = 1.2 + g,
+        X = 9 * g,
+        ZB = -8 * g,
+        ZF = 2 * g,
+        ZP = ZF + 3 + 1.5 * g,
+        H = 7 * g,
+        zq = ZP + 1.5 + 2.6 * g, // le milieu des bassins
+        z0 = ZB - 2,
+        z1 = ZP + 3 + 5.2 * g,
+        nP = Math.max(2, Math.ceil(F / 0.35));
+      return {
+        L,
+        g,
+        F,
+        X,
+        ZB,
+        ZF,
+        ZP,
+        H,
+        zq,
+        W: 2 * X + 7,
+        z0,
+        z1,
+        zp: z1 + nP * 0.75,
+        vap: [X / 2 + 0.6, F + 0.8, zq]
+      };
     }
-    b.add(K.cyl(4.0, 4.0, 0.5, 16), { p: [0, 4.45, -1], c: ST, c2: ST2 });
-    b.add(K.dome(3.9, 16, 6), { p: [0, 4.7, -1], c: 0x8fc4ee, c2: 0xd8eefc, ch: 's', jit: 0.02 });
-    b.add(K.cyl(0.35, 0.5, 0.6, 8), { p: [0, 8.8, -1], c: OR, ch: 's' });
-    b.add(K.sph(0.28, 8, 6), { p: [0, 9.3, -1], c: OR, ch: 's', jit: 0 });
-    // le bassin du dehors, rond, avec des pierres chaudes
-    b.add(K.cyl(1.9, 2.0, 0.6, 14), { p: [3.2, 0.3, 3.4], c: STF, c2: STF2 });
-    b.add(K.cyl(1.6, 1.6, 0.1, 14), { p: [3.2, 0.62, 3.4], c: EAU, c2: EAU2, ch: 's', jit: 0 });
-    for (let i = 0; i < 5; i++)
-      b.add(K.rock(0.4, 70 + i), { p: [3.2 + Math.sin(i * 1.3) * 2.1, 0.5, 3.4 + Math.cos(i * 1.3) * 2.1], c: STF });
-    // les marches, les serviettes sur un banc
-    b.add(K.box(2.4, 0.3, 0.8), { p: [0, 0.15, 3.3], c: STF, c2: STF2 });
-    b.add(K.box(1.8, 0.4, 0.6), { p: [-3.0, 0.5, 3.2], c: BOIS2, ch: 's' });
-    [0xf3ecdc, 0x8fd0ff].forEach((c, i) =>
-      b.add(K.box(0.5, 0.12, 0.5), { p: [-3.4 + i * 0.7, 0.78, 3.2], c, ch: 's' })
-    );
-    return { parts, bake };
+  };
+  window.L6_BAINS_M = L6_BAINS_M;
+  MODELS['l6.bains'] = ctx => {
+    const { PI, TWO, C } = CEL,
+      Y = L6_BAINS_M.lay(ctx && ctx.lvl),
+      { L, g, F, X, ZB, ZF, ZP, H, zq, W, z0, z1 } = Y,
+      or = L >= 6,
+      b = K.make(7611),
+      parts = [],
+      BL = 0x3a7ab8, // le bleu des Bains
+      VB = 0x8fc4ee, // le verre de la coupole
+      VBL = 0xd8eefc,
+      pw = 3.2 + g,
+      ph = 4.4 + 1.1 * g,
+      hf = 3 * g;
+    CEL.socle(b, W, z1 - z0, (z1 + z0) / 2, F, pw + 2);
+    const T = CEL.salle(b, {
+      X,
+      zb: ZB,
+      zf: ZF,
+      F,
+      H,
+      pw,
+      ph,
+      nf: Math.round(2.6 * g),
+      or,
+      glow: 0x4fb8e8,
+      glowl: 0xbfeaff
+    });
+    CEL.portique(b, { X, zf: ZF, zp: ZP, F, H, n: 6, or, tympan: BL, hf, r: 0.5 * Math.pow(g, 0.7) });
+    // la goutte d'or du fronton
+    const yM = F + H + 0.9 + hf * 0.38;
+    b.add(K.cyl(1.2 * g, 1.2 * g, 0.3, 16), {
+      p: [0, yM, ZP + 0.35],
+      r: [PI / 2, 0, 0],
+      c: C.DOR,
+      c2: C.DORL,
+      ch: 's',
+      jit: 0
+    });
+    b.add(K.oct(0.7 * g), { p: [0, yM, ZP + 0.6], s: [1, 1.5, 0.5], c: VB, c2: VBL, ch: 'g', jit: 0 });
+    // le toit-terrasse, la grande coupole de verre bleu sur son tambour de marbre
+    CEL.terrasse(b, -X - 0.5, X + 0.5, ZB - 0.5, ZP - 0.5, T, or);
+    const zc = (ZB + ZF) / 2,
+      Rd = 5 * g;
+    let top = 0;
+    b.group({ p: [0, 0, zc] }, q => {
+      q.add(K.cyl(Rd + 0.6, Rd + 0.8, 2.2 * g, 20), { p: [0, T + 1.1 * g, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+      q.add(K.torus(Rd + 0.7, 0.12, 4, 32), { p: [0, T + 2.2 * g, 0], r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+      top = CEL.dome(q, T + 2.2 * g, Rd, true, false, VB, VBL);
+    });
+    // les deux bassins fumants de part et d'autre de l'allée : margelle de marbre, liseré d'or, l'eau
+    const lq = X - 2.4,
+      pq = 5.2 * g;
+    for (const sx of [-1, 1]) {
+      const x = sx * (X / 2 + 0.6);
+      b.add(K.box(lq, 0.7, pq), { p: [x, F + 0.35, zq], c: C.MAR, c2: C.MARD, jit: 0.02 });
+      b.add(K.box(lq + 0.1, 0.12, pq + 0.1), { p: [x, F + 0.72, zq], c: C.DOR, ch: 's', jit: 0 });
+      b.add(K.box(lq - 0.9, 0.1, pq - 0.9), { p: [x, F + 0.76, zq], c: EAU, c2: EAU2, ch: 's', jit: 0 });
+    }
+    // niveau 2 : les lanternes du perron, les vasques d'or aux coins extérieurs des bassins
+    if (L >= 2)
+      for (const sx of [-1, 1]) {
+        CEL.lanterne(b, [sx * (pw / 2 + 1.4), F, z1 - 0.8], or);
+        for (const dz of [-1, 1]) {
+          const x = sx * (X / 2 + 0.6 + lq / 2 - 0.3),
+            z = zq + dz * (pq / 2 - 0.3);
+          b.add(K.cyl(0.3, 0.45, 1.0, 8), { p: [x, F + 1.2, z], c: C.MAR, jit: 0 });
+          b.add(
+            K.lathe(
+              [
+                [0.02, 0],
+                [0.5, 0.05],
+                [0.8, 0.5],
+                [0.7, 0.6],
+                [0.02, 0.45]
+              ],
+              12
+            ),
+            { p: [x, F + 1.7, z], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
+          );
+        }
+      }
+    // niveau 3 : la fontaine au milieu de chaque bassin (colonnette, vasque d'or, le jet d'eau)
+    if (L >= 3)
+      for (const sx of [-1, 1])
+        b.group({ p: [sx * (X / 2 + 0.6), F + 0.7, zq], s: [g, g, g] }, q => {
+          q.add(K.cyl(0.25, 0.35, 1.6, 8), { p: [0, 0.8, 0], c: C.MAR, jit: 0 });
+          q.add(
+            K.lathe(
+              [
+                [0.02, 1.6],
+                [0.9, 1.7],
+                [1.2, 2.1],
+                [1.05, 2.2],
+                [0.02, 2.0]
+              ],
+              14
+            ),
+            { c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
+          );
+          q.add(K.cone(0.35, 1.6, 8), { p: [0, 2.9, 0], c: VBL, c2: VB, ch: 'g', jit: 0 });
+        });
+    // niveau 4 : l'anneau de gouttes qui tourne autour du lanternon de la coupole
+    if (L >= 4) {
+      const p = [0, top + 0.6 * g, zc];
+      CEL.tourne(parts, 7612, 'gouttes', p, 'y', 0.45, w => {
+        const Ra = 2.6 * g;
+        w.add(K.torus(Ra, 0.06 * g, 4, 32), { p, r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+        for (let k = 0; k < 8; k++) {
+          const a = (k * TWO) / 8;
+          w.add(K.oct(0.32 * g), {
+            p: [Math.sin(a) * Ra, p[1], zc + Math.cos(a) * Ra],
+            s: [1, 1.5, 1],
+            c: VB,
+            c2: VBL,
+            ch: 'g',
+            jit: 0
+          });
+        }
+      });
+    }
+    // niveau 5 : les bannières bleues sur la façade
+    if (L >= 5)
+      for (const sx of [-1, 1])
+        b.group({ p: [sx * (pw / 2 + 1.6), F + H - 1.4, ZF + 0.25], s: [g, g, 1] }, q =>
+          CEL.banniere(q, [0, 0, 0], 0, 4.2, BL)
+        );
+    if (or) CEL.cristalFl(parts, 7615, [0, top + 4 * g, zc], g);
+    return { parts: [{ name: 'body', b }].concat(parts), bake: { ground: 0.15, groundH: 0.9 } };
   };
   // ---------------------------------------------------------------------------------------------------------------------------------------------
   // L'OBSERVATOIRE : une tour ronde, sa coupole fendue et la grande lunette qui tourne doucement ; une aile de livres
