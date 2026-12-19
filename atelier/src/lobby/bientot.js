@@ -88,6 +88,16 @@ function l3Pente(x, z, rc) {
   return { d: Math.max(b, h0) - Math.min(a, h0), bas: Math.min(a, h0) };
 }
 // la place (x, z) convient-elle à un chantier de cœur rc ? faits : les chantiers déjà placés ; pente : l'écart de hauteur accepté
+// (19/12) le creux de la montagne où se fait le lac (lobby/eau.js : eauLac), d'après le relief brut (MH0) : même tant que le lac n'est pas rempli
+function l3Creux(x, z) {
+  try {
+    const i = Math.round((x + VH) / VC),
+      j = Math.round((z + VH) / VC);
+    return i >= 0 && j >= 0 && i < VW && j < VW && MH0[i + j * VW] < -0.5;
+  } catch (e) {
+    return false;
+  }
+}
 function l3Libre(x, z, rc, faits, pente) {
   if (Math.hypot(x, z) > RI - rc - 6) return false;
   const P = l3Pente(x, z, rc);
@@ -105,7 +115,8 @@ function l3Libre(x, z, rc, faits, pente) {
     for (let k = 0; k < 17; k++) {
       const r = k ? (k > 8 ? rc : rc * 0.5) : 0,
         a = k * 0.785;
-      if (rnPresEau(x + Math.sin(a) * r, z + Math.cos(a) * r)) return false;
+      if (rnPresEau(x + Math.sin(a) * r, z + Math.cos(a) * r) || l3Creux(x + Math.sin(a) * r, z + Math.cos(a) * r))
+        return false;
     }
   for (const c of PLANG_COINS) if (Math.hypot(x - c[1], z - c[2]) < 15 + rc) return false;
   for (const L of [typeof PGK !== 'undefined' ? PGK.vide : [], typeof PGV !== 'undefined' ? PGV.vide : []])
