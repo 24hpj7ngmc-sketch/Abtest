@@ -199,7 +199,7 @@ const L3_BAT = [
     niv: 3,
     q: 'ouest'
   },
-  { id: 'forge', n: 'Forge', le: 'la ', role: 'On y forge les armes rares.', p: [-240, -5, 18], niv: 4, q: 'ouest' },
+  { id: 'forge', n: 'Forge', le: 'la ', role: 'On y forge les armes rares.', p: [-240, -5, 30], niv: 4, q: 'ouest' },
   {
     id: 'biblio',
     n: 'Bibliothèque-Observatoire',

@@ -90,52 +90,178 @@
     caisse = (b, x, y, z, s, r) =>
       b.add(K.box(s, s, s), { p: [x, y + s / 2, z], r: [0, r || 0, 0], c: BOIS2, c2: 0xa87a48, ch: 's', jit: 0.05 });
   // ---------------------------------------------------------------------------------------------------------------------------------------------
-  // LA FORGE : la maison de pierre, l'appentis ouvert devant, le foyer qui rougeoie, l'enclume, le soufflet, les armes au mur, la cheminée
+  // LA FORGE (refaite le 19/12 dans la famille des grands bâtiments ; kit CEL) : le socle à gradins et son perron, la salle de marbre aux vitraux de braise,
+  // le portique ouvert où l'on forge (le foyer sous sa hotte, l'enclume, le râtelier d'armes, le baquet), le fronton rouge et son marteau d'or,
+  // la grande cheminée carrée sur le toit-terrasse, sa bouche rougeoyante. Elle grandit comme les Temples : g = 1,3 × (1 + 0,1 × (niveau − 1)).
+  // ctx.lvl : 1 la forge · 2 les lanternes du perron, les épées du portique · 3 le creuset d'or sur le toit · 4 la grande roue dentée qui tourne sur la cheminée
+  //   5 les bannières de braise · 6 tout l'or, le cristal qui flotte. L6_FORGE_M.lay : les mesures, partagées avec les collisions, le sol, les étincelles, la fumée
   // ---------------------------------------------------------------------------------------------------------------------------------------------
-  MODELS['l6.forge'] = () => {
-    const b = K.make(7601),
-      parts = [{ name: 'body', b }];
-    b.add(K.box(7.4, 0.4, 6.6), { p: [0, 0.2, 0], c: STF, c2: STF2 });
-    b.add(K.box(6.6, 3.6, 3.2), { p: [0, 2.2, -1.6], c: ST, c2: ST2, jit: 0.03 });
-    toit2(b, 4.0, 6.6, 3.2, 1.6, ARD, ARD2);
-    // l'appentis : 4 poteaux, un toit en pente vers l'avant
-    for (const x of [-3, 3]) b.add(K.box(0.3, 3.2, 0.3), { p: [x, 2.0, 2.6], c: BOIS, c2: BOIS2, ch: 's' });
-    b.add(K.box(7.0, 0.2, 3.6), { p: [0, 3.7, 1.2], r: [0.22, 0, 0], c: ARD, c2: ARD2, ch: 's' });
-    // la cheminée et son feu
-    b.add(K.box(1.3, 6.4, 1.3), { p: [-2.2, 3.4, -2.2], c: STF, c2: STF2, jit: 0.04 });
-    b.add(K.box(1.0, 0.3, 1.0), { p: [-2.2, 6.65, -2.2], c: 0xff7a2a, ch: 'g', jit: 0 });
-    // le foyer : un bac de pierre, des braises
-    b.add(K.box(1.9, 1.0, 1.4), { p: [-2.0, 0.9, 0.6], c: STF, c2: STF2 });
-    b.add(K.box(1.5, 0.2, 1.0), { p: [-2.0, 1.45, 0.6], c: 0xff5a1a, ch: 'g', jit: 0 });
-    for (let i = 0; i < 6; i++)
-      b.add(K.oct(0.16), {
-        p: [-2.5 + (i % 3) * 0.5, 1.6, 0.35 + Math.floor(i / 3) * 0.5],
-        c: 0xffb04a,
-        ch: 'g',
-        jit: 0
-      });
-    // l'enclume sur son billot
-    b.add(K.cyl(0.45, 0.5, 0.8, 8), { p: [0.6, 0.8, 1.2], c: BOIS, c2: BOIS2, ch: 's' });
-    b.add(K.box(1.1, 0.32, 0.45), { p: [0.6, 1.36, 1.2], c: FER, c2: FER2, ch: 's' });
-    b.add(K.cone(0.22, 0.55, 6), { p: [1.35, 1.38, 1.2], r: [0, 0, -PI / 2], c: FER, ch: 's' });
-    b.add(K.box(0.5, 0.3, 0.35), { p: [0.6, 1.05, 1.2], c: FER, ch: 's' });
-    // le soufflet
-    b.add(K.box(1.0, 0.35, 0.7), { p: [-3.3, 1.0, 1.4], r: [0, 0.5, 0.2], c: 0x7a4a2a, c2: 0x9a6a3a, ch: 's' });
-    b.add(K.cyl(0.05, 0.08, 0.7, 5), { p: [-2.8, 1.1, 1.0], r: [0, 0, PI / 2.5], c: BOISF, ch: 's' });
-    // les armes au mur (devant le mur de la maison) : deux épées, une hache, un bouclier
-    const mur = 0.02;
-    [-0.2, 0.6].forEach(x => {
-      b.add(K.box(0.12, 1.5, 0.06), { p: [x + 1.6, 2.2, mur], c: 0xd8dde6, ch: 's', jit: 0 });
-      b.add(K.box(0.5, 0.1, 0.1), { p: [x + 1.6, 1.45, mur], c: OR, ch: 's', jit: 0 });
+  const L6_FORGE_M = {
+    lay: L => {
+      L = Math.max(1, Math.min(6, L | 0 || 1));
+      const g = 1.3 * (1 + 0.1 * (L - 1)),
+        F = 1.2 + g,
+        X = 8 * g,
+        ZB = -7 * g,
+        ZF = 2 * g,
+        ZP = ZF + 3 + 1.5 * g,
+        H = 8 * g,
+        z0 = ZB - 2,
+        z1 = ZP + 2,
+        nP = Math.max(2, Math.ceil(F / 0.35)),
+        cw = 1.9 * g,
+        cx = -X + cw + 1,
+        cz = ZB + cw + 1,
+        T = F + H + 0.9;
+      return {
+        L,
+        g,
+        F,
+        X,
+        ZB,
+        ZF,
+        ZP,
+        H,
+        W: 2 * X + 7,
+        z0,
+        z1,
+        zp: z1 + nP * 0.75,
+        cw,
+        cx,
+        cz,
+        T,
+        foyer: [-X * 0.45, F + 1.5, (ZF + ZP) / 2],
+        fumee: [cx, T + 9 * g + 1.6, cz]
+      };
+    }
+  };
+  window.L6_FORGE_M = L6_FORGE_M;
+  MODELS['l6.forge'] = ctx => {
+    const { PI, TWO, C } = CEL,
+      Y = L6_FORGE_M.lay(ctx && ctx.lvl),
+      { L, g, F, X, ZB, ZF, ZP, H, W, z0, z1, cw, cx, cz } = Y,
+      or = L >= 6,
+      b = K.make(7601),
+      parts = [],
+      BR = 0xff6a1a, // la braise
+      BRL = 0xffb860,
+      ROUGE = 0x9a3422,
+      pw = 3.2 + g,
+      ph = 4.6 + 1.1 * g,
+      hf = 3.2 * g;
+    CEL.socle(b, W, z1 - z0, (z1 + z0) / 2, F, 2 * X - 6);
+    const T = CEL.salle(b, { X, zb: ZB, zf: ZF, F, H, pw, ph, nf: Math.round(2.4 * g), or, glow: BR, glowl: BRL });
+    CEL.portique(b, { X, zf: ZF, zp: ZP, F, H, n: 4, or, tympan: ROUGE, hf, r: 0.6 * Math.pow(g, 0.7) });
+    // le marteau d'or sur son médaillon, au fronton
+    const yM = F + H + 0.9 + hf * 0.38;
+    b.add(K.cyl(1.25 * g, 1.25 * g, 0.3, 16), {
+      p: [0, yM, ZP + 0.35],
+      r: [PI / 2, 0, 0],
+      c: C.DOR,
+      c2: C.DORL,
+      ch: 's',
+      jit: 0
     });
-    b.add(K.cyl(0.45, 0.45, 0.1, 10), { p: [3.0, 2.2, mur + 0.05], r: [PI / 2, 0, 0], c: 0x8a3a2a, c2: OR, ch: 's' });
-    b.add(K.box(0.08, 1.4, 0.06), { p: [3.0, 2.2, mur + 0.12], r: [0, 0, 0.6], c: BOIS2, ch: 's' });
-    // le baquet d'eau, des barres de métal
-    b.add(K.cyl(0.5, 0.42, 0.6, 9), { p: [2.6, 0.7, 2.2], c: BOIS, ch: 's' });
-    b.add(K.cyl(0.43, 0.43, 0.06, 9), { p: [2.6, 0.98, 2.2], c: EAU, c2: EAU2, ch: 's', jit: 0 });
-    for (let i = 0; i < 3; i++) b.add(K.box(1.1, 0.12, 0.2), { p: [3.0, 0.48 + i * 0.13, 0.6], c: FER2, ch: 's' });
-    porte(b, 0.2, 0.4, 0.02, 0, 1.2, 2.2);
-    return { parts, bake };
+    b.group({ p: [0, yM, ZP + 0.55], r: [0, 0, -0.6], s: [g, g, 1] }, q => {
+      q.add(K.box(0.22, 1.5, 0.2), { p: [0, -0.15, 0], c: BOISF, jit: 0 });
+      q.add(K.box(0.9, 0.42, 0.3), { p: [0, 0.62, 0], c: BRL, c2: BR, ch: 'g', jit: 0 });
+    });
+    // le toit-terrasse ; la grande cheminée carrée (marbre, frise de braise), sa bouche qui rougeoie
+    CEL.terrasse(b, -X - 0.5, X + 0.5, ZB - 0.5, ZP - 0.5, T, or);
+    const Tc = CEL.bloc(b, cx - cw, cx + cw, cz - cw, cz + cw, T, 9 * g, { fen: false, or, frise: ROUGE });
+    b.add(K.box(2 * cw - 0.4, 0.5, 2 * cw - 0.4), { p: [cx, Tc + 0.2, cz], c: BR, c2: BRL, ch: 'g', jit: 0 });
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        b.add(K.cone(0.35 * g, 1.4 * g, 4), {
+          p: [cx + sx * (cw + 0.2), Tc + 0.7 * g, cz + sz * (cw + 0.2)],
+          c: C.DOR,
+          c2: C.DORL,
+          ch: 's',
+          jit: 0
+        });
+    // sous le portique : le foyer et sa hotte, l'enclume sur son billot d'or, le râtelier, le baquet
+    const [fx, , fz] = Y.foyer,
+      s = 1 + 0.3 * g;
+    b.group({ p: [fx, F, fz], s: [s, s, s] }, q => {
+      q.add(K.box(2.6, 1.0, 1.8), { p: [0, 0.5, 0], c: C.MARD, c2: C.MAR, jit: 0.02 });
+      q.add(K.box(2.7, 0.12, 1.9), { p: [0, 1.02, 0], c: C.DOR, ch: 's', jit: 0 });
+      q.add(K.box(2.2, 0.16, 1.4), { p: [0, 1.1, 0], c: BR, c2: BRL, ch: 'g', jit: 0 });
+      for (let i = 0; i < 6; i++)
+        q.add(K.oct(0.18), {
+          p: [-0.6 + (i % 3) * 0.6, 1.28, -0.3 + Math.floor(i / 3) * 0.6],
+          c: BRL,
+          ch: 'g',
+          jit: 0
+        });
+      q.add(K.cone(1.9, 1.8, 4), { p: [0, 3.1, 0], r: [0, PI / 4, 0], c: C.MAR, c2: C.MARD, jit: 0 });
+      q.add(K.cyl(0.4, 0.4, 8, 8), { p: [0, 7.9, 0], c: C.MARD, jit: 0 });
+      q.add(K.box(1.0, 0.5, 0.7), { p: [-1.9, 0.8, 0.4], r: [0, 0.5, 0.2], c: 0x7a4a2a, c2: 0x9a6a3a, ch: 's' });
+    });
+    b.group({ p: [X * 0.4, F, fz], s: [s, s, s] }, q => {
+      q.add(K.cyl(0.5, 0.58, 0.8, 10), { p: [0, 0.4, 0], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+      q.add(K.box(0.5, 0.3, 0.35), { p: [0, 0.95, 0], c: FER, ch: 's' });
+      q.add(K.box(1.2, 0.34, 0.5), { p: [0, 1.27, 0], c: FER, c2: FER2, ch: 's' });
+      q.add(K.cone(0.24, 0.6, 6), { p: [0.9, 1.3, 0], r: [0, 0, -PI / 2], c: FER, ch: 's' });
+      q.add(K.cyl(0.5, 0.42, 0.6, 9), { p: [1.6, 0.3, 0.9], c: BOIS, ch: 's' });
+      q.add(K.cyl(0.43, 0.43, 0.06, 9), { p: [1.6, 0.58, 0.9], c: EAU, c2: EAU2, ch: 's', jit: 0 });
+    });
+    // le râtelier d'armes contre la façade, à droite de la porte : deux épées, une hache, le bouclier rouge et or
+    b.group({ p: [X * 0.62, F, ZF + 0.1], s: [s, s, 1] }, q => {
+      q.add(K.box(2.6, 0.15, 0.3), { p: [0, 0.9, 0.1], c: C.DOR, ch: 's', jit: 0 });
+      [-0.8, -0.2].forEach(x => {
+        q.add(K.box(0.12, 1.6, 0.06), { p: [x, 2.0, 0.12], c: 0xd8dde6, ch: 's', jit: 0 });
+        q.add(K.box(0.5, 0.1, 0.1), { p: [x, 1.2, 0.12], c: C.DOR, ch: 's', jit: 0 });
+      });
+      q.add(K.cyl(0.5, 0.5, 0.1, 12), { p: [0.8, 2.0, 0.15], r: [PI / 2, 0, 0], c: ROUGE, c2: C.DOR, ch: 's' });
+      q.add(K.torus(0.5, 0.05, 4, 14), { p: [0.8, 2.0, 0.22], c: C.DOR, ch: 's', jit: 0 });
+    });
+    // niveau 2 : les lanternes du perron, les grandes épées d'or croisées entre les colonnes du milieu
+    if (L >= 2) {
+      for (const sx of [-1, 1]) CEL.lanterne(b, [sx * (pw / 2 + 2.2), F, ZP + 1.2], or);
+      b.group({ p: [0, F + H * 0.62, ZP - 0.6], s: [g, g, g] }, q => {
+        for (const sx of [-1, 1]) {
+          q.add(K.box(0.18, 3.2, 0.1), { p: [0, 0, 0], r: [0, 0, sx * 0.6], c: 0xe8ecf2, ch: 's', jit: 0 });
+          q.add(K.box(0.9, 0.16, 0.16), { p: [sx * 0.85, -1.2, 0], r: [0, 0, sx * 0.6], c: C.DOR, ch: 's', jit: 0 });
+        }
+      });
+    }
+    // niveau 3 : le creuset d'or sur le toit, plein de métal en fusion, sur son trépied de marbre
+    if (L >= 3)
+      b.group({ p: [X * 0.35, T, (ZB + ZF) / 2], s: [g, g, g] }, q => {
+        q.add(K.cyl(2.2, 2.5, 0.8, 16), { p: [0, 0.4, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+        for (let k = 0; k < 3; k++) {
+          const a = (k * TWO) / 3;
+          q.add(K.box(0.3, 1.8, 0.3), { p: [Math.sin(a) * 1.3, 1.7, Math.cos(a) * 1.3], c: C.MARD, jit: 0 });
+        }
+        q.add(
+          K.lathe(
+            [
+              [0.02, 2.4],
+              [1.0, 2.4],
+              [1.6, 2.9],
+              [1.8, 3.8],
+              [1.65, 3.9],
+              [0.02, 3.6]
+            ],
+            16
+          ),
+          { c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
+        );
+        q.add(K.cyl(1.55, 1.55, 0.12, 16), { p: [0, 3.7, 0], c: BRL, c2: BR, ch: 'g', jit: 0 });
+      });
+    // niveau 4 : la grande roue dentée d'or qui tourne sur la face avant de la cheminée
+    if (L >= 4) {
+      const p = [cx, T + 5 * g, cz + cw + 0.35];
+      CEL.tourne(parts, 7602, 'roue', p, 'z', 0.4, w => CEL.engrenage(w, p, 1.5 * g, 10, 'z', 0.2));
+    }
+    // niveau 5 : les bannières de braise sur la façade, de part et d'autre de la porte
+    if (L >= 5)
+      for (const sx of [-1, 1])
+        b.group({ p: [sx * (pw / 2 + 1.6), F + H - 1.4, ZF + 0.25], s: [g, g, 1] }, q =>
+          CEL.banniere(q, [0, 0, 0], 0, 4.6, ROUGE)
+        );
+    if (or) CEL.cristalFl(parts, 7605, [cx, Tc + 5 * g, cz], g);
+    return { parts: [{ name: 'body', b }].concat(parts), bake: { ground: 0.15, groundH: 0.9 } };
   };
   // ---------------------------------------------------------------------------------------------------------------------------------------------
   // LES BAINS THERMAUX : un pavillon rond à coupole au-dessus d'un bassin fumant, un second bassin dehors
@@ -849,7 +975,7 @@
         R = 4 * g,
         W = 8 * g + 7,
         nP = Math.max(2, Math.ceil(F / 0.35));
-      return { L, g, F, R, W, H: F + 16 * g, zp: W / 2 + nP * 0.75 };
+      return { L, g, F, R, W, H: F + 16 * g, z0: -W / 2, zp: W / 2 + nP * 0.75 };
     }
   };
   window.L6_GARDE_M = L6_GARDE_M;

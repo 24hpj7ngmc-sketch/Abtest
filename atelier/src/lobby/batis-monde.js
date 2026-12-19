@@ -6,7 +6,7 @@ const L6M = { fx: [], bebe: null, bebeC: '', fum: null, etin: null, ciel: null }
 function l6Ctx(k) {
   const s = l6S();
   if (L6_TEMPLE[k]) return { el: L6_TEMPLE[k], lvl: l6Niv(k) || 1 };
-  if (/^garde/.test(k)) return { lvl: l6Niv(k) || 1 };
+  if (/^garde/.test(k) || k === 'forge') return { lvl: l6Niv(k) || 1 };
   if (k === 'nid') return { oeufs: s.couv ? 1 : 0, cs: s.couv ? [s.couv.c] : [] };
   if (k === 'tourdefis') return { n: l6Tour().n };
   if (k === 'jardin') return { n: l6Souvenirs().length };
@@ -39,26 +39,17 @@ function l6Obs(k) {
     }
     return L;
   };
-  const f = l6Fam(k);
-  if (f === 'temple') {
-    // (18/12) le socle du temple (gradins, perron) et le massif de l'escalier dehors (côté +X), couverts de ronds
-    const Y = L6_TEMPLE_M.lay(l6Niv(k)),
+  const f = l6Fam(k),
+    M = l6M(f);
+  if (M) {
+    // (18-19/12) le socle (gradins, perron) couvert de ronds ; pour le temple, en plus le massif de l'escalier dehors (côté +X)
+    const Y = M.lay(l6Niv(k)),
       L = [],
       w = Y.W / 2 + 1.6,
-      r = 5;
+      r = f === 'garde' ? 4 : 5;
     for (let x = -w + r; x <= w - r + 0.01; x += r * 1.4)
       for (let z = Y.z0 - 1.6 + r; z <= Y.zp - r + 0.01; z += r * 1.4) L.push([x, z, r]);
-    for (let z = Y.ZB; z <= Y.ZP; z += r * 1.4) L.push([Y.xs - r, z, r]);
-    return L;
-  }
-  if (f === 'garde') {
-    // (19/12) le socle carré de la tour et son perron, couverts de ronds
-    const Y = L6_GARDE_M.lay(l6Niv(k)),
-      L = [],
-      w = Y.W / 2 + 1.6,
-      r = 4;
-    for (let x = -w + r; x <= w - r + 0.01; x += r * 1.4)
-      for (let z = -w + r; z <= Y.zp - r + 0.01; z += r * 1.4) L.push([x, z, r]);
+    if (f === 'temple') for (let z = Y.ZB; z <= Y.ZP; z += r * 1.4) L.push([Y.xs - r, z, r]);
     return L;
   }
   return (
@@ -97,32 +88,28 @@ function l6Obs(k) {
 const l6Cle = k => (L6_TEMPLE[k] ? 'l6.temple' : /^garde/.test(k) ? 'l6.garde' : 'l6.' + k);
 // (18/12) le sol à niveau des bâtiments bâtis des places (comme les grands bâtiments : terraPlan, lobby/chemins.js) : [x, z, rayon] ;
 // rien tant que le plan des places n'est pas fait (L3.plan) ; lmObjets refait le relief quand la liste change (l6SolsSig)
+// (19/12) les mesures d'un modèle refait (lay : W, z0, zp…, lobby/batis-modeles.js) ; null pour les autres
+function l6M(f) {
+  try {
+    return f === 'temple' ? L6_TEMPLE_M : f === 'garde' ? L6_GARDE_M : f === 'forge' ? L6_FORGE_M : null;
+  } catch (e) {
+    return null;
+  }
+}
+const l6RayonY = Y => Math.hypot(Y.W / 2 + 1.6, Math.max(Math.abs(Y.z0) + 1.6, Y.zp));
 function l6Rayon(S) {
-  if (l6Fam(S.id) === 'temple') {
-    const Y = L6_TEMPLE_M.lay(l6Niv(S.id));
-    return Math.hypot(Y.W / 2 + 1.6, Math.max(Math.abs(Y.z0) + 1.6, Y.zp));
-  }
-  if (l6Fam(S.id) === 'garde') {
-    const Y = L6_GARDE_M.lay(l6Niv(S.id));
-    return Math.hypot(Y.W / 2 + 1.6, Y.zp);
-  }
-  return S.rc + 1.5;
+  const M = l6M(l6Fam(S.id));
+  return M ? l6RayonY(M.lay(l6Niv(S.id))) : S.rc + 1.5;
 }
 // (19/12) la place qu'il faut garder à un bâtiment des places : son emprise au niveau 6 (le plan des places, l3Plan, s'en sert pour l'écarter
 // des grands bâtiments et des autres places) ; 0 : le cœur de la place suffit
 function l6Emprise(id) {
   try {
-    const f = l6Fam(id);
-    if (f === 'temple') {
-      const Y = L6_TEMPLE_M.lay(6);
-      return Math.hypot(Y.W / 2 + 1.6, Math.max(Math.abs(Y.z0) + 1.6, Y.zp));
-    }
-    if (f === 'garde') {
-      const Y = L6_GARDE_M.lay(6);
-      return Math.hypot(Y.W / 2 + 1.6, Y.zp);
-    }
-  } catch (e) {}
-  return 0;
+    const M = l6M(l6Fam(id));
+    return M ? l6RayonY(M.lay(6)) : 0;
+  } catch (e) {
+    return 0;
+  }
 }
 // (appelées aussi au chargement, avant que les places existent : un nom pas encore posé fait une erreur, d'où le try)
 function l6Sols() {
@@ -147,15 +134,7 @@ function l6Batiment(S) {
     y0 = hAt(S.x, S.z),
     g = new THREE.Group(),
     obs = [];
-  let pan = lmMonde(
-      S,
-      0,
-      l6Fam(k) === 'temple'
-        ? L6_TEMPLE_M.lay(l6Niv(k)).zp + 2.5
-        : l6Fam(k) === 'garde'
-          ? L6_GARDE_M.lay(l6Niv(k)).zp + 2.5
-          : S.rc + 1.2
-    ),
+  let pan = lmMonde(S, 0, l6M(l6Fam(k)) ? l6M(l6Fam(k)).lay(l6Niv(k)).zp + 2.5 : S.rc + 1.2),
     m = null;
   if (k === 'trophees') {
     // la Place des trophées : les socles du chantier (lobby/bientot-monde.js), sans son panneau ; une statue par exploit
@@ -248,16 +227,27 @@ function l6Image(dt, t) {
   const nuee = typeof THREE.PointsMaterial === 'function'; // (le moteur d'aperçu des tests n'a pas de points : pas de particules)
   if (nuee && pres(F)) {
     if (!L6M.etin) R.add((L6M.etin = l6Nuee(40, 0xffb04a, 0.18, 1)));
-    const p = lmMonde(F.S, -2.0, 0.6),
+    const Yf = L6_FORGE_M.lay(l6Niv('forge')),
+      p = lmMonde(F.S, Yf.foyer[0], Yf.foyer[2]),
       fort = L6.fx && L6.fx.k === 'forge' && performance.now() - L6.fx.t < 2500;
-    l6NueeTic(L6M.etin, dt, p[0], hAt(F.S.x, F.S.z) + 1.6, p[1], [fort ? 5 : 1.6, fort ? 5 : 2.4, -4], 0.9, 1.0);
+    l6NueeTic(
+      L6M.etin,
+      dt,
+      p[0],
+      hAt(F.S.x, F.S.z) + Yf.foyer[1],
+      p[1],
+      [fort ? 5 : 1.6, fort ? 5 : 2.4, -4],
+      0.9,
+      1.0
+    );
     L6M.etin.visible = true;
   } else if (L6M.etin) L6M.etin.visible = false;
   if (nuee && (pres(B) || pres(F))) {
     if (!L6M.fum) R.add((L6M.fum = l6Nuee(36, 0xf3f6fa, 1.4, 0)));
     const G = pres(B) ? B : F,
-      p = G === B ? lmMonde(B.S, 0, -1) : lmMonde(F.S, -2.2, -2.2),
-      y = hAt(G.S.x, G.S.z) + (G === B ? 1.2 : 6.9);
+      Yc = L6_FORGE_M.lay(l6Niv('forge')).fumee,
+      p = G === B ? lmMonde(B.S, 0, -1) : lmMonde(F.S, Yc[0], Yc[2]),
+      y = hAt(G.S.x, G.S.z) + (G === B ? 1.2 : Yc[1]);
     l6NueeTic(L6M.fum, dt, p[0], y, p[1], [0.6, 1.1, 0.1], 3.2, G === B ? 4 : 0.8);
     L6M.fum.visible = true;
   } else if (L6M.fum) L6M.fum.visible = false;
