@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V24.9</title>
+<title>Abtest. V25.1</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -37742,6 +37742,9 @@ const f = 1500 + Math.random() * 700,
 n = 2 + Math.floor(Math.random() * 2);
 for (let i = 0; i < n; i++) tone('sine', f * (1 + 0.06 * i), f * (1.12 + 0.06 * i), 0.14, 0.012, { d: i * 0.19 });
 },
+grillon() {
+for (let i = 0; i < 3; i++) tone('sine', 4100, 4000, 0.03, 0.005, { d: i * 0.075 });
+},
 chouette() {
 tone('sine', 420, 380, 0.3, 0.016);
 tone('sine', 400, 330, 0.55, 0.016, { d: 0.42 });
@@ -37777,28 +37780,6 @@ g.connect(out);
 src.start();
 LIEU[k] = g;
 }
-const o = ac.createOscillator(),
-o2 = ac.createOscillator(),
-m = ac.createGain(),
-l = ac.createOscillator(),
-lg = ac.createGain(),
-g = ac.createGain();
-o.frequency.value = 3600;
-o2.frequency.value = 3603;
-l.frequency.value = 0.6;
-m.gain.value = 0.5;
-lg.gain.value = 0.4;
-g.gain.value = 0;
-l.connect(lg);
-lg.connect(m.gain);
-o.connect(m);
-o2.connect(m);
-m.connect(g);
-g.connect(out);
-o.start();
-o2.start();
-l.start();
-LIEU.grillons = g;
 }
 for (const k in LIEU) LIEU[k].gain.setTargetAtTime(a ? a[k] || 0 : 0, ac.currentTime, 0.8);
 }
@@ -40005,6 +39986,10 @@ if (!planGOn()) return false;
 if (Math.hypot(x - PLANG_PLACE[0], z - PLANG_PLACE[1]) < PLANG_PLACE[2] + d + 1) return true;
 for (const p of PLANG_LIBRES) if (Math.hypot(x - p[0], z - p[1]) < p[2] + d + 1) return true;
 for (const T of TGS.L) if (Math.hypot(x - T.x, z - T.z) < T.R + d + 1.5) return true;
+if (typeof l6Sols === 'function')
+for (const q of l6Sols()) if (Math.hypot(x - q[0], z - q[1]) < q[2] + d + 4) return true;
+if (typeof l6Parvis === 'function')
+for (const q of l6Parvis()) if (Math.hypot(x - q[0], z - q[1]) < q[2] + d) return true;
 if (typeof PGK !== 'undefined') for (const v of PGK.vide) if (Math.hypot(x - v[0], z - v[1]) < v[2] + d) return true;
 if (typeof PGV !== 'undefined') for (const v of PGV.vide) if (Math.hypot(x - v[0], z - v[1]) < v[2] + d) return true;
 return false;
@@ -42701,6 +42686,14 @@ T = up && tgDe(B);
 FL.push([B.x, B.z, Ra, h, T]);
 if (T) tgSol(T, box);
 else flat(B.x, B.z, Ra + 1.5, Ra + (up ? 11 : 6), h);
+}
+if (typeof l6Sols === 'function')
+for (const [x, z, R] of l6Sols()) {
+let m = 0;
+for (let i = 0; i < 8; i++) m += smp(x + Math.sin(i * 0.785) * R * 0.8, z + Math.cos(i * 0.785) * R * 0.8) / 8;
+const h = Math.max(0.45, 0.25 * smp(x, z) + 0.75 * m);
+FL.push([x, z, R, h, null]);
+flat(x, z, R + 1.5, R + 11 + 0.5 * R, h);
 }
 if (planGOn())
 flat(
@@ -54621,7 +54614,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V24.9', secret: devSecret }
+version: { texte: 'V25.1', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -56671,7 +56664,7 @@ id: 'tourdefis',
 n: 'Tour des défis',
 le: 'la ',
 role: 'Une tour à gravir, étage après étage.',
-p: [10, -255, 22],
+p: [10, -255, 26],
 niv: 4,
 prop: 1,
 q: 'nord'
@@ -56711,7 +56704,7 @@ id: 'ecole',
 n: 'École des héros',
 le: 'l’',
 role: 'Les compagnons s’y entraînent.',
-p: [145, 20, 20],
+p: [145, 20, 30],
 niv: 4,
 q: 'est'
 },
@@ -56720,7 +56713,7 @@ id: 'serre',
 n: 'Serre céleste',
 le: 'la ',
 role: 'Elle fait pousser des éclats, avec le temps.',
-p: [215, -155, 18],
+p: [215, -155, 22],
 niv: 2,
 q: 'est',
 ouvert: 1
@@ -56730,7 +56723,7 @@ id: 'moulin',
 n: 'Moulin',
 le: 'le ',
 role: 'Il moud le grain des fermes : de l’or, avec le temps.',
-p: [280, -110, 16],
+p: [280, -110, 20],
 niv: 1,
 q: 'est',
 ouvert: 1
@@ -56740,7 +56733,7 @@ id: 'auberge',
 n: 'Auberge des voyageurs',
 le: 'l’',
 role: 'Les visiteurs de passage y dorment.',
-p: [320, -20, 20],
+p: [320, -20, 30],
 niv: 3,
 prop: 1,
 q: 'est'
@@ -56759,7 +56752,7 @@ id: 'phare',
 n: 'Phare',
 le: 'le ',
 role: 'Il guide les bateaux volants dans la nuit.',
-p: [395, 75, 12],
+p: [395, 75, 24],
 niv: 6,
 q: 'est'
 },
@@ -56768,7 +56761,7 @@ id: 'coffre',
 n: 'Coffre du crew',
 le: 'le ',
 role: 'Les trésors que le crew met en commun.',
-p: [205, -220, 16],
+p: [205, -220, 24],
 niv: 4,
 q: 'est'
 },
@@ -56777,7 +56770,7 @@ id: 'jardin',
 n: 'Jardin des esprits',
 le: 'le ',
 role: 'Un jardin calme, pour se souvenir.',
-p: [355, -225, 20],
+p: [355, -225, 32],
 niv: 6,
 q: 'est'
 },
@@ -56786,17 +56779,17 @@ id: 'marche',
 n: 'Grand Marché',
 le: 'le ',
 role: 'Les étals de tous les marchands de l’île.',
-p: [-145, 20, 26],
+p: [-145, 20, 30],
 niv: 3,
 q: 'ouest'
 },
-{ id: 'forge', n: 'Forge', le: 'la ', role: 'On y forge les armes rares.', p: [-240, -5, 18], niv: 4, q: 'ouest' },
+{ id: 'forge', n: 'Forge', le: 'la ', role: 'On y forge les armes rares.', p: [-240, -5, 30], niv: 4, q: 'ouest' },
 {
 id: 'biblio',
 n: 'Bibliothèque-Observatoire',
 le: 'la ',
 role: 'Les savoirs de l’île, et le ciel de près.',
-p: [-245, 130, 26],
+p: [-245, 130, 30],
 niv: 6,
 q: 'ouest'
 },
@@ -56805,7 +56798,7 @@ id: 'theatre',
 n: 'Théâtre',
 le: 'le ',
 role: 'Des spectacles pour tout le village.',
-p: [-130, 255, 22],
+p: [-130, 255, 32],
 niv: 3,
 q: 'sud'
 },
@@ -56815,7 +56808,7 @@ id: 'bains',
 n: 'Bains thermaux',
 le: 'les ',
 role: 'On s’y repose entre deux parties.',
-p: [245, 205, 20],
+p: [245, 205, 34],
 niv: 5,
 q: 'sud'
 },
@@ -56824,7 +56817,7 @@ id: 'couture',
 n: 'Atelier de couture',
 le: 'l’',
 role: 'Les tenues se cousent ici.',
-p: [135, 195, 9],
+p: [135, 195, 26],
 niv: 3,
 prop: 1,
 q: 'sud'
@@ -56844,7 +56837,7 @@ id: 'tfeu',
 n: 'Temple du Feu',
 le: 'le ',
 role: 'Le temple de l’élément Feu.',
-p: [-170, -350, 9],
+p: [-170, -350, 44],
 niv: 1,
 prop: 1,
 q: 'tour',
@@ -56855,7 +56848,7 @@ id: 'tnature',
 n: 'Temple de la Nature',
 le: 'le ',
 role: 'Le temple de l’élément Nature.',
-p: [175, -345, 9],
+p: [175, -345, 44],
 niv: 3,
 prop: 1,
 q: 'tour',
@@ -56866,7 +56859,7 @@ id: 'tvent',
 n: 'Temple du Vent',
 le: 'le ',
 role: 'Le temple de l’élément Vent.',
-p: [0, -405, 9],
+p: [0, -405, 44],
 niv: 6,
 prop: 1,
 q: 'tour',
@@ -56877,7 +56870,7 @@ id: 'teau',
 n: 'Temple de l’Eau',
 le: 'le ',
 role: 'Le temple de l’élément Eau.',
-p: [325, 160, 9],
+p: [325, 160, 44],
 niv: 2,
 prop: 1,
 q: 'tour',
@@ -56888,7 +56881,7 @@ id: 'tterre',
 n: 'Temple de la Terre',
 le: 'le ',
 role: 'Le temple de l’élément Terre.',
-p: [-110, 345, 9],
+p: [-110, 345, 44],
 niv: 4,
 prop: 1,
 q: 'tour',
@@ -56899,7 +56892,7 @@ id: 'telec',
 n: 'Temple de l’Élec',
 le: 'le ',
 role: 'Le temple de l’élément Élec.',
-p: [405, -150, 9],
+p: [405, -150, 44],
 niv: 5,
 prop: 1,
 q: 'tour',
@@ -56910,7 +56903,7 @@ id: 'garde1',
 n: 'Tour de garde',
 le: 'la ',
 role: 'Elle veille sur le bord de l’île.',
-p: [-335, -250, 7],
+p: [-335, -250, 28],
 niv: 2,
 q: 'tour',
 fam: 'garde'
@@ -56920,7 +56913,7 @@ id: 'garde2',
 n: 'Tour de garde',
 le: 'la ',
 role: 'Elle veille sur le bord de l’île.',
-p: [320, -267, 7],
+p: [320, -267, 28],
 niv: 2,
 q: 'tour',
 fam: 'garde'
@@ -56930,7 +56923,7 @@ id: 'garde3',
 n: 'Tour de garde',
 le: 'la ',
 role: 'Elle veille sur le bord de l’île.',
-p: [302, 292, 7],
+p: [302, 292, 28],
 niv: 2,
 q: 'tour',
 fam: 'garde'
@@ -56940,7 +56933,7 @@ id: 'garde4',
 n: 'Tour de garde',
 le: 'la ',
 role: 'Elle veille sur le bord de l’île.',
-p: [-250, 345, 7],
+p: [-250, 345, 28],
 niv: 2,
 q: 'tour',
 fam: 'garde'
@@ -57159,6 +57152,15 @@ b = Math.max(b, h);
 const h0 = hAt(x, z);
 return { d: Math.max(b, h0) - Math.min(a, h0), bas: Math.min(a, h0) };
 }
+function l3Creux(x, z) {
+try {
+const i = Math.round((x + VH) / VC),
+j = Math.round((z + VH) / VC);
+return i >= 0 && j >= 0 && i < VW && j < VW && MH0[i + j * VW] < -0.5;
+} catch (e) {
+return false;
+}
+}
 function l3Libre(x, z, rc, faits, pente) {
 if (Math.hypot(x, z) > RI - rc - 6) return false;
 const P = l3Pente(x, z, rc);
@@ -57171,10 +57173,17 @@ if (typeof citProche === 'function' && citProche(x, z, rc + 6)) return false;
 if (Math.hypot(x - PLANG_PLACE[0], z - PLANG_PLACE[1]) < PLANG_PLACE[2] + rc + 5) return false;
 for (const T of TGS.L) if (Math.hypot(x - T.x, z - T.z) < T.R + rc + 3) return false;
 if (payNearRoad(x, z, rc + 2) || payNearRiv(x, z, rc + 2.5)) return false;
+if (typeof rnPresEau === 'function')
+for (let k = 0; k < 17; k++) {
+const r = k ? (k > 8 ? rc : rc * 0.5) : 0,
+a = k * 0.785;
+if (rnPresEau(x + Math.sin(a) * r, z + Math.cos(a) * r) || l3Creux(x + Math.sin(a) * r, z + Math.cos(a) * r))
+return false;
+}
 for (const c of PLANG_COINS) if (Math.hypot(x - c[1], z - c[2]) < 15 + rc) return false;
 for (const L of [typeof PGK !== 'undefined' ? PGK.vide : [], typeof PGV !== 'undefined' ? PGV.vide : []])
 for (const v of L) if (Math.hypot(x - v[0], z - v[1]) < v[2] + rc + 1) return false;
-for (const S of faits) if (!S.cercle && Math.hypot(x - S.x, z - S.z) < S.rc + rc + 7) return false;
+for (const S of faits) if (!S.cercle && Math.hypot(x - S.x, z - S.z) < (S.rr || S.rc) + rc + 7) return false;
 return true;
 }
 function l3Plan() {
@@ -57186,6 +57195,7 @@ r1 = v => Math.round(v * 10) / 10;
 for (const D of L3_BAT.slice().sort((a, b) => b.p[2] - a.p[2])) {
 const R = D.p[2],
 S = { id: D.id, D, x: D.p[0], z: D.p[1], R, rc: l3Coeur(R), gros: R >= 30 ? 2 : R >= 16 ? 1 : 0, dep: 0 };
+S.rr = Math.max(S.rc, typeof l6Emprise === 'function' ? l6Emprise(D.id) : 0);
 if (D.cercle) {
 S.cercle = 1;
 S.x = PLANG_PLACE[0];
@@ -57197,13 +57207,13 @@ continue;
 }
 let ok = false;
 for (const pente of [T.pente, T.pente * 2.2, 99]) {
-for (let d = 0; d <= T.cherche && !ok; d += 3) {
+for (let d = 0; d <= (pente === 99 && S.rr > S.rc ? T.cherche * 2 : T.cherche) && !ok; d += 3) {
 const n = d ? Math.max(8, Math.round((2 * Math.PI * d) / 5)) : 1;
 for (let j = 0; j < n && !ok; j++) {
 const a = (j / n) * 2 * Math.PI + d * 0.37,
 x = r1(D.p[0] + Math.sin(a) * d),
 z = r1(D.p[1] + Math.cos(a) * d);
-if (!l3Libre(x, z, S.rc, faits, pente)) continue;
+if (!l3Libre(x, z, S.rr, faits, pente)) continue;
 S.x = x;
 S.z = z;
 S.dep = d;
@@ -57235,7 +57245,19 @@ function l3Arbre(x, z, pad) {
 if (!l3On() || !L3.plan) return true;
 const c = L3_T.chantier.clair;
 for (const S of L3.plan)
-if (!S.cercle && Math.hypot(S.x - x, S.z - z) < Math.max(S.rc + c[0], S.R * c[1]) + pad) return false;
+if (
+!S.cercle &&
+Math.hypot(S.x - x, S.z - z) <
+Math.max(
+S.rc + c[0],
+S.R * c[1],
+typeof l6Rayon === 'function' && S.rc && l3Etat(S.id) === 'bati' ? l6Rayon(S) + 4 : 0
+) +
+pad
+)
+return false;
+if (typeof l6Parvis === 'function')
+for (const q of l6Parvis()) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + pad) return false;
 for (const q of L3.pans || []) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + pad) return false;
 return true;
 }
@@ -77090,176 +77112,6 @@ b.add(K.box(0.5, 0.3, 0.025), { p: [q[0] + 0.27, q[2] + 1.3, q[1]], c: i % 2 ? L
 });
 return { parts, bake: { ground: 0.1, groundH: 0.6 } };
 };
-MODELS['l3.moulin'] = () => {
-const b = K.make(7401),
-parts = [{ name: 'body', b }],
-P = K.PAL;
-b.add(K.cyl(3.3, 3.7, 4.4, 12), { p: [0, -1.0, 0], c: 0x9aa1ab, c2: 0xb9c0c8, jit: 0.04 });
-b.add(K.cyl(2.3, 3.05, 6.6, 12), { p: [0, 4.5, 0], c: 0xefe3c8, c2: 0xdccba6, jit: 0.03 });
-b.add(K.cyl(2.5, 2.45, 0.35, 12), { p: [0, 7.95, 0], c: 0x6e4f33, c2: 0x8f6236 });
-b.add(K.cone(3.0, 2.9, 12), { p: [0, 9.55, 0], c: 0xa8482f, c2: 0xc9603a, jit: 0.04 });
-b.add(K.oct(0.22), { p: [0, 11.15, 0], s: [1, 1.6, 1], c: P.gold, jit: 0 });
-b.add(K.box(1.5, 2.3, 0.3), { p: [0, 2.35, 2.95], c: 0x9aa1ab, c2: 0xb9c0c8 });
-b.add(K.box(1.1, 2.0, 0.3), { p: [0, 2.2, 3.02], c: 0x5e3f22, c2: 0x7a5330 });
-b.add(K.sph(0.07, 6, 4), { p: [0.34, 2.2, 3.2], c: P.gold, jit: 0 });
-b.add(K.box(2.2, 0.3, 1.3), { p: [0, 1.05, 3.5], c: 0xb9c0c8, c2: 0x9aa1ab });
-b.add(K.box(2.6, 1.6, 1.0), { p: [0, 0.1, 4.3], r: [0.5, 0, 0], c: 0x9aa1ab, c2: 0xb9c0c8 });
-[
-[1.6, 5.2],
-[-1.9, 4.4],
-[3.4, 6.3],
-[-0.6, 6.6]
-].forEach(q => {
-const r = 3.05 - ((q[1] - 1.2) / 6.6) * 0.75 + 0.02;
-b.add(K.box(0.6, 0.85, 0.12), {
-p: [Math.sin(q[0]) * r, q[1], Math.cos(q[0]) * r],
-r: [0, q[0], 0],
-c: 0x6e4f33,
-jit: 0
-});
-b.add(K.box(0.42, 0.66, 0.14), {
-p: [Math.sin(q[0]) * r, q[1], Math.cos(q[0]) * r],
-r: [0, q[0], 0],
-c: 0xffd98a,
-ch: 'g',
-jit: 0
-});
-});
-b.add(K.cyl(0.2, 0.2, 1.9, 6), { p: [0, 7.0, 3.0], r: [PI / 2, 0, 0], c: 0x5e3f22 });
-const a = K.make(7402);
-a.add(K.cyl(0.34, 0.34, 0.3, 8), { p: [0, 7.0, 4.0], r: [PI / 2, 0, 0], c: 0x5e3f22, c2: 0x6e4f33 });
-for (let i = 0; i < 4; i++)
-a.group({ p: [0, 7.0, 4.0], r: [0, 0, (i * PI) / 2 + 0.3] }, () => {
-a.add(K.box(0.15, 5.6, 0.12), { p: [0, 2.9, 0], c: 0x6e4f33, c2: 0x8f6236 });
-a.add(K.box(1.25, 4.1, 0.04), { p: [0.7, 3.5, 0.02], c: L3_CREME, c2: 0xe2d2ad, jit: 0.02 });
-for (let j = 0; j < 5; j++) a.add(K.box(1.3, 0.06, 0.07), { p: [0.7, 1.6 + j * 0.95, 0], c: 0x8f6236, jit: 0 });
-a.add(K.box(0.06, 4.1, 0.07), { p: [1.33, 3.5, 0], c: 0x8f6236, jit: 0 });
-});
-parts.push({ name: 'ailes', b: a, pivot: [0, 7.0, 4.0], anim: [{ k: 'rot', axis: 'z', spin: true, sp: 0.45 }] });
-for (let i = 0; i < 6; i++)
-b.add(K.box(5.4, 1.5, 0.42), { p: [-7.4, 0.0, -2.2 + i * 0.85], c: 0xd9b84a, c2: 0xf0d77a, jit: 0.09 });
-b.add(K.box(6.2, 1.2, 5.8), { p: [-7.4, -0.5, -0.05], c: 0x7d5730, c2: 0x8f6236 });
-[
-[5.6, -2.4, 1.25],
-[7.3, -0.6, 1.0]
-].forEach(q => {
-b.add(K.cyl(q[2] * 0.82, q[2], q[2] * 1.4, 9), {
-p: [q[0], q[2] * 0.5, q[1]],
-c: 0xe0bf52,
-c2: 0xc9a23c,
-jit: 0.07
-});
-b.add(K.cone(q[2] * 0.95, q[2] * 0.9, 9), { p: [q[0], q[2] * 1.62, q[1]], c: 0xd9b84a, c2: 0xb8922f, jit: 0.07 });
-});
-[
-[1.7, 3.9, 0],
-[2.3, 3.7, 0.5],
-[2.0, 3.8, 0]
-].forEach((q, i) =>
-b.add(K.sph(0.36, 7, 5), {
-p: [q[0], 1.4 + (i === 2 ? 0.5 : 0), q[1]],
-s: [1, 0.72, 0.8],
-r: [0, q[2], 0],
-c: 0xf4f1e8,
-c2: 0xe2d9c4,
-jit: 0.03
-})
-);
-for (let i = 0; i < 6; i++) {
-b.add(K.cyl(0.07, 0.08, 1.9, 5), { p: [-4.3, 0.3, -2.9 + i * 1.15], c: 0x6e4f33 });
-if (i < 5) b.add(K.box(0.06, 0.1, 1.15), { p: [-4.3, 0.85, -2.33 + i * 1.15], c: 0x8f6236, jit: 0 });
-}
-return { parts, bake: { ground: 0.1, groundH: 0.6 } };
-};
-MODELS['l3.serre'] = () => {
-const b = K.make(7411),
-parts = [{ name: 'body', b }],
-OR = 0xd9a55a,
-VITRE = 0x1d4f5c,
-W = 4.6,
-D = 3.0,
-Y0 = 0.8,
-HM = 2.5,
-HT = 1.7;
-b.add(K.box(W * 2 + 0.6, 4.4, D * 2 + 0.6), { p: [0, Y0 - 2.2, 0], c: 0xc4cddb, c2: 0xd8dde6, jit: 0.03 });
-b.add(K.box(W * 2 + 0.2, 0.3, D * 2 + 0.2), { p: [0, Y0 + 0.15, 0], c: 0x9aa1ab, c2: 0xb9c0c8 });
-for (let i = 0; i <= 6; i++) {
-const x = -W + (i / 6) * W * 2;
-b.sym(sd => b.add(K.box(0.14, HM, 0.14), { p: [x, Y0 + HM / 2, sd * D], c: OR, c2: 0xb07a3a, jit: 0.01 }));
-const L = Math.hypot(D, HT);
-b.sym(sd =>
-b.add(K.box(0.12, 0.12, L), {
-p: [x, Y0 + HM + HT / 2, (sd * D) / 2],
-r: [sd * Math.atan2(HT, D), 0, 0],
-c: OR,
-c2: 0xb07a3a,
-jit: 0.01
-})
-);
-}
-b.sym(sd => b.add(K.box(W * 2 + 0.2, 0.16, 0.16), { p: [0, Y0 + HM, sd * D], c: OR, jit: 0.01 }));
-b.add(K.box(W * 2 + 0.5, 0.18, 0.18), { p: [0, Y0 + HM + HT, 0], c: OR, jit: 0.01 });
-b.sym(sd =>
-b.add(K.oct(0.24), { p: [sd * (W + 0.2), Y0 + HM + HT + 0.42, 0], s: [1, 1.7, 1], c: 0xffcf5a, jit: 0 })
-);
-for (const z of [-D, 0, D])
-b.sym(sd =>
-b.add(K.box(0.14, HM + (z ? 0 : HT), 0.14), { p: [sd * W, Y0 + (HM + (z ? 0 : HT)) / 2, z], c: OR, jit: 0.01 })
-);
-b.sym(sd => b.add(K.box(W * 2, HM, 0.04), { p: [0, Y0 + HM / 2, sd * D], c: VITRE, ch: 'x', jit: 0 }));
-b.sym(sd => b.add(K.box(0.04, HM, D * 2), { p: [sd * W, Y0 + HM / 2, 0], c: VITRE, ch: 'x', jit: 0 }));
-{
-const L = Math.hypot(D, HT);
-b.sym(sd =>
-b.add(K.box(W * 2, 0.04, L), {
-p: [0, Y0 + HM + HT / 2, (sd * D) / 2],
-r: [sd * Math.atan2(HT, D), 0, 0],
-c: VITRE,
-ch: 'x',
-jit: 0
-})
-);
-}
-b.add(K.box(1.5, 2.3, 0.2), { p: [0, Y0 + 1.15, D + 0.05], c: OR, c2: 0xb07a3a, jit: 0.01 });
-b.add(K.box(1.2, 2.0, 0.22), { p: [0, Y0 + 1.05, D + 0.06], c: 0x2f6f7a, c2: 0x3f8f96, jit: 0 });
-b.add(K.box(2.4, 1.6, 1.1), { p: [0, Y0 - 0.75, D + 0.75], r: [0.45, 0, 0], c: 0x9aa1ab, c2: 0xb9c0c8 });
-b.sym(sd => b.add(K.box(W * 2 - 1.2, 0.5, 1.3), { p: [0, Y0 + 0.5, sd * 1.55], c: 0x5e3f22, c2: 0x7d5730 }));
-const f = K.make(7412);
-for (let i = 0; i < 14; i++) {
-const x = -W + 1.1 + ((i >> 1) / 6) * (W * 2 - 2.2),
-z = (i % 2 ? 1 : -1) * 1.55,
-h = 0.7 + ((i * 5) % 4) * 0.22;
-b.add(K.ico(0.36, 0), {
-p: [x + 0.3, Y0 + 0.95, z + 0.15],
-s: [1, 0.7, 1],
-c: 0x4f9a4c,
-c2: 0x6fbd5d,
-jit: 0.08
-});
-b.add(K.cyl(0.03, 0.04, h, 4), { p: [x, Y0 + 0.75 + h / 2, z], c: 0x2f7d45 });
-f.add(K.oct(0.17 + (i % 3) * 0.03), {
-p: [x, Y0 + 0.85 + h, z],
-s: [1, 1.9, 1],
-c: i % 3 ? 0x7fd8ff : 0xbfefff,
-ch: 'g',
-jit: 0
-});
-f.add(K.oct(0.09), {
-p: [x + 0.16, Y0 + 0.62 + h, z + 0.05],
-s: [1, 1.7, 1],
-r: [0, 0, -0.5],
-c: 0x3fa9ff,
-ch: 'g',
-jit: 0
-});
-}
-parts.push({ name: 'eclats', b: f, pivot: [0, Y0, 0], anim: [{ k: 'scl', axis: 'y', amp: 0.03, sp: 1.6 }] });
-b.sym(sd => {
-b.add(K.cyl(0.42, 0.32, 0.6, 8), { p: [sd * 1.5, Y0 - 0.1, D + 0.9], c: 0xb86a4a, c2: 0x9a4f36 });
-b.add(K.oct(0.2), { p: [sd * 1.5, Y0 + 0.75, D + 0.9], s: [1, 2, 1], c: 0x7fd8ff, ch: 'g', jit: 0 });
-});
-return { parts, bake: { ground: 0.1, groundH: 0.6 } };
-};
 MODELS['l3.mat'] = () => {
 const b = K.make(7421);
 b.add(K.cyl(0.6, 0.8, 1.8, 8), { p: [0, -0.3, 0], c: 0xc4cddb, c2: 0xd8dde6 });
@@ -77576,13 +77428,20 @@ y0 = hAt(S.x, S.z),
 m = mdlOf('l3.' + S.id, {}, 'l3b-' + S.id, { cast: true }),
 lab = lobLabel(5.2),
 obs = [],
-p = S.id === 'moulin' ? lmMonde(S, 0, 5.6) : lmMonde(S, 0, 5);
+M = window.L3_MES && L3_MES[S.id],
+Y = M ? M.lay(1) : null,
+p = Y ? lmMonde(S, 0, Y.zp + 2.5) : lmMonde(S, 0, 5);
+if (M && typeof pksMatiere === 'function' && typeof PKS === 'object' && PKS && PKS.on) pksMatiere(m);
 g.add(m);
-lab.position.set(0, S.id === 'moulin' ? 13.2 : 7, 0);
+lab.position.set(0, M ? 9 : 7, Y ? Y.zp - 3 : 0);
 lab.visible = false;
 g.add(lab);
-if (S.id === 'moulin') obs.push([S.x, S.z, 3.9]);
-else for (const lx of [-3, 0, 3]) obs.push(lmMonde(S, lx, 0).concat(3.25));
+if (Y) {
+const w = Y.W / 2 + 1.6,
+r = 4;
+for (let x = -w + r; x <= w - r + 0.01; x += r * 1.4)
+for (let z = -w + r; z <= Y.zp - r + 0.01; z += r * 1.4) obs.push(lmMonde(S, x, z).concat(r));
+} else obs.push([S.x, S.z, 3.9]);
 return { g, obs, lab, peints: [], pan: { x: p[0], z: p[1], y: y0 + 2 } };
 }
 function lmObjets() {
@@ -77592,6 +77451,20 @@ const jour = 1 - 0.38 * Math.min(1, ((typeof RN === 'object' && RN && RN.A && RN
 let fab = 0,
 change = false;
 LM.reste = false;
+if (typeof l6SolsSig === 'function') {
+const ss = l6SolsSig();
+if (ss !== (LM.solSig || '')) {
+LM.solSig = ss;
+terraPlan();
+terrDraw();
+terrLocks();
+vilGround();
+for (const id in LM.sites) {
+const G = LM.sites[id];
+if (G.S) G.g.position.y = hAt(G.S.x, G.S.z);
+}
+}
+}
 for (const S of plan) {
 const e = l3Etat(S.id),
 sig =
@@ -82017,553 +81890,593 @@ anim: [{ k: 'rot', axis: 'y', amp: 0.25, sp: 1.6 }]
 },
 caisse = (b, x, y, z, s, r) =>
 b.add(K.box(s, s, s), { p: [x, y + s / 2, z], r: [0, r || 0, 0], c: BOIS2, c2: 0xa87a48, ch: 's', jit: 0.05 });
-MODELS['l6.forge'] = () => {
-const b = K.make(7601),
-parts = [{ name: 'body', b }];
-b.add(K.box(7.4, 0.4, 6.6), { p: [0, 0.2, 0], c: STF, c2: STF2 });
-b.add(K.box(6.6, 3.6, 3.2), { p: [0, 2.2, -1.6], c: ST, c2: ST2, jit: 0.03 });
-toit2(b, 4.0, 6.6, 3.2, 1.6, ARD, ARD2);
-for (const x of [-3, 3]) b.add(K.box(0.3, 3.2, 0.3), { p: [x, 2.0, 2.6], c: BOIS, c2: BOIS2, ch: 's' });
-b.add(K.box(7.0, 0.2, 3.6), { p: [0, 3.7, 1.2], r: [0.22, 0, 0], c: ARD, c2: ARD2, ch: 's' });
-b.add(K.box(1.3, 6.4, 1.3), { p: [-2.2, 3.4, -2.2], c: STF, c2: STF2, jit: 0.04 });
-b.add(K.box(1.0, 0.3, 1.0), { p: [-2.2, 6.65, -2.2], c: 0xff7a2a, ch: 'g', jit: 0 });
-b.add(K.box(1.9, 1.0, 1.4), { p: [-2.0, 0.9, 0.6], c: STF, c2: STF2 });
-b.add(K.box(1.5, 0.2, 1.0), { p: [-2.0, 1.45, 0.6], c: 0xff5a1a, ch: 'g', jit: 0 });
-for (let i = 0; i < 6; i++)
-b.add(K.oct(0.16), {
-p: [-2.5 + (i % 3) * 0.5, 1.6, 0.35 + Math.floor(i / 3) * 0.5],
-c: 0xffb04a,
-ch: 'g',
-jit: 0
-});
-b.add(K.cyl(0.45, 0.5, 0.8, 8), { p: [0.6, 0.8, 1.2], c: BOIS, c2: BOIS2, ch: 's' });
-b.add(K.box(1.1, 0.32, 0.45), { p: [0.6, 1.36, 1.2], c: FER, c2: FER2, ch: 's' });
-b.add(K.cone(0.22, 0.55, 6), { p: [1.35, 1.38, 1.2], r: [0, 0, -PI / 2], c: FER, ch: 's' });
-b.add(K.box(0.5, 0.3, 0.35), { p: [0.6, 1.05, 1.2], c: FER, ch: 's' });
-b.add(K.box(1.0, 0.35, 0.7), { p: [-3.3, 1.0, 1.4], r: [0, 0.5, 0.2], c: 0x7a4a2a, c2: 0x9a6a3a, ch: 's' });
-b.add(K.cyl(0.05, 0.08, 0.7, 5), { p: [-2.8, 1.1, 1.0], r: [0, 0, PI / 2.5], c: BOISF, ch: 's' });
-const mur = 0.02;
-[-0.2, 0.6].forEach(x => {
-b.add(K.box(0.12, 1.5, 0.06), { p: [x + 1.6, 2.2, mur], c: 0xd8dde6, ch: 's', jit: 0 });
-b.add(K.box(0.5, 0.1, 0.1), { p: [x + 1.6, 1.45, mur], c: OR, ch: 's', jit: 0 });
-});
-b.add(K.cyl(0.45, 0.45, 0.1, 10), { p: [3.0, 2.2, mur + 0.05], r: [PI / 2, 0, 0], c: 0x8a3a2a, c2: OR, ch: 's' });
-b.add(K.box(0.08, 1.4, 0.06), { p: [3.0, 2.2, mur + 0.12], r: [0, 0, 0.6], c: BOIS2, ch: 's' });
-b.add(K.cyl(0.5, 0.42, 0.6, 9), { p: [2.6, 0.7, 2.2], c: BOIS, ch: 's' });
-b.add(K.cyl(0.43, 0.43, 0.06, 9), { p: [2.6, 0.98, 2.2], c: EAU, c2: EAU2, ch: 's', jit: 0 });
-for (let i = 0; i < 3; i++) b.add(K.box(1.1, 0.12, 0.2), { p: [3.0, 0.48 + i * 0.13, 0.6], c: FER2, ch: 's' });
-porte(b, 0.2, 0.4, 0.02, 0, 1.2, 2.2);
-return { parts, bake };
+const L6_FORGE_M = {
+lay: L => {
+L = Math.max(1, Math.min(6, L | 0 || 1));
+const g = 1.3 * (1 + 0.1 * (L - 1)),
+F = 1.2 + g,
+X = 8 * g,
+ZB = -7 * g,
+ZF = 2 * g,
+ZP = ZF + 3 + 1.5 * g,
+H = 8 * g,
+z0 = ZB - 2,
+z1 = ZP + 2,
+nP = Math.max(2, Math.ceil(F / 0.35)),
+cw = 1.9 * g,
+cx = -X + cw + 1,
+cz = ZB + cw + 1,
+T = F + H + 0.9;
+return {
+L,
+g,
+F,
+X,
+ZB,
+ZF,
+ZP,
+H,
+W: 2 * X + 7,
+z0,
+z1,
+zp: z1 + nP * 0.75,
+cw,
+cx,
+cz,
+T,
+foyer: [-X * 0.45, F + 1.5, (ZF + ZP) / 2],
+fumee: [cx, T + 9 * g + 1.6, cz]
 };
-MODELS['l6.bains'] = () => {
-const b = K.make(7611),
-parts = [{ name: 'body', b }];
-b.add(K.cyl(4.2, 4.5, 0.6, 16), { p: [0, 0.3, -1], c: STF, c2: STF2 });
-b.add(K.cyl(2.7, 2.7, 0.7, 16, { open: true }), { p: [0, 0.65, -1], c: ST, c2: ST2 });
-b.add(K.cyl(2.6, 2.6, 0.1, 16), { p: [0, 0.85, -1], c: EAU, c2: EAU2, ch: 's', jit: 0 });
-for (let i = 0; i < 8; i++) {
-const a = (i / 8) * 2 * PI + PI / 8;
-colonne(b, Math.sin(a) * 3.6, -1 + Math.cos(a) * 3.6, 3.6, 0.26, 0.6);
 }
-b.add(K.cyl(4.0, 4.0, 0.5, 16), { p: [0, 4.45, -1], c: ST, c2: ST2 });
-b.add(K.dome(3.9, 16, 6), { p: [0, 4.7, -1], c: 0x8fc4ee, c2: 0xd8eefc, ch: 's', jit: 0.02 });
-b.add(K.cyl(0.35, 0.5, 0.6, 8), { p: [0, 8.8, -1], c: OR, ch: 's' });
-b.add(K.sph(0.28, 8, 6), { p: [0, 9.3, -1], c: OR, ch: 's', jit: 0 });
-b.add(K.cyl(1.9, 2.0, 0.6, 14), { p: [3.2, 0.3, 3.4], c: STF, c2: STF2 });
-b.add(K.cyl(1.6, 1.6, 0.1, 14), { p: [3.2, 0.62, 3.4], c: EAU, c2: EAU2, ch: 's', jit: 0 });
-for (let i = 0; i < 5; i++)
-b.add(K.rock(0.4, 70 + i), { p: [3.2 + Math.sin(i * 1.3) * 2.1, 0.5, 3.4 + Math.cos(i * 1.3) * 2.1], c: STF });
-b.add(K.box(2.4, 0.3, 0.8), { p: [0, 0.15, 3.3], c: STF, c2: STF2 });
-b.add(K.box(1.8, 0.4, 0.6), { p: [-3.0, 0.5, 3.2], c: BOIS2, ch: 's' });
-[0xf3ecdc, 0x8fd0ff].forEach((c, i) =>
-b.add(K.box(0.5, 0.12, 0.5), { p: [-3.4 + i * 0.7, 0.78, 3.2], c, ch: 's' })
-);
-return { parts, bake };
 };
-MODELS['l6.biblio'] = () => {
-const b = K.make(7621),
-parts = [{ name: 'body', b }];
-b.add(K.cyl(3.4, 3.6, 0.6, 14), { p: [0, 0.3, -1.5], c: STF, c2: STF2 });
-b.add(K.cyl(2.8, 3.1, 8.4, 14), { p: [0, 4.8, -1.5], c: ST, c2: ST2, jit: 0.03 });
-b.add(K.cyl(3.3, 3.3, 0.4, 14), { p: [0, 9.1, -1.5], c: STF, c2: STF2 });
-for (let i = 0; i < 4; i++)
-fenetre(
-b,
-Math.sin(i * 1.6 - 0.8) * 3.0,
-3 + i * 1.5,
--1.5 + Math.cos(i * 1.6 - 0.8) * 3.0,
-i * 1.6 - 0.8,
-0.6,
-1.0
-);
-porte(b, 0, 0.6, 1.5, 0, 1.3, 2.3);
-const c = K.make(7622);
-c.add(K.dome(3.1, 14, 6), { p: [0, 9.3, -1.5], c: 0x5a6a8a, c2: 0x8a9aba, ch: 's', jit: 0.02 });
-c.add(K.box(0.9, 3.2, 3.4), { p: [0, 10.6, -0.2], r: [-0.5, 0, 0], c: 0x1a2236, ch: 's', jit: 0 });
-c.add(K.cyl(0.32, 0.45, 4.2, 10), { p: [0, 11.2, 0.4], r: [-0.9, 0, 0], c: OR, c2: 0xf5d36a, ch: 's' });
-c.add(K.cyl(0.36, 0.36, 0.2, 10), { p: [0, 12.6, 1.6], r: [-0.9, 0, 0], c: 0x8fd0ff, ch: 'g', jit: 0 });
-parts.push({ name: 'coupole', b: c, pivot: [0, 9.3, -1.5], anim: [{ k: 'rot', axis: 'y', amp: 0.6, sp: 0.35 }] });
-b.add(K.box(4.4, 3.4, 3.6), { p: [-4.4, 1.7, -0.4], c: ST, c2: ST2, jit: 0.03 });
-toit2(b, 3.4, 4.4, 3.6, 1.4, ARD, ARD2);
-for (const x of [-5.6, -3.2]) fenetre(b, x, 1.9, 1.42, 0, 0.8, 1.2);
-for (let i = 0; i < 5; i++)
-b.add(K.oct(0.18), {
-p: [Math.sin(i * 1.25) * 2.95, 7 + (i % 2), -1.5 + Math.cos(i * 1.25) * 2.95],
-c: OR,
-ch: 'g',
-jit: 0
-});
-return { parts, bake };
-};
-MODELS['l6.nid'] = ctx => {
-const b = K.make(7631),
-parts = [{ name: 'body', b }],
-n = Math.max(0, Math.min(6, (ctx && ctx.oeufs) | 0)),
-cs = (ctx && ctx.cs) || [];
-for (let i = 0; i < 11; i++) {
-const a = (i / 11) * 2 * PI,
-r = 6 + (i % 3);
-b.add(K.rock(1.6 + (i % 3) * 0.5, 7631 + i), {
-p: [Math.sin(a) * r, 0.6, Math.cos(a) * r - 1],
-c: STF,
-c2: 0x7d8590
-});
-}
-b.add(K.cyl(6.2, 7.6, 2.2, 14), { p: [0, 1.1, -1], c: 0x8a9099, c2: 0xa9aeb5, jit: 0.07 });
-b.add(K.cyl(4.8, 6.0, 1.4, 14), { p: [0, 2.9, -1], c: 0x8a9099, c2: 0xa9aeb5, jit: 0.07 });
-for (let i = 0; i < 3; i++)
-b.add(K.torus(3.4 - i * 0.25, 0.55, 6, 16), {
-p: [0, 3.8 + i * 0.35, -1],
-r: [PI / 2, 0, i],
-c: BOIS,
-c2: 0xa87a48,
-ch: 's',
-jit: 0.12
-});
-b.add(K.cyl(3.1, 3.1, 0.3, 14), { p: [0, 3.75, -1], c: 0xc9a86a, c2: 0xe0c890, ch: 's', jit: 0.08 });
-for (let i = 0; i < n; i++) {
-const a = (i / Math.max(1, n)) * 2 * PI,
-cc = L6_ELC[cs[i]] || [0xf3ecdc, 0xffffff];
-b.add(K.sph(0.55, 10, 8), {
-p: [Math.sin(a) * 1.4, 4.45, -1 + Math.cos(a) * 1.4],
-s: [1, 1.3, 1],
-c: cc[0],
-c2: cc[1],
-ch: 's',
-jit: 0.02
-});
-}
-for (const x of [-5.5, 5.5])
-b.add(K.torus(2.2, 0.32, 6, 12, PI), { p: [x, 0.4, 3.5], r: [0, PI / 2, 0], c: STF, c2: STF2, jit: 0.04 });
-b.add(K.oct(0.35), { p: [0, 7.2, -1], c: 0xff9a4a, ch: 'g', jit: 0 });
-return { parts, bake };
-};
-MODELS['l6.arene'] = () => {
-const b = K.make(7641),
-parts = [{ name: 'body', b }];
-b.add(K.cyl(9, 9, 0.3, 24), { p: [0, 0.15, 0], s: [1, 1, 0.8], c: 0xe0c890, c2: 0xf0dcae, ch: 's', jit: 0.03 });
-const N = 22;
-for (let i = 0; i < N; i++) {
-const a = (i / N) * 2 * PI;
-if (Math.abs(((a + PI) % (2 * PI)) - PI) < 0.32) continue;
-b.add(K.box(2.6, 1.4, 0.7), {
-p: [Math.sin(a) * 9.6, 0.7, Math.cos(a) * 9.6 * 0.8],
-r: [0, a, 0],
-c: ST,
-c2: ST2,
-jit: 0.03
-});
-if (Math.cos(a) < -0.2)
-for (let g = 0; g < 3; g++)
-b.add(K.box(2.7, 0.5, 0.9), {
-p: [Math.sin(a) * (10.3 + g * 0.9), 0.25 + g * 0.6, Math.cos(a) * (10.3 + g * 0.9) * 0.8],
-r: [0, a, 0],
-c: STF,
-c2: STF2
-});
-}
-[
-[-6, 4.5, 0xd9503f, 7642],
-[6, 4.5, 0x3f8fd9, 7643],
-[-6, -6, 0xe8b83a, 7644],
-[6, -6, 0x2f8a5c, 7645]
-].forEach(f => fanion(b, parts, f[0] * 1.45, 0, f[1] * 1.3, f[2], f[3]));
-for (const x of [-2.5, 2.5]) {
-b.add(K.cyl(0.18, 0.2, 2.0, 6), { p: [x, 1.2, -2], c: BOIS, c2: BOIS2, ch: 's' });
-b.add(K.box(1.2, 0.18, 0.18), { p: [x, 1.7, -2], c: BOIS2, ch: 's' });
-}
-b.add(K.cyl(1.2, 1.3, 0.25, 12), { p: [0, 0.4, 0], c: OR, c2: 0xf5d36a, ch: 's' });
-return { parts, bake };
-};
-MODELS['l6.colisee'] = ctx => {
-const b = K.make(7651),
-parts = [{ name: 'body', b }],
-R = 10.4,
-N = 24;
-b.add(K.cyl(R + 0.6, R + 1, 0.6, 32), { p: [0, 0.3, 0], c: STF, c2: STF2 });
-b.add(K.cyl(R - 1.2, R - 1.2, 0.2, 28), { p: [0, 0.65, 0], c: 0xe0c890, c2: 0xf0dcae, ch: 's', jit: 0.03 });
-for (let e = 0; e < 2; e++)
-for (let i = 0; i < N; i++) {
-const a = (i / N) * 2 * PI,
-y = 0.6 + e * 4.2;
-if (e === 0 && i === 0) continue;
-b.add(K.box(1.0, 3.6, 1.2), {
-p: [Math.sin(a) * R, y + 1.8, Math.cos(a) * R],
-r: [0, a, 0],
-c: ST,
-c2: ST2,
-jit: 0.02
-});
-b.add(K.box(2.75, 0.6, 1.2), {
-p: [Math.sin(a + PI / N) * R * 0.99, y + 3.9, Math.cos(a + PI / N) * R * 0.99],
-r: [0, a + PI / N, 0],
-c: STF,
-c2: STF2
-});
-}
-b.add(K.cyl(R + 0.5, R + 0.5, 0.5, N, { open: true }), { p: [0, 9.25, 0], c: STF, c2: STF2 });
-for (const x of [-1.8, 1.8]) b.add(K.box(1.2, 10.5, 1.6), { p: [x, 5.25, R + 0.2], c: ST, c2: ST2 });
-b.add(K.box(4.8, 1.0, 1.8), { p: [0, 10.8, R + 0.2], c: OR, c2: 0xf5d36a, ch: 's' });
-for (let g = 0; g < 3; g++)
-b.add(K.cyl(R - 0.6 - g * 0.1, R - 0.6 - g * 0.1, 0.6, 28, { open: true }), {
-p: [0, 1.0 + g * 0.8, 0],
-c: STF,
-c2: STF2
-});
-if (ctx && ctx.masque) {
-b.add(K.cyl(1.4, 1.6, 1.4, 10), { p: [0, 1.4, 0], c: STF, c2: STF2 });
-b.add(K.sph(1.6, 12, 9), { p: [0, 3.8, 0], s: [1, 1.25, 0.55], c: 0x8a9099, c2: 0xa9aeb5, ch: 's', jit: 0.03 });
-for (const x of [-0.6, 0.6]) b.add(K.sph(0.28, 8, 6), { p: [x, 4.2, 0.82], c: 0xffd23a, ch: 'g', jit: 0 });
-b.add(K.box(0.12, 2.6, 0.3), { p: [0.3, 3.8, 0.9], r: [0, 0, 0.3], c: 0x2a2e36, ch: 's', jit: 0 });
-b.add(K.torus(2.4, 0.16, 6, 24), { p: [0, 3.9, -0.4], c: OR, ch: 's' });
-}
-return { parts, bake };
-};
-MODELS['l6.ecole'] = () => {
-const b = K.make(7661),
-parts = [{ name: 'body', b }];
-b.add(K.box(6.2, 0.4, 4.0), { p: [0, 0.2, -2.2], c: STF, c2: STF2 });
-b.add(K.box(5.6, 3.8, 3.4), { p: [0, 2.3, -2.2], c: ST, c2: ST2, jit: 0.03 });
-toit2(b, 4.2, 5.6, 3.4, 1.6);
-for (const x of [-2.2, 2.2]) colonne(b, x, -0.2, 3.8, 0.22, 0.4);
-b.add(
-K.prism(
-[
-[-2.9, 0],
-[2.9, 0],
-[0, 1.0]
-],
-0.6
-),
-{ p: [0, 4.2, 0.1], r: [-PI / 2, 0, 0], c: ST, c2: ST2 }
-);
-b.add(K.oct(0.3), { p: [0, 4.65, 0.12], c: OR, ch: 's', jit: 0 });
-porte(b, 0, 0.4, -0.48, 0, 1.2, 2.2);
-for (const x of [-1.6, 1.6]) fenetre(b, x, 2.2, -0.48, 0, 0.7, 0.9);
-b.add(K.cyl(4.2, 4.2, 0.12, 16), {
-p: [0, 0.06, 3.0],
-s: [1, 1, 0.6],
-c: 0xe0c890,
-c2: 0xf0dcae,
-ch: 's',
-jit: 0.03
-});
-[-2.4, 0, 2.4].forEach((x, i) => {
-b.add(K.cyl(0.08, 0.1, 1.8, 5), { p: [x, 0.9, 3.0], c: BOISF, ch: 's' });
-b.add(K.cyl(0.32, 0.36, 0.9, 7), { p: [x, 1.55, 3.0], c: 0xc9a86a, c2: 0xe0c890, ch: 's', jit: 0.05 });
-b.add(K.box(1.2, 0.12, 0.12), { p: [x, 1.75, 3.0], c: BOIS, ch: 's' });
-b.add(K.sph(0.28, 7, 5), { p: [x, 2.25, 3.0], c: 0xc9a86a, ch: 's' });
-b.add(K.cyl(0.3, 0.3, 0.04, 10), {
-p: [x, 1.6, 3.37],
+window.L6_FORGE_M = L6_FORGE_M;
+MODELS['l6.forge'] = ctx => {
+const { PI, TWO, C } = CEL,
+Y = L6_FORGE_M.lay(ctx && ctx.lvl),
+{ L, g, F, X, ZB, ZF, ZP, H, W, z0, z1, cw, cx, cz } = Y,
+or = L >= 6,
+b = K.make(7601),
+parts = [],
+BR = 0xff6a1a,
+BRL = 0xffb860,
+ROUGE = 0x9a3422,
+pw = 3.2 + g,
+ph = 4.6 + 1.1 * g,
+hf = 3.2 * g;
+CEL.socle(b, W, z1 - z0, (z1 + z0) / 2, F, 2 * X - 6);
+const T = CEL.salle(b, { X, zb: ZB, zf: ZF, F, H, pw, ph, nf: Math.round(2.4 * g), or, glow: BR, glowl: BRL });
+CEL.portique(b, { X, zf: ZF, zp: ZP, F, H, n: 4, or, tympan: ROUGE, hf, r: 0.6 * Math.pow(g, 0.7) });
+const yM = F + H + 0.9 + hf * 0.38;
+b.add(K.cyl(1.25 * g, 1.25 * g, 0.3, 16), {
+p: [0, yM, ZP + 0.35],
 r: [PI / 2, 0, 0],
-c: [0xd9503f, 0x3f8fd9, 0xe8b83a][i],
+c: C.DOR,
+c2: C.DORL,
 ch: 's',
 jit: 0
 });
+b.group({ p: [0, yM, ZP + 0.55], r: [0, 0, -0.6], s: [g, g, 1] }, q => {
+q.add(K.box(0.22, 1.5, 0.2), { p: [0, -0.15, 0], c: BOISF, jit: 0 });
+q.add(K.box(0.9, 0.42, 0.3), { p: [0, 0.62, 0], c: BRL, c2: BR, ch: 'g', jit: 0 });
 });
-b.add(K.box(2.2, 0.15, 0.4), { p: [3.6, 1.2, 0.8], c: BOIS2, ch: 's' });
-for (let i = 0; i < 4; i++)
-b.add(K.box(0.1, 1.6, 0.08), { p: [2.8 + i * 0.5, 1.0, 0.85], r: [0.1, 0, 0], c: 0xa87a48, ch: 's' });
-fanion(b, parts, -3.2, 4.4, -2.2, 0x3f8fd9, 7662);
-return { parts, bake };
-};
-MODELS['l6.tourdefis'] = ctx => {
-const b = K.make(7671),
-parts = [{ name: 'body', b }],
-n = Math.max(0, Math.min(6, (ctx && ctx.n) | 0));
-b.add(K.cyl(4.4, 4.8, 0.6, 12), { p: [0, 0.3, 0], c: STF, c2: STF2 });
-let y = 0.6;
-for (let e = 0; e < 6; e++) {
-const r = 3.4 - e * 0.36,
-h = 2.4;
-b.add(K.cyl(r * 0.92, r, h, 12), { p: [0, y + h / 2, 0], c: ST, c2: ST2, jit: 0.02 });
-b.add(K.cyl(r + 0.35, r + 0.35, 0.3, 12), { p: [0, y + h, 0], c: STF, c2: STF2 });
-for (let k = 0; k < 4; k++) {
-const a = (k / 4) * 2 * PI + e * 0.4;
-b.add(K.box(0.5, 0.8, 0.12), {
-p: [Math.sin(a) * (r * 0.95), y + 1.3, Math.cos(a) * (r * 0.95)],
-r: [0, a, 0],
-c: e < n ? 0xffd98a : 0x2a3244,
-ch: e < n ? 'g' : 's',
-jit: 0
-});
-}
-y += h + 0.3;
-}
-b.add(K.cone(1.6, 2.4, 12), { p: [0, y + 1.2, 0], c: ARD, c2: ARD2, ch: 's' });
-b.add(K.box(1.0, 0.6, 0.7), { p: [0, y + 0.3, 1.0], c: BOIS2, c2: 0xa87a48, ch: 's' });
-b.add(K.box(1.04, 0.12, 0.74), { p: [0, y + 0.5, 1.0], c: OR, ch: 's', jit: 0 });
-b.add(K.oct(0.3), { p: [0, y + 2.9, 0], c: n >= 6 ? 0xffd23a : OR, ch: n >= 6 ? 'g' : 's', jit: 0 });
-porte(b, 0, 0.6, 3.3, 0, 1.3, 2.0);
-return { parts, bake };
-};
-MODELS['l6.theatre'] = () => {
-const b = K.make(7681),
-parts = [{ name: 'body', b }];
-b.add(K.box(7.2, 1.0, 3.4), { p: [0, 0.5, -3.6], c: STF, c2: STF2 });
-b.add(K.box(7.0, 0.12, 3.2), { p: [0, 1.06, -3.6], c: BOIS2, c2: 0xa87a48, ch: 's' });
-for (const x of [-3.3, 3.3]) b.add(K.box(0.6, 5.2, 0.6), { p: [x, 3.6, -5.0], c: ST, c2: ST2 });
-b.add(K.box(7.4, 0.8, 0.8), { p: [0, 6.4, -5.0], c: ST, c2: ST2 });
-b.add(K.box(6.0, 0.5, 0.3), { p: [0, 5.85, -4.8], c: OR, ch: 's' });
-for (const x of [-2.0, 2.0])
-for (let i = 0; i < 3; i++)
-b.add(K.box(0.7, 4.8, 0.14), {
-p: [x + (x < 0 ? -0.45 : 0.45) * i, 3.4, -4.7 + i * 0.05],
-c: 0xa8122e,
-c2: 0xd04050,
-ch: 's',
-jit: 0.03
-});
-b.add(K.box(6.2, 4.8, 0.1), { p: [0, 3.4, -5.2], c: 0x2a1e30, ch: 's', jit: 0 });
-for (let g = 0; g < 4; g++)
-for (let j = -4; j <= 4; j++) {
-const a = j * 0.19,
-r = 4.6 + g * 0.95;
-b.add(K.box(0.92 + g * 0.18, 0.5 + g * 0.5, 0.9), {
-p: [Math.sin(a) * r, (0.5 + g * 0.5) / 2, -3.6 + Math.cos(a) * r],
-r: [0, a, 0],
-c: ST,
-c2: ST2,
-jit: 0.02
-});
-}
-for (const x of [-3.9, 3.9]) {
-b.add(K.cyl(0.07, 0.08, 2.4, 5), { p: [x, 2.2, -2.0], c: FER, ch: 's' });
-b.add(K.box(0.4, 0.5, 0.4), { p: [x, 3.6, -2.0], c: LUEUR, ch: 'g', jit: 0 });
-}
-return { parts, bake };
-};
-MODELS['l6.marche'] = () => {
-const b = K.make(7691),
-parts = [{ name: 'body', b }],
-C = [0xd9503f, 0x3f8fd9, 0xe8b83a, 0x2f8a5c, 0x7a55c8, 0xf08a6a];
-b.add(K.cyl(8.4, 8.4, 0.2, 20), { p: [0, 0.1, 0], c: STF, c2: STF2, jit: 0.04 });
-b.add(K.cyl(1.8, 2.0, 0.7, 14), { p: [0, 0.45, 0], c: ST, c2: ST2 });
-b.add(K.cyl(1.55, 1.55, 0.1, 14), { p: [0, 0.82, 0], c: EAU, c2: EAU2, ch: 's', jit: 0 });
-b.add(K.cyl(0.25, 0.35, 1.8, 8), { p: [0, 1.6, 0], c: ST, c2: ST2 });
-b.add(K.cyl(0.8, 0.5, 0.3, 10), { p: [0, 2.5, 0], c: OR, ch: 's' });
-for (let i = 0; i < 6; i++) {
-const a = (i / 6) * 2 * PI + PI / 6;
-b.group({ p: [Math.sin(a) * 5.6, 0, Math.cos(a) * 5.6], r: [0, a + PI, 0] }, () => {
-b.add(K.box(2.6, 0.9, 1.2), { p: [0, 0.65, 0], c: BOIS2, c2: 0xa87a48, ch: 's' });
-for (const x of [-1.2, 1.2]) b.add(K.box(0.14, 2.6, 0.14), { p: [x, 1.4, -0.5], c: BOIS, ch: 's' });
-b.add(K.box(3.0, 0.1, 1.8), { p: [0, 2.7, 0.1], r: [-0.25, 0, 0], c: C[i], c2: 0xf3ecdc, ch: 's', jit: 0.02 });
-for (let k = 0; k < 3; k++)
-b.add(K.sph(0.22, 6, 4), {
-p: [-0.7 + k * 0.7, 1.2, 0.2],
-c: [0xe8b83a, 0xd9503f, 0x7fd08a][(i + k) % 3],
-ch: 's'
-});
-});
-}
-caisse(b, 7.2, 0, 1.4, 0.8, 0.3);
-caisse(b, 7.6, 0, 2.3, 0.6, 0.6);
-b.add(K.cyl(0.45, 0.4, 1.0, 9), { p: [-7.2, 0.5, 1.5], c: BOIS, c2: BOIS2, ch: 's' });
-return { parts, bake };
-};
-MODELS['l6.coffre'] = () => {
-const b = K.make(7701),
-parts = [{ name: 'body', b }];
-b.add(K.box(5.0, 0.4, 4.2), { p: [0, 0.2, -1.2], c: STF, c2: STF2 });
-b.add(K.box(4.4, 3.4, 3.6), { p: [0, 2.1, -1.4], c: ST, c2: ST2, jit: 0.03 });
-b.add(K.box(4.8, 0.5, 4.0), { p: [0, 4.05, -1.4], c: STF, c2: STF2 });
-b.add(K.dome(1.4, 10, 4), { p: [0, 4.3, -1.4], c: OR, c2: 0xf5d36a, ch: 's' });
-b.add(K.cyl(1.0, 1.0, 0.3, 14), { p: [0, 1.9, 0.42], r: [PI / 2, 0, 0], c: FER, c2: FER2, ch: 's' });
-b.add(K.torus(1.0, 0.1, 6, 16), { p: [0, 1.9, 0.6], c: OR, ch: 's', jit: 0 });
-b.add(K.box(0.9, 0.12, 0.12), { p: [0, 1.9, 0.62], r: [0, 0, 0.4], c: OR, ch: 's', jit: 0 });
-b.add(K.box(1.4, 0.8, 0.9), { p: [1.6, 0.8, 2.0], c: BOIS2, c2: 0xa87a48, ch: 's' });
-b.add(K.cyl(0.45, 0.45, 1.4, 8, { arc: PI }), { p: [1.6, 1.2, 2.0], r: [0, 0, PI / 2], c: BOIS2, ch: 's' });
-b.add(K.box(1.44, 0.1, 0.94), { p: [1.6, 1.0, 2.0], c: OR, ch: 's', jit: 0 });
-return { parts, bake };
-};
-MODELS['l6.phare'] = () => {
-const b = K.make(7711),
-parts = [{ name: 'body', b }];
-b.add(K.cyl(2.6, 2.9, 0.8, 12), { p: [0, 0.4, 0], c: STF, c2: STF2 });
-for (let i = 0; i < 4; i++)
-b.add(K.cyl(1.9 - (i + 1) * 0.15, 1.9 - i * 0.15, 2.4, 12), {
-p: [0, 0.8 + i * 2.4 + 1.2, 0],
-c: i % 2 ? 0xc9503f : 0xf3ecdc,
-c2: i % 2 ? 0xd9604f : 0xffffff,
-ch: i % 2 ? 's' : 'm',
-jit: 0.02
-});
-b.add(K.cyl(1.7, 1.7, 0.3, 12), { p: [0, 10.55, 0], c: STF, c2: STF2 });
-for (let i = 0; i < 12; i++) {
-const a = (i / 12) * 2 * PI;
-b.add(K.box(0.08, 0.6, 0.08), { p: [Math.sin(a) * 1.6, 11.0, Math.cos(a) * 1.6], c: FER, ch: 's', jit: 0 });
-}
-b.add(K.cyl(0.95, 0.95, 1.5, 10), { p: [0, 11.5, 0], c: 0x2a3244, ch: 's', jit: 0 });
-b.add(K.cone(1.25, 1.2, 10), { p: [0, 12.85, 0], c: 0xc9503f, c2: 0xd9604f, ch: 's' });
-b.add(K.sph(0.2, 6, 4), { p: [0, 13.55, 0], c: OR, ch: 's', jit: 0 });
-porte(b, 0, 0.8, 1.85, 0, 0.9, 1.8);
-const f = K.make(7712);
-f.add(K.cyl(0.7, 0.7, 1.1, 10), { p: [0, 11.5, 0], c: 0xffe6a6, ch: 'g', jit: 0 });
-f.add(K.box(0.2, 0.9, 3.6), { p: [0, 11.5, 0], c: 0xfff0c0, ch: 'x', jit: 0 });
-parts.push({ name: 'feu', b: f, pivot: [0, 11.5, 0], anim: [{ k: 'rot', axis: 'y', spin: true, sp: 0.8 }] });
-return { parts, bake };
-};
-MODELS['l6.jardin'] = ctx => {
-const b = K.make(7721),
-parts = [{ name: 'body', b }],
-n = Math.max(0, Math.min(5, (ctx && ctx.n) | 0)),
-S = [
-[0xffd98a, 'lanterne'],
-[0x7fd08a, 'gemme'],
-[0x8fc4ee, 'voile'],
-[0xff9a4a, 'epee'],
-[0xa9aeb5, 'masque']
-];
-b.add(K.cyl(6.4, 6.4, 0.15, 20), { p: [0, 0.08, 0], c: 0x6f9a4a, c2: 0x8fba6a, ch: 's', jit: 0.05 });
-for (let i = 0; i < 16; i++) {
-const a = (i / 16) * 2 * PI;
-if (Math.abs(((a + PI) % (2 * PI)) - PI) < 0.3) continue;
-b.add(K.box(2.3, 1.0, 0.8), {
-p: [Math.sin(a) * 6.2, 0.55, Math.cos(a) * 6.2],
-r: [0, a, 0],
-c: 0x2f6a3c,
-c2: 0x4f8a4c,
-ch: 's',
-jit: 0.08
-});
-}
-b.add(K.box(1.2, 0.05, 6.2), { p: [0, 0.18, 3.1], c: STF2, jit: 0.03 });
-b.add(K.cyl(0.35, 0.5, 3.0, 7), { p: [0, 1.5, 0], c: BOIS, c2: BOIS2, ch: 's' });
-for (let i = 0; i < 4; i++)
-b.add(K.ico(1.5 - i * 0.15, 1), {
-p: [Math.sin(i * 1.7) * 0.8, 3.6 + i * 0.4, Math.cos(i * 1.7) * 0.8],
-c: 0xe87aa8,
-c2: 0xf8b0c8,
-ch: 's',
-jit: 0.1
-});
-for (let i = 0; i < 5; i++) {
-const a = PI + ((i - 2) / 5) * 2.4,
-x = Math.sin(a) * 3.8,
-z = Math.cos(a) * 3.8;
-b.add(K.cyl(0.45, 0.55, 0.9, 8), { p: [x, 0.45, z], c: ST, c2: ST2 });
-if (i < n) {
-const [c, k] = S[i];
-if (k === 'lanterne') b.add(K.box(0.4, 0.55, 0.4), { p: [x, 1.2, z], c, ch: 'g', jit: 0 });
-else if (k === 'gemme') b.add(K.oct(0.32), { p: [x, 1.3, z], s: [1, 1.4, 1], c, ch: 'g', jit: 0 });
-else if (k === 'voile') b.add(K.box(0.7, 0.6, 0.05), { p: [x, 1.25, z], r: [0, a, 0.1], c, ch: 's', jit: 0 });
-else if (k === 'epee') b.add(K.box(0.1, 0.9, 0.06), { p: [x, 1.35, z], c, ch: 'g', jit: 0 });
-else b.add(K.sph(0.35, 8, 6), { p: [x, 1.25, z], s: [1, 1.2, 0.6], r: [0, a + PI, 0], c, ch: 's', jit: 0 });
-}
-}
-b.add(K.box(1.6, 0.4, 0.5), { p: [2.2, 0.45, 3.4], c: BOIS2, ch: 's' });
-return { parts, bake };
-};
-MODELS['l6.temple'] = ctx => {
-const el = (ctx && ctx.el) || 'feu',
-C = L6_ELC[el] || L6_ELC.feu,
-b = K.make(7731 + Object.keys(L6_ELC).indexOf(el)),
-parts = [{ name: 'body', b }];
-b.add(K.cyl(2.6, 2.9, 0.5, 8), { p: [0, 0.25, 0], c: STF, c2: STF2 });
-b.add(K.cyl(2.3, 2.3, 0.3, 8), { p: [0, 0.65, 0], c: ST, c2: ST2 });
-for (let i = 0; i < 4; i++) {
-const a = (i / 4) * 2 * PI + PI / 4;
-colonne(b, Math.sin(a) * 1.8, Math.cos(a) * 1.8, 3.0, 0.2, 0.8);
-}
-b.add(K.cyl(2.4, 2.4, 0.4, 8), { p: [0, 4.0, 0], c: C[0], c2: C[1], ch: 's' });
-b.add(K.dome(2.0, 8, 4), { p: [0, 4.2, 0], c: C[0], c2: C[1], ch: 's', jit: 0.02 });
-b.add(K.oct(0.3), { p: [0, 6.4, 0], c: OR, ch: 's', jit: 0 });
-b.add(K.cyl(0.55, 0.65, 1.0, 8), { p: [0, 1.3, 0], c: ST, c2: ST2 });
-const o = K.make(7739);
-o.add(K.sph(0.42, 10, 8), { p: [0, 2.25, 0], c: C[1], ch: 'g', jit: 0 });
-parts.push({ name: 'orbe', b: o, pivot: [0, 2.25, 0], anim: [{ k: 'pos', axis: 'y', amp: 0.12, sp: 2 }] });
-return { parts, bake };
-};
-MODELS['l6.auberge'] = () => {
-const b = K.make(7741),
-parts = [{ name: 'body', b }];
-b.add(K.box(7.0, 0.4, 4.8), { p: [0, 0.2, -1.4], c: STF, c2: STF2 });
-b.add(K.box(6.4, 2.6, 4.2), { p: [0, 1.7, -1.4], c: ST, c2: ST2, jit: 0.03 });
-b.add(K.box(6.8, 2.4, 4.6), { p: [0, 4.2, -1.4], c: 0xefe3c8, c2: 0xf6ecd8, ch: 's', jit: 0.02 });
-for (const x of [-3.3, -1.1, 1.1, 3.3])
-b.add(K.box(0.2, 2.4, 0.1), { p: [x, 4.2, 0.92], c: BOISF, ch: 's', jit: 0 });
-b.add(K.box(6.8, 0.18, 0.1), { p: [0, 3.05, 0.92], c: BOISF, ch: 's', jit: 0 });
-toit2(b, 5.4, 6.8, 4.6, 2.4);
-b.add(K.box(0.8, 2.0, 0.8), { p: [2.2, 7.0, -2.0], c: STF, c2: STF2 });
-porte(b, 0, 0.4, 0.72, 0, 1.3, 2.2);
-for (const x of [-2.2, 2.2]) fenetre(b, x, 1.8, 0.75, 0, 0.9, 0.9);
-for (const x of [-2.2, 0, 2.2]) fenetre(b, x, 4.3, 0.98, 0, 0.8, 0.8);
-b.add(K.box(1.4, 0.1, 0.1), { p: [3.7, 3.2, 1.0], c: FER, ch: 's', jit: 0 });
-const e = K.make(7742);
-e.add(K.box(1.0, 0.8, 0.08), { p: [4.0, 2.7, 1.0], c: BOIS2, c2: 0xa87a48, ch: 's' });
-e.add(K.cyl(0.22, 0.22, 0.45, 8), { p: [4.0, 2.7, 1.06], c: OR, ch: 's', jit: 0 });
-parts.push({
-name: 'enseigne',
-b: e,
-pivot: [4.0, 3.15, 1.0],
-anim: [{ k: 'rot', axis: 'x', amp: 0.07, sp: 1.7 }]
-});
-b.add(K.box(2.0, 0.4, 0.5), { p: [-2.0, 0.6, 1.6], c: BOIS2, ch: 's' });
-b.add(K.cyl(0.4, 0.35, 0.9, 9), { p: [-3.8, 0.85, 1.2], c: BOIS, c2: BOIS2, ch: 's' });
-return { parts, bake };
-};
-MODELS['l6.couture'] = () => {
-const b = K.make(7751),
-parts = [{ name: 'body', b }];
-b.add(K.box(4.2, 0.3, 3.4), { p: [0, 0.15, -0.6], c: STF, c2: STF2 });
-b.add(K.box(3.8, 3.0, 2.6), { p: [0, 1.8, -1.0], c: ST, c2: ST2, jit: 0.03 });
-toit2(b, 3.3, 3.8, 2.6, 1.3, 0x7a55c8, 0x9a75e8);
-for (let i = 0; i < 5; i++)
-b.add(K.box(0.76, 0.08, 1.3), {
-p: [-1.52 + i * 0.76, 2.75, 0.85],
-r: [-0.35, 0, 0],
-c: i % 2 ? 0xf3ecdc : 0xe87aa8,
+CEL.terrasse(b, -X - 0.5, X + 0.5, ZB - 0.5, ZP - 0.5, T, or);
+const Tc = CEL.bloc(b, cx - cw, cx + cw, cz - cw, cz + cw, T, 9 * g, { fen: false, or, frise: ROUGE });
+b.add(K.box(2 * cw - 0.4, 0.5, 2 * cw - 0.4), { p: [cx, Tc + 0.2, cz], c: BR, c2: BRL, ch: 'g', jit: 0 });
+for (const sx of [-1, 1])
+for (const sz of [-1, 1])
+b.add(K.cone(0.35 * g, 1.4 * g, 4), {
+p: [cx + sx * (cw + 0.2), Tc + 0.7 * g, cz + sz * (cw + 0.2)],
+c: C.DOR,
+c2: C.DORL,
 ch: 's',
 jit: 0
 });
-fenetre(b, -0.9, 1.7, 0.32, 0, 1.0, 1.0);
-porte(b, 0.9, 0.3, 0.3, 0, 0.9, 1.9);
-b.add(K.cyl(0.05, 0.05, 1.2, 5), { p: [-1.6, 0.9, 1.4], c: BOISF, ch: 's' });
-b.add(K.cone(0.5, 1.1, 8), { p: [-1.6, 1.15, 1.4], c: 0x3f8fd9, c2: 0x8fd0ff, ch: 's' });
-b.add(K.cyl(0.2, 0.28, 0.5, 8), { p: [-1.6, 1.85, 1.4], c: 0x3f8fd9, ch: 's' });
-[0xd9503f, 0xe8b83a, 0x2f8a5c].forEach((c, i) =>
-b.add(K.cyl(0.18, 0.18, 1.1, 8), { p: [1.6, 0.5 + i * 0.36, 1.1], r: [0, 0, PI / 2], c, ch: 's', jit: 0 })
+const [fx, , fz] = Y.foyer,
+s = 1 + 0.3 * g;
+b.group({ p: [fx, F, fz], s: [s, s, s] }, q => {
+q.add(K.box(2.6, 1.0, 1.8), { p: [0, 0.5, 0], c: C.MARD, c2: C.MAR, jit: 0.02 });
+q.add(K.box(2.7, 0.12, 1.9), { p: [0, 1.02, 0], c: C.DOR, ch: 's', jit: 0 });
+q.add(K.box(2.2, 0.16, 1.4), { p: [0, 1.1, 0], c: BR, c2: BRL, ch: 'g', jit: 0 });
+for (let i = 0; i < 6; i++)
+q.add(K.oct(0.18), {
+p: [-0.6 + (i % 3) * 0.6, 1.28, -0.3 + Math.floor(i / 3) * 0.6],
+c: BRL,
+ch: 'g',
+jit: 0
+});
+q.add(K.cone(1.9, 1.8, 4), { p: [0, 3.1, 0], r: [0, PI / 4, 0], c: C.MAR, c2: C.MARD, jit: 0 });
+q.add(K.cyl(0.4, 0.4, 8, 8), { p: [0, 7.9, 0], c: C.MARD, jit: 0 });
+q.add(K.box(1.0, 0.5, 0.7), { p: [-1.9, 0.8, 0.4], r: [0, 0.5, 0.2], c: 0x7a4a2a, c2: 0x9a6a3a, ch: 's' });
+});
+b.group({ p: [X * 0.4, F, fz], s: [s, s, s] }, q => {
+q.add(K.cyl(0.5, 0.58, 0.8, 10), { p: [0, 0.4, 0], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+q.add(K.box(0.5, 0.3, 0.35), { p: [0, 0.95, 0], c: FER, ch: 's' });
+q.add(K.box(1.2, 0.34, 0.5), { p: [0, 1.27, 0], c: FER, c2: FER2, ch: 's' });
+q.add(K.cone(0.24, 0.6, 6), { p: [0.9, 1.3, 0], r: [0, 0, -PI / 2], c: FER, ch: 's' });
+q.add(K.cyl(0.5, 0.42, 0.6, 9), { p: [1.6, 0.3, 0.9], c: BOIS, ch: 's' });
+q.add(K.cyl(0.43, 0.43, 0.06, 9), { p: [1.6, 0.58, 0.9], c: EAU, c2: EAU2, ch: 's', jit: 0 });
+});
+b.group({ p: [X * 0.62, F, ZF + 0.1], s: [s, s, 1] }, q => {
+q.add(K.box(2.6, 0.15, 0.3), { p: [0, 0.9, 0.1], c: C.DOR, ch: 's', jit: 0 });
+[-0.8, -0.2].forEach(x => {
+q.add(K.box(0.12, 1.6, 0.06), { p: [x, 2.0, 0.12], c: 0xd8dde6, ch: 's', jit: 0 });
+q.add(K.box(0.5, 0.1, 0.1), { p: [x, 1.2, 0.12], c: C.DOR, ch: 's', jit: 0 });
+});
+q.add(K.cyl(0.5, 0.5, 0.1, 12), { p: [0.8, 2.0, 0.15], r: [PI / 2, 0, 0], c: ROUGE, c2: C.DOR, ch: 's' });
+q.add(K.torus(0.5, 0.05, 4, 14), { p: [0.8, 2.0, 0.22], c: C.DOR, ch: 's', jit: 0 });
+});
+if (L >= 2) {
+for (const sx of [-1, 1]) CEL.lanterne(b, [sx * (pw / 2 + 2.2), F, ZP + 1.2], or);
+b.group({ p: [0, F + H * 0.62, ZP - 0.6], s: [g, g, g] }, q => {
+for (const sx of [-1, 1]) {
+q.add(K.box(0.18, 3.2, 0.1), { p: [0, 0, 0], r: [0, 0, sx * 0.6], c: 0xe8ecf2, ch: 's', jit: 0 });
+q.add(K.box(0.9, 0.16, 0.16), { p: [sx * 0.85, -1.2, 0], r: [0, 0, sx * 0.6], c: C.DOR, ch: 's', jit: 0 });
+}
+});
+}
+if (L >= 3)
+b.group({ p: [X * 0.35, T, (ZB + ZF) / 2], s: [g, g, g] }, q => {
+q.add(K.cyl(2.2, 2.5, 0.8, 16), { p: [0, 0.4, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+for (let k = 0; k < 3; k++) {
+const a = (k * TWO) / 3;
+q.add(K.box(0.3, 1.8, 0.3), { p: [Math.sin(a) * 1.3, 1.7, Math.cos(a) * 1.3], c: C.MARD, jit: 0 });
+}
+q.add(
+K.lathe(
+[
+[0.02, 2.4],
+[1.0, 2.4],
+[1.6, 2.9],
+[1.8, 3.8],
+[1.65, 3.9],
+[0.02, 3.6]
+],
+16
+),
+{ c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
 );
-return { parts, bake };
-};
-MODELS['l6.garde'] = () => {
-const b = K.make(7761),
-parts = [{ name: 'body', b }];
-b.add(K.box(3.0, 0.4, 3.0), { p: [0, 0.2, 0], c: STF, c2: STF2 });
-b.add(K.box(2.4, 6.4, 2.4), { p: [0, 3.6, 0], c: ST, c2: ST2, jit: 0.03 });
-b.add(K.box(2.9, 0.4, 2.9), { p: [0, 6.95, 0], c: STF, c2: STF2 });
-for (let i = 0; i < 8; i++) {
-const s = i % 2 ? 1 : -1,
-k = Math.floor(i / 2);
-const p = k % 2 ? [s * 1.25, 7.45, (k < 2 ? -1 : 1) * 0.6] : [(k < 2 ? -1 : 1) * 0.6, 7.45, s * 1.25];
-b.add(K.box(0.5, 0.6, 0.5), { p, c: ST, c2: ST2 });
+q.add(K.cyl(1.55, 1.55, 0.12, 16), { p: [0, 3.7, 0], c: BRL, c2: BR, ch: 'g', jit: 0 });
+});
+if (L >= 4) {
+const p = [cx, T + 5 * g, cz + cw + 0.35];
+CEL.tourne(parts, 7602, 'roue', p, 'z', 0.4, w => CEL.engrenage(w, p, 1.5 * g, 10, 'z', 0.2));
 }
-b.add(K.box(0.5, 0.8, 0.12), { p: [0, 4.6, 1.22], c: 0x2a3244, ch: 's', jit: 0 });
-porte(b, 0, 0.4, 1.22, 0, 0.9, 1.7);
-b.add(K.cyl(0.35, 0.22, 0.4, 8), { p: [0.6, 7.4, -0.6], c: FER, ch: 's' });
-b.add(K.cone(0.3, 0.5, 6), { p: [0.6, 7.8, -0.6], c: 0xff7a2a, ch: 'g', jit: 0 });
-fanion(b, parts, -0.8, 7.1, -0.8, 0xd9503f, 7762);
-return { parts, bake };
+if (L >= 5)
+for (const sx of [-1, 1])
+b.group({ p: [sx * (pw / 2 + 1.6), F + H - 1.4, ZF + 0.25], s: [g, g, 1] }, q =>
+CEL.banniere(q, [0, 0, 0], 0, 4.6, ROUGE)
+);
+if (or) CEL.cristalFl(parts, 7605, [cx, Tc + 5 * g, cz], g);
+return { parts: [{ name: 'body', b }].concat(parts), bake: { ground: 0.15, groundH: 0.9 } };
+};
+const L6_BAINS_M = {
+lay: L => {
+L = Math.max(1, Math.min(6, L | 0 || 1));
+const g = 1.3 * (1 + 0.1 * (L - 1)),
+F = 1.2 + g,
+X = 9 * g,
+ZB = -8 * g,
+ZF = 2 * g,
+ZP = ZF + 3 + 1.5 * g,
+H = 7 * g,
+zq = ZP + 1.5 + 2.6 * g,
+z0 = ZB - 2,
+z1 = ZP + 3 + 5.2 * g,
+nP = Math.max(2, Math.ceil(F / 0.35));
+return {
+L,
+g,
+F,
+X,
+ZB,
+ZF,
+ZP,
+H,
+zq,
+W: 2 * X + 7,
+z0,
+z1,
+zp: z1 + nP * 0.75,
+vap: [X / 2 + 0.6, F + 0.8, zq]
+};
+}
+};
+window.L6_BAINS_M = L6_BAINS_M;
+MODELS['l6.bains'] = ctx => {
+const { PI, TWO, C } = CEL,
+Y = L6_BAINS_M.lay(ctx && ctx.lvl),
+{ L, g, F, X, ZB, ZF, ZP, H, zq, W, z0, z1 } = Y,
+or = L >= 6,
+b = K.make(7611),
+parts = [],
+BL = 0x3a7ab8,
+VB = 0x8fc4ee,
+VBL = 0xd8eefc,
+pw = 3.2 + g,
+ph = 4.4 + 1.1 * g,
+hf = 3 * g;
+CEL.socle(b, W, z1 - z0, (z1 + z0) / 2, F, pw + 2);
+const T = CEL.salle(b, {
+X,
+zb: ZB,
+zf: ZF,
+F,
+H,
+pw,
+ph,
+nf: Math.round(2.6 * g),
+or,
+glow: 0x4fb8e8,
+glowl: 0xbfeaff
+});
+CEL.portique(b, { X, zf: ZF, zp: ZP, F, H, n: 6, or, tympan: BL, hf, r: 0.5 * Math.pow(g, 0.7) });
+const yM = F + H + 0.9 + hf * 0.38;
+b.add(K.cyl(1.2 * g, 1.2 * g, 0.3, 16), {
+p: [0, yM, ZP + 0.35],
+r: [PI / 2, 0, 0],
+c: C.DOR,
+c2: C.DORL,
+ch: 's',
+jit: 0
+});
+b.add(K.oct(0.7 * g), { p: [0, yM, ZP + 0.6], s: [1, 1.5, 0.5], c: VB, c2: VBL, ch: 'g', jit: 0 });
+CEL.terrasse(b, -X - 0.5, X + 0.5, ZB - 0.5, ZP - 0.5, T, or);
+const zc = (ZB + ZF) / 2,
+Rd = 5 * g;
+let top = 0;
+b.group({ p: [0, 0, zc] }, q => {
+q.add(K.cyl(Rd + 0.6, Rd + 0.8, 2.2 * g, 20), { p: [0, T + 1.1 * g, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+q.add(K.torus(Rd + 0.7, 0.12, 4, 32), { p: [0, T + 2.2 * g, 0], r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+top = CEL.dome(q, T + 2.2 * g, Rd, true, false, VB, VBL);
+});
+const lq = X - 2.4,
+pq = 5.2 * g;
+for (const sx of [-1, 1]) {
+const x = sx * (X / 2 + 0.6);
+b.add(K.box(lq, 0.7, pq), { p: [x, F + 0.35, zq], c: C.MAR, c2: C.MARD, jit: 0.02 });
+b.add(K.box(lq + 0.1, 0.12, pq + 0.1), { p: [x, F + 0.72, zq], c: C.DOR, ch: 's', jit: 0 });
+b.add(K.box(lq - 0.9, 0.1, pq - 0.9), { p: [x, F + 0.76, zq], c: EAU, c2: EAU2, ch: 's', jit: 0 });
+}
+if (L >= 2)
+for (const sx of [-1, 1]) {
+CEL.lanterne(b, [sx * (pw / 2 + 1.4), F, z1 - 0.8], or);
+for (const dz of [-1, 1]) {
+const x = sx * (X / 2 + 0.6 + lq / 2 - 0.3),
+z = zq + dz * (pq / 2 - 0.3);
+b.add(K.cyl(0.3, 0.45, 1.0, 8), { p: [x, F + 1.2, z], c: C.MAR, jit: 0 });
+b.add(
+K.lathe(
+[
+[0.02, 0],
+[0.5, 0.05],
+[0.8, 0.5],
+[0.7, 0.6],
+[0.02, 0.45]
+],
+12
+),
+{ p: [x, F + 1.7, z], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
+);
+}
+}
+if (L >= 3)
+for (const sx of [-1, 1])
+b.group({ p: [sx * (X / 2 + 0.6), F + 0.7, zq], s: [g, g, g] }, q => {
+q.add(K.cyl(0.25, 0.35, 1.6, 8), { p: [0, 0.8, 0], c: C.MAR, jit: 0 });
+q.add(
+K.lathe(
+[
+[0.02, 1.6],
+[0.9, 1.7],
+[1.2, 2.1],
+[1.05, 2.2],
+[0.02, 2.0]
+],
+14
+),
+{ c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
+);
+q.add(K.cone(0.35, 1.6, 8), { p: [0, 2.9, 0], c: VBL, c2: VB, ch: 'g', jit: 0 });
+});
+if (L >= 4) {
+const p = [0, top + 0.6 * g, zc];
+CEL.tourne(parts, 7612, 'gouttes', p, 'y', 0.45, w => {
+const Ra = 2.6 * g;
+w.add(K.torus(Ra, 0.06 * g, 4, 32), { p, r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+for (let k = 0; k < 8; k++) {
+const a = (k * TWO) / 8;
+w.add(K.oct(0.32 * g), {
+p: [Math.sin(a) * Ra, p[1], zc + Math.cos(a) * Ra],
+s: [1, 1.5, 1],
+c: VB,
+c2: VBL,
+ch: 'g',
+jit: 0
+});
+}
+});
+}
+if (L >= 5)
+for (const sx of [-1, 1])
+b.group({ p: [sx * (pw / 2 + 1.6), F + H - 1.4, ZF + 0.25], s: [g, g, 1] }, q =>
+CEL.banniere(q, [0, 0, 0], 0, 4.2, BL)
+);
+if (or) CEL.cristalFl(parts, 7615, [0, top + 4 * g, zc], g);
+return { parts: [{ name: 'body', b }].concat(parts), bake: { ground: 0.15, groundH: 0.9 } };
+};
+const L6_TEMPLE_M = {
+lay: L => {
+L = Math.max(1, Math.min(6, L | 0 || 1));
+const g = 1.3 * (1 + 0.1 * (L - 1)),
+F = 1.2 + g,
+X = 10 * g,
+ZB = -9 * g,
+ZF = 3 * g,
+ZP = ZF + 3 + 1.5 * g,
+z0 = ZB - 2,
+z1 = ZP + 2,
+nP = Math.max(2, Math.ceil(F / 0.35));
+return { L, g, F, X, ZB, ZF, ZP, H: 10 * g, W: 2 * X + 9, z0, z1, zp: z1 + nP * 0.75, xs: X + 1.2 + 6.6 };
+}
+};
+window.L6_TEMPLE_M = L6_TEMPLE_M;
+MODELS['l6.temple'] = ctx => {
+const { PI, TWO, C } = CEL,
+el = (ctx && ctx.el) || 'feu',
+E = L6_ELC[el] || L6_ELC.feu,
+Y = L6_TEMPLE_M.lay(ctx && ctx.lvl),
+{ L, g, F, X, ZB, ZF, ZP, H, W, z0, z1 } = Y,
+or = L >= 6,
+b = K.make(7731 + Object.keys(L6_ELC).indexOf(el)),
+parts = [],
+pw = 3.5 + g,
+ph = 5 + 1.2 * g,
+hf = 3.6 * g;
+CEL.socle(b, W, z1 - z0, (z1 + z0) / 2, F, 2 * X - 6);
+const T = CEL.salle(b, { X, zb: ZB, zf: ZF, F, H, pw, ph, nf: Math.round(3 * g), or, glow: E[0], glowl: E[1] });
+CEL.portique(b, { X, zf: ZF, zp: ZP, F, H, n: or ? 8 : 6, or, tympan: E[0], hf, r: 0.55 * Math.pow(g, 0.7) });
+const yM = F + H + 0.9 + hf * 0.38;
+b.add(K.cyl(1.3 * g, 1.3 * g, 0.3, 16), {
+p: [0, yM, ZP + 0.35],
+r: [PI / 2, 0, 0],
+c: C.DOR,
+c2: C.DORL,
+ch: 's',
+jit: 0
+});
+b.add(K.oct(0.75 * g), { p: [0, yM, ZP + 0.6], s: [1, 1.3, 0.5], c: E[1], c2: E[0], ch: 'g', jit: 0 });
+CEL.terrasse(b, -X - 0.5, X + 0.5, ZB - 0.5, ZP - 0.5, T, or, 'd');
+CEL.balustrade(b, X + 0.5, ZB + 3, X + 0.5, ZP - 0.5, T, or);
+{
+const xi = X + 1.2,
+za = ZB + 1.8,
+rise = T - F;
+b.add(K.box(8, F, rise * 1.5 + 6), { p: [xi + 2.6, F / 2, za + rise * 0.7], c: C.MAR, c2: C.MARD, jit: 0.02 });
+CEL.monte(b, { s: 1, xi, xb: X + 0.5, w: 2.8, z0: Math.min(ZP - 1, za + rise * 1.45), z1: za, y0: F, y1: T });
+}
+const zc = (ZB + ZF) / 2;
+b.group({ p: [0, T, zc], s: [g, g, g] }, q => {
+q.add(K.cyl(3.0, 3.4, 1.6, 20), { p: [0, 0.8, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+q.add(K.torus(3.05, 0.1, 4, 28), { p: [0, 1.6, 0], r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+q.add(
+K.lathe(
+[
+[0.02, 1.6],
+[1.2, 1.6],
+[0.9, 2.2],
+[1.1, 2.9],
+[3.0, 3.6],
+[3.6, 4.4],
+[3.3, 4.5],
+[0.02, 3.9]
+],
+18
+),
+{ c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
+);
+for (let k = 0; k < 6; k++) {
+const a = (k * TWO) / 6;
+q.add(K.oct(0.45), {
+p: [Math.sin(a) * 2.4, 4.6, Math.cos(a) * 2.4],
+s: [1, 1.8, 1],
+c: E[1],
+ch: 'g',
+jit: 0
+});
+}
+});
+{
+const yc = T + 8.2 * g,
+cr = K.make(7741);
+cr.add(K.oct(1.7 * g), { p: [0, yc, zc], s: [1, 1.8, 1], c: E[0], c2: E[1], ch: 'g', jit: 0 });
+if (or)
+cr.add(K.torus(2.6 * g, 0.09 * g, 4, 28), {
+p: [0, yc, zc],
+r: [PI / 2 + 0.35, 0, 0],
+c: C.DORL,
+ch: 's',
+jit: 0
+});
+parts.push({
+name: 'cristal',
+b: cr,
+parent: 'body',
+pivot: [0, yc, zc],
+anim: [
+{ k: 'rot', axis: 'y', spin: true, sp: 0.4 },
+{ k: 'pos', axis: 'y', amp: 0.3 * g, sp: 1.1 }
+]
+});
+if (L >= 4)
+CEL.tourne(parts, 7742, 'runes', [0, yc, zc], 'y', -0.3, w => {
+const R = 4.2 * g;
+w.add(K.torus(R, 0.07 * g, 4, 36), { p: [0, yc, zc], r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+for (let k = 0; k < 10; k++) {
+const a = (k * TWO) / 10;
+w.add(K.box(0.8 * g, 1.0 * g, 0.1), {
+p: [Math.sin(a) * R, yc + 0.2 * g, zc + Math.cos(a) * R],
+r: [0, a, 0],
+c: E[0],
+c2: E[1],
+ch: 'g',
+jit: 0
+});
+}
+});
+}
+for (const s of [-1, 1]) {
+CEL.lanterne(b, [s * (pw / 2 + 2.2), F, ZP + 1.2], or);
+if (L >= 2) {
+const x = s * (pw / 2 + 5.4);
+b.add(K.cyl(0.35, 0.45, 1.2, 8), { p: [x, F + 0.6, ZP + 1.2], c: C.MAR, jit: 0 });
+b.add(K.cyl(1.0, 0.45, 0.6, 12), { p: [x, F + 1.5, ZP + 1.2], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+b.add(K.cone(0.7, 1.8, 7), { p: [x, F + 2.7, ZP + 1.2], c: E[0], c2: E[1], ch: 'g', jit: 0.04 });
+}
+}
+if (L >= 3) {
+const yb = F + H + 0.9;
+for (const [x, y] of [
+[-X - 0.3, yb],
+[X + 0.3, yb],
+[0, yb + hf]
+]) {
+b.add(K.cyl(0.5 * g, 0.6 * g, 0.5 * g, 8), { p: [x, y + 0.25 * g, ZP], c: C.DOR, ch: 's', jit: 0 });
+b.add(K.cone(0.5 * g, 1.6 * g, 6), { p: [x, y + 1.3 * g, ZP], c: E[0], c2: E[1], ch: 'g', jit: 0.04 });
+}
+}
+if (L >= 5)
+for (const s of [-1, 1])
+b.group({ p: [s * (pw / 2 + 2.6), F + H - 1.6, ZF + 0.45], s: [g, g, 1] }, q =>
+CEL.banniere(q, [0, 0, 0], 0, 4.5, E[0])
+);
+return { parts: [{ name: 'body', b }].concat(parts), bake: { ground: 0.15, groundH: 0.9 } };
+};
+const L6_GARDE_M = {
+lay: L => {
+L = Math.max(1, Math.min(6, L | 0 || 1));
+const g = 1.3 * (1 + 0.1 * (L - 1)),
+F = 1 + 0.8 * g,
+R = 4 * g,
+W = 8 * g + 7,
+nP = Math.max(2, Math.ceil(F / 0.35));
+return { L, g, F, R, W, H: F + 16 * g, z0: -W / 2, zp: W / 2 + nP * 0.75 };
+}
+};
+window.L6_GARDE_M = L6_GARDE_M;
+MODELS['l6.garde'] = ctx => {
+const { PI, TWO, C } = CEL,
+Y = L6_GARDE_M.lay(ctx && ctx.lvl),
+{ L, g, F, R, W, H } = Y,
+or = L >= 6,
+b = K.make(7761),
+parts = [],
+r2 = R * 0.62,
+H2 = H + 1.2 + 6 * g;
+CEL.socle(b, W, W, 0, F, 3 + g);
+CEL.tour(b, { x: 0, z: 0, R, y0: F, H, or, nf: 4, yf: [F + 6 * g, F + 11.5 * g], bands: [F + 3.2 * g, H - 0.3] });
+b.group({ p: [0, F, R - 0.05] }, q => {
+CEL.plat(q, CEL.archP(1.6 + 0.3 * g, 2.6 + 0.6 * g, 8), 0, 0.5, { c: C.MARD, jit: 0 });
+CEL.plat(q, CEL.archP(1.2 + 0.3 * g, 2.3 + 0.6 * g, 8), 0.3, 0.3, { c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+});
+b.add(K.cyl(R + 1.6, R, 1.4, 20), { p: [0, H + 0.1, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+b.add(K.cyl(R + 1.7, R + 1.7, 0.5, 20), { p: [0, H + 1.0, 0], c: C.MARD, jit: 0 });
+b.add(K.torus(R + 1.75, 0.1, 4, 32), {
+p: [0, H + 1.25, 0],
+r: [PI / 2, 0, 0],
+c: or ? C.DORL : C.DOR,
+ch: 's',
+jit: 0
+});
+{
+const nc = Math.round((TWO * (R + 1.4)) / 1.7);
+for (let k = 0; k < nc; k++) {
+const a = (k * TWO) / nc;
+b.add(K.box(0.9, 1.2, 0.6), {
+p: [Math.sin(a) * (R + 1.45), H + 1.85, Math.cos(a) * (R + 1.45)],
+r: [0, a, 0],
+c: C.MAR,
+jit: 0
+});
+}
+}
+const top = CEL.tour(b, {
+x: 0,
+z: 0,
+R: r2,
+y0: H + 1.2,
+H: H2,
+or,
+nf: 4,
+yf: [H + 1.2 + 3.2 * g],
+toit: 'cone'
+});
+{
+const yf = (H + 1.2 + H2) / 2 + 0.6 * g,
+f = K.make(7762);
+for (let k = 0; k < 4; k++) {
+const a = (k * TWO) / 4 + PI / 4;
+f.add(K.oct(0.55 * g), {
+p: [Math.sin(a) * (r2 + 0.3), yf, Math.cos(a) * (r2 + 0.3)],
+s: [1, 1.6, 1],
+c: C.VIT,
+c2: C.VITL,
+ch: 'g',
+jit: 0
+});
+}
+f.add(K.oct(0.7 * g), { p: [0, top + 1.2 * g, 0], s: [1, 1.7, 1], c: C.VIT, c2: C.VITL, ch: 'g', jit: 0 });
+parts.push({
+name: 'guet',
+b: f,
+parent: 'body',
+pivot: [0, top, 0],
+anim: [{ k: 'pos', axis: 'y', amp: 0.1 * g, sp: 1.4 }]
+});
+}
+if (L >= 2) {
+for (const sx of [-1, 1])
+for (const sz of [-1, 1]) CEL.lanterne(b, [sx * (W / 2 - 1.2), F, sz * (W / 2 - 1.2)], or);
+for (let k = 0; k < 4; k++) {
+const a = (k * TWO) / 4 + PI / 4;
+b.group({ p: [Math.sin(a) * (R + 0.1), H - 0.6, Math.cos(a) * (R + 0.1)], r: [0, a, 0], s: [g, g, 1] }, q =>
+CEL.banniere(q, [0, 0, 0], 0, 4.2, 0x2a3a7a)
+);
+}
+}
+if (L >= 3)
+for (let k = 0; k < 4; k++) {
+const a = (k * TWO) / 4,
+x = Math.sin(a) * (R + 0.6),
+z = Math.cos(a) * (R + 0.6);
+b.add(K.cyl(0.7, 0.35, 0.6, 10), { p: [x, H + 1.6, z], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+b.add(K.cone(0.5, 1.4, 6), { p: [x, H + 2.6, z], c: C.VIT, c2: C.VITL, ch: 'g', jit: 0.04 });
+}
+if (L >= 4) {
+const p = [0, (H + 1.2 + H2) / 2, 0];
+CEL.tourne(parts, 7763, 'anneau', p, 'y', 0.5, w => {
+const Ra = r2 + 1.6;
+w.add(K.torus(Ra, 0.07 * g, 4, 32), { p, r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+for (let k = 0; k < 8; k++) {
+const a = (k * TWO) / 8;
+w.add(K.box(0.6 * g, 0.8 * g, 0.08), {
+p: [Math.sin(a) * Ra, p[1], Math.cos(a) * Ra],
+r: [0, a, 0],
+c: C.VIT,
+c2: C.VITL,
+ch: 'g',
+jit: 0
+});
+}
+});
+}
+if (L >= 5)
+for (const s of [-1, 1]) {
+const x = s * (R + 1.2);
+b.add(K.cyl(1.2, 0.4, 1.6, 12), { p: [x, H - 0.4, 0], c: C.MAR, jit: 0 });
+CEL.tour(b, { x, z: 0, R: 1.1, y0: H + 0.4, H: H + 4.2, or, nf: 2, yf: [H + 2.4], toit: 'cone' });
+}
+if (or) CEL.cristalFl(parts, 7765, [0, top + 5 * g, 0], g);
+return { parts: [{ name: 'body', b }].concat(parts), bake: { ground: 0.15, groundH: 0.9 } };
 };
 MODELS['l6.statue'] = ctx => {
 const i = (ctx && ctx.i) | 0,
@@ -82609,16 +82522,1408 @@ parts.push({ name: 'ailes', b: a, pivot: [0, 0.85, 0], anim: [{ k: 'scl', axis: 
 return { parts, bake: { ground: 0, groundH: 0 } };
 };
 }
+{
+const { PI, TWO, C } = CEL,
+MES = window.L6_MES || (window.L6_MES = {}),
+EAU = 0x5fb8d8,
+EAU2 = 0x9adcf0,
+BOIS = 0x6e4f33,
+BOISF = 0x5e3f22,
+SABLE = 0xe8d6a0,
+SABLE2 = 0xf3e6bc,
+niv = L => Math.max(1, Math.min(6, L | 0 || 1)),
+gOf = (L, k) => 1.3 * (k || 1) * (1 + 0.1 * (L - 1)),
+nPer = F => Math.max(2, Math.ceil(F / 0.35)),
+fin = (b, parts) => ({ parts: [{ name: 'body', b }].concat(parts), bake: { ground: 0.15, groundH: 0.9 } });
+const layHall = o => L => {
+L = niv(L);
+const g = gOf(L, o.k),
+F = 1.2 + g,
+X = o.x * g,
+ZB = o.zb * g,
+ZF = o.zf * g,
+ZP = ZF + 3 + 1.5 * g,
+z0 = ZB - 2,
+z1 = ZP + 2;
+return { L, g, F, X, ZB, ZF, ZP, H: o.h * g, W: 2 * X + 7, z0, z1, zp: z1 + nPer(F) * 0.75 };
+};
+const hall = (b, Y, o) => {
+const { L, g, F, X, ZB, ZF, ZP, H, W, z0, z1 } = Y,
+or = L >= 6,
+pw = 3.2 + g,
+ph = 4.6 + 1.1 * g,
+hf = 3.2 * g;
+CEL.socle(b, W, z1 - z0, (z1 + z0) / 2, F, pw + 2);
+const T = CEL.salle(b, {
+X,
+zb: ZB,
+zf: ZF,
+F,
+H,
+pw,
+ph,
+nf: Math.round(2.4 * g),
+or,
+glow: o.glow[0],
+glowl: o.glow[1]
+});
+CEL.portique(b, {
+X,
+zf: ZF,
+zp: ZP,
+F,
+H,
+n: X > 8.5 * g ? 6 : 4,
+or,
+tympan: o.tympan,
+hf,
+r: 0.55 * Math.pow(g, 0.7)
+});
+const yM = F + H + 0.9 + hf * 0.38;
+b.add(K.cyl(1.2 * g, 1.2 * g, 0.3, 16), {
+p: [0, yM, ZP + 0.35],
+r: [PI / 2, 0, 0],
+c: C.DOR,
+c2: C.DORL,
+ch: 's',
+jit: 0
+});
+b.group({ p: [0, yM, ZP + 0.55], s: [g, g, g] }, q => {
+if (o.embleme) o.embleme(q);
+else q.add(K.oct(0.55), { s: [1, 1.4, 0.4], c: o.glow[1], c2: o.glow[0], ch: 'g', jit: 0 });
+});
+if (o.terrasse !== false) CEL.terrasse(b, -X - 0.5, X + 0.5, ZB - 0.5, ZP - 0.5, T, or);
+if (L >= 2) for (const sx of [-1, 1]) CEL.lanterne(b, [sx * (pw / 2 + 1.4), F, z1 - 0.8], or);
+if (L >= 5)
+for (const sx of [-1, 1])
+b.group({ p: [sx * (pw / 2 + 1.6), F + H - 1.4, ZF + 0.25], s: [g, g, 1] }, q =>
+CEL.banniere(q, [0, 0, 0], 0, 4.2, o.tympan)
+);
+return { T, pw, ph, yM, zc: (ZB + ZF) / 2, or };
+};
+const layRond = o => L => {
+L = niv(L);
+const g = gOf(L, o.k),
+F = 1 + 0.8 * g,
+R = o.R * g,
+e = R + 1.6;
+return { L, g, F, R, W: 2 * e, z0: -e, zp: e + nPer(F) * 0.75 };
+};
+const socleR = (b, Y) => CEL.socleRond(b, Y.R, Y.F, 3 + Y.g);
+const anneau = (R, n, r, trou) => {
+const L = [];
+for (let i = 0; i < n; i++) {
+const a = (i / n) * TWO;
+if (trou && Math.abs(((a + PI) % TWO) - PI) < trou) continue;
+L.push([Math.sin(a) * R, Math.cos(a) * R, r]);
+}
+return L;
+};
+MES.biblio = { lay: layHall({ k: 1, x: 8, zb: -7, zf: 2, h: 8 }) };
+MODELS['l6.biblio'] = ctx => {
+const Y = MES.biblio.lay(ctx && ctx.lvl),
+{ L, g, X, ZB } = Y,
+b = K.make(7621),
+parts = [];
+const { T, zc, or } = hall(b, Y, {
+glow: [C.VIT, C.VITL],
+tympan: C.NUIT,
+embleme: q => {
+for (const s of [-1, 1])
+q.add(K.box(0.9, 1.1, 0.12), { p: [s * 0.45, 0, 0], r: [0, s * 0.35, 0], c: C.BLANC, c2: C.DORL, jit: 0 });
+q.add(K.box(0.1, 1.2, 0.2), { c: C.DOR, ch: 's', jit: 0 });
+}
+});
+const tx = X - 3.2 * g,
+tz = ZB + 3.2 * g,
+Rt = 2.6 * g,
+Ht = T + 7 * g;
+CEL.tour(b, { x: tx, z: tz, R: Rt, y0: T, H: Ht, or, nf: 4, yf: [T + 3.5 * g], bands: [Ht - 0.3] });
+b.add(K.cyl(Rt + 0.6, Rt + 0.6, 0.5, 18), { p: [tx, Ht + 0.25, tz], c: C.MAR, jit: 0 });
+{
+const c = K.make(7622),
+y = Ht + 0.5;
+c.group({ p: [tx, 0, tz] }, q => {
+q.add(
+K.lathe(
+[
+[Rt + 0.3, y],
+[Rt + 0.25, y + 0.8 * Rt],
+[Rt * 0.75, y + 1.35 * Rt],
+[0.1, y + 1.6 * Rt]
+],
+18
+),
+{ c: C.ARD, c2: C.ARDL, jit: 0.02 }
+);
+q.add(K.box(0.9 * g, 1.2 * Rt, 0.5), { p: [0, y + 1.0 * Rt, Rt * 0.78], r: [-0.6, 0, 0], c: C.NUIT, jit: 0 });
+q.add(K.cyl(0.28 * g, 0.42 * g, 2.2 * Rt, 10), {
+p: [0, y + 1.5 * Rt, Rt * 1.1],
+r: [1.0, 0, 0],
+c: C.DOR,
+c2: C.DORL,
+ch: 's',
+jit: 0
+});
+});
+parts.push({
+name: 'coupole',
+b: c,
+parent: 'body',
+pivot: [tx, y, tz],
+anim: [{ k: 'rot', axis: 'y', amp: 0.6, sp: 0.35 }]
+});
+}
+if (L >= 3)
+b.group({ p: [-X * 0.45, T, zc], s: [g, g, g] }, q => {
+q.add(K.cyl(0.9, 1.1, 1.2, 10), { p: [0, 0.6, 0], c: C.MAR, jit: 0 });
+q.add(K.sph(0.45, 10, 8), { p: [0, 2.9, 0], c: C.VIT, c2: C.VITL, ch: 'g', jit: 0 });
+for (let k = 0; k < 3; k++)
+q.add(K.torus(1.5, 0.07, 4, 28), { p: [0, 2.9, 0], r: [k * 0.9, k * 0.6, 0.4], c: C.DOR, ch: 's', jit: 0 });
+});
+if (L >= 4) {
+const p = [tx, Ht + 1.2 * Rt, tz];
+CEL.tourne(parts, 7624, 'etoiles', p, 'y', 0.35, w => {
+const Ra = Rt + 2.2;
+w.add(K.torus(Ra, 0.06 * g, 4, 32), { p, r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+for (let k = 0; k < 6; k++) {
+const a = (k * TWO) / 6;
+w.add(K.oct(0.35 * g), {
+p: [p[0] + Math.sin(a) * Ra, p[1], p[2] + Math.cos(a) * Ra],
+s: [1, 1.5, 1],
+c: C.VITL,
+ch: 'g',
+jit: 0
+});
+}
+});
+}
+if (or) CEL.cristalFl(parts, 7625, [tx, Ht + 2.2 * Rt + 2 * g, tz], g);
+return fin(b, parts);
+};
+MES.ecole = { lay: layHall({ k: 1, x: 8, zb: -6, zf: 2, h: 7 }) };
+MODELS['l6.ecole'] = ctx => {
+const Y = MES.ecole.lay(ctx && ctx.lvl),
+{ L, g, F, X, ZF, ZP, ZB } = Y,
+b = K.make(7641),
+parts = [];
+const { T, or } = hall(b, Y, {
+glow: [0xffb84a, 0xffe0a0],
+tympan: 0x2f7a4a,
+embleme: q => q.add(K.oct(0.6), { s: [1, 1, 0.35], r: [0, 0, PI / 4], c: C.DORL, c2: C.DOR, ch: 's', jit: 0 })
+});
+const zk = ZB + 3 * g,
+Hk = T + 4 * g,
+cw = 2.4 * g;
+const Tk = CEL.bloc(b, -cw, cw, zk - cw, zk + cw, T, Hk - T, { fen: false, or, frise: 0x2f7a4a });
+const top = CEL.rotonde(b, { x: 0, z: zk, R: 1.6 * g, y0: Tk, h: 3.4 * g, or, n: 6 });
+{
+const yc = Tk + 0.6 + 3.4 * g * 0.72,
+c = K.make(7642);
+c.add(
+K.lathe(
+[
+[0.05, 0.9],
+[0.45, 0.85],
+[0.6, 0.2],
+[0.95, -0.6],
+[0.05, -0.55]
+],
+14
+),
+{ p: [0, yc, zk], s: [g, g, g], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
+);
+parts.push({
+name: 'cloche',
+b: c,
+parent: 'body',
+pivot: [0, yc + 0.9 * g, zk],
+anim: L >= 4 ? [{ k: 'rot', axis: 'x', amp: 0.35, sp: 1.1 }] : []
+});
+}
+if (L >= 3)
+for (let i = 0; i < 3; i++)
+b.group({ p: [-X * 0.75 + i * 2.2, F, (ZF + ZP) / 2], s: [1.2, 1.2, 1.2] }, q => {
+q.add(K.cyl(0.08, 0.1, 1.9, 6), { p: [0, 0.95, 0], c: BOISF, jit: 0 });
+q.add(K.cyl(0.35, 0.3, 0.9, 8), { p: [0, 1.5, 0], c: 0xc8a070, c2: 0xe0c090, jit: 0.04 });
+q.add(K.sph(0.26, 8, 6), { p: [0, 2.2, 0], c: 0xc8a070, jit: 0 });
+q.add(K.box(1.2, 0.12, 0.12), { p: [0, 1.65, 0], c: BOIS, jit: 0 });
+});
+if (or) CEL.cristalFl(parts, 7645, [0, top + 4 * g, zk], g);
+return fin(b, parts);
+};
+MES.coffre = { lay: layHall({ k: 0.85, x: 6.5, zb: -5, zf: 1.5, h: 6.5 }) };
+MODELS['l6.coffre'] = ctx => {
+const Y = MES.coffre.lay(ctx && ctx.lvl),
+{ L, g, F, ZF } = Y,
+b = K.make(7661),
+parts = [];
+const cle = q => {
+q.add(K.torus(0.35, 0.09, 4, 12), { p: [0, 0.45, 0], c: C.DORL, ch: 's', jit: 0 });
+q.add(K.box(0.14, 1.0, 0.1), { p: [0, -0.3, 0], c: C.DORL, ch: 's', jit: 0 });
+q.add(K.box(0.35, 0.12, 0.1), { p: [0.15, -0.65, 0], c: C.DORL, ch: 's', jit: 0 });
+};
+const { T, ph, zc, or } = hall(b, Y, { glow: [C.DOR, C.DORL], tympan: 0x7a5a2a, embleme: cle });
+{
+const r = ph * 0.42,
+y = F + r + 0.2;
+b.add(K.cyl(r, r, 0.4, 24), { p: [0, y, ZF + 0.25], r: [PI / 2, 0, 0], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+b.add(K.torus(r * 0.7, 0.09 * g, 4, 24), { p: [0, y, ZF + 0.5], c: 0x8a6a2a, ch: 's', jit: 0 });
+for (let k = 0; k < 6; k++)
+b.add(K.box(0.12 * g, r * 1.3, 0.1), {
+p: [0, y, ZF + 0.52],
+r: [0, 0, (k * PI) / 6],
+c: 0x8a6a2a,
+ch: 's',
+jit: 0
+});
+}
+const s = g,
+yc = T;
+b.group({ p: [0, yc, zc], s: [s, s, s] }, q => {
+q.add(K.box(4.2, 2.2, 2.8), { p: [0, 1.1, 0], c: BOISF, c2: BOIS, jit: 0.03 });
+for (const x of [-1.5, 0, 1.5]) q.add(K.box(0.3, 2.3, 2.9), { p: [x, 1.1, 0], c: C.DOR, ch: 's', jit: 0 });
+q.add(K.box(0.7, 0.8, 0.2), { p: [0, 1.6, 1.45], c: C.DORL, ch: 's', jit: 0 });
+if (L >= 3) {
+q.add(K.box(3.8, 0.3, 2.4), { p: [0, 2.15, 0], c: C.DORL, c2: 0xfff0a0, ch: 'g', jit: 0 });
+for (let k = 0; k < 7; k++)
+q.add(K.cyl(0.3, 0.3, 0.08, 10), {
+p: [-1.3 + (k % 4) * 0.85, 2.35 + (k > 3 ? 0.12 : 0), -0.5 + (k > 3 ? 0.7 : 0)],
+r: [0.3, 0, 0.2],
+c: C.DOR,
+ch: 's',
+jit: 0
+});
+q.group({ p: [0, 2.2, -1.4], r: [-1.1, 0, 0] }, w => {
+w.add(K.cyl(1.4, 1.4, 4.2, 12, { open: false }), {
+p: [0, 0, 0.0],
+r: [0, 0, PI / 2],
+s: [1, 1, 1],
+c: BOISF,
+c2: BOIS,
+jit: 0.03
+});
+});
+} else
+q.add(K.cyl(1.4, 1.4, 4.2, 12), {
+p: [0, 2.2, 0],
+r: [0, 0, PI / 2],
+s: [1, 0.55, 1],
+c: BOISF,
+c2: BOIS,
+jit: 0.03
+});
+});
+if (L >= 4) {
+const p = [0, yc + 6 * g, zc];
+CEL.tourne(parts, 7662, 'cle', p, 'y', 0.6, w => w.group({ p, s: [1.6 * g, 1.6 * g, 1.6 * g] }, cle));
+}
+if (or) CEL.cristalFl(parts, 7665, [0, yc + 9.5 * g, zc], g);
+return fin(b, parts);
+};
+MES.auberge = { lay: layHall({ k: 1, x: 8, zb: -7, zf: 2, h: 8 }) };
+MODELS['l6.auberge'] = ctx => {
+const Y = MES.auberge.lay(ctx && ctx.lvl),
+{ L, g, F, X, ZB, ZP, H } = Y,
+b = K.make(7681),
+parts = [];
+const chope = q => {
+q.add(K.cyl(0.4, 0.35, 0.9, 10), { c: C.DORL, c2: C.DOR, ch: 's', jit: 0 });
+q.add(K.torus(0.25, 0.07, 4, 10), { p: [0.45, 0, 0], c: C.DORL, ch: 's', jit: 0 });
+q.add(K.cyl(0.42, 0.42, 0.15, 10), { p: [0, 0.5, 0], c: C.BLANC, jit: 0 });
+};
+const { T, zc, or } = hall(b, Y, { glow: [0xffb84a, 0xffe0a0], tympan: 0x7a2a4a, embleme: chope });
+{
+const x = X + 0.4,
+y = F + H * 0.7,
+z = ZP + 0.4;
+b.add(K.box(2.6 * g, 0.18, 0.18), { p: [x + 1.3 * g, y, z], c: C.DOR, ch: 's', jit: 0 });
+const e = K.make(7682);
+e.group({ p: [x + 1.9 * g, y - 1.1 * g, z], s: [g, g, g] }, q => {
+q.add(K.box(1.6, 1.2, 0.14), { c: 0x7a2a4a, c2: 0x9a4a6a, jit: 0 });
+q.add(K.box(1.75, 1.35, 0.08), { c: C.DOR, ch: 's', jit: 0 });
+q.group({ p: [0, -0.1, 0.12], s: [0.7, 0.7, 0.7] }, chope);
+});
+parts.push({
+name: 'enseigne',
+b: e,
+parent: 'body',
+pivot: [x + 1.9 * g, y, z],
+anim: [{ k: 'rot', axis: 'z', amp: 0.08, sp: 0.9 }]
+});
+}
+const cx = -X + 2.2 * g,
+cz = ZB + 2.2 * g,
+Tc = CEL.bloc(b, cx - 1.2 * g, cx + 1.2 * g, cz - 1.2 * g, cz + 1.2 * g, T, 5 * g, {
+fen: false,
+or,
+pil: false
+});
+for (const [x, z] of [
+[-1, -1],
+[1, -1],
+[-1, 1],
+[1, 1]
+])
+b.add(K.box(0.3, 3.4 * g, 0.3), { p: [x * 3 * g, T + 1.7 * g, zc + z * 2.4 * g], c: C.DOR, ch: 's', jit: 0 });
+for (const z of [-1, 0, 1])
+b.add(K.box(6.4 * g, 0.2, 0.25), { p: [0, T + 3.4 * g, zc + z * 2.4 * g], c: C.DORL, ch: 's', jit: 0 });
+if (L >= 3)
+for (const sx of [-1, 1])
+b.group({ p: [sx * 2 * g, T, zc], s: [g, g, g] }, q => {
+q.add(K.cyl(0.8, 0.8, 0.12, 10), { p: [0, 0.9, 0], c: BOIS, jit: 0 });
+q.add(K.cyl(0.1, 0.14, 0.9, 6), { p: [0, 0.45, 0], c: BOISF, jit: 0 });
+q.add(K.cyl(0.05, 0.05, 2.0, 5), { p: [0, 1.8, 0], c: C.MAR, jit: 0 });
+q.add(K.cone(1.3, 0.6, 8), { p: [0, 2.9, 0], c: sx > 0 ? 0xc84a5a : 0xf0d060, c2: C.BLANC, jit: 0 });
+});
+if (L >= 4) {
+const p = [cx, Tc + 1.6 * g, cz];
+b.add(K.cyl(0.05, 0.05, 1.6 * g, 5), { p: [cx, Tc + 0.8 * g, cz], c: C.DOR, ch: 's', jit: 0 });
+CEL.tourne(parts, 7683, 'girouette', p, 'y', 0.5, w => {
+w.add(K.box(1.6 * g, 0.08, 0.08), { p, c: C.DORL, ch: 's', jit: 0 });
+w.add(K.cone(0.25 * g, 0.5 * g, 4), {
+p: [p[0] + 0.9 * g, p[1], p[2]],
+r: [0, 0, -PI / 2],
+c: C.DORL,
+ch: 's',
+jit: 0
+});
+w.add(K.box(0.05, 0.5 * g, 0.5 * g), { p: [p[0] - 0.8 * g, p[1], p[2]], c: C.DORL, ch: 's', jit: 0 });
+});
+}
+if (or) CEL.cristalFl(parts, 7685, [0, T + 7 * g, zc], g);
+return fin(b, parts);
+};
+MES.couture = { lay: layHall({ k: 0.9, x: 7, zb: -6, zf: 2, h: 7 }) };
+MODELS['l6.couture'] = ctx => {
+const Y = MES.couture.lay(ctx && ctx.lvl),
+{ L, g, F, X, ZF, ZP } = Y,
+b = K.make(7701),
+parts = [];
+const { T, zc, or } = hall(b, Y, {
+glow: [0xff7ac0, 0xffc8e8],
+tympan: 0x9a3a7a,
+embleme: q => {
+q.add(K.box(0.08, 1.3, 0.08), { r: [0, 0, 0.5], c: C.DORL, ch: 's', jit: 0 });
+q.add(K.torus(0.4, 0.04, 4, 14), { p: [0.15, 0.1, 0], c: 0xff7ac0, ch: 'g', jit: 0 });
+}
+});
+b.group({ p: [X * 0.5, F, (ZF + ZP) / 2], s: [1.3, 1.3, 1.3] }, q => {
+q.add(K.cyl(0.06, 0.06, 0.6, 6), { p: [0, 0.3, 0], c: C.DOR, ch: 's', jit: 0 });
+q.add(K.cone(0.9, 1.6, 12), { p: [0, 1.3, 0], c: 0xc04a8a, c2: 0xe08ab8, jit: 0.02 });
+q.add(K.cyl(0.3, 0.38, 0.6, 10), { p: [0, 2.3, 0], c: 0xc04a8a, jit: 0 });
+q.add(K.sph(0.18, 8, 6), { p: [0, 2.75, 0], c: C.MARB, jit: 0 });
+});
+{
+const p = [0, T + 2.4 * g, zc],
+w = K.make(7702);
+for (const s of [-1, 1])
+w.add(K.cyl(2.2 * g, 2.2 * g, 0.4, 18), {
+p: [s * 2.4 * g, p[1], zc],
+r: [0, 0, PI / 2],
+c: C.DOR,
+c2: C.DORL,
+ch: 's',
+jit: 0
+});
+w.add(K.cyl(1.5 * g, 1.5 * g, 4.6 * g, 16), { p, r: [0, 0, PI / 2], c: 0xc04a8a, c2: 0xe08ab8, jit: 0.02 });
+parts.push({
+name: 'bobine',
+b: w,
+parent: 'body',
+pivot: p,
+anim: L >= 4 ? [{ k: 'rot', axis: 'x', spin: true, sp: 0.4 }] : []
+});
+for (const s of [-1, 1]) b.add(K.box(0.4, 2.4 * g, 0.6), { p: [s * 3 * g, T + 1.2 * g, zc], c: C.MAR, jit: 0 });
+}
+if (L >= 3)
+[0x4a7ad0, 0xf0c040, 0x4ab08a, 0xe05a5a].forEach((c, i) =>
+b.add(K.cyl(0.35, 0.35, 2.4, 10), {
+p: [-X * 0.5 + (i % 2) * 0.8, F + 0.4 + Math.floor(i / 2) * 0.7, (ZF + ZP) / 2],
+r: [0, 0, PI / 2],
+c,
+jit: 0
+})
+);
+if (or) CEL.cristalFl(parts, 7705, [0, T + 7 * g, zc], g);
+return fin(b, parts);
+};
+MES.theatre = { lay: layHall({ k: 1.05, x: 9, zb: -8, zf: 2, h: 8.5 }) };
+MODELS['l6.theatre'] = ctx => {
+const Y = MES.theatre.lay(ctx && ctx.lvl),
+{ L, g, F, ZF } = Y,
+b = K.make(7721),
+parts = [];
+const { T, pw, ph, zc, or } = hall(b, Y, {
+glow: [0xff5a6a, 0xffc0c8],
+tympan: 0x8a1f35,
+embleme: q => {
+for (const s of [-1, 1]) {
+q.add(K.sph(0.42, 10, 8), {
+p: [s * 0.4, 0, 0],
+s: [1, 1.2, 0.4],
+r: [0, 0, s * 0.25],
+c: s < 0 ? C.DORL : C.BLANC,
+ch: 's',
+jit: 0
+});
+}
+}
+});
+b.add(K.box(pw - 0.2, ph - 0.2, 0.3), { p: [0, F + ph / 2, ZF - 0.3], c: 0x9a1a2a, c2: 0xc03a4a, jit: 0.03 });
+const Rd = 4.2 * g;
+let top = 0;
+b.group({ p: [0, 0, zc] }, q => {
+q.add(K.cyl(Rd + 0.5, Rd + 0.7, 2.6 * g, 20), { p: [0, T + 1.3 * g, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+for (let k = 0; k < 8; k++) {
+const a = (k * TWO) / 8;
+q.add(K.box(0.7, 1.4 * g, 0.2), {
+p: [Math.sin(a) * (Rd + 0.68), T + 1.3 * g, Math.cos(a) * (Rd + 0.68)],
+r: [0, a, 0],
+c: 0xff5a6a,
+c2: 0xffc0c8,
+ch: 'g',
+jit: 0
+});
+}
+top = CEL.dome(q, T + 2.6 * g, Rd, true, false);
+});
+if (L >= 3)
+b.group({ p: [0, top + 0.2, zc], s: [g, g, g] }, q => {
+q.add(K.torus(0.9, 0.1, 4, 16, PI), { p: [0, 1.2, 0], r: [0, 0, PI], c: C.DORL, ch: 's', jit: 0 });
+for (const s of [-1, 1]) q.add(K.box(0.14, 1.6, 0.14), { p: [s * 0.85, 1.2, 0], c: C.DORL, ch: 's', jit: 0 });
+q.add(K.box(1.9, 0.14, 0.14), { p: [0, 2.0, 0], c: C.DORL, ch: 's', jit: 0 });
+for (let k = -1; k <= 1; k++) q.add(K.box(0.03, 1.4, 0.03), { p: [k * 0.3, 1.3, 0], c: C.BLANC, jit: 0 });
+});
+if (L >= 4) {
+const p = [0, top - 1.2 * g, zc];
+CEL.tourne(parts, 7722, 'couronne', p, 'y', 0.3, w => {
+const Ra = 2.6 * g;
+w.add(K.torus(Ra, 0.06 * g, 4, 32), { p, r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+for (let k = 0; k < 8; k++) {
+const a = (k * TWO) / 8;
+w.add(K.oct(0.3 * g), {
+p: [p[0] + Math.sin(a) * Ra, p[1], p[2] + Math.cos(a) * Ra],
+s: [1, 1.5, 1],
+c: 0xffc0c8,
+ch: 'g',
+jit: 0
+});
+}
+});
+}
+if (or) CEL.cristalFl(parts, 7725, [0, top + 5 * g, zc], g);
+return fin(b, parts);
+};
+MES.marche = {
+lay: L => {
+L = niv(L);
+const g = gOf(L, 1),
+X = 10 * g,
+Z = 7 * g,
+F = 0.3;
+return { L, g, F, X, Z, H: 7 * g, W: 2 * X + 4, z0: -Z - 2, zp: Z + 4, nx: L >= 4 ? 7 : 6, nz: 4 };
+},
+obs: Y => {
+const L = [],
+{ X, Z, nx, nz, g } = Y;
+for (let i = 0; i < nx; i++) {
+const x = -X + (2 * X * i) / (nx - 1);
+for (const z of [-Z, Z]) if (!(z > 0 && Math.abs(x) < 2 * g)) L.push([x, z, 0.8 * g]);
+}
+for (let i = 1; i < nz - 1; i++) for (const x of [-X, X]) L.push([x, -Z + (2 * Z * i) / (nz - 1), 0.8 * g]);
+L.push([0, 0, 2.4 * g]);
+for (const [x, z] of l6Etals(Y)) L.push([x, z, 1.4 * g]);
+return L;
+}
+};
+const l6Etals = Y => {
+const { X, Z } = Y,
+L = [];
+for (const s of [-1, 1]) for (const z of [-Z * 0.55, 0, Z * 0.45]) L.push([s * X * 0.72, z]);
+return L;
+};
+MODELS['l6.marche'] = ctx => {
+const Y = MES.marche.lay(ctx && ctx.lvl),
+{ L, g, F, X, Z, H, nx, nz } = Y,
+or = L >= 6,
+b = K.make(7741),
+parts = [],
+r = 0.55 * Math.pow(g, 0.7);
+b.add(K.box(2 * X + 4, F, 2 * Z + 4), { p: [0, F / 2, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+b.add(K.box(2 * X + 4.1, 0.1, 2 * Z + 4.1), { p: [0, F - 0.04, 0], c: C.DOR, ch: 's', jit: 0 });
+b.add(K.box(2 * X + 2, 0.06, 2 * Z + 2), { p: [0, F + 0.02, 0], c: C.MARB, c2: C.MAR, jit: 0.02 });
+for (let i = 0; i < nx; i++) {
+const x = -X + (2 * X * i) / (nx - 1);
+for (const z of [-Z, Z]) CEL.colonne(b, [x, F, z], H, r, or);
+}
+for (let i = 1; i < nz - 1; i++)
+for (const x of [-X, X]) CEL.colonne(b, [x, F, -Z + (2 * Z * i) / (nz - 1)], H, r, or);
+const yE = F + H;
+b.add(K.box(2 * X + 1.6, 1.1, 2 * Z + 1.6), { p: [0, yE + 0.55, 0], c: C.MAR, jit: 0.02 });
+b.add(K.box(2 * X + 1.7, 0.5, 2 * Z + 1.7), { p: [0, yE + 0.6, 0], c: C.NUIT, c2: C.NUITL, jit: 0 });
+b.add(K.box(2 * X + 1.75, 0.14, 2 * Z + 1.75), { p: [0, yE + 0.3, 0], c: C.DOR, ch: 's', jit: 0 });
+const T = yE + 1.1;
+CEL.terrasse(b, -X - 0.8, X + 0.8, -Z - 0.8, Z + 0.8, T, or);
+const top = CEL.rotonde(b, { x: 0, z: 0, R: 3.2 * g, y0: T, h: 4 * g, or, n: 8 });
+b.group({ p: [0, F, 0], s: [g, g, g] }, q => {
+q.add(K.cyl(2.2, 2.4, 0.7, 18), { p: [0, 0.35, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+q.add(K.cyl(1.95, 1.95, 0.08, 18), { p: [0, 0.68, 0], c: EAU, c2: EAU2, ch: 's', jit: 0 });
+q.add(K.cyl(0.25, 0.35, 1.6, 8), { p: [0, 1.4, 0], c: C.MAR, jit: 0 });
+q.add(
+K.lathe(
+[
+[0.02, 2.1],
+[0.8, 2.15],
+[1.1, 2.5],
+[0.95, 2.6],
+[0.02, 2.4]
+],
+14
+),
+{ c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
+);
+if (L >= 3) q.add(K.cone(0.3, 1.5, 8), { p: [0, 3.3, 0], c: EAU2, c2: EAU, ch: 'g', jit: 0 });
+});
+const cols = [0xe05a5a, 0xf0c040, 0x4a9ad0, 0x5ab07a, 0xc06ad0, 0xf08a40];
+l6Etals(Y).forEach(([x, z], i) =>
+b.group({ p: [x, F, z], r: [0, x > 0 ? -PI / 2 : PI / 2, 0], s: [g, g, g] }, q => {
+q.add(K.box(2.6, 1.0, 1.0), { p: [0, 0.5, 0], c: BOIS, c2: 0x8a6a48, jit: 0.03 });
+for (const s of [-1, 1]) q.add(K.box(0.12, 2.4, 0.12), { p: [s * 1.25, 1.2, -0.45], c: BOISF, jit: 0 });
+q.add(K.box(2.9, 0.1, 1.6), { p: [0, 2.45, 0.2], r: [0.3, 0, 0], c: cols[i % 6], c2: C.BLANC, jit: 0 });
+for (let k = 0; k < 4; k++)
+q.add(K.sph(0.2, 6, 5), { p: [-0.9 + k * 0.6, 1.15, 0.1], c: cols[(i + k + 1) % 6], jit: 0 });
+})
+);
+if (L >= 2)
+for (const s of [-1, 1]) {
+CEL.lanterne(b, [s * 2.6 * g, F, Z + 1.4], or);
+b.group({ p: [s * (X - (X / (nx - 1)) * 0.5), yE - 0.2, Z + 0.4], s: [g, g, 1] }, q =>
+CEL.banniere(q, [0, 0, 0], 0, 3.6, 0x2a3a7a)
+);
+}
+if (L >= 4) {
+const p = [0, top + 1.2 * g, 0];
+CEL.tourne(parts, 7742, 'anneau', p, 'y', 0.4, w => {
+w.add(K.torus(2.4 * g, 0.07 * g, 4, 32), { p, r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+for (let k = 0; k < 6; k++) {
+const a = (k * TWO) / 6;
+w.add(K.cyl(0.35 * g, 0.35 * g, 0.1, 10), {
+p: [Math.sin(a) * 2.4 * g, p[1], Math.cos(a) * 2.4 * g],
+r: [PI / 2, a, 0],
+c: C.DORL,
+ch: 's',
+jit: 0
+});
+}
+});
+}
+if (L >= 5)
+for (const s of [-1, 1])
+b.group({ p: [s * X * 0.4, yE - 0.2, Z + 0.4], s: [g, g, 1] }, q =>
+CEL.banniere(q, [0, 0, 0], 0, 3.2, 0xb03a3a)
+);
+if (or) CEL.cristalFl(parts, 7745, [0, top + 4.5 * g, 0], g);
+return fin(b, parts);
+};
+const layAnneau = (k, Rg) => L => {
+L = niv(L);
+const g = gOf(L, k),
+R = Rg * g;
+return { L, g, R, F: 0.3, W: 2 * R + 4, z0: -R - 2, zp: R + 5 };
+};
+const obsAnneau = Y => anneau(Y.R - 0.6, Math.round((TWO * Y.R) / 3.4), 2.2, 0.32);
+MES.arene = { lay: layAnneau(1, 11), obs: obsAnneau };
+MES.colisee = { lay: layAnneau(1, 15), obs: obsAnneau };
+const amphi = (b, parts, Y, o) => {
+const { L, g, R, F } = Y,
+or = L >= 6,
+n = Math.round((TWO * R) / 4.2),
+hT = 4.6 * g,
+nt = o.tiers + (o.plus && L >= 4 ? 1 : 0),
+trou = 0.3;
+b.add(K.cyl(R + 1.2, R + 1.4, F, 32), { p: [0, F / 2, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+b.add(K.cyl(R - 3.6, R - 3.6, 0.08, 32), { p: [0, F + 0.04, 0], c: SABLE, c2: SABLE2, jit: 0.03 });
+b.add(K.torus(R - 3.6, 0.12, 4, 48), { p: [0, F + 0.06, 0], r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+for (let s = 0; s < 3; s++) {
+const r0 = R - 3.6 + s * 1.1;
+b.add(
+K.lathe(
+[
+[r0, F],
+[r0, F + 0.9 * (s + 1)],
+[R - 0.4, F + 0.9 * (s + 1)],
+[R - 0.4, F]
+],
+32
+),
+{ c: s % 2 ? C.MARD : C.MAR, jit: 0.02 }
+);
+}
+for (let t = 0; t < nt; t++) {
+const y0 = F + t * hT;
+for (let i = 0; i < n; i++) {
+const a = (i / n) * TWO;
+if (Math.abs(((a + PI) % TWO) - PI) < trou) continue;
+b.add(K.box(1.3, hT, 1.4), {
+p: [Math.sin(a) * R, y0 + hT / 2, Math.cos(a) * R],
+r: [0, a, 0],
+c: C.MAR,
+c2: C.BLANC,
+jit: 0.02
+});
+const a2 = a + PI / n;
+if (Math.abs(((a2 + PI) % TWO) - PI) < trou) continue;
+b.group({ p: [Math.sin(a2) * R, y0, Math.cos(a2) * R], r: [0, a2, 0] }, q => {
+const w = (TWO * R) / n - 1.3;
+q.add(K.box(w + 0.2, 0.9, 1.2), { p: [0, hT - 0.45, 0], c: C.MAR, jit: 0 });
+q.add(K.torus(w / 2, 0.32, 4, 10, PI), { p: [0, hT - 0.9 - w / 2, 0], s: [1, 1, 3], c: C.MARD, jit: 0 });
+});
+}
+b.add(K.cyl(R + 0.9, R + 0.9, 0.35, 40, { open: true }), { p: [0, y0 + hT, 0], c: C.DOR, ch: 's', jit: 0 });
+}
+const yA = F + nt * hT;
+for (let i = 0; i < n; i++) {
+const a = (i / n) * TWO + PI / n;
+if (Math.abs(((a + PI) % TWO) - PI) < trou) continue;
+b.add(K.box((TWO * R) / n + 0.1, 1.6, 1.2), {
+p: [Math.sin(a) * R, yA + 0.8, Math.cos(a) * R],
+r: [0, a, 0],
+c: C.MAR,
+jit: 0
+});
+b.add(K.box((TWO * R) / n + 0.1, 0.6, 1.25), {
+p: [Math.sin(a) * R, yA + 0.9, Math.cos(a) * R],
+r: [0, a, 0],
+c: C.NUIT,
+jit: 0
+});
+}
+const zg = R + 0.4,
+wg = 2 * R * Math.sin(trou) + 1,
+hg = yA + 1.6;
+for (const s of [-1, 1])
+b.add(K.box(2.4, hg + 1.2, 2.4), {
+p: [s * (wg / 2 + 0.6), (hg + 1.2) / 2, zg],
+c: C.MAR,
+c2: C.MARD,
+jit: 0.02
+});
+b.add(K.box(wg + 4.2, 1.4, 2.6), { p: [0, hg + 0.5, zg], c: C.MAR, jit: 0 });
+b.add(K.box(wg + 4.3, 0.2, 2.7), { p: [0, hg - 0.2, zg], c: C.DOR, ch: 's', jit: 0 });
+CEL.plat(
+b,
+[
+[-wg / 2 - 2.4, hg + 1.2],
+[wg / 2 + 2.4, hg + 1.2],
+[0, hg + 1.2 + 2.6 * g]
+],
+zg - 0.8,
+1.6,
+{ c: o.tympan, c2: K.mix(o.tympan, 0xffffff, 0.2), jit: 0 }
+);
+b.add(K.cyl(0.9 * g, 0.9 * g, 0.3, 14), {
+p: [0, hg + 2.1 * g, zg + 0.9],
+r: [PI / 2, 0, 0],
+c: C.DOR,
+c2: C.DORL,
+ch: 's',
+jit: 0
+});
+if (L >= 2)
+for (const s of [-1, 1]) {
+CEL.lanterne(b, [s * (wg / 2 + 2.6), F, zg + 2.2], or);
+b.group({ p: [s * (wg / 2 + 0.6), hg - 0.5, zg + 1.25], s: [g, g, 1] }, q =>
+CEL.banniere(q, [0, 0, 0], 0, 3.8, o.tympan)
+);
+}
+if (L >= 4 && o.couronne) {
+const p = [0, hg + 3.4 * g + 1.2, zg];
+CEL.tourne(parts, o.seed + 2, 'couronne', p, 'y', 0.45, w => {
+w.add(K.torus(1.3 * g, 0.12 * g, 4, 24), { p, r: [PI / 2, 0, 0], c: C.DORL, ch: 's', jit: 0 });
+for (let k = 0; k < 6; k++) {
+const a = (k * TWO) / 6;
+w.add(K.cone(0.22 * g, 0.7 * g, 4), {
+p: [Math.sin(a) * 1.3 * g, p[1] + 0.4 * g, p[2] + Math.cos(a) * 1.3 * g],
+c: C.DORL,
+ch: 's',
+jit: 0
+});
+}
+});
+}
+if (L >= 5)
+for (let k = 0; k < 6; k++) {
+const a = PI / 2 + (k * PI) / 5 + PI / 2;
+b.group({ p: [Math.sin(a) * (R + 0.7), yA + 1.5, Math.cos(a) * (R + 0.7)], r: [0, a, 0], s: [g, g, 1] }, q =>
+CEL.banniere(q, [0, 0, 0], 0, 3.4, o.tympan)
+);
+}
+if (or) CEL.cristalFl(parts, o.seed + 5, [0, yA + 9 * g, 0], g);
+return { yA, hg };
+};
+MODELS['l6.arene'] = ctx => {
+const Y = MES.arene.lay(ctx && ctx.lvl),
+{ L, g, F } = Y,
+b = K.make(7761),
+parts = [];
+amphi(b, parts, Y, { tiers: 1, tympan: 0xb03a2a, couronne: true, seed: 7761 });
+if (L >= 3)
+for (const s of [-1, 1])
+b.group({ p: [s * 3 * g, F, -1 * g], s: [1.3, 1.3, 1.3] }, q => {
+q.add(K.cyl(0.18, 0.22, 2.4, 8), { p: [0, 1.2, 0], c: BOIS, jit: 0 });
+q.add(K.box(1.4, 0.16, 0.16), { p: [0, 1.7, 0], c: BOISF, jit: 0 });
+q.add(K.cyl(0.3, 0.3, 0.1, 10), { p: [0.7, 1.7, 0.1], r: [PI / 2, 0, 0], c: 0xb03a2a, c2: C.DOR, jit: 0 });
+});
+return fin(b, parts);
+};
+MODELS['l6.colisee'] = ctx => {
+const Y = MES.colisee.lay(ctx && ctx.lvl),
+b = K.make(7781),
+parts = [];
+amphi(b, parts, Y, { tiers: 2, plus: true, tympan: 0x6a2a8a, couronne: true, seed: 7781 });
+if (ctx && ctx.masque) {
+b.add(K.cyl(1.4, 1.6, 1.4, 10), { p: [0, 1.0, 0], c: C.MAR, c2: C.MARD });
+b.add(K.sph(1.6, 12, 9), { p: [0, 3.4, 0], s: [1, 1.25, 0.55], c: 0x8a9099, c2: 0xa9aeb5, ch: 's', jit: 0.03 });
+for (const x of [-0.6, 0.6]) b.add(K.sph(0.28, 8, 6), { p: [x, 3.8, 0.82], c: 0xffd23a, ch: 'g', jit: 0 });
+b.add(K.box(0.12, 2.6, 0.3), { p: [0.3, 3.4, 0.9], r: [0, 0, 0.3], c: 0x2a2e36, ch: 's', jit: 0 });
+b.add(K.torus(2.4, 0.16, 6, 24), { p: [0, 3.5, -0.4], c: C.DOR, ch: 's' });
+}
+return fin(b, parts);
+};
+MES.nid = { lay: layRond({ k: 1, R: 7 }) };
+MODELS['l6.nid'] = ctx => {
+const Y = MES.nid.lay(ctx && ctx.lvl),
+{ L, g, F, R } = Y,
+or = L >= 6,
+b = K.make(7801),
+parts = [],
+n = Math.max(0, Math.min(6, (ctx && ctx.oeufs) | 0)),
+cs = (ctx && ctx.cs) || [],
+Rt = 4.4 * g,
+Ht = F + 7 * g;
+socleR(b, Y);
+const top = CEL.tour(b, {
+x: 0,
+z: 0,
+R: Rt,
+y0: F,
+H: Ht,
+or,
+nf: 4,
+yf: [F + 3.6 * g],
+bands: [F + 1.6 * g, Ht - 0.3],
+toit: 'creneaux'
+});
+b.add(
+K.lathe(
+[
+[Rt * 0.3, top - 0.6],
+[Rt * 0.95, top - 0.2],
+[Rt * 1.05, top + 0.9 * g],
+[Rt * 0.8, top + 1.3 * g],
+[Rt * 0.6, top + 0.5],
+[0.1, top + 0.3]
+],
+20
+),
+{
+c: 0x8a6a3a,
+c2: C.DOR,
+ch: 's',
+jit: 0.05
+}
+);
+for (let k = 0; k < 10; k++) {
+const a = (k * TWO) / 10;
+b.add(K.cyl(0.12 * g, 0.12 * g, 2.2 * g, 5), {
+p: [Math.sin(a) * Rt * 0.92, top + 0.7 * g, Math.cos(a) * Rt * 0.92],
+r: [0.5, a, 0.4],
+c: 0x6a4a2a,
+jit: 0
+});
+}
+for (let i = 0; i < n; i++) {
+const a = (i / Math.max(1, n)) * TWO,
+cc = (window.L6_ELC && L6_ELC[cs[i]]) || [0xf3ecdc, 0xffffff],
+d = n > 1 ? Rt * 0.35 : 0;
+b.add(K.sph(0.7 * g, 10, 8), {
+p: [Math.sin(a) * d, top + 0.9 + 0.3 * g, Math.cos(a) * d],
+s: [1, 1.3, 1],
+c: cc[0],
+c2: cc[1],
+ch: 's',
+jit: 0
+});
+}
+if (L >= 2)
+for (let k = 0; k < 4; k++) {
+const a = (k * TWO) / 4 + PI / 4;
+CEL.lanterne(b, [Math.sin(a) * (R - 0.6), F, Math.cos(a) * (R - 0.6)], or);
+}
+if (L >= 3)
+for (const s of [-1, 1])
+b.group({ p: [s * (Rt + 1.6), F, 0], r: [0, PI / 2, 0], s: [g, g, g] }, q => {
+for (const x of [-1.4, 1.4]) q.add(K.box(0.6, 5.5, 0.6), { p: [x, 2.75, 0], c: C.MAR, jit: 0 });
+q.add(K.torus(1.4, 0.3, 6, 16, PI), { p: [0, 5.5, 0], c: C.MAR, c2: C.MARD, jit: 0 });
+q.add(K.box(0.35, 0.35, 1.6), { p: [0, 6.9, 0], c: C.DOR, ch: 's', jit: 0 });
+});
+if (L >= 4) {
+const p = [0, top + 3.2 * g, 0];
+CEL.tourne(parts, 7802, 'plumes', p, 'y', 0.5, w => {
+for (let k = 0; k < 8; k++) {
+const a = (k * TWO) / 8;
+w.add(K.cone(0.25 * g, 1.2 * g, 4), {
+p: [Math.sin(a) * Rt * 0.8, p[1], Math.cos(a) * Rt * 0.8],
+r: [0, a, 1.2],
+c: C.VIT,
+c2: C.VITL,
+ch: 'g',
+jit: 0
+});
+}
+});
+}
+if (L >= 5)
+for (let k = 0; k < 4; k++) {
+const a = (k * TWO) / 4;
+b.group({ p: [Math.sin(a) * (Rt + 0.1), Ht - 0.8, Math.cos(a) * (Rt + 0.1)], r: [0, a, 0], s: [g, g, 1] }, q =>
+CEL.banniere(q, [0, 0, 0], 0, 3.8, 0x8a2a2a)
+);
+}
+if (or) CEL.cristalFl(parts, 7805, [0, top + 7 * g, 0], g);
+return fin(b, parts);
+};
+MES.tourdefis = { lay: layRond({ k: 1, R: 6 }) };
+MODELS['l6.tourdefis'] = ctx => {
+const Y = MES.tourdefis.lay(ctx && ctx.lvl),
+{ L, g, F, R } = Y,
+or = L >= 6,
+b = K.make(7821),
+parts = [],
+n = Math.max(0, Math.min(6, (ctx && ctx.n) | 0)),
+hE = 3.6 * g;
+socleR(b, Y);
+let y = F,
+Re = 4.4 * g;
+for (let e = 0; e < 6; e++) {
+CEL.tour(b, { x: 0, z: 0, R: Re, y0: y, H: y + hE, or, nf: e < 3 ? 6 : 4, yf: [y + hE * 0.32], bands: [] });
+b.add(K.cyl(Re + 0.9, Re + 0.6, 0.4, 20), { p: [0, y + hE + 0.2, 0], c: C.MAR, jit: 0 });
+b.add(K.cyl(Re + 0.95, Re + 0.95, 0.3, 20, { open: true }), {
+p: [0, y + hE - 0.25, 0],
+c: e < n ? C.VIT : C.DOR,
+c2: e < n ? C.VITL : C.DORL,
+ch: e < n ? 'g' : 's',
+jit: 0
+});
+if (L >= 3 && e % 2 === 1)
+for (let k = 0; k < 2; k++) {
+const a = k * PI + e;
+b.add(K.cyl(0.4, 0.25, 0.4, 8), {
+p: [Math.sin(a) * (Re + 0.5), y + hE + 0.6, Math.cos(a) * (Re + 0.5)],
+c: C.DOR,
+ch: 's',
+jit: 0
+});
+b.add(K.cone(0.3, 0.9, 6), {
+p: [Math.sin(a) * (Re + 0.5), y + hE + 1.2, Math.cos(a) * (Re + 0.5)],
+c: C.VIT,
+c2: C.VITL,
+ch: 'g',
+jit: 0
+});
+}
+y += hE + 0.4;
+Re *= 0.86;
+}
+b.group({ p: [0, y, 0], s: [g, g, g] }, q => {
+q.add(K.box(2.2, 1.2, 1.5), { p: [0, 0.6, 0], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+q.add(K.cyl(0.75, 0.75, 2.2, 10), {
+p: [0, 1.2, 0],
+r: [0, 0, PI / 2],
+s: [1, 0.6, 1],
+c: C.DORL,
+ch: 's',
+jit: 0
+});
+q.add(K.oct(0.25), { p: [0, 0.8, 0.8], c: C.VIT, ch: 'g', jit: 0 });
+});
+if (L >= 2)
+for (let k = 0; k < 4; k++) {
+const a = (k * TWO) / 4 + PI / 4;
+CEL.lanterne(b, [Math.sin(a) * (R - 0.6), F, Math.cos(a) * (R - 0.6)], or);
+}
+if (L >= 4) {
+const p = [0, y + 2.4 * g, 0];
+CEL.tourne(parts, 7822, 'anneau', p, 'y', 0.5, w => {
+w.add(K.torus(2 * g, 0.08 * g, 4, 28), { p, r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+for (let k = 0; k < 6; k++) {
+const a = (k * TWO) / 6;
+w.add(K.oct(0.3 * g), { p: [Math.sin(a) * 2 * g, p[1], Math.cos(a) * 2 * g], c: C.VITL, ch: 'g', jit: 0 });
+}
+});
+}
+if (L >= 5)
+for (let k = 0; k < 4; k++) {
+const a = (k * TWO) / 4;
+b.group(
+{
+p: [Math.sin(a) * (4.4 * g + 0.1), F + hE - 0.6, Math.cos(a) * (4.4 * g + 0.1)],
+r: [0, a, 0],
+s: [g, g, 1]
+},
+q => CEL.banniere(q, [0, 0, 0], 0, 3, 0x2a3a7a)
+);
+}
+if (or) CEL.cristalFl(parts, 7825, [0, y + 6 * g, 0], g);
+return fin(b, parts);
+};
+MES.phare = { lay: layRond({ k: 1, R: 5 }) };
+MODELS['l6.phare'] = ctx => {
+const Y = MES.phare.lay(ctx && ctx.lvl),
+{ L, g, F, R } = Y,
+or = L >= 6,
+b = K.make(7841),
+parts = [],
+Rt = 3 * g,
+Ht = F + 16 * g;
+socleR(b, Y);
+CEL.tour(b, {
+x: 0,
+z: 0,
+R: Rt,
+y0: F,
+H: Ht,
+or,
+nf: 3,
+yf: [F + 5 * g, F + 10 * g],
+bands: [F + 2.5 * g, F + 7.5 * g, F + 12.5 * g, Ht - 0.3]
+});
+b.add(K.cyl(Rt + 1.4, Rt, 1.2, 20), { p: [0, Ht + 0.1, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+b.add(K.cyl(Rt + 1.5, Rt + 1.5, 0.3, 20), { p: [0, Ht + 0.8, 0], c: C.MARD, jit: 0 });
+{
+const nb = Math.round((TWO * (Rt + 1.3)) / 0.9);
+for (let k = 0; k < nb; k++) {
+const a = (k * TWO) / nb;
+b.add(K.box(0.18, 1.0, 0.18), {
+p: [Math.sin(a) * (Rt + 1.3), Ht + 1.45, Math.cos(a) * (Rt + 1.3)],
+c: C.MAR,
+jit: 0
+});
+}
+b.add(K.torus(Rt + 1.3, 0.1, 4, 32), {
+p: [0, Ht + 2.0, 0],
+r: [PI / 2, 0, 0],
+c: or ? C.DORL : C.DOR,
+ch: 's',
+jit: 0
+});
+}
+const Rv = Rt * 0.72,
+yv = Ht + 0.95,
+hv = 3.4 * g;
+b.add(K.cyl(Rv, Rv, hv, 12), { p: [0, yv + hv / 2, 0], c: 0xfff0b0, c2: 0xfffadc, ch: 'g', jit: 0 });
+for (let k = 0; k < 6; k++) {
+const a = (k * TWO) / 6;
+b.add(K.box(0.2, hv, 0.2), {
+p: [Math.sin(a) * (Rv + 0.05), yv + hv / 2, Math.cos(a) * (Rv + 0.05)],
+c: C.DOR,
+ch: 's',
+jit: 0
+});
+}
+let top = yv + hv;
+if (L >= 3) {
+b.add(K.cyl(Rv + 0.4, Rv + 0.4, 0.4, 14), { p: [0, top + 0.2, 0], c: C.MAR, jit: 0 });
+b.add(K.cone(Rv + 0.6, Rv * 1.8, 14), { p: [0, top + 0.4 + Rv * 0.9, 0], c: C.ARD, c2: C.ARDL, jit: 0.02 });
+top += 0.4 + Rv * 1.8;
+} else b.group({ p: [0, 0, 0] }, q => (top = CEL.dome(q, top, Rv + 0.3, true, false)));
+b.add(K.cone(0.25, 1.4, 6), { p: [0, top + 0.6, 0], c: C.DOR, ch: 's', jit: 0 });
+{
+const f = K.make(7842),
+yf = yv + hv / 2;
+for (const s of [-1, 1])
+f.add(K.cone(1.4 * g, 14 * g, 10), {
+p: [s * 7.4 * g, yf, 0],
+r: [0, 0, (s * PI) / 2],
+c: 0xfff2b0,
+c2: 0xfffadc,
+ch: 'g',
+jit: 0
+});
+f.add(K.sph(Rv * 0.6, 10, 8), { p: [0, yf, 0], c: 0xfff2b0, ch: 'g', jit: 0 });
+parts.push({
+name: 'feu',
+b: f,
+parent: 'body',
+pivot: [0, yf, 0],
+anim: [{ k: 'rot', axis: 'y', spin: true, sp: 0.8 }]
+});
+}
+if (L >= 2)
+for (let k = 0; k < 4; k++) {
+const a = (k * TWO) / 4 + PI / 4;
+CEL.lanterne(b, [Math.sin(a) * (R - 0.6), F, Math.cos(a) * (R - 0.6)], or);
+}
+if (L >= 4) {
+const p = [0, Ht - 3 * g, 0];
+CEL.tourne(parts, 7843, 'anneau', p, 'y', -0.4, w => {
+w.add(K.torus(Rt + 2.2, 0.07 * g, 4, 32), { p, r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+for (let k = 0; k < 6; k++) {
+const a = (k * TWO) / 6;
+w.add(K.oct(0.32 * g), {
+p: [Math.sin(a) * (Rt + 2.2), p[1], Math.cos(a) * (Rt + 2.2)],
+s: [1, 1.5, 1],
+c: C.VIT,
+c2: C.VITL,
+ch: 'g',
+jit: 0
+});
+}
+});
+}
+if (L >= 5)
+for (let k = 0; k < 4; k++) {
+const a = (k * TWO) / 4;
+b.group({ p: [Math.sin(a) * (Rt + 0.1), Ht - 0.8, Math.cos(a) * (Rt + 0.1)], r: [0, a, 0], s: [g, g, 1] }, q =>
+CEL.banniere(q, [0, 0, 0], 0, 3.6, 0x2a3a7a)
+);
+}
+if (or) CEL.cristalFl(parts, 7845, [0, top + 4 * g, 0], g);
+return fin(b, parts);
+};
+MES.jardin = {
+lay: L => {
+L = niv(L);
+const g = gOf(L, 1),
+R = 10 * g;
+return { L, g, R, F: 0.25, W: 2 * R + 3, z0: -R - 1.5, zp: R + 1.5 };
+},
+obs: Y => {
+const { R, g } = Y,
+L = [[0, 0, 1.6 * g]];
+for (let i = 0; i < 5; i++) {
+const a = (i / 5) * TWO + PI / 5;
+L.push([Math.sin(a) * 4.6 * g, Math.cos(a) * 4.6 * g, 0.9]);
+}
+for (let i = 0; i < 16; i++) {
+const a = (i / 16) * TWO + PI / 16;
+if (Math.abs(Math.sin(2 * a)) < 0.35) continue;
+L.push([Math.sin(a) * R * 0.72, Math.cos(a) * R * 0.72, 1.3]);
+}
+return L;
+}
+};
+MODELS['l6.jardin'] = ctx => {
+const Y = MES.jardin.lay(ctx && ctx.lvl),
+{ L, g, R, F } = Y,
+or = L >= 6,
+b = K.make(7861),
+parts = [],
+n = Math.max(0, Math.min(5, (ctx && ctx.n) | 0)),
+HAIE = 0x3f8a4a,
+HAIE2 = 0x5aa860;
+b.add(K.cyl(R + 1, R + 1.2, F, 32), { p: [0, F / 2, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+b.add(K.torus(R + 0.9, 0.1, 4, 48), { p: [0, F, 0], r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+b.add(K.cyl(R - 0.6, R - 0.6, 0.05, 32), { p: [0, F + 0.02, 0], c: 0x7ac06a, c2: 0x9ad088, jit: 0.03 });
+for (let k = 0; k < 2; k++)
+b.add(K.box(k ? 2.4 : 2 * R - 1, 0.07, k ? 2 * R - 1 : 2.4), {
+p: [0, F + 0.05, 0],
+c: C.MARB,
+c2: C.MAR,
+jit: 0.02
+});
+b.add(K.cyl(3 * g, 3 * g, 0.08, 24), { p: [0, F + 0.06, 0], c: C.MARB, c2: C.MAR, jit: 0.02 });
+for (let q = 0; q < 4; q++) {
+const a0 = (q * PI) / 2 + 0.18,
+a1 = ((q + 1) * PI) / 2 - 0.18,
+m = 6;
+for (let i = 0; i < m; i++) {
+const a = a0 + ((a1 - a0) * (i + 0.5)) / m,
+lg = ((a1 - a0) / m) * R + 0.05;
+b.add(K.box(lg, 0.16, 0.4), {
+p: [Math.sin(a) * R, F + 1.05, Math.cos(a) * R],
+r: [0, a + PI / 2, 0],
+c: or ? C.DORL : C.MAR,
+jit: 0
+});
+b.add(K.box(lg, 0.25, 0.5), {
+p: [Math.sin(a) * R, F + 0.12, Math.cos(a) * R],
+r: [0, a + PI / 2, 0],
+c: C.MARD,
+jit: 0
+});
+for (let j = 0; j < 3; j++) {
+const aj = a - ((a1 - a0) / m) * 0.5 + (((a1 - a0) / m) * (j + 0.5)) / 3;
+b.add(K.cyl(0.1, 0.14, 0.8, 6), { p: [Math.sin(aj) * R, F + 0.6, Math.cos(aj) * R], c: C.MAR, jit: 0 });
+}
+}
+for (const a of [a0 - 0.02, a1 + 0.02])
+b.add(K.box(0.55, 1.5, 0.55), { p: [Math.sin(a) * R, F + 0.75, Math.cos(a) * R], c: C.MAR, c2: C.DOR, jit: 0 });
+}
+for (let i = 0; i < 16; i++) {
+const a = (i / 16) * TWO + PI / 16;
+if (Math.abs(Math.sin(2 * a)) < 0.35) continue;
+b.add(K.box(2.6, 1.2, 1.2), {
+p: [Math.sin(a) * R * 0.72, F + 0.6, Math.cos(a) * R * 0.72],
+r: [0, a + PI / 2, 0],
+c: HAIE,
+c2: HAIE2,
+jit: 0.06
+});
+}
+b.group({ p: [0, F, 0], s: [g, g, g] }, q => {
+q.add(K.cyl(0.45, 0.7, 4.4, 8), { p: [0, 2.2, 0], c: 0x8a6a3a, c2: C.DOR, jit: 0.04 });
+for (let k = 0; k < 3; k++)
+q.add(K.cyl(0.14, 0.22, 2.2, 6), {
+p: [Math.sin(k * 2.1) * 0.9, 4.6, Math.cos(k * 2.1) * 0.9],
+r: [Math.cos(k * 2.1) * 0.6, 0, -Math.sin(k * 2.1) * 0.6],
+c: 0x8a6a3a,
+jit: 0
+});
+[
+[0, 6.6, 0, 2.2],
+[1.6, 5.8, 0.4, 1.5],
+[-1.5, 5.9, -0.3, 1.6],
+[0.2, 5.6, 1.6, 1.4],
+[-0.3, 5.7, -1.6, 1.4]
+].forEach(([x, y, z, r], k) =>
+q.add(K.ico ? K.ico(r) : K.sph(r, 8, 6), {
+p: [x, y, z],
+c: k % 2 ? C.DOR : 0xe8c84a,
+c2: C.DORL,
+ch: 's',
+jit: 0.05
+})
+);
+});
+for (let i = 0; i < 5; i++) {
+const a = (i / 5) * TWO + PI / 5,
+x = Math.sin(a) * 4.6 * g,
+z = Math.cos(a) * 4.6 * g;
+b.add(K.cyl(0.55, 0.7, 1.1, 8), { p: [x, F + 0.55, z], c: C.MAR, c2: C.MARD, jit: 0 });
+if (i < n) b.add(K.oct(0.38), { p: [x, F + 1.55, z], s: [1, 1.5, 1], c: C.VIT, c2: C.VITL, ch: 'g', jit: 0 });
+}
+if (L >= 2)
+for (let q = 0; q < 4; q++) {
+const a = (q * PI) / 2;
+for (const s of [-1, 1])
+CEL.lanterne(b, [Math.sin(a + s * 0.24) * (R + 0.2), F, Math.cos(a + s * 0.24) * (R + 0.2)], or);
+}
+if (L >= 3)
+for (let i = 0; i < 8; i++) {
+const a = (i / 8) * TWO + PI / 8;
+CEL.cypres(b, Math.sin(a) * (R - 1.4), F, Math.cos(a) * (R - 1.4), 0.9 + 0.1 * g);
+}
+if (L >= 4) {
+const p = [0, F + 9 * g, 0];
+CEL.tourne(parts, 7862, 'petales', p, 'y', 0.3, w => {
+for (let k = 0; k < 10; k++) {
+const a = (k * TWO) / 10;
+w.add(K.oct(0.3 * g), {
+p: [Math.sin(a) * 3.4 * g, p[1] + Math.sin(k * 1.7) * 0.4, Math.cos(a) * 3.4 * g],
+s: [1.6, 0.4, 1],
+c: 0xffb0d0,
+c2: 0xffe0ee,
+ch: 'g',
+jit: 0
+});
+}
+});
+}
+if (L >= 5)
+for (let q = 0; q < 4; q++) {
+const a = (q * PI) / 2 + PI / 4;
+b.group({ p: [Math.sin(a) * (R - 3), F, Math.cos(a) * (R - 3)], s: [g, g, g] }, w => {
+w.add(K.cyl(0.6, 0.7, 0.6, 10), { p: [0, 0.3, 0], c: C.MAR, jit: 0 });
+w.add(
+K.lathe(
+[
+[0.02, 0.6],
+[0.6, 0.65],
+[0.9, 1.1],
+[0.8, 1.2],
+[0.02, 1.0]
+],
+12
+),
+{ c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
+);
+w.add(K.sph(0.6, 8, 6), { p: [0, 1.3, 0], s: [1, 0.6, 1], c: 0xff8ab0, c2: 0xffc0d8, jit: 0.05 });
+});
+}
+if (or) CEL.cristalFl(parts, 7865, [0, F + 12 * g, 0], g);
+return fin(b, parts);
+};
+const L3M = window.L3_MES || (window.L3_MES = {});
+L3M.moulin = { lay: layRond({ k: 1, R: 5.5 }) };
+MODELS['l3.moulin'] = () => {
+const Y = L3M.moulin.lay(1),
+{ g, F, R } = Y,
+b = K.make(7881),
+parts = [],
+Rt = 3.4 * g,
+Ht = F + 10 * g;
+socleR(b, Y);
+CEL.tour(b, {
+x: 0,
+z: 0,
+R: Rt,
+y0: F,
+H: Ht,
+nf: 4,
+yf: [F + 4 * g],
+bands: [F + 2 * g, Ht - 0.3],
+toit: 'cone'
+});
+b.group({ p: [0, F, Rt - 0.05] }, q => {
+CEL.plat(q, CEL.archP(1.4, 2.4, 8), 0, 0.5, { c: C.MARD, jit: 0 });
+CEL.plat(q, CEL.archP(1.05, 2.1, 8), 0.3, 0.3, { c: C.DOR, c2: C.DORL, ch: 's', jit: 0 });
+});
+{
+const yA = Ht - 1.2 * g,
+zA = Rt + 0.9,
+a = K.make(7882),
+La = 8.5 * g;
+a.add(K.cyl(0.7 * g, 0.7 * g, 1.2, 12), {
+p: [0, yA, zA],
+r: [PI / 2, 0, 0],
+c: C.DOR,
+c2: C.DORL,
+ch: 's',
+jit: 0
+});
+for (let k = 0; k < 4; k++) {
+const t = (k * PI) / 2 + PI / 4;
+a.group({ p: [0, yA, zA + 0.3], r: [0, 0, t] }, q => {
+q.add(K.box(0.3, La, 0.25), { p: [0, La / 2, 0], c: C.DOR, ch: 's', jit: 0 });
+q.add(K.box(1.9 * g, La * 0.78, 0.08), {
+p: [0.95 * g + 0.15, La * 0.56, 0.05],
+c: C.BLANC,
+c2: 0xf3ecdc,
+jit: 0
+});
+for (let j = 1; j < 5; j++)
+q.add(K.box(1.9 * g, 0.1, 0.12), {
+p: [0.95 * g + 0.15, La * (0.17 + j * 0.155), 0.1],
+c: C.DORL,
+ch: 's',
+jit: 0
+});
+});
+}
+b.add(K.box(1.2 * g, 1.2 * g, 1.4), { p: [0, yA, Rt + 0.2], c: C.MAR, jit: 0 });
+parts.push({
+name: 'ailes',
+b: a,
+parent: 'body',
+pivot: [0, yA, zA],
+anim: [{ k: 'rot', axis: 'z', spin: true, sp: 0.45 }]
+});
+}
+b.add(K.cyl(1.3, 1.3, 0.5, 14), {
+p: [-R * 0.62, F + 0.25, R * 0.25],
+r: [PI / 2, 0.6, 0],
+c: C.DOR,
+c2: C.DORL,
+ch: 's',
+jit: 0
+});
+for (let k = 0; k < 4; k++)
+b.add(K.sph(0.55, 8, 6), {
+p: [R * 0.55 + (k % 2) * 0.9, F + 0.45 + (k > 1 ? 0.7 : 0), R * 0.3 + (k > 1 ? 0.4 : 0)],
+s: [1, 1.2, 0.9],
+c: 0xe8d6a8,
+c2: 0xf3e6c8,
+jit: 0.05
+});
+for (let k = 0; k < 4; k++) {
+const a = (k * TWO) / 4 + PI / 4;
+CEL.lanterne(b, [Math.sin(a) * (R - 0.6), F, Math.cos(a) * (R - 0.6)], false);
+}
+return fin(b, parts);
+};
+L3M.serre = { lay: layRond({ k: 1, R: 6.5 }) };
+MODELS['l3.serre'] = () => {
+const Y = L3M.serre.lay(1),
+{ g, F, R } = Y,
+b = K.make(7891),
+parts = [],
+Rr = 4.6 * g;
+socleR(b, Y);
+CEL.rotonde(b, { x: 0, z: 0, R: Rr, y0: F, h: 5.5 * g, n: 10, col: 0x8fc4ee, coll: 0xd8eefc });
+b.add(K.cyl(Rr * 0.6, Rr * 0.65, 0.7, 16), { p: [0, F + 0.95, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
+b.add(K.cyl(Rr * 0.55, Rr * 0.55, 0.1, 16), { p: [0, F + 1.32, 0], c: 0x7ac06a, c2: 0x9ad088, jit: 0.03 });
+{
+const f = K.make(7892),
+Y0 = F + 1.35;
+const cols = [
+[C.VIT, C.VITL],
+[0x4fb8e8, 0xbfeaff],
+[0x5ad08a, 0xc0f0d0]
+];
+for (let k = 0; k < 9; k++) {
+const a = (k * TWO) / 9,
+d = k ? Rr * 0.32 : 0,
+h = k ? 1.2 + (k % 3) * 0.5 : 2.6,
+cc = cols[k % 3];
+f.add(K.oct(0.45 * (k ? 1 : 1.5)), {
+p: [Math.sin(a) * d, Y0 + h * 0.6, Math.cos(a) * d],
+s: [1, h, 1],
+c: cc[0],
+c2: cc[1],
+ch: 'g',
+jit: 0
+});
+}
+parts.push({
+name: 'eclats',
+b: f,
+parent: 'body',
+pivot: [0, Y0, 0],
+anim: [{ k: 'scl', axis: 'y', amp: 0.03, sp: 1.6 }]
+});
+}
+for (let k = 0; k < 4; k++) {
+const a = (k * TWO) / 4 + PI / 4,
+x = Math.sin(a) * (R - 0.9),
+z = Math.cos(a) * (R - 0.9);
+b.add(
+K.lathe(
+[
+[0.02, 0],
+[0.6, 0.05],
+[0.8, 0.7],
+[0.7, 0.8],
+[0.02, 0.7]
+],
+12
+),
+{ p: [x, F, z], c: C.DOR, c2: C.DORL, ch: 's', jit: 0 }
+);
+b.add(K.oct(0.3), {
+p: [x, F + 1.2, z],
+s: [1, 1.8, 1],
+c: k % 2 ? C.VIT : 0x4fb8e8,
+c2: C.VITL,
+ch: 'g',
+jit: 0
+});
+}
+return fin(b, parts);
+};
+}
 const L6M = { fx: [], bebe: null, bebeC: '', fum: null, etin: null, ciel: null };
 function l6Ctx(k) {
-const s = l6S();
-if (L6_TEMPLE[k]) return { el: L6_TEMPLE[k] };
-if (k === 'nid') return { oeufs: s.couv ? 1 : 0, cs: s.couv ? [s.couv.c] : [] };
-if (k === 'tourdefis') return { n: l6Tour().n };
-if (k === 'jardin') return { n: l6Souvenirs().length };
-if (k === 'colisee') return { masque: l6ChapFini(5) ? 1 : 0 };
+const s = l6S(),
+lvl = l6Niv(k) || 1;
+if (L6_TEMPLE[k]) return { el: L6_TEMPLE[k], lvl };
+if (k === 'nid') return { oeufs: s.couv ? 1 : 0, cs: s.couv ? [s.couv.c] : [], lvl };
+if (k === 'tourdefis') return { n: l6Tour().n, lvl };
+if (k === 'jardin') return { n: l6Souvenirs().length, lvl };
+if (k === 'colisee') return { masque: l6ChapFini(5) ? 1 : 0, lvl };
 if (k === 'trophees') return { n: l6Exploits().length };
-return {};
+return { lvl };
 }
 function l6Sig(k, e) {
 if (e !== 'bati' || typeof l6Ouv !== 'function' || !l6Ouv(k)) return '';
@@ -82634,58 +83939,83 @@ ids.find(k => l3Ouv(k)) ||
 );
 }
 function l6Obs(k) {
-const anneau = (rx, rz, n, r, trou) => {
-const L = [];
-for (let i = 0; i < n; i++) {
-const a = (i / n) * 2 * Math.PI;
-if (trou && Math.abs(((a + Math.PI) % (2 * Math.PI)) - Math.PI) < trou) continue;
-L.push([Math.sin(a) * rx, Math.cos(a) * rz, r]);
-}
+const f = l6Fam(k),
+M = l6M(f);
+if (!M) return [[0, 0, 2.5]];
+const Y = M.lay(l6Niv(k));
+if (M.obs) return M.obs(Y).concat(k === 'colisee' && l6ChapFini(5) ? [[0, 0, 1.7]] : []);
+const L = [],
+w = Y.W / 2 + 1.6,
+r = f === 'garde' || Y.W < 30 ? 4 : 5;
+for (let x = -w + r; x <= w - r + 0.01; x += r * 1.4)
+for (let z = Y.z0 - 1.6 + r; z <= Y.zp - r + 0.01; z += r * 1.4) L.push([x, z, r]);
+if (f === 'temple') for (let z = Y.ZB; z <= Y.ZP; z += r * 1.4) L.push([Y.xs - r, z, r]);
 return L;
-};
-const f = l6Fam(k);
-if (f === 'temple') return [[0, 0, 2.7]];
-if (f === 'garde') return [[0, 0, 1.9]];
-return (
-{
-forge: [
-[0, -1.6, 3.4],
-[-2, 0.6, 1.2],
-[2.6, 2.2, 0.6]
-],
-bains: [
-[0, -1, 4.2],
-[3.2, 3.4, 2]
-],
-biblio: [
-[0, -1.5, 3.4],
-[-4.4, -0.4, 2.6]
-],
-nid: [[0, -1, 7.2]],
-arene: anneau(9.6, 7.7, 22, 1.3, 0.32),
-colisee: anneau(10.4, 10.4, 24, 1.4, 0.18).concat(l6ChapFini(5) ? [[0, 0, 1.7]] : []),
-ecole: [[0, -2.2, 3.2]],
-tourdefis: [[0, 0, 4.6]],
-theatre: [[0, -4.2, 3.8]],
-marche: [[0, 0, 2.0]].concat(anneau(5.6, 5.6, 6, 1.4).map(o => [o[0], o[1], o[2]])),
-coffre: [
-[0, -1.4, 2.8],
-[1.6, 2.0, 0.9]
-],
-phare: [[0, 0, 2.8]],
-jardin: [[0, 0, 0.9]].concat(anneau(6.2, 6.2, 16, 1.0, 0.3)),
-auberge: [[0, -1.4, 3.6]],
-couture: [[0, -0.8, 2.4]]
-}[k] || [[0, 0, 2.5]]
-);
 }
 const l6Cle = k => (L6_TEMPLE[k] ? 'l6.temple' : /^garde/.test(k) ? 'l6.garde' : 'l6.' + k);
+function l6M(f) {
+try {
+return f === 'temple'
+? L6_TEMPLE_M
+: f === 'garde'
+? L6_GARDE_M
+: f === 'forge'
+? L6_FORGE_M
+: f === 'bains'
+? L6_BAINS_M
+: (window.L6_MES && L6_MES[f]) || (window.L3_MES && L3_MES[f]) || null;
+} catch (e) {
+return null;
+}
+}
+const l6RayonY = Y => Math.hypot(Y.W / 2 + 1.6, Math.max(Math.abs(Y.z0) + 1.6, Y.zp));
+function l6Rayon(S) {
+const M = l6M(l6Fam(S.id));
+return M ? l6RayonY(M.lay(l6Niv(S.id))) : S.rc + 1.5;
+}
+function l6Emprise(id) {
+try {
+const M = l6M(l6Fam(id));
+return M ? l6RayonY(M.lay(6)) : 0;
+} catch (e) {
+return 0;
+}
+}
+function l6Sols() {
+try {
+if (!L3 || !L3.plan || !l3On()) return [];
+const L = [];
+for (const S of L3.plan)
+if (!S.cercle && S.rc && l3Etat(S.id) === 'bati' && S.id !== 'port') L.push([S.x, S.z, l6Rayon(S)]);
+return L;
+} catch (e) {
+return [];
+}
+}
+function l6Parvis() {
+try {
+if (!L3 || !L3.plan || !l3On()) return [];
+const L = [];
+for (const S of L3.plan) {
+const M = !S.cercle && S.rc && l3Etat(S.id) === 'bati' && l6M(l6Fam(S.id));
+if (M) L.push(lmMonde(S, 0, M.lay(l6Niv(S.id)).zp + 8).concat(14));
+}
+return L;
+} catch (e) {
+return [];
+}
+}
+function l6SolsSig() {
+return l6Sols()
+.map(q => q.map(v => Math.round(v * 10)).join(','))
+.join('|');
+}
 function l6Batiment(S) {
 const k = S.id,
 y0 = hAt(S.x, S.z),
 g = new THREE.Group(),
 obs = [];
-let pan = lmMonde(S, 0, S.rc + 1.2),
+let pan = lmMonde(S, 0, l6M(l6Fam(k)) ? l6M(l6Fam(k)).lay(l6Niv(k)).zp + 2.5 : S.rc + 1.2),
 m = null;
 if (k === 'trophees') {
 const C = lmChantier(S, 'chantier');
@@ -82772,16 +84102,28 @@ const pres = G => G && G.m && G.g.visible && Math.hypot(LB.x - G.S.x, LB.z - G.S
 const nuee = typeof THREE.PointsMaterial === 'function';
 if (nuee && pres(F)) {
 if (!L6M.etin) R.add((L6M.etin = l6Nuee(40, 0xffb04a, 0.18, 1)));
-const p = lmMonde(F.S, -2.0, 0.6),
+const Yf = L6_FORGE_M.lay(l6Niv('forge')),
+p = lmMonde(F.S, Yf.foyer[0], Yf.foyer[2]),
 fort = L6.fx && L6.fx.k === 'forge' && performance.now() - L6.fx.t < 2500;
-l6NueeTic(L6M.etin, dt, p[0], hAt(F.S.x, F.S.z) + 1.6, p[1], [fort ? 5 : 1.6, fort ? 5 : 2.4, -4], 0.9, 1.0);
+l6NueeTic(
+L6M.etin,
+dt,
+p[0],
+hAt(F.S.x, F.S.z) + Yf.foyer[1],
+p[1],
+[fort ? 5 : 1.6, fort ? 5 : 2.4, -4],
+0.9,
+1.0
+);
 L6M.etin.visible = true;
 } else if (L6M.etin) L6M.etin.visible = false;
 if (nuee && (pres(B) || pres(F))) {
 if (!L6M.fum) R.add((L6M.fum = l6Nuee(36, 0xf3f6fa, 1.4, 0)));
 const G = pres(B) ? B : F,
-p = G === B ? lmMonde(B.S, 0, -1) : lmMonde(F.S, -2.2, -2.2),
-y = hAt(G.S.x, G.S.z) + (G === B ? 1.2 : 6.9);
+Yc = L6_FORGE_M.lay(l6Niv('forge')).fumee,
+Yb = L6_BAINS_M.lay(l6Niv('bains')).vap,
+p = G === B ? lmMonde(B.S, Yb[0], Yb[2]) : lmMonde(F.S, Yc[0], Yc[2]),
+y = hAt(G.S.x, G.S.z) + (G === B ? Yb[1] : Yc[1]);
 l6NueeTic(L6M.fum, dt, p[0], y, p[1], [0.6, 1.1, 0.1], 3.2, G === B ? 4 : 0.8);
 L6M.fum.visible = true;
 } else if (L6M.fum) L6M.fum.visible = false;
@@ -86223,6 +87565,7 @@ let s = PKS.anciens.length + '|' + Math.round(RI);
 for (const B of save.vil) s += '|' + B.id + ',' + Math.round(B.x) + ',' + Math.round(B.z) + ',' + Math.round(rOf(B));
 if (typeof bioSig === 'function') s += '|' + bioSig();
 if (typeof l3Sig === 'function') s += '|' + l3Sig();
+if (typeof l6SolsSig === 'function') s += '|' + l6SolsSig();
 return s;
 }
 function pksOter() {
@@ -89213,7 +90556,7 @@ RNV.lieu = {
 eau: 0.035 * eau,
 feuilles: 0.01 * foret * (1 - 0.5 * nuit),
 vent: 0.035 * Math.max(haut, bord),
-grillons: 0.004 * nuit * (1 - haut)
+grillons: 0
 };
 if (RNV.solo) {
 const so = RN_SOLO[RNV.solo],
@@ -89221,6 +90564,10 @@ M = { eau: 0.035, feuilles: 0.01, vent: 0.035, grillons: 0.004 };
 RNV.lieu = { eau: 0, feuilles: 0, vent: 0, grillons: 0 };
 if (so in M) RNV.lieu[so] = M[so];
 SND.lieu(RNV.lieu);
+if (so === 'grillons' && (RNV.gr = (RNV.gr || 0) - 0.5) <= 0) {
+RNV.gr = 2;
+SND.play('grillon');
+}
 if ((so === 'oiseaux' || so === 'chouette') && (RNV.chant -= 0.5) <= 0) {
 RNV.chant = so === 'oiseaux' ? 2 : 3.5;
 SND.play(so === 'oiseaux' ? 'oiseau' : 'chouette');
@@ -89231,6 +90578,10 @@ if ((v === 'ile' || v === 'ilenuit') && v !== veut) MUSIQUE.jouer(veut);
 return;
 }
 SND.lieu(RNV.lieu);
+if (nuit > 0.6 && haut < 0.5 && (RNV.gr = (RNV.gr || 0) - 0.5) <= 0) {
+RNV.gr = 3 + Math.random() * 5;
+SND.play('grillon');
+}
 if ((RNV.chant -= 0.5) <= 0) {
 RNV.chant = nuit > 0.6 ? 14 + Math.random() * 18 : (foret ? 2.5 : 7) + Math.random() * 6;
 SND.play(nuit > 0.6 ? 'chouette' : 'oiseau');

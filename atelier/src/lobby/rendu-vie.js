@@ -332,7 +332,7 @@ function rnVieSons(cam, dt, nuit) {
     eau: 0.035 * eau,
     feuilles: 0.01 * foret * (1 - 0.5 * nuit), // 0,022 avant le 15/12 (un souffle aigu trop présent)
     vent: 0.035 * Math.max(haut, bord),
-    grillons: 0.004 * nuit * (1 - haut) // (15/12) chant lisse (sons/sound.js), 0,006 avant
+    grillons: 0 // (19/12) plus de couche continue : des cri-cri courts plus bas (RNV.gr)
   };
   if (RNV.solo) {
     // (DEV « Sons ») une seule couche, à son plus fort, où que l'on soit
@@ -341,6 +341,10 @@ function rnVieSons(cam, dt, nuit) {
     RNV.lieu = { eau: 0, feuilles: 0, vent: 0, grillons: 0 };
     if (so in M) RNV.lieu[so] = M[so];
     SND.lieu(RNV.lieu);
+    if (so === 'grillons' && (RNV.gr = (RNV.gr || 0) - 0.5) <= 0) {
+      RNV.gr = 2;
+      SND.play('grillon');
+    }
     if ((so === 'oiseaux' || so === 'chouette') && (RNV.chant -= 0.5) <= 0) {
       RNV.chant = so === 'oiseaux' ? 2 : 3.5;
       SND.play(so === 'oiseaux' ? 'oiseau' : 'chouette');
@@ -352,6 +356,11 @@ function rnVieSons(cam, dt, nuit) {
   }
   SND.lieu(RNV.lieu);
   // les oiseaux chantent le jour, surtout en forêt ; une chouette de temps en temps la nuit
+  // (19/12) les grillons : un cri-cri court toutes les 3 à 8 s, la nuit, près du sol
+  if (nuit > 0.6 && haut < 0.5 && (RNV.gr = (RNV.gr || 0) - 0.5) <= 0) {
+    RNV.gr = 3 + Math.random() * 5;
+    SND.play('grillon');
+  }
   if ((RNV.chant -= 0.5) <= 0) {
     RNV.chant = nuit > 0.6 ? 14 + Math.random() * 18 : (foret ? 2.5 : 7) + Math.random() * 6;
     SND.play(nuit > 0.6 ? 'chouette' : 'oiseau');

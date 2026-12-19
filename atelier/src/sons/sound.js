@@ -221,6 +221,10 @@ const SND = (() => {
         n = 2 + Math.floor(Math.random() * 2);
       for (let i = 0; i < n; i++) tone('sine', f * (1 + 0.06 * i), f * (1.12 + 0.06 * i), 0.14, 0.012, { d: i * 0.19 });
     },
+    // (19/12) un grillon : trois « cri » très courts et doux, joués de temps en temps la nuit (lobby/rendu-vie.js)
+    grillon() {
+      for (let i = 0; i < 3; i++) tone('sine', 4100, 4000, 0.03, 0.005, { d: i * 0.075 });
+    },
     chouette() {
       tone('sine', 420, 380, 0.3, 0.016);
       tone('sine', 400, 330, 0.55, 0.016, { d: 0.42 });
@@ -259,30 +263,7 @@ const SND = (() => {
         src.start();
         LIEU[k] = g;
       }
-      // les grillons (15/12, chant lisse) : le chant d'avant pulsait 11 fois par seconde (un « tictictic » continu) ; maintenant deux notes aiguës
-      // très proches qui se fondent, et une houle lente (0,6 fois par seconde) au lieu du pouls
-      const o = ac.createOscillator(),
-        o2 = ac.createOscillator(),
-        m = ac.createGain(),
-        l = ac.createOscillator(),
-        lg = ac.createGain(),
-        g = ac.createGain();
-      o.frequency.value = 3600;
-      o2.frequency.value = 3603;
-      l.frequency.value = 0.6;
-      m.gain.value = 0.5;
-      lg.gain.value = 0.4;
-      g.gain.value = 0;
-      l.connect(lg);
-      lg.connect(m.gain);
-      o.connect(m);
-      o2.connect(m);
-      m.connect(g);
-      g.connect(out);
-      o.start();
-      o2.start();
-      l.start();
-      LIEU.grillons = g;
+      // (19/12) plus de couche continue pour les grillons : la note aiguë sans fin était insupportable au spawn ; ils chantent en bruitage court (grillon())
     }
     for (const k in LIEU) LIEU[k].gain.setTargetAtTime(a ? a[k] || 0 : 0, ac.currentTime, 0.8);
   }
