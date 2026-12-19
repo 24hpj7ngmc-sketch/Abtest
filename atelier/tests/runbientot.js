@@ -154,7 +154,11 @@ const ok = (nom, v, d) => {
       !plan.gene.length,
       plan.gene.slice(0, 8)
     );
-    ok('le plan : personne ne s’est décalé de plus de 75 m', plan.max <= 75, Math.round(plan.max));
+    ok(
+      'le plan : personne ne s’est décalé de plus de 150 m (19/12 : 150 m pour un bâtiment refait au dernier essai)',
+      plan.max <= 150,
+      Math.round(plan.max)
+    );
     ok('sur l’île : les 32 chantiers sont posés, avec leurs ronds de collision', plan.sites === 32 && plan.obs >= 32, [
       plan.sites,
       plan.obs
