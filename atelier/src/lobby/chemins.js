@@ -167,12 +167,12 @@ function terraPlan() {
     // (18/12) les bâtiments bâtis des places de l'île d'essai (lobby/batis-monde.js : l6Sols) : le même sol à niveau
     if (typeof l6Sols === 'function')
       for (const [x, z, R] of l6Sols()) {
-        // (19/12) au moins la moyenne du tour : dans un creux, le sol monte au lieu de creuser une cuvette que l'eau remplirait
+        // (19/12) surtout la moyenne du tour : ni cuvette dans un creux, ni butte à falaises sur un sommet ; le raccord, plus large pour les grands
         let m = 0;
         for (let i = 0; i < 8; i++) m += smp(x + Math.sin(i * 0.785) * R * 0.8, z + Math.cos(i * 0.785) * R * 0.8) / 8;
-        const h = Math.max(0.45, smp(x, z), m);
+        const h = Math.max(0.45, 0.25 * smp(x, z) + 0.75 * m);
         FL.push([x, z, R, h, null]);
-        flat(x, z, R + 1.5, R + 11, h);
+        flat(x, z, R + 1.5, R + 11 + 0.5 * R, h);
       }
     // (V21.6) la Grand-Place du plan G : de niveau
     if (planGOn())
