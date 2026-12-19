@@ -100,6 +100,13 @@ function l3Libre(x, z, rc, faits, pente) {
   if (Math.hypot(x - PLANG_PLACE[0], z - PLANG_PLACE[1]) < PLANG_PLACE[2] + rc + 5) return false;
   for (const T of TGS.L) if (Math.hypot(x - T.x, z - T.z) < T.R + rc + 3) return false;
   if (payNearRoad(x, z, rc + 2) || payNearRiv(x, z, rc + 2.5)) return false;
+  // (19/12) pas dans un lac ni une mare (l'eau de l'île d'essai, lobby/eau.js) : le centre et deux cercles
+  if (typeof rnPresEau === 'function')
+    for (let k = 0; k < 17; k++) {
+      const r = k ? (k > 8 ? rc : rc * 0.5) : 0,
+        a = k * 0.785;
+      if (rnPresEau(x + Math.sin(a) * r, z + Math.cos(a) * r)) return false;
+    }
   for (const c of PLANG_COINS) if (Math.hypot(x - c[1], z - c[2]) < 15 + rc) return false;
   for (const L of [typeof PGK !== 'undefined' ? PGK.vide : [], typeof PGV !== 'undefined' ? PGV.vide : []])
     for (const v of L) if (Math.hypot(x - v[0], z - v[1]) < v[2] + rc + 1) return false;
