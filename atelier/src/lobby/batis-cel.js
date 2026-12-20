@@ -565,6 +565,7 @@
       for (let i = 1; i < nz - 1; i++) for (const x of [-X, X]) L.push([x, -Z + (2 * Z * i) / (nz - 1), 0.8 * g]);
       L.push([0, 0, 2.4 * g]);
       for (const [x, z] of l6Etals(Y)) L.push([x, z, 1.4 * g]);
+      if (Y.L >= 2) for (const s of [-1, 1]) L.push([s * 2.6 * g, Z + 1.4, 0.6]); // (20/12) les lanternes de l'entrée
       return L;
     }
   };
@@ -587,7 +588,7 @@
     // les colonnes du tour (l'entrée au milieu de la façade reste libre)
     for (let i = 0; i < nx; i++) {
       const x = -X + (2 * X * i) / (nx - 1);
-      for (const z of [-Z, Z]) CEL.colonne(b, [x, F, z], H, r, or);
+      for (const z of [-Z, Z]) if (!(z > 0 && Math.abs(x) < 2 * g)) CEL.colonne(b, [x, F, z], H, r, or); // (20/12) la colonne du milieu (niveau 4+) bouchait l'entrée
     }
     for (let i = 1; i < nz - 1; i++)
       for (const x of [-X, X]) CEL.colonne(b, [x, F, -Z + (2 * Z * i) / (nz - 1)], H, r, or);
@@ -672,8 +673,40 @@
       R = Rg * g;
     return { L, g, R, F: 0.3, W: 2 * R + 4, z0: -R - 2, zp: R + 5 };
   };
-  const obsAnneau = Y => anneau(Y.R - 0.6, Math.round((TWO * Y.R) / 3.4), 2.2, 0.32);
-  MES.arene = { lay: layAnneau(1, 11), obs: obsAnneau };
+  // les gradins : 42 tronçons, le passage de la porte = 4 tronçons (± 2π/21 ≈ la porte des arcades, trou 0,3)
+  const GR_N = 42,
+    GR_TROU = (2 * TWO) / GR_N; // le bord du passage (0,299)
+  // (20/12) le mur d'arcades, la bande des gradins (ronds de 2 m, sauf dans le passage), les pylônes et les lanternes de la porte
+  const obsAnneau = Y => {
+    const { R, L } = Y,
+      O = anneau(R - 0.6, Math.round((TWO * Y.R) / 3.4), 2.2, 0.32),
+      rc = R - 2.05,
+      d0 = GR_TROU + 1 / rc, // le premier rond avance d'un mètre dans le passage : le coin des marches reste couvert
+      n = Math.ceil(((TWO - 2 * d0) * rc) / 1.9);
+    for (let i = 0; i <= n; i++) {
+      const a = d0 + ((TWO - 2 * d0) * i) / n;
+      O.push([Math.sin(a) * rc, Math.cos(a) * rc, 2]);
+    }
+    const wg = 2 * R * Math.sin(0.3) + 1,
+      zg = R + 0.4;
+    for (const s of [-1, 1]) {
+      O.push([s * (wg / 2 + 0.6), zg, 1.6]);
+      if (L >= 2) O.push([s * (wg / 2 + 2.6), zg + 2.2, 0.6]);
+    }
+    return O;
+  };
+  MES.arene = {
+    lay: layAnneau(1, 11),
+    obs: Y =>
+      obsAnneau(Y).concat(
+        Y.L >= 3
+          ? [
+              [-3 * Y.g, -Y.g, 0.6],
+              [3 * Y.g, -Y.g, 0.6]
+            ]
+          : []
+      ) // les poteaux d'entraînement
+  };
   MES.colisee = { lay: layAnneau(1, 15), obs: obsAnneau };
   const amphi = (b, parts, Y, o) => {
     const { L, g, R, F } = Y,
@@ -686,20 +719,21 @@
     b.add(K.cyl(R + 1.2, R + 1.4, F, 32), { p: [0, F / 2, 0], c: C.MAR, c2: C.MARD, jit: 0.02 });
     b.add(K.cyl(R - 3.6, R - 3.6, 0.08, 32), { p: [0, F + 0.04, 0], c: SABLE, c2: SABLE2, jit: 0.03 });
     b.add(K.torus(R - 3.6, 0.12, 4, 48), { p: [0, F + 0.06, 0], r: [PI / 2, 0, 0], c: C.DOR, ch: 's', jit: 0 });
+    // (20/12) en 42 tronçons, coupés devant la grande porte (on entrait dans un mur de marches) ; obsAnneau les couvre
     for (let s = 0; s < 3; s++) {
-      const r0 = R - 3.6 + s * 1.1;
-      b.add(
-        K.lathe(
-          [
-            [r0, F],
-            [r0, F + 0.9 * (s + 1)],
-            [R - 0.4, F + 0.9 * (s + 1)],
-            [R - 0.4, F]
-          ],
-          32
-        ),
-        { c: s % 2 ? C.MARD : C.MAR, jit: 0.02 }
-      );
+      const r0 = R - 3.6 + s * 1.1,
+        r1 = R - 0.4,
+        h = 0.9 * (s + 1);
+      for (let i = 0; i < GR_N; i++) {
+        const a = ((i + 0.5) / GR_N) * TWO;
+        if (Math.abs(((a + PI) % TWO) - PI) < GR_TROU) continue;
+        b.add(K.box(2 * r1 * Math.tan(PI / GR_N) + 0.02, h, r1 - r0), {
+          p: [(Math.sin(a) * (r0 + r1)) / 2, F + h / 2, (Math.cos(a) * (r0 + r1)) / 2],
+          r: [0, a, 0],
+          c: s % 2 ? C.MARD : C.MAR,
+          jit: 0.02
+        });
+      }
     }
     // les arcades : piliers, arcs, une corniche dorée par rangée
     for (let t = 0; t < nt; t++) {
@@ -1175,8 +1209,32 @@
       for (let i = 0; i < 16; i++) {
         const a = (i / 16) * TWO + PI / 16;
         if (Math.abs(Math.sin(2 * a)) < 0.35) continue;
-        L.push([Math.sin(a) * R * 0.72, Math.cos(a) * R * 0.72, 1.3]);
+        L.push([Math.sin(a) * R * 0.72, Math.cos(a) * R * 0.72, 1.45]);
       }
+      // (20/12) la balustrade du tour et ses piliers (ouverte aux allées), les lanternes (2), les cyprès (3)
+      for (let q = 0; q < 4; q++) {
+        const a0 = (q * PI) / 2 + 0.16,
+          a1 = ((q + 1) * PI) / 2 - 0.16,
+          n = Math.ceil(((a1 - a0) * R) / 1.1);
+        for (let i = 0; i <= n; i++) {
+          const a = a0 + ((a1 - a0) * i) / n;
+          L.push([Math.sin(a) * R, Math.cos(a) * R, 0.7]);
+        }
+        const a = (q * PI) / 2;
+        if (Y.L >= 2)
+          for (const s of [-1, 1])
+            L.push([Math.sin(a + s * 0.24) * (R + 0.2), Math.cos(a + s * 0.24) * (R + 0.2), 0.6]);
+      }
+      if (Y.L >= 3)
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * TWO + PI / 8;
+          L.push([Math.sin(a) * (R - 1.4), Math.cos(a) * (R - 1.4), 0.8]);
+        }
+      if (Y.L >= 5)
+        for (let q = 0; q < 4; q++) {
+          const a = (q * PI) / 2 + PI / 4; // les vasques fleuries
+          L.push([Math.sin(a) * (R - 3), Math.cos(a) * (R - 3), 1.05 * g]);
+        }
       return L;
     }
   };
