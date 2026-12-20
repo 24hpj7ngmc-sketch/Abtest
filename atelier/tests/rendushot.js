@@ -118,7 +118,11 @@ const VUES = {
     g.EAU.ch = true;
   });
   if (process.env.BAS) await p.evaluate(() => ((window.__bas = 1), __g().rnQualite(true)));
-  if (process.env.JS) console.log('JS', JSON.stringify(await p.evaluate(process.env.JS)));
+  if (process.env.JS) {
+    const r = await p.evaluate(process.env.JS);
+    if (process.env.JSF) fs.writeFileSync(process.env.JSF, JSON.stringify(r)); // (V25.3) JSF=<fichier> : le résultat de JS dans un fichier
+    else console.log('JS', JSON.stringify(r));
+  }
   // (bloc C) les vues des vrais modèles : leurs places sont calculées par le jeu (RNM.sites), la caméra se pose devant
   if (!AVANT && noms.some(n => n.startsWith('mod'))) {
     await p.evaluate(() => (__g().RN.photo = { m: 'doree', mod: 1 }));
@@ -244,6 +248,70 @@ const VUES = {
         bionuit: vers(0.55, C.R * 1.25, 4.5, -0.28, 'nuit', { fee: 1 }),
         biohaut: vers(2.6, C.R * 3.2, -14, 0.05, 'jour', { az: 2.2 })
       });
+  }
+  if (noms.some(n => n.startsWith('pres'))) {
+    // (V25.3, l'île vue de près) les vues de la commande : la montagne, la cascade et sa grotte, les pavés de lune, la terre battue, les dalles moussues ;
+    // les chemins : au milieu d'un grand chemin pavé et d'un sentier ; les dalles : un carré peint (valeur 4) au bout du chemin pavé ouest
+    const C = await p.evaluate(() => {
+      const g = __g(),
+        P = g.ROADS.paths || [],
+        sur = (s, f) => {
+          const Q = P.filter(q => q.s === s).sort((a, b) => b.pts.length - a.pts.length)[0],
+            k = Math.floor(Q.pts.length * f),
+            a = Q.pts[k],
+            b = Q.pts[k + 2];
+          return { x: a[0], z: a[1], yaw: Math.atan2(a[0] - b[0], a[1] - b[1]) };
+        },
+        I = g.getIPC && g.getIPC(),
+        c = I ? { x: I.x, z: I.z, fx: I.fx, fz: I.fz, tx: I.tx, tz: I.tz, h0: I.h0 } : { x: 50.9, z: 201.4, fx: 0.327, fz: 0.945, tx: -0.945, tz: 0.327, h0: 0.45 }; // (sans le site : le même, pour comparer avec la V25.2)
+      // les dalles : un carré de 10 m peint à côté du chemin pavé (le sol peint est gardé dans la sauvegarde de l'essai de la capture seulement)
+      const d = sur(0, 0.55),
+        dx = d.x + Math.cos(d.yaw) * 9,
+        dz = d.z - Math.sin(d.yaw) * 9;
+      for (let q = 0; q < g.PEINT.length; q++)
+        if (Math.hypot(g.VPX[q] - dx, g.VPZ[q] - dz) < 9) g.PEINT[q] = 4;
+      g.save.peint = g.peintTexte();
+      g.terrDraw();
+      // (lot D) une petite cascade posée comme à la Pelle, sur le flanc ouest de la montagne
+      let cd = null;
+      if (g.ipCascPoser)
+        for (let a = -24; a > -70 && !cd; a -= 3)
+          for (let b = -6; b < 30 && !cd; b += 3) {
+            const x = c.x + c.tx * a + c.fx * b,
+              z = c.z + c.tz * a + c.fz * b;
+            if (g.ipCascTrace(x, z) && g.ipCascPoser(x, z)) cd = { x, z };
+          }
+      return { paves: sur(0, 0.3), terre: sur(1, 0.35), dalles: { x: dx, z: dz, yaw: d.yaw }, c, cd };
+    });
+    console.log('PRES', JSON.stringify(C).replace(/(\.\d)\d+/g, '$1'));
+    const c = C.c,
+      // un point du site de la cascade : a en travers, b vers la montagne ; regarder vers (a2, b2)
+      site = (a, b, h, a2, b2, pitch, mom, ph) => {
+        const x = c.x + c.tx * a + c.fx * b,
+          z = c.z + c.tz * a + c.fz * b,
+          x2 = c.x + c.tx * a2 + c.fx * b2,
+          z2 = c.z + c.tz * a2 + c.fz * b2;
+        return [x, null, z, Math.atan2(x - x2, z - z2), pitch, h, mom, Object.assign({ fee: 0 }, ph)];
+      },
+      dev = (o, D, h, pitch, mom, ph, da) => {
+        const a = o.yaw + (da || 0);
+        return [o.x + Math.sin(a) * D, null, o.z + Math.cos(a) * D, a, pitch, h, mom, Object.assign({ fee: 0 }, ph)];
+      };
+    Object.assign(VUES, {
+      // la montagne vue du village (images 1-2) ; la cascade (3-4) ; la grotte vers dehors (5) et vers le coffre (6) ; pavés (7-8) ; terre et dalles (9-10)
+      presmont: site(-30, -95, 22, -10, 40, 0.08, 'jour', { az: 2.2 }),
+      prescasc: site(3, -34, 2.2, 0, 4, 0.2, 'jour', { az: 2.0 }),
+      prescasc2: site(-15, -14, 1.8, 0, 2, 0.32, 'doree', { az: 0.9 }),
+      presgrotte: site(2, 8.5, 1.7, 0, -6, 0.02, 'jour', { az: 2.2 }),
+      presgrotte2: site(0.5, 1.5, 1.7, 0, 12, -0.1, 'jour', { az: 2.2 }),
+      prespaves: dev(C.paves, 7, 1.7, -0.3, 'jour', { az: 2.2 }),
+      prespaves2: dev(C.paves, 2.5, 1.7, -0.75, 'doree', { az: 0.9 }),
+      presterre: dev(C.terre, 6, 1.7, -0.3, 'jour', { az: 2.2 }),
+      presdalles: dev(C.dalles, 8, 1.7, -0.35, 'jour', { az: 2.2 }),
+      presnuit: dev(C.paves, 7, 1.7, -0.3, 'nuit', { fee: 1 })
+    });
+    // (lot D) la petite cascade, vue d'en bas (vers la montagne)
+    if (C.cd) VUES.prescascd = [C.cd.x - c.fx * 14, null, C.cd.z - c.fz * 14, Math.atan2(-c.fx, -c.fz), 0.12, 4.5, 'jour', { fee: 0, az: 2.2 }];
   }
   for (const n of noms) {
     const v = VUES[n];

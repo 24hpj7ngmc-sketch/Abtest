@@ -280,6 +280,7 @@ function pksLibre(x, z, pad, partout) {
   if (!partout && !packsDans(x, z, -2)) return false;
   if (Math.hypot(x, z) > RI - 5) return false;
   if (palNeige(x, z)) return false; // (V19.20) rien ne pousse sur la neige (lobby/paliers.js)
+  if (typeof ipLibre === 'function' && !ipLibre(x, z, pad)) return false; // (V25.3) ni sur le site de la cascade, ni dans sa rivière (lobby/ile-pres.js)
   if (citProche(x, z, pad + 4)) return false;
   if (payNearRoad(x, z, pad)) return false;
   if (payNearRiv(x, z, pad + 1)) return false;
@@ -1088,6 +1089,7 @@ function pksHerbePoser(dem) {
           z = (j + pksHash(i, j, 2)) * c;
         const dj = Math.hypot(x - LB.x, z - LB.z);
         if (dj > R || !pksMasqueOk(x, z)) continue;
+        if (typeof ipSolSurChemin === 'function' && ipSolSurChemin(x, z)) continue; // (V25.3) ni sur les chemins du plan G, au mètre près (lobby/ile-pres-sol.js)
         if (PEINT[Math.round((x + VH) / VC) + Math.round((z + VH) / VC) * VW]) continue; // (V19.18) pas d'herbe sur le sol peint (sable, terre, pavés)
         if (dj > 5 && ((x - LB.x) * fx + (z - LB.z) * fz) / dj < cosM) continue; // hors de l'écran
         const r = pksHash(i, j, 3),
@@ -1850,6 +1852,8 @@ async function packsAllumer() {
 function packsEteindre() {
   PKS.on = false;
   pksOter();
+  if (typeof ipOter === 'function') ipOter(); // (V25.3) lobby/ile-pres.js
+  if (typeof ipSolOter === 'function') ipSolOter();
   PKS.obs = [];
   PKS.anciens = [];
   if (PKS.sol0) {
@@ -1892,6 +1896,8 @@ function packsTick(dt) {
     return;
   }
   if (!v && PKS.on) return packsEteindre();
+  if (PKS.on && typeof ipTick === 'function') ipTick(dt); // (V25.3) la montagne, la cascade, la grotte, les cascades de la Pelle (lobby/ile-pres.js)
+  if (PKS.on && typeof ipSolTick === 'function') ipSolTick(dt); // (V25.3) les chemins en vraie 3D (lobby/ile-pres-sol.js)
   if (!PKS.on || !PKS.foret) return;
   if (save.relief && save.relief < (save.evo || 1) && pksReliefMien()) packsRelief('grandir'); // l'île vient d'évoluer
   if (PKS.refaire > 0) {

@@ -31,7 +31,7 @@ const TH = new Float32Array(NV),
   VNo = new Float32Array(NV * 3),
   VCo = new Float32Array(NV * 3),
   PEINT = new Uint8Array(NV), // (V19.18) le sol peint à la Pelle, sur son île d'essai : 0 l'herbe, 1 le sable, 2 la terre, 3 les pavés (lobby/pelle.js)
-  TPEC = [null, K.rgb(0xe8d39a), K.rgb(0x8f6d4a), K.rgb(0xc9d3ec)]; // leur couleur sans les packs (le dessin fin : pelleShader)
+  TPEC = [null, K.rgb(0xe8d39a), K.rgb(0x8f6d4a), K.rgb(0xc9d3ec), K.rgb(0x9aa58c)]; // leur couleur sans les packs (le dessin fin : pelleShader)
 let RI = ILR2[0],
   TIDX = [],
   TP = null,
@@ -184,7 +184,7 @@ function peintLire(t) {
   let i = 0;
   for (const s of t.split(',')) {
     if (!s) continue;
-    const v = Math.min(3, +s[0] || 0),
+    const v = Math.min(4, +s[0] || 0), // (V25.3) 4 : les dalles moussues ; les versions d'avant le lisent 3 (des pavés)
       n = parseInt(s.slice(1), 36) || 0;
     if (i + n > NV) return PEINT.fill(0);
     PEINT.fill(v, i, i + n);
@@ -298,9 +298,10 @@ function terrDraw() {
     TCo[k * 3 + 2] = VCo[i * 3 + 2];
     if (TPk) {
       const p = PEINT[i];
-      TPk[k * 3] = p === 1 ? 1 : 0;
-      TPk[k * 3 + 1] = p === 2 ? 1 : 0;
-      TPk[k * 3 + 2] = p === 3 ? 1 : 0;
+      TPk[k * 4] = p === 1 ? 1 : 0;
+      TPk[k * 4 + 1] = p === 2 ? 1 : 0;
+      TPk[k * 4 + 2] = p === 3 ? 1 : 0;
+      TPk[k * 4 + 3] = p === 4 ? 1 : 0; // (V25.3) les dalles moussues (lobby/ile-pres-sol.js)
     }
   }
   for (const n of ['position', 'normal', 'color', 'pkw'])

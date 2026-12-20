@@ -252,6 +252,7 @@ function payScatter() {
     const big = kn === 'roc' ? [1.8, 3.2, 4.2][v] : kn === 'arbre' ? 1.6 : 0.6;
     if (citProche(x, z, 2.5 + big)) continue; // rien ne pousse dans l'emprise de la Citadelle des portails
     if (pk && packsDans(x, z, 4)) continue; // (socle des packs) la forêt de l'essai a la zone pour elle (lobby/packs.js)
+    if (pk && typeof ipLibre === 'function' && !ipLibre(x, z, big)) continue; // (V25.3) ni sur le site de la cascade ni dans sa rivière (lobby/ile-pres.js)
     const h = hAt(x, z);
     if (h < -0.3) continue;
     const sl = Math.max(Math.abs(hAt(x + 2, z) - hAt(x - 2, z)), Math.abs(hAt(x, z + 2) - hAt(x, z - 2))) / 4;

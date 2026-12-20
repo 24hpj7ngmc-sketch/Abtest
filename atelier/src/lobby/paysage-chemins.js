@@ -76,6 +76,7 @@ function payRoads() {
       lMid: K.mix(TC.rock, TC.pad, 0.5), // les lacets : une pierre gris lavande, qui se voit sur la neige de la montagne
       lEdge: K.mix(TC.rockD, TC.rock, 0.4)
     }); // (V21.7) lobby/planG-chemins.js
+  if (typeof ipRubans === 'function') ipRubans(P.root); // (V25.3) les pavés de lune et la terre battue de l'île vue de près (lobby/ile-pres-sol.js)
   const ring = (x, z, r0, r1, c0, c1, dy) => {
     const n = Math.max(20, Math.round(r1 * 3.2));
     for (let i = 0; i < n; i++) {

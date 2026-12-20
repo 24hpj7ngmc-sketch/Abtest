@@ -462,6 +462,7 @@ function rnmArbres(S, G, obs) {
           x = c.x + Math.sin(a) * r,
           z = c.z + Math.cos(a) * r;
         if (payNearRoad(x, z, 1.2) || rnPresEau(x, z) || L.some(t => Math.hypot(t.x - x, t.z - z) < 4.6)) continue;
+        if (typeof ipLibre === 'function' && !ipLibre(x, z, 3)) continue; // (V25.3) ni sur le site de la cascade (lobby/ile-pres.js)
         const k = especes[Math.floor(pksHash(e, graine, 83) * especes.length)],
           col = couleurs[Math.floor(pksHash(e, graine, 84) * couleurs.length)],
           lum = 0.85 + 0.3 * pksHash(e, graine, 85);

@@ -174,6 +174,7 @@ function rnSolTuile(ti, tj) {
   // (bloc D) pas d'herbe haute à travers un biome posé : dans son rond, ou dans son contour quand il en a un (bioDans)
   if (bioVus())
     for (const B of BIO.L) C.push([B.x, B.z, B.R, BIO_T[B.k].dans ? (x, z) => BIO_T[B.k].dans(B, x, z) : null]);
+  if (typeof ipHerbe === 'function') for (const c of ipHerbe()) C.push(c); // (V25.3) ni sur le site de la cascade, ni dans sa rivière (lobby/ile-pres.js)
   if (typeof l3Herbe === 'function') for (const c of l3Herbe()) C.push(c); // (le livre, lot 3) ni dans un chantier « Bientôt » (lobby/bientot.js)
   const Cp = C.filter(c => Math.hypot(c[0] - cx, c[1] - cz) < c[2] + m),
     cit = citProche(cx, cz, m + 6),

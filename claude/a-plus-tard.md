@@ -13,3 +13,11 @@ Rayé le 14/12 (commande LOBBY_FINAL, V22.23 à V22.26) : tout ce qui concernait
 
 - Les codes d'île ne se créent plus : la connexion anonyme est coupée dans la console Firebase du projet `abtest-jeu` (Authentication → Sign-in method → Anonyme → Activer).
 - (lot D, V22.26) Coller les règles de `atelier/docs/firebase-regles.json` (le bloc `six` est nouveau) dans la console Firebase (Realtime Database → Règles), sinon un pote ne peut pas écrire sa ligne du crew.
+
+## L'île (repoussé le 20/12, à sa demande, commande « l'île vue de près »)
+
+- **Audit des collisions de tous les bâtiments** : il traverse la Forge, et sans doute d'autres. La V25.2 n'a réglé que l'Arène, le Colisée, le Jardin et le Marché. L'outil qui mesure les murs n'est pas dans le dépôt : à refaire.
+- **Un bouton « tout construire, tous les bâtiments au niveau max »**, comme l'ancien menu.
+- **La carrière de marbre** : belle, mais trop petite.
+- **La Tour des défis** : belle, mais pas pratique (il en reparlera).
+- **« L'île vue de près » sur les vraies îles** : seulement après un deuxième « go » de sa part.

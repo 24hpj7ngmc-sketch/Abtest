@@ -34,6 +34,7 @@ function lobCerclesFaire(sansCombat) {
   if (typeof RNM !== 'undefined' && RNM.grp && RNM.grp.parent) for (const o of RNM.obs) L.push(o); // (nouveau rendu, bloc C) les maisons du kit et les troncs des bosquets (lobby/rendu-modeles.js)
   if (typeof bioVus === 'function' && bioVus()) for (const B of BIO.L) for (const o of B.obs || []) L.push(o); // (nouveau rendu, bloc D) les troncs, rochers et murs des biomes (lobby/rendu-biomes*.js)
   if (PKS && PKS.on) for (const o of PKS.obs) L.push(o); // (socle des packs) les troncs et les rochers de la forêt (lobby/packs.js)
+  if (typeof ipCercles === 'function') for (const o of ipCercles()) L.push(o); // (V25.3) les falaises, la cascade et la grotte (lobby/ile-pres.js)
   if (typeof decoCercles === 'function') for (const o of decoCercles()) L.push(o); // (crew céleste, partie C) les décors des apparts, à leur étage
   for (const B of save.vil) {
     const C = CAT[B.t];

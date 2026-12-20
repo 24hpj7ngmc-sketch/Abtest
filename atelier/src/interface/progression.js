@@ -294,6 +294,10 @@ try {
       // (plan G, correctif du 13/12) relus au chargement, sinon perdus à chaque rechargement : coinsG = les coins à découvrir déjà trouvés (lobby/planG-coins.js),
       // vilG0 = les places d'avant le plan G, pour « Remettre comme avant » (lobby/planG.js)
       coinsG: Array.isArray(r.coinsG) ? r.coinsG.filter(c => typeof c === 'string') : undefined,
+      // (V25.3) cascP : les petites cascades posées à la Pelle sur l'île d'essai [[x, z], …] (lobby/ile-pres.js) ; les versions d'avant l'ignorent
+      cascP: Array.isArray(r.cascP)
+        ? r.cascP.filter(c => Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1])).slice(0, 12)
+        : undefined,
       vilG0: Array.isArray(r.vilG0) ? r.vilG0 : undefined,
       // (menu DEV en onglets, 14/12) devOng : le dernier onglet ouvert ; devRec : les 6 derniers boutons touchés (lobby/dev.js)
       devOng: typeof r.devOng === 'string' ? r.devOng.slice(0, 12) : undefined,

@@ -1,0 +1,10 @@
+# (V25.3) l’île vue de près (lobby/ile-pres.js, lobby/ile-pres-sol.js)
+IP
+getIPC:()=>IPC
+ipCapMonde
+ipCascPoser
+ipCascTrace
+ipCercles
+ipVoulu
+peintLire
+IPS

@@ -1,0 +1,9 @@
+# Fiche : l'île vue de près (V25.3, master prod, 20/12)
+
+- Commande : `COMMANDE_ILE_DE_PRES` (lots A à D), île d'essai seulement (plan G, `rnIci`, packs, three r128). Branche : `claude/eager-euler-bvdztd` (la commande disait `ile-de-pres` ; la session impose celle-ci). Détails : `atelier/NOTES.md` V25.3.
+- Fait : A (falaises, neige, sapins enneigés `packs/nat-neige/` CC0, éboulis), B (cascade à 3 chutes, bassins, rivière, arc-en-ciel, grotte avec cristaux, vasque, coffre décor sans action), C (pavés de lune, terre battue, dalles moussues à la Pelle, valeur 4), D (« Cascade » dans l'onglet Eau, `save.cascP`).
+- **Garde-fou : OK.**
+- Tests lancés : `runpelle` (tout bon), `runeau` (tout bon), `runpacks` three-lite et r128 (0 raté sur 21) ; essai du lot D sur l'île d'essai (posée, refusée sur le plat, enlevée par Annuler et par Tout vider ; menu Peindre avec les trois chemins) ; la V25.2 lit une peinture 4 comme 3 (son `peintLire` exécuté) ; captures `rendushot` avant/après des 10 vues + Cascade D + qualité basse.
+- Fluidité (image aux ombres, triangles / appels, avant = V25.2 mêmes caméras) : montagne +28 % / +18 % ; cascade +8 % / +22 % ; cascade soir +2 % / +29 % ; grotte vers dehors +1 % / +10 % ; pavés +16 % / +12 % ; pavés de près +20 % / +8 % ; terre +26 % / +25 % ; dalles +19 % / +13 % ; nuit +16 % / +14 % ; place +3 % / +7 %. Seule la vue « grotte vers le coffre » dépasse (+49 % / +56 %) : avant, la caméra était dans la colline, il n'y avait rien à dessiner.
+- Tests sautés : les séries complètes ; `runfinal SEUL=B` (aucun bâtiment touché) ; le téléphone ; la marche réelle au doigt dans la grotte et derrière la chute (les cercles et le sol sont posés, pas parcourus) ; une sauvegarde rechargée avec des cascades posées.
+- Pas vérifié : le rendu sur iPhone ; le coin du fond de la grotte (une petite forme sombre derrière le coffre).

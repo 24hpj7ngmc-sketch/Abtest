@@ -227,6 +227,7 @@ function terraPlan() {
     for (const f of FL) fl2(f, 0.6, 4);
     if (TL) pgTalusChemins(box, TL); // (V22.0) ni le long des chemins
     if (ROADS.paths.length) pgNiveler(box, true); // (V21.7) la bande du chemin elle-même, par-dessus les talus des terrasses
+    if (typeof ipTerrain === 'function') ipTerrain(box, smp); // (V25.3) la cascade au pied de la montagne : le relief à plat sous la falaise et la grotte (lobby/ile-pres.js)
   }
   for (let i = 0; i < NV; i++) {
     MH[i] = TW[i] - TH[i];
@@ -285,7 +286,7 @@ function terrSetR(R) {
   TP = new Float32Array(n * 3);
   TNo = new Float32Array(n * 3);
   TCo = new Float32Array(n * 3);
-  TPk = new Float32Array(n * 3);
+  TPk = new Float32Array(n * 4); // (V25.3) + les dalles moussues
   for (let k = 0; k < n; k++) {
     const i = TIDX[k];
     TP[k * 3] = VPX[i];
@@ -296,7 +297,7 @@ function terrSetR(R) {
   g.setAttribute('position', new THREE.BufferAttribute(TP, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(TNo, 3));
   g.setAttribute('color', new THREE.BufferAttribute(TCo, 3));
-  g.setAttribute('pkw', new THREE.BufferAttribute(TPk, 3)); // (V19.18) le sol peint à la Pelle
+  g.setAttribute('pkw', new THREE.BufferAttribute(TPk, 4)); // (V19.18) le sol peint à la Pelle
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   terrM.geometry.dispose();
   terrM.geometry = g;

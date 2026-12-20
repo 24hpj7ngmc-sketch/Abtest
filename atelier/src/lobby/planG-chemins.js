@@ -685,7 +685,9 @@ function pgRubans(quad, couleurs) {
       [2.2, couleurs.tEdge]
     ] // (V22.2) les lacets aussi
   ];
+  const ips = typeof ipSolVoulu === 'function' && ipSolVoulu(); // (V25.3) l'île vue de près dessine elle-même les chemins pavés et les sentiers (ipRubans, lobby/ile-pres-sol.js)
   (ROADS.paths || []).forEach((P, pi) => {
+    if (ips && P.s < 2) return;
     const n = P.pts.length,
       O = C[P.s],
       dy = 0.11 + 0.012 * (pi % 4),
@@ -721,7 +723,7 @@ function pgLanternes() {
   const o = [];
   for (const P of ROADS.paths || []) {
     if (P.s === 1 || !P.d) continue;
-    const pas = P.s ? 24 : 13,
+    const pas = P.s ? 24 : typeof ipSolVoulu === 'function' && ipSolVoulu() ? 12 : 13, // (V25.3) une lanterne de lune tous les 12 m sur l'île vue de près
       off = PG_LARG[P.s] + 1.1,
       n = P.pts.length;
     let k2 = 0;
