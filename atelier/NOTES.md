@@ -4,13 +4,15 @@ Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans 
 
 ## État d'aujourd'hui
 
-- **Versions** : île V25.3 (fichier `VERSION`), L'Île des Cinq V3.26, Dernier Toit V8.4. Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
+- **Versions** : île V25.4 (fichier `VERSION`), L'Île des Cinq V3.26, Dernier Toit V8.4. Ménage complet du 09/12 (master qualité) : bilan dans `qualite/RAPPORT.md`.
 - **Deux sortes d'îles, deux codes qui vivent ensemble** : l'île d'essai de Grand Dieu tout-puissant (`ESSAI`, `PKS.on` au maximum) a les nouveautés (paliers 1 à 6 `lobby/paliers.js`, plan G `lobby/planG*.js` et ses coins à découvrir, la roue `commun/roue.js`, la charte du pivert `commun/charte.js`, Marteau et Pelle libres). Les vraies îles (les siennes et celles de ses potes) gardent l'ancien : barre en haut à droite, sélecteur d'armes, menus bleu nuit, plan `PLAN`/`planPlace`, chemins `roadPlan`. **Ce n'est pas du code mort.**
 - **Les géants** : les bâtiments montent jusqu'à 83 m (Hall des héros au niveau 6) ; le dragon (`lobby/dragon.js`) passe au-dessus de chaque toit (`drgToits`, `drgBas`).
 - **Multi** : potes sur des versions différentes : ne jamais changer les champs réseau (crew, salon), la sauvegarde ni les messages île ↔ jeux.
 - **Avant de pousser** : `python3 qualite/garde-fou.py` → « garde-fou : OK » ; séries : `python3 qualite/tests.py rapide|complete` (§ 4). L'environnement doit avoir `esbuild` dans `/opt/npm-tools` (sinon Dernier Toit sort non minifié et le garde-fou rate « collé dans le lobby »).
 
 ## Les dernières versions (les plus anciennes : `docs/HISTORIQUE.md`)
+
+V25.4 (21/12, à la demande de Grand Dieu tout-puissant, publiée le 21/12) : **« Tout au maximum » construit vraiment tout**. `essaiMax` oubliait les bâtiments des places (`save.l3.b` : les 28 du lot B, temples, tours de garde… restaient au niveau 0, d'où des chantiers sur la montagne). Nouveau `toutAuMax()` (`lobby/essais.js`) : `save.vil` au max sans chantier, puis `L3_OUV` + `l6Ids()` (+ le Port si `l3Port`) à `l: 6, fin: 0`. Le bouton DEV « Tous au max » devient **« Tout construire au max »** (`bmax`, `lobby/dev.js`) : `chanToutFinir()` + `toutAuMax()` (ni or, ni héros, ni armes). Test : `essaiMax` dans la page → 28/28 au niveau 6, 0 chantier ; captures montagne et Grand-Place (vrai rendu) sans échafaudage. Tests sautés : séries complètes ; le bouton DEV appuyé à la main ; le téléphone.
 
 V25.3 (20/12, commande `COMMANDE_ILE_DE_PRES`, master prod, publiée le 20/12) : **l'île vue de près**, sur l'île d'essai seulement (`ipVoulu`/`ipSolVoulu` : plan G, `rnIci`, packs ; la montagne et la cascade à partir du palier 5). Deux fichiers : `lobby/ile-pres.js` (lots A, B, D) et `lobby/ile-pres-sol.js` (lot C), placés après `lobby/rendu-mesure.js` ; au chargement `terraPlan` passe avant eux : gardes `var IP_PRET`/`IPS_PRET` (sinon « Cannot access … before initialization »), le site est fait au calcul suivant. Noms de test : `outils/g-pres.txt`.
 - **A, la montagne** (`ipMontagne`) : falaises Rock_1/2/4 de 7 à 16 m (grille de 13 m, pente > 0,72), éboulis, sapins enneigés `packs/nat-neige/` (flo-bit CC0, `outils/packs.py --neige`, `packs/LICENCES.md`) avec un lointain fait maison (`ipArbreLoin`) au-delà de 55 m. La neige : la recette de la commande (`ipNeige`, uniforme `ipJ` jour/nuit, `USE_INSTANCING` géré).

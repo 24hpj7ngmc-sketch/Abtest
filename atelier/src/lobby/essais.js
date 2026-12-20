@@ -94,6 +94,29 @@ async function essaiFaire(a) {
     }
   }
 }
+// (V25.4) tout construire au niveau max, sur l'île telle qu'elle est : les bâtiments posés (save.vil, chantiers finis) et ceux des places (save.l3.b,
+// lobby/bientot.js et lobby/batis.js) ; rien d'autre (ni or, ni héros, ni armes). « Tout au maximum » et le bouton DEV « Tout construire au max ».
+function toutAuMax() {
+  for (const o of save.vil) {
+    const C = CAT[o.t];
+    if (C && C.up) {
+      o.l = C.mx || 3;
+      delete o.ch;
+      vilRe(o);
+    }
+  }
+  if (typeof l3On !== 'function' || !l3On()) return;
+  const ids = L3_OUV.concat(typeof l6Ids === 'function' ? l6Ids() : []).concat(l3Port('port') ? ['port'] : []);
+  for (const k of ids) {
+    const b = l3B(k);
+    b.fin = 0;
+    b.l = 6;
+    b.r = 0;
+    b.t = Date.now();
+  }
+  L3.sale = 1;
+  if (typeof L6 !== 'undefined') L6.sale = 1;
+}
 // « Tout au maximum » (en arrivant sur une île d'essai neuve, { max: 1 }) : les réglages des outils DEV evo, demoniv, bmax, hmax et wmax pour tous, gold, mat
 function essaiMax() {
   const d0 = save.dev;
@@ -102,14 +125,7 @@ function essaiMax() {
     save.evo = 6;
     ilCheck();
     vilDemo(null, false, true); // le village au niveau de l'île
-    for (const o of save.vil) {
-      const C = CAT[o.t];
-      if (C && C.up) {
-        o.l = C.mx || 3;
-        delete o.ch;
-        vilRe(o);
-      }
-    }
+    toutAuMax();
     ilCheck();
     save.hwAll = 1; // tous les héros et toutes les armes
     for (const h of HEROS) {

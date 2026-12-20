@@ -399,7 +399,7 @@ function ldevPageVil() {
   return (
     ldvR(
       'Bâtiments',
-      ldvB('btout', 'Tous +1 niveau') + ldvB('bmax', 'Tous au max') + ldvB('chfin', 'Finir les chantiers')
+      ldvB('btout', 'Tous +1 niveau') + ldvB('bmax', 'Tout construire au max') + ldvB('chfin', 'Finir les chantiers')
     ) +
     ldvR('Évolution', ldvB('evo', 'Évolution +1 (le village s’écarte)')) +
     ldvR('Exemple', ex) +
@@ -757,14 +757,12 @@ function ldevAct(a) {
     const n = chanToutFinir();
     toast(n ? n + ' chantier' + (n > 1 ? 's' : '') + ' fini' + (n > 1 ? 's' : '') : 'Aucun chantier en cours');
   } else if (a === 'bmax') {
-    for (const o of save.vil) {
-      const C = CAT[o.t];
-      if (C.up) {
-        o.l = C.mx || 3;
-        vilRe(o);
-      }
-    }
-    toast('Tous les bâtiments au niveau maximum');
+    // (V25.4) tout construire : les bâtiments posés et ceux des places, chantiers finis (lobby/essais.js)
+    chanToutFinir();
+    toutAuMax();
+    ilCheck();
+    persist();
+    toast('Tout est construit au niveau max');
   } else if (a === 'evo') {
     // (géants) le Hall monte d'un niveau, chantier fini : l'évolution suit (ilCheck) et le village s'écarte
     const H = save.vil.find(o => o.t === 'hall' && !o.o);
