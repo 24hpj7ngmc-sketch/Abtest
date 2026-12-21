@@ -5,7 +5,7 @@
 - Bug trouvé et corrigé en chemin : le relief posé, la peinture, l'eau versée et les sources n'étaient pas relus au chargement ; les collines s'ajoutaient à chaque fois.
 - Initiatives : les biomes posés sont rangés avec les bâtiments (Annuler les rend) ; Annuler reste 2 minutes à l'écran sans Marteau ni Pelle, à gauche de « Compétence » ; noms des parts un peu plus petits (sept parts).
 - **Garde-fou : OK.** (Pages de l'Atelier non contrôlées : clone partiel. Avant de publier : `git fetch --unshallow origin`, puis `atelier/publier.sh`.)
-- Tests lancés : `runroue` (41 ok : gestes, cinq cases puis Annuler = île identique, rechargement à plat), `runcharte` (cas réparé : la planche est dans l'onglet Technique depuis la V25.5), `runpelle`, `runeau`, `runconstruire`, `runpacks` ; `runbientot` a les mêmes ratés sur la V25.5 (plan et compte des chantiers), pas touché.
-- Tests sautés : les séries complètes ; `rundevmenu` ; la fluidité.
+- Tests lancés : `runroue` (41 ok : gestes, cinq cases puis Annuler = île identique, rechargement à plat), `runcharte` (cas réparé : la planche est dans l'onglet Technique depuis la V25.5), `runpelle`, `runeau`, `runconstruire`, `runpacks`, `rundevmenu` ; `runbientot` a les mêmes ratés sur la V25.5 (plan et compte des chantiers), pas touché.
+- Tests sautés : les séries complètes ; la fluidité.
 - Pas vérifié : le geste au pouce sur iPhone ; la visite d'un pote. L'île à plat **ne se voit pas chez un pote** (sa montagne se calcule chez lui ; aucun champ réseau changé).
 - Les bâtiments des places rangés ne sont pas remboursés ; Annuler les rend tant que la page n'est pas rechargée.
