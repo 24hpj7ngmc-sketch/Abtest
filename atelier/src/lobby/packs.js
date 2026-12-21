@@ -220,6 +220,13 @@ function pksReliefMien() {
 }
 function packsRelief(quoi) {
   if (!pksReliefMien()) return false;
+  if ((quoi === 'pose' || quoi === 'grandir') && solPlat()) {
+    // (V25.6) l'île mise à plat le reste au chargement et quand elle grandit : pas de collines posées toutes seules
+    save.relief = Math.max(1, Math.min(6, save.evo || 1));
+    save.reliefR = RI;
+    terrDraw();
+    return false;
+  }
   const evo = Math.max(1, Math.min(6, save.evo || 1)),
     base = quoi === 'plat' ? null : pksCollines(evo),
     vieux = quoi === 'grandir' && save.relief ? pksCollines(save.relief, save.reliefR || ILR2[save.relief - 1]) : null;
@@ -1825,7 +1832,7 @@ async function packsAllumer() {
     PKS.on = true; // dès maintenant : payScatter laisse sa place à la nature des packs, vilView pose le Marchand en kit, la Pelle monte à 30 m
     // (relief de base) chez soi : le relief de base de l'évolution, posé une fois dans le relief du joueur (save.relief), complété quand l'île a évolué
     // (grande île) l'île a changé de taille depuis (la montagne et les rivières ont bougé) : le relief de base est refait en entier
-    if (pksReliefMien() && !save.relief) packsRelief('pose');
+    if (pksReliefMien() && (!save.relief || solPlat())) packsRelief('pose');
     else if (pksReliefMien() && Math.abs((save.reliefR || ILR2[save.relief - 1]) - ilR(save.relief)) > 1)
       packsRelief('base');
     else if (pksReliefMien() && save.relief < (save.evo || 1)) packsRelief('grandir');

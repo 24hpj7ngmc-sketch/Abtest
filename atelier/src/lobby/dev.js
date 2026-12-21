@@ -956,7 +956,7 @@ function ldvBarreMaj() {
 function ldvEcran() {
   const E = ldvE(),
     vu = !!save.dev && LB.on && !(typeof lobOv === 'function' && lobOv()),
-    b = vu && E.barre !== false && $('lDevP').hidden;
+    b = vu && E.barre !== false && $('lDevP').hidden && !(ROUE.R && ROUE.R.ouverte()); // (V25.6) pas par-dessus la roue ouverte
   if (b !== LDEV.bv) {
     LDEV.bv = b;
     const d = ldvBarre();

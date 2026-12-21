@@ -147,6 +147,7 @@ function pelleFlot() {
 function pelleGarde(C0) {
   if (!pelleOn()) return;
   PELLE.annul.push({
+    n: ++ILEZ.n, // (V25.6) l'ordre commun des actions (lobby/ile-zero.js)
     TH: TH.slice(),
     P: PEINT.slice(),
     C: C0 || (Array.isArray(save.cascP) ? save.cascP.slice() : null)

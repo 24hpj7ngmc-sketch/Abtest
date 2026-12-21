@@ -37,7 +37,7 @@ const path = require('path');
     c.fond === '#261a12' && c.vert === '#7da35a' && c.rouge === '#c23f55',
     c
   );
-  ok('la roue : six outils', c.outils.join() === 'main,bat,dec,depl,pelle,vue', c.outils);
+  ok('la roue : sept parts', c.outils.join() === 'main,bat,dec,depl,pelle,vue,ile', c.outils);
   ok(
     'ressources : or jaune, éclats lavande, alzium ardoise, marbrufle ivoire',
     c.res.join() === '#dcc35a,#9a8fd0,#6c90bd,#ece9e2',
@@ -47,6 +47,7 @@ const path = require('path');
   const pl = await p.evaluate(() => {
     document.getElementById('premV').hidden = true;
     document.getElementById('lDevP').hidden = false;
+    __g().save.devOng = 'tq'; // (V25.5) « La charte du pivert » est dans l'onglet Technique
     __g().ldevDraw();
     document.querySelector('#lDevP [data-a=charte]').click();
     const d = document.getElementById('pvPlanche');

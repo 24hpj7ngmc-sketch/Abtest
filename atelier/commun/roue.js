@@ -1,18 +1,21 @@
 // [commun/roue.js] (V21.4, commande de Grand Dieu tout-puissant « la roue du Marteau et la charte du pivert », étape 2) LA ROUE : le choix de l'outil et de ce qu'on tient,
 // d'un seul geste. Un gros bouton « LA ROUE » sous le pouce ; garder le doigt dessus ouvre la roue au milieu de l'écran (le monde flou et assombri derrière) ;
 // on glisse (un curseur suit le doigt depuis le centre de la roue), on lâche. Un appui court : l'arme suivante (le jeu décide).
-// Dedans, 6 outils, chacun sa couleur (la charte du pivert) ; dehors, un arc se déplie depuis la part visée : ses cases (vraies vignettes, icônes ou photos), 5 à la fois
+// Dedans, les outils (6 ou 7), chacun sa couleur (la charte du pivert) ; dehors, un arc se déplie depuis la part visée : ses cases (vraies vignettes, icônes ou photos), 5 à la fois
 // quand il y en a plus de 6 ; au bout de l'arc, une puce « +6 › » dit combien il en reste et l'arc tourne tout seul si le doigt y reste (« ‹ 3 » de l'autre côté,
 // un fin rail sur le bord montre où on en est). Au centre, ce qu'on vise sur des rayons de lumière ; à droite, sa fiche.
 // Module commun, pur au chargement (aucun DOM) : le lobby s'en sert (lobby/roue.js) ; les mini-jeux le reprendront pour leurs armes.
 //
 // LAROUE.creer(racine, o) rend R. o :
-//   outils : [{ id, nom, c (couleur), icone (le dedans d'un <svg viewBox="0 0 24 24">, au trait) }] : 6 parts, dans le sens des aiguilles d'une montre depuis le haut
+//   outils : [{ id, nom, c (couleur), icone (le dedans d'un <svg viewBox="0 0 24 24">, au trait) }] : les parts, dans le sens des aiguilles d'une montre depuis le haut
 //   arc(id) : { items: [{ id, nom, img (url), icone (svg), lis (couleur du liseré), bloque (raison courte), sous (2e ligne), fiche }], sel (id de l'item en main), partSeule (V21.5 : lâcher sur la part elle-même a un sens ; le centre et la fiche montrent alors la part) }
 //     ou null (pas d'arc : Déplacer, Vue d'en haut). fiche : { cap, nom, phrase, puces: [{ t, sorte: 'ok' | 'non' | 'neutre', c }] }
 //   fiche(id) : la fiche d'un outil sans item visé ; actuel() : l'outil en main (le centre de la roue au départ) ; aide(id) : une ligne sous « GARDE · GLISSE · LÂCHE »
+//   (V25.6) centre : { nom, icone, c, fiche() } : lâcher au centre a un sens (sur.centre()) ; tant que rien n'est visé, le centre le montre. Sans cette option, lâcher au centre ne fait rien
+//   (V25.6) un item avec tenir (ms) : il ne se choisit pas en lâchant ; il faut rester dessus, un rond se remplit autour du curseur ; plein : la roue se ferme et sur.choix part tout de suite.
+//     Lâcher trop tôt : sur.tropTot(outil, item) ; quitter la case : le rond repart de zéro
 //   flou : vrai (défaut) le monde flou derrière ; faux : un voile brun sans flou (ou une fonction qui le dit à chaque ouverture)
-//   sur : { court(), choix(outil, item | null), ouvre(), ferme() }
+//   sur : { court(), choix(outil, item | null), centre(), tropTot(outil, item), ouvre(), ferme() }
 // R : { bouton, ouvrir(), fermer(lacher), ouverte(), maj() (les images ont changé), petit(oui), montre(oui), etat() (pour les tests), viser(x, y) (pour les tests) }
 const LAROUE = (() => {
   const HOLD = 230, // ms : au-delà, l'appui ouvre la roue ; avant, c'est un appui court
@@ -77,7 +80,7 @@ const LAROUE = (() => {
     s.id = 'laroue-css';
     s.textContent = `
 .rr-bouton{position:absolute;z-index:41;width:84px;height:84px;border-radius:50%;padding:0;border:0;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer;
-background:conic-gradient(from -30deg,var(--rr0) 0 60deg,var(--rr1) 0 120deg,var(--rr2) 0 180deg,var(--rr3) 0 240deg,var(--rr4) 0 300deg,var(--rr5) 0 360deg);box-shadow:0 4px 14px rgba(10,6,3,.55);font-family:${POLICE}}
+box-shadow:0 4px 14px rgba(10,6,3,.55);font-family:${POLICE}}
 .rr-bouton::before{content:'';position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 50% 35%,${C.panneauH},${C.fond});box-shadow:inset 0 0 0 1px rgba(239,228,208,.12)}
 .rr-bouton span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:2px;color:${C.texte};font:800 11.5px ${POLICE};letter-spacing:.02em;white-space:nowrap}
 .rr-bouton .rr-ic{width:26px;height:26px;fill:none;stroke:${C.texte};stroke-width:1.6}
@@ -101,6 +104,8 @@ background:conic-gradient(from -30deg,var(--rr0) 0 60deg,var(--rr1) 0 120deg,var
 .rr-rail.on{stroke:var(--c);stroke-width:3.5;stroke-linecap:round}
 .rr-lab{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;text-align:center}
 .rr-lab b{font:700 12.5px/1.05 ${POLICE};color:${C.texte};text-shadow:0 1px 3px rgba(10,6,3,.9);max-width:86px}
+.rr-lab.serre b{font-size:10.5px}
+.rr-lab.serre svg{width:24px;height:24px}
 .rr-lab.sel b{color:${C.encre};text-shadow:none}
 .rr-lab svg{width:27px;height:27px;fill:none;stroke:var(--c);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:3px}
 .rr-lab.sel svg{stroke:${C.encre}}
@@ -120,8 +125,14 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
 .rr-ctr img{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(10,6,3,.6))}
 .rr-ctr img.photo{width:90%;height:50%}
 .rr-ctr svg{width:44%;height:44%;fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rr-ctr b{position:absolute;left:0;right:0;bottom:17%;text-align:center;font:800 14px ${POLICE};color:${C.texte}}
+.rr-ctr.nomme{background:${C.fond}}
+.rr-ctr.nomme svg{margin-bottom:22%}
 .rr-puce{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:6px 12px;border-radius:16px;background:${rgba(C.fond, 0.9)};border:1.5px solid var(--c);color:${C.texte};font:800 15px ${POLICE};white-space:nowrap;box-shadow:0 0 12px ${rgba(C.fond, 0.6)}}
 .rr-cur{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2.5px solid rgba(255,255,255,.88);background:rgba(255,255,255,.14);box-shadow:0 0 10px rgba(10,6,3,.5)}
+.rr-cur[hidden]{display:none}
+.rr-tenir{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;transform:rotate(-90deg);fill:none;stroke-width:8;filter:drop-shadow(0 0 5px rgba(10,6,3,.6))}
+.rr-tenir circle{stroke:rgba(255,255,255,.28)}.rr-tenir circle+circle{stroke:#fff}
 .rr-fiche{position:absolute;box-sizing:border-box;padding:14px 18px 16px;border-radius:20px;background:linear-gradient(180deg,${C.panneauH},${C.fond});border:1.5px solid var(--c);box-shadow:0 14px 36px rgba(10,6,3,.55),0 0 18px ${rgba(C.fond, 0.4)}}
 .rr-fiche .cap{font:700 10.5px ${POLICE};letter-spacing:.22em;text-transform:uppercase;color:${C.doux};margin-bottom:4px}
 .rr-fiche h2{margin:0 0 6px;font:800 25px/1.1 ${POLICE};color:var(--cl)}
@@ -149,7 +160,9 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
     bt.type = 'button';
     bt.className = 'rr-bouton';
     bt.setAttribute('aria-label', 'La roue');
-    OUT.forEach((t, i) => bt.style.setProperty('--rr' + i, t.c));
+    // le tour du bouton : une couleur par part, dans le même ordre que la roue
+    const PAS = 360 / Math.max(1, OUT.length);
+    bt.style.background = `conic-gradient(from ${(-PAS / 2).toFixed(2)}deg,${OUT.map((t, i) => `${t.c} ${(i * PAS).toFixed(2)}deg ${((i + 1) * PAS).toFixed(2)}deg`).join(',')})`;
     bt.innerHTML = '<span>' + ROUEIC + '<b>LA ROUE</b></span>';
     R.petit = oui => bt.classList.toggle('petit', !!oui);
     R.montre = oui => {
@@ -225,7 +238,7 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
         svg += `<path class="rr-p" data-o="${esc(t.id)}" style="--c:${t.c}" d="${sect(RH + 3, R1, a - pas / 2 + 0.8, a + pas / 2 - 0.8)}"/>`;
         svg += `<path class="rr-rim" stroke="${t.c}" d="${arcL(R1 - 2.5, a - pas / 2 + 0.8, a + pas / 2 - 0.8)}"/>`;
         const [x, y] = pt((RH + R1) / 2 + 2, a);
-        labs += `<div class="rr-lab" data-o="${esc(t.id)}" style="--c:${t.c};transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)"><svg viewBox="0 0 24 24">${t.icone || ''}</svg><b>${esc(t.nom)}</b></div>`;
+        labs += `<div class="rr-lab${OUT.length > 6 ? ' serre' : ''}" data-o="${esc(t.id)}" style="--c:${t.c};transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)"><svg viewBox="0 0 24 24">${t.icone || ''}</svg><b>${esc(t.nom)}</b></div>`;
       });
       S.base = svg;
       S.labs.innerHTML = labs;
@@ -313,6 +326,33 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
       const j = Math.max(0, Math.min(V - 1, Math.round(rel)));
       S.item = A.items[Math.min(n - 1, Math.round(S.offV) + j)] || null;
     }
+    // (V25.6) la case à tenir : le temps passé dessus (0 à 1) ; une autre case, ou aucune : de zéro
+    const TOUR = 2 * Math.PI * 28;
+    const aTenir = () => (S && S.item && S.item.tenir && !S.item.bloque ? S.item : null);
+    function tenuK(t) {
+      const it = aTenir(),
+        k = it ? S.part + '|' + it.id : '';
+      if (k !== (S.tenK || '')) {
+        S.tenK = k;
+        S.ten0 = t;
+      }
+      return it ? Math.min(1, (t - S.ten0) / it.tenir) : 0;
+    }
+    // à chaque image : le rond autour du curseur ; plein, c'est fait (vrai : la roue est fermée)
+    function tenu(t) {
+      const k = tenuK(t);
+      if (k >= 1) {
+        R.fermer(true);
+        return true;
+      }
+      if (k !== S.tenV) {
+        S.tenV = k;
+        S.cur.innerHTML = k
+          ? `<svg class="rr-tenir" viewBox="0 0 66 66"><circle cx="33" cy="33" r="28"/><circle cx="33" cy="33" r="28" stroke-dasharray="${(k * TOUR).toFixed(1)} 999"/></svg>`
+          : '';
+      }
+      return false;
+    }
     // l'arc tourne tout seul quand le doigt reste au bout
     let raf = 0;
     function boucle() {
@@ -330,6 +370,7 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
             }
           }
         } else S.boutT = 0;
+        if (tenu(t)) return;
         const avant = S.offV;
         S.offV += (S.off - S.offV) * 0.35;
         if (Math.abs(S.off - S.offV) < 0.01) S.offV = S.off;
@@ -358,9 +399,10 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
     // ---- dessiner (à chaque changement : part, case, défilement)
     R.dessine = () => {
       if (!S || !S.ouverte) return;
-      const part = S.part || S.depart,
+      const ctr = !S.part && o.centre ? o.centre : null, // (V25.6) rien de visé : le centre a un sens
+        part = S.part || S.depart,
         T = outil(part),
-        c = T.c,
+        c = ctr ? ctr.c : T.c,
         A = S.part ? arcDe(S.part) : null;
       let svg = S.base,
         its = '';
@@ -417,17 +459,20 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
       const it = S.item || (A && !A.partSeule && A.items.find(x => x.id === A.sel)) || null; // (V21.5) partSeule : la part elle-même a un sens (Main : la main vide)
       S.ctr.style.setProperty('--c', c);
       S.ctr.style.setProperty('--cr', rgba(c, 0.3));
-      const vis =
-        it && it.img
+      const vis = ctr
+        ? `<svg viewBox="0 0 24 24">${ctr.icone || ''}</svg><b>${esc(ctr.nom)}</b>`
+        : it && it.img
           ? `<img src="${esc(it.img)}" class="${it.photo ? 'photo' : ''}" alt="">`
           : `<svg viewBox="0 0 24 24">${(it && it.icone) || T.icone || ''}</svg>`;
       if (S.ctrK !== vis) {
         S.ctrK = vis;
         S.ctr.innerHTML = vis;
+        S.ctr.classList.toggle('nomme', !!ctr);
       }
+      S.cur.hidden = !!ctr; // au centre, il cacherait ce qu'on choisit
       S.cur.style.transform = `translate(${(S.vx / S.k).toFixed(1)}px,${(S.vy / S.k).toFixed(1)}px)`;
       // la fiche
-      const F = it ? it.fiche : o.fiche ? o.fiche(part) : null;
+      const F = ctr ? ctr.fiche && ctr.fiche() : it ? it.fiche : o.fiche ? o.fiche(part) : null;
       S.fiche.style.setProperty('--c', c);
       const fh = ficheHtml(F, it && it.lis && !it.bloque && part === 'main' ? it.lis : c);
       if (S.ficheK !== fh) {
@@ -436,16 +481,17 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
         S.fiche.hidden = !fh;
       }
       S.aide.style.top = (S.fiche.hidden ? 0 : S.fiche.offsetTop + S.fiche.offsetHeight) + 22 + 'px';
-      const ad = (o.aide && o.aide(part)) || '';
+      const ad = (o.aide && o.aide(ctr ? 'centre' : part)) || '';
       if (S.aideK !== ad) {
         S.aideK = ad;
         S.aide.lastChild.textContent = ad;
       }
     };
-    // ---- fermer : lâcher sur une case ou une part la choisit ; au centre, rien ne change
+    // ---- fermer : lâcher sur une case ou une part la choisit ; au centre, rien ne change (ou sur.centre, avec l'option centre)
     R.fermer = lacher => {
       if (!S) return;
-      const s = S;
+      const tot = lacher && S.ouverte && !!aTenir() && tenuK(performance.now()) < 1, // (V25.6) lâché avant que le rond soit plein
+        s = S;
       S = null;
       clearTimeout(s.t);
       cancelAnimationFrame(raf);
@@ -453,7 +499,12 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
       if (!s.ouverte) return;
       if (s.el) s.el.remove();
       if (sur.ferme) sur.ferme();
-      if (lacher && s.part && sur.choix) sur.choix(s.part, s.item ? s.item.id : null);
+      if (!lacher) return;
+      if (tot) {
+        if (sur.tropTot) sur.tropTot(s.part, s.item.id);
+      } else if (s.part) {
+        if (sur.choix) sur.choix(s.part, s.item ? s.item.id : null);
+      } else if (o.centre && sur.centre) sur.centre();
     };
     // ---- le geste
     bt.addEventListener('pointerdown', e => {
@@ -531,6 +582,8 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
             item: S.item ? S.item.id : null,
             off: S.off,
             bout: S.bout,
+            tenu: S.tenV || 0, // (V25.6) le rond d'une case à tenir (0 à 1)
+            centre: S.ctr.textContent,
             vis: [...S.its.querySelectorAll('.rr-it')].map(e => e.textContent),
             puces: [...S.its.querySelectorAll('.rr-puce')].map(e => e.textContent),
             fiche: S.fiche.textContent,

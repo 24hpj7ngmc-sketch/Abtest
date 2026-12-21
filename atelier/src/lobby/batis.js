@@ -696,6 +696,7 @@ function lbDev(a) {
   } else if (a === 'lb:vite') L6.vite = !L6.vite;
   else if (a === 'lb:raz') {
     delete save.l3.six;
+    delete save.l3.cache;
     for (const k of L6_IDS) delete save.l3.b[k];
     L6.jourDev = 0;
     L6.duel = null;

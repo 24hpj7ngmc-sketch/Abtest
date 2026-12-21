@@ -111,7 +111,15 @@ function consLacher() {
 // une action à pouvoir défaire
 function consNote(t, B) {
   if (!consOn()) return;
-  CONS.annul.push({ t, B, x: B.x, z: B.z, r: B.r, copie: t === 'range' ? JSON.parse(JSON.stringify(B)) : null });
+  CONS.annul.push({
+    n: ++ILEZ.n,
+    t,
+    B,
+    x: B.x,
+    z: B.z,
+    r: B.r,
+    copie: t === 'range' ? JSON.parse(JSON.stringify(B)) : null
+  });
   if (CONS.annul.length > 30) CONS.annul.shift();
 }
 function consAnnuler() {

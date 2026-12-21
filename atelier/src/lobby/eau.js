@@ -107,7 +107,7 @@ if (Array.isArray(save.sources))
     .map(p => [p[0], p[1]]);
 // le lac du palier 4 : rempli une fois jusqu'au niveau de l'ancienne nappe (-0,75 m), seulement dans le creux de la montagne (MH)
 function eauLac() {
-  if (save.eauLac || !palA(4)) return;
+  if (save.eauLac || !palA(4) || solPlat()) return; // (V25.6) pas de lac sur une île à plat
   // (nouveau rendu, étape 4) le lac restait à sec : la zone de l'eau (EAU.bb) n'était pas agrandie quand l'île avait déjà été vue (EAU.vu) ; eauDessin ne dessinait rien
   const b = EAU.bb;
   let plein = false;
@@ -399,11 +399,11 @@ function eauCoup(x, z, m, R) {
   return true;
 }
 // tout vider (Pelle, onglet Eau)
-function eauVider() {
+function eauVider(muet) {
   EAU.W.fill(0);
   EAU.src.length = 0;
   EAU.bb = [VN, 0, VN, 0];
   eauDessin();
   eauSauve();
-  toast("Toute l'eau de l'île a disparu");
+  if (!muet) toast("Toute l'eau de l'île a disparu");
 }

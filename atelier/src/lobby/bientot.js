@@ -146,6 +146,13 @@ function l3Plan() {
       continue;
     }
     let ok = false;
+    // (V25.6) l'île à plat : les places d'avant, tant que le village n'a pas bougé (sinon un bâtiment déjà bâti changerait de place au chargement)
+    const g0 = save.sol0 && save.sol0.s === sig && solPlat() && save.sol0.p[D.id];
+    if (Array.isArray(g0) && Number.isFinite(g0[0]) && Number.isFinite(g0[1])) {
+      S.x = g0[0];
+      S.z = g0[1];
+      ok = true;
+    }
     for (const pente of [T.pente, T.pente * 2.2, 99]) {
       for (let d = 0; d <= (pente === 99 && S.rr > S.rc ? T.cherche * 2 : T.cherche) && !ok; d += 3) {
         const n = d ? Math.max(8, Math.round((2 * Math.PI * d) / 5)) : 1;
@@ -172,12 +179,16 @@ function l3Plan() {
   L3.sig = sig;
   return L3.plan;
 }
+// (V25.6) l'île vidée depuis LA ROUE (lobby/ile-zero.js : save.l3.cache) : une place où rien n'est bâti ne montre plus son chantier ni son panneau
+const l3Cache = id =>
+  !!(save.l3 && save.l3.cache && !window.__palApercu) && l3Etat(id) !== 'bati' && l3Etat(id) !== 'chantier';
 const l3Site = id => (l3On() ? l3Plan().find(S => S.id === id) || null : null);
 // la signature de ce qui retire les arbres (lobby/packs.js : pksSig, pksLibre) : vide quand le lot est éteint
 function l3Sig() {
   if (!l3On() || !L3.plan) return '';
   return (
     'l3' +
+    (save.l3 && save.l3.cache ? 'c' : '') +
     L3.plan.length +
     L3.sig.length +
     (L3.pans || []).length +
@@ -191,6 +202,7 @@ function l3Arbre(x, z, pad) {
   for (const S of L3.plan)
     if (
       !S.cercle &&
+      !l3Cache(S.id) &&
       Math.hypot(S.x - x, S.z - z) <
         Math.max(
           S.rc + c[0],
@@ -203,15 +215,16 @@ function l3Arbre(x, z, pad) {
   if (typeof l6Parvis === 'function')
     for (const q of l6Parvis()) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + pad) return false;
   // autour des socles et du panneau de la Place des trophées
-  for (const q of L3.pans || []) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + pad) return false;
+  if (!l3Cache('trophees'))
+    for (const q of L3.pans || []) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + pad) return false;
   return true;
 }
 // pas d'herbe haute dans un chantier ni devant son panneau (lobby/rendu-herbe.js) : des ronds [x, z, rayon]
 function l3Herbe() {
   if (!l3On() || !L3.plan) return [];
   const C = [];
-  for (const S of L3.plan) if (!S.cercle) C.push([S.x, S.z, S.rc + 5]);
-  for (const q of L3.pans || []) C.push([q[0], q[1], 2.2]);
+  for (const S of L3.plan) if (!S.cercle && !l3Cache(S.id)) C.push([S.x, S.z, S.rc + 5]);
+  if (!l3Cache('trophees')) for (const q of L3.pans || []) C.push([q[0], q[1], 2.2]);
   return C;
 }
 // ---------------------------------------------------------------------------------------------------------------------------------------------

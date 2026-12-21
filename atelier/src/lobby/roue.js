@@ -1,8 +1,8 @@
 // [lobby/roue.js] (V21.4, commande « la roue du Marteau et la charte du pivert », étape 2 ; ses réponses « 1a 2a 3a ») LA ROUE sur son île d'essai (roueOn) : le module commun
 // commun/roue.js (LAROUE), branché sur les outils du lobby. Elle remplace la barre Main | Marteau | Pelle, le sélecteur d'armes et le sous-menu du haut à droite.
-// Les six parts : Main (ses armes, avec leurs photos WPHOTO et le liseré de leur élément ; lâcher : l'arme en main), Bâtiments et Décors (les vraies maquettes 3D, rendues
-// une fois puis gardées : roueVign), Déplacer (viser un bâtiment, Prendre, Poser), Pelle (Monter, Creuser, Aplanir, Lisser, Peindre, l'eau, et en rouge ce qui défait tout),
-// Vue d'en haut (allume ou éteint, garde l'outil). Un appui court : l'arme suivante (un outil en main : l'arme revient).
+// (V25.6) Au centre, la main : lâcher sans rien viser, c'est la main vide. Les sept parts : Armes (leurs photos WPHOTO et le liseré de leur élément ; lâcher sur la part : la dernière arme), Bâtiments et Décors (les vraies maquettes 3D, rendues
+// une fois puis gardées : roueVign), Déplacer (viser un bâtiment, Prendre, Poser), Pelle (Monter, Creuser, Aplanir, Lisser, Peindre, l'eau),
+// Vue d'en haut (allume ou éteint, garde l'outil), et en rouge L'île (vider, mettre à plat : lobby/ile-zero.js ; on reste 1 seconde sur la case). Un appui court : l'arme suivante (un outil en main : l'arme revient).
 // Après la roue, quelque chose en main : Poser en vert sous le pouce, Tourner et Annuler en neutre à côté, la roue en petit ; Ultime, Compétence et Sneak cachés (Sneak reste
 // en vol : il fait descendre). Avec l'arme en main, devant une porte : le petit bouton à côté de Viser devient Entrer, Ouvrir, Voir ou Parler.
 // Les vraies îles gardent la barre d'avant (étape 3). Rien ne passe par le réseau ; la sauvegarde ne change pas.
@@ -62,6 +62,9 @@ const ROUEIC = {
   source: '<path d="M12 3.5s-4 4.3-4 7a4 4 0 0 0 8 0c0-2.7-4-7-4-7zM4 18.5c2.5 1.6 5 1.6 8 0s5.5-1.6 8 0"/>',
   plat: '<path d="M3 15h18M3 19h18M8 10l4-4 4 4"/>',
   base: '<path d="M3 18l5-7 4 4 3-3 6 6zM3 21h18"/>',
+  armes:
+    '<path d="M20 4 9.2 14.8M20 4l-1 4.2-8 8M20 4l-4.2 1-8 8M5.6 13l5.4 5.4M8.3 15.7 4 20M4 4l1 4.2 3.2 3.2M4 4l4.2 1 3.2 3.2M14.6 17.2l3.2-3.2M16.2 15.7 20 19.5"/>',
+  ile: '<path d="M3 9.5C5 6.5 8.5 5.5 12 5.5s7 1 9 4c-2 .8-3 2.3-4.3 4.5S14 19 12 19.5c-2-.5-3.4-3.3-4.7-5.5S5 10.3 3 9.5z"/>',
   vider: '<path d="M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13"/>'
 };
 // ---- les vignettes 3D : chaque modèle est rendu une fois (une par image au plus), sur fond transparent, puis gardé (une image)
@@ -281,7 +284,7 @@ function roueArc(id) {
         }
       };
     });
-    return { items, sel: tWeap, partSeule: true }; // (V21.5) lâcher sur « Main » elle-même : la main vide
+    return { items, sel: tWeap }; // (V25.6) lâcher sur « Armes » elle-même : la dernière arme tenue, montrée au centre
   }
   if (id === 'bat' || id === 'dec') {
     const ks =
@@ -311,39 +314,52 @@ function roueArc(id) {
         },
         x || {}
       );
-    const R = CHARTE.C.rouge,
-      items = [
-        P('up', 'Monter', 'up', 'sculpter', 'Le sol monte sous ton doigt. Garde appuyé pour monter plus.'),
-        P('down', 'Creuser', 'down', 'sculpter', 'Le sol descend sous ton doigt. Garde appuyé pour creuser plus.'),
-        P('flat', 'Aplanir', 'flat', 'sculpter', 'Le sol se met à la hauteur de tes pieds.'),
-        P('lisse', 'Lisser', 'lisse', 'sculpter', 'Les bosses et les marches s’adoucissent.'),
-        P(
-          'peindre',
-          'Peindre',
-          'peindre',
-          'peindre',
-          'Herbe, sable, terre ou pavés : le bouton à côté change la couleur.'
-        ),
-        P('verser', 'Verser', 'verser', 'eau', 'L’eau coule, remplit les creux et tombe par le bord.'),
-        P('eponger', 'Éponger', 'eponger', 'eau', 'L’eau sous ton doigt s’en va.'),
-        P('source', 'Source', 'source', 'eau', 'Une source qui coule toute seule ; un appui dessus l’enlève.'),
-        P('!plat', 'Tout à plat', 'plat', 'toute l’île', 'Toute l’île à plat. Lâche deux fois pour confirmer.', {
-          lis: R
-        }),
-        P(
-          '!base',
-          'Relief de base',
-          'base',
-          'toute l’île',
-          'Le relief du début revient. Lâche deux fois pour confirmer.',
-          { lis: R }
-        ),
-        P('vider', 'Tout vider', 'vider', 'eau', 'Toute l’eau versée s’en va. Lâche deux fois pour confirmer.', {
-          lis: R
-        })
-      ];
-    for (const it of items) if (it.lis) it.fiche.puces = [{ t: 'Annuler la défait', sorte: 'neutre' }];
+    const items = [
+      P('up', 'Monter', 'up', 'sculpter', 'Le sol monte sous ton doigt. Garde appuyé pour monter plus.'),
+      P('down', 'Creuser', 'down', 'sculpter', 'Le sol descend sous ton doigt. Garde appuyé pour creuser plus.'),
+      P('flat', 'Aplanir', 'flat', 'sculpter', 'Le sol se met à la hauteur de tes pieds.'),
+      P('lisse', 'Lisser', 'lisse', 'sculpter', 'Les bosses et les marches s’adoucissent.'),
+      P(
+        'peindre',
+        'Peindre',
+        'peindre',
+        'peindre',
+        'Herbe, sable, terre ou pavés : le bouton à côté change la couleur.'
+      ),
+      P('verser', 'Verser', 'verser', 'eau', 'L’eau coule, remplit les creux et tombe par le bord.'),
+      P('eponger', 'Éponger', 'eponger', 'eau', 'L’eau sous ton doigt s’en va.'),
+      P('source', 'Source', 'source', 'eau', 'Une source qui coule toute seule ; un appui dessus l’enlève.')
+    ];
     return { items, sel: LB.tool === 'pelle' ? roueModePelle() : '' };
+  }
+  if (id === 'ile') {
+    // (V25.6) ce qui change toute l'île : rester 1 seconde sur la case (tenir) ; Annuler rend tout (lobby/ile-zero.js)
+    const I = (k, nom, ic, phrase) => ({
+      id: k,
+      nom,
+      icone: ROUEIC[ic],
+      lis: CHARTE.C.rouge,
+      tenir: 1000,
+      fiche: {
+        cap: 'Toute l’île',
+        nom,
+        phrase,
+        puces: [
+          { t: 'Reste dessus 1 seconde', sorte: 'non' },
+          { t: 'Annuler rend tout', sorte: 'ok' }
+        ]
+      }
+    });
+    return {
+      items: [
+        I('sans', 'Sans bâtiments', 'bat', 'Bâtiments et décors rangés. Le relief reste.'),
+        I('plat', 'Île à plat', 'plat', 'Plus de montagne, de creux ni de lac. Les bâtiments restent.'),
+        I('zero', 'Île à zéro', 'vider', 'Les deux d’un coup : une île plate et vide.'),
+        I('eau', 'Vider l’eau', 'verser', 'Toute l’eau versée, les sources et les cascades posées s’en vont.'),
+        I('base', 'Relief de base', 'base', 'Les collines et la montagne reviennent.')
+      ],
+      sel: ''
+    };
   }
   return null;
 }
@@ -364,13 +380,15 @@ function roueFiche(id) {
       phrase: ARCH.on ? 'Retour à la vue du joueur.' : 'L’île vue du ciel, avec l’outil que tu as en main.',
       puces: []
     };
-  if (id === 'main')
-    // (V21.5, « la main au milieu de la roue sert à sélectionner la main (main vide) ») ; les armes sont sur l'arc
+  if (id === 'ile')
+    return { cap: 'Toute l’île', nom: 'L’île', phrase: 'La vider, ou la mettre à plat. Glisse vers l’arc.', puces: [] };
+  if (id === 'centre')
+    // (V25.6) la main est au centre : lâcher sans rien viser
     return {
-      cap: 'Main',
+      cap: 'Au centre',
       nom: 'Main vide',
-      phrase: 'Les mains libres : entrer, parler, ramasser. Glisse vers l’arc pour prendre une arme.',
-      puces: LB.tool === 'main' ? [{ t: 'En main', sorte: 'neutre' }] : []
+      phrase: 'Reste au milieu et lâche : tu as les mains libres.',
+      puces: [LB.tool === 'main' ? { t: 'En main', sorte: 'neutre' } : { t: 'Un seul geste', sorte: 'ok' }]
     };
   return { cap: 'Outil', nom: T ? T.nom : '', phrase: '', puces: [] };
 }
@@ -381,7 +399,6 @@ function roueActuel() {
   return 'main';
 }
 // ---- lâcher sur une part ou une case
-let roueArm = { k: '', t: 0 };
 function roueChoix(part, item) {
   LB.sig = '';
   if (part === 'main') {
@@ -390,7 +407,8 @@ function roueChoix(part, item) {
       return;
     }
     if (!item) {
-      lobTool('main'); // (V21.5) lâcher sur « Main » : la main vide
+      athArme(tWeap); // (V25.6) lâcher sur « Armes » : la dernière arme tenue
+      lobTool('arme');
       return;
     }
     athArme(item);
@@ -434,31 +452,14 @@ function roueChoix(part, item) {
     lobBar();
     return;
   }
+  if (part === 'ile') {
+    if (item) ileFaire(item);
+    else toast('Glisse sur une case de L’île et reste dessus 1 seconde');
+    return;
+  }
   if (part === 'pelle') {
     if (LB.tool !== 'pelle') lobTool('pelle');
     const k = item || roueModePelle();
-    if (k[0] === '!' || k === 'vider') {
-      // ce qui défait toute l'île : lâcher deux fois de suite (8 s au plus) ; Annuler le rend
-      const t = performance.now();
-      if (roueArm.k !== k || t - roueArm.t > 8000) {
-        roueArm = { k, t };
-        toast(
-          (k === 'vider' ? 'Tout vider' : k === '!plat' ? 'Tout à plat' : 'Relief de base') +
-            ' : lâche encore une fois dessus pour confirmer'
-        );
-        toastT = 3.5;
-        return;
-      }
-      roueArm = { k: '', t: 0 };
-      if (k === 'vider') {
-        eauVider();
-        toast('Toute l’eau est partie');
-      } else {
-        LB.arm = k.slice(1);
-        lobSousChoix(k);
-      }
-      return;
-    }
     if (k === 'peindre') PELLE.tab = 'peindre';
     else if (EAUMODES[k]) {
       PELLE.tab = 'eau';
@@ -505,8 +506,10 @@ function roueBoutons() {
       return b;
     };
   ROUE.annul = mk('rr-annul', 'Annuler', () => {
-    if (LB.tool === 'pelle') pelleAnnuler();
-    else consAnnuler();
+    const q = ilezQuoi(); // (V25.6) la dernière action : L'île, la Pelle ou le Marteau
+    if (q === 'ile') ileAnnuler();
+    else if (q === 'pelle') pelleAnnuler();
+    else if (q === 'cons') consAnnuler();
   });
   ROUE.pinceau = mk('rr-pinceau', 'Pinceau', () => pelleChoix('p:taille'));
   ROUE.peint = mk('rr-peint', 'Herbe', () => pelleChoix('p:c' + ((PELLE.peint + 1) % PEINTS.length)));
@@ -515,20 +518,26 @@ function roueInit() {
   if (ROUE.R || typeof LAROUE !== 'object') return;
   CHARTE.css();
   ROUE.R = LAROUE.creer(ath.racine, {
-    outils: ['main', 'bat', 'dec', 'depl', 'pelle', 'vue'].map(k => ({
+    outils: ['main', 'bat', 'dec', 'depl', 'pelle', 'vue', 'ile'].map(k => ({
       id: k,
       nom: CHARTE.OUTILS[k].nom,
       c: CHARTE.OUTILS[k].c,
-      icone: ROUEIC[k]
+      icone: ROUEIC[k === 'main' ? 'armes' : k]
     })),
+    centre: { nom: 'Main', icone: ROUEIC.main, c: CHARTE.C.ivoire, fiche: () => roueFiche('centre') },
     arc: roueArc,
     fiche: roueFiche,
     actuel: roueActuel,
     flou: () => ROUE.flou,
-    aide: k => (k === 'main' ? 'un appui court : l’arme suivante' : ''),
+    aide: k => (k === 'main' || k === 'centre' ? 'un appui court : l’arme suivante' : ''),
     sur: {
       court: roueCourt,
       choix: roueChoix,
+      centre: () => {
+        LB.sig = '';
+        lobTool('main');
+      },
+      tropTot: () => toast('Reste dessus 1 seconde'),
       ouvre: () => {
         ROUE.ouverteT = performance.now();
         ath.viser(false);
@@ -550,6 +559,7 @@ function roueInit() {
 .ath-pads .rr-pad b{font:700 11.5px ${CHARTE.POLICE}}
 .ath-pads .rr-pad[hidden]{display:none}
 .ath-pads .rr-annul{right:121px;bottom:56px}
+.ath:not(.roue-batit) .ath-pads .rr-annul{right:186px;bottom:66px}
 .ath-pads .rr-pinceau{right:202px;bottom:.5px}
 .ath-pads .rr-peint{right:83px;bottom:102px}
 .ath.roue-batit .ath-pads .sp.libre{color:${CHARTE.C.texte};border-color:${CHARTE.rgba(CHARTE.C.texte, 0.55)};background:${CHARTE.rgba(CHARTE.C.fond, 0.55)}}
@@ -573,8 +583,9 @@ function roueTick(force) {
   R.petit(!!batit);
   R.bouton.style.setProperty('--rrc', CHARTE.OUTILS[roueActuel()].c);
   const pel = on && LB.tool === 'pelle',
-    an = batit && (LB.tool === 'pelle' ? PELLE.annul.length : CONS.annul.length) > 0;
-  ROUE.annul.hidden = !an;
+    aq = on ? ilezQuoi() : '';
+  ROUE.annul.hidden = !(aq === 'ile' || (aq && (batit || ILEZ.annul.length)));
+  ROUE.annul.lastChild.textContent = aq === 'ile' ? 'l’île' : '';
   ROUE.pinceau.hidden = !(pel && PELLE.tab !== 'eau' ? true : pel && PELLE.eau !== 'source');
   ROUE.pinceau.firstChild.textContent = 'Pinceau';
   ROUE.pinceau.lastChild.textContent = PELLE_T[PELLE.taille];

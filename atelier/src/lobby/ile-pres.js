@@ -36,7 +36,8 @@ const ipVoulu = () =>
   rnIci() &&
   typeof packsVoulu === 'function' &&
   packsVoulu() &&
-  palN() >= 5;
+  palN() >= 5 &&
+  !solPlat(); // (V25.6) ni montagne ni cascade sur une île à plat
 const ipOn = () => !!(ipVoulu() && PKS.on && PKS.lib && PKS.libN);
 const ipH = (i, j, s) => pksHash(i, j, s);
 const ipL2W = (a, b) => [IPC.x + IPC.tx * a + IPC.fx * b, IPC.z + IPC.tz * a + IPC.fz * b];
@@ -1695,7 +1696,7 @@ function ipFaire() {
   G.name = 'ile-pres';
   let tri = 0;
   try {
-    if (palN() >= 5) ipMontagne(G);
+    if (palN() >= 5 && !solPlat()) ipMontagne(G);
     if (IPC) tri += ipCascade(G);
     const C = new THREE.Group();
     tri += ipCascFaire(C);

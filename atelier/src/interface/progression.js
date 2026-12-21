@@ -299,6 +299,23 @@ try {
         ? r.cascP.filter(c => Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1])).slice(0, 12)
         : undefined,
       vilG0: Array.isArray(r.vilG0) ? r.vilG0 : undefined,
+      // (V25.6) sol0 : l'île d'essai mise à plat depuis LA ROUE { s, p } (lobby/ile-zero.js ; les versions d'avant l'ignorent)
+      sol0:
+        r.sol0 && typeof r.sol0 === 'object' && !Array.isArray(r.sol0)
+          ? {
+              s: typeof r.sol0.s === 'string' ? r.sol0.s : '',
+              p: r.sol0.p && typeof r.sol0.p === 'object' && !Array.isArray(r.sol0.p) ? r.sol0.p : {}
+            }
+          : undefined,
+      // (V25.6, correctif) écrits par le jeu mais jamais relus : à chaque rechargement, les collines s'ajoutaient une fois de plus et le lac se remplissait ;
+      // l'eau versée, les sources, la peinture et le creusé profond étaient perdus. Relus prudemment par lobby/packs.js, eau.js et terrain.js
+      relief: Number.isFinite(r.relief) && r.relief >= 1 ? Math.min(6, Math.round(r.relief)) : undefined,
+      reliefR: Number.isFinite(r.reliefR) && r.reliefR > 0 ? r.reliefR : undefined,
+      eauLac: r.eauLac ? 1 : undefined,
+      eau: typeof r.eau === 'string' ? r.eau : undefined,
+      sources: Array.isArray(r.sources) ? r.sources : undefined,
+      peint: typeof r.peint === 'string' ? r.peint : undefined,
+      creux: typeof r.creux === 'string' ? r.creux : undefined,
       // (menu DEV en onglets, 14/12) devOng : le dernier onglet ouvert ; devRec : les 6 derniers boutons touchés (lobby/dev.js)
       devOng: typeof r.devOng === 'string' ? r.devOng.slice(0, 12) : undefined,
       devRec: Array.isArray(r.devRec) ? r.devRec.filter(a => typeof a === 'string').slice(0, 6) : undefined,

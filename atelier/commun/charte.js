@@ -34,12 +34,13 @@ const CHARTE = (() => {
   const POLICE = "'Fira Sans', 'Barlow', system-ui, sans-serif";
   // la roue : une couleur par outil
   const OUTILS = {
-    main: { nom: 'Main', c: C.ivoire },
+    main: { nom: 'Armes', c: C.ivoire }, // (V25.6) la main est au centre de la roue
     bat: { nom: 'Bâtiments', c: C.cannelle },
     dec: { nom: 'Décors', c: C.rose },
     depl: { nom: 'Déplacer', c: C.ardoise },
     pelle: { nom: 'Pelle', c: C.lavande },
-    vue: { nom: "Vue d'en haut", c: C.jaune }
+    vue: { nom: "Vue d'en haut", c: C.jaune },
+    ile: { nom: 'L’île', c: C.rouge } // (V25.6) vider, mettre à plat
   };
   // les ressources, partout pareil
   const RES = {

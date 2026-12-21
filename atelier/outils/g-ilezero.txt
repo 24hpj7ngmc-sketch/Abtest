@@ -1,0 +1,8 @@
+# (V25.6) L’île de LA ROUE (lobby/ile-zero.js), pour tests/runroue.js
+ILEZ
+ileFaire
+ileAnnuler
+ilezQuoi
+solPlat
+toutAuMax
+l3Cache

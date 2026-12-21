@@ -114,6 +114,7 @@ function toutAuMax() {
     b.r = 0;
     b.t = Date.now();
   }
+  if (save.l3) delete save.l3.cache;
   L3.sale = 1;
   if (typeof L6 !== 'undefined') L6.sale = 1;
 }

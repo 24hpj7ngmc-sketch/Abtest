@@ -376,7 +376,8 @@ function lmObjets() {
         (typeof l6Sig === 'function' ? l6Sig(S.id, e) : '');
     let G = LM.sites[S.id];
     // (le livre, lot 5) le Port bâti est dessiné par lobby/expe-monde.js : plus de chantier à sa place
-    if (S.id === 'port' && e === 'bati') {
+    // (V25.6) l'île vidée : pas de chantier non plus (l3Cache, lobby/bientot.js)
+    if ((S.id === 'port' && e === 'bati') || l3Cache(S.id)) {
       if (G) {
         R.remove(G.g);
         lmJeter(G);
@@ -580,7 +581,7 @@ function l3Carte(g, X, Z, k, big) {
   const r = big ? 4.2 : 6;
   g.save();
   for (const S of l3Plan()) {
-    if (S.cercle) continue;
+    if (S.cercle || l3Cache(S.id)) continue;
     const e = l3Etat(S.id),
       a = X(S.x),
       b = Z(S.z);

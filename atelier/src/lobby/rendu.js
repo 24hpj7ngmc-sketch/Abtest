@@ -303,7 +303,13 @@ function rnDev(a) {
     save.eauLac = 0;
     eauLac();
     if (!save.eauLac) save.eauLac = avant;
-    toast(palA(4) ? 'Le lac de la montagne est remis en eau.' : 'Pas de lac ici : il arrive au palier 4.');
+    toast(
+      solPlat()
+        ? 'L’île est à plat : pas de lac.'
+        : palA(4)
+          ? 'Le lac de la montagne est remis en eau.'
+          : 'Pas de lac ici : il arrive au palier 4.'
+    );
     return true;
   }
   if (a === 'rn:sol') {

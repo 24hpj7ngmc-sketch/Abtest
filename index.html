@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V25.5</title>
+<title>Abtest. V25.6</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -8815,12 +8815,13 @@ rouge: '#c23f55'
 };
 const POLICE = "'Fira Sans', 'Barlow', system-ui, sans-serif";
 const OUTILS = {
-main: { nom: 'Main', c: C.ivoire },
+main: { nom: 'Armes', c: C.ivoire },
 bat: { nom: 'Bâtiments', c: C.cannelle },
 dec: { nom: 'Décors', c: C.rose },
 depl: { nom: 'Déplacer', c: C.ardoise },
 pelle: { nom: 'Pelle', c: C.lavande },
-vue: { nom: "Vue d'en haut", c: C.jaune }
+vue: { nom: "Vue d'en haut", c: C.jaune },
+ile: { nom: 'L’île', c: C.rouge }
 };
 const RES = {
 or: { nom: 'Or', c: C.jaune },
@@ -9037,7 +9038,7 @@ const s = document.createElement('style');
 s.id = 'laroue-css';
 s.textContent = `
 .rr-bouton{position:absolute;z-index:41;width:84px;height:84px;border-radius:50%;padding:0;border:0;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer;
-background:conic-gradient(from -30deg,var(--rr0) 0 60deg,var(--rr1) 0 120deg,var(--rr2) 0 180deg,var(--rr3) 0 240deg,var(--rr4) 0 300deg,var(--rr5) 0 360deg);box-shadow:0 4px 14px rgba(10,6,3,.55);font-family:${POLICE}}
+box-shadow:0 4px 14px rgba(10,6,3,.55);font-family:${POLICE}}
 .rr-bouton::before{content:'';position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 50% 35%,${C.panneauH},${C.fond});box-shadow:inset 0 0 0 1px rgba(239,228,208,.12)}
 .rr-bouton span{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:2px;color:${C.texte};font:800 11.5px ${POLICE};letter-spacing:.02em;white-space:nowrap}
 .rr-bouton .rr-ic{width:26px;height:26px;fill:none;stroke:${C.texte};stroke-width:1.6}
@@ -9061,6 +9062,8 @@ background:conic-gradient(from -30deg,var(--rr0) 0 60deg,var(--rr1) 0 120deg,var
 .rr-rail.on{stroke:var(--c);stroke-width:3.5;stroke-linecap:round}
 .rr-lab{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;text-align:center}
 .rr-lab b{font:700 12.5px/1.05 ${POLICE};color:${C.texte};text-shadow:0 1px 3px rgba(10,6,3,.9);max-width:86px}
+.rr-lab.serre b{font-size:10.5px}
+.rr-lab.serre svg{width:24px;height:24px}
 .rr-lab.sel b{color:${C.encre};text-shadow:none}
 .rr-lab svg{width:27px;height:27px;fill:none;stroke:var(--c);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:3px}
 .rr-lab.sel svg{stroke:${C.encre}}
@@ -9080,8 +9083,14 @@ background:repeating-conic-gradient(from 0deg,${rgba(C.fond, 0.95)} 0 7.5deg,var
 .rr-ctr img{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(10,6,3,.6))}
 .rr-ctr img.photo{width:90%;height:50%}
 .rr-ctr svg{width:44%;height:44%;fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rr-ctr b{position:absolute;left:0;right:0;bottom:17%;text-align:center;font:800 14px ${POLICE};color:${C.texte}}
+.rr-ctr.nomme{background:${C.fond}}
+.rr-ctr.nomme svg{margin-bottom:22%}
 .rr-puce{position:absolute;left:0;top:0;transform:translate(-50%,-50%);padding:6px 12px;border-radius:16px;background:${rgba(C.fond, 0.9)};border:1.5px solid var(--c);color:${C.texte};font:800 15px ${POLICE};white-space:nowrap;box-shadow:0 0 12px ${rgba(C.fond, 0.6)}}
 .rr-cur{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2.5px solid rgba(255,255,255,.88);background:rgba(255,255,255,.14);box-shadow:0 0 10px rgba(10,6,3,.5)}
+.rr-cur[hidden]{display:none}
+.rr-tenir{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;transform:rotate(-90deg);fill:none;stroke-width:8;filter:drop-shadow(0 0 5px rgba(10,6,3,.6))}
+.rr-tenir circle{stroke:rgba(255,255,255,.28)}.rr-tenir circle+circle{stroke:#fff}
 .rr-fiche{position:absolute;box-sizing:border-box;padding:14px 18px 16px;border-radius:20px;background:linear-gradient(180deg,${C.panneauH},${C.fond});border:1.5px solid var(--c);box-shadow:0 14px 36px rgba(10,6,3,.55),0 0 18px ${rgba(C.fond, 0.4)}}
 .rr-fiche .cap{font:700 10.5px ${POLICE};letter-spacing:.22em;text-transform:uppercase;color:${C.doux};margin-bottom:4px}
 .rr-fiche h2{margin:0 0 6px;font:800 25px/1.1 ${POLICE};color:var(--cl)}
@@ -9108,7 +9117,8 @@ const bt = (R.bouton = document.createElement('button'));
 bt.type = 'button';
 bt.className = 'rr-bouton';
 bt.setAttribute('aria-label', 'La roue');
-OUT.forEach((t, i) => bt.style.setProperty('--rr' + i, t.c));
+const PAS = 360 / Math.max(1, OUT.length);
+bt.style.background = `conic-gradient(from ${(-PAS / 2).toFixed(2)}deg,${OUT.map((t, i) => `${t.c} ${(i * PAS).toFixed(2)}deg ${((i + 1) * PAS).toFixed(2)}deg`).join(',')})`;
 bt.innerHTML = '<span>' + ROUEIC + '<b>LA ROUE</b></span>';
 R.petit = oui => bt.classList.toggle('petit', !!oui);
 R.montre = oui => {
@@ -9179,7 +9189,7 @@ const a = angleDe(i);
 svg += `<path class="rr-p" data-o="${esc(t.id)}" style="--c:${t.c}" d="${sect(RH + 3, R1, a - pas / 2 + 0.8, a + pas / 2 - 0.8)}"/>`;
 svg += `<path class="rr-rim" stroke="${t.c}" d="${arcL(R1 - 2.5, a - pas / 2 + 0.8, a + pas / 2 - 0.8)}"/>`;
 const [x, y] = pt((RH + R1) / 2 + 2, a);
-labs += `<div class="rr-lab" data-o="${esc(t.id)}" style="--c:${t.c};transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)"><svg viewBox="0 0 24 24">${t.icone || ''}</svg><b>${esc(t.nom)}</b></div>`;
+labs += `<div class="rr-lab${OUT.length > 6 ? ' serre' : ''}" data-o="${esc(t.id)}" style="--c:${t.c};transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)"><svg viewBox="0 0 24 24">${t.icone || ''}</svg><b>${esc(t.nom)}</b></div>`;
 });
 S.base = svg;
 S.labs.innerHTML = labs;
@@ -9262,6 +9272,31 @@ else if (rel < -0.45 && S.off > 0) S.bout = -1;
 const j = Math.max(0, Math.min(V - 1, Math.round(rel)));
 S.item = A.items[Math.min(n - 1, Math.round(S.offV) + j)] || null;
 }
+const TOUR = 2 * Math.PI * 28;
+const aTenir = () => (S && S.item && S.item.tenir && !S.item.bloque ? S.item : null);
+function tenuK(t) {
+const it = aTenir(),
+k = it ? S.part + '|' + it.id : '';
+if (k !== (S.tenK || '')) {
+S.tenK = k;
+S.ten0 = t;
+}
+return it ? Math.min(1, (t - S.ten0) / it.tenir) : 0;
+}
+function tenu(t) {
+const k = tenuK(t);
+if (k >= 1) {
+R.fermer(true);
+return true;
+}
+if (k !== S.tenV) {
+S.tenV = k;
+S.cur.innerHTML = k
+? `<svg class="rr-tenir" viewBox="0 0 66 66"><circle cx="33" cy="33" r="28"/><circle cx="33" cy="33" r="28" stroke-dasharray="${(k * TOUR).toFixed(1)} 999"/></svg>`
+: '';
+}
+return false;
+}
 let raf = 0;
 function boucle() {
 cancelAnimationFrame(raf);
@@ -9278,6 +9313,7 @@ S.boutT = t + AUTO;
 }
 }
 } else S.boutT = 0;
+if (tenu(t)) return;
 const avant = S.offV;
 S.offV += (S.off - S.offV) * 0.35;
 if (Math.abs(S.off - S.offV) < 0.01) S.offV = S.off;
@@ -9305,9 +9341,10 @@ p =>
 };
 R.dessine = () => {
 if (!S || !S.ouverte) return;
-const part = S.part || S.depart,
+const ctr = !S.part && o.centre ? o.centre : null,
+part = S.part || S.depart,
 T = outil(part),
-c = T.c,
+c = ctr ? ctr.c : T.c,
 A = S.part ? arcDe(S.part) : null;
 let svg = S.base,
 its = '';
@@ -9362,16 +9399,19 @@ for (const p of S.svg.querySelectorAll('.rr-p')) p.classList.toggle('sel', p.dat
 const it = S.item || (A && !A.partSeule && A.items.find(x => x.id === A.sel)) || null;
 S.ctr.style.setProperty('--c', c);
 S.ctr.style.setProperty('--cr', rgba(c, 0.3));
-const vis =
-it && it.img
+const vis = ctr
+? `<svg viewBox="0 0 24 24">${ctr.icone || ''}</svg><b>${esc(ctr.nom)}</b>`
+: it && it.img
 ? `<img src="${esc(it.img)}" class="${it.photo ? 'photo' : ''}" alt="">`
 : `<svg viewBox="0 0 24 24">${(it && it.icone) || T.icone || ''}</svg>`;
 if (S.ctrK !== vis) {
 S.ctrK = vis;
 S.ctr.innerHTML = vis;
+S.ctr.classList.toggle('nomme', !!ctr);
 }
+S.cur.hidden = !!ctr;
 S.cur.style.transform = `translate(${(S.vx / S.k).toFixed(1)}px,${(S.vy / S.k).toFixed(1)}px)`;
-const F = it ? it.fiche : o.fiche ? o.fiche(part) : null;
+const F = ctr ? ctr.fiche && ctr.fiche() : it ? it.fiche : o.fiche ? o.fiche(part) : null;
 S.fiche.style.setProperty('--c', c);
 const fh = ficheHtml(F, it && it.lis && !it.bloque && part === 'main' ? it.lis : c);
 if (S.ficheK !== fh) {
@@ -9380,7 +9420,7 @@ S.fiche.innerHTML = fh;
 S.fiche.hidden = !fh;
 }
 S.aide.style.top = (S.fiche.hidden ? 0 : S.fiche.offsetTop + S.fiche.offsetHeight) + 22 + 'px';
-const ad = (o.aide && o.aide(part)) || '';
+const ad = (o.aide && o.aide(ctr ? 'centre' : part)) || '';
 if (S.aideK !== ad) {
 S.aideK = ad;
 S.aide.lastChild.textContent = ad;
@@ -9388,7 +9428,8 @@ S.aide.lastChild.textContent = ad;
 };
 R.fermer = lacher => {
 if (!S) return;
-const s = S;
+const tot = lacher && S.ouverte && !!aTenir() && tenuK(performance.now()) < 1,
+s = S;
 S = null;
 clearTimeout(s.t);
 cancelAnimationFrame(raf);
@@ -9396,7 +9437,12 @@ bt.classList.remove('on');
 if (!s.ouverte) return;
 if (s.el) s.el.remove();
 if (sur.ferme) sur.ferme();
-if (lacher && s.part && sur.choix) sur.choix(s.part, s.item ? s.item.id : null);
+if (!lacher) return;
+if (tot) {
+if (sur.tropTot) sur.tropTot(s.part, s.item.id);
+} else if (s.part) {
+if (sur.choix) sur.choix(s.part, s.item ? s.item.id : null);
+} else if (o.centre && sur.centre) sur.centre();
 };
 bt.addEventListener('pointerdown', e => {
 e.preventDefault();
@@ -9471,6 +9517,8 @@ part: S.part,
 item: S.item ? S.item.id : null,
 off: S.off,
 bout: S.bout,
+tenu: S.tenV || 0,
+centre: S.ctr.textContent,
 vis: [...S.its.querySelectorAll('.rr-it')].map(e => e.textContent),
 puces: [...S.its.querySelectorAll('.rr-puce')].map(e => e.textContent),
 fiche: S.fiche.textContent,
@@ -10221,6 +10269,20 @@ cascP: Array.isArray(r.cascP)
 ? r.cascP.filter(c => Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1])).slice(0, 12)
 : undefined,
 vilG0: Array.isArray(r.vilG0) ? r.vilG0 : undefined,
+sol0:
+r.sol0 && typeof r.sol0 === 'object' && !Array.isArray(r.sol0)
+? {
+s: typeof r.sol0.s === 'string' ? r.sol0.s : '',
+p: r.sol0.p && typeof r.sol0.p === 'object' && !Array.isArray(r.sol0.p) ? r.sol0.p : {}
+}
+: undefined,
+relief: Number.isFinite(r.relief) && r.relief >= 1 ? Math.min(6, Math.round(r.relief)) : undefined,
+reliefR: Number.isFinite(r.reliefR) && r.reliefR > 0 ? r.reliefR : undefined,
+eauLac: r.eauLac ? 1 : undefined,
+eau: typeof r.eau === 'string' ? r.eau : undefined,
+sources: Array.isArray(r.sources) ? r.sources : undefined,
+peint: typeof r.peint === 'string' ? r.peint : undefined,
+creux: typeof r.creux === 'string' ? r.creux : undefined,
 devOng: typeof r.devOng === 'string' ? r.devOng.slice(0, 12) : undefined,
 devRec: Array.isArray(r.devRec) ? r.devRec.filter(a => typeof a === 'string').slice(0, 6) : undefined,
 devFav: Array.isArray(r.devFav) ? r.devFav.filter(a => typeof a === 'string').slice(0, 8) : undefined,
@@ -42450,6 +42512,7 @@ return lac ? tlerp(h, -2.7, sst(1.15, 0.8, dl)) : h;
 };
 }
 ];
+const solPlat = () => !!save.sol0 && !window.__palApercu && consOn();
 function terraBase() {
 const R = RI,
 A = 0.7 + 0.3 * Math.min(1, MHc / 30),
@@ -42458,7 +42521,7 @@ bw = Math.max(20, R - 8 - CORE);
 MASS.riv = [];
 MASS.h = 0;
 MASS.s0 = 0;
-const F = window.__flat ? null : TERRA[1](R, A, bw, CORE);
+const F = window.__flat || solPlat() ? null : TERRA[1](R, A, bw, CORE);
 for (let i = 0; i < NV; i++) {
 const x = -VH + (i % VW) * VC,
 z = -VH + Math.floor(i / VW) * VC,
@@ -48882,7 +48945,15 @@ consRing.visible = false;
 }
 function consNote(t, B) {
 if (!consOn()) return;
-CONS.annul.push({ t, B, x: B.x, z: B.z, r: B.r, copie: t === 'range' ? JSON.parse(JSON.stringify(B)) : null });
+CONS.annul.push({
+n: ++ILEZ.n,
+t,
+B,
+x: B.x,
+z: B.z,
+r: B.r,
+copie: t === 'range' ? JSON.parse(JSON.stringify(B)) : null
+});
 if (CONS.annul.length > 30) CONS.annul.shift();
 }
 function consAnnuler() {
@@ -49175,6 +49246,7 @@ return true;
 function pelleGarde(C0) {
 if (!pelleOn()) return;
 PELLE.annul.push({
+n: ++ILEZ.n,
 TH: TH.slice(),
 P: PEINT.slice(),
 C: C0 || (Array.isArray(save.cascP) ? save.cascP.slice() : null)
@@ -50015,7 +50087,7 @@ EAU.src = save.sources
 .slice(0, 8)
 .map(p => [p[0], p[1]]);
 function eauLac() {
-if (save.eauLac || !palA(4)) return;
+if (save.eauLac || !palA(4) || solPlat()) return;
 const b = EAU.bb;
 let plein = false;
 for (let q = 0; q < NV; q++) {
@@ -50294,13 +50366,199 @@ eauDessin();
 SND.play(m === 'verser' ? 'water' : 'tick');
 return true;
 }
-function eauVider() {
+function eauVider(muet) {
 EAU.W.fill(0);
 EAU.src.length = 0;
 EAU.bb = [VN, 0, VN, 0];
 eauDessin();
 eauSauve();
-toast("Toute l'eau de l'île a disparu");
+if (!muet) toast("Toute l'eau de l'île a disparu");
+}
+const ILEZ = {
+annul: [],
+n: 0
+},
+ILEZ_VU = 120000,
+ILEZ_DIT = {
+sans: 'Bâtiments rangés',
+plat: 'L’île est à plat',
+zero: 'L’île est à zéro : plate et vide',
+eau: 'Toute l’eau est partie',
+base: 'Le relief de base est revenu'
+};
+const ilezPlaces = () =>
+typeof l3On === 'function' && l3On() ? L3_OUV.concat(l6Ids()).concat(l3Port('port') ? ['port'] : []) : [];
+function ilezPhoto(k, bat) {
+const f = JSON.stringify,
+A = {
+k,
+n: ++ILEZ.n,
+quand: performance.now(),
+evo: save.evo,
+TH: TH.slice(),
+P: PEINT.slice(),
+W: EAU.W.slice(),
+src: EAU.src.map(p => p.slice()),
+casc: Array.isArray(save.cascP) ? save.cascP.slice() : undefined,
+sol0: save.sol0,
+relief: save.relief,
+reliefR: save.reliefR,
+eauLac: save.eauLac,
+plan: L3.plan,
+sig: L3.sig,
+pgc: Object.assign({}, PGC)
+};
+if (bat) {
+A.vil = save.vil.filter(B => !B.o).map(B => [B, f(B)]);
+A.or = save.gold || 0;
+A.az = save.az || 0;
+A.pl = ilezPlaces().map(id => [id, f(l3B(id))]);
+A.cache = save.l3 && save.l3.cache;
+A.bio = BIO.L.slice();
+}
+ILEZ.annul.push(A);
+if (ILEZ.annul.length > 4) ILEZ.annul.shift();
+return A;
+}
+function ileFaire(k) {
+if (!roueOn() || !ILEZ_DIT[k]) return false;
+if (CONS.B) consLacher();
+const bat = k === 'sans' || k === 'zero',
+A = ilezPhoto(k, bat);
+if (bat) {
+vilClear();
+A.or = (save.gold || 0) - A.or;
+A.az = (save.az || 0) - A.az;
+const P = ilezPlaces();
+for (const id of P) {
+const b = l3B(id);
+b.l = b.fin = 0;
+}
+if (P.length) l3S().cache = 1;
+BIO.L = [];
+BIO.n++;
+bioGarder();
+}
+if (k === 'plat' || k === 'zero') ilezPlat();
+if (k === 'eau' || k === 'zero') {
+eauVider(true);
+ipCascVider();
+}
+if (k === 'base') {
+if (save.sol0) delete save.eauLac;
+delete save.sol0;
+terrLocks();
+mountSet(MHc);
+if (!packsRelief('base')) TH.fill(0);
+}
+ilezSuite();
+toast(ILEZ_DIT[k]);
+toastT = 3.5;
+return true;
+}
+function ilezPlat() {
+const W = EAU.W,
+file = [];
+for (let q = 0; q < NV; q++) if (W[q] > 0 && MH0[q] < -0.5) file.push(q);
+while (file.length) {
+const q = file.pop();
+if (!W[q]) continue;
+W[q] = 0;
+for (const o of [-1, 1, -VW, VW]) if (W[q + o] > 0 && HTT[q + o] + W[q + o] < -0.3) file.push(q + o);
+}
+const p = {};
+if (L3.plan && L3.sig === l3PlanSig())
+for (const S of L3.plan) if (!S.cercle && l3Etat(S.id) !== 'abatir') p[S.id] = [S.x, S.z];
+save.sol0 = { s: l3PlanSig(), p };
+save.cascP = [];
+TH.fill(0);
+}
+function ilezSuite() {
+mountSet(MHc);
+terrDraw();
+terrLocks();
+vilGround();
+payMark();
+EAU.vu = false;
+eauReveil();
+L3.sale = 1;
+if (typeof L5 === 'object') L5.sale = 1;
+if (typeof L6 === 'object') L6.sale = 1;
+if (PKS.on) {
+PKS.sig = '';
+PKS.refaire = 0.8;
+}
+if (typeof IPS === 'object') IPS.peintN = (IPS.peintN || 0) + 1;
+if (window.__rn) window.__rn.sol = (window.__rn.sol || 0) + 1;
+LB.near = LB.takeB = null;
+LB.sig = '';
+if (LB.on && !flying()) LB.y = walkAt(LB.x, LB.z, 1e9);
+lobBar();
+terrSave();
+eauSauve();
+lobSync();
+SND.play('place');
+}
+function ileAnnuler() {
+const A = ILEZ.annul.pop();
+if (!A || !roueOn()) return false;
+if (A.evo !== save.evo) {
+ILEZ.annul.length = 0;
+toast('L’île a grandi depuis : on ne peut plus annuler');
+return false;
+}
+if (CONS.B) consLacher();
+if (A.vil) {
+for (const B of save.vil.slice()) if (!B.o) vilDel(B);
+const L = A.vil.map(([B, t]) => {
+for (const c in B) delete B[c];
+return Object.assign(B, JSON.parse(t));
+});
+save.vil = L.concat(save.vil);
+for (const B of L) vilAdd(B);
+save.gold = Math.max(0, (save.gold || 0) - A.or);
+if (A.az) save.az = Math.max(0, (save.az || 0) - A.az);
+for (const [id, t] of A.pl) Object.assign(l3B(id), JSON.parse(t));
+if (save.l3) {
+if (A.cache) save.l3.cache = A.cache;
+else delete save.l3.cache;
+}
+BIO.L = A.bio;
+BIO.n++;
+bioGarder();
+}
+TH.set(A.TH);
+PEINT.set(A.P);
+save.peint = peintTexte();
+EAU.W.set(A.W);
+EAU.src = A.src;
+for (const [c, v] of [
+['cascP', A.casc],
+['sol0', A.sol0],
+['relief', A.relief],
+['reliefR', A.reliefR],
+['eauLac', A.eauLac]
+])
+if (v === undefined) delete save[c];
+else save[c] = v;
+L3.plan = A.plan;
+L3.sig = A.sig;
+Object.assign(PGC, A.pgc);
+ilezSuite();
+toast('Annulé : l’île est comme avant');
+return true;
+}
+function ilezQuoi() {
+const der = L => (L.length ? L[L.length - 1] : null),
+I = der(ILEZ.annul),
+n = o => (o && o.n) || 0,
+i = n(I),
+p = n(der(PELLE.annul)),
+c = n(der(CONS.annul));
+if (LB.tool === 'pelle' && p > i) return 'pelle';
+if (LB.tool === 'marteau' && c > i) return 'cons';
+if (!I || i < p || i < c) return '';
+return LB.tool === 'pelle' || LB.tool === 'marteau' || performance.now() - I.quand < ILEZ_VU ? 'ile' : '';
 }
 const ROUE = { R: null, vign: {}, file: [], tour: 0, n4: 0, flou: true },
 ROUEB = ['marchand', 'mine', 'taverne', 'musee', 'camp', 'mairie', 'sanct', 'maison', 'hall', 'elem', 'armes'],
@@ -50355,6 +50613,9 @@ eponger: '<path d="M4.5 8.5h15v9.5h-15zM8 12h.01M12 14h.01M16 12h.01M10 16h.01M1
 source: '<path d="M12 3.5s-4 4.3-4 7a4 4 0 0 0 8 0c0-2.7-4-7-4-7zM4 18.5c2.5 1.6 5 1.6 8 0s5.5-1.6 8 0"/>',
 plat: '<path d="M3 15h18M3 19h18M8 10l4-4 4 4"/>',
 base: '<path d="M3 18l5-7 4 4 3-3 6 6zM3 21h18"/>',
+armes:
+'<path d="M20 4 9.2 14.8M20 4l-1 4.2-8 8M20 4l-4.2 1-8 8M5.6 13l5.4 5.4M8.3 15.7 4 20M4 4l1 4.2 3.2 3.2M4 4l4.2 1 3.2 3.2M14.6 17.2l3.2-3.2M16.2 15.7 20 19.5"/>',
+ile: '<path d="M3 9.5C5 6.5 8.5 5.5 12 5.5s7 1 9 4c-2 .8-3 2.3-4.3 4.5S14 19 12 19.5c-2-.5-3.4-3.3-4.7-5.5S5 10.3 3 9.5z"/>',
 vider: '<path d="M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13"/>'
 };
 function roueVignCle(k) {
@@ -50569,7 +50830,7 @@ w === tWeap && LB.tool === 'arme' ? { t: 'En main', sorte: 'neutre' } : { t: 'Ni
 }
 };
 });
-return { items, sel: tWeap, partSeule: true };
+return { items, sel: tWeap };
 }
 if (id === 'bat' || id === 'dec') {
 const ks =
@@ -50598,8 +50859,7 @@ puces: [{ t: 'Pinceau ' + PELLE_T[PELLE.taille] }, { t: 'Gratuit', sorte: 'ok' }
 },
 x || {}
 );
-const R = CHARTE.C.rouge,
-items = [
+const items = [
 P('up', 'Monter', 'up', 'sculpter', 'Le sol monte sous ton doigt. Garde appuyé pour monter plus.'),
 P('down', 'Creuser', 'down', 'sculpter', 'Le sol descend sous ton doigt. Garde appuyé pour creuser plus.'),
 P('flat', 'Aplanir', 'flat', 'sculpter', 'Le sol se met à la hauteur de tes pieds.'),
@@ -50613,24 +50873,37 @@ P(
 ),
 P('verser', 'Verser', 'verser', 'eau', 'L’eau coule, remplit les creux et tombe par le bord.'),
 P('eponger', 'Éponger', 'eponger', 'eau', 'L’eau sous ton doigt s’en va.'),
-P('source', 'Source', 'source', 'eau', 'Une source qui coule toute seule ; un appui dessus l’enlève.'),
-P('!plat', 'Tout à plat', 'plat', 'toute l’île', 'Toute l’île à plat. Lâche deux fois pour confirmer.', {
-lis: R
-}),
-P(
-'!base',
-'Relief de base',
-'base',
-'toute l’île',
-'Le relief du début revient. Lâche deux fois pour confirmer.',
-{ lis: R }
-),
-P('vider', 'Tout vider', 'vider', 'eau', 'Toute l’eau versée s’en va. Lâche deux fois pour confirmer.', {
-lis: R
-})
+P('source', 'Source', 'source', 'eau', 'Une source qui coule toute seule ; un appui dessus l’enlève.')
 ];
-for (const it of items) if (it.lis) it.fiche.puces = [{ t: 'Annuler la défait', sorte: 'neutre' }];
 return { items, sel: LB.tool === 'pelle' ? roueModePelle() : '' };
+}
+if (id === 'ile') {
+const I = (k, nom, ic, phrase) => ({
+id: k,
+nom,
+icone: ROUEIC[ic],
+lis: CHARTE.C.rouge,
+tenir: 1000,
+fiche: {
+cap: 'Toute l’île',
+nom,
+phrase,
+puces: [
+{ t: 'Reste dessus 1 seconde', sorte: 'non' },
+{ t: 'Annuler rend tout', sorte: 'ok' }
+]
+}
+});
+return {
+items: [
+I('sans', 'Sans bâtiments', 'bat', 'Bâtiments et décors rangés. Le relief reste.'),
+I('plat', 'Île à plat', 'plat', 'Plus de montagne, de creux ni de lac. Les bâtiments restent.'),
+I('zero', 'Île à zéro', 'vider', 'Les deux d’un coup : une île plate et vide.'),
+I('eau', 'Vider l’eau', 'verser', 'Toute l’eau versée, les sources et les cascades posées s’en vont.'),
+I('base', 'Relief de base', 'base', 'Les collines et la montagne reviennent.')
+],
+sel: ''
+};
 }
 return null;
 }
@@ -50651,12 +50924,14 @@ nom: ARCH.on ? 'Vue normale' : "Vue d'en haut",
 phrase: ARCH.on ? 'Retour à la vue du joueur.' : 'L’île vue du ciel, avec l’outil que tu as en main.',
 puces: []
 };
-if (id === 'main')
+if (id === 'ile')
+return { cap: 'Toute l’île', nom: 'L’île', phrase: 'La vider, ou la mettre à plat. Glisse vers l’arc.', puces: [] };
+if (id === 'centre')
 return {
-cap: 'Main',
+cap: 'Au centre',
 nom: 'Main vide',
-phrase: 'Les mains libres : entrer, parler, ramasser. Glisse vers l’arc pour prendre une arme.',
-puces: LB.tool === 'main' ? [{ t: 'En main', sorte: 'neutre' }] : []
+phrase: 'Reste au milieu et lâche : tu as les mains libres.',
+puces: [LB.tool === 'main' ? { t: 'En main', sorte: 'neutre' } : { t: 'Un seul geste', sorte: 'ok' }]
 };
 return { cap: 'Outil', nom: T ? T.nom : '', phrase: '', puces: [] };
 }
@@ -50665,7 +50940,6 @@ if (LB.tool === 'pelle') return 'pelle';
 if (LB.tool === 'marteau') return CONS.dep || (!LB.item && !CONS.B) ? 'depl' : CONS.cat === 'dec' ? 'dec' : 'bat';
 return 'main';
 }
-let roueArm = { k: '', t: 0 };
 function roueChoix(part, item) {
 LB.sig = '';
 if (part === 'main') {
@@ -50674,7 +50948,8 @@ toast(WT[item].title + ' : à débloquer à l’Arsenal');
 return;
 }
 if (!item) {
-lobTool('main');
+athArme(tWeap);
+lobTool('arme');
 return;
 }
 athArme(item);
@@ -50718,30 +50993,14 @@ LB.rot = 0;
 lobBar();
 return;
 }
+if (part === 'ile') {
+if (item) ileFaire(item);
+else toast('Glisse sur une case de L’île et reste dessus 1 seconde');
+return;
+}
 if (part === 'pelle') {
 if (LB.tool !== 'pelle') lobTool('pelle');
 const k = item || roueModePelle();
-if (k[0] === '!' || k === 'vider') {
-const t = performance.now();
-if (roueArm.k !== k || t - roueArm.t > 8000) {
-roueArm = { k, t };
-toast(
-(k === 'vider' ? 'Tout vider' : k === '!plat' ? 'Tout à plat' : 'Relief de base') +
-' : lâche encore une fois dessus pour confirmer'
-);
-toastT = 3.5;
-return;
-}
-roueArm = { k: '', t: 0 };
-if (k === 'vider') {
-eauVider();
-toast('Toute l’eau est partie');
-} else {
-LB.arm = k.slice(1);
-lobSousChoix(k);
-}
-return;
-}
 if (k === 'peindre') PELLE.tab = 'peindre';
 else if (EAUMODES[k]) {
 PELLE.tab = 'eau';
@@ -50786,8 +51045,10 @@ pads.appendChild(b);
 return b;
 };
 ROUE.annul = mk('rr-annul', 'Annuler', () => {
-if (LB.tool === 'pelle') pelleAnnuler();
-else consAnnuler();
+const q = ilezQuoi();
+if (q === 'ile') ileAnnuler();
+else if (q === 'pelle') pelleAnnuler();
+else if (q === 'cons') consAnnuler();
 });
 ROUE.pinceau = mk('rr-pinceau', 'Pinceau', () => pelleChoix('p:taille'));
 ROUE.peint = mk('rr-peint', 'Herbe', () => pelleChoix('p:c' + ((PELLE.peint + 1) % PEINTS.length)));
@@ -50796,20 +51057,26 @@ function roueInit() {
 if (ROUE.R || typeof LAROUE !== 'object') return;
 CHARTE.css();
 ROUE.R = LAROUE.creer(ath.racine, {
-outils: ['main', 'bat', 'dec', 'depl', 'pelle', 'vue'].map(k => ({
+outils: ['main', 'bat', 'dec', 'depl', 'pelle', 'vue', 'ile'].map(k => ({
 id: k,
 nom: CHARTE.OUTILS[k].nom,
 c: CHARTE.OUTILS[k].c,
-icone: ROUEIC[k]
+icone: ROUEIC[k === 'main' ? 'armes' : k]
 })),
+centre: { nom: 'Main', icone: ROUEIC.main, c: CHARTE.C.ivoire, fiche: () => roueFiche('centre') },
 arc: roueArc,
 fiche: roueFiche,
 actuel: roueActuel,
 flou: () => ROUE.flou,
-aide: k => (k === 'main' ? 'un appui court : l’arme suivante' : ''),
+aide: k => (k === 'main' || k === 'centre' ? 'un appui court : l’arme suivante' : ''),
 sur: {
 court: roueCourt,
 choix: roueChoix,
+centre: () => {
+LB.sig = '';
+lobTool('main');
+},
+tropTot: () => toast('Reste dessus 1 seconde'),
 ouvre: () => {
 ROUE.ouverteT = performance.now();
 ath.viser(false);
@@ -50830,6 +51097,7 @@ s.textContent = `
 .ath-pads .rr-pad b{font:700 11.5px ${CHARTE.POLICE}}
 .ath-pads .rr-pad[hidden]{display:none}
 .ath-pads .rr-annul{right:121px;bottom:56px}
+.ath:not(.roue-batit) .ath-pads .rr-annul{right:186px;bottom:66px}
 .ath-pads .rr-pinceau{right:202px;bottom:.5px}
 .ath-pads .rr-peint{right:83px;bottom:102px}
 .ath.roue-batit .ath-pads .sp.libre{color:${CHARTE.C.texte};border-color:${CHARTE.rgba(CHARTE.C.texte, 0.55)};background:${CHARTE.rgba(CHARTE.C.fond, 0.55)}}
@@ -50852,8 +51120,9 @@ R.montre(on && !lobOv());
 R.petit(!!batit);
 R.bouton.style.setProperty('--rrc', CHARTE.OUTILS[roueActuel()].c);
 const pel = on && LB.tool === 'pelle',
-an = batit && (LB.tool === 'pelle' ? PELLE.annul.length : CONS.annul.length) > 0;
-ROUE.annul.hidden = !an;
+aq = on ? ilezQuoi() : '';
+ROUE.annul.hidden = !(aq === 'ile' || (aq && (batit || ILEZ.annul.length)));
+ROUE.annul.lastChild.textContent = aq === 'ile' ? 'l’île' : '';
 ROUE.pinceau.hidden = !(pel && PELLE.tab !== 'eau' ? true : pel && PELLE.eau !== 'source');
 ROUE.pinceau.firstChild.textContent = 'Pinceau';
 ROUE.pinceau.lastChild.textContent = PELLE_T[PELLE.taille];
@@ -54394,7 +54663,7 @@ m.disabled = ldvAilleurs('bmax');
 function ldvEcran() {
 const E = ldvE(),
 vu = !!save.dev && LB.on && !(typeof lobOv === 'function' && lobOv()),
-b = vu && E.barre !== false && $('lDevP').hidden;
+b = vu && E.barre !== false && $('lDevP').hidden && !(ROUE.R && ROUE.R.ouverte());
 if (b !== LDEV.bv) {
 LDEV.bv = b;
 const d = ldvBarre();
@@ -55206,7 +55475,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V25.5', secret: devSecret }
+version: { texte: 'V25.6', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -57798,6 +58067,12 @@ faits.push(S);
 continue;
 }
 let ok = false;
+const g0 = save.sol0 && save.sol0.s === sig && solPlat() && save.sol0.p[D.id];
+if (Array.isArray(g0) && Number.isFinite(g0[0]) && Number.isFinite(g0[1])) {
+S.x = g0[0];
+S.z = g0[1];
+ok = true;
+}
 for (const pente of [T.pente, T.pente * 2.2, 99]) {
 for (let d = 0; d <= (pente === 99 && S.rr > S.rc ? T.cherche * 2 : T.cherche) && !ok; d += 3) {
 const n = d ? Math.max(8, Math.round((2 * Math.PI * d) / 5)) : 1;
@@ -57822,11 +58097,14 @@ L3.plan = L3_BAT.map(D => faits.find(S => S.id === D.id));
 L3.sig = sig;
 return L3.plan;
 }
+const l3Cache = id =>
+!!(save.l3 && save.l3.cache && !window.__palApercu) && l3Etat(id) !== 'bati' && l3Etat(id) !== 'chantier';
 const l3Site = id => (l3On() ? l3Plan().find(S => S.id === id) || null : null);
 function l3Sig() {
 if (!l3On() || !L3.plan) return '';
 return (
 'l3' +
+(save.l3 && save.l3.cache ? 'c' : '') +
 L3.plan.length +
 L3.sig.length +
 (L3.pans || []).length +
@@ -57839,6 +58117,7 @@ const c = L3_T.chantier.clair;
 for (const S of L3.plan)
 if (
 !S.cercle &&
+!l3Cache(S.id) &&
 Math.hypot(S.x - x, S.z - z) <
 Math.max(
 S.rc + c[0],
@@ -57850,14 +58129,15 @@ pad
 return false;
 if (typeof l6Parvis === 'function')
 for (const q of l6Parvis()) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + pad) return false;
+if (!l3Cache('trophees'))
 for (const q of L3.pans || []) if (Math.hypot(q[0] - x, q[1] - z) < q[2] + pad) return false;
 return true;
 }
 function l3Herbe() {
 if (!l3On() || !L3.plan) return [];
 const C = [];
-for (const S of L3.plan) if (!S.cercle) C.push([S.x, S.z, S.rc + 5]);
-for (const q of L3.pans || []) C.push([q[0], q[1], 2.2]);
+for (const S of L3.plan) if (!S.cercle && !l3Cache(S.id)) C.push([S.x, S.z, S.rc + 5]);
+if (!l3Cache('trophees')) for (const q of L3.pans || []) C.push([q[0], q[1], 2.2]);
 return C;
 }
 const L3_OUV = ['moulin', 'serre'],
@@ -64364,6 +64644,7 @@ b.l = 6;
 b.r = 0;
 b.t = Date.now();
 }
+if (save.l3) delete save.l3.cache;
 L3.sale = 1;
 if (typeof L6 !== 'undefined') L6.sale = 1;
 }
@@ -78085,7 +78366,7 @@ Math.round(S.x * 10) +
 Math.round(S.z * 10) +
 (typeof l6Sig === 'function' ? l6Sig(S.id, e) : '');
 let G = LM.sites[S.id];
-if (S.id === 'port' && e === 'bati') {
+if ((S.id === 'port' && e === 'bati') || l3Cache(S.id)) {
 if (G) {
 R.remove(G.g);
 lmJeter(G);
@@ -78275,7 +78556,7 @@ if (!l3On()) return;
 const r = big ? 4.2 : 6;
 g.save();
 for (const S of l3Plan()) {
-if (S.cercle) continue;
+if (S.cercle || l3Cache(S.id)) continue;
 const e = l3Etat(S.id),
 a = X(S.x),
 b = Z(S.z);
@@ -82408,6 +82689,7 @@ toast('+3 œufs, +10 pièces de la Forge');
 } else if (a === 'lb:vite') L6.vite = !L6.vite;
 else if (a === 'lb:raz') {
 delete save.l3.six;
+delete save.l3.cache;
 for (const k of L6_IDS) delete save.l3.b[k];
 L6.jourDev = 0;
 L6.duel = null;
@@ -86749,6 +87031,12 @@ return !!(PKS.on && !VISIT.on && E && E.sorte === 'mien');
 }
 function packsRelief(quoi) {
 if (!pksReliefMien()) return false;
+if ((quoi === 'pose' || quoi === 'grandir') && solPlat()) {
+save.relief = Math.max(1, Math.min(6, save.evo || 1));
+save.reliefR = RI;
+terrDraw();
+return false;
+}
 const evo = Math.max(1, Math.min(6, save.evo || 1)),
 base = quoi === 'plat' ? null : pksCollines(evo),
 vieux = quoi === 'grandir' && save.relief ? pksCollines(save.relief, save.reliefR || ILR2[save.relief - 1]) : null;
@@ -88293,7 +88581,7 @@ const t0 = performance.now();
 try {
 pksChemin();
 PKS.on = true;
-if (pksReliefMien() && !save.relief) packsRelief('pose');
+if (pksReliefMien() && (!save.relief || solPlat())) packsRelief('pose');
 else if (pksReliefMien() && Math.abs((save.reliefR || ILR2[save.relief - 1]) - ilR(save.relief)) > 1)
 packsRelief('base');
 else if (pksReliefMien() && save.relief < (save.evo || 1)) packsRelief('grandir');
@@ -88755,7 +89043,13 @@ const avant = save.eauLac;
 save.eauLac = 0;
 eauLac();
 if (!save.eauLac) save.eauLac = avant;
-toast(palA(4) ? 'Le lac de la montagne est remis en eau.' : 'Pas de lac ici : il arrive au palier 4.');
+toast(
+solPlat()
+? 'L’île est à plat : pas de lac.'
+: palA(4)
+? 'Le lac de la montagne est remis en eau.'
+: 'Pas de lac ici : il arrive au palier 4.'
+);
 return true;
 }
 if (a === 'rn:sol') {
@@ -94170,7 +94464,8 @@ planGOn() &&
 rnIci() &&
 typeof packsVoulu === 'function' &&
 packsVoulu() &&
-palN() >= 5;
+palN() >= 5 &&
+!solPlat();
 const ipOn = () => !!(ipVoulu() && PKS.on && PKS.lib && PKS.libN);
 const ipH = (i, j, s) => pksHash(i, j, s);
 const ipL2W = (a, b) => [IPC.x + IPC.tx * a + IPC.fx * b, IPC.z + IPC.tz * a + IPC.fz * b];
@@ -95735,7 +96030,7 @@ G = new THREE.Group();
 G.name = 'ile-pres';
 let tri = 0;
 try {
-if (palN() >= 5) ipMontagne(G);
+if (palN() >= 5 && !solPlat()) ipMontagne(G);
 if (IPC) tri += ipCascade(G);
 const C = new THREE.Group();
 tri += ipCascFaire(C);
