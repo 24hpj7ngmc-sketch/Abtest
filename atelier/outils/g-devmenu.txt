@@ -6,3 +6,13 @@ ldvAilleurs
 dvRecu
 dvFin
 DVJ
+ldevCat
+ldevAct
+ldevOuvrir
+ldvRetourLire
+ldvRetourPrendre
+ldevTrouve
+ldvLieu
+ldevEtat
+ldev
+rnOpts

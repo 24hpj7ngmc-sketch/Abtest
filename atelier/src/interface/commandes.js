@@ -100,7 +100,7 @@ const ath = ATH.creer($('stage'), {
     dev: () => {
       if (!LB.on || !save.dev || lobOv()) return;
       $('lDevP').hidden = !$('lDevP').hidden;
-      if (!$('lDevP').hidden) ldevDraw();
+      if (!$('lDevP').hidden) ldevOuvrir(); // (V25.5) le menu s'ouvre sur les Favoris
     }
   }
 });

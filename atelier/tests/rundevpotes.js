@@ -41,10 +41,10 @@ const path = require('path');
     await new Promise(r => setTimeout(r, 300));
     o.ouvert = !document.getElementById('lDevP').hidden;
     g.VISIT.on = true; // (la boucle du multi termine une fausse visite sans salon : on la remet le temps de dessiner le panneau)
-    // (menu en onglets, 14/12) les boutons qu'on peut toucher, page par page ; ceux de l'île restent là, désactivés (🔒)
+    // (menu en onglets, 14/12 ; V25.5 : les 7 onglets) les boutons qu'on peut toucher, page par page ; ceux de l'île restent là, désactivés (🔒)
     const actifs = () => {
       const v = new Set();
-      for (const k of ['moi', 'res', 'vil', 'crew', 'rendu']) {
+      for (const k of ['fav', 'va', 'av', 'co', 'hi', 'te', 'tq']) {
         g.save.devOng = k;
         g.ldevDraw();
         for (const x of document.querySelectorAll('#lDevP [data-a]:not([disabled])')) v.add(x.dataset.a);
@@ -64,8 +64,10 @@ const path = require('path');
   ok('le panneau dev reste ouvert pendant la visite', r.ouvert);
   ok(
     'chez un autre : les outils à soi (vol, vitesse, or, éclats…) oui ; ceux qui changent son île non',
-    ['fly', 'fast', 'gold', 'sh', 'wmax', 'off'].every(a => r.ids.includes(a)) &&
-      !['evo', 'btout', 'clear', 'flat', 'demo', 'bmax'].some(a => r.ids.includes(a)),
+    ['fly', 'vit:2', 'gold', 'sh', 'wmax', 'off'].every(a => r.ids.includes(a)) &&
+      !['evo', 'btout', 'clear', 'flat', 'demo', 'bmax', 'chfin', 'retour:neuf', 'etat:niv6'].some(a =>
+        r.ids.includes(a)
+      ),
     r.ids
   );
   ok('chez soi : tous les outils', r.idsChezSoi > r.ids.length, [r.idsChezSoi, r.ids.length]);

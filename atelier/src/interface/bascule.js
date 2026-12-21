@@ -64,6 +64,17 @@
   try {
     reprendre();
   } catch (_) {}
+  // (V25.5) « Retour » du menu DEV coupé au milieu (lobby/dev.js, ldvRetour) : on le termine
+  try {
+    const R = json(lit('ile5-retour'), null);
+    if (R && R.go && typeof R.s2 === 'string' && R.id === actif()) {
+      met('ile5-save', R.s2);
+      met('dernier-toit-v1', R.d == null ? null : R.d);
+      delete R.go;
+      delete R.s2;
+      met('ile5-retour', JSON.stringify(R));
+    }
+  } catch (_) {}
   const liste = () => {
     const L = json(lit(KL), []);
     return Array.isArray(L) ? L.filter(o => o && typeof o.id === 'string' && /^[ep]\d+$/.test(o.id)) : [];

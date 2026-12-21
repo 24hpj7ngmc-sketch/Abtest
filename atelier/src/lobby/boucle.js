@@ -95,7 +95,7 @@ function lobbyTick(dt, now) {
         vol: fly,
         bonus: hm,
         multSprint: tHero === 'elec' ? BAL.voltSprint : 1,
-        mult: (dv && ldev.fast ? 3 : 1) * cbSlow()
+        mult: (dv && ldev.vit > 1 ? ldev.vit : 1) * cbSlow()
       }),
       vo = MARCHE.voulu(LB.yaw, joy.f, joy.r, sp);
     // V15.4 : le recul d'un coup reçu (CB.kx, CB.kz en m/s, qui retombe vite) s'ajoute à la marche
@@ -191,6 +191,7 @@ function lobbyTick(dt, now) {
   if (!save.dev && !$('lDevP').hidden) $('lDevP').hidden = true;
   gvTic(dt); // (pastilles G) les gains qui volent et les compteurs du bandeau
   lobEcran();
+  ldvEcran(); // (V25.5) la barre DEV et le compteur à l'écran (lobby/dev.js)
   if (now - (LB.mt || 0) >= 120) {
     LB.mt = now;
     lobMini(mg, 208);

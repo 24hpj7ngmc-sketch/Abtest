@@ -305,8 +305,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok('le panneau du Marchand s’ouvre (porte du kit)', D.near === 'shop' && D.libre && D.ouvert, D);
   await A.evaluate(() => typeof __g().batFermer === 'function' && __g().batFermer());
   await A.keyboard.press('Escape');
-  // le compteur DEV
-  await sleep(1300);
+  // le compteur DEV (V25.5 : allumé par « Compteur à l'écran » du menu DEV)
+  await A.evaluate(() => (__g().save.devEcran = { fps: true }));
+  await sleep(3000);
   const K = await A.evaluate(() => {
     const e = document.getElementById('pkCpt');
     return { vu: !!(e && !e.hidden), txt: e ? e.textContent : '' };

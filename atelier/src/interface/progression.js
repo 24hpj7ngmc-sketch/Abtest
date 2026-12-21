@@ -302,6 +302,12 @@ try {
       // (menu DEV en onglets, 14/12) devOng : le dernier onglet ouvert ; devRec : les 6 derniers boutons touchés (lobby/dev.js)
       devOng: typeof r.devOng === 'string' ? r.devOng.slice(0, 12) : undefined,
       devRec: Array.isArray(r.devRec) ? r.devRec.filter(a => typeof a === 'string').slice(0, 6) : undefined,
+      // (V25.5) devFav : les favoris du menu DEV (8 au plus) ; devEcran : la barre DEV et le compteur à l'écran (lobby/dev.js) ; sur le téléphone seulement
+      devFav: Array.isArray(r.devFav) ? r.devFav.filter(a => typeof a === 'string').slice(0, 8) : undefined,
+      devEcran:
+        r.devEcran && typeof r.devEcran === 'object' && !Array.isArray(r.devEcran)
+          ? { barre: r.devEcran.barre !== false, fps: r.devEcran.fps === true }
+          : undefined,
       devPret:
         r.devPret && typeof r.devPret === 'object' && !Array.isArray(r.devPret)
           ? { d: r.devPret.d === true, o: r.devPret.o === true }

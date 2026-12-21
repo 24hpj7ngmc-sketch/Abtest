@@ -1,6 +1,6 @@
-// (menu DEV en onglets, 14/12, lobby/dev.js) ≈ 1 min : ./mktest.sh puis node tests/rundevmenu.js
-// BASE=1 : écrit la liste des data-a du menu (avant/après) dans tests/devmenu-ids.json ; sinon compare et teste les onglets, le rouge, la visite, Joueurs, les messages du réseau.
-// SHOT=dossier : captures en paysage iPhone (chaque onglet, la page d'un lot, Joueurs).
+// (menu DEV en onglets, 14/12 ; menu DEV clair, V25.5 ; lobby/dev.js) ≈ 1 min : ./mktest.sh puis node tests/rundevmenu.js
+// BASE=1 : écrit la liste des data-a du menu dans tests/devmenu-ids.json ; sinon compare et teste les onglets, la recherche, les favoris, le rouge, la visite, les joueurs, les messages du réseau.
+// SHOT=dossier : captures en paysage iPhone (chaque onglet, la recherche, chez un autre, les joueurs).
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
@@ -12,11 +12,19 @@ const ok = (nom, v, d) => {
   console.log((v ? 'ok   ' : 'RATÉ ') + nom + (!v && d !== undefined ? ' · ' + JSON.stringify(d).slice(0, 400) : ''));
 };
 (async () => {
-  const page = fs.readFileSync(path.join(RACINE, 'atelier/construit/' + (process.env.SHOT ? 'test3d' : 'test') + '.html'), 'utf8');
+  const page = fs.readFileSync(
+    path.join(RACINE, 'atelier/construit/' + (process.env.SHOT ? 'test3d' : 'test') + '.html'),
+    'utf8'
+  );
   const b = await chromium.launch({
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
   });
-  const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: process.env.SHOT ? 2 : 1, hasTouch: true, isMobile: true }),
+  const ctx = await b.newContext({
+      viewport: { width: 844, height: 390 },
+      deviceScaleFactor: process.env.SHOT ? 2 : 1,
+      hasTouch: true,
+      isMobile: true
+    }),
     p = await ctx.newPage(),
     errs = [];
   p.on('pageerror', e => errs.push(e.message.slice(0, 300)));
@@ -31,7 +39,8 @@ const ok = (nom, v, d) => {
     ([init]) => {
       if (!localStorage.getItem('ile5-nom')) {
         localStorage.setItem('ile5-nom', 'Fred');
-        for (const [k, v] of Object.entries(init)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+        for (const [k, v] of Object.entries(init))
+          localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
       }
       window.__nuage = false;
       window.__nosel = window.__nohv = window.__noabs = window.__nobebes = window.__nodragon = true;
@@ -68,10 +77,31 @@ const ok = (nom, v, d) => {
     return;
   }
   const avant = JSON.parse(fs.readFileSync(IDS, 'utf8'));
-  // « mat » (+500 Alzium et +500 Marbrufle) est coupé en deux tuiles à la demande du croquis 4 : mat:az et mat:mb
-  const remplace = { mat: ['mat:az', 'mat:mb'] };
-  const manque = avant.filter(a => !ids.includes(a) && a !== 'x' && !(remplace[a] && remplace[a].every(b => ids.includes(b))));
-  ok('aucun bouton d’avant ne manque (' + avant.length + ' avant, ' + ids.length + ' maintenant)', !manque.length, manque);
+  // (V25.5, menu DEV clair) les doublons fondus : un bouton d'avant → celui qui le fait maintenant
+  const remplace = {
+    'mat:az': ['mat'],
+    'mat:mb': ['mat'],
+    fast: ['vit:2', 'vit:4'],
+    'l3:finir': ['chfin'],
+    'lb:finir': ['chfin'],
+    'lb:max': ['bmax'],
+    'l3:jour': ['jour'],
+    'lb:jour': ['jour'],
+    'la:chE': ['qt:chE'],
+    'rn:mom': ['mom:nuit'],
+    'qt:l2': ['sw:quetes'],
+    'la:la': ['sw:quetes'],
+    'l3:l3': ['sw:bat'],
+    'lb:lb': ['sw:bat']
+  };
+  const manque = avant.filter(
+    a => !ids.includes(a) && a !== 'x' && !(remplace[a] && remplace[a].every(b => ids.includes(b)))
+  );
+  ok(
+    'aucun bouton d’avant ne manque (' + avant.length + ' avant, ' + ids.length + ' maintenant)',
+    !manque.length,
+    manque
+  );
   const T = require('./devmenu-cas.js');
   await T(p, ok, process.env.SHOT);
   ok('aucune erreur dans la page', !errs.length, errs);

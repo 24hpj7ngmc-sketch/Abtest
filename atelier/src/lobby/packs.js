@@ -1956,7 +1956,7 @@ function packsTick(dt) {
 }
 // ---- le compteur DEV (mode DEV ouvert, toutes les îles) : images par seconde (moyenne sur 1 s), triangles dessinés, appels de dessin, textures
 function pksCompteur(dt) {
-  const C = (PKS.cpt = PKS.cpt || { t: 0, n: 0, el: null, txt: '' }),
+  const C = (PKS.cpt = PKS.cpt || { t: 0, p0: 0, n: 0, el: null, txt: '' }),
     vu = i => {
       const e = document.getElementById(i);
       return !!e && !e.hidden;
@@ -1964,6 +1964,7 @@ function pksCompteur(dt) {
     // caché sous l'écran « Sur quelle île tu vas ? » ; (ménage du 09/12) et sous les panneaux, la carte et la roue ouverte (il passait par-dessus leurs titres)
     on =
       !!(save && save.dev) &&
+      !!(save.devEcran && save.devEcran.fps) && // (V25.5) l'interrupteur « Compteur à l'écran » du menu DEV (Technique), éteint de départ
       !window.__nocompteur &&
       !vu('selV') &&
       !vu('crewV') &&
@@ -1975,9 +1976,12 @@ function pksCompteur(dt) {
     document.body.appendChild(C.el);
   }
   C.el.hidden = !on;
-  if (!on) return;
-  C.t += dt;
+  if (!on) return (C.p0 = 0);
+  // (V25.5) le vrai temps (performance.now) : le dt du jeu est plafonné, un appareil lent aurait l'air d'aller à 20 img/s
+  const t1 = performance.now();
+  if (!C.p0) C.p0 = t1;
   C.n++;
+  C.t = (t1 - C.p0) / 1000;
   if (C.t < 1) return;
   const I = renderer.info || {},
     R = typeof LRI === 'object' && LRI.triangles !== undefined ? LRI : I.render || {},
@@ -2005,6 +2009,6 @@ function pksCompteur(dt) {
     ' tex' +
     (PKS.on ? ' · packs' : '');
   C.el.textContent = C.txt;
-  C.t = 0;
+  C.p0 = t1;
   C.n = 0;
 }

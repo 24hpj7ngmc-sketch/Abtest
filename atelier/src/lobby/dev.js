@@ -1,6 +1,11 @@
 // [lobby/dev.js] Le mode dev du lobby : raccourcis de test.
-// ---- mode dev du lobby : raccourcis de test (le mode dev s'active dans la maison ou dans le panneau du portail ; tout se pose alors gratuitement)
-const ldev = { fast: false, clip: false };
+// ---- (V25.5, commande « menu DEV clair » de Grand Dieu tout-puissant) sept onglets rangés selon ce qu'on veut faire : Favoris, Aller, Avoir, Construire, Histoire, Temps, Technique.
+// Chaque bouton est à UN endroit (le catalogue, ldevCat), avec un nom de jeu. Les fonctions des boutons (ldevAct et les …Dev des lots : vieDev, qtDev, lbDev, palDev…) ne changent pas :
+// le catalogue les range et les nomme. Un bouton d'un lot n'est actif que si son lot l'annonce (ldevAnnonce : ses *DevHtml(B)) ; sinon il est grisé, avec la raison.
+// En plus : la recherche en haut de chaque onglet, les favoris par appui long (save.devFav, 8 au plus, jamais sur le réseau), le point de retour (localStorage 'ile5-retour',
+// île d'essai à soi), les états du jeu (LDEV_ETATS), la barre DEV et le compteur à l'écran (save.devEcran { barre, fps }).
+// Une nouveauté apporte ses raccourcis dans l'onglet qui va, avec un nom de jeu, sans doublon ; jamais un nouvel onglet ni un nouveau « lot » ; les interrupteurs dans Technique.
+const ldev = { vit: 1, clip: false };
 // (V18.6) sur l'île d'un autre (visite, île du crew d'un pote) : seulement les outils à soi (vol, vitesse, or, éclats, armes, héros…), pas ceux qui changent son île
 const LDEV_ILE = [
   'hv',
@@ -20,132 +25,48 @@ const LDEV_ILE = [
 ];
 // (crew céleste) les cinq faux membres de « Simuler 5 membres dans mon crew » (CREW.simMembres, lus par palaisEtages et par les tests du palais)
 const LDEV_SIM = ['Maxou', 'Léa', 'Tom', 'Inès', 'Sacha'];
-// ---- (menu DEV en onglets, commande du 14/12 de Grand Dieu tout-puissant, croquis 1 à 8) ----
-// Un panneau brun à la charte : les rubriques à gauche, une page à la fois. Les outils des lots (vieDevHtml, qtDevHtml…) ne changent pas :
-// on leur passe un B qui note chaque bouton { id, txt, on } au lieu de rendre du HTML, puis on les range par rubrique (LDEV_LOTS).
-// Codes : interrupteur vert = oui, contour crème = non ; action = contour crème ; rouge = efface, en bas, second appui « Sûr ? » ;
-// désactivé = brun clair à pointillés, 🔒 et la raison. Sauvegarde : save.devOng (dernier onglet), save.devRec (6 derniers boutons), save.devPret (DEV prêté).
-const LDEV = { lot: '', sous: '', arm: '', armT: 0, jl: [] };
+// les états du jeu, en un appui (Favoris) : des recettes qui enchaînent des boutons du menu ; « +id » = l'allumer s'il est éteint. Le point de retour est pris d'abord.
+// (les niveaux d'île sont des aperçus des paliers : rien n'y est sauvegardé ; « Revenir à mon île » recharge)
+const LDEV_ETATS = [
+  ['neuve', '🌱', 'Île neuve niveau 1', ['pal1']],
+  ['niv3', '🏘️', 'Niveau 3 en cours', ['pal3']],
+  ['niv6', '🏰', 'Niveau 6 au max', ['pal6', 'bmax']],
+  ['ch4', '📖', 'Chapitre 4 en cours', ['+vie:l1', '+sw:quetes', 'la:ch4']],
+  ['nuit', '🌙', 'La nuit', ['+rn:r', 'mom:nuit']]
+];
 const LDEV_ONG = [
-  ['rec', '★', 'Récents'],
-  ['livre', '📖', 'Le livre'],
-  ['moi', '🙂', 'Moi'],
-  ['res', '◆', 'Ressources'],
-  ['vil', '⌂', 'Village'],
-  ['crew', '⚑', 'Crew'],
-  ['jou', '➜', 'Joueurs'],
-  ['rendu', '☀', 'Rendu'],
-  ['essai', '⚗', 'Île d’essai']
+  ['fav', '★', 'Favoris', 'appui long sur un bouton : ★'],
+  ['va', '➜', 'Aller', 'un appui : tu y es'],
+  ['av', '◆', 'Avoir', 'or, matériaux, héros'],
+  ['co', '⌂', 'Construire', 'ton île'],
+  ['hi', '📖', 'Histoire', 'chapitres, quêtes, compagnons'],
+  ['te', '☀', 'Temps', 'le jour, l’heure, les minuteries'],
+  ['tq', '⚙', 'Technique', 'pour les masters']
 ];
-// les cinq lots du livre : leur outil, leur interrupteur, et le rangement de leurs boutons (préfixe → rubrique ; « raz » va dans le rouge)
+const LDEV_FAV0 = ['bmax', 'chfin', 'gold', 'mat', 'home', 'gate', 'jour', 'fly'];
+// les interrupteurs des lots (Technique), avec un nom clair ; deux lots qui vont ensemble n'ont qu'un interrupteur (sw:quetes, sw:bat)
 const LDEV_LOTS = [
+  { k: 'vie', p: ['vie'], sw: ['vie:l1'], nom: 'La vie du village', sous: 'humeur, fêtes, bouderies, plats' },
   {
-    k: 'vie',
-    n: 1,
-    nom: 'La vie du village',
-    f: () => vieDevHtml,
-    sw: 'vie:l1',
-    rub: [
-      ['Humeur', ['vie:hp', 'vie:hm', 'vie:h0']],
-      ['Fête', ['vie:fete']],
-      ['Villageois', ['vie:plats', 'vie:boude', 'vie:brute', 'vie:paix']],
-      ['Temps', ['vie:temps']]
-    ]
+    k: 'quetes',
+    p: ['qt', 'la'],
+    sw: ['qt:l2', 'la:la'],
+    nom: 'Les quêtes et les compagnons',
+    sous: 'habitants, visiteurs, chapitres 1 à 4'
   },
   {
-    k: 'qt',
-    n: 2,
-    nom: 'Les quêtes',
-    f: () => qtDevHtml,
-    sw: 'qt:l2',
-    rub: [
-      ['Habitants', ['qt:jour', 'qt:etape']],
-      ['Visiteurs', ['qt:vis', 'qt:fx', 'qt:v:']],
-      ['Histoire', ['qt:ch1', 'qt:ch2', 'qt:chE']]
-    ]
+    k: 'bat',
+    p: ['l3', 'lb'],
+    sw: ['l3:l3', 'lb:lb'],
+    nom: 'Les bâtiments des places',
+    sous: 'Moulin, Serre, et ceux qui s’ouvrent au niveau 6'
   },
-  {
-    k: 'l3',
-    n: 3,
-    nom: 'Les bâtiments',
-    f: () => l3DevHtml,
-    sw: 'l3:l3',
-    rub: [
-      ['Chantiers', ['l3:finir', 'l3:bati']],
-      ['Réserves', ['l3:plein']],
-      ['Marchand', ['l3:jour']]
-    ]
-  },
-  {
-    k: 'l4',
-    n: 4,
-    nom: 'Mon perso et ses compagnons',
-    f: () => l4DevHtml,
-    sw: 'l4:l4',
-    rub: [
-      ['Mon perso', ['l4:creer', 'l4:niv', 'l4:max', 'l4:partie']],
-      ['Compagnons', ['l4:ami', 'l4:tous']]
-    ]
-  },
-  {
-    k: 'l5',
-    n: 5,
-    nom: 'Les expéditions',
-    f: () => l5DevHtml,
-    sw: 'l5:l5',
-    rub: [
-      ['Le Port', ['l5:bati']],
-      ['Sorties', ['l5:eclair', 'l5:rentre']]
-    ]
-  },
-  {
-    k: 'la',
-    n: 'A',
-    nom: 'La suite des quêtes',
-    f: () => (typeof laDevHtml === 'function' ? laDevHtml : null),
-    sw: 'la:la',
-    rub: [
-      ['Histoire', ['la:ch3', 'la:ch4', 'la:chE']],
-      ['Compagnons', ['la:ouvrir', 'la:etape', 'la:finir']],
-      ['Semaine', ['la:sem', 'la:semS']],
-      ['Temps', ['la:nuit']]
-    ]
-  },
-  {
-    k: 'lb',
-    n: 'B',
-    nom: 'Les bâtiments qui s’ouvrent',
-    f: () => (typeof lbDevHtml === 'function' ? lbDevHtml : null),
-    sw: 'lb:lb',
-    rub: [
-      ['Bâtir', ['lb:ouvrir', 'lb:max', 'lb:finir']],
-      ['Temps', ['lb:jour', 'lb:vite']],
-      ['Donner', ['lb:oeufs']],
-      ['Zéro', ['lb:raz']]
-    ]
-  },
-  {
-    k: 'lc',
-    n: 'C',
-    nom: 'Le gardien des nuages',
-    f: () => (typeof lcDevHtml === 'function' ? lcDevHtml : null),
-    sw: 'lc:lc',
-    rub: [
-      ['Histoire', ['lc:ch5', 'lc:boss']],
-      ['Combat', ['lc:go', 'lc:phase', 'lc:gagne']],
-      ['Colisée', ['lc:sem']],
-      ['Zéro', ['lc:raz']]
-    ]
-  },
-  {
-    k: 'ld',
-    n: 'D',
-    nom: 'Tout compte pour le crew',
-    f: () => (typeof ldDevHtml === 'function' ? ldDevHtml : null),
-    sw: 'ld:ld',
-    rub: [['Crew', ['ld:etat', 'ld:vote']]]
-  }
+  { k: 'l4', p: ['l4'], sw: ['l4:l4'], nom: 'Mon perso', sous: 'mon perso et ses compagnons' },
+  { k: 'l5', p: ['l5'], sw: ['l5:l5'], nom: 'Les expéditions', sous: 'le Port des nuages et ses sorties' },
+  { k: 'lc', p: ['lc'], sw: ['lc:lc'], nom: 'Le gardien des nuages', sous: 'chapitre 5 et le Colisée' },
+  { k: 'ld', p: ['ld'], sw: ['ld:ld'], nom: 'Le crew en vrai', sous: 'tout compte pour le crew' }
 ];
+const LDEV = { sous: '', arm: '', armT: 0, jl: [], q: '', it: {}, pris: false, lpFait: false, bv: null };
 const ldvEsc = s =>
   String(s == null ? '' : s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c]);
 const ldvNb = n => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -157,6 +78,17 @@ function ldevCol(f) {
   } catch (e) {}
   return L;
 }
+// ce que les lots annoncent là, tout de suite : id → { txt, on }
+function ldevAnnonce() {
+  const m = {},
+    F = [vieDevHtml, qtDevHtml, l3DevHtml, l4DevHtml, l5DevHtml, rnDevHtml, palDevHtml, packsDevHtml];
+  if (typeof laDevHtml === 'function') F.push(laDevHtml);
+  if (typeof lbDevHtml === 'function') F.push(lbDevHtml);
+  if (typeof lcDevHtml === 'function') F.push(lcDevHtml);
+  if (typeof ldDevHtml === 'function') F.push(ldDevHtml);
+  for (const f of F) for (const x of ldevCol(f)) if (!m[x.id]) m[x.id] = x;
+  return (LDEV.it = m);
+}
 // « Sorties éclair (5 s) : oui » → un interrupteur { nom, oui }
 function ldvSw(t) {
   const m = /^(.*?)\s:\s(oui|non)\b/.exec(String(t).replace(/^[·\s]+/, ''));
@@ -165,25 +97,29 @@ function ldvSw(t) {
 const ldvLab = t =>
   String(t)
     .replace(/^[·\s]+/, '')
-    .replace(/^(Visiteur|Histoire)\s:\s/, '');
+    .replace(/^(Visiteur|Histoire|Compagnons|Combat|Semaine)\s:\s/, '');
 // ce qui efface : en rouge, en bas, second appui
-const ldvRouge = a =>
-  /:raz$/.test(a) || ['clear', 'flat', 'zero', 'raz', 'jou:devx'].includes(a) || (a === 'loot' && ldvButinPlein());
+const ldvRouge = a => /:raz$/.test(a) || ['clear', 'flat', 'zero', 'raz', 'jou:devx', 'loot:vide'].includes(a);
 const ldvButinPlein = () => LOOT.every(L => save.loot[L[0]] > 0) && HEROS.every(e => save.loot['etoile_' + e]);
 // sur l'île d'un autre : désactivé (sauf DEV prêté par le chef : tout, son île comprise)
-const ldvAilleurs = a => VISIT.on && !LN.devPrete && LDEV_ILE.includes(a);
-// le chef de l'île (l'onglet Joueurs) : chez soi, seul ou chef de son crew
+const ldvAilleurs = a => VISIT.on && !LN.devPrete && (LDEV_ILE.includes(a) || /^(etat:|retour)/.test(a));
+// le chef de l'île (les joueurs, dans Technique) : chez soi, seul ou chef de son crew
 const dvChef = () => !VISIT.on && (!CREW.on || CREW.role === 'chef' || !CREW.role);
+const ldvNorm = s =>
+  String(s)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 // un bouton : action (contour crème), rouge, désactivé (raison), choisi (brille)
 function ldvB(a, txt, o) {
   o = o || {};
   const off = o.off || (ldvAilleurs(a) ? 'pas sur l’île d’un autre' : '');
   if (off)
-    return `<button class="dv dv-off" data-a="${ldvEsc(a)}" disabled>🔒 ${ldvEsc(txt)}<small>${ldvEsc(off)}</small></button>`;
+    return `<button class="dv dv-off${o.cls ? ' ' + o.cls : ''}" data-a="${ldvEsc(a)}" disabled>🔒 ${ldvEsc(txt)}<small>${ldvEsc(off)}</small></button>`;
   const r = ldvRouge(a),
     arm = r && LDEV.arm === a;
-  return `<button class="dv${r ? ' dv-rouge' : ''}${o.on ? ' on' : ''}${arm ? ' dv-sur' : ''}${o.cls ? ' ' + o.cls : ''}" data-a="${ldvEsc(a)}">${r ? '↺ ' : ''}${ldvEsc(arm ? 'Sûr ? ' + txt : txt)}</button>`;
+  return `<button class="dv${r ? ' dv-rouge' : ''}${o.on ? ' on' : ''}${arm ? ' dv-sur' : ''}${o.cls ? ' ' + o.cls : ''}" data-a="${ldvEsc(a)}">${r ? '↺ ' : ''}${o.pre || ''}${ldvEsc(arm ? 'Sûr ? ' + txt : txt)}${o.small ? `<small>${ldvEsc(o.small)}</small>` : ''}</button>`;
 }
 // un interrupteur : vert = oui, contour crème = non
 function ldvI(a, oui, o) {
@@ -203,287 +139,445 @@ const ldvR = (cap, html, cls) =>
     : '';
 const ldvZone = html => (html ? `<div class="ldv-zr">Zone rouge</div>` + html : '');
 const ldvFl = (attr, v) => `<button class="ldv-fl" ${attr}="${ldvEsc(v)}" aria-label="ouvrir">›</button>`;
-// un bouton d'un lot (interrupteur ou action, selon son texte)
-function ldvItem(it, o) {
-  const s = ldvSw(it.txt);
-  if (s && !(o && o.chip)) return ldvL('', s.nom, '', ldvI(it.id, s.oui));
-  if (/:rien$/.test(it.id)) return ldvB(it.id, ldvLab(it.txt).replace(/^\(|\)$/g, ''), { off: 'pas encore ici' });
-  return ldvB(it.id, s ? s.nom + ' : ' + (s.oui ? 'oui' : 'non') : ldvLab(it.txt), { on: it.on, cls: o && o.cls });
-}
-
-// ---- les pages
-function ldevLotEtat(L) {
-  const T = f => {
-    try {
-      return f();
-    } catch (e) {
-      return '';
-    }
-  };
-  if (L.k === 'vie') return T(() => (vieOn() ? 'humeur ' + vieHumeur().v + ' · ' + VIE_ETATS[vieHumeur().etat] : ''));
-  if (L.k === 'qt')
-    return T(() =>
-      qtOn()
-        ? qtS().h.filter(Q => Q.st === 1).length + ' en cours · ' + (qtS().c.v ? 'un visiteur là' : 'pas de visiteur')
-        : ''
-    );
-  if (L.k === 'l3') return T(() => (l3On() ? 'au plan du village' : 'se voit au plan du village (niveau 6)'));
-  if (L.k === 'l4') return T(() => (l4On() ? 'niveau ' + l4Niv() : ''));
-  if (L.k === 'l5')
-    return T(() =>
-      l5On() ? (l5S().port.l ? 'Port niveau ' + l5S().port.l : 'le Port n’est pas bâti') : 'avec les lots 3 et 4'
-    );
-  return '';
-}
-// (réponse du 14/12 : « rends ça propre ») les textes courts des croquis ; les fichiers des lots gardent les leurs. Un id inconnu garde son texte.
+// (réponse du 14/12 : « rends ça propre ») les textes courts des boutons dont le nom change ; un id inconnu garde le texte de son lot
 function ldvCourt(id, txt) {
   const n = (txt.match(/\((\d+)/) || [])[1],
-    sw = ldvSw(txt),
-    oui = sw ? ' : ' + (sw.oui ? 'oui' : 'non') : '',
     C = {
       'vie:hp': 'Humeur +15' + ((txt.match(/là : (\d+)/) || [])[1] ? ' (là : ' + txt.match(/là : (\d+)/)[1] + ')' : ''),
-      'vie:hm': 'Humeur −15',
-      'vie:h0': 'Enlever mes coups de pouce',
       'vie:fete': /Arrêter/.test(txt) ? 'Arrêter la fête' : 'Lancer la fête',
-      'vie:plats': 'Un plat de chaque',
-      'vie:boude': 'Faire bouder le plus proche',
-      'vie:brute': 'Devenir la brute',
-      'vie:paix': 'Tout le monde me pardonne',
-      'vie:temps': 'Avancer de 6 heures',
-      'qt:jour': 'Tirer 5 demandes',
-      'qt:etape': 'Finir l’étape en cours',
       'qt:vis': /Renvoyer/.test(txt) ? 'Renvoyer le visiteur' : 'Faire venir le suivant',
-      'qt:fx': 'Finir leurs suites (' + (n || 0) + ')',
-      'qt:ch1': 'Chapitre 1',
-      'qt:ch2': 'Chapitre 2',
-      'qt:chE': 'Finir l’étape en cours',
-      'l3:finir': 'Finir les chantiers du Moulin et de la Serre',
-      'l3:bati': 'Bâtir le Moulin et la Serre',
-      'l3:plein': 'Remplir leurs réserves',
-      'l3:jour': 'Le stock de demain',
+      'qt:fx': 'Finir les suites des visiteurs (' + (n || 0) + ')',
       'l4:creer': /Refaire/.test(txt) ? 'Refaire mon perso' : 'Créer mon perso',
       'l4:niv':
-        '+1 niveau' + ((txt.match(/niveau (\d+)\)/) || [])[1] ? ' (là : ' + txt.match(/niveau (\d+)\)/)[1] + ')' : ''),
-      'l4:max': 'Niveau maximum',
-      'l4:partie': 'Finir une partie gagnée',
-      'l4:ami': 'Amitié : un palier de plus',
-      'l4:tous': 'Les six sans attendre leur bâtiment' + oui,
-      'l5:bati': 'Bâtir le Port (niveau 6)',
-      'l5:eclair': 'Sorties éclair (' + (n || '?') + ' s)' + oui,
-      'l5:rentre': 'Faire rentrer le bateau'
+        'Mon perso +1 niveau' +
+        ((txt.match(/niveau (\d+)\)/) || [])[1] ? ' (là : ' + txt.match(/niveau (\d+)\)/)[1] + ')' : ''),
+      'l5:eclair': 'Sorties éclair (' + (n || '?') + ' s)',
+      'la:sem': '+10 à la semaine' + ((txt.match(/(\(.*\))/) || [])[1] ? ' ' + txt.match(/(\(.*\))/)[1] : ''),
+      palG: ldvLab(txt).replace(/^Voir l’île grandir \((\d) → (\d)\)$/, 'Voir grandir $1 → $2')
     };
-  return C[id] || txt;
+  return C[id] || ldvLab(txt);
 }
-function ldevLots() {
-  return LDEV_LOTS.map(L => {
-    const it = ldevCol(L.f()).map(x => Object.assign(x, { txt: ldvCourt(x.id, x.txt) })),
-      sw = it.find(x => x.id === L.sw);
-    return { L, it, sw, oui: !!(sw && ldvSw(sw.txt) && ldvSw(sw.txt).oui) };
-  }).filter(o => o.sw);
-}
-function ldevPageLivre() {
-  const lots = ldevLots();
-  if (!lots.length)
-    return `<p class="ldv-note">Le livre se joue sur ton île d’essai : ouvre-la depuis l’onglet « Île d’essai ».</p>`;
-  return (
-    `<p class="ldv-note">Un lot par ligne. L’interrupteur l’allume, la flèche ouvre ses outils.</p>` +
-    lots
-      .map(({ L, it, oui }) => {
-        const n = it.length - 1,
-          e = ldevLotEtat(L);
-        return ldvL(
-          'Lot ' + L.n,
-          L.nom,
-          (e ? e + ' · ' : '') + n + ' outil' + (n > 1 ? 's' : ''),
-          ldvI(L.sw, oui) + ldvFl('data-l', L.k),
-          'ldv-lot'
-        );
-      })
-      .join('')
-  );
-}
-function ldevPageLot(k) {
-  const o = ldevLots().find(x => x.L.k === k);
-  if (!o) return { titre: 'Le livre', corps: `<p class="ldv-note">Ce lot n’est pas sur cette île.</p>` };
-  const { L, it } = o,
-    reste = it.filter(x => x.id !== L.sw),
-    pris = new Set();
-  let h = '';
-  for (const [cap, ids] of L.rub) {
-    const mine = reste.filter(
-      x => !pris.has(x.id) && ids.some(p => (p.endsWith(':') ? x.id.startsWith(p) : x.id === p))
-    );
-    mine.forEach(x => pris.add(x.id));
-    if (!mine.length) continue;
-    if (L.k === 'qt' && cap === 'Visiteurs') {
-      const gros = mine.filter(x => !x.id.startsWith('qt:v:')),
-        pas = mine.filter(x => x.id.startsWith('qt:v:'));
-      h += ldvR(
-        cap,
-        `<div class="ldv-c">${gros.map(x => ldvItem(x, { chip: 1 })).join('')}</div><div class="ldv-c ldv-past">${pas.map(x => ldvItem(x, { chip: 1, cls: 'dv-past' })).join('')}</div>`,
-        'ldv-vis'
-      );
-    } else {
-      const sws = mine.filter(x => ldvSw(x.txt)),
-        act = mine.filter(x => !ldvSw(x.txt));
-      h += sws.map(x => ldvL(cap, ldvSw(x.txt).nom, '', ldvI(x.id, ldvSw(x.txt).oui))).join('');
-      h += ldvR(sws.length ? '' : cap, act.map(x => ldvItem(x, { chip: 1 })).join(''));
-    }
+
+// ---- le catalogue : [onglet, rubrique, id, nom, options] ; options : sw (interrupteur : fonction, ou 1 = l'état que son lot annonce), lot (n'existe que si son lot l'annonce),
+// seul (caché s'il n'est pas annoncé), off (la raison d'être grisé), on (choisi), sous (la phrase sous un interrupteur), mots (pour la recherche), ic (l'icône d'une tuile), fl (une page de détail)
+let LDEV_CAT = null;
+function ldevCat() {
+  if (LDEV_CAT) return LDEV_CAT;
+  const L = [],
+    K = (o, r, id, nom, x) => L.push(Object.assign({ o, r, id, nom }, x || {})),
+    lot = (o, r, id, nom, x) => K(o, r, id, nom, Object.assign({ lot: 1 }, x || {})),
+    lieu = k => () => (typeof ldvLieu(k) === 'string' ? ldvLieu(k) : ''),
+    moment = () => {
+      const r = LDEV.it['rn:r'];
+      return !r ? 'sur ton île d’essai, en 3D' : ldvSw(r.txt).oui ? '' : 'allume le nouveau rendu dans Technique';
+    },
+    oui = id => () => !!(LDEV.it[id] && ldvSw(LDEV.it[id].txt) && ldvSw(LDEV.it[id].txt).oui);
+  // Favoris (rendus à part, en haut de l'onglet ; ici pour la recherche)
+  K('fav', 'Retour', 'retour', 'Retour : revenir au point de retour', {
+    off: () => (!ldvRetourIci() ? 'sur ton île d’essai' : ldvRetourLire() ? '' : 'pas encore de point de retour'),
+    mots: 'annuler revenir avant',
+    ic: '↶'
+  });
+  K('fav', 'Retour', 'retour:neuf', 'Nouveau point de retour', {
+    off: () => (ldvRetourIci() ? '' : 'sur ton île d’essai'),
+    mots: 'sauver garder',
+    ic: '📌'
+  });
+  for (const [k, ic, nom] of LDEV_ETATS)
+    K('fav', 'États du jeu', 'etat:' + k, nom, { off: () => (ldvRetourIci() ? '' : 'sur ton île d’essai'), ic });
+  // Aller
+  K('va', 'Chez moi', 'home', 'La maison', { off: lieu('maison'), ic: '🏠', mots: 'palais' });
+  K('va', 'Chez moi', 'va:hall', 'Le Hall', { off: lieu('hall') });
+  K('va', 'Chez moi', 'va:place', 'La Grand-Place', { off: lieu('place'), mots: 'fontaine' });
+  K('va', 'Chez moi', 'gate', 'Les portails', { ic: '🌀', mots: 'jeux' });
+  K('va', 'Lieux', 'va:casc', 'La cascade et la grotte', { off: lieu('casc'), mots: 'eau chute coffre' });
+  K('va', 'Lieux', 'va:sommet', 'Le sommet', { mots: 'montagne haut neige' });
+  K('va', 'Lieux', 'va:port', 'Le Port des nuages', { off: lieu('port'), mots: 'bateau expeditions' });
+  K('va', 'Lieux', 'va:colisee', 'Le Colisée', { off: lieu('colisee'), mots: 'boss combat' });
+  K('va', 'Lieux', 'va:mine', 'La Mine', { off: lieu('mine'), mots: 'alzium' });
+  K('va', 'Lieux', 'jou:carte', 'Sur la carte', { mots: 'teleporter toucher' });
+  K('va', 'Jeux', 'va:toit', 'Dernier Toit', { off: lieu('toit'), mots: 'portail' });
+  K('va', 'Jeux', 'va:ile', 'L’Île des Cinq', { off: lieu('ile'), mots: 'portail' });
+  K('va', 'Bouger', 'fly', 'Voler', {
+    sw: () => !!dev.fly,
+    sous: 'monter et descendre partout',
+    ic: '🕊️',
+    mots: 'vol'
+  });
+  K('va', 'Bouger', 'clip', 'Traverser', { sw: () => !!ldev.clip, sous: 'passer à travers tout', mots: 'murs' });
+  for (const v of [1, 2, 4])
+    K('va', 'Vitesse', 'vit:' + v, 'Vitesse ×' + v, { on: () => ldev.vit === v, mots: 'courir vite rapide' });
+  // Avoir
+  K('av', 'Or et matériaux', 'gold', '+100 000 or', { ic: '🪙', mots: 'pieces monnaie' });
+  K('av', 'Or et matériaux', 'mat', '+20 000 de chaque matériau', {
+    ic: '◆',
+    mots: 'materiaux alzium marbrufle ressources'
+  });
+  K('av', 'Or et matériaux', 'remplir', 'Tout remplir', { mots: 'or materiaux eclats renom ressources' });
+  K('av', 'Or et matériaux', 'ren', '+200 renom');
+  K('av', 'Héros', 'hmax', 'Tous les héros au max', { mots: 'arbres competences' });
+  K('av', 'Héros', 'wmaxT', 'Toutes les armes au max', { mots: 'arbres' });
+  K('av', 'Héros', 'wmax', 'L’arme en main au max', { mots: 'arbre' });
+  K('av', 'Héros', 'sh', '+20 000 éclats à chaque héros');
+  lot('av', 'Mon perso', 'l4:max', 'Mon perso au max', { mots: 'niveau' });
+  lot('av', 'Mon perso', 'l4:niv', null);
+  lot('av', 'Mon perso', 'l4:creer', null);
+  lot('av', 'Mon perso', 'l4:partie', 'Finir une partie gagnée');
+  lot('av', 'Mon perso', 'la:ouvrir', 'Compagnons : tous là, amitié au max', { mots: 'freres d armes' });
+  lot('av', 'Mon perso', 'l4:ami', 'Compagnons : un palier d’amitié');
+  K('av', 'Butin', 'loot', 'Tout le butin au musée', {
+    off: () => (ldvButinPlein() ? 'déjà tout' : ''),
+    mots: 'objets etoiles musee'
+  });
+  K('av', 'Butin', 'hv', 'Les récoltes pleines', { mots: 'moulin serre mine recolte' });
+  lot('av', 'Butin', 'l3:plein', 'Les réserves du Moulin et de la Serre');
+  lot('av', 'Butin', 'lb:oeufs', '+3 œufs, +10 pièces de la Forge');
+  lot('av', 'Butin', 'vie:plats', 'Un plat de chaque');
+  K('av', 'Zone rouge', 'loot:vide', 'Vider le musée', {
+    off: () => (save.loot && Object.keys(save.loot).length ? '' : 'rien à vider')
+  });
+  K('av', 'Zone rouge', 'zero', 'Arbres des héros à zéro');
+  // Construire
+  for (let n = 1; n <= 6; n++)
+    lot('co', 'Niveau de l’île', 'pal' + n, 'Niveau ' + n, {
+      on: () => PALI.n === n,
+      sans: 'île d’essai au max, packs allumés',
+      mots: 'palier apercu evolution'
+    });
+  lot('co', 'Niveau de l’île', 'palG', null, { sans: 'pendant un aperçu (niveau 1 à 5)', mots: 'grandir palier' });
+  lot('co', 'Niveau de l’île', 'palR', 'Revenir à mon île', { sans: 'pendant un aperçu', mots: 'palier' });
+  K('co', 'Bâtiments', 'bmax', 'Tout construire au max', { ic: '🏗️', mots: 'niveau batiments chantiers finis' });
+  K('co', 'Bâtiments', 'btout', 'Tous +1 niveau', { mots: 'batiments' });
+  K('co', 'Bâtiments', 'chfin', 'Finir les chantiers', {
+    ic: '⏩',
+    mots: 'places repos oeufs entrainement attente'
+  });
+  lot('co', 'Places', 'lb:ouvrir', 'Bâtir chaque bâtiment au niveau 1', { mots: 'places' });
+  lot('co', 'Places', 'l3:bati', 'Bâtir le Moulin et la Serre', { mots: 'chantier' });
+  lot('co', 'Places', 'l5:bati', 'Bâtir le Port des nuages', { mots: 'chantier' });
+  K('co', 'Île', 'evo', 'Évolution +1', { mots: 'hall niveau village' });
+  K('co', 'Île', 'rangerG', 'Ranger au plan', { off: () => (planGOn() ? '' : 'l’île au niveau 6 seulement') });
+  K('co', 'Île', 'avantG', 'Remettre comme avant', { off: () => (save.vilG0 ? '' : 'rien à remettre') });
+  K('co', 'Île', 'demo', 'Village d’exemple');
+  K('co', 'Île', 'demoniv', 'Village d’exemple au niveau de l’île');
+  K('co', 'Arrivées', 'inv5', '5 décors dans l’inventaire');
+  K('co', 'Arrivées', 'beb', 'Bébés dragons', { mots: 'bande' });
+  K('co', 'Zone rouge', 'clear', 'Tout ranger', { mots: 'vider' });
+  K('co', 'Zone rouge', 'flat', 'Aplanir le relief', { mots: 'terrain' });
+  K('co', 'Zone rouge', 'raz', 'Remettre mon île à zéro', {
+    off: () => (razPeut() ? '' : 'ta vraie île, chez toi, chef')
+  });
+  // Histoire
+  lot('hi', 'Chapitres', 'qt:ch1', 'Chapitre 1', { on: () => ldvChap() === 1 });
+  lot('hi', 'Chapitres', 'qt:ch2', 'Chapitre 2', { on: () => ldvChap() === 2 });
+  lot('hi', 'Chapitres', 'la:ch3', 'Chapitre 3', { on: () => ldvChap() === 3 });
+  lot('hi', 'Chapitres', 'la:ch4', 'Chapitre 4', { on: () => ldvChap() === 4 });
+  lot('hi', 'Chapitres', 'lc:ch5', 'Chapitre 5', { on: () => ldvChap() === 5 });
+  lot('hi', 'Étape', 'qt:chE', 'Finir l’étape en cours', { mots: 'chapitre histoire' });
+  lot('hi', 'Étape', 'qt:vis', null, { mots: 'visiteur' });
+  lot('hi', 'Quêtes du village', 'qt:jour', 'Tirer 5 demandes d’habitants');
+  lot('hi', 'Quêtes du village', 'qt:etape', 'Finir l’étape de mes quêtes d’habitants');
+  lot('hi', 'Quêtes du village', 'qt:fx', null);
+  for (const D of typeof QT_CHOIX !== 'undefined' ? QT_CHOIX : [])
+    lot('hi', 'Les visiteurs', 'qt:v:' + D.id, null, { on: oui('qt:v:' + D.id), mots: 'visiteur', vis: 1 });
+  lot('hi', 'Compagnons', 'la:etape', 'Finir leur étape en cours');
+  lot('hi', 'Compagnons', 'la:finir', 'Finir toutes leurs quêtes');
+  lot('hi', 'Compagnons', 'l4:tous', 'Les six sans attendre leur bâtiment', { sw: 1 });
+  lot('hi', 'Semaine', 'la:sem', null, { mots: 'quete' });
+  lot('hi', 'Combat', 'lc:boss', 'Aller au combat', { mots: 'gardien boss' });
+  lot('hi', 'Combat', 'lc:go', 'Lancer le combat', { mots: 'gardien boss' });
+  lot('hi', 'Combat', 'lc:phase', 'Phase suivante', { mots: 'gardien boss' });
+  lot('hi', 'Combat', 'lc:gagne', 'Le gagner', { mots: 'gardien boss' });
+  lot('hi', 'Combat', 'lc:sem', 'Colisée : rejouer le combat de la semaine', { mots: 'boss' });
+  lot('hi', 'Zone rouge', 'qt:raz', 'Les quêtes à zéro');
+  lot('hi', 'Zone rouge', 'la:raz', 'La suite des quêtes à zéro');
+  lot('hi', 'Zone rouge', 'lc:raz', 'Le gardien des nuages à zéro');
+  // Temps
+  K('te', 'Moment', 'mom:aube', 'Aube', { off: moment, on: () => rnOpts().mom === 'aube', mots: 'matin' });
+  K('te', 'Moment', 'mom:jour', 'Midi', { off: moment, on: () => rnOpts().mom === 'jour', mots: 'jour' });
+  K('te', 'Moment', 'mom:doree', 'Heure dorée', { off: moment, on: () => rnOpts().mom === 'doree' });
+  K('te', 'Moment', 'mom:crepuscule', 'Soir', { off: moment, on: () => rnOpts().mom === 'crepuscule' });
+  K('te', 'Moment', 'mom:nuit', 'Nuit', { off: moment, on: () => rnOpts().mom === 'nuit', ic: '🌙' });
+  K('te', 'Moment', 'mom:', 'Le cycle', { off: moment, on: () => !rnOpts().mom, mots: 'normal' });
+  lot('te', 'Moment', 'la:nuit', 'La nuit tout le temps', { sw: 1, sous: 'pour les quêtes de nuit' });
+  lot('te', 'Avancer', 'vie:temps', '+6 heures', { mots: 'heure' });
+  K('te', 'Avancer', 'jour', 'Jour suivant', {
+    off: () => (LDEV.it['lb:jour'] || LDEV.it['l3:jour'] ? '' : 'allume « Les bâtiments des places » dans Technique'),
+    ic: '☀',
+    mots: 'demain marche marchand'
+  });
+  lot('te', 'Avancer', 'la:semS', 'Semaine suivante');
+  lot('te', 'Avancer', 'l5:rentre', 'Faire rentrer le bateau', { mots: 'expedition port' });
+  lot('te', 'Attentes', 'lb:vite', 'Minuteries de 5 s', { sw: 1, sous: 'chantiers, repos, œufs, entraînement' });
+  lot('te', 'Attentes', 'l5:eclair', null, { sw: 1, sous: 'les sorties du Port des nuages', mots: 'expedition' });
+  lot('te', 'Village', 'vie:fete', null, { mots: 'fete' });
+  lot('te', 'Village', 'vie:hp', null, { mots: 'humeur' });
+  lot('te', 'Village', 'vie:hm', 'Humeur −15', { mots: 'humeur' });
+  lot('te', 'Village', 'vie:boude', 'Faire bouder le plus proche');
+  lot('te', 'Village', 'vie:paix', 'Tout le monde me pardonne', { mots: 'pardonner' });
+  lot('te', 'Village', 'vie:brute', 'Devenir la brute');
+  lot('te', 'Village', 'vie:h0', 'Enlever mes coups de pouce', { mots: 'humeur' });
+  // Technique
+  for (const T of LDEV_LOTS) {
+    const one = T.sw.length === 1;
+    K('tq', 'Allumé ici', one ? T.sw[0] : 'sw:' + T.k, T.nom, {
+      sw: () => ldvLotOui(T),
+      off: () => (T.sw.some(s => LDEV.it[s]) ? '' : 'sur ton île d’essai, avec « La vie du village »'),
+      sous: T.sous,
+      mots: 'lot'
+    });
   }
-  const autres = reste.filter(x => !pris.has(x.id) && !ldvRouge(x.id));
-  h += ldvR('Outils', autres.map(x => ldvItem(x, { chip: 1 })).join(''));
-  const rouges = reste.filter(x => !pris.has(x.id) && ldvRouge(x.id));
-  h += rouges.length
-    ? `<div class="ldv-bas">${rouges.map(x => ldvB(x.id, ldvLab(x.txt).replace(/^Remettre .* à zéro$/, 'Remettre le lot ' + L.n + ' à zéro'))).join('')}</div>`
-    : '';
-  return { titre: 'Lot ' + L.n + ' · ' + L.nom, retour: 1, sw: ldvI(L.sw, o.oui), corps: h };
+  K('tq', 'À l’écran', 'ecran:barre', 'Barre DEV à l’écran', {
+    sw: () => ldvE().barre !== false,
+    sous: 'Retour, Téléporter, Tout au max, Photo'
+  });
+  K('tq', 'À l’écran', 'ecran:fps', 'Compteur à l’écran', {
+    sw: () => !!ldvE().fps,
+    sous: 'images par seconde, triangles, appels',
+    mots: 'fluidite fps'
+  });
+  K('tq', 'À l’écran', 'photo', 'Photo de l’écran', { ic: '📸', mots: 'capture partager' });
+  lot('tq', 'Rendu', 'rn:r', 'Nouveau rendu', {
+    sw: 1,
+    sous: 'soleil, herbe, eau…',
+    fl: 'rn',
+    sans: 'sur ton île d’essai, en 3D'
+  });
+  lot('tq', 'Rendu', 'rn:panne', null, { seul: 1 });
+  K('tq', 'Rendu', 'rflou', 'Monde flou derrière la roue', {
+    sw: () => !!ROUE.flou,
+    sous: 'sinon un voile brun (si ça rame)'
+  });
+  lot('tq', 'Rendu', 'pks', 'Essai des packs', { sw: 1, seul: 1, sous: 'les arbres et l’herbe des packs' });
+  K('tq', 'Rendu', 'charte', 'La charte du pivert', { mots: 'couleurs' });
+  K('tq', 'Crew', 'faux', 'Un faux coéquipier qui me suit', { sw: () => !!LN.faux });
+  K('tq', 'Crew', 'pote', 'Simuler un pote sur l’île', {
+    sw: () => !!CREW.simPote,
+    sous: 'il apparaît aussi dans « qui est dessus »'
+  });
+  K('tq', 'Crew', 'celsim', 'Mon île devient un crew', { sw: () => !!CREW.simCel, sous: 'sans réseau' });
+  K('tq', 'Crew', 'sim5', 'Simuler 5 membres dans mon crew', {
+    sw: () => !!CREW.simMembres,
+    sous: LDEV_SIM.join(', ')
+  });
+  K('tq', 'Crew', 'salon', 'Ouvrir un salon par mot');
+  lot('tq', 'Crew', 'ld:etat', null, { seul: 1 });
+  lot('tq', 'Crew', 'ld:vote', 'Vote de la Mairie : finir');
+  lot('tq', 'Zone rouge', 'vie:raz', 'La vie du village à zéro');
+  lot('tq', 'Zone rouge', 'l3:raz', 'Le Moulin et la Serre à zéro');
+  lot('tq', 'Zone rouge', 'lb:raz', 'Les bâtiments qui s’ouvrent à zéro');
+  lot('tq', 'Zone rouge', 'l4:raz', 'Mon perso à zéro');
+  lot('tq', 'Zone rouge', 'l5:raz', 'Les expéditions à zéro');
+  K('tq', 'Zone rouge', 'jou:devx', 'Retirer le DEV à tous', {
+    off: () => (!dvChef() ? 'au chef de l’île' : DVJ.dev.length ? '' : 'personne n’a le DEV')
+  });
+  return (LDEV_CAT = L);
 }
-function ldevPageMoi() {
-  return (
-    ldvL('Vol libre', 'Voler partout, monter et descendre', '', ldvI('fly', !!dev.fly)) +
-    ldvL('Vitesse ×3', 'Courir trois fois plus vite', '', ldvI('fast', !!ldev.fast)) +
-    ldvL('Traverser', 'Passer à travers tout', '', ldvI('clip', !!ldev.clip)) +
-    ldvR('Aller à', ldvB('home', 'La maison') + ldvB('gate', 'Les portails')) +
-    ldvR(
-      'Arbres',
-      ldvB('wmax', 'Maxer l’arme en main') + ldvB('hmax', 'Maxer ' + EL[tHero].hero) + ldvB('zero', 'Arbres à zéro')
-    )
-  );
+// le nom d'un bouton de lot que son lot n'annonce pas (grisé)
+const LDEV_DEF = {
+  'l4:niv': 'Mon perso +1 niveau',
+  'l4:creer': 'Créer mon perso',
+  'qt:vis': 'Faire venir le suivant',
+  'qt:fx': 'Finir les suites des visiteurs',
+  'la:sem': '+10 à la semaine',
+  'l5:eclair': 'Sorties éclair',
+  'vie:fete': 'Lancer la fête',
+  'vie:hp': 'Humeur +15',
+  palG: 'Voir grandir'
+};
+const ldvCatId = id => ldevCat().find(e => e.id === id) || null;
+const ldvE = () => (save.devEcran && typeof save.devEcran === 'object' ? save.devEcran : {});
+function ldvChap() {
+  try {
+    const C = qtChapPorteur();
+    return C ? C.ch : 0;
+  } catch (_) {
+    return 0;
+  }
 }
-function ldevPageRes() {
-  const st = m => {
-      try {
-        return matStock(m);
-      } catch (e) {
-        return save[m] || 0;
-      }
-    },
-    ren = (() => {
-      try {
-        return renom().tot;
-      } catch (e) {
-        return 0;
-      }
-    })(),
-    tuile = (a, c, titre, sous) => {
-      const off = ldvAilleurs(a) ? 'pas sur l’île d’un autre' : '';
-      return `<button class="dv dv-tuile${off ? ' dv-off' : ''}" data-a="${a}" style="--c:${c}"${off ? ' disabled' : ''}><b>${off ? '🔒 ' : '● '}${ldvEsc(titre)}</b><small>${ldvEsc(off || sous)}</small></button>`;
-    },
-    C = CHARTE.C,
-    plein = ldvButinPlein();
-  return (
-    `<div class="ldv-tuiles">` +
-    tuile('gold', C.jaune, '+1 000 or', 'tu as ' + ldvNb(save.gold) + ' or') +
-    tuile('mat:az', C.ardoise, '+500 Alzium', 'tu as ' + ldvNb(st('az'))) +
-    tuile('mat:mb', C.ivoire, '+500 Marbrufle', 'tu as ' + ldvNb(st('mb'))) +
-    tuile('sh', C.lavande, '+500 éclats', 'pour ' + EL[tHero].hero + ' · ' + ldvNb(save.sh[tHero])) +
-    tuile('ren', C.cannelle, '+200 renom', 'tu as ' + ldvNb(ren)) +
-    tuile('hv', C.vert, 'Remplir les récoltes', 'Moulin, Serre, Mine…') +
-    `</div><div class="ldv-st">Musée et arsenal</div>` +
-    ldvL(
-      'Butin',
-      'Tout le butin au musée',
-      'les objets et les étoiles des héros',
-      `<div class="ldv-c">${plein ? ldvB('loot:x', 'Tout mettre', { off: 'déjà tout' }) : ldvB('loot', 'Tout mettre')}${
-        plein ? ldvB('loot', 'Vider') : ldvB('loot:y', 'Vider', { off: 'rien à vider' })
-      }</div>`
-    )
-  );
+function ldvLotOui(T) {
+  const P = T.sw.filter(s => LDEV.it[s]);
+  return P.length > 0 && P.every(s => ldvSw(LDEV.it[s].txt) && ldvSw(LDEV.it[s].txt).oui);
 }
-function ldevPageVil() {
-  const ex =
-    ldvB('demo', 'Village d’exemple') +
-    ldvB('demoniv', 'Au niveau de l’île') +
-    ldvB('rangerG', 'Ranger au plan', { off: planGOn() ? '' : 'l’île au niveau 6 seulement' }) +
-    ldvB('avantG', 'Remettre comme avant', { off: save.vilG0 ? '' : 'rien à remettre' });
-  return (
-    ldvR(
-      'Bâtiments',
-      ldvB('btout', 'Tous +1 niveau') + ldvB('bmax', 'Tout construire au max') + ldvB('chfin', 'Finir les chantiers')
-    ) +
-    ldvR('Évolution', ldvB('evo', 'Évolution +1 (le village s’écarte)')) +
-    ldvR('Exemple', ex) +
-    ldvR('Arrivées', ldvB('inv5', '5 décors dans l’inventaire') + ldvB('beb', 'Une bande de bébés dragons')) +
-    ldvZone(
-      ldvR(
-        'Effacer',
-        ldvB('clear', 'Tout ranger') +
-          ldvB('flat', 'Aplanir le relief') +
-          (razPeut()
-            ? ldvB('raz', 'Remettre mon île à zéro')
-            : ldvB('raz', 'Remettre mon île à zéro', { off: 'ta vraie île, chez toi, chef' })),
-        'ldv-rge'
-      )
-    )
-  );
+// le nom d'un bouton du catalogue (celui de son lot, raccourci, s'il n'en a pas)
+function ldvNom(e) {
+  const it = LDEV.it[e.id];
+  if (e.nom) return e.nom;
+  return it ? ldvCourt(e.id, it.txt) : LDEV_DEF[e.id] || e.id;
 }
-function ldevPageCrew() {
-  return (
-    ldvL('Coéquipier', 'Un faux coéquipier qui me suit', '', ldvI('faux', !!LN.faux)) +
-    ldvL(
-      'Un pote',
-      'Simuler un pote sur l’île',
-      'il apparaît aussi dans « qui est dessus »',
-      ldvI('pote', !!CREW.simPote)
-    ) +
-    ldvL('Crew', 'Mon île devient un crew', 'sans réseau', ldvI('celsim', !!CREW.simCel)) +
-    ldvL('Membres', '5 membres de plus au palais', LDEV_SIM.join(', '), ldvI('sim5', !!CREW.simMembres)) +
-    ldvL('Salon', 'Ouvrir un salon par mot', '', ldvFl('data-a', 'salon'))
-  );
+function ldvOui(e) {
+  if (e.sw === 1) {
+    const it = LDEV.it[e.id],
+      s = it && ldvSw(it.txt);
+    return !!(s && s.oui);
+  }
+  try {
+    return !!e.sw();
+  } catch (_) {
+    return false;
+  }
 }
-function ldevPageRendu() {
-  const rn = ldevCol(rnDevHtml),
-    pal = ldevCol(palDevHtml),
-    r = rn.find(x => x.id === 'rn:r'),
-    pn = rn.find(x => x.id === 'rn:panne');
+// pourquoi un bouton est grisé ('' : il marche)
+function ldvOff(e) {
+  if (ldvAilleurs(e.id)) return 'pas sur l’île d’un autre';
+  if (e.lot && !LDEV.it[e.id]) return ldvLotRaison(e);
+  if (e.off)
+    try {
+      return e.off() || '';
+    } catch (_) {
+      return 'pas ici';
+    }
+  return '';
+}
+function ldvLotRaison(e) {
+  const p = e.id.split(':')[0],
+    T = LDEV_LOTS.find(T => T.p.includes(p));
+  if (!T) return e.sans || 'pas ici';
+  if (!vieIci()) return 'sur ton île d’essai';
+  const v = LDEV.it['vie:l1'];
+  if (T.k !== 'vie' && !(v && ldvSw(v.txt) && ldvSw(v.txt).oui)) return 'allume « La vie du village » dans Technique';
+  if (!ldvLotOui(T)) return 'allume « ' + T.nom + ' » dans Technique';
+  return e.sans || 'pas encore à ce moment du jeu';
+}
+// un bouton du catalogue : action, ou interrupteur montré en bouton (favoris, recherche)
+function ldvBouton(e, o) {
+  o = o || {};
+  const off = ldvOff(e),
+    nom = ldvNom(e);
+  if (e.sw) {
+    const oui = ldvOui(e);
+    return ldvB(e.id, nom + ' : ' + (oui ? 'oui' : 'non'), Object.assign({ on: oui, off }, o));
+  }
+  return ldvB(e.id, nom, Object.assign({ on: !!(e.on && e.on()), off }, o));
+}
+const ldvVu = e => !e.seul || !!LDEV.it[e.id];
+
+// ---- les pages
+function ldevPageOng(o) {
+  const E = ldevCat().filter(e => e.o === o && ldvVu(e)),
+    rubs = [...new Set(E.map(e => e.r))];
   let h = '';
-  if (pn) h += ldvR('Nouveau rendu', ldvB('rn:panne', ldvLab(pn.txt), { off: 'à dire à Claude' }));
-  if (r)
-    h += ldvL(
-      'Nouveau rendu',
-      ldvSw(r.txt).oui ? 'Allumé' : 'Éteint',
-      'soleil, herbe, eau… ' + (rn.length - 1) + ' réglages',
-      ldvI('rn:r', ldvSw(r.txt).oui) + (rn.length > 1 ? ldvFl('data-p', 'rn') : '')
-    );
-  h += ldvL('La roue', 'Monde flou derrière', 'sinon un voile brun (si ça rame)', ldvI('rflou', !!ROUE.flou));
-  if (pal.length) h += ldvR('Paliers', pal.map(x => ldvB(x.id, x.txt.replace(/^Palier /, ''), { on: x.on })).join(''));
-  h += ldvL('Charte', 'La charte du pivert', 'la planche des couleurs', ldvFl('data-a', 'charte'));
-  h +=
-    `<div class="ldv-st">Dans l’onglet « Île d’essai »</div>` +
-    ldvL('Essais', 'Îles d’essai · mot secret · essai des packs', '', ldvFl('data-o', 'essai'));
+  for (const r of rubs) {
+    if (r === 'Zone rouge') continue;
+    const R = E.filter(e => e.r === r),
+      act = R.filter(e => !e.sw),
+      sws = R.filter(e => e.sw);
+    if (act.some(e => e.vis))
+      h += ldvR(r, `<div class="ldv-c ldv-past">${act.map(e => ldvBouton(e, { cls: 'dv-past' })).join('')}</div>`);
+    else h += ldvR(r, act.map(e => ldvBouton(e)).join(''));
+    h += sws
+      .map((e, i) =>
+        ldvL(
+          i || act.length ? '' : r,
+          ldvNom(e),
+          e.sous || '',
+          ldvI(e.id, ldvOui(e), { off: ldvOff(e) }) + (e.fl && ldvOui(e) ? ldvFl('data-p', e.fl) : '')
+        )
+      )
+      .join('');
+  }
+  if (o === 'tq') {
+    h += `<div class="ldv-st">Îles d’essai</div>` + essaiDevHtml();
+    if (dvChef()) h += `<div class="ldv-st">Joueurs sur l’île</div>` + ldevPageJou();
+  }
+  const rouge = E.filter(e => e.r === 'Zone rouge');
+  if (rouge.length) h += ldvZone(ldvR('Effacer', rouge.map(e => ldvBouton(e)).join(''), 'ldv-rge'));
   return h;
 }
+// une tuile des Favoris : grosse, avec son icône
+function ldvTuile(e) {
+  const off = ldvOff(e),
+    nom = ldvNom(e),
+    sw = !!e.sw,
+    oui = sw && ldvOui(e),
+    on = sw ? oui : !!(e.on && e.on());
+  return `<button class="dv dv-fv${on ? ' on' : ''}${off ? ' dv-off' : ''}" data-a="${ldvEsc(e.id)}"${off ? ' disabled' : ''}><i>${off ? '🔒' : e.ic || '•'}</i><b>${ldvEsc(nom)}</b>${
+    off ? `<small>${ldvEsc(off)}</small>` : sw ? `<small>${oui ? 'oui' : 'non'}</small>` : ''
+  }</button>`;
+}
+const ldvFavs = () =>
+  (Array.isArray(save.devFav) ? save.devFav : LDEV_FAV0).filter(a => typeof a === 'string' && ldvCatId(a));
+function ldvHeure(t) {
+  const d = new Date(t),
+    j = new Date().toDateString() === d.toDateString();
+  return (
+    (j ? '' : d.getDate() + '/' + (d.getMonth() + 1) + ' ') +
+    String(d.getHours()).padStart(2, '0') +
+    ' h ' +
+    String(d.getMinutes()).padStart(2, '0')
+  );
+}
+function ldevPageFav() {
+  let h = '';
+  if (ldvRetourIci()) {
+    const R = ldvRetourLire();
+    h += `<div class="ldv-l ldv-rtr"><b class="ldv-cap">↶ Retour</b><div class="ldv-t"><small>${
+      R
+        ? 'ton île comme à ' + ldvHeure(R.t) + ', avant tes tests'
+        : 'il se prend tout seul au premier bouton qui change ton île'
+    }</small></div><div class="ldv-c">${R ? ldvB('retour', 'Revenir', { cls: 'dv-jaune' }) : ''}${ldvB('retour:neuf', 'Nouveau point')}</div></div>`;
+  }
+  h +=
+    `<div class="ldv-st">États du jeu, en un appui</div><div class="ldv-etats">` +
+    LDEV_ETATS.map(([k]) => ldvTuile(ldvCatId('etat:' + k)).replace('dv dv-fv', 'dv dv-fv dv-etat')).join('') +
+    `</div>`;
+  const F = ldvFavs();
+  h +=
+    `<div class="ldv-st">Mes favoris</div>` +
+    (F.length
+      ? `<div class="ldv-fav">${F.map(a => ldvTuile(ldvCatId(a))).join('')}</div>`
+      : `<p class="ldv-note">Appui long sur un bouton du menu : il vient ici (8 au plus).</p>`);
+  const R = (save.devRec || []).filter(a => typeof a === 'string' && ldvCatId(a) && !F.includes(a)).slice(0, 6);
+  if (R.length) h += ldvR('Derniers boutons', R.map(a => ldvBouton(ldvCatId(a))).join(''));
+  return h;
+}
+// la recherche : le nom, la rubrique et quelques mots, sans accents ni majuscules ; dans tous les onglets
+function ldevTrouve(q) {
+  const m = ldvNorm(q).split(/\s+/).filter(Boolean);
+  return ldevCat().filter(e => {
+    if (!ldvVu(e)) return false;
+    const T = LDEV_ONG.find(x => x[0] === e.o),
+      s = ldvNorm([ldvNom(e), e.r, e.mots || '', T[2]].join(' '));
+    return m.every(w => s.includes(w));
+  });
+}
+function ldevPageQ(q) {
+  const L = ldevTrouve(q),
+    F = ldvFavs();
+  return {
+    titre: 'Recherche',
+    pas: L.length + ' bouton' + (L.length > 1 ? 's' : ''),
+    corps: L.length
+      ? `<div class="ldv-res">${L.map(e =>
+          ldvBouton(e, {
+            pre: F.includes(e.id) ? '★ ' : '',
+            small: LDEV_ONG.find(x => x[0] === e.o)[2] + ' › ' + e.r,
+            cls: 'dv-res'
+          })
+        ).join('')}</div>`
+      : `<p class="ldv-note">Aucun bouton pour « ${ldvEsc(q)} ».</p>`
+  };
+}
 function ldevPageRn() {
-  const rn = ldevCol(rnDevHtml).filter(x => x.id !== 'rn:r');
+  const rn = ldevCol(rnDevHtml).filter(x => !['rn:r', 'rn:mom', 'rn:panne'].includes(x.id));
   return {
     titre: 'Nouveau rendu',
     retour: 1,
     corps:
       rn
         .filter(x => ldvSw(x.txt))
-        .map(x =>
-          ldvL('', ldvSw(x.txt).nom.replace(/^Taille de la 3D$/, 'Taille de la 3D'), '', ldvI(x.id, ldvSw(x.txt).oui))
-        )
+        .map(x => ldvL('', ldvSw(x.txt).nom, '', ldvI(x.id, ldvSw(x.txt).oui)))
         .join('') +
       ldvR(
         'Outils',
         rn
           .filter(x => !ldvSw(x.txt))
-          .map(x => ldvItem(x, { chip: 1 }))
+          .map(x => ldvB(x.id, ldvLab(x.txt), { on: x.on }))
           .join('')
       )
   };
 }
-function ldevPageEssai() {
-  const pk = ldevCol(packsDevHtml)[0];
-  return (
-    essaiDevHtml() +
-    (pk
-      ? ldvL('Packs', 'Essai des packs', 'les arbres et l’herbe des packs, île d’essai', ldvI('pks', ldvSw(pk.txt).oui))
-      : '')
-  );
-}
-// ---- l'onglet Joueurs (croquis 8, chef de l'île seulement)
+// ---- les joueurs sur l'île (croquis 8, chef de l'île seulement) : dans Technique
 function ldevJoueurs() {
   const L = [],
     f = LN.av || {};
@@ -502,10 +596,9 @@ function ldevJoueurs() {
   return L;
 }
 function ldevPageJou() {
-  if (!dvChef()) return `<p class="ldv-note">Cet onglet est au chef de l’île.</p>`;
   const J = (LDEV.jl = ldevJoueurs()),
     dv = (DVJ && DVJ.dev) || [];
-  let h = J.length
+  return J.length
     ? J.map((j, i) => {
         const part = typeof jeuEnPartie === 'function' && jeuEnPartie(j.st),
           off = part ? 'en partie' : j.here ? '' : 'arrive…',
@@ -517,73 +610,23 @@ function ldevPageJou() {
           dv.includes(j.peer)
         )}</div>`;
       }).join('')
-    : `<p class="ldv-note">Personne d’autre sur l’île. Pour voir : onglet « Crew », « Simuler un pote sur l’île ».</p>`;
-  h += ldvR(
-    'Me téléporter',
-    ldvB('jou:carte', 'Sur la carte') + ldvB('home', 'La maison') + ldvB('gate', 'Les portails')
-  );
-  h += `<div class="ldv-bas">${ldvB('jou:devx', 'Retirer le DEV à tous', { off: dv.length ? '' : 'personne n’a le DEV' })}</div>`;
-  return h;
+    : `<p class="ldv-note">Personne d’autre sur l’île. Pour voir : « Simuler un pote sur l’île », plus haut.</p>`;
 }
-function ldevPageRec() {
-  const R = (save.devRec || []).filter(a => typeof a === 'string');
-  if (!R.length) return `<p class="ldv-note">Les 6 derniers boutons touchés viendront ici.</p>`;
-  // chaque bouton récent, tel qu'il est dans sa page (même texte, même état)
-  const tout = ldevToutesPages(),
-    m = {};
-  for (const h of tout) {
-    const re = /<button class="dv[^"]*"[^>]*data-a="([^"]+)"[^>]*>[\s\S]*?<\/button>/g;
-    let x;
-    while ((x = re.exec(h))) if (!m[x[1]]) m[x[1]] = x[0];
-  }
-  return `<div class="ldv-c ldv-rec">${R.map(a => m[a] || '').join('')}</div>`;
-}
-const LDEV_TITRES = {
-  rec: ['Récents', ''],
-  livre: ['Le livre', 'île d’essai'],
-  moi: ['Moi', 'marche aussi chez les autres'],
-  res: ['Ressources', ''],
-  vil: ['Village', 'chez moi seulement'],
-  crew: ['Crew', 'sans réseau, pour voir'],
-  jou: ['Joueurs', 'chef de l’île'],
-  rendu: ['Rendu', ''],
-  essai: ['Île d’essai', '']
-};
 function ldevPage(o) {
-  if (o === 'livre' && LDEV.lot) return ldevPageLot(LDEV.lot);
-  if (o === 'rendu' && LDEV.sous === 'rn') return ldevPageRn();
-  const f = {
-    rec: ldevPageRec,
-    livre: ldevPageLivre,
-    moi: ldevPageMoi,
-    res: ldevPageRes,
-    vil: ldevPageVil,
-    crew: ldevPageCrew,
-    jou: ldevPageJou,
-    rendu: ldevPageRendu,
-    essai: ldevPageEssai
-  }[o];
-  return { titre: LDEV_TITRES[o][0], pas: LDEV_TITRES[o][1], corps: f ? f() : '' };
+  if (o === 'tq' && LDEV.sous === 'rn') return ldevPageRn();
+  const T = LDEV_ONG.find(x => x[0] === o);
+  return { titre: T[2], pas: T[3], corps: o === 'fav' ? ldevPageFav() : ldevPageOng(o) };
 }
-// toutes les pages (Récents et la liste des tests) : les onglets, chaque lot et le détail du rendu
+// toutes les pages (la liste des tests) : les onglets et le détail du rendu
 function ldevToutesPages() {
-  const g = { lot: LDEV.lot, sous: LDEV.sous },
+  const s = LDEV.sous,
     H = [];
-  for (const [o] of LDEV_ONG)
-    if (o !== 'rec') {
-      LDEV.lot = LDEV.sous = '';
-      H.push(ldevPage(o).corps);
-    }
-  for (const L of LDEV_LOTS) {
-    LDEV.lot = L.k;
-    const p = ldevPageLot(L.k);
-    H.push((p.sw || '') + p.corps);
-  }
-  LDEV.lot = '';
+  ldevAnnonce();
+  LDEV.sous = '';
+  for (const [o] of LDEV_ONG) H.push(ldevPage(o).corps);
   LDEV.sous = 'rn';
-  H.push(ldevPage('rendu').corps);
-  LDEV.lot = g.lot;
-  LDEV.sous = g.sous;
+  H.push(ldevPage('tq').corps);
+  LDEV.sous = s;
   return H;
 }
 // (tests) tous les data-a du menu, toutes pages comprises
@@ -596,83 +639,373 @@ function ldevIds() {
 }
 function ldevOng() {
   const o = save.devOng;
-  return LDEV_ONG.some(x => x[0] === o) && (o !== 'jou' || dvChef()) ? o : 'livre';
+  return LDEV_ONG.some(x => x[0] === o) ? o : 'fav';
+}
+// (le bouton DEV de l'écran) le menu s'ouvre sur les Favoris
+function ldevOuvrir() {
+  save.devOng = 'fav';
+  LDEV.sous = LDEV.q = LDEV.arm = '';
+  ldevDraw();
 }
 function ldevDraw() {
   const P = $('lDevP');
   P.classList.add('ldv');
+  ldevAnnonce();
   const o = ldevOng(),
-    pg = ldevPage(o),
-    lots = ldevLots(),
-    nbJ = ldevJoueurs().length;
-  const bad = k =>
-    k === 'livre' && lots.length
-      ? `<em class="ldv-bd">${lots.filter(x => x.oui).length}/${lots.length}</em>`
-      : k === 'jou' && nbJ
-        ? `<em class="ldv-bd ldv-bdb">${nbJ}</em>`
-        : '';
+    lots = LDEV_LOTS.filter(T => T.sw.some(s => LDEV.it[s])),
+    bad = k =>
+      k === 'tq' && lots.length ? `<em class="ldv-bd">${lots.filter(ldvLotOui).length}/${lots.length}</em>` : '';
   P.innerHTML =
     `<nav class="ldv-nav"><div class="ldv-mt">Menu <b>DEV</b></div>` +
-    LDEV_ONG.filter(([k]) => k !== 'jou' || dvChef())
-      .map(
-        ([k, ic, nom]) =>
-          `<button class="ldv-o${k === o ? ' on' : ''}" data-o="${k}"><i>${ic}</i>${nom}${bad(k)}</button>`
-      )
-      .join('') +
+    LDEV_ONG.map(
+      ([k, ic, nom]) =>
+        `<button class="ldv-o${k === o && !LDEV.q.trim() ? ' on' : ''}" data-o="${k}"><i>${ic}</i>${nom}${bad(k)}</button>`
+    ).join('') +
     `<button class="dv ldv-off" data-a="off">Quitter le mode dev</button></nav>` +
-    `<section class="ldv-pg"><header class="ldv-h">${pg.retour ? `<button class="ldv-ret" data-r="1" aria-label="revenir">‹</button>` : ''}<h2>${ldvEsc(pg.titre)}</h2>${
-      pg.sw ? `<span class="ldv-hsw">${pg.sw}</span>` : ''
-    }${pg.pas ? `<span class="ldv-pas">${ldvEsc(pg.pas)}</span>` : ''}<button class="dv ldv-x" data-a="x" aria-label="fermer">✕</button></header><div class="ldv-corps">${pg.corps}</div></section>`;
-  for (const b of P.querySelectorAll('[data-o]'))
+    `<section class="ldv-pg"><header class="ldv-h"></header><label class="ldv-q"><span>🔍</span><input type="search" placeholder="Chercher un bouton…" autocomplete="off" value="${ldvEsc(LDEV.q)}"></label><div class="ldv-corps"></div></section>`;
+  for (const b of P.querySelectorAll('nav [data-o]'))
     b.onclick = () => {
       save.devOng = b.dataset.o;
-      LDEV.lot = LDEV.sous = '';
-      LDEV.arm = '';
+      LDEV.sous = LDEV.q = LDEV.arm = '';
       persist();
       ldevDraw();
     };
-  for (const b of P.querySelectorAll('[data-l]'))
-    b.onclick = () => {
-      LDEV.lot = b.dataset.l;
-      ldevDraw();
-    };
-  for (const b of P.querySelectorAll('[data-p]'))
-    b.onclick = () => {
-      LDEV.sous = b.dataset.p;
-      ldevDraw();
-    };
-  for (const b of P.querySelectorAll('[data-r]'))
-    b.onclick = () => {
-      LDEV.lot = LDEV.sous = '';
-      ldevDraw();
-    };
-  for (const b of P.querySelectorAll('[data-a]')) b.onclick = () => ldevClic(b.dataset.a);
+  ldvLier(P.querySelector('nav [data-a]'));
+  const inp = P.querySelector('.ldv-q input');
+  inp.oninput = () => {
+    LDEV.q = inp.value;
+    for (const b of P.querySelectorAll('nav [data-o]')) b.classList.toggle('on', b.dataset.o === o && !LDEV.q.trim());
+    ldevCorps();
+  };
+  ldevCorps();
+}
+// l'en-tête et la page (la recherche ne refait que ça : le champ garde la main)
+function ldevCorps() {
+  const P = $('lDevP');
+  if (!P.querySelector('.ldv-corps')) return ldevDraw(); // le panneau n'est pas encore dessiné
+  const q = LDEV.q.trim(),
+    pg = q ? ldevPageQ(q) : ldevPage(ldevOng());
+  P.querySelector('.ldv-h').innerHTML =
+    `${pg.retour ? `<button class="ldv-ret" data-r="1" aria-label="revenir">‹</button>` : ''}<h2>${ldvEsc(pg.titre)}</h2>${
+      pg.pas ? `<span class="ldv-pas">${ldvEsc(pg.pas)}</span>` : ''
+    }<button class="dv ldv-x" data-a="x" aria-label="fermer">✕</button>`;
+  const C = P.querySelector('.ldv-corps');
+  C.innerHTML = pg.corps;
+  for (const R of [P.querySelector('.ldv-h'), C]) {
+    for (const b of R.querySelectorAll('[data-p]'))
+      b.onclick = () => {
+        LDEV.sous = b.dataset.p;
+        ldevCorps();
+      };
+    for (const b of R.querySelectorAll('[data-r]'))
+      b.onclick = () => {
+        LDEV.sous = '';
+        ldevCorps();
+      };
+    for (const b of R.querySelectorAll('[data-a]')) ldvLier(b);
+  }
   essaiDevLier();
 }
-// un appui : le rouge demande un second appui (4 s), puis l'action, puis Récents
+// un appui : l'action ; un appui long (0,55 s) : dans les favoris, ou en sort
+function ldvLier(b) {
+  if (!b) return;
+  let t = 0;
+  b.onpointerdown = () => {
+    clearTimeout(t);
+    LDEV.lpFait = false;
+    t = setTimeout(() => {
+      LDEV.lpFait = true;
+      ldvFavBascule(b.dataset.a);
+    }, 550);
+  };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(t);
+  b.oncontextmenu = e => e.preventDefault();
+  b.onclick = () => {
+    if (LDEV.lpFait) return (LDEV.lpFait = false);
+    ldevClic(b.dataset.a);
+  };
+}
+function ldvFavBascule(a) {
+  const e = ldvCatId(a);
+  if (!e || e.o === 'fav') return toast('Ce bouton ne va pas dans les favoris');
+  const F = ldvFavs().slice(),
+    i = F.indexOf(a);
+  if (i >= 0) F.splice(i, 1);
+  else if (F.length >= 8) return toast('Huit favoris au plus : appui long sur un favori pour le retirer');
+  else F.push(a);
+  save.devFav = F;
+  persist();
+  toast(i >= 0 ? 'Retiré des favoris : ' + ldvNom(e) : '★ Dans les favoris : ' + ldvNom(e));
+  ldevCorps();
+}
+// les boutons qui ne changent pas l'île (pas de point de retour pour eux)
+const ldvSansChange = a =>
+  /^(x|off|home|gate|va:|vit:|fly|clip|jou:|charte|salon|rn:|rflou|pks|ecran:|retour|mom:|faux|pote|celsim|sim5|pal|photo|etat:)/.test(
+    a
+  );
+// un appui : le rouge demande un second appui (4 s), puis l'action, puis les derniers boutons
 function ldevClic(a) {
   if (!a || ldvAilleurs(a)) return;
   if (ldvRouge(a) && LDEV.arm !== a) {
     LDEV.arm = a;
     LDEV.armT = performance.now();
-    ldevDraw();
+    ldevCorps();
     setTimeout(() => {
       if (LDEV.arm === a && performance.now() - LDEV.armT >= 3900) {
         LDEV.arm = '';
-        if (!$('lDevP').hidden && save.dev) ldevDraw();
+        if (!$('lDevP').hidden && save.dev) ldevCorps();
       }
     }, 4000);
     return;
   }
   LDEV.arm = '';
-  if (!['x', 'off'].includes(a) && !/^(jou:|loot:)/.test(a))
-    save.devRec = [a].concat((save.devRec || []).filter(r => r !== a)).slice(0, 6);
+  const e = ldvCatId(a);
+  if (e && e.o !== 'fav') save.devRec = [a].concat((save.devRec || []).filter(r => r !== a)).slice(0, 6);
+  if (!ldvSansChange(a)) ldvRetourPrendre();
+  if (a.startsWith('etat:')) return ldevEtat(a.slice(5));
   ldevAct(a);
 }
-function ldevAct(a) {
+
+// ---- A. le point de retour : une copie de la sauvegarde, sur le téléphone (clé à part), sur son île d'essai à soi seulement ; un seul, le plus récent
+const LDV_RCLE = 'ile5-retour';
+function ldvRetourIci() {
+  try {
+    const e = window.ESSAI && ESSAI.essai();
+    return !!(e && e.sorte === 'mien') && !VISIT.on && !LN.devPrete;
+  } catch (_) {
+    return false;
+  }
+}
+function ldvRetourLire() {
+  try {
+    const R = JSON.parse(localStorage.getItem(LDV_RCLE) || 'null'),
+      e = ESSAI.essai();
+    return R && e && R.id === e.id && typeof R.s === 'string' ? R : null;
+  } catch (_) {
+    return null;
+  }
+}
+// au premier bouton qui change quelque chose (une fois par page), ou « Nouveau point de retour »
+function ldvRetourPrendre(force) {
+  if ((LDEV.pris && !force) || !ldvRetourIci() || window.__palApercu || window.__bascule) return false;
+  persist();
+  const R = {
+    id: ESSAI.essai().id,
+    t: Date.now(),
+    s: localStorage.getItem('ile5-save'),
+    d: localStorage.getItem('dernier-toit-v1')
+  };
+  if (!R.s) return false;
+  try {
+    localStorage.setItem(LDV_RCLE, JSON.stringify(R));
+  } catch (_) {
+    toast('Pas de place pour le point de retour');
+    return false;
+  }
+  LDEV.pris = true;
+  ldvBarreMaj();
+  return true;
+}
+// « Retour » : la copie redevient la sauvegarde, puis la page se recharge (comme ESSAI.aller). Coupé au milieu : interface/bascule.js finit au chargement (R.go).
+// Le mode DEV d'aujourd'hui reste (dev, favoris, réglages de l'écran) ; une île publiée : la sauvegarde remise part au serveur comme un changement à soi (monSync).
+function ldvRetour() {
+  const R = ldvRetourLire();
+  if (!R || !ldvRetourIci() || window.__bascule) return toast('Pas de point de retour');
+  let s;
+  try {
+    s = JSON.parse(R.s);
+  } catch (_) {
+    return toast('Le point de retour est abîmé');
+  }
+  for (const k of ['dev', 'devOk', 'devOpt', 'devFav', 'devRec', 'devOng', 'devEcran'])
+    if (save[k] !== undefined) s[k] = save[k];
+    else delete s[k];
+  if (ESSAI.essai().code) s.monSync = 'retour';
+  window.__bascule = true; // plus rien n'écrit la sauvegarde d'ici au rechargement
+  R.go = 1;
+  R.s2 = JSON.stringify(s);
+  try {
+    localStorage.setItem(LDV_RCLE, JSON.stringify(R));
+    localStorage.setItem('ile5-save', R.s2);
+    if (R.d == null) localStorage.removeItem('dernier-toit-v1');
+    else localStorage.setItem('dernier-toit-v1', R.d);
+    delete R.go;
+    delete R.s2;
+    localStorage.setItem(LDV_RCLE, JSON.stringify(R));
+  } catch (_) {}
+  if (!window.__sansRecharger) location.reload();
+  return true;
+}
+// ---- B. un état du jeu : le point de retour, puis la recette
+function ldevEtat(k) {
+  const E = LDEV_ETATS.find(x => x[0] === k);
+  if (!E || !ldvRetourIci()) return;
+  ldvRetourPrendre();
+  for (const s of E[3])
+    try {
+      ldevAnnonce();
+      if (s[0] === '+') {
+        const e = ldvCatId(s.slice(1));
+        if (e && !ldvOui(e)) ldevAct(s.slice(1), true);
+      } else ldevAct(s, true);
+    } catch (err) {
+      console.error(err);
+    }
+  $('lDevP').hidden = true;
+  persist();
+  syncHeroes();
+  lobSync();
+  toast(E[1] + ' ' + E[2]);
+}
+// ---- les lieux d'« Aller » : [x, z, yaw], ou la raison s'il n'est pas sur l'île
+function ldvLieu(k) {
+  const devant = B => [B.x + Math.sin(B.r) * (rOf(B) + 3), B.z + Math.cos(B.r) * (rOf(B) + 3), B.r + Math.PI];
+  if (k === 'maison' || k === 'hall' || k === 'mine') {
+    const B = save.vil.find(o => o.t === k && !o.o);
+    return B
+      ? devant(B)
+      : { maison: 'pas de maison sur l’île', hall: 'pas de Hall sur l’île', mine: 'pas de Mine sur l’île' }[k];
+  }
+  if (k === 'place')
+    return planGOn()
+      ? [PLANG_PLACE[0], PLANG_PLACE[1] - (typeof PGV_FONT === 'number' ? 2.4 * PGV_FONT + 3 : 0), Math.PI]
+      : 'l’île au niveau 6 seulement';
+  if (k === 'casc') {
+    const C = typeof IPC !== 'undefined' && IPC;
+    return C ? [C.x - C.fx * 24, C.z - C.fz * 24, Math.atan2(-C.fx, -C.fz)] : 'île d’essai, packs, niveau 5 et plus';
+  }
+  if (k === 'port' || k === 'colisee') {
+    if (!planGOn()) return 'l’île au niveau 6 seulement';
+    const S = typeof l3Site === 'function' ? l3Site(k) : null;
+    if (!S) return 'allume « Les bâtiments des places » dans Technique';
+    const d = (S.R || 20) + 4;
+    return [S.x + Math.sin(S.ry || 0) * d, S.z + Math.cos(S.ry || 0) * d, (S.ry || 0) + Math.PI];
+  }
+  if (k === 'sommet') {
+    let m = [0, 0, -1e9];
+    for (let x = -RI; x <= RI; x += 6)
+      for (let z = -RI; z <= RI; z += 6)
+        if (Math.hypot(x, z) < RI - 8) {
+          const h = hAt(x, z);
+          if (h > m[2]) m = [x, z, h];
+        }
+    return [m[0], m[1], Math.atan2(m[0], m[1])]; // (LB.yaw : le regard va vers -sin, -cos) tourné vers le centre de l'île
+  }
+  if (k === 'toit' || k === 'ile') return LGAMES.some(g => g.id === k) ? [0, 0, 0] : 'pas de portail sur l’île';
+  return 'pas ici';
+}
+function ldvVa(k) {
+  const p = ldvLieu(k);
+  if (typeof p === 'string') return toast(p);
+  $('lDevP').hidden = true;
+  if (k === 'toit' || k === 'ile') return lobSpawn(k);
+  LB.x = p[0];
+  LB.z = p[1];
+  LB.yaw = p[2];
+  LB.pitch = 0;
+  LB.y = walkAt(p[0], p[1], 1e9);
+  LB.vy = 0;
+}
+// ---- C. la barre DEV à l'écran (Retour, Téléporter, Tout au max, Photo) ; D. le compteur est celui des packs (pksCompteur), allumé par « Compteur à l'écran »
+function ldvBarre() {
+  let d = $('ldvBarre');
+  if (d) return d;
+  d = document.createElement('div');
+  d.id = 'ldvBarre';
+  d.innerHTML =
+    '<div class="ldvb-tp" hidden></div><b>DEV</b><div class="ldvb-r">' +
+    [
+      ['retour', '↶', 'Retour'],
+      ['tp', '➜', 'Téléporter'],
+      ['bmax', '🏗️', 'Tout au max'],
+      ['photo', '📸', 'Photo']
+    ]
+      .map(([a, ic, n]) => `<button data-b="${a}"><i>${ic}</i>${n}</button>`)
+      .join('') +
+    '</div>';
+  $('hudIn').appendChild(d);
+  d.onclick = ev => {
+    const b = ev.target.closest('button');
+    if (!b || b.disabled) return;
+    const tp = d.querySelector('.ldvb-tp');
+    if (b.dataset.b === 'tp') {
+      tp.hidden = !tp.hidden;
+      if (!tp.hidden) {
+        ldevAnnonce();
+        tp.innerHTML = ldevCat()
+          .filter(e => e.o === 'va' && !e.sw && /^(Chez moi|Lieux|Jeux)$/.test(e.r))
+          .map(e => ldvBouton(e))
+          .join('');
+      }
+      return;
+    }
+    tp.hidden = true;
+    ldevClic(b.dataset.b || b.dataset.a);
+  };
+  return d;
+}
+function ldvBarreMaj() {
+  const d = $('ldvBarre');
+  if (!d) return;
+  const r = d.querySelector('[data-b=retour]'),
+    m = d.querySelector('[data-b=bmax]');
+  r.disabled = !(ldvRetourIci() && ldvRetourLire());
+  m.disabled = ldvAilleurs('bmax');
+}
+// (la boucle du lobby, à chaque image) montrer ou cacher la barre (le compteur, lui, est pksCompteur : lobby/packs.js)
+function ldvEcran() {
+  const E = ldvE(),
+    vu = !!save.dev && LB.on && !(typeof lobOv === 'function' && lobOv()),
+    b = vu && E.barre !== false && $('lDevP').hidden;
+  if (b !== LDEV.bv) {
+    LDEV.bv = b;
+    const d = ldvBarre();
+    d.classList.toggle('vu', b);
+    if (b) ldvBarreMaj();
+    else d.querySelector('.ldvb-tp').hidden = true;
+  }
+}
+// la photo de l'écran (la scène 3D) : partagée (navigator.share), sinon téléchargée. Tout dans l'appui : l'iPhone ne partage que pendant un geste.
+function ldvPhoto() {
+  try {
+    if (typeof rnRendre === 'function') rnRendre(0);
+    else renderer.render(lob, lcam);
+  } catch (_) {}
+  let url = '';
+  try {
+    url = renderer.domElement.toDataURL('image/jpeg', 0.92);
+  } catch (_) {}
+  if (!/^data:image\/jpeg/.test(url)) return toast('Pas de photo');
+  const bin = atob(url.split(',')[1]),
+    u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  const nom = 'abtest-' + new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-') + '.jpg',
+    f = typeof File === 'function' ? new File([u], nom, { type: 'image/jpeg' }) : null;
+  LDEV.photoT = Date.now();
+  if (f && navigator.canShare && navigator.share && navigator.canShare({ files: [f] })) {
+    navigator.share({ files: [f], title: 'Abtest' }).catch(() => {});
+    return true;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([u], { type: 'image/jpeg' }));
+  a.download = nom;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('📸 Photo enregistrée');
+  return true;
+}
+
+function ldevAct(a, sans) {
   if (ldvAilleurs(a)) return; // (V18.6) pas sur l'île d'un autre (sauf DEV prêté par le chef)
   if (a === 'raz') return razOuvrir(); // (îles d'essai) la double confirmation, lobby/raz.js
   if (a === 'charte') return charteVoir(); // (V21.3) la planche de la charte du pivert
+  if (a === 'retour') return ldvRetour();
+  if (a === 'photo') {
+    $('lDevP').hidden = true;
+    return ldvPhoto();
+  }
   if (a === 'x') {
     $('lDevP').hidden = true;
     return;
@@ -680,11 +1013,53 @@ function ldevAct(a) {
   if (a === 'fly') {
     dev.fly = !dev.fly;
     devKeep();
-  } else if (a === 'fast' || a === 'clip') ldev[a] = !ldev[a];
-  else if (a === 'faux') LN.faux = !LN.faux;
+  } else if (a === 'clip') ldev.clip = !ldev.clip;
+  else if (/^vit:[124]$/.test(a)) {
+    ldev.vit = +a[4];
+    toast('Vitesse ×' + ldev.vit);
+  } else if (a === 'faux') LN.faux = !LN.faux;
   else if (a === 'rflou')
     ROUE.flou = !ROUE.flou; // (V21.4) si le flou rame sur iPhone : le voile brun sans flou
-  else if (typeof laDev === 'function' && laDev(a)) {
+  else if (a === 'retour:neuf')
+    toast(ldvRetourPrendre(true) ? 'Nouveau point de retour : ton île telle qu’elle est' : 'Pas ici');
+  else if (a === 'ecran:barre' || a === 'ecran:fps') {
+    const E = Object.assign({}, ldvE()),
+      k = a.slice(6);
+    E[k] = k === 'barre' ? E.barre === false : !E.fps;
+    save.devEcran = E;
+  } else if (a.startsWith('va:')) {
+    ldvVa(a.slice(3));
+  } else if (a.startsWith('mom:')) {
+    // (Temps) le moment du jour, comme l'outil « Moment » du nouveau rendu (rnOpts().mom, gardé sur le téléphone)
+    const o = rnOpts();
+    o.mom = a.slice(4);
+    try {
+      localStorage.setItem(RN_CLE, JSON.stringify(o));
+    } catch (_) {}
+    toast('Moment : ' + RN_MOMNOM[o.mom]);
+  } else if (a === 'sw:quetes' || a === 'sw:bat') {
+    // un interrupteur pour deux lots : tout éteint s'ils sont allumés, sinon on allume celui qui ne l'est pas
+    const T = LDEV_LOTS.find(T => 'sw:' + T.k === a),
+      oui = ldvLotOui(T);
+    for (const s of T.sw) {
+      const it = LDEV.it[s];
+      if (it && ldvSw(it.txt) && ldvSw(it.txt).oui === oui) ldevAct(s, true);
+    }
+    ldevAnnonce();
+  } else if (a === 'chfin') {
+    // tout ce qui attend se termine : les chantiers, ceux des places (Moulin, Serre, bâtiments qui s'ouvrent), le repos, les œufs, l'entraînement
+    const n = chanToutFinir();
+    if (typeof lbDev === 'function') lbDev('lb:finir');
+    l3Dev('l3:finir');
+    toast(
+      n ? n + ' chantier' + (n > 1 ? 's' : '') + ' fini' + (n > 1 ? 's' : '') + ', et les places' : 'Tout est fini'
+    );
+  } else if (a === 'jour') {
+    // le jour suivant : les gestes du jour et le Marché (lot B), le stock du marchand ambulant (lot 3)
+    if (typeof lbDev === 'function') lbDev('lb:jour');
+    l3Dev('l3:jour');
+    toast('Jour suivant');
+  } else if (typeof laDev === 'function' && laDev(a)) {
     /* (lot A) */
   } else if (typeof lbDev === 'function' && lbDev(a)) {
     /* (lot B) */
@@ -735,34 +1110,38 @@ function ldevAct(a) {
     toast('Récoltes remplies');
   } else if (a === 'mat') {
     // (ressources) sur une île de crew d'au moins 2 : dans la caisse, comme un vrai gain (matGagner ne regarde pas le mode dev)
-    matGagner({ az: 500, mb: 500 });
-    toast('+500 Alzium et +500 Marbrufle');
-  } else if (a === 'mat:az' || a === 'mat:mb') {
-    // (menu en onglets) « +500 Alzium et +500 Marbrufle » coupé en deux tuiles (croquis 4)
-    matGagner(a === 'mat:az' ? { az: 500 } : { mb: 500 });
-    toast(a === 'mat:az' ? '+500 Alzium' : '+500 Marbrufle');
+    const o = {};
+    for (const m of MATK) o[m] = 20000;
+    matGagner(o);
+    toast('+20 000 de chaque matériau');
   } else if (ldevJou(a)) {
-    // (menu en onglets) l'onglet Joueurs
+    // les joueurs sur l'île (Technique), et « Sur la carte » (Aller)
   } else if (a === 'gold') {
-    save.gold += 1000;
-    toast('+1000 or');
+    save.gold += 100000;
+    toast('+100 000 or');
+  } else if (a === 'remplir') {
+    // or, matériaux, éclats de chaque héros, renom
+    save.gold += 100000;
+    const o = {};
+    for (const m of MATK) o[m] = 20000;
+    matGagner(o);
+    for (const e of HEROS) save.sh[e] = (save.sh[e] || 0) + 20000;
+    save.qd += 20;
+    toast('Tout est rempli : or, matériaux, éclats, renom');
   } else if (a === 'beb') {
     // (ressources) une bande de bébés dragons tout de suite (chez soi seulement)
     bebVenir();
     toast('Une bande de bébés dragons arrive');
   } else if (a === 'ren') {
     save.qd += 20;
-  } else if (a === 'chfin') {
-    // (ressources) tous les chantiers en cours se terminent tout de suite
-    const n = chanToutFinir();
-    toast(n ? n + ' chantier' + (n > 1 ? 's' : '') + ' fini' + (n > 1 ? 's' : '') : 'Aucun chantier en cours');
+    toast('+200 renom');
   } else if (a === 'bmax') {
-    // (V25.4) tout construire : les bâtiments posés et ceux des places, chantiers finis (lobby/essais.js)
+    // (V25.4) tout construire : les bâtiments posés et ceux des places, chantiers finis (lobby/essais.js) ; pendant un aperçu des paliers, ceux du niveau montré (rien n'est gardé)
     chanToutFinir();
     toutAuMax();
     ilCheck();
     persist();
-    toast('Tout est construit au niveau max');
+    toast('Tout est construit au niveau max' + (window.__palApercu ? ' (aperçu : rien n’est gardé)' : ''));
   } else if (a === 'evo') {
     // (géants) le Hall monte d'un niveau, chantier fini : l'évolution suit (ilCheck) et le village s'écarte
     const H = save.vil.find(o => o.t === 'hall' && !o.o);
@@ -807,22 +1186,32 @@ function ldevAct(a) {
     for (const k of ['lanterne', 'fleurs', 'arbre', 'statue', 'fontaine']) invAjoute(k);
     toast('5 décors dans l’inventaire');
   } else if (a === 'sh') {
-    save.sh[tHero] += 500;
-    toast('+500 éclats pour ' + EL[tHero].hero);
+    for (const e of HEROS) save.sh[e] = (save.sh[e] || 0) + 20000;
+    toast('+20 000 éclats à chaque héros');
   } else if (a === 'loot') {
-    if (ldvButinPlein()) save.loot = {};
-    else {
-      for (const L of LOOT) save.loot[L[0]] = save.loot[L[0]] || 1;
-      for (const e of HEROS) save.loot['etoile_' + e] = 1;
-    }
-    toast(!Object.keys(save.loot).length ? 'Musée vidé' : 'Tout le butin est au musée');
+    for (const L of LOOT) save.loot[L[0]] = save.loot[L[0]] || 1;
+    for (const e of HEROS) save.loot['etoile_' + e] = 1;
+    toast('Tout le butin est au musée');
+  } else if (a === 'loot:vide') {
+    save.loot = {};
+    toast('Musée vidé');
   } else if (a === 'wmax') {
     armNodes(tWeap).forEach(n => (save.wl[tWeap][n.id] = n.max));
     ET.nodes.forEach(n => (save.we[n.id] = n.max));
     toast(WT[tWeap].title + ' et élément des balles au maximum');
+  } else if (a === 'wmaxT') {
+    for (const w of ARMES) {
+      if (!save.wl[w] || typeof save.wl[w] !== 'object') save.wl[w] = {};
+      armNodes(w).forEach(n => (save.wl[w][n.id] = n.max));
+    }
+    ET.nodes.forEach(n => (save.we[n.id] = n.max));
+    toast('Toutes les armes au maximum');
   } else if (a === 'hmax') {
-    HT[tHero].nodes.forEach(n => (save.hl[tHero][n.id] = n.max));
-    toast(EL[tHero].hero + ' au maximum');
+    for (const h of HEROS) {
+      if (!save.hl[h] || typeof save.hl[h] !== 'object') save.hl[h] = {};
+      HT[h].nodes.forEach(n => (save.hl[h][n.id] = n.max));
+    }
+    toast('Tous les héros au maximum');
   } else if (a === 'zero') {
     for (const w in WT) save.wl[w] = {};
     save.we = {};
@@ -842,22 +1231,27 @@ function ldevAct(a) {
     vilGround();
     toast('Relief aplani');
   } else if (a === 'home') {
-    if (hasB('maison'))
+    if (hasB('maison')) {
+      $('lDevP').hidden = true;
       lobSpawn('maison'); // (V21.6) devant le Palais, même au plan G (sinon on arrive sur la Grand-Place)
-    else toast("Pas de maison sur l'île");
-  } else if (a === 'gate') lobSpawn('game');
-  else if (a === 'off') {
+    } else toast("Pas de maison sur l'île");
+  } else if (a === 'gate') {
+    $('lDevP').hidden = true;
+    lobSpawn('game');
+  } else if (a === 'off') {
     save.dev = false;
-    ldev.fast = ldev.clip = false;
+    ldev.vit = 1;
+    ldev.clip = false;
     LN.faux = false;
     CREW.simPote = '';
     $('lDevP').hidden = true;
     if (LN.devPrete) dvRendre(); // un DEV prêté : on le rend
   }
+  if (sans) return;
   persist();
   syncHeroes();
   lobSync();
-  if (save.dev) ldevDraw();
+  if (save.dev && !$('lDevP').hidden) ldevDraw();
 }
 // (V21.3) la page DEV « La charte du pivert » : la planche de commun/charte.js, en plein écran, « ✕ » pour fermer
 function charteVoir() {
@@ -887,11 +1281,11 @@ function ldevPub() {
 }
 function ldevJou(a) {
   if (typeof a !== 'string' || !a.startsWith('jou:')) return false;
-  if (!dvChef()) return true;
   if (a === 'jou:carte') {
     ldevCarte();
     return true;
   }
+  if (!dvChef()) return true;
   if (a === 'jou:devx') {
     DVJ.dev = [];
     ldevPub();
