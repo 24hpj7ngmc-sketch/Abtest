@@ -187,15 +187,20 @@ function ileAnnuler() {
   return true;
 }
 // ---- ce que défait le bouton Annuler (lobby/roue.js) : toujours la dernière action. 'pelle' et 'cons' avec leur outil en main ; 'ile' avec n'importe lequel ; '' : rien
+const ilezN = L => (L.length && L[L.length - 1].n) || 0;
+// la dernière action de toutes est-elle une action de L'île ? (aussi le bouton Annuler du menu DEV, lobby/dev.js)
+const ilezDer = () => {
+  const i = ilezN(ILEZ.annul);
+  return i > 0 && i > ilezN(PELLE.annul) && i > ilezN(CONS.annul);
+};
 function ilezQuoi() {
-  const der = L => (L.length ? L[L.length - 1] : null),
-    I = der(ILEZ.annul),
-    n = o => (o && o.n) || 0,
-    i = n(I),
-    p = n(der(PELLE.annul)),
-    c = n(der(CONS.annul));
-  if (LB.tool === 'pelle' && p > i) return 'pelle';
-  if (LB.tool === 'marteau' && c > i) return 'cons';
-  if (!I || i < p || i < c) return '';
-  return LB.tool === 'pelle' || LB.tool === 'marteau' || performance.now() - I.quand < ILEZ_VU ? 'ile' : '';
+  const i = ilezN(ILEZ.annul);
+  if (LB.tool === 'pelle' && ilezN(PELLE.annul) > i) return 'pelle';
+  if (LB.tool === 'marteau' && ilezN(CONS.annul) > i) return 'cons';
+  if (!ilezDer()) return '';
+  return LB.tool === 'pelle' ||
+    LB.tool === 'marteau' ||
+    performance.now() - ILEZ.annul[ILEZ.annul.length - 1].quand < ILEZ_VU
+    ? 'ile'
+    : '';
 }

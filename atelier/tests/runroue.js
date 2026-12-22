@@ -469,6 +469,50 @@ async function gestes() {
     !ab.hidden && ab.dessus && !ab.croise.length && f3.n === nv && !f3.sol0 && f3.cache,
     [ab, f3]
   );
+  // 15. les mêmes actions au menu DEV (Construire, « L'île ») : le rouge demande deux appuis ; Annuler rend tout ; grisé sans rien à annuler
+  await p.waitForTimeout(500); // (lGuard : 450 ms sans clic après un bouton de l'écran)
+  const dv = await G(() => {
+    const g = __g(),
+      P = document.getElementById('lDevP'),
+      b = k => P.querySelector('[data-a="il:' + k + '"]'),
+      n = () => g.save.vil.length;
+    g.save.dev = true;
+    g.save.devOng = 'co';
+    P.hidden = false;
+    g.ldevDraw();
+    const r = {
+      ids: ['sans', 'plat', 'zero', 'eau', 'base', 'annul'].map(k => !!b(k)),
+      gris0: b('annul').disabled,
+      n0: n()
+    };
+    b('zero').click();
+    r.n1 = n();
+    r.sur = b('zero').textContent;
+    b('zero').click();
+    r.n2 = n();
+    r.plat = !!g.save.sol0;
+    r.gris1 = b('annul').disabled;
+    b('annul').click();
+    r.n3 = n();
+    r.plat2 = !!g.save.sol0;
+    r.gris2 = b('annul').disabled;
+    P.hidden = true;
+    return r;
+  });
+  ok(
+    'menu DEV, « L’île » : cinq actions et Annuler ; Île à zéro au second appui, Annuler rend tout',
+    dv.ids.every(Boolean) &&
+      dv.gris0 &&
+      dv.n1 === dv.n0 &&
+      /Sûr/.test(dv.sur) &&
+      dv.n2 < dv.n0 &&
+      dv.plat &&
+      !dv.gris1 &&
+      dv.n3 === dv.n0 &&
+      !dv.plat2 &&
+      dv.gris2,
+    dv
+  );
   ok('aucune erreur dans la page', !errs.length, errs);
   await b.close();
   return bad;

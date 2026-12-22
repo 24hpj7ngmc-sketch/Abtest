@@ -99,10 +99,11 @@ const ldvLab = t =>
     .replace(/^[·\s]+/, '')
     .replace(/^(Visiteur|Histoire|Compagnons|Combat|Semaine)\s:\s/, '');
 // ce qui efface : en rouge, en bas, second appui
-const ldvRouge = a => /:raz$/.test(a) || ['clear', 'flat', 'zero', 'raz', 'jou:devx', 'loot:vide'].includes(a);
+const ldvRouge = a =>
+  /:raz$|^il:(sans|plat|zero|eau)$/.test(a) || ['clear', 'flat', 'zero', 'raz', 'jou:devx', 'loot:vide'].includes(a);
 const ldvButinPlein = () => LOOT.every(L => save.loot[L[0]] > 0) && HEROS.every(e => save.loot['etoile_' + e]);
 // sur l'île d'un autre : désactivé (sauf DEV prêté par le chef : tout, son île comprise)
-const ldvAilleurs = a => VISIT.on && !LN.devPrete && (LDEV_ILE.includes(a) || /^(etat:|retour)/.test(a));
+const ldvAilleurs = a => VISIT.on && !LN.devPrete && (LDEV_ILE.includes(a) || /^(etat:|retour|il:)/.test(a));
 // le chef de l'île (les joueurs, dans Technique) : chez soi, seul ou chef de son crew
 const dvChef = () => !VISIT.on && (!CREW.on || CREW.role === 'chef' || !CREW.role);
 const ldvNorm = s =>
@@ -260,6 +261,19 @@ function ldevCat() {
   K('co', 'Île', 'avantG', 'Remettre comme avant', { off: () => (save.vilG0 ? '' : 'rien à remettre') });
   K('co', 'Île', 'demo', 'Village d’exemple');
   K('co', 'Île', 'demoniv', 'Village d’exemple au niveau de l’île');
+  // (V25.6) les cinq cases de « L'île » (LA ROUE, lobby/ile-zero.js) et leur Annuler ; ici, le rouge demande un second appui
+  for (const [k, n, m] of [
+    ['sans', 'Sans bâtiments', 'vider ranger decors'],
+    ['plat', 'Île à plat', 'aplatir relief montagne terrain'],
+    ['zero', 'Île à zéro', 'vider plate vide aplatir'],
+    ['eau', 'Vider l’eau', 'lac source cascade'],
+    ['base', 'Relief de base', 'collines montagne terrain']
+  ])
+    K('co', 'L’île', 'il:' + k, n, { off: () => (roueOn() ? '' : 'sur ton île d’essai seulement'), mots: 'ile ' + m });
+  K('co', 'L’île', 'il:annul', 'Annuler', {
+    off: () => (roueOn() && ilezDer() ? '' : 'rien à annuler'),
+    mots: 'ile retour defaire'
+  });
   K('co', 'Arrivées', 'inv5', '5 décors dans l’inventaire');
   K('co', 'Arrivées', 'beb', 'Bébés dragons', { mots: 'bande' });
   K('co', 'Zone rouge', 'clear', 'Tout ranger', { mots: 'vider' });
@@ -1224,6 +1238,10 @@ function ldevAct(a, sans) {
   } else if (a === 'clear') {
     vilClear();
     toast('Île vidée');
+  } else if (a === 'il:annul') {
+    if (ilezDer()) ileAnnuler();
+  } else if (a.startsWith('il:')) {
+    ileFaire(a.slice(3));
   } else if (a === 'flat') {
     TH.fill(0);
     terrDraw();
