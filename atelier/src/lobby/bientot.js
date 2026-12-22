@@ -198,18 +198,13 @@ function l3Sig() {
 // un arbre des packs peut-il pousser en (x, z) ? non dans le cœur d'un chantier
 function l3Arbre(x, z, pad) {
   if (!l3On() || !L3.plan) return true;
-  const c = L3_T.chantier.clair;
+  const c = L3_T.chantier.clair,
+    ray = typeof l6Places === 'function' ? l6Places().ray : {}; // les rayons des bâtiments bâtis
   for (const S of L3.plan)
     if (
       !S.cercle &&
       !l3Cache(S.id) &&
-      Math.hypot(S.x - x, S.z - z) <
-        Math.max(
-          S.rc + c[0],
-          S.R * c[1],
-          typeof l6Rayon === 'function' && S.rc && l3Etat(S.id) === 'bati' ? l6Rayon(S) + 4 : 0
-        ) +
-          pad
+      Math.hypot(S.x - x, S.z - z) < Math.max(S.rc + c[0], S.R * c[1], ray[S.id] ? ray[S.id] + 4 : 0) + pad
     )
       return false;
   if (typeof l6Parvis === 'function')

@@ -262,19 +262,35 @@ function packsPelleMenu() {
 }
 // (nature partout) la grille (2 m) des places libres de toute l'île : 1 = les touffes peuvent y pousser (ni chemin, ni route, ni rivière, ni bâtiment, ni Citadelle,
 // ni eau, ni pente raide)
-function pksMasque() {
-  const n = Math.ceil(RI) + 1,
-    M = new Uint8Array(n * n);
-  for (let j = 0; j < n; j++)
+// (fluidité, 22/12) 200 000 points à regarder : par tranches de `ms` millisecondes, une par image, l'ancienne nature restant à l'écran ; rend vrai quand la grille est
+// prête (PKS.mq). Si l'île change entre-temps (pksSig), on recommence. Le relief d'abord (rapide), les chemins et les bâtiments ensuite.
+function pksMasqueTranche(ms) {
+  const sig = pksSig(),
+    fin = performance.now() + ms;
+  let Q = PKS.mq;
+  if (!Q || Q.sig !== sig) {
+    const n = Math.ceil(RI) + 1;
+    Q = PKS.mq = { sig, j: 0, R: RI, n, M: new Uint8Array(n * n) };
+  }
+  const { n, M, R } = Q;
+  while (Q.j < n) {
+    const j = Q.j++,
+      z = -R + j * 2;
     for (let i = 0; i < n; i++) {
-      const x = -RI + i * 2,
-        z = -RI + j * 2;
-      if (!pksLibre(x, z, 0.3, true)) continue;
-      const h = hAt(x, z);
+      const x = -R + i * 2,
+        h = hAt(x, z);
       if (h < -0.2 || Math.max(Math.abs(hAt(x + 2, z) - h), Math.abs(hAt(x, z + 2) - h)) > 2.2) continue;
-      M[i + j * n] = 1;
+      if (pksLibre(x, z, 0.3, true)) M[i + j * n] = 1;
     }
-  PKS.masque = { M, n, x0: -RI, z0: -RI };
+    if (performance.now() > fin) break;
+  }
+  return Q.j >= n;
+}
+function pksMasque() {
+  while (!pksMasqueTranche(1e9));
+  const Q = PKS.mq;
+  PKS.mq = null;
+  PKS.masque = { M: Q.M, n: Q.n, x0: -Q.R, z0: -Q.R };
 }
 function pksMasqueOk(x, z) {
   const K = PKS.masque,
@@ -1846,6 +1862,10 @@ async function packsAllumer() {
     if (typeof CITV !== 'undefined' && CITV) pksMatiere(CITV);
     PKS.lib = await pksBiblio();
     if (!PKS.on) return;
+    while (!pksMasqueTranche(12)) {
+      await new Promise(f => setTimeout(f, 0)); // l'île répond pendant le calcul
+      if (!PKS.on) return;
+    }
     pksPoser();
     PKS.info.ms = Math.round(performance.now() - t0);
     payMark();
@@ -1912,7 +1932,10 @@ function packsTick(dt) {
     if (PKS.refaire <= 0) {
       if (PAY.dirty > 0)
         PKS.refaire = 0.3; // le paysage se refait : on attend
-      else if (pksSig() !== PKS.sig) pksPoser();
+      else if (pksSig() !== PKS.sig) {
+        if (pksMasqueTranche(6)) pksPoser();
+        else PKS.refaire = 1e-6; // la suite à l'image d'après
+      }
     }
   }
   const cy = LB.y + (LB.eye || 1.6),

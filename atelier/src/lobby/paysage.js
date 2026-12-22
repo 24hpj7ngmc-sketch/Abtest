@@ -223,12 +223,16 @@ function payNearRiv(x, z, d) {
   return false;
 }
 function payNearRoad(x, z, d) {
+  const D = d + 2.8;
   for (const e of ROADS.edges) {
+    // (fluidité, 22/12) hors du rectangle du tronçon, marge comprise : trop loin, sans calculer la distance (des centaines de milliers d'appels pour la forêt)
+    if ((x < e.ax - D && x < e.bx - D) || (x > e.ax + D && x > e.bx + D)) continue;
+    if ((z < e.az - D && z < e.bz - D) || (z > e.az + D && z > e.bz + D)) continue;
     const vx = e.bx - e.ax,
       vz = e.bz - e.az,
       l2 = vx * vx + vz * vz || 1,
       t = Math.max(0, Math.min(1, ((x - e.ax) * vx + (z - e.az) * vz) / l2));
-    if (Math.hypot(x - e.ax - vx * t, z - e.az - vz * t) < d + 2.8) return true;
+    if (Math.hypot(x - e.ax - vx * t, z - e.az - vz * t) < D) return true;
   }
   for (const n of ROADS.nodes) if (Math.hypot(x - n.x, z - n.z) < n.R + d + 0.6) return true;
   if (typeof planGVide === 'function' && planGVide(x, z, d)) return true; // (V21.6) la Grand-Place, les places libres et les terrasses du plan G

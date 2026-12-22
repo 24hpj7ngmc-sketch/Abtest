@@ -79,30 +79,60 @@ function l6Emprise(id) {
     return 0;
   }
 }
-// (appelées aussi au chargement, avant que les places existent : un nom pas encore posé fait une erreur, d'où le try)
 function l6Sols() {
-  try {
-    if (!L3 || !L3.plan || !l3On()) return [];
-    const L = [];
-    for (const S of L3.plan)
-      if (!S.cercle && S.rc && l3Etat(S.id) === 'bati' && S.id !== 'port') L.push([S.x, S.z, l6Rayon(S)]);
-    return L;
-  } catch (e) {
-    return [];
-  }
+  return l6Places().sols;
 }
 // (19/12) le parvis devant l'entrée d'un bâtiment refait (au pied du perron) : [x, z, rayon], ni arbre ni décor (l3Arbre, planGVide)
 function l6Parvis() {
+  return l6Places().parvis;
+}
+// (fluidité, 22/12) les deux listes et les rayons (ray : par id, des bâtiments bâtis) sont gardés tant que rien n'a changé : planGVide et l3Arbre les demandent
+// pour chaque arbre à semer. Ce qui les décide est relu à chaque appel : jamais périmées. Ne pas modifier les listes rendues.
+// (appelées aussi au chargement, avant que les places existent : un nom pas encore posé fait une erreur, d'où le try)
+const L6_PL = { plan: null, cle: [], sols: [], parvis: [], ray: {} };
+function l6Places() {
   try {
-    if (!L3 || !L3.plan || !l3On()) return [];
-    const L = [];
-    for (const S of L3.plan) {
-      const M = !S.cercle && S.rc && l3Etat(S.id) === 'bati' && l6M(l6Fam(S.id));
-      if (M) L.push(lmMonde(S, 0, M.lay(l6Niv(S.id)).zp + 8).concat(14));
+    if (!L3 || !L3.plan || !l3On()) return { sols: [], parvis: [], ray: {} };
+    const P = L3.plan,
+      K = L6_PL.cle,
+      B = (save.l3 && save.l3.b) || {};
+    let n = 0,
+      neuf = L6_PL.plan !== P;
+    const vu = v => {
+      if (K[n] !== v) {
+        K[n] = v;
+        neuf = true;
+      }
+      n++;
+    };
+    vu(P.length);
+    vu(l6On());
+    vu(!!save.dev);
+    vu(l3Ile());
+    vu(l3Port('port') ? l3B('port').l : -1);
+    for (const S of P) {
+      const b = B[S.id];
+      vu(S.x);
+      vu(S.z);
+      vu(S.ry || 0);
+      vu(b ? b.l : 0);
+      vu(!!b && b.fin > 0);
     }
-    return L;
+    if (!neuf) return L6_PL;
+    L6_PL.plan = null; // (une erreur au milieu : on recommencera)
+    const sols = [],
+      parvis = [],
+      ray = {};
+    for (const S of P) {
+      if (S.cercle || !S.rc || l3Etat(S.id) !== 'bati') continue;
+      ray[S.id] = l6Rayon(S);
+      if (S.id !== 'port') sols.push([S.x, S.z, ray[S.id]]);
+      const M = l6M(l6Fam(S.id));
+      if (M) parvis.push(lmMonde(S, 0, M.lay(l6Niv(S.id)).zp + 8).concat(14));
+    }
+    return Object.assign(L6_PL, { plan: P, sols, parvis, ray });
   } catch (e) {
-    return [];
+    return { sols: [], parvis: [], ray: {} };
   }
 }
 function l6SolsSig() {

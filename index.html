@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V25.6</title>
+<title>Abtest. V25.7</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -5614,7 +5614,9 @@ html.lobby #ldvBarre.vu {
       return null;
     }
   };
+  let memo = null; // la réponse d'ESSAI.essai(), effacée par toute écriture
   const met = (k, v) => {
+    memo = null;
     if (v === null || v === undefined) LS.removeItem(k);
     else LS.setItem(k, v);
   };
@@ -5692,7 +5694,15 @@ html.lobby #ldvBarre.vu {
     info,
     ecrireListe,
     // l'île chargée est-elle une île d'essai ? et laquelle (l'entrée de la liste)
-    essai: () => (actif() ? info(actif()) : null),
+    // (fluidité, 22/12) gardée jusqu'à la fin du tour de code : semer la forêt la demande des centaines de milliers de fois d'affilée, et relire puis
+    // décoder la liste à chaque fois figeait le jeu 15 s (en entrant sur l'île, après chaque construction)
+    essai() {
+      if (!memo) {
+        memo = { e: actif() ? info(actif()) : null };
+        queueMicrotask(() => (memo = null));
+      }
+      return memo.e;
+    },
     // la vraie sauvegarde (l'objet), où qu'elle soit ; null si c'est elle qui est chargée (lire `save`)
     vraie: () => (actif() ? json(lit(tiroir('vraie', 'ile5-save')), {}) : null),
     // le mot secret a-t-il été tapé sur ce téléphone ?
@@ -55496,7 +55506,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V25.6', secret: devSecret }
+version: { texte: 'V25.7', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -58134,18 +58144,13 @@ L3.plan.reduce((a, S) => a + Math.round(S.x + S.z * 3), 0)
 }
 function l3Arbre(x, z, pad) {
 if (!l3On() || !L3.plan) return true;
-const c = L3_T.chantier.clair;
+const c = L3_T.chantier.clair,
+ray = typeof l6Places === 'function' ? l6Places().ray : {};
 for (const S of L3.plan)
 if (
 !S.cercle &&
 !l3Cache(S.id) &&
-Math.hypot(S.x - x, S.z - z) <
-Math.max(
-S.rc + c[0],
-S.R * c[1],
-typeof l6Rayon === 'function' && S.rc && l3Etat(S.id) === 'bati' ? l6Rayon(S) + 4 : 0
-) +
-pad
+Math.hypot(S.x - x, S.z - z) < Math.max(S.rc + c[0], S.R * c[1], ray[S.id] ? ray[S.id] + 4 : 0) + pad
 )
 return false;
 if (typeof l6Parvis === 'function')
@@ -69148,12 +69153,15 @@ if (Math.hypot(p[0] - x, p[1] - z) < d + p[2]) return true;
 return false;
 }
 function payNearRoad(x, z, d) {
+const D = d + 2.8;
 for (const e of ROADS.edges) {
+if ((x < e.ax - D && x < e.bx - D) || (x > e.ax + D && x > e.bx + D)) continue;
+if ((z < e.az - D && z < e.bz - D) || (z > e.az + D && z > e.bz + D)) continue;
 const vx = e.bx - e.ax,
 vz = e.bz - e.az,
 l2 = vx * vx + vz * vz || 1,
 t = Math.max(0, Math.min(1, ((x - e.ax) * vx + (z - e.az) * vz) / l2));
-if (Math.hypot(x - e.ax - vx * t, z - e.az - vz * t) < d + 2.8) return true;
+if (Math.hypot(x - e.ax - vx * t, z - e.az - vz * t) < D) return true;
 }
 for (const n of ROADS.nodes) if (Math.hypot(x - n.x, z - n.z) < n.R + d + 0.6) return true;
 if (typeof planGVide === 'function' && planGVide(x, z, d)) return true;
@@ -84949,27 +84957,55 @@ return 0;
 }
 }
 function l6Sols() {
-try {
-if (!L3 || !L3.plan || !l3On()) return [];
-const L = [];
-for (const S of L3.plan)
-if (!S.cercle && S.rc && l3Etat(S.id) === 'bati' && S.id !== 'port') L.push([S.x, S.z, l6Rayon(S)]);
-return L;
-} catch (e) {
-return [];
-}
+return l6Places().sols;
 }
 function l6Parvis() {
-try {
-if (!L3 || !L3.plan || !l3On()) return [];
-const L = [];
-for (const S of L3.plan) {
-const M = !S.cercle && S.rc && l3Etat(S.id) === 'bati' && l6M(l6Fam(S.id));
-if (M) L.push(lmMonde(S, 0, M.lay(l6Niv(S.id)).zp + 8).concat(14));
+return l6Places().parvis;
 }
-return L;
+const L6_PL = { plan: null, cle: [], sols: [], parvis: [], ray: {} };
+function l6Places() {
+try {
+if (!L3 || !L3.plan || !l3On()) return { sols: [], parvis: [], ray: {} };
+const P = L3.plan,
+K = L6_PL.cle,
+B = (save.l3 && save.l3.b) || {};
+let n = 0,
+neuf = L6_PL.plan !== P;
+const vu = v => {
+if (K[n] !== v) {
+K[n] = v;
+neuf = true;
+}
+n++;
+};
+vu(P.length);
+vu(l6On());
+vu(!!save.dev);
+vu(l3Ile());
+vu(l3Port('port') ? l3B('port').l : -1);
+for (const S of P) {
+const b = B[S.id];
+vu(S.x);
+vu(S.z);
+vu(S.ry || 0);
+vu(b ? b.l : 0);
+vu(!!b && b.fin > 0);
+}
+if (!neuf) return L6_PL;
+L6_PL.plan = null;
+const sols = [],
+parvis = [],
+ray = {};
+for (const S of P) {
+if (S.cercle || !S.rc || l3Etat(S.id) !== 'bati') continue;
+ray[S.id] = l6Rayon(S);
+if (S.id !== 'port') sols.push([S.x, S.z, ray[S.id]]);
+const M = l6M(l6Fam(S.id));
+if (M) parvis.push(lmMonde(S, 0, M.lay(l6Niv(S.id)).zp + 8).concat(14));
+}
+return Object.assign(L6_PL, { plan: P, sols, parvis, ray });
 } catch (e) {
-return [];
+return { sols: [], parvis: [], ray: {} };
 }
 }
 function l6SolsSig() {
@@ -87090,19 +87126,33 @@ return [
 { id: '!base', nom: LB.arm === 'base' ? 'Sûr ? Relief de base' : 'Relief de base', actif: LB.arm === 'base' }
 ];
 }
-function pksMasque() {
-const n = Math.ceil(RI) + 1,
-M = new Uint8Array(n * n);
-for (let j = 0; j < n; j++)
-for (let i = 0; i < n; i++) {
-const x = -RI + i * 2,
-z = -RI + j * 2;
-if (!pksLibre(x, z, 0.3, true)) continue;
-const h = hAt(x, z);
-if (h < -0.2 || Math.max(Math.abs(hAt(x + 2, z) - h), Math.abs(hAt(x, z + 2) - h)) > 2.2) continue;
-M[i + j * n] = 1;
+function pksMasqueTranche(ms) {
+const sig = pksSig(),
+fin = performance.now() + ms;
+let Q = PKS.mq;
+if (!Q || Q.sig !== sig) {
+const n = Math.ceil(RI) + 1;
+Q = PKS.mq = { sig, j: 0, R: RI, n, M: new Uint8Array(n * n) };
 }
-PKS.masque = { M, n, x0: -RI, z0: -RI };
+const { n, M, R } = Q;
+while (Q.j < n) {
+const j = Q.j++,
+z = -R + j * 2;
+for (let i = 0; i < n; i++) {
+const x = -R + i * 2,
+h = hAt(x, z);
+if (h < -0.2 || Math.max(Math.abs(hAt(x + 2, z) - h), Math.abs(hAt(x, z + 2) - h)) > 2.2) continue;
+if (pksLibre(x, z, 0.3, true)) M[i + j * n] = 1;
+}
+if (performance.now() > fin) break;
+}
+return Q.j >= n;
+}
+function pksMasque() {
+while (!pksMasqueTranche(1e9));
+const Q = PKS.mq;
+PKS.mq = null;
+PKS.masque = { M: Q.M, n: Q.n, x0: -Q.R, z0: -Q.R };
 }
 function pksMasqueOk(x, z) {
 const K = PKS.masque,
@@ -88615,6 +88665,10 @@ for (const B of save.vil) packsBatiment(B, vilV.get(B.id));
 if (typeof CITV !== 'undefined' && CITV) pksMatiere(CITV);
 PKS.lib = await pksBiblio();
 if (!PKS.on) return;
+while (!pksMasqueTranche(12)) {
+await new Promise(f => setTimeout(f, 0));
+if (!PKS.on) return;
+}
 pksPoser();
 PKS.info.ms = Math.round(performance.now() - t0);
 payMark();
@@ -88678,7 +88732,10 @@ PKS.refaire -= dt;
 if (PKS.refaire <= 0) {
 if (PAY.dirty > 0)
 PKS.refaire = 0.3;
-else if (pksSig() !== PKS.sig) pksPoser();
+else if (pksSig() !== PKS.sig) {
+if (pksMasqueTranche(6)) pksPoser();
+else PKS.refaire = 1e-6;
+}
 }
 }
 const cy = LB.y + (LB.eye || 1.6),

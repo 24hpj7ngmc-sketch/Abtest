@@ -26,7 +26,9 @@
       return null;
     }
   };
+  let memo = null; // la réponse d'ESSAI.essai(), effacée par toute écriture
   const met = (k, v) => {
+    memo = null;
     if (v === null || v === undefined) LS.removeItem(k);
     else LS.setItem(k, v);
   };
@@ -104,7 +106,15 @@
     info,
     ecrireListe,
     // l'île chargée est-elle une île d'essai ? et laquelle (l'entrée de la liste)
-    essai: () => (actif() ? info(actif()) : null),
+    // (fluidité, 22/12) gardée jusqu'à la fin du tour de code : semer la forêt la demande des centaines de milliers de fois d'affilée, et relire puis
+    // décoder la liste à chaque fois figeait le jeu 15 s (en entrant sur l'île, après chaque construction)
+    essai() {
+      if (!memo) {
+        memo = { e: actif() ? info(actif()) : null };
+        queueMicrotask(() => (memo = null));
+      }
+      return memo.e;
+    },
     // la vraie sauvegarde (l'objet), où qu'elle soit ; null si c'est elle qui est chargée (lire `save`)
     vraie: () => (actif() ? json(lit(tiroir('vraie', 'ile5-save')), {}) : null),
     // le mot secret a-t-il été tapé sur ce téléphone ?
