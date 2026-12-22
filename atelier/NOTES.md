@@ -12,7 +12,7 @@ Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans 
 
 ## Les dernières versions (les plus anciennes : `docs/HISTORIQUE.md`)
 
-V25.6 (21/12, commande `COMMANDE_ROULETTE_ILE`, master prod, sur la branche `claude/sharp-franklin-vnti54`, pas encore publiée) : **la roue : la main au centre, « Armes », et « L'île »** (île d'essai seulement).
+V25.6 (21/12, commande `COMMANDE_ROULETTE_ILE`, master prod, publiée le 22/12) : **la roue : la main au centre, « Armes », et « L'île »** (île d'essai seulement).
 - **Le centre** (`commun/roue.js`, option `centre` + `sur.centre`) : lâcher sans rien viser = main vide. La part du haut est « Armes » (id `main` inchangé) : lâcher dessus = `tWeap`. Sans l'option, la roue d'avant.
 - **« L'île »** (`lobby/ile-zero.js`, `ileFaire`) : `sans`, `plat`, `zero`, `eau`, `base`. Un item avec `tenir` (ms) se choisit en restant dessus (rond blanc, `R.etat().tenu`), jamais en lâchant (`sur.tropTot`). `roueArm` (double lâcher) n'existe plus ; « Tout à plat », « Relief de base » et « Tout vider » ont quitté la Pelle.
 - **Annuler** : `ileAnnuler` rend la photo d'avant (`ilezPhoto` : bâtiments, places, `TH`, peinture, eau, sources, cascades, biomes, tracé des chemins `PGC`, or rendu) ; 4 au plus, oubliées au rechargement ou si l'évolution change. `ILEZ.n` numérote aussi `CONS.annul` et `PELLE.annul` : `ilezQuoi` défait toujours la dernière action. Sans Marteau ni Pelle, le bouton reste 2 min.
