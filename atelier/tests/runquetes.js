@@ -167,7 +167,7 @@ const ok = (nom, v, d) => {
       const hall = g.qtBat('hall');
       return {
         on: g.qtOn(),
-        dev: /les quêtes/.test(document.getElementById('lDevP').innerHTML),
+        dev: ((g.save.devOng = 'hi'), g.ldevDraw(), !!document.querySelector('#lDevP [data-a^="qt:"]:not([disabled])')),
         qt: g.save.qt === undefined,
         onglet: /Quêtes/.test(menu),
         monde: !!g.QM.root,
@@ -235,20 +235,20 @@ const ok = (nom, v, d) => {
             D.histoire.length
         ),
         chap: g.QT_CHAP.map(D => D.k + ':' + D.et.length + (D.ferme ? 'f' : '')),
-        dev: (g.ldevDraw(), /Les quêtes/.test(document.getElementById('lDevP').innerHTML)), // (V22.21) le menu DEV en onglets
+        dev: ((g.save.devOng = 'hi'), g.ldevDraw(), !!document.querySelector('#lDevP [data-a^="qt:"]:not([disabled])')), // (V25.5) l'onglet Histoire
         lexique: JSON.stringify([g.QT_HAB, g.QT_CHOIX, g.QT_CHAP]).match(
           /lobby|Salle d’armes|or céleste|argent|ta bourse|améliorations|hôte|équipe|rang |Azium|power-up|perk/gi
         )
       };
     });
     ok(
-      'la table : 20 quêtes d’habitants, 8 quêtes à choix (deux suites visibles et différentes), 5 chapitres (1 et 2 ouverts, 3 à 5 écrits et fermés)',
+      'la table : 20 quêtes d’habitants, 8 quêtes à choix (deux suites visibles et différentes), 5 chapitres, tous ouverts',
       t.hab === 20 &&
         t.habOk &&
         t.ids === 20 &&
         t.choix === 8 &&
         t.choixOk &&
-        t.chap.join() === '1:4,2:4,3:4,4:4,5:4f' && // (lot A) les chapitres 3 et 4 sont ouverts
+        t.chap.join() === '1:4,2:4,3:4,4:4,5:4' && // (lots A et C) tous ouverts
         t.dev &&
         !t.lexique,
       t
@@ -423,7 +423,7 @@ const ok = (nom, v, d) => {
         f.accepter === 'ACCEPTER' &&
         f.dit &&
         f.acc === 1 &&
-        f.marque === 'qcours' &&
+        (f.marque === 'qcours' || f.marque === 'qfin') && // (qfin : la quête tirée ce jour-là est déjà remplie, l'île est au maximum)
         /Quête acceptée/.test(f.annonce) &&
         f.n === f.max &&
         f.abandon === 0,
@@ -431,7 +431,11 @@ const ok = (nom, v, d) => {
     );
     ok(
       'le journal de quêtes : un onglet « Quêtes » dans le menu de la carte, le journal (Histoire, Visiteur, Habitants), « Y aller »',
-      f.aOnglet && f.ouvert && f.lignes.filter(l => l !== 'semaine' && l !== 'compagnons').join() === 'histoire,visiteur,habitants' && f.hab && f.ya >= 1,
+      f.aOnglet &&
+        f.ouvert &&
+        f.lignes.filter(l => l !== 'semaine' && l !== 'compagnons').join() === 'histoire,visiteur,habitants' &&
+        f.hab &&
+        f.ya >= 1,
       f
     );
     // 2.5 les huit visiteurs : il arrive à pied par le bord, il attend, les deux choix et leurs suites

@@ -929,6 +929,7 @@
     }
     marche.push([-15.9 * s, 15.9 * s, -13.4 * s, ZS, F, F]);
     marche.push(AUT.perron(ZS, 14 * s, F));
+    AUT.socle(col, marche, -15.9 * s, 15.9 * s, -13.4 * s, ZS, F, 14 * s, 0.8 * s, F * 0.36, F * 0.72);
     marche.push([-X - 0.5, X + 0.5, ZB - 0.5, ZP - 0.9, T, T]);
     marche.push(...AUT.escalier({ s: 1, xi: XS, xb: X - 0.5, w: SW, z0: SZ0, z1: SZ1, y0: F, y1: T }));
     return {

@@ -474,6 +474,9 @@ function crewEcrit() {
 // appelée par persist() : chez soi, ou chef et adjoints en visite, un changement de l'île (poser, ranger, sculpter) est envoyé (regroupé, seulement si l'île a changé)
 CREW.touch = function () {
   if (CR.applying || !crewIci() || (CREW.on && !crewBatit())) return;
+  // (22/12) chez soi, tant que mon île n'a pas été comparée à celle du serveur (crewHomeApply), rien ne part : sinon ma copie d'avant effaçait ce qu'un adjoint
+  // a bâti en mon absence. Un changement fait dans ces premières secondes n'est pas perdu : crewHomeApply le voit (monSync) et l'envoie
+  if (!CREW.on && !CR.rawI) return;
   if (crewCanon(crewPackNow()) === CR.locC) return;
   CR.dirty = true;
   crewPlan();

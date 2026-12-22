@@ -3,6 +3,7 @@
 // Bob (membre du crew d'Alice) voit les décors d'Alice dans son appart, Alice voit ceux de Bob ; ranger le remet dans l'Inventaire ; la limite (12) ; Bob quitte le crew : ses décors reviennent
 // dans son Inventaire ; l'évolution agrandit l'appart et le décor reste dans sa pièce ; aucune erreur de console.
 // usage : ./mktest.sh puis node tests/rundeco.js (≈ 1 min) ; SHOT=1 : la capture shots/deco-appart.png (un appart décoré, à hauteur d'homme ; page avec le dessin)
+require('./en-http.js'); // le stockage tient au rechargement
 const { chromium } = require('playwright');
 const path = require('path');
 const faux = require('./fauxnuage.js');
@@ -62,7 +63,9 @@ const faux = require('./fauxnuage.js');
     await p.reload();
     await p.waitForTimeout(2500);
     // (qualité) la sauvegarde aussi, pas seulement l'identité : une page relue sans ile5-save repartait d'une île vide
-    if (!(await G(p, d => ['ile5-nuage', 'ile5-save'].every(k => localStorage.getItem(k) === JSON.parse(d)[k]), dump))) {
+    if (
+      !(await G(p, d => ['ile5-nuage', 'ile5-save'].every(k => localStorage.getItem(k) === JSON.parse(d)[k]), dump))
+    ) {
       await G(p, d => Object.entries(JSON.parse(d)).forEach(([k, v]) => localStorage.setItem(k, v)), dump);
       await p.reload();
       await p.waitForTimeout(2500);

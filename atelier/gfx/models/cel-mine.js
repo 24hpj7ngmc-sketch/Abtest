@@ -23,28 +23,28 @@
       ZP = 8.6;
     let topC = HB + 2;
     // toute la butte (roche, cristaux, porte, chevalement) est dessinée à l'échelle 1 puis grossie de g : ce sont des masses, sans détail à taille d'homme
+    const blocs = [
+      [0, -8, 12.5],
+      [-8, -6, 10.5],
+      [8, -6, 10.5],
+      [-11, 0, 8.5],
+      [11, 0, 8.5],
+      [-6, 2, 8],
+      [6, 2, 8],
+      [0, -2, 10.5],
+      [-4, -12, 9.5],
+      [5, -12, 9.5],
+      [-13, -9, 7.5],
+      [13, -9, 7.5],
+      [-15, -2, 5.5],
+      [15.5, 4, 4.5],
+      [-14, 6, 4.5],
+      [0, -15, 7]
+    ];
     B0.group({ s: [g, g, g] }, b => {
       // le sol de la mine (une grande dalle) et la butte : des blocs de roche serrés, plus hauts au fond
       b.add(K.box(44, F, 40), { p: [0, F / 2, 0], c: C.MARD, c2: C.MAR, jit: 0.02 });
       for (const s of [-1, 1]) b.add(K.box(44, 0.1, 0.3), { p: [0, F, s * 19.85], c: C.DOR, ch: 's', jit: 0 });
-      const blocs = [
-        [0, -8, 12.5],
-        [-8, -6, 10.5],
-        [8, -6, 10.5],
-        [-11, 0, 8.5],
-        [11, 0, 8.5],
-        [-6, 2, 8],
-        [6, 2, 8],
-        [0, -2, 10.5],
-        [-4, -12, 9.5],
-        [5, -12, 9.5],
-        [-13, -9, 7.5],
-        [13, -9, 7.5],
-        [-15, -2, 5.5],
-        [15.5, 4, 4.5],
-        [-14, 6, 4.5],
-        [0, -15, 7]
-      ];
       blocs.forEach(([x, z, r], i) =>
         b.add(K.rock(r, 30 + i, 1, 0.22), { p: [x, r * 0.55, z], s: [1, 1.05, 0.95], c: ROC, c2: ROCL, jit: 0.04 })
       );
@@ -438,6 +438,17 @@
     AUT.mur(col, -15 * g, -19 * g, 15 * g, -19 * g, 1, yb0, ys);
     AUT.mur(col, -15 * g, -19 * g, -15 * g, 8.5 * g, 1, yb0, ys);
     AUT.mur(col, 15 * g, -19 * g, 15 * g, 8.5 * g, 1, yb0, ys);
+    // (22/12) les rochers qui débordent de ce rectangle : on entrait dedans (à l'est, l'escalier passe entre x = 15,4 et 18)
+    for (const [x, z, r] of blocs) {
+      const R = 0.92 * r * g - 0.9,
+        n = Math.ceil((R * TWO) / 1.35);
+      for (let i = 0; i < n; i++) {
+        const u = x * g + R * Math.sin((i * TWO) / n),
+          v = z * g + R * Math.cos((i * TWO) / n);
+        if (u < -15 * g || u > 15.4 * g + 4.5 || v < -19 * g || (v > 8.5 * g && u < -9.5 * g))
+          col.push([u, v, 0.9, yb0 - 3, (1.4 * r + F) * g]);
+      }
+    }
     for (const s of [-1, 1]) {
       AUT.mur(col, s * 15 * g, 8.5 * g, s * 9.5 * g, 8.5 * g, 1, yb0, ys);
       AUT.mur(col, s * 9.5 * g, 9.1 * g, s * (3 * g + 0.8), 9.1 * g, 1, yb0, ys);

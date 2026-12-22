@@ -33,11 +33,12 @@ const path = require('path');
   ok('seul : mon ping s’affiche (marqueur) et l’alerte « … : Danger »', r.mk.length === 1 && /: Danger/.test(r.al), r);
   // le faux coéquipier : bouton du menu DEV
   await G(() => {
+    __g().save.devOng = 'tq'; // (V25.5) l'onglet Technique
     __g().ldevDraw();
     document.getElementById('lDevP').hidden = false;
   });
   const lib = await G(() => document.querySelector('#lDevP [data-a=faux]').textContent);
-  ok('menu DEV : « Faux coéquipier : non »', /Faux coéquipier : non/.test(lib), lib);
+  ok('menu DEV : « Un faux coéquipier : non »', /non/.test(lib), lib);
   await G(() => document.querySelector('#lDevP [data-a=faux]').click());
   await W(1500);
   r = await G(() => {

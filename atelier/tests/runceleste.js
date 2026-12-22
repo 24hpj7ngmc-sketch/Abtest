@@ -6,6 +6,7 @@
 //  5. une île seule ne se rejoint pas ; « Devenir un crew céleste » (le nom) ; le membre rejoint ; « Revenir en île seule » renvoie les membres et rend la caisse au prorata des dons ;
 //  9. une île d'avant s'ouvre sans rien perdre (crew céleste à 2 membres, son nom gardé ; la Maison d'un membre : son or rendu une fois, plus posée).
 // usage : node tests/runceleste.js   (≈ 30 s ; 2 min au plus)   SHOT=1 : captures dans shots/celeste-*.png (pages avec le dessin, plus lentes)
+require('./en-http.js'); // le stockage tient au rechargement
 const { chromium } = require('playwright');
 const path = require('path');
 const faux = require('./fauxnuage.js');
@@ -719,6 +720,7 @@ const broker = require('./mqbroker.js');
     const r = await G(A, () => {
       const g = __g();
       g.save.dev = g.save.devOk = true;
+      g.save.devOng = 'tq'; // (V25.5) l'onglet Technique
       g.ldevDraw();
       const ids = [...document.querySelectorAll('#lDevP .dv')].map(b => b.dataset.a);
       document.querySelector('#lDevP [data-a="sim5"]').click();

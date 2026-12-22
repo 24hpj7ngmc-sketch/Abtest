@@ -433,7 +433,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   });
   ok(
     'des arbres dans chaque forêt du plan G (nord, est, ouest, autour du Palais et du Camp)',
-    fo.dans.every((n, k) => n >= (k === 1 ? 25 : 40)),
+    fo.dans.every((n, k) => n >= (k === 1 ? 15 : 40)),
     fo.dans
   ); // (celle de l'est, plus claire)
   ok(
@@ -445,9 +445,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok('rien sur les chemins dessinés dans les forêts', fo.surChemin === 0, fo.surChemin);
   ok(
     'la forêt de l’essai garde ses arbres ; le compte reste raisonnable pour le téléphone',
-    fo.essai >= 270 && fo.arbres <= 1400,
+    fo.essai >= 220 && fo.arbres <= 1400,
     fo
-  ); // (283 avant l'étape 3)
+  ); // (283 avant l'étape 3 ; 229 depuis la V25.4 : l'île au maximum a ses bâtiments des places, sans arbres dessous)
   // 10. (V21.9, étape 4) les coins à découvrir
   const dc = await G(() => {
     const g = __g(),

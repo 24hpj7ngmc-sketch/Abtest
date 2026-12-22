@@ -106,8 +106,15 @@ const ok = (nom, v, d) => {
   if (!seul || seul === 'essai') {
     const { p, errs, ctx } = await mk('max');
     await p
-      .waitForFunction(() => __g().l3On() && Object.keys(__g().LM.sites).length >= 32, null, { timeout: 60000 })
+      .waitForFunction(() => __g().l3On() && Object.keys(__g().LM.sites).length >= 31, null, { timeout: 60000 })
       .catch(() => {});
+    // (V25.4) l'île au maximum a déjà bâti les places : on repart des chantiers
+    await p.evaluate(() => {
+      __g().l3Dev('l3:raz');
+      __g().lbDev('lb:raz');
+    });
+    await p.waitForTimeout(500);
+    await p.waitForFunction(() => Object.keys(__g().LM.sites).length >= 31, null, { timeout: 60000 }).catch(() => {});
     const plan = await p.evaluate(() => {
       const g = __g(),
         P = g.l3Plan(),
@@ -120,7 +127,9 @@ const ok = (nom, v, d) => {
         }
         for (const O of P)
           if (O !== S && !O.cercle && Math.hypot(S.x - O.x, S.z - O.z) < S.rc + O.rc + 5) gene.push(S.id + '/' + O.id);
-        if (g.payNearRoad(S.x, S.z, S.rc + 1)) gene.push(S.id + '/chemin');
+        // (V20) son propre chemin arrive jusqu'à la porte : on regarde seulement s'il entre dans les obstacles
+        if (((g.LM.sites[S.id] || {}).obs || []).some(o => o[3] === undefined && g.payNearRoad(o[0], o[1], o[2] - 3.2)))
+          gene.push(S.id + '/chemin');
         if (g.hAt(S.x, S.z) < -0.3) gene.push(S.id + '/eau');
         if (Math.hypot(S.x, S.z) > g.RI - S.rc - 5) gene.push(S.id + '/bord');
       }
@@ -159,10 +168,11 @@ const ok = (nom, v, d) => {
       plan.max <= 150,
       Math.round(plan.max)
     );
-    ok('sur l’île : les 32 chantiers sont posés, avec leurs ronds de collision', plan.sites === 32 && plan.obs >= 32, [
-      plan.sites,
-      plan.obs
-    ]);
+    ok(
+      'sur l’île : les 31 chantiers sont posés (le Port est au lot 5), avec leurs ronds de collision',
+      plan.sites === 31 && plan.obs >= 32,
+      [plan.sites, plan.obs]
+    );
     const avant = JSON.stringify(plan.vil);
     // les pages « Bientôt »
     const pg = await p.evaluate(() => {
@@ -180,21 +190,19 @@ const ok = (nom, v, d) => {
       return o;
     });
     ok(
-      'la page « Bientôt » : le nom, le rôle, le niveau',
+      'la page du Colisée, à bâtir (lot B) : le nom, le rôle, le prix',
       pg.vu &&
         /Colisée des boss/.test(pg.txt) &&
-        /Bientôt/.test(pg.txt) &&
-        /grands boss/.test(pg.txt) &&
-        /niveau 6/.test(pg.txt) &&
+        /à bâtir/.test(pg.txt) &&
+        /gardien des nuages/.test(pg.txt) &&
+        /Alzium/.test(pg.txt) &&
         pg.ferme,
       pg.txt.slice(0, 160)
     );
     ok(
-      'le panneau : BIENTÔT, le nom, un cadenas ; 30 fermés, 2 à bâtir',
-      /^BIENTÔT\|Colisée des boss\|.*\|1$/.test(pg.pan) &&
-        pg.etats === 30 &&
-        pg.etq[1] === 'Colisée des boss · Bientôt',
-      [pg.pan, pg.etats]
+      'le panneau : À BÂTIR, le nom, sans cadenas ; seuls les 3 terrains sont encore « Bientôt »',
+      /^À BÂTIR\|Colisée des boss\|.*\|0$/.test(pg.pan) && pg.etats === 3 && /^Colisée des boss/.test(pg.etq[1]),
+      [pg.pan, pg.etats, pg.etq]
     );
     // les noms, les niveaux, la Mine d'Alzium
     const nm = await p.evaluate(() => {
@@ -477,8 +485,8 @@ const ok = (nom, v, d) => {
       return o;
     });
     ok(
-      'l’Atelier : 22 nouveaux bâtiments, 2 bâtis, 20 « Bientôt », rangés par niveau',
-      at.rangs === 22 && at.bt === 20 && at.ok === 2 && at.niv === 6,
+      'l’Atelier : 22 nouveaux bâtiments, 3 bâtis (Moulin, Serre, Port), 1 « Bientôt » (le Terrain), rangés par niveau',
+      at.rangs === 22 && at.bt === 1 && at.ok === 3 && at.niv === 6,
       at
     );
     ok(
@@ -488,7 +496,7 @@ const ok = (nom, v, d) => {
     );
     ok(
       'la carte : les chantiers y sont ; la sauvegarde : une seule clé, l3',
-      at.carte && at.cle === 'az,b,mar,oeufs,siege,tenues',
+      at.carte && at.cle === 'az,b,mar,oeufs,siege,six,tenues',
       at.cle
     );
     // rien n'a bougé ; le bouton DEV éteint tout et rallume tout
@@ -536,7 +544,7 @@ const ok = (nom, v, d) => {
     ok('… et la réserve de la Mine repasse en or', Math.abs(fin.res[1] - fin.res[0] * 4) < 0.01, fin.res);
     ok(
       'rallumé : tout revient, le Moulin est toujours au niveau 2',
-      fin.on[0] && fin.on[1] === 32 && fin.on[2] === 'Mine d’Alzium' && fin.on[3] === 'bati' && fin.on[4] === 2,
+      fin.on[0] && fin.on[1] === 31 && fin.on[2] === 'Mine d’Alzium' && fin.on[3] === 'bati' && fin.on[4] === 2,
       fin.on
     );
     ok('île d’essai : aucune erreur', !errs.length, errs.slice(0, 4));

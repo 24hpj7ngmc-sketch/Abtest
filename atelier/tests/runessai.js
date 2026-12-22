@@ -7,6 +7,7 @@
 //  pas de ✕ sur la vraie île ; l'île jetée : le perso d'essai du pote aussi (« n'existe plus »).
 // usage : node tests/runessai.js   (≈ 2 min)   REGLES=1 : les règles du serveur (docs/firebase-regles.json) ; REGLES=ancien : les mêmes sans la ligne `essai` (les règles d'avant)
 // Changer d'île recharge la page : ESSAI.aller sans recharger (window.__sansRecharger), puis le rechargement du test (helper `recharge` du socle, tests/runbascule.js).
+require('./en-http.js'); // le stockage tient au rechargement
 const { chromium } = require('playwright');
 const path = require('path');
 const crypto = require('crypto');
@@ -35,7 +36,7 @@ const MOT = 'citron-vert-42',
     const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(name + ' ERREUR ' + e.message.slice(0, 300)));
     p.on('console', m => {
-      if (m.type() === 'error' && !/ERR_|Failed to load|net::|EventSource|401|403|Permission/.test(m.text()))
+      if (m.type() === 'error' && !/ERR_|Failed to load|net::|GLB packs|EventSource|401|403|Permission/.test(m.text()))
         errs.push(name + ' console ' + m.text().slice(0, 300));
     });
     await p.addInitScript(
@@ -243,6 +244,7 @@ const MOT = 'citron-vert-42',
   }
   await G(A, () => {
     __g().selFermer();
+    __g().save.devOng = 'tq'; // (V25.5) l'onglet Technique
     __g().ldevDraw();
     document.getElementById('lDevP').hidden = false;
   });

@@ -3,6 +3,7 @@
 // qui, chez elle (pas en visite), le voit dans sa sauvegarde après rechargement ; Alice bâtit chez elle : la caisse d'abord, puis sa bourse ; membre qui ne bâtit pas, 20 % de payOut, plus de Maison de membre, quitter, exclure, hors réseau puis retour.
 // Le sélecteur d'île, les invités, « Revenir en île seule » : tests/runceleste.js.
 // usage : node tests/runcrew.js   (≈ 2 min)   SHOT=1 : captures dans shots/crew-*.png
+require('./en-http.js'); // le stockage tient au rechargement
 const { chromium } = require('playwright');
 const path = require('path');
 const faux = require('./fauxnuage.js');
@@ -27,7 +28,7 @@ const faux = require('./fauxnuage.js');
         errs.push(name + ' console ' + m.text().slice(0, 300));
     });
     p.on('request', r => {
-      if (!/^(file|data|blob|about):/.test(r.url()) && !r.url().startsWith('http://127.0.0.1:' + PORT))
+      if (!/^(file|data|blob|about):/.test(r.url()) && !r.url().startsWith('http://127.0.0.1:'))
         reseau.push(name + ' ' + r.url().slice(0, 80));
     });
     // V16.8 : la fenêtre « Crew et îles » est au modèle du menu des portails (accueil + pages) : __crewTxt() rend le texte de l'accueil et de toutes ses pages, puis revient où l'on était

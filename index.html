@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V25.7</title>
+<title>Abtest. V25.8</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -31627,7 +31627,22 @@ const perron = (zf, pw, F) => {
 const n = Math.max(2, Math.ceil(F / 0.35));
 return [-pw / 2 - n * 0.4, pw / 2 + n * 0.4, zf, zf + n * 0.75, F, 0];
 };
-return { mur, cadre, volee, escalier, escalier2, monte, perron };
+const socle = (col, marche, x0, x1, z0, z1, F, pw, e, h1, h2) => {
+const n = Math.max(2, Math.ceil(F / 0.35)),
+hw = pw / 2 + n * 0.4,
+h = F - 0.3,
+zp = z1 + n * 0.75;
+if (Math.max(h1, h2 - h1, F - h2) < 1.3) {
+marche.push([x0 - 2 * e, x1 + 2 * e, z0 - 2 * e, z1 + 2 * e, h1, h1]);
+marche.push([x0 - e, x1 + e, z0 - e, z1 + e, h2, h2]);
+} else {
+const d = 2 * e - 1.2;
+cadre(col, x0 - d, x1 + d, z0 - d, z1 + d, 1.2, -3, h, 'f');
+for (const s of [-1, 1]) mur(col, s * (hw + 1.2), z1 + d, s > 0 ? x1 + d : x0 - d, z1 + d, 1.2, -3, h);
+}
+for (const s of [-1, 1]) mur(col, s * (hw + 0.5), z1, s * (hw + 0.5), zp - 1, 0.5, -3, Math.min(h, 1));
+};
+return { mur, cadre, volee, escalier, escalier2, monte, perron, socle };
 })();
 {
 const PI = Math.PI,
@@ -32517,6 +32532,7 @@ col.push([PX, PZ, 1.3 * r2, T - 0.1, T + 3]);
 }
 marche.push([-15.9 * s, 15.9 * s, -13.4 * s, ZS, F, F]);
 marche.push(AUT.perron(ZS, 14 * s, F));
+AUT.socle(col, marche, -15.9 * s, 15.9 * s, -13.4 * s, ZS, F, 14 * s, 0.8 * s, F * 0.36, F * 0.72);
 marche.push([-X - 0.5, X + 0.5, ZB - 0.5, ZP - 0.9, T, T]);
 marche.push(...AUT.escalier({ s: 1, xi: XS, xb: X - 0.5, w: SW, z0: SZ0, z1: SZ1, y0: F, y1: T }));
 return {
@@ -32812,6 +32828,7 @@ AUT.cadre(col, s > 0 ? X : -XA, s > 0 ? XA : -X, ZB + 1, ZF - 2 * g, 0.9, y0, F 
 if (L >= 3) col.push([0, az, 7 * g + 0.8, T - 0.1, T + 60]);
 marche.push([-WS / 2, WS / 2, zc - DS / 2, zc + DS / 2, F, F]);
 marche.push(AUT.perron(zc + DS / 2, 2 * X - 6, F));
+AUT.socle(col, marche, -WS / 2, WS / 2, zc - DS / 2, zc + DS / 2, F, 2 * X - 6, 0.8, F / 2.4, F / 1.2);
 marche.push([-X - 0.5, X + 0.5, ZB - 0.5, ZP - 0.5, T, T]);
 {
 const xi = (L >= 4 ? XA : X) + 1.2,
@@ -33259,6 +33276,7 @@ AUT.mur(col, -X - 0.5, ZB + 3, -X - 0.5, ZF + 0.5, 0.45, T - 0.1, T + 1.1);
 if (L >= 3) col.push([0, zc, 7.5 * g + 0.2, T - 0.1, T + 60]);
 marche.push([-WS / 2, WS / 2, zcs - DS / 2, zcs + DS / 2, F, F]);
 marche.push(AUT.perron(zcs + DS / 2, pw + 4, F));
+AUT.socle(col, marche, -WS / 2, WS / 2, zcs - DS / 2, zcs + DS / 2, F, pw + 4, 0.8, F / 2.4, F / 1.2);
 marche.push([-X - 0.5, X + 0.5, ZB - 0.5, ZF + 0.5, T, T]);
 marche.push(
 ...AUT.monte({
@@ -33489,9 +33507,6 @@ F = 0.6,
 HB = 17,
 ZP = 8.6;
 let topC = HB + 2;
-B0.group({ s: [g, g, g] }, b => {
-b.add(K.box(44, F, 40), { p: [0, F / 2, 0], c: C.MARD, c2: C.MAR, jit: 0.02 });
-for (const s of [-1, 1]) b.add(K.box(44, 0.1, 0.3), { p: [0, F, s * 19.85], c: C.DOR, ch: 's', jit: 0 });
 const blocs = [
 [0, -8, 12.5],
 [-8, -6, 10.5],
@@ -33510,6 +33525,9 @@ const blocs = [
 [-14, 6, 4.5],
 [0, -15, 7]
 ];
+B0.group({ s: [g, g, g] }, b => {
+b.add(K.box(44, F, 40), { p: [0, F / 2, 0], c: C.MARD, c2: C.MAR, jit: 0.02 });
+for (const s of [-1, 1]) b.add(K.box(44, 0.1, 0.3), { p: [0, F, s * 19.85], c: C.DOR, ch: 's', jit: 0 });
 blocs.forEach(([x, z, r], i) =>
 b.add(K.rock(r, 30 + i, 1, 0.22), { p: [x, r * 0.55, z], s: [1, 1.05, 0.95], c: ROC, c2: ROCL, jit: 0.04 })
 );
@@ -33889,6 +33907,16 @@ RCg = 8 * g;
 AUT.mur(col, -15 * g, -19 * g, 15 * g, -19 * g, 1, yb0, ys);
 AUT.mur(col, -15 * g, -19 * g, -15 * g, 8.5 * g, 1, yb0, ys);
 AUT.mur(col, 15 * g, -19 * g, 15 * g, 8.5 * g, 1, yb0, ys);
+for (const [x, z, r] of blocs) {
+const R = 0.92 * r * g - 0.9,
+n = Math.ceil((R * TWO) / 1.35);
+for (let i = 0; i < n; i++) {
+const u = x * g + R * Math.sin((i * TWO) / n),
+v = z * g + R * Math.cos((i * TWO) / n);
+if (u < -15 * g || u > 15.4 * g + 4.5 || v < -19 * g || (v > 8.5 * g && u < -9.5 * g))
+col.push([u, v, 0.9, yb0 - 3, (1.4 * r + F) * g]);
+}
+}
 for (const s of [-1, 1]) {
 AUT.mur(col, s * 15 * g, 8.5 * g, s * 9.5 * g, 8.5 * g, 1, yb0, ys);
 AUT.mur(col, s * 9.5 * g, 9.1 * g, s * (3 * g + 0.8), 9.1 * g, 1, yb0, ys);
@@ -55506,7 +55534,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V25.7', secret: devSecret }
+version: { texte: 'V25.8', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -65387,6 +65415,7 @@ CR.fileQ.push(e);
 }
 CREW.touch = function () {
 if (CR.applying || !crewIci() || (CREW.on && !crewBatit())) return;
+if (!CREW.on && !CR.rawI) return;
 if (crewCanon(crewPackNow()) === CR.locC) return;
 CR.dirty = true;
 crewPlan();
@@ -78357,10 +78386,7 @@ lab.position.set(0, M ? 9 : 7, Y ? Y.zp - 3 : 0);
 lab.visible = false;
 g.add(lab);
 if (Y) {
-const w = Y.W / 2 + 1.6,
-r = 4;
-for (let x = -w + r; x <= w - r + 0.01; x += r * 1.4)
-for (let z = -w + r; z <= Y.zp - r + 0.01; z += r * 1.4) obs.push(lmMonde(S, x, z).concat(r));
+for (const o of l6Socle(Y, 3 + Y.g)) obs.push(lmMonde(S, o[0], o[1]).concat(o[2]));
 } else obs.push([S.x, S.z, 3.9]);
 return { g, obs, lab, peints: [], pan: { x: p[0], z: p[1], y: y0 + 2 } };
 }
@@ -84919,13 +84945,46 @@ M = l6M(f);
 if (!M) return [[0, 0, 2.5]];
 const Y = M.lay(l6Niv(k));
 if (M.obs) return M.obs(Y).concat(k === 'colisee' && l6ChapFini(5) ? [[0, 0, 1.7]] : []);
-const L = [],
-w = Y.W / 2 + 1.6,
-r = f === 'garde' || Y.W < 30 ? 4 : 5;
-for (let x = -w + r; x <= w - r + 0.01; x += r * 1.4)
-for (let z = Y.z0 - 1.6 + r; z <= Y.zp - r + 0.01; z += r * 1.4) L.push([x, z, r]);
-if (f === 'temple') for (let z = Y.ZB; z <= Y.ZP; z += r * 1.4) L.push([Y.xs - r, z, r]);
+const L = l6Socle(Y, f === 'forge' || f === 'temple' ? 2 * Y.X - 6 : f === 'garde' || !Y.X ? 3 + Y.g : 5.2 + Y.g);
+if (f === 'temple') {
+const h = Y.H + 0.9,
+zm = Y.ZB + 1.8 + h * 0.7;
+l6Bord(L, Y.W / 2 - 4, Y.xs, zm - h * 0.75 - 3, zm + h * 0.75 + 3, 2.4);
+}
 return L;
+}
+function l6Socle(Y, pw) {
+const L = [],
+n = Math.max(2, Math.ceil(Y.F / 0.35)),
+z1 = Y.zp - n * 0.75,
+h1 = pw / 2 + (n - 1) * 0.4;
+const rond = Y.R && !(Y.W > 2 * Y.R + 4);
+if (rond) {
+const R = Y.W / 2,
+m = Math.ceil(((R - 2) * 6.2832) / 2.2);
+for (let i = 0; i < m; i++) {
+const a = (i / m) * 6.2832;
+L.push([Math.sin(a) * (R - 2), Math.cos(a) * (R - 2), 2.1]);
+}
+L.push([0, 0, R - 2.5]);
+} else l6Bord(L, -Y.W / 2 - 1.6, Y.W / 2 + 1.6, Y.z0 - 1.6, z1 + 1.6, 3);
+const c = Math.ceil((2 * h1 - 1.6) / 1.2);
+for (let i = 0; i <= c; i++) L.push([-h1 + 0.8 + ((2 * h1 - 1.6) * i) / c, Y.zp - 0.85, 0.9]);
+for (const s of [-1, 1])
+for (let i = 1; i < n * 0.75; i++)
+L.push([s * (h1 - 0.8 - Math.max(0, i - (rond ? 1.6 : 0)) * 0.53), Y.zp - 0.85 - i, 0.9]);
+return L;
+}
+function l6Bord(L, x0, x1, z0, z1, r) {
+const e = r - 0.1,
+X = x1 - x0 - 2 * e,
+Z = z1 - z0 - 2 * e,
+a = Math.max(1, Math.ceil(X / (r * 0.87))),
+b = Math.max(1, Math.ceil(Z / (r * 0.87)));
+for (let i = 0; i <= a; i++) for (const z of [z0 + e, z1 - e]) L.push([x0 + e + (X * i) / a, z, r]);
+for (let i = 1; i < b; i++) for (const x of [x0 + e, x1 - e]) L.push([x, z0 + e + (Z * i) / b, r]);
+for (const x of [x0 + 0.95, x1 - 0.95]) for (const z of [z0 + 0.95, z1 - 0.95]) L.push([x, z, 1]);
+for (let x = x0 + 7; x < x1 - 5; x += 6) for (let z = z0 + 7; z < z1 - 5; z += 6) L.push([x, z, 4.3]);
 }
 const l6Cle = k => (L6_TEMPLE[k] ? 'l6.temple' : /^garde/.test(k) ? 'l6.garde' : 'l6.' + k);
 function l6M(f) {

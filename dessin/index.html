@@ -21374,7 +21374,22 @@ const AUT = (() => {
     const n = Math.max(2, Math.ceil(F / 0.35));
     return [-pw / 2 - n * 0.4, pw / 2 + n * 0.4, zf, zf + n * 0.75, F, 0];
   };
-  return { mur, cadre, volee, escalier, escalier2, monte, perron };
+  const socle = (col, marche, x0, x1, z0, z1, F, pw, e, h1, h2) => {
+    const n = Math.max(2, Math.ceil(F / 0.35)),
+      hw = pw / 2 + n * 0.4,
+      h = F - 0.3,
+      zp = z1 + n * 0.75;
+    if (Math.max(h1, h2 - h1, F - h2) < 1.3) {
+      marche.push([x0 - 2 * e, x1 + 2 * e, z0 - 2 * e, z1 + 2 * e, h1, h1]);
+      marche.push([x0 - e, x1 + e, z0 - e, z1 + e, h2, h2]);
+    } else {
+      const d = 2 * e - 1.2;
+      cadre(col, x0 - d, x1 + d, z0 - d, z1 + d, 1.2, -3, h, 'f');
+      for (const s of [-1, 1]) mur(col, s * (hw + 1.2), z1 + d, s > 0 ? x1 + d : x0 - d, z1 + d, 1.2, -3, h);
+    }
+    for (const s of [-1, 1]) mur(col, s * (hw + 0.5), z1, s * (hw + 0.5), zp - 1, 0.5, -3, Math.min(h, 1));
+  };
+  return { mur, cadre, volee, escalier, escalier2, monte, perron, socle };
 })();
 {
   const PI = Math.PI,
@@ -22265,6 +22280,7 @@ const AUT = (() => {
     }
     marche.push([-15.9 * s, 15.9 * s, -13.4 * s, ZS, F, F]);
     marche.push(AUT.perron(ZS, 14 * s, F));
+    AUT.socle(col, marche, -15.9 * s, 15.9 * s, -13.4 * s, ZS, F, 14 * s, 0.8 * s, F * 0.36, F * 0.72);
     marche.push([-X - 0.5, X + 0.5, ZB - 0.5, ZP - 0.9, T, T]);
     marche.push(...AUT.escalier({ s: 1, xi: XS, xb: X - 0.5, w: SW, z0: SZ0, z1: SZ1, y0: F, y1: T }));
     return {
@@ -22560,6 +22576,7 @@ const AUT = (() => {
     if (L >= 3) col.push([0, az, 7 * g + 0.8, T - 0.1, T + 60]);
     marche.push([-WS / 2, WS / 2, zc - DS / 2, zc + DS / 2, F, F]);
     marche.push(AUT.perron(zc + DS / 2, 2 * X - 6, F));
+    AUT.socle(col, marche, -WS / 2, WS / 2, zc - DS / 2, zc + DS / 2, F, 2 * X - 6, 0.8, F / 2.4, F / 1.2);
     marche.push([-X - 0.5, X + 0.5, ZB - 0.5, ZP - 0.5, T, T]);
     {
       const xi = (L >= 4 ? XA : X) + 1.2,
@@ -23008,6 +23025,7 @@ const AUT = (() => {
     if (L >= 3) col.push([0, zc, 7.5 * g + 0.2, T - 0.1, T + 60]);
     marche.push([-WS / 2, WS / 2, zcs - DS / 2, zcs + DS / 2, F, F]);
     marche.push(AUT.perron(zcs + DS / 2, pw + 4, F));
+    AUT.socle(col, marche, -WS / 2, WS / 2, zcs - DS / 2, zcs + DS / 2, F, pw + 4, 0.8, F / 2.4, F / 1.2);
     marche.push([-X - 0.5, X + 0.5, ZB - 0.5, ZF + 0.5, T, T]);
     marche.push(
       ...AUT.monte({
@@ -23239,27 +23257,27 @@ const AUT = (() => {
       HB = 17, // hauteur du plateau du sommet (avant l'échelle g)
       ZP = 8.6;
     let topC = HB + 2;
+    const blocs = [
+      [0, -8, 12.5],
+      [-8, -6, 10.5],
+      [8, -6, 10.5],
+      [-11, 0, 8.5],
+      [11, 0, 8.5],
+      [-6, 2, 8],
+      [6, 2, 8],
+      [0, -2, 10.5],
+      [-4, -12, 9.5],
+      [5, -12, 9.5],
+      [-13, -9, 7.5],
+      [13, -9, 7.5],
+      [-15, -2, 5.5],
+      [15.5, 4, 4.5],
+      [-14, 6, 4.5],
+      [0, -15, 7]
+    ];
     B0.group({ s: [g, g, g] }, b => {
       b.add(K.box(44, F, 40), { p: [0, F / 2, 0], c: C.MARD, c2: C.MAR, jit: 0.02 });
       for (const s of [-1, 1]) b.add(K.box(44, 0.1, 0.3), { p: [0, F, s * 19.85], c: C.DOR, ch: 's', jit: 0 });
-      const blocs = [
-        [0, -8, 12.5],
-        [-8, -6, 10.5],
-        [8, -6, 10.5],
-        [-11, 0, 8.5],
-        [11, 0, 8.5],
-        [-6, 2, 8],
-        [6, 2, 8],
-        [0, -2, 10.5],
-        [-4, -12, 9.5],
-        [5, -12, 9.5],
-        [-13, -9, 7.5],
-        [13, -9, 7.5],
-        [-15, -2, 5.5],
-        [15.5, 4, 4.5],
-        [-14, 6, 4.5],
-        [0, -15, 7]
-      ];
       blocs.forEach(([x, z, r], i) =>
         b.add(K.rock(r, 30 + i, 1, 0.22), { p: [x, r * 0.55, z], s: [1, 1.05, 0.95], c: ROC, c2: ROCL, jit: 0.04 })
       );
@@ -23639,6 +23657,16 @@ const AUT = (() => {
     AUT.mur(col, -15 * g, -19 * g, 15 * g, -19 * g, 1, yb0, ys);
     AUT.mur(col, -15 * g, -19 * g, -15 * g, 8.5 * g, 1, yb0, ys);
     AUT.mur(col, 15 * g, -19 * g, 15 * g, 8.5 * g, 1, yb0, ys);
+    for (const [x, z, r] of blocs) {
+      const R = 0.92 * r * g - 0.9,
+        n = Math.ceil((R * TWO) / 1.35);
+      for (let i = 0; i < n; i++) {
+        const u = x * g + R * Math.sin((i * TWO) / n),
+          v = z * g + R * Math.cos((i * TWO) / n);
+        if (u < -15 * g || u > 15.4 * g + 4.5 || v < -19 * g || (v > 8.5 * g && u < -9.5 * g))
+          col.push([u, v, 0.9, yb0 - 3, (1.4 * r + F) * g]);
+      }
+    }
     for (const s of [-1, 1]) {
       AUT.mur(col, s * 15 * g, 8.5 * g, s * 9.5 * g, 8.5 * g, 1, yb0, ys);
       AUT.mur(col, s * 9.5 * g, 9.1 * g, s * (3 * g + 0.8), 9.1 * g, 1, yb0, ys);

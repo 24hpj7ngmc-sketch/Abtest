@@ -334,11 +334,8 @@ function lmBatiment(S) {
   lab.visible = false;
   g.add(lab);
   if (Y) {
-    // le socle rond et son perron, couverts de ronds
-    const w = Y.W / 2 + 1.6,
-      r = 4;
-    for (let x = -w + r; x <= w - r + 0.01; x += r * 1.4)
-      for (let z = -w + r; z <= Y.zp - r + 0.01; z += r * 1.4) obs.push(lmMonde(S, x, z).concat(r));
+    // le socle rond et son perron, couverts de ronds (lobby/batis-monde.js)
+    for (const o of l6Socle(Y, 3 + Y.g)) obs.push(lmMonde(S, o[0], o[1]).concat(o[2]));
   } else obs.push([S.x, S.z, 3.9]);
   return { g, obs, lab, peints: [], pan: { x: p[0], z: p[1], y: y0 + 2 } };
 }

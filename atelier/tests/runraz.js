@@ -117,8 +117,9 @@ const faux = require('./fauxnuage.js');
     G(p, () => {
       const g = __g();
       g.save.dev = g.save.devOk = true;
+      g.save.devOng = 'co'; // (V25.5) l'onglet Construire
       g.ldevDraw();
-      return !!document.querySelector('#lDevP [data-a="raz"]');
+      return !!document.querySelector('#lDevP [data-a="raz"]:not([disabled])'); // (V25.5) ailleurs, il est là mais éteint
     });
 
   // ---------- Fred (le chef, île neuve avec son village) et Maxou ----------
@@ -206,7 +207,12 @@ const faux = require('./fauxnuage.js');
   ok('… et revenu sur la vraie île', await devBouton(F));
 
   // ---------- la double confirmation ----------
+  // (V25.5) zone rouge : deux appuis
   await G(F, () => document.querySelector('#lDevP [data-a="raz"]').click());
+  await G(F, () => {
+    const v = document.getElementById('razV');
+    if (!v || v.hidden) document.querySelector('#lDevP [data-a="raz"]').click();
+  });
   const t1 = await G(F, () => {
     const el = document.getElementById('razV');
     return el && !el.hidden ? el.textContent : '';

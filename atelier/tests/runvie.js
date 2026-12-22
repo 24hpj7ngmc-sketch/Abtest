@@ -81,7 +81,8 @@ const ok = (nom, v, d) => {
       g.ldevDraw();
       return {
         on: g.vieOn(),
-        dev: /vie du village/.test(document.getElementById('lDevP').innerHTML),
+        dev:
+          ((g.save.devOng = 'av'), g.ldevDraw(), !!document.querySelector('#lDevP [data-a^="vie:"]:not([disabled])')),
         noms: g.PAY.pnj.filter(N => N.P).length,
         vie: g.save.vie === undefined,
         hab: g.metHab(),
@@ -115,7 +116,8 @@ const ok = (nom, v, d) => {
         uniques: new Set(noms).size,
         tenues: L.every(N => N.P && N.vv === N.P.t),
         gouts: L.every(N => N.P && g.VIE_T.plats[N.P.g[0]] && g.CAT[N.P.g[1]] && g.VIE_T.fetes[N.P.g[2]]),
-        dev: /lot 1 : la vie du village : oui/.test(document.getElementById('lDevP').innerHTML),
+        dev:
+          ((g.save.devOng = 'av'), g.ldevDraw(), !!document.querySelector('#lDevP [data-a^="vie:"]:not([disabled])')),
         cle: Object.keys(g.save).filter(k => k === 'vie').length
       };
     });

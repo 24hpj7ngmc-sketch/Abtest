@@ -113,6 +113,13 @@ const ok = (nom, v, d) => {
   // ------------------------------------------------------------------ 2) l'île d'essai au maximum
   if (!seul || seul === 'essai') {
     const { p, errs, ctx } = await mk('max');
+    // (V25.4) l'île au maximum a déjà bâti les places (donc tous les compagnons) : on repart sans elles
+    await p.evaluate(() => {
+      __g().l3Dev('l3:raz');
+      __g().lbDev('lb:raz');
+      __g().l5Dev('l5:raz'); // (le Port : Vaya)
+    });
+    await p.waitForTimeout(1200);
     await p.waitForFunction(() => __g().l4On(), null, { timeout: 60000 });
     await p.waitForTimeout(800);
     // ---- la création
@@ -461,8 +468,8 @@ const ok = (nom, v, d) => {
       [am.p0, am.conf0, am.p2]
     );
     ok(
-      'grand ami : il offre sa tenue, qu’on peut porter',
-      am.p3[0] === 3 && am.p3[1] === 'a-terre' && am.p3[2] && am.p3[3],
+      'grand ami : sa tenue ne vient plus du palier, mais de sa 3e quête (lot A)',
+      am.p3[0] === 3 && am.p3[1] === '' && !am.p3[2] && !am.p3[3],
       am.p3
     );
     ok(
@@ -594,15 +601,15 @@ const ok = (nom, v, d) => {
       pg.perso
     );
     ok(
-      'mes tenues : 7 à moi, 8 fermées (marchand, compagnons), 1 titre de maître',
-      pg.tenues.join() === '7,8,1',
+      'mes tenues : 6 à moi, 9 fermées (marchand, compagnons), 1 titre de maître',
+      pg.tenues.join() === '6,9,1',
       pg.tenues
     );
     ok('les héros restent là pour les parties d’aujourd’hui', pg.heros);
     ok('la Mine a la boutique de Roc, la Serre celle de Sylve', pg.mine && pg.serre);
     ok(
-      'la fiche de Roc : 5 lignes ; sa page d’amitié : 4 paliers, ses confidences, lues',
-      pg.fiche && pg.lignes === 5 && pg.ami[0] === 4 && pg.ami[1] && pg.ami[2] === 0,
+      'la fiche de Roc : 5 lignes ; sa page d’amitié : 4 paliers et 4 lignes de quêtes (lot A), ses confidences, lues',
+      pg.fiche && pg.lignes === 5 && pg.ami[0] === 8 && pg.ami[1] && pg.ami[2] === 0,
       pg.ami
     );
     ok('pas de fiche pour un compagnon qui n’a pas rejoint', pg.pasla === false);

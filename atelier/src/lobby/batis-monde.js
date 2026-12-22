@@ -36,14 +36,52 @@ function l6Obs(k) {
   const Y = M.lay(l6Niv(k));
   // (19/12) ceux où l'on entre (Marché, Arène, Colisée, Jardin) : leurs obstacles à eux (lobby/batis-cel.js) ; le masque du Colisée au milieu
   if (M.obs) return M.obs(Y).concat(k === 'colisee' && l6ChapFini(5) ? [[0, 0, 1.7]] : []);
-  // (18-19/12) les autres : le socle (gradins, perron) couvert de ronds ; pour le temple, en plus le massif de l'escalier dehors (côté +X)
-  const L = [],
-    w = Y.W / 2 + 1.6,
-    r = f === 'garde' || Y.W < 30 ? 4 : 5;
-  for (let x = -w + r; x <= w - r + 0.01; x += r * 1.4)
-    for (let z = Y.z0 - 1.6 + r; z <= Y.zp - r + 0.01; z += r * 1.4) L.push([x, z, r]);
-  if (f === 'temple') for (let z = Y.ZB; z <= Y.ZP; z += r * 1.4) L.push([Y.xs - r, z, r]);
+  // (18-19/12) les autres : le socle (gradins, perron) ; pour le temple, en plus le massif de l'escalier dehors (côté +X)
+  const L = l6Socle(Y, f === 'forge' || f === 'temple' ? 2 * Y.X - 6 : f === 'garde' || !Y.X ? 3 + Y.g : 5.2 + Y.g);
+  if (f === 'temple') {
+    const h = Y.H + 0.9, // de haut en bas de l'escalier (lobby/batis-modeles.js : l6.temple)
+      zm = Y.ZB + 1.8 + h * 0.7;
+    l6Bord(L, Y.W / 2 - 4, Y.xs, zm - h * 0.75 - 3, zm + h * 0.75 + 3, 2.4);
+  }
   return L;
+}
+// (22/12, « je traverse la Forge ») l'emprise exacte d'un socle de CEL (gfx/models/cel-commun.js : socle, socleRond) : des ronds tout le long du bord, le milieu
+// rempli à gros ronds, et le perron (pw : sa largeur en haut). Avant, une grille de ronds s'arrêtait avant le bord : on entrait dans le socle et dans les marches.
+function l6Socle(Y, pw) {
+  const L = [],
+    n = Math.max(2, Math.ceil(Y.F / 0.35)),
+    z1 = Y.zp - n * 0.75, // le bord avant du socle, là où le perron commence
+    h1 = pw / 2 + (n - 1) * 0.4; // la demi-largeur du perron en bas
+  const rond = Y.R && !(Y.W > 2 * Y.R + 4);
+  if (rond) {
+    // un socle rond
+    const R = Y.W / 2,
+      m = Math.ceil(((R - 2) * 6.2832) / 2.2);
+    for (let i = 0; i < m; i++) {
+      const a = (i / m) * 6.2832;
+      L.push([Math.sin(a) * (R - 2), Math.cos(a) * (R - 2), 2.1]);
+    }
+    L.push([0, 0, R - 2.5]);
+  } else l6Bord(L, -Y.W / 2 - 1.6, Y.W / 2 + 1.6, Y.z0 - 1.6, z1 + 1.6, 3);
+  // le perron : le pied, puis les deux côtés en biais
+  const c = Math.ceil((2 * h1 - 1.6) / 1.2);
+  for (let i = 0; i <= c; i++) L.push([-h1 + 0.8 + ((2 * h1 - 1.6) * i) / c, Y.zp - 0.85, 0.9]);
+  for (const s of [-1, 1])
+    for (let i = 1; i < n * 0.75; i++)
+      L.push([s * (h1 - 0.8 - Math.max(0, i - (rond ? 1.6 : 0)) * 0.53), Y.zp - 0.85 - i, 0.9]);
+  return L;
+}
+// un rectangle plein, en ronds de rayon r posés contre le bord (un petit dans chaque coin)
+function l6Bord(L, x0, x1, z0, z1, r) {
+  const e = r - 0.1,
+    X = x1 - x0 - 2 * e,
+    Z = z1 - z0 - 2 * e,
+    a = Math.max(1, Math.ceil(X / (r * 0.87))),
+    b = Math.max(1, Math.ceil(Z / (r * 0.87)));
+  for (let i = 0; i <= a; i++) for (const z of [z0 + e, z1 - e]) L.push([x0 + e + (X * i) / a, z, r]);
+  for (let i = 1; i < b; i++) for (const x of [x0 + e, x1 - e]) L.push([x, z0 + e + (Z * i) / b, r]);
+  for (const x of [x0 + 0.95, x1 - 0.95]) for (const z of [z0 + 0.95, z1 - 0.95]) L.push([x, z, 1]);
+  for (let x = x0 + 7; x < x1 - 5; x += 6) for (let z = z0 + 7; z < z1 - 5; z += 6) L.push([x, z, 4.3]);
 }
 const l6Cle = k => (L6_TEMPLE[k] ? 'l6.temple' : /^garde/.test(k) ? 'l6.garde' : 'l6.' + k);
 // (18/12) le sol à niveau des bâtiments bâtis des places (comme les grands bâtiments : terraPlan, lobby/chemins.js) : [x, z, rayon] ;

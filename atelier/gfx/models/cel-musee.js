@@ -285,6 +285,7 @@
     if (L >= 3) col.push([0, az, 7 * g + 0.8, T - 0.1, T + 60]);
     marche.push([-WS / 2, WS / 2, zc - DS / 2, zc + DS / 2, F, F]);
     marche.push(AUT.perron(zc + DS / 2, 2 * X - 6, F));
+    AUT.socle(col, marche, -WS / 2, WS / 2, zc - DS / 2, zc + DS / 2, F, 2 * X - 6, 0.8, F / 2.4, F / 1.2);
     marche.push([-X - 0.5, X + 0.5, ZB - 0.5, ZP - 0.5, T, T]);
     {
       const xi = (L >= 4 ? XA : X) + 1.2,

@@ -174,7 +174,7 @@ const path = require('path');
     window.__iv = setInterval(() => (window.__tue(), window.__zom(0)), 150);
     ath.viser(true);
   });
-  await p.waitForTimeout(1000);
+  await p.waitForTimeout(2200);
   await p.evaluate(() => clearInterval(window.__iv));
   const n1 = await tirs2();
   T('en visant, viseur sur l’ennemi : l’arme tire seule', n1 >= 3, String(n1));

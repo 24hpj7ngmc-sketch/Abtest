@@ -54,5 +54,23 @@ const AUT = (() => {
     const n = Math.max(2, Math.ceil(F / 0.35));
     return [-pw / 2 - n * 0.4, pw / 2 + n * 0.4, zf, zf + n * 0.75, F, 0];
   };
-  return { mur, cadre, volee, escalier, escalier2, monte, perron };
+  // (22/12) les bords d'un socle : on passait dessous par les côtés. x0..z1 : le dessus du socle ; e : la largeur de chacun des deux gradins ; h1, h2 : leurs hauteurs ;
+  // pw : la largeur du perron. Des gradins assez bas se montent à pied (comme à la Mairie) ; sinon des cercles arrêtent celui qui est en bas, sauf devant le perron
+  const socle = (col, marche, x0, x1, z0, z1, F, pw, e, h1, h2) => {
+    const n = Math.max(2, Math.ceil(F / 0.35)),
+      hw = pw / 2 + n * 0.4,
+      h = F - 0.3,
+      zp = z1 + n * 0.75;
+    if (Math.max(h1, h2 - h1, F - h2) < 1.3) {
+      marche.push([x0 - 2 * e, x1 + 2 * e, z0 - 2 * e, z1 + 2 * e, h1, h1]);
+      marche.push([x0 - e, x1 + e, z0 - e, z1 + e, h2, h2]);
+    } else {
+      const d = 2 * e - 1.2;
+      cadre(col, x0 - d, x1 + d, z0 - d, z1 + d, 1.2, -3, h, 'f');
+      for (const s of [-1, 1]) mur(col, s * (hw + 1.2), z1 + d, s > 0 ? x1 + d : x0 - d, z1 + d, 1.2, -3, h);
+    }
+    // les côtés du perron, là où il est trop haut pour qu'on y monte de côté
+    for (const s of [-1, 1]) mur(col, s * (hw + 0.5), z1, s * (hw + 0.5), zp - 1, 0.5, -3, Math.min(h, 1));
+  };
+  return { mur, cadre, volee, escalier, escalier2, monte, perron, socle };
 })();

@@ -18,12 +18,18 @@ const SEUL = process.env.SEUL || '';
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
   });
   const mk = async (essai, plus) => {
-    const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true }),
+    const ctx = await b.newContext({
+        viewport: { width: 844, height: 390 },
+        deviceScaleFactor: 1,
+        hasTouch: true,
+        isMobile: true
+      }),
       p = await ctx.newPage(),
       errs = [];
     p.on('pageerror', e => errs.push((e.message + ' @ ' + String(e.stack || '').split('\n')[1]).slice(0, 300)));
     p.on('console', m => {
-      if (m.type() === 'error' && !/favicon|net::ERR|Failed to load resource/.test(m.text())) errs.push(m.text().slice(0, 300));
+      if (m.type() === 'error' && !/favicon|net::ERR|Failed to load resource/.test(m.text()))
+        errs.push(m.text().slice(0, 300));
     });
     await p.route('http://jv.test/**', r => {
       const u = new URL(r.request().url()).pathname;
@@ -36,7 +42,8 @@ const SEUL = process.env.SEUL || '';
       ([init]) => {
         if (!localStorage.getItem('ile5-nom')) {
           localStorage.setItem('ile5-nom', 'Fred');
-          for (const [k, v] of Object.entries(init)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+          for (const [k, v] of Object.entries(init))
+            localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
         }
         window.__nuage = false;
         window.__nosel = window.__nohv = window.__noabs = window.__nobebes = window.__nodragon = true;
@@ -57,10 +64,12 @@ const SEUL = process.env.SEUL || '';
       ]
     );
     await p.goto('http://jv.test/jeu.html');
-    await p.waitForFunction(() => typeof __g === 'function' && __g().save && __g().LB.on, null, { timeout: 120000 }).catch(e => {
-      console.log('chargement raté', errs.slice(0, 5));
-      throw e;
-    });
+    await p
+      .waitForFunction(() => typeof __g === 'function' && __g().save && __g().LB.on, null, { timeout: 120000 })
+      .catch(e => {
+        console.log('chargement raté', errs.slice(0, 5));
+        throw e;
+      });
     await p.evaluate(() => {
       for (const v of document.querySelectorAll('.veil')) v.hidden = true;
       window.T = {
@@ -97,7 +106,7 @@ const SEUL = process.env.SEUL || '';
               T.va(q[0], q[1]);
               T.tic();
             }
-          } else if (E.t === 'entrer') g.batOuvrir(E.k), g.batFermer();
+          } else if (E.t === 'entrer') (g.batOuvrir(E.k), g.batFermer());
           else if (E.t === 'lieu' || E.t === 'avec') {
             const L = g.qsLieu(H.c, E.lieu);
             if (E.t === 'avec') {
@@ -110,7 +119,8 @@ const SEUL = process.env.SEUL || '';
           } else if (E.t === 'donner') g.qsParler(H.c);
           else if (E.t === 'partieAvec') for (let i = 0; i < n; i++) g.qsPartie(true, [H.c]);
           else if (E.t === 'expedition')
-            for (let i = 0; i < n; i++) g.qsExpe({ e: 'vent', i: Math.max(0, g.l5Niv() - 1), d: E.d || (E.nuit ? 'nuit' : 'court') }, []);
+            for (let i = 0; i < n; i++)
+              g.qsExpe({ e: 'vent', i: Math.max(0, g.l5Niv() - 1), d: E.d || (E.nuit ? 'nuit' : 'court') }, []);
           else if (E.t === 'rendre') g.qsParler(H.c);
           return E.t;
         }
@@ -130,7 +140,13 @@ const SEUL = process.env.SEUL || '';
     await img(4);
     const r = await p.evaluate(() => {
       const g = __g();
-      return { qs: g.qsOn(), l6: g.l6On(), qt: g.save.qt === undefined, l5: g.save.l5 === undefined, l3: g.save.l3 === undefined || !g.save.l3.six };
+      return {
+        qs: g.qsOn(),
+        l6: g.l6On(),
+        qt: g.save.qt === undefined,
+        l5: g.save.l5 === undefined,
+        l3: g.save.l3 === undefined || !g.save.l3.six
+      };
     });
     ok('vraie île : rien des lots A et B, rien dans la sauvegarde', !r.qs && !r.l6 && r.qt && r.l5 && r.l3, r);
     ok('vraie île : aucune erreur', !errs.length, errs);
@@ -188,7 +204,11 @@ const SEUL = process.env.SEUL || '';
       a1.ch === 3 && a1.journal && a1.et === 'acteur,trouver,contribuer,agir' && a1.fini,
       a1
     );
-    ok('lot A · le bateau prend la voile de Zéphyr ; la première expédition part avec lui', a1.voile === 'zephyr' && a1.ex === 'vent' && !a1.sans2, a1);
+    ok(
+      'lot A · le bateau prend la voile de Zéphyr ; la première expédition part avec lui',
+      a1.voile === 'zephyr' && a1.ex === 'vent' && !a1.sans2,
+      a1
+    );
     // A2 · chapitre 4
     const a2 = await p.evaluate(() => {
       const g = __g(),
@@ -244,7 +264,11 @@ const SEUL = process.env.SEUL || '';
     });
     const tout = Object.values(a3.faits).every(v => v === '4');
     ok('lot A · les 24 quêtes des compagnons jouées jusqu’au bout (4 par héros)', tout, a3);
-    ok('lot A · la 3e donne la tenue, la 4e pose un souvenir qui se voit', a3.tenues === 6 && a3.souv >= 5 && a3.html, a3);
+    ok(
+      'lot A · la 3e donne la tenue, la 4e pose un souvenir qui se voit',
+      a3.tenues === 6 && a3.souv >= 5 && a3.html,
+      a3
+    );
     // A4 · la quête de la semaine
     const a4 = await p.evaluate(() => {
       const g = __g(),
@@ -264,7 +288,11 @@ const SEUL = process.env.SEUL || '';
       r.ligne = g.qtJournalDesc().lignes[0].id;
       return r;
     });
-    ok('lot A · semaine : change le lundi à 0 h (Paris), les 6 tournent, 3 paliers payés, en haut du journal', a4.change && a4.six === 6 && a4.pal === 3 && a4.or > 0 && a4.ligne === 'semaine', a4);
+    ok(
+      'lot A · semaine : change le lundi à 0 h (Paris), les 6 tournent, 3 paliers payés, en haut du journal',
+      a4.change && a4.six === 6 && a4.pal === 3 && a4.or > 0 && a4.ligne === 'semaine',
+      a4
+    );
     // le journal ouvre toutes ses pages sans erreur
     await p.evaluate(() => {
       const g = __g();
@@ -286,6 +314,7 @@ const SEUL = process.env.SEUL || '';
     const b1 = await p.evaluate(() => {
       const g = __g(),
         r = {};
+      g.lbDev('lb:raz'); // (V25.4) l'île au maximum les a déjà bâtis
       g.save.gold = 999999;
       g.matGagner({ az: 50000, mb: 50000 });
       r.on = g.l6On();
@@ -306,9 +335,17 @@ const SEUL = process.env.SEUL || '';
       return r;
     });
     ok('lot B · le DEV du lot (interrupteur, tout ouvrir, finir, remettre à zéro)', b1.on && b1.ldev >= 6, b1);
-    ok('lot B · 26 bâtiments ouverts à leur niveau (île au niveau 6), les 3 terrains restent des chantiers', b1.n === 26 && b1.abatir === 26 && b1.terrain === 'bientot', b1);
+    ok(
+      'lot B · 26 bâtiments ouverts à leur niveau (île au niveau 6), les 3 terrains restent des chantiers',
+      b1.n === 26 && b1.abatir === 26 && b1.terrain === 'bientot',
+      b1
+    );
     ok('lot B · bâtir : chantier puis bâti', b1.batir && b1.chan === 'chantier' && b1.bati === 'bati', b1);
-    ok('lot B · chacun a son modèle à sa place, et ses obstacles', b1.tous === 26 && b1.modeles === 26 && b1.obs > 40, b1);
+    ok(
+      'lot B · chacun a son modèle à sa place, et ses obstacles',
+      b1.tous === 26 && b1.modeles === 26 && b1.obs > 40,
+      b1
+    );
     // B2 · la vraie action de chacun
     const b2 = await p.evaluate(() => {
       const g = __g(),
@@ -359,7 +396,11 @@ const SEUL = process.env.SEUL || '';
       // le Grand Marché, le Coffre, un temple, une tour de garde
       r.marche = g.l6Acheter(g.l6Etals()[0].id) && !g.l6Acheter(g.l6Etals()[0].id);
       const or0 = g.save.gold;
-      r.coffre = g.l6Coffre('or', 1) && g.save.gold === or0 - g.L6_T.coffre.pas.or && g.l6Coffre('or', -1) && g.save.gold === or0;
+      r.coffre =
+        g.l6Coffre('or', 1) &&
+        g.save.gold === or0 - g.L6_T.coffre.pas.or &&
+        g.l6Coffre('or', -1) &&
+        g.save.gold === or0;
       r.temple = g.l6Offrande('tfeu') && g.l6Partie('feu', false).ecl > 1 && !g.l6Offrande('tfeu');
       const or1 = g.save.gold;
       r.guet = g.l6Guet('garde1') && g.save.gold > or1 && !g.l6Guet('garde1');
@@ -391,11 +432,31 @@ const SEUL = process.env.SEUL || '';
     await img(8);
     const b3 = await p.evaluate(() => ({ bebe: !!__g().L6M.bebe }));
     ok('lot B · Forge : Braise améliore une arme (pièces + or)', b2.forge, b2);
-    ok('lot B · Bains : repos puis bonus d’XP et d’or pour 3 parties, une fois par jour', b2.bain && b2.bainK && b2.bainBis, b2);
-    ok('lot B · Observatoire : îlot du jour, lunette la nuit (étoiles filantes, éclats) ; Phare : expéditions de nuit', b2.ilot && b2.lune && b2.phare, b2);
-    ok('lot B · Nid : couver, éclore, nourrir (1 par jour), le bébé suit', b2.couv && b2.bebe && b2.repas && b3.bebe, Object.assign({}, b2, b3));
-    ok('lot B · Arène (duel), École (compétence), Tour des défis (étage)', b2.duel && b2.duelFin && b2.ecole && b2.tour, b2);
-    ok('lot B · Théâtre (humeur), Marché, Coffre, temple, tour de garde, Auberge', b2.spec && b2.marche && b2.coffre && b2.temple && b2.guet && b2.aub, b2);
+    ok(
+      'lot B · Bains : repos puis bonus d’XP et d’or pour 3 parties, une fois par jour',
+      b2.bain && b2.bainK && b2.bainBis,
+      b2
+    );
+    ok(
+      'lot B · Observatoire : îlot du jour, lunette la nuit (étoiles filantes, éclats) ; Phare : expéditions de nuit',
+      b2.ilot && b2.lune && b2.phare,
+      b2
+    );
+    ok(
+      'lot B · Nid : couver, éclore, nourrir (1 par jour), le bébé suit',
+      b2.couv && b2.bebe && b2.repas && b3.bebe,
+      Object.assign({}, b2, b3)
+    );
+    ok(
+      'lot B · Arène (duel), École (compétence), Tour des défis (étage)',
+      b2.duel && b2.duelFin && b2.ecole && b2.tour,
+      b2
+    );
+    ok(
+      'lot B · Théâtre (humeur), Marché, Coffre, temple, tour de garde, Auberge',
+      b2.spec && b2.marche && b2.coffre && b2.temple && b2.guet && b2.aub,
+      b2
+    );
     ok('lot B · Couture : teinture rare portée, un pote d’avant voit une couleur de base', b2.teinte && b2.pub, b2);
     ok('lot B · les 26 panneaux et leurs pages s’ouvrent', b2.pages === 26, b2);
     await p.evaluate(() => __g().lbDev('lb:raz'));
@@ -499,14 +560,45 @@ const SEUL = process.env.SEUL || '';
       return r;
     });
     ok('lot C · le DEV du lot', c1.ldev >= 6, c1);
-    ok('lot C · étape 1 : armer le grand bateau au quai (verser)', c1.e0 === '5:contribuer' && c1.lieu0 === 'quai' && c1.verse && c1.e1 === 'expedition', c1);
-    ok('lot C · étape 2 : la grande expédition (une longue ; une courte ne compte pas)', c1.court === 'expedition' && c1.e2 === 'boss' && c1.lieu2 === 'belvedere', c1);
+    ok(
+      'lot C · étape 1 : armer le grand bateau au quai (verser)',
+      c1.e0 === '5:contribuer' && c1.lieu0 === 'quai' && c1.verse && c1.e1 === 'expedition',
+      c1
+    );
+    ok(
+      'lot C · étape 2 : la grande expédition (une longue ; une courte ne compte pas)',
+      c1.court === 'expedition' && c1.e2 === 'boss' && c1.lieu2 === 'belvedere',
+      c1
+    );
     ok('lot C · étape 3 : le combat se lance au belvédère', c1.why === '' && c1.go && c1.auBelv && c1.max1 > 0, c1);
-    ok('lot C · le gardien est là, on le touche (tirs du lobby), il attaque, le compagnon tire', c2.cib === 4 && c2.model && c2.tir === 50 && c2.att > 0 && c2.comp > 0, c2);
-    ok('lot C · 3 phases ; masque fendu : la tête prend ×1,5 ; à terre il reprend des forces', c2.ph1 === 1 && c2.ph2 === 2 && c2.masque === 150 && c2.ko, c2);
+    ok(
+      'lot C · le gardien est là, on le touche (tirs du lobby), il attaque, le compagnon tire',
+      c2.cib === 4 && c2.model && c2.tir === 50 && c2.att > 0 && c2.comp > 0,
+      c2
+    );
+    ok(
+      'lot C · 3 phases ; masque fendu : la tête prend ×1,5 ; à terre il reprend des forces',
+      c2.ph1 === 1 && c2.ph2 === 2 && c2.masque === 150 && c2.ko,
+      c2
+    );
     ok('lot C · le modèle fendu en phase 3, la barre de vie', c3.fendu === 'f' && c3.hud, c3);
-    ok('lot C · vaincu : étape 4, ouvrir le Colisée (bâti, le masque en trophée, gros cadeau)', c3.fini && c3.e3 === 'agir' && c3.lieu3 === 'colisee' && c3.agir && c3.ch5 && c3.colisee === 'bati' && c3.masque === 1 && c3.or >= 4000, c3);
-    ok('lot C · Colisée : un combat par semaine, plus dur', c3.go && c3.max2 > c1.max1 && c3.n === 1 && /semaine/.test(c3.sem), c3);
+    ok(
+      'lot C · vaincu : étape 4, ouvrir le Colisée (bâti, le masque en trophée, gros cadeau)',
+      c3.fini &&
+        c3.e3 === 'agir' &&
+        c3.lieu3 === 'colisee' &&
+        c3.agir &&
+        c3.ch5 &&
+        c3.colisee === 'bati' &&
+        c3.masque === 1 &&
+        c3.or >= 4000,
+      c3
+    );
+    ok(
+      'lot C · Colisée : un combat par semaine, plus dur',
+      c3.go && c3.max2 > c1.max1 && c3.n === 1 && /semaine/.test(c3.sem),
+      c3
+    );
     ok('lot C · à 2 joueurs, sa vie monte', c3.j === 2 && c3.max3 > c3.max2 * 1.2, c3);
     await p.evaluate(() => __g().lcDev('lc:raz'));
     await img(4);
@@ -557,7 +649,12 @@ const SEUL = process.env.SEUL || '';
       r.aideW = !!(six.aide || W.some(w => /six\/aide\/moi$/.test(w[0])));
       recu();
       six.aide.pote = { k: 5, p: 7, nom: 'Bob' };
-      six.geste = { pote: { L: [{ id: 'x1', k: 5, e: 0, quoi: 'verse', o: { or: 1500, az: 300, mb: 300 }, nom: 'Bob' }], nom: 'Bob' } };
+      six.geste = {
+        pote: {
+          L: [{ id: 'x1', k: 5, e: 0, quoi: 'verse', o: { or: 1500, az: 300, mb: 300 }, nom: 'Bob' }],
+          nom: 'Bob'
+        }
+      };
       recu();
       r.aides = JSON.stringify(g.l7Aides(5));
       r.geste = g.qtEtape(g.qtChapPorteur()).t;
@@ -606,7 +703,10 @@ const SEUL = process.env.SEUL || '';
       for (let i = 0; i < 5 && g.L6.duel && !g.L6.duel.fin; i++) g.l6DuelCoup('parade', () => 0.5);
       r.duelFin = g.L6.duel && g.L6.duel.fin;
       recu();
-      r.classement = g.l7Classement().map(x => x.nom + ':' + x.g).join();
+      r.classement = g
+        .l7Classement()
+        .map(x => x.nom + ':' + x.g)
+        .join();
       // 6 · le gardien à deux : Bob est dans le combat, ses coups comptent
       g.lcDev('lc:boss');
       g.CREW.membres = { moi: {}, pote: {} };
@@ -629,10 +729,11 @@ const SEUL = process.env.SEUL || '';
       pose(window.ESSAI, 'essai', () => ({ sorte: 'pote' }));
       r.vieIci = g.vieIci();
       r.pote = g.l7Pote() && g.l7PoteIci({ sorte: 'pote' }) && !g.l7PoteIci({ sorte: 'mien' });
+      const lc = g.l3B('coffre').l;
       g.l3B('coffre').l = 0;
       g.qtS().fx = [];
       g.l7IleApplique(P);
-      r.ileDuChef = g.l3B('coffre').l === 3;
+      r.ileDuChef = lc > 0 && g.l3B('coffre').l === lc;
       const e0 = g.qtEtape(g.qtChapPorteur()).t;
       g.qtChapVerser();
       // il bâtit chez le chef : il paie, le chantier part au chef
@@ -642,7 +743,10 @@ const SEUL = process.env.SEUL || '';
       r.batirPote = g.l3Batir('forge');
       const gb = W.filter(w => /six\/geste\/moi$/.test(w[0])).pop();
       r.gesteBatir = !!(gb && gb[1].L.some(x => x.quoi === 'batir' && x.o.b === 'forge' && x.o.l === lf + 1));
-      r.gestePote = e0 === 'contribuer' && g.qtEtape(g.qtChapPorteur()).t === 'contribuer' && W.some(w => /six\/geste\/moi$/.test(w[0]));
+      r.gestePote =
+        e0 === 'contribuer' &&
+        g.qtEtape(g.qtChapPorteur()).t === 'contribuer' &&
+        W.some(w => /six\/geste\/moi$/.test(w[0]));
       g.VISIT.on = false;
       pose(window.ESSAI, 'essai', ess0);
       Object.assign(g.CREW, { home: true, on: false, role: '' });
@@ -659,14 +763,42 @@ const SEUL = process.env.SEUL || '';
       return r;
     });
     ok('lot D · le DEV du lot ; en ligne sur l’île d’essai, le lot est là', d1.on && d1.ldev >= 2, d1);
-    ok('lot D · histoire : qui a aidé (moi et Bob), le versement de Bob fait avancer l’étape chez le chef, une seule fois', d1.aideW && /Bob/.test(d1.aides) && d1.geste === 'expedition' && d1.gesteUneFois === 'expedition', d1);
+    ok(
+      'lot D · histoire : qui a aidé (moi et Bob), le versement de Bob fait avancer l’étape chez le chef, une seule fois',
+      d1.aideW && /Bob/.test(d1.aides) && d1.geste === 'expedition' && d1.gesteUneFois === 'expedition',
+      d1
+    );
     ok('lot D · vote de la Mairie : mon vote attend, égalité : le chef tranche', d1.voter && d1.vote, d1);
-    ok('lot D · quête de la semaine de tous : le palier de Bob me paie (j’ai aidé)', d1.pal >= 1 && /Bob/.test(d1.semAide), d1);
+    ok(
+      'lot D · quête de la semaine de tous : le palier de Bob me paie (j’ai aidé)',
+      d1.pal >= 1 && /Bob/.test(d1.semAide),
+      d1
+    );
     ok('lot D · coffre du crew : la somme de tous, on peut reprendre ce que Bob a mis', d1.coffre && d1.reprendre, d1);
-    ok('lot D · Arène : duel contre Bob, classement de la semaine', d1.potes === 1 && d1.duel && d1.duelFin === 1 && /Fred|Joueur|:1/.test(d1.classement) && /Bob:2/.test(d1.classement), d1);
-    ok('lot D · gardien à deux : sa vie compte 2 joueurs, les coups de Bob comptent', d1.n === 2 && d1.coupBob === 1000, d1);
-    ok('lot D · le pote : joue les lots, l’île vient du chef, son versement part au chef', d1.pote && d1.vieIci && d1.ileDuChef && d1.gestePote, d1);
-    ok('lot D · le pote bâtit et améliore chez le chef (il paie, le chantier démarre chez le chef, une seule fois)', d1.batirPote && d1.gesteBatir && d1.chefBatit && d1.uneFois, d1);
+    ok(
+      'lot D · Arène : duel contre Bob, classement de la semaine',
+      d1.potes === 1 &&
+        d1.duel &&
+        d1.duelFin === 1 &&
+        /Fred|Joueur|:1/.test(d1.classement) &&
+        /Bob:2/.test(d1.classement),
+      d1
+    );
+    ok(
+      'lot D · gardien à deux : sa vie compte 2 joueurs, les coups de Bob comptent',
+      d1.n === 2 && d1.coupBob === 1000,
+      d1
+    );
+    ok(
+      'lot D · le pote : joue les lots, l’île vient du chef, son versement part au chef',
+      d1.pote && d1.vieIci && d1.ileDuChef && d1.gestePote,
+      d1
+    );
+    ok(
+      'lot D · le pote bâtit et améliore chez le chef (il paie, le chantier démarre chez le chef, une seule fois)',
+      d1.batirPote && d1.gesteBatir && d1.chefBatit && d1.uneFois,
+      d1
+    );
     ok('lot D · hors ligne : rien ne part', d1.horsLigne, d1);
     await img(4);
     ok('lot D · aucune erreur', !errs.length, errs);

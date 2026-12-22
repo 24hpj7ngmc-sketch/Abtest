@@ -348,6 +348,7 @@ const SHOT = !!process.env.SHOT,
   // ---------- un pote (le faux coéquipier du menu DEV) ----------
   await G(() => {
     __g().save.dev = true;
+    __g().save.devOng = 'tq'; // (V25.5) l'onglet Technique
     __g().ldevDraw();
     document.getElementById('lDevP').hidden = false;
     document.querySelector('#lDevP [data-a=faux]').click();
