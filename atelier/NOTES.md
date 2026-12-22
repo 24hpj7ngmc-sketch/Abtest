@@ -12,7 +12,7 @@ Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans 
 
 ## Les dernières versions (les plus anciennes : `docs/HISTORIQUE.md`)
 
-V25.8 (22/12, « un gros clean de tous les bugs en jeu » avant de publier la V25.7) :
+V25.8 (publiée le 22/12 avec la V25.7, « un gros clean de tous les bugs en jeu » avant de publier la V25.7) :
 - **Ce qu'un adjoint bâtit en l'absence du chef n'est plus effacé** (`lobby/crew.js`, `CREW.touch`) : au chargement, un `persist()` parti avant la première comparaison avec le serveur (`l7GestesApplique`) écrivait la vieille copie du chef par-dessus. Chez soi, rien ne part tant que `CR.rawI` est vide ; un changement fait entre-temps est vu par `crewHomeApply` (`monSync`).
 - **On ne traverse plus les bâtiments** : places, Moulin et Serre (`l6Socle`, `l6Bord` dans `lobby/batis-monde.js` : ronds au ras du socle, du perron et de l'escalier des temples) ; Musée, Marchand, Taverne (`AUT.socle`, `gfx/models/cel-autres.js` : gradins bas montés à pied, sinon un mur) ; rochers de la Mine. Portes, perrons et panneaux vérifiés libres aux niveaux 1, 3 et 6. ≈ 1 900 ronds de plus au niveau 6 (9 000 en tout, triés par distance à chaque pas).
 - **Tests périmés réparés** : `runbientot`, `runfinal`, `runperso`, `runvillageg` (l'île « au maximum » a ses bâtiments des places depuis la V25.4), `runfaux`, `runraz`, `runtouche`, `runvie`, `runquetes`, `runceleste`, `runessai`, `runplan` (menu DEV en onglets : poser `save.devOng` avant `ldevDraw`). `tests/en-http.js` : à demander en tête d'un test qui recharge la page (en `file://`, Chromium vide le stockage ; c'est ce qui cachait le bug de l'adjoint).
