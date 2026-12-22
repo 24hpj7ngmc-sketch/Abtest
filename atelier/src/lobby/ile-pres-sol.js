@@ -578,8 +578,7 @@ function ipsRemplir(cx, cz, fx, fz) {
   for (const k in im) {
     im[k].count = n[k];
     im[k].visible = n[k] > 0;
-    im[k].instanceMatrix.needsUpdate = true;
-    if (im[k].instanceColor) im[k].instanceColor.needsUpdate = true;
+    lotPart(im[k]); // (lobby/rendu-herbe.js)
   }
   // les touffes du bord des chemins pavés
   let nh = 0;
@@ -596,7 +595,7 @@ function ipsRemplir(cx, cz, fx, fz) {
   for (const m of IPS.her) {
     m.count = nh;
     m.visible = nh > 0;
-    m.instanceMatrix.needsUpdate = true;
+    lotPart(m);
   }
   n.her = nh;
   IPS.info.n = n;

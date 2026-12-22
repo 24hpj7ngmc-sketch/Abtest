@@ -124,7 +124,12 @@ function rnEauTick(cam, dt) {
     RNE.W = EAU.W;
     g.setAttribute('rnP', new THREE.BufferAttribute(EAU.W, 1));
   }
-  if (!EAU.dort || RNE.st - dt <= 0) g.getAttribute('rnP').needsUpdate = true; // tant que l'eau coule, et deux fois par seconde
+  if (RNE.st - dt <= 0) {
+    // deux fois par seconde, tout ; entre-temps, eauDessin (lobby/eau.js) renvoie ce qui coule
+    const a = g.getAttribute('rnP');
+    a.needsUpdate = true;
+    if (a.updateRange) a.updateRange.count = -1;
+  }
   U.t.value = (U.t.value + dt) % 3600;
   U.sunCol.value.set(A.sunCol[0], A.sunCol[1], A.sunCol[2]);
   U.deep.value.set(A.deep[0], A.deep[1], A.deep[2]);

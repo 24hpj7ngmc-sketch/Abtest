@@ -1140,7 +1140,7 @@ function pksHerbePoser(dem) {
     for (const im of H.lots[k]) {
       im.count = n[k];
       im.visible = n[k] > 0;
-      im.instanceMatrix.needsUpdate = true;
+      lotPart(im);
       t += n[k];
     }
   H.n = t / 1; // touffes posées (comptées par matière : une touffe de deux matières compte deux fois)

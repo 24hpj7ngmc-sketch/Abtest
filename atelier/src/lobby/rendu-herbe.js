@@ -20,6 +20,7 @@ const RN_HERBE = [
 const RNH = {
   lots: null,
   tuiles: new Map(),
+  der: null,
   sig: '',
   px: 1e9,
   pz: 1e9,
@@ -178,7 +179,7 @@ function rnSolTuile(ti, tj) {
   if (typeof l3Herbe === 'function') for (const c of l3Herbe()) C.push(c); // (le livre, lot 3) ni dans un chantier « Bientôt » (lobby/bientot.js)
   const Cp = C.filter(c => Math.hypot(c[0] - cx, c[1] - cz) < c[2] + m),
     cit = citProche(cx, cz, m + 6),
-    pg = typeof planGOn === 'function' && planGOn(),
+    pg = typeof planGOn === 'function' && planGOn() ? planGRonds(cx, cz, RNH_T * 0.71 + 0.5) : [],
     eau = typeof EAU === 'object' && EAU && EAU.W;
   for (let j = 0; j < RNH_T; j++)
     for (let i = 0; i < RNH_T; i++) {
@@ -216,7 +217,7 @@ function rnSolTuile(ti, tj) {
             break;
           }
         }
-      if (pris || (cit && citProche(x, z, 2)) || (pg && planGVide(x, z, 0.5))) continue;
+      if (pris || (cit && citProche(x, z, 2)) || pg.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + 0.5)) continue;
       M[i + j * RNH_T] = Math.round(255 * Math.min(1, 0.45 + (vert - 0.05) * 5) * (1 - Math.min(0.5, pente * 0.4)));
     }
   return M;
@@ -224,7 +225,9 @@ function rnSolTuile(ti, tj) {
 function rnSolLire(x, z) {
   const ti = Math.floor(x / RNH_T),
     tj = Math.floor(z / RNH_T),
-    k = ti + ',' + tj;
+    D = RNH.der; // (fluidité) la dernière tuile lue : presque toujours la bonne
+  if (D && D[0] === ti && D[1] === tj) return D[2][Math.floor(x) - ti * RNH_T + (Math.floor(z) - tj * RNH_T) * RNH_T];
+  const k = ti + ',' + tj;
   let M = RNH.tuiles.get(k);
   if (M === undefined) {
     RNH.tuiles.set(k, null); // demandée : faite par rnHerbeTick, deux par image au plus
@@ -232,6 +235,7 @@ function rnSolLire(x, z) {
     return 0;
   }
   if (!M) return 0;
+  RNH.der = [ti, tj, M];
   return M[Math.floor(x) - ti * RNH_T + (Math.floor(z) - tj * RNH_T) * RNH_T];
 }
 // la signature de ce qui change la carte : le sol (terrDraw), les bâtiments, les chemins, la peinture, l'eau
@@ -293,10 +297,17 @@ function rnHerbePoser(cam, k) {
   }
   im.count = n;
   im.visible = n > 0;
-  im.instanceMatrix.needsUpdate = true;
-  im.instanceColor.needsUpdate = true;
+  lotPart(im);
   RNH.nb[k] = n;
   RNH.n = RNH.nb.reduce((a, b) => a + b, 0);
+}
+// (fluidité, 22/12) un lot reposé : seules les places prises (im.count) partent à la carte graphique, pas toute la réserve
+function lotPart(im) {
+  for (const a of [im.instanceMatrix, im.instanceColor]) {
+    if (!a) continue;
+    a.needsUpdate = true;
+    if (a.updateRange) a.updateRange.count = Math.max(1, im.count) * a.itemSize;
+  }
 }
 function rnBruit(x, z) {
   const f = (a, b) => {
@@ -336,6 +347,7 @@ function rnHerbeTick(cam, dt) {
     if (s !== RNH.sig) {
       RNH.sig = s;
       RNH.tuiles.clear();
+      RNH.der = null;
       RNH.file.length = 0;
       RNH.px = 1e9;
     }
@@ -347,7 +359,8 @@ function rnHerbeTick(cam, dt) {
         Math.hypot((b[0] + 0.5) * RNH_T - cam.position.x, (b[1] + 0.5) * RNH_T - cam.position.z) -
         Math.hypot((a[0] + 0.5) * RNH_T - cam.position.x, (a[1] + 0.5) * RNH_T - cam.position.z)
     );
-    for (let k = 0; k < 2 && RNH.file.length; k++) {
+    // (fluidité) une par image, et l'herbe n'est reposée qu'une fois son tour fini : avant, chaque tuile le recommençait, le lointain n'y passait jamais
+    {
       const q = RNH.file.pop();
       RNH.tuiles.set(q[2], rnSolTuile(q[0], q[1]));
       // l'herbe n'est reposée que pour une tuile à sa portée (les prés des moutons en demandent de lointaines)
@@ -357,7 +370,11 @@ function rnHerbeTick(cam, dt) {
   }
   let dy = Math.abs(LB.yaw - RNH.yaw) % 6.2832;
   if (dy > 3.1416) dy = 6.2832 - dy;
-  if (RNH.refaire || dy > 0.3 || Math.hypot(cam.position.x - RNH.px, cam.position.z - RNH.pz) > 2.5) {
+  if (
+    (RNH.refaire && RNH.k >= RN_HERBE.length) ||
+    dy > 0.3 ||
+    Math.hypot(cam.position.x - RNH.px, cam.position.z - RNH.pz) > 2.5
+  ) {
     RNH.refaire = false;
     RNH.px = cam.position.x;
     RNH.pz = cam.position.z;

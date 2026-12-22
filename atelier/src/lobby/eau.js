@@ -272,11 +272,13 @@ function eauDessin() {
     pa = g.getAttribute('position'),
     na = g.getAttribute('normal'),
     ia = g.index; // (le moteur des tests n'en a pas)
-  for (const a of [pa, na]) {
+  // (rnP : la profondeur, EAU.W elle-même, posée par lobby/rendu-eau.js ; avant, renvoyée en entier à chaque image)
+  for (const a of [pa, na, g.getAttribute('rnP')]) {
+    if (!a) continue;
     a.needsUpdate = true;
     if (a.updateRange) {
-      a.updateRange.offset = j0 * VW * 3;
-      a.updateRange.count = (j1 - j0 + 1) * VW * 3;
+      a.updateRange.offset = j0 * VW * a.itemSize;
+      a.updateRange.count = (j1 - j0 + 1) * VW * a.itemSize;
     }
   }
   if (ia) ia.needsUpdate = true;

@@ -297,6 +297,22 @@ function planGVide(x, z, d) {
   if (typeof PGV !== 'undefined') for (const v of PGV.vide) if (Math.hypot(x - v[0], z - v[1]) < v[2] + d) return true; // (V22.1) la fontaine et les bancs
   return false;
 }
+// (fluidité, 22/12) les mêmes ronds, en liste : [x, z, r] de ceux qui touchent un carré (cx, cz, à m près) ; planGVide(x, z, d) = un rond à moins de r + d
+function planGRonds(cx, cz, m) {
+  const L = [],
+    ad = (x, z, r) => {
+      if (Math.hypot(x - cx, z - cz) < r + m) L.push([x, z, r]);
+    };
+  if (!planGOn()) return L;
+  ad(PLANG_PLACE[0], PLANG_PLACE[1], PLANG_PLACE[2] + 1);
+  for (const p of PLANG_LIBRES) ad(p[0], p[1], p[2] + 1);
+  for (const T of TGS.L) ad(T.x, T.z, T.R + 1.5);
+  if (typeof l6Sols === 'function') for (const q of l6Sols()) ad(q[0], q[1], q[2] + 4);
+  if (typeof l6Parvis === 'function') for (const q of l6Parvis()) ad(q[0], q[1], q[2]);
+  if (typeof PGK !== 'undefined') for (const v of PGK.vide) ad(v[0], v[1], v[2]);
+  if (typeof PGV !== 'undefined') for (const v of PGV.vide) ad(v[0], v[1], v[2]);
+  return L;
+}
 // sur la carte : les places libres (un rond pointillé et un +)
 function planGCarte(g, X, Z, k, big) {
   if (!planGOn()) return;

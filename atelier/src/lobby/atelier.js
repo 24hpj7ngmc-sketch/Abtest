@@ -22,12 +22,12 @@ function atelEtat(k) {
   else why = matPourquoi(p);
   return { C, reste, lock, why, pose: !!C.u && !reste, p };
 }
-// ---- les maquettes (faites quand on s'approche : un grand nombre de modèles, inutiles de loin)
+// ---- les maquettes (montrées quand on s'approche : un grand nombre de modèles, inutiles de loin ; faites à l'avance, une par une)
 function atelVue(B, inn, pr) {
   const hold = new THREE.Group();
   hold.visible = false;
   inn.add(hold);
-  return { B, pr, hold, ms: [], npc: null, built: false, t: 0 };
+  return { B, pr, hold, ms: [], npc: null, built: false, pret: false, t: 0 };
 }
 function atelMaq(u, i, k) {
   const C = CAT[k],
@@ -58,6 +58,7 @@ function atelBuild(u) {
   u.npc = n;
   u.built = true;
 }
+// (fluidité, 22/12) une seule maquette par appel : les 13 d'un coup arrêtaient l'image ≈ 175 ms quand on approchait. true : il en reste peut-être
 function atelRefresh(u) {
   for (const M of u.ms) {
     const B = save.vil.find(b => b.t === M.k && !b.o),
@@ -67,7 +68,9 @@ function atelRefresh(u) {
     if (M.g) u.hold.remove(M.g);
     M.g = atelMaq(u, M.i, M.k);
     u.hold.add(M.g);
+    return true;
   }
+  return false;
 }
 function atelTick(dt, now) {
   for (const g of vilV.values()) {
@@ -75,12 +78,14 @@ function atelTick(dt, now) {
     if (!u) continue;
     const near = Math.hypot(LB.x - u.B.x, LB.z - u.B.z) < 11; // (master prod 6) seulement dedans ou sur le seuil : les murs les cachent de plus loin
     if (u.hold.visible !== near) u.hold.visible = near;
-    if (!near) continue;
-    if (!u.built) atelBuild(u);
-    if (now - u.t > 800) {
-      u.t = now;
-      atelRefresh(u);
+    // (fluidité) faites à l'avance, où que l'on soit : une toutes les 0,3 s ; une toutes les 60 ms si on est déjà devant. Toutes à jour : revues toutes les 0,8 s de près
+    if (!near && u.pret) continue;
+    if (now > u.t) {
+      if (!u.built) atelBuild(u);
+      else if (!atelRefresh(u)) u.pret = true;
+      u.t = now + (u.pret ? 800 : near ? 60 : 300);
     }
+    if (!near) continue;
     for (const M of u.ms) if (M.g) M.g.rotation.y += dt * 0.4;
   }
 }

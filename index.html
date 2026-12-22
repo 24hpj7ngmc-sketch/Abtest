@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Abtest"><meta name="theme-color" content="#0d2a37"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><script>if(/^http/.test(location.protocol)&&location.pathname.slice(-1)==="/")location.replace(location.pathname+"index.html"+location.search+location.hash)</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Abtest. V25.8</title>
+<title>Abtest. V25.9</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Barlow:wght@400;600&family=Fira+Sans:wght@400;600;700;800&display=swap">
 <style>
 /* Layout : la vue 3D occupe tout l'écran ; le HUD est un calque — infos en haut, commandes sous les pouces en bas. Jeu tactile uniquement. */
@@ -40299,6 +40299,21 @@ if (typeof PGK !== 'undefined') for (const v of PGK.vide) if (Math.hypot(x - v[0
 if (typeof PGV !== 'undefined') for (const v of PGV.vide) if (Math.hypot(x - v[0], z - v[1]) < v[2] + d) return true;
 return false;
 }
+function planGRonds(cx, cz, m) {
+const L = [],
+ad = (x, z, r) => {
+if (Math.hypot(x - cx, z - cz) < r + m) L.push([x, z, r]);
+};
+if (!planGOn()) return L;
+ad(PLANG_PLACE[0], PLANG_PLACE[1], PLANG_PLACE[2] + 1);
+for (const p of PLANG_LIBRES) ad(p[0], p[1], p[2] + 1);
+for (const T of TGS.L) ad(T.x, T.z, T.R + 1.5);
+if (typeof l6Sols === 'function') for (const q of l6Sols()) ad(q[0], q[1], q[2] + 4);
+if (typeof l6Parvis === 'function') for (const q of l6Parvis()) ad(q[0], q[1], q[2]);
+if (typeof PGK !== 'undefined') for (const v of PGK.vide) ad(v[0], v[1], v[2]);
+if (typeof PGV !== 'undefined') for (const v of PGV.vide) ad(v[0], v[1], v[2]);
+return L;
+}
 function planGCarte(g, X, Z, k, big) {
 if (!planGOn()) return;
 g.save();
@@ -50284,11 +50299,12 @@ const g = EAUM.m.geometry,
 pa = g.getAttribute('position'),
 na = g.getAttribute('normal'),
 ia = g.index;
-for (const a of [pa, na]) {
+for (const a of [pa, na, g.getAttribute('rnP')]) {
+if (!a) continue;
 a.needsUpdate = true;
 if (a.updateRange) {
-a.updateRange.offset = j0 * VW * 3;
-a.updateRange.count = (j1 - j0 + 1) * VW * 3;
+a.updateRange.offset = j0 * VW * a.itemSize;
+a.updateRange.count = (j1 - j0 + 1) * VW * a.itemSize;
 }
 }
 if (ia) ia.needsUpdate = true;
@@ -55534,7 +55550,7 @@ $('mapV').hidden = true;
 LB.arm = '';
 },
 apres: () => lobMapDraw(),
-version: { texte: 'V25.8', secret: devSecret }
+version: { texte: 'V25.9', secret: devSecret }
 });
 }
 function lobMapOpen(e) {
@@ -61139,7 +61155,7 @@ function atelVue(B, inn, pr) {
 const hold = new THREE.Group();
 hold.visible = false;
 inn.add(hold);
-return { B, pr, hold, ms: [], npc: null, built: false, t: 0 };
+return { B, pr, hold, ms: [], npc: null, built: false, pret: false, t: 0 };
 }
 function atelMaq(u, i, k) {
 const C = CAT[k],
@@ -61179,7 +61195,9 @@ M.sig = sig;
 if (M.g) u.hold.remove(M.g);
 M.g = atelMaq(u, M.i, M.k);
 u.hold.add(M.g);
+return true;
 }
+return false;
 }
 function atelTick(dt, now) {
 for (const g of vilV.values()) {
@@ -61187,12 +61205,13 @@ const u = g.userData.atel;
 if (!u) continue;
 const near = Math.hypot(LB.x - u.B.x, LB.z - u.B.z) < 11;
 if (u.hold.visible !== near) u.hold.visible = near;
-if (!near) continue;
+if (!near && u.pret) continue;
+if (now > u.t) {
 if (!u.built) atelBuild(u);
-if (now - u.t > 800) {
-u.t = now;
-atelRefresh(u);
+else if (!atelRefresh(u)) u.pret = true;
+u.t = now + (u.pret ? 800 : near ? 60 : 300);
 }
+if (!near) continue;
 for (const M of u.ms) if (M.g) M.g.rotation.y += dt * 0.4;
 }
 }
@@ -63646,6 +63665,7 @@ toastT = 0;
 }
 cbTick(dt, now);
 if (!window.__norender) {
+chauffeTick(dt);
 rnRendre(dt);
 const RI = renderer.info.render;
 LRI.triangles = RI.triangles;
@@ -88025,7 +88045,7 @@ for (const k in H.lots)
 for (const im of H.lots[k]) {
 im.count = n[k];
 im.visible = n[k] > 0;
-im.instanceMatrix.needsUpdate = true;
+lotPart(im);
 t += n[k];
 }
 H.n = t / 1;
@@ -89989,6 +90009,7 @@ const RN_HERBE = [
 const RNH = {
 lots: null,
 tuiles: new Map(),
+der: null,
 sig: '',
 px: 1e9,
 pz: 1e9,
@@ -90141,7 +90162,7 @@ if (typeof ipHerbe === 'function') for (const c of ipHerbe()) C.push(c);
 if (typeof l3Herbe === 'function') for (const c of l3Herbe()) C.push(c);
 const Cp = C.filter(c => Math.hypot(c[0] - cx, c[1] - cz) < c[2] + m),
 cit = citProche(cx, cz, m + 6),
-pg = typeof planGOn === 'function' && planGOn(),
+pg = typeof planGOn === 'function' && planGOn() ? planGRonds(cx, cz, RNH_T * 0.71 + 0.5) : [],
 eau = typeof EAU === 'object' && EAU && EAU.W;
 for (let j = 0; j < RNH_T; j++)
 for (let i = 0; i < RNH_T; i++) {
@@ -90176,7 +90197,7 @@ pris = true;
 break;
 }
 }
-if (pris || (cit && citProche(x, z, 2)) || (pg && planGVide(x, z, 0.5))) continue;
+if (pris || (cit && citProche(x, z, 2)) || pg.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + 0.5)) continue;
 M[i + j * RNH_T] = Math.round(255 * Math.min(1, 0.45 + (vert - 0.05) * 5) * (1 - Math.min(0.5, pente * 0.4)));
 }
 return M;
@@ -90184,7 +90205,9 @@ return M;
 function rnSolLire(x, z) {
 const ti = Math.floor(x / RNH_T),
 tj = Math.floor(z / RNH_T),
-k = ti + ',' + tj;
+D = RNH.der;
+if (D && D[0] === ti && D[1] === tj) return D[2][Math.floor(x) - ti * RNH_T + (Math.floor(z) - tj * RNH_T) * RNH_T];
+const k = ti + ',' + tj;
 let M = RNH.tuiles.get(k);
 if (M === undefined) {
 RNH.tuiles.set(k, null);
@@ -90192,6 +90215,7 @@ RNH.file.push([ti, tj, k]);
 return 0;
 }
 if (!M) return 0;
+RNH.der = [ti, tj, M];
 return M[Math.floor(x) - ti * RNH_T + (Math.floor(z) - tj * RNH_T) * RNH_T];
 }
 function rnSolSig() {
@@ -90250,10 +90274,16 @@ n++;
 }
 im.count = n;
 im.visible = n > 0;
-im.instanceMatrix.needsUpdate = true;
-im.instanceColor.needsUpdate = true;
+lotPart(im);
 RNH.nb[k] = n;
 RNH.n = RNH.nb.reduce((a, b) => a + b, 0);
+}
+function lotPart(im) {
+for (const a of [im.instanceMatrix, im.instanceColor]) {
+if (!a) continue;
+a.needsUpdate = true;
+if (a.updateRange) a.updateRange.count = Math.max(1, im.count) * a.itemSize;
+}
 }
 function rnBruit(x, z) {
 const f = (a, b) => {
@@ -90292,6 +90322,7 @@ const s = rnSolSig();
 if (s !== RNH.sig) {
 RNH.sig = s;
 RNH.tuiles.clear();
+RNH.der = null;
 RNH.file.length = 0;
 RNH.px = 1e9;
 }
@@ -90302,7 +90333,7 @@ RNH.file.sort(
 Math.hypot((b[0] + 0.5) * RNH_T - cam.position.x, (b[1] + 0.5) * RNH_T - cam.position.z) -
 Math.hypot((a[0] + 0.5) * RNH_T - cam.position.x, (a[1] + 0.5) * RNH_T - cam.position.z)
 );
-for (let k = 0; k < 2 && RNH.file.length; k++) {
+{
 const q = RNH.file.pop();
 RNH.tuiles.set(q[2], rnSolTuile(q[0], q[1]));
 if (Math.hypot((q[0] + 0.5) * RNH_T - cam.position.x, (q[1] + 0.5) * RNH_T - cam.position.z) < 120)
@@ -90311,7 +90342,11 @@ RNH.refaire = true;
 }
 let dy = Math.abs(LB.yaw - RNH.yaw) % 6.2832;
 if (dy > 3.1416) dy = 6.2832 - dy;
-if (RNH.refaire || dy > 0.3 || Math.hypot(cam.position.x - RNH.px, cam.position.z - RNH.pz) > 2.5) {
+if (
+(RNH.refaire && RNH.k >= RN_HERBE.length) ||
+dy > 0.3 ||
+Math.hypot(cam.position.x - RNH.px, cam.position.z - RNH.pz) > 2.5
+) {
 RNH.refaire = false;
 RNH.px = cam.position.x;
 RNH.pz = cam.position.z;
@@ -90465,7 +90500,11 @@ if (RNE.W !== EAU.W || !g.getAttribute('rnP')) {
 RNE.W = EAU.W;
 g.setAttribute('rnP', new THREE.BufferAttribute(EAU.W, 1));
 }
-if (!EAU.dort || RNE.st - dt <= 0) g.getAttribute('rnP').needsUpdate = true;
+if (RNE.st - dt <= 0) {
+const a = g.getAttribute('rnP');
+a.needsUpdate = true;
+if (a.updateRange) a.updateRange.count = -1;
+}
 U.t.value = (U.t.value + dt) % 3600;
 U.sunCol.value.set(A.sunCol[0], A.sunCol[1], A.sunCol[2]);
 U.deep.value.set(A.deep[0], A.deep[1], A.deep[2]);
@@ -94575,6 +94614,143 @@ d.querySelector('[data-m=c]').onclick = () => rnCopier(t).then(dit);
 d.querySelector('[data-m=x]').onclick = () => d.remove();
 rnCopier(t).then(dit);
 }
+const CHF = {
+t: 0.6,
+sortes: new Set(),
+mat: new WeakMap(),
+im: [],
+imVues: new WeakSet(),
+dbl: null,
+reste: 0,
+k: 0,
+on: false,
+nb: [0, 0]
+};
+const CHF_MAPS = [
+'map',
+'normalMap',
+'roughnessMap',
+'metalnessMap',
+'aoMap',
+'emissiveMap',
+'alphaMap',
+'bumpMap',
+'specularMap',
+'gradientMap'
+],
+CHF_LOIN = [3e5, -3e5, 3e5];
+function chfSorte(m) {
+const a = CHF.mat.get(m);
+if (a && a[0] === m.version) return a[1];
+let s = [
+m.type,
+m.blending,
+m.transparent,
+m.side,
+m.alphaTest,
+m.vertexColors,
+m.flatShading,
+m.fog,
+m.depthWrite,
+m.depthTest,
+m.premultipliedAlpha,
+m.toneMapped
+].join();
+for (const k of CHF_MAPS) s += m[k] ? k + (m[k].encoding || 0) : '';
+if (m.defines) s += JSON.stringify(m.defines);
+if (m.isShaderMaterial) s += m.vertexShader + m.fragmentShader;
+s += m.customProgramCacheKey ? m.customProgramCacheKey() : m.onBeforeCompile;
+CHF.mat.set(m, [m.version, s]);
+return s;
+}
+function chfDoublure(o, m) {
+let d;
+if (o.isSprite) d = new THREE.Sprite(m);
+else if (o.isInstancedMesh) {
+d = new THREE.InstancedMesh(o.geometry, m, 1);
+d.setMatrixAt(0, new THREE.Matrix4());
+if (o.instanceColor) d.instanceColor = new THREE.BufferAttribute(new Float32Array([1, 1, 1]), 3);
+} else d = new THREE.Mesh(o.geometry, m);
+d.castShadow = o.castShadow;
+d.receiveShadow = o.receiveShadow;
+if (o.customDepthMaterial) d.customDepthMaterial = o.customDepthMaterial;
+d.frustumCulled = false;
+d.position.set(CHF_LOIN[0], CHF_LOIN[1], CHF_LOIN[2]);
+d.userData.rnSans = true;
+if (typeof RN === 'object' && RN.vus) RN.vus.set(d, [d.castShadow, d.receiveShadow, d.customDepthMaterial]);
+return d;
+}
+function chfOter() {
+if (!CHF.dbl) return;
+lob.remove(CHF.dbl);
+for (const d of CHF.dbl.children) if (d.isInstancedMesh && d.dispose) d.dispose();
+CHF.dbl = null;
+}
+function chfVoir() {
+const N = new Map(),
+P = renderer.properties;
+lob.traverse(o => {
+if (!o.material || o.isSkinnedMesh || !(o.isMesh || o.isSprite)) return;
+for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+if (!m || m.visible === false) continue;
+const s =
+(o.isSprite ? 's' : o.isInstancedMesh ? (o.instanceColor ? 'c' : 'i') : 'm') +
+(o.castShadow ? 1 : 0) +
+(o.receiveShadow ? 1 : 0) +
+(o.customDepthMaterial ? chfSorte(o.customDepthMaterial) : '') +
+(RN.on ? 'r' : '') +
+chfSorte(m);
+if (!CHF.sortes.has(s)) {
+const g = o.geometry && o.geometry.attributes && o.geometry.attributes.position,
+n = g ? g.count : 0,
+a = N.get(s);
+if (!a || n < a[2]) N.set(s, [o, m, n]);
+}
+for (const k of CHF_MAPS) {
+const t = m[k];
+if (!t || CHF.imVues.has(t) || !t.image || t.image.complete === false || !t.version || t.isRenderTargetTexture)
+continue;
+CHF.imVues.add(t);
+if (!P.get(t).__webglInit) CHF.im.push(t);
+}
+}
+});
+if (!N.size) return;
+CHF.dbl = new THREE.Group();
+for (const [s, [o, m]] of N) {
+CHF.sortes.add(s);
+CHF.dbl.add(chfDoublure(o, m));
+}
+CHF.nb[0] += N.size;
+CHF.reste = 4;
+lob.add(CHF.dbl);
+}
+function chauffeTick(dt) {
+if (!renderer.initTexture || !renderer.properties || CHF.panne) return;
+try {
+if (CHF.dbl) {
+if (--CHF.reste <= 0) chfOter();
+return;
+}
+if (CHF.on !== !!RN.on) {
+CHF.on = !!RN.on;
+CHF.t = Math.min(CHF.t, 0.6);
+}
+if ((CHF.t -= dt) <= 0) {
+CHF.t = 5;
+chfVoir();
+return;
+}
+if (CHF.im.length && ++CHF.k % 5 === 0) {
+renderer.initTexture(CHF.im.shift());
+CHF.nb[1]++;
+}
+} catch (e) {
+CHF.panne = String((e && e.message) || e);
+console.warn('chauffe : ' + CHF.panne);
+chfOter();
+}
+}
 const IP = {
 grp: null,
 cle: '',
@@ -96786,8 +96962,7 @@ pose('mou', mx, hAt(mx, mz) + r * 0.35, mz, m, r * 1.2, r * 0.75, r, [0.3 * v, 0
 for (const k in im) {
 im[k].count = n[k];
 im[k].visible = n[k] > 0;
-im[k].instanceMatrix.needsUpdate = true;
-if (im[k].instanceColor) im[k].instanceColor.needsUpdate = true;
+lotPart(im[k]);
 }
 let nh = 0;
 for (const [x, z, ry, s] of Rg.her) {
@@ -96803,7 +96978,7 @@ nh++;
 for (const m of IPS.her) {
 m.count = nh;
 m.visible = nh > 0;
-m.instanceMatrix.needsUpdate = true;
+lotPart(m);
 }
 n.her = nh;
 IPS.info.n = n;

@@ -158,6 +158,7 @@ lobby/rendu-modeles.js
 lobby/rendu-biomes.js
 lobby/rendu-biomes2.js
 lobby/rendu-mesure.js
+lobby/chauffe.js
 lobby/ile-pres.js
 lobby/ile-pres-sol.js
 interface/guide.js

@@ -127,6 +127,24 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     return { on: g.planGOn(), n: g.save.vil.filter(B => g.CAT[B.t].up).length, faux, carr };
   });
+  // (V25.9) planGRonds, la liste dont se sert l'herbe : les mêmes ronds vides que planGVide
+  const rv = await G(() => {
+    const g = __g();
+    let n = 0,
+      dif = 0;
+    for (let cx = -400; cx <= 400; cx += 32)
+      for (let cz = -400; cz <= 400; cz += 32) {
+        const L = g.planGRonds(cx, cz, 23.3);
+        for (let x = cx - 15.5; x < cx + 16; x += 5)
+          for (let z = cz - 15.5; z < cz + 16; z += 5) {
+            const a = g.planGVide(x, z, 0.5);
+            n += a;
+            if (a !== L.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + 0.5)) dif++;
+          }
+      }
+    return { n, dif };
+  });
+  ok('les ronds vides : planGRonds dit la même chose que planGVide', rv.n > 100 && rv.dif === 0, rv);
   ok(
     'niveau 6 : le plan G, chaque bâtiment à sa place, une seule Carrière',
     pl.on && pl.n >= 13 && !pl.faux.length && pl.carr === 1,

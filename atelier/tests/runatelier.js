@@ -87,6 +87,30 @@ const SHOT = !!process.env.SHOT;
     Math.abs(t2.sol - 1.1) < 0.05 && t2.mur && !t2.porte && !t2.dedansLibre,
     t2
   );
+  // ---- (V25.9) les maquettes se font une par une (les 13 d'un coup arrêtaient le jeu en approchant)
+  const t2b = await G(async () => {
+    const g = __g(),
+      B = g.save.vil.find(b => b.t === 'atelier'),
+      u = g.vilV.get(B.id).userData.atel,
+      n = () => u.ms.filter(M => M.sig).length;
+    u.ms.forEach(M => (M.sig = ''));
+    u.pret = false;
+    u.t = 0;
+    let pire = 0,
+      av = 0;
+    const t0 = performance.now();
+    while ((!u.pret || av < u.ms.length) && performance.now() - t0 < 12000) {
+      await new Promise(r => requestAnimationFrame(r));
+      pire = Math.max(pire, n() - av);
+      av = n();
+    }
+    return { pire, faites: av, tot: u.ms.length };
+  });
+  ok(
+    'les maquettes : une par image au plus, toutes faites',
+    t2b.pire === 1 && t2b.tot === 13 && t2b.faites === 13,
+    t2b
+  );
   // ---- une maquette ouvre sa carte
   await G(() => {
     const g = __g(),
