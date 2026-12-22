@@ -3,6 +3,7 @@
 // rien la deuxième fois, rien s'il ne s'est rien passé, rien sur une île où l'on est seul, rien au-dessus d'un panneau (elle attend), les lignes de ses propres actes absentes ; une récolte prête : toucher la ligne récupère ;
 // hors réseau : seulement les récoltes ; retour au premier plan ; élagage à 7 jours.
 // usage : ./mktest.sh puis node tests/runabsence.js   (≈ 2 min ; SHOT=1 : capture dans shots/absence-test.png)
+require('./en-http.js'); // le stockage tient au rechargement
 const { chromium } = require('playwright');
 const path = require('path');
 const faux = require('./fauxnuage.js');

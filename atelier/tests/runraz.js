@@ -4,6 +4,7 @@
 // ses invitations et le mode DEV gardés, sa sauvegarde de Dernier Toit effacée ; sur le serveur le village et la caisse vides, la marque raz, les membres toujours là (rôles), puis l'île neuve publiée ;
 // Maxou (connecté) reçoit l'île vide puis l'île neuve et le message, son décor revient dans son Inventaire, son perso n'a pas bougé, son prochain don repart de zéro ; la marque vue survit à un rechargement.
 // usage : ./mktest.sh puis node tests/runraz.js (≈ 1 min 30) ; REGLES=1 : avec les règles du serveur (docs/firebase-regles.json)
+require('./en-http.js'); // le stockage tient au rechargement
 const { chromium } = require('playwright');
 const path = require('path');
 const faux = require('./fauxnuage.js');

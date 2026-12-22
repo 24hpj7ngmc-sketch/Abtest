@@ -3,6 +3,7 @@
 // une île d'avant (l'ancien village aux anciennes parcelles) s'ouvre sans chevauchement et sans rien perdre ; une amélioration refusée faute de place avant de payer ; la sauvegarde et le paquet du crew.
 // Le rayon de l'île est celui de l'évolution (200, 220, 236…) : ce test fabrique construit/test-plan.html avec la table ILR de l'île neuve (la grille du terrain d'avant s'arrête à 240 m).
 // usage : ./mktest.sh puis node tests/runplan.js   (SHOT=1 : shots/geants-inventaire.png, avec construit/test3d.html)
+require('./en-http.js'); // le stockage tient au rechargement
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
@@ -611,8 +612,18 @@ const SHOT = !!process.env.SHOT;
       s = g.save;
     s.dev = true;
     g.ldevDraw();
-    const bs = [...document.querySelectorAll('#lDevP .dv')].map(b => b.dataset.a);
-    const clic = a => document.querySelector('#lDevP .dv[data-a="' + a + '"]').click();
+    // (V25.5) le menu est en onglets : on les ouvre un par un
+    const ONG = ['fav', 'va', 'av', 'co', 'hi', 'te', 'tq'],
+      onglet = o => (
+        (s.devOng = o),
+        g.ldevDraw(),
+        [...document.querySelectorAll('#lDevP [data-a]')].map(b => b.dataset.a)
+      ),
+      bs = ONG.flatMap(onglet);
+    const clic = a => (
+      onglet(ONG.find(o => onglet(o).includes(a))),
+      document.querySelector('#lDevP [data-a="' + a + '"]').click()
+    );
     clic('demoniv');
     const niv = {
       evo: s.evo,
