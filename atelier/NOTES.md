@@ -12,7 +12,7 @@ Fiche de reprise, à lire en 5 minutes. L'histoire version par version est dans 
 
 ## Les dernières versions (les plus anciennes : `docs/HISTORIQUE.md`)
 
-V25.9 (22/12, « corrige les petites saccades en marchant ») : **la marche sans à-coups**. Rien ne change à l'image (mêmes touffes d'herbe au compte près, mêmes ronds vides).
+V25.9 (publiée le 22/12, « corrige les petites saccades en marchant ») : **la marche sans à-coups**. Rien ne change à l'image (mêmes touffes d'herbe au compte près, mêmes ronds vides).
 - **L'Atelier** (`lobby/atelier.js`) : à 11 m, ses 13 maquettes étaient fabriquées d'un coup (≈ 175 ms, la vraie île aussi). Maintenant une par une, dès l'arrivée sur l'île (`atelRefresh` en fait une par appel, `u.pret`).
 - **`lobby/chauffe.js`** (nouveau, `chauffeTick` juste avant `rnRendre`) : un shader de chaque sorte compilé à l'arrivée par une doublure dessinée très loin (retirée après 4 images), les images envoyées une par une. Avant, c'était au premier regard, donc en marchant. En panne, le jeu marche comme avant (`CHF.panne`). Pas pour les `SkinnedMesh` (il n'y en a pas sur l'île).
 - **Moins d'envois à la carte graphique** (560 → 120 à 170 Ko par image) : `lotPart(im)` (`lobby/rendu-herbe.js`) n'envoie que les places prises d'un lot reposé (**à utiliser au lieu de `instanceMatrix.needsUpdate` quand on refait un lot depuis 0**) ; la profondeur de l'eau (`rnP`) part avec `eauDessin`, sur la zone mouillée.
