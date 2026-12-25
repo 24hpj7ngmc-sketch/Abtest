@@ -1123,6 +1123,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 @keyframes dipense{50%{opacity:.45}}
 #direct.chantier .dichantier{display:flex;flex-direction:column;gap:8px;padding:0 calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
 #direct.chantier .dietapes{display:none}
+@media (orientation:portrait){#direct.chantier .divue{min-height:36%}#direct.chantier .dihisto{flex:0 1 auto;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}}
 #direct .dichantier input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;touch-action:none}
 #direct .dichantier input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a-ac) var(--p,0%),var(--a-s2) var(--p,0%))}
 #direct .dichantier input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
@@ -1131,10 +1132,17 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct .direlier button{min-height:44px;padding:0 18px;border-radius:12px;background:var(--a-ac);color:#fff;font-weight:650}
 #direct .direlier button:disabled{opacity:.6}
 #direct .direlier p{grid-column:1/3;margin:0;color:var(--a-tx2);font-size:13px}
+#direct .dicode{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s1);overflow:hidden}
+#direct .dicode b{padding:8px 0 6px 12px;color:var(--a-tx);font-size:12.5px;font-weight:650}
+#direct .dicode span{padding:8px 12px 6px 0;color:var(--a-tx3);font-size:12.5px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#direct .dicode pre{grid-column:1/3;min-height:36px;max-height:96px;margin:0;padding:2px 0 8px;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;color:var(--a-tx2);font:11.5px/1.55 ui-monospace,Menlo,monospace}
+#direct .dicode del,#direct .dicode ins{display:block;width:max-content;min-width:100%;box-sizing:border-box;padding:0 12px;text-decoration:none}
+#direct .dicode del{background:rgba(239,68,68,.16);color:#fca5a5}
+#direct .dicode ins{background:rgba(34,197,94,.13);color:#a7f3c0}
 #direct .dichl{display:flex;gap:8px}
 #direct .dichl button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13.5px;font-weight:600}
 #direct .dichl button.on{border-color:var(--a-ac);color:var(--a-tx)}
-#direct .dichj{display:flex;flex-direction:column;gap:4px;max-height:118px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+#direct .dichj{display:flex;flex-direction:column;gap:4px;max-height:84px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
 #direct .dichj:empty{display:none}
 #direct .dichj>b{color:var(--a-tx3);font-size:12px;font-weight:650;letter-spacing:.04em}
 #direct .dichn{flex:none;min-height:44px;padding:7px 12px;border-radius:10px;background:var(--a-s1);color:var(--a-tx2);font-size:13.5px;line-height:1.35;text-align:left}

@@ -6,7 +6,7 @@
 // ne demande la suite que s'il y en a. Le réglage « projet/code » vient d'un lien (…/dessin/#direct=projet/code), gardé sur le téléphone,
 // jamais dans le dépôt (il est public). « dossier:… » lit les mêmes fichiers dans un dossier du site (les essais).
 // Une fiche : { session, titre, qui, etat (encours, pense, fini), pense (ce que le Claude cherche), n (le dernier lot), heure }. Un lot : { n, d } ; d = base64(gzip(JSON)), une liste de groupes
-// { t (heure), ph (phrase), no (une note du journal de bord), o: [opérations] } : { o:'+', id, b, v, i, c, m, l } (une pièce), { o:'-', id } (enlevée), { o:'img', src }.
+// { t (heure), ph (phrase), a: { s (fichier), m (lignes enlevées), x (lignes écrites), n (combien) }, no (une note du journal de bord), o: [opérations] } : { o:'+', id, b, v, i, c, m, l } (une pièce), { o:'-', id } (enlevée), { o:'img', src }.
 const CH = {
   cle: 'atelier.direct.flux',
   src: null,
@@ -18,7 +18,11 @@ const CH = {
   vivant: new Map(),
   blocs: [],
   anim: [],
-  // k : le nombre de groupes montrés (à virgule pendant la lecture) ; mode : direct, film ou pause
+  // le rythme (direct continu) : l'arrivée du dernier envoi, l'écart habituel entre deux envois, la pièce en train de monter
+  tSalve: 0,
+  ecart: 60000,
+  cours: null,
+  // k : le nombre de groupes montrés ; mode : direct, film ou pause
   k: 0,
   kVu: 0,
   mode: 'direct',
@@ -110,7 +114,9 @@ async function verifierChantier() {
         let suite = false;
         for (const l of L.sort((a, b) => a.n - b.n)) {
           if (l.n !== CH.lu + 1) break;
-          for (const g of await ouvrirLot(l.d)) ajouterGroupe(g);
+          const L = await ouvrirLot(l.d);
+          if (L.some(g => (g.o || []).length)) salve();
+          for (const g of L) ajouterGroupe(g);
           CH.lu = l.n;
           suite = true;
         }
@@ -120,6 +126,7 @@ async function verifierChantier() {
       if (CH.neuf && CH.G.length) {
         CH.neuf = false;
         CH.k = CH.G.length;
+        montrerChantier(CH.k, true);
       }
     }
   } catch (e) {
@@ -184,21 +191,26 @@ function viderChantier() {
   for (const b of CH.blocs) if (b.mesh) b.mesh.geometry.dispose();
   for (const a of CH.anim) a.mesh.geometry.dispose();
   if (CH.racine) while (CH.racine.children.length) CH.racine.remove(CH.racine.children[0]);
-  Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, boite: null, neuf: true });
+  Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, boite: null, neuf: true, tSalve: 0, ecart: 60000, cours: null });
 }
 function ajouterGroupe(g) {
   const n = CH.G.length + 1;
+  g.arr = performance.now();
+  g.P = [];
+  g.ote = [];
   for (const o of g.o || []) {
     if (o.o === 'img') g.img = String(o.src).startsWith('data:image/') ? o.src : '';
     const vieux = (o.o === '+' || o.o === '-') && CH.vivant.get(o.id);
     if (vieux) {
       vieux.g1 = n;
       CH.vivant.delete(o.id);
+      g.ote.push(vieux);
     }
     if (o.o !== '+') continue;
     const p = lirePiece(o);
     p.g0 = n;
     p.g1 = Infinity;
+    g.P.push(p);
     CH.vivant.set(o.id, p);
     CH.P.push(p);
     let b = CH.blocs[CH.blocs.length - 1];
@@ -211,6 +223,8 @@ function ajouterGroupe(g) {
   }
   g.o = null;
   g.n = n;
+  // sa part du temps de montage : une grosse pièce monte plus longtemps, sans écraser les petites
+  g.u = g.P.length + g.ote.length ? 1 + Math.min(4, Math.sqrt(g.P.reduce((a, p) => a + p.n, 0) / 3000)) : 0.05;
   CH.G.push(g);
 }
 // une pièce : v = les sommets (16 bits, dans la boîte b), i = les triangles, m = la couleur de chaque triangle (dans c), l = lisse
@@ -305,9 +319,9 @@ function montrerChantier(k, saut) {
   const a = CH.kVu,
     lo = Math.min(a, k),
     hi = Math.max(a, k);
-  if (saut || k < a) finirAnims();
+  finirAnims();
+  CH.cours = null;
   CH.kVu = k;
-  const t = performance.now();
   let mn = null,
     mx = null,
     tris = 0;
@@ -317,37 +331,88 @@ function montrerChantier(k, saut) {
     tris += p.n / 3;
     mn = mn ? mn.map((v, i) => Math.min(v, p.min[i])) : p.min.slice();
     mx = mx ? mx.map((v, i) => Math.max(v, p.max[i])) : p.max.slice();
-    if (!saut && p.g0 > a && !p.anim && CH.anim.length < 24) {
-      const c = p.min.map((v, i) => (v + p.max[i]) / 2),
-        pos = p.pos.slice();
-      for (let i = 0; i < pos.length; i++) pos[i] -= c[i % 3];
-      const m = meshChantier(pos, p.nor, p.col, null);
-      m.position.set(c[0], c[1], c[2]);
-      m.scale.setScalar(0.01);
-      CH.racine.add(m);
-      p.anim = true;
-      CH.anim.push({ p, m, mesh: m, c, h: p.max[1] - p.min[1], t });
-    }
   }
   CH.boite = mn && { min: mn, max: mx };
   CH.tris = tris;
   majChantier();
 }
+// une pièce monte de bas en haut (l'index, trié par hauteur, s'allonge) ; celle qu'elle remplace rougit, puis s'efface par le bas
+let CH_VIF = null,
+  CH_ROUGE = null;
+function monterGroupe(g, d) {
+  if (!CH_VIF) {
+    CH_VIF = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, emissive: 0x24366f });
+    CH_ROUGE = new THREE.MeshLambertMaterial({ color: 0xff7a66, vertexColors: true, emissive: 0x7a140c });
+  }
+  const t = performance.now(),
+    corrige = g.ote.length > 0,
+    mettre = (p, neuf) => {
+      // du plus bas au plus haut pour monter ; l'inverse pour s'effacer par le bas quand une nouvelle pièce monte à la place
+      const N = p.n / 3,
+        h = new Float32Array(N),
+        o = new Uint32Array(N),
+        sens = neuf || !g.P.length ? 1 : -1,
+        ix = new Uint32Array(p.n);
+      for (let i = 0; i < N; i++) {
+        o[i] = i;
+        h[i] = (p.pos[i * 9 + 1] + p.pos[i * 9 + 4] + p.pos[i * 9 + 7]) * sens;
+      }
+      o.sort((x, y) => h[x] - h[y]);
+      for (let i = 0; i < N; i++) for (let j = 0; j < 3; j++) ix[i * 3 + j] = o[i] * 3 + j;
+      const m = meshChantier(p.pos, p.nor, p.col, ix);
+      m.material = neuf ? CH_VIF : CH_ROUGE;
+      m.geometry.index.count = neuf ? 0 : p.n;
+      m.visible = !neuf;
+      CH.racine.add(m);
+      if (neuf) p.anim = true;
+      CH.anim.push({ p, mesh: m, neuf, t, d, corrige });
+    };
+  for (const p of g.ote.slice(0, 24)) mettre(p, false);
+  for (const p of g.P.slice(0, 24)) mettre(p, true);
+}
 function finirAnims(t) {
+  if (CH.anim.length && t !== undefined) CH_VIF.emissiveIntensity = 1 - Math.pow(Math.min(1, (t - CH.anim[0].t) / CH.anim[0].d), 4);
   CH.anim = CH.anim.filter(x => {
-    const u = t === undefined ? 1 : (t - x.t) / 420;
-    if (u < 1 && viePiece(x.p, CH.kVu)) {
-      const e = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2);
-      x.m.scale.setScalar(Math.max(0.01, e));
-      x.m.position.y = x.c[1] + (1 - u) * (1 - u) * Math.min(2, x.h + 0.3);
+    let u = t === undefined ? 1 : (t - x.t) / x.d;
+    if (u < 1) {
+      // une correction : l'ancienne reste rouge un instant avant de laisser la place
+      const r = x.corrige ? Math.min(0.3, 1200 / x.d) : 0;
+      u = Math.max(0, (u - r) / (1 - r));
+      const n = Math.round((x.p.n / 3) * (x.neuf ? u : 1 - u)) * 3;
+      x.mesh.geometry.index.count = n;
+      x.mesh.visible = n > 0;
       return true;
     }
-    x.p.anim = false;
-    x.p.bloc.sale = true;
-    CH.racine.remove(x.m);
-    x.m.geometry.dispose();
+    if (x.neuf) {
+      x.p.anim = false;
+      x.p.bloc.sale = true;
+    }
+    CH.racine.remove(x.mesh);
+    x.mesh.geometry.dispose();
     return false;
   });
+}
+// un envoi arrive : l'écart avec le précédent dit combien de temps étaler celui-ci
+function salve() {
+  const t = performance.now(),
+    e = t - CH.tSalve;
+  if (CH.tSalve && e > 10000) CH.ecart = (CH.ecart + e) / 2;
+  CH.tSalve = t;
+}
+// combien de temps monter le groupe suivant : tout est posé avant l'envoi suivant (d'après l'écart habituel), jamais plus de 2 minutes après
+function dureeGroupe() {
+  const N = CH.G.length,
+    t = performance.now(),
+    g = CH.G[CH.kVu];
+  if (CH.mode === 'film') return Math.min(2000, 40000 / N);
+  const fin = CH.tSalve + (CH.fiche && CH.fiche.etat === 'fini' ? 20000 : Math.max(10000, Math.min(120000, CH.ecart * 0.9)));
+  let cumul = 0,
+    pas = Infinity;
+  for (let i = CH.kVu; i < N; i++) {
+    cumul += CH.G[i].u;
+    pas = Math.min(pas, (Math.min(CH.G[i].arr + 120000, i === N - 1 ? fin : Infinity) - t) / cumul);
+  }
+  return Math.max(120, Math.min(12000, pas * g.u));
 }
 // ---------------------------------------------------------------- le dessin (appelé par boucleDirect)
 function boucleChantier(now) {
@@ -360,13 +425,21 @@ function boucleChantier(now) {
     CH.gVu = g;
     CH.tImg = g && g.img ? now : -1e9;
   }
-  if (CH.k < N && CH.mode !== 'pause' && now - CH.tImg > 3000) {
-    // en direct : ce qui est arrivé d'un coup se pose en une dizaine de secondes, une pièce à la fois si possible ; le film dure 40 s au plus
-    CH.k = Math.min(N, CH.k + dt * (CH.mode === 'film' ? Math.max(2, N / 40) : Math.max(1.5, (N - CH.k) / 8)));
-    if (CH.k >= N && CH.mode === 'film') CH.mode = 'direct';
+  // une pièce à la fois : la suivante commence quand celle-ci est montée (l'horloge de la page, pas celle de l'image)
+  const ici = performance.now();
+  if (CH.neuf === false && CH.k !== CH.kVu) montrerChantier(CH.k, true);
+  if (CH.kVu < N && CH.mode !== 'pause' && now - CH.tImg > 3000 && (!CH.cours || ici >= CH.cours.fin)) {
+    const d = dureeGroupe(),
+      // l'onglet était caché longtemps : le retard se rattrape d'un coup, sauf les dernières pièces
+      k = CH.mode === 'direct' && N - CH.kVu > 40 && d <= 120 ? N - 10 : CH.kVu + 1;
+    montrerChantier(k);
+    CH.k = k;
+    const x = CH.G[k - 1];
+    if (d >= 250) monterGroupe(x, d);
+    CH.cours = { g: x, fin: ici + d, d };
+    if (k >= N && CH.mode === 'film') CH.mode = 'direct';
   }
-  if (Math.floor(CH.k) !== CH.kVu) montrerChantier(Math.floor(CH.k), Math.abs(Math.floor(CH.k) - CH.kVu) > 40);
-  finirAnims(now);
+  if (CH.anim.length) finirAnims(ici);
   for (const b of CH.blocs) if (b.sale || !b.forme) formerBloc(b);
   const v = DI.vue;
   if (CH.boite) {
@@ -377,15 +450,33 @@ function boucleChantier(now) {
     const c = $('#dicv'),
       a = c.clientHeight ? Math.max(0.2, c.clientWidth / c.clientHeight) : 1,
       but = { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 },
-      f = CH.cadre ? 1 - Math.exp(-dt * 2.5) : 1;
+      // la caméra va vers la pièce qui monte, si elle monte assez longtemps ; toucher la vue l'arrête, « Centrer » la relance
+      x = CH.auto && CH.anim.length && CH.cours && CH.cours.d >= 1500 ? CH.cours.g : null,
+      f = CH.cadre ? 1 - Math.exp(-dt * (x ? 1.2 : 2)) : 1;
+    if (x) {
+      const L = x.P.length ? x.P : x.ote,
+        q = [0, 1, 2].map(i => (Math.min(...L.map(p => p.min[i])) + Math.max(...L.map(p => p.max[i]))) / 2),
+        r = Math.max(...L.map(p => Math.hypot(...p.max.map((m, i) => m - p.min[i])))) / 2,
+        dx = q[0] - b.cx,
+        dz = q[2] - b.cz;
+      but.tx += dx * 0.55;
+      but.ty += (q[1] - b.cy) * 0.55;
+      but.tz += dz * 0.55;
+      but.d = Math.min(but.d, Math.max(but.d * 0.55, r * recul(a) * 1.5));
+      if (DI.tourne && Math.hypot(dx, dz) > b.R * 0.2) {
+        const e = ((((Math.atan2(dx, dz) * 180) / Math.PI + 20 - v.az) % 360) + 540) % 360 - 180;
+        v.az += e * (1 - Math.exp(-dt * 0.7));
+      }
+    }
     Object.assign(v, b);
     if (CH.auto) for (const x in but) v[x] += (but[x] - v[x]) * f;
+    CH.suit = !!x;
     CH.cadre = true;
   } else {
     DI.rep.visible = false;
     fondDirect(false);
   }
-  if (DI.tourne) v.az += dt * 9;
+  if (DI.tourne) v.az += dt * (CH.suit ? 3 : 9);
   const c = $('#dicv'),
     w = c.clientWidth,
     h = c.clientHeight;
@@ -434,7 +525,12 @@ function construireChantier() {
   const j = cree('div', 'dichj');
   j.id = 'dichj';
   j.setAttribute('aria-label', 'Journal de bord');
-  p.append(r, l, j);
+  // le fichier que Claude écrit : ses dernières lignes changées
+  const e = cree('div', 'dicode');
+  e.id = 'dicode';
+  e.hidden = true;
+  e.append(cree('b', '', ''), cree('span', '', ''), cree('pre', '', ''));
+  p.append(e, j, r, l);
   $('#direct .dihisto').appendChild(p);
   const im = cree('img', 'dichimg');
   im.id = 'dichimg';
@@ -467,6 +563,41 @@ function basculerChantier(oui) {
   DI.dirty = true;
   majDirect();
 }
+// le fichier en cours : tout de suite en direct (même si les pièces s'étalent encore), à sa place dans « Revoir » ; les lignes s'écrivent
+function majCode() {
+  const e = $('#dicode'),
+    direct = CH.mode === 'direct';
+  let g = null;
+  for (let i = direct ? CH.G.length : CH.kVu; i > 0 && !g; i--) if (CH.G[i - 1].a) g = CH.G[i - 1];
+  e.hidden = !g;
+  if (!g) return;
+  const a = g.a,
+    pre = e.lastChild,
+    s = Math.round((Date.now() - Date.parse(g.t)) / 1000);
+  e.firstChild.textContent = a.s;
+  e.children[1].textContent = nb(a.n) + (a.n > 1 ? ' lignes changées' : ' ligne changée') + (direct && s < 600 ? ', il y a ' + (s < 60 ? Math.max(0, s) + ' s' : Math.floor(s / 60) + ' min') : '');
+  if (CH.codeVu === g) return;
+  CH.codeVu = g;
+  clearInterval(CH.frappe);
+  pre.textContent = '';
+  if (a.m) pre.appendChild(cree('del', '', a.m.replace(/^/gm, '− ')));
+  if (!a.x) return;
+  const t = a.x.replace(/^/gm, '+ '),
+    ins = cree('ins', '', '');
+  pre.appendChild(ins);
+  // il s'écrit en 4 secondes au plus ; une page ouverte après coup le montre entier
+  if (!direct || s > 30 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    ins.textContent = t;
+    return;
+  }
+  let n = 0;
+  CH.frappe = setInterval(() => {
+    n += Math.max(2, Math.ceil(t.length / 80));
+    ins.textContent = t.slice(0, n);
+    pre.scrollTop = pre.scrollHeight;
+    if (n >= t.length) clearInterval(CH.frappe);
+  }, 50);
+}
 function majChantier() {
   const f = CH.fiche,
     p = $('#direct');
@@ -482,13 +613,15 @@ function majChantier() {
   $('#dietat').lastChild.textContent = hors ? 'Hors ligne' : et === 'fini' ? 'Terminé' : k < N && CH.mode !== 'direct' ? 'Revoir' : 'En direct';
   $('#dinom').textContent = f.titre || 'Direct';
   // tout ce qui est fait est montré, et la suite s'écrit : on dit que ça réfléchit, à quoi, et depuis quand
-  const pense = f.etat === 'pense' && et === 'encours' && k === N && CH.mode === 'direct';
+  const pense = f.etat === 'pense' && et === 'encours' && k === N && CH.mode === 'direct' && !(CH.cours && performance.now() < CH.cours.fin);
   p.classList.toggle('pense', pense);
   $('#diphrase').textContent = pense ? 'Claude réfléchit… ' + (f.pense || '') : (g && g.ph) || (et === 'encours' ? 'Le travail commence…' : '');
   const l = [];
   if (pense) l.push(ilYaDirect(f.heure).replace('il y a', 'depuis'));
   else if (g) l.push(CH.mode === 'direct' && k === N && et === 'encours' ? 'Dernière pièce ' + ilYaDirect(g.t) : ilYaDirect(g.t));
-  if (CH.tris) l.push(nb(CH.tris) + ' triangles');
+  // les pièces s'étalent : on dit franchement qu'il y a du retard (toucher « En direct » le rattrape)
+  if (CH.mode === 'direct' && k < N) l.push('encore ' + nb(N - k) + (N - k > 1 ? ' étapes' : ' étape') + ' à poser, « En direct » rattrape');
+  else if (CH.tris) l.push(nb(CH.tris) + ' triangles');
   $('#diquand').textContent = l.join(' · ');
   $('#direct .dihtitre').firstChild.textContent = 'Étape ' + nb(k) + ' sur ' + nb(N);
   $('#diverif').textContent = '';
@@ -515,9 +648,11 @@ function majChantier() {
         }, cree('span', '', x.no))
       );
   }
+  majCode();
   const im = $('#dichimg'),
     s = (g && g.img) || '';
   if (s && im.src !== s) im.src = s;
-  im.hidden = !s;
+  // en direct, la dernière photo laisse la 3D revenir après quelques secondes ; en « Revoir », elle reste
+  im.hidden = !s || (CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
 }
 window.CHANTIER = { CH, verifier: verifierChantier };

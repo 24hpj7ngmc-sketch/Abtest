@@ -5,6 +5,8 @@
 # (les murs, puis le toit, puis une correction : seul ce qui change part). Entre deux, l'onglet dit « Claude réfléchit… » ;
 #   direct_blender.py --blend /tmp/hall.blend --pense "Je cherche la forme du toit"     (ce que tu fais, avant d'écrire la suite)
 #   direct_blender.py --blend /tmp/hall.blend --fin                                      (le travail est terminé)
+# Un modèle du jeu : « --blend … --titre … --modele atelier/gfx/models/cel-hall.js --cle cel.hall --niveau 1 », une fois au début. La 3D et les
+# lignes changées suivent alors chaque enregistrement du fichier, sans Blender et sans rien demander ; « --blend … --niveau 2 » change de niveau.
 # Avec --blend, un morceau ne vide pas la scène (pas de read_factory_settings) ; s'il plante, la scène d'avant est gardée.
 # Le script Blender n'a rien à changer : chaque objet qu'il crée part dès que le suivant commence. Il peut en plus dire où il en est, une
 # ligne de commentaire « #: Je pose le toit », et montrer une image, « #:image /tmp/croquis.webp ».
@@ -70,6 +72,25 @@ def ecrire_json(p, data):
     with open(p + '.tmp', 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False)
     os.replace(p + '.tmp', p)
+
+
+def ajouter_ligne(sac, genre, data):
+    # une ligne d'un seul coup, chacun son tour : Blender et le guetteur du modèle écrivent dans le même sac
+    with open(os.path.join(sac, 'lignes'), 'ab', buffering=0) as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.write((genre + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n').encode())
+
+
+def lancer_facteur(sac, ou):
+    # inutile s'il tourne déjà (il tient son verrou)
+    with open(os.path.join(sac, 'verrou'), 'a') as v:
+        try:
+            fcntl.flock(v, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return
+    with open(os.path.join(sac, 'journal'), 'a') as j:
+        subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'direct_blender.py'), '--facteur', sac] + (['--dossier', ou['dossier']] if ou.get('dossier') else []),
+                         stdin=subprocess.DEVNULL, stdout=j, stderr=j, start_new_session=True)
 
 
 # ---------------------------------------------------- le facteur : un programme à part (sans Blender), un seul par sac
@@ -163,19 +184,36 @@ class Chantier:
         self.session = m.get('session') or 's' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')
         self.titre, self.qui = titre or m.get('titre'), qui or m.get('qui') or 'Claude'
         self.phrase, self.envoyes, self.ids = m.get('phrase', ''), m.get('envoyes', {}), {}
-        self.f = open(self.lignes, 'a', encoding='utf-8')
+        # le modèle du jeu se montre déjà tout seul (--modele) : les pièces de Blender feraient double
+        self.muet = os.path.exists(os.path.join(self.sac, 'modele.json'))
 
     def ligne(self, genre, data):
-        self.f.write(genre + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
-        self.f.flush()
+        ajouter_ligne(self.sac, genre, data)
 
     def fiche(self, etat, pense=''):
         self.ligne('F', {'session': self.session, 'titre': self.titre, 'qui': self.qui, 'etat': etat, 'pense': pense, 'heure': maintenant()})
 
     def facteur(self):
+        lancer_facteur(self.sac, {'dossier': self.dossier})
+
+    def guetter(self, modele, cle, niveau):
+        # un modèle du jeu : le guetteur (direct_guetteur.py) le montre à chaque enregistrement, jusqu'à --fin
+        q = os.path.join(self.sac, 'modele.json')
+        m = lire_json(q, {})
+        if modele:
+            m.update(fichier=os.path.abspath(modele), cle=cle)
+        m['niveau'] = niveau or m.get('niveau', 1)
+        m.pop('fini', None)
+        ecrire_json(q, m)
         with open(os.path.join(self.sac, 'journal'), 'a') as j:
-            subprocess.Popen([sys.executable, os.path.abspath(__file__), '--facteur', self.sac] + (['--dossier', self.dossier] if self.dossier else []),
+            subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'direct_guetteur.py'), self.sac] + ([self.dossier] if self.dossier else []),
                              stdin=subprocess.DEVNULL, stdout=j, stderr=j, start_new_session=True)
+
+    def guet_fini(self):
+        q = os.path.join(self.sac, 'modele.json')
+        if os.path.exists(q):
+            time.sleep(1.5)  # le dernier enregistrement part encore
+            ecrire_json(q, dict(lire_json(q, {}), fini=1))
 
     def garder(self):
         ecrire_json(self.etat, {k: getattr(self, k) for k in ('session', 'titre', 'qui', 'phrase', 'envoyes')})
@@ -257,6 +295,8 @@ class Chantier:
 
     def suivre(self, sauf=None, tout=False):
         # les objets nouveaux (un groupe chacun) ; avec tout, aussi ceux qui ont changé ou disparu (un seul groupe : ils se remplacent d'un coup)
+        if self.muet:
+            return
         dg = bpy.context.evaluated_depsgraph_get()
         la, change = set(), []
         for o in list(bpy.context.scene.objects):
@@ -376,6 +416,10 @@ if __name__ == '__main__':
     a.add_argument('--blend', help='la scène gardée d’un lancement à l’autre : le même chantier continue')
     a.add_argument('--pense', help='ce que tu cherches entre deux morceaux (l’onglet dit « Claude réfléchit… »)')
     a.add_argument('--note', help='une ou deux phrases pour le journal de bord')
+    a.add_argument('--modele', help='le fichier .js du modèle du jeu, reconstruit à chaque enregistrement, sans Blender')
+    a.add_argument('--cle', help='sa clé dans MODELS (cel.hall)')
+    a.add_argument('--niveau', type=int, help='le niveau montré (1 à 6)')
+    a.add_argument('--image', help='montrer une photo ou un croquis (500 Ko au plus)')
     a.add_argument('--fin', action='store_true', help='le travail est terminé')
     a.add_argument('--facteur', help=argparse.SUPPRESS)
     a = a.parse_args()
@@ -386,13 +430,25 @@ if __name__ == '__main__':
     sac = blend and blend + '.direct'
     if not a.titre and not (sac and os.path.exists(os.path.join(sac, 'chantier.json'))):
         sys.exit('Direct : --titre manque (le premier lancement d’un chantier).')
-    if not (a.script or a.pense or a.note or a.fin):
-        sys.exit('Direct : donne un script, --pense, --note ou --fin.')
-    if (a.pense or a.fin) and not blend:
-        sys.exit('Direct : --pense et --fin vont avec --blend.')
+    guet = bool(a.modele or a.niveau)
+    if not (a.script or a.pense or a.note or a.fin or a.image or guet):
+        sys.exit('Direct : donne un script, --modele, --image, --pense, --note ou --fin.')
+    if (a.pense or a.fin or guet) and not blend:
+        sys.exit('Direct : --modele, --niveau, --pense et --fin vont avec --blend.')
+    if bool(a.modele) != bool(a.cle):
+        sys.exit('Direct : --modele et --cle vont ensemble.')
+    if a.niveau and not a.modele and not os.path.exists(os.path.join(sac, 'modele.json')):
+        sys.exit('Direct : --niveau va avec un modèle déjà suivi (--modele … --cle …).')
     ch = Chantier(a.titre, a.qui, sac, a.dossier and os.path.abspath(a.dossier))
+    if guet:
+        ch.fiche('encours')
+        ch.garder()
+        ch.guetter(a.modele, a.cle, a.niveau)
+        ch.facteur()
     if a.note:
         ch.note(a.note)
+    if a.image:
+        ch.image(a.image)
     if a.script:
         ch.fiche('encours')
         ch.facteur()
@@ -408,7 +464,9 @@ if __name__ == '__main__':
                 bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
         finally:
             ch.facteur()
-    if a.pense or a.fin or (a.note and not a.script):
+    if a.fin:
+        ch.guet_fini()
+    if a.pense or a.fin or ((a.note or a.image) and not a.script):
         ch.fiche('fini' if a.fin else 'pense', a.pense or '')
         ch.garder()
         ch.facteur()
