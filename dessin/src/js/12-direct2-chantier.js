@@ -22,6 +22,10 @@ const CH = {
   cours: null,
   // l'image montrée : depuis quand (elle reste 3 secondes)
   tImg: -1e9,
+  // le plein écran : le décalage de l'image, vers la place laissée libre
+  ox: 0,
+  oy: 0,
+  libre: null,
   // k : le nombre de groupes montrés ; mode : direct, film ou pause
   k: 0,
   kVu: 0,
@@ -433,14 +437,16 @@ function boucleChantier(now) {
   if (CH.anim.length) finirAnims(ici);
   for (const b of CH.blocs) if (b.sale || !b.forme) formerBloc(b);
   const v = DI.vue;
+  const z = placeLibre();
   if (CH.boite) {
     // une île (elle descend sous zéro) flotte, sans le sol de l'Atelier ; un bâtiment est posé dessus, un rien plus haut
     const b = poserDirect(CH.boite, { ref: 0, sol: CH.boite.min[1] < -0.3 ? 0 : 1 });
     DI.sol.position.y = -0.02;
     // le cadrage suit la construction tant qu'on n'a pas touché la vue
     const c = $('#dicv'),
-      a = c.clientHeight ? Math.max(0.2, c.clientWidth / c.clientHeight) : 1,
-      but = { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 },
+      a = c.clientHeight ? Math.max(0.2, z ? z.w / z.h : c.clientWidth / c.clientHeight) : 1,
+      loin = z ? c.clientHeight / z.h : 1,
+      but = { tx: b.cx, ty: b.cy, tz: b.cz, d: b.R * recul(a) * 0.86 * loin },
       // la caméra va vers la pièce qui monte, si elle monte assez longtemps ; toucher la vue l'arrête, « Centrer » la relance
       x = CH.auto && CH.anim.length && CH.cours && CH.cours.d >= 1000 ? CH.cours.g : null,
       f = CH.cadre ? 1 - Math.exp(-dt * (x ? 1.2 : 2)) : 1;
@@ -453,7 +459,7 @@ function boucleChantier(now) {
       but.tx += dx * 0.55;
       but.ty += (q[1] - b.cy) * 0.55;
       but.tz += dz * 0.55;
-      but.d = Math.min(but.d, Math.max(but.d * 0.55, r * recul(a) * 1.5));
+      but.d = Math.min(but.d, Math.max(but.d * 0.55, r * recul(a) * 1.5 * loin));
       if (DI.tourne && Math.hypot(dx, dz) > b.R * 0.2) {
         const e = ((((Math.atan2(dx, dz) * 180) / Math.PI + 20 - v.az) % 360) + 540) % 360 - 180;
         v.az += e * (1 - Math.exp(-dt * 0.7));
@@ -478,9 +484,31 @@ function boucleChantier(now) {
     c.height = cv.height;
   }
   camDirect(w / h);
+  // le plein écran : la pièce se place au milieu de ce que le journal et le code laissent libre
+  const gl = 1 - Math.exp(-dt * 4);
+  CH.ox += ((z ? w / 2 - z.x : 0) - CH.ox) * gl;
+  CH.oy += ((z ? h / 2 - z.y : 0) - CH.oy) * gl;
+  // (camDirect refait la matrice à chaque image)
+  const m = DI.cam.projectionMatrix.elements;
+  m[8] += (2 * CH.ox) / w;
+  m[9] -= (2 * CH.oy) / h;
   renderer.render(DI.scene, DI.cam);
   c.getContext('2d').drawImage(cv, 0, 0);
   CH.images = (CH.images || 0) + 1;
+}
+// en plein écran, le journal et le code sont posés sur la 3D : en bas (téléphone debout) ou à droite (couché). Rend le milieu et la
+// taille de ce qui reste libre ; mesuré deux fois par seconde (null : rien à éviter)
+function placeLibre() {
+  if (!DI.plein) return (CH.libre = null);
+  const t = performance.now();
+  if (CH.libre && t < CH.libre.t) return CH.libre;
+  const v = $('#dicv').getBoundingClientRect(),
+    p = $('#dichantier').getBoundingClientRect(),
+    haut = Math.max(0, $('#direct .ditete').getBoundingClientRect().bottom - v.top - 20),
+    droite = v.width > v.height && p.height ? p.left - v.left : v.width,
+    bas = v.width > v.height || !p.height ? v.height : p.top - v.top;
+  if (bas - haut < 80 || droite < 80) return (CH.libre = null);
+  return (CH.libre = { x: droite / 2, y: (haut + bas) / 2, w: droite, h: bas - haut, t: t + 500 });
 }
 // ---------------------------------------------------------------- l'onglet
 function construireChantier() {
