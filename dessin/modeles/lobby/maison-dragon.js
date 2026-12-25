@@ -496,6 +496,9 @@
           b.add(K.sph(0.15, 7, 5), { p: [0, 2.75, 0], c: 0xff4a6a, ch: 'g', jit: 0 });
         });
       });
+    }
+    if (L >= 3) {
+      //: Ses narines fument maintenant : il y a du feu là-dedans.
       // les narines qui fument
       const nf = K.make(90);
       for (const s of [1, -1])
