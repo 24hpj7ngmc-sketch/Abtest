@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+# Le Direct, le guetteur (25/12) : montre dans l'onglet Direct un modèle du jeu pendant que Claude l'écrit. Lancé, une fois, par
+# « direct_blender.py --blend … --modele atelier/gfx/models/cel-hall.js --cle cel.hall », il s'arrête à --fin (ou après 3 h sans changement).
+# Il ne regarde que ce fichier : à chaque enregistrement, les lignes changées et les seules pièces 3D qui ont changé partent (sans Blender).
+# Une ligne « //: J'agrandis les ailes pour qu'on les voie de loin. » dans le fichier part dans le journal de bord, avant la pièce.
+import difflib, fcntl, hashlib, json, os, re, subprocess, sys, time
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
+from direct_blender import ajouter_ligne, ecrire_json, lancer_facteur, lire_json, maintenant
+
+
+def lignes_changees(avant, apres):
+    # le plus gros morceau changé : ce qui part (m), ce qui arrive (x), et le nombre de lignes en tout
+    A, B = ([l for l in t.split('\n') if not l.lstrip().startswith('//:')] for t in (avant, apres))
+    L = [c for c in difflib.SequenceMatcher(None, A, B, autojunk=False).get_opcodes() if c[0] != 'equal']
+    if not L:
+        return None
+    n = sum(max(b - a, d - c) for _, a, b, c, d in L)
+    _, a, b, c, d = max(L, key=lambda o: o[4] - o[3] + 0.5 * (o[2] - o[1]))
+    code = os.environ.get('DIRECT_CODE') or '\0'
+    f = lambda T: '\n'.join(l[:160] for l in T).replace(code, '•••')
+    M, X = A[a:b], B[c:d]
+    if len(M) == len(X):
+        # une ligne longue : on commence juste avant ce qui change
+        for i, (u, v) in enumerate(zip(M, X)):
+            k = max(0, len(os.path.commonprefix([u, v])) - 14)
+            if k:
+                M[i], X[i] = '…' + u[k:], '…' + v[k:]
+    else:
+        r = min((len(l) - len(l.lstrip()) for l in M + X if l.strip()), default=0)
+        M, X = [l[r:] for l in M], [l[r:] for l in X]
+    return {'m': f(M[:12]), 'x': f(X[:60]), 'n': n}
+
+
+def guetter(sac, dossier):
+    etat, fin = os.path.join(sac, 'modele.json'), time.time() + 3 * 3600
+    with open(os.path.join(sac, 'modele.verrou'), 'w') as v:
+        try:
+            fcntl.flock(v, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return  # il guette déjà
+        texte = None
+        while time.time() < fin:
+            m = lire_json(etat, {})
+            if m.get('fini'):
+                return
+            f = m['fichier']
+            try:
+                vu = [os.stat(f).st_mtime_ns, m['niveau']]
+            except OSError:
+                vu = m.get('fait')
+            if m.get('fait') == vu:
+                time.sleep(0.15)
+                continue
+            fin = time.time() + 3 * 3600
+            with open(f, encoding='utf-8') as x:
+                neuf = x.read()
+            # les phrases nouvelles d'abord : on lit ce qu'il fait et pourquoi, puis on le voit
+            dites = re.findall(r'^\s*//: *(.+)$', texte or '', re.M)
+            for p in re.findall(r'^\s*//: *(.+)$', neuf, re.M):
+                if p not in dites:
+                    ajouter_ligne(sac, 'G', {'t': maintenant(), 'no': p.strip().replace(os.environ.get('DIRECT_CODE') or '\0', '•••')[:300], 'o': []})
+            c = texte is not None and lignes_changees(texte, neuf)
+            if c:
+                ajouter_ligne(sac, 'G', {'t': maintenant(), 'a': dict(c, s=os.path.basename(f)), 'o': []})
+            texte = neuf
+            lancer_facteur(sac, {'dossier': dossier})  # les phrases et les lignes partent sans attendre la 3D
+            r = subprocess.run(['nice', '-n', '10', 'node', os.path.join(ICI, 'direct_modele.js'), f, m['cle'], str(m['niveau'])], capture_output=True, timeout=60)
+            m = lire_json(etat, m)
+            m['fait'] = vu
+            if r.returncode:
+                # le fichier est au milieu d'une retouche : on garde la 3D d'avant
+                print('Direct : modèle illisible pour l’instant (%s)' % r.stderr.decode() and next((l for l in r.stderr.decode().split('\n') if 'Error' in l), '')[:200], flush=True)
+                ecrire_json(etat, m)
+                lancer_facteur(sac, {'dossier': dossier})
+                continue
+            envoyes, L, la = m.setdefault('envoyes', {}), [], set()
+            for p in json.loads(r.stdout):
+                k = 'm' + hashlib.md5(p['nom'].encode()).hexdigest()[:9]
+                la.add(k)
+                h = hashlib.md5(json.dumps(p['ops'], sort_keys=True).encode()).hexdigest()
+                vieux = envoyes.get(k)
+                if vieux and vieux[0] == h:
+                    continue
+                ops = [dict(o, o='+', id='%s.%d' % (k, i)) for i, o in enumerate(p['ops'])]
+                ops += [{'o': '-', 'id': '%s.%d' % (k, i)} for i in range(len(ops), vieux[1] if vieux else 0)]
+                L.append({'t': maintenant(), 'ph': ('Je reprends : ' if vieux else '') + p['nom'], 'o': ops})
+                envoyes[k] = [h, len(p['ops'])]
+            ote = [{'o': '-', 'id': '%s.%d' % (k, i)} for k in list(envoyes) if k not in la for i in range(envoyes.pop(k)[1])]
+            if ote:
+                L.append({'t': maintenant(), 'ph': 'J’enlève ce qui ne sert plus', 'o': ote})
+            for g in L:
+                ajouter_ligne(sac, 'G', g)
+            ecrire_json(etat, m)
+            lancer_facteur(sac, {'dossier': dossier})
+
+
+if __name__ == '__main__':
+    guetter(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
