@@ -1,6 +1,6 @@
 // Le « Studio » (commande de Grand Dieu tout-puissant du 07/12, maquette validée : maquettes/studio/) : l'outil de création de l'Atelier.
 // Un onglet de l'en-tête (Accueil | Studio | Direct). Chaque création est une CARTE qui avance dans six étapes, comme dans un
-// vrai studio : Commande → 2D/Concept → Maquette → 3D/Modèle → Animation → Au jeu. Dans chaque étape, les outils pour faire à la main, et le
+// vrai studio : Commande → 2D/Concept → 3D/Modèle → Animation → Test → Final. Dans chaque étape, les outils pour faire à la main, et le
 // bouton « Claude » pour demander à son Claude de peaufiner par-dessus.
 // Étape 1 du chantier (ce fichier, aujourd'hui) : l'onglet, le tableau des cartes (une colonne par étape), la fiche de commande (à quoi
 // ça sert, taille, élément, budget de triangles, qui s'en occupe, pour quel jeu, images de référence), l'écran d'une étape avec sa barre
@@ -14,14 +14,24 @@
 // Le même tableau sur les trois pages (index, toit, ile) : le localStorage est commun.
 // « Claude » : la page n'a pas de serveur ; le bouton prépare un message tout prêt et le fichier de la création, envoyés en un geste par
 // le partage du téléphone (comme les fiches « du dessin à la 3D », 12-fiche3d.js) ; le travail de Claude se suit dans l'onglet Direct.
+// La Maquette a été retirée le 25/12 (« Maquette, on peut supprimer ») : elle garde sa place dans la liste, pour que le numéro d'étape des
+// cartes déjà gardées ne change pas, mais on ne la montre plus ; une carte qui y était passe à 3D/Modèle, ses blocs restent (c.maquette)
+// et se revoient par « Voir l'ancienne maquette » (12-studio2-modele.js). Le même jour, Test est ajouté après Animation et « Au jeu »
+// devient « Final » (sa clé reste « jeu ») : il passe du numéro 5 au 6. Une carte sans « ve: 2 » a encore les anciens numéros :
+// carteSaineStudio la met à jour, une fois.
 const ETAPES_STUDIO = [
   { k: 'commande', n: 'Commande', i: 'fiche' },
   { k: 'concept', n: '2D/Concept', i: 'pinceau' },
-  { k: 'maquette', n: 'Maquette', i: 'cube' },
+  { k: 'maquette', n: 'Maquette', i: 'cube', retiree: true },
   { k: 'modele', n: '3D/Modèle', i: 'sculpt' },
   { k: 'animation', n: 'Animation', i: 'os' },
-  { k: 'jeu', n: 'Au jeu', i: 'envoi' }
+  { k: 'test', n: 'Test', i: 'cible' },
+  { k: 'jeu', n: 'Final', i: 'envoi' }
 ];
+const ETAPES_VUES_STUDIO = ETAPES_STUDIO.filter(e => !e.retiree);
+// l'étape d'après, et le rang montré (1 à 6) d'une étape
+const suivanteStudio = n => (ETAPES_STUDIO[n + 1] && ETAPES_STUDIO[n + 1].retiree ? n + 2 : n + 1);
+const rangStudio = n => ETAPES_STUDIO.slice(0, n).filter(e => !e.retiree).length + 1;
 // qui s'en occupe : nom, lettre et couleur de la pastille
 const QUI_STUDIO = { toi: ['Toi', 'G', '#5b7cfa'], pote: ['Ton pote', 'P', '#3ecf8e'], claude: ['Claude', 'C', '#8ea4ff'] };
 // les éléments du jeu (les couleurs « main » de K, atelier/gfx/kit.js) et « aucun »
@@ -94,11 +104,12 @@ function ecrireStudio() {
 }
 // une carte lue (ou reçue) : chaque champ à sa place
 function carteSaineStudio(c) {
-  const n = +c.etape;
+  const n = c.ve === 2 || +c.etape !== 5 ? +c.etape : 6;
   return Object.assign(c, {
+    ve: 2,
     id: String(c.id),
     nom: String(c.nom || 'Sans nom').slice(0, 40),
-    etape: Number.isInteger(n) && n >= 0 && n < ETAPES_STUDIO.length ? n : 0,
+    etape: Number.isInteger(n) && n >= 0 && n < ETAPES_STUDIO.length ? (ETAPES_STUDIO[n].retiree ? n + 1 : n) : 0,
     qui: QUI_STUDIO[c.qui] ? c.qui : 'toi',
     sert: String(c.sert || '').slice(0, 600),
     taille: Number.isFinite(+c.taille) && +c.taille > 0 ? +c.taille : 0,
@@ -125,7 +136,7 @@ function codeStudio() {
 // le jeu de cette page (une carte neuve est pour lui)
 const jeuIciStudio = () => (PAGE === 'toit.html' ? 'toit' : PAGE === 'ile.html' ? 'ile' : 'lobby');
 function nouvelleCarteStudio(nom, etape) {
-  const c = carteSaineStudio({ id: codeStudio(), nom, etape, jeu: jeuIciStudio() });
+  const c = carteSaineStudio({ ve: 2, id: codeStudio(), nom, etape, jeu: jeuIciStudio() });
   lireStudio().cartes.push(c);
   ecrireStudio();
   return c;
@@ -524,8 +535,8 @@ function vignetteEtapeStudio(c, n) {
     im.alt = '';
     im.src = src;
     v.appendChild(im);
-    // (Animation et Au jeu montrent le même modèle : leur signe dit ce que l'étape lui a ajouté)
-    if (et.k === 'animation' || et.k === 'jeu') v.appendChild(cree('i', 'stsigne')).appendChild(ico(et.i));
+    // (Animation, Test et Final montrent le même modèle : leur signe dit ce que l'étape lui a ajouté)
+    if (et.k === 'animation' || et.k === 'test' || et.k === 'jeu') v.appendChild(cree('i', 'stsigne')).appendChild(ico(et.i));
   } else {
     v.style.background = 'linear-gradient(135deg,' + el[2] + '55,' + el[2] + '18)';
     v.style.color = el[2];
@@ -542,6 +553,7 @@ function legendeEtapeStudio(c, n) {
   if (k === 'maquette') return nb(c.maquette, 'bloc') || (c.rendu ? 'Volumes' : 'Pas de blocs');
   if (k === 'modele') return c.rendu && c.modele && c.modele.pieces.length === 1 ? 'Rendu par Claude' : nb(c.modele, 'pièce') || 'Pas de pièces';
   if (k === 'animation') { const q = c.modele && Array.isArray(c.modele.parties) ? c.modele.parties.length : 0; return q ? q + ' mouvement' + (q > 1 ? 's' : '') : 'Immobile'; }
+  if (k === 'test') return 'Vérifié';
   return c.envoye ? 'Envoyé' : 'Prêt';
 }
 // ---------------------------------------------------------------- le tableau
@@ -557,6 +569,7 @@ function remplirTableauStudio() {
     // (l'exemple d'abord, puis les créations dans l'ordre où elles ont été faites : une rangée ne change pas de place)
     L = d.cartes.slice().sort((a, b) => (b.exemple ? 1 : 0) - (a.exemple ? 1 : 0) || a.cree - b.cree || (a.id < b.id ? -1 : 1));
   ETAPES_STUDIO.forEach((et, n) => {
+    if (et.retiree) return;
     const col = cree('div', 'stcol');
     col.dataset.e = et.k;
     const h = cree('h3', 'stch');
@@ -655,7 +668,7 @@ function remplirPanneauStudio() {
         '',
         lireStudio().cartes.length
           ? 'Sa fiche de commande s’ouvre ici. Un second toucher ouvre son étape.'
-          : 'Chaque création est une carte qui avance dans six étapes, de la commande au jeu. Commence par le ＋ de la colonne Commande.'
+          : 'Chaque création est une carte qui avance dans six étapes, de la commande au final. Commence par le ＋ de la colonne Commande.'
       )
     );
     p.appendChild(v);
@@ -665,8 +678,8 @@ function remplirPanneauStudio() {
   const fin = c.etape === ETAPES_STUDIO.length - 1;
   const ferme = btnAcc('stfx', () => ((STU.choisie = ''), majStudio()), ico('fermer'));
   ferme.setAttribute('aria-label', 'Fermer la fiche');
-  const suite = btnAcc('stsuite', () => changerStudio(c, x => x.etape++), cree('span', '', fin ? '' : ETAPES_STUDIO[c.etape + 1].n), ico('droite'));
-  suite.setAttribute('aria-label', fin ? '' : 'Passer la carte à l’étape ' + ETAPES_STUDIO[c.etape + 1].n);
+  const suite = btnAcc('stsuite', () => changerStudio(c, x => (x.etape = suivanteStudio(x.etape))), cree('span', '', fin ? '' : ETAPES_STUDIO[suivanteStudio(c.etape)].n), ico('droite'));
+  suite.setAttribute('aria-label', fin ? '' : 'Passer la carte à l’étape ' + ETAPES_STUDIO[suivanteStudio(c.etape)].n);
   suite.hidden = fin;
   ent.append(ico('fiche'), cree('b', '', c.nom), suite, ferme);
   const corps = cree('div', 'stfdefile');
@@ -880,7 +893,7 @@ function feuilleCarteStudio(c) {
     f.appendChild(cree('label', 'stlab', 'La déplacer à l’étape'));
     f.appendChild(
       choixStudio(
-        ETAPES_STUDIO.map((e, n) => [n, e.n]),
+        ETAPES_VUES_STUDIO.map(e => [ETAPES_STUDIO.indexOf(e), e.n]),
         c.etape,
         n => {
           fermerFeuilleStudio();
@@ -954,6 +967,7 @@ function remplirEtapeStudio() {
     x = pas.scrollLeft;
   pas.innerHTML = '';
   ETAPES_STUDIO.forEach((s, k) => {
+    if (s.retiree) return;
     const b = btnAcc((k < c.etape ? 'fait' : '') + (k === c.etape ? ' ici' : '') + (k === n ? ' on' : ''), () => {
       STU.etape = k;
       remplirEtapeStudio();
@@ -961,7 +975,7 @@ function remplirEtapeStudio() {
     });
     const rond = cree('i');
     if (k < c.etape) rond.appendChild(ico('coche'));
-    else rond.textContent = String(k + 1);
+    else rond.textContent = String(rangStudio(k));
     b.append(rond, cree('span', '', s.n));
     if (k === n) b.setAttribute('aria-current', 'step');
     pas.appendChild(b);
@@ -974,7 +988,7 @@ function remplirEtapeStudio() {
   $('#strefait').disabled = !h.ap.length;
   majValiderStudio(c, et.k);
   // l'étape Modèle : son éditeur 3D (12-studio2-modele.js), qui reste en place d'un changement à l'autre
-  if (et.k === 'modele' || et.k === 'maquette' || et.k === 'animation' || et.k === 'jeu') {
+  if (et.k === 'modele' || et.k === 'maquette' || et.k === 'animation' || et.k === 'test' || et.k === 'jeu') {
     $('#stecorps').dataset.e = 'modele' + c.id;
     return montrerModeleStudio(c, $('#stecorps'), et.k);
   }
@@ -1022,9 +1036,9 @@ function remplirEtapeStudio() {
   } else if (n < ETAPES_STUDIO.length - 1) {
     bas.appendChild(
       btnAcc('stgros' + (et.k === 'concept' ? ' contour' : ''), () => {
-        STU.etape = n + 1;
-        changerStudio(c, x => (x.etape = n + 1));
-      }, cree('span', '', (et.k === 'concept' ? 'Continuer à la main : ' : 'Étape finie : passer à ') + ETAPES_STUDIO[n + 1].n), ico('droite'))
+        STU.etape = suivanteStudio(n);
+        changerStudio(c, x => (x.etape = suivanteStudio(n)));
+      }, cree('span', '', (et.k === 'concept' ? 'Continuer à la main : ' : 'Étape finie : passer à ') + ETAPES_STUDIO[suivanteStudio(n)].n), ico('droite'))
     );
   }
   w.appendChild(bas);
@@ -1039,11 +1053,12 @@ function remplirEtapeStudio() {
 // des idées de demandes, par étape
 const IDEES_STUDIO = {
   commande: ['Complète ma fiche', 'Propose 3 croquis de départ', 'Trouve-lui un meilleur nom'],
-  concept: ['Propose 3 variantes', 'Dessine le dos et le profil', 'Monte-le en maquette'],
+  concept: ['Propose 3 variantes', 'Dessine le dos et le profil', 'Monte-le en 3D'],
   maquette: ['Monte la maquette d’après le croquis', 'Vérifie la taille à côté d’un joueur', 'Passe au modèle'],
   modele: ['Ajoute les détails', 'Style céleste', 'Fais la version niveau 6'],
   animation: ['Fais flotter le drapeau', 'Fais que la porte s’ouvre', 'Adoucis le mouvement'],
-  jeu: ['Vérifie les collisions', 'Allège les triangles', 'Prépare l’entrée dans le jeu']
+  test: ['Lance un essai dans le Direct', 'Vérifie les collisions', 'Allège les triangles'],
+  jeu: ['Prépare l’entrée dans le jeu', 'Fais une dernière vérification', 'Prends une belle photo']
 };
 // le message tout prêt pour son Claude (le fichier de la création est joint)
 function messageClaudeStudio(c, n, demande) {
@@ -1051,7 +1066,7 @@ function messageClaudeStudio(c, n, demande) {
     el = ELEMENTS_STUDIO.find(e => e[0] === c.element) || ELEMENTS_STUDIO[0],
     jeu = JEUX_STUDIO.find(j => j[0] === c.jeu) || JEUX_STUDIO[0];
   return [
-    'Studio de l’Atelier · création ' + c.id + ' « ' + c.nom + ' » · étape ' + (n + 1) + ' sur 6 : ' + et.n + '.',
+    'Studio de l’Atelier · création ' + c.id + ' « ' + c.nom + ' » · étape ' + rangStudio(n) + ' sur 6 : ' + et.n + '.',
     'Ma demande : ' + demande,
     'La fiche de commande :',
     '– à quoi ça sert : ' + (c.sert || '(pas encore écrit)') + ' ;',
@@ -1115,7 +1130,8 @@ async function envoyerClaudeStudio(c, n, demande) {
   setTimeout(() => URL.revokeObjectURL(u), 4000);
   return 'enregistre';
 }
-function feuilleClaudeStudio(c, n) {
+// (deja : la demande déjà écrite)
+function feuilleClaudeStudio(c, n, deja) {
   if (!c) return;
   const et = ETAPES_STUDIO[n];
   feuilleStudio('Demander à Claude', f => {
@@ -1151,7 +1167,8 @@ function feuilleClaudeStudio(c, n) {
       direStudio(r === 'partage' ? 'Envoyé. Le message est aussi copié.' : 'Fichier enregistré, message copié : envoie-les à ton Claude.');
     }, ico('envoi'), cree('span', '', 'Envoyer à mon Claude'));
     ok.id = 'stenvoi';
-    ok.disabled = true;
+    ta.value = deja || '';
+    ok.disabled = !deja;
     ta.addEventListener('input', () => (ok.disabled = !ta.value.trim()));
     f.append(ta, idees, ok);
   });

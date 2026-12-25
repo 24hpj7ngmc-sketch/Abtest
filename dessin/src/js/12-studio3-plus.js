@@ -473,7 +473,7 @@ function feuilleVersionsStudio(c) {
       const n = x.modele && x.modele.pieces ? x.modele.pieces.length : 0,
         r = cree('div', 'stversion');
       const tx = cree('div', '');
-      tx.append(cree('b', '', quand(v.t)), cree('span', '', (v.n ? v.n + ' · ' : '') + 'étape ' + ETAPES_STUDIO[Math.max(0, Math.min(5, x.etape | 0))].n + (n ? ' · ' + n + ' pièce' + (n > 1 ? 's' : '') : '')));
+      tx.append(cree('b', '', quand(v.t)), cree('span', '', (v.n ? v.n + ' · ' : '') + 'étape ' + ETAPES_STUDIO[Math.max(0, Math.min(6, x.ve === 2 || x.etape !== 5 ? x.etape | 0 : 6))].n + (n ? ' · ' + n + ' pièce' + (n > 1 ? 's' : '') : '')));
       r.append(tx, btnAcc('', () => reprendreVersionStudio(c, v), cree('span', '', 'Reprendre')));
       liste.appendChild(r);
     }

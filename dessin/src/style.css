@@ -1566,7 +1566,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
   #stetape .sah{padding-top:0;padding-bottom:0}
 }
 
-/* ---- le Studio, l'étape Au jeu (12-studio7-jeu.js) : la vue, puis les vérifications et l'envoi */
+/* ---- le Studio, les étapes Test et Final (12-studio7-jeu.js) : la vue, puis les vérifications et l'envoi */
 #stetape .sm[data-mode=jeu]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,42%) minmax(0,1fr);grid-template-areas:"vue" "d"}
 #stetape .sm[data-mode=jeu] :is(.smrail,.smg,.smtabs,.smd,.smformes,#smaimant,#smile,#smgomme,.safrise,.sad){display:none}
 #stetape .sm:not([data-mode=jeu]) .sjd{display:none}

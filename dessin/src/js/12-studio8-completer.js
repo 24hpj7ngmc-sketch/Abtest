@@ -1,13 +1,13 @@
 // Le Studio, la fin de l'étape 2D/Concept (25/12, demandé par Grand Dieu tout-puissant : « soit de laisser tout le reste vide, soit de tout
 // compléter ») : l'artiste fait juste son dessin, puis choisit « Je finirai plus tard » (la carte reste là, le reste vide) ou « Tout
-// compléter » : il coche ce que Claude fait (maquette, modèle, animation), et sa demande part par l'envoi du Studio (12-studio.js).
-// - c.completer : { t, etapes: ['maquette', 'modele', 'animation'] }, la dernière demande ;
-// - la pause : Claude s'arrête après la première étape demandée (la maquette, sinon le modèle) ; « Valider » lui envoie la suite ;
-// - c.faitpar : { maquette: { t, ok } }, ce que Claude a fait ; ok vaut 0 tant que ce n'est pas validé (« à valider » sur la carte et dans
+// compléter » : il coche ce que Claude fait (3D/Modèle, Animation ; la maquette est retirée depuis le 25/12), et sa demande part par l'envoi du Studio (12-studio.js).
+// - c.completer : { t, etapes: ['modele', 'animation'] }, la dernière demande ;
+// - la pause : Claude s'arrête après le modèle, avant l'animation, si les deux sont demandés ; « Valider » lui envoie la suite ;
+// - c.faitpar : { modele: { t, ok } }, ce que Claude a fait ; ok vaut 0 tant que ce n'est pas validé (« à valider » sur la carte et dans
 //   l'étape). Une étape sans faitpar a été faite à la main ;
-// - le retour : un modèle publié avec « .retour = { carte, n, etapes, maquette, modele } » (LISEZMOI § 13). Ce que l'artiste a fait
+// - le retour : un modèle publié avec « .retour = { carte, n, etapes, modele } » (LISEZMOI § 13). Ce que l'artiste a fait
 //   lui-même n'est jamais remplacé.
-const COMPLETER_STUDIO = ['maquette', 'modele', 'animation'];
+const COMPLETER_STUDIO = ['modele', 'animation'];
 const nomEtapeStudio = k => ETAPES_STUDIO.find(e => e.k === k).n;
 const aPiecesStudio = o => !!(o && Array.isArray(o.pieces) && o.pieces.length);
 function etapeFaiteStudio(c, k) {
@@ -152,10 +152,6 @@ function recevoirRetourStudio(d, cle, r) {
     libre = {};
   for (const k of E) libre[k] = libreStudio(c, k);
   const poses = [];
-  if (libre.maquette && aPiecesStudio(r.maquette)) {
-    c.maquette = copie(r.maquette);
-    poses.push('maquette');
-  }
   if (libre.modele && aPiecesStudio(r.modele)) {
     const parties = c.modele && c.modele.parties;
     c.modele = copie(r.modele);
