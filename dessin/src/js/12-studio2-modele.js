@@ -1179,7 +1179,7 @@ function montrerModeleStudio(c, corps, champ) {
     corps.appendChild(r);
   }
   // (l'étape Animation, 12-studio6-animation.js : le modèle, joué par le kit, avec sa frise)
-  // (l'étape Final, 12-studio7-jeu.js : le même modèle joué, avec ses vérifications, puis l'envoi)
+  // (l'étape Simulation, 12-studio7-jeu.js : le même modèle joué, avec ses vérifications, puis l'envoi)
   const jeu = champ === 'jeu',
     animation = champ === 'animation' || jeu;
   champ = champ === 'maquette' ? 'maquette' : 'modele';
