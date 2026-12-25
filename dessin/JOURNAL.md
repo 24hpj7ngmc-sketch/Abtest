@@ -3,6 +3,14 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-25 — La maison du dragon (six niveaux, animée)
+- **Ce qui a changé** : demandée par Grand Dieu tout-puissant, sans croquis, construite en direct, puis validée par lui (« ce chantier-là est validé et clôturé »). La maison est un dragon couché, on entre par la gueule ; six niveaux ; cinq mouvements (`scenes` : il dort, il se réveille, il veille, la gueule se ferme et se rouvre, il fait la fête). Son dossier du Studio est rempli (carte SDRAGN) : Concept et Maquette sautés, c'est dit dans les notes.
+- **Fichiers** : `dessin/modeles/lobby/maison-dragon.js` (`cel.maison-dragon`, à ne pas confondre avec `cel.dragon`, le dragon du ciel du jeu), vignette, pages refaites, `dessin/test-studio.js` (la nouvelle carte est connue du test).
+- **Triangles** : 28 036 au niveau 1, 91 170 au niveau 6 (le palais actuel : 48 668). **Collisions, appartements** : aucun. **Emprise** : 21 m de rayon × (1 + 0,2 × (niveau − 1)).
+- **Jeu** : rien de touché, à sa demande.
+- **À vérifier** : la page 3D et le Studio ne rejouent pas les `scenes` (seul le Direct le fait) ; rien essayé dans le jeu ; fluidité sur un vrai téléphone non mesurée.
+- **Tests** : `SEUL=modeles,studio` ; garde-fou OK. **Sautés** : interface, Planche, Retoucher, outils, page 3D, volet.
+
 ## 2026-12-11 — Le Cahier de l'île entre dans l'Atelier
 - **Ce qui a changé** : le dessinateur a envoyé le « Cahier de l'île » (le livre du game design : sommaire, 76 pages, quatre tableaux) pour l'ajouter à l'Atelier. Il est rangé tel quel dans `dessin/cahier/` (en ligne : `/dessin/cahier/`). L'accueil a une carte « Cahier de l'île », sous les Dernières avancées : elle ouvre le livre dans la même fenêtre. Sur la couverture et le sommaire, un bouton « ‹ Retour à l'Atelier » ramène à la page d'où l'on vient (`?de=`, gardé pour la visite dans sessionStorage `cahier.de`). Le livre charge ses polices Fira Sans chez Google ; sans réseau, il prend la police du téléphone.
 - **Fichiers** : `dessin/cahier/` (index.html, tableau-1 à 4.html, img/ : environ 3 Mo), `dessin/src/js/13-accueil.js` (la carte `#acahier`), `dessin/test-outils.js`, `dessin/LISEZMOI.md` § 9, pages refaites.
