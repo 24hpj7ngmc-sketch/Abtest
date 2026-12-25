@@ -398,8 +398,9 @@
         }
         b.add(K.cyl(1.9, 1.6, 0.3, 12), { p: [0, 0.35, 0], c: 0xd8b86a, jit: 0.1 });
         [[0.75, 0.3, 0x5ac8b0, 0xb8f4e0], [-0.8, 0.35, 0xe06a4a, 0xffc090], [0, -0.75, 0x9a6ae0, 0xd8c0ff]].forEach(([x, z, c, c2], i) => {
-          b.add(K.lathe([[0.01, 0], [0.55, 0.22], [0.75, 0.75], [0.62, 1.35], [0.3, 1.8], [0.01, 1.95]], 10), { p: [x, 0.45, z], r: [0.12 * (i - 1), 0, -0.14 * x], c, c2, ch: 's', jit: 0.03 });
-          for (let q = 0; q < 6; q++) b.add(K.sph(0.14, 6, 4), { p: [x + Math.cos(q * 2.4) * 0.66, 0.95 + q * 0.16, z + Math.sin(q * 2.4) * 0.66], c: c2, jit: 0 });
+          const eclos = i === 0 && L >= 5; // il ne reste que la coquille du bébé
+          b.add(K.lathe(eclos ? [[0.01, 0], [0.55, 0.22], [0.75, 0.75], [0.7, 0.95], [0.6, 0.7], [0.01, 0.3]] : [[0.01, 0], [0.55, 0.22], [0.75, 0.75], [0.62, 1.35], [0.3, 1.8], [0.01, 1.95]], 10), { p: [x, 0.45, z], r: [0.12 * (i - 1), 0, -0.14 * x], c, c2, ch: 's', jit: 0.03 });
+          for (let q = 0; q < (eclos ? 1 : 6); q++) b.add(K.sph(0.14, 6, 4), { p: [x + Math.cos(q * 2.4) * 0.66, 0.95 + q * 0.16, z + Math.sin(q * 2.4) * 0.66], c: c2, jit: 0 });
         });
       });
     }
@@ -634,6 +635,85 @@
           if (i % 2) d.add(K.cyl(0.03, 0.03, 1.75, 3), { p: [Math.cos(a) * 0.65, -1.55, Math.sin(a) * 0.65], r: [0, -a, 0.85], c: 0x3a2a24, jit: 0 });
         }
       });
+    }
+    if (L >= 5) {
+      //: Il ouvre ses ailes en grand, au-dessus de toute la maison.
+      piece('les ailes ouvertes');
+      for (const s of [1, -1]) aile(s, [[5, 9.4, -0.5], [10, 16.5, -3.5], [15, 22.5, -2.5]], [[19.8, 16.5, -3.5], [19.2, 11, -6], [15.5, 8.2, -9], [9.5, 7.2, -10.5]], 1);
+    }
+    // un ruban de lave posé au sol, le long de points [x, z, demi-largeur] (en g)
+    const coulee = (P, y) => {
+      const c = K.curve(P, P.length * 4),
+        bord = k => c.map((p, i) => {
+          const q = c[Math.min(c.length - 1, i + 1)],
+            o = c[Math.max(0, i - 1)],
+            dx = q[0] - o[0],
+            dz = q[1] - o[1],
+            l = Math.hypot(dx, dz) || 1;
+          return [1, -1].map(s => [(p[0] + (s * k * p[2] * dz) / l) * g, 0, (p[1] - (s * k * p[2] * dx) / l) * g]);
+        });
+      for (const [k, h, c1, ch] of [[1.35, 0, 0x2c2028, 'm'], [1, 0.03, 0xff5a14, 'g'], [0.45, 0.06, 0xffc040, 'g']])
+        b.add(coudre(bord(k).map(R => R.map(p => [p[0], y * g + h * g, p[2]]))), { c: c1, ch, jit: 0 });
+    };
+    if (L >= 5) {
+      //: Je corrige : la lave était à l'envers, on ne la voyait pas.
+      //: La roche se fend et la lave coule tout autour de lui.
+      piece('la lave');
+      coulee([[-9.8, -12.5, 0.2], [-12, -9, 1.5], [-13.6, -5.5, 1.7], [-15, -2.5, 0.9], [-17.6, -1, 0.7]], 0.33);
+      coulee([[-10.5, -9, 0.15], [-8.5, -13, 0.6], [-6, -15.8, 0.9], [-5.6, -18, 0.6]], 0.33);
+      coulee([[10.6, 1.5, 0.15], [12, -1, 0.6], [12.1, -4.5, 0.75], [11.2, -8.5, 0.6], [8.4, -11.6, 0.15]], 0.33);
+      coulee([[-4.5, 8.6, 0.1], [-6.2, 10.8, 0.4], [-5.6, 13, 0.5], [-7.4, 15.4, 0.3]], 0.33);
+      for (let i = 0; i < 11; i++) {
+        const [x, z] = [[-10.4, -6.4], [-15.4, -5.6], [-12, -12], [-14.4, -8], [-8, -15.2], [10.4, -3], [10, -9.6], [-16.4, -3.2], [-4.6, -16.6], [-11.6, -3.4], [10.7, -6]][i];
+        b.add(K.rock((0.4 + rnd() * 0.45) * g, i + 60, 1, 0.3), { p: [x * g, 0.45 * g, z * g], c: 0x3a2c34, c2: ROC, jit: 0.1 });
+      }
+    }
+    if (L >= 5) {
+      //: Un œuf a éclos ! Le bébé dragon joue sur le museau de sa mère.
+      const po = [0, 8.15 * g, ZH + 6.3 * g],
+        bb = K.make(96),
+        c = 0x3fb8a4,
+        cl = 0x8ff0d8,
+        kb = 1.45 * g;
+      bb.group({ p: po, s: kb }, () => {
+        bb.add(K.sph(1, 10, 7), { p: [0, 0.85, 0], s: [0.62, 0.8, 0.6], c, c2: cl, jit: 0.06 });
+        bb.add(K.sph(1, 8, 6), { p: [0, 0.8, 0.2], s: [0.44, 0.64, 0.46], c: 0xf6e8c0, jit: 0.03 });
+        bb.add(K.sph(1, 10, 7), { p: [0, 1.95, 0.12], s: [0.6, 0.52, 0.56], c, c2: cl, jit: 0.06 });
+        bb.add(K.box(0.62, 0.36, 0.6, 0.75, 0.7), { p: [0, 1.82, 0.72], c: cl, jit: 0.05 });
+        for (const s of [1, -1]) {
+          bb.add(K.sph(0.17, 8, 6), { p: [s * 0.36, 2.08, 0.55], c: 0xffd850, ch: 'g', jit: 0 });
+          bb.add(K.sph(0.085, 6, 5), { p: [s * 0.38, 2.08, 0.69], c: 0x141018, jit: 0 });
+          bb.add(K.cone(0.12, 0.55, 5), { p: [s * 0.3, 2.55, -0.1], r: [-0.35, 0, -s * 0.3], c: T.corne, jit: 0.04 });
+          bb.add(K.sph(1, 7, 5), { p: [s * 0.52, 0.4, 0.16], s: [0.27, 0.36, 0.4], c, jit: 0.06 });
+          bb.add(K.box(0.36, 0.2, 0.62, 0.8, 0.8), { p: [s * 0.55, 0.1, 0.42], c: cl, jit: 0.05 });
+          bb.add(K.tube([[s * 0.5, 1.15, 0.2], [s * 0.72, 0.95, 0.5], [s * 0.6, 1.02, 0.75]], [0.13, 0.11, 0.07], 5), { c, jit: 0.05 });
+        }
+        bb.add(K.tube(K.curve([[0, 0.45, -0.4], [0.5, 0.25, -1], [1.1, 0.35, -0.9], [1.35, 0.8, -0.6]], 8), [0.34, 0.3, 0.26, 0.22, 0.18, 0.14, 0.1, 0.06, 0], 6), { c, c2: cl, jit: 0.06 });
+        for (let i = 0; i < 4; i++) bb.add(K.cone(0.13, 0.4, 4), { p: [0, 2.45 - i * 0.5, -0.42 - (i > 0 ? 0.12 : 0)], r: [-0.8, 0, 0], c: 0xffb060, jit: 0.04 });
+      });
+      parts.push({ name: 'bebe', b: bb, parent: 'body', pivot: po, anim: [{ k: 'rot', axis: 'z', amp: 0.09, sp: 2.2 }, { k: 'pos', axis: 'y', amp: 0.12 * g, sp: 4.4, abs: true }] });
+      for (const s of [1, -1]) {
+        const ab = K.make(97),
+          pv = [po[0] + s * 0.35 * kb, po[1] + 1.3 * kb, po[2] - 0.4 * kb],
+          q = (x, y, z) => [pv[0] + s * x * kb, pv[1] + y * kb, pv[2] + z * kb],
+          bout = [q(1.15, 0.95, -0.2), q(1.5, 0.2, -0.3), q(1.05, -0.2, -0.35), q(0.45, -0.35, -0.2)];
+        ab.add(K.face([q(0, 0, 0)].concat(bout), { dbl: true }), { c: 0xffa860, c2: 0xffd890, jit: 0.04 });
+        ab.add(K.tube([q(0, 0, 0), bout[0], q(1.2, 1.15, -0.15)], [0.09 * kb, 0.06 * kb, 0], 5), { c, jit: 0 });
+        parts.push({ name: s > 0 ? 'aileD' : 'aileG', b: ab, parent: 'bebe', pivot: pv, anim: [{ k: 'rot', axis: 'z', amp: 0.45, sp: 7, ph: s > 0 ? 0 : PI }] });
+      }
+    }
+    if (L >= 5) {
+      //: Dedans, un vrai trésor de dragon s'entasse à côté du foyer.
+      for (const [x, z, r] of [[-3.9, -9.6, 1.5], [3.6, -9.8, 1.2]])
+        d.group({ p: [x * g, F, z * g], s: r * g * 0.62 }, () => {
+          d.add(K.lathe([[1.6, 0], [1.2, 0.45], [0.6, 0.95], [0.01, 1.2]], 10), { c: 0xc9952a, c2: ORL, ch: 's', jit: 0.16 });
+          for (let i = 0; i < 12; i++) {
+            const a = i * 2.4,
+              q = 0.3 + 0.1 * i;
+            d.add(K.cyl(0.2, 0.2, 0.06, 6), { p: [Math.cos(a) * q, 1.22 - q * 0.75, Math.sin(a) * q], r: [0.4 * Math.sin(a * 3), 0, 0.4 * Math.cos(a * 2)], c: ORL, ch: 's', jit: 0.04 });
+          }
+          for (let i = 0; i < 4; i++) d.add(K.oct(0.22), { p: [Math.cos(i * 1.7) * 0.7, 0.95, Math.sin(i * 1.7) * 0.7], c: [0xff4a6a, 0x4ad0ff, 0x6af08a, 0xc07aff][i], c2: 0xffffff, ch: 'g', jit: 0 });
+        });
     }
     //@CORPS
     return {
