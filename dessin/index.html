@@ -1102,6 +1102,13 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct .dioutils button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:rgba(14,16,20,.72);color:var(--a-tx2)}
 #direct .dioutils button.on{color:var(--a-ac)}
 #direct.sansmodele .dioutils{display:none}
+/* le mouvement joué (bas gauche) ; en bleu, celui qu'on garde */
+#discene{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:8px;min-width:0;max-width:calc(100% - 222px);height:44px;padding:0 13px 0 11px;border-radius:12px;background:rgba(14,16,20,.72);color:var(--a-tx2);font-size:14px;font-weight:600}
+#discene span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#discene .ico{flex:none}
+#discene.on{color:var(--a-ac)}
+#discene[hidden],#direct.sansmodele #discene{display:none}
+#direct.plein #discene{left:calc(10px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;max-width:calc(100% - 226px - env(safe-area-inset-left) - env(safe-area-inset-right))}
 /* le bouton « Actualiser » (la flèche tourne pendant la relecture) et le bouton du plein écran (deux icônes : entrer, sortir) */
 #direct .dioutils #diactu.charge .ico{animation:tourne .7s linear infinite}
 #direct .dioutils #diplein .ico:last-child,#direct .dioutils #diplein.on .ico:first-child{display:none}
@@ -1164,47 +1171,36 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct .dichj>b{color:var(--a-tx3);font-size:12px;font-weight:650;letter-spacing:.04em}
 #direct .dichn{flex:none;min-height:44px;padding:7px 12px;border-radius:10px;background:var(--a-s1);color:var(--a-tx2);font-size:13.5px;line-height:1.35;text-align:left}
 #direct .dichj>b+.dichn{color:var(--a-tx);box-shadow:inset 2px 0 0 var(--a-ac)}
-/* en plein écran (25/12, sa demande) : debout, le code en haut, sous « Claude réfléchit… » (depuis quand à sa droite), et le texte de Claude en bas */
-#direct .dinote{display:none}
+/* en plein écran (25/12, sa demande) : le code et le texte de Claude sont deux bulles posées sur la 3D ; on les déplace au doigt (le code par
+   son titre), leur coin change leur taille ; places et tailles : bullesChantier. « Depuis quand » est à droite de « Claude réfléchit… » */
+#direct .dinote,#direct .dicoin{display:none}
+#direct.plein.chantier .dihisto{display:none}
 #direct.plein.chantier .ditete{flex-flow:row wrap;align-items:baseline;column-gap:10px}
 #direct.plein.chantier .dil1{flex:0 0 100%}
 #direct.plein.chantier .diphrase{flex:0 1 auto;min-width:0;max-width:60%}
 #direct.plein.chantier .diquand{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#direct.plein.chantier .dinote{display:block;box-sizing:border-box;max-height:calc(var(--hn,3)*21px + 16px);margin:0;padding:0;overflow:hidden;border:8px solid rgba(14,16,20,.74);border-width:8px 12px;border-radius:12px;background:rgba(14,16,20,.74);background-clip:padding-box;box-shadow:-2px 0 0 var(--a-ac);color:var(--a-tx);font-size:15px;line-height:21px;}
-#direct .dinote:has(span:empty):has(i:empty){display:none!important}
-#direct .dinote i{font-style:normal;color:transparent;text-shadow:none}
+#direct.plein.chantier .dioutils{z-index:6}
+#direct.plein.chantier :is(.dinote,.dicode){position:absolute;z-index:3;box-sizing:border-box;margin:0;border-radius:16px;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.34)) 50% 4px/36px 4px no-repeat border-box,rgba(14,16,20,.78);touch-action:none;cursor:grab}
+#direct.plein.chantier :is(.dinote,.dicode).tenu{cursor:grabbing;box-shadow:0 0 0 2px var(--a-ac),0 10px 26px rgba(0,0,0,.45)}
+#direct.plein.chantier .dinote{display:block;padding:0;border:solid transparent;border-width:12px 14px 8px;overflow:hidden;color:var(--a-tx);font-size:15px;line-height:21px}
+#direct .dinote:has(span:empty):has(i:empty),#direct .dinote:has(span:empty):has(i:empty)+.dicoin,#direct .dicode[hidden]+.dicoin{display:none!important}
+#direct .dinote i{font-style:normal;color:transparent}
 #direct .dinote .dipasse{display:none;color:var(--a-tx3)}
 #direct .dinote .dipasse p{margin:0}
 #direct.grandn .dinote .dipasse{display:block}
-#direct.plein.chantier.grandn .dinote{height:calc(var(--hn,3)*21px + 16px)}
-/* les tailles se choisissent en glissant les bords (25/12, sa demande) : sous le code et au-dessus du texte (debout), sous le texte et entre la 3D et le panneau (couché) */
-#direct .dibord{display:none;touch-action:none;pointer-events:auto}
-#direct .dibord::after{content:"";position:absolute;left:50%;top:50%;width:48px;height:5px;margin:-2.5px 0 0 -24px;border-radius:3px;background:rgba(255,255,255,.4)}
-#direct .dibord.tenu::after{background:var(--a-ac)}
-#direct.plein.chantier #dibordc{display:block;position:relative;flex:0 0 100%;height:36px;margin:-13px 0 -26px;cursor:ns-resize}
-#direct.plein.chantier #dibordn{display:block;position:absolute;left:0;right:0;top:-24px;height:36px;cursor:ns-resize}
-#direct.plein.chantier .ditete .dicode{flex:0 0 100%;margin:6px 0 0}
-#direct.plein.chantier.grandc .dicode pre{height:var(--hc);max-height:none}
 #direct .dinote.ecrit span{box-shadow:2px 0 0 var(--a-ac)}
-#direct.plein.chantier .dihisto{display:block;position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:2;padding:0;overflow:visible;pointer-events:none}
-#direct.plein.chantier :is(.dihtitre,.dichl,#dichk,.dichj){display:none}
-#direct.plein.chantier .dichantier{position:relative;padding:0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left))}
-#direct.plein.chantier .dicode{border-color:rgba(255,255,255,.1);background:rgba(14,16,20,.74)}
-#direct.plein.chantier .dicode pre{pointer-events:auto}
-/* couché : la moitié droite pour le message (en haut) et le code (dessous, toute la hauteur), en plus grand ; l'état et la 3D à gauche.
-   --dp : la largeur du panneau, choisie en glissant son bord (#dibord) */
+#direct.plein.chantier .dicode{grid-template-rows:auto minmax(0,1fr);border-color:transparent}
+#direct.plein.chantier .dicode>:not(pre){padding-top:12px}
+#direct.plein.chantier .dicode pre{max-height:none;cursor:auto}
+/* le coin : 44 px pour le doigt, un arc de 14 px */
+#direct.plein.chantier .dicoin{display:block;position:absolute;z-index:3;width:44px;height:44px;margin:-32px 0 0 -32px;touch-action:none;cursor:nwse-resize}
+#direct .dicoin::after{content:"";position:absolute;right:14px;bottom:14px;width:13px;height:13px;border:solid rgba(255,255,255,.55);border-width:0 3px 3px 0;border-radius:0 0 13px 0}
+#direct .dicoin.tenu::after{border-color:var(--a-ac)}
 @media (orientation:landscape){
-  #direct.plein.chantier .ditete{right:var(--dp,50vw);padding-right:12px;background:none}
+  #direct.plein.chantier .ditete{right:50%;padding-right:12px;background:none}
   #direct.plein.chantier .ditete::before{content:"";position:absolute;z-index:-1;left:0;top:0;bottom:0;width:100vw;background:linear-gradient(rgba(14,16,20,.82),rgba(14,16,20,.5) 62%,rgba(14,16,20,0))}
-  #direct.plein.chantier .dinote{position:absolute;left:100%;top:calc(10px + var(--sat));width:calc(var(--dp,50vw) - 10px - env(safe-area-inset-right));height:calc(var(--hn,3)*24px + 16px)!important;max-height:none;font-size:17px;line-height:24px}
-  #direct.plein.chantier #dibord{display:block;position:absolute;z-index:4;top:0;bottom:0;right:var(--dp,50vw);width:44px;margin-right:-10px;cursor:ew-resize}
-  #direct.plein.chantier #dibord::after{left:auto;right:15px;width:5px;height:56px;margin:-28px 0 0}
-  #direct.plein.chantier #dibordn{z-index:5;left:calc(100% + 34px);right:auto;width:calc(var(--dp,50vw) - 44px - env(safe-area-inset-right));top:calc(var(--sat) + var(--hn,3)*24px + 13px);height:34px}
-  #direct.plein.chantier #dibordc{display:none}
-  #direct.plein.chantier .dihisto{left:calc(100vw - var(--dp,50vw));top:calc(var(--sat) + var(--hn,3)*24px + 34px)}
-  #direct.plein.chantier .dichantier{height:100%;padding-left:0}
-  #direct.plein.chantier .dicode{grid-template-rows:auto minmax(0,1fr);height:100%}
-  #direct.plein.chantier .dicode pre{height:auto!important;max-height:none;font-size:13px}
+  #direct.plein.chantier .dinote{font-size:17px;line-height:24px}
+  #direct.plein.chantier .dicode pre{font-size:13px}
 }
 #direct .dichimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--a-s1);pointer-events:none}
 @media (orientation:landscape){
@@ -32170,7 +32166,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=154;
+const NUMERO_ATELIER=155;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -36103,6 +36099,7 @@ window.DIRECT = { DI, verifier: verifierDirect, derniere: derniereDirect, plein:
 // jamais dans le dépôt (il est public). « dossier:… » lit les mêmes fichiers dans un dossier du site (les essais).
 // Une fiche : { session, titre, qui, etat (encours, pense, fini), pense (ce que le Claude cherche), n (le dernier lot), heure }. Un lot : { n, d } ; d = base64(gzip(JSON)), une liste de groupes
 // { t (heure), ph (phrase), a: { s (fichier), m (lignes enlevées), x (lignes écrites), n (combien) }, no (une note du journal de bord), o: [opérations] } : { o:'+', id, b, v, i, c, m, l } (une pièce), { o:'-', id } (enlevée), { o:'img', src }.
+// Un modèle animé (direct_modele.js) : pt = la part d'une pièce, { o:'parts', L } la table des parts, { o:'scene', id, nom, d, n, P } une scène.
 const CH = {
 cle: 'atelier.direct.flux',
 src: null,
@@ -36118,6 +36115,12 @@ anim: [],
 cours: null,
 // l'image montrée : depuis quand (elle reste 3 secondes)
 tImg: -1e9,
+// les mouvements : les parts (un groupe chacune, null : pas encore monté), les scènes, celle qu'on garde (null : toutes à la suite)
+parts: new Map(),
+scenes: new Map(),
+scene: null,
+joue: null,
+ecrit: null,
 // le plein écran : le décalage de l'image, vers la place laissée libre
 ox: 0,
 oy: 0,
@@ -36295,6 +36298,9 @@ function viderChantier() {
 for (const b of CH.blocs) if (b.mesh) b.mesh.geometry.dispose();
 for (const a of CH.anim) a.mesh.geometry.dispose();
 if (CH.racine) while (CH.racine.children.length) CH.racine.remove(CH.racine.children[0]);
+CH.parts.clear();
+CH.scenes.clear();
+CH.scene = CH.joue = null;
 Object.assign(CH, { lu: 0, G: [], P: [], vivant: new Map(), blocs: [], anim: [], k: 0, kVu: 0, mode: 'direct', auto: true, boite: null, neuf: true, cours: null, gVu: undefined, tImg: -1e9 });
 }
 function ajouterGroupe(g) {
@@ -36303,6 +36309,13 @@ g.P = [];
 g.ote = [];
 for (const o of g.o || []) {
 if (o.o === 'img') g.img = String(o.src).startsWith('data:image/') ? o.src : '';
+if (o.o === 'parts') poserParts(o.L);
+if (o.o === 'scene') {
+CH.scenes.set(o.id, o);
+// le mouvement que Claude vient d'écrire se joue aussitôt (le premier, s'il en a changé plusieurs)
+if (CH.neuf === false && !CH.scenes.has(CH.ecrit)) CH.ecrit = o.id;
+}
+if (o.o === '-') CH.scenes.delete(o.id);
 const vieux = (o.o === '+' || o.o === '-') && CH.vivant.get(o.id);
 if (vieux) {
 vieux.g1 = n;
@@ -36316,8 +36329,10 @@ p.g1 = Infinity;
 g.P.push(p);
 CH.vivant.set(o.id, p);
 CH.P.push(p);
-let b = CH.blocs[CH.blocs.length - 1];
-if (!b || b.n + p.n > CH_BLOC) CH.blocs.push((b = { n: 0, P: [], mesh: null, forme: false }));
+// un bloc ne mélange pas les parts : chacune bouge seule
+p.pt = o.pt || 'body';
+let b = CH.blocs.filter(b => b.pt === p.pt).pop();
+if (!b || b.n + p.n > CH_BLOC) CH.blocs.push((b = { n: 0, P: [], mesh: null, forme: false, pt: p.pt }));
 p.de = b.n;
 p.bloc = b;
 b.n += p.n;
@@ -36395,7 +36410,7 @@ return m;
 function formerBloc(b) {
 if (!b.forme) {
 if (b.mesh) {
-CH.racine.remove(b.mesh);
+b.mesh.parent.remove(b.mesh);
 b.mesh.geometry.dispose();
 }
 const pos = new Float32Array(b.n * 3),
@@ -36407,7 +36422,7 @@ nor.set(p.nor, p.de * 3);
 col.set(p.col, p.de * 3);
 }
 b.mesh = meshChantier(pos, nor, col, new Uint32Array(b.n));
-CH.racine.add(b.mesh);
+partChantier(b.pt).dedans.add(b.mesh);
 b.forme = true;
 }
 const ix = b.mesh.geometry.index;
@@ -36441,6 +36456,103 @@ CH.boite = mn && { min: mn, max: mx };
 CH.tris = tris;
 majChantier();
 }
+// ---------------------------------------------------------------- les mouvements
+// une part : un groupe posé sur son pivot (dans celui de son parent, comme K.inst), et dedans ses pièces, qui gardent les mesures du modèle
+function partChantier(nom) {
+let q = CH.parts.get(nom);
+if (!q) {
+q = { g: new THREE.Group(), dedans: new THREE.Group(), repos: [0, 0, 0], anim: [], v: null };
+q.g.add(q.dedans);
+CH.racine.add(q.g);
+CH.parts.set(nom, q);
+}
+return q;
+}
+function poserParts(L) {
+const T = new Map(L.map(x => [x[0], x]));
+for (const [nom, parent, pivot, anim] of L) {
+const q = partChantier(nom),
+a = T.get(parent),
+pp = a ? a[2] : [0, 0, 0];
+(a && a[0] !== nom ? partChantier(parent).g : CH.racine).add(q.g);
+q.repos = pivot.map((v, i) => v - pp[i]);
+q.dedans.position.set(-pivot[0], -pivot[1], -pivot[2]);
+q.anim = anim;
+}
+}
+const REPOS_PART = [0, 0, 0, 0, 0, 0, 1, 1, 1, 1];
+// une valeur d'une scène à l'instant u (0 à 1, en boucle) : une courbe lisse (Catmull-Rom) entre les poses reçues
+function valeurScene(c, u) {
+if (typeof c === 'number') return c;
+const n = c.length,
+x = u * n,
+i = Math.floor(x),
+f = x - i,
+[a, b, d, e] = [c[(i + n - 1) % n], c[i % n], c[(i + 1) % n], c[(i + 2) % n]];
+return b + 0.5 * f * (d - a + f * (2 * a - 5 * b + 4 * d - e + f * (3 * (b - d) + e - a)));
+}
+// à chaque image : les anim du kit (K.pose), et la scène par-dessus ; d'une scène à l'autre, une demi-seconde de fondu
+function bougerParts(t) {
+const S = [...CH.scenes.values()];
+let j = CH.joue;
+if (!S.length) j = CH.joue = null;
+else {
+const garde = CH.scenes.get(CH.scene),
+ecrit = CH.scenes.get(CH.ecrit);
+CH.ecrit = null;
+let s = garde || ecrit || (j && CH.scenes.get(j.s.id)) || S[0];
+if (!garde && !ecrit && j && s === j.s && t - j.t >= s.d) s = S[(S.indexOf(s) + 1) % S.length];
+if (!j || s !== j.s || (!garde && t - j.t >= s.d)) {
+for (const q of CH.parts.values()) q.de = q.v;
+j = CH.joue = { s, t, fondu: !!j };
+majScene();
+}
+}
+const u = j ? ((t - j.t) / j.s.d) % 1 : 0,
+f = j && j.fondu ? Math.min(1, (t - j.t) / 0.5) : 1,
+k = f * f * (3 - 2 * f);
+for (const [nom, q] of CH.parts) {
+const P = j && j.s.P[nom];
+if (!P && !q.v && !q.anim.length) continue;
+const v = (q.v = REPOS_PART.map((r, i) => {
+let b = P ? valeurScene(P[i], u) : r;
+// la courbe dépasse un peu : une échelle ne passe pas sous zéro
+if (i > 5) b = Math.max(0, b);
+return k < 1 && q.de ? q.de[i] + (b - q.de[i]) * k : b;
+})),
+m = { rot: v.slice(0, 3), pos: v.slice(3, 6), scl: v.slice(6, 9) };
+for (const a of q.anim) {
+const i = 'xyz'.indexOf(a.axis),
+w = t * (a.sp || 1) + (a.ph || 0),
+x = (a.base || 0) + (a.spin ? w : (a.abs ? Math.abs(Math.sin(w)) : Math.sin(w)) * (a.amp === undefined ? 1 : a.amp) * v[9]);
+if (a.k === 'scl') m.scl[i] *= 1 + x;
+else (m[a.k] || m.rot)[i] += x;
+}
+q.g.position.set(q.repos[0] + m.pos[0], q.repos[1] + m.pos[1], q.repos[2] + m.pos[2]);
+q.g.rotation.set(...m.rot);
+// une échelle nulle n'a pas d'inverse : la part se cache
+q.g.visible = m.scl.every(x => Math.abs(x) > 0.002);
+if (q.g.visible) q.g.scale.set(...m.scl);
+}
+}
+// le bouton des mouvements : toucher garde la scène suivante ; après la dernière, elles s'enchaînent de nouveau
+function sceneSuivante() {
+const L = [...CH.scenes.keys()],
+i = L.indexOf(CH.scene);
+CH.scene = i + 1 < L.length ? L[i + 1] : null;
+if (CH.scene) bougerParts(performance.now() / 1000);
+majScene();
+}
+function majScene() {
+const b = $('#discene'),
+s = CH.joue && CH.scenes.get(CH.joue.s.id);
+if (!b) return;
+b.hidden = !s;
+if (!s) return;
+b.lastChild.textContent = s.nom;
+b.classList.toggle('on', !!CH.scene);
+b.setAttribute('aria-label', (CH.scene ? 'Mouvement gardé : ' : 'Les mouvements à la suite : ') + s.nom + '. Toucher pour le suivant');
+}
 // une pièce monte de bas en haut (l'index, trié par hauteur, s'allonge) ; celle qu'elle remplace rougit, puis s'efface par le bas
 let CH_VIF = null,
 CH_ROUGE = null;
@@ -36468,7 +36580,7 @@ const m = meshChantier(p.pos, p.nor, p.col, ix);
 m.material = neuf ? CH_VIF : CH_ROUGE;
 m.geometry.index.count = neuf ? 0 : p.n;
 m.visible = !neuf;
-CH.racine.add(m);
+partChantier(p.pt).dedans.add(m);
 if (neuf) p.anim = true;
 CH.anim.push({ p, mesh: m, neuf, t, d, corrige });
 };
@@ -36492,7 +36604,7 @@ if (x.neuf) {
 x.p.anim = false;
 x.p.bloc.sale = true;
 }
-CH.racine.remove(x.mesh);
+x.mesh.parent.remove(x.mesh);
 x.mesh.geometry.dispose();
 return false;
 });
@@ -36531,6 +36643,7 @@ CH.cours = { g: x, fin: ici + d, d };
 if (k >= N && CH.mode === 'film') CH.mode = 'direct';
 }
 if (CH.anim.length) finirAnims(ici);
+bougerParts(ici / 1000);
 for (const b of CH.blocs) if (b.sale || !b.forme) formerBloc(b);
 const v = DI.vue;
 const z = placeLibre();
@@ -36592,19 +36705,31 @@ renderer.render(DI.scene, DI.cam);
 c.getContext('2d').drawImage(cv, 0, 0);
 CH.images = (CH.images || 0) + 1;
 }
-// en plein écran, le journal et le code sont posés sur la 3D : en bas (téléphone debout) ou à droite (couché). Rend le milieu et la
-// taille de ce qui reste libre ; mesuré deux fois par seconde (null : rien à éviter)
+// en plein écran, la 3D se met au milieu du plus grand espace que l'en-tête, les deux bulles et les boutons laissent libre ;
+// mesuré deux fois par seconde (null : rien d'assez grand, elle reste au milieu de l'écran)
 function placeLibre() {
 if (!DI.plein) return (CH.libre = null);
 const t = performance.now();
 if (CH.libre && t < CH.libre.t) return CH.libre;
-const v = $('#dicv').getBoundingClientRect(),
-p = $('#dichantier').getBoundingClientRect(),
-haut = Math.max(0, $('#direct .ditete').getBoundingClientRect().bottom - v.top - 20),
-droite = v.width > v.height && p.height ? p.left - v.left : v.width,
-bas = v.width > v.height || !p.height ? v.height : p.top - v.top;
-if (bas - haut < 80 || droite < 80) return (CH.libre = null);
-return (CH.libre = { x: droite / 2, y: (haut + bas) / 2, w: droite, h: bas - haut, t: t + 500 });
+const W = innerWidth,
+H = innerHeight,
+O = ['#direct .ditete', '#dicode', '#dinote', '#direct .dioutils'].map((s, i) => ((r = $(s).getBoundingClientRect()) => ({ g: r.left, h: r.top, d: r.right, b: r.bottom - (i ? 0 : 20) }))()).filter(o => o.d > o.g && o.b > o.h),
+X = [0, W, ...O.flatMap(o => [o.g, o.d])],
+Y = [0, H, ...O.flatMap(o => [o.h, o.b])];
+let m = null;
+for (const g of X)
+for (const d of X)
+if (d - g >= 110)
+for (const h of Y)
+for (const b of Y) {
+const w = d - g,
+k = b - h;
+if (k < 110 || O.some(o => o.g < d && g < o.d && o.h < b && h < o.b)) continue;
+const note = w * k * Math.sqrt(Math.min(w / k, k / w));
+if (!m || note > m.note) m = { x: (g + d) / 2, y: (h + b) / 2, w, h: k, note };
+}
+if (m) m.t = t + 500;
+return (CH.libre = m);
 }
 // ---------------------------------------------------------------- l'onglet
 function construireChantier() {
@@ -36646,13 +36771,17 @@ e.id = 'dicode';
 e.hidden = true;
 e.append(cree('b', '', ''), cree('span', '', ''), cree('pre', '', ''));
 p.append(e, j, r, l);
-// la dernière note, pour le plein écran (sa place et celle du code : rangerPlein)
+// la dernière note, pour le plein écran (bullesChantier)
 const no = cree('p', 'dinote');
 no.id = 'dinote';
 no.append(cree('div', 'dipasse'), cree('span', '', ''), cree('i', '', ''));
 $('#direct .dihisto').appendChild(p);
 $('#direct .ditete').appendChild(no);
-borderChantier();
+const sc = btnAcc('', sceneSuivante, ico('lecture'), cree('span', '', ''));
+sc.id = 'discene';
+sc.hidden = true;
+$('#direct .dioutils').after(sc);
+bullesChantier();
 const im = cree('img', 'dichimg');
 im.id = 'dichimg';
 im.alt = 'Image de l’étape';
@@ -36663,81 +36792,105 @@ $('#dicv').addEventListener('pointerdown', touche);
 $('#dicv').addEventListener('wheel', touche, { passive: true });
 $('#dicentre').addEventListener('click', () => (CH.auto = true));
 }
-// où vont le code et le texte (25/12, sa demande) : debout en plein écran, le code en haut et le texte en bas ; couché, l'inverse
-function rangerPlein() {
-const haut = $('#direct .ditete'),
-bas = $('#dichantier'),
-debout = DI.plein && innerWidth <= innerHeight,
-code = debout ? haut : bas;
-if ($('#dicode').parentNode === code && $('#dibordc').parentNode === code) return;
-if (debout) haut.append($('#dicode'), $('#dibordc'));
-else bas.prepend($('#dicode'), $('#dibordc'));
-(debout ? bas : haut).append($('#dinote'), $('#dibordn'));
-}
-// les tailles du plein écran, en glissant les bords : le texte (hp, hl : ses lignes, debout et couché), le code (hc : pixels, debout) et
-// le panneau (dp : % de l'écran, couché) ; gardées pour la prochaine fois
-function borderChantier() {
-const cle = 'atelier.direct.tailles',
+// le code et le texte, deux bulles en plein écran (25/12, sa demande) : on les déplace au doigt (le code par son titre), leur coin
+// change leur taille ; places et tailles gardées à part debout (d) et couché (c). Hors du plein écran, le code reprend sa place dans l'onglet
+function bullesChantier() {
+const cle = 'atelier.direct.bulles',
 p = $('#direct'),
-couche = () => innerWidth > innerHeight,
-borne = (x, a, b) => Math.round(Math.min(Math.max(a, b), Math.max(a, x)) * 10) / 10,
-T = { hp: 3, hl: 3, hc: 0, dp: 50 };
+B = { code: $('#dicode'), note: $('#dinote') },
+coin = {},
+sens = () => (innerWidth > innerHeight ? 'c' : 'd');
+let T = { d: {}, c: {} };
 try {
-const L = JSON.parse(localStorage.getItem(cle)) || {};
-for (const k in T) if (L[k] > 0) T[k] = +L[k];
+const L = JSON.parse(localStorage.getItem(cle));
+if (L && L.d && L.c) T = L;
 } catch (_) {}
-CH.tailles = T;
-const mettre = () => {
-rangerPlein();
-const n = couche() ? T.hl : T.hp;
-p.style.setProperty('--dp', T.dp + 'vw');
-p.style.setProperty('--hn', n);
-p.style.setProperty('--hc', T.hc + 'px');
-p.classList.toggle('grandn', n > 3 || (n < 3 && !couche()));
-p.classList.toggle('grandc', T.hc > 0);
+// l'écran sans l'encoche, et la place de départ : debout le code en haut et le texte en bas, couché les deux à droite
+const ecran = () => {
+const o = $('#direct .dioutils').getBoundingClientRect(),
+t = getComputedStyle($('#direct .ditete'));
+return { g: parseFloat(t.paddingLeft) - 16 || 0, h: parseFloat(t.paddingTop) - 10 || 0, d: o.right + 10, b: o.bottom + 12, o: o.top, og: o.left };
+},
+depart = (n, E) => {
+if (sens() === 'c') {
+const x = innerWidth / 2;
+return n === 'note' ? { x, y: E.h + 10, w: E.d - x - 10, h: 92 } : { x, y: E.h + 108, w: E.d - x - 10, h: E.o - E.h - 116 };
+}
+const w = E.d - E.g - 20;
+return n === 'note' ? { x: E.g + 10, y: E.o - 91, w, h: 83 } : { x: E.g + 10, y: E.h + 66, w, h: 134 };
+},
+borne = (x, a, b) => Math.round(Math.max(a, Math.min(b, x))),
+placer = () => {
+if (!DI.plein) {
+if (B.code.parentNode === p) {
+$('#dichantier').prepend(B.code);
+B.code.removeAttribute('style');
+}
+return;
+}
+if (B.code.parentNode !== p) p.append(B.code, coin.code, B.note, coin.note);
+const E = ecran();
+for (const n in B) {
+const v = T[sens()][n] || depart(n, E),
+w = borne(v.w, 130, E.d - E.g - 8),
+x = borne(v.x, E.g + 4, E.d - w - 4),
+// jamais sous les boutons : son coin ne s'attraperait plus
+bas = x + w + 12 > E.og ? E.o - 4 : E.b,
+h = borne(v.h, n === 'note' ? (sens() === 'c' ? 44 : 41) : 74, bas - E.h - 8),
+y = borne(v.y, E.h + 4, bas - h - 4);
+Object.assign(B[n].style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+Object.assign(coin[n].style, { left: x + w + 'px', top: y + h + 'px' });
+}
+p.classList.toggle('grandn', B.note.clientHeight > (sens() === 'c' ? 24 : 21) * 3.5);
 CH.libre = null;
 calerNote();
 },
-haut = s => $(s).getBoundingClientRect().top,
-// un bord : l'état de départ, puis ce que donne le doigt déplacé de (x, y)
-bord = (id, ou, debut, bouge) => {
-const b = cree('div', 'dibord');
-b.id = id;
-b.setAttribute('aria-hidden', 'true');
-ou.appendChild(b);
+// e : ce qu'on touche ; bouge(départ, x, y) rend la nouvelle place
+prendre = (e, n, bouge) => {
 let d = null;
-b.addEventListener('pointerdown', e => {
-d = { x: e.clientX, y: e.clientY, v: debut() };
-b.classList.add('tenu');
-b.setPointerCapture(e.pointerId);
-e.preventDefault();
+e.addEventListener('pointerdown', q => {
+if (!DI.plein || d || q.target.closest('pre')) return;
+const s = B[n].style;
+d = { x: q.clientX, y: q.clientY, v: { x: parseFloat(s.left), y: parseFloat(s.top), w: parseFloat(s.width), h: parseFloat(s.height) }, id: q.pointerId };
+for (const x of [B[n], coin[n]]) {
+x.classList.add('tenu');
+x.style.zIndex = 4;
+}
+for (const x in B) if (x !== n) B[x].style.zIndex = coin[x].style.zIndex = '';
+e.setPointerCapture(q.pointerId);
+q.preventDefault();
 });
-b.addEventListener('pointermove', e => {
-if (!d) return;
-bouge(d.v, e.clientX - d.x, e.clientY - d.y);
-mettre();
+e.addEventListener('pointermove', q => {
+if (!d || q.pointerId !== d.id) return;
+T[sens()][n] = bouge(d.v, q.clientX - d.x, q.clientY - d.y);
+placer();
 });
-const lache = () => {
-if (!d) return;
+const lache = q => {
+if (!d || q.pointerId !== d.id) return;
 d = null;
-b.classList.remove('tenu');
+B[n].classList.remove('tenu');
+coin[n].classList.remove('tenu');
+// ce qui est gardé est ce qu'on voit (dans l'écran), pas jusqu'où le doigt est allé
+const s = B[n].style;
+if (T[sens()][n]) T[sens()][n] = { x: parseFloat(s.left), y: parseFloat(s.top), w: parseFloat(s.width), h: parseFloat(s.height) };
 try {
 localStorage.setItem(cle, JSON.stringify(T));
 } catch (_) {}
 };
-for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(x, lache);
+for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(x, lache);
 };
-// il reste toujours de la place pour la 3D (140 px debout) et pour le code (90 px couché)
-const libre = () => haut('#dinote') - $('#dicode').getBoundingClientRect().bottom - 140;
-bord('dibord', p, () => T.dp, (v, x) => (T.dp = borne(v - (x * 100) / innerWidth, 25, 75)));
-bord('dibordn', $('#direct .ditete'), () => (couche() ? { n: T.hl } : { n: $('#dinote').clientHeight / 21, m: ($('#dinote').clientHeight + libre()) / 21 }), (v, x, y) => {
-if (couche()) T.hl = Math.round(borne(v.n + y / 24, 1, Math.floor((innerHeight - 64 - 34 - 90) / 24)));
-else T.hp = Math.round(borne(v.n - y / 21, 1, Math.floor(v.m)));
-});
-bord('dibordc', p, () => ({ h: $('#dicode pre').offsetHeight, m: $('#dicode pre').offsetHeight + libre() }), (v, x, y) => (T.hc = borne(v.h + y, 36, v.m)));
-CH.ranger = mettre;
-addEventListener('resize', mettre);
-mettre();
+for (const n in B) {
+coin[n] = cree('div', 'dicoin');
+coin[n].id = 'dicoin' + n;
+coin[n].setAttribute('aria-hidden', 'true');
+prendre(B[n], n, (v, x, y) => ({ ...v, x: v.x + x, y: v.y + y }));
+// le texte grandit de ligne en ligne
+const l = () => (sens() === 'c' ? 24 : 21);
+prendre(coin[n], n, (v, x, y) => ({ ...v, w: v.w + x, h: n === 'note' ? Math.max(1, Math.round((v.h + y - 20) / l())) * l() + 20 : v.h + y }));
+}
+CH.ranger = placer;
+addEventListener('resize', placer);
+placer();
 }
 function basculerChantier(oui) {
 construireChantier();
@@ -36829,7 +36982,7 @@ const e = $('#dinote');
 if (!e || !e.clientHeight) return;
 const h = parseFloat(getComputedStyle(e).lineHeight) || 21,
 n = Math.max(1, Math.round(e.clientHeight / h)),
-ligne = Math.round((e.children[2].offsetTop - e.offsetTop - e.clientTop) / h);
+ligne = Math.round(e.children[2].offsetTop / h);
 e.scrollTop = CH.plume || $('#direct').classList.contains('grandn') ? (ligne - n + 1) * h : 0;
 }
 function majChantier() {
@@ -36881,6 +37034,7 @@ montrerChantier(CH.k, true);
 }, cree('span', '', x.no))
 );
 }
+majScene();
 majCode();
 const im = $('#dichimg'),
 s = (g && g.img) || '';
@@ -36888,7 +37042,7 @@ if (s && im.src !== s) im.src = s;
 // en direct, la dernière photo laisse la 3D revenir après quelques secondes ; en « Revoir », elle reste
 im.hidden = !s || (CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
 }
-window.CHANTIER = { CH, verifier: verifierChantier, ranger: () => CH.ranger && CH.ranger() };
+window.CHANTIER = { CH, DI, bouger: bougerParts, verifier: verifierChantier, ranger: () => CH.ranger && CH.ranger() };
 // L'écran où l'on est, gardé pour le rechargement (demandé par Frédéric le 03/12 : « rafraîchi ≠ page précédente ? BUG! »).
 // À chaque changement d'écran (un toucher, une touche, un défilement, un nouveau modèle) et quand la page se cache ou se recharge,
 // sessionStorage « atelier.ecran.<page> » garde : l'écran (accueil et sa page, son filtre, sa recherche, son tri, l'endroit où l'on avait
