@@ -245,8 +245,7 @@ function majJeuStudio(c) {
   d.appendChild(h);
   const l = cree('div', 'sjverifs');
   l.id = 'sjverifs';
-  // (Final ne montre que ce qui reste à revoir)
-  for (const v of V.filter(v => test || !v.ok)) {
+  for (const v of V) {
     const r = cree('div', 'sjverif');
     r.dataset.k = v.k;
     r.dataset.ok = v.ok ? '1' : '0';
@@ -256,12 +255,7 @@ function majJeuStudio(c) {
     l.appendChild(r);
   }
   d.appendChild(l);
-  if (!test && bons < V.length) {
-    const rv = btnAcc('stgros contour', () => ((STU.etape = 5), remplirEtapeStudio(), noterEcranBientot()), ico('gauche'), cree('span', '', 'Revenir au Test'));
-    rv.id = 'sjretest';
-    d.appendChild(rv);
-  }
-  if (m.pieces.length && test) {
+  if (m.pieces.length) {
     // la pièce choisie : arrête-t-elle le joueur ?
     const L = m.pieces.filter(p => SM.sel.includes(p.id));
     if (L.length) {
@@ -295,8 +289,6 @@ function majJeuStudio(c) {
     loin.setAttribute('aria-label', SM.loin ? 'La version de loin est montrée (toucher pour revenir à la version de près)' : 'Montrer la version de loin, sans les petites pièces');
     deux.append(col, loin);
     d.appendChild(deux);
-  }
-  if (m.pieces.length) {
     const bas = cree('div', 'sjdeux');
     const ile = btnAcc('stgros contour', () => {
       SM.ile = !SM.ile;

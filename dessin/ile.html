@@ -7276,7 +7276,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=175;
+const NUMERO_ATELIER=176;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -21398,8 +21398,7 @@ h.append(ico(bons === V.length ? 'coche' : 'aide'), cree('b', '', bons === V.len
 d.appendChild(h);
 const l = cree('div', 'sjverifs');
 l.id = 'sjverifs';
-// (Final ne montre que ce qui reste à revoir)
-for (const v of V.filter(v => test || !v.ok)) {
+for (const v of V) {
 const r = cree('div', 'sjverif');
 r.dataset.k = v.k;
 r.dataset.ok = v.ok ? '1' : '0';
@@ -21409,12 +21408,7 @@ r.append(ico(v.ok ? 'coche' : 'fermer'), tx);
 l.appendChild(r);
 }
 d.appendChild(l);
-if (!test && bons < V.length) {
-const rv = btnAcc('stgros contour', () => ((STU.etape = 5), remplirEtapeStudio(), noterEcranBientot()), ico('gauche'), cree('span', '', 'Revenir au Test'));
-rv.id = 'sjretest';
-d.appendChild(rv);
-}
-if (m.pieces.length && test) {
+if (m.pieces.length) {
 // la pièce choisie : arrête-t-elle le joueur ?
 const L = m.pieces.filter(p => SM.sel.includes(p.id));
 if (L.length) {
@@ -21448,8 +21442,6 @@ loin.classList.toggle('on', SM.loin);
 loin.setAttribute('aria-label', SM.loin ? 'La version de loin est montrée (toucher pour revenir à la version de près)' : 'Montrer la version de loin, sans les petites pièces');
 deux.append(col, loin);
 d.appendChild(deux);
-}
-if (m.pieces.length) {
 const bas = cree('div', 'sjdeux');
 const ile = btnAcc('stgros contour', () => {
 SM.ile = !SM.ile;

@@ -705,7 +705,7 @@ module.exports = async function testStudio(chromium, args, note) {
     verifie('« Essai en direct » : la demande à Claude, déjà écrite', (await p.locator('#stfeuille textarea').inputValue()) === 'Lance un essai dans le Direct.' && !(await p.locator('#stenvoi').isDisabled()));
     await tape('#stfeuille .stfent button', 200);
     await tape('#sjfini', 400);
-    verifie('« Test fini » : la carte passe à Final, sans la liste des vérifications', (await ev(() => window.VIS.studio.carte('SJEU01').etape === 6 && !document.querySelector('#sjverifs .sjverif'))) && !(await vu('#sjessai')));
+    verifie('« Test fini » : la carte passe à Final, avec la même liste de vérifications qu’avant', (await ev(() => window.VIS.studio.carte('SJEU01').etape === 6 && document.querySelectorAll('#sjverifs .sjverif').length === 6)) && !(await vu('#sjessai')));
     m = await mesures('#stetape');
     verifie('Final : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
     await tape('#sjenvoyer', 300);
