@@ -1129,6 +1129,11 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct .dichl{display:flex;gap:8px}
 #direct .dichl button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13.5px;font-weight:600}
 #direct .dichl button.on{border-color:var(--a-ac);color:var(--a-tx)}
+#direct .dichj{display:flex;flex-direction:column;gap:4px;max-height:118px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+#direct .dichj:empty{display:none}
+#direct .dichj>b{color:var(--a-tx3);font-size:12px;font-weight:650;letter-spacing:.04em}
+#direct .dichn{flex:none;min-height:44px;padding:7px 12px;border-radius:10px;background:var(--a-s1);color:var(--a-tx2);font-size:13.5px;line-height:1.35;text-align:left}
+#direct .dichj>b+.dichn{color:var(--a-tx);box-shadow:inset 2px 0 0 var(--a-ac)}
 #direct .dichimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--a-s1);pointer-events:none}
 @media (orientation:landscape){
   #direct{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr)}

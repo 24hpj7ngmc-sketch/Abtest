@@ -9,8 +9,10 @@
 # Le script Blender n'a rien à changer : chaque objet qu'il crée part dès que le suivant commence. Il peut en plus dire où il en est, une
 # ligne de commentaire « #: Je pose le toit », et montrer une image, « #:image /tmp/croquis.webp ».
 # Où vont les pièces : la base Firestore (celle du projet Firebase du jeu, à part de ses données ; DIRECT_CODE, le code secret, dans
-# l'environnement, jamais dans le dépôt : il est public), ou --dossier pour un essai. L'envoi se fait à part : il ne ralentit pas le travail.
-import argparse, base64, datetime, gzip, hashlib, json, os, queue, re, sys, threading, time, urllib.error, urllib.request, uuid
+# l'environnement, jamais dans le dépôt : il est public), ou --dossier pour un essai.
+# Le Direct ne gêne jamais la création : Blender écrit les pièces dans un fichier (le sac), et un petit programme à part, le facteur,
+# les envoie. Réseau coupé : rien n'attend, rien ne se perd, le facteur réessaie (et repart au lancement suivant).
+import argparse, base64, datetime, fcntl, gzip, hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request, uuid
 
 LIMITE = 700000  # un document Firestore fait 1 Mo au plus
 
@@ -41,7 +43,7 @@ class Firestore:
     def __init__(self):
         e = os.environ
         if not e.get('DIRECT_CODE'):
-            sys.exit('Direct : il manque DIRECT_CODE (ou utilise --dossier pour un essai).')
+            sys.exit('Direct : il manque DIRECT_CODE, rien n’est envoyé (les pièces restent dans le sac).')
         self.base = e.get('DIRECT_HOTE', 'https://firestore.googleapis.com') + '/v1/projects/%s/databases/(default)/documents/direct/%s' % (e.get('DIRECT_PROJET', 'abtest-jeu'), e['DIRECT_CODE'])
 
     def ecrire(self, url, data):
@@ -56,71 +58,143 @@ class Firestore:
         self.ecrire('%s/%s/%d' % (self.base, session, n), data)
 
 
-class Chantier:
-    def __init__(self, sortie, titre, qui='Claude', memoire=None):
-        self.sortie, self.titre, self.qui = sortie, titre, qui
-        self.session = 's' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')
-        self.n, self.phrase, self.envoyes, self.perdu = 0, '', {}, 0
-        # memoire : le fichier qui garde le chantier d'un lancement à l'autre (à côté du .blend)
-        self.memoire, self.ids, self.pense = memoire, {}, ''
-        if memoire and os.path.exists(memoire):
-            m = json.load(open(memoire, encoding='utf-8'))
-            self.session, self.n, self.envoyes, self.titre, self.qui, self.phrase = (m[k] for k in ('session', 'n', 'envoyes', 'titre', 'qui', 'phrase'))
-        self.file = queue.Queue()
+def lire_json(p, defaut):
+    try:
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return defaut
 
-    def demarrer(self):
-        self.fil = threading.Thread(target=self._envoyer, daemon=True)
-        self.fil.start()
 
-    # ------------------------------------------------ l'envoi, à part : une fois par seconde au plus, tout ce qui attend
-    def _fiche(self, etat):
-        self.sortie.fiche({'session': self.session, 'titre': self.titre, 'qui': self.qui, 'etat': etat, 'n': self.n, 'pense': self.pense, 'heure': maintenant()})
+def ecrire_json(p, data):
+    with open(p + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False)
+    os.replace(p + '.tmp', p)
 
-    def _sur(self, f, *a):
-        for essai in range(6):
+
+# ---------------------------------------------------- le facteur : un programme à part (sans Blender), un seul par sac
+# Le sac : lignes (une par groupe « G… » ou par état de la fiche « F… »), poste.json (jusqu'où c'est parti ; « lot » : celui en route).
+def facteur(sac, sortie):
+    lignes, poste = os.path.join(sac, 'lignes'), os.path.join(sac, 'poste.json')
+    verrou = open(os.path.join(sac, 'verrou'), 'w')
+    while True:
+        try:
+            fcntl.flock(verrou, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return  # un autre facteur s'en occupe
+        vider_sac(lignes, poste, sortie)
+        fcntl.flock(verrou, fcntl.LOCK_UN)
+        # une ligne arrivée juste avant de rendre la clé : on recommence
+        if lire_json(poste, {}).get('refus') or os.path.getsize(lignes) <= lire_json(poste, {}).get('de', 0):
+            return
+
+
+def vider_sac(lignes, poste, sortie):
+    e = lire_json(poste, {'n': 0, 'de': 0})
+    e.pop('refus', None)
+    fiche, vide, attente = e.get('fiche') or {}, 0, 1
+
+    def envoyer(f, *a):
+        nonlocal attente
+        while True:
             try:
-                return f(*a) or True
-            except (urllib.error.URLError, OSError) as e:
-                if isinstance(e, urllib.error.HTTPError) and e.code in (400, 401, 403, 404):
-                    print('Direct : refusé (HTTP %d) : %s' % (e.code, e.read()[:200]))
+                f(*a)
+                attente = 1
+                return True
+            except (urllib.error.URLError, OSError) as x:
+                refus = isinstance(x, urllib.error.HTTPError) and x.code in (400, 401, 403, 404)
+                if refus or attente > 300:
+                    # on garde tout : le prochain lancement réessaiera
+                    print('Direct : envoi arrêté (%s), les pièces restent dans le sac.' % x, flush=True)
+                    e['refus'] = 1
+                    ecrire_json(poste, e)
                     return False
-                time.sleep(2 ** essai)
-        return False
+                time.sleep(attente)
+                attente *= 2
 
-    def _envoyer(self):
-        self._sur(self._fiche, 'encours')
-        fini = False
-        while not fini:
-            g = self.file.get()
-            L, poids = [], 0
-            while g is not None:
-                L.append(g)
-                poids += len(g)
-                if poids > LIMITE:
-                    break
-                try:
-                    g = self.file.get_nowait()
-                except queue.Empty:
-                    break
-            fini = g is None
-            if L:
-                d = base64.b64encode(gzip.compress(('[' + ','.join(L) + ']').encode(), 6)).decode()
-                # un lot refusé ne laisse pas de trou : son numéro resservira
-                if self._sur(self.sortie.lot, self.session, self.n + 1, {'n': self.n + 1, 'd': d}):
-                    self.n += 1
-                    self._sur(self._fiche, 'encours')
-                else:
-                    self.perdu += len(L)
-            if not fini:
-                time.sleep(1)
-        self._sur(self._fiche, 'pense' if self.memoire else 'fini')
-        self.garder()
+    while vide < 20:
+        t0 = time.time()
+        if 'lot' not in e:
+            with open(lignes, 'rb') as f:
+                f.seek(e['de'])
+                a, g, n = e['de'], 0, 0
+                for l in f:
+                    if not l.endswith(b'\n') or (g and g + len(l) > LIMITE):
+                        break
+                    a += len(l)
+                    if l[:1] == b'F':
+                        fiche = json.loads(l[1:])
+                    else:
+                        g += len(l)
+                        n += 1
+            if a == e['de']:
+                vide += 1
+                time.sleep(0.5)
+                continue
+            # le lot est décidé avant de partir : s'il faut le renvoyer, ce sera exactement le même
+            e.update(lot=[a, n], fiche=fiche)
+            ecrire_json(poste, e)
+        vide = 0
+        a, n = e['lot']
+        if n:
+            with open(lignes, 'rb') as f:
+                f.seek(e['de'])
+                L = [l[1:].decode().rstrip() for l in f.read(a - e['de']).splitlines() if l[:1] == b'G']
+            d = base64.b64encode(gzip.compress(('[' + ','.join(L) + ']').encode(), 6)).decode()
+            if not envoyer(sortie.lot, fiche['session'], e['n'] + 1, {'n': e['n'] + 1, 'd': d}):
+                return
+        if not envoyer(sortie.fiche, dict(fiche, n=e['n'] + (1 if n else 0), heure=maintenant() if n else fiche['heure'])):
+            return
+        e['n'] += 1 if n else 0
+        e['de'] = a
+        del e['lot']
+        ecrire_json(poste, e)
+        time.sleep(max(0, 1 - (time.time() - t0)))
+
+
+class Chantier:
+    def __init__(self, titre, qui='Claude', sac=None, dossier=None):
+        # sac : gardé à côté du .blend, le même chantier continue d'un lancement à l'autre ; sinon un sac neuf
+        self.suite, self.dossier = bool(sac), dossier
+        self.sac = sac or tempfile.mkdtemp(prefix='direct.')
+        os.makedirs(self.sac, exist_ok=True)
+        self.lignes, self.etat = os.path.join(self.sac, 'lignes'), os.path.join(self.sac, 'chantier.json')
+        m = lire_json(self.etat, {})
+        self.session = m.get('session') or 's' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')
+        self.titre, self.qui = titre or m.get('titre'), qui or m.get('qui') or 'Claude'
+        self.phrase, self.envoyes, self.ids = m.get('phrase', ''), m.get('envoyes', {}), {}
+        self.f = open(self.lignes, 'a', encoding='utf-8')
+
+    def ligne(self, genre, data):
+        self.f.write(genre + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
+        self.f.flush()
+
+    def fiche(self, etat, pense=''):
+        self.ligne('F', {'session': self.session, 'titre': self.titre, 'qui': self.qui, 'etat': etat, 'pense': pense, 'heure': maintenant()})
+
+    def facteur(self):
+        with open(os.path.join(self.sac, 'journal'), 'a') as j:
+            subprocess.Popen([sys.executable, os.path.abspath(__file__), '--facteur', self.sac] + (['--dossier', self.dossier] if self.dossier else []),
+                             stdin=subprocess.DEVNULL, stdout=j, stderr=j, start_new_session=True)
 
     def garder(self):
-        if self.memoire:
-            with open(self.memoire + '.tmp', 'w', encoding='utf-8') as f:
-                json.dump({k: getattr(self, k) for k in ('session', 'n', 'envoyes', 'titre', 'qui', 'phrase')}, f)
-            os.replace(self.memoire + '.tmp', self.memoire)
+        ecrire_json(self.etat, {k: getattr(self, k) for k in ('session', 'titre', 'qui', 'phrase', 'envoyes')})
+
+    def arrive(self, delai=20):
+        # attend que tout soit parti (à la fin d'un travail seulement)
+        t = time.time()
+        while time.time() - t < delai:
+            p = lire_json(os.path.join(self.sac, 'poste.json'), {})
+            if p.get('de', 0) >= os.path.getsize(self.lignes):
+                return print('Direct : tout est arrivé (%d lots).' % p['n'])
+            if p.get('refus'):
+                break
+            time.sleep(0.2)
+        print('Direct : pas encore tout parti ; rien n’est perdu, les pièces attendent dans ' + self.sac)
+
+    def note(self, texte):
+        # le journal de bord : une ou deux phrases pour Grand Dieu tout-puissant (ce que je fais, pourquoi, ce que je corrige)
+        self.ligne('G', {'t': maintenant(), 'ph': self.phrase, 'no': texte.strip()[:300], 'o': []})
 
     def ident(self, o):
         # un nom à vie, gardé dans l'objet (session_uid change à chaque lancement) ; une copie d'objet en reçoit un autre
@@ -133,7 +207,7 @@ class Chantier:
 
     def groupe(self, ops):
         if ops:
-            self.file.put(json.dumps({'t': maintenant(), 'ph': self.phrase, 'o': ops}, ensure_ascii=False, separators=(',', ':')))
+            self.ligne('G', {'t': maintenant(), 'ph': self.phrase, 'o': ops})
 
     # ------------------------------------------------ la scène Blender
     def piece(self, o, dg):
@@ -162,6 +236,15 @@ class Chantier:
         mn = v.min(0)
         t = np.maximum(v.max(0) - mn, 1e-6)
         q = np.round((v - mn) / t * 65535).astype('<u2')
+        # un gros objet part en plusieurs bouts (un document Firestore est limité) : 25 000 triangles chacun
+        bouts = []
+        for d in range(0, nt, 25000):
+            u, k = np.unique(i[d * 3:(d + 25000) * 3], return_inverse=True) if nt > 25000 else (np.arange(nv), i)
+            bouts.append(self.bout(q[u], k, m[d:d + 25000], mn, t, c, lisse))
+        return bouts
+
+    def bout(self, q, i, m, mn, t, c, lisse):
+        nv = len(q)
         b64 = lambda a: base64.b64encode(a.tobytes()).decode()
         p = {'b': [round(float(x), 4) for x in (*mn, *t)], 'v': b64(q), 'i': b64(i.astype('<u4' if nv > 65535 else '<u2')), 'c': c}
         if nv > 65535:
@@ -185,26 +268,24 @@ class Chantier:
             la.add(k)
             if k in self.envoyes and not tout:
                 continue
-            p = self.piece(o, dg)
-            if not p:
+            L = self.piece(o, dg)
+            if not L:
                 continue
-            h = hashlib.md5(json.dumps(p, sort_keys=True).encode()).hexdigest()
-            if self.envoyes.get(k) == h:
+            h = hashlib.md5(json.dumps(L, sort_keys=True).encode()).hexdigest()
+            vieux = self.envoyes.get(k)
+            if vieux and vieux[0] == h:
                 continue
-            if len(p['v']) + len(p['i']) > 2 * LIMITE:
-                print('Direct : « %s » est trop lourd pour le Direct, il n’est pas montré.' % o.name)
-                self.envoyes[k] = h
-                continue
-            op = dict(p, o='+', id=k)
+            ops = [dict(p, o='+', id='%s.%d' % (k, x)) for x, p in enumerate(L)]
+            ops += [{'o': '-', 'id': '%s.%d' % (k, x)} for x in range(len(L), vieux[1] if vieux else 0)]
             if tout:
-                change.append(op)
+                change += ops
             else:
-                self.groupe([op])
-            self.envoyes[k] = h
+                for op in ops:
+                    self.groupe([op])
+            self.envoyes[k] = [h, len(L)]
         if tout:
             for k in [k for k in self.envoyes if k not in la]:
-                del self.envoyes[k]
-                change.append({'o': '-', 'id': k})
+                change += [{'o': '-', 'id': '%s.%d' % (k, x)} for x in range(self.envoyes.pop(k)[1])]
             self.groupe(change)
 
     def image(self, chemin):
@@ -220,9 +301,8 @@ class Chantier:
     def fin(self):
         self.suivre()
         self.suivre(tout=True)
-        self.file.put(None)
-        self.fil.join(300)
-        print('Direct : %d lots envoyés, %d étapes perdues.' % (self.n, self.perdu))
+        self.fiche('pense' if self.suite else 'fini')
+        self.garder()
 
 
 def couleur(m):
@@ -243,10 +323,20 @@ def lancer(chemin, ch):
     dire = {i: m.group(1).strip() for i, l in enumerate(source.split('\n'), 1) if (m := re.match(r'\s*#:(.*)', l))}
     vu = [len(bpy.data.objects), 0.0, 0]
 
+    def sans_risque(f, *a):
+        # une erreur du Direct n'arrête jamais la création : il se tait, le script continue
+        try:
+            return f(*a)
+        except Exception as x:
+            sys.settrace(None)
+            print('Direct : arrêté (%s : %s), la création continue.' % (type(x).__name__, x))
+
     def ligne(cadre, quoi, _a):
-        if quoi != 'line':
-            return ligne
-        n = cadre.f_lineno
+        if quoi == 'line':
+            sans_risque(regarder, cadre.f_lineno)
+        return ligne
+
+    def regarder(n):
         # trois fois par seconde au plus, et moins souvent si la scène est grosse : l'envoi prend au plus un cinquième du temps du travail
         if time.time() > vu[1] and len(bpy.data.objects) != vu[0]:
             t0, vu[0] = time.time(), len(bpy.data.objects)
@@ -262,9 +352,10 @@ def lancer(chemin, ch):
             p = dire[n - 1]
             if p.startswith('image '):
                 ch.image(p[6:].strip())
+            elif p.startswith('note '):
+                ch.note(p[5:])
             else:
                 ch.phrase = p
-        return ligne
 
     code = compile(source, chemin, 'exec')
     sys.argv = [chemin]
@@ -273,42 +364,53 @@ def lancer(chemin, ch):
         exec(code, {'__name__': '__main__', '__file__': chemin})
     finally:
         sys.settrace(None)
-        ch.fin()
+        sans_risque(ch.fin)
 
 
 if __name__ == '__main__':
     a = argparse.ArgumentParser(description='Montrer un script Blender dans le Direct de l’Atelier, pièce par pièce.')
     a.add_argument('script', nargs='?')
     a.add_argument('--titre')
-    a.add_argument('--qui', default='Claude')
-    a.add_argument('--dossier')
+    a.add_argument('--qui')
+    a.add_argument('--dossier', help='un essai : écrire là au lieu de la base')
     a.add_argument('--blend', help='la scène gardée d’un lancement à l’autre : le même chantier continue')
-    a.add_argument('--pense', help='ce que tu fais entre deux morceaux')
+    a.add_argument('--pense', help='ce que tu cherches entre deux morceaux (l’onglet dit « Claude réfléchit… »)')
+    a.add_argument('--note', help='une ou deux phrases pour le journal de bord')
     a.add_argument('--fin', action='store_true', help='le travail est terminé')
+    a.add_argument('--facteur', help=argparse.SUPPRESS)
     a = a.parse_args()
+    if a.facteur:
+        facteur(a.facteur, Dossier(a.dossier) if a.dossier else Firestore())
+        sys.exit()
     blend = a.blend and os.path.abspath(a.blend)
-    memoire = blend and blend + '.direct.json'
-    connu = memoire and os.path.exists(memoire)
-    if not a.titre and not connu:
+    sac = blend and blend + '.direct'
+    if not a.titre and not (sac and os.path.exists(os.path.join(sac, 'chantier.json'))):
         sys.exit('Direct : --titre manque (le premier lancement d’un chantier).')
-    if not a.script and not (a.pense or a.fin):
-        sys.exit('Direct : donne un script, --pense ou --fin.')
+    if not (a.script or a.pense or a.note or a.fin):
+        sys.exit('Direct : donne un script, --pense, --note ou --fin.')
     if (a.pense or a.fin) and not blend:
         sys.exit('Direct : --pense et --fin vont avec --blend.')
-    ch = Chantier(Dossier(a.dossier) if a.dossier else Firestore(), a.titre, a.qui, memoire)
+    ch = Chantier(a.titre, a.qui, sac, a.dossier and os.path.abspath(a.dossier))
+    if a.note:
+        ch.note(a.note)
     if a.script:
+        ch.fiche('encours')
+        ch.facteur()
         import bpy
         import numpy as np
         if blend and os.path.exists(blend):
             bpy.ops.wm.open_mainfile(filepath=blend)
         elif blend:
             bpy.ops.wm.read_factory_settings(use_empty=True)
-        ch.demarrer()
-        lancer(os.path.abspath(a.script), ch)
-        if blend:
-            bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
-    if a.pense or a.fin:
-        ch.pense = a.pense or ''
-        if not ch._sur(ch._fiche, 'fini' if a.fin else 'pense'):
-            sys.exit(1)
+        try:
+            lancer(os.path.abspath(a.script), ch)
+            if blend:
+                bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
+        finally:
+            ch.facteur()
+    if a.pense or a.fin or (a.note and not a.script):
+        ch.fiche('fini' if a.fin else 'pense', a.pense or '')
         ch.garder()
+        ch.facteur()
+    if a.fin or not blend:
+        ch.arrive()

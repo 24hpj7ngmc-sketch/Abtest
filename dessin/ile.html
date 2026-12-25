@@ -1146,6 +1146,11 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct .dichl{display:flex;gap:8px}
 #direct .dichl button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13.5px;font-weight:600}
 #direct .dichl button.on{border-color:var(--a-ac);color:var(--a-tx)}
+#direct .dichj{display:flex;flex-direction:column;gap:4px;max-height:118px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+#direct .dichj:empty{display:none}
+#direct .dichj>b{color:var(--a-tx3);font-size:12px;font-weight:650;letter-spacing:.04em}
+#direct .dichn{flex:none;min-height:44px;padding:7px 12px;border-radius:10px;background:var(--a-s1);color:var(--a-tx2);font-size:13.5px;line-height:1.35;text-align:left}
+#direct .dichj>b+.dichn{color:var(--a-tx);box-shadow:inset 2px 0 0 var(--a-ac)}
 #direct .dichimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--a-s1);pointer-events:none}
 @media (orientation:landscape){
   #direct{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr)}
@@ -7199,7 +7204,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=144;
+const NUMERO_ATELIER=145;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -11130,7 +11135,7 @@ window.DIRECT = { DI, verifier: verifierDirect, derniere: derniereDirect, plein:
 // ne demande la suite que s'il y en a. Le réglage « projet/code » vient d'un lien (…/dessin/#direct=projet/code), gardé sur le téléphone,
 // jamais dans le dépôt (il est public). « dossier:… » lit les mêmes fichiers dans un dossier du site (les essais).
 // Une fiche : { session, titre, qui, etat (encours, pense, fini), pense (ce que le Claude cherche), n (le dernier lot), heure }. Un lot : { n, d } ; d = base64(gzip(JSON)), une liste de groupes
-// { t (heure), ph (phrase), o: [opérations] } : { o:'+', id, b, v, i, c, m, l } (une pièce), { o:'-', id } (enlevée), { o:'img', src }.
+// { t (heure), ph (phrase), no (une note du journal de bord), o: [opérations] } : { o:'+', id, b, v, i, c, m, l } (une pièce), { o:'-', id } (enlevée), { o:'img', src }.
 const CH = {
 cle: 'atelier.direct.flux',
 src: null,
@@ -11284,6 +11289,7 @@ b.P.push(p);
 b.forme = false;
 }
 g.o = null;
+g.n = n;
 CH.G.push(g);
 }
 // une pièce : v = les sommets (16 bits, dans la boîte b), i = les triangles, m = la couleur de chaque triangle (dans c), l = lisse
@@ -11503,7 +11509,11 @@ montrerChantier(CH.k, true);
 film.id = 'dichfilm';
 dir.id = 'dichdir';
 l.append(film, dir);
-p.append(r, l);
+// le journal de bord : des notes écrites pour Grand Dieu tout-puissant (pas la réflexion brute) ; toucher une note y retourne
+const j = cree('div', 'dichj');
+j.id = 'dichj';
+j.setAttribute('aria-label', 'Journal de bord');
+p.append(r, l, j);
 $('#direct .dihisto').appendChild(p);
 const im = cree('img', 'dichimg');
 im.id = 'dichimg';
@@ -11568,6 +11578,22 @@ r.value = k;
 r.style.setProperty('--p', (N ? (100 * k) / N : 0) + '%');
 $('#dichdir').classList.toggle('on', CH.mode === 'direct');
 $('#dichfilm').classList.toggle('on', CH.mode === 'film');
+const notes = CH.G.filter(x => x.no && x.n <= k),
+j = $('#dichj'),
+cle = f.session + notes.map(x => x.n).join();
+if (j.dataset.cle !== cle) {
+j.dataset.cle = cle;
+j.innerHTML = '';
+if (notes.length) j.appendChild(cree('b', '', 'Journal de bord'));
+for (const x of notes.reverse())
+j.appendChild(
+btnAcc('dichn', () => {
+CH.k = x.n;
+CH.mode = CH.k >= CH.G.length ? 'direct' : 'pause';
+montrerChantier(CH.k, true);
+}, cree('span', '', x.no))
+);
+}
 const im = $('#dichimg'),
 s = (g && g.img) || '';
 if (s && im.src !== s) im.src = s;

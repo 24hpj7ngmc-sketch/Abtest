@@ -6,7 +6,7 @@
 // ne demande la suite que s'il y en a. Le réglage « projet/code » vient d'un lien (…/dessin/#direct=projet/code), gardé sur le téléphone,
 // jamais dans le dépôt (il est public). « dossier:… » lit les mêmes fichiers dans un dossier du site (les essais).
 // Une fiche : { session, titre, qui, etat (encours, pense, fini), pense (ce que le Claude cherche), n (le dernier lot), heure }. Un lot : { n, d } ; d = base64(gzip(JSON)), une liste de groupes
-// { t (heure), ph (phrase), o: [opérations] } : { o:'+', id, b, v, i, c, m, l } (une pièce), { o:'-', id } (enlevée), { o:'img', src }.
+// { t (heure), ph (phrase), no (une note du journal de bord), o: [opérations] } : { o:'+', id, b, v, i, c, m, l } (une pièce), { o:'-', id } (enlevée), { o:'img', src }.
 const CH = {
   cle: 'atelier.direct.flux',
   src: null,
@@ -160,6 +160,7 @@ function ajouterGroupe(g) {
     b.forme = false;
   }
   g.o = null;
+  g.n = n;
   CH.G.push(g);
 }
 // une pièce : v = les sommets (16 bits, dans la boîte b), i = les triangles, m = la couleur de chaque triangle (dans c), l = lisse
@@ -379,7 +380,11 @@ function construireChantier() {
   film.id = 'dichfilm';
   dir.id = 'dichdir';
   l.append(film, dir);
-  p.append(r, l);
+  // le journal de bord : des notes écrites pour Grand Dieu tout-puissant (pas la réflexion brute) ; toucher une note y retourne
+  const j = cree('div', 'dichj');
+  j.id = 'dichj';
+  j.setAttribute('aria-label', 'Journal de bord');
+  p.append(r, l, j);
   $('#direct .dihisto').appendChild(p);
   const im = cree('img', 'dichimg');
   im.id = 'dichimg';
@@ -444,6 +449,22 @@ function majChantier() {
   r.style.setProperty('--p', (N ? (100 * k) / N : 0) + '%');
   $('#dichdir').classList.toggle('on', CH.mode === 'direct');
   $('#dichfilm').classList.toggle('on', CH.mode === 'film');
+  const notes = CH.G.filter(x => x.no && x.n <= k),
+    j = $('#dichj'),
+    cle = f.session + notes.map(x => x.n).join();
+  if (j.dataset.cle !== cle) {
+    j.dataset.cle = cle;
+    j.innerHTML = '';
+    if (notes.length) j.appendChild(cree('b', '', 'Journal de bord'));
+    for (const x of notes.reverse())
+      j.appendChild(
+        btnAcc('dichn', () => {
+          CH.k = x.n;
+          CH.mode = CH.k >= CH.G.length ? 'direct' : 'pause';
+          montrerChantier(CH.k, true);
+        }, cree('span', '', x.no))
+      );
+  }
   const im = $('#dichimg'),
     s = (g && g.img) || '';
   if (s && im.src !== s) im.src = s;
