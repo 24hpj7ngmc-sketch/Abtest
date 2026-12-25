@@ -1,5 +1,5 @@
-// Test (25/12) : la barre à trois onglets, la Bibliothèque, les glissés, et « Tout compléter » du Studio (12-studio8-completer.js) avec un
-// faux partage et un faux retour de Claude, sur un iPhone 13 simulé. node dessin/test-completer.js ; CAPTURES=<dossier> : des captures.
+// Test (25/12) : « Tout compléter » du Studio (12-studio8-completer.js) avec un faux partage et un faux retour de Claude, sur un
+// iPhone 13 simulé. node dessin/test-completer.js ; CAPTURES=<dossier> : des captures. (la barre et les glissés : test-glisser.js)
 const { chromium, devices } = require("playwright");
 const { serveur } = require("./test-outils.js");
 const CAP = process.env.CAPTURES;
@@ -31,124 +31,9 @@ let rates = 0;
     await w(700);
   };
   const ou = () => ev(() => ({ u: location.pathname.split("/").pop(), h: location.hash, acc: !!document.querySelector("#accueil") && !document.querySelector("#accueil").hidden, cl: document.body.className, seg: [...document.querySelectorAll(".asegs button.actif")].map((b2) => b2.id).join(), segs: [...document.querySelectorAll(".asegs button")].map((b2) => b2.textContent).join() }));
-  await p.goto(base + "index.html");
+  await p.goto(base + "index.html#studio");
   await pret();
-  let o = await ou();
-  O("barre", o.segs === "Accueil,Studio,Direct" && o.seg === "aaccueil", o);
-  await S("accueil");
-  await p.tap("#abib3d");
-  await w(900);
-  o = await ou();
-  O("tuile 3D", !o.acc && o.seg === "aaccueil", o);
-  await S("3d");
-  await gl(330, 60, 60, 64);
-  o = await ou();
-  O("3D gauche: rebond", !o.acc && o.u === "index.html" && !/studio/.test(o.cl), o);
-  await gl(60, 60, 330, 64);
-  o = await ou();
-  O("3D droite: Accueil", o.acc, o);
-  await gl(330, 60, 60, 64);
-  o = await ou();
-  O("Accueil gauche: Studio", /studio/.test(o.cl) && o.seg === "astudio", o);
-  await p.tap("#adirect");
-  await w(900);
-  o = await ou();
-  O("Direct", o.seg === "adirect", o);
-  await S("direct");
-  await gl(60, 300, 330, 304);
-  const o1 = await ou();
-  await p.tap("#adirect");
-  await w(500);
-  const y = await ev(() => {
-    const d = document.querySelector("#direct").getBoundingClientRect();
-    return d.top + 12;
-  });
-  await gl(60, y, 330, y + 2);
-  o = await ou();
-  O("Direct droite: Studio", o.seg === "astudio", [o1, o]);
-  // depuis le Studio (12-glisser2.js) : les colonnes défilent d'abord, au bout le geste change d'onglet
-  const cols = (v) => ev((v2) => {
-    const c2 = document.querySelector("#stcols");
-    if (v2 !== undefined) c2.scrollLeft = v2;
-    return [Math.round(c2.scrollLeft), c2.scrollWidth - c2.clientWidth];
-  }, v);
-  await cols(0);
-  await gl(330, 420, 120, 424);
-  o = await ou();
-  let sc = await cols();
-  O("Studio gauche: les colonnes défilent d’abord", o.seg === "astudio" && sc[0] > 50, [o, sc]);
-  await gl(120, 420, 330, 424);
-  O("Studio droite: elles reviennent", (await ou()).seg === "astudio" && (await cols())[0] < sc[0], await cols());
-  await cols(9999);
-  await w(400);
-  await gl(330, 420, 60, 424);
-  o = await ou();
-  O("Studio au bout, gauche: Direct", o.seg === "adirect" && !/studio/.test(o.cl), o);
-  const barre = await ev(() => {
-    const r = document.querySelector("#ahaut .asegs").getBoundingClientRect();
-    return r.top + r.height / 2;
-  });
-  await gl(100, barre, 330, barre + 2);
-  o = await ou();
-  O("barre, Direct droite: Studio", o.seg === "astudio" && !/direct/.test(o.cl), o);
-  await cols(0);
-  await gl(330, barre, 100, barre + 2);
-  o = await ou();
-  O("barre, Studio gauche: Direct", o.seg === "adirect", o);
-  await p.tap("#astudio");
-  await w(500);
-  await cols(0);
-  await w(300);
-  await gl(60, 420, 100, 422);
-  await w(200);
-  await gl(200, 420, 204, 300);
-  o = await ou();
-  O("petit geste ou geste vertical: on reste", o.seg === "astudio", o);
-  await gl(60, 420, 330, 424);
-  o = await ou();
-  O("Studio droite: Accueil", o.acc && o.seg === "aaccueil" && !/studio/.test(o.cl), o);
-  await gl(330, barre, 60, barre + 4);
-  o = await ou();
-  O("et retour au Studio, page en place", o.seg === "astudio" && await ev(() => !document.querySelector("#studio").style.transform && !document.querySelector("#glstudio.vu")), o);
-  await ev(() => VIS.studio.etape("STMOUL", 3));
-  await w(700);
-  await gl(330, 300, 60, 304);
-  await gl(60, 300, 330, 304);
-  O("dans une étape: on reste", await ev(() => !document.querySelector("#stetape").hidden) && (await ou()).seg === "astudio", await ou());
-  await ev(() => document.querySelector("#stetape .stret").click());
-  await w(300);
-  O("les trois boutons allumés pareil", new Set(await ev(async () => {
-    const r = [];
-    for (const i of ["aaccueil", "astudio", "adirect"]) {
-      const b2 = document.querySelector("#" + i);
-      const av = b2.classList.contains("actif");
-      b2.classList.add("actif");
-      const c2 = getComputedStyle(b2);
-      r.push([c2.boxShadow, c2.backgroundColor, c2.color].join());
-      b2.classList.toggle("actif", av);
-    }
-    return r;
-  })).size === 1);
-  await p.tap("#aaccueil");
-  await w(500);
-  await Promise.all([p.waitForNavigation(), p.tap("#abib2d")]);
-  await p.waitForFunction(() => window.PLANCHE && window.PLANCHE.pret);
-  await w(700);
-  o = await ou();
-  O("2D", o.u === "planche.html" && o.segs === "Accueil,Studio,Direct" && o.seg === "aaccueil", o);
-  await S("2d");
-  await gl(330, 60, 60, 64);
-  o = await ou();
-  O("2D gauche: rebond", o.u === "planche.html", o);
-  await gl(60, 60, 330, 64);
-  await pret();
-  o = await ou();
-  O("2D droite: Accueil", o.u === "index.html" && o.acc, o);
-  await p.goto("about:blank");
-  await p.goto(base + "index.html#p3");
-  await pret();
-  o = await ou();
-  O("ancien lien #p3", o.h === "#p3" && !o.acc, o);
+  let o;
   await ev(() => {
     const Z = VIS.studio;
     localStorage.setItem("atelier.studio", JSON.stringify({ v: 1, ex: 2, oublies: [], cartes: [{ id: "SPHARE", nom: "Tour du dragon", etape: 1, qui: "pote", refs: [] }, { id: "SVIEUX", nom: "Ancien final", etape: 5 }, { id: "SSIX", nom: "Gardé avec Test", etape: 6, ve: 2 }, { id: "SMAIN1", nom: "Pont", etape: 2, maquette: { v: 1, pieces: [{ id: "p1", nom: "à la main", f: "cube", p: [0, 0.5, 0], r: [0, 0, 0], s: [1, 1, 1], c: "#cccccc", mat: "pierre", niv: 1 }], groupes: [] }, modele: { v: 1, pieces: [{ id: "p1", nom: "à la main", f: "cube", p: [0, 0.5, 0], r: [0, 0, 0], s: [1, 1, 1], c: "#cccccc", mat: "pierre", niv: 1 }], groupes: [] } }] }));

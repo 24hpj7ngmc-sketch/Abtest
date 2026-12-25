@@ -336,10 +336,12 @@ function versAtelier(quoi, glisse) {
     if (quoi === 'reglages') sessionStorage.setItem('atelier.ouvrir', 'accueil:reglages');
     // le Direct (07/12, dessin/src/js/12-direct.js)
     else if (quoi === 'direct') sessionStorage.setItem('atelier.ouvrir', 'direct');
+    // la Bibliothèque (25/12) : une page de l'accueil
+    else if (quoi === 'biblio') sessionStorage.setItem('atelier.ouvrir', 'accueil:biblio');
     else if (quoi === 'studio') sessionStorage.setItem('atelier.ouvrir', 'studio');
     else if (quoi === 'accueil') {
       // l'accueil, sur la page où on l'avait laissé ; sinon sa première page
-      if (!(o && o.e === 'accueil')) sessionStorage.setItem('atelier.ouvrir', 'accueil:accueil');
+      if (!(o && o.e === 'accueil' && o.p !== 'biblio')) sessionStorage.setItem('atelier.ouvrir', 'accueil:accueil');
     } else {
       // la page 3D (s'il était sur l'accueil : sa page 3D) ; pas d'accueil, même à une première ouverture de l'Atelier dans cet onglet
       if (o && o.e === 'accueil') {
@@ -2510,10 +2512,9 @@ function remplirHaut2() {
   h.appendChild(l1);
   const n = cree('nav', 'asegs');
   n.setAttribute('aria-label', 'Aller à');
-  // Accueil, Studio, Direct (25/12) : la page 2D s'ouvre par l'accueil (« Bibliothèque »), Accueil reste allumé
-  const acc = btnAcc('actif', () => versAtelier('accueil'), ico('maison'), cree('span', '', 'Accueil'));
+  // Accueil, Studio, Direct, Bibliothèque (25/12) : la page 2D est dans la Bibliothèque, allumée ici
+  const acc = btnAcc('', () => versAtelier('accueil'), ico('maison'), cree('span', '', 'Accueil'));
   acc.id = 'aaccueil';
-  acc.setAttribute('aria-current', 'page');
   // le Direct (07/12) : un onglet de l'Atelier (dessin/src/js/12-direct.js)
   const d4 = btnAcc('', () => versAtelier('direct'), ico('direct'), cree('span', '', 'Direct'));
   d4.id = 'adirect';
@@ -2522,7 +2523,11 @@ function remplirHaut2() {
   const d5 = btnAcc('', () => versAtelier('studio'), ico('studio'), cree('span', '', 'Studio'));
   d5.id = 'astudio';
   d5.setAttribute('aria-label', 'Studio : créer un modèle, de la commande au jeu (Atelier)');
-  n.append(acc, d5, d4);
+  const d6 = btnAcc('actif', () => versAtelier('biblio'), ico('livres'), cree('span', '', 'Bibliothèque'));
+  d6.id = 'abiblio';
+  d6.setAttribute('aria-label', 'Bibliothèque : tes modèles 3D et tes dessins 2D');
+  d6.setAttribute('aria-current', 'page');
+  n.append(acc, d5, d4, d6);
   h.appendChild(n);
 }
 $('#p3defile').addEventListener(

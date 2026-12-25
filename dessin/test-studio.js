@@ -1,6 +1,6 @@
 // Test du Studio (07/12 : dessin/src/js/12-studio.js), comme sur un iPhone 13 (profil de Playwright, Chromium, de vrais touchers), en
 // portrait puis en paysage :
-// - l'onglet Studio de l'en-tête (trois segments : Accueil, Studio, Direct), ses six colonnes, l'adresse #studio ;
+// - l'onglet Studio de l'en-tête (quatre segments : Accueil, Studio, Direct, Bibliothèque), ses six colonnes, l'adresse #studio ;
 // - « ＋ » : le nom obligatoire, la carte arrive dans sa colonne, choisie, sa fiche ouverte ;
 // - la fiche de commande : à quoi ça sert, taille, élément, budget, qui s'en occupe, pour quel jeu, une image de référence (sa vignette
 //   sur la carte), « Il manque… » puis « Fiche complète » ; « Concept › » fait avancer la carte ;
@@ -116,9 +116,9 @@ module.exports = async function testStudio(chromium, args, note) {
     await pret();
     // ------------------------------------------------ l'onglet
     const segs = await ev(() => [...document.querySelectorAll('#ahaut .asegs button')].map(x => x.id));
-    verifie('trois segments : Accueil, Studio, Direct', segs.join() === 'aaccueil,astudio,adirect', segs.join());
+    verifie('quatre segments : Accueil, Studio, Direct, Bibliothèque', segs.join() === 'aaccueil,astudio,adirect,abiblio', segs.join());
     const lseg = await ev(() => [...document.querySelectorAll('#ahaut .asegs button')].map(x => x.scrollWidth - x.clientWidth));
-    verifie('les trois segments tiennent sans être coupés', lseg.every(x => x <= 1), lseg.join());
+    verifie('les segments tiennent sans être coupés', lseg.every(x => x <= 1), lseg.join());
     await tape('#astudio');
     verifie('le Studio s’ouvre, son segment allumé, l’adresse #studio', (await vu('#studio')) && (await ev(() => document.querySelector('#astudio').classList.contains('actif') && !document.querySelector('#aaccueil').classList.contains('actif') && location.hash === '#studio')));
     const cols = await ev(() => [...document.querySelectorAll('#studio .stcol .stch span')].map(x => x.textContent));
@@ -240,7 +240,7 @@ module.exports = async function testStudio(chromium, args, note) {
     verifie('Studio depuis le Direct : le Direct se ferme', (await vu('#studio')) && !(await vu('#direct')));
     await tape('#aaccueil', 500);
     await tape('#abib3d', 500);
-    verifie('3D (par l’accueil) : le Studio se ferme, la page 3D revient', !(await vu('#studio')) && (await vu('#p3')) && (await ev(() => document.querySelector('#aaccueil').classList.contains('actif') && location.hash !== '#studio')));
+    verifie('3D (par l’accueil) : le Studio se ferme, la page 3D revient', !(await vu('#studio')) && (await vu('#p3')) && (await ev(() => document.querySelector('#abiblio').classList.contains('actif') && location.hash !== '#studio')));
     await tape('#astudio', 300);
     await tape('#aaccueil', 500);
     verifie('Accueil : le Studio se ferme, l’accueil s’ouvre', !(await vu('#studio')) && (await vu('#accueil')));
@@ -249,7 +249,7 @@ module.exports = async function testStudio(chromium, args, note) {
     await p.waitForSelector('#astudio', { timeout: 30000 });
     await p.waitForTimeout(500);
     const segs2 = await ev(() => [...document.querySelectorAll('#ahaut .asegs button')].map(x => x.id));
-    verifie('Planche : les mêmes trois segments', segs2.join() === 'aaccueil,astudio,adirect', segs2.join());
+    verifie('Planche : les mêmes segments', segs2.join() === 'aaccueil,astudio,adirect,abiblio', segs2.join());
     await Promise.all([p.waitForNavigation({ timeout: 30000 }).catch(() => {}), p.locator('#astudio').tap()]);
     await pret();
     verifie('Planche › Studio : l’Atelier s’ouvre sur le Studio', (await vu('#studio')) && (await ev(() => location.pathname.endsWith('index.html'))));

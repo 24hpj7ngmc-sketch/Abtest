@@ -1,6 +1,6 @@
-// Glisser entre les pages (étape 8, commande de Frédéric du 04/12). Depuis le 25/12 l'en-tête n'a plus que Accueil | Studio | Direct :
-// vers la gauche depuis l'Accueil, le Studio ; vers la droite depuis la page 3D (ou la 2D, src/planche/js/16-glisser.js), l'Accueil, et
-// depuis le Direct, le Studio (12-direct.js) ; depuis le Studio, et sur la barre du haut : 12-glisser2.js. La page suit le doigt : celle
+// Glisser entre les pages (étape 8, commande de Frédéric du 04/12). Depuis le 25/12 l'en-tête n'a plus que Accueil | Studio | Direct | Bibliothèque :
+// vers la gauche depuis l'Accueil, le Studio ; vers la droite depuis la page 3D (ou la 2D, src/planche/js/16-glisser.js), la Bibliothèque ;
+// depuis le Studio, le Direct et la Bibliothèque : 12-glisser2.js. La page suit le doigt : celle
 // d'où l'on part s'en va de côté, la suivante arrive, rien que des transform (l'en-tête ne bouge pas). Au lâcher : au-delà de 35 % de la
 // largeur, ou d'un geste rapide, la page change ; sinon elle revient. Là où il n'y a pas de page de ce côté : un petit rebond.
 // Le glissé ne part pas : de la vitrine 3D (#scene : elle tourne le modèle), du volet (#p3volet : il change de page), de « Dernières
@@ -30,19 +30,16 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
       document.documentElement.classList.add('glarrive');
     }
   } catch (_) {}
-  // la page « Studio » qui arrive de la droite (avant l'ouverture du Studio)
-  const p2 = cree('div', 'pro');
-  p2.id = 'glstudio';
-  p2.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(p2);
   // la place de l'en-tête, sur la page qui ne l'a pas (il reste où il est pendant le geste)
   const place = cree('div');
   place.id = 'glplace';
   const panneau = () => $(PAGES_ACC[ACC.page]) || $('#acorps');
   const page3 = () => [...$('#app').children].filter(n => n.id !== 'ahaut' && n !== place);
-  // les pages : 0 Accueil, 1 la page 3D (Accueil allumé), 2 le Studio
+  // les pages : 0 Accueil (ou la Bibliothèque, quand on y revient de la 3D), 1 la page 3D (Bibliothèque allumé), 2 le Studio
   function allumer(k) {
-    $('#aaccueil').classList.toggle('actif', k !== 2);
+    const bib = k === 1 || (k === 0 && ACC.page === 'biblio');
+    $('#aaccueil').classList.toggle('actif', k === 0 && !bib);
+    $('#abiblio').classList.toggle('actif', bib);
     $('#astudio').classList.toggle('actif', k === 2);
   }
   function permis(e) {
@@ -51,7 +48,7 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
     const b = document.body.classList;
     if (['editeur', 'retouche', 'scenes', 'comparer', 'plein', 'direct', 'studio'].some(c => b.contains(c))) return false;
     if (!$('#liste').hidden || ['#plus', '#mmenu', '#phmenu', '#edsheet'].some(s => !$(s).hidden)) return false;
-    if (ACC.org) return false;
+    if (ACC.org || (accOuvert() && ACC.page === 'biblio')) return false;
     const t = e.target;
     if (!t || !t.closest) return false;
     if (accOuvert() ? !t.closest('#accueil') : !t.closest('#ahaut,#p3,#p3nouveau')) return false;
@@ -74,23 +71,20 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
     if (vers >= 0) document.body.classList.add('glisse');
     if (vers < 0) g.mob = de === 0 ? [[panneau(), 0]] : page3().map(n => [n, 0]);
     else if (de === 0) {
-      // Accueil → Studio (rempli la première fois : les icônes, 12-icones.js, viennent après ce fichier)
-      if (!p2.firstChild) p2.append(ico('studio'), cree('b', '', 'Studio'), cree('span', '', 'Tes créations'));
-      p2.style.top = $('#ahaut').getBoundingClientRect().bottom + 'px';
-      p2.classList.add('vu');
+      // Accueil → Studio : la vraie page arrive (12-glisser2.js)
       g.mob = [
         [panneau(), 0],
-        [p2, W]
+        [arriverPage(1), W]
       ];
     } else {
-      // 3D → Accueil : l'accueil comme le segment Accueil l'ouvrira (sa première page, en haut)
-      ACC.page = 'accueil';
+      // 3D → Bibliothèque : comme son segment l'ouvrira (en haut)
+      ACC.page = 'biblio';
       ACC.org = '';
       remplirAccueil();
-      $('#acorps').scrollTop = 0;
+      $('#apbi').scrollTop = 0;
       $('#accueil').prepend(place);
       $('#accueil').classList.add('glvu');
-      g.mob = [[$('#acorps'), -W]].concat(page3().map(n => [n, 0]));
+      g.mob = [[$('#apbi'), -W]].concat(page3().map(n => [n, 0]));
     }
     for (const [n] of g.mob) n.style.willChange = 'transform';
   }
@@ -116,7 +110,7 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
       }
     place.remove();
     $('#accueil').classList.remove('glvu');
-    p2.classList.remove('vu');
+    if (t && t.vers === 2) partirPage(1);
     document.body.classList.remove('glisse');
     GESTE.qui = '';
   }
@@ -141,7 +135,7 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
       }
       nettoyer(t);
       fin = null;
-      if (fini && t.vers === 0) ouvrirAccueil();
+      if (fini && t.vers === 0) ouvrirAccueil('biblio');
       else if (t.de === 1) placerEntete();
       noterEcranBientot();
     }, GL.duree + 20);

@@ -1,6 +1,6 @@
 // L'onglet « Direct » (commande de Grand Dieu tout-puissant du 07/12) : le modèle sur lequel un Claude travaille, en grand, qui se met à
 // jour tout seul à chaque étape poussée, sans recharger la page et sans perdre l'angle de vue. Quatrième segment de l'en-tête (Accueil |
-// 3D | 2D | Direct) ; on y arrive aussi en glissant vers la gauche depuis la 2D (Planche), et on en repart vers la droite (la 2D).
+// 3D | 2D | Direct) ; on y arrive et on en repart aussi en glissant (12-glisser2.js).
 // Comment ça marche : le Claude qui travaille lance « python3 dessin/direct.py etape … » (LISEZMOI § 12). Le script pousse sur main
 // seulement dessin/direct/ : direct.json (quel modèle, quelle île, la phrase, l'heure, les 5 dernières étapes) et la copie du fichier du
 // modèle de chaque étape (dessin/direct/etapes/<n>.js). Cet onglet relit direct.json toutes les 10 secondes (avec ?t=… : jamais une
@@ -133,7 +133,6 @@ function construireDirect() {
   p.append(tete, v, h);
   document.body.appendChild(p);
   gestesDirect(c);
-  glisserDirect(p);
 }
 // ---------------------------------------------------------------- ouvrir, fermer
 function ouvrirDirect() {
@@ -282,7 +281,7 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener(
   'click',
   e => {
-    if (DI.on && e.target && e.target.closest && e.target.closest('#aaccueil,#areglages,#astudio')) fermerDirect();
+    if (DI.on && e.target && e.target.closest && e.target.closest('#aaccueil,#areglages,#astudio,#abiblio')) fermerDirect();
   },
   true
 );
@@ -664,63 +663,6 @@ function gestesDirect(c) {
   );
   c.addEventListener('dblclick', () => recentrerDirect(true));
   for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) c.addEventListener(ev, e => e.preventDefault());
-}
-// glisser vers la droite (hors de la vue et des étapes) : le Studio, l'onglet d'à côté ; vers la gauche, un petit rebond
-function glisserDirect(p) {
-  let g = null;
-  p.addEventListener('pointerdown', e => {
-    const t = e.target;
-    g =
-      e.pointerType === 'touch' && e.isPrimary && e.clientX >= GL.bord && !GESTE.qui && !DI.plein && !(t.closest && t.closest('#dicv,.dietapes'))
-        ? { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, dx: 0, t0: e.timeStamp }
-        : null;
-  });
-  p.addEventListener(
-    'pointermove',
-    e => {
-      if (!g || e.pointerId !== g.id) return;
-      const dx = e.clientX - g.x0,
-        dy = e.clientY - g.y0;
-      if (!g.on) {
-        const s = sensGeste(dx, dy);
-        if (!s) return;
-        if (s !== 'h') {
-          g = null;
-          return;
-        }
-        g.on = true;
-        GESTE.qui = 'glisser';
-      }
-      g.dx = dx;
-      const o = dx > 0 ? Math.min(innerWidth, dx) : -Math.min(40, -dx * 0.3);
-      p.style.transform = 'translate3d(' + o.toFixed(1) + 'px,0,0)';
-    },
-    { passive: true }
-  );
-  const lache = e => {
-    if (!g || e.pointerId !== g.id) return;
-    const t = g;
-    g = null;
-    if (!t.on) return;
-    GESTE.qui = '';
-    GESTE.clic = Date.now();
-    const v = t.dx / Math.max(1, e.timeStamp - t.t0),
-      fait = e.type === 'pointerup' && t.dx > 0 && (t.dx > GL.seuil * innerWidth || v > GL.vite);
-    p.style.transition = 'transform ' + GL.duree + 'ms cubic-bezier(.2,.8,.2,1)';
-    p.style.transform = fait ? 'translate3d(' + innerWidth + 'px,0,0)' : '';
-    setTimeout(() => {
-      p.style.transition = '';
-      if (fait) {
-        fermerDirect();
-        ouvrirStudio();
-      }
-      p.style.transform = '';
-    }, GL.duree + 20);
-  };
-  p.addEventListener('pointerup', lache);
-  p.addEventListener('pointercancel', lache);
-  // revenu par le bouton retour du navigateur (la page gardée telle quelle)
-  window.addEventListener('pageshow', () => (p.style.transform = ''));
 }
 // ---------------------------------------------------------------- le dessin (appelé par la boucle, 08-boucle.js, à la place du dessin normal)
 function boucleDirect(now) {

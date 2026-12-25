@@ -157,10 +157,6 @@ body.glisse #accueil{background:transparent}
 body.glisse #accueil .apanneau{background:var(--a-bg)}
 #glplace{flex:none;pointer-events:none}
 #app>#glplace{grid-row:1;grid-column:1/-1}
-#glstudio{position:fixed;left:0;right:0;bottom:0;top:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#0e1014;color:#9aa1ad;font:13px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#glstudio.vu{display:flex}
-#glstudio .ico{width:28px;height:28px;color:#5b7cfa;margin-bottom:6px}
-#glstudio b{color:#e7e9ec;font-size:17px;font-weight:600}
 html.glarrive body{animation:glfondu .2s ease-out}
 @keyframes glfondu{from{opacity:0}}
 /* ---------------------------------------------------------------- les outils du 02/12 : accueil, rangement, scènes, comparer, outils de la vue */
@@ -321,7 +317,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #areglages{flex:none;width:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
 #areglages.actif{color:var(--a-tx);background:var(--a-s2)}
 #ahaut .asegs{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd)}
-#ahaut .asegs button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;color:var(--a-tx2);font-size:14px;font-weight:550;text-align:center}
+#ahaut .asegs button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px;white-space:nowrap;border-radius:9px;color:var(--a-tx2);font-size:14px;font-weight:550;text-align:center}
 #ahaut .asegs .ico{width:18px;height:18px}
 #ahaut .asegs button.actif{background:var(--a-s3);color:var(--a-tx);box-shadow:0 1px 2px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.05)}
 /* les pages : elles défilent seules */
@@ -340,6 +336,9 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .aprim:active{background:#4b6be6}
 :is(#accueil,.pro) .agris{background:var(--a-s2);border:1px solid var(--a-bd)}
 /* la Bibliothèque de l'accueil (25/12) : deux tuiles, la page 3D et la page 2D */
+/* quatre segments (25/12) : plus serrés en portrait */
+@media (max-width:430px){#ahaut .asegs button{font-size:13px}#ahaut .asegs .ico{width:16px;height:16px}}
+@media (max-width:374px){#ahaut .asegs button{font-size:12px;gap:3px;padding:0 1px}}
 #accueil .abib{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #accueil .abib button{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;min-height:64px;padding:10px 12px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);text-align:left}
 #accueil .abib .ico{grid-row:span 2;width:24px;height:24px;color:var(--a-ac)}
@@ -1753,6 +1752,7 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
   <div id="apg" class="apanneau" hidden></div>
   <div id="apmo" class="apanneau" hidden></div>
   <div id="apav" class="apanneau" hidden></div>
+  <div id="apbi" class="apanneau" hidden></div>
 </div>
 <div id="voyage" hidden><b></b><span>Ouverture…</span></div>
 <div id="plus" class="pro" hidden>
@@ -7841,7 +7841,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=187;
+const NUMERO_ATELIER=188;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -9799,7 +9799,7 @@ return n;
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = '55f03e787cde4baf';
+const EMPREINTE_PAGE = '992f15647f200c81';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -10940,7 +10940,7 @@ recentrerComparer();
 });
 // L'onglet « Direct » (commande de Grand Dieu tout-puissant du 07/12) : le modèle sur lequel un Claude travaille, en grand, qui se met à
 // jour tout seul à chaque étape poussée, sans recharger la page et sans perdre l'angle de vue. Quatrième segment de l'en-tête (Accueil |
-// 3D | 2D | Direct) ; on y arrive aussi en glissant vers la gauche depuis la 2D (Planche), et on en repart vers la droite (la 2D).
+// 3D | 2D | Direct) ; on y arrive et on en repart aussi en glissant (12-glisser2.js).
 // Comment ça marche : le Claude qui travaille lance « python3 dessin/direct.py etape … » (LISEZMOI § 12). Le script pousse sur main
 // seulement dessin/direct/ : direct.json (quel modèle, quelle île, la phrase, l'heure, les 5 dernières étapes) et la copie du fichier du
 // modèle de chaque étape (dessin/direct/etapes/<n>.js). Cet onglet relit direct.json toutes les 10 secondes (avec ?t=… : jamais une
@@ -11073,7 +11073,6 @@ h.append(ht, rang);
 p.append(tete, v, h);
 document.body.appendChild(p);
 gestesDirect(c);
-glisserDirect(p);
 }
 // ---------------------------------------------------------------- ouvrir, fermer
 function ouvrirDirect() {
@@ -11222,7 +11221,7 @@ verifierDirect();
 document.addEventListener(
 'click',
 e => {
-if (DI.on && e.target && e.target.closest && e.target.closest('#aaccueil,#areglages,#astudio')) fermerDirect();
+if (DI.on && e.target && e.target.closest && e.target.closest('#aaccueil,#areglages,#astudio,#abiblio')) fermerDirect();
 },
 true
 );
@@ -11604,63 +11603,6 @@ DI.dirty = true;
 );
 c.addEventListener('dblclick', () => recentrerDirect(true));
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) c.addEventListener(ev, e => e.preventDefault());
-}
-// glisser vers la droite (hors de la vue et des étapes) : le Studio, l'onglet d'à côté ; vers la gauche, un petit rebond
-function glisserDirect(p) {
-let g = null;
-p.addEventListener('pointerdown', e => {
-const t = e.target;
-g =
-e.pointerType === 'touch' && e.isPrimary && e.clientX >= GL.bord && !GESTE.qui && !DI.plein && !(t.closest && t.closest('#dicv,.dietapes'))
-? { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, dx: 0, t0: e.timeStamp }
-: null;
-});
-p.addEventListener(
-'pointermove',
-e => {
-if (!g || e.pointerId !== g.id) return;
-const dx = e.clientX - g.x0,
-dy = e.clientY - g.y0;
-if (!g.on) {
-const s = sensGeste(dx, dy);
-if (!s) return;
-if (s !== 'h') {
-g = null;
-return;
-}
-g.on = true;
-GESTE.qui = 'glisser';
-}
-g.dx = dx;
-const o = dx > 0 ? Math.min(innerWidth, dx) : -Math.min(40, -dx * 0.3);
-p.style.transform = 'translate3d(' + o.toFixed(1) + 'px,0,0)';
-},
-{ passive: true }
-);
-const lache = e => {
-if (!g || e.pointerId !== g.id) return;
-const t = g;
-g = null;
-if (!t.on) return;
-GESTE.qui = '';
-GESTE.clic = Date.now();
-const v = t.dx / Math.max(1, e.timeStamp - t.t0),
-fait = e.type === 'pointerup' && t.dx > 0 && (t.dx > GL.seuil * innerWidth || v > GL.vite);
-p.style.transition = 'transform ' + GL.duree + 'ms cubic-bezier(.2,.8,.2,1)';
-p.style.transform = fait ? 'translate3d(' + innerWidth + 'px,0,0)' : '';
-setTimeout(() => {
-p.style.transition = '';
-if (fait) {
-fermerDirect();
-ouvrirStudio();
-}
-p.style.transform = '';
-}, GL.duree + 20);
-};
-p.addEventListener('pointerup', lache);
-p.addEventListener('pointercancel', lache);
-// revenu par le bouton retour du navigateur (la page gardée telle quelle)
-window.addEventListener('pageshow', () => (p.style.transform = ''));
 }
 // ---------------------------------------------------------------- le dessin (appelé par la boucle, 08-boucle.js, à la place du dessin normal)
 function boucleDirect(now) {
@@ -13116,9 +13058,9 @@ voirEn3D,
 ILES
 };
 })();
-// Glisser entre les pages (étape 8, commande de Frédéric du 04/12). Depuis le 25/12 l'en-tête n'a plus que Accueil | Studio | Direct :
-// vers la gauche depuis l'Accueil, le Studio ; vers la droite depuis la page 3D (ou la 2D, src/planche/js/16-glisser.js), l'Accueil, et
-// depuis le Direct, le Studio (12-direct.js) ; depuis le Studio, et sur la barre du haut : 12-glisser2.js. La page suit le doigt : celle
+// Glisser entre les pages (étape 8, commande de Frédéric du 04/12). Depuis le 25/12 l'en-tête n'a plus que Accueil | Studio | Direct | Bibliothèque :
+// vers la gauche depuis l'Accueil, le Studio ; vers la droite depuis la page 3D (ou la 2D, src/planche/js/16-glisser.js), la Bibliothèque ;
+// depuis le Studio, le Direct et la Bibliothèque : 12-glisser2.js. La page suit le doigt : celle
 // d'où l'on part s'en va de côté, la suivante arrive, rien que des transform (l'en-tête ne bouge pas). Au lâcher : au-delà de 35 % de la
 // largeur, ou d'un geste rapide, la page change ; sinon elle revient. Là où il n'y a pas de page de ce côté : un petit rebond.
 // Le glissé ne part pas : de la vitrine 3D (#scene : elle tourne le modèle), du volet (#p3volet : il change de page), de « Dernières
@@ -13148,19 +13090,16 @@ sessionStorage.removeItem('atelier.glisse');
 document.documentElement.classList.add('glarrive');
 }
 } catch (_) {}
-// la page « Studio » qui arrive de la droite (avant l'ouverture du Studio)
-const p2 = cree('div', 'pro');
-p2.id = 'glstudio';
-p2.setAttribute('aria-hidden', 'true');
-document.body.appendChild(p2);
 // la place de l'en-tête, sur la page qui ne l'a pas (il reste où il est pendant le geste)
 const place = cree('div');
 place.id = 'glplace';
 const panneau = () => $(PAGES_ACC[ACC.page]) || $('#acorps');
 const page3 = () => [...$('#app').children].filter(n => n.id !== 'ahaut' && n !== place);
-// les pages : 0 Accueil, 1 la page 3D (Accueil allumé), 2 le Studio
+// les pages : 0 Accueil (ou la Bibliothèque, quand on y revient de la 3D), 1 la page 3D (Bibliothèque allumé), 2 le Studio
 function allumer(k) {
-$('#aaccueil').classList.toggle('actif', k !== 2);
+const bib = k === 1 || (k === 0 && ACC.page === 'biblio');
+$('#aaccueil').classList.toggle('actif', k === 0 && !bib);
+$('#abiblio').classList.toggle('actif', bib);
 $('#astudio').classList.toggle('actif', k === 2);
 }
 function permis(e) {
@@ -13169,7 +13108,7 @@ if (e.clientX < GL.bord) return false;
 const b = document.body.classList;
 if (['editeur', 'retouche', 'scenes', 'comparer', 'plein', 'direct', 'studio'].some(c => b.contains(c))) return false;
 if (!$('#liste').hidden || ['#plus', '#mmenu', '#phmenu', '#edsheet'].some(s => !$(s).hidden)) return false;
-if (ACC.org) return false;
+if (ACC.org || (accOuvert() && ACC.page === 'biblio')) return false;
 const t = e.target;
 if (!t || !t.closest) return false;
 if (accOuvert() ? !t.closest('#accueil') : !t.closest('#ahaut,#p3,#p3nouveau')) return false;
@@ -13192,23 +13131,20 @@ place.style.height = hh + 'px';
 if (vers >= 0) document.body.classList.add('glisse');
 if (vers < 0) g.mob = de === 0 ? [[panneau(), 0]] : page3().map(n => [n, 0]);
 else if (de === 0) {
-// Accueil → Studio (rempli la première fois : les icônes, 12-icones.js, viennent après ce fichier)
-if (!p2.firstChild) p2.append(ico('studio'), cree('b', '', 'Studio'), cree('span', '', 'Tes créations'));
-p2.style.top = $('#ahaut').getBoundingClientRect().bottom + 'px';
-p2.classList.add('vu');
+// Accueil → Studio : la vraie page arrive (12-glisser2.js)
 g.mob = [
 [panneau(), 0],
-[p2, W]
+[arriverPage(1), W]
 ];
 } else {
-// 3D → Accueil : l'accueil comme le segment Accueil l'ouvrira (sa première page, en haut)
-ACC.page = 'accueil';
+// 3D → Bibliothèque : comme son segment l'ouvrira (en haut)
+ACC.page = 'biblio';
 ACC.org = '';
 remplirAccueil();
-$('#acorps').scrollTop = 0;
+$('#apbi').scrollTop = 0;
 $('#accueil').prepend(place);
 $('#accueil').classList.add('glvu');
-g.mob = [[$('#acorps'), -W]].concat(page3().map(n => [n, 0]));
+g.mob = [[$('#apbi'), -W]].concat(page3().map(n => [n, 0]));
 }
 for (const [n] of g.mob) n.style.willChange = 'transform';
 }
@@ -13234,7 +13170,7 @@ n.style.willChange = '';
 }
 place.remove();
 $('#accueil').classList.remove('glvu');
-p2.classList.remove('vu');
+if (t && t.vers === 2) partirPage(1);
 document.body.classList.remove('glisse');
 GESTE.qui = '';
 }
@@ -13259,7 +13195,7 @@ return;
 }
 nettoyer(t);
 fin = null;
-if (fini && t.vers === 0) ouvrirAccueil();
+if (fini && t.vers === 0) ouvrirAccueil('biblio');
 else if (t.de === 1) placerEntete();
 noterEcranBientot();
 }, GL.duree + 20);
@@ -13344,30 +13280,69 @@ allumer(accOuvert() ? 0 : 1);
 // pour dessin/test-outils.js
 window.GLISSER = { GL, GESTE, get g() { return g; } };
 })();
-// Glisser depuis le Studio et le Direct (25/12, « une fois au studio, je suis bloqué ») : la suite de 12-glisser.js.
+// Glisser depuis le Studio, le Direct et la Bibliothèque (25/12, « une fois au studio, je suis bloqué ») : la suite de 12-glisser.js.
 // - Studio : vers la droite, l'Accueil ; vers la gauche, le Direct. Les colonnes gardent leur défilement : tant qu'elles peuvent encore
 //   défiler dans le sens du doigt, c'est lui ; arrivées au bout (ou dès le départ, vers l'Accueil), le même geste change d'onglet ;
-// - sur la barre du haut, le geste change toujours d'onglet, depuis le Studio et depuis le Direct (vers la droite : le Studio).
+// - Direct : vers la droite, le Studio ; vers la gauche, la Bibliothèque ; pas depuis la vue 3D (elle tourne) ni la rangée des étapes ;
+// - Bibliothèque : vers la droite, le Direct ; vers la gauche, un petit rebond ;
+// - sur la barre du haut, le geste change toujours d'onglet.
 // Rien ne part de l'écran d'une étape (dessin, vue 3D), d'une feuille ouverte, d'un champ, ni des 20 px du bord gauche (le retour de Safari).
 // Ici ce sont les événements « touch » : le navigateur garde la main sur le défilement des colonnes, et ne la laisse qu'au premier
 // mouvement (preventDefault) ; après, c'est trop tard, le défilement est à lui.
+// La page qui arrive sous le doigt est la vraie page de l'onglet voisin, montrée à côté sans être encore ouverte (son iPhone, 25/12 : depuis
+// le Direct on voyait la page 3D, posée dessous). arriverPage(k) la montre et la rend ; partirPage(k) la remet comme avant.
+const PLACE_GL = cree('div');
+PLACE_GL.id = 'glplace';
+function arriverPage(k) {
+const haut = $('#ahaut');
+document.body.classList.add('glisse');
+if (k === 1 || k === 2) {
+if (k === 1) {
+construireStudio();
+majStudio();
+} else {
+construireDirect();
+majDirect();
+}
+const p = $(k === 1 ? '#studio' : '#direct');
+p.style.top = Math.round(haut.getBoundingClientRect().bottom) + 'px';
+p.hidden = false;
+return p;
+}
+// l'Accueil (0) ou la Bibliothèque (3) : une page de #accueil, sous la place de l'en-tête
+ACC.page = k === 3 ? 'biblio' : 'accueil';
+ACC.org = '';
+remplirAccueil();
+PLACE_GL.style.height = haut.offsetHeight + 'px';
+$('#accueil').prepend(PLACE_GL);
+$('#accueil').classList.add('glvu');
+const p = $(PAGES_ACC[ACC.page]);
+p.scrollTop = 0;
+return p;
+}
+function partirPage(k) {
+document.body.classList.remove('glisse');
+if (k === 1) $('#studio').hidden = !studioOuvert();
+else if (k === 2) $('#direct').hidden = !DI.on;
+else {
+PLACE_GL.remove();
+$('#accueil').classList.remove('glvu');
+}
+}
 (() => {
-// l'onglet montré : 1 le Studio, 2 le Direct, 0 un autre (12-glisser.js s'en occupe)
-const ici = () => (studioOuvert() ? 1 : DI.on && !DI.plein ? 2 : 0);
-const ONGLETS = [
-['#aaccueil', 'maison', 'Accueil', 'Atelier'],
-['#astudio', 'studio', 'Studio', 'Tes créations'],
-['#adirect', 'direct', 'Direct', 'Le travail en cours']
-];
-const allumer = k => ONGLETS.forEach(([s], n) => $(s).classList.toggle('actif', n === k));
+// l'onglet montré : 1 le Studio, 2 le Direct, 3 la Bibliothèque, 0 un autre (12-glisser.js s'en occupe)
+const ici = () => (studioOuvert() ? 1 : DI.on ? (DI.plein ? 0 : 2) : accOuvert() && ACC.page === 'biblio' ? 3 : 0);
+const PAGES = ['', '#studio', '#direct', '#apbi'];
+const ONGLETS = ['#aaccueil', '#astudio', '#adirect', '#abiblio'];
+const allumer = k => ONGLETS.forEach((s, n) => $(s).classList.toggle('actif', n === k));
 let g = null;
 function permis(e) {
 const t = e.target,
 de = ici();
 if (!de || e.touches.length !== 1 || GESTE.qui || !t || !t.closest) return 0;
-if (e.touches[0].clientX < GL.bord || t.closest('input,textarea,select')) return 0;
+if (e.touches[0].clientX < GL.bord || t.closest('input,textarea,select,#dicv,.dietapes')) return 0;
 if ((STU.ouverte && de === 1) || ($('#stfeuille') && !$('#stfeuille').hidden)) return 0;
-return t.closest('#ahaut') || (de === 1 && t.closest('#studio')) ? de : 0;
+return t.closest('#ahaut') || t.closest(PAGES[de]) ? de : 0;
 }
 // une rangée sous le doigt peut-elle encore défiler dans ce sens ?
 function defile(t, dx) {
@@ -13380,19 +13355,14 @@ return false;
 }
 function preparer(dx) {
 const vers = g.de + (dx < 0 ? 1 : -1),
-p = $('#glstudio'),
 o = ONGLETS[vers];
 g.on = true;
 g.vers = o ? vers : -1;
 g.sens = Math.sign(dx);
 g.x0 += dx;
-g.page = $(g.de === 1 ? '#studio' : '#direct');
-g.suite = p;
+g.page = $(PAGES[g.de]);
 GESTE.qui = 'glisser';
-if (!o) return;
-p.replaceChildren(ico(o[1]), cree('b', '', o[2]), cree('span', '', o[3]));
-p.style.top = $('#ahaut').getBoundingClientRect().bottom + 'px';
-p.classList.add('vu');
+if (o) g.suite = arriverPage(vers);
 }
 function poser(o) {
 g.page.style.transform = 'translate3d(' + o.toFixed(1) + 'px,0,0)';
@@ -13400,21 +13370,20 @@ if (g.vers >= 0) g.suite.style.transform = 'translate3d(' + (o - g.sens * innerW
 }
 function lacher(fini) {
 const t = g,
-L = [t.page, t.suite];
+L = [t.page, t.suite].filter(Boolean);
 for (const n of L) n.style.transition = 'transform ' + GL.duree + 'ms cubic-bezier(.2,.8,.2,1)';
 poser(fini ? t.sens * innerWidth : 0);
 allumer(fini ? t.vers : t.de);
 g = null;
 GESTE.clic = Date.now();
 setTimeout(() => {
+if (t.suite) partirPage(t.vers);
 if (fini) {
 if (t.de === 1) fermerStudio();
-else fermerDirect();
-[ouvrirAccueil, ouvrirStudio, ouvrirDirect][t.vers]();
+else if (t.de === 2) fermerDirect();
+[ouvrirAccueil, ouvrirStudio, ouvrirDirect, () => ouvrirAccueil('biblio')][t.vers]();
 }
 for (const n of L) n.style.transition = n.style.transform = '';
-t.suite.classList.remove('vu');
-t.suite.replaceChildren();
 GESTE.qui = '';
 }, GL.duree + 20);
 }
@@ -13536,6 +13505,7 @@ globe:
 camera:
 '<path d="M4 8.5h3.2l1.6-2.5h6.4l1.6 2.5H20v10.5H4z"/><circle cx="12" cy="13.2" r="3.3"/>',
 // le Direct (12-direct.js) : un point qui émet
+livres: '<path d="M4 4.5h4v15H4zM8 4.5h4v15H8zM13.4 6l3.7-1 3.4 13.6-3.7 1z"/>',
 direct: '<circle cx="12" cy="12" r="2"/><path d="M8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/>',
 cible: '<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>',
 pause: '<path d="M9 6v12M15 6v12"/>',
@@ -15122,18 +15092,24 @@ vue.d = CADRE3.d = c.d * CADRE3.k;
 }
 
 // ---------------------------------------------------------------- l'en-tête de l'accueil, ici
-// l'en-tête va dans l'accueil quand il est ouvert, sinon en haut de la page 3D ; le segment allumé suit (sur la page 3D : Accueil)
+// l'en-tête va dans l'accueil quand il est ouvert, sinon en haut de la page 3D ; le segment allumé suit (sur la page 3D : Bibliothèque)
 function placerEntete() {
 remplirHautAcc();
 const h = $('#ahaut'),
 acc = accOuvert(),
 parent = acc ? $('#accueil') : $('#app');
 if (h.parentNode !== parent) parent.prepend(h);
-// (le Direct ouvert : son segment, 12-direct.js)
+allumerSegments();
+}
+// le segment allumé (la page 3D : Bibliothèque ; le Direct ouvert : le sien, 12-direct.js)
+function allumerSegments() {
+const hors = !DI.on && !studioOuvert(),
+bib = !accOuvert() || ACC.page === 'biblio';
 for (const [id, on] of [
-['#aaccueil', !DI.on && !studioOuvert()],
+['#aaccueil', hors && !bib],
 ['#astudio', studioOuvert()],
-['#adirect', DI.on]
+['#adirect', DI.on],
+['#abiblio', hors && bib]
 ]) {
 const b = $(id);
 b.classList.toggle('actif', on);
@@ -18065,7 +18041,7 @@ window.addEventListener('resize', () => requestAnimationFrame(placerStudio));
 document.addEventListener(
 'click',
 e => {
-if (studioOuvert() && e.target && e.target.closest && e.target.closest('#aaccueil,#areglages,#adirect')) fermerStudio();
+if (studioOuvert() && e.target && e.target.closest && e.target.closest('#aaccueil,#areglages,#adirect,#abiblio')) fermerStudio();
 },
 true
 );
@@ -24190,8 +24166,8 @@ m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
 // dédiée à des entreprises, quelque chose de sérieux », sur ses maquettes « Accueil-pro-1 » et « Accueil-pro-3 »). Fond sombre neutre,
 // une seule couleur d'accent (bleu), des icônes au trait (12-icones.js), pas d'émoji, 44 px au moins pour tout ce qui se touche.
 // - L'en-tête (sur toutes les pages de l'accueil) : le logo, « Atelier », l'étiquette du projet « Abtest » (il n'y a qu'un projet : pas
-//   de menu), le bouton Réglages ; puis trois segments (25/12) : Accueil, Studio, Direct.
-//   La page 3D et la page 2D (Planche) s'ouvrent par les deux tuiles « Bibliothèque » de l'accueil ; Accueil y reste allumé.
+//   de menu), le bouton Réglages ; puis quatre segments (25/12) : Accueil, Studio, Direct, Bibliothèque.
+//   La page 3D et la page 2D (Planche) s'ouvrent par les deux tuiles de la Bibliothèque (#apbi, les mêmes sur l'accueil) ; Bibliothèque y est allumé.
 // - La page d'accueil (#acorps) : la recherche (ouvre la liste, clavier ouvert), Dernières avancées (depuis l'étape 7 : le travail de son collègue, avant / pendant / après, 12 au
 //   plus : 12-avancees.js ; elles remplacent Reprendre), Projets (les trois îles), Collections
 //   (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude), Projets (les trois îles, ses projets, Nouveau projet).
@@ -24236,7 +24212,8 @@ scenes: '#aps',
 reglages: '#apr',
 suggestions: '#apg',
 modifs: '#apmo',
-avancees: '#apav'
+avancees: '#apav',
+biblio: '#apbi'
 };
 // les noms des onglets d'avant le 03/12 (une île ouverte juste avant la mise à jour)
 const ANCIENS_ACC = { atelier: 'accueil', modeles: 'liste' };
@@ -24261,7 +24238,7 @@ $(PAGES_ACC[ACC.page]).scrollTop = 0;
 function fermerAccueil() {
 fermerTri();
 $('#accueil').hidden = true;
-// la page 3D : l'en-tête, avec Accueil allumé ; la catégorie du modèle en cours
+// la page 3D : l'en-tête, avec Bibliothèque allumé ; la catégorie du modèle en cours
 placerEntete();
 ouvrir3();
 taille();
@@ -24288,6 +24265,7 @@ $(PAGES_ACC[ACC.page]).scrollTop = 0;
 }
 function remplirAccueil() {
 remplirHautAcc();
+allumerSegments();
 for (const p in PAGES_ACC) $(PAGES_ACC[p]).hidden = p !== ACC.page;
 if (ACC.page === 'accueil') remplirMaison();
 else if (ACC.page === 'liste') remplirListeAcc();
@@ -24295,6 +24273,7 @@ else if (ACC.page === 'scenes') remplirScenesAcc();
 else if (ACC.page === 'reglages') remplirReglagesAcc();
 else if (ACC.page === 'modifs') remplirModifsAcc();
 else if (ACC.page === 'avancees') remplirAvanceesAcc();
+else if (ACC.page === 'biblio') remplirBiblio();
 else remplirSuggestions();
 }
 // après un changement (favori, statut, projet, nom, suppression) : la page ouverte se refait, au même endroit
@@ -24435,7 +24414,7 @@ rg.id = 'areglages';
 rg.setAttribute('aria-label', 'Réglages');
 l1.appendChild(rg);
 h.appendChild(l1);
-// Accueil, Studio, Direct (25/12 : la 3D et la 2D sont dans l'accueil, « Bibliothèque »)
+// Accueil, Studio, Direct, Bibliothèque (25/12 : la 3D et la 2D sont dans la Bibliothèque)
 const n = cree('nav', 'asegs');
 n.setAttribute('aria-label', 'Aller à');
 const acc = btnAcc(
@@ -24459,12 +24438,45 @@ d4.setAttribute('aria-label', 'Direct : le modèle en cours de fabrication');
 const d5 = btnAcc('', () => ouvrirStudio(), ico('studio'), cree('span', '', 'Studio'));
 d5.id = 'astudio';
 d5.setAttribute('aria-label', 'Studio : créer un modèle, de la commande au jeu');
-n.append(acc, d5, d4);
+// la Bibliothèque (25/12) : les modèles 3D et les dessins 2D, une page de l'accueil (#apbi)
+const d6 = btnAcc(
+'',
+() => (!accOuvert() ? ouvrirAccueil('biblio') : ACC.page === 'biblio' ? $('#apbi').scrollTo({ top: 0, behavior: 'smooth' }) : allerPageAcc('biblio')),
+ico('livres'),
+cree('span', '', 'Bibliothèque')
+);
+d6.id = 'abiblio';
+d6.setAttribute('aria-label', 'Bibliothèque : tes modèles 3D et tes dessins 2D');
+n.append(acc, d5, d4, d6);
 h.appendChild(n);
 }
 $('#areglages').classList.toggle('actif', accOuvert() && ACC.page === 'reglages');
 }
 
+// les deux tuiles de la Bibliothèque : la page 3D et la page 2D (sur l'accueil, et sur sa page à elle ; id : le début de leurs identifiants)
+function tuilesBiblio(id) {
+const bib = cree('div', 'abib');
+const tuile = (n, ic, titre, sous, fn) => {
+const b = btnAcc('', fn, ico(ic), cree('b', '', titre), cree('span', '', sous));
+b.id = id + n;
+bib.appendChild(b);
+};
+const nb = ['index.html', 'toit.html', 'ile.html'].map(nbModeles);
+tuile('3d', 'cube', 'Modèles 3D', nb.includes(null) ? 'Voir, comparer, retoucher' : nb.reduce((x, y) => x + y) + ' modèles', ouvrirPage3);
+tuile('2d', 'crayon', 'Dessins 2D', 'Tes dessins', () => versPlanche());
+return bib;
+}
+// l'onglet Bibliothèque
+function remplirBiblio() {
+const c = $('#apbi'),
+w = cree('div', 'amaison'),
+g = cree('div', 'acol');
+c.innerHTML = '';
+sectionAcc(g, 'Bibliothèque');
+g.appendChild(tuilesBiblio('abl'));
+w.appendChild(g);
+c.appendChild(w);
+}
 // ---------------------------------------------------------------- la page d'accueil
 function remplirMaison() {
 const c = $('#acorps'),
@@ -24489,16 +24501,7 @@ g.appendChild(r);
 // « Envoyer à ton Claude » d'une fiche ; une scène : la page Scènes, depuis Collections)
 // 2 bis. la Bibliothèque (25/12) : la page 3D et la page 2D, qui étaient deux onglets de l'en-tête
 sectionAcc(g, 'Bibliothèque');
-const bib = cree('div', 'abib');
-const tuileBib = (id, ic, titre, sous, fn) => {
-const b = btnAcc('', fn, ico(ic), cree('b', '', titre), cree('span', '', sous));
-b.id = id;
-bib.appendChild(b);
-};
-const nb = ['index.html', 'toit.html', 'ile.html'].map(nbModeles);
-tuileBib('abib3d', 'cube', 'Modèles 3D', nb.includes(null) ? 'Voir, comparer, retoucher' : nb.reduce((x, y) => x + y) + ' modèles', ouvrirPage3);
-tuileBib('abib2d', 'crayon', 'Dessins 2D', 'Tes dessins', () => versPlanche());
-g.appendChild(bib);
+g.appendChild(tuilesBiblio('abib'));
 // 3. Dernières avancées (étape 7, 12-avancees.js) : à la place de Reprendre, le travail de son collègue, 12 cartes au plus, la plus
 // récente à gauche ; « Tout voir » : la grille (#apav). Ce qui a été modifié sur ce téléphone est dans la page « Modifiés » (12-modifs.js,
 // en bas de « Tout voir ») ; ce qu'on a regardé, dans la collection Récents

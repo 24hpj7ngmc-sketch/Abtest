@@ -427,7 +427,7 @@ window.addEventListener('resize', () => requestAnimationFrame(placerStudio));
 document.addEventListener(
   'click',
   e => {
-    if (studioOuvert() && e.target && e.target.closest && e.target.closest('#aaccueil,#areglages,#adirect')) fermerStudio();
+    if (studioOuvert() && e.target && e.target.closest && e.target.closest('#aaccueil,#areglages,#adirect,#abiblio')) fermerStudio();
   },
   true
 );

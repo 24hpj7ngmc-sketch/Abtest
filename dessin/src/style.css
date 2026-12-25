@@ -140,10 +140,6 @@ body.glisse #accueil{background:transparent}
 body.glisse #accueil .apanneau{background:var(--a-bg)}
 #glplace{flex:none;pointer-events:none}
 #app>#glplace{grid-row:1;grid-column:1/-1}
-#glstudio{position:fixed;left:0;right:0;bottom:0;top:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#0e1014;color:#9aa1ad;font:13px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#glstudio.vu{display:flex}
-#glstudio .ico{width:28px;height:28px;color:#5b7cfa;margin-bottom:6px}
-#glstudio b{color:#e7e9ec;font-size:17px;font-weight:600}
 html.glarrive body{animation:glfondu .2s ease-out}
 @keyframes glfondu{from{opacity:0}}
 /* ---------------------------------------------------------------- les outils du 02/12 : accueil, rangement, scènes, comparer, outils de la vue */
@@ -304,7 +300,7 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 #areglages{flex:none;width:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
 #areglages.actif{color:var(--a-tx);background:var(--a-s2)}
 #ahaut .asegs{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd)}
-#ahaut .asegs button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;color:var(--a-tx2);font-size:14px;font-weight:550;text-align:center}
+#ahaut .asegs button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px;white-space:nowrap;border-radius:9px;color:var(--a-tx2);font-size:14px;font-weight:550;text-align:center}
 #ahaut .asegs .ico{width:18px;height:18px}
 #ahaut .asegs button.actif{background:var(--a-s3);color:var(--a-tx);box-shadow:0 1px 2px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.05)}
 /* les pages : elles défilent seules */
@@ -323,6 +319,9 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .aprim:active{background:#4b6be6}
 :is(#accueil,.pro) .agris{background:var(--a-s2);border:1px solid var(--a-bd)}
 /* la Bibliothèque de l'accueil (25/12) : deux tuiles, la page 3D et la page 2D */
+/* quatre segments (25/12) : plus serrés en portrait */
+@media (max-width:430px){#ahaut .asegs button{font-size:13px}#ahaut .asegs .ico{width:16px;height:16px}}
+@media (max-width:374px){#ahaut .asegs button{font-size:12px;gap:3px;padding:0 1px}}
 #accueil .abib{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #accueil .abib button{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;min-height:64px;padding:10px 12px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);text-align:left}
 #accueil .abib .ico{grid-row:span 2;width:24px;height:24px;color:var(--a-ac)}

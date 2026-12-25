@@ -1,8 +1,8 @@
-// Glisser vers l'Accueil (étape 8 de l'Atelier pro ; depuis le 25/12 la 2D n'est plus un onglet, elle s'ouvre par l'accueil) : sur la page
+// Glisser vers la Bibliothèque (étape 8 de l'Atelier pro ; depuis le 25/12 la 2D n'est plus un onglet, elle s'ouvre par la Bibliothèque) : sur la page
 // 2D (04-page2d.js), un doigt qui glisse vers la droite, partout sauf sur la vitrine (elle zoome) et le volet (il change de page), ni d'un
 // champ, d'une poignée de rangement, d'une rangée qui défile de côté, des 20 px du bord gauche (le retour de Safari), ni quand une feuille
-// ou une fenêtre est ouverte. La page suit le doigt (transform ; l'en-tête ne bouge pas) et laisse voir l'Accueil dessous ; au lâcher,
-// au-delà de 35 % de la largeur ou d'un geste rapide, l'Atelier s'ouvre sur son accueil, en fondu ; sinon elle revient. Vers la gauche :
+// ou une fenêtre est ouverte. La page suit le doigt (transform ; l'en-tête ne bouge pas) et laisse voir la Bibliothèque dessous ; au lâcher,
+// au-delà de 35 % de la largeur ou d'un geste rapide, l'Atelier s'ouvre sur sa Bibliothèque, en fondu ; sinon elle revient. Vers la gauche :
 // un petit rebond. Dans l'éditeur, jamais (la toile sert à dessiner) : « ‹ Terminé » ramène à la page 2D, d'où l'on glisse.
 // Le geste se partage avec « tirer pour actualiser » (17-rafraichir.js) : GESTE et sensGeste (04-page2d.js), l'un empêche l'autre.
 (() => {
@@ -10,14 +10,14 @@
     VITE = 0.45,
     BORD = 20,
     DUREE = 240;
-  // l'Accueil de l'Atelier, dessous (sous l'en-tête)
+  // la Bibliothèque de l'Atelier, dessous (sous l'en-tête)
   const fond = document.createElement('div');
   fond.id = 'glacc';
   fond.setAttribute('aria-hidden', 'true');
   fond.innerHTML =
     '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
-    ICO.maison +
-    '</svg><b>Accueil</b><span>Atelier</span>';
+    ICO.livres +
+    '</svg><b>Bibliothèque</b><span>Modèles 3D et dessins 2D</span>';
   document.body.prepend(fond);
   let g = null,
     raf = 0;
@@ -110,7 +110,7 @@
       p = page();
     p.style.transition = 'transform ' + DUREE + 'ms cubic-bezier(.2,.8,.2,1)';
     p.style.transform = fait ? 'translate3d(' + t.W + 'px,0,0)' : '';
-    setTimeout(() => (fait ? versAtelier('accueil', true) : finir()), DUREE + 20);
+    setTimeout(() => (fait ? versAtelier('biblio', true) : finir()), DUREE + 20);
   };
   document.addEventListener('pointerup', lache, true);
   document.addEventListener('pointercancel', lache, true);

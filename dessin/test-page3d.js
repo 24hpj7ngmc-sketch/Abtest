@@ -141,7 +141,7 @@ module.exports = async function testPage3d(chromium, args, note) {
         dans: h.parentNode.id,
         h: Math.round(h.getBoundingClientRect().height),
         segs: [...h.querySelectorAll('.asegs button')].map(x => x.id + ':' + Math.round(x.getBoundingClientRect().left)),
-        d3: document.querySelector('#aaccueil').classList.contains('actif') && document.querySelector('#aaccueil').getAttribute('aria-current') === 'page'
+        d3: document.querySelector('#abiblio').classList.contains('actif') && document.querySelector('#abiblio').getAttribute('aria-current') === 'page'
       };
     });
     verifie(
@@ -630,7 +630,7 @@ module.exports = async function testPage3d(chromium, args, note) {
     const page3 = async () =>
       (await vu('#p3')) &&
       (await vu('#app > #ahaut')) &&
-      (await ev(() => document.querySelector('#aaccueil').classList.contains('actif')));
+      (await ev(() => document.querySelector('#abiblio').classList.contains('actif')));
     await tape('#v3retoucher', 800);
     await p.waitForFunction(() => window.VIS.retouche.etat().on, null, { timeout: 20000 }).catch(() => null);
     verifie('Retoucher (de l’éditeur) prend l’écran', (await ev(() => window.VIS.retouche.etat().on)) && !(await vu('#p3')) && !(await vu('#v3ed')));

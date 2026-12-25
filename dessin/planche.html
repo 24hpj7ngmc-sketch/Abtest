@@ -78,7 +78,7 @@ body.scenes #app>#ahaut,body.scenes #bas,body.comparer #app>#ahaut,body.comparer
 #areglages{flex:none;width:44px;display:flex;align-items:center;justify-content:center;color:var(--a-tx2)}
 #areglages.actif{color:var(--a-tx);background:var(--a-s2)}
 #ahaut .asegs{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd)}
-#ahaut .asegs button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;color:var(--a-tx2);font-size:14px;font-weight:550;text-align:center}
+#ahaut .asegs button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px;white-space:nowrap;border-radius:9px;color:var(--a-tx2);font-size:14px;font-weight:550;text-align:center}
 #ahaut .asegs .ico{width:18px;height:18px}
 #ahaut .asegs button.actif{background:var(--a-s3);color:var(--a-tx);box-shadow:0 1px 2px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.05)}
 :is(#accueil,.pro) .apanneau{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding:14px calc(16px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
@@ -94,6 +94,13 @@ body.scenes #app>#ahaut,body.scenes #bas,body.comparer #app>#ahaut,body.comparer
 :is(#accueil,.pro) .aprim{background:var(--a-ac);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 :is(#accueil,.pro) .aprim:active{background:#4b6be6}
 :is(#accueil,.pro) .agris{background:var(--a-s2);border:1px solid var(--a-bd)}
+@media (max-width:430px){
+#ahaut .asegs button{font-size:13px}
+#ahaut .asegs .ico{width:16px;height:16px}
+}
+@media (max-width:374px){
+#ahaut .asegs button{font-size:12px;gap:3px;padding:0 1px}
+}
 :is(#accueil,.pro) .agroupe{background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;overflow:hidden}
 :is(#accueil,.pro) .agroupe+.agroupe{margin-top:10px}
 :is(#accueil,.pro) .agroupe:empty{display:none}
@@ -1143,7 +1150,7 @@ const F3 = (() => {
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = '994b69075d1c94c5';
+const EMPREINTE_PAGE = 'd72394576a356842';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -1269,6 +1276,7 @@ const ICO = {
   camera:
     '<path d="M4 8.5h3.2l1.6-2.5h6.4l1.6 2.5H20v10.5H4z"/><circle cx="12" cy="13.2" r="3.3"/>',
   // le Direct (12-direct.js) : un point qui émet
+  livres: '<path d="M4 4.5h4v15H4zM8 4.5h4v15H8zM13.4 6l3.7-1 3.4 13.6-3.7 1z"/>',
   direct: '<circle cx="12" cy="12" r="2"/><path d="M8.3 8.3a5.2 5.2 0 0 0 0 7.4M15.7 8.3a5.2 5.2 0 0 1 0 7.4M5.4 5.4a9.3 9.3 0 0 0 0 13.2M18.6 5.4a9.3 9.3 0 0 1 0 13.2"/>',
   cible: '<circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>',
   pause: '<path d="M9 6v12M15 6v12"/>',
@@ -1876,10 +1884,12 @@ function versAtelier(quoi, glisse) {
     if (quoi === 'reglages') sessionStorage.setItem('atelier.ouvrir', 'accueil:reglages');
     // le Direct (07/12, dessin/src/js/12-direct.js)
     else if (quoi === 'direct') sessionStorage.setItem('atelier.ouvrir', 'direct');
+    // la Bibliothèque (25/12) : une page de l'accueil
+    else if (quoi === 'biblio') sessionStorage.setItem('atelier.ouvrir', 'accueil:biblio');
     else if (quoi === 'studio') sessionStorage.setItem('atelier.ouvrir', 'studio');
     else if (quoi === 'accueil') {
       // l'accueil, sur la page où on l'avait laissé ; sinon sa première page
-      if (!(o && o.e === 'accueil')) sessionStorage.setItem('atelier.ouvrir', 'accueil:accueil');
+      if (!(o && o.e === 'accueil' && o.p !== 'biblio')) sessionStorage.setItem('atelier.ouvrir', 'accueil:accueil');
     } else {
       // la page 3D (s'il était sur l'accueil : sa page 3D) ; pas d'accueil, même à une première ouverture de l'Atelier dans cet onglet
       if (o && o.e === 'accueil') {
@@ -4031,7 +4041,7 @@ function dessinsCharges2() {
   if (P2.suivre) suivre2();
 }
 // le numéro de version de l'Atelier (le même que dans l'Atelier : fabriquer.py numero()), à côté de « Abtest »
-const NUMERO_ATELIER=187;
+const NUMERO_ATELIER=188;
 function remplirHaut2() {
   const h = $('#ahaut'),
     l1 = cree('div', 'al1'),
@@ -4050,10 +4060,9 @@ function remplirHaut2() {
   h.appendChild(l1);
   const n = cree('nav', 'asegs');
   n.setAttribute('aria-label', 'Aller à');
-  // Accueil, Studio, Direct (25/12) : la page 2D s'ouvre par l'accueil (« Bibliothèque »), Accueil reste allumé
-  const acc = btnAcc('actif', () => versAtelier('accueil'), ico('maison'), cree('span', '', 'Accueil'));
+  // Accueil, Studio, Direct, Bibliothèque (25/12) : la page 2D est dans la Bibliothèque, allumée ici
+  const acc = btnAcc('', () => versAtelier('accueil'), ico('maison'), cree('span', '', 'Accueil'));
   acc.id = 'aaccueil';
-  acc.setAttribute('aria-current', 'page');
   // le Direct (07/12) : un onglet de l'Atelier (dessin/src/js/12-direct.js)
   const d4 = btnAcc('', () => versAtelier('direct'), ico('direct'), cree('span', '', 'Direct'));
   d4.id = 'adirect';
@@ -4062,7 +4071,11 @@ function remplirHaut2() {
   const d5 = btnAcc('', () => versAtelier('studio'), ico('studio'), cree('span', '', 'Studio'));
   d5.id = 'astudio';
   d5.setAttribute('aria-label', 'Studio : créer un modèle, de la commande au jeu (Atelier)');
-  n.append(acc, d5, d4);
+  const d6 = btnAcc('actif', () => versAtelier('biblio'), ico('livres'), cree('span', '', 'Bibliothèque'));
+  d6.id = 'abiblio';
+  d6.setAttribute('aria-label', 'Bibliothèque : tes modèles 3D et tes dessins 2D');
+  d6.setAttribute('aria-current', 'page');
+  n.append(acc, d5, d4, d6);
   h.appendChild(n);
 }
 $('#p3defile').addEventListener(
@@ -4745,11 +4758,11 @@ window.PLANCHE={
     return{vue:$('#ed').hidden?'galerie':'editeur',outil:E.tool,transforme:!!E.T,nonEnregistre:E.unsaved,annulables:H.i,dessins:APP.items.length,persistDemande:APP.persistDemande,
       dessin:D?{id:D.id,W:D.W,H:D.H,titre:D.info.titre,dossier:D.info.dossier,posture:D.info.posture,statut:D.info.statut,calques:D.layers.map(L=>({nom:L.name,ref:!!L.ref,visible:L.visible,actif:L===D.active,remplis:remplis(L)}))}:null}}
 };
-// Glisser vers l'Accueil (étape 8 de l'Atelier pro ; depuis le 25/12 la 2D n'est plus un onglet, elle s'ouvre par l'accueil) : sur la page
+// Glisser vers la Bibliothèque (étape 8 de l'Atelier pro ; depuis le 25/12 la 2D n'est plus un onglet, elle s'ouvre par la Bibliothèque) : sur la page
 // 2D (04-page2d.js), un doigt qui glisse vers la droite, partout sauf sur la vitrine (elle zoome) et le volet (il change de page), ni d'un
 // champ, d'une poignée de rangement, d'une rangée qui défile de côté, des 20 px du bord gauche (le retour de Safari), ni quand une feuille
-// ou une fenêtre est ouverte. La page suit le doigt (transform ; l'en-tête ne bouge pas) et laisse voir l'Accueil dessous ; au lâcher,
-// au-delà de 35 % de la largeur ou d'un geste rapide, l'Atelier s'ouvre sur son accueil, en fondu ; sinon elle revient. Vers la gauche :
+// ou une fenêtre est ouverte. La page suit le doigt (transform ; l'en-tête ne bouge pas) et laisse voir la Bibliothèque dessous ; au lâcher,
+// au-delà de 35 % de la largeur ou d'un geste rapide, l'Atelier s'ouvre sur sa Bibliothèque, en fondu ; sinon elle revient. Vers la gauche :
 // un petit rebond. Dans l'éditeur, jamais (la toile sert à dessiner) : « ‹ Terminé » ramène à la page 2D, d'où l'on glisse.
 // Le geste se partage avec « tirer pour actualiser » (17-rafraichir.js) : GESTE et sensGeste (04-page2d.js), l'un empêche l'autre.
 (() => {
@@ -4757,14 +4770,14 @@ window.PLANCHE={
     VITE = 0.45,
     BORD = 20,
     DUREE = 240;
-  // l'Accueil de l'Atelier, dessous (sous l'en-tête)
+  // la Bibliothèque de l'Atelier, dessous (sous l'en-tête)
   const fond = document.createElement('div');
   fond.id = 'glacc';
   fond.setAttribute('aria-hidden', 'true');
   fond.innerHTML =
     '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
-    ICO.maison +
-    '</svg><b>Accueil</b><span>Atelier</span>';
+    ICO.livres +
+    '</svg><b>Bibliothèque</b><span>Modèles 3D et dessins 2D</span>';
   document.body.prepend(fond);
   let g = null,
     raf = 0;
@@ -4857,7 +4870,7 @@ window.PLANCHE={
       p = page();
     p.style.transition = 'transform ' + DUREE + 'ms cubic-bezier(.2,.8,.2,1)';
     p.style.transform = fait ? 'translate3d(' + t.W + 'px,0,0)' : '';
-    setTimeout(() => (fait ? versAtelier('accueil', true) : finir()), DUREE + 20);
+    setTimeout(() => (fait ? versAtelier('biblio', true) : finir()), DUREE + 20);
   };
   document.addEventListener('pointerup', lache, true);
   document.addEventListener('pointercancel', lache, true);

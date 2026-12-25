@@ -143,7 +143,7 @@ module.exports = async function testPlanche(chromium, args, note) {
     // l'en-tête de l'Atelier avec « 2D » allumé
     v('le texte dit que les dessins restent sur le téléphone', /restent sur ce téléphone tant que tu ne les envoies pas/.test(await p.locator('#v2stock').innerText()));
     v('stockage persistant demandé (navigator.storage.persist)', (await etat()).persistDemande === true);
-    v('l’en-tête de l’Atelier, Accueil allumé', (await p.locator('#aaccueil').getAttribute('aria-current')) === 'page' && (await p.locator('#astudio').isVisible()) && (await p.locator('#aaccueil').isVisible()));
+    v('l’en-tête de l’Atelier, Bibliothèque allumé', (await p.locator('#abiblio').getAttribute('aria-current')) === 'page' && (await p.locator('#astudio').isVisible()) && (await p.locator('#aaccueil').isVisible()));
     v('Planche ne défile pas sur le côté', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     // 3. un nouveau dessin : « ＋ Nouveau dessin », un nom « dossier · posture », puis « Toile blanche »
     await tape('#p3nouv');

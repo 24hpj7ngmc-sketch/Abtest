@@ -974,7 +974,7 @@ module.exports = async function testOutils(chromium, args, note) {
     }));
     verifie(
       'en-tête : Atelier, le numéro de version (« V9.7 ») à côté, « Abtest » en simple étiquette, Réglages ; 3 segments Accueil · 3D · 2D (Accueil allumé) ; plus d’onglets en bas',
-      haut.segs === 'aaccueil:Accueil,astudio:Studio,adirect:Direct' &&
+      haut.segs === 'aaccueil:Accueil,astudio:Studio,adirect:Direct,abiblio:Bibliothèque' &&
         haut.actif === 'aaccueil' &&
         /^V\d+\.\d$/.test(haut.version || '') &&
         haut.projet === 'SPAN:Abtest' &&
@@ -1854,7 +1854,7 @@ module.exports = async function testOutils(chromium, args, note) {
     await p.waitForTimeout(150);
     const mi = await ev(() => {
       const a = document.querySelector('#acorps').getBoundingClientRect(),
-        d = document.querySelector('#glstudio').getBoundingClientRect();
+        d = document.querySelector('#studio').getBoundingClientRect();
       return { a: Math.round(a.left), d: Math.round(d.left), h: Math.round(document.querySelector('#ahaut').getBoundingClientRect().left) };
     });
     await p.screenshot({ path: path.join(captures, 'etape8-3-glisse-accueil-studio.png') });
@@ -1882,11 +1882,11 @@ module.exports = async function testOutils(chromium, args, note) {
     // aucun changement d'onglet en glissant sur la vitrine, le volet
     await geste(cv.x + 120, cv.t + 60, cv.x - 150, cv.t + 64);
     o = await ou();
-    verifie('un glissé sur la vitrine ne change pas d’onglet', !o.acc && o.url === 'index.html' && o.seg === 'aaccueil', JSON.stringify(o));
+    verifie('un glissé sur la vitrine ne change pas d’onglet', !o.acc && o.url === 'index.html' && o.seg === 'abiblio', JSON.stringify(o));
     const vol = await centre('#p3volet');
     await geste(330, vol.y, 60, vol.y + 4);
     o = await ou();
-    verifie('un glissé sur le volet ne change pas d’onglet', !o.acc && o.url === 'index.html' && o.seg === 'aaccueil', JSON.stringify(o));
+    verifie('un glissé sur le volet ne change pas d’onglet', !o.acc && o.url === 'index.html' && o.seg === 'abiblio', JSON.stringify(o));
     // un défilement vertical de la liste ne change pas d'onglet
     await enHaut();
     await p.waitForTimeout(300);
@@ -1894,17 +1894,17 @@ module.exports = async function testOutils(chromium, args, note) {
     await geste(200, 600, 220, 360);
     o = await ou();
     const y1 = await ev(() => document.querySelector('#p3defile').scrollTop);
-    verifie('un défilement vertical de la liste ne change pas d’onglet', y1 > y0 + 50 && !o.acc && o.seg === 'aaccueil', JSON.stringify({ y0, y1, o }));
+    verifie('un défilement vertical de la liste ne change pas d’onglet', y1 > y0 + 50 && !o.acc && o.seg === 'abiblio', JSON.stringify({ y0, y1, o }));
     // un glissé court revient en place
     const ligne = await centre('#p3lignes');
     await geste(300, Math.min(600, ligne.y + 40), 220, Math.min(600, ligne.y + 40) + 3);
     o = await ou();
     const reste = await ev(() => getComputedStyle(document.querySelector('#p3')).transform);
-    verifie('un glissé court revient en place', !o.acc && o.seg === 'aaccueil' && reste === 'none' && !o.qui, JSON.stringify({ o, reste }));
+    verifie('un glissé court revient en place', !o.acc && o.seg === 'abiblio' && reste === 'none' && !o.qui, JSON.stringify({ o, reste }));
     // 3D → Accueil (vers la droite, sur une ligne de la liste)
     await geste(60, Math.min(600, ligne.y + 40), 330, Math.min(600, ligne.y + 40) + 4);
     o = await ou();
-    verifie('3D → Accueil en glissant vers la droite', o.acc && o.seg === 'aaccueil' && o.page === 'accueil', JSON.stringify(o));
+    verifie('3D → Bibliothèque en glissant vers la droite', o.acc && o.seg === 'abiblio' && o.page === 'biblio', JSON.stringify(o));
     // avant l'Accueil : un petit rebond, rien ne change
     await geste(60, 60, 330, 64);
     o = await ou();
@@ -1957,7 +1957,7 @@ module.exports = async function testOutils(chromium, args, note) {
     await geste(60, h2.y, 330, h2.y + 4, { apres: 300 });
     await pret();
     o = await ou();
-    verifie('dans Planche, « ‹ Terminé » puis l’en-tête glissé à droite revient à l’Accueil', o.url === 'index.html' && o.acc && o.seg === 'aaccueil', JSON.stringify(o));
+    verifie('dans Planche, « ‹ Terminé » puis l’en-tête glissé à droite revient à la Bibliothèque', o.url === 'index.html' && o.acc && o.seg === 'abiblio', JSON.stringify(o));
     // partout : 44 px, aucune erreur
     const petits = await ev(() =>
       [...document.querySelectorAll('#ahaut button,#p3 button,#accueil button')]

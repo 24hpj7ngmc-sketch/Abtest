@@ -186,18 +186,24 @@ function suivreVitrine3(aspect) {
 }
 
 // ---------------------------------------------------------------- l'en-tête de l'accueil, ici
-// l'en-tête va dans l'accueil quand il est ouvert, sinon en haut de la page 3D ; le segment allumé suit (sur la page 3D : Accueil)
+// l'en-tête va dans l'accueil quand il est ouvert, sinon en haut de la page 3D ; le segment allumé suit (sur la page 3D : Bibliothèque)
 function placerEntete() {
   remplirHautAcc();
   const h = $('#ahaut'),
     acc = accOuvert(),
     parent = acc ? $('#accueil') : $('#app');
   if (h.parentNode !== parent) parent.prepend(h);
-  // (le Direct ouvert : son segment, 12-direct.js)
+  allumerSegments();
+}
+// le segment allumé (la page 3D : Bibliothèque ; le Direct ouvert : le sien, 12-direct.js)
+function allumerSegments() {
+  const hors = !DI.on && !studioOuvert(),
+    bib = !accOuvert() || ACC.page === 'biblio';
   for (const [id, on] of [
-    ['#aaccueil', !DI.on && !studioOuvert()],
+    ['#aaccueil', hors && !bib],
     ['#astudio', studioOuvert()],
-    ['#adirect', DI.on]
+    ['#adirect', DI.on],
+    ['#abiblio', hors && bib]
   ]) {
     const b = $(id);
     b.classList.toggle('actif', on);
