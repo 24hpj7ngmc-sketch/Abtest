@@ -92,7 +92,7 @@ async function ouvrirLot(d) {
 async function verifierChantier() {
   if (!DI.on || CH.occupe || document.visibilityState !== 'visible') return;
   if (!CH.src) CH.src = sourceChantier();
-  if (!CH.src) return;
+  if (!CH.src) return proposerRelier();
   CH.occupe = true;
   try {
     const f = await CH.src.fiche();
@@ -128,6 +128,56 @@ async function verifierChantier() {
     CH.occupe = false;
     if (CH.on) majChantier();
   }
+}
+// L'appli de l'écran d'accueil (iPhone) n'a pas la mémoire de Safari : le lien ouvert dans Safari n'y sert à rien.
+// Tant que cet appareil n'est pas relié, l'onglet propose de coller le lien (ou le code seul), une fois.
+function proposerRelier() {
+  if ($('#direlier')) return;
+  const b = cree('form', 'direlier'),
+    i = cree('input'),
+    m = cree('p', ''),
+    ok = btnAcc('', null, cree('span', '', 'Relier'));
+  b.id = 'direlier';
+  i.type = 'text';
+  i.placeholder = 'Colle ton lien du Direct';
+  i.autocomplete = 'off';
+  i.autocapitalize = 'off';
+  i.spellcheck = false;
+  i.setAttribute('aria-label', 'Lien du Direct');
+  ok.type = 'submit';
+  m.setAttribute('role', 'status');
+  m.textContent = 'Pour voir ici les créations de Claude, à faire une seule fois.';
+  b.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (ok.disabled) return;
+    let v = i.value.trim();
+    try {
+      v = decodeURIComponent(v.split('#direct=').pop());
+    } catch (_) {}
+    if (/^[A-Za-z0-9_-]{16,}$/.test(v)) v = 'abtest-jeu/' + v;
+    const rate = t => {
+      try {
+        localStorage.removeItem(CH.cle);
+      } catch (_) {}
+      m.textContent = t;
+      ok.disabled = false;
+    };
+    if (!/^[a-z0-9-]+\/[A-Za-z0-9_-]+$/.test(v)) return rate('Ce n’est pas le lien du Direct. Copie-le en entier, puis colle-le ici.');
+    ok.disabled = true;
+    m.textContent = 'Je vérifie…';
+    try {
+      localStorage.setItem(CH.cle, v);
+      const src = sourceChantier();
+      await src.fiche();
+      CH.src = src;
+      b.remove();
+      verifierChantier();
+    } catch (x) {
+      rate(/HTTP 4/.test(x.message) ? 'Ce lien n’est pas le bon.' : 'Pas de réseau pour l’instant : réessaie.');
+    }
+  });
+  b.append(i, ok, m);
+  $('#direct .dihisto').prepend(b);
 }
 // ---------------------------------------------------------------- les pièces
 function viderChantier() {

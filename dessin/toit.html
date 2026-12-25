@@ -1143,6 +1143,11 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct .dichantier input{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;touch-action:none}
 #direct .dichantier input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a-ac) var(--p,0%),var(--a-s2) var(--p,0%))}
 #direct .dichantier input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+#direct .direlier{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left))}
+#direct .direlier input{min-width:0;height:44px;padding:0 12px;border:1px solid var(--a-bd);border-radius:12px;background:var(--a-s1);color:var(--a-tx);font-size:16px;-webkit-user-select:text;user-select:text}
+#direct .direlier button{min-height:44px;padding:0 18px;border-radius:12px;background:var(--a-ac);color:#fff;font-weight:650}
+#direct .direlier button:disabled{opacity:.6}
+#direct .direlier p{grid-column:1/3;margin:0;color:var(--a-tx2);font-size:13px}
 #direct .dichl{display:flex;gap:8px}
 #direct .dichl button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);color:var(--a-tx2);font-size:13.5px;font-weight:600}
 #direct .dichl button.on{border-color:var(--a-ac);color:var(--a-tx)}
@@ -7770,7 +7775,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=145;
+const NUMERO_ATELIER=146;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -11787,7 +11792,7 @@ return JSON.parse(await new Response(f).text());
 async function verifierChantier() {
 if (!DI.on || CH.occupe || document.visibilityState !== 'visible') return;
 if (!CH.src) CH.src = sourceChantier();
-if (!CH.src) return;
+if (!CH.src) return proposerRelier();
 CH.occupe = true;
 try {
 const f = await CH.src.fiche();
@@ -11823,6 +11828,56 @@ CH.reseau = 'horsligne';
 CH.occupe = false;
 if (CH.on) majChantier();
 }
+}
+// L'appli de l'écran d'accueil (iPhone) n'a pas la mémoire de Safari : le lien ouvert dans Safari n'y sert à rien.
+// Tant que cet appareil n'est pas relié, l'onglet propose de coller le lien (ou le code seul), une fois.
+function proposerRelier() {
+if ($('#direlier')) return;
+const b = cree('form', 'direlier'),
+i = cree('input'),
+m = cree('p', ''),
+ok = btnAcc('', null, cree('span', '', 'Relier'));
+b.id = 'direlier';
+i.type = 'text';
+i.placeholder = 'Colle ton lien du Direct';
+i.autocomplete = 'off';
+i.autocapitalize = 'off';
+i.spellcheck = false;
+i.setAttribute('aria-label', 'Lien du Direct');
+ok.type = 'submit';
+m.setAttribute('role', 'status');
+m.textContent = 'Pour voir ici les créations de Claude, à faire une seule fois.';
+b.addEventListener('submit', async e => {
+e.preventDefault();
+if (ok.disabled) return;
+let v = i.value.trim();
+try {
+v = decodeURIComponent(v.split('#direct=').pop());
+} catch (_) {}
+if (/^[A-Za-z0-9_-]{16,}$/.test(v)) v = 'abtest-jeu/' + v;
+const rate = t => {
+try {
+localStorage.removeItem(CH.cle);
+} catch (_) {}
+m.textContent = t;
+ok.disabled = false;
+};
+if (!/^[a-z0-9-]+\/[A-Za-z0-9_-]+$/.test(v)) return rate('Ce n’est pas le lien du Direct. Copie-le en entier, puis colle-le ici.');
+ok.disabled = true;
+m.textContent = 'Je vérifie…';
+try {
+localStorage.setItem(CH.cle, v);
+const src = sourceChantier();
+await src.fiche();
+CH.src = src;
+b.remove();
+verifierChantier();
+} catch (x) {
+rate(/HTTP 4/.test(x.message) ? 'Ce lien n’est pas le bon.' : 'Pas de réseau pour l’instant : réessaie.');
+}
+});
+b.append(i, ok, m);
+$('#direct .dihisto').prepend(b);
 }
 // ---------------------------------------------------------------- les pièces
 function viderChantier() {
