@@ -79,3 +79,9 @@ if(accueilAuDepart){ACC.premier=premier;ouvrirAccueil(ACC.page);if(EC&&EC.e==='a
 // l'aide : 3 secondes au tout premier lancement seulement
 try{if(!localStorage.getItem('atelier.aide')){localStorage.setItem('atelier.aide','1');const a=$('#aide');a.style.opacity=1;setTimeout(()=>{a.style.opacity=0;},3000);}}catch(_){}
 requestAnimationFrame(boucle);
+// la mise à jour toute seule (12-a-jour.js) : jamais pendant un geste, sous une feuille ouverte, dans l'éditeur ou un mode, dans une étape du
+// Studio, ni devant un film ou un chantier du Direct (en revenant dans l'appli : seulement pas en plein écran)
+window.VIS.ajour=AJOUR;
+suivreMiseAJour(PAGE,retour=>ECRAN.pret&&!GESTE.qui&&enVitrine3()&&!STU.ouverte&&!DI.plein
+  &&!(DI.on&&CH.on&&!retour&&(CH.mode!=='direct'||CH.kVu<CH.G.length||!(CH.fiche&&CH.fiche.etat==='fini')))
+  &&['#plus','#phmenu','#mmenu','#edsheet','#rpop','#travail','#liste','#voyage'].every(s=>$(s).hidden),noterEcran);

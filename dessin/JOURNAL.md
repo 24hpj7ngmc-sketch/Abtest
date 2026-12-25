@@ -3,6 +3,11 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-25 — L'Atelier se met à jour tout seul
+- **Ce qui a changé** : demandé par Grand Dieu tout-puissant (« ça devrait se faire tout seul, j'en ai marre de redémarrer l'app »). L'Atelier ouvert passe tout seul à la version en ligne, sur le même écran, sans bouton ni message ; il attend qu'un travail en cours soit fini. Aucun changement d'apparence.
+- **Fichiers** : `dessin/src/js/12-a-jour.js`, `13-demarrage.js`, `dessin/src/planche/js/20-demarrage.js`, `dessin/fabriquer.py` (`dessin/a-jour.json`), `dessin/test-a-jour.js`, `dessin/LISEZMOI.md`, pages refaites.
+- **Tests** : `test-a-jour.js`, `test-direct.js`, `test-completer.js`, garde-fou. **Sautés** : `test.js` et ses séries ; rien essayé sur un vrai iPhone.
+
 ## 2026-12-25 — L'Horloge des Six dans le Studio, avec sa partie de robots
 - **Ce qui a changé** : la map d'un futur mini-jeu (carte SHORLG), demandée et construite en direct, à valider. Animation joue les mouvements de la map, Simulation rejoue une partie enregistrée de 3 min 51 (Lune gagne 3 à 2). La maison du dragon joue aussi ses cinq mouvements dans Animation.
 - **Fichiers** : `modeles/lobby/map-horloge.js`, `partie-horloge.js` (fabriqué), `src/js/12-studio6-animation.js`, `12-studio2-modele.js`, `12-studio.js`, `test-simulation.js`, `test-studio.js`, `LISEZMOI.md` § 13 ; règles et outils : `jeux/horloge/`.

@@ -12,7 +12,7 @@
 # pour l'en-tête, la page 3D et les feuilles (styles_atelier()) : la page 2D de Planche est faite des mêmes morceaux que la page 3D.
 # Les modèles viennent des mêmes fichiers, dans le même ordre que pour le jeu (atelier/build.py, jeux/dt/build.py, jeux/ile/build.py).
 # usage : python3 dessin/fabriquer.py        (depuis n'importe où ; rien n'est modifié hors de dessin/)
-import base64, datetime, difflib, glob, gzip, json, os, re, subprocess, sys
+import base64, datetime, difflib, glob, gzip, hashlib, json, os, re, subprocess, sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ICI, 'src'))
@@ -240,7 +240,6 @@ def vignettes():
     # les vignettes prêtes d'avance (dessin/vignettes/, faites par dessin/vignettes.js) : { "page|clé": [triangles, temps de fabrication (ms),
     # date (s), empreinte du fichier] } pour les trois pages (le rangement montre aussi les modèles des autres pages). Facultatif : sans
     # la liste, ou si elle est illisible, l'Atelier fait ses vignettes sur le téléphone, comme avant.
-    import hashlib
     try:
         d = json.loads(lire(os.path.join(ICI, 'vignettes', 'liste.json')))
         out = {}
@@ -264,7 +263,6 @@ def premieres():
     # { "page|clé": [date de la première version, nombre de versions (avec celle d'aujourd'hui), empreinte de l'image ('' : pas d'image),
     # date où le modèle apparaît dans cet historique (pour ranger les cartes d'un même fichier)] }.
     # Facultatif : sans la liste, ou si elle est illisible, la case PENDANT dit « 1 seule version » (ou montre le modèle de départ d'une variante).
-    import hashlib
     try:
         d = json.loads(lire(os.path.join(ICI, 'vignettes', 'versions', 'liste.json')))
         out = {}
@@ -456,6 +454,17 @@ def styles_atelier():
     return '/* les règles de l\'Atelier (dessin/src/style.css), recopiées par fabriquer.py (styles_atelier) */\n' + h
 
 
+def ecrire_page(f, h):
+    # la page et son empreinte (tout son contenu), pour la mise à jour toute seule (src/js/12-a-jour.js) ; main() les écrit dans a-jour.json
+    assert h.count('/*@EMPREINTE@*/') == 1, f
+    EMPREINTES[f] = hashlib.sha256(h.encode('utf-8')).hexdigest()[:16]
+    h = h.replace('/*@EMPREINTE@*/', EMPREINTES[f])
+    with open(os.path.join(ICI, f), 'w', encoding='utf-8') as o:
+        o.write(h)
+    return len(h.encode('utf-8'))
+
+
+EMPREINTES = {}
 NUMERO = 0  # main() le calcule (numero()) avant de fabriquer les pages
 
 
@@ -465,7 +474,7 @@ def numero():
     # commit (une page est fabriquée juste avant son commit). Refaite juste après le commit (le « --amend » du LISEZMOI § 2), elle garde le
     # même numéro. Chaque publication de l'Atelier a donc le sien, un de plus que la précédente. 0 (rien d'affiché) sans historique git.
     # (ni dessin/direct/ : les étapes du Direct, poussées par dessin/direct.py à chaque étape d'un modèle, ne sont pas des publications)
-    spec = ['--', 'dessin'] + [':(exclude)dessin/' + f for f in ('index.html', 'toit.html', 'ile.html', 'planche.html', 'lots', 'direct')]
+    spec = ['--', 'dessin'] + [':(exclude)dessin/' + f for f in ('index.html', 'toit.html', 'ile.html', 'planche.html', 'a-jour.json', 'lots', 'direct')]
     # (07/12 : un Claude a fabriqué les pages dans une copie sans tout l'historique, et l'Atelier est retombé à « V0.1 » : on refuse)
     try:
         if git('rev-parse', '--is-shallow-repository').strip() == 'true':
@@ -491,6 +500,8 @@ def planche():
     js = '\n'.join(lire(f).rstrip('\n') for f in sorted(glob.glob(os.path.join(src, 'js', '*.js'))))
     # étape 9 : les icônes de l'Atelier (ICO, ico()), pour la page 2D ; elles ne heurtent pas celles de Planche (IC, icon())
     js = lire(os.path.join(ICI, 'src', 'js', '12-icones.js')).rstrip('\n') + '\n' + js
+    # la mise à jour toute seule, partagée avec l'Atelier (src/js/12-a-jour.js)
+    js = lire(os.path.join(ICI, 'src', 'js', '12-a-jour.js')).rstrip('\n') + '\n' + js
     # étape 11 : les fiches « du dessin à la 3D » (F3), partagées avec l'Atelier (src/js/12-fiche3d.js)
     js = lire(os.path.join(ICI, 'src', 'js', '12-fiche3d.js')).rstrip('\n') + '\n' + js
     # étape 9 : les dessins arrivés dans dessin/images/ (un dessin envoyé par Planche y est : « Envoyé »)
@@ -507,9 +518,7 @@ def planche():
     for tag, val in (('/*@STYLE@*/', styles_atelier() + lire(os.path.join(src, 'style.css'))), ('/*@CODE@*/', "{\n'use strict';\n" + js + '\n}\n')):
         assert h.count(tag) == 1, tag
         h = h.replace(tag, val)
-    with open(os.path.join(ICI, 'planche.html'), 'w', encoding='utf-8') as o:
-        o.write(h)
-    print('planche.html : %d octets · Planche, dessin 2D' % len(h.encode('utf-8')))
+    print('planche.html : %d octets · Planche, dessin 2D' % ecrire_page('planche.html', h))
 
 
 def main():
@@ -540,15 +549,16 @@ def main():
         for tag, val in (('/*@MOTEUR@*/', moteur), ('/*@GFX@*/', g + propositions(f)), ('/*@CAT@*/', j), ('/*@VERSIONS@*/', json.dumps(versions(DOSSIER_PROPOS[f])))):
             assert h.count(tag) == 1, tag
             h = h.replace(tag, val)
-        with open(os.path.join(ICI, f), 'w', encoding='utf-8') as o:
-            o.write(h)
+        octets = ecrire_page(f, h)
         n = sum(len(x['items']) for x in c['groupes'])
-        print('%s : %d octets · %d entrées dans %d groupes' % (f, len(h.encode('utf-8')), n, len(c['groupes'])))
+        print('%s : %d octets · %d entrées dans %d groupes' % (f, octets, n, len(c['groupes'])))
     for (f, cat, gfx, _nom), dk in zip(PAGES, (A, DT, IL)):
         lot(f, cat, gfx, dk)
     if ret:
         print('retouches envoyées : ' + ', '.join('%s (%d)' % (k, len(v['variantes'])) for k, v in sorted(ret.items())))
     planche()
+    with open(os.path.join(ICI, 'a-jour.json'), 'w', encoding='utf-8') as o:
+        o.write(json.dumps(EMPREINTES, indent=1) + '\n')
 
 
 if __name__ == '__main__':

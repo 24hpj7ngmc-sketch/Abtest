@@ -20,3 +20,6 @@ async function boot(){
   if(q.has('calque')){q.delete('calque');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''));parDessus()}
 }
 boot();
+// la mise à jour toute seule (12-a-jour.js de l'Atelier, mis devant par fabriquer.py) : sur la page 2D seulement, jamais dans l'éditeur, ni
+// pendant un geste, ni sous une feuille ou une fenêtre
+suivreMiseAJour('planche.html',()=>!D&&!saving&&!GESTE.qui&&P2.pret&&!!P2.charge&&!$('#gal').hidden&&$('#mmenu').hidden&&!document.querySelector('.modal,.pop'),noterPage2);

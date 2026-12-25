@@ -48,10 +48,10 @@ C'est celle que Frédéric a fixée avec son Claude ; garde-la avec le dessinate
    Si le test rate : corrige, ne pousse pas. Puis ajoute une entrée dans `dessin/JOURNAL.md` (date, ce qui a changé, fichiers touchés), commite **les sources et les pages fabriquées** ensemble (un commit par chose faite, message en français), et :
    ```bash
    git pull --rebase origin main
-   # conflit sur dessin/index.html, toit.html ou ile.html ? refais-les : python3 dessin/fabriquer.py && git add dessin/*.html && git rebase --continue
+   # conflit sur dessin/index.html, toit.html, ile.html ou a-jour.json ? refais-les : python3 dessin/fabriquer.py && git add dessin/*.html dessin/a-jour.json && git rebase --continue
    git push origin main
    ```
-   **Si ce commit change un modèle de `dessin/modeles/` ou ajoute un dessin dans `dessin/images/`** : juste après le commit (avant le push), refais les pages et range-les dans le même commit : `python3 dessin/fabriquer.py && git add dessin/*.html && git commit --amend --no-edit`. Les dates de « Reprendre » (« Modifié par Claude », « Dessin envoyé ») viennent des commits : avant le commit, ton changement n'a pas de date. `--amend` garde la date du commit, donc les pages ne bougent plus ensuite (ni quand Frédéric publie).
+   **Si ce commit change un modèle de `dessin/modeles/` ou ajoute un dessin dans `dessin/images/`** : juste après le commit (avant le push), refais les pages et range-les dans le même commit : `python3 dessin/fabriquer.py && git add dessin/*.html dessin/a-jour.json && git commit --amend --no-edit`. Les dates de « Reprendre » (« Modifié par Claude », « Dessin envoyé ») viennent des commits : avant le commit, ton changement n'a pas de date. `--amend` garde la date du commit, donc les pages ne bougent plus ensuite (ni quand Frédéric publie).
 4. Jamais de `push --force`, jamais de réécriture de l'historique. Si le push est refusé ou qu'un conflit touche autre chose que les pages fabriquées : arrête-toi et dis-le au dessinateur (il demandera à Frédéric).
 5. Ne commite pas de captures lourdes en dehors de `dessin/images/`.
 6. **D'où vient chaque modèle** (demandé par Frédéric le 03/12) : chaque modèle que tu fais ou changes dans `dessin/modeles/` porte, **sur une seule ligne**, sa fiche d'origine :
@@ -89,7 +89,7 @@ C'est celle que Frédéric a fixée avec son Claude ; garde-la avec le dessinate
    MODELS['chevalier.glace'].fiche = 'F7K2QX';
    ```
    À la prochaine ouverture de l'Atelier, la fiche disparaît de son téléphone et ton modèle prend sa place (dans ses projets aussi) ; le dessin de Planche affiche « 3D prête » et « Voir en 3D », et le ⋯ du modèle « Voir le dessin » (le lien est gardé sur son téléphone : localStorage `atelier.fichesfaites`). Origine : `{ de: 'main', dessin: '<chemin dans dessin/images/>' }` pour une photo, `{ de: 'app' }` pour un dessin de Planche ; sa catégorie : celle qu'il a choisie (elle est dans son message, sinon demande-la).
-9. **Les lots des îles** (étape 5) : `fabriquer.py` écrit aussi `dessin/lots/index.js`, `toit.js` et `ile.js` (les modèles, propositions et catalogue de chaque île, pour le projet « Tout » de la page 3D ; § 9). Ce sont des fichiers fabriqués comme les pages : ne les écris jamais à la main, et range-les avec elles (`git add dessin/*.html dessin/lots/`).
+9. **Les lots des îles** (étape 5) : `fabriquer.py` écrit aussi `dessin/lots/index.js`, `toit.js` et `ile.js` (les modèles, propositions et catalogue de chaque île, pour le projet « Tout » de la page 3D ; § 9). Ce sont des fichiers fabriqués comme les pages : ne les écris jamais à la main, et range-les avec elles (`git add dessin/*.html dessin/a-jour.json dessin/lots/`).
 
 ## 3. Ce que tu peux modifier, et ce que tu ne touches pas
 
@@ -264,6 +264,7 @@ On glisse au doigt (`12-glisser.js`) : Accueil → Studio, Direct → Studio, 3D
 | `12-avancees` · `12-modifs` | « Dernières avancées » de l'accueil ; « Modifiés » (ce qui a été fait sur le téléphone) |
 | `12-comparer` · `12-retouche` · `12-scenes` | Comparer (avant / pendant / après), Retoucher (§ 11), les scènes |
 | `12-glisser` · `12-rafraichir` | glisser entre onglets ; tirer pour actualiser |
+| `12-a-jour` | (25/12) l'Atelier ouvert passe tout seul à la nouvelle version, sans rien montrer, sur le même écran ; partagé avec Planche. Il compare son empreinte à `dessin/a-jour.json` (écrit par `fabriquer.py`, à commiter avec les pages) au retour dans l'appli et chaque minute ; il attend tant qu'un geste, un champ, une feuille, l'éditeur, un mode, une étape du Studio, un chantier ou le plein écran du Direct, ou un dessin est en cours (`libre()`). Un nouvel écran où l'on peut perdre un travail doit y être ajouté. Test : `node dessin/test-a-jour.js` |
 | `12-direct` | (07/12) l'onglet Direct (§ 12) : `direct/direct.json` relu toutes les 10 s, le modèle en cours, ses 5 dernières étapes |
 | `12-icones` | les icônes au trait (partagées avec Planche par `fabriquer.py`) |
 | `12-fiche3d` | (étape 11) les fiches « du dessin à la 3D », partagées avec Planche (`F3`) : le code, le message pour son Claude, l'envoi en un geste, le suivi, les fiches faites |
