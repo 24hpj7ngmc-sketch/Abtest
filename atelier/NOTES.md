@@ -153,7 +153,7 @@ Tout se lance depuis `atelier/`. Environnement : `export NODE_PATH=/opt/npm-tool
 
 1. Modifier le fichier du sujet dans `src/` (`grep -rn "function toitFin" src/`), puis `prettier --write "src/**/*.js" src/page/style.css` et `node --check` sur le fichier.
 2. `./mktest.sh && node tests/<test du sujet>.js` (la page se reconstruit en 1 s).
-3. Avant de publier : la série qui convient (§4), puis `./publier.sh` (fabrique `index.html` à la racine et la visionneuse `dessin/`), puis commit et push sur `main` (règle de Frédéric : pousser chaque changement fini et testé, sauf « attends »).
+3. Avant de publier : la série qui convient (§4), puis `./publier.sh` (fabrique `index.html` à la racine et la visionneuse `dessin/`), puis demander « Je publie ? » ; commit et push sur `main` seulement après le oui de Grand Dieu tout-puissant (25/12).
 4. **Numéro de version** : fichier `VERSION` (une ligne) ; `build.py` le met partout.
 5. **Recoller un mini-jeu** : remplacer `ile/ile-pour-lobby.js` ou `dt/dt-pour-lobby.js` (et `dt/LOBBY.md`/`ile/LOBBY.md`) par la livraison du jeu, relancer la série complète ; si `runtables` dit qu'un chiffre a changé : relire les textes concernés, puis mettre la copie de `tables.js` à jour.
 6. **Modèles communs** (héros, armes en main) : on ne modifie que l'original ; `outils/communs.sh` recopie, `outils/communs.sh --verifie` contrôle. Les portraits des héros (`gfx/heros-photos.js`) se refont par `python3 outils/herosphotos.py`.
@@ -176,12 +176,16 @@ Deux séries (toutes depuis `atelier/`, `export NODE_PATH=/opt/npm-tools/node_mo
 - `outils/mk3d.py` (page de test avec le moteur d'aperçu, et la liste des noms donnés aux tests par `__g()`), `lintcom.py` (un `//` en milieu de ligne avale le code qui suit : zéro ligne suspecte attendue), `noms.py`, `deadcode.py`, `astcmp.js`, `communs.sh`, `herosphotos.py`, `planche-heros.js` (planche de rendu d'un modèle de héros).
 - Le **dessinateur** (`dessin/`) lit des modèles du jeu (`publier.sh` appelle `dessin/fabriquer.py`) ; on ne touche pas à `dessin/`. Un modèle de `dessin/modeles/` n'entre dans le jeu que sur demande de Frédéric.
 - `docs/CONTRAT-MINI-JEU.md` : le contrat commun lobby / mini-jeux (copie dans le projet : `claude/mini-jeu-contrat-lobby.md`). `docs/REFONTE-ROLES-CONTRAT.md` (rôles et éléments : ce que le lobby donne aux jeux) et `docs/DEMANDE-PERCEE-ROLES.md` (consignes de branchement de Percée Céleste, qui n'est pas dans le dépôt : à garder). `docs/HISTORIQUE.md` : l'histoire.
+- **`/opt/npm-tools` absent** (vu le 25/12 dans un conteneur neuf) : `mkdir -p /opt/npm-tools && cd /opt/npm-tools && npm init -y && npm install esbuild@0.28.2` (la version de `.github/workflows/qualite.yml`).
+- **Blender sans écran** (25/12) : `python3 -m venv <dossier>` puis `pip install bpy` (5.3.1, Python 3.13, 428 Mo, processeur seul). Testé : une tour de 13 526 triangles exportée en GLB (1 Mo) et lue par `commun/glb.js` avec three r128. **Pas testé** : dans le jeu entier, sur iPhone. Export Draco / Meshopt indisponible.
+- `commun/glb.js` ne lit ni squelettes ni animations : à ajouter avant tout personnage animé en GLB. **Meshy** (personnages) : conseillé, **jamais essayé**, pas de décision.
 
 ## 6. Pièges qui servent encore
 
 - **Menu DEV** : une nouveauté apporte ses raccourcis de test **dans l'onglet qui va** (Aller, Avoir, Construire, Histoire, Temps, Technique), avec un nom de jeu, sans doublon ; jamais un nouvel onglet ni un nouveau « lot » ; les interrupteurs vont dans Technique. (Une ligne dans `ldevCat`, `lobby/dev.js`.)
 - Les tests à plusieurs téléphones (`runmq`, `runmulti`, `runtoitm`, `runilem`) et `runlob` ratent parfois quand la machine est chargée (délais de réseau, appuis chronométrés) : les relancer **seuls** avant de conclure. Ne jamais lancer deux séries en même temps ; `runlob` et `ath/test.js` tournent seuls, après les autres.
 - Vingt pages chargées en même temps sur 2 processeurs dépassent les 30 s de chargement : les séries lancent quatre tests à la fois au plus.
+- **Croquis d'un bâtiment** (25/12) : pas de dessin plat (refusé, impossible à imaginer dans le jeu) ; montrer la maquette 3D posée dans son île, dans une copie du jeu, et envoyer vite une première image (photos : 1 à 2 min en DPR 1, ≈ 3 min en DPR 2). `tests/finalshot.js` attend 32 places (`LM.sites`) ; le 25/12 il n'y en avait que 31 avant `lbDev('lb:ouvrir')`, et il restait bloqué.
 - Les captures des tests vont dans `shots/` (non suivi). Un test qui lit l'écran lit désormais l'ATH commun (`#band .s` pour le bandeau, `#wheelL` pour l'étiquette d'action, le sélecteur d'armes) : les anciens ids (`#lTop`, `#lHot`, `#aLab`, `#sNet`…) n'existent plus.
 - Le jeu recollé peut ne pas être au même ATH que le lobby : comparer boutons lobby / partie à 4 px près.
 - L'Atelier des Claude (artifacts) n'est plus utilisé : plus de `publish_files`, de `FICHE.md`, de page à republier ; tout est sur GitHub.
@@ -190,6 +194,7 @@ Deux séries (toutes depuis `atelier/`, `export NODE_PATH=/opt/npm-tools/node_mo
 
 ## 7. Questions ouvertes (ne rien lancer sans l'accord de Grand Dieu tout-puissant)
 
+- **Unity ou le jeu actuel** (25/12) : l'éditeur Unity ne tourne pas sur iPhone (Windows, macOS, Linux). Conseil donné, pas de réponse : garder three.js et étendre aux vraies îles le rendu de l'île d'essai (`rnIci`, `src/lobby/rendu.js`).
 - Regrouper le dessin (étincelles en un lot, murs instanciés) : proposé en V8.0, pas de réponse.
 - Récompenser le fait de bâtir en avant (or plus loin du cœur) : proposé en V7.9, pas de réponse.
 - 20 vagues en mode normal (passer à 15 = `BALN.waves`) : s'il les trouve trop longues.
