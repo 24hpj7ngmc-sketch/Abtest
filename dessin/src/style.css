@@ -1147,16 +1147,31 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct .dichj>b{color:var(--a-tx3);font-size:12px;font-weight:650;letter-spacing:.04em}
 #direct .dichn{flex:none;min-height:44px;padding:7px 12px;border-radius:10px;background:var(--a-s1);color:var(--a-tx2);font-size:13.5px;line-height:1.35;text-align:left}
 #direct .dichj>b+.dichn{color:var(--a-tx);box-shadow:inset 2px 0 0 var(--a-ac)}
-/* en plein écran (25/12, sa demande) : la dernière note du journal et le code en cours, posés sur la 3D ; on tourne la vue à travers la note */
+/* en plein écran (25/12, sa demande) : le texte en haut (« Claude réfléchit… », depuis quand à sa droite, la dernière note dessous), le code en bas */
+#direct .dinote{display:none}
+#direct.plein.chantier .ditete{flex-flow:row wrap;align-items:baseline;column-gap:10px}
+#direct.plein.chantier .dil1{flex:0 0 100%}
+#direct.plein.chantier .diphrase{flex:0 1 auto;min-width:0;max-width:60%}
+#direct.plein.chantier .diquand{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#direct.plein.chantier .dinote{display:block;flex:0 0 100%;box-sizing:border-box;max-height:63px;margin:5px 0 0;padding-left:10px;overflow:hidden;border-left:2px solid var(--a-ac);color:var(--a-tx);font-size:15px;line-height:21px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#direct .dinote:has(span:empty):has(i:empty){display:none!important}
+#direct .dinote i{font-style:normal;color:transparent;text-shadow:none}
+#direct .dinote.ecrit span{box-shadow:2px 0 0 var(--a-ac)}
 #direct.plein.chantier .dihisto{display:block;position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:2;padding:0;overflow:visible;pointer-events:none}
-#direct.plein.chantier :is(.dihtitre,.dichl,#dichk,.dichj>b,.dichn~.dichn){display:none}
-#direct.plein.chantier .dichantier{gap:6px;padding:0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left))}
-#direct.plein.chantier .dichj{order:-1;max-height:none;overflow:visible}
-#direct.plein.chantier .dichn{min-height:0;padding:8px 12px;background:rgba(14,16,20,.74);color:var(--a-tx);font-size:14px;pointer-events:none}
-#direct.plein.chantier .dichn span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#direct.plein.chantier :is(.dihtitre,.dichl,#dichk,.dichj){display:none}
+#direct.plein.chantier .dichantier{padding:0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left))}
 #direct.plein.chantier .dicode{border-color:rgba(255,255,255,.1);background:rgba(14,16,20,.74)}
 #direct.plein.chantier .dicode pre{pointer-events:auto}
-@media (orientation:landscape){#direct.plein.chantier .dihisto{left:auto;width:min(340px,44%)}}
+/* couché : la moitié droite pour le message (en haut) et le code (dessous, toute la hauteur), en plus grand ; l'état et la 3D à gauche */
+@media (orientation:landscape){
+  #direct.plein.chantier .ditete{right:50%;padding-right:12px;background:none}
+  #direct.plein.chantier .ditete::before{content:"";position:absolute;z-index:-1;left:0;top:0;bottom:0;width:100vw;background:linear-gradient(rgba(14,16,20,.82),rgba(14,16,20,.5) 62%,rgba(14,16,20,0))}
+  #direct.plein.chantier .dinote{position:absolute;left:100%;top:calc(10px + var(--sat));width:calc(50vw - 10px - env(safe-area-inset-right));max-height:88px;margin:0;padding:0;border:8px solid rgba(14,16,20,.74);border-width:8px 12px;border-radius:12px;background:rgba(14,16,20,.74);background-clip:padding-box;box-shadow:-2px 0 0 var(--a-ac);font-size:17px;line-height:24px}
+  #direct.plein.chantier .dihisto{left:50%;top:calc(104px + var(--sat))}
+  #direct.plein.chantier .dichantier{height:100%;padding-left:0}
+  #direct.plein.chantier .dicode{grid-template-rows:auto minmax(0,1fr);height:100%}
+  #direct.plein.chantier .dicode pre{max-height:none;font-size:13px}
+}
 #direct .dichimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--a-s1);pointer-events:none}
 @media (orientation:landscape){
   #direct{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr)}
