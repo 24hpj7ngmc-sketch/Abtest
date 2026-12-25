@@ -1,4 +1,4 @@
-// LA MAISON DU DRAGON (MODELS['cel.dragon']) : la maison du joueur EST un dragon couché. On entre par sa gueule ouverte, ses yeux sont les fenêtres
+// LA MAISON DU DRAGON (MODELS['cel.maison-dragon']) : la maison du joueur EST un dragon couché. On entre par sa gueule ouverte, ses yeux sont les fenêtres
 // de la façade, la grande salle est dans son ventre (côtes d'os, foyer, lit, table, coffre). Demande de Grand Dieu tout-puissant, 25/12/2026.
 // Mesures en mètres, porte vers +Z ; g = 1 + 0,2 × (niveau − 1), comme les autres géants du village : tout tient dans 21 × g autour du centre.
 // ctx.lvl : 1 le dragon endormi (tête, corps d'écailles, queue) · 2 il pose ses pattes, le nid et ses œufs, les braseros · 3 les ailes repliées, le trésor,
@@ -196,7 +196,6 @@
     b.group({ r: [o.ouvre || 0, 0, 0] }, () => {
       const J = [[-2.6, 4.4], [1, 4.2], [4, 3.7], [7.6, 3], [9.8, 2.5], [10.8, 1.5]].map(([z, w]) => [[w * 0.8, 0, z], [w, 0.35, z], [w * 0.9, 0.72, z], [-w * 0.9, 0.72, z], [-w, 0.35, z], [-w * 0.8, 0, z]]);
       b.add(coudre(J, { tour: true, bouts: true }), { c: CREME, c2: T.e, jit: 0.08 });
-      //: La langue : épaisse, un sillon au milieu, et fourchue au bout.
       const lg = K.curve([[-2.6, 0.62, 1.8], [2, 0.7, 1.7], [6, 0.78, 1.5], [9, 0.72, 1.25], [11, 0.5, 1]], 14).map(([z, y, w]) =>
         Array.from({ length: 13 }, (_, j) => {
           const t = (j / 12) * PI,
@@ -214,7 +213,6 @@
         }
     });
     noeud('les rides et les cicatrices');
-    //: Les rides du museau, les lèvres, les veines des tempes. Et trois coups de griffe sur la joue : il s'est battu.
     const anneaux = sect.map(S => rond(anneau(S))),
       NA = anneaux[0].length,
       // un point de la peau : z le long de la tête, p le tour (0 la lèvre droite, 2 la joue, 3,5 le dessus, 7 la lèvre gauche)
@@ -250,7 +248,6 @@
       for (let i = 0; i < 4; i++) {
         // trois griffures sur la joue droite, et une vieille coupure en travers du museau
         const P = i < 3 ? [[6.3 + i * 0.75, 2.35], [5.5 + i * 0.75, 1.65], [5 + i * 0.75, 0.85]] : [[9, 4.9], [8.4, 3.9], [7.4, 2.9]];
-        //: Les cicatrices étaient cachées dans leur ombre : je les fais ressortir en clair.
         trait(P.map(q => [q[0] - 0.13, q[1] - 0.05]), 0.17, { c: K.mix(T.f, 0x2a0810, 0.35), jit: 0 });
         trait(P, 0.2, { c: 0xe89a88, c2: 0xf8c8b4, jit: 0 });
       }
@@ -306,9 +303,8 @@
           q.add(K.sph(1, 14, 9), { p: [0, 0, 0.17], s: [1.36, 0.84, 0.54], c: T.e, c2: T.e2, jit: 0.04 });
           q.add(KIT.torus(1.02, 0.1, 5, 12, PI), { p: [0, -0.2, 0.36], r: [0.35, 0, PI], s: [1.05, 0.42, 1], c: K.mix(T.f, 0x2a0810, 0.4), jit: 0 });
         }));
-    //@TETE
   };
-  MODELS['cel.dragon'] = ctx => {
+  MODELS['cel.maison-dragon'] = ctx => {
     const L = Math.max(1, Math.min(6, Math.round(+ctx.lvl || 1))),
       g = +ctx.g || 1 + (L - 1) * 0.2,
       T = TON[L],
@@ -398,8 +394,6 @@
         ecaille(dest.v, E, A, D, C, n, 0.2 * g);
       }
     }
-    //: Les écailles du dos : je les refais bombées, au bout arrondi, en rangées régulières jusqu'à la queue.
-    //: Trois rouges différents dans les écailles, sinon elles se fondent les unes dans les autres.
     ecailles.forEach((e, i) => b.add(e, { c: TROIS[i][0], c2: TROIS[i][1], jit: 0.04 }));
     b.add(claires, L >= 6 ? { c: OR, c2: ORL, jit: 0.05 } : { c: T.e2, c2: K.mix(T.e2, 0xffd08a, 0.35), jit: 0.08 });
     piece('la crête');
@@ -416,7 +410,6 @@
         26
       ),
       rQ = chQ.map((_, i) => g * (2.25 * Math.pow(1 - i / 27.5, 0.8) + 0.12) * (i < 2 ? 0.7 + 0.2 * i : 1));
-    //: Le bout de la queue devient une pièce à part : il la remuera quand tu rentres.
     const epines = (de, a) => chQ.forEach((p, i) => {
       if (i < de || i >= a) return;
       const q = chQ[i + 1],
@@ -427,7 +420,6 @@
     const QB = 17;
     b.add(K.tube(chQ.slice(0, QB + 2), rQ.slice(0, QB + 2), 9), { c: T.f, c2: T.e, jit: 0.1 });
     epines(1, QB);
-    //: Même chose pour la queue et les cous.
     ecaillesDe(ch => ecailler(chQ, rQ, 9, 1, ch, 1, QB));
     piece('le bout de la queue');
     b.add(K.tube(chQ.slice(QB), rQ.slice(QB), 9), { c: T.f, c2: T.e, jit: 0.1 });
@@ -449,7 +441,6 @@
       col2 = col0.map((_, j) => corps(0.2, (j / 20) * PI, 1.035)),
       col1 = col0.map((q, j) => [(q[0] + col2[j][0]) * 0.52, 0.25 * g + (q[1] + col2[j][1] - 0.5 * g) * 0.525, (q[2] + col2[j][2]) / 2]);
     b.add(coudre([col0, col1, col2].map(R => R.slice().reverse())), { c: T.f, c2: T.e2, jit: 0.04 });
-    //: Des plis dans le cou, et une grande griffure de chaque côté du collier.
     const surCol = (t, a) => {
         const q = (a / PI) * 20,
           j = Math.min(19, Math.floor(q)),
@@ -582,7 +573,6 @@
         n = [r * 1.75, r * 1.5, r * 0.95, r * 0.8, r * 0.95].map(x => x * g);
       const nr = K.curve(n.map(x => [x, 0, 0]), 10).map(q => q[0]);
       b.add(K.tube(K.curve([A, B2, C], 10), nr, 12), { c: T.f, c2: T.e2, jit: 0.05 });
-      //: Des écailles aussi sur les pattes, et des plis aux articulations.
       const cp = K.curve([A, B2, C], 10);
       ecaillesDe(ch => {
         ecailler(cp, nr, 9, 1, ch, 1, 10);
@@ -667,7 +657,6 @@
         b.add(K.cone(0.2 * ep * g, 1.1 * ep * g, 4), { p: E, r: [PI, 0, 0], c: T.corne, jit: 0 });
         return c;
       });
-      //: Les ailes : des veines qui se ramifient dans la peau, entre les doigts.
       const veines = { c: K.mix(T.f, 0x3a0a1c, 0.35), c2: K.mix(T.e, T.f, 0.4), jit: 0 };
       for (let i = 0; i < lignes.length - 1; i++) {
         const mil = k => m(lignes[i][k], lignes[i + 1][k], 0.5, -0.12);
@@ -933,7 +922,6 @@
         const c = cou(s),
           rc = c.map((_, i) => (2.1 - 0.075 * i) * g),
           eo = { v: [], n: null };
-        //: Chaque cou est coupé en trois, avec une articulation : il pourra se plier pour dormir.
         for (let q = 0; q < 3; q++) {
           const de = q * 4,
             a = de + 4;
@@ -965,7 +953,6 @@
       }
     }
     if (L >= 6) {
-      //: Le feu : fini les triangles. Des flammes qui s'enroulent autour d'un cœur clair, avec des étincelles.
       for (const s of [1, -1]) {
         const fj = K.make(110 + s),
           c = cou(s)[12],
@@ -1014,7 +1001,6 @@
             });
         });
     }
-    //@CORPS
     // ---- les pièces qui bougent : on les sort du corps, chacune autour de son articulation ----
     const mobiles = {
       'la mâchoire du bas': ['machoire', 'body', [0, 0.25 * g, ZH - 2.6 * g]],
@@ -1086,9 +1072,9 @@
       onde = (t, T, ph = 0) => Math.sin((2 * PI * t) / T + ph),
       cligne = (t, ...L2) => Math.max(0, ...L2.map(x => 1 - Math.abs(t - x) / 0.16)),
       scenes = [
-        //: Il dort : la gueule fermée, les deux têtes couchées, il respire lentement.
+        // Il dort : la gueule fermée, les deux têtes couchées, il respire lentement.
         { nom: 'Il dort', duree: 8, pose: t => vie({ eveil: 0, gueule: 0, souffle: onde(t, 4), queue: 0.15 * onde(t, 8), feu: 0 }) },
-        //: Tu te connectes : la grande tête ouvre les yeux, puis une tête se lève, puis l'autre, et elles crachent le feu.
+        // Tu te connectes : la grande tête ouvre les yeux, puis une tête se lève, puis l'autre, et elles crachent le feu.
         {
           nom: 'Tu te connectes',
           duree: 16,
@@ -1098,19 +1084,19 @@
             return vie({ eveil, gueule: entre(t, 5, 6.2) - entre(t, 11, 12.4), souffle: onde(t, 4), ailes: entre(t, 4.5, 6) - entre(t, 8, 10), feu: (entre(t, 5.6, 6.4) - entre(t, 9.5, 11)) * (1 + 0.35 * Math.max(0, onde(t, 2))), clin: cligne(t, 5.2, 8.6), queue: (entre(t, 6, 7) - entre(t, 9, 10)) * onde(t, 1), saut: Math.max(0, onde(t, 1)) * 0.4 * (entre(t, 6.5, 7) - entre(t, 8.5, 9)) });
           }
         },
-        //: Il veille : les têtes regardent autour, elles clignent des yeux, le feu va et vient.
+        // Il veille : les têtes regardent autour, elles clignent des yeux, le feu va et vient.
         {
           nom: 'Il veille',
           duree: 16,
           pose: t => vie({ souffle: onde(t, 4), regard: [1.1 * onde(t, 16) + 0.3 * onde(t, 16 / 3), 0.5 * onde(t, 8, 1)], clin: cligne(t, 2.5, 6.8, 7.3, 12.4), queue: 0.35 * onde(t, 4), ailes: 0.3 + 0.3 * onde(t, 8), feu: 0.25 + 0.75 * doux(0.5 + 0.9 * onde(t, 8)) })
         },
-        //: Tu t'éloignes : il te suit des yeux, puis la gueule se ferme. Tu reviens : elle se rouvre.
+        // Tu t'éloignes : il te suit des yeux, puis la gueule se ferme. Tu reviens : elle se rouvre.
         {
           nom: 'Tu t’en vas',
           duree: 12,
           pose: t => vie({ gueule: 1 - entre(t, 1.5, 3) + entre(t, 7, 8), souffle: onde(t, 4), regard: [0.5 * onde(t, 12), -0.4 * (entre(t, 0.5, 2) - entre(t, 9, 11))], clin: cligne(t, 4.5, 8.3), queue: 0.2 * onde(t, 4), feu: 0.2 + 0.8 * (entre(t, 0, 0.5) * 0 + entre(t, 7.4, 8.2) - entre(t, 9.5, 11.5)) })
         },
-        //: Mon idée : quand tu rentres, il te fait la fête. Il baisse les têtes vers toi, remue la queue, et le bébé saute.
+        // Quand tu rentres, il te fait la fête. Il baisse les têtes vers toi, remue la queue, et le bébé saute.
         {
           nom: 'Il fait la fête',
           duree: 8,
@@ -1130,9 +1116,10 @@
       rad: 21 * g
     };
   };
-  MODELS['cel.dragon'].nom = 'Maison du dragon';
-  MODELS['cel.dragon'].categorie = 'Bâtiments';
-  MODELS['cel.dragon'].exemplaires = 6;
-  MODELS['cel.dragon'].origine = { de: 'app' };
+  MODELS['cel.maison-dragon'].nom = 'Maison du dragon';
+  MODELS['cel.maison-dragon'].categorie = 'Bâtiments';
+  MODELS['cel.maison-dragon'].exemplaires = 6;
+  MODELS['cel.maison-dragon'].studio = {"id":"SDRAGN","nom":"Maison du dragon","etape":5,"qui":"claude","sert":"La maison du joueur, du niveau 1 au niveau 6, dans le thème fantastique dragon. Demande du 25/12 : « tu vas me générer de toi-même, sans me demander d’accord, sans faire de croquis, la maison du level 1 au niveau 6 ».","taille":80,"element":"feu","budget":0,"jeu":"lobby","notes":{"commande":"Demandée à la voix le 25/12, construite en direct. Taille : 38 m de large au niveau 1, 80 m au niveau 6. Aucun budget de triangles n’a été choisi.","concept":"Étape sautée : pas de croquis, à ta demande. L’idée retenue : la maison est un dragon couché, on entre par la gueule. Chaque niveau ajoute : 1 le dragon, 2 les pattes, le nid et les braseros, 3 les ailes et le trésor, 4 la tour et les bannières, 5 les ailes ouvertes, la lave et le bébé dragon, 6 deux têtes de plus, la couronne et le cœur de feu.","maquette":"Étape sautée : pas de maquette avant le modèle. Ces blocs sont les grands volumes, relevés après coup sur le modèle fini, au niveau 6.","modele":"Construit pièce par pièce dans le Direct, en code, sans Blender. Deux reprises à ta demande : le lissage et les teintes du village, puis les écailles, le feu, les veines, les rides et les cicatrices. Ici, le modèle est posé d’un bloc : ses pièces se changent dans le code.","animation":"Cinq mouvements faits et montrés dans le Direct : il dort, il se réveille, il veille, la gueule se ferme et se rouvre, il fait la fête. La frise du Studio ne sait pas les rejouer ; ils sont dans le fichier du modèle (scenes).","jeu":"Pas dans le jeu, à ta demande. Avant de l’y mettre : les collisions et les appartements manquent, et le niveau 6 fait 91 170 triangles contre 48 668 pour le palais actuel. Pas essayé dans le jeu."},"modif":1798172786000,"modele":{"v":1,"pieces":[{"id":"p1","nom":"Maison du dragon","f":"modele","k":"cel.maison-dragon","p":[0,0,0],"r":[0,0,0],"s":[1,1,1],"c":"#cccccc","mat":"pierre","niv":1}],"groupes":[],"parties":[]},"maquette":{"v":1,"pieces":[{"id":"m1","nom":"Socle","f":"cylindre","p":[0,0.3,0],"r":[0,0,0],"s":[76,0.6,76],"c":"#cccccc","mat":"pierre","niv":1},{"id":"m2","nom":"Corps","f":"boule","p":[0,9,-10],"r":[0,0,0],"s":[36,24,36],"c":"#cccccc","mat":"pierre","niv":1},{"id":"m3","nom":"Tête","f":"cube","p":[0,14,19],"r":[0,0,0],"s":[16,10,24],"c":"#cccccc","mat":"pierre","niv":1},{"id":"m4","nom":"Mâchoire","f":"cube","p":[0,1.2,19],"r":[0,0,0],"s":[16,1.4,24],"c":"#cccccc","mat":"pierre","niv":1},{"id":"m5","nom":"Queue","f":"cube","p":[28,2.4,-6],"r":[0,0,0],"s":[6,4,40],"c":"#cccccc","mat":"pierre","niv":1},{"id":"m6","nom":"Queue, derrière","f":"cube","p":[14,2.4,-30],"r":[0,0,0],"s":[26,4,6],"c":"#cccccc","mat":"pierre","niv":1},{"id":"m7","nom":"Tour","f":"cylindre","p":[0,30,-10],"r":[0,0,0],"s":[10,22,10],"c":"#cccccc","mat":"pierre","niv":1},{"id":"m8","nom":"Toit de la tour","f":"cone","p":[0,46,-10],"r":[0,0,0],"s":[12,12,12],"c":"#cccccc","mat":"pierre","niv":1},{"id":"m9","nom":"Cou, droite","f":"cylindre","p":[17,29,4],"r":[0,0,0],"s":[7,24,7],"c":"#cccccc","mat":"pierre","niv":1},{"id":"m10","nom":"Tête, droite","f":"cube","p":[21,44,10],"r":[0,0,0],"s":[7,6,14],"c":"#cccccc","mat":"pierre","niv":1},{"id":"m11","nom":"Aile, droite","f":"cube","p":[28,30,-9],"r":[0,0,0],"s":[22,22,1],"c":"#cccccc","mat":"pierre","niv":1},{"id":"m12","nom":"Cou, gauche","f":"cylindre","p":[-17,29,4],"r":[0,0,0],"s":[7,24,7],"c":"#cccccc","mat":"pierre","niv":1},{"id":"m13","nom":"Tête, gauche","f":"cube","p":[-21,44,10],"r":[0,0,0],"s":[7,6,14],"c":"#cccccc","mat":"pierre","niv":1},{"id":"m14","nom":"Aile, gauche","f":"cube","p":[-28,30,-9],"r":[0,0,0],"s":[22,22,1],"c":"#cccccc","mat":"pierre","niv":1}],"groupes":[]}};
+  MODELS['cel.maison-dragon'].origine = { de: 'claude' };
   }
 }
