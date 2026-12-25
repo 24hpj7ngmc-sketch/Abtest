@@ -3,8 +3,8 @@
 #   <python avec bpy> dessin/direct_blender.py mon_script.py --titre "L'île des dragons" [--qui "master prod"] [--dossier /tmp/essai]
 # Le script Blender n'a rien à changer : chaque objet qu'il crée part dès que le suivant commence. Il peut en plus dire où il en est, une
 # ligne de commentaire « #: Je pose le toit », et montrer une image, « #:image /tmp/croquis.webp ».
-# Où vont les pièces : la base Firestore (DIRECT_PROJET, DIRECT_CLE, DIRECT_MAIL, DIRECT_MDP, DIRECT_CODE dans l'environnement, jamais
-# dans le dépôt : il est public), ou --dossier pour un essai. L'envoi se fait à part : il ne ralentit pas le travail.
+# Où vont les pièces : la base Firestore (celle du projet Firebase du jeu, à part de ses données ; DIRECT_CODE, le code secret, dans
+# l'environnement, jamais dans le dépôt : il est public), ou --dossier pour un essai. L'envoi se fait à part : il ne ralentit pas le travail.
 import argparse, base64, datetime, gzip, hashlib, json, os, queue, re, sys, threading, time, urllib.error, urllib.request
 import numpy as np
 import bpy
@@ -37,24 +37,13 @@ class Dossier:
 class Firestore:
     def __init__(self):
         e = os.environ
-        manque = [k for k in ('DIRECT_PROJET', 'DIRECT_CLE', 'DIRECT_MAIL', 'DIRECT_MDP', 'DIRECT_CODE') if not e.get(k)]
-        if manque:
-            sys.exit('Direct : il manque %s (ou utilise --dossier pour un essai).' % ', '.join(manque))
-        self.base = e.get('DIRECT_HOTE', 'https://firestore.googleapis.com') + '/v1/projects/%s/databases/(default)/documents/direct/%s' % (e['DIRECT_PROJET'], e['DIRECT_CODE'])
-        self.jeton, self.fin = e.get('DIRECT_JETON', ''), float('inf') if e.get('DIRECT_JETON') else 0
-
-    def auth(self):
-        if time.time() > self.fin - 300:
-            e = os.environ
-            r = urllib.request.Request('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + e['DIRECT_CLE'],
-                                       json.dumps({'email': e['DIRECT_MAIL'], 'password': e['DIRECT_MDP'], 'returnSecureToken': True}).encode(), {'Content-Type': 'application/json'})
-            j = json.load(urllib.request.urlopen(r, timeout=30))
-            self.jeton, self.fin = j['idToken'], time.time() + int(j['expiresIn'])
-        return self.jeton
+        if not e.get('DIRECT_CODE'):
+            sys.exit('Direct : il manque DIRECT_CODE (ou utilise --dossier pour un essai).')
+        self.base = e.get('DIRECT_HOTE', 'https://firestore.googleapis.com') + '/v1/projects/%s/databases/(default)/documents/direct/%s' % (e.get('DIRECT_PROJET', 'abtest-jeu'), e['DIRECT_CODE'])
 
     def ecrire(self, url, data):
         champs = {k: {'integerValue': str(v)} if isinstance(v, int) else {'stringValue': v} for k, v in data.items()}
-        r = urllib.request.Request(url, json.dumps({'fields': champs}).encode(), {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + self.auth()}, method='PATCH')
+        r = urllib.request.Request(url, json.dumps({'fields': champs}).encode(), {'Content-Type': 'application/json'}, method='PATCH')
         urllib.request.urlopen(r, timeout=60).read()
 
     def fiche(self, data):
