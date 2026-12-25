@@ -1164,30 +1164,47 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct .dichj>b{color:var(--a-tx3);font-size:12px;font-weight:650;letter-spacing:.04em}
 #direct .dichn{flex:none;min-height:44px;padding:7px 12px;border-radius:10px;background:var(--a-s1);color:var(--a-tx2);font-size:13.5px;line-height:1.35;text-align:left}
 #direct .dichj>b+.dichn{color:var(--a-tx);box-shadow:inset 2px 0 0 var(--a-ac)}
-/* en plein écran (25/12, sa demande) : le texte en haut (« Claude réfléchit… », depuis quand à sa droite, la dernière note dessous), le code en bas */
+/* en plein écran (25/12, sa demande) : debout, le code en haut, sous « Claude réfléchit… » (depuis quand à sa droite), et le texte de Claude en bas */
 #direct .dinote{display:none}
 #direct.plein.chantier .ditete{flex-flow:row wrap;align-items:baseline;column-gap:10px}
 #direct.plein.chantier .dil1{flex:0 0 100%}
 #direct.plein.chantier .diphrase{flex:0 1 auto;min-width:0;max-width:60%}
 #direct.plein.chantier .diquand{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#direct.plein.chantier .dinote{display:block;flex:0 0 100%;box-sizing:border-box;max-height:63px;margin:5px 0 0;padding-left:10px;overflow:hidden;border-left:2px solid var(--a-ac);color:var(--a-tx);font-size:15px;line-height:21px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#direct.plein.chantier .dinote{display:block;box-sizing:border-box;max-height:calc(var(--hn,3)*21px + 16px);margin:0;padding:0;overflow:hidden;border:8px solid rgba(14,16,20,.74);border-width:8px 12px;border-radius:12px;background:rgba(14,16,20,.74);background-clip:padding-box;box-shadow:-2px 0 0 var(--a-ac);color:var(--a-tx);font-size:15px;line-height:21px;}
 #direct .dinote:has(span:empty):has(i:empty){display:none!important}
 #direct .dinote i{font-style:normal;color:transparent;text-shadow:none}
+#direct .dinote .dipasse{display:none;color:var(--a-tx3)}
+#direct .dinote .dipasse p{margin:0}
+#direct.grandn .dinote .dipasse{display:block}
+#direct.plein.chantier.grandn .dinote{height:calc(var(--hn,3)*21px + 16px)}
+/* les tailles se choisissent en glissant les bords (25/12, sa demande) : sous le code et au-dessus du texte (debout), sous le texte et entre la 3D et le panneau (couché) */
+#direct .dibord{display:none;touch-action:none;pointer-events:auto}
+#direct .dibord::after{content:"";position:absolute;left:50%;top:50%;width:48px;height:5px;margin:-2.5px 0 0 -24px;border-radius:3px;background:rgba(255,255,255,.4)}
+#direct .dibord.tenu::after{background:var(--a-ac)}
+#direct.plein.chantier #dibordc{display:block;position:relative;flex:0 0 100%;height:36px;margin:-13px 0 -26px;cursor:ns-resize}
+#direct.plein.chantier #dibordn{display:block;position:absolute;left:0;right:0;top:-24px;height:36px;cursor:ns-resize}
+#direct.plein.chantier .ditete .dicode{flex:0 0 100%;margin:6px 0 0}
+#direct.plein.chantier.grandc .dicode pre{height:var(--hc);max-height:none}
 #direct .dinote.ecrit span{box-shadow:2px 0 0 var(--a-ac)}
 #direct.plein.chantier .dihisto{display:block;position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:2;padding:0;overflow:visible;pointer-events:none}
 #direct.plein.chantier :is(.dihtitre,.dichl,#dichk,.dichj){display:none}
-#direct.plein.chantier .dichantier{padding:0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left))}
+#direct.plein.chantier .dichantier{position:relative;padding:0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left))}
 #direct.plein.chantier .dicode{border-color:rgba(255,255,255,.1);background:rgba(14,16,20,.74)}
 #direct.plein.chantier .dicode pre{pointer-events:auto}
-/* couché : la moitié droite pour le message (en haut) et le code (dessous, toute la hauteur), en plus grand ; l'état et la 3D à gauche */
+/* couché : la moitié droite pour le message (en haut) et le code (dessous, toute la hauteur), en plus grand ; l'état et la 3D à gauche.
+   --dp : la largeur du panneau, choisie en glissant son bord (#dibord) */
 @media (orientation:landscape){
-  #direct.plein.chantier .ditete{right:50%;padding-right:12px;background:none}
+  #direct.plein.chantier .ditete{right:var(--dp,50vw);padding-right:12px;background:none}
   #direct.plein.chantier .ditete::before{content:"";position:absolute;z-index:-1;left:0;top:0;bottom:0;width:100vw;background:linear-gradient(rgba(14,16,20,.82),rgba(14,16,20,.5) 62%,rgba(14,16,20,0))}
-  #direct.plein.chantier .dinote{position:absolute;left:100%;top:calc(10px + var(--sat));width:calc(50vw - 10px - env(safe-area-inset-right));max-height:88px;margin:0;padding:0;border:8px solid rgba(14,16,20,.74);border-width:8px 12px;border-radius:12px;background:rgba(14,16,20,.74);background-clip:padding-box;box-shadow:-2px 0 0 var(--a-ac);font-size:17px;line-height:24px}
-  #direct.plein.chantier .dihisto{left:50%;top:calc(104px + var(--sat))}
+  #direct.plein.chantier .dinote{position:absolute;left:100%;top:calc(10px + var(--sat));width:calc(var(--dp,50vw) - 10px - env(safe-area-inset-right));height:calc(var(--hn,3)*24px + 16px)!important;max-height:none;font-size:17px;line-height:24px}
+  #direct.plein.chantier #dibord{display:block;position:absolute;z-index:4;top:0;bottom:0;right:var(--dp,50vw);width:44px;margin-right:-10px;cursor:ew-resize}
+  #direct.plein.chantier #dibord::after{left:auto;right:15px;width:5px;height:56px;margin:-28px 0 0}
+  #direct.plein.chantier #dibordn{z-index:5;left:calc(100% + 34px);right:auto;width:calc(var(--dp,50vw) - 44px - env(safe-area-inset-right));top:calc(var(--sat) + var(--hn,3)*24px + 13px);height:34px}
+  #direct.plein.chantier #dibordc{display:none}
+  #direct.plein.chantier .dihisto{left:calc(100vw - var(--dp,50vw));top:calc(var(--sat) + var(--hn,3)*24px + 34px)}
   #direct.plein.chantier .dichantier{height:100%;padding-left:0}
   #direct.plein.chantier .dicode{grid-template-rows:auto minmax(0,1fr);height:100%}
-  #direct.plein.chantier .dicode pre{max-height:none;font-size:13px}
+  #direct.plein.chantier .dicode pre{height:auto!important;max-height:none;font-size:13px}
 }
 #direct .dichimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--a-s1);pointer-events:none}
 @media (orientation:landscape){
@@ -7808,7 +7825,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=153;
+const NUMERO_ATELIER=154;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -11060,6 +11077,7 @@ DI.natif = false;
 }
 }
 if (!DI.plein) DI.natif = false;
+CHANTIER.ranger();
 placerDirect();
 requestAnimationFrame(placerDirect);
 }
@@ -12283,12 +12301,13 @@ e.id = 'dicode';
 e.hidden = true;
 e.append(cree('b', '', ''), cree('span', '', ''), cree('pre', '', ''));
 p.append(e, j, r, l);
-// en plein écran, la dernière note est en haut, sous « Claude réfléchit… » (25/12, sa demande)
+// la dernière note, pour le plein écran (sa place et celle du code : rangerPlein)
 const no = cree('p', 'dinote');
 no.id = 'dinote';
-no.append(cree('span', '', ''), cree('i', '', ''));
-$('#direct .ditete').appendChild(no);
+no.append(cree('div', 'dipasse'), cree('span', '', ''), cree('i', '', ''));
 $('#direct .dihisto').appendChild(p);
+$('#direct .ditete').appendChild(no);
+borderChantier();
 const im = cree('img', 'dichimg');
 im.id = 'dichimg';
 im.alt = 'Image de l’étape';
@@ -12298,6 +12317,82 @@ const touche = () => (CH.auto = false);
 $('#dicv').addEventListener('pointerdown', touche);
 $('#dicv').addEventListener('wheel', touche, { passive: true });
 $('#dicentre').addEventListener('click', () => (CH.auto = true));
+}
+// où vont le code et le texte (25/12, sa demande) : debout en plein écran, le code en haut et le texte en bas ; couché, l'inverse
+function rangerPlein() {
+const haut = $('#direct .ditete'),
+bas = $('#dichantier'),
+debout = DI.plein && innerWidth <= innerHeight,
+code = debout ? haut : bas;
+if ($('#dicode').parentNode === code && $('#dibordc').parentNode === code) return;
+if (debout) haut.append($('#dicode'), $('#dibordc'));
+else bas.prepend($('#dicode'), $('#dibordc'));
+(debout ? bas : haut).append($('#dinote'), $('#dibordn'));
+}
+// les tailles du plein écran, en glissant les bords : le texte (hp, hl : ses lignes, debout et couché), le code (hc : pixels, debout) et
+// le panneau (dp : % de l'écran, couché) ; gardées pour la prochaine fois
+function borderChantier() {
+const cle = 'atelier.direct.tailles',
+p = $('#direct'),
+couche = () => innerWidth > innerHeight,
+borne = (x, a, b) => Math.round(Math.min(Math.max(a, b), Math.max(a, x)) * 10) / 10,
+T = { hp: 3, hl: 3, hc: 0, dp: 50 };
+try {
+const L = JSON.parse(localStorage.getItem(cle)) || {};
+for (const k in T) if (L[k] > 0) T[k] = +L[k];
+} catch (_) {}
+CH.tailles = T;
+const mettre = () => {
+rangerPlein();
+const n = couche() ? T.hl : T.hp;
+p.style.setProperty('--dp', T.dp + 'vw');
+p.style.setProperty('--hn', n);
+p.style.setProperty('--hc', T.hc + 'px');
+p.classList.toggle('grandn', n > 3 || (n < 3 && !couche()));
+p.classList.toggle('grandc', T.hc > 0);
+CH.libre = null;
+calerNote();
+},
+haut = s => $(s).getBoundingClientRect().top,
+// un bord : l'état de départ, puis ce que donne le doigt déplacé de (x, y)
+bord = (id, ou, debut, bouge) => {
+const b = cree('div', 'dibord');
+b.id = id;
+b.setAttribute('aria-hidden', 'true');
+ou.appendChild(b);
+let d = null;
+b.addEventListener('pointerdown', e => {
+d = { x: e.clientX, y: e.clientY, v: debut() };
+b.classList.add('tenu');
+b.setPointerCapture(e.pointerId);
+e.preventDefault();
+});
+b.addEventListener('pointermove', e => {
+if (!d) return;
+bouge(d.v, e.clientX - d.x, e.clientY - d.y);
+mettre();
+});
+const lache = () => {
+if (!d) return;
+d = null;
+b.classList.remove('tenu');
+try {
+localStorage.setItem(cle, JSON.stringify(T));
+} catch (_) {}
+};
+for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(x, lache);
+};
+// il reste toujours de la place pour la 3D (140 px debout) et pour le code (90 px couché)
+const libre = () => haut('#dinote') - $('#dicode').getBoundingClientRect().bottom - 140;
+bord('dibord', p, () => T.dp, (v, x) => (T.dp = borne(v - (x * 100) / innerWidth, 25, 75)));
+bord('dibordn', $('#direct .ditete'), () => (couche() ? { n: T.hl } : { n: $('#dinote').clientHeight / 21, m: ($('#dinote').clientHeight + libre()) / 21 }), (v, x, y) => {
+if (couche()) T.hl = Math.round(borne(v.n + y / 24, 1, Math.floor((innerHeight - 64 - 34 - 90) / 24)));
+else T.hp = Math.round(borne(v.n - y / 21, 1, Math.floor(v.m)));
+});
+bord('dibordc', p, () => ({ h: $('#dicode pre').offsetHeight, m: $('#dicode pre').offsetHeight + libre() }), (v, x, y) => (T.hc = borne(v.h + y, 36, v.m)));
+CH.ranger = mettre;
+addEventListener('resize', mettre);
+mettre();
 }
 function basculerChantier(oui) {
 construireChantier();
@@ -12355,22 +12450,24 @@ pre.scrollTop = pre.scrollHeight;
 if (n >= t.length) clearInterval(CH.frappe);
 }, 50);
 }
-// la dernière note s'écrit comme au clavier, en 5 secondes au plus ; la fin, invisible, garde déjà sa place : rien ne saute
-function majNote(g) {
+// la dernière note s'écrit comme au clavier, en 5 secondes au plus ; la fin, invisible, garde déjà sa place : rien ne saute.
+// Le texte agrandi montre aussi les notes d'avant, au-dessus
+function majNote(notes) {
+const g = notes[notes.length - 1] || null;
 if (CH.noteVu === g) return;
 CH.noteVu = g;
 clearInterval(CH.plume);
 CH.plume = 0;
 const e = $('#dinote'),
 t = g ? g.no : '',
-h = parseFloat(getComputedStyle(e).lineHeight) || 21,
 ecrire = n => {
-e.firstChild.textContent = t.slice(0, n);
-e.lastChild.textContent = t.slice(n);
+e.children[1].textContent = t.slice(0, n);
+e.children[2].textContent = t.slice(n);
 e.classList.toggle('ecrit', n < t.length);
-// trois lignes au plus : un texte plus long monte à mesure qu'il s'écrit
-e.scrollTop = n < t.length || CH.plume ? (Math.round((e.lastChild.offsetTop - e.offsetTop - e.clientTop) / h) - 2) * h : 0;
+calerNote();
 };
+e.firstChild.innerHTML = '';
+for (const x of notes.slice(-12, -1)) e.firstChild.appendChild(cree('p', '', x.no));
 if (!g || CH.mode !== 'direct' || Date.now() - Date.parse(g.t) > 30000 || matchMedia('(prefers-reduced-motion: reduce)').matches) return ecrire(t.length);
 const t0 = performance.now(),
 v = Math.max(0.03, t.length / 5000);
@@ -12380,6 +12477,15 @@ const n = Math.min(t.length, Math.floor((performance.now() - t0) * v));
 ecrire(n);
 if (n >= t.length) clearInterval(CH.plume);
 }, 33);
+}
+// un texte plus long que sa place monte à mesure qu'il s'écrit ; une note ancienne se lit depuis son début
+function calerNote() {
+const e = $('#dinote');
+if (!e || !e.clientHeight) return;
+const h = parseFloat(getComputedStyle(e).lineHeight) || 21,
+n = Math.max(1, Math.round(e.clientHeight / h)),
+ligne = Math.round((e.children[2].offsetTop - e.offsetTop - e.clientTop) / h);
+e.scrollTop = CH.plume || $('#direct').classList.contains('grandn') ? (ligne - n + 1) * h : 0;
 }
 function majChantier() {
 const f = CH.fiche,
@@ -12416,7 +12522,7 @@ $('#dichfilm').classList.toggle('on', CH.mode === 'film');
 const notes = CH.G.filter(x => x.no && (x.n <= k || CH.mode === 'direct')),
 j = $('#dichj'),
 cle = f.session + notes.map(x => x.n).join();
-majNote(notes[notes.length - 1] || null);
+majNote(notes);
 if (j.dataset.cle !== cle) {
 j.dataset.cle = cle;
 j.innerHTML = '';
@@ -12437,7 +12543,7 @@ if (s && im.src !== s) im.src = s;
 // en direct, la dernière photo laisse la 3D revenir après quelques secondes ; en « Revoir », elle reste
 im.hidden = !s || (CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
 }
-window.CHANTIER = { CH, verifier: verifierChantier };
+window.CHANTIER = { CH, verifier: verifierChantier, ranger: () => CH.ranger && CH.ranger() };
 // L'écran où l'on est, gardé pour le rechargement (demandé par Frédéric le 03/12 : « rafraîchi ≠ page précédente ? BUG! »).
 // À chaque changement d'écran (un toucher, une touche, un défilement, un nouveau modèle) et quand la page se cache ou se recharge,
 // sessionStorage « atelier.ecran.<page> » garde : l'écran (accueil et sa page, son filtre, sa recherche, son tri, l'endroit où l'on avait

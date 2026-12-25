@@ -1147,30 +1147,47 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct .dichj>b{color:var(--a-tx3);font-size:12px;font-weight:650;letter-spacing:.04em}
 #direct .dichn{flex:none;min-height:44px;padding:7px 12px;border-radius:10px;background:var(--a-s1);color:var(--a-tx2);font-size:13.5px;line-height:1.35;text-align:left}
 #direct .dichj>b+.dichn{color:var(--a-tx);box-shadow:inset 2px 0 0 var(--a-ac)}
-/* en plein écran (25/12, sa demande) : le texte en haut (« Claude réfléchit… », depuis quand à sa droite, la dernière note dessous), le code en bas */
+/* en plein écran (25/12, sa demande) : debout, le code en haut, sous « Claude réfléchit… » (depuis quand à sa droite), et le texte de Claude en bas */
 #direct .dinote{display:none}
 #direct.plein.chantier .ditete{flex-flow:row wrap;align-items:baseline;column-gap:10px}
 #direct.plein.chantier .dil1{flex:0 0 100%}
 #direct.plein.chantier .diphrase{flex:0 1 auto;min-width:0;max-width:60%}
 #direct.plein.chantier .diquand{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#direct.plein.chantier .dinote{display:block;flex:0 0 100%;box-sizing:border-box;max-height:63px;margin:5px 0 0;padding-left:10px;overflow:hidden;border-left:2px solid var(--a-ac);color:var(--a-tx);font-size:15px;line-height:21px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#direct.plein.chantier .dinote{display:block;box-sizing:border-box;max-height:calc(var(--hn,3)*21px + 16px);margin:0;padding:0;overflow:hidden;border:8px solid rgba(14,16,20,.74);border-width:8px 12px;border-radius:12px;background:rgba(14,16,20,.74);background-clip:padding-box;box-shadow:-2px 0 0 var(--a-ac);color:var(--a-tx);font-size:15px;line-height:21px;}
 #direct .dinote:has(span:empty):has(i:empty){display:none!important}
 #direct .dinote i{font-style:normal;color:transparent;text-shadow:none}
+#direct .dinote .dipasse{display:none;color:var(--a-tx3)}
+#direct .dinote .dipasse p{margin:0}
+#direct.grandn .dinote .dipasse{display:block}
+#direct.plein.chantier.grandn .dinote{height:calc(var(--hn,3)*21px + 16px)}
+/* les tailles se choisissent en glissant les bords (25/12, sa demande) : sous le code et au-dessus du texte (debout), sous le texte et entre la 3D et le panneau (couché) */
+#direct .dibord{display:none;touch-action:none;pointer-events:auto}
+#direct .dibord::after{content:"";position:absolute;left:50%;top:50%;width:48px;height:5px;margin:-2.5px 0 0 -24px;border-radius:3px;background:rgba(255,255,255,.4)}
+#direct .dibord.tenu::after{background:var(--a-ac)}
+#direct.plein.chantier #dibordc{display:block;position:relative;flex:0 0 100%;height:36px;margin:-13px 0 -26px;cursor:ns-resize}
+#direct.plein.chantier #dibordn{display:block;position:absolute;left:0;right:0;top:-24px;height:36px;cursor:ns-resize}
+#direct.plein.chantier .ditete .dicode{flex:0 0 100%;margin:6px 0 0}
+#direct.plein.chantier.grandc .dicode pre{height:var(--hc);max-height:none}
 #direct .dinote.ecrit span{box-shadow:2px 0 0 var(--a-ac)}
 #direct.plein.chantier .dihisto{display:block;position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:2;padding:0;overflow:visible;pointer-events:none}
 #direct.plein.chantier :is(.dihtitre,.dichl,#dichk,.dichj){display:none}
-#direct.plein.chantier .dichantier{padding:0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left))}
+#direct.plein.chantier .dichantier{position:relative;padding:0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left))}
 #direct.plein.chantier .dicode{border-color:rgba(255,255,255,.1);background:rgba(14,16,20,.74)}
 #direct.plein.chantier .dicode pre{pointer-events:auto}
-/* couché : la moitié droite pour le message (en haut) et le code (dessous, toute la hauteur), en plus grand ; l'état et la 3D à gauche */
+/* couché : la moitié droite pour le message (en haut) et le code (dessous, toute la hauteur), en plus grand ; l'état et la 3D à gauche.
+   --dp : la largeur du panneau, choisie en glissant son bord (#dibord) */
 @media (orientation:landscape){
-  #direct.plein.chantier .ditete{right:50%;padding-right:12px;background:none}
+  #direct.plein.chantier .ditete{right:var(--dp,50vw);padding-right:12px;background:none}
   #direct.plein.chantier .ditete::before{content:"";position:absolute;z-index:-1;left:0;top:0;bottom:0;width:100vw;background:linear-gradient(rgba(14,16,20,.82),rgba(14,16,20,.5) 62%,rgba(14,16,20,0))}
-  #direct.plein.chantier .dinote{position:absolute;left:100%;top:calc(10px + var(--sat));width:calc(50vw - 10px - env(safe-area-inset-right));max-height:88px;margin:0;padding:0;border:8px solid rgba(14,16,20,.74);border-width:8px 12px;border-radius:12px;background:rgba(14,16,20,.74);background-clip:padding-box;box-shadow:-2px 0 0 var(--a-ac);font-size:17px;line-height:24px}
-  #direct.plein.chantier .dihisto{left:50%;top:calc(104px + var(--sat))}
+  #direct.plein.chantier .dinote{position:absolute;left:100%;top:calc(10px + var(--sat));width:calc(var(--dp,50vw) - 10px - env(safe-area-inset-right));height:calc(var(--hn,3)*24px + 16px)!important;max-height:none;font-size:17px;line-height:24px}
+  #direct.plein.chantier #dibord{display:block;position:absolute;z-index:4;top:0;bottom:0;right:var(--dp,50vw);width:44px;margin-right:-10px;cursor:ew-resize}
+  #direct.plein.chantier #dibord::after{left:auto;right:15px;width:5px;height:56px;margin:-28px 0 0}
+  #direct.plein.chantier #dibordn{z-index:5;left:calc(100% + 34px);right:auto;width:calc(var(--dp,50vw) - 44px - env(safe-area-inset-right));top:calc(var(--sat) + var(--hn,3)*24px + 13px);height:34px}
+  #direct.plein.chantier #dibordc{display:none}
+  #direct.plein.chantier .dihisto{left:calc(100vw - var(--dp,50vw));top:calc(var(--sat) + var(--hn,3)*24px + 34px)}
   #direct.plein.chantier .dichantier{height:100%;padding-left:0}
   #direct.plein.chantier .dicode{grid-template-rows:auto minmax(0,1fr);height:100%}
-  #direct.plein.chantier .dicode pre{max-height:none;font-size:13px}
+  #direct.plein.chantier .dicode pre{height:auto!important;max-height:none;font-size:13px}
 }
 #direct .dichimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--a-s1);pointer-events:none}
 @media (orientation:landscape){

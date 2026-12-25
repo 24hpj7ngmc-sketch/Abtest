@@ -550,12 +550,13 @@ function construireChantier() {
   e.hidden = true;
   e.append(cree('b', '', ''), cree('span', '', ''), cree('pre', '', ''));
   p.append(e, j, r, l);
-  // en plein écran, la dernière note est en haut, sous « Claude réfléchit… » (25/12, sa demande)
+  // la dernière note, pour le plein écran (sa place et celle du code : rangerPlein)
   const no = cree('p', 'dinote');
   no.id = 'dinote';
-  no.append(cree('span', '', ''), cree('i', '', ''));
-  $('#direct .ditete').appendChild(no);
+  no.append(cree('div', 'dipasse'), cree('span', '', ''), cree('i', '', ''));
   $('#direct .dihisto').appendChild(p);
+  $('#direct .ditete').appendChild(no);
+  borderChantier();
   const im = cree('img', 'dichimg');
   im.id = 'dichimg';
   im.alt = 'Image de l’étape';
@@ -565,6 +566,82 @@ function construireChantier() {
   $('#dicv').addEventListener('pointerdown', touche);
   $('#dicv').addEventListener('wheel', touche, { passive: true });
   $('#dicentre').addEventListener('click', () => (CH.auto = true));
+}
+// où vont le code et le texte (25/12, sa demande) : debout en plein écran, le code en haut et le texte en bas ; couché, l'inverse
+function rangerPlein() {
+  const haut = $('#direct .ditete'),
+    bas = $('#dichantier'),
+    debout = DI.plein && innerWidth <= innerHeight,
+    code = debout ? haut : bas;
+  if ($('#dicode').parentNode === code && $('#dibordc').parentNode === code) return;
+  if (debout) haut.append($('#dicode'), $('#dibordc'));
+  else bas.prepend($('#dicode'), $('#dibordc'));
+  (debout ? bas : haut).append($('#dinote'), $('#dibordn'));
+}
+// les tailles du plein écran, en glissant les bords : le texte (hp, hl : ses lignes, debout et couché), le code (hc : pixels, debout) et
+// le panneau (dp : % de l'écran, couché) ; gardées pour la prochaine fois
+function borderChantier() {
+  const cle = 'atelier.direct.tailles',
+    p = $('#direct'),
+    couche = () => innerWidth > innerHeight,
+    borne = (x, a, b) => Math.round(Math.min(Math.max(a, b), Math.max(a, x)) * 10) / 10,
+    T = { hp: 3, hl: 3, hc: 0, dp: 50 };
+  try {
+    const L = JSON.parse(localStorage.getItem(cle)) || {};
+    for (const k in T) if (L[k] > 0) T[k] = +L[k];
+  } catch (_) {}
+  CH.tailles = T;
+  const mettre = () => {
+      rangerPlein();
+      const n = couche() ? T.hl : T.hp;
+      p.style.setProperty('--dp', T.dp + 'vw');
+      p.style.setProperty('--hn', n);
+      p.style.setProperty('--hc', T.hc + 'px');
+      p.classList.toggle('grandn', n > 3 || (n < 3 && !couche()));
+      p.classList.toggle('grandc', T.hc > 0);
+      CH.libre = null;
+      calerNote();
+    },
+    haut = s => $(s).getBoundingClientRect().top,
+    // un bord : l'état de départ, puis ce que donne le doigt déplacé de (x, y)
+    bord = (id, ou, debut, bouge) => {
+      const b = cree('div', 'dibord');
+      b.id = id;
+      b.setAttribute('aria-hidden', 'true');
+      ou.appendChild(b);
+      let d = null;
+      b.addEventListener('pointerdown', e => {
+        d = { x: e.clientX, y: e.clientY, v: debut() };
+        b.classList.add('tenu');
+        b.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      b.addEventListener('pointermove', e => {
+        if (!d) return;
+        bouge(d.v, e.clientX - d.x, e.clientY - d.y);
+        mettre();
+      });
+      const lache = () => {
+        if (!d) return;
+        d = null;
+        b.classList.remove('tenu');
+        try {
+          localStorage.setItem(cle, JSON.stringify(T));
+        } catch (_) {}
+      };
+      for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(x, lache);
+    };
+  // il reste toujours de la place pour la 3D (140 px debout) et pour le code (90 px couché)
+  const libre = () => haut('#dinote') - $('#dicode').getBoundingClientRect().bottom - 140;
+  bord('dibord', p, () => T.dp, (v, x) => (T.dp = borne(v - (x * 100) / innerWidth, 25, 75)));
+  bord('dibordn', $('#direct .ditete'), () => (couche() ? { n: T.hl } : { n: $('#dinote').clientHeight / 21, m: ($('#dinote').clientHeight + libre()) / 21 }), (v, x, y) => {
+    if (couche()) T.hl = Math.round(borne(v.n + y / 24, 1, Math.floor((innerHeight - 64 - 34 - 90) / 24)));
+    else T.hp = Math.round(borne(v.n - y / 21, 1, Math.floor(v.m)));
+  });
+  bord('dibordc', p, () => ({ h: $('#dicode pre').offsetHeight, m: $('#dicode pre').offsetHeight + libre() }), (v, x, y) => (T.hc = borne(v.h + y, 36, v.m)));
+  CH.ranger = mettre;
+  addEventListener('resize', mettre);
+  mettre();
 }
 function basculerChantier(oui) {
   construireChantier();
@@ -622,22 +699,24 @@ function majCode() {
     if (n >= t.length) clearInterval(CH.frappe);
   }, 50);
 }
-// la dernière note s'écrit comme au clavier, en 5 secondes au plus ; la fin, invisible, garde déjà sa place : rien ne saute
-function majNote(g) {
+// la dernière note s'écrit comme au clavier, en 5 secondes au plus ; la fin, invisible, garde déjà sa place : rien ne saute.
+// Le texte agrandi montre aussi les notes d'avant, au-dessus
+function majNote(notes) {
+  const g = notes[notes.length - 1] || null;
   if (CH.noteVu === g) return;
   CH.noteVu = g;
   clearInterval(CH.plume);
   CH.plume = 0;
   const e = $('#dinote'),
     t = g ? g.no : '',
-    h = parseFloat(getComputedStyle(e).lineHeight) || 21,
     ecrire = n => {
-      e.firstChild.textContent = t.slice(0, n);
-      e.lastChild.textContent = t.slice(n);
+      e.children[1].textContent = t.slice(0, n);
+      e.children[2].textContent = t.slice(n);
       e.classList.toggle('ecrit', n < t.length);
-      // trois lignes au plus : un texte plus long monte à mesure qu'il s'écrit
-      e.scrollTop = n < t.length || CH.plume ? (Math.round((e.lastChild.offsetTop - e.offsetTop - e.clientTop) / h) - 2) * h : 0;
+      calerNote();
     };
+  e.firstChild.innerHTML = '';
+  for (const x of notes.slice(-12, -1)) e.firstChild.appendChild(cree('p', '', x.no));
   if (!g || CH.mode !== 'direct' || Date.now() - Date.parse(g.t) > 30000 || matchMedia('(prefers-reduced-motion: reduce)').matches) return ecrire(t.length);
   const t0 = performance.now(),
     v = Math.max(0.03, t.length / 5000);
@@ -647,6 +726,15 @@ function majNote(g) {
     ecrire(n);
     if (n >= t.length) clearInterval(CH.plume);
   }, 33);
+}
+// un texte plus long que sa place monte à mesure qu'il s'écrit ; une note ancienne se lit depuis son début
+function calerNote() {
+  const e = $('#dinote');
+  if (!e || !e.clientHeight) return;
+  const h = parseFloat(getComputedStyle(e).lineHeight) || 21,
+    n = Math.max(1, Math.round(e.clientHeight / h)),
+    ligne = Math.round((e.children[2].offsetTop - e.offsetTop - e.clientTop) / h);
+  e.scrollTop = CH.plume || $('#direct').classList.contains('grandn') ? (ligne - n + 1) * h : 0;
 }
 function majChantier() {
   const f = CH.fiche,
@@ -683,7 +771,7 @@ function majChantier() {
   const notes = CH.G.filter(x => x.no && (x.n <= k || CH.mode === 'direct')),
     j = $('#dichj'),
     cle = f.session + notes.map(x => x.n).join();
-  majNote(notes[notes.length - 1] || null);
+  majNote(notes);
   if (j.dataset.cle !== cle) {
     j.dataset.cle = cle;
     j.innerHTML = '';
@@ -704,4 +792,4 @@ function majChantier() {
   // en direct, la dernière photo laisse la 3D revenir après quelques secondes ; en « Revoir », elle reste
   im.hidden = !s || (CH.mode === 'direct' && k === N && performance.now() - CH.tImg > 6000);
 }
-window.CHANTIER = { CH, verifier: verifierChantier };
+window.CHANTIER = { CH, verifier: verifierChantier, ranger: () => CH.ranger && CH.ranger() };
