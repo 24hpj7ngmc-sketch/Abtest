@@ -1106,13 +1106,13 @@
         },
         //: Tu t'éloignes : il te suit des yeux, puis la gueule se ferme. Tu reviens : elle se rouvre.
         {
-          nom: 'Tu pars, tu reviens',
+          nom: 'Tu t’en vas',
           duree: 12,
           pose: t => vie({ gueule: 1 - entre(t, 1.5, 3) + entre(t, 7, 8), souffle: onde(t, 4), regard: [0.5 * onde(t, 12), -0.4 * (entre(t, 0.5, 2) - entre(t, 9, 11))], clin: cligne(t, 4.5, 8.3), queue: 0.2 * onde(t, 4), feu: 0.2 + 0.8 * (entre(t, 0, 0.5) * 0 + entre(t, 7.4, 8.2) - entre(t, 9.5, 11.5)) })
         },
         //: Mon idée : quand tu rentres, il te fait la fête. Il baisse les têtes vers toi, remue la queue, et le bébé saute.
         {
-          nom: 'Il te fait la fête',
+          nom: 'Il fait la fête',
           duree: 8,
           pose: t => {
             const f = entre(t, 0.4, 1.6) - entre(t, 6, 7.6);
