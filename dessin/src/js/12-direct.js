@@ -226,6 +226,7 @@ function pleinDirect(oui, sansGarder) {
     }
   }
   if (!DI.plein) DI.natif = false;
+  CHANTIER.ranger();
   placerDirect();
   requestAnimationFrame(placerDirect);
 }

@@ -83,9 +83,9 @@ def guetter(sac, dossier):
                 vieux = envoyes.get(k)
                 if vieux and vieux[0] == h:
                     continue
-                ops = [dict(o, o='+', id='%s.%d' % (k, i)) for i, o in enumerate(p['ops'])]
+                ops = [dict({'o': '+'}, **o, id='%s.%d' % (k, i)) for i, o in enumerate(p['ops'])]
                 ops += [{'o': '-', 'id': '%s.%d' % (k, i)} for i in range(len(ops), vieux[1] if vieux else 0)]
-                L.append({'t': maintenant(), 'ph': ('Je reprends : ' if vieux else '') + p['nom'], 'o': ops})
+                L.append({'t': maintenant(), 'ph': '' if p.get('muet') else ('Je reprends : ' if vieux else '') + p['nom'], 'o': ops})
                 envoyes[k] = [h, len(p['ops'])]
             ote = [{'o': '-', 'id': '%s.%d' % (k, i)} for k in list(envoyes) if k not in la for i in range(envoyes.pop(k)[1])]
             if ote:
