@@ -1,6 +1,6 @@
 // Glisser entre les pages (étape 8, commande de Frédéric du 04/12). Depuis le 25/12 l'en-tête n'a plus que Accueil | Studio | Direct :
 // vers la gauche depuis l'Accueil, le Studio ; vers la droite depuis la page 3D (ou la 2D, src/planche/js/16-glisser.js), l'Accueil, et
-// depuis le Direct, le Studio (12-direct.js). Le Studio garde ses gestes : ses colonnes défilent de côté. La page suit le doigt : celle
+// depuis le Direct, le Studio (12-direct.js) ; depuis le Studio, et sur la barre du haut : 12-glisser2.js. La page suit le doigt : celle
 // d'où l'on part s'en va de côté, la suivante arrive, rien que des transform (l'en-tête ne bouge pas). Au lâcher : au-delà de 35 % de la
 // largeur, ou d'un geste rapide, la page change ; sinon elle revient. Là où il n'y a pas de page de ce côté : un petit rebond.
 // Le glissé ne part pas : de la vitrine 3D (#scene : elle tourne le modèle), du volet (#p3volet : il change de page), de « Dernières

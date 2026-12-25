@@ -543,7 +543,6 @@ body.v3colle #suiv{top:max(48px,calc(50% - 16px));margin-top:0}
 #mmcorps #f3envoyer.mmgros .ico{color:#fff}
 #mmcorps #f3fiche{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0 0 4px;border:1px solid var(--a-bd);border-radius:14px;background:var(--a-s2);color:var(--a-tx);font-size:15px;font-weight:550}
 #mmcorps #f3envoyer.mmgros .mmtx{flex:none}
-#ahaut .asegs #astudio.actif{box-shadow:0 1px 2px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.05),inset 0 -2px 0 var(--a-ac)}
 @keyframes tirer-tourne{to{transform:rotate(360deg)}}
 /* Planche, l'appli de dessin 2D de l'Atelier : graphite et blanc, accent bleu de l'Atelier (#5b7cfa, depuis le 04/12 ; vermillon avant) ;
    en sombre, depuis l'étape 10 (05/12), les gris et la police de l'Atelier (#0e1014, #15181d, #1c2027, #262b34, Inter) ; la feuille au centre, les outils dans la marge (sur téléphone, en bas). */
@@ -1144,7 +1143,7 @@ const F3 = (() => {
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = 'b3e7ffb9c17c12ae';
+const EMPREINTE_PAGE = '994b69075d1c94c5';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -4032,7 +4031,7 @@ function dessinsCharges2() {
   if (P2.suivre) suivre2();
 }
 // le numéro de version de l'Atelier (le même que dans l'Atelier : fabriquer.py numero()), à côté de « Abtest »
-const NUMERO_ATELIER=186;
+const NUMERO_ATELIER=187;
 function remplirHaut2() {
   const h = $('#ahaut'),
     l1 = cree('div', 'al1'),

@@ -1231,7 +1231,6 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #studio button,#stetape button,#stfeuille button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;min-height:0}
 #studio .ico,#stetape .ico,#stfeuille .ico{width:20px;height:20px;flex:none}
 #studio{position:fixed;left:0;right:0;bottom:0;top:100px;z-index:20;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:var(--a-bg)}
-#ahaut .asegs #astudio.actif{box-shadow:0 1px 2px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.05),inset 0 -2px 0 var(--a-ac)}
 /* les six colonnes : elles défilent de côté quand elles ne tiennent pas */
 #studio .stcols{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:8px;min-height:0;overflow-x:auto;overflow-y:hidden;padding:10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior:contain;scroll-snap-type:x proximity;scroll-padding:0 10px}
 #studio .stcols::-webkit-scrollbar{display:none}
@@ -33878,7 +33877,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=186;
+const NUMERO_ATELIER=187;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -35836,7 +35835,7 @@ return n;
 // dans le cache, et on vérifie que c'est bien elle), puis la page se recharge dès que rien n'est en cours : libre(), donnée par la page
 // (13-demarrage.js pour l'Atelier, planche/js/20-demarrage.js pour Planche). L'empreinte vient du contenu : une étape du Direct, qui
 // republie le site sans changer les pages, ne recharge rien.
-const EMPREINTE_PAGE = 'afe11efc55dbc9aa';
+const EMPREINTE_PAGE = '98c3628a73d98459';
 const AJOUR = { periode: 60000, repos: 4000, encore: 600000, cle: 'atelier.maj', prete: '', cherche: false, touche: 0, verifier: null };
 // libre(retour) : peut-on recharger ici ? retour : on revient juste dans l'appli, sans avoir encore rien touché ; noter() : garder l'écran
 function suivreMiseAJour(page, libre, noter) {
@@ -39155,7 +39154,7 @@ ILES
 })();
 // Glisser entre les pages (étape 8, commande de Frédéric du 04/12). Depuis le 25/12 l'en-tête n'a plus que Accueil | Studio | Direct :
 // vers la gauche depuis l'Accueil, le Studio ; vers la droite depuis la page 3D (ou la 2D, src/planche/js/16-glisser.js), l'Accueil, et
-// depuis le Direct, le Studio (12-direct.js). Le Studio garde ses gestes : ses colonnes défilent de côté. La page suit le doigt : celle
+// depuis le Direct, le Studio (12-direct.js) ; depuis le Studio, et sur la barre du haut : 12-glisser2.js. La page suit le doigt : celle
 // d'où l'on part s'en va de côté, la suivante arrive, rien que des transform (l'en-tête ne bouge pas). Au lâcher : au-delà de 35 % de la
 // largeur, ou d'un geste rapide, la page change ; sinon elle revient. Là où il n'y a pas de page de ce côté : un petit rebond.
 // Le glissé ne part pas : de la vitrine 3D (#scene : elle tourne le modèle), du volet (#p3volet : il change de page), de « Dernières
@@ -39380,6 +39379,138 @@ allumer(accOuvert() ? 0 : 1);
 });
 // pour dessin/test-outils.js
 window.GLISSER = { GL, GESTE, get g() { return g; } };
+})();
+// Glisser depuis le Studio et le Direct (25/12, « une fois au studio, je suis bloqué ») : la suite de 12-glisser.js.
+// - Studio : vers la droite, l'Accueil ; vers la gauche, le Direct. Les colonnes gardent leur défilement : tant qu'elles peuvent encore
+//   défiler dans le sens du doigt, c'est lui ; arrivées au bout (ou dès le départ, vers l'Accueil), le même geste change d'onglet ;
+// - sur la barre du haut, le geste change toujours d'onglet, depuis le Studio et depuis le Direct (vers la droite : le Studio).
+// Rien ne part de l'écran d'une étape (dessin, vue 3D), d'une feuille ouverte, d'un champ, ni des 20 px du bord gauche (le retour de Safari).
+// Ici ce sont les événements « touch » : le navigateur garde la main sur le défilement des colonnes, et ne la laisse qu'au premier
+// mouvement (preventDefault) ; après, c'est trop tard, le défilement est à lui.
+(() => {
+// l'onglet montré : 1 le Studio, 2 le Direct, 0 un autre (12-glisser.js s'en occupe)
+const ici = () => (studioOuvert() ? 1 : DI.on && !DI.plein ? 2 : 0);
+const ONGLETS = [
+['#aaccueil', 'maison', 'Accueil', 'Atelier'],
+['#astudio', 'studio', 'Studio', 'Tes créations'],
+['#adirect', 'direct', 'Direct', 'Le travail en cours']
+];
+const allumer = k => ONGLETS.forEach(([s], n) => $(s).classList.toggle('actif', n === k));
+let g = null;
+function permis(e) {
+const t = e.target,
+de = ici();
+if (!de || e.touches.length !== 1 || GESTE.qui || !t || !t.closest) return 0;
+if (e.touches[0].clientX < GL.bord || t.closest('input,textarea,select')) return 0;
+if ((STU.ouverte && de === 1) || ($('#stfeuille') && !$('#stfeuille').hidden)) return 0;
+return t.closest('#ahaut') || (de === 1 && t.closest('#studio')) ? de : 0;
+}
+// une rangée sous le doigt peut-elle encore défiler dans ce sens ?
+function defile(t, dx) {
+for (let n = t; n && n !== document.body; n = n.parentElement) {
+const reste = n.scrollWidth - n.clientWidth;
+if (reste <= 1 || !/auto|scroll/.test(getComputedStyle(n).overflowX)) continue;
+if (dx > 0 ? n.scrollLeft > 1 : n.scrollLeft < reste - 1) return true;
+}
+return false;
+}
+function preparer(dx) {
+const vers = g.de + (dx < 0 ? 1 : -1),
+p = $('#glstudio'),
+o = ONGLETS[vers];
+g.on = true;
+g.vers = o ? vers : -1;
+g.sens = Math.sign(dx);
+g.x0 += dx;
+g.page = $(g.de === 1 ? '#studio' : '#direct');
+g.suite = p;
+GESTE.qui = 'glisser';
+if (!o) return;
+p.replaceChildren(ico(o[1]), cree('b', '', o[2]), cree('span', '', o[3]));
+p.style.top = $('#ahaut').getBoundingClientRect().bottom + 'px';
+p.classList.add('vu');
+}
+function poser(o) {
+g.page.style.transform = 'translate3d(' + o.toFixed(1) + 'px,0,0)';
+if (g.vers >= 0) g.suite.style.transform = 'translate3d(' + (o - g.sens * innerWidth).toFixed(1) + 'px,0,0)';
+}
+function lacher(fini) {
+const t = g,
+L = [t.page, t.suite];
+for (const n of L) n.style.transition = 'transform ' + GL.duree + 'ms cubic-bezier(.2,.8,.2,1)';
+poser(fini ? t.sens * innerWidth : 0);
+allumer(fini ? t.vers : t.de);
+g = null;
+GESTE.clic = Date.now();
+setTimeout(() => {
+if (fini) {
+if (t.de === 1) fermerStudio();
+else fermerDirect();
+[ouvrirAccueil, ouvrirStudio, ouvrirDirect][t.vers]();
+}
+for (const n of L) n.style.transition = n.style.transform = '';
+t.suite.classList.remove('vu');
+t.suite.replaceChildren();
+GESTE.qui = '';
+}, GL.duree + 20);
+}
+document.addEventListener(
+'touchstart',
+e => {
+if (g) {
+// un deuxième doigt : la page revient
+if (g.on) lacher(false);
+g = null;
+return;
+}
+const de = permis(e),
+d = e.touches[0];
+if (de) g = { de, id: d.identifier, t: e.target, x0: d.clientX, y0: d.clientY, dx: 0, on: false, suivi: [[e.timeStamp, d.clientX]] };
+},
+{ passive: true, capture: true }
+);
+document.addEventListener(
+'touchmove',
+e => {
+if (!g) return;
+const d = [...e.touches].find(q => q.identifier === g.id);
+if (!d) return;
+if (!g.on) {
+const dx = d.clientX - g.x0,
+dy = d.clientY - g.y0;
+if (Math.max(Math.abs(dx), Math.abs(dy)) < 4) return;
+// (défilement déjà pris par le navigateur, geste vertical, ou colonnes pas encore au bout : on laisse)
+if (!e.cancelable || GESTE.qui || Math.abs(dx) <= Math.abs(dy) || defile(g.t, dx)) {
+g = null;
+return;
+}
+preparer(dx);
+}
+e.preventDefault();
+g.dx = d.clientX - g.x0;
+g.suivi.push([e.timeStamp, d.clientX]);
+if (g.suivi.length > 8) g.suivi.shift();
+const f = Math.max(0, g.dx * g.sens);
+poser(g.sens * (g.vers < 0 ? Math.min(40, f * 0.3) : Math.min(innerWidth, f)));
+if (g.vers >= 0) allumer(f > GL.seuil * innerWidth ? g.vers : g.de);
+},
+{ passive: false, capture: true }
+);
+const lache = e => {
+if (!g || ![...e.changedTouches].some(q => q.identifier === g.id)) return;
+if (!g.on) {
+g = null;
+return;
+}
+// la vitesse du doigt sur les 100 dernières ms (px/ms), dans le sens du geste
+const x = e.changedTouches[0].clientX,
+a = g.suivi.find(s => e.timeStamp - s[0] < 100) || [e.timeStamp - 1, x],
+v = ((x - a[1]) / Math.max(1, e.timeStamp - a[0])) * g.sens,
+fait = (g.dx * g.sens) / innerWidth;
+lacher(e.type === 'touchend' && g.vers >= 0 && (fait > GL.seuil || (v > GL.vite && fait > 0.04)));
+};
+document.addEventListener('touchend', lache, true);
+document.addEventListener('touchcancel', lache, true);
 })();
 // Les icônes au trait de l'accueil et de la liste « Mes modèles » (13-accueil.js, 13-accueil-liste.js), écrites à la main en SVG :
 // pas de bibliothèque, pas de réseau, pas d'émoji. Grille de 24 × 24, trait de la couleur du texte (currentColor).
