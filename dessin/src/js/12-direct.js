@@ -278,11 +278,11 @@ document.addEventListener('visibilitychange', () => {
   garderEcranDirect(true);
   verifierDirect();
 });
-// les segments de l'en-tête : un toucher sur Accueil, 3D ou 2D quitte d'abord le Direct (puis fait ce qu'il fait d'habitude)
+// les segments de l'en-tête : un toucher sur Accueil ou Studio quitte d'abord le Direct (puis fait ce qu'il fait d'habitude)
 document.addEventListener(
   'click',
   e => {
-    if (DI.on && e.target && e.target.closest && e.target.closest('#aaccueil,#aferme,#a2d,#areglages,#astudio')) fermerDirect();
+    if (DI.on && e.target && e.target.closest && e.target.closest('#aaccueil,#areglages,#astudio')) fermerDirect();
   },
   true
 );
@@ -665,7 +665,7 @@ function gestesDirect(c) {
   c.addEventListener('dblclick', () => recentrerDirect(true));
   for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) c.addEventListener(ev, e => e.preventDefault());
 }
-// glisser vers la droite (hors de la vue et des étapes) : la 2D, comme depuis la page 3D (12-glisser.js) ; vers la gauche, un petit rebond
+// glisser vers la droite (hors de la vue et des étapes) : le Studio, l'onglet d'à côté ; vers la gauche, un petit rebond
 function glisserDirect(p) {
   let g = null;
   p.addEventListener('pointerdown', e => {
@@ -711,9 +711,10 @@ function glisserDirect(p) {
     setTimeout(() => {
       p.style.transition = '';
       if (fait) {
-        noterEcran();
-        versPlanche('&gl=1');
-      } else p.style.transform = '';
+        fermerDirect();
+        ouvrirStudio();
+      }
+      p.style.transform = '';
     }, GL.duree + 20);
   };
   p.addEventListener('pointerup', lache);

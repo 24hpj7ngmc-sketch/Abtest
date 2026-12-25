@@ -134,26 +134,24 @@ module.exports = async function testPage3d(chromium, args, note) {
         segs: [...h.querySelectorAll('.asegs button')].map(x => x.id + ':' + Math.round(x.getBoundingClientRect().left))
       };
     });
-    await tape('#aferme', 400);
+    await tape('#abib3d', 400);
     const entete3 = await ev(() => {
       const h = document.querySelector('#ahaut');
       return {
         dans: h.parentNode.id,
         h: Math.round(h.getBoundingClientRect().height),
         segs: [...h.querySelectorAll('.asegs button')].map(x => x.id + ':' + Math.round(x.getBoundingClientRect().left)),
-        d3: document.querySelector('#aferme').classList.contains('actif') && document.querySelector('#aferme').getAttribute('aria-current') === 'page',
-        acc: document.querySelector('#aaccueil').classList.contains('actif')
+        d3: document.querySelector('#aaccueil').classList.contains('actif') && document.querySelector('#aaccueil').getAttribute('aria-current') === 'page'
       };
     });
     verifie(
-      "la page 3D a l'en-tête de l'accueil (le même), 3D allumé",
+      "la page 3D a l'en-tête de l'accueil (le même), Accueil allumé",
       !(await vu('#accueil')) &&
         enteteAcc.dans === 'accueil' &&
         entete3.dans === 'app' &&
         entete3.h === enteteAcc.h &&
         entete3.segs.join() === enteteAcc.segs.join() &&
-        entete3.d3 &&
-        !entete3.acc,
+        entete3.d3,
       JSON.stringify([enteteAcc, entete3])
     );
     if (paysage) verifie("en paysage, l'en-tête tient sur une ligne", entete3.h <= 70, String(entete3.h));
@@ -632,7 +630,7 @@ module.exports = async function testPage3d(chromium, args, note) {
     const page3 = async () =>
       (await vu('#p3')) &&
       (await vu('#app > #ahaut')) &&
-      (await ev(() => document.querySelector('#aferme').classList.contains('actif')));
+      (await ev(() => document.querySelector('#aaccueil').classList.contains('actif')));
     await tape('#v3retoucher', 800);
     await p.waitForFunction(() => window.VIS.retouche.etat().on, null, { timeout: 20000 }).catch(() => null);
     verifie('Retoucher (de l’éditeur) prend l’écran', (await ev(() => window.VIS.retouche.etat().on)) && !(await vu('#p3')) && !(await vu('#v3ed')));

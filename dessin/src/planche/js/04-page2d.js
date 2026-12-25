@@ -2510,15 +2510,10 @@ function remplirHaut2() {
   h.appendChild(l1);
   const n = cree('nav', 'asegs');
   n.setAttribute('aria-label', 'Aller à');
-  const acc = btnAcc('', () => versAtelier('accueil'), ico('maison'), cree('span', '', 'Accueil'));
+  // Accueil, Studio, Direct (25/12) : la page 2D s'ouvre par l'accueil (« Bibliothèque »), Accueil reste allumé
+  const acc = btnAcc('actif', () => versAtelier('accueil'), ico('maison'), cree('span', '', 'Accueil'));
   acc.id = 'aaccueil';
-  const d3 = btnAcc('', () => versAtelier('3d'), ico('cube'), cree('span', '', '3D'));
-  d3.id = 'aferme';
-  d3.setAttribute('aria-label', 'La vue 3D (Atelier)');
-  const d2 = btnAcc('actif', remonter2, ico('crayon'), cree('span', '', '2D'));
-  d2.id = 'a2d';
-  d2.setAttribute('aria-current', 'page');
-  d2.setAttribute('aria-label', 'Dessin 2D (Planche)');
+  acc.setAttribute('aria-current', 'page');
   // le Direct (07/12) : un onglet de l'Atelier (dessin/src/js/12-direct.js)
   const d4 = btnAcc('', () => versAtelier('direct'), ico('direct'), cree('span', '', 'Direct'));
   d4.id = 'adirect';
@@ -2527,7 +2522,7 @@ function remplirHaut2() {
   const d5 = btnAcc('', () => versAtelier('studio'), ico('studio'), cree('span', '', 'Studio'));
   d5.id = 'astudio';
   d5.setAttribute('aria-label', 'Studio : créer un modèle, de la commande au jeu (Atelier)');
-  n.append(acc, d3, d2, d5, d4);
+  n.append(acc, d5, d4);
   h.appendChild(n);
 }
 $('#p3defile').addEventListener(

@@ -98,7 +98,7 @@ function verificationsStudio(c) {
     nb = n => n.toLocaleString('fr-FR').replace(/[  ]/g, ' '),
     mt = x => String(Math.round(x * 100) / 100).replace('.', ',') + ' m',
     V = [];
-  if (!L.length) return [{ k: 'modele', nom: 'Modèle', ok: false, v: 'vide : fais d’abord l’étape Modèle' }];
+  if (!L.length) return [{ k: 'modele', nom: 'Modèle', ok: false, v: 'vide : fais d’abord l’étape 3D/Modèle' }];
   const t = trianglesStudio2(c, 6),
     b = boiteModeleStudio(L),
     T = [0, 1, 2].map(a => b.mx[a] - b.mn[a]),
@@ -230,7 +230,7 @@ function majJeuStudio(c) {
     y = d.scrollTop;
   synchroniserAnimationStudio(c);
   $('#smvide').hidden = m.pieces.length > 0;
-  if (!m.pieces.length) $('#smvide').textContent = 'Rien à vérifier : fais d’abord le modèle (étape Modèle).';
+  if (!m.pieces.length) $('#smvide').textContent = 'Rien à vérifier : fais d’abord le modèle (étape 3D/Modèle).';
   SM.jcercles = collisionsStudio(m);
   SM.jrad = m.pieces.length ? empriseStudio(m) : 0;
   const V = verificationsStudio(c),

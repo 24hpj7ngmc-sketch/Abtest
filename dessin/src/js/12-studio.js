@@ -1,6 +1,6 @@
 // Le « Studio » (commande de Grand Dieu tout-puissant du 07/12, maquette validée : maquettes/studio/) : l'outil de création de l'Atelier.
-// Un onglet de l'en-tête (Accueil | 3D | 2D | Studio | Direct). Chaque création est une CARTE qui avance dans six étapes, comme dans un
-// vrai studio : Commande → Concept → Maquette → Modèle → Animation → Au jeu. Dans chaque étape, les outils pour faire à la main, et le
+// Un onglet de l'en-tête (Accueil | Studio | Direct). Chaque création est une CARTE qui avance dans six étapes, comme dans un
+// vrai studio : Commande → 2D/Concept → Maquette → 3D/Modèle → Animation → Au jeu. Dans chaque étape, les outils pour faire à la main, et le
 // bouton « Claude » pour demander à son Claude de peaufiner par-dessus.
 // Étape 1 du chantier (ce fichier, aujourd'hui) : l'onglet, le tableau des cartes (une colonne par étape), la fiche de commande (à quoi
 // ça sert, taille, élément, budget de triangles, qui s'en occupe, pour quel jeu, images de référence), l'écran d'une étape avec sa barre
@@ -16,9 +16,9 @@
 // le partage du téléphone (comme les fiches « du dessin à la 3D », 12-fiche3d.js) ; le travail de Claude se suit dans l'onglet Direct.
 const ETAPES_STUDIO = [
   { k: 'commande', n: 'Commande', i: 'fiche' },
-  { k: 'concept', n: 'Concept', i: 'pinceau' },
+  { k: 'concept', n: '2D/Concept', i: 'pinceau' },
   { k: 'maquette', n: 'Maquette', i: 'cube' },
-  { k: 'modele', n: 'Modèle', i: 'sculpt' },
+  { k: 'modele', n: '3D/Modèle', i: 'sculpt' },
   { k: 'animation', n: 'Animation', i: 'os' },
   { k: 'jeu', n: 'Au jeu', i: 'envoi' }
 ];
@@ -419,7 +419,7 @@ window.addEventListener('resize', () => requestAnimationFrame(placerStudio));
 document.addEventListener(
   'click',
   e => {
-    if (studioOuvert() && e.target && e.target.closest && e.target.closest('#aaccueil,#aferme,#a2d,#areglages,#adirect')) fermerStudio();
+    if (studioOuvert() && e.target && e.target.closest && e.target.closest('#aaccueil,#areglages,#adirect')) fermerStudio();
   },
   true
 );
@@ -576,13 +576,16 @@ function remplirTableauStudio() {
           ouvrirEtapeStudio(c.id, n);
         }, vignetteEtapeStudio(c, n));
       b.dataset.id = c.id;
+      // fait par Claude, pas encore validé (12-studio8-completer.js)
+      const av = aValiderStudio(c, et.k);
+      if (av) b.firstChild.appendChild(cree('span', 'stavalider', 'À valider'));
       const t = cree('div', 'stct');
       const q = cree('div', 'stcq');
       if (ici) q.append(pastilleStudio(c.qui), cree('span', '', QUI_STUDIO[c.qui][0]));
       else q.append(cree('span', '', legendeEtapeStudio(c, n)));
       t.append(cree('b', '', c.nom), q);
       b.appendChild(t);
-      b.setAttribute('aria-label', c.nom + ', étape ' + et.n + (ici ? ' (là où elle en est)' : ' (faite : toucher pour la rouvrir)'));
+      b.setAttribute('aria-label', c.nom + ', étape ' + et.n + (ici ? ' (là où elle en est)' : ' (faite : toucher pour la rouvrir)') + (av ? ', à valider' : ''));
       if (ici) b.setAttribute('aria-pressed', c.id === STU.choisie ? 'true' : 'false');
       liste.appendChild(b);
     }
@@ -969,6 +972,7 @@ function remplirEtapeStudio() {
   const h = histoStudio(c.id);
   $('#stannule').disabled = !h.av.length;
   $('#strefait').disabled = !h.ap.length;
+  majValiderStudio(c, et.k);
   // l'étape Modèle : son éditeur 3D (12-studio2-modele.js), qui reste en place d'un changement à l'autre
   if (et.k === 'modele' || et.k === 'maquette' || et.k === 'animation' || et.k === 'jeu') {
     $('#stecorps').dataset.e = 'modele' + c.id;
@@ -985,7 +989,11 @@ function remplirEtapeStudio() {
   if (n === 0) ficheStudio(w, c);
   else {
     // l'étape Concept : ses trois feuilles (12-studio5-concept.js)
-    if (et.k === 'concept') conceptStudio(w, c);
+    if (et.k === 'concept') {
+      conceptStudio(w, c);
+      // (le dessin fini : finir plus tard ou tout compléter, 12-studio8-completer.js ; la suite à la main reste en bas)
+      if (n === c.etape) finConceptStudio(w, c);
+    }
     else {
       // les outils de cette étape ne sont pas encore là : on le dit, et l'on garde des notes
       const v = cree('div', 'stbientot');
@@ -1013,10 +1021,10 @@ function remplirEtapeStudio() {
     bas.appendChild(btnAcc('stgros contour', () => changerStudio(c, x => (x.etape = n)), cree('span', '', 'Amener la carte ici')));
   } else if (n < ETAPES_STUDIO.length - 1) {
     bas.appendChild(
-      btnAcc('stgros', () => {
+      btnAcc('stgros' + (et.k === 'concept' ? ' contour' : ''), () => {
         STU.etape = n + 1;
         changerStudio(c, x => (x.etape = n + 1));
-      }, cree('span', '', 'Étape finie : passer à ' + ETAPES_STUDIO[n + 1].n), ico('droite'))
+      }, cree('span', '', (et.k === 'concept' ? 'Continuer à la main : ' : 'Étape finie : passer à ') + ETAPES_STUDIO[n + 1].n), ico('droite'))
     );
   }
   w.appendChild(bas);
@@ -1058,7 +1066,7 @@ function messageClaudeStudio(c, n, demande) {
     c.modele && c.modele.pieces && c.modele.pieces.length
       ? 'Le fichier joint ' + nomFichierModeleStudio(c) + ' est son modèle, écrit par le Studio (' + c.modele.pieces.length + ' pièces) : range-le tel quel dans dessin/modeles/' + jeu[0] + '/, ou pars de lui.'
       : '',
-    'Pour que ton travail revienne dans ma carte du Studio : garde la ligne « .studio » du fichier avec l’id ' + c.id + ', ou, si ton modèle est du code ordinaire, écris à la fin du fichier : MODELS[\'studio.' + slugStudio(c.nom) + '\'].pourCarte = \'' + c.id + '\';',
+    'Pour que ton travail revienne dans ma carte du Studio : garde la ligne « .studio » du fichier avec l’id ' + c.id + ', ou, si ton modèle est du code ordinaire, écris à la fin du fichier : MODELS[\'studio.' + slugStudio(c.nom) + '\'].pourCarte = \'' + c.id + '\'; Si je t’ai demandé de compléter des étapes : la ligne « .retour » (§ 13), pas « .studio » ni « .pourCarte ».',
     'Comment faire : dessin/LISEZMOI.md § 13 (le Studio). Si une réponse manque, pose-moi tes questions d’abord. Pendant que tu',
     'travailles sur le modèle, montre chaque étape dans le Direct (python3 dessin/direct.py, LISEZMOI § 12).'
   ]

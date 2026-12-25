@@ -1,4 +1,4 @@
-// La page 3D : la page principale quand l'accueil est fermé (segment « 3D » de l'en-tête). Son histoire (étapes 3 à 8 de l'Atelier pro,
+// La page 3D : la page principale quand l'accueil est fermé (tuile « Modèles 3D » de l'accueil). Son histoire (étapes 3 à 8 de l'Atelier pro,
 // commandes de Frédéric des 03 et 04/12) est dans JOURNAL.md ; ici, seulement ce qu'elle fait aujourd'hui.
 // En portrait, de haut en bas :
 // - l'en-tête (#ahaut, 13-accueil.js), le même que sur l'accueil, déplacé ici quand l'accueil se ferme, avec « 3D » allumé ;
@@ -186,7 +186,7 @@ function suivreVitrine3(aspect) {
 }
 
 // ---------------------------------------------------------------- l'en-tête de l'accueil, ici
-// l'en-tête va dans l'accueil quand il est ouvert, sinon en haut de la page 3D ; le segment allumé suit
+// l'en-tête va dans l'accueil quand il est ouvert, sinon en haut de la page 3D ; le segment allumé suit (sur la page 3D : Accueil)
 function placerEntete() {
   remplirHautAcc();
   const h = $('#ahaut'),
@@ -195,8 +195,7 @@ function placerEntete() {
   if (h.parentNode !== parent) parent.prepend(h);
   // (le Direct ouvert : son segment, 12-direct.js)
   for (const [id, on] of [
-    ['#aaccueil', acc && !DI.on && !studioOuvert()],
-    ['#aferme', !acc && !DI.on && !studioOuvert()],
+    ['#aaccueil', !DI.on && !studioOuvert()],
     ['#astudio', studioOuvert()],
     ['#adirect', DI.on]
   ]) {

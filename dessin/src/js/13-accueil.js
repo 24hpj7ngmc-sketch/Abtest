@@ -2,7 +2,8 @@
 // dédiée à des entreprises, quelque chose de sérieux », sur ses maquettes « Accueil-pro-1 » et « Accueil-pro-3 »). Fond sombre neutre,
 // une seule couleur d'accent (bleu), des icônes au trait (12-icones.js), pas d'émoji, 44 px au moins pour tout ce qui se touche.
 // - L'en-tête (sur toutes les pages de l'accueil) : le logo, « Atelier », l'étiquette du projet « Abtest » (il n'y a qu'un projet : pas
-//   de menu), le bouton Réglages ; puis trois segments : Accueil, 3D (#aferme : ferme l'accueil, la vue 3D du modèle en cours), 2D (Planche).
+//   de menu), le bouton Réglages ; puis trois segments (25/12) : Accueil, Studio, Direct.
+//   La page 3D et la page 2D (Planche) s'ouvrent par les deux tuiles « Bibliothèque » de l'accueil ; Accueil y reste allumé.
 // - La page d'accueil (#acorps) : la recherche (ouvre la liste, clavier ouvert), Dernières avancées (depuis l'étape 7 : le travail de son collègue, avant / pendant / après, 12 au
 //   plus : 12-avancees.js ; elles remplacent Reprendre), Projets (les trois îles), Collections
 //   (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude), Projets (les trois îles, ses projets, Nouveau projet).
@@ -72,11 +73,17 @@ function ouvrirAccueil(page) {
 function fermerAccueil() {
   fermerTri();
   $('#accueil').hidden = true;
-  // la page 3D : l'en-tête, avec 3D allumé ; la catégorie du modèle en cours
+  // la page 3D : l'en-tête, avec Accueil allumé ; la catégorie du modèle en cours
   placerEntete();
   ouvrir3();
   taille();
   markDirty();
+}
+// la page 3D depuis l'accueil : sur « Tout » (12-lots.js)
+function ouvrirPage3() {
+  P3.ctx = TOUT;
+  P3.C = null;
+  fermerAccueil();
 }
 // aller quelque part depuis l'accueil (l'accueil se ferme d'abord)
 const depuisAccueil = fn => () => {
@@ -229,7 +236,7 @@ function remplirHautAcc() {
     const pr = cree('span', 'aprojet', 'Abtest');
     pr.title = 'Projet';
     l1.appendChild(pr);
-    // sur la page 3D (l'en-tête y est aussi, 12-page3d.js), Réglages et Accueil rouvrent l'accueil ; 3D remonte aux catégories
+    // sur la page 3D (l'en-tête y est aussi, 12-page3d.js), Réglages et Accueil rouvrent l'accueil
     const rg = btnAcc(
       '',
       () =>
@@ -240,7 +247,7 @@ function remplirHautAcc() {
     rg.setAttribute('aria-label', 'Réglages');
     l1.appendChild(rg);
     h.appendChild(l1);
-    // Accueil à gauche, 3D au milieu, 2D à droite
+    // Accueil, Studio, Direct (25/12 : la 3D et la 2D sont dans l'accueil, « Bibliothèque »)
     const n = cree('nav', 'asegs');
     n.setAttribute('aria-label', 'Aller à');
     const acc = btnAcc(
@@ -256,13 +263,6 @@ function remplirHautAcc() {
     );
     acc.id = 'aaccueil';
     acc.setAttribute('aria-current', 'page');
-    // (étape 5 : depuis l'accueil, la page 3D s'ouvre sur « Tout », 12-lots.js)
-    const d3 = btnAcc('', () => (accOuvert() ? ((P3.ctx = TOUT), (P3.C = null), fermerAccueil()) : remonter3()), ico('cube'), cree('span', '', '3D'));
-    d3.id = 'aferme';
-    d3.setAttribute('aria-label', 'La vue 3D du modèle en cours');
-    const d2 = btnAcc('', () => versPlanche(), ico('crayon'), cree('span', '', '2D'));
-    d2.id = 'a2d';
-    d2.setAttribute('aria-label', 'Dessin 2D (Planche)');
     // le Direct (07/12, 12-direct.js) : le modèle sur lequel un Claude travaille, qui se met à jour tout seul
     const d4 = btnAcc('', () => ouvrirDirect(), ico('direct'), cree('span', '', 'Direct'));
     d4.id = 'adirect';
@@ -271,7 +271,7 @@ function remplirHautAcc() {
     const d5 = btnAcc('', () => ouvrirStudio(), ico('studio'), cree('span', '', 'Studio'));
     d5.id = 'astudio';
     d5.setAttribute('aria-label', 'Studio : créer un modèle, de la commande au jeu');
-    n.append(acc, d3, d2, d5, d4);
+    n.append(acc, d5, d4);
     h.appendChild(n);
   }
   $('#areglages').classList.toggle('actif', accOuvert() && ACC.page === 'reglages');
@@ -297,8 +297,20 @@ function remplirMaison() {
   r.id = 'arecherche';
   g.appendChild(r);
   // 2. (étape 8 : la rangée « Nouveau » / « Importer » et son menu ont quitté l'accueil, à la demande de Frédéric ; un modèle 3D :
-  // « Nouveau modèle » de la page 3D (12-nouveau.js) ; un dessin 2D : le segment 2D ; envoyer un croquis : Nouveau modèle › photo, ou
+  // « Nouveau modèle » de la page 3D (12-nouveau.js) ; un dessin 2D : la tuile « Dessins 2D » ; envoyer un croquis : Nouveau modèle › photo, ou
   // « Envoyer à ton Claude » d'une fiche ; une scène : la page Scènes, depuis Collections)
+  // 2 bis. la Bibliothèque (25/12) : la page 3D et la page 2D, qui étaient deux onglets de l'en-tête
+  sectionAcc(g, 'Bibliothèque');
+  const bib = cree('div', 'abib');
+  const tuileBib = (id, ic, titre, sous, fn) => {
+    const b = btnAcc('', fn, ico(ic), cree('b', '', titre), cree('span', '', sous));
+    b.id = id;
+    bib.appendChild(b);
+  };
+  const nb = ['index.html', 'toit.html', 'ile.html'].map(nbModeles);
+  tuileBib('abib3d', 'cube', 'Modèles 3D', nb.includes(null) ? 'Voir, comparer, retoucher' : nb.reduce((x, y) => x + y) + ' modèles', ouvrirPage3);
+  tuileBib('abib2d', 'crayon', 'Dessins 2D', 'Tes dessins', () => versPlanche());
+  g.appendChild(bib);
   // 3. Dernières avancées (étape 7, 12-avancees.js) : à la place de Reprendre, le travail de son collègue, 12 cartes au plus, la plus
   // récente à gauche ; « Tout voir » : la grille (#apav). Ce qui a été modifié sur ce téléphone est dans la page « Modifiés » (12-modifs.js,
   // en bas de « Tout voir ») ; ce qu'on a regardé, dans la collection Récents

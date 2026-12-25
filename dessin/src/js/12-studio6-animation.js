@@ -357,7 +357,7 @@ function majAnimationStudio(c) {
   if (!pt) SM.amouv = '';
   synchroniserAnimationStudio(c);
   $('#smvide').hidden = m.pieces.length > 0;
-  if (!m.pieces.length) $('#smvide').textContent = 'Rien à animer : fais d’abord le modèle (étape Modèle).';
+  if (!m.pieces.length) $('#smvide').textContent = 'Rien à animer : fais d’abord le modèle (étape 3D/Modèle).';
   // l'en-tête de la frise
   const lec = $('#salecture');
   lec.replaceChildren(ico(SM.ajoue ? 'pause' : 'lecture'));

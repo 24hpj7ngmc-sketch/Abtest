@@ -255,7 +255,7 @@ function conceptStudio(w, c) {
   const jeton = ++CONCEPT_STUDIO.jeton,
     g = cree('div', 'stconcept');
   g.id = 'stconcept';
-  w.appendChild(cree('p', 'sttx', 'Le concept se dessine dans Planche (l’onglet 2D), sur une feuille guide : le sol, une règle en mètres, un joueur de 1,80 m. Chaque dessin reste lié à cette création.'));
+  w.appendChild(cree('p', 'sttx', 'Le concept se dessine dans Planche (la page Dessins 2D), sur une feuille guide : le sol, une règle en mètres, un joueur de 1,80 m. Chaque dessin reste lié à cette création.'));
   const cases = {};
   for (const [k, n, aide] of VUES_CONCEPT_STUDIO) {
     const b = btnAcc('stfeuillec', () => dessinerConceptStudio(c, k));

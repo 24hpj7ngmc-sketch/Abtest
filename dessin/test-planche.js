@@ -129,9 +129,10 @@ module.exports = async function testPlanche(chromium, args, note) {
     // 1. l'Atelier : le segment « 2D » de l'en-tête (le même que celui de l'accueil depuis l'étape 3 du 03/12) ouvre Planche
     await p.goto(base + 'index.html');
     await p.waitForFunction(() => window.VIS && window.VIS.info);
-    const bd = await p.locator('#a2d').boundingBox();
-    v('segment « 2D » dans l’en-tête de la page 3D', bd && bd.height >= 43.5 && bd.width >= 44, JSON.stringify(bd));
-    await tape('#a2d');
+    if (!(await p.locator('#accueil').isVisible())) await tape('#aaccueil');
+    const bd = await p.locator('#abib2d').boundingBox();
+    v('tuile « Dessins 2D » de l’accueil', bd && bd.height >= 43.5 && bd.width >= 44, JSON.stringify(bd));
+    await tape('#abib2d');
     const ouvert = await attendre(() => window.PLANCHE && window.PLANCHE.pret);
     v('« Dessiner » ouvre Planche', ouvert && /\/planche\.html\?de=index\.html$/.test(p.url()), p.url());
     if (!ouvert) {
@@ -142,7 +143,7 @@ module.exports = async function testPlanche(chromium, args, note) {
     // l'en-tête de l'Atelier avec « 2D » allumé
     v('le texte dit que les dessins restent sur le téléphone', /restent sur ce téléphone tant que tu ne les envoies pas/.test(await p.locator('#v2stock').innerText()));
     v('stockage persistant demandé (navigator.storage.persist)', (await etat()).persistDemande === true);
-    v('l’en-tête de l’Atelier, « 2D » allumé', (await p.locator('#a2d').getAttribute('aria-current')) === 'page' && (await p.locator('#aferme').isVisible()) && (await p.locator('#aaccueil').isVisible()));
+    v('l’en-tête de l’Atelier, Accueil allumé', (await p.locator('#aaccueil').getAttribute('aria-current')) === 'page' && (await p.locator('#astudio').isVisible()) && (await p.locator('#aaccueil').isVisible()));
     v('Planche ne défile pas sur le côté', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     // 3. un nouveau dessin : « ＋ Nouveau dessin », un nom « dossier · posture », puis « Toile blanche »
     await tape('#p3nouv');
@@ -216,7 +217,8 @@ module.exports = async function testPlanche(chromium, args, note) {
     // 9. « ‹ Terminé » : retour à la page 2D, puis le segment « 3D » ramène à l'Atelier
     await tape('#bBack');
     v('page 2D : le dessin est « À valider »', await attendre(() => [...document.querySelectorAll('.acst .apill')].some(x => /valider/i.test(x.textContent))));
-    await tape('#aferme');
+    await tape('#aaccueil');
+    await tape('#abib3d');
     v('retour à l’Atelier', await attendre(() => window.VIS && window.VIS.info) && /\/index\.html(#.*)?$/.test(p.url()), p.url());
     // 10. le 📷 de l'Atelier : enregistrer la photo, ou « Dessiner par-dessus » (depuis l'étape 4, Photo est dans l'éditeur : « Ouvrir »)
     if (!(await p.evaluate(() => document.body.classList.contains('editeur')))) await tape('#v3ouvrir', 400);

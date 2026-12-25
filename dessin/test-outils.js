@@ -3,7 +3,7 @@
 // le passage d'une île à l'autre ; et l'étape 2 du 03/12 (etape2) : les dossiers de l'étape 1 devenus projets, « Modifiés » (l'ancien Reprendre) rempli,
 // Récents, les origines et leur filtre, un projet créé, rempli, renommé, supprimé, Organiser au doigt (événements tactiles), le
 // rechargement de chaque écran ; et l'étape 7 (etape7, iPhone 13 en portrait) : les Dernières avancées de l'accueil (avant / pendant / après) ;
-// et l'étape 8 (etape8, iPhone 13, vrais gestes tactiles) : l'accueil sans Nouveau ni Importer, tirer pour actualiser, glisser entre Accueil, 3D et 2D
+// et l'étape 8 (etape8, iPhone 13, vrais gestes tactiles) : l'accueil sans Nouveau ni Importer, tirer pour actualiser, glisser entre les pages
 // comme sur un téléphone Android : profil Pixel 7 de Playwright, en portrait puis en paysage. Appelé par dessin/test.js, qui compte les OK
 // et les ratés. Les pages sont servies par un petit serveur (le dossier dessin/, comme GitHub Pages) pour que les images se chargent.
 const http = require('http');
@@ -799,7 +799,7 @@ module.exports = async function testOutils(chromium, args, note) {
       await p.waitForFunction(() => window.VIS.etat.it.id === 'inspi.raie' && !window.VIS.rangement.CHG.it, null, {
         timeout: 30000
       });
-      await tape('#aferme');
+      await tape('#abib3d');
       await ev(() => {
         window.VIS.vue.az = 123.5;
         window.VIS.vue.el = 21.25;
@@ -974,7 +974,7 @@ module.exports = async function testOutils(chromium, args, note) {
     }));
     verifie(
       'en-tête : Atelier, le numéro de version (« V9.7 ») à côté, « Abtest » en simple étiquette, Réglages ; 3 segments Accueil · 3D · 2D (Accueil allumé) ; plus d’onglets en bas',
-      haut.segs === 'aaccueil:Accueil,aferme:3D,a2d:2D,astudio:Studio,adirect:Direct' &&
+      haut.segs === 'aaccueil:Accueil,astudio:Studio,adirect:Direct' &&
         haut.actif === 'aaccueil' &&
         /^V\d+\.\d$/.test(haut.version || '') &&
         haut.projet === 'SPAN:Abtest' &&
@@ -1258,20 +1258,20 @@ module.exports = async function testOutils(chromium, args, note) {
     await tape('#apm .aretour');
     // 3D ferme l'accueil ; il ne revient pas au rechargement ; le segment Accueil de l'en-tête (le même sur la page 3D depuis l'étape 3)
     // le rouvre ; 2D ouvre Planche
-    await tape('#aferme');
+    await tape('#abib3d');
     verifie('3D : la vue 3D du modèle en cours', !(await vu('#accueil')) && (await vu('#cv')));
     await p.reload();
     await p.waitForFunction(() => window.VIS && window.VIS.info);
     verifie('rechargé sur la 3D : la 3D revient (le même écran), pas l’accueil', !(await vu('#accueil')));
     await versAccueil();
     verifie("le segment Accueil rouvre l'accueil", (await vu('#accueil')) && (await page()) === 'accueil');
-    await p.locator('#a2d').tap();
+    await p.locator('#abib2d').tap();
     await p.waitForURL(/planche\.html\?de=index\.html/);
     verifie('2D : Planche', /planche\.html/.test(p.url()));
     await p.goto(base + 'index.html');
     await p.waitForFunction(() => window.VIS && window.VIS.info);
     await p.waitForTimeout(200);
-    if (await vu('#accueil')) await tape('#aferme');
+    if (await vu('#accueil')) await tape('#abib3d');
 
     if (profil === 'Pixel 7') {
       // ---------------------------------------------------------------- le rangement, depuis la liste « Mes modèles »
@@ -1604,7 +1604,7 @@ module.exports = async function testOutils(chromium, args, note) {
         !carte || (!(await vu('#accueil')) && (await ev(() => 'm:index.html|' + window.VIS.etat.it.id)) === carte),
         String(carte)
       );
-      if (!carte) await tape('#aferme');
+      if (!carte) await tape('#abib3d');
       // les raccourcis : A rouvre l'accueil, Entrée le ferme
       await p.keyboard.press('a');
       await p.waitForTimeout(200);
@@ -1660,7 +1660,7 @@ module.exports = async function testOutils(chromium, args, note) {
         "de retour sur l'Île céleste : au dernier modèle vu là",
         (await vu('#accueil')) && (await ev(() => window.VIS.etat.it.id)) === 'dragon.feu.v2'
       );
-      await tape('#aferme');
+      await tape('#abib3d');
     } else {
       // en paysage : la liste en vignettes aussi
       await versAccueil();
@@ -1668,7 +1668,7 @@ module.exports = async function testOutils(chromium, args, note) {
       await tape('#avue');
       await taille44('paysage, la liste en vignettes');
       await tape('#avue');
-      await tape('#aferme');
+      await tape('#abib3d');
       await p.screenshot({ path: path.join(captures, 'outils-paysage.png') });
     }
     // une adresse qui vise un modèle ne passe pas par l'accueil
@@ -1690,7 +1690,7 @@ module.exports = async function testOutils(chromium, args, note) {
   srv.close();
 
   // ================================================================ l'étape 8 (commande de Frédéric du 04/12, 2 h 53) : la vitrine à 155 px,
-  // l'accueil sans Nouveau ni Importer, tirer pour actualiser refait, glisser entre Accueil, 3D et 2D ; sur un iPhone 13 en portrait, avec
+  // l'accueil sans Nouveau ni Importer, tirer pour actualiser refait, glisser entre les pages ; sur un iPhone 13 en portrait, avec
   // de vrais gestes tactiles (Input.dispatchTouchEvent : le navigateur décide lui-même de faire défiler ou non) ; captures à
   // deviceScaleFactor 2 : l'accueil, l'actualisation au seuil, un glissé à mi-chemin entre Accueil et 3D ; puis le paysage
   async function etape8() {
@@ -1772,7 +1772,7 @@ module.exports = async function testOutils(chromium, args, note) {
     // d'envoi dans « Plus » et dans Nouveau modèle
     verifie(
       'Nouveau et Importer joignables ailleurs (3D : Nouveau modèle ; 2D : en-tête ; Scènes : Collections)',
-      (await p.locator('#a2d').count()) === 1 &&
+      (await p.locator('#abib2d').count()) === 1 &&
         (await p.locator('#acollections [data-c="scenes"]').count()) === 1 &&
         (await p.locator('#p3nouv').count()) === 1
     );
@@ -1849,22 +1849,27 @@ module.exports = async function testOutils(chromium, args, note) {
     await p.waitForTimeout(1800);
     verifie('« À jour » s’efface', !(await ev(() => document.querySelector('#tirer').classList.contains('vu'))));
 
-    // 3. glisser : Accueil → 3D (vers la gauche, sur l'en-tête), avec la capture à mi-chemin
+    // 3. (25/12 : trois onglets) glisser : Accueil → Studio (vers la gauche, sur l'en-tête), avec la capture à mi-chemin
     await geste(330, 60, 175, 64, { lacher: false });
     await p.waitForTimeout(150);
     const mi = await ev(() => {
       const a = document.querySelector('#acorps').getBoundingClientRect(),
-        d = document.querySelector('#p3').getBoundingClientRect();
+        d = document.querySelector('#glstudio').getBoundingClientRect();
       return { a: Math.round(a.left), d: Math.round(d.left), h: Math.round(document.querySelector('#ahaut').getBoundingClientRect().left) };
     });
-    await p.screenshot({ path: path.join(captures, 'etape8-3-glisse-accueil-3d.png') });
+    await p.screenshot({ path: path.join(captures, 'etape8-3-glisse-accueil-studio.png') });
     await lacher();
     let o = await ou();
     verifie(
-      'Accueil → 3D en glissant vers la gauche (la page suit le doigt, l’en-tête reste ; le segment 3D s’allume)',
-      mi.a < -100 && mi.a > -W && mi.d > 0 && mi.d < W && Math.abs(mi.d - mi.a - W) <= 2 && mi.h === 0 && !o.acc && o.seg === 'aferme' && !o.qui,
+      'Accueil → Studio en glissant vers la gauche (la page suit le doigt, l’en-tête reste ; le segment Studio s’allume)',
+      mi.a < -100 && mi.a > -W && mi.d > 0 && mi.d < W && Math.abs(mi.d - mi.a - W) <= 2 && mi.h === 0 && !o.acc && o.seg === 'astudio' && !o.qui,
       JSON.stringify({ mi, o })
     );
+    // la page 3D s'ouvre par l'accueil
+    await p.locator('#aaccueil').tap();
+    await p.waitForTimeout(300);
+    await p.locator('#abib3d').tap();
+    await p.waitForTimeout(500);
     // 4. la vitrine fait 155 px
     const v = await ev(() => Math.round(document.querySelector('#cv').getBoundingClientRect().height));
     verifie('la vitrine fait 155 px', v === 155, String(v));
@@ -1877,11 +1882,11 @@ module.exports = async function testOutils(chromium, args, note) {
     // aucun changement d'onglet en glissant sur la vitrine, le volet
     await geste(cv.x + 120, cv.t + 60, cv.x - 150, cv.t + 64);
     o = await ou();
-    verifie('un glissé sur la vitrine ne change pas d’onglet', !o.acc && o.url === 'index.html' && o.seg === 'aferme', JSON.stringify(o));
+    verifie('un glissé sur la vitrine ne change pas d’onglet', !o.acc && o.url === 'index.html' && o.seg === 'aaccueil', JSON.stringify(o));
     const vol = await centre('#p3volet');
     await geste(330, vol.y, 60, vol.y + 4);
     o = await ou();
-    verifie('un glissé sur le volet ne change pas d’onglet', !o.acc && o.url === 'index.html' && o.seg === 'aferme', JSON.stringify(o));
+    verifie('un glissé sur le volet ne change pas d’onglet', !o.acc && o.url === 'index.html' && o.seg === 'aaccueil', JSON.stringify(o));
     // un défilement vertical de la liste ne change pas d'onglet
     await enHaut();
     await p.waitForTimeout(300);
@@ -1889,13 +1894,13 @@ module.exports = async function testOutils(chromium, args, note) {
     await geste(200, 600, 220, 360);
     o = await ou();
     const y1 = await ev(() => document.querySelector('#p3defile').scrollTop);
-    verifie('un défilement vertical de la liste ne change pas d’onglet', y1 > y0 + 50 && !o.acc && o.seg === 'aferme', JSON.stringify({ y0, y1, o }));
+    verifie('un défilement vertical de la liste ne change pas d’onglet', y1 > y0 + 50 && !o.acc && o.seg === 'aaccueil', JSON.stringify({ y0, y1, o }));
     // un glissé court revient en place
     const ligne = await centre('#p3lignes');
     await geste(300, Math.min(600, ligne.y + 40), 220, Math.min(600, ligne.y + 40) + 3);
     o = await ou();
     const reste = await ev(() => getComputedStyle(document.querySelector('#p3')).transform);
-    verifie('un glissé court revient en place', !o.acc && o.seg === 'aferme' && reste === 'none' && !o.qui, JSON.stringify({ o, reste }));
+    verifie('un glissé court revient en place', !o.acc && o.seg === 'aaccueil' && reste === 'none' && !o.qui, JSON.stringify({ o, reste }));
     // 3D → Accueil (vers la droite, sur une ligne de la liste)
     await geste(60, Math.min(600, ligne.y + 40), 330, Math.min(600, ligne.y + 40) + 4);
     o = await ou();
@@ -1915,20 +1920,22 @@ module.exports = async function testOutils(chromium, args, note) {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await p.waitForTimeout(600);
     o = await ou();
-    verifie('le bord gauche ne glisse pas ; l’en-tête, si', !o.acc && o.seg === 'aferme', JSON.stringify(o));
-    // la ligne d'un projet, glissée clairement de côté : change d'onglet (ici, 3D → Accueil puis Accueil → 3D sur une ligne)
-    await geste(60, 60, 330, 64);
+    verifie('le bord gauche ne glisse pas ; l’en-tête, si', !o.acc && o.seg === 'astudio', JSON.stringify(o));
+    // la ligne d'un projet, glissée clairement de côté : change d'onglet (ici, Accueil → Studio sur une ligne)
+    await p.locator('#aaccueil').tap();
+    await p.waitForTimeout(400);
     const pj = await centre('#aprojets .arow');
     await geste(330, pj.y, 60, pj.y + 5);
     o = await ou();
-    verifie('une ligne de liste glissée de côté change d’onglet', !o.acc && o.seg === 'aferme', JSON.stringify({ pj, o }));
-    // 5. 3D → 2D : Planche s'ouvre ; un trait sur la toile ne change pas de page ; « ‹ Terminé » ramène à la page 2D (étape 9 : plus de
-    // glissé dans l'éditeur), où l'en-tête glissé à droite revient à la 3D
-    await enHaut();
-    await geste(330, 60, 60, 64, { apres: 300 });
+    verifie('une ligne de liste glissée de côté change d’onglet', !o.acc && o.seg === 'astudio', JSON.stringify({ pj, o }));
+    // 5. la 2D s'ouvre par l'accueil ; un trait sur la toile ne change pas de page ; « ‹ Terminé » ramène à la page 2D (étape 9 : plus de
+    // glissé dans l'éditeur), où l'en-tête glissé à droite revient à l'Accueil
+    await p.locator('#aaccueil').tap();
+    await p.waitForTimeout(400);
+    await p.locator('#abib2d').tap();
     await p.waitForFunction(() => window.PLANCHE && window.PLANCHE.pret, null, { timeout: 30000 });
     await p.waitForTimeout(400);
-    verifie('3D → 2D en glissant vers la gauche : Planche s’ouvre', /planche\.html\?de=index\.html$/.test(p.url()), p.url());
+    verifie('Accueil › Dessins 2D : Planche s’ouvre', /planche\.html\?de=index\.html$/.test(p.url()), p.url());
     await p.locator('#p3nouv').tap();
     await p.waitForTimeout(250);
     await p.locator('#mmnom').fill('Essai · glissé');
@@ -1950,7 +1957,7 @@ module.exports = async function testOutils(chromium, args, note) {
     await geste(60, h2.y, 330, h2.y + 4, { apres: 300 });
     await pret();
     o = await ou();
-    verifie('dans Planche, « ‹ Terminé » puis l’en-tête glissé à droite revient à la 3D', o.url === 'index.html' && !o.acc && o.seg === 'aferme', JSON.stringify(o));
+    verifie('dans Planche, « ‹ Terminé » puis l’en-tête glissé à droite revient à l’Accueil', o.url === 'index.html' && o.acc && o.seg === 'aaccueil', JSON.stringify(o));
     // partout : 44 px, aucune erreur
     const petits = await ev(() =>
       [...document.querySelectorAll('#ahaut button,#p3 button,#accueil button')]
@@ -1963,7 +1970,7 @@ module.exports = async function testOutils(chromium, args, note) {
     verifie('44 px au moins pour ce qui se touche', !petits.length, JSON.stringify(petits));
     verifie('aucune erreur', !errs.length, errs.join(' | '));
     await ctx.close();
-    // 6. en paysage : la même chose (Accueil → 3D → Accueil)
+    // 6. en paysage : la même chose (Accueil → Studio, qui garde ses gestes)
     const ctx2 = await b.newContext(Object.assign({}, devices['iPhone 13 landscape'], { deviceScaleFactor: 1 }));
     await ctx2.addInitScript(() => {
       if (!localStorage.getItem('atelier.vitrine')) localStorage.setItem('atelier.vitrine', 'fixe');
@@ -1988,7 +1995,7 @@ module.exports = async function testOutils(chromium, args, note) {
     const l1 = await q.evaluate(() => !document.querySelector('#accueil').hidden);
     await g2(250, 30, 650, 32);
     const l2 = await q.evaluate(() => !document.querySelector('#accueil').hidden);
-    note('outils iPhone 13 paysage étape 8 : Accueil → 3D → Accueil en glissant', !l1 && l2 && !errs2.length, JSON.stringify({ l1, l2, errs2 }));
+    note('outils iPhone 13 paysage étape 8 : Accueil → Studio en glissant, le Studio garde ses gestes', !l1 && !l2 && !errs2.length, JSON.stringify({ l1, l2, errs2 }));
     await ctx2.close();
   }
 

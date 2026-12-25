@@ -1,10 +1,8 @@
-// Glisser entre Accueil, 3D et 2D (étape 8, commande de Frédéric du 04/12 : « Ajoute un slide gauche-droite pour passer de l'accueil à
-// la 3D, puis à la 2D, et inversement »). Un doigt qui glisse vers la gauche passe à l'onglet suivant (Accueil → 3D → 2D), vers la droite
-// il revient (3D → Accueil) ; le segment allumé de l'en-tête suit. La page suit le doigt : celle d'où l'on part s'en va de côté, la
-// suivante arrive, rien que des transform (l'en-tête, le même sur les deux pages, ne bouge pas). Au lâcher : au-delà de 35 % de la
-// largeur, ou d'un geste rapide, la page change (comme un toucher du segment) ; sinon elle revient. Avant l'Accueil : un petit rebond.
-// La 2D est une autre page (planche.html) : une page « Planche » arrive de la droite, puis Planche s'ouvre (en fondu) ; dans Planche, la
-// barre du haut glissée vers la droite revient à la 3D (src/planche/js/16-glisser.js).
+// Glisser entre les pages (étape 8, commande de Frédéric du 04/12). Depuis le 25/12 l'en-tête n'a plus que Accueil | Studio | Direct :
+// vers la gauche depuis l'Accueil, le Studio ; vers la droite depuis la page 3D (ou la 2D, src/planche/js/16-glisser.js), l'Accueil, et
+// depuis le Direct, le Studio (12-direct.js). Le Studio garde ses gestes : ses colonnes défilent de côté. La page suit le doigt : celle
+// d'où l'on part s'en va de côté, la suivante arrive, rien que des transform (l'en-tête ne bouge pas). Au lâcher : au-delà de 35 % de la
+// largeur, ou d'un geste rapide, la page change ; sinon elle revient. Là où il n'y a pas de page de ce côté : un petit rebond.
 // Le glissé ne part pas : de la vitrine 3D (#scene : elle tourne le modèle), du volet (#p3volet : il change de page), de « Dernières
 // avancées » (.aav) ni d'une rangée qui défile de côté, d'une poignée de rangement, d'un champ ; des 20 px du bord gauche de l'écran
 // (le retour arrière de Safari) ; ni dans l'éditeur, un mode (Retoucher, Scène, Comparer), le plein écran, une feuille ouverte, la liste
@@ -25,16 +23,16 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
   let g = null,
     fin = null,
     raf = 0;
-  // arrivé de Planche en glissant (src/planche/js/16-glisser.js) : la page arrive en fondu
+  // arrivé de Planche en glissant (src/planche/js/16-glisser.js) : l'accueil arrive en fondu
   try {
     if (sessionStorage.getItem('atelier.glisse')) {
       sessionStorage.removeItem('atelier.glisse');
       document.documentElement.classList.add('glarrive');
     }
   } catch (_) {}
-  // la page « Planche » qui arrive de la droite (avant l'ouverture de planche.html)
+  // la page « Studio » qui arrive de la droite (avant l'ouverture du Studio)
   const p2 = cree('div', 'pro');
-  p2.id = 'gl2d';
+  p2.id = 'glstudio';
   p2.setAttribute('aria-hidden', 'true');
   document.body.appendChild(p2);
   // la place de l'en-tête, sur la page qui ne l'a pas (il reste où il est pendant le geste)
@@ -42,12 +40,10 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
   place.id = 'glplace';
   const panneau = () => $(PAGES_ACC[ACC.page]) || $('#acorps');
   const page3 = () => [...$('#app').children].filter(n => n.id !== 'ahaut' && n !== place);
-  // les segments de l'en-tête : 0 Accueil, 1 3D, 2 2D
+  // les pages : 0 Accueil, 1 la page 3D (Accueil allumé), 2 le Studio
   function allumer(k) {
-    ['#aaccueil', '#aferme', '#a2d'].forEach((s, i) => {
-      const b = $(s);
-      if (b) b.classList.toggle('actif', i === k);
-    });
+    $('#aaccueil').classList.toggle('actif', k !== 2);
+    $('#astudio').classList.toggle('actif', k === 2);
   }
   function permis(e) {
     if (e.pointerType !== 'touch' || !e.isPrimary || GESTE.qui) return false;
@@ -68,23 +64,25 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
   // le geste devient un glissé : on prépare la page qui arrive (sous l'en-tête, à sa place finale), sans rien changer d'autre
   function preparer(sens) {
     const de = accOuvert() ? 0 : 1,
-      vers = de + sens,
+      // (-1 : pas de page de ce côté)
+      vers = de === 0 && sens > 0 ? 2 : de === 1 && sens < 0 ? 0 : -1,
       W = innerWidth,
       hh = $('#ahaut').offsetHeight;
     Object.assign(g, { de, vers, W, mob: [] });
     place.style.height = hh + 'px';
     // (pendant le glissé, l'accueil laisse voir la page 3D à côté de lui ; pas pour le rebond)
     if (vers >= 0) document.body.classList.add('glisse');
-    if (vers < 0) g.mob = [[panneau(), 0]];
+    if (vers < 0) g.mob = de === 0 ? [[panneau(), 0]] : page3().map(n => [n, 0]);
     else if (de === 0) {
-      // Accueil → 3D : la page 3D comme le segment 3D l'ouvrira (« Tout », en haut)
-      $('#app').prepend(place);
-      P3.ctx = TOUT;
-      P3.C = null;
-      ouvrir3();
-      taille();
-      g.mob = [[panneau(), 0]].concat(page3().map(n => [n, W]));
-    } else if (vers === 0) {
+      // Accueil → Studio (rempli la première fois : les icônes, 12-icones.js, viennent après ce fichier)
+      if (!p2.firstChild) p2.append(ico('studio'), cree('b', '', 'Studio'), cree('span', '', 'Tes créations'));
+      p2.style.top = $('#ahaut').getBoundingClientRect().bottom + 'px';
+      p2.classList.add('vu');
+      g.mob = [
+        [panneau(), 0],
+        [p2, W]
+      ];
+    } else {
       // 3D → Accueil : l'accueil comme le segment Accueil l'ouvrira (sa première page, en haut)
       ACC.page = 'accueil';
       ACC.org = '';
@@ -93,21 +91,13 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
       $('#accueil').prepend(place);
       $('#accueil').classList.add('glvu');
       g.mob = [[$('#acorps'), -W]].concat(page3().map(n => [n, 0]));
-    } else {
-      // 3D → 2D : la page « Planche » arrive (remplie la première fois : les icônes, 12-icones.js, viennent après ce fichier)
-      if (!p2.firstChild) p2.append(ico('crayon'), cree('b', '', 'Planche'), cree('span', '', 'Dessin 2D'));
-      p2.style.top = $('#ahaut').getBoundingClientRect().bottom + 'px';
-      p2.classList.add('vu');
-      g.mob = page3()
-        .map(n => [n, 0])
-        .concat([[p2, W]]);
     }
     for (const [n] of g.mob) n.style.willChange = 'transform';
   }
-  // le décalage de la page : il suit le doigt, du côté de la page qui arrive ; sans page (avant l'Accueil), un petit rebond
+  // le décalage de la page : il suit le doigt, du côté de la page qui arrive ; sans page de ce côté, un petit rebond
   function decalage() {
     const dx = g.dx * -Math.sign(g.vers - g.de);
-    if (g.vers < 0) return Math.sign(g.dx) * Math.min(40, Math.max(0, g.dx * 0.3));
+    if (g.vers < 0) return Math.sign(g.dx) * Math.min(40, Math.abs(g.dx) * 0.3);
     return -Math.sign(g.vers - g.de) * Math.max(0, Math.min(g.W, dx));
   }
   function poser() {
@@ -144,18 +134,14 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
     allumer(fini ? t.vers : t.de);
     setTimeout(() => {
       if (fini && t.vers === 2) {
-        // la page « Planche » reste jusqu'à l'ouverture de Planche (elle y arrive en fondu)
-        noterEcran();
-        versPlanche('&gl=1');
+        nettoyer(t);
+        fin = null;
+        ouvrirStudio();
         return;
       }
       nettoyer(t);
       fin = null;
-      if (fini && t.vers === 1) {
-        P3.ctx = TOUT;
-        P3.C = null;
-        fermerAccueil();
-      } else if (fini && t.vers === 0) ouvrirAccueil();
+      if (fini && t.vers === 0) ouvrirAccueil();
       else if (t.de === 1) placerEntete();
       noterEcranBientot();
     }, GL.duree + 20);

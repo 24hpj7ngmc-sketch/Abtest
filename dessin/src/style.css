@@ -140,11 +140,10 @@ body.glisse #accueil{background:transparent}
 body.glisse #accueil .apanneau{background:var(--a-bg)}
 #glplace{flex:none;pointer-events:none}
 #app>#glplace{grid-row:1;grid-column:1/-1}
-#gl2d{position:fixed;left:0;right:0;bottom:0;top:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#ebeae6;color:#5f6168;font:13px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#gl2d.vu{display:flex}
-#gl2d .ico{width:28px;height:28px;color:#5b7cfa;margin-bottom:6px}
-#gl2d b{color:#16171a;font-size:17px;font-weight:600}
-@media (prefers-color-scheme:dark){#gl2d{background:#0e1014;color:#9aa1ad}#gl2d b{color:#e7e9ec}}
+#glstudio{position:fixed;left:0;right:0;bottom:0;top:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#0e1014;color:#9aa1ad;font:13px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#glstudio.vu{display:flex}
+#glstudio .ico{width:28px;height:28px;color:#5b7cfa;margin-bottom:6px}
+#glstudio b{color:#e7e9ec;font-size:17px;font-weight:600}
 html.glarrive body{animation:glfondu .2s ease-out}
 @keyframes glfondu{from{opacity:0}}
 /* ---------------------------------------------------------------- les outils du 02/12 : accueil, rangement, scènes, comparer, outils de la vue */
@@ -323,6 +322,12 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .aprim{background:var(--a-ac);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 :is(#accueil,.pro) .aprim:active{background:#4b6be6}
 :is(#accueil,.pro) .agris{background:var(--a-s2);border:1px solid var(--a-bd)}
+/* la Bibliothèque de l'accueil (25/12) : deux tuiles, la page 3D et la page 2D */
+#accueil .abib{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#accueil .abib button{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;min-height:64px;padding:10px 12px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);text-align:left}
+#accueil .abib .ico{grid-row:span 2;width:24px;height:24px;color:var(--a-ac)}
+#accueil .abib b{align-self:end;font-size:15px;font-weight:600}
+#accueil .abib span{align-self:start;font-size:12.5px;color:var(--a-tx2)}
 /* un bloc de lignes (projets, collections, nouveau, suggestions, scènes, réglages) */
 :is(#accueil,.pro) .agroupe{background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;overflow:hidden}
 :is(#accueil,.pro) .agroupe+.agroupe{margin-top:10px}
@@ -1318,6 +1323,23 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #stetape .stbientot span{max-width:420px}
 #stetape .stebas{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:8px}
 #stetape .stebas .sttx{flex:1 1 180px}
+/* la fin du 2D/Concept, les étapes à cocher, « à valider » (25/12, 12-studio8-completer.js) */
+#stetape .stfin{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:14px;border-radius:14px;background:var(--a-s1);border:1px solid var(--a-bd)}
+#stetape .stfinr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#stetape .stfinr .stgros{padding:0 6px;gap:6px;font-size:14px;white-space:normal;line-height:1.2}
+#stetape .stfin>b{font-size:16px;font-weight:650}
+#stfeuille .stcoches{display:flex;flex-direction:column;gap:6px}
+#stfeuille .stcoche{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:12px;background:var(--a-s2);border:1px solid var(--a-bd);text-align:left}
+#stfeuille .stcoche i{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--st-bd2);display:flex;align-items:center;justify-content:center;color:transparent}
+#stfeuille .stcoche i .ico{width:16px;height:16px;stroke-width:2.6}
+#stfeuille .stcoche.on i{background:var(--a-ac);border-color:var(--a-ac);color:#fff}
+#stfeuille .stcoche b{flex:1 1 auto;font-size:15px;font-weight:600}
+#stfeuille .stcoche span{font-size:13px;color:var(--a-tx2)}
+#stfeuille .stcoche:disabled{opacity:.6}
+#studio .stavalider{position:absolute;left:4px;top:4px;padding:2px 6px;border-radius:6px;background:#e0b34a;color:#1b1503;font-size:10.5px;font-weight:700}
+#stvalider{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));background:rgba(224,179,74,.13);border-bottom:1px solid var(--a-bd)}
+#stvalider .stvaltx{flex:1 1 60px;color:#f0cd7c;font-size:14px;font-weight:600}
+#stvalider .stgros{padding:0 13px;font-size:14px;min-height:44px}
 /* la feuille du Studio */
 #stfeuille{position:fixed;inset:0;z-index:60}
 #stfeuille .stffond{position:absolute;inset:0;background:rgba(0,0,0,.5)}
@@ -1329,9 +1351,6 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #stfeuille .stgrande{display:block;width:100%;max-height:46vh;object-fit:contain;border-radius:10px;background:var(--a-s3)}
 #stdire{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:70;max-width:min(92vw,460px);padding:10px 14px;border-radius:12px;background:rgba(21,24,29,.96);border:1px solid #2f3540;color:#e7e9ec;font:600 14px/1.35 Inter,system-ui,sans-serif;text-align:center;opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:opacity .2s,transform .2s}
 #stdire.vu{opacity:1;transform:translate(-50%,0)}
-/* cinq onglets dans l'en-tête : sur un téléphone étroit, des segments plus serrés */
-@media (max-width:430px){#ahaut .asegs button{gap:5px;font-size:13px}#ahaut .asegs .ico{width:16px;height:16px}}
-@media (max-width:360px){#ahaut .asegs .ico{display:none}}
 /* large (paysage d'un téléphone, tablette) : la fiche à droite, toujours là ; les six colonnes tiennent */
 @media (min-width:700px){
   #studio,#studio.choisie{grid-template-columns:minmax(0,1fr) clamp(220px,30%,340px);grid-template-rows:minmax(0,1fr)}

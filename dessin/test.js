@@ -186,7 +186,7 @@ function cas(it) {
     // la page d'accueil s'ouvre au démarrage (13-accueil.js) : le segment « 3D » de l'en-tête la ferme ; depuis l'étape 3 du 03/12, la page
     // 3D a le même en-tête, la vue en haut et la liste des modèles dessous (12-page3d.js ; ses propres tests : dessin/test-page3d.js)
     verifie('l\'accueil s\'ouvre au démarrage', await p.locator('#accueil').isVisible());
-    await tape('#aferme');
+    await tape('#abib3d');
     verifie('« 3D » ferme l\'accueil : la page 3D', !(await p.locator('#accueil').isVisible()) && (await p.locator('#p3').isVisible()));
     const vp = p.viewportSize();
     verifie('la page ne défile pas', await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1));

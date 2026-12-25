@@ -157,11 +157,10 @@ body.glisse #accueil{background:transparent}
 body.glisse #accueil .apanneau{background:var(--a-bg)}
 #glplace{flex:none;pointer-events:none}
 #app>#glplace{grid-row:1;grid-column:1/-1}
-#gl2d{position:fixed;left:0;right:0;bottom:0;top:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#ebeae6;color:#5f6168;font:13px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#gl2d.vu{display:flex}
-#gl2d .ico{width:28px;height:28px;color:#5b7cfa;margin-bottom:6px}
-#gl2d b{color:#16171a;font-size:17px;font-weight:600}
-@media (prefers-color-scheme:dark){#gl2d{background:#0e1014;color:#9aa1ad}#gl2d b{color:#e7e9ec}}
+#glstudio{position:fixed;left:0;right:0;bottom:0;top:0;z-index:25;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#0e1014;color:#9aa1ad;font:13px/1.3 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#glstudio.vu{display:flex}
+#glstudio .ico{width:28px;height:28px;color:#5b7cfa;margin-bottom:6px}
+#glstudio b{color:#e7e9ec;font-size:17px;font-weight:600}
 html.glarrive body{animation:glfondu .2s ease-out}
 @keyframes glfondu{from{opacity:0}}
 /* ---------------------------------------------------------------- les outils du 02/12 : accueil, rangement, scènes, comparer, outils de la vue */
@@ -340,6 +339,12 @@ button.oui{background:var(--or);color:#1a1405;border-color:var(--or)}
 :is(#accueil,.pro) .aprim{background:var(--a-ac);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 :is(#accueil,.pro) .aprim:active{background:#4b6be6}
 :is(#accueil,.pro) .agris{background:var(--a-s2);border:1px solid var(--a-bd)}
+/* la Bibliothèque de l'accueil (25/12) : deux tuiles, la page 3D et la page 2D */
+#accueil .abib{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#accueil .abib button{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;min-height:64px;padding:10px 12px;border-radius:12px;background:var(--a-s1);border:1px solid var(--a-bd);text-align:left}
+#accueil .abib .ico{grid-row:span 2;width:24px;height:24px;color:var(--a-ac)}
+#accueil .abib b{align-self:end;font-size:15px;font-weight:600}
+#accueil .abib span{align-self:start;font-size:12.5px;color:var(--a-tx2)}
 /* un bloc de lignes (projets, collections, nouveau, suggestions, scènes, réglages) */
 :is(#accueil,.pro) .agroupe{background:var(--a-s1);border:1px solid var(--a-bd);border-radius:12px;overflow:hidden}
 :is(#accueil,.pro) .agroupe+.agroupe{margin-top:10px}
@@ -1335,6 +1340,21 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #stetape .stbientot span{max-width:420px}
 #stetape .stebas{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:8px}
 #stetape .stebas .sttx{flex:1 1 180px}
+/* la fin du 2D/Concept, les étapes à cocher, « à valider » (25/12, 12-studio8-completer.js) */
+#stetape .stfin{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:14px;border-radius:14px;background:var(--a-s1);border:1px solid var(--a-bd)}
+#stetape .stfin>b{font-size:16px;font-weight:650}
+#stfeuille .stcoches{display:flex;flex-direction:column;gap:6px}
+#stfeuille .stcoche{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:12px;background:var(--a-s2);border:1px solid var(--a-bd);text-align:left}
+#stfeuille .stcoche i{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--st-bd2);display:flex;align-items:center;justify-content:center;color:transparent}
+#stfeuille .stcoche i .ico{width:16px;height:16px;stroke-width:2.6}
+#stfeuille .stcoche.on i{background:var(--a-ac);border-color:var(--a-ac);color:#fff}
+#stfeuille .stcoche b{flex:1 1 auto;font-size:15px;font-weight:600}
+#stfeuille .stcoche span{font-size:13px;color:var(--a-tx2)}
+#stfeuille .stcoche:disabled{opacity:.6}
+#studio .stavalider{position:absolute;left:4px;top:4px;padding:2px 6px;border-radius:6px;background:#e0b34a;color:#1b1503;font-size:10.5px;font-weight:700}
+#stvalider{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));background:rgba(224,179,74,.13);border-bottom:1px solid var(--a-bd)}
+#stvalider .stvaltx{flex:1 1 170px;color:#f0cd7c;font-size:14px;font-weight:600}
+#stvalider .stgros{padding:0 13px;font-size:14px;min-height:44px}
 /* la feuille du Studio */
 #stfeuille{position:fixed;inset:0;z-index:60}
 #stfeuille .stffond{position:absolute;inset:0;background:rgba(0,0,0,.5)}
@@ -1346,9 +1366,6 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #stfeuille .stgrande{display:block;width:100%;max-height:46vh;object-fit:contain;border-radius:10px;background:var(--a-s3)}
 #stdire{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:70;max-width:min(92vw,460px);padding:10px 14px;border-radius:12px;background:rgba(21,24,29,.96);border:1px solid #2f3540;color:#e7e9ec;font:600 14px/1.35 Inter,system-ui,sans-serif;text-align:center;opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:opacity .2s,transform .2s}
 #stdire.vu{opacity:1;transform:translate(-50%,0)}
-/* cinq onglets dans l'en-tête : sur un téléphone étroit, des segments plus serrés */
-@media (max-width:430px){#ahaut .asegs button{gap:5px;font-size:13px}#ahaut .asegs .ico{width:16px;height:16px}}
-@media (max-width:360px){#ahaut .asegs .ico{display:none}}
 /* large (paysage d'un téléphone, tablette) : la fiche à droite, toujours là ; les six colonnes tiennent */
 @media (min-width:700px){
   #studio,#studio.choisie{grid-template-columns:minmax(0,1fr) clamp(220px,30%,340px);grid-template-rows:minmax(0,1fr)}
@@ -7255,7 +7272,7 @@ const DATES_DEPOT={"m":{"index.html|hero.braise.armure":"2026-12-06T07:03:59+01:
 // « Dernières avancées » de l'accueil (12-avancees.js)
 const PREMIERES_DEPOT={"index.html|dragon.feu":["",1,"","2026-12-02T00:03:21+00:00"],"index.html|dragon.feu.v2":["2026-12-02T03:33:56+00:00",12,"72e5daf2","2026-12-02T03:33:56+00:00"],"index.html|dragon.feu.vol":["2026-12-02T00:03:21+00:00",13,"954386b7","2026-12-02T00:03:21+00:00"],"index.html|inspi.raie":["",1,"",""],"index.html|inspi.tortue":["",1,"",""],"index.html|requin.eau":["2026-11-29T22:22:13+00:00",3,"9ce4fc5a","2026-11-29T22:22:13+00:00"],"index.html|requin.eau.lisse":["2026-11-30T02:56:51+00:00",2,"e809ecdb","2026-11-30T02:56:51+00:00"],"index.html|requin.six":["",1,"","2026-11-30T05:03:51+00:00"]};
 // le numéro de version de l'Atelier (demandé par Frédéric le 05/12), écrit dans l'en-tête à côté de « Abtest » : fabriquer.py numero()
-const NUMERO_ATELIER=155;
+const NUMERO_ATELIER=156;
 // la page : index.html (Île céleste), toit.html (Dernier Toit) ou ile.html (L'Île des Cinq) ; un modèle se note « page|clé » dans le rangement (11-ranger.js)
 const PAGE=location.pathname.split('/').pop()||'index.html';
 const PAGES_NOM={'index.html':'Île céleste','toit.html':'Dernier Toit','ile.html':'L’Île des Cinq'};
@@ -10559,11 +10576,11 @@ if (!DI.on || document.visibilityState !== 'visible') return;
 garderEcranDirect(true);
 verifierDirect();
 });
-// les segments de l'en-tête : un toucher sur Accueil, 3D ou 2D quitte d'abord le Direct (puis fait ce qu'il fait d'habitude)
+// les segments de l'en-tête : un toucher sur Accueil ou Studio quitte d'abord le Direct (puis fait ce qu'il fait d'habitude)
 document.addEventListener(
 'click',
 e => {
-if (DI.on && e.target && e.target.closest && e.target.closest('#aaccueil,#aferme,#a2d,#areglages,#astudio')) fermerDirect();
+if (DI.on && e.target && e.target.closest && e.target.closest('#aaccueil,#areglages,#astudio')) fermerDirect();
 },
 true
 );
@@ -10946,7 +10963,7 @@ DI.dirty = true;
 c.addEventListener('dblclick', () => recentrerDirect(true));
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) c.addEventListener(ev, e => e.preventDefault());
 }
-// glisser vers la droite (hors de la vue et des étapes) : la 2D, comme depuis la page 3D (12-glisser.js) ; vers la gauche, un petit rebond
+// glisser vers la droite (hors de la vue et des étapes) : le Studio, l'onglet d'à côté ; vers la gauche, un petit rebond
 function glisserDirect(p) {
 let g = null;
 p.addEventListener('pointerdown', e => {
@@ -10992,9 +11009,10 @@ p.style.transform = fait ? 'translate3d(' + innerWidth + 'px,0,0)' : '';
 setTimeout(() => {
 p.style.transition = '';
 if (fait) {
-noterEcran();
-versPlanche('&gl=1');
-} else p.style.transform = '';
+fermerDirect();
+ouvrirStudio();
+}
+p.style.transform = '';
 }, GL.duree + 20);
 };
 p.addEventListener('pointerup', lache);
@@ -12447,13 +12465,11 @@ voirEn3D,
 ILES
 };
 })();
-// Glisser entre Accueil, 3D et 2D (étape 8, commande de Frédéric du 04/12 : « Ajoute un slide gauche-droite pour passer de l'accueil à
-// la 3D, puis à la 2D, et inversement »). Un doigt qui glisse vers la gauche passe à l'onglet suivant (Accueil → 3D → 2D), vers la droite
-// il revient (3D → Accueil) ; le segment allumé de l'en-tête suit. La page suit le doigt : celle d'où l'on part s'en va de côté, la
-// suivante arrive, rien que des transform (l'en-tête, le même sur les deux pages, ne bouge pas). Au lâcher : au-delà de 35 % de la
-// largeur, ou d'un geste rapide, la page change (comme un toucher du segment) ; sinon elle revient. Avant l'Accueil : un petit rebond.
-// La 2D est une autre page (planche.html) : une page « Planche » arrive de la droite, puis Planche s'ouvre (en fondu) ; dans Planche, la
-// barre du haut glissée vers la droite revient à la 3D (src/planche/js/16-glisser.js).
+// Glisser entre les pages (étape 8, commande de Frédéric du 04/12). Depuis le 25/12 l'en-tête n'a plus que Accueil | Studio | Direct :
+// vers la gauche depuis l'Accueil, le Studio ; vers la droite depuis la page 3D (ou la 2D, src/planche/js/16-glisser.js), l'Accueil, et
+// depuis le Direct, le Studio (12-direct.js). Le Studio garde ses gestes : ses colonnes défilent de côté. La page suit le doigt : celle
+// d'où l'on part s'en va de côté, la suivante arrive, rien que des transform (l'en-tête ne bouge pas). Au lâcher : au-delà de 35 % de la
+// largeur, ou d'un geste rapide, la page change ; sinon elle revient. Là où il n'y a pas de page de ce côté : un petit rebond.
 // Le glissé ne part pas : de la vitrine 3D (#scene : elle tourne le modèle), du volet (#p3volet : il change de page), de « Dernières
 // avancées » (.aav) ni d'une rangée qui défile de côté, d'une poignée de rangement, d'un champ ; des 20 px du bord gauche de l'écran
 // (le retour arrière de Safari) ; ni dans l'éditeur, un mode (Retoucher, Scène, Comparer), le plein écran, une feuille ouverte, la liste
@@ -12474,16 +12490,16 @@ const GL = { seuil: 0.35, vite: 0.45, bord: 20, duree: 240 };
 let g = null,
 fin = null,
 raf = 0;
-// arrivé de Planche en glissant (src/planche/js/16-glisser.js) : la page arrive en fondu
+// arrivé de Planche en glissant (src/planche/js/16-glisser.js) : l'accueil arrive en fondu
 try {
 if (sessionStorage.getItem('atelier.glisse')) {
 sessionStorage.removeItem('atelier.glisse');
 document.documentElement.classList.add('glarrive');
 }
 } catch (_) {}
-// la page « Planche » qui arrive de la droite (avant l'ouverture de planche.html)
+// la page « Studio » qui arrive de la droite (avant l'ouverture du Studio)
 const p2 = cree('div', 'pro');
-p2.id = 'gl2d';
+p2.id = 'glstudio';
 p2.setAttribute('aria-hidden', 'true');
 document.body.appendChild(p2);
 // la place de l'en-tête, sur la page qui ne l'a pas (il reste où il est pendant le geste)
@@ -12491,12 +12507,10 @@ const place = cree('div');
 place.id = 'glplace';
 const panneau = () => $(PAGES_ACC[ACC.page]) || $('#acorps');
 const page3 = () => [...$('#app').children].filter(n => n.id !== 'ahaut' && n !== place);
-// les segments de l'en-tête : 0 Accueil, 1 3D, 2 2D
+// les pages : 0 Accueil, 1 la page 3D (Accueil allumé), 2 le Studio
 function allumer(k) {
-['#aaccueil', '#aferme', '#a2d'].forEach((s, i) => {
-const b = $(s);
-if (b) b.classList.toggle('actif', i === k);
-});
+$('#aaccueil').classList.toggle('actif', k !== 2);
+$('#astudio').classList.toggle('actif', k === 2);
 }
 function permis(e) {
 if (e.pointerType !== 'touch' || !e.isPrimary || GESTE.qui) return false;
@@ -12517,23 +12531,25 @@ return true;
 // le geste devient un glissé : on prépare la page qui arrive (sous l'en-tête, à sa place finale), sans rien changer d'autre
 function preparer(sens) {
 const de = accOuvert() ? 0 : 1,
-vers = de + sens,
+// (-1 : pas de page de ce côté)
+vers = de === 0 && sens > 0 ? 2 : de === 1 && sens < 0 ? 0 : -1,
 W = innerWidth,
 hh = $('#ahaut').offsetHeight;
 Object.assign(g, { de, vers, W, mob: [] });
 place.style.height = hh + 'px';
 // (pendant le glissé, l'accueil laisse voir la page 3D à côté de lui ; pas pour le rebond)
 if (vers >= 0) document.body.classList.add('glisse');
-if (vers < 0) g.mob = [[panneau(), 0]];
+if (vers < 0) g.mob = de === 0 ? [[panneau(), 0]] : page3().map(n => [n, 0]);
 else if (de === 0) {
-// Accueil → 3D : la page 3D comme le segment 3D l'ouvrira (« Tout », en haut)
-$('#app').prepend(place);
-P3.ctx = TOUT;
-P3.C = null;
-ouvrir3();
-taille();
-g.mob = [[panneau(), 0]].concat(page3().map(n => [n, W]));
-} else if (vers === 0) {
+// Accueil → Studio (rempli la première fois : les icônes, 12-icones.js, viennent après ce fichier)
+if (!p2.firstChild) p2.append(ico('studio'), cree('b', '', 'Studio'), cree('span', '', 'Tes créations'));
+p2.style.top = $('#ahaut').getBoundingClientRect().bottom + 'px';
+p2.classList.add('vu');
+g.mob = [
+[panneau(), 0],
+[p2, W]
+];
+} else {
 // 3D → Accueil : l'accueil comme le segment Accueil l'ouvrira (sa première page, en haut)
 ACC.page = 'accueil';
 ACC.org = '';
@@ -12542,21 +12558,13 @@ $('#acorps').scrollTop = 0;
 $('#accueil').prepend(place);
 $('#accueil').classList.add('glvu');
 g.mob = [[$('#acorps'), -W]].concat(page3().map(n => [n, 0]));
-} else {
-// 3D → 2D : la page « Planche » arrive (remplie la première fois : les icônes, 12-icones.js, viennent après ce fichier)
-if (!p2.firstChild) p2.append(ico('crayon'), cree('b', '', 'Planche'), cree('span', '', 'Dessin 2D'));
-p2.style.top = $('#ahaut').getBoundingClientRect().bottom + 'px';
-p2.classList.add('vu');
-g.mob = page3()
-.map(n => [n, 0])
-.concat([[p2, W]]);
 }
 for (const [n] of g.mob) n.style.willChange = 'transform';
 }
-// le décalage de la page : il suit le doigt, du côté de la page qui arrive ; sans page (avant l'Accueil), un petit rebond
+// le décalage de la page : il suit le doigt, du côté de la page qui arrive ; sans page de ce côté, un petit rebond
 function decalage() {
 const dx = g.dx * -Math.sign(g.vers - g.de);
-if (g.vers < 0) return Math.sign(g.dx) * Math.min(40, Math.max(0, g.dx * 0.3));
+if (g.vers < 0) return Math.sign(g.dx) * Math.min(40, Math.abs(g.dx) * 0.3);
 return -Math.sign(g.vers - g.de) * Math.max(0, Math.min(g.W, dx));
 }
 function poser() {
@@ -12593,18 +12601,14 @@ n.style.transform = 'translate3d(' + (x + o) + 'px,0,0)';
 allumer(fini ? t.vers : t.de);
 setTimeout(() => {
 if (fini && t.vers === 2) {
-// la page « Planche » reste jusqu'à l'ouverture de Planche (elle y arrive en fondu)
-noterEcran();
-versPlanche('&gl=1');
+nettoyer(t);
+fin = null;
+ouvrirStudio();
 return;
 }
 nettoyer(t);
 fin = null;
-if (fini && t.vers === 1) {
-P3.ctx = TOUT;
-P3.C = null;
-fermerAccueil();
-} else if (fini && t.vers === 0) ouvrirAccueil();
+if (fini && t.vers === 0) ouvrirAccueil();
 else if (t.de === 1) placerEntete();
 noterEcranBientot();
 }, GL.duree + 20);
@@ -14147,7 +14151,7 @@ b.appendChild(s);
 });
 return b;
 }
-// La page 3D : la page principale quand l'accueil est fermé (segment « 3D » de l'en-tête). Son histoire (étapes 3 à 8 de l'Atelier pro,
+// La page 3D : la page principale quand l'accueil est fermé (tuile « Modèles 3D » de l'accueil). Son histoire (étapes 3 à 8 de l'Atelier pro,
 // commandes de Frédéric des 03 et 04/12) est dans JOURNAL.md ; ici, seulement ce qu'elle fait aujourd'hui.
 // En portrait, de haut en bas :
 // - l'en-tête (#ahaut, 13-accueil.js), le même que sur l'accueil, déplacé ici quand l'accueil se ferme, avec « 3D » allumé ;
@@ -14335,7 +14339,7 @@ vue.d = CADRE3.d = c.d * CADRE3.k;
 }
 
 // ---------------------------------------------------------------- l'en-tête de l'accueil, ici
-// l'en-tête va dans l'accueil quand il est ouvert, sinon en haut de la page 3D ; le segment allumé suit
+// l'en-tête va dans l'accueil quand il est ouvert, sinon en haut de la page 3D ; le segment allumé suit (sur la page 3D : Accueil)
 function placerEntete() {
 remplirHautAcc();
 const h = $('#ahaut'),
@@ -14344,8 +14348,7 @@ parent = acc ? $('#accueil') : $('#app');
 if (h.parentNode !== parent) parent.prepend(h);
 // (le Direct ouvert : son segment, 12-direct.js)
 for (const [id, on] of [
-['#aaccueil', acc && !DI.on && !studioOuvert()],
-['#aferme', !acc && !DI.on && !studioOuvert()],
+['#aaccueil', !DI.on && !studioOuvert()],
 ['#astudio', studioOuvert()],
 ['#adirect', DI.on]
 ]) {
@@ -16851,8 +16854,8 @@ $('#sccopie').addEventListener('click', copierItem);
 $('#screglages').addEventListener('click', reglagesItem);
 $('#scretire').addEventListener('click', retirerItem);
 // Le « Studio » (commande de Grand Dieu tout-puissant du 07/12, maquette validée : maquettes/studio/) : l'outil de création de l'Atelier.
-// Un onglet de l'en-tête (Accueil | 3D | 2D | Studio | Direct). Chaque création est une CARTE qui avance dans six étapes, comme dans un
-// vrai studio : Commande → Concept → Maquette → Modèle → Animation → Au jeu. Dans chaque étape, les outils pour faire à la main, et le
+// Un onglet de l'en-tête (Accueil | Studio | Direct). Chaque création est une CARTE qui avance dans six étapes, comme dans un
+// vrai studio : Commande → 2D/Concept → Maquette → 3D/Modèle → Animation → Au jeu. Dans chaque étape, les outils pour faire à la main, et le
 // bouton « Claude » pour demander à son Claude de peaufiner par-dessus.
 // Étape 1 du chantier (ce fichier, aujourd'hui) : l'onglet, le tableau des cartes (une colonne par étape), la fiche de commande (à quoi
 // ça sert, taille, élément, budget de triangles, qui s'en occupe, pour quel jeu, images de référence), l'écran d'une étape avec sa barre
@@ -16868,9 +16871,9 @@ $('#scretire').addEventListener('click', retirerItem);
 // le partage du téléphone (comme les fiches « du dessin à la 3D », 12-fiche3d.js) ; le travail de Claude se suit dans l'onglet Direct.
 const ETAPES_STUDIO = [
 { k: 'commande', n: 'Commande', i: 'fiche' },
-{ k: 'concept', n: 'Concept', i: 'pinceau' },
+{ k: 'concept', n: '2D/Concept', i: 'pinceau' },
 { k: 'maquette', n: 'Maquette', i: 'cube' },
-{ k: 'modele', n: 'Modèle', i: 'sculpt' },
+{ k: 'modele', n: '3D/Modèle', i: 'sculpt' },
 { k: 'animation', n: 'Animation', i: 'os' },
 { k: 'jeu', n: 'Au jeu', i: 'envoi' }
 ];
@@ -17271,7 +17274,7 @@ window.addEventListener('resize', () => requestAnimationFrame(placerStudio));
 document.addEventListener(
 'click',
 e => {
-if (studioOuvert() && e.target && e.target.closest && e.target.closest('#aaccueil,#aferme,#a2d,#areglages,#adirect')) fermerStudio();
+if (studioOuvert() && e.target && e.target.closest && e.target.closest('#aaccueil,#areglages,#adirect')) fermerStudio();
 },
 true
 );
@@ -17428,13 +17431,16 @@ STU.choisie = c.id;
 ouvrirEtapeStudio(c.id, n);
 }, vignetteEtapeStudio(c, n));
 b.dataset.id = c.id;
+// fait par Claude, pas encore validé (12-studio8-completer.js)
+const av = aValiderStudio(c, et.k);
+if (av) b.firstChild.appendChild(cree('span', 'stavalider', 'À valider'));
 const t = cree('div', 'stct');
 const q = cree('div', 'stcq');
 if (ici) q.append(pastilleStudio(c.qui), cree('span', '', QUI_STUDIO[c.qui][0]));
 else q.append(cree('span', '', legendeEtapeStudio(c, n)));
 t.append(cree('b', '', c.nom), q);
 b.appendChild(t);
-b.setAttribute('aria-label', c.nom + ', étape ' + et.n + (ici ? ' (là où elle en est)' : ' (faite : toucher pour la rouvrir)'));
+b.setAttribute('aria-label', c.nom + ', étape ' + et.n + (ici ? ' (là où elle en est)' : ' (faite : toucher pour la rouvrir)') + (av ? ', à valider' : ''));
 if (ici) b.setAttribute('aria-pressed', c.id === STU.choisie ? 'true' : 'false');
 liste.appendChild(b);
 }
@@ -17821,6 +17827,7 @@ if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'cent
 const h = histoStudio(c.id);
 $('#stannule').disabled = !h.av.length;
 $('#strefait').disabled = !h.ap.length;
+majValiderStudio(c, et.k);
 // l'étape Modèle : son éditeur 3D (12-studio2-modele.js), qui reste en place d'un changement à l'autre
 if (et.k === 'modele' || et.k === 'maquette' || et.k === 'animation' || et.k === 'jeu') {
 $('#stecorps').dataset.e = 'modele' + c.id;
@@ -17864,11 +17871,13 @@ if (n !== c.etape) {
 bas.appendChild(cree('span', 'sttx', 'La carte est à l’étape ' + ETAPES_STUDIO[c.etape].n + '.'));
 bas.appendChild(btnAcc('stgros contour', () => changerStudio(c, x => (x.etape = n)), cree('span', '', 'Amener la carte ici')));
 } else if (n < ETAPES_STUDIO.length - 1) {
+// (le dessin fini : finir plus tard ou tout compléter, 12-studio8-completer.js ; et toujours la suite à la main)
+if (et.k === 'concept') finConceptStudio(w, c);
 bas.appendChild(
-btnAcc('stgros', () => {
+btnAcc('stgros' + (et.k === 'concept' ? ' contour' : ''), () => {
 STU.etape = n + 1;
 changerStudio(c, x => (x.etape = n + 1));
-}, cree('span', '', 'Étape finie : passer à ' + ETAPES_STUDIO[n + 1].n), ico('droite'))
+}, cree('span', '', (et.k === 'concept' ? 'Continuer à la main : ' : 'Étape finie : passer à ') + ETAPES_STUDIO[n + 1].n), ico('droite'))
 );
 }
 w.appendChild(bas);
@@ -17910,7 +17919,7 @@ c.notes[et.k] ? 'Mes notes de l’étape : ' + c.notes[et.k] : '',
 c.modele && c.modele.pieces && c.modele.pieces.length
 ? 'Le fichier joint ' + nomFichierModeleStudio(c) + ' est son modèle, écrit par le Studio (' + c.modele.pieces.length + ' pièces) : range-le tel quel dans dessin/modeles/' + jeu[0] + '/, ou pars de lui.'
 : '',
-'Pour que ton travail revienne dans ma carte du Studio : garde la ligne « .studio » du fichier avec l’id ' + c.id + ', ou, si ton modèle est du code ordinaire, écris à la fin du fichier : MODELS[\'studio.' + slugStudio(c.nom) + '\'].pourCarte = \'' + c.id + '\';',
+'Pour que ton travail revienne dans ma carte du Studio : garde la ligne « .studio » du fichier avec l’id ' + c.id + ', ou, si ton modèle est du code ordinaire, écris à la fin du fichier : MODELS[\'studio.' + slugStudio(c.nom) + '\'].pourCarte = \'' + c.id + '\'; Si je t’ai demandé de compléter des étapes : la ligne « .retour » (§ 13), pas « .studio » ni « .pourCarte ».',
 'Comment faire : dessin/LISEZMOI.md § 13 (le Studio). Si une réponse manque, pose-moi tes questions d’abord. Pendant que tu',
 'travailles sur le modèle, montre chaque étape dans le Direct (python3 dessin/direct.py, LISEZMOI § 12).'
 ]
@@ -18300,6 +18309,8 @@ if (p.sym) L.push(ligne(p, true));
 const garde = { id: c.id, nom: c.nom, etape: c.etape, qui: c.qui, sert: c.sert, taille: c.taille, element: c.element, budget: c.budget, jeu: c.jeu, notes: c.notes, modif: c.modif, modele: m };
 // (sa maquette, si elle en a une, et la marque de l'exemple : pour retrouver la création entière sur un autre téléphone)
 if (c.maquette && c.maquette.pieces && c.maquette.pieces.length) garde.maquette = c.maquette;
+// (ce que Claude a fait, et ce qui est validé)
+if (c.faitpar) garde.faitpar = c.faitpar;
 if (c.exemple) garde.exemple = true;
 // (des parties qui bougent : une recette à pièces, que le kit anime avec K.pose ; sinon un simple constructeur)
 const obj = o => '{ ' + Object.keys(o).map(k => k + ': ' + (typeof o[k] === 'string' ? q(o[k]) : o[k])).join(', ') + ' }';
@@ -18330,6 +18341,11 @@ function importerModelesStudio(d) {
 if (typeof MODELS === 'undefined') return false;
 let recu = false;
 for (const k of Object.keys(MODELS)) {
+// des étapes complétées par Claude, à partir du dessin (12-studio8-completer.js)
+if (MODELS[k] && MODELS[k].retour) {
+if (recevoirRetourStudio(d, k, MODELS[k].retour)) recu = true;
+continue;
+}
 const s = MODELS[k] && MODELS[k].studio,
 pour = MODELS[k] && MODELS[k].pourCarte;
 // le retour de Claude (07/12, « il devrait apparaître ici, à la suite, pour continuer le travail ») : un modèle publié qui dit
@@ -18348,6 +18364,7 @@ if (!(c.modele && Array.isArray(c.modele.pieces) && c.modele.pieces.length))
 c.modele = { v: 1, pieces: [{ id: 'p1', nom: String(MODELS[k].nom || k).slice(0, 40), f: 'modele', k, p: [0, 0, 0], r: [0, 0, 0], s: [1, 1, 1], c: '#cccccc', mat: 'pierre', niv: 1 }], groupes: [] };
 if (c.etape < 3) c.etape = 3;
 c.notes.modele = ('Rendu par Claude : « ' + (MODELS[k].nom || k) + ' », posé ici d’un bloc. ' + (c.notes.modele || '')).trim();
+c.faitpar = Object.assign({}, c.faitpar, { modele: { t: Date.now(), ok: 0 } });
 c.modif = Date.now();
 recu = true;
 }
@@ -20439,7 +20456,7 @@ function conceptStudio(w, c) {
 const jeton = ++CONCEPT_STUDIO.jeton,
 g = cree('div', 'stconcept');
 g.id = 'stconcept';
-w.appendChild(cree('p', 'sttx', 'Le concept se dessine dans Planche (l’onglet 2D), sur une feuille guide : le sol, une règle en mètres, un joueur de 1,80 m. Chaque dessin reste lié à cette création.'));
+w.appendChild(cree('p', 'sttx', 'Le concept se dessine dans Planche (la page Dessins 2D), sur une feuille guide : le sol, une règle en mètres, un joueur de 1,80 m. Chaque dessin reste lié à cette création.'));
 const cases = {};
 for (const [k, n, aide] of VUES_CONCEPT_STUDIO) {
 const b = btnAcc('stfeuillec', () => dessinerConceptStudio(c, k));
@@ -20878,7 +20895,7 @@ if (pt && pt.mouv.length && !pt.mouv.some(v => v.id === SM.amouv)) SM.amouv = pt
 if (!pt) SM.amouv = '';
 synchroniserAnimationStudio(c);
 $('#smvide').hidden = m.pieces.length > 0;
-if (!m.pieces.length) $('#smvide').textContent = 'Rien à animer : fais d’abord le modèle (étape Modèle).';
+if (!m.pieces.length) $('#smvide').textContent = 'Rien à animer : fais d’abord le modèle (étape 3D/Modèle).';
 // l'en-tête de la frise
 const lec = $('#salecture');
 lec.replaceChildren(ico(SM.ajoue ? 'pause' : 'lecture'));
@@ -21192,7 +21209,7 @@ L = m.pieces.filter(p => !p.cache),
 nb = n => n.toLocaleString('fr-FR').replace(/[  ]/g, ' '),
 mt = x => String(Math.round(x * 100) / 100).replace('.', ',') + ' m',
 V = [];
-if (!L.length) return [{ k: 'modele', nom: 'Modèle', ok: false, v: 'vide : fais d’abord l’étape Modèle' }];
+if (!L.length) return [{ k: 'modele', nom: 'Modèle', ok: false, v: 'vide : fais d’abord l’étape 3D/Modèle' }];
 const t = trianglesStudio2(c, 6),
 b = boiteModeleStudio(L),
 T = [0, 1, 2].map(a => b.mx[a] - b.mn[a]),
@@ -21324,7 +21341,7 @@ d = SM.jd,
 y = d.scrollTop;
 synchroniserAnimationStudio(c);
 $('#smvide').hidden = m.pieces.length > 0;
-if (!m.pieces.length) $('#smvide').textContent = 'Rien à vérifier : fais d’abord le modèle (étape Modèle).';
+if (!m.pieces.length) $('#smvide').textContent = 'Rien à vérifier : fais d’abord le modèle (étape 3D/Modèle).';
 SM.jcercles = collisionsStudio(m);
 SM.jrad = m.pieces.length ? empriseStudio(m) : 0;
 const V = verificationsStudio(c),
@@ -21396,6 +21413,182 @@ d.appendChild(bas);
 if (c.envoye) d.appendChild(cree('p', 'sjaide', 'Envoyé ' + quandStudio(c.envoye) + '. Suis la suite dans l’onglet Direct.')).id = 'sjenvoye';
 }
 d.scrollTop = y;
+}
+// Le Studio, la fin de l'étape 2D/Concept (25/12, demandé par Grand Dieu tout-puissant : « soit de laisser tout le reste vide, soit de tout
+// compléter ») : l'artiste fait juste son dessin, puis choisit « Je finirai plus tard » (la carte reste là, le reste vide) ou « Tout
+// compléter » : il coche ce que Claude fait (maquette, modèle, animation), et sa demande part par l'envoi du Studio (12-studio.js).
+// - c.completer : { t, etapes: ['maquette', 'modele', 'animation'] }, la dernière demande ;
+// - la pause : Claude s'arrête après la première étape demandée (la maquette, sinon le modèle) ; « Valider » lui envoie la suite ;
+// - c.faitpar : { maquette: { t, ok } }, ce que Claude a fait ; ok vaut 0 tant que ce n'est pas validé (« à valider » sur la carte et dans
+//   l'étape). Une étape sans faitpar a été faite à la main ;
+// - le retour : un modèle publié avec « .retour = { carte, n, etapes, maquette, modele } » (LISEZMOI § 13). Ce que l'artiste a fait
+//   lui-même n'est jamais remplacé.
+const COMPLETER_STUDIO = ['maquette', 'modele', 'animation'];
+const nomEtapeStudio = k => ETAPES_STUDIO.find(e => e.k === k).n;
+const aPiecesStudio = o => !!(o && Array.isArray(o.pieces) && o.pieces.length);
+function etapeFaiteStudio(c, k) {
+if (k === 'animation') return !!(c.modele && Array.isArray(c.modele.parties) && c.modele.parties.length);
+return aPiecesStudio(c[k]);
+}
+const aValiderStudio = (c, k) => !!(c.faitpar && c.faitpar[k] && !c.faitpar[k].ok);
+// ce que Claude peut remplir : une étape vide, ou qu'il a déjà faite lui-même
+const libreStudio = (c, k) => !etapeFaiteStudio(c, k) || !!(c.faitpar && c.faitpar[k]);
+// où Claude s'arrête pour être validé : la première étape demandée, s'il y en a d'autres après
+const pauseStudio = E => (E.length > 1 ? E[0] : '');
+// ce qui reste à faire de la dernière demande, après l'étape k
+function resteStudio(c, k) {
+const E = (c.completer && c.completer.etapes) || [];
+return E.filter(x => COMPLETER_STUDIO.indexOf(x) > COMPLETER_STUDIO.indexOf(k) && libreStudio(c, x) && !(c.faitpar && c.faitpar[x]));
+}
+function demandeCompleterStudio(E) {
+const p = pauseStudio(E);
+return (
+'Pars de mon dessin et complète : ' + E.map(nomEtapeStudio).join(', ') + '. Ne touche pas au reste. ' +
+(p ? 'Arrête-toi après ' + nomEtapeStudio(p) + ' et attends que je valide avant de continuer. ' : '') +
+'Montre tout dans le Direct au fur et à mesure.'
+);
+}
+// le bas de l'écran 2D/Concept
+function finConceptStudio(w, c) {
+const b = cree('div', 'stfin');
+b.id = 'stfin';
+b.append(cree('b', '', 'Ton dessin est fini ?'));
+const tout = btnAcc('stgros', () => feuilleCompleterStudio(c), ico('etincelle'), cree('span', '', 'Tout compléter'));
+tout.id = 'sttout';
+const tard = btnAcc('stgros contour', () => {
+fermerEtapeStudio();
+direStudio('C’est gardé. Le reste attend, vide.');
+}, ico('horloge'), cree('span', '', 'Je finirai plus tard'));
+tard.id = 'sttard';
+b.append(tout, tard);
+if (c.completer) b.appendChild(cree('p', 'sttx', 'Demandé à Claude ' + quandStudio(c.completer.t) + ' : ' + c.completer.etapes.map(nomEtapeStudio).join(', ') + '.'));
+w.appendChild(b);
+}
+// « Tout compléter » : les étapes à cocher
+async function feuilleCompleterStudio(c) {
+const D = await dessinsConceptStudio(c).catch(() => ({})),
+dessin = Object.keys(D).some(k => D[k]) || c.refs.length > 0 || aCroquisStudio(c),
+choix = new Set(COMPLETER_STUDIO.filter(k => !etapeFaiteStudio(c, k)));
+feuilleStudio('Tout compléter', f => {
+f.appendChild(cree('p', 'sttx', 'Claude part de ton dessin et fait ce que tu coches. Moins tu coches, moins ça prend sur le forfait.'));
+const L = cree('div', 'stcoches'),
+note = cree('p', 'sttx');
+note.id = 'stpause';
+const lignes = {};
+const ok = btnAcc('stgros', async () => {
+const E = COMPLETER_STUDIO.filter(k => choix.has(k));
+ok.disabled = true;
+await envoyerCompleterStudio(c, demandeCompleterStudio(E), x => (x.completer = { t: Date.now(), etapes: E }));
+maj();
+}, ico('envoi'), cree('span', '', 'Envoyer à mon Claude'));
+ok.id = 'stcompleter';
+// l'animation a besoin d'un modèle
+const maj = () => {
+const E = COMPLETER_STUDIO.filter(k => choix.has(k)),
+p = pauseStudio(E);
+for (const k of COMPLETER_STUDIO) {
+lignes[k].classList.toggle('on', choix.has(k));
+lignes[k].setAttribute('aria-checked', choix.has(k) ? 'true' : 'false');
+}
+note.textContent = !dessin
+? 'Fais d’abord un dessin, ou ajoute une image à la fiche.'
+: p
+? 'Pause après ' + nomEtapeStudio(p) + ' : tu valides, puis Claude continue.'
+: E.length ? 'Tu valideras quand c’est fait.' : 'Coche au moins une étape.';
+ok.disabled = !dessin || !E.length;
+};
+for (const k of COMPLETER_STUDIO) {
+const main = !libreStudio(c, k),
+b = btnAcc('stcoche', () => {
+if (choix.has(k)) {
+choix.delete(k);
+if (k === 'modele' && !etapeFaiteStudio(c, 'modele')) choix.delete('animation');
+} else {
+choix.add(k);
+if (k === 'animation' && !etapeFaiteStudio(c, 'modele')) choix.add('modele');
+}
+maj();
+}, cree('i', ''), cree('b', '', nomEtapeStudio(k)), cree('span', '', main ? 'Fait à la main, gardé' : etapeFaiteStudio(c, k) ? 'Déjà fait par Claude' : 'Vide'));
+b.firstChild.appendChild(ico('coche'));
+b.dataset.k = k;
+b.setAttribute('role', 'checkbox');
+b.disabled = main;
+lignes[k] = b;
+L.appendChild(b);
+}
+f.append(L, note, ok);
+maj();
+});
+}
+// l'envoi (le même que « Claude ») ; fn : ce qui change dans la carte une fois parti
+async function envoyerCompleterStudio(c, q, fn) {
+const r = await envoyerClaudeStudio(c, 1, q);
+if (r === 'annule') return false;
+fermerFeuilleStudio();
+changerStudio(c, x => {
+if (fn) fn(x);
+x.demandes.push({ t: Date.now(), q, e: 'concept' });
+if (x.demandes.length > 20) x.demandes.shift();
+});
+direStudio(r === 'partage' ? 'Envoyé. La suite se voit dans le Direct.' : 'Fichier enregistré, message copié : envoie-les à ton Claude.');
+return true;
+}
+// la bande « Fait par Claude, à valider », en haut d'une étape
+function majValiderStudio(c, k) {
+let b = $('#stvalider');
+if (!b) {
+b = cree('div');
+b.id = 'stvalider';
+$('#stecorps').before(b);
+}
+b.hidden = !aValiderStudio(c, k);
+if (b.hidden) return;
+const suite = resteStudio(c, k);
+const val = btnAcc('stgros', async () => {
+const valider = x => (x.faitpar[k].ok = Date.now());
+if (!suite.length) return changerStudio(c, valider), direStudio('Validé.');
+val.disabled = true;
+await envoyerCompleterStudio(c, 'Je valide ' + nomEtapeStudio(k) + '. Continue : ' + suite.map(nomEtapeStudio).join(', ') + '. Montre tout dans le Direct.', valider);
+val.disabled = false;
+}, cree('span', '', suite.length ? 'Valider et continuer' : 'Valider'));
+val.id = 'stvalok';
+const ref = btnAcc('stgros contour', () => feuilleClaudeStudio(c, ETAPES_STUDIO.findIndex(e => e.k === k)), cree('span', '', 'À revoir'));
+b.replaceChildren(cree('span', 'stvaltx', 'Fait par Claude, à valider'), ref, val);
+}
+// le retour de Claude dans la carte (appelé par importerModelesStudio, 12-studio2-modele.js) : une fois par numéro n
+function recevoirRetourStudio(d, cle, r) {
+if (!r || typeof r !== 'object' || !r.carte || (d.oublies || []).some(o => o === r.carte || o === '*')) return false;
+const c = d.cartes.find(x => x.id === r.carte),
+marque = cle + '#' + (+r.n || 1);
+if (!c || (Array.isArray(c.recus) && c.recus.includes(marque))) return false;
+const copie = o => JSON.parse(JSON.stringify(o)),
+E = COMPLETER_STUDIO.filter(k => Array.isArray(r.etapes) && r.etapes.includes(k)),
+libre = {};
+for (const k of E) libre[k] = libreStudio(c, k);
+const poses = [];
+if (libre.maquette && aPiecesStudio(r.maquette)) {
+c.maquette = copie(r.maquette);
+poses.push('maquette');
+}
+if (libre.modele && aPiecesStudio(r.modele)) {
+const parties = c.modele && c.modele.parties;
+c.modele = copie(r.modele);
+// (des mouvements faits à la main restent)
+if (!libreStudio(Object.assign({}, c, { modele: { parties } }), 'animation')) c.modele.parties = parties;
+else if (!libre.animation) delete c.modele.parties;
+poses.push('modele');
+}
+if (libre.animation && r.modele && Array.isArray(r.modele.parties) && r.modele.parties.length && aPiecesStudio(c.modele)) {
+c.modele.parties = copie(r.modele.parties);
+poses.push('animation');
+}
+c.recus = (Array.isArray(c.recus) ? c.recus : []).concat(marque);
+if (!poses.length) return true;
+c.faitpar = Object.assign({}, c.faitpar);
+for (const k of poses) c.faitpar[k] = { t: Date.now(), ok: 0 };
+c.etape = Math.max(c.etape, ETAPES_STUDIO.findIndex(e => e.k === poses[poses.length - 1]));
+c.modif = Date.now();
+return true;
 }
 // Le volet de la page 3D (sous la vitrine). Son histoire (étapes 4 à 6 de l'Atelier pro, 03/12) est dans JOURNAL.md ; aujourd'hui :
 // - deux volets séparés, Catégories et Projets ; on passe de l'un à l'autre par l'interrupteur [ Catégories | Projets ], au milieu de la
@@ -23125,7 +23318,8 @@ m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
 // dédiée à des entreprises, quelque chose de sérieux », sur ses maquettes « Accueil-pro-1 » et « Accueil-pro-3 »). Fond sombre neutre,
 // une seule couleur d'accent (bleu), des icônes au trait (12-icones.js), pas d'émoji, 44 px au moins pour tout ce qui se touche.
 // - L'en-tête (sur toutes les pages de l'accueil) : le logo, « Atelier », l'étiquette du projet « Abtest » (il n'y a qu'un projet : pas
-//   de menu), le bouton Réglages ; puis trois segments : Accueil, 3D (#aferme : ferme l'accueil, la vue 3D du modèle en cours), 2D (Planche).
+//   de menu), le bouton Réglages ; puis trois segments (25/12) : Accueil, Studio, Direct.
+//   La page 3D et la page 2D (Planche) s'ouvrent par les deux tuiles « Bibliothèque » de l'accueil ; Accueil y reste allumé.
 // - La page d'accueil (#acorps) : la recherche (ouvre la liste, clavier ouvert), Dernières avancées (depuis l'étape 7 : le travail de son collègue, avant / pendant / après, 12 au
 //   plus : 12-avancees.js ; elles remplacent Reprendre), Projets (les trois îles), Collections
 //   (Favoris, Récents, Mes créations, Scènes, Suggestions de Claude), Projets (les trois îles, ses projets, Nouveau projet).
@@ -23195,11 +23389,17 @@ $(PAGES_ACC[ACC.page]).scrollTop = 0;
 function fermerAccueil() {
 fermerTri();
 $('#accueil').hidden = true;
-// la page 3D : l'en-tête, avec 3D allumé ; la catégorie du modèle en cours
+// la page 3D : l'en-tête, avec Accueil allumé ; la catégorie du modèle en cours
 placerEntete();
 ouvrir3();
 taille();
 markDirty();
+}
+// la page 3D depuis l'accueil : sur « Tout » (12-lots.js)
+function ouvrirPage3() {
+P3.ctx = TOUT;
+P3.C = null;
+fermerAccueil();
 }
 // aller quelque part depuis l'accueil (l'accueil se ferme d'abord)
 const depuisAccueil = fn => () => {
@@ -23352,7 +23552,7 @@ if (NUMERO_ATELIER) l1.appendChild(cree('span', 'aver', 'V' + Math.floor(NUMERO_
 const pr = cree('span', 'aprojet', 'Abtest');
 pr.title = 'Projet';
 l1.appendChild(pr);
-// sur la page 3D (l'en-tête y est aussi, 12-page3d.js), Réglages et Accueil rouvrent l'accueil ; 3D remonte aux catégories
+// sur la page 3D (l'en-tête y est aussi, 12-page3d.js), Réglages et Accueil rouvrent l'accueil
 const rg = btnAcc(
 '',
 () =>
@@ -23363,7 +23563,7 @@ rg.id = 'areglages';
 rg.setAttribute('aria-label', 'Réglages');
 l1.appendChild(rg);
 h.appendChild(l1);
-// Accueil à gauche, 3D au milieu, 2D à droite
+// Accueil, Studio, Direct (25/12 : la 3D et la 2D sont dans l'accueil, « Bibliothèque »)
 const n = cree('nav', 'asegs');
 n.setAttribute('aria-label', 'Aller à');
 const acc = btnAcc(
@@ -23379,13 +23579,6 @@ cree('span', '', 'Accueil')
 );
 acc.id = 'aaccueil';
 acc.setAttribute('aria-current', 'page');
-// (étape 5 : depuis l'accueil, la page 3D s'ouvre sur « Tout », 12-lots.js)
-const d3 = btnAcc('', () => (accOuvert() ? ((P3.ctx = TOUT), (P3.C = null), fermerAccueil()) : remonter3()), ico('cube'), cree('span', '', '3D'));
-d3.id = 'aferme';
-d3.setAttribute('aria-label', 'La vue 3D du modèle en cours');
-const d2 = btnAcc('', () => versPlanche(), ico('crayon'), cree('span', '', '2D'));
-d2.id = 'a2d';
-d2.setAttribute('aria-label', 'Dessin 2D (Planche)');
 // le Direct (07/12, 12-direct.js) : le modèle sur lequel un Claude travaille, qui se met à jour tout seul
 const d4 = btnAcc('', () => ouvrirDirect(), ico('direct'), cree('span', '', 'Direct'));
 d4.id = 'adirect';
@@ -23394,7 +23587,7 @@ d4.setAttribute('aria-label', 'Direct : le modèle en cours de fabrication');
 const d5 = btnAcc('', () => ouvrirStudio(), ico('studio'), cree('span', '', 'Studio'));
 d5.id = 'astudio';
 d5.setAttribute('aria-label', 'Studio : créer un modèle, de la commande au jeu');
-n.append(acc, d3, d2, d5, d4);
+n.append(acc, d5, d4);
 h.appendChild(n);
 }
 $('#areglages').classList.toggle('actif', accOuvert() && ACC.page === 'reglages');
@@ -23420,8 +23613,20 @@ cree('span', '', 'Rechercher un modèle, une scène, un dessin')
 r.id = 'arecherche';
 g.appendChild(r);
 // 2. (étape 8 : la rangée « Nouveau » / « Importer » et son menu ont quitté l'accueil, à la demande de Frédéric ; un modèle 3D :
-// « Nouveau modèle » de la page 3D (12-nouveau.js) ; un dessin 2D : le segment 2D ; envoyer un croquis : Nouveau modèle › photo, ou
+// « Nouveau modèle » de la page 3D (12-nouveau.js) ; un dessin 2D : la tuile « Dessins 2D » ; envoyer un croquis : Nouveau modèle › photo, ou
 // « Envoyer à ton Claude » d'une fiche ; une scène : la page Scènes, depuis Collections)
+// 2 bis. la Bibliothèque (25/12) : la page 3D et la page 2D, qui étaient deux onglets de l'en-tête
+sectionAcc(g, 'Bibliothèque');
+const bib = cree('div', 'abib');
+const tuileBib = (id, ic, titre, sous, fn) => {
+const b = btnAcc('', fn, ico(ic), cree('b', '', titre), cree('span', '', sous));
+b.id = id;
+bib.appendChild(b);
+};
+const nb = ['index.html', 'toit.html', 'ile.html'].map(nbModeles);
+tuileBib('abib3d', 'cube', 'Modèles 3D', nb.includes(null) ? 'Voir, comparer, retoucher' : nb.reduce((x, y) => x + y) + ' modèles', ouvrirPage3);
+tuileBib('abib2d', 'crayon', 'Dessins 2D', 'Tes dessins', () => versPlanche());
+g.appendChild(bib);
 // 3. Dernières avancées (étape 7, 12-avancees.js) : à la place de Reprendre, le travail de son collègue, 12 cartes au plus, la plus
 // récente à gauche ; « Tout voir » : la grille (#apav). Ce qui a été modifié sur ce téléphone est dans la page « Modifiés » (12-modifs.js,
 // en bas de « Tout voir ») ; ce qu'on a regardé, dans la collection Récents

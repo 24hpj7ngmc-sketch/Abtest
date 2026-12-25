@@ -286,6 +286,8 @@ function codeModele2Studio(c) {
   const garde = { id: c.id, nom: c.nom, etape: c.etape, qui: c.qui, sert: c.sert, taille: c.taille, element: c.element, budget: c.budget, jeu: c.jeu, notes: c.notes, modif: c.modif, modele: m };
   // (sa maquette, si elle en a une, et la marque de l'exemple : pour retrouver la création entière sur un autre téléphone)
   if (c.maquette && c.maquette.pieces && c.maquette.pieces.length) garde.maquette = c.maquette;
+  // (ce que Claude a fait, et ce qui est validé)
+  if (c.faitpar) garde.faitpar = c.faitpar;
   if (c.exemple) garde.exemple = true;
   // (des parties qui bougent : une recette à pièces, que le kit anime avec K.pose ; sinon un simple constructeur)
   const obj = o => '{ ' + Object.keys(o).map(k => k + ': ' + (typeof o[k] === 'string' ? q(o[k]) : o[k])).join(', ') + ' }';
@@ -316,6 +318,11 @@ function importerModelesStudio(d) {
   if (typeof MODELS === 'undefined') return false;
   let recu = false;
   for (const k of Object.keys(MODELS)) {
+    // des étapes complétées par Claude, à partir du dessin (12-studio8-completer.js)
+    if (MODELS[k] && MODELS[k].retour) {
+      if (recevoirRetourStudio(d, k, MODELS[k].retour)) recu = true;
+      continue;
+    }
     const s = MODELS[k] && MODELS[k].studio,
       pour = MODELS[k] && MODELS[k].pourCarte;
     // le retour de Claude (07/12, « il devrait apparaître ici, à la suite, pour continuer le travail ») : un modèle publié qui dit
@@ -334,6 +341,7 @@ function importerModelesStudio(d) {
           c.modele = { v: 1, pieces: [{ id: 'p1', nom: String(MODELS[k].nom || k).slice(0, 40), f: 'modele', k, p: [0, 0, 0], r: [0, 0, 0], s: [1, 1, 1], c: '#cccccc', mat: 'pierre', niv: 1 }], groupes: [] };
         if (c.etape < 3) c.etape = 3;
         c.notes.modele = ('Rendu par Claude : « ' + (MODELS[k].nom || k) + ' », posé ici d’un bloc. ' + (c.notes.modele || '')).trim();
+        c.faitpar = Object.assign({}, c.faitpar, { modele: { t: Date.now(), ok: 0 } });
         c.modif = Date.now();
         recu = true;
       }
