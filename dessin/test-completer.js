@@ -99,7 +99,7 @@ let rates = 0;
   }));
   await p.tap("#astudio");
   await w(500);
-  O("cinq colonnes, sans Maquette, avec Final", await ev(() => [...document.querySelectorAll("#stcols .stch span")].map((x2) => x2.textContent).join() === "Commande,2D/Concept,3D/Modèle,Animation,Final"));
+  O("cinq colonnes, sans Maquette, avec Simulation", await ev(() => [...document.querySelectorAll("#stcols .stch span")].map((x2) => x2.textContent).join() === "Commande,2D/Concept,3D/Modèle,Animation,Simulation"));
   await S("tableau");
   const ouvrir = async (id, e) => {
     await ev(([id2, e2]) => {
@@ -194,8 +194,8 @@ let rates = 0;
   O("retour au 3D/Modèle", await ev(() => document.querySelector("#stetape").dataset.e === "modele"));
   await ev(() => VIS.studio.etape("STMOUL", 5));
   await w(900);
-  O("Final : six contrôles", await p.locator("#sjverifs .sjverif").count() === 6);
-  O("Final : l’envoi est là, aucune étape Test", await ev(() => document.querySelector("#stetape").dataset.e === "jeu" && !!document.querySelector("#sjenvoyer") && !/Test/.test(document.querySelector("#stetape").textContent)));
+  O("Simulation : six contrôles", await p.locator("#sjverifs .sjverif").count() === 6);
+  O("Simulation : l’envoi est là, aucune étape Test", await ev(() => document.querySelector("#stetape").dataset.e === "jeu" && !!document.querySelector("#sjenvoyer") && !/Test/.test(document.querySelector("#stetape").textContent)));
   await S("final");
   O("aucune erreur", !E.length, E);
   await b.close();

@@ -15,7 +15,7 @@
 // - l'étape Concept : trois feuilles guides, « Face » ouvre Planche sur un dessin lié à la création, le retour montre sa vignette ;
 // - l'étape Animation : choisir un groupe, « Animer », le type, l'axe, la durée, le sens, le pivot, lecture / pause, la frise, le fichier
 //   écrit (une recette à pièces que le kit anime), « Enlever ce mouvement » ;
-// - l'étape Final : les six vérifications, les collisions (une pièce qu'on traverse), la version de loin, le fichier écrit (col, rad,
+// - l'étape Simulation : les six vérifications, les collisions (une pièce qu'on traverse), la version de loin, le fichier écrit (col, rad,
 //   ctx.loin), « Sur l'île », « Envoyer au jeu » ;
 // - Direct et Accueil quittent le Studio ; depuis Planche (2D), le segment Studio y ramène ;
 // - 44 px pour tout ce qui se touche, rien qui dépasse de l'écran, aucune erreur.
@@ -122,7 +122,7 @@ module.exports = async function testStudio(chromium, args, note) {
     await tape('#astudio');
     verifie('le Studio s’ouvre, son segment allumé, l’adresse #studio', (await vu('#studio')) && (await ev(() => document.querySelector('#astudio').classList.contains('actif') && !document.querySelector('#aaccueil').classList.contains('actif') && location.hash === '#studio')));
     const cols = await ev(() => [...document.querySelectorAll('#studio .stcol .stch span')].map(x => x.textContent));
-    verifie('cinq colonnes, dans l’ordre des étapes', cols.join() === 'Commande,2D/Concept,3D/Modèle,Animation,Final', cols.join());
+    verifie('cinq colonnes, dans l’ordre des étapes', cols.join() === 'Commande,2D/Concept,3D/Modèle,Animation,Simulation', cols.join());
     verifie('le tableau commence juste sous l’en-tête', await ev(() => Math.abs(document.querySelector('#studio').getBoundingClientRect().top - document.querySelector('#ahaut').getBoundingClientRect().bottom) <= 1));
     await capture('1-vide');
     // ------------------------------------------------ une nouvelle carte
@@ -547,7 +547,7 @@ module.exports = async function testStudio(chromium, args, note) {
     verifie('le Moulin (seul exemple) : une carte dans chacune des cinq colonnes, avec l’image de l’étape, toutes sur la même rangée',
       lg.cols === 5 && lg.ex === 1 && lg.plus === 5 && lg.hm === 1 && lg.mo === 'commande:faite,concept:faite+image,modele:faite+image,animation:faite+image,jeu:ici+image', JSON.stringify(lg));
     verifie('le pont (étape Concept) : deux cartes puis trois places vides, sur sa rangée à lui', lg.hp === 1 && lg.po === 'commande:faite,concept:ici,modele:vide,animation:vide,jeu:vide', JSON.stringify(lg));
-    verifie('l’exemple est complet : fiche, notes des étapes, maquette (5 blocs), modèle, un mouvement, à l’étape Final', lg.exemple);
+    verifie('l’exemple est complet : fiche, notes des étapes, maquette (5 blocs), modèle, un mouvement, à l’étape Simulation', lg.exemple);
     m = await mesures('#studio');
     verifie('tableau en rangées : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
     await capture('rangees');
@@ -562,7 +562,7 @@ module.exports = async function testStudio(chromium, args, note) {
       const d = S.lire();
       return d.cartes.map(c => c.id + c.etape).sort().join();
     });
-    verifie('un téléphone qui avait les anciens exemples : ils sont retirés, ses créations restent, le Moulin arrive complet', mig.replace(/,(SQRVK3|SDRAGN|SHORLG)\d/g, '') === 'SAMOI13,SCONC11,STMOUL6', mig);
+    verifie('un téléphone qui avait les anciens exemples : ils sont retirés, ses créations restent, le Moulin arrive complet', mig.replace(/,(SQRVK3|SDRAGN|SHORLG)\d/g, '') === 'SAMOI13,SCONC11,STMOUL5', mig);
     // ---- le retour de Claude : un modèle publié avec « .pourCarte » entre dans la carte, une seule fois
     const ret = await ev(() => {
       const S = window.VIS.studio, k = 'studio.moulin-a-vent';
@@ -653,7 +653,7 @@ module.exports = async function testStudio(chromium, args, note) {
     const an4 = await ev(() => { const S = window.VIS.studio.SM; return { mode: document.querySelector('#smracine').dataset.mode, rail: getComputedStyle(document.querySelector('.smrail')).display, frise: getComputedStyle(document.querySelector('#safrise')).display, g: S.groupe3d.visible, a: !!S.anim3d }; });
     verifie('retour à l’étape Modèle : l’éditeur, ses outils, sans la frise', an4.mode === 'modele' && an4.rail !== 'none' && an4.frise === 'none' && an4.g && !an4.a, JSON.stringify(an4));
     await ev(() => { const S = window.VIS.studio, d = S.lire(); d.cartes = d.cartes.filter(c => c.id !== 'SANIM1'); S.etape('SCONC1', 1); });
-    // ---- l'étape 7 du chantier : Final (les vérifications, les collisions, la version de loin, l'envoi)
+    // ---- l'étape 7 du chantier : Simulation (les vérifications, les collisions, la version de loin, l'envoi)
     await ev(() => {
       const S = window.VIS.studio, d = S.lire();
       const pc = (id, nom, pos, sz) => ({ id, nom, f: 'cube', p: pos, r: [0, 0, 0], s: sz, c: '#8b93a1', mat: 'pierre', niv: 1 });
@@ -666,10 +666,10 @@ module.exports = async function testStudio(chromium, args, note) {
       const S = window.VIS.studio, c = S.carte('SJEU01');
       return { mode: document.querySelector('#smracine').dataset.mode, pret: document.querySelector('#sjpret').textContent, verifs: [...document.querySelectorAll('#sjverifs .sjverif')].map(x => x.dataset.k + x.dataset.ok).join(), col: S.collisions(c.modele).length, frise: getComputedStyle(document.querySelector('#safrise') || document.body).display };
     });
-    verifie('Final : six vérifications, toutes bonnes (« Prêt pour le jeu 6 / 6 »), les collisions calculées (le mur et la porte, pas la dalle)',
+    verifie('Simulation : six vérifications, toutes bonnes (« Prêt pour le jeu 6 / 6 »), les collisions calculées (le mur et la porte, pas la dalle)',
       je0.mode === 'jeu' && /Prêt pour le jeu\s*6 \/ 6/.test(je0.pret) && je0.verifs === 'triangles1,taille1,sol1,collisions1,niveaux1,loin1' && je0.col === 11, JSON.stringify(je0));
     m = await mesures('#stetape');
-    verifie('Final : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
+    verifie('Simulation : 44 px partout, rien qui dépasse', !m.petits.length && !m.dehors.length && !m.large, JSON.stringify(m));
     await capture('jeu');
     // la porte : on passe à travers
     await ev(() => { const S = window.VIS.studio; S.SM.sel = ['p3']; S.majModele(); });
@@ -704,7 +704,7 @@ module.exports = async function testStudio(chromium, args, note) {
     await tape('#sjenvoyer', 300);
     verifie('« Envoyer au jeu » : la feuille dit qui décide', /Grand Dieu tout-puissant le décide/.test(await p.locator('#stfeuille').textContent()));
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), tape('#sjenvoi', 600)]);
-    const je3 = await ev(() => { const S = window.VIS.studio, c = S.carte('SJEU01'), t = S.messageJeu(c); return { envoye: !!c.envoye, dit: !!document.querySelector('#sjenvoye'), msg: t.includes('SJEU01') && t.includes('« Essai porche »') && t.includes('étape 5 sur 5 : Final') && t.includes('studio-essai-porche.js') && t.includes('– Collisions : 8 cercles') && t.includes('Grand Dieu tout-puissant') && t.includes('dessin/modeles/lobby/') }; });
+    const je3 = await ev(() => { const S = window.VIS.studio, c = S.carte('SJEU01'), t = S.messageJeu(c); return { envoye: !!c.envoye, dit: !!document.querySelector('#sjenvoye'), msg: t.includes('SJEU01') && t.includes('« Essai porche »') && t.includes('étape 5 sur 5 : Simulation') && t.includes('studio-essai-porche.js') && t.includes('– Collisions : 8 cercles') && t.includes('Grand Dieu tout-puissant') && t.includes('dessin/modeles/lobby/') }; });
     verifie('envoyé : le fichier du modèle, le message (vérifications, collisions, qui décide), la carte le dit', !!dl && dl.suggestedFilename() === 'studio-essai-porche.js' && je3.envoye && je3.dit && je3.msg, JSON.stringify([dl && dl.suggestedFilename(), je3]));
     await ev(() => { const S = window.VIS.studio, d = S.lire(); d.cartes = d.cartes.filter(c => c.id !== 'SJEU01'); S.etape('SCONC1', 1); });
     // ---- l'étape 5 du chantier : le Concept (trois feuilles guides, dessinées dans Planche, liées à la création)

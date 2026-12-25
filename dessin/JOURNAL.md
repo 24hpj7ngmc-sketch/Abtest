@@ -3,6 +3,12 @@
 Une entrée par livraison, la plus récente en haut. Écrite par le Claude du dessinateur, lue par le Claude de Frédéric avant de faire entrer les modèles dans le jeu.
 Chaque entrée suit le même modèle : ce qui a changé, fichiers, triangles, collisions / porte / emprise, captures, à vérifier, commit(s).
 
+## 2026-12-25 — L'Horloge des Six dans le Studio, avec sa partie de robots
+- **Ce qui a changé** : la map d'un futur mini-jeu (carte SHORLG), demandée et construite en direct, à valider. Animation joue les mouvements de la map, Simulation rejoue une partie enregistrée de 3 min 51 (Lune gagne 3 à 2). La maison du dragon joue aussi ses cinq mouvements dans Animation.
+- **Fichiers** : `modeles/lobby/map-horloge.js`, `partie-horloge.js` (fabriqué), `src/js/12-studio6-animation.js`, `12-studio2-modele.js`, `12-studio.js`, `test-simulation.js`, `test-studio.js`, `LISEZMOI.md` § 13 ; règles et outils : `jeux/horloge/`.
+- **Triangles** : 92 279. **Collisions** : celles des règles (`jeux/horloge/regles/terrain.js`), pas au format du lobby. **Jeu** : rien de touché, à sa demande.
+- **À vérifier** : fluidité sur un vrai téléphone.
+
 ## 2026-12-25 — La maison du dragon (six niveaux, animée)
 - **Ce qui a changé** : demandée par Grand Dieu tout-puissant, sans croquis, construite en direct, puis validée par lui (« ce chantier-là est validé et clôturé »). La maison est un dragon couché, on entre par la gueule ; six niveaux ; cinq mouvements (`scenes` : il dort, il se réveille, il veille, la gueule se ferme et se rouvre, il fait la fête). Son dossier du Studio est rempli (carte SDRAGN) : Concept et Maquette sautés, c'est dit dans les notes.
 - **Fichiers** : `dessin/modeles/lobby/maison-dragon.js` (`cel.maison-dragon`, à ne pas confondre avec `cel.dragon`, le dragon du ciel du jeu), vignette, pages refaites, `dessin/test-studio.js` (la nouvelle carte est connue du test).

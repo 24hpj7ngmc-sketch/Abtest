@@ -1,6 +1,6 @@
 // Le « Studio » (commande de Grand Dieu tout-puissant du 07/12, maquette validée : maquettes/studio/) : l'outil de création de l'Atelier.
 // Un onglet de l'en-tête (Accueil | Studio | Direct). Chaque création est une CARTE qui avance dans cinq étapes, comme dans un
-// vrai studio : Commande → 2D/Concept → 3D/Modèle → Animation → Final. Dans chaque étape, les outils pour faire à la main, et le
+// vrai studio : Commande → 2D/Concept → 3D/Modèle → Animation → Simulation. Dans chaque étape, les outils pour faire à la main, et le
 // bouton « Claude » pour demander à son Claude de peaufiner par-dessus.
 // Étape 1 du chantier (ce fichier, aujourd'hui) : l'onglet, le tableau des cartes (une colonne par étape), la fiche de commande (à quoi
 // ça sert, taille, élément, budget de triangles, qui s'en occupe, pour quel jeu, images de référence), l'écran d'une étape avec sa barre
@@ -16,15 +16,15 @@
 // le partage du téléphone (comme les fiches « du dessin à la 3D », 12-fiche3d.js) ; le travail de Claude se suit dans l'onglet Direct.
 // La Maquette a été retirée le 25/12 (« Maquette, on peut supprimer ») : elle garde sa place dans la liste, pour que le numéro d'étape des
 // cartes déjà gardées ne change pas, mais on ne la montre plus ; une carte qui y était passe à 3D/Modèle, ses blocs restent (c.maquette)
-// et se revoient par « Voir l'ancienne maquette » (12-studio2-modele.js). Le même jour, « Au jeu » devient
-// « Final » (sa clé reste « jeu », son numéro 5).
+// et se revoient par « Voir l'ancienne maquette » (12-studio2-modele.js). Le même jour, « Au jeu » est renommé « Final », puis
+// « Simulation » (sa clé reste « jeu », son numéro 5).
 const ETAPES_STUDIO = [
   { k: 'commande', n: 'Commande', i: 'fiche' },
   { k: 'concept', n: '2D/Concept', i: 'pinceau' },
   { k: 'maquette', n: 'Maquette', i: 'cube', retiree: true },
   { k: 'modele', n: '3D/Modèle', i: 'sculpt' },
   { k: 'animation', n: 'Animation', i: 'os' },
-  { k: 'jeu', n: 'Final', i: 'envoi' }
+  { k: 'jeu', n: 'Simulation', i: 'envoi' }
 ];
 const ETAPES_VUES_STUDIO = ETAPES_STUDIO.filter(e => !e.retiree);
 // l'étape d'après, et le rang montré (1 à 5) d'une étape
@@ -102,7 +102,7 @@ function ecrireStudio() {
 }
 // une carte lue (ou reçue) : chaque champ à sa place
 function carteSaineStudio(c) {
-  const n = Math.min(+c.etape, ETAPES_STUDIO.length - 1); // (un 6 gardé le 25/12, quand Test existait : Final)
+  const n = Math.min(+c.etape, ETAPES_STUDIO.length - 1); // (un 6 gardé le 25/12, quand Test existait : Simulation)
   return Object.assign(c, {
     id: String(c.id),
     nom: String(c.nom || 'Sans nom').slice(0, 40),
@@ -532,7 +532,7 @@ function vignetteEtapeStudio(c, n) {
     im.alt = '';
     im.src = src;
     v.appendChild(im);
-    // (Animation et Final montrent le même modèle : leur signe dit ce que l'étape lui a ajouté)
+    // (Animation et Simulation montrent le même modèle : leur signe dit ce que l'étape lui a ajouté)
     if (et.k === 'animation' || et.k === 'jeu') v.appendChild(cree('i', 'stsigne')).appendChild(ico(et.i));
   } else {
     v.style.background = 'linear-gradient(135deg,' + el[2] + '55,' + el[2] + '18)';
@@ -664,7 +664,7 @@ function remplirPanneauStudio() {
         '',
         lireStudio().cartes.length
           ? 'Sa fiche de commande s’ouvre ici. Un second toucher ouvre son étape.'
-          : 'Chaque création est une carte qui avance dans cinq étapes, de la commande au final. Commence par le ＋ de la colonne Commande.'
+          : 'Chaque création est une carte qui avance dans cinq étapes, de la commande à la simulation. Commence par le ＋ de la colonne Commande.'
       )
     );
     p.appendChild(v);
