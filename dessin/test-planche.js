@@ -130,8 +130,10 @@ module.exports = async function testPlanche(chromium, args, note) {
     await p.goto(base + 'index.html');
     await p.waitForFunction(() => window.VIS && window.VIS.info);
     if (!(await p.locator('#accueil').isVisible())) await tape('#aaccueil');
+    await tape('#abiblio');
     const bd = await p.locator('#abib2d').boundingBox();
     v('tuile « Dessins 2D » de l’accueil', bd && bd.height >= 43.5 && bd.width >= 44, JSON.stringify(bd));
+    await tape('#abiblio');
     await tape('#abib2d');
     const ouvert = await attendre(() => window.PLANCHE && window.PLANCHE.pret);
     v('« Dessiner » ouvre Planche', ouvert && /\/planche\.html\?de=index\.html$/.test(p.url()), p.url());
@@ -218,6 +220,7 @@ module.exports = async function testPlanche(chromium, args, note) {
     await tape('#bBack');
     v('page 2D : le dessin est « À valider »', await attendre(() => [...document.querySelectorAll('.acst .apill')].some(x => /valider/i.test(x.textContent))));
     await tape('#aaccueil');
+    await tape('#abiblio');
     await tape('#abib3d');
     v('retour à l’Atelier', await attendre(() => window.VIS && window.VIS.info) && /\/index\.html(#.*)?$/.test(p.url()), p.url());
     // 10. le 📷 de l'Atelier : enregistrer la photo, ou « Dessiner par-dessus » (depuis l'étape 4, Photo est dans l'éditeur : « Ouvrir »)

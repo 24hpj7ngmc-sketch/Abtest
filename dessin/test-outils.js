@@ -799,6 +799,7 @@ module.exports = async function testOutils(chromium, args, note) {
       await p.waitForFunction(() => window.VIS.etat.it.id === 'inspi.raie' && !window.VIS.rangement.CHG.it, null, {
         timeout: 30000
       });
+      await tape('#abiblio');
       await tape('#abib3d');
       await ev(() => {
         window.VIS.vue.az = 123.5;
@@ -1258,6 +1259,7 @@ module.exports = async function testOutils(chromium, args, note) {
     await tape('#apm .aretour');
     // 3D ferme l'accueil ; il ne revient pas au rechargement ; le segment Accueil de l'en-tête (le même sur la page 3D depuis l'étape 3)
     // le rouvre ; 2D ouvre Planche
+    await tape('#abiblio');
     await tape('#abib3d');
     verifie('3D : la vue 3D du modèle en cours', !(await vu('#accueil')) && (await vu('#cv')));
     await p.reload();
@@ -1265,13 +1267,14 @@ module.exports = async function testOutils(chromium, args, note) {
     verifie('rechargé sur la 3D : la 3D revient (le même écran), pas l’accueil', !(await vu('#accueil')));
     await versAccueil();
     verifie("le segment Accueil rouvre l'accueil", (await vu('#accueil')) && (await page()) === 'accueil');
+    await p.locator('#abiblio').tap();
     await p.locator('#abib2d').tap();
     await p.waitForURL(/planche\.html\?de=index\.html/);
     verifie('2D : Planche', /planche\.html/.test(p.url()));
     await p.goto(base + 'index.html');
     await p.waitForFunction(() => window.VIS && window.VIS.info);
     await p.waitForTimeout(200);
-    if (await vu('#accueil')) await tape('#abib3d');
+    if (await vu('#accueil')) { await tape('#abiblio'); await tape('#abib3d'); }
 
     if (profil === 'Pixel 7') {
       // ---------------------------------------------------------------- le rangement, depuis la liste « Mes modèles »
@@ -1604,7 +1607,7 @@ module.exports = async function testOutils(chromium, args, note) {
         !carte || (!(await vu('#accueil')) && (await ev(() => 'm:index.html|' + window.VIS.etat.it.id)) === carte),
         String(carte)
       );
-      if (!carte) await tape('#abib3d');
+      if (!carte) { await tape('#abiblio'); await tape('#abib3d'); }
       // les raccourcis : A rouvre l'accueil, Entrée le ferme
       await p.keyboard.press('a');
       await p.waitForTimeout(200);
@@ -1660,6 +1663,7 @@ module.exports = async function testOutils(chromium, args, note) {
         "de retour sur l'Île céleste : au dernier modèle vu là",
         (await vu('#accueil')) && (await ev(() => window.VIS.etat.it.id)) === 'dragon.feu.v2'
       );
+      await tape('#abiblio');
       await tape('#abib3d');
     } else {
       // en paysage : la liste en vignettes aussi
@@ -1668,6 +1672,7 @@ module.exports = async function testOutils(chromium, args, note) {
       await tape('#avue');
       await taille44('paysage, la liste en vignettes');
       await tape('#avue');
+      await tape('#abiblio');
       await tape('#abib3d');
       await p.screenshot({ path: path.join(captures, 'outils-paysage.png') });
     }
@@ -1868,6 +1873,7 @@ module.exports = async function testOutils(chromium, args, note) {
     // la page 3D s'ouvre par l'accueil
     await p.locator('#aaccueil').tap();
     await p.waitForTimeout(300);
+    await p.locator('#abiblio').tap();
     await p.locator('#abib3d').tap();
     await p.waitForTimeout(500);
     // 4. la vitrine fait 155 px
@@ -1932,6 +1938,7 @@ module.exports = async function testOutils(chromium, args, note) {
     // glissé dans l'éditeur), où l'en-tête glissé à droite revient à l'Accueil
     await p.locator('#aaccueil').tap();
     await p.waitForTimeout(400);
+    await p.locator('#abiblio').tap();
     await p.locator('#abib2d').tap();
     await p.waitForFunction(() => window.PLANCHE && window.PLANCHE.pret, null, { timeout: 30000 });
     await p.waitForTimeout(400);

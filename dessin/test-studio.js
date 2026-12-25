@@ -239,6 +239,7 @@ module.exports = async function testStudio(chromium, args, note) {
     await tape('#astudio', 400);
     verifie('Studio depuis le Direct : le Direct se ferme', (await vu('#studio')) && !(await vu('#direct')));
     await tape('#aaccueil', 500);
+    await tape('#abiblio');
     await tape('#abib3d', 500);
     verifie('3D (par l’accueil) : le Studio se ferme, la page 3D revient', !(await vu('#studio')) && (await vu('#p3')) && (await ev(() => document.querySelector('#abiblio').classList.contains('actif') && location.hash !== '#studio')));
     await tape('#astudio', 300);

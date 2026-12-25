@@ -134,6 +134,7 @@ module.exports = async function testPage3d(chromium, args, note) {
         segs: [...h.querySelectorAll('.asegs button')].map(x => x.id + ':' + Math.round(x.getBoundingClientRect().left))
       };
     });
+    await tape('#abiblio');
     await tape('#abib3d', 400);
     const entete3 = await ev(() => {
       const h = document.querySelector('#ahaut');
