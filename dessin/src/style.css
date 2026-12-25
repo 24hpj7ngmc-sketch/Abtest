@@ -1147,6 +1147,16 @@ svg.qui{width:13px;height:13px;margin-right:4px;vertical-align:-2px;color:var(--
 #direct .dichj>b{color:var(--a-tx3);font-size:12px;font-weight:650;letter-spacing:.04em}
 #direct .dichn{flex:none;min-height:44px;padding:7px 12px;border-radius:10px;background:var(--a-s1);color:var(--a-tx2);font-size:13.5px;line-height:1.35;text-align:left}
 #direct .dichj>b+.dichn{color:var(--a-tx);box-shadow:inset 2px 0 0 var(--a-ac)}
+/* en plein écran (25/12, sa demande) : la dernière note du journal et le code en cours, posés sur la 3D ; on tourne la vue à travers la note */
+#direct.plein.chantier .dihisto{display:block;position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:2;padding:0;overflow:visible;pointer-events:none}
+#direct.plein.chantier :is(.dihtitre,.dichl,#dichk,.dichj>b,.dichn~.dichn){display:none}
+#direct.plein.chantier .dichantier{gap:6px;padding:0 calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left))}
+#direct.plein.chantier .dichj{order:-1;max-height:none;overflow:visible}
+#direct.plein.chantier .dichn{min-height:0;padding:8px 12px;background:rgba(14,16,20,.74);color:var(--a-tx);font-size:14px;pointer-events:none}
+#direct.plein.chantier .dichn span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#direct.plein.chantier .dicode{border-color:rgba(255,255,255,.1);background:rgba(14,16,20,.74)}
+#direct.plein.chantier .dicode pre{pointer-events:auto}
+@media (orientation:landscape){#direct.plein.chantier .dihisto{left:auto;width:min(340px,44%)}}
 #direct .dichimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--a-s1);pointer-events:none}
 @media (orientation:landscape){
   #direct{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr)}
