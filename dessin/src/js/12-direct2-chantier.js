@@ -550,6 +550,11 @@ function construireChantier() {
   e.hidden = true;
   e.append(cree('b', '', ''), cree('span', '', ''), cree('pre', '', ''));
   p.append(e, j, r, l);
+  // en plein écran, la dernière note est en haut, sous « Claude réfléchit… » (25/12, sa demande)
+  const no = cree('p', 'dinote');
+  no.id = 'dinote';
+  no.append(cree('span', '', ''), cree('i', '', ''));
+  $('#direct .ditete').appendChild(no);
   $('#direct .dihisto').appendChild(p);
   const im = cree('img', 'dichimg');
   im.id = 'dichimg';
@@ -617,6 +622,32 @@ function majCode() {
     if (n >= t.length) clearInterval(CH.frappe);
   }, 50);
 }
+// la dernière note s'écrit comme au clavier, en 5 secondes au plus ; la fin, invisible, garde déjà sa place : rien ne saute
+function majNote(g) {
+  if (CH.noteVu === g) return;
+  CH.noteVu = g;
+  clearInterval(CH.plume);
+  CH.plume = 0;
+  const e = $('#dinote'),
+    t = g ? g.no : '',
+    h = parseFloat(getComputedStyle(e).lineHeight) || 21,
+    ecrire = n => {
+      e.firstChild.textContent = t.slice(0, n);
+      e.lastChild.textContent = t.slice(n);
+      e.classList.toggle('ecrit', n < t.length);
+      // trois lignes au plus : un texte plus long monte à mesure qu'il s'écrit
+      e.scrollTop = n < t.length || CH.plume ? (Math.round((e.lastChild.offsetTop - e.offsetTop - e.clientTop) / h) - 2) * h : 0;
+    };
+  if (!g || CH.mode !== 'direct' || Date.now() - Date.parse(g.t) > 30000 || matchMedia('(prefers-reduced-motion: reduce)').matches) return ecrire(t.length);
+  const t0 = performance.now(),
+    v = Math.max(0.03, t.length / 5000);
+  ecrire(0);
+  CH.plume = setInterval(() => {
+    const n = Math.min(t.length, Math.floor((performance.now() - t0) * v));
+    ecrire(n);
+    if (n >= t.length) clearInterval(CH.plume);
+  }, 33);
+}
 function majChantier() {
   const f = CH.fiche,
     p = $('#direct');
@@ -652,6 +683,7 @@ function majChantier() {
   const notes = CH.G.filter(x => x.no && (x.n <= k || CH.mode === 'direct')),
     j = $('#dichj'),
     cle = f.session + notes.map(x => x.n).join();
+  majNote(notes[notes.length - 1] || null);
   if (j.dataset.cle !== cle) {
     j.dataset.cle = cle;
     j.innerHTML = '';
