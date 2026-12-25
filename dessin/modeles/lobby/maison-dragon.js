@@ -4,6 +4,56 @@
 // ctx.lvl : 1 le dragon endormi (tête, corps d'écailles, queue) · 2 il pose ses pattes, le nid et ses œufs, les braseros · 3 les ailes repliées, le trésor,
 //   les narines qui fument · 4 la tour sur son dos, les bannières · 5 les ailes ouvertes, la lave, le bébé dragon · 6 les trois têtes, l'or, le cœur de feu.
 {
+  //: Je lisse tout le dragon : la lumière glisse sur lui, on ne voit plus les facettes.
+  const KIT = K;
+  {
+  // le lissage : une normale par sommet, moyenne des faces voisines qui se plient de moins de 62° ; les vraies arêtes (cube, croc) restent nettes
+  const PLI = Math.cos((62 * Math.PI) / 180);
+  const lisser = shape => {
+    const v = shape.v,
+      N = v.length / 9,
+      fn = [],
+      par = new Map(),
+      cle = i => Math.round(v[i] * 2000) + ',' + Math.round(v[i + 1] * 2000) + ',' + Math.round(v[i + 2] * 2000),
+      n = new Array(v.length);
+    for (let t = 0; t < N; t++) {
+      const i = t * 9,
+        [a, b, c] = [v[i + 3] - v[i], v[i + 4] - v[i + 1], v[i + 5] - v[i + 2]],
+        [d, e, f] = [v[i + 6] - v[i], v[i + 7] - v[i + 1], v[i + 8] - v[i + 2]],
+        q = [b * f - c * e, c * d - a * f, a * e - b * d],
+        l = Math.hypot(...q) || 1;
+      fn.push([q[0] / l, q[1] / l, q[2] / l, l]);
+      for (let k = 0; k < 9; k += 3) {
+        const c2 = cle(i + k);
+        if (!par.has(c2)) par.set(c2, []);
+        par.get(c2).push(t);
+      }
+    }
+    for (let i = 0; i < v.length; i += 3) {
+      const f = fn[(i / 9) | 0],
+        o = [0, 0, 0];
+      for (const t of par.get(cle(i))) {
+        const h = fn[t];
+        if (f[0] * h[0] + f[1] * h[1] + f[2] * h[2] < PLI) continue;
+        for (let k = 0; k < 3; k++) o[k] += h[k] * h[3];
+      }
+      const l = Math.hypot(...o) || 1;
+      for (let k = 0; k < 3; k++) n[i + k] = o[k] / l;
+    }
+    return { v, n };
+  };
+  // le kit, en version lisse : les mêmes formes, un peu plus rondes, chaque pièce lissée, et les teintes presque unies comme les murs du village
+  const K = Object.assign(Object.create(KIT), {
+    cone: (a, h, n = 8, o) => KIT.cone(a, h, Math.max(n, 8), o),
+    tube: (c, q, n = 8, o) => KIT.tube(c, q, Math.max(n, 9), o),
+    sph: (a, w = 10, h = 7, o) => KIT.sph(a, Math.max(w, 10), Math.max(h, 7), o),
+    make: g => {
+      const b = KIT.make(g),
+        poser = b.add;
+      b.add = (f, o = {}) => poser(lisser(f), Object.assign({}, o, { flat: false, jit: (o.jit === undefined ? 0.05 : o.jit) * 0.25 }));
+      return b;
+    }
+  });
   const PI = Math.PI;
   // une peau à facettes : les anneaux de points A[i][j] cousus l'un à l'autre (o.tour : l'anneau se referme ; o.bouts : les deux bouts sont fermés)
   const coudre = (A, o = {}) => {
@@ -36,8 +86,15 @@
     { e: 0xc22630, e2: 0xea463a, f: 0x5a1822, corne: 0xf2e6c2 },
     { e: 0xb81c30, e2: 0xf0443c, f: 0x4c1220, corne: 0xffcf5a }
   ];
-  const ROC = 0x5a5560,
-    ROCL = 0x7d7684,
+  // les teintes du village (CEL) : marbre, or, ardoise bleue, bleu nuit, vitrail violet
+  const ROC = 0xddd6c9,
+    ROCL = 0xfffaf0,
+    ARD = 0x3f5d8a,
+    ARDL = 0x5b7fb3,
+    NUIT = 0x2a2f5a,
+    NUITL = 0x3a3f72,
+    VIT = 0x9c6bff,
+    VITL = 0xd6bcff,
     CREME = 0xe8c890,
     OR = 0xe6b84a,
     ORL = 0xffd970,
@@ -61,9 +118,17 @@
           D = [[0.72, 0], [1, 0.22], [0.92, 0.62], [0.42, 1]];
         return D.map(([x, y]) => [x * w, y0 + y * h, z]).concat(D.slice().reverse().map(([x, y]) => [-x * w, y0 + y * h, z]));
       };
+    //: La tête d'abord : je refais son crâne et son museau tout en rondeur.
     noeud('la mâchoire du haut');
-    b.add(coudre(SECT.map(anneau), { tour: true, bouts: true }), { c: T.e, c2: T.e2, jit: 0.1 });
-    //: La mâchoire du bas repose par terre. La langue rouge sert de tapis d'entrée.
+    const sect = [];
+    for (const [i, c] of K.curve(SECT.map(q => [q[0], q[1], q[2]]), o.maison ? 24 : 14).entries()) sect.push([...c, K.curve(SECT.map(q => [q[3], 0, 0]), o.maison ? 24 : 14)[i][0]]);
+    const rond = R => {
+      // l'anneau (fermé) adouci deux fois : chaque coin est coupé au quart, comme une courbe
+      let q = R;
+      for (let t = 0; t < (o.maison ? 2 : 1); t++) q = q.flatMap((a, i) => [0.25, 0.75].map(k => a.map((x, j) => x + (q[(i + 1) % q.length][j] - x) * k)));
+      return q;
+    };
+    b.add(coudre(sect.map(S => rond(anneau(S))), { tour: true, bouts: true }), { c: T.e, c2: T.e2, jit: 0.1 });
     noeud('la mâchoire du bas');
     b.group({ r: [o.ouvre || 0, 0, 0] }, () => {
       const J = [[-2.6, 4.4], [1, 4.2], [4, 3.7], [7.6, 3], [9.8, 2.5], [10.8, 1.5]].map(([z, w]) => [[w * 0.8, 0, z], [w, 0.35, z], [w * 0.9, 0.72, z], [-w * 0.9, 0.72, z], [-w, 0.35, z], [-w * 0.8, 0, z]]);
@@ -77,10 +142,9 @@
           b.add(K.cone(0.3, 1, 5), { p: [s * w, 1.1, z], r: [0, 0, s * 0.12], s: [1, i === 5 ? 1.7 : 0.9 + 0.2 * (i % 2), 1], c: 0xf6eedb, c2: 0xfffaf0, jit: 0.03 });
         }
     });
-    //: Les joues ferment les côtés, et les crocs pendent en haut : au milieu, on passe à pied.
     noeud('les joues et les crocs');
     for (const s of [1, -1]) {
-      b.add(K.box(1.5, 4.6, 3.6, 1, 0.75), { p: [s * 3.95, 2.3, -0.9], c: T.f, c2: T.e, jit: 0.08 });
+      b.add(K.sph(1, 14, 10), { p: [s * 3.85, 2.9, -0.8], s: [1.15, 3.3, 2.1], c: T.f, c2: T.e, jit: 0.04 });
       b.add(coudre([[[s * 4, 0.6, 0.6], [s * 3.9, 2.4, 1.3], [s * 4.1, 4.6, 0.6]], [[s * 3.8, 0.6, 2.6], [s * 3.3, 2.4, 1.4], [s * 3.9, 4.6, 2.8]]]), { c: 0xb8465a, jit: 0.05 });
       b.add(coudre([[[s * 3.8, 0.6, 2.6], [s * 3.3, 2.4, 1.4], [s * 3.9, 4.6, 2.8]], [[s * 4, 0.6, 0.6], [s * 3.9, 2.4, 1.3], [s * 4.1, 4.6, 0.6]]]), { c: 0xb8465a, jit: 0.05 });
       for (let i = 0; i < 7; i++) {
@@ -91,7 +155,6 @@
       }
       b.add(K.cone(0.22, 0.75, 5), { p: [s * 0.6, 5.2, 11], r: [PI, 0, 0], c: 0xfffaf0, jit: 0.03 });
     }
-    //: Les yeux sont les deux grandes fenêtres de la façade : une lumière d'ambre, et la pupille fendue.
     noeud('les yeux');
     for (const s of [1, -1]) {
       b.group({ p: [s * 2.75, 8.5, 3.62], r: [-0.32, s * 0.5, s * 0.22] }, () => {
@@ -99,13 +162,12 @@
         b.add(K.sph(1, 10, 6), { p: [0, 0, 0.14], s: [1.2, 0.7, 0.4], c: 0xff9a20, c2: 0xffdf70, ch: 'g', jit: 0 });
         b.add(K.sph(1, 6, 6), { p: [0, 0, 0.32], s: [0.17, 0.66, 0.28], c: 0x1c0a0c, jit: 0 });
         // l'arcade : une grosse plaque qui lui donne l'air fier ; au niveau 1, il dort à moitié (la paupière est basse)
-        b.add(K.box(3.5, 0.75, 1.5, 0.8, 0.4), { p: [0, 1.02 - (L < 2 && o.maison ? 0.3 : 0), 0.25], r: [0.25, 0, 0], c: T.f, c2: T.e2, jit: 0.06 });
+        b.add(K.sph(1, 14, 8), { s: [1.85, 0.44, 0.8], p: [0, 1.02 - (L < 2 && o.maison ? 0.3 : 0), 0.25], r: [0.25, 0, 0], c: T.f, c2: T.e2, jit: 0.06 });
       });
       // les narines
       b.add(K.sph(1, 8, 5), { p: [s * 1.15, 7.75, 10.35], r: [0.5, s * 0.3, 0], s: [0.62, 0.5, 0.6], c: T.e2, jit: 0.05 });
       b.add(K.sph(1, 8, 5), { p: [s * 1.2, 7.78, 10.72], r: [0.5, s * 0.3, 0], s: [0.36, 0.3, 0.36], c: 0x2a1014, jit: 0 });
     }
-    //: Les cornes, les piquants des joues et les plaques du museau : c'est ce qui donne sa silhouette au dragon.
     noeud('les cornes');
     const c = 0.72 + 0.1 * L,
       or = L >= 6;
@@ -120,7 +182,7 @@
     // les plaques du museau et du front
     for (let i = 0; i < 5; i++) {
       const z = 4.9 + i * 1.12;
-      b.add(K.box(1.7 - i * 0.16, 0.5, 1.3, 0.5, 0.35), { p: [0, 7.85 + (i > 3 ? 0.35 : 0), z], r: [-0.12, 0, 0], c: T.e, c2: T.e2, jit: 0.1 });
+      b.add(K.sph(1, 12, 7), { s: [0.82 - i * 0.07, 0.3, 0.72], p: [0, 7.85 + (i > 3 ? 0.35 : 0), z], r: [-0.12, 0, 0], c: T.e, c2: T.e2, jit: 0.1 });
     }
     for (let i = 0; i < 3; i++) b.add(K.box(0.5, 1.7, 1.5, 0.1, 0.05), { p: [0, 10.7, 2 - i * 1.6], r: [-0.5, 0, 0], s: 0.75 + 0.2 * i, c: T.f, c2: T.corne, jit: 0.05 });
     //@TETE
@@ -137,21 +199,17 @@
       ZH = 4 * g, // la charnière de la gueule
       rnd = K.rng(41);
     // ---- le rocher où il dort ----
-    //: Je corrige trois choses : la queue touchait la patte, les pattes cachaient les fenêtres, et on voyait le jour au fond de la salle.
-    //: Je pose le rocher où le dragon s'est couché, pour que la maison ait un vrai sol.
-    piece('le rocher');
-    const bord = Array.from({ length: 28 }, (_, i) => {
-      const a = (i / 28) * 2 * PI,
-        r = (18.2 + 1.5 * Math.sin(a * 3 + 1) + 0.9 * Math.sin(a * 7)) * g;
-      return [Math.cos(a) * r, Math.sin(a) * r];
-    });
-    b.add(K.prism(bord, 0.3 * g, { taper: 0.96 }), { c: ROC, c2: ROCL, jit: 0.08 });
-    for (let i = 0; i < 26; i++) {
-      const a = (i / 26) * 2 * PI + rnd() * 0.12,
-        s = (0.7 + rnd() * 1.1) * g;
-      if (Math.abs(Math.cos(a)) < 0.3 && Math.sin(a) > 0) continue; // l'entrée reste libre
-      b.add(K.rock(s, i + 3, 1, 0.3), { p: [Math.cos(a) * 18 * g, 0.2 * s, Math.sin(a) * 18 * g], s: [1.2, 0.8, 1], c: ROC, c2: ROCL, jit: 0.1 });
-    }
+    piece('le socle');
+    //: Le sol devient un socle de marbre rond, à trois gradins et liseré d'or, comme sous les autres bâtiments du village.
+    b.add(K.lathe([[19, 0], [19, 0.1], [18.5, 0.1], [18.5, 0.2], [18, 0.2], [18, 0.3], [0.01, 0.3]].map(q => q.map(x => x * g)), 56), { c: ROC, c2: ROCL, jit: 0 });
+    b.add(K.torus(18, 0.13, 6, 56), { p: [0, 0.3 * g, 0], r: [PI / 2, 0, 0], s: g, c: OR, c2: ORL, ch: 's', jit: 0 });
+    if (L >= 2) // des cyprès tout autour, un peu plus à chaque niveau
+      for (const [k, a] of [-0.62, 0.62, -2.62, 2.62, -1.95, 1.75].entries())
+        if (k < L + 1) {
+          const h = (2.6 + 0.35 * (k % 3)) * g;
+          b.add(K.lathe([[0.5, 0], [0.5, 0.5], [0.42, 0.55]], 10, { capT: true }), { p: [Math.sin(a) * 17 * g, 0.3 * g, Math.cos(a) * 17 * g], s: g, c: ROC, c2: ROCL, jit: 0.02 });
+          b.add(K.lathe([[0.01, 0], [0.24, 0.12], [0.27, 0.35], [0.16, 0.75], [0.01, 1]], 10), { p: [Math.sin(a) * 17 * g, 0.75 * g, Math.cos(a) * 17 * g], s: [2.3 * g, h, 2.3 * g], c: 0x2f5e3a, c2: 0x4f8a55, jit: 0.06 });
+        }
     // ---- le corps : une voûte d'écailles, u de 0 (le cou) à 1 (la naissance de la queue), a de 0 (côté +X) à π ----
     const ZA = ZH - 1.2 * g,
       ZQ = -14 * g,
@@ -179,12 +237,9 @@
           l = Math.hypot(...n) * (n[0] * p[0] + n[1] * (p[1] - 2 * g) < 0 ? -1 : 1);
         return n.map(x => x / l);
       };
-    //: Je monte le corps du dragon : une grande voûte ronde, ce sera la grande salle.
     piece('le corps');
     const peau = Array.from({ length: 17 }, (_, i) => Array.from({ length: 17 }, (_, j) => corps(i / 16, (j / 16) * PI)));
     b.add(coudre(peau.map(R => R.slice().reverse())), { c: T.f, jit: 0.05 });
-    //: Je corrige : les écailles regardaient vers l'intérieur, je les retourne vers dehors.
-    //: Je pose les écailles une rangée après l'autre, comme des tuiles, pour qu'on lise le dragon de loin.
     piece('les écailles');
     const ecailles = { v: [], n: null },
       claires = { v: [], n: null },
@@ -209,19 +264,17 @@
     }
     b.add(ecailles, { c: T.e, c2: T.e2, jit: 0.12 });
     b.add(claires, L >= 6 ? { c: OR, c2: ORL, ch: 's', jit: 0.05 } : { c: T.e2, c2: K.mix(T.e2, 0xffd08a, 0.35), jit: 0.08 });
-    //: J'ajoute la crête d'os sur le dos. Elle grandira à chaque niveau.
     piece('la crête');
     for (let i = 0; i < 11; i++) {
       const u = 0.1 + i * 0.083,
         p = corps(u, PI / 2),
         s = g * (0.75 + 0.55 * Math.sin((i / 10) * PI)) * (0.8 + 0.08 * L);
       if (L >= 4 && u > 0.3 && u < 0.62) continue; // la place de la tour
-      b.add(K.box(0.5, 2.6, 1.7, 0.1, 0.05), { p: [0, p[1] + 1.36 * s, p[2] - 0.35 * s], r: [-0.5, 0, 0], s, c: K.mix(T.corne, T.f, 0.35), c2: T.corne, jit: 0.05 });
+      b.add(K.box(0.5, 2.6, 1.7, 0.1, 0.05), { p: [0, p[1] + (i > 4 ? 1.95 : 1.45) * s, p[2] - 0.35 * s], r: [-0.5, 0, 0], s, c: K.mix(T.corne, T.f, 0.35), c2: T.corne, jit: 0.05 });
     }
-    //: La queue s'enroule autour de la maison et finit en pointe de flèche : c'est elle qui garde le côté droit.
     piece('la queue');
     const chQ = K.curve(
-        [[0, 1.3, -13.2], [3.4, 1.3, -16.2], [10, 1.1, -13.4], [14, 1, -8], [15.2, 0.85, -1.5], [14.8, 0.75, 4.5], [13.6, 0.9, 8.6], [13.2, 1.7, 10.6]].map(p => p.map(x => x * g)),
+        [[0, 1.3, -13.2], [2.4, 1.3, -16.3], [10, 1.1, -13.4], [14, 1, -8], [15.2, 0.85, -1.5], [14.8, 0.75, 4.5], [13.6, 0.9, 8.6], [13.2, 1.7, 10.6]].map(p => p.map(x => x * g)),
         26
       ),
       rQ = chQ.map((_, i) => g * (2.25 * Math.pow(1 - i / 27.5, 0.8) + 0.12) * (i < 2 ? 0.7 + 0.2 * i : 1)),
@@ -249,9 +302,19 @@
     b.group({ p: chQ[26], r: [-0.9, -0.35, 0], s: g }, () =>
       b.add(K.prism([[0, 3], [1.5, 0.2], [0.5, 0.5], [0, -0.4], [-0.5, 0.5], [-1.5, 0.2]], 0.3, { y0: -0.15 }), { c: T.corne, jit: 0.05 })
     );
-    //: Voici la tête. Elle est posée au sol, la gueule grande ouverte : ce sera la porte de ta maison.
     b.group({ p: [0, 0.25 * g, ZH], s: g }, () => tete(b, T, { L, noeud: piece, maison: true }));
-    //: Je ferme le cou : un mur percé d'un passage, juste derrière la gorge. C'est la vraie porte.
+    piece('le collier');
+    //: Le raccord entre la tête et le corps se voyait : je le couvre d'un col rond et d'un collier d'or.
+    const col0 = Array.from({ length: 21 }, (_, j) => {
+        const a = (j / 20) * PI,
+          q = Math.max(0, Math.sin(a));
+        return [Math.cos(a) * 5.15 * g * (1 + 0.06 * q), 0.25 * g + 10.15 * g * Math.pow(q, 0.66), ZH - 0.9 * g];
+      }),
+      col2 = col0.map((_, j) => corps(0.2, (j / 20) * PI, 1.035)),
+      col1 = col0.map((q, j) => [(q[0] + col2[j][0]) * 0.52, 0.25 * g + (q[1] + col2[j][1] - 0.5 * g) * 0.525, (q[2] + col2[j][2]) / 2]);
+    b.add(coudre([col0, col1, col2].map(R => R.slice().reverse())), { c: T.f, c2: T.e2, jit: 0.04 });
+    b.add(K.tube(col0, 0.34 * g, 9), { c: OR, c2: ORL, ch: 's', jit: 0.02 });
+    for (const j of [4, 7, 10, 13, 16]) b.add(K.oct(0.5 * g), { p: [col0[j][0] * 1.02, col0[j][1] + 0.05 * g, col0[j][2] + 0.25 * g], s: [0.8, 1.1, 0.7], c: 0x9c6bff, c2: 0xd6bcff, ch: 'g', jit: 0 });
     piece('la gorge');
     const mg = { v: [], n: null },
       cd = [];
@@ -267,8 +330,8 @@
       mg.v.push(...e0, ...e1, ...i1, ...e0, ...i1, ...i0, ...e0, ...i1, ...e1, ...e0, ...i0, ...i1);
     }
     b.add(mg, { c: T.f, jit: 0.05 });
-    b.add(K.tube(cd.filter((_, j) => j % 2 === 0).map(c => [c[0][0], c[0][1], ZA + 0.15 * g]), 0.28 * g, 6), { c: BOIS, c2: L >= 4 ? OR : 0x9a6a3c, jit: 0.06 });
-    //: Dedans : le plancher, la voûte et de grandes côtes en os. On vit vraiment dans le ventre du dragon.
+    b.add(K.tube(cd.filter((_, j) => j % 2 === 0).map(c => [c[0][0], c[0][1], ZA + 0.15 * g]), 0.28 * g, 6), { c: OR, c2: ORL, ch: 's', jit: 0.06 });
+    //: Dedans aussi : une voûte claire, des arches d'or et un foyer de marbre.
     const d = K.make(78);
     const pl = [];
     for (let i = 0; i <= 14; i++) pl.push([WU((i / 14) * 0.93) * 0.95, ZA + (ZQ - ZA) * (i / 14) * 0.93]);
@@ -277,15 +340,14 @@
       const w = pl[i][0] * 0.97;
       d.add(K.box(2 * w, 0.03, 0.07), { p: [0, F + 0.03, pl[i][1]], c: 0x4a2c1a, jit: 0 });
     }
-    d.add(coudre(peau.map((R, i) => R.map((_, j) => corps(i / 16, (j / 16) * PI, 0.95)))), { c: 0x6a2a2c, c2: 0xa8483c, jit: 0.05 });
+    d.add(coudre(peau.map((R, i) => R.map((_, j) => corps(i / 16, (j / 16) * PI, 0.95)))), { c: 0xcdb68c, c2: 0xf6f0e4, jit: 0.02 });
     for (let i = 0; i < 6; i++) {
       const u = 0.1 + i * 0.145;
-      d.add(K.tube(Array.from({ length: 13 }, (_, j) => corps(u, (j / 12) * PI, 0.92)), 0.24 * g, 6), { c: T.corne, c2: 0xf6eedb, jit: 0.05 });
+      d.add(K.tube(Array.from({ length: 13 }, (_, j) => corps(u, (j / 12) * PI, 0.92)), 0.24 * g, 6), { c: OR, c2: ORL, ch: 's', jit: 0.02 });
     }
     const fond = Array.from({ length: 17 }, (_, j) => corps(0.93, (j / 16) * PI, 0.98));
-    d.add(K.face(fond, { dbl: true }), { c: 0x4a1c20, jit: 0 });
+    d.add(K.face(fond, { dbl: true }), { c: 0xcdb68c, jit: 0 });
     parts.push({ name: 'dedans', b: d, parent: 'body' });
-    //: J'installe le foyer au fond, avec un vrai feu qui bouge : dès la porte, on voit la lumière.
     const ZF = -9.2 * g;
     d.group({ p: [0, F, ZF], s: 0.75 + 0.25 * g }, () => {
       d.add(K.box(5, 0.5, 2.2), { p: [0, 0.25, 0], c: ROC, c2: ROCL, jit: 0.08 });
@@ -304,7 +366,6 @@
         fe.add(K.cone(r, h, 6), { p: [x, h / 2, c === 0xffd040 ? 0.35 : 0], c, c2, ch: 'g', jit: 0 });
     });
     parts.push({ name: 'feu', b: fe, parent: 'body', pivot: [0, F + 0.7, ZF], anim: [{ k: 'scl', axis: 'y', amp: 0.14, sp: 10 }] });
-    //: Les meubles : un lit en nid, une table et ses tabourets, un coffre, un tapis et des lanternes accrochées aux côtes.
     d.add(K.cyl(2.6 * g, 2.6 * g, 0.05, 20), { p: [0, F + 0.05, -4 * g], s: [1, 1, 1.35], c: 0x8a1f3a, jit: 0.02 });
     d.add(K.cyl(2.1 * g, 2.1 * g, 0.05, 20), { p: [0, F + 0.08, -4 * g], s: [1, 1, 1.35], c: OR, jit: 0.02 });
     d.add(K.cyl(1.8 * g, 1.8 * g, 0.05, 20), { p: [0, F + 0.11, -4 * g], s: [1, 1, 1.35], c: 0xb02a44, jit: 0.02 });
@@ -334,7 +395,6 @@
         d.add(K.cyl(0.03, 0.03, 1.4, 4), { p: [p[0], p[1] - 0.7, p[2]], c: 0x3a2a24, jit: 0 });
         d.add(K.oct(0.34), { p: [p[0], p[1] - 1.6, p[2]], s: [0.8, 1.3, 0.8], c: AMB, c2: 0xfff0c0, ch: 'g', jit: 0 });
       }
-    //: Des fenêtres rondes dans les flancs, entre les écailles, et une cheminée tordue : on voit que c'est une maison habitée.
     piece('les fenêtres');
     const hublots = L < 3 ? [0.26, 0.5] : [0.2, 0.38, 0.56];
     for (const s of [1, -1])
@@ -345,9 +405,9 @@
         b.group({ p: [s * p[0], p[1], p[2]], r: [0, 0, s * Math.asin(n[1])] }, () =>
           b.group({ r: [0, (s * PI) / 2, 0], s: 0.7 + 0.3 * g }, () => {
             b.add(K.cyl(1.02, 1.02, 0.5, 12), { p: [0, 0, 0.1], r: [PI / 2, 0, 0], c: AMB, c2: 0xffe0a0, ch: 'g', jit: 0 });
-            b.add(K.torus(1.1, 0.24, 6, 12), { p: [0, 0, 0.32], c: L >= 4 ? OR : BOIS, c2: L >= 4 ? ORL : 0x9a6a3c, ch: L >= 4 ? 's' : 'm', jit: 0.06 });
-            b.add(K.box(0.14, 2, 0.14), { p: [0, 0, 0.38], c: BOIS, jit: 0 });
-            b.add(K.box(2, 0.14, 0.14), { p: [0, 0, 0.38], c: BOIS, jit: 0 });
+            b.add(K.torus(1.1, 0.24, 6, 12), { p: [0, 0, 0.32], c: OR, c2: ORL, ch: 's', jit: 0.06 });
+            b.add(K.box(0.14, 2, 0.14), { p: [0, 0, 0.38], c: OR, ch: 's', jit: 0 });
+            b.add(K.box(2, 0.14, 0.14), { p: [0, 0, 0.38], c: OR, ch: 's', jit: 0 });
             for (let i = 0; i < 3; i++) b.add(K.cone(0.24, 0.9, 4), { p: [(i - 1) * 0.75, 1.55 - Math.abs(i - 1) * 0.3, 0.4], r: [0.35, 0, -(i - 1) * 0.5], c: T.corne, jit: 0.05 });
           })
         );
@@ -356,7 +416,7 @@
     const pc = corps(0.72, 1.95);
     b.group({ p: [pc[0], pc[1] - 0.15 * g, pc[2]], s: g }, () => {
       for (let i = 0; i < 4; i++) b.add(K.cyl(0.78 - i * 0.05, 0.85 - i * 0.05, 1.1, 7), { p: [-0.1 * i * i * 0.6, 0.55 + i * 1.02, 0], r: [0, i * 0.4, 0.05 * i], c: ROC, c2: ROCL, jit: 0.12 });
-      b.add(K.cyl(0.95, 0.8, 0.4, 7), { p: [-0.55, 4.5, 0], r: [0, 0, 0.15], c: ROC, c2: 0x9a92a4, jit: 0.1 });
+      b.add(K.cyl(0.95, 0.8, 0.4, 7), { p: [-0.55, 4.5, 0], r: [0, 0, 0.15], c: ROC, c2: ROCL, jit: 0.1 });
     });
     const fm = K.make(80),
       hf = [pc[0] - 0.6 * g, pc[1] + 4.4 * g, pc[2]];
@@ -366,19 +426,21 @@
       // une patte : la cuisse, l'avant-bras, le pied et ses quatre griffes ; P : épaule, coude, poignet (en g)
       const [A, B2, C] = P.map(p => [s * p[0] * g, p[1] * g, p[2] * g]),
         n = [r * 1.75, r * 1.5, r * 0.95, r * 0.8, r * 0.95].map(x => x * g);
-      b.add(K.tube(K.curve([A, B2, C], 4), n, 8), { c: T.f, c2: T.e2, jit: 0.12 });
+      //: Les pattes : des épaules rondes qui sortent du corps, et des doigts sans arêtes.
+      const nr = K.curve(n.map(x => [x, 0, 0]), 10).map(q => q[0]);
+      b.add(K.tube(K.curve([A, B2, C], 10), nr, 12), { c: T.f, c2: T.e2, jit: 0.05 });
+      b.add(K.sph(1, 14, 9), { p: [A[0] - s * 0.8 * g, A[1] + 0.1 * g, A[2]], s: [r * 2.1 * g, r * 2.2 * g, r * 2.2 * g], c: T.f, c2: T.e2, jit: 0.05 });
       b.add(K.cone(0.34, 1.7, 4), { p: [B2[0] + s * 0.9 * g, B2[1] + r * g, B2[2] - 0.9 * g], r: [-0.9, 0, -s * 0.5], s: g, c: T.corne, jit: 0.05 });
       b.group({ p: [C[0], 0.25 * g, C[2]], s: g * r }, () => {
-        b.add(K.box(2.5, 1.1, 2.6, 0.7, 0.6), { p: [0, 0.5, 0.5], c: T.f, c2: T.e2, jit: 0.1 });
+        b.add(K.sph(1, 14, 8), { p: [0, 0.5, 0.6], s: [1.35, 0.85, 1.6], c: T.f, c2: T.e2, jit: 0.1 });
         for (let i = 0; i < 4; i++) {
           const x = (i - 1.5) * 0.72;
-          b.add(K.box(0.62, 0.72, 1.7, 0.7, 0.8), { p: [x * 1.15, 0.36, 2], r: [0, x * 0.25, 0], c: T.e, c2: T.e2, jit: 0.1 });
+          b.add(K.sph(1, 10, 7), { p: [x * 1.15, 0.4, 1.95], s: [0.4, 0.42, 1.05], r: [0, x * 0.25, 0], c: T.e, c2: T.e2, jit: 0.1 });
           b.add(K.tube([[x * 1.25, 0.5, 2.7], [x * 1.4, 0.62, 3.4], [x * 1.5, 0.05, 4]], [0.27, 0.2, 0], 5), { c: K.mix(T.corne, T.f, 0.3), c2: 0xfffaf0, jit: 0.04 });
         }
       });
     };
     if (L >= 2) {
-      //: Niveau 2, le dragon se réveille. Il pose ses pattes de chaque côté de l'entrée, comme deux gardiens.
       piece('les pattes');
       for (const s of [1, -1]) {
         patte(s, [[8.4, 5, -0.5], [10, 3.4, 0.5], [8.3, 1, 7]], 1);
@@ -386,8 +448,6 @@
       }
     }
     if (L >= 2) {
-      //: Je corrige dedans : les cuisses et la queue traversaient les murs de la grande salle, je les recule.
-      //: Un nid de branches avec trois œufs, à gauche de l'entrée : la famille va s'agrandir.
       piece('le nid et ses œufs');
       b.group({ p: [-13 * g, 0.3 * g, 1.6 * g], s: 0.8 * g }, () => {
         for (let i = 0; i < 26; i++) {
@@ -413,19 +473,18 @@
       parts.push({ name: 'flamme' + n, b: f, parent: 'body', pivot: p, anim: [{ k: 'scl', axis: 'y', amp: 0.16, sp: 9 + n }] });
     };
     if (L >= 2) {
-      //: Deux braseros tenus par des griffes éclairent le chemin, un de chaque côté.
       piece('les braseros');
       [1, -1].forEach((s, k) => {
         const p = [s * 5.6 * g, 0.3 * g, 14.6 * g],
           m = 0.7 + 0.3 * g;
         b.group({ p, s: m }, () => {
           b.add(K.cyl(0.5, 0.85, 0.5, 8), { p: [0, 0.25, 0], c: ROC, c2: ROCL, jit: 0.1 });
-          b.add(K.cyl(0.2, 0.32, 2.2, 7), { p: [0, 1.5, 0], c: T.f, c2: T.e, jit: 0.08 });
+          b.add(K.cyl(0.2, 0.32, 2.2, 7), { p: [0, 1.5, 0], c: ROC, c2: ROCL, jit: 0.02 });
           for (let i = 0; i < 4; i++) {
             const a = (i / 4) * 2 * PI + PI / 4;
-            b.add(K.tube(K.curve([[0, 2.4, 0], [Math.cos(a) * 0.9, 2.7, Math.sin(a) * 0.9], [Math.cos(a) * 0.95, 3.5, Math.sin(a) * 0.95], [Math.cos(a) * 0.6, 4, Math.sin(a) * 0.6]], 6), [0.2, 0.19, 0.17, 0.14, 0.1, 0.06, 0], 5), { c: K.mix(T.corne, T.f, 0.3), c2: T.corne, jit: 0.05 });
+            b.add(K.tube(K.curve([[0, 2.4, 0], [Math.cos(a) * 0.9, 2.7, Math.sin(a) * 0.9], [Math.cos(a) * 0.95, 3.5, Math.sin(a) * 0.95], [Math.cos(a) * 0.6, 4, Math.sin(a) * 0.6]], 6), [0.2, 0.19, 0.17, 0.14, 0.1, 0.06, 0], 5), { c: OR, c2: ORL, ch: 's', jit: 0.05 });
           }
-          b.add(K.lathe([[0.1, 2.5], [0.62, 2.75], [0.8, 3.15]], 8, { capT: true }), { c: 0x3a2a30, c2: 0xff8a30, jit: 0.05 });
+          b.add(K.lathe([[0.1, 2.5], [0.62, 2.75], [0.8, 3.15]], 8, { capT: true }), { c: OR, c2: ORL, ch: 's', jit: 0.05 });
         });
         flamme([p[0], p[1] + 3.1 * m, p[2]], m, k);
       });
@@ -468,13 +527,11 @@
       b.add(peauA, { c: K.mix(T.f, 0x2a1020, 0.25), c2: L >= 5 ? 0xff8a4a : K.mix(T.e2, 0xffa060, 0.35), jit: 0.06 });
     };
     if (L >= 3) {
-      //: Niveau 3 : les ailes ! Elles sont encore repliées le long du dos, et font un auvent au-dessus des fenêtres.
       piece('les ailes');
       for (const s of [1, -1])
         if (L < 5) aile(s, [[4.6, 9, -0.5], [8.4, 13.4, -4.5], [9.2, 14.2, 1.6]], [[13, 9.8, -4.5], [12.6, 9.4, -9.5], [10, 9.2, -14], [6, 9, -15.5]], 0.8);
     }
     if (L >= 3) {
-      //: Un dragon sans trésor n'est pas un dragon : un tas d'or, des coupes et des joyaux devant sa patte gauche.
       piece('le trésor');
       const n = L - 2; // il grossit à chaque niveau
       b.group({ p: [-12.4 * g, 0.3 * g, 8.6 * g], s: (0.62 + 0.09 * n) * g }, () => {
@@ -500,7 +557,6 @@
       });
     }
     if (L >= 3) {
-      //: Ses narines fument maintenant : il y a du feu là-dedans.
       // les narines qui fument
       const nf = K.make(90);
       for (const s of [1, -1])
@@ -518,22 +574,21 @@
       },
       surTour = fn => b.group({ p: [0, YT, TZ], s: g }, fn);
     if (L >= 4) {
-      //: Niveau 4 : une tour pousse sur son dos. D'abord le fût en pierre, tenu par des griffes d'os plantées dans les écailles.
+      //: La tour passe au marbre blanc et à l'or, avec un toit d'ardoise bleue comme ceux du village.
       piece('le fût de la tour');
       surTour(() => {
-        b.add(K.lathe([[3, 0], [2.75, 1.2], [2.45, 2], [2.35, 6.6], [3.1, 7.5], [3.1, 7.9]], 14, { capT: true, capB: true }), { c: 0x6a6472, c2: 0x9a92a4, jit: 0.1 });
+        b.add(K.lathe([[3, 0], [2.75, 1.2], [2.45, 2], [2.35, 6.6], [3.1, 7.5], [3.1, 7.9]], 14, { capT: true, capB: true }), { c: ROC, c2: ROCL, jit: 0.1 });
         // des pierres qui ressortent, pour casser le mur lisse
         for (let i = 0; i < 26; i++) {
           const a = rnd() * 2 * PI,
             y = 2.2 + rnd() * 4.2;
-          b.add(K.box(0.75, 0.4, 0.22), { p: [Math.sin(a) * 2.4, y, Math.cos(a) * 2.4], r: [0, a, 0], c: rnd() < 0.5 ? ROCL : 0xaaa2b4, jit: 0.1 });
+          b.add(K.box(0.75, 0.4, 0.22), { p: [Math.sin(a) * 2.4, y, Math.cos(a) * 2.4], r: [0, a, 0], c: rnd() < 0.5 ? ROCL : ROC, jit: 0.1 });
         }
         for (const y of [2.05, 6.5]) b.add(K.torus(y < 3 ? 2.5 : 2.42, 0.16, 5, 18), { p: [0, y, 0], r: [PI / 2, 0, 0], c: OR, c2: ORL, ch: 's', jit: 0.03 });
         autour(8, PI / 8, () => b.add(K.tube(K.curve([[0, -0.6, 4.3], [0, 1, 3.7], [0, 2.4, 2.75], [0, 3.5, 2.5]], 6), [0.42, 0.42, 0.38, 0.33, 0.25, 0.14, 0], 6), { c: K.mix(T.corne, T.f, 0.35), c2: T.corne, jit: 0.05 }));
       });
     }
     if (L >= 4) {
-      //: Des fenêtres éclairées tout autour : la nuit, on verra la tour de loin.
       piece('les fenêtres de la tour');
       surTour(() => {
         const ogive = [[-0.42, 0], [0.42, 0], [0.42, 1], [0.24, 1.38], [0, 1.62], [-0.24, 1.38], [-0.42, 1]],
@@ -541,28 +596,27 @@
         autour(5, 0, i => {
           for (const y of [2.6, 4.7])
             b.group({ p: [0, y, 0], r: [0, y > 4 ? PI / 5 : 0, 0] }, () => {
-              b.add(coudre([plaque(1.4, 2.2), plaque(1.4, 2.56)], { tour: true, bouts: true }), { c: BOIS, c2: 0x9a6a3c, jit: 0.05 });
+              b.add(coudre([plaque(1.4, 2.2), plaque(1.4, 2.56)], { tour: true, bouts: true }), { c: OR, c2: ORL, ch: 's', jit: 0.05 });
               b.add(coudre([plaque(1, 2.3), plaque(1, 2.62)], { tour: true, bouts: true }), { c: AMB, c2: 0xffe8b0, ch: 'g', jit: 0 });
-              b.add(K.box(0.08, 1.5, 0.08), { p: [0, 0.75, 2.64], c: BOIS, jit: 0 });
+              b.add(K.box(0.08, 1.5, 0.08), { p: [0, 0.75, 2.64], c: OR, ch: 's', jit: 0 });
               b.add(K.cone(0.2, 0.8, 4), { p: [0, 2.15, 2.6], r: [0.25, 0, 0], c: T.corne, jit: 0.04 });
             });
         });
       });
     }
     if (L >= 4) {
-      //: En haut, un chemin de ronde. Les créneaux sont des crocs : même la tour a des dents.
       piece('le chemin de ronde');
       surTour(() => {
         autour(12, 0, () => {
-          b.add(K.box(0.42, 0.9, 0.8, 1, 0.4), { p: [0, 7, 2.72], r: [PI, 0, 0], c: 0x6a6472, c2: ROCL, jit: 0.08 });
-          b.add(K.box(1.45, 0.75, 0.3), { p: [0, 8.2, 3.02], c: ROCL, c2: 0xa8a0b2, jit: 0.08 });
+          b.add(K.box(0.42, 0.9, 0.8, 1, 0.4), { p: [0, 7, 2.72], r: [PI, 0, 0], c: ROC, c2: ROCL, jit: 0.08 });
+          b.add(K.box(1.45, 0.75, 0.3), { p: [0, 8.2, 3.02], c: ROCL, c2: ROCL, jit: 0.08 });
         });
         autour(12, PI / 12, () => b.add(K.cone(0.36, 1.25, 5), { p: [0, 9.1, 3], c: K.mix(T.corne, T.f, 0.25), c2: T.corne, jit: 0.05 }));
         // la chambre du guetteur, sous le toit
-        b.add(K.cyl(1.75, 1.75, 2.5, 12), { p: [0, 9.1, 0], c: 0x7d7684, c2: 0x9a92a4, jit: 0.08 });
+        b.add(K.cyl(1.75, 1.75, 2.5, 12), { p: [0, 9.1, 0], c: ROC, c2: ROCL, jit: 0.08 });
         autour(6, 0, () => {
           b.add(K.box(0.7, 1.3, 0.2), { p: [0, 9.1, 1.68], c: AMB, c2: 0xffe8b0, ch: 'g', jit: 0 });
-          b.add(K.box(0.95, 0.16, 0.34), { p: [0, 9.84, 1.7], c: BOIS, jit: 0.04 });
+          b.add(K.box(0.95, 0.16, 0.34), { p: [0, 9.84, 1.7], c: OR, ch: 's', jit: 0.04 });
         });
       });
     }
@@ -573,7 +627,7 @@
           return [Math.sin(a) * r, y + H * t, Math.cos(a) * r];
         },
         e = { v: [], n: null };
-      b.add(K.lathe(Array.from({ length: 7 }, (_, i) => [R * Math.pow(1 - i / 6, 0.85), y + (H * i) / 6]), 14, { capB: true }), { c: T.f, jit: 0.05 });
+      b.add(K.lathe(Array.from({ length: 7 }, (_, i) => [R * Math.pow(1 - i / 6, 0.85), y + (H * i) / 6]), 14, { capB: true }), { c: 0x2f466b, jit: 0.02 });
       for (let i = 0; i < rangs; i++) {
         const t = 1 - (i + 1) / (rangs + 0.4),
           n = Math.max(5, Math.round(((1 - t) * 2 * PI * R) / 0.85)),
@@ -588,10 +642,9 @@
           e.v.push(...E, ...A, ...D, ...E, ...D, ...C);
         }
       }
-      b.add(e, { c: T.e, c2: T.e2, jit: 0.13 });
+      b.add(e, { c: ARD, c2: ARDL, jit: 0.13 });
     };
     if (L >= 4) {
-      //: Le toit est couvert des mêmes écailles que le corps, pour que la tour ait l'air d'avoir poussé avec lui.
       piece('le toit de la tour');
       surTour(() => {
         toitDragon(10.1, 2.75, 5.4, 8);
@@ -600,22 +653,21 @@
         b.add(K.cyl(0.06, 0.08, 3, 5), { p: [0, 17, 0], c: OR, ch: 's', jit: 0 });
       });
       const dr = K.make(95);
-      dr.add(coudre([[[0, 0, 0.03], [0, 1.5, 0.03]], [[-1.1, 0.12, 0.2], [-1.1, 1.5, 0.2]], [[-2.2, 0.25, -0.1], [-2.2, 1.35, -0.1]], [[-3.4, 0.75, 0.05], [-3.4, 0.8, 0.05]]].map(R => R.map(p => [p[0] * g, YT + (16.9 + p[1]) * g, TZ + p[2] * g]))), { c: 0x8a1f3a, c2: OR, jit: 0.03 });
-      dr.add(coudre([[[0, 1.5, 0.02], [0, 0, 0.02]], [[-1.1, 1.5, 0.19], [-1.1, 0.12, 0.19]], [[-2.2, 1.35, -0.11], [-2.2, 0.25, -0.11]], [[-3.4, 0.8, 0.04], [-3.4, 0.75, 0.04]]].map(R => R.map(p => [p[0] * g, YT + (16.9 + p[1]) * g, TZ + p[2] * g]))), { c: 0x8a1f3a, c2: OR, jit: 0.03 });
+      dr.add(coudre([[[0, 0, 0.03], [0, 1.5, 0.03]], [[-1.1, 0.12, 0.2], [-1.1, 1.5, 0.2]], [[-2.2, 0.25, -0.1], [-2.2, 1.35, -0.1]], [[-3.4, 0.75, 0.05], [-3.4, 0.8, 0.05]]].map(R => R.map(p => [p[0] * g, YT + (16.9 + p[1]) * g, TZ + p[2] * g]))), { c: NUIT, c2: VIT, jit: 0.03 });
+      dr.add(coudre([[[0, 1.5, 0.02], [0, 0, 0.02]], [[-1.1, 1.5, 0.19], [-1.1, 0.12, 0.19]], [[-2.2, 1.35, -0.11], [-2.2, 0.25, -0.11]], [[-3.4, 0.8, 0.04], [-3.4, 0.75, 0.04]]].map(R => R.map(p => [p[0] * g, YT + (16.9 + p[1]) * g, TZ + p[2] * g]))), { c: NUIT, c2: VIT, jit: 0.03 });
       parts.push({ name: 'drapeau', b: dr, parent: 'body', pivot: [0, YT + 17 * g, TZ], anim: [{ k: 'rot', axis: 'y', amp: 0.35, sp: 1.6 }] });
     }
     if (L >= 4) {
-      //: Je corrige les bannières : on voyait l'envers doré, je remets le tissu rouge devant.
-      //: Deux grandes bannières rouges à l'œil d'or encadrent l'arrivée. Dedans, un lustre pend sous la tour.
+      //: Les bannières, les braseros et les cristaux prennent le bleu nuit, l'or et le violet du village.
       piece('les bannières');
       for (const s of [1, -1])
         b.group({ p: [s * 8.4 * g, 0.3 * g, 13.4 * g], r: [0, s * 0.25, 0], s: 0.8 * g }, () => {
-          b.add(K.cyl(0.13, 0.2, 7.4, 6), { p: [0, 3.7, 0], c: BOIS, c2: 0x9a6a3c, jit: 0.05 });
-          b.add(K.cyl(0.09, 0.09, 2.7, 5), { p: [0, 6.7, 0.1], r: [0, 0, PI / 2], c: BOIS, jit: 0.04 });
+          b.add(K.cyl(0.13, 0.2, 7.4, 6), { p: [0, 3.7, 0], c: ROC, c2: ROCL, jit: 0.05 });
+          b.add(K.cyl(0.09, 0.09, 2.7, 5), { p: [0, 6.7, 0.1], r: [0, 0, PI / 2], c: OR, ch: 's', jit: 0.04 });
           b.add(K.cone(0.24, 1.1, 5), { p: [0, 7.9, 0], c: OR, c2: ORL, ch: 's', jit: 0 });
           for (const x of [1, -1]) b.add(K.cone(0.14, 0.6, 5), { p: [x * 1.6, 6.7, 0.1], r: [0, 0, -x * PI / 2], c: T.corne, jit: 0 });
           const toile = (k, z) => [[-1.15, 6.6], [-1.15, 2.6], [-0.58, 1.9], [0, 2.5], [0.58, 1.9], [1.15, 2.6], [1.15, 6.6]].map(([x, y]) => [x * k, 4.4 + (y - 4.4) * k, z]);
-          for (const [k, z, c, c2] of [[1, 0.16, OR, ORL], [0.88, 0.2, 0x7a1830, 0xb82a40]]) {
+          for (const [k, z, c, c2] of [[1, 0.16, OR, ORL], [0.88, 0.2, NUIT, NUITL]]) {
             const p = toile(k, z);
             const bande = [[p[0], p[1], p[2], p[3]], [p[6], p[5], p[4], p[3]]];
             b.add(coudre(bande), { c, c2, jit: 0.03 });
@@ -637,7 +689,6 @@
       });
     }
     if (L >= 5) {
-      //: Il ouvre ses ailes en grand, au-dessus de toute la maison.
       piece('les ailes ouvertes');
       for (const s of [1, -1]) aile(s, [[5, 9.4, -0.5], [10, 16.5, -3.5], [15, 22.5, -2.5]], [[19.8, 16.5, -3.5], [19.2, 11, -6], [15.5, 8.2, -9], [9.5, 7.2, -10.5]], 1);
     }
@@ -652,24 +703,17 @@
             l = Math.hypot(dx, dz) || 1;
           return [1, -1].map(s => [(p[0] + (s * k * p[2] * dz) / l) * g, 0, (p[1] - (s * k * p[2] * dx) / l) * g]);
         });
-      for (const [k, h, c1, ch] of [[1.35, 0, 0x2c2028, 'm'], [1, 0.03, 0xff5a14, 'g'], [0.45, 0.06, 0xffc040, 'g']])
+      for (const [k, h, c1, ch] of [[1.35, 0, OR, 's'], [1, 0.03, 0xff5a14, 'g'], [0.45, 0.06, 0xffc040, 'g']])
         b.add(coudre(bord(k).map(R => R.map(p => [p[0], y * g + h * g, p[2]]))), { c: c1, ch, jit: 0 });
     };
     if (L >= 5) {
-      //: Je corrige : la lave était à l'envers, on ne la voyait pas.
-      //: La roche se fend et la lave coule tout autour de lui.
       piece('la lave');
       coulee([[-9.8, -12.5, 0.2], [-12, -9, 1.5], [-13.6, -5.5, 1.7], [-15, -2.5, 0.9], [-17.6, -1, 0.7]], 0.33);
       coulee([[-10.5, -9, 0.15], [-8.5, -13, 0.6], [-6, -15.8, 0.9], [-5.6, -18, 0.6]], 0.33);
       coulee([[10.6, 1.5, 0.15], [12, -1, 0.6], [12.1, -4.5, 0.75], [11.2, -8.5, 0.6], [8.4, -11.6, 0.15]], 0.33);
       coulee([[-4.5, 8.6, 0.1], [-6.2, 10.8, 0.4], [-5.6, 13, 0.5], [-7.4, 15.4, 0.3]], 0.33);
-      for (let i = 0; i < 11; i++) {
-        const [x, z] = [[-10.4, -6.4], [-15.4, -5.6], [-12, -12], [-14.4, -8], [-8, -15.2], [10.4, -3], [10, -9.6], [-16.4, -3.2], [-4.6, -16.6], [-11.6, -3.4], [10.7, -6]][i];
-        b.add(K.rock((0.4 + rnd() * 0.45) * g, i + 60, 1, 0.3), { p: [x * g, 0.45 * g, z * g], c: 0x3a2c34, c2: ROC, jit: 0.1 });
-      }
     }
     if (L >= 5) {
-      //: Un œuf a éclos ! Le bébé dragon joue sur le museau de sa mère.
       const po = [0, 8.15 * g, ZH + 6.3 * g],
         bb = K.make(96),
         c = 0x3fb8a4,
@@ -703,7 +747,6 @@
       }
     }
     if (L >= 5) {
-      //: Dedans, un vrai trésor de dragon s'entasse à côté du foyer.
       for (const [x, z, r] of [[-3.9, -9.6, 1.5], [3.6, -9.8, 1.2]])
         d.group({ p: [x * g, F, z * g], s: r * g * 0.62 }, () => {
           d.add(K.lathe([[1.6, 0], [1.2, 0.45], [0.6, 0.95], [0.01, 1.2]], 10), { c: 0xc9952a, c2: ORL, ch: 's', jit: 0.16 });
@@ -718,7 +761,7 @@
     // les deux cous du niveau 6 : leur chemin (en g), puis le bout où s'attache la tête
     const cou = s => K.curve([[4, 8.4, 0], [7.6, 12.2, 3.4], [10.4, 16.4, 2.4], [10.6, 21, 2.6]].map(p => [s * p[0] * g, p[1] * g, p[2] * g]), 12);
     if (L >= 6) {
-      //: Dernier niveau. Deux longs cous sortent de ses épaules.
+      //: Je corrige : les cous avaient pris le bleu du toit, ils redeviennent rouge et or.
       piece('les deux cous');
       for (const s of [1, -1]) {
         const c = cou(s),
@@ -754,7 +797,6 @@
       }
     }
     if (L >= 6) {
-      //: Une tête au bout de chacun : le voilà avec trois têtes, qui bougent.
       for (const s of [1, -1]) {
         const t = K.make(100 + s),
           c = cou(s)[12],
@@ -764,7 +806,6 @@
       }
     }
     if (L >= 6) {
-      //: Les deux nouvelles têtes crachent le feu.
       for (const s of [1, -1]) {
         const fj = K.make(110 + s),
           c = cou(s)[12],
@@ -780,11 +821,10 @@
       }
     }
     if (L >= 6) {
-      //: Une couronne d'or pour la tête du milieu : c'est elle, la reine.
       piece('la couronne');
       b.group({ p: [0, 10.5 * g, ZH + 1.5 * g], s: g }, () => {
         b.add(K.cyl(2.15, 1.95, 0.9, 16, { open: true }), { c: OR, c2: ORL, ch: 's', jit: 0.03 });
-        b.add(K.cyl(1.9, 1.75, 0.9, 16), { p: [0, -0.06, 0], c: 0x7a1830, jit: 0.03 });
+        b.add(K.cyl(1.9, 1.75, 0.9, 16), { p: [0, -0.06, 0], c: NUITL, jit: 0.03 });
         for (let i = 0; i < 9; i++) {
           const a = (i / 9) * 2 * PI,
             h = i % 9 === 0 ? 2.5 : i % 2 ? 1.5 : 1.9;
@@ -794,7 +834,6 @@
       });
     }
     if (L >= 6) {
-      //: Au-dessus de la tour flotte le cœur de feu, avec ses anneaux d'or qui tournent.
       const ch = [0, YT + 23 * g, TZ],
         cf = K.make(120);
       cf.add(K.oct(1.7 * g), { p: ch, s: [0.85, 1.35, 0.85], c: 0xff4a10, c2: 0xffe070, ch: 'g', jit: 0 });
@@ -808,14 +847,13 @@
         });
         parts.push({ name: 'anneau' + i, b: an, parent: 'body', pivot: ch, anim: [{ k: 'rot', axis: 'y', sp, spin: true }] });
       });
-      //: Et des cristaux de feu percent la roche, tout autour.
-      piece('les cristaux de feu');
+      piece('les cristaux');
       for (const [x, z, t] of [[-16.2, 6, 1], [15.6, 11, 0.9], [16.8, -8, 1.1], [-15.6, -9.4, 1.2], [10.6, 15, 0.8], [-10.8, 14.4, 0.85], [0, -18, 1.1]])
         b.group({ p: [x * g, 0.2 * g, z * g], s: t * g }, () => {
           for (const [dx, dz, h, r, w] of [[0, 0, 3.6, 0.55, 0], [0.7, 0.3, 2.2, 0.4, -0.35], [-0.65, 0.2, 2.5, 0.42, 0.3], [0.1, -0.6, 1.8, 0.36, 0.1]])
             b.group({ p: [dx, 0, dz], r: [0, 0, w] }, () => {
-              b.add(K.cyl(r, r * 0.7, h * 0.7, 6), { p: [0, h * 0.35, 0], c: 0xc02a10, c2: 0xff8a30, ch: 'g', jit: 0.12 });
-              b.add(K.cone(r, h * 0.3, 6), { p: [0, h * 0.85, 0], c: 0xff8a30, c2: 0xfff0a0, ch: 'g', jit: 0.08 });
+              b.add(K.cyl(r, r * 0.7, h * 0.7, 6), { p: [0, h * 0.35, 0], c: 0x6a3fd0, c2: VIT, ch: 'g', jit: 0.12 });
+              b.add(K.cone(r, h * 0.3, 6), { p: [0, h * 0.85, 0], c: VIT, c2: VITL, ch: 'g', jit: 0.08 });
             });
         });
     }
@@ -832,4 +870,5 @@
   MODELS['cel.dragon'].categorie = 'Bâtiments';
   MODELS['cel.dragon'].exemplaires = 6;
   MODELS['cel.dragon'].origine = { de: 'app' };
+  }
 }
